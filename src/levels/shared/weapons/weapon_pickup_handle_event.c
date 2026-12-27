@@ -4,10 +4,15 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/weapon_pickup_handle_event.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/vector.h"
+#include "pvars/shared_effects.h"
+#include "structs/globals_weapons.h"
 
 /* localdecomp:start func_L39_005607A0 */
 #include "vu0.h"
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     f32 f[4];
 } __attribute__((aligned(16))) V_005607A0;
@@ -17,14 +22,14 @@ extern void vec3_cross(void *out, void *a, void *b);
 /* Builds an orthonormal basis of three vectors in out from the direction in dir: the third is
    the negated input, and the other two are cross products with the x axis (or the y axis when
    the input is nearly parallel to x). */
-void weapon_pickup_basis_from_dir(void *out, void *dir) {
+void weapon_pickup_basis_from_dir(struct DebrisVars *out, void *dir) {
     V_005607A0 x;
     V_005607A0 y;
     V_005607A0 forward;
     f32 alignment;
 
-    *(u128_t *)&x = 0;
-    *(u128_t *)&y = 0;
+    *(vu0_q *)&x = 0;
+    *(vu0_q *)&y = 0;
     x.f[0] = 1.0f;
     y.f[1] = 1.0f;
     vec_scale(&forward, dir, -1.0f);
@@ -34,8 +39,8 @@ void weapon_pickup_basis_from_dir(void *out, void *dir) {
     } else {
         vec3_cross(out, &forward, &x);
     }
-    vec3_cross((u8 *)out + 16, out, &forward);
-    *(u128_t *)((u8 *)out + 32) = *(u128_t *)&forward;
+    vec3_cross(&out->plane, out, &forward);
+    *(vu0_q *)&out->offset = *(vu0_q *)&forward;
 }
 /* localdecomp:end func_L39_005607A0 */
 
@@ -48,58 +53,39 @@ typedef union WeaponEventDecodeBuf {
 
 typedef struct WeaponPickupPlayer {
     u8 pad0[0x1A14];
-    u8 b1A14;
+    u8 unk_1A14;
     u8 pad1A15[0x1A40 - 0x1A15];
-    u8 b1A40;
-    u8 b1A41;
+    u8 unk_1A40;
+    u8 unk_1A41;
     u8 pad1A42[0x10];
-    u8 a1A52[0x10];
+    u8 unk_1A52[0x10];
     u8 pad1A62[0x24C9 - 0x1A62];
-    u8 b24C9;
+    u8 unk_24C9;
 } WeaponPickupPlayer;
 
-typedef struct WeaponEventRow {
-    u8 pad0[0x1E];
-    s16 h1E;
-    u8 pad20;
-    s8 b21;
-    u8 pad22[0x80 - 0x22];
-} WeaponEventRow;
 
-typedef struct WeaponPickupVars {
+typedef struct WeaponPickupVarsLocal {
     u8 pad0[4];
-    s32 w4;
-    u16 h8;
-    u16 hA;
+    s32 unk_04;
+    u16 unk_08;
+    u16 unk_0A;
 } WeaponPickupVars;
 
-typedef struct WeaponEventVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} WeaponEventVec3;
-
-typedef struct WeaponEventVec4 {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} WeaponEventVec4;
 
 typedef struct WeaponPickupMoby {
     u8 pad0[0x10];
-    WeaponEventVec4 v10;
+    Vec4f position;
     u8 pad20[0x68 - 0x20];
-    WeaponPickupVars *x68;
+    WeaponPickupVars *pvars;
     u8 pad6C[0xC0 - 0x6C];
-    u8 xC0[0x30];
-    u8 xF0[0x10];
+    u8 matrix[0x30];
+    u8 angles[0x10];
 } WeaponPickupMoby;
 
 typedef struct WeaponPickupEvent {
-    u32 w0;
-    u32 w4;
-    u32 w8;
+    u32 unk_00;
+    u32 unk_04;
+    u32 unk_08;
 } WeaponPickupEvent;
 
 extern u8 hero_weapon_bits_decode_table[];
@@ -110,11 +96,11 @@ extern u32 weapon_pickup_grant_flags[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024D5D8, 64");
 extern u32 *guber_type7_channel;
 __asm__(".extern D_L39_00246330, 16");
-extern WeaponEventRow mp_weapon_table[];
+extern struct MpWeaponTable mp_weapon_table[];
 extern s32 weapon_pickup_new_count;
 __asm__(".extern D_L39_0024B440, 4");
 extern void guber_event_read(void *, void *, s32);
-extern void weapon_pickup_basis_from_dir(void *, void *);
+extern void weapon_pickup_basis_from_dir(struct DebrisVars *, void *);
 extern void matrix_to_angles(void *, void *);
 extern WeaponPickupPlayer *guber_find_player(u32);
 extern s32 class_sound_play_mp(s32, s32, void *, s32);
@@ -195,7 +181,7 @@ static inline void Set16_00560868(u8 *key_byte, s16 value) {
 }
 
 /* Copies the three components of v into d and sets w to 0. */
-static __inline__ void set_00560868(WeaponEventVec4 *dst, WeaponEventVec3 *src) {
+static __inline__ void set_00560868(Vec4f *dst, Vec3f *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
@@ -207,25 +193,25 @@ static __inline__ void set_00560868(WeaponEventVec4 *dst, WeaponEventVec3 *src) 
    the masks and refill ammo for weapons already held (kind 0), replace the masks (kind 1), or
    remove it (kind 2). */
 void weapon_pickup_handle_event(WeaponPickupMoby *moby, WeaponPickupEvent *event) {
-    WeaponPickupVars *pvars = moby->x68;
+    WeaponPickupVars *pvars = moby->pvars;
     u8 ok;
-    if ((ok = event != 0 && event->w8 == *guber_type7_channel)) {
-        if ((event->w0 & 0xF) == 0) {
-            WeaponEventVec3 v;
-            WeaponEventVec3 w;
-            WeaponEventVec4 t;
-            u8 *e = moby->xC0;
+    if ((ok = event != 0 && event->unk_08 == *guber_type7_channel)) {
+        if ((event->unk_00 & 0xF) == 0) {
+            Vec3f v;
+            Vec3f w;
+            Vec4f t;
+            u8 *e = moby->matrix;
             guber_event_read(event, &v, 12);
             guber_event_read(event, &w, 12);
-            set_00560868(&moby->v10, &v);
+            set_00560868(&moby->position, &v);
             set_00560868(&t, &w);
             weapon_pickup_basis_from_dir(e, &t);
-            matrix_to_angles(e, moby->xF0);
-            guber_event_read(event, &pvars->h8, 2);
-            guber_event_read(event, &pvars->hA, 2);
+            matrix_to_angles(e, moby->angles);
+            guber_event_read(event, &pvars->unk_08, 2);
+            guber_event_read(event, &pvars->unk_0A, 2);
         }
     } else {
-        switch (event->w0 & 0xF) {
+        switch (event->unk_00 & 0xF) {
         case 0: {
             s32 id;
             s32 i;
@@ -233,59 +219,59 @@ void weapon_pickup_handle_event(WeaponPickupMoby *moby, WeaponPickupEvent *event
             u32 *flags;
             guber_event_read(event, &id, 4);
             p = guber_find_player(id);
-            if (p != 0 && p->b1A14 != 0) {
+            if (p != 0 && p->unk_1A14 != 0) {
                 class_sound_play_mp(0, 0, moby, 0x1AFC);
             }
-            pvars->w4 = id;
+            pvars->unk_04 = id;
             weapon_pickup_new_count = 0;
             flags = weapon_pickup_grant_flags;
             for (i = 0; i < 16; i++) {
                 flags[i] = 0;
-                if ((pvars->hA >> i) & 1) {
-                    if (!((s16)Dec16_00560868(&p->b1A40) >> i & 1)) {
-                        mp_weapon_give(&p->b1A40, i, 0);
-                        pvars->h8 &= ~(1 << i);
+                if ((pvars->unk_0A >> i) & 1) {
+                    if (!((s16)Dec16_00560868(&p->unk_1A40) >> i & 1)) {
+                        mp_weapon_give(&p->unk_1A40, i, 0);
+                        pvars->unk_08 &= ~(1 << i);
                     }
-                    pvars->hA &= ~(1 << i);
-                    if (!((s16)Dec16_00560868(&p->b1A41) >> i & 1)) {
+                    pvars->unk_0A &= ~(1 << i);
+                    if (!((s16)Dec16_00560868(&p->unk_1A41) >> i & 1)) {
                         flags[i] = 2;
                         weapon_pickup_new_count++;
-                        mp_weapon_upgrade(&p->b1A40, i);
+                        mp_weapon_upgrade(&p->unk_1A40, i);
                     }
-                } else if ((pvars->h8 >> i) & 1) {
-                    if (!((s16)Dec16_00560868(&p->b1A40) >> i & 1)) {
+                } else if ((pvars->unk_08 >> i) & 1) {
+                    if (!((s16)Dec16_00560868(&p->unk_1A40) >> i & 1)) {
                         flags[i] = 1;
                         weapon_pickup_new_count++;
-                        mp_weapon_give(&p->b1A40, i, 0);
-                        pvars->h8 &= ~(1 << i);
-                    } else if (((pvars->h8 >> i) & 1) && ((s16)Dec16_00560868(&p->b1A40) >> i & 1)) {
+                        mp_weapon_give(&p->unk_1A40, i, 0);
+                        pvars->unk_08 &= ~(1 << i);
+                    } else if (((pvars->unk_08 >> i) & 1) && ((s16)Dec16_00560868(&p->unk_1A40) >> i & 1)) {
                         s16 h;
-                        WeaponEventRow *q;
+                        struct MpWeaponTable *q;
                         if (hero_weapon_upgraded_mp(p, i)) {
-                            q = mp_weapon_table + mp_weapon_table[i].b21;
+                            q = mp_weapon_table + mp_weapon_table[i].mp_weapon_index2;
                         } else {
                             q = &mp_weapon_table[i];
                         }
-                        h = q->h1E;
+                        h = q->enabled;
                         if (h != 0) {
-                            Set16_00560868(&p->a1A52[i], h);
+                            Set16_00560868(&p->unk_1A52[i], h);
                         }
                     }
                 }
             }
-            if (p->b1A14 != 0) {
-                message_show(0xD2C, -1, p->b24C9);
+            if (p->unk_1A14 != 0) {
+                message_show(0xD2C, -1, p->unk_24C9);
                 if (mp_profile_flag_test(p, 0x23) == 0) {
                     help_show_mp(p, 0x23);
                 }
-                mp_hud_weapon_icon_row_show(flags, p->b24C9);
+                mp_hud_weapon_icon_row_show(flags, p->unk_24C9);
             }
             moby_set_state(moby, 3, -1);
             break;
         }
         case 1:
-            guber_event_read(event, &pvars->h8, 2);
-            guber_event_read(event, &pvars->hA, 2);
+            guber_event_read(event, &pvars->unk_08, 2);
+            guber_event_read(event, &pvars->unk_0A, 2);
             moby_set_state(moby, 5, -1);
             break;
         case 2:
@@ -297,16 +283,15 @@ void weapon_pickup_handle_event(WeaponPickupMoby *moby, WeaponPickupEvent *event
 /* localdecomp:end func_L39_00560868 */
 
 /* localdecomp:start func_L39_00560FC0 */
-extern void moby_set_state(void *, s32, s32);
 extern s32 moby_state_entered(void *);
 extern f32 vec_distance_squared(void *, void *);
-extern s32 weapon_pickup_player_can_collect(u8 *, u8 *, s32);
-extern s32 pickup_offers_new_weapon(u8 *, u8 *);
+extern s32 weapon_pickup_player_can_collect(struct MpHero *, struct Moby *, s32);
+extern s32 pickup_offers_new_weapon(struct MpHero *, struct Moby *);
 extern s32 pickup_expire_event_pending(s32);
 extern void pickup_send_expire_event(s32);
 extern s32 pickup_contents_event_pending(s32);
 extern void pickup_send_take_event(s32, s32);
-extern void pickup_send_contents_event(u8 *);
+extern void pickup_send_contents_event(struct Moby *);
 extern s32 net_time[];
 extern u8 *mp_player_objects[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B43C, 4");
@@ -317,22 +302,22 @@ extern f32 weapon_pickup_radius;
 /* Update function of the weapon pickup. With init set it resets the pvars and records the spawn
    time. Otherwise it expires after a time limit, sends a take event for a nearby eligible
    player, and in state 3 broadcasts its contents. */
-s32 weapon_pickup_update(u8 *moby, s32 init) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+s32 weapon_pickup_update(struct Moby *moby, s32 init) {
+    struct WeaponPickupVars *pvars = moby->pvar;
     s32 i;
-    u8 *player;
+    struct MpHero *player;
     if (init != 0) {
-        *(s32 *)pvars = -1;
-        *(u32 *)(pvars + 4) = 0xFFFFFFFF;
-        *(s32 *)(pvars + 0xC) = net_time[0];
+        pvars->unk_00 = -1;
+        pvars->unk_04 = 0xFFFFFFFF;
+        pvars->unk_0C = net_time[0];
         return 0;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         return 0;
     case 1:
     case 2:
-        if (*(s32 *)(pvars + 0xC) + weapon_pickup_lifetime < net_time[0]) {
+        if (pvars->unk_0C + weapon_pickup_lifetime < net_time[0]) {
             moby_set_state(moby, 4, -1);
             if (pickup_expire_event_pending((s32)moby) == 0) {
                 pickup_send_expire_event((s32)moby);
@@ -341,9 +326,9 @@ s32 weapon_pickup_update(u8 *moby, s32 init) {
         }
         for (i = 0; i < 8; i++) {
             player = mp_player_objects[i];
-            if (player != 0 && vec_distance_squared(player + 0xA0, moby + 0x10) < weapon_pickup_radius
+            if (player != 0 && vec_distance_squared(&player->position, &moby->position) < weapon_pickup_radius
                 && (weapon_pickup_player_can_collect(player, moby, 1) != 0 || pickup_offers_new_weapon(player, moby) != 0)) {
-                pickup_send_take_event((s32)moby, *(s32 *)player);
+                pickup_send_take_event((s32)moby, player->collector_uid);
                 break;
             }
         }

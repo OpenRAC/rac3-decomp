@@ -37,8 +37,10 @@ ASM_FUNC("asm/mp_core/handwritten", func_00126DD0);
  * interrupt state. */
 ASM_FUNC("asm/mp_core/handwritten", func_00126E38);
 /* localdecomp:start thread_request_worker */
-/* thread_request_worker: Wait for requests in queue and wake a thread, rotate a ready queue
- * or suspend a thread. This worker runs indefinitely. */
+/*
+ * Wait for requests in queue and wake a thread, rotate a ready queue or suspend a thread. This
+ * worker runs indefinitely.
+ */
 void thread_request_worker(ThreadRequestQueue *queue) {
     u32 index;
 

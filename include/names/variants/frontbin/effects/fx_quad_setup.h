@@ -6,12 +6,8 @@
 #define front_vram_next_free_003D9C00 D_001D4BB0_003D9C00
 #undef front_vram_next_free_003D9CF0
 #define front_vram_next_free_003D9CF0 D_001D4BB0_003D9CF0
-#undef front_vram_free_start_003D9CF0_k
-#define front_vram_free_start_003D9CF0_k D_001D4BB4_003D9CF0_k
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef front_dma_cursor_003D9CF0
-#define front_dma_cursor_003D9CF0 D_001DA050_003D9CF0
+#undef front_vram_free_start
+#define front_vram_free_start D_001D4BB4_003D9CF0_k
 #undef front_dma_cursor_003D9CF0_h
 #define front_dma_cursor_003D9CF0_h D_001DA050_003D9CF0_h
 #undef front_dma_cursor_003D9CF0_i
@@ -20,8 +16,8 @@
 #define front_dma_cursor_003D9CF0_j D_001DA050_003D9CF0_j
 #undef front_published_camera
 #define front_published_camera D_00222400_003D3FA0
-#undef front_view_basis_003D3FA0
-#define front_view_basis_003D3FA0 D_002225D0_003D3FA0
+#undef front_view_basis
+#define front_view_basis D_002225D0_003D3FA0
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
 

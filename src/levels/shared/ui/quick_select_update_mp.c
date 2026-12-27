@@ -5,24 +5,16 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/quick_select_update_mp.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_weapons.h"
+#include "structs/ui_types.h"
+#include "structs/globals_vehicles.h"
 
 /* declared by functions of L39_00675830.c, which this file was cut from */
-typedef struct MpQuickSelectItem {
-    u8 pad0[0x48];
-    s16 h48;
-    s16 h4A;
-    u8 pad4C[0xC];
-    s32 w58;
-    s32 w5C;
-    u8 pad60[0x10];
-    s32 w70;
-    s32 w74;
-    s32 w78;
-    u8 pad7C[0x14];
-} MpQuickSelectItem;
-extern MpQuickSelectItem mp_hud_item_table[];
+extern struct MpHudItemTable mp_hud_item_table[];
 extern u8 quick_select_second_page_timers_mp[8];
-extern u8 *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern s32 hero_pad_button_for_mp(s32, s32);
 extern void mp_quick_select_fill(u8 *);
 
@@ -37,20 +29,20 @@ typedef struct MpQuickSelectPad {
     u32 buttons_held;
     u32 buttons_pressed;
     u8 pad1C8[4];
-    s32 w1CC;
+    s32 input_block;
     u8 pad1D0[8];
-    s32 w1D8;
+    s32 unk_1D8;
 } MpQuickSelectPad;
 
 typedef struct MpQuickSelectHero {
     u8 pad0[0x19E6];
-    u8 b19E6;
+    u8 unk_19E6;
     u8 pad19E7[0x2A];
-    u8 b1A11;
+    u8 pickup_instant;
     u8 pad1A12[0xA92];
-    u8 b24A4;
+    u8 unk_24A4;
     u8 pad24A5[0x8F];
-    MpQuickSelectPad *q2534;
+    MpQuickSelectPad *unk_2534;
     u8 pad2538[0xC];
     s32 port;
 } MpQuickSelectHero;
@@ -59,57 +51,47 @@ typedef struct MpQuickSelectRing {
     u8 pad0[0x64];
     s32 hud_id;
     u8 pad68[4];
-    s32 w6C;
-    u8 b70;
-    u8 b71;
+    s32 unk_6C;
+    u8 frame_counts;
+    u8 unk_71;
     u8 pad72[2];
     s32 selected_slot;
     union {
         s32 w;
         s8 b[4];
-    } u78;
-    s32 w7C;
+    } unk_78;
+    s32 unk_7C;
     u8 pad80[0x10];
 } MpQuickSelectRing;
 
-typedef struct MpQuickSelectSlot {
-    s32 w0;
-    s32 w4;
+typedef struct QuickSelectUpdateMpQuickSelectSlot {
+    s32 unk_00;
+    s32 unk_04;
     s32 left_slot;
     s32 right_slot;
     s32 up_slot;
     s32 down_slot;
     s32 item_id;
-} MpQuickSelectSlot;
+} QuickSelectUpdateMpQuickSelectSlot;
 
-extern MpQuickSelectSlot mp_request_slots[];
+extern struct MpRequestSlots mp_request_slots[];
 extern u8 hero_value_decode_table[];
 extern s32 quick_select_slot_count_mp;
-extern MpQuickSelectSlot **mp_quick_select_slot_pages[] __attribute__((section(".sdata")));
-extern MpQuickSelectSlot quick_select_center_slot_mp __attribute__((section(".sdata")));
+extern QuickSelectUpdateMpQuickSelectSlot **mp_quick_select_slot_pages[] __attribute__((section(".sdata")));
+extern QuickSelectUpdateMpQuickSelectSlot quick_select_center_slot_mp __attribute__((section(".sdata")));
 extern s32 camera_requested_mode[] __attribute__((section(".sdata")));
 extern s32 quick_select_closed_slot_mp[] __attribute__((section(".sdata")));
 extern s32 quick_select_closed_nav_state_mp[] __attribute__((section(".sdata")));
 extern s32 quick_select_closed_frame_mp[] __attribute__((section(".sdata")));
 extern u32 mp_menu_frame_count;
-extern u8 quick_select_second_page_timers_mp[8];
 extern s32 quick_select_page_mp[2];
 extern f32 quick_select_stick_offset_mp;
-typedef struct MpQuickSelectMenus {
-    u8 pad0[0x18A0];
-    u8 arr[4][0xB50];
-} MpQuickSelectMenus;
-typedef struct MpQuickSelectGui {
-    u8 pad0[0x1FCA8];
-    MpQuickSelectMenus rooms;
-} MpQuickSelectGui;
-extern MpQuickSelectGui *mp_hud_gui;
+extern struct MpHudGui *mp_hud_gui;
 __asm__(".extern D_L39_00246510, 8");
 __asm__(".extern D_L39_00246500, 8");
 __asm__(".extern D_L39_00246528, 4");
 __asm__(".extern D_L39_00242A50, 4");
 
-extern s32 hero_pad_button_for_mp(s32, s32);
 extern void quick_select_hold_start_mp(s32);
 extern s32 quick_select_hold_done_mp(s32);
 extern void quick_select_hold_reset_mp(s32);
@@ -154,7 +136,7 @@ static __inline__ u32 decode_00675908(u8 *kp) {
    triangle applies the chosen entry (equips the item, or for entries -1 to -4 sets a mode byte)
    and closes the ring. The ring also closes when the player dies. */
 void quick_select_update_mp(MpQuickSelectRing *ring) {
-    s32 player_index = (MpQuickSelectItem *)ring - mp_hud_item_table - 8;
+    s32 player_index = (struct MpHudItemTable *)ring - mp_hud_item_table - 8;
     MpQuickSelectHero *ratchet = (MpQuickSelectHero *)hero_local_get(player_index);
     MpQuickSelectPad *pad;
     s32 blocked = 0;
@@ -167,19 +149,19 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
     f32 stick_y;
     u8 *frame_counts;
 
-    if (mp_request_slots[ratchet->port].w0 != 0 || (decode_00675908(&ratchet->b19E6) ^ 0x14) == 0) {
+    if (mp_request_slots[ratchet->port].unk_00 != 0 || (decode_00675908(&ratchet->unk_19E6) ^ 0x14) == 0) {
         blocked = 1;
     }
-    frame_counts = &ring->b70;
+    frame_counts = &ring->frame_counts;
     visible = 1;
     quick_select_hold_start_mp(player_index);
     if (quick_select_hold_done_mp(player_index) == 0 || blocked) visible = 0;
-    if (!blocked && (ratchet->q2534->buttons_held & (hero_pad_button_for_mp(8, ratchet->port) | 2))) {
+    if (!blocked && (ratchet->unk_2534->buttons_held & (hero_pad_button_for_mp(8, ratchet->port) | 2))) {
         if (quick_select_second_page_timers_mp[player_index] == 0) {
             quick_select_second_page_timers_mp[player_index] = 4;
             mp_quick_select_fill((u8 *)ratchet);
         }
-    } else if (!blocked && (ratchet->q2534->buttons_held & 0x10)) {
+    } else if (!blocked && (ratchet->unk_2534->buttons_held & 0x10)) {
         if (fast_subtract_rotations_cf(&quick_select_second_page_timers_mp[player_index])) {
             mp_quick_select_fill((u8 *)ratchet);
         }
@@ -188,12 +170,12 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
         MpQuickSelectMenus *rooms = &mp_hud_gui->rooms;
         quick_select_close_mp(rooms->arr[player_index], 2);
     }
-    ring->w7C = 0x96;
-    ring->w6C = 0x18;
-    if (!blocked && timer_tick_short(&ratchet->b24A4) != 0 && visible) {
-        ratchet->q2534->w1CC = 2;
+    ring->unk_7C = 0x96;
+    ring->unk_6C = 0x18;
+    if (!blocked && timer_tick_short(&ratchet->unk_24A4) != 0 && visible) {
+        ratchet->unk_2534->input_block = 2;
     }
-    pad = ratchet->q2534;
+    pad = ratchet->unk_2534;
     stick_x = pad->stick_x;
     stick_y = pad->stick_y;
     stick_length = sqrt_asm(stick_x * stick_x + stick_y * stick_y);
@@ -202,16 +184,16 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
         stick_y /= stick_length;
     }
     stick_angle = fast_atan2(stick_x, stick_y);
-    if ((ring->u78.w >> 24) == 0) {
-        if ((ratchet->q2534->buttons_pressed & 0xF000) || stick_length < 0.5f || --ring->u78.w == -1) {
+    if ((ring->unk_78.w >> 24) == 0) {
+        if ((ratchet->unk_2534->buttons_pressed & 0xF000) || stick_length < 0.5f || --ring->unk_78.w == -1) {
             ring->selected_slot = -1;
-            ring->u78.w = 0x10000FF;
+            ring->unk_78.w = 0x10000FF;
         }
     }
     turn_direction = 0;
     old_slot = ring->selected_slot;
-    if (ring->u78.b[3] == 1 && (ratchet->q2534->buttons_held & 0x10) && visible) {
-        pad = ratchet->q2534;
+    if (ring->unk_78.b[3] == 1 && (ratchet->unk_2534->buttons_held & 0x10) && visible) {
+        pad = ratchet->unk_2534;
         if (stick_length > 0.9f) {
             f32 pi = 3.1415927f;
             f32 n = (f32)quick_select_slot_count_mp;
@@ -233,27 +215,27 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
                 if (quick_select_stick_offset_mp > 0.0f) turn_direction = 1;
             }
         } else {
-            if (pad->w1D8 == 0 && (pad->buttons_pressed & 0xF000)) {
+            if (pad->unk_1D8 == 0 && (pad->buttons_pressed & 0xF000)) {
                 s32 c2 = old_slot;
                 if (pad->buttons_pressed & 0x1000) {
                     c2 = (c2 == -1) ? quick_select_center_slot_mp.up_slot : mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][c2].up_slot;
                 }
-                if (ratchet->q2534->buttons_pressed & 0x4000) {
+                if (ratchet->unk_2534->buttons_pressed & 0x4000) {
                     c2 = (c2 == -1) ? quick_select_center_slot_mp.down_slot : mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][c2].down_slot;
                 }
-                if (ratchet->q2534->buttons_pressed & 0x8000) {
+                if (ratchet->unk_2534->buttons_pressed & 0x8000) {
                     c2 = (c2 == -1) ? quick_select_center_slot_mp.left_slot : mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][c2].left_slot;
                 }
-                if (ratchet->q2534->buttons_pressed & 0x2000) {
+                if (ratchet->unk_2534->buttons_pressed & 0x2000) {
                     c2 = (c2 == -1) ? quick_select_center_slot_mp.right_slot : mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][c2].right_slot;
                 }
                 ring->selected_slot = c2;
             }
         }
-        if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][ring->selected_slot].w0 == 0) {
+        if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][ring->selected_slot].unk_00 == 0) {
             if (turn_direction != 0) {
                 s32 nx = (ring->selected_slot + turn_direction) % quick_select_slot_count_mp;
-                if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][nx].w0 != 0) ring->selected_slot = nx;
+                if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][nx].unk_00 != 0) ring->selected_slot = nx;
             }
         }
     }
@@ -263,14 +245,14 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
     } else {
         if (frame_counts[1] < 8) frame_counts[1]++;
     }
-    if ((ratchet->q2534->buttons_held & 0x10) == 0 && !blocked) {
+    if ((ratchet->unk_2534->buttons_held & 0x10) == 0 && !blocked) {
         if (frame_counts[0] == 0 || --frame_counts[0] == 0) {
             if (ring->selected_slot >= 0) {
                 s32 e = mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][ring->selected_slot].item_id;
                 if (e != 0) {
                     switch (e) {
                     case -1:
-                        ratchet->b1A11 = 2;
+                        ratchet->pickup_instant = 2;
                         break;
                     case -2:
                         camera_requested_mode[ratchet->port] = 2;
@@ -295,47 +277,20 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
     }
     if (frame_counts[0] == 0 || blocked) {
         quick_select_closed_slot_mp[player_index] = ring->selected_slot;
-        quick_select_closed_nav_state_mp[player_index] = ring->u78.w;
+        quick_select_closed_nav_state_mp[player_index] = ring->unk_78.w;
         remove_hud_item(ring->hud_id);
-        ring->w6C = -6;
+        ring->unk_6C = -6;
         quick_select_closed_frame_mp[player_index] = mp_menu_frame_count;
     }
 }
 /* localdecomp:end func_L39_00675908 */
 
 /* localdecomp:start func_L39_006761D0 */
-typedef struct {
-    u8 pad0[0x50];
-    s32 x50;
-    s32 x54;
-    s32 x58;
-    u8 pad5C[0x14];
-    u8 st[2];
-    u8 pad72[2];
-    s32 sel;
-    u8 pad78[0x90 - 0x78];
-} MpQuickSelectDrawRing;
 
-typedef struct {
-    u8 pad0[2];
-    s16 msg;
-    u8 pad4[4];
-    u8 b8;
-    u8 pad9[0x1E - 9];
-    s16 h1E;
-    u8 pad20;
-    s8 alt;
-    u8 pad22[0x80 - 0x22];
-} MpQuickSelectWeapon;
-
-typedef struct {
-    u8 pad0[0x24DA4];
-    s32 w24DA4;
-} MpQuickSelectGuiAlpha;
 
 extern s32 split_screen_view_index;
 extern s32 *mp_local_player_count;
-extern MpQuickSelectWeapon mp_weapon_table[];
+extern struct MpWeaponTable mp_weapon_table[];
 extern u8 hero_weapon_bits_decode_table[];
 extern u8 hero_weapon_kills_decode_table[];
 extern char quick_select_ammo_format_mp[];
@@ -416,20 +371,22 @@ static __inline__ s32 bymode_006761D0(s32 v, s32 one, s32 two, s32 more) {
 }
 
 /* the entry an item id stands for: its alternative when the flag bit for it is set */
-static __inline__ MpQuickSelectWeapon *item_006761D0(u8 *s, s32 id) {
+static __inline__ struct MpWeaponTable *item_006761D0(u8 *s, s32 id) {
     if (hero_weapon_upgraded_mp(s, id)) {
-        return &mp_weapon_table[mp_weapon_table[id].alt];
+        return &mp_weapon_table[mp_weapon_table[id].mp_weapon_index2];
     }
     return &mp_weapon_table[id];
 }
 
-/* Draws the quick select ring of the player whose view is being drawn: the ring itself, the
-   highlighted item's ammo count, maximum and upgrade progress bar, and its name, split over two
-   lines at a hyphen or space. The layout depends on the number of local players. Returns the HUD
-   item's value at +0x58. */
+/*
+ * Draws the quick select ring of the player whose view is being drawn: the ring itself, the
+ * highlighted item's ammo count, maximum and upgrade progress bar, and its name, split over two
+ * lines at a hyphen or space. The layout depends on the number of local players. Returns the HUD
+ * item's value.
+ */
 s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
-    s32 player_index = (MpQuickSelectItem *)ring - mp_hud_item_table - 8;
-    u8 *ratchet = hero_local_get(player_index);
+    s32 player_index = (struct MpHudItemTable *)ring - mp_hud_item_table - 8;
+    struct MpHero *ratchet = hero_local_get(player_index);
     char buf[80];
     u32 hb[2];
     s32 ring_x, ring_y;
@@ -439,7 +396,7 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
     u32 alpha, alpha2;
     s32 ammo_color;
     s32 name_color, ok;
-    MpQuickSelectWeapon *item;
+    struct MpWeaponTable *item;
     s32 i, selected_slot, item_id, split_at, wrap_width, y;
     s32 y1, y2, x1, x2;
     s32 ammo, max_ammo, sh;
@@ -449,7 +406,7 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
     u8 *st;
 
     if (player_index != split_screen_view_index) {
-        return ring->x58;
+        return ring->unk_58;
     }
     st = ring->st;
     open_fade = (f32)st[0] * 0.125f;
@@ -464,15 +421,15 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
     } else if (change_fade < 0.0f) {
         change_fade = 0.0f;
     }
-    ring_x = ring->x50;
-    ring_y = ring->x54;
+    ring_x = ring->ring_x;
+    ring_y = ring->ring_y;
     ring_alpha = (s32)(open_fade * 128.0f);
     hud_apply_anchor(ring, &ring_x, &ring_y);
     for (i = 0; i < quick_select_slot_count_mp; i++) {
         f32 fi = (f32)i;
         angle_add((fi + fi) * 3.1415927f / (f32)quick_select_slot_count_mp - 3.1415927f, 1.5707964f);
         if (ring->sel == i) {
-            if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][i].w0 != 0 && mp_hud_gui != 0) {
+            if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][i].unk_00 != 0 && mp_hud_gui != 0) {
                 f32 f = fi;
                 if (f > 7.0f) {
                     f -= 8.0f;
@@ -483,8 +440,8 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
                 }
             }
         }
-        if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][i].w0 != 0 && mp_hud_gui != 0) {
-            ((MpQuickSelectGuiAlpha *)mp_hud_gui)->w24DA4 = quick_select_hold_done_mp(player_index) ? (s32)((f32)ring_alpha * 0.5f) : 0;
+        if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][i].unk_00 != 0 && mp_hud_gui != 0) {
+            ((struct MpHudGui *)mp_hud_gui)->unk_24DA4 = quick_select_hold_done_mp(player_index) ? (s32)((f32)ring_alpha * 0.5f) : 0;
         }
     }
     tx = 0;
@@ -500,8 +457,8 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
     }
     selected_slot = ring->sel;
     if (selected_slot >= 0) {
-        if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].w0 != 0) {
-            if (mp_request_slots[*(s32 *)(ratchet + 0x2544)].w0 == 0) {
+        if (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].unk_00 != 0) {
+            if (mp_request_slots[ratchet->player_index].unk_00 == 0) {
                 item_id = mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].item_id;
                 ok = 1;
                 switch (item_id) {
@@ -515,7 +472,7 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
                 single_player = *mp_local_player_count == 1;
                 if (ok && item_id > 0) {
                     item = &mp_weapon_table[item_id];
-                    if ((item->b8 != 0 || item_id == 12) && item->h1E != 0) {
+                    if ((item->unk_08 != 0 || item_id == 12) && item->enabled != 0) {
                         u16 hx;
                         u8 *p;
                         u8 *kp;
@@ -543,10 +500,10 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
                             hb[0] = aa;
                             qq = (bb >> 16) / (((bb ^ (bb >> 16)) << 16) + 1);
                             hb[1] = qq;
-                            hx = *(u16 *)(hb + 1);
+                            hx = *(u16 *)&hb[1];
                         }
                         ammo = (s16)hx;
-                        max_ammo = item_006761D0(ratchet, mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].item_id)->h1E;
+                        max_ammo = item_006761D0(ratchet, mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].item_id)->enabled;
                         mp_sprintf(buf, quick_select_ammo_format_mp, ammo);
                         if (ammo != 0) {
                             ammo_color = colour_lerp(0x8066CCFF, 0x8066CCFF, open_fade * change_fade);
@@ -595,7 +552,7 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
                                 fx_screen_rect(ring_y + r0, ring_y + r1, ring_x + r2, ring_x + r3, ammo_color);
                             }
                         }
-                        if (mp_weapon_table[mp_quick_select_slot_pages[player_index][0][selected_slot].item_id].b8 != 0) {
+                        if (mp_weapon_table[mp_quick_select_slot_pages[player_index][0][selected_slot].item_id].unk_08 != 0) {
                             f32 upgrade_progress;
                             s32 is_upgraded;
                             u16 hx2;
@@ -625,13 +582,13 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
                                 hb[0] = aa;
                                 qq = (bb >> 16) / (((bb ^ (bb >> 16)) << 16) + 1);
                                 hb[1] = qq;
-                                hx2 = *(u16 *)(hb + 1);
+                                hx2 = *(u16 *)&hb[1];
                             }
                             upgrade_progress = (s16)hx2;
                             sh = mp_quick_select_slot_pages[player_index][0][selected_slot].item_id;
                             {
                                 /* `hero_weapon_upgraded_mp`'s body */
-                                u8 *p3 = ratchet + 0x1A41;
+                                u8 *p3 = &ratchet->unk_1A41;
                                 u16 hx3;
                                 if (*p3 == 0) {
                                     hx3 = 0;
@@ -653,7 +610,7 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
                                     hb[0] = aa;
                                     qq = (bb >> 16) / (((bb ^ (bb >> 16)) << 16) + 1);
                                     hb[1] = qq;
-                                    hx3 = *(u16 *)(hb + 1);
+                                    hx3 = *(u16 *)&hb[1];
                                 }
                                 is_upgraded = ((s16)hx3 >> sh) & 1;
                             }
@@ -728,7 +685,7 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
                         y = ring_y + 0x64;
                         if (named == 0 &&
                             (mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].item_id <= 0 ||
-                             item_006761D0(ratchet, mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].item_id)->h1E == 0) &&
+                             item_006761D0(ratchet, mp_quick_select_slot_pages[player_index][quick_select_page_mp[player_index]][selected_slot].item_id)->enabled == 0) &&
                             split_at != 0) {
                             y -= 0x19;
                         } else {
@@ -787,6 +744,6 @@ s32 quick_select_draw_mp(MpQuickSelectDrawRing *ring) {
             }
         }
     }
-    return ring->x58;
+    return ring->unk_58;
 }
 /* localdecomp:end func_L39_006761D0 */

@@ -1,6 +1,8 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_08.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
 typedef struct LaunchState {
     /* 0x00 */ f32 direction[4];
@@ -20,26 +22,26 @@ typedef struct LaunchState {
 } LaunchState;
 
 /* localdecomp:start func_L08_004295F0 */
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern f32 func_00389380(f32, f32);
-extern s32 func_0037E0B8(u8 *);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 angle_add_us(f32, f32);
+extern s32 moby_damage_record_us(u8 *);
 extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
-extern void func_003BE4F0(u8 *, s32, s32, s32);
+extern void moby_anim_blend_us(u8 *, s32, s32, s32);
 
 /* Starts a launch in a record: sets its direction from the angle and radius, resets age and delay
  * with a lifetime of 300, checks the moby's damage record, and starts the given animation with the
  * matching blend call. */
-void launch_start(u8 *m, LaunchState *p, s32 animation, s32 flags, s32 frames, f32 angle)
+void launch_start_us(struct Moby *m, LaunchState *p, s32 animation, s32 flags, s32 frames, f32 angle)
 {
     s32 effect;
     s32 active;
-    p->direction[0] = func_00388960(angle) * p->radius;
-    p->direction[1] = func_00388978(angle) * p->radius;
+    p->direction[0] = fast_cos_us(angle) * p->radius;
+    p->direction[1] = fast_sin_us(angle) * p->radius;
     p->direction[2] = p->height;
     p->direction[3] = 1.0f;
     {
-        f32 heading = func_00389380(angle, 3.1415927f);
+        f32 heading = angle_add_us(angle, 3.1415927f);
         s16 lifetime = 300;
         active = 1;
         p->age = 0;
@@ -48,14 +50,14 @@ void launch_start(u8 *m, LaunchState *p, s32 animation, s32 flags, s32 frames, f
         p->lifetime = lifetime;
         p->active = active;
     }
-    effect = func_0037E0B8(m);
+    effect = moby_damage_record_us(m);
     if (effect && *(f32 *)effect == 0.0f) {
         p->flags |= 0x20;
-        *(s32 *)(m + 0x98) = 0;
+        m->collision = 0;
     }
     if (p->flags & 2)
         moby_anim_blend_flags(m, animation, frames, flags, active);
     else
-        func_003BE4F0(m, animation, frames, flags);
+        moby_anim_blend_us(m, animation, frames, flags);
 }
 /* localdecomp:end func_L08_004295F0 */

@@ -12,5 +12,7 @@
 #define gui_manager_l01 D_L01_001E15E0_00478BD0
 #undef hud_bolts_screen_00479280
 #define hud_bolts_screen_00479280 func_L01_00479578_00479280
+#undef moby_empty_update_20
+#define moby_empty_update_20 func_L01_00516468_00478BD0
 
 #endif

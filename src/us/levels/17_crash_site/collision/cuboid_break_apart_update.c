@@ -1,14 +1,24 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_17.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L17_003B3678 (src/levels/17_crash_site/L17_003B3678.c) */
 /* localdecomp:start func_L17_003B1B98 */
-typedef struct { s32 f0; s32 f4; } S_3678_D;
-typedef struct { u8 p0[0x20]; u8 b20; u8 p21[0x47]; S_3678_D *f68; u8 p6C[0x50]; u8 bBC; } S_3678_O;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 timer;
+} S_3678_D;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x20];
+    /* 0x20 */ u8 state;
+    /* 0x21 */ u8 unk_21[0x47];
+    /* 0x68 */ S_3678_D *unk_68;
+    /* 0x6C */ u8 unk_6C[0x50];
+    /* 0xBC */ u8 timer;
+} S_3678_O;
 extern u8 hero_position_us[];
 extern void inactive_controller_start(void *);
-extern s32 func_0037E0F0(void *, s32, s32);
+extern s32 point_in_cuboid_us(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void crash_site_break_apart(void *);
 
@@ -16,23 +26,23 @@ extern void crash_site_break_apart(void *);
  * then either calls `crash_site_break_apart` or goes to moby state 2 with a countdown; state 2 counts down
  * and calls `crash_site_break_apart`. */
 void breakable_l17_cuboid_update_us(S_3678_O *a0) {
-    S_3678_D *d = a0->f68;
-    switch (a0->b20) {
+    S_3678_D *d = a0->unk_68;
+    switch (a0->state) {
     case 0:
         inactive_controller_start(a0);
         break;
     case 1:
-        if (func_0037E0F0(hero_position_us, d->f0, 0) == 0) return;
-        if (d->f4 <= 0) {
+        if (point_in_cuboid_us(hero_position_us, d->unk_00, 0) == 0) return;
+        if (d->timer <= 0) {
             crash_site_break_apart(a0);
         } else {
             moby_set_state(a0, 2, -1);
-            a0->bBC = d->f4;
+            a0->timer = d->timer;
         }
         break;
     case 2:
-        a0->bBC--;
-        if (a0->bBC == 0) crash_site_break_apart(a0);
+        a0->timer--;
+        if (a0->timer == 0) crash_site_break_apart(a0);
         break;
     }
 }

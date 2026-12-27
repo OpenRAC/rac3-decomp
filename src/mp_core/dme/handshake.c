@@ -72,9 +72,11 @@ extern s32 dme_send_remote_reset(DmeEndpointState *, DmeRemote *);
 extern s32 dme_send_ack(DmeEndpointState *, DmeRemote *, DmePeerInfo *);
 
 /* localdecomp:start dme_queue_handshake */
-/* dme_queue_handshake: Replace the first queued record if it is a handshake. Otherwise queue
- * message as a reliable 64-byte reply on endpoint for remote with flag 0x40 and channel bit
- * 0x80. Return zero or the enqueue status. */
+/*
+ * Replace the first queued record if it is a handshake. Otherwise queue message as a reliable
+ * 64-byte reply on endpoint for remote with flag 0x40 and channel bit 0x80. Return zero or the
+ * enqueue status.
+ */
 s32 dme_queue_handshake(DmeEndpointState *endpoint, DmeRemote *remote, DmeHandshake *message) {
     HandshakeHeader entry;
     u8 retryBytes[12];
@@ -108,9 +110,11 @@ s32 dme_queue_handshake(DmeEndpointState *endpoint, DmeRemote *remote, DmeHandsh
 }
 /* localdecomp:end dme_queue_handshake */
 /* localdecomp:start dme_handle_connect */
-/* dme_handle_connect: Take the peer ID from header for a remote without one in states 8 and 9.
- * Advance states 8, 9, 11 and 12 on the endpoint, leave 7 pending and reset other states to 1.
- * Return the handling status or 7 for a missing remote or queue entry. */
+/*
+ * Take the peer ID from header for a remote without one in states 8 and 9. Advance states 8, 9, 11
+ * and 12 on the endpoint, leave 7 pending and reset other states to 1. Return the handling status
+ * or 7 for a missing remote or queue entry.
+ */
 s32 dme_handle_connect(DmeEndpointState *endpoint, DmePeerInfo *header, DmeRemote *remote) {
     PacketAddress queuedHeader;
     DmeBlock *firstBlock;
@@ -159,9 +163,11 @@ s32 dme_handle_connect(DmeEndpointState *endpoint, DmePeerInfo *header, DmeRemot
 }
 /* localdecomp:end dme_handle_connect */
 /* localdecomp:start dme_open_incoming_remote */
-/* dme_open_incoming_remote: Allocate a remote and queues for the request from address and port.
- * Run the first state step to await service approval or send a connect packet automatically on
- * this endpoint. Return zero or a setup error. */
+/*
+ * Allocate a remote and queues for the request from address and port. Run the first state step to
+ * await service approval or send a connect packet automatically on this endpoint. Return zero or a
+ * setup error.
+ */
 s32 dme_open_incoming_remote(DmeEndpointState *endpoint, DmePeerInfo *request, u32 address, u32 port) {
     DmePacketHeader header;
     IncomingRemote *remote;
@@ -234,8 +240,10 @@ extern s32 dme_send_ack(DmeEndpointState *, DmeRemote *, DmePeerInfo *);
 extern s32 dme_send_remote_reset(DmeEndpointState *, DmeRemote *);
 
 /* localdecomp:start dme_handle_disconnect */
-/* dme_handle_disconnect: Process a remote disconnect header on the endpoint. Acknowledge
- * duplicates and connected routes, and reset unexpected states. Return the response status. */
+/*
+ * Process a remote disconnect header on the endpoint. Acknowledge duplicates and connected routes,
+ * and reset unexpected states. Return the response status.
+ */
 s32 dme_handle_disconnect(DmeEndpointState *endpoint, DmePeerInfo *header, DmeRemote *remote) {
     s32 duplicate = 0;
 
@@ -270,8 +278,10 @@ typedef struct {
 extern void dme_block_pool_reset(DmeWriteCursor *);
 
 /* localdecomp:start dme_handle_remote_reset */
-/* dme_handle_remote_reset: On a reset, discard both queues and mark the remote for a loss
- * notification unless already closing. Return zero or 3 for a missing remote. */
+/*
+ * On a reset, discard both queues and mark the remote for a loss notification unless already
+ * closing. Return zero or 3 for a missing remote.
+ */
 s32 dme_handle_remote_reset(RemoteQueues *remote) {
     if (!remote) {
         return 3;
@@ -316,7 +326,7 @@ extern s32 dme_timer_reset(DmeTime *);
 typedef struct {
     ReliableRequest base;
     u8 pad[0x68 - sizeof(ReliableRequest)];
-    u32 id;
+    u32 connection_id;
 } KeepAliveRemote;
 
 typedef struct {
@@ -328,8 +338,10 @@ extern void *func_0011D534(void *, s32, u32);
 extern s32 func_0011D2EC(const void *, const void *, u32);
 extern s32 dme_timer_reset(DmeTime *);
 
-/* dme_handle_keep_alive: Check an empty packet header against the endpoint channel and remote
- * ID. Restart the timer for a connected match. Return zero or a state or header error. */
+/*
+ * Check an empty packet header against the endpoint channel and remote ID. Restart the timer for a
+ * connected match. Return zero or a state or header error.
+ */
 s32 dme_handle_keep_alive(KeepAliveEndpoint *endpoint, DmePacketHeader *header, KeepAliveRemote *remote) {
     DmePacketHeader expected;
     s32 result = 0;
@@ -342,7 +354,7 @@ s32 dme_handle_keep_alive(KeepAliveEndpoint *endpoint, DmePacketHeader *header, 
     }
     func_0011D534(&expected, 0, sizeof(expected));
     expected.channel = endpoint->channel;
-    expected.id = remote->id;
+    expected.connection_id = remote->connection_id;
     connected = 12;
     different = func_0011D2EC(&expected, header, sizeof(expected));
     state = remote->base.state;
@@ -357,8 +369,10 @@ s32 dme_handle_keep_alive(KeepAliveEndpoint *endpoint, DmePacketHeader *header, 
 }
 /* localdecomp:end dme_handle_keep_alive */
 /* localdecomp:start dme_handle_ack */
-/* dme_handle_ack: Match the reply flags and sequence to the remote's pending send. Update
- * timing, remove the record and complete any open or close. Return a queue or timing status. */
+/*
+ * Match the reply flags and sequence to the remote's pending send. Update timing, remove the
+ * record and complete any open or close. Return a queue or timing status.
+ */
 s32 dme_handle_ack(ReliableRequest *remote, u8 *reply)
 {
     PendingAddress entry;
@@ -402,7 +416,7 @@ s32 dme_handle_ack(ReliableRequest *remote, u8 *reply)
 }
 /* localdecomp:end dme_handle_ack */
 /* localdecomp:start dme_queue_received_packet */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 90 diffs: the endpoint, result and pool pointer get other saved registers
  * ($s5/$s4/$s3 for retail's $s3/$s5/$s4), and retail shares one 'error: return 10, else placed =
  * 1 and break' tail between the two insert arms and reloads the packet flags after a duplicate (a
@@ -426,9 +440,10 @@ extern s32 dme_block_prepend(DmeWriteCursor *, void *, u32);
 extern DmeBlock *dme_block_tail(DmeWriteCursor *);
 extern u8 *dme_block_payload(u8 *);
 
-/* dme_queue_received_packet: Queue the endpoint's incoming packet for the remote, keeping
- * reliable data in sequence and acknowledging duplicates. Return zero or a queue or reply
- * error. */
+/*
+ * Queue the endpoint's incoming packet for the remote, keeping reliable data in sequence and
+ * acknowledging duplicates. Return zero or a queue or reply error.
+ */
 s32 dme_queue_received_packet(DmeEndpointState *endpoint, DmePacketHeader *packet, ReliableRemote *remote)
 {
     DmePacketHeader header;
@@ -735,8 +750,10 @@ extern DmeBlock *dme_block_tail(DmeWriteCursor *);
 extern s32 dme_block_insert(DmeWriteCursor *, DmeBlock *, const void *, u32);
 
 /* localdecomp:start dme_queue_unassociated */
-/* dme_queue_unassociated: Queue an unassociated packet on the endpoint with its source address,
- * port, header and payload of the given size. Return zero or 10 for a queue error. */
+/*
+ * Queue an unassociated packet on the endpoint with its source address, port, header and payload
+ * of the given size. Return zero or 10 for a queue error.
+ */
 s32 dme_queue_unassociated(DmeEndpointState *endpoint, const void *header, u32 address, u32 port, const void *payload, u32 size) {
     u32 prefix[2];
     u8 *packet;
@@ -760,8 +777,10 @@ s32 dme_queue_unassociated(DmeEndpointState *endpoint, const void *header, u32 a
 /* localdecomp:end dme_queue_unassociated */
 
 /* localdecomp:start dme_match_remote */
-/* dme_match_remote: Find an endpoint remote matching the source address, port and header ID.
- * Allow a pending handshake to fill an unset ID. Return the remote or null. */
+/*
+ * Find an endpoint remote matching the source address, port and header ID. Allow a pending
+ * handshake to fill an unset ID. Return the remote or null.
+ */
 DmeRemote *dme_match_remote(DmeEndpointState *endpoint, DmePeerInfo *header, u32 address, u32 port) {
     DmeRemote *candidate = 0;
     DmeRemote *remote;
@@ -812,8 +831,10 @@ extern SocketApi *dme_socket_api_00167FF8;
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_send_remote_reset */
-/* dme_send_remote_reset: Send a 12-byte reset to a known remote using the endpoint's socket and
- * channel. Return zero regardless of send status. */
+/*
+ * Send a 12-byte reset to a known remote using the endpoint's socket and channel. Return zero
+ * regardless of send status.
+ */
 s32 dme_send_remote_reset(DmeEndpointState *endpoint, DmeRemote *remote) {
     ControlMessage message;
     u32 sent;
@@ -834,8 +855,10 @@ extern SocketApi *dme_socket_api_00167FF8;
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_send_address_reset */
-/* dme_send_address_reset: Send a reset with the received connection ID to an unknown address
- * and port. Return 2 for a missing endpoint or zero. */
+/*
+ * Send a reset with the received connection ID to an unknown address and port. Return 2 for a
+ * missing endpoint or zero.
+ */
 s32 dme_send_address_reset(DmeEndpointState *endpoint, s32 address, s32 port, u32 connectionId) {
     DmePacketHeader packet;
     u32 transferred = 0;
@@ -847,14 +870,14 @@ s32 dme_send_address_reset(DmeEndpointState *endpoint, s32 address, s32 port, u3
     func_0011D534(&packet, 0, sizeof(packet));
     packet.flags = 8;
     packet.channel = endpoint->slot.playerId;
-    packet.id = connectionId;
+    packet.connection_id = connectionId;
     dme_socket_api_00167FF8->sendTo(endpoint->handle, address, port, &packet, sizeof(packet), &transferred);
     return 0;
 }
 /* localdecomp:end dme_send_address_reset */
 
 /* localdecomp:start dme_send_ack */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 4 diffs: the order of the first header loads and stores (retail loads
  * peer->type, remote->value, then the player id, and stores the id before the length; all 120
  * orders of the five assignments and temporaries for the loaded values give 4 to 7). Retail's
@@ -879,8 +902,10 @@ extern SocketApi *dme_socket_api_00167FF8;
 extern s32 dme_queue_packet(DmeEndpointState *, DmeRemote *, DmePacketHeader *, s32, s32);
 extern s32 dme_peer_key_mode(void);
 
-/* dme_send_ack: Queue a five-byte acknowledgement of the received packet for the remote. Fall
- * back to the endpoint socket if queuing fails. Return a queue or send status. */
+/*
+ * Queue a five-byte acknowledgement of the received packet for the remote. Fall back to the
+ * endpoint socket if queuing fails. Return a queue or send status.
+ */
 s32 dme_send_ack(DmeEndpointState *endpoint, DmeRemote *remote, DmePeerInfo *received) {
     DmePacketHeader header;
     PacketAcknowledgement reply;
@@ -893,7 +918,7 @@ s32 dme_send_ack(DmeEndpointState *endpoint, DmeRemote *remote, DmePeerInfo *rec
     /* The payload echoes the received flags and four-byte sequence. */
     header.flags = 0x20;
     header.channel = endpoint->slot.playerId;
-    header.id = remote->value;
+    header.connection_id = remote->value;
     header.length = 5;
     reply.type = received->type;
     header.sequence = 0;
@@ -1047,7 +1072,6 @@ __asm__(
 #endif
 /* localdecomp:end dme_send_ack */
 /* localdecomp:start dme_check_duplicate */
-/* A peer record's first word, also read as its flags byte (bit 1 reliable, bit 2 ack). */
 typedef struct {
     union {
         u32 word;
@@ -1070,9 +1094,11 @@ typedef struct {
 extern DmeBlock *dme_block_head(DmeWriteCursor *);
 extern u8 *dme_block_payload(u8 *);
 
-/* dme_check_duplicate: Check info against the remote's delivered sequence and queued packets.
- * Set duplicate for an acknowledgement already covered or queued, or an old reliable packet.
- * Return zero or 1 for a missing remote. */
+/*
+ * Check info against the remote's delivered sequence and queued packets. Set duplicate for an
+ * acknowledgement already covered or queued, or an old reliable packet. Return zero or 1 for a
+ * missing remote.
+ */
 s32 dme_check_duplicate(DmeRemote *remote, DmePeerInfo *info, s32 *duplicate) {
     RemoteSequences *sequences = (RemoteSequences *)remote;
     ReceivedSequence *packet = (ReceivedSequence *)info;
@@ -1122,8 +1148,10 @@ typedef struct {
 } RoundTripStats;
 extern s32 dme_timer_elapsed(DmeTime *, u32 *);
 
-/* dme_update_retry_timeout: Use a matching reliable reply's flags and sequence to update the
- * request's round-trip average and deviation. Return zero or one for a null request. */
+/*
+ * Use a matching reliable reply's flags and sequence to update the request's round-trip average
+ * and deviation. Return zero or one for a null request.
+ */
 s32 dme_update_retry_timeout(ReliableRequest *request, u8 flags, u32 sequence) {
     RoundTripStats *rtt = (RoundTripStats *)request;
     u32 sample;
@@ -1167,7 +1195,7 @@ s32 dme_update_retry_timeout(ReliableRequest *request, u8 flags, u32 sequence) {
 }
 /* localdecomp:end dme_update_retry_timeout */
 /* localdecomp:start dme_endpoint_open_socket */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 2 diffs: in the own-socket arm the address of D_001A1B6C and the constant 1
  * for options.flags are computed in the other order (two words swapped). Retail's instructions,
  * with symbol names. */
@@ -1193,8 +1221,10 @@ extern DmeEndpointState *dme_shared_endpoints[8];
 extern void *func_0011D534(void *, s32, u32);
 extern s32 dme_heap_calloc(void *, unsigned long);
 
-/* dme_endpoint_open_socket: Bind a datagram socket for the endpoint and save its address and
- * port. Return zero or a capacity, allocation, socket or channel error. */
+/*
+ * Bind a datagram socket for the endpoint and save its address and port. Return zero or a
+ * capacity, allocation, socket or channel error.
+ */
 s32 dme_endpoint_open_socket(DmeEndpointState *endpoint) {
     SocketOptions options;
     DmeEndpointState **slot;
@@ -1532,8 +1562,10 @@ extern s32 dme_heap_free(void *);
 extern s32 net_destroy_discovery(DmeRequest *);
 
 /* localdecomp:start dme_endpoint_close_socket */
-/* dme_endpoint_close_socket: Release the endpoint socket, buffers and discovery request. Free
- * shared resources only when the last channel leaves. Return zero. */
+/*
+ * Release the endpoint socket, buffers and discovery request. Free shared resources only when the
+ * last channel leaves. Return zero.
+ */
 s32 dme_endpoint_close_socket(DmeEndpointState *endpoint) {
     u32 channel;
     s32 empty = 1;
@@ -1570,8 +1602,10 @@ s32 dme_endpoint_close_socket(DmeEndpointState *endpoint) {
 /* localdecomp:end dme_endpoint_close_socket */
 
 /* localdecomp:start dme_endpoint_discovery_complete */
-/* dme_endpoint_discovery_complete: Map the discovery status to event 5 on the endpoint in the
- * callback context or on all shared waiters. The request, ID, address and port are unused. */
+/*
+ * Map the discovery status to event 5 on the endpoint in the callback context or on all shared
+ * waiters. The request, ID, address and port are unused.
+ */
 void dme_endpoint_discovery_complete(DmeRequest *unusedRequest, s32 status, s32 unusedId, s32 unusedAddress, s32 unusedPort, void *context) {
     DmeEndpointState *endpoint = context;
     u32 channel;

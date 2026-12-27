@@ -12,7 +12,6 @@ u8 mp_player_menu_open_get(s32 index) {
 /* localdecomp:end func_L39_005D6458 */
 
 /* localdecomp:start func_L39_005D6468 */
-extern u8 mp_player_menu_open[8];
 
 /* Sets byte `index` of the 8-byte array `mp_player_menu_open` to `value`. */
 void mp_player_menu_open_set(s32 index, u8 value) {

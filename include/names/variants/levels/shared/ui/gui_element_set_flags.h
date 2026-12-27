@@ -4,5 +4,13 @@
 
 #undef gui_manager_l01_00517340
 #define gui_manager_l01_00517340 D_L01_001E15E0_00517340
+#undef gui_page_find_element_l01
+#define gui_page_find_element_l01 func_L01_00515340
+#undef gui_manager_init_l01
+#define gui_manager_init_l01 func_L01_00515BD0
+#undef gui_manager_current_page_l01
+#define gui_manager_current_page_l01 func_L01_00515E00
+#undef gui_handler_table_find_a
+#define gui_handler_table_find_a func_L01_00519D18_00517448
 
 #endif

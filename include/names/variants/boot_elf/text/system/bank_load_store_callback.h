@@ -16,8 +16,6 @@
 #define sound_slots_base_003A1638 D_001A30B0_003A1638
 #undef sound_slots_base_003A19D0
 #define sound_slots_base_003A19D0 D_001A30B0_003A19D0
-#undef hero_health_003A1398
-#define hero_health_003A1398 D_001A7430_003A1398
 #undef sound_stream_state_003A1B98
 #define sound_stream_state_003A1B98 D_001CCFD0_003A1B98
 #undef sound_stream_state_003A1F40
@@ -34,76 +32,24 @@
 #define sound_stream_state_003A2EE8 D_001CCFD0_003A2EE8
 #undef sound_stream_state_003A2F68
 #define sound_stream_state_003A2F68 D_001CCFD0_003A2F68
-#undef disc_read_default_mode_003A2A80
-#define disc_read_default_mode_003A2A80 D_001CD010_003A2A80
-#undef save_screen_flags_003A12C0
-#define save_screen_flags_003A12C0 D_001D4CEC_003A12C0
-#undef gfx_draw_buffers
-#define gfx_draw_buffers D_001D4CF8_003A1428
-#undef transition_load_wait_frames_003A2A80
-#define transition_load_wait_frames_003A2A80 D_001D4D00_003A2A80
-#undef disc_read_spindle_mode_003A2A80
-#define disc_read_spindle_mode_003A2A80 D_001D52E0_003A2A80
-#undef game_mode_pending_003A1148
-#define game_mode_pending_003A1148 D_001D5B90_003A1148
-#undef game_mode_pending_003A12C0
-#define game_mode_pending_003A12C0 D_001D5B90_003A12C0
-#undef game_mode_pending_003A1398
-#define game_mode_pending_003A1398 D_001D5B90_003A1398
-#undef game_mode_003A1148
-#define game_mode_003A1148 D_001D5B94_003A1148
-#undef game_mode_003A12C0
-#define game_mode_003A12C0 D_001D5B94_003A12C0
-#undef game_mode_003A1398
-#define game_mode_003A1398 D_001D5B94_003A1398
-#undef game_mode_arg_003A1148
-#define game_mode_arg_003A1148 D_001D6D9C_003A1148
-#undef game_mode_arg_003A12C0
-#define game_mode_arg_003A12C0 D_001D6D9C_003A12C0
-#undef game_mode_arg_003A1398
-#define game_mode_arg_003A1398 D_001D6D9C_003A1398
-#undef game_mode_arg_second_003A1148
-#define game_mode_arg_second_003A1148 D_001D6DA0_003A1148
-#undef game_mode_arg_second_003A12C0
-#define game_mode_arg_second_003A12C0 D_001D6DA0_003A12C0
-#undef game_mode_arg_second_003A1398
-#define game_mode_arg_second_003A1398 D_001D6DA0_003A1398
-#undef game_mode_stack_depth_003A12C0
-#define game_mode_stack_depth_003A12C0 D_001D6DA4_003A12C0
-#undef game_mode_stack_depth_003A1398
-#define game_mode_stack_depth_003A1398 D_001D6DA4_003A1398
-#undef game_mode_done_flag_003A1148
-#define game_mode_done_flag_003A1148 D_001D6DA8_003A1148
-#undef game_mode_done_flag_003A12C0
-#define game_mode_done_flag_003A12C0 D_001D6DA8_003A12C0
-#undef game_mode_done_flag_003A1398
-#define game_mode_done_flag_003A1398 D_001D6DA8_003A1398
+#undef disc_read_default_mode
+#define disc_read_default_mode D_001CD010_003A2A80
+#undef transition_load_wait_frames
+#define transition_load_wait_frames D_001D4D00_003A2A80
+#undef disc_read_spindle_mode
+#define disc_read_spindle_mode D_001D52E0_003A2A80
 #undef stream_stopping_all_003A2028
 #define stream_stopping_all_003A2028 D_001D6DB8_003A2028
-#undef stream_sound_requests_blocked_003A2F68
-#define stream_sound_requests_blocked_003A2F68 D_001D6DE8_003A2F68
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef game_mode_stack_003A12C0
-#define game_mode_stack_003A12C0 D_001D9FD0_003A12C0
-#undef game_mode_stack_003A1398
-#define game_mode_stack_003A1398 D_001D9FD0_003A1398
-#undef packet_write_ptr_0039C02A
-#define packet_write_ptr_0039C02A D_001DA050_0039C02A
-#undef packet_write_ptr_003A1428
-#define packet_write_ptr_003A1428 D_001DA050_003A1428
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003A1428
-#undef boot_movie_queue
-#define boot_movie_queue D_00227400_003A1428
+#undef stream_sound_requests_blocked
+#define stream_sound_requests_blocked D_001D6DE8_003A2F68
 #undef disc_toc_003A1770
 #define disc_toc_003A1770 D_160C40_003A1770
 #undef disc_toc_003A1C38
 #define disc_toc_003A1C38 D_160C40_003A1C38
 #undef disc_toc_003A1E28
 #define disc_toc_003A1E28 D_160C40_003A1E28
-#undef sound_stream_state_short
-#define sound_stream_state_short D_1CCFD0
+#undef sound_stream_state
+#define sound_stream_state D_1CCFD0
 #undef sound_stream_state_003A16D0
 #define sound_stream_state_003A16D0 D_1CCFD0_003A16D0
 #undef sound_stream_state_003A1C38

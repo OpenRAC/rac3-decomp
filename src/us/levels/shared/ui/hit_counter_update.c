@@ -1,9 +1,16 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_ui.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L19_003553A0 (src/levels/shared/L19_003553A0.c): 0.0198676 -> 0.0166667; 0.0733038 -> 0.0610865 */
+/*
+ * NTSC-U version of `hit_counter_update`. Constants changed from PAL to NTSC-U: 0.0198676 ->
+ * 0.0166667; 0.0733038 -> 0.0610865.
+ */
 #include "vu0.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L19_003543A8 */
 typedef struct {
@@ -31,76 +38,80 @@ extern s32 hit_counter_marker_colour_us;
 extern u8 D_L19_001E2100_003543A8[];
 extern void func_L01_00441FB8_003543A8(void *, s32, s32);
 extern void moby_set_triggered(void *, s32);
-extern f32 func_003BEBF8(f32 *, f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern u8 *particle_spawn_icon(u8 *, u8 *, s32, s32, u8, s16, u8, f32);
+extern f32 approach_float_us(f32 *, f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern u8 *particle_spawn_icon(u8 *, struct Moby *, s32, s32, u8, s16, u8, f32);
 extern void func_L01_004026A0_003543A8(void *, void *);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 extern void hit_counter_draw(u8 *);
 
-void hit_counter_update_us(u8 *self) {
-    HitCounterVars *v = *(HitCounterVars **)(self + 0x68);
+
+/* Update of a counted-hit object. While it is in use it shows a marker above itself for the hits
+   still needed and draws its ring effect; once the moby that broke it is gone it flags up to two
+   mobys as triggered, fades out over time and moves to state 4. */
+void hit_counter_update_us(struct Moby *self) {
+    struct HitCounterVars *v = self->pvar;
     s32 id;
     u8 *m;
     u8 st;
-    u8 *cam;
+    HitCounterUpdateCamera *cam;
     f32 pos[4] __attribute__((aligned(16)));
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
-        if (v->flag != 0) {
-            *(s32 *)(self + 0x98) = 0;
-            *(u16 *)(self + 0x34) |= 0x41;
+        if (v->start_hidden != 0) {
+            self->collision = 0;
+            self->mode_flags |= 0x41;
         }
         v->timer = 1.0f;
-        if (v->id2 == -1 && v->id3 == -1) {
+        if (v->watch_a == -1 && v->watch_b == -1) {
             func_L01_00441FB8_003543A8(self, 2, -1);
         } else {
             func_L01_00441FB8_003543A8(self, 1, -1);
         }
     case 1:
-        id = v->id2;
+        id = v->watch_a;
         if (id == -1 || (m = (u8 *)((id << 8) + (s32)D_L19_001DF71C_003543A8), m[0x20] == 0xFE) || m[0x20] == 0xFD) {
-            id = v->id3;
+            id = v->watch_b;
             if (id == -1 || (m = (u8 *)((id << 8) + (s32)D_L19_001DF71C_003543A8), m[0x20] == 0xFE) || m[0x20] == 0xFD) {
                 func_L01_00441FB8_003543A8(self, 2, -1);
             }
         }
         break;
     case 3:
-        if (v->other == 0 || ((st = v->other[0x20]) != 0xFE && st != 0xFD)) {
+        if (&v->breaker->bsphere == 0 || ((st = v->breaker->state) != 0xFE && st != 0xFD)) {
             break;
         }
-        if (v->id0 != -1) {
-            moby_set_triggered(D_L19_001DF71C_003543A8 + (v->id0 << 8), 1);
+        if (v->target_a != -1) {
+            moby_set_triggered(D_L19_001DF71C_003543A8 + (v->target_a << 8), 1);
         }
-        if (v->id1 != -1) {
-            moby_set_triggered(D_L19_001DF71C_003543A8 + (v->id1 << 8), 1);
+        if (v->target_b != -1) {
+            moby_set_triggered(D_L19_001DF71C_003543A8 + (v->target_b << 8), 1);
         }
-        func_003BEBF8(&v->timer, 0.0f, 0.0166666675f);
+        approach_float_us(&v->timer, 0.0f, 0.0166666675f);
         if (v->timer <= 0.0f) {
             func_L01_00441FB8_003543A8(self, 4, -1);
         }
         break;
     }
-    if (self[0x31] != 0 && v->timer > 0.0f) {
-        if (v->count != 0) {
+    if (self->in_view != 0 && v->timer > 0.0f) {
+        if (v->hits_left != 0) {
             cam = D_L19_001E2100_003543A8;
-            pos[0] = func_00388960(func_00389380(1.5707964f, *(f32 *)(cam + 0x18))) * hit_counter_marker_side_offset_us;
-            pos[1] = func_00388978(func_00389380(1.5707964f, *(f32 *)(cam + 0x18))) * hit_counter_marker_side_offset_us;
+            pos[0] = fast_cos_us(angle_add_us(1.5707964f, cam->angle)) * hit_counter_marker_side_offset_us;
+            pos[1] = fast_sin_us(angle_add_us(1.5707964f, cam->angle)) * hit_counter_marker_side_offset_us;
             pos[2] = 0.0f;
-            vec_add_ba(pos, pos, self + 0x10);
+            vec_add_ba(pos, pos, &self->position);
             pos[2] += hit_counter_marker_height_us;
-            particle_spawn_icon((u8 *)pos, self, v->count + 2, hit_counter_marker_colour_us, 0x20, 2, 0xFF, hit_counter_marker_size_us);
+            particle_spawn_icon((u8 *)pos, self, v->hits_left + 2, hit_counter_marker_colour_us, 0x20, 2, 0xFF, hit_counter_marker_size_us);
         }
         if (v->timer > 0.0f) {
             func_L01_004026A0_003543A8(hit_counter_draw, self);
         }
     }
-    if (self[0x31] != 0) {
-        moby_colour_pulse(self, (u8 *)v + 0x20, 0x80909090, 0x80404040, 0.061086528f);
+    if (self->in_view != 0) {
+        moby_colour_pulse(self, v->phase, 0x80909090, 0x80404040, 0.061086528f);
     }
 }
 /* localdecomp:end func_L19_003543A8 */

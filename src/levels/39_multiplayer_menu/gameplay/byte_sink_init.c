@@ -7,10 +7,18 @@ extern void byte_sink_init(void *, void *);
 
 /* localdecomp:start func_L39_0050DB08 */
 extern void *byte_sink_methods[];
-typedef struct ByteSinkRecord { void *buf; s32 len; } ByteSinkRecord;
-typedef struct ByteSink { void **vt; ByteSinkRecord *s; } ByteSink;
-/* byte_sink_init: Initialises a byte sink object: it stores the sink record, clears the record (buffer 0, length 0) and sets the method table `byte_sink_methods`.
- * Parameters: a0 the object, a1 the sink record. */
+typedef struct ByteSinkRecord {
+    /* 0x00 */ void *buf;
+    /* 0x04 */ s32 len;
+} ByteSinkRecord;
+typedef struct ByteSink {
+    /* 0x00 */ void **vt;
+    /* 0x04 */ ByteSinkRecord *s;
+} ByteSink;
+/*
+ * Initialises a byte sink object: it stores the sink record, clears the record (buffer 0, length
+ * 0) and sets the method table `byte_sink_methods`. Parameters: a0 the object, a1 the sink record.
+ */
 void byte_sink_init(void *sink, void *rec)
 {
     ByteSink *a = sink;
@@ -23,11 +31,20 @@ void byte_sink_init(void *sink, void *rec)
 /* localdecomp:end func_L39_0050DB08 */
 
 /* localdecomp:start func_L39_0050DB28 */
-typedef struct S_0050DB28 { char *buf; s32 len; } S_0050DB28;
-typedef struct T_0050DB28 { s32 pad0; S_0050DB28 *s; } T_0050DB28;
+typedef struct S_0050DB28 {
+    /* 0x00 */ char *buf;
+    /* 0x04 */ s32 len;
+} S_0050DB28;
+typedef struct T_0050DB28 {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ S_0050DB28 *s;
+} T_0050DB28;
 extern char *lib_malloc(s32);
-/* byte_sink_store: Stores a copy of c bytes into the sink record when it is still empty: allocates the buffer and copies. Returns 0, 0x804 when the sink already holds data, or 0x803 when out of memory.
- * Parameters: a the sink, b the bytes, c their count. */
+/*
+ * Stores a copy of c bytes into the sink record when it is still empty: allocates the buffer and
+ * copies. Returns 0, 0x804 when the sink already holds data, or 0x803 when out of memory.
+ * Parameters: a the sink, b the bytes, c their count.
+ */
 s32 byte_sink_store(T_0050DB28 *sink, char *src, s32 count)
 {
     S_0050DB28 *s;

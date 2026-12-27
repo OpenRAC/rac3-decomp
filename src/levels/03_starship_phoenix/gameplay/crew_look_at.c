@@ -3,15 +3,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef struct { u8 pad[4]; s16 f4; u8 pad6[0x76 - 6]; s16 f76; u8 pad78[0x98 - 0x78]; s16 f98; u8 pad9A[4]; s16 f9E; } SpeechStreamState;
 
 /* localdecomp:start func_L03_003AF848 */
 #include "vu0.h"
 #include "structs/hero.h"
 extern struct Hero hero;
-typedef struct { u8 pad0[0x64]; f32 f64; f32 f68; u8 pad6C[0x80 - 0x6C]; u8 j80[0xE8 - 0x80]; f32 fE8; u8 padEC[0x100 - 0xEC]; vu0_v4 v100; u8 pad110[4]; s32 f114; s32 f118; u8 pad11C[0x144 - 0x11C]; s32 f144; } CrewHeadPvars;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x42 - 0x20]; u8 f42; u8 pad43[0x68 - 0x43]; CrewHeadPvars *f68; u8 pad6C[0xF8 - 0x6C]; f32 fF8; } CrewHeadMoby;
 f32 vec_distance_xy(void *, void *);
 f32 fast_atan2(f32, f32);
 f32 angle_between(f32, f32);
@@ -26,9 +25,9 @@ void joint_layer_drive(void *, void *, s32, f32, f32);
 
 /* Turns the character's head and upper body. It looks at a forced point, at the hero when he is
    close and in front, or at a random point picked every few seconds, within angle limits. */
-void crew_look_at(void *moby_ptr) {
-    CrewHeadMoby *moby = (CrewHeadMoby *)moby_ptr;
-    CrewHeadPvars *pvars = moby->f68;
+void crew_look_at(struct Moby *moby_ptr) {
+    struct Moby *moby = moby_ptr;
+    CrewHeadPvars *pvars = moby->pvar;
     vu0_v4 to_target;
     vu0_q qa, qb;
     vu0_v4 target;
@@ -37,47 +36,47 @@ void crew_look_at(void *moby_ptr) {
     f32 spring = 0.02f;
     f32 max_step = 0.3f;
 
-    if (moby->f42 == 1) {
+    if (moby->prev_seq == 1) {
         pitch = 0.0f;
         yaw = pitch;
     } else {
-        if (pvars->f144 != 0) {
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(moby->pos));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pvars->v100));
+        if (pvars->unk_144 != 0) {
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(moby->position));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pvars->unk_100));
         } else {
-            if (vec_distance_xy(&moby->pos, &hero.pos) < 8.0f &&
-                angle_between(moby->fF8, fast_atan2(hero.pickup_point.x - moby->pos.x, hero.pickup_point.y - moby->pos.y)) < 1.5707964f) {
+            if (vec_distance_xy(&moby->position, &hero.pos) < 8.0f &&
+                angle_between(moby->rotation.z, fast_atan2(hero.pickup_point.x - moby->position.x, hero.pickup_point.y - moby->position.y)) < 1.5707964f) {
                 if (0.01f < vec_length(&hero.vel)) {
-                    pvars->f114 = 100;
+                    pvars->unk_114 = 100;
                 } else {
-                    timer_tick(&pvars->f114);
+                    timer_tick(&pvars->unk_114);
                 }
-            } else if (pvars->f114 != 0) {
-                pvars->f114 = 0;
-                pvars->v100 = *(vu0_v4 *)&hero.pickup_point;
+            } else if (pvars->unk_114 != 0) {
+                pvars->unk_114 = 0;
+                pvars->unk_100 = *(vu0_v4 *)&hero.pickup_point;
             }
-            if (((s32 (*)(s32 *))timer_tick)(&pvars->f118)) {
-                pvars->f118 = (rand_range(180.0f, 300.0f) * 5.0f + 2.0f) / 6.0f;
-                rand_yaw = angle_add(moby->fF8, rand_range(-90.0f, 90.0f) * 0.017453292f);
+            if (((s32 (*)(s32 *))timer_tick)(&pvars->unk_118)) {
+                pvars->unk_118 = (rand_range(180.0f, 300.0f) * 5.0f + 2.0f) / 6.0f;
+                rand_yaw = angle_add(moby->rotation.z, rand_range(-90.0f, 90.0f) * 0.017453292f);
                 rand_pitch = rand_range(0.0f, 30.0f) * 0.017453292f;
-                dir_from_angles(&pvars->v100, 6.0f, rand_yaw, rand_pitch);
-                vec_add_ab(&pvars->v100, &pvars->v100, &moby->pos);
+                dir_from_angles(&pvars->unk_100, 6.0f, rand_yaw, rand_pitch);
+                vec_add_ab(&pvars->unk_100, &pvars->unk_100, &moby->position);
             }
-            if (pvars->f114 != 0) {
+            if (pvars->unk_114 != 0) {
                 spring = 0.04f;
                 max_step = 0.3f;
                 target = *(vu0_v4 *)&hero.pickup_point;
             } else {
-                target = pvars->v100;
+                target = pvars->unk_100;
             }
-            eye_pos = moby->pos;
+            eye_pos = moby->position;
             eye_pos.z += 2.0f;
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(target));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(eye_pos));
         }
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(to_target) : "j"(qa));
-        yaw = angle_sub(fast_atan2(to_target.x, to_target.y), moby->fF8);
+        yaw = angle_sub(fast_atan2(to_target.x, to_target.y), moby->rotation.z);
         pitch = -fast_atan2(vec_length_xy(&to_target), to_target.z);
     }
     if (yaw > 1.2217305f) {
@@ -90,32 +89,12 @@ void crew_look_at(void *moby_ptr) {
     } else if (pitch < -0.5235988f) {
         pitch = -0.5235988f;
     }
-    pvars->f68 = yaw * 0.8f;
-    pvars->fE8 = yaw * 0.2f;
-    pvars->f64 = pitch;
+    pvars->unk_68 = yaw * 0.8f;
+    pvars->unk_E8 = yaw * 0.2f;
+    pvars->pitch = pitch;
     joint_layer_drive(moby, pvars, 0, spring * 1.44f, max_step * 1.44f);
-    joint_layer_drive(moby, pvars->j80, 1, spring * 1.44f, max_step * 1.44f);
+    joint_layer_drive(moby, pvars->layer, 1, spring * 1.44f, max_step * 1.44f);
 }
 /* localdecomp:end func_L03_003AF848 */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 

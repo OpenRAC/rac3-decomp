@@ -282,6 +282,8 @@
 #define menu_unlock_rows_any_bit_thran D_L19_002EED48
 #define menu_unlock_rows_override_thran D_L19_002EF138
 #define launched_enemy_remove_callback D_L19_003C29D0
+#define apply_spatial_trigger_object_settings func_L19_00302700
+#define update_spatial_trigger func_L19_00302998
 #define weather_pick_gust func_L19_00307350
 #define weather_ground_height func_L19_003074D8
 #define weather_update func_L19_00307548
@@ -383,6 +385,7 @@
 #define level19_script_update func_L19_003D90B0
 #define gadget_pickup_update func_L19_003D98E0
 #define gadget_pickup_start func_L19_003D9B70
+#define teleport_camera_request_exit func_L19_003DF530
 #define level_unlock_available_thran func_L19_0040F070
 #define cutscene_noise_effect_setup_thran func_L19_00418E68
 #define hero_standing_on_moby_thran func_L19_004438B0

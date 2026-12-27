@@ -1,9 +1,13 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
+#include "structs/thran_asteroid_belt_records.h"
+#include "structs/crash_site_records.h"
+#include "structs/weapons_types.h"
 
-/* NTSC-U counterpart of func_L24_003B8278 (src/levels/24_insomniac_museum/L24_003B8278.c) */
-typedef int u128_t __attribute__((mode(TI)));
 extern s32 damage_queue_get(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern s32 func_L01_0032FE90_003B6680(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
@@ -12,94 +16,94 @@ extern s32 func_L01_0032FE90_003B6680(u8 *, s32, s32, s32, s32, s32, s32, s32, f
 /* localdecomp:start func_L24_003B6680 */
 #include "vu0.h"
 
-typedef struct { s32 a; s32 b; } __attribute__((aligned(8))) V2_003B8278;
 
 extern f32 bomb_game_grid_cell_size_us;
 __asm__(".extern D_L24_001DD5B8, 16");
 extern u8 *D_L24_0021EFD8_003B6680[];
 extern u8 D_L24_001D66B0_003B6680;
-extern f32 func_00388800(void *, void *);
+extern f32 vec_distance_xy_us(void *, void *);
 extern void moby_set_colour(void *, s32, s32, s32);
-extern s32 damage_queue_get(void *, s32, s32);
-extern s32 func_L01_0032FE90_003B6680(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
-    s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern s32 func_00388398(void *);
-extern void func_003BD360(void *);
-extern void func_003886E8(void *, void *, f32);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern s32 timer_tick_us(void *);
+extern void moby_remove_us(void *);
+extern void vec_scale_us(void *, void *, f32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern void coll_line_damage_skip_hero(void *, void *, void *, s32, s32, s32, s32, f32, f32);
-extern f32 func_0037E250(f32, f32);
-extern void func_003886C0(void *, void *, void *, f32);
-extern s32 func_0037E208(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 rand_range_us(f32, f32);
+extern void vec3_lerp_us(void *, void *, void *, f32);
+extern s32 rand_int_us(s32, s32);
+extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void bomb_game_bomb_update_us(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    u8 *q;
+/*
+ * Bomb update. In state 2 it becomes solid once the owner has moved away, flashes while its fuse
+ * runs down, shortened by a hit, then explodes; in state 4 it sends the blast out in four
+ * directions until its timer ends, then frees the owner's bomb slot and removes itself.
+ */
+void bomb_game_bomb_update_us(struct SoldierLink *a0) {
+    struct BombGameBombVars *p = a0->unk_68;
+    struct Moby *q;
     u8 **r;
     s32 i;
     u8 t;
 
-    switch (a0[0x20]) {
+    switch (a0->state) {
     case 2:
-        if (*(u8 **)(a0 + 0xB8) != 0) {
-            if (func_00388800(a0 + 0x10, *(u8 **)(a0 + 0xB8) + 0x10) >= bomb_game_grid_cell_size_us) {
-                *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
+        if (a0->next != 0) {
+            if (vec_distance_xy_us(&a0->home, ((u8 *)a0->next) + 0x10) >= bomb_game_grid_cell_size_us) {
+                a0->collision = ((struct MovingL17PlatformRecord2 *)a0->unk_24)->collision;
             }
         }
-        if (a0[0xBC] == 0) {
-            a0[0xBC] = 0x68;
-            *(V2_003B8278 *)p = *(V2_003B8278 *)(a0 + 0x38);
-            ((V2_003B8278 *)p)->a = ((V2_003B8278 *)(a0 + 0x38))->a;
-            ((V2_003B8278 *)p)->b = 0x19;
+        if (a0->timer == 0) {
+            a0->timer = 0x68;
+            *(BombGameBombUpdateView *)p = *(BombGameBombUpdateView *)&a0->unk_36[2];
+            p->unk_00 = ((BombGameBombUpdateView *)(&a0->unk_36[2]))->a;
+            p->timer = 0x19;
         }
-        t = a0[0xBC];
+        t = a0->timer;
         if (t % 60 >= 41 || t < 15) {
             moby_set_colour(a0, 200, 64, 64);
         } else {
-            *(V2_003B8278 *)(a0 + 0x38) = *(V2_003B8278 *)p;
+            *(BombGameBombUpdateView *)&a0->unk_36[2] = *(BombGameBombUpdateView *)p;
         }
-        if (damage_queue_get(a0, -1, 0) != 0 && a0[0xBC] >= 7) {
-            a0[0xBC] = 6;
+        if (damage_queue_get(a0, -1, 0) != 0 && a0->timer >= 7) {
+            a0->timer = 6;
         }
-        if (a0[0xBC] == 1) {
-            *(V2_003B8278 *)(a0 + 0x38) = *(V2_003B8278 *)p;
-            func_L01_0032FE90_003B6680(a0 + 0x10, 0, 0x1E, 0x19, 0x19, 0x19, 0x19, 3, 1.0f, 0.0f, 0.0f, 0.0f,
+        if (a0->timer == 1) {
+            *(BombGameBombUpdateView *)&a0->unk_36[2] = *(BombGameBombUpdateView *)(struct BombGameBombVars *)p;
+            func_L01_0032FE90_003B6680(&a0->home, 0, 0x1E, 0x19, 0x19, 0x19, 0x19, 3, 1.0f, 0.0f, 0.0f, 0.0f,
                 0, 1, 0, 0, 0, 1, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            *(f32 *)(a0 + 0x18) += 0.75f;
-            a0[0x31] = 0;
-            *(u16 *)(a0 + 0x34) |= 1;
+            a0->home.z += 0.75f;
+            a0->unk_31 = 0;
+            a0->unk_34 |= 1;
             moby_set_state(a0, 4, -1);
         }
-        a0[0xA8] = 0xFF;
-        a0[0xBC]--;
+        a0->unk_A8 = 0xFF;
+        a0->timer--;
         break;
     case 4:
-        if (func_00388398(p + 4) != 0) {
+        if (timer_tick_us(&p->timer) != 0) {
             s32 k;
-            q = *(u8 **)(a0 + 0xB8);
-            if (*(s16 *)(q + 0xAA) == 0x1B5B) {
-                r = (u8 **)(*(u8 **)(q + 0x68) + 0x910);
+            q = a0->next;
+            if (q->oclass == 0x1B5B) {
+                r = (u8 **)(((u8 *)q->pvar) + 0x910);
                 for (k = 7; k >= 0; k--, r++) if (*r == a0) *r = 0;
             }
-            q = *(u8 **)(a0 + 0xB8);
-            if (*(s16 *)(q + 0xAA) == 0x1B97) {
-                r = (u8 **)(*(u8 **)(q + 0x68) + 0x940);
+            q = a0->next;
+            if (q->oclass == 0x1B97) {
+                r = (u8 **)(((u8 *)q->pvar) + 0x940);
                 for (k = 7; k >= 0; k--, r++) if (*r == a0) *r = 0;
             }
-            q = *(u8 **)(a0 + 0xB8);
-            if (*(s16 *)(q + 0xAA) == 0x1B96) {
-                r = (u8 **)(*(u8 **)(q + 0x68) + 0x130);
+            q = a0->next;
+            if (q->oclass == 0x1B96) {
+                r = (u8 **)(((u8 *)q->pvar) + 0x130);
                 for (k = 7; k >= 0; k--, r++) if (*r == a0) *r = 0;
             }
-            q = *(u8 **)(a0 + 0xB8);
-            if (*(s16 *)(q + 0xAA) == 0x1B9A) {
-                r = (u8 **)(*(u8 **)(q + 0x68) + 0x170);
+            q = a0->next;
+            if (q->oclass == 0x1B9A) {
+                r = (u8 **)(((u8 *)q->pvar) + 0x170);
                 for (k = 7; k >= 0; k--, r++) if (*r == a0) *r = 0;
             }
-            func_003BD360(a0);
+            moby_remove_us(a0);
         } else {
             vu0_v4 v90;
             vu0_v4 vA0;
@@ -111,26 +115,27 @@ void bomb_game_bomb_update_us(u8 *a0) {
 
             i = 0;
             do {
-                if (i == 0 || i == 1) *(u128_t *)&v90 = *(u128_t *)(a0 + 0xC0);
-                else *(u128_t *)&v90 = *(u128_t *)(a0 + 0xD0);
+                if (i == 0 || i == 1) v90 = a0->unk_C0;
+                else v90 = a0->unk_D0;
                 s = -1.0f;
                 if (i & 1) s = 1.0f;
-                func_003886E8(&vA0, &v90, s);
+                vec_scale_us(&vA0, &v90, s);
                 {
                 s32 n2 = i + 1;
-                func_003886E8(&v90, &v90, *(f32 *)(p + 8) * s);
-                vec_add_ba(&vB0, a0 + 0x10, &v90);
-                vec_add_ab(&vA0, a0 + 0x10, &vA0);
-                if (func_003CE740(a0 + 0x10, &vA0, 2, a0, 0) == 0) {
-                    coll_line_damage_skip_hero(a0, a0 + 0x10, &vB0, 0x110000, 0, 1, 0, 10.0f, 2.5f);
+                vec_scale_us(&v90, &v90, p->blast_size * s);
+                vec_add_ba(&vB0, &a0->home, &v90);
+                vec_add_ab(&vA0, &a0->home, &vA0);
+                if (coll_line_us(&a0->home, &vA0, 2, a0, 0) == 0) {
+                    coll_line_damage_skip_hero(a0, &a0->home, &vB0, 0x110000, 0, 1, 0, 10.0f, 2.5f);
                     for (j = 0; j < 30; j++) {
                         s32 n, m;
-                        func_003886C0(&vC0, a0 + 0x10, &vB0, func_0037E250(0.0f, 1.0f));
-                        n = func_0037E208(5, 10);
-                        m = func_0037E208(-1, -3);
-                        part = particle_spawn_sprite(&vC0, &D_L24_001D66B0_003B6680, n, 0x204080, m, 0x50, 0, 168000.0f,
-                            func_0037E250(1.4f, 1.6f) * 210000.0f, -0.00027777778450399637f, 0);
-                        if (part != 0) part[2] = D_L24_0021EFD8_003B6680[0x68][func_0037E208(0, 3)];
+                        vec3_lerp_us(&vC0, &a0->home, &vB0, rand_range_us(0.0f, 1.0f));
+                        n = rand_int_us(5, 10);
+                        /* BUG: the limits are the wrong way round, so this is always -1. */
+                        m = rand_int_us(-1, -3);
+                        part = particle_spawn_sprite_us(&vC0, &D_L24_001D66B0_003B6680, n, 0x204080, m, 0x50, 0, 168000.0f,
+                            rand_range_us(1.4f, 1.6f) * 210000.0f, -0.00027777778450399637f, 0);
+                        if (part != 0) part[2] = D_L24_0021EFD8_003B6680[0x68][rand_int_us(0, 3)];
                     }
                 }
                 i = n2;

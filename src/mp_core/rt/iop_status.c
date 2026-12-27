@@ -10,9 +10,10 @@ extern s32 func_00125F40(s32 cause, s32 (*handler)(void), s32 next);
 extern s32 rt_interrupt_probe(void);
 extern s32 rt_remove_interrupt_probe(s32 cause, s32 handler, s32 *count);
 
-/* rt_count_interrupt_handlers: Install the empty handler func_0016A480 first for each INTC
- * cause from 0 through 10. Have func_0016A488 remove it and add the result to count. Return
- * zero or 2 for a missing count. */
+/*
+ * Install the empty handler func_0016A480 first for each INTC cause from 0 through 10. Have
+ * func_0016A488 remove it and add the result to count. Return zero or 2 for a missing count.
+ */
 s32 rt_count_interrupt_handlers(s32 *count) {
     if (count == 0)
         return 2;
@@ -34,8 +35,10 @@ s32 rt_count_interrupt_handlers(s32 *count) {
 extern s32 func_00126160(s32, ThreadStatus *);
 
 /* localdecomp:start rt_count_active_threads */
-/* rt_count_active_threads: Scan 256 thread IDs and write the number of readable records with
- * nonzero status. Return zero or 2 if the output is missing. */
+/*
+ * Scan 256 thread IDs and write the number of readable records with nonzero status. Return zero or
+ * 2 if the output is missing.
+ */
 s32 rt_count_active_threads(s32 *outCount) {
     s32 threadId;
     s32 count = 0;
@@ -57,16 +60,19 @@ s32 rt_count_active_threads(s32 *outCount) {
 }
 /* localdecomp:end rt_count_active_threads */
 
-extern s32 func_00126160(s32, ThreadStatus *);
 extern void *func_0011D534(void *, s32, u32);
-typedef struct { u32 words[7]; } SifTransfer;
+typedef struct {
+    /* 0x00 */ u32 words[7];
+} SifTransfer;
 extern s32 dme_buffer_calloc(DmeBuffer *, u32, u16);
 extern void func_001264E0(s32);
 extern void rpc_get_other_data(SifTransfer *, void *, void *, s32, s32);
 
 /* localdecomp:start rt_count_inactive_threads */
-/* rt_count_inactive_threads: Count readable zero-status thread records with either auxiliary
- * field set. Write the count and return zero or 2 for a missing output. */
+/*
+ * Count readable zero-status thread records with either auxiliary field set. Write the count and
+ * return zero or 2 for a missing output.
+ */
 s32 rt_count_inactive_threads(s32 *outCount) {
     ThreadStatus entry;
     s32 threadId;
@@ -82,7 +88,7 @@ s32 rt_count_inactive_threads(s32 *outCount) {
             continue;
         if (entry.status != 0)
             continue;
-        if (entry.field18 != 0 || entry.field0C != 0)
+        if (entry.unk_18 != 0 || entry.unk_0C != 0)
             count++;
     }
     *outCount = count;
@@ -91,8 +97,10 @@ s32 rt_count_inactive_threads(s32 *outCount) {
 /* localdecomp:end rt_count_inactive_threads */
 
 /* localdecomp:start rt_read_thread_status */
-/* rt_read_thread_status: Copy the thread handle's status record to the output if it fits. Write
- * zero bytes for an unavailable handle. Return zero or 2 for invalid storage. */
+/*
+ * Copy the thread handle's status record to the output if it fits. Write zero bytes for an
+ * unavailable handle. Return zero or 2 for invalid storage.
+ */
 s32 rt_read_thread_status(s32 handle, ThreadStatus *output, u32 capacity, u32 *written) {
     ThreadStatus record;
     s32 status;
@@ -119,8 +127,10 @@ s32 rt_read_thread_status(s32 handle, ThreadStatus *output, u32 capacity, u32 *w
 /* localdecomp:end rt_read_thread_status */
 
 /* localdecomp:start rt_copy_iop_buffer */
-/* rt_copy_iop_buffer: Allocate an aligned buffer of the given length and transfer from the IOP
- * source. Return zero or a buffer error. */
+/*
+ * Allocate an aligned buffer of the given length and transfer from the IOP source. Return zero or
+ * a buffer error.
+ */
 s32 rt_copy_iop_buffer(void *source, s32 length, DmeBuffer *buffer) {
     SifTransfer request;
 
@@ -145,8 +155,10 @@ s32 rt_copy_iop_buffer(void *source, s32 length, DmeBuffer *buffer) {
 /* localdecomp:start rt_release_iop_buffer */
 extern void dme_buffer_free(void);
 
-/* rt_release_iop_buffer: Call the buffer release helper after a diagnostic transfer. This
- * wrapper declares no parameters and returns zero. */
+/*
+ * Call the buffer release helper after a diagnostic transfer. This wrapper declares no parameters
+ * and returns zero.
+ */
 s32 rt_release_iop_buffer(void) {
     dme_buffer_free();
     return 0;
@@ -172,8 +184,10 @@ extern s32 iop_free(s32);
 extern s32 module_load_buffer_wrapper(s32, s32, char *, u32 *);
 
 /* localdecomp:start rt_run_iop_helper */
-/* rt_run_iop_helper: Load the embedded IOP helper with a path and optional arguments. Write the
- * shifted module status to the result, initially zero. Return zero. */
+/*
+ * Load the embedded IOP helper with a path and optional arguments. Write the shifted module status
+ * to the result, initially zero. Return zero.
+ */
 s32 rt_run_iop_helper(const char *path, const char *arguments, u32 *result)
 {
     IopTransfer transfer;
@@ -228,8 +242,10 @@ s32 rt_run_iop_helper(const char *path, const char *arguments, u32 *result)
 }
 /* localdecomp:end rt_run_iop_helper */
 /* localdecomp:start rt_normalize_code_words */
-/* rt_normalize_code_words: Normalize instruction fields in place over the supplied code byte
- * count for a diagnostic comparison. Return zero. */
+/*
+ * Normalize instruction fields in place over the supplied code byte count for a diagnostic
+ * comparison. Return zero.
+ */
 s32 rt_normalize_code_words(u32 *code, u32 byteCount)
 {
     u32 *end = (u32 *)((u8 *)code + byteCount);
@@ -272,7 +288,7 @@ s32 rt_normalize_code_words(u32 *code, u32 byteCount)
 /* localdecomp:end rt_normalize_code_words */
 
 /* localdecomp:start rt_interrupt_probe */
-/* rt_interrupt_probe: Supply a temporary interrupt callback for the handler count. Return zero. */
+/* Supply a temporary interrupt callback for the handler count. Return zero. */
 s32 rt_interrupt_probe(void) {
     return 0;
 }
@@ -281,8 +297,10 @@ s32 rt_interrupt_probe(void) {
 extern s32 func_00125F60(s32, s32);
 
 /* localdecomp:start rt_remove_interrupt_probe */
-/* rt_remove_interrupt_probe: Remove the registered probe handler for this cause. Add positive
- * removal results to the caller's count and return zero. */
+/*
+ * Remove the registered probe handler for this cause. Add positive removal results to the caller's
+ * count and return zero.
+ */
 s32 rt_remove_interrupt_probe(s32 cause, s32 handler, s32 *count) {
     if (handler >= 0) {
         s32 result = func_00125F60(cause, handler);

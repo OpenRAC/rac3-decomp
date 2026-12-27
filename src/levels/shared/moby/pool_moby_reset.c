@@ -1,54 +1,72 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l01_001e001c.h"
+#include "structs/moby.h"
+#include "structs/shared_enemies_records.h"
+#include "vu0.h"
 
 typedef struct {
-    u8 pad[0x34];
-    u16 h34;
-    u8 pad36[0x32];
-    s32 *w68;
-} MissionResultMoby;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14[0x30];
+    /* 0x44 */ u16 unk_44;
+} PoolMobyClass;
 typedef struct {
-    u8 pad0[0x10];
-    s32 w10;
-    u8 pad14[0x1C - 0x14];
-    s32 w1C;
-    u8 pad20[0x30 - 0x20];
-    s32 w30;
-} EnemySpawnerCounts;
+    /* 0x00 */ u8 unk_00[0x81];
+    /* 0x81 */ u8 unk_81;
+    /* 0x82 */ u16 unk_82;
+} PoolMobySourceVars;
 typedef struct {
-    u8 pad0[0x68];
-    EnemySpawnerCounts *p68;
-} EnemySpawnerMoby;
-typedef int u128_3B5048 __attribute__((mode(TI)));
-typedef struct { u8 p0[0x10]; s32 w10; u8 p14[0x30]; u16 h44; } PoolMobyClass;
-typedef struct { u8 p0[0x81]; u8 b81; u16 h82; } PoolMobySourceVars;
-typedef struct {
-    u8 p0[0x10]; u128_3B5048 pos; u8 b20; u8 b21; u8 p22[2]; PoolMobyClass *w24; u8 p28[8];
-    u8 b30; u8 b31; u16 h32; u16 h34; u8 p36[0x32]; PoolMobySourceVars *w68; u8 p6C[0x13]; u8 b7F; u8 p80[0x15]; u8 b95;
-    u8 p96[2]; s32 w98; u8 p9C[0x24]; u8 vC0[0x30]; u128_3B5048 vF0;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ vu0_q pos;
+    /* 0x20 */ u8 unk_20;
+    /* 0x21 */ u8 unk_21;
+    /* 0x22 */ u8 unk_22[2];
+    /* 0x24 */ PoolMobyClass *moby_class;
+    /* 0x28 */ u8 unk_28[8];
+    /* 0x30 */ u8 unk_30;
+    /* 0x31 */ u8 unk_31;
+    /* 0x32 */ u16 unk_32;
+    /* 0x34 */ u16 unk_34;
+    /* 0x36 */ u8 unk_36[0x32];
+    /* 0x68 */ PoolMobySourceVars *source_vars;
+    /* 0x6C */ u8 unk_6C[0x13];
+    /* 0x7F */ u8 unk_7F;
+    /* 0x80 */ u8 unk_80[0x15];
+    /* 0x95 */ u8 unk_95;
+    /* 0x96 */ u8 unk_96[2];
+    /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 unk_9C[0x24];
+    /* 0xC0 */ u8 unk_C0[0x30];
+    /* 0xF0 */ vu0_q unk_F0;
 } PoolMoby;
-typedef struct { f32 f0; s16 h4; } PoolMobyHealth;
-typedef struct { s16 h0; s16 h2; u8 b4; u8 b5; u8 b6; u8 p7[0x13]; u8 b1A; u8 p1B[0x1D]; s16 h38; } PoolMobyTint;
-typedef struct { u8 p0[8]; void *w8; } PoolMobyOwnerLink;
+typedef struct {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ s16 unk_04;
+} PoolMobyHealth;
+typedef struct {
+    /* 0x00 */ s16 unk_00;
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 unk_05;
+    /* 0x06 */ u8 unk_06;
+    /* 0x07 */ u8 unk_07[0x13];
+    /* 0x1A */ u8 unk_1A;
+    /* 0x1B */ u8 unk_1B[0x1D];
+    /* 0x38 */ s16 unk_38;
+} PoolMobyTint;
+typedef struct {
+    /* 0x00 */ u8 unk_00[8];
+    /* 0x08 */ void *owner;
+} PoolMobyOwnerLink;
 typedef struct UpdatableMoby {
     u8 pad[0x24];
-    s32 w24;
+    s32 pclass;
     u8 pad28[0x3C];
     void (*fn64)(struct UpdatableMoby *);
 } UpdatableMoby;
 typedef void (*Fn_003B52B0)(u8 *, s32);
 
-extern void moby_set_state(s32, s32, s32);
-extern u8 *moby_array;
-extern void challenge_round_release_carriers(u8 *a0);
-extern u8 *challenge_next_round(u8 *a0);
-extern u8 *level_cuboids_l01[];
-extern void hero_teleport(u8 *, u8 *, s32, s32);
-extern void camera_fixed_reset(s32);
-extern s32 challenge_round_enemy_total(u8 *);
 
 /* localdecomp:start func_L01_003B6848 */
 extern void mat3_from_euler_vu0(void *, void *);
@@ -65,28 +83,28 @@ void pool_moby_reset(void *owner, PoolMoby *moby, PoolMoby *source) {
     PoolMobyClass *moby_class;
     PoolMobyHealth *health_record;
     PoolMobyTint *tint_record;
-    moby->b7F = 0;
+    moby->unk_7F = 0;
     if (owner != 0) {
-        moby->b21 = 255;
+        moby->unk_21 = 255;
     }
     if (source != 0) {
-        PoolMobySourceVars *source_vars = source->w68;
-        moby->b30 = source_vars->b81;
-        moby->h32 = source_vars->h82;
+        PoolMobySourceVars *source_vars = source->source_vars;
+        moby->unk_30 = source_vars->unk_81;
+        moby->unk_32 = source_vars->unk_82;
         moby->pos = source->pos;
-        moby->vF0 = source->vF0;
-        mat3_from_euler_vu0(moby->vC0, &moby->vF0);
+        moby->unk_F0 = source->unk_F0;
+        mat3_from_euler_vu0(moby->unk_C0, &moby->unk_F0);
     }
-    moby_pool_link(moby)->w8 = owner;
-    moby->b20 = 0;
-    moby->h34 &= ~2;
-    moby_class = moby->w24;
-    moby->b95 = 0;
+    moby_pool_link(moby)->owner = owner;
+    moby->unk_20 = 0;
+    moby->unk_34 &= ~2;
+    moby_class = moby->moby_class;
+    moby->unk_95 = 0;
     if (moby_class != 0) {
-        moby->h34 &= ~0x45;
-        moby->h34 |= moby_class->h44 & 0x1000;
-        moby->w98 = moby_class->w10;
-        moby->b31 = 1;
+        moby->unk_34 &= ~0x45;
+        moby->unk_34 |= moby_class->unk_44 & 0x1000;
+        moby->unk_98 = moby_class->unk_10;
+        moby->unk_31 = 1;
         moby_anim_cut(moby, 0, 0);
     }
     health_record = moby_damage_record(moby);
@@ -94,16 +112,16 @@ void pool_moby_reset(void *owner, PoolMoby *moby, PoolMoby *source) {
         if (source != 0) {
             enemy_pool_apply_stats(moby, health_record);
         }
-        health_record->f0 = health_record->h4;
+        health_record->unk_00 = health_record->unk_04;
     }
     tint_record = moby_reaction_vars(moby);
     if (tint_record != 0) {
-        tint_record->b1A = 0;
-        tint_record->h38 = 0;
-        if (tint_record->h0 != 0) {
-            tint_record->h0 = 0;
-            moby_set_colour(moby, tint_record->b4, tint_record->b5, tint_record->b6);
-            tint_record->h2 = 1;
+        tint_record->unk_1A = 0;
+        tint_record->unk_38 = 0;
+        if (tint_record->unk_00 != 0) {
+            tint_record->unk_00 = 0;
+            moby_set_colour(moby, tint_record->unk_04, tint_record->unk_05, tint_record->unk_06);
+            tint_record->unk_02 = 1;
         }
     }
 }
@@ -117,7 +135,7 @@ extern void moby_update_bounds(UpdatableMoby *);
    arguments are unused. */
 void moby_update_once(void *a, void *b, UpdatableMoby *moby) {
     moby->fn64(moby);
-    if (moby->w24) moby_update_bounds(moby);
+    if (moby->pclass) moby_update_bounds(moby);
 }
 /* localdecomp:end func_L01_003B69A0 */
 
@@ -149,12 +167,14 @@ s32 enemy_spawner_add_to_group(s32 self, s32 spawner, s32 moby, s32 group, s32 s
 /* localdecomp:end func_L01_003B69E0 */
 
 /* localdecomp:start func_L01_003B6A80 */
-extern void materialize_fx_spawn_via_class(char *, char *, char *);
-/* When the spawner's flag at +0x120 is 1, calls class 7721's interface with the new moby, its
-   position and its angles (probably a spawn-in effect). */
-void enemy_spawner_spawn_effect(void *self, char *spawner, char *moby) {
-    if (*(int *)(spawner + 288) == 1) {
-        materialize_fx_spawn_via_class(moby, moby + 16, moby + 240);
+extern void materialize_fx_spawn_via_class(struct Moby *, char *, char *);
+/*
+ * When the spawner's flag is 1, calls class 7721's interface with the new moby, its position and
+ * its angles (probably a spawn-in effect).
+ */
+void enemy_spawner_spawn_effect(void *self, struct EnemySpawnerRecord *spawner, struct Moby *moby) {
+    if (spawner->unk_120 == 1) {
+        materialize_fx_spawn_via_class(moby, &moby->position, &moby->rotation);
     }
 }
 /* localdecomp:end func_L01_003B6A80 */
@@ -162,13 +182,15 @@ void enemy_spawner_spawn_effect(void *self, char *spawner, char *moby) {
 /* localdecomp:start func_L01_003B6AB0 */
 extern void pool_moby_reset(void *owner, PoolMoby *m, PoolMoby *src);
 
-extern u8 *enemy_pool_take(s32);
+extern struct Moby *enemy_pool_take(s32);
 
-/* Takes a moby of the class from its pool, places it like the source moby and runs its class
-   setup. Counts it if it has the spawned class and remembers the first such moby at +0x11C.
-   Returns 0 if the pool is empty. */
-u8 *enemy_spawner_create_moby(u8 *self, s32 *spawner, s32 source, s32 class_id, Fn_003B52B0 *iface) {
-    u8 *moby;
+/*
+ * Takes a moby of the class from its pool, places it like the source moby and runs its class
+ * setup. Counts it if it has the spawned class and remembers the first such moby. Returns 0 if the
+ * pool is empty.
+ */
+struct Moby *enemy_spawner_create_moby(u8 *self, struct EnemySpawnerRecord *spawner, s32 source, s32 class_id, Fn_003B52B0 *iface) {
+    struct Moby *moby;
 
     moby = enemy_pool_take(class_id);
     if (moby == 0) {
@@ -176,10 +198,10 @@ u8 *enemy_spawner_create_moby(u8 *self, s32 *spawner, s32 source, s32 class_id, 
     }
     ((void (*)(u8 *, u8 *, s32))pool_moby_reset)(self, moby, source);
     (*iface)(moby, source);
-    if (class_id == spawner[0]) {
-        spawner[48]++;
-        if (spawner[71] == 0) {
-            *(u8 **)&spawner[71] = moby;
+    if (class_id == spawner->spawner) {
+        spawner->counter++;
+        if (spawner->moby == 0) {
+            spawner->moby = moby;
         }
     }
     return moby;

@@ -1,27 +1,11 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_save.h"
 
-/* NTSC-U counterpart of func_L39_005768C8 (src/levels/shared/L39_005768C8.c): 25 -> 30 */
+/* NTSC-U version of `memcard_icon_draw_mp`. Constants changed from PAL to NTSC-U: 25 -> 30. */
 /* localdecomp:start func_L39_00575B88 */
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u8 pad14[0x148];
-    s32 f15C;
-    s32 f160;
-    s32 f164;
-    s32 f168;
-    s32 f16C;
-    s32 f170;
-    s32 f174;
-    s32 f178;
-    s32 f17C;
-} MemcardBlock;
-extern MemcardBlock mp_memcard_block_us;
+extern struct MpMemcardBlock mp_memcard_block_us;
 extern s32 D_001D5A18_sda_00575B88;
 extern s32 D_L39_00240578;
 __asm__(".extern D_L39_00240578, 16");
@@ -37,23 +21,23 @@ extern void texture_paging_begin_mp(s32);
 extern void func_003A9440_00575B88(s32, unsigned long);
 extern s32 func_00396968_00575B88(s32, s32);
 extern void func_00396C60_00575B88(s32, s32, s32, s32, s32, s32);
-extern unsigned long func_L39_0059B580(int);
+extern unsigned long get_frame_texture(int);
 extern void func_00397638_00575B88(f32, f32, f32, f32, f32, s32, s32, long);
 extern void func_00389370_00575B88(void);
 
 /* Runs a timed prompt screen with a rotating icon: counts a timer down, pushes screens, and resets
  * to 0 once the result flag shows completion. */
-void memcard_icon_draw_mp(void) {
+void memcard_icon_draw_mp_us(void) {
     s32 v;
     s32 n;
     f32 big;
     f32 ang;
 
-    if ((u32)(mp_memcard_block_us.f15C - 0xF) >= 2 && mp_memcard_block_us.f164 != 0xF && memcard_icon_frames_mp_us == 0) {
+    if ((u32)(mp_memcard_block_us.state - 0xF) >= 2 && mp_memcard_block_us.request != 0xF && memcard_icon_frames_mp_us == 0) {
         return;
     }
-    if (mp_memcard_block_us.f16C != 0 || mp_memcard_block_us.f10 != 0) {
-        mp_memcard_block_us.f17C = 0;
+    if (mp_memcard_block_us.error != 0 || mp_memcard_block_us.result != 0) {
+        mp_memcard_block_us.pending = 0;
         D_L39_00240578 = 0x18;
         card_dialog_flags_mp_us = 0x40;
         memcard_icon_frames_mp_us = 0;
@@ -80,7 +64,7 @@ void memcard_icon_draw_mp(void) {
             memcard_icon_frames_mp_us = -1;
             return;
         }
-        if ((u32)(mp_memcard_block_us.f15C - 0xF) < 2 || mp_memcard_block_us.f164 == 0xF) {
+        if ((u32)(mp_memcard_block_us.state - 0xF) < 2 || mp_memcard_block_us.request == 0xF) {
             memcard_icon_frames_mp_us = 0x1E;
         } else {
             memcard_icon_frames_mp_us = v - 1;
@@ -91,7 +75,7 @@ void memcard_icon_draw_mp(void) {
         func_003A9440_00575B88(0x47, 0x2004B);
         func_00396C60_00575B88(func_00396968_00575B88(0x755D, 0), 0x1A9, 0xFA, 0x40, 0x40, 0x80);
         ang = (f32)(mp_menu_frame_count_us % n) * -6.2831855f / (f32)n;
-        func_00397638_00575B88(7312.0f, 4512.0f, big, big, ang, 0x40, 0x40, func_L39_0059B580(func_00396968_00575B88(0x755D, 1)));
+        func_00397638_00575B88(7312.0f, 4512.0f, big, big, ang, 0x40, 0x40, get_frame_texture(func_00396968_00575B88(0x755D, 1)));
         func_00389370_00575B88();
         if (D_L39_00240578 != 3) {
             return;

@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_0034E548 */
 typedef struct {
@@ -16,7 +18,7 @@ typedef struct {
 } S_0034E548_A;
 typedef struct {
     u8 *moby;
-    void *p4;
+    void *system;
     s16 life;
     u16 flags;
     u8 padC[4];
@@ -37,16 +39,16 @@ extern f32 cycle_phase_curve(s32, s32, s32, f32, f32, f32);
 void vidcomic_pickup_sparkle_update(void *particle_arg, void *params_arg) {
     S_0034E548_A *particle = particle_arg;
     S_0034E548_B *params = params_arg;
-    u8 *moby;
+    struct Moby *moby;
     void *system;
-    void *pvars;
+    struct VidcomicPickupVars *pvars;
     f32 age_fraction;
     if (params != 0) {
         moby = params->moby;
-        system = params->p4;
-        pvars = *(void **)(moby + 0x68);
+        system = params->system;
+        pvars = moby->pvar;
         if (moby != 0) {
-            if (moby[0x20] < 0xFD && pvars != 0 && system != 0) {
+            if (moby->state < 0xFD && pvars != 0 && system != 0) {
                 if (params->flags & 1) {
                     vidcomic_pickup_glow_point(moby, particle->pos);
                     particle->pos[1] += vidcomic_pickup_sparkle_height;

@@ -1,33 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/moby.h"
+#include "structs/shared_vehicles_records.h"
 
-/* NTSC-U counterpart of func_L39_00532BE0 (src/levels/shared/L39_00532550.c) */
 #include "vu0.h"
+#include "structs/vehicles_types.h"
 extern vu0_v4 D_L39_002440A0_00532550 __attribute__((section(".sdata")));
-extern void func_003886E8(void *, void *, f32);
-typedef struct {
-    u8 pad0[0xAA];
-    s16 hAA;
-} VehicleSphereHitMoby;
-typedef struct {
-    u8 pad0[0x18];
-    VehicleSphereHitMoby *f18;
-    u8 pad1C[0x4];
-    vu0_v4 f20;
-    u8 pad30[0x10];
-    vu0_v4 f40;
-} VehicleSphereCollResult;
-typedef struct {
-    u8 pad0[0x300];
-    u8 b300;
-    u8 pad301[7];
-    f32 f308;
-} VehicleType3Record;
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 
 /* localdecomp:start func_L39_00532580 */
-typedef int u128_00532BE0 __attribute__((mode(TI)));
 
 __asm__(".extern D_L39_0024AD90_00532580, 4");
 extern f32 D_L39_0024AD90_00532580;
@@ -69,27 +53,31 @@ __asm__(".extern D_L39_0024ADFC, 4");
 extern f32 vehicle_type3_tilt_max_rate_us;
 
 extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_003893C8(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388A28(f32, f32);
-extern void func_0037E4B8(void *, f32, f32, f32);
+extern f32 angle_sub_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern void dir_from_angles_us(void *, f32, f32, f32);
 extern s32 func_L01_0040C1F8(void *, void *, f32);
 extern void clamp_vector_length(void *, void *, f32);
-extern void vehicle_type3_ground_normal(u8 *);
-extern s32 vehicle_type3_move_and_collide(u8 *, VehicleType3Record *, vu0_v4 *, vu0_v4 *, vu0_v4 *, s32 *, f32, f32, f32);
+extern void vehicle_type3_ground_normal(struct Moby *);
+extern s32 vehicle_type3_move_and_collide_us(struct Moby *, VehicleType3MoveAndCollideVehicleType3Record *, vu0_v4 *, vu0_v4 *, vu0_v4 *, s32 *, f32, f32, f32);
 extern void tilt_towards_direction_mp(void *, void *, void *, void *, f32, f32, f32);
-extern void vehicle_check_fallen(void *, f32);
+extern void vehicle_check_fallen_us(void *, f32);
 
-void vehicle_type3_drive(u8 *a0) {
+
+/* Drives a type 3 vehicle for one frame: springs the speed towards the throttle, turns by the
+   driver's steering, applies gravity when airborne, aligns the body to the ground, moves and
+   collides, and copies the result to the driver and network state. */
+void vehicle_type3_drive_us(struct Moby *a0) {
     s32 back = 0;
-    u8 *p = *(u8 **)(a0 + 0x68);
-    u8 *q = *(u8 **)(p + 0x160);
-    f32 t0 = *(f32 *)(q + 0x310);
-    u8 *g = *(u8 **)(q + 0x2D8);
+    struct VehicleType3Vars *p = a0->pvar;
+    struct VehicleType3Record *q = p->vehicle;
+    f32 t0 = q->old_speed;
+    struct VehicleType3DriveDriver *g = q->driver;
     vu0_v4 v;
     struct {
-        u128_00532BE0 a;
-        u128_00532BE0 pos;
+        vu0_q a;
+        vu0_q pos;
     } out;
     s32 k;
     u8 *pp;
@@ -102,28 +90,28 @@ void vehicle_type3_drive(u8 *a0) {
     if (t0 < -0.0083333338f) {
         back = 1;
     }
-    out.pos = *(u128_00532BE0 *)(a0 + 0x10);
+    out.pos = *(vu0_q *)&a0->position;
     x = D_L39_0024AD90_00532580;
     if (g != 0) {
-        f32 t = *(f32 *)(*(u8 **)(g + 0x2534) + 0x10C);
+        f32 t = ((VehicleType3DriveDriverUnk2534 *)g->unk_2534)->unk_10C;
         if (t < 0.0f) {
             x *= -t;
         } else {
             x = D_L39_0024AD94_00532580 * -t;
         }
         if (x != 0.0f) {
-            game_spring((f32 *)(q + 0x310), (f32 *)(p + 0x148), x * 0.016666668f, vehicle_type3_throttle_gain_us,
+            game_spring(&q->old_speed, (f32 *)p->rate, x * 0.016666668f, vehicle_type3_throttle_gain_us,
                               vehicle_type3_throttle_damping_us, vehicle_type3_throttle_accel_cap_us * 0.00027777778f);
         } else {
-            game_spring((f32 *)(q + 0x310), (f32 *)(p + 0x148), 0.0f, vehicle_type3_coast_gain_us,
+            game_spring(&q->old_speed, (f32 *)p->rate, 0.0f, vehicle_type3_coast_gain_us,
                               vehicle_type3_coast_damping_us, vehicle_type3_coast_accel_cap_us * 0.00027777778f);
         }
     } else {
-        game_spring((f32 *)(q + 0x310), (f32 *)(p + 0x148), 0.0f, vehicle_type3_idle_gain_us,
+        game_spring(&q->old_speed, (f32 *)p->rate, 0.0f, vehicle_type3_idle_gain_us,
                           D_L39_0024ADE0_00532580, vehicle_type3_idle_accel_cap_us * 0.00027777778f);
     }
     {
-        f32 t = *(f32 *)(q + 0x310);
+        f32 t = q->old_speed;
         if (t < 0.0f) {
             ang = -t;
         } else {
@@ -131,60 +119,60 @@ void vehicle_type3_drive(u8 *a0) {
         }
     }
     if (g != 0) {
-        roll = *(f32 *)(g + 0x110) * D_L39_0024ADB0_00532580;
+        roll = g->unk_110 * D_L39_0024ADB0_00532580;
         if (back) {
-            *(f32 *)(a0 + 0xF8) = func_003893C8(*(f32 *)(a0 + 0xF8), roll * 0.017453292f * 0.016666668f);
+            a0->rotation.z = angle_sub_us(a0->rotation.z, roll * 0.017453292f * 0.016666668f);
         } else {
-            *(f32 *)(a0 + 0xF8) = func_00389380(*(f32 *)(a0 + 0xF8), roll * 0.017453292f * 0.016666668f);
+            a0->rotation.z = angle_add_us(a0->rotation.z, roll * 0.017453292f * 0.016666668f);
         }
     }
     roll = 0.0f;
-    if (q[0x300] != 0) {
-        rot = func_00388A28(*(f32 *)(q + 0x270), *(f32 *)(q + 0x274));
+    if (q->unk_300 != 0) {
+        rot = fast_atan2_us(q->unk_270.x, q->unk_270.y);
     } else {
-        roll = -*(f32 *)(a0 + 0xF4);
+        roll = -a0->rotation.y;
         if (back) {
-            rot = func_00389380(*(f32 *)(a0 + 0xF8), 3.1415927f);
+            rot = angle_add_us(a0->rotation.z, 3.1415927f);
         } else {
-            rot = *(f32 *)(a0 + 0xF8);
+            rot = a0->rotation.z;
         }
     }
-    func_0037E4B8(&v, ang, rot, roll);
-    pp = q + 0x270;
-    func_003886E8(&v, &v, D_L39_0024AD9C_00532580);
-    vec_add_ab(q + 0x270, q + 0x270, &v);
-    if (q[0x300] != 0) {
-        *(f32 *)(q + 0x278) = *(f32 *)(p + 0xF8) - vehicle_type3_gravity_us * 0.00027777778f;
+    dir_from_angles_us(&v, ang, rot, roll);
+    pp = &q->unk_270;
+    vec_scale_us(&v, &v, D_L39_0024AD9C_00532580);
+    vec_add_ab(&q->unk_270, &q->unk_270, &v);
+    if (q->unk_300 != 0) {
+        q->unk_270.z = p->unk_F0.z - vehicle_type3_gravity_us * 0.00027777778f;
         func_L01_0040C1F8(pp, pp, ang);
     } else {
         clamp_vector_length(pp, pp, ang);
     }
     vehicle_type3_ground_normal(a0);
-    if (q[0x300] == 0) {
-        tilt_towards_direction_mp(a0 + 0xC0, a0 + 0xF0, q + 0x284, p + 0x100, vehicle_type3_tilt_gain_us, vehicle_type3_tilt_damping_us,
+    if (q->unk_300 == 0) {
+        tilt_towards_direction_mp(a0->matrix, &a0->rotation, q->spring_rate, &p->unk_100, vehicle_type3_tilt_gain_us, vehicle_type3_tilt_damping_us,
                           vehicle_type3_tilt_max_rate_us);
     } else {
-        *(u128_00532BE0 *)(p + 0x100) = *(u128_00532BE0 *)&D_L39_002440A0_00532550;
-        tilt_towards_direction_mp(a0 + 0xC0, a0 + 0xF0, q + 0x284, p + 0x100, vehicle_type3_tilt_gain_us, vehicle_type3_tilt_damping_us,
+        *(vu0_q *)&p->unk_100 = *(vu0_q *)&D_L39_002440A0_00532550;
+        tilt_towards_direction_mp(a0->matrix, &a0->rotation, q->spring_rate, &p->unk_100, vehicle_type3_tilt_gain_us, vehicle_type3_tilt_damping_us,
                           vehicle_type3_tilt_max_rate_us);
     }
-    *(u128_00532BE0 *)(p + 0xF0) = *(u128_00532BE0 *)(q + 0x270);
-    if (q[0x300] != 0) {
-        (*(u16 *)(q + 0x302))++;
+    p->unk_F0 = q->unk_270;
+    if (q->unk_300 != 0) {
+        (q->counter)++;
     } else {
-        *(u16 *)(q + 0x302) = 0;
-        *(f32 *)(p + 0x144) = *(f32 *)(a0 + 0x18);
+        q->counter = 0;
+        p->position_z = a0->position.z;
     }
-    vehicle_type3_move_and_collide(a0, (VehicleType3Record *)q, (vu0_v4 *)(a0 + 0x10), (vu0_v4 *)pp, (vu0_v4 *)&out, &k,
-                      fabs_asm(*(f32 *)(q + 0x310)), vehicle_type3_collision_height_us, vehicle_type3_collision_radius_us);
+    vehicle_type3_move_and_collide_us(a0, (VehicleType3MoveAndCollideVehicleType3Record *)q, &a0->position, (vu0_v4 *)pp, (vu0_v4 *)&out, &k,
+                      fabs_asm(q->old_speed), vehicle_type3_collision_height_us, vehicle_type3_collision_radius_us);
     if (g != 0) {
-        *(u128_00532BE0 *)(*(u8 **)(g + 0x2524) + 0x10) = *(u128_00532BE0 *)(a0 + 0x10);
-        *(u128_00532BE0 *)(*(u8 **)(g + 0x2524) + 0xF0) = *(u128_00532BE0 *)(a0 + 0xF0);
+        ((struct Moby *)g->unk_2524)->position = a0->position;
+        ((struct Moby *)g->unk_2524)->rotation = a0->rotation;
     }
-    vehicle_check_fallen(q, 50.0f);
-    *(u128_00532BE0 *)(q + 0x230) = *(u128_00532BE0 *)(a0 + 0x10);
-    *(u128_00532BE0 *)(q + 0x240) = *(u128_00532BE0 *)(a0 + 0xF0);
-    *(u128_00532BE0 *)(q + 0x250) = *(u128_00532BE0 *)(a0 + 0x10);
-    *(u128_00532BE0 *)(q + 0x260) = *(u128_00532BE0 *)(a0 + 0xF0);
+    vehicle_check_fallen_us(q, 50.0f);
+    q->position = a0->position;
+    q->rotation = a0->rotation;
+    q->position2 = a0->position;
+    q->rotation2 = a0->rotation;
 }
 /* localdecomp:end func_L39_00532580 */

@@ -1,39 +1,41 @@
-#include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0034D9E0 (src/levels/shared/L01_0034D2F0.c). */
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
 typedef struct {
     u8 pad0[124];
     s32 f124;
     u8 pad128[8];
     s32 f136;
     u8 pad140[20];
-} ShockArcTip;
+} ShockArcDrawShockArcTip;
 typedef struct {
     u8 pad0[48];
-    ShockArcTip sub;
-} Entry_0034CC80;
+    ShockArcDrawShockArcTip sub;
+} Entry;
 #include "vu0.h"
-extern void shock_arc_draw(s32, Entry_0034CC80 *);
+#include "structs/gameplay_types.h"
+extern void shock_arc_draw_us(s32, Entry *);
 
 /* localdecomp:start func_L01_0034CF60 */
-typedef struct {
-    f32 pos[4], second[4], origin[4], attached[4];
-    f32 angle[3], velocity[3], scale[3];
-    f32 angle2[3], velocity2[3], scale2[3];
-    s32 timer, kind;
-    u8 *owner;
-    s32 remaining, duration, finished;
-} ShockArc;
 #include "vu0.h"
-void shock_arc_draw(s32 owner_, Entry_0034CC80 *in_) {
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xA8];
+    /* 0xA8 */ s32 unk_A8;
+} ShockArcDrawInput;
+
+/* Builds 25 points along an arc, a cubic from its start to its tip bent by its two wobble offsets
+   with a little random jitter, and draws them as a ribbon at a random strength, weaker once fewer
+   than 10 linger frames remain. */
+void shock_arc_draw_us(s32 owner_, Entry *in_) {
     u8 *owner = (u8 *)owner_;
     void *in = in_;
     extern void vec_cubic_interp(void *, void *, void *, void *, void *, f32);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388830(void *, void *, f32);
-    extern s32 func_0037E208(s32, s32);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern s32 rand_int_us(s32, s32);
     extern void shock_ribbon_draw(void *, s32, void *, s32);
-    ShockArc *input = (ShockArc *)in;
+    Effect *input = in;
     vu0_q points[25];
     vu0_v4 a, b, random;
     vu0_q *out = points;
@@ -54,13 +56,13 @@ void shock_arc_draw(s32 owner_, Entry_0034CC80 *in_) {
         __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&b) : "j"(qb));
         vec_cubic_interp(out, input->origin, input->attached, &a, &b, (f32)i / 23.0f);
         random.w = 0.0f;
-        random.x = func_0037E250(-1.0f, 1.0f);
-        random.y = func_0037E250(-1.0f, 1.0f);
-        random.z = func_0037E250(-1.0f, 1.0f);
-        func_00388830(&random, &random, 0.075f);
+        random.x = rand_range_us(-1.0f, 1.0f);
+        random.y = rand_range_us(-1.0f, 1.0f);
+        random.z = rand_range_us(-1.0f, 1.0f);
+        vec_set_length_us(&random, &random, 0.075f);
         vec_add_ab(out, out, &random);
     }
-    if (*(s32 *)((u8 *)input + 0xA8) >= 10) shock_ribbon_draw(owner, func_0037E208(64, 128), points, 25);
-    else shock_ribbon_draw(owner, func_0037E208(0, 64), points, 25);
+    if (((ShockArcDrawInput *)input)->unk_A8 >= 10) shock_ribbon_draw(owner, rand_int_us(64, 128), points, 25);
+    else shock_ribbon_draw(owner, rand_int_us(0, 64), points, 25);
 }
 /* localdecomp:end func_L01_0034CF60 */

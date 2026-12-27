@@ -2,11 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/globals_network.h"
 
 /* declared by functions of L39_00695FC0.c, which this file was cut from */
-typedef struct S_00695FC0_T { s32 f0; u8 pad[0x30]; u8 f34; } S_00695FC0_T;
-typedef struct S_00695FC0_G { u8 pad[0x38]; S_00695FC0_T *f38; } S_00695FC0_G;
-extern S_00695FC0_G *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
 /* localdecomp:start func_L39_00696010 */
 /*
@@ -16,43 +15,43 @@ extern S_00695FC0_G *mp_lobby_context;
  */
 typedef struct S_00696010_E {
     u8 pad[0x1C];
-    s32 f1C;
+    s32 unk_1C;
     u8 pad2[8];
-    u8 f28[1];
+    u8 unk_28[1];
 } S_00696010_E;
 typedef struct S_00696010_L {
-    s32 f0;
-    s32 f4;
-    S_00696010_E **f8;
+    s32 unk_00;
+    s32 count;
+    S_00696010_E **unk_08;
 } S_00696010_L;
 typedef struct S_00696010_T {
     u8 pad[0x45C];
-    u8 f45C;
+    u8 unk_45C;
     u8 pad1[3];
-    s32 f460;
-    u8 f464;
+    s32 unk_460;
+    u8 unk_464;
     u8 pad2[7];
-    s32 f46C;
+    s32 shown_change_count;
     u8 pad3[4];
-    S_00696010_L f474[1];
+    S_00696010_L unk_474[1];
 } S_00696010_T;
 typedef struct S_00696010_W S_00696010_W;
 typedef struct S_00696010_V {
     u8 pad[0x20];
-    void (*f20)(S_00696010_W *, s32, s32);
+    void (*unk_20)(S_00696010_W *, s32, s32);
     u8 pad1[0x48];
-    s32 (*f6C)(S_00696010_W *, s32, u8 **);
+    s32 (*unk_6C)(S_00696010_W *, s32, u8 **);
     u8 pad2[0x18];
-    void (*f88)(S_00696010_W *, s32);
-    s32 (*f8C)(S_00696010_W *);
+    void (*unk_88)(S_00696010_W *, s32);
+    s32 (*unk_8C)(S_00696010_W *);
 } S_00696010_V;
 struct S_00696010_W {
     u8 pad[0x60];
-    S_00696010_V *f60;
+    S_00696010_V *unk_60;
 };
 typedef struct S_00696010_O {
     u8 pad[0x118];
-    S_00696010_W *f118;
+    S_00696010_W *unk_118;
     u8 pad1[0x190];
     u8 refresh_pending;
     u8 pad2[3];
@@ -89,13 +88,15 @@ static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
     }
 }
 
-/* Refreshes the invitation list of the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`): requests
-   invitations while the refresh flag (+0x2AC) is 1, and when the list changes copies up to 64
-   clan names into the list widget (text 0x101D when there are none), keeps the highlight on the
-   same invitation and lays out the row bars. */
+/*
+ * Refreshes the invitation list of the CLAN screen (screen 8, vtable
+ * `mp_clan_join_screen_vtable`): requests invitations while the refresh flag is 1, and when the
+ * list changes copies up to 64 clan names into the list widget (text 0x101D when there are none),
+ * keeps the highlight on the same invitation and lays out the row bars.
+ */
 void mp_clan_join_screen_update_invitations(S_00696010_O *menu)
 {
-    S_00696010_T *clan = (S_00696010_T *)mp_lobby_context->f38;
+    S_00696010_T *clan = (S_00696010_T *)mp_lobby_context->clan;
     S_00696010_L *invitation_list = 0;
     s32 count;
     s32 row_count;
@@ -105,42 +106,42 @@ void mp_clan_join_screen_update_invitations(S_00696010_O *menu)
     s32 row;
     s32 i;
 
-    if (clan->f45C != 0 && clan->f460 >= 0) {
-        invitation_list = &clan->f474[clan->f460];
+    if (clan->unk_45C != 0 && clan->unk_460 >= 0) {
+        invitation_list = &clan->unk_474[clan->unk_460];
     }
-    if (menu->refresh_pending == 1 && clan->f464 == 0) {
-        menu->shown_change_count = clan->f46C;
+    if (menu->refresh_pending == 1 && clan->unk_464 == 0) {
+        menu->shown_change_count = clan->shown_change_count;
         mp_clan_request_invitations(clan);
         menu->refresh_pending = 0;
     }
-    if (invitation_list == 0 || clan->f46C == menu->shown_change_count) {
+    if (invitation_list == 0 || clan->shown_change_count == menu->shown_change_count) {
         return;
     }
-    menu->shown_change_count = clan->f46C;
+    menu->shown_change_count = clan->shown_change_count;
     count = 64;
-    if (invitation_list->f4 <= 63) {
-        count = invitation_list->f4;
+    if (invitation_list->count <= 63) {
+        count = invitation_list->count;
     }
     menu->invitation_count = count;
     selected_id = -1;
-    row = menu->f118->f60->f8C(menu->f118);
+    row = menu->unk_118->unk_60->unk_8C(menu->unk_118);
     if (row != -1) {
         selected_id = menu->invitation_ids[row];
     }
     cursor_row = 0;
     for (i = 0; i < menu->invitation_count; i++) {
-        S_00696010_E *invitation = invitation_list->f8[i];
-        names[i] = invitation->f28;
-        menu->invitation_ids[i] = invitation->f1C;
-        if (selected_id == invitation->f1C) {
+        S_00696010_E *invitation = invitation_list->unk_08[i];
+        names[i] = invitation->unk_28;
+        menu->invitation_ids[i] = invitation->unk_1C;
+        if (selected_id == invitation->unk_1C) {
             cursor_row = i;
         }
     }
     if (menu->invitation_count > 0) {
         fill_00696010(menu, names);
-        menu->f118->f60->f6C(menu->f118, menu->invitation_count, names);
-        menu->f118->f60->f88(menu->f118, cursor_row);
-        menu->f118->f60->f20(menu->f118, 3, 0);
+        menu->unk_118->unk_60->unk_6C(menu->unk_118, menu->invitation_count, names);
+        menu->unk_118->unk_60->unk_88(menu->unk_118, cursor_row);
+        menu->unk_118->unk_60->unk_20(menu->unk_118, 3, 0);
         row_count = menu->invitation_count;
         if (row_count > 8) {
             row_count = 8;
@@ -148,8 +149,8 @@ void mp_clan_join_screen_update_invitations(S_00696010_O *menu)
         mp_menu_row_bars_set(menu, 0, row_count, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     } else {
         u8 *empty[2] = { mp_clan_join_empty_text, text_get(0x101D) };
-        menu->f118->f60->f6C(menu->f118, 2, empty);
-        menu->f118->f60->f20(menu->f118, 2, 0);
+        menu->unk_118->unk_60->unk_6C(menu->unk_118, 2, empty);
+        menu->unk_118->unk_60->unk_20(menu->unk_118, 2, 0);
         mp_menu_row_bars_set(menu, 0, 0, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     }
 }

@@ -5,6 +5,9 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d6694.h"
 #include "names/variants/levels/shared/ui/hud_bolts_tally_element.h"
+#include "structs/hero.h"
+#include "structs/shared_effects_records.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L01_004792D8 */
 extern s32 hud_bolts_value_pointer;
@@ -63,7 +66,6 @@ __asm__(".extern D_L01_001D8050, 4");
 __asm__(".extern D_L01_001D8054, 4");
 __asm__(".extern D_L01_001D805C, 4");
 extern s32 hud_bolts_show_timer;
-extern s32 hud_bolts_text_length;
 /* The HUD's text buffers and tallies are small data to the compiler (one `la` each, rebuilt at
    every use); with no size hint Ps2EeAs expands that to lui/addiu. */
 extern char D_L01_001E0370[] __attribute__((section(".sdata")));
@@ -74,7 +76,7 @@ extern char hud_bolts_number_format[];
 extern char hud_bolts_gain_format[];
 extern char hud_doubler_format[];
 extern u8 player_bolts[];
-extern u8 hero[];
+extern struct Hero hero;
 extern void hud_bolts_roll(void);
 extern void hud_doubler_pulse(void);
 extern void hud_bolts_background_fit(void);
@@ -83,13 +85,15 @@ extern void gui_element_set_flags(s32, s32, s32);
 extern s32 libc_sprintf(char *, char *, ...);
 extern s32 libc_strlen(char *);
 
-/* hud_bolts_draw: draws the bolt HUD with the doubler's x2: (challenge multiplier + 1)
-   << bolt_multiplier_exp, shown while 2 or more. */
+/*
+ * Draws the bolt HUD with the doubler's x2: (challenge multiplier + 1) << bolt_multiplier_exp,
+ * shown while 2 or more.
+ */
 void hud_bolts_draw(void) {
     s32 i;
     s32 multiplier;
-    u8 *game;
-    u8 *ratchet;
+    struct PlayerBolt *game;
+    struct Hero *ratchet;
 
     hud_bolts_roll();
     if (hud_bolts_show_timer != 0) {
@@ -110,8 +114,8 @@ void hud_bolts_draw(void) {
             }
         }
         game = player_bolts;
-        ratchet = hero;
-        multiplier = (game[0x5A] + 1) << ratchet[0x28C8]; /* bolt_mult_exp */
+        ratchet = &hero;
+        multiplier = (game->unk_5A + 1) << ratchet->bolt_mult_exp; /* bolt_mult_exp */
         if (multiplier < 2) {
             gui_element_set_flags(0x10007, 1, 0);
         } else {
@@ -137,7 +141,6 @@ void hud_bolts_stop(void) {
 /* localdecomp:end func_L01_00479558 */
 
 /* localdecomp:start func_L01_00479578 */
-/* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
 __asm__(".extern D_L01_001E0308, 4");
 __asm__(".extern D_L01_001E0328, 4");
 __asm__(".extern D_L01_001E0348, 4");
@@ -149,7 +152,6 @@ __asm__(".extern D_L01_001E0350, 8");
 extern s32 hud_bolts_screen(s32);
 extern void hud_bolts_draw();
 
-typedef struct { u8 b[16]; } HudWeaponScreens;
 extern void hud_bolts_start(s32);
 extern void hud_bolts_stop(void);
 extern void hud_bolts_draw(void);
@@ -163,8 +165,11 @@ extern s32 hud_bolts_screen_record_1[2];
 extern s32 hud_bolts_screen_record_2[2];
 extern s32 hud_bolts_screen_record_3[2];
 extern HudWeaponScreens hud_bolts_screen_table[];
-/* Returns the bolt HUD screen record for index idx, constructing the four records with their
-   start, stop and update callbacks on first use. */
+/*
+ * Returns the bolt HUD screen record for index idx, constructing the four records with their
+ * start, stop and update callbacks on first use. Ps2EeAs only uses $gp for these if it knows they
+ * are small before the use.
+ */
 s32 hud_bolts_screen(s32 index) {
     HudWeaponScreens screens;
     if (hud_bolts_screen_ready_0 == 0) {
@@ -189,7 +194,6 @@ s32 hud_bolts_screen(s32 index) {
 /* localdecomp:end func_L01_00479578 */
 
 /* localdecomp:start func_L01_004796B8 */
-extern u8 player_bolts[];
 extern s32 hud_bolts_shown, hud_bolts_base, hud_bolts_active_tally, hud_bolts_falling;
 /* Resets the bolt counter: the shown and previous counts to the current bolts, nothing pending
    and both tallies empty. */
@@ -221,7 +225,6 @@ typedef struct {
 } HudBoltCounter;
 extern HudBoltCounter bolt_counter __asm__("D_L01_001E03C0") __attribute__((section(".sdata")));
 extern s32 game_mode_current;
-extern u8 player_bolts[];
 extern void hud_bolts_show(s32);
 
 /* Steps the two bolt tallies as the displayed count catches up with Ratchet's balance. */
@@ -312,7 +315,6 @@ void hud_bolts_roll(void)
 LINKER_REMNANT("asm/levels", func_L01_00479AA8);
 
 /* localdecomp:start func_L01_00479AB0 */
-/* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
 __asm__(".extern D_L01_001D8060, 4");
 __asm__(".extern D_L01_001D8068, 4");
 extern f32 hud_doubler_scale; /* the x2's scale */
@@ -320,77 +322,80 @@ extern s32 hud_doubler_red; /* the x2's red; green and blue follow it */
 extern void gui_element_set_colour(s32, u32);
 extern void gui_element_set_size(s32, f32, f32);
 
-/* hud_doubler_pulse: the doubler's x2 pulses each beep (the hero's timer at 0x230): green and blue
-   up 30 and the scale up 0.1 a frame, down, then up again, then back to the base colour and 1.5.
-   Green and blue are reached as the words after red: as their own globals they are small data,
-   which reorg puts in the branch delay slots (where Ps2EeAs makes them $gp stores). */
+/*
+ * The doubler's x2 pulses each beep (the hero's timer at 0x230): green and blue up 30 and the
+ * scale up 0.1 a frame, down, then up again, then back to the base colour and 1.5. Green and blue
+ * are reached as the words after red: as their own globals they are small data, which reorg puts
+ * in the branch delay slots (where Ps2EeAs makes them $gp stores). Ps2EeAs only uses $gp for these
+ * if it knows they are small before the use.
+ */
 void hud_doubler_pulse(void)
 {
     u32 base = 0x70000000;
     u32 colour = (((&hud_doubler_red)[2] << 16) | (((&hud_doubler_red)[1] << 8) | base)) | hud_doubler_red;
-    u8 *ratchet = hero;
-    s32 timer = *(s32 *)(ratchet + 0x230);
+    struct Hero *ratchet = &hero;
+    s32 timer = ratchet->bolt_mult_timer;
 
     if (timer != 0) {
         if (timer < 4) {
             hud_doubler_scale -= 0.3f;
-        } else if (*(s32 *)(ratchet + 0x230) == 51) {
+        } else if (ratchet->bolt_mult_timer == 51) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 46 && *(s32 *)(ratchet + 0x230) < 51) {
+        } else if (ratchet->bolt_mult_timer >= 46 && ratchet->bolt_mult_timer < 51) {
             (&hud_doubler_red)[1] -= 30;
             (&hud_doubler_red)[2] -= 30;
             hud_doubler_scale -= 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 43 && *(s32 *)(ratchet + 0x230) < 46) {
+        } else if (ratchet->bolt_mult_timer >= 43 && ratchet->bolt_mult_timer < 46) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) == 101) {
+        } else if (ratchet->bolt_mult_timer == 101) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 96 && *(s32 *)(ratchet + 0x230) < 101) {
+        } else if (ratchet->bolt_mult_timer >= 96 && ratchet->bolt_mult_timer < 101) {
             (&hud_doubler_red)[1] -= 30;
             (&hud_doubler_red)[2] -= 30;
             hud_doubler_scale -= 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 93 && *(s32 *)(ratchet + 0x230) < 96) {
+        } else if (ratchet->bolt_mult_timer >= 93 && ratchet->bolt_mult_timer < 96) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) == 151) {
+        } else if (ratchet->bolt_mult_timer == 151) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 146 && *(s32 *)(ratchet + 0x230) < 151) {
+        } else if (ratchet->bolt_mult_timer >= 146 && ratchet->bolt_mult_timer < 151) {
             (&hud_doubler_red)[1] -= 30;
             (&hud_doubler_red)[2] -= 30;
             hud_doubler_scale -= 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 143 && *(s32 *)(ratchet + 0x230) < 146) {
+        } else if (ratchet->bolt_mult_timer >= 143 && ratchet->bolt_mult_timer < 146) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) == 201) {
+        } else if (ratchet->bolt_mult_timer == 201) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 196 && *(s32 *)(ratchet + 0x230) < 201) {
+        } else if (ratchet->bolt_mult_timer >= 196 && ratchet->bolt_mult_timer < 201) {
             (&hud_doubler_red)[1] -= 30;
             (&hud_doubler_red)[2] -= 30;
             hud_doubler_scale -= 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 193 && *(s32 *)(ratchet + 0x230) < 196) {
+        } else if (ratchet->bolt_mult_timer >= 193 && ratchet->bolt_mult_timer < 196) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) == 251) {
+        } else if (ratchet->bolt_mult_timer == 251) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 246 && *(s32 *)(ratchet + 0x230) < 251) {
+        } else if (ratchet->bolt_mult_timer >= 246 && ratchet->bolt_mult_timer < 251) {
             (&hud_doubler_red)[1] -= 30;
             (&hud_doubler_red)[2] -= 30;
             hud_doubler_scale -= 0.1f;
-        } else if (*(s32 *)(ratchet + 0x230) >= 243 && *(s32 *)(ratchet + 0x230) < 246) {
+        } else if (ratchet->bolt_mult_timer >= 243 && ratchet->bolt_mult_timer < 246) {
             (&hud_doubler_red)[1] += 30;
             (&hud_doubler_red)[2] += 30;
             hud_doubler_scale += 0.1f;

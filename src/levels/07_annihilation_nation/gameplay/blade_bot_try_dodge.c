@@ -1,13 +1,10 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
-#include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/gameplay/blade_bot_try_dodge.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    f32 f0;
-    s32 f4;
-} BladeBotAttackRange;
 
 /* declared by functions of L07_003CC2B0.c, which this file was cut from */
 void blade_bot_set_state(void *, s32);
@@ -15,13 +12,11 @@ extern void blade_bot_set_state(void *, s32);
 extern s32 rand_int(s32, s32);
 
 /* localdecomp:start func_L07_003CDB30 */
-extern s32 rand_int(s32, s32);
 extern s32 debris_mode4_step(void *, s32, s32, f32);
-extern void blade_bot_set_state(void *, s32);
 
-/* Tries the three leaping moves in random order and starts the first one that `debris_mode4_step`
+/* Tries the three leaping moves in random order and starts the first one that ``debris_mode4_step``
    accepts. Returns 1 if one was started. */
-s32 blade_bot_try_dodge(void *moby) {
+s32 blade_bot_try_dodge(struct Moby *moby) {
     u8 tried = 0;
     s32 count;
     s32 move;

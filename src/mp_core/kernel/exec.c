@@ -9,8 +9,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0012C850);
 ASM_FUNC("asm/mp_core/handwritten", func_0012C858);
 
 /* localdecomp:start exec_copy_words */
-/* exec_copy_words: Copy whole words from source to destination for the execution support
- * code. Ignore any trailing bytes and return zero. */
+/*
+ * Copy whole words from source to destination for the execution support code. Ignore any trailing
+ * bytes and return zero.
+ */
 s32 exec_copy_words(s32 *destination, s32 *source, u32 bytes) {
     u32 index = 0;
     bytes >>= 2;
@@ -48,8 +50,10 @@ extern void func_0012C8B0(s32, s32);
 extern void func_0012C858(u32, void *, s32);
 extern void func_001264E0(s32);
 
-/* exec_init_support: Install the execution support block, flush both caches and resolve the
- * remaining entries. Save the shared argument area for program changes. */
+/*
+ * Install the execution support block, flush both caches and resolve the remaining entries. Save
+ * the shared argument area for program changes.
+ */
 void exec_init_support(void) {
     u32 index;
 

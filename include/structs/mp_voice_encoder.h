@@ -120,14 +120,14 @@ typedef struct {
 typedef struct {
     s16 *samples;
     u16 sampleCount;
-    u16 field06;
+    u16 unk_06;
     u8 *packet;
     u16 capacity;
     u16 used;
-    u8 field10;
+    u8 unk_10;
     u8 pad11;
-    u16 field12;
-    u8 field14;
+    u16 position;
+    u8 bit;
     u8 pad15[3];
 } VoiceBuffer;
 
@@ -233,8 +233,8 @@ typedef struct {
     u16 outputChannels;
     u8 pad42[6];
     unsigned long bitRate;
-    unsigned long field50;
-    unsigned long field58;
+    unsigned long unk_50;
+    unsigned long unk_58;
     long bits;
     u16 frames;
     u16 padding;

@@ -3,14 +3,16 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_006BA5C0 */
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern char mp_recent_number_format[];
-typedef struct { s32 accountId; u8 pad[0x24]; } RecentAccountIdData;
-extern RecentAccountIdData mp_recent_players[];
-typedef struct { u8 pad[0x60]; void **methods; } RecentWidget;
+extern struct MpRecentPlayers mp_recent_players[];
 typedef struct {
     u8 pad0[8];
     s32 statOne;
@@ -46,22 +48,42 @@ typedef struct {
     s32 targetAccount;
 } RecentScreen;
 
-/* mp_recent_refresh: (screen) Read career, clan, presence and skill data only when the selected
- * account changes. Hide details for an empty row. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} MpRecentRefreshRank;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ s32 state;
+} MpRecentRefreshAccount;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ s32 unk_40;
+} MpRecentRefreshLocation;
+
+
+
+
+/*
+ * Read career, clan, presence and skill data only when the selected account changes. Hide details
+ * for an empty row.
+ */
 void mp_recent_refresh(RecentScreen *screen) {
     RecentStatOneData info;
     char text[0x100];
-    u8 *lobby = mp_lobby_context;
-    void *accounts = *(void **)(lobby + 0x48);
-    void *rankings = *(void **)(lobby + 0x44);
-    u8 *location;
+    struct MpLobbyContext *lobby = mp_lobby_context;
+    void *accounts = lobby->accounts;
+    void *rankings = lobby->ladder;
+    MpRecentRefreshLocation *location;
     u8 *account;
     s32 state;
     s32 count;
     s32 i;
 
     if (screen->focus < 12) {
-        screen->targetAccount = mp_recent_players[screen->focus - 1].accountId;
+        screen->targetAccount = mp_recent_players[screen->focus - 1].id;
     }
     if (screen->targetAccount < 0) {
         RecentWidget **rank = screen->items;
@@ -85,7 +107,7 @@ void mp_recent_refresh(RecentScreen *screen) {
         u8 *rank;
 
         if (info.clanId >= 0) {
-            clan = mp_clan_find_by_id(*(void **)(lobby + 0x38), screen->displayedAccount, info.clanId);
+            clan = mp_clan_find_by_id(lobby->clan, screen->displayedAccount, info.clanId);
         }
         if (clan) {
             ((SetText_006BA5C0)screen->items[2]->methods[0xB8 / 4])(screen->items[2], clan + 0x20);
@@ -94,7 +116,7 @@ void mp_recent_refresh(RecentScreen *screen) {
         }
         rank = mp_ladder_get_position(rankings, screen->displayedAccount, 1, 0);
         if (rank) {
-            mp_sprintf(text, mp_recent_number_format, *(s32 *)(rank + 0x1C));
+            mp_sprintf(text, mp_recent_number_format, ((MpRecentRefreshRank *)rank)->unk_1C);
         } else {
             text[0] = 0;
         }
@@ -116,13 +138,13 @@ void mp_recent_refresh(RecentScreen *screen) {
     location = mp_player_lookup_find_by_id(accounts, screen->displayedAccount);
     account = (u8 *)mp_player_lookup_account_info(accounts, (void *)screen->displayedAccount);
     if (location) {
-        if (*(s32 *)(location + 0x40) == 0) {
+        if (location->unk_40 == 0) {
             state = 3;
-        } else if (*(s32 *)(location + 0x40) == 1) {
+        } else if (location->unk_40 == 1) {
             state = 2;
         }
     } else if (account) {
-        state = *(s32 *)(account + 0x40);
+        state = ((MpRecentRefreshAccount *)account)->state;
     }
     if (account) {
         f32 *field = (f32 *)(account + 0x48);
@@ -138,7 +160,7 @@ void mp_recent_refresh(RecentScreen *screen) {
         ((Show_006BA5C0)screen->items[13]->methods[0x1C / 4])(screen->items[13], count >= 3, 0);
         ((Show_006BA5C0)screen->items[14]->methods[0x1C / 4])(screen->items[14], count >= 4, 0);
     }
-    if (**(s32 **)(mp_lobby_context + 0x30) == screen->displayedAccount) {
+    if (*(s32 *)mp_lobby_context->account == screen->displayedAccount) {
         ((SetText_006BA5C0)screen->items[0]->methods[0xB8 / 4])(screen->items[0], (void *)text_get(0xFAE));
         ((SetText_006BA5C0)screen->items[1]->methods[0xB8 / 4])(screen->items[1], (void *)text_get(0xFAC));
     } else if (state == 0) {
@@ -213,7 +235,7 @@ extern void mp_menu_build_items(void *, void *);
 
 /* The menu items are C++ objects built on the stack; their constructors are inlined here.
  * Base: type 0, then the shared init (`mp_menu_item_init`). */
-/* base_006BAB00: (item, label, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void base_006BAB00(CityItem *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
@@ -221,7 +243,7 @@ static __inline__ void base_006BAB00(CityItem *item, s32 label, f32 x, f32 y, f3
 }
 
 /* plain label item (type 1) */
-/* plain_006BAB00: (item, label, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void plain_006BAB00(CityPlain *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
     base_006BAB00(&item->base, label, x, y, width, height);
@@ -229,8 +251,7 @@ static __inline__ void plain_006BAB00(CityPlain *item, s32 label, f32 x, f32 y, 
 }
 
 /* list item with a text (type 5) */
-/* list_006BAB00: (item, label, x, y, width, height, text, rows, selection) Prepare the
- * scrolling list description. */
+/* Prepare the scrolling list description. */
 static __inline__ void list_006BAB00(CityChoice *item, s32 label, f32 x, f32 y, f32 width, f32 height, char *text, s32 rows, s32 selection)
 {
     base_006BAB00(&item->base, label, x, y, width, height);
@@ -246,7 +267,7 @@ static __inline__ void list_006BAB00(CityChoice *item, s32 label, f32 x, f32 y, 
 }
 
 /* slot item (type 12) */
-/* slot_006BAB00: (item) Prepare the image cell description. */
+/* Prepare the image cell description. */
 static __inline__ void slot_006BAB00(CityChoice8 *item)
 {
     base_006BAB00(&item->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -260,7 +281,7 @@ static __inline__ void slot_006BAB00(CityChoice8 *item)
 }
 
 /* page: holds the items */
-/* page_006BAB00: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void page_006BAB00(CityPage *page)
 {
     base_006BAB00(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -272,9 +293,11 @@ static __inline__ void page_006BAB00(CityPage *page)
     page->base.height = 1.0f;
 }
 
-/* mp_city_init: (screen) Screen 31 (city lobby). Build the game, player and chat lists with the
- * city commands and prepare the row buffers. Return the initialized screen. */
-void *mp_city_init(u8 *screen)
+/*
+ * Screen 31 (city lobby). Build the game, player and chat lists with the city commands and prepare
+ * the row buffers. Return the initialized screen.
+ */
+struct MpCityScreen *mp_city_init(struct MpCityScreen *screen)
 {
     CityPlain cityName;
     CityPlain previous;
@@ -293,9 +316,9 @@ void *mp_city_init(u8 *screen)
     s32 i;
 
     mp_menu_init(screen);
-    *(u8 **)(screen + 0x60) = mp_city_methods;
-    mp_game_settings_create(screen + 0x8590);
-    *(u8 **)(screen + 0x2A4) = screen + 0x8768;
+    screen->unk_60 = mp_city_methods;
+    mp_game_settings_create((u8 *)screen + 0x8590);
+    screen->unk_2A4 = (u8 *)screen + 0x8768;
 
     plain_006BAB00(&cityName, (s32)mp_city_empty_text, 0.31f, 0.18f, 0.42f, 0.04f);
     plain_006BAB00(&previous, (s32)mp_city_previous_text, 0.11f, 0.18f, 0.42f, 0.04f);
@@ -342,7 +365,7 @@ void *mp_city_init(u8 *screen)
     for (i = 127; i >= 0; i--) {
         mp_city_chat_lines[i] = mp_chat_log_lines[i];
     }
-    *(s32 *)(screen + 0x290) = 0;
+    screen->unk_290 = 0;
     return screen;
 }
 /* localdecomp:end func_L39_006BAB00 */

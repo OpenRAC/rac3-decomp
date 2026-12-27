@@ -1,23 +1,32 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_level_relocate.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_patch_texture_registers */
 #include "vu0.h"
-typedef struct { s32 pixelOffset; s16 width; s16 height; s16 mipCount; s16 palette; s16 mip2; s16 mip3; } LevelTexture;
-extern TextureBases mp_vram_layout_00286838;
+typedef struct {
+    /* 0x00 */ s32 pixelOffset;
+    /* 0x04 */ s16 width;
+    /* 0x06 */ s16 height;
+    /* 0x08 */ s16 mipCount;
+    /* 0x0A */ s16 palette;
+    /* 0x0C */ s16 mip2;
+    /* 0x0E */ s16 mip3;
+} LevelTexture;
+extern struct MpVramLayout mp_vram_layout_00286838;
 extern unsigned long mp_fallback_texture[];
 extern unsigned long mp_alternate_fallback_texture[];
 
-/* mp_patch_texture_registers: Write GS texture state to packet from the descriptor, LOD bias,
-   filter, wrap modes and texture index. Negative indices select fallback textures. */
+/*
+ * Write GS texture state to packet from the descriptor, LOD bias, filter, wrap modes and texture
+ * index. Negative indices select fallback textures.
+ */
 void mp_patch_texture_registers(unsigned long *packet, LevelTexture *texture, s32 lodBias, s32 minFilter, s32 wrapU, s32 wrapV, s32 index) {
-    s32 blockBase = mp_vram_layout_00286838.paletteBase;
+    s32 blockBase = mp_vram_layout_00286838.palette_base;
     s32 mipCount = texture->mipCount;
     s32 width = texture->width;
     s32 height = texture->height;
@@ -39,7 +48,7 @@ void mp_patch_texture_registers(unsigned long *packet, LevelTexture *texture, s3
     if (index >= 0) {
         if (mipCount == 0) {
             s32 pixelBlock = texture->pixelOffset;
-            pixelBlock = (mp_vram_layout_00286838.pixelBase + pixelBlock * 4) >> 8;
+            pixelBlock = (mp_vram_layout_00286838.pixel_base + pixelBlock * 4) >> 8;
             packet[0] = ((unsigned long)1 << 5) | ((unsigned long)minFilter << 6) | ((unsigned long)lodBias << 32);
             packet += 2;
             packet[0] = (unsigned long)wrapU | ((unsigned long)wrapV << 2) | ((unsigned long)index << 24);
@@ -79,10 +88,10 @@ void mp_patch_texture_registers(unsigned long *packet, LevelTexture *texture, s3
 
 /* localdecomp:start mp_patch_cached_texture */
 extern unsigned long mp_cached_texture_registers[3];
-extern unsigned long mp_fallback_texture[];
-extern unsigned long mp_alternate_fallback_texture[];
-/* mp_patch_cached_texture: Copy the cached register triple for index into packet, merging the
-   supplied LOD bias, filter and UV wrap modes. Handle negative fallback indices separately. */
+/*
+ * Copy the cached register triple for index into packet, merging the supplied LOD bias, filter and
+ * UV wrap modes. Handle negative fallback indices separately.
+ */
 void mp_patch_cached_texture(unsigned long *packet, s32 lodBias, s32 minFilter, s32 wrapU, s32 wrapV, s32 index) {
     unsigned long tex0 = mp_cached_texture_registers[index * 3];
     unsigned long tex1 = mp_cached_texture_registers[index * 3 + 1];
@@ -117,7 +126,7 @@ void mp_patch_cached_texture(unsigned long *packet, s32 lodBias, s32 minFilter, 
 /* localdecomp:end mp_patch_cached_texture */
 
 /* localdecomp:start mp_upload_level_textures */
-extern TextureBases mp_vram_layout_00286C80;
+extern struct MpVramLayout mp_vram_layout_00286C80;
 extern s32 mp_texture_cursor;
 extern s32 mp_texture_allocation_base;
 extern void sce_gs_set_def_load_image(void *, s16, s16, s32, s32, s32, s16, s16);
@@ -125,12 +134,14 @@ typedef s32 (*F12C9A0_3947B0)(void *, s16, s16, s32, s32, s32, s16, s16);
 extern void func_001264E0(s32);
 extern void sce_gs_exec_load_image(void *, void *);
 extern s32 sce_gs_sync_path(s32, s32);
-/* mp_upload_level_textures: Read transfer records relative to base. Upload indexed images and
-   palettes first, then the specified number of high-byte textures. */
+/*
+ * Read transfer records relative to base. Upload indexed images and palettes first, then the
+ * specified number of high-byte textures.
+ */
 void mp_upload_level_textures(u8 *base, s32 count, s32 highCount, s32 *records) {
     u8 transfer[0x60];
     s32 start, highAddress, remaining, highRemaining;
-    { TextureBases *layout = &mp_vram_layout_00286C80; start = layout->paletteBase; }
+    { struct MpVramLayout *layout = &mp_vram_layout_00286C80; start = layout->palette_base; }
     mp_texture_cursor = start;
     mp_texture_allocation_base = start;
     if (count > 0) {
@@ -164,7 +175,7 @@ void mp_upload_level_textures(u8 *base, s32 count, s32 highCount, s32 *records) 
             sce_gs_sync_path(0, 0);
         } while (remaining != 0);
     }
-    highAddress = mp_vram_layout_00286C80.pixelBase;
+    highAddress = mp_vram_layout_00286C80.pixel_base;
     mp_texture_allocation_base = mp_texture_cursor;
     if (highCount > 0) {
         highRemaining = highCount;
@@ -190,8 +201,10 @@ void mp_upload_level_textures(u8 *base, s32 count, s32 highCount, s32 *records) 
 #include "vu0.h"
 extern void mp_patch_texture_registers();
 extern void mp_patch_cached_texture();
-/* mp_patch_class_packets: Walk count draw packets. Remap local texture slots through the class
-   map and patch each register block using descriptors or cached state. */
+/*
+ * Walk count draw packets. Remap local texture slots through the class map and patch each register
+ * block using descriptors or cached state.
+ */
 void mp_patch_class_packets(s32 *packets, u8 *textures, u8 *remap, s32 count) {
     s32 packetIndex, quadword, tailLength, length, index;
     s32 *registers, *nextPacket;
@@ -221,33 +234,26 @@ void mp_patch_class_packets(s32 *packets, u8 *textures, u8 *remap, s32 count) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00287008);
 
 /* localdecomp:start mp_relocate_moby_class */
-extern unsigned long mp_cached_texture_registers[3];
 extern void mp_patch_class_packets();
-typedef int u128_394C58 __attribute__((mode(TI)));
 typedef struct
 {
-  u8 p0[0xA];
+  u8 unk_00[0xA];
   s16 paletteOffset;
-  u8 pC[4];
+  u8 unk_0C[4];
 } ClassTexture;
 typedef struct
 {
-  u8 p0[0x20];
-  s32 paletteBase;
-} ClassVram;
-typedef struct
-{
-  u8 p0[0x10];
+  u8 unk_00[0x10];
   u8 trackCount;
-  u8 p11[3];
+  u8 unk_11[3];
   s32 localData;
-  u8 p18[4];
+  u8 unk_18[4];
   s32 tracks[1];
 } ClassSequence;
 typedef struct
 {
   u8 firstSlot;
-  u8 p1[0xB];
+  u8 unk_01[0xB];
   s32 data;
 } TextureGroup;
 typedef struct
@@ -262,7 +268,7 @@ typedef struct
   u8 reservedA;
   u8 paletteLayout;
   u8 sequenceCount;
-  u8 pD[3];
+  u8 unk_0D[3];
   s32 auxiliaryData;
   s32 skeleton;
   s32 jointOffsets;
@@ -271,15 +277,17 @@ typedef struct
   s32 scaleBits;
   s32 sounds;
   u8 bangleOffset;
-  u8 p2D[0x1A];
+  u8 unk_2D[0x1A];
   u8 defaultIndex;
   s32 sequences[1];
 } ClassHeader;
-extern ClassVram mp_vram_layout_00287010;
+extern struct MpVramLayout mp_vram_layout_00287010;
 extern u8 mp_class_slots[];
 extern s32 mp_class_texture_maps[];
-/* mp_relocate_moby_class: Resolve offsets in the class data, including draw packets, joints and
-   animation sequences. Apply the texture map and cache it for a nonnegative class id. */
+/*
+ * Resolve offsets in the class data, including draw packets, joints and animation sequences. Apply
+ * the texture map and cache it for a nonnegative class id.
+ */
 void mp_relocate_moby_class(s32 classData, s32 textures, void *textureMap, s32 classId)
 {
   ClassHeader *model = (ClassHeader *) classData;
@@ -361,7 +369,7 @@ void mp_relocate_moby_class(s32 classData, s32 textures, void *textureMap, s32 c
     {
       if (descriptors != 0)
       {
-        s32 block = descriptors[remap[paletteIndex]].paletteOffset + (mp_vram_layout_00287010.paletteBase >> 8);
+        s32 block = descriptors[remap[paletteIndex]].paletteOffset + (mp_vram_layout_00287010.palette_base >> 8);
         paletteBlocks[paletteIndex] = block;
       }
       else
@@ -402,7 +410,7 @@ void mp_relocate_moby_class(s32 classData, s32 textures, void *textureMap, s32 c
 
   if (classId >= 0)
   {
-    *(((u128_394C58 *) mp_class_texture_maps) + (*(mp_class_slots + classId))) = *((u128_394C58 *) remap);
+    *(((vu0_q *) mp_class_texture_maps) + (*(mp_class_slots + classId))) = *((vu0_q *) remap);
   }
   if (model->packets != 0)
   {
@@ -425,8 +433,10 @@ extern char *mp_moby_classes[];
 extern int mp_moby_class_limits[];
 extern void mp_register_moby_class_data(int, int);
 
-/* mp_register_moby_class: Register the class id and relocate the model using its textures and
-   slot map. A null model reserves an id in the missing-class list. */
+/*
+ * Register the class id and relocate the model using its textures and slot map. A null model
+ * reserves an id in the missing-class list.
+ */
 void mp_register_moby_class(char *model, s32 textures, void *textureMap, s32 classId)
 {
     if (model == 0) {
@@ -450,37 +460,50 @@ void mp_register_moby_class(char *model, s32 textures, void *textureMap, s32 cla
 LINKER_REMNANT("asm/mp_core/remnants", func_00287440);
 
 /* localdecomp:start mp_patch_level_geometry */
-typedef struct
-{
-  u8 p0[0x20];
-  s32 paletteBase;
-} GeometryVram;
-extern GeometryVram mp_vram_layout_00287448;
+extern struct MpVramLayout mp_vram_layout_00287448;
 #include "vu0.h"
-typedef struct { u8 p0[4]; s16 width; s16 height; s16 mipCount; s16 palette; s16 mip2; s16 mip3; } GeometryTexture;
-typedef struct { u8 p0[0x10]; s32 data; u8 p14[8]; u16 registerOffset; u8 p1E[0xA]; u8 packetCount; u8 p29[0x17]; } GeometryRecord;
+typedef struct {
+    /* 0x00 */ u8 unk_00[4];
+    /* 0x04 */ s16 width;
+    /* 0x06 */ s16 height;
+    /* 0x08 */ s16 mipCount;
+    /* 0x0A */ s16 palette;
+    /* 0x0C */ s16 mip2;
+    /* 0x0E */ s16 mip3;
+} GeometryTexture;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s32 data;
+    /* 0x14 */ u8 unk_14[8];
+    /* 0x1C */ u16 registerOffset;
+    /* 0x1E */ u8 unk_1E[0xA];
+    /* 0x28 */ u8 packetCount;
+    /* 0x29 */ u8 unk_29[0x17];
+} GeometryRecord;
 extern s32 mp_geometry_count;
 extern f32 mp_geometry_base_distance;
 extern f32 mp_geometry_distances[];
 extern s32 D_0024D058 __attribute__((section(".data")));
 extern GeometryRecord *mp_geometry_records;
 extern void mp_update_geometry_projection(void);
-/* mp_patch_level_geometry: Relocate the geometry records from header and derive distance
-   thresholds. Use the texture table to fill each 80-byte register block. */
-void mp_patch_level_geometry(s32 *header, GeometryTexture *textures)
+/*
+ * Relocate the geometry records from header and derive distance thresholds. Use the texture table
+ * to fill each 80-byte register block.
+ */
+void mp_patch_level_geometry(struct MpPatchLevelHeader *header, GeometryTexture *textures)
 {
     s32 recordIndex, packetIndex, count, fixup;
     GeometryRecord *records;
     f32 distance;
-    mp_geometry_count = header[1];
+    mp_geometry_count = header->mp_geometry_count;
     distance = ((f32 *)header)[2];
     mp_geometry_base_distance = distance;
-    D_0024D058 = header[3];
+    D_0024D058 = ((s32 *)header)[3];
     mp_geometry_distances[0] = distance * 6.0f;
     mp_geometry_distances[1] = distance * 4.0f;
     mp_geometry_distances[2] = distance + distance;
     mp_update_geometry_projection();
-    records = (GeometryRecord *)((u8 *)header + header[0]);
+    records = (GeometryRecord *)((u8 *)header + header->unk_00);
     mp_geometry_records = records;
     count = mp_geometry_count;
     for (fixup = 0; fixup < count; fixup++) {
@@ -489,7 +512,7 @@ void mp_patch_level_geometry(s32 *header, GeometryTexture *textures)
     for (recordIndex = 0; recordIndex < mp_geometry_count; recordIndex++) {
         for (packetIndex = 0; packetIndex < mp_geometry_records[recordIndex].packetCount; packetIndex++) {
             unsigned long *packet = (unsigned long *)(mp_geometry_records[recordIndex].data + mp_geometry_records[recordIndex].registerOffset + packetIndex * 0x50);
-            s32 blockBase = mp_vram_layout_00287448.paletteBase >> 8;
+            s32 blockBase = mp_vram_layout_00287448.palette_base >> 8;
             s32 index = ((s32 *)packet)[0];
             s32 lodBias = ((s32 *)packet)[4];
             s32 minFilter = ((s32 *)packet)[5];

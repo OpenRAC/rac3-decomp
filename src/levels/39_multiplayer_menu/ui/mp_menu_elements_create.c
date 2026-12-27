@@ -4,15 +4,9 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_elements_create.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_00688460 */
-/*
- * mp_menu_elements_create: Creates the GUI elements of a screen's panel: a shadow, a frame and a fill (the ids are also
- * returned through p5, p3 and p4), two corner pieces (p1 and p2), a spinner, two scroll arrows
- * and 30 + 1 + 2 text and arrow elements, all stored in the table at +0x64 of the object. The
- * five floats are the panel's position, size and depth (f1 and f2 centre, f3 and f4 size, f5
- * depth). Each element is attached to a slot container.
- */
 typedef struct {
     u8 pad0[0x64];
     s32 ids[0x29];
@@ -27,8 +21,15 @@ extern s32 gui_l01_element_set_alignment(s32, s32, s32);
 extern s32 mp_menu_widget_container_id;
 __asm__(".extern D_L39_0024736C, 16");
 extern s32 mp_menu_widget_container_id_sda;
+/*
+ * Makes the frame of a menu: corners, border, fill and shadow. Creates the GUI elements of a
+ * screen's panel: a shadow, a frame and a fill (the ids are also returned through p5, p3 and p4),
+ * two corner pieces (p1 and p2), a spinner, two scroll arrows and 30 + 1 + 2 text and arrow
+ * elements, all stored in the table of the object. The five floats are the panel's position, size
+ * and depth (f1 and f2 centre, f3 and f4 size, f5 depth).
+ */
 void mp_menu_elements_create(void *menu, f32 x, f32 y, f32 width, f32 height, f32 depth, void *corner_a_id, void *corner_b_id, void *frame_id, void *fill_id, void *shadow_id) {
-    MpMenuPanelElements *table = (MpMenuPanelElements *)menu;
+    MpMenuPanelElements *table = menu;
     s32 i;
 
     table->ids[0] = *(s32 *)shadow_id = mp_menu_slot_next_id();
@@ -83,23 +84,10 @@ void mp_menu_elements_create(void *menu, f32 x, f32 y, f32 width, f32 height, f3
 /* localdecomp:end func_L39_00688460 */
 
 /* localdecomp:start func_L39_006888B8 */
-/*
- * mp_menu_frame_elements_create: Builds the elements every lobby screen shares and stores their
- * ids in the shared frame element table `mp_menu_frame_elements` (the GUI element ids of the title bar,
- * background panels, footers and arrows that every lobby screen shares): the two backdrop
- * strips, the title bar panels, the footer panels, corner and arrow pieces, the title and
- * footer texts (texts 0xFFF, 0x218, 0xCD5, 0xFE4), the hint line (id 0x10, text 0xF69), 75 + 40
- * text elements and 8 arrow elements for the row lists. It ends with `mp_menu_frame_reset`(0).
- * Called once, when the first screen is built.
- */
-typedef struct {
-    s32 off;
-    s32 len;
-} MpDiscDirectoryEntry;
 typedef struct {
     u8 pad0[0x4954];
     s32 base;
-    MpDiscDirectoryEntry e[1];
+    struct MpDiscDirectoryImages e[1];
 } MpDiscDirectory;
 extern MpDiscDirectory mp_disc_directory;
 extern s32 mp_menu_frame_elements[];
@@ -148,6 +136,15 @@ extern s32 gui_text_set_fit(s32, f32, f32);
 extern void mp_menu_frame_reset(s32);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
 
+/*
+ * Makes the GUI elements that all menus share: frame, title, footers, arrows, status line and busy
+ * icon. Builds the elements every lobby screen shares and stores their ids in the shared frame
+ * element table `mp_menu_frame_elements` (the GUI element ids of the title bar, background panels,
+ * footers and arrows that every lobby screen shares): the two backdrop strips, the title bar
+ * panels, the footer panels, corner and arrow pieces, the title and footer texts (texts 0xFFF,
+ * 0x218, 0xCD5, 0xFE4), the hint line (id 0x10, text 0xF69), 75 + 40 text elements and 8 arrow
+ * elements for the row lists. It ends with `mp_menu_frame_reset`(0).
+ */
 void mp_menu_frame_elements_create(void) {
     s32 i;
     s32 j;
@@ -161,7 +158,7 @@ void mp_menu_frame_elements_create(void) {
     gui_sprite_create(mp_menu_frame_elements[5], 0, 0.5f, 0.5f, 1.999f, 1.0f, 0);
     gui_sprite_set_fade_frames_by_id(mp_menu_frame_elements[5], 1, 8);
     gui_container_add(mp_menu_frame_container_id, mp_menu_frame_elements[5]);
-    sector = mp_disc_directory.e[rand_int_mp(0x41, 0x46)].off + mp_disc_directory.base;
+    sector = mp_disc_directory.e[rand_int_mp(0x41, 0x46)].offset + mp_disc_directory.base;
     disc_read(mp_menu_image_load_address, sector, mp_disc_directory.e[rand_int_mp(0x41, 0x46)].len);
     image_unpacker_set_source_mp(image_unpacker_get(0), mp_menu_image_load_address, 0);
     gui_sprite_set_image_loader_by_id(mp_menu_frame_elements[4], image_unpacker_get(0));

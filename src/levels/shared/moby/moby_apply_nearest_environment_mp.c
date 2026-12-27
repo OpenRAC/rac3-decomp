@@ -5,27 +5,28 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/mp_core/single/d_00241128.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_005AC128 */
 #include "vu0.h"
 
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     u16 x, y, z;
-    s16 fA;
-    s16 fC;
-    u8 fE, fF;
+    s16 unk_0A;
+    s16 track;
+    u8 unk_0E, unk_0F;
     u8 c0, c1, c2;
     u8 d0, d1, d2;
-    u8 f16;
+    u8 unk_16;
     u8 e0, e1, e2;
-    s16 f1A, f1C;
+    s16 unk_1A, unk_1C;
     u8 pad[2];
 } EnvironmentPoint;
 
 typedef struct {
     u8 r, g, b, pad;
-    f32 a, b2, c;
+    f32 a, fog_far, c;
 } FogColorDistances;
 
 extern s32 environment_point_count_mp;
@@ -38,7 +39,7 @@ typedef struct {
     u8 c[3];
     u8 flags;
     u8 pad44[0x70];
-    s32 fB4;
+    s32 unk_B4;
 } MpSoundStateView;
 extern MpSoundStateView mp_sound_state[];
 extern f32 lensq_cc2e8(void *);
@@ -49,7 +50,7 @@ extern void fog_apply(s32);
 /* Finds the environment point nearest the moby (within 20 units) and applies its settings: the
    moby's color and +0x38 word, the sound mix, the music track and, when the point has a range,
    the fog color and distances. */
-void moby_apply_nearest_environment_mp(u8 *moby)
+void moby_apply_nearest_environment_mp(struct Moby *moby)
 {
     vu0_v4 point_pos;
     vu0_v4 offset;
@@ -61,7 +62,7 @@ void moby_apply_nearest_environment_mp(u8 *moby)
     f32 fog_near, fog_far;
 
     for (i = 0; i < environment_point_count_mp; i++) {
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(moby + 0x10)));
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(moby->position));
         point_pos.x = environment_points_mp[i].x * 0.25f;
         point_pos.y = environment_points_mp[i].y * 0.25f;
         point_pos.z = environment_points_mp[i].z * 0.25f;
@@ -81,29 +82,29 @@ void moby_apply_nearest_environment_mp(u8 *moby)
         return;
     }
     moby_pack_render_fields(moby, (environment_points_mp[best].c2 << 16) + (environment_points_mp[best].c1 << 8) | environment_points_mp[best].c0, 0, 0, 0);
-    *(s32 *)(moby + 0x38) = environment_points_mp[best].f0;
+    *(s32 *)&moby->light = environment_points_mp[best].unk_00;
     if (mp_current_mode != 2) {
-        if (environment_points_mp[best].f16 != 0) {
-            mp_sound_state[0].fB4 = environment_points_mp[best].fA;
+        if (environment_points_mp[best].unk_16 != 0) {
+            mp_sound_state[0].unk_B4 = environment_points_mp[best].unk_0A;
             mp_sound_state[0].c[0] = environment_points_mp[best].d0;
             mp_sound_state[0].c[1] = environment_points_mp[best].d1;
             mp_sound_state[0].c[2] = environment_points_mp[best].d2;
             mp_sound_state[0].flags |= 7;
         }
         if (mp_current_mode != 2) {
-            music_play_mp(environment_points_mp[best].fC, 1, 0x400);
+            music_play_mp(environment_points_mp[best].track, 1, 0x400);
         }
     }
-    if (environment_points_mp[best].f1A < environment_points_mp[best].f1C) {
+    if (environment_points_mp[best].unk_1A < environment_points_mp[best].unk_1C) {
         fog_red.r = environment_points_mp[best].e0;
         fog_red.g = environment_points_mp[best].e1;
         fog_red.b = environment_points_mp[best].e2;
-        fog_near = environment_points_mp[best].f1A * 1024.0f;
-        fog_far = environment_points_mp[best].f1C * 1024.0f;
+        fog_near = environment_points_mp[best].unk_1A * 1024.0f;
+        fog_far = environment_points_mp[best].unk_1C * 1024.0f;
         fog_red.a = fog_near;
-        fog_red.b2 = fog_far;
-        fog_red.c = environment_points_mp[best].fE;
-        fog_far_intensity_mp = environment_points_mp[best].fF;
+        fog_red.fog_far = fog_far;
+        fog_red.c = environment_points_mp[best].unk_0E;
+        fog_far_intensity_mp = environment_points_mp[best].unk_0F;
         fog_apply(0);
     }
 }

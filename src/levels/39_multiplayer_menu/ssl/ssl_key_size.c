@@ -5,7 +5,7 @@
 /* localdecomp:start func_L39_004CBF70 */
 extern s32 evp_pkey_size(s32 *);
 
-/* ssl_key_size: Return the supported key size or zero for a missing or disabled key. */
+/* Return the supported key size or zero for a missing or disabled key. */
 s32 ssl_key_size(s32 *key) {
     if (key != 0) {
         if ((*key != 0x74) || (ssl_test_algorithms(2) != 0)) {
@@ -20,8 +20,10 @@ s32 ssl_key_size(s32 *key) {
 /* localdecomp:start func_L39_004CBFC8 */
 extern s32 evp_pkey_copy_parameters(s32, s32);
 
-/* ssl_copy_key_parameters: Copy parameters from source to destination if the algorithm is
- * enabled. Return the copy result or zero. */
+/*
+ * Copy parameters from source to destination if the algorithm is enabled. Return the copy result
+ * or zero.
+ */
 s32 ssl_copy_key_parameters(s32 destination, s32 source) {
     if (ssl_test_algorithms(2) != 0) {
         return evp_pkey_copy_parameters(destination, source);
@@ -33,8 +35,7 @@ s32 ssl_copy_key_parameters(s32 destination, s32 source) {
 /* localdecomp:start func_L39_004CC018 */
 extern s32 EVP_PKEY_missing_parameters(void *);
 
-/* ssl_missing_key_parameters: Return whether key lacks parameters or zero when the algorithm is
- * disabled. */
+/* Return whether key lacks parameters or zero when the algorithm is disabled. */
 s32 ssl_missing_key_parameters(void *key) {
     if (ssl_test_algorithms(2) != 0) {
         return EVP_PKEY_missing_parameters(key);
@@ -46,7 +47,7 @@ s32 ssl_missing_key_parameters(void *key) {
 /* localdecomp:start func_L39_004CC058 */
 extern s32 evp_pkey_new(void *);
 
-/* ssl_retain_key: Increment the reference count of key and return the result. */
+/* Increment the reference count of key and return the result. */
 s32 ssl_retain_key(void *key) {
     return evp_pkey_new(key);
 }
@@ -54,7 +55,7 @@ s32 ssl_retain_key(void *key) {
 
 /* localdecomp:start func_L39_004CC078 */
 extern void evp_pkey_up_ref(s32 *a);
-/* ssl_release_key: Pass key to the registered key cleanup routine. */
+/* Pass key to the registered key cleanup routine. */
 void ssl_release_key(s32 *key) {
     evp_pkey_up_ref(key);
 }
@@ -65,7 +66,7 @@ LINKER_REMNANT("asm/levels", func_L39_004CC080);
 /* localdecomp:start func_L39_004CC088 */
 extern s32 evp_pkey_base_id(void *);
 
-/* ssl_key_type: Return the algorithm type of key. */
+/* Return the algorithm type of key. */
 s32 ssl_key_type(void *key) {
     return evp_pkey_base_id(key);
 }
@@ -74,7 +75,7 @@ s32 ssl_key_type(void *key) {
 /* localdecomp:start func_L39_004CC0A8 */
 extern void evp_pkey_free(void);
 
-/* ssl_cleanup_key_types: Run the registered key type cleanup hook. */
+/* Run the registered key type cleanup hook. */
 void ssl_cleanup_key_types(void) {
     evp_pkey_free();
 }
@@ -83,8 +84,10 @@ void ssl_cleanup_key_types(void) {
 /* localdecomp:start func_L39_004CC0B0 */
 extern s32 ssl_key_type(void *);
 
-/* ssl_key_capabilities: Return the certificate capabilities derived from key, signature_type and
- * size. A missing key gives zero. */
+/*
+ * Return the certificate capabilities derived from key, signature_type and size. A missing key
+ * gives zero.
+ */
 s32 ssl_key_capabilities(void *signature_type, void *key) {
     s32 flags = 0;
     if (key == 0) {
@@ -115,8 +118,7 @@ typedef struct SkSetCompareView_004CC178 {
     s32 cmp;
 } SkSetCompareView_004CC178;
 
-/* sk_set_compare: Change the comparison function of stack and clear its sorted flag if the order
- * changed. */
+/* Change the comparison function of stack and clear its sorted flag if the order changed. */
 void sk_set_compare(SkSetCompareView_004CC178 *stack, s32 compare) {
     if (stack->cmp != compare) {
         stack->sorted = 0;
@@ -138,7 +140,7 @@ extern SkStackRecord *sk_new(s32);
 extern void *crypto_realloc(void *, s32, s32);
 extern void *mp_memcpy(void *, void *, s32);
 
-/* sk_dup: Return a shallow copy of source with its own item array or null on failure. */
+/* Return a shallow copy of source with its own item array or null on failure. */
 SkStackRecord *sk_dup(SkStackRecord *source) {
     SkStackRecord *copy;
     s32 *items;
@@ -164,8 +166,10 @@ SkStackRecord *sk_dup(SkStackRecord *source) {
 extern void *CRYPTO_malloc(s32);
 extern void CRYPTO_free(void *);
 
-/* sk_new: Allocate a stack with 40 initial slots and the optional compare callback. Return null
- * on failure. */
+/*
+ * Allocate a stack with 40 initial slots and the optional compare callback. Return null on
+ * failure.
+ */
 SkStackRecord *sk_new(s32 compare) {
     SkStackRecord *stack;
     s32 i;
@@ -204,7 +208,7 @@ typedef struct SkFindView_004CC2C8 {
 extern void mp_qsort(void *, s32, s32, Cmp_004CC2C8);
 extern void *mp_bsearch(const void *, const void *, s32, s32, Cmp_004CC2C8);
 
-/* sk_find: Find key in stack by identity or sorted comparison. Return its index or -1. */
+/* Find key in stack by identity or sorted comparison. Return its index or -1. */
 s32 sk_find(SkFindView_004CC2C8 *stack, s32 key) {
     s32 i;
     s32 *match;
@@ -241,7 +245,7 @@ s32 sk_find(SkFindView_004CC2C8 *stack, s32 key) {
 /* localdecomp:start func_L39_004CC3E0 */
 extern s32 sk_insert(void *, void *, s32);
 
-/* sk_push: Append item to stack and return the insertion result. */
+/* Append item to stack and return the insertion result. */
 s32 sk_push(s32 *stack, void *item) {
     return sk_insert(stack, item, *stack);
 }

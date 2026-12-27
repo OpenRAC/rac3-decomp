@@ -1,207 +1,26 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/libc/bigint_alloc.h"
+#include "structs/globals_system.h"
+#include "structs/libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 116F80.c's earlier functions */
-extern void libc_raise(s32);
-extern void program_terminate(s32) __attribute__((noreturn));
 
-typedef struct AssertReent {
-    u8 pad0[0xC];
-    void *err;
-} AssertReent;
 extern void *libc_impure_ptr[];
-extern char libc_assert_format[];
-extern s32 libc_fprintf(void *, char *, ...);
-extern void libc_abort(void);
 
-typedef struct AtexitBlock {
-    struct AtexitBlock *next;
-    s32 ind;
-    void (*fns[32])(void);
-} AtexitBlock;
-typedef struct {
-    u8 pad148[0x148];
-    AtexitBlock *atexit;
-    AtexitBlock atexit0;
-} AtexitReent;
-extern void *libc_impure_ptr[];
-extern void *libc_malloc(u32);
 
-extern long libc_strtol(s32, s32, s32);
-
-extern s32 func_0011A160();
-
-typedef struct LibcBigint {
-    struct LibcBigint *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} LibcBigint;
 extern s32 libc_bigint_compare(LibcBigint *, LibcBigint *);
 
 /* `get_reent`: returns the global pointer stored at `libc_impure_ptr`.
    Retail reaches `libc_impure_ptr` through lui/%lo, so the global is declared as an
    unsized array (never small data) and read at offset 0. */
 
-extern void *libc_impure_ptr[];
 
-typedef struct CleanupReent {
-    u8 pad0[0x38];
-    void *cleanup;
-} CleanupReent;
-typedef struct LibcStream {
-    u8 *p;
-    s32 r;
-    s32 w;
-    s16 flags;
-    s16 file;
-    u8 *base;
-    s32 size;
-    s32 lbfsize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-    void *seek;
-    void *close;
-    u8 pad30[0x24];
-    CleanupReent *data;
-} LibcStream;
-extern void *libc_impure_ptr[];
-extern void sinit(CleanupReent *);
-extern s32 libc_fwalk(void *, void *);
-
-typedef struct { u8 *p; s32 r; s32 w; s16 flags; s16 file; u8 *base; s32 size; s32 lbfsize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *data; } StdStream;
-extern s32 sread();
-extern s32 swrite();
-extern long sseek();
-extern s32 sclose();
-
-extern s32 libc_fflush(LibcStream *);
-
-extern s32 libc_vfiprintf();
-
-typedef struct HeapChunk {
-    u32 prev_size;
-    u32 size;
-    struct HeapChunk *fd;
-    struct HeapChunk *bk;
-} HeapChunk;
-extern HeapChunk *libc_malloc_bins[];
-extern unsigned long libc_malloc_trim_threshold;
-extern unsigned long libc_malloc_top_pad;
-extern void malloc_lock(void *);
-extern void malloc_unlock(void *);
-extern s32 libc_malloc_trim_r(void *, u32);
-
-extern s32 libc_glue_fstat();
 extern s32 libc_errno[];
 
-typedef struct {
-    u8 *base;
-    u32 len;
-} LibcIoVec;
-typedef struct {
-    LibcIoVec *iov;
-    s32 iovcnt;
-    s32 resid;
-} LibcUio;
-typedef struct {
-    u8 *p;
-    s32 r;
-    s32 w;
-    s16 flags;
-    s16 file;
-    u8 *base;
-    s32 size;
-    s32 lbfsize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-} SfvwriteFile;
-extern s32 libc_swsetup(SfvwriteFile *);
-extern u8 *libc_memchr(u8 *, s32, u32);
-
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x58 - 0xE];
-} FwalkFile;
-typedef struct StdioGlue {
-    struct StdioGlue *next;
-    s32 niobs;
-    FwalkFile *iobs;
-} StdioGlue;
-typedef struct {
-    u8 pad0[0x1D8];
-    StdioGlue glue;
-} StdioReent;
-
-extern void *libc_impure_ptr[];
-extern void *localeconv_r(void *);
-
-extern long sseek();
-typedef struct {
-    u8 pad0[0x3C];
-    void *cleanup;
-} SmakebufReent;
-typedef struct {
-    u8 *p;
-    s32 r;
-    s32 w;
-    u16 flags;
-    s16 file;
-    u8 *base;
-    s32 size;
-    s32 lbfsize;
-    void *cookie;
-    void *read;
-    void *write;
-    void *seek;
-    void *close;
-    u8 pad30[0x40 - 0x30];
-    u8 ubuf[3];
-    u8 nbuf[1];
-    u8 pad44[0x4C - 0x44];
-    s32 blksize;
-    s32 offset;
-    SmakebufReent *data;
-} LibcFile;
-typedef struct {
-    s16 st_dev;
-    u16 st_ino;
-    u32 st_mode;
-    u8 rest[0x70 - 8];
-} LibcStat;
-extern s32 libc_fstat_r();
-extern void *libc_malloc_r();
-extern void cleanup_r();
-extern s32 libc_glue_isatty();
-
-extern void *libc_impure_ptr[];
-extern void malloc_lock(void *);
-extern void *libc_malloc_r(void *, u32);
-extern void malloc_unlock(void *);
-
-extern void malloc_lock();
-extern void libc_free_r();
-extern void malloc_unlock();
-
-extern s32 malloc_lock_owner_thread;
-extern s32 malloc_lock_depth;
-extern s32 malloc_lock_semaphore;
-extern s32 get_thread_id_syscall(void);
-extern void wait_sema_syscall(s32);
-
-extern s32 malloc_lock_owner_thread;
-extern s32 malloc_lock_depth;
-extern s32 malloc_lock_semaphore;
-extern void signal_sema_syscall(s32);
 
 /* localdecomp:start func_0011A3F8 */
 typedef struct Big_11A3F8 {
@@ -223,7 +42,7 @@ void *bigint_alloc(BigintAllocReent *reent, s32 k) {
     s32 max_words;
     Big_11A3F8 *big;
     if (reent->freelist == 0) {
-        reent->freelist = (Big_11A3F8 **)libc_calloc_r(reent, 4, 16);
+        reent->freelist = libc_calloc_r(reent, 4, 16);
         if (reent->freelist == 0) {
             return 0;
         }
@@ -232,7 +51,7 @@ void *bigint_alloc(BigintAllocReent *reent, s32 k) {
         reent->freelist[k] = big->next;
     } else {
         max_words = 1 << k;
-        big = (Big_11A3F8 *)libc_calloc_r(reent, 1, 0x18 + (max_words - 1) * 4);
+        big = libc_calloc_r(reent, 1, 0x18 + (max_words - 1) * 4);
         if (big == 0) {
             return 0;
         }
@@ -245,8 +64,6 @@ void *bigint_alloc(BigintAllocReent *reent, s32 k) {
 /* localdecomp:end func_0011A3F8 */
 
 /* localdecomp:start func_0011A4A0 */
-typedef struct BigintFreeNode { struct BigintFreeNode *next; s32 idx; } BigintFreeNode;
-typedef struct { u8 pad[0x4C]; BigintFreeNode **tab; } BigintFreeReent;
 /* Puts big integer big back on reent's free list for its size. Does nothing if big is 0. */
 void _Bfree(BigintFreeReent *reent, BigintFreeNode *big) {
     if (big != 0) {
@@ -269,7 +86,7 @@ typedef struct Big_11A4D0 {
 /* Multiplies big integer b by multiplier and adds carry. Returns the result, which is a larger
    copy (with b freed) when the carry does not fit. */
 Big_11A4D0 *bigint_multadd(void *reent, Big_11A4D0 *b, s32 multiplier, s32 carry) {
-    extern void *func_0011A0B0();
+    extern void *mem_copy();
     s32 i, wds;
     u32 *x;
     u32 xi, y, z;
@@ -287,9 +104,9 @@ Big_11A4D0 *bigint_multadd(void *reent, Big_11A4D0 *b, s32 multiplier, s32 carry
     } while (++i < wds);
     if (carry) {
         if (wds >= b->maxwds) {
-            grown = (Big_11A4D0 *)bigint_alloc(reent, b->k + 1);
-            func_0011A0B0((char *)&grown->sign, (char *)&b->sign, b->wds * sizeof(s32) + 2 * sizeof(int));
-            _Bfree((BigintFreeReent *)reent, (BigintFreeNode *)b);
+            grown = bigint_alloc(reent, b->k + 1);
+            mem_copy(&grown->sign, &b->sign, b->wds * sizeof(s32) + 2 * sizeof(int));
+            _Bfree(reent, (BigintFreeNode *)b);
             b = grown;
         }
         b->x[wds++] = carry;
@@ -390,7 +207,7 @@ extern void *bigint_alloc();
 /* Returns a new one-word big integer holding value. */
 Big_11A718 *int_to_bigint(void *reent, s32 value) {
     Big_11A718 *b;
-    b = (Big_11A718 *)bigint_alloc(reent, 1);
+    b = bigint_alloc(reent, 1);
     b->x[0] = value;
     b->wds = 1;
     return b;
@@ -398,20 +215,11 @@ Big_11A718 *int_to_bigint(void *reent, s32 value) {
 /* localdecomp:end func_0011A718 */
 
 /* localdecomp:start func_0011A750 */
-typedef struct Bigint_0011A750 {
-    struct Bigint_0011A750 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint_0011A750;
-extern void *bigint_alloc();
 
 /* Returns a new big integer holding the product of a and b. */
-Bigint_0011A750 *bigint_multiply(void *reent, Bigint_0011A750 *a, Bigint_0011A750 *b)
+Bigint *bigint_multiply(void *reent, Bigint *a, Bigint *b)
 {
-    Bigint_0011A750 *product;
+    Bigint *product;
     s32 k;
     s32 wa;
     s32 wb;
@@ -440,7 +248,7 @@ Bigint_0011A750 *bigint_multiply(void *reent, Bigint_0011A750 *a, Bigint_0011A75
     if (wc > a->maxwds) {
         k++;
     }
-    product = (Bigint_0011A750 *)bigint_alloc(reent, k);
+    product = bigint_alloc(reent, k);
     for (x = product->x, xa = x + wc; x < xa; x++) {
         *x = 0;
     }
@@ -459,8 +267,8 @@ Bigint_0011A750 *bigint_multiply(void *reent, Bigint_0011A750 *a, Bigint_0011A75
                 carry = z >> 16;
                 z2 = (*x++ >> 16) * y + (*xc >> 16) + carry;
                 carry = z2 >> 16;
-                ((u16 *)xc)[1] = (u16)z2;
-                ((u16 *)xc)[0] = (u16)z;
+                ((u16 *)xc)[1] = z2;
+                ((u16 *)xc)[0] = z;
                 xc++;
             } while (x < xae);
             *xc = carry;
@@ -473,8 +281,8 @@ Bigint_0011A750 *bigint_multiply(void *reent, Bigint_0011A750 *a, Bigint_0011A75
             do {
                 z = (*x & 0xffff) * y + (*xc >> 16) + carry;
                 carry = z >> 16;
-                ((u16 *)xc)[1] = (u16)z;
-                ((u16 *)xc)[0] = (u16)z2;
+                ((u16 *)xc)[1] = z;
+                ((u16 *)xc)[0] = z2;
                 xc++;
                 z2 = (*x++ >> 16) * y + (*xc & 0xffff) + carry;
                 carry = z2 >> 16;
@@ -539,25 +347,16 @@ Big_11A960 *bigint_pow5_multiply(Pow5Reent *reent, Big_11A960 *b, s32 exponent) 
 /* localdecomp:end func_0011A960 */
 
 /* localdecomp:start func_0011AA60 */
-typedef struct Bigint_0011AA60 {
-    struct Bigint_0011AA60 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint_0011AA60;
-extern void *bigint_alloc();
 extern void _Bfree();
 
 /* Returns b shifted left by k bits as a new big integer and frees b. */
-Bigint_0011AA60 *bigint_shift_left(void *reent, Bigint_0011AA60 *b, s32 shift)
+Bigint *bigint_shift_left(void *reent, Bigint *b, s32 shift)
 {
     s32 i;
     s32 k1;
     s32 n;
     s32 n1;
-    Bigint_0011AA60 *b1;
+    Bigint *b1;
     u32 *x;
     u32 *x1;
     u32 *xe;
@@ -569,7 +368,7 @@ Bigint_0011AA60 *bigint_shift_left(void *reent, Bigint_0011AA60 *b, s32 shift)
     for (i = b->maxwds; n1 > i; i <<= 1) {
         k1++;
     }
-    b1 = (Bigint_0011AA60 *)bigint_alloc(reent, k1);
+    b1 = bigint_alloc(reent, k1);
     x1 = b1->x;
     for (i = 0; i < n; i++) {
         *x1++ = 0;
@@ -631,20 +430,11 @@ s32 libc_bigint_compare(LibcBigint *a, LibcBigint *b)
 /* localdecomp:end func_0011ABB8 */
 
 /* localdecomp:start func_0011AC20 */
-typedef struct Bigint_0011AC20 {
-    struct Bigint_0011AC20 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint_0011AC20;
 extern s32 libc_bigint_compare();
-extern void *bigint_alloc();
 
 /* Returns the absolute difference of a and b as a new big integer, with its sign field set when
    a is smaller than b. */
-Bigint_0011AC20 *bigint_difference(void *reent, Bigint_0011AC20 *a, Bigint_0011AC20 *b)
+Bigint *bigint_difference(void *reent, Bigint *a, Bigint *b)
 {
     s32 i;
     s32 wa;
@@ -657,11 +447,11 @@ Bigint_0011AC20 *bigint_difference(void *reent, Bigint_0011AC20 *a, Bigint_0011A
     u32 *xb;
     u32 *xbe;
     u32 *xc;
-    Bigint_0011AC20 *c;
+    Bigint *c;
 
     i = libc_bigint_compare(a, b);
     if (!i) {
-        c = (Bigint_0011AC20 *)bigint_alloc(reent, 0);
+        c = bigint_alloc(reent, 0);
         c->wds = 1;
         c->x[0] = 0;
         return c;
@@ -674,7 +464,7 @@ Bigint_0011AC20 *bigint_difference(void *reent, Bigint_0011AC20 *a, Bigint_0011A
     } else {
         i = 0;
     }
-    c = (Bigint_0011AC20 *)bigint_alloc(reent, a->k);
+    c = bigint_alloc(reent, a->k);
     c->sign = i;
     wa = a->wds;
     xa = a->x;
@@ -689,8 +479,8 @@ Bigint_0011AC20 *bigint_difference(void *reent, Bigint_0011AC20 *a, Bigint_0011A
         borrow = y >> 16;
         z = (*xa++ >> 16) - (*xb++ >> 16) + borrow;
         borrow = z >> 16;
-        ((u16 *)xc)[1] = (u16)z;
-        ((u16 *)xc)[0] = (u16)y;
+        ((u16 *)xc)[1] = z;
+        ((u16 *)xc)[0] = y;
         xc++;
     } while (xb < xbe);
     while (xa < xae) {
@@ -698,8 +488,8 @@ Bigint_0011AC20 *bigint_difference(void *reent, Bigint_0011AC20 *a, Bigint_0011A
         borrow = y >> 16;
         z = (*xa++ >> 16) + borrow;
         borrow = z >> 16;
-        ((u16 *)xc)[1] = (u16)z;
-        ((u16 *)xc)[0] = (u16)y;
+        ((u16 *)xc)[1] = z;
+        ((u16 *)xc)[0] = y;
         xc++;
     }
     while (!*--xc) {
@@ -734,7 +524,7 @@ Big_11ADB0 *double_to_bigint(void *reent, double _d, s32 *exponent, s32 *bits) {
     s32 de, i, k;
     u32 *x, y, z;
     d.d = _d;
-    b = (Big_11ADB0 *)bigint_alloc(reent, 1);
+    b = bigint_alloc(reent, 1);
     x = b->x;
     z = d.L[1] & 0xFFFFF;
     d.L[1] &= 0x7FFFFFFF;
@@ -777,7 +567,6 @@ typedef struct PrintfReent {
     StdStream *out;
 } PrintfReent;
 typedef char *va_list_11AF48;
-extern void *libc_impure_ptr[];
 extern s32 libc_vfprintf(StdStream *, const char *, va_list_11AF48);
 
 /* Prints formatted text to the current standard output stream and returns the result of the
@@ -796,7 +585,6 @@ s32 libc_printf(const char *fmt, ...) {
 /* localdecomp:end func_0011AF48 */
 
 /* localdecomp:start func_0011AFB8 */
-extern s32 libc_errno[];
 extern s32 libc_glue_read();
 
 /* Reads up to count bytes from file descriptor fd into buf and returns the count, or -1. On

@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_005F40B8 */
 extern s32 mp_front_end_rpc_client[10] __attribute__((section(".sdata")));
@@ -36,16 +37,17 @@ void front_end_rpc_init(void) {
 /* localdecomp:end func_L39_005F40B8 */
 
 /* localdecomp:start func_L39_005F4188 */
-typedef struct {
-    int start;       
-    int end;         
-    int pad[10];     
-    int cursor;      
-    int count;       
-} IopTransferArena;
-extern IopTransferArena mp_transfer_arena __attribute__((section(".sdata")));
+extern struct MpTransferArena mp_transfer_arena __attribute__((section(".sdata")));
 extern char mp_transfer_arena_entries[];
 extern int mp_sif_set_dma(int *dma, int flag);
+
+typedef struct {
+    /* 0x00 */ int cursor;
+    /* 0x04 */ int unk_04;
+    /* 0x08 */ int unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+} MpTransferArenaEntryEntry;
+
 
 /* from rac2-decomp's func_002EED58, renamed */
 /* Queues a DMA transfer of p1 quadwords from EE memory into the IOP transfer arena, reserving p2
@@ -55,7 +57,7 @@ int iop_arena_upload(int source, int transfer_qwords, int reserved_qwords, int t
 {
     int dma[4];
     int count, index;
-    if (mp_transfer_arena.end - (mp_transfer_arena.cursor - mp_transfer_arena.start) < reserved_qwords * 16)
+    if (mp_transfer_arena.size - (mp_transfer_arena.cursor - mp_transfer_arena.base) < reserved_qwords * 16)
         return -1;
     if (mp_transfer_arena.count == 64)
         return -2;
@@ -68,9 +70,9 @@ int iop_arena_upload(int source, int transfer_qwords, int reserved_qwords, int t
     index = count;
     count = count + 1;
     mp_transfer_arena.count = count;
-    *(int *)(mp_transfer_arena_entries + index * 16) = mp_transfer_arena.cursor;
-    *(int *)(mp_transfer_arena_entries + index * 16 + 4) = reserved_qwords;
-    *(int *)(mp_transfer_arena_entries + index * 16 + 8) = tag;
+    ((MpTransferArenaEntryEntry *)mp_transfer_arena_entries)[index].cursor = mp_transfer_arena.cursor;
+    *(int *)&((MpTransferArenaEntryEntry *)mp_transfer_arena_entries)[index].unk_04 = reserved_qwords;
+    *(int *)&((MpTransferArenaEntryEntry *)mp_transfer_arena_entries)[index].unk_08 = tag;
     mp_transfer_arena.cursor = mp_transfer_arena.cursor + reserved_qwords * 16;
     return index;
 }

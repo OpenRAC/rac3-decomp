@@ -1,13 +1,13 @@
 #include "common.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "structs/thran_asteroid_belt_records.h"
 
-/* NTSC-U counterpart of func_L19_003C2628 (src/levels/19_thran_asteroid_belt/L19_003C0938.c) */
 #include "vu0.h"
+#include "structs/moby.h"
 extern void launched_enemy_move_us(void *, void *, int, float);
 
 /* localdecomp:start func_L19_003C07A0 */
-typedef struct { f32 x, y, z, w; } V_3C2628 __attribute__((aligned(16)));
 __asm__(".extern D_L19_001DE840_003C07A0, 4");
 __asm__(".extern D_L19_001DE880, 4");
 __asm__(".extern D_L19_001DE848, 8");
@@ -25,24 +25,24 @@ extern void walker_move_by(void *, void *);
 /* Sets a walker's mode to state: on a change loads its tuning via walker_set_params (scaled by
  * obj+0x48), then runs the per-state movement helpers, with state 3 using a falling z velocity. */
 void launched_enemy_move_us(void *objp, void *a5, int state, float fv) {
-    u8 *obj = objp;
-    u8 *p = *(u8 **)(obj + 0x68);
-    V_3C2628 v;
+    struct Moby *obj = objp;
+    struct LaunchedEnemyRecord *p = obj->pvar;
+    vu0_v4 v;
     f32 s;
 
-    if (state != *(s32 *)(p + 0x418)) {
+    if (state != p->unk_418) {
         if (state == 2)
-            *(f32 *)(obj + 0x48) = launched_enemy_run_speed_scale_us;
+            obj->anim_speed = launched_enemy_run_speed_scale_us;
         if (D_L19_001DE840_003C07A0 != 0)
-            *(f32 *)(obj + 0x48) = 0.1f;
-        s = *(f32 *)(obj + 0x48);
+            obj->anim_speed = 0.1f;
+        s = obj->anim_speed;
         walker_set_params(obj, launched_enemy_walk_accels_us[state] * s, launched_enemy_walk_speeds_us[state] * s, s * 0.0034906587f, s * 0.104719765f);
         if (state == 3)
-            *(s32 *)(p + 0xA8) = 0x514;
+            p->unk_A8 = 0x514;
         else
-            *(s32 *)(p + 0xA8) = 0;
+            p->unk_A8 = 0;
     }
-    *(s32 *)(p + 0x418) = state;
+    p->unk_418 = state;
     switch (state) {
     case 0:
         walker_step_in_place_yaw(obj, fv);
@@ -53,9 +53,9 @@ void launched_enemy_move_us(void *objp, void *a5, int state, float fv) {
         walker_step_facing_point(obj, a5);
         break;
     case 3:
-        v = *(V_3C2628 *)(p + 0x110);
-        v.z = *(f32 *)(p + 0x448);
-        *(f32 *)(p + 0x448) = *(f32 *)(p + 0x448) - (*(f32 *)(p + 0x9C) + *(f32 *)(p + 0x9C));
+        v = *(vu0_v4 *)&p->unk_110;
+        v.z = p->unk_448;
+        p->unk_448 = p->unk_448 - (p->unk_9C + p->unk_9C);
         walker_move_by(obj, &v);
         break;
     }

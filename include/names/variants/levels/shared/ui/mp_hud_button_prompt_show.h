@@ -2,7 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_MP_HUD_BUTTON_PROMPT_SHOW_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_MP_HUD_BUTTON_PROMPT_SHOW_H
 
-#undef gui_element_set_sprite_005DAC98
-#define gui_element_set_sprite_005DAC98 func_L01_00517190_005DAC98
+#undef gui_element_set_sprite
+#define gui_element_set_sprite func_L01_00517190_005DAC98
 
 #endif

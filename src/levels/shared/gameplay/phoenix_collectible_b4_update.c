@@ -4,20 +4,17 @@
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/phoenix_collectible_b4_update.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L03_003C3B38 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0x80];
-    vu0_v4 f80;
-    vu0_v4 f90;
-    u8 padA0[0x1DC - 0xA0];
-    s16 f1DC;
-    u8 pad1DE[0xC08 - 0x1DE];
-    u32 fC08;
-} GlowSequenceHero;
 
-extern u8 hero[];
+extern struct Hero hero;
 extern s32 level_current;
 __asm__(".extern D_001D545C_sda, 4");
 extern f32 phoenix_collectible_b4_pickup_radius;
@@ -38,7 +35,7 @@ extern s32 coll_line(void *, void *, s32, void *, void *);
 extern f32 rand_angle(void);
 extern void moby_set_state(void *, s32, s32);
 extern f32 vec_distance(void *, void *);
-extern void phoenix_collectible_b4_pickup_start(u8 *);
+extern void phoenix_collectible_b4_pickup_start();
 extern f32 angle_add(f32, f32);
 extern void phoenix_collectible_b4_glow_draw();
 extern void moby_bob(void *, void *, void *, f32, f32, f32);
@@ -59,116 +56,117 @@ extern void help_show(s32, s32);
 extern void moby_sounds_stop(void *, s32);
 extern void moby_remove(void *);
 
+
 /* Updates one of a set of spinning, bobbing collectibles that are also put on show on the
    Starship Phoenix (level 3), probably trophies; `story_flag_b4` records that this one was taken. In
    a level it starts the pickup (`phoenix_collectible_b4_pickup_start`) when the hero is near, then holds itself to
    the hero, shows message 0x12AB and deletes itself; on the Phoenix it only appears once taken. */
-void phoenix_collectible_b4_update(u8 *moby) {
-    u8 *pvars;
-    u8 *help_entries;
+void phoenix_collectible_b4_update(struct Moby *moby) {
+    struct PhoenixCollectibleVars *pvars;
+    struct HelpSlots *help_entries;
     vu0_v4 probe_bottom;
     vu0_v4 probe_top;
     s32 i;
     s32 one;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     if (pvars != 0) {
         if (level_current != 3) {
-            if (moby[0x20] == 0) {
+            if (moby->state == 0) {
                 if (story_flag_b4[0] != 0) {
                     goto kill;
                 }
-                *(vu0_v4 *)(pvars + 0x20) = *(vu0_v4 *)(moby + 0x10);
-                *(f32 *)(pvars + 0x2C) = *(f32 *)(moby + 0xF8);
-                probe_bottom = *(vu0_v4 *)(moby + 0x10);
-                probe_top = *(vu0_v4 *)(moby + 0x10);
+                pvars->position = moby->position;
+                pvars->position.w = moby->rotation.z;
+                probe_bottom = moby->position;
+                probe_top = moby->position;
                 probe_top.z += 1.0f;
                 probe_bottom.z -= 1.0f;
                 if (coll_line(&probe_top, &probe_bottom, 2, moby, 0) != 0) {
-                    *(f32 *)(moby + 0x18) = coll_hit_point_starship_phoenix[2] + 0.5f;
+                    moby->position.z = coll_hit_point_starship_phoenix[2] + 0.5f;
                 }
-                *(f32 *)(moby + 0xF0) = rand_angle();
-                *(f32 *)(moby + 0xF4) = rand_angle();
-                *(f32 *)(moby + 0xF8) = rand_angle();
-                *(f32 *)(moby + 0xFC) = rand_angle();
-                *(f32 *)(pvars + 8) = *(f32 *)(moby + 0x18);
+                moby->rotation.x = rand_angle();
+                moby->rotation.y = rand_angle();
+                moby->rotation.z = rand_angle();
+                moby->rotation.w = rand_angle();
+                pvars->position_z = moby->position.z;
                 moby_set_state(moby, 1, -1);
-            } else if (moby[0x20] == 1) {
-                if (vec_distance(hero_position, moby + 0x10) <= phoenix_collectible_b4_pickup_radius) {
+            } else if (moby->state == 1) {
+                if (vec_distance(hero_position, &moby->position) <= phoenix_collectible_b4_pickup_radius) {
                     phoenix_collectible_b4_pickup_start(moby);
                 }
             }
-            if (moby[0x20] == 1) {
-                *(f32 *)(moby + 0xF0) = angle_add(*(f32 *)(moby + 0xF0), 0.041887905f);
-                *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), 0.013962635f);
-                *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), 0.0069813174f);
-                *(f32 *)(moby + 0xFC) = angle_add(*(f32 *)(moby + 0xFC), 0.03141593f);
-                phoenix_collectible_b4_glow_draw((void *)moby);
-                moby_bob(moby, pvars, pvars + 4, 0.25f, 0.02792527f, *(f32 *)(pvars + 8));
-                *(u16 *)(moby + 0x96) = 0;
-            } else if (moby[0x20] == 2) {
-                if (sound_stream_state.h76 == 0 && sound_stream_state.h9E == 3 && sound_stream_state.h98 < 0x1B58) {
+            if (moby->state == 1) {
+                moby->rotation.x = angle_add(moby->rotation.x, 0.041887905f);
+                moby->rotation.y = angle_add(moby->rotation.y, 0.013962635f);
+                moby->rotation.z = angle_add(moby->rotation.z, 0.0069813174f);
+                moby->rotation.w = angle_add(moby->rotation.w, 0.03141593f);
+                phoenix_collectible_b4_glow_draw(moby);
+                moby_bob(moby, pvars, pvars->offset, 0.25f, 0.02792527f, pvars->position_z);
+                moby->state_time = 0;
+            } else if (moby->state == 2) {
+                if (sound_stream_state.unk_76 == 0 && sound_stream_state.unk_9E == 3 && sound_stream_state.unk_98 < 0x1B58) {
                     stream_voice_play_preloaded();
                 }
                 one = 1;
                 D_L03_001DF6B8 = one;
-                ((GlowSequenceHero *)hero)->f1DC = 3;
-                phoenix_collectible_b4_camera_move((void *)moby);
-                *(vu0_v4 *)(moby + 0x10) = ((GlowSequenceHero *)hero)->f80;
-                *(vu0_v4 *)(moby + 0xF0) = ((GlowSequenceHero *)hero)->f90;
-                if (moby[0x42] == one) {
+                hero.invulnerable_frames = 3;
+                phoenix_collectible_b4_camera_move(moby);
+                moby->position = hero.pos;
+                moby->rotation = hero.rot;
+                if (moby->prev_seq == one) {
                     if (rand_below(10) == 0) {
-                        phoenix_collectible_b4_glow_draw((void *)moby);
+                        phoenix_collectible_b4_glow_draw(moby);
                     }
-                    if (moby[0x60] & 2) {
-                        if (moby[0x43] != 0) {
+                    if (moby->anim_flags & 2) {
+                        if (moby->cur_seq != 0) {
                             moby_anim_blend(moby, 0, 0, 0);
                         }
-                        moby[0x31] = 0;
-                        *(u16 *)(moby + 0x34) |= 1;
+                        moby->in_view = 0;
+                        moby->mode_flags |= 1;
                         for (i = 3; i >= 0; i--) {
-                            phoenix_collectible_b4_glow_draw((void *)moby);
+                            phoenix_collectible_b4_glow_draw(moby);
                         }
                     }
                 }
-                if (((GlowSequenceHero *)hero)->fC08 & 2) {
+                if (hero.anim_flags & 2) {
                     hero_anim_set(0, 0, 25.0f);
                 }
-                if (moby[0x42] == 0) {
-                    if (timer_tick(pvars + 0x7C) != 0) {
+                if (moby->prev_seq == 0) {
+                    if (timer_tick(&pvars->timer) != 0) {
                         phoenix_collectible_pickup_active = 0;
-                        hero_teleport(&((GlowSequenceHero *)hero)->f80, &((GlowSequenceHero *)hero)->f90, 0, 0);
+                        hero_teleport(&hero.pos, &hero.rot, 0, 0);
                         camera_end_current(0, 0);
                         moby_play_sound(0, 0, moby);
-                        phoenix_collectible_b4_sparkle_burst(moby + 0x10, 10);
+                        phoenix_collectible_b4_sparkle_burst(&moby->position, 10);
                         message_show(0x12AB, 417, 0);
                         story_flag_b4[0] = 1;
                         objectives_refresh_all();
                         autosave_request(0, -1);
-                        help_entries = (u8 *)help_slots;
-                        if (*(u16 *)(help_entries + 0xC540) == 0) {
+                        help_entries = (struct HelpSlots *)help_slots;
+                        if (((PhoenixCollectibleB4UpdateHelpEntries *)help_entries)->unk_C540 == 0) {
                             help_show(0x1070, 0xDF);
                         }
-                        *(s32 *)(moby + 0x98) = 0;
-                        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+                        moby->collision = 0;
+                        moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
                         moby_sounds_stop(moby, 1);
                     kill:
                         moby_remove(moby);
                     }
                 }
             }
-        } else if (moby[0x20] == 0) {
-            moby[0x20] = 1;
+        } else if (moby->state == 0) {
+            moby->state = 1;
             if (story_flag_b4[0] == 0) {
-                *(s32 *)(moby + 0x98) = 0;
-                *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+                moby->collision = 0;
+                moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(moby, 1);
             } else {
-                *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), 1.5707964f);
-                *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) + 0.35f;
-                *(u16 *)(moby + 0x34) &= 0xFFBE;
-                *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
-                *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+                moby->rotation.y = angle_add(moby->rotation.y, 1.5707964f);
+                moby->position.z = moby->position.z + 0.35f;
+                moby->mode_flags &= 0xFFBE;
+                moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+                moby->collision = moby->pclass->collision;
             }
         }
     }

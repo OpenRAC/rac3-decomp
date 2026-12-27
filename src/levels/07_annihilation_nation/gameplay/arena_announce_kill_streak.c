@@ -4,6 +4,11 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/gameplay/arena_announce_kill_streak.h"
+#include "structs/annihilation_nation_records.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 typedef struct E_003354A0 {
     u8 pad0[0x9E];
@@ -14,7 +19,7 @@ typedef struct E_003354A0 {
 } E_003354A0;
 typedef struct O_003354A0 {
     u8 pad0[0x68];
-    E_003354A0 *f68;
+    E_003354A0 *pvars;
 } O_003354A0;
 
 /* localdecomp:start func_L07_00334B68 */
@@ -49,11 +54,12 @@ void arena_announce_big_total(s32 controller) {
 /* localdecomp:end func_L07_00334BE8 */
 
 /* localdecomp:start func_L07_00334C28 */
-typedef struct { u8 pad[0xE0]; u32 flags; } Data_00334C28;
-typedef struct { s32 pad[2]; s32 count; } ArenaMaxHealthView;
-typedef struct { u8 pad[0x2808]; u8 *target; u8 gap[0x44]; s32 count; } ArenaHeroHealthView;
-extern ArenaMaxHealthView player_bolts[];
-extern ArenaHeroHealthView hero[];
+typedef struct {
+    /* 0x00 */ u8 pad[0xE0];
+    /* 0xE0 */ u32 flags;
+} Data_00334C28;
+extern struct PlayerBolts player_bolts[];
+extern struct Hero hero;
 /* Announcer reaction when the hero loses health: below an eighth or a quarter of maximum it may
    say one of the low-health lines (each once), otherwise a line that depends on the class of the
    moby at hero+0x2808. */
@@ -61,9 +67,9 @@ void arena_announce_hero_hurt(s32 controller) {
     extern s32 rand_below(s32);
     extern s32 rand_int(s32, s32);
     extern s32 sound_stream_queue_add(s32, s32, s32, s32);
-    Data_00334C28 *pvars = *(Data_00334C28 **)(controller + 0x68);
+    Data_00334C28 *pvars = ((struct Moby *)controller)->pvar;
     s32 pick;
-    if ((player_bolts[0].count >> 3) >= hero[0].count) {
+    if ((player_bolts[0].max_health >> 3) >= hero.health) {
         switch (pick = rand_below(3)) {
         case 0:
             if (!(pvars->flags & 0x40)) {
@@ -83,7 +89,7 @@ void arena_announce_hero_hurt(s32 controller) {
             }
         }
     }
-    if ((player_bolts[0].count >> 2) >= hero[0].count) {
+    if ((player_bolts[0].max_health >> 2) >= hero.health) {
         switch (pick = rand_below(3)) {
         case 0:
             if (!(pvars->flags & 0x100)) {
@@ -103,8 +109,8 @@ void arena_announce_hero_hurt(s32 controller) {
             }
         }
     }
-    if (hero[0].target) {
-        switch (*(s16 *)(hero[0].target + 0xAA)) {
+    if (hero.attacker) {
+        switch (((struct Moby *)hero.attacker)->oclass) {
         case 0x1A18:
             if (rand_below(5) == 0) {
                 sound_stream_queue_add(0x5B, controller, 0, 100);
@@ -131,7 +137,7 @@ typedef struct S_00334EC0 {
 } S_00334EC0;
 typedef struct O_00334EC0 {
     u8 pad0[0x68];
-    S_00334EC0 *f68;
+    S_00334EC0 *pvars;
 } O_00334EC0;
 
 s32 rand_below(s32);
@@ -141,7 +147,7 @@ s32 sound_stream_queue_add(s32, s32, s32, s32);
 /* Fills a silence: the first time one opening line, the next time two more, then half the time a
    random line from 0x62 to 0x69. Returns 1 if it said something. */
 s32 arena_announce_idle(s32 controller) {
-    S_00334EC0 *pvars = ((O_00334EC0 *)controller)->f68;
+    S_00334EC0 *pvars = ((O_00334EC0 *)controller)->pvars;
 
     if (pvars->said_lines.w & 1) {
         if (!(pvars->said_lines.w & 2)) {
@@ -165,30 +171,24 @@ s32 arena_announce_idle(s32 controller) {
 /* localdecomp:end func_L07_00334EC0 */
 
 /* localdecomp:start func_L07_00334FB0 */
-typedef struct ArenaChallengeEntry {
-    u8 pad0[4];
-    u8 *f4;
-    u8 *f8;
-    u8 fC;
-} ArenaChallengeEntry;
 typedef struct ArenaObjective {
     u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    s32 f4;
-    s32 f8;
+    u8 unk_02;
+    u8 unk_03;
+    s32 unk_04;
+    s32 unk_08;
 } ArenaObjective;
 typedef struct Ent_00334FB0 {
     u8 pad0[0x9E];
-    u8 f9E;
-    u8 f9F;
+    u8 challenge;
+    u8 round;
 } Ent_00334FB0;
 typedef struct Obj_00334FB0 {
     u8 pad0[0x68];
-    Ent_00334FB0 *f68;
+    Ent_00334FB0 *pvars;
 } Obj_00334FB0;
 
-extern ArenaChallengeEntry arena_challenge_table_00334FB0[];
+extern struct ArenaChallengeTable arena_challenge_table_00334FB0[];
 extern s32 arena_objective_get(s32, s32);
 extern s32 sound_stream_queue_add(s32, s32, s32, s32);
 extern s32 rand_int(s32, s32);
@@ -196,31 +196,31 @@ extern s32 rand_int(s32, s32);
 /* Announces the upcoming round's main rule (time limit, health drain, forced weapon or roulette,
    or per-round rules), else a general line. Used for boss challenges and ones already seen. */
 void arena_announce_rules_repeat(s32 controller) {
-    Ent_00334FB0 *pvars = ((Obj_00334FB0 *)controller)->f68;
+    Ent_00334FB0 *pvars = ((Obj_00334FB0 *)controller)->pvars;
     ArenaObjective *objective;
     s32 challenge;
     s32 said;
 
-    challenge = pvars->f9E;
+    challenge = pvars->challenge;
     said = 0;
-    if (arena_challenge_table_00334FB0[challenge].fC == 0) {
-        objective = (ArenaObjective *)arena_objective_get(challenge, pvars->f9F);
-        if (objective->f4 != -1) {
+    if (arena_challenge_table_00334FB0[challenge].unk_0C == 0) {
+        objective = (ArenaObjective *)arena_objective_get(challenge, pvars->round);
+        if (objective->unk_04 != -1) {
             sound_stream_queue_add(0x2B, controller, 0, 0x64);
             said = 1;
         }
         if (!said) {
-            if (objective->f2 != 0) {
+            if (objective->unk_02 != 0) {
                 sound_stream_queue_add(0x37, controller, 0, 0x64);
                 said = 1;
             }
             if (!said) {
-                if (objective->f8 != -1) {
+                if (objective->unk_08 != -1) {
                     sound_stream_queue_add(0x2E, controller, 0, 0x64);
                     said = 1;
                 }
                 if (!said) {
-                    if (objective->f3 != 0) {
+                    if (objective->unk_03 != 0) {
                         sound_stream_queue_add(0x30, controller, 0, 0x64);
                         said = 1;
                     }
@@ -238,56 +238,38 @@ void arena_announce_rules_repeat(s32 controller) {
 /* localdecomp:end func_L07_00334FB0 */
 
 /* localdecomp:start func_L07_003350F0 */
-typedef struct {
-    u8 pad[0xC];
-    u8 f0C;
-    u8 pad2[3];
-} Ent_003350F0;
 
-typedef struct {
-    u8 pad0[0x9E];
-    u8 f9E;
-    u8 f9F;
-} E_003350F0;
 
-typedef struct {
-    u8 pad0[0x68];
-    E_003350F0 *f68;
-} O_003350F0;
-
-extern Ent_003350F0 arena_challenge_table_003350F0[];
-extern s32 arena_objective_get(s32, s32);
-extern s32 sound_stream_queue_add(s32, s32, s32, s32);
-extern s32 rand_int(s32, s32);
+extern struct ArenaChallengeTable arena_challenge_table_003350F0[];
 
 /* Announces the upcoming round's main rule the first time a challenge is played, with the longer
    set of lines. */
-void arena_announce_rules_first_time(O_003350F0 *controller) {
-    E_003350F0 *pvars = controller->f68;
-    u8 challenge = pvars->f9E;
-    s32 *objective;
+void arena_announce_rules_first_time(Obj_00334FB0 *controller) {
+    Ent_00334FB0 *pvars = controller->pvars;
+    u8 challenge = pvars->challenge;
+    struct ArenaAnnounceRulesObjective *objective;
     s32 said = 0;
 
-    if (((Ent_003350F0 *)((u8 *)arena_challenge_table_003350F0 + (challenge << 4)))->f0C == 0) {
-        objective = (s32 *)arena_objective_get(challenge, pvars->f9F);
-        if (objective[1] != -1) {
+    if (((struct ArenaChallengeTable *)((u8 *)arena_challenge_table_003350F0 + (challenge << 4)))->unk_0C == 0) {
+        objective = (struct ArenaAnnounceRulesObjective *)arena_objective_get(challenge, pvars->round);
+        if (objective->unk_04 != -1) {
             sound_stream_queue_add(0x2B, (s32)controller, 0, 0x64);
             said = 1;
         }
         if (said == 0) {
-            if (((u8 *)objective)[2] != 0) {
+            if (objective->unk_02 != 0) {
                 sound_stream_queue_add(0x36, (s32)controller, 0, 0x64);
                 said = 1;
             }
         }
         if (said == 0) {
-            if (objective[2] != -1) {
+            if (objective->unk_08 != -1) {
                 sound_stream_queue_add(0x2D, (s32)controller, 0, 0x64);
                 said = 1;
             }
         }
         if (said == 0) {
-            if (((u8 *)objective)[3] != 0) {
+            if (objective->unk_03 != 0) {
                 sound_stream_queue_add(0x2F, (s32)controller, 0, 0x64);
                 said = 1;
             }
@@ -335,7 +317,7 @@ typedef struct S_003352B8 {
 } S_003352B8;
 typedef struct O_003352B8 {
     u8 pad0[0x68];
-    S_003352B8 *f68;
+    S_003352B8 *pvars;
 } O_003352B8;
 
 s32 rand_below(s32);
@@ -344,7 +326,7 @@ s32 sound_stream_queue_add(s32, s32, s32, s32);
 /* Announcer remark after roulette changes weapon: the line owed for running low, or else
    sometimes a one-time line about the change, certain weapons or the third weapon onwards. */
 void arena_announce_weapon_change(O_003352B8 *controller, s32 item) {
-    S_003352B8 *pvars = controller->f68;
+    S_003352B8 *pvars = controller->pvars;
     s32 pick;
 
     pvars->said_lines &= ~0x8000;
@@ -411,6 +393,8 @@ extern u8 arena_time_text[];
 extern void libc_sprintf(long, ...);
 extern s32 text_get(s32);
 extern void frames_to_minutes_seconds(s32, s32 *, s32 *);
+
+
 s32 arena_objective_get(s32, s32);
 
 /* Rewrites the HUD's two strings: the round out of the total, and the time left as minutes and
@@ -421,8 +405,8 @@ void arena_hud_text_update(O_003354A0 *controller) {
     s32 *objective;
     s32 text, minutes, seconds;
 
-    pvars = controller->f68;
-    libc_sprintf((long)arena_round_text, arena_round_format, pvars->round + 1, *(s16 *)(arena_challenge_table + pvars->challenge * 16));
+    pvars = controller->pvars;
+    libc_sprintf((long)arena_round_text, arena_round_format, pvars->round + 1, ((ArenaChallengeTableEntry *)arena_challenge_table)[pvars->challenge].unk_00);
     objective = (s32 *)arena_objective_get(pvars->challenge, pvars->round);
     if (objective[1] != -1) {
         frames_to_minutes_seconds(pvars->frames_left, &time[0], &time[1]);
@@ -445,22 +429,9 @@ typedef struct ArenaChallengeVars {
     u8 padB2[2];
     s16 shots_left;
 } ArenaChallengeVars;
-typedef struct ArenaChallengeMoby {
-    u8 pad0[0x68];
-    ArenaChallengeVars *f68;
-} ArenaChallengeMoby;
-typedef struct ArenaRouletteWeapon {
-    s32 w0;
-    s32 w4;
-} ArenaRouletteWeapon;
-typedef struct ArenaItemIconRow {
-    u8 pad0[0x38];
-    u16 icon;
-    u8 pad1[0xF0 - 0x3A];
-} ArenaItemIconRow;
 
-extern ArenaRouletteWeapon arena_roulette_weapons[];
-extern ArenaItemIconRow annihilation_item_table[];
+extern struct ArenaRouletteWeapons arena_roulette_weapons[];
+extern struct AnnihilationItemTable annihilation_item_table[];
 extern u8 item_weapon_rows[];
 extern void pause_menu_save_prompt_start(void);
 extern void hud_weapon_icon_set(s32, s32);
@@ -470,22 +441,22 @@ extern void hud_weapon_show(s32);
 
 /* Shows the weapon HUD for roulette: the current weapon's icon, shots left and XP, and the next
    weapon's icon. */
-void arena_roulette_hud_update(ArenaChallengeMoby *controller) {
-    ArenaChallengeVars *pvars = controller->f68;
-    ArenaRouletteWeapon *row;
-    ArenaItemIconRow *weapon_row;
+void arena_roulette_hud_update(struct Moby *controller) {
+    ArenaChallengeVars *pvars = controller->pvar;
+    struct ArenaRouletteWeapons *row;
+    struct AnnihilationItemTable *weapon_row;
 
     pause_menu_save_prompt_start();
     row = &arena_roulette_weapons[pvars->current];
-    weapon_row = &annihilation_item_table[item_weapon_rows[row->w0]];
+    weapon_row = &annihilation_item_table[item_weapon_rows[row->idx]];
     hud_weapon_icon_set(weapon_row->icon, 0);
     hud_weapon_ammo_text(pvars->shots_left, 0);
-    hud_weapon_xp_update(row->w0);
+    hud_weapon_xp_update(row->idx);
     hud_weapon_show(8);
     /* Offsets the base so that f80[0] reads the order entry of the next weapon. */
     pvars = (ArenaChallengeVars *)((u8 *)pvars + pvars->next);
     row = &arena_roulette_weapons[pvars->order[0]];
-    weapon_row = &annihilation_item_table[item_weapon_rows[row->w0]];
+    weapon_row = &annihilation_item_table[item_weapon_rows[row->idx]];
     hud_weapon_icon_set(weapon_row->icon, 1);
 }
 /* localdecomp:end func_L07_00335558 */

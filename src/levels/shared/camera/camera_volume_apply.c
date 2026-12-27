@@ -3,28 +3,25 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_camera_records.h"
+#include "structs/pad.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/globals_camera.h"
+#include "structs/camera_types.h"
 
-typedef struct {
-    u8 pad0[0x50];
-    u8 *p50;
-    u8 pad54[0x460 - 0x54];
-} Ent_003C5150;
-typedef struct {
-    u8 pad0[0x1C];
-    u8 *st;
-} LevelCameraVolumeEntry;
 
 /* declared by functions of L02_003C5150.c, which this file was cut from */
-extern Ent_003C5150 camera_transform_florana[];
-extern LevelCameraVolumeEntry *level_cameras_florana;
+extern struct CameraTransform camera_transform_florana[];
+extern struct LevelCameras *level_cameras_florana;
 extern u8 hero_position[];
 
 /* localdecomp:start func_L02_003C5310 */
 #include "vu0.h"
 
-extern u8 *hero_pad;
-extern s32 camera_follow_claim(u8 *);
-extern s32 camera_follow_release(u8 *);
+extern struct Pad *hero_pad;
+extern s32 camera_follow_claim(struct Moby *);
+extern s32 camera_follow_release(struct Moby *);
 extern f32 angle_between(f32, f32);
 extern s32 pad_button_for(s32, s32);
 extern void vec_set_length(void *, void *, f32);
@@ -45,222 +42,213 @@ extern void camera_look_springs_h(s32, f32, f32);
 extern void camera_look_blend_on(s32);
 extern void camera_look_springs_v(s32, f32, f32);
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1C[0x50 - 0x1C];
-    u8 *p50;
-    u8 pad54[0x104 - 0x54];
-    f32 f104;
-    u8 pad108[0x460 - 0x108];
-} CameraVolumeViewRecord;
 
 /* Applies a camera volume while its conditions hold: counts the frames active and sets this
    frame's camera steering, distance, height, tilt and spring values, by the volume's kind. When
    the conditions fail it releases the volume. */
-void camera_volume_apply(u8 *moby) {
-    u8 *vars = level_cameras_florana[*(s16 *)(moby + 0x84)].st;
-    u8 *hero8;
-    u8 *hero6;
-    u8 *hero5;
-    u8 *hero10;
-    u8 *hero54;
-    u8 *hero56;
+void camera_volume_apply(struct Moby *moby) {
+    struct CameraVolumeApplyRecord *vars = level_cameras_florana[*(s16 *)&moby->bsphere_class.y].unk_1C;
+    struct CameraVolumeApplyHero *hero8;
+    struct CameraVolumeApplyHero *hero6;
+    struct CameraVolumeApplyHero *hero5;
+    struct CameraVolumeApplyHero *hero10;
+    struct CameraVolumeApplyHero *hero54;
+    struct CameraVolumeApplyHero *hero56;
     s32 ramp_done;
     f32 ramp_frames;
     f32 turn_speed;
     s16 kind;
     vu0_v4 direction;
 
-    if (*(s16 *)(vars + 0x2C) == 8) {
-        hero8 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(hero8 + 0x94) * 0x460))->p50;
-        if (*(s32 *)(*(u8 **)(hero8 + 0x70) + 0x270) == 0) return;
+    if (vars->unk_2C == 8) {
+        hero8 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + hero8->unk_94 * 0x460))->unk_50;
+        if (((CameraVolumeApplyHeroUnk70 *)hero8->unk_70)->unk_270 == 0) return;
     }
-    if (*(s16 *)(vars + 0x2C) == 6) {
-        hero6 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(hero6 + 0x94) * 0x460))->p50;
-        if (*(s32 *)(*(u8 **)(hero6 + 0x70) + 0x270) != 0) return;
+    if (vars->unk_2C == 6) {
+        hero6 = (struct CameraVolumeApplyHero *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + hero6->unk_94 * 0x460))->unk_50;
+        if (((CameraVolumeApplyHeroUnk70 *)hero6->unk_70)->unk_270 != 0) return;
     }
     if (!camera_volume_triggered(moby)) {
-        if (*(s16 *)(vars + 0x2E)) *(s16 *)(vars + 0x4A) = 1;
-        *(s16 *)(vars + 0x2E) = 0;
+        if (vars->counter) vars->unk_4A = 1;
+        vars->counter = 0;
         camera_follow_release(moby);
         return;
     }
     if (camera_follow_claim(moby) <= 0) {
-        if (*(s16 *)(vars + 0x2E)) *(s16 *)(vars + 0x4A) = 1;
-        *(s16 *)(vars + 0x2E) = 0;
+        if (vars->counter) vars->unk_4A = 1;
+        vars->counter = 0;
         return;
     }
-    if (*(s16 *)(vars + 0x36) &&
-        angle_between(*(f32 *)((u8 *)&level_cameras_florana[*(s16 *)(moby + 0x84)] + 0x18),
-                      ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(moby + 0x94) * 0x460))->f18) >= 1.3962634f) {
-        if (*(s16 *)(vars + 0x2E)) *(s16 *)(vars + 0x4A) = 1;
-        *(s16 *)(vars + 0x2E) = 0;
+    if (vars->unk_36 &&
+        angle_between((&level_cameras_florana[*(s16 *)&moby->bsphere_class.y])->angle,
+                      ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)&moby->prev_state * 0x460))->unk_18) >= 1.3962634f) {
+        if (vars->counter) vars->unk_4A = 1;
+        vars->counter = 0;
         camera_follow_release(moby);
         return;
     }
-    if (*(s16 *)(vars + 0x48) && *(s16 *)(vars + 0x2C) == 5 &&
-        (*(s32 *)(hero_pad + 0x1A0) & pad_button_for(4, 0))) {
-        if (*(s16 *)(vars + 0x2E)) *(s16 *)(vars + 0x4A) = 1;
-        *(s16 *)(vars + 0x2E) = 0;
+    if (vars->unk_48 && vars->unk_2C == 5 &&
+        (hero_pad->held & pad_button_for(4, 0))) {
+        if (vars->counter) vars->unk_4A = 1;
+        vars->counter = 0;
         camera_follow_release(moby);
         return;
     }
-    if (*(s16 *)(vars + 0x2E) == 0) {
-        *(f32 *)(vars + 0x40) = *(f32 *)(*(u8 **)(((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(moby + 0x94) * 0x460))->p50 + 0x70) + 0x15C);
-        *(f32 *)(vars + 0x44) = *(f32 *)(*(u8 **)(((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(moby + 0x94) * 0x460))->p50 + 0x70) + 0x160);
+    if (vars->counter == 0) {
+        vars->unk_40 = ((struct CameraVolumeApplyRecord4 *)((CameraVolumeViewRecordUnk50 *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)&moby->prev_state * 0x460))->unk_50)->unk_70)->unk_15C;
+        vars->unk_44 = ((struct CameraVolumeApplyRecord4 *)((CameraVolumeViewRecordUnk50 *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)&moby->prev_state * 0x460))->unk_50)->unk_70)->unk_160;
     }
     /* Kind 5 on its first frame: reset the camera's follow data around the hero. */
-    if (*(s32 *)(vars + 0x2C) == 5) { /* retail: one lw of 0x2C/0x2E against 5 */
-        u8 *pv;
-        u8 *a;
+    if (*(s32 *)&vars->unk_2C == 5) { /* retail: one lw of 0x2C/0x2E against 5 */
+        struct CameraVolumeApplyRecord2 *pv;
+        struct FluxScopeBeamVars *a;
         u8 *b;
-        u8 *c;
-        u8 *d;
+        CameraVolumeApplyDataView *c;
+        struct CameraVolumeApplyRecord3 *d;
 
-        *(f32 *)(vars + 0) = 0.0f;
-        hero5 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(hero5 + 0x94) * 0x460))->p50;
-        pv = *(u8 **)(hero5 + 0x70);
-        a = pv + 0x180;
-        b = pv + 0x60;
-        vec_set_length(a, a, *(f32 *)(vars + 0x24));
-        c = pv + 0x210;
-        *(f32 *)(a + 0x2C) = *(f32 *)(vars + 0x24);
-        d = pv + 0x20;
-        *(f32 *)(a + 0x30) = *(f32 *)(vars + 0x28);
-        *(f32 *)(b + 0xD0) = *(f32 *)(vars + 0x30);
-        *(vu0_v4 *)(pv + 0x190) = *(vu0_v4 *)(pv + 0x180);
-        vec_scale(&direction, hero_position + 0x260, -*(f32 *)(a + 0x30));
-        vec_add_ba(pv + 0xB0, hero_position, &direction);
-        vec_add_ba(hero5 + 0x30, pv + 0xB0, pv + 0x180);
-        vec_scale(&direction, hero_position + 0x260, -*(f32 *)(b + 0xD0));
-        vec_add_ab(pv + 0xA0, hero_position, &direction);
-        *(vu0_v4 *)(pv + 0x110) = *(vu0_v4 *)(pv + 0xA0);
-        *(vu0_v4 *)(pv + 0xC0) = *(vu0_v4 *)(pv + 0x60) = *(vu0_v4 *)hero_position;
-        *(vu0_v4 *)(pv + 0) = *(vu0_v4 *)(hero5 + 0x30);
-        *(vu0_v4 *)(pv + 0x230) = *(vu0_v4 *)(hero5 + 0x30);
-        *(f32 *)(c + 0x30) = *(f32 *)(a + 0x2C) - vec_length(a);
-        *(s32 *)(d + 0x14) = 0;
-        *(f32 *)(d + 4) = *(f32 *)(b + 0xD0);
-        *(f32 *)(d + 8) = *(f32 *)(a + 0x30);
-        *(f32 *)(d + 0x18) = *(f32 *)(d + 0x14);
-        *(f32 *)(d + 0x10) = *(f32 *)(d + 0x14);
-        *(f32 *)(d + 0xC) = *(f32 *)(d + 0x14);
+        vars->unk_00 = 0.0f;
+        hero5 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + hero5->unk_94 * 0x460))->unk_50;
+        pv = hero5->unk_70;
+        a = (struct FluxScopeBeamVars *)&pv->unk_180;
+        b = &pv->unk_60;
+        vec_set_length(a, a, vars->distance);
+        c = &pv->unk_1A0[112];
+        a->unk_20.w = vars->distance;
+        d = &pv->unk_10[16];
+        a->spin_phase = vars->height_28;
+        ((CameraVolumeApplyData *)b)->unk_D0 = vars->height_30;
+        pv->unk_190 = pv->unk_180;
+        vec_scale(&direction, hero_position + 0x260, -a->spin_phase);
+        vec_add_ba(&pv->unk_B0, hero_position, &direction);
+        vec_add_ba(&hero5->unk_30, &pv->unk_B0, &pv->unk_180);
+        vec_scale(&direction, hero_position + 0x260, -((CameraVolumeApplyData *)b)->unk_D0);
+        vec_add_ab(&pv->unk_A0, hero_position, &direction);
+        pv->unk_110 = pv->unk_A0;
+        pv->unk_C0 = pv->unk_60 = *(vu0_v4 *)hero_position;
+        pv->unk_00 = hero5->unk_30;
+        pv->unk_230 = hero5->unk_30;
+        c->unk_30 = a->unk_20.w - vec_length(a);
+        *(s32 *)&d->unk_14 = 0;
+        d->unk_04 = ((CameraVolumeApplyData *)b)->unk_D0;
+        d->spin_phase = a->spin_phase;
+        d->unk_18 = d->unk_14;
+        d->unk_10 = d->unk_14;
+        d->unk_0C = d->unk_14;
     }
     ramp_done = 0;
-    *(s16 *)(vars + 0x2E) += 1;
+    vars->counter += 1;
     ramp_frames = 167.0f;
-    if (*(s16 *)(vars + 0x2C) == 10) {
-        camera_lock_stick(*(s32 *)(moby + 0x94), -1);
-        hero10 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(hero10 + 0x94) * 0x460))->p50;
-        *(s32 *)(*(u8 **)(hero10 + 0x70) + 0x270) = 0x14D;
+    if (vars->unk_2C == 10) {
+        camera_lock_stick(*(s32 *)&moby->prev_state, -1);
+        hero10 = (struct CameraVolumeApplyHero *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + hero10->unk_94 * 0x460))->unk_50;
+        ((CameraVolumeApplyHeroUnk70 *)hero10->unk_70)->unk_270 = 0x14D;
     }
-    if (*(s16 *)(vars + 0x2C) == 11) {
-        camera_lock_stick(*(s32 *)(moby + 0x94), -1);
-        *(s32 *)(*(u8 **)(((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(moby + 0x94) * 0x460))->p50 + 0x70) + 0x270) = 2;
+    if (vars->unk_2C == 11) {
+        camera_lock_stick(*(s32 *)&moby->prev_state, -1);
+        ((struct CameraVolumeApplyRecord4 *)((CameraVolumeViewRecordUnk50 *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)&moby->prev_state * 0x460))->unk_50)->unk_70)->unk_270 = 2;
     }
-    if (*(s16 *)(vars + 0x2C) == 2 || *(s16 *)(vars + 0x2C) == 4) {
+    if (vars->unk_2C == 2 || vars->unk_2C == 4) {
         {
-            u8 *f = *(u8 **)(((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(moby + 0x94) * 0x460))->p50 + 0x70) + 0x1E0;
-            *(u32 *)(f + 0x10) |= 3;
+            u8 *f = ((CameraVolumeViewRecordUnk50 *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)&moby->prev_state * 0x460))->unk_50)->unk_70 + 0x1E0;
+            ((CameraVolumeApplyDataView2 *)f)->unk_10 |= 3;
         }
-        if (*(s16 *)(vars + 0x2E) >= 0xA8) {
+        if (vars->counter >= 0xA8) {
             ramp_done = 1;
-            *(s16 *)(vars + 0x2E) = 0xA7;
+            vars->counter = 0xA7;
         }
-        camera_no_push_back(*(s32 *)(moby + 0x94));
-    } else if (*(s16 *)(vars + 0x2C) == 1 || *(s16 *)(vars + 0x2C) == 7 || *(s16 *)(vars + 0x2C) == 10 || *(s16 *)(vars + 0x2C) == 9) {
-        if (*(f32 *)(hero_pad + 0x100) != 0.0f || *(f32 *)(hero_pad + 0x104) != 0.0f) {
-            *(s16 *)(vars + 0x2E) = 0xA7;
+        camera_no_push_back(*(s32 *)&moby->prev_state);
+    } else if (vars->unk_2C == 1 || vars->unk_2C == 7 || vars->unk_2C == 10 || vars->unk_2C == 9) {
+        if (hero_pad->rx != 0.0f || hero_pad->ry != 0.0f) {
+            vars->counter = 0xA7;
         }
-        if (*(s16 *)(vars + 0x2E) >= 0xA7) {
+        if (vars->counter >= 0xA7) {
             ramp_done = 1;
-            if (((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(moby + 0x94) * 0x460))->f104 > 0.0f) {
-                *(s16 *)(vars + 0x2E) = 0xA7;
+            if (((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)&moby->prev_state * 0x460))->unk_104 > 0.0f) {
+                vars->counter = 0xA7;
             }
         }
-        if (*(s16 *)(vars + 0x2E) >= 0x14D) {
+        if (vars->counter >= 0x14D) {
             ramp_done = 0;
-            *(s16 *)(vars + 0x2E) = 1;
+            vars->counter = 1;
         }
-    } else if (*(s16 *)(vars + 0x2C) == 3) {
+    } else if (vars->unk_2C == 3) {
         ramp_frames = 1.0f;
-        if (*(s16 *)(vars + 0x2E) >= 2) {
-            *(s16 *)(vars + 0x2E) = 1;
+        if (vars->counter >= 2) {
+            vars->counter = 1;
             ramp_done = 1;
         }
     } else {
-        if (*(s16 *)(vars + 0x2E) >= 0xA8) {
-            *(s16 *)(vars + 0x2E) = 0xA7;
+        if (vars->counter >= 0xA8) {
+            vars->counter = 0xA7;
             ramp_done = 1;
         }
     }
-    *(f32 *)((u8 *)&direction + 0) = fast_cos(*(f32 *)((u8 *)&level_cameras_florana[*(s16 *)(moby + 0x84)] + 0x18));
-    *(f32 *)((u8 *)&direction + 4) = fast_sin(*(f32 *)((u8 *)&level_cameras_florana[*(s16 *)(moby + 0x84)] + 0x18));
-    *(f32 *)((u8 *)&direction + 8) = 0.0f;
-    turn_speed = *(f32 *)(vars + 0) * 0.017453292f * ((f32)*(s16 *)(vars + 0x2E) / ramp_frames);
-    kind = *(s16 *)(vars + 0x2C);
+    direction.x = fast_cos((&level_cameras_florana[*(s16 *)&moby->bsphere_class.y])->angle);
+    direction.y = fast_sin((&level_cameras_florana[*(s16 *)&moby->bsphere_class.y])->angle);
+    direction.z = 0.0f;
+    turn_speed = vars->unk_00 * 0.017453292f * ((f32)vars->counter / ramp_frames);
+    kind = vars->unk_2C;
     if ((kind != 1 && kind != 7 && kind != 9) || !ramp_done) {
-        camera_steer_at(*(s32 *)(moby + 0x94), (f32 *)&direction, turn_speed, *(f32 *)(vars + 0x20) * 0.017453292f);
+        camera_steer_at(*(s32 *)&moby->prev_state, (f32 *)&direction, turn_speed, vars->unk_20 * 0.017453292f);
     }
-    if (*(f32 *)(vars + 0x24) != 0.0f) {
-        if (*(s16 *)(vars + 0x2C) == 6 || *(s16 *)(vars + 0x2C) == 8) {
-            camera_set_distance(*(s32 *)(moby + 0x94), 0, *(f32 *)(vars + 0x24), 0.002f);
-            camera_set_approach_distance(*(s32 *)(moby + 0x94), *(f32 *)(vars + 0x24) + 1.36f);
+    if (vars->distance != 0.0f) {
+        if (vars->unk_2C == 6 || vars->unk_2C == 8) {
+            camera_set_distance(*(s32 *)&moby->prev_state, 0, vars->distance, 0.002f);
+            camera_set_approach_distance(*(s32 *)&moby->prev_state, vars->distance + 1.36f);
         } else {
-            camera_set_distance(*(s32 *)(moby + 0x94), 0, *(f32 *)(vars + 0x24), 0.003f);
-            camera_no_push_back(*(s32 *)(moby + 0x94));
+            camera_set_distance(*(s32 *)&moby->prev_state, 0, vars->distance, 0.003f);
+            camera_no_push_back(*(s32 *)&moby->prev_state);
         }
     }
-    if (*(f32 *)(vars + 0x28) != 0.0f) {
-        if (*(s16 *)(vars + 0x2C) == 6 || *(s16 *)(vars + 0x2C) == 8) {
-            camera_set_height(*(s32 *)(moby + 0x94), *(f32 *)(vars + 0x28), 0.002f);
+    if (vars->height_28 != 0.0f) {
+        if (vars->unk_2C == 6 || vars->unk_2C == 8) {
+            camera_set_height(*(s32 *)&moby->prev_state, vars->height_28, 0.002f);
         } else {
-            camera_set_height(*(s32 *)(moby + 0x94), *(f32 *)(vars + 0x28), 0.003f);
+            camera_set_height(*(s32 *)&moby->prev_state, vars->height_28, 0.003f);
         }
     }
-    if (*(f32 *)(vars + 0x30) != 0.0f) {
-        if (*(s16 *)(vars + 0x2C) == 6 || *(s16 *)(vars + 0x2C) == 8) {
-            camera_set_look_height(*(s32 *)(moby + 0x94), 0, *(f32 *)(vars + 0x30), 0.002f);
+    if (vars->height_30 != 0.0f) {
+        if (vars->unk_2C == 6 || vars->unk_2C == 8) {
+            camera_set_look_height(*(s32 *)&moby->prev_state, 0, vars->height_30, 0.002f);
         } else {
-            camera_set_look_height(*(s32 *)(moby + 0x94), 0, *(f32 *)(vars + 0x30), 0.005f);
+            camera_set_look_height(*(s32 *)&moby->prev_state, 0, vars->height_30, 0.005f);
         }
     }
-    if (*(f32 *)(vars + 0x50) != 0.0f) {
-        camera_set_tilt(*(s32 *)(moby + 0x94), *(f32 *)(vars + 0x50) * 0.017453292f);
+    if (vars->unk_50 != 0.0f) {
+        camera_set_tilt(*(s32 *)&moby->prev_state, vars->unk_50 * 0.017453292f);
     }
-    if (*(s16 *)(vars + 0x54)) {
-        hero54 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(hero54 + 0x94) * 0x460))->p50;
+    if (vars->unk_54) {
+        hero54 = (struct CameraVolumeApplyHero *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + hero54->unk_94 * 0x460))->unk_50;
         {
-            u8 *f = *(u8 **)(hero54 + 0x70) + 0x1E0;
-            *(u32 *)(f + 0x10) |= 2;
+            u8 *f = ((u8 *)hero54->unk_70) + 0x1E0;
+            ((CameraVolumeApplyDataView2 *)f)->unk_10 |= 2;
         }
     }
-    if (*(s16 *)(vars + 0x56)) {
-        hero56 = ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + *(s32 *)(hero56 + 0x94) * 0x460))->p50;
+    if (vars->unk_56) {
+        hero56 = (struct CameraVolumeApplyHero *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana + hero56->unk_94 * 0x460))->unk_50;
         {
-            u8 *f = *(u8 **)(hero56 + 0x70) + 0x1E0;
-            *(u32 *)(f + 0x10) |= 1;
+            u8 *f = ((u8 *)hero56->unk_70) + 0x1E0;
+            ((CameraVolumeApplyDataView2 *)f)->unk_10 |= 1;
         }
     }
-    if (*(s16 *)(vars + 0x34) == 0) {
-        camera_set_arm_drag(*(s32 *)(moby + 0x94), 0);
+    if (vars->unk_34 == 0) {
+        camera_set_arm_drag(*(s32 *)&moby->prev_state, 0);
     }
-    if (*(f32 *)(vars + 0x38) != 0.0f || *(f32 *)(vars + 0x3C) != 0.0f) {
-        if (*(s16 *)(vars + 0x2E) >= 100) {
-            camera_look_springs_h(*(s32 *)(moby + 0x94), *(f32 *)(vars + 0x38), *(f32 *)(vars + 0x3C));
+    if (vars->gain != 0.0f || vars->damping != 0.0f) {
+        if (vars->counter >= 100) {
+            camera_look_springs_h(*(s32 *)&moby->prev_state, vars->gain, vars->damping);
         } else {
-            f32 t = (f32)*(s16 *)(vars + 0x2E) / 100.0f;
-            f32 a = *(f32 *)(vars + 0x40);
-            f32 b = *(f32 *)(vars + 0x44);
-            camera_look_springs_h(*(s32 *)(moby + 0x94), a + (*(f32 *)(vars + 0x38) - a) * t,
-                              b + (*(f32 *)(vars + 0x3C) - b) * t);
+            f32 t = (f32)vars->counter / 100.0f;
+            f32 a = vars->unk_40;
+            f32 b = vars->unk_44;
+            camera_look_springs_h(*(s32 *)&moby->prev_state, a + (vars->gain - a) * t,
+                              b + (vars->damping - b) * t);
         }
     }
-    if (*(s16 *)(vars + 0x2C) == 1 || *(s16 *)(vars + 0x2C) == 7 || *(s16 *)(vars + 0x2C) == 10) {
-        camera_no_push_back(*(s32 *)(moby + 0x94));
-        camera_look_blend_on(*(s32 *)(moby + 0x94));
-        camera_look_springs_v(*(s32 *)(moby + 0x94), 0.01f, 0.2f);
+    if (vars->unk_2C == 1 || vars->unk_2C == 7 || vars->unk_2C == 10) {
+        camera_no_push_back(*(s32 *)&moby->prev_state);
+        camera_look_blend_on(*(s32 *)&moby->prev_state);
+        camera_look_springs_v(*(s32 *)&moby->prev_state, 0.01f, 0.2f);
     }
 }
 /* localdecomp:end func_L02_003C5310 */

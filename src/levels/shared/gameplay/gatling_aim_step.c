@@ -3,6 +3,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_gameplay.h"
 
 /* declared by functions of L40_00426B60.c, which this file was cut from */
 extern f32 vec_distance_squared(void *a, void *b);
@@ -11,33 +15,8 @@ extern u8 *moby_get_guber(void *);
 /* localdecomp:start func_L40_004272D0 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_004272D0;
-typedef struct {
-    u8 pad0[0x1F8];
-    f32 a[1];
-} SiegeMatchState;
-typedef struct {
-    u8 pad0[0x80];
-    u8 j80[0x60];
-    f32 fE0;
-    f32 fE4;
-    f32 fE8;
-    u8 padEC[0x200 - 0xEC];
-    V_004272D0 p200;
-    V_004272D0 p210;
-    u8 pad220[0x10];
-    u8 *m230;
-    u8 pad234[0x274 - 0x234];
-    f32 f274;
-    f32 f278;
-    s32 f27C;
-    u8 pad280[0x2A0 - 0x280];
-    s32 f2A0;
-} GatlingTurretVars;
 
-extern SiegeMatchState siege_match_state;
+extern struct SiegeMatchState siege_match_state;
 extern u8 scramble_table[];
 extern f32 *moby_damage_record(void *);
 extern void vec_scale(void *, void *, f32);
@@ -47,15 +26,20 @@ extern f32 angle_add(f32, f32);
 extern void moby_point_position(void *, s32, void *);
 extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
-/* gatling_aim_step: tracks the target with the turret's barrel: takes the target's position (a player aimed at slightly ahead, or at the player's lowered hit point when he is in the state 4 or +0x24FD set), smooths it from the last frame's
- * (faster with the team's node share `siege_match_state` +0x00) and sets the aim angles pVar +0xE0 (pitch, clamped to +-0.61 rad) and +0xE8 (yaw), then drives the joint layer (+0x80). With no target it levels the barrel.
- * @param turret the turret moby */
-void gatling_aim_step(u8 *turret) {
-    V_004272D0 aim_point;
-    V_004272D0 unsmoothed_point;
-    V_004272D0 delta;
+/*
+ * Tracks the target with the turret's barrel: takes the target's position (a player aimed at
+ * slightly ahead, or at the player's lowered hit point when he is in the state 4 or +0x24FD set),
+ * smooths it from the last frame's (faster with the team's node share `siege_match_state` +0x00)
+ * and sets the aim angles pVar +0xE0 (pitch, clamped to +-0.61 rad) and +0xE8 (yaw), then drives
+ * the joint layer. With no target it levels the barrel.
+ * @param turret the turret moby.
+ */
+void gatling_aim_step(struct Moby *turret) {
+    vu0_v4 aim_point;
+    vu0_v4 unsmoothed_point;
+    vu0_v4 delta;
     u32 buf[2];
-    GatlingTurretVars *vars;
+    struct GatlingAimStepVars *vars;
     f32 *damage_record;
     u8 *player;
     u8 *target_guber;
@@ -63,18 +47,18 @@ void gatling_aim_step(u8 *turret) {
     f32 blend;
     s32 state;
 
-    vars = *(GatlingTurretVars **)(turret + 0x68);
-    if (vars->m230 != 0 && vars->f2A0 == 0) {
+    vars = turret->pvar;
+    if (&vars->unk_230->bsphere != 0 && vars->unk_2A0 == 0) {
         player = 0;
-        damage_record = moby_damage_record(vars->m230);
-        aim_point = *(V_004272D0 *)(vars->m230 + 0x10);
-        target_guber = moby_get_guber(vars->m230);
+        damage_record = moby_damage_record(&vars->unk_230->bsphere);
+        aim_point = *(vu0_v4 *)&vars->unk_230->position;
+        target_guber = moby_get_guber(&vars->unk_230->bsphere);
         if (target_guber != 0 && (target_guber[3] & 0xF) == 0) {
             player = target_guber;
         }
         f = 0.0f;
         if (damage_record != 0 && player != 0) {
-            vec_scale(&delta, vars->m230 + 0xE0, damage_record[4] * -0.4f);
+            vec_scale(&delta, &vars->unk_230->matrix[2], damage_record[4] * -0.4f);
             vec_add_ab(&aim_point, &aim_point, &delta);
             {
                 u8 *state_byte = player + 0x19E4;
@@ -105,21 +89,21 @@ void gatling_aim_step(u8 *turret) {
             }
         }
         unsmoothed_point = aim_point;
-        if (vec_distance_squared(&vars->p210, &aim_point) < 0.0001f) {
+        if (vec_distance_squared(&vars->unsmoothed_point, &aim_point) < 0.0001f) {
             if (damage_record != 0) {
-                aim_point = *(V_004272D0 *)(vars->m230 + 0x10);
-                vec_scale(&delta, vars->m230 + 0xE0, damage_record[4] + f);
+                aim_point = *(vu0_v4 *)&vars->unk_230->position;
+                vec_scale(&delta, &vars->unk_230->matrix[2], damage_record[4] + f);
             } else {
-                vars->p200.x = ((f32 *)vars->m230)[0] * 0.0009765625f;
-                vars->p200.y = ((f32 *)vars->m230)[1] * 0.0009765625f;
-                vars->p200.z = ((f32 *)vars->m230)[2] * 0.0009765625f;
-                vars->p200.w = 0.0f;
+                vars->aim_point.x = vars->unk_230->bsphere.x * 0.0009765625f;
+                vars->aim_point.y = vars->unk_230->bsphere.y * 0.0009765625f;
+                vars->aim_point.z = vars->unk_230->bsphere.z * 0.0009765625f;
+                vars->aim_point.w = 0.0f;
                 goto store;
             }
         } else {
-            vec_sub_ab(&delta, &aim_point, &vars->p210);
+            vec_sub_ab(&delta, &aim_point, &vars->unsmoothed_point);
             f = 1.0f;
-            blend = siege_match_state.a[vars->f27C] * 4.5f;
+            blend = siege_match_state.unk_1F8[vars->unk_27C] * 4.5f;
             if (blend < f) {
                 blend = f;
             }
@@ -134,32 +118,31 @@ void gatling_aim_step(u8 *turret) {
         }
         vec_add_ab(&aim_point, &aim_point, &delta);
 store:
-        vars->p210 = unsmoothed_point;
-        vars->p200 = aim_point;
+        *(vu0_v4 *)&vars->unsmoothed_point = unsmoothed_point;
+        *(vu0_v4 *)&vars->aim_point = aim_point;
         moby_point_position(turret, 0, &delta);
-        vars->fE0 = -fast_atan2(vec_distance_xy(&vars->p200, &delta), delta.z - vars->p200.z);
-        vars->fE8 = angle_add(fast_atan2(delta.x - vars->p200.x, delta.y - vars->p200.y),
-                               -(*(f32 *)(turret + 0xF8) - 1.5707964f));
-        if (0.61086524f < vars->fE0) {
-            vars->fE0 = 0.61086524f;
+        vars->unk_E0.x = -fast_atan2(vec_distance_xy(&vars->aim_point, &delta), delta.z - vars->aim_point.z);
+        vars->unk_E0.z = angle_add(fast_atan2(delta.x - vars->aim_point.x, delta.y - vars->aim_point.y),
+                               -(turret->rotation.z - 1.5707964f));
+        if (0.61086524f < vars->unk_E0.x) {
+            vars->unk_E0.x = 0.61086524f;
         }
-        if (vars->fE0 < -0.61086524f) {
-            vars->fE0 = -0.61086524f;
+        if (vars->unk_E0.x < -0.61086524f) {
+            vars->unk_E0.x = -0.61086524f;
         }
     } else {
-        qzero(&vars->fE0);
+        qzero(&vars->unk_E0.x);
     }
-    joint_layer_drive(turret, vars->j80, 0, (vars->f274 + siege_match_state.a[vars->f27C] * 0.009f) * 1.44f,
-                      vars->f278 * 1.44f);
+    joint_layer_drive(turret, &vars->unk_00[128], 0, (vars->unk_274 + siege_match_state.unk_1F8[vars->unk_27C] * 0.009f) * 1.44f,
+                      vars->damping * 1.44f);
 }
 /* localdecomp:end func_L40_004272D0 */
 
 /* localdecomp:start func_L40_004276F0 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_004276F0;
 typedef struct {
-    V_004276F0 v[4];
+    vu0_v4 v[4];
     s32 c[4];
     s32 z0;
     s32 z1;
@@ -180,14 +163,18 @@ extern void fx_quad_setup(void *, s32, s32, s32);
 extern void fx_quad_draw(void *, void *, s32);
 __asm__(".extern D_L40_002477CC, 4");
 extern f32 gatling_muzzle_flash_offset;
-extern V_004276F0 camera_position;
+extern vu0_v4 camera_position;
 
-/* gatling_draw_beam: draws the gatling turret's muzzle flash as six stacked quads (fx_quad_draw) built from the muzzle joint matrix (moby_joint_matrix, joint 3), stretched by random lengths (0.75..0.95 wide, 2..2.5 long) towards the camera.
- * @param turret the turret moby */
+/*
+ * Draws the gatling turret's muzzle flash as six stacked quads (fx_quad_draw) built from the
+ * muzzle joint matrix (moby_joint_matrix, joint 3), stretched by random lengths (0.75..0.95 wide,
+ * 2..2.5 long) towards the camera.
+ * @param turret the turret moby.
+ */
 void gatling_draw_beam(void *turret) {
-    V_004276F0 quad_matrix[4];
-    V_004276F0 joint_matrix[4];
-    V_004276F0 offset;
+    vu0_v4 quad_matrix[4];
+    vu0_v4 joint_matrix[4];
+    vu0_v4 offset;
     GatlingFlashQuad quad;
     f32 width;
     f32 length;

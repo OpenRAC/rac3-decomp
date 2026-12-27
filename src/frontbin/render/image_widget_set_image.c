@@ -1,37 +1,33 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/render/image_widget_set_image.h"
+#include "structs/frontbin_records.h"
+#include "structs/boot_elf_records.h"
+#include "structs/gui.h"
+#include "structs/sprite.h"
+#include "structs/render_types.h"
+#include "structs/text_types.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern f32 angle_wrap_front(f32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 hud_get_texture(s32, s32);
 extern s32 hud_get_texture();
 void image_widget_set_fade_frames(void *, s32);
-extern s32 gui_element_test_flags();
-extern void image_widget_set_colors();
 extern void image_widget_set_image();
-extern void image_widget_set_colors(void *, s32, s32, s32, s32);
-extern s32 gui_element_test_flags(void *, s32);
-extern s32 gui_element_test_flags(void *p, s32 mask);
 /* --- end of declarations from other files --- */
+
+extern s32 gui_element_test_flags(void *, s32);
+extern void image_widget_set_colors();
+
+extern void image_widget_set_colors(struct GuiSpriteElement *, s32, s32, s32, s32);
 
 /* localdecomp:start func_003EF1B8 */
 typedef struct S_003E9C50_obj S_003E9C50_obj;
-typedef struct {
-    u8 pad0[8];
-    void (*f8)(S_003E9C50_obj *, s32);
-    void (*fC)(S_003E9C50_obj *);
-} S_003E9C50_vt;
-struct S_003E9C50_obj { s32 f0; S_003E9C50_vt *vt; };
-typedef struct {
-    u8 pad0[0xC]; s32 fC; u8 pad10[0x38]; u16 f48; u8 pad4A[4]; s8 f4E; u8 pad4F; S_003E9C50_obj *f50;
-} ImageSetWidget;
+struct S_003E9C50_obj {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ TextBoxWidgetUpdateView *vt;
+};
 
 /* Changes the image widget's picture (0 for none; otherwise the loader's picture index plus
    one). With a loader, the new picture is either requested at once or, with widget flag 0x8000,
@@ -39,19 +35,19 @@ typedef struct {
 void image_widget_set_image(ImageSetWidget *widget, s32 image) {
     S_003E9C50_obj *loader;
 
-    if (widget->f48 != image) {
-        widget->f48 = image;
+    if (widget->image != image) {
+        widget->image = image;
         if ((u16)image != 0) {
-            loader = widget->f50;
+            loader = widget->loader;
             if (loader != 0) {
-                if ((loader->f0 ^ 4) == 0) {
-                    loader->vt->fC(loader);
+                if ((loader->unk_00 ^ 4) == 0) {
+                    loader->vt->unk_0C(loader);
                 }
-                if (widget->fC & 0x8000) {
-                    widget->f4E = 4;
+                if (widget->unk_0C & 0x8000) {
+                    widget->unk_4E = 4;
                     return;
                 }
-                widget->f50->vt->f8(widget->f50, image - 1);
+                widget->loader->vt->unk_08(widget->loader, image - 1);
             }
         }
     }
@@ -70,7 +66,6 @@ s32 image_widget_is_a(s32 widget, s32 type_id) {
 /* localdecomp:end func_003EF250 */
 
 /* localdecomp:start func_003EF280 */
-extern s32 gui_sprite_class_id;
 /* Returns the type id of the image widget. */
 s32 image_widget_get_type(void) {
     return gui_sprite_class_id;
@@ -79,28 +74,27 @@ s32 image_widget_get_type(void) {
 
 /* localdecomp:start func_003EF288 */
 /* Sets the image widget's four corner colors. */
-void image_widget_set_colors(void *widget, s32 color0, s32 color1, s32 color2, s32 color3) {
-    *(s32 *)((u8 *)widget + 0x38) = color0;
-    *(s32 *)((u8 *)widget + 0x3c) = color1;
-    *(s32 *)((u8 *)widget + 0x40) = color2;
-    *(s32 *)((u8 *)widget + 0x44) = color3;
+void image_widget_set_colors(struct GuiSpriteElement *widget, s32 color0, s32 color1, s32 color2, s32 color3) {
+    widget->colours[0] = color0;
+    widget->colours[1] = color1;
+    widget->colours[2] = color2;
+    widget->colours[3] = color3;
 }
 /* localdecomp:end func_003EF288 */
 
 /* localdecomp:start func_003EF2A0 */
 /* Moves the image widget's position to the center of rect (left, top, right, bottom). */
-void image_widget_center_on(u8 *widget, f32 *rect) {
-    *(f32 *)(widget + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
-    *(f32 *)(widget + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
+void image_widget_center_on(struct GuiElement *widget, f32 *rect) {
+    widget->x = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    widget->y = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003EF2A0 */
 
 /* localdecomp:start func_003EF2E0 */
-#include "structs/sprite.h"
 typedef struct {
     u8 pad0[0x20];
     f32 ox, oy;
-    u32 bg;
+    u32 color;
     f32 depth;
     u8 pad30[8];
     u32 c0, c1, c2, c3;
@@ -124,7 +118,7 @@ static __inline__ void draw_3EF2E0(s32 tex, SpriteVertexColors colors, f32 x0, f
 }
 /* Same as draw_3EF2E0, with the colors passed by pointer. */
 static __inline__ void drawp_3EF2E0(s32 tex, SpriteVertexColors *colors, f32 x0, f32 y0, f32 x1, f32 y1, f32 depth) {
-    draw_3EF2E0(tex, (SpriteVertexColors){ colors->c0, colors->c1, colors->c2, colors->c3 }, x0, y0, x1, y1, depth);
+    draw_3EF2E0(tex, (SpriteVertexColors){ colors->unk_00, colors->c1, colors->c2, colors->c3 }, x0, y0, x1, y1, depth);
 }
 /* Draws the image widget's sprite over rectangle r in its corner colors, preceded by an offset
    drop shadow if flag 0x40 is set. */
@@ -134,7 +128,7 @@ void image_widget_draw_sprite(ImageSpriteWidget *widget, f32 *rect) {
     s32 tex = hud_get_texture(widget->tex, widget->frame);
     SpriteVertexColors colors = (SpriteVertexColors){ widget->c0, widget->c1, widget->c2, widget->c3 };
     if (gui_element_test_flags(widget, 0x40)) {
-        SpriteVertexColors shadow_colors = fill_3EF2E0(widget->bg);
+        SpriteVertexColors shadow_colors = fill_3EF2E0(widget->color);
         {
             drawp_3EF2E0(tex, &shadow_colors, rect[0] + widget->ox, rect[1] + widget->oy, rect[2] + widget->ox, rect[3] + widget->oy, widget->depth);
         }
@@ -143,40 +137,37 @@ void image_widget_draw_sprite(ImageSpriteWidget *widget, f32 *rect) {
 }
 /* localdecomp:end func_003EF2E0 */
 
-typedef struct { s32 f0; s32 *vt4; } ImageLoaderView;
-typedef struct { u8 p0[8]; s32 f8; s32 fC; } ImagePicture;
-typedef struct { u8 pad0[0x20]; f32 f20, f24; s32 f28; f32 f2C; u8 pad1[0x8]; s32 f38; u8 pad2[0x14]; ImageLoaderView *f50; } ImageLoadedWidget;
-extern f32 gui_screen_width;
-extern f32 gui_screen_height;
 extern unsigned long texture_queue_upload(s32);
 extern void fx_screen_rect_textured_rotated(s32, s32, s32, s32, s32, s32, s32, s32, f32, unsigned long, unsigned long);
 /* localdecomp:start func_003EF5E0 */
 extern s32 gui_element_test_flags();
 extern f32 gui_screen_width __attribute__((section(".rodata")));
 extern f32 gui_screen_height __attribute__((section(".rodata")));
+
+
 /* Draws the loader's picture over rectangle r once it is ready (state 2), with a drop shadow if
    flag 0x40 is set. Returns 0. */
 s32 image_widget_draw_loaded(ImageLoadedWidget *widget, f32 *rect) {
-    ImageLoaderView *loader = widget->f50;
+    ImageLoaderView *loader = widget->loader;
     s32 color;
-    if ((loader->f0 ^ 2) == 0) {
-        color = widget->f38;
+    if ((loader->unk_00 ^ 2) == 0) {
+        color = widget->color;
         if (gui_element_test_flags(widget, 0x40)) {
             f32 x1, y1, x0, y0, shadow_dx, shadow_dy, depth, w, h;
             s32 a, b, shadow_color;
             unsigned long tex0;
             ImagePicture *picture;
-            shadow_dx = widget->f20;
-            shadow_dy = widget->f24;
-            shadow_color = widget->f28;
-            picture = (ImagePicture *)((s32 (*)())*(s32 *)((u8 *)loader->vt4 + 0x18))(loader);
+            shadow_dx = widget->shadow_dx;
+            shadow_dy = widget->shadow_dy;
+            shadow_color = widget->shadow_color;
+            picture = (ImagePicture *)((s32 (*)())((ImageLoaderViewVt4 *)loader->vt4)->unk_18)(loader);
             x0 = rect[0] + shadow_dx;
             y0 = rect[1] + shadow_dy;
             x1 = rect[2] + shadow_dx;
             y1 = rect[3] + shadow_dy;
-            depth = widget->f2C;
-            a = picture->f8;
-            b = picture->fC;
+            depth = widget->depth;
+            a = picture->unk_08;
+            b = picture->unk_0C;
             w = x1 - x0;
             h = y1 - y0;
             tex0 = texture_queue_upload((s32)picture);
@@ -187,14 +178,14 @@ s32 image_widget_draw_loaded(ImageLoadedWidget *widget, f32 *rect) {
             s32 a, b;
             unsigned long tex0;
             ImagePicture *picture;
-            picture = (ImagePicture *)((s32 (*)())*(s32 *)((u8 *)loader->vt4 + 0x18))(loader);
+            picture = (ImagePicture *)((s32 (*)())((ImageLoaderViewVt4 *)loader->vt4)->unk_18)(loader);
             x0 = rect[0];
             y0 = rect[1];
             x1 = rect[2] - x0;
             y1 = rect[3] - y0;
-            depth = widget->f2C;
-            a = picture->f8;
-            b = picture->fC;
+            depth = widget->depth;
+            a = picture->unk_08;
+            b = picture->unk_0C;
             tex0 = texture_queue_upload((s32)picture);
             fx_screen_rect_textured_rotated((s32)(x0 * gui_screen_width), (s32)(y0 * gui_screen_height), (s32)(x1 * gui_screen_width), (s32)(y1 * gui_screen_height), 0, 0, a, b, depth, (unsigned long)(u32)color, tex0);
         }
@@ -204,7 +195,12 @@ s32 image_widget_draw_loaded(ImageLoadedWidget *widget, f32 *rect) {
 /* localdecomp:end func_003EF5E0 */
 
 /* localdecomp:start func_003EF7F8 */
-typedef struct { u32 c0, c1, c2, c3; } ImageCornerColors;
+typedef struct {
+    /* 0x00 */ u32 unk_00;
+    /* 0x04 */ u32 c1;
+    /* 0x08 */ u32 c2;
+    /* 0x0C */ u32 c3;
+} ImageCornerColors;
 typedef struct ImageWidgetVtable {
     u8 pad[0x20];
     void (*fill)(void *o, s32 a1, f32 *rect, s32 one);
@@ -213,7 +209,10 @@ typedef struct ImageLoaderVtable {
     u8 pad[8];
     void (*fade)(void *c, s32 v);
 } ImageLoaderVtable;
-typedef struct { s32 f0; ImageLoaderVtable *vt4; } ImageLoader;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ ImageLoaderVtable *vt4;
+} ImageLoader;
 typedef struct {
     u8 pad0[8];
     ImageWidgetVtable *vt;
@@ -224,13 +223,10 @@ typedef struct {
     u32 col0, col1, col2, col3;
     u16 count;
     u8 pad4A[2];
-    u8 max, t, state;
+    u8 max, max2, state;
     u8 pad4F;
     ImageLoader *child;
 } ImageWidget;
-extern f32 gui_screen_width;
-extern f32 gui_screen_height;
-extern s32 gui_element_test_flags(void *, s32);
 extern void gui_element_apply_rect_stub(void *, f32 *);
 extern s32 image_widget_draw_loaded();
 extern void image_widget_draw_sprite();
@@ -267,12 +263,12 @@ void image_widget_draw(ImageWidget *widget, s32 parent_rect)
            fading in. */
         switch (widget->state) {
         case 0:
-            widget->t = 0;
+            widget->max2 = 0;
             break;
         case 4:
-            widget->t = widget->t + 1;
-            if (widget->max < widget->t) {
-                widget->t = widget->max;
+            widget->max2 = widget->max2 + 1;
+            if (widget->max < widget->max2) {
+                widget->max2 = widget->max;
                 widget->state = 2;
             }
             goto fade;
@@ -280,8 +276,8 @@ void image_widget_draw(ImageWidget *widget, s32 parent_rect)
             widget->child->vt4->fade(widget->child, widget->count - 1);
             widget->state = 3;
         case 3:
-            widget->t = widget->max;
-            if ((widget->child->f0 ^ 2) == 0) {
+            widget->max2 = widget->max;
+            if ((widget->child->unk_00 ^ 2) == 0) {
                 widget->state = 1;
             }
             alpha3 = 0;
@@ -290,13 +286,13 @@ void image_widget_draw(ImageWidget *widget, s32 parent_rect)
             alpha0 = 0;
             break;
         case 1:
-            widget->t = widget->t - 1;
-            if (widget->t == 0) {
+            widget->max2 = widget->max2 - 1;
+            if (widget->max2 == 0) {
                 widget->state = 0;
-                widget->t = 0;
+                widget->max2 = 0;
             }
         fade:
-            fade_left = widget->max - widget->t;
+            fade_left = widget->max - widget->max2;
             alpha0 = (u8)((s32)(alpha0 * fade_left) / widget->max);
             alpha1 = (u8)((s32)(alpha1 * fade_left) / widget->max);
             alpha2 = (u8)((s32)(alpha2 * fade_left) / widget->max);
@@ -344,18 +340,23 @@ void image_widget_draw(ImageWidget *widget, s32 parent_rect)
 }
 /* localdecomp:end func_003EF7F8 */
 
-typedef struct { u8 b[16]; } B16_3EA648;
-typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } O_3EA648;
-extern s32 func_0011A264(void *, s32, s32);
+extern s32 mem_set(void *, s32, s32);
 /* localdecomp:start func_003EFBB0 */
-/* US draft of `image_widget_get_bounds` (rac3-uya-decomp func_003EA648, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: flags: the US matched it with `@ps2as` (a single-function override). */
+/* Not carried: flags: the US matched it with `@ps2as` (a single-function override). */
 
 
-typedef struct { u8 b[16]; } ImageRectCopy;
-typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } ImageWidgetPlacement;
-extern s32 func_0011A264(void *, s32, s32);
-extern s32 gui_element_test_flags(void *, s32);
+typedef struct {
+    /* 0x00 */ u8 b[16];
+} ImageRectCopy;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 height;
+    /* 0x20 */ f32 shadow_dx;
+    /* 0x24 */ f32 shadow_dy;
+} ImageWidgetPlacement;
 extern void gui_element_get_alignment_front(void *, s32 *, s32 *);
 /* Computes an image widget's rectangle inside parent_rect from its position, size and alignment,
    growing it to cover the drop shadow if flag 0x40 is set. */
@@ -389,19 +390,19 @@ void image_widget_get_bounds(ImageWidgetPlacement *widget, f32 *parent_rect, f32
             }
         }
     } while (0);
-    x = widget->f10;
+    x = widget->unk_10;
     x = (parent_rect[2] - parent_rect[0]) * x + parent_rect[0];
-    y = widget->f14;
+    y = widget->unk_14;
     y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
-    bounds[0] = (x - widget->f18 / divisor_x) + (anchor_x * widget->f18) / divisor_x;
-    height = widget->f1C;
+    bounds[0] = (x - widget->unk_18 / divisor_x) + (anchor_x * widget->unk_18) / divisor_x;
+    height = widget->height;
     bounds[1] = (y - height / divisor_y) + (anchor_y * height) / divisor_y;
-    bounds[2] = bounds[0] + widget->f18;
-    bounds[3] = bounds[1] + widget->f1C;
+    bounds[2] = bounds[0] + widget->unk_18;
+    bounds[3] = bounds[1] + widget->height;
     if (gui_element_test_flags(widget, 0x40)) {
-        shadow_dx = widget->f20;
-        shadow_dy = widget->f24;
-        func_0011A264(shadow_bounds, 0, 0x10);
+        shadow_dx = widget->shadow_dx;
+        shadow_dy = widget->shadow_dy;
+        mem_set(shadow_bounds, 0, 0x10);
         *(ImageRectCopy *)shadow_bounds = *(ImageRectCopy *)bounds;
         shadow_bounds[0] += shadow_dx;
         shadow_bounds[2] += shadow_dx;
@@ -418,18 +419,18 @@ void image_widget_get_bounds(ImageWidgetPlacement *widget, f32 *parent_rect, f32
 /* localdecomp:start func_003EFE10 */
 /* Updates an image widget: asks the loader for the current picture when the loader is in state 1
    or 8, then calls the widget's callback with arg1. Returns 0. */
-s32 image_widget_update(void *widget, s32 arg) {
+s32 image_widget_update(struct GuiSpriteElement *widget, s32 arg) {
     s32 (*callback)(s32);
     s32 loader_state;
-    void *loader;
+    struct GuiSpriteLoader *loader;
 
-    if ((*(u16 *)((u8 *)(widget) + 0x48)) != 0) {
-        loader = (*(void **)((u8 *)(widget) + 0x50));
-        if ((loader != 0) && ((loader_state = (*(s32 *)((u8 *)(loader) + 0)), ((loader_state ^ 1) == 0)) || ((loader_state ^ 8) == 0))) {
-            (*(s32 (**)(void *, s32))((u8 *)((*(void **)((u8 *)(loader) + 4))) + 8))(loader, (*(u16 *)((u8 *)(widget) + 0x48)) - 1);
+    if ((widget->image) != 0) {
+        loader = (widget->loader);
+        if ((loader != 0) && ((loader_state = (loader->loader_state), ((loader_state ^ 1) == 0)) || ((loader_state ^ 8) == 0))) {
+            (*(s32 (**)(void *, s32))((u8 *)((loader->methods)) + 8))(loader, (widget->image) - 1);
         }
     }
-    callback = (*(s32 (**)(s32))((u8 *)(widget) + 0x34));
+    callback = ((*(s32 (**)(s32))&widget->on_update));
     if (callback != 0) {
         callback(arg);
     }

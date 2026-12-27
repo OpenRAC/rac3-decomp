@@ -5,7 +5,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L01_00423AB8 */
 typedef struct {
@@ -15,33 +17,26 @@ typedef struct {
 } JointScaleEntry;
 
 typedef struct {
-    u8 b0;
-    u8 b1;
+    u8 unk_00;
+    u8 unk_01;
     u8 pad2[30];
-    f32 f20;
-    f32 f24;
-    f32 f28;
+    f32 scale;
+    f32 scale2;
+    f32 scale3;
     u8 pad2C[20];
 } CutsceneJointLayer;
 
 extern u8 cutscene_joint_scale_enabled;
-typedef struct {
-    u8 pad0[68];
-    s16 count;
-    u8 pad46[346];
-    u8 *list[1];
-} PlayingScene;
-
-extern PlayingScene playing_scene;
+extern CutscenePlayback playing_scene;
 extern CutsceneJointLayer cutscene_joint_layers[];
-extern void func_0011A264(void *buf, s32 c, s32 n);
-extern void joint_layer_hook(u8 *m, s32 arg, CutsceneJointLayer *e);
+extern void mem_set(void *buf, s32 c, s32 n);
+extern void joint_layer_hook(struct Moby *m, s32 arg, CutsceneJointLayer *e);
 
 /* With `cutscene_joint_scale_enabled` set, scales joints of the playing scene's mobys by class from a small table.
    The table is zeroed just before use, so as written nothing matches. */
 void cutscene_joint_scale_by_class(void) {
     JointScaleEntry entries[2];
-    u8 *moby;
+    struct Moby *moby;
     CutsceneJointLayer *layer;
     s32 i;
     s32 j;
@@ -51,26 +46,26 @@ void cutscene_joint_scale_by_class(void) {
     if (cutscene_joint_scale_enabled == 0) {
         return;
     }
-    func_0011A264(entries, 0, 8);
-    for (i = 0; i < playing_scene.count; i++) {
-        moby = playing_scene.list[i];
-        if (*(s32 *)(moby + 84) == 0) {
+    mem_set(entries, 0, 8);
+    for (i = 0; i < playing_scene.actor_count; i++) {
+        moby = playing_scene.actors[i];
+        if (moby->first_joint_layer == 0) {
             for (j = 0; entries[j].class_id != 0; j++) {
-                if (*(s16 *)(moby + 170) != entries[j].class_id) {
+                if (moby->oclass != entries[j].class_id) {
                     continue;
                 }
                 scale = entries[j].scale;
                 for (layer_index = 0; layer_index < 7; layer_index++) {
-                    if (cutscene_joint_layers[layer_index].b1 == 0) {
+                    if (cutscene_joint_layers[layer_index].unk_01 == 0) {
                         break;
                     }
                 }
                 if (layer_index < 7) {
                     layer = &cutscene_joint_layers[layer_index];
                     joint_layer_hook(moby, entries[j].point, layer);
-                    layer->f20 = scale;
-                    layer->f24 = scale;
-                    layer->f28 = scale;
+                    layer->scale = scale;
+                    layer->scale2 = scale;
+                    layer->scale3 = scale;
                 }
             }
         }
@@ -127,7 +122,7 @@ extern s32 playing_scene_frame[];
 extern void rand_seed_set(s32);
 
 /* Calls `rand_seed_set`(100) when the playing scene is on frame 1. */
-void func_L01_00423DF0(void) {
+void cutscene_seed_random_on_frame_1(void) {
     if (playing_scene_frame[0] == 1) {
         rand_seed_set(100);
     }

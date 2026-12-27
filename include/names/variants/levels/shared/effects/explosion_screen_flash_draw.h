@@ -20,6 +20,10 @@
 #define camera_transform_00312270 D_L01_001E2A40_00312270
 #undef camera_transform_003126C8
 #define camera_transform_003126C8 D_L01_001E2A40_003126C8
+#undef dread_blast_ring_small_draw_l01_00311D08
+#define dread_blast_ring_small_draw_l01_00311D08 func_L01_00312030_00311D08
+#undef allocate_owned_effect_particle_003126C8
+#define allocate_owned_effect_particle_003126C8 func_L01_00312DD8_003126C8
 #undef quad_ease_out
 #define quad_ease_out func_L01_004451A8_003126C8
 

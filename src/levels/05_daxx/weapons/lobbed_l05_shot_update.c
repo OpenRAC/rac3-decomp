@@ -5,6 +5,11 @@
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/05_daxx/weapons/lobbed_l05_shot_update.h"
+#include "pvars/daxx.h"
+#include "structs/daxx_records.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
+#include "structs/moby_types.h"
 
 /* localdecomp:start func_L05_003619F0 */
 #include "vu0.h"
@@ -74,7 +79,7 @@ extern void moby_list_coll_on(void);
 extern void moby_list_coll_off(void);
 extern s32 coll_line(void *, void *, s32, s32, s32);
 extern void draw_callback_add(void *, void *);
-extern void lobbed_shot_marker_draw(u8 *);
+extern void lobbed_shot_marker_draw(struct Moby *);
 extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void ball_damage_pushed(void *, void *, s32, f32, f32, f32, s32, s32, s32);
@@ -87,8 +92,8 @@ typedef struct {
     f32 t_per_frame;
     vu0_v4 end_point;
     vu0_v4 start_point;
-    vu0_v4 p30;
-    vu0_v4 p40;
+    vu0_v4 unk_30;
+    vu0_v4 unk_40;
     f32 spin;
     s32 burst_at_end;
     f32 damage;
@@ -97,32 +102,33 @@ typedef struct {
 /* Update of the lobbed shot (class 0x169C): it flies along a cubic curve to its end point,
    trailing smoke and testing for collisions. On a hit, or on arrival when it has a target or the
    burst flag, it explodes into embers and sprites, damages what is around it and is removed. */
-void lobbed_l05_shot_update(u8 *moby) {
+void lobbed_l05_shot_update(struct Moby *moby) {
     vu0_v4 point;
     vu0_v4 delta;
     vu0_v4 trail_point;
     vu0_v4 drift_axis; /* never written: retail reads its stack slot (sp+0x30) uninitialised too */
     vu0_v4 smoke_velocity;
     vu0_v4 random_dir;
-    LobbedShotVars *shot;
-    u8 *struck;
+    struct LobbedShotVars *shot;
+    struct Moby *struck;
     s32 owner;
     s32 hit;
     s32 i;
     s32 j;
 
-    shot = *(LobbedShotVars **)(moby + 0x68);
-    switch (moby[0x20]) {
+    shot = moby->pvar;
+    switch (moby->state) {
     case 0:
         moby_set_state((s32)moby, 1, -1);
         class_sound_play(0, 4, moby, 0x169C);
         break;
     case 1:
-        if (*(f32 *)(moby + 0x18) < 0.0f) {
+        if (moby->position.z < 0.0f) {
+            /* BUG: no return here: the removed shot goes on for the rest of the frame. */
             moby_remove(moby);
         }
         if (--shot->timer <= 0 && (shot->target != 0 || shot->burst_at_end == 1)) {
-            *(vu0_q *)&point = *(vu0_q *)&shot->end_point;
+            point = shot->end_point;
             vec_jitter(&point, 0.045f);
             if (shot->target != 0) {
                 moby_set_triggered(shot->target, 1);
@@ -130,32 +136,34 @@ void lobbed_l05_shot_update(u8 *moby) {
             moby_set_state((s32)moby, 2, -1);
             break;
         }
-        *(vu0_q *)&point = *(vu0_q *)(moby + 0x10);
-        vec_cubic(moby + 0x10, &shot->end_point, &shot->start_point, &shot->p30, &shot->p40,
+        point = moby->position;
+        vec_cubic(&moby->position, &shot->end_point, &shot->unk_20, &shot->unk_30, &shot->bow,
                           (f32)shot->timer * shot->t_per_frame);
-        vec_sub_ba(&delta, moby + 0x10, &point);
+        vec_sub_ba(&delta, &moby->position, &point);
         shot->spin = angle_add(shot->spin, lobbed_shot_marker_spin_speed * 0.017453292f * 0.020000001f);
-        *(f32 *)(moby + 0xF0) = angle_add(*(f32 *)(moby + 0xF0), lobbed_shot_roll_speed * 0.017453292f * 0.020000001f);
-        *(f32 *)(moby + 0xF8) = fast_atan2(delta.x, delta.y);
-        *(f32 *)(moby + 0xF4) = -fast_atan2(vec_distance_xy(&point, moby + 0x10), delta.z);
+        moby->rotation.x = angle_add(moby->rotation.x, lobbed_shot_roll_speed * 0.017453292f * 0.020000001f);
+        moby->rotation.z = fast_atan2(delta.x, delta.y);
+        moby->rotation.y = -fast_atan2(vec_distance_xy(&point, &moby->position), delta.z);
         *(vu0_q *)&random_dir = 0;
         random_dir.x = rand_range(-1.0f, 1.0f);
         random_dir.y = rand_range(-1.0f, 1.0f);
         random_dir.z = rand_range(-1.0f, 1.0f);
-        *(vu0_q *)&smoke_velocity = *(vu0_q *)&random_dir;
+        smoke_velocity = random_dir;
         vec_set_length(&smoke_velocity, &smoke_velocity, rand_range(0.1f, 0.2f) * 0.020000001f);
+        /* BUG: drift_axis is never set, so the trail goes in a direction that was left on the
+           stack. */
         vec_set_length(&trail_point, &drift_axis, -rand_range(0.002f, 0.020000001f));
         vec_add_ba(&smoke_velocity, &smoke_velocity, &trail_point);
         vec_set_length(&trail_point, &drift_axis, rand_range(0.0f, 1.0f) * vec_length(&delta));
-        vec_add_ab(&trail_point, &trail_point, moby + 0x10);
+        vec_add_ab(&trail_point, &trail_point, &moby->position);
         particle_spawn_smoke_puff(&trail_point, &smoke_velocity, 0x6F00AFFF, 0x100000FF, (rand_int(0x1C, 0x28) * 5 + 2) / 6, 0x28, rand_int(0x28, 0x46), 1);
         owner = shot->owner;
         moby_list_coll_on();
-        hit = coll_line(&point, moby + 0x10, 0, owner, 0);
+        hit = coll_line(&point, &moby->position, 0, owner, 0);
         if (hit != 0) {
             struck = coll_hit_moby;
-            if (struck != 0 && *(s16 *)(struck + 0xAA) == 0x186D && struck[0x20] != 2 && struck[0x20] != 5) {
-                struck[0x20] = 4;
+            if (struck != 0 && struck->oclass == 0x186D && struck->state != 2 && struck->state != 5) {
+                struck->state = 4;
             }
         }
         moby_list_coll_off();
@@ -171,26 +179,26 @@ void lobbed_l05_shot_update(u8 *moby) {
     case 2:
         /* State 2 is the explosion. */
         class_sound_play(1, 0, moby, 0x169C);
-        *(vu0_q *)&point = *(vu0_q *)(moby + 0x10);
+        point = moby->position;
         point.z += lobbed_shot_burst_height;
         particle_spawn_ember(&point, triple_beam_aim_offset_from, (lobbed_shot_flash_life * 5 + 2) / 6, lobbed_shot_particle_alpha, lobbed_shot_particle_color, 0,
                           lobbed_shot_flash_size * 210000.0f, lobbed_shot_flash_size * lobbed_shot_flash_growth, 0.0f,
                           lobbed_shot_ember_gravity * 0.00040000002f, 0.0f);
         for (i = 0; i < lobbed_shot_ember_count; i++) {
-            *(vu0_q *)&delta = *(vu0_q *)&point;
+            delta = point;
             vec_jitter(&delta, lobbed_shot_scatter_radius);
             dir_from_angles(&trail_point, lobbed_shot_ember_speed * 0.020000001f, rand_angle(), rand_range(lobbed_shot_min_pitch_turns * 3.1415927f, 3.1415927f));
             particle_spawn_ember(&delta, &trail_point, (lobbed_shot_particle_life * 5 + 2) / 6, lobbed_shot_particle_alpha, lobbed_shot_particle_color, rand_below(2) ? -1 : 1,
                               lobbed_shot_ember_size * 210000.0f, 0.0f, lobbed_shot_ember_drag, lobbed_shot_ember_gravity * 0.00040000002f, 0.0f);
         }
         for (j = 0; j < lobbed_shot_sprite_count; j++) {
-            *(vu0_q *)&delta = *(vu0_q *)&point;
+            delta = point;
             vec_jitter(&delta, lobbed_shot_scatter_radius);
             dir_from_angles(&trail_point, lobbed_shot_sprite_speed * 0.020000001f, rand_angle(), rand_range(lobbed_shot_min_pitch_turns * 3.1415927f, 3.1415927f));
             particle_spawn_sprite(&delta, &trail_point, (lobbed_shot_particle_life * 5 + 2) / 6, lobbed_shot_particle_color, rand_below(2) ? -1 : 1, lobbed_shot_particle_alpha, 0, lobbed_shot_sprite_size * 210000.0f,
                               lobbed_shot_sprite_size * 0.5f * 210000.0f, lobbed_shot_sprite_gravity * 0.00040000002f, 0);
         }
-        ball_damage_pushed(moby, moby + 0x10, 0x08000001, lobbed_shot_blast_radius, shot->damage, 1.0f, 0, 1, 0);
+        ball_damage_pushed(moby, &moby->position, 0x08000001, lobbed_shot_blast_radius, shot->damage, 1.0f, 0, 1, 0);
         moby_remove(moby);
         break;
     }
@@ -201,47 +209,45 @@ void lobbed_l05_shot_update(u8 *moby) {
 #include "vu0.h"
 __asm__(".extern D_L05_001DD9C0, 4");
 __asm__(".extern D_L05_001DD9D4, 4");
-typedef struct { u8 pad[0x32]; s16 f32; } M_362148;
 extern f32 lobbed_shot_scale;
 extern f32 lobbed_shot_curve_pull;
-extern u8 *moby_spawn(s32, s32);
-extern void moby_update_bounds(u8 *);
+extern struct Moby *moby_spawn(s32, s32);
+extern void moby_update_bounds(struct Moby *);
 extern void vec_scale(void *, void *, f32);
-extern void vec_set_length(void *, void *, f32);
 
 /* Spawns a lobbed shot from start to end that takes flight_frames frames, shaping the two
    control points of its curve from the horizontal and vertical offsets. Returns the new moby, or
    0. */
-u8 *lobbed_shot_spawn(u8 *owner, vu0_v4 *start, vu0_v4 *end, s32 target, s32 flight_frames, u8 burst_at_end, f32 damage) {
-    u8 *moby;
-    u8 *pvars;
+struct Moby *lobbed_shot_spawn(struct Moby *owner, vu0_v4 *start, vu0_v4 *end, s32 target, s32 flight_frames, u8 burst_at_end, f32 damage) {
+    struct Moby *moby;
+    struct LobbedShotSpawnVars *pvars;
     vu0_v4 offset;
     moby = moby_spawn(0x169C, 0x80);
     if (moby != 0) {
-        pvars = *(u8 **)(moby + 0x68);
-        moby[0x30] = 0xFF;
-        moby[0x20] = 0;
-        ((M_362148 *)moby)->f32 = 0xFF;
-        moby[0x31] = 1;
-        *(s32 *)(pvars + 4) = target;
-        *(s32 *)(pvars + 0) = (s32)owner;
-        *(vu0_q *)(moby + 0x10) = *(vu0_q *)start;
-        *(vu0_q *)(moby + 0xF0) = *(vu0_q *)(owner + 0xF0);
-        *(f32 *)(moby + 0x2C) = lobbed_shot_scale;
-        *(f32 *)(pvars + 0xC) = 1.0f / (f32)flight_frames;
-        *(s32 *)(pvars + 0x54) = burst_at_end;
-        *(f32 *)(pvars + 0x58) = damage;
-        *(s16 *)(pvars + 8) = flight_frames;
-        *(s32 *)(pvars + 0x50) = 0;
-        *(vu0_q *)(pvars + 0x20) = *(vu0_q *)start;
-        *(vu0_q *)(pvars + 0x10) = *(vu0_q *)end;
-        vec_sub_ba(&offset, pvars + 0x10, pvars + 0x20);
+        pvars = moby->pvar;
+        moby->update_dist = 0xFF;
+        moby->state = 0;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        pvars->target = target;
+        pvars->owner = (s32)owner;
+        moby->position = *start;
+        *(vu0_q *)&moby->rotation = *(vu0_q *)&owner->rotation;
+        moby->scale = lobbed_shot_scale;
+        pvars->unk_0C = 1.0f / (f32)flight_frames;
+        pvars->burst_at_end = burst_at_end;
+        pvars->damage = damage;
+        pvars->flight_frames = flight_frames;
+        pvars->unk_50 = 0;
+        pvars->unk_20 = *start;
+        *(vu0_q *)&pvars->unk_10 = *(vu0_q *)end;
+        vec_sub_ba(&offset, &pvars->unk_10, &pvars->unk_20);
         offset.z = 0;
         vec_scale(&offset, &offset, lobbed_shot_curve_pull);
-        vec_add_ba(pvars + 0x40, pvars + 0x20, &offset);
+        vec_add_ba(&pvars->unk_30[16], &pvars->unk_20, &offset);
         vec_set_length(&offset, &offset, -1.0f);
-        offset.z = *(f32 *)(pvars + 0x18) - *(f32 *)(pvars + 0x28);
-        vec_add_ab(pvars + 0x30, pvars + 0x10, &offset);
+        offset.z = pvars->unk_10.z - pvars->unk_20.z;
+        vec_add_ab(&pvars->unk_30[0], &pvars->unk_10, &offset);
         moby_update_bounds(moby);
     }
     return moby;
@@ -252,8 +258,8 @@ u8 *lobbed_shot_spawn(u8 *owner, vu0_v4 *start, vu0_v4 *end, s32 target, s32 fli
 typedef struct {
     vu0_v4 m[4];
     s32 c[4];
-    f32 x50, x54, x58, x5C, x60, x64, x68, x6C;
-    long x70, x78, x80, x88;
+    f32 unk_50, unk_54, unk_58, unk_5C, unk_60, unk_64, unk_68, unk_6C;
+    long unk_70, tex0, unk_80, unk_88;
 } CutscenePlaybackState;
 __asm__(".extern D_L05_001DD9CC, 4");
 __asm__(".extern D_L05_001DD9D8, 4");
@@ -270,10 +276,10 @@ extern void fx_quad_draw(void *, void *, s32);
 
 /* Draw callback of the lobbed shot: draws a spinning square around its end point, whose size is
    fixed and whose color blends as the shot gets closer. */
-void lobbed_shot_marker_draw(u8 *moby) {
+void lobbed_shot_marker_draw(struct Moby *moby) {
     CutscenePlaybackState quad;
     vu0_v4 matrix[4];
-    u8 *pvars;
+    struct LobbedShotVars *pvars;
     s32 i;
     f32 progress;
     f32 sin_spin;
@@ -282,31 +288,31 @@ void lobbed_shot_marker_draw(u8 *moby) {
     f32 x;
     f32 y;
 
-    pvars = *(u8 **)(moby + 0x68);
-    progress = 1.0f - (f32)*(s16 *)(pvars + 8) * *(f32 *)(pvars + 0xC);
+    pvars = moby->pvar;
+    progress = 1.0f - (f32)pvars->timer * pvars->t_per_frame;
     mat4_identity(matrix);
-    quad.x78 = fx_tex0(0x27);
-    quad.x80 = 0xFF9000000260L;
-    quad.x88 = 0x8000000048L;
-    quad.x70 = 0;
-    sin_spin = fast_cos(*(f32 *)(pvars + 0x50));
-    cos_spin = fast_sin(*(f32 *)(pvars + 0x50));
+    quad.tex0 = fx_tex0(0x27);
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_88 = 0x8000000048L;
+    quad.unk_70 = 0;
+    sin_spin = fast_cos(pvars->spin);
+    cos_spin = fast_sin(pvars->spin);
     for (i = 0; i < 4; i++) {
         blend = progress * 1.5f;
-        quad.x50 = 0.0f;
-        quad.x54 = 0.0f;
-        quad.x58 = 0.0f;
-        quad.x5C = 1.0f;
-        quad.x60 = 1.0f;
-        quad.x64 = 0.0f;
-        quad.x68 = 1.0f;
-        quad.x6C = 1.0f;
+        quad.unk_50 = 0.0f;
+        quad.unk_54 = 0.0f;
+        quad.unk_58 = 0.0f;
+        quad.unk_5C = 1.0f;
+        quad.unk_60 = 1.0f;
+        quad.unk_64 = 0.0f;
+        quad.unk_68 = 1.0f;
+        quad.unk_6C = 1.0f;
         if (blend > 1.0f) {
             blend = 1.0f;
         }
         quad.c[i] = colour_lerp(lobbed_shot_marker_color_from, lobbed_shot_marker_color_to, blend);
         x = -1.0f;
-        *(vu0_q *)&quad.m[i] = *(vu0_q *)(pvars + 0x10);
+        quad.m[i] = pvars->end_point;
         if ((i & 1) == 0) {
             x = 1.0f;
         }
@@ -327,77 +333,72 @@ extern f32 tether_link_length;
 extern f32 tether_link_gravity;
 extern f32 tether_link_stiffness_first;
 extern f32 tether_link_stiffness_second;
-void moby_links_init(void *);
-extern void vec_set_length(void *, void *, f32);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 vec_length(void *);
-extern f32 fast_atan2(f32, f32);
+void moby_links_init(struct Moby *);
 extern f32 angle_sub(f32, f32);
-extern f32 angle_add(f32, f32);
+
 
 /* Update of a moby placed between the two mobys linked in its pvars. Depending on the flag at
    pvars +0x10 it either rides on the second linked moby's source (or is pulled toward a fixed
    distance from both, sagging), turning toward the other one, or it copies the placement of
    whichever linked moby has class 0x16C7. */
-void tether_link_update(u8 *moby) {
+void tether_link_update(struct Moby *moby) {
     vu0_v4 offset_a;
     vu0_v4 offset_b;
     vu0_v4 step;
-    u8 *pvars;
-    u8 *linked;
+    struct DaxxRopeLinkVars *pvars;
+    struct DaxxRopeLinkLinked *linked;
     f32 horizontal;
     f32 angle;
 
     moby_links_init(moby);
-    pvars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] != 1) {
+    pvars = moby->pvar;
+    if (moby->state != 1) {
         return;
     }
-    if (pvars[0x10] == 0) {
-        linked = *(u8 **)(pvars + 8);
-        if ((*(u8 **)(linked + 0x68))[0x10] == 1) {
-            vec_set_length(&offset_a, linked + 0xC0, tether_link_length);
-            vec_add_ba(moby + 0x10, *(u8 **)(pvars + 8) + 0x10, &offset_a);
-            horizontal = vec_distance_xy(moby + 0x10, *(u8 **)(pvars + 0xC) + 0x10);
-            angle = fast_atan2(horizontal, *(f32 *)(*(u8 **)(pvars + 0xC) + 0x18) - *(f32 *)(moby + 0x18));
-            *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), angle_sub(-angle, *(f32 *)(moby + 0xF4)) * 0.1f);
-            angle = fast_atan2(*(f32 *)(*(u8 **)(pvars + 0xC) + 0x10) - *(f32 *)(moby + 0x10),
-                                *(f32 *)(*(u8 **)(pvars + 0xC) + 0x14) - *(f32 *)(moby + 0x14));
-            *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), angle_sub(angle, *(f32 *)(moby + 0xF8)) * 0.1f);
+    if (pvars->unk_10 == 0) {
+        linked = pvars->linked_8;
+        if ((*(u8 **)&linked->unk_00[104])[0x10] == 1) {
+            vec_set_length(&offset_a, &linked->unk_C0, tether_link_length);
+            vec_add_ba(&moby->position, (u8 *)pvars->linked_8 + 0x10, &offset_a);
+            horizontal = vec_distance_xy(&moby->position, (u8 *)pvars->linked_C + 0x10);
+            angle = fast_atan2(horizontal, ((struct Moby *)pvars->linked_C)->position.z - moby->position.z);
+            moby->rotation.y = angle_add(moby->rotation.y, angle_sub(-angle, moby->rotation.y) * 0.1f);
+            angle = fast_atan2(((struct Moby *)pvars->linked_C)->position.x - moby->position.x,
+                                ((struct Moby *)pvars->linked_C)->position.y - moby->position.y);
+            moby->rotation.z = angle_add(moby->rotation.z, angle_sub(angle, moby->rotation.z) * 0.1f);
         } else {
-            vec_sub_ba(&offset_a, *(u8 **)(pvars + 0xC) + 0x10, moby + 0x10);
+            vec_sub_ba(&offset_a, (u8 *)pvars->linked_C + 0x10, &moby->position);
             vec_set_length(&offset_a, &offset_a, (vec_length(&offset_a) - tether_link_length) * tether_link_stiffness_second);
-            vec_sub_ba(&offset_b, *(u8 **)(pvars + 8) + 0x10, moby + 0x10);
+            vec_sub_ba(&offset_b, (u8 *)pvars->linked_8 + 0x10, &moby->position);
             vec_set_length(&offset_b, &offset_b, (vec_length(&offset_b) - tether_link_length) * tether_link_stiffness_first);
             vec_add_ba(&step, &offset_a, &offset_b);
             step.z -= tether_link_gravity * 0.00040000002f;
-            vec_add_ab(moby + 0x10, moby + 0x10, &step);
-            horizontal = vec_distance_xy(moby + 0x10, *(u8 **)(pvars + 0xC) + 0x10);
-            angle = fast_atan2(horizontal, *(f32 *)(*(u8 **)(pvars + 0xC) + 0x18) - *(f32 *)(moby + 0x18));
-            *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), angle_sub(-angle, *(f32 *)(moby + 0xF4)) * 0.1f);
-            angle = fast_atan2(*(f32 *)(*(u8 **)(pvars + 0xC) + 0x10) - *(f32 *)(moby + 0x10),
-                                *(f32 *)(*(u8 **)(pvars + 0xC) + 0x14) - *(f32 *)(moby + 0x14));
-            *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), angle_sub(angle, *(f32 *)(moby + 0xF8)) * 0.1f);
+            vec_add_ab(&moby->position, &moby->position, &step);
+            horizontal = vec_distance_xy(&moby->position, (u8 *)pvars->linked_C + 0x10);
+            angle = fast_atan2(horizontal, ((struct Moby *)pvars->linked_C)->position.z - moby->position.z);
+            moby->rotation.y = angle_add(moby->rotation.y, angle_sub(-angle, moby->rotation.y) * 0.1f);
+            angle = fast_atan2(((struct Moby *)pvars->linked_C)->position.x - moby->position.x,
+                                ((struct Moby *)pvars->linked_C)->position.y - moby->position.y);
+            moby->rotation.z = angle_add(moby->rotation.z, angle_sub(angle, moby->rotation.z) * 0.1f);
         }
     } else {
-        linked = *(u8 **)(pvars + 0xC);
-        if (*(s16 *)(linked + 0xAA) == 0x16C7) {
-            vec_set_length(&offset_a, linked + 0xD0, tether_link_length);
-            vec_add_ba(moby + 0x10, *(u8 **)(pvars + 0xC) + 0x10, &offset_a);
-            *(vu0_q *)(moby + 0xF0) = *(vu0_q *)(*(u8 **)(pvars + 0xC) + 0xF0);
-            *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), 1.5707964f);
+        linked = pvars->linked_C;
+        if (linked->unk_AA == 0x16C7) {
+            vec_set_length(&offset_a, &linked->unk_D0, tether_link_length);
+            vec_add_ba(&moby->position, (u8 *)pvars->linked_C + 0x10, &offset_a);
+            moby->rotation = ((struct Moby *)pvars->linked_C)->rotation;
+            moby->rotation.y = angle_add(moby->rotation.y, 1.5707964f);
         }
-        if (*(s16 *)(*(u8 **)(pvars + 8) + 0xAA) == 0x16C7) {
-            *(vu0_q *)(moby + 0x10) = *(vu0_q *)(*(u8 **)(pvars + 8) + 0x10);
-            *(vu0_q *)(moby + 0xF0) = *(vu0_q *)(*(u8 **)(pvars + 8) + 0xF0);
-            *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), 1.5707964f);
+        if (((struct TetherLinkLinked8 *)pvars->linked_8)->unk_AA == 0x16C7) {
+            *(vu0_q *)&moby->position = ((DaxxRopeLinkVarsLinked8 *)pvars->linked_8)->unk_10;
+            *(vu0_q *)&moby->rotation = ((DaxxRopeLinkVarsLinked8 *)pvars->linked_8)->unk_F0;
+            moby->rotation.z = angle_add(moby->rotation.z, 1.5707964f);
         }
     }
 }
 /* localdecomp:end func_L05_003624B0 */
 
 /* localdecomp:start func_L05_003627A0 */
-extern void moby_set_state(s32, s32, s32);
 extern u8 *moby_array;
 extern u8 *moby_array_sda;
 __asm__(".extern D_L05_001DFB9C, 16");
@@ -405,21 +406,21 @@ __asm__(".extern D_001DFB9C_sda, 4");
 
 /* On the first frame, turns the two moby indices in the pvars into moby pointers at +8 and +0xC
    (0 for index -1) and moves to state 1. */
-void moby_links_init(void *moby) {
-    u8 *pvars;
+void moby_links_init(struct Moby *moby) {
+    struct DaxxRopeLinkVars *pvars;
     s32 index;
 
-    if (*(u8 *)((u8 *)moby + 0x20) == 0) {
-        pvars = *(u8 **)((u8 *)moby + 0x68);
-        index = *(s32 *)pvars;
-        *(s32 *)(pvars + 0x8) = 0;
-        *(s32 *)(pvars + 0xC) = 0;
+    if (moby->state == 0) {
+        pvars = moby->pvar;
+        index = pvars->unk_00;
+        pvars->linked_8 = 0;
+        pvars->linked_C = 0;
         if (index != -1) {
-            *(u8 **)(pvars + 0x8) = moby_array + (index << 8);
+            pvars->linked_8 = moby_array + (index << 8);
         }
-        index = *(s32 *)(pvars + 0x4);
+        index = pvars->unk_04;
         if (index != -1) {
-            *(u8 **)(pvars + 0xC) = moby_array_sda + (index << 8);
+            pvars->linked_C = moby_array_sda + (index << 8);
         }
         moby_set_state((s32) moby, 1, -1);
     }
@@ -434,14 +435,6 @@ typedef struct P_362810 {
     s32 sound_slot;
 } P_362810;
 
-typedef struct S_362810 {
-    char pad0[0x18];
-    f32 z;
-    char pad1[0x20 - 0x1C];
-    u8 state;
-    char pad2[0x68 - 0x21];
-    P_362810 *pvars;
-} S_362810;
 
 struct S_362968;
 void moby_rise_init(struct S_362968 *a0);
@@ -458,16 +451,16 @@ __asm__(".extern D_001DDA3C_sda, 4");
 
 /* Update of a rising moby: in state 2 it accelerates its height toward the goal while holding a
    looping sound, then stops the sound and moves to state 3. */
-void moby_rise_update(S_362810 *moby) {
+void moby_rise_update(struct Moby *moby) {
     P_362810 *pvars;
-    u8 *slot;
+    struct SoundSlot *slot;
     s32 sound;
     s32 state;
     f32 acceleration;
     f32 max_speed;
 
     moby_rise_init(moby);
-    pvars = moby->pvars;
+    pvars = moby->pvar;
     state = moby->state;
     if (state != 2) {
         if (state < 3) {
@@ -476,23 +469,23 @@ void moby_rise_update(S_362810 *moby) {
             }
         }
     } else {
-        if (moby->z < pvars->goal_z) {
+        if (moby->position.z < pvars->goal_z) {
             if (pvars->sound_slot == -1) {
                 pvars->sound_slot = moby_play_sound(0, 4, moby);
             } else {
-                slot = sound_slots_base + (pvars->sound_slot << 7);
-                if (*(void **) (slot + 0xDC) != moby || slot[0xD0] == 0) {
+                slot = (struct SoundSlot *)(sound_slots_base + (pvars->sound_slot << 7));
+                if (slot->owner != moby || slot->state == 0) {
                     pvars->sound_slot = moby_play_sound(0, 4, moby);
                 }
             }
             acceleration = D_001DDA38_sda * 1.44f;
             max_speed = D_001DDA3C_sda * 1.2f;
-            approach_eased(&moby->z, &pvars->z_speed, pvars->goal_z, acceleration, acceleration, max_speed);
+            approach_eased(&moby->position.z, &pvars->z_speed, pvars->goal_z, acceleration, acceleration, max_speed);
         } else {
             sound = pvars->sound_slot;
             if (sound != -1) {
-                slot = sound_slots_base + (sound << 7);
-                if (*(void **) (slot + 0xDC) == moby && slot[0xD0] != 0) {
+                slot = (struct SoundSlot *)(sound_slots_base + (sound << 7));
+                if (slot->owner == moby && slot->state != 0) {
                     sound_stop(sound);
                 }
             }

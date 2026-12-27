@@ -4,45 +4,10 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/options_screen_start.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 w12;
-} CollectionItemText;
-typedef struct OptionsImageLoaderVtable { u8 p0[12]; void (*f12)(void *); } OptionsImageLoaderVtable;
-typedef struct OptionsImageLoader { u8 p0[4]; OptionsImageLoaderVtable *vt; } OptionsImageLoader;
 typedef struct MissionImageLoader MissionImageLoader;
-typedef struct {
-    void *pad0[3];
-    void (*fn)(MissionImageLoader *);
-} MissionImageLoaderVtable;
-struct MissionImageLoader {
-    s32 pad0;
-    MissionImageLoaderVtable *vtbl;
-};
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6F30 - 0x4958];
-    u8 f6F30[1];
-} MissionDiscTableView;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    s32 w0;
-    void (*fn)(u32);
-    s32 w8;
-} OptionsScreenRow;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* declared by functions of L01_0048B738.c, which this file was cut from */
 extern char *text_get(s32 id);
@@ -75,22 +40,20 @@ extern u8 options_screen_elements[];
 extern void options_screen_images_load(void);
 extern void options_screen_create_elements(void *);
 extern void gui_title_fit_by_text_id(s32, s32, s32);
-extern s32 func_L01_0041A878(s32);
-extern s32 func_L01_00497C90(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern s32 gui_element_set_size(s32, f32, f32);
-extern s32 func_L01_005176C8(s32, s32);
+extern s32 text_get_l01(s32);
+extern s32 gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
+extern s32 gui_slot_assign(s32, s32);
 extern void options_screen_setup_list(void);
 extern void gui_l01_container_create(s32);
-extern s32 func_L01_00518B60(s32, s32, f32, f32, f32, f32, f32, f32);
-extern s32 func_L01_00518A28(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_L01_00516B90(s32, s32, s32);
-extern s32 gui_element_set_colour(s32, s32);
-extern s32 func_L01_005182C0(s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L01_005180C0(s32, s32, s32);
+extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
+extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
+extern s32 gui_container_add_six(s32, s32, s32, s32, s32, s32, s32);
+extern s32 gui_container_add_two(s32, s32, s32);
 extern void options_screen_place_sliders(void);
-extern s32 func_L01_00494160(s32);
-extern s32 func_L01_00517A80(s32, s32);
-extern s32 func_L01_00517B28(s32, s32, s32);
+extern s32 image_loader_get(s32);
+extern s32 gui_sprite_set_image_loader_by_id(s32, s32);
+extern s32 gui_sprite_set_fade_frames_by_id(s32, s32, s32);
 
 /* Start callback of the options screen: creates the image loader buffers and elements, the
    titled frame, the option list and the two slider bars with their knobs. */
@@ -104,31 +67,31 @@ void options_screen_start(void) {
     options_screen_images_load();
     options_screen_create_elements(options_screen_elements);
     gui_title_fit_by_text_id(0xCBD, (s32)&title_scale, (s32)&title_angle);
-    func_L01_00497C90(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008,
-                      func_L01_0041A878(0xCBD), 0xD0006, 0xFF, 0xD0007, 0xCD5, title_angle);
+    gui_frame_build(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008,
+                      text_get_l01(0xCBD), 0xD0006, 0xFF, 0xD0007, 0xCD5, title_angle);
     gui_element_set_size(0xD0005, title_scale, title_scale);
-    func_L01_005176C8(0x11, 0x1E0000);
+    gui_slot_assign(0x11, 0x1E0000);
     options_screen_setup_list();
     gui_l01_container_create(0x1E0006);
 
-    func_L01_00518B60(0x1E0009, 0x706EC8FF, options_screen_list_left_x + options_screen_label_column_width,
+    gui_outline_create(0x1E0009, 0x706EC8FF, options_screen_list_left_x + options_screen_label_column_width,
                       options_screen_menu_top_y + options_screen_row_spacing * 2.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
-    func_L01_00518B60(0x1E0008, 0x332299DE,
+    gui_outline_create(0x1E0008, 0x332299DE,
                       (options_screen_list_left_x + options_screen_label_column_width + options_screen_list_right_x) * 0.5f,
                       options_screen_menu_top_y + options_screen_row_spacing * 2.0f,
                       options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width), options_screen_slider_height, 0.004f, 0.005f);
-    func_L01_00518A28(0x1E0007, 0x332299DE, 0, options_screen_list_left_x + options_screen_label_column_width + 0.004f,
+    gui_sprite_create(0x1E0007, 0x332299DE, 0, options_screen_list_left_x + options_screen_label_column_width + 0.004f,
                       options_screen_menu_top_y + options_screen_row_spacing * 2.0f,
                       options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width) - 0.008f, options_screen_slider_height - 0.01f);
-    func_L01_00516B90(0x1E0007, 1, 3);
+    gui_element_set_flags_level(0x1E0007, 1, 3);
 
-    func_L01_00518B60(0x1E000C, 0x706EC8FF, options_screen_list_left_x + options_screen_label_column_width,
+    gui_outline_create(0x1E000C, 0x706EC8FF, options_screen_list_left_x + options_screen_label_column_width,
                       options_screen_menu_top_y + options_screen_row_spacing * 3.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
-    func_L01_00518B60(0x1E000B, 0x332299DE,
+    gui_outline_create(0x1E000B, 0x332299DE,
                       (options_screen_list_left_x + options_screen_label_column_width + options_screen_list_right_x) * 0.5f,
                       options_screen_menu_top_y + options_screen_row_spacing * 3.0f,
                       options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width), options_screen_slider_height, 0.004f, 0.005f);
-    func_L01_00518A28(0x1E000A, 0x332299DE, 0, options_screen_list_left_x + options_screen_label_column_width + 0.004f,
+    gui_sprite_create(0x1E000A, 0x332299DE, 0, options_screen_list_left_x + options_screen_label_column_width + 0.004f,
                       options_screen_menu_top_y + options_screen_row_spacing * 3.0f,
                       options_screen_list_right_x - (options_screen_list_left_x + options_screen_label_column_width) - 0.008f, options_screen_slider_height - 0.01f);
 
@@ -136,14 +99,14 @@ void options_screen_start(void) {
     gui_element_set_colour(0x1E0007, 0x60000000);
     gui_element_set_colour(0x1E000B, 0x331465B7);
     gui_element_set_colour(0x1E000A, 0x60000000);
-    func_L01_00516B90(0x1E000A, 1, 3);
-    func_L01_005182C0(0x1E0006, 0x1E0007, 0x1E0008, 0x1E000A, 0x1E0009, 0x1E000B, 0x1E000C);
-    func_L01_005180C0(0x1E0000, 0x1E0006, 0x1E000D);
+    gui_element_set_flags_level(0x1E000A, 1, 3);
+    gui_container_add_six(0x1E0006, 0x1E0007, 0x1E0008, 0x1E000A, 0x1E0009, 0x1E000B, 0x1E000C);
+    gui_container_add_two(0x1E0000, 0x1E0006, 0x1E000D);
     options_screen_place_sliders();
-    func_L01_00517A80(0x1E0003, func_L01_00494160(1));
+    gui_sprite_set_image_loader_by_id(0x1E0003, image_loader_get(1));
     gui_element_set_sprite(0x1E0003, 0);
     gui_element_set_visible(0x1E0003, 0);
-    func_L01_00517B28(0x1E0003, 1, 8);
+    gui_sprite_set_fade_frames_by_id(0x1E0003, 1, 8);
 }
 /* localdecomp:end func_L01_0048FBF0 */
 
@@ -184,8 +147,14 @@ extern void options_screen_refresh_rows(void);
 extern void display_position_adjust(s32, s32, s32);
 extern void gui_screen_set_stopped(void *);
 
-static inline s32 pad_axis(u8 *q, u32 neg, u32 pos) {
-    u32 w = *(u32 *)(q + 0x1C4);
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x1C4];
+    /* 0x1C4 */ u32 unk_1C4;
+} OptionsScreenStartData;
+
+
+static inline s32 pad_axis(OptionsScreenStartData *q, u32 neg, u32 pos) {
+    u32 w = q->unk_1C4;
     if (w & neg) {
         return -1;
     }
@@ -220,7 +189,7 @@ void options_screen_update(u8 *screen) {
                 format = options_screen_confirm_format;
                 text_before = text_get(0x511);
                 text_middle = text_get(0x512);
-                text_after = (char *)text_get(0x513);
+                text_after = text_get(0x513);
                 libc_sprintf(body, format, text_before, text_middle, options_screen_confirm_seconds_left, text_after);
                 popup_open(0, (s32)text_get(0x8E3), (s32)text_get(0x8DF), (s32)body, 0);
                 popup_set_buttons(0x20, 0x10);
@@ -281,7 +250,7 @@ void options_screen_update(u8 *screen) {
         }
         break;
     case 0:
-        buttons = *(u32 *)(hero_pad[0] + 0x1C4);
+        buttons = (u32)((struct Pad *)hero_pad[0])->menu_pressed;
         list_widget_update(list_widget_get(0), buttons);
         options_screen_selected_row = list_widget_selected_row(list_widget_get(0));
         options_screen_handle_input(screen, buttons);

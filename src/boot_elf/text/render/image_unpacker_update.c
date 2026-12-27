@@ -1,15 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/render/image_unpacker_update.h"
+#include "structs/boot_elf_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void wad_decompress(u8 *, u32);
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 void wad_decompress(u8 *, u32);
 /* --- end of declarations from other files --- */
 
@@ -21,23 +15,25 @@ s32 func_003B4A38(void) {
 /* localdecomp:end func_003B4A38 */
 
 /* localdecomp:start func_003B4A40 */
-/* Unpacks the job's source (+0xC) to its destination (+0x10) and sets state 2, or state 1 if
-   there is no source. Returns 1. */
-s32 image_unpacker_update(s32 *job) {
+/*
+ * Unpacks the job's source to its destination and sets state 2, or state 1 if there is no source.
+ * Returns 1.
+ */
+s32 image_unpacker_update(struct ImageUnpackerJob *job) {
     s32 state = 1;
-    if (job[3] != 0) {
-        if (job[4] != 0) {
-            wad_decompress((u8 *)job[3], job[4]);
+    if (job->unk_0C != 0) {
+        if (job->unk_10 != 0) {
+            wad_decompress((u8 *)job->unk_0C, job->unk_10);
         }
         state = 2;
     }
-    job[0] = state;
+    job->state = state;
     return 1;
 }
 /* localdecomp:end func_003B4A40 */
 
 /* localdecomp:start func_003B4A90 */
-/* Returns the job's destination (+0x10) if set, else its source (+0xC). */
+/* Returns the job's destination if set, else its source. */
 s32 image_unpacker_data(s32 *job) {
     if (job[4] != 0) {
         return job[4];
@@ -129,7 +125,7 @@ void menu_action_exec_program(void) {
 /* localdecomp:end func_003B4B08 */
 
 /* localdecomp:start func_003B4B28 */
-extern void func_003BBB68(s32);
+extern void level_name_flag_set(s32);
 extern void card_set_buffer(void *);
 extern void save_screen_set_mode(s32);
 extern s32 save_screen_gui_get(void);
@@ -140,7 +136,7 @@ extern u8 save_screen_buffer[];
 /* Menu action: opens the save slot screen in mode 2 with `save_screen_buffer` as the save buffer, and
    calls `gui_screen_stop` on the menu screen. */
 void main_menu_new_game(void) {
-    func_003BBB68(1);
+    level_name_flag_set(1);
     card_set_buffer(save_screen_buffer);
     save_screen_set_mode(2);
     gui_screen_queue_next(save_screen_gui_get());
@@ -149,16 +145,10 @@ void main_menu_new_game(void) {
 /* localdecomp:end func_003B4B28 */
 
 /* localdecomp:start func_003B4B78 */
-extern void func_003BBB68(s32);
-extern void save_screen_set_mode(s32);
-extern s32 save_screen_gui_get(void);
-extern s32 gui_screen_queue_next();
-extern void *main_menu_screen();
-extern void gui_screen_stop(void *p);
 /* Menu action: opens the save slot screen in mode 1 and calls `gui_screen_stop` on the menu screen. */
 void main_menu_load_game(void) {
     save_screen_set_mode(1);
-    func_003BBB68(1);
+    level_name_flag_set(1);
     gui_screen_queue_next(save_screen_gui_get());
     gui_screen_stop(main_menu_screen());
 }
@@ -166,9 +156,7 @@ void main_menu_load_game(void) {
 
 /* localdecomp:start func_003B4BC0 */
 extern s32 options_screen(void);
-extern s32 gui_screen_queue_next();
 extern void *main_menu_screen();   /* no prototype: `main_menu_screen_get_with_arg` passes an arg */
-extern void gui_screen_stop(void *p);
  
 /* Menu action: opens the screen returned by `options_screen` and calls `gui_screen_stop` on the menu
    screen. */

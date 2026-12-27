@@ -30,8 +30,8 @@
 #define nitro_charge_latest_00361FA8 D_L01_001E10F8_00361FA8
 #undef suck_ring_spacing
 #define suck_ring_spacing D_L01_001E1AE4_00362758
-#undef game_camera_c
-#define game_camera_c D_L01_001E2880_c
+#undef game_camera
+#define game_camera D_L01_001E2880_c
 #undef camera_position
 #define camera_position D_L01_001E29C0_00362758
 #undef camera_forward

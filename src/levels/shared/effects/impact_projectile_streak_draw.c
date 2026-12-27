@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/shared_effects_records.h"
 
 /* localdecomp:start func_L39_0053EB68 */
 #include "vu0.h"
@@ -72,10 +73,10 @@ typedef struct {
 
 /* from rac2-decomp's func_L16_003E7248 */
 void impact_projectile_streak_draw(u8 *unused, int ua, f32 uf, int ub, int uc, f32 ug, f32 uh, int ud,
-                       u8 *object) {
+                       struct ImpactProjectileStreakObject *object) {
     S_0053EB68 packet;
     vu0_v4 nearPoint, viewDelta, beamStep, farPoint, side;
-    f32 *state = *(f32 **)(object + 0x68);
+    f32 *state = object->unk_68;
     u8 *position;
     f32 *uv;
     s32 i;
@@ -106,7 +107,7 @@ void impact_projectile_streak_draw(u8 *unused, int ua, f32 uf, int ub, int uc, f
     }
 
     vec_set_length(&nearPoint, state, -0.17f);
-    position = object + 0x10;
+    position = object->unk_10;
     vec_add_ba(&nearPoint, position, &nearPoint);
     vec_sub_ba(&viewDelta, position, &view_camera_mp);
     vec_set_length(&beamStep, state, -4.0f);
@@ -121,8 +122,8 @@ void impact_projectile_streak_draw(u8 *unused, int ua, f32 uf, int ub, int uc, f
     packet.color[0] = packet.color[2];
     packet.color[1] = packet.color[3];
     packet.color[2] = packet.color[3] = 0x801010;
-    *(vu0_q *)&packet.v[0] = *(vu0_q *)&packet.v[2];
-    *(vu0_q *)&packet.v[1] = *(vu0_q *)&packet.v[3];
+    packet.v[0] = packet.v[2];
+    packet.v[1] = packet.v[3];
     vec_add_ba(&packet.v[2], &packet.v[2], &beamStep);
     vec_add_ab(&packet.v[3], &packet.v[3], &beamStep);
     fx_quad_draw(&packet, 0, 0);

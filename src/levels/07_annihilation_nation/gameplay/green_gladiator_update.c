@@ -5,36 +5,40 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/gameplay/green_gladiator_update.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/annihilation_nation_records.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* localdecomp:start func_L07_003A46C8 */
-extern void green_gladiator_init(u8 *);
-extern void green_gladiator_upkeep(u8 *);
+extern void green_gladiator_init(struct Moby *);
+extern void green_gladiator_upkeep(struct Moby *);
 extern void walker_step_in_place(void *);
 extern s32 timer_tick_short(void *);
 extern void green_gladiator_set_state(void *, s32);
-extern void walker_step_facing_point(u8 *, f32 *);
+extern void walker_step_facing_point(struct Moby *, f32 *);
 extern f32 dist2_xy(void *, void *);
 extern s32 enemy_knockback_update(void *, void *);
 extern s32 anim_frame_reached(void *, f32);
-extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void moby_remove(s32);
 extern void death_list_add(void *, s32, void *);
-extern void enemy_group_kill(u8 *);
+extern void enemy_group_kill(struct Moby *);
 extern s32 enemy_group_token_take(s32, void *);
-extern u8 green_gladiator_choose_weapon(u8 *);
-extern void green_gladiator_walk_to(void *, f32 *, f32);
+extern u8 green_gladiator_choose_weapon(struct Moby *);
+extern void green_gladiator_walk_to(struct Moby *, f32 *, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 fast_atan2(f32, f32);
 extern void walker_step_in_place_yaw(void *, f32);
-extern s32 green_gladiator_try_attack(u8 *);
-extern void green_gladiator_start_strafe(void *, u8);
-extern void arena_group_attack_order_release(u8 *);
-extern void green_gladiator_strafe(u8 *, u8);
+extern s32 green_gladiator_try_attack(struct Moby *);
+extern void green_gladiator_start_strafe(struct Moby *, u8);
+extern void arena_group_attack_order_release(struct Moby *);
+extern void green_gladiator_strafe(struct Moby *, u8);
 extern f32 angle_sub(f32, f32);
-extern s32 green_gladiator_side_clear(void *, s32);
+extern s32 green_gladiator_side_clear(struct Moby *, s32);
 extern f32 moby_anim_frame_number(void *);
-extern void green_gladiator_hit(void *);
-extern void green_gladiator_draw_trail(u8 *);
+extern void green_gladiator_hit(struct Moby *);
+extern void green_gladiator_draw_trail(struct Moby *);
 extern void draw_callback2_add(void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern s32 rand_below(s32);
@@ -44,81 +48,81 @@ __asm__(".extern D_L07_001DE348, 8");
 /* Update of the Green Gladiator (and its base class): initializes it, handles damage, then runs
    one frame of its state: entering, approaching, strafing round the target, either of two
    attacks, and keeping back while it has no attack token. */
-void green_gladiator_update(u8 *self) {
-    u8 *vars;
+void green_gladiator_update(struct Moby *self) {
+    struct GreenGladiatorVars *vars;
     s32 result;
 
-    if (self[0x20] == 0) green_gladiator_init(self);
+    if (self->state == 0) green_gladiator_init(self);
     green_gladiator_upkeep(self);
-    vars = *(u8 **)(self + 0x68);
-    switch (self[0x20]) {
+    vars = self->pvar;
+    switch (self->state) {
     case 1:
         break;
     case 2:
         walker_step_in_place(self);
-        if (timer_tick_short(vars + 0x27E)) green_gladiator_set_state(self, 3);
+        if (timer_tick_short(vars->unk_27E)) green_gladiator_set_state(self, 3);
         break;
     case 3:
         walker_step_in_place(self);
         green_gladiator_set_state(self, 4);
         break;
     case 4:
-        walker_step_facing_point(self, (f32 *)(*(u8 **)(vars + 0x270) + 0x10));
-        if (dist2_xy(*(u8 **)(vars + 0x270) + 0x10, self + 0x10) < 484.0f) {
-            vars[0x28E] = 1;
+        walker_step_facing_point(self, (f32 *)((u8 *)vars->controller + 0x10));
+        if (dist2_xy((u8 *)vars->controller + 0x10, &self->position) < 484.0f) {
+            vars->unk_28E = 1;
             green_gladiator_set_state(self, 6);
         }
         break;
     case 5:
         walker_step_in_place(self);
-        result = enemy_knockback_update(self, vars + 0x70);
-        if (self[0x42] == 0x13 && anim_frame_reached(self, 5.0f)) {
-            if (*(s32 *)(vars + 0x494)) {
-                func_L01_00451FE0(*(void **)(vars + 0x494), 1, vars + 0xF0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
+        result = enemy_knockback_update(self, &vars->reaction);
+        if (self->prev_seq == 0x13 && anim_frame_reached(self, 5.0f)) {
+            if (vars->item_in_hand) {
+                crate_debris_spawn((void *)vars->item_in_hand, 1, &vars->reaction.velocity, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
                                   -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-                moby_remove(*(s32 *)(vars + 0x494));
-                *(s32 *)(vars + 0x494) = 0;
-                *(s32 *)(vars + 0x260) = 0;
+                moby_remove(vars->item_in_hand);
+                vars->item_in_hand = 0;
+                vars->unk_260 = 0;
             }
         }
         if (result & 1) {
             death_list_add(self, 0, enemy_group_kill);
         } else if (result & 2) {
-            if (vars[0x28E]) green_gladiator_set_state(self, 6);
+            if (vars->unk_28E) green_gladiator_set_state(self, 6);
             else green_gladiator_set_state(self, 4);
         }
         break;
     case 6: {
         f32 f;
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self) == 0) {
+        if (enemy_group_token_take(vars->controller, self) == 0) {
             green_gladiator_set_state(self, 0x12);
         } else {
-            vars[0x4A5] = green_gladiator_choose_weapon(self);
-            f = green_gladiator_attack_distance[vars[0x4A5]] + 5.0f;
-            if (dist2_xy(self + 0x10, vars + 0x130) < f * f) green_gladiator_set_state(self, 8);
+            vars->unk_4A5 = green_gladiator_choose_weapon(self);
+            f = green_gladiator_attack_distance[vars->unk_4A5] + 5.0f;
+            if (dist2_xy(&self->position, &vars->target) < f * f) green_gladiator_set_state(self, 8);
             else green_gladiator_set_state(self, 7);
         }
         break;
     }
     case 7: {
         f32 f;
-        green_gladiator_walk_to(self, (f32 *)(vars + 0x130), green_gladiator_attack_distance[vars[0x4A5]] + 1.5f);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self) == 0) {
+        green_gladiator_walk_to(self, &vars->target.x, green_gladiator_attack_distance[vars->unk_4A5] + 1.5f);
+        if (enemy_group_token_take(vars->controller, self) == 0) {
             green_gladiator_set_state(self, 6);
         } else {
-            f = green_gladiator_attack_distance[vars[0x4A5]] + 2.0f;
-            if (dist2_xy(self + 0x10, vars + 0x130) < f * f) green_gladiator_set_state(self, 8);
+            f = green_gladiator_attack_distance[vars->unk_4A5] + 2.0f;
+            if (dist2_xy(&self->position, &vars->target) < f * f) green_gladiator_set_state(self, 8);
         }
         break;
     }
     case 8: {
         f32 d, f;
-        green_gladiator_walk_to(self, (f32 *)(vars + 0x130), green_gladiator_attack_distance[vars[0x4A5]]);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self) == 0) {
+        green_gladiator_walk_to(self, &vars->target.x, green_gladiator_attack_distance[vars->unk_4A5]);
+        if (enemy_group_token_take(vars->controller, self) == 0) {
             green_gladiator_set_state(self, 6);
         } else {
-            d = vec_distance_xy(self + 0x10, vars + 0x130);
-            f = green_gladiator_attack_distance[vars[0x4A5]];
+            d = vec_distance_xy(&self->position, &vars->target);
+            f = green_gladiator_attack_distance[vars->unk_4A5];
             if (f + 5.0f < d) green_gladiator_set_state(self, 7);
             else if (d < f + 1.0f) green_gladiator_set_state(self, 9);
         }
@@ -126,15 +130,15 @@ void green_gladiator_update(u8 *self) {
     }
     case 9: {
         f32 d, f;
-        f = fast_atan2(*(f32 *)(vars + 0x130) - *(f32 *)(self + 0x10),
-                          *(f32 *)(vars + 0x134) - *(f32 *)(self + 0x14));
+        f = fast_atan2(vars->target.x - self->position.x,
+                          vars->target.y - self->position.y);
         walker_step_in_place_yaw(self, f);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self)) {
-            d = vec_distance_xy(self + 0x10, vars + 0x130);
-            if (green_gladiator_attack_distance[vars[0x4A5]] + 1.5f < d) {
+        if (enemy_group_token_take(vars->controller, self)) {
+            d = vec_distance_xy(&self->position, &vars->target);
+            if (green_gladiator_attack_distance[vars->unk_4A5] + 1.5f < d) {
                 arena_group_attack_order_release(self);
                 green_gladiator_set_state(self, 8);
-            } else if (!green_gladiator_try_attack(self) && timer_tick_short(vars + 0x492)) {
+            } else if (!green_gladiator_try_attack(self) && timer_tick_short(&vars->timer)) {
                 green_gladiator_start_strafe(self, 10);
             }
         } else {
@@ -146,13 +150,13 @@ void green_gladiator_update(u8 *self) {
     case 10: {
         f32 d;
         green_gladiator_strafe(self, 0);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self)) {
-            d = vec_distance_xy(self + 0x10, vars + 0x130);
-            if (green_gladiator_attack_distance[vars[0x4A5]] + 2.0f < d) {
+        if (enemy_group_token_take(vars->controller, self)) {
+            d = vec_distance_xy(&self->position, &vars->target);
+            if (green_gladiator_attack_distance[vars->unk_4A5] + 2.0f < d) {
                 arena_group_attack_order_release(self);
                 green_gladiator_set_state(self, 8);
-            } else if (!green_gladiator_try_attack(self) && (self[0x60] & 2)) {
-                if (0.2617994f < angle_sub(*(f32 *)(vars + 0x284), *(f32 *)(vars + 0x280))) {
+            } else if (!green_gladiator_try_attack(self) && (self->anim_flags & 2)) {
+                if (0.2617994f < angle_sub(vars->angle2, vars->angle)) {
                     green_gladiator_set_state(self, 9);
                 } else if (green_gladiator_side_clear(self, 0) == 0) {
                     green_gladiator_set_state(self, 9);
@@ -167,13 +171,13 @@ void green_gladiator_update(u8 *self) {
     case 11: {
         f32 d;
         green_gladiator_strafe(self, 1);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self)) {
-            d = vec_distance_xy(self + 0x10, vars + 0x130);
-            if (green_gladiator_attack_distance[vars[0x4A5]] + 2.0f < d) {
+        if (enemy_group_token_take(vars->controller, self)) {
+            d = vec_distance_xy(&self->position, &vars->target);
+            if (green_gladiator_attack_distance[vars->unk_4A5] + 2.0f < d) {
                 arena_group_attack_order_release(self);
                 green_gladiator_set_state(self, 8);
-            } else if (!green_gladiator_try_attack(self) && (self[0x60] & 2)) {
-                if (0.2617994f < angle_sub(*(f32 *)(vars + 0x280), *(f32 *)(vars + 0x284))) {
+            } else if (!green_gladiator_try_attack(self) && (self->anim_flags & 2)) {
+                if (0.2617994f < angle_sub(vars->angle, vars->angle2)) {
                     green_gladiator_set_state(self, 9);
                 } else if (green_gladiator_side_clear(self, 1) == 0) {
                     green_gladiator_set_state(self, 9);
@@ -186,22 +190,22 @@ void green_gladiator_update(u8 *self) {
         break;
     }
     case 12:
-        if (self[0x60] & 2) green_gladiator_set_state(self, 13);
+        if (self->anim_flags & 2) green_gladiator_set_state(self, 13);
         break;
     case 13:
-        if (timer_tick_short(vars + 0x492)) green_gladiator_set_state(self, 14);
+        if (timer_tick_short(&vars->timer)) green_gladiator_set_state(self, 14);
         break;
     case 14:
-        if (self[0x60] & 2) {
+        if (self->anim_flags & 2) {
             arena_group_attack_order_release(self);
             green_gladiator_set_state(self, 6);
         }
         break;
     case 15:
-        if (self[0x60] & 2) green_gladiator_set_state(self, 16);
+        if (self->anim_flags & 2) green_gladiator_set_state(self, 16);
         break;
     case 16:
-        if (timer_tick_short(vars + 0x492)) green_gladiator_set_state(self, 17);
+        if (timer_tick_short(&vars->timer)) green_gladiator_set_state(self, 17);
         break;
     case 17: {
         f32 f;
@@ -210,7 +214,7 @@ void green_gladiator_update(u8 *self) {
             green_gladiator_hit(self);
             draw_callback2_add(green_gladiator_draw_trail, self);
         }
-        if (self[0x60] & 2) {
+        if (self->anim_flags & 2) {
             arena_group_attack_order_release(self);
             green_gladiator_set_state(self, 6);
         }
@@ -218,12 +222,12 @@ void green_gladiator_update(u8 *self) {
     }
     case 18: {
         f32 d, f;
-        green_gladiator_walk_to(self, (f32 *)(vars + 0x130), *(f32 *)(vars + 0x49C) + -0.5f);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self)) {
+        green_gladiator_walk_to(self, &vars->target.x, vars->unk_49C + -0.5f);
+        if (enemy_group_token_take(vars->controller, self)) {
             green_gladiator_set_state(self, 6);
         } else {
-            d = vec_distance_squared(self + 0x10, vars + 0x130);
-            f = *(f32 *)(vars + 0x49C);
+            d = vec_distance_squared(&self->position, &vars->target);
+            f = vars->unk_49C;
             if (d < f * f) {
                 green_gladiator_start_strafe(self, 0x14);
             } else if ((f + f) * (f + f) < d && !rand_below(0xF0)) {
@@ -234,12 +238,12 @@ void green_gladiator_update(u8 *self) {
     }
     case 19: {
         f32 d, f;
-        green_gladiator_walk_to(self, (f32 *)(vars + 0x130), *(f32 *)(vars + 0x49C) + -0.5f);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self)) {
+        green_gladiator_walk_to(self, &vars->target.x, vars->unk_49C + -0.5f);
+        if (enemy_group_token_take(vars->controller, self)) {
             green_gladiator_set_state(self, 6);
         } else {
-            d = vec_distance_squared(self + 0x10, vars + 0x130);
-            f = *(f32 *)(vars + 0x49C);
+            d = vec_distance_squared(&self->position, &vars->target);
+            f = vars->unk_49C;
             if (d < f * f) {
                 green_gladiator_start_strafe(self, 0x14);
             } else if (d < (f * 1.3f) * (f * 1.3f) && !rand_below(0xF0)) {
@@ -251,14 +255,14 @@ void green_gladiator_update(u8 *self) {
     case 20: {
         f32 d, f;
         green_gladiator_strafe(self, 0);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self)) {
+        if (enemy_group_token_take(vars->controller, self)) {
             green_gladiator_set_state(self, 6);
-        } else if (self[0x60] & 2) {
-            d = dist2_xy(self + 0x10, vars + 0x130);
-            f = *(f32 *)(vars + 0x49C) + 2.0f;
+        } else if (self->anim_flags & 2) {
+            d = dist2_xy(&self->position, &vars->target);
+            f = vars->unk_49C + 2.0f;
             if (f * f < d) {
                 green_gladiator_set_state(self, 0x12);
-            } else if (*(f32 *)(vars + 0x4A0) < 0.4363323152065277f) {
+            } else if (vars->out_left < 0.4363323152065277f) {
                 green_gladiator_set_state(self, 0x15);
             }
         }
@@ -267,14 +271,14 @@ void green_gladiator_update(u8 *self) {
     case 21: {
         f32 d, f;
         green_gladiator_strafe(self, 1);
-        if (enemy_group_token_take(*(s32 *)(vars + 0x270), self)) {
+        if (enemy_group_token_take(vars->controller, self)) {
             green_gladiator_set_state(self, 6);
-        } else if (self[0x60] & 2) {
-            d = dist2_xy(self + 0x10, vars + 0x130);
-            f = *(f32 *)(vars + 0x49C) + 2.0f;
+        } else if (self->anim_flags & 2) {
+            d = dist2_xy(&self->position, &vars->target);
+            f = vars->unk_49C + 2.0f;
             if (f * f < d) {
                 green_gladiator_set_state(self, 0x12);
-            } else if (*(f32 *)(vars + 0x4A0) < 0.4363323152065277f) {
+            } else if (vars->out_left < 0.4363323152065277f) {
                 green_gladiator_set_state(self, 0x14);
             }
         }
@@ -290,53 +294,53 @@ extern s32 arena_get_mode(void);
 extern f32 annihilation_mode_scale(s32);
 extern void moby_class_change(void *, s32, s32);
 extern void walker_set_params(void *, f32, f32, f32, f32);
-extern void green_gladiator_spawn(void *);
-extern void green_gladiator_activate(void *);
+extern void green_gladiator_spawn(struct Moby *);
+extern void green_gladiator_activate(struct Moby *);
 
 /* Sets up the gladiator's pvars: scales health and damages by the arena mode's multiplier,
    switches to class 0x1D8C in modes 1 and 3, sets movement limits and callbacks, then resets it. */
-void green_gladiator_init(u8 *self) {
-    u8 *vars = *(u8 **)(self + 0x68);
+void green_gladiator_init(struct Moby *self) {
+    struct GreenGladiatorVars *vars = self->pvar;
     s32 arena_mode = arena_get_mode();
-    u8 *block = vars + 0x30;
+    struct GreenGladiatorRecord2 *block = &vars->damage;
     f32 scale = annihilation_mode_scale(arena_mode);
-    *(s16 *)(block + 4) = *(s16 *)(vars + 0x34) * scale;
-    *(f32 *)(vars + 0x30) = *(s16 *)(block + 4);
-    block[0x14] = vars[0x44] * scale;
-    block[0x15] = vars[0x45] * scale;
-    block[0x16] = vars[0x46] * scale;
+    block->health = vars->damage.max_health * scale;
+    vars->damage.health = block->health;
+    block->unk_14 = vars->damage.damage * scale;
+    block->unk_15 = vars->damage.damage2 * scale;
+    block->unk_16 = vars->damage.unk_16 * scale;
     if (arena_mode == 1 || arena_mode == 3) moby_class_change(self, 0x1D8C, 0x195E);
-    block[0x28] = 20;
-    block[0x2A] = 14;
-    *(f32 *)(block + 0x10) = 1.25f;
-    block[0xF] = 0;
-    block[9] = 1;
-    vars[0x80] = 5;
-    vars[0x240] = 0xB0;
-    vars[0x241] = 0x50;
-    vars[0x242] = 0x80;
-    vars[0x244] = vars[0x243] = 0xE0;
-    vars[0xB8] = 255;
-    *(f32 *)(vars + 0x120) = 1.0f;
-    *(s32 *)(vars + 0x124) |= 1;
-    *(f32 *)(vars + 0x150) = 0.65f;
-    *(f32 *)(vars + 0xA4) = *(f32 *)(vars + 0xA0) = 0.5f;
-    *(f32 *)(vars + 0x154) = *(f32 *)(vars + 0xAC) = 0.15f;
-    *(f32 *)(vars + 0x15C) = *(f32 *)(vars + 0x158) = 0.5f;
-    *(f32 *)(vars + 0x160) = 3.1415927f;
-    *(f32 *)(vars + 0x180) = 0.7853982f;
-    *(f32 *)(vars + 0x17C) = 0.003920000046491623f;
-    *(f32 *)(vars + 0x184) = 0.2f;
+    block->unk_28 = 20;
+    block->unk_2A = 14;
+    block->unk_10 = 1.25f;
+    block->unk_0F = 0;
+    block->unk_09 = 1;
+    vars->reaction.state = 5;
+    vars->unk_240 = 0xB0;
+    vars->unk_241 = 0x50;
+    vars->unk_242 = 0x80;
+    vars->unk_244 = vars->unk_243 = 0xE0;
+    vars->reaction.behavior = 255;
+    vars->reaction.ground_snap = 1.0f;
+    vars->reaction.unk_B4 |= 1;
+    vars->unk_150 = 0.65f;
+    vars->reaction.probe_offset = vars->reaction.probe_range = 0.5f;
+    vars->unk_154 = vars->reaction.repel = 0.15f;
+    vars->unk_15C = vars->unk_158 = 0.5f;
+    vars->unk_160 = 3.1415927f;
+    vars->unk_180 = 0.7853982f;
+    vars->unk_17C = 0.003920000046491623f;
+    vars->unk_184 = 0.2f;
     walker_set_params(self, 0.002f, 0.04400000348687172f, 0.005026548635214567f, 0.12566371262073517f);
-    vars[0x28D] = 5;
-    *(s32 *)(vars + 0x498) = 0;
-    *(s32 *)(vars + 0x264) = 0;
-    *(s32 *)(vars + 0x494) = 0;
-    *(void **)(vars + 0x274) = green_gladiator_activate;
-    *(void **)(vars + 0x278) = green_gladiator_spawn;
-    *(s16 *)(vars + 0x27C) = -1;
-    vars[0x28F] = 7;
-    *(s32 *)(vars + 0x260) = 0;
+    vars->unk_28D = 5;
+    vars->rope = 0;
+    vars->unk_264 = 0;
+    vars->item_in_hand = 0;
+    vars->unk_274 = green_gladiator_activate;
+    vars->unk_278 = green_gladiator_spawn;
+    vars->unk_27C = -1;
+    vars->unk_28F = 7;
+    vars->unk_260 = 0;
     green_gladiator_spawn(self);
 }
 /* localdecomp:end func_L07_003A5078 */
@@ -346,64 +350,64 @@ void green_gladiator_init(u8 *self) {
 extern u8 annihilation_camera[];
 /* Per-frame upkeep of the gladiator: takes hits, dies if flagged, keeps its held item attached,
    aims a body joint at its target and damages whatever touches its body. */
-void green_gladiator_upkeep(u8 *self) {
-    extern s32 func_L01_00452FB0(u8 *, u8 *, s32, s32, s32);
+void green_gladiator_upkeep(struct Moby *self) {
+    extern s32 enemy_take_hit(struct Moby *, u8 *, s32, s32, s32);
     extern void arena_record_damage(s32, f32, f32);
-    extern void arena_group_attack_order_release(u8 *);
+    extern void arena_group_attack_order_release(struct Moby *);
     extern void rope_set_state(s32, s32);
-    extern void damage_queue_add(u8 *, u8 *, s32, void *, void *, f32);
-    extern void enemy_group_kill(u8 *);
-    extern void arena_enemy_targeting_update(u8 *);
-    extern void moby_attach_to_joint(u8 *, s32, s32, s32);
-    extern void moby_point_position(u8 *, s32, void *);
+    extern void damage_queue_add(struct Moby *, struct Moby *, s32, void *, void *, f32);
+    extern void enemy_group_kill(struct Moby *);
+    extern void arena_enemy_targeting_update(struct Moby *);
+    extern void moby_attach_to_joint(struct Moby *, s32, s32, s32);
+    extern void moby_point_position(struct Moby *, s32, void *);
     extern f32 fast_atan2(f32, f32);
     extern f32 angle_sub(f32, f32);
     extern f32 vec_distance_xy(void *, void *);
-    extern void joint_layer_drive(u8 *, u8 *, s32, f32, f32);
-    extern void joint_layer_scale_by_flag(u8 *, s32, u8 *, f32);
+    extern void joint_layer_drive(struct Moby *, u8 *, s32, f32, f32);
+    extern void joint_layer_scale_by_flag(struct Moby *, s32, u8 *, f32);
     extern f32 vec_distance_squared(void *, void *);
-    extern void moby_ground_probe(u8 *);
-    extern void ball_damage_pushed(u8 *, u8 *, s32, f32, f32, f32, s32, s32, s32);
+    extern void moby_ground_probe(struct Moby *);
+    extern void ball_damage_pushed(struct Moby *, u8 *, s32, f32, f32, f32, s32, s32, s32);
     vu0_v4 point;
-    u8 *vars = *(u8 **)(self + 0x68);
+    struct GreenGladiatorVars *vars = self->pvar;
     f32 old_health;
     f32 yaw_to_target;
-    if (self[0x20] == 1) return;
-    old_health = *(f32 *)(vars + 0x30);
-    if (func_L01_00452FB0(self, vars + 0x70, 0, 0, 0)) {
-        arena_record_damage(*(s32 *)(vars + 0x270), old_health, *(f32 *)(vars + 0x30));
+    if (self->state == 1) return;
+    old_health = vars->damage.health;
+    if (enemy_take_hit(self, &vars->reaction, 0, 0, 0)) {
+        arena_record_damage(vars->controller, old_health, vars->damage.health);
         arena_group_attack_order_release(self);
-        *(s32 *)(vars + 0x188) &= ~0x10;
-        if (*(s32 *)(vars + 0x498)) rope_set_state(*(s32 *)(vars + 0x498), 0);
+        vars->unk_188 &= ~0x10;
+        if (vars->rope) rope_set_state(vars->rope, 0);
     }
-    if (*(s32 *)(vars + 0x228) == 1) {
+    if (vars->unk_228 == 1) {
         qzero(&point);
-        damage_queue_add(self, self, 0x10000, &point, &point, *(s16 *)(vars + 0x34));
-    } else if (vars[0x5E] || vars[0x60] || vars[0x3E] == 2) {
+        damage_queue_add(self, self, 0x10000, &point, &point, vars->damage.max_health);
+    } else if (vars->damage.unk_2E || vars->damage.unk_30 || vars->damage.life_state == 2) {
         enemy_group_kill(self);
         return;
     }
     arena_enemy_targeting_update(self);
-    if (*(s32 *)(vars + 0x494)) moby_attach_to_joint(self, *(s32 *)(vars + 0x494), 0, 0);
-    if (*(s16 *)(vars + 0x144) == 1) {
+    if (vars->item_in_hand) moby_attach_to_joint(self, vars->item_in_hand, 0, 0);
+    if (vars->unk_144 == 1) {
         moby_point_position(self, 2, &point);
-        yaw_to_target = fast_atan2(*(f32 *)(*(u8 **)(vars + 0x140) + 0x10) - point.x,
-                             *(f32 *)(*(u8 **)(vars + 0x140) + 0x14) - point.y);
-        *(f32 *)(vars + 0x2F8) = angle_sub(yaw_to_target, *(f32 *)(self + 0xF8));
-        if (*(f32 *)(vars + 0x2F8) > 0.5235987901687622f) *(f32 *)(vars + 0x2F8) = 0.5235987901687622f;
-        else if (*(f32 *)(vars + 0x2F8) < -0.5235987901687622f) *(f32 *)(vars + 0x2F8) = -0.5235987901687622f;
-        yaw_to_target = vec_distance_xy(&point, *(u8 **)(vars + 0x140) + 0x10);
-        *(f32 *)(vars + 0x2F4) = -fast_atan2(yaw_to_target, *(f32 *)(*(u8 **)(vars + 0x140) + 0x18) - point.z);
-        if (*(f32 *)(vars + 0x2F4) > 0.4363323152065277f) *(f32 *)(vars + 0x2F4) = 0.4363323152065277f;
-        else if (*(f32 *)(vars + 0x2F4) < -0.4363323152065277f) *(f32 *)(vars + 0x2F4) = -0.4363323152065277f;
+        yaw_to_target = fast_atan2(((struct GreenGladiatorUpkeepRecord *)vars->unk_140)->unk_10 - point.x,
+                             ((struct GreenGladiatorUpkeepRecord *)vars->unk_140)->unk_14 - point.y);
+        vars->layer.target.z = angle_sub(yaw_to_target, self->rotation.z);
+        if (vars->layer.target.z > 0.5235987901687622f) vars->layer.target.z = 0.5235987901687622f;
+        else if (vars->layer.target.z < -0.5235987901687622f) vars->layer.target.z = -0.5235987901687622f;
+        yaw_to_target = vec_distance_xy(&point, vars->unk_140 + 0x10);
+        vars->layer.target.y = -fast_atan2(yaw_to_target, ((struct GreenGladiatorUpkeepRecord *)vars->unk_140)->unk_18 - point.z);
+        if (vars->layer.target.y > 0.4363323152065277f) vars->layer.target.y = 0.4363323152065277f;
+        else if (vars->layer.target.y < -0.4363323152065277f) vars->layer.target.y = -0.4363323152065277f;
     }
-    joint_layer_drive(self, vars + 0x290, 2, 0.0432f, 0.4320000410079956f);
-    joint_layer_scale_by_flag(self, 3, vars + 0x310, 2.5f);
-    if (self[0x31] && vec_distance_squared(annihilation_camera, self + 0x10) < 576.0f) {
+    joint_layer_drive(self, &vars->layer, 2, 0.0432f, 0.4320000410079956f);
+    joint_layer_scale_by_flag(self, 3, vars->node, 2.5f);
+    if (self->in_view && vec_distance_squared(annihilation_camera, &self->position) < 576.0f) {
         moby_ground_probe(self);
-        self[0x6F] = 22;
+        self->shadow_range = 22;
     }
-    ball_damage_pushed(self, self + 0x10, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
+    ball_damage_pushed(self, &self->position, 0x8000000, 0.75f, 1.0f, 1.0f, 0, 1, 0);
 }
 /* localdecomp:end func_L07_003A52F0 */
 
@@ -414,67 +418,73 @@ void green_gladiator_set_state(void *, s32);
 
 /* Spawn callback: removes both attachments, restores health, resets the common enemy fields and
    enters state 1. */
-void green_gladiator_spawn(void *moby) {
+void green_gladiator_spawn(struct Moby *moby) {
     s32 attachment;
     s32 item_in_hand;
-    void *vars;
+    struct GreenGladiatorVars *vars;
 
-    vars = *(void **)((u8 *)moby + 0x68);
-    attachment = *(s32 *)((u8 *)vars + 0x498);
+    vars = moby->pvar;
+    attachment = vars->rope;
     if (attachment != 0) {
         moby_remove(attachment);
-        *(s32 *)((u8 *)vars + 0x498) = 0;
-        *(s32 *)((u8 *)vars + 0x264) = 0;
+        vars->rope = 0;
+        vars->unk_264 = 0;
     }
-    item_in_hand = *(s32 *)((u8 *)vars + 0x494);
+    item_in_hand = vars->item_in_hand;
     if (item_in_hand != 0) {
         moby_remove(item_in_hand);
-        *(s32 *)((u8 *)vars + 0x494) = 0;
-        *(s32 *)((u8 *)vars + 0x260) = 0;
+        vars->item_in_hand = 0;
+        vars->unk_260 = 0;
     }
-    *(s16 *)((u8 *)moby + 0x7C) = 0x1F;
-    *(f32 *)((u8 *)vars + 0x250) = (f32) (*(s16 *)((u8 *)vars + 0x34));
+    moby->bangles = 0x1F;
+    vars->unk_250 = (f32) (vars->damage.max_health);
     arena_enemy_deactivate(moby);
     green_gladiator_set_state(moby, 1);
 }
 /* localdecomp:end func_L07_003A55D8 */
 
 /* localdecomp:start func_L07_003A5670 */
-typedef int Quad_003A5670 __attribute__((mode(TI)));
 extern s32 rope_spawn(void *, s32, void *, f32, f32);
 extern u8 *moby_spawn(s32, s32);
 extern void moby_lights_from_hero(void *);
 extern void moby_update_bounds(void *);
 extern void arena_enemy_activate(void *);
-extern void green_gladiator_set_state(void *, s32);
-/* Activation callback: gives the gladiator whichever of its two attachments the pvars allow
-   (+0x28D), restores its class scale and enters state 2. */
-void green_gladiator_activate(void *moby) {
-    Quad_003A5670 offset;
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
-    u8 *item_in_hand;
-    if (vars[0x28D] != 3) {
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 floor_z;
+} GreenGladiatorActivateVarsUnk270;
+
+/*
+ * Activation callback: gives the gladiator whichever of its two attachments the pvars allow,
+ * restores its class scale and enters state 2.
+ */
+void green_gladiator_activate(struct Moby *moby) {
+    vu0_q offset;
+    struct GreenGladiatorActivateVars *vars = moby->pvar;
+    struct Moby *item_in_hand;
+    if (vars->unk_28D != 3) {
         offset = 0;
         ((f32 *)&offset)[2] = 1.6f;
-        *(s32 *)(vars + 0x498) = rope_spawn(moby, 1, &offset,
-            *(f32 *)(*(u8 **)(vars + 0x270) + 0x18), (f32)vars[0x45]);
+        vars->unk_498 = rope_spawn(moby, 1, &offset,
+            ((GreenGladiatorActivateVarsUnk270 *)vars->unk_270)->floor_z, (f32)vars->damage);
     }
-    if (vars[0x28D] != 4) {
+    if (vars->unk_28D != 4) {
         item_in_hand = moby_spawn(0x1B3F, 0x80);
-        *(u8 **)(vars + 0x494) = item_in_hand;
+        vars->item_in_hand = item_in_hand;
         if (item_in_hand != 0) {
-            *(u16 *)(item_in_hand + 0x34) |= 0x100;
-            *(u16 *)(*(u8 **)(vars + 0x494) + 0x32) = *(u16 *)((u8 *)moby + 0x32);
-            (*(u8 **)(vars + 0x494))[0x31] = ((u8 *)moby)[0x31];
-            (*(u8 **)(vars + 0x494))[0x30] = 0;
-            moby_lights_from_hero(*(u8 **)(vars + 0x494));
-            moby_update_bounds(*(u8 **)(vars + 0x494));
+            item_in_hand->mode_flags |= 0x100;
+            vars->item_in_hand->draw_dist = moby->draw_dist;
+            vars->item_in_hand->in_view = moby->in_view;
+            vars->item_in_hand->update_dist = 0;
+            moby_lights_from_hero(&vars->item_in_hand->bsphere);
+            moby_update_bounds(&vars->item_in_hand->bsphere);
         }
     }
-    *(s32 *)(vars + 0x260) = *(s32 *)(vars + 0x494);
-    *(s32 *)(vars + 0x264) = *(s32 *)(vars + 0x498);
-    vars[0x28D] = 5;
-    *(f32 *)((u8 *)moby + 0x2C) = *(f32 *)(*(u8 **)((u8 *)moby + 0x24) + 0x24);
+    vars->item_in_hand2 = (s32)vars->item_in_hand;
+    vars->unk_264 = vars->unk_498;
+    vars->unk_28D = 5;
+    moby->scale = moby->pclass->scale;
     arena_enemy_activate(moby);
     green_gladiator_set_state(moby, 2);
 }
@@ -489,102 +499,102 @@ void green_gladiator_set_state(void *moby_ptr, s32 state) {
     extern void rope_set_state(s32, s32);
     extern void green_gladiator_trail_reset(void *);
     extern f32 rand_range(f32, f32);
-    extern void moby_set_state(u8 *, s32, s32);
-    u8 *moby = moby_ptr;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    extern void moby_set_state(struct Moby *, s32, s32);
+    struct Moby *moby = moby_ptr;
+    struct GreenGladiatorVars *vars = moby->pvar;
     switch (state) {
     case 1: case 3: case 5: break;
     case 2:
-        if (moby[0x43] != 0) moby_anim_blend(moby, 0, 0, 0);
+        if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 0);
         break;
     case 4:
-        *(u16 *)(moby + 0x34) |= 0x5000;
+        moby->mode_flags |= 0x5000;
         green_gladiator_set_speed(moby, 0.12000000476837158f, 0.0036000001709908247f);
-        if (moby[0x43] != 5) moby_anim_blend(moby, 5, 0, 3);
+        if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 3);
         break;
     case 6:
-        *(s32 *)(vars + 0x188) &= ~0x10;
-        if (moby[0x43] != 0) moby_anim_blend(moby, 0, 0, 7);
-        rope_set_state(*(s32 *)(vars + 0x498), 0);
+        vars->unk_188 &= ~0x10;
+        if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 7);
+        rope_set_state(vars->rope, 0);
         break;
     case 7:
         green_gladiator_set_speed(moby, 0.12000000476837158f, 0.0036000001709908247f);
-        *(f32 *)(vars + 0x170) = 0.0036000001709908247f;
-        *(f32 *)(vars + 0x174) = 0.0036000001709908247f;
-        *(f32 *)(vars + 0x178) = 0.12000000476837158f;
-        if (moby[0x43] != 5) moby_anim_blend(moby, 5, 0, 7);
+        vars->acceleration_170 = 0.0036000001709908247f;
+        vars->acceleration_174 = 0.0036000001709908247f;
+        vars->top_speed = 0.12000000476837158f;
+        if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 7);
         break;
     case 8:
-        *(s32 *)(vars + 0x188) &= ~0x10;
+        vars->unk_188 &= ~0x10;
         green_gladiator_set_speed(moby, 0.04400000348687172f, 0.0020000000949949026f);
-        if (moby[0x43] != 4) moby_anim_blend(moby, 4, 0, 7);
+        if (moby->cur_seq != 4) moby_anim_blend(moby, 4, 0, 7);
         break;
     case 9:
-        *(s16 *)(vars + 0x492) = 17;
-        if (moby[0x43] != 3) moby_anim_blend(moby, 3, 0, 10);
+        vars->timer = 17;
+        if (moby->cur_seq != 3) moby_anim_blend(moby, 3, 0, 10);
         break;
     case 10:
-        *(s32 *)(vars + 0x188) |= 0x10;
-        *(f32 *)(vars + 0x170) = 0.00800000037997961f;
-        *(f32 *)(vars + 0x174) = 0.00800000037997961f;
-        *(f32 *)(vars + 0x178) = 0.04000000283122063f;
-        if (moby[0x43] != 7) moby_anim_blend(moby, 7, 0, 5);
+        vars->unk_188 |= 0x10;
+        vars->acceleration_170 = 0.00800000037997961f;
+        vars->acceleration_174 = 0.00800000037997961f;
+        vars->top_speed = 0.04000000283122063f;
+        if (moby->cur_seq != 7) moby_anim_blend(moby, 7, 0, 5);
         break;
     case 11:
-        *(s32 *)(vars + 0x188) |= 0x10;
-        *(f32 *)(vars + 0x170) = 0.00800000037997961f;
-        *(f32 *)(vars + 0x174) = 0.00800000037997961f;
-        *(f32 *)(vars + 0x178) = 0.04000000283122063f;
-        if (moby[0x43] != 6) moby_anim_blend(moby, 6, 0, 5);
+        vars->unk_188 |= 0x10;
+        vars->acceleration_170 = 0.00800000037997961f;
+        vars->acceleration_174 = 0.00800000037997961f;
+        vars->top_speed = 0.04000000283122063f;
+        if (moby->cur_seq != 6) moby_anim_blend(moby, 6, 0, 5);
         break;
     case 12:
-        if (moby[0x43] != 12) moby_anim_blend(moby, 12, 0, 4);
+        if (moby->cur_seq != 12) moby_anim_blend(moby, 12, 0, 4);
         break;
     case 13:
-        *(s16 *)(vars + 0x492) = 4;
-        if (moby[0x43] != 13) moby_anim_blend(moby, 13, 0, 2);
+        vars->timer = 4;
+        if (moby->cur_seq != 13) moby_anim_blend(moby, 13, 0, 2);
         break;
     case 14:
         green_gladiator_set_speed(moby, 0.015000000596046448f, 0.0004000000189989805f);
-        *(f32 *)(vars + 0x200) = *(f32 *)(vars + 0x178);
-        rope_set_state(*(s32 *)(vars + 0x498), 1);
-        if (moby[0x43] != 15) moby_anim_blend(moby, 15, 0, 2);
-        *(f32 *)(moby + 0x48) = 0.75f;
+        vars->top_speed2 = vars->top_speed;
+        rope_set_state(vars->rope, 1);
+        if (moby->cur_seq != 15) moby_anim_blend(moby, 15, 0, 2);
+        moby->anim_speed = 0.75f;
         break;
     case 15:
-        if (moby[0x43] != 8) moby_anim_blend(moby, 8, 0, 4);
+        if (moby->cur_seq != 8) moby_anim_blend(moby, 8, 0, 4);
         break;
     case 16:
-        *(s16 *)(vars + 0x492) = 4;
-        if (moby[0x43] != 9) moby_anim_blend(moby, 9, 0, 2);
+        vars->timer = 4;
+        if (moby->cur_seq != 9) moby_anim_blend(moby, 9, 0, 2);
         break;
     case 17:
         green_gladiator_set_speed(moby, 0.015000000596046448f, 0.0004000000189989805f);
-        *(f32 *)(vars + 0x200) = *(f32 *)(vars + 0x178);
+        vars->top_speed2 = vars->top_speed;
         green_gladiator_trail_reset(moby);
-        if (moby[0x43] != 10) moby_anim_blend(moby, 10, 0, 2);
+        if (moby->cur_seq != 10) moby_anim_blend(moby, 10, 0, 2);
         break;
     case 18:
-        *(f32 *)(vars + 0x49C) = rand_range(6.0f, 7.5f);
-        *(s32 *)(vars + 0x188) &= ~0x10;
+        vars->unk_49C = rand_range(6.0f, 7.5f);
+        vars->unk_188 &= ~0x10;
         green_gladiator_set_speed(moby, 0.04400000348687172f, 0.0020000000949949026f);
-        if (moby[0x43] != 4) moby_anim_blend(moby, 4, 0, 5);
+        if (moby->cur_seq != 4) moby_anim_blend(moby, 4, 0, 5);
         break;
     case 19:
-        *(f32 *)(vars + 0x49C) = rand_range(6.0f, 7.5f);
-        *(s32 *)(vars + 0x188) &= ~0x10;
+        vars->unk_49C = rand_range(6.0f, 7.5f);
+        vars->unk_188 &= ~0x10;
         green_gladiator_set_speed(moby, 0.12000000476837158f, 0.0036000001709908247f);
-        if (moby[0x43] != 5) moby_anim_blend(moby, 5, 0, 7);
+        if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 7);
         break;
     case 20:
-        *(s32 *)(vars + 0x188) |= 0x10;
+        vars->unk_188 |= 0x10;
         green_gladiator_set_speed(moby, 0.04000000283122063f, 0.00800000037997961f);
-        if (moby[0x43] != 7) moby_anim_blend(moby, 7, 0, 5);
+        if (moby->cur_seq != 7) moby_anim_blend(moby, 7, 0, 5);
         break;
     case 21:
-        *(s32 *)(vars + 0x188) |= 0x10;
+        vars->unk_188 |= 0x10;
         green_gladiator_set_speed(moby, 0.04000000283122063f, 0.00800000037997961f);
-        if (moby[0x43] != 6) moby_anim_blend(moby, 6, 0, 5);
+        if (moby->cur_seq != 6) moby_anim_blend(moby, 6, 0, 5);
         break;
     }
     moby_set_state(moby, state, -1);
@@ -592,47 +602,44 @@ void green_gladiator_set_state(void *moby_ptr, s32 state) {
 /* localdecomp:end func_L07_003A5780 */
 
 /* localdecomp:start func_L07_003A5CA8 */
-typedef int Q_003A5CA8 __attribute__((mode(TI)));
 /* Walks towards a point, or the spot at the given distance from it on the gladiator's bearing
    when the distance is not zero, weaving round others and updating its group position every
    eighth frame. */
-void green_gladiator_walk_to(void *moby, f32 *target, f32 range) {
+void green_gladiator_walk_to(struct Moby *moby, f32 *target, f32 range) {
     extern void vec_offset_by_angle_xy(f32 *, f32 *, f32, f32);
     extern f32 angle_sub(f32, f32);
     extern f32 arena_steer_turn(s32, void *, void *, f32);
     extern s32 walker_step_weaving(void *, void *, f32);
     extern void arena_group_spread_angle(s32, void *, s32, s32, f32);
     f32 goal[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
+    struct GreenGladiatorVars *vars = moby->pvar;
     f32 offset;
     if (range != 0.0f) {
-        vec_offset_by_angle_xy(goal, target, *(f32 *)(vars + 0x280), range);
+        vec_offset_by_angle_xy(goal, target, vars->angle, range);
     } else {
-        *(Q_003A5CA8 *)goal = *(Q_003A5CA8 *)target;
+        *(vu0_q *)goal = *(vu0_q *)target;
     }
-    offset = angle_sub(*(f32 *)(vars + 0x280), *(f32 *)(vars + 0x284));
-    offset = arena_steer_turn(*(s32 *)(vars + 0x270), moby, goal, offset * 0.15f);
+    offset = angle_sub(vars->angle, vars->angle2);
+    offset = arena_steer_turn(vars->controller, moby, goal, offset * 0.15f);
     walker_step_weaving(moby, goal, offset);
-    if ((*(u16 *)((u8 *)moby + 0x96) & 7) == 0) {
-        arena_group_spread_angle(*(s32 *)(vars + 0x270), moby, 0, 0, range);
+    if ((moby->state_time & 7) == 0) {
+        arena_group_spread_angle(vars->controller, moby, 0, 0, range);
     }
-    (*(u16 *)((u8 *)moby + 0x96))++;
+    (moby->state_time)++;
 }
 /* localdecomp:end func_L07_003A5CA8 */
 
 /* localdecomp:start func_L07_003A5D80 */
 #include "vu0.h"
 extern void vec_set_length(void *, void *, f32);
-extern void walker_step_facing_point(u8 *, f32 *);
-extern f32 fast_atan2(f32, f32);
 extern void angle_approach(u8 *, u8 *, s32, f32, f32, f32, f32);
 extern f32 vec_distance_xy_003A5D80(u8 *, u8 *);
-extern void arena_group_spread_angle_003A5D80(s32, f32, u8 *, u8 *, u8 *);
+extern void arena_group_spread_angle_003A5D80(s32, f32, struct Moby *, u8 *, u8 *);
 
 /* One frame of sidestepping (side 0 or 1) while turning to face the target; every eighth frame
    records how much room there is on that side. */
-void green_gladiator_strafe(u8 *moby, u8 side) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void green_gladiator_strafe(struct Moby *moby, u8 side) {
+    struct GreenGladiatorVars *vars = moby->pvar;
     u8 *yaw_ptr;
     u8 *position;
     f32 goal[4];
@@ -643,49 +650,48 @@ void green_gladiator_strafe(u8 *moby, u8 side) {
     if (side == 0) {
         sign = 1.0f;
     }
-    position = moby + 0x10;
-    yaw_ptr = moby + 0xF8;
-    vec_set_length(goal, moby + 0xD0, sign * 50.0f * 0.040000003f);
+    position = &moby->position;
+    yaw_ptr = &moby->rotation.z;
+    vec_set_length(goal, &moby->matrix[1], sign * 50.0f * 0.040000003f);
     vec_add_ba(goal, position, goal);
     walker_step_facing_point(moby, goal);
-    yaw = fast_atan2(*(f32 *)(vars + 0x130) - *(f32 *)(moby + 0x10), *(f32 *)(vars + 0x134) - *(f32 *)(moby + 0x14));
-    angle_approach(yaw_ptr, vars + 0x204, 0, yaw, *(f32 *)(vars + 0x164), *(f32 *)(vars + 0x168), *(f32 *)(vars + 0x16C));
-    if ((*(u16 *)(moby + 0x96) & 7) == 0) {
+    yaw = fast_atan2(vars->target.x - moby->position.x, vars->target.y - moby->position.y);
+    angle_approach(yaw_ptr, vars->rate, 0, yaw, vars->accel, vars->top, vars->mode);
+    if ((moby->state_time & 7) == 0) {
         if (side == 0) {
-            arena_group_spread_angle_003A5D80(*(s32 *)(vars + 0x270), vec_distance_xy_003A5D80(position, vars + 0x130), moby, vars + 0x4A0, 0);
+            arena_group_spread_angle_003A5D80(vars->controller, vec_distance_xy_003A5D80(position, &vars->target), moby, &vars->out_left, 0);
         } else {
-            arena_group_spread_angle_003A5D80(*(s32 *)(vars + 0x270), vec_distance_xy_003A5D80(position, vars + 0x130), moby, 0, vars + 0x4A0);
+            arena_group_spread_angle_003A5D80(vars->controller, vec_distance_xy_003A5D80(position, &vars->target), moby, 0, &vars->out_left);
         }
     }
-    *(u16 *)(moby + 0x96) += 1;
+    moby->state_time += 1;
 }
 /* localdecomp:end func_L07_003A5D80 */
 
 /* localdecomp:start func_L07_003A5ED0 */
-extern f32 fast_atan2(f32, f32);
 extern f32 angle_between(f32, f32);
 extern s32 arena_group_attack_order_next(void *);
-extern s32 arena_group_may_attack(u8 *);
+extern s32 arena_group_may_attack(struct Moby *);
 void green_gladiator_set_state(void *, s32);
 
 /* If facing the target within 45 degrees and allowed to attack, starts the attack for the chosen
    weapon. Returns 1 if it did. */
-s32 green_gladiator_try_attack(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+s32 green_gladiator_try_attack(struct Moby *moby) {
+    struct GreenGladiatorVars *vars = moby->pvar;
     f32 dx;
     f32 dy;
     f32 yaw;
     f32 facing_error;
 
-    dx = *(f32 *)(vars + 0x130) - *(f32 *)(moby + 0x10);
-    dy = *(f32 *)(vars + 0x134) - *(f32 *)(moby + 0x14);
+    dx = vars->target.x - moby->position.x;
+    dy = vars->target.y - moby->position.y;
     yaw = fast_atan2(dx, dy);
-    facing_error = angle_between(*(f32 *)(moby + 0xF8), yaw);
+    facing_error = angle_between(moby->rotation.z, yaw);
     if (facing_error < 0.78539816f) {
-        *(s16 *)(vars + 0x27C) = arena_group_attack_order_next(moby);
+        vars->unk_27C = arena_group_attack_order_next(moby);
         if (arena_group_may_attack(moby) != 0) {
-            *(s32 *)(vars + 0x188) &= ~0x10;
-            if (*(u8 *)(vars + 0x4A5) == 0) {
+            vars->unk_188 &= ~0x10;
+            if (vars->unk_4A5 == 0) {
                 green_gladiator_set_state(moby, 0xF);
             } else {
                 green_gladiator_set_state(moby, 0xC);
@@ -698,15 +704,14 @@ s32 green_gladiator_try_attack(u8 *moby) {
 /* localdecomp:end func_L07_003A5ED0 */
 
 /* localdecomp:start func_L07_003A5FA0 */
-extern s32 rand_below(s32);
 /* Chooses which attack to use: 0 without the second attachment, 1 without the held item,
    otherwise either at random. */
-u8 green_gladiator_choose_weapon(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    if (*(s32 *)(vars + 0x498) == 0) {
+u8 green_gladiator_choose_weapon(struct Moby *moby) {
+    struct GreenGladiatorVars *vars = moby->pvar;
+    if (vars->rope == 0) {
         return 0;
     }
-    if (*(s32 *)(vars + 0x494) == 0) {
+    if (vars->item_in_hand == 0) {
         return 1;
     }
     return rand_below(2);
@@ -715,19 +720,17 @@ u8 green_gladiator_choose_weapon(u8 *moby) {
 
 /* localdecomp:start func_L07_003A5FE0 */
 void green_gladiator_set_state(void *, s32);
-s32 green_gladiator_side_clear(void *, s32);
-extern f32 angle_sub(f32, f32);
-extern s32 rand_below(s32);
+s32 green_gladiator_side_clear(struct Moby *, s32);
 
 /* Starts a strafe (state base + side) towards the side the target bearing suggests, or the other
    side if that one is blocked. */
-void green_gladiator_start_strafe(void *moby, u8 base_state) {
+void green_gladiator_start_strafe(struct Moby *moby, u8 base_state) {
     u8 side;
-    void *vars;
+    struct GreenGladiatorVars *vars;
     f32 turn;
 
-    vars = *(void **)((u8 *)moby + 0x68);
-    turn = angle_sub(*(f32 *)((u8 *)vars + 0x284), *(f32 *)((u8 *)vars + 0x280));
+    vars = moby->pvar;
+    turn = angle_sub(vars->angle2, vars->angle);
     if (0.0f < turn) {
         side = 1;
     } else if (turn < 0.0f) {
@@ -752,57 +755,54 @@ void green_gladiator_start_strafe(void *moby, u8 base_state) {
 
 /* localdecomp:start func_L07_003A60A8 */
 extern f32 lensq_cc2e8(void *);
-extern void vec_set_length(void *, void *, f32);
 
 /* Sets the walker's top speed and acceleration, and cuts the current velocity down to the new
    top speed. */
-void green_gladiator_set_speed(void *moby, f32 top_speed, f32 acceleration) {
-    u8 *vars;
+void green_gladiator_set_speed(struct Moby *moby, f32 top_speed, f32 acceleration) {
+    struct GreenGladiatorVars *vars;
     void *velocity;
     f32 speed_squared;
 
-    vars = *(u8 **)((u8 *)moby + 0x68);
-    velocity = vars + 0x1F0;
-    *(f32 *)(vars + 0x178) = top_speed;
-    *(f32 *)(vars + 0x170) = acceleration;
-    *(f32 *)(vars + 0x174) = acceleration;
+    vars = moby->pvar;
+    velocity = &vars->unk_18C[100];
+    vars->top_speed = top_speed;
+    vars->acceleration_170 = acceleration;
+    vars->acceleration_174 = acceleration;
     speed_squared = lensq_cc2e8(velocity);
-    if (*(f32 *)(vars + 0x178) * *(f32 *)(vars + 0x178) < speed_squared) {
-        vec_set_length(velocity, velocity, *(f32 *)(vars + 0x178));
-        *(f32 *)(vars + 0x200) = *(f32 *)(vars + 0x178);
+    if (vars->top_speed * vars->top_speed < speed_squared) {
+        vec_set_length(velocity, velocity, vars->top_speed);
+        vars->top_speed2 = vars->top_speed;
     }
 }
 /* localdecomp:end func_L07_003A60A8 */
 
 /* localdecomp:start func_L07_003A6110 */
-extern f32 vec_distance_xy(void *, void *);
-extern f32 angle_sub(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void vec_offset_by_angle_xy(f32 *, f32 *, f32, f32);
 extern s32 arena_path_is_clear(s32, void *, void *);
 
 /* Returns whether the next step round the target to the given side (about 1.8 units of arc) is
    reachable. */
-s32 green_gladiator_side_clear(void *moby, s32 side) {
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
+s32 green_gladiator_side_clear(struct Moby *moby, s32 side) {
+    struct GreenGladiatorVars *vars = moby->pvar;
     f32 spot[4];
     f32 distance;
     f32 step = 1.8133334f;
     f32 step_angle;
     f32 bearing;
 
-    distance = vec_distance_xy((u8 *)moby + 0x10, vars + 0x130);
+    distance = vec_distance_xy(&moby->position, &vars->target);
     step_angle = step / distance;
     if (step_angle > 3.14159274f) {
         step_angle = 3.14159274f;
     }
     if (side == 0) {
-        bearing = angle_sub(*(f32 *)(vars + 0x280), step_angle);
+        bearing = angle_sub(vars->angle, step_angle);
     } else {
-        bearing = angle_add(*(f32 *)(vars + 0x280), step_angle);
+        bearing = angle_add(vars->angle, step_angle);
     }
-    vec_offset_by_angle_xy(spot, (f32 *)(vars + 0x130), bearing, distance);
-    return arena_path_is_clear(*(s32 *)(vars + 0x270), moby, spot);
+    vec_offset_by_angle_xy(spot, &vars->target.x, bearing, distance);
+    return arena_path_is_clear(vars->controller, moby, spot);
 }
 /* localdecomp:end func_L07_003A6110 */
 
@@ -810,56 +810,55 @@ s32 green_gladiator_side_clear(void *moby, s32 side) {
 #include "vu0.h"
 /* The gladiator's swing hit: traces damaging lines ahead from joint 0 and along points between
    it and the previous blade position, then adds the current blade to the trail. */
-void green_gladiator_hit(void *moby) {
+void green_gladiator_hit(struct Moby *moby) {
     extern void moby_joint_matrix(void *, s32, void *);
     extern void dir_turn_towards(void *, void *, void *, s32, f32);
     extern s32 coll_line_damage(u8 *, void *, void *, s32, f32, f32, s32, s32, s32);
-    extern void green_gladiator_trail_push(u8 *, vu0_q *, vu0_q *);
+    extern void green_gladiator_trail_push(struct Moby *, vu0_q *, vu0_q *);
     struct { vu0_q pos, endpoint, matrix[4], delta, interp, point, tangent; } v;
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
+    struct GreenGladiatorVars *vars = moby->pvar;
     s32 index;
     f32 t;
     moby_joint_matrix(moby, 0, v.matrix);
     v.pos = v.matrix[3];
     vec_set_length(&v.endpoint, v.matrix, 1.5f);
     vec_add_ab(&v.endpoint, &v.pos, &v.endpoint);
-    if (vars[0x491] != 0) {
+    if (vars->count != 0) {
         vec_sub_ba(&v.delta, &v.endpoint, &v.pos);
-        index = (vars[0x490] + vars[0x491] - 1) % 10;
-        vec_sub_ba(&v.tangent, vars + 0x3F0 + index * 16, vars + 0x350 + index * 16);
+        index = (vars->unk_490 + vars->count - 1) % 10;
+        vec_sub_ba(&v.tangent, (u8 *)&vars->node[224] + index * 16, (u8 *)&vars->node[64] + index * 16);
         t = 0.25f;
         do {
             dir_turn_towards(&v.interp, &v.delta, &v.tangent, 0, t);
             vec_add_ab(&v.point, &v.pos, &v.interp);
             t += 0.35f;
-            coll_line_damage(moby, &v.pos, &v.point, 0x10001, (f32)vars[0x44], 1.0f, 0, 1, 0);
+            coll_line_damage(moby, &v.pos, &v.point, 0x10001, (f32)vars->damage.damage, 1.0f, 0, 1, 0);
         } while (t < 1.0f);
     }
-    coll_line_damage(moby, &v.pos, &v.endpoint, 0x10001, (f32)vars[0x44], 1.0f, 0, 1, 0);
+    coll_line_damage(moby, &v.pos, &v.endpoint, 0x10001, (f32)vars->damage.damage, 1.0f, 0, 1, 0);
     green_gladiator_trail_push(moby, &v.pos, &v.endpoint);
 }
 /* localdecomp:end func_L07_003A61E8 */
 
 /* localdecomp:start func_L07_003A63D8 */
 /* Empties the gladiator's blade trail history. */
-void green_gladiator_trail_reset(void *moby) {
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
-    vars[0x490] = 0;
-    vars[0x491] = 0;
+void green_gladiator_trail_reset(struct Moby *moby) {
+    struct GreenGladiatorVars *vars = moby->pvar;
+    vars->unk_490 = 0;
+    vars->count = 0;
 }
 /* localdecomp:end func_L07_003A63D8 */
 
 /* localdecomp:start func_L07_003A63E8 */
-typedef int Q_003A63E8 __attribute__((mode(TI)));
 
-static __inline__ void copy_003A63E8(Q_003A63E8 *d, Q_003A63E8 *s) {
+static __inline__ void copy_003A63E8(vu0_q *d, vu0_q *s) {
     *d = *s;
 }
 
 typedef struct {
     u8 pad0[0x350];
-    Q_003A63E8 a[10];
-    Q_003A63E8 b[10];
+    vu0_q a[10];
+    vu0_q b[10];
 
     u8 head;
     u8 count;
@@ -867,8 +866,8 @@ typedef struct {
 
 /* Appends a blade base and tip to the gladiator's 10-entry trail ring, dropping the oldest when
    full. */
-void green_gladiator_trail_push(u8 *moby, Q_003A63E8 *base, Q_003A63E8 *tip) {
-    GladiatorTrailVars *vars = *(GladiatorTrailVars **)(moby + 0x68);
+void green_gladiator_trail_push(struct Moby *moby, vu0_q *base, vu0_q *tip) {
+    GladiatorTrailVars *vars = moby->pvar;
     int i;
 
     vars->count++;
@@ -885,18 +884,17 @@ void green_gladiator_trail_push(u8 *moby, Q_003A63E8 *base, Q_003A63E8 *tip) {
 /* localdecomp:start func_L07_003A6460 */
 extern void green_gladiator_draw_trail_strip(u8 *, u8 *, s32, s32, s32);
 /* Draw callback that draws the gladiator's blade trail. */
-void green_gladiator_draw_trail(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    green_gladiator_draw_trail_strip(vars + 0x350, vars + 0x3F0, vars[0x491], vars[0x490], vars[0x4A4] + 100);
+void green_gladiator_draw_trail(struct Moby *moby) {
+    struct GreenGladiatorDrawTrailVars *vars = moby->pvar;
+    green_gladiator_draw_trail_strip(vars->unk_350, vars->unk_3F0, vars->unk_491, vars->unk_490, vars->unk_4A4 + 100);
 }
 /* localdecomp:end func_L07_003A6460 */
 
 /* localdecomp:start func_L07_003A6498 */
 /* from `ribbon_l07_trail_draw` (L07_003CE2B8.c), the same strip drawer */
-typedef struct { f32 x, y, z, w; } GladiatorTrailTexCoord;
 extern f32 green_gladiator_trail_vertices[][6];
 extern u32 green_gladiator_trail_colors[][2];
-extern GladiatorTrailTexCoord green_gladiator_trail_tex_coords[];
+extern Vec4f green_gladiator_trail_tex_coords[];
 extern f32 green_gladiator_trail_lengths[] __attribute__((section(".sdata")));
 extern void fx_strip_vu1_setup(void);
 extern long fx_tex0(s32);
@@ -963,11 +961,11 @@ extern u8 *sphere_hit_mobys_l07[];
 extern s32 player_bolts[];
 extern u8 zero_vector[] __attribute__((section(".sdata")));
 extern s32 arena_controller_hero_in_area(s32, s32);
-extern void moby_set_state(u8 *, s32, s32);
+extern void moby_set_state(struct Moby *, s32, s32);
 extern s32 moby_state_entered(void *);
 extern s32 timer_tick(void *);
-extern void fire_hazard_emit_smoke(void *);
-extern s32 class_sound_play(s32, s32, u8 *, s32);
+extern void fire_hazard_emit_smoke(struct Moby *);
+extern s32 class_sound_play(s32, s32, struct Moby *, s32);
 extern void class_sounds_stop(s32, void *);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
@@ -975,53 +973,52 @@ extern s32 rand_int(s32, s32);
 extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern s32 ball_damage(void *, s32, void *, s32, f32);
 extern f32 vec3_dot(void *, void *);
-extern void damage_queue_add(u8 *, u8 *, s32, void *, void *, f32);
-extern s32 rand_below(s32);
+extern void damage_queue_add(struct Moby *, struct Moby *, s32, void *, void *, f32);
 extern void particle_spawn_spark(void *, void *, s32, f32, f32);
 extern u8 *particle_spawn_on_moby(void *, void *, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32, f32);
-extern void fire_hazard_glow(u8 *, s32);
+extern void fire_hazard_glow(struct Moby *, s32);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 
 /* Update of an arena fire hazard: once triggered it cycles through a smoking warning, a burst of
    flames that damages what stands in it, and a cool-down. */
-void fire_hazard_update(u8 *moby) {
+void fire_hazard_update(struct Moby *moby) {
     vu0_v4 velocity;
     vu0_v4 offset;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct FireHazardVars *vars = moby->pvar;
     s32 i;
     s32 count;
     f32 size;
     f32 step;
 
-    if (moby[0x20] != 0 && *(s32 *)(vars + 0x74) != 0 && !arena_controller_hero_in_area(*(s32 *)(vars + 0x74), *(s32 *)(vars + 0x70))) return;
-    if (moby[0x20] == 3 && *(s16 *)(vars + 0x7C) == 0) moby_set_state(moby, 2, -1);
-    if (moby[0x20] == 2 && *(s16 *)(vars + 0x78) == 0) moby_set_state(moby, 4, -1);
-    switch (moby[0x20]) {
+    if (moby->state != 0 && vars->controller != 0 && !arena_controller_hero_in_area(vars->controller, vars->key)) return;
+    if (moby->state == 3 && vars->unk_7C == 0) moby_set_state(moby, 2, -1);
+    if (moby->state == 2 && vars->delay == 0) moby_set_state(moby, 4, -1);
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
-        *(s16 *)(moby + 0x32) = 0x40;
-        moby[0x31] = 0;
-        *(s32 *)(vars + 0x74) = 0;
-        *(s32 *)(vars + 0x70) = -1;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0x40;
+        moby->in_view = 0;
+        vars->controller = 0;
+        vars->key = -1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (*(s32 *)(vars + 0x70) != -1) moby_set_state(moby, 2, -1);
+        if (vars->key != -1) moby_set_state(moby, 2, -1);
         break;
     /* Waiting to erupt; smoke in the last 32 frames. */
     case 2:
-        if (moby_state_entered(moby)) *(s32 *)(vars + 0x84) = *(s16 *)(vars + 0x78);
-        if (timer_tick(vars + 0x84)) moby_set_state(moby, 4, -1);
-        else if (*(s32 *)(vars + 0x84) < 33 && (annihilation_frame_counter & 3) == (((s32)moby >> 8) & 3)) fire_hazard_emit_smoke(moby);
+        if (moby_state_entered(moby)) vars->timer_84 = vars->delay;
+        if (timer_tick(&vars->timer_84)) moby_set_state(moby, 4, -1);
+        else if (vars->timer_84 < 33 && (annihilation_frame_counter & 3) == (((s32)moby >> 8) & 3)) fire_hazard_emit_smoke(moby);
         break;
     /* Burning. */
     case 4:
         if (moby_state_entered(moby)) {
-            *(s32 *)(vars + 0x84) = *(s16 *)(vars + 0x7A);
+            vars->timer_84 = vars->burn;
             class_sound_play(0, 4, moby, 0x197E);
         }
-        if (*(s32 *)(vars + 0x84) < 3) fire_hazard_emit_smoke(moby);
-        if (timer_tick(vars + 0x84)) {
+        if (vars->timer_84 < 3) fire_hazard_emit_smoke(moby);
+        if (timer_tick(&vars->timer_84)) {
             class_sounds_stop(0, moby);
             moby_set_state(moby, 3, -1);
             break;
@@ -1030,14 +1027,14 @@ void fire_hazard_update(u8 *moby) {
         offset.x = rand_range_signed(0.0f, 0.02f);
         offset.y = rand_range_signed(0.0f, 0.02f);
         offset.z = rand_range(0.08000000566244125f, 0.12000000476837158f);
-        *(vu0_q *)&velocity = *(vu0_q *)&offset;
+        velocity = offset;
         size = rand_range(0.6f, 1.2f) * 210000.0f;
         step = size * 0.25f;
         for (i = 0; i < 9; i++) {
-            particle_spawn_flame(vars + 0xA0 + i * 16, &velocity, (rand_int(8, 16) * 5 + 2) / 6, 0x7F7F7F, 1, 0x7F, 0,
+            particle_spawn_flame((u8 *)vars->grid + i * 16, &velocity, (rand_int(8, 16) * 5 + 2) / 6, 0x7F7F7F, 1, 0x7F, 0,
                               size, step, 0, -0.003f);
         }
-        count = ball_damage(moby + 0x10, 0, moby, 0, 2.9f);
+        count = ball_damage(&moby->position, 0, moby, 0, 2.9f);
         for (i = 0; i < count; i++) {
             __asm__ __volatile__(
                 "lqc2 $vf2, 16(%1)\n"
@@ -1045,46 +1042,43 @@ void fire_hazard_update(u8 *moby) {
                 "vsub.xyz $vf1, $vf1, $vf2\n"
                 "sqc2 $vf1, %0\n"
                 : "=m"(offset) : "r"(moby), "r"(sphere_hit_mobys_l07[i]) : "memory");
-            if (offset.z >= 0.0f && offset.z < 1.0f && fabs_asm(vec3_dot(&offset, moby + 0xC0)) < 2.0f &&
-                fabs_asm(vec3_dot(&offset, moby + 0xD0)) < 2.0f) {
+            if (offset.z >= 0.0f && offset.z < 1.0f && fabs_asm(vec3_dot(&offset, moby->matrix)) < 2.0f &&
+                fabs_asm(vec3_dot(&offset, &moby->matrix[1])) < 2.0f) {
                 damage_queue_add(sphere_hit_mobys_l07[i], moby, 0x10001, sphere_hit_mobys_l07[i] + 0x10, zero_vector,
                                   (f32)player_bolts[2] * 0.25f);
             }
         }
-        if (rand_below(4) == 0) particle_spawn_spark(vars + 0xA0 + rand_below(9) * 16, &velocity, 0, -1.0f, 0.0f);
+        if (rand_below(4) == 0) particle_spawn_spark((u8 *)vars->grid + rand_below(9) * 16, &velocity, 0, -1.0f, 0.0f);
         for (i = 0; i < 9; i++) {
-            particle_spawn_on_moby(vars + 0xA0 + i * 16, 0, 0x20204080, -1, 1, 315000.0f, 1.0f, 2, 0, -1, 0, 0, 1.0f);
+            particle_spawn_on_moby((u8 *)vars->grid + i * 16, 0, 0x20204080, -1, 1, 315000.0f, 1.0f, 2, 0, -1, 0, 0, 1.0f);
         }
         break;
     case 3:
         if (moby_state_entered(moby)) {
-            *(s32 *)(vars + 0x84) = *(s16 *)(vars + 0x7C);
-            if (*(s32 *)(vars + 0x84) < 0) *(s32 *)(vars + 0x84) = 0;
+            vars->timer_84 = vars->unk_7C;
+            if (vars->timer_84 < 0) vars->timer_84 = 0;
             fire_hazard_glow(moby, 1);
         }
-        if (timer_tick(vars + 0x84)) moby_set_state(moby, 2, -1);
-        else if (*(s32 *)(vars + 0x84) + *(s16 *)(vars + 0x78) < 33 && (annihilation_frame_counter & 3) == (((s32)moby >> 8) & 3)) fire_hazard_emit_smoke(moby);
+        if (timer_tick(&vars->timer_84)) moby_set_state(moby, 2, -1);
+        else if (vars->timer_84 + vars->delay < 33 && (annihilation_frame_counter & 3) == (((s32)moby >> 8) & 3)) fire_hazard_emit_smoke(moby);
         break;
     case 5:
         break;
     }
-    if (moby[0x31]) moby_colour_pulse(moby, vars + 0x154, 0x80A0A0A0, 0x80202020, 0.14660767f);
+    if (moby->in_view) moby_colour_pulse(moby, vars->phase, 0x80A0A0A0, 0x80202020, 0.14660767f);
     fire_hazard_glow(moby, 0);
 }
 /* localdecomp:end func_L07_003A66E8 */
 
 /* localdecomp:start func_L07_003A6EA8 */
-typedef int Q_003A6EA8 __attribute__((mode(TI)));
-extern u8 zero_vector[] __attribute__((section(".sdata")));
-extern void moby_set_state(u8 *, s32, s32);
 /* Switches the fire hazard off: moves it back to its saved position, clears the trigger key and
    returns it to state 0. */
-void fire_hazard_deactivate(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    if (*(s32 *)(vars + 0x70) != -1) {
-        *(Q_003A6EA8 *)(moby + 0x10) = *(Q_003A6EA8 *)(vars + 0x90);
-        *(Q_003A6EA8 *)(vars + 0x90) = *(Q_003A6EA8 *)zero_vector;
-        *(s32 *)(vars + 0x70) = -1;
+void fire_hazard_deactivate(struct Moby *moby) {
+    struct FireHazardVars *vars = moby->pvar;
+    if (vars->key != -1) {
+        moby->position = vars->position;
+        *(vu0_q *)&vars->position = *(vu0_q *)zero_vector;
+        vars->key = -1;
         moby_set_state(moby, 0, -1);
     }
 }
@@ -1093,12 +1087,11 @@ void fire_hazard_deactivate(u8 *moby) {
 /* localdecomp:start func_L07_003A6EF8 */
 extern f32 D_L07_001DEF50;
 extern void random_vector_xy(void *, f32);
-extern f32 rand_range(f32, f32);
 extern void particle_spawn_darkening_smoke(void *, void *, s32, f32);
 
 /* Puffs smoke, at random, from each of the hazard's nine points. */
-void fire_hazard_emit_smoke(void *moby) {
-    u8 *point = *(u8 **)((u8 *)moby + 0x68) + 0xA0;
+void fire_hazard_emit_smoke(struct Moby *moby) {
+    u8 *point = ((u8 *)moby->pvar) + 0xA0;
     f32 velocity[4];
     f32 threshold = 0.95f;
     s32 i;
@@ -1115,35 +1108,40 @@ void fire_hazard_emit_smoke(void *moby) {
 /* localdecomp:end func_L07_003A6EF8 */
 
 /* localdecomp:start func_L07_003A6FC8 */
-extern s32 timer_tick(void *);
 extern f32 quad_ease_out(f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+} GreenGladiatorUpdateSprite;
+
 
 /* With the flag set, starts the hazard's 67-frame afterglow timer; otherwise counts it down and
    sizes the nine glow sprites by what is left. */
-void fire_hazard_glow(u8 *moby, s32 restart) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void fire_hazard_glow(struct Moby *moby, s32 restart) {
+    struct FireHazardVars *vars = moby->pvar;
     u8 **sprites;
     s32 i;
     f32 strength;
-    u8 *sprite;
+    GreenGladiatorUpdateSprite *sprite;
 
     if (restart != 0) {
-        *(s32 *)(vars + 0x158) = 0x43;
+        vars->timer_158 = 0x43;
         return;
     }
-    timer_tick(vars + 0x158);
-    strength = (f32) * (s32 *)(vars + 0x158) / 33.0f;
+    timer_tick(&vars->timer_158);
+    strength = (f32) vars->timer_158 / 33.0f;
     if (1.0f < strength) {
         strength = 1.0f;
     } else if (strength < 0.0f) {
         strength = 0.0f;
     }
     quad_ease_out(strength);
-    sprites = (u8 **)(vars + 0x130);
+    sprites = (u8 **)&vars->grid[144];
     for (i = 8; i >= 0; i--) {
         sprite = *sprites;
         if (sprite != 0) {
-            *(f32 *)(sprite + 0xC) = strength * 210000.0f * 0.75f;
+            sprite->unk_0C = strength * 210000.0f * 0.75f;
         }
         sprites++;
     }

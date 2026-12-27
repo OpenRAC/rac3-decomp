@@ -1,20 +1,34 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/mp_moby_state.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_set_moby_animation_frame */
 typedef struct {
-    u8 p0[0x24]; MobyModel *model; u8 p28[0x18];
-    u8 sourceFrame; u8 targetFrame; u8 sourceSequence; u8 targetSequence; s32 blend; f32 speed; f32 blendStep; u8 p50[8]; f32 *sourceData; u8 p5c[4]; u8 animFlags; u8 p61[0xB]; u8 sequenceFlags;
+    /* 0x00 */ u8 unk_00[0x24];
+    /* 0x24 */ MobyModel *model;
+    /* 0x28 */ u8 unk_28[0x18];
+    /* 0x40 */ u8 sourceFrame;
+    /* 0x41 */ u8 targetFrame;
+    /* 0x42 */ u8 sourceSequence;
+    /* 0x43 */ u8 targetSequence;
+    /* 0x44 */ s32 blend;
+    /* 0x48 */ f32 speed;
+    /* 0x4C */ f32 blendStep;
+    /* 0x50 */ u8 unk_50[8];
+    /* 0x58 */ f32 *sourceData;
+    /* 0x5C */ u8 p5c[4];
+    /* 0x60 */ u8 animFlags;
+    /* 0x61 */ u8 unk_61[0xB];
+    /* 0x6C */ u8 sequenceFlags;
 } AnimatedMoby;
 extern void mp_resolve_animation_frames();
-/* mp_set_moby_animation_frame: Select a sequence and starting frame on the moby without a
-   blend. Clamp both frame indices to the sequence end and reload the frame pointers. */
+/*
+ * Select a sequence and starting frame on the moby without a blend. Clamp both frame indices to
+ * the sequence end and reload the frame pointers.
+ */
 void mp_set_moby_animation_frame(AnimatedMoby *moby, s32 sequence, s32 startFrame) {
     s32 frame;
     s32 lastFrame;
@@ -36,22 +50,39 @@ void mp_set_moby_animation_frame(AnimatedMoby *moby, s32 sequence, s32 startFram
 /* localdecomp:end mp_set_moby_animation_frame */
 
 /* localdecomp:start mp_blend_moby_animation */
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
-    u8 p0[0x24]; MobyModel *model; u8 p28[0x18];
-    u8 sourceFrame; u8 targetFrame; u8 sourceSequence; u8 targetSequence; f32 blend; f32 speed; f32 blendStep; void *sourceOverride; void *targetOverride; u8 p58[8]; u8 animFlags; u8 p61[0xB]; u8 sequenceFlags;
-    u8 p6D[0x13]; u128_t poseVector; u8 p90[0x19]; u8 previousSequence;
+    /* 0x00 */ u8 unk_00[0x24];
+    /* 0x24 */ MobyModel *model;
+    /* 0x28 */ u8 unk_28[0x18];
+    /* 0x40 */ u8 sourceFrame;
+    /* 0x41 */ u8 targetFrame;
+    /* 0x42 */ u8 sourceSequence;
+    /* 0x43 */ u8 targetSequence;
+    /* 0x44 */ f32 blend;
+    /* 0x48 */ f32 speed;
+    /* 0x4C */ f32 blendStep;
+    /* 0x50 */ void *sourceOverride;
+    /* 0x54 */ void *targetOverride;
+    /* 0x58 */ u8 unk_58[8];
+    /* 0x60 */ u8 animFlags;
+    /* 0x61 */ u8 unk_61[0xB];
+    /* 0x6C */ u8 sequenceFlags;
+    /* 0x6D */ u8 unk_6D[0x13];
+    /* 0x80 */ vu0_q poseVector;
+    /* 0x90 */ u8 unk_90[0x19];
+    /* 0xA9 */ u8 previousSequence;
 } MobyAnimationState;
-extern u128_t mp_saved_pose_vectors[];
+extern vu0_q mp_saved_pose_vectors[];
 extern void mp_set_moby_animation_frame();
 extern void mp_play_skipped_animation_sounds_0029A8B8(void *, s32, u16);
 extern s32 mp_reserve_blend_pose();
 extern void func_0029C6F0();
-extern void mp_resolve_animation_frames();
 
-/* Port of frontbin's func_003C3A10. */
-/* mp_blend_moby_animation: Blend the moby into a target sequence and frame over the specified
-   number of frames. A nonpositive duration selects the frame immediately. */
+/* Port of frontbin's `moby_anim_blend`. */
+/*
+ * Blend the moby into a target sequence and frame over the specified number of frames. A
+ * nonpositive duration selects the frame immediately.
+ */
 void mp_blend_moby_animation(MobyAnimationState *moby, s32 sequence, s32 startFrame, s32 blendFrames) {
     s32 slot;
     if (startFrame >= moby->model->sequences[sequence]->frameCount) startFrame = moby->model->sequences[sequence]->frameCount - 1;
@@ -95,10 +126,11 @@ typedef struct MobyColourEffect {
     u8 originalRed,originalGreen,originalBlue,pad[5];
     s16 duration, previousDuration;
 } MobyColourEffect;
-/* mp_start_moby_colour_timer: Start a timed colour effect on the moby and save its original
-   RGB. A pending duration change preserves the fraction of time remaining in the supplied
-   state. */
-void mp_start_moby_colour_timer(void *moby, MobyColourEffect *effect) {
+/*
+ * Start a timed colour effect on the moby and save its original RGB. A pending duration change
+ * preserves the fraction of time remaining in the supplied state.
+ */
+void mp_start_moby_colour_timer(struct Moby *moby, MobyColourEffect *effect) {
     extern void func_0029C6B8(void *, s32 *, s32 *, s32 *);
     s32 red,green,blue;
     s32 remaining=effect->framesLeft;
@@ -124,11 +156,13 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0029AD90);
 extern u8 *mp_moby_range_start;
 extern u8 *mp_moby_range_limit;
 
-/* mp_is_type_nine_moby: Return 1 if the pointer lies within the moby range and the model type
-   byte is 9. Otherwise return 0. */
-s32 mp_is_type_nine_moby(u8 *moby)
+/*
+ * Return 1 if the pointer lies within the moby range and the model type byte is 9. Otherwise
+ * return 0.
+ */
+s32 mp_is_type_nine_moby(struct Moby *moby)
 {
-    u8 *model;
+    struct MobyClass *model;
     u8 modelType;
 
     if (moby != 0) {
@@ -143,9 +177,9 @@ check:
     if (moby > mp_moby_range_limit) {
         goto fail;
     }
-    model = *(u8 **)(moby + 0x24);
+    model = moby->pclass;
     if (model != 0) {
-        modelType = model[0x46];
+        modelType = model->kind;
         if (modelType == 9) {
             return 1;
         }

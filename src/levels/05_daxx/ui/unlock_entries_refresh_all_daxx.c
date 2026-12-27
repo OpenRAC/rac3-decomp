@@ -3,17 +3,10 @@
 #include "names/levels/data_05.h"
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L05_004950C0 */
-typedef struct UnlockEntryAll {
-    int key;
-    int a4;
-    int a8;
-    unsigned bits;
-    int mode;
-    unsigned char unlocked;
-} UnlockEntryAll;
-extern UnlockEntryAll unlock_entries_all[];
+extern struct UnlockEntriesAll unlock_entries_all[];
 __asm__(".extern D_L05_002EE978, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -27,34 +20,34 @@ int challenge_mode_active(void);
 void unlock_entries_refresh_all_daxx(void) {
     int i;
     int j;
-    for (i = 0; unlock_entries_all[i].key; i++) {
-        switch (unlock_entries_all[i].mode) {
+    for (i = 0; unlock_entries_all[i].id; i++) {
+        switch (unlock_entries_all[i].kind) {
         case 0:
-            unlock_entries_all[i].unlocked = challenge_mode_active() ||
+            unlock_entries_all[i].flag = challenge_mode_active() ||
                 (popup_seen_bits[unlock_entries_all[i].bits >> 2] & (1 << (unlock_entries_all[i].bits & 0x1F)));
             break;
         case 1:
-            unlock_entries_all[i].unlocked = 1;
+            unlock_entries_all[i].flag = 1;
             for (j = 0; ((unsigned *)unlock_entries_all[i].bits)[j]; j++) {
-                unlock_entries_all[i].unlocked = challenge_mode_active() ||
-                    (unlock_entries_all[i].unlocked &&
+                unlock_entries_all[i].flag = challenge_mode_active() ||
+                    (unlock_entries_all[i].flag &&
                      (popup_seen_bits[((unsigned *)unlock_entries_all[i].bits)[j] >> 2] & (1 << (((unsigned *)unlock_entries_all[i].bits)[j] & 0x1F))));
             }
             break;
         case 2:
-            unlock_entries_all[i].unlocked = (popup_seen_bits[unlock_entries_all[i].bits >> 2] & (1 << (unlock_entries_all[i].bits & 0x1F))) != 0;
+            unlock_entries_all[i].flag = (popup_seen_bits[unlock_entries_all[i].bits >> 2] & (1 << (unlock_entries_all[i].bits & 0x1F))) != 0;
             break;
         case 3:
             /* Overwritten by the next line, so this byte has no effect here. */
-            unlock_entries_all[i].unlocked = D_00142693[0] != 0;
-            unlock_entries_all[i].unlocked = challenge_mode_active();
+            unlock_entries_all[i].flag = D_00142693[0] != 0;
+            unlock_entries_all[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (unlock_entries_all[i].key == 0x1C3) unlock_entries_all[i].unlocked = 1;
+            if (unlock_entries_all[i].id == 0x1C3) unlock_entries_all[i].flag = 1;
             else {
-                unlock_entries_all[i].unlocked = D_00142693[0] != 0;
-                unlock_entries_all[i].unlocked = challenge_mode_active();
+                unlock_entries_all[i].flag = D_00142693[0] != 0;
+                unlock_entries_all[i].flag = challenge_mode_active();
             }
             break;
         }

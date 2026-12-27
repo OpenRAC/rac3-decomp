@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_peer_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 peer_read_audio(void *source, s32 *size, void *buffer, u32 capacity);
@@ -9,12 +10,6 @@ extern s32 peer_read_audio(void *source, s32 *size, void *buffer, u32 capacity);
 extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start peer_read_audio */
-/* One packet of a 64-slot receive ring; sequence is the stream position it carries. */
-typedef struct {
-    u32 sequence;
-    u32 size;
-    u8 data[0xF8];
-} PeerAudioSlot;
 
 /* An enum, not s32: retail loads state before the store through `stamp`, which only an alias
    set of its own allows. */
@@ -28,9 +23,10 @@ typedef struct {
     PeerAudioSlot slots[64];
 } PeerAudioRing;
 
-/* peer_read_audio: Copy whole packets from source into buffer up to capacity. Report codecType
- * and return the byte count, or 0 for a closed queue. A draining queue goes idle below four
- * packets. */
+/*
+ * Copy whole packets from source into buffer up to capacity. Report codecType and return the byte
+ * count, or 0 for a closed queue. A draining queue goes idle below four packets.
+ */
 s32 peer_read_audio(void *source, s32 *codecType, void *buffer, u32 capacity) {
     PeerAudioRing *ring = source;
     PeerAudioSlot *slot;

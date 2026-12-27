@@ -3,17 +3,10 @@
 #include "names/levels/data_17.h"
 #include "names/levels/level_17.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L17_00474F70 */
-typedef struct UnlockListEntry {
-    int id;
-    int a4;
-    int a8;
-    unsigned bits;
-    int kind;
-    unsigned char available;
-} UnlockListEntry;
-extern UnlockListEntry unlock_list_entries[];
+extern struct UnlockListEntries unlock_list_entries[];
 __asm__(".extern D_L17_002F3858, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -31,31 +24,31 @@ void crash_site_unlock_list_refresh(void) {
     for (index = 0; unlock_list_entries[index].id; index++) {
         switch (unlock_list_entries[index].kind) {
         case 0:
-            unlock_list_entries[index].available = challenge_mode_active() ||
-                (popup_seen_bits[unlock_list_entries[index].bits >> 2] & (1 << (unlock_list_entries[index].bits & 0x1F)));
+            unlock_list_entries[index].flag = challenge_mode_active() ||
+                (popup_seen_bits[(u32)unlock_list_entries[index].bits >> 2] & (1 << ((u32)unlock_list_entries[index].bits & 0x1F)));
             break;
         case 1:
-            unlock_list_entries[index].available = 1;
+            unlock_list_entries[index].flag = 1;
             for (j = 0; ((unsigned *)unlock_list_entries[index].bits)[j]; j++) {
-                unlock_list_entries[index].available = challenge_mode_active() ||
-                    (unlock_list_entries[index].available &&
+                unlock_list_entries[index].flag = challenge_mode_active() ||
+                    (unlock_list_entries[index].flag &&
                      (popup_seen_bits[((unsigned *)unlock_list_entries[index].bits)[j] >> 2] & (1 << (((unsigned *)unlock_list_entries[index].bits)[j] & 0x1F))));
             }
             break;
         case 2:
-            unlock_list_entries[index].available = (popup_seen_bits[unlock_list_entries[index].bits >> 2] & (1 << (unlock_list_entries[index].bits & 0x1F))) != 0;
+            unlock_list_entries[index].flag = (popup_seen_bits[(u32)unlock_list_entries[index].bits >> 2] & (1 << ((u32)unlock_list_entries[index].bits & 0x1F))) != 0;
             break;
         case 3:
-            /* Overwritten by the next line, so this byte has no effect here. */
-            unlock_list_entries[index].available = D_00142693[0] != 0;
-            unlock_list_entries[index].available = challenge_mode_active();
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
+            unlock_list_entries[index].flag = D_00142693[0] != 0;
+            unlock_list_entries[index].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (unlock_list_entries[index].id == 0x1C3) unlock_list_entries[index].available = 1;
+            if (unlock_list_entries[index].id == 0x1C3) unlock_list_entries[index].flag = 1;
             else {
-                unlock_list_entries[index].available = D_00142693[0] != 0;
-                unlock_list_entries[index].available = challenge_mode_active();
+                unlock_list_entries[index].flag = D_00142693[0] != 0;
+                unlock_list_entries[index].flag = challenge_mode_active();
             }
             break;
         }

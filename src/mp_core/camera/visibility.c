@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_select_camera_fog */
@@ -17,21 +17,9 @@ typedef struct {
     s32 alternateFog;
 } FogCamera;
 
-typedef struct {
-    u8 p0[0x228];
-    f32 nearDistance;
-    f32 farDistance;
-    u8 p230[8];
-    f32 nearIntensity;
-    f32 farIntensity;
-    u8 p240[0x10];
-    s32 red;
-    s32 green;
-    s32 blue;
-} FogView;
 
 extern u8 mp_camera_table_0027C3E8[];
-extern FogView mp_view_parameters;
+extern struct MpViewParameters mp_view_parameters;
 extern u8 mp_alternate_fog_red, mp_alternate_fog_green, mp_alternate_fog_blue;
 extern u8 mp_default_fog_red, mp_default_fog_green, mp_default_fog_blue;
 extern f32 mp_alternate_fog_near_distance, mp_alternate_fog_far_distance, mp_alternate_fog_near_intensity, mp_alternate_fog_far_intensity;
@@ -39,28 +27,30 @@ extern f32 mp_default_fog_near_distance, mp_default_fog_far_distance, mp_default
 extern s32 mp_view_depth_limit, D_002441F8;
 extern void mp_rebuild_projection();
 
-/* mp_select_camera_fog: Choose the normal or alternate fog colour, distance limits and
-   intensities for cameraIndex. Rebuild the projection with those settings. */
+/*
+ * Choose the normal or alternate fog colour, distance limits and intensities for cameraIndex.
+ * Rebuild the projection with those settings.
+ */
 void mp_select_camera_fog(s32 cameraIndex) {
     s32 depthLimit;
 
-    if (((FogCamera *)(cameraIndex * 0x460 + (s32)mp_camera_table_0027C3E8))->alternateFog != 0) {
-        mp_view_parameters.red = mp_alternate_fog_red;
+    if (((FogCamera *)(cameraIndex * 0x460 + mp_camera_table_0027C3E8))->alternateFog != 0) {
+        mp_view_parameters.fog_red_ = mp_alternate_fog_red;
         mp_view_parameters.green = mp_alternate_fog_green;
         mp_view_parameters.blue = mp_alternate_fog_blue;
-        mp_view_parameters.nearDistance = mp_alternate_fog_near_distance;
-        mp_view_parameters.farDistance = mp_alternate_fog_far_distance;
-        mp_view_parameters.nearIntensity = mp_alternate_fog_near_intensity;
-        mp_view_parameters.farIntensity = mp_alternate_fog_far_intensity;
+        mp_view_parameters.fog_near = mp_alternate_fog_near_distance;
+        mp_view_parameters.fog_far_dist = mp_alternate_fog_far_distance;
+        mp_view_parameters.near_intensity = mp_alternate_fog_near_intensity;
+        mp_view_parameters.far_intensity = mp_alternate_fog_far_intensity;
         depthLimit = 0x40000;
     } else {
-        mp_view_parameters.red = mp_default_fog_red;
+        mp_view_parameters.fog_red_ = mp_default_fog_red;
         mp_view_parameters.green = mp_default_fog_green;
         mp_view_parameters.blue = mp_default_fog_blue;
-        mp_view_parameters.nearDistance = mp_default_fog_near_distance;
-        mp_view_parameters.farDistance = mp_default_fog_far_distance;
-        mp_view_parameters.nearIntensity = mp_default_fog_near_intensity;
-        mp_view_parameters.farIntensity = mp_default_fog_far_intensity;
+        mp_view_parameters.fog_near = mp_default_fog_near_distance;
+        mp_view_parameters.fog_far_dist = mp_default_fog_far_distance;
+        mp_view_parameters.near_intensity = mp_default_fog_near_intensity;
+        mp_view_parameters.far_intensity = mp_default_fog_far_intensity;
         depthLimit = 0x7D0000;
     }
 
@@ -73,8 +63,10 @@ void mp_select_camera_fog(s32 cameraIndex) {
 /* localdecomp:start mp_find_visibility_cell */
 extern unsigned char *mp_visibility_grid __attribute__((section(".sdata")));
 
-/* mp_find_visibility_cell: Look up integer x, y and z in the sparse visibility grid. Return the
-   address of the 128-byte mask, or zero for a missing cell. */
+/*
+ * Look up integer x, y and z in the sparse visibility grid. Return the address of the 128-byte
+ * mask, or zero for a missing cell.
+ */
 int mp_find_visibility_cell(int x, int y, int z)
 {
     unsigned char *grid = mp_visibility_grid;
@@ -103,9 +95,10 @@ int mp_find_visibility_cell(int x, int y, int z)
 
 /* localdecomp:start mp_probe_visibility_neighbors */
 extern s32 mp_find_visibility_cell();
-/* mp_probe_visibility_neighbors: Probe the closer of two grid positions first, using fraction
-   along their axis. Try the other on a miss. The caller uses the last lookup result through a
-   cast. */
+/*
+ * Probe the closer of two grid positions first, using fraction along their axis. Try the other on
+ * a miss. The caller uses the last lookup result through a cast.
+ */
 void mp_probe_visibility_neighbors(s32 lowX, s32 lowY, s32 lowZ, s32 highX, s32 highY, s32 highZ, f32 fraction) {
     s32 fallbackX;
     s32 fallbackY;
@@ -131,10 +124,18 @@ block_5:
 /* localdecomp:start mp_update_visibility_mask */
 extern s32 mp_find_visibility_cell(s32, s32, s32);
 extern void func_00280220(void *, void *, s32);
-typedef struct { u8 bytes[16]; } __attribute__((aligned(16))) VisibilityWord;
+typedef struct {
+    /* 0x00 */ u8 bytes[16];
+} __attribute__((aligned(16))) VisibilityWord;
 extern VisibilityWord mp_camera_position_short[];
-typedef struct { u8 pad[0x140]; f32 x, y, z; } VisibilityEye;
-typedef struct { f32 x, y, z, w; u8 masks[1][0x80]; } DirectionalMasks;
+typedef struct {
+    /* 0x000 */ u8 pad[0x140];
+    /* 0x140 */ f32 x, y, z;
+} VisibilityEye;
+typedef struct {
+    /* 0x00 */ f32 x, y, z, w;
+    /* 0x10 */ u8 masks[1][0x80];
+} DirectionalMasks;
 extern VisibilityEye mp_active_camera;
 extern DirectionalMasks *mp_octant_visibility, *mp_sector_visibility, *mp_alternate_sector_visibility;
 extern u8 *mp_last_visibility_masks[2];
@@ -150,9 +151,10 @@ extern f32 func_00280380(void *, void *);
 extern f32 func_002804C8(f32, f32);
 extern void mp_probe_visibility_neighbors(s32, s32, s32, s32, s32, s32, f32);
 
-/* mp_update_visibility_mask: Select the camera's visibility mask. On a grid miss combine
-   neighbours or use a directional or cached mask. The caller uses the updated mask. There is no
-   explicit return value. */
+/*
+ * Select the camera's visibility mask. On a grid miss combine neighbours or use a directional or
+ * cached mask. The caller uses the updated mask. There is no explicit return value.
+ */
 s32 mp_update_visibility_mask(void) {
     f32 origin[4];
     f32 delta[4];
@@ -315,11 +317,12 @@ __asm__(".extern mp_visibility_mode, 16");
 extern s32 mp_visibility_mode;
 extern s32 mp_active_visibility_mask[];
 
-extern void func_00280130(void *, s32, s32);
 extern s32 mp_update_visibility_mask(void);
 
-/* mp_select_visibility_mode: Enable every visibility bit in mode 0 or update the mask from the
-   camera in mode 2. Other modes preserve the current mask. */
+/*
+ * Enable every visibility bit in mode 0 or update the mask from the camera in mode 2. Other modes
+ * preserve the current mask.
+ */
 void mp_select_visibility_mode(void)
 {
     if (mp_visibility_mode == 0) {

@@ -5,12 +5,14 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/map_explored_save_exists.h"
+#include "structs/hero.h"
+#include "structs/shared_ui_records.h"
 #include "vu0.h"
+#include "structs/pad.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/render_types.h"
 
-typedef struct {
-    char pad[0x410];
-    int level;
-} Unk1F3FA0_0042E3A8;
 
 /* localdecomp:start func_L01_0042DB28 */
 extern u8 story_flags[];
@@ -29,24 +31,18 @@ s32 map_explored_save_exists(s32 bit) {
 /* localdecomp:start func_L01_0042DB70 */
 extern void map_fog_init(s32 *out, s32 a1, s32 a2);
 extern void map_set_level(s32 a);
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 p;
-    s32 pad;
-} MapTileCacheEntry;
 
 typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
     s32 fog_mask;
     s32 w16;
     s32 span_table;
     u8 pad18[40 - 24];
     s32 loaded;
     u8 pad2c[48 - 44];
-    MapTileCacheEntry e[8];
+    struct MapStateUnk30 e[8];
     u8 padB0[180 - 176];
     f32 f180[61];
     s32 a424[61];
@@ -85,7 +81,7 @@ extern u8 map_reveal_mask[];
 
 extern s32 disc_read(s32 *, s32, s32);
 extern s32 queue_buffer_upload(s32 *, s32, s32, char *);
-extern s32 wad_decompress(s32 *, s32 *);
+extern s32 wad_decompress(s32 *, struct MapUnpacked *);
 extern s32 hud_heap_alloc(s32, s32, char *, s32);
 extern void copy_qwords(s32, void *, s32);
 extern s32 map_explored_save_exists(s32);
@@ -101,7 +97,7 @@ void map_init(void) {
     s32 px;
     s32 py;
     s32 map_bytes;
-    s32 *unpacked;
+    struct MapUnpacked *unpacked;
     s32 *load_buffer;
     s32 size;
     char *source_file;
@@ -135,25 +131,25 @@ void map_init(void) {
         source_file = map_alloc_source_name;
         map_state.w1056 = map_bytes;
         wad_decompress(load_buffer, unpacked);
-        size = unpacked[1] - unpacked[0];
-        map_state.w0 = hud_heap_alloc(size, 0, source_file, 876);
-        copy_qwords(map_state.w0, (u8 *)unpacked + unpacked[0], size);
-        map_state.w0 += 8;
-        map_state.w4 = map_state.w0;
-        size2 = unpacked[2] - unpacked[1];
+        size = unpacked->unk_04 - unpacked->unk_00;
+        map_state.unk_00 = hud_heap_alloc(size, 0, source_file, 876);
+        copy_qwords(map_state.unk_00, (u8 *)unpacked + unpacked->unk_00, size);
+        map_state.unk_00 += 8;
+        map_state.unk_04 = map_state.unk_00;
+        size2 = unpacked->unk_08 - unpacked->unk_04;
         map_state.span_table = hud_heap_alloc(size2, 0, source_file, 893);
-        copy_qwords(map_state.span_table, (u8 *)unpacked + unpacked[1], size2);
-        map_state.w8 = hud_heap_alloc(4096, 0, source_file, 900);
+        copy_qwords(map_state.span_table, (u8 *)unpacked + unpacked->unk_04, size2);
+        map_state.unk_08 = hud_heap_alloc(4096, 0, source_file, 900);
         for (slot = 0; slot < 8; slot++) {
-            map_state.e[slot].a = -1;
-            map_state.e[slot].b = -1;
-            map_state.e[slot].p = map_state.w8 + (slot << 9);
+            map_state.e[slot].unk_00 = -1;
+            map_state.e[slot].unk_04 = -1;
+            map_state.e[slot].unk_08 = map_state.unk_08 + (slot << 9);
         }
         map_state.fog_mask = hud_heap_alloc(0x8000, 0, map_alloc_source_name, 909);
         if (map_explored_save_exists(map_state.idx)) {
             map_fog_restore(map_state.fog_mask, map_record_buffers + (map_state.idx << 11), map_state.span_table);
         } else {
-            ((void (*)(s32, s32, s32))map_fog_init)(map_state.fog_mask, map_state.w0, map_state.w4);
+            ((void (*)(s32, s32, s32))map_fog_init)(map_state.fog_mask, map_state.unk_00, map_state.unk_04);
         }
         /* One bit per pixel of a 32x32 square, set outside a radius of 16: the part that
            exploring does not reveal. */
@@ -169,51 +165,46 @@ void map_init(void) {
             }
         }
     } else {
-        map_state.w0 = 0;
-        map_state.w8 = 0;
+        map_state.unk_00 = 0;
+        map_state.unk_08 = 0;
         map_state.fog_mask = 0;
-        map_state.w4 = 0;
+        map_state.unk_04 = 0;
         map_state.loaded = 0;
     }
 }
 /* localdecomp:end func_L01_0042DB70 */
 
 /* localdecomp:start func_L01_0042DF90 */
-extern MapState map_state;
-extern MapDiscToc disc_toc;
-extern u8 item_owned[];
-extern s32 level_current;
 typedef struct {
     u8 pad0[0x24];
-    s32 w24;
+    s32 unk_24;
     u8 pad28[0x410 - 0x28];
     s32 idx;
-    s32 w414;
-    s32 w418;
-    s32 w41C;
-    s32 w420;
+    s32 unk_414;
+    s32 unk_418;
+    s32 unk_41C;
+    s32 unk_420;
     u8 pad424[0x428 - 0x424];
-    s32 w428;
+    s32 unk_428;
     u8 pad42C[0x468 - 0x42C];
-    s32 w468;
-    s32 w46C;
-    s32 w470;
-    s32 w474;
-    s32 w478;
-    s32 w47C;
-    s32 w480;
-    s32 w484;
-    s32 w488;
-    s32 w48C;
-    s32 w490;
+    s32 unk_468;
+    s32 unk_46C;
+    s32 unk_470;
+    s32 unk_474;
+    s32 unk_478;
+    s32 unk_47C;
+    s32 unk_480;
+    s32 unk_484;
+    s32 unk_488;
+    s32 unk_48C;
+    s32 unk_490;
     u8 pad494[0x498 - 0x494];
-    s32 w498;
+    s32 unk_498;
 } G_42DF90;
 extern void map_empty_hook_0042DF90(void);
 extern void map_icons_setup(s32, s32);
-extern s32 disc_read(s32 *, s32, s32);
 extern void disc_read_update(s32);
-extern void func_L01_004B1160(s32, s32, s32, s32);
+extern void send_dma_to_stash_slot(s32, s32, s32, s32);
 extern void stash_read(s32, s32, s32, s32, s32);
 extern void level_sound_play(s32, s32, s32);
 
@@ -226,44 +217,44 @@ void map_screen_buffers_setup(s32 *cursor_a, s32 *cursor_b) {
 
     map_empty_hook_0042DF90();
     map_icons_setup((*(G_42DF90 *)&map_state).idx, 1);
-    (*(G_42DF90 *)&map_state).w428 = *cursor_a;
+    (*(G_42DF90 *)&map_state).unk_428 = *cursor_a;
     *cursor_a += 0x9A800;
-    (*(G_42DF90 *)&map_state).w468 = 0;
-    (*(G_42DF90 *)&map_state).w46C = *cursor_a;
+    (*(G_42DF90 *)&map_state).unk_468 = 0;
+    (*(G_42DF90 *)&map_state).unk_46C = *cursor_a;
     *cursor_a += 0x48000;
-    (*(G_42DF90 *)&map_state).w470 = *cursor_b;
+    (*(G_42DF90 *)&map_state).unk_470 = *cursor_b;
     *cursor_b += 0x48000;
-    (*(G_42DF90 *)&map_state).w474 = 0;
-    (*(G_42DF90 *)&map_state).w478 = 0;
-    (*(G_42DF90 *)&map_state).w47C = -1;
-    (*(G_42DF90 *)&map_state).w480 = -1;
-    (*(G_42DF90 *)&map_state).w484 = -1;
-    (*(G_42DF90 *)&map_state).w488 = -1;
-    (*(G_42DF90 *)&map_state).w48C = -1;
-    (*(G_42DF90 *)&map_state).w490 = -1;
-    if ((*(G_42DF90 *)&map_state).w418 != -1 && (*(G_42DF90 *)&map_state).w41C == 0 && item_owned[5] != 0) {
+    (*(G_42DF90 *)&map_state).unk_474 = 0;
+    (*(G_42DF90 *)&map_state).unk_478 = 0;
+    (*(G_42DF90 *)&map_state).unk_47C = -1;
+    (*(G_42DF90 *)&map_state).unk_480 = -1;
+    (*(G_42DF90 *)&map_state).unk_484 = -1;
+    (*(G_42DF90 *)&map_state).unk_488 = -1;
+    (*(G_42DF90 *)&map_state).unk_48C = -1;
+    (*(G_42DF90 *)&map_state).unk_490 = -1;
+    if ((*(G_42DF90 *)&map_state).unk_418 != -1 && (*(G_42DF90 *)&map_state).unk_41C == 0 && item_owned[5] != 0) {
         map_bytes = disc_toc.b[(*(G_42DF90 *)&map_state).idx].size << 7;
-        disc_read((s32 *)(*(G_42DF90 *)&map_state).w46C, disc_toc.b[(*(G_42DF90 *)&map_state).idx].off + disc_toc.base, disc_toc.b[(*(G_42DF90 *)&map_state).idx].size);
+        disc_read((s32 *)(*(G_42DF90 *)&map_state).unk_46C, disc_toc.b[(*(G_42DF90 *)&map_state).idx].off + disc_toc.base, disc_toc.b[(*(G_42DF90 *)&map_state).idx].size);
         disc_read_update(1);
-        (*(G_42DF90 *)&map_state).w41C = 1;
-        (*(G_42DF90 *)&map_state).w420 = map_bytes;
-        (*(G_42DF90 *)&map_state).w498 = map_bytes;
-        func_L01_004B1160((*(G_42DF90 *)&map_state).w46C, (*(G_42DF90 *)&map_state).w418, 0, map_bytes);
-        (*(G_42DF90 *)&map_state).w414 = -2;
-        (*(G_42DF90 *)&map_state).w24 = 1;
-        (*(G_42DF90 *)&map_state).w480 = level_current + 0x100;
-    } else if ((*(G_42DF90 *)&map_state).w418 != -1) {
-        (*(G_42DF90 *)&map_state).w498 = (*(G_42DF90 *)&map_state).w420;
-        stash_read((*(G_42DF90 *)&map_state).w46C, (*(G_42DF90 *)&map_state).w418, 0, (*(G_42DF90 *)&map_state).w420, 0);
+        (*(G_42DF90 *)&map_state).unk_41C = 1;
+        (*(G_42DF90 *)&map_state).unk_420 = map_bytes;
+        (*(G_42DF90 *)&map_state).unk_498 = map_bytes;
+        send_dma_to_stash_slot((*(G_42DF90 *)&map_state).unk_46C, (*(G_42DF90 *)&map_state).unk_418, 0, map_bytes);
+        (*(G_42DF90 *)&map_state).unk_414 = -2;
+        (*(G_42DF90 *)&map_state).unk_24 = 1;
+        (*(G_42DF90 *)&map_state).unk_480 = level_current + 0x100;
+    } else if ((*(G_42DF90 *)&map_state).unk_418 != -1) {
+        (*(G_42DF90 *)&map_state).unk_498 = (*(G_42DF90 *)&map_state).unk_420;
+        stash_read((*(G_42DF90 *)&map_state).unk_46C, (*(G_42DF90 *)&map_state).unk_418, 0, (*(G_42DF90 *)&map_state).unk_420, 0);
         frame_target = level_current;
         if (item_owned[5] != 0) {
             frame_target += 0x100;
         }
-        (*(G_42DF90 *)&map_state).w480 = frame_target;
-        (*(G_42DF90 *)&map_state).w24 = 1;
-        (*(G_42DF90 *)&map_state).w414 = -2;
+        (*(G_42DF90 *)&map_state).unk_480 = frame_target;
+        (*(G_42DF90 *)&map_state).unk_24 = 1;
+        (*(G_42DF90 *)&map_state).unk_414 = -2;
     } else {
-        (*(G_42DF90 *)&map_state).w24 = 0;
+        (*(G_42DF90 *)&map_state).unk_24 = 0;
     }
     level_sound_play(0x11, 0, 0);
 }
@@ -297,7 +288,6 @@ s32 find_free_map_slot(s32 from_end)
 /* localdecomp:end func_L01_0042E170 */
 
 /* localdecomp:start func_L01_0042E1D8 */
-extern MapState map_state;
 typedef struct {
     u8 pad[1128];
     s32 b[5];
@@ -327,8 +317,6 @@ s32 map_cache_slot_take(void) {
 /* localdecomp:end func_L01_0042E1D8 */
 
 /* localdecomp:start func_L01_0042E278 */
-extern MapState map_state;
-extern void copy_qwords(s32, void *, s32);
 typedef struct {
     u8 pad[1128];
     s32 a[5];
@@ -348,7 +336,6 @@ void map_cache_slot_move(s32 dst_slot, s32 src_slot) {
 /* localdecomp:end func_L01_0042E278 */
 
 /* localdecomp:start func_L01_0042E318 */
-extern MapState map_state;
 typedef struct {
     char pad[1128];
     int active[5];
@@ -397,16 +384,14 @@ int map_data_exists(int map_id) {
 /* localdecomp:end func_L01_0042E360 */
 
 /* localdecomp:start func_L01_0042E3A8 */
-extern MapState map_state;
 extern s32 *map_level_order;
-extern u8 item_owned[];
 extern int find_map_entry_slot(int id);
 extern int map_data_exists(int id);
 
 /* Picks the next map worth caching: the current level's if it is not cached yet, otherwise the
    nearest level in map-list order (one after, one before, two after, ...) up to three away that
    has data and is not cached. Returns the map id, or -1. */
-int func_L01_0042E3A8(void)
+int pick_next_map(void)
 {
     int level;
     int variant;
@@ -421,12 +406,12 @@ int func_L01_0042E3A8(void)
     int neighbor_level;
 
     variant = item_owned[5] ? 0x100 : 0;
-    map_id = (*(Unk1F3FA0_0042E3A8 *)&map_state).level + variant;
+    map_id = (*(struct MapState *)&map_state).level + variant;
     if (find_map_entry_slot(map_id) == -1) {
         if (map_data_exists(map_id) != 0)
             return map_id;
     }
-    level = (*(Unk1F3FA0_0042E3A8 *)&map_state).level;
+    level = (*(struct MapState *)&map_state).level;
     order_index = 0;
     if (level < 0x3C) {
         entry_ptr = map_level_order;
@@ -452,14 +437,13 @@ int func_L01_0042E3A8(void)
             }
         }
 update:
-        step = ((int)step > 0) ? -(int)step : (one - step);
+        step = ((int)step > 0) ? -step : (one - step);
     } while (step != limit);
     return -1;
 }
 /* localdecomp:end func_L01_0042E3A8 */
 
 /* localdecomp:start func_L01_0042E500 */
-extern s32 *map_level_order;
 
 /* Returns the position of `level` in the map list, or -1 if it has no place there (also for
    entry 1 when the current level is not 1, and for entry 0xB). */
@@ -482,7 +466,6 @@ s32 map_list_position(s32 level) {
 /* localdecomp:end func_L01_0042E500 */
 
 /* localdecomp:start func_L01_0042E598 */
-extern MapState map_state;
 typedef struct {
     u8 pad0[0x410];
     s32 level;
@@ -548,7 +531,6 @@ s32 map_cache_slot_evict(void) {
 LINKER_REMNANT("asm/levels", func_L01_0042E6F8);
 
 /* localdecomp:start func_L01_0042E700 */
-extern void (*D_002560D0[])(void);
 
 /* from rac2-decomp's func_00295BE8, renamed */
 void compose_bitmap_from_mask(u8 *out,u8 *src_set,u8 *src_clear,u8 *mask_ptr) {
@@ -583,53 +565,32 @@ void map_set_level(s32 level) {
 /* localdecomp:end func_L01_0042E768 */
 
 /* localdecomp:start func_L01_0042E788 */
-extern MapState map_state;
-typedef struct {
-    u8 pad0[36];
-    s32 flag;
-    u8 pad1[1000];
-    s32 val;
-} St0042B978;
-extern s32 level_current;
 extern s32 map_data_exists(s32);
 /* Clamps the map's level to 59 and records whether there is a map to show for it (never for
    level 0 unless level 0 is being played). Returns that flag. */
 s32 map_update_available(void) {
-    if ((*(St0042B978 *)&map_state).val >= 60) {
-        (*(St0042B978 *)&map_state).val = 59;
+    if (((struct MapState *)&map_state)->level >= 60) {
+        ((struct MapState *)&map_state)->level = 59;
     }
-    if (map_data_exists((*(St0042B978 *)&map_state).val)) {
-        (*(St0042B978 *)&map_state).flag = 1;
+    if (map_data_exists(((struct MapState *)&map_state)->level)) {
+        ((struct MapState *)&map_state)->unk_24 = 1;
     } else {
-        (*(St0042B978 *)&map_state).flag = 0;
+        ((struct MapState *)&map_state)->unk_24 = 0;
     }
-    if ((*(St0042B978 *)&map_state).val == 0 && level_current != 0) {
-        (*(St0042B978 *)&map_state).flag = 0;
+    if (((struct MapState *)&map_state)->level == 0 && level_current != 0) {
+        ((struct MapState *)&map_state)->unk_24 = 0;
     }
-    return (*(St0042B978 *)&map_state).flag != 0;
+    return ((struct MapState *)&map_state)->unk_24 != 0;
 }
 /* localdecomp:end func_L01_0042E788 */
 
 /* localdecomp:start func_L01_0042E818 */
-extern MapState map_state;
-typedef struct {
-    u8 pad0[0x24];
-    s32 w24;
-    u8 pad28[0xB4 - 0x28];
-    f32 scale[61];
-    s32 x[61];
-    s32 y[61];
-    u8 pad390[0x414 - 0x390];
-    s32 cur;
-} S_0042E818;
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 map_view_half_width;
 extern s32 map_view_half_height;
 __asm__(".extern D_L01_001D7140, 4");
 __asm__(".extern D_L01_001D7144, 4");
 extern void map_empty_hook_0042E818(void);
-extern s32 map_update_available(void);
-extern void level_sound_play(s32, s32, s32);
 
 /* Per-frame input for the map screen: returns 1 (after a sound) when a close button is pressed;
    otherwise applies zoom (held between 0.65 and 1.0) and panning from the sticks, keeping the
@@ -645,43 +606,43 @@ s32 map_screen_update(void) {
 
     map_empty_hook_0042E818();
     map_update_available();
-    if (*(s32 *)(hero_pad + 0x1C4) & 0x510) {
+    if (hero_pad->menu_pressed & 0x510) {
         level_sound_play(0x13, 0, 0);
         return 1;
     }
-    if ((*(S_0042E818 *)&map_state).w24 == 0) {
+    if (((struct MapState *)&map_state)->unk_24 == 0) {
         return 0;
     }
-    if ((*(S_0042E818 *)&map_state).cur < 0) {
+    if (((struct MapState *)&map_state)->cur < 0) {
         return 0;
     }
-    (*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur] *= 1.0f - *(f32 *)(hero_pad + 0x144) * 0.02f;
-    if (1.0f < (*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur]) {
-        (*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur] = 1.0f;
+    ((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur] *= 1.0f - hero_pad->ry_unblocked * 0.02f;
+    if (1.0f < ((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur]) {
+        ((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur] = 1.0f;
     }
-    if ((*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur] < 0.65f) {
-        (*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur] = 0.65f;
+    if (((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur] < 0.65f) {
+        ((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur] = 0.65f;
     }
-    pan_speed = 3000000.0f / (*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur];
+    pan_speed = 3000000.0f / ((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur];
     half_width = 0x1000 - (map_view_half_width << 4);
     half_height = 0xD00 - (map_view_half_height << 4);
-    (*(S_0042E818 *)&map_state).x[(*(S_0042E818 *)&map_state).cur] += (s32)(*(f32 *)(hero_pad + 0x148) * pan_speed);
-    (*(S_0042E818 *)&map_state).y[(*(S_0042E818 *)&map_state).cur] += (s32)(*(f32 *)(hero_pad + 0x14C) * pan_speed);
-    min_x = (s32)((f32)half_width / (*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur]) << 15;
-    min_y = (s32)((f32)half_height / (*(S_0042E818 *)&map_state).scale[(*(S_0042E818 *)&map_state).cur]) << 15;
+    ((struct MapState *)&map_state)->unk_1A8[((struct MapState *)&map_state)->cur] += (s32)(hero_pad->lx_unblocked * pan_speed);
+    ((struct MapState *)&map_state)->unk_29C[((struct MapState *)&map_state)->cur] += (s32)(hero_pad->ly_unblocked * pan_speed);
+    min_x = (s32)((f32)half_width / ((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur]) << 15;
+    min_y = (s32)((f32)half_height / ((struct MapState *)&map_state)->scale[((struct MapState *)&map_state)->cur]) << 15;
     max_x = 0x10000000 - min_x;
     max_y = 0x10000000 - min_y;
-    if ((*(S_0042E818 *)&map_state).x[(*(S_0042E818 *)&map_state).cur] < min_x) {
-        (*(S_0042E818 *)&map_state).x[(*(S_0042E818 *)&map_state).cur] = min_x;
+    if (((struct MapState *)&map_state)->unk_1A8[((struct MapState *)&map_state)->cur] < min_x) {
+        ((struct MapState *)&map_state)->unk_1A8[((struct MapState *)&map_state)->cur] = min_x;
     }
-    if (max_x < (*(S_0042E818 *)&map_state).x[(*(S_0042E818 *)&map_state).cur]) {
-        (*(S_0042E818 *)&map_state).x[(*(S_0042E818 *)&map_state).cur] = max_x;
+    if (max_x < ((struct MapState *)&map_state)->unk_1A8[((struct MapState *)&map_state)->cur]) {
+        ((struct MapState *)&map_state)->unk_1A8[((struct MapState *)&map_state)->cur] = max_x;
     }
-    if ((*(S_0042E818 *)&map_state).y[(*(S_0042E818 *)&map_state).cur] < min_y) {
-        (*(S_0042E818 *)&map_state).y[(*(S_0042E818 *)&map_state).cur] = min_y;
+    if (((struct MapState *)&map_state)->unk_29C[((struct MapState *)&map_state)->cur] < min_y) {
+        ((struct MapState *)&map_state)->unk_29C[((struct MapState *)&map_state)->cur] = min_y;
     }
-    if (max_y < (*(S_0042E818 *)&map_state).y[(*(S_0042E818 *)&map_state).cur]) {
-        (*(S_0042E818 *)&map_state).y[(*(S_0042E818 *)&map_state).cur] = max_y;
+    if (max_y < ((struct MapState *)&map_state)->unk_29C[((struct MapState *)&map_state)->cur]) {
+        ((struct MapState *)&map_state)->unk_29C[((struct MapState *)&map_state)->cur] = max_y;
     }
     return 0;
 }
@@ -719,10 +680,6 @@ typedef struct {
 } MapIconTint;
 extern MapIconTint map_icon_tints[1];
 __asm__(".extern D_L01_001D7158, 8");
-extern f32 map_pulse_value;
-extern s32 map_pulse_color;
-extern f32 quad_ease_out(f32 f12);
-extern s32 colour_lerp(s32, s32, f32);
 
 /* Returns the tint for a map icon. For sprite class 0xE99A the tint depends on `frame`: 5-8 come
    from a small table, 1 and 3 pulse, 0 is red; everything else is neutral gray. */
@@ -753,88 +710,9 @@ s32 map_icon_color(s32 sprite, s32 frame) {
 /* localdecomp:end func_L01_0042EB08 */
 
 /* localdecomp:start func_L01_0042EBF0 */
-typedef struct {
-    u8 pad0[4];
-    u16 flags;
-    u16 id;
-    s16 sub;
-    u8 padA[4];
-    u16 w;
-    s16 h;
-    s16 ox;
-    s16 oy;
-    u8 pad16[2];
-    f32 fx;
-    f32 fy;
-    f32 ang;
-    s32 on;
-} MapIcon;
 
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-} T_0042EBF0;
 
-typedef struct {
-    u8 pad0[8];
-    s32 w8;
-    u8 padC[0x18 - 0xC];
-    s32 w18;
-    u8 pad1C[4];
-    MapIcon *list;
-    s32 w24;
-    u8 pad28[4];
-    s32 w2C;
-    T_0042EBF0 e[8];
-    u8 padB0[4];
-    f32 scale[61];
-    s32 a[61];
-    s32 b[61];
-    u8 pad390[0x410 - 0x390];
-    s32 level;
-    s32 cur;
-    u8 pad418[0x42C - 0x418];
-    s32 w42C;
-} G_0042EBF0;
-
-typedef struct {
-    s32 x0;
-    s32 y0;
-    s32 x1;
-    s32 y1;
-} MapIconRect;
-
-typedef struct {
-    s16 h0;
-    s16 h2;
-} MapSpriteRecord;
-
-typedef struct {
-    u8 pad0[6];
-    u8 b6;
-    u8 b7;
-} MapSpriteTexture;
-
-typedef struct {
-    f32 v[4];
-} MapArrowColors;
-
-typedef struct {
-    s16 y0;
-    s16 y1;
-    s16 x0;
-    s16 x1;
-    s16 cx;
-    s16 ty;
-    s16 padC[2];
-    s16 c;
-    s16 d;
-    s16 pad14[4];
-} MapLabelBox;
-
-extern G_0042EBF0 map_state_0042EBF0;
+extern struct MapState map_state_0042EBF0;
 
 extern u8 map_draw_disabled;
 extern f32 D_L01_001D7194;
@@ -868,23 +746,23 @@ extern s32 dma_packet_cursor;
 extern s32 level_gui_aspect_mode;
 extern f32 screen_scale_y;
 extern MapSpriteRecord *hud_sprite_records;
-extern MapSpriteTexture *hud_sprite_textures;
+extern struct HudSpriteTextures *hud_sprite_textures;
 extern f32 map_level_zoom[];
 extern s32 screen_width;
 extern s32 screen_height;
 extern s32 screen_offset_x;
 extern s32 screen_offset_y;
-extern u8 hero[];
+extern struct Hero hero;
 
 extern void packet_set_gs_register(s32, unsigned long);
 extern void packet_set_scissor(s32, s32, s32, s32);
 extern s32 hud_get_texture(s32, s32);
 extern unsigned long hud_texture_tex0(s32);
-extern void func_L01_00421738(s32, s32, s32, s32, long, s32);
+extern void append_screen_rect_packet(s32, s32, s32, s32, long, s32);
 extern void draw_rotated_quad(f32, f32, f32, f32, f32, s32, s32, unsigned long);
 extern void DrawHudSpriteSubpixel(s32, s32, s32, s32, s32, s32, s32);
 extern void map_icon_label(s32, u8 *);
-extern s32 func_0011A264(void *, s32, s32);
+extern s32 mem_set(void *, s32, s32);
 extern void font1_text_box_draw(void *, unsigned long, char *, s32);
 extern f32 angle_add(f32, f32);
 extern s32 map_position_override(f32 *x, f32 *y);
@@ -892,6 +770,7 @@ extern void map_world_to_map(f32 x, f32 y, f32 *u, f32 *v, s32 level, s32 m);
 extern void hud_quad_draw_rotated(f32, f32, f32, f32, f32, s32, s32, unsigned long, s32, void *);
 extern void map_draw_class_markers(f32, f32, f32, f32, f32);
 extern void map_draw_moby_icons(f32, f32, f32, f32, f32);
+
 
 /* Draws the map screen: the zoomed and panned map with its fog, the level's icons (pushed apart
    where they overlap) with their labels, the hero's arrow and the extra markers. `set_scissor`
@@ -909,21 +788,21 @@ void map_screen_draw(s32 set_scissor) {
     f32 zoom, k;
     f32 icon_scale;
     s32 i, ii, j, slot, m;
-    u8 *p;
+    struct MapScreenRecord *p;
     MapIconRect *icon_rects;
 
     if (map_draw_disabled != 0) return;
-    if (map_state_0042EBF0.w24 == 0) return;
+    if (map_state_0042EBF0.unk_24 == 0) return;
     if (map_state_0042EBF0.cur >= 61) return;
     if (map_state_0042EBF0.cur < 0) return;
 
     zoom = map_state_0042EBF0.scale[map_state_0042EBF0.cur];
     k = D_L01_001D7194;
     ia = k * 0.65f + (1.0f - zoom) * k;
-    pan_x = zoom * (f32)(map_state_0042EBF0.a[map_state_0042EBF0.cur] >> 15);
+    pan_x = zoom * (f32)(map_state_0042EBF0.unk_1A8[map_state_0042EBF0.cur] >> 15);
     tile_size = zoom * 512.0f;
     map_size = zoom * 8192.0f;
-    pan_y = zoom * (f32)((map_state_0042EBF0.b[map_state_0042EBF0.cur] >> 15) - ia);
+    pan_y = zoom * (f32)((map_state_0042EBF0.unk_29C[map_state_0042EBF0.cur] >> 15) - ia);
     left = 0x1000;
     top = 0x800;
     left -= pan_x;
@@ -949,110 +828,110 @@ void map_screen_draw(s32 set_scissor) {
     }
     tex = hud_texture_tex0(hud_get_texture(0xE999, map_state_0042EBF0.cur));
     if (map_background_enabled != 0) {
-        *(s32 *)(dma_packet_cursor + 0) = 0x10000005;
-        *(s32 *)(dma_packet_cursor + 4) = 0;
-        *(s32 *)(dma_packet_cursor + 8) = 0;
-        *(s32 *)(dma_packet_cursor + 0xC) = 0x50000005;
+        *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_00 = 0x10000005;
+        *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_04 = 0;
+        *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_08 = 0;
+        *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_0C = 0x50000005;
         dma_packet_cursor += 0x10;
-        p = (u8 *)dma_packet_cursor;
-        *(long *)(p + 0) = 0x7400000000008001UL;
-        *(long *)(p + 8) = 0x5353106;
-        *(long *)(p + 0x10) = tex;
-        *(long *)(p + 0x18) = 342;
-        *(long *)(p + 0x20) = map_tint_red | ((long)map_tint_green << 8) | ((long)map_tint_blue << 16) | ((long)map_tint_alpha << 24);
-        *(long *)(p + 0x28) = 0;
-        *(long *)(p + 0x30) = (bg_left + screen_offset_x - 8) | ((long)(bg_top + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.w18 << 32);
-        *(long *)(p + 0x38) = bg_u | ((long)bg_v << 16);
-        *(long *)(p + 0x40) = (bg_right + screen_offset_x - 8) | ((long)(bg_bottom + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.w18 << 32);
-        *(long *)(p + 0x48) = 0;
+        p = (struct MapScreenRecord *)dma_packet_cursor;
+        p->unk_00 = 0x7400000000008001UL;
+        *(long *)&p->unk_08 = 0x5353106;
+        p->tex = tex;
+        *(long *)&p->unk_18 = 342;
+        *(long *)&p->unk_20 = map_tint_red | ((long)map_tint_green << 8) | ((long)map_tint_blue << 16) | ((long)map_tint_alpha << 24);
+        p->unk_28 = 0;
+        *(long *)&p->unk_30 = (bg_left + screen_offset_x - 8) | ((long)(bg_top + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.unk_18 << 32);
+        p->unk_38 = bg_u | ((long)bg_v << 16);
+        *(long *)&p->unk_40 = (bg_right + screen_offset_x - 8) | ((long)(bg_bottom + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.unk_18 << 32);
+        p->unk_48 = 0;
         dma_packet_cursor = dma_packet_cursor + 0x50;
     }
     packet_set_gs_register(8, 5);
     packet_set_gs_register(0x47, 0x60B);
-    *(s32 *)(dma_packet_cursor + 0) = 0x10000005;
-    *(s32 *)(dma_packet_cursor + 4) = 0;
-    *(s32 *)(dma_packet_cursor + 8) = 0;
-    *(s32 *)(dma_packet_cursor + 0xC) = 0x50000005;
-    lo = (map_state_0042EBF0.w42C >> 8) | 0x25320000;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_00 = 0x10000005;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_04 = 0;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_08 = 0;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_0C = 0x50000005;
+    lo = (map_state_0042EBF0.image_vram >> 8) | 0x25320000;
     clut = ((long)(s32)((tex >> 37) & 0x3FFF) << 37) | 0x640000000UL;
     t0 = lo | clut | 0x8000000000000000UL;
     dma_packet_cursor += 0x10;
-    p = (u8 *)dma_packet_cursor;
-    *(long *)(p + 0) = 0x7400000000008001UL;
-    *(long *)(p + 8) = 0x5353106;
-    *(long *)(p + 0x10) = t0;
-    *(long *)(p + 0x18) = 342;
-    *(long *)(p + 0x20) = map_tint_red | ((long)map_tint_green << 8) | ((long)map_tint_blue << 16) | ((long)map_tint_alpha << 24);
-    *(long *)(p + 0x28) = 0;
-    *(long *)(p + 0x30) = (left + screen_offset_x - 8) | ((long)(top + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.w18 << 32);
-    *(long *)(p + 0x38) = 0x20002000;
-    *(long *)(p + 0x40) = (right + screen_offset_x - 8) | ((long)(bottom + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.w18 << 32);
-    *(long *)(p + 0x48) = 0;
+    p = (struct MapScreenRecord *)dma_packet_cursor;
+    p->unk_00 = 0x7400000000008001UL;
+    *(long *)&p->unk_08 = 0x5353106;
+    *(long *)&p->tex = t0;
+    p->unk_18 = 342;
+    *(long *)&p->unk_20 = map_tint_red | ((long)map_tint_green << 8) | ((long)map_tint_blue << 16) | ((long)map_tint_alpha << 24);
+    p->unk_28 = 0;
+    *(long *)&p->unk_30 = (left + screen_offset_x - 8) | ((long)(top + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.unk_18 << 32);
+    p->unk_38 = 0x20002000;
+    *(long *)&p->unk_40 = (right + screen_offset_x - 8) | ((long)(bottom + screen_offset_y - 8) << 16) | ((long)map_state_0042EBF0.unk_18 << 32);
+    p->unk_48 = 0;
     dma_packet_cursor = dma_packet_cursor + 0x50;
     packet_set_gs_register(0x47, 0x360B);
 
-    if (map_state_0042EBF0.w2C != 0 && map_state_0042EBF0.w8 != 0) {
+    if (map_state_0042EBF0.unk_2C != 0 && map_state_0042EBF0.unk_08 != 0) {
         s32 dx = right - left;
         s32 dy = bottom - top;
         for (slot = 0; slot < 8; slot++) {
-            s32 c = map_state_0042EBF0.e[slot].a;
+            s32 c = ((MapExploredSaveExistsView *)&map_state_0042EBF0.unk_30)[slot].a;
             if (c >= 0) {
                 s32 col = c % 16;
                 s32 row = c / 16;
-                func_L01_00421738(left + col * dx / 16, top + row * dy / 16,
+                append_screen_rect_packet(left + col * dx / 16, top + row * dy / 16,
                                   left + (col + 1) * dx / 16, top + (row + 1) * dy / 16, 0x20000000, 1);
             }
         }
     }
     map_pulse_color_update();
-    if (map_state_0042EBF0.list != 0) {
+    if ((MapIcon *)map_state_0042EBF0.list != 0) {
         /* First pass: each visible icon's rectangle, built in scratchpad. Flags: 1 hidden, 2 not
            pushed apart, 4 end of list, 0x10 labeled, 0x40 dark backing, 0x80 half as big again,
            0x100 rotated, 0x200 scales with the zoom. */
         icon_rects = (MapIconRect *)0x70000000;
         icon_scale = (map_state_0042EBF0.scale[map_state_0042EBF0.cur] + map_state_0042EBF0.scale[map_state_0042EBF0.cur] + 5.0f) / 13.0f;
-        for (i = 0; !(map_state_0042EBF0.list[i].flags & 4); i++) {
+        for (i = 0; !(((MapIcon *)map_state_0042EBF0.list)[i].flags & 4); i++) {
             f32 mul;
             f32 fw, fh, bx0, by0, px, py, sel, ss;
-            MapSpriteTexture *t;
+            struct HudSpriteTextures *t;
             s32 n;
-            if (map_state_0042EBF0.list[i].on == 0) continue;
-            n = map_state_0042EBF0.list[i].id;
+            if (((MapIcon *)map_state_0042EBF0.list)[i].on == 0) continue;
+            n = ((MapIcon *)map_state_0042EBF0.list)[i].sprite;
             if (n == 0) continue;
-            if (map_state_0042EBF0.list[i].flags & 1) continue;
+            if (((MapIcon *)map_state_0042EBF0.list)[i].flags & 1) continue;
             mul = 1.0f;
-            if (map_state_0042EBF0.list[i].flags & 0x80) mul = 1.5f;
-            id = hud_get_texture(n, map_state_0042EBF0.list[i].sub);
-            t = &hud_sprite_textures[hud_sprite_records[id].h2];
+            if (((MapIcon *)map_state_0042EBF0.list)[i].flags & 0x80) mul = 1.5f;
+            id = hud_get_texture(n, ((MapIcon *)map_state_0042EBF0.list)[i].sub);
+            t = &hud_sprite_textures[hud_sprite_records[id].hud_sprite_texture_index];
             bx0 = left;
             by0 = top;
             fw = right - left;
             fh = bottom - top;
-            px = bx0 + map_state_0042EBF0.list[i].fx * fw;
-            py = by0 + map_state_0042EBF0.list[i].fy * fh;
+            px = bx0 + ((MapIcon *)map_state_0042EBF0.list)[i].fx * fw;
+            py = by0 + ((MapIcon *)map_state_0042EBF0.list)[i].fy * fh;
             if (map_dragged_icon_enabled != 0 && i == map_dragged_icon_index) {
                 px = bx0 + map_dragged_icon_x * fw;
                 py = by0 + map_dragged_icon_y * fh;
             }
             sel = icon_scale;
-            if (map_state_0042EBF0.list[i].flags & 0x200) sel = map_state_0042EBF0.scale[map_state_0042EBF0.cur];
+            if (((MapIcon *)map_state_0042EBF0.list)[i].flags & 0x200) sel = map_state_0042EBF0.scale[map_state_0042EBF0.cur];
             ss = mul * sel;
-            icon_rects[i].x0 = px - ss * (f32)(1 << (t->b6 + 3));
-            icon_rects[i].x1 = (f32)icon_rects[i].x0 + ss * (f32)(1 << (t->b6 + 4));
-            icon_rects[i].y0 = py - ss * (f32)(1 << (t->b7 + 3));
-            icon_rects[i].y1 = (f32)icon_rects[i].y0 + ss * (f32)(1 << (t->b7 + 4));
+            icon_rects[i].unk_00 = px - ss * (f32)(1 << (t->log2_width + 3));
+            icon_rects[i].x1 = (f32)icon_rects[i].unk_00 + ss * (f32)(1 << (t->log2_width + 4));
+            icon_rects[i].y0 = py - ss * (f32)(1 << (t->log2_height + 3));
+            icon_rects[i].y1 = (f32)icon_rects[i].y0 + ss * (f32)(1 << (t->log2_height + 4));
         }
         /* Separate overlapping icons along the axis of least overlap, moving each by half. */
-        for (ii = 0; !(map_state_0042EBF0.list[ii + 1].flags & 4); ii++) {
-            if (map_state_0042EBF0.list[ii].on == 0 || map_state_0042EBF0.list[ii].id == 0 || (map_state_0042EBF0.list[ii].flags & 3)) continue;
-            for (j = ii + 1; !(map_state_0042EBF0.list[j].flags & 4); j++) {
+        for (ii = 0; !(((MapIcon *)map_state_0042EBF0.list)[ii + 1].flags & 4); ii++) {
+            if (((MapIcon *)map_state_0042EBF0.list)[ii].on == 0 || ((MapIcon *)map_state_0042EBF0.list)[ii].sprite == 0 || (((MapIcon *)map_state_0042EBF0.list)[ii].flags & 3)) continue;
+            for (j = ii + 1; !(((MapIcon *)map_state_0042EBF0.list)[j].flags & 4); j++) {
                 s32 overlap_left, overlap_right, overlap_up, overlap_down;
                 s32 shift_a_x, shift_a_y, shift_b_x, shift_b_y;
-                if ((overlap_left = icon_rects[j].x1 - icon_rects[ii].x0) <= 0) continue;
-                if ((overlap_right = icon_rects[ii].x1 - icon_rects[j].x0) <= 0) continue;
+                if ((overlap_left = icon_rects[j].x1 - icon_rects[ii].unk_00) <= 0) continue;
+                if ((overlap_right = icon_rects[ii].x1 - icon_rects[j].unk_00) <= 0) continue;
                 if ((overlap_up = icon_rects[j].y1 - icon_rects[ii].y0) <= 0) continue;
                 if ((overlap_down = icon_rects[ii].y1 - icon_rects[j].y0) <= 0) continue;
-                if (map_state_0042EBF0.list[j].on == 0 || map_state_0042EBF0.list[j].id == 0 || (map_state_0042EBF0.list[j].flags & 3)) continue;
+                if (((MapIcon *)map_state_0042EBF0.list)[j].on == 0 || ((MapIcon *)map_state_0042EBF0.list)[j].sprite == 0 || (((MapIcon *)map_state_0042EBF0.list)[j].flags & 3)) continue;
                 shift_a_x = 0;
                 shift_a_y = 0;
                 shift_b_x = 0;
@@ -1070,56 +949,56 @@ void map_screen_draw(s32 set_scissor) {
                     shift_b_y = overlap_down >> 1;
                     shift_a_y = shift_b_y - overlap_down;
                 }
-                icon_rects[ii].x0 += shift_a_x;
+                icon_rects[ii].unk_00 += shift_a_x;
                 icon_rects[ii].x1 += shift_a_x;
                 icon_rects[ii].y0 += shift_a_y;
                 icon_rects[ii].y1 += shift_a_y;
-                icon_rects[j].x0 += shift_b_x;
+                icon_rects[j].unk_00 += shift_b_x;
                 icon_rects[j].x1 += shift_b_x;
                 icon_rects[j].y0 += shift_b_y;
                 icon_rects[j].y1 += shift_b_y;
             }
         }
-        for (m = 0; !(map_state_0042EBF0.list[m].flags & 4); m++) {
+        for (m = 0; !(((MapIcon *)map_state_0042EBF0.list)[m].flags & 4); m++) {
             u16 fl;
             s32 n6, sub;
             f32 ss;
-            if (map_state_0042EBF0.list[m].on == 0) continue;
-            fl = map_state_0042EBF0.list[m].flags;
+            if (((MapIcon *)map_state_0042EBF0.list)[m].on == 0) continue;
+            fl = ((MapIcon *)map_state_0042EBF0.list)[m].flags;
             if (fl & 1) continue;
-            n6 = map_state_0042EBF0.list[m].id;
-            sub = map_state_0042EBF0.list[m].sub;
+            n6 = ((MapIcon *)map_state_0042EBF0.list)[m].sprite;
+            sub = ((MapIcon *)map_state_0042EBF0.list)[m].sub;
             if (n6 == 0) continue;
             if (fl & 0x40) {
-                func_L01_00421738(icon_rects[m].x0 - 0x20, icon_rects[m].y0 - 0x20, icon_rects[m].x1 + 0x20, icon_rects[m].y1 + 0x20, 0x80000000, 1);
+                append_screen_rect_packet(icon_rects[m].unk_00 - 0x20, icon_rects[m].y0 - 0x20, icon_rects[m].x1 + 0x20, icon_rects[m].y1 + 0x20, 0x80000000, 1);
             }
-            if (map_state_0042EBF0.list[m].flags & 0x200) ss = map_level_zoom[map_state_0042EBF0.cur];
+            if (((MapIcon *)map_state_0042EBF0.list)[m].flags & 0x200) ss = map_level_zoom[map_state_0042EBF0.cur];
             else ss = icon_scale;
-            if (map_state_0042EBF0.list[m].flags & 0x100) {
+            if (((MapIcon *)map_state_0042EBF0.list)[m].flags & 0x100) {
                 f32 arrow_size = ss * 256.0f;
-                f32 cx = (f32)(icon_rects[m].x0 + icon_rects[m].x1) * 0.5f;
+                f32 cx = (f32)(icon_rects[m].unk_00 + icon_rects[m].x1) * 0.5f;
                 f32 cy = (f32)(icon_rects[m].y0 + icon_rects[m].y1) * 0.5f;
-                f32 heading = map_state_0042EBF0.list[m].ang;
+                f32 heading = ((MapIcon *)map_state_0042EBF0.list)[m].ang;
                 draw_rotated_quad(cx, cy, arrow_size, arrow_size, heading, 0x20, 0x20, hud_texture_tex0(hud_get_texture(n6, sub)));
             } else {
-                s32 col = map_icon_color(map_state_0042EBF0.list[m].id, map_state_0042EBF0.list[m].sub);
-                DrawHudSpriteSubpixel(hud_get_texture(n6, sub), icon_rects[m].x0 + 0x10, icon_rects[m].y0 + 0x10, icon_rects[m].x1 - icon_rects[m].x0 + 0x10, icon_rects[m].y1 - icon_rects[m].y0 + 0x10, 0x80, 0);
-                DrawHudSpriteSubpixel(hud_get_texture(n6, sub), icon_rects[m].x0, icon_rects[m].y0, icon_rects[m].x1 - icon_rects[m].x0, icon_rects[m].y1 - icon_rects[m].y0, 0x80, col);
+                s32 col = map_icon_color(((MapIcon *)map_state_0042EBF0.list)[m].sprite, ((MapIcon *)map_state_0042EBF0.list)[m].sub);
+                DrawHudSpriteSubpixel(hud_get_texture(n6, sub), icon_rects[m].unk_00 + 0x10, icon_rects[m].y0 + 0x10, icon_rects[m].x1 - icon_rects[m].unk_00 + 0x10, icon_rects[m].y1 - icon_rects[m].y0 + 0x10, 0x80, 0);
+                DrawHudSpriteSubpixel(hud_get_texture(n6, sub), icon_rects[m].unk_00, icon_rects[m].y0, icon_rects[m].x1 - icon_rects[m].unk_00, icon_rects[m].y1 - icon_rects[m].y0, 0x80, col);
             }
-            if (map_state_0042EBF0.list[m].flags & 0x10) {
+            if (((MapIcon *)map_state_0042EBF0.list)[m].flags & 0x10) {
                 s32 label_w, label_h, label_dx, label_dy, label_x, label_y, label_right;
                 char text[0x50];
                 MapLabelBox label;
-                label_w = (s16)map_state_0042EBF0.list[m].w;
-                label_h = map_state_0042EBF0.list[m].h;
-                label_dx = map_state_0042EBF0.list[m].ox;
-                label_dy = map_state_0042EBF0.list[m].oy;
+                label_w = (s16)((MapIcon *)map_state_0042EBF0.list)[m].w;
+                label_h = ((MapIcon *)map_state_0042EBF0.list)[m].label_h;
+                label_dx = ((MapIcon *)map_state_0042EBF0.list)[m].label_dx;
+                label_dy = ((MapIcon *)map_state_0042EBF0.list)[m].label_dy;
                 if (label_dx == 0) {
-                    label_x = ((icon_rects[m].x0 + icon_rects[m].x1) >> 5) - label_w / 2;
+                    label_x = ((icon_rects[m].unk_00 + icon_rects[m].x1) >> 5) - label_w / 2;
                 } else if (label_dx > 0) {
                     label_x = (icon_rects[m].x1 >> 4) - label_w / 2 + label_dx;
                 } else {
-                    label_x = (icon_rects[m].x0 >> 4) - label_w / 2 + label_dx;
+                    label_x = (icon_rects[m].unk_00 >> 4) - label_w / 2 + label_dx;
                 }
                 if (label_dy == 0) {
                     label_y = ((icon_rects[m].y0 + icon_rects[m].y1) >> 5) - label_h / 2;
@@ -1129,13 +1008,13 @@ void map_screen_draw(s32 set_scissor) {
                     label_y = (icon_rects[m].y0 >> 4) - label_h / 2 + label_dy;
                 }
                 label_right = label_x + label_w;
-                func_L01_00421738(label_x, label_y, label_right, label_y + label_h * 2, 0x40000000, 0);
+                append_screen_rect_packet(label_x, label_y, label_right, label_y + label_h * 2, 0x40000000, 0);
                 map_icon_label(m, (u8 *)text);
-                func_0011A264(&label, 0, sizeof(label));
-                label.y0 = label_y;
+                mem_set(&label, 0, sizeof(label));
+                label.label_y = label_y;
                 label.y1 = label_y + label_h;
-                label.x0 = label_x;
-                label.x1 = label_right;
+                label.label_x = label_x;
+                label.label_right = label_right;
                 label.cx = label_x + label_w / 2;
                 label.ty = label_y + 4;
                 label.c = 0xF;
@@ -1150,17 +1029,17 @@ void map_screen_draw(s32 set_scissor) {
         f32 arrow_pos[2];
         s32 arrow_colors[4];
         MapArrowColors uv;
-        u8 *ratchet;
+        struct Hero *ratchet;
         s32 st;
         arrow_sprite = hud_get_texture(0xE99A, 3);
         icon_scale = (map_state_0042EBF0.scale[map_state_0042EBF0.cur] * 4.0f + 10.0f) * 0.75f / 13.0f;
-        ratchet = hero;
-        heading = *(f32 *)(ratchet + 0x98);
-        st = *(s32 *)(ratchet + 0x25CC) == 0xF;
+        ratchet = &hero;
+        heading = ratchet->rot.z;
+        st = ratchet->state_type == 0xF;
         if (st) heading = angle_add(heading, 1.5707964f);
         if (level_current == 0xC) heading = angle_add(heading, 3.1415927f);
-        if (!((s32 (*)(f32, f32, f32 *, f32 *, s32))map_position_override)(*(f32 *)(ratchet + 0x80), *(f32 *)(ratchet + 0x84), &arrow_pos[0], &arrow_pos[1], level_current)) {
-            map_world_to_map(*(f32 *)(ratchet + 0x80), *(f32 *)(ratchet + 0x84), &arrow_pos[0], &arrow_pos[1], level_current, -1);
+        if (!((s32 (*)(f32, f32, f32 *, f32 *, s32))map_position_override)(ratchet->pos.x, ratchet->pos.y, &arrow_pos[0], &arrow_pos[1], level_current)) {
+            map_world_to_map(ratchet->pos.x, ratchet->pos.y, &arrow_pos[0], &arrow_pos[1], level_current, -1);
         }
         arrow_pos[0] = (f32)left + arrow_pos[0] * (f32)(right - left);
         arrow_pos[1] = (f32)top + arrow_pos[1] * (f32)(bottom - top);
@@ -1186,7 +1065,6 @@ void map_screen_draw(s32 set_scissor) {
 /* localdecomp:end func_L01_0042EBF0 */
 
 /* localdecomp:start func_L01_0042FE48 */
-extern s32 level_current;
 extern s32 challenge_current_index;
 extern f32 map_challenge_nine_position[2];
 extern f32 map_challenge_low_position[2];
@@ -1214,7 +1092,7 @@ s32 map_position_override(f32 *out_x, f32 *out_y) {
 /* localdecomp:end func_L01_0042FE48 */
 
 /* localdecomp:start func_L01_0042FEB0 */
-extern void func_L01_00430000(u8 *, s32, s32, s32);
+extern void decode_map_rle_row(u8 *, s32, s32, s32);
 
 /* Builds the initial fog mask: decodes each of the 256 map tiles into scratchpad and sets the
    mask bit of every pixel where the map has something. */
@@ -1231,7 +1109,7 @@ void map_fog_init(s32 *fog_mask, s32 tile_data, s32 tile_offsets) {
 
     tile = (u8 *)0x70000000;
     for (i = 0; i < 256; i++) {
-        func_L01_00430000((u8 *)0x70000000, i, tile_data, tile_offsets);
+        decode_map_rle_row((u8 *)0x70000000, i, tile_data, tile_offsets);
         tile_x = i % 16;
         tile_y = i / 16;
         dst = &fog_mask[tile_x + tile_y * 512];
@@ -1259,11 +1137,10 @@ void map_fog_init(s32 *fog_mask, s32 tile_data, s32 tile_offsets) {
 /* localdecomp:end func_L01_0042FEB0 */
 
 /* localdecomp:start func_L01_00430000 */
-extern void (*D_002560D0[])(void);
 
 /* Decodes map tile `tile` into `out`. The tile is a run-length stream of 4-bit pixels, 3 nibbles
    per record (color, run length; 0 means 256), packed two pixels to the byte. */
-void func_L01_00430000(u8 *out,s32 tile,s32 data_addr,s32 offsets_addr) {
+void decode_map_rle_row(u8 *out,s32 tile,s32 data_addr,s32 offsets_addr) {
     u8 *base=(u8 *)data_addr;short *offsets=(short *)offsets_addr;
     s32 half_byte=0;
     u8 *start;
@@ -1317,9 +1194,7 @@ typedef struct Map_430118 {
     unsigned char mask[32 * 4];
 } Map_430118;
 extern s32 map_tile_cache_get(s32);
-extern s32 level_current;
 __asm__(".extern D_L01_001D71E8, 1");
-extern u8 map_reveal_disabled;
 extern s32 map_fog_locked_areas(void);
 extern void map_world_to_map(f32, f32, f32 *, f32 *, s32, s32);
 
@@ -1407,8 +1282,6 @@ typedef struct {
     u8 mask[32 * 4];
 } S_00430460;
 
-extern void map_world_to_map(f32 x, f32 y, f32 *u, f32 *v, s32 level, s32 m);
-extern s32 map_tile_cache_get(s32);
 
 /* Returns 1 if any map pixel within `radius` of the world position is already revealed (or lies
    outside the 16-pixel reveal disc), else 0. */
@@ -1467,12 +1340,6 @@ s32 map_area_explored(f32 *position, s32 radius) {
 /* localdecomp:end func_L01_00430460 */
 
 /* localdecomp:start func_L01_00430660 */
-extern MapState map_state;
-typedef struct {
-    u8 pad[12];
-    u8 *bits;
-} S_0042D7D0;
-extern s32 map_tile_cache_get(s32);
 /* Puts fog back over a rectangle of the map (pixel coordinates). */
 void map_fog_rect(s32 left, s32 top, s32 width, s32 height) {
     s32 x, y;
@@ -1482,7 +1349,7 @@ void map_fog_rect(s32 left, s32 top, s32 width, s32 height) {
     for (y = top; y < top + height; y++) {
         tile_row = (y >> 5) << 4;
         for (x = left; x < left + width; x++) {
-            fog_byte = (*(S_0042D7D0 *)&map_state).bits + (y << 6) + x / 8;
+            fog_byte = ((struct MapState *)&map_state)->fog_mask + (y << 6) + x / 8;
             bit = 1 << (x & 7);
             map_tile_cache_get((x >> 5) + tile_row);
             *fog_byte |= bit;
@@ -1492,9 +1359,6 @@ void map_fog_rect(s32 left, s32 top, s32 width, s32 height) {
 /* localdecomp:end func_L01_00430660 */
 
 /* localdecomp:start func_L01_00430778 */
-extern s32 level_current;
-extern u8 story_flags[];
-extern u8 item_owned[];
 extern u8 D_001BBB80[];
 extern s32 map_locked_fog_rect_first[4] __attribute__((section(".sdata")));
 extern s32 map_locked_fog_rect_second[4] __attribute__((section(".sdata")));
@@ -1523,27 +1387,24 @@ s32 map_fog_locked_areas(void) {
 /* localdecomp:end func_L01_00430778 */
 
 /* localdecomp:start func_L01_004308B0 */
-extern void func_L01_00430000(u8 *, s32, s32, s32);
-extern MapState map_state;
-typedef int s128 __attribute__((mode(TI)));
 
 typedef struct {
-    s32 id;
+    s32 tile;
     s32 val;
-    s32 w8;
-    s32 wC;
+    s32 unk_08;
+    s32 unk_0C;
 } S_42DA20e;
 
 typedef struct {
-    s32 w0;
-    s32 w4;
+    s32 unk_00;
+    s32 unk_04;
     u8 pad8[0x20];
-    s32 w28;
+    s32 unk_28;
     u8 pad2C[4];
     S_42DA20e e[8];
 } S_42DA20;
 
-extern s128 map_tile_cache_entries[];
+extern vu0_q map_tile_cache_entries[];
 extern s32 frame_flip_count;
 
 /* Makes sure map tile `tile` is decoded in the eight-entry tile cache, decoding it over the
@@ -1553,22 +1414,22 @@ s32 map_tile_cache_get(s32 tile) {
     s32 decoded;
     s32 oldest;
     s32 i;
-    s128 swap;
+    vu0_q swap;
 
 
-    if ((*(S_42DA20 *)&map_state).w28 == 0) {
+    if ((*(S_42DA20 *)&map_state).unk_28 == 0) {
         return 0;
     }
     decoded = 0;
     oldest = 0;
-    for (i = 0; i < 8 && (*(S_42DA20 *)&map_state).e[i].id != tile; i++) {
+    for (i = 0; i < 8 && (*(S_42DA20 *)&map_state).e[i].tile != tile; i++) {
         if ((*(S_42DA20 *)&map_state).e[i].val < (*(S_42DA20 *)&map_state).e[oldest].val) {
             oldest = i;
         }
     }
     if (i == 8) {
-        ((void (*)(s32, s32, s32, s32))func_L01_00430000)((*(S_42DA20 *)&map_state).e[oldest].w8, tile, (*(S_42DA20 *)&map_state).w0, (*(S_42DA20 *)&map_state).w4);
-        (*(S_42DA20 *)&map_state).e[oldest].id = tile;
+        ((void (*)(s32, s32, s32, s32))decode_map_rle_row)((*(S_42DA20 *)&map_state).e[oldest].unk_08, tile, (*(S_42DA20 *)&map_state).unk_00, (*(S_42DA20 *)&map_state).unk_04);
+        (*(S_42DA20 *)&map_state).e[oldest].tile = tile;
         i = oldest;
         decoded = 1;
     }

@@ -17,7 +17,7 @@ Every not-yet-decompiled function is an `INCLUDE_ASM("asm/nonmatchings/text", fu
 Good first functions:
 
 - Small ones (under about 0x100 bytes).
-- Members of a family that is already matched: find a matched function with the same shape and copy its approach. Getters, setters, `isA` checks through a vtable, and the 8-slot hash lookups (`HT_8`) all come in families.
+- Members of a family that is already matched: find a matched function with the same shape and copy its approach. Getters, setters, `isA` checks through a vtable, and the 8-slot hash lookups (`GuiHandlerTable`) all come in families.
 
 Not for C:
 
@@ -83,9 +83,9 @@ If you used localdecomp's Save at score 0, this is done. By hand:
 
    ```c
    /* localdecomp:start func_003E4790 */
-   typedef struct { u32 key; void *val; } HE_8;
+   typedef struct { u32 key; void *val; } GuiHandler;
    extern u8 D_001DAA89;
-   void *func_003E4790(HT_8 *t, u32 key) {
+   void *func_003E4790(GuiHandlerTable *t, u32 key) {
        ...
    }
    /* localdecomp:end func_003E4790 */

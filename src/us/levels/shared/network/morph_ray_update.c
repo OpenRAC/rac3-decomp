@@ -1,95 +1,83 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_weapons.h"
+#include "structs/network_types.h"
 
-/* NTSC-U counterpart of func_L39_00525690 (src/levels/shared/L39_00524E00.c): 60 Hz values (15 and 0x17 frames, 1/60 s steps) */
+/*
+ * NTSC-U version of `morph_ray_update` in src/levels/shared/network/mp_is_valid_target.c: 60 Hz
+ * values (15 and 0x17 frames, 1/60 s steps).
+ */
 /* localdecomp:start func_L39_005251E8 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_005251E8;
-typedef union { u8 b[16]; u32 w[4]; u16 h[8]; } MpScrambledValue;
-typedef struct { V_005251E8 r[4]; } MorphAimMatrix;
-typedef struct { u8 pad0[0x2F8]; u32 w2F8; } P2528_005251E8;
-typedef struct { u8 pad0[0x27B]; u8 b27B; } MorphPlayerVehicle;
 typedef struct MorphRayPlayer MorphRayPlayer;
-typedef struct { u8 pad0[0x34]; void (*f34)(MorphRayPlayer *, s32, s32, s32, s32); } MorphRayPlayerVTable;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x34];
+    /* 0x34 */ void (*unk_34)(MorphRayPlayer *, s32, s32, s32, s32);
+} MorphRayPlayerVTable;
 struct MorphRayPlayer {
     u8 pad0[0x14];
     MorphRayPlayerVTable *vt;
     u8 pad18[0x380 - 0x18];
-    u8 m380[0x1078 - 0x380];
-    void *p1078;
+    u8 unk_380[0x1078 - 0x380];
+    void *hand_gun_target;
     u8 pad107C[0x122C - 0x107C];
-    u8 *p122C;
+    u8 *unk_122C;
     u8 pad1230[0x1250 - 0x1230];
-    f32 f1250;
+    f32 look_cam_weight;
     u8 pad1254[0x1310 - 0x1254];
-    s32 w1310;
+    s32 look_cam_mode;
     u8 pad1314[0x1338 - 0x1314];
-    u8 m1338[4];
-    u8 m133C[0x19E4 - 0x133C];
-    u8 b19E4;
+    u8 unk_1338[4];
+    u8 unk_133C[0x19E4 - 0x133C];
+    u8 state;
     u8 pad19E5[0x1A07 - 0x19E5];
-    u8 b1A07;
-    u8 b1A08;
+    u8 firing;
+    u8 wading;
     u8 pad1A09[0x1A14 - 0x1A09];
-    u8 b1A14;
+    u8 is_local;
     u8 pad1A15[0x1A40 - 0x1A15];
-    u8 m1A40;
-    u8 b1A41;
+    u8 unk_1A40;
+    u8 unk_1A41;
     u8 pad1A42[0x23C0 - 0x1A42];
-    u8 m23C0[0x2460 - 0x23C0];
-    MorphRayPlayer *p2460;
-    u8 b2464;
+    u8 unk_23C0[0x2460 - 0x23C0];
+    MorphRayPlayer *unk_2460;
+    u8 unk_2464;
     u8 pad2465[0x24C9 - 0x2465];
-    u8 b24C9;
+    u8 local_player;
     u8 pad24CA[0x2524 - 0x24CA];
-    void *p2524;
-    P2528_005251E8 *p2528;
+    void *body_moby;
+    P2528 *vehicle;
     u8 pad252C[0x2530 - 0x252C];
-    MorphPlayerVehicle *p2530;
+    MorphPlayerVehicle *own_camera;
     u8 pad2534[0x2544 - 0x2534];
-    s32 w2544;
-    s32 w2548;
-    void *p254C;
+    s32 player_index;
+    s32 team;
+    void *vehicle_mode;
 };
 typedef struct {
-    V_005251E8 pos;
-    u8 *p10;
-    f32 f14;
-    f32 f18;
-    s16 h1C;
-    s16 h1E;
+    vu0_v4 pos;
+    u8 *unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    s16 unk_1C;
+    s16 unk_1E;
     u8 pad20[0x38 - 0x20];
-    f32 f38;
+    f32 player;
     u8 pad3C[0x44 - 0x3C];
-    s32 w44;
-    f32 f48;
-    f32 f4C;
-    s32 w50;
+    s32 unk_44;
+    f32 angle;
+    f32 angle2;
+    s32 phase;
     MorphRayPlayer *g;
-    u8 b58;
-    s8 b59;
-    u8 b5A;
+    u8 unk_58;
+    s8 unk_59;
+    u8 unk_5A;
     u8 pad5B;
-    s32 w5C;
+    s32 unk_5C;
 } MorphRayVars;
-typedef struct {
-    u8 pad0[0x10];
-    V_005251E8 pos;
-    u8 b20;
-    u8 pad21[0x43 - 0x21];
-    u8 b43;
-    u8 pad44[0x60 - 0x44];
-    u8 b60;
-    u8 pad61[0x68 - 0x61];
-    MorphRayVars *v;
-    u8 pad6C[0xC0 - 0x6C];
-    V_005251E8 mC0;
-    V_005251E8 mD0;
-} MorphRayMoby;
-typedef struct { f32 f0; s16 h4; u8 pad6[0xE - 6]; u8 bE; u8 padF[0x17 - 0xF]; u8 b17; } MorphTargetRecord;
-typedef struct { u8 pad0[0x21]; s8 b21; u8 pad22[0x30 - 0x22]; f32 f30; u8 pad34[0x80 - 0x34]; } MorphWeaponRow;
-typedef struct { u8 pad0[0xD0]; u8 bD0; u8 padD1[0xDC - 0xD1]; void *pDC; u8 padE0[0x80 - 0xE0 + 0x80]; } MorphSoundSlot;
 
 extern s32 frame_count_mp_us;
 __asm__(".extern D_L39_0024AB10, 4");
@@ -100,7 +88,7 @@ extern u8 hero_value_decode_table_us[];
 extern u8 hero_weapon_bits_decode_table_us[];
 extern MorphRayPlayer *mp_player_objects_us[8] __attribute__((section(".sdata")));
 extern void *coll_query_moby_list_us[];
-extern MorphWeaponRow mp_weapon_table_us[];
+extern struct MpWeaponTable mp_weapon_table_us[];
 extern u8 mp_sound_state_us[];
 extern f32 morph_meter_spin_speed_min_us;
 extern f32 morph_meter_spin_speed_max_us;
@@ -113,35 +101,35 @@ extern s32 hero_camera_option_active_mp_us(void *);
 extern s32 mp_is_valid_target(void *, s32);
 extern s32 pulse_color_step_us(f32, f32 *, s32 *, s32);
 extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-extern s32 func_003883C8(void *);
-extern s32 gadget_event_take(void *, s32, s32, s32);
+extern s32 timer_tick_short_us(void *);
+extern s32 gadget_event_take_us(void *, s32, s32, s32);
 extern s32 gadget_event_firing_active(void *, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void hero_fire_anim_start_mp(void *, s32);
-extern void func_003BDA38(void *, s32, void *);
-extern void func_00388E78(void *, void *);
-extern void func_003888F0(void *, void *, void *);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003888C8(void *, void *, void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003887A0(void *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern void hero_fire_anim_start_mp_us(void *, s32);
+extern void moby_point_position_us(void *, s32, void *);
+extern void matrix_transpose_rotation_us(void *, void *);
+extern void vec4_transform_us(void *, void *, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 vec_length_xy_us(void *);
 extern void mp_hero_target_apply(void *);
-extern f32 func_003887C8(void *, void *);
+extern f32 vec_distance_us(void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void player_moby_lists_coll_on(s32);
-extern s32 func_003CF790(void *, f32, s32, void *, s32);
+extern s32 ball_damage_us(void *, f32, s32, void *, s32);
 extern void player_moby_lists_coll_off(void);
-extern s32 func_00388398(void *);
-extern u8 *func_0037E0B8(void *);
-extern s32 hero_weapon_upgraded_mp(u8 *, s32);
-extern f32 func_003BEB48(f32, f32, f32);
+extern s32 timer_tick_us(void *);
+extern u8 *moby_damage_record_us(void *);
+extern s32 hero_weapon_upgraded_mp_us(u8 *, s32);
+extern f32 lerp_us(f32, f32, f32);
 extern s32 colour_pulse_step(void *, s32, s32, f32);
 extern void mp_hud_morph_victim_meter_set(s32, f32);
 extern s32 moby_play_sound_mp(s32, s32, void *);
 extern s32 rand_int_mp_us(s32, s32);
-extern void morphed_critter_spawn_mp(void *, void *);
-extern u8 *morph_creature_spawn(u8 *, s32);
-extern void morph_beam_update(void *);
+extern void morphed_critter_spawn_mp_us(void *, void *);
+extern u8 *morph_creature_spawn_us(u8 *, s32);
+extern void morph_beam_update_us(void *);
 extern s32 sound_slot_is_playing_mp(void *, s32);
 extern void sound_stop_mp(s32);
 extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
@@ -169,8 +157,8 @@ static __inline__ u32 dec_005251E8(u8 *q) {
 }
 
 
-static __inline__ MorphWeaponRow *ent_005251E8(MorphRayPlayer *g, s32 id) {
-    return hero_weapon_upgraded_mp((u8 *)g, id) ? &mp_weapon_table_us[mp_weapon_table_us[id].b21] : &mp_weapon_table_us[id];
+static __inline__ struct MpWeaponTable *ent_005251E8(MorphRayPlayer *g, s32 id) {
+    return hero_weapon_upgraded_mp_us((u8 *)g, id) ? &mp_weapon_table_us[mp_weapon_table_us[id].mp_weapon_index2] : &mp_weapon_table_us[id];
 }
 
 static __inline__ MorphRayPlayer *pl_005251E8(void *m) {
@@ -179,8 +167,12 @@ static __inline__ MorphRayPlayer *pl_005251E8(void *m) {
     return 0;
 }
 
-void morph_ray_update(MorphRayMoby *o) {
-    MorphRayVars *v = o->v;
+/* Per-frame update of the held moby of multiplayer weapon 9, probably the Morph-O-Ray. While
+   firing it finds and keeps a target and drains a charge by the weapon's damage; when it runs
+   out, the victim is turned into a creature (a player is marked instead). When not firing it
+   releases the target and stops the sound. */
+void morph_ray_update_us(struct Moby *o) {
+    MorphRayVars *v = o->pvar;
     MorphRayPlayer *g = v->g;
     void *target = 0;
     MorphTargetRecord *info = 0;
@@ -191,83 +183,83 @@ void morph_ray_update(MorphRayMoby *o) {
 
     morph_ray_update_frame_mp_us = frame_count_mp_us;
     morph_ray_held_moby_mp_us = o;
-    if (o->b20 == 0) {
-        v->f38 = 1.0f;
+    if (o->state == 0) {
+        v->player = 1.0f;
         mp_player_find_by_moby(o, &v->g);
         g = v->g;
-        o->b20 = 1;
-        v->b59 = -1;
-        v->w5C = -1;
-        v->b5A = 0;
-        if (v->g->b1A14) mp_hud_morph_meter_set(0, 0.0f, v->g->b24C9);
+        o->state = 1;
+        v->unk_59 = -1;
+        v->unk_5C = -1;
+        v->unk_5A = 0;
+        if (v->g->is_local) mp_hud_morph_meter_set(0, 0.0f, v->g->local_player);
     }
     if (hero_camera_option_active_mp_us(g)) {
         u8 hit;
-        s32 r = pulse_color_step_us(150.0f, (f32 *)g->m1338, (s32 *)g->m133C, hit = g->f1250 >= 0.7f && mp_is_valid_target(g->p122C, g->w2548));
-        if (g->b1A14) {
-            reticle_marker_add(g->b24C9, o, r, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        s32 r = pulse_color_step_us(150.0f, (f32 *)g->unk_1338, (s32 *)g->unk_133C, hit = g->look_cam_weight >= 0.7f && mp_is_valid_target(g->unk_122C, g->team));
+        if (g->is_local) {
+            reticle_marker_add(g->local_player, o, r, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
     }
-    func_003883C8(&v->h1C);
+    timer_tick_short_us(&v->unk_1C);
     one = 1;
-    gadget_event_take(&g->m1A40, 0, one, 0);
-    if ((u8)gadget_event_firing_active(&g->m1A40, 0)) {
-        if (o->b43 != 2) func_003BE4F0(o, 2, 0, 0);
-        if (g->b1A07 == 0) hero_fire_anim_start_mp(g, -1);
-        if (v->h1E == 0) v->h1E = one;
-        if (v->h1C == 0) v->h1C = 15;
-        func_003BDA38(o, 0, v);
-        if ((dec_005251E8(&g->b19E4) ^ 1) == 0) g->vt->f34(g, 0x1D, 1, 0, 1);
+    gadget_event_take_us(&g->unk_1A40, 0, one, 0);
+    if ((u8)gadget_event_firing_active(&g->unk_1A40, 0)) {
+        if (o->cur_seq != 2) moby_anim_blend_us(o, 2, 0, 0);
+        if (g->firing == 0) hero_fire_anim_start_mp_us(g, -1);
+        if (v->unk_1E == 0) v->unk_1E = one;
+        if (v->unk_1C == 0) v->unk_1C = 15;
+        moby_point_position_us(o, 0, v);
+        if ((dec_005251E8(&g->state) ^ 1) == 0) g->vt->unk_34(g, 0x1D, 1, 0, 1);
         {
-        V_005251E8 dir;
+        vu0_v4 dir;
         *(vu0_q *)&dir = 0;
         {
-            if ((dec_005251E8(&g->b19E4) ^ 0x1D) == 0) {
+            if ((dec_005251E8(&g->state) ^ 0x1D) == 0) {
                 MorphAimMatrix m;
-                func_00388E78(&m, g->m23C0);
+                matrix_transpose_rotation_us(&m, g->unk_23C0);
                 dir.z = 1.0f;
-                func_003888F0(&dir, &dir, &m);
-            } else if (g->b1A08 == 1) {
-                func_003886E8(&dir, &o->mD0, -1.0f);
+                vec4_transform_us(&dir, &dir, &m);
+            } else if (g->wading == 1) {
+                vec_scale_us(&dir, &o->matrix[1], -1.0f);
             } else {
                 dir.x = 1.0f;
-                func_003888C8(&dir, &dir, g->m380);
+                vec_rotate_by_matrix_us(&dir, &dir, g->unk_380);
             }
         }
-        v->f48 = func_00388A28(dir.x, dir.y);
-        v->f4C = func_00388A28(func_003887A0(&dir), dir.z);
-        if (g->b1A14 == 0) {
+        v->angle = fast_atan2_us(dir.x, dir.y);
+        v->angle2 = fast_atan2_us(vec_length_xy_us(&dir), dir.z);
+        if (g->is_local == 0) {
             mp_hero_target_apply(g);
-            if (g->p1078 != 0 && mp_is_valid_target(g->p1078, g->w2548)) target = g->p1078;
+            if (g->hand_gun_target != 0 && mp_is_valid_target(g->hand_gun_target, g->team)) target = g->hand_gun_target;
         }
         {
-        if (v->g->w1310 != 0 && v->g->b1A14 != 0) {
-            if (v->g->p122C != 0) {
-                if (g->f1250 > 0.7f && func_003887C8(v, v->g->p122C + 0x10) < 12.0f) {
-                    if (mp_is_valid_target(g->p122C, g->w2548)) target = v->g->p122C;
-                } else if (vec_distance_squared(v, v->g->p122C + 0x10) < 6.25f) {
-                    V_005251E8 a;
-                    V_005251E8 b;
+        if (v->g->look_cam_mode != 0 && v->g->is_local != 0) {
+            if (v->g->unk_122C != 0) {
+                if (g->look_cam_weight > 0.7f && vec_distance_us(v, v->g->unk_122C + 0x10) < 12.0f) {
+                    if (mp_is_valid_target(g->unk_122C, g->team)) target = v->g->unk_122C;
+                } else if (vec_distance_squared(v, v->g->unk_122C + 0x10) < 6.25f) {
+                    vu0_v4 a;
+                    vu0_v4 b;
                     void *p;
                     MorphRayPlayer *e;
                     s32 id;
                     s32 n, i;
                     void **pp;
 
-                    func_003886E8(&a, &o->mD0, -1.35f);
-                    vec_add_ba(&a, &a, &o->pos);
-                    func_003886E8(&b, &o->mC0, -0.275f);
+                    vec_scale_us(&a, &o->matrix[1], -1.35f);
+                    vec_add_ba(&a, &a, &o->position);
+                    vec_scale_us(&b, &o->matrix[0], -0.275f);
                     vec_add_ab(&a, &a, &b);
-                    p = g->p2524;
-                    id = g->w2544;
+                    p = g->body_moby;
+                    id = g->player_index;
                     e = mp_player_objects_us[id];
-                    id = e != 0 ? e->w2548 : -1;
+                    id = e != 0 ? e->team : -1;
                     player_moby_lists_coll_on(id);
-                    n = func_003CF790(&a, 1.5f, 1, p, 0);
+                    n = ball_damage_us(&a, 1.5f, 1, p, 0);
                     player_moby_lists_coll_off();
                     pp = coll_query_moby_list_us;
                     for (i = 0; i < n; i++) {
-                        if (*pp != g->p2524 && mp_is_valid_target(*pp, g->w2548)) {
+                        if (*pp != g->body_moby && mp_is_valid_target(*pp, g->team)) {
                             target = *pp;
                             break;
                         }
@@ -276,60 +268,60 @@ void morph_ray_update(MorphRayMoby *o) {
                 }
             }
         } else if (target == 0) {
-            V_005251E8 tmp = v->pos;
-            target = mp_aim_target_search(o, &tmp, &v->f48, &v->f4C);
+            vu0_v4 tmp = v->pos;
+            target = mp_aim_target_search(o, &tmp, &v->angle, &v->angle2);
         }
         }
-        func_00388398(&v->w44);
-        if (v->p10 != 0) {
+        timer_tick_us(&v->unk_44);
+        if (v->unk_10 != 0) {
             u8 host;
-            h1 = pl_005251E8(v->p10);
-            if (v->p10 == 0 || v->p10[0x20] == 0xFE || v->p10[0x20] == 0xFD
-                || (h1 != 0 && ((h1->p2528 != 0 && !(h1->p2528->w2F8 & 0x4000000))
-                    || (host = h1->p2530 != 0 ? (h1->p2530->b27B != 0 && (dec_005251E8(&h1->b19E4) ^ 0x31) == 0) : 0)))) {
-                v->p10 = 0;
-                v->w44 = 0;
+            h1 = pl_005251E8(v->unk_10);
+            if (v->unk_10 == 0 || v->unk_10[0x20] == 0xFE || v->unk_10[0x20] == 0xFD
+                || (h1 != 0 && ((h1->vehicle != 0 && !(h1->vehicle->unk_2F8 & 0x4000000))
+                    || (host = h1->own_camera != 0 ? (h1->own_camera->unk_27B != 0 && (dec_005251E8(&h1->state) ^ 0x31) == 0) : 0)))) {
+                v->unk_10 = 0;
+                v->unk_44 = 0;
             }
         }
-        if (target != 0 || v->w44 != 0) {
-            MorphWeaponRow *e;
+        if (target != 0 || v->unk_44 != 0) {
+            struct MpWeaponTable *e;
             if (target != 0) {
-                info = (MorphTargetRecord *)func_0037E0B8(target);
-                if (target != v->p10 && v->w44 == 0) {
-                    v->p10 = target;
-                    v->f14 = info->h4;
-                    v->f18 = info->f0;
-                    v->w44 = 0x17;
-                    if (v->f14 <= 1.0f) v->f18 = 0.0f;
+                info = (MorphTargetRecord *)moby_damage_record_us(target);
+                if (target != v->unk_10 && v->unk_44 == 0) {
+                    v->unk_10 = target;
+                    v->unk_14 = info->unk_04;
+                    v->unk_18 = info->unk_00;
+                    v->unk_44 = 0x17;
+                    if (v->unk_14 <= 1.0f) v->unk_18 = 0.0f;
                 }
-                g->p1078 = target;
+                g->hand_gun_target = target;
             }
             {
             f32 rate = 1.2f;
             e = ent_005251E8(g, 9);
-            v->f18 -= e->f30 * 0.016666668f * rate;
+            v->unk_18 -= e->damage * 0.016666668f * rate;
             }
-            if (v->f18 < 0.0f) v->f18 = 0.0f;
-            v->f38 = v->f18 / v->f14;
+            if (v->unk_18 < 0.0f) v->unk_18 = 0.0f;
+            v->player = v->unk_18 / v->unk_14;
         } else {
-            v->f38 = 1.0f;
+            v->player = 1.0f;
         }
         {
-            s32 r = colour_pulse_step(&v->w50, D_L39_0024AB30_005251E8, D_L39_0024AB34_005251E8,
-                                      func_003BEB48(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->f38) * 0.017453292f * 0.016666668f);
-            if (g->b1A14) mp_hud_morph_meter_set(r, v->f38, g->b24C9);
+            s32 r = colour_pulse_step(&v->phase, D_L39_0024AB30_005251E8, D_L39_0024AB34_005251E8,
+                                      lerp_us(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->player) * 0.017453292f * 0.016666668f);
+            if (g->is_local) mp_hud_morph_meter_set(r, v->player, g->local_player);
         }
-        h2 = pl_005251E8(v->p10);
-        if (h2 != 0 && h2->b1A14) mp_hud_morph_victim_meter_set(h2->b24C9, v->f38);
-        if (v->p10 != 0 && v->f18 <= 0.0f) {
+        h2 = pl_005251E8(v->unk_10);
+        if (h2 != 0 && h2->is_local) mp_hud_morph_victim_meter_set(h2->local_player, v->player);
+        if (v->unk_10 != 0 && v->unk_18 <= 0.0f) {
             moby_play_sound_mp(3, 0, o);
-            h3 = pl_005251E8(v->p10);
+            h3 = pl_005251E8(v->unk_10);
             if (h3 != 0) {
-                if (((h3->p2528 == 0 && h3->p254C == 0) || (h3->p2528 != 0 && (h3->p2528->w2F8 & 0x4000000))) && info != 0) {
+                if (((h3->vehicle == 0 && h3->vehicle_mode == 0) || (h3->vehicle != 0 && (h3->vehicle->unk_2F8 & 0x4000000))) && info != 0) {
                     u8 *q;
                     u16 bits;
-                    info->b17 = 9;
-                    q = &g->b1A41;
+                    info->unk_17 = 9;
+                    q = &g->unk_1A41;
                     if (*q == 0) {
                         bits = 0;
                     } else {
@@ -350,44 +342,44 @@ void morph_ray_update(MorphRayMoby *o) {
                         buf.w[1] = (b0 >> 16) / (((b0 ^ (b0 >> 16)) << 16) + 1);
                         bits = buf.h[2];
                     }
-                    h3->p2460 = g;
-                    h3->b2464 = (bits >> 9) & 1;
-                    if (info->bE == 1) {
-                        if (rand_int_mp_us(1, 2) == 1) info->bE = 4;
-                        else info->bE = 2;
+                    h3->unk_2460 = g;
+                    h3->unk_2464 = (bits >> 9) & 1;
+                    if (info->unk_0E == 1) {
+                        if (rand_int_mp_us(1, 2) == 1) info->unk_0E = 4;
+                        else info->unk_0E = 2;
                     }
                 }
             } else {
                 s32 ok = 1;
-                if (info != 0 && info->bE == 2) ok = 0;
+                if (info != 0 && info->unk_0E == 2) ok = 0;
                 if (ok) {
-                    if (rand_int_mp_us(1, 2) == 1) morphed_critter_spawn_mp(v->p10, g);
-                    else morph_creature_spawn(v->p10, (s32)g);
+                    if (rand_int_mp_us(1, 2) == 1) morphed_critter_spawn_mp_us(v->unk_10, g);
+                    else morph_creature_spawn_us(v->unk_10, (s32)g);
                 }
-                v->p10 = 0;
+                v->unk_10 = 0;
             }
         }
-        morph_beam_update(o);
-        if (sound_slot_is_playing_mp(o, v->w5C) == 0) v->w5C = moby_play_sound_mp(1, 4, o);
+        morph_beam_update_us(o);
+        if (sound_slot_is_playing_mp(o, v->unk_5C) == 0) v->unk_5C = moby_play_sound_mp(1, 4, o);
         }
     } else {
-        v->b58 = one;
-        v->p10 = 0;
-        v->h1E = 0;
-        v->w44 = 0;
-        if (v->w5C >= 0) {
-            s32 id = v->w5C;
-            if (id != -1 && ((MorphSoundSlot *)(mp_sound_state_us + (id << 7)))->pDC == o && ((MorphSoundSlot *)(mp_sound_state_us + (id << 7)))->bD0 != 0) {
+        v->unk_58 = one;
+        v->unk_10 = 0;
+        v->unk_1E = 0;
+        v->unk_44 = 0;
+        if (v->unk_5C >= 0) {
+            s32 id = v->unk_5C;
+            if (id != -1 && ((MorphSoundSlot *)(mp_sound_state_us + (id << 7)))->unk_DC == o && ((MorphSoundSlot *)(mp_sound_state_us + (id << 7)))->unk_D0 != 0) {
                 sound_stop_mp(id);
             }
-            v->w5C = -1;
+            v->unk_5C = -1;
         }
-        if (o->b60 & 2) moby_anim_blend_flags((u8 *)o, 1, 0, 1, 0);
+        if (o->anim_flags & 2) moby_anim_blend_flags((u8 *)o, 1, 0, 1, 0);
         hero_fire_anim_stop_mp(g);
-        if (g->b1A14) {
-            f32 t = func_003BEB48(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->f38) * 0.017453292f * 0.016666668f;
-            s32 r = colour_pulse_step(&v->w50, D_L39_0024AB30_005251E8, D_L39_0024AB34_005251E8, t);
-            mp_hud_morph_meter_set(r, 1.0f, g->b24C9);
+        if (g->is_local) {
+            f32 t = lerp_us(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->player) * 0.017453292f * 0.016666668f;
+            s32 r = colour_pulse_step(&v->phase, D_L39_0024AB30_005251E8, D_L39_0024AB34_005251E8, t);
+            mp_hud_morph_meter_set(r, 1.0f, g->local_player);
         }
     }
 }

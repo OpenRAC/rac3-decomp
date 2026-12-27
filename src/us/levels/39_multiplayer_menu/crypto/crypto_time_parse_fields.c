@@ -1,13 +1,8 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/crypto_types.h"
 
-/* NTSC-U counterpart of func_L39_004F1230 (src/levels/39_multiplayer_menu/L39_004ECE38.c) */
-typedef struct {
-    s32 val;
-    s32 width;
-    s8 sep;
-} CryptoTimeField;
 extern u8 ctype_flags_us[];
 extern s32 crypto_time_parse_fields_us(u8 *, u32, CryptoTimeField *, s32);
 

@@ -1,11 +1,14 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/network_types.h"
 
-/* NTSC-U counterpart of func_L39_006025F0, which splits a text box's string into lines at the 0x01 bytes
- * and keeps the widest line's width. NTSC-U has no func_0038E150 calls around the split (PAL sets 1, then
- * restores the old value). The text is indexed rather than walked with a pointer, and the line starts are
- * stored through self. */
+/*
+ * NTSC-U version of `message_box_layout_mp`, which splits a text box's string into lines at the
+ * 0x01 bytes and keeps the widest line's width. NTSC-U has no func_0038E150 calls around the split
+ * (PAL sets 1, then restores the old value). The text is indexed rather than walked with a
+ * pointer, and the line starts are stored through self.
+ */
 
 /* localdecomp:start func_L39_005FFF20 */
 __asm__(".extern D_L39_002412A0, 16");
@@ -13,9 +16,6 @@ extern s32 *mp_local_player_count_us;
 __asm__(".extern D_L39_002412D0, 16");
 extern f32 mp_split_text_width_table_us[] __attribute__((section(".sdata")));
 
-typedef struct {
-    u8 *l[30];
-} Lines_005FFF20;
 
 typedef struct {
     f32 *pos;
@@ -23,18 +23,23 @@ typedef struct {
     u8 pad8[0x80];
     u8 text[0x100];
     u8 pad188[0x8];
-    s32 n;
+    s32 counter;
     u8 pad194[0x4];
-    s32 f198;
+    s32 unk_198;
     u8 pad19C[0x8];
     s32 mode;
     u8 pad1A8[0xC];
     s32 maxw;
-    Lines_005FFF20 lines;
+    MpMessageBoxLines lines;
 } S_005FFF20;
 
-void func_L39_005FFF20(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
-    extern void *func_0011D534(void *, s32, s32);
+/*
+ * Places a message box at (x, y) and breaks its text into lines at bytes of value 1, recording the
+ * line count and widest line width. mode picks how width is measured (split screen scales it); a4
+ * is stored, probably a display time.
+ */
+void message_box_layout_mp_us(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
+    extern void *mp_memset_us(void *, s32, s32);
     extern s32 text_width_font1(u8 *, s32);
     extern s32 font_string_width_unscaled(u8 *, s32);
     extern s32 cheats_menu_pre_draw(u8 *, s32, f32);
@@ -48,22 +53,22 @@ void func_L39_005FFF20(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
 
     self->pos[0] = x;
     self->pos[1] = y;
-    self->f198 = a4;
+    self->unk_198 = a4;
     self->mode = mode;
     self->text[0xFF] = 0;
-    self->n = 1;
+    self->counter = 1;
     self->maxw = 0;
-    func_0011D534(buf, 0, 0x100);
-    func_0011D534(&self->lines, 0, 0x78);
-    self->lines.l[self->n - 1] = self->text;
+    mp_memset_us(buf, 0, 0x100);
+    mp_memset_us(&self->lines, 0, 0x78);
+    self->lines.l[self->counter - 1] = self->text;
     for (i = 0; i < 0xFF && self->text[i] != 0; i++) {
         c = self->text[i];
         if ((u8)c == 1) {
             buf[idx] = 0;
             self->text[i] = 0;
             nobreak = 0;
-            self->lines.l[self->n] = &self->text[i + 1];
-            self->n += 1;
+            self->lines.l[self->counter] = &self->text[i + 1];
+            self->counter += 1;
             if (self->mode != 1) {
                 if (self->mode < 2) {
                     if (self->mode == 0) {

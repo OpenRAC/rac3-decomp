@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/dh_builtin_method.h"
+#include "structs/gameplay_types.h"
+#include "structs/rsa_types.h"
 
 /* declared by functions of L39_004E1CB8.c, which this file was cut from */
 extern void CRYPTO_free(void *);
@@ -8,7 +10,7 @@ extern void CRYPTO_free(void *);
 /* localdecomp:start func_L39_004E2440 */
 extern u8 dh_builtin_dispatch[];
 
-/* dh_builtin_method: Return the method descriptor used for the default DH implementation. */
+/* Return the method descriptor used for the default DH implementation. */
 void *dh_builtin_method(void) {
     return dh_builtin_dispatch;
 }
@@ -17,7 +19,6 @@ void *dh_builtin_method(void) {
 /* localdecomp:start func_L39_004E2450 */
 extern void BN_free(void *);
 extern void method_call_finish(void *);
-extern void CRYPTO_free(void *);
 
 struct DhContext;
 
@@ -36,8 +37,9 @@ typedef struct DhOwner_004E2450 {
     DhParameters_004E2450 *dh;
 } DhOwner_004E2450;
 
-/* dh_method_cleanup: Release the four integers and modular arithmetic state owned by the DH
- * context and return zero. */
+/*
+ * Release the four integers and modular arithmetic state owned by the DH context and return zero.
+ */
 s32 dh_method_cleanup(struct DhContext *context) {
     DhOwner_004E2450 *ctx = (DhOwner_004E2450 *)context;
     DhParameters_004E2450 *dh;
@@ -69,22 +71,15 @@ extern void *CRYPTO_malloc(s32);
 extern void bn_method_call_default(s32, void *);
 extern s32 method_select_and_call(void *, void *, s32, s32, void *);
 
-typedef struct BigNumber_004E24B8 {
-    u32 *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} BigNumber_004E24B8;
 
 typedef struct DhParameters {
     u8 pad0[4];
     u32 flags;
     s32 bits;
-    BigNumber_004E24B8 p;
-    BigNumber_004E24B8 g;
-    BigNumber_004E24B8 pub;
-    BigNumber_004E24B8 priv;
+    BigNumber p;
+    BigNumber g;
+    BigNumber pub;
+    BigNumber priv;
     u8 *rng;
     u8 *options;
     void *mont;
@@ -106,8 +101,10 @@ typedef struct CryptoAttribute {
 extern s32 dh_method_cleanup(DhContext *);
 extern s32 crypto_attrs_find(void *container, u32 category, u32 key, s32 *cursor, CryptoAttribute **output, u32 flags);
 
-/* dh_method_init: Load the DH group and any supplied keys from params into ctx. Prepare modular
- * arithmetic and return zero on success or nonzero on failure. */
+/*
+ * Load the DH group and any supplied keys from params into ctx. Prepare modular arithmetic and
+ * return zero on success or nonzero on failure.
+ */
 s32 dh_method_init(DhContext *ctx, void *params) {
     s32 cursor;
     CryptoAttribute *attr;
@@ -177,8 +174,6 @@ end:
 /* localdecomp:end func_L39_004E24B8 */
 
 /* localdecomp:start func_L39_004E27B8 */
-extern void *BN_CTX_new(void);
-extern void BN_CTX_free(void *);
 extern s32 bnrand(void *, void *, s32, s32, s32);
 extern s32 bn_mod_exp_dispatch(void *, void *, void *, void *, void *, void *);
 
@@ -200,8 +195,10 @@ typedef struct DhContext_004E27B8 {
     DhParameters_004E27B8 *dh;
 } DhContext_004E27B8;
 
-/* dh_method_generate: Handle command 5 by generating the public value in ctx. Mode bit 0
- * requests reuse of a present private value. Return zero or a method error. */
+/*
+ * Handle command 5 by generating the public value in ctx. Mode bit 0 requests reuse of a present
+ * private value. Return zero or a method error.
+ */
 s32 dh_method_generate(DhContext_004E27B8 *ctx, s32 cmd, void *unused, s32 mode) {
     void *bnctx;
     DhParameters_004E27B8 *dh;
@@ -236,32 +233,17 @@ s32 dh_method_generate(DhContext_004E27B8 *ctx, s32 cmd, void *unused, s32 mode)
 /* localdecomp:end func_L39_004E27B8 */
 
 /* localdecomp:start func_L39_004E28B8 */
-extern void *BN_CTX_new(void);
-extern void BN_CTX_free(void *);
-extern void BN_init(void *);
-extern void BN_free(void *);
-extern s32 BN_num_bits(void *);
-extern void *BN_bin2bn(u8 *, s32, void *);
-extern s32 bn_mod_exp_dispatch(void *, void *, void *, void *, void *, void *);
-extern void mp_memset(void *, s32, s32);
 extern s32 BN_bn2bin(void *, u8 *);
 
-typedef struct BigNum {
-    u64 *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} BigNum;
 
 typedef struct DhParameters_004E28B8 {
     u8 pad0[4];
     u32 flags;
     s32 bits;
-    BigNum p;
-    BigNum g;
-    BigNum pub;
-    BigNum priv;
+    DhBuiltinMethodBigNum p;
+    DhBuiltinMethodBigNum g;
+    DhBuiltinMethodBigNum pub;
+    DhBuiltinMethodBigNum priv;
     void *rng;
     u8 pad60[4];
     void *mont;
@@ -272,11 +254,13 @@ typedef struct DhContext_004E28B8 {
     DhParameters_004E28B8 *dh;
 } DhContext_004E28B8;
 
-/* dh_method_agree: Handle command 6 with peerlen bytes at peer. Write a group-width result in
- * buf within bufsize and set outlen. Return zero or a method error. */
+/*
+ * Handle command 6 with peerlen bytes at peer. Write a group-width result in buf within bufsize
+ * and set outlen. Return zero or a method error.
+ */
 s32 dh_method_agree(DhContext_004E28B8 *ctx, s32 cmd, u8 *buf, s32 *outlen, u32 bufsize, u8 *peer, s32 peerlen) {
-    BigNum public_value;
-    BigNum shared;
+    DhBuiltinMethodBigNum public_value;
+    DhBuiltinMethodBigNum shared;
     void *bnctx;
     DhParameters_004E28B8 *dh;
     s32 status = 1;
@@ -326,9 +310,6 @@ s32 dh_method_agree(DhContext_004E28B8 *ctx, s32 cmd, u8 *buf, s32 *outlen, u32 
 /* localdecomp:end func_L39_004E28B8 */
 
 /* localdecomp:start func_L39_004E2A98 */
-extern s32 BN_num_bits(void *);
-extern void mp_memset(void *, s32, s32);
-extern s32 BN_bn2bin(void *, u8 *);
 
 typedef struct DhParameters_004E2A98 {
     u8 pad0[4];
@@ -343,8 +324,10 @@ typedef struct DhContext_004E2A98 {
     DhParameters_004E2A98 *dh;
 } DhContext_004E2A98;
 
-/* dh_method_export_public: Handle command 8 by exporting the public value of ctx to optional buf
- * and reporting the padded width in outlen. Return zero or a method error. */
+/*
+ * Handle command 8 by exporting the public value of ctx to optional buf and reporting the padded
+ * width in outlen. Return zero or a method error.
+ */
 s32 dh_method_export_public(DhContext_004E2A98 *ctx, s32 cmd, u8 *buf, s32 *outlen) {
     DhParameters_004E2A98 *dh;
     s32 length;
@@ -374,9 +357,6 @@ s32 dh_method_export_public(DhContext_004E2A98 *ctx, s32 cmd, u8 *buf, s32 *outl
 /* localdecomp:end func_L39_004E2A98 */
 
 /* localdecomp:start func_L39_004E2B80 */
-extern s32 BN_num_bits(void *);
-extern void *CRYPTO_malloc(s32);
-extern s32 BN_bn2bin(void *, u8 *);
 extern void crypto_attr_set(void *, s32, s32, u8 *, s32, s32);
 extern char dh_engine_fallback_name[];
 
@@ -415,8 +395,10 @@ typedef struct QueryResult_004E2B80 {
     u32 flags;
 } QueryResult_004E2B80;
 
-/* dh_method_query: Write a parameter selected by which, a method name or the group width from
- * ctx into out according to cmd. Return zero or a method error. */
+/*
+ * Write a parameter selected by which, a method name or the group width from ctx into out
+ * according to cmd. Return zero or a method error.
+ */
 s32 dh_method_query(DhContext_004E2B80 *ctx, s32 cmd, s32 which, QueryResult_004E2B80 *out) {
     DhParameters_004E2B80 *dh;
     void *number;
@@ -471,7 +453,7 @@ s32 dh_method_query(DhContext_004E2B80 *ctx, s32 cmd, s32 which, QueryResult_004
 /* localdecomp:end func_L39_004E2B80 */
 
 /* localdecomp:start func_L39_004E2D18 */
-/* dh_method_unsupported: Return method status 2 for an unsupported operation. */
+/* Return method status 2 for an unsupported operation. */
 s32 dh_method_unsupported(void) {
     return 2;
 }

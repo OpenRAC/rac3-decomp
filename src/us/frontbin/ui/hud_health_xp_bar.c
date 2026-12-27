@@ -1,17 +1,12 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_003E4440 (frontbin). */
+/* NTSC-U version of `hud_health_xp_bar` in src/frontbin/ui/hud_health_draw.c: (frontbin). */
 extern s32 gui_element_set_size_by_id(s32, f32, f32);
-typedef struct { u8 pad[0x28B4]; s32 a; s32 b; } HudHealthMoby;
-extern HudHealthMoby hero_us;
+extern struct Hero hero_us;
 extern s32 hero_xp[];
 extern void func_U_0037DCD8();
-extern s32 gui_element_set_size_by_id(s32, f32, f32);
-extern HudHealthMoby hero_us;
-extern s32 hero_xp[];
-extern void func_U_0037DCD8();
-extern s32 gui_element_set_size_by_id(s32, f32, f32);
 
 /* localdecomp:start func_U_003DEEF0 */
 s32 hud_health_xp_bar(void) {
@@ -21,8 +16,8 @@ s32 hud_health_xp_bar(void) {
     f32 num;
     f32 t;
     pos = hero_xp[0] >> 5;
-    l[0] = hero_us.b;
-    l[1] = hero_us.a;
+    l[0] = hero_us.xp_bar_lo;
+    l[1] = hero_us.xp_bar_hi;
     if (l[0] == 0) {
         l[2] = 0;
         func_U_0037DCD8(l, l + 1, l + 2);

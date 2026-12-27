@@ -4,11 +4,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/shared_ui_records.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L01_00420E80 */
 #include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 extern f32 fast_sin(f32);
 extern f32 fast_cos(f32);
@@ -18,6 +19,8 @@ extern u8 hud_rotated_quad_gif_tag[];
 extern s32 screen_offset_x;
 extern s32 screen_offset_y;
 extern s32 hud_sprite_depth;
+
+
 __asm__(".extern D_001D4BD0, 16");
 __asm__(".extern D_001D4BD4, 16");
 __asm__(".extern D_L01_001DFD0C, 16");
@@ -25,9 +28,10 @@ __asm__(".extern D_L01_001DFD0C, 16");
 /* Draws a rotated textured quad centered on (x, y): w and h are half sizes, angle is in radians
    and q holds the four corner colors. With flag set the quad only spans one side of the center
    along the width. */
-void hud_quad_draw_rotated(s32 texture_width, s32 texture_height, long tex0, s32 one_sided, s32 *colors, f32 x, f32 y, f32 w, f32 h, f32 angle) {
+void hud_quad_draw_rotated(s32 texture_width, s32 texture_height, long tex0, s32 one_sided, struct HudQuadDrawColors *colors, f32 x, f32 y, f32 w, f32 h, f32 angle) {
     vu0_v4 height_axis, width_axis, center, p2, p3, p1, p4, z;
-    u8 *packet, *vertices;
+    u8 *packet;
+    struct HudQuadDrawVertices *vertices;
     s32 u_fixed, v_fixed;
 
     center.x = x;
@@ -56,31 +60,31 @@ void hud_quad_draw_rotated(s32 texture_width, s32 texture_height, long tex0, s32
         vec_sub_ab(&p2, &center, &height_axis);
         vec_add_ab(&p2, &p2, &width_axis);
     }
-    *(s32 *)(dma_packet_cursor + 0) = 0x10000008;
-    *(s32 *)(dma_packet_cursor + 4) = 0;
-    *(s32 *)(dma_packet_cursor + 8) = 0;
-    *(s32 *)(dma_packet_cursor + 0xC) = 0x50000008;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_00 = 0x10000008;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_04 = 0;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_08 = 0;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_0C = 0x50000008;
     packet = (u8 *)dma_packet_cursor + 0x10;
     dma_packet_cursor = (s32)packet;
-    *(u128_t *)packet = *(u128_t *)hud_rotated_quad_gif_tag;
+    *(vu0_q *)packet = *(vu0_q *)hud_rotated_quad_gif_tag;
     vertices = (u8 *)dma_packet_cursor + 0x10;
     dma_packet_cursor = (s32)vertices;
     u_fixed = texture_width << 4;
     v_fixed = texture_height << 20;
-    *(long *)(vertices + 0x00) = tex0;
-    *(long *)(vertices + 0x08) = 0x15C;
-    *(long *)(vertices + 0x10) = colors[0];
-    *(long *)(vertices + 0x18) = 0;
-    *(long *)(vertices + 0x20) = ((s32)p2.x + screen_offset_x - 8) | ((long)((s32)p2.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
-    *(long *)(vertices + 0x28) = colors[1];
-    *(long *)(vertices + 0x30) = u_fixed;
-    *(long *)(vertices + 0x38) = ((s32)p3.x + screen_offset_x - 8) | ((long)((s32)p3.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
-    *(long *)(vertices + 0x40) = colors[2];
-    *(long *)(vertices + 0x48) = v_fixed;
-    *(long *)(vertices + 0x50) = ((s32)p1.x + screen_offset_x - 8) | ((long)((s32)p1.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
-    *(long *)(vertices + 0x58) = colors[3];
-    *(long *)(vertices + 0x60) = v_fixed + u_fixed;
-    *(long *)(vertices + 0x68) = ((s32)p4.x + screen_offset_x - 8) | ((long)((s32)p4.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
+    vertices->tex = tex0;
+    vertices->unk_08 = 0x15C;
+    *(long *)&vertices->unk_10 = colors->unk_00;
+    vertices->unk_18 = 0;
+    vertices->unk_20 = ((s32)p2.x + screen_offset_x - 8) | ((long)((s32)p2.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
+    *(long *)&vertices->unk_28 = colors->unk_04;
+    vertices->u_fixed = u_fixed;
+    vertices->unk_38 = ((s32)p3.x + screen_offset_x - 8) | ((long)((s32)p3.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
+    *(long *)&vertices->unk_40 = colors->unk_08;
+    vertices->v_fixed = v_fixed;
+    vertices->unk_50 = ((s32)p1.x + screen_offset_x - 8) | ((long)((s32)p1.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
+    *(long *)&vertices->unk_58 = colors->unk_0C;
+    vertices->unk_60 = v_fixed + u_fixed;
+    *(long *)&vertices->unk_68 = ((s32)p4.x + screen_offset_x - 8) | ((long)((s32)p4.y + screen_offset_y - 8) << 16) | ((long)hud_sprite_depth << 32);
     dma_packet_cursor = dma_packet_cursor + 0x70;
 }
 /* localdecomp:end func_L01_00420E80 */

@@ -10,10 +10,11 @@ extern s32 D_U_00240420[];
 extern s32 D_U_00240450[];
 extern s32 D_U_00240460[];
 extern u8 mp_core_transition_state_us[];
+/* Mark five cached indices invalid after the memory card worker changes saved data. */
 void mp_invalidate_card_caches_us(void)
 {
   u8 *new_var;
- do { new_var = (u8 *) mp_core_transition_state_us; D_U_00240420[0] = -1; *((s32 *) (new_var + 0x18)) = -1; D_U_00240450[0] = -1; D_U_00240460[0] = -1; } while (0);
+ do { new_var = mp_core_transition_state_us; D_U_00240420[0] = -1; *((s32 *) (new_var + 0x18)) = -1; D_U_00240450[0] = -1; D_U_00240460[0] = -1; } while (0);
   *((s32 *) (new_var + 0x30)) = -1;
 }
 /* localdecomp:end func_U_0028B760 */

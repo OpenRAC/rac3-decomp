@@ -13,8 +13,10 @@ typedef struct EvpPkeyCopyParametersView_004E0F28 {
     s32 *dsa;
 } EvpPkeyCopyParametersView_004E0F28;
 
-/* evp_pkey_copy_parameters: Check matching types and copy the DSA parameters from src to dst if
- * needed. Return 1 on success or zero on error. */
+/*
+ * Check matching types and copy the DSA parameters from src to dst if needed. Return 1 on success
+ * or zero on error.
+ */
 s32 evp_pkey_copy_parameters(EvpPkeyCopyParametersView_004E0F28 *dst, EvpPkeyCopyParametersView_004E0F28 *src) {
     s32 copy;
 
@@ -80,7 +82,7 @@ typedef struct {
     } pkey;
 } PKEY_004E1060;
 
-/* EVP_PKEY_missing_parameters: Return 1 if a DSA key lacks p, q or g and zero otherwise. */
+/* Return 1 if a DSA key lacks p, q or g and zero otherwise. */
 s32 EVP_PKEY_missing_parameters(s32 *key) {
     PKEY_004E1060 *pkey = (PKEY_004E1060 *)key;
 
@@ -110,7 +112,7 @@ typedef struct EvpPkeyRecord {
     s32 attributes;
 } EvpPkeyRecord;
 
-/* evp_pkey_new: Return a new empty key wrapper with one reference or null on allocation failure. */
+/* Return a new empty key wrapper with one reference or null on allocation failure. */
 EvpPkeyRecord *evp_pkey_new(void) {
     EvpPkeyRecord *key = CRYPTO_malloc(sizeof(EvpPkeyRecord));
 
@@ -130,7 +132,7 @@ EvpPkeyRecord *evp_pkey_new(void) {
 /* localdecomp:start func_L39_004E1110 */
 extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern char evp_key_reference_source[];
-/* evp_pkey_up_ref: Add a reference to key under the key reference lock. */
+/* Add a reference to key under the key reference lock. */
 void evp_pkey_up_ref(s32 *key) {
     crypto_add_lock(key + 2, 1, 10, evp_key_reference_source, 0xAE);
 }
@@ -141,7 +143,7 @@ LINKER_REMNANT("asm/levels", func_L39_004E1130);
 /* localdecomp:start func_L39_004E1138 */
 extern s32 evp_pkey_type(s32);
 
-/* evp_pkey_base_id: Return the base algorithm ID corresponding to the stored type of key. */
+/* Return the base algorithm ID corresponding to the stored type of key. */
 s32 evp_pkey_base_id(s32 *key) {
     return evp_pkey_type(*key);
 }

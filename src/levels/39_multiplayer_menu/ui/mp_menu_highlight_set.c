@@ -3,17 +3,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_highlight_set.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_00689F00 */
-/*
- * mp_menu_highlight_set: Places the selection highlight of a menu: three elements (a bar and
- * two end pieces). The elements are the screen's own (+0x78, +0x7C, +0x80) when it owns them
- * (+0x29C is set, as popups do), otherwise the shared ones (ids 0x14 to 0x16 of the frame
- * table). The bar goes to (x, y) at size (sx, sy) in colour 0x332299DE. The other two sit half
- * a size smaller above and below it, offset by h, and take a fade from the bar's width. a2 and
- * a3 are the alignment codes for all three. Does nothing before the shared frame is built. The
- * port calls it to draw its own cursor.
- */
 extern s32 mp_menu_shared_elements[];
 extern u8 mp_menu_timeout_enabled;
 extern f32 mp_highlight_cap_offset_x;
@@ -39,6 +31,12 @@ typedef struct {
     f32 arrow_offset;
 } MpMenuHighlightOwner;
 
+/*
+ * Places the light of a menu and its arrows, and sets its size. Places the selection highlight of
+ * a menu: three elements (a bar and two end pieces). The other two sit half a size smaller above
+ * and below it, offset by h, and take a fade from the bar's width. a2 and a3 are the alignment
+ * codes for all three.
+ */
 void mp_menu_highlight_set(MpMenuHighlightOwner *menu, s32 arrow_flags, s32 align_h, s32 align_v, f32 x, f32 y, f32 sx, f32 sy, f32 offset) {
     f32 fade;
 
@@ -105,31 +103,16 @@ void mp_menu_highlight_set(MpMenuHighlightOwner *menu, s32 arrow_flags, s32 alig
 /* localdecomp:end func_L39_00689F00 */
 
 /* localdecomp:start func_L39_0068A2D0 */
-/*
- * mp_menu_highlight_move: Like mp_menu_highlight_set (`mp_menu_highlight_set`) but only places the
- * three highlight elements at (x, y) and sets their alignment (a2, a3); it leaves their size
- * and colour alone.
- */
-extern s32 mp_menu_shared_elements[];
-extern u8 mp_menu_timeout_enabled;
-extern f32 mp_highlight_cap_offset_x;
-extern f32 mp_highlight_cap_offset_y;
-extern s32 gui_element_set_flags(s32, s32, s32);
 s32 gui_l01_element_set_alignment(s32, s32, s32);
 s32 gui_element_set_position(s32, f32, f32);
 
-typedef struct {
-    u8 pad0[0x78];
-    s32 bar;
-    s32 upper_end;
-    s32 lower_end;
-    u8 pad84[0x29C - 0x84];
-    u8 is_popup;
-    u8 pad29D[3];
-    f32 arrow_offset;
-} S_0068A2D0;
 
-void mp_menu_highlight_move(S_0068A2D0 *menu, s32 arrow_flags, s32 align_h, s32 align_v, f32 x, f32 y) {
+/*
+ * Moves the light of a menu and its arrows. Like mp_menu_highlight_set (`mp_menu_highlight_set`)
+ * but only places the three highlight elements at (x, y) and sets their alignment (a2, a3); it
+ * leaves their size and colour alone.
+ */
+void mp_menu_highlight_move(MpMenuHighlightOwner *menu, s32 arrow_flags, s32 align_h, s32 align_v, f32 x, f32 y) {
     if (mp_menu_timeout_enabled == 0) {
         return;
     }
@@ -158,12 +141,6 @@ void mp_menu_highlight_move(S_0068A2D0 *menu, s32 arrow_flags, s32 align_h, s32 
 /* localdecomp:end func_L39_0068A2D0 */
 
 /* localdecomp:start func_L39_0068A4A8 */
-/*
- * mp_menu_row_bars_set: Draws a screen's separator lines under its list rows: up to 15 line
- * elements of the group idx (0 to 4 in the shared frame, 0 to 1 in a screen's own table), for
- * count rows starting at (x, y) and spaced dy apart, all in colour a3 with width sx. Elements
- * past count are hidden. The staging room uses it with one line under each player row.
- */
 typedef struct {
     s32 v[5];
 } MpRowLineFirstIds;
@@ -178,15 +155,19 @@ typedef struct {
     u8 is_popup;
 } MpMenuRowLines;
 
-extern s32 mp_menu_shared_elements[];
 extern MpRowLineFirstIds mp_menu_row_line_first_ids;
 extern MpPopupRowLineFirstIds mp_menu_popup_row_line_first_ids __attribute__((section(".data")));
 extern f32 D_001DC31C_sda;
-extern s32 gui_element_set_flags(s32, s32, s32);
 s32 gui_element_set_colour(s32, s32);
 s32 gui_element_set_position(s32, f32, f32);
 s32 gui_element_set_size(s32, f32, f32);
 
+/*
+ * Places the bars behind the rows of a list and sets their color. Draws a screen's separator lines
+ * under its list rows: up to 15 line elements of the group idx (0 to 4 in the shared frame, 0 to 1
+ * in a screen's own table), for count rows starting at (x, y) and spaced dy apart, all in colour
+ * a3 with width sx. The staging room uses it with one line under each player row.
+ */
 void mp_menu_row_bars_set(MpMenuRowLines *menu, s32 group, s32 rows, s32 colour, f32 x, f32 y, f32 pitch, f32 width) {
     MpRowLineFirstIds shared_first = mp_menu_row_line_first_ids;
     MpPopupRowLineFirstIds own_first = mp_menu_popup_row_line_first_ids;
@@ -235,21 +216,15 @@ void mp_menu_row_bars_set(MpMenuRowLines *menu, s32 group, s32 rows, s32 colour,
 /* localdecomp:end func_L39_0068A4A8 */
 
 /* localdecomp:start func_L39_0068A6D0 */
-/*
- * mp_menu_scroll_arrow_set: Shows one of the eight scroll arrows (idx 0 to 7 of the shared
- * frame, or the screen's own at +0xFC) at (x, y) with size (sx, sy) and colour arg2, with the
- * arrow's angle taken from D_001DC314_sda and D_001DC318_sda.
- */
-extern s32 mp_menu_shared_elements[];
 extern f32 D_001DC314_sda;
 extern f32 D_001DC318_sda;
-extern s32 gui_element_set_flags(s32, s32, s32);
 s32 gui_element_set_colour(s32, s32);
 s32 gui_element_set_position(s32, f32, f32);
 s32 gui_element_set_size(s32, f32, f32);
 s32 gui_frame_set_thickness(s32, f32, f32);
 
-void mp_menu_scroll_arrow_set(u8 *menu, s32 arrow, s32 colour, f32 x, f32 y, f32 width, f32 height) {
+/* Places one of the eight scroll arrows and sets its color and size. */
+void mp_menu_scroll_arrow_set(struct MpMenu *menu, s32 arrow, s32 colour, f32 x, f32 y, f32 width, f32 height) {
     s32 element;
 
     if (arrow > 7) {
@@ -258,8 +233,8 @@ void mp_menu_scroll_arrow_set(u8 *menu, s32 arrow, s32 colour, f32 x, f32 y, f32
         arrow = 0;
     }
     element = mp_menu_shared_elements[arrow + 0x62];
-    if (menu[0x29C]) {
-        element = *(s32 *)(menu + 0xFC);
+    if (menu->unk_29C) {
+        element = menu->element;
     }
     gui_element_set_flags(element, 1, 1);
     gui_element_set_colour(element, colour);
@@ -270,14 +245,6 @@ void mp_menu_scroll_arrow_set(u8 *menu, s32 arrow, s32 colour, f32 x, f32 y, f32
 /* localdecomp:end func_L39_0068A6D0 */
 
 /* localdecomp:start func_L39_0068A7B8 */
-/*
- * mp_menu_row_text_set: Shows a pair of text elements (group idx 0 to 3 of the shared frame, or
- * the screen's own two at +0x100) at (x, y), the second dy below. With colour arg2 = 0 it hides
- * them. Each text is scaled by sx.
- */
-extern s32 mp_menu_shared_elements[];
-extern f32 D_001DC31C_sda;
-extern s32 gui_element_set_flags(s32, s32, s32);
 s32 gui_element_set_colour(s32, s32);
 s32 gui_element_set_position(s32, f32, f32);
 s32 gui_element_set_size(s32, f32, f32);
@@ -289,6 +256,11 @@ typedef struct {
     u8 is_popup;
 } MpMenuRowText;
 
+/*
+ * Places the two texts of one of the four rows and sets their color. Shows a pair of text elements
+ * (group idx 0 to 3 of the shared frame, or the screen's own two) at (x, y), the second dy below.
+ * With colour arg2 = 0 it hides them.
+ */
 void mp_menu_row_text_set(MpMenuRowText *menu, s32 group, s32 colour, f32 x, f32 y, f32 pitch, f32 width) {
     s32 i;
     s32 element;

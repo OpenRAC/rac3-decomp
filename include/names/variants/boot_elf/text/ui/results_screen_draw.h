@@ -6,8 +6,6 @@
 #define screen_width D_001D4BC0_003C1E38
 #undef screen_height
 #define screen_height D_001D4BC4_003C1E38
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef results_screen_state
 #define results_screen_state D_002D2060_003C1E38
 

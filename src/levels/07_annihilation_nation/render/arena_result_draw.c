@@ -1,18 +1,17 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_03.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
+#include "structs/render_types.h"
 
-typedef struct { u8 pad0[0x68]; struct { u8 pad[4]; s32 idx; } *p68; } O_B;
 
 /* declared by functions of L07_003C0710.c, which this file was cut from */
 extern s32 text_get(s32);
 
 /* localdecomp:start func_L07_003C1EB8 */
-/* following rac3-decomp's `challenge_draw_result` */
-typedef struct { u8 pad00[0x30]; s32 f30; u8 pad34[7]; u8 b3B; } ArenaResultVars;
 extern s32 libc_sprintf();
 extern char *libc_strcat(char *, char *);
 extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
@@ -39,14 +38,14 @@ static __inline__ s32 scale_003C1EB8(f32 v) {
 
 /* Draws the challenge result panel: a centered text box with the outcome (failure message or
    bolts won), plus an extra line when every challenge has been completed. */
-void arena_result_draw(u8 *moby) {
+void arena_result_draw(struct Moby *moby) {
     char text[0x400];
     u16 box[16];
-    ArenaResultVars *vars = *(ArenaResultVars **)(moby + 0x68);
+    struct ArenaResultVars *vars = moby->pvar;
     u32 line_height;
     s32 half_height, half_width;
 
-    switch (vars->f30) {
+    switch (vars->state) {
     case 0:
         libc_sprintf(text, arena_result_message_format, text_get(0x58B));
         break;
@@ -64,11 +63,11 @@ void arena_result_draw(u8 *moby) {
         s32 prefix = text_get(0x269);
         s32 middle = text_get(0x125C);
         s32 suffix = text_get(0x282);
-        libc_sprintf(text, format, prefix, middle, vars->f30, suffix);
+        libc_sprintf(text, format, prefix, middle, vars->state, suffix);
         break;
     }
     }
-    if (vars->b3B) {
+    if (vars->unk_3B) {
         libc_strcat(text, arena_result_line_separator);
         libc_strcat(text, (char *)text_get(0x12B3));
     }
@@ -76,7 +75,7 @@ void arena_result_draw(u8 *moby) {
     line_height = movie_language[0] == 2 ? half_width : 0x80;
     box[12] = 2;
     box[13] = 2;
-    font_set_window_forward((s16 *)box, scale_003C1EB8(256.0f), scale_003C1EB8((f32)(s32)(line_height + 0x100)), screen_center_x - 0x90, screen_center_x + 0x90, screen_center_x, (line_height >> 1) | 0x100, 0x10, 0x27);
+    font_set_window_forward(box, scale_003C1EB8(256.0f), scale_003C1EB8((f32)(s32)(line_height + 0x100)), screen_center_x - 0x90, screen_center_x + 0x90, screen_center_x, (line_height >> 1) | 0x100, 0x10, 0x27);
     text_box_draw(box, 0x8066CCFFL, text, -1, 0x80000000UL, 1.0f, 1.0f);
     half_width = ((s16)box[6] >> 1) + 8;
     half_height = ((s16)box[7] >> 1) + 8;

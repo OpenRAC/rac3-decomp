@@ -3,26 +3,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/camera_types.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x5628 - 0x4958];
-    u8 fX[1];
-} S_func_00496AB0;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-} E_496DC0;
-typedef struct {
-    s32 id;
-    s32 pad[3];
-} Ent_497BC8;
-typedef struct { s32 a; s32 b; s32 c; s32 d; } ModelViewerEntry;
 
 /* declared by functions of L01_00499C80.c, which this file was cut from */
 extern void *image_loader_get(s32);
@@ -32,8 +16,7 @@ extern s32 gui_element_set_sprite(s32, s32);
 extern void unlock_menu_start();
 
 /* localdecomp:start func_L01_0049B5A8 */
-typedef struct { s32 title_text; s32 p4; s32 image; s32 pC; s32 p10; u8 unlocked; u8 pad[3]; } UnlockMenuEntryView;
-extern UnlockMenuEntryView unlock_menu_entries[];
+extern struct UnlockMenuEntries unlock_menu_entries[];
 extern u8 unlock_menu_elements[];
 extern s32 unlock_menu_selected_entry;
 __asm__(".extern D_L01_001D940C, 4");
@@ -62,7 +45,7 @@ void unlock_menu_start(void) {
     f32 title_angle;
     s32 i;
     s32 first_unlocked;
-    UnlockMenuEntryView *p;
+    struct UnlockMenuEntries *p;
 
     i = 0;
     title_angle = 0.0f;

@@ -4,26 +4,13 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/map_icon_label.h"
+#include "structs/globals_ui.h"
+#include "structs/weapon.h"
 
-typedef struct MapIconRow {
-    /* 0x00 */ u8 pad0[0xA];
-    /* 0x0A */ s16 text_id;
-    /* 0x0C */ s16 mapped_key;
-    /* 0x0E */ u8 pad1[0x28 - 0xE];
-} MapIconRow;
-typedef struct MapIconTable {
-    /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ MapIconRow *rows;
-} MapIconTable;
-typedef struct MapIconWeaponRow {
-    /* 0x00 */ u8 pad0[0x7C];
-    /* 0x7C */ s32 amount;
-    /* 0x80 */ u8 pad1[0xF0 - 0x80];
-} MapIconWeaponRow;
 
 /* localdecomp:start func_L01_00431150 */
-extern MapIconTable map_state;
-extern MapIconWeaponRow weapon_table_l01[];
+extern struct MapState map_state;
+extern struct WeaponRow weapon_table_l01[];
 extern u8 item_weapon_rows[];
 extern char D_L01_001D7268[];
 extern char D_L01_001D7270[];
@@ -36,7 +23,7 @@ extern void libc_sprintf(char *, char *, ...);
 void map_icon_label(int icon, unsigned char *out)
 {
     unsigned char insert[80];
-    const unsigned char *text = text_get(map_state.rows[icon].text_id);
+    const unsigned char *text = text_get(map_state.list[icon].text_id);
     unsigned char *p = insert;
     if (!text)
         return;
@@ -48,11 +35,11 @@ void map_icon_label(int icon, unsigned char *out)
     }
     ++text;
     if (*text == 'b') {
-        int item = map_state.rows[icon].mapped_key;
-        MapIconWeaponRow *row = &weapon_table_l01[item_weapon_rows[item]];
-        libc_sprintf((char *)insert, D_L01_001D7268, row->amount);
+        int item = map_state.list[icon].mapped_key;
+        struct WeaponRow *row = &weapon_table_l01[item_weapon_rows[item]];
+        libc_sprintf(insert, D_L01_001D7268, row->price);
     } else {
-        libc_sprintf((char *)insert, D_L01_001D7270);
+        libc_sprintf(insert, D_L01_001D7270);
     }
     ++text;
     while (*p)

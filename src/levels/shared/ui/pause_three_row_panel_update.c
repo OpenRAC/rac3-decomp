@@ -3,6 +3,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_three_row_panel_update.h"
+#include "structs/pad.h"
 /* localdecomp:start func_L01_004845E8 */
 extern s32 pause_three_row_panel_animation_step;
 extern s32 pause_three_row_panel_frames_left;
@@ -17,13 +18,13 @@ extern s32 D_L01_001D8530_004845E8;
 extern s32 D_L01_001D8534_004845E8;
 __asm__(".extern D_L01_001D8534_004845E8, 4");
 extern u32 pause_three_row_panel_colour;
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 __asm__(".extern D_L01_001E0754_004845E8, 16");
 __asm__(".extern D_L01_001E0758_004845E8, 16");
 __asm__(".extern D_L01_001D852C_004845E8, 4");
 __asm__(".extern D_L01_001D8530_004845E8, 4");
 __asm__(".extern D_L01_001D8508_004845E8, 4");
-extern void func_L01_0047EC88_004845E8(void);
+extern void pause_menu_call_empty_hooks(void);
 extern s32 pause_menu_exit_screen(void);
 extern int libc_sprintf(char *, char *, ...);
 extern s32 gui_element_set_text(s32, void *);
@@ -36,7 +37,7 @@ extern void gui_screen_set_stopped(void *);
    skips the wait), fades it out and then leaves the pause menu. */
 void pause_three_row_panel_update(void *screen) {
 
-    func_L01_0047EC88_004845E8();
+    pause_menu_call_empty_hooks();
     switch (pause_three_row_panel_animation_step) {
     case 0:
         libc_sprintf(D_L01_001E0760_004845E8, D_L01_001D8538_004845E8, 0);
@@ -79,7 +80,7 @@ void pause_three_row_panel_update(void *screen) {
         break;
     case 3:
         gui_element_set_colour(0x100006, pause_three_row_panel_colour);
-        if (timer_tick(&pause_three_row_panel_frames_left) != 0 || (*(s32 *)(hero_pad + 0x1C4) & 0x40) != 0) {
+        if (timer_tick(&pause_three_row_panel_frames_left) != 0 || (hero_pad->menu_pressed & 0x40) != 0) {
             pause_three_row_panel_animation_step = 4;
             pause_three_row_panel_frames_left = D_L01_001D8530_004845E8 - 1;
         }

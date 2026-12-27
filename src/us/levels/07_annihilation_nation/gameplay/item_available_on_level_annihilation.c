@@ -1,10 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L07_00417ED8 */
-typedef struct { int key; int off; } ItemLevelEntry;
-extern ItemLevelEntry item_level_table_annihilation_us[];
+extern struct ItemLevelTable item_level_table_annihilation_us[];
 __asm__(".extern D_L07_002D31C0, 16");
 extern unsigned char level_visited_us[8];
 extern unsigned char tyhrranosis_boss_defeated_flag_us[];
@@ -19,7 +19,7 @@ int item_available_on_level_annihilation_us(int a0, int a1) {
     if (a0 == 0x67) return tyhrranosis_boss_defeated_flag_us[0] != 0;
     for (i = 0; item_level_table_annihilation_us[i].key != 0; i++) {
         if (a0 == item_level_table_annihilation_us[i].key) {
-            if (item_level_table_annihilation_us[i].off == a1 || level_visited_us[item_level_table_annihilation_us[i].off] != 0) return 1;
+            if (item_level_table_annihilation_us[i].level == a1 || level_visited_us[item_level_table_annihilation_us[i].level] != 0) return 1;
             return 0;
         }
     }

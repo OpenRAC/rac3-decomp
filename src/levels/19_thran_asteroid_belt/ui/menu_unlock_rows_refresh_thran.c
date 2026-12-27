@@ -3,17 +3,10 @@
 #include "names/levels/data_19.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L19_00490538 */
-typedef struct MenuUnlockRow {
-    int key;
-    int a4;
-    int a8;
-    unsigned bits;
-    int kind;
-    unsigned char unlocked;
-} MenuUnlockRow;
-extern MenuUnlockRow menu_unlock_rows[];
+extern struct MenuUnlockRows menu_unlock_rows[];
 __asm__(".extern D_L19_002EE8B8, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -30,31 +23,31 @@ void menu_unlock_rows_refresh_thran(void) {
     for (i = 0; menu_unlock_rows[i].key; i++) {
         switch (menu_unlock_rows[i].kind) {
         case 0:
-            menu_unlock_rows[i].unlocked = challenge_mode_active() ||
-                (popup_seen_bits[menu_unlock_rows[i].bits >> 2] & (1 << (menu_unlock_rows[i].bits & 0x1F)));
+            menu_unlock_rows[i].flag = challenge_mode_active() ||
+                (popup_seen_bits[(u32)menu_unlock_rows[i].bits >> 2] & (1 << ((u32)menu_unlock_rows[i].bits & 0x1F)));
             break;
         case 1:
-            menu_unlock_rows[i].unlocked = 1;
+            menu_unlock_rows[i].flag = 1;
             for (j = 0; ((unsigned *)menu_unlock_rows[i].bits)[j]; j++) {
-                menu_unlock_rows[i].unlocked = challenge_mode_active() ||
-                    (menu_unlock_rows[i].unlocked &&
+                menu_unlock_rows[i].flag = challenge_mode_active() ||
+                    (menu_unlock_rows[i].flag &&
                      (popup_seen_bits[((unsigned *)menu_unlock_rows[i].bits)[j] >> 2] & (1 << (((unsigned *)menu_unlock_rows[i].bits)[j] & 0x1F))));
             }
             break;
         case 2:
-            menu_unlock_rows[i].unlocked = (popup_seen_bits[menu_unlock_rows[i].bits >> 2] & (1 << (menu_unlock_rows[i].bits & 0x1F))) != 0;
+            menu_unlock_rows[i].flag = (popup_seen_bits[(u32)menu_unlock_rows[i].bits >> 2] & (1 << ((u32)menu_unlock_rows[i].bits & 0x1F))) != 0;
             break;
         case 3:
             /* This value is overwritten straight away by the challenge mode test. */
-            menu_unlock_rows[i].unlocked = D_00142693[0] != 0;
-            menu_unlock_rows[i].unlocked = challenge_mode_active();
+            menu_unlock_rows[i].flag = D_00142693[0] != 0;
+            menu_unlock_rows[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (menu_unlock_rows[i].key == 0x1C3) menu_unlock_rows[i].unlocked = 1;
+            if (menu_unlock_rows[i].key == 0x1C3) menu_unlock_rows[i].flag = 1;
             else {
-                menu_unlock_rows[i].unlocked = D_00142693[0] != 0;
-                menu_unlock_rows[i].unlocked = challenge_mode_active();
+                menu_unlock_rows[i].flag = D_00142693[0] != 0;
+                menu_unlock_rows[i].flag = challenge_mode_active();
             }
             break;
         }

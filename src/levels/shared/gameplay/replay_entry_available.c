@@ -4,80 +4,21 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/replay_entry_available.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
+#include "structs/gameplay_types.h"
+
 
 typedef struct {
-    u8 pad0[0x34];
-    u16 f34;
-    u8 pad36[0xB2 - 0x36];
-    s16 fB2;
-    u8 padB4[0x100 - 0xB4];
-} Type_004A3A90;
-
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x4B90 - 0x4958];
-    u8 f4B90[1];
-    u8 pad2[0x6D28 - 0x4B91];
-    u8 fX[1];
-} MenuDiscTableView;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 pad[3];
-} Ent_0049AB20;
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u8 f14;
-    u8 pad[3];
-} S_2EC7A8;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
-typedef struct {
-    s32 v[12][3];
-} OptionsButtonLabels;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    u8 x14;
+    s32 state;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 state2;
+    u8 unk_14;
     u8 pad[3];
 } UnlockMenuRow;
-typedef struct {
-    s32 offset;
-    s32 data;
-    u16 size;
-    s16 kind;
-    s16 arg1;
-    s16 arg0;
-} GuiLayoutEntry;
-typedef struct {
-    s32 count;
-    GuiLayoutEntry entries[1];
-} GuiLayoutTable;
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    u8 fC;
-    u8 pad[11];
-} S_2EC760_0049E648;
-
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
-} OptionsRowValue;
 
 /* localdecomp:start func_L01_0049E9F0 */
 extern s32 challenge_mode_active(void);
@@ -110,49 +51,49 @@ void replay_menu_refresh_unlocks(void) {
     UnlockMenuRow *row;
     s32 progress_flag;
 
-    for (i = 0; replay_menu_rows[i].x0 != 0; i++) {
-        switch (replay_menu_rows[i].x10) {
+    for (i = 0; replay_menu_rows[i].state != 0; i++) {
+        switch (replay_menu_rows[i].state2) {
         case 0:
-            replay_menu_rows[i].x14 = (popup_seen_bits[(u32)replay_menu_rows[i].xC >> 2] & (1 << (replay_menu_rows[i].xC & 0x1F))) != 0;
+            replay_menu_rows[i].unk_14 = (popup_seen_bits[(u32)replay_menu_rows[i].unk_0C >> 2] & (1 << (replay_menu_rows[i].unk_0C & 0x1F))) != 0;
             break;
         case 1:
-            replay_menu_rows[i].x14 = 1;
-            for (j = 0; ((s32 *)replay_menu_rows[i].xC)[j] != 0; j++) {
-                replay_menu_rows[i].x14 = replay_menu_rows[i].x14 && (popup_seen_bits[((u32 *)replay_menu_rows[i].xC)[j] >> 2] & (1 << (((u32 *)replay_menu_rows[i].xC)[j] & 0x1F)));
+            replay_menu_rows[i].unk_14 = 1;
+            for (j = 0; ((s32 *)replay_menu_rows[i].unk_0C)[j] != 0; j++) {
+                replay_menu_rows[i].unk_14 = replay_menu_rows[i].unk_14 && (popup_seen_bits[((u32 *)replay_menu_rows[i].unk_0C)[j] >> 2] & (1 << (((u32 *)replay_menu_rows[i].unk_0C)[j] & 0x1F)));
             }
             break;
         case 2:
-            replay_menu_rows[i].x14 = (popup_seen_bits[(u32)replay_menu_rows[i].xC >> 2] & (1 << (replay_menu_rows[i].xC & 0x1F))) != 0;
+            replay_menu_rows[i].unk_14 = (popup_seen_bits[(u32)replay_menu_rows[i].unk_0C >> 2] & (1 << (replay_menu_rows[i].unk_0C & 0x1F))) != 0;
             break;
         case 3:
-            replay_menu_rows[i].x14 = D_00142693[0] != 0;
+            replay_menu_rows[i].unk_14 = D_00142693[0] != 0;
             break;
         case 4:
         default:
             row = &replay_menu_rows[i];
-            switch (row->x0) {
+            switch (row->state) {
             case 0xE46: progress_flag = story_flags[0xCD]; break;
-            case 0xE47: row->x14 = replay_entry_available(level_visited[7] != 0); continue;
+            case 0xE47: row->unk_14 = replay_entry_available(level_visited[7] != 0); continue;
             case 0xE49: progress_flag = story_flags[0xCE]; break;
             case 0xE4B: progress_flag = story_flags[0xCF]; break;
             case 0xBC5: progress_flag = story_flags[0xD1]; break;
             case 0xD3D: progress_flag = story_flags[0xD0]; break;
-            case 0xE48: row->x14 = replay_entry_available(level_visited[0x1C] != 0); continue;
-            case 0x52F: row->x14 = replay_entry_available(level_visited[0x18] != 0); continue;
+            case 0xE48: row->unk_14 = replay_entry_available(level_visited[0x1C] != 0); continue;
+            case 0x52F: row->unk_14 = replay_entry_available(level_visited[0x18] != 0); continue;
             case 0x13A3: progress_flag = story_flags[0xC2]; break;
-            case 0x15E9: row->x14 = replay_entry_available(level_visited[0x17] != 0); continue;
-            case 0x15EA: row->x14 = replay_entry_available(level_visited[10] != 0); continue;
-            case 0x15EB: row->x14 = replay_entry_available(level_visited[0x1B] != 0); continue;
-            case 0x15EC: row->x14 = replay_entry_available(1); continue;
+            case 0x15E9: row->unk_14 = replay_entry_available(level_visited[0x17] != 0); continue;
+            case 0x15EA: row->unk_14 = replay_entry_available(level_visited[10] != 0); continue;
+            case 0x15EB: row->unk_14 = replay_entry_available(level_visited[0x1B] != 0); continue;
+            case 0x15EC: row->unk_14 = replay_entry_available(1); continue;
             case 0x15ED: progress_flag = story_flags[0xCC]; break;
             case 0x15EE: progress_flag = D_00142C0C[0]; progress_flag &= 0x1000; break;
-            case 0x15EF: row->x14 = replay_entry_available(level_visited[6] != 0); continue;
+            case 0x15EF: row->unk_14 = replay_entry_available(level_visited[6] != 0); continue;
             case 0x15F0: progress_flag = story_flags[0x3C]; break;
             case 0x15F1: progress_flag = D_00142C4C[0]; progress_flag &= 0x8000; break;
             case 0x15F2: progress_flag = D_00142C5C[0]; progress_flag &= 0x10000000; break;
             default: continue;
             }
-            row->x14 = replay_entry_available(progress_flag != 0);
+            row->unk_14 = replay_entry_available(progress_flag != 0);
             break;
         }
     }
@@ -162,7 +103,6 @@ void replay_menu_refresh_unlocks(void) {
 /* localdecomp:start func_L01_0049EE28 */
 __asm__(".extern D_L01_001D954C, 4");
 extern s32 replay_menu_selected_row;
-extern UnlockMenuRow replay_menu_rows[];
 extern u8 popup_queue[];
 extern u8 D_L01_001426E0[];
 extern s32 popup_queue_push(void *, s32);
@@ -176,17 +116,17 @@ void replay_menu_activate_row(void) {
     s32 i;
     u32 t;
 
-    if (!replay_menu_rows[replay_menu_selected_row].x14) {
+    if (!replay_menu_rows[replay_menu_selected_row].unk_14) {
         return;
     }
-    switch (replay_menu_rows[replay_menu_selected_row].x10) {
+    switch (replay_menu_rows[replay_menu_selected_row].state2) {
     case 0:
-        popup_queue_push(popup_queue, replay_menu_rows[replay_menu_selected_row].xC);
+        popup_queue_push(popup_queue, replay_menu_rows[replay_menu_selected_row].unk_0C);
         popup_queue_show_next(popup_queue);
         return;
     case 1:
-        for (i = 0; ((s32 *)replay_menu_rows[replay_menu_selected_row].xC)[i] != 0; i++) {
-            popup_queue_push(popup_queue, ((s32 *)replay_menu_rows[replay_menu_selected_row].xC)[i]);
+        for (i = 0; ((s32 *)replay_menu_rows[replay_menu_selected_row].unk_0C)[i] != 0; i++) {
+            popup_queue_push(popup_queue, ((s32 *)replay_menu_rows[replay_menu_selected_row].unk_0C)[i]);
         }
         popup_queue_show_next(popup_queue);
         return;
@@ -195,10 +135,10 @@ void replay_menu_activate_row(void) {
         return;
     case 4:
     default:
-        if (!replay_menu_rows[replay_menu_selected_row].x14) {
+        if (!replay_menu_rows[replay_menu_selected_row].unk_14) {
             return;
         }
-        switch (replay_menu_rows[replay_menu_selected_row].x0) {
+        switch (replay_menu_rows[replay_menu_selected_row].state) {
         case 0xE46:
             D_L01_001426E0[0x71] = 0x27;
             t = 0xFFFFFFFF;
@@ -312,7 +252,7 @@ extern s32 gui_sprite_set_fade_frames_by_id(s32, s32, s32);
 extern void gui_l01_container_create(s32);
 extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 gui_sprite_create(s32, s32, f32, f32, f32, f32, s32);
-extern void func_L01_00516B90(s32, s32, s32);
+extern void gui_element_set_flags_level(s32, s32, s32);
 extern s32 gui_container_add_three(s32, s32, s32, s32);
 extern s32 gui_container_add(s32, s32);
 extern s32 gui_element_set_colour(s32, s32);
@@ -374,7 +314,7 @@ void options_menu_enter(void) {
     gui_outline_create(0x54003D, 0x706EC8FF, options_list_name_x + options_list_name_width, options_list_top_y + options_list_row_spacing * speed_row, 0.01953f, 0.040868f, 0.0035000001f, 0.006f);
     gui_outline_create(0x54003C, 0x332299DE, ((options_list_name_x + options_list_name_width) + options_list_value_x) * 0.5f, options_list_top_y + options_list_row_spacing * speed_row, options_list_value_x - (options_list_name_x + options_list_name_width), options_slider_height, 0.0035000001f, 0.006f);
     gui_sprite_create(0x54003B, 0x332299DE, (options_list_name_x + options_list_name_width) + inset_x, options_list_top_y + options_list_row_spacing * speed_row, (options_list_value_x - (options_list_name_x + options_list_name_width)) - (inset_x + inset_x), options_slider_height - (inset_y + inset_y), 0);
-    func_L01_00516B90(0x54003B, 1, 3);
+    gui_element_set_flags_level(0x54003B, 1, 3);
     gui_container_add_three(0x54003A, 0x54003B, 0x54003C, 0x54003D);
     gui_container_add(0x540000, 0x54003A);
     gui_element_set_colour(0x54003C, 0x331465B7);
@@ -400,7 +340,7 @@ void options_menu_enter(void) {
 /* localdecomp:end func_L01_0049F2C8 */
 
 /* localdecomp:start func_L01_0049F798 */
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 __asm__(".extern D_001D52FC_0049F798, 16");
 extern u8 D_L01_001D672C_0049F798;
 __asm__(".extern D_L01_001D672C_0049F798, 16");
@@ -424,7 +364,7 @@ extern void gui_screen_set_next(s32);
    requested. */
 void options_menu_update(s32 screen)
 {
-    s32 pressed = *(s32 *)(hero_pad + 0x1C4);
+    s32 pressed = hero_pad->menu_pressed;
 
     gui_element_set_visible_0049F798(0x540003, 1);
     gui_element_set_sprite_0049F798(0x540003, 1);
@@ -463,7 +403,7 @@ void options_menu_exit(void) {
 /* localdecomp:start func_L01_0049F8A8 */
 extern void pause_menu_screen_draw_empty();
 
-/* Pre-draw callback of the menu screen: calls the shared pause menu hook `pause_menu_screen_draw_empty`,
+/* Pre-draw callback of the menu screen: calls the shared pause menu hook ``pause_menu_screen_draw_empty``,
    which is empty. */
 void options_menu_pre_draw(void) {
     pause_menu_screen_draw_empty();

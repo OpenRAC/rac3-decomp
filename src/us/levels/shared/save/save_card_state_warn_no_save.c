@@ -8,7 +8,7 @@ extern s32 mp_first_card_type_us[];
 
 /* If the state is not 2, sets a global to 4. Otherwise, when flag 0x20 or 0x2000 is set, sets the
  * global at 0x240578 to 14 and clears those two flags. */
-void save_card_state_warn_no_save(void) {
+void save_card_state_warn_no_save_us(void) {
     s32 flags;
     s32 state = mp_first_card_type_us[0];
     if (2 != state) {

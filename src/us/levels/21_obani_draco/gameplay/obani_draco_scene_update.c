@@ -1,49 +1,16 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_21.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L21_003FD638 (src/levels/21_obani_draco/L21_003FD638.c) */
 #include "vu0.h"
+#include "structs/gameplay_types.h"
+#include "structs/moby.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L21_003FA8F8 */
-typedef struct CutsceneMoby {
-    u8 pad0[0x10];
-    vu0_q pos;
-    u8 pad20[0x14];
-    u16 flags;
-    u8 pad36[0x2D];
-    u8 b63;
-    u8 pad64[4];
-    s32 p68;
-    u8 pad6C[0x3E];
-    s16 id;
-} CutsceneMoby;
-typedef struct PlayingScene {
-    u8 pad0[0x30];
-    s32 v30;
-    s32 v34;
-    u8 pad38[0xC];
-    s16 n;
-    u8 pad46[0x15A];
-    CutsceneMoby *list[2];
-    CutsceneMoby *l1A8;
-    CutsceneMoby *l1AC;
-    CutsceneMoby *l1B0;
-} PlayingScene;
-typedef struct {
-    s16 a0;
-    s16 a2;
-    f32 a4;
-    f32 a8;
-    f32 ac;
-    f32 b0;
-    s32 b4;
-    s32 b8;
-    s32 bc;
-} SparkParams;
-
-extern PlayingScene obani_draco_playing_scene_us;
-extern CutsceneMoby *D_L21_00238130[];
+extern CutscenePlayback obani_draco_playing_scene_us;
+extern struct Moby *D_L21_00238130[];
 __asm__(".extern D_L21_00238130, 16");
 extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
@@ -57,87 +24,90 @@ extern f32 D_L21_001DE758;
 __asm__(".extern D_L21_001DE758, 4");
 
 extern void cutscene_joint_scale_by_class();
-extern void func_003A04A0();
+extern void update_ship_moby_us();
 extern void draw_callback_add();
 extern void func_003A26D0();
 extern void moby_colour_pulse(void *, void *, unsigned, unsigned, float);
 extern void draw_callback2_add();
 extern void moby_joint2_glow_draw();
 extern void obani_flicker_quad_layers_draw();
-extern void func_L03_0040E698();
+extern void sequence_span_set_at_frame_us();
 extern void moby_joint_smoke_emit();
 extern void scene_moby_burst_spawn_us(s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32);
 extern void moby_shapes_spark_burst_us(void *, s32, s32, s32, f32, f32, f32);
-extern CutsceneMoby *scene_moby_by_class(s32);
-extern void func_003BF6A8(void *, f32);
-extern void func_003BDA38(void *, s32, void *);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E1D8(s32);
-extern void func_003886E8(void *, void *, f32);
+extern struct Moby *scene_moby_by_class(s32);
+extern void vec_jitter_us(void *, f32);
+extern void moby_point_position_us(void *, s32, void *);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_below_us(s32);
+extern void vec_scale_us(void *, void *, f32);
 extern s32 particle_spawn_drift(void *, void *, s32, f32, s32, s32, s32, s32, s32);
 
+/* Per-frame update of the level's cutscenes: adjusts flags and lighting pulses of particular moby
+   classes in the scene's moby list, then runs level 21's timed particle and sparkle effects
+   according to the scene number and frame. */
 void obani_draco_scene_update_us(void) {
     int i;
-    CutsceneMoby *o;
+    struct Moby *o;
     int j;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < obani_draco_playing_scene_us.n; i++) {
-        o = obani_draco_playing_scene_us.list[i];
-        if (o != 0 && o->id == 0xE29) o->flags |= 0x800;
-        if (o->id == 0xD54) {
-            o->b63 = 0;
+    for (i = 0; i < obani_draco_playing_scene_us.actor_count; i++) {
+        o = obani_draco_playing_scene_us.actors[i];
+        if (o != 0 && o->oclass == 0xE29) o->mode_flags |= 0x800;
+        if (o->oclass == 0xD54) {
+            o->metal_dist = 0;
             for (j = 0; D_L21_00238130[j] != 0; j++) {
-                if (D_L21_00238130[j]->b63 != 0) D_L21_00238130[j]->b63 = 1;
+                if (D_L21_00238130[j]->metal_dist != 0) D_L21_00238130[j]->metal_dist = 1;
             }
-            func_003A04A0(o, 0);
+            update_ship_moby_us(o, 0);
             draw_callback_add(func_003A26D0, o);
         }
         if (o != 0) {
-            if (o->id == 0xFA0) {
-                if (o->p68 != 0)
-                    moby_colour_pulse(o, (void *)(o->p68 + 12), 0x80AAAAD2, 0x80396464, 0.061086528f);
-            } else if (o->id == 0x1DEE || o->id == 0x19BC) {
+            if (o->oclass == 0xFA0) {
+                if (*(s32 *)&o->pvar != 0)
+                    moby_colour_pulse(o, (void *)(*(s32 *)&o->pvar + 12), 0x80AAAAD2, 0x80396464, 0.061086528f);
+            } else if (o->oclass == 0x1DEE || o->oclass == 0x19BC) {
                 moby_colour_pulse(o, D_L21_001D6AE0_003FA8F8, 0x80505080, 0x80404038, 0.031997703f);
-            } else if (o->id == 0x1977) {
+            } else if (o->oclass == 0x1977) {
                 moby_colour_pulse(o, &D_L21_001D6AE4_003FA8F8, 0x8080AAAA, 0x80464646, 0.03781547f);
-            } else if (o->id == 0x1766) {
+            } else if (o->oclass == 0x1766) {
                 moby_colour_pulse(o, &D_L21_001D6AE8_003FA8F8, 0x80AAAAFF, 0x80646496, 0.110537529f);
-            } else if (o->id == 0x195B || o->id == 0x1B58 || o->id == 0x195C || o->id == 0x175A) {
+            } else if (o->oclass == 0x195B || o->oclass == 0x1B58 || o->oclass == 0x195C || o->oclass == 0x175A) {
                 draw_callback2_add(moby_joint2_glow_draw, o);
             }
         }
     }
     if (level_current_us == 0x15) {
-        PlayingScene *g = &obani_draco_playing_scene_us;
+        CutscenePlayback *g = &obani_draco_playing_scene_us;
         vu0_v4 q;
-        if (g->v30 == 0) {
+        if (g->slot == 0) {
             vu0_v4 w;
             vu0_v4 c;
             vu0_v4 t;
             SparkParams p;
-            CutsceneMoby *s;
+            struct Moby *s;
             vu0_v4 *qq;
             *(vu0_q *)&c = 0;
             c.x = 0.1f;
             c.z = 1.4f;
-            p.b4 = 0xC0505080;
-            p.a0 = 0x3C;
-            p.a2 = 0x32;
-            p.a4 = 0.15f;
-            p.a8 = 0.005f;
+            p.color = 0xC0505080;
+            p.unk_00 = 0x3C;
+            p.unk_02 = 0x32;
+            p.size_growth = 0.15f;
+            p.base_size = 0.005f;
             p.ac = 0.0066666672f;
-            if (g->v34 == 0x956) {
+            if (g->frame == 0x956) {
                 vu0_v4 u;
                 *(vu0_q *)&u = 0;
                 u.z = 1.0f;
                 scene_moby_burst_spawn_us(0, &u, 0xF, 5, 0x3C, 0x1E, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);
             }
-            if ((u32)(g->v34 - 0x1D1) < 0x42A) {
+            if ((u32)(g->frame - 0x1D1) < 0x42A) {
                 draw_callback2_add(obani_flicker_quad_layers_draw, 0);
             }
             {
-                s32 n = abs_asm(g->v34 - 0x514);
+                s32 n = abs_asm(g->frame - 0x514);
                 if (n < 5) {
                     f32 r = (f32)n * 0.25f;
                     if (1.0f < r) {
@@ -152,70 +122,70 @@ void obani_draco_scene_update_us(void) {
                         p.bc = 200;
                         for (k = 0; k < p.bc; k++) {
                             qzero(&w);
-                            func_003BF6A8(&w, p.ac * 0.5f);
-                            *(vu0_q *)&q = s->pos;
+                            vec_jitter_us(&w, p.ac * 0.5f);
+                            *(vu0_q *)&q = *(vu0_q *)&s->position;
                             qq = &q;
-                            func_003BF6A8(qq, 2.0f);
-                            particle_spawn_drift(qq, &w, p.b4, func_0037E250(p.a8, p.a4),
-                                              (s32)func_0037E250((f32)p.a2, (f32)p.a0), func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+                            vec_jitter_us(qq, 2.0f);
+                            particle_spawn_drift(qq, &w, p.color, rand_range_us(p.base_size, p.size_growth),
+                                              (s32)rand_range_us((f32)p.unk_02, (f32)p.unk_00), rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
                         }
                     }
                 }
             }
             {
-            PlayingScene *h = &obani_draco_playing_scene_us;
-            if (h->v34 == 0x517) {
+            CutscenePlayback *h = &obani_draco_playing_scene_us;
+            if (h->frame == 0x517) {
                 int a;
                 int b;
                 int nx;
-                CutsceneMoby *e = h->l1B0;
-                moby_shapes_spark_burst_us(e, p.b4, p.b4, 10, 4.0f, 8.0f, 3.0f);
+                struct Moby *e = h->actors[4];
+                moby_shapes_spark_burst_us(e, p.color, p.color, 10, 4.0f, 8.0f, 3.0f);
                 for (a = 0; a < 5; a = nx) {
                     nx = a + 1;
                     for (b = 9; b >= 0; b--) {
-                        func_003BDA38(e, a, &q);
-                        func_003BF6A8(&q, 0.05f);
+                        moby_point_position_us(e, a, &q);
+                        vec_jitter_us(&q, 0.05f);
                         qzero(&w);
-                        func_003BF6A8(&w, p.ac * 0.1f);
+                        vec_jitter_us(&w, p.ac * 0.1f);
                         w.z = w.z + p.ac * 0.2f;
-                        particle_spawn_drift(&q, &w, p.b4, func_0037E250(p.a8, p.a4) * 3.0f,
-                                          (s32)func_0037E250((f32)p.a2, (f32)p.a0) * 2, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+                        particle_spawn_drift(&q, &w, p.color, rand_range_us(p.base_size, p.size_growth) * 3.0f,
+                                          (s32)rand_range_us((f32)p.unk_02, (f32)p.unk_00) * 2, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
                     }
                 }
             }
             }
             {
-            PlayingScene *h = &obani_draco_playing_scene_us;
-            if ((u32)(h->v34 - 0x437) < 0x83 && func_0037E1D8(0x514) > 0x514 - h->v34) {
+            CutscenePlayback *h = &obani_draco_playing_scene_us;
+            if ((u32)(h->frame - 0x437) < 0x83 && rand_below_us(0x514) > 0x514 - h->frame) {
                 s = scene_moby_by_class(0x1BD2);
-                if (s != 0 && func_0037E1D8(2) == 0) {
+                if (s != 0 && rand_below_us(2) == 0) {
                     int k;
-                    p.bc = h->v34 >> 7;
+                    p.bc = h->frame >> 7;
                     for (k = 0; k < p.bc; k++) {
                         qzero(&w);
-                        func_003BF6A8(&w, p.ac);
-                        *(vu0_q *)&q = s->pos;
+                        vec_jitter_us(&w, p.ac);
+                        *(vu0_q *)&q = *(vu0_q *)&s->position;
                         vec_add_ba(&q, &q, &c);
-                        func_003886E8(&t, &w, 60.0f);
+                        vec_scale_us(&t, &w, 60.0f);
                         vec_add_ab(&q, &q, &t);
-                        func_003886E8(&w, &w, -1.0f);
-                        particle_spawn_drift(&q, &w, p.b4, func_0037E250(p.a8, p.a4),
-                                          (s32)func_0037E250((f32)p.a2, (f32)p.a0), func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+                        vec_scale_us(&w, &w, -1.0f);
+                        particle_spawn_drift(&q, &w, p.color, rand_range_us(p.base_size, p.size_growth),
+                                          (s32)rand_range_us((f32)p.unk_02, (f32)p.unk_00), rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
                     }
                 }
             }
             }
-            func_L03_0040E698(0x74C, 0x8CE);
-        } else if (g->v30 == 1) {
-            if (g->v34 == 0x4B) {
+            sequence_span_set_at_frame_us(0x74C, 0x8CE);
+        } else if (g->slot == 1) {
+            if (g->frame == 0x4B) {
                 *(vu0_q *)&q = 0;
                 q.z = 1.0f;
                 scene_moby_burst_spawn_us(0, &q, 0xF, 5, 0x64, 0x32, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);
             }
-        } else if (g->v30 == 2) {
-            func_L03_0040E698(0xF8, 0x184);
-            if (g->v34 >= 0) {
-                CutsceneMoby *s = g->l1B0;
+        } else if (g->slot == 2) {
+            sequence_span_set_at_frame_us(0xF8, 0x184);
+            if (g->frame >= 0) {
+                struct Moby *s = g->actors[4];
                 if (s != 0) {
                     moby_joint_smoke_emit(s, 0);
                     moby_joint_smoke_emit(s, 1);

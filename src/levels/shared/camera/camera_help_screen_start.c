@@ -3,26 +3,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/globals_camera.h"
+#include "structs/camera_types.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x5628 - 0x4958];
-    u8 fX[1];
-} S_func_00496AB0;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-} E_496DC0;
-typedef struct {
-    s32 id;
-    s32 pad[3];
-} Ent_497BC8;
-typedef struct { s32 a; s32 b; s32 c; s32 d; } ModelViewerEntry;
 
 /* declared by functions of L01_00499C80.c, which this file was cut from */
 extern void camera_help_screen_start();
@@ -31,13 +15,13 @@ extern void camera_help_screen_start();
 extern u8 camera_setting[];
 extern s32 camera_help_entry_count;
 __asm__(".extern D_L01_001D92EC, 4");
-extern E_496DC0 *camera_help_entries;
+extern struct CameraHelpEntries *camera_help_entries;
 __asm__(".extern D_L01_001D92E8, 4");
 extern char D_L01_001D9330[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D9330, 8");
-extern E_496DC0 camera_help_third_person_entries[];
-extern E_496DC0 camera_help_lock_strafe_entries[];
-extern E_496DC0 camera_help_first_person_entries[];
+extern struct CameraHelpEntries camera_help_third_person_entries[];
+extern struct CameraHelpEntries camera_help_lock_strafe_entries[];
+extern struct CameraHelpEntries camera_help_first_person_entries[];
 extern u8 camera_help_layout[];
 extern void camera_help_image_loader_start(void);
 extern void camera_help_list_create(void);

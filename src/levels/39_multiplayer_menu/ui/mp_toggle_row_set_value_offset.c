@@ -3,13 +3,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
-typedef struct MpToggleRowWidget {
-    u8 pad[0x68];
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-} MpToggleRowWidget;
 
 /* declared by functions of L39_0067FAE8.c, which this file was cut from */
 extern void *mp_menu_widget_init(void *, void *);
@@ -22,29 +18,30 @@ s32 level_sound_play_now(s32, s32, s32);
 extern s32 gui_element_set_flags(s32, s32, s32);
 
 /* localdecomp:start func_L39_00680578 */
-/* Stores offset at +0x58 of the widget (its horizontal scale, which the toggle row uses as the
-   value column offset). */
-void mp_toggle_row_set_value_offset(void *widget, f32 offset) {
-    *(f32 *)((u8 *)widget + 0x58) = offset;
+/*
+ * Stores offset of the widget (its horizontal scale, which the toggle row uses as the value column
+ * offset).
+ */
+void mp_toggle_row_set_value_offset(struct MpToggleRow *widget, f32 offset) {
+    widget->width = offset;
 }
 /* localdecomp:end func_L39_00680578 */
 
 /* localdecomp:start func_L39_00680580 */
-/* Stores on in the byte at +0x64 of the widget (the toggle row's on/off state) and returns the
-   old byte. */
-u8 mp_toggle_row_set_on(void *widget, u8 on) {
+/* Stores on in the byte of the widget (the toggle row's on/off state) and returns the old byte. */
+u8 mp_toggle_row_set_on(struct MpToggleRow *widget, u8 on) {
     u8 was_on;
 
-    was_on = *(u8 *)((u8 *)widget + 0x64);
-    *(u8 *)((u8 *)widget + 0x64) = on;
+    was_on = widget->is_on;
+    widget->is_on = on;
     return was_on;
 }
 /* localdecomp:end func_L39_00680580 */
 
 /* localdecomp:start func_L39_00680590 */
-/* Returns the byte at +0x64 of the widget (the toggle row's on/off state). */
-u8 mp_toggle_row_is_on(void *widget) {
-    return (*(u8 *)((u8 *)widget + 0x64));
+/* Returns the byte of the widget (the toggle row's on/off state). */
+u8 mp_toggle_row_is_on(struct MpToggleRow *widget) {
+    return (widget->is_on);
 }
 /* localdecomp:end func_L39_00680590 */
 
@@ -52,28 +49,12 @@ LINKER_REMNANT("asm/levels", func_L39_00680598);
 
 /* localdecomp:start func_L39_006805A0 */
 /*
- * mp_choice_row_init: Constructor of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40
- * option names of 0x50 bytes, the selected index at +0x1468, the previous index at +0x146C, the
- * count at +0x64, and three GUI elements at +0x1470, +0x1474 and +0x1478). Runs the base
- * constructor (`mp_menu_widget_init`), sets the vtable, copies up to 0x40 option names from the
- * item's list (each cut to 0x4F characters) and the starting index from the item's +0x50. The
- * three elements start at -1.
+ * Constructor of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of
+ * 0x50 bytes, the selected index, the previous index, the count, and three GUI elements).
  */
 typedef struct MpChoiceName {
     char name[0x50];
 } MpChoiceName;
-typedef struct MpChoiceRowWidget {
-    u8 pad[0x60];
-    void *vtable;
-    s32 count;
-    MpChoiceName options[0x40];
-    s32 selected;
-    s32 previous_selected;
-    s32 label_id;
-    s32 separator_id;
-    s32 option_text_id;
-    s32 value_offset_set;
-} MpChoiceRowWidget;
 typedef struct MpChoiceRowItem {
     u8 pad[0x48];
     s32 count;
@@ -82,10 +63,13 @@ typedef struct MpChoiceRowItem {
 } MpChoiceRowItem;
 
 extern u8 mp_choice_row_vtable[];
-extern void *mp_menu_widget_init(void *, void *);
 extern void mp_strncpy(void *, void *, s32);
 
-MpChoiceRowWidget *mp_choice_row_init(MpChoiceRowWidget *self, MpChoiceRowItem *item) {
+/*
+ * Initializes the widget from its item. Its GUI elements are made later. The three elements start
+ * at -1.
+ */
+struct MpChoiceRow *mp_choice_row_init(struct MpChoiceRow *self, MpChoiceRowItem *item) {
     s32 index;
     s32 option_count;
 
@@ -95,7 +79,7 @@ MpChoiceRowWidget *mp_choice_row_init(MpChoiceRowWidget *self, MpChoiceRowItem *
     self->count = option_count;
     self->label_id = -1;
     self->separator_id = -1;
-    self->option_text_id = -1;
+    self->value_id = -1;
     self->value_offset_set = 0;
     if (option_count > 0x40) {
         self->count = 0x40;
@@ -115,114 +99,103 @@ MpChoiceRowWidget *mp_choice_row_init(MpChoiceRowWidget *self, MpChoiceRowItem *
 
 /* localdecomp:start func_L39_00680688 */
 /*
- * Destructor of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of 0x50
- * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
- * three GUI elements at +0x1470, +0x1474 and +0x1478): sets the vtable and runs the base
- * destructor (`mp_widget_destroy`).
+ * Destructor of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of
+ * 0x50 bytes, the selected index, the previous index, the count, and three GUI elements): sets the
+ * vtable and runs the base destructor (`mp_widget_destroy`).
  */
-extern u8 mp_choice_row_vtable[];
-extern void mp_widget_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-void mp_choice_row_destroy(void *widget, s32 flags)
+void mp_choice_row_destroy(struct MpImageWidgetDestroyWidget *widget, s32 flags)
 {
-    *(void **)((u8 *)widget + 96) = mp_choice_row_vtable;
+    widget->unk_60 = mp_choice_row_vtable;
     mp_widget_destroy(widget, flags);
 }
 /* localdecomp:end func_L39_00680688 */
 
 /* localdecomp:start func_L39_006806B0 */
-/*
- * Class method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of 0x50
- * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
- * three GUI elements at +0x1470, +0x1474 and +0x1478): forwards `gui_l01_element_set_alignment` (the anchor)
- * with arg1 and arg2 to each of its three elements. Returns 1 if any call worked.
- */
 s32 gui_l01_element_set_alignment(s32, s32, s32);
 
-s32 mp_choice_row_set_anchor(void *self, s32 anchor_x, s32 anchor_y) {
+/*
+ * Sets the alignment of all texts of the widget. Returns 0 if it has none. Forwards
+ * `gui_l01_element_set_alignment` (the anchor) with arg1 and arg2 to each of its three elements.
+ */
+s32 mp_choice_row_set_anchor(struct MpChoiceRow *self, s32 anchor_x, s32 anchor_y) {
     s32 any;
 
     any = 0;
-    if ((*(s32 *)((u8 *)self + 0x1470)) != -1) {
-        any = gui_l01_element_set_alignment((*(s32 *)((u8 *)self + 0x1470)), anchor_x, anchor_y);
+    if ((self->label_id) != -1) {
+        any = gui_l01_element_set_alignment((self->label_id), anchor_x, anchor_y);
     }
-    if ((*(s32 *)((u8 *)self + 0x1474)) != -1) {
-        any |= gui_l01_element_set_alignment((*(s32 *)((u8 *)self + 0x1474)), anchor_x, anchor_y);
+    if ((self->separator_id) != -1) {
+        any |= gui_l01_element_set_alignment((self->separator_id), anchor_x, anchor_y);
     }
-    if ((*(s32 *)((u8 *)self + 0x1478)) != -1) {
-        any |= gui_l01_element_set_alignment((*(s32 *)((u8 *)self + 0x1478)), anchor_x, anchor_y);
+    if ((self->value_id) != -1) {
+        any |= gui_l01_element_set_alignment((self->value_id), anchor_x, anchor_y);
     }
     return any != 0;
 }
 /* localdecomp:end func_L39_006806B0 */
 
 /* localdecomp:start func_L39_00680748 */
-/*
- * Class method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of 0x50
- * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
- * three GUI elements at +0x1470, +0x1474 and +0x1478): sets the flags (mask arg1, value arg2)
- * on each element with gui_element_set_flags. Returns 1 if any worked.
- */
 s32 gui_element_set_flags(s32, s32, s32);
 
-s32 mp_choice_row_set_flags(void *self, s32 mask, s32 value) {
+/*
+ * Sets the flags of all texts of the widget. Returns 0 if it has none. Sets the flags (mask arg1,
+ * value arg2) on each element with gui_element_set_flags.
+ */
+s32 mp_choice_row_set_flags(struct MpChoiceRow *self, s32 mask, s32 value) {
     s32 any;
 
     any = 0;
-    if (*(s32 *)((u8 *)self + 0x1470) != -1) {
-        any = gui_element_set_flags(*(s32 *)((u8 *)self + 0x1470), mask, value);
+    if (self->label_id != -1) {
+        any = gui_element_set_flags(self->label_id, mask, value);
     }
-    if (*(s32 *)((u8 *)self + 0x1474) != -1) {
-        any |= gui_element_set_flags(*(s32 *)((u8 *)self + 0x1474), mask, value);
+    if (self->separator_id != -1) {
+        any |= gui_element_set_flags(self->separator_id, mask, value);
     }
-    if (*(s32 *)((u8 *)self + 0x1478) != -1) {
-        any |= gui_element_set_flags(*(s32 *)((u8 *)self + 0x1478), mask, value);
+    if (self->value_id != -1) {
+        any |= gui_element_set_flags(self->value_id, mask, value);
     }
     return any != 0;
 }
 /* localdecomp:end func_L39_00680748 */
 
 /* localdecomp:start func_L39_006807E0 */
-/*
- * Class method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of 0x50
- * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
- * three GUI elements at +0x1470, +0x1474 and +0x1478): forwards `gui_element_set_font` with arg1 to each
- * element. Returns 1 if any worked.
- */
 s32 gui_element_set_font(s32, s32);
 
-s32 mp_choice_row_set_all_elements_s32(void *self, s32 value) {
+/*
+ * Sets the font of all texts of the widget. Returns 0 if it has none. Forwards
+ * `gui_element_set_font` with arg1 to each element.
+ */
+s32 mp_choice_row_set_all_elements_s32(struct MpChoiceRow *self, s32 value) {
     s32 any = 0;
 
-    if (*(s32 *)((u8 *)self + 0x1470) != -1) {
-        any = gui_element_set_font(*(s32 *)((u8 *)self + 0x1470), value);
+    if (self->label_id != -1) {
+        any = gui_element_set_font(self->label_id, value);
     }
-    if (*(s32 *)((u8 *)self + 0x1474) != -1) {
-        any |= gui_element_set_font(*(s32 *)((u8 *)self + 0x1474), value);
+    if (self->separator_id != -1) {
+        any |= gui_element_set_font(self->separator_id, value);
     }
-    if (*(s32 *)((u8 *)self + 0x1478) != -1) {
-        any |= gui_element_set_font(*(s32 *)((u8 *)self + 0x1478), value);
+    if (self->value_id != -1) {
+        any |= gui_element_set_font(self->value_id, value);
     }
     return any != 0;
 }
 /* localdecomp:end func_L39_006807E0 */
 
 /* localdecomp:start func_L39_00680870 */
-/*
- * Class method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of 0x50
- * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
- * three GUI elements at +0x1470, +0x1474 and +0x1478): sets shrink-to-fit mode arg1 on the
- * third element (+0x1478), the option text, and the limits arg2 and arg3 when it is on. Returns
- * 1 if that worked.
- */
 s32 gui_text_set_shrink_to_fit(s32, s32);
 s32 gui_text_set_fit(s32, f32, f32);
 
-s32 mp_choice_row_set_shrink_to_fit(void *self, s32 enable, f32 limit_a, f32 limit_b) {
-    if (*(s32 *)((u8 *)self + 0x1478) != -1 && gui_text_set_shrink_to_fit(*(s32 *)((u8 *)self + 0x1478), enable)) {
+/*
+ * Turns shrinking to fit on or off and sets its two limits. Returns 0 if there is no text. Sets
+ * shrink-to-fit mode arg1 on the third element, the option text, and the limits arg2 and arg3 when
+ * it is on.
+ */
+s32 mp_choice_row_set_shrink_to_fit(struct MpChoiceRow *self, s32 enable, f32 limit_a, f32 limit_b) {
+    if (self->value_id != -1 && gui_text_set_shrink_to_fit(self->value_id, enable)) {
         if (enable != 0) {
-            gui_text_set_fit(*(s32 *)((u8 *)self + 0x1478), limit_a, limit_b);
+            gui_text_set_fit(self->value_id, limit_a, limit_b);
         }
         return 1;
     }
@@ -231,27 +204,25 @@ s32 mp_choice_row_set_shrink_to_fit(void *self, s32 enable, f32 limit_a, f32 lim
 /* localdecomp:end func_L39_00680870 */
 
 /* localdecomp:start func_L39_006808F0 */
-/*
- * Class method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of 0x50
- * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
- * three GUI elements at +0x1470, +0x1474 and +0x1478): sets the size (fparg0, fparg1) on each
- * element with gui_element_set_size. Returns 1 if any worked.
- */
 s32 gui_element_set_size(s32, f32, f32);
 
-s32 mp_choice_row_set_size(void *self, f32 width, f32 height) {
+/*
+ * Sets the size of all texts of the widget. Returns 0 if it has none. Sets the size (fparg0,
+ * fparg1) on each element with gui_element_set_size.
+ */
+s32 mp_choice_row_set_size(struct MpChoiceRow *self, f32 width, f32 height) {
     s32 any = 0;
     s32 element;
 
-    element = *(s32 *)((u8 *)self + 0x1470);
+    element = self->label_id;
     if (element != -1) {
         any = gui_element_set_size(element, width, height);
     }
-    element = *(s32 *)((u8 *)self + 0x1474);
+    element = self->separator_id;
     if (element != -1) {
         any |= gui_element_set_size(element, width, height);
     }
-    element = *(s32 *)((u8 *)self + 0x1478);
+    element = self->value_id;
     if (element != -1) {
         any |= gui_element_set_size(element, width, height);
     }
@@ -261,38 +232,39 @@ s32 mp_choice_row_set_size(void *self, f32 width, f32 height) {
 
 /* localdecomp:start func_L39_00680988 */
 /*
- * mp_choice_row_input: Input method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40
- * option names of 0x50 bytes, the selected index at +0x1468, the previous index at +0x146C, the
- * count at +0x64, and three GUI elements at +0x1470, +0x1474 and +0x1478). Event 3 steps the
- * selection back (wrapping from the first to the last) and events 4 and 7 step it forward
- * (wrapping from the last to the first). The old index goes to +0x146C, the changed flag at
- * +0xC is set and sound 3 plays (`level_sound_play_now`). Returns 1 when the event was used, else 0.
+ * Input method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of
+ * 0x50 bytes, the selected index, the previous index, the count, and three GUI elements).
  */
 s32 level_sound_play_now(s32, s32, s32);
 
-s32 mp_choice_row_input(void *self, s32 event) {
+/*
+ * Input of a choice: goes to the next or the last option and around at the ends. Returns 1 if
+ * used. Event 3 steps the selection back (wrapping from the first to the last) and events 4 and 7
+ * step it forward (wrapping from the last to the first).
+ */
+s32 mp_choice_row_input(struct MpChoiceRow *self, s32 event) {
     s32 selected;
     s32 new_index;
 
-    selected = *(s32 *)((u8 *)self + 0x1468);
-    *(s32 *)((u8 *)self + 0x146C) = selected;
+    selected = self->selected;
+    self->previous_selected = selected;
     if (event == 3) {
-        *(u8 *)((u8 *)self + 0xC) = 1;
+        self->changed = 1;
         if (selected > 0) {
             new_index = selected - 1;
         } else {
-            new_index = *(s32 *)((u8 *)self + 0x64) - 1;
+            new_index = self->count - 1;
         }
-        *(s32 *)((u8 *)self + 0x1468) = new_index;
+        self->selected = new_index;
     } else if (event == 4 || event == 7) {
         s32 has_next;
 
-        has_next = selected < *(s32 *)((u8 *)self + 0x64) - 1;
-        *(u8 *)((u8 *)self + 0xC) = 1;
+        has_next = selected < self->count - 1;
+        self->changed = 1;
         if (has_next) {
-            *(s32 *)((u8 *)self + 0x1468) = selected + 1;
+            self->selected = selected + 1;
         } else {
-            *(s32 *)((u8 *)self + 0x1468) = 0;
+            self->selected = 0;
         }
     } else {
         return 0;
@@ -304,25 +276,21 @@ s32 mp_choice_row_input(void *self, s32 event) {
 
 /* localdecomp:start func_L39_00680A20 */
 /*
- * mp_choice_row_set_options: Replaces the options of the choice row class (vtable
- * `mp_choice_row_vtable`: up to 0x40 option names of 0x50 bytes, the selected index at +0x1468, the
- * previous index at +0x146C, the count at +0x64, and three GUI elements at +0x1470, +0x1474 and
- * +0x1478) with count names (at most 0x40, each cut to 0x4F characters) from the array src,
- * selects the first (or none, -1, for an empty list) and returns the count.
+ * Replaces the options of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option
+ * names of 0x50 bytes, the selected index, the previous index, the count, and three GUI elements)
+ * with count names (at most 0x40, each cut to 0x4F characters) from the array src, selects the
+ * first (or none, -1, for an empty list) and returns the count.
  */
-typedef struct E_00680A20 {
-    char name[0x50];
-} E_00680A20;
 typedef struct S_00680A20 {
     u8 pad[0x64];
     s32 count;
-    E_00680A20 options[0x40];
+    MpChoiceName options[0x40];
     s32 selected;
     s32 previous_selected;
 } S_00680A20;
 
-extern void mp_strncpy(void *, void *, s32);
 
+/* Sets the names of the options, at most 0x40 of them. */
 s32 mp_choice_row_set_options(S_00680A20 *self, s32 count, void **names) {
     s32 index;
 
@@ -349,14 +317,11 @@ s32 mp_choice_row_set_options(S_00680A20 *self, s32 count, void **names) {
 /* localdecomp:end func_L39_00680A20 */
 
 /* localdecomp:start func_L39_00680AF0 */
-/* Class method of the choice row class (vtable `mp_choice_row_vtable`: up to 0x40 option names of 0x50
-   bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
-   three GUI elements at +0x1470, +0x1474 and +0x1478): selects option index when it is in range
-   and sets the previous index to the selected one. */
-void mp_choice_row_set_selected(void *self, s32 index) {
-    if ((index >= 0) && (index < (*(s32 *)((u8 *)self + 0x64)))) {
-        *(s32 *)((u8 *)self + 0x1468) = index;
+/* Selects option index when it is in range and sets the previous index to the selected one. */
+void mp_choice_row_set_selected(struct MpChoiceRow *self, s32 index) {
+    if ((index >= 0) && (index < (self->count))) {
+        self->selected = index;
     }
-    *(s32 *)((u8 *)self + 0x146C) = (s32) (*(s32 *)((u8 *)self + 0x1468));
+    self->previous_selected = (s32) (self->selected);
 }
 /* localdecomp:end func_L39_00680AF0 */

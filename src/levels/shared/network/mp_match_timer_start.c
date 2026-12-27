@@ -5,24 +5,29 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/mp_match_timer_start.h"
+#include "structs/ui_types.h"
 
 /* declared by functions of L39_005E20A8.c, which this file was cut from */
 extern s32 *mp_local_player_count;
 
 /* localdecomp:start func_L39_005E2140 */
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } MpTimerGuiManager;
-typedef struct { u8 pad0[8]; void **f8; u8 padC[0x14]; f32 f20; f32 f24; } MpTimerGuiElement;
+typedef struct {
+    /* 0x00 */ u8 pad0[8];
+    /* 0x08 */ void **unk_08;
+    /* 0x0C */ u8 padC[0x14];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+} MpTimerGuiElement;
 extern u8 mp_match_timer_open;
 extern s32 D_001DA620_sda;
-extern s32 *mp_local_player_count;
 extern u8 mp_match_timer_no_pad[];
-extern MpTimerGuiManager mp_gui_manager;
+extern CardScreenRecheckGuiManager mp_gui_manager;
 extern void func_L01_004D2110_005E2140(s32);
 extern void gui_container_create(s32);
 extern s32 gui_create_model(s32);
 extern s32 gui_create_sprite(s32);
 extern void gui_create_text(s32);
-extern s32 func_00392A18(void);
+extern s32 hud_gui_movie_block_get(void);
 extern s32 mp_gui_element_call_s32x2(s32, s32, s32);
 extern void gui_element_set_position(s32, f32, f32);
 extern void gui_element_set_size(s32, f32, f32);
@@ -59,10 +64,10 @@ void mp_match_timer_start(s32 screen) {
     gui_create_sprite(0x40008);
     gui_create_sprite(0x4000A);
     gui_create_text(0x4000B);
-    mp_gui_element_call_s32x2(0x40003, func_00392A18(), 0xC);
-    mp_gui_element_call_s32x2(0x40004, func_00392A18(), 0xC);
-    mp_gui_element_call_s32x2(0x40001, func_00392A18(), 0x6A);
-    mp_gui_element_call_s32x2(0x40002, func_00392A18(), 0x6B);
+    mp_gui_element_call_s32x2(0x40003, hud_gui_movie_block_get(), 0xC);
+    mp_gui_element_call_s32x2(0x40004, hud_gui_movie_block_get(), 0xC);
+    mp_gui_element_call_s32x2(0x40001, hud_gui_movie_block_get(), 0x6A);
+    mp_gui_element_call_s32x2(0x40002, hud_gui_movie_block_get(), 0x6B);
     gui_element_set_position(0x40003, 0.26f, 0.841f);
     gui_element_set_position(0x40004, 0.042f, 0.841f);
     gui_element_set_position(0x40009, 0.153f, 0.874f);
@@ -110,18 +115,18 @@ void mp_match_timer_start(s32 screen) {
     gui_element_set_colour(0x4000B, 0x8066CCFF);
     gui_element_set_text(0x4000B, mp_match_timer_no_pad);
     gui_l01_element_set_alignment(0x4000B, 2, 3);
-    if (mp_gui_manager.f4 != 0) {
+    if (mp_gui_manager.unk_04 != 0) {
         manager = &mp_gui_manager;
     } else {
         manager = gui_manager_init(&mp_gui_manager);
     }
     element = (MpTimerGuiElement *)gui_page_find_element(gui_manager_current_page(manager), 0x4000B);
-    if ((element == 0) || (((s32 (*)(void *, s32))element->f8[4])(element, D_001DA620_sda) == 0)) {
+    if ((element == 0) || (((s32 (*)(void *, s32))element->unk_08[4])(element, D_001DA620_sda) == 0)) {
         element = 0;
     }
     gui_element_set_flags_front(element, 0x40, 1);
-    element->f20 = 0.005f;
-    element->f24 = 0.005f;
+    element->unk_20 = 0.005f;
+    element->unk_24 = 0.005f;
     gui_container_add(0x40000, 0x40009);
     gui_container_add(0x40000, 0x40003);
     gui_container_add(0x40000, 0x40004);
@@ -144,10 +149,8 @@ __asm__(".extern D_001D82B0_sda, 4");
 __asm__(".extern D_001D82B4_sda, 1");
 extern s32 mp_match_timer_frames;
 extern u8 mp_match_timer_expired;
-extern s32 *mp_local_player_count;
 extern s32 net_time[];
 extern s32 mp_score_table[];
-extern u8 mp_match_timer_no_pad[];
 extern u8 mp_match_timer_format[];
 extern u8 mp_match_timer_zero_pad[];
 extern u8 mp_match_timer_text[] __attribute__((section(".sdata")));
@@ -155,7 +158,6 @@ extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 hud_gauges_screen(s32);
 extern s32 gui_screen_get_state_mp(s32);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
-extern void gui_element_set_text(s32, void *);
 
 /* Update callback of the match timer HUD: shows the parts that suit the player count while
    frames remain, and writes the time left in the match as minutes and seconds. */

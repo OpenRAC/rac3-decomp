@@ -4,18 +4,16 @@
 
 #undef gui_container_class_id_003E9470
 #define gui_container_class_id_003E9470 D_001D9700_003E9470
-#undef gui_outline_class_id_003E9470
-#define gui_outline_class_id_003E9470 D_001D9730_003E9470
+#undef gui_outline_class_id
+#define gui_outline_class_id D_001D9730_003E9470
 #undef gui_sprite_class_id_003E9470
 #define gui_sprite_class_id_003E9470 D_001D9760_003E9470
 #undef gui_text_class_id_003E9470
 #define gui_text_class_id_003E9470 D_001D9790_003E9470
 #undef gui_text_box_class_id_003E9470
 #define gui_text_box_class_id_003E9470 D_001D97C0_003E9470
-#undef gui_model_class_id_003E9470
-#define gui_model_class_id_003E9470 D_001D97F0_003E9470
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef gui_model_class_id
+#define gui_model_class_id D_001D97F0_003E9470
 #undef gui_manager_003E74A8
 #define gui_manager_003E74A8 D_001DA938_003E74A8
 #undef gui_manager_003E7590

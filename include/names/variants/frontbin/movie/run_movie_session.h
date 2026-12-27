@@ -2,10 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_RUN_MOVIE_SESSION_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_RUN_MOVIE_SESSION_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003A7A18
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003A7A18
 #undef popup_queue_003A8B10
 #define popup_queue_003A8B10 D_00227400_003A8B10
 #undef game_vsync_callback

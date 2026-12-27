@@ -3,29 +3,30 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/crypto/asn1_type_clear.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/crypto_types.h"
 
-typedef struct {
-    unsigned long *f0;
-    s32 f4;
-} BitSet_004FCA98;
 
 /* localdecomp:start func_L39_004FB668 */
 typedef struct {
-    s32 f0;
-    void *f4;
+    s32 state;
+    void *unk_04;
 } Asn1Type;
 
 extern void ASN1_OBJECT_free(void *);
 extern void ASN1_STRING_free(void *);
 
-/* asn1_type_clear: Frees the content of an ASN1_TYPE according to its type (an OBJECT or a string type) and resets it to type 0 with no value. A null pointer or an empty value is ignored.
- * Parameter p is the value. */
+/*
+ * Frees the content of an ASN1_TYPE according to its type (an OBJECT or a string type) and resets
+ * it to type 0 with no value. A null pointer or an empty value is ignored. Parameter p is the
+ * value.
+ */
 void asn1_type_clear(Asn1Type *atype) {
-    void *value;
+    struct ASN1OBJECTFreeValue *value;
     if (atype != 0) {
-        value = atype->f4;
+        value = atype->unk_04;
         if (value != 0) {
-            switch (atype->f0) {
+            switch (atype->state) {
             case 6:
                 ASN1_OBJECT_free(value);
                 break;
@@ -34,11 +35,11 @@ void asn1_type_clear(Asn1Type *atype) {
             case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C:
             case 0x1E:
             case 0x102:
-                ASN1_STRING_free(atype->f4);
+                ASN1_STRING_free(atype->unk_04);
                 break;
             }
-            atype->f0 = 0;
-            atype->f4 = 0;
+            atype->state = 0;
+            atype->unk_04 = 0;
         }
     }
 }
@@ -66,10 +67,13 @@ extern s32 EVP_VerifyFinal(void *ctx, unsigned char *sig, s32 siglen, void *pkey
 extern void CRYPTO_free(void *p);
 extern void evp_md_ctx_free(void *ctx);
 
-/* ASN1_verify */
-/* ASN1_verify: Checks a signature over a structure: re-encodes data with i2d, hashes it with the digest named by the algorithm, then verifies the signature with the public key.
- * Parameters: i2d the encoder, a the signature algorithm, signature the signature bit string, data the signed structure, pkey the public key.
- * Returns 1 when valid, 0 when the signature is wrong, -1 on another error (reasons 0x8D unknown digest, 0x21 out of memory, 0x806 bad signature). */
+/*
+ * Checks a signature over a structure: re-encodes data with i2d, hashes it with the digest named
+ * by the algorithm, then verifies the signature with the public key. Parameters: i2d the encoder,
+ * a the signature algorithm, signature the signature bit string, data the signed structure, pkey
+ * the public key. Returns 1 when valid, 0 when the signature is wrong, -1 on another error
+ * (reasons 0x8D unknown digest, 0x21 out of memory, 0x806 bad signature).
+ */
 s32 ASN1_verify(s32 (*i2d)(void *, unsigned char **), X509Algorithm *a, Asn1String *signature,
                       void *data, void *pkey) {
     void *md_ctx = 0;
@@ -125,15 +129,17 @@ typedef struct {
 struct Bio {
     BioMethod *method;
     long (*callback)(Bio *, s32, const char *, s32, long, long);
-    s32 f8;
+    s32 unk_08;
     s32 init;
 };
 
 
 /* OpenSSL BIO_gets */
-/* BIO_gets: Reads one line from a BIO through its gets method, calling the BIO callback before (operation 5) and after (0x85).
- * Parameters: b the BIO, buf the buffer, size its size.
- * Returns the byte count, or -2 when the BIO has no gets method or is not initialised (reasons 0x6F, 0x6E). */
+/*
+ * Reads one line from a BIO through its gets method, calling the BIO callback before (operation 5)
+ * and after (0x85). Parameters: b the BIO, buf the buffer, size its size. Returns the byte count,
+ * or -2 when the BIO has no gets method or is not initialised (reasons 0x6F, 0x6E).
+ */
 s32 BIO_gets(Bio *bio, char *buf, s32 size) {
     long (*cb)(Bio *, s32, const char *, s32, long, long);
     s32 ret;
@@ -143,7 +149,7 @@ s32 BIO_gets(Bio *bio, char *buf, s32 size) {
         return -2;
     }
     cb = bio->callback;
-    if (cb != 0 && (ret = (s32)cb(bio, 5, buf, size, 0, 1)) <= 0) {
+    if (cb != 0 && (ret = cb(bio, 5, buf, size, 0, 1)) <= 0) {
         return ret;
     }
     if (!bio->init) {
@@ -152,21 +158,26 @@ s32 BIO_gets(Bio *bio, char *buf, s32 size) {
     }
     ret = bio->method->bgets(bio, buf, size);
     if (cb != 0) {
-        ret = (s32)cb(bio, 0x85, buf, size, 0, (long)ret);
+        ret = cb(bio, 0x85, buf, size, 0, ret);
     }
     return ret;
 }
 /* localdecomp:end func_L39_004FB898 */
 
 /* localdecomp:start func_L39_004FB9A0 */
-typedef struct { u8 pad0[0xC]; s32 neg; } S_004FB9A0;
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 neg;
+} S_004FB9A0;
 extern s32 BN_ucmp(S_004FB9A0 *, S_004FB9A0 *);
 extern s32 BN_usub(S_004FB9A0 *, S_004FB9A0 *, S_004FB9A0 *);
 extern s32 BN_uadd(S_004FB9A0 *, S_004FB9A0 *, S_004FB9A0 *);
 
-/* BN_add: from OpenSSL. Adds two signed big numbers: result = lhs + rhs. When the signs differ
-   it subtracts the smaller magnitude from the larger and takes the sign of the larger. Returns
-   1, or 0 when the result cannot grow. */
+/*
+ * From OpenSSL. Adds two signed big numbers: result = lhs + rhs. When the signs differ it
+ * subtracts the smaller magnitude from the larger and takes the sign of the larger. Returns 1, or
+ * 0 when the result cannot grow.
+ */
 s32 BN_add(S_004FB9A0 *result, S_004FB9A0 *lhs, S_004FB9A0 *rhs) {
     S_004FB9A0 *tmp;
 
@@ -208,8 +219,10 @@ typedef struct
 } BN_004FBA78;
 extern BN_004FBA78 *bn_expand_004FBA78(BN_004FBA78 *a, s32 words);
 extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned long *bp, s32 n);
-/* BN_uadd: from OpenSSL. Adds the magnitudes of two big numbers, result = |lhs| + |rhs|, with
-   carry propagation and ignoring signs. Returns 1, or 0 when the result cannot grow. */
+/*
+ * From OpenSSL. Adds the magnitudes of two big numbers, result = |lhs| + |rhs|, with carry
+ * propagation and ignoring signs. Returns 1, or 0 when the result cannot grow.
+ */
 s32 BN_uadd(S_004FB9A0 *result_arg, S_004FB9A0 *lhs_arg, S_004FB9A0 *rhs_arg)
 {
   BN_004FBA78 *result = (BN_004FBA78 *) result_arg;
@@ -281,22 +294,18 @@ s32 BN_uadd(S_004FB9A0 *result_arg, S_004FB9A0 *lhs_arg, S_004FB9A0 *rhs_arg)
 /* localdecomp:end func_L39_004FBA78 */
 
 /* localdecomp:start func_L39_004FBBE8 */
-typedef struct {
-    unsigned long *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-} BN_004FBBE8;
-extern BN_004FBBE8 *bn_expand(BN_004FBBE8 *, s32);
-extern void bn_fix_top(BN_004FBBE8 *);
+extern BN_004FBA78 *bn_expand(BN_004FBA78 *, s32);
+extern void bn_fix_top(BN_004FBA78 *);
 
-/* BN_usub: from OpenSSL. Subtracts magnitudes, result = |minuend| - |subtrahend|, where
-   |minuend| must be at least |subtrahend|. The borrow propagates through the longer operand.
-   Returns 1 on success, 0 on failure. */
+/*
+ * From OpenSSL. Subtracts magnitudes, result = |minuend| - |subtrahend|, where |minuend| must be
+ * at least |subtrahend|. The borrow propagates through the longer operand. Returns 1 on success, 0
+ * on failure.
+ */
 s32 BN_usub(S_004FB9A0 *result_arg, S_004FB9A0 *minuend_arg, S_004FB9A0 *subtrahend_arg) {
-    BN_004FBBE8 *result = (BN_004FBBE8 *)result_arg;
-    BN_004FBBE8 *minuend = (BN_004FBBE8 *)minuend_arg;
-    BN_004FBBE8 *subtrahend = (BN_004FBBE8 *)subtrahend_arg;
+    BN_004FBA78 *result = (BN_004FBA78 *)result_arg;
+    BN_004FBA78 *minuend = (BN_004FBA78 *)minuend_arg;
+    BN_004FBA78 *subtrahend = (BN_004FBA78 *)subtrahend_arg;
     s32 minuend_len, subtrahend_len;
     register unsigned long minuend_word, subtrahend_word, *minuend_words, *subtrahend_words, *result_words;
     s32 i, borrow;
@@ -355,21 +364,16 @@ s32 BN_usub(S_004FB9A0 *result_arg, S_004FB9A0 *minuend_arg, S_004FB9A0 *subtrah
 /* localdecomp:end func_L39_004FBBE8 */
 
 /* localdecomp:start func_L39_004FBDA0 */
-typedef struct {
-    unsigned long *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} BN_004FBDA0;
 
-/* BN_sub: from OpenSSL. Subtracts signed big numbers: result = lhs - rhs. Mixed signs are added
-   as magnitudes; equal signs take the larger magnitude minus the smaller and set the sign.
-   Returns 1 on success, 0 on failure. */
-s32 BN_sub(BN_004FBDA0 *result, BN_004FBDA0 *lhs, BN_004FBDA0 *rhs) {
+/*
+ * From OpenSSL. Subtracts signed big numbers: result = lhs - rhs. Mixed signs are added as
+ * magnitudes; equal signs take the larger magnitude minus the smaller and set the sign. Returns 1
+ * on success, 0 on failure.
+ */
+s32 BN_sub(Asn1TypeClearBigNum *result, Asn1TypeClearBigNum *lhs, Asn1TypeClearBigNum *rhs) {
     s32 max;
     s32 add_magnitudes = 0, result_neg = 0;
-    BN_004FBDA0 *tmp;
+    Asn1TypeClearBigNum *tmp;
 
     if (lhs->neg) {
         if (rhs->neg) {
@@ -392,7 +396,7 @@ s32 BN_sub(BN_004FBDA0 *result, BN_004FBDA0 *lhs, BN_004FBDA0 *rhs) {
         return 1;
     }
     max = (lhs->top > rhs->top) ? lhs->top : rhs->top;
-    if (((max <= result->dmax) ? result : (BN_004FBDA0 *)bn_expand((BN_004FBBE8 *)result, max)) == 0) return 0;
+    if (((max <= result->dmax) ? result : (Asn1TypeClearBigNum *)bn_expand((BN_004FBA78 *)result, max)) == 0) return 0;
     if (BN_ucmp((S_004FB9A0 *)lhs, (S_004FB9A0 *)rhs) < 0) {
         if (!BN_usub((S_004FB9A0 *)result, (S_004FB9A0 *)rhs, (S_004FB9A0 *)lhs)) return 0;
         result->neg = 1;
@@ -408,39 +412,35 @@ s32 BN_sub(BN_004FBDA0 *result, BN_004FBDA0 *lhs, BN_004FBDA0 *rhs) {
 typedef struct BN_004FBED8 BN_004FBED8;
 extern s32 BN_div(BN_004FBED8 *, BN_004FBED8 *, const BN_004FBED8 *, const BN_004FBED8 *, void *);
 
-/* BN_mod: Remainder of a big number division: rem = m mod d. Calls BN_div with no quotient.
- * Parameters: rem the result, m the dividend, d the divisor, ctx the temporary pool. Returns what BN_div returns (1 or 0). */
+/*
+ * Remainder of a big number division: rem = m mod d. Calls BN_div with no quotient. Parameters:
+ * rem the result, m the dividend, d the divisor, ctx the temporary pool. Returns what BN_div
+ * returns (1 or 0).
+ */
 s32 BN_mod(BN_004FBED8 *rem, const BN_004FBED8 *m, const BN_004FBED8 *d, void *ctx) {
     return BN_div(0, rem, m, d, ctx);
 }
 /* localdecomp:end func_L39_004FBED8 */
 
 /* localdecomp:start func_L39_004FBF10 */
-typedef struct {
-    unsigned long *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} BigNum;
 
-typedef struct {
-    s32 tos;
-    BigNum bn[16];
-} BigNumCtx;
 
-extern BigNum *BN_new(void);
-extern s32 BN_set_word(BigNum *, s32);
-extern s32 BN_copy(BigNum *, BigNum *);
-extern s32 BN_mul(BigNum *, BigNum *, BigNum *, BigNumCtx *);
+extern Asn1TypeClearBigNum *BN_new(void);
+extern s32 BN_set_word(Asn1TypeClearBigNum *, s32);
+extern s32 BN_copy(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *);
+extern s32 BN_mul(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *, Asn1TypeClearBigNum *, BigNumCtx *);
 extern void BN_free(void *);
 
 /* OpenSSL BN_mod_inverse (0.9.5 style, BN_CTX with an inline bn[] array) */
-/* BN_mod_inverse: Modular inverse by the extended Euclidean algorithm: finds r with a * r = 1 (mod n). It tracks the sign of the cofactor and adds n at the end when it is negative. Fails (0) when a and n are not coprime.
- * Parameters: in an optional result, a the number, n the modulus, ctx the temporaries. Returns the result, or 0. */
-BigNum *BN_mod_inverse(BigNum *result_in, BigNum *a, BigNum *n, BigNumCtx *ctx) {
-    BigNum *rem_a, *rem_b, *coef_x, *coef_y, *rem_m, *quot, *r = 0;
-    BigNum *tmp, *ret = 0;
+/*
+ * Modular inverse by the extended Euclidean algorithm: finds r with a * r = 1 (mod n). It tracks
+ * the sign of the cofactor and adds n at the end when it is negative. Fails (0) when a and n are
+ * not coprime. Parameters: in an optional result, a the number, n the modulus, ctx the
+ * temporaries. Returns the result, or 0.
+ */
+Asn1TypeClearBigNum *BN_mod_inverse(Asn1TypeClearBigNum *result_in, Asn1TypeClearBigNum *a, Asn1TypeClearBigNum *n, BigNumCtx *ctx) {
+    Asn1TypeClearBigNum *rem_a, *rem_b, *coef_x, *coef_y, *rem_m, *quot, *r = 0;
+    Asn1TypeClearBigNum *tmp, *ret = 0;
     s32 sign;
 
     rem_a = &ctx->bn[ctx->tos];
@@ -476,7 +476,7 @@ BigNum *BN_mod_inverse(BigNum *result_in, BigNum *a, BigNum *n, BigNumCtx *ctx) 
         sign = -sign;
     }
     if (sign < 0) {
-        if (!BN_sub((void *)coef_y, (void *)n, (void *)coef_y)) goto err;
+        if (!BN_sub(coef_y, n, coef_y)) goto err;
     }
     if (rem_a->top == 1 && rem_a->d[0] == 1) {
         ret = BN_mod((void *)r, (void *)coef_y, (void *)n, ctx) ? r : 0;
@@ -491,14 +491,16 @@ err:
 /* localdecomp:start func_L39_004FC158 */
 extern s32 BN_num_bits_word(unsigned long);
 
-/* BN_num_bits: Number of significant bits of a big number: 64 bits for every full word below the top one, plus the bits of the top word. A zero number gives 0.
- * Parameter a0 is the big number. */
-s32 BN_num_bits(BitSet_004FCA98 *a) {
-    s32 top = a->f4;
+/*
+ * Number of significant bits of a big number: 64 bits for every full word below the top one, plus
+ * the bits of the top word. A zero number gives 0. Parameter a0 is the big number.
+ */
+s32 BN_num_bits(BitSet *a) {
+    s32 top = a->top;
     s32 r = 0;
     if (top != 0) {
         s32 bits = (top - 1) << 6;
-        r = bits + BN_num_bits_word(a->f0[top - 1]);
+        r = bits + BN_num_bits_word(a->unk_00[top - 1]);
     }
     return r;
 }
@@ -515,8 +517,11 @@ typedef struct {
 extern void mp_memset(void *, int, int);
 extern void CRYPTO_free(void *);
 
-/* BN_clear_free: Wipes a big number: zeroes its digit array and frees it unless the array is static (flag 2), then zeroes the structure and frees it when it was heap allocated (flag 1). A null pointer is ignored.
- * Parameter p is the big number. */
+/*
+ * Wipes a big number: zeroes its digit array and frees it unless the array is static (flag 2),
+ * then zeroes the structure and frees it when it was heap allocated (flag 1). A null pointer is
+ * ignored. Parameter p is the big number.
+ */
 void BN_clear_free(S_004FC1A0 *a)
 {
     unsigned int malloced;
@@ -535,36 +540,40 @@ void BN_clear_free(S_004FC1A0 *a)
 /* localdecomp:end func_L39_004FC1A0 */
 
 /* localdecomp:start func_L39_004FC228 */
-extern void CRYPTO_free(void *p);
 
 typedef struct S_004FC228 {
-    void *f0;
+    void *unk_00;
     char _p4[0xC];
-    s32 f10;
+    s32 unk_10;
 } S_004FC228;
 
-/* BN_free: Frees a big number without wiping it: the digit array (unless static, flag 2), marks it freed (flag 0x8000), then frees the structure if it was heap allocated (flag 1).
- * Parameter arg0 is the big number. */
+/*
+ * Frees a big number without wiping it: the digit array (unless static, flag 2), marks it freed
+ * (flag 0x8000), then frees the structure if it was heap allocated (flag 1). Parameter arg0 is the
+ * big number.
+ */
 void BN_free(void *a) {
-    S_004FC228 *bn = (S_004FC228 *)a;
+    S_004FC228 *bn = a;
 
     if (bn == 0) {
         return;
     }
-    if (bn->f0 != 0 && !(bn->f10 & 2)) {
-        CRYPTO_free(bn->f0);
+    if (bn->unk_00 != 0 && !(bn->unk_10 & 2)) {
+        CRYPTO_free(bn->unk_00);
     }
-    bn->f10 |= 0x8000;
-    if (bn->f10 & 1) {
+    bn->unk_10 |= 0x8000;
+    if (bn->unk_10 & 1) {
         CRYPTO_free(bn);
     }
 }
 /* localdecomp:end func_L39_004FC228 */
 
 /* localdecomp:start func_L39_004FC288 */
-/* bn_zero_extend: Raises a big number to at least n words: grows the array when it is too small and zeroes the new top words. The length (top) is left unchanged.
- * Parameters: a the big number, n the word count. */
-void bn_zero_extend(BN_004FBBE8 *a, s32 n) {
+/*
+ * Raises a big number to at least n words: grows the array when it is too small and zeroes the new
+ * top words. The length (top) is left unchanged. Parameters: a the big number, n the word count.
+ */
+void bn_zero_extend(BN_004FBA78 *a, s32 n) {
     s32 i;
     if (a->top < n) {
         if (a->dmax < n) {

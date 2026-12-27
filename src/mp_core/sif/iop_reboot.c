@@ -14,7 +14,7 @@ typedef struct {
     s32 argumentLength;
     s32 mode;
     char arguments[0x50];
-} __attribute__((aligned(16))) ResetPacket_124138;
+} __attribute__((aligned(16))) ResetPacket;
 
 typedef struct {
     void *source;
@@ -29,10 +29,12 @@ extern u32 func_00126670(s32);
 extern void func_00126660_0012C570(s32, s32);
 extern s32 func_00126620_0012C570(SifDmaTransfer *, s32);
 extern void func_001293E0();
-extern ResetPacket_124138 mp_iop_reset_packet;
+extern ResetPacket mp_iop_reset_packet;
 
-/* sif_request_iop_reset: Stop SIF DMA, build reset command 0x80000003 with arguments and mode
- * and submit it to the IOP. Return one if queued or zero on failure. */
+/*
+ * Stop SIF DMA, build reset command 0x80000003 with arguments and mode and submit it to the IOP.
+ * Return one if queued or zero on failure.
+ */
 s32 sif_request_iop_reset(const char *arguments, s32 mode) {
     SifDmaTransfer transfer;
     u32 destination;
@@ -69,9 +71,7 @@ s32 sif_request_iop_reset(const char *arguments, s32 mode) {
 /* localdecomp:end sif_request_iop_reset */
 
 /* localdecomp:start sif_reset_pending */
-extern u32 func_00126670(s32);
-/* sif_reset_pending: Return one if bit 16 of SIF register 4 is set after a reset request,
- * zero otherwise. */
+/* Return one if bit 16 of SIF register 4 is set after a reset request, zero otherwise. */
 s32 sif_reset_pending(void) {
     u32 flags = func_00126670(4) & 0x10000;
     return flags != 0;
@@ -79,11 +79,11 @@ s32 sif_reset_pending(void) {
 /* localdecomp:end sif_reset_pending */
 
 /* localdecomp:start sce_sif_sync_iop */
-extern u32 func_00126670(s32);
 extern void console_reset(void);
-extern void iop_notify_reset_events(s32, s32);
-/* sce_sif_sync_iop: Poll bit 18 of SIF register 4. Return zero until reboot completes, then
- * reset the console, restore both channels and return one. */
+/*
+ * Poll bit 18 of SIF register 4. Return zero until reboot completes, then reset the console,
+ * restore both channels and return one.
+ */
 s32 sce_sif_sync_iop(void) {
     if (func_00126670(4) & 0x40000) {
         console_reset();
@@ -98,8 +98,10 @@ s32 sce_sif_sync_iop(void) {
 /* localdecomp:start mp_sce_sif_reboot_iop */
 extern char mp_iop_reboot_prefix[];
 extern char mp_iop_path_error[];
-/* mp_sce_sif_reboot_iop: Prefix path with the reboot command and restart the IOP after RPC
- * shutdown. Return one if queued or zero if too long or submission fails. */
+/*
+ * Prefix path with the reboot command and restart the IOP after RPC shutdown. Return one if queued
+ * or zero if too long or submission fails.
+ */
 s32 mp_sce_sif_reboot_iop(char *path) {
     extern void func_00128BF0(char *, ...);
     extern void sce_sif_init_rpc(s32);

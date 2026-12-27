@@ -4,19 +4,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
+#include "pvars/vidcomic_4.h"
+#include "structs/moby.h"
+#include "structs/vidcomic_4_records.h"
+#include "structs/sound.h"
+#include "structs/gameplay_types.h"
 
-typedef struct FlameJetVars {
-    u8 pad00[4];
-    u8 f04[8];
-    f32 f0C;
-    f32 f10;
-    u8 pad14[0x28];
-    s32 f3C;
-} FlameJetVars;
-typedef struct S_003BED60_arg {
-    u8 pad00[0x68];
-    FlameJetVars *f68;
-} S_003BED60_arg;
 
 /* declared by functions of L32_003BE008.c, which this file was cut from */
 void flame_jet_warmup(void *);
@@ -88,54 +81,43 @@ __asm__(".extern D_L32_001DF244, 4");
 extern f32 flame_jet_fire_speed_z_max;
 __asm__(".extern D_L32_001DF248, 4");
 extern f32 flame_jet_fire_speed_z_min;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003BE960;
-typedef struct { u8 pad[0x14]; s32 flags; u8 pad2[0x18]; } FlameJetDamage;
-typedef struct {
-    f32 f00;
-    s32 f04;
-    s32 f08;
-    f32 f0C;
-    f32 f10;
-    u8 pad14[0x28];
-    s32 f3C;
-} FlameJetBurnVars;
 
 /* The burning state of the flame jet: plays its sound, damages along three upward lines, fills
    the column with fire particles, spins the base sprites and removes the moby when the timer
    ends. The column grows in height at the start. */
-void flame_jet_burn(u8 *moby) {
-    FlameJetBurnVars *pvars = *(FlameJetBurnVars **)(moby + 0x68);
+void flame_jet_burn(struct Moby *moby) {
+    struct FlameJetVars *pvars = moby->pvar;
     f32 scale;
     f32 height;
     s32 i;
-    V4_003BE960 from;
-    V4_003BE960 to;
+    vu0_v4 from;
+    vu0_v4 to;
     FlameJetDamage damage;
 
     if (moby_state_entered(moby) != 0) {
-        pvars->f04 = flame_jet_burn_frames;
-        if (pvars->f3C != -1) {
-            u8 *t = sound_slots_base + pvars->f3C * 0x80;
-            if (*(u8 **)(t + 0xDC) == moby && t[0xD0] != 0) {
-                sound_stop(pvars->f3C);
+        pvars->timer = flame_jet_burn_frames;
+        if (pvars->slot != -1) {
+            struct SoundSlot *t = sound_slots_base + pvars->slot * 0x80;
+            if (t->owner == moby && t->state != 0) {
+                sound_stop(pvars->slot);
             }
         }
-        pvars->f3C = -1;
+        pvars->slot = -1;
         class_sound_play(0xC, 0, (s32)moby, 0x19D1);
     }
-    if (pvars->f04 >= flame_jet_burn_frames - flame_jet_flare_frames) {
+    if (pvars->timer >= flame_jet_burn_frames - flame_jet_flare_frames) {
         particle_emitter_update(flame_jet_ember_emitter, moby);
     }
-    if (flame_jet_burn_frames - flame_jet_flare_frames < pvars->f04) {
-        scale = cycle_phase_curve(1, 0, 4, (f32)(pvars->f04 - flame_jet_burn_frames + flame_jet_flare_frames),
+    if (flame_jet_burn_frames - flame_jet_flare_frames < pvars->timer) {
+        scale = cycle_phase_curve(1, 0, 4, (f32)(pvars->timer - flame_jet_burn_frames + flame_jet_flare_frames),
                                   (f32)(flame_jet_flare_frames + 1), 1.0f);
     } else {
         scale = 1.0f;
     }
     height = flame_jet_column_height * scale;
-    if (flame_jet_burn_frames - flame_jet_damage_frames < pvars->f04) {
+    if (flame_jet_burn_frames - flame_jet_damage_frames < pvars->timer) {
         for (i = 0; i < 3; i++) {
-            from = *(V4_003BE960 *)(moby + 0x10);
+            from = *(vu0_v4 *)&moby->position;
             from.x += flame_jet_column_half_width * (f32)(i - 1);
             to = from;
             to.z += height;
@@ -144,15 +126,15 @@ void flame_jet_burn(u8 *moby) {
             coll_line(&from, &to, 1, moby, &damage);
         }
     }
-    pvars->f00 += flame_jet_fire_rate;
-    while (pvars->f00 > 1.0f) {
+    pvars->unk_00 += flame_jet_fire_rate;
+    while (pvars->unk_00 > 1.0f) {
         f32 z;
         f32 w;
         f32 r;
         s32 n1, n2, c;
 
-        pvars->f00 -= 1.0f;
-        from = *(V4_003BE960 *)(moby + 0x10);
+        pvars->unk_00 -= 1.0f;
+        from = *(vu0_v4 *)&moby->position;
         z = rand_range(0.0f, height);
         from.z += z;
         if (height - flame_jet_column_half_width < z && flame_jet_column_half_width < z) {
@@ -174,9 +156,9 @@ void flame_jet_burn(u8 *moby) {
         r = rand_range(flame_jet_fire_size_min, flame_jet_fire_size_max);
         particle_spawn_flame(&from, &to, n1, c, n2, D_L32_001DF214, 0, 0, r, flame_jet_fire_end_size_scale * r, D_L32_001DF220);
     }
-    pvars->f0C = angle_add(pvars->f0C, flame_jet_base_spin_a);
-    pvars->f10 = angle_add(pvars->f10, flame_jet_base_spin_b);
-    if (timer_tick(&pvars->f04) != 0) {
+    pvars->angle = angle_add(pvars->angle, flame_jet_base_spin_a);
+    pvars->angle2 = angle_add(pvars->angle2, flame_jet_base_spin_b);
+    if (timer_tick(&pvars->timer) != 0) {
         moby_remove(moby);
     }
 }

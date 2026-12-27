@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_VIDEO_DEC_INPUT_COUNT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_VIDEO_DEC_INPUT_COUNT_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef movie_vo_buf_003B2B80
 #define movie_vo_buf_003B2B80 D_001DA088_003B2B80
 #undef movie_vo_buf_003B2BE8

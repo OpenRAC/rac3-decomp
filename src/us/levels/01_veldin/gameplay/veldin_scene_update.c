@@ -1,31 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_004241F0 (src/levels/01_veldin/L01_004241F0.c) */
 #include "vu0.h"
+#include "structs/globals_camera.h"
+#include "structs/gameplay_types.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L01_004214C0 */
-typedef int u128_t_4241F0 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x30];
-    s32 mode;
-    s32 timer;
-    u8 pad38[0xC];
-    s16 count;
-    u8 pad46[0x1A0 - 0x46];
-    u8 *mobys[3];
-} PlayingScene;
-typedef struct {
-    u8 pad0[0x2C];
-    s32 f2C;
-    u8 pad30[0x10];
-    f32 f40;
-    u8 pad44[4];
-    s32 f48;
-} SceneCameraShake;
-extern PlayingScene playing_scene_us;
-extern SceneCameraShake camera_transform_us;
+extern CutscenePlayback playing_scene_us;
+extern struct CameraTransform camera_transform_us;
 extern u8 *ship_part_mobys_l01_us[];
 extern s32 level_current_us;
 __asm__(".extern D_001D6AE0_sda_004214C0, 4");
@@ -34,56 +20,59 @@ extern f32 D_L01_001D6AE4_004214C0;
 extern f32 D_L01_001D6AE8_004214C0;
 extern u8 D_L01_001D66B0_004214C0[8];
 extern void cutscene_joint_scale_by_class(void);
-extern void func_003A04A0(u8 *, s32);
+extern void update_ship_moby_us(struct Moby *, s32);
 extern void func_003A26D0(void);
 extern void draw_callback_add(void *, void *);
-extern void moby_colour_pulse(u8 *, f32 *, s32, s32, f32);
+extern void moby_colour_pulse(struct Moby *, f32 *, s32, s32, f32);
 extern void moby_joint2_glow_draw(void);
 extern void draw_callback2_add(void *, void *);
 extern void scene_smoke_puff_update_us(void);
-extern s32 func_0037E208(s32, s32);
-extern s32 func_0037E1D8(s32);
-extern f32 func_0037E250(f32, f32);
-extern void func_00388BF0(void *, void *);
-extern void func_003886E8(void *, void *, f32);
+extern s32 rand_int_us(s32, s32);
+extern s32 rand_below_us(s32);
+extern f32 rand_range_us(f32, f32);
+extern void matrix_from_angles_us(void *, void *);
+extern void vec_scale_us(void *, void *, f32);
 extern u8 *galactic_ranger_shot_spawn(u8 *, void *, void *, s32, s32, s32, s32, f32, f32);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 func_L01_0032FE90_004214C0(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_fire_ranger_shot(void *);
 extern void scene_spawn_incoming(void *, void *);
-extern void func_L01_004210C0(void);
+extern void cutscene_seed_random_on_frame_1(void);
 extern void scene_explosion_spawn(void *, f32, f32, f32);
 
+/* Per-frame update of the playing scene: fixes up its mobys by class (flags, color pulses, draw
+   callbacks), then on level 1 runs timed effects for scene modes 0, 1 and 5: shots, explosions
+   with camera shake, smoke and incoming objects. */
 void veldin_scene_update_us(void) {
     s32 i;
-    u8 *m;
+    struct Moby *m;
     s32 t;
     s32 j;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < playing_scene_us.count; i++) {
-        m = playing_scene_us.mobys[i];
-        if (m != 0 && *(s16 *)(m + 0xAA) == 0xE29) {
-            *(u16 *)(m + 0x34) |= 0x800;
+    for (i = 0; i < playing_scene_us.actor_count; i++) {
+        m = playing_scene_us.actors[i];
+        if (m != 0 && m->oclass == 0xE29) {
+            m->mode_flags |= 0x800;
         }
-        if (*(s16 *)(m + 0xAA) == 0xD54) {
-            m[0x63] = 0;
+        if (m->oclass == 0xD54) {
+            m->metal_dist = 0;
             for (j = 0; ship_part_mobys_l01_us[j] != 0; j++) {
                 if (ship_part_mobys_l01_us[j][0x63] != 0) {
                     ship_part_mobys_l01_us[j][0x63] = 1;
                 }
             }
-            func_003A04A0(m, 0);
+            update_ship_moby_us(m, 0);
             draw_callback_add(func_003A26D0, m);
         }
         if (m == 0) {
             continue;
         }
-        t = *(s16 *)(m + 0xAA);
+        t = m->oclass;
         if (t == 0xFA0) {
-            if (*(u8 **)(m + 0x68) != 0) {
-                moby_colour_pulse(m, (f32 *)(*(u8 **)(m + 0x68) + 0xC), 0x80AAAAD2, 0x80396464, 0.061086528f);
+            if (m->pvar != 0) {
+                moby_colour_pulse(m, (f32 *)((u8 *)m->pvar + 0xC), 0x80AAAAD2, 0x80396464, 0.061086528f);
             }
         } else if (t == 0x1DEE || t == 0x19BC) {
             moby_colour_pulse(m, &D_001D6AE0_sda_004214C0, 0x80505080, 0x80404038, 0.031997703f);
@@ -96,7 +85,7 @@ void veldin_scene_update_us(void) {
         }
     }
     if (level_current_us == 1) {
-        switch (playing_scene_us.mode) {
+        switch (playing_scene_us.slot) {
         case 0: {
             vu0_v4 p = {402.0f, 177.0f, 90.0f};
             vu0_v4 r = {0.0f, 0.0f, 2.4434609f};
@@ -112,12 +101,12 @@ void veldin_scene_update_us(void) {
                 s32 k;
                 u8 *ptr;
 
-                if (func_0037E208(0, 20) == 0) {
+                if (rand_int_us(0, 20) == 0) {
                     s = p;
-                    r.y += func_0037E250(-0.1f, 0.1f);
-                    r.z += func_0037E250(-0.1f, 0.1f);
-                    func_00388BF0(mat, &r);
-                    s.z -= func_0037E250(0.0f, 5.0f);
+                    r.y += rand_range_us(-0.1f, 0.1f);
+                    r.z += rand_range_us(-0.1f, 0.1f);
+                    matrix_from_angles_us(mat, &r);
+                    s.z -= rand_range_us(0.0f, 5.0f);
                     u = mat[0];
                     ptr = galactic_ranger_shot_spawn(0, &s, &u, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
                     if (ptr != 0) {
@@ -125,10 +114,10 @@ void veldin_scene_update_us(void) {
                     }
                 }
                 for (k = 0; k < 3; k++) {
-                    if (playing_scene_us.timer == tbl[k]) {
-                        camera_transform_us.f40 = func_0037E250(0.1f, 0.2f);
-                        camera_transform_us.f48 = 20;
-                        camera_transform_us.f2C = 0;
+                    if (playing_scene_us.frame == tbl[k]) {
+                        camera_transform_us.unk_40 = rand_range_us(0.1f, 0.2f);
+                        camera_transform_us.unk_48 = 20;
+                        camera_transform_us.timer_2C = 0;
                         ptr = (u8 *)func_L01_0032FE90_004214C0(&q, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
                                                       1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF,
                                                       0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
@@ -150,46 +139,46 @@ void veldin_scene_update_us(void) {
             s32 k;
 
             for (k = 0; k < 12; k++) {
-                if (arr1[k] == playing_scene_us.timer) {
-                    moby_fire_ranger_shot(playing_scene_us.mobys[2]);
+                if (arr1[k] == playing_scene_us.frame) {
+                    moby_fire_ranger_shot(playing_scene_us.actors[2]);
                 }
             }
             for (k = 0; k < 10; k++) {
-                if (arr2[k] == playing_scene_us.timer) {
-                    moby_fire_ranger_shot(playing_scene_us.mobys[1]);
+                if (arr2[k] == playing_scene_us.frame) {
+                    moby_fire_ranger_shot(playing_scene_us.actors[1]);
                 }
             }
-            if (playing_scene_us.timer == 0x5AA) {
-                u8 *h = playing_scene_us.mobys[1];
+            if (playing_scene_us.frame == 0x5AA) {
+                u8 *h = playing_scene_us.actors[1];
 
                 vec_add_ab(&d, h + 0x10, h + 0x10);
-                func_003886E8(&d, &d, 0.5f);
+                vec_scale_us(&d, &d, 0.5f);
                 d.z += 0.1f;
-                camera_transform_us.f40 = func_0037E250(0.1f, 0.2f);
-                camera_transform_us.f48 = 20;
-                camera_transform_us.f2C = 0;
+                camera_transform_us.unk_40 = rand_range_us(0.1f, 0.2f);
+                camera_transform_us.unk_48 = 20;
+                camera_transform_us.timer_2C = 0;
                 func_L01_0032FE90_004214C0(&d, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
                                   1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             }
-            if (playing_scene_us.timer > arr1[0] && playing_scene_us.timer < arr1[11]) {
-                if (func_0037E1D8(3) == 0) {
-                    if (func_0037E1D8(2) == 0) {
-                        scene_spawn_incoming(playing_scene_us.mobys[2], D_L01_001D66B0_004214C0);
+            if (playing_scene_us.frame > arr1[0] && playing_scene_us.frame < arr1[11]) {
+                if (rand_below_us(3) == 0) {
+                    if (rand_below_us(2) == 0) {
+                        scene_spawn_incoming(playing_scene_us.actors[2], D_L01_001D66B0_004214C0);
                     } else {
-                        scene_spawn_incoming(playing_scene_us.mobys[1], D_L01_001D66B0_004214C0);
+                        scene_spawn_incoming(playing_scene_us.actors[1], D_L01_001D66B0_004214C0);
                     }
                 }
             }
-            func_L01_004210C0();
-            if (func_0037E1D8(5) == 0) {
-                *(u128_t_4241F0 *)&d = 0;
+            cutscene_seed_random_on_frame_1();
+            if (rand_below_us(5) == 0) {
+                *(vu0_q *)&d = 0;
                 d.y = -10.0f;
-                scene_spawn_incoming(playing_scene_us.mobys[0], &d);
+                scene_spawn_incoming(playing_scene_us.actors[0], &d);
             }
-            if (playing_scene_us.timer % 100 == 0) {
-                if (func_0037E1D8(2) == 0) {
-                    *(u128_t_4241F0 *)&d = 0;
+            if (playing_scene_us.frame % 100 == 0) {
+                if (rand_below_us(2) == 0) {
+                    *(vu0_q *)&d = 0;
                     d.x = 14.0f;
                     d.z = -0.8f;
                     scene_explosion_spawn(&d, 5.0f, 0.1f, 1.0f);

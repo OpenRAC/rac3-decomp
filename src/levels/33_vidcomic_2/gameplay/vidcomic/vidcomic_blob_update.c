@@ -3,7 +3,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_33.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
+#include "structs/cuboid.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L33_00350818 */
 typedef struct {
@@ -37,48 +42,9 @@ typedef struct {
     u16 mode_bits;
 } VidcomicBlobClass;
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 pad21[2];
-    u8 f23;
-    VidcomicBlobClass *f24;
-    u8 pad28[0xC];
-    u16 f34;
-    u8 pad36[0xC];
-    u8 f42;
-    u8 f43;
-    u8 pad44[4];
-    f32 f48;
-    u8 pad4C[0x14];
-    u8 flags;
-    u8 pad61[7];
-    VidcomicBlobVars *vars;
-    u8 pad6C[0x2A];
-    u16 f96;
-    s32 f98;
-    u8 pad9C[0xE];
-    s16 oclass;
-    u8 padAC[0x4C];
-    f32 yaw;
-} VidcomicBlobMoby;
 
-typedef struct {
-    u8 pad0[0x80];
-    vu0_v4 pos;
-    u8 pad90[0x25C0 - 0x90];
-    VidcomicBlobMoby *p25C0;
-} VidcomicBlobHero;
-
-typedef struct {
-    vu0_v4 pos;
-    u8 pad10[0x2540 - 0x10];
-    VidcomicBlobMoby *p2540;
-} HeroPos_00350818;
-
-extern VidcomicBlobHero hero;
-extern HeroPos_00350818 hero_position;
+extern struct Hero hero;
+extern struct HeroPosition hero_position;
 extern u8 *cuboid_table_base;
 extern u8 *moby_table_base;
 extern u8 *cuboid_table_base_vidcomic;
@@ -218,13 +184,13 @@ extern s32 moby_play_sound(s32, s32, void *);
    0x175F small; probably the comic's amoeboids): waits to be woken, emerges or drops in,
    wanders, chases and hops at the hero, takes hits, and on death splits into two of the next
    size down. */
-void vidcomic_blob_update(VidcomicBlobMoby *moby) {
+void vidcomic_blob_update(struct Moby *moby) {
     vu0_v4 gravity;
     vu0_v4 v10;
     vu0_v4 v20;
     vu0_v4 v30;
     f32 top;
-    VidcomicBlobVars *pvars = moby->vars;
+    VidcomicBlobVars *pvars = moby->pvar;
     s32 size_index = 0x1761 - moby->oclass;
     s32 facing = vidcomic_is_facing_hero(moby, vidcomic_blob_yaw_neg_x, vidcomic_blob_yaw_pos_x, vidcomic_blob_yaw_tolerance) != 0;
     s32 hero_level;
@@ -247,22 +213,22 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
     f32 chase_accel;
     f32 jump_x;
     f32 jump_y;
-    VidcomicBlobMoby *ratchet_moby;
+    struct Moby *ratchet_moby;
 
     hero_level = 0;
-    if (hero.pos.z < vidcomic_blob_hero_height_range + moby->pos.z) {
-        if (moby->pos.z - vidcomic_blob_hero_height_range < hero.pos.z) {
+    if (hero.pos.z < vidcomic_blob_hero_height_range + moby->position.z) {
+        if (moby->position.z - vidcomic_blob_hero_height_range < hero.pos.z) {
             hero_level = 1;
         }
     }
-    hero_near = fabs_asm(hero.pos.x - moby->pos.x) < vidcomic_blob_near_distance[size_index];
+    hero_near = fabs_asm(hero.pos.x - moby->position.x) < vidcomic_blob_near_distance[size_index];
     hero_in_zone = 0;
     if (pvars->wake_cuboid == -1 || point_in_cuboid(&hero.pos, pvars->wake_cuboid, 0) != 0) {
         hero_in_zone = pvars->ledge_cooldown == 0;
     }
-    yaw_gap = fabs_asm(angle_sub(vidcomic_blob_yaw_neg_x, moby->yaw));
+    yaw_gap = fabs_asm(angle_sub(vidcomic_blob_yaw_neg_x, moby->rotation.z));
     faces_left = 1;
-    if (!(yaw_gap < fabs_asm(angle_sub(vidcomic_blob_yaw_pos_x, moby->yaw)))) {
+    if (!(yaw_gap < fabs_asm(angle_sub(vidcomic_blob_yaw_pos_x, moby->rotation.z)))) {
         faces_left = 0;
     }
     anim_frame = moby_anim_frame_number(moby);
@@ -283,19 +249,19 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
     switch (moby->state) {
     case 1:
         if (moby_state_entered(moby)) {
-            pvars->target_position = hero_position.pos;
+            pvars->target_position = *(vu0_v4 *)&hero_position.pos;
             pvars->velocity.x = 0.0f;
-            moby->f96 = 0;
+            moby->state_time = 0;
         }
-        landed = sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f,
+        landed = sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f,
                                 0.0f, 0.0f, D_L33_001DD968, 1, 1, 1, 0);
         if (vidcomic_blob_hop_damage_start_frame[size_index] <= anim_frame && anim_frame <= vidcomic_blob_hop_damage_end_frame[size_index]) {
             vidcomic_ball_damage(moby, &pvars->velocity, 1, 1, 0, 0, pvars->damage, vidcomic_blob_hop_damage_radius[size_index]);
         }
-        if (++moby->f96 <= 20) {
+        if (++moby->state_time <= 20) {
             break;
         }
-        if (!(moby->flags & 2) && !(vidcomic_blob_hop_end_frame[size_index] <= anim_frame)) {
+        if (!(moby->anim_flags & 2) && !(vidcomic_blob_hop_end_frame[size_index] <= anim_frame)) {
             break;
         }
         if (!landed) {
@@ -308,7 +274,7 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             if (facing) {
                 vidcomic_blob_set_state(moby, 12);
             } else {
-                pvars->target_position = hero_position.pos;
+                pvars->target_position = *(vu0_v4 *)&hero_position.pos;
                 vidcomic_blob_set_state(moby, 14);
             }
         } else {
@@ -325,15 +291,15 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         if (!timer_tick(&pvars->timer)) {
             particle_emitter_update(vidcomic_blob_droplet_emitter, moby);
             particle_emitter_update(vidcomic_blob_goo_emitter, moby);
-            moby->f23 = (f32)pvars->timer * 128.0f / (f32)vidcomic_blob_effect_frames[size_index];
-            sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+            moby->opacity = (f32)pvars->timer * 128.0f / (f32)vidcomic_blob_effect_frames[size_index];
+            sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                               0.0f, D_L33_001DD900[size_index], 1, 1, 1, 0);
             break;
         }
         v10.z = vidcomic_blob_split_rise_speed;
         v10.x = vidcomic_blob_gravity[size_index] * 5.0f / (2.0f * vidcomic_blob_split_rise_speed);
         child_size_index = moby->oclass == 0x1761 ? 1 : 2;
-        if (hero.pos.x < moby->pos.x) {
+        if (hero.pos.x < moby->position.x) {
             v10.x = -v10.x;
         }
         if (moby->oclass != 0x175F) {
@@ -343,9 +309,9 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
                 moby_play_sound(7, 0, moby);
             }
             v10.x *= rand_range(0.8f, 1.2f);
-            vidcomic_blob_spawn(&moby->pos, &v10, child_size_index, -1, -1, -1, 1);
+            vidcomic_blob_spawn(&moby->position, &v10, child_size_index, -1, -1, -1, 1);
             v10.x *= rand_range(0.4f, 0.6f);
-            vidcomic_blob_spawn(&moby->pos, &v10, child_size_index, -1, -1, -1, 1);
+            vidcomic_blob_spawn(&moby->position, &v10, child_size_index, -1, -1, -1, 1);
         }
         qzero(&pvars->velocity);
         vidcomic_blob_budget_change(0, moby->oclass, 0);
@@ -355,28 +321,28 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         if (moby_state_entered(moby)) {
             pvars->timer = vidcomic_blob_effect_frames[size_index];
             moby_play_sound(is_small + 5, 0, moby);
-            sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+            sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                               0.0f, D_L33_001DD900[size_index], 1, 1, 1, 1);
         }
-        if (moby->f42 == moby->f43) {
-            moby_jump_anim_update(moby, &moby->pos, vidcomic_blob_radius[size_index], pvars->velocity.z, vidcomic_blob_gravity[size_index], D_L33_001DD948[size_index],
+        if (moby->prev_seq == moby->cur_seq) {
+            moby_jump_anim_update(moby, &moby->position, vidcomic_blob_radius[size_index], pvars->velocity.z, vidcomic_blob_gravity[size_index], D_L33_001DD948[size_index],
                               D_L33_001DD938[size_index], 0.0f, -1.0f);
         } else {
-            moby->f48 = 1.0f;
+            moby->anim_speed = 1.0f;
         }
         if (!timer_tick(&pvars->timer)) {
             particle_emitter_update(vidcomic_blob_droplet_emitter, moby);
             particle_emitter_update(vidcomic_blob_goo_emitter, moby);
         }
-        landed = sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+        landed = sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                                 0.0f, D_L33_001DD900[size_index], 1, 1, 1, 1);
-        if ((moby->flags & 2) || (size_index == 2 && pvars->velocity.z <= 0.0f && D_L33_001DD948[size_index] <= anim_frame) ||
+        if ((moby->anim_flags & 2) || (size_index == 2 && pvars->velocity.z <= 0.0f && D_L33_001DD948[size_index] <= anim_frame) ||
             (size_index < 2 && pvars->velocity.z <= 0.0f && D_L33_001DD948[size_index] <= anim_frame && landed)) {
             vidcomic_blob_set_state(moby, 0x42);
         }
         break;
     case 3:
-        if (sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 100.0f,
+        if (sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 100.0f,
                               0.0f, D_L33_001DD968, 1, 1, 1, 0)) {
             vidcomic_blob_set_state(moby, 11);
         }
@@ -386,15 +352,15 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             pvars->timer = vidcomic_blob_effect_frames[size_index];
             moby_play_sound(is_small + 3, 0, moby);
             moby_play_sound(is_small | 4, 0, moby);
-            sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+            sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                               0.0f, D_L33_001DD9E0[size_index], 1, 1, 1, 0);
         }
         if (!timer_tick(&pvars->timer)) {
             particle_emitter_update(vidcomic_blob_droplet_emitter, moby);
         }
-        landed = sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+        landed = sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                                 0.0f, D_L33_001DD9E0[size_index], 1, 1, 1, 0);
-        if (!(moby->flags & 2) && !(D_L33_001DDA10[size_index] < anim_frame && moby->f42 == moby->f43)) {
+        if (!(moby->anim_flags & 2) && !(D_L33_001DDA10[size_index] < anim_frame && moby->prev_seq == moby->cur_seq)) {
             break;
         }
         if (!landed) {
@@ -408,12 +374,12 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         } else if (facing) {
             vidcomic_blob_set_state(moby, 12);
         } else {
-            pvars->target_position = hero_position.pos;
+            pvars->target_position = *(vu0_v4 *)&hero_position.pos;
             vidcomic_blob_set_state(moby, 14);
         }
         break;
     case 5:
-        if (!sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+        if (!sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                                D_L33_001DDB40, pvars->accel, 1, 1, 1, 0)) {
             vidcomic_blob_set_state(moby, 3);
         } else if (facing && hero_near && hero_level) {
@@ -422,11 +388,11 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             if (facing) {
                 vidcomic_blob_set_state(moby, 12);
             } else {
-                pvars->target_position = hero_position.pos;
+                pvars->target_position = *(vu0_v4 *)&hero_position.pos;
                 vidcomic_blob_set_state(moby, 14);
             }
-        } else if (moby->flags & 2) {
-            pvars->target_position = moby->pos;
+        } else if (moby->anim_flags & 2) {
+            pvars->target_position = moby->position;
             pvars->target_position.x += vidcomic_faces_left((u8 *)moby) ? 4.0f : -4.0f;
             vidcomic_blob_set_state(moby, 14);
         }
@@ -439,15 +405,15 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         v10 = pvars->target_position;
         v10.x = vidcomic_blob_goal_x(moby);
         vidcomic_steer_towards_x(moby, &pvars->velocity, v10.x, vidcomic_blob_arrive_distance, pvars->max_speed, pvars->accel, pvars->accel);
-        landed = sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, pvars->max_speed,
+        landed = sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, pvars->max_speed,
                                 D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
         {
             f32 spd = vidcomic_blob_walk_anim_rate * vec_length(&pvars->velocity) / vidcomic_blob_walk_anim_speed_divisor[size_index];
-            moby->f48 = spd;
+            moby->anim_speed = spd;
             if (spd > 5.0f) {
-                moby->f48 = 5.0f;
+                moby->anim_speed = 5.0f;
             } else if (spd < 0.5f) {
-                moby->f48 = 0.5f;
+                moby->anim_speed = 0.5f;
             }
         }
         if (timer_tick(&pvars->timer)) {
@@ -464,10 +430,10 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             if (facing) {
                 vidcomic_blob_set_state(moby, 12);
             } else {
-                pvars->target_position = hero_position.pos;
+                pvars->target_position = *(vu0_v4 *)&hero_position.pos;
                 vidcomic_blob_set_state(moby, 14);
             }
-        } else if (vec_distance(&pvars->target_position, &moby->pos) < vidcomic_blob_arrive_distance || vidcomic_blob_ledge_ahead(moby, faces_left, facing, 0)) {
+        } else if (vec_distance(&pvars->target_position, &moby->position) < vidcomic_blob_arrive_distance || vidcomic_blob_ledge_ahead(moby, faces_left, facing, 0)) {
             vidcomic_blob_set_state(moby, 5);
         }
         break;
@@ -477,27 +443,27 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         }
         if (vidcomic_blob_ledge_jump_start_frame < anim_frame && anim_frame < vidcomic_blob_ledge_jump_end_frame) {
             v10 = pvars->position;
-            v20 = *(vu0_v4 *)(cuboid_table_base_vidcomic + pvars->jump_cuboid * 128 + 0x30);
-            math_lerp_vec4(&moby->pos, &v10, &v20, (anim_frame - vidcomic_blob_ledge_jump_start_frame) / (vidcomic_blob_ledge_jump_end_frame - vidcomic_blob_ledge_jump_start_frame));
+            v20 = ((Cuboid *)cuboid_table_base_vidcomic)[pvars->jump_cuboid].position;
+            math_lerp_vec4(&moby->position, &v10, &v20, (anim_frame - vidcomic_blob_ledge_jump_start_frame) / (vidcomic_blob_ledge_jump_end_frame - vidcomic_blob_ledge_jump_start_frame));
             if (vidcomic_blob_ledge_jump_start_frame + vidcomic_blob_ledge_jump_end_frame < 2.0f * anim_frame && pvars->trigger_moby_index != -1) {
                 moby_set_triggered(moby_table_base_vidcomic + pvars->trigger_moby_index * 256, 1);
             }
         } else if (vidcomic_blob_ledge_jump_end_frame < anim_frame) {
-            sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+            sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                               D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
         }
-        if (moby->flags & 2) {
-            pvars->target_position = hero_position.pos;
+        if (moby->anim_flags & 2) {
+            pvars->target_position = *(vu0_v4 *)&hero_position.pos;
             vidcomic_blob_set_state(moby, 14);
         }
         break;
     case 8:
         if (moby_state_entered(moby)) {
             vidcomic_view_bounds(1.0f, 0, 0, 0, &top);
-            v20 = moby->pos;
-            v30 = moby->pos;
+            v20 = moby->position;
+            v30 = moby->position;
             jump_y = hero.pos.y;
-            jump_x = *(f32 *)(cuboid_table_base + pvars->jump_cuboid * 128 + 0x30);
+            jump_x = ((Cuboid *)cuboid_table_base)[pvars->jump_cuboid].position.x;
             v30.x = jump_x;
             v30.y = jump_y;
             v20.y = jump_y;
@@ -509,51 +475,51 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             }
             top = vidcomic_blob_coll_hit_point.z + vidcomic_blob_drop_apex_offset;
             qzero(&pvars->velocity);
-            pvars->velocity.z = sqrt_asm(fabs_asm(2.0f * vidcomic_blob_drop_gravity * (top - moby->pos.z)));
-            moby->f96 = sqrt_asm(fabs_asm((top - moby->pos.z) * 2.0f / vidcomic_blob_drop_gravity));
-            pvars->timer = moby->f96;
-            pvars->velocity.x = (*(f32 *)(cuboid_table_base + pvars->jump_cuboid * 128 + 0x30) - pvars->position.x) / moby->f96;
+            pvars->velocity.z = sqrt_asm(fabs_asm(2.0f * vidcomic_blob_drop_gravity * (top - moby->position.z)));
+            moby->state_time = sqrt_asm(fabs_asm((top - moby->position.z) * 2.0f / vidcomic_blob_drop_gravity));
+            pvars->timer = moby->state_time;
+            pvars->velocity.x = (((Cuboid *)cuboid_table_base)[pvars->jump_cuboid].position.x - pvars->position.x) / moby->state_time;
             pvars->turn_speed = 0;
-            moby->yaw = angle_wrap_front(moby->pos.x < hero.p25C0->pos.x ? vidcomic_blob_yaw_pos_x : vidcomic_blob_yaw_neg_x);
+            moby->rotation.z = angle_wrap_front(moby->position.x < hero.body_moby->position.x ? vidcomic_blob_yaw_pos_x : vidcomic_blob_yaw_neg_x);
         }
         {
-            s32 cnt = moby->f96 - 1;
+            s32 cnt = moby->state_time - 1;
             if (cnt < 0) {
                 cnt = 0;
             }
-            moby->f96 = cnt;
+            moby->state_time = cnt;
         }
-        moby->pos.y = lerp(pvars->position.y, hero.pos.y, 1.0f - (f32)moby->f96 / (f32)pvars->timer);
+        moby->position.y = lerp(pvars->position.y, hero.pos.y, 1.0f - (f32)moby->state_time / (f32)pvars->timer);
         if (pvars->velocity.z < 0.0f) {
-            moby->f98 = moby->f24->collision;
+            moby->collision = ((VidcomicBlobClass *)moby->pclass)->collision;
         }
-        moby_jump_anim_update(moby, &moby->pos, vidcomic_blob_radius[size_index], pvars->velocity.z, vidcomic_blob_drop_gravity, D_L33_001DDA78, D_L33_001DDA7C,
+        moby_jump_anim_update(moby, &moby->position, vidcomic_blob_radius[size_index], pvars->velocity.z, vidcomic_blob_drop_gravity, D_L33_001DDA78, D_L33_001DDA7C,
                           0.0f, -1.0f);
         qzero(&v10);
         v10.z = vidcomic_blob_drop_gravity;
         if (D_L33_001DDA7C <= anim_frame) {
-            pvars->target_yaw = moby->pos.x < hero.pos.x ? vidcomic_blob_yaw_pos_x : vidcomic_blob_yaw_neg_x;
-            if (vidcomic_blob_yaw_tolerance < fabs_asm(angle_sub(pvars->target_yaw, moby->yaw))) {
+            pvars->target_yaw = moby->position.x < hero.pos.x ? vidcomic_blob_yaw_pos_x : vidcomic_blob_yaw_neg_x;
+            if (vidcomic_blob_yaw_tolerance < fabs_asm(angle_sub(pvars->target_yaw, moby->rotation.z))) {
                 {
                     f32 q2 = pvars->turn_accel * vidcomic_blob_near_turn_scale;
                     f32 r2 = pvars->max_turn_speed * vidcomic_blob_near_turn_scale;
-                    angle_approach(&moby->yaw, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, q2, q2, r2);
+                    angle_approach(&moby->rotation.z, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, q2, q2, r2);
                 }
             }
             move_speed = 0.0f;
         } else {
             move_speed = 100.0f;
         }
-        sphere_move_collide(moby, &moby->pos, &pvars->velocity, &v10, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, move_speed,
+        sphere_move_collide(moby, &moby->position, &pvars->velocity, &v10, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, move_speed,
                           D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
-        if (vidcomic_blob_drop_end_frame <= anim_frame || (moby->flags & 2)) {
-            pvars->target_position = hero_position.pos;
+        if (vidcomic_blob_drop_end_frame <= anim_frame || (moby->anim_flags & 2)) {
+            pvars->target_position = *(vu0_v4 *)&hero_position.pos;
             vidcomic_blob_set_state(moby, 14);
         }
         break;
     case 9:
         moby_state_entered(moby);
-        if (sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, pvars->max_speed,
+        if (sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, pvars->max_speed,
                               D_L33_001DDB40, 0.0f, 1, 1, 1, 0)) {
             vidcomic_blob_set_state(moby, 10);
         }
@@ -563,28 +529,28 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         if (moby_state_entered(moby)) {
             pvars->turn_speed = 0;
         }
-        landed = sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+        landed = sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                                 D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
         {
             f32 tgt;
-            if (moby->pos.x < hero.pos.x) {
+            if (moby->position.x < hero.pos.x) {
                 tgt = vidcomic_blob_yaw_pos_x;
             } else {
                 tgt = vidcomic_blob_yaw_neg_x;
             }
             pvars->target_yaw = tgt;
         }
-        if (vidcomic_blob_yaw_tolerance < fabs_asm(angle_sub(pvars->target_yaw, moby->yaw))) {
+        if (vidcomic_blob_yaw_tolerance < fabs_asm(angle_sub(pvars->target_yaw, moby->rotation.z))) {
             {
                 f32 q2 = pvars->turn_accel * vidcomic_blob_near_turn_scale;
                 f32 r2 = pvars->max_turn_speed * vidcomic_blob_near_turn_scale;
-                angle_approach(&moby->yaw, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, q2, q2, r2);
+                angle_approach(&moby->rotation.z, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, q2, q2, r2);
             }
         }
         if (!landed) {
             vidcomic_blob_set_state(moby, 3);
         }
-        if ((moby->flags & 2) || (moby->state == 11 && D_L33_001DDA50[size_index] <= anim_frame) ||
+        if ((moby->anim_flags & 2) || (moby->state == 11 && D_L33_001DDA50[size_index] <= anim_frame) ||
             (moby->state == 10 && D_L33_001DDA74 <= anim_frame)) {
             if (facing && hero_near && hero_level) {
                 vidcomic_blob_set_state(moby, 1);
@@ -592,7 +558,7 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
                 if (facing) {
                     vidcomic_blob_set_state(moby, 12);
                 } else {
-                    pvars->target_position = hero_position.pos;
+                    pvars->target_position = *(vu0_v4 *)&hero_position.pos;
                     vidcomic_blob_set_state(moby, 14);
                 }
             } else {
@@ -604,47 +570,47 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         if (moby_state_entered(moby)) {
             pvars->timer = 0;
         }
-        pvars->target_position = hero_position.pos;
+        pvars->target_position = *(vu0_v4 *)&hero_position.pos;
         v10 = pvars->target_position;
         v10.x = vidcomic_blob_goal_x(moby);
-        ratchet_moby = hero_position.p2540;
+        ratchet_moby = hero_position.moby;
         chase_speed = pvars->max_speed;
         chase_accel = pvars->accel;
-        if ((ratchet_moby->yaw < 1.5707964f && moby->pos.x < ratchet_moby->pos.x) || (1.5707964f <= ratchet_moby->yaw && ratchet_moby->pos.x < moby->pos.x)) {
+        if ((ratchet_moby->rotation.z < 1.5707964f && moby->position.x < ratchet_moby->position.x) || (1.5707964f <= ratchet_moby->rotation.z && ratchet_moby->position.x < moby->position.x)) {
             chase_speed *= vidcomic_blob_chase_boost;
             chase_accel *= vidcomic_blob_chase_boost;
         }
         vidcomic_steer_towards_x(moby, &pvars->velocity, v10.x, vidcomic_blob_arrive_distance, chase_speed, chase_accel, chase_accel);
-        landed = sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, chase_speed,
+        landed = sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, chase_speed,
                                 D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
-        if (vec_length(&pvars->velocity) < vidcomic_blob_stop_speed && fabs_asm(v10.x - moby->pos.x) < vidcomic_blob_radius[size_index]) {
-            if (!(moby->f43 == 1 || moby->f43 == 2 || moby->f43 == 9) || (moby->flags & 2)) {
+        if (vec_length(&pvars->velocity) < vidcomic_blob_stop_speed && fabs_asm(v10.x - moby->position.x) < vidcomic_blob_radius[size_index]) {
+            if (!(moby->cur_seq == 1 || moby->cur_seq == 2 || moby->cur_seq == 9) || (moby->anim_flags & 2)) {
                 if (!rand_int(0, 2)) {
-                    if (moby->f43 != 1) {
+                    if (moby->cur_seq != 1) {
                         moby_anim_blend(moby, 1, rand_range(0.0f, 4.0f), vidcomic_blob_anim_blend_frames);
                     }
                 } else if (!rand_int(0, 1)) {
-                    if (moby->f43 != 2) {
+                    if (moby->cur_seq != 2) {
                         moby_anim_blend(moby, 2, rand_range(0.0f, 4.0f), vidcomic_blob_anim_blend_frames);
                     }
                 } else {
-                    if (moby->f43 != 9) {
+                    if (moby->cur_seq != 9) {
                         moby_anim_blend(moby, 9, rand_range(0.0f, 4.0f), vidcomic_blob_anim_blend_frames);
                     }
                 }
-                moby->f48 = 1.0f;
+                moby->anim_speed = 1.0f;
             }
         } else {
             f32 spd;
-            if (moby->f43 != 3) {
+            if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, (vidcomic_blob_anim_blend_frames * 5 + 2) / 6);
             }
             spd = vidcomic_blob_walk_anim_rate * vec_length(&pvars->velocity) / vidcomic_blob_walk_anim_speed_divisor[size_index];
-            moby->f48 = spd;
+            moby->anim_speed = spd;
             if (spd > 5.0f) {
-                moby->f48 = 5.0f;
+                moby->anim_speed = 5.0f;
             } else if (spd < 0.5f) {
-                moby->f48 = 0.5f;
+                moby->anim_speed = 0.5f;
             }
         }
         if (timer_tick(&pvars->timer)) {
@@ -667,17 +633,17 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         }
         break;
     case 13:
-        if (!sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
+        if (!sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, 0.0f,
                                D_L33_001DDB40, 0.0f, 1, 1, 1, 0)) {
             vidcomic_blob_set_state(moby, 3);
         } else if (facing && hero_near && hero_level) {
             vidcomic_blob_set_state(moby, 1);
-        } else if (moby->flags & 2) {
+        } else if (moby->anim_flags & 2) {
             if (hero_in_zone && hero_level) {
                 if (facing) {
                     vidcomic_blob_set_state(moby, 12);
                 } else {
-                    pvars->target_position = hero_position.pos;
+                    pvars->target_position = *(vu0_v4 *)&hero_position.pos;
                     vidcomic_blob_set_state(moby, 14);
                 }
             } else {
@@ -687,11 +653,11 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
         break;
     case 14:
         if (moby_state_entered(moby)) {
-            pvars->target_yaw = moby->pos.x < pvars->target_position.x ? vidcomic_blob_yaw_pos_x : vidcomic_blob_yaw_neg_x;
+            pvars->target_yaw = moby->position.x < pvars->target_position.x ? vidcomic_blob_yaw_pos_x : vidcomic_blob_yaw_neg_x;
             pvars->velocity.x = 0.0f;
             pvars->turn_speed = 0;
         }
-        yaw_diff = angle_sub(pvars->target_yaw, moby->yaw);
+        yaw_diff = angle_sub(pvars->target_yaw, moby->rotation.z);
         max_turn = pvars->max_turn_speed;
         if (hero_near) {
             max_turn *= vidcomic_blob_near_turn_scale;
@@ -701,7 +667,7 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             turn_accel *= vidcomic_blob_near_turn_scale;
         }
         if (vidcomic_blob_yaw_tolerance < fabs_asm(yaw_diff)) {
-            angle_approach(&moby->yaw, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, turn_accel, turn_accel, max_turn);
+            angle_approach(&moby->rotation.z, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, turn_accel, turn_accel, max_turn);
             if (yaw_diff > 2.0943952f) {
                 yaw_diff = 2.0943952f;
             } else if (yaw_diff < -2.0943952f) {
@@ -712,7 +678,7 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             if (facing_factor < 0.0f) {
                 facing_factor = 0.0f;
             }
-            moby->f48 = lerp(walk_anim_speed, vidcomic_blob_near_turn_scale, fabs_asm(yaw_diff) / 2.0943952f);
+            moby->anim_speed = lerp(walk_anim_speed, vidcomic_blob_near_turn_scale, fabs_asm(yaw_diff) / 2.0943952f);
             speed_limit = pvars->max_speed * fabs_asm(facing_factor);
             if (vidcomic_blob_ledge_ahead(moby, faces_left, facing, 0)) {
                 speed_limit = 0.0f;
@@ -725,7 +691,7 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             } else if (pvars->velocity.x < -speed_limit) {
                 pvars->velocity.x = -speed_limit;
             }
-            if (!sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, speed_limit,
+            if (!sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, speed_limit,
                                    D_L33_001DDB40, pvars->accel, 1, 1, 1, 0)) {
                 vidcomic_blob_set_state(moby, 3);
             }
@@ -737,7 +703,7 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             if (facing) {
                 vidcomic_blob_set_state(moby, 12);
             } else {
-                pvars->target_position = hero_position.pos;
+                pvars->target_position = *(vu0_v4 *)&hero_position.pos;
                 vidcomic_blob_set_state(moby, 14);
             }
         } else if (!hero_in_zone) {
@@ -749,20 +715,20 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
     /* Dormant: once triggered or the hero enters the wake cuboid, restores collision and enters
        according to its size. */
     case 15:
-        if (!sphere_move_collide(moby, &moby->pos, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, pvars->max_speed,
+        if (!sphere_move_collide(moby, &moby->position, &pvars->velocity, &gravity, vidcomic_blob_radius[size_index], vidcomic_blob_radius[size_index], 100.0f, pvars->max_speed,
                                D_L33_001DDB40, 0.0f, 0, 0, 0, 0)) {
-            moby->f98 = 0;
-            moby->f34 = (moby->f34 | 0x41) & ~0x1000;
+            moby->collision = 0;
+            moby->mode_flags = (moby->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(moby, 1);
         }
         if (moby_is_triggered(moby) || (pvars->alt_wake_cuboid != -1 && point_in_cuboid(&hero_position, pvars->alt_wake_cuboid, 0)) ||
             (pvars->alt_wake_cuboid == -1 && pvars->wake_cuboid != -1 && point_in_cuboid(&hero_position, pvars->wake_cuboid, 0)) ||
             (pvars->alt_wake_cuboid == -1 && pvars->wake_cuboid == -1 && vidcomic_point_in_view(&hero_position, 1.5f))) {
             VidcomicBlobClass *ref;
-            moby->f34 &= 0xFFBE;
-            ref = moby->f24;
-            moby->f34 |= ref->mode_bits & 0x1000;
-            moby->f98 = ref->collision;
+            moby->mode_flags &= 0xFFBE;
+            ref = moby->pclass;
+            moby->mode_flags |= ref->mode_bits & 0x1000;
+            moby->collision = ref->collision;
             if (moby->oclass == 0x1761) {
                 if (pvars->trigger_moby_index != -1) {
                     vidcomic_blob_set_state(moby, 7);
@@ -772,10 +738,10 @@ void vidcomic_blob_update(VidcomicBlobMoby *moby) {
             } else if (moby->oclass == 0x1760) {
                 vidcomic_blob_set_state(moby, 8);
             } else {
-                if (moby->pos.x < hero.p25C0->pos.x) {
-                    moby->yaw = angle_wrap_front(vidcomic_blob_yaw_pos_x);
+                if (moby->position.x < hero.body_moby->position.x) {
+                    moby->rotation.z = angle_wrap_front(vidcomic_blob_yaw_pos_x);
                 } else {
-                    moby->yaw = angle_wrap_front(vidcomic_blob_yaw_neg_x);
+                    moby->rotation.z = angle_wrap_front(vidcomic_blob_yaw_neg_x);
                 }
                 moby_set_triggered(moby_table_base + pvars->trigger_moby_index * 256, 1);
                 vidcomic_blob_set_state(moby, 9);

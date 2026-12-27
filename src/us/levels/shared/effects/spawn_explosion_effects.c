@@ -1,37 +1,21 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/effects_types.h"
 
-/* NTSC-U counterpart of func_L39_005B8978 (src/levels/shared/L39_005B8978.c). */
 /* localdecomp:start func_L39_005B69C0 */
 #include "vu0.h"
-typedef struct { s32 v[6]; } ExplosionColourTable;
-typedef struct { f32 dir[4]; f32 rnd[4]; } __attribute__((aligned(16))) Vecs_005B8978;
-typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_005B8978;
-typedef struct { vu0_v4 v0; u8 pad10[8]; u8 f18; u8 f19; u16 f1A; u8 pad1C[0x14]; } ExplosionDamageEvent;
 typedef struct {
     u8 pad0[0x20];
-    f32 f20;
-    u8 pad24[4];
-    s32 f28;
-    s32 f2C;
-} ExplosionCameraShake;
-typedef struct {
-    u8 pad0[0x20];
-    f32 f20;
-    f32 f24;
-    f32 f28;
+    f32 f_shake;
+    f32 f_shake2;
+    f32 f_shake3;
     /* The particle constructor reads this descriptor through byte 0x49. */
     u8 pad2C[0x24];
-} Shake_005B8978 __attribute__((aligned(16)));
-typedef struct {
-    u8 pad0[0x1C];
-    s32 f1C;
-    vu0_v4 pos;
-    u8 pad30[0x28];
-    s32 f58;
-    u8 pad5C[0x24];
-} ExplosionSoundSlot;
+} Shake __attribute__((aligned(16)));
 
 extern f32 frame_time_fraction_mp_us;
 extern f32 render_time_fraction_mp_us;
@@ -39,9 +23,9 @@ extern vu0_v4 view_camera_mp_us;
 extern s32 *mp_local_player_count_us;
 extern ExplosionColourTable D_L39_002433B8;
 extern ExplosionColourTable D_L39_002433D0;
-extern ExplosionCameraShake mp_game_cameras_us;
-extern Shake_005B8978 D_L39_004997B0;
-extern Shake_005B8978 D_L39_00499800;
+extern struct GameCamera mp_game_cameras_us;
+extern Shake D_L39_004997B0;
+extern Shake D_L39_00499800;
 typedef struct {
     u8 pad0[0xC0];
     ExplosionSoundSlot slots[52];
@@ -49,26 +33,29 @@ typedef struct {
 extern ExplosionSoundState mp_sound_state_us;
 
 extern void damage_info_fill_unpushed(u8 *, s32, s32, f32);
-extern s32 func_003CF790(f32, void *, s32, void *, void *);
+extern s32 ball_damage_us(f32, void *, s32, void *, void *);
 extern f32 rand_range_mp_us(f32, f32);
 extern f32 rand_angle_mp_us(void);
 extern s32 rand_below_mp_us(s32);
 extern s32 rand_int_mp_us(s32, s32);
-extern void func_0037E4B8(void *, f32, f32, f32);
+extern void dir_from_angles_us(void *, f32, f32, f32);
 extern u32 colour_swap_channels(u32, s32);
-extern void *func_L39_005C5838(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern void *func_L39_005C4B80(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32);
+extern void *particle_spawn_fire_smoke_us(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern void *particle_spawn_fireball_mp_us(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32);
 extern void particle_spawn_animated_puff(void *, void *, s32, s32, s32, f32);
-extern f32 func_00388770(void *);
-extern void func_00388830(void *, void *, f32);
+extern f32 vec_length_us(void *);
+extern void vec_set_length_us(void *, void *, f32);
 extern void clamp_vector_length(void *, void *, f32);
 extern void *debris_piece_spawn_us(void *, void *, s32, s32, s32, s32);
 extern void *explosion_dome_spawn_us(void *, void *, void *, f32, s32, u8, u8, u8, u8);
-extern s32 func_003894E8(void *, f32);
+extern s32 sphere_frustum_classify_us(void *, f32);
 extern s32 moby_play_sound_mp(s32, s32, void *);
 extern u8 *light_moby_spawn(u8 *, vu0_q *, s32, vu0_q *);
 
-void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s32 nDebris, s32 idArg, s32 aC,
+/* Spawns an explosion at pos (or at the moby): area damage, sparks, flying debris, fire puffs and
+   particles, expanding domes, a camera effect, a sound and a light. Counts of 0 and sizes of 0
+   leave a part out; reduced shortens particle lifetimes (-1 decides from the load). */
+void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s32 nDebris, s32 idArg, s32 aC,
                        s32 nExtra, s32 mode, u8 col, s32 flags, f32 fDur, f32 fArg, f32 fRange, f32 fSize2,
                        f32 fFlashDist, f32 scale, f32 fShake) {
     vu0_v4 zero;
@@ -96,22 +83,22 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         if (obj == 0) {
             return;
         }
-        pos = (vu0_v4 *)(obj + 0x10);
+        pos = &obj->position;
     }
 
     if (0.0f < fDur) {
         ExplosionDamageEvent ev;
         {
         damage_info_fill_unpushed((u8 *)&ev, (s32)obj, flags, fArg);
-        ev.f18 = 2;
-        ev.f19 = 1;
-        ev.f1A = *(u16 *)(obj + 0xAA);
-        func_003CF790(fDur, pos, 0x10, obj, &ev);
+        ev.unk_18 = 2;
+        ev.unk_19 = 1;
+        ev.oclass = obj->oclass;
+        ball_damage_us(fDur, pos, 0x10, obj, &ev);
         }
     }
 
     if (nSparks > 0) {
-        Vec_005B8978 vel;
+        SpawnExplosionEffectsView vel;
         f32 a, b, c;
         s32 c0, c1, life;
         do {
@@ -119,21 +106,21 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
             a = rand_range_mp_us(0.2617994f, 1.3962634f);
             b = rand_angle_mp_us();
             c = rand_range_mp_us(7.0f, 10.5f) * 0.016666668f;
-            func_0037E4B8(&vel, scale * c, b, a);
+            dir_from_angles_us(&vel, scale * c, b, a);
             vel.v[2] += 0.050000004f;
             c0 = colour_swap_channels(0x4F007FFF, col);
             c1 = colour_swap_channels(0x1F00007F, col);
             life = rand_int_mp_us(60, 120) - mode * 10;
-            func_L39_005C5838((vu0_q *)pos, (vu0_q *)&vel, c0, c1, life, 1, -1, -1, 0, scale * 40000.0f);
+            particle_spawn_fire_smoke_us((vu0_q *)pos, (vu0_q *)&vel, c0, c1, life, 1, -1, -1, 0, scale * 40000.0f);
         } while (nSparks != 0);
     }
 
     vec_sub_ba(&d, &view_camera_mp_us, pos);
-    dist = func_00388770(&d);
+    dist = vec_length_us(&d);
 
     if (nExtra != 0) {
         {
-        Vecs_005B8978 v;
+        Vecs v;
         f32 a, b, c;
         s32 j;
         *(vu0_q *)v.rnd = 0;
@@ -143,8 +130,8 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         *(vu0_q *)v.dir = *(vu0_q *)v.rnd;
         if (dist < 14.0f) {
             d.z += dist * 0.5f;
-            func_00388830(v.dir, v.dir, dist / 5.0f * 0.016666668f);
-            func_00388830(&d, &d, (dist + dist) * 0.016666668f);
+            vec_set_length_us(v.dir, v.dir, dist / 5.0f * 0.016666668f);
+            vec_set_length_us(&d, &d, (dist + dist) * 0.016666668f);
             vec_add_ab(v.dir, v.dir, &d);
             clamp_vector_length(v.dir, v.dir, 0.16666667f);
             debris_piece_spawn_us(pos, v.dir, rand_int_mp_us(60, 90), 0, 0, 0);
@@ -154,7 +141,7 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
             a = rand_range_mp_us(0.2617994f, 1.3089969f);
             b = rand_angle_mp_us();
             c = rand_range_mp_us(7.0f, 10.5f) * 0.016666668f;
-            func_0037E4B8(v.rnd, scale * c, b, a);
+            dir_from_angles_us(v.rnd, scale * c, b, a);
             v.rnd[2] += 0.033333335f;
             k = 0;
             if (j % 3 == 0) {
@@ -188,9 +175,9 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
             c1 = colour_swap_channels(tabB.v[rand_below_mp_us(6)], col);
             b = scale * 400000.0f;
             life = rand_int_mp_us(15, 20) - mode * 3;
-            func_L39_005C4B80(pos, &zero, c0, c1, b, life, rand_int_mp_us(30, 45) - mode * 5, a, 0, 0);
+            particle_spawn_fireball_mp_us(pos, &zero, c0, c1, b, life, rand_int_mp_us(30, 45) - mode * 5, a, 0, 0);
             life2 = rand_int_mp_us(5, 10) - mode * 2;
-            func_L39_005C4B80(pos, &zero, 0x7FFFFFFF, 0xFFFFFF, b, life2, rand_int_mp_us(15, 20) - mode * 3,
+            particle_spawn_fireball_mp_us(pos, &zero, 0x7FFFFFFF, 0xFFFFFF, b, life2, rand_int_mp_us(15, 20) - mode * 3,
                               a * 0.5f, 0, 0);
     }
 
@@ -209,7 +196,7 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
             rnd.z = rand_range_mp_us(-1.0f, 1.0f);
             vel = rnd;
             c = rand_range_mp_us(0.0f, 3.0f) * 0.016666668f;
-            func_00388830(&vel, &vel, scale * c);
+            vec_set_length_us(&vel, &vel, scale * c);
             c0 = colour_swap_channels(tabA.v[rand_below_mp_us(6)], col);
             c1 = colour_swap_channels(tabB.v[rand_below_mp_us(6)], col);
             life = rand_int_mp_us(30, 45) - mode * 5;
@@ -239,7 +226,7 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         }
         if (frame_time_fraction_mp_us < 0.95f && fFlashDist < dist) {
             explosion_dome_spawn_us(obj, pos, &zero, fRange, 16, r0, g0, b0, 0x20);
-            explosion_dome_spawn_us(obj, pos, &zero, fRange, 22, (u8)r1, (u8)g1, b1 + 0x50, 0x20);
+            explosion_dome_spawn_us(obj, pos, &zero, fRange, 22, r1, (u8)g1, b1 + 0x50, 0x20);
         }
         explosion_dome_spawn_us(obj, pos, &zero, fRange, 30, (u8)r1, (u8)g1, b1, 0x30);
     }
@@ -248,18 +235,18 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
     }
 
     if (aC != 0) {
-        Vec_005B8978 p;
-        p = *(Vec_005B8978 *)pos;
+        SpawnExplosionEffectsView p;
+        p = *(SpawnExplosionEffectsView *)pos;
         p.v[3] = 2.0f;
-        if (func_003894E8(&p, 10.0f) != -1) {
-            ExplosionCameraShake *cam = &mp_game_cameras_us;
+        if (sphere_frustum_classify_us(&p, 10.0f) != -1) {
+            struct GameCamera *cam = &mp_game_cameras_us;
             if (dist < 20.0f) {
-                cam->f20 = 0.4f - dist * 0.0175f;
+                *(f32 *)&cam->shake[0][0] = 0.4f - dist * 0.0175f;
             } else {
-                cam->f20 = 0.050000012f;
+                *(f32 *)&cam->shake[0][0] = 0.050000012f;
             }
-            mp_game_cameras_us.f28 = 25;
-            mp_game_cameras_us.f2C = 0;
+            mp_game_cameras_us.shake[0][2] = 25;
+            mp_game_cameras_us.shake[0][3] = 0;
         }
     }
 
@@ -267,24 +254,24 @@ void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s3
         s32 slot = moby_play_sound_mp(idArg, 0, obj);
         if (slot != -1) {
             *(vu0_q *)&mp_sound_state_us.slots[slot].pos = *(vu0_q *)pos;
-            mp_sound_state_us.slots[slot].f58 = 0;
-            mp_sound_state_us.slots[slot].f1C = 0;
+            mp_sound_state_us.slots[slot].unk_58 = 0;
+            mp_sound_state_us.slots[slot].unk_1C = 0;
         }
     }
 
     if (fShake != 0.0f && mode == 0) {
-        Vec_005B8978 p;
-        p = *(Vec_005B8978 *)pos;
+        SpawnExplosionEffectsView p;
+        p = *(SpawnExplosionEffectsView *)pos;
         p.v[3] = fShake;
-        if (func_003894E8(&p, 100.0f) != -1) {
+        if (sphere_frustum_classify_us(&p, 100.0f) != -1) {
             if (0.0f < fShake) {
-                D_L39_004997B0.f24 = fShake;
-                D_L39_004997B0.f28 = fShake;
-                D_L39_004997B0.f20 = fShake;
+                D_L39_004997B0.f_shake2 = fShake;
+                D_L39_004997B0.f_shake3 = fShake;
+                D_L39_004997B0.f_shake = fShake;
             } else {
-                D_L39_004997B0.f24 = 15.0f;
-                D_L39_004997B0.f28 = 15.0f;
-                D_L39_004997B0.f20 = 15.0f;
+                D_L39_004997B0.f_shake2 = 15.0f;
+                D_L39_004997B0.f_shake3 = 15.0f;
+                D_L39_004997B0.f_shake = 15.0f;
             }
             if (col != 0) {
                 light_moby_spawn((u8 *)&D_L39_00499800, (vu0_q *)pos, 0, 0);

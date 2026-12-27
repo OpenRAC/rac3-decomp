@@ -4,7 +4,5 @@
 
 #undef gadget_buffer_area_0039AB28
 #define gadget_buffer_area_0039AB28 D_0016C690_0039AB28
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

@@ -4,14 +4,8 @@
 
 #undef display_is_50hz_003877A0
 #define display_is_50hz_003877A0 D_00143950_003877A0
-#undef hero_00383508
-#define hero_00383508 D_001A4BE0_00383508
-#undef hero_state
-#define hero_state D_001A71A4_00386108
-#undef screen_state_00387648
-#define screen_state_00387648 D_001CFEC0_00387648
-#undef screen_state_00387EF8
-#define screen_state_00387EF8 D_001CFEC0_00387EF8
+#undef screen_state
+#define screen_state D_001CFEC0_00387EF8
 #undef screen_width_00386108
 #define screen_width_00386108 D_001D4BC0_00386108
 #undef screen_width_00387648
@@ -50,67 +44,7 @@
 #define gs_window_right D_001D4BD8_00387648
 #undef gs_window_bottom
 #define gs_window_bottom D_001D4BDC_00387648
-#undef mirror_mode_active
-#define mirror_mode_active D_001D5477_003865D0
-#undef level_cameras_00383508
-#define level_cameras_00383508 D_001D9A84_00383508
-#undef camera_collision_flags
-#define camera_collision_flags D_001D9A90_00384CB8
-#undef camera_collision_query_flags
-#define camera_collision_query_flags D_001D9A98_00384CB8
-#undef camera_collision_query_base_flags
-#define camera_collision_query_base_flags D_001D9AA0_00384CB8
-#undef screen_fade_black
-#define screen_fade_black D_001D9BD0_00384EA8
-#undef screen_fade_white
-#define screen_fade_white D_001D9BD8_00384F98
-#undef visibility_fallback_mode
-#define visibility_fallback_mode D_001D9D50_00386B10
-#undef view_matrices_00386488
-#define view_matrices_00386488 D_002222C0_00386488
-#undef view_matrices_003865D0
-#define view_matrices_003865D0 D_002222C0_003865D0
-#undef camera_views_00382BF0
-#define camera_views_00382BF0 D_00222480_00382BF0
-#undef camera_views_00382CB8
-#define camera_views_00382CB8 D_00222480_00382CB8
-#undef camera_views_003831F0
-#define camera_views_003831F0 D_00222480_003831F0
-#undef camera_views_00383508
-#define camera_views_00383508 D_00222480_00383508
-#undef camera_views_00383AA8
-#define camera_views_00383AA8 D_00222480_00383AA8
-#undef camera_views_00383C18
-#define camera_views_00383C18 D_00222480_00383C18
-#undef camera_views_00384598
-#define camera_views_00384598 D_00222480_00384598
-#undef camera_views_00384878
-#define camera_views_00384878 D_00222480_00384878
-#undef camera_views_00384B58
-#define camera_views_00384B58 D_00222480_00384B58
-#undef camera_views_00384CB8
-#define camera_views_00384CB8 D_00222480_00384CB8
-#undef camera_views_003850A8
-#define camera_views_003850A8 D_00222480_003850A8
-#undef camera_views_003868A0
-#define camera_views_003868A0 D_00222480_003868A0
-#undef camera_blend_states_00383B80
-#define camera_blend_states_00383B80 D_00222720_00383B80
-#undef render_view_state_00386488
-#define render_view_state_00386488 D_00225900_00386488
-#undef render_view_state_003865D0
-#define render_view_state_003865D0 D_00225900_003865D0
-#undef render_view_state_00387648
-#define render_view_state_00387648 D_00225900_00387648
 #undef render_view_state_003877A0
 #define render_view_state_003877A0 D_00225900_003877A0
-#undef vec4_scale
-#define vec4_scale func_0038D230_003865D0
-#undef vec_rotate_by_matrix
-#define vec_rotate_by_matrix func_0038D3E0_00382760
-#undef surface_height_at
-#define surface_height_at func_003C4280_00384B58
-#undef find_camera_environment_region
-#define find_camera_environment_region func_003CD1D8_003862D0
 
 #endif

@@ -1,22 +1,27 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_vehicles_records.h"
 
-/* NTSC-U counterpart of func_L01_0045C2A0 (src/levels/shared/L01_0045C2A0.c) */
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00458F98 */
-extern u8 *moby_get_walker(u8 *);
-extern f32 func_00388A28(f32, f32);
+extern struct WalkerJumpStepRecord *moby_get_walker(struct Moby *);
+extern f32 fast_atan2_us(f32, f32);
 extern f32 moby_anim_frame_number(void *);
 extern void walker_turn_towards(void *, f32);
-extern void walker_move_by(u8 *, void *);
+extern void walker_move_by(struct Moby *, void *);
 extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 extern void walker_step_in_place_yaw(void *, f32);
 
 extern s32 D_L01_001DFBC0_00458F98;
 
-s32 walker_jump_step(u8 *a0, f32 a, f32 b, f32 c) {
-    u8 *s;
+/* Runs a walker's jump against its animation: between the two outer frames it moves and falls,
+   and sets the animation speed so the middle frame meets the apex and the last one the landing.
+   Returns 1 and stops it once the animation's end bit is set. */
+s32 walker_jump_step_us(struct Moby *a0, f32 a, f32 b, f32 c) {
+    struct WalkerJumpStepRecord *s;
     f32 ang;
     f32 cur;
     f32 t;
@@ -28,20 +33,20 @@ s32 walker_jump_step(u8 *a0, f32 a, f32 b, f32 c) {
     if (s == 0) {
         return 0;
     }
-    ang = func_00388A28(*(f32 *)(s + 0xA0), *(f32 *)(s + 0xA4));
+    ang = fast_atan2_us(s->step.x, s->step.y);
     cur = moby_anim_frame_number(a0);
-    if (a0[0x42] == a0[0x43] && a <= cur && cur <= c) {
-        if (!(*(s32 *)(s + 0x38) & 0x10)) {
+    if (a0->prev_seq == a0->cur_seq && a <= cur && cur <= c) {
+        if (!(s->unk_38 & 0x10)) {
             walker_turn_towards(a0, ang);
         }
-        *(f32 *)(s + 0xA8) = *(f32 *)(s + 0xA8) - *(f32 *)(s + 0x2C);
-        walker_move_by(a0, s + 0xA0);
-        if (0.0f < *(f32 *)(s + 0xA8)) {
-            *(f32 *)(a0 + 0x48) = (b - cur) * 2.0f / (*(f32 *)(s + 0xA8) / *(f32 *)(s + 0x2C));
-        } else if (*(f32 *)(a0 + 0x18) > *(f32 *)(s + 0x90)) {
-            r = quadratic_solve(&out[0], &out[1], *(f32 *)(s + 0x2C) * -0.5f,
-                                  *(f32 *)(s + 0xA8) - *(f32 *)(s + 0x2C) * -0.5f,
-                                  *(f32 *)(a0 + 0x18) - *(f32 *)(s + 0x90));
+        s->step.z = s->step.z - s->unk_2C;
+        walker_move_by(a0, &s->step);
+        if (0.0f < s->step.z) {
+            a0->anim_speed = (b - cur) * 2.0f / (s->step.z / s->unk_2C);
+        } else if (a0->position.z > s->position_z) {
+            r = quadratic_solve(&out[0], &out[1], s->unk_2C * -0.5f,
+                                  s->step.z - s->unk_2C * -0.5f,
+                                  a0->position.z - s->position_z);
             t = 600.0f;
             if (r > 0) {
                 v = out[0];
@@ -49,23 +54,23 @@ s32 walker_jump_step(u8 *a0, f32 a, f32 b, f32 c) {
                     t = v;
                 }
             }
-            *(f32 *)(a0 + 0x48) = (c - cur) * 2.0f / t;
+            a0->anim_speed = (c - cur) * 2.0f / t;
         } else {
-            *(f32 *)(a0 + 0x18) = *(f32 *)(s + 0x90);
-            *(f32 *)(a0 + 0x48) = 1.0f;
+            a0->position.z = s->position_z;
+            a0->anim_speed = 1.0f;
         }
-        if (*(f32 *)(a0 + 0x48) > 5.0f) {
-            *(f32 *)(a0 + 0x48) = 5.0f;
-        } else if (*(f32 *)(a0 + 0x48) < 0.0f) {
-            *(f32 *)(a0 + 0x48) = 0.0f;
+        if (a0->anim_speed > 5.0f) {
+            a0->anim_speed = 5.0f;
+        } else if (a0->anim_speed < 0.0f) {
+            a0->anim_speed = 0.0f;
         }
     } else if (a <= 0.0f || a < cur) {
         walker_step_in_place_yaw(a0, ang);
-        *(f32 *)(a0 + 0x48) = 1.0f;
+        a0->anim_speed = 1.0f;
     }
-    *(s32 *)(s + 0xBC) = D_L01_001DFBC0_00458F98;
-    if (a0[0x60] & 2) {
-        qzero(s + 0xA0);
+    s->unk_BC = D_L01_001DFBC0_00458F98;
+    if (a0->anim_flags & 2) {
+        qzero(&s->step);
         return 1;
     }
     return 0;

@@ -28,6 +28,8 @@
 #define vidcomic_menu_pre_draw_00496378 func_L01_00496338_00496378
 #undef vidcomic_menu_post_draw_00496378
 #define vidcomic_menu_post_draw_00496378 func_L01_00496358_00496378
+#undef class_message_screen_pre_draw_00496868
+#define class_message_screen_pre_draw_00496868 func_L01_00496768_00496868
 #undef detail_screen_gui_create
 #define detail_screen_gui_create func_L01_00496B00_004963D0
 #undef gui_screen_set_stopped

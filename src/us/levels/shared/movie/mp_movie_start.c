@@ -1,15 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/movie_types.h"
 
-/* NTSC-U counterpart of func_L39_005FB708 (src/levels/shared/L39_005FB708.c) */
 /* localdecomp:start func_L39_005F8F70 */
-typedef struct { s32 sector; s32 size; } MovieTocEntry;
-typedef struct {
-    s32 header;
-    s32 base;
-    MovieTocEntry files[1];
-} MovieToc;
 extern MovieToc mp_disc_directory_level_us;
 extern u32 hero_intended_velocity_us[];
 extern u8 mp_menu_language_index_us[];

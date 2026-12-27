@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_MAP_RECORD_PACK_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_MAP_RECORD_PACK_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef map_screen_state
 #define map_screen_state D_0022CF80_0039FE68
 

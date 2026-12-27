@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_VEHICLES_UPDATE_SHIP_MOBY_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_VEHICLES_UPDATE_SHIP_MOBY_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef ship_part_mobys
 #define ship_part_mobys D_0022D8B0_003A5CC0
 #undef raycast_down_height_front

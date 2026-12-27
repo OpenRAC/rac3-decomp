@@ -30,10 +30,6 @@
 #define game_mode_pending_003A6C90 D_001D5B90_003A6C90
 #undef game_mode_003A7EF8
 #define game_mode_003A7EF8 D_001D5B94_003A7EF8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef screen_fade_black_003A6C90
-#define screen_fade_black_003A6C90 D_001D9BD0_003A6C90
 #undef screen_fade_black_003A6C90_003A6C90
 #define screen_fade_black_003A6C90_003A6C90 D_001D9BD0_003A6C90_003A6C90
 #undef screen_fade_black_003A7328
@@ -52,20 +48,18 @@
 #define view_matrices D_002222C0_003A7EF8
 #undef camera_eye_position
 #define camera_eye_position D_00222400_003A7EF8
-#undef moby_display_holder_003A6C08
-#define moby_display_holder_003A6C08 D_00225700_003A6C08
-#undef moby_display_holder_003A6C90
-#define moby_display_holder_003A6C90 D_00225700_003A6C90
-#undef moby_display_holder_003A6F50
-#define moby_display_holder_003A6F50 D_00225700_003A6F50
-#undef moby_display_holder_003A7328
-#define moby_display_holder_003A7328 D_00225700_003A7328
-#undef moby_display_holder_003A76A0
-#define moby_display_holder_003A76A0 D_00225700_003A76A0
-#undef moby_display_holder_003A7A18
-#define moby_display_holder_003A7A18 D_00225700_003A7A18
-#undef moby_display_holder_3A7708
-#define moby_display_holder_3A7708 D_00225700_3A7708
+#undef cutscene_playback_003A6C90
+#define cutscene_playback_003A6C90 D_00225700_003A6C90
+#undef cutscene_playback_003A6F50
+#define cutscene_playback_003A6F50 D_00225700_003A6F50
+#undef cutscene_playback_003A7328
+#define cutscene_playback_003A7328 D_00225700_003A7328
+#undef cutscene_playback_003A76A0
+#define cutscene_playback_003A76A0 D_00225700_003A76A0
+#undef cutscene_playback_003A7A18
+#define cutscene_playback_003A7A18 D_00225700_003A7A18
+#undef cutscene_playback_3A7708
+#define cutscene_playback_3A7708 D_00225700_3A7708
 #undef render_view_state_003A76A0
 #define render_view_state_003A76A0 D_00225900_003A76A0
 #undef render_view_state_003A7CB8
@@ -74,8 +68,6 @@
 #define game_vsync_callback D_13D208
 #undef popup_seen_bits_short
 #define popup_seen_bits_short D_142BA0
-#undef disc_toc_short
-#define disc_toc_short D_160C40
 #undef disc_toc_003A7328
 #define disc_toc_003A7328 D_160C40_003A7328
 #undef hero_item_slots
@@ -90,10 +82,8 @@
 #define vec_scale func_0038D200_003A6C90
 #undef load_cutscene_003A7880
 #define load_cutscene_003A7880 func_003A7328_003A7880
-#undef moby_spawn_003A5AF8
-#define moby_spawn_003A5AF8 func_003C2868_003A5AF8
-#undef moby_spawn_003A6F50
-#define moby_spawn_003A6F50 func_003C2868_003A6F50
+#undef moby_spawn
+#define moby_spawn func_003C2868_003A6F50
 #undef moby_anim_keys
 #define moby_anim_keys func_003C2D68_003A6C90
 #undef moby_update_bounds
@@ -108,10 +98,6 @@
 #define sceGsSyncVCallback func_12D4D8
 #undef snd_Pump
 #define snd_Pump func_13B620
-#undef snd_Pump_003A76A0
-#define snd_Pump_003A76A0 func_13B620_003A76A0
-#undef snd_queue_command_18
-#define snd_queue_command_18 func_13C170
 #undef cd_start_read
 #define cd_start_read func_13CD28
 #undef snd_CheckLoadInProgress

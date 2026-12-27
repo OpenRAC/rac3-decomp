@@ -1,82 +1,87 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/hero_types.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L02_003A29D0 (src/levels/shared/L02_003A29D0.c): 0.02 -> 0.0166667 */
+/*
+ * NTSC-U version of `layered_water_init_l02`. Constants changed from PAL to NTSC-U: 0.02 ->
+ * 0.0166667.
+ */
 /* localdecomp:start func_L02_003A0BF0 */
-/* log: start from NTSC-U draft with PAL names */
-typedef struct V4_003A29D0 { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A29D0;
-typedef struct LayeredWaterPath {
-    s32 count;
-    u8 pad4[0xC];
-    V4_003A29D0 pts[1];
-} LayeredWaterPath;
-typedef struct LayeredWaterScrollOffset { s32 w0; s32 w4; } LayeredWaterScrollOffset;
 typedef struct LayeredWaterSetupVars {
     u8 pad0[0x14];
-    s32 w14;
+    s32 unk_14;
     u8 pad18[0x18];
-    s32 w30;
+    s32 unk_30;
     u8 pad34[8];
-    s32 w3C;
-    f32 f40;
+    s32 unk_3C;
+    f32 unk_40;
     u8 pad44[4];
-    f32 f48;
-    f32 f4C;
-    f32 f50;
-    f32 f54;
-    f32 f58;
+    f32 unk_48;
+    f32 unk_4C;
+    f32 unk_50;
+    f32 unk_54;
+    f32 unk_58;
     u8 pad5C[4];
-    LayeredWaterScrollOffset e60[4];
-    V4_003A29D0 v80;
+    LayeredWaterScrollOffset unk_60[4];
+    vu0_v4 unk_80;
     u8 pad90[8];
-    s32 w98;
+    s32 unk_98;
 } LayeredWaterSetupVars;
 
-extern LayeredWaterPath *map_path_table_florana_us[];
+extern struct MapPathTable *map_path_table_florana_us[];
 extern u8 *moby_array_base_l02_us;
 __asm__(".extern D_L02_001DEA1C, 4");
-extern void func_003886C0(f32 *, f32 *, f32 *, f32);
+extern void vec3_lerp_us(f32 *, f32 *, f32 *, f32);
 extern void moby_set_state(void *, s32, s32);
 
+
+/*
+ * Initializes the water surface: makes it opaque, doubles the layer count (at most 4), caps the
+ * cell size at 32, gives each layer a random scroll offset and builds the grid.
+ */
 void layered_water_init_us(u8 *a0, void *arg) {
     LayeredWaterSetupVars *s = arg;
-    V4_003A29D0 mn;
-    V4_003A29D0 mx;
-    LayeredWaterPath *mesh;
+    vu0_v4 mn;
+    vu0_v4 mx;
+    struct MapPathTable *mesh;
     s32 i;
     s32 k;
 
     a0[0x30] = 0xFF;
-    s->w14 = s->w14 << 1;
-    if (s->w14 >= 5) {
-        s->w14 = 4;
-    } else if (s->w14 < 0) {
-        s->w14 = 0;
+    s->unk_14 = s->unk_14 << 1;
+    if (s->unk_14 >= 5) {
+        s->unk_14 = 4;
+    } else if (s->unk_14 < 0) {
+        s->unk_14 = 0;
     }
     for (i = 0; i < 4; i++) {
-        s->e60[i].w0 = 0;
-        s->e60[i].w4 = 0;
+        s->unk_60[i].unk_00 = 0;
+        s->unk_60[i].unk_04 = 0;
     }
-    s->w30 = 0;
-    if (s->f40 != *(f32 *)&s->w30) {
-        if (s->f40 < *(f32 *)&s->w30) {
-            s->f40 = -s->f40;
-            s->f50 = -1.0f;
+    s->unk_30 = 0;
+    if (s->unk_40 != *(f32 *)&s->unk_30) {
+        if (s->unk_40 < *(f32 *)&s->unk_30) {
+            s->unk_40 = -s->unk_40;
+            s->unk_50 = -1.0f;
         } else {
-            s->f50 = 1.0f;
+            s->unk_50 = 1.0f;
         }
-        s->f40 = 360.0f / s->f40 * 60.0f;
-        s->f48 = 1.0f / s->f48;
-        s->f4C = 1.0f / s->f4C;
+        s->unk_40 = 360.0f / s->unk_40 * 60.0f;
+        s->unk_48 = 1.0f / s->unk_48;
+        s->unk_4C = 1.0f / s->unk_4C;
     }
-    if (s->f54 != 0.0f) {
-        s->f54 = s->f54 * 0.0166666675f;
+    if (s->unk_54 != 0.0f) {
+        s->unk_54 = s->unk_54 * 0.0166666675f;
     }
-    if (s->f58 != 0.0f) {
-        s->f58 = s->f58 * 0.0166666675f;
+    if (s->unk_58 != 0.0f) {
+        s->unk_58 = s->unk_58 * 0.0166666675f;
     }
-    mesh = map_path_table_florana_us[s->w3C];
+    mesh = map_path_table_florana_us[s->unk_3C];
     mn = mesh->pts[0];
     mx = mesh->pts[0];
     for (k = 1; k < mesh->count; k++) {
@@ -99,9 +104,9 @@ void layered_water_init_us(u8 *a0, void *arg) {
             mx.z = mesh->pts[k].z;
         }
     }
-    func_003886C0((f32 *)&s->v80, (f32 *)&mn, (f32 *)&mx, 0.5f);
-    if (s->w98 != -1) {
-        *(u16 *)(moby_array_base_l02_us + (s->w98 << 8) + 0x34) |= 0x41;
+    vec3_lerp_us((f32 *)&s->unk_80, (f32 *)&mn, (f32 *)&mx, 0.5f);
+    if (s->unk_98 != -1) {
+        ((struct Moby *)(moby_array_base_l02_us + (s->unk_98 << 8)))->mode_flags |= 0x41;
     }
     moby_set_state(a0, 1, -1);
 }

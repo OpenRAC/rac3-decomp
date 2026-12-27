@@ -1,6 +1,6 @@
-#include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0039BD08 (src/levels/shared/L01_00396B78.c). */
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -17,11 +17,13 @@ typedef struct {
 } AcidArcDrawView;
 extern s32 D_L01_001DE134;
 __asm__(".extern D_L01_001DE134, 4");
-void nitro_acid_arc_draw(u8 *owner, AcidArcDrawView *state) {
+/* Draws one acid arc: samples a cubic curve between its two ends, jitters each point by 0.075,
+   and draws a ribbon through them, brighter while the arc's release timer is 10 or more. */
+void nitro_acid_arc_draw_us(u8 *owner, AcidArcDrawView *state) {
     extern void vec_cubic(void *, void *, void *, void *, void *, f32);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388830(void *, void *, f32);
-    extern s32 func_0037E208(s32, s32);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern s32 rand_int_us(s32, s32);
     extern void arc_ribbon_draw(u8 *, s32, void *, s32);
     vu0_v4 points[D_L01_001DE134 + 1];
     vu0_v4 start, end, jitter;
@@ -35,16 +37,16 @@ void nitro_acid_arc_draw(u8 *owner, AcidArcDrawView *state) {
         vec_add_ba(&end, &end, &state->edir);
         vec_cubic(&points[i], &state->sdir, &state->edir, &start, &end, t);
         jitter.w = 0.0f;
-        jitter.x = func_0037E250(-1.0f, 1.0f);
-        jitter.y = func_0037E250(-1.0f, 1.0f);
-        jitter.z = func_0037E250(-1.0f, 1.0f);
-        func_00388830(&jitter, &jitter, 0.075f);
+        jitter.x = rand_range_us(-1.0f, 1.0f);
+        jitter.y = rand_range_us(-1.0f, 1.0f);
+        jitter.z = rand_range_us(-1.0f, 1.0f);
+        vec_set_length_us(&jitter, &jitter, 0.075f);
         vec_add_ba(&points[i], &points[i], &jitter);
     }
     if (state->level >= 10) {
-        arc_ribbon_draw(owner, func_0037E208(64, 128), points, D_L01_001DE134 + 1);
+        arc_ribbon_draw(owner, rand_int_us(64, 128), points, D_L01_001DE134 + 1);
     } else {
-        arc_ribbon_draw(owner, func_0037E208(0, 64), points, D_L01_001DE134 + 1);
+        arc_ribbon_draw(owner, rand_int_us(0, 64), points, D_L01_001DE134 + 1);
     }
 }
 /* localdecomp:end func_L01_0039A828 */

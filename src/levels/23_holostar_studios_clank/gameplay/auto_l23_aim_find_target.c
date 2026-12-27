@@ -3,34 +3,26 @@
 #include "names/levels/data_23.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_23.h"
-#include "names/levels/shared.h"
+#include "structs/hero.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad0[0xA];
-    u8 xA;
+    u8 unk_0A;
     u8 padB[0x10 - 0xB];
-    f32 x10;
+    f32 unk_10;
 } S_432D60r;
 
 typedef struct {
     u8 pad0[0x46];
-    u8 x46;
+    u8 unk_46;
 } AimTargetClass;
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    s8 x20;
-    u8 pad21[0x24 - 0x21];
-    AimTargetClass *x24;
-    u8 pad28[0xF8 - 0x28];
-    f32 xF8;
-} S_432D60m;
 
-extern u8 hero[];
+extern struct Hero hero;
 extern vu0_v4 camera_position;
-extern S_432D60m *aim_search_mobys[];
+extern struct Moby *aim_search_mobys[];
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern S_432D60r *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
@@ -46,15 +38,15 @@ extern void dir_from_angles(void *, f32, f32, f32);
    and 60 degrees of the shooter's heading is returned at once; otherwise the nearest one within
    `max_distance`, within `max_angle` of the aim and in line of sight wins. Writes the aim yaw
    and pitch and, for that case, the target's aim height; returns the moby or 0. */
-S_432D60m *auto_l23_aim_find_target(S_432D60m *shooter, vu0_v4 *from, vu0_v4 *aim_dir, f32 *yaw, f32 *pitch, f32 *target_height,
+struct Moby *auto_l23_aim_find_target(struct Moby *shooter, vu0_v4 *from, vu0_v4 *aim_dir, f32 *yaw, f32 *pitch, f32 *target_height,
                              f32 max_angle, f32 max_distance) {
     vu0_v4 pos;
     vu0_v4 dir;
     vu0_v4 target_pos;
     vu0_v4 aim_point;
-    S_432D60m **targets;
-    S_432D60m *best;
-    S_432D60m *target;
+    struct Moby **targets;
+    struct Moby *best;
+    struct Moby *target;
     S_432D60r *damage_record;
     s32 i;
     f32 target_yaw;
@@ -63,7 +55,7 @@ S_432D60m *auto_l23_aim_find_target(S_432D60m *shooter, vu0_v4 *from, vu0_v4 *ai
     f32 aim_error;
     f32 radius;
     f32 radius_angle;
-    u8 *ratchet;
+    struct Hero *ratchet;
     vu0_v4 *pos_ptr;
     vu0_v4 *dir_ptr;
 
@@ -74,26 +66,26 @@ S_432D60m *auto_l23_aim_find_target(S_432D60m *shooter, vu0_v4 *from, vu0_v4 *ai
     *dir_ptr = *aim_dir;
     *yaw = fast_atan2(dir_ptr->x, dir_ptr->y);
     *pitch = -fast_atan2(vec_length_xy(dir_ptr), dir_ptr->z);
-    ratchet = hero;
+    ratchet = &hero;
     for (i = 0; (target = (targets = aim_search_mobys)[i]) != 0; i++) {
-        if (target->x20 < 0) {
+        if (*(s8 *)&target->state < 0) {
             continue;
         }
-        target_pos = target->pos;
+        target_pos = target->position;
         damage_record = moby_damage_record(target);
         if (damage_record != 0) {
-            target_pos.z += damage_record->x10;
+            target_pos.z += damage_record->unk_10;
         } else {
             target_pos.z += 0.5f;
         }
-        if (target == 0 || target->x24 == 0 || target->x24->x46 != 5) {
+        if (target == 0 || target->pclass == 0 || ((AimTargetClass *)target->pclass)->unk_46 != 5) {
             continue;
         }
         target_yaw = fast_atan2(target_pos.x - pos_ptr->x, target_pos.y - pos_ptr->y);
         target_pitch = fast_atan2(vec_distance_xy(pos_ptr, &target_pos), target_pos.z - pos_ptr->z);
         distance = vec_distance(pos_ptr, &target_pos);
         if (distance < 7.5f) {
-            if (angle_between(shooter->xF8, fast_atan2(target->pos.x - shooter->pos.x, target->pos.y - shooter->pos.y)) < 1.0471976f) {
+            if (angle_between(shooter->rotation.z, fast_atan2(target->position.x - shooter->position.x, target->position.y - shooter->position.y)) < 1.0471976f) {
                 if (__builtin_fabsf(target_pitch) < 1.0471976f) {
                     *pitch = -target_pitch;
                     *yaw = target_yaw;
@@ -104,12 +96,12 @@ S_432D60m *auto_l23_aim_find_target(S_432D60m *shooter, vu0_v4 *from, vu0_v4 *ai
         if (max_distance < distance) {
             continue;
         }
-        dir_from_angles(&aim_point, distance, *yaw, *pitch + *(f32 *)(ratchet + 0x344) * 0.5f);
+        dir_from_angles(&aim_point, distance, *yaw, *pitch + ratchet->ground_pitch * 0.5f);
         vec_add_ab(&aim_point, &aim_point, pos_ptr);
         aim_error = fast_asin(vec_distance(&aim_point, &target_pos) / (distance + distance));
         aim_error = aim_error + aim_error;
         if (max_angle < aim_error && damage_record != 0) {
-            radius = damage_record->xA * 8;
+            radius = damage_record->unk_0A * 8;
             radius *= 0.125f;
             radius_angle = fast_asin(radius / distance);
             if (radius < distance) {
@@ -127,7 +119,7 @@ S_432D60m *auto_l23_aim_find_target(S_432D60m *shooter, vu0_v4 *from, vu0_v4 *ai
         max_distance = distance;
         *yaw = target_yaw;
         if (damage_record != 0) {
-            *target_height = damage_record->x10;
+            *target_height = damage_record->unk_10;
         } else {
             *target_height = 0.5f;
         }

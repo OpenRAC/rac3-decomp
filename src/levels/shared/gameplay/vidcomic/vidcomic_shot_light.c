@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L31_003A0C88 */
 extern s32 vidcomic_l31_shot_light_period;
@@ -17,10 +19,10 @@ extern void vidcomic_light_update(void *, void *, s32, f32, f32);
 
 /* Keeps the light that travels with a shot at its position, pulsing its color between two of the
    shot's colors. */
-void vidcomic_shot_light(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void vidcomic_shot_light(struct Moby *moby) {
+    struct VidcomicShotVars *vars = moby->pvar;
     f32 wave = fast_cos((f32)(vidcomic_spawner_frame_counter % vidcomic_l31_shot_light_period) * 6.2831855f / (f32)vidcomic_l31_shot_light_period);
-    s32 color = colour_lerp(wave * 0.5f + 0.5f, *(s32 *)(vars + 0x44), *(s32 *)(vars + 0x4C));
-    vidcomic_light_update(moby + 0x10, vars + 0x54, color, vidcomic_l31_shot_light_size, D_L31_001DE73C);
+    s32 color = colour_lerp(wave * 0.5f + 0.5f, vars->color_a0, vars->color_b0);
+    vidcomic_light_update(&moby->position, &vars->light_handle, color, vidcomic_l31_shot_light_size, D_L31_001DE73C);
 }
 /* localdecomp:end func_L31_003A0C88 */

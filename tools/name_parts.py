@@ -99,6 +99,17 @@ def placements():
             for row in fields("levels/functions.tsv") if len(row) >= 7}
 
 
+def copies():
+    """The catalogue key of each address at which only one shared routine is built."""
+    found = defaultdict(set)
+    for row in fields("levels/functions.tsv"):
+        if len(row) >= 7:
+            for place in row[6].split(","):
+                level, _, address = place.partition(":")
+                found[f"func_L{level}_{address}"].add(row[0])
+    return {copy: min(keys) for copy, keys in found.items() if len(keys) == 1 and copy not in keys}
+
+
 def multiplayer_functions(catalogue):
     return {key for key, levels in catalogue.items() if levels and levels <= set(range(39, 54))}
 
@@ -195,6 +206,7 @@ def plan(rows, labels):
                 shared[scope, key] = "data"
     catalogue = placements()
     multiplayer = multiplayer_functions(catalogue)
+    places = copies()
     variants, omitted = {}, []
     shifted = {(k, label): names["levels"][k] for program, k, label in native_pairs()
                if program == "levels" and k in names["levels"] and k != label
@@ -251,7 +263,8 @@ def plan(rows, labels):
             for owner in srcnames.OWNER.findall(text):
                 levels.update(catalogue.get(owner, ()))
             table = views[scopes[1]] if scope == "levels" else names[scope]
-            mapping, skipped = name_variants.plan(text, words, old, table, common, levels, slots[scopes[-1]])
+            mapping, skipped = name_variants.plan(text, words, old, table, common, levels, slots[scopes[-1]],
+                                                  places if scope == "levels" else {})
             if mapping:
                 part = name_variants.part(path.relative_to(ROOT))
                 if part in variants:

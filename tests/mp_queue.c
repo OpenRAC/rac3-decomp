@@ -10,7 +10,7 @@
 #include "src/mp_core/net/channels.c"
 #include "src/mp_core/net/player_state.c"
 
-MpNetworkState mp_network_state;
+struct MpNetworkState mp_network_state;
 s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 s32 mp_frame_count;
 s32 dme_dispatch_results[4];
@@ -165,7 +165,7 @@ int main(void) {
     assert(dme_set_handler(9, 2, net_channel_recv_9) == 8);
     assert(channels[2] == 10 && processed == 0 && counts[2 * 16 + 9] == 0);
     net_app_handlers[9] = receive;
-    mp_network_state.slotByClient[3] = 1;
+    mp_network_state.slot_by_client[3] = 1;
     remote.sequence = -1;
     for (frame = 0; frame < 1024; ++frame) {
         mp_frame_count = 1000 + frame;
@@ -173,7 +173,7 @@ int main(void) {
         body.sequence = (u8)frame;
         body.position[0] = 6400 + frame;
         assert(deliver(&body) == 0);
-        assert(mp_network_state.lastState[1] == mp_network_state.time);
+        assert(mp_network_state.last_state[1] == mp_network_state.time);
         if (frame == 0) {
             assert(remote.count == 1 && remote.current == NULL);
         } else {

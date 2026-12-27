@@ -6,5 +6,11 @@
 #define game_mode_cooldown_frames_0045A520 D_L01_001D7DB8_0045A520
 #undef overlay_screen_type_get
 #define overlay_screen_type_get func_L01_00415CC0_00459F60
+#undef overlay_screen_set_word_94
+#define overlay_screen_set_word_94 func_L01_00415DC8_00459EF0
+#undef text_screen_enter_callback
+#define text_screen_enter_callback func_L01_00422FE0_00459F60
+#undef text_screen_leave_callback
+#define text_screen_leave_callback func_L01_00423000_00459F60
 
 #endif

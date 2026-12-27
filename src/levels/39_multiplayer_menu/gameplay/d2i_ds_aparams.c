@@ -1,38 +1,11 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/gameplay_types.h"
 
-typedef struct S_00504410 {
-    u8 pad[0x20];
-    u8 *f20;
-    void (*f24)(void);
-    s32 f28;
-    s32 f2C;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-} S_00504410;
 
 /* localdecomp:start func_L39_005013E0 */
-typedef struct Asn1DecodeContext {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    s64 slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} Asn1DecodeContext;
 
-typedef struct Asn1String {
-    s32 length;
-    s32 type;
-    u8 *data;
-} Asn1String;
 
 typedef struct DSA_005013E0 {
     s32 pad0;
@@ -44,25 +17,27 @@ typedef struct DSA_005013E0 {
 } DSA_005013E0;
 
 extern DSA_005013E0 *dsa_new(void);
-extern s32 asn1_GetSequence(Asn1DecodeContext *, s64 *);
+extern s32 asn1_GetSequence(Asn1Ctx *, s64 *);
 extern void *d2i_ASN1_INTEGER(Asn1String **, u8 **, s64);
 extern void *BN_bin2bn(u8 *, s32, void *);
 extern void ASN1_STRING_free(Asn1String *);
-extern s32 asn1_Finish(Asn1DecodeContext *);
+extern s32 asn1_Finish(Asn1Ctx *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void dsa_free(DSA_005013E0 *);
 
 /* OpenSSL's d2i_DSAparams */
-/* d2i_DSAparams: Decodes DER DSA parameters: a SEQUENCE of the three INTEGERs p, q and g, into a DSA object.
- * Parameters: a is an optional in/out object, pp the in/out read pointer, length the bytes available.
- * Returns the DSA object, or 0 on error. */
+/*
+ * Decodes DER DSA parameters: a SEQUENCE of the three INTEGERs p, q and g, into a DSA object.
+ * Parameters: a is an optional in/out object, pp the in/out read pointer, length the bytes
+ * available. Returns the DSA object, or 0 on error.
+ */
 DSA_005013E0 *d2i_DSAparams(DSA_005013E0 **a, u8 **pp, s64 length) {
     s32 i = 4;
     Asn1String *bs = 0;
     DSA_005013E0 *ret = 0;
-    Asn1DecodeContext c;
+    Asn1Ctx c;
 
-    c.pp = pp;
+    c.cursor = pp;
     c.q = *pp;
     c.error = 4;
     if (a == 0 || *a == 0) {
@@ -120,22 +95,24 @@ err:
 
 /* localdecomp:start func_L39_00501658 */
 typedef struct EvpPkey {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    s32 state;
+    s32 type;
+    s32 unk_08;
+    s32 key_data;
 } EvpPkey;
 
 extern EvpPkey *evp_pkey_new(void);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 evp_pkey_type(s32);
 extern s32 d2i_RSAPublicKey(s32, s32, s32);
 extern s32 d2i_DSAPublicKey(s32, s32, s32);
 extern void evp_pkey_free(EvpPkey *);
 
-/* d2i_PublicKey: Decodes a DER public key of the given type into an EVP_PKEY: RSA (type 6) through d2i_RSAPublicKey, DSA (type 0x74) through d2i_DSAPublicKey; other types fail.
- * Parameters: arg0 the key type, arg1 an optional in/out key, arg2 the in/out read pointer, arg3 the bytes available.
- * Returns the key, or 0 on error (reasons 0x8F unknown type, 0x80D decode failed). */
+/*
+ * Decodes a DER public key of the given type into an EVP_PKEY: RSA (type 6) through
+ * d2i_RSAPublicKey, DSA (type 0x74) through d2i_DSAPublicKey; other types fail. Parameters: arg0
+ * the key type, arg1 an optional in/out key, arg2 the in/out read pointer, arg3 the bytes
+ * available. Returns the key, or 0 on error (reasons 0x8F unknown type, 0x80D decode failed).
+ */
 EvpPkey *d2i_PublicKey(s32 type, EvpPkey **out_key, s32 pp, s32 length) {
     EvpPkey *pkey;
     s32 key_data;
@@ -149,16 +126,16 @@ EvpPkey *d2i_PublicKey(s32 type, EvpPkey **out_key, s32 pp, s32 length) {
             return 0;
         }
     }
-    pkey->f4 = type;
-    pkey->f0 = evp_pkey_type(type);
-    switch (pkey->f0) {
+    pkey->type = type;
+    pkey->state = evp_pkey_type(type);
+    switch (pkey->state) {
     case 6:
         key_data = d2i_RSAPublicKey(0, pp, length);
-        pkey->fC = key_data;
+        pkey->key_data = key_data;
         break;
     case 0x74:
         key_data = d2i_DSAPublicKey(0, pp, length);
-        pkey->fC = key_data;
+        pkey->key_data = key_data;
         break;
     default:
         ERR_put_error(0xD, 0x9C, 0x8F, 0, 0);
@@ -203,11 +180,11 @@ s32 d2i_DSAPublicKey(s32 key_addr, s32 read_ptr_addr, s32 available) {
     s32 reason = 0x82;
     Asn1String *integer;
     DsaKey *dsa = 0;
-    Asn1DecodeContext asn1;
+    Asn1Ctx asn1;
 
     asn1.error = 4;
     integer = 0;
-    asn1.pp = (u8 **)read_ptr_addr;
+    asn1.cursor = (u8 **)read_ptr_addr;
     asn1.q = *(u8 **)read_ptr_addr;
     if (key_ref == 0 || *key_ref == 0) {
         if ((dsa = (DsaKey *)dsa_new()) == 0) {
@@ -291,12 +268,17 @@ typedef struct DesSpTables {
 
 extern DesSpTables *crypto_get_globals(void);
 
-/* des_encrypt: encrypts or decrypts one 64-bit DES block in place with the key schedule, using
-   the eight SP tables; enc only chooses the order of the subkeys. Parameters: data the block, ks
-   the key schedule, enc 1 to encrypt, 0 to decrypt. */
+/*
+ * Encrypts or decrypts one 64-bit DES block in place with the key schedule, using the eight SP
+ * tables; enc only chooses the order of the subkeys. Parameters: data the block, ks the key
+ * schedule, enc 1 to encrypt, 0 to decrypt.
+ */
 /* OpenSSL's DES_encrypt1 (DES_LONG is 64-bit here) */
-/* des_encrypt: One DES block pass over a 64-bit block with the key schedule, in place. enc selects encryption or decryption (the subkey order). Uses the eight SP tables.
- * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
+/*
+ * One DES block pass over a 64-bit block with the key schedule, in place. enc selects encryption
+ * or decryption (the subkey order). Uses the eight SP tables. Parameters: data the block, ks the
+ * key schedule, enc 1 to encrypt, 0 to decrypt.
+ */
 void des_encrypt(u64 *data, u64 *ks, s32 enc) {
     u64 left, right, swap, even_word, odd_word;
     u64 *subkeys;
@@ -402,8 +384,10 @@ void des_encrypt(u64 *data, u64 *ks, s32 enc) {
 /* localdecomp:start func_L39_00502618 */
 /* OpenSSL's DES_encrypt1 (DES_LONG is 64-bit here, SP tables via a global accessor) */
 /* uses the file's S_00501B08 (same layout) and its `crypto_get_globals` declaration */
-/* des_encrypt2: The variant of des_encrypt used inside triple DES: the same rounds without the initial and final permutations.
- * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
+/*
+ * The variant of des_encrypt used inside triple DES: the same rounds without the initial and final
+ * permutations. Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt.
+ */
 void des_encrypt2(u64 *data, void *ks, s32 enc) {
     u64 left, right, even_word, odd_word;
     s32 i;
@@ -493,8 +477,10 @@ void des_encrypt2(u64 *data, void *ks, s32 enc) {
 extern void des_encrypt2(u64 *, void *, s32);
 
 /* OpenSSL's DES_encrypt3 (DES_LONG is 64-bit here) */
-/* des_encrypt3: Triple DES encryption of one block in place: encrypt with ks1, decrypt with ks2, encrypt with ks3 (EDE).
- * Parameters: data the block, ks1, ks2, ks3 the key schedules. */
+/*
+ * Triple DES encryption of one block in place: encrypt with ks1, decrypt with ks2, encrypt with
+ * ks3 (EDE). Parameters: data the block, ks1, ks2, ks3 the key schedules.
+ */
 void des_encrypt3(u64 *data, void *ks1, void *ks2, void *ks3) {
     u64 l, r, tt;
 
@@ -523,11 +509,12 @@ void des_encrypt3(u64 *data, void *ks1, void *ks2, void *ks3) {
 /* localdecomp:end func_L39_00502FF8 */
 
 /* localdecomp:start func_L39_005031A8 */
-extern void des_encrypt2(u64 *, void *, s32);
 
 /* OpenSSL's DES_decrypt3 (DES_LONG is 64-bit here) */
-/* des_decrypt3: Triple DES decryption of one block in place: decrypt with ks3, encrypt with ks2, decrypt with ks1.
- * Parameters: data the block, ks1, ks2, ks3 the key schedules. */
+/*
+ * Triple DES decryption of one block in place: decrypt with ks3, encrypt with ks2, decrypt with
+ * ks1. Parameters: data the block, ks1, ks2, ks3 the key schedules.
+ */
 void des_decrypt3(u64 *data, void *ks1, void *ks2, void *ks3) {
     u64 l, r, tt;
 
@@ -556,15 +543,16 @@ void des_decrypt3(u64 *data, void *ks1, void *ks2, void *ks3) {
 /* localdecomp:end func_L39_005031A8 */
 
 /* localdecomp:start func_L39_00503360 */
-/* Log: DES_ncbc_encrypt, from OpenSSL/libdes (DES_LONG is u64 here).
- * First draft (in/out as params): 119 diff. Local in/out copied from input/output
- * params (libdes style) -> 12 diff (only $t5/$t6 temp swap). Declaration order of the
- * locals (in,out first, then tin, xor, tout) -> MATCH. ee29 file: permuter unavailable. */
 extern void des_encrypt(u64 *, u64 *, s32);
 
 /* OpenSSL's DES_ncbc_encrypt (DES_LONG is 64-bit here) */
-/* des_ncbc_encrypt: DES in CBC mode over a buffer, updating the initialisation vector. enc selects encryption or decryption; the last partial block is padded with the data already there.
- * Parameters: input and output the buffers, length the byte count, schedule the key schedule, ivec the 8-byte IV (updated), enc 1 to encrypt, 0 to decrypt. */
+/*
+ * DES in CBC mode over a buffer, updating the initialisation vector. enc selects encryption or
+ * decryption; the last partial block is padded with the data already there. Parameters: input and
+ * output the buffers, length the byte count, schedule the key schedule, ivec the 8-byte IV
+ * (updated), enc 1 to encrypt, 0 to decrypt. Log: DES_ncbc_encrypt, from OpenSSL/libdes (DES_LONG
+ * is u64 here).
+ */
 void des_ncbc_encrypt(u8 *input, u8 *output, long length, void *schedule, u8 *ivec, s32 enc) {
     u8 *in, *out;
     u64 tin0, tin1;
@@ -731,8 +719,11 @@ extern void des_encrypt3(u64 *data, void *ks1, void *ks2, void *ks3);
 extern void des_decrypt3(u64 *data, void *ks1, void *ks2, void *ks3);
 
 /* OpenSSL's DES_ede3_cbc_encrypt (DES_LONG is 64-bit here) */
-/* des_ede3_cbc_encrypt: Triple DES (EDE) in CBC mode over a buffer, updating the initialisation vector.
- * Parameters: input and output the buffers, length the byte count, ks1, ks2, ks3 the key schedules, ivec the 8-byte IV (updated), enc 1 to encrypt, 0 to decrypt. */
+/*
+ * Triple DES (EDE) in CBC mode over a buffer, updating the initialisation vector. Parameters:
+ * input and output the buffers, length the byte count, ks1, ks2, ks3 the key schedules, ivec the
+ * 8-byte IV (updated), enc 1 to encrypt, 0 to decrypt.
+ */
 void des_ede3_cbc_encrypt(u8 *input, u8 *output, long length, void *ks1, void *ks2, void *ks3, u8 *ivec, s32 enc) {
     u64 tin0, tin1, tout0, tout1, xor0, xor1;
     u8 *in;
@@ -904,16 +895,15 @@ void des_ede3_cbc_encrypt(u8 *input, u8 *output, long length, void *ks1, void *k
 
 /* localdecomp:start func_L39_005042F8 */
 typedef struct S_005042F8 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    void *fC;
-    s32 f10;
-    s32 f14;
+    s32 unk_00;
+    s32 unk_04;
+    s32 owner;
+    void *ctx;
+    s32 unk_10;
+    s32 unk_14;
 } S_005042F8;
 
 extern void *CRYPTO_malloc(s32);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void mp_memset(void *, s32, s32);
 extern void *crypto_method_ctx_new(void);
 extern s32 crypto_attrs_new(void);
@@ -923,8 +913,12 @@ extern void crypto_method_ctx_free(void *);
 extern void crypto_attrs_free(s32);
 extern void CRYPTO_free(void *);
 
-/* object_with_state_new: Allocates a 0x18-byte record for a non-null owner arg0 and fills it with two sub-objects, one from `crypto_method_ctx_new` and one from `crypto_attrs_new` (the latter configured with `crypto_attrs_set`). On any failure the parts made so far are freed.
- * Parameter arg0 the owner. Returns the record, or 0 on failure (reasons 0xE null argument, 0x21 out of memory). */
+/*
+ * Allocates a 0x18-byte record for a non-null owner arg0 and fills it with two sub-objects, one
+ * from `crypto_method_ctx_new` and one from `crypto_attrs_new` (the latter configured with
+ * `crypto_attrs_set`). On any failure the parts made so far are freed. Parameter arg0 the owner.
+ * Returns the record, or 0 on failure (reasons 0xE null argument, 0x21 out of memory).
+ */
 S_005042F8 *object_with_state_new(s32 owner) {
     S_005042F8 *result = 0;
     S_005042F8 *rec;
@@ -939,21 +933,21 @@ S_005042F8 *object_with_state_new(s32 owner) {
         return 0;
     }
     mp_memset(rec, 0, 0x18);
-    rec->f8 = owner;
-    if ((rec->fC = crypto_method_ctx_new()) != 0) {
-        if ((rec->f4 = crypto_attrs_new()) != 0) {
-            rec->f10 = 1;
-            crypto_attrs_set(rec->f4, 1, 2, 0, crypto_get_random_method(), 0, 0);
+    rec->owner = owner;
+    if ((rec->ctx = crypto_method_ctx_new()) != 0) {
+        if ((rec->unk_04 = crypto_attrs_new()) != 0) {
+            rec->unk_10 = 1;
+            crypto_attrs_set(rec->unk_04, 1, 2, 0, crypto_get_random_method(), 0, 0);
             result = rec;
             rec = 0;
         }
     }
     if (rec != 0) {
-        if (rec->fC != 0) {
-            crypto_method_ctx_free(rec->fC);
+        if (rec->ctx != 0) {
+            crypto_method_ctx_free(rec->ctx);
         }
-        if (rec->f4 != 0) {
-            crypto_attrs_free(rec->f4);
+        if (rec->unk_04 != 0) {
+            crypto_attrs_free(rec->unk_04);
         }
         CRYPTO_free(rec);
     }

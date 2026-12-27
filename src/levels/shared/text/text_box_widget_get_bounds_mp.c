@@ -4,13 +4,23 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00618930 */
-/* from frontbin's func_003F1998 (the same function in the front end) */
+/* from frontbin's `text_box_widget_get_bounds` (the same function in the front end) */
 extern s32 gui_element_test_flags(void *, s32);
 extern void gui_element_get_alignment_front(void *, s32 *, s32 *);
 extern void mp_memset(void *, s32, s32);
 
-typedef struct { u8 b[16]; } TextBoxBoundsRect;
-typedef struct { u8 pad[0x10]; f32 x, y, width, height, shadow_x, shadow_y; } TextBoxBoundsInput;
+typedef struct {
+    /* 0x00 */ u8 b[16];
+} TextBoxBoundsRect;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ f32 x;
+    /* 0x14 */ f32 y;
+    /* 0x18 */ f32 width;
+    /* 0x1C */ f32 height;
+    /* 0x20 */ f32 shadow_x;
+    /* 0x24 */ f32 shadow_y;
+} TextBoxBoundsInput;
 
 /* Computes a widget's rectangle (left, top, right, bottom) inside parent_rect: its position is a
    fraction of the parent and its size is taken as is, centered on the position unless

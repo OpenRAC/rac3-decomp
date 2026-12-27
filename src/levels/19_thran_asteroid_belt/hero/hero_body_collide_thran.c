@@ -4,10 +4,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
 #include "vu0.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L19_004E4A58 */
-extern u8 hero[];
+extern struct Hero hero;
 extern vu0_q coll_resolved_position[];
 __asm__(".extern D_L19_001D677C, 4");
 extern s32 level_custom_gravity;
@@ -22,6 +24,7 @@ extern s32 func_L01_003FDCA0(void *, s32, f32);
 extern f32 vec_length(void *);
 extern void vec_set_length(void *, void *, f32);
 
+
 /* Pushes the hero out of the world: moves him up by an offset that depends on his state, runs up
    to 8 sphere or capsule collision passes and moves him back. Returns -1 when he was pushed more
    than three radii (limiting the move to one radius when mode is 0xF), otherwise 1. */
@@ -30,9 +33,9 @@ s32 hero_body_collide_thran(s32 mode)
     vu0_v4 old_pos;
     vu0_v4 offset;
     vu0_v4 move;
-    u8 *ratchet = hero;
-    u8 *h2;
-    u8 *h3;
+    struct Hero *ratchet = &hero;
+    struct Hero *h2;
+    struct Hero *h3;
     u8 *pos;
     u8 *contact;
     s32 tilted;
@@ -41,70 +44,70 @@ s32 hero_body_collide_thran(s32 mode)
     s32 hit;
     f32 rig_length;
     f32 distance;
-    u8 *hp;
-    u8 *hc;
+    struct Hero *hp;
+    struct Hero *hc;
 
-    if (*(s16 *)(ratchet + 0x1F0) != 0) {
+    if (ratchet->no_cap_timer != 0) {
         return 1;
     }
-    old_pos = *(vu0_v4 *)(ratchet + 0x80);
+    old_pos = ratchet->pos;
     qzero(&offset);
-    if (*(s16 *)(ratchet + 0x2886) != 0) {
+    if (ratchet->unk_2886 != 0) {
         hero_apply_path_limit();
-        *(s16 *)(ratchet + 0x2886) = 0;
+        ratchet->unk_2886 = 0;
     }
     tilted = 0;
-    if (-0.92f < vec3_dot(ratchet + 0x20, ratchet + 0x2E0)) {
+    if (-0.92f < vec3_dot(&ratchet->unk_10[16], &ratchet->down)) {
         tilted = 1;
     }
-    switch (*(s32 *)(ratchet + 0x25CC)) {
+    switch (ratchet->state_type) {
     case 0x11:
         break;
     case 0xF:
         qzero(&offset);
         offset.z = 0.8f;
-        vec_rotate_by_matrix(&offset, &offset, *(u8 **)(ratchet + 0x25C0) + 0xC0);
+        vec_rotate_by_matrix(&offset, &offset, (u8 *)ratchet->body_moby + 0xC0);
         break;
     default:
-        if (ratchet[0x25F4] != 0 || *(s16 *)(ratchet + 0x218) != 0 || tilted != 0) {
-            hc = hero;
-            if (hc[0x25E4] == 2) {
+        if (ratchet->gravity_mode != 0 || ratchet->unk_218 != 0 || tilted != 0) {
+            hc = &hero;
+            if (hc->body_kind == 2) {
                 hero_offset_up(&offset, &offset, 5.0f);
-            } else if (hc[0x25F4] == 1 || *(s16 *)(hc + 0x218) != 0) {
+            } else if (hc->gravity_mode == 1 || hc->unk_218 != 0) {
                 hero_point_local(&offset, 0, 0.0f, 0.0f, 0.6f);
             } else if (level_custom_gravity != 0) {
                 hero_offset_up(&offset, &offset, 0.77f);
             } else {
-                hero_point_local(&offset, 0, 0.0f, 0.0f, *(f32 *)(hc + 0x274));
+                hero_point_local(&offset, 0, 0.0f, 0.0f, hc->capsule_bottom);
             }
         } else {
-            offset.z = *(f32 *)(ratchet + 0x274);
+            offset.z = ratchet->capsule_bottom;
         }
         break;
     }
-    vec_add_ab(hero + 0x80, hero + 0x80, &offset);
+    vec_add_ab(&hero.pos, &hero.pos, &offset);
     for (i = 0; i < 8; i++) {
-        h2 = hero;
-        if (*(s32 *)(h2 + 0x25CC) == 0xF) {
-            if (coll_sphere_push(0.54f, h2 + 0x80, 0xD24, *(void **)(h2 + 0x25C0)) == 0) {
+        h2 = &hero;
+        if (h2->state_type == 0xF) {
+            if (coll_sphere_push(0.54f, &h2->pos, 0xD24, h2->body_moby) == 0) {
                 break;
             }
         } else {
-            if (h2[0x25F4] != 0 || tilted != 0) {
-                pos = h2 + 0x80;
-                hit = coll_sphere_push(*(f32 *)(h2 + 0x284), pos, 0xD24, *(void **)(h2 + 0x25C0));
-                if (*(s16 *)(h2 + 0x1E6) == 0) {
-                    hit |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
+            if (h2->gravity_mode != 0 || tilted != 0) {
+                pos = &h2->pos;
+                hit = coll_sphere_push(h2->radius, pos, 0xD24, h2->body_moby);
+                if (h2->unk_1E6 == 0) {
+                    hit |= func_L01_003FDCA0(pos, 0, h2->radius);
                 }
             } else {
-                rig_length = *(f32 *)(h2 + 0x270) - *(f32 *)(h2 + 0x274);
+                rig_length = h2->capsule_top - h2->capsule_bottom;
                 if (rig_length < 0.05f) {
                     rig_length = 0.05f;
                 }
-                pos = h2 + 0x80;
-                hit = hero_probe_capsule(*(f32 *)(h2 + 0x284), rig_length, pos, 0xD24, *(void **)(h2 + 0x25C0));
-                if (*(s16 *)(h2 + 0x1E6) == 0) {
-                    hit |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
+                pos = &h2->pos;
+                hit = hero_probe_capsule(h2->radius, rig_length, pos, 0xD24, h2->body_moby);
+                if (h2->unk_1E6 == 0) {
+                    hit |= func_L01_003FDCA0(pos, 0, h2->radius);
                 }
             }
             if (hit == 0) {
@@ -112,17 +115,17 @@ s32 hero_body_collide_thran(s32 mode)
             }
         }
         contact = (u8 *)coll_resolved_position;
-        *(vu0_q *)(hero + 0x80) = *(vu0_q *)contact;
-        *(vu0_q *)(hero + 0x250) = *(vu0_q *)(contact + 0x10);
-        *(vu0_q *)(hero + 0x260) = *(vu0_q *)(contact - 0x10);
-        hp = hero;
-        hp[0x2A7] = 1;
-        *(s32 *)(hp + 0x28C) = *(s32 *)(contact - 0x18);
+        *(vu0_q *)&hero.pos = *(vu0_q *)contact;
+        *(vu0_q *)&hero.wall_contact_normal = ((HeroBodyCollideThranContact *)contact)->unk_10;
+        *(vu0_q *)&hero.wall_contact_point = *(vu0_q *)(contact - 0x10);
+        hp = &hero;
+        hp->wall_hit = 1;
+        *(s32 *)&hp->moby_touched = ((s32 *)contact)[-6];
     }
-    vec_sub_ab(hero + 0x80, hero + 0x80, &offset);
-    vec_sub_ab(&move, hero + 0x80, &old_pos);
+    vec_sub_ab(&hero.pos, &hero.pos, &offset);
+    vec_sub_ab(&move, &hero.pos, &old_pos);
     distance = vec_length(&move);
-    if (*(f32 *)(hero + 0x284) * 3.0f < distance) {
+    if (hero.radius * 3.0f < distance) {
     if (mode == 0xF) {
     if (move.x > 512.0f) {
         move.x = 512.0f;
@@ -139,9 +142,9 @@ s32 hero_body_collide_thran(s32 mode)
     } else if (move.z < -512.0f) {
         move.z = -512.0f;
     }
-    h3 = hero;
-    vec_set_length(&move, &move, *(f32 *)(h3 + 0x284));
-    vec_add_ab(h3 + 0x80, &old_pos, &move);
+    h3 = &hero;
+    vec_set_length(&move, &move, h3->radius);
+    vec_add_ab(&h3->pos, &old_pos, &move);
     }
     return -1;
     }

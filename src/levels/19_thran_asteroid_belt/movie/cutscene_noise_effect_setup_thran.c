@@ -3,12 +3,13 @@
 #include "names/levels/data_19.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/globals_movie.h"
+#include "structs/movie_types.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L19_00418E68 */
-typedef struct { u8 pad0[0x20]; void *f20; u8 pad24[0xC]; s32 f30; } CutsceneScreenEffect;
-typedef struct { u8 pad0[0x30]; s32 f30; s32 f34; } CutsceneSceneFrame;
-extern CutsceneScreenEffect cutscene_screen_effect;
-extern CutsceneSceneFrame cutscene_scene;
+extern CutsceneScreen cutscene_screen_effect;
+extern CutscenePlayback cutscene_scene;
 extern u8 cutscene_noise_picture_thran[];
 extern s32 level_current;
 __asm__(".extern D_L19_001D6B84, 4");
@@ -28,7 +29,7 @@ extern void cutscene_screen_setup(void *, s32, void *, s32, s32, s32, s32);
 /* Sets up this level's in-scene screen effect. In scene 1 of level 19 the screen is drawn
    through `cutscene_screen_setup`, with noise while the scene frame is inside one of six windows. */
 void cutscene_noise_effect_setup_thran(void) {
-    CutsceneScreenEffect *effect = &cutscene_screen_effect;
+    CutsceneScreen *effect = &cutscene_screen_effect;
     void *picture = 0;
     void *noise = 0;
     s32 show_noise = 0;
@@ -37,13 +38,13 @@ void cutscene_noise_effect_setup_thran(void) {
     s32 *window_start;
     s32 *window_end;
     D_L19_001D6B84 = 1.0f;
-    effect->f20 = &D_L19_001D6AF0;
+    effect->corners = &D_L19_001D6AF0;
     cutscene_noise_active_thran = 0;
-    effect->f30 = 1;
-    if (level_current == 0x13 && cutscene_scene.f30 == 1) {
-        effect->f30 = 0;
+    effect->has_glint = 1;
+    if (level_current == 0x13 && cutscene_scene.slot == 1) {
+        effect->has_glint = 0;
         show_noise = 1;
-        frame = cutscene_scene.f34;
+        frame = cutscene_scene.frame;
         D_L19_001D6B84 = -1.0f;
         window_start = &cutscene_noise_window_starts_thran;
         window_end = &cutscene_noise_window_ends_thran;

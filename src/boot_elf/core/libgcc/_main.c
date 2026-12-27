@@ -80,7 +80,7 @@ extern int main_initialized;
    to run __do_global_ctors, so we need not do anything here.  */
 
 /* __main (SYMBOL__MAIN) */
-void func_001260D0 ()
+void main ()
 {
   /* Support recursive calls to `main': run initializers just once.  */
   if (! initialized)

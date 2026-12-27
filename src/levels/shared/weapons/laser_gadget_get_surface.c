@@ -5,15 +5,14 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L04_00377118 */
-typedef int u128_00377118 __attribute__((mode(TI)));
 extern s32 refractor_is_deployed(void);
 extern void vec_scale(void *, void *, f32);
-extern u128_00377118 laser_gadget_facing[];
-extern u128_00377118 laser_gadget_position[];
+extern vu0_q laser_gadget_facing[];
+extern vu0_q laser_gadget_position[];
 
 /* Gets the beam-catching point of the held laser gadget (0.2 units in front of its origin) and
    its facing direction. Returns 0 when the gadget is not in play. Probably the Refractor. */
-s32 laser_gadget_get_surface(u128_00377118 *point, u128_00377118 *direction) {
+s32 laser_gadget_get_surface(vu0_q *point, vu0_q *direction) {
     if (refractor_is_deployed() == 0) {
         return 0;
     }

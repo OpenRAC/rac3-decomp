@@ -13,8 +13,10 @@ extern void *mp_net_detail_ranges;
 extern void *mp_net_state_ranges;
 
 /* localdecomp:start net_status_set_tables */
-/* net_status_set_tables: Install the lobby's localized tables for errors, details and
- * interface states. A null pointer selects the corresponding built in table. */
+/*
+ * Install the lobby's localized tables for errors, details and interface states. A null pointer
+ * selects the corresponding built in table.
+ */
 void net_status_set_tables(void *errors, void *details, void *states) {
     mp_net_error_ranges = errors ? errors : mp_default_net_errors;
     mp_net_detail_ranges = details ? details : mp_default_net_details;
@@ -34,8 +36,10 @@ extern char mp_net_range_miss_format[];
 extern void func_00128BF0(const char *, ...);
 
 /* localdecomp:start net_status_find_range */
-/* net_status_find_range: Search from entry for the first inclusive range containing value.
- * Return the entry or log and return null at the sentinel. */
+/*
+ * Search from entry for the first inclusive range containing value. Return the entry or log and
+ * return null at the sentinel.
+ */
 RangeEntry *net_status_find_range(s32 value, RangeEntry *entry) {
     while (entry->name != 0) {
         if (value >= entry->lower && value <= entry->upper) {
@@ -55,13 +59,13 @@ typedef struct {
     s32 code;
     s32 interfaceState;
     u8 pad34[0x04];
-} NetworkStatus_1378A8;
+} NetStatusCodes;
 
 typedef struct {
     s32 lower;
     s32 upper;
     const char *text;
-    void (*format)(char *, s32, const char *, NetworkStatus_1378A8 *, s32 *);
+    void (*format)(char *, s32, const char *, NetStatusCodes *, s32 *);
 } NetStatusMessage;
 
 extern NetStatusMessage *mp_net_error_ranges_001378A8;
@@ -72,12 +76,14 @@ extern void *func_0011D534(void *, s32, u32);
 extern char *func_00120D28(char *, const char *, u32);
 
 /* localdecomp:start net_status_format */
-/* net_status_format: Select an error, detail or state message for status and details. Fill
- * output within capacity using the entry's formatter or its fixed text. */
+/*
+ * Select an error, detail or state message for status and details. Fill output within capacity
+ * using the entry's formatter or its fixed text.
+ */
 void net_status_format(void *output, void *capacity, NetStatusRecord *status, void *details) {
     char *destination = output;
     s32 size = (s32)capacity;
-    NetworkStatus_1378A8 *record = (NetworkStatus_1378A8 *)status;
+    NetStatusCodes *record = (NetStatusCodes *)status;
     s32 *decoded = details;
     NetStatusMessage *entry = 0;
     s32 code = 0;
@@ -120,8 +126,10 @@ typedef struct {
 extern s32 func_0011FFA8(char *, s32, const char *, void *);
 
 /* localdecomp:start net_status_format_description */
-/* net_status_format_description: Use source kind to select the extended description or short
- * message from details. Apply format into destination of size bytes for kinds 3 and 4. */
+/*
+ * Use source kind to select the extended description or short message from details. Apply format
+ * into destination of size bytes for kinds 3 and 4.
+ */
 void net_status_format_description(char *destination, s32 size, const char *format, FormatSource *source, u8 *details) {
     if (source->kind == 3) {
         func_0011FFA8(destination, size, format, details + 0x17C);
@@ -137,12 +145,12 @@ typedef struct {
 } TextEntry;
 extern const char mp_net_status_text_prefix[];
 extern s32 func_00120B70(const char *, const char *, u32);
-extern s32 func_0011FFA8(char *, s32, const char *, void *);
 
 /* localdecomp:start net_status_format_text */
-/* net_status_format_text: Format entry text into destination of size bytes, skipping six
- * bytes for the recognized prefix. Ignore the fourth argument and return the formatted
- * length. */
+/*
+ * Format entry text into destination of size bytes, skipping six bytes for the recognized prefix.
+ * Ignore the fourth argument and return the formatted length.
+ */
 s32 net_status_format_text(char *destination, s32 size, const char *format, s32 unused, TextEntry *entry) {
     char *text = entry->text;
 
@@ -153,45 +161,40 @@ s32 net_status_format_text(char *destination, s32 size, const char *format, s32 
 
 extern const char mp_character_classes[];
 extern u32 func_00120884(const char *);
-extern s32 func_0011FFA8(char *, s32, const char *, void *);
 
 /* localdecomp:start net_status_format_extra */
-/* net_status_format_extra: Trim trailing whitespace from the extra field in details. Apply
- * format into destination of size bytes and return the character count. The record is unused. */
+/*
+ * Trim trailing whitespace from the extra field in details. Apply format into destination of size
+ * bytes and return the character count. The record is unused.
+ */
 s32 net_status_format_extra(char *destination, s32 size, const char *format, void *unusedRecord, u8 *details) {
     char *text = (char *)details + 0x15C;
     s32 length = func_00120884(text);
 
-    while (length != 0 && ((mp_character_classes + 1)[(s32)text[length - 1]] & 8))
+    while (length != 0 && ((mp_character_classes + 1)[text[length - 1]] & 8))
         text[--length] = 0;
     return func_0011FFA8(destination, size, format, text);
 }
 /* localdecomp:end net_status_format_extra */
 
-extern s32 func_0011FFA8(char *, s32, const char *, void *);
 
 /* localdecomp:start net_status_format_name */
-/* net_status_format_name: Format the name at offset 12 in details into destination of size
- * bytes. Ignore flags and return the character count. */
+/*
+ * Format the name at offset 12 in details into destination of size bytes. Ignore flags and return
+ * the character count.
+ */
 s32 net_status_format_name(char *destination, s32 size, const char *format, s32 unusedFlags, u8 *details) {
     return func_0011FFA8(destination, size, format, details + 12);
 }
 /* localdecomp:end net_status_format_name */
 
 /* localdecomp:start net_status_decode */
-typedef struct {
-    u8 pad00[0x28];
-    s32 kind;
-    s32 code;
-    s32 interfaceState;
-    u8 pad34[0x04];
-} NetStatusCodes;
 
 typedef struct {
     const char *name;
     enum { REPLY_ERROR = 0x12D, REPLY_USE_DETAIL = 0x12E } value;
     s32 code;
-} ErrorName_137BA0;
+} ErrorName;
 
 /* Both replies start with the status pair read by func_001378A8. Kind 3
    carries several strings, while kind 4 has one message at offset 8. */
@@ -212,26 +215,23 @@ typedef struct {
     char description[0x80];
 } NetStatusDetail;
 
-extern ErrorName_137BA0 mp_net_reply_names[];
+extern ErrorName mp_net_reply_names[];
 extern const char mp_net_error_prefix[], mp_net_error_404_name[], mp_net_error_401_name[], mp_net_error_401_second[], mp_net_error_401_third[];
 extern const char mp_net_error_402_name[], mp_net_error_302_text[], mp_net_detail_prefix[], mp_net_long_error_prefix[], mp_net_short_error_prefix[];
-extern void *func_0011D534(void *, s32, u32);
-extern u32 func_00120884(const char *);
 extern char *func_00120420(const char *, s32);
-extern char *func_00120D28(char *, const char *, u32);
-extern s32 func_00120B70(const char *, const char *, u32);
 extern s32 func_001205B0(const char *, const char *);
 
-/* net_status_decode: Decode the network control payload into details, selecting strings by
- * status kind. Translate the reply word into a status or an error code in the caller's
- * record. */
+/*
+ * Decode the network control payload into details, selecting strings by status kind. Translate the
+ * reply word into a status or an error code in the caller's record.
+ */
 void net_status_decode(void *payload, NetStatusRecord *status, void *details) {
     char *text = payload;
     NetStatusCodes *record = (NetStatusCodes *)status;
     NetStatusReply *reply = details;
     NetStatusDetail *extended = details;
     char *word;
-    ErrorName_137BA0 *entry;
+    ErrorName *entry;
 
     func_0011D534(details, 0, sizeof(NetStatusDetail));
     if (func_00120884(text) == 0)

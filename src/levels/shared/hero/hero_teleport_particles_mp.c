@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/hero/hero_teleport_particles_mp.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_00647730 */
 #include "vu0.h"
@@ -37,7 +38,7 @@ extern void *particle_spawn_drift_mp(vu0_v4 *pos, vu0_v4 *vel, u32 colour, s32 a
    rising and half falling; for a local player in first person it also puts 50 in front of the
    camera. */
 void hero_teleport_particles_mp(void *hero_data, void *position) {
-    u8 *ratchet = hero_data;
+    struct MpHero *ratchet = hero_data;
     f32 b0[4];
     f32 b1[4];
     f32 b2[4];
@@ -47,10 +48,10 @@ void hero_teleport_particles_mp(void *hero_data, void *position) {
     s32 upward;
     f32 radius, angle;
 
-    if (ratchet[0x1A14] != 0) {
+    if (ratchet->is_local != 0) {
         if (hero_camera_option_active_mp(ratchet) == 2) {
-            vec_scale(b3, *(u8 **)(ratchet + 0x2530) + 0x380, 1.5f);
-            vec_add_ab(b1, b3, *(void **)(ratchet + 0x2530));
+            vec_scale(b3, (u8 *)ratchet->own_camera + 0x380, 1.5f);
+            vec_add_ab(b1, b3, ratchet->own_camera);
             qzero(b2);
             for (j = 0; j < 50; j++) {
                 rand_direction(b0, 0.0f, 0.75f);

@@ -40,7 +40,6 @@ void pause_menu_main_draw(void) {
 /* localdecomp:end func_L01_0047FE08 */
 
 /* localdecomp:start func_L01_0047FE28 */
-extern s32 pause_menu_main_screen(void);
 
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 pause_menu_main_record_ready;
@@ -87,7 +86,6 @@ void pause_menu_request_level_22(void) {
 /* localdecomp:start func_L01_0047FEC8 */
 extern s32 pause_menu_save_prompt_screen(void);
 extern void gui_screen_set_stopped_0047FEC8(s32);
-extern void gui_screen_set_next(s32);
 extern void save_slot_screen_set_mode(s32);
 extern s32 save_slot_screen(void);
 /* Sets `save_slot_screen_mode` to 3, queues the save slot screen and resets the popup screen of
@@ -103,10 +101,7 @@ void pause_menu_open_save_screen(void) {
 extern u32 save_screen_flags_veldin;
 __asm__(".extern D_L01_001D4CEC_0047FF08, 16");
 extern u8 pause_menu_save_prompt_state_0047FF08;
-extern s32 text_get(s32);
-extern s32 popup_open(s32, s32, s32, s32, s32);
 extern void popup_set_buttons();
-extern s32 popup_update_input(void);
 extern s32 popup_answer_get(void);
 extern void func_L01_004981E0_0047FF08(s32, s32);
 extern void pause_menu_set_exit_action_11(void);
@@ -211,9 +206,7 @@ void pause_menu_save_prompt_draw(void) {
 /* localdecomp:end func_L01_004800B8 */
 
 /* localdecomp:start func_L01_004800D8 */
-extern s32 pause_menu_save_prompt_screen(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 pause_menu_save_prompt_record_ready;
 extern s32 pause_menu_save_prompt_record[2];
 extern void pause_menu_save_prompt_start_004800D8();

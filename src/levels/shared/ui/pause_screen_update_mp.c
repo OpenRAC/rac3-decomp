@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_audio_records.h"
 
 /* localdecomp:start func_L39_005E6610 */
 __asm__(".extern D_001D8470_sda, 4");
@@ -9,7 +11,7 @@ extern s32 D_001D8470_sda;
 __asm__(".extern D_L39_002429AC, 16");
 extern u8 D_L39_002429AC;
 extern s32 gui_context_index(void);
-extern u8 *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void mp_request_slot_hold(s32, s32);
 extern s32 list_widget_get(s32);
 extern void list_widget_update_mp(s32, s32);
@@ -21,8 +23,8 @@ extern s32 level_custom_gravity_get(void);
 extern void level_request_mp(s32, s32);
 extern void mp_set_menu_value(s32);
 extern s32 func_L01_00432F50(void);
-extern void func_L01_0041A508(void);
-extern void func_L01_00353C80(s32);
+extern void temp_buffer_flag_clear_level(void);
+extern void tyhrranoid_one_eyed_remove_quiet(s32);
 extern s32 gui_empty_screen_get(void);
 extern void gui_screen_set_next(s32);
 
@@ -33,13 +35,13 @@ extern void gui_screen_set_next(s32);
 void pause_screen_update_mp(s32 screen) {
     s32 context = 0;
     s32 pressed;
-    u8 *ratchet;
+    struct MpHero *ratchet;
     ratchet = hero_local_get(gui_context_index());
     pressed = D_001D8470_sda;
     switch (pressed) {
     case 0:
-        *(s32 *)(*(u8 **)(ratchet + 0x2534) + 0x1CC) = 2;
-        pressed = *(s32 *)(*(u8 **)(ratchet + 0x2534) + 0x1C4);
+        ((struct MenuReadButtonsRepeatRecord *)ratchet->pad)->unk_1CC = 2;
+        pressed = ((struct MenuReadButtonsRepeatRecord *)ratchet->pad)->pressed;
         mp_request_slot_hold(gui_context_index(), 10);
         switch (gui_context_index()) {
         case 0:
@@ -71,8 +73,8 @@ void pause_screen_update_mp(s32 screen) {
         break;
     }
     if (func_L01_00432F50() != 0) {
-        func_L01_0041A508();
-        func_L01_00353C80(screen);
+        temp_buffer_flag_clear_level();
+        tyhrranoid_one_eyed_remove_quiet(screen);
         if (D_L39_002429AC == 0) {
             gui_screen_set_next(gui_empty_screen_get());
         }

@@ -1,19 +1,20 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_emit_depth_rectangle */
-/* Port of frontbin's func_003D8CF0: a GIF packet at *pp, with buffer addresses from the VRAM
- * layout D_001FC450. */
-typedef struct { s32 display, depth, draw; } VramLayout;
+typedef struct {
+    /* 0x00 */ s32 display;
+    /* 0x04 */ s32 depth;
+    /* 0x08 */ s32 draw;
+} VramLayout;
 extern VramLayout mp_vram_layout;
 
-/* mp_emit_depth_rectangle: Append a depth pass with the given screen bounds, stride and
-   rectangle corners. Use z for the two vertex depths. */
+/*
+ * Append a depth pass with the given screen bounds, stride and rectangle corners. Use z for the
+ * two vertex depths.
+ */
 void mp_emit_depth_rectangle(unsigned long **packet, s32 width, s32 height, s32 stride, s32 x0, s32 y0, s32 x1, s32 y1, s32 z) {
     *(*packet)++ = 0x2000000000000001UL;
     *(*packet)++ = 0xEE;

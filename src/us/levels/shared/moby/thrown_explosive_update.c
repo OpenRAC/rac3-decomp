@@ -1,48 +1,35 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_08.h"
 #include "names/us/levels/shared.h"
-
-/* NTSC-U counterpart of func_L08_003A9B08 (src/levels/shared/L08_003A9B08.c) */
-typedef int u128_t __attribute__((mode(TI)));
+#include "pvars/shared_moby.h"
+#include "structs/moby_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L08_003A7CE8 */
 #include "vu0.h"
 
-typedef struct V_003A9B08 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A9B08;
 
-typedef struct ThrownExplosiveUpdateMoby {
-    u8 pad0[0x10];
-    u128_t pos;
-    u8 state;
-    u8 pad21[0x68 - 0x21];
-    f32 *vars;
-    u8 pad6C[0xF0 - 0x6C];
-    f32 rot0;
-    f32 rot1;
-} ThrownExplosiveUpdateMoby;
-
-extern void thrown_explosive_move_us(ThrownExplosiveUpdateMoby *);
-extern void thrown_explosive_tint_us(ThrownExplosiveUpdateMoby *);
-extern f32 func_00389380(f32, f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_0037E2A8(void);
+extern void thrown_explosive_move_us(struct Moby *);
+extern void thrown_explosive_tint_us(struct Moby *);
+extern f32 angle_add_us(f32, f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 rand_angle_us(void);
 extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 D_L08_001D66B0_003A7CE8[8];
 extern u8 *D_L08_0021ECBC_003A7CE8[];
-extern s32 func_0037E1D8(s32);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E208(s32, s32);
-extern void func_L01_00470258(void *, void *, f32, s32, s32, s16, s32);
+extern s32 rand_below_us(s32);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_int_us(s32, s32);
+extern void particle_spawn_cold_splash(void *, void *, f32, s32, s32, s16, s32);
 extern void ball_damage_pushed(void *, void *, s32, s32, s32, s32, f32, f32, f32);
-extern void func_003BF6A8(void *, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern s32 func_003894A0(s32, s32, f32);
-extern u8 *particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-extern void func_003BD360(void *);
+extern void vec_jitter_us(void *, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern s32 colour_lerp_us(s32, s32, f32);
+extern u8 *particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern void moby_remove_us(void *);
 
 extern f32 D_L08_001DE2EC_003A7CE8;
 __asm__(".extern D_L08_001DE2EC_003A7CE8, 4");
@@ -89,11 +76,13 @@ __asm__(".extern D_L08_001DE340, 4");
 extern f32 D_L08_001DE344;
 __asm__(".extern D_L08_001DE344, 4");
 
-void thrown_explosive_update_us(ThrownExplosiveUpdateMoby *m) {
-    V_003A9B08 pos;
-    V_003A9B08 vel;
-    V_003A9B08 end;
-    f32 *vars = m->vars;
+/* Update of a thrown explosive: in state 0 it flies, tumbles, changes color and trails embers; in
+   state 1 it damages everything nearby, bursts into particles and removes itself. */
+void thrown_explosive_update_us(struct Moby *m) {
+    vu0_v4 pos;
+    vu0_v4 vel;
+    vu0_v4 end;
+    struct ThrownExplosiveVars *vars = *(f32 **)&m->pvar;
     s32 i, j, c1, c2;
 
     switch (m->state) {
@@ -102,25 +91,25 @@ void thrown_explosive_update_us(ThrownExplosiveUpdateMoby *m) {
         f32 speed;
 
         thrown_explosive_move_us(m);
-        m->rot0 = func_00389380(m->rot0, 0.20943953f);
-        m->rot1 = func_00389380(m->rot1, 0.24725498f);
+        m->rotation.x = angle_add_us(m->rotation.x, 0.20943953f);
+        m->rotation.y = angle_add_us(m->rotation.y, 0.24725498f);
         thrown_explosive_tint_us(m);
-        func_003886E8(&pos, vars, -0.75f);
-        p = particle_spawn_ember_us(&m->pos, D_L08_001D66B0_003A7CE8, 6, 0x2F, 0xFF90, (s32)func_0037E2A8(), 157500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
+        vec_scale_us(&pos, vars, -0.75f);
+        p = particle_spawn_ember_us(&*(vu0_q *)&m->position, D_L08_001D66B0_003A7CE8, 6, 0x2F, 0xFF90, (s32)rand_angle_us(), 157500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (p != 0) {
             p[2] = D_L08_0021ECBC_003A7CE8[0][0];
         }
-        p = particle_spawn_ember_us(&m->pos, D_L08_001D66B0_003A7CE8, 6, 0x2F, 0x10A182, (s32)func_0037E2A8(), 126000.0078125f, -1000.0f, 0.95f, 0.0f, 0.0f);
+        p = particle_spawn_ember_us(&*(vu0_q *)&m->position, D_L08_001D66B0_003A7CE8, 6, 0x2F, 0x10A182, (s32)rand_angle_us(), 126000.0078125f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (p != 0) {
             p[2] = D_L08_0021ECBC_003A7CE8[0][0];
         }
-        if (func_0037E1D8(3) == 0) {
+        if (rand_below_us(3) == 0) {
             vu0_q q;
             __asm__("vmr32.xyzw %0, $vf0" : "=j"(q));
             __asm__("sqc2 %1, %0" : "=m"(vel) : "j"(q));
-            func_00388830(&vel, &vel, -func_0037E250(0.1f, 0.2f));
-            speed = func_0037E250(0.75f, 0.8f) * 210000.0f;
-            func_L01_00470258(&m->pos, &vel, speed, 0x6412A182, 0x12A178, func_0037E208(120, 240), 0);
+            vec_set_length_us(&vel, &vel, -rand_range_us(0.1f, 0.2f));
+            speed = rand_range_us(0.75f, 0.8f) * 210000.0f;
+            particle_spawn_cold_splash(&*(vu0_q *)&m->position, &vel, speed, 0x6412A182, 0x12A178, rand_int_us(120, 240), 0);
         }
         break;
     }
@@ -128,39 +117,39 @@ void thrown_explosive_update_us(ThrownExplosiveUpdateMoby *m) {
         u8 *p;
         f32 angle, speed, z, r, len;
 
-        if (vars[8] > 0.0f) {
-            ball_damage_pushed(m, &m->pos, 1, 0, 1, 0, D_L08_001DE2EC_003A7CE8, vars[8], 1.0f);
+        if (vars->damage > 0.0f) {
+            ball_damage_pushed(m, &*(vu0_q *)&m->position, 1, 0, 1, 0, D_L08_001DE2EC_003A7CE8, vars->damage, 1.0f);
         }
         for (i = 0; i < D_L08_001DE2F4_003A7CE8; i++) {
-            *(u128_t *)&pos = m->pos;
-            func_003BF6A8(&pos, D_L08_001DE2FC_003A7CE8);
-            angle = func_0037E2A8();
-            speed = func_0037E250(thrown_explosive_burst_speed_min_us, thrown_explosive_burst_speed_max_us);
-            z = func_0037E250(thrown_explosive_burst_rise_min_us, thrown_explosive_burst_rise_max_us);
+            *(vu0_q *)&pos = *(vu0_q *)&m->position;
+            vec_jitter_us(&pos, D_L08_001DE2FC_003A7CE8);
+            angle = rand_angle_us();
+            speed = rand_range_us(thrown_explosive_burst_speed_min_us, thrown_explosive_burst_speed_max_us);
+            z = rand_range_us(thrown_explosive_burst_rise_min_us, thrown_explosive_burst_rise_max_us);
             speed *= 0.016666668f;
-            len = func_0037E250(0.0f, D_L08_001DE344) * 0.016666668f;
-            func_003886E8(&vel, D_L08_001D66B0_003A7CE8, len);
-            vel.x += func_00388960(angle) * speed;
-            vel.y += func_00388978(angle) * speed;
+            len = rand_range_us(0.0f, D_L08_001DE344) * 0.016666668f;
+            vec_scale_us(&vel, D_L08_001D66B0_003A7CE8, len);
+            vel.x += fast_cos_us(angle) * speed;
+            vel.y += fast_sin_us(angle) * speed;
             vel.z += z * 0.016666668f;
             end = vel;
             end.z -= thrown_explosive_burst_gravity_us * 0.00027777778f * (f32)thrown_explosive_particle_blend_ticks_us;
             for (j = 0; j < D_L08_001DE2F8_003A7CE8; j++) {
-                r = func_0037E250(0.5f, 1.5f);
+                r = rand_range_us(0.5f, 1.5f);
                 vel.w = r * thrown_explosive_particle_start_size_us;
                 end.w = r * thrown_explosive_particle_end_size_us;
-                func_003BF6A8(&pos, D_L08_001DE300_003A7CE8);
-                func_003BF6A8(&end, D_L08_001DE304_003A7CE8 * 0.016666668f);
-                c1 = func_003894A0(thrown_explosive_start_color_from_us, thrown_explosive_start_color_to_us, func_0037E250(0.0f, 1.0f));
-                c2 = func_003894A0(thrown_explosive_end_color_from_us, thrown_explosive_end_color_to_us, func_0037E250(0.0f, 1.0f));
-                p = particle_spawn_three_phase(&pos, &vel, &end, c1, c2, thrown_explosive_particle_fade_in_ticks_us, thrown_explosive_particle_blend_ticks_us,
-                                      (s32)func_0037E250((f32)thrown_explosive_particle_fade_out_min_us, (f32)thrown_explosive_particle_fade_out_max_us), -1);
-                if (p != 0 && func_0037E1D8(2) != 0) {
+                vec_jitter_us(&pos, D_L08_001DE300_003A7CE8);
+                vec_jitter_us(&end, D_L08_001DE304_003A7CE8 * 0.016666668f);
+                c1 = colour_lerp_us(thrown_explosive_start_color_from_us, thrown_explosive_start_color_to_us, rand_range_us(0.0f, 1.0f));
+                c2 = colour_lerp_us(thrown_explosive_end_color_from_us, thrown_explosive_end_color_to_us, rand_range_us(0.0f, 1.0f));
+                p = particle_spawn_three_phase_us(&pos, &vel, &end, c1, c2, thrown_explosive_particle_fade_in_ticks_us, thrown_explosive_particle_blend_ticks_us,
+                                      (s32)rand_range_us((f32)thrown_explosive_particle_fade_out_min_us, (f32)thrown_explosive_particle_fade_out_max_us), -1);
+                if (p != 0 && rand_below_us(2) != 0) {
                     p[3] = 0x48;
                 }
             }
         }
-        func_003BD360(m);
+        moby_remove_us(m);
         break;
     }
     }

@@ -10,8 +10,10 @@ extern s32 dme_get_key(s32, u8 *);
 extern s32 rt_queue_frame(void *, s32, s32, const void *, u32, s32);
 
 /* localdecomp:start rt_send_public_key */
-/* rt_send_public_key: Queue the 64-byte public key from slot zero on this session as RT type
- * 18. Return the queue status. */
+/*
+ * Queue the 64-byte public key from slot zero on this session as RT type 18. Return the queue
+ * status.
+ */
 s32 rt_send_public_key(void *session) {
     u8 key[64];
 
@@ -21,9 +23,8 @@ s32 rt_send_public_key(void *session) {
 /* localdecomp:end rt_send_public_key */
 
 /* localdecomp:start rt_send_connect_request */
-/* The connection as the hello sender reads it. */
 typedef struct {
-    u32 id;
+    u32 connection_id;
     u32 mode;
     u8 pad08[0x10];
     u16 worldId;
@@ -53,11 +54,12 @@ extern s32 dme_application_id(void);
 extern s32 rt_has_server_key(u32);
 extern void *func_0011D380(void *, const void *, u32);
 extern void *func_0011D534(void *, s32, u32);
-extern s32 rt_queue_frame(void *, s32, s32, const void *, u32, s32);
 
-/* rt_send_connect_request: Build a TCP connect request from the connection's version, world,
- * application, signature and extra data. Return zero or a mode, allocation, signing or send
- * error. */
+/*
+ * Build a TCP connect request from the connection's version, world, application, signature and
+ * extra data. Return zero or a mode, allocation, signing or send error. The connection as the
+ * hello sender reads it.
+ */
 s32 rt_send_connect_request(TransportConnection *connection) {
     ConnectRequestSource *source = (ConnectRequestSource *)connection;
     u8 key[0x40];
@@ -89,11 +91,11 @@ s32 rt_send_connect_request(TransportConnection *connection) {
     cursor += 2;
     dme_write_le32(cursor, dme_application_id());
     cursor += 4;
-    if (rt_has_server_key(source->id)) {
+    if (rt_has_server_key(source->connection_id)) {
         if (dme_client_api) {
             dme_client_api->keys(key, nonce);
         }
-        result = dme_client_api->sign(source->id & 0x7FFFFFFF, 0xFFFF, key, nonce, signature) ? 0x1B : 0;
+        result = dme_client_api->sign(source->connection_id & 0x7FFFFFFF, 0xFFFF, key, nonce, signature) ? 0x1B : 0;
         func_0011D380(cursor, signature, 0x40);
     } else {
         func_0011D534(cursor, 0, 0x40);
@@ -114,15 +116,14 @@ s32 rt_send_connect_request(TransportConnection *connection) {
 /* localdecomp:end rt_send_connect_request */
 
 /* localdecomp:start rt_connect_request_size */
-/* rt_connect_request_size: Return the 73-byte fixed TCP connect body size plus the supplied
- * extra byte count. */
+/* Return the 73-byte fixed TCP connect body size plus the supplied extra byte count. */
 s32 rt_connect_request_size(s32 extraBytes) {
     return extraBytes + 73;
 }
 /* localdecomp:end rt_connect_request_size */
 
 /* localdecomp:start rt_udp_hello_size */
-/* rt_udp_hello_size: Return the fixed 29-byte body length used for an auxiliary UDP hello. */
+/* Return the fixed 29-byte body length used for an auxiliary UDP hello. */
 s32 rt_udp_hello_size(void) {
     return 29;
 }

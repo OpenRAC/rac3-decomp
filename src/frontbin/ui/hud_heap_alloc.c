@@ -1,17 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/hud_heap_alloc.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 392F68.c's earlier functions */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 hud_heap_cursor;
 extern s32 hud_heap_end;
 

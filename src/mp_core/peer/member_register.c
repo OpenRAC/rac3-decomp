@@ -31,8 +31,10 @@ extern void peer_return_codec(u32, void *);
 extern void peer_unlink_member(LobbyNode **, u32);
 
 /* localdecomp:start peer_copy_local_record */
-/* peer_copy_local_record: Copy the local record of peer to out if index names a known member.
- * Return 0 or -1 for an unknown member. */
+/*
+ * Copy the local record of peer to out if index names a known member. Return 0 or -1 for an
+ * unknown member.
+ */
 s32 peer_copy_local_record(PeerState *peer, u32 index, PeerRecord *out) {
     if (!peer_find_member((void **)peer, index)) {
         return -1;
@@ -44,8 +46,10 @@ s32 peer_copy_local_record(PeerState *peer, u32 index, PeerRecord *out) {
 /* localdecomp:end peer_copy_local_record */
 
 /* localdecomp:start peer_send_member_flags */
-/* peer_send_member_flags: Store flags for remote id on session and send message 17. Return 0
- * after the attempt or -1 for an invalid target. */
+/*
+ * Store flags for remote id on session and send message 17. Return 0 after the attempt or -1 for
+ * an invalid target.
+ */
 s32 peer_send_member_flags(PeerState *session, u32 id, s32 flags) {
     PeerMessageHeader header;
     s32 payload;
@@ -69,17 +73,19 @@ s32 peer_send_member_flags(PeerState *session, u32 id, s32 flags) {
 /* localdecomp:end peer_send_member_flags */
 
 /* localdecomp:start peer_register_member */
-/* peer_register_member: Update or insert entry on peer and attach it to the control and requested
- * channels. Return its node. */
+/*
+ * Update or insert entry on peer and attach it to the control and requested channels. Return its
+ * node.
+ */
 LobbyNode *peer_register_member(PeerState *peer, PeerParamsBlock *entry) {
     LobbyNode *node;
     PeerRoom *group;
     u8 message[16];
     u16 groupId;
 
-    node = peer_lookup_member(peer->entries, entry->id);
+    node = peer_lookup_member(peer->entries, entry->member_id);
     if (node) {
-        peer_move_member(node, (s32)entry->field10);
+        peer_move_member(node, entry->unk_10);
     } else {
         node = peer_create_member(peer, entry);
         if (!peer->entries)
@@ -90,14 +96,14 @@ LobbyNode *peer_register_member(PeerState *peer, PeerParamsBlock *entry) {
         node->prev->next = node;
     }
     peer_attach_member(peer->channels, node);
-    if ((s32)entry->field10 > 0) {
-        group = peer_find_channel((s32 *)peer, (s32)entry->field10);
+    if ((s32)entry->unk_10 > 0) {
+        group = peer_find_channel((s32 *)peer, (s32)entry->unk_10);
         if (!group) {
-            group = peer_add_channel((void **)peer, (void *)entry->field10, 3);
+            group = peer_add_channel((void **)peer, (void *)entry->unk_10, 3);
             /* Request details of a previously unknown channel with message 7. */
-            groupId = (u16)(s32)entry->field10;
+            groupId = (u16)(s32)entry->unk_10;
             peer_build_header(group, message, 7, 2);
-            peer_send_packet(peer, entry->id, message, &groupId, 2);
+            peer_send_packet(peer, entry->member_id, message, &groupId, 2);
         }
         peer_attach_member(group, node);
     }
@@ -106,8 +112,10 @@ LobbyNode *peer_register_member(PeerState *peer, PeerParamsBlock *entry) {
 /* localdecomp:end peer_register_member */
 
 /* localdecomp:start peer_remove_member */
-/* peer_remove_member: Unlink id from the channels of peer and return its audio queue and decoder
- * before removing the record. */
+/*
+ * Unlink id from the channels of peer and return its audio queue and decoder before removing the
+ * record.
+ */
 void peer_remove_member(PeerState *peer, u32 id) {
     LobbyNode *entry;
     void *group;
@@ -117,15 +125,15 @@ void peer_remove_member(PeerState *peer, u32 id) {
         return;
     }
 
-    if ((s32)entry->payload.params.field10 > 0) {
-        group = peer_find_channel((s32 *)peer, (s32)entry->payload.params.field10);
+    if ((s32)entry->payload.params.unk_10 > 0) {
+        group = peer_find_channel((s32 *)peer, (s32)entry->payload.params.unk_10);
         if (group) {
-            peer_detach_member(group, entry->payload.params.id);
+            peer_detach_member(group, entry->payload.params.member_id);
         }
     }
 
     if (peer->channels) {
-        peer_detach_member(peer->channels, entry->payload.params.id);
+        peer_detach_member(peer->channels, entry->payload.params.member_id);
     }
 
     if (entry->attachment) {
@@ -138,15 +146,14 @@ void peer_remove_member(PeerState *peer, u32 id) {
         entry->binding = 0;
     }
 
-    peer_unlink_member(&peer->entries, entry->payload.params.id);
+    peer_unlink_member(&peer->entries, entry->payload.params.member_id);
 }
 /* localdecomp:end peer_remove_member */
 
-extern void *peer_find_channel(s32 *, s32);
 extern PeerRoom *peer_audio_channel(PeerState *);
 
 /* localdecomp:start peer_status */
-/* peer_status: Refresh bit 3 for an available audio channel and return the flags of peer. */
+/* Refresh bit 3 for an available audio channel and return the flags of peer. */
 u32 peer_status(PeerState *peer) {
     if (peer->current > 0) {
         peer_find_channel((s32 *)peer, peer->current);
@@ -193,8 +200,10 @@ typedef struct PeerSocketState {
 extern PeerEventTransportApi *dme_transport_api;
 
 /* localdecomp:start peer_finish_address_lookup */
-/* peer_finish_address_lookup: Store the local endpoint on socket and its record, using zeroes if
- * failed. Signal completion to the registered callback. */
+/*
+ * Store the local endpoint on socket and its record, using zeroes if failed. Signal completion to
+ * the registered callback.
+ */
 void peer_finish_address_lookup(PeerSocketState *socket, s32 failed) {
     if (failed == 0) {
         dme_transport_api->getLocal(socket->handle, &socket->address, &socket->port);
@@ -218,8 +227,10 @@ void peer_finish_address_lookup(PeerSocketState *socket, s32 failed) {
 /* localdecomp:end peer_finish_address_lookup */
 
 /* localdecomp:start peer_socket_event */
-/* peer_socket_event: Handle a transport event for socket. Event 5 completes address lookup with
- * status. Update or close the supplied endpoint for other events. */
+/*
+ * Handle a transport event for socket. Event 5 completes address lookup with status. Update or
+ * close the supplied endpoint for other events.
+ */
 void peer_socket_event(void *transport, void *endpoint, s32 event, s32 status, PeerSocketState *socket) {
     if (socket == 0) {
         return;
@@ -247,12 +258,12 @@ void peer_socket_event(void *transport, void *endpoint, s32 event, s32 status, P
 }
 /* localdecomp:end peer_socket_event */
 
-extern void peer_build_header(void *, u8 *, s32, s32);
-extern s32 peer_send_packet(PeerState *, u32, const void *, const void *, u32);
 
 /* localdecomp:start peer_report_duplicate */
-/* peer_report_duplicate: Send target the channel and source of a duplicate packet seen by peer.
- * Return the result of message 18. */
+/*
+ * Send target the channel and source of a duplicate packet seen by peer. Return the result of
+ * message 18.
+ */
 s32 peer_report_duplicate(PeerState *peer, u16 channel, s32 target, u16 source) {
     u8 header[16];
     u16 payload[2];

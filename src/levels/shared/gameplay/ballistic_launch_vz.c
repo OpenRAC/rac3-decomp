@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L01_00447878 */
 #include "vu0.h"
@@ -41,78 +43,78 @@ extern void func_0012FF10(void *, void *, f32);
 /* Fills output with random points, in world space, inside the volumes listed by a moby's class
    (spheres, cylinders and capsules between joints). The number is density times their total
    volume, at most limit; mask selects which volumes count. Returns the number written. */
-s32 moby_random_volume_points(f32 density, u8 *moby, s32 limit, vu0_v4 *points, s32 mask)
+s32 moby_random_volume_points(f32 density, struct Moby *moby, s32 limit, vu0_v4 *points, s32 mask)
 {
     f32 volumes[20];
     u8 *shapes[20];
     vu0_v4 center, random, delta, point, jitter;
-    u8 *shape;
+    struct MobyRandomVolumePointsData *shape;
     f32 total_volume;
     s32 count, index, last, point_count, i, kind;
     f32 value;
     {
-        u8 *shape = *(u8 **)(*(u8 **)(moby + 0x24) + 0x10);
+        struct MobyRandomVolumePointsData *shape = (struct MobyRandomVolumePointsData *)moby->pclass->collision;
         if (shape == 0) return 0;
-        if (*(s16 *)(shape + 2))
-            compute_moby_joint_matrices(moby, *(s16 *)(shape + 2), 0);
-        if (*(s32 *)(shape + 4) <= 0) return 0;
-        shape += 16;
+        if (shape->unk_02)
+            compute_moby_joint_matrices(moby, shape->unk_02, 0);
+        if (shape->unk_04 <= 0) return 0;
+        shape = (struct MobyRandomVolumePointsData *)&shape->center;
         total_volume = 0.0f;
         count = 0;
         index = 0;
         {
-            u8 *data = shape + 4;
+            struct MobyRandomVolumePointsData *data = (struct MobyRandomVolumePointsData *)&shape->unk_04;
             do {
                 s32 kind;
-                u32 flags = *(u32 *)(data - 4);
+                u32 flags = ((u32 *)data)[-1];
                 u32 active;
                 last = flags >> 31;
                 kind = flags & 255;
                 active = flags & 0x20000;
                 if (!(((mask >> index) ^ 1) & 1) && active) {
-                    shapes[count] = shape;
+                    shapes[count] = (u8 *)shape;
                     switch (kind) {
                     case 0: case 1: case 2: {
                         f32 radius;
                         if (kind < 2) {
-                            center = *(vu0_v4 *)(shape + 16);
-                            vec4_scale(&center, &center, *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
+                            center = shape->center;
+                            vec4_scale(&center, &center, moby->scale * (1.0f / 1024.0f));
                             radius = center.w;
                         } else {
                             center = *(vu0_v4 *)(0x70000000 + (*(s32 *)(data) << 4));
-                            random = *(vu0_v4 *)(shape + 16);
+                            random = shape->center;
                             vec_add_ab(&center, &center, &random);
-                            vec_scale(&center, &center, *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
-                            radius = *(f32 *)(moby + 0x2C);
-                            radius = *(f32 *)(data + 8) * radius * (1.0f / 1024.0f);
+                            vec_scale(&center, &center, moby->scale * (1.0f / 1024.0f));
+                            radius = moby->scale;
+                            radius = data->unk_08 * radius * (1.0f / 1024.0f);
                         }
                         volumes[count] = radius * 4.188790321350098f * radius * radius;
                         break;
                     }
                     case 3: {
                         f32 radius, height;
-                        center = *(vu0_v4 *)(shape + 16);
-                        vec_scale(&center, &center, *(f32 *)(moby + 0x2C));
-                        radius = center.w * *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f);
-                        height = *(f32 *)(data) * (*(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
+                        center = shape->center;
+                        vec_scale(&center, &center, moby->scale);
+                        radius = center.w * moby->scale * (1.0f / 1024.0f);
+                        height = *(f32 *)(data) * (moby->scale * (1.0f / 1024.0f));
                         volumes[count] = radius * 4.187743186950684f * radius * radius + radius * 1.5707963705062866f * radius * height;
                         break;
                     }
                     case 4: {
                         f32 radius, height;
-                        func_0012FF10(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
-                        func_0012FF10(&random, (void *)(0x70000000 + (*(s16 *)(data + 2) << 4)), *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
+                        func_0012FF10(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), moby->scale * (1.0f / 1024.0f));
+                        func_0012FF10(&random, (void *)(0x70000000 + (data->unk_02 << 4)), moby->scale * (1.0f / 1024.0f));
                         vec_sub_ab(&delta, &center, &random);
                         radius = vec_length(&delta);
-                        height = *(f32 *)(data + 8) * *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f);
+                        height = data->unk_08 * moby->scale * (1.0f / 1024.0f);
                         volumes[count] = height * 1.5707963705062866f * height * radius;
                         break;
                     }
                     }
                     total_volume += volumes[count++];
                 }
-                shape += 32;
-                data += 32;
+                shape++;
+                data++;
                 index++;
             } while (!last);
         }
@@ -127,22 +129,22 @@ s32 moby_random_volume_points(f32 density, u8 *moby, s32 limit, vu0_v4 *points, 
                 if (value < volumes[selected]) break;
                 value -= volumes[selected];
             }
-            shape = shapes[selected];
+            shape = (struct MobyRandomVolumePointsData *)shapes[selected];
         }
-        kind = *shape;
+        kind = *(u8 *)shape;
         switch (kind) {
         case 0: case 1: case 2: {
             f32 radius, negative;
             if (kind < 2) {
-                center = *(vu0_v4 *)(shape + 16);
-                vec_scale(&center, &center, *(f32 *)(moby + 0x2C));
-                radius = center.w * *(f32 *)(moby + 0x2C);
+                center = shape->center;
+                vec_scale(&center, &center, moby->scale);
+                radius = center.w * moby->scale;
             } else {
-                center = *(vu0_v4 *)(0x70000000 + (*(s32 *)(shape + 4) << 4));
-                random = *(vu0_v4 *)(shape + 16);
+                center = *(vu0_v4 *)(0x70000000 + (shape->unk_04 << 4));
+                random = shape->center;
                 vec_add_ab(&center, &center, &random);
-                vec_scale(&center, &center, *(f32 *)(moby + 0x2C));
-                radius = *(f32 *)(shape + 12) * *(f32 *)(moby + 0x2C);
+                vec_scale(&center, &center, moby->scale);
+                radius = shape->unk_0C * moby->scale;
             }
             radius = radius * (1.0f / 1024.0f);
             negative = -radius;
@@ -153,8 +155,8 @@ s32 moby_random_volume_points(f32 density, u8 *moby, s32 limit, vu0_v4 *points, 
                 random.z = rand_range(negative, radius);
                 if (vec_length(&random) <= radius) {
                     vec_add_ab(&random, &random, &center);
-                    vec_rotate_by_matrix(&random, &random, moby + 0xC0);
-                    vec_add_ba(&points[i], &random, moby + 0x10);
+                    vec_rotate_by_matrix(&random, &random, &moby->matrix[0]);
+                    vec_add_ba(&points[i], &random, &moby->position);
                     break;
                 }
             }
@@ -162,10 +164,10 @@ s32 moby_random_volume_points(f32 density, u8 *moby, s32 limit, vu0_v4 *points, 
         }
         case 3: {
             f32 radius, height, a, b, angle;
-            center = *(vu0_v4 *)(shape + 16);
-            vec_scale(&center, &center, *(f32 *)(moby + 0x2C));
-            radius = center.w * *(f32 *)(moby + 0x2C);
-            height = *(f32 *)(shape + 4) * *(f32 *)(moby + 0x2C);
+            center = shape->center;
+            vec_scale(&center, &center, moby->scale);
+            radius = center.w * moby->scale;
+            height = *(f32 *)&shape->unk_04 * moby->scale;
             divide_vector_xyz(&center, &center, 1024.0f);
             radius *= 1.0f / 1024.0f;
             height *= 1.0f / 1024.0f;
@@ -175,20 +177,20 @@ s32 moby_random_volume_points(f32 density, u8 *moby, s32 limit, vu0_v4 *points, 
             random.x = fast_cos(angle) * a;
             random.y = fast_sin(angle) * a;
             random.z = b;
-            vec_add_ba(&random, &random, moby + 0x10);
+            vec_add_ba(&random, &random, &moby->position);
             vec_add_ab(&points[i], &center, &random);
             break;
         }
         case 4: {
             f32 radius, negative;
-            u8 *data = shape + 4;
-            func_0012FF10(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), *(f32 *)(moby + 0x2C));
-            func_0012FF10(&random, (void *)(0x70000000 + (*(s16 *)(data + 2) << 4)), *(f32 *)(moby + 0x2C));
+            struct MobyRandomVolumePointsData *data = (struct MobyRandomVolumePointsData *)&shape->unk_04;
+            func_0012FF10(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), moby->scale);
+            func_0012FF10(&random, (void *)(0x70000000 + (data->unk_02 << 4)), moby->scale);
             vec_sub_ab(&delta, &random, &center);
             vec_scale(&delta, &delta, rand_range(0.0f, 1.0f));
             vec_add_ab(&point, &delta, &center);
             divide_vector_xyz(&point, &point, 1024.0f);
-            radius = *(f32 *)(shape + 12) * *(f32 *)(moby + 0x2C);
+            radius = shape->unk_0C * moby->scale;
             radius *= 1.0f / 1024.0f;
             negative = -radius;
             for (;;) {
@@ -197,8 +199,8 @@ s32 moby_random_volume_points(f32 density, u8 *moby, s32 limit, vu0_v4 *points, 
                 jitter.z = rand_range(negative, radius);
                 if (vec_length(&jitter) <= radius) {
                     vec_add_ab(&jitter, &jitter, &point);
-                    vec_rotate_by_matrix(&jitter, &jitter, moby + 0xC0);
-                    vec_add_ba(&points[i], &jitter, moby + 0x10);
+                    vec_rotate_by_matrix(&jitter, &jitter, &moby->matrix[0]);
+                    vec_add_ba(&points[i], &jitter, &moby->position);
                     break;
                 }
             }

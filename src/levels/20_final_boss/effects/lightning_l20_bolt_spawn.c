@@ -4,6 +4,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
 /* declared by functions of L20_003368E0.c, which this file was cut from */
 extern void lightning_l20_bolt_spawn(void *);
@@ -11,7 +13,6 @@ extern void lightning_l20_bolt_spawn(void *);
 /* localdecomp:start func_L20_00336AA0 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00336AA0;
 
 typedef struct {
     s32 cuboid;                   /* 0x000 */
@@ -19,21 +20,15 @@ typedef struct {
     s16 frames_left;                      /* 0x012 */
     u8 pad014[4];
     u8 fork_start[8];                 /* 0x018 */
-    V_00336AA0 points[32];            /* 0x020 */
-    V_00336AA0 velocities[32];        /* 0x220 */
-    V_00336AA0 fork_points[4][4];     /* 0x420 */
-    V_00336AA0 fork_velocities[4][4]; /* 0x520 */
+    vu0_v4 points[32];            /* 0x020 */
+    vu0_v4 velocities[32];        /* 0x220 */
+    vu0_v4 fork_points[4][4];     /* 0x420 */
+    vu0_v4 fork_velocities[4][4]; /* 0x520 */
     s32 lifetime;                     /* 0x620 */
     u8 pad624[0x2C];
     f32 rot[3];                 /* 0x650 */
 } LightningL20BoltVars;
 
-typedef struct {
-    u8 pad00[0x10];
-    V_00336AA0 pos;             /* 0x10 */
-    u8 pad20[0x48];
-    LightningL20BoltVars *state;          /* 0x68 */
-} LightningL20BoltMoby;
 
 extern s32 level_current;
 extern s32 lightning_l20_bolt_life_min;
@@ -56,14 +51,8 @@ extern s32 lightning_l20_spark_texture_b;
 __asm__(".extern D_L20_001DCB34, 4");
 extern f32 final_boss_camera_position[];
 __asm__(".extern D_L20_001E2E00, 16");
-typedef struct {
-    u8 pad00[0x74];
-    f32 f74;
-    f32 f78;
-    u8 pad7C[4];
-} LightningL20Cuboid;
 
-extern LightningL20Cuboid *cuboid_table;
+extern struct CuboidTable *cuboid_table;
 __asm__(".extern D_L20_001E0380, 16");
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -77,7 +66,7 @@ extern s32 rand_below(s32);
 extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Copies one quadword vector. */
-static __inline__ void copy_00336AA0(V_00336AA0 *dest, V_00336AA0 *src)
+static __inline__ void copy_00336AA0(vu0_v4 *dest, vu0_v4 *src)
 {
     *(vu0_q *)dest = *(vu0_q *)src;
 }
@@ -89,18 +78,18 @@ static __inline__ void copy_00336AA0(V_00336AA0 *dest, V_00336AA0 *src)
 void lightning_l20_bolt_spawn(void *moby_ptr)
 {
     LightningL20BoltVars *pvars;
-    V_00336AA0 raw_points[32];
-    V_00336AA0 raw_velocities[32];
-    V_00336AA0 tmp;
-    V_00336AA0 tmp2;
-    V_00336AA0 matrix[4];
+    vu0_v4 raw_points[32];
+    vu0_v4 raw_velocities[32];
+    vu0_v4 tmp;
+    vu0_v4 tmp2;
+    vu0_v4 matrix[4];
     s32 i, j, segment, point, fork_start;
-    LightningL20BoltMoby *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     s32 fork, tip;
     f32 length, along;
 
-    pvars = moby->state;
-    moby->pos.w = 1.0f;
+    pvars = moby->pvar;
+    moby->position.w = 1.0f;
     pvars->frames_left = rand_int((lightning_l20_bolt_life_min * 5 + 2) / 6, (lightning_l20_bolt_life_max * 5 + 2) / 6);
     pvars->lifetime = pvars->frames_left;
     if (level_current == 0xD5 || level_current == 0x10 || level_current == 0x14)
@@ -160,12 +149,12 @@ void lightning_l20_bolt_spawn(void *moby_ptr)
         }
     }
 
-    if (vec_distance_xy(&moby->pos, final_boss_camera_position) >= 4.0f) {
-        pvars->rot[2] = cuboid_table[pvars->cuboid].f78;
-        pvars->rot[1] = cuboid_table[pvars->cuboid].f74;
+    if (vec_distance_xy(&moby->position, final_boss_camera_position) >= 4.0f) {
+        pvars->rot[2] = cuboid_table[pvars->cuboid].unk_78;
+        pvars->rot[1] = cuboid_table[pvars->cuboid].unk_74;
         pvars->rot[0] = rand_angle();
         matrix_from_angles(matrix, pvars->rot);
-        matrix[3] = moby->pos;
+        matrix[3] = moby->position;
         for (point = 0; point < 32; point += 8) {
             s32 color;
             vec4_transform(&tmp, &pvars->points[point], matrix);

@@ -18,37 +18,37 @@ void alg_install_big_ops(void **table, void *custom_mod_exp, void *custom_mod_ex
     if (custom_mod_exp) {
         table[0] = custom_mod_exp;
     } else {
-        table[0] = (void *)bigint_mod_exp;
+        table[0] = bigint_mod_exp;
     }
     if (custom_mod_exp_pair) {
         table[1] = custom_mod_exp_pair;
     } else {
-        table[1] = (void *)bigint_mod_exp_pair;
+        table[1] = bigint_mod_exp_pair;
     }
     if (custom_mod_exp_crt) {
         table[2] = custom_mod_exp_crt;
     } else {
-        table[2] = (void *)bigint_mod_exp_crt;
+        table[2] = bigint_mod_exp_crt;
     }
     if (custom_check_inverse) {
         table[3] = custom_check_inverse;
     } else {
-        table[3] = (void *)bigint_check_inverse_exists;
+        table[3] = bigint_check_inverse_exists;
     }
     if (custom_mod) {
         table[4] = custom_mod;
     } else {
-        table[4] = (void *)bigint_mod;
+        table[4] = bigint_mod;
     }
     if (custom_gcd) {
         table[5] = custom_gcd;
     } else {
-        table[5] = (void *)bigint_gcd;
+        table[5] = bigint_gcd;
     }
     if (custom_mul_mod) {
         table[6] = custom_mul_mod;
     } else {
-        table[6] = (void *)bigint_mul_mod;
+        table[6] = bigint_mul_mod;
     }
 }
 /* localdecomp:end func_L39_00508E58 */

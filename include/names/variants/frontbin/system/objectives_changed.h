@@ -4,14 +4,12 @@
 
 #undef story_flags_0039F978
 #define story_flags_0039F978 D_001426E0_0039F978
-#undef wrench_current_look_0039EED8
-#define wrench_current_look_0039EED8 D_001D4B90_0039EED8
-#undef clank_texture_state_0039EED8
-#define clank_texture_state_0039EED8 D_001D4BA0_0039EED8
-#undef vidcomic_issue_2_available_0039F580
-#define vidcomic_issue_2_available_0039F580 D_001D5550_0039F580
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef wrench_current_look
+#define wrench_current_look D_001D4B90_0039EED8
+#undef clank_texture_state
+#define clank_texture_state D_001D4BA0_0039EED8
+#undef vidcomic_issue_2_available
+#define vidcomic_issue_2_available D_001D5550_0039F580
 #undef current_objective_table_0039F108
 #define current_objective_table_0039F108 D_001D9FC0_0039F108
 #undef objective_tables_0039EFD8

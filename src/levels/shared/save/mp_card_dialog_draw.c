@@ -3,10 +3,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_save.h"
+#include "structs/pad.h"
+#include "structs/save_types.h"
 
 /* localdecomp:start func_L39_005E31D8 */
 extern s32 card_dialog_state_mp;
-typedef struct { s32 w; s32 h; s32 x; s32 y; } ScreenLayout;
 extern ScreenLayout screen_width_l39 __attribute__((section(".sdata")));
 extern u8 D_L39_002429AC;
 extern u8 memcard_load_requested_mp;
@@ -135,18 +137,10 @@ void mp_card_dialog_draw(void) {
 /* localdecomp:end func_L39_005E31D8 */
 
 /* localdecomp:start func_L39_005E3618 */
-/* from frontbin's `card_message_handle_input` (src/frontbin/3B3E60.c) */
-typedef struct { u32 b0:1, b1:1, b2:1, b3:1, b4:1, b5:1, b6:1, b7:1, b8:1, b9:1, b10:1, rest:21; } CardDialogFlagBits;
-typedef struct { u8 pad[0x1A4]; s32 f1A4; } CardDialogPad;
-typedef struct { u8 pad0[8]; s32 f8; u8 pad0c[4]; s32 f10; } CardDialogMemcard;
-extern s32 card_dialog_state_mp;
 extern CardDialogFlagBits card_dialog_flags_mp;
 extern s32 D_001D82DC_sda;
-extern u8 D_L39_002429AC;
-extern u8 D_L39_002429AD;
-extern u8 memcard_load_requested_mp;
-extern CardDialogPad *mp_active_pad;
-extern CardDialogMemcard mp_memcard_block;
+extern struct Pad *mp_active_pad;
+extern struct MpMemcardBlock mp_memcard_block;
 extern s32 game_mode_pop_mp(s32, s32);
 extern s32 save_request_create(s32, s32);
 extern void func_L01_003F19B0_005E3618(void);
@@ -158,13 +152,13 @@ void mp_card_dialog_input(void) {
     u32 buttons;
     switch (card_dialog_state_mp) {
     case 3:
-        if (mp_active_pad->f1A4 & 0x40) {
-            card_dialog_flags_mp.b0 = 0;
+        if (mp_active_pad->pressed & 0x40) {
+            card_dialog_flags_mp.unk_00 = 0;
             D_001D82DC_sda++;
         }
         break;
     case 8:
-        buttons = mp_active_pad->f1A4;
+        buttons = mp_active_pad->pressed;
         if (buttons & 0x20) {
             card_dialog_flags_mp.b3 = 1;
         } else if (buttons & 0x10) {
@@ -176,7 +170,7 @@ void mp_card_dialog_input(void) {
         }
         break;
     case 15:
-        buttons = mp_active_pad->f1A4;
+        buttons = mp_active_pad->pressed;
         if (buttons & 0x20) {
             save_request_create(0, 0);
         } else if (buttons & 0x10) {
@@ -188,7 +182,7 @@ void mp_card_dialog_input(void) {
         }
         break;
     case 22:
-        if (mp_active_pad->f1A4 & 0x40) {
+        if (mp_active_pad->pressed & 0x40) {
             card_dialog_flags_mp.b6 = 0;
             card_dialog_flags_mp.b10 = 0;
             card_dialog_flags_mp.b1 = 0;
@@ -197,11 +191,11 @@ void mp_card_dialog_input(void) {
         }
         break;
     case 19: case 20: case 24: {
-        CardDialogMemcard *memcard = &mp_memcard_block;
-        if (memcard->f8 != 2) { mp_l39_request_first_level(); break; }
-        if (memcard->f10 == 0) card_dialog_state_mp = 11;
-        else if (memcard->f10 == -1) { memcard->f10 = 0; card_dialog_state_mp = 11; }
-        else if (memcard->f10 == -2) card_dialog_state_mp = 7;
+        struct MpMemcardBlock *memcard = &mp_memcard_block;
+        if (memcard->type != 2) { mp_l39_request_first_level(); break; }
+        if (memcard->result == 0) card_dialog_state_mp = 11;
+        else if (memcard->result == -1) { memcard->result = 0; card_dialog_state_mp = 11; }
+        else if (memcard->result == -2) card_dialog_state_mp = 7;
         else card_dialog_state_mp = 14;
         D_001D82DC_sda++;
         break;
@@ -209,7 +203,7 @@ void mp_card_dialog_input(void) {
     case 14:
         if (memcard_load_requested_mp == 0) break;
     case 4: case 5: case 7:
-        if (mp_active_pad->f1A4 & 0x40) {
+        if (mp_active_pad->pressed & 0x40) {
             card_dialog_flags_mp.b1 = 0;
             card_dialog_flags_mp.b2 = 0;
             D_001D82DC_sda++;
@@ -217,7 +211,7 @@ void mp_card_dialog_input(void) {
         break;
     case 21:
         if (D_L39_002429AC != 0 && memcard_load_requested_mp == 0) {
-            if (mp_active_pad->f1A4 & 0x40) {
+            if (mp_active_pad->pressed & 0x40) {
                 func_L01_003F19B0_005E3618();
                 card_dialog_flags_mp.b1 = 0;
                 card_dialog_flags_mp.b2 = 0;
@@ -225,15 +219,15 @@ void mp_card_dialog_input(void) {
                 mp_l39_request_first_level();
             }
         } else if (D_L39_002429AD) {
-            if (mp_active_pad->f1A4 & 0x40) mp_l39_request_first_level();
-        } else if (mp_active_pad->f1A4 & 0x40) {
+            if (mp_active_pad->pressed & 0x40) mp_l39_request_first_level();
+        } else if (mp_active_pad->pressed & 0x40) {
             card_dialog_flags_mp.b1 = 0;
             card_dialog_flags_mp.b2 = 0;
             D_001D82DC_sda++;
         }
         break;
     case 26: case 27:
-        buttons = mp_active_pad->f1A4;
+        buttons = mp_active_pad->pressed;
         if (buttons & 0x40) {
             func_L01_003F19B0_005E3618();
             card_dialog_flags_mp.b1 = 0;
@@ -248,27 +242,27 @@ void mp_card_dialog_input(void) {
     case 6:
         if (D_L39_002429AC != 0) {
             if (memcard_load_requested_mp == 0) {
-                if (mp_active_pad->f1A4 & 0x40) {
+                if (mp_active_pad->pressed & 0x40) {
                     func_L01_003F19B0_005E3618();
                     card_dialog_flags_mp.b1 = 0;
                     card_dialog_flags_mp.b2 = 0;
                     mp_l39_request_first_level();
                 }
-                if (mp_active_pad->f1A4 & 0x10) {
+                if (mp_active_pad->pressed & 0x10) {
                     card_dialog_flags_mp.b5 = 1;
                     card_dialog_flags_mp.b1 = 0;
                     card_dialog_flags_mp.b2 = 0;
                     D_001D82DC_sda++;
                 }
-            } else if (mp_active_pad->f1A4 & 0x40) {
+            } else if (mp_active_pad->pressed & 0x40) {
                 card_dialog_flags_mp.b5 = 1;
                 card_dialog_flags_mp.b1 = 0;
                 card_dialog_flags_mp.b2 = 0;
                 D_001D82DC_sda++;
             }
         } else if (D_L39_002429AD) {
-            if (mp_active_pad->f1A4 & 0x20) mp_l39_request_first_level();
-        } else if (mp_active_pad->f1A4 & 0x40) {
+            if (mp_active_pad->pressed & 0x20) mp_l39_request_first_level();
+        } else if (mp_active_pad->pressed & 0x40) {
             card_dialog_flags_mp.b5 = 1;
             card_dialog_flags_mp.b1 = 0;
             card_dialog_flags_mp.b2 = 0;

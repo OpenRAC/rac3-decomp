@@ -2,17 +2,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/moby_volume_spray.h"
+#include "structs/moby.h"
+#include "structs/moby_types.h"
 
 /* localdecomp:start func_L01_00449BA8 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_v4 a;
-    vu0_v4 b;
-} SprayVolume;
-typedef struct { u8 pad0[0x1A0]; u8 *tex; } SprayTextureTable;
 extern SprayTextureTable particle_type_textures;
-extern s32 func_003C2B88(void *, s32);
+extern s32 moby_shadow_shapes_build_to(void *, s32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern void rand_direction(void *, f32, f32);
@@ -26,7 +23,7 @@ extern s32 moby_random_volume_points(void *, s32, void *, void *, f32);
 /* Sprays sprite particles from a moby's volumes: one per volume record, or else from up to 8
    random points inside them. Each gets a small random velocity added to drift and a life between
    min_life and max_life (in 60ths). */
-void moby_volume_spray(void *moby, vu0_v4 *drift, void *mask, s32 colour, s32 min_life, s32 max_life) {
+void moby_volume_spray(struct Moby *moby, vu0_v4 *drift, void *mask, s32 colour, s32 min_life, s32 max_life) {
     vu0_v4 a, b, c, d;
     vu0_v4 points[8];
     s32 count;
@@ -36,12 +33,12 @@ void moby_volume_spray(void *moby, vu0_v4 *drift, void *mask, s32 colour, s32 mi
     u8 *particle;
     SprayVolume *volume;
 
-    count = func_003C2B88(moby, 0);
+    count = moby_shadow_shapes_build_to(moby, 0);
     if (count) {
         volume = (SprayVolume *)0x70000000;
         for (n = 0; n < count; n++, volume++) {
             if (volume->b.w == 0.0f) {
-                *(vu0_q *)&a = *(vu0_q *)&volume->a;
+                a = volume->a;
                 a.w = 1.0f;
                 r1 = rand_angle();
                 r2 = rand_angle();
@@ -52,8 +49,8 @@ void moby_volume_spray(void *moby, vu0_v4 *drift, void *mask, s32 colour, s32 mi
                 vec_add_ab(&a, &a, &b);
                 particle = particle_spawn_sprite(&a, &c, (rand_int(min_life, max_life) * 5 + 2) / 6, colour, rand_below(10), 0x2F, 0, 63000.00390625f, 105000.0f, 0.0f, 1);
             } else {
-                *(vu0_q *)&a = *(vu0_q *)&volume->a;
-                *(vu0_q *)&b = *(vu0_q *)&volume->b;
+                a = volume->a;
+                b = volume->b;
                 a.w = 1.0f;
                 b.w = 1.0f;
                 vec3_lerp(&c, &a, &b, rand_range(0.0f, 1.0f));

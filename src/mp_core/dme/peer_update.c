@@ -10,8 +10,10 @@ extern s32 dme_peer_finish_join(DmeService *);
 extern s32 dme_peer_send_keep_alive(DmeService *);
 
 /* localdecomp:start dme_peer_update */
-/* dme_peer_update: Pump the service endpoint, deliver incoming messages, complete joins and
- * send keep-alives. Return the first error or zero. */
+/*
+ * Pump the service endpoint, deliver incoming messages, complete joins and send keep-alives.
+ * Return the first error or zero.
+ */
 s32 dme_peer_update(DmeService *service) {
     s32 result;
 

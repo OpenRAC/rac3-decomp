@@ -3,44 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x60 - 0x1C];
-    f32 f60;
-    f32 f64;
-    f32 f68;
-} TitaniumBoltSpinVars;
-typedef struct {
-    u8 pad0[0x24];
-    f32 f24;
-} TitaniumBoltClass;
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x20 - 0x1C];
-    u8 b20;
-    u8 pad2[0x24 - 0x21];
-    TitaniumBoltClass *cls;
-    u8 pad3[0x2C - 0x28];
-    f32 f2C;
-    u8 pad4[0x68 - 0x30];
-    TitaniumBoltSpinVars *st;
-    u8 pad5[0xF0 - 0x6C];
-    f32 fF0;
-    f32 fF4;
-    f32 fF8;
-    f32 fFC;
-} TitaniumBoltMoby;
 
 /* localdecomp:start func_L02_00326BD8 */
-typedef struct {
-    char pad0[0xB9];
-    u8 done;
-} State;
 
-extern State story_flags;
+extern struct StoryFlags story_flags;
 extern s32 titanium_bolt_pickup_count;
 extern s32 titanium_bolts_found_in_level(s32);
 extern s32 titanium_bolts_in_level(s32);

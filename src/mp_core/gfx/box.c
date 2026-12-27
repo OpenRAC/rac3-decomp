@@ -1,51 +1,56 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "vu0.h"
+#include "structs/mp_gfx_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_draw_flat_box */
-typedef int u128_t __attribute__((mode(TI)));
 extern s32 mp_packet_cursor;
 extern s32 mp_screen_left_fixed_0027EEB8;
 extern s32 mp_screen_top_fixed_0027EEB8;
 extern u8 mp_flat_box_setup_tag[];
 extern u8 mp_flat_box_vertex_tag[];
-/* mp_draw_flat_box: Draw a solid strip in colour between the top, bottom, left and right pixel
-   edges. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ unsigned long colour;
+} BoxColourWord;
+
+
+/* Draw a solid strip in colour between the top, bottom, left and right pixel edges. */
 void mp_draw_flat_box(s32 top, s32 bottom, s32 left, s32 right, unsigned long colour) {
-    u8 *tag;
-    u8 *primitive;
-    u8 *vertices;
-    u8 *vertexTag;
-    u8 *strip;
-    u8 *colourWord;
-    *(s32 *)(mp_packet_cursor + 0) = 0x10000005;
-    *(s32 *)(mp_packet_cursor + 4) = 0;
-    *(s32 *)(mp_packet_cursor + 8) = 0;
-    *(s32 *)(mp_packet_cursor + 0xC) = 0x50000005;
-    tag = (u8 *)mp_packet_cursor;
+    struct MpPacketCursor *tag;
+    struct MpPacketCursor *primitive;
+    struct MpDrawFlatVertices *vertices;
+    struct MpPacketCursor *vertexTag;
+    struct MpPacketCursor *strip;
+    BoxColourWord *colourWord;
+    *(s32 *)&((MpPacketCursorData *)mp_packet_cursor)->unk_00 = 0x10000005;
+    *(s32 *)&((struct MpPacketCursor *)mp_packet_cursor)->mp_packet_cursor_00292_ff0 = 0;
+    *(s32 *)&((MpPacketCursorData *)mp_packet_cursor)->unk_08 = 0;
+    *(s32 *)&((MpPacketCursorData *)mp_packet_cursor)->unk_0C = 0x50000005;
+    tag = (struct MpPacketCursor *)mp_packet_cursor;
     mp_packet_cursor = (s32)tag + 0x10;
-    *(u128_t *)(tag + 0x10) = *(u128_t *)mp_flat_box_setup_tag;
+    *(vu0_q *)&tag->mp_font_print_tag = *(vu0_q *)mp_flat_box_setup_tag;
     *(s16 *)mp_packet_cursor = -0x7FFF;
-    primitive = (u8 *)mp_packet_cursor;
-    colourWord = primitive + 0x10;
+    primitive = (struct MpPacketCursor *)mp_packet_cursor;
+    colourWord = (u8 *)primitive + 0x10;
     mp_packet_cursor = (s32)colourWord;
-    *(long *)(primitive + 0x10) = 0x144;
-    *(unsigned long *)(colourWord + 8) = colour;
-    vertexTag = (u8 *)mp_packet_cursor;
+    *(long *)&primitive->mp_font_print_tag = 0x144;
+    colourWord->colour = colour;
+    vertexTag = (struct MpPacketCursor *)mp_packet_cursor;
     mp_packet_cursor = (s32)vertexTag + 0x10;
-    *(u128_t *)(vertexTag + 0x10) = *(u128_t *)mp_flat_box_vertex_tag;
+    *(vu0_q *)&vertexTag->mp_font_print_tag = *(vu0_q *)mp_flat_box_vertex_tag;
     *(s16 *)mp_packet_cursor = -0x7FFC;
-    strip = (u8 *)mp_packet_cursor;
-    vertices = strip + 0x10;
+    strip = (struct MpPacketCursor *)mp_packet_cursor;
+    vertices = (u8 *)strip + 0x10;
     mp_packet_cursor = (s32)vertices;
-    *(long *)(strip + 0x10) = ((left << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((top << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(vertices + 8) = ((right << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((top << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(vertices + 0x10) = ((left << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((bottom << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(vertices + 0x18) = ((right << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((bottom << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&strip->mp_font_print_tag = ((left << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((top << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&vertices->unk_08 = ((right << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((top << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&vertices->unk_10 = ((left << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((bottom << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&vertices->unk_18 = ((right << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((bottom << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
     mp_packet_cursor = mp_packet_cursor + 0x20;
 }
 /* localdecomp:end mp_draw_flat_box */

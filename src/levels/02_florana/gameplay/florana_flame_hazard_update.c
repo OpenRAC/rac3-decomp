@@ -5,22 +5,26 @@
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/02_florana/gameplay/florana_flame_hazard_update.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/florana_records.h"
+#include "structs/sound.h"
+#include "structs/globals_camera.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L02_003A0EE8 */
 #include "vu0.h"
 extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A0EE8;
 typedef struct {
     s32 shape_group;
     u8 variant;
     u8 splashed;
-    s16 f6;
+    s16 unk_06;
     f32 gravity;
     s32 sound_slot;
-    V4_3A0EE8 velocity;
+    vu0_v4 velocity;
     s32 remove_timer;
     f32 radius;
     f32 spin_speed;
@@ -29,32 +33,24 @@ typedef struct {
 } FloranaFlameVars;
 typedef struct FloranaFlame {
     u8 pad0[0x10];
-    V4_3A0EE8 pos;
+    vu0_v4 pos;
     u8 state;
     u8 pad21[3];
-    struct { u8 pad[0x10]; s32 f10; } *f24;
+    struct { u8 pad[0x10]; s32 f10; } *unk_24;
     u8 pad28[0x40];
     FloranaFlameVars *vars;
     u8 pad6C[0x2C];
-    s32 f98;
+    s32 unk_98;
     u8 pad9C[0xE];
-    u16 fAA;
+    u16 unk_AA;
     u8 padAC[0x44];
-    f32 fF0;
+    f32 angle;
     u8 padF4[4];
-    f32 fF8;
+    f32 unk_F8;
 } FloranaFlame;
-typedef struct { u8 pad0[0x18]; u8 f18; u8 f19; u16 f1A; u8 pad1C[4]; } DamageInfo;
-typedef struct {
-    u8 pad0[0x1DC]; s16 f1DC; u8 pad1DE[0x15E]; f32 f33C; u8 pad340[0x2E]; s16 f36E;
-    u8 pad370[0x2250]; s32 f25C0; s32 f25C4; u8 pad25C8[0x288]; s32 f2850;
-} HeroFlameFields;
-typedef struct { u8 pad[0x20]; f32 f20; u8 pad24[4]; s32 f28; s32 f2C; } CameraShake;
-typedef struct { u8 pad[0xAA]; s16 fAA; } HitMoby;
-typedef union { V4_3A0EE8 v[2]; DamageInfo i; } A_3A0EE8;
 
-struct O_3A2320;
-extern void florana_flame_hazard_init(struct O_3A2320 *);
+struct Moby;
+extern void florana_flame_hazard_init(struct Moby *);
 extern s32 point_in_shape_group(void *, s32);
 extern f32 angle_add(f32, f32);
 extern s32 timer_tick_short(void *);
@@ -91,11 +87,11 @@ extern void moby_remove(void *);
 
 extern u8 hero_position[];
 extern u8 sound_slots_base[];
-extern HeroFlameFields hero;
-extern V4_3A0EE8 collision_output[];
-extern CameraShake camera_transform_florana;
-extern HitMoby *collision_hit_moby[];
-extern HitMoby *collision_sphere_hits[];
+extern struct Hero hero;
+extern vu0_v4 collision_output[];
+extern struct CameraTransform camera_transform_florana;
+extern struct Moby *collision_hit_moby[];
+extern struct Moby *collision_sphere_hits[];
 extern f32 challenge_mode_damage_by_level[];
 extern u8 *particle_type_textures[];
 extern s32 level_current_sda;
@@ -106,10 +102,10 @@ extern s32 level_current_sda;
    removes it. In states 2 and 3 it damages what it touches. */
 void florana_flame_hazard_update(FloranaFlame *self) {
     FloranaFlameVars *vars;
-    V4_3A0EE8 old_position;
-    A_3A0EE8 scratch;
-    V4_3A0EE8 temp_vec;
-    V4_3A0EE8 push;
+    vu0_v4 old_position;
+    FloranaFlameHazardUpdateView scratch;
+    vu0_v4 temp_vec;
+    vu0_v4 push;
     u8 *effect;
     f32 flame_size;
     f32 ground_z;
@@ -120,7 +116,7 @@ void florana_flame_hazard_update(FloranaFlame *self) {
     s32 flame_count;
     s32 k;
 
-    florana_flame_hazard_init((struct O_3A2320 *)self);
+    florana_flame_hazard_init((struct Moby *)self);
     vars = self->vars;
     switch (self->state) {
     case 1:
@@ -132,8 +128,8 @@ void florana_flame_hazard_update(FloranaFlame *self) {
         old_position = self->pos;
         vars->velocity.z -= vars->gravity;
         vec_add_ab(&self->pos, &self->pos, &vars->velocity);
-        self->fF0 = angle_add(self->fF0, vars->spin_speed);
-        if (vars->f6 == 1) self->fF8 = 2.3561945f;
+        self->angle = angle_add(self->angle, vars->spin_speed);
+        if (vars->unk_06 == 1) self->unk_F8 = 2.3561945f;
         if (self->pos.x < 2.0f || self->pos.x > 1021.0f || self->pos.y < 2.0f || self->pos.y > 1021.0f
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
@@ -141,7 +137,7 @@ void florana_flame_hazard_update(FloranaFlame *self) {
         if (timer_tick_short(&vars->collision_delay) != 0
             && (coll_line(&old_position, &self->pos, 2, self, 0) != 0
                 || coll_sphere_push(&self->pos, 2, self, vars->radius) != 0)) {
-            V4_3A0EE8 *contact;
+            vu0_v4 *contact;
             if (vars->variant != 0) {
                 vec_reflect(&vars->velocity, &vars->velocity, &collision_output[4]);
                 vars->spin_speed = vec_length(&vars->velocity);
@@ -187,35 +183,35 @@ void florana_flame_hazard_update(FloranaFlame *self) {
             {
             f32 dd = vec_distance(&self->pos, hero_position);
             f32 e = ((f32)vars->bounces_left * dd == 0.0f) ? 1.0f : 0.5f / dd;
-            camera_transform_florana.f20 = e;
+            camera_transform_florana.shake = e;
             }
-            camera_transform_florana.f28 = 0x15;
-            camera_transform_florana.f2C = 0;
+            camera_transform_florana.timer = 0x15;
+            camera_transform_florana.timer_2C = 0;
             if (--vars->bounces_left == 0) self->state = 3;
         }
-        blob_shadow_add(self, vars->f6 == 0 ? 0.7f : 1.1f);
+        blob_shadow_add(self, vars->unk_06 == 0 ? 0.7f : 1.1f);
         hurt_something = 0;
-        target_count = ball_damage(&self->pos, 0, self, 0, vars->f6 == 0 ? 0.8f : 1.1f);
+        target_count = ball_damage(&self->pos, 0, self, 0, vars->unk_06 == 0 ? 0.8f : 1.1f);
         if (target_count != 0) {
             s32 j;
             for (j = 0; j < target_count; j++) {
-                if (collision_sphere_hits[j]->fAA != 0x18C2) {
-                    if (collision_sphere_hits[j]->fAA == 0) {
-                        if (hero.f36E != 0 && hero.f33C > 0.5f) {
+                if (collision_sphere_hits[j]->oclass != 0x18C2) {
+                    if (collision_sphere_hits[j]->oclass == 0) {
+                        if (hero.air_frames != 0 && hero.ground_clearance > 0.5f) {
                             push = vars->velocity;
                             vec_scale(&push, &push, 3.0f);
                             push.w = 5627.9248f;
-                            self->f98 = self->f24->f10;
+                            self->unk_98 = self->unk_24->f10;
                             damage_info_fill(&scratch, self, 1, challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current] : 1.0f, &push);
-                        } else if (hero.f25C4 != 0x91 && hero.f2850 != 0) {
-                            if (hero.f1DC == 0) {
-                                self->f98 = 0;
+                        } else if (hero.state != 0x91 && hero.health != 0) {
+                            if (hero.invulnerable_frames == 0) {
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&scratch, self, 8,
                                                   challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current_sda] : 1.0f);
                                 hurt_something = 1;
                             } else {
-                                hero.f1DC = 0;
-                                self->f98 = 0;
+                                hero.invulnerable_frames = 0;
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&scratch, self, 8, 0.0f);
                                 hurt_something = 1;
                             }
@@ -224,38 +220,38 @@ void florana_flame_hazard_update(FloranaFlame *self) {
                         push = vars->velocity;
                         vec_scale(&push, &push, 3.0f);
                         push.w = 5627.9248f;
-                        self->f98 = self->f24->f10;
+                        self->unk_98 = self->unk_24->f10;
                         damage_info_fill(&scratch, self, 0x10000, challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current] : 1.0f, &push);
                         hurt_something = 1;
                     }
-                    scratch.i.f19 = 1;
-                    scratch.i.f1A = self->fAA;
-                    scratch.i.f18 = 0;
+                    scratch.i.unk_19 = 1;
+                    scratch.i.unk_1A = self->unk_AA;
+                    scratch.i.unk_18 = 0;
                     damage_queue(collision_sphere_hits[j], &scratch);
                 }
             }
         }
         if (hurt_something != 0) {
-            if ((s32)collision_hit_moby[0] != hero.f25C0 || hero.f1DC == 0) {
+            if (collision_hit_moby[0] != hero.body_moby || hero.invulnerable_frames == 0) {
                 moby_play_sound(2, 0, self);
             }
         }
-        if ((vars->f6 == 0 && self->pos.y < 248.0f) || self->pos.z <= 22.0f) {
+        if ((vars->unk_06 == 0 && self->pos.y < 248.0f) || self->pos.z <= 22.0f) {
             self->state = 4;
             if (vars->sound_slot != -1) {
-                u8 *e = sound_slots_base + (vars->sound_slot << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) sound_stop(vars->sound_slot);
+                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base + (vars->sound_slot << 7));
+                if (e->owner == self && e->state != 0) sound_stop(vars->sound_slot);
             }
             vars->sound_slot = -1;
-            self->f98 = self->f24->f10;
+            self->unk_98 = self->unk_24->f10;
         }
         break;
     case 3:
         old_position = self->pos;
         vars->velocity.z -= vars->gravity;
         vec_add_ab(&self->pos, &self->pos, &vars->velocity);
-        self->fF0 = angle_add(self->fF0, vars->spin_speed);
-        if (vars->f6 == 1) self->fF8 = 2.3561945f;
+        self->angle = angle_add(self->angle, vars->spin_speed);
+        if (vars->unk_06 == 1) self->unk_F8 = 2.3561945f;
         if (self->pos.x < 2.0f || self->pos.x > 1021.0f || self->pos.y < 2.0f || self->pos.y > 1021.0f
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
@@ -264,11 +260,11 @@ void florana_flame_hazard_update(FloranaFlame *self) {
         if (timer_tick_short(&vars->collision_delay) != 0
             && (coll_line(&old_position, &self->pos, 2, self, 0) != 0
                 || coll_sphere_push(&self->pos, 2, self, vars->radius) != 0)) {
-            V4_3A0EE8 *contact;
+            vu0_v4 *contact;
             f32 flame_size;
             u8 *effect;
             if (vars->variant != 0) {
-                if (collision_hit_moby[0] != 0 && collision_hit_moby[0]->fAA == 0x18C2) {
+                if (collision_hit_moby[0] != 0 && collision_hit_moby[0]->oclass == 0x18C2) {
                     self->pos.z += 0.2f;
                 } else {
                     vec_reflect(&vars->velocity, &vars->velocity, &collision_output[4]);
@@ -287,7 +283,7 @@ void florana_flame_hazard_update(FloranaFlame *self) {
             contact = &collision_output[2];
             scratch.v[0] = *contact;
             vec_jitter(&scratch.v[0], 0.2f);
-            *(u128_t *)&temp_vec = 0;
+            *(vu0_q *)&temp_vec = 0;
             temp_vec.z = rand_range(0.05f, 0.5f) * 0.020000001f;
             scratch.v[1] = temp_vec;
             flame_size = rand_range(0.7f, 1.0f) * 210000.0f;
@@ -299,29 +295,29 @@ void florana_flame_hazard_update(FloranaFlame *self) {
             }
             if (vars->variant != 0) self->pos.z = contact->z + 0.98f;
         }
-        blob_shadow_add(self, vars->f6 == 0 ? 0.7f : 1.1f);
+        blob_shadow_add(self, vars->unk_06 == 0 ? 0.7f : 1.1f);
         hurt_something = 0;
-        target_count = ball_damage(&self->pos, 0, self, 0, vars->f6 == 0 ? 0.8f : 1.1f);
+        target_count = ball_damage(&self->pos, 0, self, 0, vars->unk_06 == 0 ? 0.8f : 1.1f);
         if (target_count != 0) {
             s32 j;
             for (j = 0; j < target_count; j++) {
-                if (collision_sphere_hits[j]->fAA != 0x18C2) {
-                    if (collision_sphere_hits[j]->fAA == 0) {
-                        if (hero.f36E != 0 && hero.f33C > 0.5f) {
+                if (collision_sphere_hits[j]->oclass != 0x18C2) {
+                    if (collision_sphere_hits[j]->oclass == 0) {
+                        if (hero.air_frames != 0 && hero.ground_clearance > 0.5f) {
                             push = vars->velocity;
                             vec_scale(&push, &push, 3.0f);
                             push.w = 5627.9248f;
-                            self->f98 = self->f24->f10;
+                            self->unk_98 = self->unk_24->f10;
                             damage_info_fill(&scratch, self, 1, challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current] : 1.0f, &push);
-                        } else if (hero.f25C4 != 0x91 && hero.f2850 != 0) {
-                            if (hero.f1DC == 0) {
-                                self->f98 = 0;
+                        } else if (hero.state != 0x91 && hero.health != 0) {
+                            if (hero.invulnerable_frames == 0) {
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&scratch, self, 8,
                                                   challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current_sda] : 1.0f);
                                 hurt_something = 1;
                             } else {
-                                hero.f1DC = 0;
-                                self->f98 = 0;
+                                hero.invulnerable_frames = 0;
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&scratch, self, 8, 0.0f);
                                 hurt_something = 1;
                             }
@@ -330,39 +326,39 @@ void florana_flame_hazard_update(FloranaFlame *self) {
                         push = vars->velocity;
                         vec_scale(&push, &push, 3.0f);
                         push.w = 5627.9248f;
-                        self->f98 = self->f24->f10;
+                        self->unk_98 = self->unk_24->f10;
                         damage_info_fill(&scratch, self, 0x10000, challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current] : 1.0f, &push);
                         hurt_something = 1;
                     }
-                    scratch.i.f19 = 1;
-                    scratch.i.f1A = self->fAA;
-                    scratch.i.f18 = 0;
+                    scratch.i.unk_19 = 1;
+                    scratch.i.unk_1A = self->unk_AA;
+                    scratch.i.unk_18 = 0;
                     damage_queue(collision_sphere_hits[j], &scratch);
                 }
             }
         }
         if (hurt_something != 0) {
-            if ((s32)collision_hit_moby[0] != hero.f25C0 || hero.f1DC == 0) {
+            if ((s32)collision_hit_moby[0] != (s32)hero.body_moby || hero.invulnerable_frames == 0) {
                 moby_play_sound(2, 0, self);
             }
         }
-        if ((vars->f6 == 0 && self->pos.y < 248.0f) || (ground_z = raycast_down_height_front(&self->pos, 0, 0, 0.5f), self->pos.z + 20.0f < ground_z)
+        if ((vars->unk_06 == 0 && self->pos.y < 248.0f) || (ground_z = raycast_down_height_front(&self->pos, 0, 0, 0.5f), self->pos.z + 20.0f < ground_z)
             || self->pos.z <= 22.0f) {
             self->state = 4;
             if (vars->sound_slot != -1) {
-                u8 *e = sound_slots_base + (vars->sound_slot << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) sound_stop(vars->sound_slot);
+                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base + (vars->sound_slot << 7));
+                if (e->owner == self && e->state != 0) sound_stop(vars->sound_slot);
             }
             vars->sound_slot = -1;
-            self->f98 = self->f24->f10;
+            self->unk_98 = self->unk_24->f10;
         }
         break;
     case 4:
         old_position = self->pos;
         vars->velocity.z -= vars->gravity;
         vec_add_ab(&self->pos, &self->pos, &vars->velocity);
-        self->fF0 = angle_add(self->fF0, vars->spin_speed);
-        if (vars->f6 == 1) self->fF8 = 2.3561945f;
+        self->angle = angle_add(self->angle, vars->spin_speed);
+        if (vars->unk_06 == 1) self->unk_F8 = 2.3561945f;
         coll_flags = self->pos.z <= 22.0f ? 0xB20 : 0;
         if (timer_tick_short(&vars->collision_delay) != 0
             && (coll_line(&old_position, &self->pos, coll_flags, self, 0) != 0
@@ -374,7 +370,7 @@ void florana_flame_hazard_update(FloranaFlame *self) {
             vars->velocity.y *= 0.88f;
             scratch.v[0] = collision_output[2];
             vec_jitter(&scratch.v[0], 0.2f);
-            *(u128_t *)&temp_vec = 0;
+            *(vu0_q *)&temp_vec = 0;
             temp_vec.z = rand_range(0.05f, 0.5f) * 0.020000001f;
             scratch.v[1] = temp_vec;
             flame_size = rand_range(0.3f, 1.0f) * 210000.0f;
@@ -388,7 +384,7 @@ void florana_flame_hazard_update(FloranaFlame *self) {
         }
         if (vars->splashed == 0) {
             if (self->pos.z < 21.0f) {
-                effect = fx_ring_spawn_level(&self->pos, 9, vars->f6 == 1 ? 2.5f : 2.0f, 1.1f);
+                effect = fx_ring_spawn_level(&self->pos, 9, vars->unk_06 == 1 ? 2.5f : 2.0f, 1.1f);
                 if (effect != 0) moby_set_colour(effect, 0x7F, 0x30, 0x1F);
                 for (k = 0; k < 20; k++) {
                     f32 angle = rand_angle();
@@ -417,44 +413,62 @@ void florana_flame_hazard_update(FloranaFlame *self) {
 
 /* localdecomp:start func_L02_003A2320 */
 typedef struct P_3A2320 {
-    u8 pad0[8]; float gravity; u8 padC[0x14];
-    s32 remove_timer; float radius; float spin_speed; s16 collision_delay; s16 bounces_left;
+    /* 0x00 */ u8 pad0[8];
+    /* 0x08 */ float gravity;
+    /* 0x0C */ u8 padC[0x14];
+    /* 0x20 */ s32 remove_timer;
+    /* 0x24 */ float radius;
+    /* 0x28 */ float spin_speed;
+    /* 0x2C */ s16 collision_delay;
+    /* 0x2E */ s16 bounces_left;
 } P_3A2320;
-typedef struct O_3A2320 {
-    u8 pad0[0x20]; u8 f20; u8 pad21[0x13]; u16 f34; u8 pad36[0x32]; P_3A2320 *p;
-} O_3A2320;
 extern float rand_range(float a, float b);
 
 /* Initialises a hazard still in state 0: random spin speed, radius, gravity, 50 frames without
    collision, 7 bounces, a 100-frame removal timer, then state 1. */
-void florana_flame_hazard_init(O_3A2320 *moby) {
+void florana_flame_hazard_init(struct Moby *moby) {
     P_3A2320 *pvars;
-    if (moby->f20 == 0) {
-        pvars = moby->p;
+    if (moby->state == 0) {
+        pvars = moby->pvar;
         pvars->spin_speed = rand_range(0.031415928f, 0.12566371f);
         pvars->remove_timer = 100;
         pvars->radius = 0.65f;
         pvars->collision_delay = 0x32;
         pvars->gravity = 0.00392f;
         pvars->bounces_left = 7;
-        moby->f20 = 1;
-        moby->f34 |= 0x808;
+        moby->state = 1;
+        moby->mode_flags |= 0x808;
     }
 }
 /* localdecomp:end func_L02_003A2320 */
 
 /* localdecomp:start func_L02_003A23C8 */
-typedef struct V4_3A23C8 { float x, y, z, w; } __attribute__((aligned(16))) V4_3A23C8;
 typedef struct P_3A23C8 {
-    u8 pad0[4]; u8 variant; u8 pad5; s16 f6; float gravity; u8 padC[0x14];
-    s32 remove_timer; float radius; float spin_speed; s16 collision_delay; s16 bounces_left;
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ u8 variant;
+    /* 0x05 */ u8 pad5;
+    /* 0x06 */ s16 variant2;
+    /* 0x08 */ float gravity;
+    /* 0x0C */ u8 padC[0x14];
+    /* 0x20 */ s32 remove_timer;
+    /* 0x24 */ float radius;
+    /* 0x28 */ float spin_speed;
+    /* 0x2C */ s16 collision_delay;
+    /* 0x2E */ s16 bounces_left;
 } P_3A23C8;
 typedef struct O_3A23C8 {
-    u8 pad0[0x10]; V4_3A23C8 v; u8 f20; u8 pad21[0xB]; float f2C; u8 f30; u8 f31; s16 f32;
-    u8 pad34[0x34]; P_3A23C8 *p;
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ vu0_v4 position;
+    /* 0x20 */ u8 unk_20;
+    /* 0x21 */ u8 pad21[0xB];
+    /* 0x2C */ float unk_2C;
+    /* 0x30 */ u8 unk_30;
+    /* 0x31 */ u8 unk_31;
+    /* 0x32 */ s16 unk_32;
+    /* 0x34 */ u8 pad34[0x34];
+    /* 0x68 */ P_3A23C8 *pvars;
 } O_3A23C8;
 extern O_3A23C8 *moby_spawn(int a, int b);
-extern float rand_range(float a, float b);
 extern void moby_update_bounds(O_3A23C8 *o);
 
 /* Spawns a hazard (class 0x1976) already in state 2 at one of three fixed points. arg1 picks
@@ -462,10 +476,10 @@ extern void moby_update_bounds(O_3A23C8 *o);
 void florana_flame_hazard_spawn(int spot, int variant) {
     O_3A23C8 *moby;
     P_3A23C8 *pvars;
-    V4_3A23C8 position;
+    vu0_v4 position;
     moby = moby_spawn(0x1976, 0x80);
     if (moby != 0) {
-        pvars = moby->p;
+        pvars = moby->pvars;
         pvars->spin_speed = rand_range(0.031415928f, 0.12566371f);
         pvars->remove_timer = 100;
         pvars->radius = (variant == 0) ? 0.65f : 0.98f;
@@ -473,12 +487,12 @@ void florana_flame_hazard_spawn(int spot, int variant) {
         pvars->bounces_left = 7;
         pvars->gravity = 0.00392f;
         pvars->variant = variant;
-        pvars->f6 = variant;
-        if (variant == 1) moby->f2C *= 1.5f;
-        moby->f30 = 0xFF;
-        moby->f32 = 0xFF;
-        moby->f20 = 2;
-        moby->f31 = 1;
+        pvars->variant2 = variant;
+        if (variant == 1) moby->unk_2C *= 1.5f;
+        moby->unk_30 = 0xFF;
+        moby->unk_32 = 0xFF;
+        moby->unk_20 = 2;
+        moby->unk_31 = 1;
         switch (spot) {
         case 0:
             if (variant == 0) { position.x = 139.304f; position.y = 288.992f; position.z = 42.556f; position.w = 0; }
@@ -493,7 +507,7 @@ void florana_flame_hazard_spawn(int spot, int variant) {
             else { position.x = 221.01f; position.y = 215.79f; position.z = 54.05f; position.w = 0; }
             break;
         }
-        moby->v = position;
+        moby->position = position;
         moby_update_bounds(moby);
     }
 }
@@ -508,27 +522,26 @@ typedef struct FloranaFlameSpawnerVars {
     u8 pad[4];
     s32 shape_group;
 } FloranaFlameSpawnerVars;
-typedef struct FloranaFlameSpawner {
-    u8 pad[0x20];
-    u8 state;
-    u8 pad2[0x47];
-    FloranaFlameSpawnerVars *p;
-} FloranaFlameSpawner;
-extern u8 hero_position[];
-extern void florana_flame_spawner_init(void *arg0);
+extern void florana_flame_spawner_init(struct Moby *arg0);
 extern int point_in_shape_group(void *a, int b);
 extern int timer_tick_short(void *a);
 extern int rand_below(int a);
 extern void florana_flame_hazard_spawn(int a, int b);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s16 unk_04;
+} FloranaFlameSpawnerInitVars;
+
+
 /* Update of the hazard spawner: while the hero is inside its shape group, each time its timer
    runs out it spawns a hazard at one of three points, never the same point twice running. */
-void florana_flame_spawner_update(FloranaFlameSpawner *moby) {
+void florana_flame_spawner_update(struct Moby *moby) {
     FloranaFlameSpawnerVars *spawner;
     int spot;
     int state;
     florana_flame_spawner_init(moby);
-    spawner = moby->p;
+    spawner = moby->pvar;
     state = moby->state;
     if (state != 2) {
         if (state < 3) {
@@ -558,10 +571,10 @@ void florana_flame_spawner_update(FloranaFlameSpawner *moby) {
 /* localdecomp:start func_L02_003A2708 */
 /* Initialises the hazard spawner on its first frame: clears the last spawn point (-1) and moves
    to state 1. */
-void florana_flame_spawner_init(void *moby) {
-    if ((*(u8 *)((u8 *)moby + 0x20)) == 0) {
-        *(s16 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 4) = -1;
-        *(u8 *)((u8 *)moby + 0x20) = 1U;
+void florana_flame_spawner_init(struct Moby *moby) {
+    if ((moby->state) == 0) {
+        ((FloranaFlameSpawnerInitVars *)moby->pvar)->unk_04 = -1;
+        moby->state = 1U;
     }
 }
 /* localdecomp:end func_L02_003A2708 */

@@ -6,7 +6,7 @@ extern void mp_menu_close(void *);
 extern void mp_rules_close(void *);
 
 extern s32 mp_menu_slot_pop();
-/* mp_rules_close: (screen) Pop the GUI slot and close the extra game options widgets. */
+/* Pop the GUI slot and close the extra game options widgets. */
 void mp_rules_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);

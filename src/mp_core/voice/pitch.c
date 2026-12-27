@@ -1,5 +1,6 @@
 #include "structs/mp_voice_encoder.h"
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -11,8 +12,10 @@ __asm__(".extern voice_energy_band_scales, 24");
 extern f32 *voice_cosine_table;
 
 /* localdecomp:start voice_search_cosine_peak */
-/* voice_search_cosine_peak: Test positions from start to end by step. Add count weighted cosine
- * terms to initial using indices and weights. Update maximum and peak when the score improves. */
+/*
+ * Test positions from start to end by step. Add count weighted cosine terms to initial using
+ * indices and weights. Update maximum and peak when the score improves.
+ */
 void voice_search_cosine_peak(f32 *maximum, f32 step, f32 start, f32 end, s32 count,
                    const f32 *weights, f32 initial, const s32 *indices, f32 *peak)
 {
@@ -38,8 +41,10 @@ extern void *(*voice_allocate)(s32, s32);
 extern void *func_00184F30(void *, s32, s32);
 
 /* localdecomp:start voice_create_pitch_history */
-/* voice_create_pitch_history: Allocate a 13-sample history in out. Return 0 on success or 1 on
- * bad output or allocation failure. */
+/*
+ * Allocate a 13-sample history in out. Return 0 on success or 1 on bad output or allocation
+ * failure.
+ */
 s32 voice_create_pitch_history(PitchHistory **out)
 {
     PitchHistory *state;
@@ -67,8 +72,7 @@ s32 voice_create_pitch_history(PitchHistory **out)
 extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_free_pitch_history */
-/* voice_free_pitch_history: Free the history array and its owner in out. Return 0 without
- * clearing the caller's pointer. */
+/* Free the history array and its owner in out. Return 0 without clearing the caller's pointer. */
 s32 voice_free_pitch_history(PitchHistory **out)
 {
     PitchHistory *state = *out;
@@ -87,8 +91,10 @@ s32 voice_free_pitch_history(PitchHistory **out)
 extern void voice_read_window(void *, s32, s32, f32 *);
 
 /* localdecomp:start voice_find_window_shift */
-/* voice_find_window_shift: Read source around center into work and update the four phases of
- * state. Return a shift limited to 40 samples either way using span. */
+/*
+ * Read source around center into work and update the four phases of state. Return a shift limited
+ * to 40 samples either way using span.
+ */
 s32 voice_find_window_shift(PhaseState *state, void *source, s32 center, s32 span, f32 *work)
 {
     f32 *powers = state->power;
@@ -157,8 +163,7 @@ s32 voice_find_window_shift(PhaseState *state, void *source, s32 center, s32 spa
 /* localdecomp:end voice_find_window_shift */
 
 /* localdecomp:start voice_create_phase_state */
-/* voice_create_phase_state: Allocate and clear the phase tracker in out. Return 0 or 1 on
- * allocation failure. */
+/* Allocate and clear the phase tracker in out. Return 0 or 1 on allocation failure. */
 s32 voice_create_phase_state(PhaseState **out)
 {
     PhaseState *state = voice_allocate(1, sizeof(*state));
@@ -178,7 +183,7 @@ s32 voice_create_phase_state(PhaseState **out)
 /* localdecomp:end voice_create_phase_state */
 
 /* localdecomp:start voice_free_phase_state */
-/* voice_free_phase_state: Release the tracker in out, clear the pointer and return 0. */
+/* Release the tracker in out, clear the pointer and return 0. */
 s32 voice_free_phase_state(PhaseState **out)
 {
     if (*out) {
@@ -199,28 +204,29 @@ typedef union {
 } FloatWord;
 
 /* localdecomp:start voice_map_bin_energy */
-/* voice_map_bin_energy: Clamp input to the lowest edge and return the selected band's
- * fifth-degree polynomial response. */
+/*
+ * Clamp input to the lowest edge and return the selected band's fifth-degree polynomial response.
+ */
 f32 voice_map_bin_energy(f32 input)
 {
-    const f32 *edge = voice_energy_band_edges;
+    const struct VoiceEnergyBandEdge *edge = voice_energy_band_edges;
     const f32 *coeff;
     s32 band;
     f32 result;
     FloatWord scaled;
 
     scaled.sample = input;
-    if (scaled.sample <= edge[6]) {
-        scaled.sample = edge[6];
+    if (scaled.sample <= edge->sample) {
+        scaled.sample = edge->sample;
     }
-    if (scaled.sample > edge[3]) {
-        if (scaled.sample > edge[2]) {
-            band = scaled.sample > edge[1] ? 0 : 1;
+    if (scaled.sample > edge->unk_0C) {
+        if (scaled.sample > edge->unk_08) {
+            band = scaled.sample > edge->unk_04 ? 0 : 1;
         } else {
             band = 2;
         }
-    } else if (scaled.sample <= edge[4]) {
-        band = scaled.sample <= edge[5] ? 5 : 4;
+    } else if (scaled.sample <= edge->unk_10) {
+        band = scaled.sample <= edge->unk_14 ? 5 : 4;
     } else {
         band = 3;
     }
@@ -255,8 +261,10 @@ extern s32 voice_choose_pitch_candidate(const f32 *, s32, s32);
 extern void voice_save_pitch(f32 *, f32, f32);
 
 /* localdecomp:start voice_estimate_period */
-/* voice_estimate_period: Derive peak candidates from real and imag, score their spectral fit and
- * save the chosen period and strength in history. Return the period. */
+/*
+ * Derive peak candidates from real and imag, score their spectral fit and save the chosen period
+ * and strength in history. Return the period.
+ */
 f32 voice_estimate_period(f32 *real, f32 *imag, f32 *history)
 {
     f32 energy[92];
@@ -301,8 +309,7 @@ f32 voice_estimate_period(f32 *real, f32 *imag, f32 *history)
 extern const u8 voice_period_table[];
 
 /* localdecomp:start voice_period_candidates */
-/* voice_period_candidates: Return the pitch search table through data and its 74 entries through
- * size. */
+/* Return the pitch search table through data and its 74 entries through size. */
 void voice_period_candidates(const u8 **data, s32 *size) {
     *data = voice_period_table;
     *size = 74;
@@ -312,12 +319,9 @@ void voice_period_candidates(const u8 **data, s32 *size) {
 /* These objects use the small-data area. Ps2EeAs needs their sizes before first use. */
 __asm__(".extern voice_pitch_preferred_ratio, 4");
 
-extern void *(*voice_allocate)(s32, s32);
-extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_create_period_state */
-/* voice_create_period_state: Allocate a tracker in out with initial period 100. Return 0 or 1 on
- * allocation failure. */
+/* Allocate a tracker in out with initial period 100. Return 0 or 1 on allocation failure. */
 s32 voice_create_period_state(PeriodState **out)
 {
     *out = voice_allocate(1, sizeof(**out));
@@ -331,7 +335,7 @@ s32 voice_create_period_state(PeriodState **out)
 /* localdecomp:end voice_create_period_state */
 
 /* localdecomp:start voice_free_period_state */
-/* voice_free_period_state: Release and clear the tracker in out. Return 0. */
+/* Release and clear the tracker in out. Return 0. */
 s32 voice_free_period_state(PeriodState **out)
 {
     if (*out) {
@@ -343,8 +347,10 @@ s32 voice_free_period_state(PeriodState **out)
 /* localdecomp:end voice_free_period_state */
 
 /* localdecomp:start voice_energy_band_limit */
-/* voice_energy_band_limit: Scan count energy bins from the high end until reaching five percent
- * of total energy. Return the padded cutoff with a minimum of 76. */
+/*
+ * Scan count energy bins from the high end until reaching five percent of total energy. Return the
+ * padded cutoff with a minimum of 76.
+ */
 s32 voice_energy_band_limit(const f32 *energy, s32 count)
 {
     f32 limit;
@@ -374,8 +380,10 @@ extern f32 voice_pitch_last_ratio;
 extern f32 voice_pitch_endpoint_ratio;
 
 /* localdecomp:start voice_choose_pitch_candidate */
-/* voice_choose_pitch_candidate: Compare scores in values at zero, index and the last of count
- * entries. Return the index selected by the relative thresholds. */
+/*
+ * Compare scores in values at zero, index and the last of count entries. Return the index selected
+ * by the relative thresholds.
+ */
 s32 voice_choose_pitch_candidate(const f32 *values, s32 count, s32 index)
 {
     s32 result = 0;
@@ -400,7 +408,7 @@ s32 voice_choose_pitch_candidate(const f32 *values, s32 count, s32 index)
 /* localdecomp:end voice_choose_pitch_candidate */
 
 /* localdecomp:start voice_save_pitch */
-/* voice_save_pitch: Save period and strength in dst for the next search. */
+/* Save period and strength in dst for the next search. */
 void voice_save_pitch(f32 *dst, f32 period, f32 strength) {
     dst[0] = period;
     dst[1] = strength;

@@ -1,53 +1,60 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/shared_hero_records.h"
 
-/* NTSC-U counterpart of func_L39_00549510 (src/levels/shared/L39_00548E60.c) */
 #include "vu0.h"
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 #include "vu0.h"
-extern void func_003886E8(void *, void *, f32);
+#include "structs/globals_gameplay.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_00548BE0 */
 #include "vu0.h"
 
 extern u8 hero_value_decode_table_us[];
 extern u8 *coll_query_moby_list_us[];
-typedef struct { u8 pad0[0x18]; u8 *f18; } RocketCollResult;
-extern RocketCollResult coll_result_mp_us;
-typedef struct { f32 r, g, b, pad; vu0_v4 pos; } RocketDynamicLight;
+extern struct CollResult coll_result_mp_us;
 extern RocketDynamicLight D_L39_002668C0_00548BE0[];
-typedef struct { u8 pad0[0x21]; s8 b21; u8 pad22[0x28 - 0x22]; f32 f28; u8 pad2C[0x80 - 0x2C]; } RocketWeaponRow;
-extern RocketWeaponRow mp_weapon_table_us[];
+extern struct MpWeaponTable mp_weapon_table_us[];
 extern u8 D_L39_00470600_00548BE0[];
-typedef struct { u8 pad[0x50]; } RocketShotData;
 
-extern void mp_player_find_by_moby(u8 *, u8 **);
+extern void mp_player_find_by_moby(struct Moby *, u8 **);
 extern s32 timer_tick_seconds(void *);
-extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
-extern void mp_hero_target_apply(u8 *);
+extern void moby_anim_blend_flags(struct Moby *, s32, s32, s32, s32);
+extern void mp_hero_target_apply(struct GetStateRecord *);
 extern s32 pulse_color_step_us(f32, f32 *, s32 *, s32);
 extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern void *hero_aim_target_mp(void *, s32, s32, f32, f32, f32, f32, f32, s32);
-extern u8 *func_0037E0B8(void *);
+extern u8 *moby_damage_record_us(void *);
 extern s32 hero_camera_option_active_mp_us(void *);
-extern s32 func_00388398(void *);
-extern f32 func_003887C8(void *, void *);
-extern s32 func_003894A0(s32, s32, f32);
-extern s32 gadget_event_take(void *, s32, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 func_003CF790(void *, s32, void *, s32, f32);
+extern s32 timer_tick_us(void *);
+extern f32 vec_distance_us(void *, void *);
+extern s32 colour_lerp_us(s32, s32, f32);
+extern s32 gadget_event_take_us(void *, s32, s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern s32 ball_damage_us(void *, s32, void *, s32, f32);
 extern s32 moby_is_class_type_9_mp(void *);
 extern s32 moby_play_sound_mp(s32, s32, void *);
-extern void rocket_launcher_fire_mp(u8 *, void *);
-extern void hero_fire_anim_start_mp(void *, s32);
+extern void rocket_launcher_fire_mp(struct Moby *, void *);
+extern void hero_fire_anim_start_mp_us(void *, s32);
 extern s32 rumble_start(void *, void *);
-extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern s32 hero_weapon_upgraded_mp_us(struct GetStateRecord *, s32);
 extern void rumble_stop(s32, void *);
-extern void func_003BDA38(void *, s32, void *);
+extern void moby_point_position_us(void *, s32, void *);
 extern s32 point_light_add_mp(void *, f32, f32, f32, f32, f32);
-extern s32 func_003883C8(void *);
+extern s32 timer_tick_short_us(void *);
 extern void light_remove(s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 scale;
+} RocketLauncherUpdateMpInfo;
+
 
 static __inline__ s32 decode_00549510(u8 *p) {
     u32 buf[2];
@@ -69,19 +76,24 @@ static __inline__ s32 decode_00549510(u8 *p) {
     }
 }
 
-static __inline__ void radius_00549510(u8 *v, u8 *m) {
-    u8 *info = func_0037E0B8(m);
+/* Stores the target's height offset (+0x10 of its damage record, 0.1 without one) at pvars+0x28.
+   */
+static __inline__ void radius_00549510(struct RocketLauncherVars *v, u8 *m) {
+    RocketLauncherUpdateMpInfo *info = moby_damage_record_us(m);
     if (info == 0) {
-        *(f32 *)(v + 0x28) = 0.1f;
+        v->scale = 0.1f;
     } else {
-        *(f32 *)(v + 0x28) = *(f32 *)(info + 0x10);
+        v->scale = info->scale;
     }
 }
 
-static __inline__ RocketWeaponRow *cfgAt_00549510(s32 i) {
+/* Returns row weapon_id of the multiplayer weapon table. */
+static __inline__ struct MpWeaponTable *cfgAt_00549510(s32 i) {
     return &mp_weapon_table_us[i];
 }
 
+/* Sets the color and position of dynamic light slot; radius is stored as the position's w,
+   probably the radius. */
 static __inline__ void light_00549510(s32 i, void *pos, f32 a, f32 c, f32 d, f32 e) {
     RocketDynamicLight *l = &D_L39_002668C0_00548BE0[i];
     l->pos = *(vu0_v4 *)pos;
@@ -91,6 +103,7 @@ static __inline__ void light_00549510(s32 i, void *pos, f32 a, f32 c, f32 d, f32
     l->b = e;
 }
 
+/* Queues a reticle marker at pos, only for the local player. */
 static __inline__ void sprite_00549510(u8 *g, u8 *self, u32 col, void *pos, s32 id, f32 scale) {
     if (g[0x1A14] != 0) {
         reticle_marker_add(g[0x24C9], self, col, pos, id, -1, 4, scale, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
@@ -102,9 +115,12 @@ static __inline__ u8 *aim_00549510(u8 *g, vu0_v4 *from, vu0_v4 *dir, f32 a, f32 
     return hero_aim_target_mp(g, (s32)from, (s32)dir, a, b, r, c, d, 0);
 }
 
-void rocket_launcher_update_mp(u8 *self) {
-    u8 *v;
-    u8 *g;
+/* Per-frame update of the held homing rocket launcher: finds the hero, picks and locks a target
+   and draws the reticle, fires a rocket (with effects, rumble and reload timer) when the shot
+   event arrives, and runs the muzzle light. */
+void rocket_launcher_update_mp_us(struct Moby *self) {
+    struct RocketLauncherVars *v;
+    struct GetStateRecord *g;
     u8 *target;
     u8 *cur;
     u8 *info;
@@ -118,30 +134,30 @@ void rocket_launcher_update_mp(u8 *self) {
     f32 cr;
     f32 cg;
     f32 cb;
-    RocketWeaponRow *cfg;
+    struct MpWeaponTable *cfg;
     vu0_v4 *dir;
 
-    v = *(u8 **)(self + 0x68);
-    if (self[0x20] == 0) {
-        mp_player_find_by_moby(self, (u8 **)(v + 0x40));
-        self[0x20] = 1;
-        *(s16 *)(v + 0x2C) = -1;
-        *(s32 *)(v + 0x34) = 5;
-        *(s32 *)(v + 0x3C) = -1;
-        *(s16 *)(v + 0x2E) = 0;
-        *(s32 *)(v + 0x20) = 0;
-        *(s32 *)(v + 0x30) = 0;
-        *(s32 *)(v + 0x38) = 0;
+    v = self->pvar;
+    if (self->state == 0) {
+        mp_player_find_by_moby(self, (u8 **)&v->ratchet);
+        self->state = 1;
+        v->slot = -1;
+        v->timer_34 = 5;
+        v->unk_3C = -1;
+        v->timer_2E = 0;
+        v->unk_20 = 0;
+        v->target = 0;
+        v->unk_38 = 0;
     }
-    g = *(u8 **)(v + 0x40);
+    g = v->ratchet;
     if (g == 0) {
         return;
     }
-    rocket_launcher_smoke_fx_mp(self);
-    timer_tick_seconds(v + 0x10);
-    x = decode_00549510(g + 0x19E4);
+    rocket_launcher_smoke_fx_mp_us(self);
+    timer_tick_seconds(&v->timer_10);
+    x = decode_00549510(g->unk_19E4);
     if ((x ^ 1) == 0) {
-        (*(void (**)(void *, s32, s32, s32, s32))(*(u8 **)(g + 0x14) + 0x34))(g, 0x1D, 0, 0, 1);
+        (*(void (**)(void *, s32, s32, s32, s32))(g->unk_14 + 0x34))(g, 0x1D, 0, 0, 1);
     }
     {
     vu0_v4 w;
@@ -151,114 +167,114 @@ void rocket_launcher_update_mp(u8 *self) {
     vu0_v4 pos;
     vu0_v4 off;
     vu0_v4 off2;
-    if (self[0x42] == self[0x43]) {
-        if (self[0x60] & 2) {
+    if (self->prev_seq == self->cur_seq) {
+        if (self->anim_flags & 2) {
             moby_anim_blend_flags(self, 1, 0, 2, 0);
         }
     }
-    if (*(s32 *)(g + 0x3E0) != 0) {
-        *(s32 *)(g + 0x1078) = *(s32 *)(g + 0x3E0);
+    if (g->unk_3E0 != 0) {
+        *(s32 *)&g->target_1078 = g->unk_3E0;
     }
-    if (g[0x1A14] == 0) {
+    if (g->unk_1A14 == 0) {
         mp_hero_target_apply(g);
     }
-    *(f32 *)(v + 0x44) = 0.0f;
+    v->lock_strength = 0.0f;
     target = 0;
-    if (*(s32 *)(g + 0x1310) != 0) {
-        if (g[0x1A14] != 0) {
-            if (*(s32 *)(v + 0x38) == 0) {
-                *(s32 *)(v + 0x20) = 0;
-                *(s32 *)(v + 0x34) = 5;
+    if (g->unk_1310 != 0) {
+        if (g->unk_1A14 != 0) {
+            if (v->unk_38 == 0) {
+                v->unk_20 = 0;
+                v->timer_34 = 5;
             }
-            *(s32 *)(v + 0x38) = 1;
-            f = (*(f32 *)(g + 0x1250) - 0.85f) / 0.14999998f;
+            v->unk_38 = 1;
+            f = (g->unk_1250 - 0.85f) / 0.14999998f;
             if (f > 1.0f) {
                 f = 1.0f;
             } else if (f < 0.0f) {
                 f = 0.0f;
             }
-            *(f32 *)(v + 0x44) = f;
+            v->lock_strength = f;
             if (f != 0.0f) {
-                sprite_00549510(g, self, pulse_color_step_us(150.0f, (f32 *)(g + 0x1338), (s32 *)(g + 0x133C), 1), 0, 0x27, 0.7f);
-                target = *(u8 **)(g + 0x122C);
+                sprite_00549510(g, self, pulse_color_step_us(150.0f, (f32 *)g->unk_1338, (s32 *)g->unk_133C, 1), 0, 0x27, 0.7f);
+                target = (u8 *)g->target_122C;
             } else {
-                sprite_00549510(g, self, pulse_color_step_us(150.0f, (f32 *)(g + 0x1338), (s32 *)(g + 0x133C), 0), 0, 0x27, 0.7f);
+                sprite_00549510(g, self, pulse_color_step_us(150.0f, (f32 *)g->unk_1338, (s32 *)g->unk_133C, 0), 0, 0x27, 0.7f);
                 target = 0;
             }
         }
-    } else if (g[0x1A14] != 0) {
-        *(s32 *)(v + 0x38) = 0;
-        if (g[0x1A08] != 0) {
-            func_003886E8(&a, self + 0xD0, -1.0f);
+    } else if (g->unk_1A14 != 0) {
+        v->unk_38 = 0;
+        if (g->unk_1A08 != 0) {
+            vec_scale_us(&a, &self->matrix[1], -1.0f);
         } else {
-            a = *(vu0_v4 *)(g + 0x3B0);
+            a = g->unk_3B0;
         }
-        func_003886E8(&b, *(u8 **)(g + 0x2524) + 0xE0, 0.75f);
-        vec_add_ab(&b, g + 0xA0, &b);
+        vec_scale_us(&b, (u8 *)g->unk_2524 + 0xE0, 0.75f);
+        vec_add_ab(&b, &g->unk_A0, &b);
         dir = &a;
         target = aim_00549510(g, &b, dir, 0.31415927f, 0.29670596f, 75.0f, 0.31415927f, 0.31415927f);
-        *(f32 *)(v + 0x44) = 0.5f;
+        v->lock_strength = 0.5f;
     }
-    if (g[0x1A08] != 0) {
-        func_003886E8(&a, self + 0xD0, -1.0f);
+    if (g->unk_1A08 != 0) {
+        vec_scale_us(&a, &self->matrix[1], -1.0f);
         target = 0;
     }
-    if (*(u8 **)(v + 0x20) != 0) {
-        info = func_0037E0B8(*(u8 **)(v + 0x20));
-        c = *(u8 **)(v + 0x20);
+    if ((u8 *)(void *)v->unk_20 != 0) {
+        info = moby_damage_record_us(v->unk_20);
+        c = v->unk_20;
         if (c == 0 || c[0x20] == 0xFE || c[0x20] == 0xFD || (info != 0 && *(f32 *)info <= 0.0f) ||
-            c[0x31] == 0 || (g[0x1A08] != 0 && hero_camera_option_active_mp_us(g) == 0)) {
-            *(u8 **)(v + 0x20) = 0;
-            *(s32 *)(v + 0x34) = 5;
-        } else if (target != *(u8 **)(v + 0x20)) {
-            if (func_00388398(v + 0x24) != 0) {
-                *(u8 **)(v + 0x20) = 0;
-                *(s32 *)(v + 0x34) = 5;
+            c[0x31] == 0 || (g->unk_1A08 != 0 && hero_camera_option_active_mp_us(g) == 0)) {
+            v->unk_20 = 0;
+            v->timer_34 = 5;
+        } else if (target != (u8 *)(void *)v->unk_20) {
+            if (timer_tick_us(&v->timer_24) != 0) {
+                v->unk_20 = 0;
+                v->timer_34 = 5;
             }
         } else {
-            *(s32 *)(v + 0x24) = 5;
-            d = func_003887C8(*(void **)(g + 0x2530), target + 0x10) / 150.0f;
+            v->timer_24 = 5;
+            d = vec_distance_us(g->unk_2530, target + 0x10) / 150.0f;
             radius_00549510(v, target);
-            func_003886E8(&w, target + 0xE0, *(f32 *)(v + 0x28));
+            vec_scale_us(&w, target + 0xE0, v->scale);
             vec_add_ab(&w, target + 0x10, &w);
-            sprite_00549510(g, self, func_003894A0(0xFF0FFFFF, 0xFF0F0FFF, *(f32 *)(v + 0x44)), &w, 0x26, fabs_asm(0.9f - d * 0.65f));
-            *(u8 **)(g + 0x1078) = target;
+            sprite_00549510(g, self, colour_lerp_us(0xFF0FFFFF, 0xFF0F0FFF, v->lock_strength), &w, 0x26, fabs_asm(0.9f - d * 0.65f));
+            g->target_1078 = target;
         }
-    } else if (g[0x1A14] != 0 && target == *(u8 **)(v + 0x30)) {
-        if (func_00388398(v + 0x34) != 0) {
-            *(u8 **)(v + 0x20) = target;
-            *(s32 *)(v + 0x24) = 5;
+    } else if (g->unk_1A14 != 0 && target == (u8 *)(void *)v->target) {
+        if (timer_tick_us(&v->timer_34) != 0) {
+            v->unk_20 = target;
+            v->timer_24 = 5;
             radius_00549510(v, target);
         }
     } else {
-        *(s32 *)(v + 0x34) = 5;
+        v->timer_34 = 5;
     }
-    *(u8 **)(v + 0x30) = target;
-    cur = *(u8 **)(v + 0x20);
-    st = gadget_event_take(g + 0x1A40, 0, 1, (s32)&ent);
+    v->target = target;
+    cur = v->unk_20;
+    st = gadget_event_take_us(g->unk_1A40, 0, 1, (s32)&ent);
     if (st == 8) {
-        if (self[0x43] == 0) {
-            func_003BE4F0(self, 1, 0, 4);
+        if (self->cur_seq == 0) {
+            moby_anim_blend_us(self, 1, 0, 4);
         }
-        *(s32 *)(v + 0x48) = 1;
+        v->unk_48 = 1;
         if (cur == 0) {
-            func_003886E8(&pos, self + 0xD0, -1.0f);
-            vec_add_ab(&pos, &pos, self + 0x10);
-            func_003886E8(&off, self + 0xC0, 0.275f);
+            vec_scale_us(&pos, &self->matrix[1], -1.0f);
+            vec_add_ab(&pos, &pos, &self->position);
+            vec_scale_us(&off, self->matrix, 0.275f);
             vec_add_ab(&pos, &pos, &off);
-            n = func_003CF790(&pos, 1, *(void **)(g + 0x2524), 0, 1.0f);
+            n = ball_damage_us(&pos, 1, g->unk_2524, 0, 1.0f);
             if (n != 0) {
                 for (i = 0; i < n; i++) {
-                    u8 *m = coll_query_moby_list_us[i];
-                    u8 *mi = func_0037E0B8(m);
+                    struct Moby *m = coll_query_moby_list_us[i];
+                    u8 *mi = moby_damage_record_us(m);
                     u8 *t;
-                    if (m[0x31] != 0 && *(s16 *)(m + 0x32) > 0 && m != 0 && m[0x20] != 0xFE && m[0x20] != 0xFD &&
-                        *(s16 *)(m + 0xAA) != 0xC87 && *(s16 *)(m + 0xAA) != 0xECC && mi != 0 &&
+                    if (m->in_view != 0 && m->draw_dist > 0 && m != 0 && m->state != 0xFE && m->state != 0xFD &&
+                        m->oclass != 0xC87 && m->oclass != 0xECC && mi != 0 &&
                         (*(f32 *)mi > 0.0f || moby_is_class_type_9_mp(m) != 0)) {
-                        t = *(u8 **)(m + 0x24);
+                        t = (u8 *)m->pclass;
                         if (t == 0 || t[0x46] != 5) {
-                            cur = coll_result_mp_us.f18;
-                            *(u8 **)(v + 0x20) = cur;
+                            cur = (u8 *)coll_result_mp_us.moby;
+                            v->unk_20 = cur;
                             break;
                         }
                     }
@@ -266,30 +282,30 @@ void rocket_launcher_update_mp(u8 *self) {
             }
         }
         moby_play_sound_mp(0, 0, self);
-        *(s16 *)(v + 0x2E) = 0xF;
-        rocket_launcher_fire_fx_mp(self);
+        v->timer_2E = 0xF;
+        rocket_launcher_fire_fx_mp_us(self);
         rocket_launcher_fire_mp(self, &ent);
-        hero_fire_anim_start_mp(g, -1);
-        func_003BE4F0(self, 2, 0, 0);
-        *(s32 *)(v + 0x3C) = rumble_start(D_L39_00470600_00548BE0, *(void **)(g + 0x2534));
-        if (hero_weapon_upgraded_mp(g, 4) != 0) {
-            cfg = cfgAt_00549510(mp_weapon_table_us[4].b21);
+        hero_fire_anim_start_mp_us(g, -1);
+        moby_anim_blend_us(self, 2, 0, 0);
+        v->unk_3C = rumble_start(D_L39_00470600_00548BE0, g->unk_2534);
+        if (hero_weapon_upgraded_mp_us(g, 4) != 0) {
+            cfg = cfgAt_00549510(mp_weapon_table_us[4].mp_weapon_index2);
         } else {
             cfg = cfgAt_00549510(4);
         }
-        *(f32 *)(v + 0x10) = 1.0f / cfg->f28;
+        v->timer_10 = 1.0f / cfg->rate;
     } else if (st == 4) {
-        if (*(s32 *)(v + 0x48) == 1) {
+        if (v->unk_48 == 1) {
             moby_play_sound_mp(1, 0, self);
-            *(s32 *)(v + 0x48) = 0;
+            v->unk_48 = 0;
         }
     }
-    if ((st != 8 || g[0x1A07] == 0) && *(s32 *)(v + 0x3C) >= 0) {
-        rumble_stop(*(s32 *)(v + 0x3C), *(void **)(g + 0x2534));
-        *(s32 *)(v + 0x3C) = -1;
+    if ((st != 8 || g->unk_1A07 == 0) && v->unk_3C >= 0) {
+        rumble_stop(v->unk_3C, g->unk_2534);
+        v->unk_3C = -1;
     }
-    if (self[0x42] != 2 && *(s16 *)(v + 0x2E) > 0) {
-        n = *(s16 *)(v + 0x2E);
+    if (self->prev_seq != 2 && v->timer_2E > 0) {
+        n = v->timer_2E;
         if (n > 12) {
             f32 t = (f32)(15 - n);
             cr = t * 0.33333334f;
@@ -301,33 +317,33 @@ void rocket_launcher_update_mp(u8 *self) {
             cg = t * 0.8f * 0.083333336f;
             cb = t * 0.5f * 0.083333336f;
         }
-        if (g[0x1A08] != 0) {
-            func_003886E8(&off, self + 0xD0, -1.0f);
-            func_003BDA38(self, 0, &pos);
+        if (g->unk_1A08 != 0) {
+            vec_scale_us(&off, &self->matrix[1], -1.0f);
+            moby_point_position_us(self, 0, &pos);
         } else {
-            off = *(vu0_v4 *)(g + 0x3B0);
-            func_003BDA38(self, 0, &pos);
+            off = g->unk_3B0;
+            moby_point_position_us(self, 0, &pos);
         }
         vec_add_ba(&pos, &pos, &off);
-        func_003886E8(&off2, *(u8 **)(g + 0x2524) + 0xE0, 0.3f);
+        vec_scale_us(&off2, (u8 *)g->unk_2524 + 0xE0, 0.3f);
         vec_add_ab(&pos, &pos, &off2);
-        if (*(s16 *)(v + 0x2C) == -1) {
-            *(s16 *)(v + 0x2C) = point_light_add_mp(&pos, 8.0f, 0.0f, cr, cg, cb);
+        if (v->slot == -1) {
+            v->slot = point_light_add_mp(&pos, 8.0f, 0.0f, cr, cg, cb);
         } else {
-            light_00549510(*(s16 *)(v + 0x2C), &pos, 8.0f, cr, cg, cb);
+            light_00549510(v->slot, &pos, 8.0f, cr, cg, cb);
         }
-        func_003883C8(v + 0x2E);
-    } else if (*(s16 *)(v + 0x2C) != -1) {
-        light_remove(*(s16 *)(v + 0x2C));
-        *(s16 *)(v + 0x2C) = -1;
-        *(s16 *)(v + 0x2E) = 0;
+        timer_tick_short_us(&v->timer_2E);
+    } else if (v->slot != -1) {
+        light_remove(v->slot);
+        v->slot = -1;
+        v->timer_2E = 0;
     }
-    if (self[0x43] == 2) {
-        if (*(s16 *)(v + 0x2C) != -1) {
-            light_remove(*(s16 *)(v + 0x2C));
+    if (self->cur_seq == 2) {
+        if (v->slot != -1) {
+            light_remove(v->slot);
         }
-        *(s16 *)(v + 0x2C) = -1;
-        *(s16 *)(v + 0x2E) = 0;
+        v->slot = -1;
+        v->timer_2E = 0;
     }
     }
 }

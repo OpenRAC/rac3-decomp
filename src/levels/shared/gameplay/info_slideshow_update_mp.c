@@ -4,46 +4,16 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/info_slideshow_update_mp.h"
+#include "structs/pad.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_00584698 */
-/* Log:
- */
-typedef struct {
-    s32 w[2];
-    s32 w8;
-    u8 padC[0x1C - 0xC];
-    s16 image_buffer;
-    s16 image_index;
-    s16 frame_count;
-    s16 page;
-    s16 f24;
-    s16 image_ready;
-    s16 state;
-    u8 pad2A[2];
-    s32 timer;
-    u8 pad30[0x370 - 0x30];
-    s32 f370;
-    s32 f374;
-    f32 f378;
-    f32 f37C;
-    s32 f380;
-    f32 f384;
-    s32 f388;
-} TextScreen;
 
-typedef struct { s32 a; s32 b; } DiscFileEntry;
-typedef struct {
-    u8 pad0[0x694];
-    s32 base;
-    u8 pad698[0xC50 - 0x698];
-    DiscFileEntry t0[6];
-    DiscFileEntry t1[13];
-} DiscToc;
-typedef struct { u8 pad0[0x1A0]; unsigned long f1A0; } PadState;
 
-extern TextScreen info_slideshow_state_mp;
-extern DiscToc disc_toc_mp;
-extern PadState *mp_active_pad;
+extern struct InfoSlideshowStateMp info_slideshow_state_mp;
+extern InfoSlideshowUpdateDiscToc disc_toc_mp;
+extern struct Pad *mp_active_pad;
 __asm__(".extern D_L39_00241164, 16");
 extern s32 card_dialog_flags_mp;
 __asm__(".extern D_L39_002403FC, 16");
@@ -86,7 +56,7 @@ void info_slideshow_update_mp(void) {
         return;
     }
     if (info_slideshow_state_mp.state >= 1 && info_slideshow_state_mp.state <= 4) {
-        if (mp_active_pad->f1A0 & 0xF000000000UL) {
+        if (*(unsigned long *)&mp_active_pad->held & 0xF000000000UL) {
             info_slideshow_state_mp.state = 5;
         }
     }
@@ -121,15 +91,15 @@ void info_slideshow_update_mp(void) {
                 info_slideshow_state_mp.timer = 100;
             }
             info_slideshow_state_mp.page = -1;
-            info_slideshow_state_mp.f24 = -1;
-            info_slideshow_state_mp.f370 = 8;
-            info_slideshow_state_mp.f374 = 0x17F;
-            info_slideshow_state_mp.f378 = (f32)screen_width_l39 * 2.2f * 1.2f;
-            info_slideshow_state_mp.f37C = 0.1305483f;
-            info_slideshow_state_mp.f380 = 5;
-            info_slideshow_state_mp.f384 = 0.03f;
-            info_slideshow_state_mp.f388 = 0x12;
-            disc_read_start_mp(info_slideshow_state_mp.w8,
+            info_slideshow_state_mp.unk_24 = -1;
+            info_slideshow_state_mp.unk_370 = 8;
+            info_slideshow_state_mp.unk_374 = 0x17F;
+            info_slideshow_state_mp.slide = (f32)screen_width_l39 * 2.2f * 1.2f;
+            info_slideshow_state_mp.unk_37C = 0.1305483f;
+            info_slideshow_state_mp.unk_380 = 5;
+            info_slideshow_state_mp.unk_384 = 0.03f;
+            info_slideshow_state_mp.style = 0x12;
+            disc_read_start_mp(info_slideshow_state_mp.z,
                               disc_toc_mp.t0[mp_menu_language_index[0]].a + disc_toc_mp.base,
                               disc_toc_mp.t0[mp_menu_language_index[0]].b);
             info_slideshow_state_mp.state = 1;
@@ -199,14 +169,7 @@ void info_slideshow_update_mp(void) {
 /* localdecomp:end func_L39_00584698 */
 
 /* localdecomp:start func_L39_00584E70 */
-typedef struct {
-    u8 pad0[0x18];
-    s32 style;
-    s32 line_count;
-    u8 pad20[4];
-    s32 duration;
-} TextPage;
-extern TextPage info_slideshow_pages_mp[];
+extern struct InfoSlideshowPagesMp info_slideshow_pages_mp[];
 extern s32 mp_draw_frame_base[];
 extern s32 mp_unlock_scan_second_format_3;
 __asm__(".extern D_001D6D80_sda, 4");
@@ -231,9 +194,9 @@ void info_slideshow_draw_mp(void) {
         texture_paging_begin_mp(0);
         display_list_add_image_upload(info_slideshow_state_mp.w[(s16)(info_slideshow_state_mp.image_buffer ^ 1)] + 0x10, mp_draw_frame_base[0], 0x200, 0x1A0);
         text_screen_draw_title();
-        switch (info_slideshow_pages_mp[info_slideshow_state_mp.page].style) {
+        switch (info_slideshow_pages_mp[info_slideshow_state_mp.page].type) {
         case 0:
-            for (i = 0; i < info_slideshow_pages_mp[info_slideshow_state_mp.page].line_count; i++) {
+            for (i = 0; i < info_slideshow_pages_mp[info_slideshow_state_mp.page].count; i++) {
                 fade_frames = (mp_unlock_scan_second_format_3 * 5 + 2) / 6;
                 timer = info_slideshow_state_mp.timer;
                 if (timer < fade_frames) {
@@ -249,9 +212,9 @@ void info_slideshow_draw_mp(void) {
         case 1:
         case 2:
             line = 0;
-            while (line < info_slideshow_pages_mp[info_slideshow_state_mp.page].line_count) {
+            while (line < info_slideshow_pages_mp[info_slideshow_state_mp.page].count) {
                 next_line = line + 1;
-                text_screen_draw_sliding_line(line, 1.0f - ((f32)info_slideshow_state_mp.timer - (f32)(info_slideshow_pages_mp[info_slideshow_state_mp.page].line_count - next_line) * (f32)info_slideshow_state_mp.f370) / (f32)info_slideshow_state_mp.f374);
+                text_screen_draw_sliding_line(line, 1.0f - ((f32)info_slideshow_state_mp.timer - (f32)(info_slideshow_pages_mp[info_slideshow_state_mp.page].count - next_line) * (f32)info_slideshow_state_mp.unk_370) / (f32)info_slideshow_state_mp.unk_374);
                 line = next_line;
             }
             break;

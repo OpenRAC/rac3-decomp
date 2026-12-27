@@ -2,46 +2,15 @@
 #include "structs/mp_dme.h"
 #include "structs/mp_dme_transport.h"
 #include "structs/mp_dme_item.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start rt_init_message_api */
-/* ServerApi (structs/mp_dme_transport.h) with every slot named. The slots hold functions of several
-   types, so they are plain pointers; the functions keep the prototypes of their own files. */
-typedef struct {
-    void *open;
-    void *getCode;
-    void *getData;
-    void *initialize;
-    void *shutdown;
-    void *stopDiscovery;
-    void *startDiscovery;
-    void *disconnect;
-    void *disconnectAll;
-    void *poll;
-    void *pollDiscovery;
-    void *pollAll;
-    void *sendApp;
-    void *unsupported;
-    void *probe;
-    void *queueUsage;
-    void *getLocalAddress;
-    void *getInterfaceAddress;
-    void *resolve;
-    void *getAddress;
-    void *configure;
-    void *statistics;
-    void *setFlushInterval;
-    void *setAggregationTime;
-    void *defaults;
-    void *clearOption;
-    void *idle;
-    void *getSocketHandle;
-} MessageClientDispatch;
 
-extern MessageClientDispatch rt_message_operations;
-extern MessageClientDispatch *dme_server_api;
+extern struct DmeServerApi rt_message_operations;
+extern struct DmeServerApi *dme_server_api;
 extern s32 rt_message_get_code();
 extern u8 *rt_message_get_data();
 extern s32 rt_msg_startup();
@@ -71,39 +40,41 @@ extern void rt_msg_clear_option();
 extern s32 rt_msg_idle();
 extern s32 rt_msg_socket_handle();
 
-/* rt_init_message_api: Fill the message client table for server connections, address queries
- * and RT message delivery. Publish it in D_001A1B64. */
+/*
+ * Fill the message client table for server connections, address queries and RT message delivery.
+ * Publish it in D_001A1B64. ServerApi (structs/mp_dme_transport.h) with every slot named.
+ */
 void rt_init_message_api(void) {
-    MessageClientDispatch *api = &rt_message_operations;
+    struct DmeServerApi *api = &rt_message_operations;
 
     api->open = rt_msg_open;
-    api->getCode = rt_message_get_code;
-    api->getData = rt_message_get_data;
+    api->get_code = rt_message_get_code;
+    api->get_data = rt_message_get_data;
     api->initialize = rt_msg_startup;
     api->shutdown = rt_msg_shutdown;
-    api->stopDiscovery = rt_stop_discovery;
-    api->startDiscovery = rt_start_discovery;
+    api->stop_discovery = rt_stop_discovery;
+    api->start_discovery = rt_start_discovery;
     api->disconnect = rt_msg_disconnect;
-    api->disconnectAll = rt_msg_disconnect_all;
+    api->disconnect_all = rt_msg_disconnect_all;
     api->poll = rt_msg_poll;
-    api->pollDiscovery = rt_poll_discovery;
-    api->pollAll = rt_msg_poll_all;
-    api->sendApp = rt_send_app;
+    api->poll_discovery = rt_poll_discovery;
+    api->poll_all = rt_msg_poll_all;
+    api->send_app = rt_send_app;
     api->unsupported = rt_msg_unsupported;
     api->probe = rt_probe_address;
-    api->queueUsage = rt_msg_queue_usage;
-    api->getLocalAddress = rt_msg_get_local_address;
-    api->getInterfaceAddress = rt_msg_get_interface_address;
+    api->queue_usage = rt_msg_queue_usage;
+    api->get_local_address = rt_msg_get_local_address;
+    api->get_interface_address = rt_msg_get_interface_address;
     api->resolve = rt_msg_resolve;
-    api->getAddress = rt_msg_get_address;
+    api->get_address = rt_msg_get_address;
     api->configure = rt_msg_set_receive_flag;
     api->statistics = rt_msg_statistics;
-    api->setFlushInterval = rt_msg_set_flush_interval;
-    api->setAggregationTime = rt_msg_set_aggregation_time;
+    api->set_flush_interval = rt_msg_set_flush_interval;
+    api->set_aggregation_time = rt_msg_set_aggregation_time;
     api->defaults = rt_msg_default_params;
-    api->clearOption = rt_msg_clear_option;
+    api->clear_option = rt_msg_clear_option;
     api->idle = rt_msg_idle;
-    api->getSocketHandle = rt_msg_socket_handle;
+    api->get_socket_handle = rt_msg_socket_handle;
     dme_server_api = api;
 }
 /* localdecomp:end rt_init_message_api */
@@ -111,8 +82,7 @@ void rt_init_message_api(void) {
 extern void rt_init_message_api(void);
 
 /* localdecomp:start rt_register_message_client */
-/* rt_register_message_client: Register the RT message client at startup. Both calls populate
- * the same operation table. */
+/* Register the RT message client at startup. Both calls populate the same operation table. */
 void rt_register_message_client(void) {
     rt_init_message_api();
     rt_init_message_api();
@@ -122,8 +92,7 @@ void rt_register_message_client(void) {
 extern s32 dme_get_key(s32, u8 *);
 
 /* localdecomp:start rt_message_key_mode */
-/* rt_message_key_mode: Check key slot zero for a server connection. Return mode 1 with a key or
- * 2 without one. */
+/* Check key slot zero for a server connection. Return mode 1 with a key or 2 without one. */
 s32 rt_message_key_mode(void) {
     if (!dme_get_key(0, 0)) {
         return 1;
@@ -137,8 +106,10 @@ extern s32 dme_lock_enter(DmeLock *, u32 *);
 extern DmeLock rt_message_mutex;
 
 /* localdecomp:start rt_message_lock */
-/* rt_message_lock: Enter the message client's shared lock. Return 26 if it is unavailable or
- * acquisition fails, otherwise zero. */
+/*
+ * Enter the message client's shared lock. Return 26 if it is unavailable or acquisition fails,
+ * otherwise zero.
+ */
 s32 rt_message_lock(void) {
     if (!rt_message_lock_ready) {
         return 26;
@@ -147,30 +118,26 @@ s32 rt_message_lock(void) {
 }
 /* localdecomp:end rt_message_lock */
 
-extern DmeLock rt_message_mutex;
 extern s32 dme_lock_leave(DmeLock *, u32 *);
 extern s32 rt_message_code;
 extern u8 rt_message_data[];
 
 /* localdecomp:start rt_message_unlock */
-/* rt_message_unlock: Leave the message client lock after accessing connection or discovery
- * state. */
+/* Leave the message client lock after accessing connection or discovery state. */
 void rt_message_unlock(void) {
     dme_lock_leave(&rt_message_mutex, 0);
 }
 /* localdecomp:end rt_message_unlock */
 
 /* localdecomp:start rt_message_get_code */
-/* rt_message_get_code: Return the integer property exposed in slot 4 of the message client
- * table. */
+/* Return the integer property exposed in slot 4 of the message client table. */
 s32 rt_message_get_code(void) {
     return rt_message_code;
 }
 /* localdecomp:end rt_message_get_code */
 
 /* localdecomp:start rt_message_get_data */
-/* rt_message_get_data: Return the static byte array exposed in slot 8 of the message client
- * table. */
+/* Return the static byte array exposed in slot 8 of the message client table. */
 u8 * rt_message_get_data(void) {
     return rt_message_data;
 }
@@ -180,19 +147,18 @@ extern AddressOps *dme_socket_api;
 extern u32 rt_message_users;
 extern u32 rt_connection_slots;
 extern s32 rt_connections;
-extern s32 rt_message_lock_ready;
 extern ClientApi *dme_client_api;
 extern AddressState rt_address_discovery;
-extern DmeLock rt_message_mutex;
 extern s32 rt_socket_status(s32);
 extern s32 dme_lock_init(DmeLock *);
 extern void *func_0011D534(void *, s32, u32);
 extern void dme_store_key(s32, const void *);
 
 /* localdecomp:start rt_msg_startup */
-/* rt_msg_startup: Acquire the RT message client. On first use start networking, set up the
- * shared lock and connection list and install the supplied key. Return zero or an
- * initialization error. */
+/*
+ * Acquire the RT message client. On first use start networking, set up the shared lock and
+ * connection list and install the supplied key. Return zero or an initialization error.
+ */
 s32 rt_msg_startup(const void *key) {
     s32 result;
 
@@ -227,15 +193,9 @@ typedef struct {
     void (*shutdown)(void);
 } AddressShutdownOps;
 
-extern AddressOps *dme_socket_api;
-extern u32 rt_message_users;
-extern u32 rt_connection_slots;
 extern void *rt_connections_0016A848;
 extern void *rt_message_scratch;
 extern u32 rt_message_scratch_size;
-extern s32 rt_message_lock_ready;
-extern ClientApi *dme_client_api;
-extern DmeLock rt_message_mutex;
 extern s32 rt_message_lock(void);
 extern void rt_message_unlock(void);
 extern void rt_free_connection(s32);
@@ -244,8 +204,10 @@ extern s32 dme_heap_free(void *);
 extern s32 dme_lock_destroy(DmeLock *lock);
 
 /* localdecomp:start rt_msg_shutdown */
-/* rt_msg_shutdown: Release the message client. On the last reference close all connections and
- * discovery, release buffers and destroy the lock. Return zero or a lock error. */
+/*
+ * Release the message client. On the last reference close all connections and discovery, release
+ * buffers and destroy the lock. Return zero or a lock error.
+ */
 s32 rt_msg_shutdown(void)
 {
     u32 index = 0;
@@ -286,13 +248,12 @@ s32 rt_msg_shutdown(void)
 }
 /* localdecomp:end rt_msg_shutdown */
 
-extern s32 rt_message_lock(void);
-extern s32 rt_close_discovery(void);
-extern void rt_message_unlock(void);
 
 /* localdecomp:start rt_stop_discovery */
-/* rt_stop_discovery: Stop the message client's endpoint discovery under the shared lock. Return
- * the lock or close status. */
+/*
+ * Stop the message client's endpoint discovery under the shared lock. Return the lock or close
+ * status.
+ */
 s32 rt_stop_discovery(void) {
     s32 result = rt_message_lock();
 
@@ -305,16 +266,12 @@ s32 rt_stop_discovery(void) {
 }
 /* localdecomp:end rt_stop_discovery */
 
-extern AddressState rt_address_discovery;
-extern AddressOps *dme_socket_api;
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern s32 rt_socket_status(s32);
-extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start rt_start_discovery */
-/* rt_start_discovery: Open a mode 3 discovery socket and retain the supplied callback. Return
- * one if already active or the lock or socket status. */
+/*
+ * Open a mode 3 discovery socket and retain the supplied callback. Return one if already active or
+ * the lock or socket status.
+ */
 s32 rt_start_discovery(void (*const *callback)(void *, s32)) {
     SocketOptions params;
     AddressState *state;
@@ -348,13 +305,13 @@ done:
 }
 /* localdecomp:end rt_start_discovery */
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
 extern s32 rt_open_connection(void *, s32);
 
 /* localdecomp:start rt_msg_open */
-/* rt_msg_open: Open a server connection from the supplied parameters address under the message
- * lock. Write the connection ID and return the operation status. */
+/*
+ * Open a server connection from the supplied parameters address under the message lock. Write the
+ * connection ID and return the operation status.
+ */
 s32 rt_msg_open(void *connectionOut, s32 paramsAddress) {
     s32 status = rt_message_lock();
     s32 result;
@@ -368,13 +325,9 @@ s32 rt_msg_open(void *connectionOut, s32 paramsAddress) {
 }
 /* localdecomp:end rt_msg_open */
 
-extern s32 rt_message_lock(void);
-extern void rt_free_connection(s32);
-extern void rt_message_unlock(void);
 
 /* localdecomp:start rt_msg_disconnect */
-/* rt_msg_disconnect: Close the indexed connection while holding the message lock. Return zero
- * or a lock error. */
+/* Close the indexed connection while holding the message lock. Return zero or a lock error. */
 s32 rt_msg_disconnect(s32 connectionId) {
     s32 result = rt_message_lock();
 
@@ -387,14 +340,9 @@ s32 rt_msg_disconnect(s32 connectionId) {
 }
 /* localdecomp:end rt_msg_disconnect */
 
-extern u32 rt_connection_slots;
-extern s32 rt_message_lock(void);
-extern void rt_free_connection(s32);
-extern void rt_message_unlock(void);
 
 /* localdecomp:start rt_msg_disconnect_all */
-/* rt_msg_disconnect_all: Close every indexed connection while holding the message lock. Return
- * zero or a lock error. */
+/* Close every indexed connection while holding the message lock. Return zero or a lock error. */
 s32 rt_msg_disconnect_all(void) {
     s32 result;
     u32 index;
@@ -412,13 +360,13 @@ s32 rt_msg_disconnect_all(void) {
 }
 /* localdecomp:end rt_msg_disconnect_all */
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
 extern s32 rt_poll_connection(u32, s32);
 
 /* localdecomp:start rt_msg_poll */
-/* rt_msg_poll: Poll the connection ID with the requested event check under the message lock.
- * Return zero or the lock or poll error. */
+/*
+ * Poll the connection ID with the requested event check under the message lock. Return zero or the
+ * lock or poll error.
+ */
 s32 rt_msg_poll(u32 connectionId, s32 checkEvents) {
     s32 status = rt_message_lock();
     s32 result;
@@ -432,13 +380,13 @@ s32 rt_msg_poll(u32 connectionId, s32 checkEvents) {
 }
 /* localdecomp:end rt_msg_poll */
 
-extern s32 rt_message_lock(void);
 extern s32 rt_drain_discovery(void);
-extern void rt_message_unlock(void);
 
 /* localdecomp:start rt_poll_discovery */
-/* rt_poll_discovery: Poll the discovery socket and deliver address results under the message
- * lock. Return the operation status. */
+/*
+ * Poll the discovery socket and deliver address results under the message lock. Return the
+ * operation status.
+ */
 s32 rt_poll_discovery(void) {
     s32 result = rt_message_lock();
 
@@ -451,19 +399,15 @@ s32 rt_poll_discovery(void) {
 }
 /* localdecomp:end rt_poll_discovery */
 
-extern u32 rt_connection_slots;
-extern AddressState rt_address_discovery;
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
 extern s32 rt_connection_slot_active(u32);
-extern s32 rt_poll_connection(u32, s32);
-extern s32 rt_drain_discovery(void);
 extern void *rt_live_connection(u32);
 extern s32 rt_queue_frame(void *, s32, s32, const void *, u32, s32);
 
 /* localdecomp:start rt_msg_poll_all */
-/* rt_msg_poll_all: Poll each live connection until one fails. If event checking is enabled,
- * also poll active discovery. Return zero or the first error. */
+/*
+ * Poll each live connection until one fails. If event checking is enabled, also poll active
+ * discovery. Return zero or the first error.
+ */
 s32 rt_msg_poll_all(s32 checkEvents) {
     u32 index;
     s32 result = 0;
@@ -488,9 +432,10 @@ s32 rt_msg_poll_all(s32 checkEvents) {
 /* localdecomp:end rt_msg_poll_all */
 
 /* localdecomp:start rt_send_app */
-/* rt_send_app: Send up to 512 bytes of application data from a connected session to the
- * destination. Flags select the route and frame option. Return the lock, validation or send
- * status. */
+/*
+ * Send up to 512 bytes of application data from a connected session to the destination. Flags
+ * select the route and frame option. Return the lock, validation or send status.
+ */
 s32 rt_send_app(s32 connectionId, s32 destination, s32 flags, const void *data, u32 size) {
     s32 result;
     TransportConnection *connection;
@@ -539,12 +484,9 @@ done:
 }
 /* localdecomp:end rt_send_app */
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
 
 /* localdecomp:start rt_msg_unsupported */
-/* rt_msg_unsupported: Check that the message lock is available, then return unsupported status
- * 3 or the lock error. */
+/* Check that the message lock is available, then return unsupported status 3 or the lock error. */
 s32 rt_msg_unsupported(void) {
     s32 status = rt_message_lock();
 
@@ -556,15 +498,12 @@ s32 rt_msg_unsupported(void) {
 }
 /* localdecomp:end rt_msg_unsupported */
 
-extern AddressState rt_address_discovery;
-extern AddressOps *dme_socket_api;
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern s32 rt_socket_status(s32);
 
 /* localdecomp:start rt_probe_address */
-/* rt_probe_address: Probe the supplied address and port on the active discovery socket. Write
- * the match result and return the translated status or 5 if inactive. */
+/*
+ * Probe the supplied address and port on the active discovery socket. Write the match result and
+ * return the translated status or 5 if inactive.
+ */
 s32 rt_probe_address(s32 *matched, u32 address, s32 port) {
     s32 result;
 
@@ -586,23 +525,20 @@ s32 rt_probe_address(s32 *matched, u32 address, s32 port) {
 /* localdecomp:end rt_probe_address */
 
 /* localdecomp:start rt_msg_queue_usage */
-/* One of the two channels of an object: two rings and their capacities. */
 typedef struct {
     u8 pad00[0x48];
     u32 capacityIn;
     u32 capacityOut;
     DmeRing out;
-    DmeRing in;
+    DmeRing ring;
 } MessageChannelBuffers;
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern void *rt_live_connection(u32);
 extern s32 dme_ring_used(DmeRing *, u32 *);
 
-/* rt_msg_queue_usage: Sum ring usage for both transports of the connection ID. Write incoming
- * and outgoing byte counts and percentages capped at 100. Return zero or a lock, ID or capacity
- * error. */
+/*
+ * Sum ring usage for both transports of the connection ID. Write incoming and outgoing byte counts
+ * and percentages capped at 100. Return zero or a lock, ID or capacity error.
+ */
 s32 rt_msg_queue_usage(u32 id, u32 *usedIn, u32 *usedOut, u32 *loadIn, u32 *loadOut) {
     u32 inputBytes;
     u32 outputBytes;
@@ -637,7 +573,7 @@ s32 rt_msg_queue_usage(u32 id, u32 *usedIn, u32 *usedOut, u32 *loadIn, u32 *load
             if (channel) {
                 inputBytes = 0;
                 outputBytes = 0;
-                dme_ring_used(&channel->in, &inputBytes);
+                dme_ring_used(&channel->ring, &inputBytes);
                 totalIn += inputBytes;
                 sizeIn += channel->capacityIn;
                 dme_ring_used(&channel->out, &outputBytes);
@@ -675,13 +611,10 @@ s32 rt_msg_queue_usage(u32 id, u32 *usedIn, u32 *usedOut, u32 *loadIn, u32 *load
 
 extern SocketApi *dme_socket_api_0016B078;
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
 extern s32 rt_socket_status(s32 status);
 
 /* localdecomp:start rt_msg_get_local_address */
-/* rt_msg_get_local_address: Write the platform's local address under the message lock and
- * return the translated status. */
+/* Write the platform's local address under the message lock and return the translated status. */
 s32 rt_msg_get_local_address(u32 *address) {
     s32 status = rt_message_lock();
     s32 result;
@@ -696,8 +629,7 @@ s32 rt_msg_get_local_address(u32 *address) {
 /* localdecomp:end rt_msg_get_local_address */
 
 /* localdecomp:start rt_msg_get_interface_address */
-/* rt_msg_get_interface_address: Write the interface address under the message lock and return
- * the translated status. */
+/* Write the interface address under the message lock and return the translated status. */
 s32 rt_msg_get_interface_address(u32 *address) {
     s32 status = rt_message_lock();
     s32 result;
@@ -711,18 +643,12 @@ s32 rt_msg_get_interface_address(u32 *address) {
 }
 /* localdecomp:end rt_msg_get_interface_address */
 
-extern SocketApi *dme_socket_api_0016B078;
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern s32 rt_socket_status(s32);
-
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern void *rt_live_connection(u32);
 
 /* localdecomp:start rt_msg_resolve */
-/* rt_msg_resolve: Resolve the supplied host name into the address output under the lock. Return
- * the translated status. */
+/*
+ * Resolve the supplied host name into the address output under the lock. Return the translated
+ * status.
+ */
 s32 rt_msg_resolve(void *hostName, s32 addressOut) {
     s32 status;
     s32 result;
@@ -742,8 +668,10 @@ s32 rt_msg_resolve(void *hostName, s32 addressOut) {
 /* localdecomp:end rt_msg_resolve */
 
 /* localdecomp:start rt_msg_get_address */
-/* rt_msg_get_address: Write the address received in the server acceptance for this connection
- * ID. Return zero or a lock, ID or connection state error. */
+/*
+ * Write the address received in the server acceptance for this connection ID. Return zero or a
+ * lock, ID or connection state error.
+ */
 s32 rt_msg_get_address(s32 id, s32 *address) {
     s32 result;
     TransportLink *connection;
@@ -768,14 +696,12 @@ s32 rt_msg_get_address(s32 id, s32 *address) {
 }
 /* localdecomp:end rt_msg_get_address */
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern void *rt_live_connection(u32);
-extern s32 rt_queue_frame(void *, s32, s32, const void *, u32, s32);
 
 /* localdecomp:start rt_msg_set_receive_flag */
-/* rt_msg_set_receive_flag: Send a type 13 receive option for the connection ID with flag
- * selector 2 and the requested enable bit. Return the lock, lookup or send status. */
+/*
+ * Send a type 13 receive option for the connection ID with flag selector 2 and the requested
+ * enable bit. Return the lock, lookup or send status.
+ */
 s32 rt_msg_set_receive_flag(u32 id, s32 enable)
 {
     TransportConnection *connection;
@@ -799,13 +725,12 @@ s32 rt_msg_set_receive_flag(u32 id, s32 enable)
 }
 /* localdecomp:end rt_msg_set_receive_flag */
 
-extern AddressOps *dme_socket_api;
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
 
 /* localdecomp:start rt_msg_statistics */
-/* rt_msg_statistics: Copy the network timer and four traffic counters into the output for index
- * zero. Return 3 for another index or the lock status. */
+/*
+ * Copy the network timer and four traffic counters into the output for index zero. Return 3 for
+ * another index or the lock status.
+ */
 s32 rt_msg_statistics(s32 index, AddressInfo *snapshot) {
     AddressInfo stats;
     s32 status;
@@ -847,13 +772,12 @@ typedef struct {
     s32 flushPeriod;
 } TransportFlushSetting;
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern void *rt_live_connection(u32);
 
 /* localdecomp:start rt_msg_set_flush_interval */
-/* rt_msg_set_flush_interval: Set the local flush interval in milliseconds on both transports
- * for the connection ID. Return zero or a lock or ID error. */
+/*
+ * Set the local flush interval in milliseconds on both transports for the connection ID. Return
+ * zero or a lock or ID error.
+ */
 s32 rt_msg_set_flush_interval(u32 id, s32 milliseconds)
 {
     TransportConnection *connection;
@@ -882,15 +806,13 @@ s32 rt_msg_set_flush_interval(u32 id, s32 milliseconds)
 }
 /* localdecomp:end rt_msg_set_flush_interval */
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern void *rt_live_connection(u32);
 extern s32 dme_write_le16(u8 *, u16);
-extern s32 rt_queue_frame(void *, s32, s32, const void *, u32, s32);
 
 /* localdecomp:start rt_msg_set_aggregation_time */
-/* rt_msg_set_aggregation_time: Send the aggregation interval in milliseconds as a 16-bit type
- * 14 message on the connection ID. Return the operation status. */
+/*
+ * Send the aggregation interval in milliseconds as a 16-bit type 14 message on the connection ID.
+ * Return the operation status.
+ */
 s32 rt_msg_set_aggregation_time(s32 id, s32 milliseconds) {
     TransportLink *connection;
     s32 result;
@@ -904,7 +826,7 @@ s32 rt_msg_set_aggregation_time(s32 id, s32 milliseconds) {
     result = 2;
     connection = rt_live_connection(id);
     if (connection != 0) {
-        dme_write_le16((u8 *)&encodedTime, (u16)milliseconds);
+        dme_write_le16((u8 *)&encodedTime, milliseconds);
         result = rt_queue_frame(connection->endpoint, 14, 0xFFFF, &encodedTime, 2, 0);
     }
     rt_message_unlock();
@@ -912,11 +834,12 @@ s32 rt_msg_set_aggregation_time(s32 id, s32 milliseconds) {
 }
 /* localdecomp:end rt_msg_set_aggregation_time */
 
-extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start rt_msg_default_params */
-/* rt_msg_default_params: Clear the connection parameters and set stream mode, port 10075, timer
- * defaults and two 32 KiB buffers. */
+/*
+ * Clear the connection parameters and set stream mode, port 10075, timer defaults and two 32 KiB
+ * buffers.
+ */
 void rt_msg_default_params(ServerParams *params) {
     func_0011D534(params, 0, sizeof(*params));
     params->localPort = 10075;
@@ -929,21 +852,15 @@ void rt_msg_default_params(ServerParams *params) {
 /* localdecomp:end rt_msg_default_params */
 
 /* localdecomp:start rt_msg_clear_option */
-/* rt_msg_clear_option: Initialize the caller's message option word to zero. */
+/* Initialize the caller's message option word to zero. */
 void rt_msg_clear_option(void *option) {
     *(s32 *)option = 0;
 }
 /* localdecomp:end rt_msg_clear_option */
 
-extern SocketApi *dme_socket_api_0016B078;
-
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern s32 rt_socket_status(s32 status);
 
 /* localdecomp:start rt_msg_idle */
-/* rt_msg_idle: Run the platform socket idle hook under the message lock and return the
- * translated status. */
+/* Run the platform socket idle hook under the message lock and return the translated status. */
 s32 rt_msg_idle(void) {
     s32 status = rt_message_lock();
     s32 result;
@@ -957,15 +874,12 @@ s32 rt_msg_idle(void) {
 }
 /* localdecomp:end rt_msg_idle */
 
-extern s32 rt_message_lock(void);
-extern void rt_message_unlock(void);
-extern void *rt_live_connection(u32);
-extern SocketApi *dme_socket_api_0016B078;
-extern s32 rt_socket_status(s32);
 
 /* localdecomp:start rt_msg_socket_handle */
-/* rt_msg_socket_handle: Write the underlying socket handle pointer for a connection ID. Return
- * the lock, lookup or socket status. */
+/*
+ * Write the underlying socket handle pointer for a connection ID. Return the lock, lookup or
+ * socket status.
+ */
 s32 rt_msg_socket_handle(s32 id, void *handleOut) {
     s32 result;
     TransportLink *connection;
@@ -988,13 +902,12 @@ s32 rt_msg_socket_handle(s32 id, void *handleOut) {
 }
 /* localdecomp:end rt_msg_socket_handle */
 
-extern SocketApi *dme_socket_api_0016B078;
-
-extern AddressState rt_address_discovery;
 
 /* localdecomp:start rt_close_discovery */
-/* rt_close_discovery: Close the discovery socket and clear its active flag. Return zero on
- * success or 5 if already inactive. */
+/*
+ * Close the discovery socket and clear its active flag. Return zero on success or 5 if already
+ * inactive.
+ */
 s32 rt_close_discovery(void) {
     if (rt_address_discovery.active) {
         dme_socket_api_0016B078->close(rt_address_discovery.handle);

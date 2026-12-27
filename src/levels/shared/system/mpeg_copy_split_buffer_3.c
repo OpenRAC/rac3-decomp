@@ -1,11 +1,12 @@
 #include "common.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00609228 */
 extern void *mp_memcpy(void *, const void *, unsigned int);
 
 /* from rac2-decomp's func_00350460, renamed */
-int func_L39_00609228(char *dst1, int pos, char *dst2, int size, char *src1, int len1, char *src2, int len2)
+int mpeg_copy_split_buffer_mp(char *dst1, int pos, char *dst2, int size, char *src1, int len1, char *src2, int len2)
 {
     int rest;
     if (pos + size < len1 + len2)

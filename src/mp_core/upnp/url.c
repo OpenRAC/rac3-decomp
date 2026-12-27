@@ -101,9 +101,10 @@ s32 func_00153938(const char *left, const char *right, u32 count) {
 /* localdecomp:end func_00153938 */
 
 /* localdecomp:start upnp_split_url */
-/* upnp_split_url: Split url in place at the third slash. Copy path and parse the numeric IPv4
- * host into address and port, defaulting to port 80. Return zero, 2 for missing inputs or 11
- * for a nonnumeric host. */
+/*
+ * Split url in place at the third slash. Copy path and parse the numeric IPv4 host into address
+ * and port, defaulting to port 80. Return zero, 2 for missing inputs or 11 for a nonnumeric host.
+ */
 s32 upnp_split_url(char *url, char *path, u32 *address, s32 *port) {
     char *host = 0;
     char *token;
@@ -142,9 +143,10 @@ s32 upnp_split_url(char *url, char *path, u32 *address, s32 *port) {
 /* localdecomp:end upnp_split_url */
 
 /* localdecomp:start upnp_parse_headers */
-/* upnp_parse_headers: Split text in place. Read the HTTP status line and fill headers from the
- * recognized HTTP or discovery fields. Return the HTTP status or -1 for an unrecognized
- * response. */
+/*
+ * Split text in place. Read the HTTP status line and fill headers from the recognized HTTP or
+ * discovery fields. Return the HTTP status or -1 for an unrecognized response.
+ */
 s32 upnp_parse_headers(char *text, HttpHeaders *headers) {
     HeaderNames fields;
     char *value = 0;
@@ -155,7 +157,7 @@ s32 upnp_parse_headers(char *text, HttpHeaders *headers) {
     s32 i;
 
     fields = upnp_header_names;
-    for (number = 0, line = func_00121EB0((char *)text, upnp_header_delimiters); line;
+    for (number = 0, line = func_00121EB0(text, upnp_header_delimiters); line;
          line = func_00121EB0(0, upnp_header_delimiters), number++) {
         if (!number) {
             if (!func_00153938(line, upnp_http_prefix, 7)) {
@@ -229,8 +231,10 @@ s32 upnp_parse_headers(char *text, HttpHeaders *headers) {
 /* localdecomp:end upnp_parse_headers */
 
 /* localdecomp:start upnp_description_url */
-/* upnp_description_url: Build the WAN service description URL from device, resolving a relative
- * path against the base. Write the result to url. Return zero or 2 for invalid input. */
+/*
+ * Build the WAN service description URL from device, resolving a relative path against the base.
+ * Write the result to url. Return zero or 2 for invalid input.
+ */
 s32 upnp_description_url(DeviceDescription *device, u32 service, char *url) {
     char *description;
 
@@ -258,8 +262,10 @@ s32 upnp_description_url(DeviceDescription *device, u32 service, char *url) {
 /* localdecomp:end upnp_description_url */
 
 /* localdecomp:start upnp_control_url */
-/* upnp_control_url: Write the WAN service control URL to url. Resolve a relative path against
- * the device base or the description host. Return zero or 2 for an unknown service. */
+/*
+ * Write the WAN service control URL to url. Resolve a relative path against the device base or the
+ * description host. Return zero or 2 for an unknown service.
+ */
 s32 upnp_control_url(DeviceDescription *device, u32 service, char *url) {
     char *control;
     u32 i;
@@ -292,8 +298,10 @@ s32 upnp_control_url(DeviceDescription *device, u32 service, char *url) {
 /* localdecomp:end upnp_control_url */
 
 /* localdecomp:start upnp_receive_http */
-/* upnp_receive_http: Feed one session response chunk to the XML parser. Set done on completion.
- * Return zero or a socket, timeout, header or parser error. */
+/*
+ * Feed one session response chunk to the XML parser. Set done on completion. Return zero or a
+ * socket, timeout, header or parser error.
+ */
 s32 upnp_receive_http(DmeRequest *session, s32 *done) {
     u32 received;
     u32 elapsed;

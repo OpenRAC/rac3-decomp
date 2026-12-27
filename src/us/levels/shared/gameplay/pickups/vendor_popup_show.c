@@ -1,9 +1,14 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L01_004C1D38 (src/levels/shared/L01_004C1D38.c): 6141 -> 6140; 6148 -> 6144; 6147 -> 6143; 6146 -> 6142 */
+/*
+ * NTSC-U version of `vendor_popup_show`. Constants changed from PAL to NTSC-U: 6141 -> 6140; 6148
+ * -> 6144; 6147 -> 6143; 6146 -> 6142.
+ */
 /* localdecomp:start func_L01_004BE190 */
 extern s32 popup_show(s32 id, f32 x, f32 y, s32 a, s32 b);
+/* Opens the popup with a vendor message, choosing the box size for the text id; 0x1B8 and 0x17F4
+   take no button and show no prompt. Returns what `popup_show` returns. */
 s32 vendor_popup_show_us(s32 id) {
     if (id == 0x1B8 || id == 0x17F4) {
         return popup_show(id, 0.65f, 0.25f, 0, 0);

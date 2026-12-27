@@ -12,7 +12,5 @@
 #define gui_screen_height D_001D969C_003F1DA0
 #undef gui_model_class_id
 #define gui_model_class_id D_001D97F0_g
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

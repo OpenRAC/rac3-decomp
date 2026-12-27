@@ -1,9 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0028EF18);
@@ -14,25 +12,15 @@ ASM_FUNC("asm/mp_core/handwritten", func_0028FCD0);
 LINKER_REMNANT("asm/mp_core/remnants", func_0028FD68);
 /* localdecomp:start mp_update_attached_particle */
 #include "vu0.h"
-typedef int s128 __attribute__((mode(TI)));
 typedef struct {
-    u8 pad0[0x10];
-    s128 pos;
-    s8 state;
-    u8 pad21[0xC0 - 0x21];
-    s128 x;
-    s128 y;
-    s128 z;
-} ParticleOwner;
-typedef struct {
-    ParticleOwner *owner;
+    struct Moby *owner;
     s32 joint;
     f32 speed;
     u8 face;
     u8 spin;
     u8 glow;
     u8 keep;
-    s128 offset;
+    vu0_q offset;
 } Attachment;
 typedef struct {
     u8 pad0[4];
@@ -41,7 +29,7 @@ typedef struct {
     u8 pad9;
     s16 timer;
     f32 size;
-    s128 pos;
+    vu0_q pos;
     Attachment attachment;
 } AttachedParticle;
 
@@ -53,12 +41,14 @@ extern f32 func_002802B0(void *, void *);
 extern void func_002803B0(void *, void *, f32);
 extern vu0_v4 mp_camera_position_0028FFD8;
 
-/* mp_update_attached_particle: Place the particle relative to a moby or joint, adjust its
-   opacity for facing and apply spin and scale. Retire it on expiry or owner removal. */
+/*
+ * Place the particle relative to a moby or joint, adjust its opacity for facing and apply spin and
+ * scale. Retire it on expiry or owner removal.
+ */
 void mp_update_attached_particle(AttachedParticle *particle)
 {
     Attachment *attachment = &particle->attachment;
-    ParticleOwner *owner;
+    struct Moby *owner;
     vu0_v4 transform[4];
     f32 facing;
     f32 maxAlpha = 255.0f;
@@ -69,7 +59,7 @@ void mp_update_attached_particle(AttachedParticle *particle)
     }
     owner = attachment->owner;
     if (owner != 0) {
-        if (owner->state < 0) {
+        if (*(s8 *)&owner->state < 0) {
             func_0028EF20(particle);
             return;
         }
@@ -79,8 +69,8 @@ void mp_update_attached_particle(AttachedParticle *particle)
             vec_add_ab(&particle->pos, &particle->pos, &transform[3]);
             ((f32 *)&particle->pos)[3] = 0.0f;
         } else {
-            particle->pos = owner->pos;
-            mp_transform_direction(transform, &attachment->offset, &owner->x);
+            particle->pos = *(vu0_q *)&owner->position;
+            mp_transform_direction(transform, &attachment->offset, &*(vu0_q *)&owner->matrix);
             vec_add_ab(&particle->pos, &particle->pos, transform);
             if (attachment->glow) {
                 vec_sub_ba(&transform[1], &particle->pos, &mp_camera_position_0028FFD8);
@@ -90,28 +80,28 @@ void mp_update_attached_particle(AttachedParticle *particle)
                 /* Mode 1 uses the offset. Pairs 2 through 7 select opposite local axes. */
                 switch (attachment->face) {
                 case 1:
-                    vec_sub_ba(&transform[2], &particle->pos, &owner->pos);
+                    vec_sub_ba(&transform[2], &particle->pos, &*(vu0_q *)&owner->position);
                     func_002803B0(&transform[2], &transform[2], 1.0f);
                     break;
                 case 2:
-                    *(s128 *)&transform[2] = owner->x;
+                    *(vu0_q *)&transform[2] = *(vu0_q *)&owner->matrix;
                     break;
                 case 3:
-                    *(s128 *)&transform[2] = owner->x;
+                    *(vu0_q *)&transform[2] = *(vu0_q *)&owner->matrix;
                     vec_neg(&transform[2], &transform[2]);
                     break;
                 case 4:
-                    *(s128 *)&transform[2] = owner->y;
+                    *(vu0_q *)&transform[2] = *(vu0_q *)&owner->matrix[1];
                     break;
                 case 5:
-                    *(s128 *)&transform[2] = owner->y;
+                    *(vu0_q *)&transform[2] = *(vu0_q *)&owner->matrix[1];
                     vec_neg(&transform[2], &transform[2]);
                     break;
                 case 6:
-                    *(s128 *)&transform[2] = owner->z;
+                    *(vu0_q *)&transform[2] = *(vu0_q *)&owner->matrix[2];
                     break;
                 case 7:
-                    *(s128 *)&transform[2] = owner->z;
+                    *(vu0_q *)&transform[2] = *(vu0_q *)&owner->matrix[2];
                     vec_neg(&transform[2], &transform[2]);
                     break;
                 }

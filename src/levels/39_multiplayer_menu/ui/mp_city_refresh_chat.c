@@ -32,8 +32,10 @@ typedef struct {
     CityWidget *chat;
 } CityScreen;
 
-/* mp_city_refresh_chat: (screen) Follow new chat when already at the bottom. Otherwise preserve
- * the selected line as the 128-line window advances. */
+/*
+ * Follow new chat when already at the bottom. Otherwise preserve the selected line as the 128-line
+ * window advances.
+ */
 void mp_city_refresh_chat(CityScreen *screen) {
     s32 selection, rowCount, overflow;
 

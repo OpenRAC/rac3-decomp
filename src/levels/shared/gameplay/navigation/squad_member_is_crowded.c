@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 typedef struct SquadOffsetVars {
     u8 pad0[0x10];
@@ -15,8 +16,8 @@ extern f32 squad_crowding_distance;
 extern f32 vec_distance_xy(u8 *, u8 *);
 /* Returns 1 if another listed squad member is closer (horizontally) to the given one than the
    crowding distance, else 0. */
-s32 squad_member_is_crowded(u8 *controller, u8 *member) {
-    u8 *vars = *(u8 **)(controller + 104);
+s32 squad_member_is_crowded(struct Moby *controller, u8 *member) {
+    u8 *vars = controller->pvar;
     u8 *other;
     s32 i;
     if (member == 0) {
@@ -35,7 +36,7 @@ s32 squad_member_is_crowded(u8 *controller, u8 *member) {
 /* localdecomp:start func_L39_00559980 */
 extern s32 rand_below_mp(s32);
 extern void vec_random_direction_length(u8 *, f32, f32);
-extern s32 squad_member_is_crowded(u8 *, u8 *);
+extern s32 squad_member_is_crowded(struct Moby *, u8 *);
 extern f32 vec_length(u8 *);
 extern void vec_set_length(u8 *, u8 *, f32);
 extern f32 squad_jitter_min_length;
@@ -43,8 +44,8 @@ extern f32 squad_jitter_max_length;
 
 /* Varies the five formation offsets: each has a 1 in 10 chance per call of being replaced with a
    random vector, and is halved while its member is crowded by another. */
-void squad_jitter_offsets(u8 *controller) {
-    SquadOffsetVars *squad = *(SquadOffsetVars **)(controller + 0x68);
+void squad_jitter_offsets(struct Moby *controller) {
+    SquadOffsetVars *squad = controller->pvar;
     f32 shrink = 0.5f;
     s32 i;
 

@@ -1,24 +1,32 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
 
-/* NTSC-U counterpart of func_L01_0045C510 (src/levels/shared/L01_0045C510.c): 0.016 -> 0.0111111 */
+/*
+ * NTSC-U version of `walker_gravity_steer`. Constants changed from PAL to NTSC-U: 0.016 ->
+ * 0.0111111.
+ */
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00459208 */
 extern void walker_gravity_turn(void *, void *, s32, s32);
 extern f32 moby_relative_yaw_abs(void *, s32, s32);
-extern f32 func_003887C8(void *, void *);
+extern f32 vec_distance_us(void *, void *);
 extern void moby_axis_vector(void *, void *, f32);
 extern void moby_vec_set_vertical(void *, void *, void *, f32, s32);
-extern f32 func_00388730(void *, void *);
-extern void func_003BF640(void *, f32);
+extern f32 vec3_dot_us(void *, void *);
+extern void vec_clamp_length_us(void *, f32);
 extern f32 moby_vec_horizontal_length(void *, void *, s32);
 extern f32 gravity_height_at(void *);
 extern void moby_offset_along_gravity(void *, void *, void *, f32);
-extern f32 func_003BFB80(void *, void *, s32);
-extern void func_003BEE20(f32 *, f32, f32, f32, f32);
+extern f32 vec_moby_space_z_us(void *, void *, s32);
+extern void approach_eased_speed_us(f32 *, f32, f32, f32, f32);
 
-void walker_gravity_steer(u8 *self, u8 *p, void *tgt, s32 a3, s32 t0, s32 t1, s32 t2) {
+/* The steering half of the gravity walker: turns towards direction, sets the wanted velocity
+   (stopping short of goal) in the moby's gravity frame, accelerates or brakes towards it and
+   applies gravity or the landing. t0 and t1 are unused. */
+void walker_gravity_steer_us(u8 *self, struct WalkerRecord *p, void *tgt, s32 a3, s32 t0, s32 t1, s32 t2) {
     f32 v0[4] __attribute__((aligned(16)));
     f32 v10[4] __attribute__((aligned(16)));
     f32 h;
@@ -29,55 +37,55 @@ void walker_gravity_steer(u8 *self, u8 *p, void *tgt, s32 a3, s32 t0, s32 t1, s3
     f32 lim;
     f32 top;
 
-    if ((*(s32 *)(p + 0x38) & 0x10) == 0) {
+    if ((p->flags & 0x10) == 0) {
         walker_gravity_turn(self, p, a3, t2);
     }
     lo = 0.0f;
-    if ((*(s32 *)(p + 0x38) & 0x10) == 0) {
+    if ((p->flags & 0x10) == 0) {
         lo = moby_relative_yaw_abs(self, a3, t2);
     }
-    if (*(f32 *)(p + 0x30) < lo) {
+    if (p->unk_30 < lo) {
         qzero(v0);
     } else {
-        d = func_003887C8(self + 0x10, tgt);
-        *(f32 *)(p + 0xCC) = d;
-        lim = *(f32 *)(p + 0x34);
+        d = vec_distance_us(self + 0x10, tgt);
+        p->goal_distance = d;
+        lim = p->stop_distance;
         if (d <= lim) {
             qzero(v0);
         } else {
-            top = *(f32 *)(p + 0x28);
-            r = sqrt_asm((d - lim + (d - lim)) * *(f32 *)(p + 0x24));
+            top = p->max_speed;
+            r = sqrt_asm((d - lim + (d - lim)) * p->max_length2);
             if (top < r) {
                 r = top;
             }
             moby_axis_vector(self, v0, r);
         }
     }
-    vec_sub_ab(v10, v0, p + 0xA0);
+    vec_sub_ab(v10, v0, &p->height);
     moby_vec_set_vertical(self, v10, v10, 0.0f, t2);
-    if (0.0f < func_00388730(v0, p + 0xA0)) {
-        func_003BF640(v10, *(f32 *)(p + 0x20));
+    if (0.0f < vec3_dot_us(v0, &p->height)) {
+        vec_clamp_length_us(v10, p->max_length);
     } else {
-        func_003BF640(v10, *(f32 *)(p + 0x24));
+        vec_clamp_length_us(v10, p->max_length2);
     }
-    vec_add_ab(p + 0xA0, p + 0xA0, v10);
-    *(f32 *)(p + 0xB0) = moby_vec_horizontal_length(self, p + 0xA0, t2);
-    if ((*(s32 *)(p + 0x38) & 4) == 0) {
+    vec_add_ab(&p->height, &p->height, v10);
+    p->moved = moby_vec_horizontal_length(self, &p->height, t2);
+    if ((p->flags & 4) == 0) {
         f1 = gravity_height_at(self + 0x10);
-        if (*(f32 *)(p + 0x90) < f1) {
-            moby_offset_along_gravity(self, p + 0xA0, p + 0xA0, *(f32 *)(p + 0x2C));
-            if (*(s16 *)(p + 0xC0) == 0) {
-                *(s32 *)(p + 0x94) |= 0x20;
+        if (p->ground_z < f1) {
+            moby_offset_along_gravity(self, &p->height, &p->height, p->unk_2C);
+            if (p->counter == 0) {
+                p->unk_94 |= 0x20;
             }
         } else {
-            h = func_003BFB80(self, p + 0xA0, t2);
-            if (*(f32 *)(p + 0x90) - f1 < h) {
-                h = *(f32 *)(p + 0x90) - f1;
+            h = vec_moby_space_z_us(self, &p->height, t2);
+            if (p->ground_z - f1 < h) {
+                h = p->ground_z - f1;
             } else if (h < 0.0f) {
                 h = 0.0f;
             }
-            func_003BEE20(&h, *(f32 *)(p + 0x90) - f1, 0.0111111114f, 0.0111111114f, 1.0f);
-            moby_vec_set_vertical(self, p + 0xA0, p + 0xA0, h, t2);
+            approach_eased_speed_us(&h, p->ground_z - f1, 0.0111111114f, 0.0111111114f, 1.0f);
+            moby_vec_set_vertical(self, &p->height, &p->height, h, t2);
         }
     }
 }

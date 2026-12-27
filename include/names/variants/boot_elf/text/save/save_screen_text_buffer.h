@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_SCREEN_TEXT_BUFFER_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_SCREEN_TEXT_BUFFER_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef save_screen_request_block_003BB538
 #define save_screen_request_block_003BB538 D_0037F9D0_003BB538
 #undef save_list_text_memory

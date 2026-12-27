@@ -2,13 +2,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "names/variants/levels/shared/text/font_print_centered_mp.h"
 
 /* localdecomp:start func_L39_00594BA0 */
-extern void func_L39_00592238(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
+extern void font_draw_string_l39(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
 
 /* Prints length characters of text, centered horizontally at (x, y), at a uniform scale. */
 void font_print_centered_mp(s32 x, s32 y, s32 color, s32 text, s32 length, f32 scale) {
-    func_L39_00592238((f32)x, (f32)y, scale, scale, color, text, length, 1, 0, 0x80000000, 0.0f, 0.0f);
+    font_draw_string_l39((f32)x, (f32)y, scale, scale, color, text, length, 1, 0, 0x80000000, 0.0f, 0.0f);
 }
 /* localdecomp:end func_L39_00594BA0 */
 

@@ -4,29 +4,34 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/save/mp_staging_row_to_slot.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
+#include "structs/ui_types.h"
+#include "structs/mp_match.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_006C46F0 */
-typedef struct {
-    u8 name[8][16];
-    u8 pad[0x60];
-    s16 clients[8];
-} StagingClientsData;
-extern StagingClientsData *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 extern s32 mp_strcmp(s32, s32);
 
-/* mp_staging_row_to_slot: (screen, row) Return the occupied match slot with the row's displayed
- * name, or -1 if none matches. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x110];
+    /* 0x110 */ u8 *unk_110;
+} MpStagingRowToSlotScreen;
+
+
+/* Return the occupied match slot with the row's displayed name, or -1 if none matches. */
 s32 mp_staging_row_to_slot(u8 *screen, s32 row) {
     u8 *name;
     s32 i;
     row += 15;
     screen += row * 4;
-    name = *(u8 **)(screen + 0x110) + 0x14;
+    name = ((MpStagingRowToSlotScreen *)screen)->unk_110 + 0x14;
     for (i = 0; i < 8; i++) {
-        StagingClientsData *settings = mp_match_settings_ptr;
+        struct MpMatchSettings *settings = mp_match_settings_ptr;
         if (settings == 0) continue;
         if (settings->clients[i] == -1) continue;
-        if (mp_strcmp((s32)name, (s32)settings->name[i]) == 0) {
+        if (mp_strcmp((s32)name, (s32)settings->names[i]) == 0) {
             return i;
         }
     }
@@ -37,8 +42,7 @@ s32 mp_staging_row_to_slot(u8 *screen, s32 row) {
 /* localdecomp:start func_L39_006C4788 */
 extern s32 net_client_index[];
 
-/* mp_staging_local_row: (screen, localIndex) Return the compacted row for this console's nth
- * player or -1 if absent. */
+/* Return the compacted row for this console's nth player or -1 if absent. */
 s32 mp_staging_local_row(s32 screen, s32 localIndex) {
     s32 row;
     s32 i;
@@ -78,38 +82,14 @@ typedef struct {
     u8 pad98[8];
 } StatsLabel3;
 typedef struct {
-    s32 type;
-    u8 pad4[0x44];
-    s32 listMode;
-    s32 firstRow;
-    u8 *rowText;
-    s32 visibleRows;
-    s32 rowCount;
-    s32 scroll;
-    s32 selection;
-    s32 rowOffset;
-    u8 pad68[8];
-} StatsChoice;
-typedef struct {
-    s32 type;
-    u8 pad4[0x34];
-    s32 x;
-    s32 y;
-    f32 width;
-    f32 height;
-    s32 pageId;
-    s32 itemCount;
-    void *items[0x60];
-} StatsPage;
-typedef struct {
     u8 pad0[0x1C];
     void (*setState)(void *, s32, s32);
 } StatsWidgetMethods;
-extern void mp_menu_init(u8 *);
+extern void mp_menu_init(struct MpStatsScreen *);
 extern void mp_menu_item_init(void *, u8 *, f32, f32, f32, f32);
 extern u8 *text_get(s32);
 extern void mp_strncpy(u8 *, u8 *, s32);
-extern void mp_menu_build_items(u8 *, StatsPage *);
+extern void mp_menu_build_items(struct MpStatsScreen *, TipsPage *);
 extern u8 mp_stats_methods[];
 extern u8 mp_stats_blank_cell[];
 __asm__(".extern D_001DE008_sda, 4");
@@ -134,20 +114,19 @@ __asm__(".extern D_001DDFC8_sda, 4");
 extern f32 D_001DDFC8_sda;
 
 
-/* base_006C4818: (item, text, x, y, width, height) Prepare the item description. */
-static __inline__ void base_006C4818(void *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
-    *(s32 *)item = 0;
+/* Prepare the item description. */
+static __inline__ void base_006C4818(struct MpMenuItemRecord *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init(item, text, x, y, width, height);
 }
 
-/* plain_006C4818: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void plain_006C4818(StatsLabel *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     base_006C4818(item, text, x, y, width, height);
     item->type = 1;
 }
 
-/* label_006C4818: (item, text, x, y, width, height, content) Prepare the text display
- * description. */
+/* Prepare the text display description. */
 static __inline__ void label_006C4818(StatsLabel3 *item, u8 *text, f32 x, f32 y, f32 width, f32 height, u8 *content) {
     base_006C4818(item, text, x, y, width, height);
     item->type = 7;
@@ -159,8 +138,7 @@ static __inline__ void label_006C4818(StatsLabel3 *item, u8 *text, f32 x, f32 y,
     }
 }
 
-/* box_006C4818: (item, text, x, y, width, height, selection) Prepare the image panel
- * description. */
+/* Prepare the image panel description. */
 static __inline__ void box_006C4818(StatsLabel *item, u8 *text, f32 x, f32 y, f32 width, f32 height, s32 selection) {
     base_006C4818(item, text, x, y, width, height);
     item->type = 4;
@@ -168,9 +146,8 @@ static __inline__ void box_006C4818(StatsLabel *item, u8 *text, f32 x, f32 y, f3
     item->textMode = 0;
 }
 
-/* list_006C4818: (item, text, x, y, width, height, content, rows, selection) Prepare the
- * scrolling list description. */
-static __inline__ void list_006C4818(StatsChoice *item, u8 *text, f32 x, f32 y, f32 width, f32 height, u8 *content, s32 rows, s32 selection) {
+/* Prepare the scrolling list description. */
+static __inline__ void list_006C4818(TipsChoice *item, u8 *text, f32 x, f32 y, f32 width, f32 height, u8 *content, s32 rows, s32 selection) {
     base_006C4818(item, text, x, y, width, height);
     item->type = 5;
     item->listMode = 0;
@@ -183,8 +160,8 @@ static __inline__ void list_006C4818(StatsChoice *item, u8 *text, f32 x, f32 y, 
     item->rowOffset = 0;
 }
 
-/* page_006C4818: (page) Prepare the page description. */
-static __inline__ void page_006C4818(StatsPage *page) {
+/* Prepare the page description. */
+static __inline__ void page_006C4818(TipsPage *page) {
     base_006C4818(page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
     page->itemCount = 0;
@@ -194,27 +171,29 @@ static __inline__ void page_006C4818(StatsPage *page) {
     page->height = 1.0f;
 }
 
-/* mp_stats_init: (storage) Screen 35 (Stats). Build leaderboard panels, category choices and
- * result rows. Return the initialized screen. */
-u8 *mp_stats_init(s32 storage) {
-    u8 *screen = (u8 *)storage;
+/*
+ * Screen 35 (struct PlayerBolts). Build leaderboard panels, category choices and result rows. Return the
+ * initialized screen.
+ */
+struct MpStatsScreen *mp_stats_init(s32 storage) {
+    struct MpStatsScreen *screen = (struct MpStatsScreen *)storage;
     StatsLabel categories[8];
-    StatsChoice statList;
+    TipsChoice statList;
     StatsLabel3 title;
     StatsLabel box0;
     StatsLabel box1;
     StatsLabel3 captions[5];
     StatsLabel names[10];
     StatsLabel values[10];
-    StatsPage page;
+    TipsPage page;
     f32 x;
     f32 y;
     f32 step;
     s32 rows = 0xD;
 
     mp_menu_init(screen);
-    *(u8 **)(screen + 0x2A4) = screen + 0xD54;
-    *(u8 **)(screen + 0x60) = mp_stats_methods;
+    screen->unk_2A4 = (u8 *)screen + 0xD54;
+    screen->unk_60 = mp_stats_methods;
     x = 0.292f;
     step = 0.05f;
     plain_006C4818(&categories[0], text_get(0x18B7), x, 0.19f, 0.4f, 0.05f);
@@ -328,20 +307,20 @@ u8 *mp_stats_init(s32 storage) {
     page.items[35] = &box0;
     page.items[36] = &box1;
     mp_menu_build_items(screen, &page);
-    *(s32 *)(screen + 0x2A8) = 0;
-    screen[0x2B4] = 0;
+    screen->unk_2A8 = 0;
+    screen->unk_2B4 = 0;
     {
-        u8 *item = *(u8 **)(screen + 0x128);
-        (*(StatsWidgetMethods **)(item + 0x60))->setState(item, 0, 0);
+        struct MpWidget *item = screen->item;
+        (*(StatsWidgetMethods **)&item->vtable)->setState(item, 0, 0);
     }
-    *(s32 *)(screen + 0xD50) = 5;
-    *(s32 *)(screen + 0xBA8) = 1;
-    *(s32 *)(screen + 0xBAC) = 0x7FFFFFFF;
-    screen[0xB61] = 0;
-    screen[0xB60] = 0;
-    screen[0xBB0] = 0;
-    *(s32 *)(screen + 0xB68) = 0;
-    *(s32 *)(screen + 0xB64) = 0;
+    screen->unk_D50 = 5;
+    screen->first_rank = 1;
+    screen->unk_BAC = 0x7FFFFFFF;
+    screen->unk_B61 = 0;
+    screen->unk_B60 = 0;
+    screen->unk_BB0 = 0;
+    screen->unk_B68 = 0;
+    screen->unk_B64 = 0;
     return screen;
 }
 /* localdecomp:end func_L39_006C4818 */

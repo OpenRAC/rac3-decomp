@@ -1,20 +1,21 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_00517888 */
 typedef struct BerNode {
     long len;
     u8 *data;
-    s32 fC;
+    s32 unk_0C;
     s32 tag;
     u8 flags;
     u8 hdrlen;
-    u8 f16;
-    u8 f17;
+    u8 unk_16;
+    u8 unk_17;
     struct BerNode *parent;
     struct BerNode *next;
     struct BerNode *child;
-    s32 f24;
+    s32 unk_24;
 } BerNode;
 
 typedef struct BerNodeTable {
@@ -37,7 +38,7 @@ extern s32 ber_node_read_header(BerNode *, u8 *, s32);
 s32 ber_parse_tree(BerNodeTable *table, u8 *data, long len, long *used_out) {
     s32 idx;
     u8 *cursor = data;
-    u8 *limit = cursor + (s32)len;
+    u8 *limit = cursor + len;
     u8 *end = limit;
     BerNode *last_node = 0;
     s32 state = 1;
@@ -191,8 +192,20 @@ extern void ber_node_set_unused_bits(BerNode *, s32);
 extern s32 ber_node_add_child(BerNode *, BerNode *);
 extern void ber_node_insert_after(BerNode *, BerNode *);
 
-/* script_vm_op_build_node: Script opcode handler that builds the output tree: it takes a free node (or the current one, with bit 3 of op), then op 0 calls the host callback, op 1 calls it for a value and strips a leading sign byte, op 2 sets the node from register values, op 3 sets an integer, op 4 sets a one byte boolean (`ber_boolean_true_byte` or 00479A68), op 8 sets the tag and flags and op 9 sets the length. The node is linked after the previous one, as a child or sibling.
- * Parameters: ctx the VM, op, ra, rb, rc the operands (each a literal or a register). Returns 0 or an error. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ unsigned long unk_48;
+} BerParseTreeData;
+
+
+/*
+ * Script opcode handler that builds the output tree: it takes a free node (or the current one,
+ * with bit 3 of op), then op 0 calls the host callback, op 1 calls it for a value and strips a
+ * leading sign byte, op 2 sets the node from register values, op 3 sets an integer, op 4 sets a
+ * one byte boolean (`ber_boolean_true_byte` or 00479A68), op 8 sets the tag and flags and op 9
+ * sets the length. The node is linked after the previous one, as a child or sibling. Parameters:
+ * ctx the VM, op, ra, rb, rc the operands (each a literal or a register). Returns 0 or an error.
+ */
 s32 script_vm_op_build_node(ScriptVm *vm, s32 op, s32 operand1, s32 operand2, s32 operand3) {
     unsigned long value1, value2, value3;
     s32 idx;
@@ -201,9 +214,9 @@ s32 script_vm_op_build_node(ScriptVm *vm, s32 op, s32 operand1, s32 operand2, s3
     BerNode *node;
     u8 *bool_byte;
 
-    value1 = (operand1 & 0x80) ? *(unsigned long *)((u8 *)vm + (operand1 & 0xF) * 8 + 0x48) : operand1;
-    value2 = (operand2 & 0x80) ? *(unsigned long *)((u8 *)vm + (operand2 & 0xF) * 8 + 0x48) : operand2;
-    value3 = (operand3 & 0x80) ? *(unsigned long *)((u8 *)vm + (operand3 & 0xF) * 8 + 0x48) : operand3;
+    value1 = (operand1 & 0x80) ? ((BerParseTreeData *)((u8 *)vm + (operand1 & 0xF) * 8))->unk_48 : operand1;
+    value2 = (operand2 & 0x80) ? ((BerParseTreeData *)((u8 *)vm + (operand2 & 0xF) * 8))->unk_48 : operand2;
+    value3 = (operand3 & 0x80) ? ((BerParseTreeData *)((u8 *)vm + (operand3 & 0xF) * 8))->unk_48 : operand3;
     reuse_current = op & 8;
     if (!reuse_current) {
         err = ber_node_alloc(&vm->tree, &idx);
@@ -278,23 +291,16 @@ s32 script_vm_op_build_node(ScriptVm *vm, s32 op, s32 operand1, s32 operand2, s3
 /* localdecomp:end func_L39_00517B80 */
 
 /* localdecomp:start func_L39_00517E58 */
-typedef struct {
-    char _p0[0x30];
-    s32 count;
-    s32 capacity;
-    unsigned long *stack;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
-    unsigned long regs[16];
-} ScriptVmPushState;
 
 extern void *crypto_realloc(void *, s32, s32);
 
-/* script_vm_push_regs: Pushes the values of n registers (the operands that name one) onto the VM stack, growing the stack by 6 words when it is full. A failed grow gives 3.
- * Parameters: a0 the VM, buf the operand bytes, n their count. */
+/*
+ * Pushes the values of n registers (the operands that name one) onto the VM stack, growing the
+ * stack by 6 words when it is full. A failed grow gives 3. Parameters: a0 the VM, buf the operand
+ * bytes, n their count.
+ */
 s32 script_vm_push_regs(s32 vm_ptr, s32 *operands, s32 operand_count) {
-    ScriptVmPushState *vm = (ScriptVmPushState *)vm_ptr;
+    ScriptVmPopState *vm = (ScriptVmPopState *)vm_ptr;
     s32 i;
     if (vm->count + operand_count >= vm->capacity) {
         unsigned long *grown = crypto_realloc(vm->stack, (vm->capacity * 8) | 6, vm->capacity * 8);
@@ -306,7 +312,7 @@ s32 script_vm_push_regs(s32 vm_ptr, s32 *operands, s32 operand_count) {
     }
     for (i = operand_count - 1; i >= 0; i--) {
         if (operands[i] & 0x80) {
-            vm->stack[vm->count++] = (operands[i] & 0x80) ? *(unsigned long *)((u8 *)vm + (operands[i] & 0xF) * 8 + 0x48) : operands[i];
+            vm->stack[vm->count++] = (operands[i] & 0x80) ? ((BerParseTreeData *)((u8 *)vm + (operands[i] & 0xF) * 8))->unk_48 : operands[i];
         }
     }
     return 0;

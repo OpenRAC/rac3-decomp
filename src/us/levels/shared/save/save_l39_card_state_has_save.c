@@ -2,45 +2,20 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_005A5990 (src/levels/shared/L39_005A5238.c) */
 extern s32 D_L39_00240578;
 extern s32 card_dialog_flags_mp_us;
 extern s32 mp_first_card_type_us[];
-extern s32 D_L39_00240578;
-extern s32 card_dialog_flags_mp_us;
-extern s32 mp_first_card_type_us[];
-extern s32 card_dialog_flags_mp_us;
-extern s32 D_L39_00240578;
 extern s32 D_001D4CEC_sda_005A3D20;
 extern int mp_first_card_type_us[];
 extern int D_001D4CEC_sda_005A3D20;
 extern int D_L39_00240578;
-extern s32 D_001D4CEC_sda_005A3D20;
-extern s32 D_001D4CEC_sda_005A3D20;
-extern s32 D_L39_00240578;
-extern s32 card_dialog_flags_mp_us;
-extern s32 D_001D4CEC_sda_005A3D20;
-extern s32 D_L39_00240578;
-extern s32 card_dialog_flags_mp_us;
-extern int mp_first_card_type_us[];
-extern int D_001D4CEC_sda_005A3D20;
-extern int D_L39_00240578;
-extern s32 mp_first_card_type_us[];
-extern s32 card_dialog_flags_mp_us;
-extern s32 D_L39_00240578;
-extern s32 D_001D4CEC_sda_005A3D20;
-extern s32 D_001D4CEC_sda_005A3D20;
-extern s32 D_001D4CEC_sda_005A3D20;
-extern s32 D_L39_00240578;
 
 /* localdecomp:start func_L39_005A3D20 */
 __asm__(".extern D_001D4CEC_sda_005A3D20, 4");
-extern s32 D_001D4CEC_sda_005A3D20;
-extern s32 D_L39_00240578;
-extern s32 card_dialog_flags_mp_us;
-extern s32 mp_first_card_type_us[];
 
-void save_l39_card_state_has_save(void) {
+/* Save screen state 18, the card holds a save: acts on load, save, re-check and failure flags,
+   and leaves when the card is no longer ready. */
+void save_l39_card_state_has_save_us(void) {
     s32 w = card_dialog_flags_mp_us;
 
     if (w & 4) {

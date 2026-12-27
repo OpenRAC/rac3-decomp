@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_03.h"
-#include "names/levels/shared.h"
 
 /* localdecomp:start func_L03_0040F9E8 */
 extern s32 quick_select_rings[];

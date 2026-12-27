@@ -10,8 +10,8 @@
 #define screen_fade_level_sda D_001DE2D0_sda
 #undef fog_blue_sda
 #define fog_blue_sda D_001DE366_sda
-#undef level_frame_count_sda
-#define level_frame_count_sda D_001DE4C0_sda
+#undef level_frame_count
+#define level_frame_count D_001DE4C0_sda
 #undef florana_thrower_held_item_frames_sda
 #define florana_thrower_held_item_frames_sda D_001DE5C4_sda
 #undef level_frame_count_m

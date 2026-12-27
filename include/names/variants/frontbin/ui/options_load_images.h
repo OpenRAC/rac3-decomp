@@ -6,8 +6,6 @@
 #define options_selected_row_003B5BC0 D_001D89B8_003B5BC0
 #undef options_screen_state
 #define options_screen_state D_001D89E4_003B5BC0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef options_message_buffer
 #define options_message_buffer D_0037F690_003B5BC0
 #undef options_list_rows_003B5BC0

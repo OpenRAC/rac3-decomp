@@ -30,16 +30,44 @@
 #define wisp_textures_0046F2B8 D_L01_002211E0_0046F2B8
 #undef ball_damage_0046B898
 #define ball_damage_0046B898 func_003D4D00_0046B898
+#undef timer_tick_short_l01
+#define timer_tick_short_l01 func_L01_0040DFF0
+#undef timer_tick_short_0046DC50
+#define timer_tick_short_0046DC50 func_L01_0040DFF0_0046DC50
+#undef vec3_lerp
+#define vec3_lerp func_L01_0040E398_0046DC50
+#undef vec_length_0046DC50
+#define vec_length_0046DC50 func_L01_0040E468_0046DC50
+#undef vec_distance_0046DC50
+#define vec_distance_0046DC50 func_L01_0040E4E0_0046DC50
+#undef vec_set_length_0046DC50
+#define vec_set_length_0046DC50 func_L01_0040E620_0046DC50
+#undef colour_lerp_0046DC50
+#define colour_lerp_0046DC50 func_L01_0040F550_0046DC50
+#undef rand_range_0046BD88
+#define rand_range_0046BD88 func_L01_004439C0_0046BD88
+#undef rand_angle_0046BD88
+#define rand_angle_0046BD88 func_L01_00443A78_0046BD88
+#undef dir_from_angles_0046BD88
+#define dir_from_angles_0046BD88 func_L01_00443E10_0046BD88
 #undef decrement_packed_countdown_00470000
 #define decrement_packed_countdown_00470000 func_L01_00445EA8_00470000
+#undef colour_lerp_forward_0046E1B8
+#define colour_lerp_forward_0046E1B8 func_L01_00447470_0046E1B8
+#undef colour_lerp_forward_0046FE60
+#define colour_lerp_forward_0046FE60 func_L01_00447470_0046FE60
 #undef colour_from_floats_0046CFD8
 #define colour_from_floats_0046CFD8 func_L01_00448CC0_0046CFD8
+#undef vec_pack_scaled_bytes
+#define vec_pack_scaled_bytes func_L01_0044E028_0046DC50
 #undef vec_unpack_biased_bytes
 #define vec_unpack_biased_bytes func_L01_0044E130_0046DC50
 #undef particle_alloc_0046BD88
 #define particle_alloc_0046BD88 func_L01_004618E0_0046BD88
 #undef particle_alloc_0046E078
 #define particle_alloc_0046E078 func_L01_004618E0_0046E078
+#undef particle_free_0046DC50
+#define particle_free_0046DC50 func_L01_00461A28_0046DC50
 #undef particle_spawn_flame_emitter_0046EEA0
 #define particle_spawn_flame_emitter_0046EEA0 func_L01_0046ECB8_0046EEA0
 #undef particle_spawn_wisp_0046F2B8

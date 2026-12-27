@@ -4,6 +4,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_weapons.h"
 
 /* declared by functions of L39_005DA870.c, which this file was cut from */
 extern void gui_context_select(s32);
@@ -146,7 +147,6 @@ void mp_hud_weapon_upgrade_gauge_set(s32 item, MpHudUpgradeHero *player_data)
 /* localdecomp:end func_L39_005DAEB8 */
 
 /* localdecomp:start func_L39_005DB0E0 */
-extern int mp_hud_morph_meter_fraction[2];
 extern u8 mp_hud_morph_meter_active[8];
 extern s32 mp_hud_morph_meter_value[2];
 /* Flags `player` and stores 1 - `amount`, clamped to 0..1, together with `value`. */
@@ -187,17 +187,9 @@ void mp_hud_morph_victim_meter_set(s32 player, f32 amount)
 /* localdecomp:end func_L39_005DB148 */
 
 /* localdecomp:start func_L39_005DB1A8 */
-typedef struct {
-    u8 pad0[0x12];
-    u16 h12;
-    u8 pad14[0x6C];
-} MpHudIconWeapon;
-extern MpHudIconWeapon mp_weapon_table[];
+extern struct MpWeaponTable mp_weapon_table[];
 extern s32 D_001D7FD8_sda[2];
-extern void gui_context_select(s32);
 extern s32 gui_element_set_visible(s32, s32);
-extern s32 gui_element_set_sprite(s32, s32);
-extern s32 gui_element_set_colour(s32, s32);
 
 /* Shows up to nine of the 16 entries of `slots` that are nonzero as a centered row of icons on
    `player`'s HUD for 100 frames; entries equal to 2 are tinted differently. */
@@ -212,11 +204,11 @@ void mp_hud_weapon_icon_row_show(s32 *slots, s32 player)
     s32 j;
     s32 start;
     s32 end;
-    MpHudIconWeapon *items = mp_weapon_table;
+    struct MpWeaponTable *items = mp_weapon_table;
 
     for (item = 0; item < 16 && count < 9; item++) {
         if (slots[item] != 0) {
-            icons[count] = items[item].h12;
+            icons[count] = items[item].text_id;
             highlighted[count] = slots[item] == 2;
             count++;
         }

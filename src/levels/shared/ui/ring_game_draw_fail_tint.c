@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L03_003AEC58 */
 extern s32 PulseColor(s32, s32, f32);
@@ -11,10 +13,16 @@ __asm__(".extern D_L03_001DE7E8, 4");
 extern s32 ring_game_fail_tint_colour_a;
 extern s32 ring_game_fail_tint_colour_b;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+} RingGameDrawFailTintVars;
+
+
 /* Draw callback for the failed state: passes a pulsing color to `fill_screen_rgba`, probably to tint
    the screen, then sets the GS test register. */
-void ring_game_draw_fail_tint(u8 *moby) {
-    s32 color = PulseColor(ring_game_fail_tint_colour_a, ring_game_fail_tint_colour_b, *(f32 *)(*(u8 **)(moby + 0x68) + 0x10));
+void ring_game_draw_fail_tint(struct Moby *moby) {
+    s32 color = PulseColor(ring_game_fail_tint_colour_a, ring_game_fail_tint_colour_b, ((RingGameDrawFailTintVars *)moby->pvar)->unk_10);
     s32 blue = (color >> 16) & 0xFF;
     s32 green = (color >> 8) & 0xFF;
     fill_screen_rgba(color & 0xFF, green, blue, (u32)color >> 24);
@@ -23,7 +31,12 @@ void ring_game_draw_fail_tint(u8 *moby) {
 /* localdecomp:end func_L03_003AEC58 */
 
 /* localdecomp:start func_L03_003AECB0 */
-typedef struct { f32 x, y, w, h; } GaugeRect;
+typedef struct {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 w;
+    /* 0x0C */ f32 height;
+} GaugeRect;
 
 extern void gui_l01_container_create(s32);
 extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
@@ -33,7 +46,7 @@ extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_container_add(s32, s32);
 extern s32 gui_slot_assign(s32, s32);
 extern s32 gui_element_set_flags(s32, s32, s32);
-extern void *func_0011A264(void *, s32, s32);
+extern void *mem_set(void *, s32, s32);
 __asm__(".extern D_L03_001DE7F0, 4");
 extern f32 segment_gauge_x;
 __asm__(".extern D_L03_001DE7F4, 4");
@@ -56,17 +69,17 @@ void segment_gauge_create(void) {
         {
             GaugeRect t;
             {
-                func_0011A264(&t, 0, sizeof(t));
+                mem_set(&t, 0, sizeof(t));
                 t.x = segment_gauge_x - 0.02f;
                 t.y = segment_gauge_y - 0.001f;
                 t.w = 0.23f;
-                t.h = 0.1f;
+                t.height = 0.1f;
                 text_rect = t;
             }
         }
-        gui_text_create(0x150006, 0, 0x8066CCFF, text_rect.x, text_rect.y - text_rect.h * 0.25f, 1.0f, 1.0f);
+        gui_text_create(0x150006, 0, 0x8066CCFF, text_rect.x, text_rect.y - text_rect.height * 0.25f, 1.0f, 1.0f);
         gui_element_set_flags(0x150006, 0x40, 1);
-        gui_text_create(0x150007, 0, 0x8066CCFF, text_rect.x, text_rect.y + text_rect.h * 0.25f, 1.0f, 1.0f);
+        gui_text_create(0x150007, 0, 0x8066CCFF, text_rect.x, text_rect.y + text_rect.height * 0.25f, 1.0f, 1.0f);
         gui_element_set_flags(0x150007, 0x40, 1);
         gui_container_add_two(0x150001, 0x150006, 0x150007);
         {
@@ -74,17 +87,17 @@ void segment_gauge_create(void) {
             {
                 GaugeRect t;
                 {
-                    func_0011A264(&t, 0, sizeof(t));
+                    mem_set(&t, 0, sizeof(t));
                     t.x = segment_gauge_x + 0.14f;
                     t.y = segment_gauge_y;
                     t.w = 0.06f;
-                    t.h = 0.075f;
+                    t.height = 0.075f;
                     segment_rect = t;
                 }
             }
             for (i = 0; i < 8; i++) {
                 gui_sprite_create(0x150008 + i, 0x8066CCFF, 0, segment_rect.x + (f32)i * segment_rect.w, segment_rect.y,
-                              segment_rect.w - segment_gauge_gap_width / 512.0f, segment_rect.h - segment_gauge_height_trim / 416.0f);
+                              segment_rect.w - segment_gauge_gap_width / 512.0f, segment_rect.height - segment_gauge_height_trim / 416.0f);
                 gui_element_set_flags(0x150008 + i, 0x40, 1);
                 gui_container_add(0x150001, 0x150008 + i);
             }
@@ -93,15 +106,15 @@ void segment_gauge_create(void) {
                 {
                     GaugeRect t;
                     {
-                        func_0011A264(&t, 0, sizeof(t));
+                        mem_set(&t, 0, sizeof(t));
                         t.x = segment_gauge_x - 0.016f;
                         t.y = segment_gauge_y;
                         t.w = 0.2f;
-                        t.h = 0.002f;
+                        t.height = 0.002f;
                         bar_rect = t;
                     }
                 }
-                gui_sprite_create(0x150005, 0x8066CCFF, 0, bar_rect.x, bar_rect.y, bar_rect.w, bar_rect.h);
+                gui_sprite_create(0x150005, 0x8066CCFF, 0, bar_rect.x, bar_rect.y, bar_rect.w, bar_rect.height);
                 gui_container_add(0x150001, 0x150005);
             }
         }
@@ -112,7 +125,6 @@ void segment_gauge_create(void) {
 
 /* localdecomp:start func_L03_003AF098 */
 extern s32 gui_model_set_frame(s32, f32);
-extern s32 gui_element_set_flags(s32, s32, s32);
 
 /* Sets the eight-segment gauge to n: shows the first n segments and sets the frame of its two
    models from n, clamped to 1..8. */

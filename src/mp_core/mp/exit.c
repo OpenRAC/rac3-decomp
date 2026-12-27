@@ -8,7 +8,7 @@ extern void mp_exit(s32);
 extern void runtime_exit(s32);
 
 /* localdecomp:start mp_exit */
-/* mp_exit: Forward status to the program termination routine. This entry does not return. */
+/* Forward status to the program termination routine. This entry does not return. */
 void mp_exit(s32 status) {
     runtime_exit(status);
 }

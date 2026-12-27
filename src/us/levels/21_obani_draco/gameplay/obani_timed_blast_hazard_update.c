@@ -1,21 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_21.h"
 #include "names/us/levels/shared.h"
+#include "pvars/obani_draco.h"
+#include "structs/moby.h"
+#include "structs/obani_draco_records.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L21_0039DC38 (src/levels/21_obani_draco/L21_0039DC38.c) */
 /* localdecomp:start func_L21_0039C358 */
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    f32 f10;
-    s32 f14;
-} ObaniBlastHazardVars;
 
 extern void moby_set_state(void *, s32, s32);
-extern s32 func_00388398(void *);
-extern f32 func_003887C8(void *, void *);
+extern s32 timer_tick_us(void *);
+extern f32 vec_distance_us(void *, void *);
 extern void obani_timed_blast_shot_spawn(void *, s32);
 extern void particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 extern u8 hero_position_us[];
@@ -26,56 +22,59 @@ extern u8 *level_moby_array_base_l21_us;
 __asm__(".extern D_L21_001DEE1C, 16");
 extern s32 moby_group_last_index_l21_us;
 
-void obani_timed_blast_hazard_update_us(u8 *m) {
-    u8 state = m[0x20];
-    ObaniBlastHazardVars *v = *(ObaniBlastHazardVars **)(m + 0x68);
-    u8 *e;
+/* Timed hazard cycle: waits, then, if the hero is at least a set distance away, sets off effects
+   on this moby or on every group member of the same class. State 1 then hands the timer over to a
+   partner moby. */
+void obani_timed_blast_hazard_update_us(struct Moby *m) {
+    u8 state = m->state;
+    struct ObaniTimedBlastHazardVars *v = m->pvar;
+    struct ObaniTimedBlastMember *e;
     u16 *p;
 
     switch (state) {
     case 0:
-        if (v->f4 == -1) {
+        if (v->timer2 == -1) {
             moby_set_state(m, 2, -1);
-        } else if (v->fC == -1) {
-            v->f0 = v->f4;
+        } else if (v->unk_0C == -1) {
+            v->timer = v->timer2;
             moby_set_state(m, 3, -1);
         } else {
-            v->f0 = v->f4;
+            v->timer = v->timer2;
             moby_set_state(m, 1, -1);
         }
         break;
     case 1:
-        if (func_00388398(v)) {
+        if (timer_tick_us(v)) {
             moby_set_state(m, 2, -1);
-            if (v->f10 < func_003887C8(m + 0x10, hero_position_us)) {
-                obani_timed_blast_shot_spawn(m, v->f14);
-                particle_spawn_sparkle(m + 0x10, 0x28, 10.0f, 15.0f, 0xAF076007, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
-                particle_spawn_sparkle(m + 0x10, 0x28, 8.0f, 12.0f, 0x7F7F7F7F, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
+            if (v->unk_10 < vec_distance_us(&m->position, hero_position_us)) {
+                obani_timed_blast_shot_spawn(m, v->unk_14);
+                particle_spawn_sparkle(&m->position, 0x28, 10.0f, 15.0f, 0xAF076007, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
+                particle_spawn_sparkle(&m->position, 0x28, 8.0f, 12.0f, 0x7F7F7F7F, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
             }
             {
-                u8 *o = level_moby_array_base_l21_us + (v->fC << 8);
-                (*(ObaniBlastHazardVars **)(o + 0x68))->f0 = v->f8;
-                o[0x20] = state;
+                struct Moby *o = (struct Moby *)(level_moby_array_base_l21_us + (v->unk_0C << 8));
+                (*(ObaniBlastHazardVars **)&o->pvar)->unk_00 = v->unk_08;
+                o->state = state;
             }
         }
         break;
     case 3:
-        if (func_00388398(v)) {
-            if (v->f10 < func_003887C8(m + 0x10, hero_position_us)) {
-                p = level_moby_groups_l21_us[m[0x21]];
-                while (m[0x21] != 0xFF && m[0x21] <= moby_group_last_index_l21_us && p != 0 &&
-                       ((s16)p[-1] >= 0 || p == level_moby_groups_l21_us[m[0x21]])) {
-                    e = level_moby_array_base_l21_us + ((*p & 0x7FFF) << 8);
+        if (timer_tick_us(v)) {
+            if (v->unk_10 < vec_distance_us(&m->position, hero_position_us)) {
+                p = level_moby_groups_l21_us[m->group];
+                while (m->group != 0xFF && m->group <= moby_group_last_index_l21_us && p != 0 &&
+                       ((s16)p[-1] >= 0 || p == level_moby_groups_l21_us[m->group])) {
+                    e = (struct ObaniTimedBlastMember *)(level_moby_array_base_l21_us + ((*p & 0x7FFF) << 8));
                     if (e == 0) break;
-                    if (*(s16 *)(e + 0xAA) == *(s16 *)(m + 0xAA)) {
-                        obani_timed_blast_shot_spawn(e, v->f14);
-                        particle_spawn_sparkle(e + 0x10, 0x28, 2.0f, 7.0f, 0xAF076007, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
-                        particle_spawn_sparkle(e + 0x10, 0x28, 0.5f, 3.0f, 0x7F7F7F7F, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
+                    if (e->unk_AA == m->oclass) {
+                        obani_timed_blast_shot_spawn(e, v->unk_14);
+                        particle_spawn_sparkle(&e->pos, 0x28, 2.0f, 7.0f, 0xAF076007, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
+                        particle_spawn_sparkle(&e->pos, 0x28, 0.5f, 3.0f, 0x7F7F7F7F, 0, 2, &D_L21_001D66B0_0039C358, 0.0f, 0);
                     }
                     p++;
                 }
             }
-            v->f0 = v->f4;
+            v->timer = v->timer2;
         }
         break;
     }

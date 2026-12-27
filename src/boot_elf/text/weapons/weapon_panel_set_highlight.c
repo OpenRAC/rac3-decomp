@@ -1,47 +1,45 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/weapons/weapon_panel_set_highlight.h"
+#include "structs/boot_elf_records.h"
+#include "structs/pad.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
-extern void weapon_panel_reset_wheel_front(void *, s32);
 extern void weapon_panel_set_highlight(u8 *, s32, f32);
 extern void widget_set_visible(void *, s32);
-extern void tween_play(u8 *p, s32 a);
-extern void tween_play(u8 *, s32);
 /* --- end of declarations from other files --- */
+
+extern void weapon_panel_reset_wheel_front(struct WeaponPanelResetWheelFrontPanel *, s32);
+extern void tween_play(struct WeaponPanelResetTween *p, s32 a);
+extern void tween_play(struct WeaponPanelResetTween *, s32);
 
 /* localdecomp:start func_003AEF00 */
 
-/* Stores `value` in the panel; if its flag at +0xB3C was set, clears it, hides the wheel
-   highlight and snaps the six wheel tweens to their end in the forward direction. */
-void weapon_panel_reset_wheel_front(void *panel, s32 value) {
-    void *tween5;
-    void *tween4;
-    void *tween3;
-    void *tween2;
-    void *tween0;
-    void *tween1;
+/*
+ * Stores `value` in the panel; if its flag was set, clears it, hides the wheel highlight and snaps
+ * the six wheel tweens to their end in the forward direction.
+ */
+void weapon_panel_reset_wheel_front(struct WeaponPanelResetWheelFrontPanel *panel, s32 value) {
+    struct WeaponPanelResetTween *tween5;
+    struct WeaponPanelResetTween *tween4;
+    struct WeaponPanelResetTween *tween3;
+    struct WeaponPanelResetTween *tween2;
+    struct WeaponPanelResetTween *tween0;
+    struct WeaponPanelResetTween *tween1;
 
-    (*(s32 *)((u8 *)(panel) + 0xB38)) = value;
-    if ((*(s32 *)((u8 *)(panel) + 0xB3C)) != 0) {
-        (*(s32 *)((u8 *)(panel) + 0xB3C)) = 0;
-        tween0 = panel + 0x7E8;
-        widget_set_visible(panel + 0x628, 0);
-        tween1 = panel + 0x870;
+    (panel->unk_B38) = value;
+    if ((panel->unk_B3C) != 0) {
+        (panel->unk_B3C) = 0;
+        tween0 = panel->unk_7E8;
+        widget_set_visible(panel->unk_628, 0);
+        tween1 = panel->unk_870;
         tween_play(tween0, 1);
-        tween2 = panel + 0x8F8;
+        tween2 = panel->unk_8F8;
         tween_play(tween1, 1);
-        tween3 = panel + 0x980;
+        tween3 = panel->unk_980;
         tween_play(tween2, 1);
-        tween4 = panel + 0xA08;
+        tween4 = panel->unk_A08;
         tween_play(tween3, 1);
-        tween5 = panel + 0xA90;
+        tween5 = panel->unk_A90;
         tween_play(tween4, 1);
         tween_play(tween5, 1);
         tween_jump_to_end(tween0);
@@ -59,8 +57,7 @@ void weapon_panel_reset_wheel_front(void *panel, s32 value) {
 
 
 /* localdecomp:start func_003AEFF8 */
-typedef struct { u8 p0[0x1C4]; u32 f1C4; } PadButtons;
-extern PadButtons *hero_pad[];
+extern struct Pad *hero_pad[];
 extern s32 color_pulse_blend(s32, s32, s32, s32, s32, s32);
 extern s32 widget_get_color();
 extern s32 widget3d_get_anim_time();
@@ -72,7 +69,7 @@ void weapon_panel_set_highlight(u8 *panel, s32 visible, f32 time) {
     s32 *color;
     f32 *anim_time;
     u8 *highlight;
-    if ((hero_pad[0]->f1C4 & 0xF000) != 0) {
+    if ((hero_pad[0]->menu_pressed & 0xF000) != 0) {
         color_pulse_blend(0, 0, 1, 0, 1, 0);
     }
     highlight = panel + 0x628;

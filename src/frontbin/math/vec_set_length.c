@@ -1,17 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/math/vec_set_length.h"
 #include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern void vec_set_length(s32 a, s32 b, f32 x);
 extern void vec4_transform();
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/handwritten", func_0038CF68);

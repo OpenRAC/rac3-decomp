@@ -1,14 +1,14 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
 /* localdecomp:start func_L39_005128F8 */
 extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
-typedef struct S_005128F8 { s32 n; s32 cap; void *data; } S_005128F8;
 
 /* Clears and frees the word array of a big number and resets the record to empty. Parameter num
    is the record. */
-void bigint_free(S_005128F8 *num) {
+void bigint_free(BigintExtGcdView *num) {
     if (num->data != 0) {
         mem_set_checked(num->data, 0, num->n << 3);
         lib_free(num->data);
@@ -20,15 +20,17 @@ void bigint_free(S_005128F8 *num) {
 /* localdecomp:end func_L39_005128F8 */
 
 /* localdecomp:start func_L39_00512948 */
-typedef struct { s32 cap; s32 count; unsigned long *data; } BigNum;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ unsigned long *data;
+} BigintFreeBigNum;
 extern void *lib_malloc(s32);
 extern void mem_copy_checked(void *, void *, s32);
-extern void mem_set_checked(void *, s32, s32);
-extern void lib_free(void *);
 /* Makes room for words_needed words in a big number, keeping its current words (copies them to a
    new array). Returns 0, or 0x100 when out of memory (the number is then freed). Parameters:
    words_needed the words wanted, num the number. */
-s32 bigint_grow_keep(s32 words_needed, BigNum *num) {
+s32 bigint_grow_keep(s32 words_needed, BigintFreeBigNum *num) {
     unsigned long *new_data;
     s32 size = words_needed * 8;
 
@@ -63,20 +65,12 @@ s32 bigint_grow_keep(s32 words_needed, BigNum *num) {
 /* localdecomp:end func_L39_00512948 */
 
 /* localdecomp:start func_L39_00512A40 */
-typedef struct {
-    s32 cap;
-    s32 count;
-    unsigned long *words;
-} S_00512A40_Big;
 
-extern void *lib_malloc(s32);
-extern void mem_set_checked(void *, s32, s32);
-extern void lib_free(void *);
 
 /* Makes room for words_needed words in a big number without keeping its words: the old array is
    cleared and freed, and the length is set to 0. Returns 0, or 0x100 when out of memory.
    Parameters: words_needed the words wanted, num the number. */
-s32 bigint_grow_discard(s32 words_needed, S_00512A40_Big *num) {
+s32 bigint_grow_discard(s32 words_needed, BigintMulView *num) {
     unsigned long *new_words;
     s32 status;
     s32 size = words_needed * 8;
@@ -125,14 +119,17 @@ s32 bigint_mul_mod(void *factor_a, void *factor_b, void *modulus, void *result) 
     bigint_init(product);
     status = bigint_mul(factor_a, factor_b, product);
     if (status == 0) status = bigint_mod(product, modulus, result);
-    bigint_free((S_005128F8 *)product);
+    bigint_free((BigintExtGcdView *)product);
     return status;
 }
 /* localdecomp:end func_L39_00512B20 */
 
 /* localdecomp:start func_L39_00512BA8 */
-typedef struct { s32 cap; s32 n; long *d; } S_00512BA8;
-extern void bigint_init(s32 *);
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} S_00512BA8;
 extern s32 bigint_compare(void *, void *);
 extern s32 bigint_ext_gcd(void *, void *, void *, void *, void *);
 
@@ -158,8 +155,8 @@ s32 bigint_check_inverse_exists(void *value, S_00512BA8 *modulus, void *ctx) {
         if (gcd.n != 1 || gcd.d[0] != 1) status = 0x10B;
         break;
     }
-    bigint_free((S_005128F8 *)&coeff);
-    bigint_free((S_005128F8 *)&gcd);
+    bigint_free((BigintExtGcdView *)&coeff);
+    bigint_free((BigintExtGcdView *)&gcd);
     return status;
 }
 /* localdecomp:end func_L39_00512BA8 */

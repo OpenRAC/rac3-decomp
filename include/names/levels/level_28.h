@@ -252,6 +252,7 @@
 #define amoeboid_large_tick func_L28_003A0DC0
 #define amoeboid_large_alert_group func_L28_003A0EC0
 #define vendor_offers_item func_L28_003E5E30
+#define moby_count_of_class func_L28_004104C0
 #define message_show_formatted func_L28_00428400
 #define unlock_menu_refresh_entries_aquatos_sewers func_L28_00463AC0
 #define menu_1c3_refresh_rows_aquatos_sewers func_L28_00464BF0

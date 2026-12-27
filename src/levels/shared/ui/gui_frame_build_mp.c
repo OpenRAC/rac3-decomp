@@ -5,7 +5,6 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005E7598 */
-/* from the US draft of `gui_frame_build` (nonmatching/frontbin/`gui_frame_build`.c) */
 extern f32 D_001D8538_sda, D_001D853C_sda, D_001D8540_sda, D_001D8544_sda, D_001D8548_sda, D_001D854C_sda;
 __asm__(".extern D_001D8538_sda, 4");
 __asm__(".extern D_001D853C_sda, 4");
@@ -76,7 +75,7 @@ s32 gui_frame_build_mp(s32 slot, f32 default_angle, s32 root_id, s32 model33_id,
     }
     base = 0x590000;
     for (i = 0; i < 4; i++) {
-        id = i + (s32)base;
+        id = i + base;
         { s32 t = gui_sprite_create(id, 0x332299DE, 0, D_001D84F8_sda[i * 4], gui_frame_mp_panel_y[i * 4], gui_frame_mp_panel_width[i * 4], gui_frame_mp_panel_height[i * 4]) != 0; ok = ok & t; }
         { s32 t = gui_element_set_sprite(id, 0xED5A) != 0; ok = ok & t; }
         { s32 t = gui_container_add(root_id, id) != 0; ok = ok & t; }

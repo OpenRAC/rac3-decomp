@@ -1,6 +1,5 @@
 #include "common.h"
 #include "names/levels/data_39.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 
 /* declared by functions of L39_005DA870.c, which this file was cut from */
@@ -8,7 +7,6 @@ extern s32 *mp_local_player_count;
 extern void gui_model_set_frame(s32, f32);
 
 /* localdecomp:start func_L39_005DB370 */
-extern s32 *mp_local_player_count;
 extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern void mp_hud_weapon_layout_single(void);
@@ -68,8 +66,6 @@ __asm__(".extern D_001D806C_sda, 4");
 extern f32 D_001D806C_sda;
 __asm__(".extern D_001D8070_sda, 4");
 extern f32 D_001D8070_sda;
-extern s32 gui_element_set_position(s32, f32, f32);
-extern s32 gui_element_set_size(s32, f32, f32);
 
 /* Places the HUD's label, gauge and bar elements for a single view. */
 void mp_hud_weapon_layout_single(void) {
@@ -111,8 +107,6 @@ __asm__(".extern D_001D809C_sda, 4");
 extern f32 D_001D809C_sda;
 __asm__(".extern D_001D80A0_sda, 4");
 extern f32 D_001D80A0_sda;
-extern s32 gui_element_set_position(s32, f32, f32);
-extern s32 gui_element_set_size(s32, f32, f32);
 
 /* Places the HUD's label, gauge and bar elements for the multi-view layout that is not two
    views. */
@@ -208,8 +202,6 @@ extern f32 D_001D812C_sda;
 extern f32 D_001D8130_sda;
 extern f32 D_001D8134_sda;
 extern f32 D_001D8138_sda;
-extern s32 gui_element_set_position(s32, f32, f32);
-extern s32 gui_element_set_size(s32, f32, f32);
 
 /* Places and sizes all the player HUD's elements for the two-view layout, from tunable globals. */
 void mp_hud_weapon_layout_two(void)

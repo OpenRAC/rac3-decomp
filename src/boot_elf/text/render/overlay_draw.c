@@ -2,39 +2,17 @@
 #include "names/boot_elf.h"
 #include "names/boot_elf/single/d_001d4bc4.h"
 #include "names/variants/boot_elf/text/render/overlay_draw.h"
+#include "structs/globals_save.h"
+#include "structs/globals_ui.h"
+#include "structs/pad.h"
+#include "structs/render_types.h"
+#include "structs/globals_camera.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void quick_select_pause_start_countdown_front(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003E17D0 */
-typedef struct {
-    s16 f0;
-    u16 f2;
-    s16 f4, f6, f8, fA, fC, fE;
-    s16 f10;
-    u16 f12;
-    s16 f14, f16, f18, f1A;
-} OverlayBoxLayout;
-typedef struct {
-    u8 pad0[0x40];
-    s32 f40;
-    s32 f44;
-    u8 pad48[0x58 - 0x48];
-    s32 f58;
-    s32 f5C;
-    s32 f60;
-    u8 pad64[0x7C - 0x64];
-    s16 f7C, f7E;
-    s32 f80;
-    u8 pad84[0x98 - 0x84];
-} S_3DBEC8;
 
 __asm__(".extern D_001D949C, 4");
 __asm__(".extern D_001D94A0, 4");
@@ -43,7 +21,7 @@ __asm__(".extern D_001D94A8, 1");
 __asm__(".extern D_001D94BC, 4");
 __asm__(".extern D_001D94C0, 4");
 
-extern S_3DBEC8 overlay_dialog_003E17D0;
+extern struct OverlayDialog overlay_dialog_003E17D0;
 extern OverlayBoxLayout overlay_loading_box_layout;
 extern OverlayBoxLayout overlay_fade_box_layout;
 extern char D_001D94F0[];
@@ -71,7 +49,7 @@ extern void fill_screen_rgba(s32, s32, s32, s32);
 extern void begin_dma_section(s32);
 extern void packet_set_gs_register(s32, unsigned long);
 extern char *text_get_alternate(s32);
-extern s32 func_11BB58(void *, void *, s32);
+extern s32 str_copy_n(void *, void *, s32);
 extern s32 libc_strlen(void *);
 extern void text_box_draw(OverlayBoxLayout *, unsigned long, void *, s32, unsigned long, f32, f32);
 extern void gui_draw_framed_message(OverlayBoxLayout *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
@@ -79,7 +57,7 @@ extern s32 hud_get_texture(s32, s32);
 extern void hud_draw_sprite(s32, s32, s32, s32, s32, s32);
 extern unsigned long hud_texture_tex0(s32);
 extern void draw_rotated_quad(f32, f32, f32, f32, f32, s32, s32, unsigned long);
-extern s32 func_0011A264(void *, s32, s32);
+extern s32 mem_set(void *, s32, s32);
 extern void font_select(s32);
 extern void front_end_idle_reset(void);
 extern void libc_sprintf();
@@ -102,16 +80,16 @@ void overlay_draw(void) {
     s32 scratch;
     OverlayBoxLayout *ps;
 
-    if (overlay_dialog_003E17D0.f7E == 0) {
+    if (overlay_dialog_003E17D0.unk_7E == 0) {
         fill_screen_rgba(0, 0, 0, 0x30);
     }
-    if (overlay_dialog_003E17D0.f7C != 0) {
+    if (overlay_dialog_003E17D0.unk_7C != 0) {
         return;
     }
     begin_dma_section(0);
     packet_set_gs_register(0x42, 0x8000000044UL);
     packet_set_gs_register(0x47, 0x5360B);
-    switch (overlay_dialog_003E17D0.f40) {
+    switch (overlay_dialog_003E17D0.state) {
     case 2: {
         u8 *s = (u8 *)0x70000000;
         u8 *p;
@@ -121,25 +99,25 @@ void overlay_draw(void) {
         f32 a, fx;
         unsigned long r;
         box = overlay_loading_box_layout;
-        func_11BB58(s, text_get_alternate(0xB75), 0x400);
+        str_copy_n(s, text_get_alternate(0xB75), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
-        box.f12 |= 4;
+        box.unk_12 |= 4;
         text_box_draw(&box, 0x80000000UL, s, -1, 0x80000000UL, 1.0f, 1.0f);
-        box.f12 ^= 4;
-        scratch = box.fE;
+        box.unk_12 ^= 4;
+        scratch = box.unk_0E;
         n = libc_strlen(s);
         for (k = 4; k >= 0; k--) s[n + k] = 1;
         s[n + 5] = 0;
-        if (overlay_dialog_003E17D0.f5C >= 0x65) {
+        if (overlay_dialog_003E17D0.unk_5C >= 0x65) {
             str = text_get_alternate(0x8DE);
         } else {
             str = D_001D94F0;
         }
         w = 272.0f;
         gui_draw_framed_message(&box, 0x8066CCFF, s, 1, 1, -1, 1, str, 0, 0);
-        x = box.f0 + scratch;
+        x = box.unk_00 + scratch;
         packet_set_gs_register(0x47, 0x3004B);
         y = x + 8;
         hud_draw_sprite(hud_get_texture(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
@@ -154,20 +132,20 @@ void overlay_draw(void) {
         u8 *p;
         s32 id;
         char *str;
-        if (overlay_dialog_003E17D0.f5C <= 0) break;
-        func_11BB58(s, text_get_alternate(0x194), 0x400);
+        if (overlay_dialog_003E17D0.unk_5C <= 0) break;
+        str_copy_n(s, text_get_alternate(0x194), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
-        id = overlay_dialog_003E17D0.f44 ? 0 : 0x8DE;
-        func_0011A264(&box_template, 0, 0x1C);
-        box_template.f2 = screen_height;
-        box_template.f4 = 0x4C;
-        box_template.f6 = 0x1B4;
-        box_template.f8 = 0x100;
-        box_template.fA = 0x68;
-        box_template.f10 = 0x10;
-        box_template.f12 = 1;
+        id = overlay_dialog_003E17D0.unk_44 ? 0 : 0x8DE;
+        mem_set(&box_template, 0, 0x1C);
+        box_template.unk_02 = screen_height;
+        box_template.unk_04 = 0x4C;
+        box_template.unk_06 = 0x1B4;
+        box_template.unk_08 = 0x100;
+        box_template.unk_0A = 0x68;
+        box_template.unk_10 = 0x10;
+        box_template.unk_12 = 1;
         box = box_template;
         str = id ? text_get_alternate(id) : 0;
         font_select(1);
@@ -178,17 +156,17 @@ void overlay_draw(void) {
         char *t;
         s32 id;
         char *str;
-        if (overlay_dialog_003E17D0.f5C <= 0) break;
-        t = text_get_alternate(overlay_dialog_003E17D0.f80 ? 0x1B3 : 0x1B2);
-        id = overlay_dialog_003E17D0.f44 ? 0 : 0x8DE;
-        func_0011A264(&box_template_2, 0, 0x1C);
-        box_template_2.f2 = screen_height;
-        box_template_2.f4 = 0x4C;
-        box_template_2.f6 = 0x1B4;
-        box_template_2.f8 = 0x100;
-        box_template_2.fA = 0x68;
-        box_template_2.f10 = 0x10;
-        box_template_2.f12 = 1;
+        if (overlay_dialog_003E17D0.unk_5C <= 0) break;
+        t = text_get_alternate(overlay_dialog_003E17D0.unk_80 ? 0x1B3 : 0x1B2);
+        id = overlay_dialog_003E17D0.unk_44 ? 0 : 0x8DE;
+        mem_set(&box_template_2, 0, 0x1C);
+        box_template_2.unk_02 = screen_height;
+        box_template_2.unk_04 = 0x4C;
+        box_template_2.unk_06 = 0x1B4;
+        box_template_2.unk_08 = 0x100;
+        box_template_2.unk_0A = 0x68;
+        box_template_2.unk_10 = 0x10;
+        box_template_2.unk_12 = 1;
         box = box_template_2;
         str = id ? text_get_alternate(id) : 0;
         font_select(1);
@@ -202,7 +180,7 @@ void overlay_draw(void) {
         char *t3;
         if (game_mode_pending != -2) break;
         ok = 1;
-        if (overlay_dialog_003E17D0.f5C <= 0) break;
+        if (overlay_dialog_003E17D0.unk_5C <= 0) break;
         id2 = 0;
         id3 = 0;
         text = D_001D94F8;
@@ -258,7 +236,7 @@ void overlay_draw(void) {
             break;
         case 3:
             text = text_get_alternate(0x194);
-            id2 = overlay_dialog_003E17D0.f44 ? 0 : 0x8DE;
+            id2 = overlay_dialog_003E17D0.unk_44 ? 0 : 0x8DE;
             break;
         case 21:
             if (save_card_is_load) {
@@ -333,14 +311,14 @@ void overlay_draw(void) {
             break;
         }
         if (!ok) break;
-        func_0011A264(&box_template, 0, 0x1C);
-        box_template.f2 = screen_height;
-        box_template.f4 = 0x4C;
-        box_template.f6 = 0x1B4;
-        box_template.f8 = 0x100;
-        box_template.fA = 0x68;
-        box_template.f10 = 0x10;
-        box_template.f12 = 1;
+        mem_set(&box_template, 0, 0x1C);
+        box_template.unk_02 = screen_height;
+        box_template.unk_04 = 0x4C;
+        box_template.unk_06 = 0x1B4;
+        box_template.unk_08 = 0x100;
+        box_template.unk_0A = 0x68;
+        box_template.unk_10 = 0x10;
+        box_template.unk_12 = 1;
         box = box_template;
         t2 = id2 ? text_get_alternate(id2) : 0;
         t3 = id3 ? text_get_alternate(id3) : 0;
@@ -351,12 +329,12 @@ void overlay_draw(void) {
     case 3: {
         f32 t;
         s32 c1, id, col;
-        t = 1.0f - (f32)overlay_dialog_003E17D0.f44 / 25.0f;
+        t = 1.0f - (f32)overlay_dialog_003E17D0.unk_44 / 25.0f;
         box = overlay_fade_box_layout;
         draw_rounded_box(0x64, 0x12C, 0x60, 0x1A0, (s32)(t * 80.0f), 0x40404);
         c1 = colour_lerp(overlay_prompt_color_from, overlay_prompt_color_to, t);
         id = colour_lerp(0x20FFFF, 0x8020FFFF, t);
-        switch (overlay_dialog_003E17D0.f58) {
+        switch (overlay_dialog_003E17D0.state2) {
         case 0:
         case 1:
             col = id;
@@ -415,7 +393,7 @@ void overlay_draw(void) {
         s32 v;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(gui_y_scale * 100.0f + 0.5f + (gui_aspect_mode == 1 ? z0 : z1)); }
         font_set_window_forward(&box, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
-        switch (overlay_dialog_003E17D0.f58) {
+        switch (overlay_dialog_003E17D0.state2) {
         case 0:
             break;
         case 1: {
@@ -433,11 +411,11 @@ void overlay_draw(void) {
             char *t1, *t2, *t3;
             char *fmt = overlay_countdown_format;
             scratch = (s32)message_2;
-            overlay_dialog_003E17D0.f60 = overlay_dialog_003E17D0.f5C / 50 + 1;
+            overlay_dialog_003E17D0.unk_60 = overlay_dialog_003E17D0.unk_5C / 50 + 1;
             t1 = text_get_alternate(0x511);
             t2 = text_get_alternate(0x512);
             t3 = text_get_alternate(0x513);
-            libc_sprintf((char *)scratch, fmt, t1, t2, overlay_dialog_003E17D0.f60, t3);
+            libc_sprintf(scratch, fmt, t1, t2, overlay_dialog_003E17D0.unk_60, t3);
             t1 = text_get_alternate(0x8E3);
             t2 = text_get_alternate(0x8DF);
             font_select(1);
@@ -456,45 +434,6 @@ void overlay_draw(void) {
 
 /* localdecomp:start func_003E2610 */
 #include "vu0.h"
-/* `overlay_update` (frontbin): modal / dialog state machine. Prep draft: shape from rac2's func_00286738,
- * switch tables read from retail (jtbl_0031CB30/CB60/CBF0/CC10). */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003E2258;
-typedef struct {
-    V4_003E2258 v0;
-    V4_003E2258 v10;
-    V4_003E2258 v20;
-    V4_003E2258 v30;
-    s32 f40;
-    s32 f44;
-    s32 f48, f4C, f50;
-    s32 f54;
-    s32 f58;
-    s32 f5C;
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    f32 f6C;
-    f32 f70;
-    s32 f74, f78;
-    s16 f7C, f7E;
-    s32 f80;
-    s16 f84, f86;
-    s32 f88, f8C, f90, f94;
-} OverlayDialog;
-typedef struct {
-    u8 pad0[0x100];
-    s32 f100;
-    u8 pad104[0x148 - 0x104];
-    f32 f148;
-    f32 f14C;
-    u8 pad150[0x1A4 - 0x150];
-    s32 f1A4;
-    u8 pad1A8[0x1C0 - 0x1A8];
-    s32 f1C0;
-    s32 f1C4;
-} OverlayPad;
-typedef struct { u8 pad[0x64]; void (*f64)(void *); u8 pad68[0xAA - 0x68]; s16 fAA; u8 padAC[0x100 - 0xAC]; } OverlayMoby;
-typedef struct { u8 pad[8]; s32 f8; s32 fC; s32 f10; } OverlayCardState;
 
 /* globals the retail reaches with lui (or $gp in a delay slot) */
 __asm__(".extern D_001D52FC_003E2258, 16");
@@ -512,7 +451,7 @@ __asm__(".extern D_001D9D54_003E2258, 16");
 __asm__(".extern D_001D9E10_003E2258, 16");
 __asm__(".extern D_001DA4A0_003E2258, 16");
 
-extern OverlayPad *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 save_card_step_003E2258;
 extern s32 save_screen_flags;
 extern s32 level_current;
@@ -543,12 +482,16 @@ extern s32 D_001D94C4;
 extern f32 D_001D94C8;
 extern OverlayMoby *moby_table_start;
 
-extern OverlayDialog overlay_dialog;
-extern OverlayCardState memory_card_state;
+extern struct OverlayDialog overlay_dialog;
+extern struct MemoryCardState memory_card_state;
 extern u16 help_slots[];
 extern s32 level_1_requested[];
 extern u8 hero_body_kind[];
-typedef struct { V4_003E2258 position; V4_003E2258 angles; f32 matrix[16]; } OverlayCamera;
+typedef struct {
+    /* 0x00 */ vu0_v4 position;
+    /* 0x10 */ vu0_v4 angles;
+    /* 0x20 */ f32 matrix[16];
+} OverlayCamera;
 extern OverlayCamera camera_eye_position_003E2258;
 
 
@@ -560,7 +503,7 @@ extern void level_sound_play(s32, s32, s32);
 extern void challenge_mode_reset(s32);
 extern void request_level_1(void);
 extern void fade_to_black(s32);
-extern s32 func_003BBA30(void);
+extern s32 level_name_hook_zero(void);
 extern void save_card_answer_yes(void);
 extern void save_card_answer_no(void);
 extern void save_card_clear_requests(void);
@@ -587,7 +530,7 @@ extern void screen_dim_request(void);
 extern s32 front_hud_widget_set(s32, s32, void *, void *, void *, s32, s32);
 extern void gui_update(void);
 extern void quick_select_request_reset_front(void);
-extern void func_00398060(void);
+extern void rotated_quad_flag_clear(void);
 extern void camera_manager_update(void);
 extern void quick_select_camera_orbit(void);
 extern void quick_select_ring_init(void);
@@ -608,24 +551,24 @@ void overlay_update(void) {
     f32 goal[4] __attribute__((aligned(16)));
     f32 rotation[16];
     f32 distance;
-    OverlayDialog *dialog, *dialog_2;
+    struct OverlayDialog *dialog, *dialog_2;
 
     front_sound_update();
-    visibility_fallback_mode = overlay_dialog.f94;
-    if (overlay_dialog.f44)
-        --overlay_dialog.f44;
-    if (overlay_dialog.f7C)
-        --overlay_dialog.f7C;
-    switch (overlay_dialog.f40) {
+    visibility_fallback_mode = overlay_dialog.unk_94;
+    if (overlay_dialog.unk_44)
+        --overlay_dialog.unk_44;
+    if (overlay_dialog.unk_7C)
+        --overlay_dialog.unk_7C;
+    switch (overlay_dialog.state) {
     case 2:
-        ++overlay_dialog.f5C;
-        if (overlay_dialog.f5C > 0x4B && overlay_dialog.f60)
-            --overlay_dialog.f60;
+        ++overlay_dialog.unk_5C;
+        if (overlay_dialog.unk_5C > 0x4B && overlay_dialog.unk_60)
+            --overlay_dialog.unk_60;
         if (save_card_step_003E2258 == 3) {
             game_mode_push(4, 2, 1, 0, 0);
             break;
         }
-        if (overlay_dialog.f5C >= 0x65 && (hero_pad->f1A4 & 0x40)) {
+        if (overlay_dialog.unk_5C >= 0x65 && (hero_pad->pressed & 0x40)) {
             if (!help_slots[0x120 / 2])
                 help_slots[0x120 / 2] = 1;
             level_sound_play(4, 0, 0);
@@ -634,10 +577,10 @@ void overlay_update(void) {
         }
         break;
     case 5:
-        ++overlay_dialog.f5C;
-        if (overlay_dialog.f5C > 0x19 && overlay_dialog.f60)
-            --overlay_dialog.f60;
-        if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x40)) {
+        ++overlay_dialog.unk_5C;
+        if (overlay_dialog.unk_5C > 0x19 && overlay_dialog.unk_60)
+            --overlay_dialog.unk_60;
+        if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x40)) {
             save_screen_flags &= ~0x40;
             level_1_requested[0] = 0;
             challenge_mode_reset(-1);
@@ -646,10 +589,10 @@ void overlay_update(void) {
         }
         break;
     case 4:
-        ++overlay_dialog.f5C;
-        if (overlay_dialog.f5C > 0x19 && overlay_dialog.f60)
-            --overlay_dialog.f60;
-        if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x40)) {
+        ++overlay_dialog.unk_5C;
+        if (overlay_dialog.unk_5C > 0x19 && overlay_dialog.unk_60)
+            --overlay_dialog.unk_60;
+        if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x40)) {
             level_1_requested[0] = 0;
             challenge_mode_reset(-1);
             request_level_1();
@@ -657,42 +600,42 @@ void overlay_update(void) {
         }
         break;
     case 3:
-        switch (overlay_dialog.f58) {
+        switch (overlay_dialog.state2) {
         case 0:
-            if (!overlay_dialog.f44)
-                overlay_dialog.f58 = 1;
+            if (!overlay_dialog.unk_44)
+                overlay_dialog.state2 = 1;
             break;
         case 1:
-            if (hero_pad->f1A4 & 0x10) {
+            if (hero_pad->pressed & 0x10) {
                 game_mode_pop(0, 0);
                 break;
             }
-            if (hero_pad->f1A4 & 0x40) {
+            if (hero_pad->pressed & 0x40) {
                 fade_to_black(4);
                 D_001DA1E8_003E2258 = 0;
-                overlay_dialog.f58 = 2;
-                overlay_dialog.f5C = 0x1F4;
+                overlay_dialog.state2 = 2;
+                overlay_dialog.unk_5C = 0x1F4;
             }
             break;
         case 2:
-            if (!overlay_dialog.f5C || --overlay_dialog.f5C == 0) {
+            if (!overlay_dialog.unk_5C || --overlay_dialog.unk_5C == 0) {
                 D_001DA1E8_003E2258 = 1;
-                overlay_dialog.f58 = 3;
+                overlay_dialog.state2 = 3;
                 break;
             }
-            if (hero_pad->f1A4 & 0x10) {
+            if (hero_pad->pressed & 0x10) {
                 fade_to_black(4);
                 D_001DA1E8_003E2258 = 1;
                 game_mode_pop(0, 0);
                 break;
-            } else if (hero_pad->f1A4 & 0x40) {
+            } else if (hero_pad->pressed & 0x40) {
                 D_001DA1E8_003E2258 = 0;
                 game_mode_pop(0, 0);
                 break;
             }
             break;
         case 3:
-            if (!(hero_pad->f1A4 & 0x40))
+            if (!(hero_pad->pressed & 0x40))
                 break;
         default:
             game_mode_pop(0, 0);
@@ -702,15 +645,15 @@ void overlay_update(void) {
     case 1:
         if (game_mode_pending_003E2258 != -2)
             break;
-        ++overlay_dialog.f5C;
-        if (overlay_dialog.f5C > 0x19 && overlay_dialog.f60)
-            --overlay_dialog.f60;
+        ++overlay_dialog.unk_5C;
+        if (overlay_dialog.unk_5C > 0x19 && overlay_dialog.unk_60)
+            --overlay_dialog.unk_60;
         switch (save_card_step_003E2258) {
         case 3:
-            if (overlay_dialog.f60 || !(hero_pad->f1A4 & 0x40))
+            if (overlay_dialog.unk_60 || !(hero_pad->pressed & 0x40))
                 break;
             save_screen_flags &= ~1;
-            overlay_dialog.f84 = 2;
+            overlay_dialog.unk_84 = 2;
             if (D_001D5BDD_003E2258) {
                 screen_change_set_delay(5);
                 game_mode_push(3, 2, 7, 0, 0);
@@ -719,68 +662,69 @@ void overlay_update(void) {
             game_mode_pop(0, 0);
             break;
         case 8:
-            if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x20)) {
+            if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x20)) {
                 save_screen_flags |= 8;
-                overlay_dialog.f84 = 2;
+                overlay_dialog.unk_84 = 2;
                 break;
             }
-            if (overlay_dialog.f44 || !(hero_pad->f1A4 & 0x10))
+            if (overlay_dialog.unk_44 || !(hero_pad->pressed & 0x10))
                 break;
             if (D_001D5BDD_003E2258) {
-                overlay_dialog.f84 = 2;
+                overlay_dialog.unk_84 = 2;
                 request_level_1();
                 break;
             }
             save_screen_flags |= 0x20;
-            if (!func_003BBA30())
+            if (!level_name_hook_zero())
                 save_screen_flags &= ~2;
             save_screen_flags &= ~4;
-            overlay_dialog.f84 = 1;
+            overlay_dialog.unk_84 = 1;
             if (!front_end_active_003E2258) {
                 game_mode_pop(0, 0);
                 break;
             }
             break;
         case 15:
-            if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x20)) {
+            if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x20)) {
                 save_card_answer_yes();
-                overlay_dialog.f84 = 2;
+                overlay_dialog.unk_84 = 2;
                 break;
             }
-            if (overlay_dialog.f44 || !(hero_pad->f1A4 & 0x10))
+            if (overlay_dialog.unk_44 || !(hero_pad->pressed & 0x10))
                 break;
             if (D_001D5BDD_003E2258) {
-                overlay_dialog.f84 = 2;
+                overlay_dialog.unk_84 = 2;
                 request_level_1();
                 break;
             }
             save_screen_flags |= 0x20;
             save_screen_flags &= ~2;
             save_screen_flags &= ~4;
-            overlay_dialog.f84 = 1;
+            overlay_dialog.unk_84 = 1;
             if (!front_end_active_003E2258) {
                 game_mode_pop(0, 0);
                 break;
             }
             break;
         case 33:
-            if (hero_pad->f1A4 & 0x20) {
+            if (hero_pad->pressed & 0x20) {
                 save_card_answer_yes();
                 break;
             }
-            if (hero_pad->f1A4 & 0x10) {
+            if (hero_pad->pressed & 0x10) {
                 save_card_answer_no();
                 save_card_clear_requests();
             }
             break;
         case 22:
-            if (overlay_dialog.f60 || !(hero_pad->f1A4 & 0x40))
+            if (overlay_dialog.unk_60 || !(hero_pad->pressed & 0x40))
                 break;
             save_screen_flags &= ~0x40;
             save_screen_flags &= ~0x400;
             save_screen_flags &= ~2;
             save_screen_flags &= ~4;
-            overlay_dialog.f84 = 2;
+            overlay_dialog.unk_84 = 2;
+            /* BUG: both branches do the same. */
             if (front_end_active_003E2258) {
                 game_mode_pop(0, 0);
             } else {
@@ -790,37 +734,37 @@ void overlay_update(void) {
         case 19:
         case 20:
         case 24:
-            if (overlay_dialog.f68 > 0) {
-                if (--overlay_dialog.f68 <= 0) {
-                    if (memory_card_state.f8 == 2) {
-                        if (!memory_card_state.f10) {
+            if (overlay_dialog.unk_68 > 0) {
+                if (--overlay_dialog.unk_68 <= 0) {
+                    if (memory_card_state.type == 2) {
+                        if (!memory_card_state.unk_10) {
                             save_card_step_003E2258 = 0xB;
-                        } else if (memory_card_state.f10 == -1) {
+                        } else if (memory_card_state.unk_10 == -1) {
                             save_card_step_003E2258 = 0xB;
-                            memory_card_state.f10 = 0;
-                        } else if (memory_card_state.f10 == -2) {
+                            memory_card_state.unk_10 = 0;
+                        } else if (memory_card_state.unk_10 == -2) {
                             save_card_step_003E2258 = 7;
                         } else {
                             save_card_step_003E2258 = 0xE;
                         }
                         game_mode_pop(0, 0);
                     } else {
-                        overlay_dialog.f84 = 2;
+                        overlay_dialog.unk_84 = 2;
                         request_level_1();
                     }
                     break;
                 }
             } else {
-                if (overlay_dialog.f60 || !(hero_pad->f1A4 & 0x40))
+                if (overlay_dialog.unk_60 || !(hero_pad->pressed & 0x40))
                     break;
                 if (D_001D5BDD_003E2258) {
-                    overlay_dialog.f68 = 0xC;
+                    overlay_dialog.unk_68 = 0xC;
                 } else {
                     save_screen_flags &= ~0x40;
                     save_screen_flags &= ~0x400;
                     save_screen_flags &= ~2;
                     save_screen_flags &= ~4;
-                    overlay_dialog.f84 = 2;
+                    overlay_dialog.unk_84 = 2;
                     game_mode_pop(0, 0);
                 }
             }
@@ -836,8 +780,8 @@ void overlay_update(void) {
         case 4:
         case 5:
         case 7:
-            if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x10)) {
-                overlay_dialog.f84 = 1;
+            if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x10)) {
+                overlay_dialog.unk_84 = 1;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
                 game_mode_pop(0, 0);
@@ -847,37 +791,37 @@ void overlay_update(void) {
         case 21:
             if (front_end_active_003E2258 && !save_card_is_load_003E2258) {
                 
-                if (overlay_dialog.f60)
+                if (overlay_dialog.unk_60)
                     break;
-                if (hero_pad->f1A4 & 0x40) {
+                if (hero_pad->pressed & 0x40) {
                     game_reset_to_new();
-                    overlay_dialog.f84 = 2;
+                    overlay_dialog.unk_84 = 2;
                     save_screen_flags &= ~2;
                     save_screen_flags &= ~4;
                     save_screen_flags |= 0x20;
                     request_level_1();
                     break;
                 }
-                if (!(hero_pad->f1A4 & 0x10))
+                if (!(hero_pad->pressed & 0x10))
                     break;
-                overlay_dialog.f84 = 1;
+                overlay_dialog.unk_84 = 1;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
                 game_mode_pop(0, 0);
                 break;
             }
             if (D_001D5BDD_003E2258) {
-                if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x40)) {
-                    overlay_dialog.f84 = 2;
+                if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x40)) {
+                    overlay_dialog.unk_84 = 2;
                     request_level_1();
                 }
                 break;
             }
-            if (overlay_dialog.f60)
+            if (overlay_dialog.unk_60)
                 break;
-            if (!(hero_pad->f1A4 & 0x10))
+            if (!(hero_pad->pressed & 0x10))
                 break;
-            overlay_dialog.f84 = 1;
+            overlay_dialog.unk_84 = 1;
             save_screen_flags &= ~2;
             save_screen_flags &= ~4;
             game_mode_pop(0, 0);
@@ -885,19 +829,19 @@ void overlay_update(void) {
         case 26:
         case 27:
             dialog = &overlay_dialog;
-            if (dialog->f60)
+            if (dialog->unk_60)
                 break;
-            if (hero_pad->f1A4 & 0x40) {
+            if (hero_pad->pressed & 0x40) {
                 game_reset_to_new();
-                dialog->f84 = 2;
+                dialog->unk_84 = 2;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
                 save_screen_flags |= 0x20;
                 request_level_1();
                 break;
             }
-            if (hero_pad->f1A4 & 0x10) {
-                dialog->f84 = 1;
+            if (hero_pad->pressed & 0x10) {
+                dialog->unk_84 = 1;
                 save_screen_flags |= 0x20;
                 game_mode_pop(0, 0);
             }
@@ -906,17 +850,17 @@ void overlay_update(void) {
             if (front_end_active_003E2258) {
                 if (!save_card_is_load_003E2258) {
                     dialog_2 = &overlay_dialog;
-                    if (dialog_2->f60)
+                    if (dialog_2->unk_60)
                         break;
-                    if (hero_pad->f1A4 & 0x40) {
+                    if (hero_pad->pressed & 0x40) {
                         game_reset_to_new();
-                        dialog_2->f84 = 2;
+                        dialog_2->unk_84 = 2;
                         save_screen_flags &= ~2;
                         save_screen_flags &= ~4;
                         request_level_1();
                     }
-                    if (!dialog_2->f60 && (hero_pad->f1A4 & 0x10)) {
-                        dialog_2->f84 = 1;
+                    if (!dialog_2->unk_60 && (hero_pad->pressed & 0x10)) {
+                        dialog_2->unk_84 = 1;
                         save_screen_flags |= 0x20;
                         save_screen_flags &= ~2;
                         save_screen_flags &= ~4;
@@ -925,14 +869,14 @@ void overlay_update(void) {
                     break;
                 }
             } else if (D_001D5BDD_003E2258) {
-                if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x20)) {
-                    overlay_dialog.f84 = 2;
+                if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x20)) {
+                    overlay_dialog.unk_84 = 2;
                     request_level_1();
                 }
                 break;
             }
-            if (!overlay_dialog.f60 && (hero_pad->f1A4 & 0x10)) {
-                overlay_dialog.f84 = 1;
+            if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x10)) {
+                overlay_dialog.unk_84 = 1;
                 save_screen_flags |= 0x20;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
@@ -945,14 +889,14 @@ void overlay_update(void) {
             break;
         }
         break;
-    /* Camera state: move out to a set distance from the focus point, orbit it under stick
+    /* struct CameraTransform state: move out to a set distance from the focus point, orbit it under stick
        control, then ease back to the saved camera. */
     case 6:
-        switch (overlay_dialog.f58) {
+        switch (overlay_dialog.state2) {
         case 0:
-            overlay_dialog.v0 = camera_eye_position_003E2258.position;
-            overlay_dialog.v10 = camera_eye_position_003E2258.angles;
-            overlay_dialog.f58 = 1;
+            overlay_dialog.position = camera_eye_position_003E2258.position;
+            overlay_dialog.angles = camera_eye_position_003E2258.angles;
+            overlay_dialog.state2 = 1;
             if (level_current == 0xB) {
                 if (overlay_camera_focus_003E2258 == 200.0f)
                     D_001D94C4 = 0xAF;
@@ -966,29 +910,29 @@ void overlay_update(void) {
             /* VU0 in retail: vsub.xyz */
             vec_sub_ab(offset, &camera_eye_position_003E2258.position, &overlay_camera_focus_003E2258);
             distance = vec_length(offset);
-            approach_eased(&distance, &overlay_dialog.f6C, (f32)D_001D94C4, 0.060000002f, 0.060000002f, 6.0000005f);
+            approach_eased(&distance, &overlay_dialog.unk_6C, (f32)D_001D94C4, 0.060000002f, 0.060000002f, 6.0000005f);
             vec_set_length(offset, offset, distance);
             /* VU0 in retail: vadd.xyz */
             vec_add_ab(&camera_eye_position_003E2258.position, offset, &overlay_camera_focus_003E2258);
-            camera_turn_toward_focus(&overlay_dialog.f70, 0);
+            camera_turn_toward_focus(&overlay_dialog.vel_x, 0);
             if ((f32)D_001D94C4 <= distance)
-                overlay_dialog.f58 = 2;
+                overlay_dialog.state2 = 2;
             break;
         case 2:
             if (level_current != 0xB)
                 visibility_fallback_mode = 3;
-            if (hero_pad->f148 != 0.0f || hero_pad->f14C != 0.0f) {
+            if (hero_pad->lx_unblocked != 0.0f || hero_pad->ly_unblocked != 0.0f) {
                 *(vu0_q *)goal = 0;
-                goal[1] = hero_pad->f148;
-                goal[2] = hero_pad->f14C;
+                goal[1] = hero_pad->lx_unblocked;
+                goal[2] = hero_pad->ly_unblocked;
                 *(vu0_q *)offset = *(vu0_q *)goal;
                 vec_rotate_by_matrix(offset, offset, camera_eye_position_003E2258.matrix);
                 vec_clamp_length(offset, 1.0f);
                 vec_scale(offset, offset, (f32)-D_001D94C4 * (D_001D94C8 * 0.017453292f * 0.020000001f));
                 camera_orbit_offset(offset);
             }
-            camera_turn_toward_focus(&overlay_dialog.f70, 1);
-            camera_roll_by_input((f32 *)((u8 *)hero_pad + 0x100));
+            camera_turn_toward_focus(&overlay_dialog.vel_x, 1);
+            camera_roll_by_input((f32 *)(hero_pad->analog));
             break;
         case 3: {
             f32 speed;
@@ -1009,50 +953,50 @@ void overlay_update(void) {
             vec_clamp_length(offset, speed);
             vec_rotate_by_matrix(offset, offset, camera_eye_position_003E2258.matrix);
             camera_orbit_offset(offset);
-            camera_turn_toward_focus(&overlay_dialog.f70, 1);
+            camera_turn_toward_focus(&overlay_dialog.vel_x, 1);
             if (vec_length(offset) < speed - 0.01f) {
                 occlusion_update_mode = 2;
-                *(vu0_q *)&overlay_dialog.v20 = *(vu0_q *)&camera_eye_position_003E2258.position;
-                matrix_to_angles(camera_eye_position_003E2258.matrix, &overlay_dialog.v30);
-                overlay_dialog.f58 = 4;
+                *(vu0_q *)&overlay_dialog.unk_20 = *(vu0_q *)&camera_eye_position_003E2258.position;
+                matrix_to_angles(camera_eye_position_003E2258.matrix, &overlay_dialog.angles2);
+                overlay_dialog.state2 = 4;
             }
             break;
         }
         case 4:
             if (level_current != 0xB)
                 visibility_fallback_mode = 3;
-            approach_eased(&overlay_dialog.f6C, &overlay_dialog.f70, 1.0f, 0.00080000004f, 0.00080000004f, 0.030000001f);
-            vec3_lerp(&camera_eye_position_003E2258, &overlay_dialog.v20, &overlay_dialog, overlay_dialog.f6C);
-            matrix_from_angles_xyz(offset, &overlay_dialog.v30);
-            matrix_from_angles_xyz(goal, &overlay_dialog.v10);
-            quat_nlerp_shortest(rotation, offset, goal, overlay_dialog.f6C);
+            approach_eased(&overlay_dialog.unk_6C, &overlay_dialog.vel_x, 1.0f, 0.00080000004f, 0.00080000004f, 0.030000001f);
+            vec3_lerp(&camera_eye_position_003E2258, &overlay_dialog.unk_20, &overlay_dialog, overlay_dialog.unk_6C);
+            matrix_from_angles_xyz(offset, &overlay_dialog.angles2);
+            matrix_from_angles_xyz(goal, &overlay_dialog.angles);
+            quat_nlerp_shortest(rotation, offset, goal, overlay_dialog.unk_6C);
             front_mat3_from_quat(rotation, camera_eye_position_003E2258.matrix);
-            if (overlay_dialog.f6C >= 1.0f)
+            if (overlay_dialog.unk_6C >= 1.0f)
                 game_mode_pop(0, 0);
             break;
         }
-        overlay_dialog.f7E = 1;
-        if ((hero_pad->f1A4 & 0x500) && overlay_dialog.f58 == 2) {
-            overlay_dialog.f6C = 0.0f;
-            overlay_dialog.f58 = 3;
-            overlay_dialog.f70 = 0.0f;
+        overlay_dialog.unk_7E = 1;
+        if ((hero_pad->pressed & 0x500) && overlay_dialog.state2 == 2) {
+            overlay_dialog.unk_6C = 0.0f;
+            overlay_dialog.state2 = 3;
+            overlay_dialog.vel_x = 0.0f;
         }
         if ((unsigned)(level_current - 22) < 2) {
             OverlayMoby *object = moby_table_start;
             if (object < moby_dynamic_start) {
                 do {
-                    if (object->fAA == 0xD3D && object->f64)
-                        object->f64(object);
+                    if (object->oclass == 0xD3D && object->update)
+                        object->update(object);
                     ++object;
                 } while (object < moby_dynamic_start);
             }
         }
         break;
     case 7:
-        switch (overlay_dialog.f58) {
+        switch (overlay_dialog.state2) {
         case 0:
-            overlay_dialog.f7E = 1;
-            overlay_dialog.f58 = 1;
+            overlay_dialog.unk_7E = 1;
+            overlay_dialog.state2 = 1;
             if (hero_body_kind[0] != 1)
                 func_00381C68();
             D_001D9498 = 0;
@@ -1084,7 +1028,7 @@ void overlay_update(void) {
             if (quick_select_close_delay < 0)
                 quick_select_close_delay = 0;
             if (!quick_select_close_delay)
-                ++overlay_dialog.f58;
+                ++overlay_dialog.state2;
             break;
         case 2:
             if (hero_body_kind[0] != 1) {
@@ -1107,40 +1051,40 @@ void overlay_update(void) {
             }
             if (quick_select_frames_left <= 0) {
                 quick_select_frames_left = 0;
-                ++overlay_dialog.f58;
+                ++overlay_dialog.state2;
             }
             break;
         case 3:
             if (hero_body_kind[0] != 1)
                 func_00381C68();
             quick_select_request_reset_front();
-            func_00398060();
+            rotated_quad_flag_clear();
             game_mode_pop(0, 0);
             break;
         }
         break;
     case 8:
         dialog = &overlay_dialog;
-        if (dialog->f58 != 2) {
-            if (dialog->f58 >= 3)
+        if (dialog->state2 != 2) {
+            if (dialog->state2 >= 3)
                 break;
-            if (dialog->f58 < 0)
+            if (dialog->state2 < 0)
                 break;
-            ++dialog->f58;
+            ++dialog->state2;
             break;
         }
-        game_mode_push(3, 2, dialog->f54, 0, 0);
+        game_mode_push(3, 2, dialog->mode, 0, 0);
         screen_change_set_delay(3);
         goto advance;
     case 9:
         dialog = &overlay_dialog;
-        switch (dialog->f58) {
+        switch (dialog->state2) {
         case 1:
-            if (hero_pad->f1C4 & dialog->f8C) {
-                dialog->f84 = 2;
+            if (hero_pad->menu_pressed & dialog->unk_8C) {
+                dialog->unk_84 = 2;
                 game_mode_pop(0, 0);
-            } else if (hero_pad->f1C4 & dialog->f90) {
-                dialog->f84 = 1;
+            } else if (hero_pad->menu_pressed & dialog->unk_90) {
+                dialog->unk_84 = 1;
                 game_mode_pop(0, 0);
             }
             break;
@@ -1150,16 +1094,16 @@ void overlay_update(void) {
         break;
     case 10:
         dialog = &overlay_dialog;
-        switch (dialog->f58) {
+        switch (dialog->state2) {
         case 0:
 initialize:
             overlay_answer_clear();
 advance:
-            ++dialog->f58;
+            ++dialog->state2;
             break;
         case 1:
-            if (hero_pad->f1C4 & dialog->f8C) {
-                dialog->f84 = 2;
+            if (hero_pad->menu_pressed & dialog->unk_8C) {
+                dialog->unk_84 = 2;
                 level_sound_play(0x12, 0, 0);
                 game_mode_pop(0, 0);
             }
@@ -1169,58 +1113,58 @@ advance:
         }
         break;
     case 11:
-        switch (overlay_dialog.f58) {
+        switch (overlay_dialog.state2) {
         case 0:
             overlay_answer_clear();
-            ++overlay_dialog.f58;
+            ++overlay_dialog.state2;
             if (video_wide_buffer) {
                 video_wide_buffer = !video_wide_buffer;
                 video_mode_apply();
-                game_mode_pop(overlay_dialog.f54, 0);
+                game_mode_pop(overlay_dialog.mode, 0);
                 break;
             }
             break;
         case 1:
-            if (hero_pad->f1C4 & 0x40) {
-                overlay_dialog.f84 = 2;
-                ++overlay_dialog.f58;
-            } else if (hero_pad->f1C0 & 0x10) {
-                overlay_dialog.f84 = 1;
-                game_mode_pop(overlay_dialog.f54, 0);
+            if (hero_pad->menu_pressed & 0x40) {
+                overlay_dialog.unk_84 = 2;
+                ++overlay_dialog.state2;
+            } else if (hero_pad->menu_held & 0x10) {
+                overlay_dialog.unk_84 = 1;
+                game_mode_pop(overlay_dialog.mode, 0);
                 break;
             }
             break;
         case 2:
-            overlay_dialog.f5C = 0x2EE;
-            overlay_dialog.f60 = 0;
-            ++overlay_dialog.f58;
-            overlay_dialog.f84 = 0;
+            overlay_dialog.unk_5C = 0x2EE;
+            overlay_dialog.unk_60 = 0;
+            ++overlay_dialog.state2;
+            overlay_dialog.unk_84 = 0;
             video_wide_buffer = !video_wide_buffer;
             video_mode_apply();
             break;
         case 3:
-            if (hero_pad->f1C4 & 0x20)
-                overlay_dialog.f84 = 2;
-            else if (hero_pad->f1C4 & 0x10)
-                overlay_dialog.f84 = 1;
-            --overlay_dialog.f5C;
-            if (overlay_dialog.f5C <= 0)
+            if (hero_pad->menu_pressed & 0x20)
+                overlay_dialog.unk_84 = 2;
+            else if (hero_pad->menu_pressed & 0x10)
+                overlay_dialog.unk_84 = 1;
+            --overlay_dialog.unk_5C;
+            if (overlay_dialog.unk_5C <= 0)
                 goto advanceConfirm;
-            if (!overlay_dialog.f84)
+            if (!overlay_dialog.unk_84)
                 break;
             goto advanceConfirm;
         case 4:
-            if (overlay_dialog.f84 < 0)
+            if (overlay_dialog.unk_84 < 0)
                 goto advanceConfirm;
-            if (overlay_dialog.f84 < 2) {
+            if (overlay_dialog.unk_84 < 2) {
                 video_wide_buffer = !video_wide_buffer;
                 video_mode_apply();
             }
 advanceConfirm:
-            ++overlay_dialog.f58;
+            ++overlay_dialog.state2;
             break;
         case 5:
-            game_mode_pop(overlay_dialog.f54, 0);
+            game_mode_pop(overlay_dialog.mode, 0);
             break;
         }
         break;
@@ -1233,22 +1177,17 @@ advanceConfirm:
 
 /* localdecomp:start func_003E3B68 */
 #include "vu0.h"
-typedef struct { char pad[48]; } CameraRotationRows;
-typedef struct { char pad[16]; } __attribute__((aligned(16))) Block16_003E37B0;
 extern f32 overlay_camera_focus;
 __asm__(".extern D_001D9E10, 16");
 extern f32 camera_eye_position_003E37B0[];
 extern s32 D_001D9540;
 __asm__(".extern D_001D9540, 4");
 extern f32 overlay_camera_matrix[];
-extern void vec_set_length(void *, void *, f32);
 extern void mat3_from_euler_vu0(void *, void *);
 extern void matrix_multiply(void *, void *, void *);
 extern void vec3_cross(void *, void *, void *);
-extern f32 vec_length(void *);
 extern void quaternion_from_axis_sine(void *, void *, f32);
 extern void approach_eased_speed(void *, f32, f32, f32, f32);
-extern void front_mat3_from_quat(void *, void *);
 
 /* Turns the camera to face the focus point at `overlay_camera_focus`: takes half the angle between its view
    axis and the direction to the point and rotates by it, either at once or eased through speed. */
@@ -1257,8 +1196,8 @@ void camera_turn_toward_focus(f32 *speed, s32 immediate)
     CameraRotationRows rotation;
     CameraRotationRows b;
     CameraRotationRows basis;
-    Block16_003E37B0 axis;
-    Block16_003E37B0 to_focus;
+    Block16 axis;
+    Block16 to_focus;
     f32 half_angle;
     vec_sub_ba(&to_focus, camera_eye_position_003E37B0, &overlay_camera_focus);
     vec_set_length(&to_focus, &to_focus, 1.0f);
@@ -1277,52 +1216,10 @@ void camera_turn_toward_focus(f32 *speed, s32 immediate)
 }
 /* localdecomp:end func_003E3B68 */
 
-typedef int Q_3DCD08 __attribute__((mode(TI)));
-typedef struct { Q_3DCD08 a, b; } V2_3DCD08;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3DCD08;
-typedef struct {
-    V4_3DCD08 v0;
-    V4_3DCD08 v10;
-    V4_3DCD08 v20;
-    V4_3DCD08 v30;
-    s32 f40;
-    s32 f44;
-    s32 f48, f4C, f50;
-    s32 f54;
-    s32 f58;
-    s32 f5C;
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    f32 f6C;
-    s32 f70;
-    s32 f74, f78;
-    s16 f7C, f7E;
-    s32 f80;
-    s16 f84, f86;
-    s32 f88, f8C, f90, f94;
-} S_3DCD08;
-typedef struct {
-    u8 pad0[0x100];
-    s32 f100;
-    u8 pad104[0x148 - 0x104];
-    f32 f148;
-    f32 f14C;
-    u8 pad150[0x1A4 - 0x150];
-    s32 f1A4;
-    u8 pad1A8[0x1C0 - 0x1A8];
-    s32 f1C0;
-    s32 f1C4;
-} P_3DCD08;
-/* US draft of `camera_roll_by_input` (rac3-uya-decomp `camera_turn_toward_focus`, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
-
 
 /* localdecomp:start func_003E3CB0 */
-extern void camera_roll_by_input(f32 *);
 __asm__(".extern D_001D94CC, 4");
 extern f32 overlay_camera_roll_rate;
-extern f32 overlay_camera_matrix[];
 extern void quaternion_from_axis_sine();
 extern void front_mat3_from_quat();
 extern void matrix_multiply();
@@ -1338,9 +1235,6 @@ void camera_roll_by_input(f32 *input) {
 
 /* localdecomp:start func_003E3D38 */
 #include "vu0.h"
-extern f32 overlay_camera_focus;
-extern f32 camera_eye_position_003E37B0[];
-extern s32 D_001D94C4;
 __asm__(".extern D_001D9E10, 16");
 __asm__(".extern D_001D94C4, 4");
 /* Moves the camera by offset while keeping it D_001D94C4 units from the focus point at
@@ -1356,7 +1250,6 @@ void camera_orbit_offset(f32 *offset) {
 
 /* localdecomp:start func_003E3DA8 */
 #include "vu0.h"
-extern f32 camera_eye_position_003E37B0[];
 extern f32 quick_select_orbit_axis[];
 /* Points the camera at position: rebuilds the three axes of its matrix from the view direction
    and the up vector at `quick_select_orbit_axis`. */
@@ -1377,19 +1270,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003E3E60);
 
 /* localdecomp:start func_003E3E68 */
 #include "vu0.h"
-typedef struct {
-    vu0_v4 v0;
-    vu0_v4 v10;
-    vu0_v4 v20;
-    vu0_v4 v30;
-    f32 f40;
-    f32 f44;
-    f32 f48;
-    f32 f4C;
-    s32 f50;
-    f32 f54;
-} QuickSelectOrbit;
-extern QuickSelectOrbit quick_select_orbit;
+extern QuickSelectCameraOrbitQuickSelectOrbit quick_select_orbit;
 extern f32 frame_load_ratio;
 extern f32 frame_timer_load;
 extern u8 cutscene_joint_scale_enabled[6]; /* 0x1D5471..0x1D5476; [3] is the byte at 0x1D5474 */
@@ -1407,7 +1288,7 @@ void quick_select_camera_orbit(void) {
     vu0_v4 a;
     f32 rate;
     s32 i;
-    QuickSelectOrbit *orbit;
+    QuickSelectCameraOrbitQuickSelectOrbit *orbit;
     f32 radius_error;
 
     if (frame_load_ratio > 1.0f || frame_timer_load > 1.0f) {
@@ -1415,34 +1296,34 @@ void quick_select_camera_orbit(void) {
     } else {
         rate = 1.0f;
     }
-    vec_sub_ab(&radius_vector, camera_eye_position_003E37B0, &quick_select_orbit.v10);
-    vec_set_length(&radius_vector, &radius_vector, quick_select_orbit.f54);
+    vec_sub_ab(&radius_vector, camera_eye_position_003E37B0, &quick_select_orbit.unk_10);
+    vec_set_length(&radius_vector, &radius_vector, quick_select_orbit.unk_54);
     /* The ten circle points computed here are not used. */
     for (i = 0; i < 10; i++) {
-        vec_rotate_axis(&a, &radius_vector, &quick_select_orbit.v30, angle_wrap_front(i * 6.2831855f / 10.0f));
-        vec_add_ba(&a, &a, &quick_select_orbit.v10);
-        vec_rotate_axis(&b, &radius_vector, &quick_select_orbit.v30, angle_wrap_front((i + 1) * 6.2831855f / 10.0f));
-        vec_add_ab(&b, &b, &quick_select_orbit.v10);
+        vec_rotate_axis(&a, &radius_vector, &quick_select_orbit.unk_30, angle_wrap_front(i * 6.2831855f / 10.0f));
+        vec_add_ba(&a, &a, &quick_select_orbit.unk_10);
+        vec_rotate_axis(&b, &radius_vector, &quick_select_orbit.unk_30, angle_wrap_front((i + 1) * 6.2831855f / 10.0f));
+        vec_add_ab(&b, &b, &quick_select_orbit.unk_10);
     }
-    if (quick_select_pause_active() != 0 && cutscene_joint_scale_enabled[3] != 0 && quick_select_orbit.f50 == 0) {
-        if (quick_select_orbit.f48 < 0.031415928f) {
-            quick_select_orbit.f48 = quick_select_orbit.f48 + rate * 0.00020943953f;
+    if (quick_select_pause_active() != 0 && cutscene_joint_scale_enabled[3] != 0 && quick_select_orbit.unk_50 == 0) {
+        if (quick_select_orbit.unk_48 < 0.031415928f) {
+            quick_select_orbit.unk_48 = quick_select_orbit.unk_48 + rate * 0.00020943953f;
         } else {
-            quick_select_orbit.f48 = 0.031415928f;
+            quick_select_orbit.unk_48 = 0.031415928f;
         }
         orbit = &quick_select_orbit;
-        orbit->f4C = orbit->f48 / 0.031415928f;
-        radius_error = orbit->f54 - orbit->f40;
+        orbit->unk_4C = orbit->unk_48 / 0.031415928f;
+        radius_error = orbit->unk_54 - orbit->unk_40;
         if (fabs_asm(radius_error) > 0.1f) {
-            vec_sub_ba(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->v10);
-            orbit->f40 = orbit->f40 + orbit->f4C * 0.042000055f * radius_error;
-            vec_set_length(camera_eye_position_003E37B0, camera_eye_position_003E37B0, orbit->f40);
-            vec_add_ab(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->v10);
+            vec_sub_ba(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->unk_10);
+            orbit->unk_40 = orbit->unk_40 + orbit->unk_4C * 0.042000055f * radius_error;
+            vec_set_length(camera_eye_position_003E37B0, camera_eye_position_003E37B0, orbit->unk_40);
+            vec_add_ab(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->unk_10);
         }
-        vec_sub_ba(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->v10);
-        vec_rotate_axis(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->v30, rate * orbit->f48 * orbit->f44);
-        vec_add_ab(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->v10);
-        vec3_lerp(orbit, orbit, hero_position, orbit->f4C * 0.023999989f);
+        vec_sub_ba(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->unk_10);
+        vec_rotate_axis(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->unk_30, rate * orbit->unk_48 * orbit->unk_44);
+        vec_add_ab(camera_eye_position_003E37B0, camera_eye_position_003E37B0, &orbit->unk_10);
+        vec3_lerp(orbit, orbit, hero_position, orbit->unk_4C * 0.023999989f);
         camera_look_at((f32 *)orbit);
     }
 }

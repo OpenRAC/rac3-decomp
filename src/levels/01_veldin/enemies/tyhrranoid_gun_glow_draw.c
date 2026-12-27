@@ -4,9 +4,10 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00356BA8 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_356BA8;
-typedef struct { V4_356BA8 r[4]; } TyhrranoidGunJointMatrix;
-extern V4_356BA8 camera_position;
+typedef struct {
+    /* 0x00 */ vu0_v4 r[4];
+} TyhrranoidGunJointMatrix;
+extern vu0_v4 camera_position;
 extern u8 D_001DD630_sda[8];
 __asm__(".extern D_001DD630_sda, 8");
 extern f32 D_001DD640_sda;
@@ -30,11 +31,11 @@ extern void func_004518A0(void *, s32, f32, f32);
 /* Draw callback for the Tyhrranoid's gun: draws a glow just off joint 0 when the gun faces the
    camera enough, with color and strength rising with the square of that facing value. */
 void tyhrranoid_gun_glow_draw(void *gun) {
-    V4_356BA8 glow_pos;
+    vu0_v4 glow_pos;
     TyhrranoidGunJointMatrix joint_matrix;
-    V4_356BA8 offset;
-    V4_356BA8 to_camera;
-    V4_356BA8 forward;
+    vu0_v4 offset;
+    vu0_v4 to_camera;
+    vu0_v4 forward;
     f32 facing;
     func_0043A778(gun, 0, &glow_pos);
     func_0043A6E0(gun, 0, &joint_matrix);

@@ -7,6 +7,13 @@
 #include "names/variants/levels/shared/moby/megabot_weapons_and_path.h"
 #include "vu0.h"
 #include "common.h"
+#include "pvars/shared_gameplay.h"
+#include "pvars/shared_moby.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/shared_moby_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/moby_types.h"
 
 typedef struct {
     s32 segment;
@@ -19,51 +26,36 @@ typedef struct {
     MegabotPathMarker markers[1];
 } MegabotPathMarks;
 
-typedef int u128_t __attribute__((mode(TI)));
-
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00352CA0;
-typedef struct {
-    V_00352CA0 dir;
-    u8 pad10[8];
-    u8 b18;
-    u8 pad19;
-    u16 h1A;
-    f32 f1C;
-    s32 flags;
-    u8 pad24[0x30 - 0x24];
-} MegabotDamage;
-typedef struct { u8 pad[0x18]; u8 *target; } MegabotCollOutput;
 
 /* localdecomp:start func_L06_00351930 */
-extern void moby_anim_blend(u8 *, s32, s32, s32);
+extern void moby_anim_blend(void *, s32, s32, s32);
 /* Blends the moby and its part moby (pvars +0x260) into animation sequence a2, unless the moby
    is already playing it. a3 and a4 are passed on to moby_anim_blend. */
-void moby_anim_blend_with_part(u8 *moby, u8 *pvars, s32 sequence, s32 start_frame, s32 blend_frames) {
-    if (moby[67] != sequence) {
+void moby_anim_blend_with_part(struct Moby *moby, struct MobyAnimBlendWithPartVars *pvars, s32 sequence, s32 start_frame, s32 blend_frames) {
+    if (moby->cur_seq != sequence) {
         moby_anim_blend(moby, sequence, start_frame, blend_frames);
-        moby_anim_blend(*(u8 **)(pvars + 608), sequence, start_frame, blend_frames);
+        moby_anim_blend(pvars->moby, sequence, start_frame, blend_frames);
     }
 }
 /* localdecomp:end func_L06_00351930 */
 
 /* localdecomp:start func_L06_003519A0 */
-extern void moby_anim_blend(u8 *, s32, s32, s32);
 /* Blends the moby alone into the given animation sequence, unless it is already playing it. The
    second argument is unused. */
-void megabot_set_body_anim(u8 *moby, s32 a1, s32 sequence, s32 start_frame, s32 blend_frames) {
-    if (moby[67] != sequence) {
+void megabot_set_body_anim(struct Moby *moby, s32 a1, s32 sequence, s32 start_frame, s32 blend_frames) {
+    if (moby->cur_seq != sequence) {
         moby_anim_blend(moby, sequence, start_frame, blend_frames);
     }
 }
 /* localdecomp:end func_L06_003519A0 */
 
 /* localdecomp:start func_L06_003519D0 */
-extern void moby_anim_blend(u8 *o, s32 a, s32 b, s32 c);
+extern void moby_anim_blend(void *o, s32 a, s32 b, s32 c);
 
 /* Blends only the part moby (pvars +0x260) into animation sequence x, unless it is already
    playing it. */
-void megabot_set_turret_anim(s32 unused, u8 *pvars, s32 sequence, s32 start_frame, s32 blend_frames) {
-    u8 *part = *(u8 **)(pvars + 608);
+void megabot_set_turret_anim(s32 unused, struct MegabotVars *pvars, s32 sequence, s32 start_frame, s32 blend_frames) {
+    u8 *part = pvars->part;
     if (part[67] != sequence) {
         moby_anim_blend(part, sequence, start_frame, blend_frames);
     }
@@ -71,79 +63,85 @@ void megabot_set_turret_anim(s32 unused, u8 *pvars, s32 sequence, s32 start_fram
 /* localdecomp:end func_L06_003519D0 */
 
 /* localdecomp:start func_L06_00351A08 */
-extern void moby_anim_blend(u8 *o, s32 a, s32 b, s32 c);
-typedef struct { u8 pad[0x10]; u8 x10; } MegabotAnimSequence;
-typedef struct { u8 pad[0x48]; MegabotAnimSequence *x48[1]; } MegabotAnimClass;
-typedef struct { u8 pad[0x24]; MegabotAnimClass *x24; u8 pad28[0x41 - 0x28]; u8 x41; u8 x42; u8 x43; } MegabotAnimMoby;
-typedef struct { u8 pad[0x260]; MegabotAnimMoby *x260; } MegabotAnimPvars;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ u8 unk_10;
+} MegabotAnimSequence;
+typedef struct {
+    /* 0x00 */ u8 pad[0x48];
+    /* 0x48 */ MegabotAnimSequence *unk_48[1];
+} MegabotAnimClass;
+typedef struct {
+    /* 0x000 */ u8 pad[0x260];
+    /* 0x260 */ struct Moby *part;
+} MegabotAnimPvars;
 /* Brings the moby into step with its part moby: when their animation sequences differ, blends
    the moby into the part's sequence, starting at the part's current frame plus a tenth of the
    blend length, wrapped to the sequence's frame count. */
-void megabot_sync_anim_to_part(MegabotAnimMoby *moby, MegabotAnimPvars *pvars, s32 blend_frames) {
-    MegabotAnimMoby *part = pvars->x260;
-    s32 sequence = part->x43;
-    if (moby->x43 != sequence) {
-        ((void (*)(MegabotAnimMoby *, s32, s32, s32))moby_anim_blend)(moby, sequence, (part->x41 + blend_frames / 10) % moby->x24->x48[sequence]->x10, blend_frames);
+void megabot_sync_anim_to_part(struct Moby *moby, MegabotAnimPvars *pvars, s32 blend_frames) {
+    struct Moby *part = pvars->part;
+    s32 sequence = part->cur_seq;
+    if (moby->cur_seq != sequence) {
+        ((void (*)(struct Moby *, s32, s32, s32))moby_anim_blend)(moby, sequence, (part->cur_key + blend_frames / 10) % ((MegabotAnimClass *)moby->pclass)->unk_48[sequence]->unk_10, blend_frames);
     }
 }
 /* localdecomp:end func_L06_00351A08 */
 
 /* localdecomp:start func_L06_00351A68 */
-extern void moby_anim_blend(u8 *, s32, s32, s32);
 /* Changes the walking animation of the moby and its part while keeping the phase of the step:
    from sequence 5, 0x14 or 0x15 the new sequence starts at the matching point of its cycle. From
    any other sequence it blends from frame 0. */
-void megabot_change_walk_anim(u8 *moby, u8 *pvars, s32 sequence) {
+void megabot_change_walk_anim(struct Moby *moby, struct MegabotVars *pvars, s32 sequence) {
     f32 phase;
     s32 frame;
 
-    if (moby[0x43] == sequence) {
+    if (moby->cur_seq == sequence) {
         return;
     }
-    if (moby[0x43] == 5) {
-        phase = moby[0x41] / 40.0f;
-    } else if (moby[0x43] == 0x15) {
-        phase = moby[0x41] / 50.0f;
-    } else if (moby[0x43] == 0x14) {
-        phase = moby[0x41] / 50.0f;
+    if (moby->cur_seq == 5) {
+        phase = moby->cur_key / 40.0f;
+    } else if (moby->cur_seq == 0x15) {
+        phase = moby->cur_key / 50.0f;
+    } else if (moby->cur_seq == 0x14) {
+        phase = moby->cur_key / 50.0f;
     } else {
         moby_anim_blend(moby, sequence, 0, 10);
-        moby_anim_blend(*(u8 **)(pvars + 0x260), sequence, 0, 10);
+        moby_anim_blend(pvars->part, sequence, 0, 10);
         return;
     }
     if (sequence == 5) {
-        frame = ((s32)(phase * 40.0f) + 1) % (*(u8 **)(*(u8 **)(moby + 0x24) + 0x5C))[0x10];
+        frame = ((s32)(phase * 40.0f) + 1) % (*(u8 **)&moby->pclass->sequences[5])[0x10];
     } else if (sequence == 0x15) {
-        frame = ((s32)(phase * 50.0f) + 1) % (*(u8 **)(*(u8 **)(moby + 0x24) + 0x9C))[0x10];
+        frame = ((s32)(phase * 50.0f) + 1) % (*(u8 **)&moby->pclass->sequences[21])[0x10];
     } else {
-        frame = ((s32)(phase * 50.0f) + 1) % (*(u8 **)(*(u8 **)(moby + 0x24) + 0x98))[0x10];
+        frame = ((s32)(phase * 50.0f) + 1) % (*(u8 **)&moby->pclass->sequences[20])[0x10];
     }
     moby_anim_blend(moby, sequence, frame, 10);
-    moby_anim_blend(*(u8 **)(pvars + 0x260), sequence, frame, 10);
+    moby_anim_blend(pvars->part, sequence, frame, 10);
 }
 /* localdecomp:end func_L06_00351A68 */
 
 /* localdecomp:start func_L06_00351BB8 */
 extern s32 coll_hit_moby[];
-extern void moby_point_position(u8 *a, s32 b, f32 *out);
-extern s32 coll_line(void *a, void *b, s32 c, u8 *d, s32 e);
+extern void moby_point_position(void *a, s32 b, f32 *out);
+extern s32 coll_line(void *a, void *b, s32 c, struct Moby *d, s32 e);
 
 /* Line-of-sight test from part joint 4 to the target position (pvars +0x220). Returns 0 with no
    target; returns 1 when coll_line reports nothing, otherwise 1 only if the moby it hit is the
    current target (pvars +0x230). */
-s32 megabot_can_see_target(u8 *moby, u8 *pvars) {
+s32 megabot_can_see_target(struct Moby *moby, struct MegabotVars3 *pvars) {
     f32 joint_pos[4];
     s32 hit_moby;
-    if (*(s16 *)(pvars + 0x23C) != 0) {
-        moby_point_position(*(u8 **)(pvars + 0x260), 4, joint_pos);
-        if (coll_line(joint_pos, pvars + 0x220, 0, moby, 0) == 0) {
+    if (pvars->unk_23C != 0) {
+        moby_point_position(pvars->part, 4, joint_pos);
+        if (coll_line(joint_pos, &pvars->unk_220, 0, moby, 0) == 0) {
             return 1;
         }
         hit_moby = coll_hit_moby[0];
         if (hit_moby == 0) {
             return 0;
         }
-        return hit_moby == *(s32 *)(pvars + 0x230);
+        return hit_moby == pvars->unk_230;
     }
     return 0;
 }
@@ -153,15 +151,15 @@ s32 megabot_can_see_target(u8 *moby, u8 *pvars) {
 extern void moby_colour_pulse_update(void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
+extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void copy_memory_aligned(void *, void *, s32);
-extern void megabot_destroy(u8 *, u8 *);
-extern void moby_set_state(u8 *, s32, s32);
+extern void megabot_destroy(struct Moby *, struct Megabot3Vars *);
+extern void moby_set_state(struct Moby *, s32, s32);
 extern s32 enemy_infection_update(void *, void *, s32);
 extern void enemy_roster_add(void *, s32);
 extern s32 enemy_find_target(void *, s32, f32, void *, f32, s32, s32, s32, s32, f32, s32, s32, s32);
 extern s32 timer_tick(s32 *);
-extern void megabot_tick_close_timer(u8 *, u8 *);
+extern void megabot_tick_close_timer(struct Moby *, struct MegabotVars3 *);
 extern s32 point_in_cuboid(void *, s32, s32);
 extern void joint_layer_target_scale_by_flag(void *, void *, s32, s32, f32);
 extern u8 camera_transform_megabot_00351C48[];
@@ -171,49 +169,49 @@ extern s32 hero_moby[];
 /* Per-frame upkeep of the Megabot: handles incoming hits (flinching, dying), looks for a target,
    runs its timers and drives the part's joint layer. Returns 0 if the moby was destroyed, 1
    otherwise; state 0x1F only updates the color pulses. */
-s32 megabot_upkeep(u8 *moby, u8 *pvars) {
+s32 megabot_upkeep(struct Moby *moby, struct MegabotVars3 *pvars) {
     s32 hit_type;
     u8 *part;
 
-    if (moby[0x20] == 0x1F) {
-        moby_colour_pulse_update(moby, pvars + 0x160);
-        moby_colour_pulse_update(*(u8 **)(pvars + 0x260), pvars + 0x250);
+    if (moby->state == 0x1F) {
+        moby_colour_pulse_update(moby, pvars->pulse);
+        moby_colour_pulse_update(pvars->part, pvars->pulse2);
         return 1;
     }
-    if (moby[0x31] != 0) {
-        if (vec_distance_squared(camera_transform_megabot_00351C48, moby + 0x10) < 576.0f) {
+    if (moby->in_view != 0) {
+        if (vec_distance_squared(camera_transform_megabot_00351C48, &moby->position) < 576.0f) {
             moby_ground_probe(moby);
-            moby[0x6F] = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
-    part = *(u8 **)(pvars + 0x260);
+    part = (u8 *)pvars->part;
     if (part != 0 && part[0x31] != 0) {
         if (vec_distance_squared(camera_transform_megabot_00351C48, part + 0x10) < 576.0f) {
-            moby_ground_probe(*(u8 **)(pvars + 0x260));
-            (*(u8 **)(pvars + 0x260))[0x6F] = 0x16;
+            moby_ground_probe(pvars->part);
+            pvars->part->shadow_range = 0x16;
         }
     }
-    hit_type = func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0);
-    if (hit_type != 0 || *(f32 *)(pvars + 0x30) <= 0.0f) {
-        copy_memory_aligned(pvars + 0x250, pvars + 0x160, 0x10);
+    hit_type = enemy_take_hit(moby, pvars->pulse, 0, 0, 0);
+    if (hit_type != 0 || pvars->damage_record <= 0.0f) {
+        copy_memory_aligned(pvars->pulse2, pvars->pulse, 0x10);
         if (hit_type == 5) {
             megabot_destroy(moby, pvars);
             return 0;
         }
-        if (hit_type == 4 || *(f32 *)(pvars + 0x30) <= 0.0f) {
-            if (*(s32 *)(pvars + 0x350) != 0) {
+        if (hit_type == 4 || pvars->damage_record <= 0.0f) {
+            if (pvars->unk_350 != 0) {
                 megabot_destroy(moby, pvars);
                 return 0;
             }
             moby_set_state(moby, 0x1F, -1);
             return 1;
         }
-        if ((hit_type == 2 && 0.0f < *(f32 *)(pvars + 0x328)) || hit_type == 3) {
-            if ((u8)(moby[0x20] - 0xD) >= 2) {
-                if (moby[0x20] != 0x1E && moby[0x20] != 0x18 && moby[0x94] != 0x18) {
-                    if (*(s32 *)(pvars + 0x350) != 0) {
+        if ((hit_type == 2 && 0.0f < pvars->unk_328) || hit_type == 3) {
+            if ((u8)(moby->state - 0xD) >= 2) {
+                if (moby->state != 0x1E && moby->state != 0x18 && moby->prev_state != 0x18) {
+                    if (pvars->unk_350 != 0) {
                         moby_set_state(moby, 0xE, -1);
-                    } else if ((u8)(moby[0x20] - 4) < 0xB) {
+                    } else if ((u8)(moby->state - 4) < 0xB) {
                         moby_set_state(moby, 0xD, -1);
                     } else {
                         moby_set_state(moby, 0x1E, -1);
@@ -221,87 +219,86 @@ s32 megabot_upkeep(u8 *moby, u8 *pvars) {
                 }
             }
         }
-        if (moby[0x95] == 0 && moby[0x20] == 1) {
+        if (moby->behavior == 0 && moby->state == 1) {
             moby_set_state(moby, 2, -1);
         }
     }
-    if (pvars[0x3E] == 2 || pvars[0x5E] != 0) {
+    if (pvars->unk_3E == 2 || pvars->unk_5E != 0) {
         megabot_destroy(moby, pvars);
         return 0;
     }
-    moby_colour_pulse_update(*(u8 **)(pvars + 0x260), pvars + 0x250);
-    enemy_infection_update(moby, pvars + 0x30, 0);
-    if (pvars[0x5F] != 0) {
-        if (moby[0x95] != 0) {
+    moby_colour_pulse_update(pvars->part, pvars->pulse2);
+    enemy_infection_update(moby, &pvars->damage_record, 0);
+    if (pvars->unk_5F != 0) {
+        if (moby->behavior != 0) {
             enemy_roster_add(moby, 5);
         }
-        enemy_find_target(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 3, 1.0f, 0, 0, 0);
+        enemy_find_target(moby, pvars->zone, pvars->unk_31C + pvars->unk_31C, 0, 15.0f, 0, 0, 0, 3, 1.0f, 0, 0, 0);
     } else {
-        if (moby[0x95] != 0) {
+        if (moby->behavior != 0) {
             enemy_roster_add(moby, 3);
         }
-        if (*(s32 *)(pvars + 0x398) != 0) {
-            timer_tick((s32 *)(pvars + 0x398));
-            enemy_find_target(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
+        if (pvars->timer_398 != 0) {
+            timer_tick(&pvars->timer_398);
+            enemy_find_target(moby, pvars->zone, pvars->unk_31C + pvars->unk_31C, 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
         } else {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 1, 1.0f, 0, 0, 0);
-            if (*(s16 *)(pvars + 0x23C) != 0 && *(s32 *)(pvars + 0x230) != hero_moby[0]) {
+            enemy_find_target(moby, pvars->zone, pvars->unk_31C + pvars->unk_31C, 0, 15.0f, 0, 0, 0, 1, 1.0f, 0, 0, 0);
+            if (pvars->unk_23C != 0 && pvars->unk_230 != hero_moby[0]) {
                 if (megabot_can_see_target(moby, pvars) == 0) {
-                    enemy_find_target(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
-                    *(s32 *)(pvars + 0x398) = 0x78;
+                    enemy_find_target(moby, pvars->zone, pvars->unk_31C + pvars->unk_31C, 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
+                    pvars->timer_398 = 0x78;
                 }
             }
         }
     }
-    timer_tick((s32 *)(pvars + 0x324));
-    timer_tick((s32 *)(pvars + 0x388));
+    timer_tick((s32 *)pvars->unk_324);
+    timer_tick((s32 *)pvars->unk_388);
     megabot_tick_close_timer(moby, pvars);
-    if (*(s32 *)(pvars + 0x30C) != -1) {
-        if (point_in_cuboid(hero_position, *(s32 *)(pvars + 0x30C), 0) != 0) {
-            *(s32 *)(pvars + 0x30C) = -1;
-            *(f32 *)(pvars + 0x308) = 1.0f;
+    if (pvars->cuboid_index != -1) {
+        if (point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0) {
+            pvars->cuboid_index = -1;
+            pvars->unk_308 = 1.0f;
         }
     }
-    joint_layer_target_scale_by_flag(*(u8 **)(pvars + 0x260), pvars + 0x500, 4, 1, 2.5f);
+    joint_layer_target_scale_by_flag((u8 *)pvars->part, (u8 *)pvars + 0x500, 4, 1, 2.5f);
     return 1;
 }
 /* localdecomp:end func_L06_00351C48 */
 
 /* localdecomp:start func_L06_00352110 */
-typedef struct { u8 pad[0x20]; f32 f20; u8 pad24[4]; s32 w28; s32 w2C; } MegabotCameraShake;
 extern void moby_killed(void *, s32, s32);
 extern s32 moby_play_sound(s32, s32, void *);
 extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void moby_remove(void *);
-extern MegabotCameraShake camera_transform_megabot;
+extern struct CameraTransformMegabot camera_transform_megabot;
 extern vu0_v4 zero_vector_megabot __attribute__((section(".sdata")));
 
 /* Destroys the Megabot: reports the kill, then unless pvars +0x5E is set plays two sounds,
    spawns an explosion and debris and sets up what is probably a screen shake. Removes the part
    moby and the moby. */
-void megabot_destroy(u8 *moby, u8 *pvars) {
+void megabot_destroy(struct Moby *moby, struct Megabot3Vars *pvars) {
     vu0_v4 pos;
 
     moby_killed(moby, 0, 3);
-    if (pvars[0x5E] == 0) {
+    if (pvars->unk_5E == 0) {
         moby_play_sound(0xC, 0, moby);
         moby_play_sound(0xF, 0, moby);
-        pos = *(vu0_v4 *)(*(u8 **)(pvars + 0x260) + 0x10);
+        pos = pvars->parent->position;
         pos.z += 0.5f;
         explosion_spawn(&pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.5f, 0.0f, 0.0f, 2.0f,
                           1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                           0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        camera_transform_megabot.f20 = 0.1f;
-        camera_transform_megabot.w28 = 25;
-        camera_transform_megabot.w2C = 0;
-        func_L01_00451FE0(*(u8 **)(pvars + 0x260), 0xFF, &zero_vector_megabot, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
+        camera_transform_megabot.unk_20 = 0.1f;
+        camera_transform_megabot.unk_28 = 25;
+        camera_transform_megabot.unk_2C = 0;
+        crate_debris_spawn(pvars->parent, 0xFF, &zero_vector_megabot, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
                           -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        func_L01_00451FE0(moby, 0x3F, &zero_vector_megabot, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
+        crate_debris_spawn(moby, 0x3F, &zero_vector_megabot, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
                           -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
     }
-    moby_remove(*(u8 **)(pvars + 0x260));
+    moby_remove(pvars->parent);
     moby_remove(moby);
 }
 /* localdecomp:end func_L06_00352110 */
@@ -311,112 +308,108 @@ extern s32 rand_int(s32, s32);
 
 /* Starts a new gun volley: picks an even random number of shots (twice rand_int(4, 6)) and
    clears the record of which side fired last. */
-void megabot_start_gun_volley(void *moby, u8 *pvars) {
+void megabot_start_gun_volley(struct Moby *moby, struct MegabotStartGunVolleyVars *pvars) {
     s32 shots;
-    *(s32 *)(pvars + 896) = -1;
+    pvars->unk_380 = -1;
     shots = rand_int(4, 6) * 2;
-    *(s32 *)(pvars + 860) = shots;
-    *(s32 *)(pvars + 908) = shots;
+    pvars->shots_35C = shots;
+    pvars->shots_38C = shots;
 }
 /* localdecomp:end func_L06_00352370 */
 
 /* localdecomp:start func_L06_003523B0 */
-extern s32 rand_int(s32, s32);
 /* Sets the gun cooldown to a random 90 to 120 frames. */
-void megabot_set_gun_cooldown(s32 moby, char *pvars) {
-    *(s32 *)(pvars + 904) = rand_int(90, 120);
+void megabot_set_gun_cooldown(s32 moby, struct MegabotSetGunCooldownVars *pvars) {
+    pvars->unk_388 = rand_int(90, 120);
 }
 /* localdecomp:end func_L06_003523B0 */
 
 /* localdecomp:start func_L06_003523E0 */
 /* Sets the gun cooldown to 20 frames. */
-void megabot_set_gun_cooldown_short(s32 moby, void *pvars) {
-    *(s32 *)((u8 *)pvars + 0x388) = 0x14;
+void megabot_set_gun_cooldown_short(s32 moby, struct Megabot5Vars *pvars) {
+    pvars->unk_388 = 0x14;
 }
 /* localdecomp:end func_L06_003523E0 */
 
 /* localdecomp:start func_L06_003523F0 */
 /* Returns 1 when the gun cooldown (pvars +0x388) has run out and no shots are left in the
    volley. */
-s32 megabot_gun_ready(s32 moby, u8 *pvars) {
+s32 megabot_gun_ready(s32 moby, struct MegabotGunVars *pvars) {
     s32 ready = 0;
-    if (*(s32 *)(pvars + 904) <= 0) {
-        ready = *(s32 *)(pvars + 860) < 1;
+    if (pvars->unk_388 <= 0) {
+        ready = pvars->unk_35C < 1;
     }
     return ready;
 }
 /* localdecomp:end func_L06_003523F0 */
 
 /* localdecomp:start func_L06_00352410 */
-extern void megabot_cannon_muzzle(u8 *, u8 *, s32, void *, void *, void *);
+extern void megabot_cannon_muzzle(struct Moby *, u8 *, s32, void *, void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern f32 vec_length_xy(void *);
 extern f32 fast_atan2(f32, f32);
-extern void megabot_spawn_shot(u8 *, void *, void *, s32, f32, f32);
+extern void megabot_spawn_shot(struct Moby *, void *, void *, s32, f32, f32);
 extern void particle_spawn_sparkle(void *, s32, u32, s32, s32, void *, s32, f32, f32, f32);
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00352410;
-/* Fires one energy shot from the gun on side a2: takes the muzzle position and direction from
-   the part, launches the projectile with the pvars damage (+0x37C) and adds a sparkle at the
-   muzzle. */
-void megabot_fire_gun(u8 *moby, u8 *pvars, s32 side) {
-    V_00352410 muzzle_pos;
-    V_00352410 muzzle_dir;
-    V_00352410 velocity;
-    V_00352410 muzzle_matrix[4];
+/*
+ * Fires one energy shot from the gun on side a2: takes the muzzle position and direction from the
+ * part, launches the projectile with the pvars damage and adds a sparkle at the muzzle.
+ */
+void megabot_fire_gun(struct Moby *moby, struct MegabotFireGunVars *pvars, s32 side) {
+    vu0_v4 muzzle_pos;
+    vu0_v4 muzzle_dir;
+    vu0_v4 velocity;
+    vu0_v4 muzzle_matrix[4];
     megabot_cannon_muzzle(moby, pvars, side, muzzle_matrix, &muzzle_pos, &muzzle_dir);
     vec_scale(&velocity, &muzzle_dir, 0.70000005f);
-    megabot_spawn_shot(moby, &muzzle_pos, &velocity, *(s32 *)(pvars + 0x37C),
-                      -fast_atan2(vec_length_xy(muzzle_matrix), muzzle_matrix[0].z), (f32)pvars[0x44]);
+    megabot_spawn_shot(moby, &muzzle_pos, &velocity, pvars->texture,
+                      -fast_atan2(vec_length_xy(muzzle_matrix), muzzle_matrix[0].z), (f32)pvars->damage);
     particle_spawn_sparkle(&muzzle_pos, 8, 0x5F007000, 0, 2, &zero_vector_megabot, 0, 4.0f, 5.0f, 0.0f);
 }
 /* localdecomp:end func_L06_00352410 */
 
 /* localdecomp:start func_L06_00352500 */
 extern s32 anim_frame_reached(void *, f32);
-extern void megabot_fire_gun(u8 *, u8 *, s32);
+extern void megabot_fire_gun(struct Moby *, struct MegabotFireGunVars *, s32);
 /* Fires the guns in time with the part's animation: side 0 at frame 9 and side 1 at frame 1, one
    shot each, counting down the volley. Returns 1 when a shot was fired. */
-s32 megabot_gun_volley_tick(u8 *moby, u8 *pvars) {
+s32 megabot_gun_volley_tick(struct Moby *moby, struct MegabotFireGunVars *pvars) {
     s32 fired = 0;
-    if (anim_frame_reached(*(void **)(pvars + 0x260), 9.0f) && *(s32 *)(pvars + 0x380) != 0) {
-        if (*(s32 *)(pvars + 0x35C) > 0) {
+    if (anim_frame_reached(pvars->moby, 9.0f) && pvars->unk_380 != 0) {
+        if (pvars->timer > 0) {
             megabot_fire_gun(moby, pvars, 0);
-            *(s32 *)(pvars + 0x380) = 0;
+            pvars->unk_380 = 0;
             fired = 1;
         }
-        *(s32 *)(pvars + 0x35C) -= 1;
-    } else if (anim_frame_reached(*(void **)(pvars + 0x260), 1.0f) && *(s32 *)(pvars + 0x380) != 1) {
-        if (*(s32 *)(pvars + 0x35C) > 0) {
+        pvars->timer -= 1;
+    } else if (anim_frame_reached(pvars->moby, 1.0f) && pvars->unk_380 != 1) {
+        if (pvars->timer > 0) {
             megabot_fire_gun(moby, pvars, 1);
-            *(s32 *)(pvars + 0x380) = 1;
+            pvars->unk_380 = 1;
             fired = 1;
         }
-        *(s32 *)(pvars + 0x35C) -= 1;
+        pvars->timer -= 1;
     }
     return fired;
 }
 /* localdecomp:end func_L06_00352500 */
 
 /* localdecomp:start func_L06_003525E0 */
-extern s32 rand_int(s32, s32);
 /* Starts a new mortar volley: an even random number of shells (more when moby byte +0x94 is
    0x18) and a 20-frame delay before the first. */
-void megabot_start_mortar_volley(u8 *moby, u8 *pvars) {
-    *(s32 *)(pvars + 0x380) = -1;
-    if (moby[0x94] == 0x18) {
-        *(s32 *)(pvars + 0x35C) = rand_int(8, 10) * 2;
+void megabot_start_mortar_volley(struct Moby *moby, struct Megabot2Vars *pvars) {
+    pvars->unk_380 = -1;
+    if (moby->prev_state == 0x18) {
+        pvars->unk_35C = rand_int(8, 10) * 2;
     } else {
-        *(s32 *)(pvars + 0x35C) = rand_int(4, 4) * 2;
+        pvars->unk_35C = rand_int(4, 4) * 2;
     }
-    *(s32 *)(pvars + 0x330) = 0x14;
-    *(s32 *)(pvars + 0x38C) = *(s32 *)(pvars + 0x35C);
+    pvars->unk_330 = 0x14;
+    pvars->unk_38C = pvars->unk_35C;
 }
 /* localdecomp:end func_L06_003525E0 */
 
 /* localdecomp:start func_L06_00352648 */
 #include "vu0.h"
-extern void moby_point_position(u8 *a, s32 b, f32 *out);
-extern void vec_scale(void *, void *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern u8 *megabot_spawn_mortar_shell(u8 *a0, u8 *a1, f32 *a2, s32 a3, f32 f);
 extern void particle_spawn_jet(s32, void *, void *, void *, s32);
@@ -431,7 +424,7 @@ extern u8 megabot_jet_effect_00352648;
 /* Launches a mortar shell from one side of the part, aimed forward and up, with muzzle jets and
    dust below. When (shots left - 1) is a multiple of 4 the shell is spawned with its aim flag
    set. */
-void megabot_fire_mortar(u8 *moby, u8 *pvars, s32 side) {
+void megabot_fire_mortar(u8 *moby, struct MegabotFireMortarVars *pvars, s32 side) {
     vu0_v4 pos;
     vu0_v4 velocity;
     vu0_v4 muzzle_pos;
@@ -439,20 +432,20 @@ void megabot_fire_mortar(u8 *moby, u8 *pvars, s32 side) {
     vu0_v4 offset;
     s32 i;
 
-    moby_point_position(*(u8 **)(pvars + 0x260), megabot_mortar_joints[side], (f32 *)&pos);
+    moby_point_position(pvars->moby, megabot_mortar_joints[side], (f32 *)&pos);
     if (side == 0) {
-        vec_scale(&offset, *(u8 **)(pvars + 0x260) + 0xD0, -0.35f);
+        vec_scale(&offset, ((u8 *)pvars->moby) + 0xD0, -0.35f);
         vec_add_ab(&pos, &offset, &pos);
     } else {
-        vec_scale(&offset, *(u8 **)(pvars + 0x260) + 0xD0, 0.35f);
+        vec_scale(&offset, ((u8 *)pvars->moby) + 0xD0, 0.35f);
         vec_add_ab(&pos, &offset, &pos);
     }
     pos.z += 0.3f;
-    vec_scale(&velocity, *(u8 **)(pvars + 0x260) + 0xC0, 0.2f);
+    vec_scale(&velocity, ((u8 *)pvars->moby) + 0xC0, 0.2f);
     velocity.z = 1.0f;
     vec_set_length(&velocity, &velocity, 0.6f);
-    megabot_spawn_mortar_shell(moby, (u8 *)&pos, (f32 *)&velocity, ((*(s32 *)(pvars + 0x35C) - 1) & 3) == 0, pvars[0x45]);
-    moby_point_position(*(u8 **)(pvars + 0x260), megabot_mortar_jet_joints[side], (f32 *)&muzzle_pos);
+    megabot_spawn_mortar_shell(moby, (u8 *)&pos, (f32 *)&velocity, ((pvars->unk_35C - 1) & 3) == 0, pvars->damage);
+    moby_point_position(pvars->moby, megabot_mortar_jet_joints[side], (f32 *)&muzzle_pos);
     qzero(&jet_velocity);
     jet_velocity.z += -0.36f;
     for (i = 3; i >= 0; i--) {
@@ -464,43 +457,38 @@ void megabot_fire_mortar(u8 *moby, u8 *pvars, s32 side) {
 /* localdecomp:end func_L06_00352648 */
 
 /* localdecomp:start func_L06_00352810 */
-typedef struct {
-    u8 pad0[148];
-    u8 unk94;
-} MegabotMortarMoby;
 
 typedef struct {
     u8 pad0[816];
-    s32 unk330;
+    s32 unk_330;
     u8 pad334[860 - 820];
-    s32 unk35C;
+    s32 timer;
     u8 pad360[896 - 864];
-    s32 unk380;
+    s32 unk_380;
 } MegabotMortarPvars;
 
-extern s32 timer_tick(s32 *);
-extern void megabot_fire_mortar_00352810(MegabotMortarMoby *, MegabotMortarPvars *, s32);
+extern void megabot_fire_mortar_00352810(struct Moby *, MegabotMortarPvars *, s32);
 
 /* Runs the mortar volley: when the delay expires, fires a shell from alternate sides, then waits
    12 or 20 frames (12 when moby +0x94 is 0x18). Returns 1 on the frames a shell is fired. */
-s32 megabot_mortar_volley_tick(MegabotMortarMoby *moby, MegabotMortarPvars *pvars) {
-    if (pvars->unk35C != 0) {
-        if (timer_tick(&pvars->unk330) == 0) {
+s32 megabot_mortar_volley_tick(struct Moby *moby, MegabotMortarPvars *pvars) {
+    if (pvars->timer != 0) {
+        if (timer_tick(&pvars->unk_330) == 0) {
             return 0;
         }
-        if (pvars->unk380 == 0) {
+        if (pvars->unk_380 == 0) {
             megabot_fire_mortar_00352810(moby, pvars, 1);
-            pvars->unk380 = 1;
+            pvars->unk_380 = 1;
         } else {
             megabot_fire_mortar_00352810(moby, pvars, 0);
-            pvars->unk380 = 0;
+            pvars->unk_380 = 0;
         }
-        if (moby->unk94 == 24) {
-            pvars->unk330 = 12;
+        if (moby->prev_state == 24) {
+            pvars->unk_330 = 12;
         } else {
-            pvars->unk330 = 20;
+            pvars->unk_330 = 20;
         }
-        pvars->unk35C--;
+        pvars->timer--;
         return 1;
     }
     return 0;
@@ -508,12 +496,11 @@ s32 megabot_mortar_volley_tick(MegabotMortarMoby *moby, MegabotMortarPvars *pvar
 /* localdecomp:end func_L06_00352810 */
 
 /* localdecomp:start func_L06_003528B8 */
-extern void vec_scale(void *, void *, f32);
-extern s32 coll_sphere_push(void *, f32, s32, u8 *);
+extern s32 coll_sphere_push(void *, f32, s32, struct Moby *);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern s32 ball_damage(void *, f32, s32, void *, void *);
 extern void damage_queue(void *, void *);
-extern MegabotCollOutput coll_output_megabot;
+extern struct CollOutputMegabot coll_output_megabot;
 extern u8 *coll_touched_mobys_megabot[];
 __asm__(".extern D_L06_001DD2E8, 4");
 extern s32 megabot_foot_joints[2];
@@ -521,40 +508,40 @@ extern s32 megabot_foot_joints[2];
 /* The walk stomp: during the walking sequences (5, 0x14, 0x15), pushes the hero away from each
    of two joints and, if the hero is touched, damages what is within 0.8 units (heavier damage
    for one object class). */
-void megabot_stomp(u8 *moby, u8 *pvars) {
-    V_00352CA0 pos;
-    V_00352CA0 forward;
+void megabot_stomp(struct Moby *moby, struct MegabotVars3 *pvars) {
+    vu0_v4 pos;
+    vu0_v4 forward;
     MegabotDamage damage;
-    MegabotCollOutput *hero_contact;
+    struct CollOutputMegabot *hero_contact;
     u8 **hit;
     u8 *class_data;
     s32 foot;
     s32 hit_count;
     s32 hits_left;
 
-    if (moby[0x43] != 5 && moby[0x43] != 0x14 && moby[0x43] != 0x15) {
+    if (moby->cur_seq != 5 && moby->cur_seq != 0x14 && moby->cur_seq != 0x15) {
         return;
     }
     for (foot = 0; foot < 2; foot++) {
         moby_point_position(moby, megabot_foot_joints[foot], (f32 *)&pos);
-        vec_scale(&forward, moby + 0xC0, 0.4f);
+        vec_scale(&forward, moby->matrix, 0.4f);
         vec_add_ab(&pos, &forward, &pos);
         if (coll_sphere_push(&pos, 0.8f, 1, moby)) {
             hero_contact = &coll_output_megabot;
-            if (hero_contact->target != 0 && hero_contact->target != moby) {
-                damage_info_fill(&damage, moby, 0x10001, 5.0f, pvars + 0x110);
-                damage.h1A = *(u16 *)(moby + 0xAA);
-                damage.b18 = 0;
+            if (hero_contact->moby != 0 && hero_contact->moby != moby) {
+                damage_info_fill(&damage, moby, 0x10001, 5.0f, pvars->push);
+                damage.oclass = moby->oclass;
+                damage.unk_18 = 0;
                 hit_count = ball_damage(&pos, 0.8f, 0, moby, 0);
                 if (hit_count > 0) {
                     hit = coll_touched_mobys_megabot;
                     hits_left = hit_count;
                     do {
-                        class_data = *(u8 **)(*hit + 0x24);
+                        class_data = ((struct Moby *)*hit)->pclass;
                         if (class_data != 0 && class_data[0x46] == 0x16) {
-                            damage.f1C = 9999.9f;
+                            damage.unk_1C = 9999.9f;
                         } else {
-                            damage.f1C = 5.0f;
+                            damage.unk_1C = 5.0f;
                         }
                         damage_queue(*hit, &damage);
                         hit++;
@@ -569,53 +556,46 @@ void megabot_stomp(u8 *moby, u8 *pvars) {
 /* localdecomp:start func_L06_00352AA0 */
 #include "vu0.h"
 extern f32 raycast_down_height_front_00352AA0(void *, s32, s32, f32);
-extern s32 coll_sphere_push(void *, f32, s32, u8 *);
-extern void damage_info_fill(void *, void *, s32, f32, void *);
-extern s32 ball_damage(void *, f32, s32, void *, void *);
-extern void vec_set_length(void *, void *, f32);
-extern void damage_queue(void *, void *);
-extern MegabotCollOutput coll_output_megabot;
-extern u8 *coll_touched_mobys_megabot[];
 
 /* While the thruster flag (pvars +0x360) is set and the ground is less than 5 units below,
    pushes and damages whatever is near the ground point under the moby, knocking the hero away
    from it. */
-void megabot_thruster_wash(u8 *moby, u8 *pvars) {
-    V_00352CA0 pos;
+void megabot_thruster_wash(struct Moby *moby, struct MegabotVars *pvars) {
+    vu0_v4 pos;
     MegabotDamage damage;
-    MegabotCollOutput *hero_contact;
+    struct CollOutputMegabot *hero_contact;
     u8 *class_data;
     f32 ground_z;
     f32 height;
     s32 hit_count;
     s32 i;
 
-    if (*(s32 *)(pvars + 0x360) == 0) {
+    if (*(s32 *)pvars->unk_360 == 0) {
         return;
     }
-    ground_z = raycast_down_height_front_00352AA0(moby + 0x10, 0, 0, 0.5f);
-    height = *(f32 *)(moby + 0x18) - ground_z;
+    ground_z = raycast_down_height_front_00352AA0(&moby->position, 0, 0, 0.5f);
+    height = moby->position.z - ground_z;
     if (0.0f < height && height < 5.0f) {
-        *(u128_t *)&pos = *(u128_t *)(moby + 0x10);
+        pos = moby->position;
         pos.z = ground_z + 0.5f;
         if (coll_sphere_push(&pos, 2.0f, 1, moby)) {
             hero_contact = &coll_output_megabot;
-            if (hero_contact->target != 0 && hero_contact->target != moby) {
-                damage_info_fill(&damage, moby, 0x10001, 5.0f, pvars + 0x110);
-                damage.b18 = 5;
-                damage.h1A = *(u16 *)(moby + 0xAA);
-                vec_sub_ba(&damage.dir, hero_contact->target + 0x10, moby + 0x10);
+            if (hero_contact->moby != 0 && hero_contact->moby != moby) {
+                damage_info_fill(&damage, moby, 0x10001, 5.0f, &pvars->unk_36[218]);
+                damage.unk_18 = 5;
+                damage.oclass = moby->oclass;
+                vec_sub_ba(&damage.dir, hero_contact->moby + 0x10, &moby->position);
                 damage.dir.z = 0.0f;
                 vec_set_length(&damage.dir, &damage.dir, 3.0000002f);
                 damage.dir.w = 5627.925f;
                 damage.flags |= 1;
                 hit_count = ball_damage(&pos, 2.0f, 0, moby, 0);
                 for (i = 0; i < hit_count; i++) {
-                    class_data = *(u8 **)(coll_touched_mobys_megabot[i] + 0x24);
+                    class_data = ((struct Moby *)coll_touched_mobys_megabot[i])->pclass;
                     if (class_data != 0 && class_data[0x46] == 0x16) {
-                        damage.f1C = 9999.9f;
+                        damage.unk_1C = 9999.9f;
                     } else {
-                        damage.f1C = 5.0f;
+                        damage.unk_1C = 5.0f;
                     }
                     damage_queue(coll_touched_mobys_megabot[i], &damage);
                 }
@@ -627,31 +607,26 @@ void megabot_thruster_wash(u8 *moby, u8 *pvars) {
 
 /* localdecomp:start func_L06_00352CA0 */
 extern void vec3_lerp(void *, void *, void *, f32);
-extern s32 coll_sphere_push(void *, f32, s32, u8 *);
-extern void damage_info_fill(void *, void *, s32, f32, void *);
-extern s32 ball_damage(void *, f32, s32, void *, void *);
-extern void vec_set_length(void *, void *, f32);
-extern MegabotCollOutput coll_output_megabot;
 /* Pushes and damages around the ground point midway between the two thruster joints, knocking
    the hero away from the moby. */
-void megabot_thruster_blast(u8 *moby, u8 *pvars) {
-    V_00352CA0 left_joint;
-    V_00352CA0 right_joint;
-    V_00352CA0 mid;
-    V_00352CA0 ground_point;
+void megabot_thruster_blast(struct Moby *moby, u8 *pvars) {
+    vu0_v4 left_joint;
+    vu0_v4 right_joint;
+    vu0_v4 mid;
+    vu0_v4 ground_point;
     MegabotDamage damage;
-    MegabotCollOutput *hero_contact;
-    megabot_turret_points((s32)moby, pvars, &left_joint, &right_joint);
+    struct CollOutputMegabot *hero_contact;
+    megabot_turret_points(moby, pvars, &left_joint, &right_joint);
     vec3_lerp(&mid, &left_joint, &right_joint, 0.5f);
     ground_point = mid;
-    ground_point.z = *(f32 *)(moby + 0x18) + 0.3f;
+    ground_point.z = moby->position.z + 0.3f;
     if (coll_sphere_push(&ground_point, 3.0f, 1, moby)) {
         hero_contact = &coll_output_megabot;
-        if (hero_contact->target != 0 && hero_contact->target != moby) {
+        if (hero_contact->moby != 0 && hero_contact->moby != moby) {
             damage_info_fill(&damage, moby, 0x10001, 1.0f, pvars + 0x110);
-            damage.b18 = 2;
-            damage.h1A = *(u16 *)(moby + 0xAA);
-            vec_sub_ba(&damage.dir, hero_contact->target + 0x10, moby + 0x10);
+            damage.unk_18 = 2;
+            damage.oclass = moby->oclass;
+            vec_sub_ba(&damage.dir, hero_contact->moby + 0x10, &moby->position);
             damage.dir.z = 0.0f;
             vec_set_length(&damage.dir, &damage.dir, 4.0000005f);
             damage.dir.w = 5627.925f;
@@ -664,15 +639,21 @@ void megabot_thruster_blast(u8 *moby, u8 *pvars) {
 
 /* localdecomp:start func_L06_00352E08 */
 /* Resets the volley state: no last firing side and shot counts of -1. */
-void megabot_reset_volley(s32 moby, u8 *pvars) {
-    *(s32 *)(pvars + 0x380) = -1;
-    *(s32 *)(pvars + 0x35C) = -1;
-    *(s32 *)(pvars + 0x38C) = -1;
+void megabot_reset_volley(s32 moby, struct MegabotResetVolleyVars *pvars) {
+    pvars->unk_380 = -1;
+    pvars->unk_35C = -1;
+    pvars->unk_38C = -1;
 }
 /* localdecomp:end func_L06_00352E08 */
 
 /* localdecomp:start func_L06_00352E20 */
 #include "vu0.h"
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x358];
+    /* 0x358 */ s32 *unk_358;
+} MegabotWeaponsAndPathPvars;
+
 /* Looks up the last path marker at or before segment k. If it starts a raised stretch (value
    above 0), writes to out the point where that stretch is entered in travel direction dir (1
    forward, 0 backward) and returns 1; otherwise returns 0. */
@@ -698,7 +679,7 @@ s32 megabot_path_takeoff_point(MegabotPathMarks *pvars, s32 dir, s32 segment, vo
             }
             j = i;
             if (dir <= 0) {
-                for (segment++; segment < (*(s32 **)((u8 *)pvars + 0x358))[0]; segment++) {
+                for (segment++; segment < (((MegabotWeaponsAndPathPvars *)pvars)->unk_358)[0]; segment++) {
                     for (i = j + 1; i < pvars->marker_count; i++) {
                         if (pvars->markers[i].segment == segment) {
                             break;
@@ -709,12 +690,12 @@ s32 megabot_path_takeoff_point(MegabotPathMarks *pvars, s32 dir, s32 segment, vo
                         break;
                     }
                 }
-                if (segment == (*(s32 **)((u8 *)pvars + 0x358))[0]) {
-                    *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + segment * 4);
+                if (segment == (((MegabotWeaponsAndPathPvars *)pvars)->unk_358)[0]) {
+                    *(vu0_q *)out = *(vu0_q *)&((MegabotWeaponsAndPathPvars *)pvars)->unk_358[segment * 4];
                     return 1;
                 }
             }
-            *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + 4 + pvars->markers[j].segment * 4);
+            *(vu0_q *)out = *(vu0_q *)&((MegabotWeaponsAndPathPvars *)pvars)->unk_358[pvars->markers[j].segment * 4 + 4];
             return 1;
         }
     }
@@ -732,7 +713,7 @@ s32 megabot_path_landing_point(MegabotPathMarks *pvars, s32 dir, s32 segment, vo
     s32 j;
 
     if (marker_count == 0 || segment < pvars->markers[0].segment) {
-        *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + 4);
+        *(vu0_q *)out = *(vu0_q *)&((MegabotWeaponsAndPathPvars *)pvars)->unk_358[4];
         return 1;
     }
     for (; segment >= 0; segment--) {
@@ -754,7 +735,7 @@ s32 megabot_path_landing_point(MegabotPathMarks *pvars, s32 dir, s32 segment, vo
                 *marker_index = j;
             }
             if (dir <= 0) {
-                for (segment++; segment < (*(s32 **)((u8 *)pvars + 0x358))[0]; segment++) {
+                for (segment++; segment < (((MegabotWeaponsAndPathPvars *)pvars)->unk_358)[0]; segment++) {
                     for (i = j + 1; i < pvars->marker_count; i++) {
                         if (pvars->markers[i].segment == segment) {
                             break;
@@ -765,12 +746,12 @@ s32 megabot_path_landing_point(MegabotPathMarks *pvars, s32 dir, s32 segment, vo
                         break;
                     }
                 }
-                if (segment == (*(s32 **)((u8 *)pvars + 0x358))[0]) {
-                    *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + segment * 4);
+                if (segment == (((MegabotWeaponsAndPathPvars *)pvars)->unk_358)[0]) {
+                    *(vu0_q *)out = *(vu0_q *)&((MegabotWeaponsAndPathPvars *)pvars)->unk_358[segment * 4];
                     return 1;
                 }
             }
-            *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + 4 + pvars->markers[j].segment * 4);
+            *(vu0_q *)out = *(vu0_q *)&((MegabotWeaponsAndPathPvars *)pvars)->unk_358[pvars->markers[j].segment * 4 + 4];
             return 1;
         }
     }
@@ -781,7 +762,7 @@ s32 megabot_path_landing_point(MegabotPathMarks *pvars, s32 dir, s32 segment, vo
 /* localdecomp:start func_L06_00353160 */
 /* Returns the value of the last path marker at or before segment a1 (positive values are the
    height of a raised stretch), or 0 if there is none. */
-f32 megabot_path_marker_value(u8 *pvars, s32 segment) {
+f32 megabot_path_marker_value(struct Megabot4Vars *pvars, s32 segment) {
     MegabotPathMarks *markers = (MegabotPathMarks *)pvars;
     s32 marker_count = markers->marker_count;
     s32 k;
@@ -808,13 +789,12 @@ f32 megabot_path_marker_value(u8 *pvars, s32 segment) {
 
 /* localdecomp:start func_L06_00353208 */
 /* Sets the signed distance still to travel along the path (pvars +0x34C). */
-void megabot_set_path_distance(s32 moby, u8 *pvars, f32 distance) {
-    *(f32 *)(pvars + 844) = distance;
+void megabot_set_path_distance(s32 moby, struct MegabotSetPathDistanceVars *pvars, f32 distance) {
+    pvars->distance = distance;
 }
 /* localdecomp:end func_L06_00353208 */
 
 /* localdecomp:start func_L06_00353210 */
-extern void vec_set_length(void *, void *, f32);
 /* Writes to d a point on segment i of the path, offset from point i along the segment direction.
    The distance is a float argument passed straight through to vec_set_length; the last segment's
    direction is reused past the end. */
@@ -830,23 +810,25 @@ void path_point_along(u8 *out, s32 *path, s32 segment) {
 /* localdecomp:end func_L06_00353210 */
 
 /* localdecomp:start func_L06_003532B8 */
-extern void vec_set_length(void *, void *, f32);
-extern void vec3_lerp(void *, void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
-typedef struct { s32 count; u8 pad[0xC]; vu0_v4 points[1]; } MegabotPath;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ u8 pad[0xC];
+    /* 0x10 */ vu0_v4 points[1];
+} MegabotPath;
 /* Writes to out path point i moved sideways by d: the offset is perpendicular to the path's
    flattened direction there (averaged over both neighbors inside the path) and to the axis k. */
-void path_offset_point(void *vars_ptr, void *path_ptr, s32 point, s32 axis, f32 offset, void *out) {
-    u8 *pvars = vars_ptr;
+void path_offset_point(struct MegabotSetPathDistanceVars *vars_ptr, void *path_ptr, s32 point, s32 axis, f32 offset, void *out) {
+    struct MegabotSetPathDistanceVars *pvars = vars_ptr;
     MegabotPath *path = path_ptr;
     vu0_v4 dir_in;
     vu0_v4 dir_out;
     vu0_v4 tangent;
     vu0_v4 side;
-    if (point == 0 && *(s32 *)(pvars + 0x340) == 0) {
+    if (point == 0 && pvars->unk_340 == 0) {
         vec_sub_ab(&tangent, &path->points[1], &path->points[0]);
         tangent.z = 0.0f;
-    } else if (point == path->count - 1 && *(s32 *)(pvars + 0x340) == 0) {
+    } else if (point == path->count - 1 && pvars->unk_340 == 0) {
         vec_sub_ab(&tangent, &path->points[point], &path->points[point - 1]);
         tangent.z = 0.0f;
     } else {
@@ -865,20 +847,25 @@ void path_offset_point(void *vars_ptr, void *path_ptr, s32 point, s32 axis, f32 
 /* localdecomp:end func_L06_003532B8 */
 
 /* localdecomp:start func_L06_00353480 */
-extern void path_offset_point(void *, void *, s32, s32, f32, void *);
-extern void vec3_lerp(void *, void *, void *, f32);
-typedef struct { u8 pad[0xC]; f32 f; } __attribute__((aligned(16))) E_00353480;
-typedef struct { s32 n; u8 pad[0xC]; E_00353480 e[1]; } P_00353480;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00353480;
+extern void path_offset_point(struct MegabotSetPathDistanceVars *, void *, s32, s32, f32, void *);
+typedef struct {
+    /* 0x00 */ u8 pad[0xC];
+    /* 0x0C */ f32 f;
+} __attribute__((aligned(16))) E_00353480;
+typedef struct {
+    /* 0x00 */ s32 n;
+    /* 0x04 */ u8 pad[0xC];
+    /* 0x10 */ E_00353480 e[1];
+} P_00353480;
 /* Writes to out the position t units along segment i of the path, shifted sideways by d,
    interpolating between the offset points at both ends of the segment. */
-void path_offset_position(u8 *pvars, P_00353480 *path, s32 segment, f32 t, f32 offset, s32 axis, void *out) {
-    V_00353480 from_point;
-    V_00353480 to_point;
+void path_offset_position(struct MegabotSetPathDistanceVars *pvars, P_00353480 *path, s32 segment, f32 t, f32 offset, s32 axis, void *out) {
+    vu0_v4 from_point;
+    vu0_v4 to_point;
     s32 from_index;
     s32 to_index;
     if (segment == path->n - 1) {
-        if (*(s32 *)(pvars + 0x340) != 0) {
+        if (pvars->unk_340 != 0) {
             from_index = segment;
             to_index = (segment + 1) % path->n;
         } else if (0.0001f < t) {
@@ -906,20 +893,19 @@ void path_offset_position(u8 *pvars, P_00353480 *path, s32 segment, f32 t, f32 o
 
 /* localdecomp:start func_L06_00353610 */
 #include "vu0.h"
-extern void vec3_cross(void *, void *, void *);
 /* Writes to out the cross product of segment i's flattened direction and the flattened vector
    from a3 to a4, probably to tell which side of the path a4 is on. */
-void path_segment_side_cross(u8 *pvars, u32 path, s32 segment, void *from, void *to, void *out) {
+void path_segment_side_cross(struct MegabotSetPathDistanceVars *pvars, u32 path, s32 segment, void *from, void *to, void *out) {
     vu0_v4 seg_start;
     vu0_v4 seg_end;
     vu0_v4 seg_dir;
     vu0_v4 to_vec;
     s32 n = *(s32 *)path;
-    if (segment < n - 1 || *(s32 *)(pvars + 0x340) != 0) {
-        seg_start = *(vu0_v4 *)(path + segment * 16 + 0x10);
-        seg_end = *(vu0_v4 *)(path + ((segment + 1) % n) * 16 + 0x10);
+    if (segment < n - 1 || pvars->unk_340 != 0) {
+        seg_start = ((vu0_v4 *)path)[segment + 1];
+        seg_end = ((vu0_v4 *)path)[(segment + 1) % n + 1];
     } else {
-        seg_start = *(vu0_v4 *)(path + segment * 16); seg_end = *(vu0_v4 *)(path + segment * 16 + 0x10);
+        seg_start = ((vu0_v4 *)path)[segment]; seg_end = ((vu0_v4 *)path)[segment + 1];
     }
     vec_sub_ba(&seg_dir, &seg_end, &seg_start);
     seg_dir.z = 0.0f;
@@ -933,8 +919,11 @@ void path_segment_side_cross(u8 *pvars, u32 path, s32 segment, void *from, void 
 extern f32 vec_length(void *);
 extern f32 vec_distance_xy(void *, void *);
 extern s32 segment_clip_vertical_cylinder(void *, void *, void *, void *, void *, void *, void *, f32);
-extern void path_offset_point(void *, void *, s32, s32, f32, void *);
-typedef struct { s32 n; u8 pad[0xC]; vu0_v4 e[1]; } P_003536C0;
+typedef struct {
+    /* 0x00 */ s32 segments_left;
+    /* 0x04 */ u8 pad[0xC];
+    /* 0x10 */ vu0_v4 e[1];
+} P_003536C0;
 typedef struct {
     u8 *pvars;
     s32 segment;
@@ -971,7 +960,7 @@ s32 path_circle_crossings(PathCircleQuery *query, PathCircleCrossing *entry, Pat
     s32 i;
 
     flags = 0;
-    path = *(P_003536C0 **)(query->pvars + 0x358);
+    path = ((struct MegabotSetPathDistanceVars *)query->pvars)->path;
     if (vec_distance_xy(query->center, query->start) > query->offset + query->radius) {
         entry->pos = *query->start;
         entry->segment = query->segment;
@@ -982,10 +971,10 @@ s32 path_circle_crossings(PathCircleQuery *query, PathCircleCrossing *entry, Pat
         exit->dist = entry->dist;
         return 0;
     }
-    if (*(s32 *)(query->pvars + 0x340) != 0) {
-        segments_left = path->n;
+    if (((struct MegabotSetPathDistanceVars *)query->pvars)->unk_340 != 0) {
+        segments_left = path->segments_left;
     } else {
-        segments_left = path->n - query->segment - 1;
+        segments_left = path->segments_left - query->segment - 1;
     }
     for (i = query->segment; segments_left != 0; segments_left--) {
         if (0.0f < query->offset) {
@@ -1011,11 +1000,11 @@ s32 path_circle_crossings(PathCircleQuery *query, PathCircleCrossing *entry, Pat
                 break;
             }
         }
-        i = (i + 1) % path->n;
+        i = (i + 1) % path->segments_left;
     }
     if ((flags ^ 1) & 1) {
-        if (*(s32 *)(query->pvars + 0x340) != 0) {
-            segments_left = path->n;
+        if (((struct MegabotSetPathDistanceVars *)query->pvars)->unk_340 != 0) {
+            segments_left = path->segments_left;
         } else {
             segments_left = query->segment;
         }
@@ -1035,7 +1024,7 @@ s32 path_circle_crossings(PathCircleQuery *query, PathCircleCrossing *entry, Pat
                 entry->dist = path->e[i].w * t1;
                 break;
             }
-            i = (i + path->n - 1) % path->n;
+            i = (i + path->segments_left - 1) % path->segments_left;
         }
     }
     return flags;
@@ -1043,7 +1032,6 @@ s32 path_circle_crossings(PathCircleQuery *query, PathCircleCrossing *entry, Pat
 /* localdecomp:end func_L06_003536C0 */
 
 /* localdecomp:start func_L06_00353AC8 */
-extern f32 vec_length(void *);
 /* Keeps point a0 between lo and hi units from a1 (with a 0.01 margin), moving it along the line
    between them. Returns 1 if it was moved. */
 s32 vec_clamp_distance(void *point, void *center, f32 min_dist, f32 max_dist) {
@@ -1065,20 +1053,24 @@ s32 vec_clamp_distance(void *point, void *center, f32 min_dist, f32 max_dist) {
 
 /* localdecomp:start func_L06_00353B90 */
 extern void path_point_along(u8 *, s32 *, s32);
-extern f32 vec_distance_xy(void *, void *);
 extern void path_offset_position_00353B90(void *, void *, s32, f32, f32, s32, void *);
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00353B90;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u8 *unk_04;
+} MegabotWeaponsAndPathQuery;
+
 /* Keeps a destination within the path's maximum side offset (pvars +0x304) and inside the path's
    ends. When it has to change it, rewrites the position a1 and returns 1. */
 s32 path_destination_clamp(u8 **query, void *pos, s32 *segment, f32 *segment_dist) {
-    V_00353B90 path_pos;
-    s32 *path = *(s32 **)(*(u8 **)(*query + 4) + 0x358);
+    vu0_v4 path_pos;
+    s32 *path = ((struct PathDestinationClampRecord *)((MegabotWeaponsAndPathQuery *)(*query))->unk_04)->path;
     f32 side_dist;
     f32 max_side;
     s32 changed;
     ((void (*)(void *, void *, s32, f32))path_point_along)(&path_pos, path, *segment, *segment_dist);
     side_dist = vec_distance_xy(pos, &path_pos);
-    max_side = *(f32 *)(*(u8 **)(*query + 4) + 0x304);
+    max_side = ((struct PathDestinationClampRecord *)((MegabotWeaponsAndPathQuery *)(*query))->unk_04)->max_side;
     changed = 0;
     if (max_side < side_dist) {
         side_dist = max_side;
@@ -1092,7 +1084,7 @@ s32 path_destination_clamp(u8 **query, void *pos, s32 *segment, f32 *segment_dis
         changed = 1;
     }
     if (changed) {
-        path_offset_position_00353B90(*(void **)(*query + 4), path, *segment, *segment_dist, side_dist, *(s32 *)(query + 5), pos);
+        path_offset_position_00353B90((((MegabotWeaponsAndPathQuery *)(*query))->unk_04), path, *segment, *segment_dist, side_dist, *(s32 *)&query[5], pos);
         return 1;
     }
     return 0;
@@ -1109,17 +1101,40 @@ extern void path_locate(void *, void *, void *, void *);
 extern s32 spline_advance(void *, void *, void *, void *, s32, f32);
 extern f32 path_segment_distance_00353CB8(void *, s32, s32, f32, f32);
 extern f32 rand_range(f32, f32);
-typedef struct { u8 pad[0x10]; s32 k; f32 t; } K_00353CB8;
-typedef struct { u8 pad[0x340]; s32 n340; u8 pad344[0x358 - 0x344]; void *path; u8 pad35C[0x390 - 0x35C]; s32 f390; } Y_00353CB8;
-typedef struct { u8 pad[4]; Y_00353CB8 *y; void *pos; u8 pad0C[0x14 - 0xC]; f32 lo; f32 hi; f32 lim; } O_00353CB8;
-typedef struct { void *pos; s32 *k; f32 *t; } PathDestination;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 segment;
+    /* 0x14 */ f32 offset_x;
+} K_00353CB8;
+typedef struct {
+    /* 0x000 */ u8 pad[0x340];
+    /* 0x340 */ s32 wrap;
+    /* 0x344 */ u8 pad344[0x358 - 0x344];
+    /* 0x358 */ void *path;
+    /* 0x35C */ u8 pad35C[0x390 - 0x35C];
+    /* 0x390 */ s32 unk_390;
+} Y_00353CB8;
+typedef struct {
+    /* 0x00 */ u8 pad[4];
+    /* 0x04 */ Y_00353CB8 *y;
+    /* 0x08 */ void *pos;
+    /* 0x0C */ u8 pad0C[0x14 - 0xC];
+    /* 0x14 */ f32 lo;
+    /* 0x18 */ f32 hi;
+    /* 0x1C */ f32 lim;
+} O_00353CB8;
+typedef struct {
+    /* 0x00 */ void *pos;
+    /* 0x04 */ s32 *segment;
+    /* 0x08 */ f32 *offset;
+} PathDestination;
 typedef struct {
     O_00353CB8 *obj;
     PathDestination *q;
     s32 pad8;
-    f32 fC;
-    f32 f10;
-    s32 k14;
+    f32 unk_0C;
+    f32 unk_10;
+    s32 unk_14;
     K_00353CB8 *a;
     K_00353CB8 *b;
 } PathPickQuery;
@@ -1140,79 +1155,93 @@ s32 path_random_destination(PathPickQuery *query) {
     f32 d;
     f32 max_side;
 
-    k = query->a->k;
+    k = query->a->segment;
     path = query->obj->y->path;
-    if (0.0f < query->a->t) {
+    if (0.0f < query->a->offset_x) {
         k++;
     }
     if (megabot_path_takeoff_point_00353CB8(query->obj->y, -1, k, &takeoff_pos)) {
-        path_locate(path, &takeoff_pos, &query->a->k, &query->a->t);
-        spline_advance(path, query->a, &query->a->k, &query->a->t, query->obj->y->n340, 0.1f);
-    } else if (0.0f < query->a->t) {
-        k = query->a->k;
+        path_locate(path, &takeoff_pos, &query->a->segment, &query->a->offset_x);
+        spline_advance(path, query->a, &query->a->segment, &query->a->offset_x, query->obj->y->wrap, 0.1f);
+    } else if (0.0f < query->a->offset_x) {
+        k = query->a->segment;
         if (megabot_path_takeoff_point_00353CB8(query->obj->y, -1, k, &takeoff_pos)) {
             path_locate(path, &takeoff_pos, &clip_segment, &clip_dist);
-            if (clip_segment != k || !(clip_dist < query->a->t)) {
-                query->a->k = clip_segment;
-                query->a->t = clip_dist;
-                spline_advance(path, query->a, &query->a->k, &query->a->t, query->obj->y->n340, 0.1f);
+            if (clip_segment != k || !(clip_dist < query->a->offset_x)) {
+                query->a->segment = clip_segment;
+                query->a->offset_x = clip_dist;
+                spline_advance(path, query->a, &query->a->segment, &query->a->offset_x, query->obj->y->wrap, 0.1f);
             }
         }
     }
-    k = query->b->k;
+    k = query->b->segment;
     if (megabot_path_takeoff_point_00353CB8(query->obj->y, 1, k, &takeoff_pos)) {
-        path_locate(path, &takeoff_pos, &query->b->k, &query->b->t);
-        spline_advance(path, query->b, &query->b->k, &query->b->t, query->obj->y->n340, -0.1f);
-    } else if (0.0f < query->b->t) {
-        k = query->b->k + 1;
+        path_locate(path, &takeoff_pos, &query->b->segment, &query->b->offset_x);
+        spline_advance(path, query->b, &query->b->segment, &query->b->offset_x, query->obj->y->wrap, -0.1f);
+    } else if (0.0f < query->b->offset_x) {
+        k = query->b->segment + 1;
         if (megabot_path_takeoff_point_00353CB8(query->obj->y, 1, k, &takeoff_pos)) {
             path_locate(path, &takeoff_pos, &clip_segment, &clip_dist);
-            if (clip_segment != k || !(query->b->t < clip_dist)) {
-                query->b->k = clip_segment;
-                query->b->t = clip_dist;
-                spline_advance(path, query->b, &query->b->k, &query->b->t, query->obj->y->n340, -0.1f);
+            if (clip_segment != k || !(query->b->offset_x < clip_dist)) {
+                query->b->segment = clip_segment;
+                query->b->offset_x = clip_dist;
+                spline_advance(path, query->b, &query->b->segment, &query->b->offset_x, query->obj->y->wrap, -0.1f);
             }
         }
     }
-    if (path_segment_distance_00353CB8(path, query->a->k, query->b->k, query->a->t, query->b->t) < 0.0f) {
+    if (path_segment_distance_00353CB8(path, query->a->segment, query->b->segment, query->a->offset_x, query->b->offset_x) < 0.0f) {
         return 0;
     }
-    d = rand_range(0.0f, path_segment_distance_00353CB8(path, query->a->k, query->b->k, query->a->t, query->b->t));
-    pick_segment = query->a->k;
-    pick_dist = query->a->t;
-    spline_advance(path, &out, &pick_segment, &pick_dist, query->obj->y->n340, d);
-    d = rand_range(query->fC, query->f10);
+    d = rand_range(0.0f, path_segment_distance_00353CB8(path, query->a->segment, query->b->segment, query->a->offset_x, query->b->offset_x));
+    pick_segment = query->a->segment;
+    pick_dist = query->a->offset_x;
+    spline_advance(path, &out, &pick_segment, &pick_dist, query->obj->y->wrap, d);
+    d = rand_range(query->unk_0C, query->unk_10);
     max_side = query->obj->lim;
     if (max_side < d) {
         d = max_side;
     } else if (d < -max_side) {
         d = -max_side;
     }
-    path_offset_position_00353CB8(query->obj->y, path, pick_segment, pick_dist, d, query->k14, query->q->pos);
-    *query->q->k = pick_segment;
-    *query->q->t = pick_dist;
-    if (query->obj->y->f390 == 0) {
+    path_offset_position_00353CB8(query->obj->y, path, pick_segment, pick_dist, d, query->unk_14, query->q->pos);
+    *query->q->segment = pick_segment;
+    *query->q->offset = pick_dist;
+    if (query->obj->y->unk_390 == 0) {
         for (i = 3; i > 0; i--) {
             if (!vec_clamp_distance_00353CB8(query->q->pos, query->obj->pos, query->obj->lo, query->obj->hi)) {
                 break;
             }
-            path_locate(path, query->q->pos, query->q->k, query->q->t);
-            if (!path_destination_clamp_00353CB8((u8 **)query, query->q->pos, query->q->k, query->q->t)) {
+            path_locate(path, query->q->pos, query->q->segment, query->q->offset);
+            if (!path_destination_clamp_00353CB8((u8 **)query, query->q->pos, query->q->segment, query->q->offset)) {
                 break;
             }
         }
     }
-    return !megabot_path_takeoff_point_00353CB8(query->obj->y, -1, *query->q->k, &takeoff_pos);
+    return !megabot_path_takeoff_point_00353CB8(query->obj->y, -1, *query->q->segment, &takeoff_pos);
 }
 /* localdecomp:end func_L06_00353CB8 */
 /* localdecomp:end func_L06_00353CB8 */
 
 /* localdecomp:start func_L06_00354118 */
-extern void vec_set_length(void *, void *, f32);
 extern f32 vec_distance(void *, void *);
-typedef struct { u8 pad[0x358]; u8 *pts; } M_00354118;
-typedef struct { u8 pad[4]; M_00354118 *m; vu0_v4 *to; s32 idx; vu0_v4 *from; u8 pad2[8]; f32 len; } A_00354118;
-typedef struct { vu0_v4 *pos; s32 *idx; f32 *out; } B_00354118;
+typedef struct {
+    /* 0x000 */ u8 pad[0x358];
+    /* 0x358 */ u8 *pts;
+} M_00354118;
+typedef struct {
+    /* 0x00 */ u8 pad[4];
+    /* 0x04 */ M_00354118 *m;
+    /* 0x08 */ vu0_v4 *to;
+    /* 0x0C */ s32 idx;
+    /* 0x10 */ vu0_v4 *from;
+    /* 0x14 */ u8 pad2[8];
+    /* 0x1C */ f32 len;
+} A_00354118;
+typedef struct {
+    /* 0x00 */ vu0_v4 *pos;
+    /* 0x04 */ s32 *idx;
+    /* 0x08 */ f32 *out;
+} B_00354118;
 /* Fallback destination: the point a fixed distance from `from` towards `to`, with its segment
    and the distance to the next path point. */
 void path_destination_toward_target(void *query_ptr, s32 out_ptr) {
@@ -1231,22 +1260,22 @@ void path_destination_toward_target(void *query_ptr, s32 out_ptr) {
 /* localdecomp:start func_L06_003541C8 */
 typedef struct {
     u8 pad0[832];
-    s32 unk340;
+    s32 unk_340;
     u8 pad344[856 - 836];
-    s32 *unk358;
+    s32 *unk_358;
 } O3534C8;
 
 typedef struct {
-    s32 unk0;
-    O3534C8 *unk4;
-    s32 unk8;
-    s32 unkC;
+    s32 unk_00;
+    O3534C8 *unk_04;
+    s32 unk_08;
+    s32 unk_0C;
 } S3534C8;
 
 typedef struct {
     u8 pad0[16];
-    s32 unk10;
-    f32 unk14;
+    s32 unk_10;
+    f32 start_dist;
 } T3534C8;
 
 extern void path_destination_toward_target(void *, s32);
@@ -1259,23 +1288,23 @@ s32 path_bounds_complete(s32 flags, f32 start_dist, S3534C8 *query, s32 result, 
         path_destination_toward_target(query, result);
         return 0;
     }
-    if (query->unk4->unk340 != 0) {
+    if (query->unk_04->unk_340 != 0) {
         if ((flags ^ 1) & 1) {
-            lower->unk10 = query->unkC;
-            lower->unk14 = start_dist;
+            lower->unk_10 = query->unk_0C;
+            lower->start_dist = start_dist;
         }
         if (!(flags & 2)) {
-            upper->unk10 = query->unkC;
-            upper->unk14 = start_dist;
+            upper->unk_10 = query->unk_0C;
+            upper->start_dist = start_dist;
         }
     } else {
         if ((flags ^ 1) & 1) {
-            lower->unk10 = 0;
-            lower->unk14 = 0.0f;
+            lower->unk_10 = 0;
+            lower->start_dist = 0.0f;
         }
         if (!(flags & 2)) {
-            upper->unk10 = query->unk4->unk358[0] - 1;
-            upper->unk14 = 0.0f;
+            upper->unk_10 = query->unk_04->unk_358[0] - 1;
+            upper->start_dist = 0.0f;
         }
     }
     return 1;
@@ -1286,12 +1315,12 @@ s32 path_bounds_complete(s32 flags, f32 start_dist, S3534C8 *query, s32 result, 
 extern void path_destination_toward_target_00354270(void *, s32);
 typedef struct {
     u8 pad[0x344];
-    s32 k344;
-    f32 t348;
+    s32 unk_344;
+    f32 unk_348;
     u8 pad34C[0x358 - 0x34C];
     MegabotPath *pts;
     u8 pad35C[0x390 - 0x35C];
-    s32 f390;
+    s32 unk_390;
 } MegabotDestinationPvars;
 typedef struct {
     u8 pad[4];
@@ -1306,7 +1335,7 @@ typedef struct {
 typedef struct {
     vu0_v4 pos;
     s32 k;
-    f32 t;
+    f32 start_dist;
 } PathBound;
 typedef struct {
     MegabotDestinationPvars *m;
@@ -1321,20 +1350,17 @@ typedef struct {
     MegabotDestinationQuery *a;
     s32 b;
     f32 dist;
-    f32 fC;
-    f32 f10;
+    f32 unk_0C;
+    f32 unk_10;
     vu0_v4 *mid;
-    PathBound *k0;
-    PathBound *k1;
+    PathBound *lower;
+    PathBound *upper;
 } S_00354270;
-extern f32 vec_length(void *);
-extern f32 vec_distance(void *, void *);
 extern f32 path_segment_distance_00354270(void *, s32, s32, f32, f32);
 extern void path_segment_side_cross_00354270(void *, void *, s32, void *, void *, void *);
 extern s32 path_circle_crossings_00354270(void *, void *, void *);
 extern s32 megabot_path_takeoff_point_00354270(void *, s32, s32, void *);
 extern f32 dist2_xy(void *, void *);
-extern void copy_memory_aligned(void *, void *, s32);
 extern void copy_qwords(void *, void *, s32);
 extern s32 path_bounds_complete_00354270(s32, f32, S3534C8 *, s32, T3534C8 *, T3534C8 *);
 extern s32 path_random_destination_00354270(PathPickQuery *);
@@ -1363,7 +1389,7 @@ s32 megabot_choose_path_destination(MegabotDestinationQuery *query, s32 result) 
     vec_sub_ab(&start_offset, query->from, &path->points[query->idx]);
     start_dist = vec_length(&start_offset);
     target_dist = vec_distance(query->to, query->from);
-    travel = path_segment_distance_00354270(path, query->idx, query->m->k344, start_dist, query->m->t348);
+    travel = path_segment_distance_00354270(path, query->idx, query->m->unk_344, start_dist, query->m->unk_348);
     if (query->hi + query->lim < target_dist) {
         path_destination_toward_target_00354270(query, result);
         return -1;
@@ -1380,13 +1406,13 @@ s32 megabot_choose_path_destination(MegabotDestinationQuery *query, s32 result) 
     pick.b = result;
     pick.dist = target_dist;
     pick.mid = &mid;
-    pick.k0 = &lower;
-    pick.k1 = &upper;
-    if (query->m->f390 != 0) {
+    pick.lower = &lower;
+    pick.upper = &upper;
+    if (query->m->unk_390 != 0) {
         lower.k = 0;
-        lower.t = 0.0f;
+        lower.start_dist = 0.0f;
         upper.k = path->count - 1;
-        upper.t = 0.0f;
+        upper.start_dist = 0.0f;
         return path_random_destination_00354270((PathPickQuery *)&pick) != 0;
     } else {
         if (query->lim < target_dist && target_dist - query->lim < query->lo * 0.5f && 0.0f < target_dist - query->lo) {
@@ -1407,25 +1433,25 @@ s32 megabot_choose_path_destination(MegabotDestinationQuery *query, s32 result) 
             if (travel < 0.0f) {
                 copy_memory_aligned(&save, &upper, 0x20);
                 upper.k = query->idx;
-                upper.t = start_dist;
+                upper.start_dist = start_dist;
             } else {
                 copy_memory_aligned(&save, &lower, 0x20);
                 lower.k = query->idx;
-                lower.t = start_dist;
+                lower.start_dist = start_dist;
             }
-            pick.fC = target_dist - query->hi;
-            pick.f10 = query->lim;
+            pick.unk_0C = target_dist - query->hi;
+            pick.unk_10 = query->lim;
             if (path_random_destination_00354270((PathPickQuery *)&pick)) {
                 return 1;
             }
             if (travel < 0.0f) {
                 copy_memory_aligned(&upper, &save, 0x20);
                 lower.k = query->idx;
-                lower.t = start_dist;
+                lower.start_dist = start_dist;
             } else {
                 copy_memory_aligned(&lower, &save, 0x20);
                 upper.k = query->idx;
-                upper.t = start_dist;
+                upper.start_dist = start_dist;
             }
             if (path_random_destination_00354270((PathPickQuery *)&pick)) {
                 return 1;
@@ -1462,8 +1488,8 @@ s32 megabot_choose_path_destination(MegabotDestinationQuery *query, s32 result) 
                 copy_qwords(&lower, &upper, 0x20);
                 copy_qwords(&upper, &tmp, 0x20);
             }
-            pick.fC = -query->lim;
-            pick.f10 = query->lim;
+            pick.unk_0C = -query->lim;
+            pick.unk_10 = query->lim;
             if (path_random_destination_00354270((PathPickQuery *)&pick)) {
                 return 1;
             }
@@ -1472,8 +1498,8 @@ s32 megabot_choose_path_destination(MegabotDestinationQuery *query, s32 result) 
         if (!path_bounds_complete_00354270(flags, start_dist, (S3534C8 *)query, result, (T3534C8 *)&lower, (T3534C8 *)&upper)) {
             return 0;
         }
-        pick.fC = target_dist - query->hi;
-        pick.f10 = query->lim;
+        pick.unk_0C = target_dist - query->hi;
+        pick.unk_10 = query->lim;
         return path_random_destination_00354270((PathPickQuery *)&pick) != 0;
     }
 }
@@ -1481,8 +1507,10 @@ s32 megabot_choose_path_destination(MegabotDestinationQuery *query, s32 result) 
 
 /* localdecomp:start func_L06_00354828 */
 /* from level 04's `galactic_ranger_ground_smoke_spawn` */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00354828;
-typedef struct { u8 pad[0x5C]; u8 *p5C; } S_00354828;
+typedef struct {
+    /* 0x00 */ u8 pad[0x5C];
+    /* 0x5C */ u8 *unk_5C;
+} S_00354828;
 
 extern S_00354828 D_L06_0021E4D8;
 __asm__(".extern D_L06_0021E4D8, 16");
@@ -1496,11 +1524,11 @@ extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f3
 /* Puffs dust on the ground below a point less than 20 units up: a3 particles, fainter the higher
    the point is. The moby and pvars arguments are unused. */
 void megabot_spawn_ground_dust(u8 *a0, u8 *a1, void *pos, s32 count) {
-    V4_00354828 probe;
-    V4_00354828 ground_pos;
-    V4_00354828 velocity;
-    V4_00354828 *pp;
-    V4_00354828 *qq;
+    vu0_v4 probe;
+    vu0_v4 ground_pos;
+    vu0_v4 velocity;
+    vu0_v4 *pp;
+    vu0_v4 *qq;
     f32 height;
     f32 ratio;
     f32 ground_z;
@@ -1508,8 +1536,8 @@ void megabot_spawn_ground_dust(u8 *a0, u8 *a1, void *pos, s32 count) {
     s32 alpha;
     u8 *particle;
 
-    probe = *(V4_00354828 *)pos;
-    ground_pos = *(V4_00354828 *)pos;
+    probe = *(vu0_v4 *)pos;
+    ground_pos = *(vu0_v4 *)pos;
     ground_z = raycast_down_height_front(&probe, 0, 0, 0.5f);
     height = probe.z - ground_z;
     ground_pos.z = ground_z;
@@ -1542,7 +1570,7 @@ void megabot_spawn_ground_dust(u8 *a0, u8 *a1, void *pos, s32 count) {
                 velocity.z = z;
                 particle = particle_spawn_flame(pp, qq, 0x32, 0x303234, rand_below(3), alpha, 0, 0, 157500.0f, 315000.0f, 0.0f);
                 if (particle != 0) {
-                    particle[2] = *D_L06_0021E4D8.p5C;
+                    particle[2] = *D_L06_0021E4D8.unk_5C;
                     particle[3] = 0x48;
                 }
                 count--;
@@ -1554,16 +1582,14 @@ void megabot_spawn_ground_dust(u8 *a0, u8 *a1, void *pos, s32 count) {
 
 /* localdecomp:start func_L06_00354A40 */
 extern void megabot_turret_points(s32, u8 *, void *, void *);
-extern void particle_spawn_jet(s32, void *, void *, void *, s32);
-extern void megabot_spawn_ground_dust(u8 *, u8 *, void *, s32);
 __asm__(".extern D_L06_001DD2F8, 4");
 extern u8 megabot_jet_effect;
 
 /* Draws one frame of the thruster effect: a jet downwards from each of the two thruster joints,
    with a little dust below. */
-void megabot_thruster_effect(u8 *moby, u8 *pvars) {
-    u128_t vectors[3];
-    vectors[2] = *(u128_t *)(pvars + 0x110);
+void megabot_thruster_effect(u8 *moby, struct MegabotFireMortarVars *pvars) {
+    vu0_q vectors[3];
+    vectors[2] = *(vu0_q *)&pvars->jet_velocity;
     ((float *)&vectors[2])[2] += -0.36f;
     megabot_turret_points((s32)moby, pvars, &vectors[0], &vectors[1]);
     particle_spawn_jet(0, &vectors[0], &vectors[2], &megabot_jet_effect, 1);
@@ -1574,18 +1600,17 @@ void megabot_thruster_effect(u8 *moby, u8 *pvars) {
 /* localdecomp:end func_L06_00354A40 */
 
 /* localdecomp:start func_L06_00354B08 */
-extern void megabot_thruster_blast(u8 *, u8 *);
+extern void megabot_thruster_blast(struct Moby *, u8 *);
 extern s32 megabot_burst_effect;
 __asm__(".extern D_L06_001DD308, 4");
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00354B08;
 /* Thruster burst: the ground blast, two jets from each thruster joint and a heavy puff of dust. */
-void megabot_thruster_takeoff_burst(u8 *moby, u8 *pvars) {
-    V_00354B08 left_joint;
-    V_00354B08 right_joint;
-    V_00354B08 jet_velocity;
+void megabot_thruster_takeoff_burst(u8 *moby, struct MegabotFireMortarVars *pvars) {
+    vu0_v4 left_joint;
+    vu0_v4 right_joint;
+    vu0_v4 jet_velocity;
     megabot_thruster_blast(moby, pvars);
     megabot_turret_points((s32)moby, pvars, &left_joint, &right_joint);
-    jet_velocity = *(V_00354B08 *)(pvars + 0x110);
+    jet_velocity = pvars->jet_velocity;
     jet_velocity.z += -0.36f;
     particle_spawn_jet(0, &left_joint, &jet_velocity, &megabot_burst_effect, 1);
     particle_spawn_jet(0, &right_joint, &jet_velocity, &megabot_burst_effect, 1);
@@ -1598,18 +1623,16 @@ void megabot_thruster_takeoff_burst(u8 *moby, u8 *pvars) {
 /* localdecomp:end func_L06_00354B08 */
 
 /* localdecomp:start func_L06_00354C28 */
-extern s32 megabot_burst_effect;
 __asm__(".extern D_L06_001DD308, 4");
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00354C28;
 /* Thruster burst, identical to `megabot_thruster_takeoff_burst` but used when the moby leaves animation
    sequence 7. */
-void megabot_thruster_end_burst(u8 *moby, u8 *pvars) {
-    V_00354C28 left_joint;
-    V_00354C28 right_joint;
-    V_00354C28 jet_velocity;
+void megabot_thruster_end_burst(u8 *moby, struct MegabotFireMortarVars *pvars) {
+    vu0_v4 left_joint;
+    vu0_v4 right_joint;
+    vu0_v4 jet_velocity;
     megabot_thruster_blast(moby, pvars);
     megabot_turret_points((s32)moby, pvars, &left_joint, &right_joint);
-    jet_velocity = *(V_00354C28 *)(pvars + 0x110);
+    jet_velocity = pvars->jet_velocity;
     jet_velocity.z += -0.36f;
     particle_spawn_jet(0, &left_joint, &jet_velocity, &megabot_burst_effect, 1);
     particle_spawn_jet(0, &right_joint, &jet_velocity, &megabot_burst_effect, 1);
@@ -1622,39 +1645,39 @@ void megabot_thruster_end_burst(u8 *moby, u8 *pvars) {
 /* localdecomp:end func_L06_00354C28 */
 
 /* localdecomp:start func_L06_00354D48 */
-extern void megabot_thruster_effect(u8 *a0, u8 *a1);
-extern void megabot_thruster_end_burst(u8 *a0, u8 *a1);
-extern void megabot_thruster_takeoff_burst(u8 *a0, u8 *a1);
+extern void megabot_thruster_effect(u8 *a0, struct MegabotFireMortarVars *a1);
+extern void megabot_thruster_end_burst(u8 *a0, struct MegabotFireMortarVars *a1);
+extern void megabot_thruster_takeoff_burst(u8 *a0, struct MegabotFireMortarVars *a1);
 
 /* Runs what are probably the thruster effects from the animation: a burst on entering sequence
    7, a steady jet while in it and a second burst on leaving. Pvars +0x360 records that they are
    on. */
-void megabot_update_thrusters(u8 *moby, u8 *pvars) {
-    if (*(s32 *)(pvars + 864) != 0) {
+void megabot_update_thrusters(u8 *moby, struct MegabotFireMortarVars *pvars) {
+    if (pvars->unk_360 != 0) {
         if (moby[67] == 7) {
             megabot_thruster_effect(moby, pvars);
         } else {
             megabot_thruster_end_burst(moby, pvars);
-            *(s32 *)(pvars + 864) = 0;
+            pvars->unk_360 = 0;
         }
     } else if (moby[67] == 7) {
         megabot_thruster_takeoff_burst(moby, pvars);
-        *(s32 *)(pvars + 864) = 1;
+        pvars->unk_360 = 1;
     }
 }
 /* localdecomp:end func_L06_00354D48 */
 
 /* localdecomp:start func_L06_00354DC0 */
-extern void moby_anim_blend_with_part(u8 *a0, u8 *a1, s32 a2, s32 a3, s32 a4);
-extern s32 megabot_should_wake(u8 *a0, s32 a1);
-extern void moby_set_state(u8 *a0, s32 a1, s32 a2);
+extern void moby_anim_blend_with_part(struct Moby *a0, struct MobyAnimBlendWithPartVars *a1, s32 a2, s32 a3, s32 a4);
+extern s32 megabot_should_wake(struct Moby *a0, s32 a1);
+extern void moby_set_state(struct Moby *a0, s32 a1, s32 a2);
 /* Idle check: when the hero is in the trigger area or range, or the moby's state is 2, goes to
    state 1 substate 1 with animation 1 and returns 1. */
-s32 megabot_check_wake(u8 *moby) {
-    s32 pvars = *(s32 *)(moby + 104);
-    if (megabot_should_wake(moby, pvars) != 0 || moby[32] == 2) {
+s32 megabot_check_wake(struct Moby *moby) {
+    s32 pvars = (s32)moby->pvar;
+    if (megabot_should_wake(moby, pvars) != 0 || moby->state == 2) {
         moby_set_state(moby, 1, 1);
-        ((void (*)(u8 *moby, s32 a1, s32 a2, s32 a3, s32 t0))moby_anim_blend_with_part)(moby, pvars, 1, 0, 10);
+        ((void (*)(struct Moby *moby, s32 a1, s32 a2, s32 a3, s32 t0))moby_anim_blend_with_part)(moby, pvars, 1, 0, 10);
         return 1;
     }
     return 0;
@@ -1664,14 +1687,14 @@ s32 megabot_check_wake(u8 *moby) {
 /* localdecomp:start func_L06_00354E38 */
 /* When the animation has finished, either plays the queued sequence 0x11 (pvars +0x33C), or goes
    to state 1 with substate 3 (a distance is queued in pvars +0x338) or 5, returning 1. */
-s32 megabot_wake_anim_done(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    if (moby[0x60] & 2) {
-        if (*(s32 *)(pvars + 0x33C) != 0) {
+s32 megabot_wake_anim_done(struct Moby *moby) {
+    struct MegabotWakeAnimDoneVars *pvars = moby->pvar;
+    if (moby->anim_flags & 2) {
+        if (pvars->unk_33C != 0) {
             moby_anim_blend_with_part(moby, pvars, 0x11, 0, 10);
-            *(s32 *)(pvars + 0x33C) = 0;
+            pvars->unk_33C = 0;
         } else {
-            if (0.0f < *(f32 *)(pvars + 0x338)) {
+            if (0.0f < pvars->unk_338) {
                 moby_set_state(moby, 1, 3);
                 moby_anim_blend_with_part(moby, pvars, 2, 0, 10);
             } else {

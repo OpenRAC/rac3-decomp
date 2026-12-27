@@ -4,42 +4,13 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L07_0034AC60 */
-typedef struct { vu0_v4 pos; u8 pad10[0x10]; f32 f20; u8 pad24[4]; s32 w28; s32 w2C; u8 pad30[0x350]; vu0_v4 v380; u8 pad390[0xD0]; } MiniExplosionCamera;
-typedef struct {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    u8 pad6[2];
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    s32 w18;
-    s32 w1C;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    s32 w2C;
-    s32 w30;
-    s32 w34;
-} MiniExplosionSpawnVars;
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 pad21[0x30 - 0x21];
-    u8 b30;
-    u8 pad31;
-    s16 h32;
-    u8 pad34[0x68 - 0x34];
-    MiniExplosionSpawnVars *vars;
-    u8 pad6C[0xC0 - 0x6C];
-    vu0_v4 m[3];
-} MiniExplosionSpawnMoby;
 extern s32 current_view_index;
-extern MiniExplosionCamera annihilation_camera[];
+extern struct AnnihilationCamera annihilation_camera[];
 
 /* Spawns a small explosion (class 0xEAE) of the given size at pos and returns it, or 0. The
    counts set how many particles of each kind it throws; flash is kept only when the camera faces
@@ -60,60 +31,60 @@ void *explosion_mini_spawn(f32 size, vu0_q *pos, s32 shake_camera, s32 burst_cou
     vu0_v4 axis;
     vu0_v4 sphere;
     vu0_v4 from_camera;
-    MiniExplosionSpawnMoby *self = (MiniExplosionSpawnMoby *)moby_spawn(0xEAE, 0x80);
+    struct Moby *self = (struct Moby *)moby_spawn(0xEAE, 0x80);
     MiniExplosionSpawnVars *vars;
 
     if (self != 0) {
-        self->b30 = 0xFF;
-        self->h32 = 0xFF;
+        self->update_dist = 0xFF;
+        self->draw_dist = 0xFF;
         self->state = 0;
-        vars = self->vars;
-        *(vu0_q *)&self->pos = *pos;
-        self->pos.w = 1.0f;
-        vec_sub_ba(&to_camera, &annihilation_camera[current_view_index].pos, &self->pos);
+        vars = self->pvar;
+        *(vu0_q *)&self->position = *pos;
+        self->position.w = 1.0f;
+        vec_sub_ba(&to_camera, &annihilation_camera[current_view_index].x, &self->position);
         vec_set_length(&to_camera, &to_camera, 1.0f);
-        gravity_direction(&self->pos, &axis, 1);
-        *(vu0_q *)&self->m[0] = *(vu0_q *)&to_camera;
-        vec3_cross(&self->m[1], &self->m[0], &axis);
-        vec_set_length(&self->m[1], &self->m[1], 1.0f);
-        vec3_cross(&self->m[2], &self->m[1], &self->m[0]);
-        self->m[0].w = self->m[1].w = self->m[2].w = 0.0f;
-        vars->w20 = burst_count_a;
-        vars->w24 = burst_count_b;
-        vars->w28 = burst_count_c;
-        vars->w2C = smoke_count;
-        vars->w30 = glare_count;
-        vars->w34 = with_dome;
-        vars->h2 = vars->h0 = 50;
-        vars->f8 = size + size;
-        vars->fC = size * 4.0f;
-        vars->w1C = w1C;
-        vars->w18 = flash;
-        vars->f14 = size;
-        *(vu0_q *)&sphere = *(vu0_q *)&self->pos;
+        gravity_direction(&self->position, &axis, 1);
+        self->matrix[0] = to_camera;
+        vec3_cross(&self->matrix[1], &self->matrix[0], &axis);
+        vec_set_length(&self->matrix[1], &self->matrix[1], 1.0f);
+        vec3_cross(&self->matrix[2], &self->matrix[1], &self->matrix[0]);
+        self->matrix[0].w = self->matrix[1].w = self->matrix[2].w = 0.0f;
+        vars->burst_count_a = burst_count_a;
+        vars->burst_count_b = burst_count_b;
+        vars->burst_count_c = burst_count_c;
+        vars->smoke_count = smoke_count;
+        vars->glare_count = glare_count;
+        vars->with_dome = with_dome;
+        vars->unk_02 = vars->unk_00 = 50;
+        vars->unk_08 = size + size;
+        vars->unk_0C = size * 4.0f;
+        vars->unk_1C = w1C;
+        vars->unk_18 = flash;
+        vars->size = size;
+        sphere = self->position;
         sphere.w = size * 3.0f;
         if (sphere_frustum_classify(&sphere, 128.0f) == 1) {
-            vars->h4 = 8;
-            vars->f10 = 0.125f;
+            vars->unk_04 = 8;
+            vars->unk_10 = 0.125f;
             if (shake_camera != 0) {
                 if (vec_distance(pos, &annihilation_camera[current_view_index]) < 48.0f) {
-                    annihilation_camera[0].w28 = 0x21;
-                    annihilation_camera[0].f20 = 0.075f;
-                    annihilation_camera[0].w2C = 0;
+                    annihilation_camera[0].timer = 0x21;
+                    annihilation_camera[0].scale = 0.075f;
+                    annihilation_camera[0].state = 0;
                 }
             }
-            if (vars->w18 != 0) {
-                vec_sub_ab(&from_camera, &self->pos, &annihilation_camera[current_view_index].pos);
+            if (vars->unk_18 != 0) {
+                vec_sub_ab(&from_camera, &self->position, &annihilation_camera[current_view_index].x);
                 vec_set_length(&from_camera, &from_camera, 1.0f);
-                if (1.5707964f - fast_asin(vec3_dot(&from_camera, &annihilation_camera[current_view_index].v380)) < 0.4537856f) {
-                    vars->w18 = 1;
+                if (1.5707964f - fast_asin(vec3_dot(&from_camera, &annihilation_camera[current_view_index].direction)) < 0.4537856f) {
+                    vars->unk_18 = 1;
                 } else {
-                    vars->w18 = 0;
+                    vars->unk_18 = 0;
                 }
             }
         } else {
-            vars->h4 = 0;
-            vars->w18 = 0;
+            vars->unk_04 = 0;
+            vars->unk_18 = 0;
         }
         explosion_mini_burst(self, &axis);
     }

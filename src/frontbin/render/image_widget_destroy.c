@@ -1,27 +1,27 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/render/image_widget_destroy.h"
+#include "structs/frontbin_records.h"
+#include "structs/boot_elf_records.h"
+#include "structs/gui.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void *gui_text_construct_front();
-extern void text_widget_set_fit(void *p, f32, f32);
 extern void text_widget_set_flag(u8 *p, u8, s32);
 extern s32 text_box_widget_set_alignment(u8 *arg0, s32, s32);
 extern void *text_box_widget_construct();
 extern void text_box_widget_set_color(void *, s32);
-extern void text_box_widget_set_scroll_offset(u8 *, s32, f32, f32);
 extern void text_box_widget_set_line_spacing(void *, f32);
 extern void text_box_widget_set_font(void *, s32);
 /* --- end of declarations from other files --- */
 
+extern struct GuiTextElement *gui_text_construct_front();
+extern void text_widget_set_fit(struct GuiTextElement *p, f32, f32);
+extern void text_box_widget_set_scroll_offset(u8 *, s32, f32, f32);
+
 /* declarations of 3EE160.c's earlier functions */
-extern s32 func_0011A264(void *, s32, s32);
+extern s32 mem_set(void *, s32, s32);
 extern s32 gui_element_test_flags(void *p, s32 mask);
 extern void gui_element_get_alignment_front(void *p, s32 *a, s32 *b);
 extern s32 gui_element_is_kind_front(s32 p, s32 k);
@@ -31,7 +31,7 @@ extern void gui_element_apply_rect_stub(void *a, f32 *b);
 extern char gui_object_vtable[];
 extern s32 operator_delete();
 /* Destroys an image widget: restores the root vtable and frees it if bit 0 of f is set. */
-void image_widget_destroy(u8 *widget, s32 flags) { *(u8 **)(widget + 8) = gui_object_vtable; if (flags & 1) operator_delete(widget); }
+void image_widget_destroy(struct BarWidgetDestroyRecord *widget, s32 flags) { widget->block_8 = gui_object_vtable; if (flags & 1) operator_delete(widget); }
 /* localdecomp:end func_003EFEB8 */
 
 LINKER_REMNANT("asm/remnants", func_003EFEE8);
@@ -46,25 +46,31 @@ s32 text_widget_get_type(void) {
 /* localdecomp:start func_003EFF18 */
 extern void gui_element_init_003EFF18(void);
 extern u8 gui_text_vtable[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ u8 unk_44;
+} ImageWidgetDestroyWidget;
+
 /* Constructs a text widget over the base widget: no string or callback, gray color, font 2 and
    scale 1. Returns arg0. */
-void *gui_text_construct_front(void *widget) {
+struct GuiTextElement *gui_text_construct_front(struct GuiTextElement *widget) {
     gui_element_init_003EFF18();
-    (*(s32 **)((u8 *)widget + 8)) = gui_text_vtable;
-    (*(s32 *)((u8 *)widget + 0x50)) = 0x80808080;
-    (*(s8 *)((u8 *)widget + 0x54)) = 0x10;
-    (*(s32 *)((u8 *)widget + 0x2C)) = 0;
-    (*(s32 *)((u8 *)widget + 0x30)) = 0;
-    (*(s32 *)((u8 *)widget + 0x38)) = 0;
-    (*(s32 *)((u8 *)widget + 0x3C)) = 0;
-    (*(s32 *)((u8 *)widget + 0x40)) = 0;
-    (*(s8 *)((u8 *)widget + 0x44)) = 0;
-    (*(s32 *)((u8 *)widget + 0x48)) = 0;
-    (*(f32 *)((u8 *)widget + 0x4C)) = 1.0f;
-    (*(s32 *)((u8 *)widget + 0x34)) = 0;
-    (*(f32 *)((u8 *)widget + 0x5C)) = 1.0f;
-    (*(f32 *)((u8 *)widget + 0x60)) = 1.0f;
-    (*(s32 *)((u8 *)widget + 0x58)) = 2;
+    ((s32 *)widget->methods) = gui_text_vtable;
+    (widget->colour) = 0x80808080;
+    (widget->unk_54) = 0x10;
+    (widget->unk_2C) = 0;
+    (widget->unk_30) = 0;
+    (widget->unk_38) = 0;
+    (widget->text) = 0;
+    (widget->unk_40) = 0;
+    (widget->unk_44) = 0;
+    (widget->max_width) = 0;
+    (widget->min_scale) = 1.0f;
+    (widget->on_update) = 0;
+    (widget->scale_x) = 1.0f;
+    (widget->scale_y) = 1.0f;
+    (widget->state) = 2;
     return widget;
 }
 /* localdecomp:end func_003EFF18 */
@@ -82,38 +88,49 @@ void text_widget_set_flag(u8 *widget, u8 mask, s32 set) {
 
 /* localdecomp:start func_003EFFD0 */
 /* Returns whether any of the mask bits are set in the text widget's flag byte. */
-s32 text_widget_test_flag(void *widget, s32 mask) {
+s32 text_widget_test_flag(ImageWidgetDestroyWidget *widget, s32 mask) {
     s32 mask_byte = mask & 0xff;
-    return (*(u8 *)((u8 *)widget + 0x44) & mask_byte) != 0;
+    return (widget->unk_44 & mask_byte) != 0;
 }
 /* localdecomp:end func_003EFFD0 */
 
 /* localdecomp:start func_003EFFE8 */
 /* Sets the text widget's width limit (a screen fraction) and the smallest scale it may be shrunk
    to in order to fit it. */
-void text_widget_set_fit(void *widget, f32 max_width, f32 min_scale) {
-    *(f32 *)((u8 *)widget + 0x48) = max_width;
-    *(f32 *)((u8 *)widget + 0x4C) = min_scale;
+void text_widget_set_fit(struct GuiTextElement *widget, f32 max_width, f32 min_scale) {
+    widget->max_width = max_width;
+    widget->min_scale = min_scale;
 }
 /* localdecomp:end func_003EFFE8 */
 
 /* localdecomp:start func_003EFFF8 */
 /* Moves the text widget's position to the center of rect (left, top, right, bottom). */
-void text_widget_center_on(u8 *widget, f32 *rect) {
-    *(f32 *)(widget + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
-    *(f32 *)(widget + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
+void text_widget_center_on(struct GuiElement *widget, f32 *rect) {
+    widget->x = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    widget->y = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003EFFF8 */
 
 /* localdecomp:start func_003F0038 */
-typedef struct { u8 pad[0x20]; void (*f20)(void *, s32, f32 *, s32); } GuiTextElementVtable;
 typedef struct {
-    u8 p0[8]; GuiTextElementVtable *vt; u8 pC[0x14]; f32 f20, f24; u32 f28; u8 p2C[0x10]; s32 f3C; u8 p40[0x10]; u32 f50; u8 p54[8]; f32 f5C, f60;
+    /* 0x00 */ u8 unk_00[8];
+    /* 0x08 */ struct GuiElementMethods *vt;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ f32 shadow_dx;
+    /* 0x24 */ f32 shadow_dy;
+    /* 0x28 */ u32 shadow_color;
+    /* 0x2C */ u8 unk_2C[0x10];
+    /* 0x3C */ s32 text;
+    /* 0x40 */ u8 unk_40[0x10];
+    /* 0x50 */ u32 color;
+    /* 0x54 */ u8 unk_54[8];
+    /* 0x5C */ f32 scale_x;
+    /* 0x60 */ f32 scale_y;
 } GuiTextDrawView;
 extern f32 gui_screen_width;
 extern f32 gui_screen_height;
 extern f32 gui_font_center_offset;
-extern void font_draw_string_003F0038(unsigned long, s32, s32, s32, s32, unsigned long, f32, f32, f32, f32, f32, f32);
+extern void font_draw_string(unsigned long, s32, s32, s32, s32, unsigned long, f32, f32, f32, f32, f32, f32);
 /* Draws a text widget's string centered in its rectangle at the scale the bounds computed, with
    a drop shadow if flag 0x40 is set. Does nothing without a string. */
 void gui_text_draw_front(GuiTextDrawView *widget, s32 parent_rect) {
@@ -122,44 +139,51 @@ void gui_text_draw_front(GuiTextDrawView *widget, s32 parent_rect) {
     f32 shadow_dx, shadow_dy, zero;
     s32 has_shadow;
     unsigned long color, shadow_color; s32 text; f32 scale_x;
-    if (widget->f3C == 0) return;
+    if (widget->text == 0) return;
     zero = 0.0f; shadow_dx = 0.0f; has_shadow = 0; shadow_dy = 0.0f;
-    widget->vt->f20(widget, parent_rect, bounds, 1);
+    widget->vt->get_bounds(widget, parent_rect, bounds, 1);
     gui_element_apply_rect_stub(widget, bounds);
     center_x = bounds[0] + (bounds[2] - bounds[0]) * 0.5f;
     center_y = bounds[1] + (bounds[3] - bounds[1]) * 0.5f;
     if (gui_element_test_flags(widget, 0x40)) {
-        shadow_dx = widget->f20;
+        shadow_dx = widget->shadow_dx;
         has_shadow = 1;
-        shadow_dy = widget->f24;
+        shadow_dy = widget->shadow_dy;
     }
-    scale_y = widget->f60;
+    scale_y = widget->scale_y;
     half_line = gui_font_center_offset * scale_y;
-    shadow_color = widget->f28; text = widget->f3C; scale_x = widget->f5C; color = widget->f50;
+    shadow_color = widget->shadow_color; text = widget->text; scale_x = widget->scale_x; color = widget->color;
     if (has_shadow) {
-        font_draw_string_003F0038(color, text, -1, 1, has_shadow, shadow_color,
+        font_draw_string(color, text, -1, 1, has_shadow, shadow_color,
             (f32)(s32)(center_x * gui_screen_width), (f32)(s32)((center_y - half_line) * gui_screen_height),
             scale_x, scale_y * 1.0769231f, shadow_dx * gui_screen_width, shadow_dy * gui_screen_height);
     } else {
-        font_draw_string_003F0038(color, text, -1, 1, has_shadow, shadow_color,
+        font_draw_string(color, text, -1, 1, has_shadow, shadow_color,
             (f32)(s32)(center_x * gui_screen_width), (f32)(s32)((center_y - half_line) * gui_screen_height),
             scale_x, scale_y * 1.0769231f, zero, zero);
     }
 }
 /* localdecomp:end func_003F0038 */
 
-typedef struct {
-    void *vt0; void *vt4; s32 (**vt)(); u8 pad0[0x4]; f32 f10, f14, f18, f1C, f20, f24; u32 f28; u8 pad2[0xC]; s32 f38; s32 f3C; u32 f40; u32 f44; u8 pad3[0x4]; u32 f4C; u32 f50; u8 pad4[0x8]; f32 f5C; f32 f60;
-} O_3EAAD0;
-extern f32 gui_screen_width;
-extern f32 gui_screen_height;
-extern f32 gui_font_center_offset;
 extern void gui_element_apply_rect_stub();
-extern void font_draw_string_003EAAD0(unsigned long, s32, s32, s32, s32, unsigned long, f32, f32, f32, f32, f32, f32);
 /* localdecomp:start func_003F0210 */
-typedef struct { u8 b[16]; } GuiTextBoundsCopy;
 typedef struct {
-    u8 pad0[0x10]; f32 f10, f14, f18, f1C, f20, f24; u8 pad28[0x14]; s32 f3C; u8 pad40[8]; f32 f48, f4C; u8 pad50[8]; s32 f58; f32 f5C, f60;
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 shadow_dx;
+    /* 0x24 */ f32 shadow_dy;
+    /* 0x28 */ u8 pad28[0x14];
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ u8 pad40[8];
+    /* 0x48 */ f32 unk_48;
+    /* 0x4C */ f32 min_scale;
+    /* 0x50 */ u8 pad50[8];
+    /* 0x58 */ s32 state;
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
 } GuiTextBoundsView;
 extern f32 gui_font_line_height;
 extern f32 gui_screen_width_003F0210[];
@@ -185,7 +209,7 @@ void text_widget_get_bounds(GuiTextBoundsView *widget, f32 *parent_rect, f32 *bo
     f32 x0, y0, x1, y1, nx, ny;
     s32 align_x, align_y;
 
-    switch (widget->f58) {
+    switch (widget->state) {
     case 1:
         font_select(1);
         break;
@@ -197,8 +221,8 @@ void text_widget_get_bounds(GuiTextBoundsView *widget, f32 *parent_rect, f32 *bo
         font_select(0);
         break;
     }
-    if (widget->f3C) {
-        text_width = (f32)text_width_forward(widget->f3C, -1, 1.0f) / gui_screen_width_003F0210[0];
+    if (widget->unk_3C) {
+        text_width = (f32)text_width_forward(widget->unk_3C, -1, 1.0f) / gui_screen_width_003F0210[0];
     } else {
         text_width = 0.0f;
     }
@@ -228,30 +252,30 @@ void text_widget_get_bounds(GuiTextBoundsView *widget, f32 *parent_rect, f32 *bo
             }
         }
     }
-    widget->f5C = widget->f18;
-    widget->f60 = widget->f1C;
+    widget->unk_5C = widget->unk_18;
+    widget->unk_60 = widget->unk_1C;
     if (text_widget_test_flag(widget, 1)) {
-        if (widget->f3C) {
-            fit = font_fit_scale(widget->f3C, -1, (s32)(widget->f48 * gui_screen_width), widget->f4C);
+        if (widget->unk_3C) {
+            fit = font_fit_scale(widget->unk_3C, -1, (s32)(widget->unk_48 * gui_screen_width), widget->min_scale);
         } else {
             fit = 0.0f;
         }
-        widget->f5C *= fit;
-        widget->f60 *= fit;
+        widget->unk_5C *= fit;
+        widget->unk_60 *= fit;
     }
     if (gui_element_test_flags(widget, 0x2000)) {
         global_scale_x = 0.0f;
         global_scale_y = 0.0f;
         gui_screen_get_scale_front(&global_scale_x, &global_scale_y);
-        widget->f5C *= global_scale_x;
-        widget->f60 *= global_scale_y;
+        widget->unk_5C *= global_scale_x;
+        widget->unk_60 *= global_scale_y;
     }
-    half_width = widget->f5C * text_width / divisor_x;
-    half_height = widget->f60 * gui_font_line_height / divisor_y;
-    bounds[0] = (widget->f10 - half_width) + half_width * anchor_x;
-    bounds[1] = (widget->f14 - half_height) + half_height * anchor_y;
-    bounds[2] = (widget->f10 + half_width) + half_width * anchor_x;
-    bounds[3] = (widget->f14 + half_height) + half_height * anchor_y;
+    half_width = widget->unk_5C * text_width / divisor_x;
+    half_height = widget->unk_60 * gui_font_line_height / divisor_y;
+    bounds[0] = (widget->unk_10 - half_width) + half_width * anchor_x;
+    bounds[1] = (widget->unk_14 - half_height) + half_height * anchor_y;
+    bounds[2] = (widget->unk_10 + half_width) + half_width * anchor_x;
+    bounds[3] = (widget->unk_14 + half_height) + half_height * anchor_y;
     /* A full-screen parent leaves the rectangle as it is, and also skips the shadow expansion. */
     if (parent_rect[0] == 0.0f && parent_rect[2] == 1.0f && parent_rect[1] == 0.0f && parent_rect[3] == 1.0f) {
         return;
@@ -267,10 +291,10 @@ void text_widget_get_bounds(GuiTextBoundsView *widget, f32 *parent_rect, f32 *bo
     bounds[1] = ny;
     bounds[3] = y1 + (ny - y0);
     if (gui_element_test_flags(widget, 0x40)) {
-        shadow_dx = widget->f20;
-        shadow_dy = widget->f24;
-        func_0011A264(shadow_bounds, 0, 0x10);
-        *(GuiTextBoundsCopy *)shadow_bounds = *(GuiTextBoundsCopy *)bounds;
+        shadow_dx = widget->shadow_dx;
+        shadow_dy = widget->shadow_dy;
+        mem_set(shadow_bounds, 0, 0x10);
+        *(GuiSpriteBoundsCopy *)shadow_bounds = *(GuiSpriteBoundsCopy *)bounds;
         shadow_bounds[0] += shadow_dx;
         shadow_bounds[2] += shadow_dx;
         shadow_bounds[1] += shadow_dy;
@@ -305,10 +329,8 @@ s32 text_widget_is_a(s32 widget, s32 type_id) {
 /* localdecomp:end func_003F0688 */
 
 /* localdecomp:start func_003F06B8 */
-extern char gui_object_vtable[];
-extern s32 operator_delete();
 /* Destroys a text widget: restores the root vtable and frees it if bit 0 of f is set. */
-void gui_text_destroy_front(u8 *widget, s32 flags) { *(u8 **)(widget + 8) = gui_object_vtable; if (flags & 1) operator_delete(widget); }
+void gui_text_destroy_front(struct BarWidgetDestroyRecord *widget, s32 flags) { widget->block_8 = gui_object_vtable; if (flags & 1) operator_delete(widget); }
 /* localdecomp:end func_003F06B8 */
 
 LINKER_REMNANT("asm/remnants", func_003F06E8);
@@ -320,85 +342,64 @@ s32 text_box_widget_get_type(void) {
 }
 /* localdecomp:end func_003F0700 */
 
-typedef struct {
-    s32 f0, f4, f8, fC, f10, f14;
-    s16 f18, f1A;
-    s32 f1C;
-    u8 f20;
-    s16 f22;
-    f32 f24, f28;
-    s32 f2C, f30;
-    u32 f34, f38;
-    s32 f3C, f40, f44;
-    u8 p48[2];
-    u8 f4A;
-    u8 p4B[0x56 - 0x4B];
-    s16 f56;
-    u8 p58;
-    u8 f59, f5A;
-} TextBoxSettings;
-typedef struct { u8 p0[8]; void *f8; u8 pC[0x2C - 0xC]; TextBoxSettings *f2C; u8 f30; s32 f34; } TextBoxWidget;
-typedef struct { s32 f0; s32 f4; } GuiManagerRef;
-typedef struct { s32 (*f0)(); s32 (*f4)(); s32 (*f8)(); } GuiHeapAllocVtable;
-extern u8 text_box_widget_vtable;
-extern GuiManagerRef gui_manager_003F0708[];
+extern CardScreenRecheckGuiManager gui_manager[];
 extern s32 *gui_manager_init();
 extern void *gui_element_init_003F0708();
 extern void **gui_manager_pool();
 /* localdecomp:start func_003F0708 */
-extern u8 text_box_widget_vtable_003F0708[];
+extern u8 text_box_widget_vtable[];
 extern void *__nw(s32, s32) __asm__("func_003F2388");
 extern void text_box_widget_set_scroll_speed(u8 *, f32);
-extern void text_box_widget_set_start_delay(TextBoxWidget *, s32);
+extern void text_box_widget_set_start_delay(struct GuiTextBoxElement *, s32);
 extern void text_box_widget_set_end_delay(u8 *, s32);
 extern void text_box_widget_set_flag(u8 *, s32, s32);
 /* Constructs a text box widget over the base widget and allocates its text settings from the
    second allocator of the GUI, then sets the defaults: gray text, top left alignment, font 2 and
    scroll restart on a new string. Returns p; the settings are left unallocated if there is no
    allocator. */
-void *text_box_widget_construct(TextBoxWidget *widget) {
+void *text_box_widget_construct(struct GuiTextBoxElement *widget) {
     void **allocator;
-    TextBoxSettings *settings;
-    GuiManagerRef *gui_ref;
+    struct GuiTextBoxContent *settings;
+    CardScreenRecheckGuiManager *gui_ref;
     s32 v;
     gui_element_init_003F0708(widget);
     {
-        GuiManagerRef *gui;
-        widget->f2C = 0;
-        widget->f8 = text_box_widget_vtable_003F0708;
-        gui = gui_manager_003F0708;
-        v = gui->f4;
+        CardScreenRecheckGuiManager *gui;
+        widget->content = 0;
+        widget->methods = text_box_widget_vtable;
+        gui = gui_manager;
+        v = gui->unk_04;
         gui_ref = gui;
-        if (v == 0) gui_ref = (GuiManagerRef *)gui_manager_init(gui_ref);
+        if (v == 0) gui_ref = (CardScreenRecheckGuiManager *)gui_manager_init(gui_ref);
     }
     allocator = gui_manager_pool(gui_ref, 1);
-    widget->f30 = 0;
-    widget->f34 = 0;
+    widget->height_valid = 0;
+    widget->text_height = 0;
     if (allocator != 0) {
         v = (s32)*allocator;
-        settings = (TextBoxSettings *)__nw(0x5C, ((GuiHeapAllocVtable *)v)->f8(allocator, 0x5C));
-        settings->f34 = 0x80808080;
-        settings->f0 = 0;
-        settings->f4 = 0;
-        settings->f3C = 0;
-        settings->f40 = 0;
-        settings->f44 = 0;
-        widget->f2C = settings;
-        settings->f24 = 1.0f;
-        settings->fC = 0;
-        settings->f10 = 0;
-        settings->f14 = 0;
-        settings->f18 = 0;
-        settings->f1C = 0;
-        settings->f20 = 0;
-        settings->f22 = 0;
-        settings->f2C = 0;
-        settings->f30 = 0;
-        settings->f8 = 0;
-        settings->f38 = 0x80808080;
-        settings->f1A = -1;
-        settings->f4A = 0x10;
-        settings->f28 = 1.0f;
+        settings = __nw(0x5C, ((GuiHeapAllocVtable *)v)->unk_08(allocator, 0x5C));
+        settings->colour = 0x80808080;
+        settings->unk_00 = 0;
+        settings->unk_04 = 0;
+        settings->scroll_x = 0;
+        settings->scroll_y = 0;
+        settings->line_height = 0;
+        widget->content = settings;
+        settings->unk_24 = 1.0f;
+        settings->unk_0C = 0;
+        settings->text = 0;
+        settings->cursor_text = 0;
+        settings->cursor_length = 0;
+        settings->unk_1C = 0;
+        settings->unk_20 = 0;
+        settings->unk_22 = 0;
+        settings->cursor_x = 0;
+        settings->cursor_y = 0;
+        settings->unk_08 = 0;
+        settings->cursor_colour = 0x80808080;
+        settings->cursor_index = -1;
+        settings->unk_4A = 0x10;
+        settings->scale = 1.0f;
         text_box_widget_set_color(widget, 0x80808080);
         text_box_widget_set_scroll_offset((u8 *)widget, 1, 0.0f, 0.0f);
         text_box_widget_set_alignment((u8 *)widget, 0, 0);
@@ -407,13 +408,13 @@ void *text_box_widget_construct(TextBoxWidget *widget) {
         text_box_widget_set_scroll_speed((u8 *)widget, 0.0005f);
         text_box_widget_set_start_delay(widget, 0);
         text_box_widget_set_end_delay((u8 *)widget, 0);
-        widget->f2C->f56 = 0;
-        widget->f2C->f59 = 0;
+        widget->content->scroll_timer = 0;
+        widget->content->scroll_state = 0;
         text_box_widget_set_flag((u8 *)widget, 4, 0);
         text_box_widget_set_flag((u8 *)widget, 8, 0);
         text_box_widget_set_flag((u8 *)widget, 0x10, 0);
         text_box_widget_set_flag((u8 *)widget, 0x40, 1);
-        widget->f2C->f5A = 0;
+        widget->content->scrolled_once = 0;
     }
     return widget;
 }
@@ -422,7 +423,3 @@ void *text_box_widget_construct(TextBoxWidget *widget) {
 s32 *gui_manager_init(s32 *);
 void **gui_manager_pool(s32 *, s32);
 void operator_delete_003F08E0(void *);
-extern u8 gui_object_vtable_003F08E0;
-extern u8 text_box_widget_vtable;
-typedef struct { u8 pad0[0x4]; s32 f4; } GuiManagerHeader;
-extern GuiManagerHeader gui_manager[];

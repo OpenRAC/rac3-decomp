@@ -1,45 +1,24 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L01_004E5C08 (src/levels/shared/L01_004E2988.c) */
-typedef struct {
-    u8 pad0[4688];
-    s32 f1250;
-    u8 pad1254[36];
-    s32 f1278;
-    u8 pad127C[4932];
-    s32 f25C0;
-} HeroBlock;
-typedef int u128_t __attribute__((mode(TI)));
-extern HeroBlock hero_us;
+extern struct Hero hero_us;
 #include "vu0.h"
-extern HeroBlock hero_us;
-extern HeroBlock hero_us;
-extern HeroBlock hero_us;
-extern HeroBlock hero_us;
-extern HeroBlock hero_us;
-extern HeroBlock hero_us;
-extern HeroBlock hero_us;
 #include "vu0.h"
-extern HeroBlock hero_us;
 #include "vu0.h"
-extern HeroBlock hero_us;
-extern HeroBlock hero_us;
-extern f32 func_0037E250(f32, f32);
-extern f32 func_0037E250(f32, f32);
+#include "structs/hero_types.h"
+extern f32 rand_range_us(f32, f32);
 
 /* localdecomp:start func_L01_004E1E40 */
-typedef struct {
-    u8 pad0[0x80]; f32 pos[4];
-    u8 pad90[0x110-0x90]; f32 velocity[4];
-    u8 pad120[0x170-0x120]; f32 speed;
-    u8 pad174[0x25C0-0x174]; u8 *moby; s32 state;
-} HeroMotionParticles;
-void hero_spawn_motion_particles(s32 count, s32 kind, s32 special)
+/* Spawns count particles at the hero with a share of his velocity plus jitter: around his
+   position (source 0), or alternately at two points of his moby (source 1 or 2). use_sparks picks
+   a warm-tinted spark instead of a bubble. */
+void hero_spawn_motion_particles_us(s32 count, s32 kind, s32 special)
 {
-    extern f32 func_0037E250(f32, f32);
-    extern void func_003BDA38(u8 *, s32, u128_t *);
-    extern void func_003886E8(f32 *, f32 *, f32);
+    extern f32 rand_range_us(f32, f32);
+    extern void moby_point_position_us(u8 *, s32, vu0_q *);
+    extern void vec_scale_us(f32 *, f32 *, f32);
     extern void particle_spawn_warm_spark_us(f32 *, void *, f32);
     extern void particle_spawn_bubble_us(f32 *, f32 *, f32, f32, s32);
     f32 pos[4];
@@ -50,29 +29,29 @@ void hero_spawn_motion_particles(s32 count, s32 kind, s32 special)
     for (; i < count; i++) {
         hero = (HeroMotionParticles *)&hero_us;
         if (kind == 0) {
-            pos[0] = hero->pos[0] + func_0037E250(-0.1f, 0.1f);
-            pos[1] = hero->pos[1] + func_0037E250(-0.1f, 0.1f);
-            pos[2] = hero->pos[2] + func_0037E250(-0.5f, 0.1f);
+            pos[0] = hero->pos[0] + rand_range_us(-0.1f, 0.1f);
+            pos[1] = hero->pos[1] + rand_range_us(-0.1f, 0.1f);
+            pos[2] = hero->pos[2] + rand_range_us(-0.5f, 0.1f);
         } else if (kind == 1) {
-            if ((i & 1) == 0) func_003BDA38(hero->moby, 0, (u128_t *)pos);
-            else func_003BDA38(hero->moby, 14, (u128_t *)pos);
+            if ((i & 1) == 0) moby_point_position_us(hero->moby, 0, (vu0_q *)pos);
+            else moby_point_position_us(hero->moby, 14, (vu0_q *)pos);
         } else if (kind == 2) {
-            if ((i & 1) == 0) func_003BDA38(hero->moby, 23, (u128_t *)pos);
-            else func_003BDA38(hero->moby, 22, (u128_t *)pos);
+            if ((i & 1) == 0) moby_point_position_us(hero->moby, 23, (vu0_q *)pos);
+            else moby_point_position_us(hero->moby, 22, (vu0_q *)pos);
         }
-        *(u128_t *)vel = *(u128_t *)((u8 *)&hero_us + 0x110);
-        if (hero->state == 51) func_003886E8(vel, vel, 1.15f);
-        else func_003886E8(vel, vel, 0.7f);
+        *(vu0_q *)vel = *(vu0_q *)&hero_us.vel;
+        if (hero->state == 51) vec_scale_us(vel, vel, 1.15f);
+        else vec_scale_us(vel, vel, 0.7f);
         v = vel;
-        vel[0] += func_0037E250(-0.0066666673f, 0.0066666673f);
-        vel[1] += func_0037E250(-0.0066666673f, 0.0066666673f);
-        vel[2] += func_0037E250(-0.016666668f, 0.0f);
+        vel[0] += rand_range_us(-0.0066666673f, 0.0066666673f);
+        vel[1] += rand_range_us(-0.0066666673f, 0.0066666673f);
+        vel[2] += rand_range_us(-0.016666668f, 0.0f);
         if (special) {
             void *matrix = hero->moby + 0xC0;
-            f32 r = func_0037E250(0.7f, 1.1f);
+            f32 r = rand_range_us(0.7f, 1.1f);
             particle_spawn_warm_spark_us(pos, matrix, hero->speed * r);
         } else {
-            f32 r = func_0037E250(4200.0f, 7350.0f);
+            f32 r = rand_range_us(4200.0f, 7350.0f);
             particle_spawn_bubble_us(pos, v, r, -1.0f, 0x88A0A0A0);
         }
     }

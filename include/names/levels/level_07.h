@@ -465,6 +465,7 @@
 #define extending_platform_update func_L07_003B24C8
 #define extending_platform_place_parts func_L07_003B2738
 #define extending_platform_reset func_L07_003B2870
+#define turret_is_idle func_L07_003B28B8
 #define wheeled_boss_update func_L07_003B28C8
 #define wheeled_boss_init func_L07_003B3028
 #define wheeled_boss_update_common func_L07_003B3160

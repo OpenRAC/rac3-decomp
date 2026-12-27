@@ -4,6 +4,8 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_menu_main_start.h"
+#include "structs/globals_ui.h"
+#include "structs/pad.h"
 
 /* declared by functions of L01_0047F220.c, which this file was cut from */
 extern s32 text_get(s32);
@@ -11,15 +13,6 @@ extern s32 pause_menu_exit_screen(void);
 extern void gui_screen_set_next(s32);
 
 /* localdecomp:start func_L01_0047F520 */
-typedef struct {
-    s32 element_id;
-    s32 text_id;
-    u8 enabled;
-    u8 pad9[3];
-    void (*action)(void);
-    u8 closes_screen;
-    u8 pad11[3];
-} PauseMainRow;
 
 __asm__(".extern D_L01_001D82C8, 8");
 __asm__(".extern D_L01_001D82D0, 8");
@@ -35,13 +28,13 @@ __asm__(".extern D_L01_001D82FC, 4");
 extern s32 level_current;
 extern s32 challenge_current_index;
 extern u8 display_is_50hz[];
-extern PauseMainRow pause_menu_main_rows[];
-extern PauseMainRow pause_menu_main_rows_nine_a[];
-extern PauseMainRow pause_menu_main_rows_nine_b[];
+extern struct PauseMenuMainCurrentRows pause_menu_main_rows[];
+extern struct PauseMenuMainCurrentRows pause_menu_main_rows_nine_a[];
+extern struct PauseMenuMainCurrentRows pause_menu_main_rows_nine_b[];
 extern f32 pause_menu_main_side_y[2];
 extern f32 pause_menu_main_side_y_nine_a[2];
 extern f32 pause_menu_main_side_y_nine_b[2];
-extern PauseMainRow *pause_menu_main_current_rows;
+extern struct PauseMenuMainCurrentRows *pause_menu_main_current_rows;
 extern f32 *pause_menu_main_current_side_y;
 extern s32 pause_menu_main_selection;
 extern s32 pause_menu_main_row_count;
@@ -149,21 +142,18 @@ void pause_menu_main_start(void) {
 /* localdecomp:end func_L01_0047F520 */
 
 /* localdecomp:start func_L01_0047FAC8 */
-typedef struct { u8 pad0[0x1C4]; s32 w1C4; } PauseMainPad;
 typedef struct {
     s32 element_id;
-    s32 w4;
+    s32 unk_04;
     u8 enabled;
     u8 pad9[3];
     void (*action)(void);
     u8 closes_screen;
     u8 pad11[3];
 } PauseMainUpdateRow;
-extern PauseMainPad *hero_pad;
+extern struct Pad *hero_pad;
 extern u8 D_L01_001D672C[] __attribute__((section(".sdata")));
 extern PauseMainUpdateRow *pause_menu_main_current_rows_0047FAC8;
-extern s32 pause_menu_main_selection;
-extern s32 pause_menu_main_row_count;
 extern f32 pause_menu_main_highlight_height;
 extern f32 pause_menu_main_highlight_width;
 extern f32 pause_menu_main_highlight_step;
@@ -175,15 +165,11 @@ __asm__(".extern D_L01_001D8300, 4");
 __asm__(".extern D_L01_001D8304, 4");
 __asm__(".extern D_L01_001D8308, 4");
 __asm__(".extern D_L01_001D830C, 4");
-extern void func_L01_0047EC88(void);
+extern void pause_menu_call_empty_hooks(void);
 extern void pause_menu_check_cheat_code(void);
 extern s32 pause_menu_confirm_popup_update(void);
 extern void level_sound_play(s32, s32, s32);
-extern s32 pause_menu_exit_screen(void);
-extern void gui_screen_set_next(s32);
 extern void gui_screen_set_stopped(s32);
-extern s32 gui_element_set_size(s32, f32, f32);
-extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, u32);
 extern void gui_highlight_step_pulse(void);
 extern void gui_highlight_apply_pulse(s32);
@@ -200,12 +186,12 @@ void pause_menu_main_update(s32 screen) {
     s32 pressed;
     f32 top_y;
 
-    func_L01_0047EC88();
+    pause_menu_call_empty_hooks();
     pause_menu_check_cheat_code();
     if (pause_menu_confirm_popup_update() != 0) {
         return;
     }
-    pressed = hero_pad->w1C4;
+    pressed = hero_pad->menu_pressed;
     if (pressed & 0x4000) {
         found = 0;
         do {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
@@ -14,23 +15,23 @@ typedef struct {
 
 extern MenuObject *D_001DC1E4_sda;
 extern void func_00195AE8(void);
-extern void mp_card_poll(void);
+extern void mp_card_poll_us(void);
 extern void gui_sources_update(void);
-extern void func_003ADAE0(s32);
-extern void func_L39_005EF018(void);
+extern void front_gui_update_context_us(s32);
+extern void sound_update_mp_us(void);
 extern void mp_lobby_update_us(void *);
 
 /* localdecomp:start func_L39_00679E90 */
-/* Runs a fixed sequence of per-frame calls (func_00195AE8, `mp_card_poll`, `gui_sources_update`,
- * func_003ADAE0, func_L39_005EF018), calls `mp_lobby_update_us` on the current global object if any,
+/* Runs a fixed sequence of per-frame calls (func_00195AE8, `mp_card_poll_us`, `gui_sources_update`,
+ * `front_gui_update_context_us`, `sound_update_mp_us`), calls `mp_lobby_update_us` on the current global object if any,
  * and then invokes the callback in the chosen object's state. */
 void mp_menu_update_step_us(void) {
     MenuObject *object;
     func_00195AE8();
-    mp_card_poll();
+    mp_card_poll_us();
     gui_sources_update();
-    func_003ADAE0(0);
-    func_L39_005EF018();
+    front_gui_update_context_us(0);
+    sound_update_mp_us();
     object = *(MenuObject **)0x0024D860;
     if (object != 0) {
         mp_lobby_update_us(object);

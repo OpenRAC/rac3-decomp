@@ -1,162 +1,178 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L02_00351A38 (src/levels/shared/L02_00351A38.c): 60 Hz turn rate 0.93084234f for 1.1170108f, timeout 151 frames for 126 */
+/*
+ * NTSC-U version of `thrower_projectile_update`: 60 Hz turn rate 0.93084234f for 1.1170108f,
+ * timeout 151 frames for 126.
+ */
 /* localdecomp:start func_L02_00350928 */
 #include "vu0.h"
-typedef int Q_00350928 __attribute__((mode(TI)));
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_00350928;
-extern u8 sound_slots_base_us[], hero_us[];
-extern V_00350928 zero_vector_florana_us __attribute__((section(".sdata")));
+extern u8 sound_slots_base_us[];
+extern struct Hero hero_us;
+extern vu0_v4 zero_vector_florana_us __attribute__((section(".sdata")));
 extern s32 level_frame_count_florana_us;
 extern void thrower_projectile_trail_draw(void *);
-extern f32 func_00388800(void *,void *);
-extern void func_003BD9A0(void *,s32,void *);
-extern void func_003BDA38(void *,s32,void *);
-extern void func_003BEB58(void *,void *,void *,f32);
-extern void func_00388830(void *,void *,f32);
-extern void func_00389158(void *,void *,void *,f32);
-extern s32 func_0039FE80(s32,s32,void *);
-extern void func_003886E8(void *,void *,f32);
-extern u8 *func_0037E0B8(void *);
+extern f32 vec_distance_xy_us(void *,void *);
+extern void moby_joint_matrix_us(void *,s32,void *);
+extern void moby_point_position_us(void *,s32,void *);
+extern void math_lerp_vec4_us(void *,void *,void *,f32);
+extern void vec_set_length_us(void *,void *,f32);
+extern void vec_rotate_axis_us(void *,void *,void *,f32);
+extern s32 moby_play_sound_us(s32,s32,void *);
+extern void vec_scale_us(void *,void *,f32);
+extern u8 *moby_damage_record_us(void *);
 extern void damage_info_fill(void *,void *,s32,f32,void *);
-extern void func_003CF790(void *,s32,void *,void *,f32);
-extern void func_003BEBF8(void *,f32,f32);
-extern f32 func_00388770(void *);
+extern void ball_damage_us(void *,s32,void *,void *,f32);
+extern void approach_float_us(void *,f32,f32);
+extern f32 vec_length_us(void *);
 extern f32 ballistic_launch_vz(void *,void *,s32,f32,f32);
 extern void dir_turn_towards(void *,void *,void *,s32,f32);
-extern void func_003BD360(void *);
-extern void func_0039FB08(s32);
-extern u8 *func_003BCFB0(s32,s32);
+extern void moby_remove_us(void *);
+extern void sound_stop_us(s32);
+extern u8 *moby_spawn_us(s32,s32);
 extern void moby_follow_parent(void *,void *);
-extern void func_003C26C8(void *);
+extern void moby_update_bounds_us(void *);
 extern void thrower_projectile_trail_record(void *);
 extern void draw_callback2_add(void *,void *);
-/* points the trail (p) at its target moby p+0x20: the hero's point at +0xD0, or the moby's position plus
-   the value at +0x10 of what func_0037E0B8 returns for it. Inlined at both arms of the 0x920 test (retail
-   has the code twice, its tails cross-jumped). */
-static __inline__ void retarget_00350928(u8 *p) {
-    u8 *hero=hero_us;
-    if (*(s32 *)(p+0x20)==*(s32 *)(hero+0x25C0)) {
-        *(Q_00350928 *)(p+0x30)=*(Q_00350928 *)(hero+0xD0);
+
+
+/*
+ * Points the trail (p) at its target moby p+0x20: the hero's point, or the moby's position plus
+ * the value of what `moby_damage_record_us` returns for it. Inlined at both arms of the 0x920 test
+ * (retail has the code twice, its tails cross-jumped).
+ */
+static __inline__ void retarget_00350928(struct ThrowerProjectileVars *p) {
+    struct Hero *hero=&hero_us;
+    if (p->moby==(s32)hero->body_moby) {
+        p->position=hero->body_center;
     } else {
-        u8 *q=func_0037E0B8(*(void **)(p+0x20));
-        *(Q_00350928 *)(p+0x30)=*(Q_00350928 *)(*(u8 **)(p+0x20)+0x10);
-        if (q) *(f32 *)(p+0x38)+=*(f32 *)(q+0x10);
+        ThrowerProjectileUpdateData *q=moby_damage_record_us((void *)p->moby);
+        *(vu0_q *)&p->position=((ThrowerProjectileVarsMoby *)p->moby)->unk_10;
+        if (q) p->position.z+=q->unk_10;
     }
 }
-void thrower_projectile_update_us(u8 *m) {
+/* Update function of a thrown projectile that homes on its target and then flies back to its
+   owner. It damages what it touches, keeps a flight sound and two after-image mobys going,
+   records a trail, and removes the effects when it arrives back. */
+void thrower_projectile_update_us(struct Moby *m) {
     u8 *pos;
     f32 dmg;
-    u8 *p=*(u8 **)(m+0x68), *ownerp=*(u8 **)(*(u8 **)(m+0xB8)+0x68);
-    union { V_00350928 mtx[4]; struct { V_00350928 seg[2]; u8 hit[0x20]; } ray; } u;
-    V_00350928 va, vb, vc, vd;
-    *(u16 *)(m+0x34)|=0x100;
-    if (m[0x20]==1 && func_00388800(m+0x10,p+0x30)<1.5f && *(u16 *)(m+0x96)>=3) {
-        func_003BD9A0(*(void **)(m+0xB8),0,u.mtx);
-        va=*(V_00350928 *)(m+0xE0); vb=u.mtx[2];
-        func_003BEB58(m+0xE0,&va,&vb,0.25f);
-        func_00388830(m+0xE0,m+0xE0,1.0f);
-        func_00389158(m+0xC0,m+0xC0,m+0xE0,0.93084234f);
-        func_00389158(m+0xD0,m+0xD0,m+0xE0,0.93084234f);
+    struct ThrowerProjectileVars *p=m->pvar;
+    ThrowerProjectileUpdateOwnerPvars *ownerp=m->parent->pvar;
+    union { vu0_v4 mtx[4]; struct { vu0_v4 seg[2]; u8 hit[0x20]; } ray; } u;
+    vu0_v4 va, vb, vc, vd;
+    m->mode_flags|=0x100;
+    if (m->state==1 && vec_distance_xy_us(&m->position,&p->position)<1.5f && m->state_time>=3) {
+        moby_joint_matrix_us(m->parent,0,u.mtx);
+        va=*(vu0_v4 *)&m->matrix[2]; vb=u.mtx[2];
+        math_lerp_vec4_us(&m->matrix[2],&va,&vb,0.25f);
+        vec_set_length_us(&m->matrix[2],&m->matrix[2],1.0f);
+        vec_rotate_axis_us(m->matrix,m->matrix,&m->matrix[2],0.93084234f);
+        vec_rotate_axis_us(&m->matrix[1],&m->matrix[1],&m->matrix[2],0.93084234f);
     } else {
         u.mtx[0]=zero_vector_florana_us;
         u.mtx[0].z=1.0f;
-        u.mtx[1]=*(V_00350928 *)(m+0xE0);
-        func_003BEB58(m+0xE0,&u.mtx[1],&u.mtx[0],0.041f);
-        func_00388830(m+0xE0,m+0xE0,1.0f);
-        func_00389158(m+0xC0,m+0xC0,m+0xE0,0.93084234f);
-        func_00389158(m+0xD0,m+0xD0,m+0xE0,0.93084234f);
+        u.mtx[1]=*(vu0_v4 *)&m->matrix[2];
+        math_lerp_vec4_us(&m->matrix[2],&u.mtx[1],&u.mtx[0],0.041f);
+        vec_set_length_us(&m->matrix[2],&m->matrix[2],1.0f);
+        vec_rotate_axis_us(m->matrix,m->matrix,&m->matrix[2],0.93084234f);
+        vec_rotate_axis_us(&m->matrix[1],&m->matrix[1],&m->matrix[2],0.93084234f);
     }
     {
-        s32 i=*(s32 *)(p+0x24);
-        u8 *t;
-        if (i==-1 || (t=sound_slots_base_us+(i<<7), *(void **)(t+0xDC)!=m) || t[0xD0]==0) *(s32 *)(p+0x24)=func_0039FE80(0,4,m);
+        s32 i=p->sound;
+        struct SoundSlot *t;
+        if (i==-1 || (t=(struct SoundSlot *)(sound_slots_base_us+(i<<7)), t->owner!=m) || t->state==0) p->sound=moby_play_sound_us(0,4,m);
     }
-    pos=m+0x10;
-    u.ray.seg[0]=*(V_00350928 *)(m+0x10);
-    func_00388830(&u.ray.seg[1],p,0.5f);
-    func_003886E8(&u.ray.seg[1],&u.ray.seg[1],2.0f);
+    pos=&m->position;
+    u.ray.seg[0]=*(vu0_v4 *)&m->position;
+    vec_set_length_us(&u.ray.seg[1],p,0.5f);
+    vec_scale_us(&u.ray.seg[1],&u.ray.seg[1],2.0f);
     u.ray.seg[1].w=5627.925f;
-    dmg=func_0037E0B8(*(void **)(m+0xB8))[0x15];
+    dmg=moby_damage_record_us(m->parent)[0x15];
     damage_info_fill(u.ray.hit,m,0x10001,dmg,&u.ray.seg[1]);
     u.ray.hit[0x19]=1;
-    *(u16 *)(u.ray.hit+0x1A)=*(u16 *)(m+0xAA);
+    ((ThrowerProjectileUpdateHit *)u.ray.hit)->oclass=m->oclass;
     u.ray.hit[0x18]=0;
-    func_003CF790(u.ray.seg,0,*(void **)(m+0xB8),u.ray.hit,0.35f);
-    if (m[0x20]==0) {
-        ++*(u16 *)(m+0x96);
-        func_003BEBF8(p+0x14,0.25f,0.0075f);
-        *(f32 *)(p+8)=ballistic_launch_vz(pos,p+0x30,0,func_00388770(p),0.0f);
-        func_00388830(p,p,func_00388770(p));
+    ball_damage_us(u.ray.seg,0,m->parent,u.ray.hit,0.35f);
+    if (m->state==0) {
+        ++m->state_time;
+        approach_float_us(&p->unk_14,0.25f,0.0075f);
+        p->from.z=ballistic_launch_vz(pos,&p->position,0,vec_length_us(p),0.0f);
+        vec_set_length_us(p,p,vec_length_us(p));
         vec_add_ba(pos,pos,p);
-        vec_sub_ba(&vb,p+0x30,pos); vb.z=0.0f;
-        func_00388830(&vc,p,1.0f);
-        dir_turn_towards(p,p,&vb,0,*(f32 *)(p+0x14));
-        if (func_00388800(pos,p+0x30)<1.5f || *(u16 *)(m+0x96)>=151 || func_00388800(pos,*(u8 **)(m+0xB8)+0x10)>50.0f) {
-            *(u16 *)(m+0x96)=0;
-            m[0x20]=1;
-            *(Q_00350928 *)(p+0x30)=*(Q_00350928 *)(*(u8 **)(m+0xB8)+0x10);
-            *(f32 *)(p+0x14)=0.0025f;
+        vec_sub_ba(&vb,&p->position,pos); vb.z=0.0f;
+        vec_set_length_us(&vc,p,1.0f);
+        dir_turn_towards(p,p,&vb,0,p->unk_14);
+        if (vec_distance_xy_us(pos,&p->position)<1.5f || m->state_time>=151 || vec_distance_xy_us(pos,&m->parent->position)>50.0f) {
+            m->state_time=0;
+            m->state=1;
+            p->position=m->parent->position;
+            p->unk_14=0.0025f;
         }
-        if (*(s32 *)(ownerp+0x920)==0) {
-            if (func_00388800(pos,p+0x30)>4.0f) retarget_00350928(p);
+        if (ownerp->unk_920==0) {
+            if (vec_distance_xy_us(pos,&p->position)>4.0f) retarget_00350928(p);
         } else {
-            if (func_00388800(pos,p+0x30)>3.25f) retarget_00350928(p);
+            if (vec_distance_xy_us(pos,&p->position)>3.25f) retarget_00350928(p);
         }
-    } else if (m[0x20]==1) {
-        ++*(u16 *)(m+0x96);
-        func_003BEBF8(p+0x14,0.5f,0.0075f);
-        func_003BDA38(*(void **)(m+0xB8),0,&vb);
-        *(Q_00350928 *)(p+0x30)=*(Q_00350928 *)&vb;
-        func_00388830(p,p,func_00388770(p));
+    } else if (m->state==1) {
+        ++m->state_time;
+        approach_float_us(&p->unk_14,0.5f,0.0075f);
+        moby_point_position_us(m->parent,0,&vb);
+        p->position=vb;
+        vec_set_length_us(p,p,vec_length_us(p));
         vec_add_ba(pos,pos,p);
-        vec_sub_ba(&vc,p+0x30,pos); vc.z=0;
-        func_00388830(&vd,p,1.0f);
-        dir_turn_towards(p,p,&vc,0,*(f32 *)(p+0x14));
-        *(f32 *)(p+8)=ballistic_launch_vz(pos,p+0x30,0,func_00388770(p),0.0f);
-        if (func_00388800(pos,p+0x30)<0.5f) {
-            m[0x20]=0; *(u16 *)(m+0x96)=0;
-            func_003BD360(*(void **)(p+0x18)); *(s32 *)(p+0x18)=0;
-            func_003BD360(*(void **)(p+0x1C)); *(s32 *)(p+0x1C)=0;
-            (*(u8 **)(m+0xB8))[0xBC]=0;
+        vec_sub_ba(&vc,&p->position,pos); vc.z=0;
+        vec_set_length_us(&vd,p,1.0f);
+        dir_turn_towards(p,p,&vc,0,p->unk_14);
+        p->from.z=ballistic_launch_vz(pos,&p->position,0,vec_length_us(p),0.0f);
+        if (vec_distance_xy_us(pos,&p->position)<0.5f) {
+            m->state=0; m->state_time=0;
+            moby_remove_us(&p->child_18->bsphere); p->child_18=0;
+            moby_remove_us(&p->child_1C->bsphere); p->child_1C=0;
+            m->parent->class_byte=0;
             {
-                s32 i=*(s32 *)(p+0x24);
-                u8 *t;
-                if (i!=-1 && (t=sound_slots_base_us+(i<<7), *(void **)(t+0xDC)==m) && t[0xD0]!=0) func_0039FB08(i);
+                s32 i=p->sound;
+                struct SoundSlot *t;
+                if (i!=-1 && (t=(struct SoundSlot *)(sound_slots_base_us+(i<<7)), t->owner==m) && t->state!=0) sound_stop_us(i);
             }
-            *(s32 *)(p+0x24)=-1;
-            *(u16 *)(m+0x34)|=2;
+            p->sound=-1;
+            m->mode_flags|=2;
             return;
         }
     }
-    if (!*(void **)(p+0x18)) {
-        *(void **)(p+0x18)=func_003BCFB0(0x1743,0x80);
-        moby_follow_parent(*(void **)(p+0x18),m);
-        *(u16 *)(*(u8 **)(p+0x18)+0x34)|=2;
-        *(u16 *)(*(u8 **)(p+0x18)+0x34)|=4;
-        *(u16 *)(*(u8 **)(p+0x18)+0x34)|=0x100;
-        (*(u8 **)(p+0x18))[0x23]=0x20;
-        *(void **)(p+0x1C)=func_003BCFB0(0x1743,0x80);
-        moby_follow_parent(*(void **)(p+0x1C),m);
-        *(u16 *)(*(u8 **)(p+0x1C)+0x34)|=2;
-        *(u16 *)(*(u8 **)(p+0x1C)+0x34)|=4;
-        *(u16 *)(*(u8 **)(p+0x1C)+0x34)|=0x100;
-        (*(u8 **)(p+0x1C))[0x23]=0x10;
+    if (!&p->child_18->bsphere) {
+        p->child_18=moby_spawn_us(0x1743,0x80);
+        moby_follow_parent(&p->child_18->bsphere,m);
+        p->child_18->mode_flags|=2;
+        p->child_18->mode_flags|=4;
+        p->child_18->mode_flags|=0x100;
+        p->child_18->opacity=0x20;
+        p->child_1C=moby_spawn_us(0x1743,0x80);
+        moby_follow_parent(&p->child_1C->bsphere,m);
+        p->child_1C->mode_flags|=2;
+        p->child_1C->mode_flags|=4;
+        p->child_1C->mode_flags|=0x100;
+        p->child_1C->opacity=0x10;
     } else {
-        *(Q_00350928 *)(*(u8 **)(p+0x18)+0xC0)=*(Q_00350928 *)(m+0xC0);
-        *(Q_00350928 *)(*(u8 **)(p+0x18)+0xD0)=*(Q_00350928 *)(m+0xD0);
-        *(Q_00350928 *)(*(u8 **)(p+0x18)+0xE0)=*(Q_00350928 *)(m+0xE0);
-        *(Q_00350928 *)(*(u8 **)(p+0x18)+0x10)=*(Q_00350928 *)(m+0x10);
-        func_00388830(&vb,p,-0.5f);
-        vec_add_ba(*(u8 **)(p+0x18)+0x10,*(u8 **)(p+0x18)+0x10,&vb);
-        func_003C26C8(*(void **)(p+0x18));
-        *(Q_00350928 *)(*(u8 **)(p+0x1C)+0xC0)=*(Q_00350928 *)(m+0xC0);
-        *(Q_00350928 *)(*(u8 **)(p+0x1C)+0xD0)=*(Q_00350928 *)(m+0xD0);
-        *(Q_00350928 *)(*(u8 **)(p+0x1C)+0xE0)=*(Q_00350928 *)(m+0xE0);
-        vec_add_ba(*(u8 **)(p+0x1C)+0x10,*(u8 **)(p+0x18)+0x10,&vb);
-        func_003C26C8(*(void **)(p+0x1C));
+        p->child_18->matrix[0]=m->matrix[0];
+        p->child_18->matrix[1]=m->matrix[1];
+        p->child_18->matrix[2]=m->matrix[2];
+        p->child_18->position=m->position;
+        vec_set_length_us(&vb,p,-0.5f);
+        vec_add_ba(&p->child_18->position,&p->child_18->position,&vb);
+        moby_update_bounds_us(&p->child_18->bsphere);
+        p->child_1C->matrix[0]=m->matrix[0];
+        p->child_1C->matrix[1]=m->matrix[1];
+        p->child_1C->matrix[2]=m->matrix[2];
+        vec_add_ba(&p->child_1C->position,&p->child_18->position,&vb);
+        moby_update_bounds_us(&p->child_1C->bsphere);
     }
     if (!(level_frame_count_florana_us&1)) thrower_projectile_trail_record(m);
     draw_callback2_add(thrower_projectile_trail_draw,m);

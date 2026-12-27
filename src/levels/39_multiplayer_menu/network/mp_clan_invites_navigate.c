@@ -2,6 +2,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_clan_invites_navigate.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
+#include "structs/network_types.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006C99F0 */
 s32 level_sound_play_now(s32, s32, s32);
@@ -30,8 +34,10 @@ typedef struct ClanInvitesScreen {
     u32 focus;
 } ClanInvitesScreen;
 
-/* mp_clan_invites_navigate: (screen, event) Wrap the selected list at its ends or leave it for
- * its heading on Back. Return 1 for these actions, 0 otherwise. */
+/*
+ * Wrap the selected list at its ends or leave it for its heading on Back. Return 1 for these
+ * actions, 0 otherwise.
+ */
 s32 mp_clan_invites_navigate(ClanInvitesScreen *screen, s32 event)
 {
     if (screen->focus < 2) {
@@ -73,32 +79,26 @@ typedef struct {
     u8 isLeader;
 } ClanInvitesClanIdData;
 
-typedef struct {
-    char pad[0x38];
-    ClanInvitesClanIdData *clans;
-} ClanInvitesClansData;
 
-typedef struct {
-    char pad[0x284];
-    s32 nextScreen;
-} ClanInvitesMenuStack;
 
 extern s32 *mp_lobby_context;
-extern u8 *mp_menu_manager;
-extern ClanInvitesMenuStack *mp_menu_manager_sda;
+extern struct MpMenuManager *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager_sda;
 
-/* mp_clan_invites_check_access: Redirect to screen 8 after losing membership or screen 6 after
- * losing leadership. Return 1 for a redirect, otherwise 0. */
+/*
+ * Redirect to screen 8 after losing membership or screen 6 after losing leadership. Return 1 for a
+ * redirect, otherwise 0.
+ */
 s32 mp_clan_invites_check_access(void)
 {
-    ClanInvitesClanIdData *clan = ((ClanInvitesClansData *)mp_lobby_context)->clans;
+    ClanInvitesClanIdData *clan = ((struct MpLobbyContext *)mp_lobby_context)->clan;
 
     if (clan->clanId == -1) {
-        ((ClanInvitesMenuStack *)mp_menu_manager)->nextScreen = 8;
+        mp_menu_manager->goto_id = 8;
         return 1;
     }
     if (clan->isLeader == 0) {
-        mp_menu_manager_sda->nextScreen = 6;
+        mp_menu_manager_sda->goto_id = 6;
         return 1;
     }
     return 0;
@@ -106,7 +106,6 @@ s32 mp_clan_invites_check_access(void)
 /* localdecomp:end func_L39_006C9BF0 */
 
 /* localdecomp:start func_L39_006C9C48 */
-extern s32 *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
 extern u8 mp_clan_invite_display_names[][0x50];
 extern s32 mp_strlen(void *);
@@ -114,11 +113,6 @@ void text_from_utf8_n(void *, void *, s32);
 void mp_clan_request_sent_invites(void *);
 void mp_menu_select_item(void *, s32, s32);
 
-typedef struct ClanInvitesHeaderData {
-    s32 header;
-    s32 count;
-    u8 **items;
-} ClanInvitesHeaderData;
 
 typedef struct ClanInvitesWidgetMethods8 {
     u8 pad[0x1C];
@@ -146,12 +140,17 @@ typedef struct ClanInvitesScreen10 {
     s32 ids[0x40];
 } ClanInvitesScreen10;
 
-/* mp_clan_invites_refresh_outgoing: (screen) Refresh up to 64 invitations and restore selection
- * by id. Leave the list if it empties. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} MpClanInvitesNavigateInvitation;
+
+
+/* Refresh up to 64 invitations and restore selection by id. Leave the list if it empties. */
 void mp_clan_invites_refresh_outgoing(ClanInvitesScreen10 *screen)
 {
     u8 *names[0x40];
-    u8 *clans;
+    struct MpClanRequestClans *clans;
     ClanInvitesHeaderData *page;
     s32 selection;
     s32 selectedId;
@@ -160,18 +159,18 @@ void mp_clan_invites_refresh_outgoing(ClanInvitesScreen10 *screen)
     s32 visibleCount;
     u8 *invitation;
 
-    clans = (u8 *)mp_lobby_context[0x38 / 4];
+    clans = (struct MpClanRequestClans *)mp_lobby_context[0x38 / 4];
     page = 0;
-    if (clans[0x424] != 0 && *(s32 *)(clans + 0x428) >= 0) {
-        page = (ClanInvitesHeaderData *)(clans + 0x43C + *(s32 *)(clans + 0x428) * 12);
+    if (clans->unk_424 != 0 && clans->unk_428 >= 0) {
+        page = (ClanInvitesHeaderData *)((u8 *)clans + 0x43C + clans->unk_428 * 12);
     }
-    if (screen->dirty && clans[0x42C] == 0) {
-        screen->last = *(s32 *)(clans + 0x434);
+    if (screen->dirty && clans->unk_42C == 0) {
+        screen->last = clans->last;
         mp_clan_request_sent_invites(clans);
         screen->dirty = 0;
     }
-    if (page != 0 && *(s32 *)(clans + 0x434) != screen->last) {
-        screen->last = *(s32 *)(clans + 0x434);
+    if (page != 0 && clans->last != screen->last) {
+        screen->last = clans->last;
         visibleCount = 0x40;
         if (page->count <= 0x3F) {
             visibleCount = page->count;
@@ -185,8 +184,8 @@ void mp_clan_invites_refresh_outgoing(ClanInvitesScreen10 *screen)
         for (j = 0; j < screen->count; j++) {
             invitation = page->items[j];
             names[j] = invitation + 0x20;
-            screen->ids[j] = *(s32 *)(invitation + 0x1C);
-            if (selectedId == *(s32 *)(invitation + 0x1C)) {
+            screen->ids[j] = ((MpClanInvitesNavigateInvitation *)invitation)->unk_1C;
+            if (selectedId == ((MpClanInvitesNavigateInvitation *)invitation)->unk_1C) {
                 selection = j;
             }
         }
@@ -259,11 +258,12 @@ typedef struct ClanInvitesScreen16 {
 extern void mp_buddies_request(ClanInvitesList *);
 extern void mp_menu_select_item(void *, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 *mp_lobby_context;
 extern u8 mp_clan_buddy_display_names[][0x50];
 
-/* mp_clan_invites_refresh_buddies: (screen) Refresh the buddy choices on a new revision and
- * decode names for display. Fall back to the heading for an empty list. */
+/*
+ * Refresh the buddy choices on a new revision and decode names for display. Fall back to the
+ * heading for an empty list.
+ */
 void mp_clan_invites_refresh_buddies(ClanInvitesScreen16 *screen)
 {
     u8 *names[64];

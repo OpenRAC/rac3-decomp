@@ -1,69 +1,57 @@
 #include "common.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
-/* NTSC-U counterpart of func_L01_004708C8 (src/levels/shared/L01_004708C8.c): 0.0004 -> 0.000277778 */
-typedef int Quad_4708C8 __attribute__((mode(TI)));
-typedef struct {
-    Quad_4708C8 vector;
-    int type, value;
-    short count, extra;
-    float duration;
-} GlowParticleData;
-typedef struct {
-    u8 b0, b1, b2, b3;
-    int type;
-    u8 random, flags;
-    short count;
-    float duration;
-    Quad_4708C8 position;
-    GlowParticleData sub;
-} GlowParticle;
-extern GlowParticle *particle_alloc(int);
-extern int func_0013D3E0(void);
+/*
+ * NTSC-U version of `particle_spawn_glow`. Constants changed from PAL to NTSC-U: 0.0004 ->
+ * 0.000277778.
+ */
+extern Particle *particle_alloc(int);
+extern int random_next_us(void);
 extern u8 *glow_particle_textures_us[];
 __asm__(".extern D_L01_00221284, 16");
 
 /* localdecomp:start func_L01_0046D1D0 */
-GlowParticle *particle_spawn_glow_us(Quad_4708C8 *pos, Quad_4708C8 *vec, int type, int value,
+Particle *particle_spawn_glow_us(vu0_v4 *pos, vu0_v4 *vec, int type, int value,
                                  int count, int extra, int index, int color, int frame,
                                  float duration, float scale)
 {
-    GlowParticle *effect;
-    GlowParticleData *sub;
+    Particle *particle;
+    FirePuffData *data;
 
     if (!count) {
         return 0;
     }
-    effect = particle_alloc(0x5b);
-    if (effect) {
-        effect->position = *pos;
-        *(float *)((char *)&effect->position + 12) = (float)frame;
-        effect->type = type;
-        effect->flags = 0xa4;
+    particle = particle_alloc(0x5b);
+    if (particle) {
+        particle->position = *pos;
+        particle->position.w = (float)frame;
+        particle->color = type;
+        particle->draw_range = 0xa4;
         if (color != -1) {
-            effect->b3 = color;
+            particle->blend = color;
         } else {
-            effect->b3 = 0x48;
+            particle->blend = 0x48;
         }
-        effect->b1 = 0;
-        effect->duration = duration;
-        effect->random = func_0013D3E0();
+        particle->shape = 0;
+        particle->size = duration;
+        particle->spin = random_next_us();
         if (index == -1) {
-            effect->b2 = glow_particle_textures_us[0][0];
+            particle->texture = glow_particle_textures_us[0][0];
         } else {
-            effect->b2 = glow_particle_textures_us[0][index];
+            particle->texture = glow_particle_textures_us[0][index];
         }
-        effect->count = count;
-        sub = &effect->sub;
-        sub->count = count;
-        sub->duration = duration;
-        sub->type = type;
-        sub->value = value;
-        sub->extra = extra;
-        sub->vector = *vec;
-        *(float *)((char *)&sub->vector + 12) = scale * 0.000277777785f;
+        particle->timer = count;
+        data = &particle->data.fire_puff;
+        data->total_life = count;
+        data->start_size = duration;
+        data->start_color = type;
+        data->end_color = value;
+        data->sheds = extra;
+        data->velocity = *vec;
+        data->velocity.w = scale * 0.000277777785f;
     }
-    return effect;
+    return particle;
 }
 /* localdecomp:end func_L01_0046D1D0 */

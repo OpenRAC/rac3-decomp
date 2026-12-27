@@ -4,6 +4,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/cheats_menu_start.h"
+#include "structs/pad.h"
+#include "structs/globals_save.h"
+#include "structs/ui_types.h"
 
 /* declared by functions of L01_0047F220.c, which this file was cut from */
 extern s32 pause_menu_exit_screen(void);
@@ -24,24 +27,9 @@ typedef struct {
 } CheatMenuRow;
 
 /* localdecomp:start func_L01_00480170 */
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 a24[4];
-    f32 a34[4];
-    f32 a44[4];
-} ListWidgetDesc; /* layout record of the options list (as the S_0049C338 / S_004A1F78 locals) */
 extern ListWidgetDesc cheats_menu_list_desc;
 extern CheatMenuRow cheats_menu_rows[];
-typedef struct { u8 pad0[0x694]; s32 f694; u8 pad698[0x10E0 - 0x698]; u8 f10E0[1]; } CheatsMenuDiscToc;
-extern CheatsMenuDiscToc disc_toc;
+extern struct DiscToc disc_toc;
 extern u8 cheat_option_values[] __attribute__((section(".sdata")));
 extern u8 cheat_option_values_snapshot[] __attribute__((section(".sdata")));
 extern s32 cheats_menu_list_desc_ready;
@@ -88,7 +76,7 @@ extern void *image_loader_get(s32);
 extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 extern s32 gui_sprite_set_image_loader_by_id(s32, s32);
 extern s32 gui_container_add(s32, s32);
-extern s32 func_0011A264(void *, s32, s32);
+extern s32 mem_set(void *, s32, s32);
 extern void pause_menu_text_buffers_clear(void);
 extern s32 pause_menu_list_buffer_size(void);
 extern s32 save_screen_text_buffer(s32);
@@ -130,33 +118,33 @@ void cheats_menu_start(void) {
     gui_text_create(0x520004, text_get(0x1C1), 0x8066CCFF, D_L01_001D8344, D_L01_001D8348, 1.0f, 1.0f);
     gui_text_create(0x520005, text_get(0x1BF), 0x8066CCFF, D_L01_001D834C, D_L01_001D8348, 1.0f, 1.0f);
     cheats_menu_image_buffer = (s32)buffer_pool_take(0);
-    image_loader_configure(image_loader_get(0), cheats_menu_image_buffer, 0, disc_toc.f694, (s32)disc_toc.f10E0);
+    image_loader_configure(image_loader_get(0), cheats_menu_image_buffer, 0, disc_toc.base_694, (s32)disc_toc.unk_10E0);
     gui_sprite_set_image_loader_by_id(0x520003, (s32)image_loader_get(0));
     gui_container_add(0x520000, 0x520003);
     gui_container_add(0x520000, 0x520004);
     gui_container_add(0x520000, 0x520005);
     if (cheats_menu_list_desc_ready == 0) {
-        func_0011A264(&cheats_menu_list_desc, 0, sizeof(cheats_menu_list_desc));
+        mem_set(&cheats_menu_list_desc, 0, sizeof(cheats_menu_list_desc));
         col0 = 0.11f;
         col1 = 0.89f;
-        cheats_menu_list_desc.f8 = 0x14;
-        cheats_menu_list_desc.fC = 7;
-        cheats_menu_list_desc.f10 = 7;
-        cheats_menu_list_desc.f14 = 2;
-        cheats_menu_list_desc.f18 = 1.0f;
-        cheats_menu_list_desc.f1C = 0.45f;
-        cheats_menu_list_desc.f20 = 0.053f;
-        cheats_menu_list_desc.a24[0] = col0;
-        cheats_menu_list_desc.a24[1] = col1;
-        cheats_menu_list_desc.a34[0] = 0.35f;
-        cheats_menu_list_desc.a34[1] = 0.35f;
-        cheats_menu_list_desc.a44[0] = 0.75f;
-        cheats_menu_list_desc.a44[1] = 0.75f;
+        cheats_menu_list_desc.parent_id = 0x14;
+        cheats_menu_list_desc.row_count = 7;
+        cheats_menu_list_desc.visible_rows = 7;
+        cheats_menu_list_desc.column_count = 2;
+        cheats_menu_list_desc.text_scale = 1.0f;
+        cheats_menu_list_desc.list_width = 0.45f;
+        cheats_menu_list_desc.row_spacing = 0.053f;
+        cheats_menu_list_desc.unk_24[0] = col0;
+        cheats_menu_list_desc.unk_24[1] = col1;
+        cheats_menu_list_desc.unk_34[0] = 0.35f;
+        cheats_menu_list_desc.unk_34[1] = 0.35f;
+        cheats_menu_list_desc.unk_44[0] = 0.75f;
+        cheats_menu_list_desc.unk_44[1] = 0.75f;
         cheats_menu_list_desc_ready = 1;
     }
     pause_menu_text_buffers_clear();
-    cheats_menu_list_desc.f0 = pause_menu_list_buffer_size();
-    cheats_menu_list_desc.f4 = save_screen_text_buffer(0);
+    cheats_menu_list_desc.unk_00 = pause_menu_list_buffer_size();
+    cheats_menu_list_desc.cell_buffer = save_screen_text_buffer(0);
     list_widget_setup(list_widget_get(0), &cheats_menu_list_desc);
     list_widget_set_highlight(list_widget_get(0), 0.5f, 0.79f, 0.045f, 0.38f, 0.35f, 1);
     list_widget_set_rect(list_widget_get(0), 0.5f, 0.58f, 0.81f, 0.56f);
@@ -203,21 +191,14 @@ void cheats_menu_start(void) {
 
 /* localdecomp:start func_L01_00480800 */
 
-extern s32 list_widget_get(s32);
 extern void list_widget_update(s32, s32);
 extern s32 list_widget_selected_row(s32);
 extern s32 gui_element_set_sprite(s32, s32);
 extern void level_sound_play(s32, s32, s32);
-extern void list_widget_set_row_state(s32, s32, s32);
-extern s32 pause_list_menu_get(void);
-extern void gui_screen_set_next(s32);
 extern void gui_screen_set_stopped(void *);
 extern s32 pause_menu_close_requested(void);
 extern void pause_menu_clear_close_request(void);
-extern s32 pause_menu_exit_screen(void);
-extern u8 *hero_pad;
-extern CheatMenuRow cheats_menu_rows[];
-extern u8 cheat_option_values[] __attribute__((section(".sdata")));
+extern struct Pad *hero_pad;
 extern u8 cheat_big_clank[] __attribute__((section(".sdata")));
 extern u8 cutscene_joint_scale_enabled[] __attribute__((section(".sdata")));
 extern u8 D_L01_001D672C;
@@ -230,14 +211,14 @@ void cheats_menu_update(void *screen) {
     CheatMenuRow *e;
     s32 new_value;
 
-    list_widget_update(list_widget_get(0), *(s32 *)(hero_pad + 0x1C4));
+    list_widget_update(list_widget_get(0), hero_pad->menu_pressed);
     selected = list_widget_selected_row(list_widget_get(0));
     if (cheats_menu_rows[selected].enabled) {
         gui_element_set_sprite(0x520003, cheats_menu_rows[selected].sprite);
     } else {
         gui_element_set_sprite(0x520003, 1);
     }
-    if (*(s32 *)(hero_pad + 0x1C4) & 0x40) {
+    if (hero_pad->menu_pressed & 0x40) {
         selected = list_widget_selected_row(list_widget_get(0));
         e = &cheats_menu_rows[selected];
         if (e->enabled) {
@@ -253,7 +234,7 @@ void cheats_menu_update(void *screen) {
             level_sound_play(4, 0, 0);
             list_widget_set_row_state(list_widget_get(0), selected, e->on ? 3 : 0);
         }
-    } else if (*(s32 *)(hero_pad + 0x1C4) & 0x10) {
+    } else if (hero_pad->menu_pressed & 0x10) {
         gui_screen_set_next(pause_list_menu_get());
         gui_screen_set_stopped(screen);
         level_sound_play(4, 0, 0);

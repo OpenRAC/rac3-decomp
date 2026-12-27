@@ -2,14 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/moby_gravity_up.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_00451290 */
 extern void gravity_direction(void *);
  
 /* Gives the level's up vector at the moby's position; the output and direction flag are passed
    straight on to `gravity_direction`. */
-void moby_gravity_up(void *moby) {
-    gravity_direction((u8 *)moby + 0x10);
+void moby_gravity_up(struct Moby *moby) {
+    gravity_direction(&moby->position);
 }
 /* localdecomp:end func_L01_00451290 */
 
@@ -37,7 +38,7 @@ void level_up_at(void *point, void *out) {
 extern void level_up_at_004512E8(void *);
  
 /* level_up_at for the moby's position. */
-void moby_level_up(void *moby) {
-    level_up_at_004512E8((u8 *)moby + 0x10);
+void moby_level_up(struct Moby *moby) {
+    level_up_at_004512E8(&moby->position);
 }
 /* localdecomp:end func_L01_004512E8 */

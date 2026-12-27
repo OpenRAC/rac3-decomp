@@ -47,7 +47,7 @@ void depth_packet_blend_rect_mp(unsigned long **pp, s32 width, s32 height, s32 b
 /* Reads the depth buffer back as a texture and draws it into the frame in 32 narrow columns
    through a write mask, probably moving depth bits into the alpha channel. The flag picks the
    texture register value and vertex alpha (0x40 or 0x80). */
-/* same code as func_003D8D50 in src/boot_elf/text/3D80E8.c (the steps are long locals kept in registers, as there) */
+/* same code as `front_emit_depth_to_alpha` in src/boot_elf/text/3D80E8.c (the steps are long locals kept in registers, as there) */
 void emit_depth_to_alpha_mp(unsigned long **pp, s32 flag) {
     s32 i;
     s32 column_x, column_u;

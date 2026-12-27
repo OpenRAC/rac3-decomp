@@ -27,8 +27,10 @@ typedef struct {
 s32 mp_menu_slot_push(s32);
 void mp_menu_enter(void *);
 
-/* mp_password_open: (screen) Screen 26 (password popup). Enable the password field and set its
- * text flags for the modal prompt. */
+/*
+ * Screen 26 (password popup). Enable the password field and set its text flags for the modal
+ * prompt.
+ */
 void mp_password_open(PasswordHeadingData *screen) {
     mp_menu_slot_push(0x3A0000);
     mp_menu_enter(screen);

@@ -1,8 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_31.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/sound.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L31_003A06D0 (src/levels/shared/L31_003A06D0.c): func_003BE4F0 gets 5, not 4; NTSC-U addresses */
+/*
+ * NTSC-U version of `vidcomic_l31_shot_update`: `moby_anim_blend_us` gets 5, not 4; NTSC-U
+ * addresses.
+ */
 /* localdecomp:start func_L31_0039EF10 */
 #include "vu0.h"
 extern f32 vidcomic_l31_shot_radius_us; __asm__(".extern D_L31_001DE780, 4");
@@ -16,41 +25,45 @@ extern u8 coll_result_vidcomic_l31_us[];
 extern u8 sound_slots_base_us[];
 extern s32 moby_is_triggered(void *);
 extern void moby_set_state(void *, s32, s32);
-extern f32 func_00389410(f32);
+extern f32 angle_wrap_us(f32);
 extern s32 moby_state_entered(void *);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern s32 coll_sphere_push(void *, f32, s32, void *);
-extern s32 func_00388398(void *);
-extern void ball_damage_pushed(u8 *, u8 *, s32, s32, s32, s32, f32, f32, f32);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389380(f32, f32);
+extern s32 timer_tick_us(void *);
+extern void ball_damage_pushed(struct Moby *, u8 *, s32, s32, s32, s32, f32, f32, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
 extern void moby_set_colour(void *, s32, s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_003BEB48(f32, f32, f32);
-extern void func_00389158(void *, void *, void *, f32);
-extern void func_003886E8(void *, void *, f32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 lerp_us(f32, f32, f32);
+extern void vec_rotate_axis_us(void *, void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern void moby_set_triggered(void *, s32);
-extern void vidcomic_shot_particles(u8 *);
-extern void vidcomic_shot_init(u8 *);
+extern void vidcomic_shot_particles(struct Moby *);
+extern void vidcomic_shot_init(struct Moby *);
 extern void vidcomic_shot_remove(void *);
 extern void moby_sounds_stop(void *, s32);
-extern void vidcomic_shot_light(u8 *);
-extern s32 vidcomic_l31_shot_spawn(void *m, void *a, void *b, void *c, s32 i4, s32 i5, s32 i6, s32 i7, s32 i8, f32 x, f32 y, f32 z);
+extern void vidcomic_shot_light(struct Moby *);
+extern s32 vidcomic_l31_shot_spawn_us(void *m, void *a, void *b, void *c, s32 i4, s32 i5, s32 i6, s32 i7, s32 i8, f32 x, f32 y, f32 z);
 
-void vidcomic_l31_shot_update(u8 *m) {
-    u8 *s = *(u8 **)(m + 0x68);
+
+/* Update of the vid-comic shot (class 0x18C5): flies under its acceleration, damaging what it
+   passes, and bursts when it hits something or its timer runs out. A primary shot then throws off
+   a fan of small shots before the moby is removed. */
+void vidcomic_l31_shot_update_us(struct Moby *m) {
+    struct VidcomicShotVars *s = m->pvar;
     vu0_v4 v10;
     f32 a = vidcomic_l31_shot_radius_us;
     f32 b;
-    if (*(s32 *)(s + 0x3C) == 0) {
-        a *= *(f32 *)(s + 0x60);
+    if (s->is_primary == 0) {
+        a *= s->scale;
     }
     b = vidcomic_l31_shot_burst_end_radius_us;
-    if (*(s32 *)(s + 0x3C) == 0) {
-        b *= *(f32 *)(s + 0x60);
+    if (s->is_primary == 0) {
+        b *= s->scale;
     }
-    switch (m[0x20]) {
+    switch (m->state) {
     case 0:
         vidcomic_shot_init(m);
         moby_set_state(m, 1, -1);
@@ -62,112 +75,112 @@ void vidcomic_l31_shot_update(u8 *m) {
             moby_set_state(m, 2, -1);
         }
         vidcomic_shot_particles(m);
-        *(f32 *)(m + 0xF0) = func_00389410(0.0f);
-        *(f32 *)(m + 0xF8) = -1.5707964f;
+        m->rotation.x = angle_wrap_us(0.0f);
+        m->rotation.z = -1.5707964f;
         moby_set_colour(m, 0xFF, 0xFF, 0xFF);
-        k = *(s32 *)(s + 0x34);
-        if (k == -1 || *(u8 **)((e = sound_slots_base_us + (k << 7)) + 0xDC) != m || e[0xD0] == 0) {
-            *(s32 *)(s + 0x34) = func_0039FE80(1, 4, m);
+        k = s->sound_slot;
+        if (k == -1 || ((struct SoundSlot *)(e = sound_slots_base_us + (k << 7)))->owner != m || e[0xD0] == 0) {
+            s->sound_slot = moby_play_sound_us(1, 4, m);
         }
         break;
     }
     case 2: {
         s32 k;
         u8 *e;
-        if (moby_state_entered(m) && m[0x43] != 1) {
-            func_003BE4F0(m, 1, 0, 5);
+        if (moby_state_entered(m) && m->cur_seq != 1) {
+            moby_anim_blend_us(m, 1, 0, 5);
         }
-        *(u16 *)(m + 0x96) += 1;
-        *(f32 *)(s + 0x10) += *(f32 *)(s + 0x20);
-        *(f32 *)(s + 0x18) += *(f32 *)(s + 0x24);
-        vec_add_ba(&v10, m + 0x10, s + 0x10);
-        if (coll_sphere_push(&v10, a, 0x12, m) != 0 || func_00388398(s + 0x28) != 0) {
-            u8 *g = coll_result_vidcomic_l31_us;
-            if (*(s32 *)(g + 0x18) != 0) {
-                *(s32 *)(s + 0x40) = *(s32 *)(g + 0x18);
+        m->state_time += 1;
+        s->vel.x += s->unk_20;
+        s->vel.z += s->unk_24;
+        vec_add_ba(&v10, &m->position, &s->vel);
+        if (coll_sphere_push(&v10, a, 0x12, m) != 0 || timer_tick_us(&s->lifetime) != 0) {
+            struct VidcomicL31ShotCarrierMotion *g = coll_result_vidcomic_l31_us;
+            if (*(s32 *)&g->unk_18 != 0) {
+                s->hit_moby = *(s32 *)&g->unk_18;
             }
-            *(vu0_q *)(m + 0x10) = *(vu0_q *)(g + 0x20);
+            m->position = g->position;
             moby_set_state(m, 3, -1);
         } else {
-            *(vu0_q *)(m + 0x10) = *(vu0_q *)&v10;
+            m->position = v10;
         }
-        if (*(s32 *)(s + 0x3C) != 0) {
-            ball_damage_pushed(m, m + 0x10, 1, 0, 1, 0, a, *(f32 *)(s + 0x2C), 1.0f);
+        if (s->is_primary != 0) {
+            ball_damage_pushed(m, &m->position, 1, 0, 1, 0, a, s->damage, 1.0f);
         }
         vidcomic_shot_particles(m);
-        if (*(f32 *)(s + 0x18) == 0.0f) {
+        if (s->vel.z == 0.0f) {
             break;
         }
-        if (*(f32 *)(s + 0x10) == 0.0f) {
-            *(f32 *)(m + 0xF0) = 0.0f;
+        if (s->vel.x == 0.0f) {
+            m->rotation.x = 0.0f;
         } else {
-            *(f32 *)(m + 0xF0) = func_00388A28(*(f32 *)(s + 0x10), *(f32 *)(s + 0x18));
-            *(f32 *)(m + 0xF0) = func_00389380(*(f32 *)(m + 0xF0),
-                                               *(f32 *)(s + 0x10) < 0.0f ? vidcomic_l31_shot_pitch_offset_neg_x_us : vidcomic_l31_shot_pitch_offset_pos_x_us);
+            m->rotation.x = fast_atan2_us(s->vel.x, s->vel.z);
+            m->rotation.x = angle_add_us(m->rotation.x,
+                                               s->vel.x < 0.0f ? vidcomic_l31_shot_pitch_offset_neg_x_us : vidcomic_l31_shot_pitch_offset_pos_x_us);
         }
-        *(f32 *)(m + 0xF8) = -1.5707964f;
+        m->rotation.z = -1.5707964f;
         moby_set_colour(m, 0xFF, 0xFF, 0xFF);
-        k = *(s32 *)(s + 0x34);
-        if (k == -1 || *(u8 **)((e = sound_slots_base_us + (k << 7)) + 0xDC) != m || e[0xD0] == 0) {
-            *(s32 *)(s + 0x34) = func_0039FE80(1, 4, m);
+        k = s->sound_slot;
+        if (k == -1 || ((struct SoundSlot *)(e = sound_slots_base_us + (k << 7)))->owner != m || e[0xD0] == 0) {
+            s->sound_slot = moby_play_sound_us(1, 4, m);
         }
         break;
     }
     case 3: {
         vu0_v4 v20, v30, v40;
-        u8 *t = 0;
-        u8 *o = *(u8 **)(s + 0x40);
+        struct VidcomicL31ShotCarrierMotion *t = 0;
+        struct Moby *o = s->hit_moby;
         s32 i;
         f32 f;
-        if (o != 0 && (*(u16 *)(o + 0x34) & 0x20)) {
-            t = *(u8 **)(*(u8 **)(o + 0x68) + 8);
+        if (o != 0 && (o->mode_flags & 0x20)) {
+            t = ((VidcomicL31ShotUpdateVars *)o->pvar)->carrier_motion;
         }
         if (moby_state_entered(m)) {
-            if (*(s32 *)(s + 0x3C) != 0) {
-                func_0039FE80(0, 0, m);
+            if (s->is_primary != 0) {
+                moby_play_sound_us(0, 0, m);
             }
-            *(s32 *)(m + 0x98) = 0;
-            *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
+            m->collision = 0;
+            m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(m, 1);
-            *(s32 *)(s + 0x28) = D_L31_001DE724_0039EF10;
-            if (*(s32 *)(s + 0x3C) != 0) {
+            s->lifetime = D_L31_001DE724_0039EF10;
+            if (s->is_primary != 0) {
                 for (i = 0; i < D_L31_001DE720_0039EF10; i++) {
                     vu0_v4 *pv = &v20;
                     vu0_v4 *up = &v40;
                     *(vu0_q *)&v40 = 0;
                     v40.y = 1.0f;
                     v40.w = 1.0f;
-                    func_00388830(pv, s + 0x10, *(f32 *)(s + 0x38));
-                    f = func_003BEB48(2.0420351f, 4.2411504f, (f32)i / (f32)D_L31_001DE720_0039EF10);
-                    func_00389158(pv, pv, up, f);
+                    vec_set_length_us(pv, &s->vel, s->fragment_speed);
+                    f = lerp_us(2.0420351f, 4.2411504f, (f32)i / (f32)D_L31_001DE720_0039EF10);
+                    vec_rotate_axis_us(pv, pv, up, f);
                     if (t != 0) {
-                        vec_add_ab(pv, pv, t + 0x10);
+                        vec_add_ab(pv, pv, &t->unk_00[16]);
                     }
-                    func_003886E8(&v10, pv, vidcomic_l31_shot_fan_spawn_step_us);
-                    vec_add_ba(&v10, m + 0x10, &v10);
+                    vec_scale_us(&v10, pv, vidcomic_l31_shot_fan_spawn_step_us);
+                    vec_add_ba(&v10, &m->position, &v10);
                     qzero(&v30);
-                    v30.x = *(f32 *)(s + 0x20);
-                    v30.z = *(f32 *)(s + 0x24);
-                    moby_set_triggered((void *)vidcomic_l31_shot_spawn(*(void **)(s + 0x30), pv, &v10, &v30,
-                                                        *(s32 *)(s + 0x44), *(s32 *)(s + 0x48),
-                                                        *(s32 *)(s + 0x4C), *(s32 *)(s + 0x50), 0,
-                                                        1.0f, *(f32 *)(s + 0x38), *(f32 *)(s + 0x60)), 1);
+                    v30.x = s->unk_20;
+                    v30.z = s->unk_24;
+                    moby_set_triggered((void *)vidcomic_l31_shot_spawn_us(s->source, pv, &v10, &v30,
+                                                        s->color_a0, s->color_a1,
+                                                        s->color_b0, s->color_b1, 0,
+                                                        1.0f, s->fragment_speed, s->scale), 1);
                 }
             }
         }
         if (t != 0) {
-            vec_add_ab(m + 0x10, m + 0x10, t + 0x10);
-            if (*(f32 *)(t + 0x18) < 0.0f) {
-                *(f32 *)(m + 0x18) -= *(f32 *)(t + 0x18);
+            vec_add_ab(&m->position, &m->position, &t->unk_00[16]);
+            if (t->unk_18 < 0.0f) {
+                m->position.z -= t->unk_18;
             }
         }
-        f = (f32)(D_L31_001DE724_0039EF10 - *(s32 *)(s + 0x28)) / (f32)D_L31_001DE724_0039EF10;
+        f = (f32)(D_L31_001DE724_0039EF10 - s->lifetime) / (f32)D_L31_001DE724_0039EF10;
         vidcomic_shot_particles(m);
-        if (*(s32 *)(s + 0x3C) != 0) {
-            f = func_003BEB48(a, b, 1.0f - f);
-            ball_damage_pushed(m, m + 0x10, 1, 0, 1, 0, f, 20.0f, 1.0f);
+        if (s->is_primary != 0) {
+            f = lerp_us(a, b, 1.0f - f);
+            ball_damage_pushed(m, &m->position, 1, 0, 1, 0, f, 20.0f, 1.0f);
         }
-        if (func_00388398(s + 0x28)) {
+        if (timer_tick_us(&s->lifetime)) {
             moby_set_state(m, 4, -1);
         }
         break;
@@ -176,7 +189,7 @@ void vidcomic_l31_shot_update(u8 *m) {
         vidcomic_shot_remove(m);
         return;
     }
-    if (*(s32 *)(s + 0x3C) > 0) {
+    if (s->is_primary > 0) {
         vidcomic_shot_light(m);
     }
 }

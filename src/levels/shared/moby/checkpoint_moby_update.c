@@ -5,23 +5,15 @@
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/checkpoint_moby_update.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/moby_types.h"
+#include "structs/sound.h"
 
 /* localdecomp:start func_L02_002FEF08 */
 #include "vu0.h"
-typedef struct { s32 id, unused, flags, state, repeat, event, area, count, timer, message; } CheckpointMobyVars;
-typedef struct {
- u8 pad0[0x10]; vu0_v4 pos; u8 state, pad21[15]; u8 distance, pad31[0x37];
- CheckpointMobyVars *p; u8 pad6c[0x44]; u8 area, padb1; s16 index; u8 padb4[8];
- u8 initialized, padbd[0x33]; vu0_v4 rot;
-} CheckpointMoby;
-typedef struct { u8 pad0[0x38]; s32 a,b; } CheckpointHeroRecord;
-typedef struct {
- s32 active; u8 pad4[12]; vu0_v4 pos,rot; s32 a,b,c;
- u8 d,e,f,g,h,i; u8 pad42[2]; f32 j,k,l,m; s32 mode; CheckpointHeroRecord *ptr; s32 n;
- u8 pad60[0x404]; u8 bits[0x800]; s32 o,p;
-} CheckpointSaveRecord;
-typedef struct { u8 pad0[0x25c0]; CheckpointHeroRecord *ptr; u8 pad25c4[0x20]; u8 mode; u8 pad25e5[0x295]; s16 n; } CheckpointHeroFields;
-typedef struct { u8 pad0[0x40]; u8 a,b,c; u8 pad43[0x71]; s32 n; } CheckpointSoundFields;
 extern s32 level_frame_count;
 extern s32 level_current_holostar_sda;
 extern s32 level_current;
@@ -31,18 +23,18 @@ extern u8 hero_body_kind[];
 extern u32 hero_state_type[];
 extern s32 hero_state[];
 extern u8 hero_position[];
-extern CheckpointSaveRecord moby_spent_by_uid_florana;
+extern struct MobySpentByUid moby_spent_by_uid_florana;
 extern u8 checkpoint_saved_data_florana[];
 extern u8 checkpoint_current_data_florana[];
-extern CheckpointSaveRecord checkpoint_current_florana;
-extern CheckpointHeroFields hero;
-extern CheckpointSoundFields sound_slots_base;
+extern struct MobySpentByUid checkpoint_current_florana;
+extern struct Hero hero;
+extern struct SoundSlot sound_slots_base;
 extern s16 sound_stream_state[];
 extern s32 current_chunk[];
 extern u8 fog_red,fog_green,fog_blue;
 extern f32 fog_near_distance_florana,fog_far_distance_florana,fog_near_intensity_florana,fog_far_intensity_florana;
 extern s32 level_change_source_level;
-extern CheckpointMoby *checkpoint_message_moby_florana;
+extern struct CheckpointMessageMoby *checkpoint_message_moby_florana;
 __asm__(".extern D_L02_001DE4C0, 16");
 __asm__(".extern D_001D545C, 16");
 __asm__(".extern D_L02_001DE364, 16");
@@ -67,8 +59,8 @@ extern void message_show(s32,s32,s32);
 /* Update of a checkpoint moby: once its conditions hold and the hero is in its trigger cuboid,
    saves a checkpoint just above the ground at the moby, with its rotation. It re-arms after the
    hero leaves only if set to repeat. */
-void checkpoint_moby_update(CheckpointMoby *moby) {
-    CheckpointMobyVars *pvars = moby->p;
+void checkpoint_moby_update(struct CheckpointMessageMoby *moby) {
+    struct CheckpointMessageMobyUnk68 *pvars = moby->pvars;
     vu0_v4 spot;
     s32 i;
     s32 collected_bits;
@@ -93,7 +85,7 @@ void checkpoint_moby_update(CheckpointMoby *moby) {
         pvars->timer = 0;
         return;
     }
-    if (pvars->area != -1 && !(progress_flags[pvars->area + (level_current_holostar_sda << 4)] & 0x80)) {
+    if (pvars->unk_18 != -1 && !(progress_flags[pvars->unk_18 + (level_current_holostar_sda << 4)] & 0x80)) {
         return;
     }
     if ((pvars->flags & 2) && hero_body_kind[0] != 1) {
@@ -111,7 +103,7 @@ void checkpoint_moby_update(CheckpointMoby *moby) {
     if (pvars->state == 2 && timer_tick(&pvars->timer)) {
         pvars->state = 0;
     }
-    if (!point_in_cuboid(hero_position, pvars->id, 0) && !moby_spent_by_uid_florana.bits[moby->index]) {
+    if (!point_in_cuboid(hero_position, pvars->cuboid_index, 0) && !moby_spent_by_uid_florana.bits[moby->index]) {
         collected_bits = moby_kill_counts[(moby->index >> 1) + (level_current_holostar_sda << 10)];
         if (moby->index & 1) {
             if ((collected_bits >> 4) & 7) {
@@ -126,8 +118,8 @@ check:
     if (!game_mode_in_cutscene()) {
         if (!pvars->state || (pvars->repeat && !pvars->timer)) {
             pvars->state = 1;
-            progress_flag_set(moby->area);
-            *(vu0_q *)&spot = *(vu0_q *)&moby->pos;
+            progress_flag_set(moby->flag);
+            spot = moby->pos;
             spot.z = raycast_down_height_front(&spot, 0, 0, 0.5f);
             if (fabs_asm(moby->pos.z - spot.z) > 2.0f) {
                 spot.z = moby->pos.z;
@@ -135,7 +127,7 @@ check:
             if (level_current != 24) {
                 checkpoint_save(&spot, &moby->rot);
             } else {
-                if (hero.mode == 4) {
+                if (hero.body_kind == 4) {
                     return;
                 }
                 copy_memory_aligned(checkpoint_saved_data_florana, checkpoint_current_data_florana, 0x404);
@@ -164,26 +156,26 @@ check:
                     }
                 }
                 moby_spent_by_uid_florana.active = 1;
-                *(vu0_q *)&moby_spent_by_uid_florana.pos = *(vu0_q *)&spot;
+                moby_spent_by_uid_florana.pos = spot;
                 *(vu0_q *)&moby_spent_by_uid_florana.rot = *(vu0_q *)&moby->rot;
-                moby_spent_by_uid_florana.a = hero.ptr->a;
-                moby_spent_by_uid_florana.b = hero.ptr->b;
-                moby_spent_by_uid_florana.mode = hero.mode;
-                moby_spent_by_uid_florana.ptr = hero.ptr;
-                moby_spent_by_uid_florana.n = hero.n;
-                moby_spent_by_uid_florana.c = sound_slots_base.n;
-                moby_spent_by_uid_florana.d = sound_slots_base.a;
-                moby_spent_by_uid_florana.e = sound_slots_base.b;
-                moby_spent_by_uid_florana.f = sound_slots_base.c;
-                moby_spent_by_uid_florana.o = sound_stream_state[0x24];
-                moby_spent_by_uid_florana.p = current_chunk[0];
-                moby_spent_by_uid_florana.g = fog_red;
-                moby_spent_by_uid_florana.h = fog_green;
-                moby_spent_by_uid_florana.i = fog_blue;
-                moby_spent_by_uid_florana.j = fog_near_distance_florana;
-                moby_spent_by_uid_florana.k = fog_far_distance_florana;
-                moby_spent_by_uid_florana.l = fog_near_intensity_florana;
-                moby_spent_by_uid_florana.m = fog_far_intensity_florana;
+                moby_spent_by_uid_florana.unk_30 = ((CheckpointHeroRecord *)hero.body_moby)->a;
+                moby_spent_by_uid_florana.unk_34 = ((CheckpointHeroRecord *)hero.body_moby)->b;
+                moby_spent_by_uid_florana.body_kind = hero.body_kind;
+                *(CheckpointHeroRecord **)&moby_spent_by_uid_florana.ptr = (CheckpointHeroRecord *)hero.body_moby;
+                moby_spent_by_uid_florana.unk_5C = hero.unk_287A;
+                moby_spent_by_uid_florana.unk_38 = sound_slots_base.reverb_depth;
+                moby_spent_by_uid_florana.unk_3C = sound_slots_base.table_head[64];
+                moby_spent_by_uid_florana.unk_3D = sound_slots_base.table_head[65];
+                moby_spent_by_uid_florana.unk_3E = sound_slots_base.table_head[66];
+                moby_spent_by_uid_florana.unk_C64 = sound_stream_state[0x24];
+                moby_spent_by_uid_florana.unk_C68 = current_chunk[0];
+                moby_spent_by_uid_florana.fog_red_florana = fog_red;
+                moby_spent_by_uid_florana.fog_green_florana = fog_green;
+                moby_spent_by_uid_florana.fog_blue_florana = fog_blue;
+                moby_spent_by_uid_florana.unk_44 = fog_near_distance_florana;
+                moby_spent_by_uid_florana.unk_48 = fog_far_distance_florana;
+                moby_spent_by_uid_florana.unk_4C = fog_near_intensity_florana;
+                moby_spent_by_uid_florana.unk_50 = fog_far_intensity_florana;
                 autosave_request(0, level_change_source_level);
             }
             checkpoint_current_florana.bits[moby->index] = 0;
@@ -210,7 +202,7 @@ inactive:
             pvars->state = 2;
         }
     }
-    if (!moby->state && (progress_flags[moby->area + (level_current << 4)] & 0x80)) {
+    if (!moby->state && (progress_flags[moby->flag + (level_current << 4)] & 0x80)) {
         moby->state = 1;
     }
 }

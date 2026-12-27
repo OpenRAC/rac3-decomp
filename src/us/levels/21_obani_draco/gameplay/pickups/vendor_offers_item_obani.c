@@ -1,11 +1,11 @@
 #include "common.h"
 #include "names/us/levels/level_21.h"
 #include "names/us/levels/shared.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_gameplay.h"
 
-/* NTSC-U counterpart of func_L21_003F27E8 (src/levels/21_obani_draco/L21_003F27E8.c) */
 /* localdecomp:start func_L21_003F0228 */
-typedef struct { int key; int off; } VendorItemLevel;
-extern VendorItemLevel vendor_item_levels_obani_us[];
+extern struct VendorItemLevels vendor_item_levels_obani_us[];
 __asm__(".extern D_L21_002DA100, 16");
 extern unsigned char level_visited_us[8];
 __asm__(".extern D_001D5570, 16");
@@ -21,7 +21,7 @@ int vendor_offers_item_obani_us(int a0, int a1) {
     if (a0 == 0x67) return tyhrranosis_boss_defeated_flag_us[0] != 0;
     for (i = 0; vendor_item_levels_obani_us[i].key != 0; i++) {
         if (a0 == vendor_item_levels_obani_us[i].key) {
-            if (vendor_item_levels_obani_us[i].off == a1 || level_visited_us[vendor_item_levels_obani_us[i].off] != 0) return 1;
+            if (vendor_item_levels_obani_us[i].level == a1 || level_visited_us[vendor_item_levels_obani_us[i].level] != 0) return 1;
             return 0;
         }
     }

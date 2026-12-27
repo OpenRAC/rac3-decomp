@@ -3,6 +3,8 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/crypto/des_set_key.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/crypto_types.h"
 
 /* localdecomp:start func_L39_004ECE38 */
 extern void *crypto_get_globals(void);
@@ -11,16 +13,24 @@ extern s32 des_is_weak_key(void *);
 extern const s32 des_round_shifts[16];
 extern const unsigned long des_key_permutation_tables[8][64];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} DesSetKeyCryptoGetGlobals;
+
+
 /* from OpenSSL's set_key.c des_set_key */
-/* des_set_key: Build the 16-round DES schedule from key. Return zero on success or, when
- * checking is enabled, -1 for parity or -2 for a listed weak key. */
+/*
+ * Build the 16-round DES schedule from key. Return zero on success or, when checking is enabled,
+ * -1 for parity or -2 for a listed weak key.
+ */
 s32 des_set_key(u8 *key, unsigned long *schedule) {
     unsigned long left, right, permuted, selected, pair;
     u8 *cursor;
     unsigned long *round_keys;
     s32 round;
 
-    if (*(s32 *)((u8 *)crypto_get_globals() + 0x1C)) {
+    if (((DesSetKeyCryptoGetGlobals *)crypto_get_globals())->unk_1C) {
         if (!des_check_key_parity(key))
             return -1;
         if (des_is_weak_key(key))
@@ -79,14 +89,6 @@ s32 des_set_key(u8 *key, unsigned long *schedule) {
 LINKER_REMNANT("asm/levels", func_L39_004ED220);
 
 /* localdecomp:start func_L39_004ED228 */
-/* OpenSSL 0.9.4's DSA_verify (dsa_vrf.c, public source) */
-typedef struct {
-    u32 *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} SslBigNum;
 
 typedef struct {
     s32 length;
@@ -94,25 +96,12 @@ typedef struct {
     u8 *data;
 } AS_004ED228;
 
-typedef struct {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    long slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} Asn1ParseContext;
 
 typedef struct {
     s32 pad;
     s32 version;
     s32 write_params;
-    SslBigNum *p;
+    SslBigNum *modulus;
     SslBigNum *q;
     SslBigNum *g;
     SslBigNum *pub_key;
@@ -129,7 +118,7 @@ extern s32 asn1_GetSequence(Asn1ParseContext *, long *);
 extern void *d2i_ASN1_INTEGER(AS_004ED228 **, u8 **, long);
 extern SslBigNum *BN_bin2bn_004ED228(u8 *, s32, SslBigNum *);
 extern s32 asn1_Finish(Asn1ParseContext *);
-extern void *func_L39_004FCF40(void);
+extern void *bn_mont_ctx_new(void);
 extern s32 BN_MONT_CTX_set_004ED228(void *, SslBigNum *, void *);
 extern SslBigNum *BN_mod_inverse_004ED228(SslBigNum *, SslBigNum *, SslBigNum *, void *);
 extern s32 bn_mod_mul_004ED228(SslBigNum *, SslBigNum *, SslBigNum *, SslBigNum *, void *);
@@ -141,8 +130,10 @@ extern void BN_free_004ED228(SslBigNum *);
 extern void BN_CTX_free(void *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-/* DSA_verify: Check siglen bytes of DER signature in sigbuf against dgst of dgst_len bytes using
- * dsa. Return 1 for a match or zero on failure. Type is unused. */
+/*
+ * Check siglen bytes of DER signature in sigbuf against dgst of dgst_len bytes using dsa. Return 1
+ * for a match or zero on failure. Type is unused.
+ */
 s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DsaKey *dsa) {
     long length = siglen;
     Asn1ParseContext reader;
@@ -174,8 +165,8 @@ s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DsaKey 
     if (!asn1_Finish(&reader)) goto err;
 
     if (dsa->method_mont_p == 0 && (dsa->flags & 1)) {
-        if ((dsa->method_mont_p = func_L39_004FCF40()) != 0)
-            if (!BN_MONT_CTX_set_004ED228(dsa->method_mont_p, dsa->p, ctx)) goto err;
+        if ((dsa->method_mont_p = bn_mont_ctx_new()) != 0)
+            if (!BN_MONT_CTX_set_004ED228(dsa->method_mont_p, dsa->modulus, ctx)) goto err;
     }
     mont = dsa->method_mont_p;
 
@@ -185,7 +176,7 @@ s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DsaKey 
     if (BN_bin2bn_004ED228(dgst, dgst_len, &u1) == 0) goto err_bn;
     if (!bn_mod_mul_004ED228(&u1, &u1, &u2, dsa->q, ctx)) goto err_bn;
     if (!bn_mod_mul_004ED228(&u2, &sig_r, &u2, dsa->q, ctx)) goto err_bn;
-    if (!BN_mod_exp2_mont(&product, dsa->g, &u1, dsa->pub_key, &u2, dsa->p, ctx, mont)) goto err_bn;
+    if (!BN_mod_exp2_mont(&product, dsa->g, &u1, dsa->pub_key, &u2, dsa->modulus, ctx, mont)) goto err_bn;
     if (!BN_mod_004ED228(&u1, &product, dsa->q, ctx)) goto err_bn;
     valid = BN_ucmp(&u1, &sig_r) == 0;
     if (0) {
@@ -215,16 +206,17 @@ typedef struct {
     long flags;
 } OS_004ED578;
 
-extern s32 func_L39_004FAC48(OS_004ED578 *, u8 **);
+extern s32 i2d_asn1_octet_string(OS_004ED578 *, u8 **);
 extern s32 rsa_size(void *);
 extern s32 rsa_private_encrypt(s32, u8 *, u8 *, void *, s32);
 extern void *CRYPTO_malloc(s32);
 extern void CRYPTO_free(void *);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void mp_memset(void *, s32, s32);
 
-/* RSA_sign_ASN1_OCTET_STRING: Encode m_len bytes at m as an octet string and sign with rsa.
- * Write sigret and siglen and return 1 on success or zero on failure. Type is unused. */
+/*
+ * Encode m_len bytes at m as an octet string and sign with rsa. Write sigret and siglen and return
+ * 1 on success or zero on failure. Type is unused.
+ */
 s32 RSA_sign_ASN1_OCTET_STRING(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void *rsa) {
     OS_004ED578 octets;
     s32 length, width, ok = 0;
@@ -234,25 +226,25 @@ s32 RSA_sign_ASN1_OCTET_STRING(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *sigl
     octets.length = m_len;
     octets.data = m;
 
-    length = func_L39_004FAC48(&octets, 0);
+    length = i2d_asn1_octet_string(&octets, 0);
     width = rsa_size(rsa);
     if ((length - 1) > width) {
         ERR_put_error(4, 0x80, 0x6F, 0, 0);
         return 0;
     }
-    encoded = CRYPTO_malloc((u32)width + 1);
+    encoded = CRYPTO_malloc(width + 1);
     if (encoded == 0) {
         ERR_put_error(4, 0x80, 0x21, 0, 0);
         return 0;
     }
     cursor = encoded;
-    func_L39_004FAC48(&octets, &cursor);
+    i2d_asn1_octet_string(&octets, &cursor);
     length = rsa_private_encrypt(length, encoded, sigret, rsa, 1);
     if (length > 0) {
         *siglen = length;
         ok = 1;
     }
-    mp_memset(encoded, 0, (u32)width + 1);
+    mp_memset(encoded, 0, width + 1);
     CRYPTO_free(encoded);
     return ok;
 }
@@ -266,17 +258,20 @@ typedef struct {
     u8 *data;
 } OS_004ED6A8;
 
-extern s32 rsa_size(void *);
 extern s32 rsa_public_decrypt(s32, u8 *, u8 *, void *, s32);
-extern void *func_L39_004FAC68(void *, u8 **, s32);
-extern void ASN1_STRING_free(void *);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
+extern void *d2i_asn1_octet_string(void *, u8 **, s32);
 extern s32 mp_memcmp(void *, void *, s32);
 
-/* RSA_verify_ASN1_OCTET_STRING: Check siglen bytes in sigbuf with rsa and compare the decoded
- * octets with m_len bytes of m. Return 1 for a match or zero otherwise. Dtype is unused. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xBC];
+    /* 0xBC */ s32 callback;
+} DesSetKeyCtx;
+
+
+/*
+ * Check siglen bytes in sigbuf with rsa and compare the decoded octets with m_len bytes of m.
+ * Return 1 for a match or zero otherwise. Dtype is unused.
+ */
 s32 RSA_verify_ASN1_OCTET_STRING(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void *rsa) {
     s32 length;
     s32 valid = 0;
@@ -301,12 +296,12 @@ s32 RSA_verify_ASN1_OCTET_STRING(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 si
     }
 
     cursor = decoded;
-    octets = func_L39_004FAC68(0, &cursor, length);
+    octets = d2i_asn1_octet_string(0, &cursor, length);
     if (octets == 0) {
         goto err;
     }
 
-    if ((u32)octets->length != m_len || mp_memcmp(m, octets->data, m_len) != 0) {
+    if (octets->length != m_len || mp_memcmp(m, octets->data, m_len) != 0) {
         ERR_put_error(4, 0x81, 0x67, 0, 0);
     } else {
         valid = 1;
@@ -322,10 +317,9 @@ err:
 /* localdecomp:end func_L39_004ED6A8 */
 
 /* localdecomp:start func_L39_004ED810 */
-/* sha1_set_block_callback: Store callback in the context slot at 0xBC used by the block routine.
- * Return zero. */
-s32 sha1_set_block_callback(u8 *ctx, s32 callback) {
-    *(s32 *)(ctx + 0xBC) = callback;
+/* Store callback in the context slot at 0xBC used by the block routine. Return zero. */
+s32 sha1_set_block_callback(DesSetKeyCtx *ctx, s32 callback) {
+    ctx->callback = callback;
     return 0;
 }
 /* localdecomp:end func_L39_004ED810 */
@@ -342,8 +336,10 @@ typedef struct {
     s32 (*block)();
 } Sha1InitView_004ED820;
 
-/* sha1_init: Initialize the five SHA-1 chaining words in ctx, reset the length counters and
- * select the block routine. */
+/*
+ * Initialize the five SHA-1 chaining words in ctx, reset the length counters and select the block
+ * routine.
+ */
 void sha1_init(Sha1InitView_004ED820 *ctx) {
     ctx->h[0] = 0x67452301;
     ctx->h[1] = 0xEFCDAB89;
@@ -358,13 +354,12 @@ void sha1_init(Sha1InitView_004ED820 *ctx) {
 /* localdecomp:end func_L39_004ED820 */
 
 /* localdecomp:start func_L39_004ED888 */
-/* OpenSSL 0.9.x SHA1_Update (sha_dgst.c, public source); ULONG is u64.
-   The main block loop's pointer choice comes from a read past the end of reg_single_usage in the
-   2.9-ee cc1 (loop.c combine_givs), which tools/ee29.py gives its result on Windows on every host
-   (fixed_cc1). Where that array ends depends on the function's pseudo count: `p[sw] = l; sw++;`
-   (two fewer temporaries than `p[sw++] = l;`) puts it where retail's was. */
+/*
+ * Where that array ends depends on the function's pseudo count: `p[sw] = l; sw++;` (two fewer
+ * temporaries than `p[sw++] = l;`) puts it where retail's was.
+ */
 typedef struct {
-    u64 h0, h1, h2, h3, h4;
+    u64 unk_00, h1, h2, h3, h4;
     u64 Nl, Nh;
     u64 data[16];
     s32 num;
@@ -376,8 +371,10 @@ typedef struct {
                              l |= (((u64)(*((c)++))) << 8), \
                              l |= (((u64)(*((c)++)))))
 
-/* SHA1_Update: Add len bytes from data to the SHA-1 count of ctx. Process complete blocks and
- * keep any partial word for the next call. */
+/*
+ * OpenSSL 0.9.x SHA1_Update (sha_dgst.c, public source); ULONG is u64. Add len bytes from data to
+ * the SHA-1 count of ctx. Process complete blocks and keep any partial word for the next call.
+ */
 void SHA1_Update(Sha1Context *ctx, u8 *data, u64 len) {
     u64 *words;
     s32 end_word, end_byte, start_word, start_byte;
@@ -416,7 +413,7 @@ void SHA1_Update(Sha1Context *ctx, u8 *data, u64 len) {
             ctx->block(ctx, words, 64);
             ctx->num = 0;
         } else {
-            ctx->num += (s32)len;
+            ctx->num += len;
             if ((start_byte + len) < 4) {
                 word = words[start_word];
                 switch (start_byte) {
@@ -470,7 +467,7 @@ void SHA1_Update(Sha1Context *ctx, u8 *data, u64 len) {
         ctx->block(ctx, words, 64);
         len -= 64;
     }
-    end_byte = (s32)len;
+    end_byte = len;
     ctx->num = end_byte;
     end_word = (end_byte >> 2);
     end_byte &= 0x03;
@@ -496,11 +493,13 @@ LINKER_REMNANT("asm/levels", func_L39_004EDE50);
 /* OpenSSL 0.9.x sha1_block (sha1dgst.c), rolled into loops; ULONG is u64,
  * ROTATE(a, n) written out as ((a << n) | ((a & 0xffffffff) >> (32 - n))) */
 typedef struct {
-    u64 h0, h1, h2, h3, h4;
+    u64 unk_00, h1, h2, h3, h4;
 } SHA_004EDE58;
 
-/* sha1_block: Process the full SHA-1 blocks in words for the supplied byte count and update the
- * five chaining words of ctx. */
+/*
+ * Process the full SHA-1 blocks in words for the supplied byte count and update the five chaining
+ * words of ctx.
+ */
 s32 sha1_block(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
     u64 start_a, start_b, start_c, start_d, start_e, mixed;
     u64 a, b, c, d, e;
@@ -508,7 +507,7 @@ s32 sha1_block(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
     u64 *word0_source, *word2_source, *word8_source;
     s32 round;
 
-    start_a = a = ctx->h0;
+    start_a = a = ctx->unk_00;
     start_b = b = ctx->h1;
     start_c = c = ctx->h2;
     start_d = d = ctx->h3;
@@ -552,14 +551,14 @@ s32 sha1_block(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
             b = ((b << 30) | ((b & 0xffffffff) >> 2)); e = d; d = c; c = b; b = a; a = mixed;
         }
 
-        ctx->h0 = (start_a + a) & 0xffffffff;
+        ctx->unk_00 = (start_a + a) & 0xffffffff;
         ctx->h1 = (start_b + b) & 0xffffffff;
         ctx->h2 = (start_c + c) & 0xffffffff;
         ctx->h3 = (start_d + d) & 0xffffffff;
         ctx->h4 = (start_e + e) & 0xffffffff;
         bytes -= 64;
         if (bytes <= 0) break;
-        start_a = a = ctx->h0;
+        start_a = a = ctx->unk_00;
         start_b = b = ctx->h1;
         start_c = c = ctx->h2;
         start_d = d = ctx->h3;
@@ -572,7 +571,7 @@ s32 sha1_block(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
 /* localdecomp:start func_L39_004EE378 */
 /* OpenSSL 0.9.x SHA1_Final (sha_dgst.c, public source) */
 typedef struct {
-    u64 h0, h1, h2, h3, h4;
+    u64 unk_00, h1, h2, h3, h4;
     u64 Nl, Nh;
     u64 data[16];
     s32 num;
@@ -581,8 +580,10 @@ typedef struct {
 
 extern u8 sha1_padding[];
 
-/* SHA1_Final: Pad the remaining data of ctx, append its bit count and serialize the 20-byte
- * SHA-1 digest into md. */
+/*
+ * Pad the remaining data of ctx, append its bit count and serialize the 20-byte SHA-1 digest into
+ * md.
+ */
 void SHA1_Final(u8 *md, Sha1FinalView_004EE378 *ctx) {
     s32 index, used;
     u64 word;
@@ -613,7 +614,7 @@ void SHA1_Final(u8 *md, Sha1FinalView_004EE378 *ctx) {
     words[15] = ctx->Nl;
     ctx->block(ctx, words, 64);
     cursor = md;
-    word = ctx->h0; *(cursor++) = (u8)((word >> 24) & 0xff); *(cursor++) = (u8)((word >> 16) & 0xff); *(cursor++) = (u8)((word >> 8) & 0xff); *(cursor++) = (u8)(word & 0xff);
+    word = ctx->unk_00; *(cursor++) = (u8)((word >> 24) & 0xff); *(cursor++) = (u8)((word >> 16) & 0xff); *(cursor++) = (u8)((word >> 8) & 0xff); *(cursor++) = (u8)(word & 0xff);
     word = ctx->h1; *(cursor++) = (u8)((word >> 24) & 0xff); *(cursor++) = (u8)((word >> 16) & 0xff); *(cursor++) = (u8)((word >> 8) & 0xff); *(cursor++) = (u8)(word & 0xff);
     word = ctx->h2; *(cursor++) = (u8)((word >> 24) & 0xff); *(cursor++) = (u8)((word >> 16) & 0xff); *(cursor++) = (u8)((word >> 8) & 0xff); *(cursor++) = (u8)(word & 0xff);
     word = ctx->h3; *(cursor++) = (u8)((word >> 24) & 0xff); *(cursor++) = (u8)((word >> 16) & 0xff); *(cursor++) = (u8)((word >> 8) & 0xff); *(cursor++) = (u8)(word & 0xff);
@@ -664,11 +665,12 @@ extern s32 BN_sub_004EE670(BN_004EE670 *, BN_004EE670 *, BN_004EE670 *);
 extern s32 BN_bn2bin_004EE670(BN_004EE670 *, u8 *);
 extern s32 i2d_ASN1_INTEGER(AI_004EE670 *, u8 **);
 extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
-extern void BN_CTX_free(void *);
 extern void BN_clear_free(void *);
 
-/* DSA_sign: Sign dlen bytes at dgst using dsa and encode both signature integers in sig. Set
- * siglen and return 1 on success or zero on failure. Type is unused. */
+/*
+ * Sign dlen bytes at dgst using dsa and encode both signature integers in sig. Set siglen and
+ * return 1 on success or zero on failure. Type is unused.
+ */
 s32 DSA_sign(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DSA_004EE670 *dsa) {
     CTX_004EE670 ctx;
     BN_004EE670 message;
@@ -765,24 +767,21 @@ typedef struct {
     void *method_mont_p;
 } DSA_004EE958;
 
-extern void *BN_CTX_new(void);
-extern void *func_L39_004FCF40(void);
 extern s32 BN_MONT_CTX_set(void *, BN_004EE958 *, void *);
 extern void BN_init_004EE958(BN_004EE958 *);
 extern BN_004EE958 *BN_new_004EE958(void);
 extern void *crypto_get_random_method(void);
 extern s32 BN_num_bits_004EE958(BN_004EE958 *);
 extern s32 bnrand(void *, void *, s32, s32, s32);
-extern s32 BN_cmp(void *, void *);
 extern s32 BN_sub_004EE958(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *);
 extern s32 bn_mod_exp_mont_recipe(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, void *, void *);
 extern s32 BN_mod(void *, void *, s32, void *);
 extern BN_004EE958 *BN_mod_inverse(BN_004EE958 *, BN_004EE958 *, BN_004EE958 *, void *);
-extern void BN_clear_free(void *);
-extern void BN_CTX_free(void *);
 
-/* dsa_sign_setup: Prepare the DSA per-signature values in kinvp and rp, using ctx_in if
- * available. Return 1 on success or zero on failure. */
+/*
+ * Prepare the DSA per-signature values in kinvp and rp, using ctx_in if available. Return 1 on
+ * success or zero on failure.
+ */
 s32 dsa_sign_setup(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_004EE958 **rp) {
     void *ctx;
     BN_004EE958 nonce, *kinv = 0, *sig_r = 0;
@@ -797,7 +796,7 @@ s32 dsa_sign_setup(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_004E
     }
 
     if (dsa->method_mont_p == 0 && (dsa->flags & 1)) {
-        if ((dsa->method_mont_p = func_L39_004FCF40()) != 0) {
+        if ((dsa->method_mont_p = bn_mont_ctx_new()) != 0) {
             if (!BN_MONT_CTX_set(dsa->method_mont_p, dsa->p, ctx)) {
                 goto err;
             }
@@ -880,35 +879,26 @@ typedef struct {
     Asn1Type *parameter;
 } X509Algorithm;
 
-typedef struct {
-    s32 length;
-    s32 type;
-    u8 *data;
-    long flags;
-} Asn1String;
 
 typedef struct {
     X509Algorithm *algor;
-    Asn1String *digest;
+    DesSetKeyAsn1String *digest;
 } X509Signature;
 
 extern void *obj_nid2obj(s32);
 extern s32 i2d_X509_SIG(X509Signature *, u8 **);
-extern s32 rsa_size(void *);
-extern s32 rsa_private_encrypt(s32, u8 *, u8 *, void *, s32);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
 
-/* RSA_sign: Encode m_len bytes from m with digest type and sign the result using rsa. Write
- * sigret and siglen and return 1 on success or zero on failure. */
+/*
+ * Encode m_len bytes from m with digest type and sign the result using rsa. Write sigret and
+ * siglen and return 1 on success or zero on failure.
+ */
 s32 RSA_sign(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void *rsa) {
     X509Signature info;
     Asn1Type parameter;
     s32 length, width, ok = 1;
     u8 *cursor, *encoded;
     X509Algorithm algor;
-    Asn1String digest;
+    DesSetKeyAsn1String digest;
 
     info.algor = &algor;
     info.algor->algorithm = obj_nid2obj(type);
@@ -973,18 +963,14 @@ typedef struct {
     OS_004EED58 *digest;
 } SIG_004EED58;
 
-extern s32 rsa_size(void *);
-extern s32 rsa_public_decrypt(s32, u8 *, u8 *, void *, s32);
 extern SIG_004EED58 *d2i_X509_SIG(SIG_004EED58 **, u8 **, s32);
 extern s32 OBJ_obj2nid(void *);
 extern void X509_SIG_free(SIG_004EED58 *);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
-extern s32 mp_memcmp(void *, void *, s32);
 
-/* RSA_verify: Check siglen bytes in sigbuf with rsa. Return 1 if the decoded digest type and
- * bytes match dtype and m of m_len bytes, otherwise zero. */
+/*
+ * Check siglen bytes in sigbuf with rsa. Return 1 if the decoded digest type and bytes match dtype
+ * and m of m_len bytes, otherwise zero.
+ */
 s32 RSA_verify(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void *rsa) {
     s32 length;
     s32 valid = 0;
@@ -1020,7 +1006,7 @@ s32 RSA_verify(s32 dtype, u8 *m, u32 m_len, u8 *sigbuf, u32 siglen, void *rsa) {
         goto err;
     }
 
-    if ((u32)info->digest->length != m_len || mp_memcmp(m, info->digest->data, m_len) != 0) {
+    if (info->digest->length != m_len || mp_memcmp(m, info->digest->data, m_len) != 0) {
         ERR_put_error(4, 0x7F, 0x67, 0, 0);
     } else {
         valid = 1;
@@ -1045,8 +1031,10 @@ typedef struct {
 } SslStack;
 
 /* OpenSSL's sk_insert */
-/* sk_insert: Insert data at index in stack, appending for an out-of-range index. Return the new
- * size or zero on allocation failure. */
+/*
+ * Insert data at index in stack, appending for an out-of-range index. Return the new size or zero
+ * on allocation failure.
+ */
 s32 sk_insert(SslStack *stack, char *data, s32 index)
 {
     char **grown;
@@ -1084,8 +1072,10 @@ typedef struct {
     s32 *data;
 } SkDeleteView_004EEFF0;
 
-/* sk_delete: Remove the entry at index from stack and close the gap. Return the removed pointer
- * or zero for an invalid index. */
+/*
+ * Remove the entry at index from stack and close the gap. Return the removed pointer or zero for
+ * an invalid index.
+ */
 s32 sk_delete(SkDeleteView_004EEFF0 *stack, s32 index) {
     s32 removed;
     s32 i, last;
@@ -1114,10 +1104,11 @@ extern s32 HMAC_Init(void *, u8 *, s32, s32);
 extern void HMAC_Update(void *, void *, s32);
 extern s32 HMAC_Final(void *, u8 *, s32 *);
 extern void mp_memcpy(void *, void *, s32);
-extern void mp_memset(void *, s32, s32);
 
-/* tls1_p_hash: Expand secret of secret_len bytes and seed of seed_len bytes with repeated HMAC
- * using md. Return 1 after writing length bytes to out or zero on error. */
+/*
+ * Expand secret of secret_len bytes and seed of seed_len bytes with repeated HMAC using md. Return
+ * 1 after writing length bytes to out or zero on error.
+ */
 s32 tls1_p_hash(s32 md, u8 *secret, s32 secret_len, s32 seed, s32 seed_len, u8 *out, s32 length) {
     s32 chunk;
     s32 written;
@@ -1182,8 +1173,10 @@ err:
 /* localdecomp:start func_L39_004EF240 */
 extern s32 tls1_p_hash(s32, u8 *, s32, s32, s32, u8 *, s32);
 
-/* tls1_prf: Combine the MD5 and SHA-1 streams for the supplied secret and seed lengths using
- * scratch. Return 1 after writing length bytes to out or zero on failure. */
+/*
+ * Combine the MD5 and SHA-1 streams for the supplied secret and seed lengths using scratch. Return
+ * 1 after writing length bytes to out or zero on failure.
+ */
 s32 tls1_prf(s32 md5, s32 sha1, s32 seed, s32 seed_len, u8 *secret, s32 secret_len, u8 *out, u8 *scratch, s32 length) {
     s32 half = secret_len / 2;
     u8 *second = secret + half;
@@ -1207,9 +1200,21 @@ s32 tls1_prf(s32 md5, s32 sha1, s32 seed, s32 seed_len, u8 *secret, s32 secret_l
 
 /* localdecomp:start func_L39_004EF350 */
 extern char tls_key_expansion_label[];
-typedef struct Tls1GenerateKeyBlockView_004EF350 { u8 pad[0x44]; u8 server_random[32]; u8 client_random[32]; } Tls1GenerateKeyBlockView_004EF350;
-typedef struct Tls1GenerateKeyBlockView2_004EF350 { u8 pad[0x104]; s32 md5; s32 sha1; } Tls1GenerateKeyBlockView2_004EF350;
-typedef struct SslSession { u8 pad[0x10]; s32 master_key_length; u8 master_key[48]; } SslSession;
+typedef struct Tls1GenerateKeyBlockView_004EF350 {
+    /* 0x00 */ u8 pad[0x44];
+    /* 0x44 */ u8 server_random[32];
+    /* 0x64 */ u8 client_random[32];
+} Tls1GenerateKeyBlockView_004EF350;
+typedef struct Tls1GenerateKeyBlockView2_004EF350 {
+    /* 0x000 */ u8 pad[0x104];
+    /* 0x104 */ s32 md5;
+    /* 0x108 */ s32 sha1;
+} Tls1GenerateKeyBlockView2_004EF350;
+typedef struct SslSession {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 master_key_length;
+    /* 0x14 */ u8 master_key[48];
+} SslSession;
 typedef struct Tls1GenerateKeyBlockView3_004EF350 {
     u8 pad[0x54];
     Tls1GenerateKeyBlockView_004EF350 *s3;
@@ -1219,8 +1224,10 @@ typedef struct Tls1GenerateKeyBlockView3_004EF350 {
     Tls1GenerateKeyBlockView2_004EF350 *ctx;
 } Tls1GenerateKeyBlockView3_004EF350;
 
-/* tls1_generate_key_block: Expand the master secret of ssl with the server and client randoms
- * using scratch. Return 1 for length bytes written to out or zero on failure. */
+/*
+ * Expand the master secret of ssl with the server and client randoms using scratch. Return 1 for
+ * length bytes written to out or zero on failure.
+ */
 s32 tls1_generate_key_block(Tls1GenerateKeyBlockView3_004EF350 *ssl, u8 *out, u8 *scratch, s32 length) {
     u8 seed[32 * 2 + 20];
 
@@ -1280,8 +1287,8 @@ typedef struct {
     u8 pad0[0x54];
     Ssl3State *s3;
     u8 pad58[0x68 - 0x58];
-    SslCipherDirection rd;
-    SslCipherDirection wr;
+    SslCipherDirection direction;
+    SslCipherDirection direction2;
     void (*hmac_free)(void *);
     u8 pad84[0xB0 - 0x84];
     SESS_004EF448 *session;
@@ -1302,8 +1309,10 @@ extern s32 evp_cipher_key_length(void *);
 extern s32 level_widget_get_color(void *);
 extern s32 EVP_CipherInit(void *, void *, u8 *, u8 *, s32);
 
-/* tls1_change_cipher_state: Install cipher and HMAC state for the direction selected by which on
- * ssl and reset its sequence. Return 1 on success or zero on failure. */
+/*
+ * Install cipher and HMAC state for the direction selected by which on ssl and reset its sequence.
+ * Return 1 on success or zero on failure.
+ */
 s32 tls1_change_cipher_state(SslConnection *ssl, s32 which) {
     u8 *cursor, *key_block, *mac_secret;
     u8 *exp_label;
@@ -1325,11 +1334,11 @@ s32 tls1_change_cipher_state(SslConnection *ssl, s32 which) {
     digest = ssl->s3->new_hash;
 
     if (which & 1) {
-        direction = &ssl->rd;
+        direction = &ssl->direction;
         mp_memset_004EF448(ssl->s3->read_sequence, 0, 8);
         mac_secret = ssl->s3->read_mac_secret;
     } else {
-        direction = &ssl->wr;
+        direction = &ssl->direction2;
         mp_memset_004EF448(ssl->s3->write_sequence, 0, 8);
         mac_secret = ssl->s3->write_mac_secret;
     }
@@ -1365,7 +1374,7 @@ s32 tls1_change_cipher_state(SslConnection *ssl, s32 which) {
         offset += key_len + key_len;
         iv = &cursor[offset];
         offset += iv_len + iv_len;
-        exp_label = (u8 *)tls_client_write_label;
+        exp_label = tls_client_write_label;
         exp_label_len = 16;
         client_write = 1;
     } else {
@@ -1376,7 +1385,7 @@ s32 tls1_change_cipher_state(SslConnection *ssl, s32 which) {
         offset += key_len + iv_len;
         iv = &cursor[offset];
         offset += iv_len;
-        exp_label = (u8 *)tls_server_write_label;
+        exp_label = tls_server_write_label;
         exp_label_len = 16;
         client_write = 0;
     }
@@ -1410,7 +1419,7 @@ s32 tls1_change_cipher_state(SslConnection *ssl, s32 which) {
             __builtin_memcpy(cursor, ssl->s3->server_random, 32);
             cursor += 32;
             if (!tls1_prf(ssl->ctx->md5, ssl->ctx->sha1, (s32)seed, cursor - seed,
-                                   (u8 *)tls1_iv_empty_secret, 0, iv_block, iv_tmp, iv_len * 2)) {
+                                   tls1_iv_empty_secret, 0, iv_block, iv_tmp, iv_len * 2)) {
                 return 0;
             }
             if (client_write) {
@@ -1461,16 +1470,13 @@ typedef struct {
 } SSL_004EF8F8;
 
 extern s32 ssl_cipher_get_evp(s32, void **, void **);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 evp_cipher_key_length(void *);
-extern s32 level_widget_get_color(void *);
 extern void ssl3_cleanup_key_block(SSL_004EF8F8 *);
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
 extern s32 tls1_generate_key_block();
 
-/* tls1_setup_key_block: Resolve the cipher and digest of ssl and prepare key material for both
- * directions once. Return 1 on success or zero on failure. */
+/*
+ * Resolve the cipher and digest of ssl and prepare key material for both directions once. Return 1
+ * on success or zero on failure.
+ */
 s32 tls1_setup_key_block(SSL_004EF8F8 *ssl) {
     u8 *block;
     u8 *scratch;
@@ -1544,8 +1550,8 @@ typedef struct {
     u8 pad0[0x54];
     Tls1EncView_004EFA50 *s3;
     u8 pad58[0x68 - 0x58];
-    Dir_004EFA50 rd;
-    Dir_004EFA50 wr;
+    Dir_004EFA50 direction;
+    Dir_004EFA50 direction2;
     u8 pad80[0xB0 - 0x80];
     void *session;
     u8 padB4[0x100 - 0xB4];
@@ -1559,8 +1565,10 @@ extern s32 mp_memcmp_short(void *, void *, s32);
 extern s32 ssl3_send_alert(void *, s32, s32);
 extern char tls_initial_sequence[];
 
-/* tls1_enc: Encrypt the outgoing TLS record for send or decrypt the incoming record on ssl.
- * Return 1 on success or zero after a padding alert. */
+/*
+ * Encrypt the outgoing TLS record for send or decrypt the incoming record on ssl. Return 1 on
+ * success or zero after a padding alert.
+ */
 s32 tls1_enc(SSL_004EFA50 *ssl, s32 send) {
     SslRecord *record;
     void *ctx;
@@ -1571,10 +1579,10 @@ s32 tls1_enc(SSL_004EFA50 *ssl, s32 send) {
 
     if (send) {
         record = (SslRecord *)((u8 *)ssl->s3 + 0xCC);
-        direction = &ssl->wr;
+        direction = &ssl->direction2;
     } else {
         record = (SslRecord *)((u8 *)ssl->s3 + 0xB4);
-        direction = &ssl->rd;
+        direction = &ssl->direction;
     }
     ctx = direction->enc_ctx;
     if (ctx == 0) {
@@ -1599,7 +1607,7 @@ s32 tls1_enc(SSL_004EFA50 *ssl, s32 send) {
                     value++;
                 }
             }
-            for (index = (s32)length; index < (s32)(length + padding); index++) {
+            for (index = length; index < (s32)(length + padding); index++) {
                 record->input[index] = value;
             }
             length += padding;
@@ -1642,23 +1650,33 @@ s32 tls1_enc(SSL_004EFA50 *ssl, s32 send) {
 extern s32 EVP_MD_CTX_copy(void *, void *);
 extern void evp_digest_final(void *, void *, s32 *);
 
-/* tls1_cert_verify_mac: Finish a copy of digest using the scratch context of ssl. Return bytes
- * written to out for CertificateVerify or zero on failure. */
-s32 tls1_cert_verify_mac(u8 *ssl, void *digest, void *out) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 secret_len;
+} Tls1CertVerifyMacSslUnkB0;
+
+
+/*
+ * Finish a copy of digest using the scratch context of ssl. Return bytes written to out for
+ * CertificateVerify or zero on failure.
+ */
+s32 tls1_cert_verify_mac(struct Tls1CertVerifyMacSsl *ssl, void *digest, void *out) {
     s32 length;
 
-    if (!EVP_MD_CTX_copy(*(void **)(ssl + 0x128), digest)) {
+    if (!EVP_MD_CTX_copy(ssl->ctx, digest)) {
         return 0;
     }
-    evp_digest_final(*(void **)(ssl + 0x128), out, &length);
+    evp_digest_final(ssl->ctx, out, &length);
     return length;
 }
 /* localdecomp:end func_L39_004EFD20 */
 
 /* localdecomp:start func_L39_004EFD78 */
-/* tls1_final_finish_mac: Use the label of label_len bytes and both handshake digests of ssl for
- * Finished. Return 12 bytes in out or zero on failure. */
-s32 tls1_final_finish_mac(u8 *ssl, void *md5, void *sha1, void *label, s32 label_len, u8 *out)
+/*
+ * Use the label of label_len bytes and both handshake digests of ssl for Finished. Return 12 bytes
+ * in out or zero on failure.
+ */
+s32 tls1_final_finish_mac(struct Tls1CertVerifyMacSsl *ssl, void *md5, void *sha1, void *label, s32 label_len, u8 *out)
 {
     u8 seed[0x40];
     u8 scratch[12];
@@ -1669,20 +1687,20 @@ s32 tls1_final_finish_mac(u8 *ssl, void *md5, void *sha1, void *label, s32 label
     mp_memcpy(cursor, label, label_len);
     cursor += label_len;
 
-    if (!EVP_MD_CTX_copy(*(void **)(ssl + 0x128), md5)) {
+    if (!EVP_MD_CTX_copy(ssl->ctx, md5)) {
         return 0;
     }
-    evp_digest_final(*(void **)(ssl + 0x128), cursor, &digest_len);
+    evp_digest_final(ssl->ctx, cursor, &digest_len);
     cursor += digest_len;
-    if (!EVP_MD_CTX_copy(*(void **)(ssl + 0x128), sha1)) {
+    if (!EVP_MD_CTX_copy(ssl->ctx, sha1)) {
         return 0;
     }
-    evp_digest_final(*(void **)(ssl + 0x128), cursor, &digest_len);
+    evp_digest_final(ssl->ctx, cursor, &digest_len);
     cursor += digest_len;
 
-    if (!tls1_prf(*(s32 *)(*(u8 **)(ssl + 0xDC) + 0x104), *(s32 *)(*(u8 **)(ssl + 0xDC) + 0x108),
+    if (!tls1_prf(((struct Tls1FinalFinishMacRecord *)ssl->unk_DC)->unk_104, ((struct Tls1FinalFinishMacRecord *)ssl->unk_DC)->sha,
                            (s32)seed, cursor - seed,
-                           *(u8 **)(ssl + 0xB0) + 0x14, *(s32 *)(*(u8 **)(ssl + 0xB0) + 0x10),
+                           ssl->unk_B0 + 0x14, ((Tls1CertVerifyMacSslUnkB0 *)ssl->unk_B0)->secret_len,
                            out, scratch, 12)) {
         return 0;
     }
@@ -1702,9 +1720,11 @@ typedef struct {
 
 extern s32 level_widget_get_position(void *);
 
-/* tls1_mac: Compute the MAC in md over the sequence, TLS header and payload of ssl. Use the
- * write side for send and advance its sequence. Return the digest size or zero. */
-s32 tls1_mac(u8 *ssl, u8 *md, s32 send) {
+/*
+ * Compute the MAC in md over the sequence, TLS header and payload of ssl. Use the write side for
+ * send and advance its sequence. Return the digest size or zero.
+ */
+s32 tls1_mac(struct Tls1CertVerifyMacSsl *ssl, u8 *md, s32 send) {
     Tls1MacView_004EFE90 *record;
     u8 *secret;
     u8 *sequence;
@@ -1714,15 +1734,15 @@ s32 tls1_mac(u8 *ssl, u8 *md, s32 send) {
     u8 header[5];
 
     if (send) {
-        record = (Tls1MacView_004EFE90 *)(*(u8 **)(ssl + 0x54) + 0xCC);
-        secret = *(u8 **)(ssl + 0x54) + 0x30;
-        sequence = *(u8 **)(ssl + 0x54) + 0x28;
-        hmac = *(void **)(ssl + 0x78);
+        record = (ssl->unk_54 + 0xCC);
+        secret = ssl->unk_54 + 0x30;
+        sequence = ssl->unk_54 + 0x28;
+        hmac = ssl->hmac2;
     } else {
-        record = (Tls1MacView_004EFE90 *)(*(u8 **)(ssl + 0x54) + 0xB4);
-        secret = *(u8 **)(ssl + 0x54) + 0x14;
-        sequence = *(u8 **)(ssl + 0x54) + 0xC;
-        hmac = *(void **)(ssl + 0x6C);
+        record = (ssl->unk_54 + 0xB4);
+        secret = ssl->unk_54 + 0x14;
+        sequence = ssl->unk_54 + 0xC;
+        hmac = ssl->hmac;
     }
 
     md_size = hash_method_digest_size(level_widget_get_position(hmac));
@@ -1755,9 +1775,20 @@ s32 tls1_mac(u8 *ssl, u8 *md, s32 send) {
 
 /* localdecomp:start func_L39_004EFFE8 */
 extern char tls_master_secret_label[] __attribute__((aligned(8)));
-typedef struct Tls1GenerateMasterSecretView_004EFFE8 { u8 pad[0x44]; u8 server_random[32]; u8 client_random[32]; } Tls1GenerateMasterSecretView_004EFFE8;
-typedef struct Tls1GenerateMasterSecretView2_004EFFE8 { u8 pad[0x104]; s32 md5; s32 sha1; } Tls1GenerateMasterSecretView2_004EFFE8;
-typedef struct Sess_004EFFE8 { u8 pad[0x14]; u8 master_key[48]; } Sess_004EFFE8;
+typedef struct Tls1GenerateMasterSecretView_004EFFE8 {
+    /* 0x00 */ u8 pad[0x44];
+    /* 0x44 */ u8 server_random[32];
+    /* 0x64 */ u8 client_random[32];
+} Tls1GenerateMasterSecretView_004EFFE8;
+typedef struct Tls1GenerateMasterSecretView2_004EFFE8 {
+    /* 0x000 */ u8 pad[0x104];
+    /* 0x104 */ s32 md5;
+    /* 0x108 */ s32 sha1;
+} Tls1GenerateMasterSecretView2_004EFFE8;
+typedef struct Sess_004EFFE8 {
+    /* 0x00 */ u8 pad[0x14];
+    /* 0x14 */ u8 master_key[48];
+} Sess_004EFFE8;
 typedef struct Tls1GenerateMasterSecretView3_004EFFE8 {
     u8 pad[0x54];
     Tls1GenerateMasterSecretView_004EFFE8 *s3;
@@ -1768,8 +1799,10 @@ typedef struct Tls1GenerateMasterSecretView3_004EFFE8 {
 } Tls1GenerateMasterSecretView3_004EFFE8;
 
 /* OpenSSL's tls1_generate_master_secret */
-/* tls1_generate_master_secret: Derive the TLS master secret from len bytes of premaster and the
- * handshake randoms. Store it in the session of ssl. Return 48 or zero on failure. */
+/*
+ * Derive the TLS master secret from len bytes of premaster and the handshake randoms. Store it in
+ * the session of ssl. Return 48 or zero on failure.
+ */
 s32 tls1_generate_master_secret(Tls1GenerateMasterSecretView3_004EFFE8 *ssl, u8 *unused, u8 *premaster, s32 len)
 {
     u8 buf[13 + 32 * 2] __attribute__((aligned(8)));
@@ -1788,7 +1821,7 @@ s32 tls1_generate_master_secret(Tls1GenerateMasterSecretView3_004EFFE8 *ssl, u8 
 /* localdecomp:end func_L39_004EFFE8 */
 
 /* localdecomp:start func_L39_004F00E8 */
-/* tls1_alert_code: Return code for an alert supported by TLS 1.0 or -1 otherwise. */
+/* Return code for an alert supported by TLS 1.0 or -1 otherwise. */
 s32 tls1_alert_code(u32 code) {
     switch (code) {
     case 0: return 0;
@@ -1828,13 +1861,14 @@ typedef struct {
 } CryptoTime;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 unk_00;
+    s32 unk_04;
     CryptoTime t;
 } CryptoTimeCompareView2_004F01D8;
 
-/* crypto_time_compare: Compare the two timestamps, substituting zero for null. Write -1, 0 or 1
- * to out and return zero. */
+/*
+ * Compare the two timestamps, substituting zero for null. Write -1, 0 or 1 to out and return zero.
+ */
 s32 crypto_time_compare(CryptoTimeCompareView2_004F01D8 *left, CryptoTimeCompareView2_004F01D8 *right, s32 *out) {
     CryptoTime zero;
     CryptoTime *first;
@@ -1868,14 +1902,14 @@ s32 crypto_time_compare(CryptoTimeCompareView2_004F01D8 *left, CryptoTimeCompare
 /* LOG
  */
 typedef struct {
-    s32 hi;
-    u32 lo;
+    s32 counter;
+    u32 counter2;
     u32 ns;
 } CryptoTimeFormatView_004F02A0;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 unk_00;
+    s32 unk_04;
     CryptoTimeFormatView_004F02A0 value;
 } CryptoTimeFormatView2_004F02A0;
 
@@ -1896,7 +1930,6 @@ extern u8 crypto_utc_time_format[];
 extern u8 crypto_generalized_time_format[];
 extern u8 crypto_separated_time_format[];
 
-extern void *crypto_get_globals(void);
 extern BN_004F02A0 *BN_new_004F02A0(void);
 extern s32 BN_set_word_004F02A0(BN_004F02A0 *, unsigned long);
 extern unsigned long BN_mod_word_004F02A0(BN_004F02A0 *, unsigned long);
@@ -1910,11 +1943,12 @@ extern s32 BN_add_word_004F02A0(BN_004F02A0 *, unsigned long);
 extern void BN_free_004F02A0(BN_004F02A0 *);
 extern s32 BN_lshift(BN_004F02A0 *, BN_004F02A0 *, s32);
 extern unsigned long BN_get_word(BN_004F02A0 *);
-extern void mp_memset(void *, s32, s32);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
 
-/* crypto_time_format: Format timestamp as calendar text or binary seconds according to format.
- * Report size in plen for buf of capacity buflen. Return zero or a conversion error. */
+/*
+ * Format timestamp as calendar text or binary seconds according to format. Report size in plen for
+ * buf of capacity buflen. Return zero or a conversion error.
+ */
 s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8 *buf, s32 *plen, s32 buflen) {
     CryptoTimeFormatView3_004F02A0 *globals;
     s32 status;
@@ -1944,26 +1978,26 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
             status = 0x2715;
             goto end;
         }
-        if (timestamp->value.hi < 0) {
-            magnitude.hi = ~timestamp->value.hi;
-            magnitude.lo = ~value->lo;
+        if (timestamp->value.counter < 0) {
+            magnitude.counter = ~timestamp->value.counter;
+            magnitude.counter2 = ~value->counter2;
             magnitude.ns = value->ns;
             value = &magnitude;
-            value->lo++;
-            if (value->lo == 0) {
-                value->hi++;
+            value->counter2++;
+            if (value->counter2 == 0) {
+                value->counter++;
             }
             negative = 1;
         }
-        BN_set_word_004F02A0(days, value->hi);
+        BN_set_word_004F02A0(days, value->counter);
         BN_lshift(days, days, 32);
-        BN_add_word_004F02A0(days, value->lo);
+        BN_add_word_004F02A0(days, value->counter2);
         if (negative) {
             days->neg = 1;
         }
-        sec = (s32)BN_div_word_004F02A0(days, 60);
-        min = (s32)BN_div_word_004F02A0(days, 60);
-        hour = (s32)BN_div_word_004F02A0(days, 24);
+        sec = BN_div_word_004F02A0(days, 60);
+        min = BN_div_word_004F02A0(days, 60);
+        hour = BN_div_word_004F02A0(days, 24);
         calendar_year = BN_dup_004F02A0(days);
         if (calendar_year == 0) {
             status = 0x2715;
@@ -2003,7 +2037,7 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
             BN_add_word_004F02A0(days, (BN_mod_word_004F02A0(calendar_year, 400) == 0 || (BN_mod_word_004F02A0(calendar_year, 4) == 0 && BN_mod_word_004F02A0(calendar_year, 100) != 0)) ? 366 : 365);
         }
         leap = 0;
-        yday = (s32)BN_get_word(days);
+        yday = BN_get_word(days);
         if (BN_mod_word_004F02A0(calendar_year, 400) == 0 || (BN_mod_word_004F02A0(calendar_year, 4) == 0 && BN_mod_word_004F02A0(calendar_year, 100) != 0)) {
             if (yday < 366) {
                 leap = 1;
@@ -2026,7 +2060,7 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
         }
         day++;
         if (format == 1) {
-            year = (s32)BN_get_word(calendar_year);
+            year = BN_get_word(calendar_year);
             if (calendar_year->neg != 0 || year > 0x801 || year < 0x79E) {
                 status = 0x2723;
                 goto end;
@@ -2038,7 +2072,7 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
             }
             mp_sprintf(buf, crypto_utc_time_format, year % 100, month, day, hour, min, sec);
         } else if (format == 2) {
-            year = (s32)BN_get_word(calendar_year);
+            year = BN_get_word(calendar_year);
             if (calendar_year->neg != 0 || year > 9999) {
                 status = 0x2723;
                 goto end;
@@ -2050,7 +2084,7 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
             }
             mp_sprintf(buf, crypto_generalized_time_format, year, month, day, hour, min, sec, value->ns / 100000000);
         } else if (format == 6) {
-            year = (s32)BN_get_word(calendar_year);
+            year = BN_get_word(calendar_year);
             if (calendar_year->neg != 0 || year > 9999) {
                 status = 0x2723;
                 goto end;
@@ -2076,11 +2110,11 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
         u8 *dst;
         u8 *src;
 
-        if (value->hi < 0) {
+        if (value->counter < 0) {
             sign = -1;
             fill = -1;
         }
-        word = sign * value->hi;
+        word = sign * value->counter;
         for (i = 3; (s32)i >= 0; i--) {
             if (((word >> (i * 8)) & 0xFF) != 0) {
                 found = 1;
@@ -2089,7 +2123,7 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
             needed--;
         }
         if (!found) {
-            word = sign * value->lo;
+            word = sign * value->counter2;
             for (i = 3; (s32)i >= 0; i--) {
                 if (((word >> (i * 8)) & 0xFF) != 0) {
                     break;
@@ -2105,7 +2139,7 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
         mp_memset(buf, fill, buflen - needed);
         *plen = buflen;
         dst = buf + buflen - 1;
-        src = (u8 *)&value->lo;
+        src = (u8 *)&value->counter2;
         i = 0;
         *dst-- = *src++;
         if (needed != 0) {
@@ -2116,7 +2150,7 @@ s32 crypto_time_format(CryptoTimeFormatView2_004F02A0 *timestamp, s32 format, u8
                 *dst-- = *src++;
             } while (i != needed);
             if (i != needed) {
-                src = (u8 *)&value->hi;
+                src = (u8 *)&value->counter;
                 *dst-- = *src++;
                 i = 0;
                 if (needed != 4) {
@@ -2143,11 +2177,6 @@ end:
 /* localdecomp:end func_L39_004F02A0 */
 
 /* localdecomp:start func_L39_004F0A78 */
-typedef struct {
-    s32 val;
-    s32 width;
-    s8 sep;
-} CryptoTimeField;
 
 typedef struct {
     u32 *d;
@@ -2157,27 +2186,19 @@ typedef struct {
     s32 flags;
 } BN_004F0A78;
 
-typedef struct {
-    u8 pad[0x1C8];
-    s32 days[2][13];
-} CryptoTimeGlobals;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 unk_00;
+    s32 unk_04;
     u32 hi;
     u32 lo;
     s32 ns;
 } T_004F0A78;
 
-typedef struct {
-    CryptoTimeField f[10];
-} CryptoTimeFieldSet;
 
 extern CryptoTimeFieldSet crypto_calendar_fields;
 extern u8 ctype_flags[];
 
-extern void *crypto_get_globals(void);
 extern BN_004F0A78 *BN_new(void);
 extern s32 crypto_time_parse_fields(u8 *, u32, CryptoTimeField *, s32);
 extern s32 BN_set_word(BN_004F0A78 *, unsigned long);
@@ -2197,8 +2218,10 @@ extern s32 BN_bn2bin(BN_004F0A78 *, u8 *);
 extern void BN_free(BN_004F0A78 *);
 extern s32 crypto_time_add_ms(T_004F0A78 *, T_004F0A78 *, long);
 
-/* crypto_time_parse: Decode len bytes at data in the requested calendar or binary format into
- * out. Apply the zone offset and return zero or a conversion error. */
+/*
+ * Decode len bytes at data in the requested calendar or binary format into out. Apply the zone
+ * offset and return zero or a conversion error.
+ */
 s32 crypto_time_parse(T_004F0A78 *out, s32 format, u8 *data, u32 len) {
     s32 status;
     s32 fraction;
@@ -2425,8 +2448,10 @@ end:
 /* localdecomp:end func_L39_004F0A78 */
 
 /* localdecomp:start func_L39_004F1230 */
-/* crypto_time_parse_fields: Read up to count decimal fields from len bytes of data using the
- * specified separators and widths. Return the number completed. */
+/*
+ * Read up to count decimal fields from len bytes of data using the specified separators and
+ * widths. Return the number completed.
+ */
 s32 crypto_time_parse_fields(u8 *data, u32 len, CryptoTimeField *fields, s32 count) {
     s32 i;
     s32 pos;
@@ -2469,14 +2494,15 @@ end:
 /* localdecomp:start func_L39_004F1358 */
 typedef struct {
     s32 hi;
-    u32 lo;
-    u32 ns;
+    u32 low;
+    u32 sum;
 } CryptoTimeAddView_004F1358;
 
-extern void *crypto_get_globals(void);
 
-/* crypto_time_add: Add secs and nsec to src or the default time and write normalized seconds and
- * nanoseconds to dst. Return zero or a missing output error. */
+/*
+ * Add secs and nsec to src or the default time and write normalized seconds and nanoseconds to
+ * dst. Return zero or a missing output error.
+ */
 s32 crypto_time_add(T_004F0A78 *dst, T_004F0A78 *src, s32 nsec, s32 secs) {
     s32 status = 0;
     s32 carry = 0;
@@ -2499,24 +2525,24 @@ s32 crypto_time_add(T_004F0A78 *dst, T_004F0A78 *src, s32 nsec, s32 secs) {
         if (base->hi < 0) {
             nanos = -nanos;
         }
-        if (nanos < 0 && base->ns < (u32)-nanos) {
+        if (nanos < 0 && base->sum < (u32)-nanos) {
             seconds--;
             adjusted = nanos + 1000000000;
-            result->ns = base->ns + adjusted;
+            result->sum = base->sum + adjusted;
         } else {
-            sum = base->ns + nanos;
-            result->ns = sum;
+            sum = base->sum + nanos;
+            result->sum = sum;
             if (sum > 999999999) {
                 seconds++;
-                result->ns = sum - 1000000000;
+                result->sum = sum - 1000000000;
             }
         }
-        old_low = base->lo;
-        result->lo = old_low + seconds;
-        if (seconds > 0 && result->lo < old_low) {
+        old_low = base->low;
+        result->low = old_low + seconds;
+        if (seconds > 0 && result->low < old_low) {
             carry = 1;
         } else if (seconds < 0) {
-            carry = (old_low < result->lo) ? -1 : 0;
+            carry = (old_low < result->low) ? -1 : 0;
         }
         result->hi = base->hi + carry;
     }
@@ -2527,16 +2553,17 @@ s32 crypto_time_add(T_004F0A78 *dst, T_004F0A78 *src, s32 nsec, s32 secs) {
 /* localdecomp:start func_L39_004F1498 */
 typedef struct {
     s32 hi;
-    u32 lo;
-    u32 ns;
+    u32 low;
+    u32 sum;
 } CryptoTimeAddMsView_004F1498;
 
-extern void *crypto_get_globals(void);
 extern long func_00130090(long, long);
 extern long func_0012E840(long, long);
 
-/* crypto_time_add_ms: Add ms milliseconds to src or the default time, normalizing carries into
- * dst. Return zero or a missing output error. */
+/*
+ * Add ms milliseconds to src or the default time, normalizing carries into dst. Return zero or a
+ * missing output error.
+ */
 s32 crypto_time_add_ms(T_004F0A78 *dst, T_004F0A78 *src, long ms) {
     s32 status = 0;
     s32 carry = 0;
@@ -2558,24 +2585,24 @@ s32 crypto_time_add_ms(T_004F0A78 *dst, T_004F0A78 *src, long ms) {
         if (base->hi < 0) {
             nanos = -nanos;
         }
-        if (nanos < 0 && base->ns < (u32)-nanos) {
+        if (nanos < 0 && base->sum < (u32)-nanos) {
             seconds--;
             adjusted = nanos + 1000000000;
-            result->ns = base->ns + adjusted;
+            result->sum = base->sum + adjusted;
         } else {
-            sum = base->ns + nanos;
-            result->ns = sum;
+            sum = base->sum + nanos;
+            result->sum = sum;
             if (sum > 999999999) {
                 seconds++;
-                result->ns = sum - 1000000000;
+                result->sum = sum - 1000000000;
             }
         }
-        old_low = base->lo;
-        result->lo = old_low + seconds;
-        if (seconds > 0 && result->lo < old_low) {
+        old_low = base->low;
+        result->low = old_low + seconds;
+        if (seconds > 0 && result->low < old_low) {
             carry = 1;
         } else if (seconds < 0) {
-            carry = (old_low < result->lo) ? -1 : 0;
+            carry = (old_low < result->low) ? -1 : 0;
         }
         result->hi = base->hi + carry;
     }
@@ -2586,8 +2613,7 @@ s32 crypto_time_add_ms(T_004F0A78 *dst, T_004F0A78 *src, long ms) {
 /* localdecomp:start func_L39_004F1608 */
 extern s32 ssl_read_clock(void);
 
-/* crypto_time_now: Read the clock in whole seconds into timestamp. Return zero or an argument or
- * clock error. */
+/* Read the clock in whole seconds into timestamp. Return zero or an argument or clock error. */
 s32 crypto_time_now(T_004F0A78 *timestamp) {
     s32 status = 0;
     long now;

@@ -112,7 +112,7 @@ void * exception_type_match (void *catch_type, void *throw_type, void *obj)
  printf ("__throw_type_match (): catch_type = %s, throw_type = %s\n",
 	 catch_type, throw_type);
 #endif
- if (strcmp ((const char *)catch_type, (const char *)throw_type) == 0)
+ if (strcmp (catch_type, throw_type) == 0)
    return obj;
  return 0;
 }
@@ -128,10 +128,9 @@ void exception_empty ()
 /* localdecomp:start func_00126850 */
 /* Allocate and return a new EH context structure. */
 
-extern void __throw ();
 
 /* new_eh_context */
-static void * func_00126850 ()
+static void * new_eh_context_boot ()
 {
   struct eh_full_context {
     struct eh_context c;
@@ -143,13 +142,13 @@ static void * func_00126850 ()
 
   memset (ehfc, 0, sizeof *ehfc);
 
-  ehfc->c.dynamic_handler_chain = (void **) ehfc->top_elt;
+  ehfc->c.dynamic_handler_chain = ehfc->top_elt;
 
   /* This should optimize out entirely.  This should always be true,
      but just in case it ever isn't, don't allow bogus code to be
      generated.  */
 
-  if ((void*)(&ehfc->c) != (void*)ehfc)
+  if ((&ehfc->c) != (void*)ehfc)
     __terminate ();
 
   return &ehfc->c;
@@ -174,7 +173,7 @@ extern struct eh_context *(*get_eh_context) ();
 /* __get_eh_context */
 void * func_001268A8 ()
 {
-  return (void *) (*get_eh_context) ();
+  return (*get_eh_context) ();
 }
 /* localdecomp:end func_001268A8 */
 
@@ -225,7 +224,7 @@ static struct eh_context * libgcc_eh_context_init ()
 /* Return a static EH context. */
 
 /* eh_context_static */
-static struct eh_context * func_00126920 ()
+static struct eh_context * eh_context_static_boot ()
 {
   /* boot_elf: three statics, `eh`, `initialized` and `top_elt[2]`;
      retail has them in .bss */
@@ -268,7 +267,7 @@ extern void __sjthrow (void) __attribute__ ((__noreturn__));
 
 /* __sjthrow, then __sjpopnthrow and __eh_rtime_match, which follow it in
    retail (splat sees the three as one function) */
-void func_001269B0 ()
+void sjthrow ()
 {
   struct eh_context *eh = (*get_eh_context) ();
   void ***dhc = &eh->dynamic_handler_chain;
@@ -300,10 +299,10 @@ void func_001269B0 ()
 	  while (cleanup[0])
 	    {
 	      func = (void(*)(void*, int))cleanup[0][1];
-	      arg = (void*)cleanup[0][2];
+	      arg = cleanup[0][2];
 
 	      /* Update this before running the cleanup.  */
-	      cleanup[0] = (void **)cleanup[0][0];
+	      cleanup[0] = cleanup[0][0];
 
 	      (*func)(arg, 2);
 	    }
@@ -327,7 +326,7 @@ void func_001269B0 ()
   jmpbuf = &(*dhc)[2];
 
   /* Then we pop the top element off the dynamic handler chain.  */
-  *dhc = (void**)(*dhc)[0];
+  *dhc = (*dhc)[0];
 
   /* And then we jump to the handler.  */
 
@@ -377,10 +376,10 @@ __sjpopnthrow ()
 	  while (cleanup[0])
 	    {
 	      func = (void(*)(void*, int))cleanup[0][1];
-	      arg = (void*)cleanup[0][2];
+	      arg = cleanup[0][2];
 
 	      /* Update this before running the cleanup.  */
-	      cleanup[0] = (void **)cleanup[0][0];
+	      cleanup[0] = cleanup[0][0];
 
 	      (*func)(arg, 2);
 	    }
@@ -394,7 +393,7 @@ __sjpopnthrow ()
     }
 
   /* Then we pop the top element off the dynamic handler chain.  */
-  *dhc = (void**)(*dhc)[0];
+  *dhc = (*dhc)[0];
 
   __sjthrow ();
 }
@@ -417,7 +416,7 @@ __eh_rtime_match (void *rtime)
 #endif
       return 0;
     }
-  ret = (*matcher) (info, rtime, (void *)0);
+  ret = (*matcher) (info, rtime, 0);
   return (ret != NULL);
 }
 /* localdecomp:end func_001269B0 */
@@ -452,7 +451,7 @@ short get_eh_table_language (exception_descriptor *table)
    an inner block.  */
 
 /* old_find_exception_handler */
-static void * func_00126C98 (void *pc, old_exception_table *table)
+static void * old_find_exception_handler_boot (void *pc, old_exception_table *table)
 {
   if (table)
     {
@@ -479,7 +478,7 @@ static void * func_00126C98 (void *pc, old_exception_table *table)
         return table[best].exception_handler;
     }
 
-  return (void *) 0;
+  return 0;
 }
 /* localdecomp:end func_00126C98 */
 
@@ -498,7 +497,7 @@ static void * func_00126C98 (void *pc, old_exception_table *table)
    CLEANUP - returned flag indicating whether this is a cleanup handler.
 */
 /* find_exception_handler */
-static void * func_00126D70 (void *pc, exception_descriptor *table, 
+static void * find_exception_handler_boot (void *pc, exception_descriptor *table, 
                         __eh_info *eh_info, int rethrow, int *cleanup)
 {
 
@@ -540,7 +539,7 @@ static void * func_00126D70 (void *pc, exception_descriptor *table,
                   /* match info but no matcher is NOT a match */
                   if (matcher) 
                     {
-                      void *ret = (*matcher)((void *) eh_info, 
+                      void *ret = (*matcher)(eh_info, 
                                              tab[pos].match_info, table);
                       if (ret) 
                         {
@@ -577,7 +576,7 @@ static inline int in_reg_window (int reg, frame_state *udata) { return 0; }
    frame called by UDATA or 0.  */
 
 /* get_reg_addr */
-static word_type * func_00126EB8 (unsigned reg, frame_state *udata, frame_state *sub_udata)
+static word_type * get_reg_addr_boot (unsigned reg, frame_state *udata, frame_state *sub_udata)
 {
   while (udata->saved[reg] == REG_SAVED_REG)
     {
@@ -589,7 +588,7 @@ static word_type * func_00126EB8 (unsigned reg, frame_state *udata, frame_state 
 	}
     }
   if (udata->saved[reg] == REG_SAVED_OFFSET)
-    return (word_type *)(udata->cfa + udata->reg_or_offset[reg]);
+    return (udata->cfa + udata->reg_or_offset[reg]);
   else
     abort ();
 }
@@ -601,7 +600,7 @@ static word_type * func_00126EB8 (unsigned reg, frame_state *udata, frame_state 
    registers that are not one word large.  */
 
 /* copy_reg */
-static void func_00126F40 (unsigned reg, frame_state *udata, frame_state *target_udata)
+static void copy_reg_boot (unsigned reg, frame_state *udata, frame_state *target_udata)
 {
   int lim = 0x3F;
   word_type *preg = get_reg_addr (reg, udata, NULL);
@@ -612,7 +611,7 @@ static void func_00126F40 (unsigned reg, frame_state *udata, frame_state *target
 /* localdecomp:end func_00126F40 */
 
 /* localdecomp:start func_00126FC0 */
-/* func_00126FC0 (next_stack_level) from GCC 2.95's libgcc2.c, as it is
+/* `next_stack_level_boot` (next_stack_level) from GCC 2.95's libgcc2.c, as it is
    built for boot_elf.  frame_state, word_type, ptr_type and
    __frame_state_for come from the source file's own context; get_reg_addr
    is defined in the same file, so it only needs a declaration here.  */
@@ -632,7 +631,7 @@ get_reg (unsigned reg, frame_state *udata, frame_state *sub_udata)
 }
 
 /* next_stack_level */
-static void * func_00126FC0 (void *pc, frame_state *udata, frame_state *caller_udata)
+static void * next_stack_level_boot (void *pc, frame_state *udata, frame_state *caller_udata)
 {
   caller_udata = __frame_state_for (pc, caller_udata);
   if (! caller_udata)
@@ -660,12 +659,12 @@ void exception_unwinding_cleanup ()
 /* localdecomp:end func_00127050 */
 
 /* localdecomp:start func_00127058 */
-void func_00126F40(unsigned reg, frame_state *udata, frame_state *target_udata);
+void copy_reg_boot(unsigned reg, frame_state *udata, frame_state *target_udata);
 
 /* Unwinds the stack from pc to find the frame that handles the current exception, restoring the
    saved registers of the frames passed. Returns the handler address and puts that frame's state
    in *udata_p; calls terminate if there is none. */
-void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
+void *throw_helper_boot(struct eh_context *eh, void *pc, frame_state *my_udata,
 		    frame_state **udata_p)
 {
   frame_state *udata = *udata_p;
@@ -682,13 +681,13 @@ void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
   int rethrow = 0;
   int saved_state = 0;
   void *eh_info = eh->info;
-  if (eh->table_index != (void *) 0)
+  if (eh->table_index != 0)
     rethrow = 1;
-  handler = (void *) 0;
+  handler = 0;
   for (;;)
     {
       frame_state *p = udata;
-      udata = func_00126FC0 (pc, udata, sub_udata);
+      udata = next_stack_level_boot (pc, udata, sub_udata);
       sub_udata = p;
       if (! udata)
 	break;
@@ -700,16 +699,16 @@ void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
       if (rethrow)
         {
           rethrow = 0;
-          handler = func_00126D70 (eh->table_index, udata->eh_ptr,
+          handler = find_exception_handler_boot (eh->table_index, udata->eh_ptr,
                                    eh_info, 1, &cleanup);
-          eh->table_index = (void *)0;
+          eh->table_index = 0;
         }
       else
         if (new_eh_model)
-          handler = func_00126D70 (pc, udata->eh_ptr, eh_info,
+          handler = find_exception_handler_boot (pc, udata->eh_ptr, eh_info,
                                    0, &cleanup);
         else
-          handler = func_00126C98 (pc, udata->eh_ptr);
+          handler = old_find_exception_handler_boot (pc, udata->eh_ptr);
       if (handler)
 	if (cleanup)
 	  {
@@ -728,9 +727,9 @@ void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
 	    break;
 	  }
       {
-        s64 value = *(s64 *)func_00126EB8 (udata->retaddr_column, udata,
-					    (int)sub_udata);
-        pc = (void *)((int)value - 1);
+        s64 value = *(s64 *)get_reg_addr_boot (udata->retaddr_column, udata,
+					    sub_udata);
+        pc = ((int)value - 1);
       }
     }
   if (saved_state)
@@ -755,15 +754,15 @@ void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
       while (pc != handler_pc)
 	{
 	  frame_state *p = udata;
-	  udata = func_00126FC0 (pc, udata, sub_udata);
+	  udata = next_stack_level_boot (pc, udata, sub_udata);
 	  sub_udata = p;
 	  for (i = 0; i < FIRST_PSEUDO_REGISTER; ++i)
 	    if (i != udata->retaddr_column && udata->saved[i])
-	      func_00126F40 (i, udata, my_udata);
+	      copy_reg_boot (i, udata, my_udata);
 	  {
-	    s64 value = *(s64 *)func_00126EB8 (udata->retaddr_column, udata,
-						(int)sub_udata);
-	    pc = (void *)((int)value - 1);
+	    s64 value = *(s64 *)get_reg_addr_boot (udata->retaddr_column, udata,
+						sub_udata);
+	    pc = ((int)value - 1);
 	  }
 	}
       if (udata->saved[udata->retaddr_column] == REG_SAVED_REG)
@@ -779,14 +778,14 @@ void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
 /* localdecomp:start func_00127388 */
 extern void call_terminate_handler(void);
 extern void *memcpy(void *, const void *, unsigned int);
-extern void *func_00127058(struct eh_context *, void *, frame_state *,
+extern void *throw_helper_boot(struct eh_context *, void *, frame_state *,
 			   frame_state **);
 
 /* GCC's __throw: finds the handler for the current exception and returns into it through
    __builtin_eh_return. Terminates if there is no exception or frame information. */
-void func_00127388(void)
+void throw(void)
 {
-  struct eh_context *eh = (struct eh_context *)(*libgcc_eh_context_getter) ();
+  struct eh_context *eh = (*libgcc_eh_context_getter) ();
   void *pc, *handler;
   frame_state ustruct;
   frame_state *udata = &ustruct;
@@ -794,31 +793,28 @@ void func_00127388(void)
   if (! eh->info)
     call_terminate_handler ();
 label:
-  udata = func_0012A5F0 (&&label, udata);
+  udata = frame_state_for (&&label, udata);
   if (! udata)
     call_terminate_handler ();
   udata->cfa = __builtin_dwarf_cfa ();
   memcpy (my_udata, udata, sizeof (*udata));
   __builtin_unwind_init ();
   pc = __builtin_extract_return_addr (__builtin_return_address (0)) - 1;
-  handler = func_00127058 (eh, pc, my_udata, &udata);
-  __builtin_eh_return ((void *)eh,
+  handler = throw_helper_boot (eh, pc, my_udata, &udata);
+  __builtin_eh_return (eh,
 		       udata->cfa - my_udata->cfa,
 		       handler);
 }
 /* localdecomp:end func_00127388 */
 
 /* localdecomp:start func_00127568 */
-extern void *memcpy(void *, const void *, unsigned int);
-extern void *func_00127058(struct eh_context *, void *, frame_state *,
-			   frame_state **);
 
 /* GCC's __rethrow: like __throw, but resumes the search from the exception table entry given by
    index. */
 void __rethrow(void *index)
 {
     extern void call_terminate_handler(void);
-  struct eh_context *eh = (struct eh_context *)(*libgcc_eh_context_getter) ();
+  struct eh_context *eh = (*libgcc_eh_context_getter) ();
   void *pc, *handler;
   frame_state ustruct;
   frame_state *udata = &ustruct;
@@ -827,15 +823,15 @@ void __rethrow(void *index)
     call_terminate_handler ();
   eh->table_index = index;
 label:
-  udata = func_0012A5F0 (&&label, udata);
+  udata = frame_state_for (&&label, udata);
   if (! udata)
     call_terminate_handler ();
   udata->cfa = __builtin_dwarf_cfa ();
   memcpy (my_udata, udata, sizeof (*udata));
   __builtin_unwind_init ();
   pc = __builtin_extract_return_addr (__builtin_return_address (0)) - 1;
-  handler = func_00127058 (eh, pc, my_udata, &udata);
-  __builtin_eh_return ((void *)eh,
+  handler = throw_helper_boot (eh, pc, my_udata, &udata);
+  __builtin_eh_return (eh,
 		       udata->cfa - my_udata->cfa,
 		       handler);
 }

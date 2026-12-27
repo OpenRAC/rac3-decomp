@@ -1,20 +1,16 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/movie/queue_unseen_transition_cutscene.h"
+#include "structs/system_types.h"
+#include "structs/stream.h"
+#include "structs/cutscene.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void queue_level_change_cutscene();
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-typedef struct { u8 p0[0x44]; s16 n; u8 p1[0x15A]; void *slot[1]; } SceneMobyList;
-extern SceneMobyList moby_display_holder;
+extern CutscenePlayback cutscene_playback;
 extern void transition_fixed_packets_append(void);
 
 
@@ -28,9 +24,7 @@ extern s32 pending_cutscene_id;
    "sw .., %lo(sym)($at)" like the retail. */
 
 
-extern u32 movie_seen_flags[];
 __asm__(".extern D_001D6E90, 16");
-extern s32 pending_cutscene_id;
 extern s32 transition_source_level();
 extern s32 transition_destination_level();
 /* Queues a cutscene (probably) for a level change if the change matches and its seen bit is
@@ -90,9 +84,7 @@ void queue_level_change_cutscene(void) {
 void play_cutscene(s32);
 void play_movie(s32);
 extern s32 game_mode;
-extern s32 pending_cutscene_id;
-typedef struct { u8 pad0[0x7]; s8 f7; } S_001CCFD0_003B8C70_003B8C70;
-extern S_001CCFD0_003B8C70_003B8C70 stream_state[];
+extern StreamState stream_state[];
 /* localdecomp:start func_003BE168 */
 void play_cutscene(s32);
 void play_movie(s32);
@@ -104,7 +96,7 @@ __asm__(".extern D_001D5B94, 16");
 void play_queued_cutscene(void) {
     s32 v = pending_cutscene_id;
     if (v != 0) {
-        stream_state->f7 = 0;
+        stream_state->suspended = 0;
         switch (v) {
         case 17:
             play_cutscene(0x11);
@@ -113,7 +105,7 @@ void play_queued_cutscene(void) {
             play_movie(0x12);
             break;
         }
-        stream_state->f7 = 1;
+        stream_state->suspended = 1;
         game_mode = 6;
         pending_cutscene_id = 0;
     }
@@ -163,16 +155,14 @@ u8 level_load_is_done(void) {
 }
 /* localdecomp:end func_003BE300 */
 
-/* PAL candidate for `scene_for_each_moby` (frontbin).
- *
- * Retail reaches `moby_array_begin` and `moby_array_end` through lui/lw, not through $gp:
- *     lui $2, %hi(`moby_array_end`) ; lw $2, %lo(`moby_array_end`)($2)
- *     lui $16, %hi(`moby_array_begin`) ; lw $16, %lo(`moby_array_begin`)($16)
- * With the file's assembler a sized scalar extern is small data, so the
- * default assembler reaches it through $gp. The project's way to get retail's
- * lui/lw form with the default assembler is the size hint .extern SYM, 16,
- * which keeps the symbol out of the small data area. Both globals are used by
- * this function only, so the hint changes nothing else in the file.
+/*
+ * Retail reaches `moby_array_begin` and `moby_array_end` through lui/lw, not through $gp: lui $2,
+ * %hi(`moby_array_end`) ; lw $2, %lo(`moby_array_end`)($2) lui $16, %hi(`moby_array_begin`) ; lw
+ * $16, %lo(`moby_array_begin`)($16) With the file's assembler a sized scalar extern is small data,
+ * so the default assembler reaches it through $gp. The project's way to get retail's lui/lw form
+ * with the default assembler is the size hint .extern SYM, 16, which keeps the symbol out of the
+ * small data area. Both globals are used by this function only, so the hint changes nothing else
+ * in the file.
  */
 
 /* localdecomp:start func_003BE308 */
@@ -188,24 +178,15 @@ void scene_for_each_moby(void (*callback)(u32)) {
     for (moby = moby_array_begin; moby != moby_array_end; moby += 0x100) {
         callback(moby);
     }
-    for (i = 0; i < moby_display_holder.n; i++) {
-        if (moby_display_holder.slot[i] != 0) {
-            ((void (*)(void *))callback)(moby_display_holder.slot[i]);
+    for (i = 0; i < cutscene_playback.actor_count; i++) {
+        if (cutscene_playback.actors[i] != 0) {
+            ((void (*)(void *))callback)(cutscene_playback.actors[i]);
         }
     }
 }
 /* localdecomp:end func_003BE308 */
 
-/* `timed_screen_init` (frontbin, PAL).
-   Based on the US draft (rac3-uya-decomp func_003B8EC0, commit 13cf5c5), names moved to PAL
-   addresses where known. PAL differs in the two constants: 5 instead of 6, 250 instead of 300.
-
-   Retail reaches the global in the "no-split" shape (`lui $at, %hi(sym)` +
-   `sw $v1, %lo(sym)($at)`), the one the US matched with `-mno-split-addresses`. With this
-   file's own flags (split addresses) an unsized global gets a general register as the
-   base (`lui $v1, %hi(sym)` + `sw $v0, %lo(sym)($v1)`). So it is declared sized
-   (gcc leaves the store to the assembler as one macro), with an `.extern X, 16` hint before its first use (docs/wiki/Matching-Patterns.md), so the assembler expands the macro with
-   `lui $at` (as SN's single-pass Ps2EeAs did for a global whose size it had not seen yet). */
+/* The constants 5 and 250 are 6 and 300 in NTSC-U. */
 
 
 /* localdecomp:start func_003BE3B8 */
@@ -223,16 +204,12 @@ s32 timed_screen_init(void) {
 }
 /* localdecomp:end func_003BE3B8 */
 
-extern s16 D_0016C5A2[];
-extern s32 timer_tick(s32 *);
-extern u8 timed_screen_frames_left_003BE3F0;
 /* localdecomp:start func_003BE3F0 */
-/* US draft of `timed_screen_update` (rac3-uya-decomp func_003BE6B8, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
+/* Not carried: differs: did not build, or built to other bytes, in PAL. */
 
 
 extern s16 D_0016C5A2_003BE3F0[];
-extern s32 timer_tick_003BE3F0(s32 *);
+extern s32 timer_tick(s32 *);
 void screen_fade_update(s16, s32, s32, s32);
 extern u8 timed_screen_frames_left_003BE3F0_003BE3F0;
 
@@ -241,7 +218,7 @@ extern u8 timed_screen_frames_left_003BE3F0_003BE3F0;
 s32 timed_screen_update(void) {
     s32 done;
 
-    done = timer_tick_003BE3F0(&timed_screen_frames_left_003BE3F0_003BE3F0) != 0;
+    done = timer_tick(&timed_screen_frames_left_003BE3F0_003BE3F0) != 0;
     screen_fade_update(D_0016C5A2_003BE3F0[0], 0xFA, 0xC, 0xC);
     return done;
 }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L03_003C7EF0 */
 void moby_sounds_stop(s32, s32);
@@ -9,18 +10,18 @@ extern u8 story_flag_b9[];
 /* Keeps the moby shown only while the flag byte `story_flag_b9` is set: it restores the draw flags
    and +0x98 from the moby's class, otherwise hides the moby and stops its sounds. Probably a
    display that appears once something has been earned. */
-void phoenix_story_flag_b9_display_update(void *moby) {
-    if (*(u8 *)((u8 *)moby + 0x20) == 0) {
-        *(u8 *)((u8 *)moby + 0x20) = 1U;
+void phoenix_story_flag_b9_display_update(struct Moby *moby) {
+    if (moby->state == 0) {
+        moby->state = 1U;
     }
     if (story_flag_b9[0] != 0) {
-        void *moby_class = *(void **)((u8 *)moby + 0x24);
-        *(u16 *)((u8 *)moby + 0x34) = (u16) ((*(u16 *)((u8 *)moby + 0x34)) & 0xFFBE);
-        *(u16 *)((u8 *)moby + 0x34) = (u16) ((*(u16 *)((u8 *)moby + 0x34)) | (*(u16 *)((u8 *)moby_class + 0x44) & 0x1000));
-        *(s32 *)((u8 *)moby + 0x98) = *(s32 *)((u8 *)moby_class + 0x10);
+        struct MobyClass *moby_class = moby->pclass;
+        moby->mode_flags = (u16) ((moby->mode_flags) & 0xFFBE);
+        moby->mode_flags = (u16) ((moby->mode_flags) | (moby_class->mode_flags & 0x1000));
+        moby->collision = moby_class->collision;
     } else {
-        *(s32 *)((u8 *)moby + 0x98) = 0;
-        *(u16 *)((u8 *)moby + 0x34) = (u16) (((*(u16 *)((u8 *)moby + 0x34)) | 0x41) & 0xEFFF);
+        moby->collision = 0;
+        moby->mode_flags = (u16) (((moby->mode_flags) | 0x41) & 0xEFFF);
         moby_sounds_stop((s32) moby, 1);
     }
 }
@@ -32,19 +33,19 @@ extern unsigned char story_flag_ba[];
 /* Keeps the moby shown only while the flag byte `story_flag_ba` is set: it restores the draw flags
    and +0x98 from the moby's class, otherwise hides the moby and stops its sounds. Probably a
    display that appears once something has been earned. */
-void phoenix_story_flag_ba_display_update(unsigned char *moby) {
-    if (moby[0x20] == 0) {
-        moby[0x20] = 1;
+void phoenix_story_flag_ba_display_update(struct Moby *moby) {
+    if (moby->state == 0) {
+        moby->state = 1;
     }
     if (story_flag_ba[0] != 0) {
-        unsigned char *moby_class = *(unsigned char **)(moby + 0x24);
-        unsigned short flags = *(unsigned short *)(moby + 0x34) & 0xFFBE;
-        *(unsigned short *)(moby + 0x34) = flags;
-        *(unsigned short *)(moby + 0x34) = flags | (*(unsigned short *)(moby_class + 0x44) & 0x1000);
-        *(int *)(moby + 0x98) = *(int *)(moby_class + 0x10);
+        struct MobyClass *moby_class = moby->pclass;
+        unsigned short flags = moby->mode_flags & 0xFFBE;
+        moby->mode_flags = flags;
+        moby->mode_flags = flags | (moby_class->mode_flags & 0x1000);
+        moby->collision = moby_class->collision;
     } else {
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = ((*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF);
+        moby->collision = 0;
+        moby->mode_flags = ((moby->mode_flags | 0x41) & 0xEFFF);
         moby_sounds_stop((s32) moby, 1);
     }
 }
@@ -57,18 +58,18 @@ extern u8 story_flag_bb[];
 /* Keeps the moby shown only while the flag byte `story_flag_bb` is set: it restores the draw flags
    and +0x98 from the moby's class, otherwise hides the moby and stops its sounds. Probably a
    display that appears once something has been earned. */
-void phoenix_story_flag_bb_display_update(void *moby) {
-    if ((*(u8 *)((u8 *)moby + 0x20)) == 0) {
-        *(u8 *)((u8 *)moby + 0x20) = 1U;
+void phoenix_story_flag_bb_display_update(struct Moby *moby) {
+    if ((moby->state) == 0) {
+        moby->state = 1U;
     }
     if (story_flag_bb[0] != 0) {
-        void *moby_class = *(void **)((u8 *)moby + 0x24);
-        *(u16 *)((u8 *)moby + 0x34) = (u16) ((*(u16 *)((u8 *)moby + 0x34)) & 0xFFBE);
-        *(u16 *)((u8 *)moby + 0x34) = (u16) ((*(u16 *)((u8 *)moby + 0x34)) | (*(u16 *)((u8 *)moby_class + 0x44) & 0x1000));
-        *(s32 *)((u8 *)moby + 0x98) = *(s32 *)((u8 *)moby_class + 0x10);
+        struct MobyClass *moby_class = moby->pclass;
+        moby->mode_flags = (u16) ((moby->mode_flags) & 0xFFBE);
+        moby->mode_flags = (u16) ((moby->mode_flags) | (moby_class->mode_flags & 0x1000));
+        moby->collision = moby_class->collision;
     } else {
-        *(s32 *)((u8 *)moby + 0x98) = 0;
-        *(u16 *)((u8 *)moby + 0x34) = (u16) (((*(u16 *)((u8 *)moby + 0x34)) | 0x41) & 0xEFFF);
+        moby->collision = 0;
+        moby->mode_flags = (u16) (((moby->mode_flags) | 0x41) & 0xEFFF);
         moby_sounds_stop((s32) moby, 1);
     }
 }
@@ -80,14 +81,14 @@ extern u8 story_flag_bc[];
 
 /* On its first update, hides the moby and stops its sounds if the flag byte `story_flag_bc` is clear;
    afterwards it does nothing. */
-void phoenix_story_flag_bc_hide_once(void *moby) {
-    if ((*(u8 *)((u8 *)moby + 0x20)) == 0) {
+void phoenix_story_flag_bc_hide_once(struct Moby *moby) {
+    if ((moby->state) == 0) {
         if (story_flag_bc[0] == 0) {
-            *(s32 *)((u8 *)moby + 0x98) = 0;
-            *(u16 *)((u8 *)moby + 0x34) = (u16) (((*(u16 *)((u8 *)moby + 0x34)) | 0x41) & 0xEFFF);
+            moby->collision = 0;
+            moby->mode_flags = (u16) (((moby->mode_flags) | 0x41) & 0xEFFF);
             moby_sounds_stop((s32) moby, 1);
         }
-        *(u8 *)((u8 *)moby + 0x20) = 1U;
+        moby->state = 1U;
     }
 }
 /* localdecomp:end func_L03_003C8088 */
@@ -98,14 +99,14 @@ extern u8 story_flag_bd[];
 
 /* On its first update, hides the moby and stops its sounds if the flag byte `story_flag_bd` is clear;
    afterwards it does nothing. */
-void phoenix_story_flag_bd_hide_once(void *moby) {
-    if ((*(u8 *)((u8 *)moby + 0x20)) == 0) {
+void phoenix_story_flag_bd_hide_once(struct Moby *moby) {
+    if ((moby->state) == 0) {
         if (story_flag_bd[0] == 0) {
-            *(s32 *)((u8 *)moby + 0x98) = 0;
-            *(u16 *)((u8 *)moby + 0x34) = (u16) (((*(u16 *)((u8 *)moby + 0x34)) | 0x41) & 0xEFFF);
+            moby->collision = 0;
+            moby->mode_flags = (u16) (((moby->mode_flags) | 0x41) & 0xEFFF);
             moby_sounds_stop((s32) moby, 1);
         }
-        *(u8 *)((u8 *)moby + 0x20) = 1U;
+        moby->state = 1U;
     }
 }
 /* localdecomp:end func_L03_003C80E8 */
@@ -117,23 +118,23 @@ extern u8 story_flag_be[];
 /* Keeps the moby shown only while the flag byte `story_flag_be` is set: it restores the draw flags
    and +0x98 from the moby's class, otherwise hides the moby and stops its sounds. Probably a
    display that appears once something has been earned. */
-void phoenix_story_flag_be_display_update(void *moby) {
-    u8 *moby_class;
+void phoenix_story_flag_be_display_update(struct Moby *moby) {
+    struct MobyClass *moby_class;
 
-    if ((*(u8 *)((u8 *)moby + 0x20)) == 0) {
-        *(u8 *)((u8 *)moby + 0x20) = 1U;
+    if ((moby->state) == 0) {
+        moby->state = 1U;
     }
     if (story_flag_be[0] != 0) {
-        u16 flags = *(u16 *)((u8 *)moby + 0x34);
-        moby_class = *(u8 **)((u8 *)moby + 0x24);
+        u16 flags = moby->mode_flags;
+        moby_class = moby->pclass;
         flags &= 0xFFBE;
-        *(u16 *)((u8 *)moby + 0x34) = flags;
-        flags |= (*(u16 *)(moby_class + 0x44)) & 0x1000;
-        *(u16 *)((u8 *)moby + 0x34) = flags;
-        *(s32 *)((u8 *)moby + 0x98) = *(s32 *)(moby_class + 0x10);
+        moby->mode_flags = flags;
+        flags |= (moby_class->mode_flags) & 0x1000;
+        moby->mode_flags = flags;
+        moby->collision = moby_class->collision;
     } else {
-        *(s32 *)((u8 *)moby + 0x98) = 0;
-        *(u16 *)((u8 *)moby + 0x34) = (u16) (((*(u16 *)((u8 *)moby + 0x34)) | 0x41) & 0xEFFF);
+        moby->collision = 0;
+        moby->mode_flags = (u16) (((moby->mode_flags) | 0x41) & 0xEFFF);
         moby_sounds_stop((s32) moby, 1);
     }
 }

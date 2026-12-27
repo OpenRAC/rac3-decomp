@@ -2,69 +2,25 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_OPTIONS_RELOAD_LANGUAGE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_OPTIONS_RELOAD_LANGUAGE_H
 
-#undef game_settings_003B6280
-#define game_settings_003B6280 D_00143950_003B6280
-#undef game_settings_b_003B6280
-#define game_settings_b_003B6280 D_00143950_b_003B6280
-#undef current_language_003B6280
-#define current_language_003B6280 D_00143A07_003B6280
-#undef disc_toc
-#define disc_toc D_00160C40_003B6280
-#undef options_selected_row_003B5F78
-#define options_selected_row_003B5F78 D_001D89B8_003B5F78
-#undef options_selected_row_003B6280
-#define options_selected_row_003B6280 D_001D89B8_003B6280
-#undef options_preview_row
-#define options_preview_row D_001D89BC_003B6280
-#undef options_preview_buffer_first
-#define options_preview_buffer_first D_001D89D0_003B6280
-#undef options_preview_buffer_second
-#define options_preview_buffer_second D_001D89D4_003B6280
-#undef options_label_column_x
-#define options_label_column_x D_001D89D8_003B6280
-#undef options_value_column_x
-#define options_value_column_x D_001D89DC_003B6280
-#undef options_screen_state
-#define options_screen_state D_001D89E4_003B5F78
-#undef options_preview_delay
-#define options_preview_delay D_001D8A00_003B6280
-#undef options_value_format
-#define options_value_format D_001D8A08_003B6280
-#undef text_table_003B6280
-#define text_table_003B6280 D_001D99A0_003B6280
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef memory_regions_003B6280
-#define memory_regions_003B6280 D_00227580_003B6280
-#undef text_table_header_003B6280
-#define text_table_header_003B6280 D_0031CC80_003B6280
-#undef options_message_buffer
-#define options_message_buffer D_0037F690_003B5F78
-#undef options_list_rows_003B5F78
-#define options_list_rows_003B5F78 D_0037F830_003B5F78
-#undef options_list_rows_003B6280
-#define options_list_rows_003B6280 D_0037F830_003B6280
-#undef libc_sprintf_003B6280
-#define libc_sprintf_003B6280 func_0011B2E8_003B6280
-#undef text_get_003B6280
-#define text_get_003B6280 func_00381FF0_003B6280
-#undef wad_decompress_003B6280
-#define wad_decompress_003B6280 func_003A0760_003B6280
-#undef title_fit_by_text_id_003B6280
-#define title_fit_by_text_id_003B6280 func_003BAF50_003B6280
-#undef gui_model_set_frame_by_id_003B6280
-#define gui_model_set_frame_by_id_003B6280 func_003E7760_003B6280
-#undef gui_model_set_frame_by_id_003B6280_003B6280
-#define gui_model_set_frame_by_id_003B6280_003B6280 func_003E7760_003B6280_003B6280
-#undef gui_element_set_text_by_id_003B6280
-#define gui_element_set_text_by_id_003B6280 func_003E7C90_003B6280
-#undef gui_element_set_text_by_id_003B6280_003B6280
-#define gui_element_set_text_by_id_003B6280_003B6280 func_003E7C90_003B6280_003B6280
-#undef gui_element_set_size_by_id_003B6280
-#define gui_element_set_size_by_id_003B6280 func_003E81F0_003B6280
-#undef gui_element_set_size_by_id_003B6280_003B6280
-#define gui_element_set_size_by_id_003B6280_003B6280 func_003E81F0_003B6280_003B6280
-#undef libc_sprintf_short_003B6280
-#define libc_sprintf_short_003B6280 func_11B2E8_003B6280
+#undef current_language
+#define current_language D_00143A07_003B6280
+#undef text_table
+#define text_table D_001D99A0_003B6280
+#undef memory_regions
+#define memory_regions D_00227580_003B6280
+#undef text_table_header
+#define text_table_header D_0031CC80_003B6280
+#undef text_get
+#define text_get func_00381FF0_003B6280
+#undef wad_decompress
+#define wad_decompress func_003A0760_003B6280
+#undef title_fit_by_text_id
+#define title_fit_by_text_id func_003BAF50_003B6280
+#undef gui_model_set_frame_by_id
+#define gui_model_set_frame_by_id func_003E7760_003B6280_003B6280
+#undef gui_element_set_text_by_id
+#define gui_element_set_text_by_id func_003E7C90_003B6280_003B6280
+#undef gui_element_set_size_by_id
+#define gui_element_set_size_by_id func_003E81F0_003B6280_003B6280
 
 #endif

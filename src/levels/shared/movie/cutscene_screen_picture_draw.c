@@ -4,16 +4,16 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/movie/cutscene_screen_picture_draw.h"
+#include "vu0.h"
 
-typedef int s128 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_004234E8 */
 extern s32 cutscene_screen_picture_settings;
-extern s128 cutscene_screen_picture_corners[];
+extern vu0_q cutscene_screen_picture_corners[];
 
 /* Saves the picture quad's four corners (w forced to 1) and its settings for the draw callback
    `cutscene_screen_picture_draw`. */
-void cutscene_screen_picture_save(s128 *corners, s32 settings) {
+void cutscene_screen_picture_save(vu0_q *corners, s32 settings) {
     s32 i;
 
     cutscene_screen_picture_settings = settings;
@@ -26,11 +26,11 @@ void cutscene_screen_picture_save(s128 *corners, s32 settings) {
 
 /* localdecomp:start func_L01_00423530 */
 extern s32 D_L01_001DFE60;
-extern s128 cutscene_screen_noise_corners[];
+extern vu0_q cutscene_screen_noise_corners[];
 
 /* Saves the noise quad's four corners (w forced to 1) and its settings for the draw callback
    `cutscene_screen_noise_draw`. */
-void cutscene_screen_noise_save(s128 *corners, s32 settings) {
+void cutscene_screen_noise_save(vu0_q *corners, s32 settings) {
     s32 i;
 
     D_L01_001DFE60 = settings;
@@ -44,8 +44,13 @@ void cutscene_screen_noise_save(s128 *corners, s32 settings) {
 LINKER_REMNANT("asm/levels", func_L01_00423578);
 
 /* localdecomp:start func_L01_00423580 */
-typedef struct { u8 pad[8]; s32 x8; s32 xC; s32 x10; } CutsceneScreenPicture;
-typedef struct { s128 pos[4]; s32 rgba[4]; f32 uv[4][2]; long a, tex, c, d; } CutsceneScreenPictureQuad;
+typedef struct {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 color;
+    /* 0x10 */ s32 blend;
+} CutsceneScreenPicture;
+typedef struct { vu0_q pos[4]; s32 rgba[4]; f32 uv[4][2]; long a, tex, c, d; } CutsceneScreenPictureQuad;
 extern CutsceneScreenPicture *cutscene_screen_picture_settings_00423580;
 extern u8 cutscene_screen_picture_unflipped;
 __asm__(".extern D_L01_001D6AF4, 1");
@@ -61,8 +66,8 @@ void cutscene_screen_picture_draw(void) {
     s32 color;
     s32 i;
 
-    fx_quad_setup(&prim, cutscene_screen_picture_settings_00423580->x8, cutscene_screen_picture_settings_00423580->x10, 0x80);
-    color = cutscene_screen_picture_settings_00423580->xC;
+    fx_quad_setup(&prim, cutscene_screen_picture_settings_00423580->unk_08, cutscene_screen_picture_settings_00423580->blend, 0x80);
+    color = cutscene_screen_picture_settings_00423580->color;
     prim.rgba[3] = color;
     prim.rgba[2] = color;
     prim.rgba[1] = color;
@@ -92,6 +97,6 @@ void cutscene_screen_picture_draw(void) {
         ((f32 *)&prim.pos[i])[3] = 1.0f;
     }
     fx_quad_draw(&prim, 0, 0);
-    draw_screen_glint(&cutscene_screen_effect, &prim, cutscene_screen_picture_settings_00423580->x8);
+    draw_screen_glint(&cutscene_screen_effect, &prim, cutscene_screen_picture_settings_00423580->unk_08);
 }
 /* localdecomp:end func_L01_00423580 */

@@ -3,166 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l01_001d6694.h"
 #include "names/levels/single/d_l01_001d673c.h"
 #include "names/variants/levels/shared/gameplay/level_is_special_mode_active.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/hero_types.h"
 
-typedef struct {
-    char pad0[0x10];
-    u8 count;
-} Anim;
-typedef struct {
-    char pad0[0x48];
-    Anim *anims[1];
-} Class;
-typedef struct {
-    char pad0[0x24];
-    Class *cls;
-    char pad28[0x40 - 0x28];
-    u8 unk40;
-    u8 unk41;
-    u8 unk42;
-    u8 unk43;
-    s32 unk44;
-    char pad48[0x58 - 0x48];
-    s32 unk58;
-    s32 unk5C;
-} Moby;
-typedef struct {
-    char data[0x600];
-} Buf;
-typedef struct {
-    u8 pad0[0xC20];
-    s32 xC20;
-    s32 xC24;
-    s32 xC28;
-} hero_t;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b32;
-    u8 pad21[0x34 - 0x21];
-    u16 h52;
-    u8 pad36[0xAA - 0x36];
-    s16 h170;
-} HeroItemMoby;
-typedef struct {
-    HeroItemMoby *p[3];
-    u8 padC[0x28 - 0xC];
-    s32 w40;
-    u8 pad2C[0x50 - 0x2C];
-} HeroItemSlot;
-typedef struct {
-    u8 pad0[0xBF8];
-    HeroItemMoby *p3064;
-    u8 padBFC[0x1200 - 0xBFC];
-    HeroItemSlot e[1];
-    u8 pad1250[0x12FC - 0x1250];
-    HeroItemMoby *p4860;
-    u8 pad1300[0x1A24 - 0x1300];
-    HeroItemMoby *p6692;
-    u8 pad1A28[0x25E4 - 0x1A28];
-    u8 b9700;
-} HeroItemMobys;
-typedef struct {
-    u8 pad0[0x44];
-    s16 h68;
-    u8 pad46[0x1A0 - 0x46];
-    HeroItemMoby *arr[1];
-} PlayingSceneMobys;
-typedef struct {
-    u8 pad0[0x20];
-    s16 h32;
-} K_50C8E8;
-typedef struct {
-    f32 m[16];
-} HeroFacingMatrix;
-typedef struct {
-    f32 v[4];
-} HeroFacingVector;
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec4_50D4D8;
-typedef struct {
-    u8 pad0[64];
-    Vec4_50D4D8 m;
-    u8 pad50[9636];
-    u8 b25F4;
-} G_50D4D8;
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
-typedef struct {
-    u8 m0[64];
-    u8 m40[9716 - 64];
-    u8 mode;
-} S_50D530;
-typedef struct {
-    f32 m0[4][4];
-    f32 m1[4][4];
-    u8 pad[0x25F4 - 0x80];
-    u8 mode;
-} HeroGravityFrame;
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec4_00511618;
-typedef struct {
-    u8 m0[64];
-    u8 m40[9716 - 64];
-    u8 mode;
-} S_50D870;
-typedef struct {
-    u8 pad[138];
-    u16 h8A;
-    u8 pad2[240 - 140];
-} WeaponRowAmmo;
-typedef struct {
-    u8 pad0[0x8A];
-    u16 h8A;
-    u8 pad8C[0xF0 - 0x8C];
-} S_50DA08;
-typedef struct {
-    u8 arr[0x40];
-} S_50DA08a;
-typedef struct {
-    s32 arr[0x40];
-} S_50DA08b;
-typedef struct {
-    u8 pad0[52];
-    s32 x34;
-} PlayerXpTotal;
-
-typedef struct {
-    u8 pad0[0x78];
-    s32 color78;
-} TintedMoby;
-typedef struct {
-    u8 pad0[0x1340];
-    TintedMoby *p1340;
-    TintedMoby *p1344;
-    TintedMoby *p1348;
-    u8 pad134C[0x1390 - 0x134C];
-    TintedMoby *p1390;
-    u8 pad1394[0x2890 - 0x1394];
-    f32 f2890;
-    f32 f2894;
-    f32 f2898;
-    f32 f289C;
-} HeroItemPulseState;
-
-typedef struct JointLayer {
-    u8 pad0;
-    u8 initialized;
-    u8 pad2[0x1E];
-    f32 scale[3];
-    u8 pad2C[0x14];
-} JointLayer;
 
 /* declared by functions of L01_0050F9E8.c, which this file was cut from */
-extern hero_t hero;
-extern s32 game_mode_current;
-extern s32 hero_camera_allowed(void);
+extern struct Hero hero;
 extern s32 level_custom_gravity;
 extern int hero_state[];
 
@@ -194,26 +43,19 @@ void hero_riding_vehicle_kind_3(void) {
 /* localdecomp:end func_L01_005143A0 */
 
 /* localdecomp:start func_L01_005143C0 */
-/* The hero object at `hero`, as this function sees it. */
-typedef struct {
-    u8 pad0[0x35C];
-    u8 *other;
-    u8 pad360[0x19E0 - 0x360];
-    u8 *vehicle;
-    u8 pad19E4[0x25C4 - 0x19E4];
-    s32 state;
-} HeroRideFields;
 
 extern s32 level_current;
 
-/* Vehicle-type test for the hero's current state. PAL's jump table
- * jtbl_002BE6B0 lists case 4 first, then 0, 1, 5, 2, 3, so the switch body
- * keeps that order; the cases' values are those the table points at. */
+/*
+ * Vehicle-type test for the hero's current state. PAL's jump table jtbl_002BE6B0 lists case 4
+ * first, then 0, 1, 5, 2, 3, so the switch body keeps that order; the cases' values are those the
+ * table points at. The hero object at `hero`, as this function sees it.
+ */
 s32 hero_riding_vehicle_of_kind(s32 kind)
 {
-    HeroRideFields *ratchet = (HeroRideFields *)&hero;
-    u8 *vehicle = ratchet->vehicle;
-    u8 *other = ratchet->other;
+    struct Hero *ratchet = (struct Hero *)&hero;
+    struct Moby *vehicle = ratchet->vehicle_moby;
+    struct Moby *other = ratchet->ground_moby;
     s32 result = 0;
 
     if (ratchet->state == 0x31) {
@@ -221,27 +63,27 @@ s32 hero_riding_vehicle_of_kind(s32 kind)
             switch (kind) {
             case 4: {
                 s32 is_mode = level_current == 9;
-                result = (*(s16 *)(vehicle + 0xAA) == 0x1A17) & is_mode;
+                result = (vehicle->oclass == 0x1A17) & is_mode;
                 break;
             }
             case 0:
-                result = *(s16 *)(vehicle + 0xAA) == 0xFBF;
+                result = vehicle->oclass == 0xFBF;
                 break;
             case 1:
-                result = *(s16 *)(vehicle + 0xAA) == 0x905;
+                result = vehicle->oclass == 0x905;
                 break;
             case 5:
-                result = *(s16 *)(vehicle + 0xAA) == 0x107E;
+                result = vehicle->oclass == 0x107E;
                 break;
             case 2:
-                result = *(s16 *)(vehicle + 0xAA) == 0xEEF;
+                result = vehicle->oclass == 0xEEF;
                 break;
             case 3:
-                result = *(s16 *)(vehicle + 0xAA) == 0x1AD5;
+                result = vehicle->oclass == 0x1AD5;
                 break;
             }
         } else if (other != 0 && kind == 3) {
-            result = *(s16 *)(other + 0xAA) == 0xC20;
+            result = other->oclass == 0xC20;
         }
     }
     return result;
@@ -249,10 +91,8 @@ s32 hero_riding_vehicle_of_kind(s32 kind)
 /* localdecomp:end func_L01_005143C0 */
 
 /* localdecomp:start func_L01_00514490 */
-extern s32 level_current;
-extern int hero_state[];
 /* Returns 1 when the hero is in state 49 on level 4 or 11 and the kind 3 vehicle test is false. */
-int func_L01_00514490(void)
+int hero_is_in_ride_state_49(void)
 {
     extern void hero_riding_vehicle_kind_3(void);
     int result = 0;
@@ -275,7 +115,7 @@ typedef struct {
     u8 pad[0x15F4];
     f32 maxAngle, minAngle;
     u8 pad15FC[4];
-    u128_t zero0, zero1;
+    vu0_q zero0, zero1;
     u16 flags;
     u8 pad1622[0x42];
     f32 offset;
@@ -322,11 +162,11 @@ void hero_camera_set(s32 mode) {
             else if (ratchet->character == 2) ratchet->scale = hero_look_eye_height_body2;
             else ratchet->scale = 1.75f;
             if (level_custom_gravity) {
-                ((HeroLookFields *)&hero)->maxAngle = 1.2217304706573486f;
-                ((HeroLookFields *)&hero)->minAngle = -1.2217304706573486f;
+                hero.look_cam_limit_down = 1.2217304706573486f;
+                hero.look_cam_limit_up = -1.2217304706573486f;
             } else {
-                ((HeroLookFields *)&hero)->maxAngle = 1.5533430576324463f;
-                ((HeroLookFields *)&hero)->minAngle = -1.5533430576324463f;
+                hero.look_cam_limit_down = 1.5533430576324463f;
+                hero.look_cam_limit_up = -1.5533430576324463f;
             }
             break;        case 1:
             ratchet->mode = 1;
@@ -341,9 +181,9 @@ void hero_camera_set(s32 mode) {
                 *(f32 *)&ratchet->zero0 = -6.0f;
                 ratchet->offset = 6.0f;
             }
-            ((HeroLookFields *)&hero)->maxAngle = 1.2217304706573486f;
-            ((HeroLookFields *)&hero)->minAngle = -1.0471975803375244f;
-            ((s32 *)&((HeroLookFields *)&hero)->zero0)[2] = 0;
+            hero.look_cam_limit_down = 1.2217304706573486f;
+            hero.look_cam_limit_up = -1.0471975803375244f;
+            ((s32 *)&((HeroLookFields *)&(*(struct Hero *)&hero))->zero0)[2] = 0;
             break;
 
         }
@@ -365,7 +205,6 @@ void equipped_items_get(s32 *slots_out) {
 /* localdecomp:end func_L01_00514720 */
 
 /* localdecomp:start func_L01_00514750 */
-extern s32 equipped_gun;
 typedef struct {
     u8 pad0[0x25F8];
     s32 slot_requests[4];

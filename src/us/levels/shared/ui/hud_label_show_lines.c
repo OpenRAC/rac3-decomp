@@ -18,7 +18,7 @@ typedef struct {
     s32 width;
     u8 *line[30];
 } HudLabelPosition;
-extern void *func_0011A264(void *, s32, u32);
+extern void *mem_set_us(void *, s32, u32);
 extern s32 text_width_font1(void *, s32);
 extern s32 func_L01_004100D8_004C9F98(void *, s32);
 
@@ -37,8 +37,8 @@ void hud_label_show_lines_us(HudLabelPosition *obj, s32 mode, s32 limit, f32 x, 
     obj->terminator=0;
     obj->lines=1;
     obj->width=0;
-    func_0011A264(buffer,0,256);
-    func_0011A264(obj->line,0,120);
+    mem_set_us(buffer,0,256);
+    mem_set_us(obj->line,0,120);
     obj->line[obj->lines-1]=obj->text;
     for(; i<255 && obj->text[i]; i++) {
         if(obj->text[i]==1) {

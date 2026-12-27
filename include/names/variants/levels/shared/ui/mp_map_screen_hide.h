@@ -2,8 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_MP_MAP_SCREEN_HIDE_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_MP_MAP_SCREEN_HIDE_H
 
-#undef mp_staging_match_roster
-#define mp_staging_match_roster D_001D5F30_sda
+#undef mp_staging_match_settings
+#define mp_staging_match_settings D_001D5F30_sda
 #undef mp_map_open
 #define mp_map_open D_001D81DC_sda
 #undef mp_map_first_flag_005DC290

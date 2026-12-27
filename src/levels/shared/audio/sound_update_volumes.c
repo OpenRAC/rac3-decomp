@@ -2,9 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_audio_records.h"
 
 /* localdecomp:start func_L39_005F1470 */
-typedef struct { s32 volumes[8]; s32 previous[8]; u8 pad40[0x1B20 - 0x40]; s32 changed_mask; } SoundStateVolumes;
+typedef struct {
+    /* 0x0000 */ s32 volumes[8];
+    /* 0x0020 */ s32 previous[8];
+    /* 0x0040 */ u8 pad40[0x1B20 - 0x40];
+    /* 0x1B20 */ s32 changed_mask;
+} SoundStateVolumes;
 extern u8 mp_sound_state[];
 extern s32 mp_player_settings[];
 extern void copy_qwords(void *, void *, s32);
@@ -36,9 +42,13 @@ void sound_update_volumes(void) {
 
 /* localdecomp:start func_L39_005F1560 */
 #include "vu0.h"
-typedef struct { s32 a; s32 b; s32 c; s32 d; s32 e; } SoundReverbAttributes;
-extern u8 mp_sound_state[];
-extern s32 mp_player_settings[];
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ s32 b;
+    /* 0x08 */ s32 c;
+    /* 0x0C */ s32 d;
+    /* 0x10 */ s32 e;
+} SoundReverbAttributes;
 extern void sound_initialize(s32);
 extern void sound_set_playback_mode(s32);
 extern void sound_set_voice_mode(s32);
@@ -57,15 +67,15 @@ void sound_init_mp(void) {
         qzero(mp_sound_state + 0x50 + i * 16);
     }
     {
-        u8 *state = mp_sound_state;
-        u8 *slot;
-        *(s32 *)(state + 0x48) = 0;
-        *(s32 *)(state + 0x4C) = 0;
+        struct MpSoundStateRecord *state = mp_sound_state;
+        struct MpSoundStateRecord *slot;
+        state->unk_48 = 0;
+        state->unk_4C = 0;
         slot = state;
         for (i = 0; i < 52; i++) {
-            *(s32 *)(slot + 0xC0) = 0;
-            *(u8 *)(slot + 0xD0) = 0;
-            slot += 0x80;
+            slot->unk_C0 = 0;
+            slot->unk_D0 = 0;
+            slot = (struct MpSoundStateRecord *)(slot->unk_80);
         }
     }
     sound_initialize(2);
@@ -78,12 +88,12 @@ void sound_init_mp(void) {
     sound_set_voice_range(6, 0x18, 0x2F);
     sound_update_volumes();
     sound_set_master_volume(0, *(s32 *)mp_sound_state);
-    sound_set_master_volume(1, *(s32 *)(mp_sound_state + 4));
-    sound_set_master_volume(2, *(s32 *)(mp_sound_state + 8));
-    sound_set_master_volume(3, *(s32 *)(mp_sound_state + 0xC));
-    sound_set_master_volume(4, *(s32 *)(mp_sound_state + 0x10));
-    sound_set_master_volume(5, *(s32 *)(mp_sound_state + 0x14));
-    sound_set_master_volume(6, *(s32 *)(mp_sound_state + 8));
+    sound_set_master_volume(1, ((struct SoundMpSoundState *)mp_sound_state)->unk_04);
+    sound_set_master_volume(2, ((struct SoundMpSoundState *)mp_sound_state)->unk_08);
+    sound_set_master_volume(3, ((struct SoundMpSoundState *)mp_sound_state)->unk_0C);
+    sound_set_master_volume(4, ((struct SoundMpSoundState *)mp_sound_state)->unk_10);
+    sound_set_master_volume(5, ((struct SoundMpSoundState *)mp_sound_state)->unk_14);
+    sound_set_master_volume(6, ((struct SoundMpSoundState *)mp_sound_state)->unk_08);
     effect.a = 6;
     effect.b = 0x3B;
     effect.c = 0x6666;

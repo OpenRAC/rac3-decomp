@@ -12,8 +12,10 @@ extern s32 dnas_read_challenge_record(u8 *, u8 *, u8 *, u32 *);
 extern s32 crypto_process_buffer_128(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
 extern s32 dnas_random(void);
 
-/* dnas_build_challenge_reply: Build the reply from input, report and challenge. Write the
- * response and its tag. Return zero or -1. */
+/*
+ * Build the reply from input, report and challenge. Write the response and its tag. Return zero or
+ * -1.
+ */
 s32 dnas_build_challenge_reply(u8 *input, u8 *report, u8 *challenge, u8 *response, u8 *tag) {
     u8 challenge_data[16];
     u8 reply_block[128];
@@ -114,16 +116,16 @@ wipe:
 /* localdecomp:start func_L39_004D3010 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 extern s32 dnas_des_decrypt(u8 *, u8 *, u8 *, s32);
 extern u8 dnas_public_key_record_key[];
 extern u8 dnas_public_key_record[];
 
-/* copy_004D3010: Copy n bytes from the source to the destination. */
+/* Copy n bytes from the source to the destination. */
 static __inline__ void copy_004D3010(void *dst, void *src, u32 n) { u32 i; u8 *d = dst; u8 *s = src; for (i = 0; i < n; i++) d[i] = s[i]; }
 
-/* dnas_prepare_public_key: Prepare the public key record in output for the input verification
- * routines. Return zero or -1. */
+/*
+ * Prepare the public key record in output for the input verification routines. Return zero or -1.
+ */
 s32 dnas_prepare_public_key(u8 *output) {
     s32 ret;
 
@@ -144,11 +146,9 @@ s32 dnas_prepare_public_key(u8 *output) {
 /* localdecomp:start func_L39_004D3160 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 extern void dnas_sha1(u8 *, s32, u8 *);
 
-/* dnas_digest_regions: Digest the indicated input regions and fold the partial results into out.
- * Return zero. */
+/* Digest the indicated input regions and fold the partial results into out. Return zero. */
 s32 dnas_digest_regions(s32 size, u8 *input, s32 selector, u32 lengths, u32 offsets, u8 *out) {
     u8 combined[0x14];
     u8 digest[0x14];
@@ -204,12 +204,8 @@ s32 dnas_digest_regions(s32 size, u8 *input, s32 selector, u32 lengths, u32 offs
 /* localdecomp:start func_L39_004D3408 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
-extern void dnas_sha1(u8 *, s32, u8 *);
-extern s32 dnas_random(void);
 
-/* dnas_digest_report: Combine the report and suffix digests in output for challenge processing.
- * Return zero. */
+/* Combine the report and suffix digests in output for challenge processing. Return zero. */
 s32 dnas_digest_report(u8 *report, u8 *output) {
     u8 full_digest[0x14];
     u8 suffix_digest[0x14];
@@ -255,18 +251,16 @@ s32 dnas_digest_report(u8 *report, u8 *output) {
 /* localdecomp:start func_L39_004D3678 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 extern s32 dnas_prepare_public_key(u8 *);
-extern s32 crypto_process_buffer_128(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
-extern s32 dnas_triple_cbc_decrypt(s32, s32, s32, s32, s32, s32, s32);
 extern s32 dnas_unpack_record(u8 *, u32, u32 *, s32, u32, s32, s32);
-extern s32 dnas_random(void);
 extern u8 dnas_input_scratch[];
 extern u8 dnas_challenge_signature_block[];
 extern u8 dnas_challenge_record_key[];
 
-/* dnas_read_challenge_record: Read the protected record from input using the supplied material.
- * Set output and output_size and return zero or -1. */
+/*
+ * Read the protected record from input using the supplied material. Set output and output_size and
+ * return zero or -1.
+ */
 s32 dnas_read_challenge_record(u8 *input, u8 *material, u8 *output, u32 *output_size) {
     u8 msg[0x80];
     u8 key[0xA2];
@@ -342,10 +336,8 @@ LINKER_REMNANT("asm/levels", func_L39_004D3A18);
 /* localdecomp:start func_L39_004D3A20 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 
-/* dnas_compare_record: Compare length bytes of left and right for the record checks. Return -1,
- * zero or 1. */
+/* Compare length bytes of left and right for the record checks. Return -1, zero or 1. */
 s32 dnas_compare_record(u8 *left, u8 *right, u32 length) {
     s32 ret;
     u32 i;
@@ -371,17 +363,14 @@ end:
 /* localdecomp:start func_L39_004D3B58 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
-extern s32 dnas_des_decrypt(u8 *, u8 *, u8 *, s32);
-extern void dnas_sha1(u8 *, s32, u8 *);
-extern s32 crypto_process_buffer_128(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
 extern s32 dnas_compare_record(u8 *, u8 *, u32);
-extern s32 dnas_random(void);
 extern u8 dnas_verification_record_key[];
 extern u8 dnas_verification_key_record[];
 
-/* dnas_verify_input_signature: Check the signed digest of input. Return 1 for a match, zero for
- * a mismatch or -1 for a processing error. */
+/*
+ * Check the signed digest of input. Return 1 for a match, zero for a mismatch or -1 for a
+ * processing error.
+ */
 s32 dnas_verify_input_signature(u8 *input) {
     u8 hash[0x14];
     u8 recovered_buffer[0x80];
@@ -445,13 +434,13 @@ wipe:
 /* localdecomp:start func_L39_004D3E90 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 extern u8 dnas_input_marker[];
-extern s32 dnas_compare_record(u8 *, u8 *, u32);
 extern s32 dnas_verify_input_signature(u8 *);
 
-/* dnas_validate_input: Check the input identification field and signature before device startup.
- * Return 1 for valid data, zero or a negative status otherwise. */
+/*
+ * Check the input identification field and signature before device startup. Return 1 for valid
+ * data, zero or a negative status otherwise.
+ */
 s32 dnas_validate_input(s32 input) {
     s32 ret;
 
@@ -468,10 +457,8 @@ s32 dnas_validate_input(s32 input) {
 /* localdecomp:start func_L39_004D3FA0 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 
-/* dnas_input_type: Extract the format bits of input into out. Return zero for a supported type
- * or -1. */
+/* Extract the format bits of input into out. Return zero for a supported type or -1. */
 s32 dnas_input_type(u8 *input, u8 *out) {
     s32 ret = -1;
     u8 type;
@@ -490,14 +477,11 @@ s32 dnas_input_type(u8 *input, u8 *out) {
 /* localdecomp:start func_L39_004D40A8 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
-extern s32 dnas_prepare_public_key(u8 *);
-extern s32 crypto_process_buffer_128(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
-extern s32 dnas_triple_cbc_decrypt(s32, s32, s32, s32, s32, s32, s32);
-extern s32 dnas_random(void);
 
-/* dnas_extract_report_fields: Recover the 32-byte and 40-byte report fields from input into
- * short_field and long_field. Return zero or -1. */
+/*
+ * Recover the 32-byte and 40-byte report fields from input into short_field and long_field. Return
+ * zero or -1.
+ */
 s32 dnas_extract_report_fields(u8 *input, u8 *short_field, u8 *long_field) {
     u8 message[0x80];
     u8 data[0x400];

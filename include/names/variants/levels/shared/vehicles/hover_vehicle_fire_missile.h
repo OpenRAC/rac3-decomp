@@ -4,8 +4,8 @@
 
 #undef mp_active_pad
 #define mp_active_pad D_001D5A54_sda
-#undef mp_staging_match_roster
-#define mp_staging_match_roster D_001D5F30_sda
+#undef mp_staging_match_settings
+#define mp_staging_match_settings D_001D5F30_sda
 #undef hover_gunner_bomb_rumble
 #define hover_gunner_bomb_rumble D_L39_0024AEB8_00545918
 #undef mp_game_cameras

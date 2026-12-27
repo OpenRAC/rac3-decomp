@@ -50,8 +50,10 @@ extern void *ssl_dispatch_name_decode(void *, u8 **, long);
 extern void ssl_dispatch_name_free(void *);
 extern void err_clear_error(void);
 
-/* ssl3_get_certificate_request: Read the optional certificate request on ssl and build its list
- * of CA names. Return 1 on success or a handshake status. */
+/*
+ * Read the optional certificate request on ssl and build its list of CA names. Return 1 on success
+ * or a handshake status.
+ */
 s32 ssl3_get_certificate_request(SslCertRequestSsl *ssl) {
     s32 ok;
     s32 ret;
@@ -69,7 +71,7 @@ s32 ssl3_get_certificate_request(SslCertRequestSsl *ssl) {
     }
     message_length = ssl3_get_message(ssl, 0x1150, 0x1151, -1, length, &ok);
     if (!ok) {
-        return (s32)message_length;
+        return message_length;
     }
 
     ssl->s3->cert_req = 0;
@@ -120,7 +122,7 @@ s32 ssl3_get_certificate_request(SslCertRequestSsl *ssl) {
     }
 
     for (names_read = 0; names_read < list_length;) {
-        length = (((u32)cursor[0]) << 8) | ((u32)cursor[1]);
+        length = ((cursor[0]) << 8) | ((u32)cursor[1]);
         cursor += 2;
         if ((length + names_read + 2) > list_length) {
             if (ssl->options & 0x20000000) {

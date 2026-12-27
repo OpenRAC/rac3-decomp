@@ -24,10 +24,16 @@ extern s32 mp_sce_cd_get_error(void);
 extern void mp_printf(void *);
 extern s32 sound_disc_read(s32, s32, s32, u8 *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 lba;
+} MovieFileCloseMpFile;
+
+
 /* Reads the next part of the movie file without blocking. The first call starts a disc read; a
    later call returns the number of bytes read (whole 2048-byte sectors) once it has finished
    without error, and 0 until then. */
-s32 movie_file_read_mp(void *file, s32 dest, s32 size) {
+s32 movie_file_read_mp(MovieFileCloseMpFile *file, s32 dest, s32 size) {
     s32 bytes_read = 0;
     u8 read_mode[3];
     if (D_001DA058_sda != 0) {
@@ -35,7 +41,7 @@ s32 movie_file_read_mp(void *file, s32 dest, s32 size) {
         if (((s32 (*)(s32))sound_disc_sync)(1) == 0) {
             D_001DA058_sda = 0;
             if (mp_sce_cd_get_error() == 0) {
-                *(s32 *)((u8 *)file + 8) += size >> 11;
+                file->lba += size >> 11;
                 bytes_read = (size >> 11) << 11;
             } else {
                 mp_printf(movie_read_error_message_mp);
@@ -46,7 +52,7 @@ s32 movie_file_read_mp(void *file, s32 dest, s32 size) {
         read_mode[1] = 0;
         read_mode[2] = 0;
         sound_disc_sync(0);
-        if (sound_disc_read(*(s32 *)((u8 *)file + 8), size >> 11, dest, read_mode) != 0) {
+        if (sound_disc_read(file->lba, size >> 11, dest, read_mode) != 0) {
             D_001DA058_sda = 1;
         } else {
             mp_printf(movie_read_start_failed_message_mp);

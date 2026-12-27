@@ -3,14 +3,7 @@
 #include "names/variants/boot_elf/text/ui/options_screen_enter.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void *image_loader_get(s32);
-extern void *image_loader_get();
 extern void options_screen_build();
 /* --- end of declarations from other files --- */
 
@@ -38,7 +31,7 @@ extern s32 gui_sprite_set_sprite_by_id(s32, s32);
 extern s32 gui_sprite_set_fade_frames_by_id(s32, s32, s32);
 extern void options_build_list();
 /* localdecomp:start func_003B55D8 */
-/* the copy of func_003B5220 */
+/* the copy of `options_screen_build` */
 __asm__(".extern D_001D89BC, 4");
 __asm__(".extern D_001D89E4, 4");
 extern void options_refresh_values(void);

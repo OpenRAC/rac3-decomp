@@ -1,14 +1,11 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006915C8 */
-/*
- * mp_buddies_refresh: Refreshes the list widget of the BUDDIES screen (screen 4, vtable
- * `mp_buddies_screen_vtable`) from the buddy list (the multiplayer state's list manager): asks the manager
- * to update when marked pending, and when its change counter moved it copies up to 64 names and
- * records into the widget and keeps the highlight on the same player id.
- */
 extern s32 mp_strlen(u8 *);
 extern void text_from_utf8_n(u8 *, u8 *, s32);
 extern s32 mp_buddies_request(u8 *);
@@ -25,29 +22,10 @@ typedef struct {
     MpBuddiesRefreshRecord rec;
 } MpBuddiesRefreshPlayer;
 
-typedef struct {
-    u8 pad0[4];
-    s32 count;
-    MpBuddiesRefreshPlayer **entries;
-} MpBuddiesRefreshPlayerArray;
 
-typedef struct {
-    u8 active;
-    u8 pad1[3];
-    s32 cur;
-    u8 busy;
-    u8 pad9[7];
-    s32 serial;
-    u8 pad14[0x28 - 0x14];
-    MpBuddiesRefreshPlayerArray lists[1];
-} MpBuddiesRefreshPlayerList;
 
-typedef struct {
-    u8 pad[0x34];
-    MpBuddiesRefreshPlayerList *list_manager;
-} MpBuddiesRefreshLobbyContext;
 __asm__(".extern D_L39_0024D760, 16");
-extern MpBuddiesRefreshLobbyContext *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
 typedef struct MpBuddiesRefreshWidget MpBuddiesRefreshWidget;
 typedef struct {
@@ -76,10 +54,11 @@ typedef struct {
     MpBuddiesRefreshRecord records[64];
 } MpBuddiesRefreshScreen;
 
+/* Fills the list of buddies, with their state behind the name. */
 void mp_buddies_refresh(MpBuddiesRefreshScreen *menu) {
     u8 *names[64];
-    MpBuddiesRefreshPlayerList *list_manager;
-    MpBuddiesRefreshPlayerArray *buddies;
+    struct MpLobbyContextBuddies *list_manager;
+    struct MpLobbyContextBuddiesEntries *buddies;
     MpBuddiesRefreshPlayer *entry;
     s32 selected_id;
     s32 selected_row;
@@ -87,9 +66,9 @@ void mp_buddies_refresh(MpBuddiesRefreshScreen *menu) {
     s32 i;
 
     buddies = 0;
-    list_manager = mp_lobby_context->list_manager;
+    list_manager = mp_lobby_context->buddies;
     if (list_manager->active && list_manager->cur >= 0) {
-        buddies = &list_manager->lists[list_manager->cur];
+        buddies = &list_manager->entries[list_manager->cur];
     }
     if (menu->list_dirty == 1 && !list_manager->busy) {
         mp_buddies_request((u8 *)list_manager);
@@ -111,7 +90,7 @@ void mp_buddies_refresh(MpBuddiesRefreshScreen *menu) {
     }
     new_row = 0;
     for (i = 0; i < menu->count; i++) {
-        entry = buddies->entries[i];
+        entry = buddies->items[i];
         text_from_utf8_n(D_L39_004AF3A0[i], entry->name, mp_strlen(entry->name));
         names[i] = D_L39_004AF3A0[i];
         menu->player_ids[i] = entry->id;
@@ -132,21 +111,20 @@ void mp_buddies_refresh(MpBuddiesRefreshScreen *menu) {
 
 /* localdecomp:start func_L39_006918A8 */
 /*
- * mp_buddies_panel_clear: Clears the details panel of the BUDDIES screen (screen 4, vtable
- * `mp_buddies_screen_vtable`): sets the shown player (+0x27C4) to -1 and clears its first six detail
- * widgets (vtable +0xB4).
+ * Clears the details panel of the BUDDIES screen (screen 4, vtable `mp_buddies_screen_vtable`):
+ * sets the shown player to -1 and clears its first six detail widgets (vtable +0xB4).
  */
-void mp_buddies_panel_clear(u8 *menu) {
-    u8 **widgets = (u8 **)(menu + 0x124);
+void mp_buddies_panel_clear(struct MpMenu *menu) {
+    u8 **widgets = (u8 **)&menu->widget_124;
     s32 remaining = 5;
-    u8 *widget;
+    struct MpWidget *widget;
     void (*clear)(u8 *);
 
-    *(s32 *)(menu + 0x27C4) = -1;
+    menu->unk_27C4 = -1;
     do {
-        widget = *widgets;
+        widget = (struct MpWidget *)*widgets;
         remaining--;
-        clear = *(void (**)(u8 *))(*(u8 **)(widget + 0x60) + 0xB4);
+        clear = *(void (**)(u8 *))(*(u8 **)&widget->vtable + 0xB4);
         clear(widget);
         widgets++;
     } while (remaining >= 0);

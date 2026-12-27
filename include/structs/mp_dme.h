@@ -28,13 +28,13 @@ typedef struct {
     u32 address;
     s32 port;
     DmeClientState state;
-    s32 field0c;
-    s32 field10;
-    u16 field14;
+    s32 object_count;
+    s32 stream_count;
+    u16 status;
     u8 pad16[2];
     s32 joinOrder;
     s32 connected;
-    s32 field20;
+    s32 unk_20;
     s32 notified;
 } DmeClient;
 
@@ -43,7 +43,7 @@ typedef struct {
     s32 client;
     char *address;
     s32 state;
-    s32 field10;
+    s32 connect_data;
     void *user;
 } DmeClientEvent;
 
@@ -69,14 +69,14 @@ struct DmeConnection {
     s32 slot;
     s32 pending;
     s32 capacity;
-    s32 field440;
+    s32 unk_440;
     DmeConnectionType state;
     s32 transport;
     void *handle;
 };
 
 typedef struct ClientInfo {
-    u32 field00;
+    u32 time;
     u32 playerObject;
     u32 objectBase;
     u32 objectCount;
@@ -92,7 +92,7 @@ typedef struct {
 
 typedef struct {
     u8 type;
-    u8 pad01;
+    u8 filter_index;
     u8 state;
     u8 pad03;
     s32 owner;
@@ -180,7 +180,7 @@ typedef struct {
     u32 depth;
     s32 owner;
     s32 semaphore;
-    s32 field10;
+    s32 unk_10;
 } DmeLock;
 
 typedef struct DmeRuntime {
@@ -190,7 +190,7 @@ typedef struct DmeRuntime {
     u32 address;
     s32 peerPort;
     s32 port;
-    s32 field60;
+    s32 socket_options;
     s32 lockReady;
     DmeLock lock;
 } DmeRuntime;
@@ -223,6 +223,7 @@ typedef struct {
     u32 microseconds;
 } DmeTime;
 
+/* KEPT: nothing uses this type. Without it ee-gcc 2.96 makes other instructions for dme_open_server. */
 typedef struct {
     u32 seconds;
     u32 cycles;
@@ -304,8 +305,8 @@ typedef struct {
     char *name;
     char *alias;
     s32 port;
-    s32 field60;
-    s32 field64;
+    s32 socket_options;
+    s32 unk_64;
     LanResponder responder;
     MessageCallback callback;
     void *user;
@@ -321,7 +322,7 @@ typedef struct {
     s32 enabled;
     s32 mode;
     s32 field0c;
-    s32 field10;
+    s32 unk_10;
     s32 inputChannels;
     s32 inputBits;
     s32 inputRate;

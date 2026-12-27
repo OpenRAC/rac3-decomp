@@ -1,47 +1,53 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_10.h"
 #include "names/us/levels/shared.h"
+#include "pvars/zeldrin_starport.h"
+#include "structs/moby.h"
+#include "structs/zeldrin_starport_records.h"
 
-/* NTSC-U counterpart of func_L10_003B90E0 (src/levels/10_zeldrin_starport/L10_003B90E0.c) */
 #include "vu0.h"
+#include "structs/weapon.h"
 
 /* localdecomp:start func_L10_003B7028 */
-typedef struct { u8 pad[0x50]; f32 f50; u8 pad2[0x9C]; } ZeldrinWeaponRow;
 __asm__(".extern D_L10_001DF31C, 4");
 extern u8 *moby_array_base_starport_us;
 extern s32 level_frame_count_starport_us;
 extern u8 item_weapon_rows_us[];
-extern ZeldrinWeaponRow weapon_table_zeldrin_us[];
+extern struct WeaponRow weapon_table_zeldrin_us[];
 extern u8 hero_position_us[];
 extern void moby_colour_pulse_update_us(void *, void *);
-extern u8 *damage_queue_get(void *, s32, s32);
-extern s32 func_003883C8(void *);
+extern struct MobyProcessHitDamage *damage_queue_get(void *, s32, s32);
+extern s32 timer_tick_short_us(void *);
 extern f32 moby_hit_damage_us(void *, void *);
 extern void moby_bangles_break_by_health_us(void *, void *, void *);
 extern f32 moby_vec_horizontal_length(void *, void *, s32);
 extern void moby_vec_set_horizontal_length(void *, void *, void *, s32, f32);
-extern void func_003886E8(f32 *, void *, f32);
-extern s32 moby_knockback_start(void *, void *, void *, s32);
+extern void vec_scale_us(f32 *, void *, f32);
+extern s32 moby_knockback_start_us(void *, void *, void *, s32);
 extern void moby_set_state(void *, s32, s32);
 
-s32 moby_process_hit(u8 *obj, u8 *r, s32 flag) {
+/* Applies the moby's queued damage to its health and grades the hit: 0 none, 1 minor, 2 light, 3
+   heavy, 4 fatal, 6 with use_alt_scale set. Starts the matching knockback and state change, and
+   returns the grade. */
+s32 moby_process_hit_us(struct Moby *obj, struct MobyKnockbackStartKnock *r, s32 flag) {
     s32 lvl = 0;
-    u8 *s;
-    u8 *h;
+    struct ArmedWalkerVars *s;
+    struct MobyProcessHitHealth *h;
     u8 *t21;
-    u8 *hit;
+    struct MobyProcessHitDamage *hit;
     f32 dmg;
     f32 base;
     f32 hp;
     s32 thr;
     f32 dir[4];
 
-    if (!(*(u16 *)(obj + 0x34) & 0x20)) {
+    if (!(obj->mode_flags & 0x20)) {
         return 0;
     }
-    s = *(u8 **)(obj + 0x68);
-    h = *(u8 **)s;
-    t21 = *(u8 **)(s + 0x20);
+    s = obj->pvar;
+    h = s->health;
+    t21 = s->bangles;
     if (r == 0) {
         return 0;
     }
@@ -51,52 +57,52 @@ s32 moby_process_hit(u8 *obj, u8 *r, s32 flag) {
     moby_colour_pulse_update_us(obj, r);
     base = 0.0f;
     hit = damage_queue_get(obj, 0x10000, 0);
-    if (func_003883C8(h + 6) == 0) {
+    if (timer_tick_short_us(h->unk_06) == 0) {
         hit = 0;
     }
     if (hit != 0) {
-        base = *(f32 *)(hit + 0x2C);
-        if (*(f32 *)(r + 0xA8) != 0.0f && *(u8 **)(hit + 0x20) != 0
-            && *(s16 *)(obj + 0xAA) == *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA)) {
-            *(f32 *)(hit + 0x2C) = base * *(f32 *)(r + 0xA8);
+        base = hit->raw_amount;
+        if (r->unk_A8 != 0.0f && hit->unk_20 != 0
+            && obj->oclass == ((struct Moby *)hit->unk_20)->oclass) {
+            hit->raw_amount = base * r->unk_A8;
         }
         if (flag != 0) {
-            *(f32 *)(hit + 0x2C) = *(f32 *)(hit + 0x2C) * *(f32 *)(r + 0xAC);
+            hit->raw_amount = hit->raw_amount * r->unk_AC;
         }
     }
     dmg = moby_hit_damage_us(obj, hit);
-    obj[0xA8] = 0xFF;
-    *(f32 *)h = *(f32 *)h - dmg;
+    obj->hit = 0xFF;
+    h->health = h->health - dmg;
     if (t21 != 0) {
         moby_bangles_break_by_health_us(obj, t21, h);
     }
     if (dmg == 0.0f) {
         return 0;
     }
-    *(s16 *)(r + 0x70) = -1;
-    if (hit != 0 && *(u8 **)(hit + 0x20) != 0) {
-        *(s16 *)(r + 0x70) = (*(u8 **)(hit + 0x20) - moby_array_base_starport_us) >> 8;
+    r->unk_70 = -1;
+    if (hit != 0 && hit->unk_20 != 0) {
+        r->unk_70 = ((u8 *)hit->unk_20 - moby_array_base_starport_us) >> 8;
     }
     {
-        s32 ix = h[0x17];
-        f32 k = ((ZeldrinWeaponRow *)(item_weapon_rows_us[ix] * 0xF0 + (u8 *)weapon_table_zeldrin_us))->f50;
+        s32 ix = h->unk_17;
+        f32 k = ((struct WeaponRow *)(item_weapon_rows_us[ix] * 0xF0 + (u8 *)weapon_table_zeldrin_us))->shots_per_second;
         thr = 300;
-        hp = (f32)*(s16 *)(h + 4) * *(f32 *)(r + 0x58);
+        hp = (f32)(s16)h->unk_04 * r->unk_58;
         if (hp <= dmg * k) {
             thr = 90;
         }
     }
-    if (r[0x77] == 0 && thr < abs_asm(level_frame_count_starport_us - *(s32 *)(r + 0x44)) && dmg < hp) {
+    if (r->unk_77 == 0 && thr < abs_asm(level_frame_count_starport_us - r->unk_44) && dmg < hp) {
         dmg = hp;
     }
-    if (*(f32 *)h <= 0.0f) {
+    if (h->health <= 0.0f) {
         lvl = 4;
-    } else if ((f32)(s16)*(u16 *)(h + 4) * *(f32 *)(r + 0x5C) <= dmg) {
+    } else if ((f32)(s16)h->unk_04 * r->unk_5C <= dmg) {
         lvl = 3;
-    } else if ((f32)(s16)*(u16 *)(h + 4) * *(f32 *)(r + 0x58) <= dmg) {
+    } else if ((f32)(s16)h->unk_04 * r->unk_58 <= dmg) {
         lvl = 2;
-    } else if (dmg != 0.0f && r[0x77] == 0 && hit != 0 && *(u8 **)(hit + 0x20) != 0
-               && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x47) {
+    } else if (dmg != 0.0f && r->unk_77 == 0 && hit != 0 && hit->unk_20 != 0
+               && ((struct Moby *)hit->unk_20)->oclass == 0x47) {
         lvl = 2;
     } else if (base != 0.0f) {
         lvl = 1;
@@ -104,40 +110,40 @@ s32 moby_process_hit(u8 *obj, u8 *r, s32 flag) {
     if (flag != 0 && (u32)(lvl - 1) <= 2) {
         lvl = 6;
     }
-    if (lvl >= 2 && hit != 0 && h[0x17] == 9) {
-        f32 f = moby_vec_horizontal_length(obj, hit + 0x10, 0);
-        vec_sub_ab(hit + 0x10, obj + 0x10, hero_position_us);
-        moby_vec_set_horizontal_length(obj, hit + 0x10, hit + 0x10, 0, f);
+    if (lvl >= 2 && hit != 0 && h->unk_17 == 9) {
+        f32 f = moby_vec_horizontal_length(obj, &hit->length, 0);
+        vec_sub_ab(&hit->length, &obj->position, hero_position_us);
+        moby_vec_set_horizontal_length(obj, &hit->length, &hit->length, 0, f);
     }
     if (lvl == 0) {
         return 0;
     }
-    if (*(u16 *)(r + 0x38) & 3) {
+    if (r->unk_38 & 3) {
         return 0;
     }
-    if (obj[0x95] == r[0x48] && lvl < 4) {
-        if (r[0x75] != 0) {
+    if (obj->behavior == r->substate && lvl < 4) {
+        if (r->unk_75 != 0) {
             return 0;
         }
-        if (r[0x1A] < 2) {
+        if (r->unk_1A < 2) {
             return 0;
         }
     }
-    if (hit != 0 && (*(s32 *)(hit + 0x30) & 1)) {
-        *(vu0_q *)dir = *(vu0_q *)(hit + 0x10);
+    if (hit != 0 && (hit->unk_30 & 1)) {
+        *(vu0_q *)dir = *(vu0_q *)&hit->length;
     } else {
-        func_003886E8(dir, obj + 0xC0, -1.0f);
+        vec_scale_us(dir, obj->matrix, -1.0f);
         dir[2] = 1.0f;
         dir[3] = 5627.925f;
     }
-    if (moby_knockback_start(obj, r, dir, lvl) != 0) {
-        *(s32 *)(r + 0x44) = level_frame_count_starport_us;
-        if (r[0x48] != 0xFF && r[0x48] != 0) {
-            moby_set_state(obj, r[0x10], r[0x48]);
-        } else if (r[0x10] != 0xFF && r[0x10] != 0) {
-            moby_set_state(obj, r[0x10], -1);
+    if (moby_knockback_start_us(obj, r, dir, lvl) != 0) {
+        r->unk_44 = level_frame_count_starport_us;
+        if (r->substate != 0xFF && r->substate != 0) {
+            moby_set_state(obj, r->state, r->substate);
+        } else if (r->state != 0xFF && r->state != 0) {
+            moby_set_state(obj, r->state, -1);
         }
-        r[0x1A] = 0;
+        r->unk_1A = 0;
     }
     return lvl;
 }

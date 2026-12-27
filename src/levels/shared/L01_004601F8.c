@@ -27,7 +27,6 @@ s32 func_L01_00460228(void) {
 /* localdecomp:end func_L01_00460228 */
 
 /* localdecomp:start func_L01_00460248 */
-extern s32 D_L01_001D7E20;
 
 /* Clears the flag D_L01_001D7E20. */
 void func_L01_00460248(void) { D_L01_001D7E20 = 0; }

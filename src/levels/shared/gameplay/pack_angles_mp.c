@@ -25,7 +25,6 @@ void pack_angles_mp(vu0_v4 *angles, s32 *packed) {
 #include "vu0.h"
 
 extern void vec4_unpack_bytes(vu0_v4 *, u32);
-extern void vec_scale(void *, void *, f32);
 
 /* Unpacks a word of three angle bytes into radians from -pi to pi; the inverse of
    `pack_angles_mp`. */

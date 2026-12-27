@@ -26,10 +26,6 @@ u32 func_0012BAC8(void) {
 /* localdecomp:end func_0012BAC8 */
 
 /* localdecomp:start func_0012BB38 */
-extern s32 sce_sif_call_rpc();
-extern s32 mp_iop_heap_status[];
-extern u8 mp_iop_heap_client[];
-extern s32 mp_iop_heap_reply[];
 /* iop_heap_query_7: Request heap statistic 7 without arguments. Return the reply, zero when
  * unbound or all bits set on failure. */
 u32 func_0012BB38(void) {

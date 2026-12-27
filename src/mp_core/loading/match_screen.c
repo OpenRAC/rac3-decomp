@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_loading_match_screen.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_network.h"
+#include "structs/mp_match.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_draw_splash_backdrop(void);
 extern void mp_draw_splash_caption(void);
 /* --- end of declarations from other files --- */
@@ -23,8 +25,10 @@ extern s32 mp_screen_width;
 extern s32 mp_screen_height;
 extern u8 mp_menu_language_index[];
 
-/* mp_draw_splash_caption: Pulse the alpha of the centered loading message between 32 and 128.
-   Select the language from the boot settings. */
+/*
+ * Pulse the alpha of the centered loading message between 32 and 128. Select the language from the
+ * boot settings.
+ */
 void mp_draw_splash_caption(void) {
     s32 colour = (mp_splash_text_alpha << 24) | 0x66CCFF;
     s32 centerX = mp_screen_width >> 1;
@@ -37,39 +41,10 @@ void mp_draw_splash_caption(void) {
 /* localdecomp:start mp_init_match_loading_screen */
 void mp_load_transition_scene(s32, s32);
 
-typedef struct {
-    u8 pad0[0x17C];
-    s16 mapLevel;
-    u8 pad17E[2];
-    s32 gameMode;
-    u8 pad184[4];
-    s8 option0;
-    u8 pad189[6];
-    s8 option7;
-    u8 pad190[4];
-    s8 option12;
-    u8 pad195[1];
-    s8 modeVariant;
-    s8 killLimit;
-    s8 captureLimit;
-    u8 pad199[1];
-    s8 option18;
-    s8 option19;
-    s8 option20;
-    u8 pad19D[2];
-    u8 option22;
-} LoadingGameSettings;
 
-typedef struct {
-    u8 pad0[0x170];
-    s32 offline;
-    u8 pad174[0x604 - 0x174];
-    s32 roomOptions;
-} LoadingNetworkState;
-
-extern MatchLoadingScreen mp_match_loading_screen;
-extern LoadingGameSettings *net_game_settings;
-extern LoadingNetworkState mp_network_state;
+extern struct MpMatchLoadingScreen mp_match_loading_screen;
+extern struct MpMatchSettings *net_game_settings;
+extern struct MpNetworkState mp_network_state;
 extern s32 net_game_rules[2];
 extern char mp_match_mode_format[];
 extern char mp_match_score_format[];
@@ -82,123 +57,125 @@ extern void mp_select_loading_rows(void);
 extern s32 mp_select_loading_tip(void);
 extern s32 mp_loading_weapon_enabled();
 
-/* mp_init_match_loading_screen: Prepare the match preview from the room's settings. Format the
-   map and rules in the player's language, choose a tip and mark the enabled weapons. Return 1. */
+/*
+ * Prepare the match preview from the room's settings. Format the map and rules in the player's
+ * language, choose a tip and mark the enabled weapons. Return 1.
+ */
 s32 mp_init_match_loading_screen(void) {
-    MatchLoadingScreen *screen;
+    struct MpMatchLoadingScreen *screen;
     mp_load_transition_scene(0, 0);
     screen = &mp_match_loading_screen;
-    screen->cameraY = 0.0f;
+    screen->camera_y = 0.0f;
     screen->timer = 0xC;
-    screen->cameraX = -4.0f;
-    screen->rotationZ = screen->cameraY;
-    screen->rotationY = screen->cameraY;
-    screen->rotationX = screen->cameraY;
-    screen->cameraZ = 0;
+    screen->camera_x = -4.0f;
+    screen->rotation_z = screen->camera_y;
+    screen->rotation_y = screen->camera_y;
+    screen->rotation_x = screen->camera_y;
+    screen->camera_z = 0;
     screen->phase = 0;
-    screen->timeLimit = 0;
+    screen->time_limit = 0;
     /* The map names occupy ten consecutive 32-byte slots. */
-    screen->mapIndex = net_game_settings->mapLevel % 10;
-    func_001206F4_00296320(screen->mapName0, mp_get_string_00296320(0xBB1));
-    func_001206F4_00296320(screen->mapName1, mp_get_string_00296320(0xBB2));
-    func_001206F4_00296320(screen->mapName2, mp_get_string_00296320(0xDA));
-    func_001206F4_00296320(screen->mapName3, mp_get_string_00296320(0xBB4));
-    func_001206F4_00296320(screen->mapName4, mp_get_string_00296320(0xD8));
-    func_001206F4_00296320(screen->mapName5, mp_get_string_00296320(0xD4));
-    func_001206F4_00296320(screen->mapName6, mp_get_string_00296320(0x18C4));
-    func_001206F4_00296320(screen->mapName7, mp_get_string_00296320(0x18C5));
-    func_001206F4_00296320(screen->mapName8, mp_get_string_00296320(0x18C6));
-    func_001206F4_00296320(screen->mapName9, mp_get_string_00296320(0x18C7));
-    func_001206F4_00296320(screen->weaponsTitle, mp_get_string_00296320(0x116D));
-    func_001206F4_00296320(screen->mapLabel, mp_get_string_00296320(0xFE9));
-    func_001206F4_00296320(screen->modeLabel, mp_get_string_00296320(0xFEA));
-    if (net_game_settings->gameMode == 1) {
-        func_001206F4_00296320(screen->scoreLabel, mp_get_string_00296320(0x1656));
+    screen->map_index = net_game_settings->level % 10;
+    func_001206F4_00296320(screen->map_name0, mp_get_string_00296320(0xBB1));
+    func_001206F4_00296320(screen->map_name1, mp_get_string_00296320(0xBB2));
+    func_001206F4_00296320(screen->map_name2, mp_get_string_00296320(0xDA));
+    func_001206F4_00296320(screen->map_name3, mp_get_string_00296320(0xBB4));
+    func_001206F4_00296320(screen->map_name4, mp_get_string_00296320(0xD8));
+    func_001206F4_00296320(screen->map_name5, mp_get_string_00296320(0xD4));
+    func_001206F4_00296320(screen->map_name6, mp_get_string_00296320(0x18C4));
+    func_001206F4_00296320(screen->map_name7, mp_get_string_00296320(0x18C5));
+    func_001206F4_00296320(screen->map_name8, mp_get_string_00296320(0x18C6));
+    func_001206F4_00296320(screen->map_name9, mp_get_string_00296320(0x18C7));
+    func_001206F4_00296320((&screen->unk_2C0[1]), mp_get_string_00296320(0x116D));
+    func_001206F4_00296320((&screen->unk_2E0[1]), mp_get_string_00296320(0xFE9));
+    func_001206F4_00296320((&screen->unk_300[1]), mp_get_string_00296320(0xFEA));
+    if (net_game_settings->mode == 1) {
+        func_001206F4_00296320((&screen->unk_320[1]), mp_get_string_00296320(0x1656));
     } else {
-        func_001206F4_00296320(screen->scoreLabel, mp_get_string_00296320(0xF52));
+        func_001206F4_00296320((&screen->unk_320[1]), mp_get_string_00296320(0xF52));
     }
-    func_001206F4_00296320(mp_match_loading_screen.timeLabel, mp_get_string_00296320(0x10E7));
-    func_001206F4_00296320(mp_match_loading_screen.option22Label, mp_get_string_00296320(0x1642));
-    func_001206F4_00296320(mp_match_loading_screen.option0Label, mp_get_string_00296320(0x1673));
-    func_001206F4_00296320(mp_match_loading_screen.option7Label, mp_get_string_00296320(0xF37));
-    func_001206F4_00296320(mp_match_loading_screen.option12Label, mp_get_string_00296320(0x17F0));
-    func_001206F4_00296320(mp_match_loading_screen.option19Label, mp_get_string_00296320(0x17F1));
-    func_001206F4_00296320(mp_match_loading_screen.option18Label, mp_get_string_00296320(0x1931));
-    func_001206F4_00296320(mp_match_loading_screen.option20Label, mp_get_string_00296320(0x17F2));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_340[1]), mp_get_string_00296320(0x10E7));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_360[1]), mp_get_string_00296320(0x1642));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_380[1]), mp_get_string_00296320(0x1673));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_3A0[1]), mp_get_string_00296320(0xF37));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_3C0[1]), mp_get_string_00296320(0x17F0));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_3E0[1]), mp_get_string_00296320(0x17F1));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_400[1]), mp_get_string_00296320(0x1931));
+    func_001206F4_00296320((&mp_match_loading_screen.unk_420[1]), mp_get_string_00296320(0x17F2));
     /* The modes are Siege, Capture the Flag and Deathmatch, in that order. */
-    switch (net_game_settings->gameMode) {
+    switch (net_game_settings->mode) {
     case 0:
-        if (net_game_settings->modeVariant == 0) {
-            func_00120048(mp_match_loading_screen.modeText, mp_match_mode_format, mp_get_string_00296320(0x1024), mp_get_string_00296320(0x1658));
+        if (net_game_settings->options.variant == 0) {
+            func_00120048(mp_match_loading_screen.mode_text, mp_match_mode_format, mp_get_string_00296320(0x1024), mp_get_string_00296320(0x1658));
         } else {
-            func_00120048(mp_match_loading_screen.modeText, mp_match_mode_format, mp_get_string_00296320(0x1024), mp_get_string_00296320(0x18B6));
+            func_00120048(mp_match_loading_screen.mode_text, mp_match_mode_format, mp_get_string_00296320(0x1024), mp_get_string_00296320(0x18B6));
         }
         break;
     case 1:
-        if (net_game_settings->modeVariant == 0) {
-            func_00120048(mp_match_loading_screen.modeText, mp_match_mode_format, mp_get_string_00296320(0x10E2), mp_get_string_00296320(0x1658));
+        if (net_game_settings->options.variant == 0) {
+            func_00120048(mp_match_loading_screen.mode_text, mp_match_mode_format, mp_get_string_00296320(0x10E2), mp_get_string_00296320(0x1658));
         } else {
-            func_00120048(mp_match_loading_screen.modeText, mp_match_mode_format, mp_get_string_00296320(0x10E2), mp_get_string_00296320(0x1659));
+            func_00120048(mp_match_loading_screen.mode_text, mp_match_mode_format, mp_get_string_00296320(0x10E2), mp_get_string_00296320(0x1659));
         }
-        if (net_game_settings->captureLimit == 0) {
-            func_00120048(mp_match_loading_screen.scoreText, mp_match_no_capture_limit_format, mp_get_string_00296320(0x1657));
+        if (net_game_settings->options.capture_limit == 0) {
+            func_00120048(mp_match_loading_screen.score_text, mp_match_no_capture_limit_format, mp_get_string_00296320(0x1657));
         } else {
-            func_00120048(mp_match_loading_screen.scoreText, mp_match_score_format, net_game_settings->captureLimit);
+            func_00120048(mp_match_loading_screen.score_text, mp_match_score_format, net_game_settings->options.capture_limit);
         }
         break;
     case 2:
-        func_001206F4_00296320(mp_match_loading_screen.modeText, mp_get_string_00296320(0x1026));
-        if (net_game_settings->killLimit != 0) {
-            func_00120048(mp_match_loading_screen.scoreText, mp_match_score_format, net_game_settings->killLimit);
+        func_001206F4_00296320(mp_match_loading_screen.mode_text, mp_get_string_00296320(0x1026));
+        if (net_game_settings->options.frag_limit != 0) {
+            func_00120048(mp_match_loading_screen.score_text, mp_match_score_format, net_game_settings->options.frag_limit);
         } else {
-            func_001206F4_00296320(mp_match_loading_screen.scoreText, mp_get_string_00296320(0x1328));
+            func_001206F4_00296320(mp_match_loading_screen.score_text, mp_get_string_00296320(0x1328));
         }
         break;
     }
-    if (net_game_settings->option22 != 0) {
-        func_00120048(mp_match_loading_screen.option22Text, mp_match_option_22_format, mp_get_string_00296320(0x1642), mp_get_string_00296320(0xF3E));
+    if (net_game_settings->player_names != 0) {
+        func_00120048(mp_match_loading_screen.option22_text, mp_match_option_22_format, mp_get_string_00296320(0x1642), mp_get_string_00296320(0xF3E));
     } else {
-        func_00120048(mp_match_loading_screen.option22Text, mp_match_option_22_format, mp_get_string_00296320(0x1642), mp_get_string_00296320(0xF3F));
+        func_00120048(mp_match_loading_screen.option22_text, mp_match_option_22_format, mp_get_string_00296320(0x1642), mp_get_string_00296320(0xF3F));
     }
-    if (net_game_settings->option0 != 0) {
-        func_00120048(mp_match_loading_screen.option0Text, mp_get_string_00296320(0x1673));
+    if (net_game_settings->options.vehicles[0] != 0) {
+        func_00120048(mp_match_loading_screen.option0_text, mp_get_string_00296320(0x1673));
     } else {
-        func_00120048(mp_match_loading_screen.option0Text, mp_get_string_00296320(0x1674));
+        func_00120048(mp_match_loading_screen.option0_text, mp_get_string_00296320(0x1674));
     }
-    if (net_game_settings->option7 != 0) {
-        func_00120048(mp_match_loading_screen.option7Text, mp_get_string_00296320(0x192E));
+    if (net_game_settings->options.nodes != 0) {
+        func_00120048(mp_match_loading_screen.option7_text, mp_get_string_00296320(0x192E));
     } else {
-        func_00120048(mp_match_loading_screen.option7Text, mp_get_string_00296320(0x192D));
+        func_00120048(mp_match_loading_screen.option7_text, mp_get_string_00296320(0x192D));
     }
-    if (net_game_settings->option12 != 0) {
-        func_00120048(mp_match_loading_screen.option12Text, mp_get_string_00296320(0x1933));
+    if (net_game_settings->options.base_defenses != 0) {
+        func_00120048(mp_match_loading_screen.option12_text, mp_get_string_00296320(0x1933));
     } else {
-        func_00120048(mp_match_loading_screen.option12Text, mp_get_string_00296320(0x1934));
+        func_00120048(mp_match_loading_screen.option12_text, mp_get_string_00296320(0x1934));
     }
-    if (net_game_settings->option19 != 0) {
-        func_00120048(mp_match_loading_screen.option19Text, mp_get_string_00296320(0x17F1));
+    if (net_game_settings->options.unlimited_ammo != 0) {
+        func_00120048(mp_match_loading_screen.option19_text, mp_get_string_00296320(0x17F1));
     }
-    if (net_game_settings->option18 != 0) {
-        func_00120048(mp_match_loading_screen.option18Text, mp_get_string_00296320(0x1931));
+    if (net_game_settings->options.charge_boots != 0) {
+        func_00120048((&mp_match_loading_screen.unk_280[1]), mp_get_string_00296320(0x1931));
     }
-    if (net_game_settings->option20 != 0) {
-        func_00120048(mp_match_loading_screen.option20Text, mp_get_string_00296320(0x192F));
+    if (net_game_settings->options.spawn_with_weapons != 0) {
+        func_00120048((&mp_match_loading_screen.unk_2A0[1]), mp_get_string_00296320(0x192F));
     }
-    mp_match_loading_screen.timeLimit = 0;
+    mp_match_loading_screen.time_limit = 0;
     /* Online play stores the time limit in five-minute units in the low three bits. */
     if (mp_network_state.offline == 0) {
-        mp_match_loading_screen.timeLimit = (mp_network_state.roomOptions & 7) * 5;
+        mp_match_loading_screen.time_limit = (mp_network_state.room_options & 7) * 5;
     } else {
-        mp_match_loading_screen.timeLimit = net_game_rules[1];
+        mp_match_loading_screen.time_limit = net_game_rules[1];
     }
-    if (mp_match_loading_screen.timeLimit != 0) {
-        func_00120048(mp_match_loading_screen.timeText, mp_get_string_00296320(0x116B), mp_match_loading_screen.timeLimit);
+    if (mp_match_loading_screen.time_limit != 0) {
+        func_00120048(mp_match_loading_screen.time_text, mp_get_string_00296320(0x116B), mp_match_loading_screen.time_limit);
     } else {
-        func_00120048(mp_match_loading_screen.timeText, mp_get_string_00296320(0xF3F));
+        func_00120048(mp_match_loading_screen.time_text, mp_get_string_00296320(0xF3F));
     }
     mp_select_loading_rows();
-    mp_match_loading_screen.tipId = mp_select_loading_tip();
-    func_001206F4_00296320(mp_match_loading_screen.tip, mp_get_string_00296320(mp_match_loading_screen.tipId));
+    mp_match_loading_screen.tip_id = mp_select_loading_tip();
+    func_001206F4_00296320((&mp_match_loading_screen.unk_5A0[1]), mp_get_string_00296320(mp_match_loading_screen.tip_id));
     mp_match_loading_screen.weapon3 = mp_loading_weapon_enabled(3);
     mp_match_loading_screen.weapon1 = mp_loading_weapon_enabled(1);
     mp_match_loading_screen.weapon2 = mp_loading_weapon_enabled(2);
@@ -213,37 +190,22 @@ s32 mp_init_match_loading_screen(void) {
 
 /* localdecomp:start mp_select_loading_rows */
 
-extern MatchLoadingScreen mp_match_loading_screen;
 #include "vu0.h"
 typedef struct {
     u8 map, mode, score, time, option22, option0, option7, option12, option19, option18, option20;
     u8 pad[0x6A8 - 0xB];
     s32 timeLimit;
 } HiddenLoadingRows;
-typedef struct {
-    u8 pad0[0x180];
-    s32 gameMode;
-    s8 rulesSet[4];
-    s8 option0;
-    u8 pad189[6];
-    s8 option7;
-    u8 pad190[4];
-    s8 option12;
-    u8 pad195[5];
-    s8 option18;
-    s8 option19;
-    s8 option20;
-    u8 pad19D[2];
-    u8 option22;
-} LoadingOptions;
-extern LoadingOptions *net_game_settings_00296AF8;
+extern struct MpMatchSettings *net_game_settings_00296AF8;
 __asm__(".extern net_game_settings_00296AF8, 16");
 
-/* mp_select_loading_rows: Mark rows to hide on the match preview. Siege omits the score target
-   and each mode suppresses its default rules. */
+/*
+ * Mark rows to hide on the match preview. Siege omits the score target and each mode suppresses
+ * its default rules.
+ */
 void mp_select_loading_rows(void) {
-    LoadingOptions *settings = net_game_settings_00296AF8;
-    switch (settings->gameMode) {
+    struct MpMatchSettings *settings = net_game_settings_00296AF8;
+    switch (settings->mode) {
     case 0: {
         HiddenLoadingRows *hidden;
         *(u8 *)&mp_match_loading_screen = 0;
@@ -251,13 +213,13 @@ void mp_select_loading_rows(void) {
         hidden->mode = 0;
         hidden->score = 1;
         hidden->time = hidden->timeLimit == 0;
-        hidden->option22 = settings->option22 != 0;
-        hidden->option0 = settings->option0 != 0;
-        hidden->option7 = settings->option7 != 0;
-        hidden->option12 = settings->option12 != 0;
-        hidden->option19 = settings->option19 == 0;
-        hidden->option18 = settings->option18 == 0;
-        hidden->option20 = settings->option20 == 0;
+        hidden->option22 = settings->player_names != 0;
+        hidden->option0 = settings->options.vehicles[0] != 0;
+        hidden->option7 = settings->options.nodes != 0;
+        hidden->option12 = settings->options.base_defenses != 0;
+        hidden->option19 = settings->options.unlimited_ammo == 0;
+        hidden->option18 = settings->options.charge_boots == 0;
+        hidden->option20 = settings->options.spawn_with_weapons == 0;
         break;
     }
     case 1: {
@@ -267,13 +229,13 @@ void mp_select_loading_rows(void) {
         hidden->mode = 0;
         hidden->score = 0;
         hidden->time = hidden->timeLimit == 0;
-        hidden->option22 = settings->option22 != 0;
-        hidden->option0 = settings->option0 != 0;
-        hidden->option7 = settings->option7 != 0;
-        hidden->option12 = settings->option12 == 0;
-        hidden->option19 = settings->option19 == 0;
-        hidden->option18 = settings->option18 == 0;
-        hidden->option20 = settings->option20 == 0;
+        hidden->option22 = settings->player_names != 0;
+        hidden->option0 = settings->options.vehicles[0] != 0;
+        hidden->option7 = settings->options.nodes != 0;
+        hidden->option12 = settings->options.base_defenses == 0;
+        hidden->option19 = settings->options.unlimited_ammo == 0;
+        hidden->option18 = settings->options.charge_boots == 0;
+        hidden->option20 = settings->options.spawn_with_weapons == 0;
         break;
     }
     case 2: {
@@ -283,13 +245,13 @@ void mp_select_loading_rows(void) {
         hidden->mode = 0;
         hidden->score = 0;
         hidden->time = hidden->timeLimit == 0;
-        hidden->option22 = settings->option22 != 0;
-        hidden->option0 = settings->option0 != 0;
-        hidden->option7 = settings->option7 == 0;
-        hidden->option12 = settings->option12 == 0;
-        hidden->option19 = settings->option19 == 0;
-        hidden->option18 = settings->option18 == 0;
-        hidden->option20 = settings->option20 == 0;
+        hidden->option22 = settings->player_names != 0;
+        hidden->option0 = settings->options.vehicles[0] != 0;
+        hidden->option7 = settings->options.nodes == 0;
+        hidden->option12 = settings->options.base_defenses == 0;
+        hidden->option19 = settings->options.unlimited_ammo == 0;
+        hidden->option18 = settings->options.charge_boots == 0;
+        hidden->option20 = settings->options.spawn_with_weapons == 0;
         break;
     }
     }
@@ -297,20 +259,16 @@ void mp_select_loading_rows(void) {
 /* localdecomp:end mp_select_loading_rows */
 
 /* localdecomp:start mp_update_match_loading_screen */
-typedef struct {
-    u8 pad0[0x10];
-    s32 timer;
-    s32 phase;
-} LoadingTimer;
 extern s32 func_00280088(void *);
 extern void mp_set_transition_fade(f32);
-extern LoadingTimer mp_match_loading_screen_00296C40;
+extern struct MpMatchLoadingScreen mp_match_loading_screen_00296C40;
 
-/* mp_update_match_loading_screen: Advance the initial delay, 25-frame fade in and 250-frame
-   hold. Count down the fade out only when assets are ready. Return 1 when finished, otherwise
-   0. */
+/*
+ * Advance the initial delay, 25-frame fade in and 250-frame hold. Count down the fade out only
+ * when assets are ready. Return 1 when finished, otherwise 0.
+ */
 s32 mp_update_match_loading_screen(s32 assetsReady) {
-    LoadingTimer *screen = &mp_match_loading_screen_00296C40;
+    struct MpMatchLoadingScreen *screen = &mp_match_loading_screen_00296C40;
     s32 finished = 0;
     switch (screen->phase) {
     case 0:
@@ -349,7 +307,7 @@ s32 mp_update_match_loading_screen(s32 assetsReady) {
 /* localdecomp:end mp_update_match_loading_screen */
 
 /* localdecomp:start mp_draw_loading_weapons */
-extern MatchLoadingScreen mp_match_loading_screen_00296D98;
+extern struct MpMatchLoadingScreen mp_match_loading_screen_00296D98;
 extern s32 mp_screen_width_00296D98;
 extern s32 mp_screen_height_00296D98;
 extern f32 mp_weapon_icon_width;
@@ -369,8 +327,10 @@ __asm__(".extern mp_weapon_icon_uv_size, 4");
 extern unsigned long mp_effect_tex0_00296D98(s32);
 extern void mp_draw_glyph_quad_float_00296D98(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
 
-/* mp_draw_loading_weapons: Draw two columns of four weapon icons. Tint the weapons enabled by
-   the room's mask and leave the rest grey. */
+/*
+ * Draw two columns of four weapon icons. Tint the weapons enabled by the room's mask and leave the
+ * rest grey.
+ */
 void mp_draw_loading_weapons(void) {
     if (mp_match_loading_screen_00296D98.weapon3) {
         mp_draw_glyph_quad_float_00296D98(mp_weapon_left_column * (f32)mp_screen_width_00296D98, mp_weapon_grid_top * (f32)mp_screen_height_00296D98,
@@ -458,13 +418,13 @@ extern f32 mp_tip_box_width;
 __asm__(".extern mp_tip_box_width, 4");
 extern f32 mp_tip_box_height;
 __asm__(".extern mp_tip_box_height, 4");
-extern s32 mp_screen_width;
-extern s32 mp_screen_height;
 extern u8 mp_fit_text_box;
 extern char mp_match_tip_text[];
 
-/* mp_draw_loading_tip: Fit the chosen localized tip into a box scaled to the screen dimensions.
-   Restore the text drawing flag afterwards. */
+/*
+ * Fit the chosen localized tip into a box scaled to the screen dimensions. Restore the text
+ * drawing flag afterwards.
+ */
 void mp_draw_loading_tip(void) {
     f32 screenWidth = (f32)mp_screen_width;
     f32 screenHeight = (f32)mp_screen_height;
@@ -509,8 +469,10 @@ extern long mp_effect_tex0(s32);
    order gives retail's argument moves (27F5E8.c's definition lists them last). */
 extern void mp_draw_glyph_quad_float(f32 fx, f32 fy, f32 fw, f32 fh, s32 x, s32 y, s32 w, s32 h, unsigned long rgba, unsigned long tex);
 
-/* mp_scroll_map_backdrop: Scroll two copies of the map texture across the loading screen. A
-   negative texture index skips the backdrop. */
+/*
+ * Scroll two copies of the map texture across the loading screen. A negative texture index skips
+ * the backdrop.
+ */
 void mp_scroll_map_backdrop(s32 textureIndex)
 {
     f32 firstHeight;
@@ -586,8 +548,10 @@ extern void mp_draw_hud_quad_turned(f32 x, f32 y, f32 w, f32 h, f32 ang, s32 tw,
 
 /* The scrolling backdrop: two copies of a 2x2 tiled picture side by side, then a full-screen
    tint and a turning sprite. */
-/* mp_draw_splash_backdrop: Scroll a four-tile panorama, darken it according to the splash fade,
-   then draw the logo and a spinner that turns once every 120 frames. */
+/*
+ * Scroll a four-tile panorama, darken it according to the splash fade, then draw the logo and a
+ * spinner that turns once every 120 frames.
+ */
 void mp_draw_splash_backdrop(void) {
     f32 screenWidth;
     f32 halfHeight;
@@ -635,11 +599,7 @@ void mp_draw_splash_backdrop(void) {
 /* localdecomp:start mp_draw_match_loading_caption */
 __asm__(".extern mp_loading_strings, 4");
 __asm__(".extern mp_screen_height, 16");
-extern void mp_draw_centered_text(s32, s32, s32, s32, s32, f32);
-extern s32 mp_loading_strings[] __attribute__((section(".sdata")));
 __asm__(".extern mp_loading_strings, 4");
-extern s32 mp_screen_height;
-extern u8 mp_menu_language_index[];
 extern s32 mp_match_caption_alpha;
 __asm__(".extern mp_match_caption_alpha, 4");
 extern s32 mp_match_pulse_direction;
@@ -647,8 +607,7 @@ __asm__(".extern mp_match_pulse_direction, 4");
 extern f32 mp_match_caption_y;
 __asm__(".extern mp_match_caption_y, 4");
 
-/* mp_draw_match_loading_caption: Pulse the localized loading message at the horizontal center
-   supplied by the caller. */
+/* Pulse the localized loading message at the horizontal center supplied by the caller. */
 void mp_draw_match_loading_caption(s32 *centerX) {
     s32 colour = (mp_match_caption_alpha << 24) | 0x66CCFF;
     mp_match_caption_alpha += mp_match_pulse_direction * 2;
@@ -658,7 +617,6 @@ void mp_draw_match_loading_caption(s32 *centerX) {
 /* localdecomp:end mp_draw_match_loading_caption */
 
 /* localdecomp:start mp_draw_loading_grid */
-extern MatchLoadingScreen mp_match_loading_screen;
 __asm__(".extern mp_screen_width, 16");
 __asm__(".extern mp_screen_height, 16");
 extern void mp_draw_flat_box(s32, s32, s32, s32, unsigned long);
@@ -685,11 +643,11 @@ extern f32 mp_weapon_grid_line_spacing;
 __asm__(".extern mp_weapon_grid_line_spacing, 4");
 extern f32 mp_weapon_heading_y;
 __asm__(".extern mp_weapon_heading_y, 4");
-extern s32 mp_screen_width;
-extern s32 mp_screen_height;
 
-/* mp_draw_loading_grid: Draw the requested number of rule dividers beside a four-row weapon
-   panel. Center the heading above its icons. */
+/*
+ * Draw the requested number of rule dividers beside a four-row weapon panel. Center the heading
+ * above its icons.
+ */
 void mp_draw_loading_grid(s32 dividerCount) {
     s32 divider;
     s32 weaponRow;
@@ -710,72 +668,65 @@ void mp_draw_loading_grid(s32 dividerCount) {
         top = (s32)((mp_weapon_grid_line_top + mp_weapon_grid_line_spacing * (f32)weaponRow) * (f32)mp_screen_height);
         mp_draw_flat_box(top, top + 2, left, widthOrRight, 0x80808080);
     }
-    ((void (*)(s32, s32, unsigned long, char *, s32, f32))mp_draw_centered_label)((s32)(mp_weapon_grid_center * (f32)mp_screen_width), (s32)(mp_weapon_heading_y * (f32)mp_screen_height), 0x8066CCFF, mp_match_loading_screen.weaponsTitle, -1, 0.9f);
+    ((void (*)(s32, s32, unsigned long, char *, s32, f32))mp_draw_centered_label)((s32)(mp_weapon_grid_center * (f32)mp_screen_width), (s32)(mp_weapon_heading_y * (f32)mp_screen_height), 0x8066CCFF, (&mp_match_loading_screen.unk_2C0[1]), -1, 0.9f);
 }
 /* localdecomp:end mp_draw_loading_grid */
 
 /* localdecomp:start mp_select_loading_tip */
-typedef struct {
-    u8 pad0[0x174];
-    s32 siegeSeen;
-    s32 siegeVariantSeen;
-    s32 ctfSeen;
-    s32 ctfVariantSeen;
-    s32 limitedDeathmatchSeen;
-    s32 unlimitedDeathmatchSeen;
-} ProfileTipHistory;
 extern void sce_cd_read_clock(u8 *);
 extern void func_0019D500(s32);
 extern s32 mp_random_below(s32);
-extern u8 *net_game_settings_00297E28;
+extern struct MpMatchSettings *net_game_settings_00297E28;
 __asm__(".extern net_game_settings_00297E28, 16");
-extern ProfileTipHistory mp_player_profiles;
+extern struct MpPlayerProfiles mp_player_profiles;
 
-/* mp_select_loading_tip: Return a text ID for the current mode and rule variant the first time
-   it appears. Mark it seen in the profile. Later visits pick one of 36 general tips. */
+/*
+ * Return a text ID for the current mode and rule variant the first time it appears. Mark it seen
+ * in the profile. Later visits pick one of 36 general tips.
+ */
 s32 mp_select_loading_tip(void) {
     u8 clockBytes[8];
-    u8 *settings;
+    struct NetGameSetting *settings;
     sce_cd_read_clock(clockBytes);
     func_0019D500((clockBytes[1] << 24 | clockBytes[2] << 16 | clockBytes[3] << 8 | clockBytes[5]) ^ *(volatile s32 *)0x10000800 /* T0_COUNT */);
     settings = net_game_settings_00297E28;
     /* The room stores its mode at 0x180 and the variant and kill limit at 0x196 and 0x197. */
-    switch (*(s32 *)(settings + 0x180)) {
+    switch (settings->state) {
     case 0:
-        if (*(s8 *)(settings + 0x196) == 0) {
-            if (mp_player_profiles.siegeSeen == 0) {
-                mp_player_profiles.siegeSeen = 1;
+        if (settings->unk_196 == 0) {
+            if (mp_player_profiles.siege_seen == 0) {
+                mp_player_profiles.siege_seen = 1;
                 return 0x18DE;
             }
         } else {
-            if (mp_player_profiles.siegeVariantSeen == 0) {
-                mp_player_profiles.siegeVariantSeen = 1;
+            if (mp_player_profiles.siege_variant_seen == 0) {
+                mp_player_profiles.siege_variant_seen = 1;
                 return 0x18DF;
             }
         }
         break;
     case 1:
-        if (*(s8 *)(settings + 0x196) == 0) {
-            if (mp_player_profiles.ctfSeen == 0) {
-                mp_player_profiles.ctfSeen = 1;
+        if (settings->unk_196 == 0) {
+            if (mp_player_profiles.ctf_seen == 0) {
+                mp_player_profiles.ctf_seen = 1;
                 return 0x18E0;
             }
         } else {
-            if (mp_player_profiles.ctfVariantSeen == 0) {
-                mp_player_profiles.ctfVariantSeen = 1;
+            if (mp_player_profiles.ctf_variant_seen == 0) {
+                mp_player_profiles.ctf_variant_seen = 1;
                 return 0x18E1;
             }
         }
         break;
     case 2:
-        if (*(s8 *)(settings + 0x197) != 0) {
-            if (mp_player_profiles.limitedDeathmatchSeen == 0) {
-                mp_player_profiles.limitedDeathmatchSeen = 1;
+        if (settings->unk_197 != 0) {
+            if (mp_player_profiles.limited_deathmatch_seen == 0) {
+                mp_player_profiles.limited_deathmatch_seen = 1;
                 return 0x18E2;
             }
         } else {
-            if (mp_player_profiles.unlimitedDeathmatchSeen == 0) {
-                mp_player_profiles.unlimitedDeathmatchSeen = 1;
+            if (mp_player_profiles.unlimited_deathmatch_seen == 0) {
+                mp_player_profiles.unlimited_deathmatch_seen = 1;
                 return 0x18E3;
             }
         }
@@ -794,16 +745,14 @@ extern f32 mp_loading_rules_top;
 __asm__(".extern mp_loading_rules_top, 4");
 extern f32 mp_loading_rules_width;
 __asm__(".extern mp_loading_rules_width, 4");
-extern f32 mp_loading_row_spacing;
 __asm__(".extern mp_loading_row_spacing, 4");
-extern f32 mp_loading_rules_left;
 __asm__(".extern mp_loading_rules_left, 4");
 extern f32 mp_loading_rule_scale;
 __asm__(".extern mp_loading_rule_scale, 4");
-extern s32 mp_screen_width;
-extern s32 mp_screen_height;
-/* mp_draw_loading_rules: Draw the visible rows of the match preview. Right-align the map, mode
-   and limits opposite their labels. The remaining rows use full lines of text. */
+/*
+ * Draw the visible rows of the match preview. Right-align the map, mode and limits opposite their
+ * labels. The remaining rows use full lines of text.
+ */
 void mp_draw_loading_rules(void) {
     extern void mp_draw_left_text(unsigned long, char *, s32, f32, f32, f32);
     extern void mp_draw_right_label(s32, s32, unsigned long, s32, s32);
@@ -815,63 +764,63 @@ void mp_draw_loading_rules(void) {
     s32 row;
     row = 0;
     /* Keep each row at its assigned height even when an earlier row is hidden. */
-    if (mp_match_loading_screen.hiddenRows[0] == 0) {
+    if (mp_match_loading_screen.unk_00 == 0) {
         y = (s32)((top + mp_loading_row_spacing * (f32)row) * screenHeight);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.mapLabel, -1, (f32)left, (f32)y, mp_loading_rule_scale);
-        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)(mp_match_loading_screen.mapName0 + (mp_match_loading_screen.mapIndex << 5)), -1);
+        mp_draw_left_text(0x8066CCFFUL, (&mp_match_loading_screen.unk_2E0[1]), -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)(mp_match_loading_screen.map_name0 + (mp_match_loading_screen.map_index << 5)), -1);
     }
     row = 1;
-    if (mp_match_loading_screen.hiddenRows[1] == 0) {
+    if (mp_match_loading_screen.unk_01 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.modeLabel, -1, (f32)left, (f32)y, mp_loading_rule_scale);
-        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)mp_match_loading_screen.modeText, -1);
+        mp_draw_left_text(0x8066CCFFUL, (&mp_match_loading_screen.unk_300[1]), -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)mp_match_loading_screen.mode_text, -1);
     }
     row = 2;
-    if (mp_match_loading_screen.hiddenRows[2] == 0) {
+    if (mp_match_loading_screen.unk_02 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.scoreLabel, -1, (f32)left, (f32)y, mp_loading_rule_scale);
-        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)mp_match_loading_screen.scoreText, -1);
+        mp_draw_left_text(0x8066CCFFUL, ((s8 *)&mp_match_loading_screen.unk_320[1]), -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)mp_match_loading_screen.score_text, -1);
     }
     row = 3;
-    if (mp_match_loading_screen.hiddenRows[3] == 0) {
+    if (mp_match_loading_screen.unk_03 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.timeLabel, -1, (f32)left, (f32)y, mp_loading_rule_scale);
-        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)mp_match_loading_screen.timeText, -1);
+        mp_draw_left_text(0x8066CCFFUL, ((s8 *)&mp_match_loading_screen.unk_340[1]), -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_right_label(right, y, 0x8066CCFFUL, (s32)mp_match_loading_screen.time_text, -1);
     }
     row = 4;
-    if (mp_match_loading_screen.hiddenRows[4] == 0) {
+    if (mp_match_loading_screen.unk_04 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option22Text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option22_text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
     }
     row = 5;
-    if (mp_match_loading_screen.hiddenRows[5] == 0) {
+    if (mp_match_loading_screen.unk_05 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option0Text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option0_text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
     }
     row = 6;
-    if (mp_match_loading_screen.hiddenRows[6] == 0) {
+    if (mp_match_loading_screen.unk_06 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option7Text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option7_text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
     }
     row = 7;
-    if (mp_match_loading_screen.hiddenRows[7] == 0) {
+    if (mp_match_loading_screen.unk_07 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option12Text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option12_text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
     }
     row = 8;
-    if (mp_match_loading_screen.hiddenRows[8] == 0) {
+    if (mp_match_loading_screen.unk_08 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option19Text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option19_text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
     }
     row = 9;
-    if (mp_match_loading_screen.hiddenRows[9] == 0) {
+    if (mp_match_loading_screen.unk_09 == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option18Text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_left_text(0x8066CCFFUL, ((s8 *)&mp_match_loading_screen.unk_280[1]), -1, (f32)left, (f32)y, mp_loading_rule_scale);
     }
     row = 10;
-    if (mp_match_loading_screen.hiddenRows[10] == 0) {
+    if (mp_match_loading_screen.unk_0A == 0) {
         y = (s32)((mp_loading_rules_top + mp_loading_row_spacing * (f32)row) * (f32)mp_screen_height);
-        mp_draw_left_text(0x8066CCFFUL, mp_match_loading_screen.option20Text, -1, (f32)left, (f32)y, mp_loading_rule_scale);
+        mp_draw_left_text(0x8066CCFFUL, ((s8 *)&mp_match_loading_screen.unk_2A0[1]), -1, (f32)left, (f32)y, mp_loading_rule_scale);
     }
 }
 /* localdecomp:end mp_draw_loading_rules */

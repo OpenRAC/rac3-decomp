@@ -2,11 +2,6 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0068AEF8 */
-/*
- * mp_menu_input: Passes a menu event to a screen's highlighted widget. First re-checks the
- * highlight (`mp_menu_fix_highlight`) and hides the cursor hint, then calls the widget's input method
- * (vtable entry 5, +0x14) with the event. Returns 1 when the widget used it, otherwise 0.
- */
 typedef struct {
     s32 pad0[0x18];
     s32 (**vtable)(void *, s32);
@@ -20,6 +15,10 @@ typedef struct {
 s32 mp_menu_fix_highlight();
 extern void mp_menu_status_line_tick(void);
 
+/*
+ * Gives the event to the widget that is lit up. Returns 1 if it used it. Passes a menu event to a
+ * screen's highlighted widget.
+ */
 s32 mp_menu_input(MpInputMenu *menu, s32 event) {
     mp_menu_fix_highlight(menu);
     mp_menu_status_line_tick();

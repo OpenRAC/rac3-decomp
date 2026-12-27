@@ -2,23 +2,11 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_GUI_UPDATE_SOURCES_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_GUI_UPDATE_SOURCES_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef clank_ring_choice_7_available
 #define clank_ring_choice_7_available D_001D9EBC_003B3158
-#undef gui_manager_003AD8A8
-#define gui_manager_003AD8A8 D_001DA938_003AD8A8
 #undef gui_manager_003B3158
 #define gui_manager_003B3158 D_001DA938_003B3158
-#undef gui_page_init
-#define gui_page_init func_003E5AA0_003AD8A8
-#undef gui_manager_add_page
-#define gui_manager_add_page func_003E6CD8_003AD8A8
-#undef gui_manager_select_page_003AD8A8
-#define gui_manager_select_page_003AD8A8 func_003E6E10_003AD8A8
-#undef gui_manager_select_page_003B3158
-#define gui_manager_select_page_003B3158 func_003E6E10_003B3158
-#undef gui_handlers_register
-#define gui_handlers_register func_003E9470_003AD8A8
+#undef gui_manager_select_page
+#define gui_manager_select_page func_003E6E10_003B3158
 
 #endif

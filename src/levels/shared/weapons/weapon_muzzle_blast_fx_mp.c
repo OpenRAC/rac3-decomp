@@ -3,20 +3,23 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_00548130 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_00548130;
 
 extern void vec_rotate_axis(void *, void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct WeaponMuzzleBlastSmoke *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern void *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
@@ -26,43 +29,44 @@ extern s32 colour_swap_channels(u32, s32);
 extern s32 rand_int_mp(s32, s32);
 extern void *particle_spawn_with_velocity_mp(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
+
 /* Spawns the muzzle blast of a multiplayer weapon fired by the hero in pvars+0x50: a fan of 20
    smoke puffs and embers along the aim, then two particles thrown out at random angles. pos is
    the muzzle position. */
-void weapon_muzzle_blast_fx_mp(u8 *weapon, V4_00548130 *pos) {
-    V4_00548130 spin_quat;
-    V4_00548130 dir;
-    V4_00548130 aim_dir = { 0.3f, -1.0f, 0.0f };
-    V4_00548130 center;
-    V4_00548130 velocity;
-    V4_00548130 spawn_pos;
-    V4_00548130 hero_drift;
-    V4_00548130 muzzle_offset;
-    V4_00548130 debris_velocity;
-    u8 *ratchet;
+void weapon_muzzle_blast_fx_mp(struct Moby *weapon, vu0_v4 *pos) {
+    vu0_v4 spin_quat;
+    vu0_v4 dir;
+    vu0_v4 aim_dir = { 0.3f, -1.0f, 0.0f };
+    vu0_v4 center;
+    vu0_v4 velocity;
+    vu0_v4 spawn_pos;
+    vu0_v4 hero_drift;
+    vu0_v4 muzzle_offset;
+    vu0_v4 debris_velocity;
+    struct MpHero *ratchet;
     f32 spread_angle;
     f32 ember_size;
     f32 scale;
     s32 i;
     s32 j;
     s32 spin_dir;
-    u8 *smoke;
-    u8 *sub;
+    struct WeaponMuzzleBlastSmoke *smoke;
+    struct WeaponMuzzleBlastRecord *sub;
 
     aim_dir.w = 1.0f;
     spread_angle = 0.0f;
-    ratchet = *(u8 **)(*(u8 **)(weapon + 0x68) + 0x50);
+    ratchet = ((WeaponMuzzleBlastFxVars *)weapon->pvar)->ratchet;
     if (ratchet == 0) {
         return;
     }
     center = *pos;
-    vec_rotate_axis(&aim_dir, ratchet + 0x380, ratchet + 0x390, 0.34906584f);
+    vec_rotate_axis(&aim_dir, &ratchet->unk_380, &ratchet->unk_390, 0.34906584f);
     dir = aim_dir;
     qzero(&hero_drift);
-    if (*(s32 *)(ratchet + 0x2D0) != 0) {
-        vec_scale(&hero_drift, ratchet + 0x140, 1.7f);
+    if (ratchet->unk_2D0 != 0) {
+        vec_scale(&hero_drift, &ratchet->outside_push, 1.7f);
     }
-    vec_scale(&muzzle_offset, ratchet + 0x380, 0.4f);
+    vec_scale(&muzzle_offset, &ratchet->unk_380, 0.4f);
     vec_add_ab(&center, &center, &muzzle_offset);
     for (i = 0; i < 20; i++) {
         spread_angle = angle_add(spread_angle, rand_range_mp(0.0f, 0.62831855f));
@@ -73,16 +77,16 @@ void weapon_muzzle_blast_fx_mp(u8 *weapon, V4_00548130 *pos) {
         spawn_pos.z = center.z + rand_range_signed_mp(0.0f, 0.3f);
         spin_dir = rand_range_signed_mp(1.0f, 2.0f);
         smoke = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.01f, rand_range_mp(0.2f, 0.75f) * 210000.0f,
-                              spin_dir, ratchet + 0x140, 0x7F202020, 0);
+                              spin_dir, &ratchet->outside_push, 0x7F202020, 0);
         if (smoke != 0) {
-            smoke[3] = 0x44;
-            *(s16 *)(smoke + 0xA) = 50;
-            smoke[9] = 0x44;
-            sub = smoke + 0x20;
-            *(f32 *)(sub + 0x1C) = 4.0f;
-            *(s32 *)(sub + 0x4) = 3;
-            sub[0xA] = 0x30;
-            sub[0xB] = smoke[0xA];
+            smoke->unk_03 = 0x44;
+            smoke->unk_0A = 50;
+            smoke->unk_09 = 0x44;
+            sub = (u8 *)smoke + 0x20;
+            sub->unk_1C = 4.0f;
+            sub->unk_04 = 3;
+            sub->unk_0A = 0x30;
+            sub->unk_0B = smoke->unk_0A;
         }
         spawn_pos.x = center.x + rand_range_signed_mp(0.0f, 0.6f);
         spawn_pos.y = center.y + rand_range_signed_mp(0.0f, 0.6f);
@@ -91,11 +95,11 @@ void weapon_muzzle_blast_fx_mp(u8 *weapon, V4_00548130 *pos) {
         vec_sub_ab(&spawn_pos, &spawn_pos, &velocity);
         particle_spawn_ember(&spawn_pos, &velocity, 5, 0x7F, 0x404040, spin_dir, ember_size * 210000.0f, 500.0f, 0.95f, 0.0f, 0.0f);
         if (fabs_asm(spread_angle) > 1e-5f) {
-            quaternion_from_axis_angle(&spin_quat, ratchet + 0x380, spread_angle);
+            quaternion_from_axis_angle(&spin_quat, &ratchet->unk_380, spread_angle);
             quat_rotate_vec(&dir, &aim_dir, &spin_quat);
         }
     }
-    vec_scale(&aim_dir, ratchet + 0x380, rand_range_mp(8.0f, 12.0f) * 0.020000001f);
+    vec_scale(&aim_dir, &ratchet->unk_380, rand_range_mp(8.0f, 12.0f) * 0.020000001f);
     scale = 0.5f;
     for (j = 0; j < 2; j++) {
         f32 pitch = rand_range_mp(0.2617994f, 1.3962634f);
@@ -139,9 +143,8 @@ typedef struct {
     f32 glow_step;  /* 0x44 */
 } MuzzleBeamVars;
 
-typedef struct { u8 pad[0x150]; s16 display_width, display_height; } MuzzleBeamVideoState;
 
-extern MuzzleBeamVideoState mp_video_state;
+extern struct MpVideoState mp_video_state;
 extern s32 split_screen_view_index __attribute__((section(".sdata")));
 extern f32 muzzle_flash_arm_length;
 extern f32 muzzle_flash_base_half_width;
@@ -164,22 +167,19 @@ __asm__(".extern D_L39_0024AFD8, 4");
 
 extern void fx_quad_setup(MuzzleBeamQuad *, s32, s32, s32);
 extern void fx_quad_draw(MuzzleBeamQuad *, s32, s32);
-extern void vec_scale(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
-extern void quat_rotate_vec(void *, void *, void *);
-extern void quaternion_from_axis_angle(void *, void *, f32);
-extern f32 angle_add(f32, f32);
 extern void gravity_up_at_mp(void *, void *, s32);
 extern void packet_set_gs_register(s32, s32);
 extern void fx_screen_rect(s32, s32, s32, s32, u32);
 
 /* Whether the moby has pvars. */
-static __inline__ s32 has_vars_00548648(u8 *moby) {
-    return *(MuzzleBeamVars **)(moby + 0x68) != 0;
+static __inline__ s32 has_vars_00548648(struct Moby *moby) {
+    return moby->pvar != 0;
 }
 
-void weapon_muzzle_beam_draw_mp(u8 *moby) {
+/* Draws the beam and the glow at the muzzle of a weapon, turned to the owner's camera. */
+void weapon_muzzle_beam_draw_mp(struct Moby *moby) {
     MuzzleBeamQuad quad;
     vu0_v4 center;
     vu0_v4 up;
@@ -194,8 +194,8 @@ void weapon_muzzle_beam_draw_mp(u8 *moby) {
     vu0_v4 blade_side;
     vu0_v4 blade_end;
     vu0_v4 glow_offset;
-    MuzzleBeamVars *vars;
-    u8 *ratchet;
+    struct WeaponMuzzleBeamVars *vars;
+    struct MpHero *ratchet;
     f32 alpha;
     f32 half_width;
     f32 beam_alpha;
@@ -203,15 +203,15 @@ void weapon_muzzle_beam_draw_mp(u8 *moby) {
     u32 colour;
 
     if (moby == 0) return;
-    if (moby[0x20] == 0xFE) return;
-    if (moby[0x20] == 0xFD) return;
+    if (moby->state == 0xFE) return;
+    if (moby->state == 0xFD) return;
     if (!has_vars_00548648(moby)) return;
-    vars = *(MuzzleBeamVars **)(moby + 0x68);
-    if (*(u8 **)((u8 *)vars + 0x50) == 0) return;
-    ratchet = *(u8 **)((u8 *)vars + 0x50);
+    vars = moby->pvar;
+    if (vars->ratchet == 0) return;
+    ratchet = vars->ratchet;
     center = vars->pos;
     gravity_up_at_mp(&center, &up, 1);
-    vec_sub_ab(&eye, ratchet + 0x23A0, &center);
+    vec_sub_ab(&eye, &ratchet->camera_pos, &center);
     vec_set_length(&eye, &eye, 1.0f);
     if (vars->count != 0) {
         alpha = (f32)vars->count * vars->alpha;
@@ -249,9 +249,9 @@ void weapon_muzzle_beam_draw_mp(u8 *moby) {
             }
         }
     }
-    beam_alpha = (f32)vars->fade * vars->fade_step;
-    vars->spin0 = angle_add(vars->spin0, D_L39_0024AFC8_00548648 * 0.017453292f);
-    vars->spin1 = angle_add(vars->spin1, muzzle_beam_second_spin_degrees * 0.017453292f);
+    beam_alpha = (f32)vars->unk_0A * vars->fade_step;
+    vars->angle2 = angle_add(vars->angle2, D_L39_0024AFC8_00548648 * 0.017453292f);
+    vars->angle22 = angle_add(vars->angle22, muzzle_beam_second_spin_degrees * 0.017453292f);
     fx_quad_setup(&quad, 0x38, 1, 0x80);
     colour = ((s32)(beam_alpha * 20.0f) << 24) | 0x8080FF;
     quad.uv[0][0] = 0.0f;
@@ -266,11 +266,11 @@ void weapon_muzzle_beam_draw_mp(u8 *moby) {
     quad.colour[0] = colour;
     quad.uv[3][0] = 1.0f;
     quad.uv[3][1] = 1.0f;
-    vec_scale(&arm, &vars->dir, beam_alpha * -16.0f + 16.0f);
+    vec_scale(&arm, &vars->unk_30, beam_alpha * -16.0f + 16.0f);
     vec_add_ab(&mid, &center, &arm);
-    vec_sub_ab(&rot, ratchet + 0x23A0, &mid);
+    vec_sub_ab(&rot, &ratchet->camera_pos, &mid);
     vec_set_length(&rot, &rot, 1.0f);
-    quaternion_from_axis_angle(&side, &rot, vars->spin0);
+    quaternion_from_axis_angle(&side, &rot, vars->angle2);
     vec3_cross(&tip, &rot, &up);
     vec3_cross(&across, &tip, &rot);
     quat_rotate_vec(&blade, &across, &side);
@@ -285,7 +285,7 @@ void weapon_muzzle_beam_draw_mp(u8 *moby) {
     vec_add_ab(&quad.position[2], &blade_end, &blade_side);
     vec_sub_ab(&quad.position[3], &blade_end, &blade_side);
     fx_quad_draw(&quad, 0, 0);
-    quaternion_from_axis_angle(&side, &rot, vars->spin1);
+    quaternion_from_axis_angle(&side, &rot, vars->angle22);
     quat_rotate_vec(&blade, &across, &side);
     vec_scale(&blade, &blade, half_width);
     vec3_cross(&blade_side, &rot, &blade);
@@ -306,7 +306,7 @@ void weapon_muzzle_beam_draw_mp(u8 *moby) {
         quad.colour[1] = colour;
         quad.colour[0] = colour;
         vec_scale(&glow_offset, &eye, -0.1f);
-        vec_add_ab(&mid, ratchet + 0x23A0, &glow_offset);
+        vec_add_ab(&mid, &ratchet->camera_pos, &glow_offset);
         vec3_cross(&blade_side, &eye, &up);
         vec_set_length(&blade_side, &blade_side, D_L39_0024AFD0_00548648);
         vec3_cross(&blade, &blade_side, &eye);
@@ -319,9 +319,9 @@ void weapon_muzzle_beam_draw_mp(u8 *moby) {
         vec_sub_ab(&quad.position[3], &blade_end, &blade_side);
         fx_quad_draw(&quad, 0, 0);
         quad.colour[0] = quad.colour[1] = quad.colour[2] = quad.colour[3] = ((s32)(muzzle_screen_flash_alpha_scale * beam_alpha) << 24) | 0x808080;
-        if (ratchet[0x1A14] != 0 && ratchet[0x24C9] == split_screen_view_index) {
+        if (ratchet->is_local != 0 && ratchet->local_player == split_screen_view_index) {
             packet_set_gs_register(0x42, 0x48);
-            fx_screen_rect(0, mp_video_state.display_height, 0, mp_video_state.display_width, quad.colour[0]);
+            fx_screen_rect(0, mp_video_state.height, 0, mp_video_state.width, quad.colour[0]);
         }
     }
 }

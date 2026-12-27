@@ -5,24 +5,21 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/enemies/wheeled_boss_exhaust.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/annihilation_nation_records.h"
 #include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/enemies_types.h"
+#include "structs/globals_gameplay.h"
 
 /* declared by earlier blocks of L07_003AF600.c, which this file was cut from */
 extern u8 zero_vector[] __attribute__((section(".sdata")));
-typedef struct {
-    u8 pad[0x144];
-    void *w144;
-    s32 w148;
-} CameraClaimSlot;
 extern void enemy_find_target(void *, f32, f32, f32, s32, s32, s32, s32, s32,
                               s32, s32, s32, s32);
 extern s32 moby_state_entered(void *);
 extern void moby_anim_blend(void *, s32, s32, s32);
-extern void angle_approach(char *a0, char *a1, int a2, float f12, float f13,
-                              float f14, float f15);
 extern void moby_point_position(void *, s32, void *);
-extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void vec_scale(void *, void *, f32);
@@ -31,26 +28,28 @@ extern void moby_set_triggered(void *, s32);
 extern s32 sound_stream_queue_add(u8, s32, u8, s16);
 extern s32 timer_tick_short(void *);
 extern f32 dist2_xy(void *, void *);
-extern void wheeled_boss_flame_jets(void *, s16, f32);
 extern f32 moby_hit_damage(void *, s32);
 extern void item_damage_tally_add(void *, s32, f32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void moby_colour_pulse_update(void *, void *);
 extern void moby_set_colour_packed(void *, s32);
 extern void moby_set_colour(void *, s32, s32, s32);
-extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, f32, f32, f32, f32,
+extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32);
 extern void sound_stream_queue_clear(void);
 extern void enemy_group_kill(void *);
 extern s32 arena_controller_target_zone(s32);
-extern void wheeled_boss_exhaust(u8 *);
+extern void wheeled_boss_exhaust(struct Moby *);
 
 /* localdecomp:start func_L07_003B4DF8 */
-typedef struct { u8 pad[0x1F0]; u8 *p; } ParticleTextureLists;
+typedef struct {
+    /* 0x000 */ u8 pad[0x1F0];
+    /* 0x1F0 */ u8 *p;
+} ParticleTextureLists;
 extern ParticleTextureLists particle_texture_lists_l07;
 /* Emits exhaust flames from joints 14 and 15, two particles each, blown backwards along the
    moby's axis. */
-void wheeled_boss_exhaust(u8 *moby) {
+void wheeled_boss_exhaust(struct Moby *moby) {
     extern void moby_point_position(void *, s32, void *);
     extern f32 rand_range(f32, f32);
     extern void vec_scale(void *, void *, f32);
@@ -70,7 +69,7 @@ void wheeled_boss_exhaust(u8 *moby) {
         moby_point_position(moby, joint_or_life + 14, position);
         next = joint_or_life + 1;
         for (j = 1; j >= 0; j--) {
-            vec_scale(velocity, moby + 0xC0, -rand_range(0.20000001788139343f, 0.30000001192092896f));
+            vec_scale(velocity, moby->matrix, -rand_range(0.20000001788139343f, 0.30000001192092896f));
             vec_jitter(velocity, 0.08000000566244125f);
             joint_or_life = rand_int(40, 60);
             start_size = rand_range(63000.00390625f, 147000.0f);
@@ -91,9 +90,9 @@ void wheeled_boss_exhaust(u8 *moby) {
 /* localdecomp:start func_L07_003B4FD0 */
 extern s32 walker_step_in_place(void *);
 extern s32 walker_step_facing_point(void *, void *);
-extern void jumping_boss_init(u8 *);
-extern void jumping_boss_update_common(u8 *);
-extern void jumping_boss_set_state(u8 *, s32);
+extern void jumping_boss_init(struct Moby *);
+extern void jumping_boss_update_common(struct Moby *);
+extern void jumping_boss_set_state(struct Moby *, s32);
 extern s32 fast_subtract_rotations_cf(void *);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -103,34 +102,37 @@ extern f32 moby_anim_frame_number(void *);
 extern f32 fast_fmod(f32, f32);
 extern s32 rand_below(s32);
 extern void moby_debris_throw(void *, s32, void *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
-extern void jumping_boss_start_attack(u8 *, s32);
-extern void jumping_boss_aim_joints(u8 *);
-extern f32 jumping_boss_lead_yaw(u8 *, u8 *);
-extern void jumping_boss_fire_beam(u8 *, u8);
-extern s32 jumping_boss_should_switch(u8 *, u8);
-extern void jumping_boss_throw(u8 *, u8);
-extern void jumping_boss_strike(u8 *);
-extern void jumping_boss_leap_around(u8 *);
-extern void jumping_boss_leap_to_point(u8 *);
+extern void jumping_boss_start_attack(struct Moby *, s32);
+extern void jumping_boss_aim_joints(struct Moby *);
+extern f32 jumping_boss_lead_yaw(struct Moby *, u8 *);
+extern void jumping_boss_fire_beam(struct Moby *, u8);
+extern s32 jumping_boss_should_switch(struct Moby *, u8);
+extern void jumping_boss_throw(struct Moby *, u8);
+extern void jumping_boss_strike(struct Moby *);
+extern void jumping_boss_leap_around(struct Moby *);
+extern void jumping_boss_leap_to_point(struct Moby *);
 extern void jumping_boss_thrusters(void *);
-extern void jumping_boss_face(u8 *);
-extern void arena_boss_flame_burst(u8 *);
-extern void jumping_boss_leap_back(u8 *);
+extern void jumping_boss_face(struct Moby *);
+extern void arena_boss_flame_burst(struct Moby *);
+extern void jumping_boss_leap_back(struct Moby *);
 extern u8 *annihilation_moby_base;
 extern u8 jumping_boss_throw_masks[8];
 __asm__(".extern D_L07_001DE478, 8");
 extern u8 annihilation_camera[];
 
-typedef struct { f32 rate; s32 pad4; s32 count; s32 phase; u8 pad10[0x10]; } CameraShake;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003B4FD0;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ s32 unk_38;
+} WheeledBossExhaustFlags;
+
 
 /* Main update of a jumping boss. It drives in, then alternates between beam volleys from its
    joints, thrown projectiles, a close-range strike and leaps to new spots, changes tactics when
    hurt, and at state 25 blows up. */
-void jumping_boss_update(u8 *moby) {
-    u8 *pvars;
+void jumping_boss_update(struct Moby *moby) {
+    struct JumpingBossVars *pvars;
     u8 *home;
-    u8 *flags;
+    WheeledBossExhaustFlags *flags;
     f32 turn_limit;
     f32 target_yaw;
     f32 turn_step;
@@ -138,19 +140,19 @@ void jumping_boss_update(u8 *moby) {
     s32 command;
     u8 throw_window;
     s32 attack_set;
-    V4_003B4FD0 destination;
+    vu0_v4 destination;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         jumping_boss_init(moby);
     }
     jumping_boss_update_common(moby);
-    pvars = *(u8 **)(moby + 0x68);
-    switch (moby[0x20]) {
+    pvars = moby->pvar;
+    switch (moby->state) {
     case 1:
         break;
     case 2:
         walker_step_in_place(moby);
-        if (timer_tick_short(pvars + 0x19E)) {
+        if (timer_tick_short(pvars->unk_19E)) {
             jumping_boss_set_state(moby, 3);
         }
         break;
@@ -159,11 +161,11 @@ void jumping_boss_update(u8 *moby) {
         break;
     case 4:
         if (moby_state_entered(moby)) {
-            *(u16 *)(moby + 0x34) |= 0x5000;
+            moby->mode_flags |= 0x5000;
         }
-        walker_step_facing_point(moby, *(u8 **)(pvars + 0x190) + 0x10);
-        if (dist2_xy(*(u8 **)(pvars + 0x190) + 0x10, moby + 0x10) < 484.0f) {
-            pvars[0x1AE] = 1;
+        walker_step_facing_point(moby, (u8 *)pvars->anim + 0x10);
+        if (dist2_xy((u8 *)pvars->anim + 0x10, &moby->position) < 484.0f) {
+            pvars->unk_1AE = 1;
             jumping_boss_set_state(moby, 5);
         }
         break;
@@ -172,91 +174,91 @@ void jumping_boss_update(u8 *moby) {
         jumping_boss_start_attack(moby, 0);
         break;
     case 6:
-        if (moby_state_entered(moby) && *(s16 *)(pvars + 0x328) == 0) {
+        if (moby_state_entered(moby) && pvars->timer_328 == 0) {
             sound_stream_queue_add(2, (s32)moby, 0, 100);
-            *(s16 *)(pvars + 0x328) = 500;
+            pvars->timer_328 = 500;
         }
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 7);
         }
         break;
     case 7:
         if (moby_state_entered(moby)) {
-            if (*(s16 *)(pvars + 0x32A) == 0) {
-                sound_stream_queue_add(14, (s32)(annihilation_moby_base + (*(s32 *)(pvars + 0x300) << 8)), 0, 100);
-                *(s16 *)(pvars + 0x32A) = 1000;
+            if (pvars->unk_32A == 0) {
+                sound_stream_queue_add(14, (s32)(annihilation_moby_base + (pvars->child_index << 8)), 0, 100);
+                pvars->unk_32A = 1000;
             }
             moby_set_triggered(moby, 0);
         }
         walker_step_in_place(moby);
         jumping_boss_aim_joints(moby);
-        if (dist2_xy(moby + 0x10, pvars + 0x80) < 64.0f) {
+        if (dist2_xy(&moby->position, &pvars->unk_80) < 64.0f) {
             jumping_boss_set_state(moby, 0x11);
-        } else if (moby[0x60] & 2) {
+        } else if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 8);
         }
         break;
     case 8:
         if (moby_state_entered(moby)) {
-            *(s16 *)(pvars + 0x31A) = 75;
-            if (pvars[0x321] == 5) {
-                *(s16 *)(pvars + 0x318) = 333;
+            pvars->timer_31A = 75;
+            if (pvars->phase == 5) {
+                pvars->timer_318 = 333;
             } else {
-                *(s16 *)(pvars + 0x318) = 500;
+                pvars->timer_318 = 500;
             }
-            pvars[0x31C] = 5;
-            pvars[0x31D] = rand_below(4);
+            pvars->unk_31C = 5;
+            pvars->shot = rand_below(4);
         }
-        home = pvars + 0x80;
+        home = &pvars->unk_80;
         walker_step_in_place(moby);
         turn_limit = 0.5235988f;
         jumping_boss_aim_joints(moby);
         target_yaw = jumping_boss_lead_yaw(moby, home);
-        turn_step = (angle_between(*(f32 *)(moby + 0xF8), target_yaw) / turn_limit * 0.7f + 0.3f) * 0.020943953f;
-        if (moby[0x42] == 8) {
-            *(f32 *)(moby + 0xF8) = angle_sub(*(f32 *)(moby + 0xF8), turn_step);
-            if (angle_sub(*(f32 *)(moby + 0xF8), target_yaw) < -0.5235988f && moby[0x43] != 7) {
+        turn_step = (angle_between(moby->rotation.z, target_yaw) / turn_limit * 0.7f + 0.3f) * 0.020943953f;
+        if (moby->prev_seq == 8) {
+            moby->rotation.z = angle_sub(moby->rotation.z, turn_step);
+            if (angle_sub(moby->rotation.z, target_yaw) < -0.5235988f && moby->cur_seq != 7) {
                 moby_anim_blend(moby, 7, 0, 2);
             }
-        } else if (moby[0x42] == 7) {
-            *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), turn_step);
-            if (turn_limit < angle_sub(*(f32 *)(moby + 0xF8), target_yaw) && moby[0x43] != 8) {
+        } else if (moby->prev_seq == 7) {
+            moby->rotation.z = angle_add(moby->rotation.z, turn_step);
+            if (turn_limit < angle_sub(moby->rotation.z, target_yaw) && moby->cur_seq != 8) {
                 moby_anim_blend(moby, 8, 0, 2);
             }
         }
-        timer_tick_short(pvars + 0x31A);
-        if (fast_subtract_rotations_cf(pvars + 0x31C)) {
-            jumping_boss_fire_beam(moby, pvars[0x31D]);
-            pvars[0x31C] = 5;
-            pvars[0x31D] = (pvars[0x31D] + 1) % 4;
+        timer_tick_short(&pvars->timer_31A);
+        if (fast_subtract_rotations_cf(&pvars->unk_31C)) {
+            jumping_boss_fire_beam(moby, pvars->shot);
+            pvars->unk_31C = 5;
+            pvars->shot = (pvars->shot + 1) % 4;
         }
-        if (dist2_xy(moby + 0x10, pvars + 0x80) < 64.0f) {
+        if (dist2_xy(&moby->position, &pvars->unk_80) < 64.0f) {
             jumping_boss_set_state(moby, 0x11);
-        } else if (timer_tick_short(pvars + 0x318) || jumping_boss_should_switch(moby, 1)) {
-            *(s32 *)(pvars + 0xD8) &= ~0x10;
+        } else if (timer_tick_short(&pvars->timer_318) || jumping_boss_should_switch(moby, 1)) {
+            pvars->unk_D8 &= ~0x10;
             jumping_boss_set_state(moby, 9);
         }
         break;
     case 9:
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 10);
         }
         break;
     case 10:
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
-            pvars[0x320]++;
-            if (pvars[0x321] == 0 || pvars[0x321] == 5) {
+        if (moby->anim_flags & 2) {
+            pvars->counter++;
+            if (pvars->phase == 0 || pvars->phase == 5) {
                 jumping_boss_leap_around(moby);
-            } else if (pvars[0x320] >= 2) {
-                pvars[0x320] = 0;
+            } else if (pvars->counter >= 2) {
+                pvars->counter = 0;
                 jumping_boss_leap_around(moby);
             } else {
-                if (*(s16 *)(pvars + 0x328) == 0) {
+                if (pvars->timer_328 == 0) {
                     sound_stream_queue_add(4, (s32)moby, 0, 100);
-                    *(s16 *)(pvars + 0x328) = 500;
+                    pvars->timer_328 = 500;
                 }
                 jumping_boss_set_state(moby, 12);
             }
@@ -264,7 +266,7 @@ void jumping_boss_update(u8 *moby) {
         break;
     case 11:
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 12);
         }
         break;
@@ -273,44 +275,44 @@ void jumping_boss_update(u8 *moby) {
             moby_set_triggered(moby, 0);
         }
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 13);
         }
         break;
     case 13:
         walker_step_in_place(moby);
         if (moby_state_entered(moby)) {
-            pvars[0x31E] = 0xFF;
-            *(s16 *)(pvars + 0x318) = 200;
-            if (pvars[0x321] == 2) {
-                *(s16 *)(pvars + 0x318) = 100;
+            pvars->throw_window = 0xFF;
+            pvars->timer_318 = 200;
+            if (pvars->phase == 2) {
+                pvars->timer_318 = 100;
             }
         }
         throw_window = (s32)(fast_fmod(moby_anim_frame_number(moby) + 1.0f, 10.0f) * 0.5f);
-        if (pvars[0x31E] != 0xFF && pvars[0x31E] != throw_window) {
+        if (pvars->throw_window != 0xFF && pvars->throw_window != throw_window) {
             jumping_boss_throw(moby, jumping_boss_throw_masks[throw_window]);
         }
-        pvars[0x31E] = throw_window;
-        if (pvars[0x321] == 3) {
-            if ((annihilation_moby_base + (*(s32 *)(pvars + 0x300) << 8))[0x20] == 1) {
-                pvars[0x321] = 4;
+        pvars->throw_window = throw_window;
+        if (pvars->phase == 3) {
+            if ((annihilation_moby_base + (pvars->child_index << 8))[0x20] == 1) {
+                pvars->phase = 4;
                 jumping_boss_set_state(moby, 14);
-            } else if (timer_tick_short(pvars + 0x318)) {
+            } else if (timer_tick_short(&pvars->timer_318)) {
                 jumping_boss_set_state(moby, 14);
             }
-        } else if (timer_tick_short(pvars + 0x318) || jumping_boss_should_switch(moby, 1)) {
+        } else if (timer_tick_short(&pvars->timer_318) || jumping_boss_should_switch(moby, 1)) {
             jumping_boss_set_state(moby, 14);
         }
         break;
     case 14:
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
-            if (pvars[0x321] == 5) {
+        if (moby->anim_flags & 2) {
+            if (pvars->phase == 5) {
                 jumping_boss_set_state(moby, 7);
-            } else if (pvars[0x321] == 3) {
+            } else if (pvars->phase == 3) {
                 jumping_boss_set_state(moby, 0x16);
-            } else if (pvars[0x321] == 4) {
-                pvars[0x321] = 5;
+            } else if (pvars->phase == 4) {
+                pvars->phase = 5;
                 jumping_boss_leap_back(moby);
             } else {
                 jumping_boss_set_state(moby, 15);
@@ -319,12 +321,12 @@ void jumping_boss_update(u8 *moby) {
         break;
     case 15:
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
-            pvars[0x320]++;
-            if (pvars[0x321] == 0) {
+        if (moby->anim_flags & 2) {
+            pvars->counter++;
+            if (pvars->phase == 0) {
                 jumping_boss_leap_around(moby);
-            } else if (pvars[0x320] >= 2) {
-                pvars[0x320] = 0;
+            } else if (pvars->counter >= 2) {
+                pvars->counter = 0;
                 jumping_boss_leap_around(moby);
             } else {
                 jumping_boss_set_state(moby, 7);
@@ -333,23 +335,23 @@ void jumping_boss_update(u8 *moby) {
         break;
     case 17:
         frame = moby_anim_frame_number(moby);
-        if (moby[0x42] == 14 && 10.0f <= frame && frame <= 20.0f) {
+        if (moby->prev_seq == 14 && 10.0f <= frame && frame <= 20.0f) {
             jumping_boss_strike(moby);
         }
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_leap_around(moby);
         }
         break;
     case 18:
         if (moby_state_entered(moby)) {
-            *(s32 *)(pvars + 0xD8) &= ~0x415;
-            *(u16 *)(moby + 0x34) &= 0xAFFF;
-            if (0.0f < *(f32 *)(pvars + 0x148)) {
-                *(f32 *)(pvars + 0x148) = 0.0f;
+            pvars->unk_D8 &= ~0x415;
+            moby->mode_flags &= 0xAFFF;
+            if (0.0f < pvars->unk_148) {
+                pvars->unk_148 = 0.0f;
             }
         }
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_leap_to_point(moby);
         }
         break;
@@ -357,43 +359,43 @@ void jumping_boss_update(u8 *moby) {
        pvars+0x322 is the state to go to after landing, 0xFF to pick a new attack. */
     case 19:
         if (moby_state_entered(moby)) {
-            flags = pvars + 0xA0;
-            *(s32 *)(flags + 0x38) |= 0x415;
+            flags = &pvars->unk_A0;
+            flags->unk_38 |= 0x415;
         }
-        if (moby[0x42] == 2 && 5.0f < moby_anim_frame_number(moby)) {
+        if (moby->prev_seq == 2 && 5.0f < moby_anim_frame_number(moby)) {
             jumping_boss_thrusters(moby);
             jumping_boss_face(moby);
-            destination = *(V4_003B4FD0 *)(moby + 0x10);
+            destination = *(vu0_v4 *)&moby->position;
             destination.z += 50.0f;
             walker_step_facing_point(moby, &destination);
         } else {
             walker_step_in_place(moby);
         }
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 0x14);
         }
         break;
     case 20:
         if (moby_state_entered(moby)) {
-            *(f32 *)(pvars + 0x314) = vec_distance_xy(moby + 0x10, pvars + 0x2F0);
+            pvars->distance = vec_distance_xy(&moby->position, &pvars->destination);
         }
         jumping_boss_thrusters(moby);
         jumping_boss_face(moby);
-        destination = *(V4_003B4FD0 *)(pvars + 0x2F0);
-        destination.z += vec_distance_xy(moby + 0x10, &destination) * 20.0f / *(f32 *)(pvars + 0x314) + 5.0f;
+        destination = *(vu0_v4 *)&pvars->destination;
+        destination.z += vec_distance_xy(&moby->position, &destination) * 20.0f / pvars->distance + 5.0f;
         if (walker_step_facing_point(moby, &destination) & 0x80) {
             jumping_boss_set_state(moby, 0x15);
         }
         break;
     case 21:
-        if (moby[0x42] != 4 || moby_anim_frame_number(moby) <= 15.0f) {
+        if (moby->prev_seq != 4 || moby_anim_frame_number(moby) <= 15.0f) {
             jumping_boss_thrusters(moby);
             jumping_boss_face(moby);
-            walker_step_facing_point(moby, pvars + 0x2F0);
+            walker_step_facing_point(moby, &pvars->destination);
         } else {
             if (moby_state_entered(moby)) {
-                if (pvars[0x322] != 0x16) {
-                    CameraShake *fx = (CameraShake *)annihilation_camera;
+                if (pvars->state != 0x16) {
+                    WheeledBossExhaustCameraShake *fx = (WheeledBossExhaustCameraShake *)annihilation_camera;
                     fx[1].rate = 0.05f;
                     fx[1].count = 12;
                     fx[2].rate = 0.05f;
@@ -404,13 +406,13 @@ void jumping_boss_update(u8 *moby) {
             }
             walker_step_in_place(moby);
         }
-        if (moby[0x60] & 2) {
-            *(s32 *)(pvars + 0xD8) &= ~0x415;
-            if (pvars[0x322] == 0xFF) {
-                attack_set = pvars[0x31F];
-                if (pvars[0x321] == 5) {
+        if (moby->anim_flags & 2) {
+            pvars->unk_D8 &= ~0x415;
+            if (pvars->state == 0xFF) {
+                attack_set = pvars->attack_set;
+                if (pvars->phase == 5) {
                     attack_set = 1;
-                } else if (pvars[0x321] == 1 || jumping_boss_should_switch(moby, 0)) {
+                } else if (pvars->phase == 1 || jumping_boss_should_switch(moby, 0)) {
                     if (attack_set) {
                         attack_set = 0;
                     } else {
@@ -419,9 +421,9 @@ void jumping_boss_update(u8 *moby) {
                 }
                 jumping_boss_start_attack(moby, attack_set);
             } else {
-                jumping_boss_set_state(moby, pvars[0x322]);
+                jumping_boss_set_state(moby, pvars->state);
             }
-            if (pvars[0x321] == 5) {
+            if (pvars->phase == 5) {
                 sound_stream_queue_add(5, (s32)moby, 0, 100);
             }
         }
@@ -431,33 +433,33 @@ void jumping_boss_update(u8 *moby) {
     case 22:
         walker_step_in_place(moby);
         if (moby_state_entered(moby)) {
-            *(s16 *)(pvars + 0x318) = rand_below(100) + 200;
+            pvars->timer_318 = rand_below(100) + 200;
         }
-        timer_tick_short(pvars + 0x318);
-        if (pvars[0x321] == 3) {
-            if ((annihilation_moby_base + (*(s32 *)(pvars + 0x300) << 8))[0x20] == 1) {
-                pvars[0x321] = 5;
+        timer_tick_short(&pvars->timer_318);
+        if (pvars->phase == 3) {
+            if ((annihilation_moby_base + (pvars->child_index << 8))[0x20] == 1) {
+                pvars->phase = 5;
                 sound_stream_queue_add(7, (s32)moby, 0, 100);
                 jumping_boss_leap_back(moby);
-            } else if (*(s16 *)(pvars + 0x318) == 0) {
+            } else if (pvars->timer_318 == 0) {
                 jumping_boss_set_state(moby, 12);
             }
         } else {
-            command = moby[0xBC];
+            command = moby->class_byte;
             if (command == 4) {
-                pvars[0x321] = 3;
+                pvars->phase = 3;
                 jumping_boss_set_state(moby, 12);
-                moby[0xBC] = 0;
+                moby->class_byte = 0;
             } else if (command == 3) {
                 jumping_boss_leap_back(moby);
-                moby[0xBC] = 0;
-            } else if (*(s16 *)(pvars + 0x318) == 0) {
+                moby->class_byte = 0;
+            } else if (pvars->timer_318 == 0) {
                 if (command == 2) {
                     jumping_boss_set_state(moby, 0x17);
-                    moby[0xBC] = 0;
+                    moby->class_byte = 0;
                 } else if (command == 1) {
                     jumping_boss_set_state(moby, 0x18);
-                    moby[0xBC] = 0;
+                    moby->class_byte = 0;
                 }
             }
         }
@@ -465,12 +467,12 @@ void jumping_boss_update(u8 *moby) {
     case 23:
     case 24:
         walker_step_in_place(moby);
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 0x16);
         }
         break;
     case 25:
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             sound_stream_queue_clear();
             if (rand_below(2)) {
                 sound_stream_queue_add(0x4F, (s32)moby, 0, 100);
@@ -489,61 +491,83 @@ void jumping_boss_update(u8 *moby) {
 /* localdecomp:start func_L07_003B5CC8 */
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern s32 moby_get_colour_packed(void *);
-extern void jumping_boss_start(u8 *);
-extern void jumping_boss_reset(u8 *);
+extern void jumping_boss_start(struct Moby *);
+extern void jumping_boss_reset(struct Moby *);
 
 /* One-time setup of the jumping boss: fills its movement and turning parameters, saves the base
    health values, registers the spawn and reset callbacks and resets it. */
-void jumping_boss_init(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void jumping_boss_init(struct Moby *moby) {
+    struct JumpingBossVars *pvars = moby->pvar;
     u16 base_health;
 
-    pvars[0x58] = 0x14;
-    pvars[0x5A] = 0xE;
-    *(f32 *)(pvars + 0x40) = 1.0f;
-    pvars[0x3E] = 3;
-    *(u16 *)(pvars + 0x32C) = *(u16 *)(pvars + 0x34);
-    pvars[0x3F] = 0;
-    pvars[0x64] = 0;
-    base_health = *(u16 *)(moby + 0xB6);
-    pvars[0x39] = 0;
-    *(f32 *)(pvars + 0xA0) = 3.0f;
-    *(f32 *)(pvars + 0xA4) = 1.2f;
-    *(f32 *)(pvars + 0xA8) = 1.2f;
-    *(f32 *)(pvars + 0xAC) = 1.2f;
-    *(f32 *)(pvars + 0xB0) = 3.1415927f;
-    *(f32 *)(pvars + 0xD0) = 0.7853982f;
-    *(f32 *)(pvars + 0xCC) = 0.00392f;
-    *(f32 *)(pvars + 0xD4) = 0.2f;
-    *(u16 *)(pvars + 0x32E) = base_health;
+    pvars->damage.unk_28 = 0x14;
+    pvars->damage.unk_2A = 0xE;
+    pvars->damage.aim_height = 1.0f;
+    pvars->damage.life_state = 3;
+    pvars->max_health = pvars->damage.max_health;
+    pvars->damage.unk_0F = 0;
+    pvars->damage.unk_34 = 0;
+    base_health = moby->xp;
+    pvars->damage.unk_09 = 0;
+    pvars->unk_A0 = 3.0f;
+    pvars->unk_A4 = 1.2f;
+    pvars->unk_A8 = 1.2f;
+    pvars->unk_AC = 1.2f;
+    pvars->unk_B0 = 3.1415927f;
+    pvars->unk_D0 = 0.7853982f;
+    pvars->unk_CC = 0.00392f;
+    pvars->unk_D4 = 0.2f;
+    pvars->base_health = base_health;
     walker_set_params(moby, 0.072000005f, 0.40000004f, 0.0012566372f, 0.06283186f);
-    *(void **)(pvars + 0x194) = jumping_boss_start;
-    *(void **)(pvars + 0x198) = jumping_boss_reset;
-    *(u8 *)(pvars + 0x1AD) = 0xFF;
-    *(s16 *)(pvars + 0x19C) = -1;
-    *(s32 *)(pvars + 0x33C) = moby_get_colour_packed(moby);
+    pvars->unk_194 = jumping_boss_start;
+    pvars->unk_198 = jumping_boss_reset;
+    pvars->unk_1AD = 0xFF;
+    pvars->unk_19C = -1;
+    pvars->saved = moby_get_colour_packed(moby);
     jumping_boss_reset(moby);
 }
 /* localdecomp:end func_L07_003B5CC8 */
 
 /* localdecomp:start func_L07_003B5E08 */
-typedef struct { u8 bytes[16]; } JumpingBossDamageBlock;
-typedef struct { u8 pad0[0x20]; u8 state; u8 pad21[0x89]; s16 oclass; } JumpingBossChildMoby;
 typedef struct {
-    u8 pad0[0x30]; f32 health; s16 max_health; u8 pad36[0x11]; u8 color;
-    u8 pad48[0x16]; u8 flag5E, pad5F, flag60; u8 pad61[0xF]; JumpingBossDamageBlock damage;
-    u8 pad80[0x110]; s32 anim; u8 pad194[0x11C]; u8 bone[0x50]; s32 child_index;
-    u8 pad304[4]; JumpingBossChildMoby *child; u8 pad30C[0x15]; u8 phase; u8 pad322[2]; u8 tracking;
-    u8 pad325; u8 effect; u8 pad327; s16 timer; u8 pad32A[6]; s16 cooldown;
-    u8 pad332[10]; s32 saved;
+    /* 0x00 */ u8 bytes[16];
+} JumpingBossDamageBlock;
+typedef struct {
+    /* 0x000 */ u8 pad0[0x30];
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
+    /* 0x036 */ u8 pad36[0x11];
+    /* 0x047 */ u8 color;
+    /* 0x048 */ u8 pad48[0x16];
+    /* 0x05E */ u8 flag5E;
+    /* 0x05F */ u8 pad5F;
+    /* 0x060 */ u8 flag60;
+    /* 0x061 */ u8 pad61[0xF];
+    /* 0x070 */ JumpingBossDamageBlock damage;
+    /* 0x080 */ u8 pad80[0x110];
+    /* 0x190 */ s32 anim;
+    /* 0x194 */ u8 pad194[0x11C];
+    /* 0x2B0 */ u8 bone[0x50];
+    /* 0x300 */ s32 child_index;
+    /* 0x304 */ u8 pad304[4];
+    /* 0x308 */ struct Moby *child;
+    /* 0x30C */ u8 pad30C[0x15];
+    /* 0x321 */ u8 phase;
+    /* 0x322 */ u8 pad322[2];
+    /* 0x324 */ u8 tracking;
+    /* 0x325 */ u8 pad325;
+    /* 0x326 */ u8 effect;
+    /* 0x327 */ u8 pad327;
+    /* 0x328 */ s16 timer;
+    /* 0x32A */ u8 pad32A[6];
+    /* 0x330 */ s16 cooldown;
+    /* 0x332 */ u8 pad332[10];
+    /* 0x33C */ s32 saved;
 } JumpingBossVars;
-extern u8 *annihilation_moby_base;
-extern u8 annihilation_camera[];
-extern u8 zero_vector[] __attribute__((section(".sdata")));
 /* Handles damage and per-frame upkeep for the jumping boss: health and the two stage changes at
    66 and 33 percent, death, the camera+0x144 slot, the health gauge, target search and nearby
    ground probe. */
-void jumping_boss_update_common(u8 *moby)
+void jumping_boss_update_common(struct Moby *moby)
 {
     extern s32 damage_queue_get(void *, s32, s32);
     extern f32 moby_hit_damage(void *, s32);
@@ -554,9 +578,9 @@ void jumping_boss_update_common(u8 *moby)
     extern void moby_set_colour_packed(void *, s32);
     extern s32 timer_tick_short(void *);
     extern s32 sound_stream_queue_add(u8, s32, u8, s16);
-    extern void jumping_boss_set_state(u8 *, s32);
+    extern void jumping_boss_set_state(struct Moby *, s32);
     extern void moby_set_colour(void *, s32, s32, s32);
-    extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, f32, f32, f32, f32,
+    extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, f32, f32, f32, f32,
                                 s32, s32, s32, s32, s32, s32, s32);
     extern void enemy_group_kill(void *);
     extern void hud_l01_gauge_show(s32, s32, s32, f32);
@@ -564,23 +588,23 @@ void jumping_boss_update_common(u8 *moby)
     extern s32 arena_controller_target_zone(s32);
     extern void enemy_find_target(void *, f32, f32, f32, s32, s32, s32, s32, s32,
                                 s32, s32, s32, s32);
-    extern void jumping_boss_update_joint_layers(u8 *);
+    extern void jumping_boss_update_joint_layers(struct Moby *);
     extern void joint_layer_scale_by_flag(void *, s32, void *, f32);
     extern f32 vec_distance_squared(void *, void *);
     extern void moby_ground_probe(void *);
     JumpingBossDamageBlock damage_data;
-    JumpingBossVars *pvars = *(JumpingBossVars **)(moby + 0x68);
+    JumpingBossVars *pvars = moby->pvar;
     JumpingBossDamageBlock *damage_block;
     u8 *helper;
     f32 damage_taken;
     s32 damage_record;
-    CameraClaimSlot *pool;
-    if (moby[0x20] == 1) return;
+    struct AnnihilationCamera *pool;
+    if (moby->state == 1) return;
     damage_record = damage_queue_get(moby, -1, 0);
     damage_block = &pvars->damage;
     damage_taken = moby_hit_damage(moby, damage_record);
-    moby[0xA8] = 255;
-    if ((*(u16 *)(moby + 0x34) & 0x4000) && damage_taken > 0.0f) {
+    moby->hit = 255;
+    if ((moby->mode_flags & 0x4000) && damage_taken > 0.0f) {
         if (pvars->cooldown == 0) {
             class_sound_play(0, 0, moby, 0x1A1C);
             pvars->cooldown = 50;
@@ -614,7 +638,7 @@ void jumping_boss_update_common(u8 *moby)
         }
     }
     if (pvars->effect) {
-        JumpingBossChildMoby *linked = pvars->child;
+        struct Moby *linked = pvars->child;
         if (linked) {
             if (linked->oclass != 0x1C81 || linked->state == 0xFE || linked->state == 0xFD) pvars->child = 0;
         } else {
@@ -625,7 +649,7 @@ void jumping_boss_update_common(u8 *moby)
     if (pvars->health <= 0.0f) {
         damage_data = pvars->damage;
         moby_set_colour(moby, damage_data.bytes[4], damage_data.bytes[5], damage_data.bytes[6]);
-        func_L01_00451FE0(moby, 0x3FFF, zero_vector,
+        crate_debris_spawn(moby, 0x3FFF, zero_vector,
                           8.0f, 12.0f, 8.0f, 12.0f, -1.0f, -1.0f, 1.0f, 1.0f, 255, 180, 0, 0, 35, 0, 3);
         enemy_group_kill(moby);
         return;
@@ -641,42 +665,40 @@ void jumping_boss_update_common(u8 *moby)
         return;
     }
     if (pvars->tracking) {
-        CameraClaimSlot *g = (CameraClaimSlot *)annihilation_camera;
-        if (g->w144 != moby && g->w144 == 0) {
-            g->w144 = moby;
-            g->w148 = 0;
+        struct AnnihilationCamera *g = (struct AnnihilationCamera *)annihilation_camera;
+        if (g->moby != moby && g->moby == 0) {
+            g->moby = moby;
+            g->count = 0;
         }
     } else {
-        CameraClaimSlot *g = (CameraClaimSlot *)annihilation_camera;
-        if (g->w144 == moby) g->w144 = 0;
+        struct AnnihilationCamera *g = (struct AnnihilationCamera *)annihilation_camera;
+        if (g->moby == moby) g->moby = 0;
     }
-    pool = (CameraClaimSlot *)annihilation_camera;
-    hud_l01_gauge_show(2, 0, pool->w144 != moby, pvars->health / (f32)pvars->max_health);
+    pool = (struct AnnihilationCamera *)annihilation_camera;
+    hud_l01_gauge_show(2, 0, pool->moby != moby, pvars->health / (f32)pvars->max_health);
     enemy_roster_add(moby, 3);
     damage_record = arena_controller_target_zone(pvars->anim);
     enemy_find_target(moby, 0.0f, 0.0f, 1.0f, damage_record, 0, 0, 0, 0, 1, 0, 0, 0);
     jumping_boss_update_joint_layers(moby);
     timer_tick_short(&pvars->timer);
     joint_layer_scale_by_flag(moby, 17, pvars->bone, 2.5f);
-    if (vec_distance_squared(pool, moby + 0x10) < 5625.0f) {
+    if (vec_distance_squared(pool, &moby->position) < 5625.0f) {
         moby_ground_probe(moby);
-        moby[0x6F] = 70;
+        moby->shadow_range = 70;
     }
 }
 /* localdecomp:end func_L07_003B5E08 */
 
 /* localdecomp:start func_L07_003B62C8 */
-extern u8 annihilation_camera[];
 extern void arena_enemy_deactivate(void *);
-extern void jumping_boss_set_state(u8 *, s32);
 /* Reset callback: clears the tint, releases the camera+0x144 slot and goes to state 1. */
-void jumping_boss_reset(u8 *moby) {
-    u8 *camera = annihilation_camera;
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    pvars[0x77] = 0;
-    pvars[0x78] = 0;
-    pvars[0x79] = 0;
-    if (*(u8 **)(camera + 0x144) == moby) *(u8 **)(camera + 0x144) = 0;
+void jumping_boss_reset(struct Moby *moby) {
+    struct AnnihilationCameraRecord *camera = annihilation_camera;
+    struct JumpingBossVars *pvars = moby->pvar;
+    ((u8 *)pvars)[0x77] = 0;
+    *(u8 *)&pvars->damage_70.z = 0;
+    ((u8 *)pvars)[0x79] = 0;
+    if (camera->unk_144 == moby) camera->unk_144 = 0;
     arena_enemy_deactivate(moby);
     jumping_boss_set_state(moby, 1);
 }
@@ -687,42 +709,42 @@ extern u8 story_flags[];
 extern u8 player_bolts[];
 /* Spawn callback: scales health by challenge mode or by the player's level (probably maximum
    health), clears the fight's progress and starts in state 2. */
-void jumping_boss_start(u8 *moby) {
+void jumping_boss_start(struct Moby *moby) {
     extern s32 challenge_mode_active(void);
     extern f32 annihilation_scale_curve(s32);
     extern f32 hero_armor_damage_factor(s32);
-    extern void arena_enemy_activate(u8 *);
-    u8 *save_data = story_flags;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    extern void arena_enemy_activate(struct Moby *);
+    struct StoryFlag *save_data = story_flags;
+    struct JumpingBossVars *pvars = moby->pvar;
     f32 ratio, hit_points;
     u8 tint;
-    if (!save_data[0x83]) {
-        save_data[0x83] = player_bolts[8];
-        save_data[0xD7] = player_bolts[0x40];
+    if (!save_data->unk_83) {
+        save_data->unk_83 = player_bolts[8];
+        save_data->unk_D7 = player_bolts[0x40];
     }
     if (challenge_mode_active()) {
-        *(s16 *)(pvars + 0x34) = 1000;
-        *(f32 *)(pvars + 0x30) = 1000.0f;
-        ratio = 1000.0f / (f32)*(s16 *)(pvars + 0x32C);
+        pvars->damage.max_health = 1000;
+        pvars->damage.health = 1000.0f;
+        ratio = 1000.0f / (f32)(s16)pvars->max_health;
     } else {
-        ratio = annihilation_scale_curve(save_data[0x83]);
-        *(s16 *)(pvars + 0x34) = (f32)*(s16 *)(pvars + 0x32C) * ratio;
-        *(f32 *)(pvars + 0x30) = (f32)*(s16 *)(pvars + 0x34);
+        ratio = annihilation_scale_curve(save_data->unk_83);
+        pvars->damage.max_health = (f32)(s16)pvars->max_health * ratio;
+        pvars->damage.health = (f32)pvars->damage.max_health;
     }
-    hit_points = ratio * (f32)*(s16 *)(pvars + 0x32E);
+    hit_points = ratio * (f32)(s16)pvars->base_health;
     if (hit_points > 65535.0f) hit_points = 65535.0f;
-    *(s16 *)(moby + 0xB6) = hit_points;
+    moby->xp = hit_points;
     tint = (u8)(((f32)story_flags[0x83] / hero_armor_damage_factor(story_flags[0xD7])) * 0.125f);
     {
     s32 one = 1;
-    pvars[0x327] = 0;
-    pvars[0x321] = 0;
-    *(s16 *)(pvars + 0x328) = 0;
-    pvars[0x324] = one;
-    *(f32 *)(pvars + 0x310) = (f32)*(s16 *)(pvars + 0x34);
-    pvars[0x44] = tint;
-    pvars[0x45] = tint;
-    pvars[0x46] = tint;
+    pvars->unk_327 = 0;
+    pvars->phase = 0;
+    pvars->timer_328 = 0;
+    pvars->tracking = one;
+    pvars->health = (f32)pvars->damage.max_health;
+    pvars->damage.damage = tint;
+    pvars->damage.damage2 = tint;
+    pvars->damage.unk_16 = tint;
     arena_enemy_activate(moby);
     }
     jumping_boss_set_state(moby, 2);

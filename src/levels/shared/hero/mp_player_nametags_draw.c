@@ -4,6 +4,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_hero_records.h"
+#include "structs/camera.h"
+#include "structs/hero_types.h"
+#include "structs/mp_match.h"
 
 /* declared by functions of L39_00634F80.c, which this file was cut from */
 extern s32 font_index_mp;
@@ -12,15 +18,6 @@ extern void font_select(s32);
 /* localdecomp:start func_L39_00635270 */
 #include "vu0.h"
 
-typedef union ScrambledValueBuffer {
-    u8 b[8];
-    u32 w[2];
-    f32 f[2];
-} ScrambledValueBuffer;
-
-typedef struct MpGameCamera {
-    u8 pad[0x460];
-} MpGameCamera;
 
 extern u8 hero_value_decode_table[];
 extern s32 frame_count_mp;
@@ -35,10 +32,9 @@ __asm__(".extern D_L39_00242A04, 4");
 extern u8 *mp_moby_instances;
 extern u8 *mp_moby_instances_last;
 extern s32 split_screen_view_index;
-extern s32 font_index_mp;
-extern u8 *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 extern u8 *mp_player_objects[] __attribute__((section(".sdata")));
-extern MpGameCamera mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern u8 mp_nametag_visible[][8] __attribute__((section(".sdata")));
 extern s32 coll_hit_moby[];
 extern u8 mp_nametag_tag_format[];
@@ -48,18 +44,17 @@ extern s32 letterbox_right_x;
 extern s32 letterbox_bottom_y;
 typedef struct MpPlayerSettings {
     u8 pad0[0xA4];
-    u8 bA4[0x100];
+    u8 unk_A4[0x100];
 } MpPlayerSettings;
 
 extern MpPlayerSettings mp_player_settings;
 
-extern u8 *moby_get_guber(void *);
+extern struct MpPlayerNametagsRatchet *moby_get_guber(void *);
 extern void mp_session_dropped_notice_draw(void);
 extern void fx_billboard_draw(void *, s32, f32, f32);
 extern f32 fast_sin(f32);
 extern void screen_fill_rgba_mp(s32, s32, s32, s32);
 extern void packet_set_gs_register(s32, unsigned long);
-extern void font_select(s32);
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern f32 vec3_dot(void *, void *);
@@ -73,18 +68,6 @@ extern void font_textures_invalidate(void);
 extern s32 mp_snprintf(char *, s32, const char *, ...);
 extern void mp_strncpy(void *, void *, s32);
 
-typedef struct HeroSpriteQueue {
-    u8 v[8][16];
-    s32 a[8];
-    f32 b[8];
-    f32 c[8];
-    s16 n;
-} HeroSpriteQueue;
-
-typedef struct MpPlayerNameTable {
-    u8 name[8][16];
-    u8 tag[8][8];
-} MpPlayerNameTable;
 
 /* Reads the scrambled 32-bit value behind a one-byte handle; a zero handle reads as 0. */
 static __inline__ u32 obf_get_00635270(u8 *handle) {
@@ -156,9 +139,9 @@ static __inline__ s32 obf_le_00635270(u8 *handle, f32 limit) {
    then the names (and tags) of the other players who are on screen, on the same side of a height
    split and in sight, in team colors and faded when they are out of health or in some states.
    Line of sight is rechecked for a quarter of the players each frame. */
-void mp_player_nametags_draw(void *moby) {
-    u8 *ratchet;
-    u8 *m;
+void mp_player_nametags_draw(struct Moby *moby) {
+    struct MpPlayerNametagsRatchet *ratchet;
+    struct Moby *m;
     s32 sprite;
     s32 i;
     s32 below_split;
@@ -169,7 +152,7 @@ void mp_player_nametags_draw(void *moby) {
     s32 y;
     s32 color;
     MpPlayerNameTable *names;
-    MpGameCamera *cam;
+    struct GameCamera *cam;
 
     ratchet = moby_get_guber(moby);
     if (mp_nametag_phase_frame != frame_count_mp) {
@@ -184,38 +167,38 @@ void mp_player_nametags_draw(void *moby) {
     }
     if (mp_nametag_split_height == 0.0f) {
         mp_nametag_split_height = 1.0f;
-        for (m = mp_moby_instances; m < mp_moby_instances_last; m += 0x100) {
-            if (*(s16 *)(m + 0xAA) == 0x1C57) {
-                mp_nametag_split_height = *(f32 *)(m + 0x18) + 10.0f;
+        for (m = mp_moby_instances; m < mp_moby_instances_last; m++) {
+            if (m->oclass == 0x1C57) {
+                mp_nametag_split_height = m->position.z + 10.0f;
                 break;
             }
         }
     }
-    below_split = *(f32 *)(ratchet + 0xA8) < mp_nametag_split_height;
-    for (sprite = 0; sprite < ((HeroSpriteQueue *)(ratchet + 0x1900))->n; sprite++) {
-        HeroSpriteQueue *r = (HeroSpriteQueue *)(ratchet + 0x1900);
+    below_split = ratchet->unk_A8 < mp_nametag_split_height;
+    for (sprite = 0; sprite < ratchet->unk_19E0; sprite++) {
+        HeroSpriteQueue *r = (HeroSpriteQueue *)&ratchet->unk_1254[1708];
         fx_billboard_draw(r->v[sprite], r->a[sprite], r->b[sprite], r->c[sprite]);
     }
-    if (*(u8 *)(ratchet + 0x24C9) == split_screen_view_index) {
-        if (*(s16 *)(ratchet + 0x342) != 0) {
-            f32 s = fast_sin((f32)*(s16 *)(ratchet + 0x342) * 3.1415927f / 15.0f);
+    if (ratchet->unk_24C9 == split_screen_view_index) {
+        if (ratchet->unk_342 != 0) {
+            f32 s = fast_sin((f32)ratchet->unk_342 * 3.1415927f / 15.0f);
             screen_fill_rgba_mp(0xAA, 0, 0, (s32)((s * 0.5f + 0.5f) * 80.0f));
             packet_set_gs_register(0x47, 0x5360B);
         }
         saved_font = font_index_mp;
         font_select(1);
-        if (mp_match_settings_ptr != 0 && mp_match_settings_ptr[0x19F] == 0) {
+        if (mp_match_settings_ptr != 0 && mp_match_settings_ptr->player_names == 0) {
             return;
         }
         for (i = 0; i < 8; i++) {
-            u8 *other = mp_player_objects[i];
+            struct MpHero *other = mp_player_objects[i];
             if (other == 0 || other == ratchet) {
                 continue;
             }
-            if (below_split != (*(f32 *)(other + 0xA8) < mp_nametag_split_height)) {
+            if (below_split != (other->position.z < mp_nametag_split_height)) {
                 continue;
             }
-            if (obf_is_00635270(other + 0x19E6, 0x14) && mp_player_objects[i][0x1A0A] != 0) {
+            if (obf_is_00635270(other->state_type, 0x14) && mp_player_objects[i][0x1A0A] != 0) {
                 continue;
             }
             if (obf_is_00635270(mp_player_objects[i] + 0x19E4, 0x76)) {
@@ -231,13 +214,13 @@ void mp_player_nametags_draw(void *moby) {
 
                 check_sight = 1;
                 other = mp_player_objects[i];
-                pos = *(vu0_v4 *)(other + 0xA0);
-                vec_set_length(&ofs, *(u8 **)(other + 0x2524) + 0xE0, 1.75f);
+                pos = other->position;
+                vec_set_length(&ofs, &other->body_moby->matrix[2], 1.75f);
                 vec_add_ab(&pos, &pos, &ofs);
-                if (mp_player_settings.bA4[*(s32 *)(ratchet + 0x2544)] == 0
-                        ? *(void **)(ratchet + 0x24E8) == *(void **)(mp_player_objects[i] + 0x2524)
-                        : *(void **)(ratchet + 0x122C) == *(void **)(mp_player_objects[i] + 0x2524) &&
-                              *(f32 *)(ratchet + 0x1250) > 0.7f) {
+                if (mp_player_settings.unk_A4[ratchet->unk_2544] == 0
+                        ? ratchet->unk_24E8 == ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2524
+                        : ratchet->unk_122C == ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2524 &&
+                              ratchet->unk_1250 > 0.7f) {
                     check_sight = 0;
                 } else {
                     if (obf_is_00635270(mp_player_objects[i] + 0x19E6, 3)) {
@@ -254,7 +237,7 @@ void mp_player_nametags_draw(void *moby) {
                     cam = &mp_game_cameras[split_screen_view_index];
                     vec_sub_ab(&dir, &pos, cam);
                     vec_set_length(&dir, &dir, 1.0f);
-                    if (vec3_dot(&dir, (u8 *)&mp_game_cameras[split_screen_view_index] + 0x380) < 0.5f) {
+                    if (vec3_dot(&dir, &mp_game_cameras[split_screen_view_index].forward) < 0.5f) {
                         continue;
                     }
                     world_to_screen((f32 *)&dir, &pos);
@@ -263,7 +246,7 @@ void mp_player_nametags_draw(void *moby) {
                     if (x > letterbox_right_x + 0x40 || x < -0x40 || y > letterbox_bottom_y + 0x40 || y < -0x40) {
                         continue;
                     }
-                    color = team_color_rgba(*(s32 *)(mp_player_objects[i] + 0x2548));
+                    color = team_color_rgba(((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2548);
                     if (mp_nametag_sight_phase == (i & 3)) {
                         visible = 1;
                         if (check_sight) {
@@ -271,9 +254,9 @@ void mp_player_nametags_draw(void *moby) {
                                 s32 hit = coll_hit_moby[0];
                                 visible = 0;
                                 if (hit != 0) {
-                                    u8 *t = *(u8 **)(mp_player_objects[i] + 0x2528);
-                                    if (t != 0 && *(s32 *)(t + 0x2D0) != 0) {
-                                        visible = hit == *(s32 *)(t + 0x2D0);
+                                    struct MpHero *t = ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2528;
+                                    if (t != 0 && t->unk_2D0 != 0) {
+                                        visible = hit == t->unk_2D0;
                                     }
                                 }
                             }

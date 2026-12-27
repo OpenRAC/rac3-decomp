@@ -3,17 +3,27 @@
 #include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_0050C260 */
-typedef struct { void *digest; u8 pad4[4]; s32 data_size; void *data; } EvpMdCtx;
-typedef struct { u8 pad0[0x38]; s32 data_size; } EvpMd;
+typedef struct {
+    /* 0x00 */ void *digest;
+    /* 0x04 */ u8 pad4[4];
+    /* 0x08 */ s32 data_size;
+    /* 0x0C */ void *data;
+} EvpMdCtx;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x38];
+    /* 0x38 */ s32 data_size;
+} EvpMd;
 extern void mp_memset(void *, s32, s32);
 extern void CRYPTO_free(void *);
 extern void *CRYPTO_malloc(s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* Attaches a digest to a context: clears and, when the size differs, frees the old per-digest
-   data block, allocates a new one of the digest's data size (+0x38) and clears it, and stores
-   the digest and the size. Returns 1, or 0 when out of memory (ERR reason 0x21). Parameters: ctx
-   the context, md the digest. */
+/*
+ * Attaches a digest to a context: clears and, when the size differs, frees the old per-digest data
+ * block, allocates a new one of the digest's data size and clears it, and stores the digest and
+ * the size. Returns 1, or 0 when out of memory (ERR reason 0x21). Parameters: ctx the context, md
+ * the digest.
+ */
 s32 evp_md_ctx_set_digest(EvpMdCtx *ctx, EvpMd *md) {
     if (ctx->digest != 0) {
         mp_memset(ctx->data, 0, ctx->data_size);
@@ -50,8 +60,13 @@ s32 script_vm_step_table(void *, s32, s32, s32);
 s32 script_vm_run(void *, s32);
 void script_vm_free(void *);
 
-/* pem_like_decode_run: Runs a decoder over a data source: it sets up a local state (or uses the given one), optionally applies a first step (arg1), then runs the main step with three arguments and, when that succeeds, the finishing step with arg2. The local state is released at the end. Returns 0 or the failing step's result.
- * Parameters: arg0 an optional state, arg1 the first step argument, arg2 the final argument, arg3 to arg5 the main step arguments. */
+/*
+ * Runs a decoder over a data source: it sets up a local state (or uses the given one), optionally
+ * applies a first step (arg1), then runs the main step with three arguments and, when that
+ * succeeds, the finishing step with arg2. The local state is released at the end. Returns 0 or the
+ * failing step's result. Parameters: arg0 an optional state, arg1 the first step argument, arg2
+ * the final argument, arg3 to arg5 the main step arguments.
+ */
 s32 pem_like_decode_run(void *state, void *step_a, s32 final_arg, s32 p1, s32 p2, s32 p3) {
     u8 local_state[0xF0] __attribute__((aligned(8)));
     void *st;

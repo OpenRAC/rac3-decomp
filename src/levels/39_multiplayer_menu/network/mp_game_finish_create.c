@@ -3,46 +3,34 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_game_finish_create.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/network_types.h"
 
-typedef struct BuddyListFetch {
-    u8 f0;
-    u8 pad1[7];
-    u8 f8;
-    u8 pad9[3];
-    s32 fC;
-} BuddyListFetch;
 
 /* declared by functions of L39_006CCE90.c, which this file was cut from */
 extern void *mp_lobby_context;
-extern u8 mp_network_state[];
+extern struct MpNetworkState mp_network_state[];
 extern long timer_ticks(void);
-extern long func_00130760(long, long);
+extern long divide_u64(long, long);
 extern void net_set_request_status(s32);
 extern s32 net_get_request_status(void);
 void mp_strncpy(s32, s32, s32);
 void *mp_strcpy(void *, void *);
 long timer_ticks(void);
-long func_00130760(long, long);
+long divide_u64(long, long);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
 s32 net_request_check_timeout(u8 *);
 void mp_clan_set_opponent(void *, s32, s32);
-extern u16 mp_clan_message_id[];
 extern void *mp_strcpy(void *, void *);
 
 /* declared by functions of L39_006D08E8.c, which this file was cut from */
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
-extern void *mp_strcpy(void *, void *);
-extern void *mp_lobby_context;
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
-extern void net_set_request_status(s32);
-extern s32 net_get_request_status(void);
 extern void text_to_utf8_n(s32, s32, s32);
 extern void mp_net_pump(void);
-extern u8 mp_network_state[];
 extern s32 net_request_check_timeout(u8 *);
 
 /* localdecomp:start func_L39_006D4018 */
@@ -53,7 +41,7 @@ typedef struct {
 } FinishCreateLobby;
 
 /* from rac4-decomp's func_L00_0076F1E0 */
-/* mp_game_finish_create: Clear the create wait flag on the lobby game service. */
+/* Clear the create wait flag on the lobby game service. */
 void mp_game_finish_create(void) {
     ((FinishCreateLobby *)mp_lobby_context)->game[1] = 0;
 }
@@ -62,13 +50,6 @@ void mp_game_finish_create(void) {
 /* localdecomp:start func_L39_006D4030 */
 __asm__(".extern D_L39_0024D760, 16");
 typedef struct {
-    char _p0[0x10];
-    s32 error;
-    s32 firstError;
-    char _p18[0x24];
-    s8 *game;
-} CreateReplyLobby;
-typedef struct {
     char _p0[0x18];
     s32 status;
     s32 worldId;
@@ -76,31 +57,30 @@ typedef struct {
 void net_set_world_id(s32);
 void net_set_world_reporting(s32);
 
-/* mp_game_create_reply: (reply) Save the new world id and host flag on success or map the
- * service error. End the create wait. */
+/* Save the new world id and host flag on success or map the service error. End the create wait. */
 void mp_game_create_reply(CreateReply *reply) {
-    CreateReplyLobby *lobby = (CreateReplyLobby *)mp_lobby_context;
-    s8 *game = lobby->game;
+    struct MpLobbyContext *lobby = mp_lobby_context;
+    s8 *game = lobby->games;
     s32 status = reply->status;
 
     if (status != 0) {
         switch (status) {
         case -0x3CF:
             lobby->error = 0x2B;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x2B;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x2B;
             }
             break;
         case -0x3C7:
             lobby->error = 3;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 3;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 3;
             }
             break;
         default:
             lobby->error = 0x2A;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x2A;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x2A;
             }
             break;
         }
@@ -121,19 +101,17 @@ typedef struct LeaveLobby {
     void *connection;
 } LeaveLobby;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern void *mp_strcpy(void *, void *);
 extern void net_leave_session(void);
 extern void net_set_world_reporting(s32);
 extern void net_set_world_id(s32);
 extern s32 medius_send_presence_update(void *);
-extern void net_set_request_status(s32);
-extern s32 net_get_request_status(void);
 
-/* mp_game_leave: Clear host and world state and send leave reports for modes 2 and 1. Return 1
- * if both sends succeed, otherwise 0. */
+/*
+ * Clear host and world state and send leave reports for modes 2 and 1. Return 1 if both sends
+ * succeed, otherwise 0.
+ */
 s32 mp_game_leave(void) {
-    LeaveLobby *lobby = (LeaveLobby *)mp_lobby_context;
+    LeaveLobby *lobby = mp_lobby_context;
     void *sessionKey = lobby->connection;
     s32 result = 1;
     struct { u8 pad[0x14]; s32 mode; } report;
@@ -186,25 +164,26 @@ typedef struct {
 } RequestInfoLobby;
 extern u16 mp_game_message_id[];
 extern u8 mp_game_request_info_callback[];
-extern void *mp_strcpy(void *, void *);
 s32 net_get_world_id(void);
 extern s32 medius_send_game_info(void *, u8 *, s32);
 
-/* mp_game_request_info: (game) Start an asynchronous details query for the current world.
- * Return 1 on send success, otherwise 0. */
-s32 mp_game_request_info(u8 *game) {
+/*
+ * Start an asynchronous details query for the current world. Return 1 on send success, otherwise
+ * 0.
+ */
+s32 mp_game_request_info(struct MpGameRequestInfoGame *game) {
     RequestInfoLobby *lobby;
     s32 result = 1;
     RequestInfoRequest request;
 
     request.messageId = mp_game_message_id[0];
-    lobby = (RequestInfoLobby *)mp_lobby_context;
+    lobby = mp_lobby_context;
     mp_strcpy(request.sessionKey, lobby->connection);
     request.worldId = net_get_world_id();
-    game[3] = 1;
-    *(s32 *)(game + 0xC) = (s32) func_00130760(timer_ticks(), 0x24000);
+    game->unk_03 = 1;
+    game->unk_0C = divide_u64(timer_ticks(), 0x24000);
     lobby->pending = 1;
-    lobby->startedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+    lobby->startedAt = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_game_info(&request, mp_game_request_info_callback, 0));
     if (net_get_request_status() != 0) {
         lobby->error = 0x2E;
@@ -220,8 +199,9 @@ s32 mp_game_request_info(u8 *game) {
 
 /* localdecomp:start func_L39_006D4278 */
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-typedef struct { s32 words[0x18C / 4]; } ReceiveInfoBlock;
+typedef struct {
+    /* 0x000 */ s32 words[0x18C / 4];
+} ReceiveInfoBlock;
 typedef struct {
     u8 pad0[2];
     u8 infoValid;
@@ -231,18 +211,14 @@ typedef struct {
     u8 pad10[0xE4 - 0x10];
     ReceiveInfoBlock info;
 } ReceiveInfoState;
-typedef struct { u8 pad[0x3C]; ReceiveInfoState *game; } ReceiveInfoLobby;
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
 
-/* mp_game_receive_info: (reply) Cache the current world details and record the completion time
- * for polling. */
+/* Cache the current world details and record the completion time for polling. */
 void mp_game_receive_info(ReceiveInfoBlock *reply)
 {
-    ReceiveInfoState *game = ((ReceiveInfoLobby *)mp_lobby_context)->game;
+    ReceiveInfoState *game = ((struct MpLobbyContext *)mp_lobby_context)->games;
     game->infoPending = 0;
     game->info = *reply;
-    game->infoTime = (s32)func_00130760(timer_ticks(), 0x24000);
+    game->infoTime = divide_u64(timer_ticks(), 0x24000);
     game->infoValid = 1;
 }
 /* localdecomp:end func_L39_006D4278 */
@@ -257,37 +233,12 @@ typedef struct {
     u8 details[0x18];
     s32 status;
 } GetInfoState;
-typedef struct {
-    u8 active;
-    u8 pending;
-    u8 pad2[6];
-    s32 startedAt;
-    u8 padC[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x33];
-    void *connection;
-} GetInfoLobby;
-extern u16 mp_game_message_id[];
 extern u8 mp_game_get_info_callback[];
-typedef struct { u8 pad[0x2DC]; s32 disconnected; } GetInfoNetwork;
-extern u8 mp_network_state[];
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
-extern void *mp_strcpy(void *, void *);
-extern s32 medius_send_game_info(void *, u8 *, s32);
-extern void net_set_request_status(s32);
-extern s32 net_get_request_status(void);
-extern void mp_net_pump(void);
 
-/* mp_game_get_info: (game, worldId) Request details for the specified world and wait. Return
- * the cached record or null on failure. */
+/* Request details for the specified world and wait. Return the cached record or null on failure. */
 u8 *mp_game_get_info(GetInfoState *game, s32 worldId) {
-    GetInfoLobby *lobby = (GetInfoLobby *)mp_lobby_context;
+    struct MpLobbyContext *lobby = mp_lobby_context;
     s32 success;
     struct { u16 messageId[1]; u8 pad2[0x13]; u8 sessionKey[0x13]; s32 worldId; u8 pad3[0x4]; } request;
 
@@ -296,14 +247,14 @@ u8 *mp_game_get_info(GetInfoState *game, s32 worldId) {
     mp_strcpy(request.sessionKey, lobby->connection);
     request.worldId = worldId;
     lobby->pending = game->queryPending = 1;
-    lobby->startedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+    lobby->started_at = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_game_info(&request, mp_game_get_info_callback, 0));
     success = 1;
     while (game->queryPending != 0) {
-        if (net_get_request_status() != 0 || ((GetInfoNetwork *)mp_network_state)->disconnected != 0) {
+        if (net_get_request_status() != 0 || mp_network_state->error != 0) {
             lobby->error = 0x2E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x2E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x2E;
             }
             success = 0;
         }
@@ -329,8 +280,8 @@ u8 *mp_game_get_info(GetInfoState *game, s32 worldId) {
             error = 0x2E;
         set:
             lobby->error = error;
-            if (lobby->firstError == 0) {
-                lobby->firstError = error;
+            if (lobby->first_error == 0) {
+                lobby->first_error = error;
             }
             success = 0;
         }
@@ -340,17 +291,26 @@ u8 *mp_game_get_info(GetInfoState *game, s32 worldId) {
 /* localdecomp:end func_L39_006D4380 */
 
 /* localdecomp:start func_L39_006D44F0 */
-typedef struct { u8 bytes[0x188]; } __attribute__((packed)) InfoReplyBlock;
-typedef struct { InfoReplyBlock header; s32 payload; } InfoReplyRecord;
-typedef struct { u8 pad[2]; u8 infoValid; u8 pad3[0xD]; u8 queryPending; u8 pad11[0x25F]; InfoReplyRecord details; } InfoReplyState;
-typedef struct { u8 pad[0x3C]; InfoReplyState *game; } InfoReplyLobby;
+typedef struct {
+    /* 0x000 */ u8 bytes[0x188];
+} __attribute__((packed)) InfoReplyBlock;
+typedef struct {
+    /* 0x000 */ InfoReplyBlock header;
+    /* 0x188 */ s32 payload;
+} InfoReplyRecord;
+typedef struct {
+    /* 0x000 */ u8 pad[2];
+    /* 0x002 */ u8 infoValid;
+    /* 0x003 */ u8 pad3[0xD];
+    /* 0x010 */ u8 queryPending;
+    /* 0x011 */ u8 pad11[0x25F];
+    /* 0x270 */ InfoReplyRecord details;
+} InfoReplyState;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 
-/* mp_game_info_reply: (reply) Copy the requested world's details, mark them valid and release
- * the synchronous wait. */
+/* Copy the requested world's details, mark them valid and release the synchronous wait. */
 void mp_game_info_reply(InfoReplyRecord *reply) {
-    InfoReplyState *game = ((InfoReplyLobby *)mp_lobby_context)->game;
+    InfoReplyState *game = ((struct MpLobbyContext *)mp_lobby_context)->games;
     game->details = *reply;
     game->infoValid = 1;
     game->queryPending = 0;
@@ -371,31 +331,24 @@ typedef struct RequestPlayersLobby {
     u8 pad18[0x38];
     s32 connection;
 } RequestPlayersLobby;
-extern u16 mp_game_message_id[];
 extern u8 mp_game_request_players_callback[];
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
 extern s32 net_get_world_id(void);
 extern s32 medius_send_game_player_list(u16 *, u8 *, s32);
-extern void net_set_request_status(s32);
-extern s32 net_get_request_status(void);
 
-/* mp_game_request_players: (game) Start a new player list for the current world. Return 1 on
- * send success, otherwise 0. */
-s32 mp_game_request_players(u8 *game) {
+/* Start a new player list for the current world. Return 1 on send success, otherwise 0. */
+s32 mp_game_request_players(struct MpGameRecord *game) {
     RequestPlayersState *state = (RequestPlayersState *)game;
-    RequestPlayersLobby *lobby = (RequestPlayersLobby *)mp_lobby_context;
+    RequestPlayersLobby *lobby = mp_lobby_context;
     s32 result = 1;
     struct { u16 messageId[1]; u8 pad2[0x13]; u8 sessionKey[0x13]; s32 worldId; } request;
 
-    *(s32 *)(game + 0xD20) = 0;
+    game->unk_D20 = 0;
     request.messageId[0] = mp_game_message_id[0];
     mp_strcpy(request.sessionKey, (void *)lobby->connection);
     request.worldId = net_get_world_id();
     state->playersPending = 1;
-    state->playerTime = (s32) func_00130760(timer_ticks(), 0x24000);
+    state->playerTime = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_game_player_list(request.messageId, mp_game_request_players_callback, 0));
     if (net_get_request_status() != 0) {
         lobby->error = 0x2F;
@@ -409,13 +362,17 @@ s32 mp_game_request_players(u8 *game) {
 /* localdecomp:end func_L39_006D45B8 */
 
 /* localdecomp:start func_L39_006D4688 */
-typedef struct { u8 bytes[0x100]; } ReceivePlayerBlock;
+typedef struct {
+    /* 0x00 */ u8 bytes[0x100];
+} ReceivePlayerBlock;
 typedef struct {
     char name[0x20];
     s32 accountId;
     ReceivePlayerBlock stats;
 } ReceivePlayerRecord;
-typedef struct { ReceivePlayerRecord players[8]; } ReceivePlayerRecord25;
+typedef struct {
+    /* 0x000 */ ReceivePlayerRecord players[8];
+} ReceivePlayerRecord25;
 typedef struct {
     u8 _p0[0x11];
     u8 playersValid;
@@ -431,13 +388,6 @@ typedef struct {
     ReceivePlayerRecord25 recs;
 } ReceivePlayerRoster;
 typedef struct {
-    u8 _p0[0x10];
-    s32 error;
-    s32 firstError;
-    u8 _p18[0x3C - 0x18];
-    ReceivePlayerRoster *game;
-} ReceivePlayerLobby;
-typedef struct {
     u8 _p0[0x18];
     s32 status;
     s32 accountId;
@@ -448,14 +398,14 @@ typedef struct {
 } ReceivePlayerReply;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern void text_to_utf8_n(s32, s32, s32);
 
-/* mp_game_receive_player: (reply) Accumulate player records and publish the list on the last
- * reply. Handle empty lists and stale worlds separately. */
+/*
+ * Accumulate player records and publish the list on the last reply. Handle empty lists and stale
+ * worlds separately.
+ */
 void mp_game_receive_player(ReceivePlayerReply *reply) {
-    ReceivePlayerLobby *lobby = (ReceivePlayerLobby *)mp_lobby_context;
-    ReceivePlayerRoster *game = lobby->game;
+    struct MpLobbyContext *lobby = mp_lobby_context;
+    ReceivePlayerRoster *game = lobby->games;
     s32 error;
 
     if (reply->status == 0) {
@@ -488,8 +438,8 @@ void mp_game_receive_player(ReceivePlayerReply *reply) {
         game->playersPending = 0;
         game->count = 0;
         lobby->error = error;
-        if (lobby->firstError == 0) {
-            lobby->firstError = error;
+        if (lobby->first_error == 0) {
+            lobby->first_error = error;
         }
     }
 }
@@ -504,19 +454,6 @@ typedef struct {
     s32 worldId;
 } GetPlayersRequest;
 typedef struct {
-    u8 pad0;
-    u8 pending;
-    u8 pad2[6];
-    s32 startedAt;
-    u8 padC[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x33];
-    void *connection;
-} GetPlayersLobby;
-typedef struct {
     u8 pad0[0x20];
     u8 rosterPending;
     u8 pad21[3];
@@ -525,25 +462,16 @@ typedef struct {
     s32 rosterCount;
     u8 roster[1];
 } GetPlayersState;
-typedef struct {
-    u8 pad0[0x2DC];
-    s32 disconnected;
-} GetPlayersNetwork;
-extern u16 mp_game_message_id[];
 extern u8 mp_game_get_players_callback[];
-extern void *mp_strcpy(void *, void *);
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
-extern void net_set_request_status(s32);
-extern s32 net_get_request_status(void);
-extern void mp_net_pump(void);
 
-/* mp_game_get_players: (game, worldId, countOut) Fetch a world's players synchronously. Return
- * the list and write its count, or return null and write zero on failure. */
+/*
+ * Fetch a world's players synchronously. Return the list and write its count, or return null and
+ * write zero on failure.
+ */
 u8 *mp_game_get_players(GetPlayersState *game, s32 worldId, s32 *countOut) {
-    GetPlayersLobby *lobby;
+    struct MpLobbyContext *lobby;
     GetPlayersRequest request;
-    GetPlayersNetwork *network;
+    struct MpNetworkState *network;
     s32 success;
     s32 status;
     u8 *players;
@@ -556,14 +484,14 @@ u8 *mp_game_get_players(GetPlayersState *game, s32 worldId, s32 *countOut) {
     game->rosterPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+    lobby->started_at = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_game_player_list((u16 *)&request, mp_game_get_players_callback, 0));
-    network = (GetPlayersNetwork *)mp_network_state;
+    network = (struct MpNetworkState *)mp_network_state;
     while (game->rosterPending) {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x2F;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x2F;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x2F;
             }
             success = 0;
         }
@@ -582,14 +510,14 @@ u8 *mp_game_get_players(GetPlayersState *game, s32 worldId, s32 *countOut) {
         game->rosterCount = 0;
     } else if (status == -0x3DF || status == -0x3D1) {
         lobby->error = 0x35;
-        if (lobby->firstError == 0) {
-            lobby->firstError = 0x35;
+        if (lobby->first_error == 0) {
+            lobby->first_error = 0x35;
         }
         success = 0;
     } else if (status < 0) {
         lobby->error = 0x2F;
-        if (lobby->firstError == 0) {
-            lobby->firstError = 0x2F;
+        if (lobby->first_error == 0) {
+            lobby->first_error = 0x2F;
         }
         success = 0;
     }
@@ -622,10 +550,6 @@ typedef struct {
     PlayerReplyRecord34 roster[1];
 } PlayerReplyState;
 typedef struct {
-    u8 pad0[0x3C];
-    PlayerReplyState *game;
-} PlayerReplyLobby;
-typedef struct {
     u8 pad0[0x18];
     s32 status;
     s32 accountId;
@@ -634,14 +558,11 @@ typedef struct {
     u8 pad140[4];
     u8 endOfList;
 } PlayerReply;
-extern void text_to_utf8_n(s32, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 
-/* mp_game_player_reply: (reply) Append a returned player. End the synchronous request on the
- * final record or an error. */
+/* Append a returned player. End the synchronous request on the final record or an error. */
 void mp_game_player_reply(PlayerReply *reply) {
-    PlayerReplyState *game = ((PlayerReplyLobby *)mp_lobby_context)->game;
+    PlayerReplyState *game = ((struct MpLobbyContext *)mp_lobby_context)->games;
 
     if (reply->status == 0) {
         PlayerReplyRecord34 *player = &game->roster[game->rosterCount++];
@@ -671,47 +592,46 @@ typedef struct PollState {
     s32 playersInterval;
     s32 playerTime;
 } PollState;
-typedef struct { u8 pad[0x10]; s32 error; s32 firstError; } PollLobby;
-extern PollLobby *mp_lobby_context_sda;
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
-extern s32 mp_game_request_players(u8 *);
-extern s32 mp_game_request_info(u8 *);
+extern struct MpLobbyContext *mp_lobby_context_sda;
+extern s32 mp_game_request_players(struct MpGameRecord *);
+extern s32 mp_game_request_info(struct MpGameRequestInfoGame *);
 
-/* mp_game_poll: (game) Renew periodic player and details queries. Retry after 15 seconds and
- * return 0 on timeout or a failed send, otherwise 1. */
+/*
+ * Renew periodic player and details queries. Retry after 15 seconds and return 0 on timeout or a
+ * failed send, otherwise 1.
+ */
 s32 mp_game_poll(PollState *game) {
-    PollLobby *lobby = mp_lobby_context_sda;
+    struct MpLobbyContext *lobby = mp_lobby_context_sda;
     s32 result = 1;
 
     if (game->playersPending != 0) {
-        if (((s32) func_00130760(timer_ticks(), 0x24000) - game->playerTime) >= 0x3A99) {
+        if (((s32) divide_u64(timer_ticks(), 0x24000) - game->playerTime) >= 0x3A99) {
             lobby->error = 2;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 2;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 2;
             }
             game->playersPending = 0;
-            mp_game_request_players((u8 *)game);
+            mp_game_request_players(game);
             result = 0;
         }
     } else if (game->pollPlayers != 0) {
-        if (game->playersInterval < ((s32) func_00130760(timer_ticks(), 0x24000) - game->playerTime)) {
-            result = mp_game_request_players((u8 *)game);
+        if (game->playersInterval < ((s32) divide_u64(timer_ticks(), 0x24000) - game->playerTime)) {
+            result = mp_game_request_players(game);
         }
     }
     if (game->infoPending != 0) {
-        if (((s32) func_00130760(timer_ticks(), 0x24000) - game->infoTime) >= 0x3A99) {
+        if (((s32) divide_u64(timer_ticks(), 0x24000) - game->infoTime) >= 0x3A99) {
             lobby->error = 2;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 2;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 2;
             }
             game->infoPending = 0;
-            mp_game_request_info((u8 *)game);
+            mp_game_request_info(game);
             result = 0;
         }
     } else if (game->pollInfo != 0) {
-        if (game->infoInterval < ((s32) func_00130760(timer_ticks(), 0x24000) - game->infoTime)) {
-            result = mp_game_request_info((u8 *)game);
+        if (game->infoInterval < ((s32) divide_u64(timer_ticks(), 0x24000) - game->infoTime)) {
+            result = mp_game_request_info(game);
         }
     }
     return result;
@@ -729,44 +649,31 @@ typedef struct {
     u8 pad13[5];
     s32 playerTime;
 } DrainQueriesState;
-typedef struct {
-    u8 pad0[0x10];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-} DrainQueriesLobby;
-typedef struct {
-    u8 pad0[0x2DC];
-    s32 disconnected;
-} DrainQueriesNetwork;
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
-extern s32 net_get_request_status(void);
-extern void mp_net_pump(void);
 
-/* mp_game_drain_queries: (game) Wait for pending info and roster requests before joining or
- * creating. Return 0 only if both waits fail. */
+/*
+ * Wait for pending info and roster requests before joining or creating. Return 0 only if both
+ * waits fail.
+ */
 s32 mp_game_drain_queries(DrainQueriesState *game) {
     s32 infoOk = 1;
     s32 playersOk;
-    DrainQueriesLobby *lobby = (DrainQueriesLobby *)mp_lobby_context_sda;
+    struct MpLobbyContext *lobby = (struct MpLobbyContext *)mp_lobby_context_sda;
 
     if (game->infoPending) {
-        DrainQueriesNetwork *network = (DrainQueriesNetwork *)mp_network_state;
+        struct MpNetworkState *network = (struct MpNetworkState *)mp_network_state;
 
         do {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x2E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x2E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x2E;
             }
             infoOk = 0;
         }
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if ((s32) func_00130760(timer_ticks(), 0x24000) - game->infoTime >= 0x3A99) {
+        if ((s32) divide_u64(timer_ticks(), 0x24000) - game->infoTime >= 0x3A99) {
             infoOk = 0;
             break;
         }
@@ -775,20 +682,20 @@ s32 mp_game_drain_queries(DrainQueriesState *game) {
     game->infoPending = 0;
     playersOk = 1;
     if (game->playersPending) {
-        DrainQueriesNetwork *network = (DrainQueriesNetwork *)mp_network_state;
+        struct MpNetworkState *network = (struct MpNetworkState *)mp_network_state;
 
         do {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x2E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x2E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x2E;
             }
             playersOk = 0;
         }
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if ((s32) func_00130760(timer_ticks(), 0x24000) - game->playerTime >= 0x3A99) {
+        if ((s32) divide_u64(timer_ticks(), 0x24000) - game->playerTime >= 0x3A99) {
             playersOk = 0;
             break;
         }

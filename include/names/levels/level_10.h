@@ -134,6 +134,7 @@
 #define armed_walker_has_line_of_fire func_L10_003B9D28
 #define item_l10_pickup_update func_L10_003B9DB0
 #define escape_alarm_update func_L10_003BA538
+#define escape_alarm_set_active func_L10_003BA8E0
 #define escape_explosions_update func_L10_003BABB8
 #define breakable_l10_prop_update func_L10_003BC128
 #define breakable_prop_remains_1eab_update func_L10_003C5FE8
@@ -155,6 +156,7 @@
 #define spinning_debris_reverse_update func_L10_003C8238
 #define exploding_breakable_starport_update func_L10_003C8428
 #define cutscene_turning_moby_update func_L10_003C8698
+#define gfx_set_clamped_view_distance func_L10_003E5E68
 #define zeldrin_scene_update func_L10_00407D40
 #define nav_area_list_has_value func_L10_004399A0
 #define hero_state_get func_L10_004F76E8

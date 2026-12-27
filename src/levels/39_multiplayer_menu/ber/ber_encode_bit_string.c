@@ -2,7 +2,11 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_0050DC88 */
-typedef struct { unsigned char *data; unsigned int len; unsigned char unused; } BitStringValue;
+typedef struct {
+    /* 0x00 */ unsigned char *data;
+    /* 0x04 */ unsigned int len;
+    /* 0x08 */ unsigned char unused;
+} BitStringValue;
 extern int cert_list_add_checked(void *, int, int, unsigned char *, int);
 
 /* Encodes a BIT STRING value: first the unused bit count, then the bytes, with the unused bits
@@ -38,11 +42,17 @@ int ber_encode_bit_string(void *ctx, int flags, int entry_flag, BitStringValue *
 /* localdecomp:end func_L39_0050DC88 */
 
 /* localdecomp:start func_L39_0050DDC8 */
-typedef struct { unsigned char *data; int len; } BerIntegerDest;
+typedef struct {
+    /* 0x00 */ unsigned char *data;
+    /* 0x04 */ int len;
+} BerIntegerDest;
 extern int ber_decode_integer_fixed(void *, BerIntegerDest *);
 
-/* ber_decode_u16: Decodes an INTEGER content into an unsigned 16 bit value (big endian) using the fixed width integer decoder.
- * Parameters: a0 the input, out receives the value. Returns 0 or the decoder error. */
+/*
+ * Decodes an INTEGER content into an unsigned 16 bit value (big endian) using the fixed width
+ * integer decoder. Parameters: a0 the input, out receives the value. Returns 0 or the decoder
+ * error.
+ */
 int ber_decode_u16(void *input, unsigned short *out)
 {
     BerIntegerDest dest;
@@ -59,14 +69,16 @@ int ber_decode_u16(void *input, unsigned short *out)
 /* localdecomp:end func_L39_0050DDC8 */
 
 /* localdecomp:start func_L39_0050DE20 */
-typedef struct { unsigned char *data; int len; } BerIntegerBytes;
-extern int ber_encode_unsigned_integer(int, int, int, BerIntegerBytes *);
+extern int ber_encode_unsigned_integer(int, int, int, BerIntegerDest *);
 
-/* ber_encode_u16: Encodes a 16 bit value as an unsigned INTEGER through `ber_encode_unsigned_integer`. A null pointer encodes nothing.
- * Parameters: a0, a1 and a2 the output, type and flag, p the value. Returns 0 or the encoder error. */
+/*
+ * Encodes a 16 bit value as an unsigned INTEGER through `ber_encode_unsigned_integer`. A null
+ * pointer encodes nothing. Parameters: a0, a1 and a2 the output, type and flag, p the value.
+ * Returns 0 or the encoder error.
+ */
 int ber_encode_u16(int out, int type, int flag, unsigned short *p)
 {
-    BerIntegerBytes b;
+    BerIntegerDest b;
     unsigned char tmp[2];
     int r = 0;
     if (p != 0) {

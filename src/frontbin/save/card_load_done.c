@@ -6,25 +6,21 @@
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 
 /* localdecomp:start func_003B3640 */
 extern s32 level_current_003B3640;
-extern u8 level_1_visited_003B3640;
+extern u8 level_1_visited;
 __asm__(".extern D_001D545C_003B3640, 16");
 __asm__(".extern D_001D5571_003B3640, 16");
 extern s32 level_current;
-extern u8 level_1_visited;
-/* PAL candidate for `card_load_done` (frontbin).
-   Retail reaches `level_current` / `level_1_visited` with the "lui + lo, destination
-   reused" form (the assembler's expansion), so they are read through
-   an alias declared sized with an `.extern X, 16` hint (docs/wiki/Matching-Patterns.md: gcc leaves the access to the assembler as one macro, which the hint makes it expand with lui, as SN's single-pass Ps2EeAs did); the $gp access to `level_current` keeps its own sized name. */
+/*
+ * Retail reaches `level_current` / `level_1_visited` with the "lui + lo, destination reused" form
+ * (the assembler's expansion), so they are read through an alias declared sized with an `.extern
+ * X, 16` hint (docs/wiki/Matching-Patterns.md: gcc leaves the access to the assembler as one
+ * macro, which the hint makes it expand with lui, as SN's single-pass Ps2EeAs did); the $gp access
+ * to `level_current` keeps its own sized name.
+ */
 
 extern s32 level_1_requested[];
 extern s32 D_00143958[];
@@ -44,7 +40,7 @@ void card_load_done(void) {
     snd_queue_command_0b(D_00143958[0] == 0);
     {
     s32 level = level_current_gp_003B3640;
-    if (level_current_003B3640 < 2 && level_1_visited_003B3640 == 0) {
+    if (level_current_003B3640 < 2 && level_1_visited == 0) {
         request_level_1();
         return;
     }
@@ -53,17 +49,8 @@ void card_load_done(void) {
 }
 /* localdecomp:end func_003B3640 */
 
-extern s32 level_1_requested[];
-extern s32 D_00143958[];
-extern s32 level_current_gp_003B36C8;
-extern s32 level_current;
-extern u8 level_1_visited;
 extern s32 front_end_exit_requested;
 extern s32 level_requested;
-extern void sound_group_volumes_rebuild(void);
-extern s32 disc_read_update(s32);
-extern void snd_queue_command_0b(s32);
-extern void request_level_1(void);
 /* localdecomp:start func_003B36C8 */
 extern u8 level_visited_flags[8];
 /* Load completion callback that sets the saved level as the next level (`level_requested`) without

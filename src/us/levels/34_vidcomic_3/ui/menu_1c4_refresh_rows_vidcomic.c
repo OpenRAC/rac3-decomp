@@ -1,10 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_34.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L34_0046EA48 */
-typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_471F18;
-extern E_471F18 popup_unlock_list_forced_vidcomic3_us[];
+extern MenuRowsRefreshUnlockedVidcomic4ForceableView popup_unlock_list_forced_vidcomic3_us[];
 extern u32 popup_seen_bits_us[];
 extern u8 D_00142693[];
 extern s32 D_001D9388_sda;
@@ -16,7 +16,7 @@ __asm__(".extern D_001D9388_sda, 4");
 void popup_unlock_list_refresh_forced_vidcomic3_us(void) {
     s32 i = 0;
     s32 n;
-    while (popup_unlock_list_forced_vidcomic3_us[i].f0 != 0) {
+    while (popup_unlock_list_forced_vidcomic3_us[i].unk_00 != 0) {
         switch (popup_unlock_list_forced_vidcomic3_us[i].mode) {
         case 1: {
             s32 k;
@@ -31,7 +31,7 @@ void popup_unlock_list_refresh_forced_vidcomic3_us(void) {
         }
         case 0:
         case 2: {
-            E_471F18 *e = &popup_unlock_list_forced_vidcomic3_us[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *e = &popup_unlock_list_forced_vidcomic3_us[i];
             u8 v = 0;
             if ((popup_seen_bits_us[popup_unlock_list_forced_vidcomic3_us[i].c.bit >> 2] & (1 << (popup_unlock_list_forced_vidcomic3_us[i].c.bit & 31))) || D_001D9388_sda) v = 1;
             e->flag = v;
@@ -39,7 +39,7 @@ void popup_unlock_list_refresh_forced_vidcomic3_us(void) {
             break;
         }
         case 3: {
-            E_471F18 *e = &popup_unlock_list_forced_vidcomic3_us[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *e = &popup_unlock_list_forced_vidcomic3_us[i];
             u8 v = 0;
             if (D_00142693[0] || D_001D9388_sda) v = 1;
             e->flag = v;

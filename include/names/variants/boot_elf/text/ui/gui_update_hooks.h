@@ -6,7 +6,5 @@
 #define hud_gui_003AF850 D_001D5C78_003AF850
 #undef hud_gui_003AFA18
 #define hud_gui_003AFA18 D_001D5C78_003AFA18
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

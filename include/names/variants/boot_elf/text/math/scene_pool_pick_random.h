@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MATH_SCENE_POOL_PICK_RANDOM_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MATH_SCENE_POOL_PICK_RANDOM_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef scene_pool_list
 #define scene_pool_list D_001DA268_003BE0F0
 #undef scene_pool_used

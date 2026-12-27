@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_sound_command.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void sound_submit_batch(void);
@@ -6,7 +7,6 @@ extern void sound_submit_batch(void);
 
 /* localdecomp:start sound_submit_batch */
 extern void func_001264E0(s32);
-typedef struct { s32 firstWord, secondWord; } SoundRpcClient;
 extern SoundRpcClient sound_command_client;
 extern void func_0011E718();
 extern s32 sce_sif_check_stat_rpc(void *);
@@ -19,8 +19,7 @@ extern s32 sound_write_buffer;
 extern s32 sound_quiet_mode;
 extern char sound_client_busy_text[];
 __asm__(".extern sound_command_client, 16");
-/* sound_submit_batch: Send the populated buffer to the sound server and switch to the other
- * buffer for new commands. */
+/* Send the populated buffer to the sound server and switch to the other buffer for new commands. */
 void sound_submit_batch(void) {
     extern void sound_prepare_reply(void *, s32, void *);
     extern s32 sce_sif_check_stat_rpc(void *);

@@ -1,48 +1,56 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/weapons_types.h"
 
-/* NTSC-U counterpart of func_L39_0054D5F8 (src/levels/shared/L39_0054D5F8.c). */
 /* localdecomp:start func_L39_0054CCE0 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0054D5F8;
 typedef struct {
-    u8 p0[0x18]; u8 *w18; u8 p1C[0x20 - 0x1C]; V4_0054D5F8 v20; u8 p30[0x34 - 0x30]; s32 w34; s32 w38; f32 f3C;
-    u8 p40[0x50 - 0x40]; V4_0054D5F8 v50;
-} P_0054D5F8;
-typedef struct {
-    u8 p0[0x10]; V4_0054D5F8 pos; u8 b20; u8 p21[0x30 - 0x21]; u8 b30; u8 b31; s16 h32; u16 h34;
-    u8 p36[0x68 - 0x36]; P_0054D5F8 *p68; u8 p6C[0xB8 - 0x6C]; s32 wB8;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ vu0_v4 pos;
+    /* 0x20 */ u8 unk_20;
+    /* 0x21 */ u8 unk_21[0x30 - 0x21];
+    /* 0x30 */ u8 unk_30;
+    /* 0x31 */ u8 unk_31;
+    /* 0x32 */ s16 unk_32;
+    /* 0x34 */ u16 unk_34;
+    /* 0x36 */ u8 unk_36[0x68 - 0x36];
+    /* 0x68 */ ShotTracerVars *unk_68;
+    /* 0x6C */ u8 unk_6C[0xB8 - 0x6C];
+    /* 0xB8 */ s32 weapon;
 } O_0054D5F8;
 
-extern u8 *func_003BCFB0(s32, s32);
-extern void func_00388830(void *, void *, f32);
-extern void shot_impact_sparks_mp(void *, u8 *);
+extern u8 *moby_spawn_us(s32, s32);
+extern void vec_set_length_us(void *, void *, f32);
+extern void shot_impact_sparks_mp_us(void *, u8 *);
 
-void *func_L39_0054CCE0(V4_0054D5F8 *arg0, V4_0054D5F8 *arg1, V4_0054D5F8 *arg2, s32 arg3, s32 arg4, u8 *arg5) {
-    V4_0054D5F8 tmp;
+/* Spawns a shot tracer (class 0x1093) that runs from the muzzle to hit_pos along dir and fades
+   over 20 frames, with impact sparks at hit_pos. */
+void *shot_tracer_spawn_mp_us(vu0_v4 *arg0, vu0_v4 *arg1, vu0_v4 *arg2, s32 kind, s32 weapon, u8 *owner) {
+    vu0_v4 tmp;
     O_0054D5F8 *obj;
-    P_0054D5F8 *p;
-    V4_0054D5F8 *pos;
+    ShotTracerVars *p;
+    vu0_v4 *pos;
 
-    obj = (O_0054D5F8 *)func_003BCFB0(0x1093, 0x80);
+    obj = (O_0054D5F8 *)moby_spawn_us(0x1093, 0x80);
     if (obj != 0) {
-        p = obj->p68;
-        obj->wB8 = arg4;
-        obj->b20 = 0;
-        obj->b30 = 0xFF;
-        obj->h32 = 0xFF;
-        obj->b31 = 1;
-        obj->h34 |= 0x41;
+        p = obj->unk_68;
+        obj->weapon = weapon;
+        obj->unk_20 = 0;
+        obj->unk_30 = 0xFF;
+        obj->unk_32 = 0xFF;
+        obj->unk_31 = 1;
+        obj->unk_34 |= 0x41;
         pos = &obj->pos;
-        func_00388830(&p->v20, arg1, 0.13333334f);
+        vec_set_length_us(&p->unk_20, arg1, 0.13333334f);
         *(vu0_q *)pos = *(vu0_q *)arg2;
-        func_00388830(&tmp, &p->v20, -1.5f);
-        vec_add_ab(&p->v50, arg0, &tmp);
-        p->w34 = arg3;
-        p->w18 = arg5;
-        p->f3C = 0.05f;
-        p->w38 = 20;
-        shot_impact_sparks_mp(pos, arg5);
+        vec_set_length_us(&tmp, &p->unk_20, -1.5f);
+        vec_add_ab(&p->unk_50, arg0, &tmp);
+        p->kind = kind;
+        p->ratchet = owner;
+        p->unk_3C = 0.05f;
+        p->unk_38 = 20;
+        shot_impact_sparks_mp_us(pos, owner);
     }
     return obj;
 }

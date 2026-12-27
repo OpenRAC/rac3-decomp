@@ -7,8 +7,8 @@ typedef unsigned int U128_0027B100 __attribute__((mode(TI)));
 /* localdecomp:start func_U_0027B200 */
 typedef struct {
     u8 pad[0xB7];
-    u8 fB7;
-} Cfg_0027B1C0;
+    u8 unk_B7;
+} Cfg;
 extern u8 mp_front_end_card_prompts_us;
 __asm__(".extern D_U_00241F2C, 1");
 extern s32 mp_hidden_word_key_multiplier_us;
@@ -34,9 +34,9 @@ __asm__(".extern D_U_00240484, 16");
 extern s32 mp_screen_width_us;
 __asm__(".extern D_U_00240480, 16");
 extern char *D_U_00243BA8[] __attribute__((section(".sdata")));
-extern Cfg_0027B1C0 D_U_001A5990;
+extern Cfg D_U_001A5990;
 extern s32 D_U_001FC5D0[];
-extern void func_U_00285AA8(void);
+extern void mp_initialize_front_end_us(void);
 extern void func_U_0027DED0(void);
 extern s16 func_U_0028DAA8(s32);
 extern void func_U_0027B738(void);
@@ -51,7 +51,7 @@ extern void func_U_00284508(s32);
 extern void func_U_00284320(void);
 extern void func_U_002843B8(s32);
 extern void func_U_0028EE90(void);
-extern void func_U_0027B450(void);
+extern void mp_update_startup_card_prompt_us(void);
 extern void func_U_00283068(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, f32 p);
 extern void func_U_00288C70(void);
 extern void func_U_00287B18(void);
@@ -62,14 +62,16 @@ extern s32 func_U_00198388(s32, s32);
 extern s32 func_U_00136D58(void);
 extern s32 func_U_001371F8(void);
 extern s32 func_U_0012BA30(s32 value);
-extern void func_U_00294518(void);
+extern void mp_run_level_transition_us(void);
 
-void func_U_0027B200(void) {
+/* Run the executable's front end. Poll the card and pads while drawing the loading screen, then
+   request the level 39 lobby and return to main. */
+void mp_front_end_loop_us(void) {
     s32 done = 0;
     s32 mem;
 
     mp_front_end_card_prompts_us = 1;
-    func_U_00285AA8();
+    mp_initialize_front_end_us();
     func_U_0027DED0();
     func_U_0028DAA8(1);
     func_U_0027B738();
@@ -93,12 +95,12 @@ void func_U_0027B200(void) {
         D_U_00240470 = D_U_001FC5D0[3];
         func_U_0028EE90();
         if (D_U_00241B88 != 0) {
-            func_U_0027B450();
+            mp_update_startup_card_prompt_us();
         } else {
-            /* The colour as a 64-bit value, as func_U_002824B0 takes it: an SImode constant is
+            /* The colour as a 64-bit value, as `mp_layout_text_box_us` takes it: an SImode constant is
                split into lui/ori before scheduling, retail's DImode one stays one li issued last. */
             ((void (*)(s32, s32, long, s32, s32, f32))func_U_00283068)(mp_screen_width_us >> 1, (s32)((f32)mp_screen_height_us * 0.61f), (s32)0x8066CCFF,
-                          (s32)D_U_00243BA8[D_U_001A5990.fB7], -1, 1.2f);
+                          (s32)D_U_00243BA8[D_U_001A5990.unk_B7], -1, 1.2f);
             if ((u8)++D_U_00241B8C >= 5) {
                 done = 1;
             }
@@ -117,6 +119,6 @@ void func_U_0027B200(void) {
     func_U_0012BA30(mem);
     D_U_00241EC4 = 1;
     D_U_002444C0 = 0x27;
-    func_U_00294518();
+    mp_run_level_transition_us();
 }
 /* localdecomp:end func_U_0027B200 */

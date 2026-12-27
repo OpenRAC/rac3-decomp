@@ -1,8 +1,13 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
 
-/* NTSC-U counterpart of func_L39_006DC3D0: PAL C without its two stores arg0[0x168] = 0 and p->f10 = 0. */
+/*
+ * NTSC-U version of `mp_channel_join_game_chat` in
+ * src/levels/39_multiplayer_menu/gameplay/mp_channel_join_challenge.c: PAL C without its two
+ * stores arg0[0x168] = 0 and p->f10 = 0.
+ */
 typedef struct {
     char text[0x40];
     char name[0x20];
@@ -16,32 +21,32 @@ typedef struct {
 } S_006DC228;
 s32 mp_channel_create_us(s32, S_006DC228 *, s32 *);
 /* localdecomp:start func_L39_006D9878 */
-s32 func_0011FFA8(char *, s32, const char *, ...);
+s32 mp_snprintf_us(char *, s32, const char *, ...);
 s32 mp_channel_join_us(s32, s32, s32);
 typedef struct {
     char _p0[0x10];
-    u8 f10;
+    u8 unk_10;
     char _p11[0x1C - 0x11];
-    u8 f1C;
+    u8 unk_1C;
 } JoinGameChatState;
 typedef struct {
     char _p0[0x1];
-    u8 f1;
+    u8 unk_01;
     char _p2[0x8 - 0x2];
-    s32 f8;
+    s32 unk_08;
     char _pC[0x70 - 0xC];
-    JoinGameChatState *f70;
+    JoinGameChatState *unk_70;
 } JoinGameChatRecord;
 typedef struct {
     char _p0[0x1C];
-    s32 f1C;
-    u16 f20;
+    s32 unk_1C;
+    u16 unk_20;
     char _p22[0x3C - 0x22];
-    u8 f3C[2];
-    char f3E[1];
+    u8 unk_3C[2];
+    char event[1];
 } JoinGameChatRecord5;
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     s32 count;
     JoinGameChatRecord5 **items;
 } JoinGameChatPage;
@@ -51,16 +56,19 @@ extern void *mp_lobby_context_us;
 extern char mp_chat_room_number_format_us[];
 extern char mp_chat_room_number_pair_format_us[];
 extern char mp_game_chat_channel_format_us[];
-s32 func_0012DCB0(void);
-long func_00130760(s32, long);
-void func_00195500(void);
+s32 timer_ticks_us(void);
+long divide_u64_us(s32, long);
+void mp_net_pump_us(void);
 s32 sceTtyHandler(void *, void *, ...);
 void mp_channel_filter_game_chat(s32);
 s32 mp_channel_request_list_us(void *);
 void func_L39_006D96B0(void);
 
-s32 mp_channel_join_game_chat_us(s32 *a0, s32 *arg1) {
-    u8 *arg0 = (u8 *)a0;
+/* Filter for game chat channels and join one with fewer than 174 occupants or create the next
+   numbered chat channel. Return the search result. The creation branch does not propagate join
+   failure. */
+s32 mp_channel_join_game_chat_us(s32 *a0, s32 *err) {
+    struct MpChannelJoinChannels *arg0 = (struct MpChannelJoinChannels *)a0;
     JoinGameChatRecord *g;
     JoinGameChatState *p;
     JoinGameChatPage *e;
@@ -77,20 +85,20 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *arg1) {
     s32 n;
     s32 best;
 
-    g = (JoinGameChatRecord *)mp_lobby_context_us;
+    g = mp_lobby_context_us;
     r = 1;
-    g->f1 = 1;
-    p = g->f70;
-    g->f8 = func_00130760(func_0012DCB0(), 0x24000);
-    t = func_00130760(func_0012DCB0(), 0x24000);
-    if (arg0[0x199] != 0 && p->f1C != 0 && arg0[0x15D] != 0) {
+    g->unk_01 = 1;
+    p = g->unk_70;
+    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    t = divide_u64_us(timer_ticks_us(), 0x24000);
+    if (arg0->unk_199 != 0 && p->unk_1C != 0 && arg0->unk_15D != 0) {
         do {
-            func_00195500();
-            if ((s32)func_00130760(func_0012DCB0(), 0x24000) - t > 15000) {
+            mp_net_pump_us();
+            if ((s32)divide_u64_us(timer_ticks_us(), 0x24000) - t > 15000) {
                 r = 0;
                 break;
             }
-        } while (arg0[0x199] != 0 && p->f1C != 0 && arg0[0x15D] != 0);
+        } while (arg0->unk_199 != 0 && p->unk_1C != 0 && arg0->unk_15D != 0);
     }
     /* FAKEMATCH: empty asm use of p: stands in for the refs PAL's two dropped stores gave p, so p keeps $s1 and arg0 $s2 */
     __asm__ volatile("" : : "r"(p));
@@ -99,10 +107,10 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *arg1) {
         if (r != 0) {
             r = mp_channel_request_list_us(arg0);
             if (r != 0) {
-                t = func_00130760(func_0012DCB0(), 0x24000);
-                while (arg0[0x199] != 0) {
-                    func_00195500();
-                    if ((s32)func_00130760(func_0012DCB0(), 0x24000) - t > 15000) {
+                t = divide_u64_us(timer_ticks_us(), 0x24000);
+                while (arg0->unk_199 != 0) {
+                    mp_net_pump_us();
+                    if ((s32)divide_u64_us(timer_ticks_us(), 0x24000) - t > 15000) {
                         r = 0;
                         break;
                     }
@@ -114,8 +122,8 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *arg1) {
         n = 0;
         best = 1;
         e = 0;
-        if (*(s32 *)(arg0 + 0x1AC) >= 0) {
-            e = (JoinGameChatPage *)(arg0 + 0x1B4 + *(s32 *)(arg0 + 0x1AC) * 12);
+        if (arg0->unk_1AC >= 0) {
+            e = (JoinGameChatPage *)((u8 *)arg0 + 0x1B4 + arg0->unk_1AC * 12);
         }
         if (e != 0) {
             if (e->count > 0) {
@@ -126,19 +134,19 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *arg1) {
                     p = (JoinGameChatState *)&v0;
                     pb = &v1;
                     o = e->items[j];
-                    c = o->f3C;
+                    c = o->unk_3C;
                     if (c[0] == 'C') {
                         if (c[1] == 'Y' || c[1] == 'R') {
-                            sceTtyHandler(o->f3E, mp_chat_room_number_format_us, (s32 *)p);
+                            sceTtyHandler(o->event, mp_chat_room_number_format_us, (s32 *)p);
                         } else if (c[1] == 'C') {
-                            sceTtyHandler(o->f3E, mp_chat_room_number_pair_format_us, (s32 *)p, pb);
+                            sceTtyHandler(o->event, mp_chat_room_number_pair_format_us, (s32 *)p, pb);
                         }
                     } else if (c[0] == 'H') {
-                        sceTtyHandler(o->f3E, mp_chat_room_number_format_us, (s32 *)p);
+                        sceTtyHandler(o->event, mp_chat_room_number_format_us, (s32 *)p);
                     }
                     best = v0 >= best ? v0 + 1 : best;
-                    if (o->f20 < 0xAE) {
-                        r = mp_channel_join_us((s32)arg0, o->f1C, 0);
+                    if (o->unk_20 < 0xAE) {
+                        r = mp_channel_join_us((s32)arg0, o->unk_1C, 0);
                         break;
                     }
                 }
@@ -159,19 +167,19 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *arg1) {
             m.min = 0;
             m.max = 0;
             m.a = 0;
-            func_0011FFA8(m.text, 0x40, mp_game_chat_channel_format_us, n);
+            mp_snprintf_us(m.text, 0x40, mp_game_chat_channel_format_us, n);
             out = &v2;
-            if (arg1 != 0) {
-                out = arg1;
+            if (err != 0) {
+                out = err;
             }
             m.c = 0x20;
-            if (mp_channel_create_us((s32)arg0, &m, out) != 0 || *(s32 *)(arg0 + 0xDC) == -0x3CE) {
+            if (mp_channel_create_us((s32)arg0, &m, out) != 0 || arg0->unk_DC == -0x3CE) {
                 mp_channel_join_us((s32)arg0, *out, 0);
             }
         }
     }
     ((void (*)(void *))func_L39_006D96B0)(arg0);
-    g->f1 = 0;
+    g->unk_01 = 0;
     return r;
 }
 /* localdecomp:end func_L39_006D9878 */

@@ -1,44 +1,23 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/cdvd/cd_install_poweroff_handler.h"
+#include "structs/kernel_semaphore_params.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 func_00122810();
+extern s32 sif_call_rpc();
 /* --- end of declarations from other files --- */
 
 /* declarations of 12A948.c's earlier functions (tools/port_from_us.py) */
 extern s32 sce_cd_sync_s(s32);
 extern s32 DIntr(void);
 extern s32 EIntr(void);
-extern s32 cd_user_callback;
-extern void *cd_callback_gp;
-extern volatile int cd_callback_thread;
-extern volatile int cdvd_callback_semaphore;
 extern volatile int cd_ncmd_semaphore;
-extern volatile int cdvd_busy;
-extern volatile int cd_completed_command;
-extern volatile int cd_callback_command;
-extern int cd_user_callback;
-extern void interrupt_signal_sema_syscall(s32);
-#include "structs/kernel_semaphore_params.h"
-extern volatile int cdvd_callback_semaphore;
-extern volatile int cd_ncmd_semaphore;
-extern volatile int cd_scmd_semaphore;
-extern volatile int cd_rcmd_semaphore;
-extern volatile int cdvd_busy;
-extern char cd_ncmd_semaphore_name[];
-extern char cd_scmd_semaphore_name[];
-extern char cd_rcmd_semaphore_name[];
-extern char cd_callback_semaphore_name[];
-extern int create_sema_syscall();
 
 /* localdecomp:start func_0012AE20 */
 extern s32 cd_init_in_progress[];
 extern s32 cd_poweroff_handler_installed[];
 extern void cd_poweroff_handler(void);
 extern void sif_add_cmd_handler();
-extern s32 DIntr(void);
-extern s32 EIntr(void);
 
 /* Installs the handler for SIF command 0x80000012 with interrupts disabled, flagging the
    installation while it runs. Returns 1. */
@@ -62,15 +41,17 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0012AEA0);
 
 /* localdecomp:start func_0012AEA8 */
 /* libcdvd: init-style RPC bind under the sema (`cd_ncmd_semaphore`); 2.9-ee-991111 */
-typedef struct { u8 pad[0x24]; s32 serve; } CdNcmdClient;
+typedef struct {
+    /* 0x00 */ u8 pad[0x24];
+    /* 0x24 */ s32 serve;
+} CdNcmdClient;
 
 extern void cd_create_semaphores(void);
 extern s32 poll_sema_syscall(s32);
 extern s32 signal_sema_syscall(s32);
 extern void kprintf();
-extern s32 sce_cd_sync_s(s32);
-extern void func_00121FE8(s32);
-extern s32 func_00122630(void *, s32, s32);
+extern void sif_init_rpc(s32);
+extern s32 sif_bind_rpc(void *, s32, s32);
 extern volatile s32 cd_ncmd_semaphore;
 extern s32 cd_debug_level;
 extern s32 cd_ncmd_current_command;
@@ -95,11 +76,11 @@ s32 cd_ncmd_precheck(s32 command) {
         signal_sema_syscall(cd_ncmd_semaphore);
         return 0;
     }
-    func_00121FE8(0);
+    sif_init_rpc(0);
     if (cd_ncmd_bind_state < 0) {
         while (1) {
             s32 delay;
-            if (func_00122630(&cd_ncmd_client, 0x80000595, 0) < 0) {
+            if (sif_bind_rpc(&cd_ncmd_client, 0x80000595, 0) < 0) {
                 if (cd_debug_level > 0) {
                     kprintf(cd_ncmd_bind_error_message);
                 }
@@ -131,13 +112,13 @@ s32 cd_ncmd_disk_ready(void) {
     if (cd_ncmd_precheck(2) == 0) {
         return 0;
     }
-    result = func_00122810(&cd_ncmd_client, 0xE, 0, 0, 0, cd_ncmd_reply, 4, 0, 0);
+    result = sif_call_rpc(&cd_ncmd_client, 0xE, 0, 0, 0, cd_ncmd_reply, 4, 0, 0);
     if (result < 0) {
         signal_sema_syscall(*(s32 *)&cd_ncmd_semaphore);
         return 0;
     }
     reply = *(s32 *)((u32)cd_ncmd_reply | 0x20000000);
-    signal_sema_syscall(*(s32 *)&cd_ncmd_semaphore);
+    signal_sema_syscall(cd_ncmd_semaphore);
     return reply;
 }
 /* localdecomp:end func_0012B000 */

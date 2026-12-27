@@ -3,7 +3,11 @@
 
 /* declared by functions of L39_00510BA8.c, which this file was cut from */
 extern void mem_set_checked(void *, s32, s32);
-typedef struct { s32 cap; s32 n; long *d; } BigNum;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} BigNum;
 
 /* localdecomp:start func_L39_00511A50 */
 extern s32 cancel_check(void *);
@@ -13,7 +17,6 @@ extern s32 bigint_mod_exp_small();
 extern s32 montgomery_constant(void *, unsigned long *);
 extern s32 bigint_exp_window_plan(void *, s32 *, s32 **, s32 *, s32 *);
 extern s32 bigint_mod_exp_table_run(void *, s32 *, s32, s32, s32, void *, void *, void *, void *);
-extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 
 /* Modular exponentiation result = base^exp_value mod mod_value. It plans the windows with
@@ -56,14 +59,16 @@ s32 bigint_mod_exp(void *base, void *exp_value, void *mod_value, void *result, v
 /* localdecomp:end func_L39_00511A50 */
 
 /* localdecomp:start func_L39_00511BA8 */
-typedef struct { s32 cap; s32 n; long *d; } S_00511BA8;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} S_00511BA8;
 
 extern void bigint_free(void *);
 extern void *lib_malloc(s32);
-extern void lib_free(void *);
 extern s32 bigint_to_montgomery(void *, void *, void *);
 extern s32 montgomery_square(void *, void *, void *, void *);
-extern s32 cancel_check(void *);
 extern s32 montgomery_multiply(void *, void *, void *, void *, void *);
 extern s32 bigint_mod_exp_loop(void *, s32, s32 *, s32, void *, void *, void *, void *, void *);
 
@@ -118,12 +123,13 @@ s32 bigint_mod_exp_table_run(void *base, s32 *plan, s32 plan_len, s32 window_bit
 /* localdecomp:end func_L39_00511BA8 */
 
 /* localdecomp:start func_L39_00511DB0 */
-extern s32 cancel_check(void *);
-extern s32 montgomery_square(void *, void *, void *, void *);
-extern s32 montgomery_multiply(void *, void *, void *, void *, void *);
 extern s32 bigint_from_montgomery(void *, void *, void *, void *);
 
-typedef struct { s32 cap; s32 n; long *d; } S_00511DB0;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} S_00511DB0;
 
 /* Runs the windowed exponentiation: for each pair (squarings, window) from the plan it squares
    the running value the given number of times and then multiplies by the table entry of that
@@ -200,8 +206,12 @@ result:
 /* localdecomp:end func_L39_00511DB0 */
 
 /* localdecomp:start func_L39_00512018 */
-typedef struct { s32 a, b, c; } S_00512018;
-typedef struct { S_00512018 p, q; } BigNumPair;
+typedef struct {
+    /* 0x00 */ s32 a, b, c;
+} S_00512018;
+typedef struct {
+    /* 0x00 */ S_00512018 p, q;
+} BigNumPair;
 extern s32 bigint_mod_exp_crt(s32, s32, BigNumPair *, BigNumPair *, s32, s32, s32);
 /* Modular exponentiation through two moduli at once, as used by the two prime form of RSA: it
    packs the two moduli and their exponents and calls `bigint_mod_exp_crt` with a count of 2.
@@ -219,22 +229,20 @@ void bigint_mod_exp_pair(s32 base, S_00512018 *modulus1, S_00512018 *modulus2, S
 /* localdecomp:end func_L39_00512018 */
 
 /* localdecomp:start func_L39_005120B0 */
-typedef struct { s32 cap; s32 n; long *d; } BN_005120B0;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} BN_005120B0;
 
-extern void bigint_free(void *);
-extern void *lib_malloc(s32);
-extern void mem_set_checked(void *, s32, s32);
-extern void lib_free(void *);
 extern s32 bn_swap_words(void *, void *);
 extern s32 bigint_copy(BigNum *, BigNum *);
-extern s32 bigint_compare(void *, void *);
 extern s32 bigint_sub(void *, void *, void *);
 extern s32 bigint_mod_exp(void *, void *, void *, void *, void *);
 extern s32 bigint_mul(void *, void *, void *);
 extern s32 bigint_mod(void *, void *, void *);
 extern s32 bigint_add_in_place(void *, void *);
 extern s32 bigint_add_signed(void *, s32, void *, s32, void *, s32 *);
-extern s32 cancel_check(void *);
 
 /* Chinese remainder form of a modular exponentiation: for each of count moduli it reduces the
    input, raises it to that modulus's exponent, then combines the residues one modulus at a time
@@ -326,8 +334,8 @@ extern s32 bigint_mod_square_mul(s32, s32, s32, s32);
 extern s32 bigint_mul_mod(s32, s32, s32, s32);
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
+    s32 unk_00;
+    s32 unk_04;
     s64 *words;
 } S_00512488;
 
@@ -351,8 +359,11 @@ s32 bigint_mod_exp_small(s32 base, S_00512488 *exponent, s32 modulus, s32 result
 /* localdecomp:end func_L39_00512488 */
 
 /* localdecomp:start func_L39_00512510 */
-typedef struct { s32 cap; s32 n; long *d; } S_00512510;
-extern s32 bigint_mul(void *, void *, void *);
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} S_00512510;
 extern s32 bigint_divmod(void *, void *, void *, void *);
 
 /* Computes base^3 mod modulus: squares the base and reduces, then multiplies by the base and

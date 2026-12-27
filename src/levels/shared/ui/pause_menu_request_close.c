@@ -35,7 +35,6 @@ u8 pause_menu_close_requested(void) {
 /* localdecomp:end func_L01_0047DAB0 */
 
 /* localdecomp:start func_L01_0047DAC8 */
-extern u8 pause_menu_close_request;
 
 /* Clears the menu close request. */
 void pause_menu_clear_close_request(void) {

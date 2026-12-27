@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_input_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -57,8 +58,10 @@ extern s32 func_001262A0(s32);
 extern s32 func_00126280(s32);
 
 /* localdecomp:start keyboard_open */
-/* keyboard_open: Open the assigned keyboard with this id and write its one-based port to out.
- * Return 0 or an argument, state or lookup error. */
+/*
+ * Open the assigned keyboard with this id and write its one-based port to out. Return 0 or an
+ * argument, state or lookup error.
+ */
 s32 keyboard_open(s32 id, s32 *out) {
     KeyboardPort *keyboard;
     s32 slotIndex;
@@ -95,8 +98,10 @@ s32 keyboard_open(s32 id, s32 *out) {
 extern s32 keyboard_is_modifier(void *);
 extern void keyboard_clear_events(void *);
 
-/* keyboard_read_events: Drain the events for port into out. If the queue is empty, repeat the
- * last nonmodifier press after its deadline. Return 0 or a device error. */
+/*
+ * Drain the events for port into out. If the queue is empty, repeat the last nonmodifier press
+ * after its deadline. Return 0 or a device error.
+ */
 s32 keyboard_read_events(s32 port, KeyboardEvents *out) {
     KeyboardPort *keyboard;
     s32 status;
@@ -155,8 +160,10 @@ s32 keyboard_read_events(s32 port, KeyboardEvents *out) {
 /* localdecomp:start keyboard_translate_events */
 extern u32 keyboard_translate_key();
 
-/* keyboard_translate_events: Convert presses and repeats in events for port to at most five
- * characters in out. Store the count first. Return 0 or an error. */
+/*
+ * Convert presses and repeats in events for port to at most five characters in out. Store the
+ * count first. Return 0 or an error.
+ */
 s32 keyboard_translate_events(s32 port, KeyboardEvents *events, s32 *out) {
     s32 status;
     s32 eventIndex;
@@ -207,14 +214,6 @@ s32 keyboard_translate_events(s32 port, KeyboardEvents *events, s32 *out) {
 /* localdecomp:end keyboard_translate_events */
 LINKER_REMNANT("asm/mp_core/remnants", func_00191438);
 /* localdecomp:start input_initialize */
-typedef struct {
-    s32 count;
-    s32 max_count;
-    s32 init_count;
-    s32 wait_threads;
-    u32 attr;
-    void *option;
-} InputLockConfig;
 
 extern char input_lock_error_text[];
 extern char input_already_initialized_text[];
@@ -228,11 +227,13 @@ extern void input_start_timer(void);
 extern long input_timer_milliseconds(void);
 extern void input_start_poll_thread(s32);
 
-/* input_initialize: Configure keyboardCount and mouseCount slots, key repeat and the translation
- * table. Start polling at priority using clock or the built-in timer. Return 0 or an error on
- * repeat initialization. */
+/*
+ * Configure keyboardCount and mouseCount slots, key repeat and the translation table. Start
+ * polling at priority using clock or the built-in timer. Return 0 or an error on repeat
+ * initialization.
+ */
 s32 input_initialize(s32 keyboardCount, s32 mouseCount, s32 priority, unsigned long (*clock)(void)) {
-    InputLockConfig lockConfig;
+    RingLockConfig lockConfig;
 
     if (input_device_state.inputInitialized != 0) {
         func_0011E718(input_already_initialized_text);

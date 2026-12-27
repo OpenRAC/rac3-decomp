@@ -2,13 +2,13 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_SET_SCREEN_MESSAGE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_SET_SCREEN_MESSAGE_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003C0CF8
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003C0CF8
 #undef message_screen_state
 #define message_screen_state D_002D2008_003C0CF8
 #undef message_screen_moby_update
 #define message_screen_moby_update func_003C1280_003C0F00
+#undef str_copy_n
+#define str_copy_n func_11BB58
 
 #endif

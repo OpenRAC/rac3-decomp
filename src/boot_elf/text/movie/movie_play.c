@@ -1,49 +1,40 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/movie/movie_play.h"
+#include "structs/movie_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern s32 movie_play(s32, s32, s32 (*)(s32, s32), s32, s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3AF4B8.c's earlier functions (tools/port_from_us.py) */
-extern u8 gui_math_util_source_path[];
-extern u8 gui_hermite_range_assert_text[];
-extern void assert_fail(void *, s32, void *);
-extern void hud_gui_update_message_box(void *, s32);
-extern void draw_framed_message();
 typedef s32 (*FN_A9EF0)();
-typedef struct { FN_A9EF0 a; s32 b; } HudGuiUpdateHook;
-typedef struct { u8 pad[0x24DD0]; void (*cb24DD0)(); u8 padA[0x14]; FN_A9EF0 cb24DE8; u8 padB[4]; HudGuiUpdateHook e1[4]; HudGuiUpdateHook e2[3]; } HudGuiUpdateView;
-extern HudGuiUpdateView *hud_gui_003AF850;
-extern s32 front_gui_hidden;
-extern s32 game_mode;
-extern s32 overlay_state_get();
-extern void gui_update_message_boxes();
-extern s32 hud_gui;
-extern s32 current_view_index;
+typedef struct {
+    /* 0x00 */ FN_A9EF0 a;
+    /* 0x04 */ s32 b;
+} HudGuiUpdateHook;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24DD0];
+    /* 0x24DD0 */ void (*cb24DD0)();
+    /* 0x24DD4 */ u8 padA[0x14];
+    /* 0x24DE8 */ FN_A9EF0 cb24DE8;
+    /* 0x24DEC */ u8 padB[4];
+    /* 0x24DF0 */ HudGuiUpdateHook e1[4];
+    /* 0x24E10 */ HudGuiUpdateHook e2[3];
+} HudGuiUpdateView;
 typedef s32 (*FN_AA0B8)();
-typedef struct { s32 a; FN_AA0B8 f; } HudGuiDrawHook;
-typedef struct { u8 pad[0x24DCC]; void (*cb24DCC)(); u8 pad2[0x1C]; FN_AA0B8 cb24DEC; HudGuiDrawHook e1[4]; HudGuiDrawHook e2[3]; } HudGuiDrawView;
-extern HudGuiDrawView *hud_gui_003AFA18;
-extern s32 front_gui_hidden;
-extern s32 game_mode;
-typedef struct { u8 p0[0xB0]; f32 fB0; } RenderViewTangentField;
-extern RenderViewTangentField render_view_state[];
-extern void screen_dim_update();
-extern s32 overlay_state_get();
-extern void view_projection_setup();
-extern void gui_draw_current_message_box();
-extern s32 hud_gui;
-extern s32 D_0031D050[];
-extern int hud_widgets_update();
-extern void gui_update_hooks();
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ FN_AA0B8 f;
+} HudGuiDrawHook;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24DCC];
+    /* 0x24DCC */ void (*cb24DCC)();
+    /* 0x24DD0 */ u8 pad2[0x1C];
+    /* 0x24DEC */ FN_AA0B8 cb24DEC;
+    /* 0x24DF0 */ HudGuiDrawHook e1[4];
+    /* 0x24E10 */ HudGuiDrawHook e2[3];
+} HudGuiDrawView;
 
 extern s32 movie_vo_frame_memory;
 extern s32 movie_vo_tag_memory;
@@ -65,21 +56,6 @@ extern s32 movie_playback_loop();
 extern void movie_player_shutdown();
 extern void movie_player_init();
 /* localdecomp:start func_003AFC48 */
-extern s32 movie_vo_frame_memory;
-extern s32 movie_vo_tag_memory;
-extern s32 movie_vi_dma_tags;
-extern s32 movie_mpeg_work_area;
-extern s32 movie_audio_buffer;
-extern s32 movie_vi_data;
-extern s32 movie_decode_thread_stack;
-extern s32 movie_vi_time_stamps;
-extern s32 movie_vo_buf;
-extern s32 movie_read_buffer_003AFC48;
-extern s32 movie_stream_file;
-extern s32 movie_video_dec;
-extern s32 movie_audio_dec;
-extern s32 movie_play_flags;
-extern s32 movie_display_list_buffers[];
 extern s32 movie_read_buffer;
 __asm__(".extern D_001DA0B4_003AFC48, 16");
 __asm__(".extern D_001DA0B8_003AFC48, 16");

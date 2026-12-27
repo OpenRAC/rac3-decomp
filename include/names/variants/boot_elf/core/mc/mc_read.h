@@ -2,91 +2,21 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_MC_MC_READ_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_MC_MC_READ_H
 
-#undef cd_debug_level_0012B138
-#define cd_debug_level_0012B138 D_0013F910_0012B138
-#undef cd_init_in_progress
-#define cd_init_in_progress D_0013F924_0012AE20
-#undef cd_scmd_semaphore_0012BC00
-#define cd_scmd_semaphore_0012BC00 D_0013F92C_0012BC00
-#undef cd_scmd_semaphore_0012BD50
-#define cd_scmd_semaphore_0012BD50 D_0013F92C_0012BD50
-#undef cd_scmd_semaphore_0012BE28
-#define cd_scmd_semaphore_0012BE28 D_0013F92C_0012BE28
-#undef cd_poweroff_handler_installed
-#define cd_poweroff_handler_installed D_0013F948_0012AE20
-#undef cd_scmd_receive_buffer_0012B5E8
-#define cd_scmd_receive_buffer_0012B5E8 D_00140B00_0012B5E8
-#undef cd_scmd_receive_buffer_0012BC00
-#define cd_scmd_receive_buffer_0012BC00 D_00140B00_0012BC00
-#undef cd_scmd_receive_buffer_0012BC98
-#define cd_scmd_receive_buffer_0012BC98 D_00140B00_0012BC98
-#undef cd_scmd_client_0012B138
-#define cd_scmd_client_0012B138 D_00141480_0012B138
-#undef cd_scmd_client_0012B1A8
-#define cd_scmd_client_0012B1A8 D_00141480_0012B1A8
-#undef cd_scmd_client_0012BC00
-#define cd_scmd_client_0012BC00 D_00141480_0012BC00
-#undef cd_user_callback
-#define cd_user_callback D_15A140
-#undef cd_callback_gp
-#define cd_callback_gp D_15A144
-#undef cd_disk_ready_client
-#define cd_disk_ready_client D_15A390
-#undef cd_disk_ready_client_0012B800
-#define cd_disk_ready_client_0012B800 D_15A390_0012B800
-#undef cd_disk_ready_mode
-#define cd_disk_ready_mode D_15A3D0
-#undef dma_env_copy
-#define dma_env_copy D_15A3D8
-#undef mc_client
-#define mc_client D_15A400
-#undef mc_client_0012DEC0
-#define mc_client_0012DEC0 D_15A400_0012DEC0
 #undef mc_client_0012E050
 #define mc_client_0012E050 D_15A400_0012E050
-#undef mc_client_12DCA0
-#define mc_client_12DCA0 D_15A400_12DCA0
 #undef mc_client_12E168
 #define mc_client_12E168 D_15A400_12E168
-#undef mc_request
-#define mc_request D_15A480
-#undef mc_request_0012DEC0
-#define mc_request_0012DEC0 D_15A480_0012DEC0
 #undef mc_request_0012E050
 #define mc_request_0012E050 D_15A480_0012E050
 #undef mc_request_12E168
 #define mc_request_12E168 D_15A480_12E168
-#undef mc_name_request
-#define mc_name_request D_15A4B0
 #undef mc_async_reply_buffer
 #define mc_async_reply_buffer D_15A900
 #undef mc_result_buffer
 #define mc_result_buffer D_15B9C0
-#undef mc_result_buffer_0012DA60
-#define mc_result_buffer_0012DA60 D_15B9C0_0012DA60
-#undef wait_sema_syscall_0012E2E0
-#define wait_sema_syscall_0012E2E0 func_0011EE60_0012E2E0
-#undef kprintf_0012AEA8
-#define kprintf_0012AEA8 func_00121760_0012AEA8
-#undef kprintf_0012B1A8
-#define kprintf_0012B1A8 func_00121760_0012B1A8
-#undef kprintf_0012B5E8
-#define kprintf_0012B5E8 func_00121760_0012B5E8
-#undef kprintf_0012C820
-#define kprintf_0012C820 func_00121760_0012C820
-#undef EIntr_0012B5E8
-#define EIntr_0012B5E8 func_00124970_0012B5E8
-#undef EIntr_0012B800
-#define EIntr_0012B800 func_00124970_0012B800
-#undef cd_create_semaphores_0012AEA8
-#define cd_create_semaphores_0012AEA8 func_0012AC40_0012AEA8
-#undef cd_create_semaphores_0012B1A8
-#define cd_create_semaphores_0012B1A8 func_0012AC40_0012B1A8
-#undef cd_create_semaphores_0012B5E8
-#define cd_create_semaphores_0012B5E8 func_0012AC40_0012B5E8
-#undef sce_gs_get_gparam_0012BEE8
-#define sce_gs_get_gparam_0012BEE8 func_0012C078_0012BEE8
-#undef sceDmaPutEnv
-#define sceDmaPutEnv func_0012D758_0012D678
+#undef wait_sema_syscall
+#define wait_sema_syscall func_0011EE60_0012E2E0
+#undef sce_gs_get_gparam
+#define sce_gs_get_gparam func_0012C078_0012BEE8
 
 #endif

@@ -1,14 +1,12 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/objectives_changed.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_system.h"
+#include "structs/globals_ui.h"
+#include "structs/hero.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 objectives_refresh_all();
 extern void hero_gear_invalidate();
 /* --- end of declarations from other files --- */
@@ -17,16 +15,17 @@ extern void hero_gear_invalidate();
 extern void copy_memory_aligned();
 extern u8 level_visited_flags[8];
 
-extern s32 D_001D4B60[];
-extern s32 wrench_current_look[];
-extern s32 clank_texture_state[];
-extern u8 D_0016C580[];
 /* localdecomp:start func_0039EED8 */
-typedef struct { u8 pad[0x18]; s32 a; u8 pad2[0x14]; s32 b; } T_0039EED8;
+typedef struct {
+    /* 0x00 */ u8 pad[0x18];
+    /* 0x18 */ s32 a;
+    /* 0x1C */ u8 pad2[0x14];
+    /* 0x30 */ s32 b;
+} T_0039EED8;
 extern T_0039EED8 D_0016C580_0039EED8;
 extern s32 D_001D4B60_0039EED8;
-extern s32 wrench_current_look_0039EED8;
-extern s32 clank_texture_state_0039EED8;
+extern s32 wrench_current_look;
+extern s32 clank_texture_state;
 __asm__(".extern D_001D4B60_0039EED8, 16");
 __asm__(".extern D_001D4B90_0039EED8, 16");
 __asm__(".extern D_001D4BA0_0039EED8, 16");
@@ -34,8 +33,8 @@ __asm__(".extern D_001D4BA0_0039EED8, 16");
 void hero_gear_invalidate(void) {
     s32 minus_one = -1;
     D_001D4B60_0039EED8 = minus_one;
-    wrench_current_look_0039EED8 = minus_one;
-    clank_texture_state_0039EED8 = minus_one;
+    wrench_current_look = minus_one;
+    clank_texture_state = minus_one;
     D_0016C580_0039EED8.b = minus_one;
     D_0016C580_0039EED8.a = minus_one;
 }
@@ -48,7 +47,6 @@ u8 objectives_changed(void) { return objectives_changed_flag; }
 /* localdecomp:end func_0039EF08 */
 
 /* localdecomp:start func_0039EF10 */
-extern u8 objectives_changed_flag;
 /* Clears the objective changed flag. */
 void objectives_clear_changed(void) {
     objectives_changed_flag = 0;
@@ -56,7 +54,6 @@ void objectives_clear_changed(void) {
 /* localdecomp:end func_0039EF10 */
 
 /* localdecomp:start func_0039EF18 */
-extern u8 objectives_changed_flag;
 /* Sets the objective changed flag. */
 void objectives_set_changed(void) {
     objectives_changed_flag = 1;
@@ -64,8 +61,7 @@ void objectives_set_changed(void) {
 /* localdecomp:end func_0039EF18 */
 
 /* localdecomp:start func_0039EF28 */
-typedef struct { u8 pad[0x410]; s32 level; } S_399F90;
-extern S_399F90 D_0022CF80;
+extern struct MapScreenState D_0022CF80;
 extern s32 objective_level_update();
 extern s32 objective_table_select();
 /* Re-evaluates the objectives of every level, the current one first, repeating up to five times
@@ -79,22 +75,21 @@ s32 objectives_refresh_all(void) {
     for (;;) {
         j = passes_left - 1;
         objectives_clear_changed();
-        all_done = objective_level_update(D_0022CF80.level);
+        all_done = objective_level_update(D_0022CF80.unk_410);
         for (level = 0; level < 60; level++) {
-            if (level != D_0022CF80.level) objective_level_update(level);
+            if (level != D_0022CF80.unk_410) objective_level_update(level);
         }
         passes_left = j;
         if (passes_left < 0) break;
         if (objectives_changed() == 0) break;
     }
-    objective_table_select(D_0022CF80.level);
+    objective_table_select(D_0022CF80.unk_410);
     return all_done;
 }
 /* localdecomp:end func_0039EF28 */
 
 /* localdecomp:start func_0039EFD8 */
-typedef struct { s16 order_and_category; u8 p0[0x16]; u16 flags; u8 p1[0x12]; s16 state; u8 p2[2]; } E39A040;
-extern E39A040 *objective_tables_0039EFD8[];
+extern struct ObjectiveTables *objective_tables_0039EFD8[];
 extern u8 objective_log_open_category1[];
 extern u8 objective_log_open_other[];
 extern u8 D_143CB0_0039EFD8[];
@@ -104,7 +99,7 @@ extern s32 objective_list_remove(u8 *, s32, s32);
    one of two lists chosen by the high byte of the first field, completed ones move to the
    completed list. Hidden objectives are skipped. */
 void objective_log_update(s32 level, s32 index) {
-    E39A040 *objective = &objective_tables_0039EFD8[level][index];
+    struct ObjectiveTables *objective = &objective_tables_0039EFD8[level][index];
     if (!(objective->flags & 2)) {
         if (objective->state == 1) {
             objective_list_insert(((objective->order_and_category & 0xFF00) >> 8) == 1 ? objective_log_open_category1 : objective_log_open_other, level, index);
@@ -117,11 +112,12 @@ void objective_log_update(s32 level, s32 index) {
 /* localdecomp:end func_0039EFD8 */
 
 /* localdecomp:start func_0039F0C8 */
-/* PAL candidate for `objective_table_select`.
-   Retail reaches the destination global through lui $at/sw, not $gp: the
-   assembler's expansion of a store to a global it does not know to be small.
-   It is declared sized (gcc leaves the store to the assembler as one macro)
-   with an `.extern X, 16` hint before its first use (docs/wiki/Matching-Patterns.md) (see `save_card_request_create`). */
+/*
+ * Retail reaches the destination global through lui $at/sw, not $gp: the assembler's expansion of
+ * a store to a global it does not know to be small. It is declared sized (gcc leaves the store to
+ * the assembler as one macro) with an `.extern X, 16` hint before its first use
+ * (docs/wiki/Matching-Patterns.md) (see `save_card_request_create`).
+ */
 
 extern s32 objective_tables[];
 extern s32 current_objective_table;
@@ -141,22 +137,37 @@ s32 objective_table_select(u32 level) {
 }
 /* localdecomp:end func_0039F0C8 */
 
-typedef struct { u8 p0[0x8]; s16 h8; s16 show_kind; s32 show_arg; s16 done_kind; u8 p1[2]; s32 done_arg; u16 flags; u8 p2[0xA]; s32 (*callback)(s32); s32 callback_arg; s16 state; s16 callback_value; } ObjectiveEntry;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x8];
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ s16 show_kind;
+    /* 0x0C */ s32 show_arg;
+    /* 0x10 */ s16 done_kind;
+    /* 0x12 */ u8 p1[2];
+    /* 0x14 */ s32 done_arg;
+    /* 0x18 */ u16 flags;
+    /* 0x1A */ u8 p2[0xA];
+    /* 0x24 */ s32 (*callback)(s32);
+    /* 0x28 */ s32 callback_arg;
+    /* 0x2C */ s16 state;
+    /* 0x2E */ s16 callback_value;
+} ObjectiveEntry;
 extern ObjectiveEntry *objective_tables_0039F108[];
 extern ObjectiveEntry *current_objective_table_0039F108;
-extern s32 D_001D9FBC;
-extern u8 level_visited_flags[8];
 extern s32 objective_condition_met(s32, s32, s32);
 /* localdecomp:start func_0039F108 */
 extern void objectives_set_changed();
 __asm__(".extern D_001D9FC0_0039F108, 16");
 __asm__(".extern D_001D5570, 16");
-typedef struct { s32 f0; s32 f4; } ObjectiveTotals;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 counter;
+} ObjectiveTotals;
 extern ObjectiveTotals D_001D9FB8_0039F108;
 __asm__(".extern D_001D9FB8_0039F108, 16");
 static __inline__ u8 isEnd_0039F108(ObjectiveEntry *e) {
     s32 r = 1;
-    if (e != 0 && e->h8 != 0) r = 0;
+    if (e != 0 && e->unk_08 != 0) r = 0;
     return r;
 }
 /* from boot_elf's `vidcomic_level_flag` */
@@ -200,21 +211,20 @@ s32 objective_level_update(u32 level) {
             current_objective_table_0039F108[index].callback_value = value;
         }
     }
-    D_001D9FB8_0039F108.f4 = 0;
+    D_001D9FB8_0039F108.counter = 0;
     for (g = current_objective_table_0039F108; isEnd_0039F108(g) == 0; g++) {
-        if (g->state == 1 && !(g->flags & 2)) D_001D9FB8_0039F108.f4++;
+        if (g->state == 1 && !(g->flags & 2)) D_001D9FB8_0039F108.counter++;
     }
-    return D_001D9FB8_0039F108.f4 == 0;
+    return D_001D9FB8_0039F108.counter == 0;
 }
 /* localdecomp:end func_0039F108 */
 
 /* localdecomp:start func_0039F348 */
-typedef struct { s32 p[3]; s32 fC; } E_39A3B0;
 extern u8 item_owned_flags[8];
 __asm__(".extern D_1D5530_0039F348, 16");
 extern u8 item_owned_short[];
 extern u8 item_new[];
-extern E_39A3B0 map_saved_icon_positions[];
+extern struct MapSavedIconPositions map_saved_icon_positions[];
 extern u8 story_flags_short[];
 extern u32 movie_seen_flags[];
 extern u8 D_1BBB18[];
@@ -236,10 +246,10 @@ s32 objective_condition_met(level, kind, arg)
     case 3:
         return item_new[arg] != 0;
     case 4:
-        if (arg < 0x72) return map_saved_icon_positions[arg].fC != 0;
+        if (arg < 0x72) return map_saved_icon_positions[arg].unk_0C != 0;
         return 0;
     case 5:
-        if (arg < 0x72) return map_saved_icon_positions[arg].fC >= 2;
+        if (arg < 0x72) return map_saved_icon_positions[arg].unk_0C >= 2;
         return 0;
     case 6:
         return story_flags_short[arg] != 0;
@@ -288,7 +298,6 @@ s32 vidcomic_level_flag(s32 level) {
 /* localdecomp:end func_0039F4E8 */
 
 /* localdecomp:start func_0039F528 */
-extern u8 vidcomic_done_flags[];
 /* Returns 1 if bits 1 to 4 of the Vid-Comic flag byte are all set, that is the flags of the
    first four issues. */
 s32 vidcomic_first_four_done(void) {
@@ -306,28 +315,25 @@ void vidcomic_issue_3_test(void) {
 /* localdecomp:end func_0039F540 */
 
 /* localdecomp:start func_0039F560 */
-extern s32 vidcomic_level_flag();
 /* Returns the Vid-Comic flag of level 34. */
 s32 vidcomic_issue4_flag(void) {
     return vidcomic_level_flag(0x22);
 }
 /* localdecomp:end func_0039F560 */
 
-extern u8 vidcomic_issue_2_available[];
 /* localdecomp:start func_0039F580 */
-extern u8 vidcomic_issue_2_available_0039F580;
+extern u8 vidcomic_issue_2_available;
 __asm__(".extern D_001D5550_0039F580, 16");
 extern s32 vidcomic_issue4_flag();
 /* Returns 1 if the byte at `vidcomic_issue_2_available` is non-zero and the Vid-Comic flag of level 34 is set. */
-s32 func_0039F580(void) {
+s32 vidcomic_4_available(void) {
     s32 result = 0;
-    if (vidcomic_issue_2_available_0039F580 != 0) result = vidcomic_issue4_flag() != 0;
+    if (vidcomic_issue_2_available != 0) result = vidcomic_issue4_flag() != 0;
     return result;
 }
 /* localdecomp:end func_0039F580 */
 
 /* localdecomp:start func_0039F5B8 */
-extern s32 vidcomic_level_flag();
 /* Looks up the Vid-Comic flag of level 32 and discards the result. */
 void vidcomic_issue_2_test(void) {
     vidcomic_level_flag(0x20);
@@ -357,8 +363,6 @@ s32 listed_items_mission_met(void) {
 /* localdecomp:end func_0039F5D8 */
 
 /* localdecomp:start func_0039F678 */
-extern u8 item_owned_short[];
-extern s32 D_001D68B8[2];
 /* Returns 1 if all five items listed at D_001D68B8 are owned. */
 s32 five_listed_items_owned(void) {
     s32 i;
@@ -373,34 +377,32 @@ s32 five_listed_items_owned(void) {
 extern u8 D_001427B2[];
  
 /* Returns bit 0 of the flag byte at D_001427B2. */
-s32 func_0039F6B8(void) {
+s32 story_bit_0_test(void) {
     return D_001427B2[0] & 1;
 }
 /* localdecomp:end func_0039F6B8 */
 
 /* localdecomp:start func_0039F6C8 */
-extern u8 D_001427B2[];
  
 /* Returns bit 1 of the flag byte at D_001427B2 (as 0 or 2). */
-s32 func_0039F6C8(void) {
+s32 story_bit_1_test(void) {
     return D_001427B2[0] & 2;
 }
 /* localdecomp:end func_0039F6C8 */
 
 /* localdecomp:start func_0039F6D8 */
-typedef struct { u8 pad[0x25]; u8 f25; u8 pad2[0x0d]; u8 f33; } StoryFlagBytes;
-extern StoryFlagBytes story_flags;
+extern struct StoryFlags story_flags;
 /* Returns 1 if the bytes at offsets 0x25 and 0x33 of the flag table at `story_flags` are both
    non-zero. */
-s32 func_0039F6D8(void) {
-    return story_flags.f25 != 0 && story_flags.f33 != 0;
+s32 story_flags_25_and_33_set(void) {
+    return story_flags.unk_25 != 0 && story_flags.unk_33 != 0;
 }
 /* localdecomp:end func_0039F6D8 */
 
 /* localdecomp:start func_0039F700 */
 extern s32 D_00142C4C[];
 /* Returns 1 if bit 0x4000 of the word at D_00142C4C is set. */
-s32 func_0039F700(void) {
+s32 story_bit_14_test(void) {
     s32 bit = D_00142C4C[0] & 0x4000;
     return bit != 0;
 }
@@ -410,7 +412,7 @@ s32 func_0039F700(void) {
 extern u16 D_001A8E74[];
 extern u8 D_00142CBF[];
 /* Returns 1 if the halfword at D_001A8E74 is non-zero and the byte at D_00142CBF is zero. */
-s32 func_0039F718(void) {
+s32 item_1f_can_be_offered(void) {
     if (D_001A8E74[0] != 0) {
         return D_00142CBF[0] == 0;
     }
@@ -460,8 +462,6 @@ s32 objective_list_insert(u8 *list, s32 level, s32 index) {
 /* localdecomp:end func_0039F790 */
 
 /* localdecomp:start func_0039F918 */
-extern s32 objective_list_find(u8 *, s32, s32, s32);
-extern void copy_memory_aligned(u8 *, u8 *, s32);
 /* Removes objective index of level from an objective list and closes the gap. Returns 1 if it
    was there. */
 s32 objective_list_remove(u8 *list, s32 level, s32 index) {
@@ -477,7 +477,6 @@ s32 objective_list_remove(u8 *list, s32 level, s32 index) {
 
 /* localdecomp:start func_0039F978 */
 extern u8 story_flags_0039F978[];
-extern s32 objectives_refresh_all();
 /* Sets bit number bit in the bit array at `story_flags` + 0x40, refreshes the objectives and
    returns the bit's previous value. */
 s32 game_bit_set(s32 bit) {

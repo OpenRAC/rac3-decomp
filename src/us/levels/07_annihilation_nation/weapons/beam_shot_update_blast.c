@@ -1,9 +1,12 @@
 #include "common.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L07_003B0178 */
-extern u8 hero_us[];
+extern struct Hero hero_us;
 extern s32 sphere_hit_mobys_l07_us[];
 extern s32 ball_damage_pushed(s32, f32, s32, s32, f32, f32, s32, s32, s32);
 extern void moby_set_triggered(u8 *entity, s32 enabled);
@@ -11,44 +14,44 @@ extern void moby_set_triggered(u8 *entity, s32 enabled);
 /* Per-frame step of a growing damage field: while active, damages things in range with
  * ball_damage_pushed and flags the hero when hit, advances its phase and size, and returns 1 when
  * it has finished or is inactive, else 0. */
-s32 beam_shot_update_blast(u8 *self) {
-    u8 *st;
+s32 beam_shot_update_blast_us(struct Moby *self) {
+    struct BeamShotVars *st;
     f32 t;
     s32 n;
     s32 i;
 
-    st = *(u8 **)(self + 0x68);
-    if (st[0x24] != 0) {
-        t = *(f32 *)(st + 0x1C);
+    st = self->pvar;
+    if (st->unk_24 != 0) {
+        t = st->radius;
         if (t < 1.6f) {
             if (t < 1.0f) {
                 t = t * 0.7f;
             } else {
                 t = 0.7f;
             }
-            n = ball_damage_pushed(*(s32 *)(self + 0xB8), t, (s32)st, 1, (f32)st[0x26], 1.0f, 0, 1, 0);
+            n = ball_damage_pushed((s32)self->parent, t, (s32)st, 1, (f32)st->damage, 1.0f, 0, 1, 0);
             for (i = 0; i < n; i++) {
                 s32 e = sphere_hit_mobys_l07_us[i];
-                u8 *hero = hero_us;
-                if (e == *(s32 *)(hero + 0x25C0)) {
-                    moby_set_triggered(*(u8 **)(self + 0xB8), 1);
+                struct Hero *hero = &hero_us;
+                if (e == (s32)hero->body_moby) {
+                    moby_set_triggered((u8 *)self->parent, 1);
                 }
             }
         }
-        *(f32 *)(st + 0x20) = *(f32 *)(st + 0x20) + 0.08f;
-        if (*(f32 *)(st + 0x20) > 1.0f) {
-            *(f32 *)(st + 0x20) = *(f32 *)(st + 0x20) - 1.0f;
+        st->unk_20 = st->unk_20 + 0.08f;
+        if (st->unk_20 > 1.0f) {
+            st->unk_20 = st->unk_20 - 1.0f;
         }
-        if (!(*(f32 *)(st + 0x1C) < 1.0f)) {
-            *(f32 *)(st + 0x1C) = *(f32 *)(st + 0x1C) + 0.03f;
-            if (*(f32 *)(st + 0x1C) >= 2.0f) {
-                *(f32 *)(st + 0x1C) = 2.0f;
+        if (!(st->radius < 1.0f)) {
+            st->radius = st->radius + 0.03f;
+            if (st->radius >= 2.0f) {
+                st->radius = 2.0f;
                 return 1;
             }
         } else {
-            *(f32 *)(st + 0x1C) = *(f32 *)(st + 0x1C) + 0.05f;
-            if (*(f32 *)(st + 0x1C) >= 1.0f) {
-                *(f32 *)(st + 0x1C) = 1.0f;
+            st->radius = st->radius + 0.05f;
+            if (st->radius >= 1.0f) {
+                st->radius = 1.0f;
             }
         }
         return 0;

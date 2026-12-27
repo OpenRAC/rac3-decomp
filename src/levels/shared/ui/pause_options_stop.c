@@ -3,38 +3,8 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_options_stop.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    s32 pad[3];
-    s32 val;
-} MusicVolumeSettings;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6EC0 - 0x4958];
-    u8 fX[1];
-} PauseImageToc;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} E_002EB338;
-typedef struct {
-    s32 w0;
-    u8 b4;
-    u8 pad5[3];
-    void (*fn)(void);
-    s32 wC;
-} PauseMenuRow;
-typedef struct {
-    u8 pad0[0x1C4];
-    s32 w1C4;
-} MenuPadButtons;
 
 /* localdecomp:start func_L01_00491A30 */
 extern s32 pause_options_selected_row[2];

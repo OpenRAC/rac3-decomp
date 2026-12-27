@@ -2,11 +2,11 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_VEHICLES_SHIP_MOBY_DRAW_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_VEHICLES_SHIP_MOBY_DRAW_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef ship_screen_frame_count
 #define ship_screen_frame_count D_001DA338_003C08A8
 #undef ship_screen_end_flags
 #define ship_screen_end_flags D_001DA344_003C08A8
+#undef str_copy_n
+#define str_copy_n func_11BB58
 
 #endif

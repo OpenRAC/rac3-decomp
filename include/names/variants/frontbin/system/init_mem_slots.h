@@ -4,34 +4,28 @@
 
 #undef disc_toc_00398BB8
 #define disc_toc_00398BB8 D_00160C40_00398BB8
-#undef front_level_archive
-#define front_level_archive D_001D4B50_00398E50
 #undef armor_buffer_f
 #define armor_buffer_f D_001D4B64_f
-#undef armor_texture_count_f
-#define armor_texture_count_f D_001D4B68_f
-#undef armor_texture_tex0_f
-#define armor_texture_tex0_f D_001D4B70_f
-#undef exec_program_path_f
-#define exec_program_path_f D_001D5EE8_f
-#undef exec_boot_option_f
-#define exec_boot_option_f D_001D5F00_f
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef exec_argv_f
-#define exec_argv_f D_001D9F48_f
-#undef memory_regions_00397EA8
-#define memory_regions_00397EA8 D_00227580_00397EA8
+#undef armor_texture_count
+#define armor_texture_count D_001D4B68_f
+#undef armor_texture_tex0
+#define armor_texture_tex0 D_001D4B70_f
+#undef exec_program_path
+#define exec_program_path D_001D5EE8_f
+#undef exec_boot_option
+#define exec_boot_option D_001D5F00_f
+#undef exec_argv
+#define exec_argv D_001D9F48_f
+#undef memory_regions
+#define memory_regions D_00227580_00397EA8
 #undef preset_texture_table_f
 #define preset_texture_table_f D_0022CAD0_f
-#undef moby_class_table_f
-#define moby_class_table_f D_002DA740_f
-#undef moby_class_texture_remaps_f
-#define moby_class_texture_remaps_f D_002DE3B0_f
-#undef armor_patch_blocks_f
-#define armor_patch_blocks_f D_00337480_f
-#undef disc_toc_short
-#define disc_toc_short D_160C40
+#undef moby_class_table
+#define moby_class_table D_002DA740_f
+#undef moby_class_texture_remaps
+#define moby_class_texture_remaps D_002DE3B0_f
+#undef armor_patch_blocks
+#define armor_patch_blocks D_00337480_f
 #undef disc_toc_00398808
 #define disc_toc_00398808 D_160C40_00398808
 #undef disc_toc_00398C80
@@ -40,16 +34,16 @@
 #define front_vram_layout_00398808 D_1A1ED0_00398808
 #undef front_vram_layout_00398C80
 #define front_vram_layout_00398C80 D_1A1ED0_00398C80
-#undef armor_texture_tex0_short
-#define armor_texture_tex0_short D_1D4B70
 #undef skin_get_ff
 #define skin_get_ff func_00381CB0_ff
 #undef fill_words_f
 #define fill_words_f func_0038CB78_f
-#undef copy_qwords_f
-#define copy_qwords_f func_0038CD28_f
-#undef shutdown_and_exec_f
-#define shutdown_and_exec_f func_00397CC0_f
+#undef copy_qwords
+#define copy_qwords func_0038CD28_f
+#undef shutdown_and_exec
+#define shutdown_and_exec func_00397CC0_f
+#undef iop_heap_query_both_00397DF8
+#define iop_heap_query_both_00397DF8 func_00397DD0_00397DF8
 #undef armor_relocate
 #define armor_relocate func_00399928_f
 #undef flush_cache_syscall_short
@@ -65,8 +59,6 @@
 #undef sceGsExecLoadImage_short
 #define sceGsExecLoadImage_short func_12CCC8
 #undef encode_boot_options
-#define encode_boot_options func_13B0C8
-#undef encode_boot_options_f
-#define encode_boot_options_f func_13B0C8_f
+#define encode_boot_options func_13B0C8_f
 
 #endif

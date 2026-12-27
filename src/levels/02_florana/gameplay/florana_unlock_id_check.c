@@ -3,11 +3,11 @@
 #include "names/levels/data_02.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L02_003F2870 */
-typedef struct { int id; int flag_index; } UnlockIdRequirement;
 extern int challenge_mode_active(int, int);
-extern UnlockIdRequirement unlock_id_requirements[];
+extern struct UnlockIdRequirements unlock_id_requirements[];
 extern unsigned char tyhrranosis_boss_defeated_flag[];
 extern unsigned char level_visited[] __attribute__((section(".sdata")));
 
@@ -21,7 +21,7 @@ int florana_unlock_id_check(int id, int extra_flag) {
     if (id == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
     for (i = 0; unlock_id_requirements[i].id != 0; i++) {
         if (id == unlock_id_requirements[i].id) {
-            if (unlock_id_requirements[i].flag_index == extra_flag || level_visited[unlock_id_requirements[i].flag_index] != 0) return 1;
+            if (unlock_id_requirements[i].required == extra_flag || level_visited[unlock_id_requirements[i].required] != 0) return 1;
             return 0;
         }
     }

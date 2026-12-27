@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_39_MULTIPLAYER_MENU_SSL_SSL_READ_CLOCK_H
 #define UYA_NAMES_VARIANTS_LEVELS_39_MULTIPLAYER_MENU_SSL_SSL_READ_CLOCK_H
 
-#undef mp_memcmp
-#define mp_memcmp func_11D2EC
 #undef sce_cd_read_clock
 #define sce_cd_read_clock func_139328
 

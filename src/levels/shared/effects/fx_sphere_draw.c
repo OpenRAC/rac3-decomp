@@ -4,17 +4,19 @@
 #include "names/levels/level_12.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/vector.h"
 
 /* localdecomp:start func_L12_0040DEE0 */
-typedef struct { f32 x, y, z; } SphereStripPoint;
-typedef struct { f32 a, b; } SphereStripUv;
+typedef struct {
+    /* 0x00 */ f32 a, b;
+} SphereStripUv;
 __asm__(".extern D_001D6500, 4");
 __asm__(".extern D_001D64D0, 4");
 extern f32 sphere_ring_unit_y;
 extern f32 sphere_ring_unit_x;
 extern s32 D_L12_001DBBA0;
 extern vu0_v4 view_camera_position;
-extern SphereStripPoint sphere_strip_points_rilgar[];
+extern Vec3f sphere_strip_points_rilgar[];
 extern s32 sphere_strip_colours_rilgar[];
 extern SphereStripUv sphere_strip_uvs_rilgar[];
 extern void matrix_cofactor(void *, void *);

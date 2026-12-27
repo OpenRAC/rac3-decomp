@@ -1,25 +1,26 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_006A04F8 */
-/* mp_match_rules_load: (screen, mode, minutes, killLimit, nodes, captures, style, weapons,
- * ruleFour, ruleTwo, ruleThree, ruleSix, teams) Store the rule values and borrow the weapon
- * flags for display. */
-void mp_match_rules_load(u8 *screen, s32 mode, s32 minutes, s32 killLimit, u8 nodes, s32 captures, s32 style, s32 weapons, u8 ruleFour, u8 ruleTwo, u8 ruleThree, u8 ruleSix, u8 teams)
+/* Store the rule values and borrow the weapon flags for display. */
+void mp_match_rules_load(struct MpScreen *screen, s32 mode, s32 minutes, s32 killLimit, u8 nodes, s32 captures, s32 style, s32 weapons, u8 chargeBoots, u8 spawnWithWeapons, u8 baseDefenses, u8 unlimitedAmmo, u8 teams)
 {
-    *(u8 *)(screen + 0x2C4) = teams;
-    *(s32 *)(screen + 0x2A8) = minutes;
-    *(s32 *)(screen + 0x2AC) = weapons;
-    *(s32 *)(screen + 0x2B0) = mode;
-    *(u8 *)(screen + 0x2B4) = nodes;
-    *(s32 *)(screen + 0x2B8) = killLimit;
-    *(s32 *)(screen + 0x2BC) = captures;
-    *(s32 *)(screen + 0x2C0) = style;
-    *(u8 *)(screen + 0x2C7) = ruleFour;
-    *(u8 *)(screen + 0x2C5) = ruleTwo;
-    *(u8 *)(screen + 0x2C6) = ruleThree;
-    *(u8 *)(screen + 0x2C8) = ruleSix;
+    screen->teams = teams;
+    screen->minutes = minutes;
+    screen->weapons = weapons;
+    screen->mode = mode;
+    screen->nodes = nodes;
+    screen->kill_limit = killLimit;
+    screen->captures = captures;
+    screen->style = style;
+    screen->rule_four = chargeBoots;
+    screen->rule_two = spawnWithWeapons;
+    screen->rule_three = baseDefenses;
+    screen->rule_six = unlimitedAmmo;
 }
 /* localdecomp:end func_L39_006A04F8 */
 
@@ -32,35 +33,29 @@ typedef struct MatchRulesHeaderData {
     u8 payload[0x11];
 } MatchRulesHeaderData;
 
-typedef struct MatchRulesNetworkData {
-    s32 network;
-    s32 connection;
-    u8 pad8[0x160];
-    u8 isHost;
-    u8 pad169[0x4DB];
-    s32 destinations[8];
-} MatchRulesNetworkData;
 
-extern MatchRulesNetworkData mp_network_state;
-extern s32 mp_match_settings_ptr;
+extern struct MpNetworkState mp_network_state;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
 extern s32 mp_slot_update_channel;
 __asm__(".extern D_L39_00240640, 16");
 extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 
-/* mp_match_rules_send_slot_notices: As host, send the seven pending slot notifications on
- * channel 17. Mark each sent destination free with -1. */
+/*
+ * As host, send the seven pending slot notifications on channel 17. Mark each sent destination
+ * free with -1.
+ */
 void mp_match_rules_send_slot_notices(void) {
     MatchRulesHeaderData update;
     s32 i;
 
     if (mp_match_settings_ptr != 0) {
-        if (mp_network_state.isHost != 0) {
+        if (mp_network_state.host != 0) {
             for (i = 0; i < 7; i++) {
-                s32 *destination = &mp_network_state.destinations[i];
+                s32 *destination = &((s32 *)&mp_network_state.request_clients[1])[i];
 
                 if (*destination != -1) {
-                    update.state = *(u8 *)(destination + 8);
+                    update.state = *(u8 *)&destination[8];
                     update.header = 0;
                     update.flags = 0;
                     update.localIndex = 0;

@@ -5,13 +5,6 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/guise_talk_gui_create.h"
 
-typedef struct {
-    u8 p0[4];
-    s32 n[16];
-    s32 b[16];
-    s32 a[16];
-    u8 p1[0x188 - 0xC4];
-} Rec188;
 
 /* localdecomp:start func_L22_003B7380 */
 extern s32 guise_talk_panel_color;
@@ -42,7 +35,7 @@ __asm__(".extern D_L22_001DE514, 4");
 __asm__(".extern D_L22_001DE4A0, 4");
 __asm__(".extern D_L22_001DE4A4, 4");
 __asm__(".extern D_L22_001DE4FC, 4");
-extern void func_L01_004D8BB0_003B7380(s32);
+extern void moby_empty_update_17(s32);
 extern s32 gui_container_create(s32);
 extern s32 gui_container_add(s32, s32);
 extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
@@ -51,7 +44,7 @@ extern s32 gui_element_set_colour(s32, s32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_sprite(s32, s32);
-extern s32 func_L01_00516B90(s32, s32, s32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
 extern s32 colour_lerp(s32, s32, f32);
 extern s32 gui_slot_assign(s32, s32);
 
@@ -61,7 +54,7 @@ extern s32 gui_slot_assign(s32, s32);
 void guise_talk_gui_create(void) {
     s32 i;
 
-    func_L01_004D8BB0_003B7380(0);
+    moby_empty_update_17(0);
     gui_container_create(0x120094);
     gui_container_create(0x120093);
     gui_container_add(0x120094, 0x120093);
@@ -94,28 +87,28 @@ void guise_talk_gui_create(void) {
     gui_element_set_size(0x12008B, guise_talk_end_marker_width, guise_talk_end_marker_width * guise_talk_sprite_aspect);
     gui_element_set_position(0x12008B, guise_talk_left_marker_x, guise_talk_end_marker_y);
     gui_element_set_sprite(0x12008B, 0xED43);
-    func_L01_00516B90(0x12008B, 3, 3);
+    gui_element_set_flags_level(0x12008B, 3, 3);
     gui_container_add(0x120093, 0x12008B);
     gui_create_sprite(0x12008C);
     gui_element_set_colour(0x12008C, 0x8066CCFF);
     gui_element_set_size(0x12008C, -guise_talk_end_marker_width, guise_talk_end_marker_width * guise_talk_sprite_aspect);
     gui_element_set_position(0x12008C, guise_talk_right_marker_x, guise_talk_end_marker_y);
     gui_element_set_sprite(0x12008C, 0xED43);
-    func_L01_00516B90(0x12008C, 3, 3);
+    gui_element_set_flags_level(0x12008C, 3, 3);
     gui_container_add(0x120093, 0x12008C);
     gui_create_sprite(0x12008D);
     gui_element_set_colour(0x12008D, colour_lerp(0x8066CCFF, 0x80008000, 0.75f));
     gui_element_set_size(0x12008D, guise_talk_center_marker_width, guise_talk_center_marker_width * guise_talk_sprite_aspect);
     gui_element_set_position(0x12008D, guise_talk_center_marker_x, guise_talk_center_marker_y);
     gui_element_set_sprite(0x12008D, 0xED44);
-    func_L01_00516B90(0x12008D, 3, 3);
+    gui_element_set_flags_level(0x12008D, 3, 3);
     gui_container_add(0x120093, 0x12008D);
     gui_create_sprite(0x12008E);
     gui_element_set_colour(0x12008E, colour_lerp(0x8066CCFF, 0x80000080, 0.75f));
     gui_element_set_size(0x12008E, guise_talk_center_marker_width, guise_talk_center_marker_width * guise_talk_sprite_aspect);
     gui_element_set_position(0x12008E, guise_talk_center_marker_x, guise_talk_center_marker_y);
     gui_element_set_sprite(0x12008E, 0xED45);
-    func_L01_00516B90(0x12008E, 3, 3);
+    gui_element_set_flags_level(0x12008E, 3, 3);
     gui_container_add(0x120093, 0x12008E);
     for (i = 0; i < 16; i++) {
         gui_create_sprite(i + 0x120044);
@@ -220,10 +213,7 @@ void text_wrap_to_buffer(s32 text) {
 extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 colour_lerp_003B7C20(s32, s32, f32);
 extern f32 fast_sin(f32);
-extern s32 gui_element_set_sprite(s32, s32);
-extern s32 gui_element_set_colour(s32, s32);
 extern s32 gui_element_set_rotation(s32, f32);
-extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_model_set_frame(s32, f32);
 extern s32 level_frame_count;
 __asm__(".extern D_L22_001DF8C0, 16");

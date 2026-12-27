@@ -3,12 +3,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_screen_start_mp.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_005E6388 */
-typedef struct MpPauseElement {
-    s32 id;
-    u8 pad4[0x2C];
-} MpPauseElement;
 
 extern MpPauseElement pause_screen_mp_elements[];
 extern s32 D_L39_00243B74[2];
@@ -76,8 +73,8 @@ void pause_screen_start_mp(void) {
     element = pause_screen_mp_elements;
     gui_table_create_pause(element);
     gui_slot_assign(0x11, 0x1C0000);
-    for (; element->id != 0; element++) {
-        gui_element_set_flags(element->id, 0x2000, 1);
+    for (; element->element_id != 0; element++) {
+        gui_element_set_flags(element->element_id, 0x2000, 1);
     }
     mp_pause_list_setup();
     mp_option_rows_refresh();

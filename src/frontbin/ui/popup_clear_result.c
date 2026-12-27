@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/popup_clear_result.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 popup_update_input(void);
 extern s32 popup_get_result(void);
 extern s32 popup_open();
@@ -25,7 +20,6 @@ void popup_clear_result(void) {
 /* localdecomp:end func_003B96C8 */
 
 /* localdecomp:start func_003B96D0 */
-extern s32 popup_result;
 /* Returns the popup's result: 0 none yet, 1 confirmed, 2 canceled. */
 s32 popup_get_result(void) {
     return popup_result;
@@ -80,8 +74,6 @@ s32 popup_open(s32 kind, s32 left_label, s32 right_label, s32 body, s32 flag) {
 extern s32 popup_left_edge;
 extern s32 popup_right_edge;
 /* localdecomp:start func_003B97A0 */
-extern s32 popup_left_edge;
-extern s32 popup_right_edge;
 /* Sets the popup box's left and right edges. */
 void popup_set_extent(s32 left, s32 right) { popup_left_edge = left; popup_right_edge = right; }
 /* localdecomp:end func_003B97A0 */
@@ -89,13 +81,10 @@ void popup_set_extent(s32 left, s32 right) { popup_left_edge = left; popup_right
 /* localdecomp:start func_003B97B0 */
 extern void front_end_idle_reset(void);
 extern void level_sound_play(s32, s32, s32);
-extern s32 popup_closed;
-extern s32 popup_kind;
 extern void * pad_player;
 extern void *pad_player_003B97B0[];
-extern s32 popup_confirm_buttons;
-extern s32 popup_result;
-extern s32 popup_cancel_buttons;
+
+
 /* Per-frame input of the open popup: the confirm or cancel button stores the result, closes the
    popup and plays a sound. Returns 0 if no popup was open. */
 s32 popup_update_input(void) {
@@ -109,7 +98,7 @@ s32 popup_update_input(void) {
     kind = popup_kind;
     switch (kind) {
     case 0:
-        pressed = *(s32 *)((u8 *)pad_player + 0x1C4);
+        pressed = ((PadPlayerData *)pad_player)->pressed;
         if (pressed & popup_confirm_buttons) {
             popup_result = 1;
             popup_closed = 1;
@@ -121,7 +110,7 @@ s32 popup_update_input(void) {
         }
         break;
     case 1:
-        if (*(s32 *)((u8 *)pad_player_003B97B0[0] + 0x1C4) & popup_confirm_buttons) {
+        if (((PadPlayerData *)pad_player_003B97B0[0])->pressed & popup_confirm_buttons) {
             popup_result = kind;
             level_sound_play(0x12, 0, 0);
             popup_closed = kind;
@@ -133,8 +122,6 @@ s32 popup_update_input(void) {
 /* localdecomp:end func_003B97B0 */
 
 /* localdecomp:start func_003B9890 */
-extern s32 popup_result;
-extern s32 popup_closed;
 /* Closes any popup and clears its result. */
 void popup_reset(void) {
     popup_result = 0;

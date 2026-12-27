@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/save_types.h"
 
 /* NTSC-U save slot display passes the first two record bytes in the opposite order. */
 extern s32 gui_sprite_set_sprite_by_id(s32, s32);
@@ -19,23 +20,16 @@ extern char save_slot_empty_bolts_us[];
 extern char save_slot_date_format_us[];
 extern char save_slot_bolts_format_us[];
 extern char save_slot_counter_format_us[];
-typedef struct { s32 f0; s32 f4; } SaveLevelTextIds;
+typedef struct {
+    /* 0x00 */ s32 message;
+    /* 0x04 */ s32 message2;
+} SaveLevelTextIds;
 extern SaveLevelTextIds D_U_0037BAA8_003B7390[];
-typedef struct {
-    s32 state;
-    s32 score;
-    s32 count;
-    s32 time;
-    u8 pad10[5];
-    u8 b[3];
-    u8 pad18[4];
-} SaveSlotSummary;
-typedef struct {
-    u8 pad0[0x30];
-    SaveSlotSummary slots[4];
-} SaveSlotSummaryBlock;
-extern SaveSlotSummaryBlock D_00142430_003B7390;
+extern SaveSlotListRecord D_00142430_003B7390;
 
+/* Refreshes the text and picture of all four save slots: location name, date, play time as hours
+   and minutes (capped at 99:59), bolts (capped at 9999999) and the counter (capped at 99). A slot
+   whose level is 0 or less shows as empty. */
 void save_screen_refresh_slots_us(void) {
     s32 t, r;
     s32 i;
@@ -63,15 +57,15 @@ void save_screen_refresh_slots_us(void) {
                 state == 9 || state == 29 || state == 5 || state == 13 || state == 23 ||
                 state == 10 || state == 18 || state == 14) {
                 if (state > 0) {
-                    message = D_U_0037BAA8_003B7390[state % 60].f4;
+                    message = D_U_0037BAA8_003B7390[state % 60].message2;
                 } else {
-                    message = D_U_0037BAA8_003B7390[1].f4;
+                    message = D_U_0037BAA8_003B7390[1].message2;
                 }
             } else {
                 if (state > 0) {
-                    message = D_U_0037BAA8_003B7390[state % 60].f0;
+                    message = D_U_0037BAA8_003B7390[state % 60].message;
                 } else {
-                    message = D_U_0037BAA8_003B7390[1].f0;
+                    message = D_U_0037BAA8_003B7390[1].message;
                 }
             }
             text = text_get(message);

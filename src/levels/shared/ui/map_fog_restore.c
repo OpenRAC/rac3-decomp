@@ -110,7 +110,6 @@ void map_fog_unpack_rle(s32 out_mask, u8 *packed, s32 spans_ptr) {
 /* localdecomp:end func_L01_00430AF8 */
 
 /* localdecomp:start func_L01_00430D28 */
-extern void copy_qwords(u8 *, u32 *, s32);
 
 /* Expands a 2048-byte, 128x128 one-bit exploration save into the 512x512 fog mask, each saved
    bit becoming a 4x4 block. */

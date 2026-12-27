@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_gs_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -10,8 +11,10 @@ extern s32 sce_close(s32);
 extern s32 func_00118F88(void *);
 extern u8 mp_gs_version_path[];
 
-/* gs_check_rom_date: Read the version string and test whether its trailing date is later than
- * 20010608. Return one if later, zero otherwise or -1 if open failed. */
+/*
+ * Read the version string and test whether its trailing date is later than 20010608. Return one if
+ * later, zero otherwise or -1 if open failed.
+ */
 s32 gs_check_rom_date(void) {
     s8 version[0x100];
     s8 *cursor;
@@ -45,29 +48,14 @@ ASM_FUNC("asm/mp_core/handwritten", func_00139628);
 
 /* localdecomp:start sce_gs_set_def_disp_env */
 extern int func_00128BF0();
-typedef struct {
-    s16 interlace;
-    s16 outputMode;
-    s16 frameMode;
-    u16 version;
-    int vsyncCallback;
-    int handlerId;
-} GsParameters;
 GsParameters *gs_parameters_00139638(void);
 
-/* libgraph sceGsSetDefDispEnv (graph003.o), as rac1-decomp and rac2-decomp have it */
-typedef struct {
-    u64 pmode;
-    u64 smode2;
-    u64 dispfb;
-    u64 display;
-    u64 backgroundColor;
-} GsDisplayEnv;
 extern char mp_gs_display_mode_error[];
 
-/* sce_gs_set_def_disp_env: Build the default display registers for a width by height
- * framebuffer in format. Apply x and y offsets and the timing corrections for the current
- * output mode. */
+/*
+ * Build the default display registers for a width by height framebuffer in format. Apply x and y
+ * offsets and the timing corrections for the current output mode.
+ */
 void sce_gs_set_def_disp_env(GsDisplayEnv *display, s16 format, s16 width, s16 height, s16 x, s16 y) {
     extern s32 gs_check_rom_date(void);
     extern void func_00139628(s32, s32 *, s32 *, s32 *, s32 *);

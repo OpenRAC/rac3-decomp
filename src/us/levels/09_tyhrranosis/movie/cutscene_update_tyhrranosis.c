@@ -1,69 +1,22 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
+#include "structs/movie_types.h"
+#include "structs/cutscene.h"
+#include "structs/globals_camera.h"
 
-/* NTSC-U counterpart of func_L09_0043D900 (src/levels/09_tyhrranosis/L09_0043D900.c) */
 /* localdecomp:start func_L09_0043A918 */
 #include "vu0.h"
 /* Tyhrranosis controller update: the moby list pass, then the scripted states of the `playing_scene_record_us` controller. Each
  * group of state tests reads the controller through its own pointer (retail rebuilds the base per group), and the
  * st 2 test's dead else (o1 = 0) ends cse's path there so the 0x84 group rebuilds it too. */
 
-typedef struct CutsceneMoby {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 pad20[4];
-    struct CutsceneMoby *p24;
-    u8 pad28[0xC];
-    u16 f34;
-    u8 pad36[0xE];
-    u16 f44;
-    u8 pad46[0x1D];
-    u8 b63;
-    u8 pad64[4];
-    u8 *f68;
-    u8 pad6C[0x2C];
-    s32 f98;
-    u8 pad9C[0xE];
-    s16 oclass;
-    u8 padAC[8];
-    s16 hB4;
-} CutsceneMoby;
 
-typedef struct PlayingScene {
-    u8 pad0[0x30];
-    s32 st;
-    s32 t;
-    u8 pad38[0xC];
-    s16 n;
-    u8 pad46[0x15A];
-    CutsceneMoby *mobys[8];
-} PlayingScene;
 
-typedef struct SparkParams {
-    s16 a;
-    s16 b;
-    f32 c;
-    f32 d;
-    f32 e;
-    f32 f;
-    s32 col1;
-    s32 col2;
-    s32 count;
-} SparkParams;
-
-typedef struct SceneCameraShake {
-    u8 pad0[0x2C];
-    s32 f2C;
-    u8 pad30[0x10];
-    f32 f40;
-    u8 pad44[4];
-    s32 f48;
-} SceneCameraShake;
-
-extern PlayingScene playing_scene_record_us;
-extern CutsceneMoby *D_L09_00239C70[];
-extern SceneCameraShake camera_transform_tyhrranosis_us;
+extern CutscenePlayback playing_scene_record_us;
+extern CutsceneUpdateTyhrranosisCutsceneMoby *D_L09_00239C70[];
+extern struct CameraTransform camera_transform_tyhrranosis_us;
 extern s32 level_current_us;
 extern vu0_v4 tyhrranosis_puff_positions_us[6];
 extern vu0_v4 tyhrranosis_puff_velocities_us[6];
@@ -83,58 +36,61 @@ extern f32 tyhrranosis_puff_size_first_us;
 extern f32 tyhrranosis_puff_spread_us;
 
 extern s32 cutscene_joint_scale_by_class(void);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E1D8(s32);
-extern s32 func_0037E208(s32, s32);
-extern void func_003BF6A8(void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003888C8(void *, void *, void *);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_below_us(s32);
+extern s32 rand_int_us(s32, s32);
+extern void vec_jitter_us(void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern void moby_frame_rotation_matrix(void *, void *);
 extern u8 * particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void glow_shot_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32);
 extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_003A04A0(void *, s32);
+extern void update_ship_moby_us(void *, s32);
 extern void draw_callback_add(void *, void *);
 extern void draw_callback2_add(void *, void *);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 extern void moby_sounds_stop(void *, s32);
-extern CutsceneMoby *moby_find_class(s32);
+extern CutsceneUpdateTyhrranosisCutsceneMoby *moby_find_class(s32);
 extern void moby_joint_smoke_emit(void *, s32);
-extern void spawn_splash_burst(void *);
+extern void spawn_splash_burst_us(void *);
 extern void spawn_random_gas_cloud(void *);
 extern void func_003A26D0(void);
 extern void moby_joint2_glow_draw(void);
 
-void cutscene_update_tyhrranosis(void) {
+/* Per-frame update of Tyhrranosis cutscenes: sets up color pulses and draw callbacks for the
+   scene's mobys by class, then runs the timed effects (smoke, shots, fire, gas clouds) of the
+   current scene and frame. */
+void cutscene_update_tyhrranosis_us(void) {
     cutscene_joint_scale_by_class();
     {
-        CutsceneMoby *m;
+        CutsceneUpdateTyhrranosisCutsceneMoby *m;
         s32 j;
-        for (j = 0; j < playing_scene_record_us.n; j++) {
-            m = playing_scene_record_us.mobys[j];
+        for (j = 0; j < playing_scene_record_us.actor_count; j++) {
+            m = playing_scene_record_us.actors[j];
             if (m != 0 && m->oclass == 0xE29) {
-                m->f34 |= 0x800;
+                m->unk_34 |= 0x800;
             }
             if (m->oclass == 0xD54) {
-                m->b63 = 0;
+                m->unk_63 = 0;
                 {
                 s32 q;
                 for (q = 0; D_L09_00239C70[q] != 0; q++) {
-                    if (D_L09_00239C70[q]->b63 != 0) {
-                        D_L09_00239C70[q]->b63 = 1;
+                    if (D_L09_00239C70[q]->unk_63 != 0) {
+                        D_L09_00239C70[q]->unk_63 = 1;
                     }
                 }
                 }
-                func_003A04A0(m, 0);
+                update_ship_moby_us(m, 0);
                 draw_callback_add(func_003A26D0, m);
             }
             if (m == 0) {
                 continue;
             }
             if (m->oclass == 0xFA0) {
-                if (m->f68 != 0) {
-                    moby_colour_pulse(m, m->f68 + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                if (m->unk_68 != 0) {
+                    moby_colour_pulse(m, m->unk_68 + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
                 }
             } else if (m->oclass == 0x1DEE || m->oclass == 0x19BC) {
                 moby_colour_pulse(m, &tyhrranosis_pulse_phase_class_1dee_us, 0x80505080, 0x80404038, 0.031997703f);
@@ -151,152 +107,153 @@ void cutscene_update_tyhrranosis(void) {
         return;
     }
     {
-    PlayingScene *c = &playing_scene_record_us;
-    CutsceneMoby *o1;
-    CutsceneMoby *o2;
-    CutsceneMoby *o3;
-    CutsceneMoby *o4;
-    CutsceneMoby *o5;
-    CutsceneMoby *o6;
-    CutsceneMoby *o7;
-    CutsceneMoby *o8;
-    if (c->st == 0) {
-        SparkParams fx;
+    CutscenePlayback *c = &playing_scene_record_us;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o1;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o2;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o3;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o4;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o5;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o6;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o7;
+    CutsceneUpdateTyhrranosisCutsceneMoby *o8;
+    if (c->slot == 0) {
+        CutsceneUpdateTyhrranosisSparkParams fx;
         vu0_v4 v20, v30, v40, v50;
         s32 i0;
         s32 k0;
-        if (c->t >= 0) {
-            o1 = c->mobys[3];
+        if (c->frame >= 0) {
+            o1 = c->actors[3];
             if (o1 != 0) {
                 moby_joint_smoke_emit(o1, 0);
                 moby_joint_smoke_emit(o1, 1);
             }
         }
         {
-        PlayingScene *c2 = &playing_scene_record_us;
-        if (c2->t == 0x15E) {
-            f32 r = func_0037E250(0.1f, 0.2f);
-            camera_transform_tyhrranosis_us.f40 = r;
-            camera_transform_tyhrranosis_us.f48 = 0x3C;
-            camera_transform_tyhrranosis_us.f2C = 0;
+        CutscenePlayback *c2 = &playing_scene_record_us;
+        if (c2->frame == 0x15E) {
+            f32 r = rand_range_us(0.1f, 0.2f);
+            camera_transform_tyhrranosis_us.unk_40 = r;
+            camera_transform_tyhrranosis_us.unk_48 = 0x3C;
+            camera_transform_tyhrranosis_us.timer_2C = 0;
         }
-        if ((u32)(c2->t - 0x15E) < 0x3D) {
-            o2 = c2->mobys[5];
+        if ((u32)(c2->frame - 0x15E) < 0x3D) {
+            o2 = c2->actors[5];
             fx.col1 = 0xC0507080;
             fx.col2 = 0x253040;
             fx.a = 0x78;
             fx.b = 0x3C;
             fx.count = 5;
-            fx.c = 150.0f;
-            fx.d = 130.0f;
-            fx.e = 0.008333334f;
+            fx.size_growth = 150.0f;
+            fx.base_size = 130.0f;
+            fx.range = 0.008333334f;
             moby_frame_rotation_matrix(o2, &v50);
-            *(vu0_q *)&v40 = *(vu0_q *)&o2->pos;
+            v40 = o2->pos;
             for (i0 = 0; i0 < fx.count; i0++) {
                 vu0_v4 *p20 = &v20;
                 vu0_v4 *p30 = &v30;
-                v30.x = func_0037E250(-2.3f, 2.3f);
-                v30.y = func_0037E250(-2.3f, 2.3f);
+                v30.x = rand_range_us(-2.3f, 2.3f);
+                v30.y = rand_range_us(-2.3f, 2.3f);
                 v30.z = 0.0f;
                 vec_add_ab(&v30, &v40, &v30);
-                func_003886E8(p20, &v50, 0.083333336f);
-                func_003BF6A8(p20, fx.e);
-                k0 = func_0037E1D8(fx.b);
-                particle_spawn_smoke_puff(p30, p20, fx.col1, fx.col2, fx.a + k0, (s32)fx.d, (s32)fx.c, 0);
+                vec_scale_us(p20, &v50, 0.083333336f);
+                vec_jitter_us(p20, fx.range);
+                k0 = rand_below_us(fx.b);
+                particle_spawn_smoke_puff(p30, p20, fx.col1, fx.col2, fx.a + k0, (s32)fx.base_size, (s32)fx.size_growth, 0);
             }
         }
         }
-    } else if (c->st == 1) {
-        if (c->t >= 0) {
-            o3 = c->mobys[3];
+    } else if (c->slot == 1) {
+        if (c->frame >= 0) {
+            o3 = c->actors[3];
             if (o3 != 0) {
                 moby_joint_smoke_emit(o3, 0);
                 moby_joint_smoke_emit(o3, 1);
             }
         }
         {
-        PlayingScene *c2 = &playing_scene_record_us;
-        if (c2->t == 1) {
+        CutscenePlayback *c2 = &playing_scene_record_us;
+        if (c2->frame == 1) {
             o4 = moby_find_class(0x1A46);
             if (o4 != 0) {
-                o4->f34 &= 0xFFBE;
-                o4->f34 |= o4->p24->f44 & 0x1000;
-                o4->f98 = *(s32 *)((u8 *)o4->p24 + 0x10);
+                o4->unk_34 &= 0xFFBE;
+                o4->unk_34 |= o4->unk_24->unk_44 & 0x1000;
+                o4->unk_98 = *(s32 *)&o4->unk_24->pos.x;
             }
             o5 = moby_find_class(0x1A42);
             if (o5 != 0) {
-                o5->f34 &= 0xFFBE;
-                o5->f34 |= o5->p24->f44 & 0x1000;
-                o5->f98 = *(s32 *)((u8 *)o5->p24 + 0x10);
+                o5->unk_34 &= 0xFFBE;
+                o5->unk_34 |= o5->unk_24->unk_44 & 0x1000;
+                o5->unk_98 = *(s32 *)&o5->unk_24->pos.x;
             }
         }
         }
         {
-        PlayingScene *c3 = &playing_scene_record_us;
-        s32 t = c3->t;
+        CutscenePlayback *c3 = &playing_scene_record_us;
+        s32 t = c3->frame;
         if ((u32)(t - 0xDC) < 0x1F && t % 5 == 0) {
-            CutsceneMoby *a = c3->mobys[4];
-            CutsceneMoby *b = moby_find_class(0x1A46);
+            CutsceneUpdateTyhrranosisCutsceneMoby *a = c3->actors[4];
+            CutsceneUpdateTyhrranosisCutsceneMoby *b = moby_find_class(0x1A46);
             vu0_v4 v0, v10, v20, v30, v40, v50, d, v70;
             if (a != 0 && b != 0) {
                 moby_frame_rotation_matrix(a, &v30);
-                func_003888C8(&v20, &tyhrranosis_shot_offset_us, &v30);
+                vec_rotate_by_matrix_us(&v20, &tyhrranosis_shot_offset_us, &v30);
                 vec_add_ab(&v0, &v20, &a->pos);
                 vec_sub_ba(&v10, &b->pos, &a->pos);
-                func_00388830(&v10, &v10, 3.6666667f);
-                func_003BF6A8(&v10, 0.033333335f);
+                vec_set_length_us(&v10, &v10, 3.6666667f);
+                vec_jitter_us(&v10, 0.033333335f);
                 glow_shot_spawn(0, &v0, &v10, 1, 0x50, 3, 1.0f, 3.0f, 0.0f);
-                if (c3->t == 0xDC) {
+                if (c3->frame == 0xDC) {
                     s32 kb;
                     vec_sub_ba(&d, &a->pos, &b->pos);
                     for (kb = 0; kb < 6; kb++) {
-                        *(vu0_q *)&tyhrranosis_puff_positions_us[kb] = *(vu0_q *)&b->pos;
-                        *(vu0_q *)&tyhrranosis_puff_velocities_us[kb] = *(vu0_q *)&d;
-                        func_00388830(&tyhrranosis_puff_velocities_us[kb], &tyhrranosis_puff_velocities_us[kb], 1.6f);
-                        func_003BF6A8(&tyhrranosis_puff_velocities_us[kb], 0.8f);
+                        tyhrranosis_puff_positions_us[kb] = b->pos;
+                        tyhrranosis_puff_velocities_us[kb] = d;
+                        vec_set_length_us(&tyhrranosis_puff_velocities_us[kb], &tyhrranosis_puff_velocities_us[kb], 1.6f);
+                        vec_jitter_us(&tyhrranosis_puff_velocities_us[kb], 0.8f);
                     }
                 }
             }
         }
         }
         {
-        PlayingScene *c4 = &playing_scene_record_us;
-        if (c4->t == 0x113) {
-            f32 r = func_0037E250(0.1f, 0.2f);
-            camera_transform_tyhrranosis_us.f48 = 0x28;
-            camera_transform_tyhrranosis_us.f40 = r;
-            camera_transform_tyhrranosis_us.f2C = 0;
+        CutscenePlayback *c4 = &playing_scene_record_us;
+        if (c4->frame == 0x113) {
+            f32 r = rand_range_us(0.1f, 0.2f);
+            camera_transform_tyhrranosis_us.unk_48 = 0x28;
+            camera_transform_tyhrranosis_us.unk_40 = r;
+            camera_transform_tyhrranosis_us.timer_2C = 0;
             o6 = moby_find_class(0x1A46);
             if (o6 != 0) {
-                o6->f98 = 0;
-                o6->f34 = (o6->f34 | 0x41) & 0xEFFF;
+                o6->unk_98 = 0;
+                o6->unk_34 = (o6->unk_34 | 0x41) & 0xEFFF;
                 moby_sounds_stop(o6, 1);
             }
             o7 = moby_find_class(0x1A42);
             if (o7 != 0) {
-                o7->f98 = 0;
-                o7->f34 = (o7->f34 | 0x41) & 0xEFFF;
+                o7->unk_98 = 0;
+                o7->unk_34 = (o7->unk_34 | 0x41) & 0xEFFF;
                 moby_sounds_stop(o7, 1);
             }
         }
         }
         {
-        PlayingScene *c5 = &playing_scene_record_us;
-        s32 t = c5->t;
+        CutscenePlayback *c5 = &playing_scene_record_us;
+        s32 t = c5->frame;
         if ((u32)(t - 0x113) < 0x29) {
             f32 sc = (f32)(0x13B - t) * 0.4f / 40.0f;
             vu0_v4 v0;
             s32 ie;
             for (ie = 0; ie < 6; ie++) {
-                if (func_0037E1D8(1) == 0) {
-                    f32 rr = func_0037E250(0.0f, 20.0f);
+                /* BUG: a random number below 1 is always 0. */
+                if (rand_below_us(1) == 0) {
+                    f32 rr = rand_range_us(0.0f, 20.0f);
                     s32 n;
                     s32 dir;
                     u8 *p;
                     qzero(&v0);
-                    func_003BF6A8(&v0, tyhrranosis_puff_spread_us * 0.016666668f);
-                    n = func_0037E250((f32)tyhrranosis_puff_life_range_us[1], (f32)tyhrranosis_puff_life_range_us[0]);
-                    dir = func_0037E208(-1, 1);
+                    vec_jitter_us(&v0, tyhrranosis_puff_spread_us * 0.016666668f);
+                    n = rand_range_us((f32)tyhrranosis_puff_life_range_us[1], (f32)tyhrranosis_puff_life_range_us[0]);
+                    dir = rand_int_us(-1, 1);
                     p = particle_spawn_spinning_sprite(&tyhrranosis_puff_positions_us[ie], &v0, n, dir, 0x7F407FFF, 0x407FFF,
                                           sc * (tyhrranosis_puff_size_first_us + rr) * 210000.0f, sc * (tyhrranosis_puff_size_second_us + rr) * 210000.0f, 0.0f, 0);
                     if (p != 0) {
@@ -309,9 +266,9 @@ void cutscene_update_tyhrranosis(void) {
         }
         }
         {
-        PlayingScene *c6 = &playing_scene_record_us;
-        if ((u32)(c6->t - 0x15A) < 0xE) {
-            SparkParams fx;
+        CutscenePlayback *c6 = &playing_scene_record_us;
+        if ((u32)(c6->frame - 0x15A) < 0xE) {
+            CutsceneUpdateTyhrranosisSparkParams fx;
             vu0_v4 v20, v30;
             s32 i8, k8;
             fx.col1 = 0x60505570;
@@ -319,47 +276,47 @@ void cutscene_update_tyhrranosis(void) {
             fx.a = 0x12C;
             fx.b = 0xC8;
             fx.count = 5;
-            fx.c = 400.0f;
-            fx.d = 300.0f;
-            fx.e = 0.025000002f;
+            fx.size_growth = 400.0f;
+            fx.base_size = 300.0f;
+            fx.range = 0.025000002f;
             fx.f = 0.010000001f;
             o8 = moby_find_class(0x1A46);
             for (i8 = 0; i8 < fx.count; i8++) {
                 vu0_v4 *q20 = &v20;
                 vu0_v4 *q30 = &v30;
-                *(vu0_q *)&v20 = *(vu0_q *)&o8->pos;
-                func_003BF6A8(q20, 5.0f);
-                v30.x = func_0037E250(-fx.f, fx.f);
-                v30.y = func_0037E250(-fx.f, fx.f);
-                v30.z = func_0037E250(fx.f, fx.e);
-                k8 = func_0037E1D8(fx.b);
-                particle_spawn_smoke_puff(q20, q30, fx.col1, fx.col2, fx.a + k8, (s32)fx.d, (s32)fx.c, 0);
+                v20 = o8->pos;
+                vec_jitter_us(q20, 5.0f);
+                v30.x = rand_range_us(-fx.f, fx.f);
+                v30.y = rand_range_us(-fx.f, fx.f);
+                v30.z = rand_range_us(fx.f, fx.range);
+                k8 = rand_below_us(fx.b);
+                particle_spawn_smoke_puff(q20, q30, fx.col1, fx.col2, fx.a + k8, (s32)fx.base_size, (s32)fx.size_growth, 0);
             }
         }
         }
-    } else if (c->st == 2) {
-        if (c->t == 0x94) {
+    } else if (c->slot == 2) {
+        if (c->frame == 0x94) {
             vu0_v4 v0, off;
             *(vu0_q *)&off = 0;
             off.x = -0.2f;
             off.y = -0.2f;
             off.z = -0.1f;
-            vec_add_ab(&v0, &c->mobys[3]->pos, &off);
-            spawn_splash_burst(&v0);
+            vec_add_ab(&v0, &c->actors[3]->position, &off);
+            spawn_splash_burst_us(&v0);
             *(vu0_q *)&tyhrranosis_gas_position_us = *(vu0_q *)&v0;
         } else {
             o1 = 0;
         }
         {
-        PlayingScene *c2 = &playing_scene_record_us;
-        if ((u32)(c2->t - 0x9E) < 0x29) {
+        CutscenePlayback *c2 = &playing_scene_record_us;
+        if ((u32)(c2->frame - 0x9E) < 0x29) {
             spawn_random_gas_cloud(&tyhrranosis_gas_position_us);
         }
         }
-    } else if (c->st == 3) {
+    } else if (c->slot == 3) {
         s32 i3;
-        for (i3 = 0; i3 < playing_scene_record_us.n; i3++) {
-            playing_scene_record_us.mobys[i3]->hB4 = 1;
+        for (i3 = 0; i3 < playing_scene_record_us.actor_count; i3++) {
+            playing_scene_record_us.actors[i3]->bolts = 1;
         }
     }
     }

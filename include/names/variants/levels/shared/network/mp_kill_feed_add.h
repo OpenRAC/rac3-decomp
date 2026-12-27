@@ -4,8 +4,8 @@
 
 #undef mp_network_state_00670D90
 #define mp_network_state_00670D90 D_001A5CD0_00670D90
-#undef mp_staging_match_roster
-#define mp_staging_match_roster D_001D5F30_sda
+#undef mp_staging_match_settings
+#define mp_staging_match_settings D_001D5F30_sda
 #undef mp_player_objects_00670D90
 #define mp_player_objects_00670D90 D_L39_0024CE20_00670D90
 #undef mp_score_table_00670AE0

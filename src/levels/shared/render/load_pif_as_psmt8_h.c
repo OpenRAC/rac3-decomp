@@ -1,37 +1,38 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00578118 */
 #include "vu0.h"
 typedef struct {
     long q[12];
-} GsLoadImage_00578118 __attribute__((aligned(16)));
+} GsLoadImage __attribute__((aligned(16)));
 typedef struct {
     void *clut;
     void *image;
-    s32 unk08[3];
+    s32 unk_08[3];
     s32 clutSize;
     s32 imageSize;
-    s32 unk1C[4];
+    s32 unk_1C[4];
     s32 tbp;
-    s32 unk30[3];
+    s32 unk_30[3];
     s32 tbw;
-    s32 unk40[3];
+    s32 unk_40[3];
     s32 tw;
     s32 th;
 } PifTextureUpload;
 typedef struct {
-    char unk00[8];
+    char unk_00[8];
     s32 w;
     s32 h;
-    s32 unk10;
+    s32 unk_10;
     s32 psm;
 } PifHeader;
 extern void fill_words(void *, s32, s32);
-extern s32 sce_gs_set_def_load_image(GsLoadImage_00578118 *, s16, s16, s16, s16, s16, s16, s16);
+extern s32 sce_gs_set_def_load_image(GsLoadImage *, s16, s16, s16, s16, s16, s16, s16);
 extern s32 mp_flush_cache(s32);
-extern s32 sce_gs_exec_load_image(GsLoadImage_00578118 *, void *);
+extern s32 sce_gs_exec_load_image(GsLoadImage *, void *);
 extern s32 sce_gs_sync_path(s32, s32);
 
 /* Returns log2 of a texture dimension (rounded down), from its leading-bit count. */
@@ -41,9 +42,9 @@ static __inline__ s32 log2dim_00578118(s32 size) {
 
 /* Uploads a PIF paletted image to video memory (palette at cbp, pixels at tbp, both given as
    byte addresses) and writes its texture register setup to out as an 8-bit texture. */
-void func_L39_00578118(char *pif_data, long *out, int tbp, int cbp) {
+void load_pif_as_psmt8_h(char *pif_data, long *out, int tbp, int cbp) {
     PifTextureUpload texture;
-    GsLoadImage_00578118 load_image;
+    GsLoadImage load_image;
     PifHeader *pif = (PifHeader *)pif_data;
     s32 palette_block;
 

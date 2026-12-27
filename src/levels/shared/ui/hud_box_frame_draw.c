@@ -2,7 +2,6 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00435FC8 */
@@ -26,9 +25,10 @@ void shop_owned_flag_set(int flag) {
 extern void draw_box_frame(char *, unsigned int, unsigned int, float, float, float, float);
 extern s32 hud_object;
 
-/* If the object at `hud_object` (probably the HUD) exists, passes the two words and the four
-   edges to `draw_box_frame` on its panel at +0x1FCA8. Callers give a color as the second word and a
-   box's edges. */
+/*
+ * If the object at `hud_object` (probably the HUD) exists, passes the two words and the four edges
+ * to `draw_box_frame` on its panel. Callers give a color as the second word and a box's edges.
+ */
 void hud_box_frame_draw(s32 first, s32 color, float top, float bottom, float left, float right) {
     s32 first_arg;
     s32 color_arg;
@@ -43,9 +43,14 @@ void hud_box_frame_draw(s32 first, s32 color, float top, float bottom, float lef
 LINKER_REMNANT("asm/levels", func_L01_00436068);
 
 /* localdecomp:start func_L01_00436070 */
-extern s32 hud_object;
-typedef struct { s32 a; s32 b; } GePair;
-typedef struct { u8 pad[0x24E10]; GePair e[3]; } GeBig;
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ s32 b;
+} GePair;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24E10];
+    /* 0x24E10 */ GePair e[3];
+} GeBig;
 /* Stores a pair of callbacks in slot i (0 to 2) of the object at `hud_object`. Returns 1 on
    success, 0 if the object is missing or the slot is out of range. */
 s32 hud_callback_pair_set(s32 first, s32 second, u32 slot) {
@@ -60,11 +65,12 @@ s32 hud_callback_pair_set(s32 first, s32 second, u32 slot) {
 /* localdecomp:end func_L01_00436070 */
 
 /* localdecomp:start func_L01_004360B8 */
-extern s32 hud_object;
 __asm__(".extern D_L01_001D67C8, 4");
 
-typedef struct { s32 a; s32 b; } P8;
-typedef struct { u8 pad[0x24E10]; P8 arr[3]; } Big;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24E10];
+    /* 0x24E10 */ GePair arr[3];
+} Big;
 
 /* Clears callback pair slot i (0 to 2) of the object at `hud_object`. */
 void hud_callback_pair_clear(u32 slot) {

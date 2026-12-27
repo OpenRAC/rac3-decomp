@@ -38,6 +38,8 @@
 #define menu_106_pre_draw_004A1128 func_L01_004A15F0_004A1128
 #undef menu_106_post_draw_004A1128
 #define menu_106_post_draw_004A1128 func_L01_004A1610_004A1128
+#undef level_sound_play_l01
+#define level_sound_play_l01 func_L01_004AAD58
 #undef gui_screen_set_stopped_004A0430
 #define gui_screen_set_stopped_004A0430 func_L01_00516090_004A0430
 #undef gui_screen_set_stopped_004A1520
@@ -50,6 +52,8 @@
 #define gui_element_get_position_004A0AF8 func_L01_00516558_004A0AF8
 #undef gui_element_get_position_004A1050
 #define gui_element_get_position_004A1050 func_L01_00516558_004A1050
+#undef gui_element_set_flags_level
+#define gui_element_set_flags_level func_L01_00516B90_004A0AF8
 #undef gui_l01_element_set_alignment
 #define gui_l01_element_set_alignment func_L01_00516C78_004A0AF8
 #undef gui_element_set_size_004A0AF8

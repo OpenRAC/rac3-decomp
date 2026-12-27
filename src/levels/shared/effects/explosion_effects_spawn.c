@@ -3,18 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/effects_types.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L39_0053FC50 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_v4 pos;
-    u8 pad10[0x10];
-    f32 f20;
-    u8 pad24[4];
-    s32 w28;
-    s32 w2C;
-} ExplosionSpawnMpCamera;
 
 extern ExplosionSpawnMpCamera mp_game_cameras[];
 extern u8 zero_vector[] __attribute__((section(".sdata")));
@@ -29,18 +26,18 @@ extern f32 rand_range_signed_mp(f32, f32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+extern struct ExplosionEffectsRecord2 *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
 extern s32 rand_int_mp(s32, s32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct ExplosionEffectsRecord2 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void gravity_up_at_mp(void *, void *, s32);
 extern void vec_scale(void *, void *, f32);
 
 /* Spawns the particles of a large explosion at a moby: shakes the camera when the spot is in
    view, then spawns smoke, fire and dark smoke around a point halfway to the camera. Detail
    levels 2 to 4 spawn fewer particles. */
-void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
+void explosion_effects_spawn(struct Moby *moby, s32 unused, s32 detail) {
     vu0_v4 sphere;
     vu0_v4 to_camera;
     vu0_v4 burst_center;
@@ -54,15 +51,15 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
     s32 j;
     s32 m;
     s32 spin;
-    vu0_v4 *pos = (vu0_v4 *)(moby + 0x10);
+    vu0_v4 *pos = &moby->position;
 
     sphere = *pos;
     sphere.w = 2.0f;
     if (sphere_in_view_mp(&sphere, 0, 48.0f) == 1) {
-        blast_fog_flash_start(*(void **)(moby + 0x68), vec_distance(pos, mp_game_cameras));
-        mp_game_cameras[0].w28 = 0x21;
-        mp_game_cameras[0].f20 = 0.1f;
-        mp_game_cameras[0].w2C = 0;
+        blast_fog_flash_start(moby->pvar, vec_distance(pos, mp_game_cameras));
+        mp_game_cameras[0].unk_28 = 0x21;
+        mp_game_cameras[0].unk_20 = 0.1f;
+        mp_game_cameras[0].unk_2C = 0;
     }
     spawn_explosion_effects_mp(moby, zero_vector, pos, 0, 0, 0, -1, 0,
                       0.0f, 0.0f, 0.0f, 0.0f, 9.0f, 0.0f, 20.0f, 0, -1, 0, 0x1010001);
@@ -70,8 +67,8 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
     vec_set_length(&to_camera, &to_camera, 0.5f);
     vec_add_ab(&burst_center, pos, &to_camera);
     *pos = burst_center;
-    camera_yaw = fast_atan2(mp_game_cameras[0].pos.x - *(f32 *)(moby + 0x10),
-                            mp_game_cameras[0].pos.y - *(f32 *)(moby + 0x14));
+    camera_yaw = fast_atan2(mp_game_cameras[0].pos.x - moby->position.x,
+                            mp_game_cameras[0].pos.y - moby->position.y);
 
     count = 20;
     switch (detail) {
@@ -89,7 +86,7 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
     for (i = 0; i < count; i++) {
         f32 a;
         f32 b;
-        u8 *q;
+        struct ExplosionEffectsRecord2 *q;
         p50.x = burst_center.x + rand_range_signed_mp(0.0f, 1.0f);
         spin = -spin;
         p50.y = burst_center.y + rand_range_signed_mp(0.0f, 1.0f);
@@ -100,16 +97,16 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
         q = particle_spawn_smoke(&p50, 0.0f, 1.0f, 1.01f, spin, 315000.0f, &v60, 0x7F60A0FF, 1);
         if (q != 0) {
             s32 r;
-            u8 *data;
+            struct ExplosionEffectsRecord *data;
             r = rand_int_mp(0x28, 0x46);
-            q[9] = 0x44;
-            *(s16 *)(q + 0xA) = (r * 5 + 2) / 6;
-            data = q + 0x20;
-            *(s32 *)(data + 4) = 3;
+            q->unk_09 = 0x44;
+            q->unk_0A = (r * 5 + 2) / 6;
+            data = (u8 *)q + 0x20;
+            data->unk_04 = 3;
             r = rand_int_mp(1, 10);
-            data[0xA] = 0x40;
-            *(f32 *)(data + 0x1C) = (r * 5 + 2) / 6;
-            data[0xB] = q[0xA];
+            data->unk_0A = 0x40;
+            data->unk_1C = (r * 5 + 2) / 6;
+            data->unk_0B = q->unk_0A;
         }
     }
 
@@ -133,7 +130,7 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
         f32 big;
         f32 sp;
         f32 yaw;
-        u8 *q;
+        struct ExplosionEffectsRecord2 *q;
         k = rand_range_signed_mp(2.0f, 5.0f);
         r = rand_int_mp(0x32, 0x50);
         p50.x = burst_center.x + rand_range_signed_mp(0.0f, 0.1f);
@@ -158,7 +155,7 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
         sz *= 6.0f;
         q = particle_spawn_flame(&p50, &v60, col, 0x202080, -k, 0x30, 0x30, sz * 210000.0f, 4200.0f, 0.00584f, 1);
         if (q != 0) {
-            q[2] = *particle_texture_table[0x35];
+            q->unk_02 = *particle_texture_table[0x35];
         }
     }
 
@@ -182,7 +179,7 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
         s32 k;
         s32 r;
         f32 sz;
-        u8 *q;
+        struct ExplosionEffectsRecord2 *q;
         gravity_up_at_mp(&p70, &p70, 0);
         vec_scale(&v60, &p70, -(rand_range_mp(0.2f, 3.0f) * 0.020000001f));
         r = (rand_int_mp(0x5A, 0xB4) * 5 + 2) / 6;
@@ -193,47 +190,22 @@ void explosion_effects_spawn(u8 *moby, s32 unused, s32 detail) {
         p80.z = burst_center.z + rand_range_signed_mp(0.0f, 0.75f);
         q = particle_spawn_smoke(&p80, 0.0f, 1.0f, 1.01f, k, sz, &v60, 0x7F202020, 1);
         if (q != 0) {
-            u8 *data;
-            *(s16 *)(q + 0xA) = r;
-            q[3] = 0x44;
-            q[9] = 0x44;
-            data = q + 0x20;
+            struct ExplosionEffectsRecord *data;
+            q->unk_0A = r;
+            q->unk_03 = 0x44;
+            q->unk_09 = 0x44;
+            data = (u8 *)q + 0x20;
             k = rand_int_mp(7, 0xF);
-            *(s32 *)(data + 4) = 3;
-            data[0xA] = 0x7F;
-            *(f32 *)(data + 0x1C) = (k * 5 + 2) / 6;
-            data[0xB] = q[0xA];
+            data->unk_04 = 3;
+            data->unk_0A = 0x7F;
+            data->unk_1C = (k * 5 + 2) / 6;
+            data->unk_0B = q->unk_0A;
         }
     }
 }
 /* localdecomp:end func_L39_0053FC50 */
 
 /* localdecomp:start func_L39_00540570 */
-typedef struct {
-    vu0_v4 v[4];
-    u32 col[4];
-    f32 uv[4][2];
-    unsigned long u70;
-    unsigned long u78;
-    unsigned long u80;
-    unsigned long gif;
-} ExplosionFlashQuadPacket;
-typedef struct {
-    f32 ang[6];
-    u8 pad18[4];
-    s16 h1C;
-    s16 h1E;
-    f32 f20;
-    f32 f24;
-    s16 h28;
-    s16 h2A;
-    f32 f2C;
-    f32 f30;
-    s16 h34;
-    s16 h36;
-    f32 f38;
-    f32 f3C;
-} ExplosionL39FlashVars;
 extern vu0_v4 explosion_flash_quad_corners_mp[4];
 extern f32 vec_length(void *);
 extern f32 vec3_dot(void *, void *);
@@ -256,15 +228,15 @@ static __inline__ f32 lerp_00540570(f32 from, f32 to, f32 fraction) {
 /* Draw callback of an explosion flash: draws layered quads that spin and change size, a lens
    flare when the point is on screen, and a last quad just in front of the camera while its
    counter is set. */
-void explosion_l39_flash_draw(u8 *moby) {
-    ExplosionFlashQuadPacket quad;
+void explosion_l39_flash_draw(struct Moby *moby) {
+    BigBlastQuad quad;
     vu0_v4 axes[4];
     vu0_v4 view_dir;
     vu0_v4 r;
     vu0_v4 camera_axes[4];
     vu0_v4 cam;
     vu0_v4 t2;
-    ExplosionL39FlashVars *pvars;
+    struct ExplosionFlashVars *pvars;
     f32 distance;
     f32 near_fade;
     f32 dot;
@@ -276,8 +248,8 @@ void explosion_l39_flash_draw(u8 *moby) {
     s32 a;
     s32 i;
 
-    vec_sub_ab(&view_dir, moby + 0x10, mp_game_cameras);
-    pvars = *(ExplosionL39FlashVars **)(moby + 0x68);
+    vec_sub_ab(&view_dir, &moby->position, mp_game_cameras);
+    pvars = moby->pvar;
     distance = vec_length(&view_dir);
     if (distance != 0.0f) {
         vec_scale(&view_dir, &view_dir, 1.0f / distance);
@@ -290,26 +262,26 @@ void explosion_l39_flash_draw(u8 *moby) {
             near_fade = (distance - 7.0f) * 0.25f;
         }
     }
-    dot = vec3_dot(&view_dir, moby + 0xC0);
-    t = pvars->h1C * pvars->f20;
+    dot = vec3_dot(&view_dir, moby->matrix);
+    t = pvars->unk_1C * pvars->unk_20;
     size = lerp_00540570(20.0f, 2.0f, t);
-    if (pvars->h1C < pvars->h28) {
-        c = pvars->h1C * pvars->f2C;
+    if (pvars->unk_1C < pvars->unk_28) {
+        c = pvars->unk_1C * pvars->unk_2C;
         color = (s32)(c * 60.0f * dot * dot) << 24;
     } else {
         color = (s32)(dot * 60.0f * dot) << 24;
     }
     /* 1 */
-    if (fabs_asm(pvars->ang[0]) > 1e-5f) {
-        quaternion_from_axis_angle(&r, moby + 0xC0, pvars->ang[0]);
-        quat_rotate_vec(&axes[1], moby + 0xD0, &r);
-        quat_rotate_vec(&axes[2], moby + 0xE0, &r);
+    if (fabs_asm(pvars->ang_0) > 1e-5f) {
+        quaternion_from_axis_angle(&r, moby->matrix, pvars->ang_0);
+        quat_rotate_vec(&axes[1], &moby->matrix[1], &r);
+        quat_rotate_vec(&axes[2], &moby->matrix[2], &r);
     } else {
-        axes[1] = *(vu0_v4 *)(moby + 0xD0);
-        axes[2] = *(vu0_v4 *)(moby + 0xE0);
+        axes[1] = moby->matrix[1];
+        axes[2] = moby->matrix[2];
     }
-    axes[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_scale(&axes[0], moby + 0xC0, size);
+    axes[3] = moby->position;
+    vec_scale(&axes[0], moby->matrix, size);
     vec_scale(&axes[1], &axes[1], size);
     vec_scale(&axes[2], &axes[2], size);
     axes[0].w = axes[1].w = axes[2].w = 0.0f;
@@ -335,16 +307,16 @@ void explosion_l39_flash_draw(u8 *moby) {
     }
     fx_quad_draw(&quad, 0, 0);
     /* 2 */
-    if (fabs_asm(pvars->ang[0]) > 1e-5f) {
-        quaternion_from_axis_angle(&r, moby + 0xC0, -pvars->ang[0]);
-        quat_rotate_vec(&axes[1], moby + 0xD0, &r);
-        quat_rotate_vec(&axes[2], moby + 0xE0, &r);
+    if (fabs_asm(pvars->ang_0) > 1e-5f) {
+        quaternion_from_axis_angle(&r, moby->matrix, -pvars->ang_0);
+        quat_rotate_vec(&axes[1], &moby->matrix[1], &r);
+        quat_rotate_vec(&axes[2], &moby->matrix[2], &r);
     } else {
-        axes[1] = *(vu0_v4 *)(moby + 0xD0);
-        axes[2] = *(vu0_v4 *)(moby + 0xE0);
+        axes[1] = moby->matrix[1];
+        axes[2] = moby->matrix[2];
     }
-    axes[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_scale(&axes[0], moby + 0xC0, size);
+    axes[3] = moby->position;
+    vec_scale(&axes[0], moby->matrix, size);
     vec_scale(&axes[1], &axes[1], size);
     vec_scale(&axes[2], &axes[2], size);
     axes[0].w = axes[1].w = axes[2].w = 0.0f;
@@ -356,10 +328,10 @@ void explosion_l39_flash_draw(u8 *moby) {
         }
     }
     fx_quad_draw(&quad, 0, 0);
-    t = pvars->h1E * pvars->f24;
+    t = pvars->unk_1E * pvars->unk_24;
     size = lerp_00540570(4.0f, 1.0f, t);
-    if (pvars->h1E < pvars->h2A) {
-        c = scalar_cubic(1.0f, 0.0f, 1.0f, 2.0f, pvars->h1E * pvars->f30);
+    if (pvars->unk_1E < pvars->unk_2A) {
+        c = scalar_cubic(1.0f, 0.0f, 1.0f, 2.0f, pvars->unk_1E * pvars->unk_30);
     } else {
         c = 1.0f;
     }
@@ -371,16 +343,16 @@ void explosion_l39_flash_draw(u8 *moby) {
     quad.col[1] = a | 0xFFFFFF;
     quad.col[0] = a | 0xFFFFFF;
     /* 3 */
-    if (fabs_asm(pvars->ang[1]) > 1e-5f) {
-        quaternion_from_axis_angle(&r, moby + 0xC0, pvars->ang[1]);
-        quat_rotate_vec(&axes[1], moby + 0xD0, &r);
-        quat_rotate_vec(&axes[2], moby + 0xE0, &r);
+    if (fabs_asm(pvars->ang_4) > 1e-5f) {
+        quaternion_from_axis_angle(&r, moby->matrix, pvars->ang_4);
+        quat_rotate_vec(&axes[1], &moby->matrix[1], &r);
+        quat_rotate_vec(&axes[2], &moby->matrix[2], &r);
     } else {
-        axes[1] = *(vu0_v4 *)(moby + 0xD0);
-        axes[2] = *(vu0_v4 *)(moby + 0xE0);
+        axes[1] = moby->matrix[1];
+        axes[2] = moby->matrix[2];
     }
     k = size * 1.5f;
-    vec_scale(&axes[0], moby + 0xC0, k);
+    vec_scale(&axes[0], moby->matrix, k);
     vec_scale(&axes[1], &axes[1], k);
     vec_scale(&axes[2], &axes[2], k);
     axes[0].w = axes[1].w = axes[2].w = 0.0f;
@@ -397,7 +369,7 @@ void explosion_l39_flash_draw(u8 *moby) {
         a = 255;
     }
     fx_quad_setup(&quad, 0x39, 1, 0x80);
-    camera_axes[3] = *(vu0_v4 *)(moby + 0x10);
+    camera_axes[3] = moby->position;
     quad.col[3] = (a << 24) | 0xFFFFFF;
     quad.col[2] = (a << 24) | 0xFFFFFF;
     quad.col[1] = (a << 24) | 0xFFFFFF;
@@ -411,16 +383,16 @@ void explosion_l39_flash_draw(u8 *moby) {
     quad.uv[3][0] = 1.0f;
     quad.uv[3][1] = 1.0f;
     /* 4 */
-    if (fabs_asm(pvars->ang[2]) > 1e-5f) {
-        quaternion_from_axis_angle(&r, moby + 0xC0, pvars->ang[2]);
-        quat_rotate_vec(&axes[1], moby + 0xD0, &r);
-        quat_rotate_vec(&axes[2], moby + 0xE0, &r);
+    if (fabs_asm(pvars->ang_8) > 1e-5f) {
+        quaternion_from_axis_angle(&r, moby->matrix, pvars->ang_8);
+        quat_rotate_vec(&axes[1], &moby->matrix[1], &r);
+        quat_rotate_vec(&axes[2], &moby->matrix[2], &r);
     } else {
-        axes[1] = *(vu0_v4 *)(moby + 0xD0);
-        axes[2] = *(vu0_v4 *)(moby + 0xE0);
+        axes[1] = moby->matrix[1];
+        axes[2] = moby->matrix[2];
     }
     k = size * 1.25f;
-    vec_scale(&axes[0], moby + 0xC0, k);
+    vec_scale(&axes[0], moby->matrix, k);
     vec_scale(&axes[1], &axes[1], k);
     vec_scale(&axes[2], &axes[2], k);
     axes[0].w = axes[1].w = axes[2].w = 0.0f;
@@ -433,16 +405,16 @@ void explosion_l39_flash_draw(u8 *moby) {
     }
     fx_quad_draw(&quad, 0, 0);
     /* 5 */
-    if (fabs_asm(pvars->ang[3]) > 1e-5f) {
-        quaternion_from_axis_angle(&r, moby + 0xC0, pvars->ang[3]);
-        quat_rotate_vec(&axes[1], moby + 0xD0, &r);
-        quat_rotate_vec(&axes[2], moby + 0xE0, &r);
+    if (fabs_asm(pvars->ang_C) > 1e-5f) {
+        quaternion_from_axis_angle(&r, moby->matrix, pvars->ang_C);
+        quat_rotate_vec(&axes[1], &moby->matrix[1], &r);
+        quat_rotate_vec(&axes[2], &moby->matrix[2], &r);
     } else {
-        axes[1] = *(vu0_v4 *)(moby + 0xD0);
-        axes[2] = *(vu0_v4 *)(moby + 0xE0);
+        axes[1] = moby->matrix[1];
+        axes[2] = moby->matrix[2];
     }
-    axes[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_scale(&axes[0], moby + 0xC0, size);
+    axes[3] = moby->position;
+    vec_scale(&axes[0], moby->matrix, size);
     vec_scale(&axes[1], &axes[1], size);
     vec_scale(&axes[2], &axes[2], size);
     axes[0].w = axes[1].w = axes[2].w = 0.0f;
@@ -458,9 +430,9 @@ void explosion_l39_flash_draw(u8 *moby) {
     quad.col[2] = color | 0xFFFFFF;
     quad.col[1] = color | 0xFFFFFF;
     quad.col[0] = color | 0xFFFFFF;
-    vec_sub_ab(&r, mp_game_cameras, moby + 0x10);
+    vec_sub_ab(&r, mp_game_cameras, &moby->position);
     vec_set_length(&r, &r, 0.25f);
-    vec_add_ba(&axes[3], moby + 0x10, &r);
+    vec_add_ba(&axes[3], &moby->position, &r);
     {
         vu0_v4 *b = camera_axes;
         gravity_up_at_mp(&b[3], &cam, 1);
@@ -470,8 +442,8 @@ void explosion_l39_flash_draw(u8 *moby) {
         vec_set_length(&b[1], &b[1], 1.0f);
         vec3_cross(&b[2], &b[1], &b[0]);
     }    /* 6 */
-    if (fabs_asm(pvars->ang[4]) > 1e-5f) {
-        quaternion_from_axis_angle(&t2, &camera_axes[0], pvars->ang[4]);
+    if (fabs_asm(pvars->ang_10) > 1e-5f) {
+        quaternion_from_axis_angle(&t2, &camera_axes[0], pvars->ang_10);
         quat_rotate_vec(&axes[1], &camera_axes[1], &t2);
         quat_rotate_vec(&axes[2], &camera_axes[2], &t2);
     } else {
@@ -492,8 +464,8 @@ void explosion_l39_flash_draw(u8 *moby) {
     fx_quad_draw(&quad, 0, 0);
 
     /* 7 */
-    if (fabs_asm(pvars->ang[5]) > 1e-5f) {
-        quaternion_from_axis_angle(&t2, &camera_axes[0], pvars->ang[5]);
+    if (fabs_asm(pvars->ang_14) > 1e-5f) {
+        quaternion_from_axis_angle(&t2, &camera_axes[0], pvars->ang_14);
         quat_rotate_vec(&axes[1], &camera_axes[1], &t2);
         quat_rotate_vec(&axes[2], &camera_axes[2], &t2);
     } else {
@@ -521,8 +493,8 @@ void explosion_l39_flash_draw(u8 *moby) {
     quad.col[1] = a | 0xFFFFFF;
     quad.col[0] = a | 0xFFFFFF;
     /* 8 */
-    if (fabs_asm(pvars->ang[1]) > 1e-5f) {
-        quaternion_from_axis_angle(&t2, &camera_axes[0], pvars->ang[1]);
+    if (fabs_asm(pvars->ang_4) > 1e-5f) {
+        quaternion_from_axis_angle(&t2, &camera_axes[0], pvars->ang_4);
         quat_rotate_vec(&axes[1], &camera_axes[1], &t2);
         quat_rotate_vec(&axes[2], &camera_axes[2], &t2);
     } else {
@@ -542,8 +514,8 @@ void explosion_l39_flash_draw(u8 *moby) {
         }
     }
     fx_quad_draw(&quad, 0, 0);
-    if (timer_tick_short(&pvars->h36) == 0) {
-        world_to_screen(&t2.x, moby + 0x10);
+    if (timer_tick_short(&pvars->timer) == 0) {
+        world_to_screen(&t2.x, &moby->position);
         if (28492.0f <= t2.x && t2.x <= 37082.0f && 28492.0f <= t2.y && t2.y <= 37082.0f) {
             vu0_v4 ax;
             f32 w[4];
@@ -564,11 +536,11 @@ void explosion_l39_flash_draw(u8 *moby) {
             one = 1.0f;
             W = 8590.0f;
             iW = 1.0f / 8590.0f;
-            c = pvars->h36 * pvars->f38;
+            c = pvars->timer * pvars->unk_38;
             color = (s32)(c * 64.0f) << 24;
             vec_rotate_axis(&ax, &cam, &view_dir, 0.7853982f);
             fx_quad_setup(&quad, 0xB, 1, 0x80);
-            quad.u70 = 5;
+            quad.unk_70 = 5;
             quad.uv[0][0] = 0.0f;
             quad.uv[0][1] = 1.0f;
             quad.uv[1][0] = 1.0f;
@@ -617,8 +589,8 @@ void explosion_l39_flash_draw(u8 *moby) {
                 vec3_cross(&sd, &view_dir, &ax);
                 vec_set_length(&sd, &sd, 0.01f);
                 vec_add_ba(&o, mp_game_cameras, &off);
-                vec_sub_ba(&o2, &o, moby + 0x10);
-                __asm__("lqc2 %0, %1" : "=j"(pp) : "m"(*(vu0_v4 *)(moby + 0x10)));
+                vec_sub_ba(&o2, &o, &moby->position);
+                __asm__("lqc2 %0, %1" : "=j"(pp) : "m"(moby->position));
                 vec_add_ba(&quad.v[0], &o, &sd);
                 vec_sub_ab(&quad.v[1], &o, &sd);
                 {
@@ -638,13 +610,13 @@ void explosion_l39_flash_draw(u8 *moby) {
             }
         }
     }
-    if (pvars->h34 != 0) {
+    if (pvars->unk_34 != 0) {
         vu0_v4 dd;
         vu0_v4 o;
         vu0_v4 sx;
         vu0_v4 sy;
         vu0_v4 o2;
-        c = pvars->h34 * pvars->f3C;
+        c = pvars->unk_34 * pvars->unk_3C;
         fx_quad_setup(&quad, 0xB, 4, 0x80);
         quad.col[3] = ((s32)(c * 255.0f) << 24) | 0x808080;
         quad.col[2] = ((s32)(c * 255.0f) << 24) | 0x808080;
@@ -658,7 +630,7 @@ void explosion_l39_flash_draw(u8 *moby) {
         quad.uv[2][1] = 0.0f;
         quad.uv[3][0] = 1.0f;
         quad.uv[3][1] = 1.0f;
-        vec_sub_ba(&t2, moby + 0x10, mp_game_cameras);
+        vec_sub_ba(&t2, &moby->position, mp_game_cameras);
         vec_set_length(&dd, &t2, 0.1f);
         vec_add_ba(&o, mp_game_cameras, &dd);
         vec3_cross(&sx, &t2, &cam);

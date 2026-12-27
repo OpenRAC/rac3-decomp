@@ -1,27 +1,26 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006010D0 */
-/*
- * Returns the word at +0 of the object p.
- */
 extern s32 widget_get_position_mp();
 
-s32 widget_get_position_mp(void *obj) {
-    return *(s32 *)((u8 *)obj + 0x0);
+/* Returns the first word of a widget. */
+s32 widget_get_position_mp(struct WidgetGetColorObj *obj) {
+    return obj->unk_00;
 }
 /* localdecomp:end func_L39_006010D0 */
 
 /* localdecomp:start func_L39_006010D8 */
 /* Returns the word at +4 of the object obj. */
-s32 widget_get_size_mp(void *obj) {
-    return (*(s32 *)((u8 *)obj + 4));
+s32 widget_get_size_mp(struct WidgetGetColorObj *obj) {
+    return (obj->unk_04);
 }
 /* localdecomp:end func_L39_006010D8 */
 
 /* localdecomp:start func_L39_006010E0 */
-/* Returns the word at +0xC of the object obj. */
-s32 widget_get_color_mp(void *obj) {
-    return (*(s32 *)((u8 *)obj + 0xC));
+/* Returns the word of the object obj. */
+s32 widget_get_color_mp(struct WidgetGetColorObj *obj) {
+    return (obj->unk_0C);
 }
 /* localdecomp:end func_L39_006010E0 */

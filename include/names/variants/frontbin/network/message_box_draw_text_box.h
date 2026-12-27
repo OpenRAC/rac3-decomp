@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_NETWORK_MESSAGE_BOX_DRAW_TEXT_BOX_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_NETWORK_MESSAGE_BOX_DRAW_TEXT_BOX_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef draw_gradient_rect
 #define draw_gradient_rect func_0038C310_003ACC38
 #undef font_draw_string

@@ -11,8 +11,10 @@ extern void *func_0011C7B8(u32);
 extern void func_0011C810(void *block);
 
 /* localdecomp:start mp_dme_alloc */
-/* mp_dme_alloc: Account for size against the 0xC4000-byte heap budget, asserting on excess.
- * Return the heap allocator's result. */
+/*
+ * Account for size against the 0xC4000-byte heap budget, asserting on excess. Return the heap
+ * allocator's result.
+ */
 void *mp_dme_alloc(s32 size) {
     HeapInfo heap = func_0011E670();
 
@@ -25,7 +27,7 @@ void *mp_dme_alloc(s32 size) {
 /* localdecomp:end mp_dme_alloc */
 
 /* localdecomp:start mp_dme_free */
-/* mp_dme_free: Free block and refresh the tracked allocation total from the heap. */
+/* Free block and refresh the tracked allocation total from the heap. */
 void mp_dme_free(void *block) {
     HeapInfo heap;
 

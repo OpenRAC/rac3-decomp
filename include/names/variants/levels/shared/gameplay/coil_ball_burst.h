@@ -20,6 +20,40 @@
 #define ammo_pickup_update_0030F288 func_L01_0030EAE8_0030F288
 #undef ammo_pickup_collect_test_0030EAE8
 #define ammo_pickup_collect_test_0030EAE8 func_L01_0030F0B0_0030EAE8
+#undef coll_line
+#define coll_line func_L01_003FA5F0
+#undef timer_tick
+#define timer_tick func_L01_0040DFC0
+#undef vec3_lerp
+#define vec3_lerp func_L01_0040E398
+#undef vec_scale_l01
+#define vec_scale_l01 func_L01_0040E3C0
+#undef vec3_cross_l01
+#define vec3_cross_l01 func_L01_0040E450
+#undef vec_set_length_l01
+#define vec_set_length_l01 func_L01_0040E620
+#undef fast_cos
+#define fast_cos func_L01_0040E8F8
+#undef fast_sin
+#define fast_sin func_L01_0040E910
+#undef mat3_from_euler_vu0
+#define mat3_from_euler_vu0 func_L01_0040EB68
+#undef vec_rotate_axis_l01
+#define vec_rotate_axis_l01 func_L01_0040F1D0
+#undef angle_add
+#define angle_add func_L01_0040F3F8
+#undef moby_remove_l01
+#define moby_remove_l01 func_L01_00439300
+#undef rand_below_l01
+#define rand_below_l01 func_L01_00443948
+#undef rand_int
+#define rand_int func_L01_00443978
+#undef rand_range_l01
+#define rand_range_l01 func_L01_004439C0
+#undef rand_angle_l01
+#define rand_angle_l01 func_L01_00443A78
+#undef hud_message_count_0030EAE8
+#define hud_message_count_0030EAE8 func_L01_00451FB8_0030EAE8
 #undef ammo_add_0030F4E8
 #define ammo_add_0030F4E8 func_L01_00511958_0030F4E8
 

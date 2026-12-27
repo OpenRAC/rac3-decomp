@@ -18,7 +18,6 @@ typedef struct {
 
 extern s32 alg_vt8_call_checked_b(void *, s32, s32 *, s32, s32, s32, s32, s32);
 extern s32 alg_vtC_call_checked_b(void *, s32, s32 *, s32, s32, s32);
-extern void *mem_copy_checked(void *, void *, u32);
 
 /* Decrypts a block into dst: it runs the transform (alg_vt8_call_checked_b) and finishes it,
    then the unpad method from the object's table, and copies the data out. The data must leave
@@ -44,11 +43,11 @@ s32 rsa_decrypt_block(S_00517308 *object, void *dst, u32 *out_len, u32 out_max, 
     if (err != 0) {
         return err;
     }
-    if ((u32)unpadded[1] > object->block_size - 11) {
+    if (unpadded[1] > object->block_size - 11) {
         return 0x20C;
     }
     *out_len = unpadded[1];
-    if ((u32)unpadded[1] > out_max) {
+    if (unpadded[1] > out_max) {
         return 0x218;
     }
     mem_copy_checked(dst, (void *)unpadded[0], unpadded[1]);
@@ -63,7 +62,7 @@ typedef struct {
 } RsaUnpadResult;
 
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     s32 (*unpad)(void *, RsaUnpadResult *, s32);
 } RsaPaddingMethods;
 
@@ -72,13 +71,10 @@ typedef struct {
     s32 block;
     u32 block_size;
     s32 used;
-    s32 f3C;
+    s32 unk_3C;
     RsaPaddingMethods *method;
 } RsaObject;
 
-extern s32 alg_vt8_call_checked_b(void *, s32, s32 *, s32, s32, s32, s32, s32);
-extern s32 alg_vtC_call_checked_b(void *, s32, s32 *, s32, s32, s32);
-extern void *mem_copy_checked(void *, void *, u32);
 
 /* The in-place form of rsa_decrypt_block: the input is decrypted from buf and the result is
    copied back into the same buffer. Parameters: object the object, buf the data, data_len the

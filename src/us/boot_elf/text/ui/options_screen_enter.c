@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
 
-/* NTSC-U boot counterpart of func_003B55D8. */
 extern void *image_loader_get(s32);
 extern s32 options_preview_row_us;
 extern s32 options_screen_state_us;
@@ -30,6 +29,9 @@ extern void options_build_list();
 __asm__(".extern D_U_001D89EC, 4");
 __asm__(".extern D_U_001D8A14, 4");
 extern void options_refresh_values(void);
+/* Enter callback of the options screen: resets the selection and popup state, sets up the preview
+   player, builds the frame and layout, shrinks the title if text 0x107 is too wide, then fills
+   the option list. */
 void options_screen_build(void) {
     s32 flag = 0;
     f32 lim = 0.49f;

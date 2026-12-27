@@ -1,66 +1,52 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_34.h"
 #include "names/us/levels/shared.h"
+#include "pvars/vidcomic_3.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L34_003BB648, with 60 Hz movement and effect timing. */
+/*
+ * NTSC-U version of `drop_once_object_update_vidcomic_3` in
+ * src/levels/34_vidcomic_3/gameplay/drop_once_object_update_vidcomic_3.c, with 60 Hz movement and
+ * effect timing.
+ */
 /* localdecomp:start func_L34_003B9968 */
-typedef struct {
-    f32 f0;
-    f32 f4;
-    s32 f8;
-} DropObjectVars;
 
-typedef struct {
-    u8 pad0[0x2C];
-    s32 f2C;
-    u8 pad30[0x10];
-    f32 f40;
-    u8 pad44[4];
-    s32 f48;
-} C_003BB648;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} DropObjectHeroPosition;
-
-typedef struct {
-    u8 pad0[0x80];
-    DropObjectHeroPosition pos;
-    u8 pad90[0x360 - 0x90];
-    s32 f360;
-} DropObjectHeroView;
-
-extern DropObjectHeroView hero_us;
+extern struct Hero hero_us;
 extern s16 D_001A4DC0[];
-extern C_003BB648 D_L34_001E24C0;
-extern s32 func_0037E0F0(void *, s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
+extern DropOnceObjectUpdateVidcomicView D_L34_001E24C0;
+extern s32 point_in_cuboid_us(void *, s32, s32);
+extern s32 moby_play_sound_us(s32, s32, void *);
 extern void moby_set_state(void *, s32, s32);
 extern f32 fabsf(f32);
 
-void drop_once_object_update_vidcomic3_us(u8 *a0) {
-    DropObjectVars *v = *(DropObjectVars **)(a0 + 0x68);
+/*
+ * Drops the object to its floor height once the hero stands in its area. The landing plays a sound
+ * and shakes the camera.
+ */
+void drop_once_object_update_vidcomic3_us(struct Moby *a0) {
+    struct DropOnceObjectVars *v = a0->pvar;
 
-    switch (a0[0x20]) {
+    switch (a0->state) {
     case 0:
-        if (func_0037E0F0(&hero_us.pos, v->f8, 0) && hero_us.f360 != 0
-            && fabsf(*(f32 *)(a0 + 0x10) - hero_us.pos.x) > 2.5f) {
+        if (point_in_cuboid_us(&hero_us.pos, v->cuboid, 0) && hero_us.ground_frames != 0
+            && fabsf(a0->position.x - hero_us.pos.x) > 2.5f) {
             moby_set_state(a0, 1, -1);
         }
         break;
     case 1:
         D_001A4DC0[0] = 2;
-        v->f4 += 0.011111111f;
-        *(f32 *)(a0 + 0x18) -= v->f4;
-        if (*(f32 *)(a0 + 0x18) < v->f0) {
-            func_0039FE80(0, 0, a0);
-            D_L34_001E24C0.f40 = 0.07f;
-            D_L34_001E24C0.f48 = 37;
-            D_L34_001E24C0.f2C = 0;
-            *(f32 *)(a0 + 0x18) = v->f0;
+        v->fall_speed += 0.011111111f;
+        a0->position.z -= v->fall_speed;
+        if (a0->position.z < v->floor_z) {
+            moby_play_sound_us(0, 0, a0);
+            D_L34_001E24C0.unk_40 = 0.07f;
+            D_L34_001E24C0.unk_48 = 37;
+            D_L34_001E24C0.unk_2C = 0;
+            a0->position.z = v->floor_z;
             moby_set_state(a0, 2, -1);
         }
         break;

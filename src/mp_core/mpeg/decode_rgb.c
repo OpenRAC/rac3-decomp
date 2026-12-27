@@ -4,11 +4,24 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mpeg_decode_rgb */
-typedef struct { u8 pad[0xC4]; s32 convert; u8 pad2[0x24]; s32 destination; s32 width; s32 height; s32 capacity; } MpegOutput;
-typedef struct { u8 pad[0x40]; MpegOutput *decoder; } MpegHandle;
+typedef struct {
+    /* 0x00 */ u8 pad[0xC4];
+    /* 0xC4 */ s32 convert;
+    /* 0xC8 */ u8 pad2[0x24];
+    /* 0xEC */ s32 destination;
+    /* 0xF0 */ s32 width;
+    /* 0xF4 */ s32 height;
+    /* 0xF8 */ s32 capacity;
+} MpegOutput;
+typedef struct {
+    /* 0x00 */ u8 pad[0x40];
+    /* 0x40 */ MpegOutput *decoder;
+} MpegHandle;
 extern s32 mpeg_decode_next(MpegHandle *);
-/* mpeg_decode_rgb: Select the uncached destination and capacity in macroblocks, enable color
- * conversion and decode the next picture on handle. */
+/*
+ * Select the uncached destination and capacity in macroblocks, enable color conversion and decode
+ * the next picture on handle.
+ */
 void mpeg_decode_rgb(MpegHandle *handle, u32 destination, s32 macroblocks) {
     MpegOutput *decoder = handle->decoder;
     decoder->convert = 1;

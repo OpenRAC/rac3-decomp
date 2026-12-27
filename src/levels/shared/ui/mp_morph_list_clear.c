@@ -38,7 +38,6 @@ s32 mp_morph_list_is_full(void) {
 
 /* localdecomp:start func_L39_0051E268 */
 extern s32 mp_morph_moby_count[];
-extern s32 mp_morph_moby_list[];
 extern s32 mp_morph_moby_count_b;
 /* Removes moby a0 from the live morph creature list and stores the new count. */
 void mp_morph_list_remove(s32 moby) {

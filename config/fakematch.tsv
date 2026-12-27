@@ -78,61 +78,61 @@ src/levels/shared/weapons/rocket_spawn_mp.c	func_L39_0054B4B8	extra temporary ho
 src/levels/shared/weapons/turret_chain_node_init.c	func_L04_003D0C40	dead store; its QImode read of m[0x21] orders gcse's PRE copies as retail
 src/levels/shared/weapons/turret_chain_node_init.c	func_L04_003D0C40	do { } while (0) group; stops cse1 following the -1 test into the else-if
 src/mp_core/cdvd/cdvd.c	func_00138748	volatile access orders this store for sched1, as in its boot_elf twin func_0012B300
-src/mp_core/dme/connection.c	func_0014C7D8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/connection.c	func_0014EE08	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/endpoint.c	func_00166530	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/endpoint.c	func_00166A40	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/dme/connection.c	func_0014C7D8	asm body: whole function. The C version
+src/mp_core/dme/connection.c	func_0014EE08	asm body: whole function. The C version
+src/mp_core/dme/endpoint.c	func_00166530	asm body: whole function. The C version
+src/mp_core/dme/endpoint.c	func_00166A40	asm body: whole function. The C version
 src/mp_core/dme/endpoint.c	func_00166C90	register pin
 src/mp_core/dme/endpoint.c	func_00166C90	register pin
 src/mp_core/dme/endpoint.c	func_00166C90	register pin
-src/mp_core/dme/endpoint.c	func_00167150	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/handshake.c	func_00168F50	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/handshake.c	func_001694D8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/handshake.c	func_001698A8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/object.c	func_0016F7D8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/dme/endpoint.c	func_00167150	asm body: whole function. The C version
+src/mp_core/dme/handshake.c	func_00168F50	asm body: whole function. The C version
+src/mp_core/dme/handshake.c	func_001694D8	asm body: whole function. The C version
+src/mp_core/dme/handshake.c	func_001698A8	asm body: whole function. The C version
+src/mp_core/dme/object.c	func_0016F7D8	asm body: whole function. The C version
 src/mp_core/dme/object.c	func_00170AE0	register pin: retail keeps the field in $a1 and &def->layout in $t0; plain C
-src/mp_core/dme/packet.c	func_00168158	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/peer.c	func_001641B0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/dme/packet.c	func_00168158	asm body: whole function. The C version
+src/mp_core/dme/peer.c	func_001641B0	asm body: whole function. The C version
 src/mp_core/dme/peer_lookup.c	func_00164B10	register pin
 src/mp_core/dme/peer_lookup.c	func_00165730	no-op increment and decrement of portB, keeps its load where retail has it (permuter find)
-src/mp_core/dme/peer_stream.c	func_00174BE0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/register_peer_services.c	func_00162B28	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/register_peer_services.c	func_00162FD0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/session.c	func_00172248	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/dme/session.c	func_00172B58	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/dme/peer_stream.c	func_00174BE0	asm body: whole function. The C version
+src/mp_core/dme/register_peer_services.c	func_00162B28	asm body: whole function. The C version
+src/mp_core/dme/register_peer_services.c	func_00162FD0	asm body: whole function. The C version
+src/mp_core/dme/session.c	func_00172248	asm body: whole function. The C version
+src/mp_core/dme/session.c	func_00172B58	asm body: whole function. The C version
 src/mp_core/dme/session.c	func_00173210	barrier: keeps field->size and the counter step ahead of the
 src/mp_core/dme/session.c	func_00173210	register pin: retail holds field->size in $v1 and the loop test in $a0
-src/mp_core/input/keyboard_is_modifier.c	func_00190CF0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/input/keyboard_lookup_key.c	func_00191A78	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/input/usb_hid.c	func_00190338	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/input/keyboard_is_modifier.c	func_00190CF0	asm body: whole function. The C version
+src/mp_core/input/keyboard_lookup_key.c	func_00191A78	asm body: whole function. The C version
+src/mp_core/input/usb_hid.c	func_00190338	asm body: whole function. The C version
 src/mp_core/kernel/thread.c	func_001271D0	asm body: the context reset, one block in retail: the sq $0 stores in address order,
 src/mp_core/kernel/timer.c	func_0012DCB0	asm body: the timer read, func_0012DC60's hand-written body inlined with the result in
-src/mp_core/medius/format_message_id.c	func_00183B38	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/net/game_settings.c	func_00199C80	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/medius/format_message_id.c	func_00183B38	asm body: whole function. The C version
+src/mp_core/net/game_settings.c	func_00199C80	asm body: whole function. The C version
 src/mp_core/net/queue_socket_open.c	func_00149388	both arms are the same; the test on pkt gives retail's register choice for
-src/mp_core/net/queue_socket_open.c	func_00149590	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/net/ring.c	func_001481C8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/net/ring_pump.c	func_00149C90	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/net/ring_pump.c	func_00149DD8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/net/queue_socket_open.c	func_00149590	asm body: whole function. The C version
+src/mp_core/net/ring.c	func_001481C8	asm body: whole function. The C version
+src/mp_core/net/ring_pump.c	func_00149C90	asm body: whole function. The C version
+src/mp_core/net/ring_pump.c	func_00149DD8	asm body: whole function. The C version
 src/mp_core/net/world_state.c	func_0019B928	dead branch, both arms return 0; it loads D_002416B8 where retail does (permuter find)
-src/mp_core/peer/channel.c	func_00177908	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/peer/media_pool.c	func_00175FB8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/peer/media_pool.c	func_001767C8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/peer/member.c	func_0017AE08	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/peer/queue_audio.c	func_0017C5A8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/peer/receive.c	func_00179CB0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/peer/receive.c	func_00179F80	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/peer/channel.c	func_00177908	asm body: whole function. The C version
+src/mp_core/peer/media_pool.c	func_00175FB8	asm body: whole function. The C version
+src/mp_core/peer/media_pool.c	func_001767C8	asm body: whole function. The C version
+src/mp_core/peer/member.c	func_0017AE08	asm body: whole function. The C version
+src/mp_core/peer/queue_audio.c	func_0017C5A8	asm body: whole function. The C version
+src/mp_core/peer/receive.c	func_00179CB0	asm body: whole function. The C version
+src/mp_core/peer/receive.c	func_00179F80	asm body: whole function. The C version
 src/mp_core/peer/ring.c	func_0017C948	register pins: retail computes the difference into $v1 and the masked
-src/mp_core/peer/ring.c	func_0017CA38	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/peer/room.c	func_00179448	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/bignum.c	func_0015BBC8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/connection.c	func_0016B620	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/connection.c	func_0016BE08	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/dns.c	func_00160740	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/dns.c	func_00160A48	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/frame.c	func_0016E910	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/keys.c	func_0015F478	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/rt/open_platform_socket.c	func_00161130	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/peer/ring.c	func_0017CA38	asm body: whole function. The C version
+src/mp_core/peer/room.c	func_00179448	asm body: whole function. The C version
+src/mp_core/rt/bignum.c	func_0015BBC8	asm body: whole function. The C version
+src/mp_core/rt/connection.c	func_0016B620	asm body: whole function. The C version
+src/mp_core/rt/connection.c	func_0016BE08	asm body: whole function. The C version
+src/mp_core/rt/dns.c	func_00160740	asm body: whole function. The C version
+src/mp_core/rt/dns.c	func_00160A48	asm body: whole function. The C version
+src/mp_core/rt/frame.c	func_0016E910	asm body: whole function. The C version
+src/mp_core/rt/keys.c	func_0015F478	asm body: whole function. The C version
+src/mp_core/rt/open_platform_socket.c	func_00161130	asm body: whole function. The C version
 src/mp_core/rt/send_public_key.c	func_0016C710	register pin: retail keeps extra in $s6 and size in $s5 (gcc swaps them)
 src/mp_core/storage/fio.c	func_0012AE40	dead store of slot; gcse PRE reuses its high(D_0019DD10) so the lui leads
 src/mp_core/storage/fio.c	func_0012AE40	dead stores of slot (flow deletes them): their high(D_001C6A00) and
@@ -140,13 +140,13 @@ src/mp_core/storage/fio.c	func_0012B080	dead store of slot; gcse PRE reuses its 
 src/mp_core/storage/fio.c	func_0012B080	dead store of slot; its high(D_001C5F40) comes before async = 0 for gcse PRE
 src/mp_core/storage/fio.c	func_0012B2F0	as in func_0012B080 (12AE40.c), the dead store of slot and the nested
 src/mp_core/storage/fio.c	func_0012B2F0	dead store; it makes buf & 0xF available here, so gcse PRE computes it
-src/mp_core/upnp/update.c	func_00157000	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/voice/create_synths.c	func_0018D8E0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/voice/fft.c	func_00183F50	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/voice/fft.c	func_00184078	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/voice/levels.c	func_00184CA8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/xml/parse.c	func_0015B0A8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
-src/mp_core/xml/parse.c	func_0015B640	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/upnp/update.c	func_00157000	asm body: whole function. The C version
+src/mp_core/voice/create_synths.c	func_0018D8E0	asm body: whole function. The C version
+src/mp_core/voice/fft.c	func_00183F50	asm body: whole function. The C version
+src/mp_core/voice/fft.c	func_00184078	asm body: whole function. The C version
+src/mp_core/voice/levels.c	func_00184CA8	asm body: whole function. The C version
+src/mp_core/xml/parse.c	func_0015B0A8	asm body: whole function. The C version
+src/mp_core/xml/parse.c	func_0015B640	asm body: whole function. The C version
 src/mp_core/xml/session.c	func_001593A0	register pins: retail copies session to $v1 and onEnd to $v0 at entry and sets
 src/mp_core/xml/session.c	func_001593A0	see above
 src/us/boot_elf/text/moby/moby_anim_advance.c	func_U_003C7250	asm body: whole function. The original is hand-written assembly: NTSC-U's copy of PAL's ASM_FUNC func_003C7398
@@ -178,7 +178,7 @@ src/us/levels/shared/gameplay/pickups/vendor_draw_weapon_strip.c	func_L01_004BB1
 src/us/levels/shared/gameplay/pickups/vendor_draw_weapon_strip.c	func_L01_004BB1B8	stand-in -1 for the clamps; loop opt hoists it, reload rematerialises it in the block (retail li $a0,-1, 20 in $v1)
 src/us/levels/shared/hero/xp_level_check.c	owned_5138F8	dead arm (special_5138F8 is always 0); its refs give the loop's hoisted 1 retail's register
 src/us/levels/shared/hero/xp_level_check.c	unlocked_5138F8	dead arm (special_5138F8 is always 0); its refs give the loop's hoisted 1 retail's register
-src/us/levels/shared/moby/enemy_take_hit.c	func_L01_0044FCD0	empty asm barrier; without the 50 Hz division the cse copies of F(state, 0x58) and F(health, 0) swap $f3/$f4, this one insn of live length restores retail's order
+src/us/levels/shared/moby/enemy_take_hit.c	func_L01_0044FCD0	empty asm barrier; without the 50 Hz division the cse copies of *(f32 *)&state->unk_58 and *(f32 *)&health->damage swap $f3/$f4, this one insn of live length restores retail's order
 src/us/levels/shared/render/n60_bullet_ember_trail.c	func_L01_0035C620	tex pinned to $s4 and colour to $s1; without the 50 Hz life rescale, plain C gives tex $s5 and the loop counter $s4 (retail swaps them), and pinning tex alone shifts the tail registers by one
 src/us/levels/shared/render/small_missile_flight.c	func_L01_00343330	25 empty asm statements only raise gcse's insn count (expression hash table 451 -> 463 buckets),
 src/us/levels/shared/render/small_missile_flight.c	func_L01_00343330	cls is a second name of hc (s16), so the last three tests use the sign-extended class as retail

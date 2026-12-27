@@ -4,7 +4,5 @@
 
 #undef hero_pad_003B9B68
 #define hero_pad_003B9B68 D_001D52FC_003B9B68
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

@@ -22,8 +22,10 @@ extern s32 ssl_time_new(void);
 extern void crypto_new_ex_data(s32, void *, void *);
 extern s32 ssl_session_ex_class __attribute__((section(".data")));
 
-/* ssl_session_new: Allocate a session with one reference, a creation time and a default timeout.
- * Return null on failure. */
+/*
+ * Allocate a session with one reference, a creation time and a default timeout. Return null on
+ * failure.
+ */
 void *ssl_session_new(void) {
     SslSessionRecord *session = CRYPTO_malloc(0xD0);
     if (session == 0) {

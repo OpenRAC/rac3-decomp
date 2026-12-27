@@ -2,29 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-} Vec_00349D18;
-typedef struct {
-    u8 pad[0x68];
-    Vec_00349D18 *w68;
-} Obj_00349D18;
-
-extern f32 vidcomic_target_height_margin;
-extern float vidcomic_hazard_damage;
-extern float vidcomic_hazard_radius;
-extern u8 zero_vector_vidcomic_boss[8];
-extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
 
 /* localdecomp:start func_L31_0034B580 */
 typedef struct {
@@ -36,22 +15,18 @@ typedef struct {
     s32 cycle_step;
 } VidcomicBossPathVars;
 
-typedef struct {
-    u8 pad[0x68];
-    VidcomicBossPathVars *vars;
-} VidcomicBossPathMoby;
 
 extern s32 vidcomic_boss_attack_cycle_length;
 __asm__(".extern D_L31_001DD21C, 4");
 extern s32 rand_int(s32, s32);
 extern void moby_set_state(void *, s32, s32);
-extern void vidcomic_boss_start_path(VidcomicBossPathMoby *);
+extern void vidcomic_boss_start_path(struct Moby *);
 
 /* Picks the boss's next path from one of two groups of splines, alternating between the groups:
    a random one, or the group's last one on the final pass of the cycle. Sets the matching state
    (2, or 3 for the last one) and restarts the path. */
-void vidcomic_boss_next_path(VidcomicBossPathMoby *moby) {
-    VidcomicBossPathVars *vars = moby->vars;
+void vidcomic_boss_next_path(struct Moby *moby) {
+    VidcomicBossPathVars *vars = moby->pvar;
 
     vars->previous_spline_slot = vars->spline_slot;
     if (vars->spline_slot >= vars->first_group_count) {

@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_003B3208 (src/boot_elf/text/3B3208.c): func_003E7670 is called with 0, not 1 */
+/* NTSC-U version of `gui_init`: func_003E7670 is called with 0, not 1. */
 /* localdecomp:start func_U_003B3068 */
 extern void widget3d_set_aspect_correction(s32);
 extern s32 gui_handlers_register(void);
@@ -21,20 +22,24 @@ extern u8 front_gui_heap_0_buffer_us[];
 extern u8 front_gui_heap_1_buffer_us[];
 extern s32 *gui_context_get(s32 idx);
 
+
+/* Sets up the front-end GUI: registers the element methods, sets the screen metrics, registers
+   page 0 and ten static objects in the manager's slots, creates two memory pools and selects page
+   0. Returns nonzero if both pools were created. */
 s32 gui_init(void) {
     s32 ok = 1;
     void *p;
     s32 i;
     s32 r;
     s32 t;
-    u8 *x;
+    FrontGuiInitGlobalManager *x;
 
     widget3d_set_aspect_correction(1);
     gui_handlers_register();
     gui_screen_metrics_setup(0);
     gui_manager_init();
     x = gui_manager_us;
-    if (*(s32 *)(x + 4) != 0) {
+    if (x->unk_04 != 0) {
         p = x;
     } else {
         p = gui_manager_init();

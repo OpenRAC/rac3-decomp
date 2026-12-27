@@ -6,8 +6,6 @@
 #define front_vram_next_free D_001D4BB0_003CE2C0
 #undef front_vram_free_start
 #define front_vram_free_start D_001D4BB4_003CE2C0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_dma_cursor
 #define front_dma_cursor D_001DA050_003CE2C0
 #undef sky_dma_reserved_qword

@@ -1,28 +1,17 @@
 #include "common.h"
 #include "names/us/mp_core.h"
 #include "cpu.h"
+#include "structs/mp_net_types.h"
 
 /* NTSC-U version of func_0019BC10 (src/mp_core/net/voice.c): the NTSC vblank advances the playback
  * clock by 16.7 ms (16700) where PAL's advances it by 20 ms (20000). */
 
-typedef struct {
-    s32 remaining;
-    s32 wakeups;
-    s32 alarm;
-    s32 enabled;
-} AlarmState;
-
-typedef struct {
-    s32 thread;
-    AlarmState alarmState;
-} VoiceTimer;
 
 extern s32 voice_playback_microseconds_us;
 extern s32 net_vblanks_us;
 extern s32 voice_periodic_six_us;
 extern s32 voice_periodic_eight_us[] __attribute__((section(".sdata")));
 extern s32 voice_output_direction_us;
-extern s32 func_U_0012E3E8(s32 ticks, s32 (*handler)(s32, s32, s32, VoiceTimer *), VoiceTimer *timer);
 extern s32 func_U_0019BE10(s32 alarm, s32 time, s32 scheduled, VoiceTimer *timer);
 
 /* localdecomp:start func_U_0019BD50 */

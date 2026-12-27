@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_0045B110 */
 typedef struct WalkerGroundZone {
@@ -8,15 +9,6 @@ typedef struct WalkerGroundZone {
     u8 active;
     u16 material_mask;
 } WalkerGroundZone;
-typedef struct WalkerGroundMoby {
-    u8 pad0[0x10];
-    u8 position[8];
-    f32 z;
-    u8 pad1C[0x43 - 0x1C];
-    u8 anim;
-    u8 pad44[4];
-    f32 anim_speed;
-} WalkerGroundMoby;
 typedef struct WalkerGroundVars {
     u8 pad0[8];
     f32 step_up;
@@ -29,7 +21,7 @@ typedef struct WalkerGroundVars {
     s32 flags;
     u8 pad3C[0x50 - 0x3C];
     u8 ground_normal[8];
-    f32 f58;
+    f32 unk_58;
     u8 pad5C[0x90 - 0x5C];
     f32 ground_z;
     s32 status;
@@ -72,7 +64,7 @@ extern void damage_queue_add_unpushed(void *, void *, s32, void *, f32);
    rise, too deep a drop, too steep a slope or flagged ground, updates the grounded and airborne
    counts and status flags, picks the turning animation and animation speed, and kills the moby
    if it is in deep water or a death zone (probably). */
-void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void *goal) {
+void walker_check_ground(struct Moby *moby, WalkerGroundVars *walker, void *goal) {
     s32 blocked;
     f32 value;
     f32 min_rate;
@@ -80,16 +72,16 @@ void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void 
 
     blocked = 0;
     walker_probe_ground(moby, walker, 0.0f);
-    if (moby->z < walker->ground_z - walker->step_up) {
+    if (moby->position.z < walker->ground_z - walker->step_up) {
         blocked = 1;
         walker->status |= 2;
     }
-    if (((*(u8 *)&walker->flags ^ 1) & 1) && walker->airborne_frames < 5 && walker->ground_z + walker->step_down < moby->z) {
+    if (((*(u8 *)&walker->flags ^ 1) & 1) && walker->airborne_frames < 5 && walker->ground_z + walker->step_down < moby->position.z) {
         blocked = 1;
         walker->status |= 1;
     }
     if (walker->grounded_frames != 0) {
-        value = fast_atan2(walker->f58, vec_length_xy(walker->ground_normal));
+        value = fast_atan2(walker->unk_58, vec_length_xy(walker->ground_normal));
         if (walker->max_slope < value) {
             blocked = 1;
             walker->status |= 4;
@@ -106,9 +98,9 @@ void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void 
         walker_restore_position(moby, walker);
         walker_probe_ground(moby, walker, 0.0f);
     }
-    if (moby->z <= walker->ground_z) {
-        if (walker->ground_z <= moby->z - walker->vertical_speed) {
-            moby->z = walker->ground_z;
+    if (moby->position.z <= walker->ground_z) {
+        if (walker->ground_z <= moby->position.z - walker->vertical_speed) {
+            moby->position.z = walker->ground_z;
         }
         walker->airborne_frames = 0;
         walker->grounded_frames = walker->grounded_frames + 1;
@@ -117,9 +109,9 @@ void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void 
         walker->airborne_frames = walker->airborne_frames + 1;
     }
     if (walker->flags & 0x400) {
-        walker->goal_distance = vec_distance(moby->position, goal);
+        walker->goal_distance = vec_distance((u8 *)&moby->position, goal);
     } else {
-        walker->goal_distance = vec_distance_xy(moby->position, goal);
+        walker->goal_distance = vec_distance_xy((u8 *)&moby->position, goal);
     }
     if (walker->goal_distance <= walker->arrive_radius) {
         walker->status |= 0x80;
@@ -132,7 +124,7 @@ void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void 
         }
     }
     if (walker->flags & 0x80) {
-        if (moby->anim == walker->move_anim_a || moby->anim == walker->move_anim_b) {
+        if (moby->cur_seq == walker->move_anim_a || moby->cur_seq == walker->move_anim_b) {
             value = walker->anim_full_speed == 0.0f ? walker->max_speed : walker->anim_full_speed;
             value = walker->speed / value;
             moby->anim_speed = value;
@@ -148,8 +140,8 @@ void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void 
     }
     if (walker->flags & 0x40) {
         if ((walker->state_flags & 2) && walker->turn_speed != 0.0f) {
-            if (moby->anim == walker->move_anim_a || moby->anim == walker->move_anim_b) {
-                walker->saved_anim = moby->anim;
+            if (moby->cur_seq == walker->move_anim_a || moby->cur_seq == walker->move_anim_b) {
+                walker->saved_anim = moby->cur_seq;
                 if (0.0f < walker->turn_speed) {
                     moby_anim_blend(moby, walker->turn_anim_a, 0, 8);
                 } else {
@@ -157,7 +149,7 @@ void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void 
                 }
             }
         } else {
-            if (moby->anim == walker->turn_anim_a || moby->anim == walker->turn_anim_b) {
+            if (moby->cur_seq == walker->turn_anim_a || moby->cur_seq == walker->turn_anim_b) {
                 if (walker->saved_anim != 0xFF) {
                     moby_anim_blend(moby, walker->saved_anim, 0, 8);
                 }
@@ -166,7 +158,7 @@ void walker_check_ground(WalkerGroundMoby *moby, WalkerGroundVars *walker, void 
     }
     if (walker->flags & 0x200) {
         if (walker_below_zone_height(moby, walker) != 0) {
-            damage_queue_add_unpushed(moby, 0, 0x10000, moby->position, 255.0f);
+            damage_queue_add_unpushed(moby, 0, 0x10000, (u8 *)&moby->position, 255.0f);
         }
     }
 }

@@ -8,8 +8,6 @@
 #define gadget_sound_bank_iop_base D_001D4B38_0039A798
 #undef equipped_gun
 #define equipped_gun D_001D4C40_0039AA38
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef disc_toc
 #define disc_toc D_160C40
 #undef disc_toc_0039A798

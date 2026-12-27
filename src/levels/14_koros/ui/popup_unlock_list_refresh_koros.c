@@ -3,17 +3,10 @@
 #include "names/levels/data_14.h"
 #include "names/levels/level_14.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L14_004864F0 */
-typedef struct PopupUnlockEntry {
-    int label_id;
-    int a4;
-    int a8;
-    unsigned bits;
-    int kind;
-    unsigned char unlocked;
-} PopupUnlockEntry;
-extern PopupUnlockEntry popup_unlock_list[];
+extern struct PopupUnlockList popup_unlock_list[];
 __asm__(".extern D_L14_002EDC98, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -27,7 +20,7 @@ int challenge_mode_active(void);
 void popup_unlock_list_refresh_koros(void) {
     int i;
     int j;
-    for (i = 0; popup_unlock_list[i].label_id; i++) {
+    for (i = 0; popup_unlock_list[i].key; i++) {
         switch (popup_unlock_list[i].kind) {
         case 0:
             popup_unlock_list[i].unlocked = challenge_mode_active() ||
@@ -45,12 +38,13 @@ void popup_unlock_list_refresh_koros(void) {
             popup_unlock_list[i].unlocked = (popup_seen_bits[popup_unlock_list[i].bits >> 2] & (1 << (popup_unlock_list[i].bits & 0x1F))) != 0;
             break;
         case 3:
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
             popup_unlock_list[i].unlocked = D_00142693[0] != 0;
             popup_unlock_list[i].unlocked = challenge_mode_active();
             break;
         case 4:
         default:
-            if (popup_unlock_list[i].label_id == 0x1C3) popup_unlock_list[i].unlocked = 1;
+            if (popup_unlock_list[i].key == 0x1C3) popup_unlock_list[i].unlocked = 1;
             else {
                 popup_unlock_list[i].unlocked = D_00142693[0] != 0;
                 popup_unlock_list[i].unlocked = challenge_mode_active();

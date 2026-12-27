@@ -1,23 +1,31 @@
 #include "common.h"
 #include "names/levels/level_02.h"
 #include "names/variants/levels/02_florana/gameplay/florana_thrower_projectile_trail_clear.h"
+#include "structs/florana_records.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L02_003519F0 */
-typedef int u128_t __attribute__((mode(TI)));
 extern s32 zero_vector[2];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xB8];
+    /* 0xB8 */ u8 *unk_B8;
+} FloranaThrowerProjectileTrailClearProjectile;
+
 
 /* Empties the 30-entry trail history that the thrown projectile keeps in its owner's pvars:
    resets the head, count and timer and zeroes the positions at the old head and in slot 0. */
-void florana_thrower_projectile_trail_clear(u8 *projectile) {
-    u8 *owner_pvars = *(u8 **)(*(u8 **)(projectile + 0xB8) + 0x68);
-    u128_t *zero;
+void florana_thrower_projectile_trail_clear(FloranaThrowerProjectileTrailClearProjectile *projectile) {
+    struct FloranaThrowerProjectileOwnerVars *owner_pvars = ((struct Moby *)projectile->unk_B8)->pvar;
+    vu0_q *zero;
     s32 i;
-    zero = (u128_t *)zero_vector;
+    zero = (vu0_q *)zero_vector;
     for (i = 0x1D; i >= 0; i--) {
-        *(u128_t *)(owner_pvars + 0x310 + *(s32 *)(owner_pvars + 0x914) * 16) = *zero;
-        *(s32 *)(owner_pvars + 0x914) = 0;
-        *(s32 *)(owner_pvars + 0x918) = 0;
-        *(s32 *)(owner_pvars + 0x910) = 0;
+        ((vu0_q *)(&owner_pvars->unk_00[784]))[owner_pvars->unk_914] = *zero;
+        owner_pvars->unk_914 = 0;
+        owner_pvars->unk_918 = 0;
+        owner_pvars->unk_910 = 0;
     }
 }
 /* localdecomp:end func_L02_003519F0 */

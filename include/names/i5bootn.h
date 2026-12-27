@@ -16,6 +16,7 @@
 #define launcher_load_payload func_00800488
 #define launcher_main func_00800698
 #define libc_exit_i5bootn func_008006E0
+#define exit_k_copy func_00800790
 #define exit_init_tlb_i5bootn func_008007C0
 #define exit_with_tlb_reset_i5bootn func_008007C8
 #define set_crt_mode_i5bootn func_00800820
@@ -77,6 +78,10 @@
 #define init_tlb_i5bootn func_00801090
 #define copy_words_i5bootn func_008010A8
 #define set_tlb_entry_i5bootn func_008010E8
+#define init_tlb func_008010F8
+#define kputchar_i5bootn func_008014A0
+#define serial_putchar func_008014D8
+#define kprintf_ftoi_i5bootn func_00801510
 #define kprintf_print_double func_008015A0
 #define kprintf_core_i5bootn func_00801778
 #define kprintf_serial_putc_i5bootn func_00802490
@@ -84,10 +89,30 @@
 #define kprintf_i5bootn func_00802508
 #define enable_interrupts_i5bootn func_008025D8
 #define do_global_ctors_i5bootn func_00802640
+#define main_i5bootn func_008026F0
+#define divdi3 func_00802710
+#define fixunsdfdi_i5bootn func_00802E00
+#define floatdidf_i5bootn func_00802EF0
+#define moddi3_i5bootn func_00802F88
+#define udivdi3 func_008035F0
+#define umoddi3_i5bootn func_00803BC0
+#define pack_d_i5bootn func_00804100
+#define unpack_d_i5bootn func_00804230
+#define fpadd_parts_i5bootn func_008042D0
+#define dpadd_i5bootn func_00804510
+#define dpsub_i5bootn func_00804568
+#define dpmul_i5bootn func_008045D0
+#define dpdiv_i5bootn func_00804878
 #define i5bootn_fpcmp_parts func_008049E0
+#define dpcmp_i5bootn func_00804AF8
+#define litodp_i5bootn func_00804B48
 #define i5bootn_dptoul func_00804C08
 #define i5bootn_make_dp func_00804CA8
+#define dptofp_i5bootn func_00804CD8
+#define pack_f_i5bootn func_00804D30
+#define unpack_f_i5bootn func_00804E40
 #define i5bootn_make_fp func_00804F00
 #define i5bootn_fptodp func_00804F30
+#define muldi3_i5bootn func_00804F70
 
 #endif

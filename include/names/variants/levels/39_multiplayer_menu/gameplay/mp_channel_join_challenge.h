@@ -18,6 +18,8 @@
 #define net_rating_settings_short D_1A6950
 #undef timer_ticks_short
 #define timer_ticks_short func_12DCB0
+#undef divide_u64_short
+#define divide_u64_short func_130760
 #undef mp_session_connect_server_006DC7C8
 #define mp_session_connect_server_006DC7C8 func_L39_006DCDB8_006DC7C8
 

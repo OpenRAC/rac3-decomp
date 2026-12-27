@@ -2,9 +2,11 @@
 #include "names/us/levels/level_27.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L27_003F3290 (src/levels/27_aquatos_base/L27_003F3290.c) */
 /* localdecomp:start func_L27_003F0E30 */
-typedef struct { int key; int off; } ItemLevelEntry;
+typedef struct {
+    /* 0x00 */ int key;
+    /* 0x04 */ int off;
+} ItemLevelEntry;
 extern ItemLevelEntry item_level_table_aquatos_base_us[];
 __asm__(".extern D_L27_002D3E00, 16");
 extern unsigned char level_visited_us[8];

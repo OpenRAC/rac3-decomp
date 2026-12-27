@@ -1,7 +1,12 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/globals_vehicles.h"
+#include "structs/cutscene.h"
 
-/* NTSC-U version of func_003BDFB0 (boot_elf): 80 -> 96 */
+/*
+ * NTSC-U version of `scene_update` in src/boot_elf/text/system/scene_update_mobys.c: (boot_elf):
+ * 80 -> 96.
+ */
 /* localdecomp:start func_U_003BDEC0 */
 extern void front_scene_load_set(s32);
 extern void screen_sound_play(s32);
@@ -9,26 +14,30 @@ extern s32 scene_apply_camera_key(void);
 extern void scene_update_mobys(void);
 extern s32 scene_finished_count_us;
 extern s32 scene_current_index_us[];
-typedef struct { u8 pad0[0x34]; s32 f34; s32 f38; s32 f3C; s16 f40; } SceneFrameState;
-extern SceneFrameState cutscene_player_state_us[];
+extern CutscenePlayback cutscene_playback_us[];
+
+/*
+ * Goes to the next frame of the scene: loads the next set of data every 96 frames, applies the
+ * camera key and updates the mobys. Returns 1 after the last frame.
+ */
 s32 scene_advance_frame_us(void) {
-    SceneFrameState *p = cutscene_player_state_us;
-    s32 temp_3;
-    s32 temp_4;
+    CutscenePlayback *p = cutscene_playback_us;
+    s32 frame;
+    s32 scene_index;
     s32 var_17;
 
     var_17 = 0;
-        p->f38 = p->f38 + 1;
-        temp_3 = p->f34 + 1;
-        p->f34 = temp_3;
-    if (temp_3 == 1) {
+        p->chunk_frame = p->chunk_frame + 1;
+        frame = p->frame + 1;
+        p->frame = frame;
+    if (frame == 1) {
         screen_sound_play(scene_current_index_us[0]);
     }
-    if (p->f40 >= p->f34) {
-        if (p->f38 >= 0x60) {
-            temp_4 = p->f3C + 1;
-            p->f3C = temp_4;
-            front_scene_load_set(temp_4);
+    if (p->length >= p->frame) {
+        if (p->chunk_frame >= 0x60) {
+            scene_index = p->chunk + 1;
+            p->chunk = scene_index;
+            front_scene_load_set(scene_index);
         }
         scene_apply_camera_key();
         scene_update_mobys();

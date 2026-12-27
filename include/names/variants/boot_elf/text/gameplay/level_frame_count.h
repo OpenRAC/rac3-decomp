@@ -14,33 +14,11 @@
 #define hero_pad_003E5970 D_001D52FC_003E5970
 #undef level_current
 #define level_current D_001D545C_003E5970
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef level_frame_counter
 #define level_frame_counter D_001D9D00_003E5970
 #undef camera_views
 #define camera_views D_00222480_003E5A98
 #undef render_view_state
 #define render_view_state D_00225900_003E5A98
-#undef overlay_dialog_003E17D0
-#define overlay_dialog_003E17D0 D_00306D00_003E17D0
-#undef item_owned
-#define item_owned D_142CA0
-#undef hero_short
-#define hero_short D_1A4BE0
-#undef gui_manager_init_003E4940
-#define gui_manager_init_003E4940 func_003E6FC0_003E4940
-#undef gui_manager_current_page_003E4940
-#define gui_manager_current_page_003E4940 func_003E71A0_003E4940
-#undef gui_screen_set_state
-#define gui_screen_set_state func_003E73A8_003E4940
-#undef gui_element_get_bounds
-#define gui_element_get_bounds func_003E7F38_003E41F8
-#undef gui_element_set_text_by_id
-#define gui_element_set_text_by_id func_003E8048_003E4940
-#undef libc_sprintf
-#define libc_sprintf func_11B2E8
-#undef libc_strlen
-#define libc_strlen func_11B868
 
 #endif

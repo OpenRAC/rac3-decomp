@@ -3,15 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/weapon.h"
 
 /* localdecomp:start func_L03_0032F520 */
-typedef struct { char pad[0x84]; unsigned short v; char pad2[0xF0-0x86]; } LevelWeaponRow;
 extern unsigned char story_flags[];
 extern unsigned char item_owned[];
 extern unsigned char item_new[];
 extern unsigned char item_weapon_rows[];
 extern int item_ammo[];
-extern LevelWeaponRow weapon_table_l03[1];
+extern struct WeaponRow weapon_table_l03[1];
 void objectives_refresh_all(void);
 void quick_select_remove(int a);
 void recent_guns_remove(int a);
@@ -28,7 +28,7 @@ void challenge_return_lent_item(void) {
         objectives_refresh_all();
         quick_select_remove(item);
         recent_guns_remove(item);
-        if (((LevelWeaponRow *)weapon_table_l03)[item_weapon_rows[item]].v != 0) {
+        if (((struct WeaponRow *)weapon_table_l03)[item_weapon_rows[item]].round_price != 0) {
             item_ammo[item] = 0;
         } else if (item == 0x87) {
             func_L03_0035AD98();

@@ -4,8 +4,6 @@
 
 #undef gui_sprite_type_id
 #define gui_sprite_type_id D_001D9760_g
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef draw_gradient_rect
 #define draw_gradient_rect func_0038C6F0_003EEBF8
 

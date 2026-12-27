@@ -17,7 +17,7 @@ extern s32 arena_enter_camera_angles_us;
 /* Sets up a moby with three level helper calls (func_L07_00474888, 00476A68, 00476FD8), configures
  * three effect slots with func_L07_003EAAD0, 003EA9E8 and 003EAA58, then calls func_L07_00442528
  * with 3. */
-void arena_menu_enter(s32 object) {
+void arena_menu_enter_us(s32 object) {
     func_L07_00474888(object);
     func_L07_00476A68();
     func_L07_00476FD8();

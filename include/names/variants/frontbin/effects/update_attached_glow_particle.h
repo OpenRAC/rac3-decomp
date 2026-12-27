@@ -2,23 +2,19 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_EFFECTS_UPDATE_ATTACHED_GLOW_PARTICLE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_EFFECTS_UPDATE_ATTACHED_GLOW_PARTICLE_H
 
-#undef engine_flame_strength_base_003BFD60
-#define engine_flame_strength_base_003BFD60 D_001D8E64_003BFD60
-#undef engine_glow_color_003BFD60
-#define engine_glow_color_003BFD60 D_001D8E68_003BFD60
-#undef engine_glow_size_003BFD60
-#define engine_glow_size_003BFD60 D_001D8E6C_003BFD60
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef ship_engine_state_003BFD60
-#define ship_engine_state_003BFD60 D_001DA318_003BFD60
-#undef engine_glow_particles_003BFD60
-#define engine_glow_particles_003BFD60 D_001DA31C_003BFD60
-#undef engine_glow_particles_003BFD60_003BFD60
-#define engine_glow_particles_003BFD60_003BFD60 D_001DA31C_003BFD60_003BFD60
-#undef engine_nozzle_offsets_003BFD60
-#define engine_nozzle_offsets_003BFD60 D_00380060_003BFD60
-#undef spawn_attached_glow_particle_003BFD60
-#define spawn_attached_glow_particle_003BFD60 func_003BFAC8_003BFD60
+#undef engine_flame_strength_base
+#define engine_flame_strength_base D_001D8E64_003BFD60
+#undef engine_glow_color
+#define engine_glow_color D_001D8E68_003BFD60
+#undef engine_glow_size
+#define engine_glow_size D_001D8E6C_003BFD60
+#undef ship_engine_state
+#define ship_engine_state D_001DA318_003BFD60
+#undef engine_glow_particles
+#define engine_glow_particles D_001DA31C_003BFD60_003BFD60
+#undef engine_nozzle_offsets
+#define engine_nozzle_offsets D_00380060_003BFD60
+#undef spawn_attached_glow_particle
+#define spawn_attached_glow_particle func_003BFAC8_003BFD60
 
 #endif

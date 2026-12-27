@@ -2,7 +2,7 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
-#include "names/levels/shared.h"
+#include "structs/annihilation_nation_records.h"
 
 /* localdecomp:start func_L07_00334968 */
 extern s32 rand_below(s32);
@@ -39,7 +39,6 @@ s32 arena_challenge_seen(s32 challenge) {
 /* localdecomp:end func_L07_003349E8 */
 
 /* localdecomp:start func_L07_00334A20 */
-extern u8 story_flags[];
 extern void objectives_refresh_all(void);
 /* Sets the challenge's bit in the saved bit array and re-evaluates the level objectives. */
 void arena_challenge_mark_seen(s32 challenge) {
@@ -62,7 +61,7 @@ s32 arena_challenge_weapon(s32 challenge) {
     if (objective == 0) {
         return -1;
     }
-    return (*(s32 *)((u8 *)objective + 8));
+    return (((struct ArenaAnnounceRulesObjective *)objective)->unk_08);
 }
 /* localdecomp:end func_L07_00334A70 */
 

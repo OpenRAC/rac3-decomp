@@ -9,13 +9,13 @@ typedef struct ListWidget {
     s32 visible_rows;
     s32 column_count;
     s32 gui_slot;
-    s32 f1C;
+    s32 unk_1C;
     f32 column_x[4];
     u8 pad30[0x20];
     f32 top_y;
     f32 row_height;
     u8 pad58[0x44];
-    s32 f9C;
+    s32 unk_9C;
     u8 padA0[0xC];
     f32 text_scale;
 } ListWidget;
@@ -60,7 +60,7 @@ void list_widget_create_elements(ListWidget *list) {
             gui_container_add(list_widget_column_container_id((s32)list, column), list_widget_text_id(list, column, row));
         }
     }
-    list->f9C = 0;
+    list->unk_9C = 0;
     gui_sprite_create(0x4F00AF, 0x706EC8FF, 0, 0.5f, 0.5f, 1.0f, 0.1f);
     gui_container_add(0x4F00AE, 0x4F00AF);
     gui_element_set_flags(0x4F00AF, 0x2000, 1);

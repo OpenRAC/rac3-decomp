@@ -66,6 +66,7 @@
 #define koros_breakable_update_a_us func_L14_00352BB0
 #define koros_breakable_update_b_us func_L14_00352CB8
 #define koros_breakable_one_piece_update_us func_L14_00352DC0
+#define koros_blast_controller_update_us func_L14_00352EE8
 #define koros_breakable_explode_update_us func_L14_003532D0
 #define koros_breakable_cone_queue_update_us func_L14_00353518
 #define koros_breakable_cone_build_update_us func_L14_003537D8
@@ -88,6 +89,7 @@
 #define koros_cone_mesh_build func_L14_003F5610
 #define matrix4_scale func_L14_003F73B0
 #define cutscene_find_moby_by_class func_L14_0040B760
+#define koros_scene_table_select_us func_L14_0040B7B8
 #define koros_cutscene_glow_draw func_L14_0040BA60
 #define koros_spark_find_free func_L14_0040BB18
 #define koros_cutscene_sparks_reset func_L14_0040BB50
@@ -99,5 +101,6 @@
 #define popup_unlock_list_refresh_koros_us func_L14_00482B50
 #define popup_unlock_list_refresh_any_koros_us func_L14_00483C80
 #define popup_unlock_list_refresh_forced_koros_us func_L14_00484D88
+#define bangle_break_off_us func_U_L14_0035C9C0
 
 #endif

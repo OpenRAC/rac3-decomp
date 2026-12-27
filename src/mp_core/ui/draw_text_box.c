@@ -1,21 +1,22 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_draw_centered_text(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, f32 p);
-extern void mp_init_prompt_box(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
+
+extern void mp_init_prompt_box(struct MpBoxRecord *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 
 /* localdecomp:start mp_draw_text_box */
 extern s32 mp_font_index;
 extern void mp_select_font(s32);
-extern void mp_init_text_box(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern void mp_init_text_box(struct MpBoxRecord *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern void mp_layout_text_box(void *, f32, f32, s32, char *, s32, unsigned long);
 
-/* mp_draw_text_box: Draw up to length bytes of text in colour inside the rectangle at x and y
-   using font 1. Restore the previous font and return the layout height. */
+/*
+ * Draw up to length bytes of text in colour inside the rectangle at x and y using font 1. Restore
+ * the previous font and return the layout height.
+ */
 s32 mp_draw_text_box(s32 x, s32 y, s32 width, s32 height, s32 colour, char *text, s32 length) {
     s16 box[12];
     s32 savedFont = mp_font_index;
@@ -31,8 +32,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_00282FC0);
 
 /* localdecomp:start mp_draw_centered_label */
 extern void mp_font_print(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
-/* mp_draw_centered_label: Centre a uniformly scaled label at x with its top at y. Use the
-   supplied colour, text and byte limit for the menu row. */
+/*
+ * Centre a uniformly scaled label at x with its top at y. Use the supplied colour, text and byte
+ * limit for the menu row.
+ */
 void mp_draw_centered_label(s32 x, s32 y, s32 colour, s32 text, s32 length, f32 scale) {
     mp_font_print((f32)x, (f32)y, scale, scale, colour, text, length, 1, 0, 0x80000000, 0.0f, 0.0f);
 }
@@ -41,20 +44,20 @@ void mp_draw_centered_label(s32 x, s32 y, s32 colour, s32 text, s32 length, f32 
 LINKER_REMNANT("asm/mp_core/remnants", func_00283028);
 
 /* localdecomp:start mp_draw_centered_text */
-extern void mp_font_print(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
-/* mp_draw_centered_text: Draw text centred at x with its top at y, using colour and uniform
-   scale. A negative length reads through to NUL. */
+/*
+ * Draw text centred at x with its top at y, using colour and uniform scale. A negative length
+ * reads through to NUL.
+ */
 void mp_draw_centered_text(s32 x, s32 y, s32 colour, s32 text, s32 length, f32 scale) {
     mp_font_print((f32)x, (f32)y, scale, scale, colour, text, length, 1, 0, 0x80000000, 0.0f, 0.0f);
 }
 /* localdecomp:end mp_draw_centered_text */
 
 /* localdecomp:start mp_draw_right_label */
-extern s32 mp_font_index;
-extern void mp_select_font(s32);
-extern void mp_font_print(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
-/* mp_draw_right_label: Right align the specified text at x and y in font 1 using colour and the
-   given byte limit. Restore the old font. */
+/*
+ * Right align the specified text at x and y in font 1 using colour and the given byte limit.
+ * Restore the old font.
+ */
 void mp_draw_right_label(s32 x, s32 y, s32 colour, s32 text, s32 length) {
     s32 savedFont;
     savedFont = mp_font_index;
@@ -65,21 +68,17 @@ void mp_draw_right_label(s32 x, s32 y, s32 colour, s32 text, s32 length) {
 /* localdecomp:end mp_draw_right_label */
 
 /* localdecomp:start mp_draw_left_text */
-extern void mp_font_print(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
-/* mp_draw_left_text: Draw up to length bytes of text in colour from x and y at the same scale
-   on both axes. */
+/* Draw up to length bytes of text in colour from x and y at the same scale on both axes. */
 void mp_draw_left_text(s32 colour, s32 text, s32 length, f32 x, f32 y, f32 scale) {
     mp_font_print(x, y, scale, scale, colour, text, length, 0, 0, 0x80000000, 0.0f, 0.0f);
 }
 /* localdecomp:end mp_draw_left_text */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_00283180);
-extern void mp_init_text_box(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 
 /* localdecomp:start mp_init_prompt_box */
-/* mp_init_prompt_box: Pass the prompt's bounds, anchor, line height and flags to the text box
-   initializer. */
-void mp_init_prompt_box(s16 *box, s32 top, s32 bottom, s32 left, s32 right, s32 x, s32 y, s32 lineHeight, s32 flags)
+/* Pass the prompt's bounds, anchor, line height and flags to the text box initializer. */
+void mp_init_prompt_box(struct MpBoxRecord *box, s32 top, s32 bottom, s32 left, s32 right, s32 x, s32 y, s32 lineHeight, s32 flags)
 {
     mp_init_text_box(box, top, bottom, left, right, x, y, lineHeight, flags);
 }
@@ -87,9 +86,10 @@ void mp_init_prompt_box(s16 *box, s32 top, s32 bottom, s32 left, s32 right, s32 
 LINKER_REMNANT("asm/mp_core/remnants", func_002831C0);
 
 /* localdecomp:start func_00283220 */
-/* mp_read_multibyte_character: Read a legacy UTF-8 sequence in text at the supplied cursor and
-   advance it. Return the signed 16-bit result, substituting '?' for invalid lead lengths 1 and
-   7. */
+/*
+ * Read a legacy UTF-8 sequence in text at the supplied cursor and advance it. Return the signed
+ * 16-bit result, substituting '?' for invalid lead lengths 1 and 7.
+ */
 s32 func_00283220(u8 *text, s32 *cursor)
 {
     s32 leadOnes;

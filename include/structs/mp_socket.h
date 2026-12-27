@@ -8,9 +8,8 @@ typedef struct DmeItem DmeItem;
 typedef struct {
     u32 flags;
     s32 capacity;
-    s32 field08;
+    s32 unk_08;
 } SocketOptions;
-
 
 /* 0015F838 installs the socket methods. 0015FC18 closes without a result. */
 typedef struct {

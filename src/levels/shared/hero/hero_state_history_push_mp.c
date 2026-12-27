@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_00635DE8 */
 typedef union HeroHistoryDecodeBuf {
@@ -161,41 +162,39 @@ static __inline__ void IncD_00635DE8(u8 *handle) {
 /* Records the hero's current state in his history: shifts the 8 saved states, state types and
    state timers down, stores the current ones in front, and updates the previous and
    second-previous state fields. */
-void hero_state_history_push_mp(u8 *ratchet) {
+void hero_state_history_push_mp(struct MpHero *ratchet) {
     s32 count;
     s32 shift_count;
     s32 i;
     s32 max_entries = 8;
 
-    count = DecD_00635DE8(ratchet + 0x1A04);
+    count = DecD_00635DE8(ratchet->unk_1A04);
     shift_count = (count < max_entries) ? count : max_entries - 1;
     for (i = shift_count - 1; i >= 0; i--) {
-        CopyC_00635DE8(ratchet + 0x19ED + i, ratchet + 0x19EC + i);
-        CopyC_00635DE8(ratchet + 0x19F5 + i, ratchet + 0x19F4 + i);
-        CopyC_00635DE8(ratchet + 0x19FD + i, ratchet + 0x19FC + i);
+        CopyC_00635DE8((u8 *)&ratchet->unk_19EC[1] + i, (u8 *)ratchet->unk_19EC + i);
+        CopyC_00635DE8((u8 *)&ratchet->unk_19F4[1] + i, (u8 *)ratchet->unk_19F4 + i);
+        CopyC_00635DE8((u8 *)&ratchet->unk_19FC[1] + i, (u8 *)ratchet->unk_19FC + i);
     }
-    SetC_00635DE8(ratchet + 0x19EC, DecD_00635DE8(ratchet + 0x19E4));
-    SetC_00635DE8(ratchet + 0x19F4, DecD_00635DE8(ratchet + 0x19E6));
-    SetC_00635DE8(ratchet + 0x19FC, *(s32 *)(ratchet + 0x2F0));
-    IncD_00635DE8(ratchet + 0x1A04);
-    if (DecD_00635DE8(ratchet + 0x1A04) > max_entries) {
-        SetD_00635DE8(ratchet + 0x1A04, max_entries);
+    SetC_00635DE8(ratchet->unk_19EC, DecD_00635DE8(&ratchet->state));
+    SetC_00635DE8(ratchet->unk_19F4, DecD_00635DE8(ratchet->state_type));
+    SetC_00635DE8(ratchet->unk_19FC, ratchet->state_timer);
+    IncD_00635DE8(ratchet->unk_1A04);
+    if (DecD_00635DE8(ratchet->unk_1A04) > max_entries) {
+        SetD_00635DE8(ratchet->unk_1A04, max_entries);
     }
-    CopyD_00635DE8(ratchet + 0x19EA, ratchet + 0x19E7);
-    CopyD_00635DE8(ratchet + 0x19EB, ratchet + 0x19E8);
-    SetD_00635DE8(ratchet + 0x19E9, *(s32 *)(ratchet + 0x2F0));
-    CopyD_00635DE8(ratchet + 0x19E7, ratchet + 0x19E4);
-    CopyD_00635DE8(ratchet + 0x19E8, ratchet + 0x19E6);
+    CopyD_00635DE8(ratchet->prev_state2, ratchet->prev_state);
+    CopyD_00635DE8(ratchet->prev_state_type2, ratchet->prev_state_type);
+    SetD_00635DE8(ratchet->prev_state_timer, ratchet->state_timer);
+    CopyD_00635DE8(ratchet->prev_state, &ratchet->state);
+    CopyD_00635DE8(ratchet->prev_state_type, ratchet->state_type);
 }
 /* localdecomp:end func_L39_00635DE8 */
 
 /* localdecomp:start func_L39_00636F30 */
-extern u8 hero_value_decode_table[];
-extern u8 hero_history_decode_table[];
 
 /* Returns 1 if the hero was in the given state within the last max_frames frames, by walking the
    history newest first and adding up the frames each entry lasted; else 0. */
-s32 hero_recent_state_mp(u8 *ratchet, s32 state, s32 max_frames) {
+s32 hero_recent_state_mp(struct MpHero *ratchet, s32 state, s32 max_frames) {
     u32 buf[2];
     s32 i;
     s32 age;
@@ -203,10 +202,10 @@ s32 hero_recent_state_mp(u8 *ratchet, s32 state, s32 max_frames) {
     s32 value;
 
     i = 0;
-    age = *(s32 *)(ratchet + 0x2F0);
+    age = ratchet->state_timer;
     for (;;) {
         {
-            u8 *p = ratchet + 0x1A04;
+            u8 *p = ratchet->unk_1A04;
             u8 *b;
             s32 m;
             s32 k;
@@ -266,7 +265,7 @@ s32 hero_recent_state_mp(u8 *ratchet, s32 state, s32 max_frames) {
         }
         if (value != state) {
             {
-                u8 *p = ratchet + i + 0x19FC;
+                u8 *p = (u8 *)ratchet + i + 0x19FC;
                 s32 x;
                 u8 *b;
                 s32 m;
@@ -301,12 +300,10 @@ s32 hero_recent_state_mp(u8 *ratchet, s32 state, s32 max_frames) {
 /* localdecomp:end func_L39_00636F30 */
 
 /* localdecomp:start func_L39_00637120 */
-extern u8 hero_value_decode_table[];
-extern u8 hero_history_decode_table[];
 
 /* Returns 1 if the hero was in the given state type within the last max_frames frames, by
    walking the history newest first and adding up the frames each entry lasted; else 0. */
-s32 hero_recent_state_type_mp(u8 *ratchet, s32 state_type, s32 max_frames) {
+s32 hero_recent_state_type_mp(struct MpHero *ratchet, s32 state_type, s32 max_frames) {
     u32 buf[2];
     s32 i;
     s32 age;
@@ -314,10 +311,10 @@ s32 hero_recent_state_type_mp(u8 *ratchet, s32 state_type, s32 max_frames) {
     s32 value;
 
     i = 0;
-    age = *(s32 *)(ratchet + 0x2F0);
+    age = ratchet->state_timer;
     for (;;) {
         {
-            u8 *p = ratchet + 0x1A04;
+            u8 *p = ratchet->unk_1A04;
             u8 *b;
             s32 m;
             s32 k;
@@ -377,7 +374,7 @@ s32 hero_recent_state_type_mp(u8 *ratchet, s32 state_type, s32 max_frames) {
         }
         if (value != state_type) {
             {
-                u8 *p = ratchet + i + 0x19FC;
+                u8 *p = (u8 *)ratchet + i + 0x19FC;
                 s32 x;
                 u8 *b;
                 s32 m;

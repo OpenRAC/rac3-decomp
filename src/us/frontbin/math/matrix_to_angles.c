@@ -1,15 +1,19 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/math_types.h"
 
-/* NTSC-U counterpart of func_003C4A40 (src/frontbin/3C2FE0.c): the count is the duration itself, no 5/6 scaling */
+/*
+ * NTSC-U version of `moby_hit_flash_start_front`: the count is the duration itself, no 5/6
+ * scaling.
+ */
 /* localdecomp:start func_U_003BF4F8 */
-typedef struct MobyHitFlash {
-    s16 count, pending;
-    u8 r, g, b, pad[5];
-    s16 duration, previous;
-} MobyHitFlash;
 extern void get_moby_color(s32, s32 *, s32 *, s32 *);
-void moby_hit_flash_start_front_us(s32 arg, MobyHitFlash *st) {
+/*
+ * Starts or restarts a frame timer on a moby: the duration is converted from 60 Hz to 50 Hz
+ * frames. A running timer is left alone unless a restart is pending, and then keeps its fraction;
+ * a new one saves the moby's color. Probably a hit flash.
+ */
+void moby_hit_flash_start_front_us(s32 arg, MatrixToAnglesMobyHitFlash *st) {
     s32 r, g, b;
     s32 old = st->count;
     if (old && !st->pending) return;

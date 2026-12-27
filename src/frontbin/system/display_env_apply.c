@@ -4,12 +4,6 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void display_env_apply(void);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/remnants", func_00392288);

@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_select_movie(s32);
 /* --- end of declarations from other files --- */
 
@@ -16,8 +13,22 @@ extern u8 mp_menu_language_index[];
 extern u8 mp_disc_directory_00298AD8[];
 extern void mp_mark_ring_entries(s32 *);
 extern void mp_prepare_movie_playback(s32, s32, s32, s32, s32);
-/* mp_select_movie: Mark a movie ID seen and prepare its disc record for the current language. A
-   negative ID clears the pending movie length. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} SelectMovieDirectory;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+} SelectMovieSectorOffset;
+
+
+/*
+ * Mark a movie ID seen and prepare its disc record for the current language. A negative ID clears
+ * the pending movie length.
+ */
 void mp_select_movie(s32 movieId) {
     u32 *seenWord;
     s32 localIndex;
@@ -25,7 +36,7 @@ void mp_select_movie(s32 movieId) {
     s32 language;
     s32 sectorOffset;
     s32 records;
-    u8 *directory;
+    SelectMovieDirectory *directory;
     s32 specialMovie;
     if (movieId < 0) {
         mp_movie_sector_count = 0;
@@ -43,6 +54,6 @@ void mp_select_movie(s32 movieId) {
     language = mp_menu_language_index[0];
     if (mp_movie_event_ring[0]) language = 0;
     specialMovie = localIndex == 0x1F;
-    mp_prepare_movie_playback(relativeSector + *(s32 *)(directory + 4), *(s32 *)(mp_disc_directory_00298AD8 + sectorOffset + 0xC), (localIndex << 4) + records, language, specialMovie);
+    mp_prepare_movie_playback(relativeSector + directory->unk_04, *(s32 *)&((SelectMovieSectorOffset *)(mp_disc_directory_00298AD8 + sectorOffset))->unk_0C, (localIndex << 4) + records, language, specialMovie);
 }
 /* localdecomp:end mp_select_movie */

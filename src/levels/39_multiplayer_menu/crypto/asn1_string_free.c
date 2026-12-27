@@ -10,7 +10,7 @@ typedef struct Asn1String {
     void *data;
 } Asn1String;
 
-/* ASN1_STRING_free: Frees an ASN1_STRING and its data. A null pointer is ignored. */
+/* Frees an ASN1_STRING and its data. A null pointer is ignored. */
 void ASN1_STRING_free(Asn1String *str) {
     if (str == 0) return;
     if (str->data != 0) CRYPTO_free(str->data);

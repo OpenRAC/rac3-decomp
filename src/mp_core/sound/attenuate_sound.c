@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_attenuate_sound */
@@ -16,8 +13,10 @@ typedef struct {
 } SoundRange;
 extern s32 func_00285820(void);
 
-/* mp_attenuate_sound: Return the sound volume at distance, clamped at the near and far limits.
-   Use quadratic falloff when requested by the caller or the sound flags. */
+/*
+ * Return the sound volume at distance, clamped at the near and far limits. Use quadratic falloff
+ * when requested by the caller or the sound flags.
+ */
 s32 mp_attenuate_sound(SoundRange *sound, s32 quadratic, f32 distance, f32 nearLimit, f32 farLimit) {
     s32 farVolume = sound->farVolume;
     s32 volume;
@@ -49,10 +48,14 @@ s32 mp_attenuate_sound(SoundRange *sound, s32 quadratic, f32 distance, f32 nearL
 extern s32 mp_camera_position[];
 extern f32 func_00280348(void *, void *);
 extern s32 mp_attenuate_sound(SoundRange *, s32, f32, f32, f32);
-typedef struct { s32 pad; f32 *range; } SoundSlot;
-/* mp_measure_sound_volume: Measure distance from source to listener or the active camera and
-   apply the slot's falloff with the quadratic override. The caller reads the final volume
-   through an integer alias. */
+typedef struct {
+    /* 0x00 */ s32 pad;
+    /* 0x04 */ f32 *range;
+} SoundSlot;
+/*
+ * Measure distance from source to listener or the active camera and apply the slot's falloff with
+ * the quadratic override. The caller reads the final volume through an integer alias.
+ */
 void mp_measure_sound_volume(SoundSlot *slot, void *source, void *listener, void *quadratic) {
     f32 distance;
     if (listener == 0) listener = mp_camera_position;

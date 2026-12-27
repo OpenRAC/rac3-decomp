@@ -3,20 +3,11 @@
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/09_tyhrranosis/ui/menu_1c3_refresh_rows_tyhrranosis.h"
+#include "structs/globals_ui.h"
 
-typedef struct UnlockListEntry {
-    int key;
-    int a4;
-    int a8;
-    unsigned bits;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 
 /* localdecomp:start func_L09_004B6B18 */
-/* PAL port of the NTSC-U match src/us/levels/func_L09_004B3078.c */
-
-extern UnlockListEntry menu_1c3_rows[];
+extern struct Menu1c3Rows menu_1c3_rows[];
 __asm__(".extern D_L09_002ECC08, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_142BA0, 16");
@@ -31,24 +22,24 @@ void menu_1c3_refresh_rows_tyhrranosis(void) {
     int j;
     int n;
     i = 0;
-    while (menu_1c3_rows[i].key) {
+    while (menu_1c3_rows[i].label_id) {
         switch (menu_1c3_rows[i].kind) {
         case 0:
-            menu_1c3_rows[i].flag = (popup_seen_bits[menu_1c3_rows[i].bits >> 2] & (1 << (menu_1c3_rows[i].bits & 0x1F))) || challenge_mode_active();
+            menu_1c3_rows[i].flag = (popup_seen_bits[menu_1c3_rows[i].bit >> 2] & (1 << (menu_1c3_rows[i].bit & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 1:
             menu_1c3_rows[i].flag = 0;
             n = i + 1;
-            for (j = 0; ((unsigned *)menu_1c3_rows[i].bits)[j]; j++) {
+            for (j = 0; ((unsigned *)menu_1c3_rows[i].bit)[j]; j++) {
                 menu_1c3_rows[i].flag = menu_1c3_rows[i].flag ||
-                    (popup_seen_bits[((unsigned *)menu_1c3_rows[i].bits)[j] >> 2] & (1 << (((unsigned *)menu_1c3_rows[i].bits)[j] & 0x1F))) ||
+                    (popup_seen_bits[((unsigned *)menu_1c3_rows[i].bit)[j] >> 2] & (1 << (((unsigned *)menu_1c3_rows[i].bit)[j] & 0x1F))) ||
                     challenge_mode_active();
             }
             i = n;
             continue;
         case 2:
-            menu_1c3_rows[i].flag = (popup_seen_bits[menu_1c3_rows[i].bits >> 2] & (1 << (menu_1c3_rows[i].bits & 0x1F))) || challenge_mode_active();
+            menu_1c3_rows[i].flag = (popup_seen_bits[menu_1c3_rows[i].bit >> 2] & (1 << (menu_1c3_rows[i].bit & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 3:

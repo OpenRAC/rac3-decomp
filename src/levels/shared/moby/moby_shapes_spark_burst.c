@@ -3,16 +3,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_weapons.h"
 
 /* localdecomp:start func_L08_00406AB0 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00406AB0;
-typedef struct { V_00406AB0 start, end; } MobyShape;
-typedef struct { u8 pad[0xD4]; u8 *bytes; } G_00406AB0;
-extern G_00406AB0 particle_type_textures;
+typedef struct {
+    /* 0x00 */ vu0_v4 start;
+    /* 0x10 */ vu0_v4 end;
+} MobyShape;
+extern struct ParticleTypeTextures particle_type_textures;
 extern u8 spark_zero_velocity;
-extern s32 func_003C2B88(void *, s32);
+extern s32 moby_shadow_shapes_build_to(void *, s32);
 extern void rand_direction(void *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
@@ -23,9 +26,9 @@ extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f
 /* Scatters two sprites of the two colors, count times in each of the moby's shapes (spheres, or
    segments when the second point's w is set; probably its collision volume). low and high bound
    the random size, scale stretches their lifetime. Returns 0 if the moby has no shapes. */
-s32 moby_shapes_spark_burst(void *moby, s32 inner_color, s32 outer_color, s32 count, f32 size_min, f32 size_max, f32 scale) {
-    V_00406AB0 a, b, c;
-    s32 shape_count = func_003C2B88(moby, 0);
+s32 moby_shapes_spark_burst(struct Moby *moby, s32 inner_color, s32 outer_color, s32 count, f32 size_min, f32 size_max, f32 scale) {
+    vu0_v4 a, b, c;
+    s32 shape_count = moby_shadow_shapes_build_to(moby, 0);
     s32 life_min, life_max, i, j;
     f32 inv_scale;
     u8 *particle;
@@ -53,7 +56,7 @@ s32 moby_shapes_spark_burst(void *moby, s32 inner_color, s32 outer_color, s32 co
                     life = (rand_int(life_min, life_max) * 5 + 2) / 6;
                     particle = particle_spawn_sprite(&a, &spark_zero_velocity, life, outer_color, spin, 48, 48, size * 6.0f * 210000.0f, 4200.0f, inv_scale * -3.0f * 0.00040000002f, 0);
                     if (particle) {
-                        particle[2] = particle_type_textures.bytes[0];
+                        particle[2] = particle_type_textures.texture[0];
                     }
                 } else {
                     s32 spin, life;
@@ -74,7 +77,7 @@ s32 moby_shapes_spark_burst(void *moby, s32 inner_color, s32 outer_color, s32 co
                     life = (rand_int(life_min, life_max) * 5 + 2) / 6;
                     particle = particle_spawn_sprite(&c, &spark_zero_velocity, life, outer_color, spin, 48, 48, size * 6.0f * 210000.0f, 4200.0f, inv_scale * -3.0f * 0.00040000002f, 0);
                     if (particle) {
-                        particle[2] = particle_type_textures.bytes[0];
+                        particle[2] = particle_type_textures.texture[0];
                     }
                 }
             }

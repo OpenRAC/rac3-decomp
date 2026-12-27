@@ -39,8 +39,10 @@ extern int func_00126150();
 extern int func_001260F0();
 extern void thread_request_worker();
 
-/* thread_request_init: Create the worker semaphore and stack backed thread, start it with the
- * empty queue and raise the caller's priority. Return the worker ID or -1. */
+/*
+ * Create the worker semaphore and stack backed thread, start it with the empty queue and raise the
+ * caller's priority. Return the worker ID or -1.
+ */
 int thread_request_init(void)
 {
     ThreadParam thread;
@@ -88,12 +90,15 @@ extern s32 func_00126080(s32, s32);
 extern s32 func_00126160(s32, ThreadStatus *);
 
 /* localdecomp:start thread_start_clean */
-/* Restarts a dormant thread (status 0x10) with a fresh register context: the 0x2A0-byte frame at
- * the top of its stack is cleared but for the four doublewords at 0x1C0-0x1F0, which keep their low
- * word, sign-extended, and the argument goes in the saved $a0 (0x40). Interrupts are off meanwhile
- * (func_0012CD60 / func_0012CDB0); then func_00126080 starts the thread. */
-/* thread_start_clean: Reset the saved frame of a dormant thread and start it with argument.
- * Return the start result, a status query error or -1 if the state prevents a restart. */
+/*
+ * Restarts a dormant thread (status 0x10) with a fresh register context: the 0x2A0-byte frame at
+ * the top of its stack is cleared but for the four doublewords at 0x1C0-0x1F0, which keep their
+ * low word, sign-extended, and the argument goes in the saved $a0 (0x40).
+ */
+/*
+ * Reset the saved frame of a dormant thread and start it with argument. Return the start result, a
+ * status query error or -1 if the state prevents a restart.
+ */
 int thread_start_clean(s32 threadId, s32 argument) {
     ThreadStatus status;
     s32 result;
@@ -114,7 +119,7 @@ int thread_start_clean(s32 threadId, s32 argument) {
         func_0012CDB0();
         return -1;
     }
-    frame = status.stack + status.field0C - 0x2A0;
+    frame = status.stack + status.unk_0C - 0x2A0;
     /* FAKEMATCH: asm body: the context reset, one block in retail: the sq $0 stores in address order,
      * then the fix-ups through $8, never scheduled into the code around them. The compiler cannot emit
      * sq $0 from C, and with qzero() for the stores it folds ctx into the first one's address

@@ -4,8 +4,6 @@
 
 #undef front_special_gravity
 #define front_special_gravity D_001D5BEC_003C56E0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef vec_scale
 #define vec_scale func_0038CE20_a003C56E0
 #undef vec_length

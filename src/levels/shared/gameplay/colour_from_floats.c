@@ -1,7 +1,10 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L01_00448CC0 */
 /* Packs four color channels given as 0 to 1 floats into an RGBA word, red in the lowest byte. */
@@ -85,7 +88,6 @@ f32 vec_local_axis_offset(f32 *origin, s32 matrix, f32 *point, s32 axis) {
 /* localdecomp:start func_L01_00448F30 */
 extern f32 vec3_dot(void *, void *);
 extern void vec_scale(void *, void *, f32);
-extern void vec_set_length(f32 *, f32 *, f32);
 
 /* Writes vector less amount times its component along axis, so amount 1 flattens it onto the
    plane with that normal. */
@@ -102,21 +104,31 @@ void vec_remove_axis_component(vu0_v4 *out, vu0_v4 *vector, f32 *axis, f32 amoun
 
 /* localdecomp:start func_L01_00448FB8 */
 /* Returns the word at pvar +0x14 of a moby that has pvars and mode flag 0x20, else 0. */
-s32 moby_linked_moby_ref(u8 *moby) {
-    s32 *pvars;
-    if (moby == 0 || (pvars = *(s32 **)(moby + 0x68)) == 0 || !(*(u16 *)(moby + 0x34) & 0x20)) {
+s32 moby_linked_moby_ref(struct Moby *moby) {
+    struct MobyLinkedMobyRefVars *pvars;
+    if (moby == 0 || (pvars = moby->pvar) == 0 || !(moby->mode_flags & 0x20)) {
         return 0;
     }
-    return pvars[5];
+    return pvars->unk_14;
 }
 /* localdecomp:end func_L01_00448FB8 */
 
 /* localdecomp:start func_L01_00448FF0 */
-typedef struct { u8 pad[0x10]; s32 v; } Info;
-typedef struct { u8 pad[0x34]; u16 flags; u8 pad36[0x68 - 0x36]; Info *info; } Obj;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 v;
+} Info;
+typedef struct {
+    /* 0x00 */ u8 pad[0x34];
+    /* 0x34 */ u16 flags;
+    /* 0x36 */ u8 pad36[0x68 - 0x36];
+    /* 0x68 */ Info *info;
+} Obj;
 
-/* Returns the word at +0x10 of the moby's pvar header when mode flag 0x20 is set, else 0 (also
-   for no moby). From rac4-decomp's func_00476660. */
+/*
+ * Returns the word of the moby's pvar header when mode flag 0x20 is set, else 0 (also for no
+ * moby). From rac4-decomp's func_00476660.
+ */
 s32 moby_reaction_vars(Obj *moby) {
     if (moby == 0) {
         return 0;
@@ -130,12 +142,12 @@ s32 moby_reaction_vars(Obj *moby) {
 
 /* localdecomp:start func_L01_00449020 */
 /* Returns the targeting block (pvar +0x0C) of a moby with mode flag 0x20, else 0. */
-s32 moby_target_info(u8 *moby) {
+s32 moby_target_info(struct Moby *moby) {
     if (moby == 0) {
         return 0;
     }
-    if (*(u16 *)(moby + 52) & 0x20) {
-        return *(s32 *)(*(u8 **)(moby + 104) + 12);
+    if (moby->mode_flags & 0x20) {
+        return ((struct MobyPoolLinkVars2 *)moby->pvar)->unk_0C;
     }
     return 0;
 }
@@ -144,12 +156,12 @@ s32 moby_target_info(u8 *moby) {
 /* localdecomp:start func_L01_00449050 */
 /* Returns the block at pvar +0x2C of a moby with mode flag 0x20, probably its link in the
    per-class object pools, else 0. */
-s32 moby_pool_link(u8 *moby) {
+s32 moby_pool_link(struct Moby *moby) {
     if (moby == 0) {
         return 0;
     }
-    if (*(u16 *)(moby + 52) & 0x20) {
-        return *(s32 *)(*(u8 **)(moby + 104) + 44);
+    if (moby->mode_flags & 0x20) {
+        return ((struct MobyPoolLinkVars2 *)moby->pvar)->unk_2C;
     }
     return 0;
 }

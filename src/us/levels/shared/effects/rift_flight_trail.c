@@ -1,6 +1,9 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_003773C0 (src/levels/shared/L01_003773C0.c). */
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
 #include "common.h"
 
 /* localdecomp:start func_L01_00376328 */
@@ -18,22 +21,25 @@ extern f32 D_L01_001DDAF4_00376328;
 extern f32 D_L01_001DDAF8_00376328;
 extern f32 D_L01_001E1DE0_00376328[] __attribute__((section(".sdata")));
 extern u8 *particle_type_textures_us[];
-extern f32 func_00388770(void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003888C8(void *, void *, void *);
-extern void func_00388BD0(void *, void *);
-extern f32 func_00389380(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E1D8(s32);
-extern s32 func_0037E208(s32, s32);
-extern s32 func_0013D3E0(void);
-extern void func_003BF6A8(void *, f32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-void rift_flight_trail_us(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
+extern f32 vec_length_us(void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern void mat3_from_euler_vu0_us(void *, void *);
+extern f32 angle_add_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_below_us(s32);
+extern s32 rand_int_us(s32, s32);
+extern s32 random_next_us(void);
+extern void vec_jitter_us(void *, f32);
+extern struct RiftFlightTrailRecord *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct RiftFlightTrailRecord *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct RiftFlightTrailRecord *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+/* Leaves the rift's trail while it flies: embers every 0.1 units between its old and new
+   positions, an occasional fire puff in its first 60 frames, and three particles around it from
+   points that rotate over time. */
+void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
     vu0_v4 from;
     vu0_v4 to;
     vu0_v4 vel;
@@ -42,30 +48,30 @@ void rift_flight_trail_us(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
     vu0_v4 d;
     vu0_v4 m[3];
     vu0_v4 q;
-    u8 *s;
+    struct RiftVars *s;
     f32 len;
     s32 n;
     s32 i;
     s32 k = 0;
 
     from = *a1;
-    s = *(u8 **)(a0 + 0x68);
+    s = a0->pvar;
     to = *a2;
-    len = func_00388770(s);
+    len = vec_length_us(s);
     pos = to;
     vec_sub_ab(&step, &from, &to);
     n = len / 0.1f;
-    func_00388830(&step, &step, len / (f32)n);
+    vec_set_length_us(&step, &step, len / (f32)n);
     for (i = 0; i < n; i++) {
-        s32 spin = (s32)rand_range_signed(1.0f, 3.0f);
+        s32 spin = (s32)rand_range_signed_us(1.0f, 3.0f);
         s32 life;
         s32 alpha;
         s32 rgb;
-        u8 *p;
-        f32 r = func_0037E250(0.1f, 0.2f);
-        func_003886E8(&vel, &hero_gravity_down_us, -(r * 0.0166666675f));
-        life = func_0037E208(3, 6);
-        if (func_0013D3E0() & 2) {
+        struct RiftFlightTrailRecord *p;
+        f32 r = rand_range_us(0.1f, 0.2f);
+        vec_scale_us(&vel, &hero_gravity_down_us, -(r * 0.0166666675f));
+        life = rand_int_us(3, 6);
+        if (random_next_us() & 2) {
             alpha = 0x60;
             rgb = 0xFF7F40;
         } else {
@@ -75,45 +81,45 @@ void rift_flight_trail_us(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
         p = particle_spawn_ember_us(&pos, &vel, (life), alpha, rgb, spin, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&pos, &pos, &step);
         if (p != 0) {
-            p[2] = *particle_type_textures_us[0x5C / 4];
-            p[3] = (alpha == 0x40) ? 0x48 : 0x44;
+            p->unk_02 = *particle_type_textures_us[0x5C / 4];
+            p->unk_03 = (alpha == 0x40) ? 0x48 : 0x44;
         }
     }
-    if (*(s32 *)(s + 0x34) < 0x3c && func_0037E1D8(2)) {
+    if (s->timer < 0x3c && rand_below_us(2)) {
         s32 c;
-        u8 *p;
-        func_003886E8(&d, s, -0.0333333351f);
+        struct RiftFlightTrailRecord *p;
+        vec_scale_us(&d, s, -0.0333333351f);
         c = 0x7F80DFFF;
-        func_003BF6A8(&d, 0.100000009f);
+        vec_jitter_us(&d, 0.100000009f);
         d.z += 0.0500000045f;
-        if (func_0037E1D8(2)) {
+        if (rand_below_us(2)) {
             c = 0x7F407FFF;
         }
-        p = particle_spawn_fire_puff_us(a0 + 0x10, &d, c, 0xFF, func_0037E208(10, 0x14), 0, -1, -1, 0, 94500.0f);
+        p = particle_spawn_fire_puff_us(&a0->position, &d, c, 0xFF, rand_int_us(10, 0x14), 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
-            *(f32 *)(p + 0x2C) = 0.00166666671f;
-            p[2] = *particle_type_textures_us[0xD4 / 4];
+            p->unk_2C = 0.00166666671f;
+            p->unk_02 = *particle_type_textures_us[0xD4 / 4];
         }
     }
-    D_L01_001E1DE0_00376328[0] = func_00389380(D_L01_001E1DE0_00376328[0], D_L01_001DDAF0_00376328 * 0.017453292f * 0.0166666675f);
-    D_L01_001E1DE0_00376328[1] = func_00389380(D_L01_001E1DE0_00376328[1], D_L01_001DDAF4_00376328 * 0.017453292f * 0.0166666675f);
-    D_L01_001E1DE0_00376328[2] = func_00389380(D_L01_001E1DE0_00376328[2], D_L01_001DDAF8_00376328 * 0.017453292f * 0.0166666675f);
-    func_00388BD0(m, D_L01_001E1DE0_00376328);
+    D_L01_001E1DE0_00376328[0] = angle_add_us(D_L01_001E1DE0_00376328[0], D_L01_001DDAF0_00376328 * 0.017453292f * 0.0166666675f);
+    D_L01_001E1DE0_00376328[1] = angle_add_us(D_L01_001E1DE0_00376328[1], D_L01_001DDAF4_00376328 * 0.017453292f * 0.0166666675f);
+    D_L01_001E1DE0_00376328[2] = angle_add_us(D_L01_001E1DE0_00376328[2], D_L01_001DDAF8_00376328 * 0.017453292f * 0.0166666675f);
+    mat3_from_euler_vu0_us(m, D_L01_001E1DE0_00376328);
     for (k = 0; k < 3; k++) {
-        u8 *p;
-        func_003888C8(&q, &rift_trail_spark_offsets_us[k], m);
-        if (*(s32 *)(s + 0x34) >= 6) {
-            func_00388830(&q, &q, D_L01_001DDAE0_00376328);
+        struct RiftFlightTrailRecord *p;
+        vec_rotate_by_matrix_us(&q, &rift_trail_spark_offsets_us[k], m);
+        if (s->timer >= 6) {
+            vec_set_length_us(&q, &q, D_L01_001DDAE0_00376328);
         } else {
-            func_00388830(&q, &q, 0.0f);
+            vec_set_length_us(&q, &q, 0.0f);
         }
-        vec_add_ab(&q, &q, a0 + 0x10);
-        vec_sub_ab(&d, &q, a0 + 0x10);
-        func_00388830(&d, &d, D_L01_001DDAE4_00376328 * 0.0166666675f);
-        p = particle_spawn_sprite(&q, &d, 0xf, 0x801020, (s32)rand_range_signed(2.0f, 5.0f), 0x6F,
-                              0, 63000.004f, func_0037E250(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
+        vec_add_ab(&q, &q, &a0->position);
+        vec_sub_ab(&d, &q, &a0->position);
+        vec_set_length_us(&d, &d, D_L01_001DDAE4_00376328 * 0.0166666675f);
+        p = particle_spawn_sprite_us(&q, &d, 0xf, 0x801020, (s32)rand_range_signed_us(2.0f, 5.0f), 0x6F,
+                              0, 63000.004f, rand_range_us(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {
-            p[3] = func_0037E1D8(4) ? 0x48 : 0x44;
+            p->unk_03 = rand_below_us(4) ? 0x48 : 0x44;
         }
     }
 }

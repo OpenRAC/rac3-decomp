@@ -2,20 +2,14 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_RENDER_IMAGE_WIDGET_DESTROY_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_RENDER_IMAGE_WIDGET_DESTROY_H
 
-#undef gui_object_vtable_003F08E0
-#define gui_object_vtable_003F08E0 D_001D9670_003F08E0
 #undef gui_screen_width_003F0210
 #define gui_screen_width_003F0210 D_001D9698_003F0210
-#undef text_box_widget_vtable_003F0708
-#define text_box_widget_vtable_003F0708 D_001D97C8_003F0708
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef gui_manager_003F0708
-#define gui_manager_003F0708 D_001DA938_003F0708
-#undef font_draw_string_003EAAD0
-#define font_draw_string_003EAAD0 func_0038E7E8_003EAAD0
-#undef font_draw_string_003F0038
-#define font_draw_string_003F0038 func_0038E7E8_003F0038
+#undef text_box_widget_vtable
+#define text_box_widget_vtable D_001D97C8_003F0708
+#undef gui_manager
+#define gui_manager D_001DA938_003F0708
+#undef font_draw_string
+#define font_draw_string func_0038E7E8_003F0038
 #undef text_width_forward
 #define text_width_forward func_00390D20_003F0210
 #undef gui_element_init_003EFF18

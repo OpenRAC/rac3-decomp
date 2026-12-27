@@ -21,8 +21,8 @@
 #define enter_state_32_if_flagged func_L27_0039DEA0
 #define start_bump_reaction_us func_L27_0039DF10
 #define aquatos_controller_init_us func_L27_0039FF38
-#define aquatos_controller_part1_update func_L27_003A02B8
-#define aquatos_controller_part2_update func_L27_003A0CD0
+#define aquatos_controller_part1_update_us func_L27_003A02B8
+#define aquatos_controller_part2_update_us func_L27_003A0CD0
 #define aquatos_controller_part2_enter func_L27_003A1320
 #define aquatos_controller_part1_enter func_L27_003A1590
 #define aquatos_security_update_us func_L27_003A1820
@@ -35,6 +35,6 @@
 #define popup_unlock_list_refresh_forced_us func_L27_00470D50
 #define hero_update_state_aquatos_base_us func_L27_004C6E30
 #define hero_change_state_aquatos_base_us func_L27_004CD958
-#define hero_transitions_aquatos_base func_L27_004D3FE8
+#define hero_transitions_aquatos_base_us func_L27_004D3FE8
 
 #endif

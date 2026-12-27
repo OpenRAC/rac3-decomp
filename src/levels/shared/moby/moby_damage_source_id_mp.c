@@ -1,6 +1,9 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_weapons.h"
 
 /* localdecomp:start func_L39_005B9F40 */
 extern u8 D_002413B0[] __attribute__((section(".sdata")));
@@ -8,7 +11,7 @@ extern int D_001A5000[];
 
 /* Sets flag index (of 60) if it is not set yet and, for indices below 30 other than 24, appends
    the index to the list at D_001A5000. */
-void func_L39_005B9F40(int index)
+void mp_flag_set_and_list(int index)
 {
     int i;
     int j;
@@ -33,38 +36,21 @@ void func_L39_005B9F40(int index)
 /* localdecomp:end func_L39_005B9F40 */
 
 /* localdecomp:start func_L39_005B9FD8 */
-typedef struct DamageSourceMoby {
-    u8 pad0[0xAA];
-    s16 oClass;
-    u8 padAC[0xB8 - 0xAC];
-    struct DamageSourceMoby *fB8;
-} DamageSourceMoby;
 
-typedef struct DamageSourcePlayerView {
-    u8 pad0[0x450];
-    DamageSourceMoby *f450;
-    u8 pad454[0x478 - 0x454];
-    s32 f478;
-} DamageSourcePlayerView;
 
-typedef struct DamageSourceWeaponRow {
-    u8 pad0[4];
-    s16 f4;
-    u8 pad6[0x80 - 6];
-} DamageSourceWeaponRow;
 
-extern DamageSourcePlayerView *mp_player_objects[] __attribute__((section(".sdata")));
-extern DamageSourceWeaponRow mp_weapon_table[];
+extern struct MpHero *mp_player_objects[] __attribute__((section(".sdata")));
+extern struct MpWeaponTable mp_weapon_table[];
 
 /* Returns a small id for the weapon or source behind a moby: fixed values for some class ids,
    the value stored in a hero record that holds the moby, or the matching row of a 16-entry class
    table; 0xFF if none matches. */
-s32 moby_damage_source_id_mp(DamageSourceMoby *moby) {
+s32 moby_damage_source_id_mp(struct Moby *moby) {
     s32 i;
     s32 j;
-    DamageSourcePlayerView *hero;
+    struct MpHero *hero;
 
-    switch (moby->oClass) {
+    switch (moby->oclass) {
     case 0x1095: return 1;
     case 0x108E:
     case 0x108F:
@@ -78,13 +64,13 @@ s32 moby_damage_source_id_mp(DamageSourceMoby *moby) {
     for (i = 0; i < 8; i++) {
         hero = mp_player_objects[i];
         if (hero != 0) {
-            if (moby == hero->f450) return hero->f478;
-            if (moby->fB8 != 0 && moby->fB8 == hero->f450) return hero->f478;
+            if (moby == hero->item_moby) return hero->item_in_hand;
+            if (moby->parent != 0 && moby->parent == hero->item_moby) return hero->item_in_hand;
         }
     }
     for (j = 0; j < 16; j++) {
-        if (moby->oClass == mp_weapon_table[j].f4) return j;
-        if (moby->fB8 != 0 && moby->fB8->oClass == mp_weapon_table[j].f4) return j;
+        if (moby->oclass == mp_weapon_table[j].primary) return j;
+        if (moby->parent != 0 && moby->parent->oclass == mp_weapon_table[j].primary) return j;
     }
     return 0xFF;
 }

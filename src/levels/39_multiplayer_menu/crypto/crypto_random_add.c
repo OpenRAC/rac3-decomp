@@ -3,7 +3,6 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_004EA080 */
-/* log: v1 digest-mix shape */
 typedef struct {
     u8 state[0x18];
     u8 *buf;
@@ -24,8 +23,10 @@ extern void evp_digest_update(void *, void *, s32);
 extern void evp_digest_final(void *, u8 *, s32 *);
 extern void evp_md_ctx_free(void *);
 
-/* crypto_random_add: Mix num bytes of data into the two state buffers of generator. Return num
- * or zero if temporary allocation fails. */
+/*
+ * Mix num bytes of data into the two state buffers of generator. Return num or zero if temporary
+ * allocation fails.
+ */
 s32 crypto_random_add(RandomGenerator_004EA080 *generator, void *data, s32 num) {
     RandomState_004EA080 *state = generator->st;
     void *digest = state->ctx;
@@ -85,9 +86,11 @@ extern void *CRYPTO_malloc(s32);
 extern void CRYPTO_free(void *);
 extern s32 ssl_read_clock(void);
 
-/* crypto_random_control: Handle generator state copying, cleanup, counter reads and clock
- * updates. Command selects the use of arg. Return 1 on allocation failure or zero. */
-s32 crypto_random_control(RandomGenerator *generator, s32 command, void *arg) {
+/*
+ * Handle generator state copying, cleanup, counter reads and clock updates. Command selects the
+ * use of arg. Return 1 on allocation failure or zero.
+ */
+s32 crypto_random_control(RandomGenerator *generator, s32 command, RandomGenerator *arg) {
     RandomState *state;
     RandomState *source;
     u64 seed;
@@ -109,7 +112,7 @@ s32 crypto_random_control(RandomGenerator *generator, s32 command, void *arg) {
         state->md = source->md;
         state->ctx = evp_md_ctx_new();
         state->flags = command;
-        ((RandomGenerator *)arg)->st = state;
+        arg->st = state;
         return 0;
     case 2:
         if (generator == 0) {

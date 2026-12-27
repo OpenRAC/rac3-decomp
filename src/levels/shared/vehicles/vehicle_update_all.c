@@ -4,68 +4,34 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_network.h"
+#include "structs/globals_vehicles.h"
+#include "structs/vehicles_types.h"
 
 /* declared by functions of L39_00668620.c, which this file was cut from */
-typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } MpVehicleListEntry;
 extern s32 mp_vehicle_count;
-extern MpVehicleListEntry mp_vehicles[];
+extern struct MpVehicles mp_vehicles[];
 
 /* declared by functions of L39_0066ADA0.c, which this file was cut from */
-extern s32 mp_vehicle_count;
 extern u8 hero_value_decode_table[];
 
 /* localdecomp:start func_L39_0066AFA0 */
 #include "vu0.h"
-typedef struct VehicleUpdateRiderMethods { u8 pad0[0x34]; void (*f34)(void *, s32, s32, s32, s32); } VehicleUpdateRiderMethods;
-typedef struct VehicleUpdateMobyClass { u8 pad0[0x10]; s32 w10; } VehicleUpdateMobyClass;
-typedef struct VehicleUpdateRider {
-    u8 pad0[0x14];
-    VehicleUpdateRiderMethods *vt;
-    u8 pad18[0x320 - 0x18];
-    s16 h320;
-    u8 pad322[0x19E4 - 0x322];
-    u8 b19E4;
-    u8 pad19E5[0x1A0A - 0x19E5];
-    u8 b1A0A;
-    u8 pad1A0B[0x2548 - 0x1A0B];
-    s32 w2548;
-} VehicleUpdateRider;
-typedef struct VehicleUpdateMoby {
-    u8 pad0[0x10];
-    vu0_q v10;
-    u8 pad20[4];
-    VehicleUpdateMobyClass *p24;
-    u8 pad28[0x34 - 0x28];
-    u16 h34;
-    u8 pad36[0x78 - 0x36];
-    s32 w78;
-    u8 pad7C[0x96 - 0x7C];
-    u16 h96;
-    s32 w98;
-    u8 pad9C[0xA8 - 0x9C];
-    u8 bA8;
-    u8 padA9;
-    s16 hAA;
-    u8 padAC[0xBC - 0xAC];
-    u8 bBC;
-    u8 padBD[0xF0 - 0xBD];
-    vu0_q qF0;
-} VehicleUpdateMoby;
 typedef struct VehicleUpdateRecord {
     u8 pad0[0x20];
-    u8 v20[0x1F0 - 0x20];
-    vu0_q q1F0;
-    vu0_q q200;
+    u8 track[0x1F0 - 0x20];
+    vu0_q position2;
+    vu0_q unk_200;
     u8 pad210[0x290 - 0x210];
-    vu0_q q290;
-    vu0_q q2A0;
+    vu0_q position;
+    vu0_q rotation;
     u8 pad2B0[0x2D0 - 0x2B0];
     VehicleUpdateMoby *moby;
     u8 pad2D4[4];
     VehicleUpdateRider *driver;
     VehicleUpdateRider *gunner;
     u8 pad2E0[0x2EC - 0x2E0];
-    s32 w2EC;
+    s32 counter;
     s32 respawn_timer;
     s32 respawn_frames;
     s32 flags;
@@ -73,22 +39,28 @@ typedef struct VehicleUpdateRecord {
     u8 pad2FE[0x308 - 0x2FE];
     f32 health;
     u8 pad30C[0x314 - 0x30C];
-    f32 f314;
+    f32 unk_314;
     u8 pad318[0x31C - 0x318];
-    s32 w31C;
-    s32 w320;
-    s32 w324;
+    s32 unk_31C;
+    s32 unk_320;
+    s32 unk_324;
     u8 pad328[0x32C - 0x328];
-    s32 w32C;
-    s32 w330;
+    s32 unk_32C;
+    s32 counter2;
     u8 pad334[0x340 - 0x334];
 } VehicleUpdateRecord;
-typedef struct VehicleUpdateNetState { u8 pad0[0x128]; s32 w128; u8 pad12C[0x168 - 0x12C]; u8 b168; u8 pad169[3]; s32 w16C; } VehicleUpdateNetState;
 typedef void (*Fn_0066AFA0)(void *);
-typedef struct VehicleClassCallbacks { Fn_0066AFA0 f0; s32 w4, w8, wC; Fn_0066AFA0 f10; s32 w14, w18; } VehicleClassCallbacks;
-typedef union VehicleUpdateDecodeBuf { u8 b[8]; u32 w[2]; } VehicleUpdateDecodeBuf;
+typedef struct VehicleClassCallbacks {
+    /* 0x00 */ Fn_0066AFA0 reset_callback;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ Fn_0066AFA0 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+} VehicleClassCallbacks;
 
-extern VehicleUpdateNetState mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern VehicleClassCallbacks vehicle_type_callbacks[];
 extern VehicleUpdateMoby *coll_query_moby_list __attribute__((section(".data")));
 extern s32 *mp_player_objects[8] __attribute__((section(".sdata")));
@@ -148,25 +120,25 @@ void vehicle_update_all(void) {
     s32 v;
 
     seat_done = 0;
-    now = mp_network_state.w128;
+    now = mp_network_state.time;
     for (i = 0; i < mp_vehicle_count; i++) {
         vehicle = (VehicleUpdateRecord *)&mp_vehicles[i];
         if (vehicle != 0 && vehicle->moby != 0) {
-            if (++vehicle->w330 > 100) {
-                vehicle->w330 = 100;
+            if (++vehicle->counter2 > 100) {
+                vehicle->counter2 = 100;
             }
-            if (vehicle->w330 > 60 && vehicle->health <= 0.0f && vehicle->w324 != 0) {
-                b = vehicle->moby->bBC;
+            if (vehicle->counter2 > 60 && vehicle->health <= 0.0f && vehicle->unk_324 != 0) {
+                b = vehicle->moby->unk_BC;
                 if (b != 9) {
                     if (b != 10) {
                         if (b != 11) {
                             if (b != 7) {
                                 if (b != 8) {
                                     if (vehicle->driver != 0) {
-                                        vehicle->driver->h320 = 2;
+                                        vehicle->driver->unk_320 = 2;
                                     }
                                     if (vehicle->gunner != 0) {
-                                        vehicle->driver->h320 = 2;
+                                        vehicle->driver->unk_320 = 2;
                                     }
                                 }
                             }
@@ -174,134 +146,134 @@ void vehicle_update_all(void) {
                     }
                 }
             }
-            if (mp_network_state.b168 != 0) {
-                timer_tick(&vehicle->w31C);
-                timer_tick(&vehicle->w320);
+            if (mp_network_state.host != 0) {
+                timer_tick(&vehicle->unk_31C);
+                timer_tick(&vehicle->unk_320);
             }
-            vehicle->w32C = -1;
+            vehicle->unk_32C = -1;
             if (vehicle->driver != 0) {
-                u32 dec = decrypt_0066AFA0(&vehicle->driver->b19E4);
-                if ((dec ^ 0x31) != 0 && vehicle->moby->hAA != 0x10C2) {
-                    vehicle->driver->vt->f34(vehicle->driver, 0x31, 1, 0, 1);
+                u32 dec = decrypt_0066AFA0(&vehicle->driver->unk_19E4);
+                if ((dec ^ 0x31) != 0 && vehicle->moby->oclass != 0x10C2) {
+                    vehicle->driver->vt->unk_34(vehicle->driver, 0x31, 1, 0, 1);
                     if (!(vehicle->flags & 0x4000000)) {
-                        vehicle->driver->b1A0A = 1;
+                        vehicle->driver->unk_1A0A = 1;
                     }
                 }
             }
             if (vehicle->gunner != 0) {
-                u32 dec = decrypt_0066AFA0(&vehicle->gunner->b19E4);
+                u32 dec = decrypt_0066AFA0(&vehicle->gunner->unk_19E4);
                 if ((dec ^ 0x31) != 0) {
-                    vehicle->gunner->vt->f34(vehicle->gunner, 0x31, 1, 0, 1);
+                    vehicle->gunner->vt->unk_34(vehicle->gunner, 0x31, 1, 0, 1);
                     if (!(vehicle->flags & 0x4000000)) {
-                        vehicle->gunner->b1A0A = 1;
+                        vehicle->gunner->unk_1A0A = 1;
                     }
                 }
             }
             if (vehicle->driver != 0) {
-                v = vehicle->driver->w2548;
+                v = vehicle->driver->team;
                 vehicle_set_team_color(vehicle, v);
-                vehicle->w32C = v;
-                vehicle->w2EC = 0;
+                vehicle->unk_32C = v;
+                vehicle->counter = 0;
             } else if (vehicle->gunner != 0) {
-                v = vehicle->gunner->w2548;
+                v = vehicle->gunner->team;
                 vehicle_set_team_color(vehicle, v);
-                vehicle->w32C = v;
-                vehicle->w2EC = 0;
+                vehicle->unk_32C = v;
+                vehicle->counter = 0;
             } else {
                 s32 f = vehicle->flags;
                 if (f & 0x400) {
                     if (f & 0x100) {
                         vehicle_set_team_color(vehicle, 0);
-                        vehicle->w32C = 0;
+                        vehicle->unk_32C = 0;
                     } else if (f & 0x200) {
                         vehicle_set_team_color(vehicle, 1);
-                        vehicle->w32C = 1;
+                        vehicle->unk_32C = 1;
                     }
                 } else if (vehicle->type == 0) {
-                    vehicle->moby->w78 = 0x787878;
+                    vehicle->moby->glow_color = 0x787878;
                 } else {
                     moby_set_colour(vehicle->moby, 0x80, 0x80, 0x80);
                 }
-                if (vehicle->moby->bBC == 0) {
+                if (vehicle->moby->unk_BC == 0) {
                     vu0_v4 d;
-                    vec_sub_ba(&d, &vehicle->q290, &vehicle->moby->v10);
+                    vec_sub_ba(&d, &vehicle->position, &vehicle->moby->position);
                     if (vec3_dot(&d, &d) > 10.0f) {
-                        if (++vehicle->w2EC > 6000) {
+                        if (++vehicle->counter > 6000) {
                             vehicle->health = 0.0f;
-                            vehicle_guber_event_new(vehicle, 0xFFFFFFFF, 6, mp_network_state.w16C);
+                            vehicle_guber_event_new(vehicle, 0xFFFFFFFF, 6, mp_network_state.host_client);
                         }
                     }
                 }
             }
             moby = vehicle->moby;
-            if (moby->bBC == 7) {
-                moby->w98 = 0;
-                vehicle->moby->h34 |= 0x41;
+            if (moby->unk_BC == 7) {
+                moby->collision = 0;
+                vehicle->moby->mode_flags |= 0x41;
                 timer_tick(&vehicle->respawn_timer);
                 if (vehicle->respawn_timer <= 0) {
-                    s32 r = ball_damage(&vehicle->q290, 1, 0, 0, vehicle->f314 * 1.75f);
-                    if (r == 0 || (r == 1 && coll_query_moby_list->hAA == 0x1981)) {
+                    s32 r = ball_damage(&vehicle->position, 1, 0, 0, vehicle->unk_314 * 1.75f);
+                    if (r == 0 || (r == 1 && coll_query_moby_list->oclass == 0x1981)) {
                         Fn_0066AFA0 reset_callback;
-                        vehicle->moby->v10 = vehicle->q290;
-                        vehicle->moby->qF0 = vehicle->q2A0;
-                        vehicle->q1F0 = vehicle->q290;
-                        vehicle->q200 = vehicle->q2A0;
-                        reset_callback = vehicle_type_callbacks[vehicle->type].f0;
+                        vehicle->moby->position = vehicle->position;
+                        vehicle->moby->rotation = vehicle->rotation;
+                        vehicle->position2 = vehicle->position;
+                        vehicle->unk_200 = vehicle->rotation;
+                        reset_callback = vehicle_type_callbacks[vehicle->type].reset_callback;
                         if (reset_callback != 0) {
                             reset_callback(vehicle->moby);
                         }
-                        net_smooth_reset(vehicle->v20, &vehicle->moby->v10, mp_network_state.w128);
-                        vehicle->w324 = 0;
-                        vehicle->moby->bA8 = 0xFF;
+                        net_smooth_reset(vehicle->track, &vehicle->moby->position, mp_network_state.time);
+                        vehicle->unk_324 = 0;
+                        vehicle->moby->hit = 0xFF;
                         vehicle->flags |= 8;
                         if (vehicle->flags & 0x300) {
                             vehicle->flags |= 0x400;
                         }
-                        vehicle->moby->w98 = vehicle->moby->p24->w10;
-                        vehicle->moby->h34 &= 0xFFBE;
-                        vehicle->moby->bBC = 0;
+                        vehicle->moby->collision = vehicle->moby->pclass->collision;
+                        vehicle->moby->mode_flags &= 0xFFBE;
+                        vehicle->moby->unk_BC = 0;
                     }
                 }
-            } else if (moby->bBC == 8) {
-                moby->w98 = 0;
-                vehicle->moby->h34 |= 0x41;
-            } else if (moby->bBC != 10) {
+            } else if (moby->unk_BC == 8) {
+                moby->collision = 0;
+                vehicle->moby->mode_flags |= 0x41;
+            } else if (moby->unk_BC != 10) {
                 vehicle_update_damage(vehicle);
                 vehicle_update_motion(vehicle, now);
                 vehicle_update_seats(vehicle, &seat_done);
-                if (vehicle_type_callbacks[vehicle->type].f10 != 0) {
-                    (vehicle_type_callbacks + vehicle->type)->f10(vehicle->moby);
+                if (vehicle_type_callbacks[vehicle->type].unk_10 != 0) {
+                    (vehicle_type_callbacks + vehicle->type)->unk_10(vehicle->moby);
                 }
-            } else if (moby->h96 > 0x96) {
-                moby->bBC = 7;
+            } else if (moby->counter > 0x96) {
+                moby->unk_BC = 7;
                 vehicle->respawn_timer = vehicle->respawn_frames;
-                vehicle->moby->h96 = 0;
+                vehicle->moby->counter = 0;
                 if (vehicle->driver != 0) {
                     ratchet = vehicle->driver;
                     if (!(vehicle->flags & 0x4000000)) {
-                        ratchet->vt->f34(vehicle->driver, 0x76, 0, 0, 0);
-                        ratchet->b1A0A = 1;
+                        ratchet->vt->unk_34(vehicle->driver, 0x76, 0, 0, 0);
+                        ratchet->unk_1A0A = 1;
                     }
                     vehicle_remove_driver(vehicle, ratchet, 0);
                     if (!(vehicle->flags & 0x4000000)) {
                         hero_die_mp(ratchet, 0);
-                        ratchet->b1A0A = 1;
+                        ratchet->unk_1A0A = 1;
                     }
                 }
                 if (vehicle->gunner != 0) {
                     ratchet = vehicle->gunner;
                     if (!(vehicle->flags & 0x4000000)) {
-                        ratchet->vt->f34(vehicle->gunner, 0x76, 0, 0, 0);
-                        ratchet->b1A0A = 1;
+                        ratchet->vt->unk_34(vehicle->gunner, 0x76, 0, 0, 0);
+                        ratchet->unk_1A0A = 1;
                     }
                     vehicle_remove_gunner(vehicle, ratchet, 0);
                     if (!(vehicle->flags & 0x4000000)) {
                         hero_die_mp(ratchet, 0);
-                        ratchet->b1A0A = 1;
+                        ratchet->unk_1A0A = 1;
                     }
                 }
             }
-            vehicle->moby->h96++;
+            vehicle->moby->counter++;
         }
     }
     for (k = 0; k < 8; k++) {

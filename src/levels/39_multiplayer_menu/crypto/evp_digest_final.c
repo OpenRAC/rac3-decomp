@@ -3,7 +3,6 @@
 #include "names/levels/mp_core.h"
 
 /* declared by functions of L39_004DB038.c, which this file was cut from */
-extern void ERR_put_error(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* localdecomp:start func_L39_004DD7A8 */
 extern void mp_memset(void *, s32, s32);
@@ -21,8 +20,7 @@ typedef struct {
     void *state;
 } EvpMdCtx;
 
-/* evp_digest_final: Finish the digest in out, report its length if requested and wipe the state
- * of ctx. */
+/* Finish the digest in out, report its length if requested and wipe the state of ctx. */
 void evp_digest_final(EvpMdCtx *ctx, s32 out, s32 *length) {
     ctx->method->finish(out, ctx->state);
     if (length != 0) {

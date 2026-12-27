@@ -4,5 +4,15 @@
 
 #undef coll_hit_point_l01_004693D8
 #define coll_hit_point_l01_004693D8 D_L01_001EAA20_004693D8
+#undef colour_lerp_forward_00465878
+#define colour_lerp_forward_00465878 func_L01_00447470_00465878
+#undef colour_lerp_forward_00465CD0
+#define colour_lerp_forward_00465CD0 func_L01_00447470_00465CD0
+#undef colour_lerp_forward_00466678
+#define colour_lerp_forward_00466678 func_L01_00447470_00466678
+#undef colour_lerp_forward_00468D98
+#define colour_lerp_forward_00468D98 func_L01_00447470_00468D98
+#undef colour_lerp_forward_00468F08
+#define colour_lerp_forward_00468F08 func_L01_00447470_00468F08
 
 #endif

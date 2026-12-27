@@ -1,41 +1,37 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_003EEA08 (src/levels/shared/L01_003EB9C8.c). */
+#include "structs/shared_camera_records.h"
+#include "structs/sound.h"
 #include "common.h"
 #include "vu0.h"
-typedef int s128_003ED620 __attribute__((mode(TI)));
-extern s128_003ED620 D_L01_001E2A40_003ECAC8[];
-extern s32 (**func_L01_0043B568(s32, s32, s32))(void *);
+extern vu0_q D_L01_001E2A40_003ECAC8[];
 #include "vu0.h"
-extern s32 func_L01_004A74A0(s32, s32, void *, s32);
+#include "structs/camera_types.h"
+#include "structs/weapons_types.h"
+extern s32 level_sound_play_at_object(s32, s32, void *, s32);
 
 /* localdecomp:start func_L01_003ECAC8 */
-typedef struct Ent_003EEA08 {
-    f32 f0;
-    f32 f4;
-    u8 pad8[4];
-    s32 fC;
-    u8 pad10[8];
-    u8 f18;
-    u8 pad19[7];
-} Ent_003EEA08;
 
 extern s32 D_L01_001DFBEC;
 extern u8 sound_slots_base_us[];
 extern u8 sound_slot_positions[];
-extern void func_003888C8(void *, void *, void *);
-extern f32 func_00388770(void *);
-extern s32 func_00388398(void *);
-extern s32 func_L01_004A74A0(s32, s32, void *, s32);
-extern void func_0039FB08(s32);
-extern s32 func_0039FFC8(u32, s32);
-extern s32 func_0037E1D8(s32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern f32 vec_length_us(void *);
+extern s32 timer_tick_us(void *);
+extern void sound_stop_us(s32);
+extern s32 sound_set_volume_us(u32, s32);
+extern s32 rand_below_us(s32);
 
-void ambient_box_update(u8 *self) {
-    s32 *sub = *(s32 **)(self + 8);
+
+/* Update of a box-shaped ambient sound. Inside the box it plays the sound without position;
+   outside, it plays it from the nearest point of the box, fading with distance, and near the
+   walls it cross-fades between the two. */
+void ambient_box_update_us(struct AmbientBoxRecord *self) {
+    struct AmbientBoxVars *sub = self->pvars;
     vu0_v4 d;
     vu0_v4 v;
     vu0_v4 w;
-    Ent_003EEA08 *ent;
+    AmbientBoxUpdateView *ent;
     s32 inside;
     s32 flags;
     f32 scale;
@@ -43,12 +39,12 @@ void ambient_box_update(u8 *self) {
     s32 a;
     s32 b;
 
-    if (sub[6] == 0) return;
-    if (sub[0] == -1) return;
-    vec_sub_ba(&d, D_L01_001E2A40_003ECAC8, self + 0x40);
+    if (sub->unk_18 == 0) return;
+    if (sub->sound_index == -1) return;
+    vec_sub_ba(&d, D_L01_001E2A40_003ECAC8, &self->unk_40);
     d.w = 0;
     inside = 1;
-    func_003888C8(&v, &d, self + 0x50);
+    vec_rotate_by_matrix_us(&v, &d, &self->unk_50);
     if (v.x > 1.0f) {
         v.x = 1.0f;
         inside = 0;
@@ -71,108 +67,108 @@ void ambient_box_update(u8 *self) {
         v.z = -1.0f;
         inside = 0;
     }
-    ent = (Ent_003EEA08 *)(sub[0] * 32 + D_L01_001DFBEC);
+    ent = (AmbientBoxUpdateView *)(sub->sound_index * 32 + D_L01_001DFBEC);
     flags = 0;
-    if (ent->f18) flags |= 4;
+    if (ent->unk_18) flags |= 4;
     if (inside == 1) {
         {
-            s32 idx = sub[4];
-            u8 *slot;
+            s32 idx = sub->sound;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = sound_slots_base_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
+                slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_us(idx);
             }
         }
-        sub[4] = -1;
+        sub->sound = -1;
         {
-            s32 idx = sub[5];
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
-            if (idx == -1 || (slot = sound_slots_base_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-                if (func_00388398(sub + 3)) {
-                    sub[5] = func_L01_004A74A0(sub[0], flags | 0x110, self, 0x400);
-                    if (sub[2] > 0) {
-                        sub[3] = (s32)((sub[1] + func_0037E1D8(sub[2] - sub[1])) * 60.0f);
+            if (idx == -1 || (slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
+                if (timer_tick_us(&sub->timer)) {
+                    sub->sound2 = level_sound_play_at_object(sub->sound_index, flags | 0x110, self, 0x400);
+                    if (sub->unk_08 > 0) {
+                        sub->timer = (s32)((sub->unk_04 + rand_below_us(sub->unk_08 - sub->unk_04)) * 60.0f);
                     }
                 }
             } else {
-                func_0039FFC8(idx, ent->fC);
+                sound_set_volume_us(idx, ent->volume);
             }
         }
         return;
     }
     scale = 1.0f;
-    func_003888C8(&v, &v, self + 0x10);
-    vec_add_ba(&v, &v, self + 0x40);
+    vec_rotate_by_matrix_us(&v, &v, &self->unk_10);
+    vec_add_ba(&v, &v, &self->unk_40);
     vec_sub_ab(&w, D_L01_001E2A40_003ECAC8, &v);
-    len = func_00388770(&w);
-    if (ent->f4 < len) {
+    len = vec_length_us(&w);
+    if (ent->unk_04 < len) {
         {
-            s32 idx = sub[4];
-            u8 *slot;
+            s32 idx = sub->sound;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = sound_slots_base_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
+                slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_us(idx);
             }
         }
-        sub[4] = -1;
+        sub->sound = -1;
         {
-            s32 idx = sub[5];
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = sound_slots_base_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_0039FB08(idx);
+                slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_us(idx);
             }
         }
-        sub[5] = -1;
+        sub->sound2 = -1;
     } else {
-        scale = len * (scale / (ent->f4 - ent->f0));
+        scale = len * (scale / (ent->unk_04 - ent->unk_00));
     }
     if (scale < 0.2f) {
         f32 t = (0.2f - scale) * 5.0f;
         f32 u = 1.0f - t;
-        f32 k = ent->fC / sqrt_asm(t * t + u * u);
+        f32 k = ent->volume / sqrt_asm(t * t + u * u);
 
         b = t * k;
         a = u * k;
         {
-            s32 idx = sub[5];
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
-            if (idx == -1 || (slot = sound_slots_base_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-                sub[5] = func_L01_004A74A0(sub[0], flags | 0x110, self, 0x400);
+            if (idx == -1 || (slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
+                sub->sound2 = level_sound_play_at_object(sub->sound_index, flags | 0x110, self, 0x400);
             }
         }
-        func_0039FFC8(sub[5], b);
+        sound_set_volume_us(sub->sound2, b);
     } else {
         {
-            s32 idx = sub[5];
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = sound_slots_base_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) {
-                    func_0039FB08(idx);
-                    sub[5] = -1;
+                slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) {
+                    sound_stop_us(idx);
+                    sub->sound2 = -1;
                 }
             }
         }
-        a = ent->fC * (1.0f - scale);
+        a = ent->volume * (1.0f - scale);
     }
     {
-        s32 idx = sub[4];
-        u8 *slot;
+        s32 idx = sub->sound;
+        struct SoundSlot *slot;
 
-        if (idx == -1 || (slot = sound_slots_base_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-            if (a > 0) sub[4] = func_L01_004A74A0(sub[0], flags | 0x10, self, 0x400);
+        if (idx == -1 || (slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
+            if (a > 0) sub->sound = level_sound_play_at_object(sub->sound_index, flags | 0x10, self, 0x400);
         }
     }
-    if (sub[4] != -1) {
-        *(vu0_q *)(sound_slot_positions + (sub[4] << 7)) = *(vu0_q *)&v;
+    if (sub->sound != -1) {
+        ((SoundSlotPositionEntry *)sound_slot_positions)[sub->sound].unk_00 = *(vu0_q *)&v;
     }
-    func_0039FFC8(sub[4], a);
+    sound_set_volume_us(sub->sound, a);
 }
 /* localdecomp:end func_L01_003ECAC8 */

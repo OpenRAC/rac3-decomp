@@ -6,12 +6,6 @@
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 
 extern s32 front_screen_effect_width;
@@ -51,7 +45,7 @@ void draw_buffer_to_screen(u8 **packet, s32 tex_addr, s32 w, s32 h, s32 additive
     }
     *(*pp)++ = 0x4000000000000001UL;
     *(*pp)++ = 0xEEEE;
-    *(*pp)++ = ((long)blend_b << 2) | ((long)blend_c << 4) | ((long)blend_d << 6) | ((long)alpha_fix << 32);
+    *(*pp)++ = (blend_b << 2) | ((long)blend_c << 4) | (blend_d << 6) | ((long)alpha_fix << 32);
     *(*pp)++ = 0x42;
     *(*pp)++ = 5;
     *(*pp)++ = 8;

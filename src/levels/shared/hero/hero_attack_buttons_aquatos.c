@@ -3,14 +3,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
+#include "structs/aquatos_records.h"
 
 /* localdecomp:start func_L08_004E1388 */
-/* Hero button checks for the aquatos levels (08, 27). `equipped_gun` is a two-word pair: [1] is read through the
- * symbol+4 macro load (lui form). The H.234 test's empty-looking else (k = 0, dead) is what keeps cse's path from
- * running past it into the switch, so the hero base is rebuilt before `old` as in retail. */
-#define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
-extern char hero[];
-extern u8 *hero_pad;
+/*
+ * `equipped_gun` is a two-word pair: [1] is read through the symbol+4 macro load (lui form). The
+ * hero.234 test's empty-looking else (k = 0, dead) is what keeps cse's path from running past it
+ * into the switch, so the hero base is rebuilt before `old` as in retail.
+ */
+extern struct Hero hero;
+extern struct Pad *hero_pad;
 extern s32 equipped_gun[2];
 extern s32 hero_r1_double_tap_timer;
 __asm__(".extern D_L08_001DBB7C, 4");
@@ -24,15 +29,16 @@ void hero_change_state_aquatos(s32, s32);
 s32 moby_is_wrench(u8 *object);
 void wrench_throw(void);
 void whip_throw(void);
-s32 func_L01_004EC598(void);
+s32 hero_can_enable_item_30(void);
 s32 timer_tick(void *);
 
-#define H D_001A4BE0
-#define PAD(o) FLD(D_001D52FC, s32, o)
 
-/* Turns button presses into hero actions: wrench (item 9) and Plasma Whip (0x7F) swings, throws
-   and follow-ups, an action for gun 0x1E, and a double tap of R1 for state 0x80 (probably the
-   Charge Boots). Returns 1 if the hero's state restarted. */
+/*
+ * Hero button checks for the aquatos levels (08, 27). Turns button presses into hero actions:
+ * wrench (item 9) and Plasma Whip (0x7F) swings, throws and follow-ups, an action for gun 0x1E,
+ * and a double tap of R1 for state 0x80 (probably the Charge Boots). Returns 1 if the hero's state
+ * restarted.
+ */
 s32 hero_attack_buttons_aquatos(void) {
     s32 wrench_press_age;
     s32 whip_press_age;
@@ -40,8 +46,8 @@ s32 hero_attack_buttons_aquatos(void) {
     s32 buttons;
     s32 old_state_timer;
     u8 *held_moby;
-    u8 *wrench_anim;
-    u8 *whip_anim;
+    struct HeroTransitionsAquatosRec *wrench_anim;
+    struct HeroTransitionsAquatosRec *whip_anim;
     s32 whip_late;
     s32 whip_window;
     s32 wrench_late;
@@ -52,52 +58,52 @@ s32 hero_attack_buttons_aquatos(void) {
     s32 press_window;
     f32 lim;
 
-    if (FLD(H, u8, 0x25ED) != 0) {
-        if (FLD(H, s32, 0x1228) != 9) {
+    if (hero.no_firing != 0) {
+        if (hero.item_slots[0].item != 9) {
             return 0;
         }
-        if (FLD(H, s16, 0x368) != 1) {
+        if (hero.gravity_boots_on != 1) {
             return 0;
         }
     }
-    if (FLD(H, u8, 0x25E4) != 0) {
+    if (hero.body_kind != 0) {
         return 0;
     }
-    if (FLD(H, u8 *, 0x1200) == 0) {
+    if (hero.item_slots[0].moby == 0) {
         return 0;
     }
-    if (FLD(H, u8, 0x121A) != 0) {
+    if (hero.item_slots[0].thrown != 0) {
         return 0;
     }
-    if (FLD(H, s32, 0x1224) != 2) {
+    if (hero.item_slots[0].state != 2) {
         return 0;
     }
-    item_in_hand = FLD(H, s32, 0x1228);
-    buttons = FLD(H, s32, 0x1210);
+    item_in_hand = hero.item_slots[0].item;
+    buttons = hero.item_slots[0].fire_button;
     if (camera_setting[0] != 0 && (buttons & 0x20)) {
         buttons |= 8;
     }
-    if (FLD(H, s32, 0x234) != 0) {
+    if (hero.giant_clank != 0) {
         if (buttons & 0x80) {
             buttons |= 0x20;
         }
     } else {
         press_window = 0;
     }
-    old_state_timer = FLD(H, s32, 0x1B8);
+    old_state_timer = hero.state_timer;
     switch (item_in_hand) {
     case 9:
-        if (FLD(H, u8, 0x147C) != 0) {
+        if (hero.on_no_jump_ground != 0) {
             break;
         }
-        if (FLD(H, s16, 0x1E0) != 0) {
+        if (hero.land_lockout != 0) {
             break;
         }
-        if ((u32)FLD(H, s32, 0x25CC) < 2 || (FLD(H, s32, 0x25CC) == 4 && FLD(H, u8, 0x46C) != 0)) {
+        if ((u32)hero.state_type < 2 || (hero.state_type == 4 && hero.landed_frames != 0)) {
             if (pad_pressed_within(buttons, 8, &wrench_press_age, 0) == 0) {
                 break;
             }
-            held_moby = FLD(H, u8 *, 0x1200);
+            held_moby = hero.item_slots[0].moby;
             if (held_moby == 0) {
                 break;
             }
@@ -107,36 +113,36 @@ s32 hero_attack_buttons_aquatos(void) {
             if (held_moby[0x20] != 0) {
                 break;
             }
-            if ((b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & pad_button_for(8, 0) : b & 0xA) == 0) {
-                if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
+            if ((b = hero_pad->held, hero.look_cam_mode == 0 ? b & pad_button_for(8, 0) : b & 0xA) == 0) {
+                if ((hero.state != 1 && hero.state != 0x1D) || hero.state_timer < 0x12) {
                     hero_change_state_aquatos(0x13, 1);
                     break;
                 }
             }
-            if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
+            if ((hero.state != 1 && hero.state != 0x1D) || hero.state_timer < 0x12) {
                 hero_change_state_aquatos(0x15, 1);
                 break;
             }
             wrench_throw();
             break;
         }
-        if ((FLD(H, s32, 0x25C4) == 7 || FLD(H, s32, 0x25C4) == 9 || FLD(H, s32, 0x25C4) == 0xF || FLD(H, s32, 0x25C4) == 0xA
-             || FLD(H, s32, 0x25C4) == 0xD || FLD(H, s32, 0x25C4) == 8 || FLD(H, s32, 0x25C4) == 6
-             || (FLD(H, s32, 0x25C4) == 0xE && 32.0f < FLD(H, f32, 0xC18))
-             || (FLD(H, s32, 0x25C4) == 0xB && ((FLD(H, s32, 0x4A4) != 3 && 18.0f < FLD(H, f32, 0xC18))
-                                             || (*(s32 *)(H + 0x4A4) == 3 && 20.0f < FLD(H, f32, 0xC18))))
-             || FLD(H, s32, 0x25C4) == 0x2C || FLD(H, s32, 0x25C4) == 0x11)
-            && FLD(H, s32, 0x1B8) >= 9) {
+        if ((hero.state == 7 || hero.state == 9 || hero.state == 0xF || hero.state == 0xA
+             || hero.state == 0xD || hero.state == 8 || hero.state == 6
+             || (hero.state == 0xE && 32.0f < hero.anim_frame)
+             || (hero.state == 0xB && ((hero.flip_direction != 3 && 18.0f < hero.anim_frame)
+                                             || (*(s32 *)&hero.flip_direction == 3 && 20.0f < hero.anim_frame)))
+             || hero.state == 0x2C || hero.state == 0x11)
+            && hero.state_timer >= 9) {
             press_window = 0xC;
-            if (FLD(H, s32, 0x25C4) == 0xB || FLD(H, s32, 0x25C4) == 0xE) {
+            if (hero.state == 0xB || hero.state == 0xE) {
                 press_window = 0xF;
             }
             if (pad_pressed_within(buttons, press_window, 0, 0) == 0) {
                 break;
             }
-            if ((FLD(H, u8, 0x46E) == 0 ? 0.1f < FLD(H, f32, 0x33C) : 0.57f < FLD(H, f32, 0x33C))
-                || (FLD(H, s32, 0x25C4) == 8 && 0.57f < FLD(H, f32, 0x33C))) {
-                if (FLD(H, s32, 0x69C) == 0) {
+            if ((hero.past_jump_apex == 0 ? 0.1f < hero.ground_clearance : 0.57f < hero.ground_clearance)
+                || (hero.state == 8 && 0.57f < hero.ground_clearance)) {
+                if (hero.zipline_found == 0) {
                     hero_change_state_aquatos(0x14, 1);
                 }
             } else {
@@ -144,31 +150,31 @@ s32 hero_attack_buttons_aquatos(void) {
             }
             break;
         }
-        if (FLD(H, s32, 0x25CC) != 6) {
+        if (hero.state_type != 6) {
             break;
         }
-        wrench_anim = hero_attack_anim_table_aquatos + FLD(H, s16, 0xBDC) * 0x2C;
-        if (FLD(H, s32, 0x25C4) == 0x15 && FLD(H, s32, 0x1B8) >= 0x1A && FLD(H, u8, 0x121A) == 0) {
-            if (FLD(H, s32, 0xC0C) != 0) {
+        wrench_anim = (struct HeroTransitionsAquatosRec *)(hero_attack_anim_table_aquatos + hero.attack_record * 0x2C);
+        if (hero.state == 0x15 && hero.state_timer >= 0x1A && hero.item_slots[0].thrown == 0) {
+            if (hero.anim_changing != 0) {
                 break;
             }
-            if ((f32)FLD(wrench_anim, s32, 0x10) <= FLD(H, f32, 0xC18)
-                && (b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & pad_button_for(8, 0) : b & 0xA)
+            if ((f32)(wrench_anim)->unk_10 <= hero.anim_frame
+                && (b = hero_pad->held, hero.look_cam_mode == 0 ? b & pad_button_for(8, 0) : b & 0xA)
                 && pad_pressed_within(buttons, 0xC, 0, 0) != 0) {
                 hero_change_state_aquatos(0x15, 1);
                 break;
             }
         }
-        if (FLD(H, s32, 0xC0C) != 0) {
+        if (hero.anim_changing != 0) {
             break;
         }
-        if ((z = FLD(H, u8, 0x121A)) != 0) {
+        if ((z = hero.item_slots[0].thrown) != 0) {
             break;
         }
-        if (!((f32)FLD(wrench_anim, s32, 0x10) <= FLD(H, f32, 0xC18))) {
+        if (!((f32)(wrench_anim)->unk_10 <= hero.anim_frame)) {
             break;
         }
-        wrench_late = ((s32)FLD(H, f32, 0xC18) - FLD(wrench_anim, s32, 0xC)) * 2;
+        wrench_late = ((s32)hero.anim_frame - wrench_anim->unk_0C) * 2;
         wrench_window = 1;
         if (wrench_late > z) {
             wrench_window = wrench_late;
@@ -179,17 +185,17 @@ s32 hero_attack_buttons_aquatos(void) {
         if (pad_pressed_within(buttons, wrench_window, 0, 0) == 0) {
             break;
         }
-        hero_change_state_aquatos((b = PAD(0x1A0), FLD(H, s32, 0x16B0) == 0 ? b & pad_button_for(8, 0) : b & 0xA) ? 0x15 : 0x13, 1);
+        hero_change_state_aquatos((b = hero_pad->held, hero.look_cam_mode == 0 ? b & pad_button_for(8, 0) : b & 0xA) ? 0x15 : 0x13, 1);
         break;
     case 0x7F:
-        if (FLD(H, u8, 0x147C) != 0) {
+        if (hero.on_no_jump_ground != 0) {
             break;
         }
-        if ((u32)FLD(H, s32, 0x25CC) < 2 || (FLD(H, s32, 0x25CC) == 4 && FLD(H, u8, 0x46C) != 0)) {
+        if ((u32)hero.state_type < 2 || (hero.state_type == 4 && hero.landed_frames != 0)) {
             if (pad_pressed_within(buttons, 8, &whip_press_age, 0) == 0) {
                 break;
             }
-            held_moby = FLD(H, u8 *, 0x1200);
+            held_moby = hero.item_slots[0].moby;
             if (held_moby == 0) {
                 break;
             }
@@ -199,35 +205,35 @@ s32 hero_attack_buttons_aquatos(void) {
             if (held_moby[0x20] != 0) {
                 break;
             }
-            if ((PAD(0x1A0) & pad_button_for(8, 0)) == 0) {
-                if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
+            if ((hero_pad->held & pad_button_for(8, 0)) == 0) {
+                if ((hero.state != 1 && hero.state != 0x1D) || hero.state_timer < 0x12) {
                     hero_change_state_aquatos(0x13, 1);
                     break;
                 }
             }
-            if ((FLD(H, s32, 0x25C4) != 1 && FLD(H, s32, 0x25C4) != 0x1D) || FLD(H, s32, 0x1B8) < 0x12) {
+            if ((hero.state != 1 && hero.state != 0x1D) || hero.state_timer < 0x12) {
                 hero_change_state_aquatos(0x15, 1);
                 break;
             }
             whip_throw();
             break;
         }
-        if ((FLD(H, s32, 0x25C4) == 7 || FLD(H, s32, 0x25C4) == 9 || FLD(H, s32, 0x25C4) == 8 || FLD(H, s32, 0x25C4) == 6
-             || (FLD(H, s32, 0x25C4) == 0xE && 32.0f < FLD(H, f32, 0xC18))
-             || (FLD(H, s32, 0x25C4) == 0xB && ((FLD(H, s32, 0x4A4) != 3 && 18.0f < FLD(H, f32, 0xC18))
-                                             || (*(s32 *)(H + 0x4A4) == 3 && 20.0f < FLD(H, f32, 0xC18))))
-             || FLD(H, s32, 0x25C4) == 0x2C || FLD(H, s32, 0x25C4) == 0x11)
-            && FLD(H, s32, 0x1B8) >= 9) {
+        if ((hero.state == 7 || hero.state == 9 || hero.state == 8 || hero.state == 6
+             || (hero.state == 0xE && 32.0f < hero.anim_frame)
+             || (hero.state == 0xB && ((hero.flip_direction != 3 && 18.0f < hero.anim_frame)
+                                             || (*(s32 *)&hero.flip_direction == 3 && 20.0f < hero.anim_frame)))
+             || hero.state == 0x2C || hero.state == 0x11)
+            && hero.state_timer >= 9) {
             press_window = 0xC;
-            if (FLD(H, s32, 0x25C4) == 0xB || FLD(H, s32, 0x25C4) == 0xE) {
+            if (hero.state == 0xB || hero.state == 0xE) {
                 press_window = 0xF;
             }
             if (pad_pressed_within(buttons, press_window, 0, 0) == 0) {
                 break;
             }
-            if ((FLD(H, u8, 0x46E) == 0 ? 0.1f < FLD(H, f32, 0x33C) : 0.57f < FLD(H, f32, 0x33C))
-                || (FLD(H, s32, 0x25C4) == 8 && 0.57f < FLD(H, f32, 0x33C))) {
-                if (FLD(H, s32, 0x69C) == 0) {
+            if ((hero.past_jump_apex == 0 ? 0.1f < hero.ground_clearance : 0.57f < hero.ground_clearance)
+                || (hero.state == 8 && 0.57f < hero.ground_clearance)) {
+                if (hero.zipline_found == 0) {
                     hero_change_state_aquatos(0x14, 1);
                 }
             } else {
@@ -235,31 +241,31 @@ s32 hero_attack_buttons_aquatos(void) {
             }
             break;
         }
-        if (FLD(H, s32, 0x25CC) != 6) {
+        if (hero.state_type != 6) {
             break;
         }
-        whip_anim = hero_attack_anim_table_aquatos + FLD(H, s16, 0xBDC) * 0x2C;
-        if (FLD(H, s32, 0x25C4) == 0x15 && FLD(H, s32, 0x1B8) >= 0x1A && FLD(H, u8, 0x121A) == 0) {
-            if (FLD(H, s32, 0xC0C) != 0) {
+        whip_anim = (struct HeroTransitionsAquatosRec *)(hero_attack_anim_table_aquatos + hero.attack_record * 0x2C);
+        if (hero.state == 0x15 && hero.state_timer >= 0x1A && hero.item_slots[0].thrown == 0) {
+            if (hero.anim_changing != 0) {
                 break;
             }
-            if ((f32)FLD(whip_anim, s32, 0x10) <= FLD(H, f32, 0xC18)
-                && (PAD(0x1A0) & pad_button_for(8, 0))
+            if ((f32)(whip_anim)->unk_10 <= hero.anim_frame
+                && (hero_pad->held & pad_button_for(8, 0))
                 && pad_pressed_within(buttons, 0xC, 0, 0) != 0) {
                 hero_change_state_aquatos(0x15, 1);
                 break;
             }
         }
-        if (FLD(H, s32, 0xC0C) != 0) {
+        if (hero.anim_changing != 0) {
             break;
         }
-        if ((z2 = FLD(H, u8, 0x121A)) != 0) {
+        if ((z2 = hero.item_slots[0].thrown) != 0) {
             break;
         }
-        if (!((f32)FLD(whip_anim, s32, 0x10) <= FLD(H, f32, 0xC18))) {
+        if (!((f32)(whip_anim)->unk_10 <= hero.anim_frame)) {
             break;
         }
-        whip_late = ((s32)FLD(H, f32, 0xC18) - FLD(whip_anim, s32, 0xC)) * 2;
+        whip_late = ((s32)hero.anim_frame - whip_anim->unk_0C) * 2;
         whip_window = 1;
         if (whip_late > z2) {
             whip_window = whip_late;
@@ -270,17 +276,17 @@ s32 hero_attack_buttons_aquatos(void) {
         if (pad_pressed_within(buttons, whip_window, 0, 0) == 0) {
             break;
         }
-        if (PAD(0x1A0) & pad_button_for(8, 0)) {
+        if (hero_pad->held & pad_button_for(8, 0)) {
             hero_change_state_aquatos(0x15, 1);
         } else {
             hero_change_state_aquatos(0x13, 1);
         }
         break;
     case 0x1E:
-        if (FLD(H, u8, 0x25E4) != 0) {
+        if (hero.body_kind != 0) {
             break;
         }
-        if (func_L01_004EC598() == 0) {
+        if (hero_can_enable_item_30() == 0) {
             break;
         }
         if (pad_pressed_within(buttons, 6, 0, 0) == 0) {
@@ -289,33 +295,33 @@ s32 hero_attack_buttons_aquatos(void) {
         if (equipped_gun[0] != 0x1E) {
             break;
         }
-        if (FLD(FLD(H, u8 *, 0x1200), s16, 0xAA) != 0x1D7E) {
+        if (hero.item_slots[0].moby->oclass != 0x1D7E) {
             break;
         }
-        if (FLD(H, s16, 0x288C) != 0) {
+        if (hero.guise_timer != 0) {
             break;
         }
-        FLD(H, s16, 0x2888) = 1;
-        FLD(H, s16, 0x288C) = 0x12;
-        FLD(H, s16, 0x288A) = 1;
+        hero.unk_2888 = 1;
+        hero.guise_timer = 0x12;
+        hero.scale_step = 1;
         break;
     }
-    if (FLD(H, s32, 0x1B8) == old_state_timer && item_owned_1d[0] != 0 && equipped_gun[1] == 0x1D
-        && FLD(H, s32, 0x25C4) != 0x1D && FLD(H, s32, 0x25C4) != 1
-        && (FLD(H, unsigned long, 0x210) & 0xFFFFFFFF00000000UL) == 0) {
+    if (hero.state_timer == old_state_timer && item_owned_1d[0] != 0 && equipped_gun[1] == 0x1D
+        && hero.state != 0x1D && hero.state != 1
+        && (*(unsigned long *)&hero.unk_210 & 0xFFFFFFFF00000000UL) == 0) {
         timer_tick(&hero_r1_double_tap_timer);
         if (hero_r1_double_tap_timer != 0) {
-            if ((u32)FLD(H, s32, 0x25CC) < 2 || FLD(H, s32, 0x25CC) == 0xC
-                || ((FLD(H, s32, 0x25CC) == 2 || FLD(H, s32, 0x25CC) == 4) && FLD(H, s32, 0x360) != 0)) {
-                if ((PAD(0x1A0) & pad_button_for(8, 0)) && (PAD(0x1A4) & pad_button_for(8, 0))) {
+            if ((u32)hero.state_type < 2 || hero.state_type == 0xC
+                || ((hero.state_type == 2 || hero.state_type == 4) && hero.ground_frames != 0)) {
+                if ((hero_pad->held & pad_button_for(8, 0)) && (hero_pad->pressed & pad_button_for(8, 0))) {
                     hero_change_state_aquatos(0x80, 1);
                 }
             }
         }
-        if (PAD(0x1A4) & pad_button_for(8, 0)) {
+        if (hero_pad->pressed & pad_button_for(8, 0)) {
             hero_r1_double_tap_timer = 0xC;
         }
     }
-    return FLD(H, s32, 0x1B8) < old_state_timer;
+    return hero.state_timer < old_state_timer;
 }
 /* localdecomp:end func_L08_004E1388 */

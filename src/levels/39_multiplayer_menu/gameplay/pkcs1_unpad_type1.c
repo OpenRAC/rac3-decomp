@@ -4,17 +4,21 @@
 /* localdecomp:start func_L39_0050C9E8 */
 typedef struct {
     char _p0[0x30];
-    u8 *f30;
+    u8 *unk_30;
 } Pkcs1BlockView;
 typedef struct {
-    u8 *f0;
-    u32 f4;
+    u8 *unk_00;
+    u32 unk_04;
 } Pkcs1Payload;
 
-/* pkcs1_unpad_type1: Checks and strips PKCS#1 block type 1 padding: 00 01, then FF bytes, then 00. It sets out to the start and length of the data after the padding.
- * Parameters: s the block record (data pointer at +0x30), out receives the data pointer and length, n the block length. Returns 0, or 0x20C when the padding is wrong. */
+/*
+ * Checks and strips PKCS#1 block type 1 padding: 00 01, then FF bytes, then 00. It sets out to the
+ * start and length of the data after the padding. Parameters: s the block record (data pointer),
+ * out receives the data pointer and length, n the block length. Returns 0, or 0x20C when the
+ * padding is wrong.
+ */
 s32 pkcs1_unpad_type1(Pkcs1BlockView *blk, Pkcs1Payload *out, u32 block_len) {
-    u8 *p = blk->f30;
+    u8 *p = blk->unk_30;
     u32 i;
 
     if (p[0] != 0 || p[1] != 1) {
@@ -29,8 +33,8 @@ s32 pkcs1_unpad_type1(Pkcs1BlockView *blk, Pkcs1Payload *out, u32 block_len) {
     if (i > block_len || p[i - 1] != 0) {
         return 0x20C;
     }
-    out->f4 = block_len - i;
-    out->f0 = blk->f30 + i;
+    out->unk_04 = block_len - i;
+    out->unk_00 = blk->unk_30 + i;
     return 0;
 }
 /* localdecomp:end func_L39_0050C9E8 */
@@ -38,8 +42,11 @@ s32 pkcs1_unpad_type1(Pkcs1BlockView *blk, Pkcs1Payload *out, u32 block_len) {
 LINKER_REMNANT("asm/levels", func_L39_0050CA78);
 
 /* localdecomp:start func_L39_0050CA80 */
-/* crypto_error_normalise: Maps a detailed library error code onto a small group of codes: the many protocol and parse errors (0x64, 0x65, 0x1F4 and so on) become 5, a few become 10, 7 or 0x10, and any other code is returned unchanged. 0 stays 0.
- * Parameter err is the code. */
+/*
+ * Maps a detailed library error code onto a small group of codes: the many protocol and parse
+ * errors (0x64, 0x65, 0x1F4 and so on) become 5, a few become 10, 7 or 0x10, and any other code is
+ * returned unchanged. 0 stays 0. Parameter err is the code.
+ */
 s32 crypto_error_normalise(s32 code) {
     if (code == 0) {
         return 0;

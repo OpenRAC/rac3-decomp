@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L08_003A0F48 */
@@ -15,7 +16,7 @@ extern void particle_spawn_gas_cloud(f32, f32, void *, s32, s32, s32);
 
 /* While visible, randomly leaves small and larger gas cloud puffs at the moby's position, at
    half the large enemy's size. */
-void splitter_small_trail(u8 *moby) {
+void splitter_small_trail(struct Moby *moby) {
     vu0_v4 position;
     f32 angle;
     f32 radius;
@@ -24,7 +25,7 @@ void splitter_small_trail(u8 *moby) {
     s32 lifetime;
     f32 half;
 
-    if (moby[0x31] == 0) {
+    if (moby->in_view == 0) {
         return;
     }
     half = 0.5f;
@@ -37,7 +38,7 @@ void splitter_small_trail(u8 *moby) {
         position.x = fast_cos(angle) * radius;
         position.y = fast_sin(angle) * radius;
         position.z = 0.0f;
-        vec_add_ba(&position, &position, moby + 0x10);
+        vec_add_ba(&position, &position, &moby->position);
         particle_spawn_gas_cloud(start_size, end_size, &position, 0x40005840, 0x5840, (lifetime * 5 + 2) / 6);
     }
     if (rand_below(4) == 0) {
@@ -49,7 +50,7 @@ void splitter_small_trail(u8 *moby) {
         position.x = fast_cos(angle) * radius;
         position.y = fast_sin(angle) * radius;
         position.z = 0.0f;
-        vec_add_ba(&position, &position, moby + 0x10);
+        vec_add_ba(&position, &position, &moby->position);
         particle_spawn_gas_cloud(start_size, end_size, &position, 0x30005840, 0x7040, (lifetime * 5 + 2) / 6);
     }
 }
@@ -58,7 +59,6 @@ void splitter_small_trail(u8 *moby) {
 /* localdecomp:start func_L08_003A1188 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A1188;
 
 extern s32 splitter_small_burst_spray_count;
 __asm__(".extern D_L08_001DE170, 4");
@@ -119,40 +119,36 @@ __asm__(".extern D_L08_001DE1DC, 4");
 extern f32 splitter_small_burst_splash_velocity_jitter;
 __asm__(".extern D_L08_001DE1E0, 4");
 
-extern f32 rand_range(f32, f32);
-extern f32 rand_angle(void);
 extern s32 rand_int(s32, s32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_jitter(void *, f32);
 extern s32 colour_lerp(s32, s32, f32);
-extern void func_L01_004739D8(void *, void *, s32, s32, s16, u8, f32);
+extern void particle_spawn_cold_splash(void *, void *, s32, s32, s16, u8, f32);
 extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Death burst of the small splitting enemy: splash particles sent along its up axis, then sprays
    of three-phase particles that fall. */
-void splitter_small_burst(u8 *moby) {
-    V4_003A1188 up;
-    V4_003A1188 position;
-    V4_003A1188 velocity;
-    V4_003A1188 end_velocity;
+void splitter_small_burst(struct Moby *moby) {
+    vu0_v4 up;
+    vu0_v4 position;
+    vu0_v4 velocity;
+    vu0_v4 end_velocity;
     s32 i, j, k;
     f32 f, ang, r, z, t, g, s;
     s32 c1, c2;
 
-    up = *(V4_003A1188 *)(moby + 0xE0);
+    up = *(vu0_v4 *)&moby->matrix[2];
     for (i = 0; i < splitter_small_burst_splash_count; i++) {
         vec_set_length(&position, &up, rand_range(splitter_small_burst_splash_speed_min, splitter_small_burst_splash_speed_max) * 0.020000001f);
         vec_jitter(&position, splitter_small_burst_splash_velocity_jitter * 0.020000001f);
         vec_set_length(&velocity, &up, splitter_small_burst_splash_height);
-        vec_add_ab(&velocity, &velocity, moby + 0x10);
+        vec_add_ab(&velocity, &velocity, &moby->position);
         vec_jitter(&velocity, splitter_small_burst_splash_origin_jitter);
         f = rand_range(splitter_small_burst_splash_size_min, splitter_small_burst_splash_size_max) * 210000.0f;
-        func_L01_004739D8(&velocity, &position, splitter_small_burst_splash_start_colour, splitter_small_burst_splash_end_colour, (rand_int(0x78, 0xF0) * 5 + 2) / 6, 0, f);
+        particle_spawn_cold_splash(&velocity, &position, splitter_small_burst_splash_start_colour, splitter_small_burst_splash_end_colour, (rand_int(0x78, 0xF0) * 5 + 2) / 6, 0, f);
     }
     for (j = 0; j < splitter_small_burst_spray_count; j++) {
-        position = *(V4_003A1188 *)(moby + 0x10);
+        position = *(vu0_v4 *)&moby->position;
         vec_jitter(&position, splitter_small_burst_spray_origin_jitter);
         position.z += 0.5f;
         ang = rand_angle();
@@ -183,16 +179,10 @@ void splitter_small_burst(u8 *moby) {
 /* localdecomp:end func_L08_003A1188 */
 
 /* localdecomp:start func_L08_003A15A8 */
-extern f32 rand_angle(void);
-extern f32 rand_range(f32, f32);
-extern s32 rand_int(s32, s32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
-extern void particle_spawn_gas_cloud(f32, f32, void *, s32, s32, s32);
 
 /* Spawns one gas cloud puff at a random point within 0.5 units of the moby; used every frame
    while it dies. */
-void splitter_small_death_puff(u8 *moby) {
+void splitter_small_death_puff(struct Moby *moby) {
     f32 position[4];
     f32 angle;
     f32 radius;
@@ -207,7 +197,7 @@ void splitter_small_death_puff(u8 *moby) {
     position[0] = fast_cos(angle) * radius;
     position[1] = fast_sin(angle) * radius;
     position[2] = 0.0f;
-    vec_add_ba(position, position, moby + 0x10);
+    vec_add_ba(position, position, &moby->position);
     position[2] = position[2] + 0.025f;
     particle_spawn_gas_cloud(start_size, end_size, position, 0x38007040, 0x4040, lifetime);
 }

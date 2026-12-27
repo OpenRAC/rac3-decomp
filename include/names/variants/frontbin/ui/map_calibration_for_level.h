@@ -4,8 +4,6 @@
 
 #undef level_current
 #define level_current D_001D545C_003A0090
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef map_saved_icon_positions
 #define map_saved_icon_positions D_143230
 #undef hero

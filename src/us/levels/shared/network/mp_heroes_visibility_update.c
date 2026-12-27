@@ -1,21 +1,29 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/moby.h"
+#include "structs/shared_network_records.h"
+#include "structs/globals_hero.h"
+#include "structs/globals_movie.h"
+#include "structs/network_types.h"
 
-/* NTSC-U counterpart of func_L39_0061C520 (src/levels/shared/L39_0061C520.c): the same code, NTSC-U addresses (`mp_player_settings_us` for the core table) */
+/*
+ * NTSC-U version of `mp_heroes_visibility_update`: the same code, NTSC-U addresses
+ * (`mp_player_settings_us` for the core table).
+ */
 /* localdecomp:start func_L39_00619DA8 */
 __asm__(".extern D_L39_002412A0, 16");
 extern s32 *mp_local_player_count_us;
 extern s32 split_screen_view_index_us;
 extern s32 D_L39_002412A8;
 extern u8 hero_value_decode_table_us[];
-typedef struct { u8 pad[0xA4]; u8 flags[0x100]; } MpPlayerViewSettings;
-extern MpPlayerViewSettings mp_player_settings_us;
-typedef struct { u8 pad[0x4500]; } MpLocalHeroRecord;
-extern MpLocalHeroRecord mp_local_heroes_us[];
+extern struct MpPlayerSettings mp_player_settings_us;
+extern struct MpLocalHeroes mp_local_heroes_us[];
 extern s32 hero_camera_option_active_mp_us(void *);
 extern void hero_hand_item_restore_mp(void *, s32);
 extern void mp_vehicle_view_mode_update(void);
+
 
 static __inline__ s16 dec16_00619DA8(u8 *q) {
     u32 buf[2];
@@ -59,25 +67,29 @@ static __inline__ s32 eq32_00619DA8(u8 *q, u32 v) {
     return dec32_00619DA8(q) == v;
 }
 
-void mp_heroes_visibility_update(void) {
+/* Updates, for every multiplayer hero, whether his body and held-item mobys are drawn (mode bit 0
+   of +0x34, probably "hidden"). The local hero's are hidden when one of what are probably the
+   first-person cases applies; otherwise the bits are cleared (except in state 0x31 or with the
+   special item), and a few item mobys stay hidden. */
+void mp_heroes_visibility_update_us(void) {
     s32 i;
     for (i = 0; i < *mp_local_player_count_us; i++) {
-        u8 *p = (u8 *)&mp_local_heroes_us[i];
+        struct MpHero *p = (struct MpHero *)&mp_local_heroes_us[i];
         if (p != 0) {
             s32 jj;
-            u8 *e;
+            struct MpHero *e;
             s32 s22, s17, t11;
             s32 s21, c, s18;
 
             s22 = 0;
-            if (dec16_00619DA8(p + 0x314) != 0
-                || (p[0x1A0A] != 0 && (eq32_00619DA8(p + 0x19E4, 1) || eq32_00619DA8(p + 0x19E4, 0x1D)))) {
+            if (dec16_00619DA8(p->unk_314) != 0
+                || (p->can_look != 0 && (eq32_00619DA8(&p->state, 1) || eq32_00619DA8(&p->state, 0x1D)))) {
                 s22 = 1;
             }
 
             s21 = 0;
-            if (mp_player_settings_us.flags[*(s32 *)(p + 0x2544)] == 1) {
-                c = eq32_00619DA8(p + 0x19E4, 1) || eq32_00619DA8(p + 0x19E4, 0x1D) || p[0x24FE] != 0 || p[0x2500] != 0;
+            if (mp_player_settings_us.time[p->player_index] == 1) {
+                c = eq32_00619DA8(&p->state, 1) || eq32_00619DA8(&p->state, 0x1D) || p->unk_24FE != 0 || p->unk_2500 != 0;
                 if (c == 1) {
                     s21 = 1;
                 }
@@ -85,8 +97,8 @@ void mp_heroes_visibility_update(void) {
 
             t11 = hero_camera_option_active_mp_us(p) == 2;
             s18 = 0;
-            if (eq32_00619DA8(p + 0x19E6, 0x14) || eq32_00619DA8(p + 0x19E4, 0x7A)) {
-                if (p[0x1A0A] != 0) {
+            if (eq32_00619DA8(p->state_type, 0x14) || eq32_00619DA8(&p->state, 0x7A)) {
+                if (p->can_look != 0) {
                     s18 = 1;
                 }
             }
@@ -94,50 +106,50 @@ void mp_heroes_visibility_update(void) {
             s17 = 0;
             if ((t11 || s22 || s21 || s18) && i == split_screen_view_index_us) {
                 s17 = 1;
-                *(u16 *)(*(u8 **)(p + 0x424) + 0x34) |= 1;
+                ((MpHeroUnk424 *)p->unk_424)->unk_34 |= 1;
                 e = p;
                 for (jj = 0; jj < 6; jj++) {
                     if (jj != 0) {
-                        if (*(u8 **)(e + 0x450) != 0) {
-                            *(u16 *)(*(u8 **)(e + 0x450) + 0x34) |= 1;
+                        if (e->item_moby != 0) {
+                            e->item_moby->mode_flags |= 1;
                         }
-                        if (*(u8 **)(e + 0x454) != 0) {
-                            *(u16 *)(*(u8 **)(e + 0x454) + 0x34) |= 1;
+                        if (e->unk_454 != 0) {
+                            ((MpHeroUnk454 *)e->unk_454)->unk_34 |= 1;
                         }
                     }
-                    e += 0x50;
+                    e = (struct MpHero *)&e->unk_50;
                 }
-                if (*(s32 *)(p + 0x478) == 10 && *(u8 **)(p + 0x450) != 0 && D_L39_002412A8 == 0
-                    && *(*(u8 **)(p + 0x450) + 0x20) != 0) {
-                    *(u16 *)(*(u8 **)(p + 0x450) + 0x34) &= 0xFFBE;
+                if (p->item_in_hand == 10 && (u8 *)p->item_moby != 0 && D_L39_002412A8 == 0
+                    && *(&p->item_moby->state) != 0) {
+                    p->item_moby->mode_flags &= 0xFFBE;
                 }
                 hero_hand_item_restore_mp(p, 1);
             }
             if (s17 == 0) {
-                if (!eq32_00619DA8(p + 0x19E4, 0x31) && s18 == 0) {
-                    *(u16 *)(*(u8 **)(p + 0x424) + 0x34) &= 0xFFFE;
+                if (!eq32_00619DA8(&p->state, 0x31) && s18 == 0) {
+                    ((MpHeroUnk424 *)p->unk_424)->unk_34 &= 0xFFFE;
                     for (jj = 0; jj < 6; jj++) {
-                        u8 *sl = p + jj * 0x50;
-                        if (*(u8 **)(sl + 0x450) != 0) {
-                            *(u16 *)(*(u8 **)(sl + 0x450) + 0x34) &= 0xFFFE;
+                        struct MpHeroesVisibilitySlotRec *sl = (u8 *)p + jj * 0x50;
+                        if (sl->unk_450 != 0) {
+                            ((MpHeroesVisibilitySlotRecUnk450 *)sl->unk_450)->unk_34 &= 0xFFFE;
                         }
-                        if (*(u8 **)(sl + 0x454) != 0) {
-                            *(u16 *)(*(u8 **)(sl + 0x454) + 0x34) &= 0xFFFE;
+                        if (sl->unk_454 != 0) {
+                            ((MpHeroesVisibilitySlotRecUnk454 *)sl->unk_454)->unk_34 &= 0xFFFE;
                         }
                     }
                     hero_hand_item_restore_mp(p, 0);
                 }
-                if (*(s32 *)(p + 0x251C) != 0 && *(s32 *)(p + 0x478) == 10) {
-                    if (*(u8 **)(p + 0x450) != 0) {
-                        *(u16 *)(*(u8 **)(p + 0x450) + 0x34) |= 1;
+                if (p->unk_251C != 0 && p->item_in_hand == 10) {
+                    if ((u8 *)p->item_moby != 0) {
+                        p->item_moby->mode_flags |= 1;
                     }
-                    if (*(u8 **)(p + 0x454) != 0) {
-                        *(u16 *)(*(u8 **)(p + 0x454) + 0x34) |= 1;
+                    if ((u8 *)p->unk_454 != 0) {
+                        ((MpHeroUnk454 *)p->unk_454)->unk_34 |= 1;
                     }
                 }
-                if ((p[0x1A10] != 0 && *(s32 *)(p + 0x478) == 10) || p[0x1A0B] != 0) {
-                    if (*(u8 **)(p + 0x450) != 0) {
-                        *(u16 *)(*(u8 **)(p + 0x450) + 0x34) |= 0x41;
+                if ((p->unk_1A10 != 0 && p->item_in_hand == 10) || p->no_firing != 0) {
+                    if ((u8 *)p->item_moby != 0) {
+                        p->item_moby->mode_flags |= 0x41;
                     }
                 }
             }

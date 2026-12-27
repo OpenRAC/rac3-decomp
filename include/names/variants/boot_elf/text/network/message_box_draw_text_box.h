@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_NETWORK_MESSAGE_BOX_DRAW_TEXT_BOX_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_NETWORK_MESSAGE_BOX_DRAW_TEXT_BOX_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef draw_gradient_rect
 #define draw_gradient_rect func_0038C6F0_003ACFF0
 #undef font_draw_string

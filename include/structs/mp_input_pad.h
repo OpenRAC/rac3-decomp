@@ -11,16 +11,4 @@ typedef struct {
     u8 status[0x80 - 0x5C];
 } PadFrame_12F2A0;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 open;
-    u8 pad14[0x1C - 0x14];
-} PadSlot_12F470;
-
-typedef struct {
-    u8 pad0[0x10];
-    s32 open;
-    u8 pad14[0x1C - 0x14];
-} PadSlot_12FAB8;
-
 #endif

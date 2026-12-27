@@ -8,7 +8,7 @@ extern s32 net_time_us[];
 
 /* Creates a message for the object with `moby_guber_event_new` (a size of 250 when type is -1, else -1)
  * and appends the type and the current global tick value to it. */
-void crank_event_send_grab(void *object, s32 type) {
+void crank_event_send_grab_us(void *object, s32 type) {
     s32 values[2];
     void *message;
     if (type == -1) {

@@ -4,38 +4,21 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/camera/camera_help_screen_update.h"
+#include "structs/pad.h"
+#include "structs/camera_types.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x5628 - 0x4958];
-    u8 fX[1];
-} CameraHelpDiscToc;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-} CameraHelpEntry;
-typedef struct {
-    s32 id;
-    s32 pad[3];
-} Ent_497BC8;
-typedef struct { s32 a; s32 b; s32 c; s32 d; } ModelViewerEntry;
 
 /* declared by functions of L01_00499C80.c, which this file was cut from */
 extern void camera_help_screen_stop();
 extern void camera_help_screen_update();
 
 /* localdecomp:start func_L01_00499F00 */
-typedef struct { u8 pad0[0x1C4]; s32 w1C4; } UnlockMenuPadView;
-extern UnlockMenuPadView *hero_pad[] __attribute__((section(".sdata")));
+extern struct Pad *hero_pad[] __attribute__((section(".sdata")));
 extern u8 D_L01_001D672C[] __attribute__((section(".sdata")));
 extern void camera_help_handle_input(void *a);
-extern s32 func_L01_00498610(s32);
-extern void func_L01_004990A8(s32 a, s32 b);
+extern s32 list_widget_get(s32);
+extern void list_widget_update(s32 a, s32 b);
 extern void camera_help_follow_selection(void);
 extern u8 pause_menu_close_requested(void);
 extern void pause_menu_clear_close_request(void);
@@ -47,7 +30,7 @@ extern void gui_screen_set_next(int);
    selected entry's details, and leaves when a close has been requested. */
 void camera_help_screen_update(void *screen) {
     camera_help_handle_input(screen);
-    func_L01_004990A8(func_L01_00498610(0), hero_pad[0]->w1C4);
+    list_widget_update(list_widget_get(0), hero_pad[0]->menu_pressed);
     camera_help_follow_selection();
     if (pause_menu_close_requested() != 0) {
         pause_menu_clear_close_request();

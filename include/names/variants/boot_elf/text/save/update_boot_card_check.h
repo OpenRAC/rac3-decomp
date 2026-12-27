@@ -2,35 +2,11 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_UPDATE_BOOT_CARD_CHECK_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_UPDATE_BOOT_CARD_CHECK_H
 
-#undef memory_card_state_00381C98
-#define memory_card_state_00381C98 D_00142430_00381C98
-#undef memory_card_state_00381CC0
-#define memory_card_state_00381CC0 D_00142430_00381CC0
-#undef display_is_50hz_00381C98
-#define display_is_50hz_00381C98 D_00143950_00381C98
-#undef display_is_50hz_00381CC0
-#define display_is_50hz_00381CC0 D_00143950_00381CC0
-#undef hero_pad_00381CC0
-#define hero_pad_00381CC0 D_001D52FC_00381CC0
-#undef hud_gui_00381228
-#define hud_gui_00381228 D_001D5C78_00381228
-#undef packet_buffer_info_00381228
-#define packet_buffer_info_00381228 D_00227580_00381228
-#undef packet_buffer_info_00381280
-#define packet_buffer_info_00381280 D_00227580_00381280
-#undef text_table_info_00381280
-#define text_table_info_00381280 D_0031CC80_00381280
-#undef font_draw_string_00381280
-#define font_draw_string_00381280 func_0038EBC8_00381280
-#undef font_draw_string_00381CC0
-#define font_draw_string_00381CC0 func_0038EBC8_00381CC0
-#undef packet_upload_texture
-#define packet_upload_texture func_003A9BE8_00381280
-#undef sce_gs_sync_v
-#define sce_gs_sync_v func_12C908
-#undef boot_screen_step_set_short
-#define boot_screen_step_set_short func_13D3C0
-#undef boot_screen_step_get
-#define boot_screen_step_get func_13D3C8
+#undef memory_card_state
+#define memory_card_state D_00142430_00381C98
+#undef display_is_50hz
+#define display_is_50hz D_00143950_00381C98
+#undef font_draw_string
+#define font_draw_string func_0038EBC8_00381CC0
 
 #endif

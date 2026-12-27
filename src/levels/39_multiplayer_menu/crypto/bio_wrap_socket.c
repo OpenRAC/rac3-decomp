@@ -2,18 +2,18 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/crypto/bio_wrap_socket.h"
 
 /* localdecomp:start func_L39_004BB4C0 */
-extern s32 func_L39_004BB4B0(void);
+extern s32 explosion_controller_block_get(void);
 extern void *bio_new(s32);
 extern void bio_int_ctrl(s32, s32, s32, s32);
 
-/* bio_wrap_socket: Allocate a socket BIO for fd with the requested close policy. Return the BIO
- * or null. */
+/* Allocate a socket BIO for fd with the requested close policy. Return the BIO or null. */
 void *bio_wrap_socket(s32 fd, s32 close_on_free) {
     void *bio;
 
-    bio = bio_new(func_L39_004BB4B0());
+    bio = bio_new(explosion_controller_block_get());
     if (bio == 0) {
         return 0;
     }
@@ -33,7 +33,7 @@ typedef struct {
     s32 data;
 } BioSocketInitView_004BB528;
 
-/* bio_socket_init: Clear descriptor, state and data for a fresh socket BIO. Return 1. */
+/* Clear descriptor, state and data for a fresh socket BIO. Return 1. */
 s32 bio_socket_init(BioSocketInitView_004BB528 *bio) {
     bio->initialized = 0;
     bio->fd = 0;
@@ -53,10 +53,9 @@ typedef struct BioSocketDestroyView_004BB540 {
     s32 fd;
 } BioSocketDestroyView_004BB540;
 
-extern s32 func_L01_00422FE0(s32, s32);
+extern s32 text_screen_enter_callback(s32, s32);
 
-/* bio_socket_destroy: Release an owned socket and clear bio state. Return zero for a null BIO or
- * 1 otherwise. */
+/* Release an owned socket and clear bio state. Return zero for a null BIO or 1 otherwise. */
 s32 bio_socket_destroy(void *bio_arg) {
     BioSocketDestroyView_004BB540 *bio = bio_arg;
 
@@ -69,8 +68,8 @@ s32 bio_socket_destroy(void *bio_arg) {
     if (bio->initialized == 0) {
         bio->flags = 0;
     } else {
-        func_L01_00422FE0(bio->fd, 2);
-        func_L01_00422FE0(bio->fd, 2);
+        text_screen_enter_callback(bio->fd, 2);
+        text_screen_enter_callback(bio->fd, 2);
         bio->flags = 0;
     }
     bio->initialized = 0;
@@ -79,25 +78,26 @@ s32 bio_socket_destroy(void *bio_arg) {
 /* localdecomp:end func_L39_004BB540 */
 
 /* localdecomp:start func_L39_004BB5A8 */
-/* log: 1) twin of `fd_read` (L39_005000E0.c): missing sign-extend; 2) callee returns s64 */
 typedef struct BioSocketReadView_004BB5A8 {
     s32 pad0[7];
     s32 fd;
 } BioSocketReadView_004BB5A8;
 
-extern s32 *func_L01_003E4008(void);
+extern s32 *moby_remove_forward(void);
 extern s64 font_fit_scale_thunk(s32, void *, s32, s32);
 extern void bio_reset_retry_flags(void *);
 extern void bio_mark_read_retry(void *);
 extern s32 bio_socket_should_retry(s32);
 
-/* bio_socket_read: Read up to length bytes into dst from bio and set read retry flags as needed.
- * Return the socket result or zero for null dst. */
+/*
+ * Read up to length bytes into dst from bio and set read retry flags as needed. Return the socket
+ * result or zero for null dst.
+ */
 s32 bio_socket_read(BioSocketReadView_004BB5A8 *bio, void *dst, s32 length) {
     s32 received = 0;
 
     if (dst != 0) {
-        *func_L01_003E4008() = 0;
+        *moby_remove_forward() = 0;
         received = font_fit_scale_thunk(bio->fd, dst, length, 0);
         bio_reset_retry_flags(bio);
         if (received <= 0 && bio_socket_should_retry(received) != 0) {
@@ -117,13 +117,12 @@ typedef struct BioSocketWriteView_004BB648 {
 extern s64 hud_gauges_stop(s32, void *, s32, s32);
 extern void bio_mark_write_retry(void *);
 
-/* bio_socket_write: Send length bytes from src through bio and update its retry flags. Return
- * the send result. */
+/* Send length bytes from src through bio and update its retry flags. Return the send result. */
 s32 bio_socket_write(void *bio_arg, const char *src, s32 length) {
     BioSocketWriteView_004BB648 *bio = bio_arg;
     s32 written;
 
-    *func_L01_003E4008() = 0;
+    *moby_remove_forward() = 0;
     written = hud_gauges_stop(bio->fd, (void *)src, length, 0);
     bio_reset_retry_flags(bio);
     if (written <= 0 && bio_socket_should_retry(written) != 0) {
@@ -145,8 +144,10 @@ typedef struct SocketBio {
 extern s32 bio_socket_destroy(void *);
 extern s32 bio_socket_control_unsupported(s32, s32);
 
-/* bio_socket_ctrl: Apply the socket BIO control command using argument and data. Return the
- * requested descriptor, flag or command status. */
+/*
+ * Apply the socket BIO control command using argument and data. Return the requested descriptor,
+ * flag or command status.
+ */
 s64 bio_socket_ctrl(SocketBio *bio, s32 command, s64 argument, s32 *data) {
     s64 ret = 1;
 
@@ -204,8 +205,7 @@ s64 bio_socket_ctrl(SocketBio *bio, s32 command, s64 argument, s32 *data) {
 extern s32 mp_strlen(const char *);
 extern s32 bio_socket_write(void *, const char *, s32);
 
-/* bio_socket_puts: Send the bytes of text through bio without the terminating zero and return
- * the write result. */
+/* Send the bytes of text through bio without the terminating zero and return the write result. */
 s32 bio_socket_puts(void *bio, const char *text) {
     return bio_socket_write(bio, text, mp_strlen(text));
 }
@@ -215,8 +215,7 @@ s32 bio_socket_puts(void *bio, const char *text) {
 extern s32 ssl_certificate_methods[];
 extern void mp_memset(void *, s32, s32);
 
-/* ssl_clear_cert_methods: Clear the certificate dispatch table before installing the library
- * methods. */
+/* Clear the certificate dispatch table before installing the library methods. */
 void ssl_clear_cert_methods(void) {
     mp_memset(ssl_certificate_methods, 0, 0xE8);
 }

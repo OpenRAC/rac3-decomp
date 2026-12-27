@@ -4,6 +4,12 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/render/draw_splash_caption_mp.h"
+#include "structs/shared_render_records.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_vehicles.h"
+#include "structs/mp_loading_types.h"
+#include "structs/globals_network.h"
+#include "structs/mp_match.h"
 
 /* declared by functions of L39_00677D08.c, which this file was cut from */
 void transition_scene_load_mp(s32, s32);
@@ -37,98 +43,69 @@ void draw_splash_caption_mp(void) {
 /* localdecomp:start func_L39_00677FD8 */
 typedef struct {
     u8 pad0[0xC];
-    s32 f0C;
-    s32 f10;
-    s32 f14;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
     u8 pad18[8];
-    f32 f20;
-    f32 f24;
-    s32 f28;
+    f32 unk_20;
+    f32 unk_24;
+    s32 unk_28;
     u8 pad2C[4];
-    f32 f30;
-    f32 f34;
-    f32 f38;
+    f32 unk_30;
+    f32 unk_34;
+    f32 unk_38;
     u8 pad3C[4];
-    char s40[0x20];
-    char s60[0x20];
-    char s80[0x20];
-    char sA0[0x20];
-    char sC0[0x20];
-    char sE0[0x20];
-    char s100[0x20];
-    char s120[0x20];
-    char s140[0x20];
-    char s160[0x20];
-    char s180[0x20];
-    char s1A0[0x20];
-    char s1C0[0x20];
-    char s1E0[0x20];
-    char s200[0x20];
-    char s220[0x20];
-    char s240[0x21];
-    char s261[0x20];
-    char s281[0x20];
-    char s2A1[0x20];
-    char s2C1[0x20];
-    char s2E1[0x20];
-    char s301[0x20];
-    char s321[0x20];
-    char s341[0x20];
-    char s361[0x20];
-    char s381[0x20];
-    char s3A1[0x20];
-    char s3C1[0x20];
-    char s3E1[0x20];
-    char s401[0x20];
-    char s421[0x20];
+    char unk_40[0x20];
+    char unk_60[0x20];
+    char unk_80[0x20];
+    char unk_A0[0x20];
+    char unk_C0[0x20];
+    char unk_E0[0x20];
+    char unk_100[0x20];
+    char unk_120[0x20];
+    char unk_140[0x20];
+    char unk_160[0x20];
+    char text[0x20];
+    char text2[0x20];
+    char text3[0x20];
+    char unk_1E0[0x20];
+    char unk_200[0x20];
+    char unk_220[0x20];
+    char unk_240[0x21];
+    char unk_261[0x20];
+    char unk_281[0x20];
+    char unk_2A1[0x20];
+    char unk_2C1[0x20];
+    char unk_2E1[0x20];
+    char unk_301[0x20];
+    char unk_321[0x20];
+    char unk_341[0x20];
+    char unk_361[0x20];
+    char unk_381[0x20];
+    char unk_3A1[0x20];
+    char unk_3C1[0x20];
+    char unk_3E1[0x20];
+    char unk_401[0x20];
+    char unk_421[0x20];
     u8 pad441[0x160];
-    char s5A1[0x20];
+    char unk_5A1[0x20];
     u8 pad5C1[0xE3];
-    s32 f6A4;
-    s32 f6A8;
-    u8 f6AC;
-    u8 f6AD;
-    u8 f6AE;
-    u8 f6AF;
-    u8 f6B0;
-    u8 f6B1;
-    u8 f6B2;
-    u8 f6B3;
+    s32 unk_6A4;
+    s32 unk_6A8;
+    u8 unk_6AC;
+    u8 unk_6AD;
+    u8 unk_6AE;
+    u8 unk_6AF;
+    u8 unk_6B0;
+    u8 unk_6B1;
+    u8 unk_6B2;
+    u8 unk_6B3;
 } MpMatchLoadingScreen;
 
-typedef struct {
-    u8 pad0[0x17C];
-    s16 f17C;
-    u8 pad17E[2];
-    s32 f180;
-    u8 pad184[4];
-    s8 f188;
-    u8 pad189[6];
-    s8 f18F;
-    u8 pad190[4];
-    s8 f194;
-    u8 pad195[1];
-    s8 f196;
-    s8 f197;
-    s8 f198;
-    u8 pad199[1];
-    s8 f19A;
-    s8 f19B;
-    s8 f19C;
-    u8 pad19D[2];
-    u8 f19F;
-} MpLoadingMatchSettings;
-
-typedef struct {
-    u8 pad0[0x170];
-    s32 f170;
-    u8 pad174[0x604 - 0x174];
-    s32 f604;
-} MpLoadingNetworkState;
 
 extern MpMatchLoadingScreen D_L39_00352CE0;
-extern MpLoadingMatchSettings *mp_staging_match_roster;
-extern MpLoadingNetworkState mp_network_state;
+extern struct MpMatchSettings *mp_staging_match_settings;
+extern struct MpNetworkState mp_network_state;
 extern s32 D_L39_0024062C[2];
 extern char D_L39_00246628[];
 extern char D_L39_00246630[];
@@ -147,122 +124,122 @@ s32 init_match_loading_screen_mp(void) {
     MpMatchLoadingScreen *screen;
     transition_scene_load_mp(0, 0);
     screen = &D_L39_00352CE0;
-    screen->f24 = 0.0f;
-    screen->f10 = 0xC;
-    screen->f20 = -4.0f;
-    screen->f38 = screen->f24;
-    screen->f34 = screen->f24;
-    screen->f30 = screen->f24;
-    screen->f28 = 0;
-    screen->f14 = 0;
-    screen->f6A8 = 0;
-    screen->f0C = mp_staging_match_roster->f17C % 10;
-    mp_strcpy(screen->s40, text_get(0xBB1));
-    mp_strcpy(screen->s60, text_get(0xBB2));
-    mp_strcpy(screen->s80, text_get(0xDA));
-    mp_strcpy(screen->sA0, text_get(0xBB4));
-    mp_strcpy(screen->sC0, text_get(0xD8));
-    mp_strcpy(screen->sE0, text_get(0xD4));
-    mp_strcpy(screen->s100, text_get(0x18C4));
-    mp_strcpy(screen->s120, text_get(0x18C5));
-    mp_strcpy(screen->s140, text_get(0x18C6));
-    mp_strcpy(screen->s160, text_get(0x18C7));
-    mp_strcpy(screen->s2C1, text_get(0x116D));
-    mp_strcpy(screen->s2E1, text_get(0xFE9));
-    mp_strcpy(screen->s301, text_get(0xFEA));
-    if (mp_staging_match_roster->f180 == 1) {
-        mp_strcpy(screen->s321, text_get(0x1656));
+    screen->unk_24 = 0.0f;
+    screen->unk_10 = 0xC;
+    screen->unk_20 = -4.0f;
+    screen->unk_38 = screen->unk_24;
+    screen->unk_34 = screen->unk_24;
+    screen->unk_30 = screen->unk_24;
+    screen->unk_28 = 0;
+    screen->unk_14 = 0;
+    screen->unk_6A8 = 0;
+    screen->unk_0C = mp_staging_match_settings->level % 10;
+    mp_strcpy(screen->unk_40, text_get(0xBB1));
+    mp_strcpy(screen->unk_60, text_get(0xBB2));
+    mp_strcpy(screen->unk_80, text_get(0xDA));
+    mp_strcpy(screen->unk_A0, text_get(0xBB4));
+    mp_strcpy(screen->unk_C0, text_get(0xD8));
+    mp_strcpy(screen->unk_E0, text_get(0xD4));
+    mp_strcpy(screen->unk_100, text_get(0x18C4));
+    mp_strcpy(screen->unk_120, text_get(0x18C5));
+    mp_strcpy(screen->unk_140, text_get(0x18C6));
+    mp_strcpy(screen->unk_160, text_get(0x18C7));
+    mp_strcpy(screen->unk_2C1, text_get(0x116D));
+    mp_strcpy(screen->unk_2E1, text_get(0xFE9));
+    mp_strcpy(screen->unk_301, text_get(0xFEA));
+    if (mp_staging_match_settings->mode == 1) {
+        mp_strcpy(screen->unk_321, text_get(0x1656));
     } else {
-        mp_strcpy(screen->s321, text_get(0xF52));
+        mp_strcpy(screen->unk_321, text_get(0xF52));
     }
-    mp_strcpy(D_L39_00352CE0.s341, text_get(0x10E7));
-    mp_strcpy(D_L39_00352CE0.s361, text_get(0x1642));
-    mp_strcpy(D_L39_00352CE0.s381, text_get(0x1673));
-    mp_strcpy(D_L39_00352CE0.s3A1, text_get(0xF37));
-    mp_strcpy(D_L39_00352CE0.s3C1, text_get(0x17F0));
-    mp_strcpy(D_L39_00352CE0.s3E1, text_get(0x17F1));
-    mp_strcpy(D_L39_00352CE0.s401, text_get(0x1931));
-    mp_strcpy(D_L39_00352CE0.s421, text_get(0x17F2));
-    switch (mp_staging_match_roster->f180) {
+    mp_strcpy(D_L39_00352CE0.unk_341, text_get(0x10E7));
+    mp_strcpy(D_L39_00352CE0.unk_361, text_get(0x1642));
+    mp_strcpy(D_L39_00352CE0.unk_381, text_get(0x1673));
+    mp_strcpy(D_L39_00352CE0.unk_3A1, text_get(0xF37));
+    mp_strcpy(D_L39_00352CE0.unk_3C1, text_get(0x17F0));
+    mp_strcpy(D_L39_00352CE0.unk_3E1, text_get(0x17F1));
+    mp_strcpy(D_L39_00352CE0.unk_401, text_get(0x1931));
+    mp_strcpy(D_L39_00352CE0.unk_421, text_get(0x17F2));
+    switch (mp_staging_match_settings->mode) {
     case 0:
-        if (mp_staging_match_roster->f196 == 0) {
-            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x1024), text_get(0x1658));
+        if (mp_staging_match_settings->options.variant == 0) {
+            mp_sprintf(D_L39_00352CE0.text, D_L39_00246628, text_get(0x1024), text_get(0x1658));
         } else {
-            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x1024), text_get(0x18B6));
+            mp_sprintf(D_L39_00352CE0.text, D_L39_00246628, text_get(0x1024), text_get(0x18B6));
         }
         break;
     case 1:
-        if (mp_staging_match_roster->f196 == 0) {
-            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x10E2), text_get(0x1658));
+        if (mp_staging_match_settings->options.variant == 0) {
+            mp_sprintf(D_L39_00352CE0.text, D_L39_00246628, text_get(0x10E2), text_get(0x1658));
         } else {
-            mp_sprintf(D_L39_00352CE0.s180, D_L39_00246628, text_get(0x10E2), text_get(0x1659));
+            mp_sprintf(D_L39_00352CE0.text, D_L39_00246628, text_get(0x10E2), text_get(0x1659));
         }
-        if (mp_staging_match_roster->f198 == 0) {
-            mp_sprintf(D_L39_00352CE0.s1C0, D_L39_00246638, text_get(0x1657));
+        if (mp_staging_match_settings->options.capture_limit == 0) {
+            mp_sprintf(D_L39_00352CE0.text3, D_L39_00246638, text_get(0x1657));
         } else {
-            mp_sprintf(D_L39_00352CE0.s1C0, D_L39_00246630, mp_staging_match_roster->f198);
+            mp_sprintf(D_L39_00352CE0.text3, D_L39_00246630, mp_staging_match_settings->options.capture_limit);
         }
         break;
     case 2:
-        mp_strcpy(D_L39_00352CE0.s180, text_get(0x1026));
-        if (mp_staging_match_roster->f197 != 0) {
-            mp_sprintf(D_L39_00352CE0.s1C0, D_L39_00246630, mp_staging_match_roster->f197);
+        mp_strcpy(D_L39_00352CE0.text, text_get(0x1026));
+        if (mp_staging_match_settings->options.frag_limit != 0) {
+            mp_sprintf(D_L39_00352CE0.text3, D_L39_00246630, mp_staging_match_settings->options.frag_limit);
         } else {
-            mp_strcpy(D_L39_00352CE0.s1C0, text_get(0x1328));
+            mp_strcpy(D_L39_00352CE0.text3, text_get(0x1328));
         }
         break;
     }
-    if (mp_staging_match_roster->f19F != 0) {
-        mp_sprintf(D_L39_00352CE0.s1E0, D_L39_00246640, text_get(0x1642), text_get(0xF3E));
+    if (mp_staging_match_settings->player_names != 0) {
+        mp_sprintf(D_L39_00352CE0.unk_1E0, D_L39_00246640, text_get(0x1642), text_get(0xF3E));
     } else {
-        mp_sprintf(D_L39_00352CE0.s1E0, D_L39_00246640, text_get(0x1642), text_get(0xF3F));
+        mp_sprintf(D_L39_00352CE0.unk_1E0, D_L39_00246640, text_get(0x1642), text_get(0xF3F));
     }
-    if (mp_staging_match_roster->f188 != 0) {
-        mp_sprintf(D_L39_00352CE0.s200, text_get(0x1673));
+    if (mp_staging_match_settings->options.vehicles[0] != 0) {
+        mp_sprintf(D_L39_00352CE0.unk_200, text_get(0x1673));
     } else {
-        mp_sprintf(D_L39_00352CE0.s200, text_get(0x1674));
+        mp_sprintf(D_L39_00352CE0.unk_200, text_get(0x1674));
     }
-    if (mp_staging_match_roster->f18F != 0) {
-        mp_sprintf(D_L39_00352CE0.s220, text_get(0x192E));
+    if (mp_staging_match_settings->options.nodes != 0) {
+        mp_sprintf(D_L39_00352CE0.unk_220, text_get(0x192E));
     } else {
-        mp_sprintf(D_L39_00352CE0.s220, text_get(0x192D));
+        mp_sprintf(D_L39_00352CE0.unk_220, text_get(0x192D));
     }
-    if (mp_staging_match_roster->f194 != 0) {
-        mp_sprintf(D_L39_00352CE0.s240, text_get(0x1933));
+    if (mp_staging_match_settings->options.base_defenses != 0) {
+        mp_sprintf(D_L39_00352CE0.unk_240, text_get(0x1933));
     } else {
-        mp_sprintf(D_L39_00352CE0.s240, text_get(0x1934));
+        mp_sprintf(D_L39_00352CE0.unk_240, text_get(0x1934));
     }
-    if (mp_staging_match_roster->f19B != 0) {
-        mp_sprintf(D_L39_00352CE0.s261, text_get(0x17F1));
+    if (mp_staging_match_settings->options.unlimited_ammo != 0) {
+        mp_sprintf(D_L39_00352CE0.unk_261, text_get(0x17F1));
     }
-    if (mp_staging_match_roster->f19A != 0) {
-        mp_sprintf(D_L39_00352CE0.s281, text_get(0x1931));
+    if (mp_staging_match_settings->options.charge_boots != 0) {
+        mp_sprintf(D_L39_00352CE0.unk_281, text_get(0x1931));
     }
-    if (mp_staging_match_roster->f19C != 0) {
-        mp_sprintf(D_L39_00352CE0.s2A1, text_get(0x192F));
+    if (mp_staging_match_settings->options.spawn_with_weapons != 0) {
+        mp_sprintf(D_L39_00352CE0.unk_2A1, text_get(0x192F));
     }
-    D_L39_00352CE0.f6A8 = 0;
-    if (mp_network_state.f170 == 0) {
-        D_L39_00352CE0.f6A8 = (mp_network_state.f604 & 7) * 5;
+    D_L39_00352CE0.unk_6A8 = 0;
+    if (mp_network_state.offline == 0) {
+        D_L39_00352CE0.unk_6A8 = (mp_network_state.room_options & 7) * 5;
     } else {
-        D_L39_00352CE0.f6A8 = D_L39_0024062C[1];
+        D_L39_00352CE0.unk_6A8 = D_L39_0024062C[1];
     }
-    if (D_L39_00352CE0.f6A8 != 0) {
-        mp_sprintf(D_L39_00352CE0.s1A0, text_get(0x116B), D_L39_00352CE0.f6A8);
+    if (D_L39_00352CE0.unk_6A8 != 0) {
+        mp_sprintf(D_L39_00352CE0.text2, text_get(0x116B), D_L39_00352CE0.unk_6A8);
     } else {
-        mp_sprintf(D_L39_00352CE0.s1A0, text_get(0xF3F));
+        mp_sprintf(D_L39_00352CE0.text2, text_get(0xF3F));
     }
     select_loading_rows_mp();
-    D_L39_00352CE0.f6A4 = select_loading_tip_mp();
-    mp_strcpy(D_L39_00352CE0.s5A1, text_get(D_L39_00352CE0.f6A4));
-    D_L39_00352CE0.f6AC = weapon_enabled_mp(3);
-    D_L39_00352CE0.f6AD = weapon_enabled_mp(1);
-    D_L39_00352CE0.f6AE = weapon_enabled_mp(2);
-    D_L39_00352CE0.f6AF = weapon_enabled_mp(4);
-    D_L39_00352CE0.f6B0 = weapon_enabled_mp(5);
-    D_L39_00352CE0.f6B1 = weapon_enabled_mp(6);
-    D_L39_00352CE0.f6B2 = weapon_enabled_mp(9);
-    D_L39_00352CE0.f6B3 = weapon_enabled_mp(7);
+    D_L39_00352CE0.unk_6A4 = select_loading_tip_mp();
+    mp_strcpy(D_L39_00352CE0.unk_5A1, text_get(D_L39_00352CE0.unk_6A4));
+    D_L39_00352CE0.unk_6AC = weapon_enabled_mp(3);
+    D_L39_00352CE0.unk_6AD = weapon_enabled_mp(1);
+    D_L39_00352CE0.unk_6AE = weapon_enabled_mp(2);
+    D_L39_00352CE0.unk_6AF = weapon_enabled_mp(4);
+    D_L39_00352CE0.unk_6B0 = weapon_enabled_mp(5);
+    D_L39_00352CE0.unk_6B1 = weapon_enabled_mp(6);
+    D_L39_00352CE0.unk_6B2 = weapon_enabled_mp(9);
+    D_L39_00352CE0.unk_6B3 = weapon_enabled_mp(7);
     return 1;
 }
 /* localdecomp:end func_L39_00677FD8 */
@@ -270,80 +247,64 @@ s32 init_match_loading_screen_mp(void) {
 /* localdecomp:start func_L39_006787B0 */
 #include "vu0.h"
 typedef struct {
-    u8 b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bA;
+    u8 unk_00, unk_01, unk_02, unk_03, unk_04, unk_05, unk_06, unk_07, unk_08, unk_09, unk_0A;
     u8 pad[0x6A8 - 0xB];
-    s32 f6A8;
-} MpPreviewHiddenRows;
-typedef struct {
-    u8 pad0[0x180];
-    s32 f180;
-    s8 s184[4];
-    s8 s188;
-    u8 pad189[6];
-    s8 s18F;
-    u8 pad190[4];
-    s8 s194;
-    u8 pad195[5];
-    s8 s19A;
-    s8 s19B;
-    s8 s19C;
-    u8 pad19D[2];
-    u8 u19F;
-} O_006787B0;
-extern O_006787B0 *mp_match_settings_ptr_006787B0;
+    s32 unk_6A8;
+} DrawSplashCaptionMpPreviewHiddenRows;
+extern struct MpMatchSettings *mp_match_settings_ptr_006787B0;
 __asm__(".extern D_L39_00241640_006787B0, 16");
 
 /* Marks which of the 11 rows of the match preview are hidden (1 = hidden), depending on the
    match mode and on rules left at their defaults. */
 void select_loading_rows_mp(void) {
-    O_006787B0 *settings = mp_match_settings_ptr_006787B0;
-    switch (settings->f180) {
+    struct MpMatchSettings *settings = mp_match_settings_ptr_006787B0;
+    switch (settings->mode) {
     case 0: {
-        MpPreviewHiddenRows *screen;
+        DrawSplashCaptionMpPreviewHiddenRows *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        screen = (MpPreviewHiddenRows *)&D_L39_00352CE0;
-        screen->b1 = 0;
-        screen->b2 = 1;
-        screen->b3 = screen->f6A8 == 0;
-        screen->b4 = settings->u19F != 0;
-        screen->b5 = settings->s188 != 0;
-        screen->b6 = settings->s18F != 0;
-        screen->b7 = settings->s194 != 0;
-        screen->b8 = settings->s19B == 0;
-        screen->b9 = settings->s19A == 0;
-        screen->bA = settings->s19C == 0;
+        screen = (DrawSplashCaptionMpPreviewHiddenRows *)&D_L39_00352CE0;
+        screen->unk_01 = 0;
+        screen->unk_02 = 1;
+        screen->unk_03 = screen->unk_6A8 == 0;
+        screen->unk_04 = settings->player_names != 0;
+        screen->unk_05 = settings->options.vehicles[0] != 0;
+        screen->unk_06 = settings->options.nodes != 0;
+        screen->unk_07 = settings->options.base_defenses != 0;
+        screen->unk_08 = settings->options.unlimited_ammo == 0;
+        screen->unk_09 = settings->options.charge_boots == 0;
+        screen->unk_0A = settings->options.spawn_with_weapons == 0;
         break;
     }
     case 1: {
-        MpPreviewHiddenRows *screen;
+        DrawSplashCaptionMpPreviewHiddenRows *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        screen = (MpPreviewHiddenRows *)&D_L39_00352CE0;
-        screen->b1 = 0;
-        screen->b2 = 0;
-        screen->b3 = screen->f6A8 == 0;
-        screen->b4 = settings->u19F != 0;
-        screen->b5 = settings->s188 != 0;
-        screen->b6 = settings->s18F != 0;
-        screen->b7 = settings->s194 == 0;
-        screen->b8 = settings->s19B == 0;
-        screen->b9 = settings->s19A == 0;
-        screen->bA = settings->s19C == 0;
+        screen = (DrawSplashCaptionMpPreviewHiddenRows *)&D_L39_00352CE0;
+        screen->unk_01 = 0;
+        screen->unk_02 = 0;
+        screen->unk_03 = screen->unk_6A8 == 0;
+        screen->unk_04 = settings->player_names != 0;
+        screen->unk_05 = settings->options.vehicles[0] != 0;
+        screen->unk_06 = settings->options.nodes != 0;
+        screen->unk_07 = settings->options.base_defenses == 0;
+        screen->unk_08 = settings->options.unlimited_ammo == 0;
+        screen->unk_09 = settings->options.charge_boots == 0;
+        screen->unk_0A = settings->options.spawn_with_weapons == 0;
         break;
     }
     case 2: {
-        MpPreviewHiddenRows *screen;
+        DrawSplashCaptionMpPreviewHiddenRows *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        screen = (MpPreviewHiddenRows *)&D_L39_00352CE0;
-        screen->b1 = 0;
-        screen->b2 = 0;
-        screen->b3 = screen->f6A8 == 0;
-        screen->b4 = settings->u19F != 0;
-        screen->b5 = settings->s188 != 0;
-        screen->b6 = settings->s18F == 0;
-        screen->b7 = settings->s194 == 0;
-        screen->b8 = settings->s19B == 0;
-        screen->b9 = settings->s19A == 0;
-        screen->bA = settings->s19C == 0;
+        screen = (DrawSplashCaptionMpPreviewHiddenRows *)&D_L39_00352CE0;
+        screen->unk_01 = 0;
+        screen->unk_02 = 0;
+        screen->unk_03 = screen->unk_6A8 == 0;
+        screen->unk_04 = settings->player_names != 0;
+        screen->unk_05 = settings->options.vehicles[0] != 0;
+        screen->unk_06 = settings->options.nodes == 0;
+        screen->unk_07 = settings->options.base_defenses == 0;
+        screen->unk_08 = settings->options.unlimited_ammo == 0;
+        screen->unk_09 = settings->options.charge_boots == 0;
+        screen->unk_0A = settings->options.spawn_with_weapons == 0;
         break;
     }
     }
@@ -351,11 +312,6 @@ void select_loading_rows_mp(void) {
 /* localdecomp:end func_L39_006787B0 */
 
 /* localdecomp:start func_L39_006788F8 */
-typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-    s32 f14;
-} MpLoadingFade;
 extern s32 timer_tick(void *);
 extern void screen_fade_set(f32);
 extern MpLoadingFade D_L39_00352CE0_006788F8;
@@ -366,35 +322,35 @@ extern MpLoadingFade D_L39_00352CE0_006788F8;
 s32 update_match_loading_screen_mp(s32 ready) {
     MpLoadingFade *screen = &D_L39_00352CE0_006788F8;
     s32 done = 0;
-    switch (screen->f14) {
+    switch (screen->state) {
     case 0:
-        if (timer_tick(&screen->f10)) {
-            screen->f14 = 1;
-            screen->f10 = 25;
+        if (timer_tick(&screen->unk_10)) {
+            screen->state = 1;
+            screen->unk_10 = 25;
         }
         screen_fade_set(1.0f);
         break;
     case 1:
-        if (timer_tick(&screen->f10)) {
-            screen->f14 = 2;
-            screen->f10 = 250;
+        if (timer_tick(&screen->unk_10)) {
+            screen->state = 2;
+            screen->unk_10 = 250;
         }
-        screen_fade_set((f32)screen->f10 / 25.0f);
+        screen_fade_set((f32)screen->unk_10 / 25.0f);
         break;
     case 2:
-        if (timer_tick(&screen->f10)) {
-            screen->f14 = 3;
-            screen->f10 = 25;
+        if (timer_tick(&screen->unk_10)) {
+            screen->state = 3;
+            screen->unk_10 = 25;
         }
         screen_fade_set(0.0f);
         break;
     case 3:
         if (ready != 0) {
-            if (timer_tick(&screen->f10)) {
+            if (timer_tick(&screen->unk_10)) {
                 done = 1;
             }
         }
-        screen_fade_set(1.0f - (f32)screen->f10 / 25.0f);
+        screen_fade_set(1.0f - (f32)screen->unk_10 / 25.0f);
         break;
     }
     return done;
@@ -425,7 +381,7 @@ extern void draw_textured_rect_mp_00678A50(f32, f32, f32, f32, s32, s32, s32, s3
 /* Draws the eight weapon icons of the match preview in two columns of four, tinted when the
    weapon is enabled and grey when it is not. */
 void draw_loading_weapons_mp(void) {
-    if (D_L39_00352CE0_00678A50.f6AC) {
+    if (D_L39_00352CE0_00678A50.unk_6AC) {
         draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, D_L39_00246650_00678A50 * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x24));
@@ -434,7 +390,7 @@ void draw_loading_weapons_mp(void) {
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x24));
     }
-    if (D_L39_00352CE0_00678A50.f6AD) {
+    if (D_L39_00352CE0_00678A50.unk_6AD) {
         draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x25));
@@ -443,7 +399,7 @@ void draw_loading_weapons_mp(void) {
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x25));
     }
-    if (D_L39_00352CE0_00678A50.f6AE) {
+    if (D_L39_00352CE0_00678A50.unk_6AE) {
         draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x26));
@@ -452,7 +408,7 @@ void draw_loading_weapons_mp(void) {
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x26));
     }
-    if (D_L39_00352CE0_00678A50.f6AF) {
+    if (D_L39_00352CE0_00678A50.unk_6AF) {
         draw_textured_rect_mp_00678A50(D_L39_00246658_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x27));
@@ -461,7 +417,7 @@ void draw_loading_weapons_mp(void) {
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x27));
     }
-    if (D_L39_00352CE0_00678A50.f6B0) {
+    if (D_L39_00352CE0_00678A50.unk_6B0) {
         draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, D_L39_00246650_00678A50 * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x28));
@@ -470,7 +426,7 @@ void draw_loading_weapons_mp(void) {
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x28));
     }
-    if (D_L39_00352CE0_00678A50.f6B1) {
+    if (D_L39_00352CE0_00678A50.unk_6B1) {
         draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50) * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x29));
@@ -479,7 +435,7 @@ void draw_loading_weapons_mp(void) {
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x29));
     }
-    if (D_L39_00352CE0_00678A50.f6B2) {
+    if (D_L39_00352CE0_00678A50.unk_6B2) {
         draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 2.0f) * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x2A));
@@ -488,7 +444,7 @@ void draw_loading_weapons_mp(void) {
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x80808080, texture_tex0_get_00678A50(0x2A));
     }
-    if (D_L39_00352CE0_00678A50.f6B3) {
+    if (D_L39_00352CE0_00678A50.unk_6B3) {
         draw_textured_rect_mp_00678A50(D_L39_0024665C_00678A50 * (f32)screen_width_l39_00678A50, (D_L39_00246650_00678A50 + D_L39_00246654_00678A50 * 3.0f) * (f32)screen_height_l39_00678A50,
                           D_L39_00246648_00678A50 * (f32)screen_width_l39_00678A50, D_L39_0024664C_00678A50 * (f32)screen_height_l39_00678A50,
                           0, 0, D_L39_00246660_00678A50, D_L39_00246660_00678A50, 0x8066CCFF, texture_tex0_get_00678A50(0x2B));
@@ -511,8 +467,6 @@ extern f32 mp_loading_tip_box_width;
 __asm__(".extern D_L39_0024666C, 4");
 extern f32 mp_loading_tip_box_height;
 __asm__(".extern D_L39_00246670, 4");
-extern s32 screen_width_l39;
-extern s32 screen_height_l39;
 extern u8 D_L39_00242854;
 extern char mp_loading_tip_text[];
 
@@ -629,8 +583,6 @@ extern s32 mp_menu_frame_count;
 __asm__(".extern D_L39_0024D03C, 16");
 extern f32 mp_backdrop_fade;
 extern void packet_set_gs_register(s32, unsigned long);
-extern unsigned long texture_tex0_get(s32);
-extern void draw_textured_rect_mp(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
 extern void screen_fill_rgba_mp(s32, s32, s32, s32);
 extern void draw_rotated_quad(f32, f32, f32, f32, f32, s32, s32, unsigned long);
 
@@ -681,11 +633,7 @@ void draw_splash_backdrop_mp(void) {
 /* localdecomp:end func_L39_00679630 */
 
 /* localdecomp:start func_L39_00679AE0 */
-extern void font_print_centered_mp(s32, s32, s32, s32, s32, f32);
-extern s32 mp_loading_caption_by_language[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00246600, 4");
-extern s32 screen_height_l39;
-extern u8 mp_menu_language_index[];
 extern s32 mp_match_loading_caption_alpha;
 __asm__(".extern D_L39_002466A0, 4");
 extern s32 mp_match_loading_caption_pulse_dir;
@@ -704,7 +652,7 @@ void draw_match_loading_caption_mp(s32 *center_x) {
 /* localdecomp:end func_L39_00679AE0 */
 
 /* localdecomp:start func_L39_00679B88 */
-extern void func_L39_0058B2C8(s32, s32, s32, s32, unsigned long);
+extern void fx_screen_rect(s32, s32, s32, s32, unsigned long);
 extern void font_draw_centered_scaled_no_shadow(s32, s32, s32, s32, s32, f32);
 extern f32 mp_preview_row_spacing;
 __asm__(".extern D_L39_002466B8, 4");
@@ -728,8 +676,6 @@ extern f32 mp_preview_line_spacing;
 __asm__(".extern D_L39_002466D8, 4");
 extern f32 mp_preview_heading_y;
 __asm__(".extern D_L39_002466DC, 4");
-extern s32 screen_width_l39;
-extern s32 screen_height_l39;
 
 /* Draws the lines of the match preview panel: the given number of row dividers, a vertical rule
    with four horizontal ones, and the heading. */
@@ -743,81 +689,72 @@ void draw_loading_grid_mp(s32 divider_count) {
         x = (s32)(mp_preview_left_x * (f32)screen_width_l39);
         w = (s32)(mp_preview_divider_width * (f32)screen_width_l39);
         y = (s32)((mp_preview_divider_top + (f32)i * mp_preview_row_spacing) * (f32)screen_height_l39);
-        func_L39_0058B2C8(y, y + 2, x, x + w, 0x332299DE);
+        fx_screen_rect(y, y + 2, x, x + w, 0x332299DE);
     }
     x = (s32)(mp_preview_rule_x * (f32)screen_width_l39);
-    func_L39_0058B2C8((s32)(mp_preview_rule_top * (f32)screen_height_l39), (s32)(mp_preview_rule_bottom * (f32)screen_height_l39), x, x + 2, 0x80808080);
+    fx_screen_rect((s32)(mp_preview_rule_top * (f32)screen_height_l39), (s32)(mp_preview_rule_bottom * (f32)screen_height_l39), x, x + 2, 0x80808080);
     x = (s32)(mp_preview_line_left_x * (f32)screen_width_l39);
     w = (s32)(mp_preview_line_right_x * (f32)screen_width_l39);
     for (j = 0; j < 4; j++) {
         y = (s32)((mp_preview_rule_top + mp_preview_line_spacing * (f32)j) * (f32)screen_height_l39);
-        func_L39_0058B2C8(y, y + 2, x, w, 0x80808080);
+        fx_screen_rect(y, y + 2, x, w, 0x80808080);
     }
-    ((void (*)(s32, s32, unsigned long, char *, s32, f32))font_draw_centered_scaled_no_shadow)((s32)(mp_preview_rule_x * (f32)screen_width_l39), (s32)(mp_preview_heading_y * (f32)screen_height_l39), 0x8066CCFF, D_L39_00352CE0.s2C1, -1, 0.9f);
+    ((void (*)(s32, s32, unsigned long, char *, s32, f32))font_draw_centered_scaled_no_shadow)((s32)(mp_preview_rule_x * (f32)screen_width_l39), (s32)(mp_preview_heading_y * (f32)screen_height_l39), 0x8066CCFF, D_L39_00352CE0.unk_2C1, -1, 0.9f);
 }
 /* localdecomp:end func_L39_00679B88 */
 
 /* localdecomp:start func_L39_00679DA0 */
-typedef struct {
-    u8 pad0[0x174];
-    s32 f174;
-    s32 f178;
-    s32 f17C;
-    s32 f180;
-    s32 f184;
-    s32 f188;
-} MpProfileTipsSeen;
 extern void sce_cd_read_clock(u8 *);
 extern void mp_srand(s32);
 extern s32 rand_below_mp(s32);
-extern u8 *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
-extern MpProfileTipsSeen mp_player_profiles;
+extern struct MpPlayerProfiles mp_player_profiles;
 
 /* Returns the text id of the tip to show: the one for this match mode and variant the first
    time, marking it seen in the profile, and afterwards a random one of 36 general tips. */
 s32 select_loading_tip_mp(void) {
     u8 buf[8];
-    u8 *settings;
+    struct MpMatchSettings *settings;
     sce_cd_read_clock(buf);
     mp_srand((buf[1] << 24 | buf[2] << 16 | buf[3] << 8 | buf[5]) ^ *(volatile s32 *)0x10000800 /* T0_COUNT */);
     settings = mp_match_settings_ptr;
-    switch (*(s32 *)(settings + 0x180)) {
+    switch (settings->mode) {
     case 0:
-        if (*(s8 *)(settings + 0x196) == 0) {
-            if (mp_player_profiles.f174 == 0) {
-                mp_player_profiles.f174 = 1;
+        if (settings->options.variant == 0) {
+            if (mp_player_profiles.siege_seen == 0) {
+                mp_player_profiles.siege_seen = 1;
                 return 0x18DE;
             }
         } else {
-            if (mp_player_profiles.f178 == 0) {
-                mp_player_profiles.f178 = 1;
+            if (mp_player_profiles.siege_variant_seen == 0) {
+                mp_player_profiles.siege_variant_seen = 1;
                 return 0x18DF;
             }
         }
         break;
     case 1:
-        if (*(s8 *)(settings + 0x196) == 0) {
-            if (mp_player_profiles.f17C == 0) {
-                mp_player_profiles.f17C = 1;
+        if (settings->options.variant == 0) {
+            if (mp_player_profiles.ctf_seen == 0) {
+                mp_player_profiles.ctf_seen = 1;
                 return 0x18E0;
             }
         } else {
-            if (mp_player_profiles.f180 == 0) {
-                mp_player_profiles.f180 = 1;
+            if (mp_player_profiles.ctf_variant_seen == 0) {
+                mp_player_profiles.ctf_variant_seen = 1;
                 return 0x18E1;
             }
         }
         break;
     case 2:
-        if (*(s8 *)(settings + 0x197) != 0) {
-            if (mp_player_profiles.f184 == 0) {
-                mp_player_profiles.f184 = 1;
+        if (settings->options.frag_limit != 0) {
+            if (mp_player_profiles.limited_deathmatch_seen == 0) {
+                mp_player_profiles.limited_deathmatch_seen = 1;
                 return 0x18E2;
             }
         } else {
-            if (mp_player_profiles.f188 == 0) {
-                mp_player_profiles.f188 = 1;
+            if (mp_player_profiles.unlimited_deathmatch_seen == 0) {
+                mp_player_profiles.unlimited_deathmatch_seen = 1;
                 return 0x18E3;
             }
         }
@@ -832,14 +769,10 @@ extern f32 mp_preview_row_top;
 __asm__(".extern D_L39_002466AC, 4");
 extern f32 mp_preview_value_offset_x;
 __asm__(".extern D_L39_002466B0, 4");
-extern f32 mp_preview_row_spacing;
 __asm__(".extern D_L39_002466B8, 4");
-extern f32 mp_preview_left_x;
 __asm__(".extern D_L39_002466BC, 4");
 extern f32 mp_preview_text_scale;
 __asm__(".extern D_L39_002466E0, 4");
-extern s32 screen_width_l39;
-extern s32 screen_height_l39;
 /* Draws the rows of the match preview that are not hidden. The first four have a label and a
    right-hand value; the rest are single lines. */
 void draw_loading_rules_mp(void) {
@@ -854,61 +787,61 @@ void draw_loading_rules_mp(void) {
     i = 0;
     if (D_L39_00352CE0.pad0[0] == 0) {
         y = (s32)((top + mp_preview_row_spacing * (f32)i) * display_height);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s2E1, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
-        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.s40 + (D_L39_00352CE0.f0C << 5)), -1);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_2E1, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.unk_40 + (D_L39_00352CE0.unk_0C << 5)), -1);
     }
     i = 1;
     if (D_L39_00352CE0.pad0[1] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s301, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
-        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s180, -1);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_301, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.text, -1);
     }
     i = 2;
     if (D_L39_00352CE0.pad0[2] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s321, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
-        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1C0, -1);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_321, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.text3, -1);
     }
     i = 3;
     if (D_L39_00352CE0.pad0[3] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s341, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
-        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1A0, -1);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_341, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.text2, -1);
     }
     i = 4;
     if (D_L39_00352CE0.pad0[4] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s1E0, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_1E0, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 5;
     if (D_L39_00352CE0.pad0[5] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s200, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_200, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 6;
     if (D_L39_00352CE0.pad0[6] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s220, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_220, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 7;
     if (D_L39_00352CE0.pad0[7] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s240, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_240, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 8;
     if (D_L39_00352CE0.pad0[8] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s261, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_261, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 9;
     if (D_L39_00352CE0.pad0[9] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s281, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_281, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
     i = 10;
     if (D_L39_00352CE0.pad0[10] == 0) {
         y = (s32)((mp_preview_row_top + mp_preview_row_spacing * (f32)i) * (f32)screen_height_l39);
-        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.s2A1, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
+        font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_2A1, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
     }
 }
 /* localdecomp:end func_L39_00679F08 */

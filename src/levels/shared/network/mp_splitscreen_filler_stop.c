@@ -68,8 +68,6 @@ void mp_scoreboard_hide(void) {
 /* localdecomp:end func_L39_005DEDD8 */
 
 /* localdecomp:start func_L39_005DEE58 */
-extern u8 mp_scoreboard_open;
-extern void gui_element_set_flags(s32, s32, s32);
 
 /* Shows the multiplayer scoreboard's five containers (0x60000 to 0x60004) once the screen has
    been built. */
@@ -118,7 +116,6 @@ void mp_scoreboard_set_respawn_text(s32 player, s32 enabled) {
 /* localdecomp:end func_L39_005DEF18 */
 
 /* localdecomp:start func_L39_005DEF78 */
-extern u8 mp_scoreboard_first_flag[];
 /* Sets the player's first scoreboard flag. */
 void mp_scoreboard_set_first_flag(s32 player, u8 value) {
     mp_scoreboard_first_flag[player] = value;
@@ -126,7 +123,6 @@ void mp_scoreboard_set_first_flag(s32 player, u8 value) {
 /* localdecomp:end func_L39_005DEF78 */
 
 /* localdecomp:start func_L39_005DEF90 */
-extern u8 mp_scoreboard_second_flag[];
 /* Returns the player's second scoreboard flag. */
 u8 mp_scoreboard_get_second_flag(s32 player) {
     return mp_scoreboard_second_flag[player];
@@ -134,7 +130,6 @@ u8 mp_scoreboard_get_second_flag(s32 player) {
 /* localdecomp:end func_L39_005DEF90 */
 
 /* localdecomp:start func_L39_005DEFA8 */
-extern u8 mp_scoreboard_second_flag[];
 /* Sets the player's second scoreboard flag. */
 void mp_scoreboard_set_second_flag(s32 player, u8 value) {
     mp_scoreboard_second_flag[player] = value;
@@ -143,8 +138,6 @@ void mp_scoreboard_set_second_flag(s32 player, u8 value) {
 
 /* localdecomp:start func_L39_005DEFC0 */
 extern s32 mp_scoreboard_screen_get(s32 idx);
-extern u8 mp_scoreboard_second_flag[];
-extern u8 mp_scoreboard_first_flag[];
 extern s32 mp_scoreboard_timer[2];
 extern u8 mp_scoreboard_expired[8];
 extern s32 gui_screen_get_state_mp(s32);

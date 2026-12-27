@@ -1,14 +1,7 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/moby/get_moby_color.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void refresh_moby_spatial_bounds_from_basis(void *);
 extern void moby_update_bounds();
 extern void refresh_moby_spatial_bounds_from_basis();

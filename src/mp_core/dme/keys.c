@@ -11,8 +11,10 @@ extern void *func_0011D380(void *, const void *, u32);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_store_key */
-/* dme_store_key: Copy key into the slot selected by index or clear it for null. Index -1
- * selects peer, 0x80000000 primary and other values secondary. */
+/*
+ * Copy key into the slot selected by index or clear it for null. Index -1 selects peer, 0x80000000
+ * primary and other values secondary.
+ */
 void dme_store_key(s32 index, const void *key) {
     if (index == -1) {
         if (key) {
@@ -37,7 +39,7 @@ void dme_store_key(s32 index, const void *key) {
 /* localdecomp:end dme_store_key */
 
 /* localdecomp:start dme_key_empty */
-/* dme_key_empty: Return 1 if key is null or all 16 words are zero and 0 otherwise. */
+/* Return 1 if key is null or all 16 words are zero and 0 otherwise. */
 s32 dme_key_empty(const u32 *key) {
     u32 i;
 
@@ -52,14 +54,13 @@ s32 dme_key_empty(const u32 *key) {
 }
 /* localdecomp:end dme_key_empty */
 
-extern KeyStore *dme_key_store;
-extern void *func_0011D380(void *, const void *, u32);
-extern void *func_0011D534(void *, s32, u32);
 extern s32 dme_key_empty(const u32 *);
 
 /* localdecomp:start dme_get_key */
-/* dme_get_key: Copy the 64-byte key selected by index if key is supplied. Return zero on
- * success or -3 for an empty slot, clearing the output. */
+/*
+ * Copy the 64-byte key selected by index if key is supplied. Return zero on success or -3 for an
+ * empty slot, clearing the output.
+ */
 s32 dme_get_key(s32 index, u8 *key) {
     s32 status = 0;
 
@@ -92,11 +93,9 @@ s32 dme_get_key(s32 index, u8 *key) {
 }
 /* localdecomp:end dme_get_key */
 
-extern KeyStore *dme_key_store;
 
 /* localdecomp:start dme_find_key_node */
-/* dme_find_key_node: Walk the circular registry once. Return the node whose ID matches index or
- * null. */
+/* Walk the circular registry once. Return the node whose ID matches index or null. */
 DmeNode *dme_find_key_node(s32 index) {
     DmeNode *node = dme_key_store->head;
 

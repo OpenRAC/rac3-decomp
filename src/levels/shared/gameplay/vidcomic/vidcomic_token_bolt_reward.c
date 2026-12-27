@@ -13,7 +13,6 @@ typedef struct {
     f32 rate_rest;
 } VidcomicTokenBoltRates;
 
-extern s32 level_current;
 extern u8 vidcomic_token_totals[] __attribute__((section(".sdata")));
 extern f32 vidcomic_token_challenge_scales; __asm__(".extern D_L30_001DDAE8, 4");
 extern VidcomicTokenBoltRates vidcomic_token_bolt_rates[];

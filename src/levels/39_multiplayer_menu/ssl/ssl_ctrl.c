@@ -24,8 +24,10 @@ struct SslCtrlConnection {
     s64 write_limit;
 };
 
-/* SSL_ctrl: Apply a connection command to ssl with value and selector. Return the setting,
- * counter or method result. */
+/*
+ * Apply a connection command to ssl with value and selector. Return the setting, counter or method
+ * result.
+ */
 s64 SSL_ctrl(SslCtrlConnection *ssl, s32 command, s64 value, s32 selector) {
     s64 ret;
 
@@ -131,8 +133,10 @@ struct SslCtxCtrlContext {
     s32 max_read;
 };
 
-/* SSL_CTX_ctrl: Handle a context command using value and selector. Return the requested setting,
- * cache statistic or method result. */
+/*
+ * Handle a context command using value and selector. Return the requested setting, cache statistic
+ * or method result.
+ */
 s64 SSL_CTX_ctrl(SslCtxCtrlContext *ctx, s32 command, s64 value, s32 selector) {
     s64 ret;
 
@@ -230,9 +234,11 @@ s64 SSL_CTX_ctrl(SslCtxCtrlContext *ctx, s32 command, s64 value, s32 selector) {
 LINKER_REMNANT("asm/levels", func_L39_004C4128);
 
 /* localdecomp:start func_L39_004C4130 */
-typedef struct { char _p[8]; s64 id; } SslCipherIdKey;
-/* ssl_cipher_id_compare: Compare two cipher pointers by ID. Return -1, zero or 1 for the sort
- * and lookup routines. */
+typedef struct {
+    /* 0x00 */ char _p[8];
+    /* 0x08 */ s64 id;
+} SslCipherIdKey;
+/* Compare two cipher pointers by ID. Return -1, zero or 1 for the sort and lookup routines. */
 s32 ssl_cipher_id_compare(SslCipherIdKey **left, SslCipherIdKey **right) {
     s64 difference = (*left)->id - (*right)->id;
     if (difference == 0) return 0;
@@ -252,8 +258,7 @@ typedef struct {
     SslCipherListContext *ctx;
 } SslCipherListConnection;
 
-/* ssl_get_ciphers: Return the active cipher preferences of ssl, falling back to the context
- * list. */
+/* Return the active cipher preferences of ssl, falling back to the context list. */
 void *ssl_get_ciphers(SslCipherListConnection *ssl) {
     if (ssl != 0 && ssl->ciphers != 0) {
         return ssl->ciphers;

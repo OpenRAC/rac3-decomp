@@ -271,7 +271,7 @@
 #define weapon_table_us D_U_001DAAC0
 #define overlay_camera_matrix_us D_U_002224A0
 #define camera_view_slots_us D_U_00222500
-#define cutscene_player_state_us D_U_00225780
+#define cutscene_playback_us D_U_00225780
 #define scene_frame_count_us D_U_002257B4
 #define render_view_state_us D_U_00225980
 #define texture_upload_queue_us D_U_00225C80
@@ -306,10 +306,16 @@
 #define options_screen_layout_us D_U_0037F910
 #define message_screen_text_ids_us D_U_0037FAE8
 #define ship_glow_offsets_us D_U_003800F0
+#define mem_compare_us func_0011A01C
+#define mem_copy_us func_0011A0B0
+#define mem_move_us func_0011A160
+#define mem_set_us func_0011A264
 #define libc_sprintf func_0011B2E8
 #define libc_strcpy func_0011B754
 #define libc_strlen func_0011B868
+#define str_copy_n_us func_0011BB58
 #define flush_cache_syscall func_0011F0A0
+#define cache_write_back_us func_00121F38
 #define sce_fs_reset func_001233F8
 #define sce_sif_init_iop_heap func_00123B10
 #define sce_sif_alloc_sys_memory func_00123B98
@@ -345,6 +351,7 @@
 #define LoadDiscToc func_0013D2E0
 #define boot_screen_step_set func_0013D3C0
 #define boot_screen_step_get func_0013D3C8
+#define random_next_us func_0013D3E0
 #define hud_gui_create_us func_U_00381228
 #define frontend_run_boot_us func_U_00381280
 #define skin_get func_U_00381BE8
@@ -455,6 +462,7 @@
 #define queue_clear_packet func_U_00392670
 #define gfx_queue_second_draw_env func_U_003926F0
 #define gfx_queue_display_copy func_U_00392A68
+#define hud_gui_movie_block_get func_U_00392D38
 #define popup_queue_reset func_U_00392D58
 #define popup_queue_push func_U_00392E40
 #define popup_queue_show_next func_U_00392F98
@@ -483,13 +491,16 @@
 #define draw_rotated_quad func_U_00397930
 #define hud_ammo_widget_update_boot_us func_U_00397E08
 #define screen_dim_request func_U_00397EC8
+#define rotated_quad_flag_clear func_U_00397F78
 #define quick_select_request_reset_front func_U_00397F80
 #define quick_select_request_start_front func_U_00397F88
 #define quick_select_request_is_done_front func_U_00397FA0
+#define iop_heap_query_both func_U_003980C8
 #define iop_module_load_from_ee func_U_003980F0
 #define init_memory_slots func_U_003981A0
 #define cd_set_dvd_media_mode func_U_003982C0
 #define boot_system_init_us func_U_003982E0
+#define fonts_init_and_return func_U_00398738
 #define particle_textures_init func_U_00398760
 #define fx_textures_init func_U_00398880
 #define sky_relocate func_U_00398930
@@ -570,6 +581,7 @@
 #define update_cutscene_effect func_U_003A82F8
 #define spawn_particle func_U_003A8520
 #define update_particles func_U_003A85C0
+#define init_iop_upload_ring func_U_003A87B8
 #define run_movie_session func_U_003A8D80
 #define request_level_1 func_U_003A91C0
 #define vif0_send_chain func_U_003A9200
@@ -617,6 +629,7 @@
 #define options_build_list func_U_003B5F78
 #define options_refresh_values func_U_003B6220
 #define video_wide_toggle_boot_us func_U_003B6430
+#define options_language_next_us func_U_003B64D8
 #define options_reload_language func_U_003B6560
 #define options_apply_display_mode func_U_003B6718
 #define language_name_text_id func_U_003B6788
@@ -636,6 +649,7 @@
 #define save_screen_request_close func_U_003BB390
 #define save_screen_text_buffer func_U_003BB3F8
 #define level_picture_id func_U_003BB428
+#define level_name_hook_zero func_U_003BB958
 #define screen_sound_play func_U_003BBB28
 #define screen_sound_set_volume func_U_003BBBD0
 #define screen_sound_banks_unload func_U_003BBC48
@@ -655,6 +669,7 @@
 #define scene_switch func_U_003BE128
 #define scene_get_finished_count func_U_003BE1D8
 #define level_load_past_step_2 func_U_003BE1E0
+#define level_load_words_reset func_U_003BE208
 #define screen_fade_update func_U_003BE228
 #define screen_fade_set func_U_003BE2D0
 #define play_queued_cutscene func_U_003BE430

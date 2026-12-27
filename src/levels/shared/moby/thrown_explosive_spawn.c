@@ -2,39 +2,37 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct V_003A8330 {
-    f32 x, z, y, w;
-} __attribute__((aligned(16))) V_003A8330;
 
 /* localdecomp:start func_L08_003AA088 */
 typedef struct ThrownExplosiveSpawnMoby {
     u8 pad0[0x10];
-    u128_t pos;
+    vu0_q pos;
     u8 state;
     u8 pad21[2];
-    u8 b23;
-    u8 *p24;
+    u8 unk_23;
+    u8 *unk_24;
     u8 pad28[4];
-    f32 f2C;
-    u8 b30;
-    u8 b31;
-    u16 h32;
-    u16 h34;
+    f32 unk_2C;
+    u8 unk_30;
+    u8 unk_31;
+    u16 unk_32;
+    u16 unk_34;
     u8 pad36[0x68 - 0x36];
-    u8 *p68;
+    u8 *pvars;
     u8 pad6C[0xB8 - 0x6C];
-    u8 *pB8;
+    u8 *owner;
     u8 padBC[0xF0 - 0xBC];
     f32 rot[3];
-    s32 fFC;
+    s32 unk_FC;
 } ThrownExplosiveSpawnMoby;
 
 typedef struct ThrownExplosiveVars {
-    u128_t pos;
+    vu0_q pos;
     s32 color_timer;
-    s32 i14;
+    s32 unk_14;
     s32 fuse_timer;
     s32 pad1C;
     f32 damage;
@@ -58,28 +56,28 @@ ThrownExplosiveSpawnMoby *thrown_explosive_spawn(u8 *position, u8 *velocity, u8 
     ThrownExplosiveVars *pvars;
 
     if (moby != 0) {
-        moby->b30 = 0xFF;
-        moby->h32 = 0x1FF;
-        moby->h34 |= 0x2000;
-        moby->b31 = 1;
-        moby->b23 = 0x70;
+        moby->unk_30 = 0xFF;
+        moby->unk_32 = 0x1FF;
+        moby->unk_34 |= 0x2000;
+        moby->unk_31 = 1;
+        moby->unk_23 = 0x70;
         moby->state = 0;
-        pvars = (ThrownExplosiveVars *)moby->p68;
-        moby->f2C = *(f32 *)(moby->p24 + 0x24) * 0.35f;
+        pvars = (ThrownExplosiveVars *)moby->pvars;
+        moby->unk_2C = *(f32 *)&((struct Moby *)moby->unk_24)->pclass * 0.35f;
         if (owner != 0) {
-            moby->pB8 = owner;
+            moby->owner = owner;
         }
-        moby->pos = *(u128_t *)position;
-        *(u128_t *)pvars = *(u128_t *)velocity;
+        moby->pos = *(vu0_q *)position;
+        *(vu0_q *)pvars = *(vu0_q *)velocity;
         pvars->color_timer = (thrown_explosive_tint_frames * 5 + 2) / 6;
         pvars->fuse_timer = thrown_explosive_fuse_frames;
         pvars->gravity = gravity;
         pvars->damage = damage;
-        pvars->i14 = 0;
+        pvars->unk_14 = 0;
         moby->rot[0] = rand_range(-3.14159274f, 3.14159274f);
         moby->rot[1] = rand_range(-3.14159274f, 3.14159274f);
         moby->rot[2] = rand_range(-3.14159274f, 3.14159274f);
-        moby->fFC = 0;
+        moby->unk_FC = 0;
         moby_update_bounds(moby);
     }
     return moby;

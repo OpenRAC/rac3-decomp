@@ -14,7 +14,7 @@ typedef struct {
     Ssl3StatePending *ssl3;
 } SslConnection;
 
-/* ssl3_pending: Return buffered plaintext bytes for ssl or zero while reading a record body. */
+/* Return buffered plaintext bytes for ssl or zero while reading a record body. */
 s32 ssl3_pending(SslConnection *ssl) {
     if (ssl->read_state != 0xF1) {
         return ssl->ssl3->remaining;

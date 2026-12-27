@@ -2,15 +2,15 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/system/unit_group_alloc.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/shared_system_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_system.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_0066C038 */
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c[10];
-} UnitGroup;
 
-extern UnitGroup unit_groups[40];
+extern struct UnitGroups unit_groups[40];
 extern void *guber_find_unit_0066C038(s32 id);
 
 /* Returns the index of a free unit group: an empty one, or one whose first member is no longer
@@ -20,12 +20,12 @@ s32 unit_group_alloc(void) {
     s32 j;
 
     for (i = 0; i < 40; i++) {
-        if (unit_groups[i].a == 0) {
+        if (unit_groups[i].id == 0) {
             return i;
         }
         j = -1;
-        while (++j < unit_groups[i].b && guber_find_unit_0066C038(unit_groups[i].c[j]) == 0) {
-            unit_groups[i].a = 0;
+        while (++j < unit_groups[i].unk_04 && guber_find_unit_0066C038(unit_groups[i].data[j]) == 0) {
+            unit_groups[i].id = 0;
             return i;
         }
     }
@@ -78,23 +78,16 @@ s32 net_msg_receive(s32 a0, s32 a1, s32 a2, s32 *msg) {
 /* localdecomp:end func_L39_0066C110 */
 
 /* localdecomp:start func_L39_0066C1F0 */
-typedef struct {
-    u8 pad[0];
-    s32 id;
-    u8 pad2[45];
-    u8 active;
-    u8 pad3[18];
-} NetUnit;
 
-extern NetUnit net_units[50];
+extern struct NetUnits net_units[50];
 
 /* Returns the active entry of the 50-unit table whose UID is id, or 0. */
-NetUnit *guber_find_unit(s32 uid) {
-    NetUnit *unit;
+struct NetUnits *guber_find_unit(s32 uid) {
+    struct NetUnits *unit;
 
     unit = net_units;
     do {
-        if (unit->active == 1 && unit->id == uid) {
+        if (unit->active == 1 && unit->uid == uid) {
             return unit;
         }
         unit++;
@@ -104,27 +97,26 @@ NetUnit *guber_find_unit(s32 uid) {
 /* localdecomp:end func_L39_0066C1F0 */
 
 /* localdecomp:start func_L39_0066C238 */
-extern NetUnit net_units[50];
 typedef struct {
     u8 pad[28];
     s32 id;
     u8 pad2[17];
     u8 active;
     u8 pad3[18];
-} Ent_00669930;
+} Ent;
 
 
 /* Returns the active entry of the unit table whose moby is the given one, or 0. */
-Ent_00669930 *unit_find_by_moby(s32 moby) {
-    Ent_00669930 *unit;
+Ent *unit_find_by_moby(s32 moby) {
+    Ent *unit;
 
-    unit = ((Ent_00669930 *)&net_units);
+    unit = ((Ent *)&net_units);
     do {
         if (unit->active == 1 && unit->id == moby) {
             return unit;
         }
         unit++;
-    } while ((s32)unit < (s32)&((Ent_00669930 *)&net_units)[50]);
+    } while ((s32)unit < (s32)&((Ent *)&net_units)[50]);
     return 0;
 }
 /* localdecomp:end func_L39_0066C238 */
@@ -133,18 +125,18 @@ Ent_00669930 *unit_find_by_moby(s32 moby) {
 extern int net_client_index[];
 /* Fills a network message header at p: this console's index, the type, UID, time and class.
    Returns the header size 0x18, or -1 when p is 0. */
-int net_msg_header(int type, int uid, int time, int class_id, int *msg)
+int net_msg_header(int type, int uid, int time, int class_id, struct MsgRecord *msg)
 {
-    int *body;
+    struct NetMsgHeaderBody *body;
     if (msg == 0) {
         return -1;
     }
-    body = msg + 2;
-    msg[1] = net_client_index[0];
-    msg[2] = type;
-    body[1] = uid;
-    body[3] = class_id;
-    body[2] = time;
+    body = &msg->unk_08;
+    msg->unk_04 = net_client_index[0];
+    msg->unk_08 = type;
+    body->second = uid;
+    body->class_id = class_id;
+    body->time = time;
     return 0x18;
 }
 /* localdecomp:end func_L39_0066C280 */
@@ -265,8 +257,7 @@ void func_L39_0066C420(void) {
 /* localdecomp:end func_L39_0066C420 */
 
 /* localdecomp:start func_L39_0066C428 */
-typedef struct { s32 id; u8 pad[12]; } NetClassEntry;
-extern NetClassEntry net_unit_class_rows[];
+extern NetUnitClassRow net_unit_class_rows[];
 
 /* Returns the row of the 10-entry class table with the given class ID, or -1. */
 s32 net_class_find(s32 class_id) {

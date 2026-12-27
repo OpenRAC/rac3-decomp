@@ -1,13 +1,10 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/globals_ui.h"
+#include "structs/vehicles_types.h"
 
-typedef struct {
-    u8 pad[0x40];
-    s32 timer;
-    s32 phase;
-} MenuTransition;
 
-extern MenuTransition timed_message_screen_us[];
+extern ShipMobyDrawTimedMessageScreen timed_message_screen_us[];
 extern s32 timer_tick(s32 *timer);
 extern void screen_fade_set(f32);
 extern s32 level_load_past_step_2(void);
@@ -15,20 +12,20 @@ extern void screen_sound_banks_unload(void);
 
 /* localdecomp:start func_U_003C0D80 */
 s32 timed_message_screen_update_us(s32 advance) {
-    MenuTransition *transition = timed_message_screen_us;
+    ShipMobyDrawTimedMessageScreen *transition = timed_message_screen_us;
     s32 finished = 0;
 
-    switch (transition->phase) {
+    switch (transition->state) {
     case 0:
         if (timer_tick(&transition->timer) == 1) {
             transition->timer = 15;
-            transition->phase = transition->phase + 1;
+            transition->state = transition->state + 1;
         }
         break;
     case 1:
         if (timer_tick(&transition->timer) == 1) {
             transition->timer = 90;
-            transition->phase = transition->phase + 1;
+            transition->state = transition->state + 1;
         }
         screen_fade_set((f32)transition->timer / 15.0f);
         break;
@@ -38,7 +35,7 @@ s32 timed_message_screen_update_us(s32 advance) {
         }
         if (timer_tick(&transition->timer) == 1 && advance != 0) {
             transition->timer = 15;
-            transition->phase = transition->phase + 1;
+            transition->state = transition->state + 1;
         }
         break;
     case 3:

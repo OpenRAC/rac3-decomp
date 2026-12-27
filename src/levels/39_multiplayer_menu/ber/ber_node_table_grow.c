@@ -5,10 +5,10 @@
 /* localdecomp:start func_L39_00518240 */
 typedef struct BerNodeLinks {
     char _p0[0x18];
-    u32 f18;
-    u32 f1C;
-    u32 f20;
-    s32 f24;
+    u32 unk_18;
+    u32 unk_1C;
+    u32 unk_20;
+    s32 unk_24;
 } BerNodeLinks;
 
 typedef struct BerNodeGrowTable {
@@ -22,8 +22,11 @@ extern void *CRYPTO_malloc(s32);
 extern void *crypto_realloc(void *, s32, s32);
 extern void mp_memset(void *, s32, s32);
 
-/* ber_node_table_grow: Grows a node table to hold n nodes, moving the array when needed and fixing the parent, sibling and child pointers of every node to the new addresses. A table that may not grow gives 6 and a failed allocation 5.
- * Parameters: p the table, n the new capacity. Returns 0 or an error. */
+/*
+ * Grows a node table to hold n nodes, moving the array when needed and fixing the parent, sibling
+ * and child pointers of every node to the new addresses. A table that may not grow gives 6 and a
+ * failed allocation 5. Parameters: p the table, n the new capacity. Returns 0 or an error.
+ */
 s32 ber_node_table_grow(BerNodeGrowTable *p, u32 n) {
     BerNodeLinks *new;
     s32 moved;
@@ -53,17 +56,17 @@ s32 ber_node_table_grow(BerNodeGrowTable *p, u32 n) {
             if (moved) {
                 end = old + p->count;
                 for (i = 0; i < p->count; i++) {
-                    if (new[i].f18 >= (u32)old && new[i].f18 <= (u32)end) {
-                        idx = (BerNodeLinks *)new[i].f18 - old;
-                        new[i].f18 = (u32)&new[idx];
+                    if (new[i].unk_18 >= (u32)old && new[i].unk_18 <= (u32)end) {
+                        idx = (BerNodeLinks *)new[i].unk_18 - old;
+                        new[i].unk_18 = (u32)&new[idx];
                     }
-                    if (new[i].f1C >= (u32)old && new[i].f1C <= (u32)end) {
-                        idx = (BerNodeLinks *)new[i].f1C - old;
-                        new[i].f1C = (u32)&new[idx];
+                    if (new[i].unk_1C >= (u32)old && new[i].unk_1C <= (u32)end) {
+                        idx = (BerNodeLinks *)new[i].unk_1C - old;
+                        new[i].unk_1C = (u32)&new[idx];
                     }
-                    if (new[i].f20 >= (u32)old && new[i].f20 <= (u32)end) {
-                        idx = (BerNodeLinks *)new[i].f20 - old;
-                        new[i].f20 = (u32)&new[idx];
+                    if (new[i].unk_20 >= (u32)old && new[i].unk_20 <= (u32)end) {
+                        idx = (BerNodeLinks *)new[i].unk_20 - old;
+                        new[i].unk_20 = (u32)&new[idx];
                     }
                 }
             }

@@ -1,26 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_render.h"
+#include "structs/globals_save.h"
 
-/* NTSC-U counterpart of func_L39_00589890 (src/levels/shared/L39_00589890.c) */
 /* localdecomp:start func_L39_00588720 */
-typedef struct {
-    unsigned long tex0;
-    u16 image;
-    u16 palette;
-    u8 width;
-    u8 height;
-    s16 format;
-} TextureTableEntry;
-typedef struct {
-    u32 palette;
-    s16 zero;
-    s16 paletteAddress;
-    u32 image;
-    u8 width;
-    u8 height;
-    s16 imageAddress;
-} TextureUpload;
 
 __asm__(".extern D_L39_0024CBD0, 16");
 __asm__(".extern D_L39_00240470, 16");
@@ -34,8 +18,8 @@ extern s32 vram_alloc_next_mp_us;
 extern s32 vram_reserved_top_size_mp_us;
 extern s32 texture_upload_count_mp_us;
 extern u8 *texture_data_base_mp_us;
-extern TextureTableEntry texture_table_mp_us[];
-extern TextureUpload texture_upload_queue_mp_us[];
+extern struct TextureTableMp texture_table_mp_us[];
+extern struct TextureUploadQueue texture_upload_queue_mp_us[];
 extern s32 D_L39_001FC5D0[];
 __asm__(".extern D_001D6E30_sda_00588720, 4");
 extern s32 D_001D6E30_sda_00588720;
@@ -51,19 +35,19 @@ extern u8 mp_second_effect_copy_packet_us[];
  * index builds a DMA packet instead. */
 unsigned long texture_tex0_get_us(int index)
 {
-    TextureTableEntry *e;
+    struct TextureTableMp *e;
 
     if (index < 0) {
         if (index == -5) {
-            return ((long)D_L39_001FC5D0[2] >> 8) | 0x27020000 | 0x640000000L;
+            return (D_L39_001FC5D0[2] >> 8) | 0x27020000 | 0x640000000L;
         } else if (index == -8) {
-            unsigned long t = ((long)D_L39_001FC5D0[1] >> 8) | 0x25B20000;
+            unsigned long t = (D_L39_001FC5D0[1] >> 8) | 0x25B20000;
             unsigned long u = ((long)D_001D6E30_sda_00588720 << 37) | 0x640000000L;
             return (t | u) | 0x2000000000000000L;
         } else if (index == -7) {
-            return ((long)D_L39_001FC5D0[0] >> 8) | 0x24020000 | 0x640000000L;
+            return (D_L39_001FC5D0[0] >> 8) | 0x24020000 | 0x640000000L;
         } else if (index == -6) {
-            return ((long)D_L39_001FC5D0[1] >> 8) | 0x24020000 | 0x640000000L;
+            return (D_L39_001FC5D0[1] >> 8) | 0x24020000 | 0x640000000L;
         } else if (index == -2 || index == -1) {
             unsigned long r;
             s32 base;
@@ -83,7 +67,7 @@ unsigned long texture_tex0_get_us(int index)
             *(unsigned long *)&draw_chain_next_mp_us[8] = (base >> 13) | 0x2040000;
             draw_chain_next_mp_us[10] = 0x4D;
             draw_chain_next_mp_us[11] = 0;
-            *(unsigned long *)&draw_chain_next_mp_us[12] = ((long)D_L39_001FC5D0[1] >> 8) | 0x24020000 | 0x640000000L;
+            *(unsigned long *)&draw_chain_next_mp_us[12] = (D_L39_001FC5D0[1] >> 8) | 0x24020000 | 0x640000000L;
             draw_chain_next_mp_us[14] = 7;
             draw_chain_next_mp_us[15] = 0;
             draw_chain_next_mp_us[16] = 0x3000002F;
@@ -112,7 +96,7 @@ unsigned long texture_tex0_get_us(int index)
             *(unsigned long *)&draw_chain_next_mp_us[8] = (base >> 13) | 0x2010000;
             draw_chain_next_mp_us[10] = 0x4D;
             draw_chain_next_mp_us[11] = 0;
-            *(unsigned long *)&draw_chain_next_mp_us[12] = ((long)D_L39_001FC5D0[1] >> 8) | 0x24020000 | 0x640000000L;
+            *(unsigned long *)&draw_chain_next_mp_us[12] = (D_L39_001FC5D0[1] >> 8) | 0x24020000 | 0x640000000L;
             draw_chain_next_mp_us[14] = 7;
             draw_chain_next_mp_us[15] = 0;
             draw_chain_next_mp_us[16] = 0x3000002F;
@@ -141,14 +125,14 @@ unsigned long texture_tex0_get_us(int index)
             if (0x3FF000 - vram_reserved_top_size_mp_us < vram_alloc_next_mp_us)
                 return e->tex0;
             if (texture_upload_count_mp_us < 64) {
-                TextureUpload *slot = texture_upload_queue_mp_us + texture_upload_count_mp_us;
-                slot->palette = (u32)texture_data_base_mp_us + (e->palette << 6);
+                struct TextureUploadQueue *slot = texture_upload_queue_mp_us + texture_upload_count_mp_us;
+                *(u32 *)&slot->data = (u32)texture_data_base_mp_us + (e->palette << 6);
                 slot->zero = 0;
-                slot->paletteAddress = pal;
+                slot->clut_address = pal;
                 ((u32 *)texture_upload_queue_mp_us)[texture_upload_count_mp_us * 4 + 2] = (u32)texture_data_base_mp_us + (e->image << 6);
                 slot->width = e->width;
                 slot->height = e->height;
-                slot->imageAddress = img;
+                slot->address = img;
                 texture_upload_count_mp_us++;
             }
         }

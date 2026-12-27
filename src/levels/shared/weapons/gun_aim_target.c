@@ -5,31 +5,19 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d673c.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_004501E8 */
-typedef struct {
-    u8 pad0[0x20];
-    u8 type;
-    u8 pad21[0x24 - 0x21];
-    u8 *cls;
-    u8 pad28[0x31 - 0x28];
-    u8 b31;
-    u8 pad32[0x34 - 0x32];
-    u16 flags;
-    u8 pad36[0xAA - 0x36];
-    s16 id;
-} GunAimMoby;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_4501E8;
 typedef struct GunAimCandidate {
-    GunAimMoby *m;
+    struct Moby *m;
     f32 score;
     struct GunAimCandidate *next;
     struct GunAimCandidate **link;
-    V4_4501E8 pos;
+    vu0_v4 pos;
 } GunAimCandidate;
 
-extern GunAimMoby *target_mobys[];
-extern f32 *moby_damage_record(GunAimMoby *);
+extern struct Moby *target_mobys[];
+extern f32 *moby_damage_record(struct Moby *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_length_xy(void *);
 extern s32 moby_is_class_500_to_540(void *);
@@ -50,18 +38,18 @@ extern s32 level_custom_gravity;
    yaw and pitch limits ease from the near values to the far values with distance; candidates are
    sorted by score and the first with a clear line from the firing point wins. When out is given
    it also receives up to max targets, the best first, ending with 0. */
-GunAimMoby *gun_aim_target(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch, f32 near_yaw, s32 *count, GunAimMoby **out, s32 max_out, GunAimMoby **skip_mobys,
+struct Moby *gun_aim_target(vu0_v4 *from, f32 *aim, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch, f32 near_yaw, s32 *count, struct Moby **out, s32 max_out, struct Moby **skip_mobys,
                             s32 flag, s32 *skip_classes, s16 s0, s16 use_up_axis, s16 include_bangle_targets)
 {
-    V4_4501E8 v00, v10, d, v30, v40, v50, v60, v70, v80;
+    vu0_v4 v00, v10, d, v30, v40, v50, v60, v70, v80;
     s32 raw90, raw94;
     GunAimCandidate *head[1];
     GunAimCandidate *tail;
     GunAimCandidate *n;
     GunAimCandidate *p;
-    GunAimMoby *m;
-    GunAimMoby *best;
-    GunAimMoby *first;
+    struct Moby *m;
+    struct Moby *best;
+    struct Moby *first;
     f32 bestscore;
     f32 aim_yaw, aim_pitch;
     f32 dist, score, limit, ratio;
@@ -87,12 +75,12 @@ GunAimMoby *gun_aim_target(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitch
     aim_pitch = fast_atan2(vec_length_xy(aim), aim[2]);
 
     for (i = 0; (m = target_mobys[i]) != 0; i++) {
-        if (s0 != 0 && m->b31 == 0) continue;
+        if (s0 != 0 && m->in_view == 0) continue;
         boosted = 0;
-        if (m->id == 0x1A90 || m->id == 0x1ADE) boosted = 1;
+        if (m->oclass == 0x1A90 || m->oclass == 0x1ADE) boosted = 1;
         has_bangles = 0;
         isenemy = moby_is_class_500_to_540(m);
-        if (m != 0 && m->cls != 0 && m->cls[0x46] == 0x16 && (m->flags & 0x4000) && m->b31 != 0) {
+        if (m != 0 && m->pclass != 0 && m->pclass->kind == 0x16 && (m->mode_flags & 0x4000) && m->in_view != 0) {
             moby_class_bangles(m, &raw90, &raw94);
             if (raw94 > 0) {
                 boosted = 1;
@@ -103,7 +91,7 @@ GunAimMoby *gun_aim_target(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitch
         if (has_bangles != 0 && include_bangle_targets == 0) continue;
         health = moby_damage_record(m);
         if ((health == 0 || (health[0] <= 0.0f && isenemy == 0)) && has_bangles == 0) continue;
-        if (!((m != 0 && m->cls != 0 && m->cls[0x46] == 5) || isenemy != 0 || has_bangles != 0)) continue;
+        if (!((m != 0 && m->pclass != 0 && m->pclass->kind == 5) || isenemy != 0 || has_bangles != 0)) continue;
 
         if (skip_mobys != 0) {
             for (k = 0; skip_mobys[k] != 0; k++) {
@@ -114,25 +102,25 @@ GunAimMoby *gun_aim_target(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitch
         if (skip_classes != 0) {
             s32 jj;
             for (jj = 0; skip_classes[jj] != -1; jj++) {
-                if (m->id == skip_classes[jj]) break;
+                if (m->oclass == skip_classes[jj]) break;
             }
             if (skip_classes[jj] != -1) continue;
         }
 
-        v10 = *(V4_4501E8 *)((u8 *)m + 0x10);
+        v10 = m->position;
         if (health != 0) {
             if (level_custom_gravity != 0 || use_up_axis != 0) {
-                vec_scale(&v00, (u8 *)m + 0xE0, health[4]);
+                vec_scale(&v00, &m->matrix[2], health[4]);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
                 v10.z = v10.z + health[4];
             }
         } else {
             if (level_custom_gravity != 0 || use_up_axis != 0) {
-                vec_scale(&v00, (u8 *)m + 0xE0, *(f32 *)((u8 *)m + 0xC) * 0.0009765625f);
+                vec_scale(&v00, &m->matrix[2], m->bsphere.w * 0.0009765625f);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
-                v10.z = v10.z + *(f32 *)((u8 *)m + 0xC) * 0.0009765625f;
+                v10.z = v10.z + m->bsphere.w * 0.0009765625f;
             }
         }
         vec_sub_ab(&d, &v10, from);

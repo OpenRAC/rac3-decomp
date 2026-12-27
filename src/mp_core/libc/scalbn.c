@@ -1,15 +1,9 @@
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-typedef union {
-    double value;
-    struct {
-        u32 low;
-        u32 high;
-    } parts;
-} DoubleBits_11FA68;
 extern const double mp_scalbn_tiny; /* tiny, 1.0e-300 */
 extern const double mp_scalbn_huge; /* huge, 1.0e+300 */
 extern double func_0011F998(double, double);
@@ -21,7 +15,7 @@ double func_0011FA68(double value, s32 power) {
     s32 exponent, high, low;
 
     do {
-        DoubleBits_11FA68 parts;
+        DoubleBits parts;
         parts.value = value;
         high = parts.parts.high;
         low = parts.parts.low;
@@ -32,7 +26,7 @@ double func_0011FA68(double value, s32 power) {
             return value;
         value *= 1.80143985094819840000e+16;
         do {
-            DoubleBits_11FA68 normalized;
+            DoubleBits normalized;
             normalized.value = value;
             high = normalized.parts.high;
         } while (0);
@@ -47,7 +41,7 @@ double func_0011FA68(double value, s32 power) {
         return func_0011F998(mp_scalbn_huge, value) * mp_scalbn_huge;
     if (exponent > 0) {
         do {
-            DoubleBits_11FA68 result;
+            DoubleBits result;
             result.value = value;
             result.parts.high = (high & 0x800fffff) | (exponent << 20);
             value = result.value;
@@ -62,7 +56,7 @@ double func_0011FA68(double value, s32 power) {
     }
     exponent += 54;
     do {
-        DoubleBits_11FA68 result;
+        DoubleBits result;
         result.value = value;
         result.parts.high = (high & 0x800fffff) | (exponent << 20);
         value = result.value;

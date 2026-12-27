@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_004BA760 (src/levels/39_multiplayer_menu/L39_004B9160.c) */
 extern s32 dnas_random(void);
-extern s32 func_001205B0(char *, char *);
+extern s32 mp_strcmp_us(char *, char *);
 
 /* localdecomp:start func_L39_004BA560 */
 #include "dnas.h"
@@ -14,9 +14,8 @@ extern s32 func_L39_004BBD08_004BA560(void *);
 extern void *func_L39_004BBD50_004BA560(void *, s32);
 extern s32 func_L39_004BBD98_004BA560(void *, s32, s32 *, s64 *, s32 *, char **, s32 *);
 extern char *x509_attribute_label(s32, s64, s32);
-extern void dnas_block_driver(s32, s32, s32, u32);
-extern s32 func_001205B0(char *, char *);
-extern void func_00120D28(void *, void *, s32);
+extern void dnas_block_driver_us(s32, s32, s32, u32);
+extern void mp_strncpy_us(void *, void *, s32);
 extern char D_L39_004751A8[];
 extern char D_L39_004751B8[];
 
@@ -28,6 +27,8 @@ static __inline__ void fill_random_004BA760(u8 *p, u32 size) {
     }
 }
 
+/* Check the subject name in cert against the expected DNAS gateway. Return zero for a match or
+   -1. */
 s32 dnas_check_server_name_us(void) {
     u8 buf[0x2000];
     u8 host[0x100];
@@ -48,7 +49,7 @@ s32 dnas_check_server_name_us(void) {
     for (i = 0; i < n; i++) {
         if (func_L39_004BBD98_004BA560(func_L39_004BBD50_004BA560(ctx, i), 0, &a, &b, &c, &d, &e)) {
             name = x509_attribute_label(a, b, 0);
-            if (func_001205B0(name ? name : D_L39_004751A8, D_L39_004751B8) == 0) {
+            if (mp_strcmp_us(name ? name : D_L39_004751A8, D_L39_004751B8) == 0) {
                 break;
             }
         }
@@ -57,10 +58,10 @@ s32 dnas_check_server_name_us(void) {
         ret = -1;
     } else {
         DNAS_BEGIN(func_L39_004BA560, 0, func_L39_004BD150);
-        func_00120D28(host, DNAS_STRING("gate1.us.dnas.playstation.org"), 0x100);
+        mp_strncpy_us(host, DNAS_STRING("gate1.us.dnas.playstation.org"), 0x100);
         DNAS_END(func_L39_004BA560, 0, func_L39_004BD150);
         ret = 0;
-        if (func_001205B0(d, (char *)host) != 0) {
+        if (mp_strcmp_us(d, host) != 0) {
             ret = -1;
         }
     }

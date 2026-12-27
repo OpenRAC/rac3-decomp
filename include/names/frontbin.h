@@ -1125,7 +1125,7 @@
 #define front_camera_snapshots D_00224B10
 #define front_camera_outgoing_pvars D_002251D0
 #define front_camera_snapshot_pvars D_00225450
-#define moby_display_holder D_00225700
+#define cutscene_playback D_00225700
 #define scene_frame_count D_00225734
 #define front_render_view D_00225900
 #define render_view_fov_tangent D_002259B0
@@ -1318,6 +1318,10 @@
 #define libc_malloc_r func_001197E0
 #define libc_mbtowc_r func_00119F08
 #define libc_memchr func_00119F3C
+#define mem_compare func_0011A01C
+#define mem_copy func_0011A0B0
+#define mem_move func_0011A160
+#define mem_set func_0011A264
 #define malloc_lock func_0011A328
 #define malloc_unlock func_0011A3A8
 #define bigint_alloc func_0011A3F8
@@ -1352,6 +1356,7 @@
 #define libc_strcpy func_0011B754
 #define libc_strlen func_0011B868
 #define libc_strncmp func_0011B9A0
+#define str_copy_n func_0011BB58
 #define libc_strtol_r func_0011BDA0
 #define libc_strtol func_0011BFD8
 #define libc_sprint func_0011C008
@@ -1480,6 +1485,7 @@
 #define sceSifSendCmd func_00121D70
 #define isceSifSendCmd func_00121DB0
 #define sif_cmd_interrupt_handler func_00121DF0
+#define cache_write_back func_00121F38
 #define get_available_rpc_packet func_001221B0
 #define sif_rpc_free_packet func_00122258
 #define sif_rpc_get_fpacket func_00122278
@@ -1837,7 +1843,11 @@
 #define boot_screen_step_set func_0013D3C0
 #define boot_screen_step_get func_0013D3C8
 #define rand_seed_set func_0013D3D0
+#define random_next func_0013D3E0
 #define front_screen_bottom_line_draw func_00381080
+#define exec_disc_program_default func_00381140
+#define front_save_screen_open_7 func_00381160
+#define front_save_screen_open_8 func_003811A0
 #define front_end_gui_memory_init func_003811E8
 #define front_end_run func_00381250
 #define skin_get func_00381CB0
@@ -1868,6 +1878,7 @@
 #define run_camera_callbacks func_00382B20
 #define camera_spring func_00382BC8
 #define camera_angle_spring func_00382C58
+#define camera_view_handle_sync func_00382D48
 #define front_camera_class_init func_00382DC8
 #define camera_switch func_00382E10
 #define camera_mode_eligible func_00383128
@@ -2062,6 +2073,7 @@
 #define gfx_queue_fs_aa_resolve func_003926E8
 #define gfx_queue_display_copy func_00392748
 #define gfx_draw_center_mask_rect func_00392868
+#define hud_gui_movie_block_get func_00392A18
 #define popup_queue_reset func_00392A38
 #define popup_queue_pop func_00392A80
 #define popup_queue_push func_00392B20
@@ -2071,6 +2083,7 @@
 #define popup_queue_show_next func_00392C78
 #define level_remap func_00392D40
 #define request_level_change func_00392DF0
+#define temp_buffer_flag_clear func_00392EF0
 #define temp_buffer_get func_00392F08
 #define temp_buffer_set_override func_00392F60
 #define hud_anim_find func_00392F68
@@ -2115,15 +2128,18 @@
 #define hud_ammo_widget_update func_00397B10
 #define screen_dim_request func_00397BD0
 #define screen_dim_update func_00397BE0
+#define rotated_quad_flag_clear func_00397C80
 #define quick_select_request_reset_front func_00397C88
 #define quick_select_request_start_front func_00397C90
 #define quick_select_request_is_done_front func_00397CA8
 #define shutdown_and_exec func_00397CC0
 #define exec_disc_program func_00397D48
+#define iop_heap_query_both func_00397DD0
 #define iop_module_load_from_ee func_00397DF8
 #define init_memory_slots func_00397EA8
 #define cd_set_dvd_media_mode func_00397FC8
 #define boot_init func_00397FE8
+#define fonts_init_and_return func_00398470
 #define particle_textures_init func_00398498
 #define fx_textures_init func_003985B8
 #define sky_relocate func_00398668
@@ -2232,9 +2248,15 @@
 #define vidcomic_first_four_done func_0039F528
 #define vidcomic_issue_3_test func_0039F540
 #define vidcomic_issue4_flag func_0039F560
+#define vidcomic_4_available func_0039F580
 #define vidcomic_issue_2_test func_0039F5B8
 #define listed_items_mission_met func_0039F5D8
 #define five_listed_items_owned func_0039F678
+#define story_bit_0_test func_0039F6B8
+#define story_bit_1_test func_0039F6C8
+#define story_flags_25_and_33_set func_0039F6D8
+#define story_bit_14_test func_0039F700
+#define item_1f_can_be_offered func_0039F718
 #define objective_list_find func_0039F748
 #define objective_list_insert func_0039F790
 #define objective_list_remove func_0039F918
@@ -2316,6 +2338,7 @@
 #define sound_pan func_003A3E28
 #define sound_group_volumes_rebuild func_003A3FE0
 #define sound_init func_003A40D0
+#define pads_queue_sound_command_51 func_003A4260
 #define front_sound_update func_003A4288
 #define sound_stop func_003A4F28
 #define sound_find_free_slot func_003A4F80
@@ -2351,6 +2374,7 @@
 #define spawn_particle func_003A8268
 #define update_particles func_003A8308
 #define draw_particles func_003A8450
+#define init_iop_upload_ring func_003A8500
 #define reset_buffer_upload func_003A8630
 #define queue_buffer_upload func_003A8678
 #define movie_table_index func_003A8770
@@ -2401,6 +2425,7 @@
 #define ease_hermite_evaluate func_003AACC0
 #define gui_pooled_behavior_destroy func_003AAD10
 #define lerp_float4_pairs_method func_003AAD60
+#define keyframe_behavior_destroy func_003AADE0
 #define ease_hermite_destroy func_003AAE00
 #define lerp_float4_destroy func_003AAE20
 #define lerp_color4_destroy func_003AAE40
@@ -2728,6 +2753,7 @@
 #define save_screen_request_close func_003BB0B0
 #define save_screen_close_requested func_003BB0C0
 #define save_screen_clear_close_request func_003BB0C8
+#define save_screen_request_set_7 func_003BB0D8
 #define save_screen_request_level func_003BB0E8
 #define save_screen_request_is func_003BB100
 #define save_screen_text_buffer func_003BB118
@@ -2739,7 +2765,9 @@
 #define buffer_pool_size func_003BB530
 #define gui_highlight_apply_pulse func_003BB590
 #define gui_highlight_step_pulse func_003BB5D0
+#define level_name_hook_zero func_003BB678
 #define level_display_name_format func_003BB680
+#define level_name_flag_set func_003BB7B0
 #define transition_destination_level func_003BB7B8
 #define transition_source_level func_003BB7C0
 #define sound_bank_load_blocking func_003BB7C8
@@ -2778,6 +2806,7 @@
 #define scene_get_frame func_003BDF00
 #define scene_get_finished_count func_003BDF10
 #define level_load_past_step_2 func_003BDF18
+#define level_load_words_reset func_003BDF40
 #define screen_fade_update func_003BDF60
 #define screen_fade_set func_003BE008
 #define queue_unseen_transition_cutscene func_003BE010
@@ -2837,6 +2866,7 @@
 #define message_screen_scene_advance func_003C1158
 #define message_screen_moby_update func_003C1280
 #define message_screen_moby_draw func_003C12A8
+#define results_ship_draw func_003C1490
 #define message_screen_text_draw func_003C14D8
 #define message_screen_finish func_003C15C8
 #define results_screen_init func_003C1600
@@ -2848,6 +2878,7 @@
 #define moby_pvar_table_init func_003C2948
 #define moby_anim_keys func_003C29B0
 #define moby_update_sound func_003C2A70
+#define moby_shadow_shapes_build_to func_003C2B88
 #define moby_remove_joint_layer func_003C2C98
 #define anim_pose_slot_claim func_003C2D30
 #define anim_pose_slots_clear func_003C2D88
@@ -2971,6 +3002,7 @@
 #define build_moby_shadow_shapes func_003D1708
 #define build_shadow_sphere_outline func_003D1A20
 #define build_shadow_capsule_outline func_003D1B68
+#define vu0_rotation_rows_get func_003D1DA8
 #define shadow_outline_emit_arc func_003D1DF4
 #define shadow_project_outline func_003D1E28
 #define shadow_volume_transform func_003D1EC0

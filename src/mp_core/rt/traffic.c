@@ -10,8 +10,10 @@ extern DmeTime rt_traffic_start_time;
 extern s32 dme_timer_start(DmeTime *);
 
 /* localdecomp:start rt_reset_traffic_stats */
-/* rt_reset_traffic_stats: Clear packet and byte rates and peaks in both directions. Start the
- * sample interval and save the initial timestamp. */
+/*
+ * Clear packet and byte rates and peaks in both directions. Start the sample interval and save the
+ * initial timestamp.
+ */
 void rt_reset_traffic_stats(void)
 {
     DmeStatistics *stats = &rt_traffic_stats;
@@ -33,12 +35,13 @@ void rt_reset_traffic_stats(void)
 }
 /* localdecomp:end rt_reset_traffic_stats */
 
-extern DmeStatistics rt_traffic_stats;
 extern void rt_update_traffic_rates(void);
 
 /* localdecomp:start rt_count_traffic */
-/* rt_count_traffic: Count a packet for each nonzero sent or received length. Add the supplied
- * header bytes and refresh the rate sample. */
+/*
+ * Count a packet for each nonzero sent or received length. Add the supplied header bytes and
+ * refresh the rate sample.
+ */
 void rt_count_traffic(u32 sent, u32 received, u32 headerBytes) {
     if (sent != 0) {
         rt_traffic_stats.counters[0].total++;
@@ -52,14 +55,11 @@ void rt_count_traffic(u32 sent, u32 received, u32 headerBytes) {
 }
 /* localdecomp:end rt_count_traffic */
 
-extern DmeStatistics rt_traffic_stats;
 extern s32 dme_elapsed_milliseconds(DmeTime *, u32 *);
 extern void rt_sample_traffic_counter(DmeCounter *, u32);
-extern s32 dme_timer_start(DmeTime *);
 
 /* localdecomp:start rt_update_traffic_rates */
-/* rt_update_traffic_rates: Sample all four traffic rates once the interval exceeds one second,
- * then restart the clock. */
+/* Sample all four traffic rates once the interval exceeds one second, then restart the clock. */
 void rt_update_traffic_rates(void) {
     DmeStatistics *stats = &rt_traffic_stats;
     u32 elapsed;

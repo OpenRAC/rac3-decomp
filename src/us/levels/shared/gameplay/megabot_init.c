@@ -1,143 +1,140 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L06_00350788 (src/levels/shared/L06_00350788.c) */
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 extern void megabot_place_turret(void *arg0, u8 *arg1);
-typedef struct {
-    u8 pad0[32];
-    u8 state;
-    u8 pad1[52 - 33];
-    u16 flags;
-    u8 pad2[104 - 54];
-    void *vars;
-} MegabotMoby;
-extern void megabot_init_us(MegabotMoby *, void *);
+extern void megabot_init_us(struct Moby *, void *);
 
 /* localdecomp:start func_L06_0034FA90 */
 extern void *D_L06_0021CB00_0034FA90[];
-extern void func_L06_00350718_0034FA90(MegabotMoby *, void *);
-extern void *func_003BCFB0(s32, s32);
+extern void func_L06_00350718_0034FA90(struct Moby *, void *);
+extern void *moby_spawn_us(s32, s32);
 extern void megabot_double_scale(void *, void *);
-extern void func_003C26C8(void *);
+extern void moby_update_bounds_us(void *);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void path_locate(void *, void *, void *, void *);
-extern void func_00388440(void *, s32, s32);
+extern void fill_words_us(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_anim_blend_with_part(u8 *, u8 *, s32, s32, s32);
 extern void moby_sounds_stop(void *, s32);
 
-void megabot_init_us(MegabotMoby *m, void *vars) {
-    u8 *v = vars;
-    u8 *mb = (u8 *)m;
+/* Sets up a new Megabot: finds its path, spawns the turret part moby (class 0x169B), fills in
+   health (150 by default), hit reaction and movement settings, and chooses the starting state and
+   animation. With +0x26C set it starts hidden in state 6. */
+void megabot_init_us(struct Moby *m, void *vars) {
+    struct MegabotVars4 *v = vars;
+    struct Moby *mb = m;
     s32 n;
 
-    if (*(s32 *)(v + 0x270) != 0) {
-        *(s32 *)(v + 0x358) = 0;
-        *(s32 *)(v + 0x338) = 0;
+    if (v->unk_270 != 0) {
+        v->unk_358 = 0;
+        v->unk_338 = 0;
     } else {
-        *(void **)(v + 0x358) = D_L06_0021CB00_0034FA90[*(s32 *)(v + 0x300)];
+        v->unk_358 = D_L06_0021CB00_0034FA90[v->unk_300];
         func_L06_00350718_0034FA90(m, v);
     }
-    mb[0x30] = 0x80;
-    *(s16 *)(mb + 0x32) = 0x40;
-    (*(u8 **)(mb + 0x24))[0x46] = 5;
+    mb->update_dist = 0x80;
+    mb->draw_dist = 0x40;
+    (((u8 *)mb->pclass))[0x46] = 5;
     {
-        u8 *ship = func_003BCFB0(0x169B, 0x80);
-        *(u8 **)(v + 0x260) = ship;
-        *(u8 **)(v + 0x240) = ship;
+        u8 *ship = moby_spawn_us(0x169B, 0x80);
+        v->unk_260 = ship;
+        v->unk_240 = ship;
     }
     megabot_double_scale(m, v);
-    *(MegabotMoby **)(*(u8 **)(v + 0x260) + 0xB8) = m;
-    *(long *)(*(u8 **)(v + 0x260) + 0x38) = *(long *)(mb + 0x38);
+    ((struct MegabotRecord3 *)v->unk_260)->unk_B8 = m;
+    ((struct MegabotRecord3 *)v->unk_260)->light = mb->light;
     megabot_place_turret(m, v);
-    func_003C26C8(*(u8 **)(v + 0x260));
-    *(s16 *)(*(u8 **)(v + 0x260) + 0x32) = 0x40;
-    *(*(u8 **)(v + 0x260) + 0x30) = 0x80;
-    *(u16 *)(*(u8 **)(v + 0x260) + 0x34) |= 0x100;
-    *(s32 *)(v + 0x370) = 0;
-    *(s32 *)(v + 0x374) = 0;
-    v[0x58] = 0x28;
-    v[0x5A] = 0x28;
-    *(f32 *)(v + 0x40) = 4.0f;
-    v[0x3A] = 8;
-    v[0x3E] = 1;
-    v[0x3F] = 0;
-    v[0x39] = 0;
-    v[0x38] = 2;
-    if (*(s16 *)(v + 0x34) == 0) {
-        *(s16 *)(v + 0x34) = 150;
-        *(f32 *)(v + 0x30) = 150.0f;
+    moby_update_bounds_us(v->unk_260);
+    ((struct MegabotRecord3 *)v->unk_260)->unk_32 = 0x40;
+    *(((u8 *)v->unk_260) + 0x30) = 0x80;
+    ((struct MegabotRecord3 *)v->unk_260)->unk_34 |= 0x100;
+    v->unk_370 = 0;
+    v->unk_374 = 0;
+    v->unk_58 = 0x28;
+    v->unk_5A = 0x28;
+    v->unk_40 = 4.0f;
+    v->unk_3A = 8;
+    v->unk_3E = 1;
+    v->unk_3F = 0;
+    v->unk_39 = 0;
+    v->unk_38 = 2;
+    if (v->unk_34 == 0) {
+        v->unk_34 = 150;
+        v->unk_30 = 150.0f;
     }
-    if (v[0x44] == 0) {
-        v[0x44] = 2;
+    if (v->unk_44 == 0) {
+        v->unk_44 = 2;
     }
-    if (v[0x45] == 0) {
-        v[0x45] = 5;
+    if (v->unk_45 == 0) {
+        v->unk_45 = 5;
     }
-    v[0x159] = 5;
-    *(f32 *)(v + 0x70) = 1.2f;
-    *(f32 *)(v + 0x74) = 1.2f;
-    *(f32 *)(v + 0x78) = 1.0f;
-    *(f32 *)(v + 0x7C) = 1.5f;
-    *(f32 *)(v + 0x80) = 1.3962634f;
-    *(f32 *)(v + 0xA0) = 0.34906584f;
-    *(f32 *)(v + 0xA4) = 0.5f;
-    *(f32 *)(v + 0x9C) = 0.0027222223f;
-    *(u32 *)(v + 0xA8) |= 0x80;
-    v[0x158] = 0x14;
+    v->unk_159 = 5;
+    v->unk_70 = 1.2f;
+    v->unk_74 = 1.2f;
+    v->unk_78 = 1.0f;
+    v->unk_7C = 1.5f;
+    v->unk_80 = 1.3962634f;
+    v->unk_A0 = 0.34906584f;
+    v->unk_A4 = 0.5f;
+    v->unk_9C = 0.0027222223f;
+    v->unk_A8 |= 0x80;
+    v->unk_158 = 0x14;
     walker_set_params(m, 0.003888889f, 0.083333336f, 0.0069813174f, 0.20943953f);
-    *(s32 *)(v + 0x394) = 0;
-    *(s32 *)(v + 0x398) = 0;
-    v[0x1A8] = 0xFF;
-    v[0x171] = 0xFF;
-    v[0x1D7] = 1;
-    *(f32 *)(v + 0x1B8) = 0.1f;
-    *(f32 *)(v + 0x1BC) = 0.2f;
-    if (*(s32 *)(v + 0x270) == 0) {
-        path_locate(*(void **)(v + 0x358), mb + 0x10, v + 0x344, v + 0x348);
+    v->unk_394 = 0;
+    v->unk_398 = 0;
+    v->unk_1A8 = 0xFF;
+    v->unk_171 = 0xFF;
+    v->unk_1D7 = 1;
+    v->unk_1B8 = 0.1f;
+    v->unk_1BC = 0.2f;
+    if (v->unk_270 == 0) {
+        path_locate(v->unk_358, &mb->position, &v->unk_33C[8], &v->unk_33C[12]);
     }
-    *(s32 *)(v + 0x350) = 0;
-    *(s32 *)(v + 0x324) = 0;
-    *(s32 *)(v + 0x330) = 0;
-    *(s32 *)(v + 0x334) = 0;
-    *(s32 *)(v + 0x384) = 0;
-    *(s32 *)(v + 0x388) = 0;
-    *(void **)(v + 0x4B0) = m;
-    *(void **)(v + 0x4B4) = v;
-    *(void **)(v + 0x4B8) = v + 0x220;
-    *(f32 *)(v + 0x4C4) = *(f32 *)(v + 0x310);
-    *(f32 *)(v + 0x4C8) = *(f32 *)(v + 0x314);
-    *(f32 *)(v + 0x4CC) = *(f32 *)(v + 0x304);
-    *(void **)(v + 0x4D0) = m;
-    *(void **)(v + 0x4D4) = v;
-    *(void **)(v + 0x4D8) = v + 0x220;
-    *(f32 *)(v + 0x4E4) = *(f32 *)(v + 0x318);
-    *(f32 *)(v + 0x4E8) = *(f32 *)(v + 0x31C);
-    *(f32 *)(v + 0x4EC) = *(f32 *)(v + 0x304);
-    *(void **)(v + 0x4F0) = v + 0x4A0;
-    *(void **)(v + 0x4F4) = v + 0x364;
-    *(void **)(v + 0x4F8) = v + 0x368;
-    *(s32 *)(v + 0x360) = 0;
-    func_00388440(v + 0x3A0, 0, 0x80);
-    func_00388440(v + 0x420, 0, 0x80);
-    n = *(s32 *)(v + 0x26C);
+    v->unk_350 = 0;
+    v->unk_324 = 0;
+    v->unk_330 = 0;
+    v->unk_334 = 0;
+    v->unk_384 = 0;
+    v->unk_388 = 0;
+    v->unk_4B0 = m;
+    v->unk_4B4 = v;
+    v->unk_4B8 = v->unk_220;
+    v->unk_4C4 = v->unk_310;
+    v->unk_4C8 = v->unk_314;
+    v->unk_4CC = v->unk_304;
+    v->unk_4D0 = m;
+    v->unk_4D4 = v;
+    v->unk_4D8 = v->unk_220;
+    v->unk_4E4 = v->unk_318;
+    v->unk_4E8 = v->unk_31C;
+    v->unk_4EC = v->unk_304;
+    v->unk_4F0 = v->unk_4A0;
+    v->unk_4F4 = v->unk_364;
+    v->unk_4F8 = v->unk_368;
+    v->unk_360 = 0;
+    fill_words_us(&v->unk_39C[4], 0, 0x80);
+    fill_words_us(&v->unk_39C[132], 0, 0x80);
+    n = v->unk_26C;
     if (n != 0) {
         if (n >= 2) {
-            *(s32 *)(v + 0x26C) = 1;
+            v->unk_26C = 1;
         } else if (n < 0) {
-            *(s32 *)(v + 0x26C) = 0;
+            v->unk_26C = 0;
         }
         moby_set_state(m, 1, 6);
         moby_anim_blend_with_part(mb, v, 0, 0, 0);
-        m->flags = (m->flags | 0x41) & ~0x1000;
-        *(s32 *)(mb + 0x98) = 0;
+        m->mode_flags = (m->mode_flags | 0x41) & ~0x1000;
+        mb->collision = 0;
         moby_sounds_stop(m, 1);
-        *(u16 *)(*(u8 **)(v + 0x260) + 0x34) |= 0x41;
-        *(u16 *)(*(u8 **)(v + 0x260) + 0x34) &= ~0x1000;
-        *(s32 *)(*(u8 **)(v + 0x260) + 0x98) = 0;
-        moby_sounds_stop(*(u8 **)(v + 0x260), 1);
-    } else if (*(s32 *)(v + 0x27C) != 0) {
+        ((struct MegabotRecord3 *)v->unk_260)->unk_34 |= 0x41;
+        ((struct MegabotRecord3 *)v->unk_260)->unk_34 &= ~0x1000;
+        ((struct MegabotRecord3 *)v->unk_260)->unk_98 = 0;
+        moby_sounds_stop(v->unk_260, 1);
+    } else if (v->unk_27C != 0) {
         moby_set_state(m, 1, 4);
         moby_anim_blend_with_part(mb, v, 2, 0, 0);
     } else {

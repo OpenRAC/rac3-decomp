@@ -30,6 +30,12 @@
 #define hero_damage func_L01_004DFEA0_004ED8A8
 #undef hero_sounds_stop_004ED8A8
 #define hero_sounds_stop_004ED8A8 func_L01_004E1560_004ED8A8
+#undef hero_slot_holds_item_30_004EBDA8
+#define hero_slot_holds_item_30_004EBDA8 func_L01_004E9270_004EBDA8
+#undef hero_slot_holds_item_23_004EBDA8
+#define hero_slot_holds_item_23_004EBDA8 func_L01_004E9298_004EBDA8
+#undef hero_slot_holds_hacker_item_004EBDA8
+#define hero_slot_holds_hacker_item_004EBDA8 func_L01_004E92C0_004EBDA8
 #undef hero_restore_character_004ED3F8
 #define hero_restore_character_004ED3F8 func_L01_004ED658_004ED3F8
 #undef hero_adjust_knockback_004ED8A8

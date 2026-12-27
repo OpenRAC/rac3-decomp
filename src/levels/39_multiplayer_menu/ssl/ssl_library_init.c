@@ -10,8 +10,7 @@ s32 ssl_register_x509_methods();
 s32 crypto_set_random_method(s32);
 void *crypto_random_default(s32);
 
-/* ssl_library_init: Register algorithms, certificate methods and random services for the SSL
- * library. Return 1. */
+/* Register algorithms, certificate methods and random services for the SSL library. Return 1. */
 s32 ssl_library_init(void) {
     ssl_clear_algorithm_flags();
     ssl_register_algorithms();

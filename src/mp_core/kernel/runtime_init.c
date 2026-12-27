@@ -4,14 +4,31 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start runtime_init_semaphores */
-typedef struct { s32 pad0; s32 heapMax; s32 heapInitial; s32 heapWaiters; s32 heapAttributes; void *heapOption; s32 reserved18; s32 reserved1C; s32 secondCount; s32 secondMax; s32 secondInitial; s32 secondWaiters; s32 secondAttributes; void *secondOption; } RuntimeSemaphoreParams;
+typedef struct {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ s32 heapMax;
+    /* 0x08 */ s32 heapInitial;
+    /* 0x0C */ s32 heapWaiters;
+    /* 0x10 */ s32 heapAttributes;
+    /* 0x14 */ void *heapOption;
+    /* 0x18 */ s32 reserved18;
+    /* 0x1C */ s32 reserved1C;
+    /* 0x20 */ s32 secondCount;
+    /* 0x24 */ s32 secondMax;
+    /* 0x28 */ s32 secondInitial;
+    /* 0x2C */ s32 secondWaiters;
+    /* 0x30 */ s32 secondAttributes;
+    /* 0x34 */ void *secondOption;
+} RuntimeSemaphoreParams;
 extern s32 mp_heap_semaphore[];
 extern s32 mp_runtime_second_sema[];
 extern u8 mp_heap_lock_option[];
 extern u8 mp_second_lock_option[];
 extern s32 func_00126260(void *);
-/* runtime_init_semaphores: Create two initially available binary semaphores for the runtime.
- * The allocator takes the first one. */
+/*
+ * Create two initially available binary semaphores for the runtime. The allocator takes the first
+ * one.
+ */
 void runtime_init_semaphores(void) {
     RuntimeSemaphoreParams params;
     params.heapMax = 1;
@@ -28,8 +45,10 @@ void runtime_init_semaphores(void) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0012CE28);
 
 /* localdecomp:start runtime_copy_words */
-/* runtime_copy_words: Copy the whole words covered by bytes from source to destination.
- * Return zero. System initialization also uses this routine's address as a table marker. */
+/*
+ * Copy the whole words covered by bytes from source to destination. Return zero. System
+ * initialization also uses this routine's address as a table marker.
+ */
 s32 runtime_copy_words(u32 *destination, const u32 *source, u32 bytes) {
     u32 index;
 
@@ -41,8 +60,10 @@ s32 runtime_copy_words(u32 *destination, const u32 *source, u32 bytes) {
 /* localdecomp:end runtime_copy_words */
 
 /* localdecomp:start runtime_find_word */
-/* runtime_find_word: Search from cursor toward end for value. Return its address before end
- * or null. Used as the other system call table marker. */
+/*
+ * Search from cursor toward end for value. Return its address before end or null. Used as the
+ * other system call table marker.
+ */
 u32 *runtime_find_word(u32 *cursor, u32 *end, u32 value) {
     while (*cursor != value && cursor < end) {
         cursor++;
@@ -63,8 +84,10 @@ extern u32 func_0012CEA8(u32, u32, void *);
 extern u32 *runtime_find_word(u32 *, u32 *, u32);
 extern s32 runtime_copy_words(u32 *, const u32 *, u32);
 
-/* init_syscall_table: Locate the kernel system call table by matching the known offsets of
- * the search and copy functions. Save the common base for later use. */
+/*
+ * Locate the kernel system call table by matching the known offsets of the search and copy
+ * functions. Save the common base for later use.
+ */
 void init_syscall_table(void) {
     u32 searchEntry;
     u32 copyEntry;
@@ -99,8 +122,10 @@ extern void osd_init_compatibility(void);
 extern int timer_init(int);
 extern s32 timer_enable(void);
 extern void iop_reset_events_init(void);
-/* init_system: Initialize runtime locks, the system call table, timer and worker thread.
- * Install console and execution support and clear the IOP event tables. */
+/*
+ * Initialize runtime locks, the system call table, timer and worker thread. Install console and
+ * execution support and clear the IOP event tables.
+ */
 void init_system(void) {
     runtime_init_semaphores();
     init_syscall_table();

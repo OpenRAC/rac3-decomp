@@ -1,131 +1,112 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_network.h"
+#include "structs/hero.h"
+#include "structs/network_types.h"
 
-/* NTSC-U counterpart of func_L39_0068C210. */
 /* localdecomp:start func_L39_00689760 */
-typedef struct {
-    /* 0x000 */ u8 pad0[0x280];
-    /* 0x280 */ u8 unk280;
-    /* 0x284 */ s32 unk284;
-} MpConnectMenuManager;
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x50];
-    /* 0x50 */ u8 *unk50;
-} MpConnectLobbyServices;
-
-typedef struct {
-    /* 0x000 */ u8 pad0[0x180];
-    /* 0x180 */ u8 unk180;
-    /* 0x181 */ u8 unk181;
-    /* 0x182 */ char unk182[0x142];
-    /* 0x2C4 */ s32 unk2C4;
-    /* 0x2C8 */ u8 pad2C8[0x1C];
-    /* 0x2E4 */ u8 unk2E4;
-} MpConnectNetworkState;
-
-typedef struct {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u8 pad2[0x13];
-    /* 0x15 */ char unk15[0x3B];
-} MpDnasReportRequest;
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x290];
-    /* 0x290 */ s32 unk290;
+    /* 0x290 */ s32 unk_290;
     /* 0x294 */ u8 pad294[0x24];
-    /* 0x2B8 */ u8 unk2B8;
-    /* 0x2B9 */ u8 unk2B9;
-    /* 0x2BA */ u8 unk2BA;
-    /* 0x2BB */ u8 unk2BB;
-    /* 0x2BC */ u8 unk2BC[0x30];
-    /* 0x2EC */ s32 unk2EC;
-    /* 0x2F0 */ s32 unk2F0;
-    /* 0x2F4 */ u8 unk2F4[0x44];
-    /* 0x338 */ s32 unk338;
+    /* 0x2B8 */ u8 unk_2B8;
+    /* 0x2B9 */ u8 unk_2B9;
+    /* 0x2BA */ u8 choice;
+    /* 0x2BB */ u8 unk_2BB;
+    /* 0x2BC */ u8 unk_2BC[0x30];
+    /* 0x2EC */ s32 unk_2EC;
+    /* 0x2F0 */ s32 unk_2F0;
+    /* 0x2F4 */ u8 unk_2F4[0x44];
+    /* 0x338 */ s32 timer;
 } MpProfilesScreen;
 
-extern MpConnectLobbyServices *mp_lobby_context_us;
-extern MpConnectMenuManager *D_001DC204_sda;
+extern struct MpLobbyContext *mp_lobby_context_us;
+extern struct MpMenuManager *D_001DC204_sda;
 extern u16 D_L39_00247C78 __attribute__((section(".data")));
 extern char D_L39_00247C70[];
-extern MpConnectNetworkState mp_network_state_us;
+extern struct MpNetworkState mp_network_state_us;
 
-extern s32 func_0037DF98(s32);
-extern void mp_menu_status_line_set(MpProfilesScreen *, s32);
-extern void func_00195500(void);
-extern void func_001206F4(char *, char *);
+extern s32 text_get_us(s32);
+extern void mp_menu_status_line_set_us(MpProfilesScreen *, s32);
+extern void mp_net_pump_us(void);
+extern void mp_strcpy_us(char *, char *);
 extern s32 mp_session_open_session_us(u8 *, s32, char *, s32);
 extern void mp_name_field_init(MpDnasReportRequest *);
-extern s32 func_0017E480(MpDnasReportRequest *);
-extern s32 mp_menu_message_box(MpConnectMenuManager *, s32, s32, s32, f32, s32);
-extern s32 mp_lobby_stop_us(MpConnectLobbyServices *);
-extern s32 func_001986B8(void);
-extern void func_001375B0(void *, void *, s32);
-extern s32 mp_net_timer_start(void);
+extern s32 medius_send_dnas_signature_report_us(MpDnasReportRequest *);
+extern s32 mp_menu_message_box(struct Hero *, s32, s32, s32, f32, s32);
+extern s32 mp_lobby_stop_us(struct MpLobbyContext *);
+extern s32 net_stop_session_us(void);
+extern void ez_net_ctl_get_status_us(void *, void *, s32);
+extern s32 mp_net_timer_start_us(void);
 
-s32 func_L39_00689760(MpProfilesScreen *this) {
+/* Connects to the server with the chosen profile. Shows a message and stops the network if that
+   fails. */
+s32 mp_profiles_connect_us(MpProfilesScreen *this) {
     MpDnasReportRequest msg;
     s32 ret;
     s32 choice;
     s32 choice2;
-    MpConnectMenuManager *g;
-    MpConnectMenuManager *g2;
+    struct MpMenuManager *g;
+    struct MpMenuManager *g2;
     s32 text;
 
 retry:
-    mp_menu_status_line_set(this, func_0037DF98(0xF6A));
-    func_00195500();
-    func_00195500();
-    ret = mp_lobby_context_us->unk50[0x9D];
+    mp_menu_status_line_set_us(this, text_get_us(0xF6A));
+    mp_net_pump_us();
+    mp_net_pump_us();
+    ret = mp_lobby_context_us->connection->unk_9D;
     if (ret == 0) {
-        this->unk338++;
-        ret = mp_session_open_session_us(mp_lobby_context_us->unk50, mp_network_state_us.unk180, mp_network_state_us.unk182, mp_network_state_us.unk2C4);
-        this->unk338--;
+        this->timer++;
+        ret = mp_session_open_session_us((u8 *)mp_lobby_context_us->connection, mp_network_state_us.online, mp_network_state_us.unk_182, mp_network_state_us.port);
+        this->timer--;
     }
     if (ret != 0) {
-        this->unk338++;
-        mp_menu_status_line_set(this, func_0037DF98(0xF6B));
-        msg.unk0 = D_L39_00247C78;
-        func_001206F4(msg.unk15, (char *)mp_lobby_context_us->unk50);
+        this->timer++;
+        mp_menu_status_line_set_us(this, text_get_us(0xF6B));
+        msg.unk_00 = D_L39_00247C78;
+        mp_strcpy_us(msg.unk_15, (u8 *)mp_lobby_context_us->connection);
         mp_name_field_init(&msg);
-        func_0017E480(&msg);
-        this->unk338--;
+        medius_send_dnas_signature_report_us(&msg);
+        this->timer--;
     } else {
-        mp_menu_status_line_set(this, func_0037DF98(0xF6C));
+        mp_menu_status_line_set_us(this, text_get_us(0xF6C));
         g = D_001DC204_sda;
-        choice = mp_menu_message_box(g, func_0037DF98(0x130E), (s32)D_L39_00247C70, 3, 0.6f, 0);
+        choice = mp_menu_message_box(g, text_get_us(0x130E), (s32)D_L39_00247C70, 3, 0.6f, 0);
         if (choice == 1) {
             goto retry;
         }
         if (choice == 2) {
             g2 = D_001DC204_sda;
-            text = func_0037DF98(0xF5F);
-            choice2 = mp_menu_message_box(g2, text, func_0037DF98(0x1031), 3, 0.6f, 0);
+            text = text_get_us(0xF5F);
+            choice2 = mp_menu_message_box(g2, text, text_get_us(0x1031), 3, 0.6f, 0);
             if (choice2 == 1) {
-                this->unk338++;
-                if (mp_network_state_us.unk2E4 != 0) {
+                this->timer++;
+                if (mp_network_state_us.active != 0) {
                     mp_lobby_stop_us(mp_lobby_context_us);
                 }
-                func_001986B8();
-                D_001DC204_sda->unk280 = choice2;
-                func_001375B0(this->unk2BC, this->unk2F4, 0x40);
-                if (this->unk2EC == 5) {
-                    D_001DC204_sda->unk284 = 0x18;
+                net_stop_session_us();
+                D_001DC204_sda->idle_disabled = choice2;
+                ez_net_ctl_get_status_us(this->unk_2BC, this->unk_2F4, 0x40);
+                if (this->unk_2EC == 5) {
+                    D_001DC204_sda->goto_id = 0x18;
                     return 0;
                 }
-                this->unk2BA = choice2;
-                mp_net_timer_start();
-                D_001DC204_sda->unk280 = 0;
-                this->unk338--;
+                this->choice = choice2;
+                mp_net_timer_start_us();
+                D_001DC204_sda->idle_disabled = 0;
+                this->timer--;
             } else if (choice2 == choice) {
                 goto retry;
             }
         }
     }
-    this->unk2B8 = ret;
+    this->unk_2B8 = ret;
     return ret;
 }
 /* localdecomp:end func_L39_00689760 */

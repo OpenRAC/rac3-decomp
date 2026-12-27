@@ -1,17 +1,14 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
-#include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/charset_setup.h"
 
 /* localdecomp:start func_L39_00595020 */
 /*
- * charset_setup: Prepares the game's text code page tables before a conversion. The table
- * `mp_keyboard_code_table` starts with a pair of marker bytes: if the first is 0xFF the second is set to
- * 0xFE and the table is treated as big-endian (`charset_table_byte_swapped` = 0), otherwise if the second is 0xFF
- * the first is set to 0xFE and it is little-endian (`charset_table_byte_swapped` = 1). `charset_table_loaded` is set to 1
- * (table loaded), `charset_table_entries` points at the entries after the marker and `charset_table_entry_count` gets the
- * entry count from `font_glyph_count`.
+ * The table `mp_keyboard_code_table` starts with a pair of marker bytes: if the first is 0xFF the
+ * second is set to 0xFE and the table is treated as big-endian (`charset_table_byte_swapped` = 0),
+ * otherwise if the second is 0xFF the first is set to 0xFE and it is little-endian
+ * (`charset_table_byte_swapped` = 1).
  */
 extern u8 mp_keyboard_code_table[];
 extern u8 charset_table_loaded;
@@ -20,6 +17,12 @@ extern u8 *charset_table_entries;
 extern s32 charset_table_entry_count;
 extern s32 font_glyph_count(void);
 
+/*
+ * Prepares the game's text code page tables before a conversion. `charset_table_loaded` is set to
+ * 1 (table loaded), `charset_table_entries` points at the entries after the marker and
+ * `charset_table_entry_count` gets the entry count from `font_glyph_count`. Finds the byte order
+ * of the character table from its first two bytes and sets the table up.
+ */
 void charset_setup(void) {
     if (mp_keyboard_code_table[0] == 0xFF) {
         mp_keyboard_code_table[1] = 0xFE;
@@ -37,9 +40,9 @@ void charset_setup(void) {
 
 /* localdecomp:start func_L39_00595098 */
 /*
- * ucs2_to_utf8_char: Writes the UTF-8 bytes (1 to 6, then a 0 terminator) for the character
- * whose 16-bit big-endian code is at src (two bytes) into dst. The longer 4, 5 and 6 byte forms
- * are included, though a 16-bit code only ever needs up to 3.
+ * Writes the UTF-8 bytes (1 to 6, then a 0 terminator) for the character whose 16-bit big-endian
+ * code is at src (two bytes) into dst. The longer 4, 5 and 6 byte forms are included, though a
+ * 16-bit code only ever needs up to 3.
  */
 void ucs2_to_utf8_char(u8 *src, u8 *dst) {
     u32 c = ((src[0] << 8) | src[1]) & 0xFFFF;

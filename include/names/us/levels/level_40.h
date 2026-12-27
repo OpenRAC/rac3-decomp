@@ -84,6 +84,7 @@
 #define orb_direction_owner_us D_L40_002497C0
 #define glow_flare_directions_us D_L40_002497D0
 #define squad_bot_claimed_uids_us D_L40_002498D0
+#define node_capture_counts D_L40_002499C0
 #define pickup_break_sound_frame_us D_L40_002499C8
 #define shock_bolt_light_slots_us D_L40_00249B40
 #define camera_position_l40_us D_L40_0024A0C0
@@ -102,6 +103,7 @@
 #define hero_weapon_bits_spare_handle_l40_us D_L40_003AA181
 #define scramble_table_us D_L40_003BFF60
 #define scramble_spare_key_us D_L40_003BFF61
+#define swing_anchor_update_mp_us func_U_L40_00413158
 #define shock_bolt_spawn_us func_U_L40_0042C490
 
 #endif

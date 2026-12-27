@@ -3,10 +3,10 @@
 #include "names/levels/data_27.h"
 #include "names/levels/level_27.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L27_003F3290 */
-typedef struct { int key; int level; } ItemLevelEntry;
-extern ItemLevelEntry item_level_table[];
+extern struct ItemLevelTable item_level_table[];
 __asm__(".extern D_L27_002D3E40, 16");
 extern unsigned char level_visited[8];
 extern unsigned char tyhrranosis_boss_defeated_flag[];

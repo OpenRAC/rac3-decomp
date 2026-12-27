@@ -8,7 +8,7 @@ extern void quat_rotate_vec(void *, void *, void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D830 */
-/* the boot_elf twin func_0038DC10's VU0 block, with the pointers as operands (`front_mat3_from_quat` with
+/* the boot_elf twin `mat4_from_quat_frontbin`'s VU0 block, with the pointers as operands (`front_mat3_from_quat` with
    the fourth row stored from vf0) */
 void mat4_from_quat_frontbin(void *in, void *out) {
     __asm__ __volatile__(

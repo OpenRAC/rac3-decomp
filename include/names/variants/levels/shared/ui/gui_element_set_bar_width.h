@@ -4,5 +4,7 @@
 
 #undef gui_element_set_bar_width_004784C0
 #define gui_element_set_bar_width_004784C0 func_L01_004783E0_004784C0
+#undef quick_select_ring_shown_set
+#define quick_select_ring_shown_set func_L01_004CB540_00478608
 
 #endif

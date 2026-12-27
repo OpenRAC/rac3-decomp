@@ -6,12 +6,6 @@
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B3750.c's earlier functions */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void card_message_draw(void);
 
 /* localdecomp:start func_003B39E0 */

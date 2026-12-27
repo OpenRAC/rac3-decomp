@@ -1,5 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
 
 typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
@@ -14,7 +16,10 @@ typedef struct {
     s32 (*getRowPosition)(CitySelectWidget *, f32 *, f32 *);
     s32 (*getRowSize)(CitySelectWidget *, f32 *, f32 *);
 } CitySelectWidgetMethods;
-struct CitySelectWidget { u8 pad[0x60]; CitySelectWidgetMethods *methods; };
+struct CitySelectWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ CitySelectWidgetMethods *methods;
+};
 typedef struct {
     u8 pad[0x110];
     CitySelectWidget *items[0x60];
@@ -26,7 +31,7 @@ typedef struct {
     s32 mode;
 } CitySelectScreen;
 __asm__(".extern D_L39_00247914, 16");
-extern u8 *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 __asm__(".extern D_L39_00249874, 16");
 extern f32 mp_city_select_row_width;
 void mp_city_select_filter(CitySelectScreen *);
@@ -36,9 +41,10 @@ void level_sound_play_now(s32, s32, s32);
 void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-/* mp_city_select_input: (screen, event) Refresh the list, draw scroll arrows and return the
- * chosen city id through the screen. Back dismisses without a selection. Return 1 for a handled
- * event, 0 otherwise. */
+/*
+ * Refresh the list, draw scroll arrows and return the chosen city id through the screen. Back
+ * dismisses without a selection. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_city_select_input(CitySelectScreen *screen, s32 event) {
     f32 x, y, width, height;
     s32 current;
@@ -63,8 +69,8 @@ s32 mp_city_select_input(CitySelectScreen *screen, s32 event) {
             choice = list->methods->getSelection(list);
             if (choice >= 0) {
                 cityId = screen->cityIds[choice];
-                if (screen->mode == 0 || screen->mode == 3 || screen->mode == 2) *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
-                else *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
+                if (screen->mode == 0 || screen->mode == 3 || screen->mode == 2) mp_menu_manager->goto_id = 0x2C;
+                else mp_menu_manager->goto_id = 0x2C;
                 screen->result = cityId;
                 level_sound_play_now(4, 0, 0);
             }
@@ -72,7 +78,7 @@ s32 mp_city_select_input(CitySelectScreen *screen, s32 event) {
         }
     } else if (event == 5) {
         level_sound_play_now(0x17, 0, 0);
-        *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
+        mp_menu_manager->goto_id = 0x2C;
         return 1;
     } else {
         current = screen->focus;

@@ -1,34 +1,39 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_00337E10 (src/levels/shared/L01_003326A8.c): 6 -> 7; 14 -> 17 */
-extern u8 hero_us[];
+/*
+ * NTSC-U version of `wrench_update_animation`. Constants changed from PAL to NTSC-U: 6 -> 7; 14 ->
+ * 17.
+ */
+extern struct Hero hero_us;
 
 /* localdecomp:start func_L01_003377B8 */
 /* The wrench object's animation: sequence 11 while the hero is in state 0x37, else from
    sequences 11, 19 and 18 back to 1. Both blends go through one helper that skips the call
    when the moby already plays the sequence; the current sequence comes from an int accessor
    narrowed to a byte, which is what leaves retail's `andi` and its copy of the raw value. */
-extern u8 hero_us[];
-extern void func_003C3A10(u8 *, s32, s32, s32);
+extern void moby_anim_blend_us(struct Moby *, s32, s32, s32);
 
-static inline s32 seq_00337E10(u8 *moby)
+static inline s32 seq_00337E10(struct Moby *moby)
 {
-    return moby[0x43];
+    return moby->cur_seq;
 }
 
-static inline void blend_00337E10(u8 *moby, s32 seq, s32 start, s32 frames)
+static inline void blend_00337E10(struct Moby *moby, s32 seq, s32 start, s32 frames)
 {
-    if (moby[0x43] != seq) {
-        func_003C3A10(moby, seq, start, frames);
+    if (moby->cur_seq != seq) {
+        moby_anim_blend_us(moby, seq, start, frames);
     }
 }
 
 /* Picks the wrench object's animation: sequence 11 while the hero is in state 0x37, otherwise
  * returns it to sequence 1 once it is playing 11, 19 or 18. */
-void wrench_update_animation_us(u8 *moby)
+void wrench_update_animation_us(struct Moby *moby)
 {
-    if (*(s32 *)(hero_us + 0x25C4) == 0x37) {
+    if (hero_us.state == 0x37) {
         blend_00337E10(moby, 11, 0, 7);
     } else {
         u8 seq = seq_00337E10(moby);

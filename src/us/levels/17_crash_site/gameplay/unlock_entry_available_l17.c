@@ -1,12 +1,11 @@
 #include "common.h"
 #include "names/us/levels/level_17.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_ui.h"
 
-/* NTSC-U counterpart of func_L17_003F53F8 (src/levels/17_crash_site/L17_003F53F8.c) */
 /* localdecomp:start func_L17_003F2EB8 */
-typedef struct { int key; int off; } UnlockFlagRow;
 extern int challenge_mode_active(int, int);
-extern UnlockFlagRow unlock_flag_rows_l17_us[];
+extern struct UnlockFlagRows unlock_flag_rows_l17_us[];
 extern unsigned char tyhrranosis_boss_defeated_flag_us[];
 extern unsigned char level_visited_us[] __attribute__((section(".sdata")));
 
@@ -18,9 +17,9 @@ int unlock_entry_available_l17_us(int a, int b) {
 
     if (challenge_mode_active(a, b) != 0) return 1;
     if (a == 0x67) return tyhrranosis_boss_defeated_flag_us[0] != 0;
-    for (i = 0; unlock_flag_rows_l17_us[i].key != 0; i++) {
-        if (a == unlock_flag_rows_l17_us[i].key) {
-            if (unlock_flag_rows_l17_us[i].off == b || level_visited_us[unlock_flag_rows_l17_us[i].off] != 0) return 1;
+    for (i = 0; unlock_flag_rows_l17_us[i].id != 0; i++) {
+        if (a == unlock_flag_rows_l17_us[i].id) {
+            if (unlock_flag_rows_l17_us[i].flag_index == b || level_visited_us[unlock_flag_rows_l17_us[i].flag_index] != 0) return 1;
             return 0;
         }
     }

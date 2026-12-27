@@ -1,10 +1,17 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_07.h"
-#include "names/levels/shared.h"
 
 /* localdecomp:start func_L07_0049CC70 */
-typedef struct { s32 exists; s32 f4,f8; u32 *data; u32 kind; u8 active; u8 pad[3]; } UnlockEntryForced;
+typedef struct {
+    /* 0x00 */ s32 exists;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u32 *data;
+    /* 0x10 */ u32 kind;
+    /* 0x14 */ u8 active;
+    /* 0x15 */ u8 pad[3];
+} UnlockEntryForced;
 extern UnlockEntryForced unlock_entries_forced_annihilation[];
 extern u32 popup_seen_bits[];
 extern s32 unlock_override_annihilation;

@@ -17,7 +17,7 @@ struct Obj {
     u8 pad0[8];
     ObjVtbl *vt;
     u8 padC[0x3E];
-    s16 field_4A;
+    s16 unk_4A;
 };
 
 extern s32 gui_manager_l01[];
@@ -27,8 +27,10 @@ extern void *gui_manager_current_page(void *);
 extern Obj *gui_page_find_element(void *, s32);
 extern void image_widget_set_image(Obj *, s32);
 
-/* Sets a sprite element's sprite and then its halfword at +0x4A. Returns 1 for a sprite element
-   (type `gui_sprite_type_id_l01`), else 0. */
+/*
+ * Sets a sprite element's sprite and then its halfword. Returns 1 for a sprite element (type
+ * `gui_sprite_type_id_l01`), else 0.
+ */
 s32 gui_sprite_set_image_and_param(s32 element_id, s32 sprite, s32 value) {
     s32 *manager;
     void *ready_manager;
@@ -43,7 +45,7 @@ s32 gui_sprite_set_image_and_param(s32 element_id, s32 sprite, s32 value) {
     if (element != 0) {
         image_widget_set_image(element, sprite);
         result = 1;
-        element->field_4A = value;
+        element->unk_4A = value;
     }
     return result;
 }

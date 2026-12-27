@@ -10,8 +10,7 @@ extern char *(*crypto_malloc_callback)(void) __attribute__((section(".data")));
 extern char *(*crypto_realloc_callback[4])(void);
 extern void (*crypto_free_callback)(void) __attribute__((section(".data")));
 
-/* CRYPTO_set_mem_functions: Install the allocation, resize and release callbacks together only
- * when all three are present. */
+/* Install the allocation, resize and release callbacks together only when all three are present. */
 void CRYPTO_set_mem_functions(char *(*allocate)(void), char *(*resize)(void), void (*release)(void)) {
     if (allocate == 0 || resize == 0 || release == 0) {
         return;
@@ -27,20 +26,17 @@ void CRYPTO_set_mem_functions(char *(*allocate)(void), char *(*resize)(void), vo
 LINKER_REMNANT("asm/levels", func_L39_004BEEC8);
 
 /* localdecomp:start func_L39_004BEED8 */
-extern char *(*crypto_malloc_callback)(void) __attribute__((section(".data")));
 
 /* from rac2-decomp's func_00120420 */
-/* CRYPTO_malloc: Return the buffer supplied by the installed allocation callback for the
- * caller's size. */
+/* Return the buffer supplied by the installed allocation callback for the caller's size. */
 char *CRYPTO_malloc(void) {
     return crypto_malloc_callback();
 }
 /* localdecomp:end func_L39_004BEED8 */
 
 /* localdecomp:start func_L39_004BEF00 */
-extern char *(*crypto_realloc_callback[4])(void);
 /* from rac2-decomp's func_00120420 */
-/* crypto_realloc: Forward a buffer resize to the active memory hook. Return its pointer or null. */
+/* Forward a buffer resize to the active memory hook. Return its pointer or null. */
 char *crypto_realloc(void) {
     return crypto_realloc_callback[0]();
 }
@@ -48,9 +44,8 @@ char *crypto_realloc(void) {
 
 /* localdecomp:start func_L39_004BEF28 */
 /* OpenSSL 0.9.4's CRYPTO_free (mem.c: free_func 004648AC, declared as `CRYPTO_set_mem_functions` declares it) */
-extern void (*crypto_free_callback)(void) __attribute__((section(".data")));
 
-/* CRYPTO_free: Pass ptr to the active memory release callback. */
+/* Pass ptr to the active memory release callback. */
 void CRYPTO_free(void *ptr) {
     ((void (*)(void *))crypto_free_callback)(ptr);
 }

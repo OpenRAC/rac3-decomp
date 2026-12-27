@@ -1,36 +1,21 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_20.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L20_003E84B0 (src/levels/20_final_boss/L20_003E7988.c) */
 #include "vu0.h"
-extern f32 func_00388800(f32 *, f32 *);
+extern f32 vec_distance_xy_us(f32 *, f32 *);
 #include "vu0.h"
+#include "structs/render_types.h"
 extern u8 D_L20_001E2E00_003E6638[];
-extern f32 func_0037E250(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_0037E2A8(void);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003888F0(void *, void *, void *);
+extern f32 rand_range_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
+extern f32 rand_angle_us(void);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec4_transform_us(void *, void *, void *);
 
 /* localdecomp:start func_L20_003E6638 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003E84B0;
-typedef struct {
-    u8 pad0[0x8];
-    s32 i8;                 /* 0x08 */
-    u8 padC[0x22 - 0xC];
-    s16 count;              /* 0x22 */
-    s32 color;              /* 0x24 */
-    u8 idx[4];              /* 0x28 */
-    u8 pad2C[4];
-    struct {
-        V4_003E84B0 pos[32];    /* +0x000 */
-        V4_003E84B0 vel[32];    /* +0x200 */
-        V4_003E84B0 g[8][4];    /* +0x400 */
-        V4_003E84B0 rot;        /* +0x600 */
-    } set[2];               /* 0x30, 0x640 */
-} S_003E84B0;
 
 extern s32 D_L20_001DF240_003E6638;
 __asm__(".extern D_L20_001DF240_003E6638, 4");
@@ -50,29 +35,23 @@ extern s32 D_L20_001DF224_003E6638;
 __asm__(".extern D_L20_001DF224_003E6638, 4");
 extern s32 D_L20_001DF228_003E6638;
 __asm__(".extern D_L20_001DF228_003E6638, 4");
-extern u8 D_L20_001E2E00_003E6638[];
-extern s32 func_0037E208(s32, s32);
-extern f32 func_0037E250(f32, f32);
+extern s32 rand_int_us(s32, s32);
 extern void vec_random_direction_length(void *, f32, f32);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00388800(f32 *, f32 *);
-extern f32 rand_range_signed(f32, f32);
-extern f32 func_0037E2A8(void);
-extern void func_00388BF0(void *, void *);
-extern void func_003888F0(void *, void *, void *);
-extern s32 func_0037E1D8(s32);
-extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern void matrix_from_angles_us(void *, void *);
+extern s32 rand_below_us(s32);
+extern s32 particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-static __inline__ void vcopy_003E84B0(V4_003E84B0 *d, V4_003E84B0 *s)
+/* Copies one quadword vector. */
+static __inline__ void vcopy_003E84B0(vu0_v4 *d, vu0_v4 *s)
 {
     *(vu0_q *)d = *(vu0_q *)s;
 }
 
-/* the two-set version of func_L11_003AF6B8 */
-void green_orb_lightning_build(u8 *p) {
-    V4_003E84B0 a[32];
-    V4_003E84B0 b[32];
-    S_003E84B0 *s;
+/* the two-set version of `obani_trooper_shot_build_arc` */
+void green_orb_lightning_build_us(struct Moby *p) {
+    vu0_v4 a[32];
+    vu0_v4 b[32];
+    GreenOrbLightningBuildView *s;
     s32 r;
     s32 n1;
     s32 n2;
@@ -90,14 +69,14 @@ void green_orb_lightning_build(u8 *p) {
     s32 pt1;
     s32 br1;
 
-    s = *(S_003E84B0 **)(p + 0x68);
+    s = p->pvar;
     n1 = D_L20_001DF240_003E6638;
     n2 = green_orb_bolt_life_max_us;
-    *(f32 *)(p + 0x1C) = 1.0f;
-    r = func_0037E208(n1, n2);
-    s->i8 = (s16)r;
+    p->position.w = 1.0f;
+    r = rand_int_us(n1, n2);
+    s->life = (s16)r;
     s->count = r;
-    h = func_0037E250(4.0f, 5.0f);
+    h = rand_range_us(4.0f, 5.0f);
     for (i = 0; i < 32; i++) {
         f = (f32)i / 31.0f;
         f = (0.5f - f) * h;
@@ -112,7 +91,7 @@ void green_orb_lightning_build(u8 *p) {
         a[i].y += f;
     }
     for (j0 = 0; j0 < 32; j0++) {
-        V4_003E84B0 t;
+        vu0_v4 t;
 
         if (j0 == 0 || j0 == 31) {
             vcopy_003E84B0(&s->set[0].pos[j0], &a[j0]);
@@ -120,14 +99,14 @@ void green_orb_lightning_build(u8 *p) {
         } else {
             vec_add_ab(&t, &a[j0 - 1], &a[j0]);
             vec_add_ab(&t, &t, &a[j0 + 1]);
-            func_003886E8(&s->set[0].pos[j0], &t, 0.333f);
+            vec_scale_us(&s->set[0].pos[j0], &t, 0.333f);
             vec_add_ba(&t, &b[j0 - 1], &b[j0]);
             vec_add_ba(&t, &t, &b[j0 + 1]);
-            func_003886E8(&s->set[0].vel[j0], &t, 0.333f);
+            vec_scale_us(&s->set[0].vel[j0], &t, 0.333f);
         }
     }
     for (j1 = 0; j1 < 32; j1++) {
-        V4_003E84B0 t;
+        vu0_v4 t;
 
         if (j1 == 0 || j1 == 31) {
             vcopy_003E84B0(&s->set[1].pos[j1], &a[j1]);
@@ -135,23 +114,23 @@ void green_orb_lightning_build(u8 *p) {
         } else {
             vec_add_ab(&t, &a[j1 - 1], &a[j1]);
             vec_add_ab(&t, &t, &a[j1 + 1]);
-            func_003886E8(&s->set[1].pos[j1], &t, 0.333f);
+            vec_scale_us(&s->set[1].pos[j1], &t, 0.333f);
             vec_add_ba(&t, &b[j1 - 1], &b[j1]);
             vec_add_ba(&t, &t, &b[j1 + 1]);
-            func_003886E8(&s->set[1].vel[j1], &t, 0.333f);
+            vec_scale_us(&s->set[1].vel[j1], &t, 0.333f);
         }
     }
     {
         /* scratch vectors of the grids and of set 0's bolt (C++ block scope: freed for set 1's) */
-        V4_003E84B0 t;
-        V4_003E84B0 u;
+        vu0_v4 t;
+        vu0_v4 u;
 
         {
             for (col0 = 0; col0 < 4; col0++) {
                 s32 k;
 
                 vec_random_direction_length(&t, D_L20_001DF218_003E6638, D_L20_001DF218_003E6638);
-                k = (s32)func_0037E250((f32)col0 * 6.0f, (f32)(col0 + 1) * 6.0f) + 4;
+                k = (s32)rand_range_us((f32)col0 * 6.0f, (f32)(col0 + 1) * 6.0f) + 4;
                 s->idx[col0] = k;
                 vcopy_003E84B0(&s->set[0].g[0][col0], &s->set[0].pos[k]);
                 vcopy_003E84B0(&s->set[0].g[4][col0], &s->set[0].vel[k]);
@@ -166,7 +145,7 @@ void green_orb_lightning_build(u8 *p) {
                 s32 k;
 
                 vec_random_direction_length(&t, D_L20_001DF218_003E6638, D_L20_001DF218_003E6638);
-                k = (s32)func_0037E250((f32)col1 * 6.0f, (f32)(col1 + 1) * 6.0f) + 4;
+                k = (s32)rand_range_us((f32)col1 * 6.0f, (f32)(col1 + 1) * 6.0f) + 4;
                 s->idx[col1] = k;
                 vcopy_003E84B0(&s->set[1].g[0][col1], &s->set[1].pos[k]);
                 vcopy_003E84B0(&s->set[1].g[4][col1], &s->set[1].vel[k]);
@@ -178,67 +157,67 @@ void green_orb_lightning_build(u8 *p) {
                 }
             }
         }
-        if (func_00388800((f32 *)(p + 0x10), (f32 *)D_L20_001E2E00_003E6638) >= 4.0f) {
-            V4_003E84B0 m[4];
+        if (vec_distance_xy_us(&p->position.x, (f32 *)D_L20_001E2E00_003E6638) >= 4.0f) {
+            vu0_v4 m[4];
 
-            s->set[0].rot.z = *(f32 *)(p + 0xF8);
-            s->set[0].rot.y = *(f32 *)(p + 0xF4);
-            s->set[0].rot.y += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
-            s->set[0].rot.x = func_0037E2A8();
-            func_00388BF0(m, &s->set[0].rot);
-            m[3] = *(V4_003E84B0 *)(p + 0x10);
+            s->set[0].rot.z = p->rotation.z;
+            s->set[0].rot.y = p->rotation.y;
+            s->set[0].rot.y += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+            s->set[0].rot.x = rand_angle_us();
+            matrix_from_angles_us(m, &s->set[0].rot);
+            m[3] = *(vu0_v4 *)&p->position;
             for (pt0 = 0; pt0 < 32; pt0 += 8) {
                 s32 color;
 
-                func_003888F0(&t, &s->set[0].pos[pt0], m);
+                vec4_transform_us(&t, &s->set[0].pos[pt0], m);
                 vcopy_003E84B0(&u, &s->set[0].vel[pt0]);
                 u.w = D_L20_001DF230_003E6638;
-                color = func_0037E1D8(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;
-                particle_spawn_three_phase(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, pt0 >> 1, 15,
-                                  (func_0037E1D8(10) + 20), color);
+                color = rand_below_us(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;
+                particle_spawn_three_phase_us(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, pt0 >> 1, 15,
+                                  (rand_below_us(10) + 20), color);
             }
             for (br0 = 0; br0 < 2; br0++) {
                 s32 color;
 
-                func_003888F0(&t, &s->set[0].g[3][br0], m);
+                vec4_transform_us(&t, &s->set[0].g[3][br0], m);
                 vcopy_003E84B0(&u, &s->set[0].g[7][br0]);
                 u.w = D_L20_001DF230_003E6638;
-                color = func_0037E1D8(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;   /* unused: branches pass D_L20_001DF23C_003E6638 */
-                particle_spawn_three_phase(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, s->idx[br0] >> 1, 15,
-                                  (func_0037E1D8(10) + 20), D_L20_001DF23C_003E6638);
+                color = rand_below_us(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;   /* unused: branches pass D_L20_001DF23C_003E6638 */
+                particle_spawn_three_phase_us(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, s->idx[br0] >> 1, 15,
+                                  (rand_below_us(10) + 20), D_L20_001DF23C_003E6638);
             }
         }
     }
-    if (func_00388800((f32 *)(p + 0x10), (f32 *)D_L20_001E2E00_003E6638) >= 4.0f) {
-        V4_003E84B0 m[4];
-        V4_003E84B0 t;
-        V4_003E84B0 u;
+    if (vec_distance_xy_us(&p->position.x, (f32 *)D_L20_001E2E00_003E6638) >= 4.0f) {
+        vu0_v4 m[4];
+        vu0_v4 t;
+        vu0_v4 u;
 
-        s->set[1].rot.z = *(f32 *)(p + 0xF8);
-        s->set[1].rot.y = *(f32 *)(p + 0xF4);
-        s->set[1].rot.y += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
-        s->set[1].rot.x = func_0037E2A8();
-        func_00388BF0(m, &s->set[1].rot);
-        m[3] = *(V4_003E84B0 *)(p + 0x10);
+        s->set[1].rot.z = p->rotation.z;
+        s->set[1].rot.y = p->rotation.y;
+        s->set[1].rot.y += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+        s->set[1].rot.x = rand_angle_us();
+        matrix_from_angles_us(m, &s->set[1].rot);
+        m[3] = *(vu0_v4 *)&p->position;
         for (pt1 = 0; pt1 < 32; pt1 += 8) {
             s32 color;
 
-            func_003888F0(&t, &s->set[1].pos[pt1], m);
+            vec4_transform_us(&t, &s->set[1].pos[pt1], m);
             vcopy_003E84B0(&u, &s->set[1].vel[pt1]);
             u.w = D_L20_001DF230_003E6638;
-            color = func_0037E1D8(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;
-            particle_spawn_three_phase(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, pt1 >> 1, 15,
-                              (func_0037E1D8(10) + 20), color);
+            color = rand_below_us(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;
+            particle_spawn_three_phase_us(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, pt1 >> 1, 15,
+                              (rand_below_us(10) + 20), color);
         }
         for (br1 = 0; br1 < 2; br1++) {
             s32 color;
 
-            func_003888F0(&t, &s->set[1].g[3][br1], m);
+            vec4_transform_us(&t, &s->set[1].g[3][br1], m);
             vcopy_003E84B0(&u, &s->set[1].g[7][br1]);
             u.w = D_L20_001DF230_003E6638;
-            color = func_0037E1D8(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;   /* unused: branches pass D_L20_001DF23C_003E6638 */
-            particle_spawn_three_phase(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, s->idx[br1] >> 1, 15,
-                              (func_0037E1D8(10) + 20), D_L20_001DF23C_003E6638);
+            color = rand_below_us(2) ? green_orb_spark_texture_a_us : D_L20_001DF23C_003E6638;   /* unused: branches pass D_L20_001DF23C_003E6638 */
+            particle_spawn_three_phase_us(&t, &u, &u, D_L20_001DF224_003E6638, D_L20_001DF228_003E6638, s->idx[br1] >> 1, 15,
+                              (rand_below_us(10) + 20), D_L20_001DF23C_003E6638);
         }
     }
 }

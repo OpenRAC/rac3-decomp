@@ -6,16 +6,14 @@
 
 /* declarations of 3BEE98.c's earlier functions */
 extern void screen_mobys_remove();
-extern void func_003BDF40();
+extern void level_load_words_reset();
 
 /* localdecomp:start func_003BF030 */
-extern void func_003BDF40();
-extern void screen_mobys_remove();
  
-/* Leaves a front-end screen: resets the state cleared by func_003BDF40 and removes the scene's
+/* Leaves a front-end screen: resets the state cleared by `level_load_words_reset` and removes the scene's
    mobys. */
 void front_screen_scene_leave(void) {
-    func_003BDF40();
+    level_load_words_reset();
     screen_mobys_remove();
 }
 /* localdecomp:end func_003BF030 */

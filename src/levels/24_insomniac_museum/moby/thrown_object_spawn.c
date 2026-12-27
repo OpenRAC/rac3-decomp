@@ -4,49 +4,60 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_24.h"
 #include "names/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L24_0034E250 */
-typedef int u128_t __attribute__((mode(TI)));
-extern u8 *moby_spawn(s32, s32);
-extern void moby_update_bounds(u8 *);
-extern s32 moby_set_class(u8 *, s32);
+extern struct Moby *moby_spawn(s32, s32);
+extern void moby_update_bounds(struct Moby *);
+extern s32 moby_set_class(struct Moby *, s32);
 extern u8 *hero_moby[];
 
 /* Spawns a thrown object for the owner with the given velocity, position, rotation, class,
    gravity and damage. Returns the moby, or 0 if none was free. */
-u8 *thrown_object_spawn(s32 owner, void *velocity, void *position, void *rotation, s32 moby_class, f32 gravity, f32 damage) {
-    u8 *moby = moby_spawn(0x15AF, 0x80);
-    u8 *pvars;
+struct Moby *thrown_object_spawn(s32 owner, void *velocity, void *position, void *rotation, s32 moby_class, f32 gravity, f32 damage) {
+    struct Moby *moby = moby_spawn(0x15AF, 0x80);
+    struct ThrownObjectVars *pvars;
 
     if (moby != 0) {
-        moby[0x30] = 0xFF;
-        *(s16 *)(moby + 0x32) = 0xFF;
-        moby[0x31] = 1;
-        moby[0x20] = 0;
-        pvars = *(u8 **)(moby + 0x68);
-        *(long *)(moby + 0x38) = *(long *)(hero_moby[0] + 0x38);
-        *(u128_t *)(moby + 0x10) = *(u128_t *)position;
-        *(u128_t *)(moby + 0xF0) = *(u128_t *)rotation;
-        *(u128_t *)pvars = *(u128_t *)velocity;
-        *(s32 *)(pvars + 0x10) = owner;
-        *(f32 *)(pvars + 0xC) = gravity;
-        *(f32 *)(pvars + 0x14) = damage;
-        *(f32 *)(pvars + 0x20) = 0.15f;
-        *(s32 *)(pvars + 0x2C) = 0x10001;
-        *(s32 *)(pvars + 0x24) = 0;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        moby->state = 0;
+        pvars = moby->pvar;
+        moby->light = ((struct Moby *)hero_moby[0])->light;
+        *(vu0_q *)&moby->position = *(vu0_q *)position;
+        *(vu0_q *)&moby->rotation = *(vu0_q *)rotation;
+        *(vu0_q *)&pvars->velocity = *(vu0_q *)velocity;
+        pvars->owner = owner;
+        pvars->velocity.w = gravity;
+        pvars->damage = damage;
+        pvars->unk_20 = 0.15f;
+        pvars->damage_type = 0x10001;
+        pvars->age = 0;
         moby_update_bounds(moby);
     }
     moby_set_class(moby, moby_class);
     moby_update_bounds(moby);
-    *(s32 *)(moby + 0x98) = 0;
+    moby->collision = 0;
     return moby;
 }
 /* localdecomp:end func_L24_0034E250 */
 
 /* localdecomp:start func_L24_0034E370 */
-typedef struct { s32 a, b; } HealthBarColors;
-typedef struct { u8 pad[0x19E0]; u8 *vehicle; u8 pad2[8]; f32 health; f32 max_health; } HeroVehicleHealth;
-extern HeroVehicleHealth hero;
+typedef struct {
+    /* 0x00 */ s32 a, b;
+} HealthBarColors;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x19E0];
+    /* 0x19E0 */ u8 *vehicle;
+    /* 0x19E4 */ u8 pad2[8];
+    /* 0x19EC */ f32 health;
+    /* 0x19F0 */ f32 max_health;
+} HeroVehicleHealth;
+extern struct Hero hero;
 __asm__(".extern D_L24_001DD4E8, 4");
 __asm__(".extern D_L24_001DD4EC, 4");
 __asm__(".extern D_L24_001DD4F0, 4");
@@ -70,6 +81,12 @@ extern int view_fov_restore(void);
 extern s32 colour_lerp(s32, s32, f32);
 extern void draw_gradient_rect(s32, s32, s32, s32, s32, void *);
 
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x16C];
+    /* 0x16C */ f32 unk_16C;
+} ThrownObjectSpawnPvars;
+
+
 /* Scales a vertical screen measure by `screen_scale_y` and rounds it, adding the offset o when
    `gui_aspect_mode_museum` is 1 (probably the video mode). */
 static inline s32 sy_34E370(f32 value, f32 offset) {
@@ -80,7 +97,7 @@ static inline s32 sy_34E370(f32 value, f32 offset) {
    toward the real one. Removes itself and returns 0 when there is no vehicle, else returns 1. */
 s32 vehicle_health_bar_draw(void) {
     HeroVehicleHealth *ratchet = &hero;
-    u8 *pvars;
+    ThrownObjectSpawnPvars *pvars;
     f32 step;
     f32 fraction;
     s32 empty_color;
@@ -90,17 +107,17 @@ s32 vehicle_health_bar_draw(void) {
         hud_draw_callback_set(0, 0, 1);
         return 0;
     }
-    pvars = *(u8 **)(ratchet->vehicle + 0x68);
+    pvars = ((struct Moby *)ratchet->vehicle)->pvar;
     view_fov_save();
     view_fov_reset();
-    step = (ratchet->health - *(f32 *)(pvars + 0x16C)) * 0.2f;
+    step = (ratchet->health - pvars->unk_16C) * 0.2f;
     if (__builtin_fabsf(step) > 1.0f) {
         step = step / __builtin_fabsf(step);
     }
     empty_color = vehicle_health_bar_empty_color;
     full_color = vehicle_health_bar_full_color;
-    *(f32 *)(pvars + 0x16C) += step;
-    fraction = *(f32 *)(pvars + 0x16C) / ratchet->max_health;
+    pvars->unk_16C += step;
+    fraction = pvars->unk_16C / ratchet->max_health;
     {
     HealthBarColors col;
     HealthBarColors c0 = { empty_color, full_color };
@@ -125,13 +142,13 @@ s32 vehicle_health_bar_draw(void) {
 extern void landing_marker_draw(char *, char *, unsigned int *, float, int);
 /* Draw callback of the hover vehicle: draws the green landing marker while a landing point for
    its lobbed shot is known. */
-void vehicle_aim_marker_draw(char *moby)
+void vehicle_aim_marker_draw(struct Moby *moby)
 {
-    char *pvars = *(char **)(moby + 0x68);
+    struct VehicleAimMarkerVars *pvars = moby->pvar;
     unsigned int color;
-    if (((unsigned char *)pvars)[0x1A4] != 0) {
+    if (pvars->unk_1A4 != 0) {
         color = 0x80008000;
-        landing_marker_draw(pvars + 0x170, pvars + 0x180, &color, 1.0f, 1);
+        landing_marker_draw(pvars->position, pvars->direction, &color, 1.0f, 1);
     }
 }
 /* localdecomp:end func_L24_0034E6B0 */

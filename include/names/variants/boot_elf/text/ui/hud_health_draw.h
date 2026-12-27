@@ -2,10 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_HEALTH_DRAW_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_HEALTH_DRAW_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef overlay_dialog_003E17D0
-#define overlay_dialog_003E17D0 D_00306D00_003E17D0
 #undef item_owned
 #define item_owned D_142CA0
 #undef hero_short
@@ -22,7 +18,5 @@
 #define gui_element_set_text_by_id func_003E8048_003E4940
 #undef libc_sprintf
 #define libc_sprintf func_11B2E8
-#undef libc_strlen
-#define libc_strlen func_11B868
 
 #endif

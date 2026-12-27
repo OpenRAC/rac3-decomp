@@ -16,5 +16,7 @@
 #define gui_element_set_alignment_front func_003EDB08_0051C970
 #undef gui_element_get_alignment_front
 #define gui_element_get_alignment_front func_003EDB40_0051C9D8
+#undef gui_handler_table_find_a
+#define gui_handler_table_find_a func_L01_00519D18_0051C7D0
 
 #endif

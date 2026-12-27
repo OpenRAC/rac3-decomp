@@ -1,14 +1,17 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_003C3A10. Uses the same transition as boot_elf's func_U_003C3CB0. */
+/*
+ * NTSC-U version of `moby_anim_blend` in src/frontbin/moby/moby_anim_cut.c: uses the same
+ * transition as boot_elf's func_U_003C3CB0.
+ */
 /* localdecomp:start func_U_003BE4F0 */
-typedef int u128_003BE4F0 __attribute__((mode(TI)));
 
 typedef struct {
     u8 pad[0x10];
     u8 n;
-    u8 f11;
+    u8 unk_11;
 } T_003BE4F0;
 
 typedef struct {
@@ -17,60 +20,63 @@ typedef struct {
 } MobyAnimClass;
 
 typedef struct {
-    u8 p0[0x24];
-    MobyAnimClass *f24;
-    u8 p28[0x18];
-    u8 f40;
-    u8 f41;
-    u8 f42;
-    u8 f43;
-    f32 f44;
-    f32 f48;
-    f32 f4C;
-    void *f50;
-    void *f54;
-    u8 p58[8];
-    u8 f60;
-    u8 p61[0xB];
-    u8 f6C;
-    u8 p6D[0x13];
-    u128_003BE4F0 f80;
-    u8 p90[0x19];
-    u8 fA9;
+    u8 unk_00[0x24];
+    MobyAnimClass *unk_24;
+    u8 unk_28[0x18];
+    u8 unk_40;
+    u8 unk_41;
+    u8 unk_42;
+    u8 unk_43;
+    f32 unk_44;
+    f32 unk_48;
+    f32 unk_4C;
+    void *unk_50;
+    void *unk_54;
+    u8 unk_58[8];
+    u8 unk_60;
+    u8 unk_61[0xB];
+    u8 unk_6C;
+    u8 unk_6D[0x13];
+    vu0_q unk_80;
+    u8 unk_90[0x19];
+    u8 unk_A9;
 } AnimBlendMobyFront;
 
-extern u128_003BE4F0 anim_pose_slot_data_us[];
+extern vu0_q anim_pose_slot_data_us[];
 extern void moby_anim_cut(void *, s32, s32);
 extern void moby_play_triggers_until(void *, s32, u16);
 extern s32 anim_pose_slot_claim(void *);
 extern void capture_moby_blend_pose(void *, s32);
 extern void moby_anim_keys(void *);
 
+/* Blends a moby from its current pose to a keyframe of a sequence over the given number of ticks
+   and resets its animation speed to 1. With no ticks it switches at once. If a blend is already
+   under way, the current pose is captured first and blended from. */
 void moby_anim_blend(AnimBlendMobyFront *p, s32 idx, s32 lim, s32 frames) {
     s32 r;
-    if (lim >= p->f24->e[idx]->n) lim = p->f24->e[idx]->n - 1;
+    if (lim >= p->unk_24->e[idx]->n) lim = p->unk_24->e[idx]->n - 1;
     if (frames <= 0) {
         moby_anim_cut(p, idx, lim);
         return;
     }
     if (lim >= 1 && lim <= 11) moby_play_triggers_until(p, idx, lim);
-    if (p->f44 > 0.025f || p->f50 != 0 || p->f54 != 0) {
+    if (p->unk_44 > 0.025f || p->unk_50 != 0 || p->unk_54 != 0) {
         r = anim_pose_slot_claim(p);
         if (r >= 0) {
             capture_moby_blend_pose(p, r | 0x300);
-            anim_pose_slot_data_us[r] = p->f80;
-            if (p->f42 != 0xFF) p->fA9 = p->f42;
-            p->f42 = 0xFF;
-            p->f40 = r;
+            anim_pose_slot_data_us[r] = p->unk_80;
+            if (p->unk_42 != 0xFF) p->unk_A9 = p->unk_42;
+            p->unk_42 = 0xFF;
+            p->unk_40 = r;
         }
     }
-    p->f41 = lim;
-    p->f43 = idx;
+    p->unk_41 = lim;
+    p->unk_43 = idx;
     moby_anim_keys(p);
-    p->f48 = 1.0f;
-    p->f44 = 0.0f;
-    p->f4C = 1.0f / (f32)frames;
-    p->f60 &= 0xFD;
-    p->f6C = p->f24->e[idx]->f11;
+    p->unk_48 = 1.0f;
+    p->unk_44 = 0.0f;
+    p->unk_4C = 1.0f / (f32)frames;
+    p->unk_60 &= 0xFD;
+    p->unk_6C = p->unk_24->e[idx]->unk_11;
 }
 /* localdecomp:end func_U_003BE4F0 */

@@ -2,9 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_HUD_HEAP_INIT_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_HUD_HEAP_INIT_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef hud_heap_cursor_00393290
-#define hud_heap_cursor_00393290 D_001D9E98_00393290
+#undef hud_heap_cursor
+#define hud_heap_cursor D_001D9E98_00393290
 
 #endif

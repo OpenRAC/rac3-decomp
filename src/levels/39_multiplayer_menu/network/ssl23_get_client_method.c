@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/variants/levels/39_multiplayer_menu/network/ssl23_get_client_method.h"
 
 /* localdecomp:start func_L39_004BEF58 */
 /* OpenSSL's ssl23 get-method by version: SSL2_VERSION, SSL3_VERSION, TLS1_VERSION */
@@ -8,8 +9,7 @@ extern void *SSLv2_client_method(void);
 extern void *SSLv3_client_method(void);
 extern void *TLSv1_client_method(void);
 
-/* ssl23_get_client_method: Select the client method for SSLv2, SSLv3 or TLS 1.0 by version.
- * Return null if unsupported. */
+/* Select the client method for SSLv2, SSLv3 or TLS 1.0 by version. Return null if unsupported. */
 void *ssl23_get_client_method(s32 version) {
     if (version == 2) {
         return SSLv2_client_method();
@@ -26,11 +26,11 @@ void *ssl23_get_client_method(s32 version) {
 /* localdecomp:start func_L39_004BEFB8 */
 typedef struct Ssl23ClientMethod {
     s32 version;
-    void *f04[4];
+    void *unk_04[4];
     s32 (*ssl_connect)();
-    void *f18[13];
+    void *unk_18[13];
     void *(*get_ssl_method)();
-    void *f50[3];
+    void *unk_50[3];
 } Ssl23ClientMethod;
 
 extern s32 ssl23_client_first_call __attribute__((section(".data")));
@@ -40,7 +40,7 @@ extern s32 ssl23_connect();
 extern void *ssl23_get_client_method();
 
 /* OpenSSL's SSLv23_client_method */
-/* SSLv23_client_method: Initialize the negotiating client method once and return its address. */
+/* Initialize the negotiating client method once and return its address. */
 Ssl23ClientMethod *SSLv23_client_method(void) {
     if (ssl23_client_first_call) {
         ssl23_client_first_call = 0;
@@ -89,7 +89,7 @@ extern void crypto_random_reseed(s32, s32);
 extern void err_clear_error(void);
 extern s32 *libc_context_slot(void);
 extern s32 SSL_state(Ssl23ConnectConnection *);
-extern void func_L39_004C3688(Ssl23ConnectConnection *);
+extern void controller_retire_unflagged(Ssl23ConnectConnection *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void *buf_mem_new(void);
 extern s32 buf_mem_grow(void *, s32);
@@ -100,8 +100,10 @@ extern s32 ssl23_get_server_hello(Ssl23ConnectConnection *);
 extern s32 bio_ctrl(void *, s32, s32, s32);
 
 /* OpenSSL's ssl23_connect */
-/* ssl23_connect: Drive the version negotiation on ssl through both hello messages. Return the
- * selected handshake result or an I/O status. */
+/*
+ * Drive the version negotiation on ssl through both hello messages. Return the selected handshake
+ * result or an I/O status.
+ */
 s32 ssl23_connect(Ssl23ConnectConnection *ssl) {
     void *buf;
     void (*cb)() = 0;
@@ -119,7 +121,7 @@ s32 ssl23_connect(Ssl23ConnectConnection *ssl) {
     }
 
     if (!(SSL_state(ssl) & 0x3000) || (SSL_state(ssl) & 0x4000)) {
-        func_L39_004C3688(ssl);
+        controller_retire_unflagged(ssl);
     }
     ssl->in_handshake++;
 

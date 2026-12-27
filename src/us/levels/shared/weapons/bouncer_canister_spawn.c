@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-
-/* NTSC-U counterpart of func_L01_0031D3D0 (src/levels/shared/L01_0031C1D0.c) */
-typedef int u128_t __attribute__((mode(TI)));
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L01_0031CF70 */
-extern u8 *func_003BCFB0(s32, s32);
-extern f32 func_0037E2A8(void);
-extern void func_00388BD0(void *, void *);
-extern f32 func_0037E250(f32, f32);
-extern void func_003BF2F8(void *, void *, f32);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern f32 rand_angle_us(void);
+extern void mat3_from_euler_vu0_us(void *, void *);
+extern f32 rand_range_us(f32, f32);
+extern void quaternion_from_axis_angle_us(void *, void *, f32);
 extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
-extern void func_003C26C8(void *);
+extern void moby_update_bounds_us(void *);
 extern f32 D_001DC8BC_sda;
 extern f32 D_001DC8C8_sda;
 __asm__(".extern D_001DC8BC_sda, 4");
@@ -19,35 +20,35 @@ __asm__(".extern D_001DC8C8_sda, 4");
 
 /* Spawns a class 0xE64 moby at pos with the velocity in its vars, a random rotation and spin, and a
  * scale set by the a2 flag, and returns it (0 if the spawn failed). */
-u8 *bouncer_canister_spawn_us(u128_t *pos, u128_t *vel, s32 a2) {
-    u8 *o = func_003BCFB0(0xE64, 0x80);
-    u8 *vars;
+struct Moby *bouncer_canister_spawn_us(vu0_q *pos, vu0_q *vel, s32 a2) {
+    struct Moby *o = moby_spawn_us(0xE64, 0x80);
+    struct BouncerCanisterVars *vars;
     f32 f;
 
     if (o != 0) {
-        vars = *(u8 **)(o + 0x68);
-        *(u16 *)(o + 0x32) = 0xFF;
-        o[0x20] = 0;
-        o[0x30] = 0xFF;
-        *(u16 *)(o + 0x34) |= 0x100;
-        *(u128_t *)(o + 0x10) = *pos;
-        *(u128_t *)vars = *vel;
-        *(s32 *)(vars + 0x2C) = a2;
-        *(s32 *)(vars + 0x28) = 0xF;
-        *(s32 *)(vars + 0x24) = 0;
-        *(f32 *)(o + 0xF0) = func_0037E2A8();
-        *(f32 *)(o + 0xF4) = func_0037E2A8();
-        *(f32 *)(o + 0xF8) = func_0037E2A8();
-        func_00388BD0(o + 0xC0, o + 0xF0);
-        f = func_0037E250(0.0523598827f, 0.104719765f);
-        func_003BF2F8(vars + 0x10, o + 0xD0, f);
+        vars = o->pvar;
+        o->draw_dist = 0xFF;
+        o->state = 0;
+        o->update_dist = 0xFF;
+        o->mode_flags |= 0x100;
+        *(vu0_q *)&o->position = *pos;
+        *(vu0_q *)&vars->velocity = *vel;
+        vars->heavy = a2;
+        vars->unk_28 = 0xF;
+        vars->counter = 0;
+        o->rotation.x = rand_angle_us();
+        o->rotation.y = rand_angle_us();
+        o->rotation.z = rand_angle_us();
+        mat3_from_euler_vu0_us(o->matrix, &o->rotation);
+        f = rand_range_us(0.0523598827f, 0.104719765f);
+        quaternion_from_axis_angle_us(&vars->unk_10, &o->matrix[1], f);
         if (a2 != 0) {
-            *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) * D_001DC8C8_sda;
+            o->scale = o->scale * D_001DC8C8_sda;
         } else {
-            *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) * D_001DC8BC_sda;
+            o->scale = o->scale * D_001DC8BC_sda;
         }
-        *(s32 *)(vars + 0x30) = projectile_curve_acquire(o, 0, 1.0f, 1.0f, 1.0f);
-        func_003C26C8(o);
+        vars->curve = projectile_curve_acquire(o, 0, 1.0f, 1.0f, 1.0f);
+        moby_update_bounds_us(o);
     }
     return o;
 }

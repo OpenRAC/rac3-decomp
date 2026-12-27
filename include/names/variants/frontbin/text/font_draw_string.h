@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_TEXT_FONT_DRAW_STRING_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_TEXT_FONT_DRAW_STRING_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_dma_cursor_0038E7E8
 #define front_dma_cursor_0038E7E8 D_001DA050_0038E7E8
 #undef front_dma_cursor_0038F078

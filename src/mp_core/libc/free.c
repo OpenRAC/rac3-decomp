@@ -12,8 +12,10 @@ extern void heap_lock(void *);
 extern void heap_unlock(void *);
 extern s32 malloc_trim_r(void *, u32);
 
-/* free_r: Return memory to the heap for context. Merge free neighbours and put the result in
- * a size bin or trim the top chunk. Ignore null. */
+/*
+ * Return memory to the heap for context. Merge free neighbours and put the result in a size bin or
+ * trim the top chunk. Ignore null.
+ */
 void free_r(void *context, void *memory)
 {
     HeapChunk_001189B0 *chunk;
@@ -129,11 +131,10 @@ void free_r(void *context, void *memory)
 
 /* localdecomp:start malloc_trim_r */
 
-extern HeapChunk_001189B0 *mp_heap_bins[];
-extern void heap_lock(void *);
-extern void heap_unlock(void *);
-/* malloc_trim_r: Give whole pages back through the break in context, leaving padding and room
- * for a minimum chunk. Return one if the break shrank, zero otherwise. */
+/*
+ * Give whole pages back through the break in context, leaving padding and room for a minimum
+ * chunk. Return one if the break shrank, zero otherwise.
+ */
 s32 malloc_trim_r(void *context, u32 padding)
 {
     extern char *mp_heap_initial_break[];

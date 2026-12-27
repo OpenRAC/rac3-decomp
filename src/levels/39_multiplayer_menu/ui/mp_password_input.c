@@ -30,12 +30,13 @@ typedef struct {
     s32 buttonCount;
 } PasswordScreen;
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *mp_menu_manager;
 s32 mp_menu_input(void *, s32);
 void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
 
-/* mp_password_input: (screen, event) Store result 1 or 2 for the selected button and dismiss
- * the overlay. Return 1 for a handled event, 0 otherwise. */
+/*
+ * Store result 1 or 2 for the selected button and dismiss the overlay. Return 1 for a handled
+ * event, 0 otherwise.
+ */
 s32 mp_password_input(PasswordScreen *screen, s32 event) {
     f32 x;
 

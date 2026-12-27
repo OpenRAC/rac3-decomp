@@ -2,14 +2,28 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004F5100 */
-typedef struct CbcContext { void *pad0; u32 *iv; u32 *buf; u32 bs; } CbcContext;
-typedef struct CbcCipherMethods { void *pad0; void *pad4; void (*enc)(void *, u32 *, u32 *); void (*dec)(void *, u32 *, u32 *); } CbcCipherMethods;
+typedef struct CbcContext {
+    /* 0x00 */ void *pad0;
+    /* 0x04 */ u32 *iv;
+    /* 0x08 */ u32 *buf;
+    /* 0x0C */ u32 block_size;
+} CbcContext;
+typedef struct CbcCipherMethods {
+    /* 0x00 */ void *pad0;
+    /* 0x04 */ void *pad4;
+    /* 0x08 */ void (*enc)(void *, u32 *, u32 *);
+    /* 0x0C */ void (*dec)(void *, u32 *, u32 *);
+} CbcCipherMethods;
 
-/* cbc_encrypt_blocks: CBC-encrypts whole blocks with the cipher object ci. Each 8-byte half-block is loaded little-endian into a word buffer, XORed with the chaining value, run through ci->enc and written back little-endian; the output becomes the new chaining value. A trailing partial block is ignored.
- * Parameters: ctx (chaining value, work buffer, block size), ci (cipher methods), key schedule, out, outlen (bytes written), in, inlen.
- * Returns 0. */
+/*
+ * CBC-encrypts whole blocks with the cipher object ci. Each 8-byte half-block is loaded
+ * little-endian into a word buffer, XORed with the chaining value, run through ci->enc and written
+ * back little-endian; the output becomes the new chaining value. A trailing partial block is
+ * ignored. Parameters: ctx (chaining value, work buffer, block size), ci (cipher methods), key
+ * schedule, out, outlen (bytes written), in, inlen. Returns 0.
+ */
 s32 cbc_encrypt_blocks(CbcContext *state, CbcCipherMethods *cipher, void *schedule, u8 *dst, u32 *dst_len, u8 *src, u32 src_len) {
-    u32 block_size = state->bs;
+    u32 block_size = state->block_size;
     u32 *work = state->buf;
     u32 words = block_size / 4;
     u32 done = 0;
@@ -50,13 +64,14 @@ s32 cbc_encrypt_blocks(CbcContext *state, CbcCipherMethods *cipher, void *schedu
 /* localdecomp:end func_L39_004F5100 */
 
 /* localdecomp:start func_L39_004F5320 */
-typedef struct S_004F5320 { void *pad0; u32 *iv; u32 *buf; u32 bs; } S_004F5320;
-typedef struct S2_004F5320 { void *pad0; void *pad4; void (*enc)(void *, u32 *, u32 *); void (*dec)(void *, u32 *, u32 *); } S2_004F5320;
 
-/* cbc_decrypt_blocks: CBC-decrypts whole blocks with the cipher object ci: loads a block, runs ci->dec, XORs with the chaining value, writes it back, and takes the ciphertext block as the next chaining value. A trailing partial block is ignored.
- * Parameters: as for cbc_encrypt_blocks. Returns 0. */
-s32 cbc_decrypt_blocks(S_004F5320 *state, S2_004F5320 *cipher, void *schedule, u8 *dst, u32 *dst_len, u8 *src, u32 src_len) {
-    u32 block_size = state->bs;
+/*
+ * CBC-decrypts whole blocks with the cipher object ci: loads a block, runs ci->dec, XORs with the
+ * chaining value, writes it back, and takes the ciphertext block as the next chaining value. A
+ * trailing partial block is ignored. Parameters: as for cbc_encrypt_blocks. Returns 0.
+ */
+s32 cbc_decrypt_blocks(CbcContext *state, CbcCipherMethods *cipher, void *schedule, u8 *dst, u32 *dst_len, u8 *src, u32 src_len) {
+    u32 block_size = state->block_size;
     u32 *work = state->buf;
     u32 words = block_size / 4;
     u32 done = 0;

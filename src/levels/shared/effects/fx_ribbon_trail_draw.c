@@ -1,17 +1,11 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
+#include "structs/effects_types.h"
 /* localdecomp:start func_L01_00310DB8 */
 #include "vu0.h"
-typedef union { vu0_q q; f32 f[4]; } RibbonVector;
-typedef struct {
-    RibbonVector pos[4];
-    u32 color[4];
-    f32 uv[4][2];
-    u8 tail[0x20];
-} RibbonPoly;
 extern vu0_v4 camera_position;
 /* Draws a ribbon trail from `start` through `count` points as two layers, a narrow one and one
    twice as wide, each segment turned to face the camera and narrowing by 0.7 per segment.
@@ -20,7 +14,7 @@ extern vu0_v4 camera_position;
 void fx_ribbon_trail_draw(RibbonVector *start,RibbonVector *points,u32 color,s32 count,f32 phase,f32 width,f32 step)
 {
     extern void fx_quad_setup(void *,s32,s32,s32);
-    extern s32 func_0013D3E0(void);
+    extern s32 random_next(void);
     extern void vec_set_length(void *,void *,f32);
     extern void vec3_cross(void *,void *,void *);
     extern void vec_scale(f32 *,f32 *,f32);
@@ -47,7 +41,7 @@ void fx_ribbon_trail_draw(RibbonVector *start,RibbonVector *points,u32 color,s32
     offset2.f[3]=1.0f;
     offset.f[2]=width;
     offset2.f[2]=width+width;
-    if ((func_0013D3E0()&1)==0) {
+    if ((random_next()&1)==0) {
         outer.uv[0][0]=phase+0.0f;
         outer.uv[0][1]=0.0f;
         outer.uv[1][0]=phase+0.0f;

@@ -2,9 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_SURFACE_HEIGHT_AT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_SURFACE_HEIGHT_AT_H
 
-#undef flat_surface_height_003C4280
-#define flat_surface_height_003C4280 D_001D99B8_003C4280
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
+#undef flat_surface_height
+#define flat_surface_height D_001D99B8_003C4280
 
 #endif

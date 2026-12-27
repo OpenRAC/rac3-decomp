@@ -4,26 +4,26 @@
 /* localdecomp:start func_L39_00665B20 */
 typedef struct {
     u8 reserved0[0x2D8];
-    s32 field2D8;
-    s32 field2DC;
+    s32 unk_2D8;
+    s32 unk_2DC;
     u8 reserved2E0[0x2F8 - 0x2E0];
-    s32 field2F8;
-} Entry_L39_00665B20;
+    s32 unk_2F8;
+} Entry;
 
 typedef struct {
     u8 reserved0[0x2528];
-    Entry_L39_00665B20 *entry;
+    Entry *entry;
     u8 reserved252C[0x254C - 0x252C];
     s32 mode;
-} Owner_L39_00665B20;
+} Owner;
 
 extern s32 net_client_index_us[];
 
 /* Detaches the owner's linked entry: advances the selection index (wraps at 8), clears the entry's
  * field by mode (2D8 for modes 3 and 5, 2DC for 4 and 6) and sets flag bits when the selection
  * matches, then clears the owner's entry and mode. */
-void vehicle_release_player_us(Owner_L39_00665B20 *owner, s32 selection) {
-    Entry_L39_00665B20 *entry;
+void vehicle_release_player_us(Owner *owner, s32 selection) {
+    Entry *entry;
     s32 mode;
     selection = selection + 1;
     if (selection >= 8) {
@@ -35,14 +35,14 @@ void vehicle_release_player_us(Owner_L39_00665B20 *owner, s32 selection) {
     }
     mode = owner->mode;
     if (mode == 5 || mode == 3) {
-        entry->field2D8 = 0;
+        entry->unk_2D8 = 0;
         if (net_client_index_us[0] == selection) {
-            owner->entry->field2F8 |= 4;
-            owner->entry->field2F8 |= 2;
-            owner->entry->field2F8 &= 0xFFFFFFDF;
+            owner->entry->unk_2F8 |= 4;
+            owner->entry->unk_2F8 |= 2;
+            owner->entry->unk_2F8 &= 0xFFFFFFDF;
         }
     } else if (mode == 6 || mode == 4) {
-        entry->field2DC = 0;
+        entry->unk_2DC = 0;
     }
     owner->entry = 0;
     owner->mode = 0;

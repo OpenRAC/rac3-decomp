@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_00696308 */
 /*
@@ -18,14 +19,14 @@ typedef struct {
 } MpClanLobbyItem;
 typedef struct {
     MpClanLobbyItem h;
-    s32 unk48;
-    s32 unk4C;
-    void *unk50;
-    s32 unk54;
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
+    s32 unk_48;
+    s32 unk_4C;
+    void *unk_50;
+    s32 max;
+    s32 unk_58;
+    s32 unk_5C;
+    s32 sel;
+    s32 unk_64;
     u8 pad68[8];
 } MpClanLobbyListItem;
 typedef struct {
@@ -39,7 +40,7 @@ typedef struct {
 } MpClanLobbyButtonItem;
 typedef struct {
     MpClanLobbyItem h;
-    s32 unk48;
+    s32 unk_48;
     s32 count;
     void *items[0x60];
 } MpClanLobbyPageItem;
@@ -71,14 +72,14 @@ static __inline__ void mk_Spin_00696308(MpClanLobbyListItem *s, s32 id, void *da
 {
     mk_Item_00696308(&s->h, id, x, y, w, h);
     s->h.type = 5;
-    s->unk50 = data;
-    s->unk48 = 0;
-    s->unk4C = 0;
-    s->unk54 = max;
-    s->unk58 = 0;
-    s->unk5C = 0;
-    s->unk60 = sel;
-    s->unk64 = 0;
+    s->unk_50 = data;
+    s->unk_48 = 0;
+    s->unk_4C = 0;
+    s->max = max;
+    s->unk_58 = 0;
+    s->unk_5C = 0;
+    s->sel = sel;
+    s->unk_64 = 0;
 }
 
 static __inline__ MpClanLobbyItem *mk_Label_00696308(MpClanLobbyItem *it, s32 id, f32 x, f32 y, f32 w, f32 h)
@@ -91,7 +92,7 @@ static __inline__ MpClanLobbyItem *mk_Label_00696308(MpClanLobbyItem *it, s32 id
 static __inline__ MpClanLobbyPageItem *mk_Menu_00696308(MpClanLobbyPageItem *m)
 {
     mk_Item_00696308(&m->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    m->unk48 = 0x2E;
+    m->unk_48 = 0x2E;
     m->count = 0;
     m->h.x = 0.0f;
     m->h.y = 0.0f;
@@ -102,7 +103,8 @@ static __inline__ MpClanLobbyPageItem *mk_Menu_00696308(MpClanLobbyPageItem *m)
 
 extern void mp_menu_build_items(void *, void *);
 
-void *mp_clan_lobby_screen_init(u8 *screen)
+/* Builds the screen of the clan lobby. */
+void *mp_clan_lobby_screen_init(struct MpStatsScreen *screen)
 {
     MpClanLobbyItem title;
     MpClanLobbyListItem member_list;
@@ -119,27 +121,27 @@ void *mp_clan_lobby_screen_init(u8 *screen)
     MpClanLobbyButtonItem *q0, *q1, *q2, *q3, *q4, *q5, *q6, *q7;
 
     mp_menu_init(screen);
-    *(u8 **)(screen + 0x2A4) = screen + 0x4C4;
-    *(void **)(screen + 0x60) = mp_clan_lobby_screen_vtable;
-    mk_Item_00696308(&title, (s32)text_get(0xFC6), 0.27399998903274536f, 0.17499998211860657f, 0.32500001788139343f, 0.05000000074505806f);
+    screen->unk_2A4 = screen->unk_4C4;
+    screen->unk_60 = mp_clan_lobby_screen_vtable;
+    mk_Item_00696308(&title, text_get(0xFC6), 0.27399998903274536f, 0.17499998211860657f, 0.32500001788139343f, 0.05000000074505806f);
     title.type = 1;
-    empty_text = (s32)text_get(0x101B);
+    empty_text = text_get(0x101B);
     mk_Spin_00696308(&member_list, (s32)D_00248020, (void *)empty_text, 13, -1, 0.27399998903274536f, 0.5249999761581421f, 0.32500001788139343f, 0.6500000953674316f);
-    mk_Text_00696308(&t0, (s32)text_get(0xF8A), D_00248020, 0.4855000376701355f, 0.17342858016490936f, 0.4050000011920929f, 0.05000000074505806f);
-    mk_Text_00696308(&t1, (s32)text_get(0x1101), D_00248020, 0.4855000376701355f, 0.22028572857379913f, 0.4050000011920929f, 0.05000000074505806f);
-    mk_Label_00696308(&hdr, (s32)text_get(0x1654), 0.6880000233650208f, 0.2671428620815277f, 0.4050000011920929f, 0.05000000074505806f);
-    mk_Text_00696308(&t2, (s32)text_get(0x1334), D_00248020, 0.4855000376701355f, 0.3140000104904175f, 0.4050000011920929f, 0.05000000074505806f);
-    mk_Text_00696308(&t3, (s32)text_get(0x1336), D_00248020, 0.4855000376701355f, 0.36085715889930725f, 0.4050000011920929f, 0.05000000074505806f);
-    mk_Text_00696308(&t4, (s32)text_get(0x168F), D_00248020, 0.4855000376701355f, 0.407714307308197f, 0.4050000011920929f, 0.05000000074505806f);
-    mk_Text_00696308(&t5, (s32)text_get(0x1691), D_00248020, 0.4855000376701355f, 0.4545714259147644f, 0.4050000011920929f, 0.05000000074505806f);
-    q0 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[0].h, (s32)text_get(0x1171), 0.6880000233650208f, 0.5324286222457886f, 0.4050000011920929f, 0.05000000074505806f);
-    q1 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[1].h, (s32)text_get(0xFC9), 0.6880000233650208f, 0.5812857151031494f, 0.4050000011920929f, 0.05000000074505806f);
-    q2 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[2].h, (s32)text_get(0xFCE), 0.6880000233650208f, 0.630142867565155f, 0.4050000011920929f, 0.05000000074505806f);
-    q3 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[3].h, (s32)text_get(0x1691), 0.6880000233650208f, 0.6790000200271606f, 0.4050000011920929f, 0.05000000074505806f);
-    q4 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[4].h, (s32)text_get(0x1692), 0.6880000233650208f, 0.6790000200271606f, 0.4050000011920929f, 0.05000000074505806f);
-    q5 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[5].h, (s32)text_get(0x1172), 0.6880000233650208f, 0.7278571724891663f, 0.4050000011920929f, 0.05000000074505806f);
-    q6 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[6].h, (s32)text_get(0x168F), 0.6880000233650208f, 0.7767143249511719f, 0.4050000011920929f, 0.05000000074505806f);
-    q7 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[7].h, (s32)text_get(0x1395), 0.6880000233650208f, 0.8255714178085327f, 0.4050000011920929f, 0.05000000074505806f);
+    mk_Text_00696308(&t0, text_get(0xF8A), D_00248020, 0.4855000376701355f, 0.17342858016490936f, 0.4050000011920929f, 0.05000000074505806f);
+    mk_Text_00696308(&t1, text_get(0x1101), D_00248020, 0.4855000376701355f, 0.22028572857379913f, 0.4050000011920929f, 0.05000000074505806f);
+    mk_Label_00696308(&hdr, text_get(0x1654), 0.6880000233650208f, 0.2671428620815277f, 0.4050000011920929f, 0.05000000074505806f);
+    mk_Text_00696308(&t2, text_get(0x1334), D_00248020, 0.4855000376701355f, 0.3140000104904175f, 0.4050000011920929f, 0.05000000074505806f);
+    mk_Text_00696308(&t3, text_get(0x1336), D_00248020, 0.4855000376701355f, 0.36085715889930725f, 0.4050000011920929f, 0.05000000074505806f);
+    mk_Text_00696308(&t4, text_get(0x168F), D_00248020, 0.4855000376701355f, 0.407714307308197f, 0.4050000011920929f, 0.05000000074505806f);
+    mk_Text_00696308(&t5, text_get(0x1691), D_00248020, 0.4855000376701355f, 0.4545714259147644f, 0.4050000011920929f, 0.05000000074505806f);
+    q0 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[0].h, text_get(0x1171), 0.6880000233650208f, 0.5324286222457886f, 0.4050000011920929f, 0.05000000074505806f);
+    q1 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[1].h, text_get(0xFC9), 0.6880000233650208f, 0.5812857151031494f, 0.4050000011920929f, 0.05000000074505806f);
+    q2 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[2].h, text_get(0xFCE), 0.6880000233650208f, 0.630142867565155f, 0.4050000011920929f, 0.05000000074505806f);
+    q3 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[3].h, text_get(0x1691), 0.6880000233650208f, 0.6790000200271606f, 0.4050000011920929f, 0.05000000074505806f);
+    q4 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[4].h, text_get(0x1692), 0.6880000233650208f, 0.6790000200271606f, 0.4050000011920929f, 0.05000000074505806f);
+    q5 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[5].h, text_get(0x1172), 0.6880000233650208f, 0.7278571724891663f, 0.4050000011920929f, 0.05000000074505806f);
+    q6 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[6].h, text_get(0x168F), 0.6880000233650208f, 0.7767143249511719f, 0.4050000011920929f, 0.05000000074505806f);
+    q7 = (MpClanLobbyButtonItem *)mk_Label_00696308(&buttons[7].h, text_get(0x1395), 0.6880000233650208f, 0.8255714178085327f, 0.4050000011920929f, 0.05000000074505806f);
     mk_Menu_00696308(&page);
     page.count = 17;
     page.items[0] = &title;

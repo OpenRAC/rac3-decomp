@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_003B4718 (src/levels/shared/L01_003B4718.c) */
 extern s32 D_L01_001DE670_003B2F18;
 extern s32 D_L01_001DE678_003B2F18;
 extern s32 D_L01_001DE67C_003B2F18;
@@ -14,12 +15,16 @@ extern s32 D_L01_001DFBC0_003B2F18_b[];
 extern s32 D_L01_001DFBC0_003B2F18;
 extern void challenge_message_draw(s32, s32, s32, s32);
 
+/* Returns the current frame number. */
 static __inline__ s32 Frame_003B4718(void) {
     return D_L01_001DFBC0_003B2F18_b[0];
 }
 
-s32 challenge_message_update(s32 a0) {
-    u8 *p;
+/* Shows the challenge text for this frame: the round's intro message for its first 300 frames,
+   then an optional reminder that repeats on a period, otherwise any freshly queued message.
+   Always returns 1. */
+s32 challenge_message_update_us(s32 a0) {
+    struct ChallengeMessageRecord *p;
     s32 dt;
     s32 x; /* p->0x10, set once: its load keeps sched1's birthing boost */
     s32 r;
@@ -39,19 +44,19 @@ s32 challenge_message_update(s32 a0) {
         }
         return 1;
     }
-    p = *(u8 **)(D_L01_001DE670_003B2F18 + 0x68);
-    dt = Frame_003B4718() - *(s32 *)(p + 4);
-    x = *(s32 *)(p + 0x10);
+    p = ((struct Moby *)D_L01_001DE670_003B2F18)->pvar;
+    dt = Frame_003B4718() - p->unk_04;
+    x = p->intro_text;
     if (x != 0) {
         a = x;
         if (dt < 300) {
             goto show;
         }
     }
-    r = *(s32 *)(p + 0x14);
-    if (r != 0 && *(s32 *)(p + 0x18) < dt) {
-        dt -= *(s32 *)(p + 0x18);
-        a = *(s32 *)(p + 0x1C);
+    r = p->reminder_text;
+    if (r != 0 && p->unk_18 < dt) {
+        dt -= p->unk_18;
+        a = p->text_or_period;
         if (dt % a < 300) {
             a = r;
 show:

@@ -1,8 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
-/* declared by functions of L39_00510BA8.c, which this file was cut from */
-typedef struct { s32 cap; s32 n; unsigned long *d; } BigNum;
 extern s32 bigint_to_bytes(void *, u32, u32 *, u8 *);
 
 /* localdecomp:start func_L39_00511848 */
@@ -10,7 +9,7 @@ extern s32 bigint_to_bytes(void *, u32, u32 *, u8 *);
    buffer that is too small gives 0x105. Parameters: num the number, size the buffer size, outLen
    receives the length, buf the output. */
 s32 bigint_to_bytes(void *num, u32 size, u32 *outLen, u8 *buf) {
-    BigNum *number = num;
+    BigintAddWordBigNum *number = num;
     s32 word_count = number->n;
     unsigned long *word_pos;
     unsigned long word;
@@ -63,7 +62,11 @@ s32 bigint_to_bytes(void *num, u32 size, u32 *outLen, u8 *buf) {
 /* localdecomp:end func_L39_00511848 */
 
 /* localdecomp:start func_L39_005119F0 */
-typedef struct { s32 cap; s32 n; long *d; } S_005119F0;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} S_005119F0;
 extern s32 bigint_grow_discard(s32);
 /* Sets a big number to a single word value, growing it when it has no room. Parameters: value
    the word, num the number. Returns 0 or the grow error. */

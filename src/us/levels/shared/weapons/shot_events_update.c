@@ -1,39 +1,29 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/weapons_types.h"
+#include "structs/globals_weapons.h"
 
-/* NTSC-U counterpart of func_L39_0066EAA8 (src/levels/shared/L39_0066E378.c): timeout 0x12D frames instead of 0xFB */
+/*
+ * NTSC-U version of `shot_events_update` in src/levels/shared/weapons/shot_event_replay.c: timeout
+ * 0x12D frames instead of 0xFB.
+ */
 /* localdecomp:start func_L39_0066C158 */
 #include "vu0.h"
 
-typedef struct { u8 pad[0x20]; u8 b20; } Src_0066C158;
-typedef struct { u8 pad[0x2524]; u8 *target; } OwnA_0066C158;
-typedef struct { u8 pad[0x2D0]; u8 *target; } OwnB_0066C158;
-typedef struct { u8 pad[0x1C]; u8 *target; } OwnC_0066C158;
-typedef struct ShotEvent {
-    u8 pad0[0x24];
-    struct ShotEvent *next;
-    Src_0066C158 *src;
-    u8 pad2C[0x36 - 0x2C];
-    s16 state;
-    s32 timer;
-    u8 pad3C[4];
-    OwnA_0066C158 *ownA;
-    OwnB_0066C158 *ownB;
-    OwnC_0066C158 *ownC;
-    u8 *moby;
-    u8 pad50[0x64 - 0x50];
-    s32 spawned;
-} ShotEvent;
 
-extern ShotEvent *shot_event_active_list_us;
-extern void func_003886E8(void *, void *, f32);
-extern void shot_event_replay(void *, u8 *, u8 *);
-extern ShotEvent *shot_event_free(ShotEvent *);
+extern struct ShotEventActiveList *shot_event_active_list_us;
+extern void vec_scale_us(void *, void *, f32);
+extern void shot_event_replay_us(void *, u8 *, u8 *);
+extern struct ShotEventActiveList *shot_event_free(struct ShotEventActiveList *);
 
+/* Updates every active shot event: counts down a local shot's lifetime, replays a remote one
+   once, then waits for the projectile to disappear (or 301 frames) and frees the record. */
 void shot_events_update_us(void)
 {
-    ShotEvent *n;
+    struct ShotEventActiveList *n;
     vu0_v4 pos;
     vu0_v4 tmp;
     u8 *target;
@@ -53,22 +43,22 @@ void shot_events_update_us(void)
             if (n->moby != 0) {
                 v = n->spawned;
                 if (v == 0) {
-                    pos = *(vu0_v4 *)(n->moby + 0xA0);
-                    func_003886E8(&tmp, n->moby + 0x40, 0.5f);
+                    pos = *(vu0_v4 *)&((struct Moby *)n->moby)->free_until;
+                    vec_scale_us(&tmp, n->moby + 0x40, 0.5f);
                     vec_add_ab(&pos, &pos, &tmp);
-                    func_003886E8(&tmp, n->moby + 0x20, 0.5f);
+                    vec_scale_us(&tmp, n->moby + 0x20, 0.5f);
                     vec_add_ab(&pos, &pos, &tmp);
                     target = 0;
-                    if (n->ownA != 0) {
-                        target = n->ownA->target;
+                    if (n->own_a != 0) {
+                        target = n->own_a->target;
                     }
-                    if (n->ownB != 0) {
-                        target = n->ownB->target;
+                    if (n->own_b != 0) {
+                        target = n->own_b->target;
                     }
-                    if (n->ownC != 0) {
-                        target = n->ownC->target;
+                    if (n->own_c != 0) {
+                        target = n->own_c->target;
                     }
-                    shot_event_replay(&pos, (u8 *)n, target);
+                    shot_event_replay_us(&pos, (u8 *)n, target);
                 }
                 v = 2;
                 n->state = v;
@@ -76,11 +66,11 @@ void shot_events_update_us(void)
             n = n->next;
             break;
         case 2:
-            if (++n->timer >= 0x12D || n->src == 0) {
+            if (++n->timer >= 0x12D || n->unk_28 == 0) {
                 n->state = done;
-            } else if (n->src->b20 == 0xFE) {
+            } else if (n->unk_28->unk_20 == 0xFE) {
                 n->state = done;
-            } else if (n->src->b20 == 0xFD) {
+            } else if (n->unk_28->unk_20 == 0xFD) {
                 n->state = done;
             }
             n = n->next;

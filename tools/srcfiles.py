@@ -208,7 +208,7 @@ def declared_names(stmt):
     # a prototype or function pointer: the name right before its parameter list
     for decl in _split_top(flat):
         decl = re.sub(r"=.*", "", decl)
-        m = re.search(r"\(\s*\*+\s*(\w+)\s*\)", decl)  # (*name)(...) / (*name)[..]
+        m = re.search(r"\(\s*\*+\s*(\w+)\s*(?:\[[^\]]*\]\s*)*\)", decl)  # (*name)(...), (*name)[..], (*name[..])(...)
         if m:
             names.add(m.group(1)); continue
         m = re.search(r"(\w+)\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$", decl)  # name(params)

@@ -1,22 +1,21 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_12.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/vector.h"
+#include "structs/globals_camera.h"
+#include "structs/weapons_types.h"
 
-/* NTSC-U counterpart of func_L12_003D5D08 (src/levels/shared/L12_003D5D08.c): 60 Hz values (1/60 step, gravity 0.00584 * 25/36, lifetime without the 5/6 scale) */
+/*
+ * NTSC-U version of `homing_rocket_blast_particles`: 60 Hz values (1/60 step, gravity 0.00584 *
+ * 25/36, lifetime without the 5/6 scale).
+ */
 /* localdecomp:start func_L12_003D4058 */
-typedef struct {
-    f32 x, y, z, w;
-    u8 p10[0x460 - 0x10];
-} ExplosionCameraPos;
-typedef struct {
-    u8 p0[0x170];
-    u8 *p170;
-} ParticleTextureLists;
-typedef struct { f32 x, y, z, w; } BlastSpriteVector;
 extern s32 current_view_index_us;
 __asm__(".extern D_001D52F0, 16");
-extern ExplosionCameraPos camera_transform_rilgar_us[];
-extern ParticleTextureLists particle_texture_lists_rilgar_us;
+extern struct CameraTransform camera_transform_rilgar_us[];
+extern HomingRocketBlastParticlesParticleTextureLists particle_texture_lists_rilgar_us;
 extern s32 homing_rocket_blast_first_count_us;
 __asm__(".extern D_L12_001DEFF4, 4");
 extern s32 homing_rocket_blast_second_count_us;
@@ -32,20 +31,23 @@ __asm__(".extern D_L12_001DF02C, 4");
 extern u32 D_L12_001DF030_003D4058;
 __asm__(".extern D_L12_001DF030_003D4058, 4");
 extern f32 scatter_table_next(void);
-extern f32 func_00388A28(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern s32 func_0037E208(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
+extern f32 rand_range_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern s32 rand_int_us(s32, s32);
+extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void homing_rocket_blast_particles(void *o, void *unused) {
-    u8 *self = o;
-    BlastSpriteVector pos;
-    BlastSpriteVector vel;
-    ExplosionCameraPos *p;
+
+/* Spawns the three bursts of explosion sprites around the rocket, thrown in a fan toward the
+   camera; how many of each comes from the level's tuning values. */
+void homing_rocket_blast_particles_us(void *o, void *unused) {
+    struct HomingRocketBlastRecord *self = o;
+    Vec4f pos;
+    Vec4f vel;
+    struct CameraTransform *p;
     f32 ang;
     f32 a;
     f32 s;
@@ -57,65 +59,65 @@ void homing_rocket_blast_particles(void *o, void *unused) {
     u8 *q;
 
     p = &camera_transform_rilgar_us[current_view_index_us];
-    ang = func_00388A28(p->x - *(f32 *)(self + 0x10), p->y - *(f32 *)(self + 0x14));
+    ang = fast_atan2_us(p->pos - self->unk_10, p->y - self->unk_14);
     for (i = 0; i < homing_rocket_blast_first_count_us; i++) {
-        u8 *g = particle_texture_lists_rilgar_us.p0;
-        n = rand_range_signed(2.0f, 5.0f);
-        pos.x = *(f32 *)(self + 0x10) + scatter_table_next() * 0.1f * 1.75f;
-        pos.y = *(f32 *)(self + 0x14) + scatter_table_next() * 0.1f * 1.75f;
-        pos.z = *(f32 *)(self + 0x18) + scatter_table_next() * 0.1f * 1.75f * 0.25f;
-        s = func_0037E250(0.6f, 1.0f) * 1.75f;
-        t = func_0037E250(9.0f, 12.0f) * 1.75f;
-        a = func_00389380(ang, rand_range_signed(0.0f, 1.3962634f));
+        HomingRocketBlastParticlesData *g = particle_texture_lists_rilgar_us.unk_00;
+        n = rand_range_signed_us(2.0f, 5.0f);
+        pos.x = self->unk_10 + scatter_table_next() * 0.1f * 1.75f;
+        pos.y = self->unk_14 + scatter_table_next() * 0.1f * 1.75f;
+        pos.z = self->unk_18 + scatter_table_next() * 0.1f * 1.75f * 0.25f;
+        s = rand_range_us(0.6f, 1.0f) * 1.75f;
+        t = rand_range_us(9.0f, 12.0f) * 1.75f;
+        a = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
         t *= 0.016666668f;
-        vel.x = func_00388960(a) * t;
-        vel.y = func_00388978(a) * t;
+        vel.x = fast_cos_us(a) * t;
+        vel.y = fast_sin_us(a) * t;
         vel.z = 0.0f;
-        t = func_0037E250(0.0f, 12.0f) * 1.75f;
+        t = rand_range_us(0.0f, 12.0f) * 1.75f;
         vel.z = t * 0.016666668f * 0.25f;
-        particle_spawn_sprite(&pos, &vel, func_0037E208(30, 50), D_L12_001DF024_003D4058, n, 0x7F, 0x7F,
+        particle_spawn_sprite_us(&pos, &vel, rand_int_us(30, 50), D_L12_001DF024_003D4058, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 1);
         n = -(n * 2);
-        life = func_0037E208(30, 50);
+        life = rand_int_us(30, 50);
         s *= 6.0f;
-        q = particle_spawn_sprite(&pos, &vel, life, D_L12_001DF028_003D4058, n, 0x30, 0x30,
+        q = particle_spawn_sprite_us(&pos, &vel, life, D_L12_001DF028_003D4058, n, 0x30, 0x30,
                               s * 210000.0f, 7350.0f, 0.004055556f, 0);
         if (q != 0) {
-            q[2] = (*(u8 **)(g + 0xD4))[0];
+            q[2] = (g->unk_D4)[0];
         }
     }
     for (j = 0; j < homing_rocket_blast_second_count_us; j++) {
-        n = rand_range_signed(2.0f, 5.0f);
-        pos.x = *(f32 *)(self + 0x10) + scatter_table_next() * 0.1f * 1.75f;
-        pos.y = *(f32 *)(self + 0x14) + scatter_table_next() * 0.1f * 1.75f;
-        pos.z = *(f32 *)(self + 0x18) + scatter_table_next() * 0.1f * 1.75f * 0.25f;
-        s = func_0037E250(0.75f, 1.5f) * 1.75f;
-        t = func_0037E250(9.0f, 12.0f) * 1.75f;
-        a = func_00389380(ang, rand_range_signed(0.0f, 1.3962634f));
+        n = rand_range_signed_us(2.0f, 5.0f);
+        pos.x = self->unk_10 + scatter_table_next() * 0.1f * 1.75f;
+        pos.y = self->unk_14 + scatter_table_next() * 0.1f * 1.75f;
+        pos.z = self->unk_18 + scatter_table_next() * 0.1f * 1.75f * 0.25f;
+        s = rand_range_us(0.75f, 1.5f) * 1.75f;
+        t = rand_range_us(9.0f, 12.0f) * 1.75f;
+        a = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
         t *= 0.016666668f;
-        vel.x = func_00388960(a) * t;
-        vel.y = func_00388978(a) * t;
+        vel.x = fast_cos_us(a) * t;
+        vel.y = fast_sin_us(a) * t;
         vel.z = 0.0f;
-        t = func_0037E250(0.0f, 12.0f) * 1.75f;
+        t = rand_range_us(0.0f, 12.0f) * 1.75f;
         vel.z = t * 0.016666668f * 0.25f;
-        particle_spawn_sprite(&pos, &vel, func_0037E208(30, 50), homing_rocket_blast_second_colour_us, n, 0x7F, 0x7F,
+        particle_spawn_sprite_us(&pos, &vel, rand_int_us(30, 50), homing_rocket_blast_second_colour_us, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 5);
     }
     for (j = 0; j < homing_rocket_blast_third_count_us; j++) {
-        n = rand_range_signed(2.0f, 5.0f);
-        pos.x = *(f32 *)(self + 0x10) + scatter_table_next() * 0.1f * 1.75f;
-        pos.y = *(f32 *)(self + 0x14) + scatter_table_next() * 0.1f * 1.75f;
-        pos.z = *(f32 *)(self + 0x18) + scatter_table_next() * 0.1f * 1.75f * 0.25f;
-        s = func_0037E250(0.6f, 1.0f) * 1.75f;
-        t = func_0037E250(9.0f, 12.0f) * 1.75f;
-        a = func_00389380(ang, rand_range_signed(0.0f, 1.3962634f));
+        n = rand_range_signed_us(2.0f, 5.0f);
+        pos.x = self->unk_10 + scatter_table_next() * 0.1f * 1.75f;
+        pos.y = self->unk_14 + scatter_table_next() * 0.1f * 1.75f;
+        pos.z = self->unk_18 + scatter_table_next() * 0.1f * 1.75f * 0.25f;
+        s = rand_range_us(0.6f, 1.0f) * 1.75f;
+        t = rand_range_us(9.0f, 12.0f) * 1.75f;
+        a = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
         t *= 0.016666668f;
-        vel.x = func_00388960(a) * t;
-        vel.y = func_00388978(a) * t;
+        vel.x = fast_cos_us(a) * t;
+        vel.y = fast_sin_us(a) * t;
         vel.z = 0.0f;
-        t = func_0037E250(0.0f, 12.0f) * 1.75f;
+        t = rand_range_us(0.0f, 12.0f) * 1.75f;
         vel.z = t * 0.016666668f * 0.25f;
-        particle_spawn_sprite(&pos, &vel, func_0037E208(30, 50), D_L12_001DF030_003D4058, n, 0x7F, 0x7F,
+        particle_spawn_sprite_us(&pos, &vel, rand_int_us(30, 50), D_L12_001DF030_003D4058, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 3);
     }
 }

@@ -6,7 +6,7 @@
 
 /* localdecomp:start clock_pack_bcd */
 /* from rac4-decomp's func_00155730 */
-/* clock_pack_bcd: Convert the low byte of value to packed decimal. Return the low eight bits. */
+/* Convert the low byte of value to packed decimal. Return the low eight bits. */
 s32 clock_pack_bcd(u32 value) {
     u32 decimal = value & 0xFF;
     return (decimal / 10 * 6 + decimal) & 0xFF;
@@ -14,8 +14,10 @@ s32 clock_pack_bcd(u32 value) {
 /* localdecomp:end clock_pack_bcd */
 
 /* localdecomp:start clock_unpack_bcd */
-/* clock_unpack_bcd: Return the integer represented by packed decimal byte packed. Subtract six
- * for each unit in the high nibble. */
+/*
+ * Return the integer represented by packed decimal byte packed. Subtract six for each unit in the
+ * high nibble.
+ */
 u8 clock_unpack_bcd(u8 packed) {
     u32 tens = packed >> 4;
     u8 correction = (u8)(tens * 6);
@@ -34,8 +36,7 @@ typedef struct {
     u8 month;
     u8 year;
 } ConsoleClock;
-/* clock_decode_reading: Convert the date and time fields in clock from packed decimal to integers
- * in place. */
+/* Convert the date and time fields in clock from packed decimal to integers in place. */
 void clock_decode_reading(ConsoleClock *clock) {
     clock->year = clock_unpack_bcd(clock->year);
     clock->month = clock_unpack_bcd(clock->month);
@@ -47,8 +48,7 @@ void clock_decode_reading(ConsoleClock *clock) {
 /* localdecomp:end clock_decode_reading */
 
 /* localdecomp:start clock_encode_reading */
-/* clock_encode_reading: Convert the six date and time fields in clock back to packed decimal for
- * the caller. */
+/* Convert the six date and time fields in clock back to packed decimal for the caller. */
 void clock_encode_reading(u8 *clock) {
     clock[7] = clock_pack_bcd(clock[7]);
     clock[6] = clock_pack_bcd(clock[6]);
@@ -63,8 +63,7 @@ void clock_encode_reading(u8 *clock) {
 
 extern MonthLengths clock_month_lengths;
 
-/* clock_next_day: Advance clock one day. Allow February 29 every fourth year and wrap year 99 to
- * 00. */
+/* Advance clock one day. Allow February 29 every fourth year and wrap year 99 to 00. */
 void clock_next_day(u8 *clock)
 {
     MonthLengths days;
@@ -92,9 +91,7 @@ void clock_next_day(u8 *clock)
 /* localdecomp:end clock_next_day */
 
 /* localdecomp:start clock_previous_day */
-extern MonthLengths clock_month_lengths;
-/* clock_previous_day: Move clock back one day. Borrow the last day of the preceding month and
- * wrap year 00 to 99. */
+/* Move clock back one day. Borrow the last day of the preceding month and wrap year 00 to 99. */
 void clock_previous_day(u8 *clock)
 {
     MonthLengths days;
@@ -124,7 +121,7 @@ void clock_previous_day(u8 *clock)
 /* localdecomp:start clock_next_hour */
 extern void clock_next_day(u8 *t);
 
-/* clock_next_hour: Advance clock one hour and carry midnight into the date. */
+/* Advance clock one hour and carry midnight into the date. */
 void clock_next_hour(u8 *clock)
 {
     clock[3]++;
@@ -136,7 +133,7 @@ void clock_next_hour(u8 *clock)
 /* localdecomp:end clock_next_hour */
 
 /* localdecomp:start clock_previous_hour */
-/* clock_previous_hour: Subtract an hour from clock and borrow from the date at midnight. */
+/* Subtract an hour from clock and borrow from the date at midnight. */
 void clock_previous_hour(u8 *clock) {
     if (clock[3] == 0) {
         clock[3] = 0x17;
@@ -152,8 +149,9 @@ extern void clock_decode_reading(ConsoleClock *);
 extern void clock_encode_reading(u8 *p);
 extern void clock_next_hour(u8 *p);
 extern void clock_previous_hour(u8 *p);
-/* clock_adjust_minutes: Add a signed minute offset to packed clock in place. Normalize hours and
- * dates before repacking. */
+/*
+ * Add a signed minute offset to packed clock in place. Normalize hours and dates before repacking.
+ */
 void clock_adjust_minutes(u8 *clock, s32 offset) {
     s32 minutes;
     clock_decode_reading(clock);
@@ -178,8 +176,9 @@ void clock_adjust_minutes(u8 *clock, s32 offset) {
 
 /* localdecomp:start clock_to_local_time */
 extern void clock_adjust_minutes(u8 *, s32);
-/* clock_to_local_time: Adjust the packed console clock to local time using the time zone and
- * daylight saving settings. */
+/*
+ * Adjust the packed console clock to local time using the time zone and daylight saving settings.
+ */
 void clock_to_local_time(void *clock) {
     s32 zoneMinutes = console_get_timezone_minutes();
     s32 daylight = console_has_daylight_saving();

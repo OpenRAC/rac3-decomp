@@ -10,9 +10,7 @@
 #define memcard_save_clock D_001D4BE0_003B6940
 #undef level_current
 #define level_current D_001D545C_003B6940
-#undef save_card_next_step_003B6930
-#define save_card_next_step_003B6930 D_001D8A40_003B6930
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
+#undef save_card_next_step
+#define save_card_next_step D_001D8A40_003B6930
 
 #endif

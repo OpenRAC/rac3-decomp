@@ -1,9 +1,12 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/vehicles_types.h"
 
-/* NTSC-U counterpart of func_L01_003C76A0 (src/levels/shared/L01_003C7560.c): 0.02 -> 0.0166667 */
+/*
+ * NTSC-U version of `ship_set_destination` in src/levels/shared/vehicles/ship_ramp_close.c.
+ * Constants changed from PAL to NTSC-U: 0.02 -> 0.0166667.
+ */
 /* localdecomp:start func_L01_003C5E20 */
-typedef struct { char p0[0xC8]; f32 timer; char p1[0x5F0]; s32 index; char p2[0x10]; s32 a[8]; s32 b[8]; s32 c[4]; s32 d[8]; } ShipDestinationVars;
 extern void func_L01_003C5670_003C5E20(void *, ShipDestinationVars *);
 extern s32 func_L01_003C4FE0_003C5E20(void *);
 extern void func_L01_003C5F90_003C5E20(void *, ShipDestinationVars *, s32, s32, s32);
@@ -15,7 +18,10 @@ extern void func_L01_003C3A10_003C5E20(void *, ShipDestinationVars *);
 extern f32 D_L01_001DECC0_003C5E20;
 __asm__(".extern D_L01_001DECC0_003C5E20, 4");
 
-void ship_set_destination(void *obj, ShipDestinationVars *s, s32 enabled) {
+/* Sets the ship up for the destination in vars +0x6BC. With fly_in set, an arrival path, and the
+   hero not aboard, it starts the flight along that path at the lowest speed; otherwise it puts
+   the ship straight on the destination cuboid and opens the ramp. */
+void ship_set_destination_us(void *obj, ShipDestinationVars *s, s32 enabled) {
     func_L01_003C5670_003C5E20(obj, s);
     if (enabled && s->d[s->index] != -1 && !func_L01_003C4FE0_003C5E20(obj)) {
         func_L01_003C5F90_003C5E20(obj, s, s->d[s->index], s->a[s->index], 1);

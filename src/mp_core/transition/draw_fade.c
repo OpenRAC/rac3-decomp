@@ -1,9 +1,8 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_save.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_draw_transition_fade(void);
 /* --- end of declarations from other files --- */
 
@@ -13,8 +12,9 @@ extern void mp_darken_picture(s32, s32, s32, s32);
 __asm__(".extern mp_transition_fade_opacity, 4");
 extern f32 mp_transition_fade_opacity;
 
-/* mp_draw_transition_fade: Cover the transition with black. Convert the fade fraction to the GS
-   alpha range from 0 to 128. */
+/*
+ * Cover the transition with black. Convert the fade fraction to the GS alpha range from 0 to 128.
+ */
 void mp_draw_transition_fade(void)
 {
     mp_queue_gs_register(0x42, 0x8000000044UL);
@@ -36,8 +36,10 @@ extern void (*mp_transition_post_update_callback)(s32);
 extern u32 mp_transition_scene_flags;
 extern void func_0028F020(void);
 
-/* mp_update_transition_frame: Advance the frame counter and pass the loader readiness flag to
-   the update hooks. Return the main hook's completion flag. */
+/*
+ * Advance the frame counter and pass the loader readiness flag to the update hooks. Return the
+ * main hook's completion flag.
+ */
 s32 mp_update_transition_frame(s32 assetsReady)
 {
     s32 finished;
@@ -73,7 +75,6 @@ extern void mp_draw_transition_sky(void);
 extern void mp_begin_texture_chain(s32);
 extern void mp_run_pre_draw_callbacks(void);
 extern void mp_queue_scene_draw_state(void);
-extern void mp_queue_gs_register(s32, unsigned long);
 extern void func_001264E0(s32);
 extern void func_0028F0A8(void);
 extern void mp_kick_vif0_chain(u32 a);
@@ -84,8 +85,10 @@ extern void mp_queue_glow_capture_00295188(s32);
 extern void mp_queue_glow_composite(void);
 extern void mp_queue_blur_00295188(s32);
 
-/* mp_draw_transition_scene: Draw the default loading scene. Run the sky and object passes, then
-   composite any requested glow and blur. */
+/*
+ * Draw the default loading scene. Run the sky and object passes, then composite any requested glow
+ * and blur.
+ */
 void mp_draw_transition_scene(void)
 {
     mp_glow_requests = 0;
@@ -131,10 +134,11 @@ void mp_draw_transition_scene(void)
 extern void mp_begin_sky_chain(void);
 extern void mp_draw_sky_layers(void);
 extern void mp_finish_sky_chain(void);
-extern void mp_queue_gs_register(s32, unsigned long);
 extern s32 mp_depth_frame_base[];
-/* mp_draw_transition_sky: Submit the sky layers in their own chain, then restore the test and
-   depth buffer settings for the scene. */
+/*
+ * Submit the sky layers in their own chain, then restore the test and depth buffer settings for
+ * the scene.
+ */
 void mp_draw_transition_sky(void) {
     mp_begin_sky_chain();
     mp_draw_sky_layers();
@@ -146,31 +150,16 @@ void mp_draw_transition_sky(void) {
 
 /* localdecomp:start mp_return_to_menu_archive */
 typedef struct {
-    u8 pad0[0x18];
-    s16 selectedSlot;
-    u8 pad1A[0x15C - 0x1A];
-    s32 state;
-    u8 pad160[4];
-    s32 request;
-    u8 pad168[0x17C - 0x168];
-    s32 saveEnabled;
-} TransitionCardState;
-typedef struct {
     u8 pad0[0x10];
     u32 flags;
 } ModeFlags;
 typedef struct {
-    u8 pad0[7];
-    u8 suspended;
-    u8 pad8[0x38];
-} StreamState;
-typedef struct {
     u8 pad0[0x90];
     s32 handles[6];
 } SoundBanks;
-extern TransitionCardState mp_memcard_block_00295378;
+extern struct MpMemcardBlock mp_memcard_block_00295378;
 extern ModeFlags mp_transition_mode_state_00295378;
-extern StreamState mp_stream_state_00295378;
+extern struct MpStreamState mp_stream_state_00295378;
 extern SoundBanks mp_sound_state_00295378;
 extern u8 mp_active_visibility_mask[];
 extern s32 D_002442EC;
@@ -181,7 +170,6 @@ extern s32 mp_requested_level;
 extern void func_00280130(void *, s32, s32);
 extern void mp_request_mode(s32, s32, s32, s32, s32);
 extern void mp_apply_mode_change(void);
-extern void func_001264E0(s32);
 extern s32 sound_set_reverb(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern void sound_before_pump_stub(void);
 extern s32 sound_pump(void);
@@ -199,8 +187,10 @@ extern s32 mp_read_menu_archive(void);
 extern s32 sound_disc_sync(s32);
 extern void mp_remove_draw_dma_handlers(void);
 
-/* mp_return_to_menu_archive: Handle a negative destination. Release sound handles and finish
-   card operations before fading out and reading the menu archive. */
+/*
+ * Handle a negative destination. Release sound handles and finish card operations before fading
+ * out and reading the menu archive.
+ */
 void mp_return_to_menu_archive(void)
 {
     s32 handleIndex;
@@ -228,10 +218,10 @@ void mp_return_to_menu_archive(void)
         mp_update_memory_cards();
         mp_update_card_dialog();
     }
-    if (mp_memcard_block_00295378.saveEnabled != 0)
-        mp_memcard_block_00295378.saveEnabled = 0;
-    if (mp_memcard_block_00295378.selectedSlot >= 0)
-        mp_memcard_block_00295378.selectedSlot = -1;
+    if (mp_memcard_block_00295378.pending != 0)
+        mp_memcard_block_00295378.pending = 0;
+    if (mp_memcard_block_00295378.file_status >= 0)
+        mp_memcard_block_00295378.file_status = -1;
     mp_card_dialog_flags &= ~0x200;
     sound_set_disc_callback(0);
     mp_stream_state_00295378.suspended = 0;
@@ -249,8 +239,7 @@ void mp_return_to_menu_archive(void)
 /* localdecomp:end mp_return_to_menu_archive */
 
 /* localdecomp:start mp_transition_setup_stub */
-/* mp_transition_setup_stub: Empty hook called after selecting the movie and before initializing
-   the scene. */
+/* Empty hook called after selecting the movie and before initializing the scene. */
 void mp_transition_setup_stub(void) {
 }
 /* localdecomp:end mp_transition_setup_stub */

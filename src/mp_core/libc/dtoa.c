@@ -7,8 +7,10 @@
 /* localdecomp:start decimal_quotient_digit */
 extern s32 decimal_compare_00119238(Bigint_1171C8 *, Bigint_1171C8 *);
 
-/* decimal_quotient_digit: Return one decimal digit of dividend divided by divisor. Leave the
- * remainder in dividend for the next digit. */
+/*
+ * Return one decimal digit of dividend divided by divisor. Leave the remainder in dividend for the
+ * next digit.
+ */
 s32 decimal_quotient_digit(Bigint_1171C8 *dividend, Bigint_1171C8 *divisor)
 {
     s32 topIndex;
@@ -40,8 +42,8 @@ s32 decimal_quotient_digit(Bigint_1171C8 *dividend, Bigint_1171C8 *divisor)
             borrow = lowDiff >> 16;
             highDiff = (*numeratorWord >> 16) - (highProduct & 0xFFFF) + borrow;
             borrow = highDiff >> 16;
-            ((u16 *)numeratorWord)[1] = (u16)highDiff;
-            ((u16 *)numeratorWord)[0] = (u16)lowDiff;
+            ((u16 *)numeratorWord)[1] = highDiff;
+            ((u16 *)numeratorWord)[0] = lowDiff;
             numeratorWord++;
         } while (divisorWord <= divisorTop);
         if (!*numeratorTop) {
@@ -67,8 +69,8 @@ s32 decimal_quotient_digit(Bigint_1171C8 *dividend, Bigint_1171C8 *divisor)
             borrow = lowDiff >> 16;
             highDiff = (*numeratorWord >> 16) - (highProduct & 0xFFFF) + borrow;
             borrow = highDiff >> 16;
-            ((u16 *)numeratorWord)[1] = (u16)highDiff;
-            ((u16 *)numeratorWord)[0] = (u16)lowDiff;
+            ((u16 *)numeratorWord)[1] = highDiff;
+            ((u16 *)numeratorWord)[0] = lowDiff;
             numeratorWord++;
         } while (divisorWord <= divisorTop);
         numeratorWord = dividend->words;
@@ -100,9 +102,11 @@ typedef struct DtoaContext {
 extern double mp_powers_of_ten[];
 extern double mp_large_powers_of_ten[];
 
-/* dtoa_r: Format value into digits owned by context. Mode selects shortest, significant or
- * fractional digits. Return the string and report the decimal point and sign. If supplied,
- * end receives the position past the digits. */
+/*
+ * Format value into digits owned by context. Mode selects shortest, significant or fractional
+ * digits. Return the string and report the decimal point and sign. If supplied, end receives the
+ * position past the digits.
+ */
 char *dtoa_r(DtoaContext *context, double value, s32 mode, s32 digits, s32 *decimalPoint, s32 *negative, char **end)
 {
     extern void *decimal_alloc();
@@ -244,7 +248,7 @@ char *dtoa_r(DtoaContext *context, double value, s32 mode, s32 digits, s32 *deci
     for (context->resultClass = 0; sizeof(Bigint_1171C8) - sizeof(u32) + shift <= index; shift <<= 1) {
         context->resultClass++;
     }
-    context->result = (Bigint_1171C8 *)decimal_alloc(context, context->resultClass);
+    context->result = decimal_alloc(context, context->resultClass);
     cursor = start = (char *)context->result;
 
     if (limit >= 0 && limit <= 14 && tryFast) {
@@ -304,7 +308,7 @@ char *dtoa_r(DtoaContext *context, double value, s32 mode, s32 digits, s32 *deci
             for (index = 0;;) {
                 wholeDigit = scaled.value;
                 scaled.value -= wholeDigit;
-                *cursor++ = '0' + (s32)wholeDigit;
+                *cursor++ = '0' + wholeDigit;
                 if (scaled.value < tolerance.value) {
                     goto ret1;
                 }
@@ -322,7 +326,7 @@ char *dtoa_r(DtoaContext *context, double value, s32 mode, s32 digits, s32 *deci
             for (index = 1;; index++, scaled.value *= 10.) {
                 wholeDigit = scaled.value;
                 scaled.value -= wholeDigit;
-                *cursor++ = '0' + (s32)wholeDigit;
+                *cursor++ = '0' + wholeDigit;
                 if (index == limit) {
                     if (scaled.value > 0.5 + tolerance.value) {
                         goto bump_up;
@@ -588,15 +592,13 @@ ret1:
 TEXT_FILL(1);
 
 /* localdecomp:start environment_lock */
-/* environment_lock: Begin environment access for context. The lock hook does nothing in this
- * runtime. */
+/* Begin environment access for context. The lock hook does nothing in this runtime. */
 void environment_lock(void *context) {
 }
 /* localdecomp:end environment_lock */
 
 /* localdecomp:start environment_unlock */
-/* environment_unlock: End environment access for context. The matching unlock hook also does
- * nothing. */
+/* End environment access for context. The matching unlock hook also does nothing. */
 void environment_unlock(void *context) {
 }
 /* localdecomp:end environment_unlock */

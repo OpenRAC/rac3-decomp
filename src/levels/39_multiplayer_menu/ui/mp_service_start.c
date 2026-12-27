@@ -5,15 +5,14 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_service_start.h"
 
 /* localdecomp:start func_L39_0059D8F0 */
-/*
- * mp_service_start: Runs two kernel-service calls on the handle a0 (`module_stop` with 0, 0 and
- * a scratch buffer, then `module_unload`) and returns 0 when both succeed, or the negative error.
- * Returns -1 for a negative handle. Called by `mp_service_start_current`, which passes it the id from
- * `sce_sif_search_module`.
- */
 extern s32 module_stop(s32, s32, s32, void *);
 extern s32 module_unload(s32);
 
+/*
+ * Stops a module of the other processor and unloads it. Returns 0, or a negative number on an
+ * error. Runs two kernel-service calls on the handle a0 (`module_stop` with 0, 0 and a scratch
+ * buffer, then `module_unload`) and returns 0 when both succeed, or the negative error.
+ */
 s32 mp_service_start(s32 module_id) {
     s32 stop_result[2];
     s32 result = -1;
@@ -33,15 +32,14 @@ s32 mp_service_start(s32 module_id) {
 /* localdecomp:end func_L39_0059D8F0 */
 
 /* localdecomp:start func_L39_0059D940 */
-/*
- * mp_service_start_current: Gets an id from `sce_sif_search_module` and, if it is not negative, runs
- * `mp_service_start` on it. Returns that result, or 0 when there is no id. Same code as
- * rac4-decomp's func_0045F460.
- */
+/* Same code as rac4-decomp's func_0045F460. */
 s32 sce_sif_search_module();
 s32 mp_service_start(s32);
 
-/* from rac4-decomp's func_0045F460 */
+/*
+ * From rac4-decomp's func_0045F460 Gets an id from `sce_sif_search_module` and, if it is not
+ * negative, runs `mp_service_start` on it. Returns that result, or 0 when there is no id.
+ */
 s32 mp_service_start_current(void) {
     s32 module_id;
     module_id = sce_sif_search_module();
@@ -53,13 +51,6 @@ s32 mp_service_start_current(void) {
 /* localdecomp:end func_L39_0059D940 */
 
 /* localdecomp:start func_L39_0059D978 */
-/*
- * mp_startup: Start-up of the multiplayer program, run from its entry (`mp_entry`) with
- * the program name, an argument count and an argument list. It fades to black
- * (`fade_to_black_mp`, 5), runs a long fixed series of engine initialisers (a loop
- * over 8 slots in two groups of four is among them), calls `mp_service_start_current`, and
- * finally passes the arguments on to `load_exec` (the C runtime's start).
- */
 s32 mp_service_start_current(void);
 extern void fade_to_black_mp(s32);
 extern void sound_before_pump_stub(void);
@@ -85,6 +76,14 @@ extern void ring_rpc_shutdown(void);
 extern void sif_exit_commands(void);
 extern void load_exec(void *, s32, void *);
 
+/*
+ * Closes sound, disc, network and display, then starts another program with the given arguments.
+ * Start-up of the multiplayer program, run from its entry (`mp_entry`) with the program name, an
+ * argument count and an argument list. It fades to black (`fade_to_black_mp`, 5), runs a long
+ * fixed series of engine initialisers (a loop over 8 slots in two groups of four is among them),
+ * calls `mp_service_start_current`, and finally passes the arguments on to `load_exec` (the C
+ * runtime's start).
+ */
 void mp_startup(void *prog_name, s32 argc, void *argv)
 {
     s32 i;

@@ -4,8 +4,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d6694.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-typedef struct { u8 pad[0x10]; f32 x; f32 y; } WalkerMoby;
 typedef struct {
     u8 pad[0xDC];
     f32 weave_angle;
@@ -13,8 +14,6 @@ typedef struct {
     s16 weave_time_min;
     s16 weave_time_max;
 } MobyWalker;
-typedef struct { u8 pad[16]; u8 sub[248 - 16]; f32 f; } S457;
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_0045A6F0 */
 extern s32 game_mode_stack_depth_l01;
@@ -38,7 +37,6 @@ extern s32 game_mode_previous_l01;
 extern s32 game_mode_requested;
 extern s32 game_mode_current;
 extern s32 game_mode_done_flag_l01;
-extern s32 game_mode_stack_depth_l01;
 
 /* from rac4-decomp's func_L00_005F53A0 */
 /* Makes mode the current game mode at once: no change pending and an empty mode stack. */
@@ -53,31 +51,29 @@ void game_mode_reset(s32 mode) {
 
 /* localdecomp:start func_L01_0045A748 */
 extern f32 fast_atan2(f32, f32);
-extern s32 walker_step(f32 *, f32 *, f32);
+extern s32 walker_step(struct Moby *, f32 *, f32);
 /* Runs walker_step for moby towards point, asking it to face the point. */
-void walker_step_facing_point(f32 *moby, f32 *point) {
-    walker_step(moby, point, fast_atan2(point[0] - moby[4], point[1] - moby[5]));
+void walker_step_facing_point(struct Moby *moby, f32 *point) {
+    walker_step(moby, point, fast_atan2(point[0] - moby->position.x, point[1] - moby->position.y));
 }
 /* localdecomp:end func_L01_0045A748 */
 
 LINKER_REMNANT("asm/levels", func_L01_0045A7A0);
 
 /* localdecomp:start func_L01_0045A7A8 */
-extern s32 walker_step(f32 *, f32 *, f32);
-extern MobyWalker *moby_get_walker(WalkerMoby *);
-extern f32 fast_atan2(f32, f32);
+extern MobyWalker *moby_get_walker(struct Moby *);
 extern f32 angle_add(f32, f32);
 extern s32 timer_tick_short(s16 *);
 extern s32 rand_int(s32, s32);
 /* Like walker_step_facing_point, but the yaw is offset by the given angle and by the walker's
    weave angle, which flips sign whenever its random timer runs out. Returns 8 for a moby without
    a walker. */
-s32 walker_step_weaving(WalkerMoby *moby, f32 *goal, f32 yaw) {
+s32 walker_step_weaving(struct Moby *moby, f32 *goal, f32 yaw) {
     MobyWalker *walker = moby_get_walker(moby);
     if (walker == 0) {
         return 8;
     }
-    yaw = angle_add(fast_atan2(goal[0] - moby->x, goal[1] - moby->y), yaw);
+    yaw = angle_add(fast_atan2(goal[0] - moby->position.x, goal[1] - moby->position.y), yaw);
     if (walker->weave_angle != 0.0f) {
         yaw = angle_add(yaw, walker->weave_angle);
         if (timer_tick_short(&walker->weave_timer) != 0) {
@@ -85,7 +81,7 @@ s32 walker_step_weaving(WalkerMoby *moby, f32 *goal, f32 yaw) {
             walker->weave_timer = rand_int(walker->weave_time_min, walker->weave_time_max);
         }
     }
-    return ((s32 (*)(WalkerMoby *, f32 *, f32))walker_step)(moby, goal, yaw);
+    return ((s32 (*)(struct Moby *, f32 *, f32))walker_step)(moby, goal, yaw);
 }
 /* localdecomp:end func_L01_0045A7A8 */
 

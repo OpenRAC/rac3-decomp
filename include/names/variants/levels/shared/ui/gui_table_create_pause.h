@@ -6,6 +6,8 @@
 #define text_get func_00381FF0_00491AF0
 #undef gui_element_set_position
 #define gui_element_set_position func_L01_00516470_00491AF0
+#undef gui_element_set_flags_level
+#define gui_element_set_flags_level func_L01_00516B90_00491AF0
 #undef gui_element_set_size
 #define gui_element_set_size func_L01_00517538_00491AF0
 #undef gui_l01_container_create

@@ -3,21 +3,14 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
+#include "pvars/shared_render.h"
+#include "structs/render_types.h"
+#include "structs/moby.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005FE2E0);
 
 /* localdecomp:start func_L39_005FE358 */
 #include "vu0.h"
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    f32 v[4][4];
-    s32 col[4];
-    f32 q[8];
-    long z70;
-    long r78;
-    long c80;
-    long c88;
-} SpinningDecalPacket;
 
 extern s32 mp_current_mode;
 __asm__(".extern D_L39_00241128, 16");
@@ -37,10 +30,10 @@ extern long texture_tex0_get(s32);
 /* Draws two textured quads at pos, laid on the surface with the given normal and spinning in
    opposite directions with a period of 150 frames. scale is the half size, colors (two words)
    overrides the default colors and alt_texture picks the second texture pair. */
-void spinning_decals_draw_mp(u8 *pos, u8 *normal, void *colors, s32 alt_texture, f32 scale) {
+void spinning_decals_draw_mp(struct SpinningDecalsVars *pos, u8 *normal, void *colors, s32 alt_texture, f32 scale) {
     SpinningDecalPacket quad;
-    u128_t orientation[4];
-    u128_t spin[4];
+    vu0_q orientation[4];
+    vu0_q spin[4];
     f32 angles[4];
     f32 spin_angles[4];
     s32 i;
@@ -71,7 +64,7 @@ void spinning_decals_draw_mp(u8 *pos, u8 *normal, void *colors, s32 alt_texture,
         matrix_from_angles(spin, spin_angles);
         matrix_from_angles(orientation, angles);
         mat4_multiply(orientation, orientation, spin);
-        orientation[3] = *(u128_t *)pos;
+        orientation[3] = *(vu0_q *)&pos->unk_00;
         if (colors == 0) {
             for (j = 0; j < 4; j++) {
                 quad.col[j] = D_001D9928_sda[i];
@@ -82,13 +75,13 @@ void spinning_decals_draw_mp(u8 *pos, u8 *normal, void *colors, s32 alt_texture,
             }
         }
         if (alt_texture) {
-            quad.r78 = texture_tex0_get((i & 1) ? 0x57 : 0x58);
+            quad.tex0 = texture_tex0_get((i & 1) ? 0x57 : 0x58);
         } else {
-            quad.r78 = texture_tex0_get((i & 1) ? 0x12 : 0x11);
+            quad.tex0 = texture_tex0_get((i & 1) ? 0x12 : 0x11);
         }
-        quad.c80 = 0xFF9000000260L;
-        quad.c88 = 0x8000000044L;
-        quad.z70 = 0;
+        quad.unk_80 = 0xFF9000000260L;
+        quad.unk_88 = 0x8000000044L;
+        quad.unk_70 = 0;
         quad.v[0][0] = -1.0f; quad.v[0][1] = 0.0f; quad.v[0][2] = 1.0f; quad.v[0][3] = 1.0f;
         quad.v[1][0] = 1.0f; quad.v[1][1] = 0.0f; quad.v[1][2] = 1.0f; quad.v[1][3] = 1.0f;
         quad.v[2][0] = -1.0f; quad.v[2][1] = 0.0f; quad.v[2][2] = -1.0f; quad.v[2][3] = 1.0f;
@@ -107,53 +100,48 @@ void spinning_decals_draw_mp(u8 *pos, u8 *normal, void *colors, s32 alt_texture,
 /* localdecomp:start func_L39_005FE6A0 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_005FE6A0;
-typedef struct { V_005FE6A0 pos; V_005FE6A0 r[3]; } ThrowSolveBasis;
-
 typedef struct {
-    u8 pad0[0x10];
-    V_005FE6A0 pos;
-    u8 pad20[0xE0 - 0x20];
-    V_005FE6A0 vE0;
-} ThrowSolveMobyView;
+    /* 0x00 */ vu0_v4 pos;
+    /* 0x10 */ vu0_v4 r[3];
+} ThrowSolveBasis;
+
 
 typedef struct {
     u8 pad0[0x1A0];
-    s32 x1A0;
+    s32 unk_1A0;
 } ThrowSolvePadView;
 
 typedef struct {
     u8 pad0[0x14];
     u8 *vt;
     u8 pad18[0x20 - 0x18];
-    V_005FE6A0 m20[4];
+    vu0_v4 unk_20[4];
     u8 pad60[0x2D8 - 0x60];
-    s16 h2D8;
+    s16 unk_2D8;
     u8 pad2DA[0x380 - 0x2DA];
-    V_005FE6A0 r[3];
+    vu0_v4 r[3];
     u8 pad3B0[0x19E4 - 0x3B0];
-    u8 b19E4;
+    u8 unk_19E4;
     u8 pad19E5[0x1A0C - 0x19E5];
-    u8 b1A0C;
+    u8 unk_1A0C;
     u8 pad1A0D[0x23A0 - 0x1A0D];
-    V_005FE6A0 v23A0;
+    vu0_v4 unk_23A0;
     u8 pad23B0[0x23C0 - 0x23B0];
-    V_005FE6A0 v23C0;
+    vu0_v4 unk_23C0;
     u8 pad23D0[0x2524 - 0x23D0];
-    ThrowSolveMobyView *moby;
+    struct Moby *moby;
     u8 pad2528[0x2534 - 0x2528];
-    ThrowSolvePadView *x2534;
+    ThrowSolvePadView *unk_2534;
 } ThrowSolveHeroView;
 
 typedef struct {
     u8 pad0[0x10];
-    V_005FE6A0 pos;
+    vu0_v4 pos;
     u8 pad20[0xC0 - 0x20];
-    V_005FE6A0 r[3];
+    vu0_v4 r[3];
 } ThrowSolveBasisSource;
 
 extern u8 hero_value_decode_table[];
-extern void vec_scale(void *, void *, f32);
 extern f32 vec3_dot(void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
@@ -170,20 +158,20 @@ extern s32 hero_pad_button_for_mp(s32, s32);
 /* Computes the launch velocity of a thrown object. The aim point is the target moby, or a point
    between lo and hi away along the hero's aim; out gets a horizontal velocity of the given speed
    plus the vertical part that makes a ballistic arc under gravity reach that point. */
-void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, V_005FE6A0 *origin, ThrowSolveMobyView *target_moby,
+void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, vu0_v4 *velocity, vu0_v4 *origin, struct Moby *target_moby,
                        ThrowSolveBasisSource *basis, f32 min_range, f32 max_range, f32 speed, f32 gravity) {
-    V_005FE6A0 flat;
-    V_005FE6A0 v10;
-    V_005FE6A0 up_dir;
-    V_005FE6A0 aim_point;
-    V_005FE6A0 to_aim;
-    V_005FE6A0 v50;
-    V_005FE6A0 v60;
-    V_005FE6A0 v70;
-    V_005FE6A0 v80;
-    V_005FE6A0 vertical;
+    vu0_v4 flat;
+    vu0_v4 v10;
+    vu0_v4 up_dir;
+    vu0_v4 aim_point;
+    vu0_v4 to_aim;
+    vu0_v4 v50;
+    vu0_v4 v60;
+    vu0_v4 v70;
+    vu0_v4 v80;
+    vu0_v4 vertical;
     ThrowSolveBasis mat;
-    V_005FE6A0 quat;
+    vu0_v4 quat;
     f32 range;
     f32 inv_time;
     f32 flight_time;
@@ -195,7 +183,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, 
         mat.r[1] = basis->r[1];
         mat.r[2] = basis->r[2];
     } else {
-        mat.pos = ratchet->moby->pos;
+        mat.pos = ratchet->moby->position;
         mat.r[0] = ratchet->r[0];
         mat.r[1] = ratchet->r[1];
         mat.r[2] = ratchet->r[2];
@@ -204,8 +192,8 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, 
     velocity->y = 0.0f;
     velocity->z = 0.0f;
     velocity->w = 0.0f;
-    if (ratchet != 0 && ratchet->h2D8 != 0) {
-        vec_scale(&up_dir, &ratchet->moby->vE0, -1.0f);
+    if (ratchet != 0 && ratchet->unk_2D8 != 0) {
+        vec_scale(&up_dir, &ratchet->moby->matrix[2], -1.0f);
     } else {
         gravity_up_at_mp(&mat, &up_dir, 0);
     }
@@ -218,7 +206,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, 
 
         /* The byte at +0x19E4 is stored scrambled through a table; when it decodes to 1 the
            hero's virtual at +0x34 is called with 0x1D. */
-        q = &ratchet->b19E4;
+        q = &ratchet->unk_19E4;
         t = *q;
         if (t == 0) {
             x = 0;
@@ -241,18 +229,18 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, 
             (*(void (**)(void *, s32, s32, s32, s32))(ratchet->vt + 0x34))(ratchet, 0x1D, 0, 0, 1);
         }
         }
-        if ((ratchet->x2534->x1A0 & hero_pad_button_for_mp(4, 0)) && ratchet->b1A0C == 0) {
-            V_005FE6A0 axis;
-            V_005FE6A0 up;
-            V_005FE6A0 xf[3];
-            V_005FE6A0 rot[3];
-            V_005FE6A0 p;
+        if ((ratchet->unk_2534->unk_1A0 & hero_pad_button_for_mp(4, 0)) && ratchet->unk_1A0C == 0) {
+            vu0_v4 axis;
+            vu0_v4 up;
+            vu0_v4 xf[3];
+            vu0_v4 rot[3];
+            vu0_v4 p;
             f32 h;
             f32 c;
             f32 nd;
             f32 t;
 
-            vec_set_length(&up, &ratchet->v23C0, 1.0f);
+            vec_set_length(&up, &ratchet->unk_23C0, 1.0f);
             c = vec3_dot(&up, &up_dir);
             if (c < -0.933f) {
                 goto clamp;
@@ -265,14 +253,14 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, 
             vec_scale(&quat, &axis, fast_sin(h));
             quat.w = fast_cos(h);
             front_mat3_from_quat(&quat, rot);
-            matrix_multiply(xf, rot, &ratchet->v23C0);
+            matrix_multiply(xf, rot, &ratchet->unk_23C0);
             nd = -vec3_dot(&mat.pos, &up_dir);
-            vec_set_length(&p, &ratchet->v23C0, 1.0f);
+            vec_set_length(&p, &ratchet->unk_23C0, 1.0f);
             t = vec3_dot(&up_dir, &p);
             if (0.0f < t) {
-                vec_scale(&p, &p, (vec3_dot(&up_dir, &ratchet->v23A0) + nd) / t);
-                vec_sub_ba(&p, &ratchet->v23A0, &p);
-                vec_sub_ba(&p, &p, &ratchet->v23A0);
+                vec_scale(&p, &p, (vec3_dot(&up_dir, &ratchet->unk_23A0) + nd) / t);
+                vec_sub_ba(&p, &ratchet->unk_23A0, &p);
+                vec_sub_ba(&p, &p, &ratchet->unk_23A0);
                 vec_scale(&v10, &up_dir, vec3_dot(&p, &up_dir));
                 vec_sub_ab(&flat, &p, &v10);
                 range = vec_length(&flat);
@@ -291,7 +279,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, 
             clamp:
                 velocity->z = 0.90203f;
                 velocity->x = sqrt_asm(1.0f - 0.90203f * 0.90203f);
-                vec_rotate_by_matrix(velocity, velocity, ratchet->m20);
+                vec_rotate_by_matrix(velocity, velocity, ratchet->unk_20);
             } else {
                 vec_rotate_by_matrix(velocity, velocity, &mat.r[0]);
             }
@@ -299,7 +287,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, V_005FE6A0 *velocity, 
         vec_set_length(velocity, velocity, range);
         vec_add_ba(&aim_point, velocity, &mat.pos);
     } else {
-        aim_point = target_moby->pos;
+        aim_point = target_moby->position;
     }
     vec_sub_ab(&to_aim, &aim_point, origin);
     vec_scale(&v10, &up_dir, vec3_dot(&to_aim, &up_dir));

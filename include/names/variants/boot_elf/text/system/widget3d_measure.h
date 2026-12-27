@@ -4,8 +4,6 @@
 
 #undef display_is_50hz
 #define display_is_50hz D_00143950_b_003AA780
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef packet_write_ptr_003AA780
 #define packet_write_ptr_003AA780 D_001DA050_003AA780
 #undef packet_write_ptr_g

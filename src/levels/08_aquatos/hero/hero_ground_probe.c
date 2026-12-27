@@ -5,62 +5,69 @@
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/08_aquatos/hero/hero_ground_probe.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/aquatos_records.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L08_004D0B40 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0xAA]; s16 oclass;
-} HeroGroundMobyAquatos;
-typedef struct {
-    u8 pad0[0x18]; HeroGroundMobyAquatos *moby; s32 count;
-    vu0_v4 v20;
-    u8 pad30[0x10];
-    vu0_v4 v40;
-} HeroGroundCollResultAquatos;
-typedef union { f32 f; s32 i; } FloatBits_004D0B40;
-typedef union { f32 f[2]; s32 i[2]; } FloatPair_004D0B40;
-typedef union { s16 s; u16 u; } ShortBits_004D0B40;
-typedef union { f32 f[4]; s32 i[4]; } Vec4_004D0B40;
+typedef union {
+    f32 f;
+    s32 i;
+} FloatBits;
+typedef union {
+    f32 f[2];
+    s32 i[2];
+} FloatPair;
+typedef union {
+    s16 s;
+    u16 u;
+} ShortBits;
+typedef union {
+    f32 f[4];
+    s32 i[4];
+} Vec4_004D0B40;
 typedef struct {
     u8 pad0[0x80];
     vu0_v4 pos;                         /* 0x80 */
     u8 pad90[0x20];
-    vu0_v4 vB0;                         /* 0xB0: gravity point, w > 0 pulls towards it */
+    vu0_v4 unk_B0;                         /* 0xB0: gravity point, w > 0 pulls towards it */
     u8 padC0[0x284 - 0xC0];
-    f32 f284;                           /* 0x284: capsule radius */
+    f32 unk_284;                           /* 0x284: capsule radius */
     u8 pad288[0x2C0 - 0x288];
-    Vec4_004D0B40 v2C0;                 /* 0x2C0: ground normal */
-    vu0_v4 v2D0;                        /* 0x2D0: water normal */
-    vu0_v4 v2E0;                        /* 0x2E0: gravity direction */
-    vu0_v4 v2F0;                        /* 0x2F0: ground point */
-    vu0_v4 v300;                        /* 0x300: last ground point */
-    vu0_v4 v310;                        /* 0x310: gravity override, used while w != 0 */
-    FloatPair_004D0B40 f320;            /* 0x320: side heights */
-    FloatPair_004D0B40 f328;            /* 0x328: side tilts y */
-    FloatPair_004D0B40 f330;            /* 0x330: side tilts x */
-    FloatBits_004D0B40 f338;            /* 0x338: ground z */
-    f32 f33C;                           /* 0x33C: ground distance */
-    FloatBits_004D0B40 f340;            /* 0x340: ground slope */
-    FloatBits_004D0B40 f344;            /* 0x344: ground tilt y */
-    FloatBits_004D0B40 f348;            /* 0x348: ground tilt x */
-    f32 f34C;                           /* 0x34C: downhill yaw */
-    f32 f350;                           /* 0x350: water surface z */
-    f32 f354;
-    s32 w358;                           /* 0x358: frames in water */
-    void *w35C;                         /* 0x35C: ground moby */
-    s32 w360;                           /* 0x360: frames on the ground */
+    Vec4_004D0B40 normal;                 /* 0x2C0: ground normal */
+    vu0_v4 water_surface_normal;                        /* 0x2D0: water normal */
+    vu0_v4 down;                        /* 0x2E0: gravity direction */
+    vu0_v4 ground_point;                        /* 0x2F0: ground point */
+    vu0_v4 last_ground;                        /* 0x300: last ground point */
+    vu0_v4 gravity_dir_override;                        /* 0x310: gravity override, used while w != 0 */
+    FloatPair unk_320;            /* 0x320: side heights */
+    FloatPair unk_328;            /* 0x328: side tilts y */
+    FloatPair unk_330;            /* 0x330: side tilts x */
+    FloatBits unk_338;            /* 0x338: ground z */
+    f32 ground_clearance;                           /* 0x33C: ground distance */
+    FloatBits unk_340;            /* 0x340: ground slope */
+    FloatBits unk_344;            /* 0x344: ground tilt y */
+    FloatBits unk_348;            /* 0x348: ground tilt x */
+    f32 downhill_yaw;                           /* 0x34C: downhill yaw */
+    f32 water_height;                           /* 0x350: water surface z */
+    f32 quicksand_height;
+    s32 in_water_frames;                           /* 0x358: frames in water */
+    void *ground_moby;                         /* 0x35C: ground moby */
+    s32 ground_frames;                           /* 0x360: frames on the ground */
     u8 pad364[6];
-    s16 h36A;                           /* 0x36A */
-    ShortBits_004D0B40 h36C;            /* 0x36C: frames off the ground */
-    ShortBits_004D0B40 h36E;            /* 0x36E: frames in the air */
+    s16 unk_36A;                           /* 0x36A */
+    ShortBits unk_36C;            /* 0x36C: frames off the ground */
+    ShortBits unk_36E;            /* 0x36E: frames in the air */
     u8 pad370[0x46C - 0x370];
-    u8 b46C;
+    u8 landed_frames;
     u8 pad46D[0xBF0 - 0x46D];
-    void *wBF0;                         /* 0xBF0: last landed moby */
+    void *last_landed_moby;                         /* 0xBF0: last landed moby */
     u8 padBF4[0x1470 - 0xBF4];
-    s16 h1470;                          /* 0x1470: ground type */
+    s16 ground_type;                          /* 0x1470: ground type */
     u8 pad1472[0x147F - 0x1472];
-    u8 b147F;                           /* 0x147F: ground sound class */
+    u8 ground_sound_class;                           /* 0x147F: ground sound class */
     u8 pad1480[0x25C0 - 0x1480];
     void *moby;                         /* 0x25C0 */
     u8 pad25C4[8];
@@ -68,8 +75,8 @@ typedef struct {
     u8 pad25D0[0x25F4 - 0x25D0];
     u8 mode;                            /* 0x25F4: gravity mode */
 } HeroGroundStateAquatos;
-extern HeroGroundStateAquatos hero;
-extern HeroGroundCollResultAquatos coll_result;
+extern struct Hero hero;
+extern struct CollResult coll_result;
 extern s32 level_current;
 extern s32 level_custom_gravity;
 extern s32 hero_hand_blocks_firing(void);
@@ -108,172 +115,172 @@ void hero_ground_probe_aquatos(void) {
     s32 side;
     f32 angle;
     f32 sign;
-    u8 *info;
+    struct HeroGroundProbeAquatosInfo *info;
     s32 alongGravity;
     f32 height;
 
-    hero.h36E.u++;
-    hero.h36C.u++;
-    hero.v2C0.f[2] = 1.0f;
-    hero.v2C0.i[0] = 0;
-    hero.v2C0.i[1] = 0;
-    hero.f340.i = 0;
-    hero.f338.i = 0;
-    qzero(&hero.v2F0);
-    hero.h36A = 0;
-    hero.f33C = 32.0f;
-    hero.w35C = 0;
-    if (hero.w358 != 0)
-        hero.w358++;
+    (u16)hero.air_frames++;
+    (u16)hero.frames_off_any++;
+    hero.ground_normal.z = 1.0f;
+    (*(HeroGroundStateAquatos *)&hero).normal.i[0] = 0;
+    (*(HeroGroundStateAquatos *)&hero).normal.i[1] = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_340.i = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_338.i = 0;
+    qzero(&hero.ground_point);
+    hero.on_no_walk_moby = 0;
+    hero.ground_clearance = 32.0f;
+    hero.ground_moby = 0;
+    if (hero.in_water_frames != 0)
+        hero.in_water_frames++;
     alongGravity = 1;
-    height = hero.f284 * 2.2f;
+    height = hero.radius * 2.2f;
     if (hero.state_type == 2)
-        height = hero.f284 * 2.9f;
+        height = hero.radius * 2.9f;
     if (hero_hand_blocks_firing())
         height = 0.0f;
     hero_vertical_probe_points(&rayStart, &rayEnd, alongGravity, height, -48.0f);
-    if (coll_line(&rayStart, &rayEnd, 2, hero.moby, 0) == 0)
+    if (coll_line(&rayStart, &rayEnd, 2, hero.body_moby, 0) == 0)
         goto probed;
-    hero.b147F = coll_hit_footstep_set();
+    hero.ground_sound_class = coll_hit_footstep_set();
     if (coll_result.moby != 0) {
-        hero.b147F = 0;
+        hero.ground_sound_class = 0;
         if (level_current == 2) {
-            if (coll_result.moby->oclass == 0x18C6) hero.b147F = 2;
-            if (coll_result.moby->oclass == 0x18AF) hero.b147F = 2;
+            if (coll_result.moby->oclass == 0x18C6) hero.ground_sound_class = 2;
+            if (coll_result.moby->oclass == 0x18AF) hero.ground_sound_class = 2;
         }
         if (level_current == 5) {
-            if (coll_result.moby->oclass == 0x1607) hero.b147F = 2;
-            if (coll_result.moby->oclass == 0x1681) hero.b147F = 2;
-            if (coll_result.moby->oclass == 0x15F7) hero.b147F = 2;
-            if (coll_result.moby->oclass == 0x16BB) hero.b147F = 3;
+            if (coll_result.moby->oclass == 0x1607) hero.ground_sound_class = 2;
+            if (coll_result.moby->oclass == 0x1681) hero.ground_sound_class = 2;
+            if (coll_result.moby->oclass == 0x15F7) hero.ground_sound_class = 2;
+            if (coll_result.moby->oclass == 0x16BB) hero.ground_sound_class = 3;
         }
         if (level_current == 8) {
-            if (coll_result.moby->oclass == 0x1A44) hero.b147F = 2;
+            if (coll_result.moby->oclass == 0x1A44) hero.ground_sound_class = 2;
         }
         if (level_current == 10) {
-            if (coll_result.moby->oclass == 0x1645) hero.b147F = 3;
-            if (coll_result.moby->oclass == 0x162E) hero.b147F = 1;
+            if (coll_result.moby->oclass == 0x1645) hero.ground_sound_class = 3;
+            if (coll_result.moby->oclass == 0x162E) hero.ground_sound_class = 1;
         }
         if (level_current == 0x15) {
-            if (coll_result.moby->oclass == 0x1BA9) hero.b147F = 3;
+            if (coll_result.moby->oclass == 0x1BA9) hero.ground_sound_class = 3;
         }
     }
-    hero.h1470 = collision_hit_material();
-    if (hero.h1470 == 0) {
-        hero.f350 = surface_height_at(&coll_result.v20, &hero.v2D0);
-        if (hero.pos.z < hero.f350 && hero.w358 <= 0)
-            hero.w358 = 1;
-        if (coll_line(&rayStart, &rayEnd, 0x24, hero.moby, 0) == 0)
+    hero.ground_type = collision_hit_material();
+    if (hero.ground_type == 0) {
+        hero.water_height = surface_height_at(&coll_result.pos, &hero.water_surface_normal);
+        if (hero.pos.z < hero.water_height && hero.in_water_frames <= 0)
+            hero.in_water_frames = 1;
+        if (coll_line(&rayStart, &rayEnd, 0x24, hero.body_moby, 0) == 0)
             goto probed;
-        hero.b147F = coll_hit_footstep_set();
+        hero.ground_sound_class = coll_hit_footstep_set();
     }
     if (coll_result.moby != 0) {
         if (moby_is_class_500_to_540(coll_result.moby))
-            hero.h36A = 1;
+            hero.on_no_walk_moby = 1;
         info = moby_damage_record(coll_result.moby);
-        if (info != 0 && (*(u16 *)(info + 0x1E) & 8))
-            hero.h36A = 1;
+        if (info != 0 && (info->unk_1E & 8))
+            hero.on_no_walk_moby = 1;
         info = moby_moving_collision(coll_result.moby);
-        if (info != 0 && (*(s32 *)(info + 0x3C) & 8))
-            hero.h36A = 1;
+        if (info != 0 && (info->unk_3C & 8))
+            hero.on_no_walk_moby = 1;
     }
     if (coll_result.count > 0) {
-        *(vu0_q *)&hero.v2F0 = *(vu0_q *)&coll_result.v20;
-        hero.f338.f = coll_result.v20.z;
+        *(vu0_q *)&hero.ground_point = *(vu0_q *)&coll_result.pos;
+        hero.ground_z = coll_result.pos.z;
         if (level_custom_gravity)
-            hero.f338.f = gravity_height_at(&coll_result.v20);
-        hero.f33C = vec_distance(&hero.pos, &hero.v2F0);
-        hero.w35C = coll_result.moby;
-        func_0012FE98(&hero.v2C0, &coll_result.v40);
-        hero.f340.f = hero_frame_angle_from_up(&coll_result.v40);
-        hero.f34C = fast_atan2(coll_result.v40.x, coll_result.v40.y);
-        vec_sub_ba(&work, &hero.v2F0, &hero.pos);
-        if (0.0f < vec3_dot(&work, &hero.v2C0))
-            hero.f33C = -hero.f33C;
-        if (hero.f33C < 0.02f) {
-            hero.h36C.s = 0;
-            if (hero.f340.f <= 0.87266463f || hero.mode != 0) {
-                hero.h36E.s = 0;
-                hero.wBF0 = coll_result.moby;
+            hero.ground_z = gravity_height_at(&coll_result.pos);
+        hero.ground_clearance = vec_distance(&hero.pos, &hero.ground_point);
+        hero.ground_moby = coll_result.moby;
+        func_0012FE98(&(*(HeroGroundStateAquatos *)&hero).normal, &coll_result.normal);
+        hero.ground_slope = hero_frame_angle_from_up(&coll_result.normal);
+        hero.downhill_yaw = fast_atan2(coll_result.normal.x, coll_result.normal.y);
+        vec_sub_ba(&work, &hero.ground_point, &hero.pos);
+        if (0.0f < vec3_dot(&work, &(*(HeroGroundStateAquatos *)&hero).normal))
+            hero.ground_clearance = -hero.ground_clearance;
+        if (hero.ground_clearance < 0.02f) {
+            hero.frames_off_any = 0;
+            if (hero.ground_slope <= 0.87266463f || hero.gravity_mode != 0) {
+                hero.air_frames = 0;
+                hero.last_landed_moby = coll_result.moby;
             }
         }
     }
 probed:
-    if (hero.pos.z > hero.f350)
-        hero.w358 = 0;
-    if (hero.h36E.s != 0) {
-        hero.w360 = 0;
+    if (hero.pos.z > hero.water_height)
+        hero.in_water_frames = 0;
+    if (hero.air_frames != 0) {
+        hero.ground_frames = 0;
     } else {
-        hero.w360++;
-        *(vu0_q *)&hero.v300 = *(vu0_q *)&hero.v2F0;
+        hero.ground_frames++;
+        hero.last_ground = hero.ground_point;
     }
-    qzero(&hero.v2E0);
-    switch (hero.mode) {
+    qzero(&hero.down);
+    switch (hero.gravity_mode) {
     case 0:
-        hero.v2E0.z = -1.0f;
+        hero.down.z = -1.0f;
         break;
     case 1:
-        if (hero.v310.w != 0.0f) {
-            approach_float(&hero.v310.w, 0.0f, 1.0f);
-            *(vu0_q *)&hero.v2E0 = *(vu0_q *)&hero.v310;
-            vec_scale(&hero.v2C0, &hero.v2E0, -1.0f);
+        if (hero.gravity_dir_override.w != 0.0f) {
+            approach_float(&hero.gravity_dir_override.w, 0.0f, 1.0f);
+            *(vu0_q *)&hero.down = *(vu0_q *)&hero.gravity_dir_override;
+            vec_scale(&(*(HeroGroundStateAquatos *)&hero).normal, &hero.down, -1.0f);
         } else {
-            *(vu0_q *)&hero.v2E0 = *(vu0_q *)&hero.v2C0;
-            vec_scale(&hero.v2E0, &hero.v2E0, -1.0f);
+            *(vu0_q *)&hero.down = *(vu0_q *)&(*(HeroGroundStateAquatos *)&hero).normal;
+            vec_scale(&hero.down, &hero.down, -1.0f);
         }
         break;
     case 2:
         sign = -1.0f;
-        if (hero.vB0.w > 0.0f)
+        if (hero.gravity_point.w > 0.0f)
             sign = 1.0f;
-        vec_sub_ab(&hero.v2E0, &hero.vB0, &hero.pos);
-        vec_set_length(&hero.v2E0, &hero.v2E0, sign);
+        vec_sub_ab(&hero.down, &hero.gravity_point, &hero.pos);
+        vec_set_length(&hero.down, &hero.down, sign);
         break;
     }
-    hero.f344.i = 0;
-    hero.f348.i = 0;
-    hero.f330.i[0] = 0;
-    hero.f330.i[1] = 0;
-    hero.f328.i[0] = 0;
-    hero.f328.i[1] = 0;
-    hero.f320.i[0] = 0;
-    hero.f320.i[1] = 0;
-    if (!(hero.f33C < 0.25f))
+    (*(HeroGroundStateAquatos *)&hero).unk_344.i = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_348.i = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_330.i[0] = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_330.i[1] = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_328.i[0] = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_328.i[1] = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_320.i[0] = 0;
+    (*(HeroGroundStateAquatos *)&hero).unk_320.i[1] = 0;
+    if (!(hero.ground_clearance < 0.25f))
         return;
     if (!(hero.state_type == 0 || hero.state_type == 12 ||
           hero.state_type == 9 || hero.state_type == 7 ||
-          (hero.state_type == 4 && hero.b46C) ||
+          (hero.state_type == 4 && hero.landed_frames) ||
           hero.state_type == 1))
         return;
-    hero_local_tilt_angles(&hero.v2C0, &work.x);
+    hero_local_tilt_angles(&(*(HeroGroundStateAquatos *)&hero).normal, &work.x);
     if (-0.7853982f < work.y && work.y < 0.7853982f)
-        hero.f344.f = work.y;
+        hero.ground_pitch = work.y;
     if (-0.7853982f < work.x && work.x < 0.7853982f)
-        hero.f348.f = work.x;
+        hero.ground_roll = work.x;
     for (side = 0; side < 2; side++) {
         angle = 1.5707964f;
         if (side == 1)
             angle = -angle;
         hero_point_in_front((char *)&sideStart, 0.2f, angle, 0.45f, 1);
         hero_point_in_front((char *)&sideEnd, 0.2f, angle, -0.45f, 1);
-        if (coll_line(&sideStart, &sideEnd, 0x22, hero.moby, 0)) {
+        if (coll_line(&sideStart, &sideEnd, 0x22, hero.body_moby, 0)) {
             if (level_custom_gravity)
-                hero.f320.f[side] = gravity_height_at(&coll_result.v20) -
-                                        gravity_height_at(&hero.v2F0);
+                (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = gravity_height_at(&coll_result.pos) -
+                                        gravity_height_at(&hero.ground_point);
             else
-                hero.f320.f[side] = coll_result.v20.z - hero.f338.f;
-            if (0.4f < fabs_asm(hero.f320.f[side]))
-                hero.f320.f[side] = 0.0f;
-            func_0012FE98(&sideNormal, &coll_result.v40);
+                (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = coll_result.pos.z - hero.ground_z;
+            if (0.4f < fabs_asm((*(HeroGroundStateAquatos *)&hero).unk_320.f[side]))
+                (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = 0.0f;
+            func_0012FE98(&sideNormal, &coll_result.normal);
             hero_local_tilt_angles(&sideNormal, &sideAngles.x);
             if (-0.7853982f < sideAngles.y && sideAngles.y < 0.7853982f)
-                hero.f328.f[side] = sideAngles.y;
+                (*(HeroGroundStateAquatos *)&hero).unk_328.f[side] = sideAngles.y;
             if (-0.7853982f < sideAngles.x && sideAngles.x < 0.7853982f)
-                hero.f330.f[side] = sideAngles.x;
+                (*(HeroGroundStateAquatos *)&hero).unk_330.f[side] = sideAngles.x;
         } else {
-            hero.f320.i[side] = 0;
-            hero.f328.f[side] = hero.f344.f;
-            hero.f330.f[side] = hero.f348.f;
+            (*(HeroGroundStateAquatos *)&hero).unk_320.i[side] = 0;
+            (*(HeroGroundStateAquatos *)&hero).unk_328.f[side] = hero.ground_pitch;
+            (*(HeroGroundStateAquatos *)&hero).unk_330.f[side] = hero.ground_roll;
         }
     }
 }

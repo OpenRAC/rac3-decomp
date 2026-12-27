@@ -2,11 +2,11 @@
 #include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00605A58 */
-void func_00194E30();
+void sound_movie_command_3c_us();
 
-/* Calls func_00194E30 and returns 1. */
+/* Calls `sound_movie_command_3c_us` and returns 1. */
 s32 audio_dec_delete_mp_us(void) {
-    func_00194E30();
+    sound_movie_command_3c_us();
     return 1;
 }
 /* localdecomp:end func_L39_00605A58 */

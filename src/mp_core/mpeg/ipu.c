@@ -11,7 +11,7 @@ extern void ipu_abort_dma(void);
 /* localdecomp:start mpeg_print_error */
 extern u8 mpeg_default_error_format[];
 extern void func_00128BF0(void *, s32);
-/* mpeg_print_error: Print message through the default MPEG diagnostic format. */
+/* Print message through the default MPEG diagnostic format. */
 void mpeg_print_error(s32 message) {
     func_00128BF0(mpeg_default_error_format, message);
 }
@@ -21,8 +21,7 @@ void mpeg_print_error(s32 message) {
 extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
 
-/* ipu_abort_dma: Stop both IPU DMA channels, clear their counts and reset the IPU after a
- * decode failure. */
+/* Stop both IPU DMA channels, clear their counts and reset the IPU after a decode failure. */
 void ipu_abort_dma(void) {
     s32 restoreInterrupts;
     volatile s32 *enableRead;
@@ -46,18 +45,21 @@ void ipu_abort_dma(void) {
 
 /* localdecomp:start mpeg_reset_after_error */
 extern s32 mpeg_report_error();
-extern s32 func_0012CD60(void);
 extern s32 mpeg_dispatch_callback(s32, s32 *);
 int func_0012CD60(void);
 int func_0012CDB0(void);
-extern s32 func_0012CDB0(void);
 extern char mpeg_ipu_error_message[];
-typedef struct { u8 pad[0x868]; void *handle; } MpegErrorState;
+typedef struct {
+    /* 0x000 */ u8 pad[0x868];
+    /* 0x868 */ void *handle;
+} MpegErrorState;
 
 typedef struct { s32 type; s32 pad4; long pts; long dts; } MpegErrorEvent;
 
-/* mpeg_reset_after_error: Report the IPU error on context. Reset between suspend and resume
- * events, then cancel output DMA. */
+/*
+ * Report the IPU error on context. Reset between suspend and resume events, then cancel output
+ * DMA.
+ */
 void mpeg_reset_after_error(void *context) {
     MpegErrorState *decoder = context;
     MpegErrorEvent event;

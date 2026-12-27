@@ -4,75 +4,15 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/weapon_menu_screen.h"
+#include "structs/ui_types.h"
+#include "structs/weapon.h"
 
-typedef struct {
-    int f0;
-    char pad[64];
-} WeaponMenuCell;
-typedef struct {
-    s32 idx;
-    u8 pad[0x40];
-} S_482AE0;
 typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
 struct Obj {
     s32 pad;
-    ObjVt *vt;
+    WeaponMenuStartObjVt *vt;
 };
-typedef struct {
-    u8 pad0[56];
-    u16 x38;
-    u8 pad3A[182];
-} Entry_00483CD8;
-typedef struct Obj_484598 Obj_484598;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(Obj_484598 *);
-} Vt_484598;
-struct Obj_484598 {
-    u8 pad[4];
-    Vt_484598 *vt;
-};
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } E_4848A8;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x82];
-    u16 x8A;
-    u8 pad8C[0x64];
-} E_4858E8;
-typedef struct {
-    u8 pad[56];
-    u16 unk38;
-    u8 pad2[182];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[56];
-    u16 f56;
-    u8 pad58[182];
-} Entry_00485FF8;
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
-typedef struct {
-    s32 obj;
-    u8 pad[81];
-    char name[91];
-} Slot_00487740;
 typedef struct ImageLoaderObject ImageLoaderObject;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(ImageLoaderObject *self);
-} ImageLoaderVtable;
-struct ImageLoaderObject {
-    s32 pad;
-    ImageLoaderVtable *vtbl;
-};
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -123,7 +63,6 @@ void weapon_menu_draw_popup(void) {
 /* localdecomp:start func_L01_00486980 */
 extern s32 weapon_menu_screen(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 weapon_menu_screen_is_set;
 extern s32 weapon_menu_screen_record[2];
 extern void weapon_menu_start();
@@ -142,18 +81,13 @@ s32 weapon_menu_screen(void) {
 /* localdecomp:end func_L01_00486980 */
 
 /* localdecomp:start func_L01_004869D8 */
-typedef struct {
-    u8 pad0[8];
-    s32 slot;
-    u8 padC[0xF0 - 0xC];
-} WeaponEquipSlotRow;
-extern WeaponEquipSlotRow weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern int pause_menu_selected_item(int);
 
 /* Returns 1 when the item at this grid cell is the one chosen for its equip slot. */
 s32 weapon_menu_item_is_equipped(int column, int row) {
     int item = weapon_menu_item_at(column, row);
 
-    return pause_menu_selected_item(((WeaponEquipSlotRow *)((u8 *)weapon_table_l01 + item_weapon_rows[item] * 0xF0))->slot) == item;
+    return pause_menu_selected_item(((struct WeaponRow *)((u8 *)weapon_table_l01 + item_weapon_rows[item] * 0xF0))->slot) == item;
 }
 /* localdecomp:end func_L01_004869D8 */

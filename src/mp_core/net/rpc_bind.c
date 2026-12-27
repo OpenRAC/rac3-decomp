@@ -6,9 +6,17 @@
 /* localdecomp:start net_rpc_bind */
 extern s32 ring_rpc_bind();
 
-/* net_rpc_bind: Bind channel to network service 0x80001201 with size, bufferSize and options.
- * Return zero when bound or a negative error for invalid size or bind failure. */
-s32 net_rpc_bind(void *channel, s32 size, s32 bufferSize, s32 options) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ s32 unk_24;
+} RpcBindChannel;
+
+
+/*
+ * Bind channel to network service 0x80001201 with size, bufferSize and options. Return zero when
+ * bound or a negative error for invalid size or bind failure.
+ */
+s32 net_rpc_bind(RpcBindChannel *channel, s32 size, s32 bufferSize, s32 options) {
     s32 delay;
     s32 end;
 
@@ -22,7 +30,7 @@ s32 net_rpc_bind(void *channel, s32 size, s32 bufferSize, s32 options) {
         if (ring_rpc_bind(channel, 0x80001201, 0, size, bufferSize, options) < 0) {
             return -0x21C;
         }
-        if (*(s32 *)((u8 *)channel + 0x24) != 0) {
+        if (channel->unk_24 != 0) {
             break;
         }
         end = -1;

@@ -1,28 +1,20 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/system/lights_update.h"
+#include "vu0.h"
+#include "structs/system_types.h"
+#include "structs/globals_render.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void lights_update(void);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/remnants", func_003D0B10);
 
-typedef int u128_3CB5B0 __attribute__((mode(TI)));
-typedef struct { u8 p0[0x350]; f32 f350, f354, f358; s32 x35C; } FrontLightBlock;
-typedef struct { u8 p0[0x10]; u128_3CB5B0 q10; } FrontPointLight;
-typedef struct { u8 p0[0x10]; s32 state; u8 p1[0xC]; u128_3CB5B0 q20; } PointLightState;
 extern s32 D_001D9310[2];
 extern f32 front_camera_yaw[];
 extern u8 front_light_block[];
 extern FrontPointLight front_point_lights[];
-extern PointLightState point_light_piece_lists[];
+extern struct PointLightPieceListsMp point_light_piece_lists[];
 extern void angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
@@ -31,6 +23,23 @@ extern f32 vec_distance(void *, void *);
 __asm__(".extern D_001D9310, 8");
 extern void light_pieces_gather(void *);
 extern void point_light_pieces_refresh(void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_v4 unk_10;
+} LightsUpdateLight;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ f32 unk_2C;
+} LightsUpdateCache;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x340];
+    /* 0x340 */ vu0_q unk_340;
+} FrontLightBlockData;
+
+
 /* Updates the lights each frame: turns a directional light with the camera, then for each of the
    8 point lights that moved or changed radius by more than 1, gathers again the world pieces it
    reaches. */
@@ -38,24 +47,24 @@ void lights_update(void) {
     FrontLightBlock *lights;
     f32 angle;
     s32 i;
-    *(u128_3CB5B0 *)(front_light_block + 0x340) = *(u128_3CB5B0 *)D_001D9310;
+    *(vu0_q *)&((FrontLightBlockData *)front_light_block)->unk_340 = *(vu0_q *)D_001D9310;
     angle = ((f32 (*)(f32, f32))angle_add)(front_camera_yaw[0], -0.8f);
     lights = (FrontLightBlock *)front_light_block;
-    lights->f350 = fast_cos(angle) * 0.866f;
-    lights->f354 = fast_sin(angle) * 0.866f;
-    lights->f358 = -0.5f;
-    lights->x35C = 0;
+    lights->unk_350 = fast_cos(angle) * 0.866f;
+    lights->unk_354 = fast_sin(angle) * 0.866f;
+    lights->unk_358 = -0.5f;
+    lights->unk_35C = 0;
     for (i = 0; i < 8; i++) {
         FrontPointLight *light = &front_point_lights[i];
-        PointLightState *cache = &point_light_piece_lists[i];
-        if (cache->state != 0) {
-            if (1.0f < vec_distance(&light->q10, &cache->q20) ||
-                1.0f < fabsf(*(f32 *)((u8 *)light + 0x1C) - *(f32 *)((u8 *)cache + 0x2C))) {
-                cache->q20 = light->q10;
-                if (cache->state == 1) {
+        struct PointLightPieceListsMp *cache = &point_light_piece_lists[i];
+        if (cache->unk_10 != 0) {
+            if (1.0f < vec_distance(&light->unk_10, &cache->unk_20) ||
+                1.0f < fabsf(((LightsUpdateLight *)light)->unk_10.w - ((LightsUpdateCache *)cache)->unk_2C)) {
+                cache->unk_20 = light->unk_10;
+                if (cache->unk_10 == 1) {
                     light_pieces_gather((void *)i);
-                    cache->state = 2;
-                } else if (cache->state == 2) {
+                    cache->unk_10 = 2;
+                } else if (cache->unk_10 == 2) {
                     point_light_pieces_refresh((void *)i);
                 }
             }
@@ -65,8 +74,6 @@ void lights_update(void) {
 /* localdecomp:end func_003D0B20 */
 
 /* localdecomp:start func_003D0CB8 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3CB748;
-typedef struct { s16 h0, h2, h4, h6, h8, hA; u32 w; u8 pad[0x20]; } PointLightPieceLists;
 extern u32 light_pieces_gather_ties(u32, u32, s32, void *);
 extern u32 light_pieces_gather_shrubs(u32, u32, s32, void *);
 extern u32 light_pieces_gather_tfrags(u32, u32, s32, void *);
@@ -80,20 +87,20 @@ void light_pieces_gather(void *light_arg) {
     u32 cur = lists->w;
     u32 end = cur + 0x400;
     s32 offset;
-    V_3CB748 v = *(V_3CB748 *)(light + 0x10);
+    vu0_v4 v = ((LightsUpdateLight *)light)->unk_10;
     if (cur < end) {
-        lists->h0 = 0;
+        lists->unk_00 = 0;
         cur = light_pieces_gather_ties(cur, end, light_index, sphere);
         offset = (s32)(cur - lists->w) >> 1;
-        lists->h2 = offset;
+        lists->offset = offset;
         if (cur < end) {
-            lists->h4 = offset;
+            lists->offset2 = offset;
             cur = light_pieces_gather_shrubs(cur, end, light_index, sphere);
             offset = (s32)(cur - lists->w) >> 1;
-            lists->h6 = offset - (u16)lists->h4;
+            lists->unk_06 = offset - lists->offset2;
             if (cur < end) {
-                lists->h8 = offset;
-                lists->hA = ((s32)(light_pieces_gather_tfrags(cur, end, light_index, sphere) - lists->w) >> 1) - (u16)lists->h8;
+                lists->offset3 = offset;
+                lists->unk_0A = ((s32)(light_pieces_gather_tfrags(cur, end, light_index, sphere) - lists->w) >> 1) - lists->offset3;
             }
         }
     }
@@ -102,7 +109,6 @@ void light_pieces_gather(void *light_arg) {
 
 /* localdecomp:start func_003D0DD0 */
 extern void light_pieces_release();
-extern void light_pieces_gather(void *);
 /* Releases a point light's old piece lists and gathers them again. */
 void point_light_pieces_refresh(void *light_index) {
     light_pieces_release(light_index);

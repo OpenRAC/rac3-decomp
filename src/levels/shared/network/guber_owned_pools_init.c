@@ -1,6 +1,12 @@
 #include "common.h"
 #include "names/levels/shared.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+} GuberOwnedPoolsInitObject;
+
+
 /* localdecomp:start func_L39_0061E0A8 */
 /* Always returns 0; probably an empty method of a guber vtable. */
 s32 func_L39_0061E0A8(void) {
@@ -9,9 +15,9 @@ s32 func_L39_0061E0A8(void) {
 /* localdecomp:end func_L39_0061E0A8 */
 
 /* localdecomp:start func_L39_0061E0B0 */
-/* Returns whether the word at +0x18 of the object equals `value`. */
-s32 func_L39_0061E0B0(u8 *object, s32 value) {
-    return *(s32 *)(object + 0x18) == value;
+/* Returns whether the word of the object equals `value`. */
+s32 func_L39_0061E0B0(GuberOwnedPoolsInitObject *object, s32 value) {
+    return object->unk_18 == value;
 }
 /* localdecomp:end func_L39_0061E0B0 */
 

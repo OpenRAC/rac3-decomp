@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_enemies.h"
+#include "structs/moby.h"
 
 
 /* localdecomp:start func_L02_003A5030 */
@@ -20,25 +22,25 @@ __asm__(".extern D_L02_001DDD28, 4");
 /* End-of-frame upkeep for the flying enemy: ticks its two timers and state frame counter,
    updates a joint layer, probes the ground when it is drawn and within 24 units of
    `camera_transform_florana`, bobs it and banks it into its motion. */
-void flying_enemy_end_frame(u8 *moby)
+void flying_enemy_end_frame(struct Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct FlyingEnemyEndFrameVars *vars = moby->pvar;
     u16 state_frames;
 
-    timer_tick(vars + 0x2D0);
-    timer_tick_short(vars + 0x2D4);
-    state_frames = *(u16 *)(moby + 0x96);
+    timer_tick((u8 *)vars + 0x2D0);
+    timer_tick_short((u8 *)vars + 0x2D4);
+    state_frames = moby->state_time;
     if (state_frames <= 0xFFFEu) {
-        *(u16 *)(moby + 0x96) = state_frames + 1;
+        moby->state_time = state_frames + 1;
     }
-    joint_layer_target_scale_by_flag(moby, vars + 0x240, 1, 1, 2.5f);
-    if (moby[0x31] != 0) {
-        if (vec_distance_squared(camera_transform_florana, moby + 0x10) < 576.0f) {
+    joint_layer_target_scale_by_flag(moby, (u8 *)vars + 0x240, 1, 1, 2.5f);
+    if (moby->in_view != 0) {
+        if (vec_distance_squared(camera_transform_florana, &moby->position) < 576.0f) {
             moby_ground_probe(moby);
-            moby[0x6F] = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
-    moby_bob(moby, vars + 0x308, vars + 0x30C, flying_enemy_bob_amplitude, flying_enemy_bob_step_degrees * 0.017453292f * 0.020000001f, -1.0f);
-    moby_bank_to_velocity(moby, vars + 0x110, *(f32 *)(vars + 0x124));
+    moby_bob(moby, (u8 *)vars + 0x308, (u8 *)vars + 0x30C, flying_enemy_bob_amplitude, flying_enemy_bob_step_degrees * 0.017453292f * 0.020000001f, -1.0f);
+    moby_bank_to_velocity(moby, vars->velocity, vars->turn_rate);
 }
 /* localdecomp:end func_L02_003A5030 */

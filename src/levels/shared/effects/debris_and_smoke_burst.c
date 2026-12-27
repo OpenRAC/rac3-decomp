@@ -3,6 +3,7 @@
 #include "names/levels/level_41.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_effects_records.h"
 
 /* localdecomp:start func_L41_0041B9C8 */
 #include "vu0.h"
@@ -27,7 +28,9 @@ extern s32 rand_below_mp(s32);
 extern void smoke_puff_burst(void *, s32, f32, f32, f32, f32, f32, f32, f32);
 extern void debris_chunk_spawn(void *, f32, f32, f32);
 
-/* debris_and_smoke_burst: When a point is in view (sphere test, radius 128), emits count bursts: smoke puffs (smoke_puff_burst) or, on one in four on the normal maps, a debris chunk (debris_chunk_spawn).
+/*
+ * When a point is in view (sphere test, radius 128), emits count bursts: smoke puffs
+ * (smoke_puff_burst) or, on one in four on the normal maps, a debris chunk (debris_chunk_spawn).
  * @param pos the position.
  * @param count the number of bursts.
  * @param scale debris speed scale.
@@ -65,15 +68,17 @@ extern f32 camera_shake_record_l41[];
 extern f32 fast_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct SmokePlumeEmitPuff *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern s32 rand_int_mp(s32, s32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
 
-/* smoke_plume_emit: when pos is in view, emits count smoke particles (a third as many with 3 or
-   more players) scattered around it, with random speed and direction within 90 degrees of the
-   heading towards `camera_shake_record_l41` (probably the camera). color is passed to particle_spawn_smoke
-   and scale sets spread, speed and size. */
+/*
+ * When pos is in view, emits count smoke particles (a third as many with 3 or more players)
+ * scattered around it, with random speed and direction within 90 degrees of the heading towards
+ * `camera_shake_record_l41` (probably the camera). color is passed to particle_spawn_smoke and
+ * scale sets spread, speed and size.
+ */
 void smoke_plume_emit(f32 *pos, s32 count, u32 color, f32 scale) {
     vu0_v4 probe;
     vu0_v4 spawn_pos;
@@ -84,8 +89,8 @@ void smoke_plume_emit(f32 *pos, s32 count, u32 color, f32 scale) {
     f32 speed;
     f32 pitch;
     f32 yaw;
-    u8 *puff;
-    u8 *puff_data;
+    struct SmokePlumeEmitPuff *puff;
+    struct SmokePlumeEmitPuffData *puff_data;
     *(vu0_q *)&probe = *(vu0_q *)pos;
     probe.w = 5.0f;
     if (sphere_in_view_mp(&probe, 0, 128.0f) != -1) {
@@ -104,14 +109,14 @@ void smoke_plume_emit(f32 *pos, s32 count, u32 color, f32 scale) {
             dir_from_angles(&velocity, speed, yaw, pitch);
             puff = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.05f, scale * 1.5f * 210000.0f, sign, &velocity, color, 0);
             if (puff != 0) {
-                puff_data = puff + 0x20;
-                *(s16 *)(puff + 0xA) = (rand_int_mp(40, 70) * 5 + 2) / 6;
-                puff[9] = 0x44;
-                *(s32 *)(puff_data + 4) = 3;
-                *(f32 *)(puff_data + 0x1C) = (f32)((rand_int_mp(1, 10) * 5 + 2) / 6);
-                puff_data[0xA] = 0x40;
-                puff[3] = 0x44;
-                puff_data[0xB] = puff[0xA];
+                puff_data = (u8 *)puff + 0x20;
+                puff->unk_0A = (rand_int_mp(40, 70) * 5 + 2) / 6;
+                puff->unk_09 = 0x44;
+                puff_data->unk_04 = 3;
+                puff_data->unk_1C = (f32)((rand_int_mp(1, 10) * 5 + 2) / 6);
+                puff_data->unk_0A = 0x40;
+                puff->unk_03 = 0x44;
+                puff_data->unk_0B = puff->unk_0A;
             }
         }
     }

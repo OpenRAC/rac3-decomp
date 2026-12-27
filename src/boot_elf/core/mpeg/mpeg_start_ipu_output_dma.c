@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/mpeg/mpeg_start_ipu_output_dma.h"
+#include "structs/boot_elf_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 mpeg_read_slice_header();
@@ -60,7 +61,7 @@ extern char mpeg_slice_error_message[];
 /* Finds the next slice start code, reads the slice header and its first macroblock address
    increment, and resets the predictors. Returns 0 on success, 1 on a bad address increment and 2
    on a bad start code. */
-int mpeg_read_slice_header(MpegSlice *dec, int a1, int *mb_address, int *mba_increment, int *pmv)
+int mpeg_read_slice_header(MpegSlice *dec, int a1, int *mb_address, int *mba_increment, struct MpegReadSlicePmv *pmv)
 {
     int code;
     int increment;
@@ -93,21 +94,21 @@ int mpeg_read_slice_header(MpegSlice *dec, int a1, int *mb_address, int *mba_inc
     *mb_address = ((code & 0xFF) - 1) * dec->mb_width + increment - 1;
     *mba_increment = 1;
     dec->reset_dc = 1;
-    pmv[5] = 0;
-    pmv[4] = 0;
-    pmv[1] = 0;
-    pmv[0] = 0;
-    pmv[7] = 0;
-    pmv[6] = 0;
-    pmv[3] = 0;
-    pmv[2] = 0;
+    pmv->unk_14 = 0;
+    pmv->unk_10 = 0;
+    pmv->unk_04 = 0;
+    pmv->unk_00 = 0;
+    pmv->unk_1C = 0;
+    pmv->unk_18 = 0;
+    pmv->unk_0C = 0;
+    pmv->unk_08 = 0;
     return 0;
 }
 /* localdecomp:end func_00133C58 */
 
 /* localdecomp:start func_00133DF8 */
 typedef struct {
-    s32 f0;
+    s32 frame;
     s32 width;
     s32 height;
     s32 mb_width;
@@ -117,11 +118,11 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10C];
-    u32 f10C;
-    u32 f110;
-    u32 f114;
-    s32 f118[3];
-    s32 f124;
+    u32 frame;
+    u32 frame2;
+    u32 frame3;
+    s32 arena[3];
+    s32 unk_124;
     u8 pad128[0x134 - 0x128];
     s32 width;
     s32 height;
@@ -129,14 +130,14 @@ typedef struct {
     s32 mb_height;
     u8 pad144[0x14C - 0x144];
     s32 progressive_sequence;
-    s32 f150;
+    s32 unk_150;
     s32 matrix_coefficients;
     u8 pad158[0x184 - 0x158];
     s32 picture_structure;
-    s32 f188;
-    s32 f18C;
+    s32 unk_188;
+    s32 unk_18C;
     u8 pad190[0x198 - 0x190];
-    s32 f198;
+    s32 unk_198;
     u8 pad19C[0x1F8 - 0x19C];
     MpegFrameBuffer fb[9];
     u8 pad5A0[0x858 - 0x5A0];
@@ -149,7 +150,7 @@ typedef struct {
     s32 w;
     s32 h;
     u8 pad8[0x40 - 8];
-    MpegSequence *q;
+    MpegSequence *dec;
 } MpegHandle;
 
 extern void arena_rewind();
@@ -180,14 +181,14 @@ void mpeg_init_frame_buffers(MpegHandle *mpeg)
     s32 mb_bytes;
     s32 mb_rows;
 
-    dec = mpeg->q;
+    dec = mpeg->dec;
     is_mpeg2 = dec->is_mpeg2;
     if (is_mpeg2 == 0) {
         dec->picture_structure = 3;
         dec->progressive_sequence = 1;
-        dec->f150 = 1;
-        dec->f198 = 1;
-        dec->f18C = 1;
+        dec->unk_150 = 1;
+        dec->unk_198 = 1;
+        dec->unk_18C = 1;
         dec->matrix_coefficients = 5;
     }
     dec->mb_width = (dec->width + 15) >> 4;
@@ -206,38 +207,38 @@ void mpeg_init_frame_buffers(MpegHandle *mpeg)
     mpeg->w = w;
     mpeg->h = h;
     frame_bytes = (u32)(w * (h * mb_bytes)) >> 8;
-    arena_rewind(dec->f118);
-    dec->f10C = reserve_aligned_buffer_space(dec, dec->f118, frame_bytes, 0x40);
-    dec->f110 = reserve_aligned_buffer_space(dec, dec->f118, frame_bytes, 0x40);
-    dec->f114 = reserve_aligned_buffer_space(dec, dec->f118, frame_bytes, 0x40);
+    arena_rewind(dec->arena);
+    dec->frame = reserve_aligned_buffer_space(dec, dec->arena, frame_bytes, 0x40);
+    dec->frame2 = reserve_aligned_buffer_space(dec, dec->arena, frame_bytes, 0x40);
+    dec->frame3 = reserve_aligned_buffer_space(dec, dec->arena, frame_bytes, 0x40);
     if (dec->buffer_type == 0) {
         s32 n;
-        frame0 = (dec->f10C & 0x0FFFFFFF) | 0x20000000;
-        frame1 = (dec->f110 & 0x0FFFFFFF) | 0x20000000;
-        frame2 = (dec->f114 & 0x0FFFFFFF) | 0x20000000;
+        frame0 = (dec->frame & 0x0FFFFFFF) | 0x20000000;
+        frame1 = (dec->frame2 & 0x0FFFFFFF) | 0x20000000;
+        frame2 = (dec->frame3 & 0x0FFFFFFF) | 0x20000000;
         /* Half a frame: the offset of the bottom field's data. */
         n = mpeg->w * mpeg->h / 512 * mb_bytes;
-        dec->fb[0].f0 = frame0;
-        dec->fb[1].f0 = frame1;
-        dec->fb[2].f0 = frame2;
-        dec->fb[3].f0 = frame0;
-        dec->fb[4].f0 = frame1;
-        dec->fb[5].f0 = frame2;
-        dec->fb[6].f0 = frame0 + n;
-        dec->fb[7].f0 = frame1 + n;
-        dec->fb[8].f0 = frame2 + n;
+        dec->fb[0].frame = frame0;
+        dec->fb[1].frame = frame1;
+        dec->fb[2].frame = frame2;
+        dec->fb[3].frame = frame0;
+        dec->fb[4].frame = frame1;
+        dec->fb[5].frame = frame2;
+        dec->fb[6].frame = frame0 + n;
+        dec->fb[7].frame = frame1 + n;
+        dec->fb[8].frame = frame2 + n;
     } else if (dec->buffer_type == 1) {
         s32 n;
         n = mpeg->w * mpeg->h / 512 * mb_bytes;
-        dec->fb[0].f0 = dec->f10C;
-        dec->fb[1].f0 = dec->f110;
-        dec->fb[2].f0 = dec->f114;
-        dec->fb[3].f0 = dec->f10C;
-        dec->fb[4].f0 = dec->f110;
-        dec->fb[5].f0 = dec->f114;
-        dec->fb[6].f0 = dec->f10C + n;
-        dec->fb[7].f0 = dec->f110 + n;
-        dec->fb[8].f0 = dec->f114 + n;
+        dec->fb[0].frame = dec->frame;
+        dec->fb[1].frame = dec->frame2;
+        dec->fb[2].frame = dec->frame3;
+        dec->fb[3].frame = dec->frame;
+        dec->fb[4].frame = dec->frame2;
+        dec->fb[5].frame = dec->frame3;
+        dec->fb[6].frame = dec->frame + n;
+        dec->fb[7].frame = dec->frame2 + n;
+        dec->fb[8].frame = dec->frame3 + n;
     }
     setfb_133DF8(&dec->fb[0], w, h);
     setfb_133DF8(&dec->fb[1], w, h);

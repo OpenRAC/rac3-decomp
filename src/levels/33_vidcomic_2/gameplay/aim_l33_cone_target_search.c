@@ -4,60 +4,27 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_33.h"
 #include "names/levels/level_36.h"
-#include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L33_0037FD50 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0xA];
-    u8 xA;
-    u8 padB[0xE - 0xB];
-    u8 xE;
-    u8 padF;
-    f32 x10;
-} S_372D20r;
 
-typedef struct {
-    u8 pad0[0x10];
-    void *x10;
-    u8 pad14[0x46 - 0x14];
-    u8 x46;
-} AimMobyClass;
-
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 pad21[0x24 - 0x21];
-    AimMobyClass *x24;
-    u8 pad28[0x68 - 0x28];
-    void *pvars;
-    u8 pad6C[0x98 - 0x6C];
-    void *x98;
-    u8 pad9C[0xAA - 0x9C];
-    s16 class_id;
-    u8 padAC[0xC0 - 0xAC];
-    vu0_v4 xC0;
-    vu0_v4 xD0;
-    vu0_v4 xE0;
-    f32 xF0;
-    f32 xF4;
-    f32 xF8;
-} S_372D20m;
 
 __asm__(".extern D_L33_001DE3C4, 4");
 __asm__(".extern D_L33_001DE3C0, 4");
-extern u8 hero[];
+extern struct Hero hero;
 extern f32 aim_cone_search_range;
 extern f32 aim_cone_search_angle;
 extern s32 level_custom_gravity;
 extern s32 gravity_cylinder_mode;
-extern S_372D20m *aim_search_mobys[];
-extern S_372D20m *coll_hit_moby[];
+extern struct Moby *aim_search_mobys[];
+extern struct Moby *coll_hit_moby[];
 extern vu0_v4 vidcomic_blob_coll_hit_point[];
 extern void vec_scale(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern S_372D20r *moby_damage_record(void *);
+extern AimL05ConeTargetSearchView *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -68,21 +35,21 @@ extern f32 fast_asin(f32);
 extern void dir_from_angles(void *, f32, f32, f32);
 
 /* from this repo's `aim_cone_target_search` (its twin) */
-S_372D20m *aim_l33_cone_target_search(S_372D20m *shooter, vu0_v4 *origin, f32 *yaw, f32 *pitch) {
+struct Moby *aim_l33_cone_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *pitch) {
     vu0_v4 pos;
     vu0_v4 hero_offset;
     vu0_v4 hero_point;
-    S_372D20m *see_through[0x80];
+    struct Moby *see_through[0x80];
     vu0_v4 target_pos;
     vu0_v4 v240;
     vu0_v4 v250;
     vu0_v4 v260;
     f32 best_distance;
     void *pvars;
-    S_372D20m *found;
-    S_372D20m *moby;
-    S_372D20m *blocker;
-    S_372D20r *record;
+    struct Moby *found;
+    struct Moby *moby;
+    struct Moby *blocker;
+    AimL05ConeTargetSearchView *record;
     s32 see_through_count;
     s32 i;
     s32 j;
@@ -98,23 +65,23 @@ S_372D20m *aim_l33_cone_target_search(S_372D20m *shooter, vu0_v4 *origin, f32 *y
     f32 w;
     f32 angular_radius;
     vu0_v4 *ray_origin;
-    u8 *h1;
-    u8 *h2;
-    u8 *h3;
-    u8 *h4;
-    u8 *h5;
+    struct Hero *h1;
+    struct Hero *h2;
+    struct Hero *h3;
+    struct Hero *h4;
+    struct Hero *h5;
 
     /* Auto-aim search: picks the moby to aim at from a point, near the given yaw and pitch and
        with a clear sight line, writes the angles to it and returns it, or 0. */
     ray_origin = &pos;
-    h1 = hero;
+    h1 = &hero;
     *ray_origin = *origin;
     best_distance = aim_cone_search_range;
-    pvars = shooter->pvars;
+    pvars = shooter->pvar;
     found = 0;
-    vec_scale(&hero_offset, &(*(S_372D20m **)(h1 + 0x25C0))->xE0, 0.5f);
-    vec_add_ba(&hero_point, &(*(S_372D20m **)(h1 + 0x25C0))->pos, &hero_offset);
-    if (coll_line(&hero_point, ray_origin, 6, *(S_372D20m **)(h1 + 0x25C0), 0) != 0) {
+    vec_scale(&hero_offset, &h1->body_moby->matrix[2], 0.5f);
+    vec_add_ba(&hero_point, &h1->body_moby->position, &hero_offset);
+    if (coll_line(&hero_point, ray_origin, 6, h1->body_moby, 0) != 0) {
         *ray_origin = vidcomic_blob_coll_hit_point[0];
         return 0;
     }
@@ -128,17 +95,17 @@ S_372D20m *aim_l33_cone_target_search(S_372D20m *shooter, vu0_v4 *origin, f32 *y
         if (moby->state == 0xFD) {
             continue;
         }
-        if (moby->class_id == 0x1BC3 || moby->class_id == 0x189B || moby->class_id == 0x1D3E || moby->class_id == 0x1A90) {
+        if (moby->oclass == 0x1BC3 || moby->oclass == 0x189B || moby->oclass == 0x1D3E || moby->oclass == 0x1A90) {
             continue;
         }
-        target_pos = moby->pos;
+        target_pos = moby->position;
         record = moby_damage_record(moby);
-        if (record == 0 || record->xE == 3) {
+        if (record == 0 || record->unk_0E == 3) {
             continue;
         }
-        vec_scale(&v240, &moby->xE0, record->x10);
+        vec_scale(&v240, &moby->matrix[2], record->scale);
         vec_add_ab(&target_pos, &target_pos, &v240);
-        if (moby == 0 || moby->x24 == 0 || moby->x24->x46 != 5) {
+        if (moby == 0 || moby->pclass == 0 || ((AimMobyClass *)moby->pclass)->unk_46 != 5) {
             continue;
         }
         accept = 0;
@@ -146,15 +113,15 @@ S_372D20m *aim_l33_cone_target_search(S_372D20m *shooter, vu0_v4 *origin, f32 *y
         target_pitch = fast_atan2(vec_distance_xy(ray_origin, &target_pos), target_pos.z - ray_origin->z);
         yaw_diff = angle_between(*yaw, target_yaw);
         distance = vec_distance(ray_origin, &target_pos);
-        if (level_custom_gravity != 0 || (h2 = hero, *(s16 *)(h2 + 0x368) != 0) || gravity_cylinder_mode != 0) {
+        if (level_custom_gravity != 0 || (h2 = &hero, h2->gravity_boots_on != 0) || gravity_cylinder_mode != 0) {
             if (distance < 2.5f) {
-                h3 = hero;
-                vec_sub_ab(&v250, &moby->pos, &(*(S_372D20m **)(h3 + 0x25C0))->pos);
-                d = vec3_dot(&v250, &(*(S_372D20m **)(h3 + 0x25C0))->xE0);
+                h3 = &hero;
+                vec_sub_ab(&v250, &moby->position, &h3->body_moby->position);
+                d = vec3_dot(&v250, &h3->body_moby->matrix[2]);
                 if (__builtin_fabsf(d) < 2.0f) {
-                    vec_scale(&v260, &(*(S_372D20m **)(h3 + 0x25C0))->xE0, d);
+                    vec_scale(&v260, &h3->body_moby->matrix[2], d);
                     vec_sub_ab(&v250, &v250, &v260);
-                    w = vec3_dot(&v250, &(*(S_372D20m **)(h3 + 0x25C0))->xC0);
+                    w = vec3_dot(&v250, &h3->body_moby->matrix[0]);
                     length = vec_length(&v250);
                     if (length != 0.0f) {
                         if (1.5707964f - fast_asin(w / length) < 1.0471976f) {
@@ -165,36 +132,36 @@ S_372D20m *aim_l33_cone_target_search(S_372D20m *shooter, vu0_v4 *origin, f32 *y
             }
         } else {
             if (distance < 2.5f) {
-                if (angle_between((*(S_372D20m **)(h2 + 0x25C0))->xF8,
-                                  fast_atan2(moby->pos.x - *(f32 *)(h2 + 0x80),
-                                                moby->pos.y - *(f32 *)(h2 + 0x84))) < 1.0471976f) {
+                if (angle_between(h2->body_moby->rotation.z,
+                                  fast_atan2(moby->position.x - h2->pos.x,
+                                                moby->position.y - h2->pos.y)) < 1.0471976f) {
                     if (__builtin_fabsf(ray_origin->z - target_pos.z) < 2.0f) {
                         accept = 1;
                     }
                 }
             }
         }
-        if (accept != 0 && (h4 = hero, coll_line(ray_origin, &target_pos, 6, *(S_372D20m **)(h4 + 0x25C0), 0) == 0)) {
+        if (accept != 0 && (h4 = &hero, coll_line(ray_origin, &target_pos, 6, h4->body_moby, 0) == 0)) {
             *pitch = -target_pitch;
             found = moby;
             *yaw = target_yaw;
             break;
         }
-        if (best_distance < distance && moby != ((S_372D20m **)pvars)[4]) {
+        if (best_distance < distance && moby != ((struct Moby **)pvars)[4]) {
             continue;
         }
         if (aim_cone_search_range < distance) {
             continue;
         }
-        h5 = hero;
-        dir_from_angles(&v240, distance, *yaw, *pitch + *(f32 *)(h5 + 0x344) * 0.5f);
+        h5 = &hero;
+        dir_from_angles(&v240, distance, *yaw, *pitch + h5->ground_pitch * 0.5f);
         vec_add_ab(&v240, &v240, ray_origin);
         angle = fast_asin(vec_distance(&v240, &target_pos) / (distance + distance));
         angle = angle + angle;
         if (aim_cone_search_angle * 0.017453292f < angle) {
             record = moby_damage_record(moby);
             if (record != 0) {
-                w = record->xA;
+                w = record->unk_0A;
                 w *= 0.125f;
                 angular_radius = fast_asin(w / distance);
                 if (w < distance) {
@@ -214,9 +181,9 @@ S_372D20m *aim_l33_cone_target_search(S_372D20m *shooter, vu0_v4 *origin, f32 *y
         while (coll_line(&v250, &target_pos, 6, shooter, 0) != 0 && ++j < 7) {
             blocker = coll_hit_moby[0];
             if (blocker != 0) {
-                if (blocker->class_id == 0x1BC3 || blocker->class_id == 0x189B || blocker->class_id == 0x1D3E) {
+                if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
                     see_through[see_through_count++] = blocker;
-                    blocker->x98 = 0;
+                    blocker->collision = 0;
                     if (see_through_count >= 0x80) {
                         break;
                     }
@@ -237,14 +204,14 @@ S_372D20m *aim_l33_cone_target_search(S_372D20m *shooter, vu0_v4 *origin, f32 *y
                 *yaw = target_yaw;
             }
             found = moby;
-            if (moby == ((S_372D20m **)pvars)[4]) {
+            if (moby == ((struct Moby **)pvars)[4]) {
                 return found;
             }
         }
     }
     for (k = 0; k < see_through_count; k++) {
         /* Gives back the collision of the mobys the sight line was allowed to pass through. */
-        see_through[k]->x98 = see_through[k]->x24->x10;
+        see_through[k]->collision = ((AimMobyClass *)see_through[k]->pclass)->collision;
     }
     return found;
 }

@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/math/quat_from_euler.h"
+#include "structs/boot_elf_records.h"
+#include "structs/math_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void matrix_rotation_to_quaternion(void *, void *);
 extern void matrix_rotation_to_quaternion();
 extern void quaternion_from_axis_angle(f32 *, void *, f32);
@@ -28,12 +23,12 @@ extern s32 quat_multiply();
 extern void quat_from_axis_rotation(void *, s32, f32);
 /* Builds a quaternion from the three rotation angles (x, y, z) at arg1 by composing one rotation
    per axis. */
-void matrix_from_angles_xyz(s32 *quat, void *angles) {
+void matrix_from_angles_xyz(s32 *quat, struct MatrixFromAnglesXyzAngles *angles) {
     s32 axis_quats[12];
 
-    quat_from_axis_rotation(&axis_quats[8], 0, (*(f32 *)((u8 *)angles + 0)));
-    quat_from_axis_rotation(&axis_quats[4], 1, (*(f32 *)((u8 *)angles + 4)));
-    quat_from_axis_rotation(axis_quats, 2, (*(f32 *)((u8 *)angles + 8)));
+    quat_from_axis_rotation(&axis_quats[8], 0, (angles->unk_00));
+    quat_from_axis_rotation(&axis_quats[4], 1, (angles->unk_04));
+    quat_from_axis_rotation(axis_quats, 2, (angles->unk_08));
     ((s32 (*)())quat_multiply)(quat, &axis_quats[8], &axis_quats[4]);
     ((s32 (*)())quat_multiply)(quat, quat, axis_quats);
 }
@@ -49,16 +44,9 @@ f32 lerp(f32 a, f32 b, f32 t) {
 /* localdecomp:end func_003C4440 */
 
 /* localdecomp:start func_003C4450 */
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) Vector_003BEB58;
-extern f32 lerp(f32, f32, f32);
 /* Interpolates all four components from first to second by fraction and writes the result to
    output. */
-void math_lerp_vec4(Vector_003BEB58 *output, Vector_003BEB58 first, Vector_003BEB58 second, f32 fraction) {
+void math_lerp_vec4(vu0_v4 *output, vu0_v4 first, vu0_v4 second, f32 fraction) {
     output->x = lerp(first.x, second.x, fraction);
     output->y = lerp(first.y, second.y, fraction);
     output->z = lerp(first.z, second.z, fraction);
@@ -186,34 +174,33 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003C48F0);
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003C4950);
 
-typedef struct { s32 v[3]; } QuatNextAxisTable;
-extern QuatNextAxisTable quat_next_axis_table;
+extern QuatFromEulerQuatNextAxisTable quat_next_axis_table;
 /* localdecomp:start func_003C4958 */
 #include "vu0.h"
 /* Converts the rotation part of a 4-float-wide row matrix to a quaternion (x, y, z, w), taking
    the largest diagonal element when the trace is not positive. */
 void matrix_to_quaternion(void *quat_out, void *matrix_in) {
-    QuatNextAxisTable next_axis = quat_next_axis_table;
+    QuatFromEulerQuatNextAxisTable next_axis = quat_next_axis_table;
     f32 m[3][3];
     f32 *quat = quat_out;
-    f32 *matrix = matrix_in;
-    f32 trace = matrix[0] + matrix[5] + matrix[10];
+    struct MatrixToQuaternionRecord *matrix = matrix_in;
+    f32 trace = matrix->unk_00 + matrix->unk_14 + matrix->unk_28;
     f32 s;
     s32 i,j,k;
     if (trace > 0.0f) {
         s = sqrt_asm(trace+1.0f);
         quat[3] = s*0.5f;
         s = 0.5f/s;
-        quat[0] = (matrix[9]-matrix[6])*s;
-        quat[1] = (matrix[2]-matrix[8])*s;
-        quat[2] = (matrix[4]-matrix[1])*s;
+        quat[0] = (matrix->unk_24-matrix->unk_18)*s;
+        quat[1] = (matrix->unk_08-matrix->unk_20)*s;
+        quat[2] = (matrix->unk_10-matrix->unk_04)*s;
     } else {
-        m[0][0]=matrix[0]; m[0][1]=matrix[1]; m[0][2]=matrix[2];
-        m[1][0]=matrix[4]; m[1][1]=matrix[5]; m[1][2]=matrix[6];
-        m[2][0]=matrix[8]; m[2][1]=matrix[9]; m[2][2]=matrix[10];
+        m[0][0]=matrix->unk_00; m[0][1]=matrix->unk_04; m[0][2]=matrix->unk_08;
+        m[1][0]=matrix->unk_10; m[1][1]=matrix->unk_14; m[1][2]=matrix->unk_18;
+        m[2][0]=matrix->unk_20; m[2][1]=matrix->unk_24; m[2][2]=matrix->unk_28;
         i=0;
-        if (matrix[0]<matrix[5]) i=1;
-        if (m[i][i]<matrix[10]) i=2;
+        if (matrix->unk_00<matrix->unk_14) i=1;
+        if (m[i][i]<matrix->unk_28) i=2;
         j=next_axis.v[i]; k=next_axis.v[j];
         s=sqrt_asm(m[i][i]-(m[j][j]+m[k][k])+1.0f);
         quat[i]=s*0.5f;
@@ -243,8 +230,6 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003C4BF0);
 
 /* localdecomp:start func_003C4BF8 */
 extern f32 fast_sin(f32);
-extern f32 fast_cos(f32);
-extern void vec_scale(f32 *, void *, f32);
 /* Builds the quaternion for a rotation of angle radians about axis. */
 void quaternion_from_axis_angle(f32 *quat, void *axis, f32 angle) {
     f32 half_angle = angle * 0.5f;

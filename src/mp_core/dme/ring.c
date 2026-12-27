@@ -17,8 +17,10 @@ extern s32 dme_ring_read_span(DmeRing *, u32 *);
 extern s32 dme_ring_free(DmeRing *, u32 *);
 
 /* localdecomp:start dme_ring_init */
-/* dme_ring_init: Allocate capacity bytes for ring and retain scratch for compaction. Return
- * zero, 2 for bad input or 3 on allocation failure. */
+/*
+ * Allocate capacity bytes for ring and retain scratch for compaction. Return zero, 2 for bad input
+ * or 3 on allocation failure.
+ */
 s32 dme_ring_init(DmeRing *ring, u32 capacity, u8 *scratch) {
     if (!ring) {
         return 2;
@@ -43,7 +45,7 @@ s32 dme_ring_init(DmeRing *ring, u32 capacity, u8 *scratch) {
 /* localdecomp:end dme_ring_init */
 
 /* localdecomp:start dme_ring_destroy */
-/* dme_ring_destroy: Free ring storage and reset cursors and counts. Return zero or 2 for null. */
+/* Free ring storage and reset cursors and counts. Return zero or 2 for null. */
 s32 dme_ring_destroy(DmeRing *ring) {
     if (!ring) {
         return 2;
@@ -60,7 +62,7 @@ s32 dme_ring_destroy(DmeRing *ring) {
 /* localdecomp:end dme_ring_destroy */
 
 /* localdecomp:start dme_ring_clear */
-/* dme_ring_clear: Empty ring while retaining its storage. Return zero or 2 for null. */
+/* Empty ring while retaining its storage. Return zero or 2 for null. */
 s32 dme_ring_clear(DmeRing *ring) {
     if (!ring) {
         return 2;
@@ -73,8 +75,10 @@ s32 dme_ring_clear(DmeRing *ring) {
 /* localdecomp:end dme_ring_clear */
 
 /* localdecomp:start dme_ring_consume */
-/* dme_ring_consume: Advance the ring read cursor by length bytes. Return 1 for insufficient
- * data, 2 for null or the normalization status. */
+/*
+ * Advance the ring read cursor by length bytes. Return 1 for insufficient data, 2 for null or the
+ * normalization status.
+ */
 s32 dme_ring_consume(DmeRing *ring, u32 length) {
     u32 available = 0;
     u32 remaining;
@@ -109,8 +113,10 @@ s32 dme_ring_consume(DmeRing *ring, u32 length) {
 /* localdecomp:end dme_ring_consume */
 
 /* localdecomp:start dme_ring_produce */
-/* dme_ring_produce: Commit length bytes at the ring write cursor. Return 1 for insufficient
- * space, 2 for null or the normalization status. */
+/*
+ * Commit length bytes at the ring write cursor. Return 1 for insufficient space, 2 for null or the
+ * normalization status.
+ */
 s32 dme_ring_produce(DmeRing *ring, u32 length) {
     u32 available = 0;
     u32 remaining;
@@ -145,8 +151,10 @@ s32 dme_ring_produce(DmeRing *ring, u32 length) {
 /* localdecomp:end dme_ring_produce */
 
 /* localdecomp:start dme_ring_append */
-/* dme_ring_append: Copy length bytes from src to ring across a possible wrap. Return zero, 1 if
- * full or 2 for invalid input. */
+/*
+ * Copy length bytes from src to ring across a possible wrap. Return zero, 1 if full or 2 for
+ * invalid input.
+ */
 s32 dme_ring_append(DmeRing *ring, u8 *src, u32 length) {
     u32 available = 0;
     u32 remaining;
@@ -189,8 +197,10 @@ s32 dme_ring_append(DmeRing *ring, u8 *src, u32 length) {
 /* localdecomp:end dme_ring_append */
 
 /* localdecomp:start dme_ring_peek */
-/* dme_ring_peek: Copy length bytes from ring to dst without consuming them. Return zero, 1 for
- * insufficient data or 2 for invalid input. */
+/*
+ * Copy length bytes from ring to dst without consuming them. Return zero, 1 for insufficient data
+ * or 2 for invalid input.
+ */
 s32 dme_ring_peek(u8 *dst, DmeRing *ring, u32 length) {
     u32 available = 0;
     u32 contiguous = 0;
@@ -227,8 +237,10 @@ s32 dme_ring_peek(u8 *dst, DmeRing *ring, u32 length) {
 /* localdecomp:end dme_ring_peek */
 
 /* localdecomp:start dme_ring_normalize */
-/* dme_ring_normalize: Reset empty ring cursors and use stored scratch if compact is set. Return
- * 4 for missing scratch or the operation status. */
+/*
+ * Reset empty ring cursors and use stored scratch if compact is set. Return 4 for missing scratch
+ * or the operation status.
+ */
 s32 dme_ring_normalize(DmeRing *ring, s32 compact) {
     if (!ring) {
         return 2;
@@ -241,8 +253,10 @@ s32 dme_ring_normalize(DmeRing *ring, s32 compact) {
 /* localdecomp:end dme_ring_normalize */
 
 /* localdecomp:start dme_ring_repack */
-/* dme_ring_repack: Reset an empty ring. When compact is 1, move unread bytes to the start via
- * scratch. Return zero or an argument or copy error. */
+/*
+ * Reset an empty ring. When compact is 1, move unread bytes to the start via scratch. Return zero
+ * or an argument or copy error.
+ */
 s32 dme_ring_repack(DmeRing *ring, s32 compact, u8 *scratch) {
     u32 available = 0;
     s32 status;
@@ -281,8 +295,7 @@ s32 dme_ring_repack(DmeRing *ring, s32 compact, u8 *scratch) {
 /* localdecomp:end dme_ring_repack */
 
 /* localdecomp:start dme_ring_used */
-/* dme_ring_used: Store the ring's readable byte count in out. Return zero or 2 for invalid
- * input. */
+/* Store the ring's readable byte count in out. Return zero or 2 for invalid input. */
 s32 dme_ring_used(DmeRing *ring, u32 *out) {
     if (!ring) {
         return 2;
@@ -296,8 +309,7 @@ s32 dme_ring_used(DmeRing *ring, u32 *out) {
 /* localdecomp:end dme_ring_used */
 
 /* localdecomp:start dme_ring_read_span */
-/* dme_ring_read_span: Store the ring's readable bytes before wrap in out. Return zero or 2 for
- * invalid input. */
+/* Store the ring's readable bytes before wrap in out. Return zero or 2 for invalid input. */
 s32 dme_ring_read_span(DmeRing *ring, u32 *out) {
     if (!ring) {
         return 2;
@@ -319,7 +331,7 @@ s32 dme_ring_read_span(DmeRing *ring, u32 *out) {
 /* localdecomp:end dme_ring_read_span */
 
 /* localdecomp:start dme_ring_free */
-/* dme_ring_free: Store the ring's free byte count in out. Return zero or 2 for invalid input. */
+/* Store the ring's free byte count in out. Return zero or 2 for invalid input. */
 s32 dme_ring_free(DmeRing *ring, u32 *out) {
     if (!ring) {
         return 2;
@@ -333,8 +345,7 @@ s32 dme_ring_free(DmeRing *ring, u32 *out) {
 /* localdecomp:end dme_ring_free */
 
 /* localdecomp:start dme_ring_write_span */
-/* dme_ring_write_span: Store the ring's writable bytes before wrap in out. Return zero or 2 for
- * invalid input. */
+/* Store the ring's writable bytes before wrap in out. Return zero or 2 for invalid input. */
 s32 dme_ring_write_span(DmeRing *ring, u32 *out) {
     if (!ring) {
         return 2;
@@ -356,8 +367,7 @@ s32 dme_ring_write_span(DmeRing *ring, u32 *out) {
 /* localdecomp:end dme_ring_write_span */
 
 /* localdecomp:start dme_ring_read_pointer */
-/* dme_ring_read_pointer: Set out to the first readable byte in ring. Return zero, 1 when empty
- * or 2 for invalid input. */
+/* Set out to the first readable byte in ring. Return zero, 1 when empty or 2 for invalid input. */
 s32 dme_ring_read_pointer(DmeRing *ring, u8 **out) {
     u32 available = 0;
     s32 status;
@@ -382,8 +392,7 @@ s32 dme_ring_read_pointer(DmeRing *ring, u8 **out) {
 /* localdecomp:end dme_ring_read_pointer */
 
 /* localdecomp:start dme_ring_write_pointer */
-/* dme_ring_write_pointer: Set out to the next writable byte in ring. Return zero, 1 when full
- * or 2 for invalid input. */
+/* Set out to the next writable byte in ring. Return zero, 1 when full or 2 for invalid input. */
 s32 dme_ring_write_pointer(DmeRing *ring, u8 **out) {
     u32 available = 0;
     s32 status;
@@ -408,8 +417,10 @@ s32 dme_ring_write_pointer(DmeRing *ring, u8 **out) {
 /* localdecomp:end dme_ring_write_pointer */
 
 /* localdecomp:start dme_ring_is_wrapped */
-/* dme_ring_is_wrapped: Set wrapped if the ring has data and its nonzero read index reaches or
- * exceeds the write index. Return zero or 2 for invalid input. */
+/*
+ * Set wrapped if the ring has data and its nonzero read index reaches or exceeds the write index.
+ * Return zero or 2 for invalid input.
+ */
 s32 dme_ring_is_wrapped(DmeRing *ring, s32 *wrapped) {
     /* PAL keeps the non-null test as the affirmative value. */
     s32 hasRing = ring != 0;

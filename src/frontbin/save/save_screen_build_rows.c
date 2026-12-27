@@ -6,12 +6,6 @@
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 
 extern f32 save_slot_row_spacing;
@@ -162,83 +156,32 @@ void save_screen_build_rows(void) {
 }
 /* localdecomp:end func_003B6B90 */
 
-extern s32 save_screen_mode_003B7288;
 extern s32 text_get();
-extern s32 gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
 /* localdecomp:start func_003B7288 */
 /* declarations of 3B6CD8.c's earlier functions (tools/port_from_us.py) */
-extern void func_00393340(s32);
-extern void func_0039E9C0(s32);
-extern void func_003BB5A8(s32);
-extern s32 func_003BB760(s32);
-extern s32 save_data_block;
-extern s32 save_data_buffer;
-extern s32 save_temp_block;
-extern s32 save_temp_buffer;
-extern s32 save_backup_block;
-extern s32 save_backup_buffer;
-extern u8 front_end_active_003B7288[];
-extern u8 front_end_active_003B6DB0[];
-extern void func_003A5748(s32, s32, s32);
-typedef struct { u8 on; u8 pad[7]; } F_003B7288;
-typedef struct { void (*fn)(); s32 pad; } T_003B7288;
-extern s32 save_screen_mode_003B6E78;
-extern F_003B7288 D_001D8A48_003B6E78[1];
-extern T_003B7288 save_slot_action_handlers[1];
-typedef struct { s32 a[7]; } R_003B7288;
-extern R_003B7288 memory_card_state[];
-extern void func_003B6C00();
-extern void func_003B6CC8();
-extern void func_003B6D28();
-extern void func_003B6D68();
-extern void func_003B6E50();
-extern f32 save_slot_row_spacing_003B7288;
-extern f32 save_slot_list_top_003B7288;
-extern f32 save_slot_name_x_003B7288;
-extern f32 save_slot_name_y_003B7288;
-extern f32 save_slot_date_x_003B7288;
-extern f32 save_slot_date_y_003B7288;
-extern f32 save_slot_time_x_003B7288;
-extern f32 save_slot_time_y_003B7288;
-extern f32 save_slot_bolts_x_003B7288;
-extern f32 save_slot_bolts_y_003B7288;
-extern f32 save_slot_icon_y_003B7288;
-extern f32 save_slot_highlight_x_003B7288;
-extern f32 save_slot_highlight_y_offset_003B7288;
-extern f32 save_slot_panel_left_003B7288;
-extern f32 save_slot_panel_right_003B7288;
-extern f32 save_slot_panel_height_003B7288;
-extern f32 save_slot_panel_width_003B7288;
-extern f32 save_slot_side_panel_width_003B7288;
-extern s32 save_slot_counter_texts_003B7288[2];
-extern void func_003BB538(void);
-extern void func_003E9808();
-extern s32 func_003BB4D0(u32);
-extern s32 func_003E93A0(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_003E82D8(s32, s32);
-extern s32 func_003E7E80(s32, s32);
-extern s32 func_003E7CE0(s32, s32, s32);
-extern s32 func_003E94F0_003B6F48(s32, s32, f32, f32, f32, f32, s32);
-extern s32 func_003E7BF0(s32, s32, s32);
-extern s32 func_003E9628(s32, s32, f32, f32, f32, f32, f32, f32);
-extern s32 func_003E8200(s32, s32);
-extern s32 func_003E9020(s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_003E8E10(s32, s32, s32, s32, s32);
-extern s32 func_003E89E8(s32, s32);
-extern s32 func_003E8AC8(s32, s32);
-extern s32 func_003E8700(s32, s32);
+typedef struct {
+    /* 0x00 */ u8 on;
+    /* 0x01 */ u8 pad[7];
+} F_003B7288;
+typedef struct {
+    /* 0x00 */ void (*fn)();
+    /* 0x04 */ s32 pad;
+} T_003B7288;
+typedef struct {
+    /* 0x00 */ s32 a[7];
+} R_003B7288;
 
 __asm__(".extern D_001D8A18_003B7288_003B7288, 4");
-extern s32 save_screen_mode_003B7288_003B7288;
+extern s32 save_screen_mode;
 extern s32 text_get_003B7288();
-extern s32 gui_frame_build_003B7288(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
+extern s32 gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
 /* Builds the save screen's frame, with the title for the screen's mode (`save_screen_mode`) and two
    footer texts. */
 void save_screen_build_frame(void) {
     s32 title_text_id = 0;
     s32 left_text_id = 0;
     s32 right_text_id = 0;
-    switch (save_screen_mode_003B7288_003B7288) {
+    switch (save_screen_mode) {
     case 0:
         title_text_id = 0x143;
         left_text_id = 0x124;
@@ -260,6 +203,6 @@ void save_screen_build_frame(void) {
         right_text_id = 0x100;
         break;
     }
-    gui_frame_build_003B7288(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 8.7f, 0xD0008, text_get_003B7288(title_text_id), 0xD0006, left_text_id, 0xD0007, right_text_id);
+    gui_frame_build(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 8.7f, 0xD0008, text_get_003B7288(title_text_id), 0xD0006, left_text_id, 0xD0007, right_text_id);
 }
 /* localdecomp:end func_003B7288 */

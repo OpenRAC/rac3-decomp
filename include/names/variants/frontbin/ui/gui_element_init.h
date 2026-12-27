@@ -2,11 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_GUI_ELEMENT_INIT_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_GUI_ELEMENT_INIT_H
 
-#undef gui_screen_width_003F1DA0
-#define gui_screen_width_003F1DA0 D_001D9698_003F1DA0
-#undef gui_screen_height_003F1DA0
-#define gui_screen_height_003F1DA0 D_001D969C_003F1DA0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef gui_screen_width
+#define gui_screen_width D_001D9698_003F1DA0
+#undef gui_screen_height
+#define gui_screen_height D_001D969C_003F1DA0
 
 #endif

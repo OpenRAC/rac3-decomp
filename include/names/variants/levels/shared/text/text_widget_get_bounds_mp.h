@@ -4,5 +4,7 @@
 
 #undef mp_text_screen_width_sda
 #define mp_text_screen_width_sda D_001DA528_sda
+#undef colour_lerp_forward
+#define colour_lerp_forward func_L01_00447470_00619D20
 
 #endif

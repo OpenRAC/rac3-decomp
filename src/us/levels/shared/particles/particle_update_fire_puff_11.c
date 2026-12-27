@@ -1,33 +1,40 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/level_01.h"
+#include "structs/particle.h"
 /* localdecomp:start func_U_L01_004642F0 */
 #include "vu0.h"
-void func_U_L01_004642F0(u8 *self) {
-    extern s32 func_003883C8(u8 *);
-    extern void func_003C7CE0(u8 *);
-    f32 *p = (f32 *)(self + 0x20);
-    if (p[3] > 0.0f) {
-        p[1] += p[3] * 0.00700000022f;
-    } else if (p[1] > 0.03f) {
-        p[1] += p[3] * 0.00700000022f;
+/*
+ * Update of a fire puff particle: fades it in, then out more slowly, while it grows, spins and
+ * moves. Frees it when it is almost clear or its timer ends.
+ */
+void particle_update_fire_puff_11_us(Particle *particle) {
+    extern s32 timer_tick_short_us(s16 *);
+    extern void particle_free_us(Particle *);
+    WarmSparkData *data = &particle->data.warm_spark;
+    if (data->alpha_step > 0.0f) {
+        data->alpha += data->alpha_step * 0.00700000022f;
+    } else if (data->alpha > 0.03f) {
+        data->alpha += data->alpha_step * 0.00700000022f;
     } else {
-        p[1] += p[3] * 0.00700000022f * 0.2f;
-        *(f32 *)(self + 0xC) += 5460.0f;
+        data->alpha += data->alpha_step * 0.00700000022f * 0.2f;
+        particle->size += 5460.0f;
     }
-    if (p[1] <= 0.024399999529123306f || func_003883C8(self + 0xA)) {
-        func_003C7CE0(self);
+    if (data->alpha <= 0.024399999529123306f || timer_tick_short_us(&particle->timer)) {
+        particle_free_us(particle);
     } else {
-        if (p[1] >= 0.12f) {
-            p[3] = -p[3];
-            p[1] += p[3] * 0.00700000022f;
+        if (data->alpha >= 0.12f) {
+            data->alpha_step = -data->alpha_step;
+            data->alpha += data->alpha_step * 0.00700000022f;
         }
-        *(f32 *)(self + 0xC) += 5460.0f;
-        *(u32 *)(self + 4) = (*(u32 *)(self + 4) & 0xFFFFFFu) | ((s32)(p[1] * 255.0f) << 24);
-        p[2] += 0.00200000009f;
-        if (p[2] > 1.0f) {
-            p[2] -= 1.0f;
+        particle->size += 5460.0f;
+        particle->color = (particle->color & 0xFFFFFFu) | ((s32)(data->alpha * 255.0f) << 24);
+        data->spin_phase += 0.00200000009f;
+        if (data->spin_phase > 1.0f) {
+            data->spin_phase -= 1.0f;
         }
-        self[8] = (s32)(p[2] * 255.0f);
-        vec_add_ba(self + 0x10, self + 0x10, p + 4);
+        particle->spin = (s32)(data->spin_phase * 255.0f);
+        vec_add_ba(&particle->position, &particle->position, &data->velocity.x);
     }
 }
 /* localdecomp:end func_U_L01_004642F0 */

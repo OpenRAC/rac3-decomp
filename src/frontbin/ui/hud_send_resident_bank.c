@@ -1,14 +1,8 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/hud_send_resident_bank.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00393168 */
@@ -18,16 +12,10 @@ struct HudTexBankCounts {
     s32 ends[16];
     s32 loaded[16];
 };
-struct HudTexPage {
-    u32 source_address;
-    u16 gs_block_offset;
-    u8 width_log2;
-    u8 height_log2;
-};
 struct HudState {
     s32 serial;
-    s32 unk4;
-    s32 unk8;
+    s32 unk_04;
+    s32 unk_08;
     s32 z;
     s32 heap_cur;
     s32 heap_end;
@@ -42,6 +30,12 @@ extern s32 D_001A1F08_00393168x[];
 extern u32 hud_vram_next_address;
 extern void hud_link_bank(s32, s32);
 extern void gs_upload_image(s32, s32, s32, s32, s32, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x34];
+    /* 0x34 */ s32 unk_34;
+} HudSendResidentBankBankOffset;
+
 
 /* Links a HUD texture bank to its data if needed and uploads its images to video memory one
    after another, recording each image's block number. immediate is passed to the upload routine. */
@@ -67,7 +61,7 @@ void hud_upload_bank(s32 bank, s32 base, s32 immediate)
     bank_offset = bank << 2;
     first = bank == 0 ? 0 : counts->ends[bank - 1];
     i = first;
-    end = *(s32 *)((u8 *)D_001D9E88_00393168.counts + bank_offset + 0x34);
+    end = ((HudSendResidentBankBankOffset *)((u8 *)D_001D9E88_00393168.counts + bank_offset))->unk_34;
     do {
         for (; i < end; i++) {
             page = address >> 8;

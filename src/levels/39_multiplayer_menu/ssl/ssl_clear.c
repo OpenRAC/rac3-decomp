@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_004C36A8 */
 /* OpenSSL's SSL_clear (ssl/ssl_lib.c), with an extra "keep the method" argument */
@@ -54,8 +55,10 @@ extern void ssl_clear_cipher_contexts(struct SslFreeConnection *);
 extern s32 SSL_accept(struct SslAcceptConnection *);
 extern s32 ssl_switch_method(void *, SslClearMethod *);
 
-/* SSL_clear: Reset connection for another handshake. A nonzero keep preserves the method. Return
- * 1 on success or zero. */
+/*
+ * Reset connection for another handshake. A nonzero keep preserves the method. Return 1 on success
+ * or zero.
+ */
 s32 SSL_clear(struct SslConnection *connection, s32 keep) {
     SslClearConnection *ssl = (SslClearConnection *)connection;
 
@@ -83,7 +86,7 @@ s32 SSL_clear(struct SslConnection *connection, s32 keep) {
     }
     ssl_clear_cipher_contexts((struct SslFreeConnection *)ssl);
     ssl->first_packet = 0;
-    if (!keep && (ssl->session == 0 || ssl->handshake_func == (void *)SSL_accept)) {
+    if (!keep && (ssl->session == 0 || ssl->handshake_func == SSL_accept)) {
         if (!ssl_switch_method(ssl, ssl->ctx->method)) {
             return 0;
         }
@@ -167,7 +170,6 @@ extern void SSL_CTX_free(SslContext *);
 extern s32 ssl_undefined_function();
 extern s32 SSL_clear(SslConnection *, s32);
 extern void crypto_new_ex_data(s32, SslConnection *, void *);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* ssl_new: Create a connection from context with shared certificates and private method state.
  * Return the connection or null. */
@@ -269,17 +271,15 @@ extern void crypto_free_ex_data(s32, void *, void *);
 extern void *bio_pop(void *);
 extern void bio_free(void *);
 extern void bio_free_all(void *);
-extern void buf_mem_free(void *);
 extern void sk_free(void *);
 extern void ssl_clear_bad_session(SslFreeConnection *);
-extern void SSL_SESSION_free(void *);
 extern void ssl_clear_cipher_contexts(SslFreeConnection *);
 extern void ssl_dispatch_cert_free(void *);
 extern void ssl_dispatch_name_free(void *);
 extern void sk_pop_free(void *, void (*)(void *));
 extern void ssl_cert_free(void *);
 
-/* ssl_free: Drop the reference to ssl. Release its BIOs, session, certificates and method state
+/* ssl_free: struct CheckpointLiveRecord the reference to ssl. Release its BIOs, session, certificates and method state
  * on the last reference. */
 void ssl_connection_free(SslFreeConnection *ssl) {
     s32 ex_class;
@@ -352,8 +352,7 @@ typedef struct {
     SslBioLink *bbio;
 } SslSetBioConnection;
 
-/* SSL_set_bio: Replace the read and write BIOs of ssl with rbio and wbio. Release displaced BIOs
- * only once. */
+/* Replace the read and write BIOs of ssl with rbio and wbio. Release displaced BIOs only once. */
 void SSL_set_bio(SslSetBioConnection *ssl, SslBioLink *rbio, SslBioLink *wbio) {
     if (ssl->bbio != 0) {
         if (ssl->wbio == ssl->bbio) {
@@ -386,7 +385,7 @@ struct SslAcceptConnection {
 
 extern s32 SSL_state(void *);
 
-/* SSL_accept: Prepare ssl for the server role and return the method's accept result. */
+/* Prepare ssl for the server role and return the method's accept result. */
 s32 SSL_accept(SslAcceptConnection *ssl) {
     if (!(SSL_state(ssl) & 0x3000) || (SSL_state(ssl) & 0x4000)) {
         SSL_clear((SslConnection *)ssl, 0);
@@ -407,9 +406,8 @@ struct SslConnectConnection {
     SslConnectMethod *method;
 };
 
-extern s32 SSL_state(void *);
 
-/* SSL_connect: Prepare ssl for the client role and return the method's connect result. */
+/* Prepare ssl for the client role and return the method's connect result. */
 s32 SSL_connect(SslConnectConnection *ssl) {
     if (!(SSL_state(ssl) & 0x3000) || (SSL_state(ssl) & 0x4000)) {
         SSL_clear((SslConnection *)ssl, 0);

@@ -6,7 +6,5 @@
 #define screen_offset_x D_001D4BD0_003D6F78
 #undef screen_offset_y
 #define screen_offset_y D_001D4BD4_003D6F78
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

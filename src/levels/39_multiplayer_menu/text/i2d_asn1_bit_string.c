@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/crypto_types.h"
 
 /* localdecomp:start func_L39_004F8A78 */
 typedef struct S_004F8A78 { s32 length; s32 type; u8 *data; long flags; } S_004F8A78;
@@ -8,8 +9,11 @@ extern s32 ASN1_object_size(s32, s32, s32);
 extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
 extern void *mp_memcpy(void *, const void *, unsigned int);
 
-/* i2d_ASN1_BIT_STRING: Encodes an ASN1_BIT_STRING as DER: tag 3, one byte with the number of unused bits (from the flags when bit 3 is set), the data, and the last byte masked to the used bits.
- * Parameters: a is the string, pp the in/out write pointer (0 asks only for the size). Returns the encoded length. */
+/*
+ * Encodes an ASN1_BIT_STRING as DER: tag 3, one byte with the number of unused bits (from the
+ * flags when bit 3 is set), the data, and the last byte masked to the used bits. Parameters: a is
+ * the string, pp the in/out write pointer (0 asks only for the size). Returns the encoded length.
+ */
 s32 i2d_ASN1_BIT_STRING(S_004F8A78 *bs, u8 **pp) {
     s32 content_len, size, bits, len;
     u8 *out, *src;
@@ -34,7 +38,7 @@ s32 i2d_ASN1_BIT_STRING(S_004F8A78 *bs, u8 **pp) {
     }
     out = *pp;
     ASN1_put_object(&out, 0, content_len, 3, 0);
-    *(out++) = (u8)bits;
+    *(out++) = bits;
     src = bs->data;
     mp_memcpy(out, src, len);
     out += len;
@@ -47,7 +51,13 @@ s32 i2d_ASN1_BIT_STRING(S_004F8A78 *bs, u8 **pp) {
 /* localdecomp:end func_L39_004F8A78 */
 
 /* localdecomp:start func_L39_004F8B88 */
-typedef struct Asn1BitString { s32 length; s32 type; u8 *data; s32 pad; s64 flags; } Asn1BitString;
+typedef struct Asn1BitString {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ s32 type;
+    /* 0x08 */ u8 *data;
+    /* 0x0C */ s32 pad;
+    /* 0x10 */ s64 flags;
+} Asn1BitString;
 
 extern Asn1BitString *ASN1_STRING_type_new(s32);
 extern void *CRYPTO_malloc(s32);
@@ -56,9 +66,13 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void ASN1_STRING_free(Asn1BitString *);
 
 /* follows OpenSSL's d2i_ASN1_BIT_STRING */
-/* d2i_ASN1_BIT_STRING: Decodes a DER BIT STRING: checks the tag (3) and a non-empty body, reads the unused-bits byte into the low flag bits and copies the data (masking the last byte).
- * Parameters: a is an optional in/out string to reuse, pp the in/out read pointer, length the bytes available.
- * Returns the string, or 0 after ERR_put_error with the reason code (0x65 bad header, 0x74 wrong tag, 0x86 too short, 0x21 out of memory). */
+/*
+ * Decodes a DER BIT STRING: checks the tag (3) and a non-empty body, reads the unused-bits byte
+ * into the low flag bits and copies the data (masking the last byte). Parameters: a is an optional
+ * in/out string to reuse, pp the in/out read pointer, length the bytes available. Returns the
+ * string, or 0 after ERR_put_error with the reason code (0x65 bad header, 0x74 wrong tag, 0x86 too
+ * short, 0x21 out of memory).
+ */
 Asn1BitString *d2i_ASN1_BIT_STRING(Asn1BitString **a, u8 **pp, s64 length) {
     Asn1BitString *ret;
     u8 *p;
@@ -78,7 +92,7 @@ Asn1BitString *d2i_ASN1_BIT_STRING(Asn1BitString **a, u8 **pp, s64 length) {
     }
 
     p = *pp;
-    inf = ASN1_get_object(&p, (long *)&content_len, &tag, &xclass, length);
+    inf = ASN1_get_object(&p, &content_len, &tag, &xclass, length);
     if (inf & 0x80) {
         code = 0x65;
         goto err;
@@ -134,11 +148,11 @@ err:
 /* localdecomp:end func_L39_004F8B88 */
 
 /* localdecomp:start func_L39_004F8D78 */
-extern s32 ASN1_object_size(s32, s32, s32);
-extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
 
-/* i2d_ASN1_BOOLEAN: Encodes a BOOLEAN as DER (tag 1, one content byte).
- * Parameters: a is the value, pp the in/out write pointer (0 asks only for the size). Returns the encoded length (3). */
+/*
+ * Encodes a BOOLEAN as DER (tag 1, one content byte). Parameters: a is the value, pp the in/out
+ * write pointer (0 asks only for the size). Returns the encoded length (3).
+ */
 s32 i2d_ASN1_BOOLEAN(s32 value, u8 **pp) {
     s32 size;
     u8 *out;
@@ -149,7 +163,7 @@ s32 i2d_ASN1_BOOLEAN(s32 value, u8 **pp) {
     }
     out = *pp;
     ASN1_put_object(&out, 0, 1, 1, 0);
-    *(out++) = (u8)value;
+    *(out++) = value;
     *pp = out;
     return size;
 }
@@ -157,10 +171,12 @@ s32 i2d_ASN1_BOOLEAN(s32 value, u8 **pp) {
 
 /* localdecomp:start func_L39_004F8E00 */
 extern s32 ASN1_get_object(u8 **, long *, s32 *, s32 *, long);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* d2i_ASN1_BOOLEAN: Decodes a DER BOOLEAN. Parameters: a receives the value (optional), pp the in/out read pointer, length the bytes available.
- * Returns the value, or -1 on error (ERR code 0x65 for bad header, 0x75 wrong tag, 0x6C wrong length). */
+/*
+ * Decodes a DER BOOLEAN. Parameters: a receives the value (optional), pp the in/out read pointer,
+ * length the bytes available. Returns the value, or -1 on error (ERR code 0x65 for bad header,
+ * 0x75 wrong tag, 0x6C wrong length).
+ */
 s32 d2i_ASN1_BOOLEAN(s32 *out, u8 **pp, long length) {
     s32 ret = -1;
     u8 *p;
@@ -195,20 +211,11 @@ err:
 /* localdecomp:end func_L39_004F8E00 */
 
 /* localdecomp:start func_L39_004F8EB8 */
-typedef struct S_004F8EB8_buf { s32 length; char *data; s32 max; } S_004F8EB8_buf;
-typedef struct S_004F8EB8_ctx {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    long slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} S_004F8EB8_ctx;
+typedef struct S_004F8EB8_buf {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ char *data;
+    /* 0x08 */ s32 max;
+} S_004F8EB8_buf;
 
 extern S_004F8EB8_buf *buf_mem_new(void);
 extern void err_clear_error(void);
@@ -218,17 +225,19 @@ extern long err_peek_error(void);
 extern long err_get_error(void);
 extern void buf_mem_free(S_004F8EB8_buf *);
 
-/* ASN1_d2i_bio: follows SSLeay's ASN1_d2i_bio. Reads one DER object from a BIO-like source and
-   decodes it: the buffer grows as the header, then the content, are read, eos_depth tracks
-   indefinite-length nesting, and the result is passed to decode. new_fn is unused, source is the
-   input and out_obj the in/out object. Returns the decoded object, or 0 on a read error (ERR
-   codes 0x21 out of memory, 0x80 read failure). */
+/*
+ * Follows SSLeay's ASN1_d2i_bio. Reads one DER object from a BIO-like source and decodes it: the
+ * buffer grows as the header, then the content, are read, eos_depth tracks indefinite-length
+ * nesting, and the result is passed to decode. new_fn is unused, source is the input and out_obj
+ * the in/out object. Returns the decoded object, or 0 on a read error (ERR codes 0x21 out of
+ * memory, 0x80 read failure).
+ */
 char *ASN1_d2i_bio(char *(*new_fn)(), char *(*decode)(), void *source, u8 **out_obj) {
     S_004F8EB8_buf *buf;
     u8 *cursor;
     s32 nread;
     char *ret = 0;
-    S_004F8EB8_ctx ctx;
+    Asn1ParseContext ctx;
     s32 need = 8;
     s32 eos_depth = 0;
     s32 offset = 0;
@@ -258,7 +267,7 @@ char *ASN1_d2i_bio(char *(*new_fn)(), char *(*decode)(), void *source, u8 **out_
             }
         }
 
-        cursor = (u8 *)&buf->data[offset];
+        cursor = &buf->data[offset];
         ctx.p = cursor;
         ctx.inf = ASN1_get_object(&ctx.p, &ctx.slen, &ctx.tag, &ctx.xclass, filled - offset);
         if (ctx.inf & 0x80) {
@@ -285,7 +294,7 @@ char *ASN1_d2i_bio(char *(*new_fn)(), char *(*decode)(), void *source, u8 **out_
                 need = 8;
             }
         } else {
-            need = (s32)ctx.slen;
+            need = ctx.slen;
             if (need > (filled - offset)) {
                 need -= (filled - offset);
                 if (!buf_mem_grow(buf, filled + need)) {
@@ -302,7 +311,7 @@ char *ASN1_d2i_bio(char *(*new_fn)(), char *(*decode)(), void *source, u8 **out_
                     need -= nread;
                 }
             }
-            offset += (s32)ctx.slen;
+            offset += ctx.slen;
             if (eos_depth <= 0) {
                 break;
             } else {
@@ -311,7 +320,7 @@ char *ASN1_d2i_bio(char *(*new_fn)(), char *(*decode)(), void *source, u8 **out_
         }
     }
 
-    cursor = (u8 *)buf->data;
+    cursor = buf->data;
     ret = decode(out_obj, &cursor, offset);
 err:
     if (buf != 0) {
@@ -323,15 +332,17 @@ err:
 
 /* localdecomp:start func_L39_004F9158 */
 extern void *evp_md_ctx_new(void);
-extern void *CRYPTO_malloc(s32);
 extern s32 evp_digest_init(void *, s32);
 extern void evp_digest_update(void *, void *, s32);
 extern void evp_digest_final(void *, s32, s32);
-extern void CRYPTO_free(void *);
 extern void evp_md_ctx_free(void *);
 
-/* asn1_i2d_to_stream: Encodes an object to DER in a temporary buffer (fn is its i2d function, arg2 the object) and writes it to a stream opened by `evp_digest_init`(h, arg1), then finishes the write with `evp_digest_final`(h, arg3, arg4). The temporary buffer is freed.
- * Returns 1 when the write was started, otherwise 0. */
+/*
+ * Encodes an object to DER in a temporary buffer (fn is its i2d function, arg2 the object) and
+ * writes it to a stream opened by `evp_digest_init`(h, arg1), then finishes the write with
+ * `evp_digest_final`(h, arg3, arg4). The temporary buffer is freed. Returns 1 when the write was
+ * started, otherwise 0.
+ */
 s32 asn1_i2d_to_stream(s32 (*i2d)(s32, void **), s32 target, s32 obj, s32 extra_a, s32 extra_b) {
     void *stream;
     void *der;
@@ -370,12 +381,12 @@ close:
 /* localdecomp:end func_L39_004F9158 */
 
 /* localdecomp:start func_L39_004F9278 */
-extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
 
-/* ASN1_dup: Duplicates an ASN.1 object by encoding it with i2d and decoding the bytes again with d2i.
- * Parameters: i2d, d2i the two converters, x the object. Returns the copy, or 0 when x is null or the buffer allocation fails. */
+/*
+ * Duplicates an ASN.1 object by encoding it with i2d and decoding the bytes again with d2i.
+ * Parameters: i2d, d2i the two converters, x the object. Returns the copy, or 0 when x is null or
+ * the buffer allocation fails.
+ */
 char *ASN1_dup(s32 (*i2d)(), char *(*d2i)(), char *x) {
     u8 *der, *cursor;
     long der_len;
@@ -384,8 +395,8 @@ char *ASN1_dup(s32 (*i2d)(), char *(*d2i)(), char *x) {
     if (x == 0) {
         return 0;
     }
-    der_len = (long)i2d(x, 0);
-    der = (u8 *)CRYPTO_malloc((u32)der_len + 10);
+    der_len = i2d(x, 0);
+    der = CRYPTO_malloc((u32)der_len + 10);
     if (der == 0) {
         ERR_put_error(13, 106, 33, 0, 0);
         return 0;
@@ -400,13 +411,19 @@ char *ASN1_dup(s32 (*i2d)(), char *(*d2i)(), char *x) {
 /* localdecomp:end func_L39_004F9278 */
 
 /* localdecomp:start func_L39_004F9340 */
-typedef struct Asn1Integer { s32 len; s32 type; u8 *data; } Asn1Integer;
+typedef struct Asn1Integer {
+    /* 0x00 */ s32 len;
+    /* 0x04 */ s32 type;
+    /* 0x08 */ u8 *data;
+} Asn1Integer;
 
 
-/* i2d_ASN1_INTEGER: Encodes an ASN1_INTEGER as DER. A positive integer whose first byte is 0x80
-   or more gets a zero pad byte; a negative one (type 0x102, stored as a magnitude) with first
-   byte above 0x80 gets an 0xFF pad. A null integer or null data returns 0. pp is the in/out
-   write pointer (0 asks only for the size). Returns the encoded length. */
+/*
+ * Encodes an ASN1_INTEGER as DER. A positive integer whose first byte is 0x80 or more gets a zero
+ * pad byte; a negative one (type 0x102, stored as a magnitude) with first byte above 0x80 gets an
+ * 0xFF pad. A null integer or null data returns 0. pp is the in/out write pointer (0 asks only for
+ * the size). Returns the encoded length.
+ */
 s32 i2d_ASN1_INTEGER(Asn1Integer *integer, u8 **pp) {
     s32 first;
     s32 pad;
@@ -465,14 +482,15 @@ s32 i2d_ASN1_INTEGER(Asn1Integer *integer, u8 **pp) {
 /* localdecomp:end func_L39_004F9340 */
 
 /* localdecomp:start func_L39_004F94F0 */
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 /* follows OpenSSL's d2i_ASN1_INTEGER */
-/* d2i_ASN1_INTEGER: Decodes a DER INTEGER into an ASN1_INTEGER: reads the header, checks the tag is 2, copies the content, and stores a negative number (top bit set) as its magnitude with the type 0x102 (the bytes are negated), dropping a leading 0xFF or 00 byte.
- * Parameters: a an optional in/out value, pp the in/out read pointer, length the bytes available.
- * Returns the value, or 0 on error (reasons 0x65 bad header, 0x71 wrong tag, 0x21 out of memory). */
+/*
+ * Decodes a DER INTEGER into an ASN1_INTEGER: reads the header, checks the tag is 2, copies the
+ * content, and stores a negative number (top bit set) as its magnitude with the type 0x102 (the
+ * bytes are negated), dropping a leading 0xFF or 00 byte. Parameters: a an optional in/out value,
+ * pp the in/out read pointer, length the bytes available. Returns the value, or 0 on error
+ * (reasons 0x65 bad header, 0x71 wrong tag, 0x21 out of memory).
+ */
 Asn1BitString *d2i_ASN1_INTEGER(Asn1BitString **out_int, u8 **pp, long length) {
     Asn1BitString *ret;
     u8 *p;
@@ -552,10 +570,17 @@ err:
 /* localdecomp:end func_L39_004F94F0 */
 
 /* localdecomp:start func_L39_004F9728 */
-typedef struct S_004F9728 { u32 len; s32 type; u8 *data; } S_004F9728;
+typedef struct S_004F9728 {
+    /* 0x00 */ u32 len;
+    /* 0x04 */ s32 type;
+    /* 0x08 */ u8 *data;
+} S_004F9728;
 
-/* ASN1_INTEGER_get: Returns the value of an ASN1_INTEGER as a long (negated for the negative type 0x102). A null pointer or a non INTEGER gives 0, and more than 8 bytes gives 0xFFFFFFFF.
- * Parameter p is the integer. */
+/*
+ * Returns the value of an ASN1_INTEGER as a long (negated for the negative type 0x102). A null
+ * pointer or a non INTEGER gives 0, and more than 8 bytes gives 0xFFFFFFFF. Parameter p is the
+ * integer.
+ */
 unsigned long ASN1_INTEGER_get(S_004F9728 *p) {
     s32 neg = 0;
     unsigned long v = 0;
@@ -585,13 +610,19 @@ unsigned long ASN1_INTEGER_get(S_004F9728 *p) {
 /* localdecomp:end func_L39_004F9728 */
 
 /* localdecomp:start func_L39_004F97C0 */
-typedef struct Asn1ObjectId { const char *sn; const char *ln; s32 nid; s32 length; u8 *data; } Asn1ObjectId;
-extern s32 ASN1_object_size(s32, s32, s32);
-extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
-extern void *mp_memcpy(void *, const void *, unsigned int);
+typedef struct Asn1ObjectId {
+    /* 0x00 */ const char *sn;
+    /* 0x04 */ const char *ln;
+    /* 0x08 */ s32 nid;
+    /* 0x0C */ s32 length;
+    /* 0x10 */ u8 *data;
+} Asn1ObjectId;
 
-/* i2d_ASN1_OBJECT: Encodes an object identifier as DER: the header (tag 6) and the content bytes.
- * Parameters: a the object, pp the in/out write pointer (0 to only measure). Returns the encoded length, or 0 for an empty object. */
+/*
+ * Encodes an object identifier as DER: the header (tag 6) and the content bytes. Parameters: a the
+ * object, pp the in/out write pointer (0 to only measure). Returns the encoded length, or 0 for an
+ * empty object.
+ */
 s32 i2d_ASN1_OBJECT(Asn1ObjectId *a, s32 *pp) {
     u8 *p;
 

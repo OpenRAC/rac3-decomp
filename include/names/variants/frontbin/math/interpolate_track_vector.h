@@ -6,12 +6,8 @@
 #define sprite_widget_tint_on D_001D81AC_003AB890
 #undef sprite_widget_tint_rgb
 #define sprite_widget_tint_rgb D_001D81B0_003AB890
-#undef sprite_widget_vtable_003AB168
-#define sprite_widget_vtable_003AB168 D_001D81E8_003AB168
 #undef sprite_widget_vtable_003AB830
 #define sprite_widget_vtable_003AB830 D_001D81E8_003AB830
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_widescreen_enabled_003AB398
 #define gui_widescreen_enabled_003AB398 D_001DA070_003AB398
 #undef gui_aspect_y_factor_003AAE60

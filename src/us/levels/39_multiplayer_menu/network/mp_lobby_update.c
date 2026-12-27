@@ -1,34 +1,22 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_006D8B88 (src/levels/39_multiplayer_menu/L39_006D5208.c) */
-extern u8 mp_network_state_us[];
-s32 func_001962E8(void);
-extern u8 mp_network_state_us[];
-s32 func_001962E8(void);
-s32 func_001962E8(void);
-s32 func_001962E8(void);
-extern u8 mp_network_state_us[];
-s32 func_001962E8(void);
-extern u8 mp_network_state_us[];
-s32 func_001962E8(void);
-extern u8 mp_network_state_us[];
-s32 func_001962E8(void);
-extern s32 func_001962E8(void);
+extern struct MpNetworkState mp_network_state_us[];
+s32 net_get_request_status_us(void);
+s32 net_get_request_status_us(void);
+s32 net_get_request_status_us(void);
+s32 net_get_request_status_us(void);
+s32 net_get_request_status_us(void);
+s32 net_get_request_status_us(void);
+s32 net_get_request_status_us(void);
+extern s32 net_get_request_status_us(void);
 
 /* localdecomp:start func_L39_006D6030 */
-typedef struct UpdateNetwork {
-    u8 pad0[0x2D8];
-    s32 f2D8;
-    s32 f2DC;
-    u8 pad2E0[4];
-    u8 f2E4;
-} UpdateNetwork;
-extern u8 mp_network_state_us[];
-s32 func_001962E8(void);
-s32 func_0019B8E8(void);
-s32 func_0019B708(void);
+s32 net_get_request_status_us(void);
+s32 net_session_is_open_us(void);
+s32 net_get_world_id_us(void);
 s32 mp_news_retry(void *);
 s32 mp_buddies_retry(void *);
 s32 mp_clan_retry_lists(void *);
@@ -41,99 +29,99 @@ s32 mp_channel_poll(void *);
 
 typedef struct UpdateLobby {
     u8 pad0[0x10];
-    s32 f10;
-    s32 f14;
+    s32 unk_10;
+    s32 unk_14;
     u8 pad18[0x34 - 0x18];
-    void *f34;
-    void *f38;
-    void *f3C;
-    void *f40;
-    void *f44;
+    void *buddies;
+    void *clan;
+    void *game;
+    void *unk_40;
+    void *ladder;
     u8 pad48[0x4C - 0x48];
-    void *f4C;
+    void *channels;
     u8 pad50[0x54 - 0x50];
-    void *f54;
+    void *service;
     u8 pad58[0x70 - 0x58];
-    void *f70;
-    u8 f74;
+    void *unk_70;
+    u8 unk_74;
     u8 pad75[0x78 - 0x75];
-    void *f78;
+    void *cities;
     u8 pad7C[0x80 - 0x7C];
-    s32 f80;
-    s32 f84;
+    s32 counter;
+    s32 counter2;
 } UpdateLobby;
 
 /* Updates a menu object: returns 0 if a global flag is clear; if an error or a 0x3C-frame hold
  * occurs sets its status to 8 and returns 0; updates its child widgets and returns the result of
  * the last child check. */
-s32 mp_lobby_update_us(UpdateLobby *arg0)
+s32 mp_lobby_update_us(UpdateLobby *menu_obj)
 {
     s32 r;
     r = 1;
-    if (((UpdateNetwork *)mp_network_state_us)->f2E4 == 0) {
+    if (mp_network_state_us->active == 0) {
         return 0;
     }
-    if (func_001962E8() != 0) {
-        arg0->f10 = 8;
-        if (arg0->f14 == 0) {
-            arg0->f14 = 8;
+    if (net_get_request_status_us() != 0) {
+        menu_obj->unk_10 = 8;
+        if (menu_obj->unk_14 == 0) {
+            menu_obj->unk_14 = 8;
         }
         r = 0;
     }
-    if (((UpdateNetwork *)mp_network_state_us)->f2DC != 0) {
-        arg0->f80++;
+    if (mp_network_state_us->error != 0) {
+        menu_obj->counter++;
     } else {
-        arg0->f80 = 0;
+        menu_obj->counter = 0;
     }
-    if (arg0->f80 > 0x3C) {
-        arg0->f10 = 8;
-        if (arg0->f14 == 0) {
-            arg0->f14 = 8;
+    if (menu_obj->counter > 0x3C) {
+        menu_obj->unk_10 = 8;
+        if (menu_obj->unk_14 == 0) {
+            menu_obj->unk_14 = 8;
         }
         r = 0;
     }
-    if (func_0019B8E8() != 0) {
-        if (((UpdateNetwork *)mp_network_state_us)->f2D8 != 0) {
-            arg0->f84++;
+    if (net_session_is_open_us() != 0) {
+        if (mp_network_state_us->update_status != 0) {
+            menu_obj->counter2++;
         } else {
-            arg0->f84 = 0;
+            menu_obj->counter2 = 0;
         }
-        if (arg0->f84 > 0x3C) {
-            arg0->f10 = 8;
-            if (arg0->f14 == 0) {
-                arg0->f14 = 8;
+        if (menu_obj->counter2 > 0x3C) {
+            menu_obj->unk_10 = 8;
+            if (menu_obj->unk_14 == 0) {
+                menu_obj->unk_14 = 8;
             }
             r = 0;
         }
     }
-    if (arg0->f54 != 0) {
-        mp_news_retry(arg0->f54);
+    if (menu_obj->service != 0) {
+        mp_news_retry(menu_obj->service);
     }
-    if (arg0->f34 != 0) {
-        mp_buddies_retry(arg0->f34);
+    if (menu_obj->buddies != 0) {
+        mp_buddies_retry(menu_obj->buddies);
     }
-    if (arg0->f38 != 0) {
-        mp_clan_retry_lists(arg0->f38);
+    if (menu_obj->clan != 0) {
+        mp_clan_retry_lists(menu_obj->clan);
     }
-    if (arg0->f40 != 0) {
-        mp_ignore_retry(arg0->f40);
+    if (menu_obj->unk_40 != 0) {
+        mp_ignore_retry(menu_obj->unk_40);
     }
-    if (arg0->f44 != 0) {
-        mp_ladder_retry(arg0->f44);
+    if (menu_obj->ladder != 0) {
+        mp_ladder_retry(menu_obj->ladder);
     }
-    if (arg0->f78 != 0) {
-        mp_cities_retry(arg0->f78);
+    if (menu_obj->cities != 0) {
+        mp_cities_retry(menu_obj->cities);
     }
     if (r != 0) {
-        if (arg0->f74) {
-            r = mp_game_list_poll(arg0->f70);
+        if (menu_obj->unk_74) {
+            r = mp_game_list_poll(menu_obj->unk_70);
         }
         if (r != 0) {
-            if (arg0->f3C != 0 && ~func_0019B708() != 0) {
-                r = mp_game_poll(arg0->f3C);
+            if (menu_obj->game != 0 && ~net_get_world_id_us() != 0) {
+                r = mp_game_poll(menu_obj->game);
             }
-            if (r != 0 && arg0->f4C != 0) {
-                r = mp_channel_poll(arg0->f4C);
+            if (r != 0 && menu_obj->channels != 0) {
+                r = mp_channel_poll(menu_obj->channels);
             }
         }
     }

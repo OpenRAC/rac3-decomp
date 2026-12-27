@@ -1,10 +1,9 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_00429840;
 
 LINKER_REMNANT("asm/levels", func_L02_00429828);
 
@@ -18,15 +17,16 @@ extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
 extern void moby_set_colour(void *, s32, s32, s32);
 extern void shiny_drop_piece_update(void);
-extern void *func_L01_003F79D8(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
+extern struct Moby *debris_moby_spawn(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
 /* Throws count glint debris pieces (class 0x1C32) from random points within radius of origin,
    each with a random velocity added to the base velocity, random rotation unless one is given,
    random size in [low, high] and the given color. */
 void glint_pieces_spawn(void *owner, void *origin, f32 radius, s32 count, s32 kind, void *base_velocity,
-                       f32 speed, f32 low, f32 high, s32 color, V4_00429840 *fixed_rotation, s32 extra) {
-    V4_00429840 velocity, position, rotation, random_rotation;
-    u8 *piece, *piece_vars;
+                       f32 speed, f32 low, f32 high, s32 color, vu0_v4 *fixed_rotation, s32 extra) {
+    vu0_v4 velocity, position, rotation, random_rotation;
+    struct Moby *piece;
+    struct GlintPiecesVars *piece_vars;
     s32 variant;
     s32 r, g, b, t;
     u32 packed;
@@ -46,18 +46,18 @@ void glint_pieces_spawn(void *owner, void *origin, f32 radius, s32 count, s32 ki
             rotation = *fixed_rotation;
         variant = rand_below(4);
         life = rand_range(10.0f, 20.0f);
-        piece = func_L01_003F79D8(owner, kind ? 2 : 1,0x1C32, variant, &position, &rotation, &velocity, 0xFF, life,
+        piece = debris_moby_spawn(owner, kind ? 2 : 1,0x1C32, variant, &position, &rotation, &velocity, 0xFF, life,
                                    rand_range(10.0f, 20.0f), extra, 0, 0x80);
         if (piece != 0) {
-            *(void (**)(void))(piece + 0x64) = shiny_drop_piece_update;
+            piece->update = shiny_drop_piece_update;
             r = color & 0xFF;
             t = (u32)color >> 24;
-            *(f32 *)(piece + 0x2C) = *(f32 *)(*(u8 **)(piece + 0x24) + 0x24) * rand_range(low, high);
+            piece->scale = piece->pclass->scale * rand_range(low, high);
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
-            piece_vars = *(u8 **)(piece + 0x68);
+            piece_vars = piece->pvar;
             moby_set_colour(piece, r, g, b);
-            piece[0x23] = t;
+            piece->opacity = t;
             if (r != g || r != b)
                 t = 1;
             else
@@ -66,7 +66,7 @@ void glint_pieces_spawn(void *owner, void *origin, f32 radius, s32 count, s32 ki
             packed |= b << 16;
             packed |= g << 8;
             packed |= r;
-            *(u32 *)(piece_vars + 0x50) = packed;
+            piece_vars->packed = packed;
         }
     }
 }

@@ -2,57 +2,58 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_006D6750 (src/levels/39_multiplayer_menu/L39_006D5208.c) */
 /* localdecomp:start func_L39_006D3FC0 */
 typedef struct {
-    u16 f00;
+    u16 unk_00;
     u8 pad02[0x16];
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;
+    s32 unk_24;
 } RequestPageRequest;
 typedef struct {
-    u8 f00;
+    u8 unk_00;
     u8 pad01[7];
-    u8 f08;
+    u8 unk_08;
     u8 pad09[3];
-    s32 f0C;
+    s32 unk_0C;
     u8 pad10[0x4C];
-    s32 f5C;
-    s32 f60;
-    s32 f64;
+    s32 unk_5C;
+    s32 unk_60;
+    s32 unk_64;
 } S_006D3FC0;
 extern u16 D_L39_00249EE8_006D3FC0[];
 extern u8 mp_channel_player_list_reply_forwarder[];
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void func_0014B008(void *);
-extern s32 func_0017FAB0(void *, u8 *, s32);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
+extern long timer_ticks_us(void);
+extern long divide_u64_us(long, long);
+extern void dme_get_time_us(void *);
+extern s32 medius_send_ladder_page_us(void *, u8 *, s32);
+extern void net_set_request_status_us(s32);
+extern s32 net_get_request_status_us(void);
 
-/* When the object is active, stores two values, builds a request block (including the object's
- * field at +0x64), records the current time, and starts it with func_0017FAB0; returns 0 if
- * func_001962E8 then reports an error, else 1. */
+/*
+ * When the object is active, stores two values, builds a request block (including the object's
+ * field), records the current time, and starts it with `medius_send_ladder_page_us`; returns 0 if
+ * `net_get_request_status_us` then reports an error, else 1.
+ */
 s32 mp_ladder_request_page_us(S_006D3FC0 *p, s32 a, s32 b, s32 c) {
     s32 r = 1;
     RequestPageRequest loc;
     u8 buf[0x10];
 
-    if (p->f00 != 0) {
-        p->f60 = b;
-        p->f5C = a;
-        loc.f00 = D_L39_00249EE8_006D3FC0[0];
-        loc.f18 = a;
-        loc.f1C = b;
-        loc.f20 = c;
-        loc.f24 = p->f64;
-        p->f08 = 1;
-        p->f0C = (s32) func_00130760(func_0012DCB0(), 0x24000);
-        func_0014B008(buf);
-        func_001962D8(func_0017FAB0(&loc, mp_channel_player_list_reply_forwarder, 0));
-        if (func_001962E8() != 0) {
+    if (p->unk_00 != 0) {
+        p->unk_60 = b;
+        p->unk_5C = a;
+        loc.unk_00 = D_L39_00249EE8_006D3FC0[0];
+        loc.unk_18 = a;
+        loc.unk_1C = b;
+        loc.unk_20 = c;
+        loc.unk_24 = p->unk_64;
+        p->unk_08 = 1;
+        p->unk_0C = divide_u64_us(timer_ticks_us(), 0x24000);
+        dme_get_time_us(buf);
+        net_set_request_status_us(medius_send_ladder_page_us(&loc, mp_channel_player_list_reply_forwarder, 0));
+        if (net_get_request_status_us() != 0) {
             r = 0;
         }
     }

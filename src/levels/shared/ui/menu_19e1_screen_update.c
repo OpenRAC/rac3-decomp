@@ -2,23 +2,24 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/menu_19e1_screen_update.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L01_00494DC8 */
 extern u8 story_flags[];
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 level_current;
 extern u8 movie_language[];
 extern void *class_vtable_get_kind0(s32, s32);
-extern void func_L01_0047EC88(void);
+extern void pause_menu_call_empty_hooks(void);
 extern void galaxy_map_opener_set_once(u8 *);
 extern s32 pause_menu_galaxy_map_screen(void);
 extern void gui_screen_set_next(s32);
 extern void gui_screen_set_stopped(u8 *);
 extern void pause_menu_set_exit_action(s32);
 extern s32 pause_menu_exit_screen(void);
-extern s32 func_L01_00498610(s32);
-extern s32 func_L01_00498698(s32);
-extern void func_L01_004990A8(s32, s32);
+extern s32 list_widget_get(s32);
+extern s32 list_widget_selected_row(s32);
+extern void list_widget_update(s32, s32);
 extern s32 gui_element_set_size(s32, f32, f32);
 
 /* Per-frame update of the class 0x19E1 screen. Triangle on levels 0xC and 0x12 (or a pending
@@ -27,7 +28,7 @@ extern s32 gui_element_set_size(s32, f32, f32);
 void menu_19e1_screen_update(u8 *screen) {
     u8 *methods = class_vtable_get_kind0(0x19E1, 0x6C);
     s32 old_row;
-    func_L01_0047EC88();
+    pause_menu_call_empty_hooks();
     if (story_flags[0x71] == 0xFF && story_flags[0x72] == 0xFF) {
         story_flags[0x71] = 0;
         story_flags[0x72] = 0;
@@ -35,21 +36,21 @@ void menu_19e1_screen_update(u8 *screen) {
         gui_screen_set_next(pause_menu_galaxy_map_screen());
         gui_screen_set_stopped(screen);
     }
-    if ((*(s32 *)(hero_pad + 0x1C4) & 0x10) && (level_current == 0xC || level_current == 0x12)) {
+    if ((hero_pad->menu_pressed & 0x10) && (level_current == 0xC || level_current == 0x12)) {
         galaxy_map_opener_set_once(screen);
         gui_screen_set_next(pause_menu_galaxy_map_screen());
         gui_screen_set_stopped(screen);
         return;
     }
-    if (*(s32 *)(hero_pad + 0x1C4) & 0x80) {
+    if (hero_pad->menu_pressed & 0x80) {
         pause_menu_set_exit_action(2);
         gui_screen_set_next(pause_menu_exit_screen());
         gui_screen_set_stopped(screen);
         return;
     }
-    old_row = func_L01_00498698(func_L01_00498610(0));
-    func_L01_004990A8(func_L01_00498610(0), *(s32 *)(hero_pad + 0x1C4));
-    if (func_L01_00498698(func_L01_00498610(0)) != old_row) {
+    old_row = list_widget_selected_row(list_widget_get(0));
+    list_widget_update(list_widget_get(0), hero_pad->menu_pressed);
+    if (list_widget_selected_row(list_widget_get(0)) != old_row) {
         (*(void (**)(void))(methods + 0x64))();
     }
     if (movie_language[0] >= 2) {

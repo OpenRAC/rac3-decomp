@@ -46,7 +46,7 @@
  *   __builtin_plzcw on a 128-bit (TImode) value, which wraps it in move/por before and
  *   por/dsll/dsra after, where retail has a bare `plzcw rd, rs` and the subu. Retail has it 38
  *   times in frontbin, 38 in boot_elf and 2,458 times in the levels' unmatched code (33
- *   functions), never in a delay slot (the maintainer, 2026-11-19).
+ *   functions), never in a delay slot.
  * - cvtws_asm(), cvtsw_asm(): `cvt.w.s` and `cvt.s.w` on a value that stays in the FPU, the
  *   game's truncation of a float (frame - cvtsw_asm(cvtws_asm(frame)) is its fractional part).
  *   SN cc1 cannot keep an integer in an FPU register (an int "=f" operand is an impossible
@@ -62,7 +62,7 @@
  *   a register, which ee-as rejects ("Instruction psraw requires absolute expression"). Retail has pextlh 183
  *   times in frontbin, 183 in boot_elf and 12,495 times in the levels' unmatched code, psraw 154/154/9,902;
  *   outside hand-written files never in a delay slot. Macros, not inline functions, so that a constant 0 reaches
- *   the "J" alternative (printed $0 by %z) and the shift count stays an immediate (the maintainer, 2026-11-19).
+ *   the "J" alternative (printed $0 by %z) and the shift count stays an immediate.
  * - dist2_asm(a, b): the squared distance between two 2D float points, (a[0] - b[0])^2 + (a[1] - b[1])^2,
  *   through the R5900 FPU accumulator: four lwc1 through the two pointers, sub.s, mula.s, sub.s, madd.s,
  *   always on $f0-$f2 (docs/wiki/Matching-Patterns.md, "Squared distance (mula.s)"). */

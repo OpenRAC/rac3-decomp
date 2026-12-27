@@ -2,18 +2,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* declared by functions of L39_0068C4E0.c, which this file was cut from */
 void mp_strncpy(s32, s32, s32);
 
 /* localdecomp:start func_L39_0068CDA8 */
-/*
- * mp_rules_screen_init: Constructor of the rules page (screen 1, vtable `mp_rules_screen_vtable`). Runs
- * the menu base constructor, sets the vtable and arena (after the 0x2C4-byte object) and builds
- * six text row items (kind 7, each 0.05 high) stacked from the frame's centre, plus the item
- * table, which becomes widgets through mp_menu_build_items. The rows are filled in when the
- * screen opens.
- */
 extern void mp_menu_item_init(u8 *menu, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void mp_strncpy(s32, s32, s32);
 extern u8 mp_rules_screen_vtable[];
@@ -46,15 +40,17 @@ typedef struct {
 } MpRulesTextRowDesc;
 typedef struct {
     MpRulesItemHeader h;
-    s32 f48;
+    s32 unk_48;
     s32 count;
     void *items[0x60];
 } MpRulesItemPage;
 
-/* Constructs a menu item of type 0 with its text and rectangle (`mp_menu_item_init`) and returns
-   it. */
-static __inline__ void *item_0068CDA8(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
-    ((MpRulesItemHeader *)item)->type = 0;
+/*
+ * Constructs a menu item of type 0 with its text and rectangle (`mp_menu_item_init`) and returns
+ * it. The rows are filled in when the screen opens.
+ */
+static __inline__ struct MpMenuItemRecord *item_0068CDA8(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
@@ -73,7 +69,8 @@ static __inline__ MpRulesTextRowDesc *text_0068CDA8(MpRulesTextRowDesc *item, s3
     return item;
 }
 
-void *mp_rules_screen_init(void *menu)
+/* Builds the rules screen. */
+void *mp_rules_screen_init(struct MpStatsScreen *menu)
 {
     MpRulesTextRowDesc row0, row1, row2, row3, row4, row5;
     MpRulesItemPage item_table;
@@ -85,8 +82,8 @@ void *mp_rules_screen_init(void *menu)
     x = D_001DC480_sda;
     y = D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.5f * 0.125f;
     width = D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda);
-    *(void **)((u8 *)menu + 0x60) = mp_rules_screen_vtable;
-    *(void **)((u8 *)menu + 0x2A4) = (u8 *)menu + 0x2C4;
+    menu->unk_60 = mp_rules_screen_vtable;
+    menu->unk_2A4 = menu->unk_2C4;
     text_0068CDA8(&row0, (s32)mp_rules_empty_text, x, y, width, 0.05f);
     row1_item = text_0068CDA8(&row1, (s32)mp_rules_empty_text, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -2.5f * 0.125f,
@@ -106,7 +103,7 @@ void *mp_rules_screen_init(void *menu)
 
     table = &item_table;
     item_0068CDA8(table, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    table->f48 = 0x2E;
+    table->unk_48 = 0x2E;
     item_table.count = 0;
     item_table.h.x = 0;
     item_table.h.y = 0;

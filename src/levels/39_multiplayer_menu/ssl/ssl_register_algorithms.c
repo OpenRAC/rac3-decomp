@@ -24,8 +24,7 @@ extern char ssl_digest_alias_pair_second[];
 extern char ssl_digest_single_alias_target[];
 extern char ssl_digest_single_alias[];
 
-/* ssl_register_algorithms: Install the available ciphers, digests and aliases and mark supported
- * families. Return 1. */
+/* Install the available ciphers, digests and aliases and mark supported families. Return 1. */
 s32 ssl_register_algorithms(void) {
     evp_add_cipher(evp_des_cbc());
     evp_add_cipher(evp_des_ede3_cbc());

@@ -1,23 +1,29 @@
 #include "common.h"
+#include "structs/sprite.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+} WidgetView2;
+
+
 /* localdecomp:start mp_widget_has_flags */
-/* mp_widget_has_flags: Return 1 if the widget's flag word at offset 0xC contains any requested
-   mask bit. Otherwise return 0. */
+/*
+ * Return 1 if the widget's flag word at offset 0xC contains any requested mask bit. Otherwise
+ * return 0.
+ */
 s32 mp_widget_has_flags(void *widget, s32 mask) {
-    return (*(s32 *)((u8 *)widget + 0xC) & mask) != 0;
+    return (((WidgetView2 *)widget)->unk_0C & mask) != 0;
 }
 /* localdecomp:end mp_widget_has_flags */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0029FDF8);
 
 /* localdecomp:start mp_widget_rect_hook_stub */
-/* mp_widget_rect_hook_stub: Empty hook between computing a widget's rectangle and drawing it. */
+/* Empty hook between computing a widget's rectangle and drawing it. */
 void mp_widget_rect_hook_stub(void *widget, f32 *rect) {
 }
 /* localdecomp:end mp_widget_rect_hook_stub */
@@ -31,7 +37,6 @@ extern s32 mp_hud_frame_index();
 extern s32 mp_widget_has_flags();
 extern s32 mp_widget_has_flags(void *, s32);
 s32 mp_widget_has_flags(void *p, s32 mask);
-#include "structs/sprite.h"
 typedef struct {
     u8 pad0[0x20];
     f32 shadowX, shadowY;
@@ -43,12 +48,14 @@ typedef struct {
 } SpriteWidget;
 extern f32 mp_widget_x_scale_0029FF28;
 extern f32 mp_widget_y_scale_0029FF28;
-/* fill_3EF698: Return the same packed colour for every sprite vertex. */
+/* Return the same packed colour for every sprite vertex. */
 static __inline__ SpriteVertexColors fill_3EF698(u32 colour) {
     return (SpriteVertexColors){ colour, colour, colour, colour };
 }
-/* draw_3EF698: Draw the texture with the given vertex colours and depth. Convert rectangle
-   corners to the center and half extents in screen units. */
+/*
+ * Draw the texture with the given vertex colours and depth. Convert rectangle corners to the
+ * center and half extents in screen units.
+ */
 static __inline__ void draw_3EF698(s32 texture, SpriteVertexColors colours, f32 left, f32 top, f32 right, f32 bottom, f32 depth) {
     extern f32 func_002809C8(f32);
     extern void mp_draw_hud_sprite_shaded(s32, f32, f32, f32, f32, const SpriteVertexColors *, f32);
@@ -57,13 +64,17 @@ static __inline__ void draw_3EF698(s32 texture, SpriteVertexColors colours, f32 
     mp_draw_hud_sprite_shaded(texture, (f32)(s32)((left + halfWidth) * mp_widget_x_scale_0029FF28), (f32)(s32)((top + halfHeight) * mp_widget_y_scale_0029FF28),
                   (f32)(s32)(halfWidth * mp_widget_x_scale_0029FF28), (f32)(s32)(halfHeight * mp_widget_y_scale_0029FF28), &colours, func_002809C8(depth));
 }
-/* drawp_3EF698: Copy four vertex colours from the pointer and draw the textured rectangle at
-   the requested depth. */
+/*
+ * Copy four vertex colours from the pointer and draw the textured rectangle at the requested
+ * depth.
+ */
 static __inline__ void drawp_3EF698(s32 texture, SpriteVertexColors *colours, f32 left, f32 top, f32 right, f32 bottom, f32 depth) {
-    draw_3EF698(texture, (SpriteVertexColors){ colours->c0, colours->c1, colours->c2, colours->c3 }, left, top, right, bottom, depth);
+    draw_3EF698(texture, (SpriteVertexColors){ colours->unk_00, colours->c1, colours->c2, colours->c3 }, left, top, right, bottom, depth);
 }
-/* mp_draw_widget_sprite: Resolve the widget's HUD animation frame and draw it in the supplied
-   rectangle. Flag 0x40 adds an offset shadow before the coloured sprite. */
+/*
+ * Resolve the widget's HUD animation frame and draw it in the supplied rectangle. Flag 0x40 adds
+ * an offset shadow before the coloured sprite.
+ */
 void mp_draw_widget_sprite(SpriteWidget *widget, f32 *rect) {
     extern s32 mp_hud_frame_index(s32, s32);
     extern s32 mp_widget_has_flags(void *, s32);
@@ -80,19 +91,41 @@ void mp_draw_widget_sprite(SpriteWidget *widget, f32 *rect) {
 /* localdecomp:end mp_draw_widget_sprite */
 
 /* localdecomp:start mp_draw_widget_picture */
-#include "structs/sprite.h"
-extern f32 mp_widget_x_scale_0029FF28;
-extern f32 mp_widget_y_scale_0029FF28;
-typedef struct { s32 status; s32 *methods; } WidgetImageSource;
-typedef struct { u8 p0[8]; s32 width; s32 height; } WidgetPicture;
-typedef struct { u8 pad0[0x20]; f32 shadowX, shadowY; s32 shadowColour; f32 angle; u8 pad1[0x8]; s32 colour; u8 pad2[0x14]; WidgetImageSource *source; } PictureWidget;
+typedef struct {
+    /* 0x00 */ s32 status;
+    /* 0x04 */ s32 *methods;
+} WidgetImageSource;
+typedef struct {
+    /* 0x00 */ u8 unk_00[8];
+    /* 0x08 */ s32 width;
+    /* 0x0C */ s32 height;
+} WidgetPicture;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ f32 shadowX;
+    /* 0x24 */ f32 shadowY;
+    /* 0x28 */ s32 shadowColour;
+    /* 0x2C */ f32 angle;
+    /* 0x30 */ u8 pad1[0x8];
+    /* 0x38 */ s32 colour;
+    /* 0x3C */ u8 pad2[0x14];
+    /* 0x50 */ WidgetImageSource *source;
+} PictureWidget;
 extern f32 mp_widget_x_scale_0029FF28 __attribute__((section(".rodata")));
 extern f32 mp_widget_y_scale_0029FF28 __attribute__((section(".rodata")));
 extern unsigned long mp_picture_tex0(s32);
 extern void mp_draw_turned_glyph_quad(s32, s32, s32, s32, s32, s32, s32, s32, f32, unsigned long, unsigned long);
-/* the same code as frontbin's func_003EF5E0 */
-/* mp_draw_widget_picture: Draw a picture in the widget rectangle when its source reaches state
-   2. Flag 0x40 adds the offset shadow. Return 0 to suppress the solid fill even while waiting. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+} WidgetImageSourceMethods;
+
+/* the same code as frontbin's `image_widget_draw_loaded` */
+/*
+ * Draw a picture in the widget rectangle when its source reaches state 2. Flag 0x40 adds the
+ * offset shadow. Return 0 to suppress the solid fill even while waiting.
+ */
 s32 mp_draw_widget_picture(PictureWidget *widget, f32 *rect) {
     WidgetImageSource *source = widget->source;
     s32 colour;
@@ -107,7 +140,7 @@ s32 mp_draw_widget_picture(PictureWidget *widget, f32 *rect) {
             shadowY = widget->shadowY;
             shadowColour = widget->shadowColour;
             /* The virtual method at 0x18 returns the current picture. */
-            picture = (WidgetPicture *)((s32 (*)())*(s32 *)((u8 *)source->methods + 0x18))(source);
+            picture = (WidgetPicture *)((s32 (*)())((WidgetImageSourceMethods *)source->methods)->unk_18)(source);
             left = rect[0] + shadowX;
             top = rect[1] + shadowY;
             rightOrWidth = rect[2] + shadowX;
@@ -125,7 +158,7 @@ s32 mp_draw_widget_picture(PictureWidget *widget, f32 *rect) {
             s32 textureWidth, textureHeight;
             unsigned long tex0;
             WidgetPicture *picture;
-            picture = (WidgetPicture *)((s32 (*)())*(s32 *)((u8 *)source->methods + 0x18))(source);
+            picture = (WidgetPicture *)((s32 (*)())((WidgetImageSourceMethods *)source->methods)->unk_18)(source);
             left = rect[0];
             top = rect[1];
             rightOrWidth = rect[2] - left;
@@ -142,7 +175,12 @@ s32 mp_draw_widget_picture(PictureWidget *widget, f32 *rect) {
 /* localdecomp:end mp_draw_widget_picture */
 
 /* localdecomp:start mp_draw_image_widget */
-typedef struct { u32 colour0, colour1, colour2, colour3; } WidgetColours;
+typedef struct {
+    /* 0x00 */ u32 colour0;
+    /* 0x04 */ u32 colour1;
+    /* 0x08 */ u32 colour2;
+    /* 0x0C */ u32 colour3;
+} WidgetColours;
 typedef struct WidgetMethods {
     u8 pad[0x20];
     void (*getRect)(void *o, s32 a1, f32 *rect, s32 one);
@@ -151,7 +189,10 @@ typedef struct ImageMethods {
     u8 pad[8];
     void (*requestImage)(void *c, s32 v);
 } ImageMethods;
-typedef struct { s32 status; ImageMethods *methods; } ImageSource;
+typedef struct {
+    /* 0x00 */ s32 status;
+    /* 0x04 */ ImageMethods *methods;
+} ImageSource;
 typedef struct {
     u8 pad0[8];
     WidgetMethods *methods;
@@ -168,27 +209,27 @@ typedef struct {
 } ImageWidget;
 extern f32 mp_widget_x_scale;
 extern f32 mp_widget_y_scale;
-extern s32 mp_widget_has_flags(void *, s32);
 extern void mp_widget_rect_hook_stub(void *, f32 *);
 extern s32 mp_draw_widget_picture(PictureWidget *, f32 *);
 extern void mp_draw_widget_sprite(SpriteWidget *, f32 *);
 extern void mp_draw_shaded_rect(s32, s32, s32, s32, s32, WidgetColours);
 
-/* colors_002A0440: Return four matching corner colours for a solid rectangle. */
+/* Return four matching corner colours for a solid rectangle. */
 static __inline__ WidgetColours colors_002A0440(u32 colour) {
     return (WidgetColours){ colour, colour, colour, colour };
 }
 
-/* fill_002A0440: Scale the rectangle edges to screen coordinates and draw with the supplied
-   corner colours. */
+/* Scale the rectangle edges to screen coordinates and draw with the supplied corner colours. */
 static __inline__ void fill_002A0440(WidgetColours colours, f32 left, f32 top, f32 right, f32 bottom) {
     mp_draw_shaded_rect((s32)(left * mp_widget_x_scale), (s32)(top * mp_widget_y_scale),
                   (s32)(right * mp_widget_x_scale), (s32)(bottom * mp_widget_y_scale), 0, colours);
 }
 
-/* mp_draw_image_widget: Ask the widget for its rectangle in the supplied layout context. Draw a
-   picture, HUD sprite or solid fill. Fade the old picture out before changing images and
-   restore the stored colours after drawing. */
+/*
+ * Ask the widget for its rectangle in the supplied layout context. Draw a picture, HUD sprite or
+ * solid fill. Fade the old picture out before changing images and restore the stored colours after
+ * drawing.
+ */
 void mp_draw_image_widget(ImageWidget *widget, s32 layout)
 {
     f32 rect[4];
@@ -284,7 +325,5 @@ void mp_draw_image_widget(ImageWidget *widget, s32 layout)
     }
 }
 
-typedef struct { u8 bytes[16]; } WidgetBlock;
-typedef struct { u8 pad[0x10]; f32 left, top, right, bottom, shadowX, shadowY; } WidgetBounds;
 /* localdecomp:end mp_draw_image_widget */
 LINKER_REMNANT("asm/mp_core/remnants", func_002A07F8);

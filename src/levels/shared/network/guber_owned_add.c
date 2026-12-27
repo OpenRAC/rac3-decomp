@@ -1,13 +1,14 @@
 #include "common.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/guber_owned_add.h"
+#include "structs/shared_network_records.h"
 
 /* localdecomp:start func_L39_0061E1B8 */
 typedef struct OwnedGuber OwnedGuber;
 typedef struct OwnedGuberMethods {
     u8 pad0[8];
-    void (*f8)(OwnedGuber *);
-    void (*fC)(OwnedGuber *);
+    void (*unk_08)(OwnedGuber *);
+    void (*unk_0C)(OwnedGuber *);
 } OwnedGuberMethods;
 struct OwnedGuber {
     u32 uid;
@@ -40,9 +41,9 @@ OwnedGuber *guber_owned_add(OwnedGuber *guber, s32 flag) {
         }
         *used_head = record;
         record->uid = guber->uid;
-        record->vt->fC(record);
+        record->vt->unk_0C(record);
         if (flag != 0) {
-            record->vt->f8(record);
+            record->vt->unk_08(record);
         }
         return record;
     }
@@ -65,8 +66,8 @@ extern S_0061E278 *guber_owned_find(u32);
 /* Removes the owned record of the guber whose UID is at `uid_ptr`: moves it from the used list
    to the free list and marks its UID as none. Returns the record that followed it, or 0 when the
    guber had none. */
-S_0061E278 *guber_owned_remove(u32 *uid_ptr) {
-    u32 uid = *uid_ptr;
+S_0061E278 *guber_owned_remove(struct GuberType7Record *uid_ptr) {
+    u32 uid = uid_ptr->uid_ptr;
     s32 type = (uid >> 24) & 0xF;
     S_0061E278 *record = guber_owned_find(uid);
     S_0061E278 **free_head;

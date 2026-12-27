@@ -3,6 +3,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/hero_types.h"
 
 
 /* localdecomp:start func_L30_0034DAC0 */
@@ -20,26 +23,21 @@ void light_release(s32 *light_handle) {
 LINKER_REMNANT("asm/levels", func_L30_0034DB08);
 
 /* localdecomp:start func_L30_0034DB30 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
 extern f32 hero_position[];
 extern f32 vidcomic_wall_probe_x_offset;
-extern s32 coll_line(Vec4 *, Vec4 *, s32, u8 *, s32);
+extern s32 coll_line(GatlingVec4 *, GatlingVec4 *, s32, struct Moby *, s32);
 /* Casts a line to the moby from just to the hero's side of it on the x axis, and returns 1 when
    something is in the way. */
-s32 vidcomic_moby_behind_wall(u8 *moby) {
-    Vec4 from;
+s32 vidcomic_moby_behind_wall(struct Moby *moby) {
+    GatlingVec4 from;
     f32 hero_x = hero_position[0];
-    from.q = ((Vec4 *)(moby + 16))->q;
-    if (hero_x < ((Vec4 *)(moby + 16))->f[0]) {
+    from.q = *(vu0_q *)&moby->position;
+    if (hero_x < moby->position.x) {
         from.f[0] = hero_x - vidcomic_wall_probe_x_offset;
     } else {
         from.f[0] = hero_x + vidcomic_wall_probe_x_offset;
     }
-    return coll_line(&from, (Vec4 *)(moby + 16), 2, moby, 0) != 0;
+    return coll_line(&from, &moby->position, 2, moby, 0) != 0;
 }
 /* localdecomp:end func_L30_0034DB30 */
 

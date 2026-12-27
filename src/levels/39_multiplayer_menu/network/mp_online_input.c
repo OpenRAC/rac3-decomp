@@ -3,6 +3,8 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_online_input.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
 
 /* declared by functions of L39_006B0720.c, which this file was cut from */
 void mp_menu_destroy(void *, s32);
@@ -46,45 +48,14 @@ typedef struct {
     s32 buddyCount;
     s32 buddyIds[1];
 } OnlineScreen;
-typedef struct {
-    u8 pad0[0x94];
-    void *createPage;
-    u8 pad98[0xA0 - 0x98];
-    void *findGame;
-    u8 padA4[0xD0 - 0xA4];
-    void *details;
-    u8 padD4[0xF0 - 0xD4];
-    void *stats;
-    u8 padF4[0x284 - 0xF4];
-    s32 nextScreen;
-} OnlineMenuStack;
-typedef struct {
-    s32 clanId;
-    u8 pad4[0x34 - 0x4];
-    u8 isLeader;
-} OnlineClanIdData;
-typedef struct {
-    u8 pad0[0x28];
-    s32 location;
-} OnlineLocationData;
-typedef struct {
-    u8 pad0[0x30];
-    OnlineLocationData *account;
-    u8 pad34[0x38 - 0x34];
-    OnlineClanIdData *clan;
-} OnlineAccountData;
-typedef struct {
-    u8 pad0[0x7C];
-    s32 cityId;
-} OnlineCityIdData;
 
 __asm__(".extern D_L39_00247914, 16");
-extern OnlineMenuStack *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 __asm__(".extern D_L39_0024D760, 16");
-extern OnlineAccountData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 __asm__(".extern D_001DC204_sda, 4");
-extern OnlineMenuStack *mp_menu_manager_sda;
-extern OnlineCityIdData mp_network_state;
+extern struct MpMenuManager *mp_menu_manager_sda;
+extern struct MpNetworkState mp_network_state;
 extern s32 mp_online_empty_text[];
 
 void mp_online_refresh_buddies(OnlineScreen *);
@@ -93,29 +64,30 @@ s32 mp_online_navigate(OnlineScreen *, s32);
 s32 level_sound_play_now(s32, s32, s32);
 extern s32 mp_menu_input(void *, s32);
 extern char *text_get(s32);
-s32 mp_menu_message_box(OnlineMenuStack *, char *, char *, s32, s32, f32);
+s32 mp_menu_message_box(struct MpMenuManager *, char *, char *, s32, s32, f32);
 void mp_online_reset_account(OnlineScreen *);
 void mp_online_close_session(OnlineScreen *);
 extern long timer_ticks(void);
-extern long func_00130760(long, long);
-s32 mp_menu_run_city_select(OnlineMenuStack *, s32);
+extern long divide_u64(long, long);
+s32 mp_menu_run_city_select(struct MpMenuManager *, s32);
 s32 mp_online_choose_channel(OnlineScreen *, s32 *, s32 *, s32);
 s32 mp_online_prepare_city(OnlineScreen *, s32, s32);
 void mp_create_prepare(void *, s32, s32, s32, s32);
 void mp_find_game_select_filters(u8 *, long, s32);
 void mp_stats_set_mode(void *, s32);
-s32 mp_clan_refresh(OnlineClanIdData *, s32);
+s32 mp_clan_refresh(struct MpLobbyContextClan *, s32);
 void mp_player_details_select(void *, s32, s32);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-/* getType_006B19E0: (widget) Return the current widget state. */
+/* Return the current widget state. */
 static __inline__ s32 getType_006B19E0(OnlineWidget *widget) {
     return widget->state;
 }
 
-/* mp_online_input: (screen, event) Route commands from the hub and its buddy list. Process
- * quick play while a search is active and confirm logout on Back. Return 1 for a handled event,
- * 0 otherwise. */
+/*
+ * Route commands from the hub and its buddy list. Process quick play while a search is active and
+ * confirm logout on Back. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_online_input(OnlineScreen *screen, s32 event) {
     s32 selection;
     OnlineWidget **itemPtr;
@@ -125,9 +97,9 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
     s32 last;
     s32 state;
     s32 text;
-    OnlineMenuStack *manager;
+    struct MpMenuManager *manager;
     OnlineWidget **rows;
-    OnlineClanIdData *lobby;
+    struct MpLobbyContextClan *lobby;
     s32 createChannel;
     s32 cityChannel;
     f32 left, right;
@@ -172,68 +144,68 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
         level_sound_play_now(4, 0, 0);
         switch (screen->focus) {
         case 0:
-            screen->searchTime = func_00130760(timer_ticks(), 0x24000);
+            screen->searchTime = divide_u64(timer_ticks(), 0x24000);
             screen->searchState = 1;
             return 1;
         case 1: {
             s32 cityId;
-            if ((u32)(mp_network_state.cityId - 40) >= 60) {
+            if ((u32)(mp_network_state.city_id_7C - 40) >= 60) {
                 cityId = mp_lobby_context->account->location;
-                mp_network_state.cityId = cityId;
+                mp_network_state.city_id_7C = cityId;
             } else {
-                cityId = mp_network_state.cityId;
+                cityId = mp_network_state.city_id_7C;
             }
             while (!((u32)(cityId - 40) < 60)) {
                 cityId = mp_menu_run_city_select(mp_menu_manager, 1);
                 if (cityId < 0) {
                     return 1;
                 }
-                mp_network_state.cityId = cityId;
+                mp_network_state.city_id_7C = cityId;
             }
             createChannel = -1;
             if (!mp_online_choose_channel(screen, mp_online_empty_text, &createChannel, cityId != 99 ? cityId : 40)) {
                 return 1;
             }
             if (mp_online_prepare_city(screen, createChannel, 0)) {
-                mp_create_prepare(mp_menu_manager_sda->createPage, 0, -1, -1, -1);
-                mp_menu_manager->nextScreen = 0xC;
+                mp_create_prepare(mp_menu_manager_sda->screens[12], 0, -1, -1, -1);
+                mp_menu_manager->goto_id = 0xC;
             }
             return 1;
         }
         case 2: {
-            s32 currentCity = mp_network_state.cityId;
+            s32 currentCity = mp_network_state.city_id_7C;
             s32 cityId = currentCity;
-            OnlineMenuStack *menu;
+            struct MpMenuManager *menu;
             if (currentCity == -1) {
                 cityId = mp_lobby_context->account->location;
             }
             if (currentCity != -1) {
-                mp_find_game_select_filters(mp_menu_manager_sda->findGame, 0, cityId);
+                mp_find_game_select_filters(mp_menu_manager_sda->screens[15], 0, cityId);
                 menu = mp_menu_manager;
             } else {
-                mp_find_game_select_filters(mp_menu_manager->findGame, 0, cityId);
+                mp_find_game_select_filters(mp_menu_manager->screens[15], 0, cityId);
                 menu = mp_menu_manager;
             }
-            menu->nextScreen = 0xF;
+            menu->goto_id = 0xF;
             return 1;
         }
         case 6:
-            mp_stats_set_mode(mp_menu_manager->stats, 1);
-            mp_menu_manager->nextScreen = 0x23;
+            mp_stats_set_mode(mp_menu_manager->screens[35], 1);
+            mp_menu_manager->goto_id = 0x23;
             return 1;
         case 3: {
             s32 cityId;
-            if (mp_network_state.cityId == -1) {
+            if (mp_network_state.city_id_7C == -1) {
                 cityId = mp_lobby_context->account->location;
             } else {
-                cityId = mp_network_state.cityId;
+                cityId = mp_network_state.city_id_7C;
             }
             while (!((u32)(cityId - 40) < 60)) {
                 cityId = mp_menu_run_city_select(mp_menu_manager, 1);
                 if (cityId < 0) {
                     return 1;
                 }
-                mp_network_state.cityId = cityId;
+                mp_network_state.city_id_7C = cityId;
             }
             cityChannel = -1;
             if (!mp_online_choose_channel(screen, mp_online_empty_text, &cityChannel, cityId != 99 ? cityId : 40)) {
@@ -243,29 +215,29 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
             return 1;
         }
         case 4:
-            mp_menu_manager->nextScreen = 4;
+            mp_menu_manager->goto_id = 4;
             return 1;
         case 5:
             lobby = mp_lobby_context->clan;
             mp_clan_refresh(lobby, 0);
-            if (lobby->isLeader != 0) {
-                mp_menu_manager_sda->nextScreen = 9;
+            if (lobby->is_leader != 0) {
+                mp_menu_manager_sda->goto_id = 9;
                 return 1;
             }
-            if (lobby->clanId == -1) {
-                mp_menu_manager->nextScreen = 8;
+            if (lobby->clan_id == -1) {
+                mp_menu_manager->goto_id = 8;
                 return 1;
             }
-            mp_menu_manager_sda->nextScreen = 6;
+            mp_menu_manager_sda->goto_id = 6;
             return 1;
         case 7:
-            mp_menu_manager->nextScreen = 0x26;
+            mp_menu_manager->goto_id = 0x26;
             return 1;
         case 10: {
             s32 buddyIndex = screen->buddyList->methods->getSelection(screen->buddyList);
             if (buddyIndex != -1) {
-                mp_player_details_select(mp_menu_manager->details, screen->buddyIds[buddyIndex], 1);
-                mp_menu_manager->nextScreen = 0x1B;
+                mp_player_details_select(mp_menu_manager->screens[27], screen->buddyIds[buddyIndex], 1);
+                mp_menu_manager->goto_id = 0x1B;
             }
             return 1;
         }

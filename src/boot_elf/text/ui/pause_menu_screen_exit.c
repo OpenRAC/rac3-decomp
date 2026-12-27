@@ -1,15 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/ui/pause_menu_screen_exit.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void *main_menu_screen();
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern s32 options_screen(void);
 extern s32 gui_container_create(s32);
 /* --- end of declarations from other files --- */
@@ -73,11 +67,25 @@ void *menu_buffer(s32 i) {
 /* localdecomp:end func_003B5400 */
 
 /* localdecomp:start func_003B5418 */
-typedef struct { void *f0; void *f4; void *(*f8)(void *, void *); void (*fC)(void *, void *); } VT_3AFAA8;
-typedef struct { VT_3AFAA8 *vt; } O_3AFAA8;
-typedef struct { void *f0; void *f4; void (*f8)(void *, s32); } VT2_3AFAA8;
-typedef struct { s32 f0; s32 f4; VT2_3AFAA8 *vt; } P_3AFAA8;
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_3AFAA8;
+typedef struct {
+    /* 0x00 */ void *unk_00;
+    /* 0x04 */ void *unk_04;
+    /* 0x08 */ void *(*unk_08)(void *, void *);
+    /* 0x0C */ void (*unk_0C)(void *, void *);
+} VT_3AFAA8;
+typedef struct {
+    /* 0x00 */ VT_3AFAA8 *vt;
+} O_3AFAA8;
+typedef struct {
+    /* 0x00 */ void *unk_00;
+    /* 0x04 */ void *unk_04;
+    /* 0x08 */ void (*unk_08)(void *, s32);
+} VT2;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ VT2 *vt;
+} P_3AFAA8;
 extern u8 gui_manager[];
 extern void *gui_manager_init();
 extern s32 gui_manager_current_page();
@@ -92,8 +100,8 @@ extern void gui_page_add_element();
    memory from the manager's pool. Returns 1 when a new element was registered, else 0; if
    registering fails the element is destroyed and freed again. */
 s32 gui_container_create(s32 id) {
-    S_3AFAA8 *manager;
-    void *manager_ptr;
+    CardScreenRecheckGuiManager *manager;
+    CardScreenRecheckGuiManager *manager_ptr;
     void *page;
     void *pool_arg;
     void *memory;
@@ -101,25 +109,25 @@ s32 gui_container_create(s32 id) {
     O_3AFAA8 *pool;
     s32 created = 0;
     manager_ptr = gui_manager;
-    if (((S_3AFAA8 *)manager_ptr)->f4 == 0) manager_ptr = gui_manager_init();
+    if (manager_ptr->unk_04 == 0) manager_ptr = gui_manager_init();
     page = (void *)gui_manager_current_page(manager_ptr);
     gui_heap_alloc_size_set(0x30);
     pool_arg = (void *)gui_heap_alloc_size_get();
     if (page != 0) {
         if (gui_page_has_element(page, id) == 0) {
-            manager = (S_3AFAA8 *)gui_manager;
-            if (manager->f4 != 0) manager_ptr = manager; else manager_ptr = gui_manager_init(manager);
+            manager = (CardScreenRecheckGuiManager *)gui_manager;
+            if (manager->unk_04 != 0) manager_ptr = manager; else manager_ptr = gui_manager_init(manager);
             pool = (O_3AFAA8 *)gui_manager_pool(manager_ptr, 1);
-            memory = pool->vt->f8(pool, pool_arg);
+            memory = pool->vt->unk_08(pool, pool_arg);
             if (memory != 0) {
                 element = (P_3AFAA8 *)gui_container_construct_front(operator_new_placement(0x30, (s32)memory));
                 created = ((s32 (*)())gui_page_add_element)(page, element, id) != 0;
                 if (created == 0) {
-                    element->vt->f8(element, 2);
-                    manager = (S_3AFAA8 *)gui_manager;
-                    if (manager->f4 != 0) manager_ptr = manager; else manager_ptr = gui_manager_init(manager);
+                    element->vt->unk_08(element, 2);
+                    manager = (CardScreenRecheckGuiManager *)gui_manager;
+                    if (manager->unk_04 != 0) manager_ptr = manager; else manager_ptr = gui_manager_init(manager);
                     pool = (O_3AFAA8 *)gui_manager_pool(manager_ptr, 1);
-                    pool->vt->fC(pool, memory);
+                    pool->vt->unk_0C(pool, memory);
                 }
             }
         }
@@ -129,7 +137,6 @@ s32 gui_container_create(s32 id) {
 /* localdecomp:end func_003B5418 */
 
 /* localdecomp:start func_003B5580 */
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 options_screen_built;
 extern s32 options_screen_object[2];
 extern void options_screen_build();

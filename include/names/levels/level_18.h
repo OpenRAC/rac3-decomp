@@ -38,11 +38,15 @@
 #define ship_part_mobys_aridia D_L18_0023ACF0
 #define vehicle_health_scale_by_level D_L18_002F1F30
 #define aim_l18_cone_target_search func_L18_0038CDC8
+#define aridia_class_data_get_kind1 func_L18_003E8408
+#define aridia_class_data_get_kind1_b func_L18_003E9E30
+#define aridia_class_19e1_handoff_update func_L18_003E9E50
 #define shield_remove_first_only_aridia func_L18_003F6918
 #define vendor_offers_item_aridia func_L18_0042D0F0
 #define cutscene_update_aridia func_L18_00436E90
 #define popup_unlock_list_refresh_aridia func_L18_004AE710
 #define popup_unlock_list_refresh_any_aridia func_L18_004AF840
 #define popup_unlock_list_refresh_forced_aridia func_L18_004B0948
+#define aridia_gui_screen_state_clear func_L18_00528E70
 
 #endif

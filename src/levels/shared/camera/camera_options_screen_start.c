@@ -4,19 +4,19 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/camera/camera_options_screen_start.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_camera.h"
+#include "structs/globals_movie.h"
 
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* declared by functions of L39_005E94F8.c, which this file was cut from */
 extern void camera_options_screen_start(void);
 
 /* localdecomp:start func_L39_005E9658 */
-typedef struct { u8 pad[0xA4]; u8 bA4[10]; } CameraModeSettings;
-typedef struct { s32 value; s32 min; s32 max; } CameraOptionValue;
-extern CameraModeSettings mp_player_settings;
+extern struct MpPlayerSettings mp_player_settings;
 extern s32 camera_options_mode[] __attribute__((section(".sdata")));
 extern s32 camera_options_entry_mode[] __attribute__((section(".sdata")));
-extern CameraOptionValue camera_option_values[];
+extern struct CameraOptionValues camera_option_values[];
 extern u8 camera_options_elements[];
 __asm__(".extern D_001D858C_sda, 4");
 __asm__(".extern D_001D8590_sda, 4");
@@ -32,7 +32,7 @@ extern f32 camera_slider_label_width;
 extern f32 D_001D85A0_sda;
 
 extern s32 gui_context_index(void);
-extern u8 *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void camera_options_load_strings(void);
 extern void camera_options_load_values(void);
 extern void func_L01_0047EDB0_005E9658(void);
@@ -61,7 +61,7 @@ extern void options_menu_layout_button_labels(void);
 void camera_options_screen_start(void) {
     s32 slider_row;
     s32 context;
-    u8 *ratchet;
+    struct MpHero *ratchet;
     f32 slider_row_f;
     s32 camera_mode;
     f32 border_width;
@@ -72,7 +72,7 @@ void camera_options_screen_start(void) {
     border_width = 0.0035f;
     border_height = 0.006f;
     ratchet = hero_local_get(context);
-    camera_mode = mp_player_settings.bA4[*(s32 *)(ratchet + 0x2544)];
+    camera_mode = mp_player_settings.time[ratchet->player_index];
     if (camera_mode == 2) {
         camera_options_mode[context] = camera_mode;
     } else if (camera_mode == 1) {
@@ -112,18 +112,18 @@ void camera_options_screen_start(void) {
     gui_container_add(0x540000, 0x54003A);
     gui_element_set_colour(0x54003C, 0x331465B7);
     gui_element_set_colour(0x54003B, 0x60000000);
-    switch (mp_player_settings.bA4[*(s32 *)(ratchet + 0x2544)]) {
+    switch (mp_player_settings.time[ratchet->player_index]) {
     case 0:
         camera_options_mode[context] = 0;
-        camera_option_values[context].value = 0;
+        camera_option_values[context].cur = 0;
         break;
     case 1:
         camera_options_mode[context] = 1;
-        camera_option_values[context].value = 2;
+        camera_option_values[context].cur = 2;
         break;
     case 2:
         camera_options_mode[context] = 2;
-        camera_option_values[context].value = 1;
+        camera_option_values[context].cur = 1;
         break;
     }
     camera_options_refresh_values();

@@ -2,31 +2,19 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_LOAD_DONE_IN_GAME_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_LOAD_DONE_IN_GAME_H
 
-#undef memory_card_state
-#define memory_card_state D_00142430_003B6940
-#undef player_bolts
-#define player_bolts D_00142660_003B6940
-#undef memcard_save_clock
-#define memcard_save_clock D_001D4BE0_003B6940
-#undef level_current_003B6940
-#define level_current_003B6940 D_001D545C_003B6940
 #undef level_current_003B6AA8
 #define level_current_003B6AA8 D_001D545C_003B6AA8
 #undef level_current_003B6B60
 #define level_current_003B6B60 D_001D545C_003B6B60
 #undef level_current_gp_003B1210
 #define level_current_gp_003B1210 D_001D545C_gp_003B1210
-#undef level_1_visited_003B6AA8
-#define level_1_visited_003B6AA8 D_001D5571_003B6AA8
+#undef level_1_visited
+#define level_1_visited D_001D5571_003B6AA8
 #undef save_load_just_completed_003B6B60
 #define save_load_just_completed_003B6B60 D_001D5638_003B6B60
-#undef save_card_next_step_003B6930
-#define save_card_next_step_003B6930 D_001D8A40_003B6930
 #undef save_card_next_step_003B6AA8
 #define save_card_next_step_003B6AA8 D_001D8A40_003B6AA8
 #undef save_card_next_step_003B6B60
 #define save_card_next_step_003B6B60 D_001D8A40_003B6B60
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

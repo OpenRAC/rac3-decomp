@@ -2,21 +2,22 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/weapons_types.h"
+#include "structs/globals_weapons.h"
 
 /* localdecomp:start func_L39_0066E378 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_0066E378;
 
 typedef struct {
-    V_0066E378 r[4];
+    vu0_v4 r[4];
 } M_0066E378;
 
 typedef struct {
     u8 pad0[0x10];
-    V_0066E378 pos;
+    vu0_v4 pos;
     u8 pad20[0xC0 - 0x20];
     M_0066E378 mat;
 } Mo_0066E378;
@@ -39,86 +40,88 @@ extern u8 *vehicle_find_by_moby(void *);
 extern void hover_vehicle_fire_missile(void *, void *, s32);
 extern void hover_vehicle_drop_bomb(void *, void *, s32);
 extern void vehicle_type2_shot_replay(void *, void *, s32, s32, s32, s32);
-extern V_0066E378 vehicle_type0_muzzle_offsets[] __attribute__((section(".sdata")));
+extern vu0_v4 vehicle_type0_muzzle_offsets[] __attribute__((section(".sdata")));
 extern f32 vehicle_type0_bolt_damage;
 extern f32 vehicle_type0_turret_bolt_damage;
 extern s32 vehicle_type0_bolt_lifetime;
 extern s32 vehicle_type0_turret_bolt_lifetime;
 extern f32 vehicle_type0_shot_lead;
+
+
 __asm__(".extern D_L39_0024AB3C, 4");
 
 /* Replays a remote player's shot from its event record: launches the projectile or calls the
    firing routine that matches the event kind, aiming kinds 6 and 7 ahead of the target when
    there is one. */
-void shot_event_replay(void *unused, u8 *shot, u8 *target) {
-    V_0066E378 launch_pos;
-    V_0066E378 forward;
-    V_0066E378 launch_velocity;
-    V_0066E378 muzzle;
-    V_0066E378 velocity;
+void shot_event_replay(void *unused, struct ShotEventReplayRecord2 *shot, struct Moby *target) {
+    vu0_v4 launch_pos;
+    vu0_v4 forward;
+    vu0_v4 launch_velocity;
+    vu0_v4 muzzle;
+    vu0_v4 velocity;
     M_0066E378 joint_matrix;
     Mo_0066E378 aim_point;
-    V_0066E378 aim_at;
-    V_0066E378 target_velocity;
+    vu0_v4 aim_at;
+    vu0_v4 target_velocity;
     s32 flags;
-    u8 *shooter;
+    struct ShotEventReplayShooter *shooter;
     void *sound_source;
     s32 target_index;
     f32 distance;
 
     target_index = -1;
-    shooter = *(u8 **)(shot + 0x4C);
-    sound_source = *(void **)(shooter + 0x450);
+    shooter = shot->shooter;
+    sound_source = shooter->sound_source;
     qzero(&forward);
     forward.x = 1.0f;
     flags = 0x80000000;
-    vec_rotate_by_matrix(&forward, &forward, shooter + 0x20);
+    vec_rotate_by_matrix(&forward, &forward, &shooter->unk_20);
     if (sound_source == 0) {
         return;
     }
-    switch ((s16)*(u16 *)(shot + 0x34)) {
+    switch ((s16)shot->state) {
     case 5: {
-        u8 *g = *(u8 **)(shooter + 0x2528);
+        struct ShotEventReplayRecord *g = shooter->unk_2528;
 
         if (g == 0) {
             break;
         }
-        moby_joint_matrix(*(void **)(g + 0x2D0), 2, &joint_matrix);
-        aim_point.pos = *(V_0066E378 *)(shot + 0x10);
+        moby_joint_matrix(g->moby, 2, &joint_matrix);
+        aim_point.pos = *(vu0_v4 *)&shot->velocity;
         launch_pos = joint_matrix.r[3];
         aim_point.mat = joint_matrix;
         throw_velocity_solve_mp(0, &launch_velocity, &launch_pos, &aim_point, &aim_point, 0.0f, 0.0f, 0.94000006f, 0.008f);
-        *(u8 **)(shot + 0x28) = deploy_canister_spawn_mp(*(s32 *)(*(u8 **)(shooter + 0x2528) + 0x2D0), &launch_pos, &launch_velocity,
-                                                  *(s32 *)(shot + 0x58), *(s32 *)(shooter + 0x2524), (s32)shooter);
+        shot->unk_28 = deploy_canister_spawn_mp((s32)((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, &launch_pos, &launch_velocity,
+                                                  shot->unk_58, shooter->thrower_moby, (s32)shooter);
         moby_play_sound_mp(0, 0, sound_source);
         break;
     }
     case 6: {
-        u8 *g = *(u8 **)(shooter + 0x2528);
+        struct ShotEventReplayRecord *g = shooter->unk_2528;
         u8 *q;
-        u8 *r;
+        struct Moby *r;
 
         if (g == 0) {
             break;
         }
-        q = *(u8 **)(g + 0x2D8);
+        q = g->unk_2D8;
         if (q != 0) {
-            target_index = *(s32 *)(q + 0x2544);
+            target_index = ((ShotEventReplayData *)q)->unk_2544;
         }
-        vec_rotate_by_matrix(&muzzle, &vehicle_type0_muzzle_offsets[*(u8 *)(g + 0x2FE)], *(u8 **)(g + 0x2D0) + 0xC0);
-        vec_add_ab(&muzzle, &muzzle, *(u8 **)(*(u8 **)(shooter + 0x2528) + 0x2D0) + 0x10);
+        vec_rotate_by_matrix(&muzzle, &vehicle_type0_muzzle_offsets[g->unk_2FE], (u8 *)g->moby + 0xC0);
+        vec_add_ab(&muzzle, &muzzle, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby + 0x10);
         if (target != 0) {
-            u8 *sz;
+            struct Moby *sz;
             u8 *t;
             u8 *x;
 
             distance = 0.1f;
-            sz = moby_damage_record(target);
+            sz = (struct Moby *)moby_damage_record(target);
             if (sz != 0) {
-                distance = *(f32 *)(sz + 0x10);
+                distance = sz->position.x;
             }
-            vec_scale(&aim_at, target + 0xE0, distance);
-            vec_add_ba(&aim_at, target + 0x10, &aim_at);
+            vec_scale(&aim_at, &target->matrix[2], distance);
+            vec_add_ba(&aim_at, &target->position, &aim_at);
             vec_sub_ab(&velocity, &aim_at, &muzzle);
             distance = vec_length(&velocity);
             qzero(&target_velocity);
@@ -128,63 +131,63 @@ void shot_event_replay(void *unused, u8 *shot, u8 *target) {
                 x = t;
             }
             if (x != 0) {
-                target_velocity = *(V_0066E378 *)(x + 0x140);
-            } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                target_velocity = *(V_0066E378 *)(vehicle_find_by_moby(target) + 0x270);
+                target_velocity = ((ShotEventReplayDataView *)x)->target_velocity;
+            } else if (target->oclass == 0x107C) {
+                target_velocity = ((ShotEventReplayTarget *)vehicle_find_by_moby(target))->target_velocity;
             }
             if (0.0f < distance) {
                 vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead / distance);
-                vec_scale(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
+                vec_scale(&velocity, &velocity, (((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_310 + 1.8000001f) / distance);
             } else {
                 vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead);
-                vec_scale(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
+                vec_scale(&velocity, &velocity, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_310 + 1.8000001f);
             }
             vec_add_ab(&velocity, &velocity, &target_velocity);
         } else {
-            u8 *h = *(u8 **)(shooter + 0x2528);
-            u8 *m = *(u8 **)(h + 0x2D0);
+            struct ShotEventReplayRecord *h = shooter->unk_2528;
+            struct ShotEventReplayRecord *m = h->moby;
 
-            dir_from_angles(&velocity, *(f32 *)(h + 0x310) + 1.8000001f, *(f32 *)(m + 0xF8), -(*(f32 *)(m + 0xF4) + 0.03f));
+            dir_from_angles(&velocity, h->unk_310 + 1.8000001f, m->yaw, -(m->unk_F4 + 0.03f));
         }
-        moby_play_sound_mp(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
-        r = laser_bolt_spawn(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
-                              4.0f, vehicle_type0_bolt_damage, *(u32 *)(shot + 0x58));
-        *(u8 **)(shot + 0x28) = r;
+        moby_play_sound_mp(3, 0, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby);
+        r = (struct Moby *)laser_bolt_spawn(&muzzle, &velocity, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, 1, &flags, target_index,
+                              4.0f, vehicle_type0_bolt_damage, shot->unk_58);
+        shot->unk_28 = r;
         if (r != 0) {
             s32 n = vehicle_type0_bolt_lifetime;
 
-            *(s32 *)(r + 0x90) = *(s32 *)shooter;
-            *(s32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
-            *(f32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x28) = 1.0f / (f32)n;
+            r->guber = shooter->ratchet;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_24 = (n * 5 + 2) / 6;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_28 = 1.0f / (f32)n;
         }
-        *(u8 *)(*(u8 **)(shooter + 0x2528) + 0x2FE) ^= 1;
+        ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_2FE ^= 1;
         break;
     }
     case 7: {
-        u8 *g = *(u8 **)(shooter + 0x2528);
+        struct ShotEventReplayRecord *g = shooter->unk_2528;
         u8 *q;
-        u8 *r;
+        struct Moby *r;
 
         if (g == 0) {
             break;
         }
-        q = *(u8 **)(g + 0x2DC);
+        q = g->unk_2DC;
         if (q != 0) {
-            target_index = *(s32 *)(q + 0x2544);
+            target_index = ((ShotEventReplayData *)q)->unk_2544;
         }
-        moby_point_position(*(void **)(g + 0x2D0), *(u8 *)(g + 0x2FF) ? 0x12 : 0x11, &muzzle);
+        moby_point_position(g->moby, g->unk_2FF ? 0x12 : 0x11, &muzzle);
         if (target != 0) {
-            u8 *sz;
+            struct Moby *sz;
             u8 *t;
             u8 *x;
 
             distance = 0.1f;
-            sz = moby_damage_record(target);
+            sz = (struct Moby *)moby_damage_record(target);
             if (sz != 0) {
-                distance = *(f32 *)(sz + 0x10);
+                distance = sz->position.x;
             }
-            vec_scale(&aim_at, target + 0xE0, distance);
-            vec_add_ba(&aim_at, target + 0x10, &aim_at);
+            vec_scale(&aim_at, &target->matrix[2], distance);
+            vec_add_ba(&aim_at, &target->position, &aim_at);
             vec_sub_ab(&velocity, &aim_at, &muzzle);
             distance = vec_length(&velocity);
             qzero(&target_velocity);
@@ -194,51 +197,51 @@ void shot_event_replay(void *unused, u8 *shot, u8 *target) {
                 x = t;
             }
             if (x != 0) {
-                target_velocity = *(V_0066E378 *)(x + 0x140);
-            } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                target_velocity = *(V_0066E378 *)(vehicle_find_by_moby(target) + 0x270);
+                target_velocity = ((ShotEventReplayDataView *)x)->target_velocity;
+            } else if (target->oclass == 0x107C) {
+                target_velocity = ((ShotEventReplayTarget *)vehicle_find_by_moby(target))->target_velocity;
             }
             if (0.0f < distance) {
                 vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead / distance);
-                vec_scale(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
+                vec_scale(&velocity, &velocity, (((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_310 + 1.8000001f) / distance);
             } else {
                 vec_scale(&target_velocity, &target_velocity, vehicle_type0_shot_lead);
-                vec_scale(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
+                vec_scale(&velocity, &velocity, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_310 + 1.8000001f);
             }
             vec_add_ab(&velocity, &velocity, &target_velocity);
         } else {
-            velocity = *(V_0066E378 *)(shot + 0x10);
+            velocity = *(vu0_v4 *)&shot->velocity;
         }
-        moby_play_sound_mp(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
-        r = laser_bolt_spawn(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
-                              4.0f, vehicle_type0_turret_bolt_damage, *(u32 *)(shot + 0x58));
-        *(u8 **)(shot + 0x28) = r;
+        moby_play_sound_mp(3, 0, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby);
+        r = (struct Moby *)laser_bolt_spawn(&muzzle, &velocity, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, 1, &flags, target_index,
+                              4.0f, vehicle_type0_turret_bolt_damage, shot->unk_58);
+        shot->unk_28 = r;
         if (r != 0) {
             s32 n = vehicle_type0_turret_bolt_lifetime;
 
-            *(s32 *)(r + 0x90) = *(s32 *)shooter;
-            *(s32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
-            *(f32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x28) = 1.0f / (f32)n;
+            r->guber = shooter->ratchet;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_24 = (n * 5 + 2) / 6;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_28 = 1.0f / (f32)n;
         }
-        *(u8 *)(*(u8 **)(shooter + 0x2528) + 0x2FF) ^= 1;
+        ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_2FF ^= 1;
         break;
     }
     /* Kinds 8 and above hand the shot to the vehicle weapon routines. */
     case 8:
-        if (*(u8 **)(shooter + 0x2528) != 0) {
-            hover_vehicle_fire_missile(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
+        if ((u8 *)shooter->unk_2528 != 0) {
+            hover_vehicle_fire_missile(((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, &shot->velocity, shot->unk_58);
         }
         break;
     case 9:
-        if (*(u8 **)(shooter + 0x2528) != 0) {
-            hover_vehicle_drop_bomb(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
+        if ((u8 *)shooter->unk_2528 != 0) {
+            hover_vehicle_drop_bomb(((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, &shot->velocity, shot->unk_58);
         }
         break;
     case 10:
     case 11:
-        if (*(u8 **)(shooter + 0x2528) != 0) {
-            vehicle_type2_shot_replay(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58),
-                              (s16)*(u16 *)(shot + 0x34), *(s32 *)(shooter + 0x2548), *(s32 *)shooter);
+        if ((u8 *)shooter->unk_2528 != 0) {
+            vehicle_type2_shot_replay(((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, &shot->velocity, shot->unk_58,
+                              (s16)shot->state, shooter->style, shooter->ratchet);
         }
         break;
     }
@@ -248,34 +251,15 @@ void shot_event_replay(void *unused, u8 *shot, u8 *target) {
 /* localdecomp:start func_L39_0066EAA8 */
 #include "vu0.h"
 
-typedef struct { u8 pad[0x20]; u8 b20; } Src_0066EAA8;
-typedef struct { u8 pad[0x2524]; u8 *target; } OwnA_0066EAA8;
-typedef struct { u8 pad[0x2D0]; u8 *target; } OwnB_0066EAA8;
-typedef struct { u8 pad[0x1C]; u8 *target; } OwnC_0066EAA8;
-typedef struct ShotEvent {
-    u8 pad0[0x24];
-    struct ShotEvent *next;
-    Src_0066EAA8 *src;
-    u8 pad2C[0x36 - 0x2C];
-    s16 state;
-    s32 timer;
-    u8 pad3C[4];
-    OwnA_0066EAA8 *ownA;
-    OwnB_0066EAA8 *ownB;
-    OwnC_0066EAA8 *ownC;
-    u8 *moby;
-    u8 pad50[0x64 - 0x50];
-    s32 spawned;
-} ShotEvent;
 
-extern ShotEvent *shot_event_active_list;
-extern ShotEvent *shot_event_free(ShotEvent *);
+extern struct ShotEventActiveList *shot_event_active_list;
+extern struct ShotEventActiveList *shot_event_free(struct ShotEventActiveList *);
 
 /* Updates every active shot event: counts down a local shot's lifetime, replays a remote one
    once, then waits for the projectile to disappear (or 251 frames) and frees the record. */
 void shot_events_update(void)
 {
-    ShotEvent *shot;
+    struct ShotEventActiveList *shot;
     vu0_v4 muzzle;
     vu0_v4 offset;
     u8 *target_moby;
@@ -295,20 +279,20 @@ void shot_events_update(void)
             if (shot->moby != 0) {
                 value = shot->spawned;
                 if (value == 0) {
-                    muzzle = *(vu0_v4 *)(shot->moby + 0xA0);
+                    muzzle = *(vu0_v4 *)&((struct Moby *)shot->moby)->free_until;
                     vec_scale(&offset, shot->moby + 0x40, 0.5f);
                     vec_add_ab(&muzzle, &muzzle, &offset);
                     vec_scale(&offset, shot->moby + 0x20, 0.5f);
                     vec_add_ab(&muzzle, &muzzle, &offset);
                     target_moby = 0;
-                    if (shot->ownA != 0) {
-                        target_moby = shot->ownA->target;
+                    if (shot->own_a != 0) {
+                        target_moby = shot->own_a->target;
                     }
-                    if (shot->ownB != 0) {
-                        target_moby = shot->ownB->target;
+                    if (shot->own_b != 0) {
+                        target_moby = shot->own_b->target;
                     }
-                    if (shot->ownC != 0) {
-                        target_moby = shot->ownC->target;
+                    if (shot->own_c != 0) {
+                        target_moby = shot->own_c->target;
                     }
                     shot_event_replay(&muzzle, (u8 *)shot, target_moby);
                 }
@@ -318,11 +302,11 @@ void shot_events_update(void)
             shot = shot->next;
             break;
         case 2:
-            if (++shot->timer >= 0xFB || shot->src == 0) {
+            if (++shot->timer >= 0xFB || shot->unk_28 == 0) {
                 shot->state = done;
-            } else if (shot->src->b20 == 0xFE) {
+            } else if (shot->unk_28->unk_20 == 0xFE) {
                 shot->state = done;
-            } else if (shot->src->b20 == 0xFD) {
+            } else if (shot->unk_28->unk_20 == 0xFD) {
                 shot->state = done;
             }
             shot = shot->next;

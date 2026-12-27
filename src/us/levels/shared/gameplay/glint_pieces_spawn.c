@@ -1,28 +1,29 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-
-/* NTSC-U counterpart of func_L02_00429840 (src/levels/shared/L02_00429828.c) */
-
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_00426140;
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L02_00426140 */
 #include "vu0.h"
 
 
 extern void vec_random_direction_length(void *, f32, f32);
-extern f32 func_0037E2A8(void);
-extern s32 func_0037E1D8(s32);
-extern f32 func_0037E250(f32, f32);
+extern f32 rand_angle_us(void);
+extern s32 rand_below_us(s32);
+extern f32 rand_range_us(f32, f32);
 extern void moby_set_colour(void *, s32, s32, s32);
 extern void shiny_drop_piece_update(void);
-extern void *func_L01_003F5830(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
+extern struct Moby *debris_moby_spawn_us(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
-void func_L02_00426140(void *owner, void *origin, f32 radius, s32 count, s32 mode, void *vorigin,
-                       f32 speed, f32 low, f32 high, s32 color, V4_00426140 *fixed, s32 extra) {
-    V4_00426140 velocity, position, rotation, rnd;
-    u8 *effect, *payload;
+/* Throws count glint debris pieces (class 0x1C32) from random points within radius of origin,
+   each with a random velocity added to the base velocity, random rotation unless one is given,
+   random size in [low, high] and the given color. */
+void glint_pieces_spawn_us(void *owner, void *origin, f32 radius, s32 count, s32 mode, void *vorigin,
+                       f32 speed, f32 low, f32 high, s32 color, vu0_v4 *fixed, s32 extra) {
+    vu0_v4 velocity, position, rotation, rnd;
+    struct Moby *effect;
+    struct ClassL02_00426140Vars *payload;
     s32 variant;
     s32 r, g, b, t;
     u32 packed;
@@ -35,25 +36,25 @@ void func_L02_00426140(void *owner, void *origin, f32 radius, s32 count, s32 mod
         vec_random_direction_length(&position, 0.0f, radius);
         vec_add_ba(&position, &position, origin);
         *(vu0_q *)&rnd = 0;
-        rnd.x = func_0037E2A8();
-        rnd.z = func_0037E2A8();
+        rnd.x = rand_angle_us();
+        rnd.z = rand_angle_us();
         rotation = rnd;
         if (fixed != 0)
             rotation = *fixed;
-        variant = func_0037E1D8(4);
-        life = func_0037E250(10.0f, 20.0f);
-        effect = func_L01_003F5830(owner, mode ? 2 : 1,0x1C32, variant, &position, &rotation, &velocity, 0xFF, life,
-                                   func_0037E250(10.0f, 20.0f), extra, 0, 0x80);
+        variant = rand_below_us(4);
+        life = rand_range_us(10.0f, 20.0f);
+        effect = debris_moby_spawn_us(owner, mode ? 2 : 1,0x1C32, variant, &position, &rotation, &velocity, 0xFF, life,
+                                   rand_range_us(10.0f, 20.0f), extra, 0, 0x80);
         if (effect != 0) {
-            *(void (**)(void))(effect + 0x64) = shiny_drop_piece_update;
+            effect->update = shiny_drop_piece_update;
             r = color & 0xFF;
             t = (u32)color >> 24;
-            *(f32 *)(effect + 0x2C) = *(f32 *)(*(u8 **)(effect + 0x24) + 0x24) * func_0037E250(low, high);
+            effect->scale = effect->pclass->scale * rand_range_us(low, high);
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
-            payload = *(u8 **)(effect + 0x68);
+            payload = effect->pvar;
             moby_set_colour(effect, r, g, b);
-            effect[0x23] = t;
+            effect->opacity = t;
             if (r != g || r != b)
                 t = 1;
             else
@@ -62,7 +63,7 @@ void func_L02_00426140(void *owner, void *origin, f32 radius, s32 count, s32 mod
             packed |= b << 16;
             packed |= g << 8;
             packed |= r;
-            *(u32 *)(payload + 0x50) = packed;
+            payload->packed = packed;
         }
     }
 }

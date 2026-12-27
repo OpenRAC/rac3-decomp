@@ -1,15 +1,10 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/front_gui_init.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 gui_init(void);
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B2DB8.c's earlier functions */
@@ -33,6 +28,7 @@ extern s32 gui_manager_select_page();
 extern u8 front_gui_heap_0_buffer[];
 extern u8 front_gui_heap_1_buffer[];
 
+
 /* Sets up the front-end GUI: registers the element methods, sets the screen metrics, registers
    page 0 and ten static objects in the manager's slots, creates two memory pools and selects
    page 0. Returns nonzero if both pools were created. */
@@ -42,14 +38,14 @@ s32 gui_init(void) {
     s32 i;
     s32 ok_so_far;
     s32 pool_ok;
-    u8 *global_manager;
+    FrontGuiInitGlobalManager *global_manager;
 
     widget3d_set_aspect_correction(1);
     gui_handlers_register();
     gui_screen_metrics_setup(1);
     gui_manager_init();
     global_manager = gui_manager;
-    if (*(s32 *)(global_manager + 4) != 0) {
+    if (global_manager->unk_04 != 0) {
         manager = global_manager;
     } else {
         manager = gui_manager_init();

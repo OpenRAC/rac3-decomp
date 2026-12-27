@@ -2,11 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
-typedef int u128_t_003DA350 __attribute__((mode(TI)));
-typedef union {
-    u128_t_003DA350 q;
-    f32 f[4];
-} ViewTestPoint;
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/shared_collision_records.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L40_003DA2D0 */
 extern void vec_rotate_axis(void *, void *, void *, f32);
@@ -14,7 +14,10 @@ extern void vec_set_length(void *, void *, f32);
 extern u8 glow_flare_directions[8];
 extern u8 glow_flare_axes[8];
 
-/* orb_trail_rotate_directions: Turns the four shared flare directions at `glow_flare_directions` by 4 degrees around their axes (`glow_flare_axes`) and sets their length to 0.25. */
+/*
+ * Turns the four shared flare directions at `glow_flare_directions` by 4 degrees around their axes
+ * (`glow_flare_axes`) and sets their length to 0.25.
+ */
 void orb_trail_rotate_directions(void)
 {
     u8 *directions = glow_flare_directions;
@@ -59,8 +62,8 @@ extern s32 orb_trail_flares_update(void *, void *);
 extern s32 rand_below_mp(s32);
 extern void orb_trail_emit_sparks(void *, void *);
 extern s32 timer_tick_short(void *);
-extern void glow_destroy(u8 *);
-extern void particle_free(u8 *);
+extern void glow_destroy(struct Moby *);
+extern void particle_free(struct OrbTrailParticle *);
 extern f32 scalar_cubic(f32, f32, f32, f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
 extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
@@ -70,24 +73,24 @@ extern s32 sphere_visible_mp(ViewTestPoint *a0, f32 radius);
 /* Per-frame update of a trail orb: four particles (pvar +0x30) fly along cubic curves from their
    start points to a spot just behind the target player (pvar +0x4C). They are freed when their
    timers run out. The orb itself ends when its own timer (pvar +0x40) runs out. */
-void orb_trail_update(u8 *orb) {
+void orb_trail_update(struct Moby *orb) {
     vu0_v4 vB;
     vu0_v4 vA;
     vu0_v4 goal;
     vu0_v4 vC;
     vu0_v4 spark_pos;
-    u8 *pvar;
+    struct OrbTrailVars *pvar;
     u8 *target;
-    u8 *particle;
-    u8 *particle_vars;
+    struct OrbTrailParticle *particle;
+    struct OrbTrailParticleVars *particle_vars;
     u8 **slot;
-    u8 *spark;
+    struct ShieldTrailsParticle *spark;
     s32 i;
     f32 ratio;
     f32 *src;
 
-    pvar = *(u8 **)(orb + 0x68);
-    target = *(u8 **)(pvar + 0x4C);
+    pvar = orb->pvar;
+    target = pvar->target;
     if (target == 0) {
         return;
     }
@@ -97,57 +100,57 @@ void orb_trail_update(u8 *orb) {
     if (orb_direction_owner == orb) {
         orb_trail_rotate_directions();
     }
-    if (pvar[0x42] != 0) {
-        vec_scale(orb + 0x10, target + 0x250, -0.75f);
-        vec_add_ab(orb + 0x10, target + 0xA0, orb + 0x10);
-        *(f32 *)(orb + 0xFC) = 0.5235988f;
+    if (pvar->unk_42 != 0) {
+        vec_scale(&orb->position, target + 0x250, -0.75f);
+        vec_add_ab(&orb->position, target + 0xA0, &orb->position);
+        orb->rotation.w = 0.5235988f;
         if (orb_trail_flares_update(orb, target) != 0 && rand_below_mp(5) == 0) {
             orb_trail_emit_sparks(orb, target);
         }
     }
-    if (timer_tick_short(pvar + 0x40) != 0) {
+    if (timer_tick_short(&pvar->timer) != 0) {
         glow_destroy(orb);
         return;
     }
     vec_scale(&goal, target + 0x250, -0.75f);
     vec_add_ab(&goal, target + 0xA0, &goal);
-    slot = (u8 **)(pvar + 0x30);
+    slot = (u8 **)pvar->slot;
     for (i = 3; i >= 0; i--, slot++) {
         particle = *slot;
         if (particle == 0) {
             continue;
         }
-        particle_vars = particle + 0x20;
-        if (timer_tick_short(particle_vars + 0x1E) != 0) {
-            if (pvar[0x42] == 0 && orb_direction_owner != 0) {
-                pvar[0x42] = 1;
+        particle_vars = (u8 *)particle + 0x20;
+        if (timer_tick_short(&particle_vars->timer) != 0) {
+            if (pvar->unk_42 == 0 && orb_direction_owner != 0) {
+                pvar->unk_42 = 1;
             }
             particle_free(particle);
             *slot = 0;
             continue;
         }
-        ratio = 1.0f - (f32)*(s16 *)(particle_vars + 0x1E) / (f32)*(s16 *)(particle_vars + 0x1C);
-        src = (f32 *)(particle + 0x30);
+        ratio = 1.0f - (f32)particle_vars->timer / (f32)particle_vars->unk_1C;
+        src = (f32 *)((u8 *)particle + 0x30);
         vA.x = src[0];
         vA.y = src[1];
         vA.z = src[2];
         vA.w = 0.0f;
-        vB.x = vA.x - *(f32 *)(particle_vars + 0x4);
-        vB.y = vA.y - *(f32 *)(particle_vars + 0x8);
-        vB.z = vA.z - *(f32 *)(particle_vars + 0xC);
-        vC.x = goal.x - *(f32 *)(particle_vars + 0x4);
-        vC.y = goal.y - *(f32 *)(particle_vars + 0x8);
-        vC.z = goal.z - *(f32 *)(particle_vars + 0xC);
-        *(f32 *)(particle + 0x10) = scalar_cubic(vB.x, vA.x, goal.x, vC.x, ratio);
-        *(f32 *)(particle + 0x14) = scalar_cubic(vB.y, vA.y, goal.y, vC.y, ratio);
-        *(f32 *)(particle + 0x18) = scalar_cubic(vB.z, vA.z, goal.z, vC.z, ratio);
-        spark_pos.x = rand_range_signed_mp(0.0f, 0.01f) + *(f32 *)(particle + 0x10);
-        spark_pos.y = rand_range_signed_mp(0.0f, 0.01f) + *(f32 *)(particle + 0x14);
-        spark_pos.z = rand_range_signed_mp(0.0f, 0.01f) + *(f32 *)(particle + 0x18);
+        vB.x = vA.x - particle_vars->unk_04;
+        vB.y = vA.y - particle_vars->unk_08;
+        vB.z = vA.z - particle_vars->unk_0C;
+        vC.x = goal.x - particle_vars->unk_04;
+        vC.y = goal.y - particle_vars->unk_08;
+        vC.z = goal.z - particle_vars->unk_0C;
+        particle->unk_10 = scalar_cubic(vB.x, vA.x, goal.x, vC.x, ratio);
+        particle->unk_14 = scalar_cubic(vB.y, vA.y, goal.y, vC.y, ratio);
+        particle->unk_18 = scalar_cubic(vB.z, vA.z, goal.z, vC.z, ratio);
+        spark_pos.x = rand_range_signed_mp(0.0f, 0.01f) + particle->unk_10;
+        spark_pos.y = rand_range_signed_mp(0.0f, 0.01f) + particle->unk_14;
+        spark_pos.z = rand_range_signed_mp(0.0f, 0.01f) + particle->unk_18;
         spark = particle_spawn_follow_sparkle(&spark_pos, 0x11, 0, 0);
         if (spark != 0) {
-            *(s32 *)(spark + 4) = 0x7F7F4040;
-            *(f32 *)(spark + 0xC) = 10000.0f;
+            spark->unk_04 = 0x7F7F4040;
+            spark->unk_0C = 10000.0f;
         }
     }
 }

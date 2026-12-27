@@ -3,20 +3,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/render_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L20_003CE2D0 */
-typedef struct {
-    vu0_v4 v[4];
-    u32 col[4];
-    f32 uv[4][2];
-    unsigned long u70;
-    unsigned long u78;
-    unsigned long u80;
-    unsigned long gif;
-} OrbWarpQuad;
 extern f32 final_boss_game_camera[];
 __asm__(".extern D_L20_001E2E80, 16");
 extern vu0_v4 hero_gravity_down;
@@ -36,8 +28,8 @@ extern void world_to_screen_uv(void *, f32 *, f32 *);
 /* Draws a camera-facing quad of the given size at the moby, pulled 0.05 toward the camera, in
    two passes: a textured one, then one whose texture coordinates are the corners' screen
    positions (probably a distortion of what is behind it). */
-void distortion_l20_quad_draw(u8 *moby, f32 size) {
-    OrbWarpQuad quad;
+void distortion_l20_quad_draw(struct Moby *moby, f32 size) {
+    BigBlastQuad quad;
     vu0_v4 to_camera;
     vu0_v4 side;
     vu0_v4 up;
@@ -49,7 +41,7 @@ void distortion_l20_quad_draw(u8 *moby, f32 size) {
 
     fx_quad_setup(&quad, orb_warp_texture, 1, 0x80);
     quad.gif = (0x8000L << 24) | 0x4A;
-    center = *(vu0_v4 *)(moby + 0x10);
+    center = moby->position;
     quad.col[3] = 0x80808080;
     quad.col[2] = 0x80808080;
     quad.col[1] = 0x80808080;
@@ -105,14 +97,6 @@ typedef struct {
     TwinBoltStrand r[2];
 } TwinBoltVars;
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 pad20[0x68 - 0x20];
-    void *pvar;
-    u8 pad6C[0xF0 - 0x6C];
-    f32 rot[3];
-} M_003CE4F8;
 
 extern s32 orb_bolt_life_min;
 extern s32 orb_bolt_life_max;
@@ -151,15 +135,15 @@ static __inline__ void copy_003CE4F8(vu0_v4 *dest, vu0_v4 *src) {
 /* Builds a pair of lightning bolts in the moby's pvars from the same random base points, with a
    random lifetime, and, if the camera is at least 4 units away, spawns glow particles along
    each, turned by the moby's angles with some random spread. */
-void twin_lightning_bolt_spawn(u8 *moby) {
+void twin_lightning_bolt_spawn(struct Moby *moby) {
     vu0_v4 raw_points[32];
     vu0_v4 raw_velocities[32];
     TwinBoltVars *pvars;
     s32 lifetime;
     f32 length;
 
-    ((M_003CE4F8 *)moby)->pos.w = 1.0f;
-    pvars = ((M_003CE4F8 *)moby)->pvar;
+    moby->position.w = 1.0f;
+    pvars = moby->pvar;
     lifetime = rand_int((orb_bolt_life_min * 5 + 2) / 6, (orb_bolt_life_max * 5 + 2) / 6);
     pvars->timer = lifetime;
     pvars->lifetime = pvars->timer;
@@ -265,20 +249,20 @@ void twin_lightning_bolt_spawn(u8 *moby) {
         }
     }
     {
-        f32 camera_distance = vec_distance_xy((f32 *)(moby + 0x10), final_boss_camera_position);
+        f32 camera_distance = vec_distance_xy(&moby->position.x, final_boss_camera_position);
 
         if (camera_distance >= 4.0f) {
             vu0_v4 matrix[4];
             vu0_v4 world_pos;
             vu0_v4 velocity;
 
-            pvars->r[0].angles[2] = ((M_003CE4F8 *)moby)->rot[2];
-            pvars->r[0].angles[1] = ((M_003CE4F8 *)moby)->rot[1];
+            pvars->r[0].angles[2] = moby->rotation.z;
+            pvars->r[0].angles[1] = moby->rotation.y;
             pvars->r[0].angles[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
             /* Random roll. */
             pvars->r[0].angles[0] = rand_angle();
             matrix_from_angles(matrix, pvars->r[0].angles);
-            copy_003CE4F8(&matrix[3], &((M_003CE4F8 *)moby)->pos);
+            copy_003CE4F8(&matrix[3], &moby->position);
             {
                 s32 i;
 
@@ -310,19 +294,19 @@ void twin_lightning_bolt_spawn(u8 *moby) {
         }
     }
     {
-        f32 camera_distance = vec_distance_xy((f32 *)(moby + 0x10), final_boss_camera_position);
+        f32 camera_distance = vec_distance_xy(&moby->position.x, final_boss_camera_position);
 
         if (camera_distance >= 4.0f) {
             vu0_v4 matrix[4];
             vu0_v4 world_pos;
             vu0_v4 velocity;
 
-            pvars->r[1].angles[2] = ((M_003CE4F8 *)moby)->rot[2];
-            pvars->r[1].angles[1] = ((M_003CE4F8 *)moby)->rot[1];
+            pvars->r[1].angles[2] = moby->rotation.z;
+            pvars->r[1].angles[1] = moby->rotation.y;
             pvars->r[1].angles[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
             pvars->r[1].angles[0] = rand_angle();
             matrix_from_angles(matrix, pvars->r[1].angles);
-            copy_003CE4F8(&matrix[3], &((M_003CE4F8 *)moby)->pos);
+            copy_003CE4F8(&matrix[3], &moby->position);
             {
                 s32 i;
 
@@ -392,8 +376,8 @@ extern s32 colour_lerp(s32, s32, f32);
 
 /* Advances the pair of lightning bolts by one frame: drifts their points and forks and sets
    their shared color from the timer, fading through three stages. */
-void twin_lightning_bolt_step(u8 *moby) {
-    V_003CEEB0 *pvars = *(V_003CEEB0 **)(moby + 0x68);
+void twin_lightning_bolt_step(struct Moby *moby) {
+    V_003CEEB0 *pvars = moby->pvar;
     s32 i;
     s32 segment;
     s32 fork;

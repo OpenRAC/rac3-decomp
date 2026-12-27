@@ -19,7 +19,10 @@ typedef struct GameInfoWidgetMethods {
     u8 pad98[0x4C];
     void (*setListWidth)(void *, f32);
 } GameInfoWidgetMethods;
-typedef struct GameInfoWidget { u8 pad[0x60]; GameInfoWidgetMethods *methods; } GameInfoWidget;
+typedef struct GameInfoWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ GameInfoWidgetMethods *methods;
+} GameInfoWidget;
 typedef struct GameInfoScreen {
     u8 pad0[0x110];
     GameInfoWidget *items[21];
@@ -96,7 +99,6 @@ __asm__(".extern D_001DD040_sda, 4");
 extern f32 D_001DD040_sda __attribute__((section(".sdata")));
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
-extern void *text_get(s32);
 extern void mp_menu_set_title(void *, void *);
 extern void mp_menu_set_footer_left(void *, void *);
 extern void mp_menu_set_footer_right(void *, void *);
@@ -108,8 +110,7 @@ extern void mp_menu_scroll_arrow_set(void *, s32, u32, f32, f32, f32, f32);
 extern void mp_menu_row_bars_set(void *, s32, s32, u32, f32, f32, f32, f32);
 extern void mp_game_info_layout(void *);
 
-/* mp_game_info_open: (screen) Screen 16 (Game Info). Request a fresh listing and lay out the
- * two panels with Join focused. */
+/* Screen 16 (Game Info). Request a fresh listing and lay out the two panels with Join focused. */
 void mp_game_info_open(GameInfoScreen *screen) {
     s32 i;
     s32 j;

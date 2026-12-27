@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_22.h"
 #include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L22_003B6220 */
 extern void func_00389920(s32);
-extern s32 func_00389D18(u8 *, s32, f32);
+extern s32 font_string_width_us(u8 *, s32, f32);
 extern u8 guise_talk_text_buffer_us[];
 extern s32 guise_talk_line_max_width_us;
 __asm__(".extern D_L22_001DE558, 4");
@@ -29,8 +30,8 @@ void text_wrap_to_buffer_us(u8 *a0) {
         if (out <= end) {
             out[1] = 0;
         }
-        if (func_00389D18(out, 1, 1.0f) <= 20) {
-            width += func_00389D18(out, 1, 1.0f);
+        if (font_string_width_us(out, 1, 1.0f) <= 20) {
+            width += font_string_width_us(out, 1, 1.0f);
         } else {
             width += 20;
         }

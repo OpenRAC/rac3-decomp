@@ -8,7 +8,10 @@ extern void ssl_cert_free(void *);
 extern s32 ssl_set_cert(void *, void *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-typedef struct SslSharedCertContext { s32 pad[0x28]; void *cert; } SslSharedCertContext;
+typedef struct SslSharedCertContext {
+    /* 0x00 */ s32 pad[0x28];
+    /* 0xA0 */ void *cert;
+} SslSharedCertContext;
 typedef struct SslCertOwner {
     s32 pad0[0x21];
     void *cert;
@@ -16,8 +19,10 @@ typedef struct SslCertOwner {
     SslSharedCertContext *ctx;
 } SslCertOwner;
 
-/* ssl_use_certificate: Give ssl a private certificate container if needed. Return 1 if
- * certificate was installed or zero. */
+/*
+ * Give ssl a private certificate container if needed. Return 1 if certificate was installed or
+ * zero.
+ */
 s32 ssl_use_certificate(SslCertOwner *ssl, void *certificate) {
     void *private_cert;
     if (certificate == 0) {
@@ -43,8 +48,7 @@ s32 ssl_use_certificate(SslCertOwner *ssl, void *certificate) {
 /* localdecomp:start func_L39_004C5000 */
 extern s32 ssl_set_pkey(void *, void *);
 
-/* ssl_use_private_key: Give ssl a private certificate container if needed. Return 1 if key was
- * installed or zero. */
+/* Give ssl a private certificate container if needed. Return 1 if key was installed or zero. */
 s32 ssl_use_private_key(SslCertOwner *ssl, void *key) {
     void *private_cert;
     if (key == 0) {
@@ -75,7 +79,7 @@ typedef struct {
     void *rsa;
 } SslSlotPrivateKey;
 typedef struct {
-    void *x509;
+    void *certificate;
     SslSlotPrivateKey *privatekey;
 } SslCertSlot;
 typedef struct {
@@ -96,8 +100,9 @@ extern void ssl_dispatch_key_free(void *);
 extern void ssl_dispatch_cert_free(void *);
 extern void ssl_dispatch_cert_retain(void *);
 
-/* ssl_set_cert: Check certificate against its key slot in container and retain it. Return 1 on
- * success or zero. */
+/*
+ * Check certificate against its key slot in container and retain it. Return 1 on success or zero.
+ */
 s32 ssl_set_cert(void *container, void *certificate) {
     SslCertSlotTable *cert = container;
     void *pkey;
@@ -143,10 +148,10 @@ s32 ssl_set_cert(void *container, void *certificate) {
         ssl_dispatch_key_free(cert->pkeys[i].privatekey);
         cert->pkeys[i].privatekey = 0;
     }
-    if (cert->pkeys[i].x509 != 0)
-        ssl_dispatch_cert_free(cert->pkeys[i].x509);
+    if (cert->pkeys[i].certificate != 0)
+        ssl_dispatch_cert_free(cert->pkeys[i].certificate);
     ssl_dispatch_cert_retain(certificate);
-    cert->pkeys[i].x509 = certificate;
+    cert->pkeys[i].certificate = certificate;
     cert->key = &cert->pkeys[i];
     cert->valid = 0;
     return 1;
@@ -168,8 +173,7 @@ typedef struct {
 struct Ssl2Connection;
 extern s32 ssl2_read(struct Ssl2Connection *, u8 *, s32);
 
-/* ssl2_peek: Read up to length bytes into buf and restore the SSLv2 cursor on ssl. Return the
- * read result. */
+/* Read up to length bytes into buf and restore the SSLv2 cursor on ssl. Return the read result. */
 s32 ssl2_peek(Ssl2PeekConnection *ssl, u8 *buf, s32 length) {
     s32 read_count = ssl2_read((struct Ssl2Connection *)ssl, buf, length);
 
@@ -243,11 +247,12 @@ extern u32 evp_cipher_ctx_block_size(void *);
 extern s32 mp_memcmp(void *, void *, s32);
 extern s32 *libc_context_slot(void);
 extern void *mp_memcpy(void *, const void *, unsigned int);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 ssl2_read(Ssl2Connection *, u8 *, s32);
 
-/* ssl2_read: Process SSLv2 records on ssl and copy up to len bytes to buf. Return the byte count
- * or I/O status. */
+/*
+ * Process SSLv2 records on ssl and copy up to len bytes to buf. Return the byte count or I/O
+ * status.
+ */
 s32 ssl2_read(Ssl2Connection *ssl, u8 *buf, s32 len) {
     s32 n, i;
     u32 mac_size = 0;
@@ -413,13 +418,12 @@ typedef struct {
     u32 limit;
 } Ssl2ReadConnection;
 
-extern void *mp_memcpy(void *, const void *, unsigned int);
-extern s32 *libc_context_slot(void);
 extern s32 BIO_read(void *, char *, s32);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-/* ssl2_read_n: Collect count packet bytes from ssl, reading ahead to limit when allowed. Extend
- * the previous packet if requested. Return count or the I/O status. */
+/*
+ * Collect count packet bytes from ssl, reading ahead to limit when allowed. Extend the previous
+ * packet if requested. Return count or the I/O status.
+ */
 s32 ssl2_read_n(Ssl2Connection *ssl, s32 count, u32 limit, s32 extend) {
     s32 received, offset, left;
     Ssl2ReadBuffer *buffer;

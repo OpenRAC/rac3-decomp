@@ -8,5 +8,7 @@
 #define side_fighter_cross_move_step_00356168 D_L24_001E1000_00356168
 #undef side_fighter_circle_move_step_00356168
 #define side_fighter_circle_move_step_00356168 D_L24_001E1010_00356168
+#undef steer_reaction_direction
+#define steer_reaction_direction fe_func_003C6368
 
 #endif

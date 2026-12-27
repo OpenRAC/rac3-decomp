@@ -2,48 +2,22 @@
 #include "names/levels/data_31.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-} VidcomicArcPath;
-typedef struct {
-    u8 pad[0x68];
-    VidcomicArcPath *w68;
-} VidcomicArcPathMoby;
-
-extern f32 vidcomic_target_height_margin;
-extern float vidcomic_hazard_damage;
-extern float vidcomic_hazard_radius;
-extern u8 zero_vector_vidcomic_boss[8];
-extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
 
 /* declared by functions of L31_0034B688.c, which this file was cut from */
 extern float vidcomic_boss_path_length;
 
 /* localdecomp:start func_L31_0034B850 */
 #include "vu0.h"
-typedef int u128_0034B850 __attribute__((mode(TI)));
 typedef struct {
     s32 count;
 } VidcomicSpline;
 typedef struct {
     u8 pad0[0x80];
-    s32 x80[18];
-    s32 xC8;
+    s32 unk_80[18];
+    s32 unk_C8;
 } VidcomicSplineVars;
-typedef struct {
-    u8 pad0[0x68];
-    VidcomicSplineVars *vars;
-} VidcomicSplineMoby;
 
 extern void *vidcomic_spline_table[];
 extern void vec_cubic(void *, void *, void *, void *, void *, f32);
@@ -52,13 +26,13 @@ extern void vec_cubic(void *, void *, void *, void *, void *, f32);
    through the four surrounding points. The two missing neighbors at the ends of the spline are
    extrapolated. Writes zero if there is no spline. */
 void vidcomic_boss_spline_point(void *moby_ptr, void *out_ptr, f32 t) {
-    VidcomicSplineMoby *moby = moby_ptr;
-    u128_0034B850 *out = out_ptr;
-    VidcomicSplineVars *vars = moby->vars;
-    VidcomicSpline *spline = vidcomic_spline_table[vars->x80[vars->xC8]];
-    u128_0034B850 *points;
-    u128_0034B850 previous_point __attribute__((aligned(16)));
-    u128_0034B850 following_point __attribute__((aligned(16)));
+    struct Moby *moby = moby_ptr;
+    vu0_q *out = out_ptr;
+    VidcomicSplineVars *vars = moby->pvar;
+    VidcomicSpline *spline = vidcomic_spline_table[vars->unk_80[vars->unk_C8]];
+    vu0_q *points;
+    vu0_q previous_point __attribute__((aligned(16)));
+    vu0_q following_point __attribute__((aligned(16)));
     s32 point_count;
     s32 segment;
     f32 scaled_t;
@@ -67,7 +41,7 @@ void vidcomic_boss_spline_point(void *moby_ptr, void *out_ptr, f32 t) {
     if (spline == 0) {
         return;
     }
-    points = (u128_0034B850 *)spline;
+    points = (vu0_q *)spline;
     point_count = spline->count;
     if (point_count <= 0) {
         return;
@@ -111,14 +85,13 @@ void vidcomic_boss_spline_point(void *moby_ptr, void *out_ptr, f32 t) {
 /* localdecomp:end func_L31_0034B850 */
 
 /* localdecomp:start func_L31_0034BA10 */
-extern float vidcomic_boss_path_length;
 extern float vidcomic_boss_path_lengths[];
 extern void vidcomic_boss_spline_point(void *, void *, float);
 
 /* Writes to out the path point at fraction t of the path's length, so equal steps of t cover
    equal distances. It binary searches the 512-entry table of cumulative lengths and evaluates
    the spline at the interpolated position. */
-void vidcomic_boss_path_point_by_length(void *moby, void *out, float t) {
+void vidcomic_boss_path_point_by_length(struct Moby *moby, void *out, float t) {
     s32 i = 0;
     s32 found = 0;
     s32 lo, hi, mid;

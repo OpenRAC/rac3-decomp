@@ -1,12 +1,10 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L39_004F4E58.c, which this file was cut from */
-typedef struct CryptoHandle { u8 pad[0x30]; s32 *a; struct CryptoHandle *b; } CryptoHandle;
 
 /* declared by functions of L39_004F5DA0.c, which this file was cut from */
-extern void mem_clear_12(void *);
-extern void mem_set_checked(void *, s32, s32);
 
 /* declared by functions of L39_004F5F38.c, which this file was cut from */
 extern void lib_free(void *);
@@ -25,12 +23,13 @@ typedef struct PoolList {
     u32 cap;
     PoolEntry *data;
 } PoolList;
-extern void *lib_malloc(void *n);
-extern void mem_copy_checked(void *dst, const void *src, u32 n);
-extern void lib_free(void *);
 
-/* pool_track: Appends ptr record (ptr, size, free_fn) to ptr growable list: when it is full, the capacity grows by 10 entries (12 bytes each) and the old entries are copied over.
- * Parameters: arg is the list (count, capacity, array), ptr, size, free_fn the entry fields. Returns 0, or 0x206 when the allocation fails. */
+/*
+ * Appends ptr record (ptr, size, free_fn) to ptr growable list: when it is full, the capacity
+ * grows by 10 entries (12 bytes each) and the old entries are copied over. Parameters: arg is the
+ * list (count, capacity, array), ptr, size, free_fn the entry fields. Returns 0, or 0x206 when the
+ * allocation fails.
+ */
 s32 pool_track(void *list_raw, void *ptr, void *size, s32 free_fn)
 {
     PoolList *list = list_raw;

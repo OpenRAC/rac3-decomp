@@ -10,8 +10,6 @@
 #define gui_sprite_type_id_g D_001D9760_g
 #undef gui_text_box_type_id_g
 #define gui_text_box_type_id_g D_001D97C0_g
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_handlers_removed_small_f32
 #define gui_handlers_removed_small_f32 D_001DAA0C_003EC0D8
 

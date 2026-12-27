@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_audio_records.h"
 
 /* localdecomp:start func_L39_006080C0 */
 typedef u32 _DWORD;
@@ -10,35 +11,35 @@ int sound_open_movie(unsigned int arg0, int arg1, int arg2, unsigned int arg3, i
 /* Initializes an audio decoder over buffer for the given stream mode and allocates its IOP
    playback buffer, whose size depends on the mode (24576 for 2, 1024 for 3, else 49152). Returns
    0 if the allocation fails, else 1. */
-int audio_dec_create_mp(_DWORD *dec, int buffer, int buffer_size, int mode)
+int audio_dec_create_mp(struct AudioDecCreateRecord *dec, int buffer, int buffer_size, int mode)
 {
   int iop_address;
-  dec[13] = buffer;
-  dec[16] = buffer_size;
-  *dec = 0;
-  dec[1] = mode;
-  dec[12] = 0;
-  dec[14] = 0;
-  dec[15] = 0;
-  dec[17] = 0;
-  dec[20] = 0;
-  dec[22] = 0;
-  dec[23] = 0;
+  dec->buffer = buffer;
+  dec->buffer_size_40 = buffer_size;
+  dec->unk_00 = 0;
+  dec->format = mode;
+  dec->unk_30 = 0;
+  dec->unk_38 = 0;
+  dec->unk_3C = 0;
+  dec->unk_44 = 0;
+  dec->unk_50 = 0;
+  dec->unk_58 = 0;
+  dec->unk_5C = 0;
   if (mode == 2)
   {
-    dec[19] = 24576;
+    dec->buffer_size_4C = 24576;
   }
   else
     if (mode == 3)
   {
-    dec[19] = 1024;
+    dec->buffer_size_4C = 1024;
   }
   else
   {
-    dec[19] = 49152;
+    dec->buffer_size_4C = 49152;
   }
-  iop_address = sound_open_movie((int) dec[19], 4096, 1024, 0, 2, (int) dec[1]);
-  dec[18] = iop_address;
+  iop_address = sound_open_movie(dec->buffer_size_4C, 4096, 1024, 0, 2, dec->format);
+  dec->iop_address = iop_address;
   if (iop_address < 0)
     return 0;
   return 1;

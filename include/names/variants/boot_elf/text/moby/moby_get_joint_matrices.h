@@ -6,8 +6,6 @@
 #define vram_alloc_ptr D_001D4BB0_003C3478
 #undef packet_hard_reserve
 #define packet_hard_reserve D_001D5BA8_003C3640
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef packet_hard_limit
 #define packet_hard_limit D_001D9D34_003C3640
 #undef packet_write_ptr

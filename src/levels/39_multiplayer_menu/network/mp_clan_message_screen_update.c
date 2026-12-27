@@ -1,13 +1,9 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_00695368 */
-/*
- * Refreshes the CLAN MESSAGE screen's text: shows the clan's message (text 0x101E, or 0xFD5 and
- * 0xFD6 for the two states) in the footer (`mp_menu_footer_centre_set`) and clears the clan data's change
- * flag (`mp_clan_request_messages`).
- */
 /* ptr is passed to vt->fnB8 as its 2nd arg: retail leaves it live in $a1 for the jalr */
 typedef struct MpClanTextWidgetVtbl {
     u8 pad0[0x1C];
@@ -21,20 +17,30 @@ typedef struct MpClanTextWidget {
 } MpClanTextWidget;
 typedef struct MpClanTextMessageList {
     u8 pad0[4];
-    s32 f4;
-    s32 **f8;
+    s32 message_count;
+    s32 **unk_08;
 } MpClanTextMessageList;
-typedef struct MpClanTextLobby { u8 pad[0x38]; u8 *f38; } MpClanTextLobby;
-typedef struct MpClanTextMessage { u8 pad[0xC8]; u8 fC8; s32 fCC; s32 fD0; } MpClanTextMessage;
+typedef struct MpClanTextMessage {
+    /* 0x00 */ u8 pad[0xC8];
+    /* 0xC8 */ u8 unk_C8;
+    /* 0xCC */ s32 unk_CC;
+    /* 0xD0 */ s32 unk_D0;
+} MpClanTextMessage;
 __asm__(".extern D_L39_0024D760, 16");
 extern s32 *mp_lobby_context;
 extern s32 text_get(s32);
 extern s32 mp_clan_request_messages(void *);
 extern void mp_menu_footer_centre_set(void *, s32, u32, f32, f32);
 
-void mp_clan_message_screen_update(u8 *menu)
+/*
+ * Asks for the clan's messages and shows the newest. Refreshes the CLAN MESSAGE screen's text:
+ * shows the clan's message (text 0x101E, or 0xFD5 and 0xFD6 for the two states) in the footer
+ * (`mp_menu_footer_centre_set`) and clears the clan data's change flag
+ * (`mp_clan_request_messages`).
+ */
+void mp_clan_message_screen_update(struct MpClanMessageMenu *menu)
 {
-    u8 *clan;
+    struct MpClanRecord *clan;
     MpClanTextMessageList *message_list;
     s32 change_count;
     s32 message_count;
@@ -43,51 +49,51 @@ void mp_clan_message_screen_update(u8 *menu)
     MpClanTextWidget *widget;
 
     message_list = 0;
-    clan = (u8 *)mp_lobby_context[0x38 / 4];
-    if (clan[0x3EC] != 0) {
-        s32 idx = *(s32 *)(clan + 0x3F0);
+    clan = (struct MpClanRecord *)mp_lobby_context[0x38 / 4];
+    if (clan->unk_3EC != 0) {
+        s32 idx = clan->list_index;
         if (idx >= 0) {
-            message_list = (MpClanTextMessageList *)(clan + 0x404 + idx * 12);
+            message_list = (MpClanTextMessageList *)((u8 *)clan + 0x404 + idx * 12);
         }
     }
-    if (menu[0x2AC] != 0) {
-        if (clan[0x3F4] == 0) {
-            *(s32 *)(menu + 0x2A8) = *(s32 *)(clan + 0x3FC);
+    if (menu->unk_2AC != 0) {
+        if (clan->unk_3F4 == 0) {
+            menu->change_count = clan->change_count;
             mp_clan_request_messages(clan);
-            menu[0x2AC] = 0;
+            menu->unk_2AC = 0;
         }
-        if (menu[0x2AC] != 0) {
+        if (menu->unk_2AC != 0) {
             return;
         }
     }
-    change_count = *(s32 *)(clan + 0x3FC);
-    if (*(s32 *)(menu + 0x2A8) == change_count) {
+    change_count = clan->change_count;
+    if (menu->change_count == change_count) {
         return;
     }
-    *(s32 *)(menu + 0x2A8) = change_count;
-    message_count = message_list->f4;
-    *(s32 *)(menu + 0x2B0) = message_count;
+    menu->change_count = change_count;
+    message_count = message_list->message_count;
+    menu->message_count = message_count;
     if (message_count == 0) {
-        methods = (*(MpClanTextWidget **)(menu + 0x114))->vt;
-        methods->fnB8(*(void **)(menu + 0x114), text_get(0x101E));
-        widget = *(MpClanTextWidget **)(menu + 0x114);
+        methods = ((struct MpClanTextWidget *)menu->widget)->vt;
+        methods->fnB8(menu->widget, text_get(0x101E));
+        widget = menu->widget;
         widget->vt->fn1C(widget, 2, 0);
-        if (clan[0x34] != 0) {
+        if (clan->unk_34 != 0) {
             mp_menu_footer_centre_set(menu, text_get(0xFD5), 0x706EC8FF, 1.0f, 1.0f);
         }
     } else {
-        message = *(MpClanTextMessage **)message_list->f8;
-        if (message->fC8 != 0) {
-            *(s32 *)(menu + 0x2B4) = message->fCC;
-            *(s32 *)(menu + 0x2B8) = message->fD0;
+        message = *(MpClanTextMessage **)message_list->unk_08;
+        if (message->unk_C8 != 0) {
+            menu->unk_2B4 = message->unk_CC;
+            menu->unk_2B8 = message->unk_D0;
         } else {
-            *(s32 *)(menu + 0x2B4) = -1;
+            menu->unk_2B4 = -1;
         }
-        widget = *(MpClanTextWidget **)(menu + 0x114);
+        widget = menu->widget;
         widget->vt->fnB8(widget, (s32)message);
-        widget = *(MpClanTextWidget **)(menu + 0x114);
+        widget = menu->widget;
         widget->vt->fn1C(widget, 1, 0);
-        if (clan[0x34] != 0) {
+        if (clan->unk_34 != 0) {
             mp_menu_footer_centre_set(menu, text_get(0xFD6), 0x706EC8FF, 1.0f, 1.0f);
         }
     }

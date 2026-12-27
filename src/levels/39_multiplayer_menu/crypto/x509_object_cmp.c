@@ -9,15 +9,16 @@ typedef struct {
         char *ptr;
         void *x509;
     } data;
-} OBJ_004F19A0;
+} OBJ;
 
 extern s32 x509_subject_name_cmp(void *, void *);
 
-/* x509_object_cmp: Compare two store entries by type, then by subject for certificates. Return
- * the signed ordering. */
+/*
+ * Compare two store entries by type, then by subject for certificates. Return the signed ordering.
+ */
 s32 x509_object_cmp(void *left, void *right) {
-    OBJ_004F19A0 *first = left;
-    OBJ_004F19A0 *second = right;
+    OBJ *first = left;
+    OBJ *second = right;
     s32 order;
 
     order = first->type - second->type;

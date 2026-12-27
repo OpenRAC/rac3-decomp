@@ -1,85 +1,66 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_0048A0A0 (src/levels/shared/L01_0048A0A0.c): 8 -> 10 */
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
+/* NTSC-U version of `galaxy_map_menu_build`. Constants changed from PAL to NTSC-U: 8 -> 10. */
 extern s32 gui_element_set_sprite(s32, s32);
 extern void gui_element_set_position(s32 a0, f32 a1, f32 a2);
 extern void gui_element_set_flags(s32, s32, s32);
-extern Obj *func_003AED40(s32);
+extern struct Moby *image_loader_get_us(s32);
 extern void gui_element_set_position(s32, f32, f32);
-extern s32 func_0037DF98(s32);
+extern s32 text_get_us(s32);
 extern s32 gui_element_set_visible(s32, s32);
-extern s32 func_0039FF28(s32, s32, s32);
+extern s32 level_sound_play_us(s32, s32, s32);
 extern void gui_element_set_flags(int, int, int);
-extern void galaxy_map_menu_build();
+extern void galaxy_map_menu_build_us();
 
 /* localdecomp:start func_L01_00486828 */
-typedef struct { s32 text; s32 unused; } GalaxyMapPlanetText;
-typedef struct { u8 pad[0x10]; f32 value; u8 rest[0x10]; } V_0048A0A0;
-extern GalaxyMapEntry galaxy_map_entries_us[];
-extern GalaxyMapPlanetText level_name_text_table_us[];
-extern V_0048A0A0 D_L01_002EABC0[];
+extern struct GalaxyMapEntries galaxy_map_entries_us[];
+extern struct LevelNameTextTable level_name_text_table_us[];
+extern GalaxyMapMenuBuildView D_L01_002EABC0[];
 extern s32 D_L01_001E0930_00486828;
 extern s32 D_L01_001E0934_00486828;
 extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 extern char D_L01_001D8BD0[];
-extern s32 func_0037DF98(s32);
-extern f32 func_0038C3C0(s32, s32, s32, f32);
+extern f32 font_fit_scale_us(s32, s32, s32, f32);
 extern void func_L01_00434488(void);
-extern void func_00399F90(void);
-extern s32 func_0037E368(u32, u32, s32, s32, s32, s32);
+extern void objectives_refresh_all_us(void);
+extern s32 color_pulse_blend_us(u32, u32, s32, s32, s32, s32);
 extern void pause_menu_text_buffers_clear(void);
 extern void galaxy_map_list_build(void);
 extern void galaxy_map_build_entry_texts(void);
 extern void galaxy_map_images_init(void);
-extern void func_003B3DB8(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern s32 func_003E3A80(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_L01_00512BA0(s32, s32, s32);
-extern void gui_element_set_flags(s32, s32, s32);
-extern s32 func_003E30C8(s32, s32);
+extern void gui_frame_build_us(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
+extern s32 gui_text_create_us(s32, s32, s32, f32, f32, f32, f32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
+extern s32 gui_container_add_us(s32, s32);
 extern void func_L01_00514D50_00486828(s32);
-extern s32 func_003E3D08(s32, s32, f32, f32, f32, f32, f32, f32);
-extern void func_003E3DF0(s32, s32, s32, f32, f32, f32, f32, f32);
+extern s32 gui_outline_create_us(s32, s32, f32, f32, f32, f32, f32, f32);
+extern void gui_text_box_create_us(s32, s32, s32, f32, f32, f32, f32, f32);
 extern void gui_element_set_shadow_offset(s32, f32, f32);
-extern s32 func_003E34A0(s32, s32, s32);
-extern s32 func_003E3BD0(s32, s32, f32, f32, f32, f32, s32);
-extern void func_003E3B50(s32, s32, s32, f32, f32, f32, f32, f32, f32);
+extern s32 gui_container_add_two_us(s32, s32, s32);
+extern s32 gui_sprite_create_us(s32, s32, f32, f32, f32, f32, s32);
+extern void gui_text_create_shadowed_us(s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 gui_container_add_three(s32, s32, s32, s32);
-extern void gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern void gui_container_set_flags(s32, s32, s32);
-extern Obj *func_003AED40(s32);
-extern s32 func_003E31A8(s32, s32);
-extern s32 gui_element_set_sprite(s32, s32);
-extern s32 func_003E3580(s32, s32, s32, s32, s32, s32);
-extern s32 func_003E2DE0(s32, s32);
-extern s32 func_003E29B8(s32, s32);
+extern s32 gui_sprite_set_image_loader_by_id_us(s32, s32);
+extern s32 gui_container_add_five_us(s32, s32, s32, s32, s32, s32);
+extern s32 gui_slot_assign_us(s32, s32);
+extern s32 gui_element_set_font_us(s32, s32);
 extern s32 galaxy_map_select_preselected(void);
 extern void galaxy_map_select_objective_level(void);
 extern void galaxy_map_set_state(s32);
-extern s32 gui_element_set_visible(s32, s32);
-extern s32 func_003E3250(s32, s32, s32);
-extern s32 func_003B46F0(s32);
+extern s32 gui_sprite_set_fade_frames_by_id_us(s32, s32, s32);
+extern s32 list_widget_get_us(s32);
 extern void list_widget_select_row(void *, s32);
-extern u8 func_L01_0047AC40(void);
-extern void func_L01_0047AC30(void);
-extern s32 func_0039FF28(s32, s32, s32);
+extern u8 pause_menu_get_flag_72(void);
+extern void pause_menu_set_flag_72(void);
 extern f32 D_L01_001D8B80_00486828;
 __asm__(".extern D_L01_001D8B80_00486828, 4");
 extern f32 D_L01_001D8A94_00486828;
@@ -242,7 +223,10 @@ extern s32 D_L01_001D8A60_00486828;
 __asm__(".extern D_L01_001D8A60_00486828, 4");
 extern s32 D_L01_001D8A64_00486828;
 __asm__(".extern D_L01_001D8A64_00486828, 4");
-void galaxy_map_menu_build(void) {
+/* Builds the pause menu's planet map page: first finds the widest planet title to size the list
+   text, then creates the list, the map image with its marker, the detail texts and the image
+   loaders, and selects the first visitable planet or the one asked for beforehand. */
+void galaxy_map_menu_build_us(void) {
     s32 i;
     s32 id;
     s32 text;
@@ -251,70 +235,70 @@ void galaxy_map_menu_build(void) {
         if(galaxy_map_entries_us[i].id>0) text=level_name_text_table_us[galaxy_map_entries_us[i].id%60].text;
         else text=level_name_text_table_us[1].text;
         if(text) {
-            a=func_0038C3C0(func_0037DF98(text),-1,(s32)(D_L01_001D8B80_00486828*512.0f),0.0f);
+            a=font_fit_scale_us(text_get_us(text),-1,(s32)(D_L01_001D8B80_00486828*512.0f),0.0f);
             if(a<D_L01_001D8A94_00486828) D_L01_001D8A94_00486828=a;
         }
     }
     func_L01_00434488();
-    func_00399F90();
-    func_0037E368(0x20000000,0x402299DE,20,0,1,0);
+    objectives_refresh_all_us();
+    color_pulse_blend_us(0x20000000,0x402299DE,20,0,1,0);
     pause_menu_text_buffers_clear();
     galaxy_map_list_build();
     galaxy_map_build_entry_texts();
     galaxy_map_images_init();
-    func_003B3DB8(16,0xD000B,0xD0000,0xD0001,0xD0002,0xD0003,0xD0004,0xD0005,0xD0008,func_0037DF98(0x111),0xD0006,0x124,0xD0007,0xCD5,9.75f);
-    func_003E3A80(0x130028,func_0037DF98(0x15C6),0x8066CCFF,0.5f,0.932f,0.9f,0.9f);
-    func_L01_00512BA0(0x130028,3,3);
+    gui_frame_build_us(16,0xD000B,0xD0000,0xD0001,0xD0002,0xD0003,0xD0004,0xD0005,0xD0008,text_get_us(0x111),0xD0006,0x124,0xD0007,0xCD5,9.75f);
+    gui_text_create_us(0x130028,text_get_us(0x15C6),0x8066CCFF,0.5f,0.932f,0.9f,0.9f);
+    gui_element_set_flags_level(0x130028,3,3);
     gui_element_set_flags(0x130028,0x40,1);
-    func_003E30C8(0xD000B,0x130028);
+    gui_container_add_us(0xD000B,0x130028);
     func_L01_00514D50_00486828(0x130004);
-    func_003E3D08(0x130006,D_L01_001D8AA0_00486828,D_L01_001D8AA4_00486828,D_L01_001D8AA8_00486828,D_L01_001D8AAC_00486828,D_L01_001D8AB0_00486828,D_L01_001D8AB4_00486828,D_L01_001D8AB8_00486828);
-    func_003E3DF0(0x130005,D_L01_001E0934_00486828,D_L01_001D8ABC_00486828,D_L01_001D8AC0_00486828,D_L01_001D8AC4_00486828,D_L01_001D8AC8_00486828,D_L01_001D8ACC_00486828,D_L01_001D8AD0_00486828);
+    gui_outline_create_us(0x130006,D_L01_001D8AA0_00486828,D_L01_001D8AA4_00486828,D_L01_001D8AA8_00486828,D_L01_001D8AAC_00486828,D_L01_001D8AB0_00486828,D_L01_001D8AB4_00486828,D_L01_001D8AB8_00486828);
+    gui_text_box_create_us(0x130005,D_L01_001E0934_00486828,D_L01_001D8ABC_00486828,D_L01_001D8AC0_00486828,D_L01_001D8AC4_00486828,D_L01_001D8AC8_00486828,D_L01_001D8ACC_00486828,D_L01_001D8AD0_00486828);
     gui_element_set_shadow_offset(0x130005,D_L01_001D8AD0_00486828*0.005f,D_L01_001D8AD0_00486828*0.005f);
     gui_element_set_flags(0x130005,0x40,1);
-    func_003E34A0(0x130004,0x130006,0x130005);
+    gui_container_add_two_us(0x130004,0x130006,0x130005);
     func_L01_00514D50_00486828(0x130007);
-    func_003E3D08(0x130008,D_L01_001D8AD4_00486828,D_L01_001D8AD8_00486828,D_L01_001D8ADC_00486828,D_L01_001D8AE0_00486828,D_L01_001D8AE4_00486828,D_L01_001D8AE8_00486828,D_L01_001D8AEC_00486828);
-    func_003E3BD0(0x130009,D_L01_001D8AF4_00486828,D_L01_001D8AF8_00486828,D_L01_001D8AFC_00486828,D_L01_001D8B00_00486828,D_L01_001D8B04_00486828,D_L01_001D8AF0_00486828);
-    func_003E3B50(0x13000A,D_L01_001E0930_00486828,D_L01_001D8B08_00486828,D_L01_001D8B0C_00486828,D_L01_001D8B10_00486828,D_L01_001D8B14_00486828,D_L01_001D8B18_00486828,0.005f,0.005f);
-    func_L01_00512BA0(0x13000A,3,3);
+    gui_outline_create_us(0x130008,D_L01_001D8AD4_00486828,D_L01_001D8AD8_00486828,D_L01_001D8ADC_00486828,D_L01_001D8AE0_00486828,D_L01_001D8AE4_00486828,D_L01_001D8AE8_00486828,D_L01_001D8AEC_00486828);
+    gui_sprite_create_us(0x130009,D_L01_001D8AF4_00486828,D_L01_001D8AF8_00486828,D_L01_001D8AFC_00486828,D_L01_001D8B00_00486828,D_L01_001D8B04_00486828,D_L01_001D8AF0_00486828);
+    gui_text_create_shadowed_us(0x13000A,D_L01_001E0930_00486828,D_L01_001D8B08_00486828,D_L01_001D8B0C_00486828,D_L01_001D8B10_00486828,D_L01_001D8B14_00486828,D_L01_001D8B18_00486828,0.005f,0.005f);
+    gui_element_set_flags_level(0x13000A,3,3);
     gui_container_add_three(0x130007,0x130008,0x130009,0x13000A);
     func_L01_00514D50_00486828(0x13000B);
-    func_003E3D08(0x13000C,D_L01_001D8B1C_00486828,D_L01_001D8B20_00486828,D_L01_001D8B24_00486828,D_L01_001D8B28_00486828,D_L01_001D8B2C_00486828,D_L01_001D8B30_00486828,D_L01_001D8B34_00486828);
+    gui_outline_create_us(0x13000C,D_L01_001D8B1C_00486828,D_L01_001D8B20_00486828,D_L01_001D8B24_00486828,D_L01_001D8B28_00486828,D_L01_001D8B2C_00486828,D_L01_001D8B30_00486828,D_L01_001D8B34_00486828);
     func_L01_00514D50_00486828(0x13000D);
     gui_element_set_position(0x13000D,D_L01_001D8B38_00486828,D_L01_001D8B3C_00486828);
     gui_element_set_size(0x13000D,D_L01_001D8B40_00486828,D_L01_001D8B44_00486828);
     gui_container_set_flags(0x13000D,1,1);
-    func_003E3BD0(0x13000E,D_L01_001D8B48_00486828,D_L01_001D8B4C_00486828,D_L01_001D8B50_00486828,D_L01_001D8B54_00486828,D_L01_001D8B58_00486828,0);
-    func_003E3BD0(0x13000F,galaxy_map_overlay_color_us,D_L01_001D8BC0_00486828,D_L01_001D8BC4,D_L01_001D8BC8,D_L01_001D8BCC,0);
-    func_003E34A0(0x13000D,0x13000E,0x13000F);
-    func_003E34A0(0x13000B,0x13000D,0x13000C);
-    func_003E31A8(0x13000E,(s32)func_003AED40(0));
-    func_003E31A8(0x13000F,(s32)func_003AED40(1));
+    gui_sprite_create_us(0x13000E,D_L01_001D8B48_00486828,D_L01_001D8B4C_00486828,D_L01_001D8B50_00486828,D_L01_001D8B54_00486828,D_L01_001D8B58_00486828,0);
+    gui_sprite_create_us(0x13000F,galaxy_map_overlay_color_us,D_L01_001D8BC0_00486828,D_L01_001D8BC4,D_L01_001D8BC8,D_L01_001D8BCC,0);
+    gui_container_add_two_us(0x13000D,0x13000E,0x13000F);
+    gui_container_add_two_us(0x13000B,0x13000D,0x13000C);
+    gui_sprite_set_image_loader_by_id_us(0x13000E,(s32)image_loader_get_us(0));
+    gui_sprite_set_image_loader_by_id_us(0x13000F,(s32)image_loader_get_us(1));
     gui_element_set_sprite(0x13000E,1);
     gui_element_set_sprite(0x13000F,1);
     func_L01_00514D50_00486828(0x130010);
-    func_003E3D08(0x130011,0x332299DE,D_L01_001D8B5C_00486828,D_L01_001D8B60_00486828,D_L01_001D8B64_00486828,D_L01_001D8B68_00486828,D_L01_001D8B6C_00486828,D_L01_001D8B70_00486828);
+    gui_outline_create_us(0x130011,0x332299DE,D_L01_001D8B5C_00486828,D_L01_001D8B60_00486828,D_L01_001D8B64_00486828,D_L01_001D8B68_00486828,D_L01_001D8B6C_00486828,D_L01_001D8B70_00486828);
     func_L01_00514D50_00486828(0x13001B);
-    for(i=0;i<8;i++) func_003E3BD0(0x13001C+i,D_L01_001D8B74_00486828,D_L01_001D8B78_00486828,D_L01_001D8B7C_00486828,D_L01_001D8B80_00486828,D_L01_001D8B84_00486828,0);
+    for(i=0;i<8;i++) gui_sprite_create_us(0x13001C+i,D_L01_001D8B74_00486828,D_L01_001D8B78_00486828,D_L01_001D8B7C_00486828,D_L01_001D8B80_00486828,D_L01_001D8B84_00486828,0);
     func_L01_00514D50_00486828(0x130012);
     for(i=0;i<7;i++) {
         id=0x130013+i;
-        func_003E3B50(id,(s32)D_L01_001D8BD0,D_L01_001D8B88_00486828,D_L01_001D8B8C_00486828,D_L01_001D8B90_00486828,D_L01_001D8A94_00486828,D_L01_001D8A94_00486828,0.005f,0.005f);
-        func_L01_00512BA0(id,3,3);
+        gui_text_create_shadowed_us(id,(s32)D_L01_001D8BD0,D_L01_001D8B88_00486828,D_L01_001D8B8C_00486828,D_L01_001D8B90_00486828,D_L01_001D8A94_00486828,D_L01_001D8A94_00486828,0.005f,0.005f);
+        gui_element_set_flags_level(id,3,3);
     }
     gui_container_add_three(0x130010,0x130011,0x13001B,0x130012);
     func_L01_00514D50_00486828(0x130025);
-    func_003E3D08(0x130026,D_L01_001D8B94_00486828,D_L01_001D8B98_00486828,D_L01_001D8B9C_00486828,D_L01_001D8BA0_00486828,D_L01_001D8BA4,D_L01_001D8AB4_00486828,D_L01_001D8AB8_00486828);
-    func_003E3BD0(0x130027,D_L01_001D8BA8_00486828,D_L01_001D8BAC,D_L01_001D8BB0_00486828,D_L01_001D8BB4-(D_L01_001D8AB4_00486828+D_L01_001D8AB4_00486828),D_L01_001D8BB8_00486828-(D_L01_001D8AB8_00486828+D_L01_001D8AB8_00486828),0);
-    func_003E34A0(0x130025,0x130026,0x130027);
-    func_003E31A8(0x130027,(s32)func_003AED40(2));
+    gui_outline_create_us(0x130026,D_L01_001D8B94_00486828,D_L01_001D8B98_00486828,D_L01_001D8B9C_00486828,D_L01_001D8BA0_00486828,D_L01_001D8BA4,D_L01_001D8AB4_00486828,D_L01_001D8AB8_00486828);
+    gui_sprite_create_us(0x130027,D_L01_001D8BA8_00486828,D_L01_001D8BAC,D_L01_001D8BB0_00486828,D_L01_001D8BB4-(D_L01_001D8AB4_00486828+D_L01_001D8AB4_00486828),D_L01_001D8BB8_00486828-(D_L01_001D8AB8_00486828+D_L01_001D8AB8_00486828),0);
+    gui_container_add_two_us(0x130025,0x130026,0x130027);
+    gui_sprite_set_image_loader_by_id_us(0x130027,(s32)image_loader_get_us(2));
     gui_element_set_sprite(0x13000E,1);
     func_L01_00514D50_00486828(0x130003);
-    func_003E3580(0x130003,0x130004,0x130007,0x13000B,0x130010,0x130025);
-    func_003E2DE0(17,0x130003);
+    gui_container_add_five_us(0x130003,0x130004,0x130007,0x13000B,0x130010,0x130025);
+    gui_slot_assign_us(17,0x130003);
     for(i=0;i<23;i++) if(D_L01_002EABC0[i].value<0.0f) D_L01_002EABC0[i].value=8.0f;
-    func_003E29B8(0x130005,1);
+    gui_element_set_font_us(0x130005,1);
     D_L01_001D8A5C_00486828=-1;
     for(i=0;D_L01_001D8A5C_00486828<0&&i<D_L01_001D8A6C_00486828;i++) {
         if(galaxy_map_entries_us[i].flag) D_L01_001D8A5C_00486828=i;
@@ -323,13 +307,13 @@ void galaxy_map_menu_build(void) {
     if(!galaxy_map_select_preselected()) galaxy_map_select_objective_level();
     D_L01_001D8A64_00486828=D_L01_001D8A5C_00486828;
     D_L01_001D8A60_00486828=D_L01_001D8A5C_00486828;
-    list_widget_select_row((void *)func_003B46F0(0),D_L01_001D8A5C_00486828);
+    list_widget_select_row((void *)list_widget_get_us(0),D_L01_001D8A5C_00486828);
     galaxy_map_set_state(0);
     gui_element_set_visible(0x130027,0);
-    func_003E3250(0x130027,1,10);
-    if(level_current_us!=12 && level_current_us!=18 && !func_L01_0047AC40()) {
-        func_L01_0047AC30();
-        func_0039FF28(18,0,0);
+    gui_sprite_set_fade_frames_by_id_us(0x130027,1,10);
+    if(level_current_us!=12 && level_current_us!=18 && !pause_menu_get_flag_72()) {
+        pause_menu_set_flag_72();
+        level_sound_play_us(18,0,0);
     }
 }
 /* localdecomp:end func_L01_00486828 */

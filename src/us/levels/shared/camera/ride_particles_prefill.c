@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_camera_records.h"
 
-/* NTSC-U counterpart of func_L01_003D1C60 (src/levels/shared/L01_003D0D48.c) */
 #include "vu0.h"
 extern s32 level_cuboids_l01_us;
 
@@ -14,7 +15,6 @@ __asm__(".extern D_L01_001DF370, 4");
 __asm__(".extern D_L01_001DF378, 4");
 __asm__(".extern D_L01_001DF37C, 4");
 __asm__(".extern D_L01_001DF340, 4");
-extern s32 level_cuboids_l01_us;
 extern f32 ride_prefill_side_offset_us;
 extern f32 ride_prefill_angle_min_us;
 extern f32 ride_prefill_angle_max_us;
@@ -22,36 +22,52 @@ extern f32 ride_prefill_height_min_us;
 extern f32 ride_prefill_height_max_us;
 extern f32 D_L01_001DF340;
 extern s32 D_L01_001DFBC0_003D02F8;
-void ride_particles_prefill(u8 *obj, u8 *state)
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+} RideParticlesPrefillData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xF8];
+    /* 0xF8 */ f32 angle;
+} RideParticlesPrefillObj;
+
+
+/*
+ * Fills the air at the cuboid named with up to 160 fully faded-in particles, spread around the
+ * moby's yaw and offset along its right axis.
+ */
+void ride_particles_prefill_us(u8 *obj, struct RideParticlesRecord *state)
 {
-    extern void func_003886E8(f32 *, f32 *, f32);
-    extern f32 func_0037E250(f32, f32);
-    extern f32 func_00389380(f32, f32);
-    extern f32 func_00388960(f32);
-    extern f32 func_00388978(f32);
-    extern u8 *ride_particle_spawn(u8 *, u8 *, f32 *, f32);
+    extern void vec_scale_us(f32 *, f32 *, f32);
+    extern f32 rand_range_us(f32, f32);
+    extern f32 angle_add_us(f32, f32);
+    extern f32 fast_cos_us(f32);
+    extern f32 fast_sin_us(f32);
+    extern u8 *ride_particle_spawn_us(u8 *, struct RideParticlesRecord *, f32 *, f32);
     f32 pos[4], base[4];
     f32 r, radius, angle;
     s32 i;
-    u8 *p;
-    if(*(s32 *)(state+0x10)<0) return;
-    func_003886E8(base,(f32 *)(obj+0xD0),ride_prefill_side_offset_us);
-    vec_add_ab(base,base,(void *)((*(s32 *)(state+0x64)<<7)+level_cuboids_l01_us+0x30));
+    RideParticlesPrefillData *p;
+    if(state->unk_10<0) return;
+    vec_scale_us(base,(f32 *)(obj+0xD0),ride_prefill_side_offset_us);
+    vec_add_ab(base,base,(void *)((state->unk_64<<7)+level_cuboids_l01_us+0x30));
     for(i=0;i<160;i++) {
-        r=func_0037E250(0.05f,1.0f);
-        radius=(1.0f-r*r*r)**(f32 *)(state+0x54)*2.0f+5.0f;
-        r=func_0037E250(ride_prefill_angle_min_us*0.017453292f,ride_prefill_angle_max_us*0.017453292f);
-        angle=func_00389380(*(f32 *)(obj+0xF8),r);
-        pos[0]=func_00388960(angle)*radius;
-        pos[1]=func_00388978(angle)*radius;
+        r=rand_range_us(0.05f,1.0f);
+        radius=(1.0f-r*r*r)*state->unk_54*2.0f+5.0f;
+        r=rand_range_us(ride_prefill_angle_min_us*0.017453292f,ride_prefill_angle_max_us*0.017453292f);
+        angle=angle_add_us(((RideParticlesPrefillObj *)obj)->angle,r);
+        pos[0]=fast_cos_us(angle)*radius;
+        pos[1]=fast_sin_us(angle)*radius;
         pos[2]=0.0f;
-        pos[2]+=func_0037E250(ride_prefill_height_min_us,ride_prefill_height_max_us);
+        pos[2]+=rand_range_us(ride_prefill_height_min_us,ride_prefill_height_max_us);
         vec_add_ab(pos,pos,base);
-        p=ride_particle_spawn(obj,state,pos,1.0f);
+        p=ride_particle_spawn_us(obj,state,pos,1.0f);
         if(p==0) break;
-        *(f32 *)(p+0x14)=1.0f;
+        p->unk_14=1.0f;
     }
-    *(s32 *)(state+0x1C)=D_L01_001DFBC0_003D02F8+(s32)D_L01_001DF340;
-    *(f32 *)(state+0x20)=12.0f;
+    state->next_frame=D_L01_001DFBC0_003D02F8+(s32)D_L01_001DF340;
+    state->unk_20=12.0f;
 }
 /* localdecomp:end func_L01_003D02F8 */

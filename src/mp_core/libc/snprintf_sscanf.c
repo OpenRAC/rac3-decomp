@@ -1,21 +1,11 @@
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0011FFA0);
 /* localdecomp:start func_0011FFA8 */
-typedef struct {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    s16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    u8 pad18[0x54 - 0x18];
-    void *context;
-} StringOutputStream;
 typedef char *va_list_0011FFA8;
 extern void *mp_libc_context[];
 extern s32 func_00123540_0011FFA8(StringOutputStream *, const char *, va_list_0011FFA8);
@@ -29,7 +19,7 @@ s32 func_0011FFA8(char *destination, u32 size, const char *format, ...) {
 
     /* Combine write mode with the string stream flag. */
     stream.flags = 0x208;
-    stream.buffer = stream.current = (u8 *)destination;
+    stream.buffer = stream.current = destination;
     stream.size = stream.writeSpace = (size > 0 ? size - 1 : 0);
     stream.context = mp_libc_context[0];
     arguments = (char *)__builtin_next_arg(format)
@@ -42,27 +32,15 @@ s32 func_0011FFA8(char *destination, u32 size, const char *format, ...) {
 /* localdecomp:end func_0011FFA8 */
 
 /* localdecomp:start func_00120048 */
-typedef struct {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    s16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    u8 pad18[0x54 - 0x18];
-    void *context;
-} StringOutput_11B2E8;
-extern void *mp_libc_context[];
 extern s32 func_00123540_00120048();
 /* sprintf: Write format and its trailing arguments into destination and terminate it. Return
  * the formatter count or a negative error. The caller supplies enough space. */
 s32 func_00120048(char *destination, const char *format, ...) {
-    StringOutput_11B2E8 stream;
+    StringOutputStream stream;
     s32 count;
     char *arguments;
     stream.flags = 0x208;
-    stream.buffer = stream.current = (u8 *)destination;
+    stream.buffer = stream.current = destination;
     stream.size = stream.writeSpace = 0x7FFFFFFF;
     stream.context = mp_libc_context[0];
     arguments = (char *)__builtin_next_arg(format) - 0x30;
@@ -73,8 +51,7 @@ s32 func_00120048(char *destination, const char *format, ...) {
 /* localdecomp:end func_00120048 */
 
 /* localdecomp:start string_input_eof */
-/* string_input_eof: Return zero bytes on refill so scanning stops at the end of the supplied
- * string. */
+/* Return zero bytes on refill so scanning stops at the end of the supplied string. */
 s32 string_input_eof(void) {
     return 0;
 }
@@ -103,7 +80,6 @@ typedef struct {
     void *context;
 } StringInputStream;
 typedef char *va_list_001200E0;
-extern void *mp_libc_context[];
 extern s32 func_00120884();
 extern s32 string_input_eof();
 extern s32 func_00124EC8_001200E0(StringInputStream *, const char *, va_list_001200E0);

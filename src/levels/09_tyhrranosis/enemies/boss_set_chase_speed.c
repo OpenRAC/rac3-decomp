@@ -5,7 +5,6 @@
 #include "names/levels/shared.h"
 #include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L09_003BF890 */
 extern f32 vec_distance_xy(void *, void *);

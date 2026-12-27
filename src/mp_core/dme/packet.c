@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 #include "common.h"
 #include "structs/mp_dme_transport.h"
+#include "structs/mp_socket.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern PoolEntry *dme_find_free_remote(DmePool *);
@@ -17,8 +18,7 @@ extern s32 dme_receive_datagrams(DmeEndpointState *);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_find_free_remote */
-/* dme_find_free_remote: Clear and return the first inactive entry in the endpoint pool, or null
- * when full. */
+/* Clear and return the first inactive entry in the endpoint pool, or null when full. */
 PoolEntry *dme_find_free_remote(DmePool *pool) {
     PoolEntry *entry = pool->entries;
     u32 index;
@@ -33,18 +33,19 @@ PoolEntry *dme_find_free_remote(DmePool *pool) {
 }
 /* localdecomp:end dme_find_free_remote */
 
-extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_make_packet_header */
-/* dme_make_packet_header: Initialize the 12-byte packet header from the endpoint, optional
- * remote and flags. Assign a nonzero sequence for sequenced sends. */
+/*
+ * Initialize the 12-byte packet header from the endpoint, optional remote and flags. Assign a
+ * nonzero sequence for sequenced sends.
+ */
 void dme_make_packet_header(DmeEndpointState *endpoint, DmeRemote *remote, u8 flags, DmePacketHeader *header) {
     func_0011D534(header, 0, 12);
     header->channel = endpoint->slot.playerId;
     if (remote)
-        header->id = remote->value;
+        header->connection_id = remote->value;
     else
-        header->id = endpoint->id;
+        header->connection_id = endpoint->connection_id;
     header->flags = flags;
     /* Reliable packets use the remote sequence. Flag 2 alone uses the endpoint sequence. */
     if (flags & 4) {
@@ -70,8 +71,10 @@ extern DmeBlock *dme_block_tail(DmeWriteCursor *);
 extern s32 dme_block_insert(DmeWriteCursor *, DmeBlock *, const void *, u32);
 
 /* localdecomp:start dme_queue_packet */
-/* dme_queue_packet: Append a header and optional payload of the given length to the remote's
- * send queue using endpoint scratch space. Return zero or 10 on failure. */
+/*
+ * Append a header and optional payload of the given length to the remote's send queue using
+ * endpoint scratch space. Return zero or 10 on failure.
+ */
 s32 dme_queue_packet(DmeEndpointState *endpoint, DmeRemote *remote, DmePacketHeader *header, s32 payloadAddress,
                   s32 length)
 {
@@ -84,7 +87,7 @@ s32 dme_queue_packet(DmeEndpointState *endpoint, DmeRemote *remote, DmePacketHea
     header->length = length;
     buffer = endpoint->buffer;
     func_0011D534(buffer, 0, 0xC);
-    __builtin_memcpy(buffer + 0xC, (u8 *)header, sizeof(DmePacketHeader));
+    __builtin_memcpy(buffer + 0xC, header, sizeof(DmePacketHeader));
     if (payloadAddress != 0 && length != 0) {
         func_0011D380(buffer + 0x18, (void *)payloadAddress, length);
         recordSize = length + 0x18;
@@ -106,7 +109,6 @@ s32 dme_queue_packet(DmeEndpointState *endpoint, DmeRemote *remote, DmePacketHea
 }
 /* localdecomp:end dme_queue_packet */
 /* localdecomp:start dme_extend_queued_packet */
-/* A queued record's address, also read as a packet header (as in 00168768). */
 typedef union {
     PacketAddress address;
     DmePacketHeader header;
@@ -119,8 +121,10 @@ extern DmeBlock *dme_block_head(DmeWriteCursor *);
 extern s32 dme_block_remove(DmeWriteCursor *, DmeBlock *);
 extern s32 func_0011D2EC(const void *, const void *, u32);
 
-/* dme_extend_queued_packet: Append the payload at the given address and length to a queued node
- * for this remote. Rebuild its flags in endpoint scratch space. Return zero or a queue error. */
+/*
+ * Append the payload at the given address and length to a queued node for this remote. Rebuild its
+ * flags in endpoint scratch space. Return zero or a queue error.
+ */
 s32 dme_extend_queued_packet(DmeEndpointState *endpoint, DmeRemote *remote, u8 flags, DmeBlock *node, s32 payloadAddress,
                   s32 length) {
     SendHeader updated;
@@ -180,11 +184,12 @@ typedef struct {
     u8 bytes[12];
 } SendRetryBytes;
 
-extern u8 *dme_block_payload(u8 *);
 
 /* localdecomp:start dme_read_retry_state */
-/* dme_read_retry_state: Copy the first 12 bytes of a queued block into the retry record. Return
- * 10 for an empty or missing block or zero on success. */
+/*
+ * Copy the first 12 bytes of a queued block into the retry record. Return 10 for an empty or
+ * missing block or zero on success.
+ */
 s32 dme_read_retry_state(DmeBlock *block, SendRetryBytes *retry) {
     if (block && block->size) {
         const SendRetryBytes *src = (const SendRetryBytes *)dme_block_payload((u8 *)block);
@@ -198,8 +203,9 @@ s32 dme_read_retry_state(DmeBlock *block, SendRetryBytes *retry) {
 extern u8 *dme_block_payload(u8 *record);
 
 /* localdecomp:start dme_write_retry_state */
-/* dme_write_retry_state: Overwrite the retry record at the start of a send block. Return one
- * for a missing block or zero. */
+/*
+ * Overwrite the retry record at the start of a send block. Return one for a missing block or zero.
+ */
 s32 dme_write_retry_state(u8 *block, const PacketAddress *retry) {
     if (!block) {
         return 1;
@@ -210,8 +216,10 @@ s32 dme_write_retry_state(u8 *block, const PacketAddress *retry) {
 /* localdecomp:end dme_write_retry_state */
 
 /* localdecomp:start dme_read_queued_header */
-/* dme_read_queued_header: Copy the packet header after the block's 12-byte retry prefix to the
- * output. Return one for a missing block or zero. */
+/*
+ * Copy the packet header after the block's 12-byte retry prefix to the output. Return one for a
+ * missing block or zero.
+ */
 s32 dme_read_queued_header(u8 *block, PacketAddress *header) {
     if (!block) {
         return 1;
@@ -222,8 +230,10 @@ s32 dme_read_queued_header(u8 *block, PacketAddress *header) {
 /* localdecomp:end dme_read_queued_header */
 
 /* localdecomp:start dme_write_queued_header */
-/* dme_write_queued_header: Store the revised packet header after the block's retry prefix.
- * Return one for a missing block or zero. */
+/*
+ * Store the revised packet header after the block's retry prefix. Return one for a missing block
+ * or zero.
+ */
 s32 dme_write_queued_header(u8 *block, const PacketAddress *header) {
     if (!block) {
         return 1;
@@ -233,11 +243,12 @@ s32 dme_write_queued_header(u8 *block, const PacketAddress *header) {
 }
 /* localdecomp:end dme_write_queued_header */
 
-extern u8 *dme_block_payload(u8 *record);
 
 /* localdecomp:start dme_read_packet_trailer */
-/* dme_read_packet_trailer: Read the last four bytes of a send block into the trailer word, or
- * write zero for a missing or header-only packet. Return zero. */
+/*
+ * Read the last four bytes of a send block into the trailer word, or write zero for a missing or
+ * header-only packet. Return zero.
+ */
 s32 dme_read_packet_trailer(DmeBlock *block, u32 *trailer) {
     u8 *data;
     if (block && block->size >= 25) {
@@ -254,11 +265,9 @@ typedef struct {
     u32 size;
     u32 next;
 } PacketBuffer;
-extern u8 *dme_block_payload(u8 *record);
 
 /* localdecomp:start dme_write_packet_trailer */
-/* dme_write_packet_trailer: Replace the trailing word in a queued packet that has a payload.
- * Return zero. */
+/* Replace the trailing word in a queued packet that has a payload. Return zero. */
 s32 dme_write_packet_trailer(PacketBuffer *packet, u32 trailer) {
     if (packet && packet->size > 24) {
         u8 *data = dme_block_payload((u8 *)packet);
@@ -268,11 +277,12 @@ s32 dme_write_packet_trailer(PacketBuffer *packet, u32 trailer) {
 }
 /* localdecomp:end dme_write_packet_trailer */
 
-extern u8 *dme_block_payload(u8 *record);
 
 /* localdecomp:start dme_queued_payload */
-/* dme_queued_payload: Write the queued packet's payload pointer and size excluding the retry
- * prefix, wire header and trailer. Return zero or one for missing outputs. */
+/*
+ * Write the queued packet's payload pointer and size excluding the retry prefix, wire header and
+ * trailer. Return zero or one for missing outputs.
+ */
 s32 dme_queued_payload(DmeBlock *packet, u8 **data, u32 *size) {
     if (data == 0) {
         return 1;
@@ -302,11 +312,6 @@ typedef struct {
 } PacketRetry;
 
 /* A queued record's address, also read as a packet header (as in 00168768). */
-typedef union {
-    PacketAddress address;
-    DmePacketHeader header;
-    u32 word;
-} OutgoingHeader;
 
 /* The key entries of the client API, 0x2C to 0x3C (the cipher at 0x3C as in 0016E618). */
 typedef struct {
@@ -318,35 +323,25 @@ typedef struct {
     u32 (*encrypt)(s32 handle, s32 client, u8 *data, u32 length);
 } SendClientApi;
 
-/* SocketApi (structs/mp_socket.h) as far as sendTo (as in 00166FD8). */
-typedef struct {
-    u8 pad00[0x20];
-    s32 (*sendTo)(DmeItem *socket, u32 address, s32 port, const void *data, u32 length, u32 *sent);
-} SendSocketApi;
-
 extern SendClientApi *dme_client_api;
-extern SendSocketApi *dme_socket_api;
+extern SocketApi *dme_socket_api;
 extern s32 dme_timer_elapsed(DmeTime *timer, u32 *elapsed);
 extern s32 dme_timer_reset(DmeTime *timer);
 extern s32 dme_timer_start(DmeTime *timer);
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
-extern u8 *dme_block_payload(u8 *);
-extern s32 dme_block_remove(DmeWriteCursor *, DmeBlock *);
 extern s32 dme_peer_key_mode(void);
-extern s32 dme_read_retry_state();
 extern s32 dme_write_retry_state(u8 *record, const PacketAddress *address);
-extern s32 dme_read_queued_header(u8 *, PacketAddress *);
-extern s32 dme_write_queued_header(u8 *, const PacketAddress *);
 extern s32 dme_read_packet_trailer(DmeBlock *buf, u32 *out);
 extern s32 dme_write_packet_trailer();
 extern s32 dme_queued_payload(DmeBlock *, u8 **, u32 *);
 
-/* dme_flush_remote: Send records for remote when the endpoint interval expires or a send is
- * pending. Keep records with flag 4 for acknowledgement and release other completed sends. Stop
- * on a zero-byte send. Return 16 on a short nonzero send or socket error, otherwise zero. */
+/*
+ * Send records for remote when the endpoint interval expires or a send is pending. Keep records
+ * with flag 4 for acknowledgement and release other completed sends. Stop on a zero-byte send.
+ * Return 16 on a short nonzero send or socket error, otherwise zero.
+ */
 s32 dme_flush_remote(DmeEndpointState *endpoint, DmeRemote *remote) {
     PacketRetry retry;
-    OutgoingHeader entry;
+    SendHeader entry;
     u8 savedKey[64];
     u32 elapsed;
     u32 retryElapsed;
@@ -452,16 +447,14 @@ s32 dme_flush_remote(DmeEndpointState *endpoint, DmeRemote *remote) {
 /* localdecomp:end dme_flush_remote */
 
 extern SocketApi *dme_socket_api_00167FF8;
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
-extern s32 dme_block_remove(DmeWriteCursor *, DmeBlock *);
-extern u8 *dme_block_payload(u8 *);
 
-extern SocketApi *dme_socket_api_00167FF8;
 extern s32 dme_dispatch_datagram(DmeEndpointState *, u32, s32, u32);
 
 /* localdecomp:start dme_flush_broadcasts */
-/* dme_flush_broadcasts: Send shared packets queued on the endpoint. Stop on a partial write or
- * error and retain the remaining packets. Return zero. */
+/*
+ * Send shared packets queued on the endpoint. Stop on a partial write or error and retain the
+ * remaining packets. Return zero.
+ */
 s32 dme_flush_broadcasts(DmeEndpointState *endpoint) {
     DmeBlock *node;
     DmeBlock *sentBlock;
@@ -484,8 +477,7 @@ s32 dme_flush_broadcasts(DmeEndpointState *endpoint) {
 /* localdecomp:end dme_flush_broadcasts */
 
 /* localdecomp:start dme_receive_datagrams */
-/* dme_receive_datagrams: Drain the endpoint socket and dispatch datagrams with at least a
- * 12-byte header. Return zero. */
+/* Drain the endpoint socket and dispatch datagrams with at least a 12-byte header. Return zero. */
 s32 dme_receive_datagrams(DmeEndpointState *endpoint) {
     u32 address;
     s32 port;
@@ -511,7 +503,7 @@ s32 dme_receive_datagrams(DmeEndpointState *endpoint) {
 /* localdecomp:end dme_receive_datagrams */
 
 /* localdecomp:start dme_dispatch_datagram */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 222 diffs: mostly register allocation (address, port and keyed in $s7/$fp/$s6
  * for retail's $s6/$s7/$fp, flags and target swapped), and the 'target == 0' return 5 jumps
  * straight to the return where retail keeps 'b return; li 5' inline (one word, shifting the
@@ -531,7 +523,6 @@ typedef struct {
 
 extern ReceiveClientApi *dme_client_api_00168158;
 extern DmeEndpointState *dme_shared_endpoints[8];
-extern s32 dme_peer_key_mode(void);
 extern DmeRemote *dme_match_remote(DmeEndpointState *table, DmePeerInfo *owner, u32 keyA, u32 keyB);
 extern s32 dme_open_incoming_remote(DmeEndpointState *session, DmePeerInfo *peer, u32 destination, u32 channel);
 extern s32 dme_send_address_reset(DmeEndpointState *connection, s32 destination, s32 channel, u32 value);
@@ -544,9 +535,10 @@ extern s32 dme_handle_ack();
 extern s32 dme_queue_received_packet(DmeEndpointState *ctx, DmePacketHeader *header, DmeRemote *remote);
 extern s32 dme_queue_unassociated(DmeEndpointState *ctx, const void *header, u32 first, u32 second, const void *payload, u32 size);
 
-/* dme_dispatch_datagram: Validate a datagram of the received size from the address and port.
- * Select its endpoint channel and remote, then dispatch control or payload data. Return a
- * packet status. */
+/*
+ * Validate a datagram of the received size from the address and port. Select its endpoint channel
+ * and remote, then dispatch control or payload data. Return a packet status.
+ */
 s32 dme_dispatch_datagram(DmeEndpointState *endpoint, u32 address, s32 port, u32 received) {
     DmePacketHeader *header;
     u8 *payload;
@@ -624,7 +616,7 @@ s32 dme_dispatch_datagram(DmeEndpointState *endpoint, u32 address, s32 port, u32
                         return 3;
                     }
                 }
-                result = dme_send_address_reset(target, address, port, header->id);
+                result = dme_send_address_reset(target, address, port, header->connection_id);
                 if (result != 0) {
                     return result;
                 }
@@ -1003,17 +995,15 @@ __asm__(
 
 extern DmeHandshakeApi *dme_client_api_00168560;
 extern void *func_0011D380(void *, const void *, u32);
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
-extern s32 dme_read_queued_header(u8 *, PacketAddress *);
-extern s32 dme_write_queued_header(u8 *, const PacketAddress *);
 extern s32 dme_send_remote_reset(DmeEndpointState *, DmeRemote *);
 extern s32 dme_send_ack(DmeEndpointState *, DmeRemote *, DmePeerInfo *);
 extern s32 dme_queue_handshake(DmeEndpointState *, DmeRemote *, DmeHandshake *);
 
 /* localdecomp:start dme_handle_key_handshake */
-/* dme_handle_key_handshake: Process a handshake message and its length for the endpoint and
- * remote. Adopt the header ID if pending and acknowledge the exchange. Return zero or a
- * handshake error. */
+/*
+ * Process a handshake message and its length for the endpoint and remote. Adopt the header ID if
+ * pending and acknowledge the exchange. Return zero or a handshake error.
+ */
 s32 dme_handle_key_handshake(DmeEndpointState *endpoint, DmeRemote *remote, DmePeerInfo *header, const DmeHandshake *message, s32 length) {
     DmeHandshake packet;
     PacketAddress queuedHeader;

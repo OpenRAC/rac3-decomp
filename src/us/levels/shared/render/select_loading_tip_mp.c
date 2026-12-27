@@ -1,69 +1,64 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_render_records.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
-/* NTSC-U counterpart of func_L39_00679DA0 (src/levels/shared/L39_00677F28.c) */
 extern s32 select_loading_tip_mp_us(void);
 
 /* localdecomp:start func_L39_006773A8 */
-typedef struct {
-    u8 pad0[0x174];
-    s32 f174;
-    s32 f178;
-    s32 f17C;
-    s32 f180;
-    s32 f184;
-    s32 f188;
-} MpProfileTipsSeen;
-extern void func_00139328(u8 *);
-extern void func_0019D640(s32);
+extern void sce_cd_read_clock_us(u8 *);
+extern void mp_srand_us(s32);
 extern s32 rand_below_mp_us(s32);
-extern u8 *mp_match_settings_ptr_us;
+extern struct MpMatchSettings *mp_match_settings_ptr_us;
 __asm__(".extern D_L39_002417C0, 16");
-extern MpProfileTipsSeen mp_player_profiles_us_l39;
+extern struct MpPlayerProfiles mp_player_profiles_us_l39;
 
+/* Returns the text id of the tip to show: the one for this match mode and variant the first time,
+   marking it seen in the profile, and afterwards a random one of 36 general tips. */
 s32 select_loading_tip_mp_us(void) {
     u8 buf[8];
-    u8 *p;
-    func_00139328(buf);
-    func_0019D640((buf[1] << 24 | buf[2] << 16 | buf[3] << 8 | buf[5]) ^ *(volatile s32 *)0x10000800 /* T0_COUNT */);
+    struct MpMatchSettings *p;
+    sce_cd_read_clock_us(buf);
+    mp_srand_us((buf[1] << 24 | buf[2] << 16 | buf[3] << 8 | buf[5]) ^ *(volatile s32 *)0x10000800 /* T0_COUNT */);
     p = mp_match_settings_ptr_us;
-    switch (*(s32 *)(p + 0x180)) {
+    switch (p->mode) {
     case 0:
-        if (*(s8 *)(p + 0x196) == 0) {
-            if (mp_player_profiles_us_l39.f174 == 0) {
-                mp_player_profiles_us_l39.f174 = 1;
+        if (p->options.variant == 0) {
+            if (mp_player_profiles_us_l39.siege_seen == 0) {
+                mp_player_profiles_us_l39.siege_seen = 1;
                 return 0x18DE;
             }
         } else {
-            if (mp_player_profiles_us_l39.f178 == 0) {
-                mp_player_profiles_us_l39.f178 = 1;
+            if (mp_player_profiles_us_l39.siege_variant_seen == 0) {
+                mp_player_profiles_us_l39.siege_variant_seen = 1;
                 return 0x18DF;
             }
         }
         break;
     case 1:
-        if (*(s8 *)(p + 0x196) == 0) {
-            if (mp_player_profiles_us_l39.f17C == 0) {
-                mp_player_profiles_us_l39.f17C = 1;
+        if (p->options.variant == 0) {
+            if (mp_player_profiles_us_l39.ctf_seen == 0) {
+                mp_player_profiles_us_l39.ctf_seen = 1;
                 return 0x18E0;
             }
         } else {
-            if (mp_player_profiles_us_l39.f180 == 0) {
-                mp_player_profiles_us_l39.f180 = 1;
+            if (mp_player_profiles_us_l39.ctf_variant_seen == 0) {
+                mp_player_profiles_us_l39.ctf_variant_seen = 1;
                 return 0x18E1;
             }
         }
         break;
     case 2:
-        if (*(s8 *)(p + 0x197) != 0) {
-            if (mp_player_profiles_us_l39.f184 == 0) {
-                mp_player_profiles_us_l39.f184 = 1;
+        if (p->options.frag_limit != 0) {
+            if (mp_player_profiles_us_l39.limited_deathmatch_seen == 0) {
+                mp_player_profiles_us_l39.limited_deathmatch_seen = 1;
                 return 0x18E2;
             }
         } else {
-            if (mp_player_profiles_us_l39.f188 == 0) {
-                mp_player_profiles_us_l39.f188 = 1;
+            if (mp_player_profiles_us_l39.unlimited_deathmatch_seen == 0) {
+                mp_player_profiles_us_l39.unlimited_deathmatch_seen = 1;
                 return 0x18E3;
             }
         }

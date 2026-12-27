@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006AF810 */
 typedef struct SplitSetupItem {
@@ -62,15 +63,14 @@ extern s32 text_get(s32);
 void mp_menu_build_items(void *, void *);
 void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 
-/* item_006AF810: (item, text, x, y, width, height) Prepare the base item description and return
- * its address. */
-static __inline__ void *item_006AF810(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
-    ((SplitSetupItem *)item)->type = 0;
+/* Prepare the base item description and return its address. */
+static __inline__ struct MpMenuItemRecord *item_006AF810(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
 
-/* list_006AF810: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void list_006AF810(SplitSetupPage *page) {
     page->base.type = 0;
     mp_menu_item_init((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -82,12 +82,13 @@ static __inline__ void list_006AF810(SplitSetupPage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_split_setup_init: (screen) Screen 22 (split screen staging). Build the team and skin
- * selectors for four local slots. Hide the unused controls initially. Return the initialized
- * screen. */
+/*
+ * Screen 22 (split screen staging). Build the team and skin selectors for four local slots. Hide
+ * the unused controls initially. Return the initialized screen.
+ */
 void *mp_split_setup_init(void *const screen) {
     mp_menu_init(screen);
-    *(void **)((u8 *)screen + 0x60) = mp_split_setup_methods;
+    ((struct MpSplitSetupScreen *)screen)->unk_60 = mp_split_setup_methods;
     {
     SplitSetupLabelsRef teamNames = { { text_get(0xF22), text_get(0xF23), text_get(0xF24), text_get(0xF25),
                           text_get(0xF26), text_get(0xF27), text_get(0xF28) } };
@@ -229,7 +230,7 @@ void *mp_split_setup_init(void *const screen) {
     menu.items[13] = labelThreePtr;
     menu.items[14] = labelFourPtr;
     mp_menu_build_items(screen, page);
-    widget = *(SplitSetupWidget8 **)((u8 *)screen + 0x114);
+    widget = ((struct MpSplitSetupScreen *)screen)->widget;
     ((s32 (*)(void *, s32, s32))widget->methods[0x1C / 4])(widget, 0, 0);
     }
     return screen;

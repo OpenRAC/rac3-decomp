@@ -8,7 +8,6 @@
 extern int packet_write_ptr[];
 
 /* localdecomp:start func_003AA328 */
-extern int packet_write_ptr[];
 extern u32 *packet_write_ptr_g;
 extern u8 gs_preset_gif_packet_3qw_boot;
 /* Appends a reference to the prepared 3-quadword GIF packet `gs_preset_gif_packet_3qw_boot` at the write pointer

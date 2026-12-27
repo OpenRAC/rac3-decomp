@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_0062D190 (src/levels/shared/L39_0062D0C8.c) */
 #include "vu0.h"
+#include "structs/hero_types.h"
 extern f32 hero_flat_length_mp(void *, void *);
 extern void hero_set_up_component_mp(void *, void *, void *, f32);
 extern void hero_set_flat_length_mp(void *, void *, void *, f32);
@@ -11,77 +12,72 @@ extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 /* localdecomp:start func_L39_0062A9B8 */
 #include "vu0.h"
 
-typedef int q_0062D190 __attribute__((mode(TI)));
-
-typedef union {
-    q_0062D190 q;
-    u8 b[8];
-    u32 w[2];
-} HeroValueDecodeBuffer;
 
 typedef struct {
     u8 pad0[0x120];
     vu0_v4 pos;
     u8 pad130[0x1A4 - 0x130];
-    f32 f1A4;
-    f32 f1A8;
+    f32 flat_speed;
+    f32 unk_1A8;
     u8 pad1AC[0x216 - 0x1AC];
-    u8 b216;
+    u8 wall_hit;
     u8 pad217[0x2DA - 0x217];
-    s16 h2DA;
+    s16 unk_2DA;
     u8 pad2DC[0x3E4 - 0x2DC];
-    s16 h3E4;
+    s16 lockon_strafing;
     u8 pad3E6[0xFB0 - 0x3E6];
-    f32 fFB0;
-    f32 fFB4;
+    f32 target_speed;
+    f32 ground_speed;
     u8 padFB8[0xFC0 - 0xFB8];
-    q_0062D190 qFC0;
-    f32 fFD0;
+    vu0_q move_dir;
+    f32 move_yaw;
     u8 padFD4[0x1310 - 0xFD4];
-    s32 w1310;
+    s32 look_cam_mode;
     u8 pad1314[0x1534 - 0x1314];
-    s16 h1534;
+    s16 unk_1534;
     u8 pad1536[0x15A0 - 0x1536];
-    q_0062D190 q15A0;
+    vu0_q unk_15A0;
     u8 pad15B0[0x19E4 - 0x15B0];
-    u8 b19E4;
+    u8 state;
     u8 pad19E5;
-    u8 b19E6;
+    u8 unk_19E6;
     u8 pad19E7[0x1A06 - 0x19E7];
-    u8 b1A06;
+    u8 gravity_mode;
     u8 pad1A07[0x2534 - 0x1A07];
-    s32 w2534;
-} HeroMp;
+    s32 unk_2534;
+} HeroSteerVelocityHeroMp;
 
 extern u8 hero_value_decode_table_us[];
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern f32 func_003887A0(void *);
-extern void func_00388880(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388730(void *, void *);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 vec_length_xy_us(void *);
+extern void set_vector_length_xy_us(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 vec3_dot_us(void *, void *);
 extern f32 hero_forward_component_mp(void *, void *);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 hero_held_item_mp(void *);
-extern f32 hero_flat_length_mp(void *, void *);
-extern void hero_set_up_component_mp(void *, void *, void *, f32);
-extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 
-void func_L39_0062A9B8(HeroMp *g, f32 a) {
+/*
+ * Steers the hero's velocity toward the stick's target (move angle and target speed, or the move
+ * vector under other gravity) by at most accel a tick, up to 3 times that when turning against it,
+ * and updates his current speed.
+ */
+void hero_steer_velocity_mp_us(HeroSteerVelocityHeroMp *g, f32 a) {
     vu0_v4 v;
-    HeroValueDecodeBuffer buf;
+    HeroDecayMomentumHeroValueDecodeBuffer buf;
     vu0_v4 v2;
     f32 ang;
     f32 s;
     f32 r1;
     f32 r2;
 
-    switch (g->b1A06) {
+    switch (g->gravity_mode) {
     case 0:
-        ang = g->fFD0;
-        s = g->fFB0;
+        ang = g->move_yaw;
+        s = g->target_speed;
         {
-            u8 *q = &g->b19E6;
+            u8 *q = &g->unk_19E6;
             u32 dec;
             if (*q == 0) {
                 dec = 0;
@@ -107,13 +103,13 @@ void func_L39_0062A9B8(HeroMp *g, f32 a) {
                 buf.w[1] = b;
                 dec = b;
             }
-            if ((dec ^ 4) == 0 && g->h1534 != 0 && g->b216 != 0) {
+            if ((dec ^ 4) == 0 && g->unk_1534 != 0 && g->wall_hit != 0) {
                 s = 0.0833333358f;
             }
         }
-        if (g->h2DA != 0) {
+        if (g->unk_2DA != 0) {
             {
-                u8 *q = &g->b19E4;
+                u8 *q = &g->state;
                 u32 dec;
                 if (*q == 0) {
                     dec = 0;
@@ -144,12 +140,12 @@ void func_L39_0062A9B8(HeroMp *g, f32 a) {
                 }
             }
         }
-        v.x = func_00388960(ang) * s;
-        v.y = func_00388978(ang) * s;
+        v.x = fast_cos_us(ang) * s;
+        v.y = fast_sin_us(ang) * s;
         v.z = g->pos.z;
         s = -(g->pos.x * v.x + g->pos.y * v.y);
-        r1 = func_003887A0(&v);
-        r2 = func_003887A0(&g->pos);
+        r1 = vec_length_xy_us(&v);
+        r2 = vec_length_xy_us(&g->pos);
         if (r1 == 0.0f || r2 == 0.0f) {
             s = 0.0f;
         } else {
@@ -166,16 +162,16 @@ void func_L39_0062A9B8(HeroMp *g, f32 a) {
         }
         vec_sub_ab(&v, &v, &g->pos);
         a *= s;
-        if (a < func_003887A0(&v)) {
-            func_00388880(&v, &v, a);
+        if (a < vec_length_xy_us(&v)) {
+            set_vector_length_xy_us(&v, &v, a);
         }
         vec_add_ab(&g->pos, &g->pos, &v);
-        buf.q = g->q15A0;
-        g->fFB4 = g->f1A8 - hero_forward_component_mp(g, &buf);
-        if (g->h3E4 != 0 ||
-            (g->w1310 == 1 && pad_pressed_within(0x28, 2, 0, g->w2534) != 0 && hero_held_item_mp(g) != 10)) {
+        buf.move_vector = g->unk_15A0;
+        g->ground_speed = g->unk_1A8 - hero_forward_component_mp(g, &buf);
+        if (g->lockon_strafing != 0 ||
+            (g->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, g->unk_2534) != 0 && hero_held_item_mp(g) != 10)) {
             {
-                u8 *q = &g->b19E4;
+                u8 *q = &g->state;
                 u32 dec;
                 if (*q == 0) {
                     dec = 0;
@@ -202,19 +198,19 @@ void func_L39_0062A9B8(HeroMp *g, f32 a) {
                     dec = b;
                 }
                 if ((dec ^ 0x10) != 0) {
-                    g->fFB4 = g->f1A4;
+                    g->ground_speed = g->flat_speed;
                 }
             }
         }
         break;
     case 1:
     case 2:
-        buf.q = g->qFC0;
-        s = g->fFB0;
+        buf.move_vector = g->move_dir;
+        s = g->target_speed;
         hero_set_up_component_mp(g, &v, &buf, 0.0f);
-        func_00388830(&v, &v, s);
+        vec_set_length_us(&v, &v, s);
         hero_set_up_component_mp(g, &v2, &g->pos, 0.0f);
-        s = -func_00388730(&v2, &v);
+        s = -vec3_dot_us(&v2, &v);
         r1 = hero_flat_length_mp(g, &v);
         r2 = hero_flat_length_mp(g, &g->pos);
         if (r1 == 0.0f || r2 == 0.0f) {
@@ -238,12 +234,12 @@ void func_L39_0062A9B8(HeroMp *g, f32 a) {
             hero_set_flat_length_mp(g, &v, &v, a);
         }
         vec_add_ab(&g->pos, &g->pos, &v);
-        g->fFB4 = g->f1A8;
-        if (g->h3E4 != 0 ||
-            (g->w1310 == 1 && pad_pressed_within(0x28, 2, 0, g->w2534) != 0 && hero_held_item_mp(g) != 10)) {
+        g->ground_speed = g->unk_1A8;
+        if (g->lockon_strafing != 0 ||
+            (g->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, g->unk_2534) != 0 && hero_held_item_mp(g) != 10)) {
             {
-                u8 *q = &g->b19E4;
-                HeroValueDecodeBuffer buf;
+                u8 *q = &g->state;
+                HeroDecayMomentumHeroValueDecodeBuffer buf;
                 u32 dec;
                 if (*q == 0) {
                     dec = 0;
@@ -270,7 +266,7 @@ void func_L39_0062A9B8(HeroMp *g, f32 a) {
                     dec = b;
                 }
                 if ((dec ^ 0x10) != 0) {
-                    g->fFB4 = g->f1A4;
+                    g->ground_speed = g->flat_speed;
                 }
             }
         }

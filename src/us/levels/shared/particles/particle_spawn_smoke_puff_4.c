@@ -1,31 +1,38 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 #include "vu0.h"
 
-/* NTSC-U counterpart of `particle_update_warm_spark` (src/levels/shared/L01_00462978.c): the fade-out takes 6 frames (PAL 5) */
+/*
+ * NTSC-U version of `particle_update_warm_spark` in
+ * src/levels/shared/particles/particle_types_init.c: the fade-out takes 6 frames (PAL 5).
+ */
 /* localdecomp:start func_L01_00460D98 */
 extern u8 *particle_animated_puff_textures_us[];
-void particle_animated_puff_update_us(u8 *p) {
-    extern s32 func_003883C8(u8 *);
-    extern void func_003C7CE0(u8 *);
-    extern u32 func_003894A0(u32, u32, f32);
-    u8 *v = p + 0x20;
+/* Update for particle type 8: moves and grows it, blends its color, fades it over the last 6
+   frames and steps through 10 texture frames. */
+void particle_animated_puff_update_us(Particle *particle) {
+    extern s32 timer_tick_short_us(s16 *);
+    extern void particle_free_us(Particle *);
+    extern u32 colour_lerp_us(u32, u32, f32);
+    AnimatedPuffData *data = &particle->data.animated_puff;
     u32 color;
     s32 life;
-    vec_add_ab(p + 0x10, p + 0x10, v);
-    if (func_003883C8(p + 0xA)) {
-        func_003C7CE0(p);
+    vec_add_ab(&particle->position, &particle->position, &data->velocity);
+    if (timer_tick_short_us(&particle->timer)) {
+        particle_free_us(particle);
     } else {
-        *(f32 *)(p + 0xC) += *(f32 *)(v + 0x1C);
-        color = func_003894A0(*(u32 *)(v + 0x14), *(u32 *)(v + 0x10),
-                             (f32)*(s16 *)(p + 0xA) / (f32)*(s32 *)(v + 0x18));
-        *(u32 *)(p + 4) = color;
-        life = *(s16 *)(p + 0xA);
+        particle->size += data->size_step;
+        color = colour_lerp_us(data->end_color, data->start_color,
+                             (f32)particle->timer / (f32)data->total_life);
+        particle->color = color;
+        life = particle->timer;
         if (life < 6) {
-            *(u32 *)(p + 4) = (color & 0xFFFFFF) | ((life * (s32)(color >> 24) / 6) << 24);
+            particle->color = (color & 0xFFFFFF) | ((life * (s32)(color >> 24) / 6) << 24);
         }
-        p[2] = particle_animated_puff_textures_us[0][(*(s32 *)(v + 0x18) - *(s16 *)(p + 0xA)) * 10 / *(s32 *)(v + 0x18)];
+        particle->texture = particle_animated_puff_textures_us[0][(data->total_life - particle->timer) * 10 / data->total_life];
     }
 }
 /* localdecomp:end func_L01_00460D98 */

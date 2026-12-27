@@ -2,15 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_I_SET_ALARM_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_I_SET_ALARM_H
 
-#undef timer_system_state_125878
-#define timer_system_state_125878 D_0013F288_125878
-#undef timer_counter_pool
-#define timer_counter_pool D_157AC0
 #undef alarm_entry_free_list
 #define alarm_entry_free_list D_159EC0
 #undef alarm_entry_free_list_00125E48
 #define alarm_entry_free_list_00125E48 D_159EC0_00125E48
-#undef i_set_counter_handler_00125B68
-#define i_set_counter_handler_00125B68 func_00125A70_00125B68
 
 #endif

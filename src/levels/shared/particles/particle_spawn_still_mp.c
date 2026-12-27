@@ -1,26 +1,25 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_005CDCF0 */
-typedef int s128 __attribute__((mode(TI)));
 
 extern u8 *particle_texture_table[];
-extern void *part_alloc(s32);
+extern Particle *part_alloc(s32);
 
 /* Spawns a type 59 particle. In follow mode 1 with a target moby it keeps its offset from the
    target, so it can move with it. Returns the particle, or 0 if none is free. */
-u8 *particle_spawn_still_mp(s128 *position, s32 color, u8 roll, s32 texture_index, s32 normal_blend, s32 life, s32 follow_mode, u8 *target, f32 size) {
-    u8 *particle;
-    u8 *data;
+Particle *particle_spawn_still_mp(vu0_v4 *position, s32 color, u8 roll, s32 texture_index, s32 normal_blend, s32 life, s32 follow_mode, u8 *target, f32 size) {
+    Particle *particle;
+    StillData *data;
 
     particle = part_alloc(59);
     if (particle != 0) {
-        data = particle + 0x20;
-        *(s32 *)(data + 0x10) = follow_mode;
-        *(u8 **)(data + 0x14) = target;
+        data = &particle->data.still;
+        data->mode = follow_mode;
+        data->anchor = target;
         if (follow_mode == 1 && target != 0) {
             __asm__ __volatile__(
                 "lqc2 $vf2, 0x10(%1)\n"
@@ -29,15 +28,15 @@ u8 *particle_spawn_still_mp(s128 *position, s32 color, u8 roll, s32 texture_inde
                 "sqc2 $vf1, 0x20(%0)\n"
                 : : "r"(particle), "r"(target), "r"(position) : "memory");
         }
-        *(s128 *)(particle + 0x10) = *position;
-        *(s32 *)(particle + 4) = color;
-        particle[9] = 0x21;
-        particle[3] = normal_blend ? 0x44 : 0x48;
-        particle[8] = roll;
-        particle[1] = 0;
-        *(f32 *)(particle + 0xC) = size * 210000.0f;
-        particle[2] = *particle_texture_table[texture_index];
-        *(s16 *)(particle + 0xA) = life;
+        particle->position = *position;
+        particle->color = color;
+        particle->draw_range = 0x21;
+        particle->blend = normal_blend ? 0x44 : 0x48;
+        particle->spin = roll;
+        particle->shape = 0;
+        particle->size = size * 210000.0f;
+        particle->texture = *particle_texture_table[texture_index];
+        particle->timer = life;
     }
     return particle;
 }

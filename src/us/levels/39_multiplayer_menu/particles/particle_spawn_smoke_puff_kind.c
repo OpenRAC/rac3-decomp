@@ -1,0 +1,70 @@
+#include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
+#include "vu0.h"
+
+/* localdecomp:start func_L39_005CDF48 */
+typedef struct {
+    vu0_q velocity;          /* 0x20 */
+    f32 unk_10;                       /* 0x30 */
+    s16 unk_14;                       /* 0x34 */
+    s16 unk_16;                       /* 0x36 */
+    u8 kind;                        /* 0x38 */
+    u8 pad19[3];
+    void *unk_1C;                     /* 0x3C */
+} Puff;
+typedef struct {
+    u8 type;                       /* 0x00 */
+    s8 flags;                      /* 0x01 */
+    u8 texture;                    /* 0x02 */
+    u8 render;                     /* 0x03 */
+    u32 rgba;                      /* 0x04 */
+    u8 spin;                       /* 0x08 */
+    u8 render2;                    /* 0x09 */
+    s16 life;                      /* 0x0A */
+    f32 size;                      /* 0x0C */
+    vu0_q position;          /* 0x10 */
+    Puff puff;              /* 0x20 */
+} Particle_5CDF48;
+
+extern u8 *D_L39_00296A60 __attribute__((section(".data")));
+extern u8 *part_alloc_us(s32);
+extern u32 colour_from_floats(f32, f32, f32, f32);
+extern f32 rand_range_mp_us(f32, f32);
+extern s32 mp_rand_us(void);
+
+/* Allocates a smoke-puff particle (probably alloc_part_slot) at a position and velocity with a
+ * translucent grey colour, random spin and texture, and size and life set by the kind; returns it
+ * or 0. */
+Particle_5CDF48 *particle_spawn_smoke_puff_kind_us(vu0_q *pos, vu0_q *vel, u8 kind, void *extra) {
+    Particle_5CDF48 *p = (Particle_5CDF48 *)part_alloc_us(0x52);
+    Puff *puff;
+    f32 r;
+
+    if (p != 0) {
+        p->position = *pos;
+        puff = &p->puff;
+        p->puff.velocity = *vel;
+        p->rgba = colour_from_floats(0.7f, 0.7f, 0.7f, 0.08f);
+        p->flags = 0;
+        p->render2 = 0x44;
+        p->render = 0x44;
+        r = rand_range_mp_us(0.0f, 1.0f);
+        puff->unk_10 = r;
+        p->spin = (s32)(r * 256.0f);
+        p->texture = D_L39_00296A60[mp_rand_us() & 7];
+        puff->kind = kind;
+        puff->unk_14 = 0;
+        puff->unk_16 = 0;
+        if (kind < 5) {
+            p->size = rand_range_mp_us(7000.0f, 10000.0f);
+            p->life = 0x12 - mp_rand_us() % 15;
+        } else {
+            p->life = 0x12;
+            p->size = 10000.0f;
+        }
+        puff->unk_1C = extra;
+    }
+    return p;
+}
+/* localdecomp:end func_L39_005CDF48 */

@@ -1,8 +1,8 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L30_003B3358 (src/levels/shared/L30_003B3358.c) */
 #include "vu0.h"
 
 /* localdecomp:start func_L30_003B1680 */
@@ -48,19 +48,19 @@ extern u8 *D_L30_0021F098[];
 extern u8 *crawler_particle_texture_table_us[];
 extern u8 *D_L30_0021F204[];
 extern u8 *D_L30_0021F208[];
-extern void func_0037E2F0(void *, f32, f32);
+extern void rand_direction_us(void *, f32, f32);
 extern u8 *particle_spawn_fading_sprite(void *, s32, s32, f32, f32, s32);
 
 /* Spawns a burst of effect particles at a position: a loop of random-direction particles with
  * downward y, then several fixed particles of different sizes at the point, some tinted from a
  * colour table. */
-void vidcomic_explosion_flash(u8 *a0) {
+void vidcomic_explosion_flash_us(u8 *a0) {
     vu0_v4 v;
     s32 i;
     u8 *r;
 
     for (i = 0; i < D_001DECD4_sda; i++) {
-        func_0037E2F0(&v, D_001DECE0_sda, D_001DECE0_sda * 0.5f);
+        rand_direction_us(&v, D_001DECE0_sda, D_001DECE0_sda * 0.5f);
         v.y = -fabs_asm(v.y);
         vec_add_ba(&v, &v, a0);
         r = particle_spawn_fading_sprite(&v, D_001DECD8_sda, D_001DECDC_sda, D_001DECE4_sda, D_001DECE4_sda * 0.4f, D_001DECB8_sda);

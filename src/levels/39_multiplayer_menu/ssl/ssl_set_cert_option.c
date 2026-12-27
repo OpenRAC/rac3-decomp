@@ -7,8 +7,10 @@ extern s32 ssl_cert_option_one[];
 __asm__(".extern D_L39_004433B8, 8");
 __asm__(".extern D_L39_004433BC, 8");
 
-/* ssl_set_cert_option: Set certificate dispatch option zero or one to value. Return zero for an
- * unsupported index or 1 otherwise. */
+/*
+ * Set certificate dispatch option zero or one to value. Return zero for an unsupported index or 1
+ * otherwise.
+ */
 s32 ssl_set_cert_option(s32 index, s32 value) {
     s32 ret = 1;
 
@@ -139,8 +141,10 @@ __asm__(".extern D_L39_00443490, 8");
 __asm__(".extern D_L39_00443494, 16");
 __asm__(".extern D_L39_00443498, 8");
 
-/* ssl_set_cert_method: Install method in the certificate dispatch slot selected by index. Return
- * 1 for a known slot or zero. */
+/*
+ * Install method in the certificate dispatch slot selected by index. Return 1 for a known slot or
+ * zero.
+ */
 s32 ssl_set_cert_method(s32 index, s32 method) {
     s32 ret = 1;
 

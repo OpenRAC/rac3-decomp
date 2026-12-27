@@ -4,14 +4,24 @@
 
 #define game_mode_requested D_L27_001D6690
 #define level_custom_gravity D_L27_001D673C
+#define gravity_cylinder_mode D_L27_001D6740
+#define hero_jump_height_override D_L27_001DBC70
+#define hero_jump_height_max_override D_L27_001DBC74
+#define hero_jump_gravity_override D_L27_001DBC78
+#define hero_state86_jump_height D_L27_001DBCA8
+#define hero_state86_jump_gravity D_L27_001DBCAC
 #define hero_walk_tunables D_L27_001DBD84
+#define hero_walk_start_keyframes D_L27_001DBDB0
 #define hero_walk_start_keyframe_second D_L27_001DBDB4
+#define hero_jump_sequence_by_frame D_L27_001DBDB8
 #define aim_cone_search_angle D_L27_001DD7D0
 #define aim_cone_search_range D_L27_001DD7D4
 #define frame_counter D_L27_001DE8C0
 #define hero_death_fall_height D_L27_001DE9B0
 #define moby_array D_L27_001DED1C
 #define cuboid_table D_L27_001DEE00
+#define water_tiles D_L27_001DFD90
+#define water_tile_count D_L27_001DFD98
 #define popup_queue D_L27_001E8180
 #define coll_hit_result D_L27_001E83C0
 #define coll_hit_moby D_L27_001E83D8
@@ -21,5 +31,7 @@
 #define popup_unlock_list D_L27_002EE718
 #define popup_unlock_list_any D_L27_002EEBA8
 #define popup_unlock_list_forced D_L27_002EEF98
+#define hero_attack_rows D_L27_002F8A50
+#define hero_anim_blend_curves D_L27_002F8BE0
 
 #endif

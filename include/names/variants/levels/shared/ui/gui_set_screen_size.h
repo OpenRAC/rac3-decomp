@@ -10,6 +10,12 @@
 #define gui_alloc_size_l01_00516460 D_L01_001DC108_00516460
 #undef gui_manager_l01_00516640
 #define gui_manager_l01_00516640 D_L01_001E15E0_00516640
+#undef gui_page_find_element_l01
+#define gui_page_find_element_l01 func_L01_00515340
+#undef gui_manager_init_l01
+#define gui_manager_init_l01 func_L01_00515BD0
+#undef gui_manager_current_page_l01
+#define gui_manager_current_page_l01 func_L01_00515E00
 #undef gui_l01_handlers_find_s32x2_00516B90
 #define gui_l01_handlers_find_s32x2_00516B90 func_L01_00519890_00516B90
 #undef gui_l01_handlers_find_alignment

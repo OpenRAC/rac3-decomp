@@ -3,12 +3,6 @@
 #include "names/variants/frontbin/movie/movie_play.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 movie_play(s32, s32, s32 (*)(s32, s32), s32, s32);
 /* --- end of declarations from other files --- */
 
@@ -34,10 +28,6 @@ extern s32 movie_playback_loop();
 extern void movie_player_shutdown();
 extern void movie_player_init();
 /* localdecomp:start func_003AF890 */
-extern s32 movie_frame_data;
-extern s32 movie_frame_tags;
-extern s32 movie_vi_dma_tags;
-extern s32 movie_mpeg_work;
 /* Plays a movie from start to end: allocates every buffer through `alloc` (size, alignment),
    sets up the player, runs the playback loop and shuts the player down. Returns nonzero if the
    movie was skipped. */

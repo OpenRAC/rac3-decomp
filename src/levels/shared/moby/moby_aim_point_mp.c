@@ -1,32 +1,29 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "vu0.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005BE850);
 
 /* localdecomp:start func_L39_005BE878 */
-typedef struct {
-    u8 pad0[0x10];
-    f32 f10;
-} MobyAimDamageRecord;
-typedef int Q_005BE878 __attribute__((mode(TI)));
 
-extern MobyAimDamageRecord *moby_damage_record(void *);
+extern struct Moby *moby_damage_record(void *);
 extern void vec_set_length(void *, void *, f32);
 
 /* Writes a moby's aim point: its position raised along its up axis by the height in its damage
    record, or the plain position when it has no record. */
-void moby_aim_point_mp(u8 *moby, u8 *out_point, MobyAimDamageRecord *damage_record) {
+void moby_aim_point_mp(struct Moby *moby, u8 *out_point, struct Moby *damage_record) {
     if (damage_record == 0) {
         damage_record = moby_damage_record(moby);
         if (damage_record == 0) {
-            *(Q_005BE878 *)out_point = *(Q_005BE878 *)(moby + 0x10);
+            *(vu0_q *)out_point = *(vu0_q *)&moby->position;
             return;
         }
     }
-    vec_set_length(out_point, moby + 0xE0, damage_record->f10);
+    vec_set_length(out_point, &moby->matrix[2], damage_record->position.x);
     __asm__ __volatile__(
         "lqc2 $vf2, 0x10(%0)\n"
         "lqc2 $vf1, 0x0(%1)\n"
@@ -41,7 +38,7 @@ LINKER_REMNANT("asm/levels", func_L39_005BE8E8);
 /* localdecomp:start func_L39_005BE900 */
 extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
-extern u8 *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern s32 func_L39_00591760(s32, f32, void *, f32 *);
 
 /* Tests a sphere against the camera of each local hero and returns the best result: -1 when no
@@ -51,15 +48,15 @@ s32 sphere_in_view_mp(s32 point, f32 *out, f32 radius) {
     f32 nearest;
     s32 result;
     s32 i;
-    u8 *ratchet;
+    struct MpHero *ratchet;
     s32 visibility;
 
     result = -1;
     nearest = 1024.0f;
     for (i = 0; i < *mp_local_player_count; i++) {
         ratchet = hero_local_get(i);
-        if (ratchet != 0 && *(u8 **)(ratchet + 0x2530) != 0) {
-            visibility = func_L39_00591760(point, radius, *(u8 **)(ratchet + 0x2530) + 0x3B0, &distance);
+        if (ratchet != 0 && ratchet->own_camera != 0) {
+            visibility = func_L39_00591760(point, radius, (u8 *)ratchet->own_camera + 0x3B0, &distance);
             if (visibility != -1) {
                 if (visibility > result) {
                     result = visibility;

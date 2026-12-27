@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOBY_SCENE_MOBY_ADD_ENGINE_GLOW_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOBY_SCENE_MOBY_ADD_ENGINE_GLOW_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef engine_glow_sprite_position
 #define engine_glow_sprite_position D_001DA2A0_003BD938
 #undef engine_glow_sprite_color

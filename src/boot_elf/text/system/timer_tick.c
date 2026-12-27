@@ -1,15 +1,8 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/system/timer_tick.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void fill_words(void *, s32, s32);
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern s32 timer_tick_short(void *);
 void copy_qwords(void *, void *, s32);
 extern s32 timer_tick(void *);

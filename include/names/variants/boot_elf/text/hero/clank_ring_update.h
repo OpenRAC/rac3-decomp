@@ -8,8 +8,6 @@
 #define hero_pad D_001D52FC_00395370
 #undef quick_select_start_slot_left
 #define quick_select_start_slot_left D_001D5D00_00395370
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef frame_counter_total
 #define frame_counter_total D_001D9BC8_00395370
 #undef ring_slot_count

@@ -1,14 +1,13 @@
 #include "common.h"
 #include "names/levels/data_02.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L02_003E2E38 */
 #include "vu0.h"
 
 
-typedef int Q_003E2E38 __attribute__((mode(TI)));
 
 extern s32 level_custom_gravity;
 extern void vec_random_direction_length(void *, f32, f32);
@@ -21,7 +20,7 @@ extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f
 
 /* Sprays count particles from a point on the moby (or a world point), scattered by spread, with
    the moby's frame applied to the velocity and a downward pull; color_set picks the color range. */
-void moby_particle_spray(u8 *moby, u8 *point, f32 spread, u8 *velocity, s32 count, u8 color_set, s32 world_point, f32 velocity_spread, f32 size, f32 fall, f32 life_scale) {
+void moby_particle_spray(struct Moby *moby, u8 *point, f32 spread, u8 *velocity, s32 count, u8 color_set, s32 world_point, f32 velocity_spread, f32 size, f32 fall, f32 life_scale) {
     vu0_v4 spawn_pos;
     vu0_v4 particle_vel;
     vu0_v4 accel;
@@ -41,11 +40,11 @@ void moby_particle_spray(u8 *moby, u8 *point, f32 spread, u8 *velocity, s32 coun
             vec_add_ab(&spawn_pos, &spawn_pos, point);
             moby_scaled_point_world(moby, &spawn_pos, spawn_pos.x, spawn_pos.y, spawn_pos.z);
         } else {
-            *(Q_003E2E38 *)&spawn_pos = *(Q_003E2E38 *)point;
+            *(vu0_q *)&spawn_pos = *(vu0_q *)point;
         }
         vec_random_direction_length(&particle_vel, 0.0f, velocity_spread);
         vec_add_ab(&particle_vel, &particle_vel, velocity);
-        vec_rotate_by_matrix(&particle_vel, &particle_vel, moby + 0xC0);
+        vec_rotate_by_matrix(&particle_vel, &particle_vel, moby->matrix);
         life = life_scale * rand_range(0.5f, 1.5f);
         fade_frames = (s32)((life * 10.0f * 5.0f + 2.0f) / 6.0f);
         hold_frames = (s32)((life * 40.0f * 5.0f + 2.0f) / 6.0f);

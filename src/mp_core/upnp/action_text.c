@@ -27,8 +27,7 @@ extern void upnp_action_begin(const char *, const char **, XmlParser *);
 extern void upnp_action_end(const char *, XmlParser *);
 
 /* localdecomp:start upnp_action_text */
-/* upnp_action_text: Append the open element name and length bytes of text to the parser's SOAP
- * field list. */
+/* Append the open element name and length bytes of text to the parser's SOAP field list. */
 void upnp_action_text(const char *text, u32 length, XmlParser *parser) {
     SoapFields *fields = parser->buffer;
     char *name;
@@ -47,9 +46,11 @@ void upnp_action_text(const char *text, u32 length, XmlParser *parser) {
 /* localdecomp:end upnp_action_text */
 
 /* localdecomp:start upnp_parser_create */
-/* upnp_parser_create: Create an XML parser with a budget of capacity bytes. Choose the output
- * and callbacks by mode. All modes share failure cleanup. Return zero with the parser in out or
- * an argument, mode or allocation error. */
+/*
+ * Create an XML parser with a budget of capacity bytes. Choose the output and callbacks by mode.
+ * All modes share failure cleanup. Return zero with the parser in out or an argument, mode or
+ * allocation error.
+ */
 s32 upnp_parser_create(XmlParser **out, s32 mode, u32 capacity) {
     XmlParser *parser = 0;
     s32 status = 0;
@@ -135,8 +136,7 @@ extern s32 xml_destroy_session(XmlSession *);
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start upnp_parser_destroy */
-/* upnp_parser_destroy: Release the result buffer, XML session and parser at handle. Return zero
- * or 5 for null. */
+/* Release the result buffer, XML session and parser at handle. Return zero or 5 for null. */
 s32 upnp_parser_destroy(XmlParser *handle) {
     XmlParser *parser = 0;
 
@@ -158,8 +158,10 @@ s32 upnp_parser_destroy(XmlParser *handle) {
 extern s32 xml_feed(XmlSession *, const char *, u32, s32);
 
 /* localdecomp:start upnp_parser_feed */
-/* upnp_parser_feed: Send length bytes of data to parser and walk the tree on finalChunk. Return
- * zero on success, 1 on parse failure or 5 for null. */
+/*
+ * Send length bytes of data to parser and walk the tree on finalChunk. Return zero on success, 1
+ * on parse failure or 5 for null.
+ */
 s32 upnp_parser_feed(XmlParser *parser, const char *data, u32 length, s32 finalChunk) {
     if (!parser) {
         return 5;
@@ -171,7 +173,7 @@ s32 upnp_parser_feed(XmlParser *parser, const char *data, u32 length, s32 finalC
 extern u32 xml_is_complete(XmlSession *);
 
 /* localdecomp:start upnp_parser_done */
-/* upnp_parser_done: Store the completion flag of context in out. Return zero or 5 for null. */
+/* Store the completion flag of context in out. Return zero or 5 for null. */
 s32 upnp_parser_done(XmlParser *context, s32 *out) {
     if (!context) {
         return 5;
@@ -186,8 +188,7 @@ s32 upnp_parser_done(XmlParser *context, s32 *out) {
 TEXT_PADDING(2);
 
 /* localdecomp:start upnp_parser_result */
-/* upnp_parser_result: Expose the result buffer owned by record through out. Return zero or 5
- * for no parser. */
+/* Expose the result buffer owned by record through out. Return zero or 5 for no parser. */
 s32 upnp_parser_result(XmlParser *record, void *out) {
     if (!record) {
         return 5;

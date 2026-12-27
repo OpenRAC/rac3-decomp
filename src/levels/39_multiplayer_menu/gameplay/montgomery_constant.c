@@ -2,7 +2,11 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00512EC0 */
-typedef struct { s32 unk0; s32 unk4; unsigned long *words; } MontgomeryModulusView;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ unsigned long *words;
+} MontgomeryModulusView;
 extern unsigned long func_001306F8(unsigned long, unsigned long);
 /* Computes the one-word Montgomery constant of an odd modulus (the negated inverse of its lowest
    word modulo 2^64), one bit at a time. An even modulus gives 0x107. Parameters: modulus the

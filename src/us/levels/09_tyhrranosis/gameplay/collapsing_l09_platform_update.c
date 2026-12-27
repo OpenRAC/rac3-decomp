@@ -1,8 +1,12 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
+#include "pvars/tyhrranosis.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L09_003E8DF8 (src/levels/09_tyhrranosis/L09_003E8DF8.c) */
 /* localdecomp:start func_L09_003E7100 */
 #include "vu0.h"
 
@@ -11,32 +15,36 @@ extern void collapsing_platform_take_damage(u8 *);
 extern void collapsing_platform_trigger_us(void *, s32);
 extern void moby_set_state(s32, s32, s32);
 extern s32 moby_state_entered(void *);
-extern s32 func_00388398(void *);
+extern s32 timer_tick_us(void *);
 extern void vec_random_direction_length(void *, f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_003BD360(void *);
+extern f32 rand_range_signed_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern void moby_remove_us(void *);
 
-void collapsing_l09_platform_update(u8 *a0) {
-    u8 *st;
+
+/* Update for a collapsing platform. After a delay it sets off up to four neighbouring pieces
+   (each with 8 frames less delay), shakes for 90 frames, then drops while tilting and is removed
+   after 200 frames. A linked moby is carried along. */
+void collapsing_l09_platform_update_us(struct Moby *a0) {
+    struct CollapsingPlatformVars *st;
     vu0_v4 tmp;
     u8 *m;
 
-    st = *(u8 **)(a0 + 0x68);
+    st = a0->pvar;
     collapsing_platform_take_damage(a0);
-    switch (a0[0x20]) {
+    switch (a0->state) {
     case 0:
-        *(s16 *)(a0 + 0x32) = 200;
-        a0[0x30] = 200;
-        *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
-        *(s32 *)(st + 0x70) = 0x96;
+        a0->draw_dist = 200;
+        a0->update_dist = 200;
+        a0->collision = a0->pclass->collision;
+        st->delay = 0x96;
         moby_set_state((s32)a0, 1, -1);
         break;
     case 2:
         if (moby_state_entered(a0)) {
-            *(s32 *)(st + 0x68) = *(s32 *)(st + 0x70);
+            st->timer = st->delay;
         }
-        if (func_00388398(st + 0x68)) {
+        if (timer_tick_us(&st->timer)) {
             moby_set_state((s32)a0, 3, -1);
         }
         break;
@@ -44,70 +52,70 @@ void collapsing_l09_platform_update(u8 *a0) {
         if (moby_state_entered(a0)) {
             s32 i;
             for (i = 0; i < 4; i++) {
-                s32 h = *(s32 *)(st + 0x40 + i * 4);
+                s32 h = ((s32 *)st->unk_40)[i];
                 if (h != -1) {
-                    collapsing_platform_trigger_us(moby_array_base_tyhrranosis_us + (h << 8), *(s32 *)(st + 0x70) - 10);
+                    collapsing_platform_trigger_us(moby_array_base_tyhrranosis_us + (h << 8), st->delay - 10);
                 }
             }
-            if (*(s32 *)(st + 0x60) != -1) {
-                u8 *e = moby_array_base_tyhrranosis_us + (*(s32 *)(st + 0x60) << 8);
-                u8 *e2 = moby_array_base_tyhrranosis_us + (**(s32 **)(e + 0x68) << 8);
-                *(s32 *)(*(u8 **)(e2 + 0x68) + 0xDC) = 8;
+            if (st->unk_60 != -1) {
+                struct Moby *e = (struct Moby *)(moby_array_base_tyhrranosis_us + (st->unk_60 << 8));
+                struct Moby *e2 = (struct Moby *)(moby_array_base_tyhrranosis_us + (**(s32 **)&e->pvar << 8));
+                *(s32 *)&((struct SoundSlot *)e2->pvar)->owner = 8;
             }
-            *(s32 *)(st + 0x68) = 0x5A;
+            st->timer = 0x5A;
         }
-        if (func_00388398(st + 0x68)) {
+        if (timer_tick_us(&st->timer)) {
             moby_set_state((s32)a0, 4, -1);
             break;
         }
-        if (*(s16 *)(st + 0x66) != 0) {
-            *(vu0_q *)(st + 0x50) = *(vu0_q *)(a0 + 0x10);
+        if (st->unk_66 != 0) {
+            st->position = a0->position;
             vec_random_direction_length(&tmp, 0.0f, 0.1f);
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &tmp);
-            if (*(s32 *)(st + 0x60) != -1) {
-                m = moby_array_base_tyhrranosis_us + (*(s32 *)(st + 0x60) << 8);
+            vec_add_ab(&a0->position, &a0->position, &tmp);
+            if (st->unk_60 != -1) {
+                m = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
                 vec_add_ba(m + 0x10, m + 0x10, &tmp);
             }
-            *(s16 *)(st + 0x66) = 0;
+            st->unk_66 = 0;
         } else {
-            vec_sub_ab(&tmp, st + 0x50, a0 + 0x10);
-            *(vu0_q *)(a0 + 0x10) = *(vu0_q *)(st + 0x50);
-            if (*(s32 *)(st + 0x60) != -1) {
-                m = moby_array_base_tyhrranosis_us + (*(s32 *)(st + 0x60) << 8);
+            vec_sub_ab(&tmp, &st->position, &a0->position);
+            a0->position = st->position;
+            if (st->unk_60 != -1) {
+                m = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
                 vec_add_ba(m + 0x10, m + 0x10, &tmp);
             }
-            *(s16 *)(st + 0x66) = 1;
+            st->unk_66 = 1;
         }
         break;
     case 4:
         if (moby_state_entered(a0)) {
-            vec_sub_ab(&tmp, st + 0x50, a0 + 0x10);
-            *(vu0_q *)(a0 + 0x10) = *(vu0_q *)(st + 0x50);
-            if (*(s32 *)(st + 0x60) != -1) {
-                u8 *o = moby_array_base_tyhrranosis_us + (*(s32 *)(st + 0x60) << 8);
+            vec_sub_ab(&tmp, &st->position, &a0->position);
+            a0->position = st->position;
+            if (st->unk_60 != -1) {
+                u8 *o = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
                 vec_add_ba(o + 0x10, o + 0x10, &tmp);
             }
-            *(s16 *)(st + 0x66) = 1;
-            *(f32 *)(st + 0x74) = rand_range_signed(0.1f, 0.5f) * 0.017453292f;
-            *(f32 *)(st + 0x78) = rand_range_signed(0.1f, 0.5f) * 0.017453292f;
-            *(s32 *)(st + 0x68) = 240;
+            st->unk_66 = 1;
+            st->angle = rand_range_signed_us(0.1f, 0.5f) * 0.017453292f;
+            st->angle2 = rand_range_signed_us(0.1f, 0.5f) * 0.017453292f;
+            st->timer = 240;
         }
         {
             f32 lim = -0.16333334147930145f;
-            *(f32 *)(st + 0x6C) = *(f32 *)(st + 0x6C) + -0.0027222223579883575f;
-            if (lim < *(f32 *)(st + 0x6C)) {
-                *(f32 *)(st + 0x6C) = lim;
+            st->fall_speed = st->fall_speed + -0.0027222223579883575f;
+            if (lim < st->fall_speed) {
+                st->fall_speed = lim;
             }
         }
-        *(f32 *)(a0 + 0x18) = *(f32 *)(a0 + 0x18) + *(f32 *)(st + 0x6C);
-        *(f32 *)(a0 + 0xF0) = func_00389380(*(f32 *)(a0 + 0xF0), *(f32 *)(st + 0x74));
-        *(f32 *)(a0 + 0xF4) = func_00389380(*(f32 *)(a0 + 0xF4), *(f32 *)(st + 0x78));
-        if (*(s32 *)(st + 0x60) != -1) {
-            u8 *o = moby_array_base_tyhrranosis_us + (*(s32 *)(st + 0x60) << 8);
-            *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + *(f32 *)(st + 0x6C);
+        a0->position.z = a0->position.z + st->fall_speed;
+        a0->rotation.x = angle_add_us(a0->rotation.x, st->angle);
+        a0->rotation.y = angle_add_us(a0->rotation.y, st->angle2);
+        if (st->unk_60 != -1) {
+            u8 *o = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
+            ((CollapsingL09PlatformUpdateData *)o)->unk_18 = ((CollapsingL09PlatformUpdateData *)o)->unk_18 + st->fall_speed;
         }
-        if (func_00388398(st + 0x68)) {
-            func_003BD360(a0);
+        if (timer_tick_us(&st->timer)) {
+            moby_remove_us(a0);
         }
         break;
     }

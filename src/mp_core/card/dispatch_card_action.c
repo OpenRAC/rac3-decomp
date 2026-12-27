@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_clear_card_action(void);
 /* --- end of declarations from other files --- */
 
@@ -19,8 +16,10 @@ extern void mp_run_card_rescan(void);
 extern void mp_leave_card_mode(void);
 extern s32 mp_pop_mode(s32, s32);
 
-/* mp_dispatch_card_action: Run one step of the action chosen on entry to mode 18. Actions 7 and
-   8 draw their own prompts. An idle or unknown action pops the mode. */
+/*
+ * Run one step of the action chosen on entry to mode 18. Actions 7 and 8 draw their own prompts.
+ * An idle or unknown action pops the mode.
+ */
 void mp_dispatch_card_action(void)
 {
     switch (mp_card_mode_action) {
@@ -58,9 +57,7 @@ void mp_dispatch_card_action(void)
 
 /* localdecomp:start mp_clear_card_action */
 __asm__(".extern mp_card_mode_action, 4");
-extern s32 mp_card_mode_action;
-/* mp_clear_card_action: Reset the card action to zero so the dispatcher leaves the mode on its
-   next update. */
+/* Reset the card action to zero so the dispatcher leaves the mode on its next update. */
 void mp_clear_card_action(void) {
     mp_card_mode_action = 0;
 }

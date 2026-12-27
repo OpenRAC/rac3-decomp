@@ -12,8 +12,6 @@
 #define front_end_active_003B7FD8 D_001D5BDC_003B7FD8
 #undef front_end_active_003B8430
 #define front_end_active_003B8430 D_001D5BDC_003B8430
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef save_card_is_load_003B7FD8
 #define save_card_is_load_003B7FD8 D_001D9FA0_003B7FD8
 #undef save_card_is_load_003B8430

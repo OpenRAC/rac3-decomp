@@ -1,18 +1,23 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
 
-/* NTSC-U counterpart of func_L39_00646B98 (src/levels/shared/L39_00646980.c): the easing rates scaled for 60 Hz */
+/*
+ * NTSC-U version of `hero_eye_update_mp` in src/levels/shared/hero/hero_eye_height_set_mp.c: the
+ * easing rates scaled for 60 Hz.
+ */
 /* localdecomp:start func_L39_00644368 */
 #include "vu0.h"
 
 extern u8 hero_value_decode_table_us[];
 
 extern void hero_set_up_component_mp(void *, void *, void *, f32);
-extern f32 hero_up_component_mp(u8 *, f32 *);
-extern f32 func_003887C8(void *, void *);
-extern void func_003BEC60(void *, f32, f32, f32, f32, void *);
-extern void func_00388830(void *, s32, f32);
+extern f32 hero_up_component_mp(struct MpHero *, f32 *);
+extern f32 vec_distance_us(void *, void *);
+extern void approach_eased_us(void *, f32, f32, f32, f32, void *);
+extern void vec_set_length_us(void *, s32, f32);
 
 typedef union Buf_00644368 {
     u8 b[8];
@@ -51,9 +56,9 @@ static __inline__ s32 DecEq_00644368(u8 *q, s32 v) {
 }
 
 /* eases the speed at 0x132C (rate at 0x1330) towards t, then the point at 0x1180 = direction * speed + 0xA0 */
-static __inline__ void Move_00644368(u8 *o, f32 t) {
-    func_003BEC60(o + 0x132C, t, 0.00888888911f, 0.00888888911f, 1.06666672f, o + 0x1330);
-    func_00388830(o + 0x1180, *(s32 *)(o + 0x1288) + 0x20, *(f32 *)(o + 0x132C));
+static __inline__ void Move_00644368(struct MpHero *o, f32 t) {
+    approach_eased_us(&o->look_eye_height, t, 0.00888888911f, 0.00888888911f, 1.06666672f, o->unk_1330);
+    vec_set_length_us(&o->look_eye, o->unk_1288 + 0x20, o->look_eye_height);
     __asm__ __volatile__(
         "lqc2 $vf1, 0x1180(%0)\n"
         "lqc2 $vf2, 0xA0(%0)\n"
@@ -62,51 +67,56 @@ static __inline__ void Move_00644368(u8 *o, f32 t) {
         : : "r"(o) : "memory");
 }
 
-void hero_eye_update_mp_us(u8 *o) {
+/*
+ * Eases the hero's eye height towards the value for the camera mode and state and puts the eye
+ * point that far up from the hero. In lock-strafe jumps it can also take away vertical speed, and
+ * it keeps the eye above the water in some states.
+ */
+void hero_eye_update_mp_us(struct MpHero *o) {
     f32 t;
     f32 d;
 
-    if (*(f32 *)(o + 0x132C) == 0.0f) {
-        *(f32 *)(o + 0x132C) = 1.15f;
+    if (o->look_eye_height == 0.0f) {
+        o->look_eye_height = 1.15f;
     }
-    if (*(s32 *)(o + 0x1310) == 1) {
+    if (o->look_cam_mode == 1) {
         t = 2.0f;
     } else {
-        if (((DecEq_00644368(o + 0x19E4, 4) || DecEq_00644368(o + 0x19E4, 0x15)) && *(s32 *)(o + 0x1310) == 2) ||
-            o[0x24FD] != 0) {
+        if (((DecEq_00644368(&o->state, 4) || DecEq_00644368(&o->state, 0x15)) && o->look_cam_mode == 2) ||
+            o->unk_24FD != 0) {
             t = 0.6f;
         } else {
             t = 1.15f;
         }
-        if (DecEq_00644368(o + 0x19E6, 3)) {
+        if (DecEq_00644368(o->state_type, 3)) {
             t = 1.75f;
         }
     }
-    *(vu0_q *)(o + 0x1170) = *(vu0_q *)(o + 0x140);
-    if (*(s32 *)(o + 0x1310) == 1) {
-        if (!DecEq_00644368(o + 0x19E6, 4)) {
-            *(s32 *)(o + 0x1334) = 0;
-        } else if (!DecEq_00644368(o + 0x19E4, 0x83)) {
-            if (*(f32 *)(o + 0x2AC) < 3.0f && *(s32 *)(o + 0x1334) == 0) {
-                hero_set_up_component_mp(o, o + 0x1170, o + 0x140, 0.0f);
-                *(f32 *)(o + 0x132C) -= hero_up_component_mp(o, (f32 *)(o + 0x140));
-                d = func_003887C8(o + 0x260, o + 0xA0);
+    o->outside_push2 = o->outside_push;
+    if (o->look_cam_mode == 1) {
+        if (!DecEq_00644368(o->state_type, 4)) {
+            o->unk_1334 = 0;
+        } else if (!DecEq_00644368(&o->state, 0x83)) {
+            if (o->ground_distance < 3.0f && o->unk_1334 == 0) {
+                hero_set_up_component_mp(o, &o->outside_push2, &o->outside_push, 0.0f);
+                o->look_eye_height -= hero_up_component_mp(o, &o->outside_push.x);
+                d = vec_distance_us(&o->ground_point, &o->position);
                 if (d > 1.0f) {
-                    d = *(f32 *)(o + 0x2AC);
+                    d = o->ground_distance;
                 }
                 t = 2.0f - d;
             } else {
-                *(s32 *)(o + 0x1334) = 1;
+                o->unk_1334 = 1;
             }
         } else {
-            *(s32 *)(o + 0x1334) = 0;
+            o->unk_1334 = 0;
         }
     }
     Move_00644368(o, t);
-    if (DecEq_00644368(o + 0x19E6, 0x19) || DecEq_00644368(o + 0x19E4, 0x68)) {
-        f32 f = *(f32 *)(o + 0x2C4) + 0.75f;
-        if (*(f32 *)(o + 0x1188) < f) {
-            *(f32 *)(o + 0x1188) = f;
+    if (DecEq_00644368(o->state_type, 0x19) || DecEq_00644368(&o->state, 0x68)) {
+        f32 f = o->ground_z_2C4 + 0.75f;
+        if (o->look_eye.z < f) {
+            o->look_eye.z = f;
         }
     }
 }

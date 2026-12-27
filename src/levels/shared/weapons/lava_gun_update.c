@@ -7,96 +7,31 @@
 #include "names/levels/single/d_l01_001d6694.h"
 #include "names/levels/single/d_l01_001d673c.h"
 #include "names/variants/levels/shared/weapons/lava_gun_update.h"
+#include "pvars/shared_audio.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/sound.h"
+#include "structs/globals_weapons.h"
+#include "structs/pad.h"
+#include "structs/weapon.h"
+#include "structs/weapons_types.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_003041A0 */
-typedef struct {
-    u8 p0[1];
-    u8 b1;
-    u8 p2[0x6A];
-    f32 f6C;
-    u8 p70[0x80];
-} LavaGunWeaponRow;
-typedef struct {
-    vu0_v4 v;
-    u8 p10[8];
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    u8 p1C[4];
-    s32 w20;
-} LavaGunHit;
-typedef struct {
-    u8 p0[0x30];
-    s32 w30;
-    u8 p34[0xC];
-} Ent40A_003041A0;
-typedef struct {
-    u8 p0[0x38];
-    s32 curve_slot;
-    u8 p3C[4];
-} LavaStreamPoint;
-typedef struct {
-    u8 p0[0x514];
-    s32 active;
-    u8 p518[0x530 - 0x518];
-} LavaPoolSlot;
-typedef struct {
-    u8 p0[0x80];
-} LavaGunSoundSlot;
-typedef struct {
-    vu0_q q0;
-    vu0_q q10;
-    u8 p20[0x14];
-    s32 entity_slot;
-    s32 sound_slot;
-    s32 next_point;
-    s32 ring_full;
-    s32 point_count;
-    s32 newest_point;
-    u8 p4C[4];
-    f32 strength;
-    s32 strength_rate;
-    f32 scroll_1;
-    f32 scroll_2;
-    s32 frames_held;
-    s32 w64;
-    s32 sound_cooldown;
-} LavaGunVars;
-typedef struct {
-    u8 p0[0xBD8];
-    s32 wBD8;
-    u8 pBDC[0x1210 - 0xBDC];
-    s32 w1210;
-    u8 p1214[0x1224 - 0x1214];
-    s32 w1224;
-    u8 p1228[0x1430 - 0x1228];
-    u8 *target;
-    u8 p1434[0x25C0 - 0x1434];
-    u8 *moby;
-    s32 w25C4;
-    u8 p25C8[0x25ED - 0x25C8];
-    u8 b25ED;
-    u8 p25EE[0x28BC - 0x25EE];
-    s32 w28BC;
-} LavaGunHeroView;
-typedef struct {
-    u8 p0[0x1A0];
-    s32 buttons_held;
-    s32 buttons_pressed;
-} LavaGunPadView;
 extern u8 item_weapon_rows[];
 extern u8 item_flags[];
-extern LavaGunWeaponRow weapon_table_l01[];
-extern LavaGunHeroView hero;
-extern LavaGunSoundSlot sound_slots_base[];
-extern LavaGunPadView *hero_pad;
+extern struct WeaponRow weapon_table_l01[];
+extern struct Hero hero;
+extern Snd80 sound_slots_base[];
+extern struct Pad *hero_pad;
 extern s32 level_custom_gravity;
 extern s32 game_mode_current;
 extern u8 *ball_touched_mobys[];
-extern Ent40A_003041A0 *D_L01_001DC5C0;
-extern LavaStreamPoint *lava_stream_points;
-extern LavaPoolSlot *lava_pools;
+extern Ent40A *D_L01_001DC5C0;
+extern struct LavaStreamPoints *lava_stream_points;
+extern struct LavaPools *lava_pools;
 __asm__(".extern D_L01_001DC5C0, 4");
 __asm__(".extern D_L01_001DC5C4, 4");
 __asm__(".extern D_L01_001DC5C8, 4");
@@ -133,7 +68,7 @@ extern void lava_stream_draw(void *);
    springs up, ammo drains, a damage ball acts at the nozzle and a stream point is added each
    frame, aimed along the barrel or at the lock-on target. It also sets up the stream and pool
    arrays on its first frame and registers the draw callback. */
-void lava_gun_update(u8 *moby) {
+void lava_gun_update(struct Moby *moby) {
     vu0_v4 velocity;
     vu0_v4 direction;
     LavaGunHit hit;
@@ -141,20 +76,20 @@ void lava_gun_update(u8 *moby) {
     s32 j;
     s32 hit_count;
     u8 *matrix;
-    LavaGunVars *pvars;
-    LavaStreamPoint *point;
-    u8 *row;
+    struct LavaVars *pvars;
+    struct LavaStreamPoints *point;
+    struct SoundSlot *row;
     s32 i;
     s32 can_fire;
     s32 sound_slot;
 
     i = 0;
-    pvars = *(LavaGunVars **)(moby + 0x68);
+    pvars = moby->pvar;
     timer_tick(&pvars->sound_cooldown);
-    if ((weapon_table_l01 + item_weapon_rows[0x11])->b1 >= 2) {
+    if ((weapon_table_l01 + item_weapon_rows[0x11])->level >= 2) {
         item_flags[0x11] |= 0x20;
     }
-    if (hero.w1224 == 3) {
+    if (hero.item_slots[0].state == 3) {
         if (lava_stream_points != 0) {
             for (; i < 0x23; i++) {
                 point = &lava_stream_points[i];
@@ -165,13 +100,13 @@ void lava_gun_update(u8 *moby) {
             }
         }
     }
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         pvars->entity_slot = AcquireEntitySlot(moby, 0, &out);
-        lava_pools = (LavaPoolSlot *)entity_slot_data(*(s16 *)(moby + 0xAA), pvars->entity_slot);
-        D_L01_001DC5C0 = (Ent40A_003041A0 *)lava_gun_align_16((s32)lava_pools + 0x33E0);
-        lava_stream_points = (LavaStreamPoint *)lava_gun_align_16((s32)D_L01_001DC5C0 + 0x1F40);
+        lava_pools = (struct LavaPools *)entity_slot_data(moby->oclass, pvars->entity_slot);
+        D_L01_001DC5C0 = (Ent40A *)lava_gun_align_16((s32)lava_pools + 0x33E0);
+        lava_stream_points = (struct LavaStreamPoints *)lava_gun_align_16((s32)D_L01_001DC5C0 + 0x1F40);
         for (i = 0; i < 0x7D; i++) {
-            D_L01_001DC5C0[i].w30 = 1;
+            D_L01_001DC5C0[i].unk_30 = 1;
         }
         for (i = 0; i < 10; i++) {
             lava_pools[i].active = 0;
@@ -188,15 +123,15 @@ void lava_gun_update(u8 *moby) {
         pvars->scroll_1 = 0;
         pvars->scroll_2 = 0;
         pvars->frames_held = 0;
-        pvars->w64 = 0;
-        moby[0x20] = 1;
+        pvars->unk_64 = 0;
+        moby->state = 1;
         pvars->sound_slot = -1;
     }
-    if (hero.w1224 == 3) {
+    if (hero.item_slots[0].state == 3) {
         sound_slot = pvars->sound_slot;
         if (sound_slot != -1) {
             row = (u8 *)&sound_slots_base[sound_slot];
-            if (*(u8 **)(row + 0xDC) == moby && row[0xD0] != 0) {
+            if (row->owner == moby && row->state != 0) {
                 sound_stop(sound_slot);
             }
         }
@@ -205,15 +140,15 @@ void lava_gun_update(u8 *moby) {
     }
     moby_point_position(moby, 0, pvars);
     can_fire = 1;
-    if (hero.w25C4 == 0x1D) {
-        if (timer_tick(&hero.w28BC) == 0) {
+    if (hero.state == 0x1D) {
+        if (timer_tick(&hero.aim_fire_delay) == 0) {
             can_fire = 0;
         }
     } else {
-        hero.w28BC = 0x21;
+        hero.aim_fire_delay = 0x21;
     }
-    if ((hero_pad->buttons_held & hero.w1210) != 0 && can_fire != 0 && ammo_get(-1) != 0 &&
-        hero.b25ED == 0) {
+    if ((hero_pad->held & hero.item_slots[0].fire_button) != 0 && can_fire != 0 && ammo_get(-1) != 0 &&
+        hero.no_firing == 0) {
         game_spring(&pvars->strength, &pvars->strength_rate, 10.0f, 0.009000001f, 0.0024f, 12.0f);
         if (pvars->frames_held % 10 == 0) {
             ammo_use(-1, 1);
@@ -224,7 +159,7 @@ void lava_gun_update(u8 *moby) {
         }
         hit_count = ball_damage(pvars, 0x10, moby, 0, 0.5f);
         if (hit_count != 0 && pvars->sound_cooldown == 0) {
-            if ((weapon_table_l01 + item_weapon_rows[0x11])->b1 >= 4) {
+            if ((weapon_table_l01 + item_weapon_rows[0x11])->level >= 4) {
                 pvars->sound_cooldown = 7;
                 class_sound_play(1, 0, moby, 0xC59);
             } else {
@@ -232,26 +167,26 @@ void lava_gun_update(u8 *moby) {
                 class_sound_play(1, 0, moby, 0x5C9);
             }
         }
-        matrix = moby + 0xC0;
+        matrix = moby->matrix;
         for (j = 0; j < hit_count; j++) {
-            if (ball_touched_mobys[j] != hero.moby) {
-                vec_sub_ab(&direction, ball_touched_mobys[j] + 0x10, moby + 0x10);
+            if (ball_touched_mobys[j] != (u8 *)hero.body_moby) {
+                vec_sub_ab(&direction, ball_touched_mobys[j] + 0x10, &moby->position);
                 vec_set_length(&direction, &direction, 1.0f);
                 vec_set_length(&hit, &hit, 1.0f);
-                if ((weapon_table_l01 + item_weapon_rows[0x11])->b1 >= 4) {
-                    damage_info_fill(&hit, moby, 0x11010000, (weapon_table_l01 + item_weapon_rows[0x11])->f6C, &direction);
+                if ((weapon_table_l01 + item_weapon_rows[0x11])->level >= 4) {
+                    damage_info_fill(&hit, moby, 0x11010000, (weapon_table_l01 + item_weapon_rows[0x11])->damage, &direction);
                 } else {
-                    damage_info_fill(&hit, moby, 0x01110000, (weapon_table_l01 + item_weapon_rows[0x11])->f6C, &direction);
+                    damage_info_fill(&hit, moby, 0x01110000, (weapon_table_l01 + item_weapon_rows[0x11])->damage, &direction);
                 }
                 hit.v = *(vu0_v4 *)&direction;
                 hit.v.w = 5627.925f;
-                hit.w20 = 1;
-                hit.b18 = 9;
-                hit.b19 = 1;
-                hit.h1A = *(u16 *)(ball_touched_mobys[j] + 0xAA);
+                hit.unk_20 = 1;
+                hit.unk_18 = 9;
+                hit.unk_19 = 1;
+                hit.oclass = ((struct Moby *)ball_touched_mobys[j])->oclass;
                 damage_queue(ball_touched_mobys[j], &hit);
                 if (pvars->sound_cooldown == 0) {
-                    if ((weapon_table_l01 + item_weapon_rows[0x11])->b1 >= 4) {
+                    if ((weapon_table_l01 + item_weapon_rows[0x11])->level >= 4) {
                         pvars->sound_cooldown = 7;
                         class_sound_play(1, 0, moby, 0xC59);
                     } else {
@@ -265,19 +200,19 @@ void lava_gun_update(u8 *moby) {
         sound_slot = pvars->sound_slot;
         if (sound_slot != -1) {
             row = (u8 *)&sound_slots_base[sound_slot];
-            if (*(u8 **)(row + 0xDC) == moby && row[0xD0] != 0) {
+            if (row->owner == moby && row->state != 0) {
                 sound_stop(sound_slot);
             }
         }
         pvars->sound_slot = -1;
-        if ((hero_pad->buttons_pressed & hero.w1210) != 0 && ammo_get(-1) == 0 && hero.b25ED == 0) {
+        if ((hero_pad->pressed & hero.item_slots[0].fire_button) != 0 && ammo_get(-1) == 0 && hero.no_firing == 0) {
             moby_play_sound(2, 0, moby);
         }
-        matrix = moby + 0xC0;
+        matrix = moby->matrix;
         game_spring(&pvars->strength, &pvars->strength_rate, 0.0f, 0.072000004f, 0.012f, 0.15f);
         pvars->frames_held = 0;
     }
-    if (hero.w25C4 == 1) {
+    if (hero.state == 1) {
         hero_change_state(0x1D, 1);
     }
     moby_point_position(moby, 0, pvars);
@@ -286,19 +221,19 @@ void lava_gun_update(u8 *moby) {
     vec_rotate_by_matrix(&velocity, &velocity, matrix);
     velocity.z = velocity.z + 0.02f;
     vec_set_length(&velocity, &velocity, pvars->strength * 0.05f);
-    if (hero.target != 0) {
-        hero.wBD8 = (s32)hero.target;
-        aim_at_target(hero.target, pvars, &velocity, pvars->strength * 0.05f);
+    if ((u8 *)hero.lockon_target != 0) {
+        *(s32 *)&hero.aimed_target = (s32)(u8 *)hero.lockon_target;
+        aim_at_target(hero.lockon_target, pvars, &velocity, pvars->strength * 0.05f);
         if (level_custom_gravity != 0) {
-            vec_scale(&direction, moby + 0xE0, 0.02f);
+            vec_scale(&direction, &moby->matrix[2], 0.02f);
             vec_add_ab(&velocity, &velocity, &direction);
         } else {
             velocity.z = velocity.z + 0.02f;
         }
     }
-    pvars->q10 = pvars->q0;
-    if (hero.w25C4 != 0) {
-        vec_rotate_axis(&velocity, &velocity, hero.moby + 0xD0, -0.09817477f);
+    pvars->unk_10 = pvars->from;
+    if (hero.state != 0) {
+        vec_rotate_axis(&velocity, &velocity, &hero.body_moby->matrix[1], -0.09817477f);
     }
     if (pvars->strength != 0.0f) {
         lava_stream_add(moby, pvars, &velocity, 0x21);
@@ -321,7 +256,7 @@ void lava_gun_update(u8 *moby) {
         pvars->ring_full = 0;
     }
     lava_pools_update(moby);
-    if (game_mode_current != 2 && moby[0x31] != 0) {
+    if (game_mode_current != 2 && moby->in_view != 0) {
         draw_callback_add(lava_stream_draw, moby);
     }
 }

@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_SKY_DRAW_SHELL_TEXTURED_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_SKY_DRAW_SHELL_TEXTURED_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef packet_write_ptr_003CE7F8
 #define packet_write_ptr_003CE7F8 D_001DA050_003CE7F8
 #undef packet_write_ptr_003CE9A0

@@ -1,16 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_06.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L06_0047B730 */
-typedef struct UnlockMenuEntryVidcomic {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockMenuEntryVidcomic;
 extern UnlockMenuEntryVidcomic unlock_menu_entries_phoenix_attack_us[];
 __asm__(".extern D_L06_002EA028, 16");
 extern unsigned popup_seen_bits_us[];
@@ -24,7 +17,7 @@ int challenge_mode_active(void);
 void unlock_menu_refresh_entries_phoenix_attack_us(void) {
     int i;
     int j;
-    for (i = 0; unlock_menu_entries_phoenix_attack_us[i].a0; i++) {
+    for (i = 0; unlock_menu_entries_phoenix_attack_us[i].unk_00; i++) {
         switch (unlock_menu_entries_phoenix_attack_us[i].kind) {
         case 0:
             unlock_menu_entries_phoenix_attack_us[i].flag = challenge_mode_active() ||
@@ -47,7 +40,7 @@ void unlock_menu_refresh_entries_phoenix_attack_us(void) {
             break;
         case 4:
         default:
-            if (unlock_menu_entries_phoenix_attack_us[i].a0 == 0x1C3) unlock_menu_entries_phoenix_attack_us[i].flag = 1;
+            if (unlock_menu_entries_phoenix_attack_us[i].unk_00 == 0x1C3) unlock_menu_entries_phoenix_attack_us[i].flag = 1;
             else {
                 unlock_menu_entries_phoenix_attack_us[i].flag = D_00142693[0] != 0;
                 unlock_menu_entries_phoenix_attack_us[i].flag = challenge_mode_active();

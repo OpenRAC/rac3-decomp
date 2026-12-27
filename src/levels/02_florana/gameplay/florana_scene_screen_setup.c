@@ -4,7 +4,12 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L02_003FC828 */
-typedef struct { char p0[0x20]; u8 *f20; char p24[0xC]; s32 f30; } S_3FC828;
+typedef struct {
+    /* 0x00 */ char unk_00[0x20];
+    /* 0x20 */ u8 *unk_20;
+    /* 0x24 */ char unk_24[0xC];
+    /* 0x30 */ s32 unk_30;
+} S_3FC828;
 extern S_3FC828 D_L02_002E44A0;
 __asm__(".extern D_L02_002E44A0, 16");
 extern u8 florana_scene_screen_record[];
@@ -28,8 +33,8 @@ void florana_scene_screen_setup(void)
     S_3FC828 *record = &D_L02_002E44A0;
     u8 *extra = 0;
     D_001D6B44_sda = 1.0f;
-    record->f20 = &D_001D6AB0_sda;
-    record->f30 = 1;
+    record->unk_20 = &D_001D6AB0_sda;
+    record->unk_30 = 1;
     D_001D6AA5_sda = 0;
     if (level_current == 2 && florana_playing_scene[0] == 3) {
         extra = florana_scene_screen_record;

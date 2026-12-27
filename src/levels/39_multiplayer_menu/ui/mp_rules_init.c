@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_0069C138 */
 typedef struct {
@@ -53,7 +54,7 @@ extern char *text_get(s32);
 extern void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void mp_menu_build_items(void *, void *);
 
-/* item_0069C138: (item, text, x, y, width, height) Prepare the check box description. */
+/* Prepare the check box description. */
 static __inline__ void item_0069C138(RulesItem *item, char *text, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
@@ -61,8 +62,7 @@ static __inline__ void item_0069C138(RulesItem *item, char *text, f32 x, f32 y, 
     item->type = 2;
 }
 
-/* big_0069C138: (item, text, x, y, width, height, maximum, step, zeroLabel) Prepare the number
- * selector description. */
+/* Prepare the number selector description. */
 static __inline__ void big_0069C138(RulesNumber *item, char *text, f32 x, f32 y, f32 width, f32 height, s32 maximum, s32 step, s32 zeroLabel)
 {
     item_0069C138(&item->base, text, x, y, width, height);
@@ -76,7 +76,7 @@ static __inline__ void big_0069C138(RulesNumber *item, char *text, f32 x, f32 y,
     item->singularLabel = -1;
 }
 
-/* opt_0069C138: (item, text, x, y, width, height, pairs) Prepare the choice list description. */
+/* Prepare the choice list description. */
 static __inline__ void opt_0069C138(RulesChoice *item, char *text, f32 x, f32 y, f32 width, f32 height, RulesNormalData *pairs)
 {
     item_0069C138(&item->base, text, x, y, width, height);
@@ -86,7 +86,7 @@ static __inline__ void opt_0069C138(RulesChoice *item, char *text, f32 x, f32 y,
     item->selection = 0;
 }
 
-/* menu_0069C138: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void menu_0069C138(RulesPage *page)
 {
     page->type = 0;
@@ -99,23 +99,25 @@ static __inline__ void menu_0069C138(RulesPage *page)
     page->height = 1.0f;
 }
 
-/* mp_rules_init: (screen) Screen 13 (extra game options). Build the common toggles and the
- * Siege, CTF and Deathmatch choices. Return the initialized screen. */
-void *mp_rules_init(void *screen)
+/*
+ * Screen 13 (extra game options). Build the common toggles and the Siege, CTF and Deathmatch
+ * choices. Return the initialized screen.
+ */
+void *mp_rules_init(struct MpStatsScreen *screen)
 {
     mp_menu_init(screen);
-    *(u8 **)((u8 *)screen + 0x2A4) = (u8 *)screen + 0x2E0;
-    *(u8 **)((u8 *)screen + 0x60) = mp_rules_methods;
+    screen->unk_2A4 = screen->unk_2E0;
+    screen->unk_60 = mp_rules_methods;
     {
         RulesNormalData ctfChoices = { text_get(0x1658), text_get(0x1659) };
         RulesNormalData siegeChoices = { text_get(0x1658), text_get(0x18B6) };
         RulesItem vehicles;
         RulesItem nodes;
-        RulesItem toggle;
-        RulesItem nodeRule;
-        RulesItem optionFour;
-        RulesItem optionFive;
-        RulesItem names;
+        RulesItem playerNames;
+        RulesItem baseDefenses;
+        RulesItem unlimitedAmmo;
+        RulesItem spawnWithWeapons;
+        RulesItem chargeBoots;
         RulesNumber killLimit;
         RulesItem teams;
         RulesChoice ctfStyle;
@@ -125,11 +127,11 @@ void *mp_rules_init(void *screen)
 
         item_0069C138(&vehicles, text_get(0xF41), 0.3845f, 0.39388889f, 0.435f, 0.05f);
         item_0069C138(&nodes, text_get(0x1628), 0.3845f, 0.44666669f, 0.435f, 0.05f);
-        item_0069C138(&toggle, text_get(0x1642), 0.3845f, 0.49944445f, 0.435f, 0.05f);
-        item_0069C138(&nodeRule, text_get(0x17F0), 0.3845f, 0.55222225f, 0.435f, 0.05f);
-        item_0069C138(&optionFour, text_get(0x17F1), 0.3845f, 0.605f, 0.435f, 0.05f);
-        item_0069C138(&optionFive, text_get(0x17F2), 0.3845f, 0.65777779f, 0.435f, 0.05f);
-        item_0069C138(&names, text_get(0x17F3), 0.3845f, 0.71055555f, 0.435f, 0.05f);
+        item_0069C138(&playerNames, text_get(0x1642), 0.3845f, 0.49944445f, 0.435f, 0.05f);
+        item_0069C138(&baseDefenses, text_get(0x17F0), 0.3845f, 0.55222225f, 0.435f, 0.05f);
+        item_0069C138(&unlimitedAmmo, text_get(0x17F1), 0.3845f, 0.605f, 0.435f, 0.05f);
+        item_0069C138(&spawnWithWeapons, text_get(0x17F2), 0.3845f, 0.65777779f, 0.435f, 0.05f);
+        item_0069C138(&chargeBoots, text_get(0x17F3), 0.3845f, 0.71055555f, 0.435f, 0.05f);
         big_0069C138(&killLimit, text_get(0xF52), 0.3845f, 0.76333332f, 0.435f, 0.05f, 0x23, 5, 0x1328);
         item_0069C138(&teams, text_get(0x162B), 0.3845f, 0.81611115f, 0.435f, 0.05f);
         opt_0069C138(&ctfStyle, text_get(0x1629), 0.3845f, 0.76333332f, 0.435f, 0.05f, &ctfChoices);
@@ -139,11 +141,11 @@ void *mp_rules_init(void *screen)
         menu.itemCount = 12;
         menu.items[0] = &vehicles;
         menu.items[1] = &nodes;
-        menu.items[2] = &toggle;
-        menu.items[3] = &nodeRule;
-        menu.items[4] = &optionFour;
-        menu.items[5] = &optionFive;
-        menu.items[6] = &names;
+        menu.items[2] = &playerNames;
+        menu.items[3] = &baseDefenses;
+        menu.items[4] = &unlimitedAmmo;
+        menu.items[5] = &spawnWithWeapons;
+        menu.items[6] = &chargeBoots;
         menu.items[7] = &killLimit;
         menu.items[8] = &teams;
         menu.items[9] = &ctfStyle;

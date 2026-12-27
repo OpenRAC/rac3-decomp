@@ -23,26 +23,25 @@ void level_gui_behavior_destroy_b(void) {
 
 /* localdecomp:start func_L01_004CC6B8 */
 extern s32 D_L01_001DB138[];
-extern void func_L01_004CC418();
+extern void widget_base_destroy();
 
 extern s32 D_L01_001DB138[2];
 /* Destructor of a derived widget class: sets its vtable, then runs the base destructor with the
    same flags. */
-void func_L01_004CC6B8(void **object, s32 flags) {
+void widget_derived_destroy(void **object, s32 flags) {
     *object = D_L01_001DB138;
-    func_L01_004CC418(object, flags);
+    widget_base_destroy(object, flags);
 }
 /* localdecomp:end func_L01_004CC6B8 */
 
 /* localdecomp:start func_L01_004CC6D8 */
 extern s32 D_L01_001DB120[];
-extern void func_L01_004CC418();
 
 extern s32 D_L01_001DB120[2];
 /* Destructor of another derived widget class: sets its vtable, then runs the base destructor
    with the same flags. */
-void func_L01_004CC6D8(void **object, s32 flags) {
+void widget_derived_destroy_2(void **object, s32 flags) {
     *object = D_L01_001DB120;
-    func_L01_004CC418(object, flags);
+    widget_base_destroy(object, flags);
 }
 /* localdecomp:end func_L01_004CC6D8 */

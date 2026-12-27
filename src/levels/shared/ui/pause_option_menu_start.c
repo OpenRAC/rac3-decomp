@@ -4,83 +4,15 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_option_menu_start.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    int f0;
-    char pad[64];
-} WeaponMenuCell;
-typedef struct {
-    s32 idx;
-    u8 pad[0x40];
-} S_482AE0;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    u8 pad0[56];
-    u16 x38;
-    u8 pad3A[182];
-} WeaponIconRow;
-typedef struct Obj_484598 Obj_484598;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(Obj_484598 *);
-} Vt_484598;
-struct Obj_484598 {
-    u8 pad[4];
-    Vt_484598 *vt;
-};
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } QuickSelectIconRow;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x82];
-    u16 x8A;
-    u8 pad8C[0x64];
-} QuickSelectWeaponRow;
-typedef struct {
-    u8 pad[56];
-    u16 unk38;
-    u8 pad2[182];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[56];
-    u16 f56;
-    u8 pad58[182];
-} Entry_00485FF8;
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
-typedef struct {
-    s32 obj;
-    u8 pad[81];
-    char name[91];
-} Slot_00487740;
 typedef struct ImageLoaderObject ImageLoaderObject;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(ImageLoaderObject *self);
-} ImageLoaderVtable;
-struct ImageLoaderObject {
-    s32 pad;
-    ImageLoaderVtable *vtbl;
-};
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
-extern s32 gui_screen_set_next(s32);
-extern void *pause_menu_exit_screen(void);
 
 /* localdecomp:start func_L01_00483928 */
 typedef struct {
-    s32 id;
+    s32 element_id;
     s32 text;
     s32 pad[2];
 } PauseOptionRowText;
@@ -109,7 +41,7 @@ extern char pause_option_menu_third_label[] __attribute__((section(".sdata")));
 extern u8 display_is_50hz[];
 
 extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_L01_00516B90(s32, s32, s32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
 extern s32 gui_element_set_sprite(s32, s32);
 extern s32 gui_container_create(s32);
 extern s32 gui_container_add_six(s32, s32, s32, s32, s32, s32, s32);
@@ -133,21 +65,21 @@ void pause_option_menu_start(void) {
     f32 spacing;
 
     gui_sprite_create(0x100000, 0x80808080, 0, pause_option_menu_corner_offset_x + 0.5f, pause_option_menu_corner_offset_y + 0.5f, pause_option_menu_frame_scale, pause_option_menu_frame_scale);
-    func_L01_00516B90(0x100000, 2, 2);
+    gui_element_set_flags_level(0x100000, 2, 2);
     gui_element_set_sprite(0x100000, 0xED93);
     gui_sprite_create(0x100001, 0x80808080, 0, 0.5f - pause_option_menu_corner_offset_x, pause_option_menu_corner_offset_y + 0.5f, -pause_option_menu_frame_scale, pause_option_menu_frame_scale);
-    func_L01_00516B90(0x100001, 2, 2);
+    gui_element_set_flags_level(0x100001, 2, 2);
     gui_element_set_sprite(0x100001, 0xED93);
     gui_sprite_create(0x100002, 0x80808080, 0, pause_option_menu_corner_offset_x + 0.5f, 0.5f - pause_option_menu_corner_offset_y, pause_option_menu_frame_scale, -pause_option_menu_frame_scale);
-    func_L01_00516B90(0x100002, 2, 2);
+    gui_element_set_flags_level(0x100002, 2, 2);
     gui_element_set_sprite(0x100002, 0xED93);
     gui_sprite_create(0x100003, 0x80808080, 0, 0.5f - pause_option_menu_corner_offset_x, 0.5f - pause_option_menu_corner_offset_y, -pause_option_menu_frame_scale, -pause_option_menu_frame_scale);
-    func_L01_00516B90(0x100003, 2, 2);
+    gui_element_set_flags_level(0x100003, 2, 2);
     gui_element_set_sprite(0x100003, 0xED93);
     gui_sprite_create(0xD0028, 0x36808080, 0, 0.5f, 0.5f, pause_option_menu_highlight_width, pause_option_menu_highlight_height);
-    func_L01_00516B90(0xD0028, 3, 3);
+    gui_element_set_flags_level(0xD0028, 3, 3);
     gui_sprite_create(0x100004, 0x80808080, 0, 0.5f, 0.5f, pause_option_menu_centre_width * pause_option_menu_frame_scale, pause_option_menu_centre_height * pause_option_menu_frame_scale);
-    func_L01_00516B90(0x100004, 3, 3);
+    gui_element_set_flags_level(0x100004, 3, 3);
     gui_element_set_sprite(0x100004, 0xED89);
     gui_container_create(0xD000B);
     gui_container_add_six(0xD000B, 0x100004, 0x100000, 0x100001, 0x100002, 0x100003, 0xD0028);
@@ -173,9 +105,9 @@ void pause_option_menu_start(void) {
 
     spacing = pause_option_menu_row_step * 2.0f;
     for (k = 0; k < 3; k++) {
-        gui_element_set_position(pause_option_menu_rows_00483928[k].id, 0.5f, 0.5f - spacing * 0.5f + spacing * (f32)k * 0.5f);
+        gui_element_set_position(pause_option_menu_rows_00483928[k].element_id, 0.5f, 0.5f - spacing * 0.5f + spacing * (f32)k * 0.5f);
         if (display_is_50hz[0xB7] >= 2) {
-            gui_element_set_size(pause_option_menu_rows_00483928[k].id, 0.7f, 0.8f);
+            gui_element_set_size(pause_option_menu_rows_00483928[k].element_id, 0.7f, 0.8f);
         }
     }
 }

@@ -1,22 +1,18 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/list_widget_get.h"
+#include "structs/frontbin_records.h"
+#include "structs/shared_ui_records.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 *list_widget_get(s32);
 extern s32 list_widget_selected_row(s32 *);
 extern s32 list_widget_setup();
-extern s32 list_widget_cell(void *, s32, s32);
 /* --- end of declarations from other files --- */
 
+extern s32 list_widget_cell(struct ListWidgetSetRowStateList *, s32, s32);
+
 /* localdecomp:start func_003B9BD0 */
-typedef struct { u8 b[0xB4]; } ListWidgetStorage;
 extern ListWidgetStorage list_widgets[];
 extern s32 list_widgets_constructed;
 extern void *list_widget_construct(ListWidgetStorage *);
@@ -43,51 +39,55 @@ s32 list_widget_selected_row(s32 *list) {
 /* localdecomp:end func_003B9C58 */
 
 /* localdecomp:start func_003B9C68 */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 a24[4]; f32 a34[4]; f32 a44[4]; } ListWidgetParams;
-typedef struct { u8 f0; u8 p1[3]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; f32 a20[4]; f32 a30[4]; f32 a40[4]; f32 f50; f32 f54; s32 f58; u8 p5C[0x4C]; u8 fA8; u8 fA9; u8 pAA[2]; f32 fAC; s32 fB0; } ListWidget;
 extern void list_widget_build();
 extern void fill_words();
 extern void list_widget_set_colors();
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ s32 unk_40;
+} ListWidgetGetData;
+
 /* Sets up a list from a descriptor (rows, visible rows, columns, positions, cell buffer), builds
    its GUI elements and default colors, and clears every cell's state. Returns 0 if the cells do
    not fit in the buffer, in which case the elements are not built. */
-s32 list_widget_setup(ListWidget *list, ListWidgetParams *desc) {
+s32 list_widget_setup(ListWidget *list, ListWidgetDesc *desc) {
     s32 cells_size;
     s32 ok = 1;
     s32 i, j, k;
-    list->fA8 = 0;
-    list->fA9 = 0;
-    { s32 t = desc->fC * 0x44; cells_size = desc->f14 * t; }
-    if (cells_size >= desc->f0) {
+    list->unk_A8 = 0;
+    list->unk_A9 = 0;
+    { s32 t = desc->row_count * 0x44; cells_size = desc->column_count * t; }
+    if (cells_size >= desc->unk_00) {
         ok = 0;
     } else {
-        list->f4 = 0;
-        list->f8 = 0;
-        list->fC = desc->fC;
-        list->f10 = desc->f10;
-        list->f14 = desc->f14;
-        list->f18 = desc->f8;
-        list->f1C = 0;
+        list->unk_04 = 0;
+        list->unk_08 = 0;
+        list->row_count = desc->row_count;
+        list->visible_rows = desc->visible_rows;
+        list->column_count = desc->column_count;
+        list->parent_id = desc->parent_id;
+        list->unk_1C = 0;
         for (k = 0; k < 4; k++) {
-            list->a20[k] = desc->a24[k];
-            list->a30[k] = desc->a44[k];
-            list->a40[k] = desc->a34[k];
+            list->unk_20[k] = desc->unk_24[k];
+            list->unk_30[k] = desc->unk_44[k];
+            list->unk_40[k] = desc->unk_34[k];
         }
-        list->f50 = desc->f1C;
-        list->f54 = desc->f20;
-        list->fAC = desc->f18;
-        list->fB0 = desc->f4;
+        list->top_y = desc->list_width;
+        list->row_spacing = desc->row_spacing;
+        list->text_scale = desc->text_scale;
+        list->cell_buffer = desc->cell_buffer;
         list_widget_build(list);
-        list->f0 = 1;
+        list->unk_00 = 1;
     }
-    fill_words(list->fB0, 0, cells_size);
-    for (i = 0; i < list->f14; i++) {
-        for (j = 0; j < list->fC; j++) {
-            *(s32 *)((u8 *)list_widget_cell(list, i, j) + 0x40) = 0;
+    fill_words(list->cell_buffer, 0, cells_size);
+    for (i = 0; i < list->column_count; i++) {
+        for (j = 0; j < list->row_count; j++) {
+            ((ListWidgetGetData *)list_widget_cell(list, i, j))->unk_40 = 0;
         }
     }
     list_widget_set_colors(list, 0x8066CCFF, 0x80808080, 0x666690CC, 0x80FFFFFF);
-    list->f58 = 0;
+    list->unk_58 = 0;
     return ok;
 }
 /* localdecomp:end func_003B9C68 */
@@ -95,16 +95,16 @@ s32 list_widget_setup(ListWidget *list, ListWidgetParams *desc) {
 /* localdecomp:start func_003B9E30 */
 /* Returns the address of the cell at (column x, row y). Cells are 0x44 bytes each, stored row by
    row from the list's cell buffer. */
-s32 list_widget_cell(void *list, s32 column, s32 row) {
-    return *(s32 *)((u8 *)list + 0xB0) + (*(s32 *)((u8 *)list + 0x14) * row + column) * 0x44;
+s32 list_widget_cell(struct ListWidgetSetRowStateList *list, s32 column, s32 row) {
+    return list->unk_B0 + (list->unk_14 * row + column) * 0x44;
 }
 /* localdecomp:end func_003B9E30 */
 
 /* localdecomp:start func_003B9E50 */
 /* Returns the GUI element id of the text in column x, visible row y. */
-s32 list_widget_text_id(void *list, s32 column, s32 row) {
+s32 list_widget_text_id(struct ListWidgetSetColumnFontList *list, s32 column, s32 row) {
     row += 0x4F0000;
-    return column * (*(s32 *)((u8 *)list + 0x14) * *(s32 *)((u8 *)list + 0x10)) + row;
+    return column * (list->unk_14 * list->unk_10) + row;
 }
 /* localdecomp:end func_003B9E50 */
 
@@ -126,11 +126,11 @@ s32 list_widget_column_id(s32 list, s32 column) {
 extern s32 gui_slot_release_current_page();
  
 /* If the list is active, marks it inactive and releases its GUI slot. Returns 1 if it did. */
-s32 list_widget_release(u8 *list) {
+s32 list_widget_release(struct ListWidgetReleaseList *list) {
     s32 released = 0;
-    if (list[0] != 0) {
-        list[0] = 0;
-        gui_slot_release_current_page(*(s32 *)(list + 0x18));
+    if (list->unk_00 != 0) {
+        list->unk_00 = 0;
+        gui_slot_release_current_page(list->slot);
         released = 1;
     }
     return released;

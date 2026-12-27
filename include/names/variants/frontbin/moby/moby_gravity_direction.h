@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOBY_MOBY_GRAVITY_DIRECTION_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOBY_MOBY_GRAVITY_DIRECTION_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef gravity_direction_003C5278
 #define gravity_direction_003C5278 func_003C5180_003C5278
 #undef offset_down_gravity_003C52F8

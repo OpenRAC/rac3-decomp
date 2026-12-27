@@ -5,6 +5,8 @@
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L05_003B30B0 */
 typedef struct FloorButtonVars {
@@ -13,42 +15,15 @@ typedef struct FloorButtonVars {
     s32 idle_colour;
     s32 stays_down;
     vu0_q rest_pos;
-    s32 f20;
+    s32 unk_20;
     s32 pulse_timer;
     s32 target_colour;
     f32 colour_blend;
 } FloorButtonVars;
-typedef struct FloorButtonClass {
-    u8 pad0[0x24];
-    f32 f24;
-} FloorButtonClass;
-typedef struct FloorButtonMoby {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 b20;
-    u8 b21;
-    u8 pad22[2];
-    FloorButtonClass *p24;
-    u8 pad28[4];
-    f32 f2c;
-    u8 b30;
-    u8 pad31[3];
-    u16 flags;
-    u8 pad36[0x32];
-    FloorButtonVars *p68;
-    u8 pad6C[0xC];
-    s32 r78;
-    u8 pad7C[0x1A];
-    u16 h96;
-    u8 pad98[0x12];
-    s16 id;
-    u8 padAC[0x10];
-    u8 bBC;
-} FloorButtonMoby;
 
 extern s32 level_current;
 extern f32 coll_hit_height_daxx[];
-extern FloorButtonMoby *moby_array;
+extern struct Moby *moby_array;
 extern s16 *moby_groups[];
 
 extern s32 level_chunk_is_current_at(void *);
@@ -68,63 +43,63 @@ extern s32 color_modulate(s32, s32);
 
 /* Update for a floor button: it rests until pressed, sinks, alerts its group while down, then
    rises again unless set to stay down. Its color pulses between the idle and pressed colors. */
-void floor_button_update(FloorButtonMoby *button) {
+void floor_button_update(struct Moby *button) {
     FloorButtonVars *pvars;
     vu0_v4 down_pos;
     vu0_v4 delta;
     f32 t;
     s32 colour;
     s16 *group_list;
-    FloorButtonMoby *member;
+    struct Moby *member;
     s32 button_state;
 
-    if (level_chunk_is_current_at(&button->pos) == 0) {
+    if (level_chunk_is_current_at(&button->position) == 0) {
         return;
     }
-    pvars = button->p68;
-    switch (button->b20) {
+    pvars = button->pvar;
+    switch (button->state) {
     case 0:
-        *(vu0_q *)&delta = *(vu0_q *)&down_pos = *(vu0_q *)&button->pos;
+        *(vu0_q *)&delta = *(vu0_q *)&down_pos = *(vu0_q *)&button->position;
         down_pos.z = down_pos.z - 1.0f;
         delta.z = delta.z + 1.0f;
         if (coll_line(&delta, &down_pos, 2, button, 0) != 0) {
-            button->pos.z = coll_hit_height_daxx[0];
+            button->position.z = coll_hit_height_daxx[0];
         }
-        if (pvars->f20 != 0) {
-            button->b30 = 0xFF;
+        if (pvars->unk_20 != 0) {
+            button->update_dist = 0xFF;
         }
-        button->pos.z = button->pos.z + (button->f2c * -0.36f) / button->p24->f24;
-        pvars->rest_pos = *(vu0_q *)&button->pos;
-        button->flags |= 0x10;
+        button->position.z = button->position.z + (button->scale * -0.36f) / ((FloorButtonClass *)button->pclass)->unk_24;
+        pvars->rest_pos = *(vu0_q *)&button->position;
+        button->mode_flags |= 0x10;
         moby_set_state(button, 4, -1);
         break;
     case 1:
         moby_set_triggered(button, 1);
         *(vu0_q *)&down_pos = pvars->rest_pos;
-        down_pos.z = down_pos.z - (button->f2c * 0.04f) / button->p24->f24;
-        if (1.0f < (f32)button->h96++ / 12.833333f) {
+        down_pos.z = down_pos.z - (button->scale * 0.04f) / ((FloorButtonClass *)button->pclass)->unk_24;
+        if (1.0f < (f32)button->state_time++ / 12.833333f) {
             t = 1.0f;
         } else {
-            t = (f32)button->h96++ / 12.833333f;
+            t = (f32)button->state_time++ / 12.833333f;
         }
         vec_sub_ba(&delta, &down_pos, &pvars->rest_pos);
         vec_scale(&delta, &delta, t);
-        vec_add_ab(&button->pos, &pvars->rest_pos, &delta);
+        vec_add_ab(&button->position, &pvars->rest_pos, &delta);
         if (1.0f <= t) {
             moby_set_state(button, 2, -1);
         }
         break;
     case 3:
         *(vu0_q *)&down_pos = pvars->rest_pos;
-        down_pos.z = down_pos.z - (button->f2c * 0.04f) / button->p24->f24;
-        if (1.0f < (f32)button->h96++ / 12.833333f) {
+        down_pos.z = down_pos.z - (button->scale * 0.04f) / ((FloorButtonClass *)button->pclass)->unk_24;
+        if (1.0f < (f32)button->state_time++ / 12.833333f) {
             t = 0.0f;
         } else {
-            t = 1.0f - (f32)button->h96++ / 12.833333f;
+            t = 1.0f - (f32)button->state_time++ / 12.833333f;
         }
         vec_sub_ba(&delta, &down_pos, &pvars->rest_pos);
         vec_scale(&delta, &delta, t);
-        vec_add_ab(&button->pos, &pvars->rest_pos, &delta);
+        vec_add_ab(&button->position, &pvars->rest_pos, &delta);
         if (t <= 0.0f) {
             moby_set_state(button, 4, -1);
         }
@@ -133,11 +108,11 @@ void floor_button_update(FloorButtonMoby *button) {
         if (moby_state_entered(button) != 0) {
             pvars->target_colour = pvars->idle_colour;
             pvars->pressed = 0;
-            *(vu0_q *)&button->pos = pvars->rest_pos;
+            *(vu0_q *)&button->position = pvars->rest_pos;
             moby_set_triggered(button, 0);
-            if (button->b21 != 0xFF) {
-                alert_group_e81e0(button->b21, 0);
-                moby_group_set_triggered(button->b21, 0);
+            if (button->group != 0xFF) {
+                alert_group_e81e0(button->group, 0);
+                moby_group_set_triggered(button->group, 0);
             }
         }
         if (floor_button_is_pressed(button) != 0) {
@@ -146,18 +121,18 @@ void floor_button_update(FloorButtonMoby *button) {
         break;
     case 2:
         if (moby_state_entered(button) != 0) {
-            *(vu0_q *)&button->pos = pvars->rest_pos;
-            button->pos.z = button->pos.z - (button->f2c * 0.04f) / button->p24->f24;
+            *(vu0_q *)&button->position = pvars->rest_pos;
+            button->position.z = button->position.z - (button->scale * 0.04f) / ((FloorButtonClass *)button->pclass)->unk_24;
             pvars->pressed = 1;
             pvars->target_colour = pvars->pressed_colour;
             moby_play_sound(0, 0, button);
             moby_set_triggered(button, 1);
-            if (button->b21 != 0xFF) {
-                if (button->bBC == 0) {
+            if (button->group != 0xFF) {
+                if (button->class_byte == 0) {
                     moby_play_sound(0, 0, button);
                 }
-                alert_group_e81e0(button->b21, 1);
-                moby_group_set_triggered(button->b21, 1);
+                alert_group_e81e0(button->group, 1);
+                moby_group_set_triggered(button->group, 1);
             }
         }
         if (pvars->stays_down == 0 && floor_button_is_pressed(button) == 0) {
@@ -167,18 +142,18 @@ void floor_button_update(FloorButtonMoby *button) {
     }
     /* In level 5 the color instead follows the state of a class 0x1618 moby in the button's
        group. */
-    if (level_current == 5 && button->b21 != 0xFF) {
-        group_list = moby_groups[button->b21];
+    if (level_current == 5 && button->group != 0xFF) {
+        group_list = moby_groups[button->group];
         do {
-            member = (FloorButtonMoby *)((u8 *)moby_array + ((*(u16 *)group_list & 0x7FFF) << 8));
-            if (member->id == 0x1618) {
-                button_state = button->b20;
+            member = (struct Moby *)((u8 *)moby_array + ((*(u16 *)group_list & 0x7FFF) << 8));
+            if (member->oclass == 0x1618) {
+                button_state = button->state;
                 if (button_state < 4) {
                     if (button_state != 0) {
-                        member->h96 = 0;
+                        member->state_time = 0;
                     }
                 }
-                if (member->b20 >= 2) {
+                if (member->state >= 2) {
                     pvars->target_colour = pvars->pressed_colour;
                 } else {
                     pvars->target_colour = pvars->idle_colour;
@@ -205,7 +180,7 @@ void floor_button_update(FloorButtonMoby *button) {
     t = t + 0.5f;
     {
         s32 x = color_modulate(colour, 0x80B0B0B0);
-        button->r78 = colour_lerp(x, color_modulate(colour, 0x80505050), t);
+        button->glow_color = colour_lerp(x, color_modulate(colour, 0x80505050), t);
     }
 }
 /* localdecomp:end func_L05_003B30B0 */

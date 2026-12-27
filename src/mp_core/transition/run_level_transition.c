@@ -1,34 +1,23 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_run_level_transition(void);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_run_level_transition */
-typedef struct TransitionView {
-    u8 pad0[0x228];
-    f32 fogNear;
-    f32 fogFar;
-    u8 pad230[8];
-    f32 nearIntensity;
-    f32 farIntensity;
-    u8 pad240[0x10];
-    s32 red;
-    s32 green;
-    s32 blue;
-} TransitionView;
 
-typedef struct { u8 pad[0x90]; s32 slots[6]; } SoundBanks;
+typedef struct {
+    /* 0x00 */ u8 pad[0x90];
+    /* 0x90 */ s32 slots[6];
+} SoundBanks;
 extern s32 mp_requested_level;
 extern s32 mp_menu_load_state;
 extern s32 mp_current_level;
 extern s32 D_002442EC;
 extern u8 mp_stream_state[];
 extern u8 mp_sound_state[];
-extern TransitionView mp_view_parameters;
+extern struct MpViewParameters mp_view_parameters;
 extern u8 mp_default_fog_red;
 extern u8 mp_default_fog_green;
 extern u8 mp_default_fog_blue;
@@ -59,8 +48,10 @@ extern s32 sound_set_disc_callback(s32);
 extern s32 sound_disc_sync(s32);
 extern void mp_remove_draw_dma_handlers(void);
 
-/* mp_run_level_transition: Try the animated transition first. Otherwise stop playback, release
-   the six sound banks and pump card and audio services until the menu loader completes. */
+/*
+ * Try the animated transition first. Otherwise stop playback, release the six sound banks and pump
+ * card and audio services until the menu loader completes.
+ */
 void mp_run_level_transition(void) {
     s32 bank;
 
@@ -88,16 +79,16 @@ void mp_run_level_transition(void) {
         }
     }
     mp_view_parameters.blue = 0x10;
-    mp_view_parameters.red = 0;
+    mp_view_parameters.fog_red_ = 0;
     mp_view_parameters.green = 0;
-    mp_view_parameters.fogNear = 0;
-    mp_view_parameters.fogFar = 524288.0f;
-    mp_view_parameters.nearIntensity = 255.0f;
-    mp_view_parameters.farIntensity = 128.0f;
-    mp_default_fog_red = mp_view_parameters.red;
+    mp_view_parameters.fog_near = 0;
+    mp_view_parameters.fog_far_dist = 524288.0f;
+    mp_view_parameters.near_intensity = 255.0f;
+    mp_view_parameters.far_intensity = 128.0f;
+    mp_default_fog_red = mp_view_parameters.fog_red_;
     mp_default_fog_green = mp_view_parameters.green;
     mp_default_fog_blue = mp_view_parameters.blue;
-    mp_default_fog_near_distance = mp_view_parameters.fogNear;
+    mp_default_fog_near_distance = mp_view_parameters.fog_near;
     mp_default_fog_far_distance = 524288.0f;
     mp_default_fog_near_intensity = 255.0f;
     mp_default_fog_far_intensity = 128.0f;

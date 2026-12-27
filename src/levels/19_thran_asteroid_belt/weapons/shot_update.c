@@ -3,10 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
+#include "structs/thran_asteroid_belt_records.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L19_003D26C0 */
-extern void shot_hit_test(u8 *, void *);
+extern void shot_hit_test(struct Moby *, void *);
 extern s32 timer_tick(void *);
 extern void moby_remove(void *);
 extern void draw_callback_add(void *, void *);
@@ -14,18 +19,18 @@ extern void shot_draw();
 
 /* Update of the shot: moves it by the velocity at the start of its pvars, tests for hits and
    removes it once it has hit or its timer at pvars+0x10 runs out. Registers its draw callback. */
-void shot_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void shot_update(struct Moby *moby) {
+    struct ShotL19Vars *pvars = moby->pvar;
     vu0_v4 old_pos;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x20] = 1;
+        moby->state = 1;
     case 1:
-        old_pos = *(vu0_v4 *)(moby + 0x10);
-        vec_add_ba(moby + 0x10, pvars, moby + 0x10);
+        old_pos = moby->position;
+        vec_add_ba(&moby->position, pvars, &moby->position);
         shot_hit_test(moby, &old_pos);
-        if (timer_tick(pvars + 0x10)) {
-            moby[0x20] = 2;
+        if (timer_tick(pvars->unk_10)) {
+            moby->state = 2;
         }
         break;
     case 2:
@@ -37,12 +42,6 @@ void shot_update(u8 *moby) {
 /* localdecomp:end func_L19_003D26C0 */
 
 /* localdecomp:start func_L19_003D2788 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3D2788;
-typedef struct { V4_3D2788 dir; s32 x10; s32 x14; s32 x18; f32 x1C; void *x20; s32 x24; } ThranShotVars;
-typedef struct {
-    u8 pad0[0x10]; V4_3D2788 pos; u8 x20; u8 pad21[0xF]; u8 x30; u8 pad31; s16 x32; u8 pad34[0x34];
-    ThranShotVars *x68; u8 pad6C[0x54]; V4_3D2788 xC0; V4_3D2788 xD0; V4_3D2788 xE0;
-} ThranShotMoby;
 __asm__(".extern D_L19_001DEB50, 4");
 __asm__(".extern D_L19_001DEB54, 4");
 __asm__(".extern D_L19_001DEB58, 4");
@@ -76,35 +75,35 @@ extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size
 /* Spawns a shot (class 0x1DE0) at pos flying along dir, with its muzzle particles. Stores the
    owner, the damage and a flag that, when zero, halves the push on whatever it hits. Returns the
    moby, or 0. */
-ThranShotMoby *shot_spawn(void *owner, u8 *pos, V4_3D2788 *dir, f32 damage, s32 full_push) {
-    V4_3D2788 up;
-    V4_3D2788 forward;
-    V4_3D2788 ray_velocity;
-    ThranShotMoby *shot;
+struct Moby *shot_spawn(void *owner, u8 *pos, vu0_v4 *dir, f32 damage, s32 full_push) {
+    vu0_v4 up;
+    vu0_v4 forward;
+    vu0_v4 ray_velocity;
+    struct Moby *shot;
     ThranShotVars *pvars;
     s32 i;
 
     gravity_direction(pos, &up, 1);
-    shot = (ThranShotMoby *)moby_spawn(0x1DE0, 0x30);
+    shot = (struct Moby *)moby_spawn(0x1DE0, 0x30);
     if (shot != 0) {
-        pvars = shot->x68;
-        pvars->x10 = 0x14D;
-        shot->x30 = 0xFF;
-        shot->x32 = 0xFF;
-        shot->x20 = 0;
-        shot->pos = *(V4_3D2788 *)pos;
+        pvars = shot->pvar;
+        pvars->unk_10 = 0x14D;
+        shot->update_dist = 0xFF;
+        shot->draw_dist = 0xFF;
+        shot->state = 0;
+        shot->position = *(vu0_v4 *)pos;
         pvars->dir = *dir;
-        pvars->x1C = damage;
-        pvars->x18 = 0;
-        pvars->x14 = 0;
+        pvars->damage = damage;
+        pvars->unk_18 = 0;
+        pvars->unk_14 = 0;
         vec_set_length(&forward, dir, 1.0f);
-        shot->xC0 = forward;
-        vec3_cross(&shot->xD0, &shot->xC0, &up);
-        vec_set_length(&shot->xD0, &shot->xD0, 1.0f);
-        vec3_cross(&shot->xE0, &shot->xD0, &shot->xC0);
-        shot->xC0.w = shot->xD0.w = shot->xE0.w = 0.0f;
-        pvars->x20 = owner;
-        pvars->x24 = full_push;
+        shot->matrix[0] = forward;
+        vec3_cross(&shot->matrix[1], &shot->matrix[0], &up);
+        vec_set_length(&shot->matrix[1], &shot->matrix[1], 1.0f);
+        vec3_cross(&shot->matrix[2], &shot->matrix[1], &shot->matrix[0]);
+        shot->matrix[0].w = shot->matrix[1].w = shot->matrix[2].w = 0.0f;
+        pvars->owner = owner;
+        pvars->full_push = full_push;
         for (i = 0; i < 10; i++) {
             rand_direction(&ray_velocity, 0.100000009f, 0.200000018f);
             particle_spawn_moving_ray(pos, &ray_velocity, (rand_int(10, 0x19) * 5 + 2) / 6, thran_shot_ray_width, thran_shot_ray_tail_width,
@@ -122,16 +121,14 @@ ThranShotMoby *shot_spawn(void *owner, u8 *pos, V4_3D2788 *dir, f32 damage, s32 
 /* localdecomp:end func_L19_003D2788 */
 
 /* localdecomp:start func_L19_003D2A40 */
-typedef struct { u8 p0[0x18]; u8 *f18; } S_3D2A40g;
 extern void moby_list_coll_on(void);
 extern void moby_list_coll_off(void);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
-extern void vec_set_length(void *, void *, f32);
 extern void damage_queue_add(s32, s32, s32, s32, s32, f32);
 extern void impact_burst_spawn(void *, s32, s32, s32, void *);
 extern u8 *coll_hit_moby[];
-extern S_3D2A40g coll_hit_result;
+extern struct CollResult coll_hit_result;
 __asm__(".extern D_L19_001DEBCC, 4");
 extern f32 thran_shot_push_strength;
 __asm__(".extern D_L19_001DEBD0, 4");
@@ -142,56 +139,54 @@ extern f32 thran_shot_hit_radius;
 /* Tests the shot's path from its old position for a hit. A damageable moby of another class than
    the owner gets damage queued; any hit ends the shot with an impact burst, except on a moby
    that cannot be damaged. */
-void shot_hit_test(u8 *moby, void *old_pos) {
-    u8 *pvars;
+void shot_hit_test(struct Moby *moby, void *old_pos) {
+    struct ShotL19Vars *pvars;
     u8 *position;
     s32 line_hit;
-    u8 *other;
-    u8 *hit_moby;
+    struct Moby *other;
+    struct Moby *hit_moby;
     f32 push[4];
-    position = moby + 0x10;
-    pvars = *(u8 **)(moby + 0x68);
+    position = &moby->position;
+    pvars = moby->pvar;
     moby_list_coll_on();
     line_hit = coll_line(old_pos, position, 0, moby, 0);
     if (line_hit != 0) {
         other = coll_hit_moby[0];
-        if (other != 0 && *(s16 *)(other + 0xAA) == 0x186D && other[0x20] != 2 && other[0x20] != 5) {
-            other[0x20] = 4;
+        if (other != 0 && other->oclass == 0x186D && other->state != 2 && other->state != 5) {
+            other->state = 4;
         }
     }
     moby_list_coll_off();
     if (line_hit == 0) {
-        if (coll_sphere_push(moby + 0x10, 0, moby, thran_shot_hit_radius) == 0) {
+        if (coll_sphere_push(&moby->position, 0, moby, thran_shot_hit_radius) == 0) {
             return;
         }
     }
-    hit_moby = coll_hit_result.f18;
+    hit_moby = coll_hit_result.moby;
     if (hit_moby != 0) {
-        other = *(u8 **)(pvars + 0x20);
-        if (hit_moby != other && (*(u16 *)(hit_moby + 0x34) & 0x4000) && *(s16 *)(hit_moby + 0xAA) != *(s16 *)(other + 0xAA)) {
+        other = &pvars->unk_20->bsphere;
+        if (hit_moby != other && (hit_moby->mode_flags & 0x4000) && hit_moby->oclass != other->oclass) {
             f32 f = thran_shot_push_strength;
-            if (*(s32 *)(pvars + 0x24) == 0) {
+            if (pvars->unk_24 == 0) {
                 f = f * 0.5f;
             }
             vec_set_length(push, pvars, f);
             push[2] = thran_shot_push_lift;
             push[3] = 5627.9248f;
-            damage_queue_add((s32)coll_hit_result.f18, (s32)moby, 0x10001, (s32)(moby + 0x10), (s32)push, *(f32 *)(pvars + 0x1C));
-            impact_burst_spawn(moby + 0x10, 0xA, 2, 1, moby);
+            damage_queue_add((s32)coll_hit_result.moby, (s32)moby, 0x10001, (s32)(&moby->position), (s32)push, pvars->damage);
+            impact_burst_spawn(&moby->position, 0xA, 2, 1, moby);
         }
-        if (coll_hit_result.f18 != 0) {
-            moby[0x20] = 2;
+        if (coll_hit_result.moby != 0) {
+            moby->state = 2;
             return;
         }
     }
-    impact_burst_spawn(moby + 0x10, 0xF, 5, 0, moby);
-    moby[0x20] = 2;
+    impact_burst_spawn(&moby->position, 0xF, 5, 0, moby);
+    moby->state = 2;
 }
 /* localdecomp:end func_L19_003D2A40 */
 
 /* localdecomp:start func_L19_003D2BF8 */
-typedef int u128_t_3D2BF8 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3D2BF8;
 __asm__(".extern D_L19_001DEBE8, 4");
 __asm__(".extern D_L19_001DEBD8, 4");
 __asm__(".extern D_L19_001DEC18, 4");
@@ -214,7 +209,10 @@ extern f32 thran_shot_trail_width_0;
 extern f32 thran_shot_trail_width_1;
 extern f32 thran_shot_trail_width_2;
 extern f32 thran_shot_trail_length_0;
-typedef struct { f32 a; f32 b; } P_3D2BF8;
+typedef struct {
+    /* 0x00 */ f32 a;
+    /* 0x04 */ f32 b;
+} P_3D2BF8;
 __asm__(".extern D_L19_001DEC0C, 16");
 extern P_3D2BF8 thran_shot_trail_lengths_1_2;
 extern f32 vec_length(void *);
@@ -224,31 +222,29 @@ extern void fx_moby_quad(void *, void *, s32, u32, s32, s32, f32, f32, f32);
 
 /* Draw callback of the shot: three camera-facing quads at random rolls and, once it has flown
    more than one unit, three scrolling trails. */
-void shot_draw(u8 *moby) {
-    u8 *pvars;
-    V4_3D2BF8 offset;
+void shot_draw(struct Moby *moby) {
+    struct ShotVars *pvars;
+    vu0_v4 offset;
 
-    *(u128_t_3D2BF8 *)&offset = 0;
-    pvars = *(u8 **)(moby + 0x68);
+    *(vu0_q *)&offset = 0;
+    pvars = moby->pvar;
     offset.w = 1.0f;
-    *(f32 *)(pvars + 0x14) = *(f32 *)(pvars + 0x14) - 0.1f;
-    if (*(f32 *)(pvars + 0x14) <= -8.0f)
-        *(f32 *)(pvars + 0x14) = *(f32 *)(pvars + 0x14) + 8.0f;
-    *(f32 *)(pvars + 0x18) = *(f32 *)(pvars + 0x18) + vec_length(pvars);
-    fx_billboard(moby + 0x10, 0x31, thran_shot_billboard_colour_0, 1, thran_shot_billboard_size_0, 0.0f, rand_angle());
-    fx_billboard(moby + 0x10, 0x31, thran_shot_billboard_colour_1, 0, thran_shot_billboard_size_1, 0.0f, rand_angle());
-    fx_billboard(moby + 0x10, 0x2F, thran_shot_billboard_colour_2, 1, thran_shot_billboard_size_2, 0.0f, rand_angle());
-    if (1.0f < *(f32 *)(pvars + 0x18)) {
-        fx_moby_quad(moby, &offset, 1, thran_shot_trail_head_colour_0, thran_shot_trail_tail_colour_0, 0x17, thran_shot_trail_width_0, thran_shot_trail_length_0, *(f32 *)(pvars + 0x14));
-        fx_moby_quad(moby, &offset, 1, thran_shot_trail_head_colour_1, thran_shot_trail_tail_colour_1, 0x17, thran_shot_trail_width_1, thran_shot_trail_lengths_1_2.a, *(f32 *)(pvars + 0x14));
-        fx_moby_quad(moby, &offset, 1, thran_shot_trail_head_colour_2, thran_shot_trail_tail_colour_2, 0x17, thran_shot_trail_width_2, thran_shot_trail_lengths_1_2.b, *(f32 *)(pvars + 0x14));
+    pvars->tex = pvars->tex - 0.1f;
+    if (pvars->tex <= -8.0f)
+        pvars->tex = pvars->tex + 8.0f;
+    pvars->unk_18 = pvars->unk_18 + vec_length(pvars);
+    fx_billboard(&moby->position, 0x31, thran_shot_billboard_colour_0, 1, thran_shot_billboard_size_0, 0.0f, rand_angle());
+    fx_billboard(&moby->position, 0x31, thran_shot_billboard_colour_1, 0, thran_shot_billboard_size_1, 0.0f, rand_angle());
+    fx_billboard(&moby->position, 0x2F, thran_shot_billboard_colour_2, 1, thran_shot_billboard_size_2, 0.0f, rand_angle());
+    if (1.0f < pvars->unk_18) {
+        fx_moby_quad(moby, &offset, 1, thran_shot_trail_head_colour_0, thran_shot_trail_tail_colour_0, 0x17, thran_shot_trail_width_0, thran_shot_trail_length_0, pvars->tex);
+        fx_moby_quad(moby, &offset, 1, thran_shot_trail_head_colour_1, thran_shot_trail_tail_colour_1, 0x17, thran_shot_trail_width_1, thran_shot_trail_lengths_1_2.a, pvars->tex);
+        fx_moby_quad(moby, &offset, 1, thran_shot_trail_head_colour_2, thran_shot_trail_tail_colour_2, 0x17, thran_shot_trail_width_2, thran_shot_trail_lengths_1_2.b, pvars->tex);
     }
 }
 /* localdecomp:end func_L19_003D2BF8 */
 
 /* localdecomp:start func_L19_003D2DD8 */
-typedef int u128_t_3D2DD8 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3D2DD8;
 __asm__(".extern D_L19_001DEC38, 4");
 __asm__(".extern D_L19_001DEC40, 4");
 __asm__(".extern D_L19_001DEC44, 4");
@@ -266,21 +262,16 @@ extern f32 thran_impact_spark_rise_max;
 extern f32 thran_impact_spark_gravity;
 extern f32 thran_impact_spark_size_min;
 extern f32 thran_impact_spark_size_max;
-extern V4_3D2DD8 camera_position;
-extern V4_3D2DD8 hero_gravity_down;
+extern vu0_v4 camera_position;
+extern vu0_v4 hero_gravity_down;
 extern u8 *thran_particle_texture_table[];
 extern f32 rand_range_signed(f32, f32);
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
 extern void vec_rotate_axis(void *, f32, void *, void *);
-extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
-extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
-                             s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct ImpactBurstSmoke *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Impact effect at a point: sparks thrown within 60 degrees of the direction to the camera,
@@ -288,13 +279,13 @@ extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32
    they are placed. A non-zero flag picks the lower of two ranges for one glow argument (probably
    its life). The last argument is unused. */
 void impact_burst_spawn(void *position, s32 smoke_count, s32 spark_count, s32 flag, void *moby) {
-    V4_3D2DD8 *point = position;
-    V4_3D2DD8 axis;
-    V4_3D2DD8 velocity;
-    V4_3D2DD8 to_camera;
-    V4_3D2DD8 spawn;
-    V4_3D2DD8 offset;
-    V4_3D2DD8 glow_pos;
+    vu0_v4 *point = position;
+    vu0_v4 axis;
+    vu0_v4 velocity;
+    vu0_v4 to_camera;
+    vu0_v4 spawn;
+    vu0_v4 offset;
+    vu0_v4 glow_pos;
     s32 spin;
     s32 k;
     s32 i, j;
@@ -303,11 +294,11 @@ void impact_burst_spawn(void *position, s32 smoke_count, s32 spark_count, s32 fl
     f32 size;
     f32 yaw;
     f32 pitch;
-    u8 *smoke;
-    u8 *smoke_data;
+    struct ImpactBurstSmoke *smoke;
+    struct ImpactBurstSmokeData *smoke_data;
     u8 *glow;
 
-    *(u128_t_3D2DD8 *)&axis = 0;
+    *(vu0_q *)&axis = 0;
     axis.z = 1.0f;
     axis.w = 1.0f;
     vec_sub_ab(&to_camera, &camera_position, point);
@@ -337,14 +328,14 @@ void impact_burst_spawn(void *position, s32 smoke_count, s32 spark_count, s32 fl
             offset.z = point->z + rand_range_signed(0.0f, 0.1f);
             smoke = particle_spawn_smoke(&offset, 0.0f, 1.0f, 1.01f, size, k, &spawn, 0x7F202020, 0);
             if (smoke != 0) {
-                *(s16 *)(smoke + 0xA) = 0x4B;
-                smoke_data = smoke + 0x20;
-                smoke[0x3] = 0x44;
-                smoke[0x9] = 0x44;
-                *(f32 *)(smoke_data + 0x1C) = 4.0f;
-                *(s32 *)(smoke_data + 0x4) = 3;
-                smoke_data[0xA] = 0x30;
-                smoke_data[0xB] = smoke[0xA];
+                smoke->unk_0A = 0x4B;
+                smoke_data = (u8 *)smoke + 0x20;
+                smoke->unk_03 = 0x44;
+                smoke->unk_09 = 0x44;
+                smoke_data->unk_1C = 4.0f;
+                smoke_data->unk_04 = 3;
+                smoke_data->unk_0A = 0x30;
+                smoke_data->unk_0B = smoke->unk_0A;
             }
         }
     }

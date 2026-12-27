@@ -2,8 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
-#include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_game_info_refresh.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006A4510 */
 typedef struct GameInfoWidget GameInfoWidget;
@@ -44,16 +45,7 @@ typedef struct GameInfoPendingData {
     u8 list[1];
 } GameInfoPendingData;
 
-typedef struct GameInfoGamesData {
-    u8 pad0[0x3C];
-    void *games;
-    u8 pad40[0x38];
-    GameInfoPendingData *cities;
-} GameInfoGamesData;
 
-typedef struct GameInfoLabelRef {
-    char *label[3];
-} GameInfoLabelRef;
 
 typedef struct GameInfoNameItemData {
     u8 pad0[0x144];
@@ -86,21 +78,21 @@ typedef struct GameInfoNameItemData {
     u8 pad332[2];
     s32 style;
     s32 teams;
-    u8 option26;
-    u8 option27;
-    u8 option25;
-    u8 option28;
+    u8 chargeBoots;
+    u8 spawnWithWeapons;
+    u8 baseDefenses;
+    u8 unlimitedAmmo;
 } GameInfoNameItemData;
 
 __asm__(".extern D_L39_0024D760_006A4510, 16");
-extern void *mp_lobby_context_006A4510;
+extern struct MpLobbyContext *mp_lobby_context_006A4510;
 extern char mp_game_info_unknown_map_text[];
 extern char mp_game_info_empty_text[];
 extern char mp_game_info_pair_row_format[];
 extern char mp_game_info_single_row_format[];
 extern char mp_game_info_player_count_format[];
 extern long timer_ticks(void);
-extern long func_00130760(long, long);
+extern long divide_u64(long, long);
 extern void mp_net_pump(void);
 extern s32 mp_strlen(void *);
 extern s32 mp_sprintf(char *, char *, ...);
@@ -112,14 +104,16 @@ extern void mp_game_settings_unpack(void *, void *);
 extern s32 mp_game_settings_get(s32 *, s32);
 void mp_game_settings_dispose(void *, s32);
 struct GameInfoPendingData17;
-struct GameInfoChannelsData;
+struct MpLobbyContext;
 extern s32 mp_cities_request(struct GameInfoPendingData17 *);
-extern void mp_lobby_update(struct GameInfoChannelsData *);
+extern void mp_lobby_update(struct MpLobbyContext *);
 extern void text_from_utf8_n(u8 *, u8 *, s32);
 u8 *mp_game_info_city_name(void);
 
-/* mp_game_info_refresh: (screen, force) Refresh the game and its players on demand or after
- * five seconds. Keep the same account selected. */
+/*
+ * Refresh the game and its players on demand or after five seconds. Keep the same account
+ * selected.
+ */
 void mp_game_info_refresh(GameInfoNameItemData *screen, s32 force) {
     void *gameService;
     s32 total;
@@ -131,14 +125,14 @@ void mp_game_info_refresh(GameInfoNameItemData *screen, s32 force) {
 
     /* Poll at most once every five seconds unless the player tries to join. */
     if (!force) {
-        s32 now = func_00130760(timer_ticks(), 0x24000);
+        s32 now = divide_u64(timer_ticks(), 0x24000);
         if (screen->lastRefresh + 5000 >= now) {
             return;
         }
     }
     total = 0;
-    screen->lastRefresh = func_00130760(timer_ticks(), 0x24000);
-    gameService = ((GameInfoGamesData *)mp_lobby_context_006A4510)->games;
+    screen->lastRefresh = divide_u64(timer_ticks(), 0x24000);
+    gameService = ((struct MpLobbyContext *)mp_lobby_context_006A4510)->games;
     screen->buddyCount = mp_game_get_info(gameService, screen->worldId);
     if (screen->buddyCount != 0) {
       {
@@ -150,14 +144,14 @@ void mp_game_info_refresh(GameInfoNameItemData *screen, s32 force) {
         mp_game_settings_create(settings);
         mp_game_settings_unpack(settings, screen->buddyCount);
         if (mp_game_settings_get(settings, 12) == 0) {
-            GameInfoPendingData *cities = ((GameInfoGamesData *)mp_lobby_context_006A4510)->cities;
+            GameInfoPendingData *cities = ((struct MpLobbyContext *)mp_lobby_context_006A4510)->cities;
             void *cityList = cities->available ? cities->list : 0;
             while (cityList == 0) {
                 mp_cities_request((struct GameInfoPendingData17 *)cities);
                 while (cities->pending) {
                     mp_net_pump();
                     if (mp_lobby_context_006A4510 != 0) {
-                        mp_lobby_update((struct GameInfoChannelsData *)mp_lobby_context_006A4510);
+                        mp_lobby_update(mp_lobby_context_006A4510);
                     }
                 }
                 cityList = cities->available ? cities->list : 0;
@@ -226,10 +220,10 @@ void mp_game_info_refresh(GameInfoNameItemData *screen, s32 force) {
         screen->killLimit = mp_game_settings_get(settings, 0x15) * 5;
         screen->captures = mp_game_settings_get(settings, 0x17);
         screen->style = mp_game_settings_get(settings, 0x18);
-        screen->option25 = mp_game_settings_get(settings, 0x19) == 1;
-        screen->option26 = mp_game_settings_get(settings, 0x1A) == 1;
-        screen->option27 = mp_game_settings_get(settings, 0x1B) == 1;
-        screen->option28 = mp_game_settings_get(settings, 0x1C) == 1;
+        screen->baseDefenses = mp_game_settings_get(settings, 0x19) == 1;
+        screen->chargeBoots = mp_game_settings_get(settings, 0x1A) == 1;
+        screen->spawnWithWeapons = mp_game_settings_get(settings, 0x1B) == 1;
+        screen->unlimitedAmmo = mp_game_settings_get(settings, 0x1C) == 1;
         screen->teams = mp_game_settings_get(settings, 0x14);
         {
             char *options[3] = { (char *)text_get(0x1024), (char *)text_get(0x10E2), (char *)text_get(0x1026) };
@@ -299,12 +293,6 @@ void mp_game_info_refresh(GameInfoNameItemData *screen, s32 force) {
 /* localdecomp:end func_L39_006A4510 */
 
 /* localdecomp:start func_L39_006A4CB8 */
-/* best: 13 diff with --mode S --as ps2as (190 with the file's default: default mode puts the
- * float literals in $gp, retail builds them with lui/ori, so this file likely wants S+ps2as).
- * Left: (1) retail keeps arg0+0x110 in $s3 from the prologue and starts loop 2 at $s3+0x34
- * (tried plain indexing, a sub-struct at 0x110: no change); (2) `mp_game_info_rows3_width` (=0.37f,
- * lit.data) is loaded `lui $at; lwc1 ($at)` (a ps2as macro, unsplit) while ours splits via $v0;
- * (3) final 0x17 store uses $v0 not $v1. */
 typedef struct GameInfoWidgetMethods9 {
     u8 pad0[0x1C];
     void (*setState)(void *, s32, s32);
@@ -335,11 +323,9 @@ typedef struct GameInfoScreen {
 } GameInfoScreen;
 extern const f32 mp_game_info_field_layout[];
 extern f32 mp_game_info_rows3_y[] __attribute__((section(".sdata")));
-extern s32 text_get(s32);
 s32 mp_menu_select_item(void *, s32, s32);
 
-/* mp_game_info_layout: (screen) Initialize the rows and icon positions and select the Join
- * action at index 23. */
+/* Initialize the rows and icon positions and select the Join action at index 23. */
 void mp_game_info_layout(GameInfoScreen *screen) {
     s32 i;
     GameInfoWidgetMethods9 *methods;
@@ -420,10 +406,8 @@ typedef struct GameInfoScreen14 {
     u8 pad314[0x4];
     u8 weapons[8];                       /* 0x318 */
 } GameInfoScreen14;
-extern const f32 mp_game_info_field_layout[];
 
-/* mp_game_info_update_focus: (screen) Adjust marker positions and highlight size as the player
- * moves among the roster and commands. */
+/* Adjust marker positions and highlight size as the player moves among the roster and commands. */
 void mp_game_info_update_focus(GameInfoScreen14 *screen) {
     s32 i;
     f32 x;
@@ -491,26 +475,15 @@ typedef struct GameInfoPendingData17 {
     GameInfoRevisionData list;
 } GameInfoPendingData17;
 
-typedef struct GameInfoChannelsData {
-    char pad0[0x4C];
-    void *channels;
-    char pad50[0x28];
-    GameInfoPendingData17 *cities;
-} GameInfoChannelsData;
 
-extern GameInfoChannelsData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern u8 mp_city_code_detail_format[];
 extern u8 mp_city_code_format[];
 extern u8 *mp_channel_get_info(void *);
 extern s32 mp_sscanf(void *, void *, ...);
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
 extern s32 mp_cities_request(GameInfoPendingData17 *);
-extern void mp_net_pump(void);
-extern void mp_lobby_update(GameInfoChannelsData *);
 
-/* mp_game_info_city_name: Decode the current channel prefix and look up its city. Return the
- * matching name or null. */
+/* Decode the current channel prefix and look up its city. Return the matching name or null. */
 u8 *mp_game_info_city_name(void)
 {
     s32 cityCode;
@@ -526,9 +499,9 @@ u8 *mp_game_info_city_name(void)
     s32 *codeOut;
     s32 *detailOut;
 
-    lobby = mp_lobby_context->cities;
+    lobby = (struct GameInfoPendingData17 *)mp_lobby_context->cities;
     list = lobby->available ? &lobby->list : 0;
-    channel = mp_channel_get_info(mp_lobby_context->channels);
+    channel = mp_channel_get_info((void *)mp_lobby_context->channels);
     if (channel == 0) {
         return 0;
     }
@@ -546,14 +519,14 @@ u8 *mp_game_info_city_name(void)
         mp_sscanf(channel + 0x1E, mp_city_code_detail_format, codeOut, detailOut);
     }
     locationId = cityCode + 0x28;
-    start = func_00130760(timer_ticks(), 0x24000);
+    start = divide_u64(timer_ticks(), 0x24000);
     while (list == 0) {
         mp_cities_request(lobby);
         prefix = lobby->pending;
         if (prefix) {
             do {
                 mp_net_pump();
-                if ((s32)func_00130760(timer_ticks(), 0x24000) - start > 15000) {
+                if ((s32)divide_u64(timer_ticks(), 0x24000) - start > 15000) {
                     return 0;
                 }
                 if (mp_lobby_context != 0) {
@@ -616,18 +589,18 @@ extern u8 mp_invite_methods[];
 void *mp_menu_init(void *);
 void mp_menu_build_items(void *, void *);
 void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-extern s32 text_get(s32);
 
-/* item_006A57B0: (item, text, x, y, width, height) Prepare the base item description and return
- * its address. */
-static __inline__ void *item_006A57B0(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
-    ((InviteItem *)item)->type = 0;
+/* Prepare the base item description and return its address. */
+static __inline__ struct MpMenuItemRecord *item_006A57B0(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
 
-/* mp_invite_init: (screen) Screen 17 (Game invitation). Build the four player sources and Back.
- * Prepare the name buffers for the pickers. Return the initialized screen. */
+/*
+ * Screen 17 (Game invitation). Build the four player sources and Back. Prepare the name buffers
+ * for the pickers. Return the initialized screen.
+ */
 void *mp_invite_init(InvitePage24 *screen) {
     InviteLabel buddies;
     InviteLabel clan;

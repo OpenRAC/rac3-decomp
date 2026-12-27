@@ -1,21 +1,22 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L07_003BEAC0 */
 extern void fx_point_trail_draw(void *, void *, s32, s32, s32);
 
 /* Draw callback: draws the trail of each active blade. */
-void arena_blade_enemy_draw_trails(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *head = vars + 0x4F2;
+void arena_blade_enemy_draw_trails(struct Moby *moby) {
+    struct ArenaBladeEnemyVars *vars = moby->pvar;
+    u8 *head = &vars->unk_3B0[322];
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if ((vars[0x4FB] >> i) & 1) {
-            fx_point_trail_draw(moby, vars + 0x3B0 + i * 0xA0, head[i - 2], head[i], vars[0x4FC] + 0x64);
+        if ((vars->unk_4FB >> i) & 1) {
+            fx_point_trail_draw(moby, (u8 *)vars->unk_3B0 + i * 0xA0, head[i - 2], head[i], vars->unk_4FC + 0x64);
         }
     }
 }
@@ -25,15 +26,17 @@ void arena_blade_enemy_draw_trails(u8 *moby) {
 #include "vu0.h"
 extern vu0_v4 annihilation_camera;
 extern f32 arena_blade_trail_lengths[] __attribute__((section(".sdata")));
-typedef struct { f32 a[3]; f32 b[3]; } ArenaBladeTrailEdge;
+typedef struct {
+    /* 0x00 */ f32 a[3];
+    /* 0x0C */ f32 b[3];
+} ArenaBladeTrailEdge;
 extern ArenaBladeTrailEdge arena_blade_trail_vertices[];
-extern u8 D_L07_002A28BC[];
 extern u32 arena_blade_trail_colors[][2];
 extern vu0_v4 arena_blade_trail_tex_coords[];
 /* Draws a ribbon through a ring buffer of points, oldest at start, turned to face the camera
    (flat for animation 7), with color and texture coordinate running along its length. */
 void fx_point_trail_draw(void *moby_arg, void *points_arg, s32 count, s32 start, s32 texture) {
-    u8 *moby = moby_arg;
+    struct Moby *moby = moby_arg;
     vu0_v4 *points = points_arg;
     extern void fx_strip_vu1_setup(void);
     extern long fx_tex0(s32);
@@ -74,9 +77,9 @@ void fx_point_trail_draw(void *moby_arg, void *points_arg, s32 count, s32 start,
         if (i != 0 && i != count - 1) {
             vec_add_ab(&normal, &segment, &previous_segment);
         } else {
-            *(vu0_q *)&normal = *(vu0_q *)&segment;
+            normal = segment;
         }
-        if (moby[0x42] == 7) {
+        if (moby->prev_seq == 7) {
             qzero(&half_width);
             half_width.z = 0.5f;
         } else {

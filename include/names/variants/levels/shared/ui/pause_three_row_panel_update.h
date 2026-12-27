@@ -12,6 +12,8 @@
 #define pause_three_row_panel_frames_left D_L01_001E0758_004845E8
 #undef pause_menu_exit_screen
 #define pause_menu_exit_screen func_L01_0047EBE0_004845E8
+#undef pause_menu_call_empty_hooks
+#define pause_menu_call_empty_hooks func_L01_0047EC88_004845E8
 #undef gui_screen_set_stopped
 #define gui_screen_set_stopped func_L01_00516090_004845E8
 #undef gui_element_set_colour

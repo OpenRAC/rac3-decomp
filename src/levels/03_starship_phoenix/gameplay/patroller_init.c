@@ -6,101 +6,65 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l03_001df99c.h"
 #include "names/variants/levels/03_starship_phoenix/gameplay/patroller_init.h"
+#include "pvars/starship_phoenix.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct PatrollerMoby {
-    u8 pad0[0x10];
-    f32 x;
-    f32 y;
-    u8 pad18[8];
-    u8 b20;
-    u8 pad21[0x10];
-    u8 b31;
-    u8 pad32[2];
-    u16 h34;
-    u8 pad36[0xC];
-    u8 b42;
-    u8 b43;
-    u8 pad44[0x24];
-    struct PatrollerVars *st;
-    u8 pad6C[0x54];
-    vu0_v4 v0C0;
-    u8 padD0[0x28];
-    f32 fF8;
-    u8 padFC[4];
-} PatrollerMoby;
-typedef struct PatrollerVars {
-    u8 pad0[0xB4];
-    PatrollerMoby *fB4;
-    u8 padB8[0x68];
-    vu0_v4 v120;
-    vu0_v4 v130;
-    s32 f140;
-    u8 pad144[4];
-    s32 f148;
-    s32 f14C;
-    u8 pad150[8];
-    s32 f158;
-    s16 h15C;
-    s16 h15E;
-    u8 pad160[0x14];
-    PatrollerMoby *f174;
-    u8 pad178;
-    u8 b179;
-    s16 h17A;
-} PatrollerVars;
 typedef struct {
     s32 n;
     u8 pad4[0xC];
     vu0_v4 pt[1];
 } PatrolPath;
 
-typedef int s128 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L03_003967C8 */
 #include "vu0.h"
-typedef struct { u8 pad0[0x10]; vu0_q v10; u8 pad20[0x40]; s32 f68; u8 pad6C[0x84]; vu0_q vF0; } A_003967C8;
-typedef struct { u8 pad0[0x30]; u8 b30[0x40]; u8 b70[0x30]; vu0_q vA0; vu0_q vB0; s32 fC0; } P_003967C8;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ vu0_q unk_10;
+    /* 0x20 */ u8 pad20[0x40];
+    /* 0x60 */ s32 f68;
+    /* 0x64 */ u8 pad6C[0x84];
+    /* 0xF0 */ vu0_q rot;
+} A_003967C8;
 extern void moby_set_state(void *, s32, s32);
 extern void moby_record_motion(void *, void *, void *, void *);
 extern void tie_follow_moby(void *, void *, s32);
 /* Keeps data in pvars in step with a moving, turning moby: passes its movement and old and new
    rotation to `moby_record_motion` and `tie_follow_moby`, then remembers the current position and
    rotation. */
-void moby_motion_and_light_update(void *moby_arg) {
+void moby_motion_and_light_update(struct Moby *moby_arg) {
     A_003967C8 *moby = moby_arg;
-    P_003967C8 *pvars = *(P_003967C8 **)((u8 *)moby_arg + 0x68);
+    struct MobyMotionAndLightVars *pvars = moby_arg->pvar;
     vu0_v4 movement;
-    if (*(u8 *)((u8 *)moby_arg + 0x20) == 0) {
-        pvars->vA0 = moby->v10;
-        pvars->vB0 = moby->vF0;
+    if (moby_arg->state == 0) {
+        *(vu0_q *)&pvars->unk_A0 = moby->unk_10;
+        *(vu0_q *)&pvars->rot = moby->rot;
         moby_set_state(moby_arg, 1, -1);
     }
-    vec_sub_ba(&movement, &moby->v10, &pvars->vA0);
-    moby_record_motion(pvars->b30, &movement, &pvars->vB0, &moby->vF0);
-    tie_follow_moby(moby_arg, pvars->b70, pvars->fC0);
-    pvars->vA0 = moby->v10;
-    pvars->vB0 = moby->vF0;
+    vec_sub_ba(&movement, &moby->unk_10, &pvars->unk_A0);
+    moby_record_motion(&pvars->unk_00[48], &movement, &pvars->rot, &moby->rot);
+    tie_follow_moby(moby_arg, &pvars->unk_00[112], pvars->group);
+    *(vu0_q *)&pvars->unk_A0 = moby->unk_10;
+    *(vu0_q *)&pvars->rot = moby->rot;
 }
 /* localdecomp:end func_L03_003967C8 */
 
 /* localdecomp:start func_L03_00396860 */
-/* PAL port of the NTSC-U match src/us/levels/func_L03_003951E8.c */
 #include "vu0.h"
 
 
 extern u8 *moby_array;
-extern u128_t *map_path_table[];
+extern vu0_q *map_path_table[];
 extern s32 game_mode_current;
-extern void patroller_init(u8 *self);
+extern void patroller_init(struct Moby *self);
 extern s32 game_mode_in_cutscene(void);
 extern void patroller_carry_passenger(void *);
 extern s32 walker_step_facing_point(void *, void *);
 extern s32 patroller_avoid_watched(void *);
 extern s32 moby_damageable(void);
 extern void patroller_set_anim(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 extern f32 patroller_other_ahead(void *);
 extern f32 dist2_xy(void *, void *);
 extern f32 fast_atan2(f32, f32);
@@ -113,53 +77,53 @@ extern s32 timer_tick_short(void *);
 /* Update of a patrolling character that carries a second moby: walks its path, turns back to
    keep clear of a watched moby, keeps order with another patroller, and pauses when something is
    in its way. */
-void patroller_update(PatrollerMoby *moby) {
-    PatrollerVars *pvars;
+void patroller_update(struct Moby *moby) {
+    PatrollerInitPatrollerVars *pvars;
     PatrolPath *node_path;
     PatrolPath *walk_path;
     s32 walk_flags;
-    PatrollerMoby *other_walker;
+    struct Moby *other_walker;
     s32 wanted_direction;
     f32 yaw;
     f32 distance;
 
-    if (moby->b20 == 0) {
+    if (moby->state == 0) {
         patroller_init(moby);
     }
-    if (moby != 0 && moby->b20 != 0xFE && moby->b20 != 0xFD) {
-        pvars = moby->st;
+    if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD) {
+        pvars = moby->pvar;
         if (game_mode_current == 2) {
-            moby->b31 = 0;
-            moby->h34 = moby->h34 | 1;
-            ((PatrollerMoby *)moby_array)[pvars->f140].h34 = ((PatrollerMoby *)moby_array)[pvars->f140].h34 | 1;
-            ((PatrollerMoby *)moby_array)[pvars->f140].b31 = 0;
+            moby->in_view = 0;
+            moby->mode_flags = moby->mode_flags | 1;
+            ((struct Moby *)moby_array)[pvars->moby_index].mode_flags = ((struct Moby *)moby_array)[pvars->moby_index].mode_flags | 1;
+            ((struct Moby *)moby_array)[pvars->moby_index].in_view = 0;
             return;
         }
         if (game_mode_in_cutscene() == 0) {
-            moby->b31 = 1;
-            moby->h34 = moby->h34 & 0xFFFE;
-            ((PatrollerMoby *)moby_array)[pvars->f140].h34 = ((PatrollerMoby *)moby_array)[pvars->f140].h34 & 0xFFFE;
-            ((PatrollerMoby *)moby_array)[pvars->f140].b31 = 1;
+            moby->in_view = 1;
+            moby->mode_flags = moby->mode_flags & 0xFFFE;
+            ((struct Moby *)moby_array)[pvars->moby_index].mode_flags = ((struct Moby *)moby_array)[pvars->moby_index].mode_flags & 0xFFFE;
+            ((struct Moby *)moby_array)[pvars->moby_index].in_view = 1;
         }
-        if (moby->h34 & 2) {
+        if (moby->mode_flags & 2) {
             return;
         }
         patroller_carry_passenger(moby);
-        switch (moby->b20) {
+        switch (moby->state) {
         case 1:
             break;
         case 2:
-            walk_flags = walker_step_facing_point(moby, &pvars->v120);
+            walk_flags = walker_step_facing_point(moby, &pvars->point);
             patroller_avoid_watched(moby);
-            if (pvars->fB4 != 0) {
-                if (pvars->f148 != -1 && pvars->fB4 == ((PatrollerMoby *)moby_array) + pvars->f148) {
+            if (pvars->unk_B4 != 0) {
+                if (pvars->unk_148 != -1 && pvars->unk_B4 == ((struct Moby *)moby_array) + pvars->unk_148) {
                     goto walk;
                 }
-                if (pvars->f158 != -1 && pvars->fB4 == ((PatrollerMoby *)moby_array) + pvars->f158) {
+                if (pvars->unk_158 != -1 && pvars->unk_B4 == ((struct Moby *)moby_array) + pvars->unk_158) {
                     goto walk;
                 }
                 if (moby_damageable() == 0) {
-                    pvars->f174 = pvars->fB4;
+                    pvars->unk_174 = pvars->unk_B4;
                     patroller_set_anim(moby, 6, 0, 10);
                     moby_set_state(moby, 5, -1);
                     return;
@@ -167,18 +131,18 @@ void patroller_update(PatrollerMoby *moby) {
             }
         walk:
             if (walk_flags & 0x80) {
-                walk_path = (PatrolPath *)map_path_table[pvars->f14C];
-                pvars->h15C = pvars->h15C + pvars->h15E;
-                if (pvars->h15C >= walk_path->n) {
-                    pvars->h15C = walk_path->n - 2;
-                    pvars->h15E = -1;
+                walk_path = (PatrolPath *)map_path_table[pvars->map_path_index];
+                pvars->unk_15C = pvars->unk_15C + pvars->unk_15E;
+                if (pvars->unk_15C >= walk_path->n) {
+                    pvars->unk_15C = walk_path->n - 2;
+                    pvars->unk_15E = -1;
                 }
-                if (pvars->h15C < 0) {
-                    pvars->h15C = 1;
-                    pvars->h15E = 1;
+                if (pvars->unk_15C < 0) {
+                    pvars->unk_15C = 1;
+                    pvars->unk_15E = 1;
                 }
-                pvars->v120 = *(&walk_path->pt[0] + pvars->h15C);
-                pvars->v130 = moby->v0C0;
+                pvars->point = *(&walk_path->pt[0] + pvars->unk_15C);
+                pvars->unk_130 = moby->matrix[0];
                 if (patroller_other_ahead(moby) < 0.0f) {
                     moby_set_state(moby, 3, -1);
                     return;
@@ -186,7 +150,7 @@ void patroller_update(PatrollerMoby *moby) {
             }
             break;
         case 5:
-            distance = dist2_xy(&pvars->f174->x, &moby->x);
+            distance = dist2_xy(&pvars->unk_174->position.x, &moby->position.x);
             if (!(16.0f < distance)) {
                 if (patroller_avoid_watched(moby) == 0) {
                     break;
@@ -196,12 +160,12 @@ void patroller_update(PatrollerMoby *moby) {
             moby_set_state(moby, 2, -1);
             return;
         case 3:
-            if (moby->b42 == 2) {
-                yaw = fast_atan2(pvars->v120.x - moby->x, pvars->v120.y - moby->y);
+            if (moby->prev_seq == 2) {
+                yaw = fast_atan2(pvars->point.x - moby->position.x, pvars->point.y - moby->position.y);
                 walker_step_in_place_yaw(moby, yaw);
-                distance = angle_between(yaw, moby->fF8);
+                distance = angle_between(yaw, moby->rotation.z);
                 if (distance < 0.08726646f) {
-                    if (moby->b43 != 0) {
+                    if (moby->cur_seq != 0) {
                         moby_anim_blend(moby, 0, 0, 7);
                     }
                 }
@@ -209,53 +173,53 @@ void patroller_update(PatrollerMoby *moby) {
                 walker_step_in_place(moby);
             }
             if (patroller_other_ahead(moby) >= 0.0f) {
-                if (pvars->b179 ? pvars->h15E == 1 : pvars->h15E == -1) {
+                if (pvars->unk_179 ? pvars->unk_15E == 1 : pvars->unk_15E == -1) {
                     goto fin3;
                 }
-                pvars->h17A = 42;
+                pvars->unk_17A = 42;
                 moby_set_state(moby, 4, -1);
                 return;
             }
-            other_walker = ((PatrollerMoby *)moby_array) + pvars->f148;
-            if (other_walker->b20 != 3) {
+            other_walker = ((struct Moby *)moby_array) + pvars->unk_148;
+            if (other_walker->state != 3) {
                 return;
             }
-            wanted_direction = pvars->h15C < other_walker->st->h15C ? 1 : -1;
-            if (wanted_direction != pvars->h15E) {
-                node_path = (PatrolPath *)map_path_table[pvars->f14C];
-                pvars->h15E = wanted_direction;
-                pvars->h15C = pvars->h15C + wanted_direction;
-                if (pvars->h15C >= node_path->n) {
-                    pvars->h15C = node_path->n - 2;
-                    pvars->h15E = -1;
+            wanted_direction = pvars->unk_15C < ((PatrollerInitPatrollerVars *)other_walker->pvar)->unk_15C ? 1 : -1;
+            if (wanted_direction != pvars->unk_15E) {
+                node_path = (PatrolPath *)map_path_table[pvars->map_path_index];
+                pvars->unk_15E = wanted_direction;
+                pvars->unk_15C = pvars->unk_15C + wanted_direction;
+                if (pvars->unk_15C >= node_path->n) {
+                    pvars->unk_15C = node_path->n - 2;
+                    pvars->unk_15E = -1;
                 }
-                if (pvars->h15C < 0) {
-                    pvars->h15C = 1;
-                    pvars->h15E = 1;
+                if (pvars->unk_15C < 0) {
+                    pvars->unk_15C = 1;
+                    pvars->unk_15E = 1;
                 }
-                pvars->v120 = *(&node_path->pt[0] + pvars->h15C);
+                pvars->point = *(&node_path->pt[0] + pvars->unk_15C);
             }
         fin3:
-            if (moby->b43 != 2) {
+            if (moby->cur_seq != 2) {
                 moby_anim_blend(moby, 2, 0, 7);
             }
             moby_set_state(moby, 2, -1);
             return;
         case 4:
-            if (moby->b42 == 2) {
-                yaw = fast_atan2(pvars->v120.x - moby->x, pvars->v120.y - moby->y);
+            if (moby->prev_seq == 2) {
+                yaw = fast_atan2(pvars->point.x - moby->position.x, pvars->point.y - moby->position.y);
                 walker_step_in_place_yaw(moby, yaw);
-                distance = angle_between(yaw, moby->fF8);
+                distance = angle_between(yaw, moby->rotation.z);
                 if (distance < 0.08726646f) {
-                    if (moby->b43 != 0) {
+                    if (moby->cur_seq != 0) {
                         moby_anim_blend(moby, 0, 0, 7);
                     }
                 }
             } else {
                 walker_step_in_place(moby);
             }
-            if (timer_tick_short(&pvars->h17A) != 0) {
-                if (moby->b43 != 2) {
+            if (timer_tick_short(&pvars->unk_17A) != 0) {
+                if (moby->cur_seq != 2) {
                     moby_anim_blend(moby, 2, 0, 7);
                 }
                 moby_set_state(moby, 2, -1);
@@ -267,61 +231,60 @@ void patroller_update(PatrollerMoby *moby) {
 /* localdecomp:end func_L03_00396860 */
 
 /* localdecomp:start func_L03_00396E00 */
-/* PAL port of the NTSC-U match src/us/levels/func_L03_00395788.c */
-
-
 extern u8 story_flag_08[];
-extern u8 *moby_array;
-extern u128_t *map_path_table[];
 __asm__(".extern D_L03_001DF99C, 16");
 
 extern void moby_remove(void *);
 extern f32 raycast_down_height_front(void *, s32, s32, f32);
-extern void patroller_set_anim(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} PatrollerInitPath;
+
 
 /* First-frame setup of the patroller: removes it and its passenger when `story_flag_08` selects the
    other variant, otherwise puts it on the first node of its path with walking parameters. */
-void patroller_init(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    u8 *path;
+void patroller_init(struct Moby *moby) {
+    struct PatrollerVars *pvars = moby->pvar;
+    PatrollerInitPath *path;
     s32 path_index;
 
     if (story_flag_08[0] == 0) {
-        if (pvars[0x17C] == 1) {
+        if (pvars->unk_17C == 1) {
             moby_remove(moby);
-            moby_remove(moby_array + (*(s32 *)(pvars + 0x140) << 8));
+            moby_remove(moby_array + (pvars->unk_140 << 8));
             return;
         }
     } else {
-        if (pvars[0x17C] == 2) {
+        if (pvars->unk_17C == 2) {
             moby_remove(moby);
-            moby_remove(moby_array + (*(s32 *)(pvars + 0x140) << 8));
+            moby_remove(moby_array + (pvars->unk_140 << 8));
             return;
         }
     }
-    path_index = *(s32 *)(pvars + 0x14C);
+    path_index = pvars->path_index;
     if (path_index != -1) {
         path = map_path_table[path_index];
         if (*(s32 *)path >= 2) {
-            *(s32 *)(pvars + 0x170) = 0;
-            *(s16 *)(pvars + 0x15E) = 1;
-            *(s16 *)(pvars + 0x15C) = 1;
-            *(s128 *)(moby + 0x10) = *(s128 *)(path + 0x10);
-            *(f32 *)(moby + 0x18) = raycast_down_height_front(moby + 0x10, 0, 0, 0.5f);
-            *(s128 *)(pvars + 0x120) = *(s128 *)(path + 0x10 + (*(s16 *)(pvars + 0x15C) << 4));
-            *(f32 *)(pvars + 0x30) = 0.6f;
-            *(f32 *)(pvars + 0x38) = 1.0f;
-            *(f32 *)(pvars + 0x34) = 0.4f;
-            *(f32 *)(pvars + 0x3C) = 1.0f;
-            *(f32 *)(pvars + 0x50) = 0.0050265486f;
-            *(f32 *)(pvars + 0x40) = 1.4835298f;
-            *(f32 *)(pvars + 0x60) = 0.34906584f;
-            *(f32 *)(pvars + 0x5C) = 0.00392f;
-            *(f32 *)(pvars + 0x64) = 0.01f;
-            *(f32 *)(pvars + 0x58) = 0.050000004f;
-            *(f32 *)(pvars + 0x4C) = 0.25132743f;
-            *(f32 *)(pvars + 0x54) = 0.0050265486f;
+            pvars->unk_170 = 0;
+            pvars->unk_15E = 1;
+            pvars->unk_15C = 1;
+            *(vu0_q *)&moby->position = path->unk_10;
+            moby->position.z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
+            *(vu0_q *)&pvars->unk_120 = ((vu0_q *)path)[pvars->unk_15C + 1];
+            pvars->unk_30 = 0.6f;
+            pvars->unk_38 = 1.0f;
+            pvars->unk_34 = 0.4f;
+            pvars->unk_3C = 1.0f;
+            pvars->unk_50 = 0.0050265486f;
+            pvars->unk_40 = 1.4835298f;
+            pvars->unk_60 = 0.34906584f;
+            pvars->unk_5C = 0.00392f;
+            pvars->unk_64 = 0.01f;
+            pvars->unk_58 = 0.050000004f;
+            pvars->unk_4C = 0.25132743f;
+            pvars->unk_54 = 0.0050265486f;
             patroller_set_anim(moby, 2, 0, 0);
             moby_set_state(moby, 2, -1);
         } else {
@@ -334,11 +297,8 @@ void patroller_init(u8 *moby) {
 /* localdecomp:end func_L03_00396E00 */
 
 /* localdecomp:start func_L03_00396FF0 */
-typedef struct { u8 b[0x100]; } E_00396FF0;
-typedef struct { u8 pad0[0x140]; s32 idx; } S_00396FF0;
-typedef struct { u8 pad0[0x10]; f32 pos[4]; u8 pad1[0x11]; u8 on; u8 pad2[0x35]; S_00396FF0 *p; u8 pad3[0x8c]; f32 f; } A_00396FF0;
-extern E_00396FF0 *moby_array_00396FF0;
-extern E_00396FF0 *moby_array_sda;
+extern struct Moby *moby_array_00396FF0;
+extern struct Moby *moby_array_sda;
 __asm__(".extern D_001DF99C_sda, 4");
 extern u8 game_camera_position[];
 extern void moby_point_position(void *, s32, void *);
@@ -348,23 +308,23 @@ extern void moby_ground_probe(void *);
 /* Keeps the passenger moby attached to the patroller's point 0 and turned with it, and
    ground-probes both when they are near the camera. */
 void patroller_carry_passenger(void *moby_arg) {
-    A_00396FF0 *moby = moby_arg;
-    S_00396FF0 *pvars = moby->p;
-    moby_point_position(moby, 0, moby_array_00396FF0[pvars->idx].b + 0x10);
-    angle_approach(moby_array_00396FF0[pvars->idx].b + 0xF8, (u8 *)pvars + 0x144, 0, moby->f, 0.0025132743f, 0.0025132743f, 0.12566371f);
-    if (moby->on) {
-        if (vec_distance_squared(game_camera_position, moby->pos) < 576.0f) {
+    struct Moby *moby = moby_arg;
+    PatrollerInitView *pvars = moby->pvar;
+    moby_point_position(moby, 0, ((u8 *)&moby_array_00396FF0[pvars->idx].bsphere) + 0x10);
+    angle_approach(((u8 *)&moby_array_00396FF0[pvars->idx].bsphere) + 0xF8, (u8 *)pvars + 0x144, 0, moby->rotation.z, 0.0025132743f, 0.0025132743f, 0.12566371f);
+    if (moby->in_view) {
+        if (vec_distance_squared(game_camera_position, (u8 *)&moby->position) < 576.0f) {
             moby_ground_probe(moby);
-            ((u8 *)moby)[0x6F] = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
     {
-        E_00396FF0 *passenger;
-        if (moby_array_00396FF0[pvars->idx].b[0x31]) {
+        struct Moby *passenger;
+        if (moby_array_00396FF0[pvars->idx].in_view) {
             passenger = moby_array_00396FF0 + pvars->idx;
-            if (vec_distance_squared(game_camera_position, passenger->b + 0x10) < 576.0f) {
-                moby_ground_probe(moby_array_sda[pvars->idx].b);
-                moby_array_00396FF0[pvars->idx].b[0x6F] = 0x16;
+            if (vec_distance_squared(game_camera_position, ((u8 *)&passenger->bsphere) + 0x10) < 576.0f) {
+                moby_ground_probe((&moby_array_sda[pvars->idx].bsphere));
+                moby_array_00396FF0[pvars->idx].shadow_range = 0x16;
             }
         }
     }
@@ -372,17 +332,19 @@ void patroller_carry_passenger(void *moby_arg) {
 /* localdecomp:end func_L03_00396FF0 */
 
 /* localdecomp:start func_L03_00397138 */
-typedef struct { u8 pad0[0x140]; s32 idx; } S_00397138;
-typedef struct { u8 pad0[0x43]; u8 st; u8 pad1[0x24]; S_00397138 *p; } A_00397138;
-extern u8 *moby_array;
-extern void moby_anim_blend(void *, s32, s32, s32);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x43];
+    /* 0x43 */ u8 st;
+    /* 0x44 */ u8 pad1[0x24];
+    /* 0x68 */ PatrollerInitView *pvars;
+} A_00397138;
 /* Changes the animation of both the patroller and its passenger, unless the patroller already
    plays it. */
 void patroller_set_anim(void *moby, s32 anim, s32 start_frame, s32 blend) {
     A_00397138 *walker = moby;
-    S_00397138 *pvars;
+    PatrollerInitView *pvars;
     if (walker->st != anim) {
-        pvars = walker->p;
+        pvars = walker->pvars;
         moby_anim_blend(moby, anim, start_frame, blend);
         moby_anim_blend(moby_array + (pvars->idx << 8), anim, start_frame, blend);
     }
@@ -391,26 +353,38 @@ void patroller_set_anim(void *moby, s32 anim, s32 start_frame, s32 blend) {
 
 /* localdecomp:start func_L03_003971B0 */
 #include "vu0.h"
-typedef struct { u8 pad0[0x10]; vu0_v4 v10; u8 pad20[0x48]; u8 *p68; } A_003971B0;
-typedef struct { u8 pad0[0x10]; vu0_v4 v10; } E_003971B0;
-typedef struct { u8 pad0[0x120]; vu0_v4 v120; vu0_v4 v130; u8 pad140[8]; s32 i148; u8 pad14C[0x12]; s16 h15E; u8 pad160[0x19]; u8 b179; } P_003971B0;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ vu0_v4 unk_10;
+} E_003971B0;
+typedef struct {
+    /* 0x000 */ u8 pad0[0x120];
+    /* 0x120 */ vu0_v4 unk_120;
+    /* 0x130 */ vu0_v4 unk_130;
+    /* 0x140 */ u8 pad140[8];
+    /* 0x148 */ s32 unk_148;
+    /* 0x14C */ u8 pad14C[0x12];
+    /* 0x15E */ s16 unk_15E;
+    /* 0x160 */ u8 pad160[0x19];
+    /* 0x179 */ u8 unk_179;
+} P_003971B0;
 extern f32 vec3_dot(void *, void *);
 /* Returns a value that is positive when the other patroller (pvars+0x148) is ahead in the
    walking direction, and 0 when there is none. */
 f32 patroller_other_ahead(void *moby_arg) {
-    A_003971B0 *moby = moby_arg;
-    P_003971B0 *pvars = (P_003971B0 *)moby->p68;
+    struct Moby *moby = moby_arg;
+    P_003971B0 *pvars = (P_003971B0 *)moby->pvar;
     vu0_v4 to_other;
     vu0_v4 to_goal;
     E_003971B0 *other;
-    if (pvars->i148 != -1) {
-        other = (E_003971B0 *)moby_array_sda[pvars->i148].b;
-        vec_sub_ba(&to_other, &other->v10, &moby->v10);
-        if (pvars->b179 != 0 ? pvars->h15E == 1 : pvars->h15E == -1) {
-            vec_sub_ab(&to_goal, &pvars->v120, &moby->v10);
+    if (pvars->unk_148 != -1) {
+        other = (E_003971B0 *)&moby_array_sda[pvars->unk_148].bsphere;
+        vec_sub_ba(&to_other, &other->unk_10, &moby->position);
+        if (pvars->unk_179 != 0 ? pvars->unk_15E == 1 : pvars->unk_15E == -1) {
+            vec_sub_ab(&to_goal, &pvars->unk_120, &moby->position);
             return vec3_dot(&to_other, &to_goal);
         }
-        return vec3_dot(&to_other, &pvars->v130) + 0.1f;
+        return vec3_dot(&to_other, &pvars->unk_130) + 0.1f;
     }
     return 0.0f;
 }
@@ -419,23 +393,21 @@ f32 patroller_other_ahead(void *moby_arg) {
 /* localdecomp:start func_L03_00397260 */
 typedef struct {
     char pad0[0x120];
-    u128_t v120;
+    vu0_q unk_120;
     char pad130[0x18];
-    int i148;
-    int i14C;
-    int i150;
-    int i154;
+    int unk_148;
+    int map_path_index;
+    int unk_150;
+    int unk_154;
     char pad158[4];
-    short s15C;
-    short s15E;
+    short node;
+    short direction;
 } S_00397260;
 typedef struct {
     char pad0[0x68];
-    S_00397260 *p68;
+    S_00397260 *pvars;
 } O_00397260;
-extern u128_t *map_path_table[];
 __asm__(".extern D_L03_0021D8C0, 16");
-extern u8 *moby_array;
 extern f32 patroller_watched_on_path(void *);
 extern void patroller_set_direction(void *, int, int);
 
@@ -443,26 +415,26 @@ extern void patroller_set_direction(void *, int, int);
    it, tells the other patroller and returns 1. */
 int patroller_avoid_watched(void *moby) {
     O_00397260 *walker = moby;
-    S_00397260 *pvars = walker->p68;
-    u128_t *path = map_path_table[pvars->i14C];
+    S_00397260 *pvars = walker->pvars;
+    vu0_q *path = map_path_table[pvars->map_path_index];
     int previous_node, node;
     f32 side;
-    if (pvars->i150 != -1) {
-        node = pvars->s15C;
-        previous_node = node - pvars->s15E;
-        if (node >= pvars->i150) {
-            if (pvars->i154 >= node) {
+    if (pvars->unk_150 != -1) {
+        node = pvars->node;
+        previous_node = node - pvars->direction;
+        if (node >= pvars->unk_150) {
+            if (pvars->unk_154 >= node) {
                 side = patroller_watched_on_path(moby);
                 if (side != 0.0f) {
                     if (side > 0.0f) {
-                        pvars->s15E = -1;
-                        pvars->s15C = previous_node < pvars->s15C ? previous_node : pvars->s15C;
+                        pvars->direction = -1;
+                        pvars->node = previous_node < pvars->node ? previous_node : pvars->node;
                     } else if (side < 0.0f) {
-                        pvars->s15E = 1;
-                        pvars->s15C = pvars->s15C < previous_node ? previous_node : pvars->s15C;
+                        pvars->direction = 1;
+                        pvars->node = pvars->node < previous_node ? previous_node : pvars->node;
                     }
-                    pvars->v120 = path[pvars->s15C + 1];
-                    if (pvars->i148 != -1) patroller_set_direction(moby_array + (pvars->i148 << 8), pvars->s15C, pvars->s15E);
+                    pvars->unk_120 = path[pvars->node + 1];
+                    if (pvars->unk_148 != -1) patroller_set_direction(moby_array + (pvars->unk_148 << 8), pvars->node, pvars->direction);
                     return 1;
                 }
             }
@@ -476,19 +448,19 @@ int patroller_avoid_watched(void *moby) {
 #include "vu0.h"
 typedef struct {
     char pad0[0x14C];
-    int i14C;
-    int i150;
-    int i154;
-    int i158;
+    int map_path_index;
+    int unk_150;
+    int unk_154;
+    int unk_158;
 } S_00397390;
-typedef struct { s32 count; s32 pad4[3]; u128_t pts[1]; } P_00397390;
-typedef struct { char pad0[0x10]; vu0_v4 pos; char pad20[0x48]; S_00397390 *p68; } O_00397390;
-extern u128_t *map_path_table[];
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 pad4[3];
+    /* 0x10 */ vu0_q pts[1];
+} P_00397390;
 __asm__(".extern D_L03_0021D8C0, 16");
-extern u8 *moby_array;
 extern int world_up_axis_phoenix;
 __asm__(".extern D_L03_001D9BE0, 16");
-extern f32 vec3_dot(void *, void *);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 
@@ -496,15 +468,15 @@ extern void vec_set_length(void *, void *, f32);
    segment and returns its signed distance along that segment from the patroller, or 0. Only the
    first valid segment of the range is tested. */
 f32 patroller_watched_on_path(void *moby_arg) {
-    O_00397390 *moby = moby_arg;
-    S_00397390 *pvars = moby->p68;
+    struct Moby *moby = moby_arg;
+    S_00397390 *pvars = moby->pvar;
     P_00397390 *path;
     u8 *watched;
     int i;
-    if (pvars->i158 != -1 && pvars->i14C != -1) {
-        path = (P_00397390 *)map_path_table[pvars->i14C];
-        watched = moby_array + (pvars->i158 << 8);
-        for (i = pvars->i150; i < pvars->i154; i++) {
+    if (pvars->unk_158 != -1 && pvars->map_path_index != -1) {
+        path = (P_00397390 *)map_path_table[pvars->map_path_index];
+        watched = moby_array + (pvars->unk_158 << 8);
+        for (i = pvars->unk_150; i < pvars->unk_154; i++) {
             if (i >= 0 && i + 1 < path->count) {
                 vu0_v4 start;
                 vu0_v4 segment;
@@ -512,8 +484,8 @@ f32 patroller_watched_on_path(void *moby_arg) {
                 vu0_v4 offset;
                 vu0_v4 corner;
                 f32 r;
-                u128_t *cur = &path->pts[i];
-                *(u128_t *)&start = *cur;
+                vu0_q *cur = &path->pts[i];
+                *(vu0_q *)&start = *cur;
                 vec_sub_ba(&segment, &path->pts[i + 1], &start);
                 vec3_cross(&normal, &world_up_axis_phoenix, &segment);
                 vec_set_length(&normal, &normal, 2.0f);
@@ -527,7 +499,7 @@ f32 patroller_watched_on_path(void *moby_arg) {
                 vec_add_ab(&corner, &corner, &segment);
                 vec_sub_ab(&offset, watched + 0x10, &corner);
                 if (r * vec3_dot(&segment, &offset) >= 0.0f) return 0.0f;
-                vec_sub_ab(&offset, watched + 0x10, &moby->pos);
+                vec_sub_ab(&offset, watched + 0x10, &moby->position);
                 return vec3_dot(&segment, &offset);
             }
         }
@@ -539,20 +511,19 @@ f32 patroller_watched_on_path(void *moby_arg) {
 /* localdecomp:start func_L03_003975A8 */
 typedef struct {
     char pad0[0x120];
-    u128_t v120;
+    vu0_q unk_120;
     char pad130[0x1C];
-    int i14C;
+    int map_path_index;
     char pad150[0xC];
-    short s15C;
-    short s15E;
+    short node;
+    short direction;
 } S_003975A8;
 typedef struct {
     char pad0[0x68];
-    S_003975A8 *p68;
+    S_003975A8 *pvars;
     char pad6C[0x3E];
-    short sAA;
+    short unk_AA;
 } O_003975A8;
-extern u128_t *map_path_table[];
 __asm__(".extern D_L03_0021D8C0, 16");
 
 /* For a moby of class 0x18DE with a path, sets its walk direction and node and the matching goal
@@ -560,13 +531,13 @@ __asm__(".extern D_L03_0021D8C0, 16");
 void patroller_set_direction(void *moby, int node, int direction) {
     O_003975A8 *walker = moby;
     S_003975A8 *pvars;
-    if (walker->sAA == 0x18DE) {
-        pvars = walker->p68;
-        if (pvars->i14C != -1 && pvars->s15E != direction) {
-            u128_t *path = map_path_table[pvars->i14C];
-            pvars->s15E = direction;
-            pvars->s15C = node;
-            pvars->v120 = path[node + 1];
+    if (walker->unk_AA == 0x18DE) {
+        pvars = walker->pvars;
+        if (pvars->map_path_index != -1 && pvars->direction != direction) {
+            vu0_q *path = map_path_table[pvars->map_path_index];
+            pvars->direction = direction;
+            pvars->node = node;
+            pvars->unk_120 = path[node + 1];
         }
     }
 }
@@ -579,7 +550,6 @@ extern void *D_001DE310_sda;
 __asm__(".extern D_001DE310_sda, 8");
 extern s32 D_00142C10[];
 extern void level_visit_start(s32);
-extern void moby_set_state(void *, s32, s32);
 
 /* Starts vid-comic issue idx (probably) by going to its level, once flag 0x80000 of D_00142C10
    is set. */
@@ -592,7 +562,6 @@ void vidcomic_play_issue(s32 issue) {
 /* localdecomp:end func_L03_00397608 */
 
 /* localdecomp:start func_L03_00397650 */
-extern u8 D_001DE308_sda[4];
 __asm__(".extern D_001DE308_sda, 4");
 extern u8 item_owned_flags[8];
 /* Returns 1 if vid-comic issue i (probably) is available, going by `item_owned_flags` for its level. */

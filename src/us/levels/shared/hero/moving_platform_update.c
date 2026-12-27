@@ -1,84 +1,72 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L05_00360AE0 (src/levels/shared/L05_00360A10.c) */
 #include "vu0.h"
+#include "structs/shared_enemies_records.h"
+#include "structs/sound.h"
+#include "structs/cuboid.h"
 extern u8 hero_position_us[];
 extern u8 *cuboids_us;
 
 /* localdecomp:start func_L05_0035F890 */
 typedef struct MovingPlatformVars {
     u8 pad0[0x30];
-    vu0_v4 v30;
+    vu0_v4 unk_30;
     u8 pad40[0x2c];
-    u32 f6C;
-    vu0_v4 v70;
-    vu0_v4 v80;
-    s32 f90;
-    f32 f94;
-    f32 f98;
-    s16 f9C;
-    u8 f9E;
-    u8 f9F;
-    s8 fA0;
-    s8 fA1;
-    s8 fA2;
-    s8 fA3;
-    u8 fA4;
-    u8 fA5;
-    u8 fA6;
-    u8 fA7;
-    s32 fA8;
-    f32 fAC;
-    f32 fB0;
-    f32 fB4;
-    f32 fB8;
-    f32 fBC;
-    f32 fC0;
-    s32 fC4;
+    u32 unk_6C;
+    vu0_v4 from_position;
+    vu0_v4 from_angles;
+    s32 cuboid;
+    f32 unk_94;
+    f32 unk_98;
+    s16 moby_class;
+    u8 unk_9E;
+    u8 unk_9F;
+    s8 unk_A0;
+    s8 unk_A1;
+    s8 unk_A2;
+    s8 unk_A3;
+    u8 unk_A4;
+    u8 unk_A5;
+    u8 unk_A6;
+    u8 unk_A7;
+    s32 sound;
+    f32 unk_AC;
+    f32 unk_B0;
+    f32 offset_x;
+    f32 unk_B8;
+    f32 unk_BC;
+    f32 unk_C0;
+    s32 unk_C4;
 } MovingPlatformVars;
 
 typedef struct MovingPlatformMoby {
     u8 pad0[0x10];
-    vu0_v4 v10;
-    u8 f20;
+    vu0_v4 old;
+    u8 state;
     u8 pad21[0x13];
-    u16 f34;
+    u16 unk_34;
     u8 pad36[0xc];
-    u8 f42;
-    u8 f43;
+    u8 unk_42;
+    u8 unk_43;
     u8 pad44[4];
-    s32 f48;
+    s32 unk_48;
     u8 pad4c[0x14];
-    u8 f60;
+    u8 unk_60;
     u8 pad61[7];
-    MovingPlatformVars *p68;
+    MovingPlatformVars *unk_68;
     u8 pad6c[0xc];
-    s32 f78;
+    s32 color;
     u8 pad7c[0x74];
-    vu0_v4 vF0;
+    vu0_v4 oldrot;
 } MovingPlatformMoby;
 
-typedef struct MovingPlatformHeroView {
-    u8 pad0[0x35C];
-    MovingPlatformMoby *f35C;
-    s32 f360;
-    u8 pad364[10];
-    s16 f36E;
-} MovingPlatformHeroView;
-extern MovingPlatformHeroView D_001A4BE0_360AE0;
+extern struct Hero D_001A4BE0_360AE0;
 __asm__(".extern D_001A4BE0_360AE0, 16");
-typedef struct MovingPlatformSoundSlot {
-    u8 pad0[0xD0];
-    u8 fD0;
-    u8 padD1[0xB];
-    void *fDC;
-    u8 padE0[0x20];
-} MovingPlatformSoundSlot;
 extern u8 sound_slots_base_us[];
-extern u8 hero_position_us[];
-extern u8 *cuboids_us;
 extern u8 *D_L05_001DFD00_0035F890;
 __asm__(".extern D_L05_001DFD00_0035F890, 4");
 
@@ -88,141 +76,151 @@ extern void moving_platform_glow_draw(u8 *);
 extern void moby_change_class(void *, s32);
 extern void moby_lerp_to_cuboid(void *, void *, void *, s32, f32);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BE418(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void moby_anim_cut_us(void *, s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern s32 moby_is_triggered(void *);
 extern s32 moby_state_entered(void *);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_0039FB08(s32);
-extern f32 func_00388800(void *, void *);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern s32 func_00388398(void *);
-extern s32 func_003894A0(s32, s32, f32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void sound_stop_us(s32);
+extern f32 vec_distance_xy_us(void *, void *);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern s32 timer_tick_us(void *);
+extern s32 colour_lerp_us(s32, s32, f32);
 extern void moby_bob(void *, void *, void *, f32, f32, f32);
 extern void moby_wobble(void *, void *, void *, f32, f32, f32);
-extern void func_003BF838(void *, void *, void *, void *);
+extern void moby_record_motion_us(void *, void *, void *, void *);
 extern void draw_callback2_add(void *, void *);
 
-void moving_platform_update(MovingPlatformMoby *self) {
-    MovingPlatformVars *b = self->p68;
-    vu0_v4 old = self->v10;
-    vu0_v4 oldrot = self->vF0;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ vu0_q unk_30;
+    /* 0x40 */ u8 pad_40[0x40];
+} MovingPlatformUpdateDataEntry;
+
+
+/* Update for a moving platform that travels between its start and a destination cuboid. It leaves
+   when the hero rides it for 8 frames, triggers it or is nearer the other end, pauses if the hero
+   is just underneath, and stays put for good after one trip if it is one-way. */
+void moving_platform_update_us(MovingPlatformMoby *self) {
+    MovingPlatformVars *b = self->unk_68;
+    vu0_v4 old = self->old;
+    vu0_v4 oldrot = self->oldrot;
     vu0_v4 d;
     s32 ok;
     s32 near;
     s32 s0;
 
-    if (D_001A4BE0_360AE0.f35C == self && D_001A4BE0_360AE0.f360 >= 2 && D_001A4BE0_360AE0.f36E <= 0) {
-        b->fA5 = b->fA5 + 1;
-    } else if (D_001A4BE0_360AE0.f35C != self && b->fA5 != 0) {
-        b->fA5 = b->fA5 - 1;
+    if ((struct MovingPlatformMoby *)D_001A4BE0_360AE0.ground_moby == self && D_001A4BE0_360AE0.ground_frames >= 2 && D_001A4BE0_360AE0.air_frames <= 0) {
+        b->unk_A5 = b->unk_A5 + 1;
+    } else if ((struct MovingPlatformMoby *)D_001A4BE0_360AE0.ground_moby != self && b->unk_A5 != 0) {
+        b->unk_A5 = b->unk_A5 - 1;
     }
-    if (b->fA5 >= 11) {
-        b->fA5 = 10;
+    if (b->unk_A5 >= 11) {
+        b->unk_A5 = 10;
     }
-    switch (self->f20) {
+    switch (self->state) {
     case 0:
-        if (b->f90 == -1 && b->fA0 == -1) {
-            self->f34 |= 2;
+        if (b->cuboid == -1 && b->unk_A0 == -1) {
+            self->unk_34 |= 2;
             moby_set_state(self, 6, -1);
             return;
         }
-        b->f98 = 0.0f;
-        b->f6C |= 1;
-        b->v70 = self->v10;
-        b->v80 = self->vF0;
-        moby_change_class(self, b->f9C);
-        b->fA4 = 0;
-        if (b->f9E != 0) {
-            if (b->f90 != -1) {
-                *(vu0_q *)&self->v10 = *(vu0_q *)(D_L05_001DFD00_0035F890 + b->f90 * 128 + 0x30);
-                *(vu0_q *)&self->vF0 = *(vu0_q *)(cuboids_us + b->f90 * 128 + 0x70);
+        b->unk_98 = 0.0f;
+        b->unk_6C |= 1;
+        b->from_position = self->old;
+        b->from_angles = self->oldrot;
+        moby_change_class(self, b->moby_class);
+        b->unk_A4 = 0;
+        if (b->unk_9E != 0) {
+            if (b->cuboid != -1) {
+                *(vu0_q *)&self->old = ((MovingPlatformUpdateDataEntry *)D_L05_001DFD00_0035F890)[b->cuboid].unk_30;
+                *(vu0_q *)&self->oldrot = *(vu0_q *)&((Cuboid *)cuboids_us)[b->cuboid].angles;
             }
-            if (b->fA2 != -1) {
-                func_003BE418(self, b->fA2, 0);
+            if (b->unk_A2 != -1) {
+                moby_anim_cut_us(self, b->unk_A2, 0);
             }
             moby_set_state(self, 3, -1);
-            b->fB0 = 0.0f;
-            b->fB4 = 0.0f;
-            b->fB8 = 0.0f;
-            b->fBC = 0.0f;
+            b->unk_B0 = 0.0f;
+            b->offset_x = 0.0f;
+            b->unk_B8 = 0.0f;
+            b->unk_BC = 0.0f;
         } else {
-            if (b->fA0 != -1) {
-                func_003BE418(self, b->fA0, 0);
+            if (b->unk_A0 != -1) {
+                moby_anim_cut_us(self, b->unk_A0, 0);
             }
             moby_set_state(self, 1, -1);
         }
-        b->fC0 = self->v10.z;
+        b->unk_C0 = self->old.z;
         break;
     case 1:
         ok = 1;
-        if (self->f60 & 2) {
-            if (b->fA0 != -1 && self->f43 != b->fA0) {
-                func_003BE4F0(self, b->fA0, 0, 5);
+        if (self->unk_60 & 2) {
+            if (b->unk_A0 != -1 && self->unk_43 != b->unk_A0) {
+                moby_anim_blend_us(self, b->unk_A0, 0, 5);
             } else {
-                self->f48 = 0;
+                self->unk_48 = 0;
             }
         }
-        if (b->fA0 != -1 && self->f42 != b->fA0) {
+        if (b->unk_A0 != -1 && self->unk_42 != b->unk_A0) {
             ok = 0;
         }
-        s0 = platform_hero_side((u8 *)self) == 0;
-        if (ok && b->fA4 == 0 && (moby_is_triggered(self) != 0 || s0 || b->fA5 >= 10)) {
-            b->fA4 = 1;
-            if (b->fA1 != -1 && self->f43 != b->fA1) {
-                func_003BE4F0(self, b->fA1, 0, 5);
+        s0 = platform_hero_side(self) == 0;
+        if (ok && b->unk_A4 == 0 && (moby_is_triggered(self) != 0 || s0 || b->unk_A5 >= 10)) {
+            b->unk_A4 = 1;
+            if (b->unk_A1 != -1 && self->unk_43 != b->unk_A1) {
+                moby_anim_blend_us(self, b->unk_A1, 0, 5);
             }
             moby_set_state(self, 2, -1);
-        } else if (moby_is_triggered(self) == 0 && b->fA5 == 0) {
-            b->fA4 = 0;
+        } else if (moby_is_triggered(self) == 0 && b->unk_A5 == 0) {
+            b->unk_A4 = 0;
         }
         moving_platform_start_puffs_us((u8 *)self);
         break;
     case 2:
         if (moby_state_entered(self) != 0) {
-            if (b->fA7 != 0) {
-                b->fA8 = func_0039FE80(b->fA6, 4, self);
+            if (b->unk_A7 != 0) {
+                b->sound = moby_play_sound_us(b->unk_A6, 4, self);
             } else {
-                func_0039FE80(b->fA6, 0, self);
+                moby_play_sound_us(b->unk_A6, 0, self);
             }
         }
         near = 0;
-        if (*(f32 *)(cuboids_us + (b->f90 << 7) + 0x38) <= self->v10.z) {
-            if (func_00388800(&self->v10, hero_position_us) < 3.5f) {
-                if (*(f32 *)(hero_position_us + 8) < self->v10.z) {
-                    if (self->v10.z < *(f32 *)(hero_position_us + 8) + 3.0f) {
+        if (((Cuboid *)(cuboids_us + (b->cuboid << 7)))->position.z <= self->old.z) {
+            if (vec_distance_xy_us(&self->old, hero_position_us) < 3.5f) {
+                if (((struct GoalRecord *)hero_position_us)->goal.z < self->old.z) {
+                    if (self->old.z < ((struct GoalRecord *)hero_position_us)->goal.z + 3.0f) {
                         near = 1;
                     }
                 }
             }
         }
         if (near == 0) {
-            b->f98 = b->f98 + 1.0f / (b->f94);
-            if (b->f98 > 1.0f) {
-                b->f98 = 1.0f;
+            b->unk_98 = b->unk_98 + 1.0f / (b->unk_94);
+            if (b->unk_98 > 1.0f) {
+                b->unk_98 = 1.0f;
             }
-            moby_lerp_to_cuboid(self, &b->v70, &b->v80, b->f90, (1.0f - func_00388960(b->f98 * 3.14159274f)) * 0.5f);
-            if (self->f60 & 2) {
-                if (b->fA2 != -1 && self->f43 != b->fA2) {
-                    func_003BE4F0(self, b->fA2, 0, 5);
+            moby_lerp_to_cuboid(self, &b->from_position, &b->from_angles, b->cuboid, (1.0f - fast_cos_us(b->unk_98 * 3.14159274f)) * 0.5f);
+            if (self->unk_60 & 2) {
+                if (b->unk_A2 != -1 && self->unk_43 != b->unk_A2) {
+                    moby_anim_blend_us(self, b->unk_A2, 0, 5);
                 } else {
-                    self->f48 = 0;
+                    self->unk_48 = 0;
                 }
             }
         }
-        b->fC0 = self->v10.z;
-        if (b->f98 >= 1.0f) {
-            if (b->fA7 != 0) {
-                if (b->fA8 != -1) {
-                    if (((MovingPlatformSoundSlot *)(sound_slots_base_us + (b->fA8 << 7)))->fDC == self && ((MovingPlatformSoundSlot *)(sound_slots_base_us + (b->fA8 << 7)))->fD0 != 0) {
-                        func_0039FB08(b->fA8);
+        b->unk_C0 = self->old.z;
+        if (b->unk_98 >= 1.0f) {
+            if (b->unk_A7 != 0) {
+                if (b->sound != -1) {
+                    if (((struct SoundSlot *)(sound_slots_base_us + (b->sound << 7)))->owner == self && ((struct SoundSlot *)(sound_slots_base_us + (b->sound << 7)))->state != 0) {
+                        sound_stop_us(b->sound);
                     }
                 }
-                b->fA8 = -1;
+                b->sound = -1;
             }
-            b->f98 = 1.0f;
-            if (b->f9F != 0) {
+            b->unk_98 = 1.0f;
+            if (b->unk_9F != 0) {
                 moby_set_state(self, 5, -1);
             } else {
                 moby_set_state(self, 3, -1);
@@ -231,70 +229,70 @@ void moving_platform_update(MovingPlatformMoby *self) {
         break;
     case 3:
         ok = 1;
-        if (self->f60 & 2) {
-            if (b->fA2 != -1 && self->f43 != b->fA2) {
-                func_003BE4F0(self, b->fA2, 0, 5);
+        if (self->unk_60 & 2) {
+            if (b->unk_A2 != -1 && self->unk_43 != b->unk_A2) {
+                moby_anim_blend_us(self, b->unk_A2, 0, 5);
             } else {
-                self->f48 = 0;
+                self->unk_48 = 0;
             }
         }
-        if (b->fA2 != -1 && self->f42 != b->fA2) {
+        if (b->unk_A2 != -1 && self->unk_42 != b->unk_A2) {
             ok = 0;
         }
-        s0 = platform_hero_side((u8 *)self) == 1;
-        if (ok && b->fA4 == 0 && (moby_is_triggered(self) != 0 || s0 || b->fA5 >= 10)) {
-            b->fA4 = 1;
-            if (b->fA3 != -1 && self->f43 != b->fA3) {
-                func_003BE4F0(self, b->fA3, 0, 5);
+        s0 = platform_hero_side(self) == 1;
+        if (ok && b->unk_A4 == 0 && (moby_is_triggered(self) != 0 || s0 || b->unk_A5 >= 10)) {
+            b->unk_A4 = 1;
+            if (b->unk_A3 != -1 && self->unk_43 != b->unk_A3) {
+                moby_anim_blend_us(self, b->unk_A3, 0, 5);
             }
             moby_set_state(self, 4, -1);
-        } else if (moby_is_triggered(self) == 0 && b->fA5 == 0) {
-            b->fA4 = 0;
+        } else if (moby_is_triggered(self) == 0 && b->unk_A5 == 0) {
+            b->unk_A4 = 0;
         }
         break;
     case 4:
         if (moby_state_entered(self) != 0) {
-            if (b->fA7 != 0) {
-                b->fA8 = func_0039FE80(b->fA6, 4, self);
+            if (b->unk_A7 != 0) {
+                b->sound = moby_play_sound_us(b->unk_A6, 4, self);
             } else {
-                func_0039FE80(b->fA6, 0, self);
+                moby_play_sound_us(b->unk_A6, 0, self);
             }
         }
         near = 0;
-        if (b->fC0 >= b->v70.z) {
-            if (func_00388800(&self->v10, hero_position_us) < 3.5f) {
-                if (*(f32 *)(hero_position_us + 8) < b->fC0) {
-                    if (b->fC0 < *(f32 *)(hero_position_us + 8) + 3.0f) {
+        if (b->unk_C0 >= b->from_position.z) {
+            if (vec_distance_xy_us(&self->old, hero_position_us) < 3.5f) {
+                if (((struct GoalRecord *)hero_position_us)->goal.z < b->unk_C0) {
+                    if (b->unk_C0 < ((struct GoalRecord *)hero_position_us)->goal.z + 3.0f) {
                         near = 1;
                     }
                 }
             }
         }
         if (near == 0) {
-            b->f98 = b->f98 - 1.0f / (b->f94);
-            if (b->f98 < 0.0f) {
-                b->f98 = 0.0f;
+            b->unk_98 = b->unk_98 - 1.0f / (b->unk_94);
+            if (b->unk_98 < 0.0f) {
+                b->unk_98 = 0.0f;
             }
-            moby_lerp_to_cuboid(self, &b->v70, &b->v80, b->f90, (1.0f - func_00388960(b->f98 * 3.14159274f)) * 0.5f);
-            b->fC0 = self->v10.z;
-            if (self->f60 & 2) {
-                if (b->fA0 != -1 && self->f43 != b->fA0) {
-                    func_003BE4F0(self, b->fA0, 0, 5);
+            moby_lerp_to_cuboid(self, &b->from_position, &b->from_angles, b->cuboid, (1.0f - fast_cos_us(b->unk_98 * 3.14159274f)) * 0.5f);
+            b->unk_C0 = self->old.z;
+            if (self->unk_60 & 2) {
+                if (b->unk_A0 != -1 && self->unk_43 != b->unk_A0) {
+                    moby_anim_blend_us(self, b->unk_A0, 0, 5);
                 } else {
-                    self->f48 = 0;
+                    self->unk_48 = 0;
                 }
             }
         }
-        if (b->f98 <= 0.0f) {
-            if (b->fA7 != 0) {
-                if (b->fA8 != -1) {
-                    if (((MovingPlatformSoundSlot *)(sound_slots_base_us + (b->fA8 << 7)))->fDC == self && ((MovingPlatformSoundSlot *)(sound_slots_base_us + (b->fA8 << 7)))->fD0 != 0) {
-                        func_0039FB08(b->fA8);
+        if (b->unk_98 <= 0.0f) {
+            if (b->unk_A7 != 0) {
+                if (b->sound != -1) {
+                    if (((struct SoundSlot *)(sound_slots_base_us + (b->sound << 7)))->owner == self && ((struct SoundSlot *)(sound_slots_base_us + (b->sound << 7)))->state != 0) {
+                        sound_stop_us(b->sound);
                     }
                 }
-                b->fA8 = -1;
+                b->sound = -1;
             }
-            if (b->f9F != 0) {
+            if (b->unk_9F != 0) {
                 moby_set_state(self, 5, -1);
             } else {
                 moby_set_state(self, 1, -1);
@@ -302,19 +300,19 @@ void moving_platform_update(MovingPlatformMoby *self) {
         }
         break;
     case 5:
-        self->f34 |= 2;
+        self->unk_34 |= 2;
         break;
     }
-    moby_bob(self, &b->fB0, &b->fB4, 0.1f, 0.05f, b->fC0);
-    moby_wobble(self, &b->fB8, &b->fBC, 0.05f, 0.02f, 0.02f);
-    if (self->f20 < 5) {
-        vec_sub_ba(&d, &self->v10, &old);
-        func_003BF838(&b->v30, &d, &oldrot, &self->vF0);
+    moby_bob(self, &b->unk_B0, &b->offset_x, 0.1f, 0.05f, b->unk_C0);
+    moby_wobble(self, &b->unk_B8, &b->unk_BC, 0.05f, 0.02f, 0.02f);
+    if (self->state < 5) {
+        vec_sub_ba(&d, &self->old, &old);
+        moby_record_motion_us(&b->unk_30, &d, &oldrot, &self->oldrot);
     }
-    if (func_00388398(&b->fC4) != 0) {
-        b->fC4 = 60;
+    if (timer_tick_us(&b->unk_C4) != 0) {
+        b->unk_C4 = 60;
     }
-    self->f78 = func_003894A0(0x80B0B000, 0x80303000, func_00388978((f32)b->fC4 * 6.2831855f / 60.0f) * 0.5f + 0.5f);
+    self->color = colour_lerp_us(0x80B0B000, 0x80303000, fast_sin_us((f32)b->unk_C4 * 6.2831855f / 60.0f) * 0.5f + 0.5f);
     moving_platform_move_puffs_us((u8 *)self);
     draw_callback2_add(moving_platform_glow_draw, self);
 }

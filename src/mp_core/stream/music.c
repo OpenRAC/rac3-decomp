@@ -1,32 +1,37 @@
 #include "common.h"
 #include "structs/mp_stream_music.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_movie.h"
+#include "structs/audio_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_resolve_stream_sectors */
-typedef struct { s32 offset; s32 size; } StreamFile;
-typedef struct { StreamFile entries[41]; s32 pad; } LocalizedStreams;
+typedef struct {
+    /* 0x000 */ struct MpDiscDirectoryEntries entries[41];
+    /* 0x148 */ s32 pad;
+} LocalizedStreams;
 typedef struct {
     u8 pad0[0x1284];
     s32 voiceBase;
     u8 pad1288[0x1E78 - 0x1288];
-    StreamFile voiceFiles[1];
+    struct MpDiscDirectoryEntries voiceFiles[1];
     u8 pad1E80[0x224C - 0x1E80];
     s32 dialogBase;
     s32 dialogOffsets[1];
     u8 pad2254[0x7A04 - 0x2254];
     s32 musicBase;
-    StreamFile musicFiles[1];
+    struct MpDiscDirectoryEntries musicFiles[1];
     u8 pad7A10[0x921C - 0x7A10];
     s32 localBase;
 } StreamDirectory;
-typedef struct { u8 pad0[0xB7]; u8 language; } StreamOptions;
-typedef struct { s32 offsets[16][400]; u8 pad6400[0x564]; s32 base; } ExtendedStreams;
-extern StreamOptions mp_player_settings;
+typedef struct {
+    /* 0x0000 */ s32 offsets[16][400];
+    /* 0x6400 */ u8 pad6400[0x564];
+    /* 0x6964 */ s32 base;
+} ExtendedStreams;
+extern struct MpPlayerSettings mp_player_settings;
 extern ExtendedStreams mp_high_track_directory;
 extern int mp_disc_directory[];
 extern LocalizedStreams mp_voice_primary_offsets[];
@@ -34,8 +39,10 @@ extern LocalizedStreams mp_local_stream_primary_offsets[];
 extern LocalizedStreams mp_local_stream_secondary_offsets[];
 extern LocalizedStreams mp_voice_secondary_offsets[];
 
-/* mp_resolve_stream_sectors: Translate track into primary and optional secondary disc sectors.
-   Select the archive by thousands digit and use language-specific offsets where available. */
+/*
+ * Translate track into primary and optional secondary disc sectors. Select the archive by
+ * thousands digit and use language-specific offsets where available.
+ */
 void mp_resolve_stream_sectors(s32 track, s32 *primary, s32 *secondary) {
     *primary = 0;
     *secondary = 0;
@@ -138,9 +145,17 @@ extern s32 mp_find_free_sound_slot_0028C658(u8 *);
 extern void mp_object_stream_callback(void *, long);
 extern s32 sound_play_vag_parts(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, long);
 
-/* mp_start_object_stream: Resolve track, reserve a sound slot for the optional object and start
-   playback on the idle channel using flags and volume. */
-void mp_start_object_stream(s32 track, s32 flags, u8 *object, ObjectChannel *channel, s32 volume) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} MusicObject;
+
+
+/*
+ * Resolve track, reserve a sound slot for the optional object and start playback on the idle
+ * channel using flags and volume.
+ */
+void mp_start_object_stream(s32 track, s32 flags, MusicObject *object, ObjectChannel *channel, s32 volume) {
     StreamDefinition *definition;
     s32 first;
     s32 second;
@@ -185,7 +200,7 @@ void mp_start_object_stream(s32 track, s32 flags, u8 *object, ObjectChannel *cha
     mp_sound_state.entries[slot].distance = 0;
     qzero(&mp_sound_state.entries[slot].velocity);
     if (object != 0) {
-        *(vu0_q *)&mp_sound_state.entries[slot].position = *(vu0_q *)(object + 0x10);
+        *(vu0_q *)&mp_sound_state.entries[slot].position = object->unk_10;
         mp_sound_state.entries[slot].position.z = mp_sound_state.entries[slot].position.z + 1.0f;
     } else {
         soundFlags = 0x11;
@@ -202,30 +217,19 @@ void mp_start_object_stream(s32 track, s32 flags, u8 *object, ObjectChannel *cha
 /* localdecomp:end mp_start_object_stream */
 
 typedef struct {
-    u32 handle;
-    s16 track;
-    s16 volume;
-    s16 flags;
-    s16 state;
-    u8 pad8[4];
-    s16 crossfade;
-    u8 padE[2];
-    s32 poll_interval;
-    s32 sample_rate;
-} MusicChannel;
-typedef struct {
     u8 pad0[0x44];
-    MusicChannel channel[1];
+    MpTransitionStreamChannel channel[1];
 } MusicState;
 extern u8 mp_stream_state[];
 extern s32 mp_disc_directory[];
 extern void mp_music_start_callback(void *a0, long a1);
 extern void mp_music_restart_callback(s32 a0, long a1);
-extern s32 sound_play_vag_parts(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, long);
 
 /* localdecomp:start mp_start_music_pair */
-/* mp_start_music_pair: Start channel zero from adjacent entries at index with mode and volume.
-   Leave an active channel unchanged. */
+/*
+ * Start channel zero from adjacent entries at index with mode and volume. Leave an active channel
+ * unchanged.
+ */
 void mp_start_music_pair(s32 index, s32 mode, s32 volume)
 {
     MusicState *streams = (MusicState *)mp_stream_state;
@@ -255,8 +259,10 @@ void mp_start_music_pair(s32 index, s32 mode, s32 volume)
 /* localdecomp:end mp_start_music_pair */
 
 /* localdecomp:start mp_restart_music_pair */
-/* mp_restart_music_pair: Restart the pair at index with mode and volume using the restart
-   callback. Ignore negative indices or an occupied channel. */
+/*
+ * Restart the pair at index with mode and volume using the restart callback. Ignore negative
+ * indices or an occupied channel.
+ */
 void mp_restart_music_pair(s32 index, s32 mode, s32 volume)
 {
     MusicState *streams;
@@ -289,21 +295,23 @@ void mp_restart_music_pair(s32 index, s32 mode, s32 volume)
 /* localdecomp:end mp_restart_music_pair */
 
 /* localdecomp:start mp_queue_music_pair */
-extern int mp_disc_directory[];
-extern u8 mp_stream_state[];
-extern s32 sound_play_vag_parts(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, long);
 typedef struct {
     unsigned int handle;
     short track, volume, flags, state, fade, reservedE, crossfade, reserved12;
     int poll_interval, sample_rate;
     char tail[8];
 } TrackStreamChannel;
-typedef struct { u8 pad[0x44]; TrackStreamChannel channel[3]; } TrackStreamState;
+typedef struct {
+    /* 0x00 */ u8 pad[0x44];
+    /* 0x44 */ TrackStreamChannel channel[3];
+} TrackStreamState;
 extern void mp_music_queue_callback(int, long);
 
 /* from rac2-decomp's func_002B6D80 */
-/* mp_queue_music_pair: Queue the next pair at index on the current music handle, reversing
-   sector order. Save mode and volume for the transition. */
+/*
+ * Queue the next pair at index on the current music handle, reversing sector order. Save mode and
+ * volume for the transition.
+ */
 void mp_queue_music_pair(int index, int mode, int volume)
 {
     TrackStreamState *streams = (TrackStreamState *)mp_stream_state;
@@ -332,40 +340,22 @@ void mp_queue_music_pair(int index, int mode, int volume)
 
 /* localdecomp:start mp_start_transition_track */
 typedef struct {
-    u32 handle;
-    s16 track;
-    s16 volume;
-    s16 flags;
-    s16 state;
-    u8 pad8[4];
-    s16 crossfade;
-    u8 padE[2];
-    s32 poll_interval;
-    s32 sample_rate;
-} TransitionChannel;
-typedef struct {
-    u8 pad0[0xBC];
-    TransitionChannel channel[1];
-} TransitionState;
-typedef struct {
-    s32 offset;
-    s32 size;
-} TransitionFile;
-typedef struct {
     u8 pad0[0x7A04];
     s32 base;
-    TransitionFile entries[1];
+    struct MpDiscDirectoryEntries entries[1];
 } TransitionFiles;
-extern TransitionState mp_stream_state_0028CD70;
+extern MpTransitionStreamState mp_stream_state_0028CD70;
 extern TransitionFiles mp_disc_directory_0028CD70;
 extern void mp_transition_track_callback(s32 a0, long a1);
 extern s32 sound_play_vag_parts_0028CD70(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
                        s32 a8, s32 a9, void *a10, long a11);
 
-/* mp_start_transition_track: Start track on the fourth channel using the file at index, mode
-   and volume. Return 1 on submission or 0 if busy or missing. */
+/*
+ * Start track on the fourth channel using the file at index, mode and volume. Return 1 on
+ * submission or 0 if busy or missing.
+ */
 s32 mp_start_transition_track(s32 track, s32 index, s32 mode, s32 volume) {
-    TransitionState *streams = &mp_stream_state_0028CD70;
+    MpTransitionStreamState *streams = &mp_stream_state_0028CD70;
     TransitionFiles *directory;
     long first;
     s32 offset;
@@ -396,7 +386,7 @@ s32 mp_start_transition_track(s32 track, s32 index, s32 mode, s32 volume) {
 /* localdecomp:end mp_start_transition_track */
 
 /* localdecomp:start mp_stop_streams */
-/* A stream channel (rac2-decomp's StreamChannel, 0x28 bytes here). */
+/* A stream channel (rac2-decomp's MusicStreamChannel, 0x28 bytes here). */
 typedef struct {
     u32 handle;
     s16 track;
@@ -410,7 +400,7 @@ typedef struct {
     s32 poll_interval;
     s32 sample_rate;
     u8 pad1C[0xC];
-} StreamChannel;
+} MusicStreamChannel;
 typedef struct {
     u8 pad00[0x2C];
     s16 transitionState;
@@ -418,7 +408,7 @@ typedef struct {
     s16 nextTrack;
     s16 transitionIndex;
     u8 pad40[4];
-    StreamChannel channel[4];
+    MusicStreamChannel channel[4];
 } StreamState;
 extern StreamState mp_stream_state_0028CE58;
 __asm__(".extern mp_stream_state_0028CE58, 16");
@@ -435,8 +425,10 @@ extern s32 sound_check_disc_idle(s32);
 
 /* Stops the streams: waits (at most 180 polls) for the stream service, then resets the four
    channels. */
-/* mp_stop_streams: Stop playback and wait at most 180 frames for the service. Reset all four
-   channels and preserve a pending music selection. */
+/*
+ * Stop playback and wait at most 180 frames for the service. Reset all four channels and preserve
+ * a pending music selection.
+ */
 void mp_stop_streams(void) {
     StreamState *streams;
 
@@ -492,8 +484,7 @@ typedef struct {
 // Apply a single-zero address suffix identity here
 extern FadeState mp_stream_state_0028CF30;
 
-/* mp_begin_stream_fades: Set the fade fields of the two main channels and the transition track
-   to four. */
+/* Set the fade fields of the two main channels and the transition track to four. */
 void mp_begin_stream_fades(void) {
     // Route assignments to point directly to the single-zero alias target
     mp_stream_state_0028CF30.musicFade = 4;
@@ -503,7 +494,15 @@ void mp_begin_stream_fades(void) {
 /* localdecomp:end mp_begin_stream_fades */
 
 /* localdecomp:start mp_poll_stream_channel */
-typedef struct { u32 handle; s16 track; s16 volume; s16 flags; s16 state; s16 fade; u8 pauseTimer[2]; } StreamPollChannel;
+typedef struct {
+    /* 0x00 */ u32 handle;
+    /* 0x04 */ s16 track;
+    /* 0x06 */ s16 volume;
+    /* 0x08 */ s16 flags;
+    /* 0x0A */ s16 state;
+    /* 0x0C */ s16 fade;
+    /* 0x0E */ u8 pauseTimer[2];
+} StreamPollChannel;
 extern void sound_stop_handle(s32);
 extern void sound_pause_vag(s32);
 extern void sound_resume_vag(s32);
@@ -516,8 +515,10 @@ extern void mp_stream_interval_callback(s32, long);
 extern void mp_stream_remaining_callback(s32, long);
 extern void mp_stream_handle_callback(s32, long);
 extern void mp_stream_ready_callback(s32, long);
-/* mp_poll_stream_channel: Handle stop, pause and resume requests for channel. Poll a live
-   handle for playback status and clear the track when idle. */
+/*
+ * Handle stop, pause and resume requests for channel. Poll a live handle for playback status and
+ * clear the track when idle.
+ */
 void mp_poll_stream_channel(StreamPollChannel *channel) {
     s32 handle;
     if (channel->state != 9 && channel->handle != 0 && channel->handle != 0xFFFFFFFF) {
@@ -564,16 +565,45 @@ void mp_poll_stream_channel(StreamPollChannel *channel) {
 /* localdecomp:end mp_poll_stream_channel */
 
 /* localdecomp:start mp_update_streams */
-typedef struct { u32 handle; s16 track; s16 volume; s16 flags; s16 state; s16 fade; u8 pauseTimer[2]; } StreamHeader;
 typedef struct {
-    u32 handle; s16 track; s16 volume; s16 flags; s16 state; s16 fade; s16 pauseTimer; s16 crossfade; s16 reserved12;
-    s32 pollInterval; s32 remaining; s32 object; s32 slot; s32 timeout;
+    /* 0x00 */ u32 handle;
+    /* 0x04 */ s16 track;
+    /* 0x06 */ s16 volume;
+    /* 0x08 */ s16 flags;
+    /* 0x0A */ s16 state;
+    /* 0x0C */ s16 fade;
+    /* 0x0E */ s16 pauseTimer;
+    /* 0x10 */ s16 crossfade;
+    /* 0x12 */ s16 reserved12;
+    /* 0x14 */ s32 pollInterval;
+    /* 0x18 */ s32 remaining;
+    /* 0x1C */ s32 object;
+    /* 0x20 */ s32 slot;
+    /* 0x24 */ s32 timeout;
 } StreamPlaybackChannel;
 typedef struct {
-    u8 p0[4]; s16 readState; u8 cancelRead; u8 suspended; s32 sector; u8 pC[4]; s32 sectors; s32 destination;
-    void (*readCallback)(s32, s32); s32 callbackArg; u8 p20[4]; s32 pendingVoice; s32 voiceObject; s16 transitionState; u8 p2E[2];
-    s32 transitionLength; s32 fadeLength; s32 transitionDelay; s16 nextTrack; s16 transitionIndex; u8 p40[4];
-    StreamPlaybackChannel channels[4];
+    /* 0x00 */ u8 unk_00[4];
+    /* 0x04 */ s16 readState;
+    /* 0x06 */ u8 cancelRead;
+    /* 0x07 */ u8 suspended;
+    /* 0x08 */ s32 sector;
+    /* 0x0C */ u8 unk_0C[4];
+    /* 0x10 */ s32 sectors;
+    /* 0x14 */ s32 destination;
+    /* 0x18 */ void (*readCallback)(s32, s32);
+    /* 0x1C */ s32 callbackArg;
+    /* 0x20 */ u8 unk_20[4];
+    /* 0x24 */ s32 pendingVoice;
+    /* 0x28 */ s32 voiceObject;
+    /* 0x2C */ s16 transitionState;
+    /* 0x2E */ u8 unk_2E[2];
+    /* 0x30 */ s32 transitionLength;
+    /* 0x34 */ s32 fadeLength;
+    /* 0x38 */ s32 transitionDelay;
+    /* 0x3C */ s16 nextTrack;
+    /* 0x3E */ s16 transitionIndex;
+    /* 0x40 */ u8 unk_40[4];
+    /* 0x44 */ StreamPlaybackChannel channels[4];
 } StreamService;
 extern StreamService mp_stream_state_0028D160;
 __asm__(".extern career_stat_storage_0028D160, 4");
@@ -584,7 +614,10 @@ extern u8 career_second_stat_slot;
 extern u8 career_stat_storage;
 extern u8 mp_previous_stream_slot;
 extern u8 career_stat_storage_0028D160;
-typedef union { u32 words[2]; u8 bytes[8]; } PackedWord;
+typedef union {
+    u32 words[2];
+    u8 bytes[8];
+} PackedWord;
 extern s32 mp_first_music_pair;
 extern s32 mp_music_pair_count;
 extern f32 mp_primary_stream_gain;
@@ -596,19 +629,16 @@ extern s32 mp_random_integer(s32, s32);
 extern void mp_queue_music_pair(s32, s32, s32);
 extern s32 func_00280088(void *);
 extern s32 mp_start_transition_track(s32, s32, s32, s32);
-extern void mp_start_object_stream(s32, s32, u8 *, ObjectChannel *, s32);
+extern void mp_start_object_stream(s32, s32, MusicObject *, ObjectChannel *, s32);
 extern void mp_start_music_pair(s32, s32, s32);
-extern void mp_stream_handle_callback(s32, long);
 extern void sound_set_parameters_async(s32, s32, s32, s32, s32, s32, void *, long);
 extern void sound_set_parameters(s32, s32, s32, s32, s32, s32);
-extern void sound_resume_vag(s32);
 extern s32 sound_disc_sync(s32);
 extern s32 mp_start_disc_read(s32, s32, s32);
 extern int mp_set_sound_volume(unsigned int, int);
 extern void mp_poll_stream_channel(StreamPollChannel *);
-/* the hash helpers in the form of func_L39_006D9328's hide_006D9328: reveal reads a hidden word, hide stores one */
-/* reveal_0028D160: Read the stored word for slot using the supplied byte step. Return zero for
-   an unused slot. */
+/* the hash helpers in the form of `mp_player_lookup_account_info`'s hide_006D9328: reveal reads a hidden word, hide stores one */
+/* Read the stored word for slot using the supplied byte step. Return zero for an unused slot. */
 static __inline__ u32 reveal_0028D160(u8 *slot, s32 step) {
     PackedWord packed;
     u8 *address = slot;
@@ -636,8 +666,7 @@ static __inline__ u32 reveal_0028D160(u8 *slot, s32 step) {
     return packed.words[1];
 }
 
-/* hide_0028D160: Store value for slot using the supplied byte step. Rotate the slot index on
-   subsequent writes. */
+/* Store value for slot using the supplied byte step. Rotate the slot index on subsequent writes. */
 static __inline__ void hide_0028D160(u8 *slot, u32 value, s32 step) {
     PackedWord packed;
     u8 *address = slot;
@@ -668,8 +697,10 @@ static __inline__ void hide_0028D160(u8 *slot, u32 value, s32 step) {
     }
 }
 
-/* mp_update_streams: Service all four playback channels and any pending disc read. Start queued
-   voices, crossfade music and retry or complete reads. */
+/*
+ * Service all four playback channels and any pending disc read. Start queued voices, crossfade
+ * music and retry or complete reads.
+ */
 void mp_update_streams(void) {
     s16 readState;
     if (mp_stream_state_0028D160.suspended == 0) {
@@ -781,10 +812,10 @@ void mp_update_streams(void) {
             if (channel->state == 4 && channel->handle != -1 && channel->slot != -1)
                 mp_set_sound_volume(channel->slot, volume);
         }
-        mp_poll_stream_channel((StreamHeader *)&mp_stream_state_0028D160.channels[0]);
-        mp_poll_stream_channel((StreamHeader *)&mp_stream_state_0028D160.channels[3]);
-        mp_poll_stream_channel((StreamHeader *)&mp_stream_state_0028D160.channels[1]);
-        mp_poll_stream_channel((StreamHeader *)&mp_stream_state_0028D160.channels[2]);
+        mp_poll_stream_channel((StreamPollChannel *)&mp_stream_state_0028D160.channels[0]);
+        mp_poll_stream_channel((StreamPollChannel *)&mp_stream_state_0028D160.channels[3]);
+        mp_poll_stream_channel((StreamPollChannel *)&mp_stream_state_0028D160.channels[1]);
+        mp_poll_stream_channel((StreamPollChannel *)&mp_stream_state_0028D160.channels[2]);
         if (mp_stream_state_0028D160.channels[2].state == 2 && mp_stream_state_0028D160.channels[2].timeout < 0) {
             if ((u16)(mp_stream_state_0028D160.channels[1].state - 6) >= 2) mp_stream_state_0028D160.channels[1].state = 5;
             if ((u16)(mp_stream_state_0028D160.channels[2].state - 6) >= 2) mp_stream_state_0028D160.channels[2].state = 5;

@@ -4,27 +4,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x7058 - 0x4958];
-    u8 fX[1];
-} S_func_00498868;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    u8 x14;
-    u8 pad[3];
-} UnlockEntry;
-typedef struct { u8 pad0[0x1C4]; s32 w1C4; } MenuPadButtons;
-extern MenuPadButtons *hero_pad[] __attribute__((section(".sdata")));
+extern struct Pad *hero_pad[] __attribute__((section(".sdata")));
 
 /* declared by functions of L01_0049BE80.c, which this file was cut from */
 extern void *image_loader_get(s32);
@@ -35,19 +19,13 @@ extern s32 gui_element_set_sprite(s32, s32);
 extern void menu_1c3_start();
 
 /* localdecomp:start func_L01_0049C688 */
-typedef struct Menu1c3Row {
-    s32 label_id;
-    u8 pad[16];
-    u8 enabled;
-    u8 tail[3];
-} Menu1c3Row;
 extern s32 menu_1c3_shown_row, D_L01_001D9470, menu_1c3_saved_selection, menu_1c3_selected_row;
 __asm__(".extern D_L01_001D9468, 4");
 __asm__(".extern D_L01_001D9470, 4");
 __asm__(".extern D_L01_001D9474, 4");
 __asm__(".extern D_L01_001D9478, 4");
 extern f32 gui_screen_width_l01;
-extern Menu1c3Row menu_1c3_rows[];
+extern struct Menu1c3Rows menu_1c3_rows[];
 extern u8 menu_1c3_layout_table[];
 extern void menu_1c3_image_loader_start(void);
 extern s32 font_string_width(s32, s32, f32);
@@ -76,8 +54,8 @@ void menu_1c3_start(void) {
     f32 title_scale = 0.0f;
     f32 zero = 0.0f;
     s32 first_enabled;
-    Menu1c3Row *row;
-    Menu1c3Row *first_row;
+    struct Menu1c3Rows *row;
+    struct Menu1c3Rows *first_row;
     menu_1c3_image_loader_start();
     title_width = (f32)font_string_width(text_get(0x1C3), -1, 1.2f) / gui_screen_width_l01;
     if (title_width > max_title_width) {
@@ -103,7 +81,7 @@ void menu_1c3_start(void) {
         row = first_row;
         first_enabled = -1;
         while (row->label_id && first_enabled < 0) {
-            if (row->enabled) first_enabled = i;
+            if (row->flag) first_enabled = i;
             row++;
             i++;
         }

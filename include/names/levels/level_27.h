@@ -32,6 +32,7 @@
 #define item_available_on_level func_L27_003F3290
 #define joint_smoke_puffs_spawn func_L27_003FCBA0
 #define aquatos_base_cutscene_update func_L27_003FCDE0
+#define aquatos_base_countdown_active func_L27_00431478
 #define popup_unlock_list_refresh func_L27_00472100
 #define popup_unlock_list_refresh_any func_L27_00473230
 #define popup_unlock_list_refresh_forced func_L27_00474338

@@ -1,17 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/ssl3_types.h"
 
 /* localdecomp:start func_L39_004EB100 */
-/* log: v1 ssl3_output_cert_chain shape */
 typedef struct {
     s32 num;
     void **data;
 } SslStack;
 
-typedef struct {
-    s32 length;
-    u8 *data;
-} BufMem;
 
 typedef struct {
     u8 _p0[0x18];
@@ -31,7 +27,7 @@ typedef struct {
 
 typedef struct {
     s32 type;
-    void *x509;
+    void *cert;
 } X509Object;
 
 extern s32 buf_mem_grow(void *, s32);
@@ -47,8 +43,10 @@ extern s32 ssl_dispatch_name_compare(void *, void *);
 extern void ssl_dispatch_store_ctx_cleanup(void *);
 extern void ssl_dispatch_store_ctx_free(void *);
 
-/* ssl3_output_cert_chain: Encode cert, its chain and extra certificates in the handshake buffer
- * of ssl. Return the complete message length or zero on error. */
+/*
+ * Encode cert, its chain and extra certificates in the handshake buffer of ssl. Return the
+ * complete message length or zero on error.
+ */
 unsigned long ssl3_output_cert_chain(SslConnection *ssl, void *cert) {
     u8 *cursor;
     s32 encoded_len, i;
@@ -90,7 +88,7 @@ unsigned long ssl3_output_cert_chain(SslConnection *ssl, void *cert) {
             if (i <= 0) {
                 break;
             }
-            cert = issuer.x509;
+            cert = issuer.cert;
             ssl_dispatch_cert_free(cert);
         }
         if (ssl->ctx->cert_store != 0) {
@@ -159,15 +157,17 @@ typedef struct {
     s32 init_num;
     u8 _p44[0x54 - 0x44];
     Ssl3State *s3;
-} SSL_004EB540;
+} SSL;
 
 extern s32 ssl3_read_bytes(void *, s32, void *, s32);
 extern s32 ssl3_send_alert(void *, s32, s32);
 extern s32 ssl3_read_retry(s32 *, s32);
 
-/* ssl3_get_message: Read or reuse a handshake message on ssl. Check expected_type and limit
- * across the header and body states. Set complete and return the size or an I/O or error result. */
-long ssl3_get_message(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 expected_type, long limit, s32 *complete) {
+/*
+ * Read or reuse a handshake message on ssl. Check expected_type and limit across the header and
+ * body states. Set complete and return the size or an I/O or error result.
+ */
+long ssl3_get_message(SSL *ssl, s32 header_state, s32 body_state, s32 expected_type, long limit, s32 *complete) {
     u8 *cursor;
     unsigned long length;
     long size, remaining;
@@ -212,7 +212,7 @@ long ssl3_get_message(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 e
             ERR_put_error(20, 142, 152, 0, 0);
             goto f_err;
         }
-        if (length && !buf_mem_grow(ssl->init_buf, (s32)length)) {
+        if (length && !buf_mem_grow(ssl->init_buf, length)) {
             ERR_put_error(20, 142, 0x807, 0, 0);
             goto err;
         }
@@ -226,7 +226,7 @@ long ssl3_get_message(SSL_004EB540 *ssl, s32 header_state, s32 body_state, s32 e
     remaining = size;
     if (remaining > 0) {
     again2:
-        received = ssl3_read_bytes(ssl, 22, &cursor[ssl->init_num], (s32)remaining);
+        received = ssl3_read_bytes(ssl, 22, &cursor[ssl->init_num], remaining);
         if (received != (s32)remaining) {
             remaining -= received;
             if (received > 0) {

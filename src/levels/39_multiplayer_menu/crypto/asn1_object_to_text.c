@@ -12,15 +12,14 @@ typedef struct Asn1Object {
 extern s32 OBJ_obj2nid(Asn1Object *);
 extern u8 *obj_nid2ln(s32);
 extern u8 *obj_nid2sn(s32);
-extern long func_00130760(long, long);
+extern long divide_u64(long, long);
 extern s32 mp_sprintf(void *, void *, ...);
 extern s32 mp_strlen(void *);
 extern void mp_strncpy(void *, void *, s32);
 extern u8 asn1_oid_first_pair_format[];
 extern u8 asn1_oid_component_format[];
 
-/* asn1_object_to_text: Format the object name or dotted identifier in dst within capacity.
- * Return the text length. */
+/* Format the object name or dotted identifier in dst within capacity. Return the text length. */
 s32 asn1_object_to_text(u8 *dst, s32 capacity, Asn1Object *object) {
     u8 arc_text[0x30];
     s32 nid;
@@ -57,7 +56,7 @@ s32 asn1_object_to_text(u8 *dst, s32 capacity, Asn1Object *object) {
             }
         }
         /* The first encoded value holds two arcs of the identifier, as 40 * first + second. */
-        nid = func_00130760(component, 0x28);
+        nid = divide_u64(component, 0x28);
         i++;
         if (nid > 2) {
             nid = 2;
@@ -103,7 +102,7 @@ s32 asn1_object_to_text(u8 *dst, s32 capacity, Asn1Object *object) {
 /* localdecomp:start func_L39_004D9ED8 */
 extern char bio_buffer_methods[];
 
-/* bio_buffer_method: Return the method table for the buffering BIO filter. */
+/* Return the method table for the buffering BIO filter. */
 void *bio_buffer_method(void) {
     return bio_buffer_methods;
 }
@@ -133,8 +132,7 @@ typedef struct BioBufferNewView2_004D9EE8 {
 extern void *CRYPTO_malloc(s32);
 extern void CRYPTO_free(void *);
 
-/* bio_buffer_new: Allocate separate 1 KiB input and output buffers for bio. Return 1 on success
- * or zero. */
+/* Allocate separate 1 KiB input and output buffers for bio. Return 1 on success or zero. */
 s32 bio_buffer_new(BioBufferNewView2_004D9EE8 *bio) {
     BioBufferContext *context;
 
@@ -167,7 +165,6 @@ s32 bio_buffer_new(BioBufferNewView2_004D9EE8 *bio) {
 /* localdecomp:end func_L39_004D9EE8 */
 
 /* localdecomp:start func_L39_004D9F90 */
-extern void CRYPTO_free(void *);
 
 typedef struct BioBufferFreeView_004D9F90 {
     u8 pad0[0x8];
@@ -185,8 +182,10 @@ typedef struct BioBufferFreeView2_004D9F90 {
     BioBufferFreeView_004D9F90 *data;
 } BioBufferFreeView2_004D9F90;
 
-/* bio_buffer_free: Release the input and output buffers of bio and clear its state. Return zero
- * for null or 1 otherwise. */
+/*
+ * Release the input and output buffers of bio and clear its state. Return zero for null or 1
+ * otherwise.
+ */
 s32 bio_buffer_free(BioBufferFreeView2_004D9F90 *bio) {
     BioBufferFreeView_004D9F90 *context;
 
@@ -229,8 +228,10 @@ extern void bio_reset_retry_flags(BufferedBio *);
 extern s32 BIO_read(s32, u8 *, s32);
 extern void bio_copy_next_retry(BufferedBio *);
 
-/* buffer_read: Read up to outl bytes into out, consuming buffered input before the next BIO.
- * Return the byte count or read status. */
+/*
+ * Read up to outl bytes into out, consuming buffered input before the next BIO. Return the byte
+ * count or read status.
+ */
 s32 buffer_read(BufferedBio *bio, u8 *out, s32 outl) {
     s32 received, copied = 0;
     BufferReadView_004DA008 *ctx;
@@ -322,11 +323,12 @@ typedef struct BufferWriteView2_004DA180 {
 extern void bio_reset_retry_flags(); /* declared in `buffer_read` with its struct type */
 extern s32 BIO_write(void *, const char *, s32);
 extern void bio_copy_next_retry(); /* declared in `buffer_read` with its struct type */
-extern void *mp_memcpy(void *, void *, s32);
 
 /* OpenSSL 0.9.x crypto/bio/bf_buff.c, buffer_write */
-/* buffer_write: Buffer inl bytes from in and flush full buffers to the next BIO. Return the
- * count accepted or write status. */
+/*
+ * Buffer inl bytes from in and flush full buffers to the next BIO. Return the count accepted or
+ * write status.
+ */
 s32 buffer_write(BufferWriteView2_004DA180 *bio, const char *in, s32 inl) {
     s32 written;
     s32 copied = 0;
@@ -399,39 +401,22 @@ start:
 /* localdecomp:end func_L39_004DA180 */
 
 /* localdecomp:start func_L39_004DA368 */
-typedef struct BufferCtrlView_004DA368 {
-    /* 0x00 */ s32 ibuf_size;
-    /* 0x04 */ s32 obuf_size;
-    /* 0x08 */ char *ibuf;
-    /* 0x0C */ s32 ibuf_len;
-    /* 0x10 */ s32 ibuf_off;
-    /* 0x14 */ char *obuf;
-    /* 0x18 */ s32 obuf_len;
-    /* 0x1C */ s32 obuf_off;
-} BufferCtrlView_004DA368;
 
-typedef struct BufferCtrlView2_004DA368 {
-    /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ BufferCtrlView_004DA368 *ptr;
-    /* 0x24 */ void *next_bio;
-} BufferCtrlView2_004DA368;
 
 extern void bio_reset_retry_flags(); /* declared in `buffer_read` with its struct type */
-extern s32 BIO_write(void *, const char *, s32);
 extern void bio_copy_next_retry(); /* declared in `buffer_read` with its struct type */
-extern void *mp_memcpy(void *, void *, s32);
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
 extern long bio_ctrl(void *, s32, long, void *);
 extern s32 bio_int_ctrl(void *, s32, s32, s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* OpenSSL 0.9.x crypto/bio/bf_buff.c, buffer_ctrl */
-/* buffer_ctrl: Apply cmd with num and ptr to the filter buffers of bio or forward it. Return the
- * control result. */
-long buffer_ctrl(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *ptr) {
+/*
+ * Apply cmd with num and ptr to the filter buffers of bio or forward it. Return the control
+ * result.
+ */
+long buffer_ctrl(BufferWriteView2_004DA180 *bio, s32 cmd, long num, void *ptr) {
     void *dbio;
-    BufferCtrlView_004DA368 *ctx;
+    BufferWriteView_004DA180 *ctx;
     long ret = 1;
     char *input_buf;
     char *output_buf;
@@ -480,7 +465,7 @@ long buffer_ctrl(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *ptr) {
     /* Load the input buffer with num bytes from ptr. */
     case 0x7A:
         if (num > ctx->ibuf_size) {
-            input_buf = CRYPTO_malloc((s32)num);
+            input_buf = CRYPTO_malloc(num);
             if (input_buf == 0) {
                 goto malloc_error;
             }
@@ -490,35 +475,35 @@ long buffer_ctrl(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *ptr) {
             ctx->ibuf = input_buf;
         }
         ctx->ibuf_off = 0;
-        ctx->ibuf_len = (s32)num;
-        mp_memcpy(ctx->ibuf, ptr, (s32)num);
+        ctx->ibuf_len = num;
+        mp_memcpy(ctx->ibuf, ptr, num);
         ret = 1;
         break;
     /* Resize the buffers: ptr picks input (0) or output, and a null ptr means both. */
     case 0x75:
         if (ptr != 0) {
-            which_buffer = (s32 *)ptr;
+            which_buffer = ptr;
             if (*which_buffer == 0) {
-                input_size = (s32)num;
+                input_size = num;
                 output_size = ctx->obuf_size;
             } else {
                 input_size = ctx->ibuf_size;
-                output_size = (s32)num;
+                output_size = num;
             }
         } else {
-            input_size = (s32)num;
-            output_size = (s32)num;
+            input_size = num;
+            output_size = num;
         }
         input_buf = ctx->ibuf;
         output_buf = ctx->obuf;
         if (input_size > 0x400 && input_size != ctx->ibuf_size) {
-            input_buf = CRYPTO_malloc((s32)num);
+            input_buf = CRYPTO_malloc(num);
             if (input_buf == 0) {
                 goto malloc_error;
             }
         }
         if (output_size > 0x400 && output_size != ctx->obuf_size) {
-            output_buf = CRYPTO_malloc((s32)num);
+            output_buf = CRYPTO_malloc(num);
             if (output_buf == 0) {
                 if (input_buf != ctx->ibuf) {
                     CRYPTO_free(input_buf);
@@ -607,8 +592,9 @@ extern s32 BIO_read(); /* declared in `buffer_read` as (s32, u8 *, s32) */
 extern void bio_copy_next_retry(); /* declared in `buffer_read` with its struct type */
 
 /* OpenSSL 0.9.x crypto/bio/bf_buff.c, buffer_gets */
-/* buffer_gets: Read a line from filter into out within size. Return the copied count or the next
- * BIO's status. */
+/*
+ * Read a line from filter into out within size. Return the copied count or the next BIO's status.
+ */
 s32 buffer_gets(BufferGetsView2_004DA7B0 *filter, char *out, s32 size) {
     BufferGetsView_004DA7B0 *bio = filter->b;
     s32 total = 0;
@@ -658,10 +644,8 @@ s32 buffer_gets(BufferGetsView2_004DA7B0 *filter, char *out, s32 size) {
 /* localdecomp:end func_L39_004DA7B0 */
 
 /* localdecomp:start func_L39_004DA920 */
-extern s32 BIO_write(void *, const char *, s32);
 
-/* bio_buffer_puts: Pass text without its terminator to the buffering BIO and return the write
- * result. */
+/* Pass text without its terminator to the buffering BIO and return the write result. */
 s32 bio_buffer_puts(void *bio, const char *text) {
     return BIO_write(bio, text, mp_strlen(text));
 }

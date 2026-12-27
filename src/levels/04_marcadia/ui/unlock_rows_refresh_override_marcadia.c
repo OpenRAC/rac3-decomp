@@ -1,13 +1,12 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_04.h"
-#include "names/levels/shared.h"
 
 /* localdecomp:start func_L04_004AD6A8 */
 typedef struct {
     u32 key;
-    u32 f4;
-    u32 f8;
+    u32 unk_04;
+    u32 unk_08;
     u32 *bits;
     u32 mode;
     u8 unlocked;

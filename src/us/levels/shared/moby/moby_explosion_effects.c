@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_moby_records.h"
 
 /* localdecomp:start func_L01_003BACE8 */
 extern u8 D_L01_002BB0F0_003BACE8[];
@@ -14,33 +15,33 @@ extern void moby_ground_probe(void *);
 /* Steps a moby state machine: state 0 calls a handler from an allocated record, state 2 triggers
  * `moby_ground_probe` when the hero is near, state 3 times out after 0x259 frames, and state 1 resets
  * flags and stops its sounds. */
-void func_L01_003BACE8(u8 *a0) {
+void explosion_controller_update_us(struct ClassL01_003bace8Record *a0) {
     s32 *r;
     s32 h;
-    switch(a0[0x20]) {
+    switch(a0->state) {
     case 0:
         r=class_vtable_get(0x194C,0,4);
         if(r!=0)((void (*)(void *,void *))r[0])(a0,D_L01_002BB0F0_003BACE8);
         goto trans;
     case 2:
-        if(a0[0x31]!=0) {
-            if(vec_distance_squared(camera_transform_us,a0+0x10)<1024.0f) {
+        if(a0->unk_31!=0) {
+            if(vec_distance_squared(camera_transform_us,&a0->unk_10)<1024.0f) {
                 moby_ground_probe(a0);
-                a0[0x6F]=30;
+                a0->unk_6F=30;
             }
         }
         break;
     case 3:
-        h=*(u16 *)(a0+0x96)+1;
-        *(u16 *)(a0+0x96)=h;
+        h=a0->unk_96+1;
+        a0->unk_96=h;
         if((u16)h<0x259)break;
 trans:
         moby_set_state(a0,1,-1);
     case 1:
-        *(s32 *)(a0+0x98)=0;
-        *(u16 *)(a0+0x34)=(*(u16 *)(a0+0x34)|0x41)&0xEFFF;
+        a0->unk_98=0;
+        a0->unk_34=(a0->unk_34|0x41)&0xEFFF;
         moby_sounds_stop(a0,1);
-        *(u16 *)(a0+0x34)|=2;
+        a0->unk_34|=2;
         break;
     }
 }

@@ -3,21 +3,11 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/save/fill_save_slot_info.h"
+#include "structs/boot_elf_records.h"
+#include "structs/save_types.h"
 
-typedef struct { u8 *f0; s32 f4, f8, fC; } SaveSection;
-typedef struct { s32 f0; u8 p4[0x20]; struct { s32 f24; u8 p28[0x9C]; } c[1]; } S_005A8968;
-typedef struct { u8 p0[0x14C]; s32 f14C; } SH_005A8968;
 
 /* localdecomp:start func_L39_005A88B0 */
-typedef struct {
-    int first, second, third, fourth;
-    char stamp[8];
-    int invalid;
-} SaveInfoEntry;
-typedef struct {
-    char header[0x30];
-    SaveInfoEntry entries[4];
-} SaveInfoSlot;
 extern SaveInfoSlot mp_memcard_block[];
 extern void *memcpy(void *, const void *, unsigned int);
 int save_checksum_ok(char *a0);
@@ -25,23 +15,23 @@ int save_checksum_ok(char *a0);
 /* from rac2-decomp's func_0029B0B0, renamed, constants adapted */
 /* Fills the menu's summary of one save entry (slot, entry) from the save image at src: a damaged
    flag from the section checksum, four values and an 8-byte time stamp. */
-void func_L39_005A88B0(char *src, int slot, int entry)
+void fill_save_slot_info(struct SaveRecord *src, int slot, int entry)
 {
-    mp_memcard_block[slot].entries[entry].invalid = save_checksum_ok(src) == 0;
-    src += 0x10;
+    mp_memcard_block[slot].entries[entry].invalid = save_checksum_ok((char *)src) == 0;
+    src = (struct SaveRecord *)(src->unk_10);
     mp_memcard_block[slot].entries[entry].first = *(int *)src;
-    src += 0xC;
+    src = (struct SaveRecord *)(src->unk_0C);
     mp_memcard_block[slot].entries[entry].second = *(int *)src;
-    mp_memcard_block[slot].entries[entry].third = *(unsigned char *)(src + 0x32);
-    src += 0x88;
+    mp_memcard_block[slot].entries[entry].third = src->unk_32;
+    src = (struct SaveRecord *)((u8 *)src + 0x88);
     mp_memcard_block[slot].entries[entry].fourth = *(int *)src;
-    memcpy(mp_memcard_block[slot].entries[entry].stamp, src + 0xC, 8);
+    memcpy(mp_memcard_block[slot].entries[entry].stamp, &src->unk_08[4], 8);
 }
 /* localdecomp:end func_L39_005A88B0 */
 
 /* localdecomp:start func_L39_005A8968 */
 extern s32 D_001D79B0_sda;
-extern S_005A8968 mp_memcard_block_short;
+extern FillSaveSlotInfoView mp_memcard_block_short;
 extern s32 save_checksum_ok();
 extern s32 savegame_block_size();
 extern s32 mp_memcmp();
@@ -49,7 +39,7 @@ extern void copy_memory_aligned();
 /* Restores a save image into memory: after the checksum test, each chunk (id, size, data) is
    copied to the table entry with the same id, at copy number idx. Returns the number of problems
    (unknown, missing or resized chunks, or a wrong total), or 1 at once when the checksum fails. */
-s32 func_L39_005A8968(u8 *cursor, u8 *end, s32 copy_index, SaveSection *table) {
+s32 memcard_restore_data(u8 *cursor, u8 *end, s32 copy_index, FillSaveSlotInfoSaveSection *table) {
     s32 problems, total, i, copy_size;
     u8 *dest, *chunk_data;
     s32 *slot;
@@ -59,27 +49,27 @@ s32 func_L39_005A8968(u8 *cursor, u8 *end, s32 copy_index, SaveSection *table) {
     cursor += 8;
     problems = 0;
     total = 8;
-    for (i = 0; table[i].f0 != 0; i++) table[i].fC = 0;
+    for (i = 0; table[i].unk_00 != 0; i++) table[i].unk_0C = 0;
     while (cursor < end && *(s32 *)cursor != -1) {
-        for (i = 0; table[i].f0 != 0; i++) {
-            if (table[i].f8 == *(s32 *)cursor) break;
+        for (i = 0; table[i].unk_00 != 0; i++) {
+            if (table[i].unk_08 == *(s32 *)cursor) break;
         }
-        if (table[i].f0 != 0) {
-            dest = table[i].f0 + copy_index * table[i].f4;
-            if (((s32 *)cursor)[1] == table[i].f4) {
-                table[i].fC = 1;
-                copy_size = table[i].f4;
-            } else if (((s32 *)cursor)[1] < table[i].f4) {
+        if (table[i].unk_00 != 0) {
+            dest = table[i].unk_00 + copy_index * table[i].copy_size;
+            if (((s32 *)cursor)[1] == table[i].copy_size) {
+                table[i].unk_0C = 1;
+                copy_size = table[i].copy_size;
+            } else if (((s32 *)cursor)[1] < table[i].copy_size) {
                 copy_size = ((s32 *)cursor)[1];
-                table[i].fC = -1;
+                table[i].unk_0C = -1;
             } else {
-                table[i].fC = -2;
-                copy_size = table[i].f4;
+                table[i].unk_0C = -2;
+                copy_size = table[i].copy_size;
             }
             chunk_data = cursor + 8;
             if (mp_memcmp(dest, chunk_data, copy_size)) D_001D79B0_sda++;
             /* Chunk 0x1770 is compared but never copied back. */
-            if (table[i].f8 != 0x1770) {
+            if (table[i].unk_08 != 0x1770) {
                 copy_memory_aligned(dest, chunk_data, copy_size);
                 total += 8 + ((copy_size + 3) & ~3);
             } else {
@@ -93,10 +83,10 @@ s32 func_L39_005A8968(u8 *cursor, u8 *end, s32 copy_index, SaveSection *table) {
     total += 8;
     if (total != savegame_block_size(table)) problems++;
     cursor += 8;
-    for (i = 0; table[i].f0 != 0 && table[i].f8 != *(s32 *)cursor; i++) {
-        if (table[i].fC <= 0) problems++;
+    for (i = 0; table[i].unk_00 != 0 && table[i].unk_08 != *(s32 *)cursor; i++) {
+        if (table[i].unk_0C <= 0) problems++;
     }
-    slot = &mp_memcard_block_short.c[((SH_005A8968 *)&mp_memcard_block_short)->f14C].f24;
+    slot = &mp_memcard_block_short.c[((MemcardRestoreDataView *)&mp_memcard_block_short)->unk_14C].f24;
     val = *slot;
     val += problems;
     *slot = val;
@@ -105,7 +95,6 @@ s32 func_L39_005A8968(u8 *cursor, u8 *end, s32 copy_index, SaveSection *table) {
 /* localdecomp:end func_L39_005A8968 */
 
 /* localdecomp:start func_L39_005A8BF8 */
-typedef struct { u8 p0[0x148]; s32 f148; u8 p14C[0x10]; s32 f15C; u8 p160[4]; s32 f164; s32 f168; u8 p16C[8]; s32 f174; u8 p178[4]; s32 f17C; } M_005A8BF8;
 __asm__(".extern D_001D79B8_sda, 4");
 extern s32 D_001D79B8_sda;
 __asm__(".extern D_240320, 16");
@@ -118,16 +107,16 @@ extern void clock_to_local_time(void *);
 s32 save_card_queue_write_mp(void) {
     sce_cd_read_clock(&mp_settings_save_clock);
     clock_to_local_time(&mp_settings_save_clock);
-    if (((M_005A8BF8 *)&mp_memcard_block_short)->f148 == -1) return 0;
-    if (((M_005A8BF8 *)&mp_memcard_block_short)->f17C != 0 && ((M_005A8BF8 *)&mp_memcard_block_short)->f15C < 3 && ((M_005A8BF8 *)&mp_memcard_block_short)->f164 < 0) {
-        ((M_005A8BF8 *)&mp_memcard_block_short)->f174 = (s32)mp_card_io_buffer;
+    if (((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_148 == -1) return 0;
+    if (((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_17C != 0 && ((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_15C < 3 && ((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_164 < 0) {
+        ((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_174 = (s32)mp_card_io_buffer;
         save_section_pack(mp_card_io_buffer, 0, &D_001D79B8_sda);
-        if (((M_005A8BF8 *)&mp_memcard_block_short)->f164 < 0) {
-            ((M_005A8BF8 *)&mp_memcard_block_short)->f164 = 0x22;
-            ((M_005A8BF8 *)&mp_memcard_block_short)->f168 = ((M_005A8BF8 *)&mp_memcard_block_short)->f148;
+        if (((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_164 < 0) {
+            ((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_164 = 0x22;
+            ((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_168 = ((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_148;
         }
     }
-    return ((M_005A8BF8 *)&mp_memcard_block_short)->f164 == 0x22;
+    return ((SaveCardQueueWriteView *)&mp_memcard_block_short)->unk_164 == 0x22;
 }
 /* localdecomp:end func_L39_005A8BF8 */
 
@@ -138,7 +127,7 @@ __asm__(".extern D_2402D0, 16");
 __asm__(".extern D_2402E0, 16");
 extern s32 D_2402A0, D_2402D0, D_2402E0;
 /* Resets five words to -1: D_2402A0, D_2402D0, D_2402E0 and elements 6 and 12 of `mp_transition_state`. */
-void func_L39_005A8CC8(void) {
+void mp_transition_words_reset(void) {
     D_2402A0 = -1;
     D_2402D0 = -1;
     D_2402E0 = -1;

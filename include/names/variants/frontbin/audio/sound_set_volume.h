@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_AUDIO_SOUND_SET_VOLUME_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_AUDIO_SOUND_SET_VOLUME_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_sound_listener_history
 #define front_sound_listener_history D_1A3100
 #undef moby_spawn

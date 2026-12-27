@@ -16,8 +16,6 @@ void save_screen_set_step_4(void) {
 
 /* localdecomp:start func_L01_004329A0 */
 extern void (*save_screen_one_shot_callback)(void);
-extern s32 save_screen_flags_veldin[];
-extern s32 save_card_step_veldin[];
 
 /* Runs the one-shot callback at `save_screen_one_shot_callback`, if any, and clears it; then sets `save_card_step_veldin`
    to 4 unless bit 0x40 of `save_screen_flags_veldin` is set. */

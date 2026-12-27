@@ -1,14 +1,10 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/gui_model_center_in.h"
+#include "structs/boot_elf_records.h"
+#include "structs/gui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void **block_pool_construct(void **);
 /* --- end of declarations from other files --- */
 
@@ -23,9 +19,9 @@ extern void gui_element_apply_rect_stub(void *, f32 *);
 
 /* localdecomp:start func_003F2118 */
 /* Moves the element to the center of rect (left, top, right, bottom). */
-void model_widget_center_on(u8 *element, f32 *rect) {
-    *(f32 *)(element + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
-    *(f32 *)(element + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
+void model_widget_center_on(struct GuiElement *element, f32 *rect) {
+    element->x = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    element->y = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003F2118 */
 
@@ -34,8 +30,6 @@ typedef struct {
     void *vt0; void *vt4; s32 (**vt)(); u8 pad0[0x4]; f32 x, y, scale_x, scale_y; u8 pad20[0x18]; s32 color; f32 frame; s32 model_id; s32 model_set;
 } ModelWidget;
 extern f32 gui_draw_scale_x[], gui_draw_scale_y[], gui_draw_offset_x[], gui_draw_offset_y[], gui_screen_width_003F2158[], gui_screen_height_003F2158[];
-extern s32 gui_element_test_flags();
-extern void gui_element_apply_rect_stub();
 extern s32 widget3d_archive_find();
 extern void widget3d_draw_scaled(void *, s32, f32, f32, f32, f32, f32);
 /* Draws a model element: looks up its model by id in its model set and draws it with its color,
@@ -76,14 +70,20 @@ void model_widget_draw(ModelWidget *element, s32 parent) {
 }
 /* localdecomp:end func_003F2158 */
 
-typedef struct { u8 p0[0x10]; f32 f10; f32 f14; f32 f18; f32 f1C; u8 p1[0x1C]; f32 f3C; s32 f40; u8 *f44; } ModelWidgetPlacement;
 extern s32 widget3d_archive_find(u8 *, s32);
 /* localdecomp:start func_003F22E0 */
-typedef struct { u8 p0[0x10]; f32 x; f32 y; f32 scale_x; f32 scale_y; u8 p1[0x1C]; f32 frame; s32 model_id; u8 *model_set; } ModelWidgetBoundsView;
-extern s32 widget3d_archive_find(u8 *, s32);
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ f32 x;
+    /* 0x14 */ f32 y;
+    /* 0x18 */ f32 scale_x;
+    /* 0x1C */ f32 scale_y;
+    /* 0x20 */ u8 p1[0x1C];
+    /* 0x3C */ f32 frame;
+    /* 0x40 */ s32 model_id;
+    /* 0x44 */ u8 *model_set;
+} ModelWidgetBoundsView;
 extern f32 gui_screen_width_003F2158[], gui_screen_height_003F2158[];
-extern s32 gui_element_test_flags(void *, s32);
-extern void gui_element_get_alignment_front();
 extern void widget3d_measure(f32, f32, f32, s32, f32 *, f32 *);
 /* Computes a model element's rectangle inside the parent rectangle from the model's drawn size,
    anchored according to the alignment bits. With flag 0x100 the result is the whole screen (0,
@@ -146,7 +146,7 @@ void model_widget_get_bounds(ModelWidgetBoundsView *element, f32 *parent, f32 *b
 /* localdecomp:end func_003F22E0 */
 
 /* localdecomp:start func_003F2500 */
-/* Calls the function stored at +0x34 of the element, if there is one, with arg. Returns 0. */
+/* Calls the function stored of the element, if there is one, with arg. Returns 0. */
 s32 model_widget_update(void *element, s32 arg) {
     void (*callback_fn)(s32) = *(void (**)(s32))((u8 *)element + 0x34);
     if (callback_fn != 0) {
@@ -157,11 +157,9 @@ s32 model_widget_update(void *element, s32 arg) {
 /* localdecomp:end func_003F2500 */
 
 /* localdecomp:start func_003F2530 */
-extern char gui_object_vtable[];
-extern s32 operator_delete();
 /* Destructor of the model element: restores the base element's virtual table and frees the
    object when bit 0 of flags is set. */
-void model_widget_destroy(u8 *element, s32 flags) { *(u8 **)(element + 8) = gui_object_vtable; if (flags & 1) operator_delete(element); }
+void model_widget_destroy(struct BarWidgetDestroyRecord *element, s32 flags) { element->block_8 = gui_object_vtable; if (flags & 1) operator_delete(element); }
 /* localdecomp:end func_003F2530 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003F2560);
@@ -169,13 +167,13 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003F2560);
 /* localdecomp:start func_003F25A0 */
 /* Sets up a fixed-size block pool over the buffer: stores the block size, buffer and buffer
    size, and empties the free list and counters. */
-void block_pool_init(s32 *pool, s32 block_size, s32 buffer, s32 buffer_size) {
-    pool[1] = buffer;
-    pool[2] = buffer_size;
-    pool[3] = block_size;
-    pool[6] = 0;
-    pool[4] = 0;
-    pool[5] = 0;
+void block_pool_init(struct BlockPoolRecord *pool, s32 block_size, s32 buffer, s32 buffer_size) {
+    pool->buffer = buffer;
+    pool->buffer_size = buffer_size;
+    pool->block_size = block_size;
+    pool->unk_18 = 0;
+    pool->unk_10 = 0;
+    pool->unk_14 = 0;
 }
 /* localdecomp:end func_003F25A0 */
 

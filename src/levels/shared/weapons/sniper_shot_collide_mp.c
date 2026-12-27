@@ -6,37 +6,28 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
 #include "names/variants/levels/shared/weapons/sniper_shot_collide_mp.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_weapons.h"
+#include "structs/globals_network.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_00550D48 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[0xE];
-    f32 f30;
-    u8 pad34[0x4C];
-} MpWeaponRow;
 
 typedef struct {
     u8 pad0[0x18];
-    u8 *f18;
+    u8 *unk_18;
     u8 pad1C[4];
-    vu0_v4 v20;
+    vu0_v4 unk_20;
 } CollResult;
 
-typedef struct {
-    vu0_q v0;
-    void *p10;
-    s32 i14;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    f32 f1C;
-    s32 i20;
-} __attribute__((aligned(16))) A_00550D48;
 
-extern MpWeaponRow mp_weapon_table_00550D48[];
+extern struct MpWeaponTable mp_weapon_table_00550D48[];
 extern CollResult coll_result_00550D48;
 extern s32 hero_weapon_upgraded_mp(void *, s32);
 extern void vec_set_length(void *, void *, f32);
@@ -45,14 +36,20 @@ extern s32 coll_line(void *, void *, s32, void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern s32 moby_damageable(char *);
 extern u8 *moby_get_guber(void *);
-extern void sniper_shot_send_hit_mp(u8 *, u8 *);
-extern void damage_queue_add(void *, u8 *, s32, void *, void *, f32);
-extern void sniper_shot_impact_mp(u8 *, void *);
+extern void sniper_shot_send_hit_mp(struct Moby *, u8 *);
+extern void damage_queue_add(void *, struct Moby *, s32, void *, void *, f32);
+extern void sniper_shot_impact_mp(struct Moby *, void *);
 extern void player_moby_lists_coll_off(void);
 extern void moby_play_sound_mp(s32, s32, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+} SniperShotCollideMpDamage;
+
+
 /* Returns the guber of a moby only when its type nibble is 0, which marks a player; else 0. */
-static __inline__ u8 *live_00550D48(void *moby) {
+static __inline__ u8 *live_00550D48(struct Moby *moby) {
     u8 *guber = moby_get_guber(moby);
     u8 *result = 0;
 
@@ -66,41 +63,41 @@ static __inline__ u8 *live_00550D48(void *moby) {
    passing the end point) it moves the shot near the impact, reports the hit, queues damage for a
    remote hero's untargeted shot, spawns the impact effects, plays sound 0 unless a player was
    hit, and returns 1; otherwise returns 0. */
-s32 sniper_shot_collide_mp(u8 *moby, u8 *previous_pos) {
-    u8 *shot = *(u8 **)(moby + 0x68);
-    A_00550D48 damage;
+s32 sniper_shot_collide_mp(struct Moby *moby, u8 *previous_pos) {
+    struct SniperVars *shot = moby->pvar;
+    Coll damage;
     vu0_v4 pos;
     vu0_v4 back_step;
     vu0_v4 impact_pos;
-    MpWeaponRow *weapon;
+    struct MpWeaponTable *weapon;
     s32 hit;
     s32 hit_player;
 
-    damage.i14 = 0x10001;
-    damage.p10 = moby;
-    if (hero_weapon_upgraded_mp(*(void **)(shot + 0x3C), 3)) {
-        MpWeaponRow *t = mp_weapon_table_00550D48;
-        weapon = t + t[3].b21;
+    damage.unk_14 = 0x10001;
+    damage.moby = moby;
+    if (hero_weapon_upgraded_mp(shot->ratchet, 3)) {
+        struct MpWeaponTable *t = mp_weapon_table_00550D48;
+        weapon = t + t[3].mp_weapon_index2;
     } else {
         weapon = mp_weapon_table_00550D48;
         weapon += 3;
     }
-    damage.f1C = weapon->f30;
-    damage.i20 = 1;
-    damage.v0 = *(vu0_q *)shot;
+    damage.damage = weapon->damage;
+    damage.unk_20 = 1;
+    damage.unk_00 = *(vu0_q *)&shot->unk_00;
     vec_set_length(&damage, &damage, 1.0f);
-    damage.b18 = 1;
-    damage.b19 = 1;
-    damage.h1A = *(u16 *)(moby + 0xAA);
-    *(f32 *)((u8 *)&damage + 0xC) = 5627.9248f;
-    *(vu0_q *)&pos = *(vu0_q *)(moby + 0x10);
-    player_moby_lists_coll_on(*(void **)(*(u8 **)(shot + 0x3C) + 0x2548));
-    hit = coll_line(previous_pos, &pos, 0, *(void **)(*(u8 **)(shot + 0x3C) + 0x2524), shot[0x39] ? &damage : 0);
+    damage.unk_18 = 1;
+    damage.unk_19 = 1;
+    damage.oclass = moby->oclass;
+    ((SniperShotCollideMpDamage *)(&damage))->unk_0C = 5627.9248f;
+    pos = moby->position;
+    player_moby_lists_coll_on((void *)((struct MpHero *)shot->ratchet)->team);
+    hit = coll_line(previous_pos, &pos, 0, ((struct MpHero *)shot->ratchet)->body_moby, shot->unk_39 ? &damage : 0);
     if (hit == 0) {
-        if (*(s16 *)(shot + 0x40) != 0) {
-            if (*(f32 *)(shot + 0x50) < vec_distance_squared(shot + 0x10, &pos)) {
-                *(vu0_q *)&coll_result_00550D48.v20 = *(vu0_q *)(shot + 0x20);
-                coll_result_00550D48.f18 = 0;
+        if (shot->unk_40 != 0) {
+            if (shot->unk_50 < vec_distance_squared(&shot->unk_10, &pos)) {
+                *(vu0_q *)&coll_result_00550D48.unk_20 = *(vu0_q *)&shot->unk_20;
+                coll_result_00550D48.unk_18 = 0;
                 hit = 1;
             }
         }
@@ -108,38 +105,38 @@ s32 sniper_shot_collide_mp(u8 *moby, u8 *previous_pos) {
             goto fail;
         }
     }
-    if (coll_result_00550D48.f18 != 0 && coll_result_00550D48.f18 != *(u8 **)(shot + 0x4C) &&
-        (*(u8 **)(shot + 0x3C))[0x1A14] == 0 && moby_damageable((char *)coll_result_00550D48.f18) == 0) {
-        if (*(u8 **)(shot + 0x4C) != 0) {
+    if (coll_result_00550D48.unk_18 != 0 && coll_result_00550D48.unk_18 != shot->target &&
+        ((u8 *)shot->ratchet)[0x1A14] == 0 && moby_damageable(coll_result_00550D48.unk_18) == 0) {
+        if ((void *)shot->target != 0) {
             goto fail;
         }
-        if (live_00550D48(coll_result_00550D48.f18) != 0) {
+        if (live_00550D48(coll_result_00550D48.unk_18) != 0) {
             goto fail;
         }
     }
     vec_sub_ba(&back_step, previous_pos, &pos);
     vec_set_length(&back_step, &back_step, 0.25f);
-    vec_add_ab(&impact_pos, &back_step, &coll_result_00550D48.v20);
+    vec_add_ab(&impact_pos, &back_step, &coll_result_00550D48.unk_20);
     vec_set_length(&back_step, &back_step, -0.5f);
-    vec_add_ba(moby + 0x10, &back_step, &coll_result_00550D48.v20);
-    hit_player = live_00550D48(coll_result_00550D48.f18) != 0;
-    if (*(u8 **)(shot + 0x3C) != 0 && (*(u8 **)(shot + 0x3C))[0x1A14] != 0 && shot[0x39] != 0 && shot[0x3B] == 0) {
-        sniper_shot_send_hit_mp(moby, coll_result_00550D48.f18);
+    vec_add_ba(&moby->position, &back_step, &coll_result_00550D48.unk_20);
+    hit_player = live_00550D48(coll_result_00550D48.unk_18) != 0;
+    if ((u8 *)(void *)shot->ratchet != 0 && ((u8 *)shot->ratchet)[0x1A14] != 0 && shot->unk_39 != 0 && shot->unk_3B == 0) {
+        sniper_shot_send_hit_mp(moby, coll_result_00550D48.unk_18);
     }
-    if (*(u8 **)(shot + 0x4C) == 0 && (*(u8 **)(shot + 0x3C))[0x1A14] == 0) {
+    if ((u8 *)(void *)shot->target == 0 && ((u8 *)shot->ratchet)[0x1A14] == 0) {
         CollResult *collision = &coll_result_00550D48;
 
-        if (collision->f18 != 0) {
-            MpWeaponRow *entry;
+        if (collision->unk_18 != 0) {
+            struct MpWeaponTable *entry;
 
-            if (hero_weapon_upgraded_mp(*(void **)(shot + 0x3C), 3)) {
-                MpWeaponRow *t = mp_weapon_table_00550D48;
-                entry = t + t[3].b21;
+            if (hero_weapon_upgraded_mp(shot->ratchet, 3)) {
+                struct MpWeaponTable *t = mp_weapon_table_00550D48;
+                entry = t + t[3].mp_weapon_index2;
             } else {
                 entry = mp_weapon_table_00550D48;
                 entry += 3;
             }
-            damage_queue_add(collision->f18, moby, 0x10001, &coll_result_00550D48.v20, &damage, entry->f30);
+            damage_queue_add(collision->unk_18, moby, 0x10001, &coll_result_00550D48.unk_20, &damage, entry->damage);
         }
     }
     sniper_shot_impact_mp(moby, &impact_pos);
@@ -157,51 +154,21 @@ fail:
 /* localdecomp:start func_L39_005510B0 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[0x12];
-    f32 f34;
-    u8 pad38[0x48];
-} S_005510B0;
 
-typedef struct {
-    u8 pad0[0x18];
-    s32 f18;
-} G_005510B0;
-
-typedef struct {
-    vu0_q v0;
-    void *p10;
-    s32 i14;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    f32 f1C;
-    s32 i20;
-} __attribute__((aligned(16))) A_005510B0;
-
-typedef struct {
-    vu0_q a;
-    vu0_v4 b;
-} __attribute__((aligned(16))) L_005510B0;
-
-extern S_005510B0 mp_weapon_table[];
-extern G_005510B0 coll_result;
+extern struct MpWeaponTable mp_weapon_table[];
+extern struct CollResult coll_result;
 extern u8 hero_weapon_bits_decode_table[];
 extern s32 sphere_in_view_mp(void *, s32, f32);
 extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f32 rand_range_mp(f32, f32);
 extern s32 rand_int_mp(s32, s32);
-extern void vec_set_length(void *, void *, f32);
 extern void particle_spawn_glare(void *, void *, s32, f32);
-extern s32 hero_weapon_upgraded_mp(void *, s32);
 extern s32 ball_damage(void *, s32, void *, void *, f32);
 
 /* Fills the segment with the impact point as its first end and the shot's position as its
    second. */
-static __inline__ void init_005510B0(L_005510B0 *segment, vu0_v4 *shot_pos, vu0_q *impact_pos) {
+static __inline__ void init_005510B0(SniperShotImpactView *segment, vu0_v4 *shot_pos, vu0_q *impact_pos) {
     vu0_q *b = (vu0_q *)&segment->b;
     vu0_q t = *(vu0_q *)shot_pos;
     vu0_q u = *impact_pos;
@@ -209,8 +176,8 @@ static __inline__ void init_005510B0(L_005510B0 *segment, vu0_v4 *shot_pos, vu0_
     segment->a = u;
 }
 
-/* Returns the weapon's bit of the hero's scrambled weapon-upgrade word at +0x1A41. */
-static __inline__ s32 chk_005510B0(u8 *ratchet, s32 weapon_id) {
+/* Returns the weapon's bit of the hero's scrambled weapon-upgrade word. */
+static __inline__ s32 chk_005510B0(struct MpHero *ratchet, s32 weapon_id) {
     u32 buf[2];
     u8 *p;
     u8 *dst;
@@ -218,11 +185,11 @@ static __inline__ s32 chk_005510B0(u8 *ratchet, s32 weapon_id) {
     s32 i;
     u16 x;
 
-    p = ratchet + 0x1A41;
-    if (ratchet[0x1A41] == 0) {
+    p = &ratchet->unk_1A41;
+    if (ratchet->unk_1A41 == 0) {
         x = 0;
     } else {
-        n = ratchet[0x1A41];
+        n = ratchet->unk_1A41;
         m = n + 1;
         base = ((u32)p - n) & 7;
         dst = (u8 *)buf;
@@ -237,7 +204,7 @@ static __inline__ s32 chk_005510B0(u8 *ratchet, s32 weapon_id) {
         buf[0] = a;
         q = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
         buf[1] = q;
-        x = *(u16 *)(buf + 1);
+        x = *(u16 *)&buf[1];
     }
     return ((s16)x >> weapon_id) & 1;
 }
@@ -245,17 +212,17 @@ static __inline__ s32 chk_005510B0(u8 *ratchet, s32 weapon_id) {
 /* Impact of the shot: if the spot is in view (or the shot's mode is 1) it spawns an explosion
    and two glare particles thrown towards the camera. It also does splash damage with radius 2
    when the weapon is upgraded, or when the shot had a target other than what it hit. */
-void sniper_shot_impact_mp(u8 *moby, void *impact_pos) {
-    L_005510B0 segment;
-    u8 *shot;
-    S_005510B0 *weapon;
+void sniper_shot_impact_mp(struct Moby *moby, void *impact_pos) {
+    SniperShotImpactView segment;
+    struct SniperVars *shot;
+    struct MpWeaponTable *weapon;
     s32 i;
     s32 target;
 
-    init_005510B0(&segment, (vu0_v4 *)(moby + 0x10), (vu0_q *)impact_pos);
-    shot = *(u8 **)(moby + 0x68);
+    init_005510B0(&segment, &moby->position, (vu0_q *)impact_pos);
+    shot = moby->pvar;
     segment.b.w = 1.5f;
-    if (sphere_in_view_mp(&segment.b, 0, 96.0f) >= 0 || shot[0x38] == 1) {
+    if (sphere_in_view_mp(&segment.b, 0, 96.0f) >= 0 || shot->unk_38 == 1) {
         vu0_v4 to_camera;
 
         explosion_spawn(&segment, 0, 0xC, 4, 5, 5, 0, 0, 0.13f, 0.0f, 0.0f, 0.0f,
@@ -264,8 +231,8 @@ void sniper_shot_impact_mp(u8 *moby, void *impact_pos) {
 
         {
             vu0_q qa, qb, qr;
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(moby + 0x10)));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(*(u8 **)(shot + 0x3C) + 0x23A0)));
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(moby->position));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(((struct MpHero *)shot->ratchet)->camera_pos));
             __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
             __asm__("sqc2 %1, %0" : "=m"(to_camera) : "j"(qr));
             vec_set_length(&to_camera, &to_camera, rand_range_mp(0.1f, 0.2f));
@@ -277,30 +244,30 @@ void sniper_shot_impact_mp(u8 *moby, void *impact_pos) {
             }
         }
     }
-    target = *(s32 *)(shot + 0x4C);
-    if ((target == 0 || target == coll_result.f18) && !chk_005510B0(*(u8 **)(shot + 0x3C), 3)) {
+    target = (s32)(void *)shot->target;
+    if ((target == 0 || target == (s32)coll_result.moby) && !chk_005510B0(shot->ratchet, 3)) {
         return;
     }
     {
-    A_005510B0 damage;
-    damage.p10 = moby;
-    damage.i14 = 0x1010001;
-    if (hero_weapon_upgraded_mp(*(void **)(shot + 0x3C), 3)) {
-        S_005510B0 *table = mp_weapon_table;
-        weapon = table + table[3].b21;
+    Coll damage;
+    damage.moby = moby;
+    damage.unk_14 = 0x1010001;
+    if (hero_weapon_upgraded_mp(shot->ratchet, 3)) {
+        struct MpWeaponTable *table = mp_weapon_table;
+        weapon = table + table[3].mp_weapon_index2;
     } else {
         weapon = mp_weapon_table;
         weapon += 3;
     }
-    damage.f1C = weapon->f34;
-    damage.i20 = 1;
-    damage.v0 = *(vu0_q *)shot;
+    damage.damage = weapon->damage2;
+    damage.unk_20 = 1;
+    damage.unk_00 = *(vu0_q *)&shot->unk_00;
     vec_set_length(&damage, &damage, 1.0f);
-    damage.b18 = 3;
-    *(f32 *)((u8 *)&damage + 0xC) = 5627.9248f;
-    damage.b19 = 2;
-    damage.h1A = *(u16 *)(moby + 0xAA);
-    ball_damage(&segment, 1, *(void **)(*(u8 **)(shot + 0x3C) + 0x2524), &damage, 2.0f);
+    damage.unk_18 = 3;
+    ((SniperShotCollideMpDamage *)(&damage))->unk_0C = 5627.9248f;
+    damage.unk_19 = 2;
+    damage.oclass = (u16)moby->oclass;
+    ball_damage(&segment, 1, ((struct MpHero *)shot->ratchet)->body_moby, &damage, 2.0f);
     }
 }
 /* localdecomp:end func_L39_005510B0 */
@@ -308,33 +275,22 @@ void sniper_shot_impact_mp(u8 *moby, void *impact_pos) {
 /* localdecomp:start func_L39_005514A0 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z; } ShotVec3;
 typedef struct {
-    s16 h0;
-    u8 b2;
-    u8 b3;
-    s32 w4;
-    u32 w8;
-    ShotVec3 c;
-    ShotVec3 a;
+    s16 unk_00;
+    u8 header;
+    u8 unk_03;
+    s32 time;
+    u32 unk_08;
+    Vec3f c;
+    Vec3f a;
 } SniperShotMessage;
-typedef struct {
-    u8 pad0[4];
-    s32 f4;
-    u8 pad8[0x128 - 8];
-    s32 f128;
-    u8 pad12C[0x170 - 0x12C];
-    s32 f170;
-    u8 pad174[0x7D4 - 0x174];
-    u8 b7D4;
-} MpNetworkState;
-extern MpNetworkState mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern s32 mp_app_channel_14;
 extern s32 moby_guber_uid(void *);
 extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 
 /* Copies x, y and z from src to dst. */
-static __inline__ void v3copy_005514A0(ShotVec3 *dst, ShotVec3 *src) {
+static __inline__ void v3copy_005514A0(Vec3f *dst, Vec3f *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
@@ -343,34 +299,34 @@ static __inline__ void v3copy_005514A0(ShotVec3 *dst, ShotVec3 *src) {
 /* Sends the shot's result to the other consoles: the shooter's player index, the time, the UID
    of the moby hit (or none) with the offset from it (else the shot position), and the start
    point. Marks the shot as reported. */
-void sniper_shot_send_hit_mp(u8 *moby, u8 *hit_moby) {
+void sniper_shot_send_hit_mp(struct Moby *moby, u8 *hit_moby) {
     SniperShotMessage msg;
     vu0_v4 offset;
-    u8 *shot;
-    u8 *ratchet;
+    struct SniperVars *shot;
+    struct MpHero *ratchet;
     u8 header;
 
-    shot = *(u8 **)(moby + 0x68);
-    ratchet = *(u8 **)(shot + 0x3C);
-    msg.w4 = mp_network_state.f128;
-    msg.h0 = 3;
-    msg.b3 = 8;
-    header = ratchet[0x2544] | 0x40;
-    msg.b2 = header;
-    if (shot[0x38] == 1) {
-        msg.b2 = header | 0x80;
+    shot = moby->pvar;
+    ratchet = shot->ratchet;
+    msg.time = mp_network_state.time;
+    msg.unk_00 = 3;
+    msg.unk_03 = 8;
+    header = (u8)ratchet->player_index | 0x40;
+    msg.header = header;
+    if (shot->unk_38 == 1) {
+        msg.header = header | 0x80;
     }
-    msg.w8 = moby_guber_uid(hit_moby);
-    if (msg.w8 != 0xFFFFFFFF && hit_moby != 0) {
-        vec_sub_ab(&offset, moby + 0x10, hit_moby + 0x10);
-        v3copy_005514A0(&msg.a, (ShotVec3 *)&offset);
+    msg.unk_08 = moby_guber_uid(hit_moby);
+    if (msg.unk_08 != 0xFFFFFFFF && hit_moby != 0) {
+        vec_sub_ab(&offset, &moby->position, hit_moby + 0x10);
+        v3copy_005514A0(&msg.a, (Vec3f *)&offset);
     } else {
-        v3copy_005514A0(&msg.a, (ShotVec3 *)(moby + 0x10));
+        v3copy_005514A0(&msg.a, &moby->position);
     }
-    v3copy_005514A0(&msg.c, (ShotVec3 *)(shot + 0x10));
-    if (mp_network_state.f170 == 0) {
-        dme_send_app(mp_network_state.b7D4 | 0x80, mp_network_state.f4, -1, mp_app_channel_14, 0x24, &msg);
+    v3copy_005514A0(&msg.c, &shot->unk_10);
+    if (mp_network_state.offline == 0) {
+        dme_send_app(mp_network_state.reliable | 0x80, mp_network_state.connection, -1, mp_app_channel_14, 0x24, &msg);
     }
-    shot[0x3B] = 1;
+    shot->unk_3B = 1;
 }
 /* localdecomp:end func_L39_005514A0 */

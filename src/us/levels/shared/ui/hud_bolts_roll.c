@@ -1,8 +1,8 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L01_00479738 in src/levels/shared/L01_004792D8.c. */
 /* localdecomp:start func_L01_00475EE0 */
 /* Adapted from OpenRAC/rac2-decomp, UpdateBoltCounter_pal in src/pal/game/0028ACC0.c (GPL-3.0). */
 typedef struct {
@@ -25,8 +25,9 @@ extern s32 game_mode_current_us;
 extern u8 player_bolts_us[];
 extern void hud_bolts_set_value_pointer(s32);
 extern void hud_bolts_reset(void);
-extern void func_003DFF90(s32);
+extern void hud_bolts_show_us(s32);
 
+/* Steps the two bolt tallies as the displayed count catches up with Ratchet's balance. */
 void hud_bolts_roll_us(void)
 {
     HudBoltRow *row;
@@ -82,7 +83,7 @@ void hud_bolts_roll_us(void)
         }
     }
     if (index != -1 || bolt_counter.rows[0].state == 3 || bolt_counter.rows[1].state == 3)
-        func_003DFF90(180);
+        hud_bolts_show_us(180);
     for (index = 0; index < 2; index++) {
         row = &bolt_counter.rows[index];
         switch (row->state) {

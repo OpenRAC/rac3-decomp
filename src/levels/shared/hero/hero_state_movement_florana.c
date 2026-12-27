@@ -4,24 +4,22 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/globals_camera.h"
+#include "structs/hero_types.h"
 
-typedef int u128_004C7118 __attribute__((mode(TI)));
-typedef union { u8 b[0x2900]; s8 c[0x2900]; s16 h[0x1480]; u16 uh[0x1480]; s32 i[0xA40]; f32 f[0xA40]; u128_004C7118 q[0x290]; } HeroStateWords;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_004C7118;
-typedef struct { u8 x0[0x18]; f32 x18; u8 x1C[0x364]; u128_004C7118 x380; } FloranaCameraTransform;
 
 /* localdecomp:start func_L02_004C7118 */
 #include "vu0.h"
 
 
-extern char hero[];
+extern struct Hero hero;
 extern char hero_intended_velocity[];
-extern char D_001A4D40[];
 extern char flip_speed[];
 extern s32 level_custom_gravity;
 extern f32 D_L02_001DBCD8;
 
-extern FloranaCameraTransform camera_transform_florana;
+extern struct CameraTransform camera_transform_florana;
 
 extern void hero_stick_move(s32, f32);
 extern void hero_air_steer(f32);
@@ -53,222 +51,222 @@ extern s32 collision_hit_material(void);
    and the other special states each have their own limits; the default turns toward the stick
    and slows him by ground type and slope. */
 void hero_state_movement_florana(void) {
-    V4_004C7118 v0;
-    V4_004C7118 v10;
-    V4_004C7118 v20;
-    V4_004C7118 v30;
-    V4_004C7118 v40;
+    vu0_v4 v0;
+    vu0_v4 v10;
+    vu0_v4 v20;
+    vu0_v4 v30;
+    vu0_v4 v40;
     f32 yaw;
     f32 flat_speed;
-    s32 state = ((HeroStateWords *)hero)->i[0x25C4 / 4];
+    s32 state = hero.state;
 
     if (state == 0xA2) {
         hero_stick_move(0, 0.194f);
-        ((HeroStateWords *)hero)->f[0x1A0 / 4] = ((HeroStateWords *)hero)->f[0x98 / 4];
+        hero.move_angle = hero.rot.z;
         hero_air_steer(0.028f);
-        ((HeroStateWords *)hero)->f[0x1B4 / 4] = ((HeroStateWords *)hero)->f[0x174 / 4];
+        hero.speed = hero.speed_own_b;
     } else if (state == 0xA) {
         hero_push_decay(0.7f, 0.0f);
-        ((HeroStateWords *)hero)->q[0x160 / 16] = ((HeroStateWords *)hero)->q[0x9E0 / 16];
-        ((HeroStateWords *)hero)->f[0x1B4 / 4] = ((HeroStateWords *)hero)->f[0x174 / 4];
+        hero.momentum = hero.move_impulse;
+        hero.speed = hero.speed_own_b;
     } else if (state == 0x10) {
-        if (((HeroStateWords *)hero)->i[0x1B8 / 4] >= 46) {
-            approach_float(&((HeroStateWords *)hero)->f[0x4F0 / 4], 0.010000001f, 0.0028000001f);
+        if (hero.state_timer >= 46) {
+            approach_float(&hero.air_gravity, 0.010000001f, 0.0028000001f);
         }
-        if (((HeroStateWords *)hero)->i[0x1B8 / 4] < 46) {
-            ((HeroStateWords *)hero)->f[0x1B0 / 4] = ((HeroStateWords *)hero)->f[0x424 / 4];
+        if (hero.state_timer < 46) {
+            hero.speed_target = hero.speed_target2;
         } else {
-            ((HeroStateWords *)hero)->f[0x1B0 / 4] = 0.07000001f;
+            hero.speed_target = 0.07000001f;
         }
         hero_approach_speed(0.0176f, 0.018000001f);
         hero_frame_set_length_xy(hero_intended_velocity, hero_intended_velocity, 0.0f);
-        hero_offset_forward(hero_intended_velocity, hero_intended_velocity, ((HeroStateWords *)hero_intended_velocity)->f[0xC4 / 4]);
+        hero_offset_forward(hero_intended_velocity, hero_intended_velocity, ((f32 *)(hero_intended_velocity))[0x31]);
     } else if (state == 0x1B) {
         f32 height;
 
-        if (((HeroStateWords *)hero)->i[0x1B8 / 4] >= 34) {
+        if (hero.state_timer >= 34) {
             hero_turn_towards(0, 0.057600003f, 0.28800002f, 0.30019665f);
             hero_air_steer(0.008f);
         }
-        height = ((HeroStateWords *)hero)->f[0xC18 / 4];
+        height = hero.anim_frame;
         if (13.0f <= height && height <= 30.0f) {
             if (height > 27.0f) {
-                approach_float(&((HeroStateWords *)hero)->f[0x48C / 4], 0.0f, 0.0032000002f);
+                approach_float(&hero.jump_forward_step, 0.0f, 0.0032000002f);
             } else {
-                approach_float(&((HeroStateWords *)hero)->f[0x48C / 4], 0.040000003f, 0.0032000002f);
+                approach_float(&hero.jump_forward_step, 0.040000003f, 0.0032000002f);
             }
         }
         v0.y = 0.0f;
-        v0.x = ((HeroStateWords *)hero)->f[0x48C / 4];
-        v0.z = vec3_dot(hero + 0xF0, hero + 0x20);
-        vec_rotate_by_matrix(hero + 0xF0, &v0, hero);
+        v0.x = hero.jump_forward_step;
+        v0.z = vec3_dot(&hero.intended_vel, &hero.unk_10[16]);
+        vec_rotate_by_matrix(&hero.intended_vel, &v0, &hero);
     } else if (state == 0xB) {
         s32 blocked;
 
-        if (((HeroStateWords *)hero)->h[0x1434 / 2] != 0
-            || (((HeroStateWords *)hero)->i[0x16B0 / 4] == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+        if (hero.lockon_strafing != 0
+            || (hero.look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
             hero_strafe_turn();
         } else {
-            ((HeroStateWords *)hero)->f[0x1A0 / 4] = ((HeroStateWords *)hero)->f[0x494 / 4];
-            ((HeroStateWords *)hero)->q[0x190 / 16] = ((HeroStateWords *)hero)->q[0x450 / 16];
+            hero.move_angle = hero.flip_yaw;
+            hero.move_dir = hero.flip_facing_vec;
             hero_turn_towards(0, 0.057600003f, 0.28800002f, 0.13962635f);
         }
-        if (((HeroStateWords *)hero)->i[0x4A4 / 4] != 3) {
-            ((HeroStateWords *)hero)->f[0x1B4 / 4] = ((HeroStateWords *)hero)->f[0x4A8 / 4];
+        if (hero.flip_direction != 3) {
+            hero.speed = hero.flip_target_speed;
         } else {
-            ((HeroStateWords *)hero)->f[0x1B4 / 4] = 0.0f;
+            hero.speed = 0.0f;
         }
         blocked = 0;
-        if (level_custom_gravity == 0 && ((HeroStateWords *)hero)->f[0x33C / 4] < 3.0f
-            && ((HeroStateWords *)hero)->i[0x1B8 / 4] >= 12) {
-            set_vector_length_xy(&v0, hero + 0x110, 0.57f);
-            vec_add_ab(&v0, &v0, hero + 0x80);
-            v0.z = ((HeroStateWords *)hero)->f[0x308 / 4];
+        if (level_custom_gravity == 0 && hero.ground_clearance < 3.0f
+            && hero.state_timer >= 12) {
+            set_vector_length_xy(&v0, &hero.vel, 0.57f);
+            vec_add_ab(&v0, &v0, &hero.pos);
+            v0.z = hero.last_ground.z;
             v10 = v0;
             v20 = v0;
             v10.z += 2.0f;
             v20.z -= 3.0f;
             if (coll_line(&v10, &v20, 2, 0, 0) == 0) {
-                set_vector_length_xy(&v0, hero + 0x110, 5.5f);
-                vec_add_ab(&v0, &v0, hero + 0x80);
-                v0.z = ((HeroStateWords *)hero)->f[0x308 / 4];
+                set_vector_length_xy(&v0, &hero.vel, 5.5f);
+                vec_add_ab(&v0, &v0, &hero.pos);
+                v0.z = hero.last_ground.z;
                 v30 = v0;
                 v40 = v0;
                 v30.z += 2.0f;
                 v40.z -= 3.0f;
                 if (coll_line(&v30, &v40, 2, 0, 0) == 0) {
-                    ((HeroStateWords *)hero)->f[0x4AC / 4] = 0.0f;
+                    hero.flip_drift_speed = 0.0f;
                     blocked = 1;
                 }
             }
         }
-        if (((HeroStateWords *)hero)->b[0x4FD] != 0) {
+        if (hero.is_strafe_flip != 0) {
             if (blocked == 0) {
-                f32 k = ((HeroStateWords *)hero)->f[0x2838 / 4] * 0.11000001f;
+                f32 k = hero.stick_mag * 0.11000001f;
                 if (k < 0.040000003f) {
                     k = 0.040000003f;
                 }
-                approach_float(&((HeroStateWords *)hero)->f[0x4AC / 4], k, 0.018800002f);
-                ((HeroStateWords *)hero)->f[0x1B4 / 4] = ((HeroStateWords *)hero)->f[0x174 / 4];
+                approach_float(&hero.flip_drift_speed, k, 0.018800002f);
+                hero.speed = hero.speed_own_b;
             }
-        } else if (((HeroStateWords *)hero)->b[0x46E] != 0 && ((HeroStateWords *)hero)->h[0x47E / 2] < 10) {
-            approach_float(&((HeroStateWords *)hero)->f[0x4AC / 4], 0.0f, 0.0032000002f);
+        } else if (hero.past_jump_apex != 0 && hero.frames_to_land < 10) {
+            approach_float(&hero.flip_drift_speed, 0.0f, 0.0032000002f);
         } else if (blocked == 0) {
             approach_float((f32 *)flip_speed, 0.084f, 0.0032000002f);
         }
-        if (((HeroStateWords *)hero)->b[0x25F4] == 0) {
-            ((HeroStateWords *)hero)->f[0xF0 / 4] = fast_cos(((HeroStateWords *)hero)->f[0x490 / 4]) * ((HeroStateWords *)hero)->f[0x4AC / 4];
-            ((HeroStateWords *)hero)->f[0xF4 / 4] = fast_sin(((HeroStateWords *)hero)->f[0x490 / 4]) * ((HeroStateWords *)hero)->f[0x4AC / 4];
+        if (hero.gravity_mode == 0) {
+            hero.intended_vel.x = fast_cos(hero.flip_drift_yaw) * hero.flip_drift_speed;
+            hero.intended_vel.y = fast_sin(hero.flip_drift_yaw) * hero.flip_drift_speed;
         } else {
-            hero_frame_set_length_xy(&v0, hero + 0x440, ((HeroStateWords *)hero)->f[0x4AC / 4]);
+            hero_frame_set_length_xy(&v0, &hero.flip_move_dir, hero.flip_drift_speed);
             hero_set_up_component(&v0, &v0, 0.0f);
-            hero_frame_set_length_xy(hero + 0xF0, hero + 0xF0, 0.0f);
-            vec_add_ab(hero + 0xF0, hero + 0xF0, &v0);
+            hero_frame_set_length_xy(&hero.intended_vel, &hero.intended_vel, 0.0f);
+            vec_add_ab(&hero.intended_vel, &hero.intended_vel, &v0);
         }
-        if (((HeroStateWords *)hero)->b[0x25F4] == 0 && ((HeroStateWords *)hero)->b[0x4FD] == 0) {
-            f32 s = ((HeroStateWords *)hero)->f[0x4A8 / 4]
-                  * fast_sin(angle_between(((HeroStateWords *)hero)->f[0x494 / 4], ((HeroStateWords *)hero)->f[0x490 / 4]));
-            ((HeroStateWords *)hero)->f[0xF0 / 4] += fast_cos(((HeroStateWords *)hero)->f[0x494 / 4]) * s;
-            ((HeroStateWords *)hero)->f[0xF4 / 4] += fast_sin(((HeroStateWords *)hero)->f[0x494 / 4]) * s;
+        if (hero.gravity_mode == 0 && hero.is_strafe_flip == 0) {
+            f32 s = hero.flip_target_speed
+                  * fast_sin(angle_between(hero.flip_yaw, hero.flip_drift_yaw));
+            hero.intended_vel.x += fast_cos(hero.flip_yaw) * s;
+            hero.intended_vel.y += fast_sin(hero.flip_yaw) * s;
         }
         hero_push_decay(0.7f, 0.0f);
-        *(u128_004C7118 *)(hero + 0x160) = *(u128_004C7118 *)(hero + 0x160 + 0x880);
+        *(vu0_q *)&hero.momentum = *(vu0_q *)&hero.move_impulse;
     } else if (state == 0x11) {
-        char *target = hero + 0x190;
+        char *target = &hero.move_dir;
 
-        ((HeroStateWords *)hero)->f[0x1A0 / 4] = ((HeroStateWords *)hero)->f[0x4CC / 4];
-        ((HeroStateWords *)hero)->q[0x190 / 16] = ((HeroStateWords *)hero)->q[0x4C0 / 16];
-        if (((HeroStateWords *)hero)->i[0x1B8 / 4] >= 8) {
+        hero.move_angle = hero.wall_jump_normal.w;
+        hero.move_dir = hero.wall_jump_normal;
+        if (hero.state_timer >= 8) {
             hero_turn_towards(-1, 0.060480002f, 0.28800002f, 0.23736478f);
         }
-        if (((HeroStateWords *)hero)->i[0x1B8 / 4] >= 7) {
-            if (((HeroStateWords *)hero)->h[0x368 / 2] == 0) {
-                ((HeroStateWords *)hero)->f[0xF0 / 4] = fast_cos(((HeroStateWords *)hero)->f[0x1A0 / 4]) * 0.09800001f;
-                ((HeroStateWords *)hero)->f[0xF4 / 4] = fast_sin(((HeroStateWords *)hero)->f[0x1A0 / 4]) * 0.09800001f;
+        if (hero.state_timer >= 7) {
+            if (hero.gravity_boots_on == 0) {
+                hero.intended_vel.x = fast_cos(hero.move_angle) * 0.09800001f;
+                hero.intended_vel.y = fast_sin(hero.move_angle) * 0.09800001f;
             } else {
-                    hero_frame_set_length_xy(hero + 0xF0, hero + 0xF0, 0.0f);
+                    hero_frame_set_length_xy(&hero.intended_vel, &hero.intended_vel, 0.0f);
                 vec_set_length(&v0, target, 0.09800001f);
-                vec_add_ab(hero + 0xF0, hero + 0xF0, &v0);
+                vec_add_ab(&hero.intended_vel, &hero.intended_vel, &v0);
             }
         }
-        ((HeroStateWords *)hero)->f[0x1B4 / 4] = ((HeroStateWords *)hero)->f[0x174 / 4];
+        hero.speed = hero.speed_own_b;
     } else if (state == 0x86 && level_custom_gravity == 0) {
-        hero_turn_towards(0, 0.057600003f, 0.28800002f, ((HeroStateWords *)hero)->f[0x464 / 4]);
-        ((HeroStateWords *)hero)->f[0x1B4 / 4] = 0.0f;
+        hero_turn_towards(0, 0.057600003f, 0.28800002f, hero.jump_air_turn_cap);
+        hero.speed = 0.0f;
     } else {
         f32 accel;
 
-        if (((HeroStateWords *)hero)->i[0x25C4 / 4] == 0x2C) {
+        if (hero.state == 0x2C) {
             f32 r;
 
-            yaw = ((HeroStateWords *)hero)->f[0x98 / 4];
-            ((HeroStateWords *)hero)->f[0x1A8 / 4] = angle_spring(&yaw, ((HeroStateWords *)hero)->f[0x1A0 / 4], hero + 0x1A4, 0.02592f, 0.28800002f, 0.14660767f, 0);
-            r = angle_sub(yaw, ((HeroStateWords *)hero)->f[0x98 / 4]);
+            yaw = hero.rot.z;
+            hero.turn_left = angle_spring(&yaw, hero.move_angle, &hero.yaw_rate, 0.02592f, 0.28800002f, 0.14660767f, 0);
+            r = angle_sub(yaw, hero.rot.z);
             hero_rotate_about_centre(0.0f, 0.0f, r);
         } else {
             f32 a;
 
-            v0 = *(V4_004C7118 *)(hero + 0x190);
-            a = ((HeroStateWords *)hero)->f[0x1A0 / 4];
+            v0 = *(vu0_v4 *)&hero.move_dir;
+            a = hero.move_angle;
 
-            if (((HeroStateWords *)hero)->h[0x1434 / 2] != 0
-                || (((HeroStateWords *)hero)->i[0x16B0 / 4] == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
-                ((HeroStateWords *)hero)->f[0x1A0 / 4] = camera_transform_florana.x18;
-                ((HeroStateWords *)hero)->q[0x190 / 16] = camera_transform_florana.x380;
+            if (hero.lockon_strafing != 0
+                || (hero.look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+                hero.move_angle = camera_transform_florana.yaw;
+                *(vu0_q *)&hero.move_dir = camera_transform_florana.vector;
             }
-            hero_turn_towards(0, 0.057600003f, 0.28800002f, ((HeroStateWords *)hero)->f[0x464 / 4]);
-            if (((HeroStateWords *)hero)->h[0x1434 / 2] != 0
-                || (((HeroStateWords *)hero)->i[0x16B0 / 4] == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
-                ((HeroStateWords *)hero)->f[0x1438 / 4] = a;
-                ((HeroStateWords *)hero)->q[0x1420 / 16] = *(u128_004C7118 *)&v0;
-                ((HeroStateWords *)hero)->f[0x1A0 / 4] = a;
-                ((HeroStateWords *)hero)->q[0x190 / 16] = *(u128_004C7118 *)&v0;
+            hero_turn_towards(0, 0.057600003f, 0.28800002f, hero.jump_air_turn_cap);
+            if (hero.lockon_strafing != 0
+                || (hero.look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+                hero.lockon_strafe_heading = a;
+                hero.lockon_strafe_heading_vec = v0;
+                hero.move_angle = a;
+                hero.move_dir = v0;
             }
         }
         accel = 0.008f;
         hero_push_decay(0.7f, 0.0f);
-        *(u128_004C7118 *)(hero + 0x160) = *(u128_004C7118 *)(hero + 0x160 + 0x880);
-        if (((HeroStateWords *)hero)->f[0x1B0 / 4] < D_L02_001DBCD8 * 0.020000001f * 0.2f) {
-            if (((HeroStateWords *)hero)->i[0x25CC / 4] == 2) {
+        *(vu0_q *)&hero.momentum = *(vu0_q *)&hero.move_impulse;
+        if (hero.speed_target < D_L02_001DBCD8 * 0.020000001f * 0.2f) {
+            if (hero.state_type == 2) {
                 f32 rate;
 
-                rate = ((HeroStateWords *)hero)->f[0xA04 / 4];
-                if (((HeroStateWords *)hero)->b[0x1474] != 0) {
+                rate = hero.fall_stickless_decel;
+                if (hero.strafe_flag_wade != 0) {
                     rate = 6.8e-05f;
                 }
-                flat_speed = hero_frame_length_xy(hero + 0xF0);
+                flat_speed = hero_frame_length_xy(&hero.intended_vel);
                 approach_float(&flat_speed, 0.0f, rate);
-                hero_frame_set_length_xy(hero + 0xF0, hero + 0xF0, flat_speed);
+                hero_frame_set_length_xy(&hero.intended_vel, &hero.intended_vel, flat_speed);
                 return;
             }
-            if (((HeroStateWords *)hero)->h[0x36A / 2] != 0) {
+            if (hero.on_no_walk_moby != 0) {
                 accel = 0.0044f;
-            } else if (((HeroStateWords *)hero)->h[0x4F4 / 2] != 0) {
+            } else if (hero.jump_blocked_ahead != 0) {
                 accel = 0.00080000004f;
             } else {
                 accel = 0.0032000002f;
             }
         }
-        if (((HeroStateWords *)hero)->h[0x4F8 / 2] != 0 && ((HeroStateWords *)hero)->b[0x1474] != 0) {
+        if (hero.strafe_flag_wade2 != 0 && hero.strafe_flag_wade != 0) {
             accel = 0.00020000001f;
-            if (((HeroStateWords *)hero)->f[0x2838 / 4] > 0.9f) {
+            if (hero.stick_mag > 0.9f) {
                 hero_vertical_probe_points(&v0, &v10, 0.5f, -1.5f, 0);
-                v0.x += fast_cos(((HeroStateWords *)hero)->f[0x1A0 / 4]) * 0.7f;
-                v0.y += fast_sin(((HeroStateWords *)hero)->f[0x1A0 / 4]) * 0.7f;
-                v10.x += fast_cos(((HeroStateWords *)hero)->f[0x1A0 / 4]) * 0.7f;
-                v10.y += fast_sin(((HeroStateWords *)hero)->f[0x1A0 / 4]) * 0.7f;
+                v0.x += fast_cos(hero.move_angle) * 0.7f;
+                v0.y += fast_sin(hero.move_angle) * 0.7f;
+                v10.x += fast_cos(hero.move_angle) * 0.7f;
+                v10.y += fast_sin(hero.move_angle) * 0.7f;
                 if (coll_line(&v0, &v10, 2, 0, 0) != 0 && collision_hit_material() != 7) {
-                    ((HeroStateWords *)hero)->f[0x1B0 / 4] = 0.10000001f;
+                    hero.speed_target = 0.10000001f;
                     accel = 0.004f;
                 }
             }
-            if (((HeroStateWords *)hero)->i[0x25C4 / 4] == 0xF) {
+            if (hero.state == 0xF) {
                 accel = 0.0012f;
                 hero_stick_move(0, 0.050000004f);
             }
-            if (((HeroStateWords *)hero)->f[0x340 / 4] > 0.2617994f) {
-                ((HeroStateWords *)hero)->f[0x1B0 / 4] = 0.0f;
-                accel = ((HeroStateWords *)hero)->f[0x340 / 4] * 0.0036000002f / 0.7853982f;
+            if (hero.ground_slope > 0.2617994f) {
+                hero.speed_target = 0.0f;
+                accel = hero.ground_slope * 0.0036000002f / 0.7853982f;
             }
         }
         hero_air_steer(accel);

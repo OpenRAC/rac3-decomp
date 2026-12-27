@@ -1,27 +1,12 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/save/save_screen_start_card_work.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern s32 disc_read_update(s32);
-extern void font_select(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern s32 disc_read_update();
-extern s32 save_screen_gui_get(void);
-extern s32 gui_slot_release_current_page();
 extern s32 gui_element_set_visible_by_id(s32, s32);
-extern s32 func_00381D40(void);
 extern s32 gui_element_set_visible_by_id(s32 arg0, s32 arg1);
-extern void temp_buffer_set_override(s32);
-extern void *image_loader_get(s32);
 
 
 /* localdecomp:start func_003B7B20 */
@@ -64,8 +49,6 @@ void save_screen_update_list(s32 screen) {
 /* localdecomp:end func_003B7BC8 */
 
 /* localdecomp:start func_003B7C00 */
-extern s32 save_card_next_step;
-extern s32 overlay_message_id[];
 /* In screen state 0, shows the slot list when the card state is 1 or 18; otherwise hides it and
    goes to state 1. */
 void save_screen_check_ready(void) {

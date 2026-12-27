@@ -3,6 +3,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L30_00344340 */
 #include "vu0.h"
@@ -29,52 +32,48 @@ extern f32 vidcomic_swirl_rate;
 __asm__(".extern D_L30_001DCEB8, 4");
 extern s32 vidcomic_swirl_texture;
 __asm__(".extern D_L30_001DCEBC, 4");
-typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-} VidcomicEmitterRecord;
 
-extern VidcomicEmitterRecord vidcomic_platform_second_emitter __attribute__((section(".sdata")));
-extern VidcomicEmitterRecord vidcomic_swirl_emitter __attribute__((section(".sdata")));
+extern struct VidcomicSwirlEmitter vidcomic_platform_second_emitter __attribute__((section(".sdata")));
+extern struct VidcomicSwirlEmitter vidcomic_swirl_emitter __attribute__((section(".sdata")));
 
 extern void platform_box_get(u8 *, void *, s32, s32);
 extern void front_moby_wobble_init(void *, void *, s32, s32, void *, s32, s32, s32, void *, void *, s32);
 extern void moby_set_state(u8 *, s32, s32);
 extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
 extern void vidcomic_platform_particle_update();
-extern void func_L01_0033D390(void);
+extern void moby_empty_update_5(void);
 
 /* Initialises a vid-comic platform: stores its start point and end point (the cuboid at
    pvars+0x16C), enters the first state for its kind (pvars+0x168), adds it to the platform list
    when pvars+0x1B2 is set, and sets up the two shared particle emitters once. */
-void vidcomic_platform_init(u8 *moby)
+void vidcomic_platform_init(struct Moby *moby)
 {
     vu0_v4 center_offset;
-    u8 *pvars;
+    struct VidcomicVars *pvars;
     s32 already_listed;
 
-    *(u16 *)(moby + 0x34) |= 0x100;
-    pvars = *(u8 **)(moby + 0x68);
-    *(s32 *)(pvars + 0x6C) |= 0x40;
+    moby->mode_flags |= 0x100;
+    pvars = moby->pvar;
+    pvars->unk_6C |= 0x40;
     platform_box_get(moby, &center_offset, 0, 0);
-    vec_add_ab(pvars + 0x130, moby + 0x10, &center_offset);
-    *(vu0_q *)(pvars + 0x140) = *(vu0_q *)(pvars + 0x130);
-    if (*(s32 *)(pvars + 0x16C) != -1) {
-        vec_add_ab(pvars + 0x150, &center_offset, cuboid_table + *(s32 *)(pvars + 0x16C) * 0x80 + 0x30);
+    vec_add_ab(&pvars->position, &moby->position, &center_offset);
+    pvars->position2 = pvars->position;
+    if (pvars->unk_16C != -1) {
+        vec_add_ab(&pvars->end, &center_offset, cuboid_table + pvars->unk_16C * 0x80 + 0x30);
     } else {
-        *(vu0_q *)(pvars + 0x150) = *(vu0_q *)(pvars + 0x130);
+        pvars->end = pvars->position;
     }
-    *(u16 *)(moby + 0x34) &= ~0x41;
-    *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
-    *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
-    front_moby_wobble_init(moby, pvars + 0x70, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    *(s32 *)(pvars + 0x1A0) = -1;
-    *(f32 *)(pvars + 0x1A4) = 1.0f;
-    *(f32 *)(pvars + 0x1A8) = 1.0f;
-    *(s32 *)(pvars + 0x198) = 0;
-    *(s32 *)(pvars + 0x19C) = 0;
-    *(u8 *)(pvars + 0x1B8) = 0;
-    switch (*(u32 *)(pvars + 0x168)) {
+    moby->mode_flags &= ~0x41;
+    moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+    moby->collision = moby->pclass->collision;
+    front_moby_wobble_init(moby, &pvars->wobble, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    pvars->sound = -1;
+    pvars->progress2 = 1.0f;
+    pvars->progress22 = 1.0f;
+    pvars->unk_198 = 0;
+    pvars->unk_19C = 0;
+    pvars->unk_1B8 = 0;
+    switch (pvars->state) {
     case 0:
         moby_set_state(moby, 4, -1);
         break;
@@ -94,7 +93,7 @@ void vidcomic_platform_init(u8 *moby)
         moby_set_state(moby, 0x13, -1);
         break;
     }
-    if (*(u8 *)(pvars + 0x1B2) != 0) {
+    if (pvars->unk_1B2 != 0) {
         s32 i;
 
         already_listed = 0;
@@ -107,9 +106,9 @@ void vidcomic_platform_init(u8 *moby)
     }
     if (vidcomic_platform_emitters_ready == 0) {
         vidcomic_platform_emitters_ready = 1;
-        particle_emitter_init((u8 *)&vidcomic_swirl_emitter, vidcomic_swirl_max_life, vidcomic_swirl_min_life, vidcomic_swirl_rate, vidcomic_swirl_texture, (void *)vidcomic_platform_particle_update);
-        vidcomic_swirl_emitter.f10 = 0x44;
-        particle_emitter_init((u8 *)&vidcomic_platform_second_emitter, vidcomic_platform_second_max_life, vidcomic_platform_second_min_life, vidcomic_platform_second_rate, vidcomic_platform_second_texture, (void *)func_L01_0033D390);
+        particle_emitter_init((u8 *)&vidcomic_swirl_emitter, vidcomic_swirl_max_life, vidcomic_swirl_min_life, vidcomic_swirl_rate, vidcomic_swirl_texture, vidcomic_platform_particle_update);
+        vidcomic_swirl_emitter.unk_10 = 0x44;
+        particle_emitter_init((u8 *)&vidcomic_platform_second_emitter, vidcomic_platform_second_max_life, vidcomic_platform_second_min_life, vidcomic_platform_second_rate, vidcomic_platform_second_texture, moby_empty_update_5);
     }
 }
 /* localdecomp:end func_L30_00344340 */

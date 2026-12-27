@@ -6,8 +6,11 @@ extern void des_set_key_decrypt(void);
 extern void des_set_key_schedule(void *schedule, void *key);
 
 /* localdecomp:start func_L39_004F57E8 */
-/* des3_set_encrypt_key: Builds a three-key DES (EDE) key schedule of 0x180 bytes for encryption from a 24-byte key: `des_set_key_schedule` for key parts 1 and 3, `des_set_key_decrypt` for key part 2. Returns 0.
- * Parameters: s is the schedule, key the 24 key bytes. */
+/*
+ * Builds a three-key DES (EDE) key schedule of 0x180 bytes for encryption from a 24-byte key:
+ * `des_set_key_schedule` for key parts 1 and 3, `des_set_key_decrypt` for key part 2. Returns 0.
+ * Parameters: s is the schedule, key the 24 key bytes.
+ */
 s32 des3_set_encrypt_key(u8 *schedule, u8 *key) {
     des_set_key_schedule(schedule, key);
     ((void (*)(void *, void *))des_set_key_decrypt)(schedule + 0x80, key + 8);

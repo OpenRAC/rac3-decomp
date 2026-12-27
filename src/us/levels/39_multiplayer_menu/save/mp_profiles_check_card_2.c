@@ -2,7 +2,6 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_0068B828 (src/levels/39_multiplayer_menu/L39_0068B768.c) */
 /* localdecomp:start func_L39_00688C28 */
 typedef void (*Fn_00688C28)(void *);
 typedef struct {

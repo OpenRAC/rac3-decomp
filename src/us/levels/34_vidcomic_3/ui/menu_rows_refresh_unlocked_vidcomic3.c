@@ -1,17 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_34.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L34_00470F18 (src/levels/34_vidcomic_3/L34_00470F18.c) */
 /* localdecomp:start func_L34_0046D940 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 extern UnlockListEntry menu_rows_vidcomic3_us[];
 __asm__(".extern D_L34_002EC7F8, 16");
 extern unsigned popup_seen_bits_us[];
@@ -27,7 +19,7 @@ void menu_rows_refresh_unlocked_vidcomic3_us(void) {
     int j;
     int n;
     i = 0;
-    while (menu_rows_vidcomic3_us[i].a0) {
+    while (menu_rows_vidcomic3_us[i].unk_00) {
         switch (menu_rows_vidcomic3_us[i].kind) {
         case 0:
             menu_rows_vidcomic3_us[i].flag = (popup_seen_bits_us[menu_rows_vidcomic3_us[i].c >> 2] & (1 << (menu_rows_vidcomic3_us[i].c & 0x1F))) || challenge_mode_active();

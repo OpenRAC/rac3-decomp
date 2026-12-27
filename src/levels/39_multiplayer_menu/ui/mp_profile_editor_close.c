@@ -4,6 +4,9 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_profile_editor_close.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_camera.h"
+#include "structs/globals_ui.h"
 
 /* declared by functions of L39_006B6A80.c, which this file was cut from */
 extern u8 mp_profile_working_copy[];
@@ -19,8 +22,7 @@ __asm__(".extern D_L39_0024D258, 16");
 extern s32 mp_team_skin_preview;
 extern s32 mp_preview_attachment_sda;
 
-/* mp_profile_editor_close: (screen) Remove cached preview models and the attachment before
- * closing the screen. */
+/* Remove cached preview models and the attachment before closing the screen. */
 void mp_profile_editor_close(void *screen) {
     s32 i;
     mp_menu_slot_pop();
@@ -59,14 +61,11 @@ extern void mp_profile_editor_transfer(void *, s32);
 extern s32 mp_first_card_type __attribute__((section(".data")));
 extern s32 card_dialog_state_mp;
 __asm__(".extern D_L39_002403F8, 16");
-extern s32 D_00241440;
 __asm__(".extern D_00241440, 16");
 extern s32 mp_edited_profile_index;
 extern s32 mp_profile_editor_state;
-extern u8 mp_profile_working_copy[];
 
-/* mp_profile_editor_begin: (screen) Start the profile operation when storage is ready or
- * initialize a fresh working record. */
+/* Start the profile operation when storage is ready or initialize a fresh working record. */
 void mp_profile_editor_begin(ProfileEditorWidget *screen) {
     s32 cardState;
     screen->flag = 0;
@@ -90,25 +89,14 @@ void mp_profile_editor_begin(ProfileEditorWidget *screen) {
 /* localdecomp:end func_L39_006B7340 */
 
 /* localdecomp:start func_L39_006B7410 */
-typedef struct ProfileEditorWidgetMethods3 {
-    char _p0[0xF0];
-    void (*close)(void *);
-} ProfileEditorWidgetMethods3;
 typedef struct ProfileEditorWidget4 {
     char _p0[0x60];
-    ProfileEditorWidgetMethods3 *methods;
+    ProfileEditorWidgetMethods *methods;
 } ProfileEditorWidget4;
 
-extern void gui_slot_release(s32);
-extern void game_mode_push_mp(s32, s32, s32, s32, s32);
-extern void mp_menu_elements_free(void);
-extern s32 mp_first_card_type __attribute__((section(".data")));
-extern s32 D_00241440;
 __asm__(".extern D_00241440, 16");
-extern s32 mp_profile_editor_state;
 
-/* mp_profile_editor_request_load: (screen) Switch to the storage operation if available and
- * advance the editor to state 2. */
+/* Switch to the storage operation if available and advance the editor to state 2. */
 void mp_profile_editor_request_load(ProfileEditorWidget4 *screen) {
     if (mp_first_card_type == 2) {
         gui_slot_release(0xA);
@@ -123,17 +111,13 @@ void mp_profile_editor_request_load(ProfileEditorWidget4 *screen) {
 
 /* localdecomp:start func_L39_006B7490 */
 extern s32 mp_memcard_block[];
-extern s32 mp_edited_profile_index;
 extern s32 D_001DDA48_sda;
-extern s32 mp_profile_editor_state;
-extern u8 mp_profile_working_copy[];
 void mp_profile_editor_snapshot(void);
 void mp_profile_editor_defaults(void *);
 void mp_profile_editor_transfer(void *, s32);
 
-/* mp_profile_editor_finish_load: (screen) Snapshot the loaded profiles and initialize a new
- * slot if requested. Enter edit state 3. */
-void mp_profile_editor_finish_load(void *screen) {
+/* Snapshot the loaded profiles and initialize a new slot if requested. Enter edit state 3. */
+void mp_profile_editor_finish_load(struct MpProfileEditorScreen *screen) {
     mp_profile_editor_state = 3;
     if (mp_memcard_block[2] == 2) {
         if (mp_memcard_block[0x5B] == 0) {
@@ -143,7 +127,7 @@ void mp_profile_editor_finish_load(void *screen) {
                 D_001DDA48_sda = 0;
             }
             mp_profile_editor_transfer(screen, 0);
-            *(u8 *)((u8 *)screen + 0x2BC) = 1;
+            screen->unk_2BC = 1;
         }
     }
 }
@@ -178,8 +162,7 @@ extern ProfileEditorWidthData mp_profile_editor_text_highlight;
 extern ProfileEditorWidthData mp_profile_editor_choice_highlight;
 void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-/* mp_profile_editor_highlight: (page) Apply the focused control's highlight size and offsets.
- * Return 0. */
+/* Apply the focused control's highlight size and offsets. Return 0. */
 s32 mp_profile_editor_highlight(void *page) {
     ProfileEditorScreen *screen = page;
     f32 x = 0.0f;
@@ -253,21 +236,21 @@ typedef struct ProfileEditorNameFieldData {
     ProfileEditorWidget10 *passwordField;
 } ProfileEditorNameFieldData;
 
-extern s32 mp_memcard_block[];
-extern s32 mp_profile_editor_state;
 __asm__(".extern D_L39_00247914, 16");
 extern s32 *mp_menu_manager;
 extern u8 mp_profile_editor_empty_string[];
 s32 level_sound_play_now(s32, s32, s32);
-s32 mp_menu_message_box(s32 *, s32, s32, s32, s32, f32);
+s32 mp_menu_message_box(void *, s32, s32, s32, s32, f32);
 extern s32 text_get(s32);
 s32 mp_strlen(u8 *);
 void mp_menu_select_item(void *, s32, s32);
 s32 mp_profile_editor_highlight(void *);
 extern void save_slot_screen_set_mode(s32);
 
-/* mp_profile_editor_validate: (screen) Check storage, name and optional password. Return 1 when
- * ready to save or 0 after prompting for corrections. */
+/*
+ * Check storage, name and optional password. Return 1 when ready to save or 0 after prompting for
+ * corrections.
+ */
 s32 mp_profile_editor_validate(ProfileEditorNameFieldData *screen) {
     s32 result = 0;
     u8 *name;
@@ -276,7 +259,7 @@ s32 mp_profile_editor_validate(ProfileEditorNameFieldData *screen) {
     s32 caption;
 
     if (mp_memcard_block[2] != 2) {
-        s32 *manager;
+        struct MpMenuManager *manager;
         level_sound_play_now(5, 0, 0);
         manager = mp_menu_manager;
         mp_menu_message_box(manager, text_get(0x19E), 0, 4, 0, 0.0f);
@@ -331,12 +314,8 @@ typedef struct ProfileEditorScreen14 {
 extern void mp_controls_bind(s32, void *);
 s32 level_sound_play_now(s32, s32, s32);
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *mp_menu_manager;
-extern u8 mp_profile_working_copy[];
-extern s32 mp_edited_profile_index;
 
-/* mp_profile_editor_activate: (screen) Open Controls and Camera or the password field for the
- * selected option. Return 0. */
+/* Open Controls and struct CameraTransform or the password field for the selected option. Return 0. */
 s32 mp_profile_editor_activate(ProfileEditorScreen14 *screen) {
     switch (screen->focus) {
     case 1:
@@ -356,14 +335,10 @@ s32 mp_profile_editor_activate(ProfileEditorScreen14 *screen) {
 
 /* localdecomp:start func_L39_006B78F8 */
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *mp_menu_manager;
-extern s32 mp_profile_editor_state;
 s32 level_sound_play_now(s32, s32, s32);
-extern s32 text_get(s32);
-s32 mp_menu_message_box(s32 *, s32, s32, s32, s32, f32);
+s32 mp_menu_message_box(void *, s32, s32, s32, s32, f32);
 
-/* mp_profile_editor_confirm_cancel: Ask to discard edits and schedule a return to Profiles on
- * Yes. Return 1 to consume Back. */
+/* Ask to discard edits and schedule a return to Profiles on Yes. Return 1 to consume Back. */
 s32 mp_profile_editor_confirm_cancel(void) {
     level_sound_play_now(0x17, 0, 0);
     if (mp_menu_message_box(mp_menu_manager, 0, text_get(0x1CAA), 3, 0, 0.0f) == 1) {
@@ -375,34 +350,35 @@ s32 mp_profile_editor_confirm_cancel(void) {
 
 /* localdecomp:start func_L39_006B7958 */
 typedef struct ProfileEditorWidgetMethods16 ProfileEditorWidgetMethods16;
-typedef struct ProfileEditorWidget15 { u8 pad[0x60]; ProfileEditorWidgetMethods16 *methods; } ProfileEditorWidget15;
+typedef struct ProfileEditorWidget15 {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ ProfileEditorWidgetMethods16 *methods;
+} ProfileEditorWidget15;
 struct ProfileEditorWidgetMethods16 {
-    u8 p0[0x14]; s32 (*handleInput)(ProfileEditorWidget15 *, s32);
-    u8 p18[0x4C]; s32 (*isChecked)(ProfileEditorWidget15 *);
-    u8 p68[0x20]; void (*setSelection)(ProfileEditorWidget15 *, s32);
-    s32 (*getSelection)(ProfileEditorWidget15 *);
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ s32 (*handleInput)(ProfileEditorWidget15 *, s32);
+    /* 0x18 */ u8 unk_18[0x4C];
+    /* 0x64 */ s32 (*isChecked)(ProfileEditorWidget15 *);
+    /* 0x68 */ u8 unk_68[0x20];
+    /* 0x88 */ void (*setSelection)(ProfileEditorWidget15 *, s32);
+    /* 0x8C */ s32 (*getSelection)(ProfileEditorWidget15 *);
 };
 typedef struct ProfileEditorScreen17 {
-    u8 p0[0x118];
+    u8 unk_00[0x118];
     ProfileEditorWidget15 *passwordToggle;
     ProfileEditorWidget15 *passwordField;
-    u8 p120[8];
+    u8 unk_120[8];
     ProfileEditorWidget15 *skinItem;
-    u8 p12C[0xC];
+    u8 unk_12C[0xC];
     ProfileEditorWidget15 *slider;
-    u8 p13C[0x154];
+    u8 unk_13C[0x154];
     s32 focus;
-    u8 p294[0x20];
+    u8 unk_294[0x20];
     s32 skin21Progress;
     s32 skin18Progress;
 } ProfileEditorScreen17;
 
-extern s32 mp_memcard_block[];
-extern s32 mp_edited_profile_index;
-extern s32 D_001DDA48_sda;
-extern s32 mp_profile_editor_state;
-extern u8 *mp_active_pad;
-extern u8 mp_profile_working_copy[];
+extern struct MpProfileEditorEditMpActivePad *mp_active_pad;
 extern void mp_profile_editor_check_unlock(void *);
 extern void mp_profile_editor_refresh(void *);
 extern s32 mp_menu_input(void *, s32);
@@ -412,8 +388,10 @@ extern s32 mp_profile_editor_validate(ProfileEditorNameFieldData *);
 extern s32 mp_profile_editor_confirm_cancel(void);
 extern s32 mp_profile_editor_highlight(void *);
 
-/* mp_profile_editor_edit: (screen, eventPtr) Handle changes in edit state, skipping locked
- * skins and checking save or cancel actions. Return whether the event was handled. */
+/*
+ * Handle changes in edit state, skipping locked skins and checking save or cancel actions. Return
+ * whether the event was handled.
+ */
 s32 mp_profile_editor_edit(ProfileEditorScreen17 *screen, s32 *eventPtr) {
     ProfileEditorWidget15 *skinItem;
     s32 handled;
@@ -426,7 +404,7 @@ s32 mp_profile_editor_edit(ProfileEditorScreen17 *screen, s32 *eventPtr) {
         mp_profile_editor_state = 7;
         return 1;
     }
-    if (mp_edited_profile_index != -1 && (*(s32 *)(mp_active_pad + 0x1A0) & 1)) {
+    if (mp_edited_profile_index != -1 && ((s32)(mp_active_pad)->unk_1A0 & 1)) {
         mp_profile_editor_check_unlock(screen);
         mp_profile_editor_refresh(screen);
         return 1;

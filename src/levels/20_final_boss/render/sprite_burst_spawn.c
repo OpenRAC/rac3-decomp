@@ -2,17 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "pvars/final_boss.h"
+#include "structs/final_boss_records.h"
+#include "structs/gameplay_types.h"
+#include "structs/render_types.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct EruptionPatchVars {
-    u8 pad0[0x10];
-    u8 slot[2][0x10];
-    u8 pad30[0xA0 - 0x30];
-    s32 wA0;
-} EruptionPatchVars;
 
 /* localdecomp:start func_L20_003F45B8 */
 #include "vu0.h"
-typedef int u128_003F45B8 __attribute__((mode(TI)));
 __asm__(".extern D_L20_001DF458, 1");
 __asm__(".extern D_L20_001DF459, 1");
 __asm__(".extern D_L20_001DF45A, 1");
@@ -60,17 +58,17 @@ void sprite_burst_spawn(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f3
         end_alpha = sprite_burst_alt_end_alpha;
     }
     sprite_burst_get_colors(&sel, &color_a, &color_b, &color_flag);
-    *(u128_003F45B8 *)&x_axis = 0;
+    *(vu0_q *)&x_axis = 0;
     x_axis.x = 1.0f;
     for (i = 0; i < count; i++) {
-        u8 *effects = particle_texture_lists;
+        struct SpriteBurstSpawnEffects *effects = particle_texture_lists;
         vec_set_length(&velocity, dir, speed * 0.020000001f);
         vec_scale(&jitter, &x_axis, rand_range(0.2f, spread) * 0.020000001f);
         vec_add_ab(&velocity, &jitter, &velocity);
         color = rand_below(2) ? color_b : color_a;
         particle = particle_spawn_sprite(pos, &velocity, life, color, rand_int(-2, 2), start_alpha, end_alpha, start_size * 210000.0f, end_size * 210000.0f, gravity * 0.00040000002f, 4);
         if (particle != 0) {
-            particle[2] = is_alternate ? (*(u8 **)(effects + 0x184))[4] : (*(u8 **)(effects + 0x10))[0];
+            particle[2] = is_alternate ? (((u8 *)effects->unk_184))[4] : (((u8 *)effects->unk_10))[0];
             particle[3] = 0x44;
         }
     }
@@ -79,15 +77,13 @@ void sprite_burst_spawn(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f3
 
 /* localdecomp:start func_L20_003F47E8 */
 #include "vu0.h"
-typedef int u128_003F47E8 __attribute__((mode(TI)));
-extern f32 rand_range(f32, f32);
 extern void sprite_burst_spawn(vu0_v4 *, s32, s32, s32, void *, f32, f32, f32, f32, f32);
 /* Calls the sprite burst at a random offset from pos: up to spread either way in x and y and
    between 0 and height in z. The other arguments are passed through. */
-void sprite_burst_spawn_scattered(void *pos, s32 life, s32 count, s32 sel, void *dir, f32 speed, f32 start_size, f32 end_size, f32 spread, f32 height, f32 gravity, f32 jitter) {
+void sprite_burst_spawn_scattered(void *pos, s32 life, s32 count, s32 sel, struct EruptionPatchVars *dir, f32 speed, f32 start_size, f32 end_size, f32 spread, f32 height, f32 gravity, f32 jitter) {
     vu0_v4 burst_pos;
     vu0_v4 offset;
-    *(u128_003F47E8 *)&offset = 0;
+    *(vu0_q *)&offset = 0;
     offset.x = rand_range(-spread, spread);
     offset.y = rand_range(-spread, spread);
     offset.z = rand_range(0.0f, height);
@@ -104,6 +100,8 @@ __asm__(".extern D_L20_001DF02C, 4");
 __asm__(".extern D_L20_001DF030, 4");
 extern u32 eruption_rock_color_a;
 extern u32 eruption_rock_color_b;
+
+
 /* from rac3-decomp's `whip_wave_rocks` (its `high` branch, one rock, colours of case 0x2A) */
 void eruption_rock_spawn(void *position) {
     vu0_v4 velocity;
@@ -118,7 +116,7 @@ void eruption_rock_spawn(void *position) {
     particle = particle_spawn_sprite(
         position, &velocity, (rand_int(90, 150) * 5 + 2) / 6, color, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.0062400005f, 0);
     if (particle != 0) {
-        particle[2] = (*(u8 **)(particle_texture_lists + 0x184))[rand_below(3) + 10];
+        particle[2] = (((struct ParticleTextureLists *)particle_texture_lists)->unk_184)[rand_below(3) + 10];
         particle[3] = 0x44;
     }
 }

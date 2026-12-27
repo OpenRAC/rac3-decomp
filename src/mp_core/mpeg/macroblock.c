@@ -1,6 +1,8 @@
 #include "common.h"
 #include "cpu.h"
 #include "structs/mp_mpeg_macroblock.h"
+#include "structs/mp_core_records.h"
+#include "structs/mp_mpeg_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -12,9 +14,10 @@ typedef struct {
     int topFieldFirst;
 } MpegDualPrimeDecoder;
 
-/* mpeg_dual_prime_vectors: Combine the motion vector and coded delta to produce
- * opposite-field predictions. Write two XY pairs for a frame or one for a field, using the
- * decoder field order. */
+/*
+ * Combine the motion vector and coded delta to produce opposite-field predictions. Write two XY
+ * pairs for a frame or one for a field, using the decoder field order.
+ */
 void mpeg_dual_prime_vectors(MpegDualPrimeDecoder *decoder, int *derived, int *delta, int motionX, int motionY)
 {
     if (decoder->pictureStructure == 3) {
@@ -71,9 +74,10 @@ typedef struct {
 } MpegPredictionDecoder;
 
 /* libmpeg form_predictions (MSSG recon.c shape); 2.9-ee-991111 */
-/* mpeg_form_predictions: Queue motion predictions for the block at the given pixel
- * coordinates. Use the flags, motion type, vectors, field selections and dual-prime delta to
- * choose reference pictures. */
+/*
+ * Queue motion predictions for the block at the given pixel coordinates. Use the flags, motion
+ * type, vectors, field selections and dual-prime delta to choose reference pictures.
+ */
 void mpeg_form_predictions(MpegPredictionDecoder *decoder, s32 blockX, s32 blockY, s32 flags, s32 motionType, s32 *vectors, s32 *fieldSelect, s32 *delta) {
     extern void mpeg_queue_prediction();
     extern void mpeg_dual_prime_vectors();
@@ -201,9 +205,11 @@ void mpeg_format_error(void *s, char *fmt, int x);
 extern void mpeg_form_predictions(MpegPredictionDecoder *, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 void mpeg_fetch_reference_blocks();
 
-/* mpeg_prepare_macroblock: Map the raster address to a frame or field destination. Use the
- * address increment and flags to identify coded blocks. Queue prediction from the motion
- * type, vectors, field selections and delta. Return zero on invalid motion or one on success. */
+/*
+ * Map the raster address to a frame or field destination. Use the address increment and flags to
+ * identify coded blocks. Queue prediction from the motion type, vectors, field selections and
+ * delta. Return zero on invalid motion or one on success.
+ */
 int mpeg_prepare_macroblock(MpegPrepareDecoder *decoder, int address, int increment, int flags, int motionType, int *vectors, int *fieldSelect, int *delta)
 {
     int intra;
@@ -288,13 +294,19 @@ typedef struct {
     u8 pad834[0x48];
     s32 directAccess;
 } MpegQueueDecoder;
-typedef struct { void *pixels; u8 pad4[0xC]; s32 rows; } MpegReferenceImage;
+typedef struct {
+    /* 0x00 */ void *pixels;
+    /* 0x04 */ u8 pad4[0xC];
+    /* 0x10 */ s32 rows;
+} MpegReferenceImage;
 extern void (*mp_mpeg_luma_filters[])(void *);
 extern void (*mp_mpeg_chroma_filters[])(void *);
 
-/* mpeg_queue_prediction: Append luma and chroma interpolation work for a reference region.
- * Block coordinates and motion locate it. Field selectors, row offset, height and field step
- * select lines. Average requests blending with the prior prediction. */
+/*
+ * Append luma and chroma interpolation work for a reference region. Block coordinates and motion
+ * locate it. Field selectors, row offset, height and field step select lines. Average requests
+ * blending with the prior prediction.
+ */
 void mpeg_queue_prediction(MpegQueueDecoder *decoder, MpegReferenceImage *reference, s32 sourceField, s32 destField, s32 rowOffset, s32 height,
                    s32 blockX, s32 blockY, s32 motionX, s32 motionY, s32 fieldStep, s32 average) {
     s32 index;
@@ -443,16 +455,16 @@ typedef struct {
     u8 pad820[0x830 - 0x820];
     s32 prediction;
 } MpegFinishDecoder;
-/* func_0013E7F8: run the two callbacks of each entry of the selected buffer, then hand it on. */
-
 extern void func_00140308();
 extern s32 mpeg_report_error();
 extern char mp_mpeg_intra_prediction_message[];
 extern void func_00140218();
 
-/* mpeg_finish_macroblock: Run the queued luma and chroma filters for block in the decoder.
- * Write decoded samples for intra blocks, prediction alone for skipped blocks or the sum for
- * coded inter blocks. */
+/*
+ * Run the queued luma and chroma filters for block in the decoder. Write decoded samples for intra
+ * blocks, prediction alone for skipped blocks or the sum for coded inter blocks. Run the two
+ * callbacks of each entry of the selected buffer, then hand it on.
+ */
 void mpeg_finish_macroblock(MpegFinishDecoder *decoder, s32 block) {
     s32 index;
 
@@ -500,10 +512,11 @@ int mpeg_request_input(int x);
 void ipu_abort_dma(void);
 void mpeg_reset_after_error(void *s);
 void mpeg_finish_macroblock_0013EA18(void *s, int first);
-extern s32 mpeg_report_error();
 
-/* sync_131398: Drain IPU output, asking the decoder for more input as needed. Refresh bit
- * lookahead and return zero on abort or IPU error, one otherwise. */
+/*
+ * Drain IPU output, asking the decoder for more input as needed. Refresh bit lookahead and return
+ * zero on abort or IPU error, one otherwise.
+ */
 static inline int sync_131398(MpegPictureLoopDecoder *decoder)
 {
     int success;
@@ -545,9 +558,10 @@ static inline int sync_131398(MpegPictureLoopDecoder *decoder)
     return success;
 }
 
-/* mpeg_decode_picture: Decode slices up to the frame or field limit in decoder and finish the
- * last buffered block. Return one for success, zero for failure or four for an abort during
- * the final wait. */
+/*
+ * Decode slices up to the frame or field limit in decoder and finish the last buffered block.
+ * Return one for success, zero for failure or four for an abort during the final wait.
+ */
 int mpeg_decode_picture(MpegPictureLoopDecoder *decoder)
 {
     int blockCount;
@@ -610,12 +624,18 @@ extern s32 mpeg_decode_macroblock();
 extern s32 mpeg_skip_macroblock();
 extern s32 mpeg_prepare_macroblock();
 extern void mpeg_finish_macroblock_0013EC58();
-extern s32 mpeg_report_error();
 extern char mp_mpeg_block_limit_message[];
 
-/* mpeg_decode_slice: Decode macroblocks into alternating buffers up to blockCount. Return
- * zero at picture end, one for a recoverable parse error, two on failure, three at a slice
- * boundary or four on abort. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x6DC];
+    /* 0x6DC */ s32 unk_6DC;
+} MacroblockDecoderView;
+
+
+/*
+ * Decode macroblocks into alternating buffers up to blockCount. Return zero at picture end, one
+ * for a recoverable parse error, two on failure, three at a slice boundary or four on abort.
+ */
 s32 mpeg_decode_slice(MpegSliceDecoder *decoder, s32 blockCount) {
     s32 vectors[8];
     s32 fieldSelect[4];
@@ -637,7 +657,7 @@ s32 mpeg_decode_slice(MpegSliceDecoder *decoder, s32 blockCount) {
             return 0;
         }
         /* Clear the prediction-only flag in this slot before decoding a new block. */
-        *(s32 *)((u8 *)decoder + decoder->activeBlock * 0x140 + 0x6DC) = 0;
+        ((MacroblockDecoderView *)((u8 *)decoder + decoder->activeBlock * 0x140))->unk_6DC = 0;
         success = 1;
         mpeg_sync_decode(decoder);
         while (*(volatile s32 *)0x1000B020 != 0 && !(*(volatile s32 *)0x10002010 & 0x4000)) {
@@ -739,7 +759,7 @@ extern s32 mpeg_read_bits_0013EF88(MpegVectorDecoder *, s32);
 #define IPU_BP_13EF88  ((volatile u32 *)0x10002020)
 #define IPU_TOP_13EF88 ((volatile s64 *)0x10002030)
 
-/* cmd_13EF88: Issue command and record whether the decoder must refill its lookahead. */
+/* Issue command and record whether the decoder must refill its lookahead. */
 static __inline__ void cmd_13EF88(MpegVectorDecoder *decoder, u32 command) {
     *IPU_CMD_13EF88 = command;
     decoder->commandClass = command & 0xF0000000;
@@ -750,8 +770,10 @@ static __inline__ void cmd_13EF88(MpegVectorDecoder *decoder, u32 command) {
     }
 }
 
-/* vdec_13EF88: Run the variable-length decode command. Update decoder lookahead and return
- * the signed code, flagging a zero result as an error. */
+/*
+ * Run the variable-length decode command. Update decoder lookahead and return the signed code,
+ * flagging a zero result as an error.
+ */
 static __inline__ s16 vdec_13EF88(MpegVectorDecoder *decoder, u32 command) {
     u64 result;
     u32 bitPointer;
@@ -770,14 +792,18 @@ static __inline__ s16 vdec_13EF88(MpegVectorDecoder *decoder, u32 command) {
     return result;
 }
 
-/* vdecw_13EF88: Return the signed value decoded with the selected IPU table. Table two reads
- * motion codes and three reads dual-prime deltas. */
+/*
+ * Return the signed value decoded with the selected IPU table. Table two reads motion codes and
+ * three reads dual-prime deltas.
+ */
 static __inline__ s16 vdecw_13EF88(MpegVectorDecoder *decoder, s32 table) {
     return vdec_13EF88(decoder, 0x30000000 | (table << 26));
 }
 
-/* dmv_13EF88: Apply the signed motion code and residual to one predictor. Wrap to the range
- * set by residualBits and restore full-pixel scaling if requested. */
+/*
+ * Apply the signed motion code and residual to one predictor. Wrap to the range set by
+ * residualBits and restore full-pixel scaling if requested.
+ */
 static __inline__ void dmv_13EF88(s32 *predictor, s32 residualBits, s32 motionCode, s32 residual, s32 fullPel) {
     s32 limit, component;
     limit = 16 << residualBits;
@@ -792,9 +818,10 @@ static __inline__ void dmv_13EF88(s32 *predictor, s32 residualBits, s32 motionCo
     *predictor = fullPel ? (component << 1) : component;
 }
 
-/* mpeg_decode_motion_vector: Update the XY predictor from motion codes and the specified
- * residual bit counts. Read delta for dual-prime motion. Scale Y for field prediction and
- * honor full-pixel vectors. */
+/*
+ * Update the XY predictor from motion codes and the specified residual bit counts. Read delta for
+ * dual-prime motion. Scale Y for field prediction and honor full-pixel vectors.
+ */
 void mpeg_decode_motion_vector(MpegVectorDecoder *decoder, s32 *predictor, s32 *delta, s32 horizontalBits, s32 verticalBits, s32 dualPrime, s32 scaleY, s32 fullPel) {
     s32 motionCode, residual;
 
@@ -828,9 +855,11 @@ typedef struct {
 extern s32 mpeg_read_bits_0013F3B0();
 extern void mpeg_decode_motion_vector();
 
-/* mpeg_decode_motion_vectors: Read one or two vectors and field selectors for the prediction
- * direction. Use the supplied residual widths, frame format and vertical scaling. Store
- * dual-prime differences at delta when requested. */
+/*
+ * Read one or two vectors and field selectors for the prediction direction. Use the supplied
+ * residual widths, frame format and vertical scaling. Store dual-prime differences at delta when
+ * requested.
+ */
 void mpeg_decode_motion_vectors(void *decoder, MpegVectorPair *vectors, s32 delta, s32 *fieldSelect, s32 direction, s32 vectorCount, s32 frameFormat, s32 horizontalBits, s32 verticalBits, s32 dualPrime, s32 scaleY)
 {
     if (vectorCount == 1) {
@@ -894,18 +923,14 @@ typedef struct {
     s32 mpeg2;
 } MpegMacroblockDecoder;
 
-extern void mpeg_sync_decode();
 extern long ipu_wait_result();
-extern s32 mpeg_report_error();
 extern s32 mpeg_read_bits_0013F550();
 extern void mpeg_decode_motion_vectors();
-extern void mpeg_decode_motion_vector();
 extern void mpeg_skip_decode_bits_0013F550();
 extern void mpeg_start_ipu_output();
 extern char mp_mpeg_block_type_message[];
 
-/* ipucmd_131ED0: Issue the IPU command and record its class and lookahead state in the
- * decoder. */
+/* Issue the IPU command and record its class and lookahead state in the decoder. */
 static __inline__ void ipucmd_131ED0(MpegMacroblockDecoder *decoder, u32 command)
 {
     u32 commandClass;
@@ -920,9 +945,11 @@ static __inline__ void ipucmd_131ED0(MpegMacroblockDecoder *decoder, u32 command
     }
 }
 
-/* mpeg_decode_macroblock: Read the macroblock flags, motion and DCT types, field selectors,
- * vectors and dual-prime delta. Start IPU block decoding when samples are present. Return one
- * on success or zero for a bitstream error. */
+/*
+ * Read the macroblock flags, motion and DCT types, field selectors, vectors and dual-prime delta.
+ * Start IPU block decoding when samples are present. Return one on success or zero for a bitstream
+ * error.
+ */
 s32 mpeg_decode_macroblock(MpegMacroblockDecoder *decoder, s32 *flags, s32 *motionType, s32 *dctType, s32 *vectors, s32 *fieldSelect, s32 delta)
 {
     long result;
@@ -1060,9 +1087,10 @@ extern void mpeg_skip_decode_bits_0013FAA8(MpegDecoder_132428 *, s32);
 extern void mpeg_format_error_0013FAA8(MpegDecoder_132428 *, char *, s32);
 extern char mp_mpeg_increment_message[];
 
-/* mpeg_address_increment: Return the macroblock address increment from the decoder,
- * accumulating escapes and skipping stuffing. Set the decoder error and return one on an
- * invalid code. */
+/*
+ * Return the macroblock address increment from the decoder, accumulating escapes and skipping
+ * stuffing. Set the decoder error and return one on an invalid code.
+ */
 s32 mpeg_address_increment(MpegDecoder_132428 *decoder) {
     s32 increment = 0;
     s32 repeat;
@@ -1132,9 +1160,10 @@ typedef struct {
 int mpeg_request_input(int x);
 void ipu_abort_dma(void);
 
-/* ipu_wait_idle: Wait for the decoder IPU busy flag to clear or for a hardware error. Request
- * input when short of bits or stalled. Reset the IPU on abort and clear the pending command
- * class. */
+/*
+ * Wait for the decoder IPU busy flag to clear or for a hardware error. Request input when short of
+ * bits or stalled. Reset the IPU on abort and clear the pending command class.
+ */
 void ipu_wait_idle(MpegIdleWaitDecoder *decoder)
 {
     int polls;
@@ -1185,8 +1214,10 @@ typedef struct {
 extern s32 mpeg_request_input_0013FD88(s32);
 extern void ipu_abort_dma(void);
 
-/* ipu_wait_result: Poll the decoder command register, servicing input until ready, error or
- * abort. Return the last register value and clear the outstanding command class. */
+/*
+ * Poll the decoder command register, servicing input until ready, error or abort. Return the last
+ * register value and clear the outstanding command class.
+ */
 long ipu_wait_result(MpegResultWaitDecoder *decoder)
 {
     long result;
@@ -1224,10 +1255,8 @@ long ipu_wait_result(MpegResultWaitDecoder *decoder)
 /* localdecomp:end ipu_wait_result */
 
 /* localdecomp:start mpeg_read_bits */
-extern void mpeg_sync_decode();
-extern long ipu_wait_result();
 /* libmpeg: get bits through IPU FDEC; 2.9-ee-991111 */
-/* cmd_132888: Write the IPU command and update the decoder command class and lookahead state. */
+/* Write the IPU command and update the decoder command class and lookahead state. */
 static __inline__ void cmd_132888(MpegDecoder_132428 *decoder, u32 command) {
     *(volatile u32 *)0x10002000 = command;
     decoder->commandClass = command & 0xF0000000;
@@ -1238,8 +1267,10 @@ static __inline__ void cmd_132888(MpegDecoder_132428 *decoder, u32 command) {
     }
 }
 
-/* mpeg_read_bits: Return the next count bits from the decoder. Advance the stream by that
- * count and cache the new 32 bit lookahead. */
+/*
+ * Return the next count bits from the decoder. Advance the stream by that count and cache the new
+ * 32 bit lookahead.
+ */
 u32 mpeg_read_bits(MpegDecoder_132428 *decoder, s32 count) {
     u32 bits;
 
@@ -1258,65 +1289,59 @@ u32 mpeg_read_bits(MpegDecoder_132428 *decoder, s32 count) {
 /* localdecomp:end mpeg_read_bits */
 
 /* localdecomp:start mpeg_peek_bits */
-extern void mpeg_sync_decode();
-extern long ipu_wait_result();
 
-/* mpeg_peek_bits: Return the next count bits without advancing the decoder. Refresh the
- * cached word only when it is stale or too short. */
+/*
+ * Return the next count bits without advancing the decoder. Refresh the cached word only when it
+ * is stale or too short.
+ */
 s32 mpeg_peek_bits(MpegDecoder_132428 *decoder, s32 count) {
     u8 *state;
     long lookahead;
     volatile s32 *commandRegister;
     state = (u8 *)decoder;
-    if (*(s32 *)(state + 0x828) != 0 || *(s32 *)(state + 0x84C) < count) {
+    if (((struct MpegPeekBitsState *)state)->unk_828 != 0 || ((struct MpegPeekBitsState *)state)->unk_84C < count) {
         mpeg_sync_decode(state);
         commandRegister = (volatile s32 *)0x10002000; *commandRegister = 0x40000000;
-        *(s32 *)(state + 0x828) = 0;
-        *(s32 *)(state + 0x82C) = 0x40000000;
+        ((struct MpegPeekBitsState *)state)->unk_828 = 0;
+        ((struct MpegPeekBitsState *)state)->unk_82C = 0x40000000;
         lookahead = ipu_wait_result((MpegResultWaitDecoder *)state);
-        *(s32 *)(state + 0x848) = (s32)lookahead;
-        *(s32 *)(state + 0x84C) = 0x20;
+        ((struct MpegPeekBitsState *)state)->unk_848 = (s32)lookahead;
+        ((struct MpegPeekBitsState *)state)->unk_84C = 0x20;
     }
     /* The EE variable shift uses the low five bits of the negative count. */
-    return (s32)((u32)*(s32 *)(state + 0x848) >> (-count));
+    return (s32)((u32)((struct MpegPeekBitsState *)state)->unk_848 >> (-count));
 }
 /* localdecomp:end mpeg_peek_bits */
 
 /* localdecomp:start mpeg_skip_bits */
-extern void mpeg_sync_decode();
-/* mpeg_skip_bits: Advance the decoder by count bits with IPU FDEC and save the next 32 bits
- * for subsequent reads. */
-void mpeg_skip_bits(u8 *decoder, s32 count) {
+/*
+ * Advance the decoder by count bits with IPU FDEC and save the next 32 bits for subsequent reads.
+ */
+void mpeg_skip_bits(struct MpegPeekBitsState *decoder, s32 count) {
     s32 commandClass;
     mpeg_sync_decode(decoder, count);
     count = count | 0x40000000;
     *(volatile u32 *)0x10002000 = count;
     commandClass = count & 0xF0000000;
-    *(s32 *)(decoder + 0x82C) = commandClass;
+    decoder->unk_82C = commandClass;
     if (commandClass == 0x20000000 || commandClass == 0x30000000 || commandClass == 0x40000000) {
-        *(s32 *)(decoder + 0x828) = 0;
+        decoder->unk_828 = 0;
     } else {
-        *(s32 *)(decoder + 0x828) = 1;
+        decoder->unk_828 = 1;
     }
     {
         long lookahead = ipu_wait_result((MpegResultWaitDecoder *)decoder);
-        *(s32 *)(decoder + 0x848) = (s32)lookahead;
-        *(s32 *)(decoder + 0x84C) = 0x20;
+        decoder->unk_848 = (s32)lookahead;
+        decoder->unk_84C = 0x20;
     }
 }
 /* localdecomp:end mpeg_skip_bits */
 
 /* localdecomp:start mpeg_sync_decode */
-typedef struct {
-    u8 pad0[0x82C];
-    int commandClass;
-    u8 pad830[0x868 - 0x830];
-    int handle;
-    u8 pad86C[0x878 - 0x86C];
-    int aborted;
-} MpegWait;
-/* mpeg_sync_decode: Wait for the decoder to finish a busy IPU command unless the error flag is
- * set. The wait loop can request more input. */
+/*
+ * Wait for the decoder to finish a busy IPU command unless the error flag is set. The wait loop
+ * can request more input.
+ */
 void mpeg_sync_decode(MpegWait *decoder) {
     if ((*(volatile u32 *)0x10002010 & 0x80004000) == 0x80000000) {
         ipu_wait_idle(decoder);
@@ -1325,20 +1350,7 @@ void mpeg_sync_decode(MpegWait *decoder) {
 /* localdecomp:end mpeg_sync_decode */
 
 /* localdecomp:start mpeg_skip_decode_bits */
-typedef struct {
-    u8 pad0[0x12C];
-    s32 codeError;
-    u8 pad130[0x828 - 0x130];
-    s32 needBits;
-    s32 pendingCommand;
-    u8 pad830[0x848 - 0x830];
-    s32 lookahead;
-    s32 validBits;
-    u8 pad850[0x858 - 0x850];
-    s32 mpeg2;
-} MpegBitReader;
-/* mpeg_skip_decode_bits: Advance the decoder by bits through FDEC and refresh the 32-bit
- * lookahead. */
+/* Advance the decoder by bits through FDEC and refresh the 32-bit lookahead. */
 void mpeg_skip_decode_bits(MpegBitReader *decoder, s32 bits) {
     mpeg_skip_bits((u8 *)decoder, bits);
 }
@@ -1371,17 +1383,23 @@ typedef struct {
 } MpegVectors;
 
 extern char mpeg_intra_skip_error[];
-extern s32 mpeg_report_error();
 
-/* mpeg_skip_macroblock: Set motionType and fieldSelect for a skipped macroblock. Clear the low
- * flags bit and zero the P picture vectors. Return zero for an invalid skip in an I picture,
- * one otherwise. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x820];
+    /* 0x820 */ s32 unk_820;
+} MacroblockDecoder;
+
+
+/*
+ * Set motionType and fieldSelect for a skipped macroblock. Clear the low flags bit and zero the P
+ * picture vectors. Return zero for an invalid skip in an I picture, one otherwise.
+ */
 s32 mpeg_skip_macroblock(MpegSkipState *decoder, MpegVectors *vectors, s32 *motionType, s32 *fieldSelect, s32 *flags) {
     s32 valid;
     s32 bottomField;
 
     valid = 1;
-    decoder->pics[*(s32 *)((u8 *)decoder + 0x820)].predict = 1;
+    decoder->pics[((MacroblockDecoder *)decoder)->unk_820].predict = 1;
     decoder->resetPrediction = 1;
     if (decoder->pictureType == 2) {
         vectors->secondY = 0;
@@ -1435,15 +1453,16 @@ extern u64 mpeg_reference_tags[];
 int func_0012CD60(void);
 void func_0012CDB0(void);
 
-/* tag_132D48: Pack address, tagId and quadwords into the low half of a DMA chain tag and return
- * it. */
+/* Pack address, tagId and quadwords into the low half of a DMA chain tag and return it. */
 static inline u64 tag_132D48(u32 address, int tagId, int quadwords)
 {
     return ((u64)address << 32) | ((u64)tagId << 28) | (u64)quadwords;
 }
 
-/* mpeg_fetch_reference_blocks: Build a DMA chain for the active decoder block and start the
- * transfer to scratchpad in buffer mode zero. */
+/*
+ * Build a DMA chain for the active decoder block and start the transfer to scratchpad in buffer
+ * mode zero.
+ */
 void mpeg_fetch_reference_blocks(MpegReferenceDma *decoder)
 {
     u64 *tag;

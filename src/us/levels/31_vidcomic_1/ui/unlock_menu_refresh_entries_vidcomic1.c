@@ -2,12 +2,11 @@
 #include "names/us/levels/level_31.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L31_00468F20 (src/levels/31_vidcomic_1/L31_00468F20.c) */
 /* localdecomp:start func_L31_00465AC8 */
 typedef struct UnlockMenuEntryVidcomicOne {
-    int a0;
-    int a4;
-    int a8;
+    int unk_00;
+    int unk_04;
+    int unk_08;
     unsigned c;
     int kind;
     unsigned char flag;
@@ -25,7 +24,7 @@ int challenge_mode_active(void);
 void unlock_menu_refresh_entries_vidcomic1_us(void) {
     int i;
     int j;
-    for (i = 0; unlock_menu_entries_vidcomic1_us[i].a0; i++) {
+    for (i = 0; unlock_menu_entries_vidcomic1_us[i].unk_00; i++) {
         switch (unlock_menu_entries_vidcomic1_us[i].kind) {
         case 0:
             unlock_menu_entries_vidcomic1_us[i].flag = challenge_mode_active() ||
@@ -48,7 +47,7 @@ void unlock_menu_refresh_entries_vidcomic1_us(void) {
             break;
         case 4:
         default:
-            if (unlock_menu_entries_vidcomic1_us[i].a0 == 0x1C3) unlock_menu_entries_vidcomic1_us[i].flag = 1;
+            if (unlock_menu_entries_vidcomic1_us[i].unk_00 == 0x1C3) unlock_menu_entries_vidcomic1_us[i].flag = 1;
             else {
                 unlock_menu_entries_vidcomic1_us[i].flag = D_00142693[0] != 0;
                 unlock_menu_entries_vidcomic1_us[i].flag = challenge_mode_active();

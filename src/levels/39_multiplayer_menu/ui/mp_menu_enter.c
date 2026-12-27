@@ -3,20 +3,13 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_enter.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/ui_types.h"
 
 /* declared by functions of L39_0068A8F8.c, which this file was cut from */
 extern u8 mp_menu_frame_elements[];
 
 /* localdecomp:start func_L39_0068AAB8 */
-/*
- * mp_menu_enter: Opens a menu screen (vtable +0xEC). A popup (+0x29C set) first gets a dark
- * backdrop panel (0x39000000) over its frame rectangle and runs its own open method (+0xF4).
- * Then every widget's create-elements method (+0xC) is called. A full screen instead creates
- * the shared cursor elements (six elements: panel, frame, highlight, two more and the busy
- * icon) into the shared frame table (ids 152 to 157) and hides the busy icon. At the end it
- * selects the first usable widget (`mp_menu_fix_highlight`) and sends the highlighted widget message
- * 4, and resets the cursor-hint flag.
- */
 typedef struct S_0068AAB8_O S_0068AAB8_O;
 typedef struct {
     char _p0[0xC];
@@ -61,8 +54,14 @@ extern s32 gui_element_set_sprite(s32, s32);
 void mp_menu_busy_icon_hide(void);
 s32 mp_menu_fix_highlight();
 
+/*
+ * Enters a menu: makes the GUI elements of all widgets and lights up the first one. Then every
+ * widget's create-elements method is called. A full screen instead creates the shared cursor
+ * elements (six elements: panel, frame, highlight, two more and the busy icon) into the shared
+ * frame table (ids 152 to 157) and hides the busy icon.
+ */
 void mp_menu_enter(S_0068AAB8_A *menu) {
-    s32 *ids;
+    struct MpMenuFrameElement *ids;
     s32 backdrop;
     s32 i;
 
@@ -77,26 +76,26 @@ void mp_menu_enter(S_0068AAB8_A *menu) {
     }
     if (!menu->is_popup) {
         s32 id = mp_menu_slot_next_id();
-        ids = (s32 *)mp_menu_frame_elements;
-        ids[152] = id;
-        gui_sprite_create(ids[152], 0x60000000, 0.5f, 0.5f, 0.12f, 0.1475f, 0);
-        gui_container_add(mp_menu_widget_container_id, ids[152]);
-        ids[153] = mp_menu_slot_next_id();
-        gui_sprite_create(ids[153], 0x331465B7, 0.5f, 0.5f, 0.12f, 0.1475f, 0);
-        gui_container_add(mp_menu_widget_container_id, ids[153]);
-        ids[154] = mp_menu_slot_next_id();
-        gui_sprite_create(ids[154], 0, 0.0f, 0.0f, 0.0f, 0.0f, 0);
-        gui_container_add(mp_menu_widget_container_id, ids[154]);
-        ids[155] = mp_menu_slot_next_id();
-        gui_outline_create(ids[155], 0x332299DE, 0.5f, 0.5f, 0.12f, 0.1475f, 0.004f, 0.005f);
-        gui_container_add(mp_menu_widget_container_id, ids[155]);
-        ids[156] = mp_menu_slot_next_id();
-        gui_sprite_create(ids[156], 0, 0.0f, 0.0f, 0.0f, 0.0f, 0);
-        gui_container_add(mp_menu_widget_container_id, ids[156]);
-        ids[157] = mp_menu_slot_next_id();
-        gui_sprite_create(ids[157], 0x80808080, 0.5f, 0.5f, 0.1f, 0.125f, 0);
-        gui_element_set_sprite(ids[157], 0xED5C);
-        gui_container_add(mp_menu_widget_container_id_sda, ids[157]);
+        ids = (struct MpMenuFrameElement *)mp_menu_frame_elements;
+        ids->unk_260 = id;
+        gui_sprite_create(ids->unk_260, 0x60000000, 0.5f, 0.5f, 0.12f, 0.1475f, 0);
+        gui_container_add(mp_menu_widget_container_id, ids->unk_260);
+        ids->unk_264 = mp_menu_slot_next_id();
+        gui_sprite_create(ids->unk_264, 0x331465B7, 0.5f, 0.5f, 0.12f, 0.1475f, 0);
+        gui_container_add(mp_menu_widget_container_id, ids->unk_264);
+        ids->unk_268 = mp_menu_slot_next_id();
+        gui_sprite_create(ids->unk_268, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0);
+        gui_container_add(mp_menu_widget_container_id, ids->unk_268);
+        ids->unk_26C = mp_menu_slot_next_id();
+        gui_outline_create(ids->unk_26C, 0x332299DE, 0.5f, 0.5f, 0.12f, 0.1475f, 0.004f, 0.005f);
+        gui_container_add(mp_menu_widget_container_id, ids->unk_26C);
+        ids->unk_270 = mp_menu_slot_next_id();
+        gui_sprite_create(ids->unk_270, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0);
+        gui_container_add(mp_menu_widget_container_id, ids->unk_270);
+        ids->element_id_274 = mp_menu_slot_next_id();
+        gui_sprite_create(ids->element_id_274, 0x80808080, 0.5f, 0.5f, 0.1f, 0.125f, 0);
+        gui_element_set_sprite(ids->element_id_274, 0xED5C);
+        gui_container_add(mp_menu_widget_container_id_sda, ids->element_id_274);
         mp_menu_busy_icon_hide();
     }
     mp_menu_fix_highlight(menu);
@@ -109,13 +108,6 @@ void mp_menu_enter(S_0068AAB8_A *menu) {
 /* localdecomp:end func_L39_0068AAB8 */
 
 /* localdecomp:start func_L39_0068ADC8 */
-/*
- * mp_menu_close: Closes a menu screen (vtable +0xF0). Sends the highlighted widget message 3
- * when its state is 4 or more, re-selects it (`mp_menu_fix_highlight`), calls every widget's free-
- * elements method (+0x10), hides the busy icon (the sound and fade state is saved around it,
- * func_L01_004D2110), and for a full screen forgets the six shared cursor elements. Finally it
- * releases the frame (`stream_pump_mp`) and the shared draw record `mp_gui_manager`.
- */
 typedef struct S_0068ADC8_O S_0068ADC8_O;
 typedef struct {
     char _p0[0x10];
@@ -137,9 +129,8 @@ typedef struct {
     char _p294[0x8];
     u8 is_popup;
 } S_0068ADC8_A;
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_0068ADC8_Q;
 
-extern S_0068ADC8_Q mp_gui_manager;
+extern CardScreenRecheckGuiManager mp_gui_manager;
 s32 mp_menu_fix_highlight();
 extern s32 func_L05_0050D800_0068ADC8(void);
 extern void func_L01_004D2110(void);
@@ -148,9 +139,13 @@ extern s16 stream_pump_mp(s32);
 extern void *gui_manager_init();
 extern void gui_manager_update_image_sources(void *);
 
+/*
+ * Closes a menu: takes the light off its widget and removes the drawing records of all widgets.
+ * Finally it releases the frame (`stream_pump_mp`) and the shared draw record `mp_gui_manager`.
+ */
 void mp_menu_close(S_0068ADC8_A *menu) {
     S_0068ADC8_O *widget;
-    S_0068ADC8_Q *draw_record;
+    CardScreenRecheckGuiManager *draw_record;
     void *record_data;
     s32 *cursor_id;
     s32 saved_mode;
@@ -180,7 +175,7 @@ void mp_menu_close(S_0068ADC8_A *menu) {
     }
     stream_pump_mp(1);
     draw_record = &mp_gui_manager;
-    if (draw_record->f4 != 0) {
+    if (draw_record->unk_04 != 0) {
         record_data = draw_record;
     } else {
         record_data = gui_manager_init(draw_record);

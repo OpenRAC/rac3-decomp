@@ -8,6 +8,16 @@
 #define pause_list_menu_image_buffer_00493038 D_L01_001D8E70_00493038
 #undef pause_list_menu_image_work_buffer_00493038
 #define pause_list_menu_image_work_buffer_00493038 D_L01_001D8E74_00493038
+#undef buffer_pool_take
+#define buffer_pool_take func_L01_0047EF58
+#undef buffer_pool_release
+#define buffer_pool_release func_L01_0047F018
+#undef image_loader_get
+#define image_loader_get func_L01_00494160
+#undef image_loader_get_00493038
+#define image_loader_get_00493038 func_L01_00494160_00493038
+#undef image_loader_configure
+#define image_loader_configure func_L01_00494390
 #undef gui_screen_set_stopped
 #define gui_screen_set_stopped func_L01_00516090_00493078
 

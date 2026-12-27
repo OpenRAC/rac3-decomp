@@ -1,80 +1,72 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_render.h"
+#include "structs/moby.h"
+#include "structs/shared_render_records.h"
 #include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
-typedef int s128 __attribute__((mode(TI)));
 
 /* declared by functions of L01_003002A8.c, which this file was cut from */
-extern u8 *moby_spawn(s32, s32);
-extern f32 rand_angle(void);
-extern void moby_update_bounds(u8 *);
-extern void moby_set_colour(u8 *, s32, s32, s32);
-extern void moby_remove(u8 *);
+extern struct Moby *moby_spawn(s32, s32);
+extern void moby_update_bounds(struct Moby *);
 
 /* localdecomp:start func_L01_003006C0 */
-extern u8 *moby_spawn(s32, s32);
-extern void moby_lights_from_hero(u8 *);
-extern void moby_update_bounds(u8 *);
+extern void moby_lights_from_hero(struct Moby *);
 /* Spawns a light moby (class 0x27F) at pos, copying its settings (radius and color animation,
    timings and flags) from template_data. It follows parent, offset by the vector in offset, or
    by the template's own when offset is 0. Returns the moby, or 0 when none is free. */
-u8 *light_moby_spawn(u8 *template_data, u128_t *position, s32 parent, u128_t *offset) {
-    u8 *moby;
-    u8 *pvars;
+struct Moby *light_moby_spawn(struct LightMobyRecord *template_data, vu0_q *position, s32 parent, vu0_q *offset) {
+    struct Moby *moby;
+    struct LightMobyVars *pvars;
     moby = moby_spawn(639, 128);
     if (moby != 0) {
-        moby[48] = 255;
-        moby[49] = 1;
-        *(u16 *)(moby + 52) |= 1;
-        moby[32] = 0;
-        moby[188] = 0;
-        pvars = *(u8 **)(moby + 104);
-        *(u128_t *)(moby + 16) = *position;
+        moby->update_dist = 255;
+        moby->in_view = 1;
+        moby->mode_flags |= 1;
+        moby->state = 0;
+        moby->class_byte = 0;
+        pvars = moby->pvar;
+        *(vu0_q *)&moby->position = *position;
         if (offset != 0)
-            *(u128_t *)pvars = *offset;
+            *(vu0_q *)&pvars->unk_00 = *offset;
         else
-            *(u128_t *)pvars = *(u128_t *)template_data;
-        *(s32 *)(pvars + 32) = parent;
-        *(s16 *)(moby + 50) = template_data[60];
-        pvars[36] = template_data[16];
-        pvars[37] = template_data[17];
-        pvars[38] = template_data[18];
-        pvars[39] = template_data[19];
-        pvars[40] = template_data[20];
-        pvars[41] = template_data[21];
-        pvars[104] = template_data[61];
-        *(u16 *)(pvars + 108) = *(u16 *)(template_data + 64);
-        pvars[42] = template_data[22];
-        pvars[43] = template_data[23];
-        pvars[44] = template_data[24];
-        pvars[45] = template_data[25];
-        pvars[46] = template_data[26];
-        pvars[105] = template_data[62];
-        *(u16 *)(pvars + 110) = *(u16 *)(template_data + 66);
-        pvars[47] = template_data[27];
-        pvars[48] = template_data[28];
-        pvars[49] = template_data[29];
-        pvars[50] = template_data[30];
-        pvars[51] = template_data[31];
-        pvars[106] = template_data[63];
-        *(u16 *)(pvars + 112) = *(u16 *)(template_data + 68);
-        *(f32 *)(pvars + 52) = *(f32 *)(template_data + 32);
-        *(f32 *)(pvars + 56) = *(f32 *)(template_data + 36);
-        *(f32 *)(pvars + 60) = *(f32 *)(template_data + 40);
-        *(f32 *)(pvars + 64) = *(f32 *)(template_data + 44);
-        *(f32 *)(pvars + 68) = *(f32 *)(template_data + 48);
-        pvars[107] = template_data[72];
-        *(u16 *)(pvars + 114) = *(u16 *)(template_data + 70);
-        *(s32 *)(pvars + 72) = *(s32 *)(template_data + 52);
-        *(s32 *)(pvars + 76) = *(s32 *)(template_data + 56);
-        pvars[28] = template_data[73];
-        *(s32 *)(pvars + 100) = -1;
+            pvars->unk_00 = template_data->unk_00;
+        pvars->parent = parent;
+        moby->draw_dist = template_data->draw_dist;
+        pvars->unk_24 = template_data->unk_10;
+        pvars->unk_25 = template_data->unk_11;
+        pvars->unk_26 = template_data->unk_12;
+        pvars->unk_27 = template_data->unk_13;
+        pvars->unk_28 = template_data->unk_14;
+        pvars->unk_29 = template_data->unk_15;
+        pvars->unk_68 = template_data->unk_3D;
+        pvars->unk_6C = template_data->unk_40;
+        pvars->unk_2A = template_data->unk_16;
+        pvars->unk_2B = template_data->unk_17;
+        pvars->unk_2C = template_data->unk_18;
+        pvars->unk_2D = template_data->unk_19;
+        pvars->unk_2E = template_data->unk_1A;
+        pvars->unk_69 = template_data->unk_3E;
+        pvars->unk_6E = template_data->unk_42;
+        pvars->unk_2F = template_data->unk_1B;
+        pvars->unk_30 = template_data->unk_1C;
+        pvars->unk_31 = template_data->unk_1D;
+        pvars->unk_32 = template_data->unk_1E;
+        pvars->unk_33 = template_data->unk_1F;
+        pvars->unk_6A = template_data->unk_3F;
+        pvars->unk_70 = template_data->unk_44;
+        pvars->unk_34 = template_data->unk_20;
+        pvars->unk_38 = template_data->unk_24;
+        pvars->unk_3C = template_data->unk_28;
+        pvars->unk_40 = template_data->unk_2C;
+        pvars->unk_44 = template_data->unk_30;
+        pvars->unk_6B = template_data->unk_48;
+        pvars->unk_72 = template_data->unk_46;
+        pvars->unk_48 = template_data->unk_34;
+        pvars->unk_4C = template_data->unk_38;
+        pvars->unk_1C = template_data->unk_49;
+        pvars->unk_64 = -1;
         moby_update_bounds(moby);
         moby_lights_from_hero(moby);
     }

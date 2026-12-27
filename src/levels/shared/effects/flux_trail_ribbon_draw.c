@@ -10,6 +10,9 @@
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/effects/flux_trail_ribbon_draw.h"
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
 
 typedef struct {
     char pad0[0x10];
@@ -29,40 +32,25 @@ typedef struct {
     Vars *vars;
 } Moby;
 typedef struct {
-    s32 unk0;
-    s32 offset;
-} Info;
-typedef struct {
-    u8 pad0[24];
-    s32 x18;
-    u8 pad1[20];
-} S_27F600;
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    u8 f10[16];
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
+    u8 pos[16];
 } ShockDrawTarget;
 typedef struct {
     u8 pad0[24];
     ShockDrawTarget *src;
     u8 pad1C[20];
 } ShockDrawSlot;
-typedef struct {
-    u8 pad0[124];
-    s32 f124;
-    u8 pad128[8];
-    s32 f136;
-    u8 pad140[20];
-} Sub_0034CC80;
-typedef struct {
-    u8 pad0[48];
-    Sub_0034CC80 sub;
-} Entry_0034CC80;
-typedef int s128 __attribute__((mode(TI)));
 
 #include "vu0.h"
+#include "structs/hero.h"
+#include "structs/globals_effects.h"
+#include "structs/globals_ui.h"
+#include "structs/weapon.h"
+#include "structs/effects_types.h"
+#include "structs/render_types.h"
 
 static __inline__ void qcopy_00348A98(void *dst, void *src) {
     *(vu0_q *)dst = *(vu0_q *)src;
@@ -76,12 +64,14 @@ typedef struct {
     f32 uv[4][2];
     long mode, texture, alpha, bits;
 } FluxRibbonPacket;
-typedef struct { vu0_v4 pos; u8 rest[0x20]; } FluxRibbonPoint;
+typedef struct {
+    /* 0x00 */ vu0_v4 pos;
+    /* 0x10 */ u8 rest[0x20];
+} FluxRibbonPoint;
 extern s32 flux_ribbon_core_texture, flux_ribbon_glow_texture;
 extern f32 flux_ribbon_u_offset, flux_ribbon_glow_width_scale;
 extern u32 flux_ribbon_core_start_color, flux_ribbon_core_end_color, flux_ribbon_glow_start_color, flux_ribbon_glow_end_color;
-typedef struct { u8 pad0[0x16B0]; s32 mode; u8 pad16B4[0x25C4-0x16B4]; s32 state; } FluxTrailHero;
-extern FluxTrailHero hero_00348620;
+extern struct Hero hero_00348620;
 extern vu0_v4 camera_position_00348620;
 __asm__(".extern D_L01_001DD348, 4");
 __asm__(".extern D_L01_001DD34C, 4");
@@ -91,11 +81,13 @@ __asm__(".extern D_L01_001DD32C, 4");
 __asm__(".extern D_L01_001DD334, 4");
 __asm__(".extern D_L01_001DD330, 4");
 __asm__(".extern D_L01_001DD338, 4");
-/* Draws the ribbon along the shot's point list as two layers of quads, a narrow core and a wider
-   glow, each segment turned to face the camera. Alpha comes from pvars +0x22 times +0x24 and is
-   halved in hero state 29 or when the hero's word at +0x16B0 is set; the colors blend from the
-   start values to the end values along the line. */
-void flux_trail_ribbon_draw(u8 *moby)
+/*
+ * Draws the ribbon along the shot's point list as two layers of quads, a narrow core and a wider
+ * glow, each segment turned to face the camera. Alpha comes from pvars +0x22 times +0x24 and is
+ * halved in hero state 29 or when the hero's word is set; the colors blend from the start values
+ * to the end values along the line.
+ */
+void flux_trail_ribbon_draw(struct Moby *moby)
 {
     extern char *entity_slot_data(s32, s32);
     extern void fx_quad_setup(void *, s32, s32, s32);
@@ -107,14 +99,14 @@ void flux_trail_ribbon_draw(u8 *moby)
     FluxRibbonPacket core, glow;
     vu0_v4 side, half_width, from_camera, tangent;
     u32 end_core;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct FluxTrailVars *pvars = moby->pvar;
     FluxRibbonPoint *points;
     f32 alpha_scale, step, t;
     u32 begin_core, begin_glow, end_glow;
     s32 i;
 
-    if (*(s16 *)(pvars + 0x20) < 2 || *(s16 *)(pvars + 0x22) == 0) return;
-    points = *(FluxRibbonPoint **)(entity_slot_data(0xC04, *(s16 *)(pvars + 0x1A)) + *(s16 *)(pvars + 0x18) * 4);
+    if (pvars->unk_20 < 2 || pvars->unk_22 == 0) return;
+    points = ((FluxRibbonPoint **)entity_slot_data(0xC04, pvars->slot))[pvars->trail_index];
     fx_quad_setup(&core, flux_ribbon_core_texture, 1, 0x80);
     core.uv[0][0] = 0.0f;
     core.uv[0][1] = 0.0f;
@@ -137,8 +129,8 @@ void flux_trail_ribbon_draw(u8 *moby)
     glow.uv[3][1] = 1.0f;
     glow.uv[0][0] = glow.uv[1][0] = glow.uv[0][0] + flux_ribbon_u_offset;
     glow.uv[2][0] = glow.uv[3][0] = glow.uv[2][0] + flux_ribbon_u_offset;
-    alpha_scale = *(s16 *)(pvars + 0x22) * *(f32 *)(pvars + 0x24);
-    if (hero_00348620.state == 0x1D || hero_00348620.mode != 0) alpha_scale *= 0.5f;
+    alpha_scale = pvars->unk_22 * pvars->unk_24;
+    if (hero_00348620.state == 0x1D || hero_00348620.look_cam_mode != 0) alpha_scale *= 0.5f;
     {
         f32 f;
         s32 a;
@@ -174,8 +166,8 @@ void flux_trail_ribbon_draw(u8 *moby)
     vec_scale((f32 *)&half_width, (f32 *)&half_width, flux_ribbon_glow_width_scale);
     vec_add_ab(&glow.vertices[0], &points[0], &half_width);
     vec_sub_ab(&glow.vertices[1], &points[0], &half_width);
-    step = 1.0f / *(s16 *)(pvars + 0x20);
-    for (i = 1; i < *(s16 *)(pvars + 0x20); i++) {
+    step = 1.0f / pvars->unk_20;
+    for (i = 1; i < pvars->unk_20; i++) {
         vec_sub_ab(&from_camera, &points[i], &camera_position_00348620);
         vec_sub_ab(&tangent, &points[i], &points[i - 1]);
         vec3_cross(&side, &tangent, &from_camera);
@@ -190,10 +182,10 @@ void flux_trail_ribbon_draw(u8 *moby)
         glow.colors[2] = glow.colors[3] = colour_lerp(begin_glow, end_glow, t);
         fx_quad_draw(&core, 0, 0);
         fx_quad_draw(&glow, 0, 0);
-        *(vu0_q *)&core.vertices[0] = *(vu0_q *)&core.vertices[2];
-        *(vu0_q *)&core.vertices[1] = *(vu0_q *)&core.vertices[3];
-        *(vu0_q *)&glow.vertices[0] = *(vu0_q *)&glow.vertices[2];
-        *(vu0_q *)&glow.vertices[1] = *(vu0_q *)&glow.vertices[3];
+        core.vertices[0] = core.vertices[2];
+        core.vertices[1] = core.vertices[3];
+        glow.vertices[0] = glow.vertices[2];
+        glow.vertices[1] = glow.vertices[3];
         core.colors[0] = core.colors[1] = core.colors[2];
         glow.colors[0] = glow.colors[1] = glow.colors[2];
     }
@@ -202,7 +194,16 @@ void flux_trail_ribbon_draw(u8 *moby)
 
 /* localdecomp:start func_L01_00348A98 */
 #include "vu0.h"
-typedef struct { vu0_q a, b; vu0_v4 c; vu0_q d, e; s16 active, life; f32 u, v, per_frame; } Row_00348A98;
+typedef struct {
+    /* 0x00 */ vu0_q a, b;
+    /* 0x20 */ vu0_v4 c;
+    /* 0x30 */ vu0_q d, e;
+    /* 0x50 */ s16 active;
+    /* 0x52 */ s16 life;
+    /* 0x54 */ f32 u;
+    /* 0x58 */ f32 v;
+    /* 0x5C */ f32 per_frame;
+} Row;
 extern s32 hero_state[];
 extern s32 level_custom_gravity;
 extern s32 flux_tube_life;
@@ -210,39 +211,47 @@ __asm__(".extern D_L01_001DD36C, 4");
 /* Starts the trail tube at index pvars +0x18: three points from the moby's position and the step
    vector at the start of the pvars, the axes its rings are built on, and a life of
    `flux_tube_life` frames scaled by 5/6 (probably for 50 Hz). Does nothing in hero state 29. */
-void flux_trail_tube_add(u8 *moby) {
+void flux_trail_tube_add(struct Moby *moby) {
     extern char *entity_slot_data(s32, s32);
     extern Info *entity_slot_header(s32, s32);
     extern void vec_set_length(void *, void *, f32);
     extern void gravity_direction(void *, f32 *, s32);
     extern void vec3_cross(void *, void *, void *);
     vu0_v4 forward, up, side;
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    Row_00348A98 *trails;
+    struct FluxShotVars *pvars = moby->pvar;
+    Row *trails;
     if (hero_state[0] == 29) return;
-    trails = (Row_00348A98 *)(entity_slot_data(0xC04, *(s16 *)(pvars + 0x1A)) + entity_slot_header(0xC04, *(s16 *)(pvars + 0x1A))->unk0);
+    trails = (Row *)(entity_slot_data(0xC04, pvars->slot) + entity_slot_header(0xC04, pvars->slot)->unk_00);
     vec_set_length(&forward, pvars, 1.0f);
     *(vu0_q *)&up = 0;
     up.z = 1.0f; up.w = 1.0f;
-    if (level_custom_gravity) gravity_direction(moby + 0x10, &up.x, 1);
+    if (level_custom_gravity) gravity_direction(&moby->position, &up.x, 1);
     vec3_cross(&side, &forward, &up);
     vec_set_length(&side, &side, 1.0f);
-    vec3_cross(&trails[*(s16 *)(pvars + 0x18)].e, &side, &forward);
-    trails[*(s16 *)(pvars + 0x18)].d = *(vu0_q *)&forward;
-    trails[*(s16 *)(pvars + 0x18)].a = *(vu0_q *)(moby + 0x10);
-    vec_add_ab(&trails[*(s16 *)(pvars + 0x18)].b, moby + 0x10, pvars);
-    qcopy_00348A98(&trails[*(s16 *)(pvars + 0x18)].c, &trails[*(s16 *)(pvars + 0x18)].b);
-    trails[*(s16 *)(pvars + 0x18)].life = (flux_tube_life * 5 + 2) / 6;
-    trails[*(s16 *)(pvars + 0x18)].per_frame = 1.0f / trails[*(s16 *)(pvars + 0x18)].life;
-    trails[*(s16 *)(pvars + 0x18)].u = 0;
-    trails[*(s16 *)(pvars + 0x18)].v = 0;
-    trails[*(s16 *)(pvars + 0x18)].active = 1;
+    vec3_cross(&trails[pvars->unk_18].e, &side, &forward);
+    trails[pvars->unk_18].d = *(vu0_q *)&forward;
+    trails[pvars->unk_18].a = *(vu0_q *)&moby->position;
+    vec_add_ab(&trails[pvars->unk_18].b, &moby->position, pvars);
+    qcopy_00348A98(&trails[pvars->unk_18].c, &trails[pvars->unk_18].b);
+    trails[pvars->unk_18].life = (flux_tube_life * 5 + 2) / 6;
+    trails[pvars->unk_18].per_frame = 1.0f / trails[pvars->unk_18].life;
+    trails[pvars->unk_18].u = 0;
+    trails[pvars->unk_18].v = 0;
+    trails[pvars->unk_18].active = 1;
 }
 /* localdecomp:end func_L01_00348A98 */
 
 /* localdecomp:start func_L01_00348C88 */
 #include "vu0.h"
-typedef struct { vu0_q a,b; vu0_v4 c; vu0_q d,e; s16 active,life; f32 u,v; s32 tail; } Row_00348C88;
+typedef struct {
+    /* 0x00 */ vu0_q a,b;
+    /* 0x20 */ vu0_v4 c;
+    /* 0x30 */ vu0_q d,e;
+    /* 0x50 */ s16 active;
+    /* 0x52 */ s16 life;
+    /* 0x54 */ f32 u,v;
+    /* 0x5C */ s32 tail;
+} Row_00348C88;
 __asm__(".extern D_L01_001DD35C, 4");
 __asm__(".extern D_L01_001DD394, 4");
 __asm__(".extern D_L01_001DD370, 4");
@@ -252,38 +261,55 @@ extern f32 flux_tube_drift_speed __attribute__((section(".sdata")));
 /* Ages the current trail tube by a frame: returns 0 once it is inactive or its life runs out,
    otherwise moves its third point to the moby, scrolls its two texture coordinates (wrapping at
    4), drifts the first two points along the pvars direction and returns 1. */
-s32 flux_trail_tube_update(u8 *moby) {
+s32 flux_trail_tube_update(struct Moby *moby) {
     extern char *entity_slot_data(s32, s32);
     extern Info *entity_slot_header(s32, s32);
     extern s32 timer_tick_short(void *);
     extern void vec_set_length(void *, void *, f32);
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct FluxTrailVars *pvars = moby->pvar;
     Row_00348C88 *trails;
     vu0_v4 drift;
-    trails = (Row_00348C88 *)(entity_slot_data(0xC04, *(s16 *)(pvars + 0x1A)) + entity_slot_header(0xC04, *(s16 *)(pvars + 0x1A))->unk0);
-    if (!trails[*(s16 *)(pvars + 0x18)].active) return 0;
-    if (timer_tick_short(&trails[*(s16 *)(pvars + 0x18)].life)) {
-        trails[*(s16 *)(pvars + 0x18)].active = 0;
+    trails = (Row_00348C88 *)(entity_slot_data(0xC04, pvars->slot) + entity_slot_header(0xC04, pvars->slot)->unk_00);
+    if (!trails[pvars->trail_index].active) return 0;
+    if (timer_tick_short(&trails[pvars->trail_index].life)) {
+        trails[pvars->trail_index].active = 0;
         return 0;
     }
-    *(vu0_q *)((u8 *)&trails[*(s16 *)(pvars + 0x18)] + 0x20) = *(vu0_q *)(moby + 0x10);
-    trails[*(s16 *)(pvars + 0x18)].u += flux_tube_ring_scroll_speed;
-    if (trails[*(s16 *)(pvars + 0x18)].u >= 4.0f) trails[*(s16 *)(pvars + 0x18)].u -= 4.0f;
-    trails[*(s16 *)(pvars + 0x18)].v += flux_tube_glow_scroll_speed;
-    if (trails[*(s16 *)(pvars + 0x18)].v >= 4.0f) trails[*(s16 *)(pvars + 0x18)].v -= 4.0f;
+    *(vu0_q *)&(&trails[pvars->trail_index])->c = *(vu0_q *)&moby->position;
+    trails[pvars->trail_index].u += flux_tube_ring_scroll_speed;
+    if (trails[pvars->trail_index].u >= 4.0f) trails[pvars->trail_index].u -= 4.0f;
+    trails[pvars->trail_index].v += flux_tube_glow_scroll_speed;
+    if (trails[pvars->trail_index].v >= 4.0f) trails[pvars->trail_index].v -= 4.0f;
     vec_set_length(&drift, pvars, flux_tube_drift_speed * 0.020000001415610313f);
-    vec_add_ba(&trails[*(s16 *)(pvars + 0x18)].a, &trails[*(s16 *)(pvars + 0x18)].a, &drift);
-    vec_add_ba(&trails[*(s16 *)(pvars + 0x18)].b, &trails[*(s16 *)(pvars + 0x18)].b, &drift);
+    vec_add_ba(&trails[pvars->trail_index].a, &trails[pvars->trail_index].a, &drift);
+    vec_add_ba(&trails[pvars->trail_index].b, &trails[pvars->trail_index].b, &drift);
     return 1;
 }
 /* localdecomp:end func_L01_00348C88 */
 
 /* localdecomp:start func_L01_00348E30 */
 #include "vu0.h"
-typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_00348E30;
-typedef struct { Vec_00348E30 a, normal, b, center; } FluxTubeMatrix;
-typedef struct { Vec_00348E30 point[3]; Vec_00348E30 a, b; s16 active, life; f32 uv, uv2, fade; } FluxTrailTube;
-typedef struct { Vec_00348E30 point[4]; s32 color[4]; f32 uv[4][2]; u8 rest[32]; } FluxTubePacket;
+typedef struct {
+    /* 0x00 */ SpawnExplosionEffectsView a;
+    /* 0x10 */ SpawnExplosionEffectsView normal;
+    /* 0x20 */ SpawnExplosionEffectsView b;
+    /* 0x30 */ SpawnExplosionEffectsView center;
+} FluxTubeMatrix;
+typedef struct {
+    /* 0x00 */ SpawnExplosionEffectsView point[3];
+    /* 0x30 */ SpawnExplosionEffectsView a, b;
+    /* 0x50 */ s16 active;
+    /* 0x52 */ s16 life;
+    /* 0x54 */ f32 uv;
+    /* 0x58 */ f32 uv2;
+    /* 0x5C */ f32 fade;
+} FluxTrailTube;
+typedef struct {
+    /* 0x00 */ SpawnExplosionEffectsView point[4];
+    /* 0x40 */ s32 color[4];
+    /* 0x50 */ f32 uv[4][2];
+    /* 0x70 */ u8 rest[32];
+} FluxTubePacket;
 __asm__(".extern D_L01_001DD350, 4");
 __asm__(".extern D_L01_001DD354, 4");
 __asm__(".extern D_L01_001DD358, 4");
@@ -304,8 +330,8 @@ extern f32 flux_tube_ribbon_width;
 extern s32 flux_tube_ribbon_first_color, flux_tube_ribbon_rgb, flux_tube_ribbon_alpha;
 extern f32 flux_tube_outer_width;
 extern s32 flux_tube_outer_first_color, flux_tube_outer_rgb, flux_tube_outer_alpha;
-extern Vec_00348E30 flux_tube_ring_points[];
-extern Vec_00348E30 camera_position;
+extern SpawnExplosionEffectsView flux_tube_ring_points[];
+extern SpawnExplosionEffectsView camera_position;
 /* Draws the three trail tubes of the shot's slot. Each active one gets a tube built from
    20-sided rings around its three points, then two camera-facing ribbons of different textures
    along the same points, all fading with the tube's remaining life. */
@@ -321,12 +347,12 @@ void flux_trail_tubes_draw(Moby *moby) {
     FluxTubePacket packet;
     /* The transform reads four contiguous vectors. Its translation is the current trail point. */
     FluxTubeMatrix matrix;
-    Vec_00348E30 rings[3][20];
-    Vec_00348E30 temp, width;
+    SpawnExplosionEffectsView rings[3][20];
+    SpawnExplosionEffectsView temp, width;
     Vars *pvars=moby->vars;
     s32 i;
     FluxTrailTube *trails;
-    trails=(FluxTrailTube *)(entity_slot_data(0xC04,pvars->trail_slot)+entity_slot_header(0xC04,pvars->trail_slot)->unk0);
+    trails=(FluxTrailTube *)(entity_slot_data(0xC04,pvars->trail_slot)+entity_slot_header(0xC04,pvars->trail_slot)->unk_00);
     fx_quad_setup(&packet,0x15,0,0x80);
     for(i=0;i<3;i++) {
         if(trails[i].active) {
@@ -434,8 +460,8 @@ typedef struct {
     f32 grow_b;   /* 0x2C */
     s32 age;      /* 0x30 */
     f32 swing;    /* 0x34: radians a frame */
-    f32 x38;
-    u8 pad3C[4];
+    f32 unk_38;
+    f32 unk_3C;
 } FluxTrailSprite;
 
 __asm__(".extern D_L01_001DD398, 4");
@@ -469,12 +495,13 @@ extern f32 rand_angle(void);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 
-/* flux_trail_sprite_add: lays one of the Flux Rifle shot's trail sprites (twice a frame from
-   V3) at pos, in the first free of the gun's 120: a life of 45-60 frames (`flux_sprite_life_min`,
-   `flux_sprite_life_max`) x 5/6 for PAL's 50 Hz, rounded; a random roll, a spin of 1-4 degrees a
-   frame either way, sizes 0.3-0.5 growing 0.75-1.25, a swing of 1-2 degrees a frame and
-   0.1-0.25 at 0x38. */
-void flux_trail_sprite_add(Moby *shot, s128 *pos)
+/*
+ * Lays one of the Flux Rifle shot's trail sprites (twice a frame from V3) at pos, in the first
+ * free of the gun's 120: a life of 45-60 frames (`flux_sprite_life_min`, `flux_sprite_life_max`) x
+ * 5/6 for PAL's 50 Hz, rounded; a random roll, a spin of 1-4 degrees a frame either way, sizes
+ * 0.3-0.5 growing 0.75-1.25, a swing of 1-2 degrees a frame and 0.1-0.25 at 0x38.
+ */
+void flux_trail_sprite_add(Moby *shot, vu0_q *pos)
 {
     Vars *pvars = shot->vars;
     FluxTrailSprite *sprite;
@@ -485,7 +512,7 @@ void flux_trail_sprite_add(Moby *shot, s128 *pos)
     for (i = 0; i < 120; i++, sprite++) {
         if (sprite->active == 0) {
             sprite->active = 1;
-            *(s128 *)sprite->pos = *pos;
+            *(vu0_q *)sprite->pos = *pos;
             /* (n * 5 + 2) / 6: n x 50/60, rounded */
             sprite->life = (rand_int(flux_sprite_life_min, flux_sprite_life_max) * 5 + 2) / 6;
             sprite->per_tick = 1.0f / sprite->life;
@@ -497,7 +524,7 @@ void flux_trail_sprite_add(Moby *shot, s128 *pos)
             sprite->grow_b = rand_range(flux_sprite_end_size_min, flux_sprite_end_size_max);
             sprite->age = 0;
             sprite->swing = rand_range(flux_sprite_swing_min, flux_sprite_swing_max) * 0.017453292f;
-            sprite->x38 = rand_range(flux_sprite_wobble_min, flux_sprite_wobble_max);
+            sprite->unk_38 = rand_range(flux_sprite_wobble_min, flux_sprite_wobble_max);
             return;
         }
     }
@@ -507,10 +534,6 @@ void flux_trail_sprite_add(Moby *shot, s128 *pos)
 /* localdecomp:start func_L01_00349538 */
 
 
-
-
-extern char *entity_slot_data(s32, s32);
-extern Info *entity_slot_header(s32, s32);
 extern s32 timer_tick_short(void *);
 extern f32 angle_add(f32, f32);
 
@@ -548,14 +571,14 @@ extern f32 flux_sprite_color_rate;
 extern s32 flux_sprite_color_low;
 extern s32 flux_sprite_color_high;
 extern void *flux_sprite_texture;
-typedef struct { u8 pad0[0x16B0]; s32 w16B0; u8 pad16B4[0x25C4-0x16B4]; s32 w25C4; } Game_003495F0;
-extern Game_003495F0 hero_003495F0;
+extern struct Hero hero_003495F0;
 extern f32 camera_position_003495F0[];
-extern s32 level_custom_gravity;
 extern f32 billboard_quad_corners[][4];
-/* Draws the shot's live trail sprites as camera-facing quads. Size eases between each sprite's
-   two values over its life, the color swings with a sine of its age, the sprite wobbles around
-   its anchor, and alpha is halved in hero state 29 or when the hero's word at +0x16B0 is set. */
+/*
+ * Draws the shot's live trail sprites as camera-facing quads. Size eases between each sprite's two
+ * values over its life, the color swings with a sine of its age, the sprite wobbles around its
+ * anchor, and alpha is halved in hero state 29 or when the hero's word is set.
+ */
 void flux_trail_sprites_draw(Moby *shot) {
     extern char *entity_slot_data(s32, s32);
     extern Info *entity_slot_header(s32, s32);
@@ -589,10 +612,10 @@ void flux_trail_sprites_draw(Moby *shot) {
     f32 *quad_vertex;
     f32 *out_vertex;
     sprites = (FluxTrailSprite *)(entity_slot_data(0xC04, pvars->trail_slot) + entity_slot_header(0xC04, pvars->trail_slot)->offset);
-    *(s128 *)v.basis = 0;
+    *(vu0_q *)v.basis = 0;
     v.basis[3] = v.basis[2] = 1.0f;
     fade = (f32)flux_sprite_alpha;
-    if (hero_003495F0.w25C4 == 29 || hero_003495F0.w16B0 != 0) fade *= 0.5f;
+    if (hero_003495F0.state == 29 || hero_003495F0.look_cam_mode != 0) fade *= 0.5f;
     fx_quad_setup(&v, flux_sprite_texture, 0, 0x80);
     v.uv[0] = 0.0f;
     v.uv[1] = 0.0f;
@@ -616,9 +639,9 @@ void flux_trail_sprites_draw(Moby *shot) {
             x = sprite->grow_a + (sprite->size_a - sprite->grow_a) * t;
             y = sprite->grow_b + (sprite->size_b - sprite->grow_b) * t;
             { f32 phase = angle_add(*(f32 *)&sprite->age, sprite->swing); *(f32 *)&sprite->age = phase; }
-            dx = sprite->x38 * x * fast_cos(*(f32 *)&sprite->age);
-            dy = *(f32 *)((u8 *)sprite + 0x3C) * y * fast_sin(*(f32 *)&sprite->age);
-            *(s128 *)v.pos = *(s128 *)sprite->pos;
+            dx = sprite->unk_38 * x * fast_cos(*(f32 *)&sprite->age);
+            dy = sprite->unk_3C * y * fast_sin(*(f32 *)&sprite->age);
+            *(vu0_q *)v.pos = *(vu0_q *)sprite->pos;
             vec_sub_ab(v.a, camera_position_003495F0, v.pos);
             vec_set_length(v.a, v.a, one);
             if (level_custom_gravity != 0) gravity_direction(v.pos, v.basis, 1);
@@ -656,15 +679,13 @@ void flux_trail_sprites_draw(Moby *shot) {
 
 /* localdecomp:start func_L01_00349998 */
 #include "vu0.h"
-typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vector_00349998;
 extern u8 camera_transform[];
-typedef struct { f32 angle[6]; f32 ground_height; s16 core_frames, life_frames; f32 core_per_frame, life_per_frame; s16 core_fade_frames, glow_fade_frames; f32 core_fade_per_frame, glow_fade_per_frame; s16 flash_frames, ray_frames; f32 ray_per_frame, flash_per_frame; s32 warp_frames; f32 warp_per_frame; u8 pad48[8]; s32 detail_level; } BigBlastPvars;
 /* Spawns the big blast moby (class 0xD4E) at position, facing along direction, and fires its
    opening burst. Returns the moby, or 0 if none is free. detail_level 1 is the full effect and
    higher values emit fewer particles; a ground_height of 6 or more units below the blast is
    discarded. The screen flash, rays and frame warp are only set up when the camera can see it. */
-u8 *big_blast_spawn(s32 unused, s128 *position, s128 *direction, f32 ground_height, s32 detail_level) {
-    extern u8 *moby_spawn(s32, s32);
+struct Moby *big_blast_spawn(s32 unused, vu0_q *position, vu0_q *direction, f32 ground_height, s32 detail_level) {
+    extern struct Moby *moby_spawn(s32, s32);
     extern void gravity_direction(void *, f32 *, s32);
     extern void vec3_cross(void *, void *, void *);
     extern void vec_set_length(void *, void *, f32);
@@ -672,39 +693,39 @@ u8 *big_blast_spawn(s32 unused, s128 *position, s128 *direction, f32 ground_heig
     extern f32 rand_angle(void);
     extern s32 coll_line(void *, void *, s32, s32, s32);
     extern s32 sphere_in_view(void *, s32, f32);
-    extern void big_blast_burst(u8 *, f32 *, s32);
-    Vector_00349998 basis;
-    Vector_00349998 offset;
-    Vector_00349998 test;
-    u8 *moby = moby_spawn(0xD4E, 0x80);
-    BigBlastPvars *blast;
+    extern void big_blast_burst(struct Moby *, f32 *, s32);
+    SpawnExplosionEffectsView basis;
+    SpawnExplosionEffectsView offset;
+    SpawnExplosionEffectsView test;
+    struct Moby *moby = moby_spawn(0xD4E, 0x80);
+    struct BigBlastVars *blast;
     if (moby != 0) {
         f32 zero = 0.0f;
-        moby[0x30] = 255;
-        *(s16 *)(moby + 0x32) = 255;
-        moby[0x20] = 0;
-        blast = *(BigBlastPvars **)(moby + 0x68);
-        *(s128 *)(moby + 0x10) = *position;
-        *(f32 *)(moby + 0x1C) = 1.0f;
-        gravity_direction(moby + 0x10, basis.v, 1);
-        *(s128 *)(moby + 0xC0) = *direction;
-        vec3_cross(moby + 0xD0, moby + 0xC0, &basis);
-        vec_set_length(moby + 0xD0, moby + 0xD0, 1.0f);
-        vec3_cross(moby + 0xE0, moby + 0xD0, moby + 0xC0);
-        *(f32 *)(moby + 0xEC) = zero;
-        *(f32 *)(moby + 0xDC) = zero;
-        *(f32 *)(moby + 0xCC) = zero;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->state = 0;
+        blast = moby->pvar;
+        *(vu0_q *)&moby->position = *position;
+        moby->position.w = 1.0f;
+        gravity_direction(&moby->position, basis.v, 1);
+        *(vu0_q *)&moby->matrix[0] = *direction;
+        vec3_cross(&moby->matrix[1], moby->matrix, &basis);
+        vec_set_length(&moby->matrix[1], &moby->matrix[1], 1.0f);
+        vec3_cross(&moby->matrix[2], &moby->matrix[1], moby->matrix);
+        moby->matrix[2].w = zero;
+        moby->matrix[1].w = zero;
+        moby->matrix[0].w = zero;
         blast->detail_level = detail_level;
-        vec_scale(offset.v, (f32 *)(moby + 0xC0), 0.5f);
-        vec_add_ab(moby + 0x10, moby + 0x10, &offset);
-        if (ground_height != zero && *(f32 *)(moby + 0x18) - ground_height >= 6.0f) ground_height = zero;
+        vec_scale(offset.v, &moby->matrix[0].x, 0.5f);
+        vec_add_ab(&moby->position, &moby->position, &offset);
+        if (ground_height != zero && moby->position.z - ground_height >= 6.0f) ground_height = zero;
         blast->ground_height = ground_height;
-        blast->angle[0] = rand_angle();
-        blast->angle[1] = rand_angle();
-        blast->angle[2] = rand_angle();
-        blast->angle[3] = rand_angle();
-        blast->angle[4] = rand_angle();
-        blast->angle[5] = rand_angle();
+        blast->angle_0 = rand_angle();
+        blast->angle_4 = rand_angle();
+        blast->angle_8 = rand_angle();
+        blast->angle_C = rand_angle();
+        blast->angle_10 = rand_angle();
+        blast->angle_14 = rand_angle();
         blast->core_frames = 17;
         blast->life_frames = 50;
         blast->core_per_frame = 0.05882352963089943f;
@@ -713,12 +734,12 @@ u8 *big_blast_spawn(s32 unused, s128 *position, s128 *direction, f32 ground_heig
         blast->core_fade_per_frame = 0.06666667014360428f;
         blast->glow_fade_frames = 33;
         blast->glow_fade_per_frame = 0.03030303120613098f;
-        if (coll_line(moby + 0x10, camera_transform, 18, 0, 0)) {
+        if (coll_line(&moby->position, camera_transform, 18, 0, 0)) {
             blast->ray_frames = 0;
         } else {
             blast->ray_frames = 13;
             blast->ray_per_frame = 0.07692307978868484f;
-            *(s128 *)&test = *(s128 *)(moby + 0x10);
+            *(vu0_q *)&test = *(vu0_q *)&moby->position;
             test.v[3] = 1.0f;
             if (sphere_in_view(&test, 0, 128.0f) == 1) {
                 f32 fade_step = 0.3333333432674408f;
@@ -743,15 +764,14 @@ u8 *big_blast_spawn(s32 unused, s128 *position, s128 *direction, f32 ground_heig
 /* functional: high. Compiles with the file flags; diff is stack layout and scheduling only; all control flow, constants and call args traced by hand against the asm. */
 /* localdecomp:start func_L01_00349C58 */
 #include "vu0.h"
-typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_00349C58;
 extern u8 zero_vector[] __attribute__((section(".sdata")));
 /* Per-frame update of the big blast: eases the fog flash back, spins its six angles, ticks its
    timers and queues its draw, and removes the moby once its timers and fog flash are over. Along
    the way it throws glare streaks in the first frames, a glow trail behind it, and puffs of
    smoke along the ground when it is close above it. */
-void big_blast_update(u8 *moby) {
+void big_blast_update(struct Moby *moby) {
     extern void vec_copy_unless_flag(void *, void *);
-    extern void blast_fog_flash_update(u8 *);
+    extern void blast_fog_flash_update(struct BlastFogFlashVars *);
     extern f32 angle_add(f32, f32);
     extern s32 timer_tick_short(void *);
     extern s32 timer_tick(void *);
@@ -773,33 +793,33 @@ void big_blast_update(u8 *moby) {
     extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
     extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern s32 rand_below(s32);
-    u8 *blast = *(u8 **)(moby + 0x68);
-    Vec_00349C58 q10, q20, q30, q40, q50, q60;
+    struct BlastFogFlashVars *blast = moby->pvar;
+    SpawnExplosionEffectsView q10, q20, q30, q40, q50, q60;
     s32 state, n, i, j;
     f32 t, d, e, lim, nf, f, vy;
 
-    vec_copy_unless_flag(moby + 0x10, moby + 0x10);
+    vec_copy_unless_flag(&moby->position, &moby->position);
     blast_fog_flash_update(blast);
-    *(f32 *)(blast + 0x00) = angle_add(*(f32 *)(blast + 0x00), 0.05235987901687622f);
-    *(f32 *)(blast + 0x04) = angle_add(*(f32 *)(blast + 0x04), 0.003490658476948738f);
-    *(f32 *)(blast + 0x08) = angle_add(*(f32 *)(blast + 0x08), 0.004363323096185923f);
-    *(f32 *)(blast + 0x0C) = angle_add(*(f32 *)(blast + 0x0C), -0.004363323096185923f);
-    *(f32 *)(blast + 0x10) = angle_add(*(f32 *)(blast + 0x10), 0.006981316953897476f);
-    *(f32 *)(blast + 0x14) = angle_add(*(f32 *)(blast + 0x14), -0.006981316953897476f);
-    timer_tick_short(blast + 0x1E);
-    timer_tick_short(blast + 0x34);
-    timer_tick(blast + 0x40);
-    if (timer_tick_short(blast + 0x1C) != 0) {
-        if (*(s16 *)(blast + 0x1E) == 0) {
-            if (*(s32 *)(blast + 0x4C) == 0) moby_remove(moby);
+    blast->unk_00 = angle_add(blast->unk_00, 0.05235987901687622f);
+    blast->unk_04 = angle_add(blast->unk_04, 0.003490658476948738f);
+    blast->unk_08 = angle_add(blast->unk_08, 0.004363323096185923f);
+    blast->unk_0C = angle_add(blast->unk_0C, -0.004363323096185923f);
+    blast->unk_10 = angle_add(blast->unk_10, 0.006981316953897476f);
+    blast->unk_14 = angle_add(blast->unk_14, -0.006981316953897476f);
+    timer_tick_short(&blast->timer_1E);
+    timer_tick_short(blast->unk_34);
+    timer_tick(blast->unk_40);
+    if (timer_tick_short(blast->unk_1C) != 0) {
+        if (blast->timer_1E == 0) {
+            if (blast->timer_4C == 0) moby_remove(moby);
             return;
         }
     }
-    if (*(s32 *)(blast + 0x50) < 4) frame_draw_callback_add((void *)big_blast_draw_00349C58, moby);
+    if (blast->state < 4) frame_draw_callback_add(big_blast_draw_00349C58, moby);
 
-    if (*(s16 *)(blast + 0x1E) >= 0x2D) {
+    if (blast->timer_1E >= 0x2D) {
         n = 20;
-        switch (*(s32 *)(blast + 0x50)) {
+        switch (blast->state) {
         case 2:
             n = 10;
             break;
@@ -812,28 +832,28 @@ void big_blast_update(u8 *moby) {
         }
         for (i = 0; i < n; i++) {
             f = rand_range(16.0f, 32.0f);
-            vec_scale(&q10, moby + 0xC0, f * 0.020000001415610313f);
+            vec_scale(&q10, moby->matrix, f * 0.020000001415610313f);
             t = rand_range_signed(0.2617993950843811f, 1.3962633609771729f);
             d = rand_range_signed(0.2617993950843811f, 1.3962633609771729f);
-            quaternion_from_axis_angle(&q30, moby + 0xD0, t);
+            quaternion_from_axis_angle(&q30, &moby->matrix[1], t);
             quat_rotate_vec(&q20, &q10, &q30);
-            quaternion_from_axis_angle(&q30, moby + 0xC0, d);
+            quaternion_from_axis_angle(&q30, moby->matrix, d);
             quat_rotate_vec(&q20, &q20, &q30);
             j = (rand_int(0x14, 0x28) * 5 + 2) / 6;
-            carry_position_by_delta(&q20, &q20, moby + 0x10);
-            particle_spawn_glare(moby + 0x10, &q20, j, 0.005840000230818987f);
+            carry_position_by_delta(&q20, &q20, &moby->position);
+            particle_spawn_glare(&moby->position, &q20, j, 0.005840000230818987f);
         }
     }
 
-    if (*(s32 *)(blast + 0x50) < 3 && (u16)(*(u16 *)(blast + 0x1E) - 11) < 0x16) {
+    if (blast->state < 3 && (u16)(blast->timer_1E - 11) < 0x16) {
         f32 a, b, c;
         a = rand_range(-0.9599310755729675f, -1.3962633609771729f);
         b = rand_angle();
         c = rand_range(0.0f, 0.5f);
         dir_from_angles(&q10, c * 0.020000001415610313f, b, a);
         f = rand_range(0.25f, 0.75f) * 210000.0f;
-        vec_scale(&q20, moby + 0xC0, -0.44999998807907104f);
-        vec_add_ba(&q20, moby + 0x10, &q20);
+        vec_scale(&q20, moby->matrix, -0.44999998807907104f);
+        vec_add_ba(&q20, &moby->position, &q20);
         q30.v[0] = q20.v[0] + rand_range_signed(0.0f, 0.25f);
         q30.v[1] = q20.v[1] + rand_range_signed(0.0f, 0.25f);
         q30.v[2] = q20.v[2] + rand_range_signed(0.0f, 0.25f);
@@ -841,31 +861,31 @@ void big_blast_update(u8 *moby) {
         particle_spawn_glow(&q30, &q10, 0x4F93E5FF, 0x102434EE, f, rand_int(0x19, 0x25), 1, 0.5f, -1, -1, 0);
     }
 
-    lim = ((f32)*(s16 *)(blast + 0x1E) * *(f32 *)(blast + 0x24) * -3.0f + 4.0f) * 1.5f;
-    vy = *(f32 *)(blast + 0x18);
-    e = *(f32 *)(moby + 0x18) - vy;
-    if (0.0f < e && e < lim && *(s16 *)(blast + 0x1E) >= 0x16) {
+    lim = ((f32)blast->timer_1E * blast->unk_24 * -3.0f + 4.0f) * 1.5f;
+    vy = blast->unk_18;
+    e = moby->position.z - vy;
+    if (0.0f < e && e < lim && blast->timer_1E >= 0x16) {
         f32 r = e / lim;
         f32 one = 1.0f;
         s32 c;
         s32 k;
-        *(s128 *)&q10 = 0;
+        *(vu0_q *)&q10 = 0;
         q10.v[2] = one;
         q10.v[3] = one;
         c = (s32)((one - r) * 30.0f);
         r = r * -0.6499999761581421f;
         r = r + 0.75f;
         if (!(0 < c)) c = 1;
-        vec3_cross(&q20, &q10, moby + 0xC0);
+        vec3_cross(&q20, &q10, moby->matrix);
         nf = (f32)c;
         vec_set_length(&q20, &q20, lim * r);
-        *(Vec_00349C58 *)&q30 = *(Vec_00349C58 *)(moby + 0x10);
+        *(SpawnExplosionEffectsView *)&q30 = *(SpawnExplosionEffectsView *)&moby->position;
         q30.v[2] = vy + 0.25f;
         vec_add_ba(&q40, &q30, &q20);
         vec_sub_ab(&q50, &q30, &q20);
         vec_sub_ab(&q60, &q50, &q40);
         vec_scale(&q60, &q60, one / nf);
-        switch (*(s32 *)(blast + 0x50)) {
+        switch (blast->state) {
         case 2:
             c = (s32)(nf * 0.6f);
             break;
@@ -879,21 +899,21 @@ void big_blast_update(u8 *moby) {
         for (k = 0; k < c; k++) {
             s32 r = rand_below(0x10);
             s32 neg = rand_below(2);
-            u8 *o;
+            struct BigBlastRecord3 *o;
             if (neg != 0) r = -r;
             f = rand_range(0.20000000298023224f, 1.5f);
             o = particle_spawn_smoke(&q40, 0.30000001192092896f, 1.0f, 0.8999999761581421f, f * 210000.0f, r, zero_vector, 0x7F204080, 1);
             vec_add_ab(&q40, &q40, &q60);
             if (o != 0) {
                 s32 rr;
-                u8 *data;
+                struct BigBlastRecord *data;
                 rr = rand_int(8, 0x19);
-                *(s16 *)(o + 0xA) = (rr * 5 + 2) / 6;
-                o[9] = 0x44;
-                data = o + 0x20;
-                *(s32 *)(data + 4) = 2;
-                data[0xA] = rand_int(0x50, 0x7F);
-                data[0xB] = o[0xA];
+                o->unk_0A = (rr * 5 + 2) / 6;
+                o->unk_09 = 0x44;
+                data = (u8 *)o + 0x20;
+                data->unk_04 = 2;
+                data->unk_0A = rand_int(0x50, 0x7F);
+                data->unk_0B = o->unk_0A;
             }
         }
     }
@@ -903,40 +923,27 @@ void big_blast_update(u8 *moby) {
 /* localdecomp:start func_L01_0034A3C8 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_v4 pos;
-    u8 pad10[0x10];
-    f32 f20;
-    u8 pad24[4];
-    s32 w28;
-    s32 w2C;
-} BigBlastCameraShake;
 
 extern BigBlastCameraShake camera_transform_0034A3C8[] __asm__("D_L01_001E2A40");
-extern u8 zero_vector[] __attribute__((section(".sdata")));
 extern u8 *particle_type_textures[];
 extern s32 sphere_in_view(void *, s32, f32);
 extern f32 vec_distance(void *, void *);
-extern void blast_fog_flash_start(u8 *, f32);
+extern void blast_fog_flash_start(struct BlastFogFlashVars *, f32);
 extern void blast_pieces_spawn(void *, void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32);
 extern void vec_set_length(void *, void *, f32);
 extern f32 fast_atan2(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 rand_range(f32, f32);
-extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern u8 *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
-extern s32 rand_int(s32, s32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct BigBlastBurstRecord2 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 hero_gravity_down[];
 extern void vec_scale(f32 *, f32 *, f32);
 
 /* The big blast's opening burst: starts a fog flash and camera shake if the point is in view,
    throws blast pieces, pulls the moby half a unit toward the camera and scatters sparks, fire
    and dark smoke around it. detail_level 2 to 4 cuts the particle counts. */
-void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
+void big_blast_burst(struct Moby *moby, f32 *basis, s32 detail_level) {
     vu0_v4 sphere;
     vu0_v4 to_camera;
     vu0_v4 center;
@@ -949,15 +956,15 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
     s32 j;
     s32 m;
     s32 s;
-    vu0_v4 *pos = (vu0_v4 *)(moby + 0x10);
+    vu0_v4 *pos = &moby->position;
 
     sphere = *pos;
     sphere.w = 2.0f;
     if (sphere_in_view(&sphere, 0, 48.0f) == 1) {
-        blast_fog_flash_start(*(u8 **)(moby + 0x68), vec_distance(pos, camera_transform_0034A3C8));
-        camera_transform_0034A3C8[0].w28 = 0x21;
-        camera_transform_0034A3C8[0].f20 = 0.1f;
-        camera_transform_0034A3C8[0].w2C = 0;
+        blast_fog_flash_start(moby->pvar, vec_distance(pos, camera_transform_0034A3C8));
+        camera_transform_0034A3C8[0].unk_28 = 0x21;
+        camera_transform_0034A3C8[0].unk_20 = 0.1f;
+        camera_transform_0034A3C8[0].unk_2C = 0;
     }
     blast_pieces_spawn(moby, zero_vector, pos, 0, 0, 0, -1, 0,
                       0.0f, 0.0f, 0.0f, 0.0f, 9.0f, 0.0f, 20.0f, 0, -1, 0, 0x1010001);
@@ -965,8 +972,8 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
     vec_set_length(&to_camera, &to_camera, 0.5f);
     vec_add_ab(&center, pos, &to_camera);
     *pos = center;
-    heading = fast_atan2(camera_transform_0034A3C8[0].pos.x - *(f32 *)(moby + 0x10),
-                            camera_transform_0034A3C8[0].pos.y - *(f32 *)(moby + 0x14));
+    heading = fast_atan2(camera_transform_0034A3C8[0].pos.x - moby->position.x,
+                            camera_transform_0034A3C8[0].pos.y - moby->position.y);
 
     count = 20;
     switch (detail_level) {
@@ -984,7 +991,7 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
     for (i = 0; i < count; i++) {
         f32 a;
         f32 b;
-        u8 *q;
+        struct BigBlastBurstRecord2 *q;
         p50.x = center.x + rand_range_signed(0.0f, 1.0f);
         s = -s;
         p50.y = center.y + rand_range_signed(0.0f, 1.0f);
@@ -995,16 +1002,16 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
         q = particle_spawn_smoke(&p50, 0.0f, 1.0f, 1.01f, s, 315000.0f, &v60, 0x7F60A0FF, 1);
         if (q != 0) {
             s32 r;
-            u8 *data;
+            struct BigBlastBurstRecord *data;
             r = rand_int(0x28, 0x46);
-            q[9] = 0x44;
-            *(s16 *)(q + 0xA) = (r * 5 + 2) / 6;
-            data = q + 0x20;
-            *(s32 *)(data + 4) = 3;
+            q->unk_09 = 0x44;
+            q->unk_0A = (r * 5 + 2) / 6;
+            data = (u8 *)q + 0x20;
+            data->unk_04 = 3;
             r = rand_int(1, 10);
-            data[0xA] = 0x40;
-            *(f32 *)(data + 0x1C) = (r * 5 + 2) / 6;
-            data[0xB] = q[0xA];
+            data->unk_0A = 0x40;
+            data->unk_1C = (r * 5 + 2) / 6;
+            data->unk_0B = q->unk_0A;
         }
     }
 
@@ -1028,7 +1035,7 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
         f32 big;
         f32 sp;
         f32 yaw;
-        u8 *q;
+        struct BigBlastBurstRecord2 *q;
         k = rand_range_signed(2.0f, 5.0f);
         r = rand_int(0x32, 0x50);
         p50.x = center.x + rand_range_signed(0.0f, 0.1f);
@@ -1053,7 +1060,7 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
         sz *= 6.0f;
         q = particle_spawn_flame(&p50, &v60, col, 0x202080, -k, 0x30, 0x30, sz * 210000.0f, 4200.0f, 0.00584f, 1);
         if (q != 0) {
-            q[2] = *particle_type_textures[0x35];
+            q->unk_02 = *particle_type_textures[0x35];
         }
     }
 
@@ -1077,7 +1084,7 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
         s32 k;
         s32 r;
         f32 sz;
-        u8 *q;
+        struct BigBlastBurstRecord2 *q;
         vec_scale(&v60.x, hero_gravity_down, -(rand_range(0.2f, 3.0f) * 0.020000001f));
         r = (rand_int(0x5A, 0xB4) * 5 + 2) / 6;
         k = rand_range_signed(1.0f, 2.0f);
@@ -1087,49 +1094,22 @@ void big_blast_burst(u8 *moby, f32 *basis, s32 detail_level) {
         p70.z = center.z + rand_range_signed(0.0f, 0.75f);
         q = particle_spawn_smoke(&p70, 0.0f, 1.0f, 1.01f, k, sz, &v60, 0x7F202020, 1);
         if (q != 0) {
-            u8 *data;
-            *(s16 *)(q + 0xA) = r;
-            q[3] = 0x44;
-            q[9] = 0x44;
-            data = q + 0x20;
+            struct BigBlastBurstRecord *data;
+            q->unk_0A = r;
+            q->unk_03 = 0x44;
+            q->unk_09 = 0x44;
+            data = (u8 *)q + 0x20;
             k = rand_int(7, 0xF);
-            *(s32 *)(data + 4) = 3;
-            data[0xA] = 0x7F;
-            *(f32 *)(data + 0x1C) = (k * 5 + 2) / 6;
-            data[0xB] = q[0xA];
+            data->unk_04 = 3;
+            data->unk_0A = 0x7F;
+            data->unk_1C = (k * 5 + 2) / 6;
+            data->unk_0B = q->unk_0A;
         }
     }
 }
 /* localdecomp:end func_L01_0034A3C8 */
 
 /* localdecomp:start func_L01_0034ACD8 */
-typedef struct {
-    vu0_v4 v[4];
-    u32 col[4];
-    f32 uv[4][2];
-    unsigned long u70;
-    unsigned long u78;
-    unsigned long u80;
-    unsigned long gif;
-} BigBlastQuad;
-typedef struct {
-    f32 angle[6];
-    u8 pad18[4];
-    s16 core_frames;
-    s16 life_frames;
-    f32 core_per_frame;
-    f32 life_per_frame;
-    s16 core_fade_frames;
-    s16 glow_fade_frames;
-    f32 core_fade_per_frame;
-    f32 glow_fade_per_frame;
-    s16 flash_frames;
-    s16 ray_frames;
-    f32 ray_per_frame;
-    f32 flash_per_frame;
-    s32 warp_frames;
-    f32 warp_per_frame;
-} V_0034ACD8;
 
 static __inline__ f32 lerp_0034ACD8(f32 a, f32 b, f32 t) {
     return a + (b - a) * t;
@@ -1139,7 +1119,7 @@ static __inline__ f32 lerp_0034ACD8(f32 a, f32 b, f32 t) {
    camera, fading out within 11 units of the camera; then, while their timers run, four rays
    stretched toward the screen edges, a full white flash and a ring that warps a copy of the
    frame. */
-void big_blast_draw(u8 *moby) {
+void big_blast_draw(struct Moby *moby) {
     extern f32 vec_length(void *);
     extern f32 vec3_dot(void *, void *);
     extern void quaternion_from_axis_angle(void *, void *, f32);
@@ -1163,7 +1143,7 @@ void big_blast_draw(u8 *moby) {
     vu0_v4 basis[4];
     vu0_v4 cam;
     vu0_v4 t2;
-    V_0034ACD8 *blast;
+    struct BigBlastVars *blast;
     f32 distance;
     f32 near_fade;
     f32 facing;
@@ -1174,8 +1154,8 @@ void big_blast_draw(u8 *moby) {
     s32 alpha;
     s32 i;
 
-    vec_sub_ab(&from_camera, moby + 0x10, camera_transform);
-    blast = *(V_0034ACD8 **)(moby + 0x68);
+    vec_sub_ab(&from_camera, &moby->position, camera_transform);
+    blast = moby->pvar;
     distance = vec_length(&from_camera);
     if (distance != 0.0f) {
         vec_scale(&from_camera, &from_camera, 1.0f / distance);
@@ -1188,7 +1168,7 @@ void big_blast_draw(u8 *moby) {
             near_fade = (distance - 7.0f) * 0.25f;
         }
     }
-    facing = vec3_dot(&from_camera, moby + 0xC0);
+    facing = vec3_dot(&from_camera, moby->matrix);
     t = blast->core_frames * blast->core_per_frame;
     size = lerp_0034ACD8(20.0f, 2.0f, t);
     {
@@ -1201,16 +1181,16 @@ void big_blast_draw(u8 *moby) {
             col = (s32)(facing * 60.0f * facing) << 24;
         }
         /* 1 */
-        if (fabs_asm(blast->angle[0]) > 1e-5f) {
-            quaternion_from_axis_angle(&r, moby + 0xC0, blast->angle[0]);
-            quat_rotate_vec(&m[1], moby + 0xD0, &r);
-            quat_rotate_vec(&m[2], moby + 0xE0, &r);
+        if (fabs_asm(blast->angle_0) > 1e-5f) {
+            quaternion_from_axis_angle(&r, moby->matrix, blast->angle_0);
+            quat_rotate_vec(&m[1], &moby->matrix[1], &r);
+            quat_rotate_vec(&m[2], &moby->matrix[2], &r);
         } else {
-            m[1] = *(vu0_v4 *)(moby + 0xD0);
-            m[2] = *(vu0_v4 *)(moby + 0xE0);
+            m[1] = moby->matrix[1];
+            m[2] = moby->matrix[2];
         }
-        m[3] = *(vu0_v4 *)(moby + 0x10);
-        vec_scale(&m[0], moby + 0xC0, size);
+        m[3] = moby->position;
+        vec_scale(&m[0], moby->matrix, size);
         vec_scale(&m[1], &m[1], size);
         vec_scale(&m[2], &m[2], size);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -1236,16 +1216,16 @@ void big_blast_draw(u8 *moby) {
         }
         fx_quad_draw(&quad, 0, 0);
         /* 2 */
-        if (fabs_asm(blast->angle[0]) > 1e-5f) {
-            quaternion_from_axis_angle(&r, moby + 0xC0, -blast->angle[0]);
-            quat_rotate_vec(&m[1], moby + 0xD0, &r);
-            quat_rotate_vec(&m[2], moby + 0xE0, &r);
+        if (fabs_asm(blast->angle_0) > 1e-5f) {
+            quaternion_from_axis_angle(&r, moby->matrix, -blast->angle_0);
+            quat_rotate_vec(&m[1], &moby->matrix[1], &r);
+            quat_rotate_vec(&m[2], &moby->matrix[2], &r);
         } else {
-            m[1] = *(vu0_v4 *)(moby + 0xD0);
-            m[2] = *(vu0_v4 *)(moby + 0xE0);
+            m[1] = moby->matrix[1];
+            m[2] = moby->matrix[2];
         }
-        m[3] = *(vu0_v4 *)(moby + 0x10);
-        vec_scale(&m[0], moby + 0xC0, size);
+        m[3] = moby->position;
+        vec_scale(&m[0], moby->matrix, size);
         vec_scale(&m[1], &m[1], size);
         vec_scale(&m[2], &m[2], size);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -1272,16 +1252,16 @@ void big_blast_draw(u8 *moby) {
         quad.col[1] = alpha | 0xFFFFFF;
         quad.col[0] = alpha | 0xFFFFFF;
         /* 3 */
-        if (fabs_asm(blast->angle[1]) > 1e-5f) {
-            quaternion_from_axis_angle(&r, moby + 0xC0, blast->angle[1]);
-            quat_rotate_vec(&m[1], moby + 0xD0, &r);
-            quat_rotate_vec(&m[2], moby + 0xE0, &r);
+        if (fabs_asm(blast->angle_4) > 1e-5f) {
+            quaternion_from_axis_angle(&r, moby->matrix, blast->angle_4);
+            quat_rotate_vec(&m[1], &moby->matrix[1], &r);
+            quat_rotate_vec(&m[2], &moby->matrix[2], &r);
         } else {
-            m[1] = *(vu0_v4 *)(moby + 0xD0);
-            m[2] = *(vu0_v4 *)(moby + 0xE0);
+            m[1] = moby->matrix[1];
+            m[2] = moby->matrix[2];
         }
         k = size * 1.5f;
-        vec_scale(&m[0], moby + 0xC0, k);
+        vec_scale(&m[0], moby->matrix, k);
         vec_scale(&m[1], &m[1], k);
         vec_scale(&m[2], &m[2], k);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -1298,7 +1278,7 @@ void big_blast_draw(u8 *moby) {
             alpha = 255;
         }
         fx_quad_setup(&quad, 0x39, 1, 0x80);
-        basis[3] = *(vu0_v4 *)(moby + 0x10);
+        basis[3] = moby->position;
         quad.col[3] = (alpha << 24) | 0xFFFFFF;
         quad.col[2] = (alpha << 24) | 0xFFFFFF;
         quad.col[1] = (alpha << 24) | 0xFFFFFF;
@@ -1312,16 +1292,16 @@ void big_blast_draw(u8 *moby) {
         quad.uv[3][0] = 1.0f;
         quad.uv[3][1] = 1.0f;
         /* 4 */
-        if (fabs_asm(blast->angle[2]) > 1e-5f) {
-            quaternion_from_axis_angle(&r, moby + 0xC0, blast->angle[2]);
-            quat_rotate_vec(&m[1], moby + 0xD0, &r);
-            quat_rotate_vec(&m[2], moby + 0xE0, &r);
+        if (fabs_asm(blast->angle_8) > 1e-5f) {
+            quaternion_from_axis_angle(&r, moby->matrix, blast->angle_8);
+            quat_rotate_vec(&m[1], &moby->matrix[1], &r);
+            quat_rotate_vec(&m[2], &moby->matrix[2], &r);
         } else {
-            m[1] = *(vu0_v4 *)(moby + 0xD0);
-            m[2] = *(vu0_v4 *)(moby + 0xE0);
+            m[1] = moby->matrix[1];
+            m[2] = moby->matrix[2];
         }
         k = size * 1.25f;
-        vec_scale(&m[0], moby + 0xC0, k);
+        vec_scale(&m[0], moby->matrix, k);
         vec_scale(&m[1], &m[1], k);
         vec_scale(&m[2], &m[2], k);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -1334,16 +1314,16 @@ void big_blast_draw(u8 *moby) {
         }
         fx_quad_draw(&quad, 0, 0);
         /* 5 */
-        if (fabs_asm(blast->angle[3]) > 1e-5f) {
-            quaternion_from_axis_angle(&r, moby + 0xC0, blast->angle[3]);
-            quat_rotate_vec(&m[1], moby + 0xD0, &r);
-            quat_rotate_vec(&m[2], moby + 0xE0, &r);
+        if (fabs_asm(blast->angle_C) > 1e-5f) {
+            quaternion_from_axis_angle(&r, moby->matrix, blast->angle_C);
+            quat_rotate_vec(&m[1], &moby->matrix[1], &r);
+            quat_rotate_vec(&m[2], &moby->matrix[2], &r);
         } else {
-            m[1] = *(vu0_v4 *)(moby + 0xD0);
-            m[2] = *(vu0_v4 *)(moby + 0xE0);
+            m[1] = moby->matrix[1];
+            m[2] = moby->matrix[2];
         }
-        m[3] = *(vu0_v4 *)(moby + 0x10);
-        vec_scale(&m[0], moby + 0xC0, size);
+        m[3] = moby->position;
+        vec_scale(&m[0], moby->matrix, size);
         vec_scale(&m[1], &m[1], size);
         vec_scale(&m[2], &m[2], size);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -1359,9 +1339,9 @@ void big_blast_draw(u8 *moby) {
         quad.col[2] = col | 0xFFFFFF;
         quad.col[1] = col | 0xFFFFFF;
         quad.col[0] = col | 0xFFFFFF;
-        vec_sub_ab(&r, camera_transform, moby + 0x10);
+        vec_sub_ab(&r, camera_transform, &moby->position);
         vec_set_length(&r, &r, 0.25f);
-        vec_add_ba(&m[3], moby + 0x10, &r);
+        vec_add_ba(&m[3], &moby->position, &r);
         {
             vu0_v4 *b = basis;
             gravity_direction(&b[3], &cam.x, 1);
@@ -1371,8 +1351,8 @@ void big_blast_draw(u8 *moby) {
             vec_set_length(&b[1], &b[1], 1.0f);
             vec3_cross(&b[2], &b[1], &b[0]);
         }    /* 6 */
-        if (fabs_asm(blast->angle[4]) > 1e-5f) {
-            quaternion_from_axis_angle(&t2, &basis[0], blast->angle[4]);
+        if (fabs_asm(blast->angle_10) > 1e-5f) {
+            quaternion_from_axis_angle(&t2, &basis[0], blast->angle_10);
             quat_rotate_vec(&m[1], &basis[1], &t2);
             quat_rotate_vec(&m[2], &basis[2], &t2);
         } else {
@@ -1393,8 +1373,8 @@ void big_blast_draw(u8 *moby) {
         fx_quad_draw(&quad, 0, 0);
 
         /* 7 */
-        if (fabs_asm(blast->angle[5]) > 1e-5f) {
-            quaternion_from_axis_angle(&t2, &basis[0], blast->angle[5]);
+        if (fabs_asm(blast->angle_14) > 1e-5f) {
+            quaternion_from_axis_angle(&t2, &basis[0], blast->angle_14);
             quat_rotate_vec(&m[1], &basis[1], &t2);
             quat_rotate_vec(&m[2], &basis[2], &t2);
         } else {
@@ -1422,8 +1402,8 @@ void big_blast_draw(u8 *moby) {
         quad.col[1] = alpha | 0xFFFFFF;
         quad.col[0] = alpha | 0xFFFFFF;
         /* 8 */
-        if (fabs_asm(blast->angle[1]) > 1e-5f) {
-            quaternion_from_axis_angle(&t2, &basis[0], blast->angle[1]);
+        if (fabs_asm(blast->angle_4) > 1e-5f) {
+            quaternion_from_axis_angle(&t2, &basis[0], blast->angle_4);
             quat_rotate_vec(&m[1], &basis[1], &t2);
             quat_rotate_vec(&m[2], &basis[2], &t2);
         } else {
@@ -1444,7 +1424,7 @@ void big_blast_draw(u8 *moby) {
         }
         fx_quad_draw(&quad, 0, 0);
         if (timer_tick_short(&blast->ray_frames) == 0) {
-            world_to_screen(&t2.x, moby + 0x10);
+            world_to_screen(&t2.x, &moby->position);
             if (28492.0f <= t2.x && t2.x <= 37082.0f && 28492.0f <= t2.y && t2.y <= 37082.0f) {
                 vu0_v4 ax;
                 f32 w[4];
@@ -1468,7 +1448,7 @@ void big_blast_draw(u8 *moby) {
                 col = (s32)(c * 64.0f) << 24;
                 vec_rotate_axis(&ax, &cam, &from_camera, 0.7853982f);
                 fx_quad_setup(&quad, 0xB, 1, 0x80);
-                quad.u70 = 5;
+                quad.unk_70 = 5;
                 quad.uv[0][0] = 0.0f;
                 quad.uv[0][1] = 1.0f;
                 quad.uv[1][0] = 1.0f;
@@ -1517,10 +1497,10 @@ void big_blast_draw(u8 *moby) {
                     vec3_cross(&sd, &from_camera, &ax);
                     vec_set_length(&sd, &sd, 0.01f);
                     vec_add_ba(&o, camera_transform, &off);
-                    vec_sub_ba(&o2, &o, moby + 0x10);
+                    vec_sub_ba(&o2, &o, &moby->position);
                     vec_add_ba(&quad.v[0], &o, &sd);
                     vec_sub_ab(&quad.v[1], &o, &sd);
-                    vec_add_ab(&o, moby + 0x10, &ax);
+                    vec_add_ab(&o, &moby->position, &ax);
                     vec_add_ba(&o, &o2, &o);
                     vec_scale(&sd, &sd, 5.0f);
                     vec_add_ab(&quad.v[2], &o, &sd);
@@ -1553,7 +1533,7 @@ void big_blast_draw(u8 *moby) {
             quad.uv[2][1] = 0.0f;
             quad.uv[3][0] = 1.0f;
             quad.uv[3][1] = 1.0f;
-            vec_sub_ba(&t2, moby + 0x10, camera_transform);
+            vec_sub_ba(&t2, &moby->position, camera_transform);
             vec_set_length(&dd, &t2, 0.1f);
             vec_add_ba(&o, camera_transform, &dd);
             vec3_cross(&sx, &t2, &cam);
@@ -1584,7 +1564,7 @@ void big_blast_draw(u8 *moby) {
             f32 tt;
             tt = blast->warp_frames * blast->warp_per_frame;
             s = lerp_0034ACD8(0.5f, 0.0f, tt);
-            vec_sub_ba(&t2, moby + 0x10, camera_transform);
+            vec_sub_ba(&t2, &moby->position, camera_transform);
             vec_set_length(&t2, &t2, 0.3f);
             vec_add_ba(&B, camera_transform, &t2);
             fx_quad_setup(&quad, 0x36, 1, 0x80);
@@ -1637,10 +1617,10 @@ void big_blast_draw(u8 *moby) {
                     quad.uv[j][1] = 0.0f;
                 }
             }
-            quad.u78 = fx_tex0(-7);
-            quad.u80 = 0xFF9000000260UL;
+            quad.tex0 = fx_tex0(-7);
+            quad.unk_80 = 0xFF9000000260UL;
             quad.gif = 0x8000000054UL;
-            quad.u70 = 0;
+            quad.unk_70 = 0;
             fx_quad_draw(&quad, 0, 0);
         }
     }
@@ -1648,34 +1628,22 @@ void big_blast_draw(u8 *moby) {
 /* localdecomp:end func_L01_0034ACD8 */
 
 /* localdecomp:start func_L01_0034C300 */
-typedef struct {
-    u8 pad0[0x228];
-    s32 w228;
-    f32 f22C;
-    u8 pad230[8];
-    f32 f238;
-    f32 f23C;
-    u8 pad240[0x10];
-    s32 w250;
-    s32 w254;
-    s32 w258;
-} FogFlashView;
 
-extern FogFlashView fog_flash_view_settings;
+extern struct FogFlashViewSettings fog_flash_view_settings;
 extern void view_projection_setup(void);
 
 /* Starts a 25-frame white flash of what is probably the level's fog: stores the timer and the
    blast's distance from the camera in pvars and writes the flashed values to the view settings. */
-void blast_fog_flash_start(u8 *pvars, f32 camera_distance) {
-    *(s32 *)(pvars + 0x4C) = 0x19;
-    *(f32 *)(pvars + 0x48) = camera_distance;
-    fog_flash_view_settings.f238 = 255.0f;
-    fog_flash_view_settings.f22C = camera_distance * 1024.0f * 0.4f;
-    fog_flash_view_settings.f23C = 100.0f;
-    fog_flash_view_settings.w228 = 0;
-    fog_flash_view_settings.w250 = 0xFF;
-    fog_flash_view_settings.w254 = 0xFF;
-    fog_flash_view_settings.w258 = 0xFF;
+void blast_fog_flash_start(struct BlastFogFlashVars *pvars, f32 camera_distance) {
+    pvars->timer_4C = 0x19;
+    pvars->camera_distance = camera_distance;
+    fog_flash_view_settings.max238 = 255.0f;
+    fog_flash_view_settings.scaled22_c = camera_distance * 1024.0f * 0.4f;
+    fog_flash_view_settings.hundred23_c = 100.0f;
+    fog_flash_view_settings.zero228 = 0;
+    fog_flash_view_settings.value250 = 0xFF;
+    fog_flash_view_settings.value254 = 0xFF;
+    fog_flash_view_settings.value258 = 0xFF;
     view_projection_setup();
 }
 /* localdecomp:end func_L01_0034C300 */
@@ -1690,14 +1658,14 @@ extern f32 level_fog_near_intensity;
 extern f32 level_fog_far_intensity;
 /* While the blast's flash timer runs, blends the probable fog color and near and far values from
    the white flash back to the level's own (`level_fog_red` to `level_fog_far_intensity`) and applies them. */
-void blast_fog_flash_update(u8 *pvars)
+void blast_fog_flash_update(struct BlastFogFlashVars *pvars)
 {
     extern void timer_tick(s32 *);
     extern void view_projection_setup(void);
     f32 t, r, g, b, a, x, y, z;
-    if (*(s32 *)(pvars + 0x4C) > 0) {
-        timer_tick((s32 *)(pvars + 0x4C));
-        t = (f32)*(s32 *)(pvars + 0x4C) / 25.0f;
+    if (pvars->timer_4C > 0) {
+        timer_tick(&pvars->timer_4C);
+        t = (f32)pvars->timer_4C / 25.0f;
         r = level_fog_red;
         g = level_fog_green;
         b = level_fog_blue;
@@ -1709,16 +1677,16 @@ void blast_fog_flash_update(u8 *pvars)
         g += (255.0f - g) * t;
         b += (255.0f - b) * t;
         a += (0.0f - a) * t;
-        fog_flash_view_settings.w250 = (s32)r;
-        fog_flash_view_settings.w254 = (s32)g;
-        fog_flash_view_settings.w258 = (s32)b;
-        *(f32 *)&fog_flash_view_settings.w228 = a;
+        fog_flash_view_settings.value250 = (s32)r;
+        fog_flash_view_settings.value254 = (s32)g;
+        fog_flash_view_settings.value258 = (s32)b;
+        *(f32 *)&fog_flash_view_settings.zero228 = a;
         y += (255.0f - y) * t;
         z += (100.0f - z) * t;
-        x += (*(f32 *)(pvars + 0x48) * 1024.0f * 0.4f - x) * t;
-        fog_flash_view_settings.f238 = y;
-        fog_flash_view_settings.f23C = z;
-        fog_flash_view_settings.f22C = x;
+        x += (pvars->camera_distance * 1024.0f * 0.4f - x) * t;
+        fog_flash_view_settings.max238 = y;
+        fog_flash_view_settings.hundred23_c = z;
+        fog_flash_view_settings.scaled22_c = x;
         view_projection_setup();
     }
 }
@@ -1726,39 +1694,39 @@ void blast_fog_flash_update(u8 *pvars)
 
 /* localdecomp:start func_L01_0034C4E0 */
 /* Does nothing. */
-void func_L01_0034C4E0(void) {
+void moby_empty_update_6(void) {
 
 }
 /* localdecomp:end func_L01_0034C4E0 */
 
 /* localdecomp:start func_L01_0034C4E8 */
 extern vu0_q hero;
-extern S_27F600 shock_mod_slots[];
+extern struct ShockModSlots shock_mod_slots[];
 extern u8 *ball_touched_mobys[];
 typedef struct {
     s32 frames_left, base_color, shock_color;
     f32 pulse_phase, arc_damage, arc_interval;
     u8 *target;
     f32 arc_timer;
-    s32 gun, tint_delay, f28, f2C;
-} Effect_0034C4E8;
+    s32 gun, tint_delay, unk_28, unk_2C;
+} Effect;
 /* Update of the shock mod's controller moby, which it keeps at the hero's position. For each of
    the 30 shocked targets it counts down the effect, fires arcs to a nearby enemy every interval,
    adds short crackles on the target and pulses its tint; a finished or dead target gets its
    color back and frees the slot. Then it updates the arcs and queues their draw. */
-void shock_mod_tick(u8 *moby) {
+void shock_mod_tick(struct Moby *moby) {
     extern f32 angle_add(f32, f32);
     extern s32 timer_tick(void *);
     extern s32 timer_tick_seconds(void *);
     extern s32 ball_damage(void *, s32, f32, void *, void *);
     extern f32 *moby_damage_record(void *);
-    extern s32 func_0013D3E0(void);
+    extern s32 random_next(void);
     extern f32 rand_range(f32, f32);
     extern f32 rand_angle(void);
     extern void dir_from_angles(void *, f32, f32, f32);
     extern s32 rand_int(s32, s32);
     extern void shock_arc_add(void *, void *, void *, void *, void *, s32, s32, s32, void *, f32);
-    extern void shock_slot_restore_color(u8 *s);
+    extern void shock_slot_restore_color(struct ShockSlotRestoreRecord *s);
     extern f32 fast_cos(f32);
     extern s32 colour_lerp(s32, s32, f32);
     extern void moby_set_colour(void *, s32, s32, s32);
@@ -1769,25 +1737,25 @@ void shock_mod_tick(u8 *moby) {
     vu0_v4 *pf;
     vu0_v4 *ps;
     s32 i = 0;
-    *(vu0_q *)(moby + 0x10) = hero;
+    *(vu0_q *)&moby->position = hero;
     do {
         s32 next = i + 1;
-        if (shock_mod_slots[i].x18 != 0) {
-            Effect_0034C4E8 *slot = (Effect_0034C4E8 *)&shock_mod_slots[i];
+        if (shock_mod_slots[i].unk_18 != 0) {
+            Effect *slot = (Effect *)&shock_mod_slots[i];
             s32 dead;
             slot->pulse_phase = angle_add(slot->pulse_phase, 0.25132742524147034f);
             dead = 0;
-            if (*(s8 *)(slot->target + 0x20) < 0) dead = 1;
-            if (*(s32 *)(slot->target + 0x98) == 0) dead = 1;
+            if (*(s8 *)&((struct Moby *)slot->target)->state < 0) dead = 1;
+            if (((struct Moby *)slot->target)->collision == 0) dead = 1;
             if (timer_tick(slot)) dead = 1;
             if (timer_tick_seconds(&slot->arc_timer)) {
                 s32 n, j;
                 slot->arc_timer = slot->arc_interval;
                 n = ball_damage(slot->target + 0x10, 0, 8.0f, slot->target, 0);
                 for (j = 0; j < n; j++) {
-                    u8 *target = ball_touched_mobys[j];
+                    struct Moby *target = ball_touched_mobys[j];
                     f32 *damage = moby_damage_record(target);
-                    if ((*(u16 *)(target + 0x34) & 0x1000) && target != 0 && target[0x20] != 0xFE && target[0x20] != 0xFD && target[0x31] != 0 && !(*(u16 *)(target + 0x34) & 2) && (*(u8 **)(target + 0x24))[0x46] == 5 && *(s16 *)(target + 0xAA) != 0x1AE6 && damage && damage[0] > 0.0f) {
+                    if ((target->mode_flags & 0x1000) && target != 0 && target->state != 0xFE && target->state != 0xFD && target->in_view != 0 && !(target->mode_flags & 2) && target->pclass->kind == 5 && target->oclass != 0x1AE6 && damage && damage[0] > 0.0f) {
                         pf = &first;
                         qzero(&first);
                         shock_arc_add(moby, slot->target, target, pf, pf, 1, 10, 30, slot, slot->arc_damage);
@@ -1796,17 +1764,17 @@ void shock_mod_tick(u8 *moby) {
                     }
                 }
             }
-            if (func_0013D3E0() % 11 == 0) {
+            if (random_next() % 11 == 0) {
                 s32 life1, life2;
                 ps = &second;
-                dir_from_angles(&first, *(f32 *)(slot->target + 0xC) * 0.0009765f * rand_range(0.3f, 0.65f), rand_angle(), rand_angle());
-                dir_from_angles(ps, *(f32 *)(slot->target + 0xC) * 0.0009765f * rand_range(0.3f, 0.65f), rand_angle(), rand_angle());
+                dir_from_angles(&first, ((struct Moby *)slot->target)->bsphere.w * 0.0009765f * rand_range(0.3f, 0.65f), rand_angle(), rand_angle());
+                dir_from_angles(ps, ((struct Moby *)slot->target)->bsphere.w * 0.0009765f * rand_range(0.3f, 0.65f), rand_angle(), rand_angle());
                 life1 = rand_int(5, 15);
                 life2 = rand_int(15, 30);
                 shock_arc_add(moby, slot->target, slot->target, &first, ps, 0, life1, life2, slot, 0.0f);
             }
             if (dead) {
-                shock_slot_restore_color((u8 *)slot);
+                shock_slot_restore_color(slot);
                 slot->target = 0;
             } else if (slot->tint_delay == 0) {
                 s32 color = colour_lerp(slot->base_color, slot->shock_color, (fast_cos(slot->pulse_phase) + 1.0f) * 0.5f);
@@ -1823,19 +1791,25 @@ void shock_mod_tick(u8 *moby) {
 /* localdecomp:start func_L01_0034C910 */
 extern void moby_set_colour(void *, s32, s32, s32);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ u8 *color_record;
+} ShockSlotRestoreColorVars;
+
+
 /* Gives a shock slot's target its original color back, and copies that color into the record
    behind its pvars when the moby has flag 0x20. */
-void shock_slot_restore_color(u8 *slot) {
-    u8 *target;
+void shock_slot_restore_color(struct ShockSlotRestoreRecord *slot) {
+    struct Moby *target;
 
-    moby_set_colour(*(u8 **)(slot + 0x18), slot[4], slot[5], slot[6]);
-    target = *(u8 **)(slot + 0x18);
-    if (*(u16 *)(target + 0x34) & 0x20) {
-        u8 *color_record = *(u8 **)(*(u8 **)(target + 0x68) + 0x10);
+    moby_set_colour(slot->target, slot->unk_04, slot->unk_05, slot->unk_06);
+    target = slot->target;
+    if (target->mode_flags & 0x20) {
+        u8 *color_record = ((ShockSlotRestoreColorVars *)target->pvar)->color_record;
         if (color_record != 0 && *(s16 *)color_record != 0) {
-            color_record[4] = slot[4];
-            color_record[5] = *(s32 *)(slot + 4) >> 8;
-            color_record[6] = *(s32 *)(slot + 4) >> 16;
+            color_record[4] = slot->unk_04;
+            color_record[5] = *(s32 *)&slot->unk_04 >> 8;
+            color_record[6] = *(s32 *)&slot->unk_04 >> 16;
         }
     }
 }
@@ -1843,7 +1817,6 @@ void shock_slot_restore_color(u8 *slot) {
 
 /* localdecomp:start func_L01_0034C990 */
 
-extern S_27F600 shock_mod_slots[];
 
 /* Returns the index of the shock slot whose target is id (a moby address), or -1 if that moby is
    not being shocked. */
@@ -1852,7 +1825,7 @@ s32 shock_slot_find(s32 target) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
-        if (shock_mod_slots[i].x18 == target) {
+        if (shock_mod_slots[i].unk_18 == target) {
             slot_index = i;
             break;
         }
@@ -1862,8 +1835,6 @@ s32 shock_slot_find(s32 target) {
 /* localdecomp:end func_L01_0034C990 */
 
 /* localdecomp:start func_L01_0034C9F0 */
-typedef struct { u8 active, level; u8 pad2[0x46]; s16 replacement; u8 pad4A[0x22]; f32 damage; u8 pad70[0x80]; } ShockWeaponEntry;
-typedef struct { f32 damage, arc_damage; s32 seconds; f32 interval; } Row_0034C9F0;
 typedef struct {
     s32 frames_left;
     s32 base_color;
@@ -1877,26 +1848,23 @@ typedef struct {
     s32 tint_delay;
     u8 pad28[8];
 } ShockSlot;
-typedef struct {
-    s128 position;
-    u8 pad10[8];
-    u8 kind, active;
-    u16 class_id;
-    u8 pad1C[4];
-    s32 enabled;
-    u8 pad24[12];
-} ShockHit;
-extern ShockWeaponEntry weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern u8 item_flags[];
 extern u8 item_weapon_rows[];
 extern s32 held_item[];
-extern Row_0034C9F0 shock_mod_stats_0034C9F0[][204];
+extern struct ShockModStats shock_mod_stats_0034C9F0[][204];
 __asm__(".extern D_L01_001DD3D8, 4");
 extern s32 shock_mod_moby;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ u8 *unk_10;
+} WeaponShockModVars;
+
+
 /* the item (through the `item_weapon_rows` map) is owned and at the given level */
 static __inline__ u8 atLevel_0034C9F0(s32 n, s32 level) {
-    if (weapon_table_l01[item_weapon_rows[n]].active) {
+    if (weapon_table_l01[item_weapon_rows[n]].is_weapon) {
         if (weapon_table_l01[item_weapon_rows[n]].level == level) return 1;
         return 0;
     }
@@ -1905,14 +1873,14 @@ static __inline__ u8 atLevel_0034C9F0(s32 n, s32 level) {
 /* the item (through the `item_weapon_rows` map) is owned and at level 3 */
 static __inline__ u8 isV3_0034C9F0(s32 n) {
     u8 v3;
-    return v3 = weapon_table_l01[item_weapon_rows[n]].active && weapon_table_l01[item_weapon_rows[n]].level == 3;
+    return v3 = weapon_table_l01[item_weapon_rows[n]].is_weapon && weapon_table_l01[item_weapon_rows[n]].level == 3;
 }
 /* Applies a gun's shock mod to a target: if the item has the mod and the target is a live enemy
    not already shocked, deals the first damage and takes a free slot for the arcs that follow,
    finishing the target at once if that damage kills it. Returns 0 when a slot was taken and 1
    otherwise. */
-s32 func_L01_0034C9F0(u8 *target, s32 item, s32 gun) {
-    extern f32 *moby_damage_record(u8 *);
+s32 weapon_shock_mod(struct Moby *target, s32 item, s32 gun) {
+    extern f32 *moby_damage_record(struct Moby *);
     extern s32 shock_slot_find(s32);
     extern void get_moby_color(u8 *, s32 *, s32 *, s32 *);
     extern void damage_info_fill(void *, s32, s32, f32, void *);
@@ -1922,7 +1890,7 @@ s32 func_L01_0034C9F0(u8 *target, s32 item, s32 gun) {
     s32 result = 1;
     s32 bank1_level = 2; /* the first item level of the second table bank */
     s32 bank;
-    s32 item_row = ((ShockWeaponEntry *)(item * 240 + (u8 *)weapon_table_l01))->replacement;
+    s32 item_row = ((struct WeaponRow *)(item * 240 + (u8 *)weapon_table_l01))->prev_row;
     unsigned long flags;
     f32 *hit_points;
     s32 i;
@@ -1934,10 +1902,10 @@ s32 func_L01_0034C9F0(u8 *target, s32 item, s32 gun) {
     if (((flags >> 1) & 1) == 0) return 1;
     bank = 0;
     if (atLevel_0034C9F0(item_row, bank1_level) || isV3_0034C9F0(item_row)) bank = 1;
-    if ((*(u8 **)(target + 0x24))[0x46] != 5) return 1;
-    if ((*(u16 *)(target + 0x34) & 0x1000) == 0) return 1;
-    if (*(s8 *)(target + 0x20) < 0) return 1;
-    if (*(s32 *)(target + 0x98) == 0) return 1;
+    if (target->pclass->kind != 5) return 1;
+    if ((target->mode_flags & 0x1000) == 0) return 1;
+    if ((s8)target->state < 0) return 1;
+    if (target->collision == 0) return 1;
     {
         f32 *hp = moby_damage_record(target);
         if (hp == 0) return 1;
@@ -1946,17 +1914,17 @@ s32 func_L01_0034C9F0(u8 *target, s32 item, s32 gun) {
     if (shock_slot_find((s32)target) != -1) return 1;
     held = held_item[0];
     for (i = 0; i < 30; i++) {
-        if (shock_mod_slots[i].x18 == 0) {
+        if (shock_mod_slots[i].unk_18 == 0) {
             u8 *q;
             s32 got;
             slot = (ShockSlot *)&shock_mod_slots[i];
             slot->frames_left = shock_mod_stats_0034C9F0[bank][item].seconds * 50;
             slot->arc_damage = shock_mod_stats_0034C9F0[bank][item].arc_damage;
-            if (held == 0x27) slot->arc_damage = ((ShockWeaponEntry *)(item_weapon_rows[0x27] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
-            else if (held == 0x77) slot->arc_damage = ((ShockWeaponEntry *)(item_weapon_rows[0x77] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
-            else if (held == 0x2F) slot->arc_damage = ((ShockWeaponEntry *)(item_weapon_rows[0x2F] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
-            else if (held == 0x15) slot->arc_damage = ((ShockWeaponEntry *)(item_weapon_rows[0x15] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
-            else if (held == 0x47) slot->arc_damage = ((ShockWeaponEntry *)(item_weapon_rows[0x47] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
+            if (held == 0x27) slot->arc_damage = ((struct WeaponRow *)(item_weapon_rows[0x27] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
+            else if (held == 0x77) slot->arc_damage = ((struct WeaponRow *)(item_weapon_rows[0x77] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
+            else if (held == 0x2F) slot->arc_damage = ((struct WeaponRow *)(item_weapon_rows[0x2F] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
+            else if (held == 0x15) slot->arc_damage = ((struct WeaponRow *)(item_weapon_rows[0x15] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
+            else if (held == 0x47) slot->arc_damage = ((struct WeaponRow *)(item_weapon_rows[0x47] * 240 + (u8 *)weapon_table_l01))->damage * 0.25f;
             slot->arc_interval = (shock_mod_stats_0034C9F0[bank][item].interval * 5.0f + 2.0f) / 6.0f;
             slot->target = target;
             slot->gun = gun;
@@ -1964,8 +1932,8 @@ s32 func_L01_0034C9F0(u8 *target, s32 item, s32 gun) {
             hit_points = moby_damage_record(target);
             *hit_points -= shock_mod_stats_0034C9F0[bank][item].damage;
             got = 0;
-            if (*(u16 *)(slot->target + 0x34) & 0x20) {
-                q = *(u8 **)(*(u8 **)(slot->target + 0x68) + 0x10);
+            if (((struct Moby *)slot->target)->mode_flags & 0x20) {
+                q = ((WeaponShockModVars *)((struct Moby *)slot->target)->pvar)->unk_10;
                 if (q != 0 && *(s16 *)q != 0) {
                     r = q[4]; g = q[5]; b = q[6];
                     got = 1;
@@ -1982,14 +1950,14 @@ s32 func_L01_0034C9F0(u8 *target, s32 item, s32 gun) {
                 vec_scale(direction, (f32 *)(slot->target + 0xC0), -1.0f);
                 vec_set_length(&hit, &hit, 0.002f);
                 who = slot->gun;
-                *(s32 *)(shock_mod_moby + 0xB8) = who;
+                *(s32 *)&((struct Moby *)shock_mod_moby)->parent = who;
                 damage_info_fill(&hit, who, 0x410000, 0.001f, direction);
-                hit.position = *(s128 *)direction;
+                hit.position = *(vu0_q *)direction;
                 ((f32 *)&hit)[3] = 5627.9248046875f;
                 hit.kind = 5;
                 hit.enabled = 1;
                 hit.active = 1;
-                hit.class_id = *(u16 *)(slot->target + 0xAA);
+                hit.class_id = ((struct Moby *)slot->target)->oclass;
                 damage_queue(slot->target, &hit);
                 slot->target = 0;
             }
@@ -2001,23 +1969,21 @@ s32 func_L01_0034C9F0(u8 *target, s32 item, s32 gun) {
 /* localdecomp:end func_L01_0034C9F0 */
 
 /* localdecomp:start func_L01_0034CE70 */
-/* `shock_mod_moby_spawn`: first draft, adapted from the rac2 donor */
 __asm__(".extern D_L01_001DD3D8, 4");
-extern s32 shock_mod_moby;
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 
 /* Spawns the shock mod's controller moby (class 0x1136) and keeps it in `shock_mod_moby`. Returns
    it, or 0 if none is free. */
-void *shock_mod_moby_spawn(void) {
-    u8 *moby = moby_spawn(4406, 128);
+struct Moby *shock_mod_moby_spawn(void) {
+    struct Moby *moby = moby_spawn(4406, 128);
 
     if (moby != 0) {
         s32 v = 0xFF;
 
         shock_mod_moby = (s32)moby;
-        moby[0x20] = 1;
-        *(u16 *)(moby + 0x32) = v;
-        moby[0x30] = v;
+        moby->state = 1;
+        moby->draw_dist = v;
+        moby->update_dist = v;
     }
     return moby;
 }
@@ -2032,20 +1998,20 @@ typedef struct {
 } ShockModStats;
 
 __asm__(".extern D_L01_001DD3D8, 4");
-extern s32 shock_mod_moby;
-extern S_27F600 shock_mod_slots[];
-extern void *shock_mod_moby_spawn(void);
+extern struct Moby *shock_mod_moby_spawn(void);
 /* the per-item tables: bank 0, then bank 1 (the gun at V3 or V4) */
 extern ShockModStats shock_mod_stats[][204];
 
-/* shock_mod_tables_init: at the level start, empties the shock slots and fills the shock
-   mod's per-item tables in two banks; only the Miniturret Glove (0x15, 0xA2) has numbers. */
+/*
+ * At the level start, empties the shock slots and fills the shock mod's per-item tables in two
+ * banks; only the Miniturret Glove (0x15, 0xA2) has numbers.
+ */
 void shock_mod_tables_init(void)
 {
     s32 i;
 
     for (i = 29; i >= 0; i--) {
-        shock_mod_slots[i].x18 = 0;
+        shock_mod_slots[i].unk_18 = 0;
     }
     shock_mod_moby = 0;
     /* its moby (class 0x1136), which `shock_mod_moby` keeps; called with a 0 it ignores */
@@ -2071,9 +2037,7 @@ void shock_mod_tables_init(void)
 /* localdecomp:end func_L01_0034CEB8 */
 
 /* localdecomp:start func_L01_0034CF88 */
-extern S_27F600 shock_mod_slots[];
 extern void gravity_direction(void *, f32 *, s32);
-extern void vec_scale(f32 *, f32 *, f32);
 extern void shock_arcs_draw(s32);
 /* Draw callback of the shock mod: works out a point for each shocked target, which nothing then
    reads, and draws the controller's arcs. */
@@ -2088,11 +2052,11 @@ void shock_mod_draw(s32 shock_moby) {
     k2 = 0.850000024f;
     for (i = 0; i < 30; i++, slot++) {
         if (slot->src != 0) {
-            gravity_direction(slot->src->f10, point, 1);
-            vec_scale(point, point, slot->src->fC * k1 * k2);
-            point[0] += slot->src->f0 * k1;
-            point[1] += slot->src->f4 * k1;
-            point[2] += slot->src->f8 * k1;
+            gravity_direction(slot->src->pos, point, 1);
+            vec_scale(point, point, slot->src->unk_0C * k1 * k2);
+            point[0] += slot->src->unk_00 * k1;
+            point[1] += slot->src->unk_04 * k1;
+            point[2] += slot->src->unk_08 * k1;
         }
     }
     shock_arcs_draw(shock_moby);

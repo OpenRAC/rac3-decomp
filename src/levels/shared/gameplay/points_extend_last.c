@@ -9,7 +9,12 @@
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/levels/single/d_l01_001eaa00.h"
 #include "names/variants/levels/shared/gameplay/points_extend_last.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/weapon.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_0037C798 */
 /* Overwrites the last of the first i points with a straight extension of the two before it:
@@ -23,42 +28,56 @@ void points_extend_last(vu0_v4 *points, s32 count) {
 /* localdecomp:end func_L01_0037C798 */
 
 /* localdecomp:start func_L01_0037C7D8 */
-/* Sets up a textured quad for fx_quad_draw: corners (0, -1 or 1, -1 or 1, 1), texture
-   coordinates over the whole texture, 0 at +0x70 and a fixed register value at +0x80. The colors
-   and the other register words are left to the caller. */
-void fx_quad_init(u8 *quad)
+/*
+ * Sets up a textured quad for fx_quad_draw: corners (0, -1 or 1, -1 or 1, 1), texture coordinates
+ * over the whole texture, 0 and a fixed register value. The colors and the other register words
+ * are left to the caller.
+ */
+void fx_quad_init(struct FxQuadRecord2 *quad)
 {
-    *(unsigned long *)(quad + 128) = 0xFF9000000260;
-    *(unsigned long *)(quad + 112) = 0;
-    *(f32 *)(quad + 80) = 0.0f;
-    *(f32 *)(quad + 84) = 0.0f;
-    *(f32 *)(quad + 88) = 1.0f;
-    *(f32 *)(quad + 92) = 0.0f;
-    *(f32 *)(quad + 96) = 0.0f;
-    *(f32 *)(quad + 100) = 1.0f;
-    *(f32 *)(quad + 104) = 1.0f;
-    *(f32 *)(quad + 108) = 1.0f;
-    *(f32 *)(quad + 8) = -1.0f;
-    *(f32 *)(quad + 24) = 1.0f;
-    *(f32 *)(quad + 40) = -1.0f;
-    *(f32 *)(quad + 56) = 1.0f;
-    *(f32 *)(quad + 4) = -1.0f;
-    *(f32 *)(quad + 36) = 1.0f;
-    *(f32 *)(quad + 52) = 1.0f;
-    *(f32 *)(quad + 0) = 0.0f;
-    *(f32 *)(quad + 16) = 0.0f;
-    *(f32 *)(quad + 32) = 0.0f;
-    *(f32 *)(quad + 48) = 0.0f;
-    *(f32 *)(quad + 12) = 1.0f;
-    *(f32 *)(quad + 28) = 1.0f;
-    *(f32 *)(quad + 20) = -1.0f;
-    *(f32 *)(quad + 44) = 1.0f;
-    *(f32 *)(quad + 60) = 1.0f;
+    quad->unk_80 = 0xFF9000000260;
+    quad->unk_70 = 0;
+    quad->unk_50 = 0.0f;
+    quad->unk_54 = 0.0f;
+    quad->unk_58 = 1.0f;
+    quad->unk_5C = 0.0f;
+    quad->unk_60 = 0.0f;
+    quad->unk_64 = 1.0f;
+    quad->unk_68 = 1.0f;
+    quad->unk_6C = 1.0f;
+    quad->unk_08 = -1.0f;
+    quad->unk_18 = 1.0f;
+    quad->unk_28 = -1.0f;
+    quad->unk_38 = 1.0f;
+    quad->unk_04 = -1.0f;
+    quad->unk_24 = 1.0f;
+    quad->unk_34 = 1.0f;
+    quad->unk_00 = 0.0f;
+    quad->unk_10 = 0.0f;
+    quad->unk_20 = 0.0f;
+    quad->unk_30 = 0.0f;
+    quad->unk_0C = 1.0f;
+    quad->unk_1C = 1.0f;
+    quad->unk_14 = -1.0f;
+    quad->unk_2C = 1.0f;
+    quad->unk_3C = 1.0f;
 }
 /* localdecomp:end func_L01_0037C7D8 */
 
 /* localdecomp:start func_L01_0037C860 */
 #include "vu0.h"
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x130];
+    /* 0x130 */ s32 unk_130;
+} PointsExtendLastEntry;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ u8 *pvars;
+} PointsExtendLastShield;
+
+
 /* Cubic interpolation of a point between a (t = 0) and b (t = 1), with c the control point
    before a and d the one after b. Writes x, y and z to out with w = 0; at exactly t = 0 or 1 it
    copies a or b whole. */
@@ -88,55 +107,55 @@ void vec_cubic_interpolate(f32 *out, f32 *from, f32 *to, f32 *before, f32 *after
 /* Links the Holo Shield to a moby for the given number of frames, using the first free of its 12
    links, unless that moby is already linked. Each of the link's two sway offsets gets random
    phases, speeds and amplitudes on three axes. */
-void holo_link_add(u8 *shield, s32 target, s32 frames)
+void holo_link_add(PointsExtendLastShield *shield, s32 target, s32 frames)
 {
     extern f32 rand_range(f32, f32);
     extern f32 rand_range_signed(f32, f32);
     extern f32 rand_angle(void);
     extern void dir_from_angles(void *, f32, f32, f32);
-    u8 *pvars = *(u8 **)(shield + 0x68);
-    u8 *entry;
-    u8 *link;
+    struct HoloVars *pvars = shield->pvars;
+    PointsExtendLastEntry *entry;
+    struct HoloLinkAddRecord *link;
     u8 *random_direction;
     s32 i;
     f32 yaw, pitch;
     for (i = 0; i < 12; i++) {
-        if (*(s32 *)(pvars + 0x134 + i * 0xB0) == target) return;
+        if (*(s32 *)((u8 *)pvars + 0x134 + i * 0xB0) == target) return;
     }
     for (i = 0; i < 12; i++) {
-        entry = pvars + i * 0xB0;
-        if (*(s32 *)(entry + 0x130) != 0) continue;
-        link = pvars + 0x90 + i * 0xB0;
-        random_direction = link + 0x40;
-        *(u8 **)(link + 0xA0) = shield;
-        *(s32 *)(link + 0xA4) = target;
-        ++*(s32 *)(pvars + 0x50);
-        *(f32 *)(link + 0x50) = rand_range(-3.1415927f, 3.1415927f);
-        *(f32 *)(link + 0x54) = rand_range(-3.1415927f, 3.1415927f);
-        *(f32 *)(link + 0x58) = rand_range(-3.1415927f, 3.1415927f);
-        *(f32 *)(link + 0x74) = rand_range(-3.1415927f, 3.1415927f);
-        *(f32 *)(link + 0x78) = rand_range(-3.1415927f, 3.1415927f);
-        *(f32 *)(link + 0x7C) = rand_range(-3.1415927f, 3.1415927f);
-        *(f32 *)(link + 0x5C) = rand_range_signed(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(link + 0x60) = rand_range_signed(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(link + 0x64) = rand_range_signed(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(link + 0x80) = rand_range_signed(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(link + 0x84) = rand_range_signed(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(link + 0x88) = rand_range_signed(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(link + 0x68) = rand_range(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(link + 0x6C) = rand_range(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(link + 0x70) = rand_range(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(link + 0x8C) = rand_range(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(link + 0x90) = rand_range(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(link + 0x94) = rand_range(3.25f, 4.75f) * 0.25f;
+        entry = (u8 *)pvars + i * 0xB0;
+        if (entry->unk_130 != 0) continue;
+        link = (u8 *)pvars + 0x90 + i * 0xB0;
+        random_direction = &link->unk_20[32];
+        link->shield = shield;
+        link->target = target;
+        ++pvars->link_count;
+        link->unk_50 = rand_range(-3.1415927f, 3.1415927f);
+        link->unk_54 = rand_range(-3.1415927f, 3.1415927f);
+        link->unk_58 = rand_range(-3.1415927f, 3.1415927f);
+        link->unk_74 = rand_range(-3.1415927f, 3.1415927f);
+        link->unk_78 = rand_range(-3.1415927f, 3.1415927f);
+        link->unk_7C = rand_range(-3.1415927f, 3.1415927f);
+        link->unk_5C = rand_range_signed(0.2f, 0.5f) * 0.5f;
+        link->unk_60 = rand_range_signed(0.2f, 0.5f) * 0.5f;
+        link->unk_64 = rand_range_signed(0.2f, 0.5f) * 0.5f;
+        link->unk_80 = rand_range_signed(0.2f, 0.5f) * 0.5f;
+        link->unk_84 = rand_range_signed(0.2f, 0.5f) * 0.5f;
+        link->unk_88 = rand_range_signed(0.2f, 0.5f) * 0.5f;
+        link->unk_68 = rand_range(3.25f, 4.75f) * 0.25f;
+        link->unk_6C = rand_range(3.25f, 4.75f) * 0.25f;
+        link->unk_70 = rand_range(3.25f, 4.75f) * 0.25f;
+        link->unk_8C = rand_range(3.25f, 4.75f) * 0.25f;
+        link->unk_90 = rand_range(3.25f, 4.75f) * 0.25f;
+        link->unk_94 = rand_range(3.25f, 4.75f) * 0.25f;
         /* +0x98 counts down the frames left; +0x9C keeps the starting value. */
-        *(s32 *)(link + 0x9C) = frames;
-        *(s32 *)(link + 0x98) = frames;
-        qzero(link + 0x10);
+        link->frames_9C = frames;
+        link->frames_98 = frames;
+        qzero(&link->unk_10);
         qzero(link);
         yaw = rand_angle();
         pitch = rand_angle();
-        dir_from_angles(random_direction, *(f32 *)(pvars + 0x2C), yaw, pitch);
+        dir_from_angles(random_direction, pvars->length, yaw, pitch);
         return;
     }
 }
@@ -146,28 +165,26 @@ LINKER_REMNANT("asm/levels", func_L01_0037CC28);
 
 /* localdecomp:start func_L01_0037CC30 */
 #include "vu0.h"
-typedef int s128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2A00]; s32 i[0xA80]; } Hero;
 typedef struct {
-    f32 start_offset_x, start_offset_y, start_offset_z, dC;
+    f32 start_offset_x, start_offset_y, start_offset_z, unk_0C;
     f32 end_offset_x, end_offset_y, end_offset_z, eC;
-    s128 start;
-    s128 end;
-    u8 p40[0x10];
+    vu0_q start;
+    vu0_q end;
+    u8 unk_40[0x10];
     f32 start_phase_x, start_phase_y, start_phase_z, start_speed_x, start_speed_y, start_speed_z, start_amp_x, start_amp_y, start_amp_z, end_phase_x, end_phase_y, end_phase_z, end_speed_x, end_speed_y, end_speed_z, end_amp_x, end_amp_y, end_amp_z;
     u8 timer[8];
     u8 *shield;
     u8 *target;
-    u8 pA8[8];
+    u8 unk_A8[8];
 } HoloLinkState;
 typedef struct {
-    u8 p0[0x50];
+    u8 unk_00[0x50];
     s32 link_count;
-    u8 p54[0x3C];
+    u8 unk_54[0x3C];
     HoloLinkState links[12];
 } S_Obj;
 
-extern u8 hero_0037CC30[];
+extern struct Hero hero_0037CC30;
 extern s32 ball_touched_mobys[];
 extern void moby_point_position(void *, s32, void *);
 extern s32 ball_damage_0037CC30(void *, s32, f32, void *, void *);
@@ -180,15 +197,26 @@ extern void vec_scale(void *, void *, f32);
 extern u8 *moby_damage_record_0037CC30(u8 *);
 extern s32 timer_tick_0037CC30(void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 scale;
+} PointsExtendLastRecord;
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x25C0];
+    /* 0x25C0 */ u8 *unk_25C0;
+} PointsExtendLastRatchet;
+
+
 /* Updates the Holo Shield's links: links each moby that its 6 u ball_damage touches for 2500
    frames, sways each link's two curve offsets, moves its ends to the shield and to the target
    (raised along gravity's up), and drops a link whose time has run out. */
 void holo_links_update(u8 *shield) {
-    S_Obj *pvars = *(S_Obj **)(shield + 0x68);
-    s128 shield_point;
-    s128 up;
+    S_Obj *pvars = ((S_Obj *)((PointsExtendLastShield *)shield)->pvars);
+    vu0_q shield_point;
+    vu0_q up;
     HoloLinkState *link;
-    u8 *record;
+    PointsExtendLastRecord *record;
     s32 found;
     s32 i;
     s32 k;
@@ -215,8 +243,8 @@ void holo_links_update(u8 *shield) {
         link->end_offset_y = fast_sin(link->end_phase_y) * link->end_amp_y;
         link->end_offset_z = -fast_sin(link->end_phase_z) * link->end_amp_z;
         link->start = shield_point;
-        ratchet = hero_0037CC30;
-        if (pvars->links[k].target == *(u8 **)(ratchet + 0x25C0)) {
+        ratchet = ((u8 *)&hero_0037CC30);
+        if (pvars->links[k].target == ((PointsExtendLastRatchet *)ratchet)->unk_25C0) {
             gravity_up(shield + 0x10, &up);
             vec_scale(&up, &up, 0.8f);
             vec_add_ba(&link->end, ratchet + 0x80, &up);
@@ -224,7 +252,7 @@ void holo_links_update(u8 *shield) {
             record = moby_damage_record_0037CC30(pvars->links[k].target);
             if (record != 0) {
                 gravity_up(shield + 0x10, &up);
-                vec_scale(&up, &up, *(f32 *)(record + 0x10));
+                vec_scale(&up, &up, record->scale);
                 vec_add_ba(&link->end, pvars->links[k].target + 0x10, &up);
             }
         }
@@ -244,55 +272,13 @@ LINKER_REMNANT("asm/levels", func_L01_0037CEC0);
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern struct Hero hero;
-/* player_bolts and the words after it, read as one object (a plain hero_max_health,
-   `hero_max_health`, loads late and changes the schedule). */
-typedef struct {
-    s32 bolts;                     /* 0x142660: player_bolts */
-    s32 unk_4;                     /* 0x142664 */
-    s32 max_health;                /* 0x142668: hero_max_health */
-    s32 unk_C;                     /* 0x14266C */
-} PlayerBoltsAndHealth;
 extern PlayerBoltsAndHealth player_bolts;
 extern s32 game_mode_current;
-/* A damage record, as blast_damage_apply (`blast_damage_apply`) fills it. */
-typedef struct {
-    vu0_v4 momentum;               /* 0x00 */
-    struct Moby *attacker;         /* 0x10 */
-    s32 flags;                     /* 0x14 */
-    u8 type;                       /* 0x18 */
-    u8 mode;                       /* 0x19 */
-    u16 attacker_class;            /* 0x1A */
-    f32 damage;                    /* 0x1C */
-    s32 pushed;                    /* 0x20 */
-    s32 unk_24;                    /* 0x24 */
-    s32 extra;                     /* 0x28 */
-} HoloDrainDamage;
-/* A drain link: the Holo Shield links itself to up to 12 mobys within 6 u, drawn as wavering
-   beams (open-rac-engine docs/research/weapons.md, "Holo Shield Glove"). */
-typedef struct {
-    u8 beam[0x20];                 /* 0x00: `holo_link_draw` draws the beam from the link */
-    Vec4f position;                /* 0x20 */
-    u8 pad_30[0xA0 - 0x30];
-    struct Moby *shield;           /* 0xA0: the shield that made the link */
-    struct Moby *moby;             /* 0xA4: the linked moby */
-    u8 pad_A8[0xB0 - 0xA8];
-} HoloDrainLink;
-/* The Holo Shield's pvars (class 0x186D; weapons.md, "Holo Shield Glove"). */
-typedef struct {
-    u8 pad_0[0x20];
-    s32 heal_timer;                /* 0x20: 37 frames (45 on NTSC-U) between points of health */
-    u8 pad_24[0x26 - 0x24];
-    s16 hits;                      /* 0x26: hits left */
-    u8 pad_28[0x54 - 0x28];
-    s32 heal;                      /* 0x54: health a heal gives, 1 */
-    u8 pad_58[0x64 - 0x58];
-    s32 drain_timer;               /* 0x64: 150 frames (180 on NTSC-U) between drain hits */
-    u8 pad_68[0x90 - 0x68];
-    HoloDrainLink links[12];     /* 0x90 */
-} HoloShieldVars;
-/* holo_drain_update: the Holo Shield's drain: while a living enemy is linked, hits each linked
-   enemy for 1 when the shared drain timer runs out, and while the hero is linked and within 5 u
-   (25 squared), gives him a point of health up to his maximum, which costs the shield a hit. */
+/*
+ * The Holo Shield's drain: while a living enemy is linked, hits each linked enemy for 1 when the
+ * shared drain timer runs out, and while the hero is linked and within 5 u (25 squared), gives him
+ * a point of health up to his maximum, which costs the shield a hit.
+ */
 void holo_drain_update(struct Moby *shield) {
     extern f32 *moby_damage_record(struct Moby *);
     extern s32 timer_tick(s32 *);
@@ -308,7 +294,7 @@ void holo_drain_update(struct Moby *shield) {
     HoloShieldVars *vars = shield->pvar;
     HoloDrainLink *link;
     HoloDrainLink *heal_link;
-    u8 *at;
+    struct HoloDrainRecord *at;
     Vec4f *position;
     struct Moby **linked;
     struct Moby *target;
@@ -319,14 +305,14 @@ void holo_drain_update(struct Moby *shield) {
     /* `at` steps through the pvars a link at a time, and the link's shield and moby are read at
        +0x130 and +0x134 from it (links[0]'s): retail addresses them from that cursor, not from
        the link. */
-    at = (u8 *)vars;
+    at = (struct HoloDrainRecord *)vars;
     do {
-        target = *(struct Moby **)(at + 0x134);
-        if (*(struct Moby **)(at + 0x130) != shield || target == 0) goto next_link;
+        target = at->target;
+        if (at->unk_130 != shield || target == 0) goto next_link;
         health = moby_damage_record(target);
         if (health == 0 || target == hero.body_moby ||
             target == 0 || target->pclass == 0 ||
-            ((u8 *)target->pclass)[0x46] != 5 ||  /* the class's category, 5 an enemy */
+            target->pclass->kind != 5 ||  /* the class's category, 5 an enemy */
             (u8)target->state == 0xFE || (u8)target->state == 0xFD || !(*health > 0.0f) ||
             (target->mode_flags & 2) ||
             target->oclass == 0x1AE6 || target->oclass == 0x1A17 ||
@@ -342,7 +328,7 @@ void holo_drain_update(struct Moby *shield) {
         }
         holo_link_draw(shield, link);
 next_link:
-        at += sizeof(HoloDrainLink);
+        at = (struct HoloDrainRecord *)((u8 *)at + sizeof(HoloDrainLink));
         link++;
     } while ((s32)at < (s32)((u8 *)vars + 12 * sizeof(HoloDrainLink)));
     i = 0;
@@ -371,7 +357,7 @@ next_link:
                 hero.health = value;
                 if (old != value) {
                     vars->heal_timer = 37;
-                    vars->hits -= (u16)vars->heal;
+                    vars->hits -= vars->heal;
                     if (vars->hits < 0) vars->hits = 0;
                     hud_health_show(300);
                 }
@@ -451,7 +437,7 @@ extern vu0_v4 camera_position[];
 void holo_link_ribbon_draw(void *moby, s32 blend_alpha, vu0_v4 *points, s32 count)
 {
     extern void points_extend_last(vu0_v4 *p, s32 i);
-    extern void fx_quad_init(u8 *p);
+    extern void fx_quad_init(struct FxQuadRecord2 *p);
     extern unsigned long fx_tex0(s32);
     extern f32 rand_range(f32, f32);
     extern void vec_set_length(void *, void *, f32);
@@ -496,7 +482,7 @@ void holo_link_ribbon_draw(void *moby, s32 blend_alpha, vu0_v4 *points, s32 coun
     glow_edge.z=rand_range(0.15f,0.25f)*1.5f;
     points_extend_last(points,count);
     fx_quad_init((u8 *)&core);
-    fx_quad_init((u8 *)&glow);
+    fx_quad_init(&glow);
     core.uv[0]=0; core.uv[1]=0; core.uv[2]=0; core.uv[3]=1;
     core.uv[4]=1; core.uv[5]=0; core.uv[6]=1; core.uv[7]=1;
     glow.uv[0]=0; glow.uv[1]=0; glow.uv[2]=0; glow.uv[3]=1;
@@ -507,7 +493,7 @@ void holo_link_ribbon_draw(void *moby, s32 blend_alpha, vu0_v4 *points, s32 coun
     vec3_cross(&frame[2], &frame[1], &frame[0]);
     vec_set_length(&frame[2], &frame[2], 1);
     vec3_cross(&frame[1], &frame[0], &frame[2]);
-    *(vu0_v4 *)&frame[3]=*(vu0_v4 *)&points[0];
+    frame[3]=points[0];
     *(vu0_v4 *)&core.p[0]=*(vu0_v4 *)&core_edge;
     vec_scale(&core.p[1],&core.p[0],-1);
     vec4_transform(&core.p[0],&core.p[0],frame);
@@ -529,7 +515,7 @@ void holo_link_ribbon_draw(void *moby, s32 blend_alpha, vu0_v4 *points, s32 coun
         vec3_cross(&frame[2], &frame[1], &frame[0]);
         vec_set_length(&frame[2], &frame[2],1);
         vec3_cross(&frame[1], &frame[0], &frame[2]);
-        *(vu0_v4 *)&frame[3]=*(vu0_v4 *)&points[i];
+        frame[3]=*(vu0_v4 *)&points[i];
         vec4_transform(&core.p[2],&core.p[2],frame);
         vec4_transform(&core.p[3],&core.p[3],frame);
         vec4_transform(&glow.p[2],&glow.p[2],frame);
@@ -572,9 +558,6 @@ void holo_link_ribbon_draw(void *moby, s32 blend_alpha, vu0_v4 *points, s32 coun
 
 /* localdecomp:start func_L01_0037D920 */
 #include "vu0.h"
-typedef struct { u8 pad[0x30]; f32 spin_phase; s32 age; u8 *owner; f32 damage; s32 damage_flags, f44, scoped, f4c; } FluxBeamVars;
-typedef struct { u8 pad0[0x34]; u16 flags; } FluxBeamFlags;
-typedef struct { s32 mode, count, f8, color0, color1; f32 scale; } FluxBeamRingSettings;
 extern FluxBeamRingSettings flux_scope_beam_ring_settings_0037D920;
 extern s32 frame_counter;
 extern s32 flux_scope_shot_state_frame;
@@ -594,16 +577,16 @@ extern f32 flux_scope_ring_scale_y;
 /* Spawns a Flux Rifle beam (class 0x186F) at pos and returns it, or 0 if no moby is free. Both
    direction vectors are scaled in place; a scoped shot flies along alt_direction and starts its
    beam line from the camera instead of pos. */
-u8 *flux_scope_beam_spawn(u8 *owner, vu0_q *pos, vu0_q *direction, vu0_q *alt_direction, s32 damage_flags, s32 a5, s32 scoped, f32 damage)
+struct Moby *flux_scope_beam_spawn(struct FluxOwner *owner, vu0_q *pos, vu0_q *direction, vu0_q *alt_direction, s32 damage_flags, s32 a5, s32 scoped, f32 damage)
 {
-    extern u8 *moby_spawn(s32, s32);
+    extern struct Moby *moby_spawn(s32, s32);
     extern void vec_scale(void *, void *, f32);
     extern void vec_set_length(void *, void *, f32);
     extern f32 rand_angle(void);
     extern void moby_sounds_stop(void *, s32);
     vu0_v4 offset_a, offset_b, from, to, reach;
-    u8 *beam = moby_spawn(0x186F, 0x80);
-    u8 *pvars;
+    struct Moby *beam = moby_spawn(0x186F, 0x80);
+    struct FluxScopeBeamVars *pvars;
     u8 *alt_velocity;
     FluxBeamRingSettings *rings;
     s32 color;
@@ -611,25 +594,25 @@ u8 *flux_scope_beam_spawn(u8 *owner, vu0_q *pos, vu0_q *direction, vu0_q *alt_di
     f32 ring_scale;
     vu0_v4 *camera_axis;
     if (beam != 0) {
-        *(s16 *)(beam + 0x32) = 255; beam[0x20] = 0; beam[0x30] = 255;
+        beam->draw_dist = 255; beam->state = 0; beam->update_dist = 255;
         rings = &flux_scope_beam_ring_settings_0037D920;
-        pvars = *(u8 **)(beam + 0x68);
-        *(vu0_q *)(beam + 0x10) = *pos;
-        *(vu0_q *)(pvars + 0x20) = *pos;
-        alt_velocity = pvars + 0x10;
+        pvars = beam->pvar;
+        *(vu0_q *)&beam->position = *pos;
+        *(vu0_q *)&pvars->unk_20 = *pos;
+        alt_velocity = &pvars->alt_velocity;
         vec_scale(direction, direction, 0.1f);
         vec_scale(alt_direction, alt_direction, 0.1f);
-        *(vu0_q *)pvars = *direction;
-        *(vu0_q *)(pvars + 0x10) = *alt_direction;
-        ((FluxBeamVars *)pvars)->damage_flags = damage_flags;
-        ((FluxBeamVars *)pvars)->owner = owner;
-        *(u8 **)(beam + 0xB8) = owner;
-        ((FluxBeamVars *)pvars)->spin_phase = rand_angle();
-        ((FluxBeamVars *)pvars)->damage = damage;
-        ((FluxBeamVars *)pvars)->age = 0;
-        ((FluxBeamVars *)pvars)->f44 = a5;
-        ((FluxBeamVars *)pvars)->scoped = scoped;
-        ((FluxBeamVars *)pvars)->f4c = 0;
+        *(vu0_q *)&pvars->unk_00 = *direction;
+        *(vu0_q *)&pvars->alt_velocity = *alt_direction;
+        pvars->damage_flags = damage_flags;
+        pvars->owner = owner;
+        beam->parent = owner;
+        pvars->spin_phase = rand_angle();
+        pvars->damage = damage;
+        pvars->age = 0;
+        pvars->unk_44 = a5;
+        pvars->scoped = scoped;
+        pvars->unk_4C = 0;
         flux_scope_shot_state_0037D920 = 1;
         flux_scope_shot_state_frame = frame_counter;
         rings->color0 = 0xBFB0B0B0;
@@ -673,8 +656,8 @@ u8 *flux_scope_beam_spawn(u8 *owner, vu0_q *pos, vu0_q *direction, vu0_q *alt_di
         flux_scope_ring_timer = 17;
         flux_scope_ring_scale_y = 0.2f;
         flux_scope_ring_scale_x = 0.2f;
-        ((FluxBeamFlags *)beam)->flags = (((FluxBeamFlags *)beam)->flags | 0x41) & 0xEFFF;
-        *(s32 *)(beam + 0x98) = 0;
+        beam->mode_flags = (beam->mode_flags | 0x41) & 0xEFFF;
+        beam->collision = 0;
         moby_sounds_stop(beam, 1);
     }
     return beam;
@@ -683,29 +666,29 @@ u8 *flux_scope_beam_spawn(u8 *owner, vu0_q *pos, vu0_q *direction, vu0_q *alt_di
 
 /* localdecomp:start func_L01_0037DC70 */
 typedef struct {
-    u8 p0[0x10]; vu0_v4 pos; u8 state; u8 p21[0x47]; u8 *pvars; u8 p6C[0x3E]; u16 oclass;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ vu0_v4 pos;
+    /* 0x20 */ u8 state;
+    /* 0x21 */ u8 unk_21[0x47];
+    /* 0x68 */ u8 *pvars;
+    /* 0x6C */ u8 unk_6C[0x3E];
+    /* 0xAA */ u16 oclass;
 } FluxBeamMoby;
 typedef struct {
-    vu0_v4 v0; vu0_v4 v10; u8 p20[0x14]; s32 w34; u8 p38[4]; f32 f3C; s32 w40; u8 p44[4]; s32 w48; s32 w4C;
-} St_37DC70;
-typedef struct { u8 p0[0xAA]; s16 oclass; } FluxHitMoby;
-typedef struct { u8 p0[0x18]; FluxHitMoby *moby; u8 p1C[4]; vu0_v4 point; } FluxCollisionResult;
-typedef struct { vu0_v4 v; u8 p10[8]; u8 type; u8 mode; u16 attacker_class; u8 p1C[0x14]; } FluxDamageRecord;
-typedef struct { u8 p0; u8 level; u8 p2[0xEE]; } FluxBeamWeaponRow;
-extern FluxCollisionResult coll_result;
+    /* 0x00 */ vu0_v4 v;
+    /* 0x10 */ u8 unk_10[8];
+    /* 0x18 */ u8 type;
+    /* 0x19 */ u8 mode;
+    /* 0x1A */ u16 attacker_class;
+    /* 0x1C */ u8 unk_1C[0x14];
+} FluxDamageRecord;
+extern struct CollResult coll_result;
 extern vu0_v4 coll_hit_point_l01;
 extern vu0_v4 hero_aim_dir;
-extern u8 item_weapon_rows[];
-extern FluxBeamWeaponRow weapon_table_l01[];
-extern s32 flux_scope_ring_timer;
-extern f32 flux_scope_ring_scale_y;
-extern f32 flux_scope_ring_scale_x;
-typedef struct { s32 a; s32 b; } FluxScopeShotStatus;
+extern struct WeaponRow weapon_table_l01[];
 extern FluxScopeShotStatus flux_scope_shot_state;
-extern s32 frame_counter;
 extern s32 flux_scope_beam_ring_settings[];
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern void vec_scale(void *, void *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern s32 ball_damage_0037DC70(void *, s32, void *, void *, f32);
@@ -721,7 +704,7 @@ extern void flux_scope_beam_sparks();
    after the first hit; from V2 it makes up to six line tests a frame, each skipping the last
    moby hit, so it pierces. */
 void flux_scope_beam_update(FluxBeamMoby *beam) {
-    s32 *pvars;
+    struct FluxScopeBeamVars *pvars;
     vu0_v4 last_position;
     vu0_v4 hit_point;
     vu0_v4 push;
@@ -731,37 +714,37 @@ void flux_scope_beam_update(FluxBeamMoby *beam) {
     s32 i;
     s32 row_offset;
 
-    pvars = (s32 *)beam->pvars;
+    pvars = (struct FluxScopeBeamVars *)beam->pvars;
     if (beam->state != 0) {
         return;
     }
     last_position = beam->pos;
-    if (pvars[18] != 0) {
-        vec_add_ab(&beam->pos, &beam->pos, (pvars + 4));
+    if (pvars->scoped != 0) {
+        vec_add_ab(&beam->pos, &beam->pos, (&pvars->alt_velocity));
     } else {
         vec_add_ab(&beam->pos, &beam->pos, pvars);
     }
     /* pvars words: 0 velocity, 4 scoped velocity, 13 age in frames, 15 damage, 16 damage flags,
        18 scoped, 19 already hit. */
-    pvars[13]++;
-    if (((FluxBeamWeaponRow *)((u8 *)weapon_table_l01 + item_weapon_rows[0x6F] * 0xF0))->level == 0) {
-        if (pvars[19] == 0) {
+    pvars->age++;
+    if (((struct WeaponRow *)((u8 *)weapon_table_l01 + item_weapon_rows[0x6F] * 0xF0))->level == 0) {
+        if (pvars->unk_4C == 0) {
             if (!(beam->pos.x < 2.0f || 1021.0f < beam->pos.x || beam->pos.y < 2.0f || 1021.0f < beam->pos.y ||
                   beam->pos.z < 2.0f || 1021.0f < beam->pos.z)) {
                 if (coll_line(&last_position, &beam->pos, 0, beam, 0)) {
-                    pvars[19] = 1;
+                    pvars->unk_4C = 1;
                     hit_point = coll_hit_point_l01;
                     push = hero_aim_dir;
                     vec_scale(&push, &push, 1.0f);
                     push.w = 5627.925f;
-                    damage_info_fill(&damage, beam, pvars[16], ((f32 *)pvars)[15], &push);
+                    damage_info_fill(&damage, beam, pvars->damage_flags, pvars->damage, &push);
                     damage.mode = 1;
                     damage.attacker_class = beam->oclass;
                     damage.type = 0;
                     ball_damage_0037DC70(&hit_point, 0, beam, &damage, 0.6f);
-                    if (pvars[18] != 0) {
-                        vec_set_length((pvars + 4), (pvars + 4), -0.2f);
-                        vec_add_ab(&bounce_point, &hit_point, (pvars + 4));
+                    if (pvars->scoped != 0) {
+                        vec_set_length((&pvars->alt_velocity), (&pvars->alt_velocity), -0.2f);
+                        vec_add_ab(&bounce_point, &hit_point, (&pvars->alt_velocity));
                     } else {
                         vec_set_length(pvars, pvars, -0.2f);
                         vec_add_ab(&bounce_point, &hit_point, pvars);
@@ -777,28 +760,28 @@ void flux_scope_beam_update(FluxBeamMoby *beam) {
                 continue;
             }
             if (coll_line(&last_position, &beam->pos, 0, last_hit, 0)) {
-                FluxCollisionResult *t = &coll_result;
+                struct CollResult *t = &coll_result;
                 if (t->moby != 0 && t->moby->oclass == 0x1CF7) {
                     break;
                 }
-                hit_point = t->point;
+                hit_point = t->pos;
                 last_hit = (FluxBeamMoby *)t->moby;
                 push = hero_aim_dir;
                 vec_scale(&push, &push, 1.75f);
                 push.w = 5627.925f;
-                damage_info_fill(&damage, beam, pvars[16], ((f32 *)pvars)[15], &push);
+                damage_info_fill(&damage, beam, pvars->damage_flags, pvars->damage, &push);
                 damage.type = 0;
                 damage.attacker_class = beam->oclass;
                 damage.mode = 1;
                 row_offset = item_weapon_rows[0x6F] * 0xF0;
-                if (((FluxBeamWeaponRow *)((u8 *)weapon_table_l01 + row_offset))->level >= 3) {
+                if (((struct WeaponRow *)((u8 *)weapon_table_l01 + row_offset))->level >= 3) {
                     ball_damage_0037DC70(&hit_point, 0, beam, &damage, 2.5f);
                 } else {
                     ball_damage_0037DC70(&hit_point, 0, beam, &damage, 0.8f);
                 }
-                if (pvars[18] != 0) {
-                    vec_set_length((pvars + 4), (pvars + 4), -0.2f);
-                    vec_add_ab(&bounce_point, &hit_point, (pvars + 4));
+                if (pvars->scoped != 0) {
+                    vec_set_length((&pvars->alt_velocity), (&pvars->alt_velocity), -0.2f);
+                    vec_add_ab(&bounce_point, &hit_point, (&pvars->alt_velocity));
                 } else {
                     vec_set_length(pvars, pvars, -0.2f);
                     vec_add_ab(&bounce_point, &hit_point, pvars);
@@ -806,7 +789,7 @@ void flux_scope_beam_update(FluxBeamMoby *beam) {
             }
         }
     }
-    if (timer_tick(&flux_scope_ring_timer) == 0 && ((FluxBeamWeaponRow *)((u8 *)weapon_table_l01 + item_weapon_rows[0x6F] * 0xF0))->level >= 3) {
+    if (timer_tick(&flux_scope_ring_timer) == 0 && ((struct WeaponRow *)((u8 *)weapon_table_l01 + item_weapon_rows[0x6F] * 0xF0))->level >= 3) {
         if (flux_scope_ring_timer >= 5) {
             flux_scope_ring_scale_y += 0.05f;
             flux_scope_ring_scale_x += 0.05f;
@@ -816,30 +799,30 @@ void flux_scope_beam_update(FluxBeamMoby *beam) {
         }
         draw_callback_add(flux_scope_beam_rings, beam);
     }
-    if (pvars[13] >= 0x16) {
+    if (pvars->age >= 0x16) {
         moby_remove(beam);
         return;
     }
-    if (pvars[18] != 0) {
-        if (pvars[13] < 0x11) {
+    if (pvars->scoped != 0) {
+        if (pvars->age < 0x11) {
             draw_callback_add(flux_scope_beam_draw, beam);
             draw_callback_add(flux_scope_beam_sparks, beam);
         }
-        if (pvars[13] == 8) {
+        if (pvars->age == 8) {
             flux_scope_shot_state.a = 2;
             flux_scope_shot_state.b = frame_counter;
         }
     } else {
-        if (pvars[13] < 8) {
+        if (pvars->age < 8) {
             draw_callback_add(flux_scope_beam_draw, beam);
             draw_callback_add(flux_scope_beam_sparks, beam);
         }
-        if (pvars[13] == 3) {
+        if (pvars->age == 3) {
             flux_scope_shot_state.a = 2;
             flux_scope_shot_state.b = frame_counter;
         }
-        flux_scope_beam_ring_settings[3] = ((0xBF - pvars[13] * 15) << 24) | 0x808080;
-        flux_scope_beam_ring_settings[4] = ((0xBF - pvars[13] * 15) << 24) | 0x8080B4;
+        flux_scope_beam_ring_settings[3] = ((0xBF - pvars->age * 15) << 24) | 0x808080;
+        flux_scope_beam_ring_settings[4] = ((0xBF - pvars->age * 15) << 24) | 0x8080B4;
     }
 }
 /* localdecomp:end func_L01_0037DC70 */

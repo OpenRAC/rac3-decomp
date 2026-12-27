@@ -4,7 +4,5 @@
 
 #undef gui_sprite_class_id
 #define gui_sprite_class_id D_001D9760_g
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

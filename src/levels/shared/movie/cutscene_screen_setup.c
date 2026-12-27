@@ -3,51 +3,16 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/shared_movie_records.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_movie.h"
+#include "structs/movie_types.h"
+#include "structs/cutscene.h"
 
-typedef int s128 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_00423068 */
-typedef struct {
-    vu0_v4 pos;
-    u8 p10[0x10];
-    s128 *buf;
-    f32 f24;
-    f32 f28;
-    s32 f2C;
-    u8 p30[0x10];
-    void *f40[4];
-} CutsceneScreenEffect;
-typedef struct {
-    u8 p0[0x34];
-    s32 f34;
-    u8 p38[0x18];
-    CutsceneScreenEffect *f50;
-    u8 p54[0x1A0 - 0x54];
-    void *list[1];
-} CutsceneScreenSceneView;
-typedef struct {
-    vu0_v4 dir;
-    vu0_v4 pos;
-    vu0_v4 rot;
-    f32 f30;
-    f32 size;
-    s32 lo;
-    s32 hi;
-    s32 idx;
-    s32 f44[4];
-} CutsceneScreenQuad;
-typedef struct {
-    u8 p0[0x10];
-    vu0_v4 pos;
-    u8 p20[4];
-    u8 *f24;
-    u8 p28[4];
-    f32 f2C;
-    u8 p30[0xC0 - 0x30];
-    u8 mtx[0x40];
-} CutsceneScreenMoby;
-extern CutsceneScreenSceneView playing_scene;
+extern CutscenePlayback playing_scene;
 extern u8 cutscene_screen_quad_buffer;
 extern u8 cutscene_screen_local_corners;
 extern u8 cutscene_screen_offset;
@@ -64,17 +29,19 @@ extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
 extern void draw_callback2_add(void *, s32);
 extern void cutscene_screen_noise_draw(void);
-extern CutsceneScreenEffect cutscene_screen_effect;
-void cutscene_screen_picture_save(s128 *a0, s32 a1);
-void cutscene_screen_noise_save(s128 *a0, s32 a1);
+extern CutsceneScreen cutscene_screen_effect;
+
+
+void cutscene_screen_picture_save(vu0_q *a0, s32 a1);
+void cutscene_screen_noise_save(vu0_q *a0, s32 a1);
 void cutscene_screen_picture_draw(void);
 
 /* Sets up this frame's quads for a screen effect in the playing scene while the scene frame is
    inside its time window: transforms the four corners onto a moby and registers the picture and
    static draw callbacks. Also sets or clears the scene's pointer to the effect record and its
    four extra mobys. */
-void cutscene_screen_setup(CutsceneScreenQuad *screen, s32 *picture, s32 noise, s32 show_noise, CutsceneScreenMoby *moby, s32 a5, s32 slot) {
-    s128 basis[3];
+void cutscene_screen_setup(CutsceneScreenQuad *screen, struct Picture *picture, s32 noise, s32 show_noise, struct Moby *moby, s32 a5, s32 slot) {
+    vu0_q basis[3];
     vu0_v4 corner;
     vu0_v4 local;
     s32 keep_view;
@@ -86,14 +53,14 @@ void cutscene_screen_setup(CutsceneScreenQuad *screen, s32 *picture, s32 noise, 
     f32 moby_scale;
 
     keep_view = 1;
-    if ((screen->lo * 5 + 2) / 6 <= playing_scene.f34 && playing_scene.f34 <= (screen->hi * 5 + 2) / 6) {
+    if ((screen->lo * 5 + 2) / 6 <= playing_scene.frame && playing_scene.frame <= (screen->hi * 5 + 2) / 6) {
         scale = -1.0f;
-        if (cutscene_screen_effect.buf == 0) {
-            cutscene_screen_effect.buf = (s128 *)&cutscene_screen_quad_buffer;
+        if (cutscene_screen_effect.corners == 0) {
+            cutscene_screen_effect.corners = &cutscene_screen_quad_buffer;
         }
         mat3_from_euler_vu0(basis, &screen->rot);
         for (i = 0; i < 4; i++) {
-            *(s128 *)&local = 0;
+            *(vu0_q *)&local = 0;
             local.y = screen->size;
             if (i < 2) {
                 local.y = -screen->size;
@@ -103,39 +70,39 @@ void cutscene_screen_setup(CutsceneScreenQuad *screen, s32 *picture, s32 noise, 
             } else {
                 local.z = -1.0f;
             }
-            *(s128 *)&corner = *(s128 *)&local;
-            vec_rotate_by_matrix((s128 *)&cutscene_screen_local_corners + i, &corner, basis);
+            corner = local;
+            vec_rotate_by_matrix((vu0_q *)&cutscene_screen_local_corners + i, &corner, basis);
             if (scale < 0.0f) {
-                *(s128 *)&local = ((s128 *)&cutscene_screen_local_corners)[i];
+                *(vu0_q *)&local = ((vu0_q *)&cutscene_screen_local_corners)[i];
                 vec_set_length(&local, &local, 1.0f);
                 scale = 1.0f / fabs_asm(local.z);
             }
         }
-        cutscene_screen_effect.f28 = 1.0f / screen->size;
-        cutscene_screen_effect.f24 = cutscene_screen_u_scale;
-        *(s128 *)&cutscene_screen_effect.pos = *(s128 *)&screen->pos;
+        cutscene_screen_effect.uv_scale_y = 1.0f / screen->size;
+        cutscene_screen_effect.uv_scale_x = cutscene_screen_u_scale;
+        cutscene_screen_effect.position = screen->pos;
         vec_rotate_by_matrix(&cutscene_screen_offset, screen, basis);
         if (moby == 0) {
-            moby = playing_scene.list[screen->idx];
+            moby = playing_scene.actors[screen->idx];
         }
-        moby_scale = moby->f2C / *(f32 *)(moby->f24 + 0x24);
+        moby_scale = moby->scale / ((CutsceneScreenMobyUnk24 *)moby->pclass)->unk_24;
         first_corner = slot * 4;
         for (j = 0; j < 4; j++) {
-            vec_set_length(&corner, (s128 *)&cutscene_screen_local_corners + j, screen->f30 * scale);
-            vec_rotate_by_matrix(cutscene_screen_effect.buf + (first_corner + j), &corner, moby->mtx);
-            vec_scale(cutscene_screen_effect.buf + (first_corner + j), cutscene_screen_effect.buf + (first_corner + j), moby_scale);
-            vec_add_ba(&cutscene_screen_effect.buf[first_corner + j], &cutscene_screen_effect.buf[first_corner + j], &moby->pos);
-            vec_add_ba(&cutscene_screen_effect.buf[first_corner + j], &cutscene_screen_effect.buf[first_corner + j], &cutscene_screen_offset);
+            vec_set_length(&corner, (vu0_q *)&cutscene_screen_local_corners + j, screen->unk_30 * scale);
+            vec_rotate_by_matrix((vu0_q *)cutscene_screen_effect.corners + (first_corner + j), &corner, moby->matrix);
+            vec_scale((vu0_q *)cutscene_screen_effect.corners + (first_corner + j), (vu0_q *)cutscene_screen_effect.corners + (first_corner + j), moby_scale);
+            vec_add_ba(&((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &moby->position);
+            vec_add_ba(&((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &cutscene_screen_offset);
         }
-        if (picture != 0 && (picture[0] * 5 + 2) / 6 <= playing_scene.f34 && playing_scene.f34 <= (picture[1] * 5 + 2) / 6) {
-            cutscene_screen_picture_save(cutscene_screen_effect.buf + first_corner, (s32)picture);
+        if (picture != 0 && (picture->picture * 5 + 2) / 6 <= playing_scene.frame && playing_scene.frame <= (picture->unk_04 * 5 + 2) / 6) {
+            cutscene_screen_picture_save((vu0_q *)cutscene_screen_effect.corners + first_corner, (s32)picture);
             draw_callback2_add(cutscene_screen_picture_draw, 0);
-            if (picture[5] == 0) {
+            if (picture->unk_14 == 0) {
                 keep_view = 0;
             }
         }
         if (noise != 0 && show_noise != 0) {
-            cutscene_screen_noise_save(cutscene_screen_effect.buf, noise);
+            cutscene_screen_noise_save(cutscene_screen_effect.corners, noise);
             draw_callback2_add(cutscene_screen_noise_draw, 0);
             if (cutscene_screen_noise_full != 0) {
                 keep_view = 0;
@@ -144,18 +111,18 @@ void cutscene_screen_setup(CutsceneScreenQuad *screen, s32 *picture, s32 noise, 
     } else {
         keep_view = 0;
     }
-    if (keep_view != 0 && screen->f44[0] >= 0) {
-        playing_scene.f50 = &cutscene_screen_effect;
+    if (keep_view != 0 && screen->unk_44[0] >= 0) {
+        playing_scene.screen = &cutscene_screen_effect;
         for (c = 0; c < 4; c++) {
-            if (screen->f44[c] >= 0) {
-                playing_scene.f50->f40[c] = playing_scene.list[screen->f44[c]];
+            if (screen->unk_44[c] >= 0) {
+                playing_scene.screen->mobys[c] = playing_scene.actors[screen->unk_44[c]];
             } else {
-                playing_scene.f50->f40[c] = 0;
+                playing_scene.screen->mobys[c] = 0;
             }
         }
-        playing_scene.f50->f2C = a5;
+        playing_scene.screen->panel_count = a5;
     } else {
-        playing_scene.f50 = 0;
+        playing_scene.screen = 0;
     }
 }
 /* localdecomp:end func_L01_00423068 */

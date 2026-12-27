@@ -1,19 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L03_0048B918 (src/levels/03_starship_phoenix/L03_0048B918.c) */
 /* localdecomp:start func_L03_00487CD0 */
-typedef struct {
-    s32 p0;
-    s32 pad4;
-    s32 pad8;
-    u32 *list;
-    u32 type;
-    u8 flag;
-    u8 pad15[3];
-} UnlockListEntry;
-extern UnlockListEntry unlock_list_entries_override_phoenix_us[];
+extern StarshipUnlockStateRow unlock_list_entries_override_phoenix_us[];
 extern s32 popup_seen_bits_us[];
 extern u8 D_00142693 __attribute__((section(".data")));
 extern s32 unlock_override_phoenix_us;
@@ -31,8 +22,8 @@ void phoenix_unlock_list_refresh_override_us(void) {
     u32 id;
     u32 x;
     s32 k;
-    UnlockListEntry *e;
-    while (unlock_list_entries_override_phoenix_us[i].p0 != 0) {
+    StarshipUnlockStateRow *e;
+    while (unlock_list_entries_override_phoenix_us[i].unk_00 != 0) {
         switch (unlock_list_entries_override_phoenix_us[i].type) {
         case 1:
             e = &unlock_list_entries_override_phoenix_us[i];

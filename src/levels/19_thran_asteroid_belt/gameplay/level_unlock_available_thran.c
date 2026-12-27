@@ -4,7 +4,10 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L19_0040F070 */
-typedef struct { int key; int off; } LevelUnlockEntry;
+typedef struct {
+    /* 0x00 */ int key;
+    /* 0x04 */ int off;
+} LevelUnlockEntry;
 extern LevelUnlockEntry level_unlock_table_thran[];
 __asm__(".extern D_L19_002D3F80, 16");
 extern unsigned char level_visited[8];

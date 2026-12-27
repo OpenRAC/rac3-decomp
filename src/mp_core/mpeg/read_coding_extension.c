@@ -21,8 +21,10 @@ typedef struct {
     s32 progressiveFrame;
 } MpegCodingExtension;
 
-/* mpeg_read_coding_extension: Read motion ranges and field order for the decoder. Set IPU
- * precision and coding flags and consume any composite display parameters. */
+/*
+ * Read motion ranges and field order for the decoder. Set IPU precision and coding flags and
+ * consume any composite display parameters.
+ */
 void mpeg_read_coding_extension(MpegCodingExtension *decoder)
 {
     s32 bits;
@@ -66,7 +68,6 @@ void mpeg_read_coding_extension(MpegCodingExtension *decoder)
 
 extern s32 mpeg_report_error();
 extern const u8 D_001B6718[];
-extern s32 mpeg_report_error();
 extern const u8 D_001B6750[];
 
 /* localdecomp:start func_00142058 */

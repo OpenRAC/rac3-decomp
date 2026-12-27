@@ -2,11 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_LIGHT_PIECES_RELEASE_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_LIGHT_PIECES_RELEASE_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef shadow_basis_axis_003D1280
 #define shadow_basis_axis_003D1280 D_001DA6C0_003D1280
-#undef shadow_scaled_direction_003D1280
-#define shadow_scaled_direction_003D1280 D_001DA6D0_003D1280
+#undef shadow_scaled_direction
+#define shadow_scaled_direction D_001DA6D0_003D1280
 
 #endif

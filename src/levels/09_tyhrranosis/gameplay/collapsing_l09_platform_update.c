@@ -3,6 +3,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
+#include "pvars/tyhrranosis.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L09_003E8DF8 */
 #include "vu0.h"
@@ -18,29 +22,30 @@ extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void moby_remove(void *);
 
+
 /* Update for a collapsing platform. After a delay it sets off up to four neighbouring pieces
    (each with 8 frames less delay), shakes for 75 frames, then drops while tilting and is removed
    after 200 frames. A linked moby is carried along. */
-void collapsing_l09_platform_update(u8 *moby) {
-    u8 *pvars;
+void collapsing_l09_platform_update(struct Moby *moby) {
+    struct CollapsingPlatformVars *pvars;
     vu0_v4 offset;
     u8 *carried;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     collapsing_platform_take_damage(moby);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(s16 *)(moby + 0x32) = 200;
-        moby[0x30] = 200;
-        *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
-        *(s32 *)(pvars + 0x70) = 0x7D;
+        moby->draw_dist = 200;
+        moby->update_dist = 200;
+        moby->collision = moby->pclass->collision;
+        pvars->delay = 0x7D;
         moby_set_state((s32)moby, 1, -1);
         break;
     case 2:
         if (moby_state_entered(moby)) {
-            *(s32 *)(pvars + 0x68) = *(s32 *)(pvars + 0x70);
+            pvars->timer = pvars->delay;
         }
-        if (timer_tick(pvars + 0x68)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state((s32)moby, 3, -1);
         }
         break;
@@ -48,71 +53,71 @@ void collapsing_l09_platform_update(u8 *moby) {
         if (moby_state_entered(moby)) {
             s32 i;
             for (i = 0; i < 4; i++) {
-                s32 neighbour_index = *(s32 *)(pvars + 0x40 + i * 4);
+                s32 neighbour_index = ((s32 *)pvars->unk_40)[i];
                 if (neighbour_index != -1) {
-                    collapsing_platform_trigger(moby_array + (neighbour_index << 8), *(s32 *)(pvars + 0x70) - 8);
+                    collapsing_platform_trigger(moby_array + (neighbour_index << 8), pvars->delay - 8);
                 }
             }
-            if (*(s32 *)(pvars + 0x60) != -1) {
-                u8 *e = moby_array + (*(s32 *)(pvars + 0x60) << 8);
-                u8 *e2 = moby_array + (**(s32 **)(e + 0x68) << 8);
-                *(s32 *)(*(u8 **)(e2 + 0x68) + 0xDC) = 8;
+            if (pvars->unk_60 != -1) {
+                struct Moby *e = (struct Moby *)(moby_array + (pvars->unk_60 << 8));
+                struct Moby *e2 = (struct Moby *)(moby_array + (**(s32 **)&e->pvar << 8));
+                *(s32 *)&((struct SoundSlot *)e2->pvar)->owner = 8;
             }
-            *(s32 *)(pvars + 0x68) = 0x4B;
+            pvars->timer = 0x4B;
         }
-        if (timer_tick(pvars + 0x68)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state((s32)moby, 4, -1);
             break;
         }
-        if (*(s16 *)(pvars + 0x66) != 0) {
-            *(vu0_q *)(pvars + 0x50) = *(vu0_q *)(moby + 0x10);
+        if (pvars->unk_66 != 0) {
+            pvars->position = moby->position;
             vec_random_direction_length(&offset, 0.0f, 0.1f);
-            vec_add_ab(moby + 0x10, moby + 0x10, &offset);
-            if (*(s32 *)(pvars + 0x60) != -1) {
-                carried = moby_array + (*(s32 *)(pvars + 0x60) << 8);
+            vec_add_ab(&moby->position, &moby->position, &offset);
+            if (pvars->unk_60 != -1) {
+                carried = moby_array + (pvars->unk_60 << 8);
                 vec_add_ba(carried + 0x10, carried + 0x10, &offset);
             }
-            *(s16 *)(pvars + 0x66) = 0;
+            pvars->unk_66 = 0;
         } else {
-            vec_sub_ab(&offset, pvars + 0x50, moby + 0x10);
-            *(vu0_q *)(moby + 0x10) = *(vu0_q *)(pvars + 0x50);
-            if (*(s32 *)(pvars + 0x60) != -1) {
-                carried = moby_array + (*(s32 *)(pvars + 0x60) << 8);
+            vec_sub_ab(&offset, &pvars->position, &moby->position);
+            moby->position = pvars->position;
+            if (pvars->unk_60 != -1) {
+                carried = moby_array + (pvars->unk_60 << 8);
                 vec_add_ba(carried + 0x10, carried + 0x10, &offset);
             }
-            *(s16 *)(pvars + 0x66) = 1;
+            pvars->unk_66 = 1;
         }
         break;
     case 4:
         if (moby_state_entered(moby)) {
-            vec_sub_ab(&offset, pvars + 0x50, moby + 0x10);
-            *(vu0_q *)(moby + 0x10) = *(vu0_q *)(pvars + 0x50);
-            if (*(s32 *)(pvars + 0x60) != -1) {
-                u8 *o = moby_array + (*(s32 *)(pvars + 0x60) << 8);
+            vec_sub_ab(&offset, &pvars->position, &moby->position);
+            moby->position = pvars->position;
+            if (pvars->unk_60 != -1) {
+                u8 *o = moby_array + (pvars->unk_60 << 8);
                 vec_add_ba(o + 0x10, o + 0x10, &offset);
             }
-            *(s16 *)(pvars + 0x66) = 1;
-            *(f32 *)(pvars + 0x74) = rand_range_signed(0.1f, 0.5f) * 0.017453292f;
-            *(f32 *)(pvars + 0x78) = rand_range_signed(0.1f, 0.5f) * 0.017453292f;
-            *(s32 *)(pvars + 0x68) = 200;
+            pvars->unk_66 = 1;
+            pvars->angle = rand_range_signed(0.1f, 0.5f) * 0.017453292f;
+            pvars->angle2 = rand_range_signed(0.1f, 0.5f) * 0.017453292f;
+            pvars->timer = 200;
         }
         {
             /* The test below sets the vertical speed to this on the first frame, so the piece
                falls at a constant rate. */
             f32 fall_speed = -0.19600002f;
-            *(f32 *)(pvars + 0x6C) = *(f32 *)(pvars + 0x6C) + -0.00392f;
-            if (fall_speed < *(f32 *)(pvars + 0x6C)) {
-                *(f32 *)(pvars + 0x6C) = fall_speed;
+            pvars->fall_speed = pvars->fall_speed + -0.00392f;
+            if (fall_speed < pvars->fall_speed) {
+                pvars->fall_speed = fall_speed;
             }
         }
-        *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) + *(f32 *)(pvars + 0x6C);
-        *(f32 *)(moby + 0xF0) = angle_add(*(f32 *)(moby + 0xF0), *(f32 *)(pvars + 0x74));
-        *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), *(f32 *)(pvars + 0x78));
-        if (*(s32 *)(pvars + 0x60) != -1) {
-            u8 *o = moby_array + (*(s32 *)(pvars + 0x60) << 8);
-            *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + *(f32 *)(pvars + 0x6C);
+        moby->position.z = moby->position.z + pvars->fall_speed;
+        moby->rotation.x = angle_add(moby->rotation.x, pvars->angle);
+        moby->rotation.y = angle_add(moby->rotation.y, pvars->angle2);
+        if (pvars->unk_60 != -1) {
+            u8 *o = moby_array + (pvars->unk_60 << 8);
+            ((CollapsingL09PlatformUpdateData *)o)->unk_18 = ((CollapsingL09PlatformUpdateData *)o)->unk_18 + pvars->fall_speed;
         }
-        if (timer_tick(pvars + 0x68)) {
+        if (timer_tick(&pvars->timer)) {
             moby_remove(moby);
         }
         break;

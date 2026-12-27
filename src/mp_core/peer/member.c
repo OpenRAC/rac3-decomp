@@ -1,5 +1,6 @@
 #include "structs/mp_dme_item.h"
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void peer_attach_member();
@@ -10,7 +11,7 @@ extern void peer_exclude_relay(ChannelOwner *list, s32 id, s32 key);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start peer_attach_member */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 4 diffs: the free-entry test (request->flags == 0) branches to the loop's
  * count test with the slt stolen from it into its delay slot, where retail branches onto the slt
  * and fills the slot with the count copy (move $a0, $v1); for, while, split tests and goto forms
@@ -21,8 +22,7 @@ extern u32 peer_current_channel_id(const u32 *session);
 extern s32 peer_grow_room(PeerRoom *room);
 extern void peer_init_room_slot(PeerState *session, LobbyRequest *request, u32 flags, u32 id);
 
-/* peer_attach_member: Link node to room. In the current growable room also activate a slot for
- * each remote member. */
+/* Link node to room. In the current growable room also activate a slot for each remote member. */
 void peer_attach_member(PeerRoom *room, LobbyNode *node) {
     extern void peer_append_member(ChannelChain *list, LobbyNode *item);
     u32 localId = 0xFFFF;
@@ -33,22 +33,22 @@ void peer_attach_member(PeerRoom *room, LobbyNode *node) {
     if (room == 0) {
         return;
     }
-    peer_get_local_id((u32 *)room->transport, &localId);
+    peer_get_local_id(room->transport, &localId);
     peer_append_member(&room->chain, node);
     if (room->id <= 0) {
         return;
     }
-    if (node->payload.params.id == localId) {
+    if (node->payload.params.member_id == localId) {
         return;
     }
-    if (room->id != peer_current_channel_id((u32 *)room->transport)) {
+    if (room->id != peer_current_channel_id(room->transport)) {
         return;
     }
     if (room->enabled != 0) {
         return;
     }
     slotIndex = 0;
-    id = node->payload.params.id;
+    id = node->payload.params.member_id;
     request = room->entries;
     while (slotIndex < room->count) {
         if (request->id == id || request->flags == 0) {
@@ -165,17 +165,18 @@ __asm__(
 
 extern u32 peer_current_channel_id(const u32 *);
 extern LobbyRequest *peer_find_room_slot(PeerRoom *, s32);
-extern void peer_clear_room_slot(u32 *);
+extern void peer_clear_room_slot(struct PeerRecord *);
 extern void peer_clear_relay_routes(PeerRoom *);
 extern s32 peer_request_room_offers(PeerRoom *);
 extern void peer_forget_relay(ChannelOwner *, u32);
 extern void peer_remove_link(ChannelChain *, s32);
 
 /* localdecomp:start peer_detach_member */
-/* peer_detach_member: Remove memberId from room. When a fixed slot opens, refresh offers and
- * remove duplicate routes. */
+/*
+ * Remove memberId from room. When a fixed slot opens, refresh offers and remove duplicate routes.
+ */
 void peer_detach_member(PeerRoom *room, s32 memberId) {
-    void *entry;
+    struct PeerRecord *entry;
 
     if (room == 0) {
         return;
@@ -199,18 +200,15 @@ void peer_detach_member(PeerRoom *room, s32 memberId) {
 extern s32 peer_chain_count(void *);
 
 /* localdecomp:start peer_room_member_count */
-/* peer_room_member_count: Return the number of members linked to room. */
+/* Return the number of members linked to room. */
 s32 peer_room_member_count(u8 *room) {
     return peer_chain_count(room + 0x50);
 }
 /* localdecomp:end peer_room_member_count */
 
 /* localdecomp:start peer_activate_room_links */
-extern s32 peer_get_local_id(const u32 *session, u32 *out);
-extern s32 peer_grow_room(PeerRoom *room);
-extern void peer_init_room_slot(PeerState *session, LobbyRequest *request, u32 flags, u32 id);
 
-/* peer_activate_room_links: Populate the active slots of a growable room from its remote members. */
+/* Populate the active slots of a growable room from its remote members. */
 void peer_activate_room_links(PeerRoom *room) {
     u32 localId = 0xFFFF;
     s32 slotIndex = 0;
@@ -229,7 +227,7 @@ void peer_activate_room_links(PeerRoom *room) {
     request = room->entries;
     first = link;
     while (link != 0) {
-        id = link->info->payload.params.id;
+        id = link->info->payload.params.member_id;
         if (id != localId) {
             if (slotIndex >= room->count) {
                 peer_grow_room(room);
@@ -248,7 +246,7 @@ void peer_activate_room_links(PeerRoom *room) {
 /* localdecomp:end peer_activate_room_links */
 
 /* localdecomp:start peer_forget_relay */
-/* peer_forget_relay: Remove id from all four relay exclusions of each member in owner. */
+/* Remove id from all four relay exclusions of each member in owner. */
 void peer_forget_relay(ChannelOwner *owner, u32 id) {
     ChannelLink *link = owner->chain.head;
     ChannelLink *first = link;
@@ -279,8 +277,10 @@ extern void peer_build_header(void *, u8 *, s32, s32);
 extern s32 peer_send_packet(PeerState *, u32, const void *, const void *, u32);
 
 /* localdecomp:start peer_exclude_relay */
-/* peer_exclude_relay: Record id once in the four relay exclusions for source in room. This
- * prevents repeated forwarding. */
+/*
+ * Record id once in the four relay exclusions for source in room. This prevents repeated
+ * forwarding.
+ */
 void peer_exclude_relay(ChannelOwner *room, s32 id, s32 source) {
     ChannelLink *entry = room->chain.head;
     ChannelLink *head = entry;
@@ -288,7 +288,7 @@ void peer_exclude_relay(ChannelOwner *room, s32 id, s32 source) {
     s32 firstFree;
 
     while (entry) {
-        if (entry->info->payload.params.id == source)
+        if (entry->info->payload.params.member_id == source)
             break;
         entry = entry->next;
         if (entry == head)
@@ -311,8 +311,10 @@ void peer_exclude_relay(ChannelOwner *room, s32 id, s32 source) {
 /* localdecomp:end peer_exclude_relay */
 
 /* localdecomp:start peer_clear_relay_routes */
-/* peer_clear_relay_routes: Ask active members of session to forget this sender as a relay.
- * Message 18 uses -1 for all sources. */
+/*
+ * Ask active members of session to forget this sender as a relay. Message 18 uses -1 for all
+ * sources.
+ */
 void peer_clear_relay_routes(PeerRoom *session) {
     u8 header[16];
     RelayNotice payload;
@@ -334,7 +336,7 @@ void peer_clear_relay_routes(PeerRoom *session) {
             continue;
         if (session->entries[slotIndex].flags != 2)
             continue;
-        peer_send_packet(session->transport, peer->payload.params.id, header, &payload, sizeof(RelayNotice));
+        peer_send_packet(session->transport, peer->payload.params.member_id, header, &payload, sizeof(RelayNotice));
     }
 }
 /* localdecomp:end peer_clear_relay_routes */

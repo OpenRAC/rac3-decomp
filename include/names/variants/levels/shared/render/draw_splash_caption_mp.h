@@ -2,8 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_RENDER_DRAW_SPLASH_CAPTION_MP_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_RENDER_DRAW_SPLASH_CAPTION_MP_H
 
-#undef mp_staging_match_roster
-#define mp_staging_match_roster D_001D5F30_sda
+#undef mp_staging_match_settings
+#define mp_staging_match_settings D_001D5F30_sda
 #undef screen_width_l39_00678A50
 #define screen_width_l39_00678A50 D_L39_00240300_00678A50
 #undef screen_height_l39_00678A50
@@ -12,6 +12,8 @@
 #define mp_match_settings_ptr_006787B0 D_L39_00241640_006787B0
 #undef texture_tex0_get_00678A50
 #define texture_tex0_get_00678A50 func_L39_00589890_00678A50
+#undef fx_screen_rect
+#define fx_screen_rect func_L39_0058B2C8
 #undef draw_textured_rect_mp_00678A50
 #define draw_textured_rect_mp_00678A50 func_L39_0058B9F8_00678A50
 

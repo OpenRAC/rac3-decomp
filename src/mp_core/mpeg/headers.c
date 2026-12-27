@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_mpeg_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 void mpeg_byte_align(void *s);
@@ -9,8 +10,13 @@ extern void mpeg_read_extensions();
 
 /* localdecomp:start mpeg_read_extensions */
 /* libmpeg: walk the extension and user data start codes (0x1B5 / 0x1B2); 2.9-ee-991111 */
-typedef struct { u8 pad[0x878]; s32 aborted; } MpegExtensionState;
-typedef struct { void (*handlers[11])(MpegExtensionState *); } MpegExtensionTable;
+typedef struct {
+    /* 0x000 */ u8 pad[0x878];
+    /* 0x878 */ s32 aborted;
+} MpegExtensionState;
+typedef struct {
+    /* 0x00 */ void (*handlers[11])(MpegExtensionState *);
+} MpegExtensionTable;
 
 extern void mpeg_byte_align_00142078(MpegExtensionState *);
 extern void mpeg_skip_start_code_00142078(MpegExtensionState *);
@@ -19,8 +25,7 @@ extern s32 mpeg_peek_bits_00142078(MpegExtensionState *, s32);
 extern u32 mpeg_read_bits_00142078(MpegExtensionState *, s32);
 extern u8 mpeg_extension_handlers[];
 
-/* next_1349F8: Byte-align the decoder, then search for the 24-bit start code prefix or an
- * abort. */
+/* Byte-align the decoder, then search for the 24-bit start code prefix or an abort. */
 static __inline__ void next_1349F8(MpegExtensionState *decoder) {
     mpeg_byte_align_00142078(decoder);
     while (mpeg_peek_bits_00142078(decoder, 0x18) != 1) {
@@ -31,8 +36,10 @@ static __inline__ void next_1349F8(MpegExtensionState *decoder) {
     }
 }
 
-/* mpeg_read_extensions: Walk the decoder's extension and user data sections. Dispatch
- * extensions by ID and leave the next header in lookahead. */
+/*
+ * Walk the decoder's extension and user data sections. Dispatch extensions by ID and leave the
+ * next header in lookahead.
+ */
 void mpeg_read_extensions(MpegExtensionState *decoder) {
     MpegExtensionTable table = *(MpegExtensionTable *)mpeg_extension_handlers;
     s32 startCode;
@@ -56,16 +63,10 @@ void mpeg_read_extensions(MpegExtensionState *decoder) {
 /* localdecomp:end mpeg_read_extensions */
 
 /* localdecomp:start mpeg_sync_header */
-typedef struct {
-    u8 pad0[0x82C];
-    int commandClass;
-    u8 pad830[0x868 - 0x830];
-    int handle;
-    u8 pad86C[0x878 - 0x86C];
-    int aborted;
-} MpegWait;
-/* mpeg_sync_header: Service the decoder while the IPU is busy and its error bit is clear so the
- * header parser can issue another command. */
+/*
+ * Service the decoder while the IPU is busy and its error bit is clear so the header parser can
+ * issue another command.
+ */
 void mpeg_sync_header(MpegWait *decoder) {
     if ((*(volatile u32 *)0x10002010 & 0x80004000) == 0x80000000) {
         ipu_wait_idle(decoder);
@@ -74,22 +75,9 @@ void mpeg_sync_header(MpegWait *decoder) {
 /* localdecomp:end mpeg_sync_header */
 
 /* localdecomp:start mpeg_skip_header_bits */
-typedef struct {
-    u8 pad0[0x12C];
-    s32 codeError;
-    u8 pad130[0x828 - 0x130];
-    s32 needBits;
-    s32 pendingCommand;
-    u8 pad830[0x848 - 0x830];
-    s32 lookahead;
-    s32 validBits;
-    u8 pad850[0x858 - 0x850];
-    s32 mpeg2;
-} MpegBitReader;
-/* mpeg_skip_header_bits: Skip bits in the decoder's header stream and refill lookahead with
- * FDEC. */
+/* Skip bits in the decoder's header stream and refill lookahead with FDEC. */
 void mpeg_skip_header_bits(MpegBitReader *decoder, s32 bits) {
-    mpeg_skip_bits((u8 *)decoder, bits);
+    mpeg_skip_bits(decoder, bits);
 }
 /* localdecomp:end mpeg_skip_header_bits */
 
@@ -114,7 +102,6 @@ typedef struct {
 } MpegTimestampEvent;
 
 extern void mpeg_byte_align_00142288();
-extern void mpeg_skip_header_bits();
 extern s32 mpeg_peek_bits_00142288();
 extern u32 mpeg_read_bits();
 extern void mpeg_read_sequence_header();
@@ -122,9 +109,10 @@ extern void mpeg_read_group_header();
 extern void mpeg_read_picture_header();
 extern s32 mpeg_dispatch_callback(s32, s32 *);
 
-/* mpeg_next_picture_header: Parse sequence and group headers until a picture starts. Fetch its
- * timestamps from decoder callback 5. Return the picture type, zero at sequence end or -1 on
- * abort. */
+/*
+ * Parse sequence and group headers until a picture starts. Fetch its timestamps from decoder
+ * callback 5. Return the picture type, zero at sequence end or -1 on abort.
+ */
 s32 mpeg_next_picture_header(MpegHeaderState *decoder)
 {
     MpegTimestampEvent event;
@@ -161,27 +149,15 @@ s32 mpeg_next_picture_header(MpegHeaderState *decoder)
 /* localdecomp:end mpeg_next_picture_header */
 
 /* localdecomp:start mpeg_skip_start_code */
-extern void mpeg_skip_header_bits();
-/* mpeg_skip_start_code: Consume all 32 bits of the start code already identified in decoder
- * lookahead. */
+/* Consume all 32 bits of the start code already identified in decoder lookahead. */
 void mpeg_skip_start_code(void *decoder) {
     mpeg_skip_header_bits(decoder, 0x20);
 }
 /* localdecomp:end mpeg_skip_start_code */
 
 /* localdecomp:start mpeg_byte_align */
-extern void mpeg_skip_header_bits();
-typedef struct {
-    u8 pad0[0x828];
-    s32 needBits;
-    u32 commandClass;
-    u8 pad830[0x850 - 0x830];
-    u32 loadIntra;
-    u32 loadNonIntra;
-} MpegQuantizers;
-extern void mpeg_sync_header_001423E8(MpegQuantizers *);
-/* mpeg_byte_align: Skip the remaining bits of the current decoder byte using the low three bits
- * of IPU_BP. */
+extern void mpeg_sync_header_001423E8(ReadGroupHeaderMpegQuantizers *);
+/* Skip the remaining bits of the current decoder byte using the low three bits of IPU_BP. */
 void mpeg_byte_align(void *decoder) {
     s32 paddingBits;
     mpeg_sync_header_001423E8(decoder);
@@ -194,7 +170,6 @@ void mpeg_byte_align(void *decoder) {
 /* localdecomp:end mpeg_byte_align */
 
 /* localdecomp:start mpeg_read_display_extension */
-extern u32 mpeg_read_bits();
 
 typedef struct {
     u8 pad[0x154];
@@ -203,8 +178,9 @@ typedef struct {
     s32 displayHeight;
 } MpegDisplayExtension;
 
-/* mpeg_read_display_extension: Record optional color matrix coefficients and the two 14-bit
- * display dimensions in the decoder. */
+/*
+ * Record optional color matrix coefficients and the two 14-bit display dimensions in the decoder.
+ */
 void mpeg_read_display_extension(MpegDisplayExtension *decoder) {
     mpeg_read_bits(decoder, 3);
     if (mpeg_read_bits(decoder, 1)) {
@@ -219,7 +195,6 @@ void mpeg_read_display_extension(MpegDisplayExtension *decoder) {
 /* localdecomp:end mpeg_read_display_extension */
 
 /* localdecomp:start mpeg_read_copyright_extension */
-extern u32 mpeg_read_bits();
 /* mpeg_read_copyright_extension: Consume the decoder's copyright fields and marker bits. Return
  * the final 22 bits of the copyright number. */
 u32 mpeg_read_copyright_extension(void *decoder) {
@@ -250,10 +225,11 @@ typedef struct {
     s32 vertical[3];
 } MpegDisplayOffsets;
 
-extern u32 mpeg_read_bits();
 
-/* mpeg_read_picture_offsets: Read one display offset pair per displayed field or frame. Decoder
- * repeat and field order flags select one to three pairs. */
+/*
+ * Read one display offset pair per displayed field or frame. Decoder repeat and field order flags
+ * select one to three pairs.
+ */
 void mpeg_read_picture_offsets(MpegDisplayOffsets *decoder)
 {
     s32 count;

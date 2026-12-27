@@ -1,12 +1,11 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003A0528 */
-typedef struct QwackEggVec4 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) QwackEggVec4;
 
 extern void gravity_up(void *, void *);
 extern void vec_set_length(void *, void *, f32);
@@ -21,22 +20,22 @@ extern u8 *duck_egg_spawn(void *, void *, s32, s32, s32);
 /* Lays one egg from a Qwack-O-Ray V4 duck: spawns it just above the duck along the level's up,
    thrown in a random backward direction, and sets the delay of 60 to 120 frames (at 60 per
    second) before the next. */
-void qwack_duck_v4_egg_lay(u8 *duck) {
-    QwackEggVec4 v;
-    QwackEggVec4 c;
-    QwackEggVec4 up;
-    QwackEggVec4 b;
-    QwackEggVec4 velocity;
-    QwackEggVec4 position;
-    u8 *pvars;
-    u8 *egg;
+void qwack_duck_v4_egg_lay(struct Moby *duck) {
+    vu0_v4 v;
+    vu0_v4 c;
+    vu0_v4 up;
+    vu0_v4 b;
+    vu0_v4 velocity;
+    vu0_v4 position;
+    struct QwackDuckV4Vars *pvars;
+    struct Moby *egg;
     f32 z;
     f32 yaw;
     f32 pitch;
     f32 spd;
 
-    pvars = *(u8 **)(duck + 0x68);
-    gravity_up(duck + 0x10, &up);
+    pvars = duck->pvar;
+    gravity_up(&duck->position, &up);
     z = 0.0f;
     b.x = up.z;
     b.y = up.z;
@@ -47,19 +46,19 @@ void qwack_duck_v4_egg_lay(u8 *duck) {
     c.w = z;
     v.w = z;
     spd = rand_range(160.0f, 200.0f);
-    yaw = angle_add(*(f32 *)(duck + 0xF8), spd * 0.017453292f);
+    yaw = angle_add(duck->rotation.z, spd * 0.017453292f);
     pitch = rand_range(0.17453292f, 0.87266463f);
     spd = rand_range(2.0f, 5.0f);
     dir_from_angles(&velocity, spd * 0.020000001f, yaw, pitch);
     velocity.w = z;
     vec_rotate_by_matrix(&velocity, &velocity, &v);
-    *(s32 *)(pvars + 0xA0) = (rand_int(0x3C, 0x78) * 5 + 2) / 6;
-    gravity_up(duck + 0x10, &position);
+    pvars->timer_A0 = (rand_int(0x3C, 0x78) * 5 + 2) / 6;
+    gravity_up(&duck->position, &position);
     vec_set_length(&position, &position, 0.2f);
-    vec_add_ba(&position, duck + 0x10, &position);
+    vec_add_ba(&position, &duck->position, &position);
     egg = duck_egg_spawn(&position, &velocity, 0, 0, 0);
     if (egg != 0) {
-        *(s32 *)(egg + 0xB8) = *(s32 *)(duck + 0xB8);
+        egg->parent = duck->parent;
     }
 }
 /* localdecomp:end func_L01_003A0528 */

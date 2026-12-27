@@ -4,9 +4,19 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006196C0 */
-/* from rac3's func_003EEE20 (src/frontbin/3EE160.c) */
-typedef struct { u8 b[16]; } FrameWidgetBoundsRect;
-typedef struct { u8 pad[0x10]; f32 x, y, width, height, shadow_x, shadow_y; } FrameWidgetBoundsInput;
+/* from rac3's `frame_widget_get_bounds` (src/frontbin/3EE160.c) */
+typedef struct {
+    /* 0x00 */ u8 b[16];
+} FrameWidgetBoundsRect;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ f32 x;
+    /* 0x14 */ f32 y;
+    /* 0x18 */ f32 width;
+    /* 0x1C */ f32 height;
+    /* 0x20 */ f32 shadow_x;
+    /* 0x24 */ f32 shadow_y;
+} FrameWidgetBoundsInput;
 extern void gui_element_get_alignment_front(void *, s32 *, s32 *);
 extern s32 gui_element_test_flags(void *, s32);
 extern void mp_memset(void *, s32, s32);

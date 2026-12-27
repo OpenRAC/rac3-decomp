@@ -28,10 +28,13 @@
 #define phoenix_attack_group_remove func_L06_0032D990
 #define phoenix_attack_armor_skill_point func_L06_0032DAA8
 #define phoenix_attack_position_voice_update func_L06_0032DAD8
-#define laser_l06_beam_trace func_L06_00346710
+#define laser_l06_beam_trace_us func_L06_00346710
 #define vendor_offers_item_l06_us func_L06_003FC198
 #define unlock_menu_refresh_entries_phoenix_attack_us func_L06_0047B730
 #define popup_unlock_list_refresh_any_phoenix_attack_us func_L06_0047C860
 #define popup_unlock_list_refresh_forced_phoenix_attack_us func_L06_0047D968
+#define megabot_fire_gun_us func_U_L06_00351718
+#define megabot_thruster_wash_us func_U_L06_00351DA0
+#define megabot_mortar_shell_update_us func_U_L06_003582D8
 
 #endif

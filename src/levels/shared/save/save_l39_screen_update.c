@@ -3,6 +3,7 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/save/save_l39_screen_update.h"
+#include "structs/globals_save.h"
 
 ASM_FUNC("asm/levels", func_L39_005A5000);
 
@@ -11,17 +12,7 @@ __asm__(".extern D_L39_0024BE78, 16");
 __asm__(".extern D_L39_0024BE74, 16");
 __asm__(".extern D_L39_002403FC, 16");
 __asm__(".extern D_L39_002403F8, 16");
-typedef struct {
-    char pad00[8];
-    int card_type;
-    char pad0c[4];
-    int info_result;
-    char pad14[0x10];
-    int load_errors;
-    char pad28[0x144];
-    int error_code;
-} SaveScreenCardState;
-extern SaveScreenCardState mp_memcard_block;
+extern struct MpMemcardBlock mp_memcard_block;
 extern char save_card_trouble_mp;
 extern int save_state_frame_count_mp;
 extern int card_dialog_flags_mp;
@@ -34,7 +25,7 @@ extern void (*save_state_handlers_mp[])(void);
    in that state. */
 void save_l39_screen_update(void) {
     int previous_state;
-    if (mp_memcard_block.error_code != 0 || (mp_memcard_block.card_type == 2 && mp_memcard_block.info_result != 0) || mp_memcard_block.load_errors > 0)
+    if (mp_memcard_block.error != 0 || (mp_memcard_block.type == 2 && mp_memcard_block.result != 0) || mp_memcard_block.load_errors > 0)
         save_card_trouble_mp = 1;
     previous_state = card_dialog_state_mp_sda;
     if (card_dialog_flags_mp & 0x80) {

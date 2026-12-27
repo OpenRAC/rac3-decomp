@@ -1,11 +1,8 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
 
-typedef struct {
-    f32 value;
-    s32 pad;
-} BeamPieceCorner;
 
 /* declared by functions of L01_0040A8B8.c, which this file was cut from */
 extern void vec_scale(f32 *, f32 *, f32);
@@ -13,11 +10,10 @@ extern void vec_scale(f32 *, f32 *, f32);
 /* localdecomp:start func_L01_0040BE10 */
 #include "vu0.h"
 
-extern void vec_scale(f32 *, f32 *, f32);
 
 /* If any of to's x, y or z is not positive, pulls it back along the line from from to just short
    of where the first of them reaches zero. */
-void segment_clip_positive(f32 *from, f32 *to) {
+void segment_clip_positive(struct LaserBeam *from, f32 *to) {
     s32 i;
     f32 fraction;
     f32 t;

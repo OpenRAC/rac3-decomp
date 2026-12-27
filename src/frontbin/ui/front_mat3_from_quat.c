@@ -6,7 +6,7 @@ extern void front_mat3_from_quat(void *, void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D810 */
-/* from boot_elf's twin func_0038DBF0, with the pointers as operands */
+/* from boot_elf's twin `front_mat3_from_quat`, with the pointers as operands */
 void front_mat3_from_quat(void *in, void *out) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0(%0)\n"

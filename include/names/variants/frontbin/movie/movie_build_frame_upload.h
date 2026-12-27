@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_MOVIE_BUILD_FRAME_UPLOAD_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_MOVIE_BUILD_FRAME_UPLOAD_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef movie_upload_packets
 #define movie_upload_packets D_001DA0C0_003B0BB8
 #undef frame_dma_chain_build

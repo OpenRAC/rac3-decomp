@@ -1,17 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L05_004961F0 (src/levels/05_daxx/L05_004961F0.c) */
 /* localdecomp:start func_L05_004922D0 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 extern UnlockListEntry daxx_unlock_list[];
 __asm__(".extern D_L05_002EEE58, 16");
 extern unsigned popup_seen_bits_us[];
@@ -28,7 +20,7 @@ void daxx_unlock_list_refresh(void) {
     int j;
     int n;
     i = 0;
-    while (daxx_unlock_list[i].a0) {
+    while (daxx_unlock_list[i].unk_00) {
         switch (daxx_unlock_list[i].kind) {
         case 0:
             daxx_unlock_list[i].flag = (popup_seen_bits_us[daxx_unlock_list[i].c >> 2] & (1 << (daxx_unlock_list[i].c & 0x1F))) || challenge_mode_active();

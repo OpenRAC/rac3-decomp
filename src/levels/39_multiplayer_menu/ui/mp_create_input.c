@@ -4,6 +4,8 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_create_input.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_0069A630 */
 typedef struct CreateWidget CreateWidget;
@@ -43,12 +45,12 @@ typedef struct {
     s32 savedMode;
     s32 noVehicles;
     s32 teams;
-    s32 option22;
+    s32 playerNames;
     s32 style;
-    s32 option25;
-    s32 option28;
-    s32 option27;
-    s32 names;
+    s32 baseDefenses;
+    s32 unlimitedAmmo;
+    s32 spawnWithWeapons;
+    s32 chargeBoots;
     s32 weapons;
     u8 pad2D8[0x4];
     s32 timeLimit;
@@ -59,22 +61,12 @@ typedef struct {
     u8 gameName[0x80];
     u8 settings[1];
 } CreateScreen;
-typedef struct {
-    u8 pad0[0xE0];
-    s32 city;
-    u8 padE4[0x1A0];
-    s32 nextScreen;
-} CreateMenuStack;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 *channels;
-} CreateChannelsData;
 
-extern CreateMenuStack *mp_menu_manager_l39;
+extern struct MpMenuManager *mp_menu_manager_l39;
 __asm__(".extern D_00247914, 16");
 extern u8 D_00248138[];
-extern CreateMenuStack *mp_menu_manager;
-extern CreateChannelsData *mp_lobby_context;
+extern struct MpMenuManager *mp_menu_manager;
+extern struct MpLobbyContext *mp_lobby_context;
 
 s32 mp_menu_input(CreateScreen *, s32);
 void fast_mem_zero(u8 *, s32);
@@ -84,18 +76,20 @@ void mp_create_update_mode(CreateScreen *);
 s32 mp_active_player_count(void);
 s32 level_sound_play_now(s32, s32, s32);
 void mp_city_set_channel(s32, s32);
-void mp_menu_run_popup_40(CreateMenuStack *, s32 *);
+void mp_menu_run_popup_40(struct MpMenuManager *, s32 *);
 s32 mp_game_settings_get(u8 *, s32);
-s32 mp_menu_run_game_options(CreateMenuStack *, u8 *, s32, s32, s32, s32 *, s32 *, s32 *,
+s32 mp_menu_run_game_options(struct MpMenuManager *, u8 *, s32, s32, s32, s32 *, s32 *, s32 *,
                        s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 u8 *text_get(s32);
-s32 mp_menu_text_input(CreateMenuStack *, u8 *, u8 *, s32, s32, s32, s32);
+s32 mp_menu_text_input(struct MpMenuManager *, u8 *, u8 *, s32, s32, s32, s32);
 void mp_menu_select_item(CreateScreen *, s32, s32);
 s32 mp_create_submit(CreateScreen *);
 void mp_menu_highlight_move(CreateScreen *, s32, s32, s32, f32, f32);
 
-/* mp_create_input: (screen, event) Keep reservations and local players within capacity. Open
- * the option dialogs or create the game on Start. Return 1 for a handled event, 0 otherwise. */
+/*
+ * Keep reservations and local players within capacity. Open the option dialogs or create the game
+ * on Start. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_create_input(CreateScreen *screen, s32 event) {
     s32 handled;
 
@@ -249,11 +243,11 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
     if (event == 5) {
         level_sound_play_now(0x17, 0, 0);
         if (screen->source == 0) {
-            mp_menu_manager_l39->nextScreen = 0x19;
+            mp_menu_manager_l39->goto_id = 0x19;
             return 1;
         }
-        mp_city_set_channel(mp_menu_manager_l39->city, *mp_lobby_context->channels);
-        mp_menu_manager_l39->nextScreen = 0x1F;
+        mp_city_set_channel((s32)mp_menu_manager_l39->screens[31], *(s32 *)mp_lobby_context->channels);
+        mp_menu_manager_l39->goto_id = 0x1F;
         return 1;
     }
     if (event == 7) {
@@ -264,7 +258,7 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
         }
         if (screen->focus == 11) {
             s32 ruleSet;
-            CreateMenuStack *manager;
+            struct MpMenuManager *manager;
             s32 mapIndex;
             level_sound_play_now(4, 0, 0);
             ruleSet = 0;
@@ -280,14 +274,14 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
             manager = mp_menu_manager;
             mapIndex = screen->items[1]->methods->getSelection(screen->items[1]);
             mp_menu_run_game_options(manager, D_00248138, ruleSet, mapIndex, screen->mode, &screen->noVehicles,
-                              &screen->nodes, &screen->killLimit, &screen->teams, &screen->option22, &screen->style,
-                              &screen->captureLimit, &screen->option25, &screen->option28, &screen->option27, &screen->names);
+                              &screen->nodes, &screen->killLimit, &screen->teams, &screen->playerNames, &screen->style,
+                              &screen->captureLimit, &screen->baseDefenses, &screen->unlimitedAmmo, &screen->spawnWithWeapons, &screen->chargeBoots);
             screen->teams = (screen->source == 3) ? 1 : screen->teams;
             return 1;
         }
         if (screen->focus == 9) {
             u8 password[0x20];
-            CreateMenuStack *manager;
+            struct MpMenuManager *manager;
             u8 *prompt;
             level_sound_play_now(4, 0, 0);
             mp_strncpy(password, (u8 *)screen->items[9] + 0x14, 0x11);
@@ -307,7 +301,7 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
     } else if (event == 6) {
         level_sound_play_now(4, 0, 0);
         if (mp_create_submit(screen)) {
-            mp_menu_manager->nextScreen = 0x21;
+            mp_menu_manager->goto_id = 0x21;
             return 1;
         }
     }

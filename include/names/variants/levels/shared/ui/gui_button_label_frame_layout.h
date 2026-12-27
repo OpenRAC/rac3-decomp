@@ -4,6 +4,8 @@
 
 #undef gui_l01_element_set_alignment
 #define gui_l01_element_set_alignment func_L01_00516C78_005EB698
+#undef gui_element_set_flags_l01
+#define gui_element_set_flags_l01 func_L01_00517448_005EB698
 #undef hero_local_get
 #define hero_local_get func_L39_0061BF38_005EBAF0
 

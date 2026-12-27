@@ -5,7 +5,10 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L34_003F3E38 */
-typedef struct { int key; int off; } LevelGatedEntryVidcomic3;
+typedef struct {
+    /* 0x00 */ int key;
+    /* 0x04 */ int off;
+} LevelGatedEntryVidcomic3;
 extern int challenge_mode_active(int, int);
 extern LevelGatedEntryVidcomic3 level_gated_entries_vidcomic_3[];
 extern unsigned char tyhrranosis_boss_defeated_flag[];

@@ -1,99 +1,62 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
 
-/* NTSC-U counterpart of func_L39_006D45B8 (src/levels/39_multiplayer_menu/L39_006CCE90.c) */
 extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
-extern void *mp_lobby_context_us;
-void *func_001206F4(void *, void *);
-long func_0012DCB0(void);
-long func_00130760(long, long);
-void func_001962D8(s32);
-s32 func_001962E8(void);
-extern void *mp_lobby_context_us;
-extern void *func_001206F4(void *, void *);
-void func_001962D8(s32);
-s32 func_001962E8(void);
-extern void *func_001206F4(void *, void *);
-extern void *func_001206F4(void *, void *);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern void *mp_lobby_context_us;
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void *func_001206F4(void *, void *);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *func_001206F4(void *, void *);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
+extern long timer_ticks_us(void);
+extern long divide_u64_us(long, long);
+extern void net_set_request_status_us(s32);
+extern s32 net_get_request_status_us(void);
+void *mp_strcpy_us(void *, void *);
+long timer_ticks_us(void);
+long divide_u64_us(long, long);
+void net_set_request_status_us(s32);
+s32 net_get_request_status_us(void);
+extern void *mp_strcpy_us(void *, void *);
+void net_set_request_status_us(s32);
+s32 net_get_request_status_us(void);
 extern u16 mp_game_message_id_us[];
-extern void *func_001206F4(void *, void *);
-s32 func_0019B708(void);
-extern void *mp_lobby_context_us;
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void *mp_lobby_context_us;
+s32 net_get_world_id_us(void);
 
 /* localdecomp:start func_L39_006D1E30 */
 typedef struct RequestPlayersState {
     u8 pad0[0x12];
-    u8 f12;
+    u8 unk_12;
     u8 pad13[5];
-    s32 f18;
+    s32 unk_18;
 } RequestPlayersState;
 typedef struct S_6D45B8_G {
     u8 pad0[0x10];
-    s32 f10;
-    s32 f14;
+    s32 unk_10;
+    s32 unk_14;
     u8 pad18[0x38];
-    s32 f50;
+    s32 unk_50;
 } S_6D45B8_G;
-extern u16 mp_game_message_id_us[];
 extern u8 mp_game_request_players_callback_us[];
 __asm__(".extern D_L39_0024D860, 16");
-extern void *mp_lobby_context_us;
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_0019B708(void);
-extern s32 func_0017EAA8(u16 *, u8 *, s32);
-extern void func_001962D8(s32);
-extern s32 func_001962E8(void);
+extern s32 net_get_world_id_us(void);
+extern s32 medius_send_game_player_list_us(u16 *, u8 *, s32);
 
-/* Starts an asynchronous file request with the file name and a value from func_0019B708, and
- * returns 1, or 0 with error code 0x2F recorded when func_001962E8 reports an error. */
-s32 mp_game_request_players_us(u8 *arg0) {
-    RequestPlayersState *p = (RequestPlayersState *)arg0;
-    S_6D45B8_G *g = (S_6D45B8_G *)mp_lobby_context_us;
+/* Starts an asynchronous file request with the file name and a value from `net_get_world_id_us`, and
+ * returns 1, or 0 with error code 0x2F recorded when `net_get_request_status_us` reports an error. */
+s32 mp_game_request_players_us(struct MpGameRecord *game) {
+    RequestPlayersState *p = (RequestPlayersState *)game;
+    S_6D45B8_G *g = mp_lobby_context_us;
     s32 r = 1;
     struct { u16 x[1]; u8 pad2[0x13]; u8 buf[0x13]; s32 v; } l;
 
-    *(s32 *)(arg0 + 0xD20) = 0;
+    game->unk_D20 = 0;
     l.x[0] = mp_game_message_id_us[0];
-    func_001206F4(l.buf, (void *)g->f50);
-    l.v = func_0019B708();
-    p->f12 = 1;
-    p->f18 = (s32) func_00130760(func_0012DCB0(), 0x24000);
-    func_001962D8(func_0017EAA8(l.x, mp_game_request_players_callback_us, 0));
-    if (func_001962E8() != 0) {
-        g->f10 = 0x2F;
-        if (g->f14 == 0) {
-            g->f14 = 0x2F;
+    mp_strcpy_us(l.buf, (void *)g->unk_50);
+    l.v = net_get_world_id_us();
+    p->unk_12 = 1;
+    p->unk_18 = divide_u64_us(timer_ticks_us(), 0x24000);
+    net_set_request_status_us(medius_send_game_player_list_us(l.x, mp_game_request_players_callback_us, 0));
+    if (net_get_request_status_us() != 0) {
+        g->unk_10 = 0x2F;
+        if (g->unk_14 == 0) {
+            g->unk_14 = 0x2F;
         }
         r = 0;
     }

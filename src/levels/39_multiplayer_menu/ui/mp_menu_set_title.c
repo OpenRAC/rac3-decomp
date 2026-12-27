@@ -10,13 +10,6 @@ extern s32 mp_menu_frame_elements[];
 extern u8 mp_menu_timeout_enabled;
 
 /* localdecomp:start func_L39_00689BD8 */
-/*
- * mp_menu_set_title: Sets a screen's title text (a1) in the title bar of the shared frame. The
- * text is drawn at scale 1.2; if it is wider than the bar (`mp_frame_title_width_max`) it is shrunk to fit.
- * The four title bar pieces are then stretched to a width between the minimum and maximum
- * (`mp_frame_title_blend_start` and `mp_frame_title_blend_max`) in proportion to the text's width. a0 is not used.
- */
-extern s32 mp_menu_frame_elements[];
 extern u8 mp_menu_title_text[8];
 extern f32 mp_frame_title_width_start;
 extern f32 mp_frame_title_blend_start;
@@ -33,6 +26,13 @@ extern s32 gui_element_set_size(s32, f32, f32);
 extern void gui_element_get_rect_mp(s32, s32 *);
 extern f32 lerp(f32, f32, f32);
 extern s32 gui_model_set_frame(s32, f32);
+/*
+ * Sets the title and makes the title bar as wide as the text needs. The text is drawn at scale
+ * 1.2; if it is wider than the bar (`mp_frame_title_width_max`) it is shrunk to fit. The four
+ * title bar pieces are then stretched to a width between the minimum and maximum
+ * (`mp_frame_title_blend_start` and `mp_frame_title_blend_max`) in proportion to the text's width.
+ * a0 is not used.
+ */
 void mp_menu_set_title(s32 unused, s32 title) {
     f32 rect[4];
     f32 text_width;

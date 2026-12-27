@@ -26,9 +26,10 @@ extern void func_001293E0(void *, s32);
 extern s32 func_00126630(SifDmaTransfer *, s32);
 extern s32 func_00126620(SifDmaTransfer *, s32);
 
-/* sif_submit_command: Send packetSize bytes for command, optionally preceded by bytes from
- * source to destination. Mode selects cache handling and interrupt submission. Return a DMA
- * ID or zero. */
+/*
+ * Send packetSize bytes for command, optionally preceded by bytes from source to destination. Mode
+ * selects cache handling and interrupt submission. Return a DMA ID or zero.
+ */
 s32 sif_submit_command(s32 command, s32 mode, SifCommandHeader *packet, s32 packetSize, s32 source, s32 destination, s32 bytes)
 {
     SifDmaTransfer transfers[2];
@@ -41,8 +42,8 @@ s32 sif_submit_command(s32 command, s32 mode, SifCommandHeader *packet, s32 pack
     count = 0;
     if (bytes > 0) {
         count = 1;
-        transfers[0].source = (u32)source;
-        transfers[0].destination = (u32)destination;
+        transfers[0].source = source;
+        transfers[0].destination = destination;
         transfers[0].size = bytes;
         transfers[0].attributes = 0;
         packet->destination = (void *)destination;
@@ -72,8 +73,10 @@ s32 sif_submit_command(s32 command, s32 mode, SifCommandHeader *packet, s32 pack
 
 /* localdecomp:start sif_send_command */
 extern s32 sif_submit_command();
-/* sif_send_command: Send command and packetSize bytes of packet from thread context. Transfer
- * optional bytes from source to destination first. Return the DMA ID or zero. */
+/*
+ * Send command and packetSize bytes of packet from thread context. Transfer optional bytes from
+ * source to destination first. Return the DMA ID or zero.
+ */
 s32 sif_send_command(s32 command, s32 packet, s32 packetSize, s32 source, s32 destination, s32 bytes) {
     s32 transferId;
     transferId = sif_submit_command(command, 0, packet, packetSize, source, destination, bytes);
@@ -84,9 +87,10 @@ s32 sif_send_command(s32 command, s32 packet, s32 packetSize, s32 source, s32 de
 /* localdecomp:end sif_send_command */
 
 /* localdecomp:start sif_send_command_interrupt */
-extern s32 sif_submit_command();
-/* sif_send_command_interrupt: Send command and packetSize bytes of packet from interrupt
- * context, after optional bytes from source to destination. Return the DMA ID or zero. */
+/*
+ * Send command and packetSize bytes of packet from interrupt context, after optional bytes from
+ * source to destination. Return the DMA ID or zero.
+ */
 s32 sif_send_command_interrupt(s32 command, s32 packet, s32 packetSize, s32 source, s32 destination, s32 bytes) {
     s32 transferId;
     transferId = sif_submit_command(command, 1, packet, packetSize, source, destination, bytes);

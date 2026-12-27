@@ -3,83 +3,18 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/hero/gadget_page_build.h"
+#include "structs/ui_types.h"
+#include "structs/globals_save.h"
+#include "structs/moby.h"
 
-typedef struct {
-    int f0;
-    char pad[64];
-} S_002EA318;
-typedef struct {
-    s32 idx;
-    u8 pad[0x40];
-} S_482AE0;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    u8 pad0[56];
-    u16 x38;
-    u8 pad3A[182];
-} Entry_00483CD8;
-typedef struct Obj_484598 Obj_484598;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(Obj_484598 *);
-} Vt_484598;
-struct Obj_484598 {
-    u8 pad[4];
-    Vt_484598 *vt;
-};
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } E_4848A8;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x82];
-    u16 x8A;
-    u8 pad8C[0x64];
-} E_4858E8;
-typedef struct {
-    u8 pad[56];
-    u16 unk38;
-    u8 pad2[182];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[56];
-    u16 f56;
-    u8 pad58[182];
-} Entry_00485FF8;
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
-typedef struct {
-    s32 obj;
-    u8 pad[81];
-    char name[91];
-} Slot_00487740;
 typedef struct ImageLoaderObject ImageLoaderObject;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(ImageLoaderObject *self);
-} ImageLoaderVtable;
-struct ImageLoaderObject {
-    s32 pad;
-    ImageLoaderVtable *vtbl;
-};
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
-extern Obj *image_loader_get(s32);
+extern struct Moby *image_loader_get(s32);
 
 /* localdecomp:start func_L01_00486B58 */
 extern s32 D_L01_001D86D8, D_L01_001D86DC, D_L01_001D86E0, D_L01_001D86E4;
-typedef struct { u8 pad0[0x4954]; s32 f4954; } GadgetPageDiscToc;
-extern GadgetPageDiscToc disc_toc;
+extern struct DiscToc disc_toc;
 extern f32 gadget_page_grid_x, gadget_page_grid_y, gadget_page_cell_spacing_x, gadget_page_cell_spacing_y;
 extern f32 D_L01_001D8740, D_L01_001D8744, D_L01_001D8748, D_L01_001D874C;
 extern f32 D_L01_001D8750, D_L01_001D8754, D_L01_001D8758, D_L01_001D875C;
@@ -106,8 +41,7 @@ __asm__(".extern D_L01_001D8768, 4");
 __asm__(".extern D_L01_001D876C, 4");
 extern u8 gadget_page_name_text[], gadget_page_description_text[];
 extern void *buffer_pool_take(s32);
-extern void func_L01_00486A38(s32, f32 *, f32 *);
-extern Obj *image_loader_get(s32);
+extern void gui_title_fit_text_l01(s32, f32 *, f32 *);
 extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 extern s32 text_get(s32);
 extern void gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
@@ -156,9 +90,9 @@ void gadget_page_build(void) {
     D_L01_001D86E0 = (s32)buffer_pool_take(0);
     D_L01_001D86DC = D_L01_001D86D8 + 0x9600;
     D_L01_001D86E4 = D_L01_001D86E0 + 0x9600;
-    func_L01_00486A38(0x103, &title_scale, &frame_width);
-    image_loader_configure(image_loader_get(0), D_L01_001D86D8, D_L01_001D86DC, disc_toc.f4954, (s32)&disc_toc + 0x6478);
-    image_loader_configure(image_loader_get(1), D_L01_001D86E0, D_L01_001D86E4, disc_toc.f4954, (s32)&disc_toc + 0x5800);
+    gui_title_fit_text_l01(0x103, &title_scale, &frame_width);
+    image_loader_configure(image_loader_get(0), D_L01_001D86D8, D_L01_001D86DC, disc_toc.base_sector, (s32)&disc_toc + 0x6478);
+    image_loader_configure(image_loader_get(1), D_L01_001D86E0, D_L01_001D86E4, disc_toc.base_sector, (s32)&disc_toc + 0x5800);
     gadget_page_name_text[0] = 0;
     gadget_page_description_text[0] = 0;
     gui_frame_build(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008,

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "structs/globals_movie.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -17,8 +19,10 @@ typedef struct {
     void *entry;
 } ProgramSegment;
 
-/* mp_load_program_segments: Copy consecutive records with the same entry point to their
- * destinations. Return that entry point to the launch loop. */
+/*
+ * Copy consecutive records with the same entry point to their destinations. Return that entry
+ * point to the launch loop.
+ */
 void *mp_load_program_segments(void)
 {
     u8 *src;
@@ -26,11 +30,11 @@ void *mp_load_program_segments(void)
     ProgramSegment *segment;
     ProgramSegment *next;
     void *entry;
-    u32 *header;
+    struct MpArchiveHeader *header;
 
     entry = 0;
     header = mp_archive_header;
-    next = (ProgramSegment *)(*header + (u32)header);
+    next = (ProgramSegment *)(header->unk_00 + (u32)header);
     while (segment = next, next = segment + 1, src = (u8 *)next, dst = segment->dst, entry == 0 ? (entry = segment->entry, 1) : entry == segment->entry) {
         /* Use doubleword copies only when the addresses and size are all aligned. */
         if ((segment->size & 7) == 0 && ((u32)src & 7) == 0 && ((u32)dst & 7) == 0) {
@@ -66,17 +70,7 @@ typedef struct {
     u16 displayY;
     u8 pad8[8];
 } LaunchFields;
-typedef struct {
-    u8 pad0[8];
-    u32 audioMode;
-    u32 groupOneVolume;
-    u32 effectsVolume;
-    u8 pad14[0xAD - 0x14];
-    u8 displayMode;
-    u8 padAE[0xB7 - 0xAE];
-    u8 language;
-} LaunchSettings;
-extern LaunchSettings mp_player_settings_00193038;
+extern struct MpPlayerSettings mp_player_settings_00193038;
 __asm__(".extern mp_video_mode_flag, 16");
 __asm__(".extern mp_display_x, 16");
 __asm__(".extern mp_display_y, 16");
@@ -87,8 +81,10 @@ extern char mp_launch_byte_format[];
 extern s32 func_00120048();
 extern s32 func_001206F4();
 
-/* mp_encode_launch_settings: Pack display mode, language, audio settings and display coordinates
- * into eight bytes. Write two hex digits per byte to dst. */
+/*
+ * Pack display mode, language, audio settings and display coordinates into eight bytes. Write two
+ * hex digits per byte to dst.
+ */
 void mp_encode_launch_settings(char *dst)
 {
     LaunchFields fields;
@@ -97,10 +93,10 @@ void mp_encode_launch_settings(char *dst)
     u32 byteIndex;
 
     fields.videoFlag = mp_video_mode_flag;
-    fields.displayMode = mp_player_settings_00193038.displayMode;
-    fields.audioMode = mp_player_settings_00193038.audioMode;
-    fields.groupOneVolume = mp_player_settings_00193038.groupOneVolume;
-    fields.effectsVolume = mp_player_settings_00193038.effectsVolume;
+    fields.displayMode = mp_player_settings_00193038.widescreen;
+    fields.audioMode = *(u32 *)&mp_player_settings_00193038.audio_mode;
+    fields.groupOneVolume = *(u32 *)&mp_player_settings_00193038.group_one_volume;
+    fields.effectsVolume = *(u32 *)&mp_player_settings_00193038.effects_volume;
     fields.language = mp_player_settings_00193038.language;
     fields.displayX = mp_display_x;
     fields.displayY = mp_display_y;
@@ -122,22 +118,14 @@ typedef union {
     struct { u32 displayMode : 1; } bits;
     u16 halfwords[4];
 } LaunchPacket;
-typedef struct {
-    u8 pad0[8];
-    s32 audioMode;
-    s32 groupOneVolume;
-    s32 effectsVolume;
-    u8 pad14[0xAD - 0x14];
-    u8 displayMode;
-    u8 padAE[0xB7 - 0xAE];
-    u8 language;
-} RestoredSettings;
-extern RestoredSettings mp_player_settings;
+extern struct MpPlayerSettings mp_player_settings;
 extern s32 mp_video_mode_flag_00193178;
 extern s32 mp_display_x_00193178;
 extern s32 mp_display_y_00193178;
-/* mp_decode_launch_settings: Read the uppercase hex pairs in str and restore the display, audio
- * and language settings passed across program launches. */
+/*
+ * Read the uppercase hex pairs in str and restore the display, audio and language settings passed
+ * across program launches.
+ */
 void mp_decode_launch_settings(char *str) {
     LaunchPacket packed;
     u8 *digits = (u8 *)str;
@@ -167,10 +155,10 @@ void mp_decode_launch_settings(char *str) {
     effectsBits = (s32)(packed.word >> 14);
     languageBits = (s32)(packed.word >> 25);
     mp_video_mode_flag_00193178 = videoBits & 1;
-    mp_player_settings.displayMode = packed.bits.displayMode;
-    mp_player_settings.audioMode = audioBits & 1;
-    mp_player_settings.groupOneVolume = groupOneBits & 0x7FF;
-    mp_player_settings.effectsVolume = effectsBits & 0x7FF;
+    mp_player_settings.widescreen = packed.bits.displayMode;
+    mp_player_settings.audio_mode = audioBits & 1;
+    mp_player_settings.group_one_volume = groupOneBits & 0x7FF;
+    mp_player_settings.effects_volume = effectsBits & 0x7FF;
     mp_player_settings.language = languageBits & 7;
     mp_display_x_00193178 = packed.halfwords[2];
     mp_display_y_00193178 = packed.halfwords[3];
@@ -190,8 +178,10 @@ extern void func_001264E0(s32);
 __asm__(".extern mp_launch_flag_count_001932A0, 16");
 extern u8 mp_launch_flag_count_001932A0;
 
-/* mp_program_main: Scan argc arguments in argv for saved settings and startup flags. Run the
- * initial program, then load and call each next entry point indefinitely. */
+/*
+ * Scan argc arguments in argv for saved settings and startup flags. Run the initial program, then
+ * load and call each next entry point indefinitely.
+ */
 void mp_program_main(s32 argc, char **argv) {
     extern void mp_front_end_loop(void);
     void (*entry)(void);

@@ -2,7 +2,7 @@
 #include "names/levels/shared.h"
 
 typedef struct NetDestroyMsg {
-    s32 f00;
+    s32 unk_00;
     u8 pad[124];
 } NetDestroyMsg;
 
@@ -17,7 +17,7 @@ void net_msg_send_destroy(void *uid) {
 
     msg = net_msg_alloc();
     if (msg != 0) {
-        msg->f00 = net_msg_header(2, uid, net_time[0], uid, msg);
+        msg->unk_00 = net_msg_header(2, uid, net_time[0], uid, msg);
     }
 }
 /* localdecomp:end func_L39_0066C470 */

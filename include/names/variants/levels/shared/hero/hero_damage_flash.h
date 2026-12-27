@@ -6,6 +6,8 @@
 #define hero_004E2ED0 D_001A4BE0_004E2ED0
 #undef hero_004E5A20
 #define hero_004E5A20 D_001A4BE0_004E5A20
+#undef moby_empty_update_18
+#define moby_empty_update_18 func_L01_004E27A0_004E2C48
 #undef hero_draw_glows_004E3268
 #define hero_draw_glows_004E3268 func_L01_004E32A8_004E3268
 #undef hero_rotate_about_point_004E5290

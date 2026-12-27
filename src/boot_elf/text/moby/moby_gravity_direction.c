@@ -1,53 +1,27 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/moby/moby_gravity_direction.h"
+#include "structs/hero.h"
+#include "structs/moby_types.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void moby_gravity_direction(void *);
 extern void matrix_align_up_from_down(s32, s32, s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3C4D90.c's earlier functions (tools/port_from_us.py) */
-extern s32 moby_class_is_500_to_540(s16);
-extern u32 moby_table_start[];
-extern u32 D_001DA4A4[];
 extern f32 vec_length(s32 a);
 extern void vec_set_length(s32 a, s32 b, f32 x);
-extern f32 rand_range(f32, f32);
-extern void vec_set_length(s32 a, s32 b, f32 x);
-typedef int u128_3BF838 __attribute__((mode(TI)));
-typedef struct { u128_3BF838 r[4]; } MovingCollisionMatrix;
-extern void matrix_from_angles();
 extern void matrix_transpose_rotation();
-extern void mat4_multiply();
-extern void matrix_to_angles();
-extern s32 vector_to_packed_chars(f32 *);
-typedef struct { u8 pad[0x40]; } MobySpaceMatrix;
 void matrix_transpose_rotation(MobySpaceMatrix *, void *);
 void vec_rotate_by_matrix(void *, void *, MobySpaceMatrix *);
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BFBA8;
-typedef int Q_3BFBA8 __attribute__((mode(TI)));
-extern f32 gravity_axis_point;
 extern void vec_scale(f32 *, void *, f32);
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BFC18;
-typedef int Q_3BFC18 __attribute__((mode(TI)));
-extern s32 gravity_is_local_003C5538;
-extern s32 gravity_is_cylinder;
-typedef struct { u8 p0[0xB0]; V4_3BFC18 v; } HeroGravityView;
-extern HeroGravityView hero;
-extern void vec_scale(f32 *, void *, f32);
-extern void gravity_dir_around_axis(void *, void *, s32);
 
 /* localdecomp:start func_003C5608 */
 extern void gravity_direction(void *);
  
-/* Gets the gravity direction at the position of the moby p (its +0x10). */
+/* Gets the gravity direction at the position of the moby p. */
 void moby_gravity_direction(void *moby) {
     gravity_direction((u8 *)moby + 0x10);
 }
@@ -81,8 +55,10 @@ void offset_down_gravity(void *pos, f32 *out, f32 *point, f32 distance) {
 /* localdecomp:start func_003C56B0 */
 extern void offset_down_gravity_003C56B0(void *);
  
-/* Calls `offset_down_gravity` using the position of the moby p (its +0x10) as the place where the down
-   direction is taken. */
+/*
+ * Calls `offset_down_gravity` using the position of the moby p as the place where the down
+ * direction is taken.
+ */
 void moby_offset_down_gravity(void *moby) {
     offset_down_gravity_003C56B0((u8 *)moby + 0x10);
 }
@@ -91,7 +67,6 @@ void moby_offset_down_gravity(void *moby) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_003C56D0);
 
 /* localdecomp:start func_003C56D8 */
-extern void vec_scale(f32 *, void *, f32);
 extern void matrix_align_up(s32, f32 *, s32);
 /* Negates the vector b and passes it to `matrix_align_up` to tilt the matrix at a toward it. */
 void matrix_align_up_from_down(s32 matrix, s32 vec, s32 rotation_out) {
@@ -123,9 +98,9 @@ void matrix_align_up(s32 matrix, f32 *dir, s32 rotation_out)
     half_sine = vec_length(quat);
     quat[3] = -sqrt_asm(1.0f - half_sine * half_sine);
     front_mat3_from_quat(quat, rotation);
-    matrix_multiply((void *)matrix, rotation, (void *)matrix);
+    matrix_multiply(matrix, rotation, matrix);
     if (rotation_out != 0)
-        copy_memory_aligned((void *)rotation_out, rotation, 48);
+        copy_memory_aligned(rotation_out, rotation, 48);
 }
 /* localdecomp:end func_003C5728 */
 

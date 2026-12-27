@@ -3,32 +3,18 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_lobby_notify_chat.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
-typedef struct MpPrivateMessageRequest {
-    s16 f00;
-    u8 pad02[0x26];
-    s32 f28;
-    s32 f2C;
-    u8 f30[0x40];
-} MpPrivateMessageRequest;
-typedef struct MpLobbyContextHead {
-    u8 pad00[0x10];
-    s32 f10;
-    s32 f14;
-    u8 pad18[0x38];
-    s32 f50;
-    s32 f54;
-} MpLobbyContextHead;
 
 /* localdecomp:start func_L39_006D8E90 */
 __asm__(".extern D_L39_0024D760, 16");
-extern MpLobbyContextHead *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
 /* from rac4-decomp's func_L00_00774AE0 */
-/* mp_lobby_notify_chat: Forward the chat notification to the installed application callback if
- * present. */
+/* Forward the chat notification to the installed application callback if present. */
 void mp_lobby_notify_chat(void) {
-    void (*callback)(void) = *(void (**)(void))(((u8 *)mp_lobby_context) + 0x20);
+    void (*callback)(void) = *(void (**)(void))(&mp_lobby_context->chat_message_handler);
     if (callback) callback();
 }
 /* localdecomp:end func_L39_006D8E90 */
@@ -42,7 +28,7 @@ typedef struct {
 __asm__(".extern D_L39_0024D760, 16");
 
 /* from rac4-decomp's func_L00_00774AE0 */
-/* mp_lobby_notify_server_error: Invoke the optional server error callback. */
+/* Invoke the optional server error callback. */
 void mp_lobby_notify_server_error(void) {
     if (((NotifyServerErrorLobby *)mp_lobby_context)->onError != 0) {
         ((NotifyServerErrorLobby *)mp_lobby_context)->onError();
@@ -54,24 +40,22 @@ void mp_lobby_notify_server_error(void) {
 s32 placement_new(s32, s32);
 void *mp_account_initialize(void *arg0);
 
-/* mp_lobby_make_account: (base) Align base to four bytes and construct the account service
- * there. Return its address. */
+/* Align base to four bytes and construct the account service there. Return its address. */
 void *mp_lobby_make_account(u32 base) {
     u32 align = 4;
     u32 aligned = base;
     u32 remainder = base % align;
-    void *storage;
+    struct MpAccount *storage;
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x134, (s32) aligned);
+    storage = (struct MpAccount *) placement_new(0x134, aligned);
     return mp_account_initialize(storage);
 }
 /* localdecomp:end func_L39_006D8EF0 */
 
 /* localdecomp:start func_L39_006D8F30 */
-/* mp_lobby_account_bytes: (base) Return the account service size plus padding to the next
- * four-byte boundary. */
+/* Return the account service size plus padding to the next four-byte boundary. */
 s32 mp_lobby_account_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -87,8 +71,7 @@ s32 mp_lobby_account_bytes(u32 base) {
 void *mp_buddies_initialize(void *arg0);
 
 /* same shape as `mp_lobby_make_account` */
-/* mp_lobby_make_buddy: (base) Align base to four bytes and construct the buddy service there.
- * Return its address. */
+/* Align base to four bytes and construct the buddy service there. Return its address. */
 void *mp_lobby_make_buddy(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -97,15 +80,14 @@ void *mp_lobby_make_buddy(u32 base) {
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x48, (s32) aligned);
+    storage = (void *) placement_new(0x48, aligned);
     return mp_buddies_initialize(storage);
 }
 /* localdecomp:end func_L39_006D8F58 */
 
 /* localdecomp:start func_L39_006D8F98 */
 u32 mp_lobby_buddy_bytes(u32 arg0);
-/* mp_lobby_buddy_bytes: (base) Return the buddy service size plus padding to the next four-byte
- * boundary. */
+/* Return the buddy service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_buddy_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -121,8 +103,7 @@ u32 mp_lobby_buddy_bytes(u32 base) {
 void *mp_clan_initialize(void *arg0);
 
 /* same shape as `mp_lobby_make_account` */
-/* mp_lobby_make_clan: (base) Align base to four bytes and construct the clan service there.
- * Return its address. */
+/* Align base to four bytes and construct the clan service there. Return its address. */
 void *mp_lobby_make_clan(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -131,7 +112,7 @@ void *mp_lobby_make_clan(u32 base) {
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x54C, (s32) aligned);
+    storage = (void *) placement_new(0x54C, aligned);
     return mp_clan_initialize(storage);
 }
 /* localdecomp:end func_L39_006D8FC0 */
@@ -139,8 +120,7 @@ void *mp_lobby_make_clan(u32 base) {
 /* localdecomp:start func_L39_006D9000 */
 /* same shape as `mp_lobby_buddy_bytes`: align arg0 up to 4, return the pad plus a constant */
 u32 mp_lobby_clan_bytes(u32 arg0);
-/* mp_lobby_clan_bytes: (base) Return the clan service size plus padding to the next four-byte
- * boundary. */
+/* Return the clan service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_clan_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -156,17 +136,16 @@ u32 mp_lobby_clan_bytes(u32 base) {
 s32 placement_new(s32, s32);
 void *mp_game_initialize(void *arg0);
 
-/* mp_lobby_make_game: (base) Align base to four bytes and construct the game service there.
- * Return its address. */
+/* Align base to four bytes and construct the game service there. Return its address. */
 void *mp_lobby_make_game(u32 base) {
     u32 align = 4;
     u32 aligned = base;
     u32 remainder = base % align;
-    void *storage;
+    struct MpGame *storage;
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x1F68, (s32) aligned);
+    storage = (struct MpGame *) placement_new(0x1F68, aligned);
     return mp_game_initialize(storage);
 }
 /* localdecomp:end func_L39_006D9028 */
@@ -174,8 +153,7 @@ void *mp_lobby_make_game(u32 base) {
 /* localdecomp:start func_L39_006D9068 */
 /* same shape as `mp_lobby_buddy_bytes`: align arg0 up to 4, return the pad plus a constant */
 u32 mp_lobby_game_bytes(u32 arg0);
-/* mp_lobby_game_bytes: (base) Return the game service size plus padding to the next four-byte
- * boundary. */
+/* Return the game service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_game_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -191,8 +169,7 @@ u32 mp_lobby_game_bytes(u32 base) {
 s32 placement_new(s32, s32);
 void *mp_ladder_initialize(void *arg0);
 
-/* mp_lobby_make_ladder: (base) Align base to four bytes and construct the ladder service there.
- * Return its address. */
+/* Align base to four bytes and construct the ladder service there. Return its address. */
 void *mp_lobby_make_ladder(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -201,7 +178,7 @@ void *mp_lobby_make_ladder(u32 base) {
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x88, (s32) aligned);
+    storage = (void *) placement_new(0x88, aligned);
     return mp_ladder_initialize(storage);
 }
 /* localdecomp:end func_L39_006D9090 */
@@ -209,8 +186,7 @@ void *mp_lobby_make_ladder(u32 base) {
 /* localdecomp:start func_L39_006D90D0 */
 /* same shape as `mp_lobby_buddy_bytes`: align arg0 up to 4, return the pad plus a constant */
 u32 mp_lobby_ladder_bytes(u32 arg0);
-/* mp_lobby_ladder_bytes: (base) Return the ladder service size plus padding to the next
- * four-byte boundary. */
+/* Return the ladder service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_ladder_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -226,8 +202,7 @@ u32 mp_lobby_ladder_bytes(u32 base) {
 s32 placement_new(s32, s32);
 void *mp_ignore_initialize(void *arg0);
 
-/* mp_lobby_make_ignore: (base) Align base to four bytes and construct the ignore service there.
- * Return its address. */
+/* Align base to four bytes and construct the ignore service there. Return its address. */
 void *mp_lobby_make_ignore(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -236,7 +211,7 @@ void *mp_lobby_make_ignore(u32 base) {
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x48, (s32) aligned);
+    storage = (void *) placement_new(0x48, aligned);
     return mp_ignore_initialize(storage);
 }
 /* localdecomp:end func_L39_006D90F8 */
@@ -244,8 +219,7 @@ void *mp_lobby_make_ignore(u32 base) {
 /* localdecomp:start func_L39_006D9138 */
 /* same shape as `mp_lobby_buddy_bytes`: align arg0 up to 4, return the pad plus a constant */
 u32 mp_lobby_ignore_bytes(u32 arg0);
-/* mp_lobby_ignore_bytes: (base) Return the ignore service size plus padding to the next
- * four-byte boundary. */
+/* Return the ignore service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_ignore_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -259,10 +233,9 @@ u32 mp_lobby_ignore_bytes(u32 base) {
 
 /* localdecomp:start func_L39_006D9160 */
 s32 placement_new(s32, s32);
-void *mp_player_lookup_initialize(void *);
+void *mp_player_lookup_initialize(struct MpPlayerLookupInitializeService *);
 
-/* mp_lobby_make_player_lookup: (base) Align base to four bytes and construct the player lookup
- * service there. Return its address. */
+/* Align base to four bytes and construct the player lookup service there. Return its address. */
 void *mp_lobby_make_player_lookup(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -271,7 +244,7 @@ void *mp_lobby_make_player_lookup(u32 base) {
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x1E4, (s32) aligned);
+    storage = (void *) placement_new(0x1E4, aligned);
     return mp_player_lookup_initialize(storage);
 }
 /* localdecomp:end func_L39_006D9160 */
@@ -279,8 +252,7 @@ void *mp_lobby_make_player_lookup(u32 base) {
 /* localdecomp:start func_L39_006D91A0 */
 /* same shape as `mp_lobby_buddy_bytes`: align arg0 up to 4, return the pad plus a constant */
 u32 mp_lobby_player_lookup_bytes(u32 arg0);
-/* mp_lobby_player_lookup_bytes: (base) Return the player lookup service size plus padding to
- * the next four-byte boundary. */
+/* Return the player lookup service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_player_lookup_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -296,8 +268,7 @@ u32 mp_lobby_player_lookup_bytes(u32 base) {
 s32 placement_new(s32, s32);
 void *mp_channel_initialize(void *);
 
-/* mp_lobby_make_channel: (base) Align base to four bytes and construct the channel service
- * there. Return its address. */
+/* Align base to four bytes and construct the channel service there. Return its address. */
 void *mp_lobby_make_channel(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -306,14 +277,13 @@ void *mp_lobby_make_channel(u32 base) {
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0x1D4, (s32) aligned);
+    storage = (void *) placement_new(0x1D4, aligned);
     return mp_channel_initialize(storage);
 }
 /* localdecomp:end func_L39_006D91C8 */
 
 /* localdecomp:start func_L39_006D9208 */
-/* mp_lobby_channel_bytes: (base) Return the channel service size plus padding to the next
- * four-byte boundary. */
+/* Return the channel service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_channel_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -329,24 +299,22 @@ u32 mp_lobby_channel_bytes(u32 base) {
 s32 placement_new(s32, s32);
 void *mp_session_initialize(void *arg0);
 
-/* mp_lobby_make_connection: (base) Align base to four bytes and construct the connection
- * service there. Return its address. */
+/* Align base to four bytes and construct the connection service there. Return its address. */
 void *mp_lobby_make_connection(u32 base) {
     u32 align = 4;
     u32 aligned = base;
     u32 remainder = base % align;
-    void *storage;
+    struct MpConnection *storage;
     if (remainder != 0) {
         aligned = base + (align - remainder);
     }
-    storage = (void *) placement_new(0xEC, (s32) aligned);
+    storage = (struct MpConnection *) placement_new(0xEC, aligned);
     return mp_session_initialize(storage);
 }
 /* localdecomp:end func_L39_006D9230 */
 
 /* localdecomp:start func_L39_006D9270 */
-/* mp_lobby_connection_bytes: (base) Return the connection service size plus padding to the next
- * four-byte boundary. */
+/* Return the connection service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_connection_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -362,8 +330,7 @@ u32 mp_lobby_connection_bytes(u32 base) {
 s32 placement_new(s32, s32);
 s32 mp_news_initialize(s32);
 
-/* mp_lobby_make_news: (base) Align base to four bytes and construct the news service there.
- * Return its address. */
+/* Align base to four bytes and construct the news service there. Return its address. */
 s32 mp_lobby_make_news(s32 base) {
     u32 align = 4;
     u32 remainder = base % align;
@@ -377,8 +344,7 @@ s32 mp_lobby_make_news(s32 base) {
 /* localdecomp:end func_L39_006D9298 */
 
 /* localdecomp:start func_L39_006D92D8 */
-/* mp_lobby_news_bytes: (base) Return the news service size plus padding to the next four-byte
- * boundary. */
+/* Return the news service size plus padding to the next four-byte boundary. */
 u32 mp_lobby_news_bytes(u32 base) {
     u32 align = 4;
     u32 aligned = base;
@@ -391,20 +357,24 @@ u32 mp_lobby_news_bytes(u32 base) {
 /* localdecomp:end func_L39_006D92D8 */
 
 /* localdecomp:start func_L39_006D9300 */
-/* mp_player_lookup_initialize: (service) Clear account, player search and name lookup waits and
- * return the service. */
-void *mp_player_lookup_initialize(void *service) {
+/* Clear account, player search and name lookup waits and return the service. */
+void *mp_player_lookup_initialize(struct MpPlayerLookupInitializeService *service) {
     (*(s8 *)service) = 0;
-    *(s8 *)((u8 *)service + 0x14C) = 0;
-    *(s8 *)((u8 *)service + 0x1C0) = 0;
+    service->unk_14C = 0;
+    service->unk_1C0 = 0;
     return service;
 }
 /* localdecomp:end func_L39_006D9300 */
 
 /* localdecomp:start func_L39_006D9318 */
-typedef struct { u8 infoPending; u8 pad[0x14B]; u8 searchPending; u8 pad2[0x73]; u8 namePending; } ResetState;
-/* mp_player_lookup_reset: (service) Clear all three pending player queries when resetting the
- * lobby. */
+typedef struct {
+    /* 0x000 */ u8 infoPending;
+    /* 0x001 */ u8 pad[0x14B];
+    /* 0x14C */ u8 searchPending;
+    /* 0x14D */ u8 pad2[0x73];
+    /* 0x1C0 */ u8 namePending;
+} ResetState;
+/* Clear all three pending player queries when resetting the lobby. */
 void mp_player_lookup_reset(ResetState *service) {
     service->infoPending = 0;
     service->searchPending = 0;
@@ -414,7 +384,6 @@ void mp_player_lookup_reset(ResetState *service) {
 
 /* localdecomp:start func_L39_006D9328 */
 __asm__(".extern D_L39_0024D760, 16");
-extern MpLobbyContextHead *mp_lobby_context;
 typedef struct {
     u8 infoPending;
     u8 pad1[3];
@@ -447,15 +416,14 @@ typedef struct {
     u8 pad34[0x1C];
     s32 connection;
 } AccountInfoLobby;
-typedef struct {
-    u8 pad00[0x2DC];
-    s32 disconnected;
-} AccountInfoNetwork;
-typedef union { u32 words[2]; u8 bytes[8]; } AccountInfoBlock;
+typedef union {
+    u32 words[2];
+    u8 bytes[8];
+} AccountInfoBlock;
 
 s32 mp_strcpy(void *, s32);
 extern long timer_ticks(void);
-extern long func_00130760(long, long);
+extern long divide_u64(long, long);
 void *medius_send_account_info(void *, void *, s32);
 void net_set_request_status(void *);
 s32 net_get_request_status(void);
@@ -479,8 +447,7 @@ extern u8 mp_scrambled_stat_store;
 extern u8 mp_scrambled_stat_free_slot;
 extern u8 mp_scrambled_stat_store_sda;
 
-/* hide_006D9328: (slot, buffer, value, size, step) Scatter the stat bytes into the selected
- * storage slot. */
+/* Scatter the stat bytes into the selected storage slot. */
 static __inline__ void hide_006D9328(u8 *slot, AccountInfoBlock *buffer, u32 value, s32 size, s32 step) {
     u8 *indexPtr = slot;
     u32 key;
@@ -515,12 +482,14 @@ static __inline__ void hide_006D9328(u8 *slot, AccountInfoBlock *buffer, u32 val
     }
 }
 
-/* mp_player_lookup_account_info: (service, accountId) Request account details and cache local
- * stat fields for the signed-in player. Return the reply or null on failure. */
+/*
+ * Request account details and cache local stat fields for the signed-in player. Return the reply
+ * or null on failure.
+ */
 void *mp_player_lookup_account_info(AccountInfoState *service, s32 accountId) {
     AccountInfoRequest request;
     AccountInfoLobby *lobby;
-    AccountInfoNetwork *network;
+    struct MpNetworkState *network;
     s32 success;
     s32 sessionKey;
     void *record;
@@ -533,11 +502,11 @@ void *mp_player_lookup_account_info(AccountInfoState *service, s32 accountId) {
     service->infoPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->startedAt = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_account_info(&request, D_00197D08, 0));
-    network = (AccountInfoNetwork *)mp_network_state;
+    network = (struct MpNetworkState *)mp_network_state;
     while (service->infoPending != 0) {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x40;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x40;
@@ -548,7 +517,7 @@ void *mp_player_lookup_account_info(AccountInfoState *service, s32 accountId) {
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -576,13 +545,13 @@ void *mp_player_lookup_account_info(AccountInfoState *service, s32 accountId) {
             /* Only cache these profile fields for the local account. */
             if (*lobby->account == accountId) {
                 s32 crc = -1;
-                u8 *stats = service->stats;
+                struct MpPlayerLookupStats *stats = service->stats;
                 u8 *cursor;
                 s32 j;
                 AccountInfoBlock scratch;
 
                 poly = ~poly << 4;
-                for (cursor = stats; cursor < stats + 0x28; cursor++) {
+                for (cursor = stats; cursor < (u8 *)&stats->unk_28; cursor++) {
                     crc ^= *cursor;
                     for (j = 7; j >= 0; j--) {
                         if (crc & 1) {
@@ -594,9 +563,9 @@ void *mp_player_lookup_account_info(AccountInfoState *service, s32 accountId) {
                 }
                 crc ^= 0x1725DFAD;
 
-                hide_006D9328(&D_L39_00240410, &scratch, *(u32 *)(stats + 0x28) ^ (crc & 0xFFFF), 4, 5);
-                hide_006D9328(&career_second_stat_slot_mp, &scratch, *(u32 *)(stats + 0x2C) ^ ((crc >> 16) & 0xFFFF), 4, 5);
-                hide_006D9328(&career_flag_slot_mp, &scratch, stats[0x30] == (crc & 0xFF), 1, 3);
+                hide_006D9328(&D_L39_00240410, &scratch, stats->unk_28 ^ (crc & 0xFFFF), 4, 5);
+                hide_006D9328(&career_second_stat_slot_mp, &scratch, stats->unk_2C ^ ((crc >> 16) & 0xFFFF), 4, 5);
+                hide_006D9328(&career_flag_slot_mp, &scratch, stats->unk_30 == (crc & 0xFF), 1, 3);
             }
         }
     }
@@ -606,15 +575,23 @@ void *mp_player_lookup_account_info(AccountInfoState *service, s32 accountId) {
 
 /* localdecomp:start func_L39_006D9808 */
 __asm__(".extern D_L39_0024D760, 16");
-extern MpLobbyContextHead *mp_lobby_context;
-typedef struct { s32 words[0x52]; } AccountReplyBlock;
 
-/* mp_player_lookup_account_reply: (reply) Store the account information block and clear its
- * pending flag. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x4];
+    /* 0x004 */ s32 unk_04;
+    /* 0x008 */ u8 pad_08[0x148];
+    /* 0x150 */ s32 unk_150;
+} MpLobbyNotifyChatService;
+
+typedef struct {
+    /* 0x000 */ s32 words[0x52];
+} AccountReplyBlock;
+
+/* Store the account information block and clear its pending flag. */
 void mp_player_lookup_account_reply(AccountReplyBlock *reply) {
-    u8 *service = *(u8 **)((u8 *)mp_lobby_context + 0x48);
+    u8 *service = mp_lobby_context->accounts;
     service[0] = 0;
-    *(AccountReplyBlock *)(service + 4) = *reply;
+    *(AccountReplyBlock *)&((MpLobbyNotifyChatService *)service)->unk_04 = *reply;
 }
 /* localdecomp:end func_L39_006D9808 */
 
@@ -633,49 +610,29 @@ typedef struct {
     u8 searchReply[0x18];
     s32 status;
 } FindByIdState;
-typedef struct {
-    u8 pad00;
-    u8 pending;
-    u8 pad02[6];
-    s32 startedAt;
-    u8 pad0C[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x33];
-    s32 connection;
-} FindByIdLobby;
-typedef struct {
-    u8 pad00[0x2DC];
-    s32 disconnected;
-} FindByIdNetwork;
 
 s32 mp_strcpy(void *, s32);
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
 void *medius_send_player_find(void *, void *, s32);
 void net_set_request_status(void *);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
-extern s32 net_request_check_timeout(void *);
 extern u8 mp_network_state_006D98C8[];
 __asm__(".extern D_L39_0024D760, 16");
-extern u16 mp_lookup_message_id[];
 extern u8 D_00197D30[];
 
-/* mp_player_lookup_find_by_id: (service, accountId) Search for a player by numeric account id.
- * Return the cached location reply or null on failure. */
+/*
+ * Search for a player by numeric account id. Return the cached location reply or null on failure.
+ */
 void *mp_player_lookup_find_by_id(FindByIdState *service, s32 accountId) {
     FindByIdRequest request;
-    FindByIdLobby *lobby;
-    FindByIdNetwork *network;
+    struct MpLobbyContext *lobby;
+    struct MpNetworkState *network;
     s32 success;
     s32 sessionKey;
     void *record;
 
-    lobby = (FindByIdLobby *)mp_lobby_context;
-    sessionKey = lobby->connection;
+    lobby = (struct MpLobbyContext *)mp_lobby_context;
+    sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_lookup_message_id[0];
     mp_strcpy((u8 *)&request + 0x15, sessionKey);
     request.accountId = accountId;
@@ -683,14 +640,14 @@ void *mp_player_lookup_find_by_id(FindByIdState *service, s32 accountId) {
     service->searchPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->started_at = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_player_find(&request, D_00197D30, 0));
-    network = (FindByIdNetwork *)mp_network_state_006D98C8;
+    network = (struct MpNetworkState *)mp_network_state_006D98C8;
     while (service->searchPending != 0) {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x3E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3E;
             }
             success = 0;
             break;
@@ -698,7 +655,7 @@ void *mp_player_lookup_find_by_id(FindByIdState *service, s32 accountId) {
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -709,14 +666,14 @@ void *mp_player_lookup_find_by_id(FindByIdState *service, s32 accountId) {
     if (success != 0) {
         if (service->status == -0x3DD) {
             lobby->error = 0x3D;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3D;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3D;
             }
             success = 0;
         } else if (service->status != 0) {
             lobby->error = 0x3E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3E;
             }
             success = 0;
         }
@@ -727,79 +684,44 @@ void *mp_player_lookup_find_by_id(FindByIdState *service, s32 accountId) {
 /* localdecomp:end func_L39_006D98C8 */
 
 /* localdecomp:start func_L39_006D9A40 */
-typedef struct {
-    s16 messageId;
-    u8 pad02[0x26];
-    s32 searchType;
-    s32 accountId;
-    u8 pad30[0x20];
-} FindByNameRequest;
-typedef struct {
-    u8 pad00[0x14C];
-    u8 searchPending;
-    u8 pad14D[3];
-    u8 searchReply[0x18];
-    s32 status;
-} FindByNameState;
-typedef struct {
-    u8 pad00;
-    u8 pending;
-    u8 pad02[6];
-    s32 startedAt;
-    u8 pad0C[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x33];
-    s32 connection;
-} FindByNameLobby;
-typedef struct {
-    u8 pad00[0x2DC];
-    s32 disconnected;
-} FindByNameNetwork;
 
 s32 mp_strcpy(void *, s32);
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
 void *medius_send_player_find(void *, void *, s32);
 void net_set_request_status(void *);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
 void text_to_utf8_n(void *, void *, s32);
-extern s32 net_request_check_timeout(void *);
 extern u8 mp_network_state_006D9A40[];
 __asm__(".extern D_L39_0024D760, 16");
-extern u16 mp_lookup_message_id[];
-extern u8 D_00197D30[];
 
-/* mp_player_lookup_find_by_name: (service, name) Search by encoded player name using mode 1.
- * Return the cached location reply or null on failure. */
-void *mp_player_lookup_find_by_name(FindByNameState *service, void *name) {
-    FindByNameRequest request;
-    FindByNameLobby *lobby;
-    FindByNameNetwork *network;
+/*
+ * Search by encoded player name using mode 1. Return the cached location reply or null on failure.
+ */
+void *mp_player_lookup_find_by_name(FindByIdState *service, void *name) {
+    FindByIdRequest request;
+    struct MpLobbyContext *lobby;
+    struct MpNetworkState *network;
     s32 success;
     s32 sessionKey;
     void *record;
 
-    lobby = (FindByNameLobby *)mp_lobby_context;
-    sessionKey = lobby->connection;
+    lobby = (struct MpLobbyContext *)mp_lobby_context;
+    sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_lookup_message_id[0];
     mp_strcpy((u8 *)&request + 0x15, sessionKey);
     request.searchType = 1;
-    text_to_utf8_n((u8 *)&request + 0x30, name, 0x20);
+    text_to_utf8_n(request.pad30, name, 0x20);
     service->searchPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->started_at = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_player_find(&request, D_00197D30, 0));
-    network = (FindByNameNetwork *)mp_network_state_006D9A40;
+    network = (struct MpNetworkState *)mp_network_state_006D9A40;
     while (service->searchPending != 0) {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x3E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3E;
             }
             success = 0;
             break;
@@ -807,7 +729,7 @@ void *mp_player_lookup_find_by_name(FindByNameState *service, void *name) {
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -818,14 +740,14 @@ void *mp_player_lookup_find_by_name(FindByNameState *service, void *name) {
     if (success != 0) {
         if (service->status == -0x3DD) {
             lobby->error = 0x3D;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3D;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3D;
             }
             success = 0;
         } else if (service->status != 0) {
             lobby->error = 0x3E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3E;
             }
             success = 0;
         }
@@ -836,15 +758,16 @@ void *mp_player_lookup_find_by_name(FindByNameState *service, void *name) {
 /* localdecomp:end func_L39_006D9A40 */
 
 /* localdecomp:start func_L39_006D9BC0 */
-extern MpLobbyContextHead *mp_lobby_context __attribute__((section(".data")));
-typedef struct { u8 bytes[0x70]; } FindReplyBlock;
+extern struct MpLobbyContext *mp_lobby_context __attribute__((section(".data")));
+typedef struct {
+    /* 0x00 */ u8 bytes[0x70];
+} FindReplyBlock;
 
-/* mp_player_lookup_find_reply: (reply) Save the player search result for either search mode and
- * release the wait. */
+/* Save the player search result for either search mode and release the wait. */
 void mp_player_lookup_find_reply(FindReplyBlock *reply) {
-    u8 *service = *(u8 **)((u8 *)mp_lobby_context + 0x48);
+    u8 *service = mp_lobby_context->accounts;
     service[0x14C] = 0;
-    *(FindReplyBlock *)(service + 0x150) = *reply;
+    *(FindReplyBlock *)&((MpLobbyNotifyChatService *)service)->unk_150 = *reply;
 }
 /* localdecomp:end func_L39_006D9BC0 */
 
@@ -863,64 +786,42 @@ typedef struct {
     u8 nameReply[0x1C];
     s32 nameStatus;
 } AccountByNameState;
-typedef struct {
-    u8 pad00;
-    u8 pending;
-    u8 pad02[6];
-    s32 startedAt;
-    u8 pad0C[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x33];
-    s32 connection;
-} AccountByNameLobby;
-typedef struct {
-    u8 pad00[0x2DC];
-    s32 disconnected;
-} AccountByNameNetwork;
 
 s32 mp_strcpy(void *, s32);
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
 void *medius_send_account_id(void *, void *, s32);
 void net_set_request_status(void *);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
 void text_to_utf8_n(void *, void *, s32);
-extern s32 net_request_check_timeout(void *);
 extern u8 mp_network_state_006D9C90[];
 __asm__(".extern D_L39_0024D760, 16");
-extern u16 mp_lookup_message_id[];
 extern u8 D_00197650[];
 
-/* mp_player_lookup_account_by_name: (service, name) Resolve an encoded player name to an
- * account. Return the account id reply or null on failure. */
+/* Resolve an encoded player name to an account. Return the account id reply or null on failure. */
 void *mp_player_lookup_account_by_name(AccountByNameState *service, void *name) {
     AccountByNameRequest request;
-    AccountByNameLobby *lobby;
-    AccountByNameNetwork *network;
+    struct MpLobbyContext *lobby;
+    struct MpNetworkState *network;
     s32 success;
     s32 sessionKey;
     void *record;
 
-    lobby = (AccountByNameLobby *)mp_lobby_context;
-    sessionKey = lobby->connection;
+    lobby = (struct MpLobbyContext *)mp_lobby_context;
+    sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_lookup_message_id[0];
     mp_strcpy((u8 *)&request + 0x15, sessionKey);
     text_to_utf8_n((u8 *)&request + 0x26, name, 0x20);
     service->namePending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->started_at = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_account_id(&request, D_00197650, 0));
-    network = (AccountByNameNetwork *)mp_network_state_006D9C90;
+    network = (struct MpNetworkState *)mp_network_state_006D9C90;
     while (service->namePending != 0) {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x3E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3E;
             }
             success = 0;
             break;
@@ -928,7 +829,7 @@ void *mp_player_lookup_account_by_name(AccountByNameState *service, void *name) 
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -939,14 +840,14 @@ void *mp_player_lookup_account_by_name(AccountByNameState *service, void *name) 
     if (success != 0) {
         if (service->nameStatus == -0x3DD) {
             lobby->error = 0x3D;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3D;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3D;
             }
             success = 0;
         } else if (service->nameStatus != 0) {
             lobby->error = 0x3E;
-            if (lobby->firstError == 0) {
-                lobby->firstError = 0x3E;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x3E;
             }
             success = 0;
         }
@@ -957,16 +858,21 @@ void *mp_player_lookup_account_by_name(AccountByNameState *service, void *name) 
 /* localdecomp:end func_L39_006D9C90 */
 
 /* localdecomp:start func_L39_006D9E10 */
-typedef struct { unsigned char bytes[32]; } __attribute__((packed)) NameReplyBlock;
-typedef struct { char pad[0x1c0]; char pending; char pad2[3]; NameReplyBlock reply; } NameReplyState;
-typedef struct { char pad[0x48]; NameReplyState *players; } NameReplyLobby;
+typedef struct {
+    /* 0x00 */ unsigned char bytes[32];
+} __attribute__((packed)) NameReplyBlock;
+typedef struct {
+    /* 0x000 */ char pad[0x1c0];
+    /* 0x1C0 */ char pending;
+    /* 0x1C1 */ char pad2[3];
+    /* 0x1C4 */ NameReplyBlock reply;
+} NameReplyState;
 __asm__(".extern D_L39_0024D760, 16");
 
 /* from rac4-decomp's func_L00_00776E88 */
-/* mp_player_lookup_name_reply: (reply) Store the name lookup result and release the waiting
- * caller. */
+/* Store the name lookup result and release the waiting caller. */
 void mp_player_lookup_name_reply(NameReplyBlock *reply) {
-    NameReplyState *service = ((NameReplyLobby *)mp_lobby_context)->players;
+    NameReplyState *service = ((struct MpLobbyContext *)mp_lobby_context)->accounts;
     service->pending = 0;
     service->reply = *reply;
 }

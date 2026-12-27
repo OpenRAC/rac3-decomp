@@ -1,24 +1,20 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/audio/audio_decoder_send_interleaved.h"
+#include "structs/audio_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B0048.c's earlier functions */
 extern void audio_decoder_send_interleaved(s32 *);
 extern void audio_decoder_send_block(u8 *o, s32 a, s32 b, s32 c);
 
-typedef struct { s32 x0; u8 p4[0x14]; s32 x18; s32 x1C; u8 p20[0x14]; s32 x34; s32 x38; s32 x3C; s32 x40; u8 p44[0xC]; s32 x50; u8 p54[0xC]; s32 x60; } AudioDecInterleavedView;
 extern s32 snd_send_sync_command_5b();
-typedef struct { u8 pad[0x7F00]; u8 buf[0x100]; } AudioStagingArea;
-extern AudioStagingArea camera_matrix;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x7F00];
+    /* 0x7F00 */ u8 buf[0x100];
+} AudioStagingArea;
 extern u8 movie_audio_staging[];
 /* localdecomp:start func_003B0950 */
 extern void audio_decoder_send_block(u8 *, s32, s32, s32);
@@ -31,43 +27,43 @@ void audio_decoder_send_interleaved(s32 *decoder_ptr) {
     s32 pending = 0;
     s32 channel, byte_index, gathered;
     u8 *source, *dest;
-    switch (decoder->x0) {
+    switch (decoder->state) {
     case 1:
-        if (decoder->x3C < 0x1000) return;
-        pending = 0x1000 - decoder->x50;
+        if (decoder->unk_3C < 0x1000) return;
+        pending = 0x1000 - decoder->unk_50;
         break;
     case 2:
-        pending = (snd_send_sync_command_5b() - decoder->x60) & 0xFFF;
+        pending = (snd_send_sync_command_5b() - decoder->unk_60) & 0xFFF;
         break;
     case 3:
         return;
     }
-    while (pending >= 0x100 && decoder->x3C >= decoder->x18 << 8) {
+    while (pending >= 0x100 && decoder->unk_3C >= decoder->unk_18 << 8) {
         s32 pending_after = pending - 0x100;
-        for (channel = 0; channel < decoder->x18; channel++) {
+        for (channel = 0; channel < decoder->unk_18; channel++) {
             AudioStagingArea *staging = &D_00226420;
             u8 *block = staging->buf;
             dest = &movie_audio_staging[0];
             gathered = 0;
-            source = (u8 *)decoder->x34 + (decoder->x38 - decoder->x3C + decoder->x40) % decoder->x40;
-            source += channel * decoder->x1C;
+            source = (u8 *)decoder->unk_34 + (decoder->unk_38 - decoder->unk_3C + decoder->unk_40) % decoder->unk_40;
+            source += channel * decoder->unk_1C;
             do {
-                for (byte_index = 0; byte_index < decoder->x1C; byte_index++) {
+                for (byte_index = 0; byte_index < decoder->unk_1C; byte_index++) {
                     *dest++ = *source++;
                     gathered++;
                 }
-                source += decoder->x1C * (decoder->x18 - 1);
+                source += decoder->unk_1C * (decoder->unk_18 - 1);
             } while (gathered < 0x100);
-            if (decoder->x60 + 0x100 == 0x1000) staging->buf[0xF1] = 3;
-            if (decoder->x60 == 0) {
+            if (decoder->unk_60 + 0x100 == 0x1000) staging->buf[0xF1] = 3;
+            if (decoder->unk_60 == 0) {
                 block[1] = 6;
                 block[0x11] = 2;
             }
-            audio_decoder_send_block((u8 *)decoder, (s32)&movie_audio_staging[0], 0x100, (channel << 12) + decoder->x60);
+            audio_decoder_send_block((u8 *)decoder, (s32)&movie_audio_staging[0], 0x100, (channel << 12) + decoder->unk_60);
         }
-        decoder->x60 = (decoder->x60 + 0x100) % 0x1000;
-        decoder->x3C -= decoder->x18 << 8;
-        decoder->x50 += 0x100;
+        decoder->unk_60 = (decoder->unk_60 + 0x100) % 0x1000;
+        decoder->unk_3C -= decoder->unk_18 << 8;
+        decoder->unk_50 += 0x100;
         pending = pending_after;
     }
 }

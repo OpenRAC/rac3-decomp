@@ -42,7 +42,7 @@ s32 bigint_to_montgomery(BigNum *value, BigNum *modulus, BigNum *result) {
     do { capacity = modulus_words * 2; } while (0);
     shifted = &shifted_buf;
     capacity += 1;
-    bigint_init((s32 *)shifted);
+    bigint_init(shifted);
     err = bigint_grow_discard(capacity, shifted);
     if (err == 0) {
         err = bigint_copy(value, shifted);

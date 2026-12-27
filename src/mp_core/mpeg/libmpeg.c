@@ -34,7 +34,7 @@ typedef struct {
     long dts;
 } MpegMatrixEvent;
 
-/* cmd_134110: Issue command to the IPU and mark whether the decoder needs fresh lookahead. */
+/* Issue command to the IPU and mark whether the decoder needs fresh lookahead. */
 static __inline__ void cmd_134110(MpegSequenceHeader *decoder, u32 command) {
     *(volatile u32 *)0x10002000 = command;
     decoder->commandClass = command & 0xF0000000;
@@ -45,8 +45,7 @@ static __inline__ void cmd_134110(MpegSequenceHeader *decoder, u32 command) {
     }
 }
 
-/* defmat_134110: Transfer the default matrix to the IPU for command between decoder callbacks 2
- * and 3. */
+/* Transfer the default matrix to the IPU for command between decoder callbacks 2 and 3. */
 static __inline__ void defmat_134110(MpegSequenceHeader *decoder, u8 *matrix, u32 command) {
     extern s32 mpeg_dispatch_callback();
     extern void mpeg_sync_header_00141790();
@@ -71,8 +70,10 @@ static __inline__ void defmat_134110(MpegSequenceHeader *decoder, u8 *matrix, u3
     mpeg_dispatch_callback(decoder->handle, &event);
 }
 
-/* mpeg_read_sequence_header: Read the decoder's picture size, bit rate and buffer limits. Load
- * stream or default quantizers before processing extensions and resizing frames. */
+/*
+ * Read the decoder's picture size, bit rate and buffer limits. Load stream or default quantizers
+ * before processing extensions and resizing frames.
+ */
 void mpeg_read_sequence_header(MpegSequenceHeader *decoder) {
     extern u32 mpeg_read_bits();
     extern void mpeg_sync_header_00141790();

@@ -3,6 +3,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_12.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L12_003D73C0 */
@@ -19,10 +20,16 @@ extern u8 light_beam_colors[][3] __attribute__((section(".sdata")));
 __asm__(".extern D_L12_001DF010, 4");
 extern vu0_v4 view_camera_position;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ s32 colour_index;
+} LightBeamDrawVars;
+
+
 /* Draw callback for a vertical beam 500 units tall from the moby, facing the camera: a wide
    scrolling glow and a narrower-textured second layer, colored from the table at `light_beam_colors`
    by the index at pvars +0x44. */
-void light_beam_draw(u8 *moby)
+void light_beam_draw(struct Moby *moby)
 {
     extern void vec3_cross(void *, void *, void *);
     extern void vec_set_length(void *, void *, f32);
@@ -44,7 +51,7 @@ void light_beam_draw(u8 *moby)
     s32 i;
     s32 n;
 
-    colour_index = *(s32 *)(*(u8 **)(moby + 0x68) + 0x44);
+    colour_index = ((LightBeamDrawVars *)moby->pvar)->colour_index;
     blue = light_beam_colors[colour_index][0];
     green = light_beam_colors[colour_index][1];
     red = light_beam_colors[colour_index][2];
@@ -71,14 +78,14 @@ void light_beam_draw(u8 *moby)
         }
         p += 2;
     }
-    top = *(vu0_v4 *)(moby + 0x10);
+    top = moby->position;
     top.z = top.z + 500.0f;
-    vec_sub_ba(&from_camera, moby + 0x10, &view_camera_position);
-    vec_sub_ab(&up, &top, moby + 0x10);
+    vec_sub_ba(&from_camera, &moby->position, &view_camera_position);
+    vec_sub_ab(&up, &top, &moby->position);
     vec3_cross(&side, &from_camera, &up);
     vec_set_length(&side, &side, 2.0f);
-    vec_add_ba(&quad.q[0], moby + 0x10, &side);
-    vec_sub_ab(&quad.q[1], moby + 0x10, &side);
+    vec_add_ba(&quad.q[0], &moby->position, &side);
+    vec_sub_ab(&quad.q[1], &moby->position, &side);
     vec_add_ba(&quad.q[2], &top, &side);
     vec_sub_ab(&quad.q[3], &top, &side);
     fx_quad_draw(&quad, 0, 0);
@@ -98,8 +105,8 @@ void light_beam_draw(u8 *moby)
     quad.f0[2] = 1.0f;
     quad.f0[3] = 1.0f;
     vec_set_length(&side, &side, 6.0f);
-    vec_add_ba(&quad.q[0], moby + 0x10, &side);
-    vec_sub_ab(&quad.q[1], moby + 0x10, &side);
+    vec_add_ba(&quad.q[0], &moby->position, &side);
+    vec_sub_ab(&quad.q[1], &moby->position, &side);
     vec_add_ba(&quad.q[2], &top, &side);
     vec_sub_ab(&quad.q[3], &top, &side);
     fx_quad_draw(&quad, 0, 0);

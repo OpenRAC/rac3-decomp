@@ -20,6 +20,7 @@ extern s32 popup_open(
     s32 flags);
 extern void popup_set_buttons(s32 first, s32 second);
 
+/* Turns wide screen off at once, or asks with a popup before it is turned on. */
 void video_wide_toggle_boot_us(void)
 {
     long mode;

@@ -100,7 +100,7 @@
 #define quick_select_stick_slot_offset_us D_U_001D5D54
 #define quick_select_committed_us D_U_001D5D58
 #define quick_select_second_ring_timer_us D_U_001D5D5C
-#define mp_staging_match_roster_us D_U_001D5F30
+#define mp_staging_match_settings_us D_U_001D5F30
 #define stream_music_volume_us D_U_001D6DB0
 #define stream_sound_volume_us D_U_001D6DB4
 #define scene_light_table_defaults_us D_U_001D6EA0
@@ -300,9 +300,15 @@
 #define options_list_rows_us D_U_0037B870
 #define options_screen_layout_us D_U_0037B8D0
 #define assert_fail func_00116F98
+#define mem_compare_us func_0011A01C
+#define mem_copy_us func_0011A0B0
+#define mem_move_us func_0011A160
+#define mem_set_us func_0011A264
 #define libc_sprintf func_0011B2E8
 #define libc_strcpy func_0011B754
 #define libc_strlen func_0011B868
+#define str_copy_n_us func_0011BB58
+#define cache_write_back_us func_00121F38
 #define sce_gs_sync_v func_0012C908
 #define snd_Pump func_0013B620
 #define snd_queue_command_21_no_callback func_0013C2A0
@@ -311,6 +317,7 @@
 #define snd_CheckLoadInProgress func_0013CDF0
 #define boot_screen_step_set func_0013D3C0
 #define boot_screen_step_get func_0013D3C8
+#define random_next_us func_0013D3E0
 #define hud_gui_create_us func_U_0037D1A8
 #define frontend_run_boot_us func_U_0037D200
 #define skin_get func_U_0037DC58
@@ -418,6 +425,7 @@
 #define queue_clear_packet func_U_0038DB18
 #define gfx_queue_second_draw_env func_U_0038DB98
 #define gfx_queue_display_copy func_U_0038DF10
+#define hud_gui_movie_block_get func_U_0038E1E0
 #define popup_queue_push func_U_0038E2E8
 #define popup_queue_show_next func_U_0038E440
 #define hud_anim_find func_U_0038E730
@@ -445,6 +453,7 @@
 #define draw_rotated_quad func_U_00392DD8
 #define hud_ammo_widget_update_us func_U_003932B0
 #define screen_dim_request func_U_00393370
+#define rotated_quad_flag_clear func_U_00393420
 #define quick_select_request_reset_front func_U_00393428
 #define quick_select_request_start_front func_U_00393430
 #define quick_select_request_is_done_front func_U_00393448
@@ -493,6 +502,7 @@
 #define disc_read_update func_U_0039D6C8
 #define stream_poll_callback func_U_0039DA08
 #define stream_voice_request func_U_0039DAE0
+#define pad_update_us func_U_0039DB38
 #define update_all_pads func_U_0039E8E0
 #define pad_button_for func_U_0039E928
 #define random_point_near func_U_0039E9A0
@@ -562,6 +572,8 @@
 #define options_load_images func_U_003B0580
 #define options_build_list func_U_003B07B8
 #define options_refresh_values func_U_003B0A60
+#define video_wide_toggle_us func_U_003B0C70
+#define options_language_next_frontbin_us func_U_003B0D18
 #define options_reload_language func_U_003B0DA0
 #define options_apply_display_mode func_U_003B0F58
 #define language_name_text_id func_U_003B0FC8
@@ -581,6 +593,7 @@
 #define save_screen_request_close func_U_003B5BD0
 #define save_screen_text_buffer func_U_003B5C38
 #define level_picture_id func_U_003B5C68
+#define level_name_hook_zero func_U_003B6198
 #define screen_sound_play func_U_003B6368
 #define screen_sound_set_volume func_U_003B6410
 #define screen_sound_banks_unload func_U_003B6488
@@ -599,6 +612,7 @@
 #define scene_switch func_U_003B8968
 #define scene_get_finished_count func_U_003B8A18
 #define level_load_past_step_2 func_U_003B8A20
+#define level_load_words_reset func_U_003B8A48
 #define screen_fade_update func_U_003B8A68
 #define screen_fade_set func_U_003B8B10
 #define play_queued_cutscene func_U_003B8C70

@@ -9,7 +9,9 @@ LINKER_REMNANT("asm/levels", func_L40_00491568);
 /* localdecomp:start func_L40_00491588 */
 #include "vu0.h"
 extern u8 *level_cuboids_l40[];
-/* nav_box_contains: Tests whether a point is inside the unit box of a placed shape (shape rows of 128 bytes in `level_cuboids_l40`: position at +0x30, rotation at +0x40).
+/*
+ * Tests whether a point is inside the unit box of a placed shape (shape rows of 128 bytes in
+ * `level_cuboids_l40`: position, rotation).
  * @param pos the point.
  * @param idx the shape index.
  * @return 1 when |x|, |y| and |z| of the local point are 1 or less.
@@ -34,7 +36,9 @@ extern u8 *level_cylinders[];
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 vec_length_xy(void *);
 
-/* nav_cylinder_contains: Tests whether a point is inside the unit cylinder of a placed shape (rows of 128 bytes in `level_cylinders`).
+/*
+ * Tests whether a point is inside the unit cylinder of a placed shape (rows of 128 bytes in
+ * `level_cylinders`).
  * @param pos the point.
  * @param idx the shape index.
  * @return 1 when the local xy length and |z| are 1 or less.
@@ -58,7 +62,9 @@ s32 nav_cylinder_contains(void *pos, s32 idx) {
 extern u8 *level_spheres[];
 extern f32 vec_length(void *);
 
-/* nav_sphere_contains: Tests whether a point is inside the unit sphere of a placed shape (rows of 128 bytes in `level_spheres`).
+/*
+ * Tests whether a point is inside the unit sphere of a placed shape (rows of 128 bytes in
+ * `level_spheres`).
  * @param pos the point.
  * @param idx the shape index.
  * @return 1 when inside.

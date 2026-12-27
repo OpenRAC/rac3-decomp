@@ -1,5 +1,7 @@
 #include "common.h"
 #include "cpu.h"
+#include "structs/globals_gameplay.h"
+#include "structs/mp_sif_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void *func_0011D380(void *, const void *, u32);
@@ -7,15 +9,24 @@ extern void func_00126290(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start file_init_locks */
-typedef struct { s32 count; s32 maximum; s32 initial; s32 waiters; s32 attributes; s32 option; } KernelSemaphoreParams;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 maximum;
+    /* 0x08 */ s32 initial;
+    /* 0x0C */ s32 waiters;
+    /* 0x10 */ s32 attributes;
+    /* 0x14 */ s32 option;
+} KernelSemaphoreParams;
 extern s32 mp_file_descriptor_lock_0012A070[];
 extern s32 mp_file_async_lock_0012A070[];
 extern char mp_file_descriptor_option[];
 extern char mp_file_async_option[];
 extern int func_00126260();
 
-/* file_init_locks: Create binary semaphores for descriptor allocation and asynchronous
- * completion tracking on first use. */
+/*
+ * Create binary semaphores for descriptor allocation and asynchronous completion tracking on first
+ * use.
+ */
 void file_init_locks(void) {
     KernelSemaphoreParams semaphore;
     if (mp_file_descriptor_lock_0012A070[0] == -1) {
@@ -35,12 +46,13 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0012A0E0);
 extern s32 func_00126280(s32);
 extern s32 mp_file_descriptor_lock;
 extern s32 func_001262A0_0012A0E8(s32);
-typedef struct { s32 handle; s32 flags; s32 reserved08; s32 reserved0C; } FileDescriptor;
-extern FileDescriptor mp_file_descriptors_0012A0E8[32];
-/* file_reserve_descriptor: Claim the first unused descriptor under the table lock. Return its
- * address or null if all 32 slots are busy. */
+extern struct MpFileDescriptors mp_file_descriptors_0012A0E8[32];
+/*
+ * Claim the first unused descriptor under the table lock. Return its address or null if all 32
+ * slots are busy.
+ */
 void *file_reserve_descriptor(void) {
-    FileDescriptor *entry;
+    struct MpFileDescriptors *entry;
     file_init_locks();
     func_001262A0_0012A0E8(mp_file_descriptor_lock);
     for (entry = mp_file_descriptors_0012A0E8; entry < &mp_file_descriptors_0012A0E8[32]; entry++) {
@@ -56,22 +68,13 @@ void *file_reserve_descriptor(void) {
 /* localdecomp:end file_reserve_descriptor */
 
 /* localdecomp:start file_call_rpc */
-typedef struct {
-    void *packet;
-    s32 serial;
-    s32 semaphore;
-    u8 pad[0x8];
-    s32 buffer;
-    s32 globalPointer;
-    void *callback;
-    void *argument;
-    s32 server;
-} FileRpcClient;
 extern s32 func_00127108(s32);
 
-/* file_call_rpc: Call the file service function on client with mode, send and receive spans
- * and a completion callback and argument. Back off between failed submissions unless noRetry
- * is set. Return zero on success or one on failure. */
+/*
+ * Call the file service function on client with mode, send and receive spans and a completion
+ * callback and argument. Back off between failed submissions unless noRetry is set. Return zero on
+ * success or one on failure.
+ */
 s32 file_call_rpc(void *client, s32 function, s32 mode, void *send, s32 sendSize, void *receive, s32 receiveSize,
                   void *callback, void *argument, s32 noRetry) {
     s32 attempts;
@@ -81,7 +84,7 @@ s32 file_call_rpc(void *client, s32 function, s32 mode, void *send, s32 sendSize
     delay = 1;
     attempts = 0;
     do {
-        failed = sce_sif_call_rpc((FileRpcClient *)client, function, mode, send, sendSize, receive, receiveSize, callback, argument) < 0;
+        failed = sce_sif_call_rpc(client, function, mode, send, sendSize, receive, receiveSize, callback, argument) < 0;
         if (!failed) {
             break;
         }
@@ -100,19 +103,18 @@ s32 file_call_rpc(void *client, s32 function, s32 mode, void *send, s32 sendSize
 /* localdecomp:end file_call_rpc */
 
 /* localdecomp:start file_lookup_descriptor */
-/* func_0012A260 (boot_elf, 0x6C bytes). MATCH with @ee29 -O2 -G0 (2.9-ee-991111, libkernl).
- * Earlier near miss: the compare temp was $v0 instead of $v1 because the file declares func_0011EE60 void.
- * The permuter showed that an s32 callee (result discarded) gives retail's $v1. The per-function alias
- * func_001262A0_0012A260 keeps the file's void declaration for the other blocks.
+/*
+ * func_0012A260 (boot_elf, 0x6C bytes). The permuter showed that an s32 callee (result discarded)
+ * gives retail's $v1.
  */
 extern void file_init_locks(void);
 extern s32 func_001262A0_0012A260(s32);
-extern s32 func_00126280(s32);
-extern s32 mp_file_descriptor_lock;
 extern u8 mp_file_descriptors[];
 
-/* file_lookup_descriptor: Return the table entry for descriptor or null for an invalid index.
- * The caller checks whether the slot is open. */
+/*
+ * Return the table entry for descriptor or null for an invalid index. The caller checks whether
+ * the slot is open. MATCH with @ee29 -O2 -G0 (2.9-ee-991111, libkernl).
+ */
 u8 *file_lookup_descriptor(s32 descriptor) {
     u8 *entry;
     file_init_locks();
@@ -163,8 +165,17 @@ extern u32 mp_file_reply_bank[];
 extern s32 mp_file_double_buffered[];
 extern u8 mp_file_replies[];
 
-/* file_complete: Handle a file completion command. Copy returned data and any operation
- * specific fragments, then release a waiter or retire an asynchronous request. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+} FioSupportPacket;
+
+
+/*
+ * Handle a file completion command. Copy returned data and any operation specific fragments, then
+ * release a waiter or retire an asynchronous request.
+ */
 void file_complete(s32 *command)
 {
     extern void *func_0011D380();
@@ -192,7 +203,7 @@ void file_complete(s32 *command)
     *activeBank = bankIndex;
     buffers = mp_file_replies;
     address = (u32)buffers;
-    address += (u32)bankIndex * 0x440;
+    address += bankIndex * 0x440;
     packet = (u8 *)(address | 0x20000000);
     incoming = (FileReplyHeader *)packet;
     header.semaphore = incoming->semaphore;
@@ -228,13 +239,13 @@ void file_complete(s32 *command)
         break;
     case 11:
         if (*(s32 *)header.destination.value > 0) {
-            target.pointer = *(RcvPtr_12A2D0 *)(packet + 0x14);
-            *(Dirent_12A2D0 *)target.pointer.destination = *(Dirent_12A2D0 *)(packet + 0x18);
+            target.pointer = *(RcvPtr_12A2D0 *)&((FioSupportPacket *)packet)->unk_14;
+            *(Dirent_12A2D0 *)target.pointer.destination = *(Dirent_12A2D0 *)&((FioSupportPacket *)packet)->unk_18;
         }
         break;
     case 12:
-        target.pointer = *(RcvPtr_12A2D0 *)(packet + 0x14);
-        *(Stat_12A2D0 *)target.pointer.destination = *(Stat_12A2D0 *)(packet + 0x18);
+        target.pointer = *(RcvPtr_12A2D0 *)&((FioSupportPacket *)packet)->unk_14;
+        *(Stat_12A2D0 *)target.pointer.destination = *(Stat_12A2D0 *)&((FioSupportPacket *)packet)->unk_18;
         break;
     case 23:
     case 25:
@@ -268,12 +279,21 @@ void file_complete(s32 *command)
 /* localdecomp:end file_complete */
 
 /* localdecomp:start file_init_call_lock */
-typedef struct { s32 pad0; s32 maximum; s32 initial; s32 waiters; s32 attributes; void *option; } SemaphoreParams_00123080;
+typedef struct {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ s32 maximum;
+    /* 0x08 */ s32 initial;
+    /* 0x0C */ s32 waiters;
+    /* 0x10 */ s32 attributes;
+    /* 0x14 */ void *option;
+} SemaphoreParams_00123080;
 extern s32 mp_file_call_lock[];
 extern u8 mp_file_call_option[];
 extern s32 func_00126260(void *);
-/* file_init_call_lock: Create the binary semaphore that serializes access to the file request
- * buffer if it is still uninitialized. */
+/*
+ * Create the binary semaphore that serializes access to the file request buffer if it is still
+ * uninitialized.
+ */
 void file_init_call_lock(void) {
     SemaphoreParams_00123080 semaphore;
     if (mp_file_call_lock[0] == -1) {
@@ -290,7 +310,7 @@ extern s32 func_001262A0(s32);
 extern s32 mp_file_call_lock_0012A6E0;
 
 /* localdecomp:start file_lock_request */
-/* file_lock_request: Ensure the file request semaphore exists, wait for it and return zero. */
+/* Ensure the file request semaphore exists, wait for it and return zero. */
 s32 file_lock_request(void) {
     file_init_call_lock();
     func_001262A0(mp_file_call_lock_0012A6E0);
@@ -298,11 +318,9 @@ s32 file_lock_request(void) {
 }
 /* localdecomp:end file_lock_request */
 
-extern s32 func_00126280(s32);
-extern s32 mp_file_call_lock_0012A6E0;
 
 /* localdecomp:start file_unlock_request */
-/* file_unlock_request: Release the shared file request buffer by signalling its semaphore. */
+/* Release the shared file request buffer by signalling its semaphore. */
 void file_unlock_request(void) {
     func_00126280(mp_file_call_lock_0012A6E0);
 }
@@ -315,8 +333,10 @@ typedef struct FileEventCallback {
 } FileEventCallback;
 extern void *mp_file_callback_gp;
 
-/* file_event_callback: Invoke the callback and argument in event with the saved global
- * pointer, then enable interrupts. The packet itself is unused. */
+/*
+ * Invoke the callback and argument in event with the saved global pointer, then enable interrupts.
+ * The packet itself is unused.
+ */
 void file_event_callback(void *unusedPacket, FileEventCallback *event) {
     void (*callback)(void *) = event->callback;
 
@@ -335,11 +355,7 @@ extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
 extern s32 func_0012CD60();
 extern s32 func_0012CDB0();
-extern void file_init_locks(void);
 extern s32 func_001262A0_0012A768(s32);
-extern s32 func_00126280(s32);
-extern s32 mp_file_descriptor_lock;
-extern u8 mp_file_descriptors[];
 typedef struct {
     void (*handler)(void *);
     void *userData;
@@ -355,10 +371,22 @@ extern char mp_file_replies_0012A720[];
 extern char *mp_file_reply_addresses[];
 extern char mp_file_service_tag[];
 extern s32 mp_file_initialized;
-extern s32 mp_file_double_buffered[];
 
-/* file_service_init: Bind file service 0x80000001, install completion handlers and register
- * two reply buffers. Return zero on success or a negative bind or setup error. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} FioSupportDescriptor;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ s32 unk_24;
+} MpFileRpcClientData;
+
+
+/*
+ * Bind file service 0x80000001, install completion handlers and register two reply buffers. Return
+ * zero on success or a negative bind or setup error.
+ */
 s32 file_service_init(void)
 {
     extern void sce_sif_init_rpc(s32);
@@ -389,7 +417,7 @@ s32 file_service_init(void)
         if (result < 0) {
             return -0x16;
         }
-        if (*(s32 *)(mp_file_rpc_client + 0x24) != 0) {
+        if (((MpFileRpcClientData *)mp_file_rpc_client)->unk_24 != 0) {
             break;
         }
         for (delay = 0x100000; delay != -1; delay--) {
@@ -398,7 +426,7 @@ s32 file_service_init(void)
     file_init_locks();
     func_001262A0_0012A768(mp_file_descriptor_lock);
     for (descriptor = (char *)mp_file_descriptors; descriptor < (char *)mp_file_descriptors + 0x200; descriptor += 0x10) {
-        *(s32 *)(descriptor + 4) = 0;
+        ((FioSupportDescriptor *)descriptor)->unk_04 = 0;
     }
     func_00126280(mp_file_descriptor_lock);
     mp_file_reply_addresses[0] = mp_file_replies_0012A720;
@@ -420,8 +448,10 @@ extern u8 mp_file_service_tag_0012A970[];
 extern u8 mp_runtime_tag[];
 extern s32 mp_file_wildcard_tag[];
 extern s32 func_0011D2EC();
-/* file_tag_mismatch: Return one only if the four byte file service tags differ and neither is
- * the wildcard. Zero permits opening a file. */
+/*
+ * Return one only if the four byte file service tags differ and neither is the wildcard. Zero
+ * permits opening a file.
+ */
 s32 file_tag_mismatch(void) {
     u8 *localTag = mp_runtime_tag;
     u8 *remoteTag = mp_file_service_tag_0012A970;
@@ -438,9 +468,7 @@ s32 file_tag_mismatch(void) {
 /* localdecomp:start mp_sce_fs_reset */
 extern s32 func_0011D534(s32, s32, s32);
 extern s32 mp_file_initialized_0012AA00[];
-extern u8 mp_file_service_tag_0012A970[];
-/* mp_sce_fs_reset: Clear the file service startup flag and saved tag before rebinding. Return
- * zero. */
+/* Clear the file service startup flag and saved tag before rebinding. Return zero. */
 s32 mp_sce_fs_reset(void) {
     mp_file_initialized_0012AA00[0] = 0;
     ((void (*)(void *, s32, s32))func_0011D534)(mp_file_service_tag_0012A970, 0, 4);

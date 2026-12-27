@@ -5,6 +5,9 @@
 #define zero_vector D_L19_001D66F0
 #define level_custom_gravity D_L19_001D677C
 #define hero_ledge_move_curve D_L19_001DA500
+#define hero_jump_height_level0 D_L19_001DBC30
+#define hero_jump_max_height_level0 D_L19_001DBC34
+#define hero_jump_gravity_level0 D_L19_001DBC38
 #define hero_state_52_anim_rate_scale D_L19_001DBC90
 #define hero_walk_to_tuning D_L19_001DBD44
 #define hero_run_speed_thresholds D_L19_001DBD54
@@ -23,6 +26,7 @@
 #define laser_ignore_list D_L19_001E1208
 #define game_camera D_L19_001E1F40
 #define camera_position D_L19_001E2080
+#define game_cameras D_L19_001E2100
 #define cutscene_scene D_L19_001E6440
 #define popup_queue D_L19_001E8C00
 #define coll_hit_result D_L19_001E8E40
@@ -39,5 +43,6 @@
 #define menu_unlock_rows D_L19_002EE8B8
 #define hero_fidget_table D_L19_002F6C30
 #define hero_joint_springs D_L19_002F6E40
+#define hero_attack_table D_L19_002F8BD0
 
 #endif

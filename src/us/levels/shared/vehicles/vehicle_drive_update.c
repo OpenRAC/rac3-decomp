@@ -1,40 +1,31 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 
-/* NTSC-U counterpart of func_L18_00352350 (src/levels/shared/L18_00352350.c) */
 #include "vu0.h"
-typedef int u128_t __attribute__((mode(TI)));
-extern void vehicle_move_and_collide(void *);
+#include "structs/hero.h"
+#include "structs/vehicles_types.h"
+#include "structs/pad.h"
+extern void vehicle_move_and_collide_us(void *);
 
 /* localdecomp:start func_L18_00351750 */
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_00352350;
-typedef struct {
-    u32 flag;
-    u8 pad[0x1C];
-} ControlInvertOption;
-typedef struct {
-    u8 p0[0x360];
-    s32 x360;
-    u8 p364[0x2260 - 0x364];
-    f32 x2260;
-    f32 x2264;
-} VehicleDriveHeroData;
 
-extern VehicleDriveHeroData D_001A4BE0_00351750;
+extern struct Hero D_001A4BE0_00351750;
 extern u8 *hero_pad_us;
 extern u8 camera_setting_us[];
-extern ControlInvertOption D_00143A10_00351750[];
-extern ControlInvertOption D_00143A70_00351750[];
-extern void func_00388E78(void *, void *);
-extern void func_003888F0(void *, void *, void *);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_003BF2F8(void *, void *, f32);
-extern void func_00389118(void *, void *, void *);
-extern void func_00388BF0(void *, void *);
-extern f32 func_003887A0(void *);
+extern VehicleCameraMoveView D_00143A10_00351750[];
+extern VehicleCameraMoveView D_00143A70_00351750[];
+extern void matrix_transpose_rotation_us(void *, void *);
+extern void vec4_transform_us(void *, void *, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern f32 angle_add_us(f32, f32);
+extern void quaternion_from_axis_angle_us(void *, void *, f32);
+extern void quat_rotate_vec_us(void *, void *, void *);
+extern void matrix_from_angles_us(void *, void *);
+extern f32 vec_length_xy_us(void *);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 
 static __inline__ f32 scale_00352350(f32 v, f32 pos, f32 neg) {
@@ -44,12 +35,14 @@ static __inline__ f32 scale_00352350(f32 v, f32 pos, f32 neg) {
     return v * neg;
 }
 
-s32 vehicle_drive_update(void *arg0) {
-    u8 *o = arg0;
-    u8 *v;
-    u8 *cam;
+/* Drives the vehicle from the pad: stick and buttons change its velocity, roll, pitch and yaw, it
+   is moved and collided, and it banks according to how it turns. Returns the collision result. */
+s32 vehicle_drive_update_us(void *moby) {
+    struct Moby *o = moby;
+    struct VehicleDriveVars *v;
+    struct Pad *cam;
     u8 *vel;
-    VehicleDriveHeroData *g;
+    struct Hero *g;
     f32 maxA;
     f32 maxB;
     f32 z;
@@ -65,53 +58,53 @@ s32 vehicle_drive_update(void *arg0) {
     s32 bits;
     s32 sel;
     s32 ret;
-    V_00352350 m0[4];
-    V_00352350 v40;
-    V_00352350 v50;
-    V_00352350 v60;
-    V_00352350 m70[4];
-    V_00352350 rot;
-    V_00352350 newvel;
+    vu0_v4 m0[4];
+    vu0_v4 v40;
+    vu0_v4 v50;
+    vu0_v4 v60;
+    vu0_v4 m70[4];
+    vu0_v4 rot;
+    vu0_v4 newvel;
     vu0_q qa;
     vu0_q qb;
 
-    v = *(u8 **)(o + 0x68);
+    v = o->pvar;
     cam = hero_pad_us;
     maxA = 30.0f;
     maxB = 25.0f;
-    if (*(s32 *)(v + 0x3BC) != 0) {
-        func_00388E78(m0, o + 0xC0);
-        func_003888F0(&v40, v + 0x290, m0);
+    if (v->unk_3BC != 0) {
+        matrix_transpose_rotation_us(m0, o->matrix);
+        vec4_transform_us(&v40, &v->vel, m0);
     } else {
-        *(u128_t *)&v40 = *(u128_t *)(v + 0x290);
+        v40 = v->vel;
     }
-    vel = v + 0x290;
-    *(f32 *)(v + 0x2A8) *= 0.9f;
-    z = *(f32 *)(v + 0x298) * 0.95f;
-    func_003886E8(vel, vel, 0.98f);
-    *(f32 *)(v + 0x298) = z;
+    vel = &v->vel;
+    v->angle *= 0.9f;
+    z = v->vel.z * 0.95f;
+    vec_scale_us(vel, vel, 0.98f);
+    v->vel.z = z;
 
     g = &D_001A4BE0_00351750;
     sel = camera_setting_us[0];
-    side = g->x2260;
-    if (*(s32 *)(v + 0x3BC) != 0) {
+    side = g->stick_x;
+    if (v->unk_3BC != 0) {
         side = -side;
     }
     sgn = -1.0f;
-    if (D_00143A10_00351750[sel].flag != 0) {
+    if (*(u32 *)&D_00143A10_00351750[sel].v != 0) {
         sgn = 1.0f;
     }
     s = 1.0f;
-    if (D_00143A70_00351750[sel].flag != 0) {
+    if (*(u32 *)&D_00143A70_00351750[sel].v != 0) {
         s = -1.0f;
     }
-    g->x360 = 0;
+    g->ground_frames = 0;
     if (sel == 0) {
         s = 1.0f;
     }
-    a = -*(f32 *)(cam + 0x100) * s;
-    c = g->x2264;
-    bits = *(s32 *)(cam + 0x1A0);
+    a = -cam->analog[0] * s;
+    c = g->stick_y;
+    bits = cam->held;
     b = 0.0f;
     if (bits & 4) {
         b = 1.0f;
@@ -131,112 +124,112 @@ s32 vehicle_drive_update(void *arg0) {
     if (b < -1.0f) {
         b = -1.0f;
     }
-    d = (b + 1.0f) * 0.5f * 0.072722062f + 0.043633234f - *(f32 *)(v + 0x390);
+    d = (b + 1.0f) * 0.5f * 0.072722062f + 0.043633234f - v->unk_390;
     if (d > 0.0024240685f) {
         d = 0.0024240685f;
     } else if (d < -0.0024240685f) {
         d = -0.0024240685f;
     }
-    *(f32 *)(v + 0x390) += d;
+    v->unk_390 += d;
     sy = side * 0.016666668f;
     a *= 0.0024240685f;
     c *= 0.0097222226f;
     b = scale_00352350(b, 0.016666668f, 0.016666668f);
-    r = func_00389380(*(f32 *)(v + 0x2A8), a);
-    *(f32 *)(v + 0x2A8) = r;
+    r = angle_add_us(v->angle, a);
+    v->angle = r;
     if (r > 0.23271058f) {
-        *(f32 *)(v + 0x2A8) = 0.23271058f;
+        v->angle = 0.23271058f;
     } else if (r < -0.23271058f) {
-        *(f32 *)(v + 0x2A8) = -0.23271058f;
+        v->angle = -0.23271058f;
     }
-    if (*(s32 *)(v + 0x3BC) != 0) {
-        *(f32 *)(o + 0xF8) = func_00389380(*(f32 *)(o + 0xF8), *(f32 *)(v + 0x2A8));
+    if (v->unk_3BC != 0) {
+        o->rotation.z = angle_add_us(o->rotation.z, v->angle);
     } else {
-        func_003BF2F8(&v60, v + 0x2F0, *(f32 *)(v + 0x2A8));
+        quaternion_from_axis_angle_us(&v60, v->axis, v->angle);
         maxA = 35.0f;
         maxB = -7.0f;
-        func_00389118(v + 0x2D0, v + 0x2D0, &v60);
-        func_00389118(v + 0x2E0, v + 0x2E0, &v60);
+        quat_rotate_vec_us(v->unk_2D0, v->unk_2D0, &v60);
+        quat_rotate_vec_us(v->unk_2E0, v->unk_2E0, &v60);
     }
     qzero(&rot);
     v60.x = c;
     v60.z = b;
     v60.y = sy;
-    rot.z = *(f32 *)(o + 0xF8);
-    func_00388BF0(m70, &rot);
+    rot.z = o->rotation.z;
+    matrix_from_angles_us(m70, &rot);
     b = 0.40000004f;
-    func_003888F0(&v60, &v60, m70);
-    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(V_00352350 *)(v + 0x290)));
+    vec4_transform_us(&v60, &v60, m70);
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)&v->vel));
     __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(v60));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-    *(vu0_q *)&newvel = *(vu0_q *)(v + 0x290) = qa;
-    c = func_003887A0(vel);
+    *(vu0_q *)&newvel = *(vu0_q *)&v->vel = qa;
+    c = vec_length_xy_us(vel);
     if (c > b) {
         b /= c;
-        *(f32 *)(v + 0x290) *= b;
-        *(f32 *)(v + 0x294) *= b;
+        v->vel.x *= b;
+        v->vel.y *= b;
     }
-    if (*(f32 *)(v + 0x298) > 0.23333335f) {
-        *(f32 *)(v + 0x298) = 0.23333335f;
-    } else if (*(f32 *)(v + 0x298) < -0.23333335f) {
-        *(f32 *)(v + 0x298) = -0.23333335f;
+    if (v->vel.z > 0.23333335f) {
+        v->vel.z = 0.23333335f;
+    } else if (v->vel.z < -0.23333335f) {
+        v->vel.z = -0.23333335f;
     }
-    ret = ((s32 (*)(void *))vehicle_move_and_collide)(o);
-    if (*(s32 *)(v + 0x3BC) != 0) {
-        a = (*(f32 *)(v + 0x394) - *(f32 *)(v + 0x39C)) * -0.8f;
+    ret = ((s32 (*)(void *))vehicle_move_and_collide_us)(o);
+    if (v->unk_3BC != 0) {
+        a = (v->unk_394 - v->unk_39C) * -0.8f;
     } else {
-        a = (*(f32 *)(v + 0x39C) - *(f32 *)(v + 0x394)) * -0.8f;
+        a = (v->unk_39C - v->unk_394) * -0.8f;
     }
-    angle_spring(v + 0x2B0, a, v + 0x2A0, 0.007f, 0.2f, 0.020362176f, 0);
-    if (*(f32 *)(v + 0x2B0) > 0.3f) {
-        *(f32 *)(v + 0x2B0) = 0.3f;
+    angle_spring(&v->unk_2B0, a, v->direction, 0.007f, 0.2f, 0.020362176f, 0);
+    if (v->unk_2B0 > 0.3f) {
+        v->unk_2B0 = 0.3f;
     }
-    if (*(f32 *)(v + 0x2B0) < -0.3f) {
-        *(f32 *)(v + 0x2B0) = -0.3f;
+    if (v->unk_2B0 < -0.3f) {
+        v->unk_2B0 = -0.3f;
     }
-    if (*(s32 *)(v + 0x3BC) != 0) {
-        *(f32 *)(o + 0xF0) = *(f32 *)(v + 0x2B0);
+    if (v->unk_3BC != 0) {
+        o->rotation.x = v->unk_2B0;
     } else {
-        func_003BF2F8(m70, o + 0xC0, *(f32 *)(v + 0x2B0));
-        func_00389118(o + 0xD0, o + 0xD0, m70);
-        func_00389118(o + 0xE0, o + 0xE0, m70);
+        quaternion_from_axis_angle_us(m70, o->matrix, v->unk_2B0);
+        quat_rotate_vec_us(&o->matrix[1], &o->matrix[1], m70);
+        quat_rotate_vec_us(&o->matrix[2], &o->matrix[2], m70);
     }
-    *(f32 *)(v + 0x350) += *(f32 *)(cam + 0x104) * -0.012f * sgn;
-    if (*(f32 *)(v + 0x350) > maxA * 0.017453292f) {
-        *(f32 *)(v + 0x350) = maxA * 0.017453292f;
+    v->rotation_y += cam->analog[1] * -0.012f * sgn;
+    if (v->rotation_y > maxA * 0.017453292f) {
+        v->rotation_y = maxA * 0.017453292f;
     }
-    if (*(f32 *)(v + 0x350) < -maxB * 0.017453292f) {
-        *(f32 *)(v + 0x350) = -maxB * 0.017453292f;
+    if (v->rotation_y < -maxB * 0.017453292f) {
+        v->rotation_y = -maxB * 0.017453292f;
     }
-    if (*(s32 *)(v + 0x3BC) != 0) {
-        *(f32 *)(o + 0xF4) = *(f32 *)(v + 0x350);
+    if (v->unk_3BC != 0) {
+        o->rotation.y = v->rotation_y;
     }
-    if (*(s32 *)(v + 0x3BC) != 0) {
-        func_003888F0(&v50, vel, m0);
+    if (v->unk_3BC != 0) {
+        vec4_transform_us(&v50, vel, m0);
     } else {
-        *(u128_t *)&v50 = *(u128_t *)(v + 0x290);
+        v50 = v->vel;
     }
     a = (v50.x - v40.x) * 45.0f;
     c = 0.008f;
     if (fabs_asm(a) <= 0.001f) {
         c = 0.00080000004f;
     }
-    angle_spring(v + 0x2B4, a, v + 0x2A4, c, 0.2f, 0.029088823f, 0);
-    if (*(f32 *)(v + 0x2B4) > 0.55f) {
-        *(f32 *)(v + 0x2B4) = 0.55f;
+    angle_spring(&v->angle2, a, v->direction2, c, 0.2f, 0.029088823f, 0);
+    if (v->angle2 > 0.55f) {
+        v->angle2 = 0.55f;
     }
-    if (*(f32 *)(v + 0x2B4) < -0.5f) {
-        *(f32 *)(v + 0x2B4) = -0.5f;
+    if (v->angle2 < -0.5f) {
+        v->angle2 = -0.5f;
     }
-    if (*(s32 *)(v + 0x3BC) != 0) {
-        *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), *(f32 *)(v + 0x2B4));
+    if (v->unk_3BC != 0) {
+        o->rotation.y = angle_add_us(o->rotation.y, v->angle2);
     } else {
-        func_003BF2F8(m70, o + 0xD0, -*(f32 *)(v + 0x350));
-        func_00389118(o + 0xC0, o + 0xC0, m70);
-        func_00389118(o + 0xE0, o + 0xE0, m70);
-        func_003BF2F8(m70, o + 0xD0, *(f32 *)(v + 0x2B4));
-        func_00389118(o + 0xC0, o + 0xC0, m70);
-        func_00389118(o + 0xE0, o + 0xE0, m70);
+        quaternion_from_axis_angle_us(m70, &o->matrix[1], -v->rotation_y);
+        quat_rotate_vec_us(o->matrix, o->matrix, m70);
+        quat_rotate_vec_us(&o->matrix[2], &o->matrix[2], m70);
+        quaternion_from_axis_angle_us(m70, &o->matrix[1], v->angle2);
+        quat_rotate_vec_us(o->matrix, o->matrix, m70);
+        quat_rotate_vec_us(&o->matrix[2], &o->matrix[2], m70);
     }
     return ret;
 }

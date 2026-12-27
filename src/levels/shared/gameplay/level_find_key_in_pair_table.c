@@ -9,7 +9,7 @@ extern s32 level_key_table_starts[];
 extern s32 level_key_table[];
 /* Searches the current level's slice of a value table for the given value. Returns its index, -1
    if it is not there, or 0 when the level number is 19 or more. */
-s32 func_L04_004700B8(s32 value) {
+s32 level_find_key_in_pair_table(s32 value) {
     u32 level;
     s32 i;
     level = level_current[0];

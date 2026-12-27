@@ -1,18 +1,19 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L03_003B7300 */
-typedef struct {f32 x,y,z,w;} __attribute__((aligned(16))) V_3B7300;
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E1D8(s32);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_below_us(s32);
 extern void vec_random_direction_length(f32 *, f32, f32);
 extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 
 /* Spawns count pairs of sparkle particles at the given position, with random size, spin and
  * velocity, tinted by colour1 and colour2, and sets a flag byte on each effect. */
-void ring_shot_burst_us(V_3B7300 *position, s32 count, s32 colour1, s32 colour2)
+void ring_shot_burst_us(vu0_v4 *position, s32 count, s32 colour1, s32 colour2)
 {
-    V_3B7300 pos, velocity;
+    vu0_v4 pos, velocity;
     s32 i;
     f32 size;
     s32 spin;
@@ -21,8 +22,8 @@ void ring_shot_burst_us(V_3B7300 *position, s32 count, s32 colour1, s32 colour2)
     pos = *position;
     position = &pos;
     for (i = 0; i < count; i++) {
-        size = func_0037E250(1.0f, 2.0f);
-        spin = func_0037E1D8(2);
+        size = rand_range_us(1.0f, 2.0f);
+        spin = rand_below_us(2);
         if (spin == 0) {
             spin--;
         }

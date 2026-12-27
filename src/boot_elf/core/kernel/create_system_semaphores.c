@@ -1,11 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
+#include "structs/kernel_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00124988 */
-typedef struct { s32 pad0; s32 f4; s32 f8; s32 fc; s32 f10; void *f14; s32 f18; s32 f1c; s32 f20; s32 f24; s32 f28; s32 f2c; s32 f30; void *f34; } SemaParamPair;
 extern s32 malloc_lock_semaphore[];
 extern s32 second_library_lock_semaphore[];
 extern u8 D_00150DC0[];
@@ -15,14 +15,14 @@ extern s32 create_sema_syscall(void *);
    and `second_library_lock_semaphore`. The two parameter blocks sit 0x20 bytes apart in one local. */
 void create_system_semaphores(void) {
     SemaParamPair params;
-    params.f4 = 1;
-    params.f8 = 1;
-    params.f14 = D_00150DC0;
-    params.f24 = 1;
-    params.f28 = 1;
-    params.f34 = D_00150DD0;
+    params.unk_04 = 1;
+    params.unk_08 = 1;
+    params.unk_14 = D_00150DC0;
+    params.unk_24 = 1;
+    params.unk_28 = 1;
+    params.unk_34 = D_00150DD0;
     malloc_lock_semaphore[0] = create_sema_syscall(&params);
-    second_library_lock_semaphore[0] = create_sema_syscall((u8 *)&params + 0x20);
+    second_library_lock_semaphore[0] = create_sema_syscall(&params.unk_20);
 }
 /* localdecomp:end func_00124988 */
 

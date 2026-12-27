@@ -2,9 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_SCHEDULE_TIMER_INTERRUPT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_SCHEDULE_TIMER_INTERRUPT_H
 
-#undef timer_system_state_00125328
-#define timer_system_state_00125328 D_0013F288_00125328
-#undef timer_counter_pool
-#define timer_counter_pool D_157AC0
+#undef timer_system_state
+#define timer_system_state D_0013F288_00125328
 
 #endif

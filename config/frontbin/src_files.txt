@@ -268,7 +268,7 @@ src/frontbin/system/lights_update.c 003D0B10
 src/frontbin/render/light_pieces_release.c 003D0E00
 src/frontbin/system/append_fullscreen_setup_strips.c 003D1030
 src/frontbin/render/build_shadow_sphere_outline.c 003D1708
-src/frontbin/3D1DA8.c 003D1DA8
+src/frontbin/vu0/vu0_rotation_rows_get.c 003D1DA8
 src/frontbin/collision/fast_intersect_vert.c 003D1DF0
 src/frontbin/math/lerp_clip_vertex.c 003D2C80
 src/frontbin/effects/fx_quad_draw.c 003D2DA0

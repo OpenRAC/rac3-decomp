@@ -13,16 +13,16 @@
 
 typedef struct {
     u8 pad[0x24];
-    s32 i24;
-    u8 pad28[0x6C - 0x28];
-    s32 i6C;
+    s32 unk_24;
+    u8 pad28[0x44];
+    s32 unk_6C;
     u8 pad70[6];
-    s16 h76;
-    u8 pad78[0x94 - 0x78];
-    s32 i94;
-    s16 h98;
+    s16 unk_76;
+    u8 pad78[0x1C];
+    s32 unk_94;
+    s16 unk_98;
     u8 pad9A[4];
-    s16 h9E;
+    s16 unk_9E;
 } G_001CCFD0;
 
 extern G_001CCFD0 D_001CCFD0;

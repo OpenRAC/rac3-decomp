@@ -1,11 +1,10 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_dme_item.h"
 #include "structs/mp_dme.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern PeerLink *peer_next_room_link(void *);
 extern void peer_free_room(PeerLink *);
-extern void *peer_previous_room_link(void *);
 extern u8 *peer_room_name(u8 *);
 extern void peer_set_room_name(char *, const char *);
 extern void peer_describe_room();
@@ -14,16 +13,21 @@ extern s32 peer_broadcast(void *, u32, u8 *, const void *, u32);
 extern void *peer_allocate_room(void **, void *, void *, u32);
 extern void *peer_lookup_room(void *, s32);
 extern void peer_unlink_room(PeerLink *item);
-extern s32 peer_room_id(void *p);
 extern void peer_summarize_room(ChannelOwner *, ChannelSummary *);
 /* --- end of declarations from other files --- */
+
+extern PeerLink *peer_next_room_link(struct PeerNextRoomLinkRoom *);
+extern void *peer_previous_room_link(struct PeerNextRoomLinkRoom *);
+extern s32 peer_room_id(struct PeerNextRoomLinkRoom *p);
 
 extern u32 peer_random_state;
 extern u32 peer_clock(void);
 
 /* localdecomp:start peer_random_slot_value */
-/* peer_random_slot_value: Return a 15-bit draw for choosing a member to replace in a full room.
- * Seed from the clock on first use. */
+/*
+ * Return a 15-bit draw for choosing a member to replace in a full room. Seed from the clock on
+ * first use.
+ */
 u32 peer_random_slot_value(void) {
     if (!peer_random_state) {
         peer_random_state = peer_clock();
@@ -34,22 +38,23 @@ u32 peer_random_slot_value(void) {
 /* localdecomp:end peer_random_slot_value */
 
 /* localdecomp:start peer_clear_room_slot */
-/* peer_clear_room_slot: Clear the request in slot and set its member ID to 0xFFFF. */
-void peer_clear_room_slot(u32 *slot) {
-    slot[0] = 0xFFFF;
-    slot[2] = 0;
-    slot[1] = 0;
-    slot[3] = 0;
-    slot[4] = 0;
+/* Clear the request in slot and set its member ID to 0xFFFF. */
+void peer_clear_room_slot(struct PeerRecord *slot) {
+    slot->unk_00 = 0xFFFF;
+    slot->unk_08 = 0;
+    slot->unk_04 = 0;
+    slot->unk_0C = 0;
+    slot->unk_10 = 0;
 }
 /* localdecomp:end peer_clear_room_slot */
 
 extern LobbyNode *peer_find_member(void **, u32);
-extern u32 peer_clock(void);
 
 /* localdecomp:start peer_init_room_slot */
-/* peer_init_room_slot: Bind request to member id of session and start its timer with the supplied
- * flags and zero retries. */
+/*
+ * Bind request to member id of session and start its timer with the supplied flags and zero
+ * retries.
+ */
 void peer_init_room_slot(PeerState *session, LobbyRequest *request, u32 flags, u32 id) {
     request->flags = flags;
     request->id = id;
@@ -80,12 +85,13 @@ typedef struct {
 extern s32 dme_heap_free(void *);
 extern void peer_clear_links(ChannelChain *);
 extern s32 dme_heap_calloc(void *, unsigned long);
-extern u32 peer_clock(void);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start peer_allocate_room */
-/* peer_allocate_room: Allocate a channel for transport with id and count slots and link after
- * head. A zero count selects 32 growable slots. Return the room or null. */
+/*
+ * Allocate a channel for transport with id and count slots and link after head. A zero count
+ * selects 32 growable slots. Return the room or null.
+ */
 void *peer_allocate_room(void **transport, void *head, void *id, u32 count) {
     AllocatedChannelRoom *room = 0;
     u32 now;
@@ -127,7 +133,7 @@ void *peer_allocate_room(void **transport, void *head, void *id, u32 count) {
 }
 /* localdecomp:end peer_allocate_room */
 /* localdecomp:start peer_free_room */
-/* peer_free_room: Free the detached room, its member list and request slots. */
+/* Free the detached room, its member list and request slots. */
 void peer_free_room(PeerLink *room) {
     if (room != 0) {
         peer_clear_links(&((PeerRoom *)room)->chain);
@@ -142,16 +148,16 @@ void peer_free_room(PeerLink *room) {
 /* localdecomp:end peer_free_room */
 
 /* localdecomp:start peer_next_room_link */
-/* peer_next_room_link: Return the next link of room for teardown. */
-PeerLink *peer_next_room_link(void *room) {
-    return *(PeerLink **)((u8 *)room + 0x0);
+/* Return the next link of room for teardown. */
+PeerLink *peer_next_room_link(struct PeerNextRoomLinkRoom *room) {
+    return room->unk_00;
 }
 /* localdecomp:end peer_next_room_link */
 
 /* localdecomp:start peer_previous_room_link */
-/* peer_previous_room_link: Return the link at offset 4 of room for reverse traversal. */
-void *peer_previous_room_link(void *room) {
-    return *(void **)((u8 *)room + 0x4);
+/* Return the link at offset 4 of room for reverse traversal. */
+void *peer_previous_room_link(struct PeerNextRoomLinkRoom *room) {
+    return room->unk_04;
 }
 /* localdecomp:end peer_previous_room_link */
 
@@ -163,7 +169,7 @@ typedef struct PeerRoomRingNode {
 } PeerRoomRingNode;
 
 /* localdecomp:start peer_lookup_room */
-/* peer_lookup_room: Walk the ring from head and return the room matching key or null. */
+/* Walk the ring from head and return the room matching key or null. */
 void *peer_lookup_room(void *head, s32 key) {
     PeerRoomRingNode *node = head;
 
@@ -182,7 +188,7 @@ void *peer_lookup_room(void *head, s32 key) {
 /* localdecomp:end peer_lookup_room */
 
 /* localdecomp:start peer_unlink_room */
-/* peer_unlink_room: Splice item out of its doubly linked room ring. */
+/* Splice item out of its doubly linked room ring. */
 void peer_unlink_room(PeerLink *item) {
     item->next->prev = item->prev;
     item->prev->next = item->next;
@@ -192,7 +198,7 @@ void peer_unlink_room(PeerLink *item) {
 extern char *func_00120D28(char *, const char *, u32);
 
 /* localdecomp:start peer_set_room_name */
-/* peer_set_room_name: Copy name into the 64-byte field of room and terminate it. */
+/* Copy name into the 64-byte field of room and terminate it. */
 void peer_set_room_name(char *room, const char *name) {
     func_00120D28(room + 0x10, name, 0x40);
     room[0x4F] = 0;
@@ -200,16 +206,16 @@ void peer_set_room_name(char *room, const char *name) {
 /* localdecomp:end peer_set_room_name */
 
 /* localdecomp:start peer_room_name */
-/* peer_room_name: Return a pointer to the name inside room. */
+/* Return a pointer to the name inside room. */
 u8 * peer_room_name(u8 *room) {
     return room + 16;
 }
 /* localdecomp:end peer_room_name */
 
 /* localdecomp:start peer_room_id */
-/* peer_room_id: Return the channel number of room for outgoing media headers. */
-s32 peer_room_id(void *room) {
-    return *(s32 *)((u8 *)room + 0xC);
+/* Return the channel number of room for outgoing media headers. */
+s32 peer_room_id(struct PeerNextRoomLinkRoom *room) {
+    return room->unk_0C;
 }
 /* localdecomp:end peer_room_id */
 
@@ -227,10 +233,12 @@ extern s32 peer_forward_packet(void *arg0, void *arg1, s32 initial, LobbyNode *e
 extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start peer_broadcast */
-/* peer_broadcast: Send size bytes of data with header to channel members other than self. Return
- * -1 if a forward fails or 0 otherwise. */
+/*
+ * Send size bytes of data with header to channel members other than self. Return -1 if a forward
+ * fails or 0 otherwise.
+ */
 s32 peer_broadcast(void *channel, u32 self, u8 *header, const void *data, u32 size) {
-    PeerRoom *room = (PeerRoom *)channel;
+    PeerRoom *room = channel;
     u8 buffer[0x500];
     u32 mediaSequence;
     s32 first;
@@ -282,7 +290,7 @@ next:
         if ((header[0] & 0x7F) == 0x30) {
             /* An image fragment holds at most 504 bytes. */
             chunk = (s32)size < 0x1F9 ? size : 0x1F8;
-            *(u16 *)(buffer + 2) = chunk;
+            ((struct PeerBroadcastBuffer *)buffer)->unk_02 = chunk;
         }
         func_0011D380(buffer + length, src, chunk);
         size -= chunk;
@@ -322,7 +330,7 @@ next:
         }
         if (size != 0) {
             first = 0;
-            *(u16 *)(buffer + 6) = peer_next_packet_sequence((u32 *)room->transport);
+            ((struct PeerBroadcastBuffer *)buffer)->unk_06 = peer_next_packet_sequence((u32 *)room->transport);
             goto next;
         }
     }
@@ -330,7 +338,7 @@ next:
 }
 /* localdecomp:end peer_broadcast */
 /* localdecomp:start peer_describe_room */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 8 diffs: this C stores message->size last and the three fields in reverse
  * order, where retail stores type before loading the two source fields and then +6, +2, +4;
  * storing type first (so the loads cannot move above it) makes gcc copy source out of $a0 before
@@ -353,10 +361,11 @@ typedef struct {
     char name[0x3C];
 } RoomDescription;
 
-extern char *func_00120D28(char *, const char *, u32);
 
-/* peer_describe_room: Fill message with the channel, membership limit and terminated name from
- * source for a type 6 announcement. */
+/*
+ * Fill message with the channel, membership limit and terminated name from source for a type 6
+ * announcement.
+ */
 void peer_describe_room(RoomDescriptionSource *source, RoomDescription *message) {
     u16 id = source->limit;
     u16 index = source->channel;
@@ -406,11 +415,9 @@ __asm__(
 /* localdecomp:end peer_describe_room */
 
 extern s32 peer_chain_count(void *);
-extern char *func_00120D28(char *, const char *, u32);
 
 /* localdecomp:start peer_summarize_room */
-/* peer_summarize_room: Copy the channel ID, name and member count of owner to out for
- * enumeration. */
+/* Copy the channel ID, name and member count of owner to out for enumeration. */
 void peer_summarize_room(ChannelOwner *owner, ChannelSummary *out) {
     out->type = owner->type;
     func_00120D28(out->name, owner->name, sizeof(out->name));
@@ -434,15 +441,12 @@ typedef struct {
 } PeerRoomSender;
 
 extern s32 peer_get_local_id(const u32 *, u32 *);
-extern u32 peer_next_packet_sequence(u32 *state);
-extern u32 peer_clock(void);
-extern s32 dme_heap_calloc(void *, unsigned long);
-extern s32 dme_heap_free(void *);
-extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start peer_build_header */
-/* peer_build_header: Write the eight-byte header for room to out with type, payload size, local
- * ID and the next sequence number. */
+/*
+ * Write the eight-byte header for room to out with type, payload size, local ID and the next
+ * sequence number.
+ */
 void peer_build_header(void *room, u8 *out, s32 type, s32 size) {
     PeerRoomSender *channel = room;
     PeerPacketHeader *header = (PeerPacketHeader *)out;
@@ -461,8 +465,10 @@ void peer_build_header(void *room, u8 *out, s32 type, s32 size) {
 }
 /* localdecomp:end peer_build_header */
 /* localdecomp:start peer_grow_room */
-/* peer_grow_room: Double the request slots for a growable room. Return 0 on success or -1 for a
- * fixed room, null room or allocation failure. */
+/*
+ * Double the request slots for a growable room. Return 0 on success or -1 for a fixed room, null
+ * room or allocation failure.
+ */
 s32 peer_grow_room(PeerRoom *room) {
     LobbyRequest *old;
     u32 now;
@@ -496,23 +502,17 @@ typedef struct {
     u32 time;
 } TimePacket;
 
-extern u32 peer_clock(void);
 extern void peer_init_room_slot(PeerState *, LobbyRequest *, u32, u32);
-extern void peer_build_header(void *, u8 *, s32, s32);
 extern s32 peer_send_packet(PeerState *, u32, const void *, const void *, u32);
-extern void *func_0011D534(void *, s32, u32);
 extern u32 peer_current_channel_id(const u32 *);
-extern void peer_clear_room_slot(u32 *);
+extern void peer_clear_room_slot(struct PeerRecord *);
 extern void peer_set_flags(u32 *, u32);
 extern s32 peer_request_room_offers(PeerRoom *);
-extern s32 peer_get_local_id(const u32 *, u32 *);
-extern s32 peer_broadcast(void *, u32, u8 *, const void *, u32);
 extern void peer_clear_flags(u32 *, u32);
 extern s32 peer_join_channel(PeerState *, s32);
 
 /* localdecomp:start peer_tick_room */
-/* peer_tick_room: Retry pending joins, probe members and refresh the channel of session. Return
- * 0. */
+/* Retry pending joins, probe members and refresh the channel of session. Return 0. */
 s32 peer_tick_room(PeerRoom *session) {
     u8 pendingHeader[16];
     u8 header[16];

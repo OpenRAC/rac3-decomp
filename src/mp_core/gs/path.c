@@ -14,8 +14,10 @@ void func_001330F8(void) {
 ASM_FUNC("asm/mp_core/handwritten", func_00133100);
 
 /* localdecomp:start sce_gs_sync_path */
-/* sce_gs_sync_path: Wait for VIF1, GIF, VU1 and their DMA channels to become idle and return
- * zero. This implementation ignores mode and timeout. */
+/*
+ * Wait for VIF1, GIF, VU1 and their DMA channels to become idle and return zero. This
+ * implementation ignores mode and timeout.
+ */
 s32 sce_gs_sync_path(s32 unusedMode, s32 unusedTimeout) {
     s32 busyMask;
     do {

@@ -74,8 +74,6 @@
 #define coll_result_00384518 D_L01_001EAA00_00384518
 #undef coll_result_003854F8
 #define coll_result_003854F8 D_L01_001EAA00_003854F8
-#undef coll_hit_point_l01_00384518
-#define coll_hit_point_l01_00384518 D_L01_001EAA20_00384518
 #undef ball_touched_mobys_00381720
 #define ball_touched_mobys_00381720 D_L01_001EEA80_00381720
 #undef light_slots_00381720

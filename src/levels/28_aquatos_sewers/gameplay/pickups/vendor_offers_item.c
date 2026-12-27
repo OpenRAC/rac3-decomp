@@ -3,10 +3,10 @@
 #include "names/levels/data_28.h"
 #include "names/levels/level_28.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L28_003E5E30 */
-typedef struct { int key; int off; } VendorLevelRow;
-extern VendorLevelRow vendor_item_levels[];
+extern struct VendorItemLevels vendor_item_levels[];
 __asm__(".extern D_L28_002CE8C0, 16");
 extern unsigned char level_visited[8];
 extern unsigned char tyhrranosis_boss_defeated_flag[];
@@ -22,7 +22,7 @@ int vendor_offers_item(int item, int level) {
     if (item == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
     for (i = 0; vendor_item_levels[i].key != 0; i++) {
         if (item == vendor_item_levels[i].key) {
-            if (vendor_item_levels[i].off == level || level_visited[vendor_item_levels[i].off] != 0) return 1;
+            if (vendor_item_levels[i].level == level || level_visited[vendor_item_levels[i].level] != 0) return 1;
             return 0;
         }
     }

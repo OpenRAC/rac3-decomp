@@ -3,14 +3,16 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
 /* declared by functions of L30_00343398.c, which this file was cut from */
-extern void platform_set_fraction(u8 *, f32);
+extern void platform_set_fraction(struct Moby *, f32);
 
 /* localdecomp:start func_L30_00343660 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00343660;
-extern u8 hero[];
+extern struct Hero hero;
 extern void mat3_from_euler_vu0(void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern void platform_box_get(void *, void *, f32 *, f32 *);
@@ -20,49 +22,49 @@ extern void refresh_moby_spatial_bounds_from_basis(void *);
 /* Applies the platform's scale and position: scales its three matrix axes by the pvars factors,
    places the moby from the pvars point minus its box offset, shifts a hero standing on it by the
    change in x, and updates its bounds. */
-void platform_apply_transform(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    f32 old_x = *(f32 *)(moby + 0x10);
-    V_00343660 buf[10];
+void platform_apply_transform(struct Moby *moby) {
+    struct VidcomicVars *pvars = moby->pvar;
+    f32 old_x = moby->position.x;
+    vu0_v4 buf[10];
     f32 a, b;
-    u8 *ratchet;
+    struct Hero *ratchet;
 
-    mat3_from_euler_vu0(moby + 0xC0, moby + 0xF0);
-    vec_scale(moby + 0xC0, moby + 0xC0, *(f32 *)(pvars + 0x1A4));
-    vec_scale(moby + 0xD0, moby + 0xD0, *(f32 *)(pvars + 0x1A8));
-    vec_scale(moby + 0xE0, moby + 0xE0, *(f32 *)(pvars + 0x1AC));
+    mat3_from_euler_vu0(moby->matrix, &moby->rotation);
+    vec_scale(moby->matrix, moby->matrix, pvars->progress2);
+    vec_scale(&moby->matrix[1], &moby->matrix[1], pvars->progress22);
+    vec_scale(&moby->matrix[2], &moby->matrix[2], pvars->scale);
     platform_box_get(moby, buf, &a, &b);
-    vec_sub_ab(moby + 0x10, pvars + 0x130, &buf[0]);
-    ratchet = hero;
-    if (*(u8 **)(ratchet + 0x3C0) == moby && *(u8 **)(ratchet + 0x35C) == moby && *(s16 *)(ratchet + 0x36E) == 0 &&
-        old_x != *(f32 *)(moby + 0x10)) {
-        V_00343660 t;
+    vec_sub_ab(&moby->position, &pvars->position, &buf[0]);
+    ratchet = &hero;
+    if (ratchet->platform == moby && ratchet->ground_moby == moby && ratchet->air_frames == 0 &&
+        old_x != moby->position.x) {
+        vu0_v4 t;
         qzero(&t);
-        t.x = old_x - *(f32 *)(moby + 0x10);
-        vec_add_ab(ratchet + 0x370, ratchet + 0x370, &t);
+        t.x = old_x - moby->position.x;
+        vec_add_ab(&ratchet->platform_pin_pos, &ratchet->platform_pin_pos, &t);
     }
-    fx_quad_set_corners_xz(&buf[1], pvars + 0x130, a + a, b + b, 0.0f, 0);
+    fx_quad_set_corners_xz(&buf[1], &pvars->position, a + a, b + b, 0.0f, 0);
     refresh_moby_spatial_bounds_from_basis(moby);
-    *(vu0_q *)(pvars + 0x70) = *(vu0_q *)(moby + 0x10);
+    pvars->wobble = moby->position;
 }
 /* localdecomp:end func_L30_00343660 */
 
 /* localdecomp:start func_L30_00343798 */
 /* Sets the platform's point to the fraction t of the way from the start point to the end point
    and moves the moby by the same displacement. */
-void platform_set_fraction(u8 *moby, f32 t) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void platform_set_fraction(struct Moby *moby, f32 t) {
+    struct VidcomicVars *pvars = moby->pvar;
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 previous_pos;
     vu0_v4 delta;
 
-    *(vu0_q *)&previous_pos = *(vu0_q *)(pvars + 0x130);
-    vec_scale(&a, pvars + 0x140, 1.0f - t);
-    vec_scale(&b, pvars + 0x150, t);
-    vec_add_ab(pvars + 0x130, &a, &b);
-    vec_sub_ab(&delta, pvars + 0x130, &previous_pos);
-    vec_add_ab(moby + 0x10, moby + 0x10, &delta);
+    previous_pos = pvars->position;
+    vec_scale(&a, &pvars->position2, 1.0f - t);
+    vec_scale(&b, &pvars->end, t);
+    vec_add_ab(&pvars->position, &a, &b);
+    vec_sub_ab(&delta, &pvars->position, &previous_pos);
+    vec_add_ab(&moby->position, &moby->position, &delta);
 }
 /* localdecomp:end func_L30_00343798 */
 
@@ -98,7 +100,7 @@ static __inline__ void box_center_and_delta(vu0_v4 *center, vu0_v4 *delta, const
 
 /* Finds the point on the platform's box (in the x-z plane) lying towards target, and writes it
    to out. Returns 1 if target is inside the box or within margin of its edge, else 0. */
-s32 platform_box_edge_point(u8 *moby, vu0_v4 *out, vu0_v4 *target, f32 margin) {
+s32 platform_box_edge_point(struct Moby *moby, vu0_v4 *out, vu0_v4 *target, f32 margin) {
     vu0_v4 offset;
     vu0_v4 center;
     vu0_v4 to_target;
@@ -108,7 +110,7 @@ s32 platform_box_edge_point(u8 *moby, vu0_v4 *out, vu0_v4 *target, f32 margin) {
     f32 len;
 
     platform_box_get(moby, &offset, &half_size[0], &half_size[1]);
-    box_center_and_delta(&center, &to_target, (const vu0_v4 *)(moby + 0x10), &offset, target, &tgt, &tmp);
+    box_center_and_delta(&center, &to_target, &moby->position, &offset, target, &tgt, &tmp);
 
     if (to_target.x == 0.0f) {
         if (to_target.z == 0.0f) {
@@ -201,14 +203,14 @@ extern void vec_rotate_by_matrix(void *, void *, void *);
    by its matrix, and the offset of the box's center for that class. Any of the three outputs may
    be null. */
 void platform_box_get(void *moby_arg, void *offset_arg, f32 *half_width_out, f32 *half_height_out) {
-    u8 *moby = moby_arg;
+    struct Moby *moby = moby_arg;
     vu0_v4 *offset = offset_arg;
     vu0_v4 t;
     f32 half_width;
     f32 half_height;
     f32 scale;
 
-    switch (*(s16 *)(moby + 0xAA)) {
+    switch (moby->oclass) {
     case 0x1745:
         half_width = platform_box_class_1745_half_width;
         half_height = platform_box_class_1745_half_height;
@@ -242,27 +244,27 @@ void platform_box_get(void *moby_arg, void *offset_arg, f32 *half_width_out, f32
         half_width = half_height;
         break;
     }
-    scale = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    scale = moby->scale / moby->pclass->scale;
     qzero(&t);
     half_width *= scale;
     half_height *= scale;
     t.x = half_width;
     t.z = half_height;
-    vec_rotate_by_matrix(&t, &t, moby + 0xC0);
+    vec_rotate_by_matrix(&t, &t, moby->matrix);
     half_width = t.x;
     half_height = t.z;
     if (offset != 0) {
         qzero(offset);
-        if (*(s16 *)(moby + 0xAA) == 0x19B7 || *(s16 *)(moby + 0xAA) == 0x1AED || *(s16 *)(moby + 0xAA) == 0x1AEF) {
+        if (moby->oclass == 0x19B7 || moby->oclass == 0x1AED || moby->oclass == 0x1AEF) {
             offset->x += half_width;
         }
-        if (*(s16 *)(moby + 0xAA) == 0x19B7) {
+        if (moby->oclass == 0x19B7) {
             offset->z -= half_height;
         }
-        if (*(s16 *)(moby + 0xAA) == 0x19B9) {
+        if (moby->oclass == 0x19B9) {
             offset->z += D_L30_001DCE64_00343AC8;
         }
-        if (*(s16 *)(moby + 0xAA) == 0x1AED || *(s16 *)(moby + 0xAA) == 0x1AEF) {
+        if (moby->oclass == 0x1AED || moby->oclass == 0x1AEF) {
             offset->z += half_height;
         }
     }

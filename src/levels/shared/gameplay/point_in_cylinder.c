@@ -29,7 +29,6 @@ s32 point_in_cylinder(u8 *point, s32 index) {
 
 /* localdecomp:start func_L01_0044C078 */
 extern u8 *sphere_table_veldin;
-extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 vec_length(void *);
 /* Returns 1 if the point is inside the level's sphere volume number idx; a negative index gives
    0. */

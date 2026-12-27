@@ -3,20 +3,11 @@
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/20_final_boss/enemies/unlock_entries_refresh_any_final_boss.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 
 /* localdecomp:start func_L20_004BCDD8 */
-/* PAL port of the NTSC-U match src/us/levels/func_L20_004B8F78.c */
-
-extern UnlockListEntry unlock_entries_any[];
+extern struct UnlockEntriesAny unlock_entries_any[];
 __asm__(".extern D_L20_002F6008, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_142BA0, 16");
@@ -32,24 +23,24 @@ void unlock_entries_refresh_any_final_boss(void) {
     int j;
     int next;
     i = 0;
-    while (unlock_entries_any[i].a0) {
+    while (unlock_entries_any[i].active) {
         switch (unlock_entries_any[i].kind) {
         case 0:
-            unlock_entries_any[i].flag = (popup_seen_bits[unlock_entries_any[i].c >> 2] & (1 << (unlock_entries_any[i].c & 0x1F))) || challenge_mode_active();
+            unlock_entries_any[i].flag = (popup_seen_bits[(u32)unlock_entries_any[i].list >> 2] & (1 << ((u32)unlock_entries_any[i].list & 0x1F))) || challenge_mode_active();
             next = i + 1;
             break;
         case 1:
             unlock_entries_any[i].flag = 0;
             next = i + 1;
-            for (j = 0; ((unsigned *)unlock_entries_any[i].c)[j]; j++) {
+            for (j = 0; ((unsigned *)unlock_entries_any[i].list)[j]; j++) {
                 unlock_entries_any[i].flag = unlock_entries_any[i].flag ||
-                    (popup_seen_bits[((unsigned *)unlock_entries_any[i].c)[j] >> 2] & (1 << (((unsigned *)unlock_entries_any[i].c)[j] & 0x1F))) ||
+                    (popup_seen_bits[((unsigned *)unlock_entries_any[i].list)[j] >> 2] & (1 << (((unsigned *)unlock_entries_any[i].list)[j] & 0x1F))) ||
                     challenge_mode_active();
             }
             i = next;
             continue;
         case 2:
-            unlock_entries_any[i].flag = (popup_seen_bits[unlock_entries_any[i].c >> 2] & (1 << (unlock_entries_any[i].c & 0x1F))) || challenge_mode_active();
+            unlock_entries_any[i].flag = (popup_seen_bits[(u32)unlock_entries_any[i].list >> 2] & (1 << ((u32)unlock_entries_any[i].list & 0x1F))) || challenge_mode_active();
             next = i + 1;
             break;
         case 3:

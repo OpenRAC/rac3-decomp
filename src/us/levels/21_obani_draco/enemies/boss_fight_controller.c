@@ -1,78 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_21.h"
 #include "names/us/levels/shared.h"
+#include "pvars/obani_draco.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/obani_draco_records.h"
+#include "structs/enemies_types.h"
+#include "structs/stream.h"
 
-/* NTSC-U counterpart of func_L21_00336EF0 (src/levels/21_obani_draco/L21_00336EF0.c): 60 Hz timers (120, 60.0f, 60, 180, 300, 600) */
+/* NTSC-U version of `boss_fight_controller`: 60 Hz timers (120, 60.0f, 60, 180, 300, 600). */
 /* localdecomp:start func_L21_00336538 */
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u8 pad4[4];
-    u8 f8;
-    u8 f9;
-    u8 fA;
-    u8 padB[5];
-    u8 f10;
-    u8 f11;
-    u8 f12;
-    u8 pad13[5];
-    u8 f18;
-    u8 f19;
-    s16 f1A;
-    u8 pad1C[4];
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
-    u8 pad30[0x28];
-    s32 f58;
-    s32 f5C;
-    u8 pad60[0x18];
-    s16 f78;
-    u8 f7A;
-    u8 pad7B[2];
-    u8 f7D;
-    u8 pad7E;
-    u8 f7F;
-    u8 pad80[0x4C];
-    s32 fCC;
-    s32 fD0;
-    s32 fD4;
-    s32 fD8;
-} BossFightVars;
 
-typedef struct {
-    s32 (*f0)(u8 *, s32);
-    s32 (*f4)(u8 *);
-    u8 pad8[0xC];
-    void (*f14)(u8 *, s32);
-    u8 pad18[4];
-    s32 (*f1C)(u8 *);
-    u8 pad20[0x10];
-    s32 (*f30)(u8 *);
-    u8 pad34[0xC];
-    s32 (*f40)(u8 *);
-} BossFightMethods;
-
-typedef struct {
-    u8 pad0[0x24];
-    s32 f24;
-    u8 pad28[0x14];
-    s16 f3C;
-    u8 pad3E[0xA];
-    s16 f48;
-    u8 pad4A[0x22];
-    s32 f6C;
-    u8 pad70[6];
-    s16 f76;
-    u8 pad78[0x1C];
-    s32 f94;
-    s16 f98;
-    u8 pad9A[4];
-    s16 f9E;
-} BossFightStreamView;
 
 extern s32 boss_fight_first_frame_init(void *arg0);
 extern void boss_fight_tally_fighters(void *arg0);
@@ -82,30 +21,30 @@ extern void boss_fight_boss_place_opposite_hero(void *arg0);
 extern void boss_fight_helpers_fill_spots(void *arg0, s32 count);
 extern void boss_fight_helpers_recall(void *arg0, s32 arg1);
 extern void boss_fight_helpers_deploy_floor(void *arg0);
-extern void boss_fight_helpers_order_attacks(u8 *arg0);
+extern void boss_fight_helpers_order_attacks(struct Moby *arg0);
 extern s32 boss_fight_helpers_cleared(void *arg0);
 extern s32 boss_fight_health_below_percent(void *arg0, u8 *arg1);
-extern s32 func_L21_00338380(void);
+extern s32 obani_boss_target_is_boss_class(void);
 extern s32 func_L21_003383A8_00336538(void *arg0, u8 *arg1);
 extern void boss_fight_machines_produce(void *arg0);
 extern s32 obani_boss_is_defeated(void *arg0);
 extern s32 obani_boss_is_hit_reacting(void *arg0);
-extern void func_L01_003AF748(void *);
-extern s32 func_003883C8(void *);
-extern void func_00399F90(void);
+extern void carrier_glows_draw(void *);
+extern s32 timer_tick_short_us(void *);
+extern void objectives_refresh_all_us(void);
 extern BossFightMethods *class_vtable_get(s32, s32, s32);
-extern s32 func_0037E0F0(void *, s32, s32);
-extern s32 func_0037E208(s32, s32);
+extern s32 point_in_cuboid_us(void *, s32, s32);
+extern s32 rand_int_us(s32, s32);
 void moby_set_state(s32, s32, s32);
-extern void moby_set_substate(u8 *a, u8 v);
+extern void moby_set_substate(struct Moby *a, u8 v);
 extern s32 moby_state_entered(void *);
 extern s32 moby_substate_entered(void *);
 extern void moby_set_triggered(u8 *, s32);
 extern void items_refill_ammo(void);
-extern void func_0039C710(void);
+extern void stream_voice_play_preloaded_us(void);
 extern void music_request_track(s32, s32);
-extern void func_0039CBA0(void);
-extern void func_0039DAE0(s32, s32);
+extern void stream_stop_all_us(void);
+extern void stream_voice_request_us(s32, s32);
 extern s32 game_mode_in_cutscene(void);
 
 extern u8 *const level_moby_array_base_l21_us;
@@ -113,19 +52,11 @@ __asm__(".extern D_L21_001DEE1C, 16");
 extern const s32 moby_group_last_index_l21_us;
 extern u16 *level_moby_groups_l21_us[];
 extern u8 hero_position_us[];
-extern BossFightStreamView sound_stream_state_us;
+extern StreamState sound_stream_state_us;
 extern s32 hero_max_health_us[];
 extern s32 hero_health_us[];
 extern u8 story_flags_us[];
-typedef struct {
-    u8 pad0[0x1DC];
-    s16 f1DC;
-    u8 pad1DE[0x25C4 - 0x1DE];
-    s32 f25C4;
-    u8 pad25C8[0x2850 - 0x25C8];
-    s32 f2850;
-} BossFightHeroView;
-extern BossFightHeroView hero_us;
+extern struct Hero hero_us;
 extern s32 D_L21_001D6694;
 extern s32 D_L21_001D6690;
 extern s32 D_L21_001E06D4;
@@ -134,23 +65,28 @@ extern f32 D_L21_001E06D0;
 __asm__(".extern D_L21_001E06D0, 4");
 extern f32 D_L21_001DEA30;
 
-void boss_fight_controller_us(u8 *arg0) {
-    BossFightVars *v;
+
+/* Controller for a staged fight: it drives one class 0x1BC5 boss moby and a group of helpers
+   through states 1 to 8 (waiting for the hero, attack phases, defeat) and handles phase music and
+   dialogue. It also sets D_L21_001DE9B0 to 1000 while the hero is in a given cuboid, and
+   otherwise restores its first value. */
+void boss_fight_controller_us(struct Moby *moby) {
+    struct BossFightVars *v;
     BossFightMethods *fn;
-    u8 *base;
-    u8 *m;
+    struct Moby *base;
+    struct Moby *m;
     u16 *p;
     s32 n;
     f32 f;
 
-    if (boss_fight_first_frame_init(arg0)) {
+    if (boss_fight_first_frame_init(moby)) {
         return;
     }
-    v = *(BossFightVars **)(arg0 + 0x68);
+    v = moby->pvar;
     base = 0;
     fn = 0;
-    if (arg0[0x20] != 8) {
-        base = level_moby_array_base_l21_us + (v->f24 << 8);
+    if (moby->state != 8) {
+        base = (struct Moby *)(level_moby_array_base_l21_us + (v->unk_24 << 8));
         fn = class_vtable_get(0x1BC5, 0, 0x44);
         if (base == 0) {
             return;
@@ -158,319 +94,319 @@ void boss_fight_controller_us(u8 *arg0) {
         if (fn == 0) {
             return;
         }
-        boss_fight_tally_fighters(arg0);
+        boss_fight_tally_fighters(moby);
     }
 
-    switch (arg0[0x20]) {
+    switch (moby->state) {
     case 1:
-        if (v->f20 == -1) {
+        if (v->cuboid_index == -1) {
             break;
         }
-        if (!func_0037E0F0(hero_position_us, v->f20, 0)) {
+        if (!point_in_cuboid_us(hero_position_us, v->cuboid_index, 0)) {
             break;
         }
-        if ((sound_stream_state_us.f3C != -1 ? sound_stream_state_us.f3C : sound_stream_state_us.f48) != v->fD8) {
-            music_request_track(v->fD8, -1);
+        if ((sound_stream_state_us.queued_track != -1 ? sound_stream_state_us.queued_track : sound_stream_state_us.channels[0].track) != v->track_D8) {
+            music_request_track(v->track_D8, -1);
         }
         hero_health_us[0] = hero_max_health_us[0];
         if (story_flags_us[0xD5] & 1) {
             items_refill_ammo();
         }
-        if (v->f58 != -1) {
-            for (p = level_moby_groups_l21_us[v->f58];
-                 (v->f58 & 0xFF) != 0xFF && v->f58 <= moby_group_last_index_l21_us && p != 0 &&
-                 ((s16)p[-1] >= 0 || p == level_moby_groups_l21_us[v->f58]);) {
-                m = level_moby_array_base_l21_us + ((*p++ & 0x7FFF) << 8);
+        if (v->unk_58 != -1) {
+            for (p = level_moby_groups_l21_us[v->unk_58];
+                 (v->unk_58 & 0xFF) != 0xFF && v->unk_58 <= moby_group_last_index_l21_us && p != 0 &&
+                 ((s16)p[-1] >= 0 || p == level_moby_groups_l21_us[v->unk_58]);) {
+                m = (struct Moby *)(level_moby_array_base_l21_us + ((*p++ & 0x7FFF) << 8));
                 if (m == 0) {
                     break;
                 }
-                *(u16 *)(m + 0x34) |= 2;
+                m->mode_flags |= 2;
             }
             {
             u16 *q;
-            u8 *e;
-            q = level_moby_groups_l21_us[v->f28];
-            while ((v->f28 & 0xFF) != 0xFF && v->f28 <= moby_group_last_index_l21_us && q != 0 &&
-                   ((s16)q[-1] >= 0 || q == level_moby_groups_l21_us[v->f28])) {
-                e = level_moby_array_base_l21_us + ((*q & 0x7FFF) << 8);
+            struct BossFightControllerRecord *e;
+            q = level_moby_groups_l21_us[v->idx];
+            while ((v->idx & 0xFF) != 0xFF && v->idx <= moby_group_last_index_l21_us && q != 0 &&
+                   ((s16)q[-1] >= 0 || q == level_moby_groups_l21_us[v->idx])) {
+                e = (struct BossFightControllerRecord *)(level_moby_array_base_l21_us + ((*q & 0x7FFF) << 8));
                 if (e == 0) {
                     break;
                 }
-                *(u8 **)(e + 0xB8) = arg0;
+                e->moby = moby;
                 q++;
             }
             }
-            *(u8 **)(base + 0xB8) = arg0;
+            base->parent = moby;
             {
             u16 *q;
-            u8 *e;
-            q = level_moby_groups_l21_us[v->f2C];
-            while ((v->f2C & 0xFF) != 0xFF && v->f2C <= moby_group_last_index_l21_us && q != 0 &&
-                   ((s16)q[-1] >= 0 || q == level_moby_groups_l21_us[v->f2C])) {
-                e = level_moby_array_base_l21_us + ((*q & 0x7FFF) << 8);
+            struct BossFightControllerRecord *e;
+            q = level_moby_groups_l21_us[v->unk_2C];
+            while ((v->unk_2C & 0xFF) != 0xFF && v->unk_2C <= moby_group_last_index_l21_us && q != 0 &&
+                   ((s16)q[-1] >= 0 || q == level_moby_groups_l21_us[v->unk_2C])) {
+                e = (struct BossFightControllerRecord *)(level_moby_array_base_l21_us + ((*q & 0x7FFF) << 8));
                 if (e == 0) {
                     break;
                 }
-                *(s32 *)(*(u8 **)(e + 0x68) + 0x58) = 1;
+                ((BossFightControllerRecordUnk68 *)e->unk_68)->unk_58 = 1;
                 q++;
             }
             }
         }
-        moby_set_state((s32)arg0, 2, -1);
+        moby_set_state((s32)moby, 2, -1);
         break;
     case 2:
-        if (moby_state_entered(arg0)) {
-            boss_fight_machines_produce(arg0);
-            v->f78 = 120;
-            fn->f14(base, v->f2);
+        if (moby_state_entered(moby)) {
+            boss_fight_machines_produce(moby);
+            v->timer_78 = 120;
+            fn->unk_14(base, v->percent_2);
         }
-        if (func_003883C8(&v->f78)) {
-            boss_fight_boss_withdraw(arg0);
-            boss_fight_helpers_fill_spots(arg0, v->f0);
-            boss_fight_helpers_recall(arg0, v->f1);
-            boss_fight_helpers_deploy_floor(arg0);
-            boss_fight_helpers_order_attacks(arg0);
-            if (boss_fight_helpers_cleared(arg0)) {
-                moby_set_state((s32)arg0, 3, -1);
+        if (timer_tick_short_us(&v->timer_78)) {
+            boss_fight_boss_withdraw(moby);
+            boss_fight_helpers_fill_spots(moby, v->wanted_0);
+            boss_fight_helpers_recall(moby, v->wanted_1);
+            boss_fight_helpers_deploy_floor(moby);
+            boss_fight_helpers_order_attacks(moby);
+            if (boss_fight_helpers_cleared(moby)) {
+                moby_set_state((s32)moby, 3, -1);
             }
         }
         if (obani_boss_is_defeated(base)) {
-            moby_set_state((s32)arg0, 8, -1);
+            moby_set_state((s32)moby, 8, -1);
         }
         break;
     case 3:
-        if (moby_state_entered(arg0)) {
-            boss_fight_machines_produce(arg0);
-            v->f78 = (f32)func_0037E208(0x2D, 0x37) * 60.0f;
-            fn->f14(base, v->f2);
+        if (moby_state_entered(moby)) {
+            boss_fight_machines_produce(moby);
+            v->timer_78 = (f32)rand_int_us(0x2D, 0x37) * 60.0f;
+            fn->unk_14(base, v->percent_2);
         }
-        if (fn->f30(base)) {
-            v->f19 = 0;
-            boss_fight_boss_move_next_spot(arg0);
-        } else if (fn->f40(base)) {
-            if (v->f19 < v->f3) {
-                v->f19++;
-                fn->f0(base, 1);
-            } else if (v->f19 % 2) {
-                v->f19++;
-                fn->f4(base);
+        if (fn->unk_30(base)) {
+            v->counter2 = 0;
+            boss_fight_boss_move_next_spot(moby);
+        } else if (fn->unk_40(base)) {
+            if (v->counter2 < v->unk_03) {
+                v->counter2++;
+                fn->unk_00(base, 1);
+            } else if (v->counter2 % 2) {
+                v->counter2++;
+                fn->unk_04(base);
             } else {
-                boss_fight_boss_withdraw(arg0);
+                boss_fight_boss_withdraw(moby);
             }
         }
         if (!obani_boss_is_hit_reacting(base)) {
-            if (func_003883C8(&v->f78) || boss_fight_health_below_percent(arg0, &v->f2) ||
-                ((s32 (*)(void *))func_L21_00338380)(arg0)) {
-                moby_set_state((s32)arg0, 4, -1);
+            if (timer_tick_short_us(&v->timer_78) || boss_fight_health_below_percent(moby, &v->percent_2) ||
+                ((s32 (*)(void *))obani_boss_target_is_boss_class)(moby)) {
+                moby_set_state((s32)moby, 4, -1);
             }
         }
         if (obani_boss_is_defeated(base)) {
-            moby_set_state((s32)arg0, 8, -1);
+            moby_set_state((s32)moby, 8, -1);
         }
         break;
     case 4:
-        if (moby_state_entered(arg0)) {
-            v->f7D = 0;
-            boss_fight_machines_produce(arg0);
-            fn->f14(base, v->fA);
+        if (moby_state_entered(moby)) {
+            v->unk_7D = 0;
+            boss_fight_machines_produce(moby);
+            fn->unk_14(base, v->percent_A);
         }
-        boss_fight_boss_withdraw(arg0);
-        boss_fight_helpers_fill_spots(arg0, v->f8);
-        boss_fight_helpers_recall(arg0, v->f9);
-        boss_fight_helpers_deploy_floor(arg0);
-        boss_fight_helpers_order_attacks(arg0);
-        if (boss_fight_helpers_cleared(arg0)) {
-            moby_set_state((s32)arg0, 5, -1);
+        boss_fight_boss_withdraw(moby);
+        boss_fight_helpers_fill_spots(moby, v->wanted_8);
+        boss_fight_helpers_recall(moby, v->wanted_9);
+        boss_fight_helpers_deploy_floor(moby);
+        boss_fight_helpers_order_attacks(moby);
+        if (boss_fight_helpers_cleared(moby)) {
+            moby_set_state((s32)moby, 5, -1);
         }
         if (obani_boss_is_defeated(base)) {
-            moby_set_state((s32)arg0, 8, -1);
+            moby_set_state((s32)moby, 8, -1);
         }
         break;
     case 5:
-        if (moby_state_entered(arg0)) {
-            boss_fight_machines_produce(arg0);
-            v->f78 = (f32)func_0037E208(0x2D, 0x37) * 60.0f;
-            arg0[0xBC] = 1;
-            fn->f14(base, v->fA);
+        if (moby_state_entered(moby)) {
+            boss_fight_machines_produce(moby);
+            v->timer_78 = (f32)rand_int_us(0x2D, 0x37) * 60.0f;
+            moby->class_byte = 1;
+            fn->unk_14(base, v->percent_A);
         }
-        if (moby_state_entered(arg0)) {
-            v->f78 = func_0037E208(0x2D, 0x37);
+        if (moby_state_entered(moby)) {
+            v->timer_78 = rand_int_us(0x2D, 0x37);
         }
-        if (fn->f30(base)) {
-            v->f19 = 0;
-            boss_fight_boss_move_next_spot(arg0);
-        } else if (fn->f40(base)) {
-            n = func_L21_003383A8_00336538(arg0, &v->fA);
-            if (v->f19 < n) {
-                v->f19++;
-                fn->f0(base, arg0[0xBC]);
-            } else if (v->f19 % 2) {
-                v->f19++;
-                fn->f4(base);
+        if (fn->unk_30(base)) {
+            v->counter2 = 0;
+            boss_fight_boss_move_next_spot(moby);
+        } else if (fn->unk_40(base)) {
+            n = func_L21_003383A8_00336538(moby, &v->percent_A);
+            if (v->counter2 < n) {
+                v->counter2++;
+                fn->unk_00(base, moby->class_byte);
+            } else if (v->counter2 % 2) {
+                v->counter2++;
+                fn->unk_04(base);
             } else {
-                arg0[0xBC]++;
-                if (arg0[0xBC] >= 3) {
-                    arg0[0xBC] = 1;
+                moby->class_byte++;
+                if (moby->class_byte >= 3) {
+                    moby->class_byte = 1;
                 }
-                boss_fight_boss_withdraw(arg0);
+                boss_fight_boss_withdraw(moby);
             }
         }
-        if (func_003883C8(&v->f78) || ((s32 (*)(void *))func_L21_00338380)(arg0)) {
-            moby_set_state((s32)arg0, 6, -1);
+        if (timer_tick_short_us(&v->timer_78) || ((s32 (*)(void *))obani_boss_target_is_boss_class)(moby)) {
+            moby_set_state((s32)moby, 6, -1);
         }
-        if (!obani_boss_is_hit_reacting(base) && boss_fight_health_below_percent(arg0, &v->fA)) {
-            moby_set_state((s32)arg0, 7, -1);
+        if (!obani_boss_is_hit_reacting(base) && boss_fight_health_below_percent(moby, &v->percent_A)) {
+            moby_set_state((s32)moby, 7, -1);
         }
         if (obani_boss_is_defeated(base)) {
-            moby_set_state((s32)arg0, 8, -1);
+            moby_set_state((s32)moby, 8, -1);
         }
         break;
     case 6:
-        if (moby_state_entered(arg0)) {
-            v->f7D = 0;
-            boss_fight_machines_produce(arg0);
+        if (moby_state_entered(moby)) {
+            v->unk_7D = 0;
+            boss_fight_machines_produce(moby);
         }
-        boss_fight_helpers_fill_spots(arg0, v->f10);
-        boss_fight_helpers_recall(arg0, v->f11);
-        boss_fight_helpers_deploy_floor(arg0);
-        boss_fight_helpers_order_attacks(arg0);
-        if (!obani_boss_is_hit_reacting(base) && boss_fight_health_below_percent(arg0, &v->fA)) {
-            if (boss_fight_helpers_cleared(arg0)) {
-                moby_set_state((s32)arg0, 7, -1);
+        boss_fight_helpers_fill_spots(moby, v->wanted_10);
+        boss_fight_helpers_recall(moby, v->wanted_11);
+        boss_fight_helpers_deploy_floor(moby);
+        boss_fight_helpers_order_attacks(moby);
+        if (!obani_boss_is_hit_reacting(base) && boss_fight_health_below_percent(moby, &v->percent_A)) {
+            if (boss_fight_helpers_cleared(moby)) {
+                moby_set_state((s32)moby, 7, -1);
             } else {
-                boss_fight_boss_withdraw(arg0);
+                boss_fight_boss_withdraw(moby);
             }
             break;
         }
-        if (v->f7A == 0 || fn->f1C(base) == 2) {
-            if (fn->f30(base)) {
-                v->f18 = 0;
-                boss_fight_boss_move_next_spot(arg0);
-            } else if (fn->f40(base)) {
-                fn->f4(base);
+        if (v->unk_7A == 0 || fn->unk_1C(base) == 2) {
+            if (fn->unk_30(base)) {
+                v->counter = 0;
+                boss_fight_boss_move_next_spot(moby);
+            } else if (fn->unk_40(base)) {
+                fn->unk_04(base);
             }
         } else {
-            boss_fight_boss_withdraw(arg0);
+            boss_fight_boss_withdraw(moby);
         }
-        if (boss_fight_helpers_cleared(arg0)) {
-            moby_set_state((s32)arg0, 5, -1);
+        if (boss_fight_helpers_cleared(moby)) {
+            moby_set_state((s32)moby, 5, -1);
         }
         if (obani_boss_is_defeated(base)) {
-            moby_set_state((s32)arg0, 8, -1);
+            moby_set_state((s32)moby, 8, -1);
         }
         break;
     case 7:
-        if (moby_state_entered(arg0)) {
-            boss_fight_machines_produce(arg0);
-            arg0[0xBC] = 0;
-            v->f18 = 0;
-            fn->f14(base, v->f12);
+        if (moby_state_entered(moby)) {
+            boss_fight_machines_produce(moby);
+            moby->class_byte = 0;
+            v->counter = 0;
+            fn->unk_14(base, v->counts);
         }
         if (obani_boss_is_defeated(base)) {
-            moby_set_state((s32)arg0, 8, -1);
+            moby_set_state((s32)moby, 8, -1);
         }
-        n = fn->f1C(base);
+        n = fn->unk_1C(base);
         if (n == 0) {
-            v->f19 = 0;
-            v->f7F = 0;
-            boss_fight_boss_place_opposite_hero(arg0);
+            v->counter2 = 0;
+            v->unk_7F = 0;
+            boss_fight_boss_place_opposite_hero(moby);
             break;
         }
         if (n == 2) {
-            boss_fight_boss_withdraw(arg0);
+            boss_fight_boss_withdraw(moby);
             break;
         }
-        if (fn->f40(base)) {
-            n = func_L21_003383A8_00336538(arg0, &v->f12);
-            if (v->f19 < n) {
-                v->f19 += fn->f0(base, arg0[0xBC]);
-            } else if (v->f7F == 0) {
-                v->f7F = fn->f0(base, 3);
+        if (fn->unk_40(base)) {
+            n = func_L21_003383A8_00336538(moby, &v->counts);
+            if (v->counter2 < n) {
+                v->counter2 += fn->unk_00(base, moby->class_byte);
+            } else if (v->unk_7F == 0) {
+                v->unk_7F = fn->unk_00(base, 3);
             } else {
-                if (((s32 (*)(void *))func_L21_00338380)(arg0)) {
-                    fn->f4(base);
+                if (((s32 (*)(void *))obani_boss_target_is_boss_class)(moby)) {
+                    fn->unk_04(base);
                 }
-                arg0[0xBC]++;
-                if (v->f18 < arg0[0xBC]) {
-                    arg0[0xBC] = 0;
+                moby->class_byte++;
+                if (v->counter < moby->class_byte) {
+                    moby->class_byte = 0;
                 }
-                v->f18++;
-                if (v->f18 >= 3) {
-                    v->f18 = 0;
+                v->counter++;
+                if (v->counter >= 3) {
+                    v->counter = 0;
                 }
-                boss_fight_boss_withdraw(arg0);
+                boss_fight_boss_withdraw(moby);
             }
         }
         break;
     case 8:
-        if (moby_state_entered(arg0)) {
-            v->f78 = 60;
-            arg0[0xBC] = 0;
+        if (moby_state_entered(moby)) {
+            v->timer_78 = 60;
+            moby->class_byte = 0;
         }
-        if (arg0[0xBC] == 0) {
-            if (func_003883C8(&v->f78) && arg0[0x95] == 0 &&
-                hero_us.f2850 > 0 && hero_us.f25C4 != 0x79) {
-                arg0[0xBC] = 1;
-                hero_us.f1DC = 180;
-                moby_set_triggered(level_moby_array_base_l21_us + (v->f5C << 8), 1);
-                func_0039CBA0();
+        if (moby->class_byte == 0) {
+            if (timer_tick_short_us(&v->timer_78) && moby->behavior == 0 &&
+                hero_us.health > 0 && hero_us.state != 0x79) {
+                moby->class_byte = 1;
+                hero_us.invulnerable_frames = 180;
+                moby_set_triggered(level_moby_array_base_l21_us + (v->unk_5C << 8), 1);
+                stream_stop_all_us();
             }
         } else if (D_L21_001D6694 != 2 && D_L21_001D6690 != 2 && !game_mode_in_cutscene()) {
-            if (v->f58 != -1) {
-                for (p = level_moby_groups_l21_us[v->f58];
-                     (v->f58 & 0xFF) != 0xFF && v->f58 <= moby_group_last_index_l21_us && p != 0 &&
-                     ((s16)p[-1] >= 0 || p == level_moby_groups_l21_us[v->f58]);) {
-                    m = level_moby_array_base_l21_us + ((*p++ & 0x7FFF) << 8);
+            if (v->unk_58 != -1) {
+                for (p = level_moby_groups_l21_us[v->unk_58];
+                     (v->unk_58 & 0xFF) != 0xFF && v->unk_58 <= moby_group_last_index_l21_us && p != 0 &&
+                     ((s16)p[-1] >= 0 || p == level_moby_groups_l21_us[v->unk_58]);) {
+                    m = (struct Moby *)(level_moby_array_base_l21_us + ((*p++ & 0x7FFF) << 8));
                     if (m == 0) {
                         break;
                     }
-                    *(u16 *)(m + 0x34) &= ~2;
+                    m->mode_flags &= ~2;
                 }
             }
             n = 1;
             do {
                 story_flags_us[0x2D] = n;
             } while (0);
-            func_00399F90();
-            if ((sound_stream_state_us.f3C != -1 ? sound_stream_state_us.f3C : sound_stream_state_us.f48) != v->fD4) {
-                music_request_track(v->fD4, -1);
+            objectives_refresh_all_us();
+            if ((sound_stream_state_us.queued_track != -1 ? sound_stream_state_us.queued_track : sound_stream_state_us.channels[0].track) != v->track_D4) {
+                music_request_track(v->track_D4, -1);
             }
         }
         break;
     }
 
-    switch (arg0[0x95]) {
+    switch (moby->behavior) {
     case 1:
-        if (moby_substate_entered(arg0)) {
-            v->f1A = 300;
-        } else if (func_003883C8(&v->f1A)) {
-            moby_set_substate(arg0, 0);
+        if (moby_substate_entered(moby)) {
+            v->timer_1A = 300;
+        } else if (timer_tick_short_us(&v->timer_1A)) {
+            moby_set_substate(moby, 0);
         }
-        if (sound_stream_state_us.f6C == 0 && sound_stream_state_us.f24 == -1 && sound_stream_state_us.f94 == 0) {
-            func_0039DAE0(v->fCC + 2000, (s32)base);
+        if (sound_stream_state_us.channels[1].handle == 0 && sound_stream_state_us.voice_request == -1 && sound_stream_state_us.channels[2].handle == 0) {
+            stream_voice_request_us(v->unk_CC + 2000, (s32)base);
         }
-        if (sound_stream_state_us.f76 == 0 && sound_stream_state_us.f9E == 3 && sound_stream_state_us.f98 < 7000) {
-            func_0039C710();
-            moby_set_substate(arg0, 2);
+        if (sound_stream_state_us.channels[1].state == 0 && sound_stream_state_us.channels[2].state == 3 && sound_stream_state_us.channels[2].track < 7000) {
+            stream_voice_play_preloaded_us();
+            moby_set_substate(moby, 2);
         }
         break;
     case 2:
-        if (moby_substate_entered(arg0)) {
-            v->f1A = 600;
+        if (moby_substate_entered(moby)) {
+            v->timer_1A = 600;
         }
-        if ((sound_stream_state_us.f6C == 0 && sound_stream_state_us.f24 == -1 && sound_stream_state_us.f94 == 0) ||
-            func_003883C8(&v->f1A)) {
-            moby_set_substate(arg0, 0);
+        if ((sound_stream_state_us.channels[1].handle == 0 && sound_stream_state_us.voice_request == -1 && sound_stream_state_us.channels[2].handle == 0) ||
+            timer_tick_short_us(&v->timer_1A)) {
+            moby_set_substate(moby, 0);
         }
         break;
     }
 
-    func_L01_003AF748(arg0);
+    carrier_glows_draw(moby);
     if (D_L21_001E06D4 == 0) {
         D_L21_001E06D4 = 1;
         D_L21_001E06D0 = D_L21_001DEA30;
     }
-    if (v->fD0 == -1 || !func_0037E0F0(hero_position_us, v->fD0, 0)) {
+    if (v->cuboid_index2 == -1 || !point_in_cuboid_us(hero_position_us, v->cuboid_index2, 0)) {
         f = D_L21_001E06D0;
     } else {
         f = 1000.0f;

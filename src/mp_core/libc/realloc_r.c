@@ -18,8 +18,10 @@ extern void heap_unlock();
 extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start realloc_r */
-/* realloc_r: Resize memory in context, preserving its contents. Try adjacent free chunks
- * before allocating and copying. Return the resized payload or null on failure. */
+/*
+ * Resize memory in context, preserving its contents. Try adjacent free chunks before allocating
+ * and copying. Return the resized payload or null on failure.
+ */
 void *realloc_r(void *context, void *memory, u32 bytes)
 {
     u32 required;
@@ -48,7 +50,7 @@ void *realloc_r(void *context, void *memory, u32 bytes)
 
     required = (bytes + 4 + 15 < 16 + 15) ? 16 : (bytes + 4 + 15) & ~15;
 
-    if ((long)oldSize < (long)required) {
+    if (oldSize < required) {
         next = (HeapChunk *)((char *)oldChunk + oldSize);
         if (next == ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree || !(((HeapChunk *)((char *)next + (next->size & ~1)))->size & 1)) {
             nextSize = next->size & ~3;

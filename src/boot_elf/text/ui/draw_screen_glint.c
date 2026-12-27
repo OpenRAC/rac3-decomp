@@ -1,22 +1,28 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/draw_screen_glint.h"
+#include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 388618.c's earlier functions */
-extern void (*camera_view_callbacks[2])(s32);
 extern f32 vec3_dot(void *, void *);
 extern void vec_set_length(s32 a, s32 b, f32 x);
 extern s32 timer_tick(void *);
 
 /* localdecomp:start func_00388638 */
 /* from the NTSC decomp's func_00388610 (US boot_elf); PAL's tail differs */
-typedef int Q_00388638 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00388638;
-typedef struct { V_00388638 pos[4]; s32 rgba[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } GlintPacket;
-typedef struct { u8 p0[0x24]; f32 uv_scale_x, uv_scale_y; u8 p2C[8]; f32 glint_speed, glint_position; s32 glint_delay; } GlintDisplay;
+typedef struct { vu0_v4 pos[4]; s32 rgba[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } GlintPacket;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x24];
+    /* 0x24 */ f32 uv_scale_x;
+    /* 0x28 */ f32 uv_scale_y;
+    /* 0x2C */ u8 unk_2C[8];
+    /* 0x34 */ f32 glint_speed;
+    /* 0x38 */ f32 glint_position;
+    /* 0x3C */ s32 glint_delay;
+} GlintDisplay;
 __asm__(".extern D_001D59B0_00388638, 4");
 __asm__(".extern D_001D59B4_00388638, 4");
 __asm__(".extern D_001D59B8_00388638, 4");
@@ -33,18 +39,15 @@ extern f32 moby_display_corner_v;
 extern f32 D_001D595C_00388638;
 extern f32 D_001D5960_00388638;
 extern f32 D_001D5964_00388638;
-extern V_00388638 camera_views;
-extern s32 timer_tick(void *);
-extern void math_lerp_vec4(V_00388638 *, V_00388638, V_00388638, f32);
-extern void vec3_cross(V_00388638 *, V_00388638, V_00388638);
-extern f32 vec3_dot(void *, void *);
-extern void vec_set_length(s32 a, s32 b, f32 x);
+extern vu0_v4 camera_views;
+extern void math_lerp_vec4(vu0_v4 *, vu0_v4, vu0_v4, f32);
+extern void vec3_cross(vu0_v4 *, vu0_v4, vu0_v4);
 extern f32 lerp(f32, f32, f32);
 extern void fx_quad_draw();
 extern s32 rand_int(s32, s32);
 /* Adds the x, y and z of two vectors on VU0 and stores the result in d. */
-static __inline__ void vaddA_00388638(V_00388638 *out, V_00388638 *a, V_00388638 *b) {
-    Q_00388638 sum, addend;
+static __inline__ void vaddA_00388638(vu0_v4 *out, vu0_v4 *a, vu0_v4 *b) {
+    vu0_q sum, addend;
     __asm__("lqc2 %0, %1" : "=j"(sum) : "m"(*a));
     __asm__("lqc2 %0, %1" : "=j"(addend) : "m"(*b));
     __asm__("vadd.xyz %0, %0, %1" : "+j"(sum) : "j"(addend));
@@ -54,10 +57,10 @@ static __inline__ void vaddA_00388638(V_00388638 *out, V_00388638 *a, V_00388638
    the camera, and slides it along by the object's speed; probably a glint sweeping over a
    screen. When the band reaches the end it wraps around and waits a random delay, and nothing is
    drawn while that timer runs. */
-void draw_screen_glint(GlintDisplay *display, V_00388638 *corners, long tex) {
+void draw_screen_glint(GlintDisplay *display, vu0_v4 *corners, long tex) {
     GlintPacket packet;
-    V_00388638 point_a, point_b;
-    Q_00388638 x0, x1, x2, x3, edge_a, edge_b;
+    vu0_v4 point_a, point_b;
+    vu0_q x0, x1, x2, x3, edge_a, edge_b;
     f32 lift, facing;
     if (timer_tick(&display->glint_delay) == 0) return;
     packet.tex1 = 0xFF9000000260UL;
@@ -78,8 +81,8 @@ void draw_screen_glint(GlintDisplay *display, V_00388638 *corners, long tex) {
     point_b = corners[3];
     math_lerp_vec4(&packet.pos[3], point_a, point_b, display->glint_position + D_001D59B0_00388638);
     {
-    V_00388638 normal;
-    V_00388638 to_camera;
+    vu0_v4 normal;
+    vu0_v4 to_camera;
     __asm__("lqc2 %0, %1" : "=j"(x0) : "m"(corners[1]));
     __asm__("lqc2 %0, %1" : "=j"(x1) : "m"(corners[0]));
     __asm__("lqc2 %0, %1" : "=j"(x2) : "m"(corners[2]));

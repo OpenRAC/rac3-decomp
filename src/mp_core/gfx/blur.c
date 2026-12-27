@@ -1,10 +1,8 @@
 #include "common.h"
+#include "structs/globals_weapons.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_init_screen_effects(void);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_build_blur_capture */
@@ -19,8 +17,10 @@ extern s32 mp_blur_capture_bytes_00292A10;
 extern u8 mp_blur_capture_packet_00292A10[];
 extern void mp_scale_texture(u8 **, s32, s32, s32, s32, s32, s32);
 extern void mp_filter_texture_256();
-/* mp_build_blur_capture: Prepare a 256-pixel copy of the frame and filter it twice. Save the
-   packet length for DMA submission. */
+/*
+ * Prepare a 256-pixel copy of the frame and filter it twice. Save the packet length for DMA
+ * submission.
+ */
 void mp_build_blur_capture(void) {
     u8 *cursor;
     unsigned long *header = (unsigned long *)mp_blur_capture_packet_00292A10;
@@ -58,8 +58,10 @@ __asm__(".extern mp_blur_first_buffer_00292B50, 16");
 __asm__(".extern mp_blur_composite_bytes_00292B50, 16");
 extern s32 mp_emit_depth_overlay();
 extern s32 mp_emit_depth_strips();
-/* mp_build_blur_composite: Construct the depth passes and composite the filtered image over the
-   full screen. Save the resulting byte count. */
+/*
+ * Construct the depth passes and composite the filtered image over the full screen. Save the
+ * resulting byte count.
+ */
 void mp_build_blur_composite(void) {
     u8 *cursor;
     cursor = mp_blur_composite_packet;
@@ -67,7 +69,7 @@ void mp_build_blur_composite(void) {
     mp_emit_depth_strips(&cursor, 1);
     mp_emit_depth_rectangle(&cursor, mp_effect_width_00292B50, mp_effect_height_00292B50, mp_effect_width_00292B50 >> 6, 0, 0, (mp_effect_width_00292B50 + 1) << 4, (mp_effect_height_00292B50 + 1) << 4, 0xFF82FF);
     mp_composite_screen_texture(&cursor, mp_blur_first_buffer_00292B50, 0x100, 0x100, 0, 1, 0x80);
-    mp_blur_composite_bytes_00292B50 = (s32)cursor - (s32)mp_blur_composite_packet;
+    mp_blur_composite_bytes_00292B50 = cursor - mp_blur_composite_packet;
 }
 /* localdecomp:end mp_build_blur_composite */
 
@@ -82,8 +84,7 @@ extern s32 mp_blur_source_frame;
 extern s32 mp_blur_first_buffer;
 extern s32 mp_draw_frame_base[];
 extern s32 mp_screen_effects_ready;
-/* mp_init_blur_packets: Reserve two work buffers, build both blur packets and mark them ready
-   in bit one. */
+/* Reserve two work buffers, build both blur packets and mark them ready in bit one. */
 void mp_init_blur_packets(void) {
     s32 cursor[4];
     cursor[0] = 0x37C000;
@@ -102,9 +103,7 @@ extern u32 *mp_packet_cursor;
 extern s32 mp_blur_capture_bytes;
 extern s32 mp_blur_composite_bytes;
 extern u8 mp_blur_capture_packet[];
-extern u8 mp_blur_composite_packet[];
-/* mp_queue_blur: Append references to the capture and composite packets in order for the
-   requested screen blur. */
+/* Append references to the capture and composite packets in order for the requested screen blur. */
 void mp_queue_blur(void) {
     mp_packet_cursor[0] = (mp_blur_capture_bytes >> 4) | 0x30000000;
     mp_packet_cursor[1] = (u32)mp_blur_capture_packet;
@@ -120,16 +119,17 @@ void mp_queue_blur(void) {
 /* localdecomp:end mp_queue_blur */
 
 /* localdecomp:start mp_init_screen_effects */
-typedef struct { u8 pad[0x150]; s16 width; s16 height; } EffectDisplay;
-extern EffectDisplay mp_video_state;
+extern struct MpVideoState mp_video_state;
 extern s32 mp_effect_height;
 extern s32 mp_effect_width;
 extern void mp_init_glow_packets();
 extern void mp_init_blur_packets();
-/* mp_init_screen_effects: Read the current display dimensions before allocating the glow and
-   blur buffers and building their packets. */
+/*
+ * Read the current display dimensions before allocating the glow and blur buffers and building
+ * their packets.
+ */
 void mp_init_screen_effects(void) {
-    EffectDisplay *display = &mp_video_state;
+    struct MpVideoState *display = &mp_video_state;
     mp_effect_width = display->width;
     mp_effect_height = display->height;
     mp_init_glow_packets();

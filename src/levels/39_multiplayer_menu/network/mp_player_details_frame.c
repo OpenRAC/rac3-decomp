@@ -3,14 +3,15 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_camera.h"
 
 LINKER_REMNANT("asm/levels", func_L39_006B32A8);
 
 /* localdecomp:start func_L39_006B32B0 */
 extern void mp_menu_elements_create(void *a0, void *p1, void *p2, void *p3, void *p4, void *p5, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5);
 
-/* mp_player_details_frame: (screen) Create the shared frame and highlight elements for Player
- * Details. */
+/* Create the shared frame and highlight elements for struct CameraTransform Details. */
 void mp_player_details_frame(void *screen)
 {
     s32 elementIds[4];
@@ -107,22 +108,20 @@ extern f32 D_001DD8A0_sda;
 __asm__(".extern D_001DD8A4_sda, 4");
 extern f32 D_001DD8A4_sda;
 
-/* item_006B3308: (item, text, x, y, width, height) Prepare the base item description and return
- * its address. */
-static __inline__ void *item_006B3308(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
-    ((PlayerDetailsItem *)item)->type = 0;
+/* Prepare the base item description and return its address. */
+static __inline__ struct MpMenuItemRecord *item_006B3308(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
 
-/* plain_006B3308: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void plain_006B3308(PlayerDetailsLabel *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     item_006B3308(item, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* text_006B3308: (item, text, x, y, width, height, initialText) Prepare the text display
- * description. */
+/* Prepare the text display description. */
 static __inline__ void text_006B3308(PlayerDetailsLabel3 *item, s32 text, f32 x, f32 y, f32 width, f32 height, char *initialText) {
     item_006B3308(item, text, x, y, width, height);
     item->base.type = 7;
@@ -134,9 +133,11 @@ static __inline__ void text_006B3308(PlayerDetailsLabel3 *item, s32 text, f32 x,
     }
 }
 
-/* mp_player_details_init: (screen) Screen 27 (Player Details). Build 26 items for player
- * identity, presence, career statistics and account actions. Return the initialized screen. */
-void *mp_player_details_init(void *screen) {
+/*
+ * Screen 27 (struct CameraTransform Details). Build 26 items for player identity, presence, career statistics and
+ * account actions. Return the initialized screen.
+ */
+void *mp_player_details_init(struct MpStatsScreen *screen) {
     PlayerDetailsLabel item0;
     PlayerDetailsLabel3 item1;
     PlayerDetailsLabel item2, item3, item4, item5, item6, item7, item8, item9, item10;
@@ -148,8 +149,8 @@ void *mp_player_details_init(void *screen) {
     s32 frame;
 
     mp_menu_init(screen);
-    *(void **)((u8 *)screen + 0x2A4) = (u8 *)screen + 0x2F4;
-    *(void **)((u8 *)screen + 0x60) = mp_player_details_methods;
+    screen->unk_2A4 = screen->unk_2F4;
+    screen->unk_60 = mp_player_details_methods;
     frame = rand_int_mp(0x39, 0x40);
 
     item_006B3308(&item0, (s32)mp_details_image_item_name, D_001DD854_sda, D_001DD858_sda, D_001DD85C_sda - D_001DD8A4_sda, D_001DD860_sda - D_001DD8A4_sda);

@@ -11,7 +11,7 @@ struct HudTexCounts {
     int loaded[16];
 };
 struct HudBank {
-    int unk0;
+    int unk_00;
     int off4;
     int off8;
     int offC;
@@ -23,11 +23,11 @@ struct HudBank {
     int has60;
     int has64;
     unsigned char pad68[0x2C];
-    int unk94;
-    int unk98;
-    int unk9C;
-    int unkA0;
-    int unkA4;
+    int unk_94;
+    int unk_98;
+    int unk_9C;
+    int unk_A0;
+    int unk_A4;
 };
 struct HudTexPage {
     unsigned int source_address;
@@ -37,8 +37,8 @@ struct HudTexPage {
 };
 struct HudState {
     int serial;
-    int unk4;
-    int unk8;
+    int unk_04;
+    int unk_08;
     int z;
     int heap_cur;
     int heap_end;
@@ -59,9 +59,15 @@ extern int mp_hud_upload_base[];
 extern int D_001D7420_sda;
 extern void gs_upload_image_mp(unsigned int, int, int, int, int, int);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x34];
+    /* 0x34 */ int unk_34;
+} HudSendResidentBankBankBytes;
+
+
 /* Uploads every image page of HUD texture bank `bank` to video memory and records where each one
    went. If the bank has no data address yet, it first links bank 0 to base. */
-void func_L39_0059C088(int bank, int base, int immediate)
+void hud_send_resident_bank(int bank, int base, int immediate)
 {
     struct HudTexCounts *counts;
     int gs_address;
@@ -83,7 +89,7 @@ void func_L39_0059C088(int bank, int base, int immediate)
     bank_bytes = bank << 2;
     first = bank == 0 ? 0 : counts->ends[bank - 1];
     i = first;
-    end = *(int *)((unsigned char *)level_texture_tables_mp.header.counts + bank_bytes + 0x34);
+    end = ((HudSendResidentBankBankBytes *)((unsigned char *)level_texture_tables_mp.header.counts + bank_bytes))->unk_34;
     do {
         for (; i < end; i++) {
             gs_block = gs_address >> 8;

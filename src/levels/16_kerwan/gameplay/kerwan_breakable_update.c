@@ -4,13 +4,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_16.h"
 #include "names/levels/shared.h"
+#include "pvars/kerwan.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L16_003DD528 */
 extern u8 zero_vector[8];
 extern s32 damage_queue_get(void *, s32, s32);
 extern void moby_play_sound(s32, s32, void *);
-extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern void glint_pieces_spawn(void *, void *, f32, s32, s32, void *, f32, f32, f32, s32, void *, s32);
@@ -19,7 +21,7 @@ extern void moby_remove(void *);
 /* When a hit arrives, plays the moby's sound, throws debris and four bursts of glint pieces from
    around it, and removes it. */
 void kerwan_breakable_update(void *moby_ptr) {
-    u8 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     vu0_v4 up_offset;
     vu0_v4 point;
     s32 i;
@@ -28,12 +30,12 @@ void kerwan_breakable_update(void *moby_ptr) {
         return;
     }
     moby_play_sound(0, 0, moby);
-    func_L01_00451FE0(moby, 0xF, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+    crate_debris_spawn(moby, 0xF, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
     for (i = 0; i < 4; i++) {
-        vec_scale(&point, moby + 0xC0, rand_range(-1.0f, 1.0f) * 3.0f);
-        vec_scale(&up_offset, moby + 0xE0, rand_range(-1.5f, 0.5f) * 3.0f);
+        vec_scale(&point, moby->matrix, rand_range(-1.0f, 1.0f) * 3.0f);
+        vec_scale(&up_offset, &moby->matrix[2], rand_range(-1.5f, 0.5f) * 3.0f);
         vec_add_ab(&point, &point, &up_offset);
-        vec_add_ab(&point, &point, moby + 0x10);
+        vec_add_ab(&point, &point, &moby->position);
         glint_pieces_spawn(moby, &point, 2.0f, 10, 1, zero_vector, 3.0f, 2.75f, 4.25f, 0x50D0E238, 0, 0xB4);
     }
     moby_remove(moby);
@@ -41,20 +43,12 @@ void kerwan_breakable_update(void *moby_ptr) {
 /* localdecomp:end func_L16_003DD528 */
 
 /* localdecomp:start func_L16_003DD6E8 */
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) V_003DD6E8;
 
 extern s32 moby_state_entered(void *);
-extern s32 damage_queue_get(void *, s32, s32);
 extern void kerwan_breakable_debris(void *, f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern void beam_burst_spawn(void *, void *, void *, s32, f32, f32, f32, s32);
 extern void moby_set_state(void *, s32, s32);
-extern void moby_remove(void *);
 extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
 extern f32 kerwan_breakable_beam_axis_x;
@@ -72,21 +66,21 @@ __asm__(".extern D_L16_001DF2AC, 4");
 
 /* Update of a breakable object: when hit, throws debris, spawns a burst of light beams tinted
    0x8EF3F4 with a texture that depends on the level, and switches to state 1, which removes it. */
-void kerwan_breakable_beam_update(u8 *moby) {
-    s32 *pvars = *(s32 **)(moby + 0x68);
+void kerwan_breakable_beam_update(struct Moby *moby) {
+    struct KerwanBreakableBeamVars *pvars = moby->pvar;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (moby_state_entered(moby) != 0) {
-            *pvars = 0;
+            pvars->unk_00 = 0;
         }
         if (damage_queue_get(moby, -1, 0) != 0) {
             s32 texture;
 
             kerwan_breakable_debris(moby, 1.3f, 1.0f);
             {
-                V_003DD6E8 axis = { kerwan_breakable_beam_axis_x, kerwan_breakable_beam_axis_y, kerwan_breakable_beam_axis_z };
-                V_003DD6E8 offset = { kerwan_breakable_beam_offset_x, kerwan_breakable_beam_offset_y, kerwan_breakable_beam_offset_z };
+                vu0_v4 axis = { kerwan_breakable_beam_axis_x, kerwan_breakable_beam_axis_y, kerwan_breakable_beam_axis_z };
+                vu0_v4 offset = { kerwan_breakable_beam_offset_x, kerwan_breakable_beam_offset_y, kerwan_breakable_beam_offset_z };
 
                 vec_set_length(&axis, &axis, 1.0f);
                 switch (level_current) {
@@ -97,7 +91,7 @@ void kerwan_breakable_beam_update(u8 *moby) {
                     texture = 0x6E;
                     break;
                 }
-                beam_burst_spawn(moby + 0x10, &offset, &axis, texture, 5.0f, 0.0f, 35.0f, 0x8EF3F4);
+                beam_burst_spawn(&moby->position, &offset, &axis, texture, 5.0f, 0.0f, 35.0f, 0x8EF3F4);
             }
             moby_set_state(moby, 1, -1);
         }
@@ -110,13 +104,8 @@ void kerwan_breakable_beam_update(u8 *moby) {
 /* localdecomp:end func_L16_003DD6E8 */
 
 /* localdecomp:start func_L16_003DD860 */
-extern void moby_play_sound(s32, s32, void *);
-extern f32 rand_range(f32, f32);
-extern void vec_scale(void *, void *, f32);
 extern s32 rand_below(s32);
-extern void glint_pieces_spawn(void *, void *, f32, s32, s32, void *, f32, f32, f32, s32, void *, s32);
 extern void kerwan_breakable_flutter_pieces_throw(void *, void *, s32, s32, s32, s32, s32, f32, f32);
-extern u8 zero_vector[8];
 __asm__(".extern D_L16_001D66B0, 16");
 extern s32 kerwan_breakable_debris_count;
 __asm__(".extern D_L16_001DF2B0, 4");
@@ -124,7 +113,7 @@ __asm__(".extern D_L16_001DF2B0, 4");
 /* Plays the moby's sound and throws a level-tuned number of debris pieces from random points
    around it, spread sideways and forward by the two factors. */
 void kerwan_breakable_debris(void *moby_ptr, f32 side_spread, f32 forward_spread) {
-    u8 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     vu0_v4 tmp;
     vu0_v4 point;
     vu0_q qc;
@@ -133,12 +122,12 @@ void kerwan_breakable_debris(void *moby_ptr, f32 side_spread, f32 forward_spread
     side_spread = side_spread * 8.0f;
     forward_spread = forward_spread * 4.0f;
     for (i = 0; i < kerwan_breakable_debris_count; i++) {
-        vec_scale(&point, moby + 0xD0, rand_range(-side_spread, side_spread));
-        vec_scale(&tmp, moby + 0xC0, rand_range(-forward_spread, forward_spread));
+        vec_scale(&point, &moby->matrix[1], rand_range(-side_spread, side_spread));
+        vec_scale(&tmp, moby->matrix, rand_range(-forward_spread, forward_spread));
         vec_add_ab(&point, &point, &tmp);
-        vec_scale(&tmp, moby + 0xE0, rand_range(0.0f, 1.0f) * 4.0f);
+        vec_scale(&tmp, &moby->matrix[2], rand_range(0.0f, 1.0f) * 4.0f);
         vec_add_ab(&point, &point, &tmp);
-        __asm__("lqc2 %0, %1" : "=j"(qc) : "m"(*(vu0_v4 *)(moby + 0x10)));
+        __asm__("lqc2 %0, %1" : "=j"(qc) : "m"(moby->position));
         {
             vu0_q qa, qr;
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(point));

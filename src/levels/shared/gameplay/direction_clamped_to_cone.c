@@ -11,8 +11,10 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_scale(f32 *, void *, f32);
 
-/* Writes to out the direction from v to the object's point at +0x12B0, limited to an angle of y
-   radians from its axis at +0x3B0, with length x. */
+/*
+ * Writes to out the direction from v to the object's point, limited to an angle of y radians from
+ * its axis, with length x.
+ */
 void direction_clamped_to_cone(u8 *ratchet, f32 *out, void *from, f32 length, f32 unused_f13, f32 max_angle) {
     f32 axis[4];
     f32 cos_angle;

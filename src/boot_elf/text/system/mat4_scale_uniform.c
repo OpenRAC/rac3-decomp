@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/boot_elf.h"
+#include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void vec_rotate_axis(void *, void *, void *, f32);
@@ -70,7 +71,6 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038D950);
 
 ASM_FUNC("asm/boot_elf/handwritten", func_0038D970);
 
-typedef int u128_t __attribute__((mode(TI)));
 ASM_FUNC("asm/boot_elf/handwritten", func_0038D990);
 
 /* localdecomp:start func_0038D9D0 */

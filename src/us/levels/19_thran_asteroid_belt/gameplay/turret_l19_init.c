@@ -1,52 +1,53 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L19_003CEEF8 (src/levels/19_thran_asteroid_belt/L19_003CDD90.c) */
 #include "vu0.h"
-extern void turret_l19_init_us(u8 *);
-extern void func_003BE418(void *, s32, s32);
+extern void turret_l19_init_us(struct Moby *);
+extern void moby_anim_cut_us(void *, s32, s32);
 
 /* localdecomp:start func_L19_003CCD90 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3CEEF8;
-extern V4_3CEEF8 D_L19_001E8E60_003CCD90;
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern f32 func_00388730(void *, void *);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003BDA38(void *, s32, void *);
+extern vu0_v4 D_L19_001E8E60_003CCD90;
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
+extern f32 vec3_dot_us(void *, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern void moby_point_position_us(void *, s32, void *);
 extern void joint_layer_hook(void *, s32, void *);
 
 /* Initializes the moby's vars (small counters and constants), snaps it to a stored position if a
  * coll_line along its direction hits, then sets up an anim cut and two joint blocks via
  * `joint_layer_hook`. */
-void turret_l19_init_us(u8 *obj) {
-    u8 *p = *(u8 **)(obj + 0x68);
-    V4_3CEEF8 a;
-    V4_3CEEF8 b;
+void turret_l19_init_us(struct Moby *obj) {
+    struct TurretL19Vars *p = obj->pvar;
+    vu0_v4 a;
+    vu0_v4 b;
 
-    p[0x58] = 0xA;
-    p[0x5A] = 2;
-    *(f32 *)(p + 0x40) = 0.3f;
-    p[0x3E] = 3;
-    p[0x39] = 0;
-    p[0x3F] = 0;
-    p[0x64] = 0;
-    if (*(s16 *)(p + 0x34) == 0) {
-        *(s16 *)(p + 0x34) = 1;
-        *(f32 *)(p + 0x30) = 1.0f;
+    p->damage.unk_28 = 0xA;
+    p->damage.unk_2A = 2;
+    p->damage.aim_height = 0.3f;
+    p->damage.life_state = 3;
+    p->damage.unk_09 = 0;
+    p->damage.unk_0F = 0;
+    p->damage.unk_34 = 0;
+    if (p->damage.max_health == 0) {
+        p->damage.max_health = 1;
+        p->damage.health = 1.0f;
     }
-    vec_add_ab(&a, obj + 0x10, obj + 0xE0);
-    func_003886E8(&b, obj + 0xE0, -10.0f);
-    vec_add_ab(&b, &b, obj + 0x10);
-    if (func_003CE740(&a, &b, 0, obj, 0) != 0)
-        *(V4_3CEEF8 *)(obj + 0x10) = D_L19_001E8E60_003CCD90;
-    *(s32 *)(p + 0x118) = 0;
-    func_003BE418(obj, 2, 0);
-    func_003BDA38(obj, 1, p + 0x130);
-    vec_sub_ba(p + 0x130, p + 0x130, obj + 0x10);
-    func_003886E8(p + 0x130, obj + 0xE0, func_00388730(p + 0x130, obj + 0xE0));
-    vec_add_ba(p + 0x130, p + 0x130, obj + 0x10);
-    joint_layer_hook(obj, 2, p + 0x80);
-    joint_layer_hook(obj, 0, p + 0xC0);
+    vec_add_ab(&a, &obj->position, &obj->matrix[2]);
+    vec_scale_us(&b, &obj->matrix[2], -10.0f);
+    vec_add_ab(&b, &b, &obj->position);
+    if (coll_line_us(&a, &b, 0, obj, 0) != 0)
+        *(vu0_v4 *)&obj->position = D_L19_001E8E60_003CCD90;
+    p->unk_118 = 0;
+    moby_anim_cut_us(obj, 2, 0);
+    moby_point_position_us(obj, 1, &p->unk_130);
+    vec_sub_ba(&p->unk_130, &p->unk_130, &obj->position);
+    vec_scale_us(&p->unk_130, &obj->matrix[2], vec3_dot_us(&p->unk_130, &obj->matrix[2]));
+    vec_add_ba(&p->unk_130, &p->unk_130, &obj->position);
+    joint_layer_hook(obj, 2, &p->layer);
+    joint_layer_hook(obj, 0, &p->layer.rotation);
 }
 /* localdecomp:end func_L19_003CCD90 */

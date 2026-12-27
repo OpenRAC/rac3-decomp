@@ -4,6 +4,8 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/hud_gui_create_mp.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_005A9310 */
 void gui_set_aspect_mode(s32);
@@ -17,14 +19,8 @@ void hud_gui_apply_aspect_mp(void) {
 /* localdecomp:end func_L39_005A9310 */
 
 /* localdecomp:start func_L39_005A9338 */
-typedef struct { u8 pad0[0x84]; s32 f84; } HudGuiCreateMemoryViewMp;
-typedef struct {
-    u8 pad0[0x1A0];
-    s32 f1A0, f1A4, f1A8, f1AC, f1B0, f1B4, f1B8, f1BC, f1C0, f1C4, f1C8, f1CC;
-} HudGuiCreatePadViewMp;
-extern HudGuiCreateMemoryViewMp memory_slots_mp[];
+extern struct MemorySlotsMp memory_slots_mp[];
 extern HudGuiCreatePadViewMp mp_controllers[];
-extern s32 mp_player_settings[];
 extern s32 mp_hud_gui;
 __asm__(".extern D_L39_002412DC, 16");
 extern s32 current_level_mp;
@@ -43,21 +39,21 @@ extern void hud_gui_apply_aspect_mp(void);
 void hud_gui_create_mp(void) {
     s32 ui;
 
-    mp_memset((void *)memory_slots_mp->f84, 0xCD, 0x40000);
-    mp_controllers->f1A0 = 0;
-    mp_controllers->f1A4 = 0;
-    mp_controllers->f1A8 = 0;
-    mp_controllers->f1AC = 0;
-    mp_controllers->f1B0 = 0;
-    mp_controllers->f1B4 = 0;
-    mp_controllers->f1B8 = 0;
-    mp_controllers->f1BC = 0;
-    mp_controllers->f1C0 = 0;
-    mp_controllers->f1C4 = 0;
-    mp_controllers->f1C8 = 0;
-    mp_controllers->f1CC = 0;
+    mp_memset((void *)memory_slots_mp->memory, 0xCD, 0x40000);
+    mp_controllers->unk_1A0 = 0;
+    mp_controllers->unk_1A4 = 0;
+    mp_controllers->unk_1A8 = 0;
+    mp_controllers->unk_1AC = 0;
+    mp_controllers->unk_1B0 = 0;
+    mp_controllers->unk_1B4 = 0;
+    mp_controllers->unk_1B8 = 0;
+    mp_controllers->unk_1BC = 0;
+    mp_controllers->unk_1C0 = 0;
+    mp_controllers->unk_1C4 = 0;
+    mp_controllers->unk_1C8 = 0;
+    mp_controllers->unk_1CC = 0;
     ((void (*)(s32))hud_gui_apply_aspect_mp)(mp_player_settings[0]);
-    ui = gui_memory_map_construct_mp(placement_new(0x24EE0, memory_slots_mp->f84), 0x40000);
+    ui = gui_memory_map_construct_mp(placement_new(0x24EE0, memory_slots_mp->memory), 0x40000);
     mp_hud_gui = ui;
     if (current_level_mp == 0x1F5) {
         *(void (**)(void))(ui + 0x24D9C) = func_L01_003F1F08_005A9338;

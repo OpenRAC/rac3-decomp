@@ -6,12 +6,9 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_busy_icon_hide.h"
 
 /* localdecomp:start func_L39_00689610 */
-/*
- * mp_menu_busy_icon_hide: Hides the six busy icon elements. The manager calls it at the start
- * of every update.
- */
 extern s32 mp_menu_frame_elements[];
 extern void gui_element_set_flags();
+/* Hides the busy icon. The manager calls it at the start of every update. */
 void mp_menu_busy_icon_hide(void) {
     s32 i;
     s32 *element;
@@ -26,17 +23,6 @@ void mp_menu_busy_icon_hide(void) {
 /* localdecomp:end func_L39_00689610 */
 
 /* localdecomp:start func_L39_00689670 */
-/*
- * mp_menu_build_items: Builds a screen's widgets from its item table. The screen takes its
- * frame rectangle (+0x50 to +0x5C) from the table (+0x38 to +0x44), the count (+0x4C) and the
- * item descriptions (+0x50). For each item the kind (the first word) picks the widget class and
- * its object size, made in the screen's arena (+0x2A4): 0 base widget, 1 label, 2 toggle row, 3
- * choice row, 4 image, 5 list box, 6 number spinner, 7 text row, 8 text field, 9 text line, 10
- * slider, 11 button, 12 panel. Each widget gets state 3 (or 1 for the images, buttons and
- * panels) through its vtable method +0x1C and a back pointer to the screen. Then the arena end
- * and size are recorded (+0x294, +0x298), the first selectable widget is highlighted
- * (mp_menu_select_item) and, the first time, the shared frame is built (`mp_menu_frame_elements_create`).
- */
 typedef struct MpMenuBuildScreen MpMenuBuildScreen;
 typedef struct {
     u8 pad0[0x1C];
@@ -94,6 +80,13 @@ extern void mp_menu_row_ids_begin(s32, s32);
 extern void mp_menu_slot_reset(s32);
 extern void mp_menu_frame_elements_create(void);
 extern u8 mp_menu_timeout_enabled;
+/*
+ * Makes the widgets of a menu from its table of items, by the type of each item. The screen takes
+ * its frame rectangle from the table, the count and the item descriptions. For each item the kind
+ * (the first word) picks the widget class and its object size, made in the screen's arena: 0 base
+ * widget, 1 label, 2 toggle row, 3 choice row, 4 image, 5 list box, 6 number spinner, 7 text row,
+ * 8 text field, 9 text line, 10 slider, 11 button, 12 panel.
+ */
 void mp_menu_build_items(MpMenuBuildScreen *menu, MpMenuItemTable *layout) {
     s32 arena_next;
     s32 i;
@@ -175,12 +168,12 @@ void mp_menu_build_items(MpMenuBuildScreen *menu, MpMenuItemTable *layout) {
 /* localdecomp:end func_L39_00689670 */
 
 /* localdecomp:start func_L39_00689A70 */
-/*
- * mp_menu_elements_free: Frees the shared frame elements (`gui_slot_release_mp` with 2) and marks the frame as not built.
- */
 void gui_slot_release_mp(s32);
-extern u8 mp_menu_timeout_enabled;
 
+/*
+ * Gives back the GUI elements of the menu frame. Frees the shared frame elements
+ * (`gui_slot_release_mp` with 2) and marks the frame as not built.
+ */
 void mp_menu_elements_free(void) {
     gui_slot_release_mp(2);
     mp_menu_timeout_enabled = 0;
@@ -188,14 +181,13 @@ void mp_menu_elements_free(void) {
 /* localdecomp:end func_L39_00689A70 */
 
 /* localdecomp:start func_L39_00689A90 */
-/*
- * Hides the element `mp_menu_status_line_id`[0] when `timer_tick` reports its condition (the cursor
- * hint).
- */
 extern s32 mp_menu_status_line_timer_sda;
 extern int mp_menu_status_line_id[];
 extern int timer_tick(char *);
-extern void gui_element_set_flags();
+/*
+ * Hides the status line when its time is over. Hides the element `mp_menu_status_line_id`[0] when
+ * `timer_tick` reports its condition (the cursor hint).
+ */
 void mp_menu_status_line_tick(void)
 {
     /* The element hidden here is shared frame id 0x10, the status line. */
@@ -206,22 +198,18 @@ void mp_menu_status_line_tick(void)
 /* localdecomp:end func_L39_00689A90 */
 
 /* localdecomp:start func_L39_00689AC8 */
-/*
- * mp_menu_status_line_set: Shows the status line (element 0x10 of the shared frame) with text
- * 0xF69 formatted with val, and starts its timer at 0x96 frames. Does nothing before the frame
- * is built. a0 is not used.
- */
 extern s32 mp_menu_status_line_timer __attribute__((section(".sdata")));
-extern u8 mp_menu_timeout_enabled;
-extern s32 mp_menu_frame_elements[];
 extern u8 mp_menu_status_line_format[];
 extern s32 mp_menu_status_line_text;
 __asm__(".extern D_L39_0024D7B0, 32");
-extern void gui_element_set_flags();
 extern char *text_get(s32);
 extern void gui_element_set_text(s32, u8 *);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
 
+/*
+ * Shows a message in the status line for 150 frames. Does nothing before the frame is built. a0 is
+ * not used.
+ */
 void mp_menu_status_line_set(s32 unused, s32 message) {
     if (mp_menu_timeout_enabled != 0) {
         mp_menu_status_line_timer = 0x96;
@@ -233,26 +221,21 @@ void mp_menu_status_line_set(s32 unused, s32 message) {
 /* localdecomp:end func_L39_00689AC8 */
 
 /* localdecomp:start func_L39_00689B58 */
-/*
- * If the frame is built, passes its arguments to `gui_element_set_position` for the element
- * `mp_menu_status_line_id`[0] (places it).
- */
-extern int mp_menu_status_line_id[];
 extern void gui_element_set_position(int);
 
+/*
+ * Puts the status line in its place. If the frame is built, passes its arguments to
+ * `gui_element_set_position` for the element `mp_menu_status_line_id`[0] (places it).
+ */
 void mp_menu_status_line_place(void) {
-    if (*(unsigned char *)&mp_menu_timeout_enabled != 0)
+    if (mp_menu_timeout_enabled != 0)
         gui_element_set_position(mp_menu_status_line_id[0]);
 }
 /* localdecomp:end func_L39_00689B58 */
 
 /* localdecomp:start func_L39_00689B80 */
-/*
- * If the frame is built, hides the element `mp_menu_status_line_id`[0].
- */
-extern int mp_menu_status_line_id[];
-extern void gui_element_set_flags();
 __asm__(".extern D_L39_003D28C0, 16");
+/* Hides the status line. If the frame is built, hides the element `mp_menu_status_line_id`[0]. */
 void mp_menu_status_line_hide(void)
 {
     if (mp_menu_timeout_enabled)
@@ -261,13 +244,14 @@ void mp_menu_status_line_hide(void)
 /* localdecomp:end func_L39_00689B80 */
 
 /* localdecomp:start func_L39_00689BB0 */
-/*
- * libc_localeconv: Passes its arguments to gui_element_set_flags for the element `mp_menu_title_text_id`[0] (the existing
- * table name for it is wrong: this function does not read a locale).
- */
 extern s32 mp_menu_title_text_id[];
 void gui_element_set_flags(s32);
 
+/*
+ * Sets the flags of the title text. libc_localeconv: Passes its arguments to gui_element_set_flags
+ * for the element `mp_menu_title_text_id`[0] (the existing table name for it is wrong: this
+ * function does not read a locale).
+ */
 void mp_menu_element_set_flags(void) {
     /* gui_element_set_flags on shared frame id 0xC, the title text; the mask and value arguments
        pass straight through. */

@@ -41,8 +41,10 @@ extern char *mp_strcpy(char *, char *);
 extern void *CRYPTO_malloc(s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-/* SSL_CIPHER_description: Format protocol, key exchange, authentication, cipher and MAC details
- * for cipher in buf of size len. Return the description or null. */
+/*
+ * Format protocol, key exchange, authentication, cipher and MAC details for cipher in buf of size
+ * len. Return the description or null.
+ */
 char *SSL_CIPHER_description(SslCipherInfo *cipher, char *buf, s32 len) {
     s32 is_export, kl;
     char *ver, *exp;

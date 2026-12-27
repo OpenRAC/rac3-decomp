@@ -1,42 +1,45 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_enemies.h"
+#include "structs/moby.h"
+#include "structs/shared_enemies_records.h"
 
 /* localdecomp:start func_L13_003AF6F8 */
 void moby_anim_blend(s32, s32, s32, s32);
 /* Copies a Tyhrranoid's settings (zones, radii, paths, areas and flags) from the pvars of source
    into those of moby, probably when a spawner creates it, and switches to animation 0. */
-void tyhrranoid_copy_settings(void *moby, void *source) {
+void tyhrranoid_copy_settings(struct Moby *moby, struct Moby *source) {
     f32 radius;
     f32 radius_2;
-    void *pvars;
-    void *settings;
+    struct TyhrranoidCopySettingsVars *pvars;
+    struct TyhrranoidCopySettingsRecord *settings;
 
-    settings = *(void **)((u8 *)source + 0x68);
-    pvars = *(void **)((u8 *)moby + 0x68);
-    *(u8 *)((u8 *)pvars + 0x26D) = (u8) (*(u8 *)((u8 *)settings + 0x80));
-    *(s32 *)((u8 *)pvars + 0x370) = (s32) (*(s32 *)settings);
-    radius = *(f32 *)((u8 *)settings + 4);
+    settings = source->pvar;
+    pvars = moby->pvar;
+    pvars->unk_26D = (u8) (settings->unk_80);
+    pvars->unk_370 = (s32) (settings->unk_00);
+    radius = settings->radius;
     if (radius > 0.0f) {
-        *(f32 *)((u8 *)pvars + 0x374) = radius;
+        pvars->radius = radius;
     }
-    *(s32 *)((u8 *)pvars + 0x378) = (s32) (*(s32 *)((u8 *)settings + 8));
-    radius_2 = *(f32 *)((u8 *)settings + 0xC);
+    pvars->unk_378 = (s32) (settings->unk_08);
+    radius_2 = settings->radius_2;
     if (radius_2 > 0.0f) {
-        *(f32 *)((u8 *)pvars + 0x37C) = radius_2;
+        pvars->radius_2 = radius_2;
     }
-    *(s32 *)((u8 *)pvars + 0x380) = (s32) (*(s32 *)((u8 *)settings + 0x10));
-    *(s32 *)((u8 *)pvars + 0x384) = (s32) (*(s32 *)((u8 *)settings + 0x14));
-    *(s32 *)((u8 *)pvars + 0x388) = (s32) (*(s32 *)((u8 *)settings + 0x38));
-    *(s32 *)((u8 *)pvars + 0x394) = (s32) (*(s32 *)((u8 *)settings + 0x68));
-    *(s32 *)((u8 *)pvars + 0x390) = (s32) (*(s32 *)((u8 *)settings + 0x78));
-    *(s32 *)((u8 *)pvars + 0x398) = (s32) (*(s32 *)((u8 *)settings + 0x2C));
-    *(s32 *)((u8 *)pvars + 0x39C) = (s32) (*(s32 *)((u8 *)settings + 0x28));
-    *(u8 *)((u8 *)pvars + 0x3AB) = (u8) (*(u8 *)((u8 *)settings + 0x30));
-    *(f32 *)((u8 *)pvars + 0x3C4) = (f32) (*(f32 *)((u8 *)settings + 0x84));
-    *(s32 *)((u8 *)pvars + 0x3D0) = (s32) (*(s32 *)((u8 *)settings + 0x88));
-    *(u16 *)((u8 *)pvars + 0x3A8) = (u16) (*(u16 *)((u8 *)settings + 0x8C));
-    if ((*(u8 *)((u8 *)moby + 0x43)) != 0) {
+    pvars->unk_380 = (s32) (settings->unk_10);
+    pvars->unk_384 = (s32) (settings->unk_14);
+    pvars->unk_388 = (s32) (settings->unk_38);
+    pvars->unk_394 = (s32) (settings->unk_68);
+    pvars->unk_390 = (s32) (settings->unk_78);
+    pvars->unk_398 = (s32) (settings->unk_2C);
+    pvars->unk_39C = (s32) (settings->unk_28);
+    pvars->unk_3AB = (u8) (settings->unk_30);
+    pvars->unk_3C4 = (f32) (settings->unk_84);
+    pvars->unk_3D0 = (s32) (settings->unk_88);
+    pvars->unk_3A8 = (u16) (settings->unk_8C);
+    if ((moby->cur_seq) != 0) {
         moby_anim_blend((s32) moby, 0, 0, 0);
     }
 }

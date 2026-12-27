@@ -4,8 +4,10 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start vu0_normalize_xyz */
-/* vu0_normalize_xyz: Use VU0 to divide the source XYZ vector by its length. Store the unit
- * vector in destination with W cleared. The opening stores precede the source load. */
+/*
+ * Use VU0 to divide the source XYZ vector by its length. Store the unit vector in destination with
+ * W cleared. The opening stores precede the source load.
+ */
 void vu0_normalize_xyz(void *destination, void *source) {
     __asm__ __volatile__(
         "sqc2 $vf9, 0(%0)\n"
@@ -35,8 +37,10 @@ void vu0_normalize_xyz(void *destination, void *source) {
 /* localdecomp:end vu0_normalize_xyz */
 
 /* localdecomp:start vu0_scale_vector */
-/* vu0_scale_vector: Multiply all four source components by scale in VU0 and store the result
- * in destination. The opening stores also touch destination at offset 0x30. */
+/*
+ * Multiply all four source components by scale in VU0 and store the result in destination. The
+ * opening stores also touch destination at offset 0x30.
+ */
 void vu0_scale_vector(void *destination, void *source, f32 scale) {
     __asm__ __volatile__(
         "sq $11, 0x30($4)\n"
@@ -59,8 +63,10 @@ void vu0_scale_vector(void *destination, void *source, f32 scale) {
 /* localdecomp:end vu0_scale_vector */
 
 /* localdecomp:start vu0_identity_matrix */
-/* vu0_identity_matrix: Write a four by four identity matrix to destination. The sequence
- * starting at 0x13D5C0 rotates a single one across the four vector lanes. */
+/*
+ * Write a four by four identity matrix to destination. The sequence starting at 0x13D5C0 rotates a
+ * single one across the four vector lanes.
+ */
 void vu0_identity_matrix(void *destination) {
     __asm__ __volatile__(
         "sqc2 $vf5, 0x30($4)\n"

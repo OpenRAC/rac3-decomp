@@ -17,7 +17,6 @@ s32 font_draw_centered_no_shadow_l01(s32 x, s32 y, s32 color, s32 str, s32 len) 
 LINKER_REMNANT("asm/levels", func_L01_00412A88);
 
 /* localdecomp:start func_L01_00412A98 */
-extern void font_draw_string(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
 
 /* Draws len characters of str in the given color at the given scale, centered horizontally on x
    with its top at y and no drop shadow. */

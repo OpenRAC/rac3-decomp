@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_004C5F70 */

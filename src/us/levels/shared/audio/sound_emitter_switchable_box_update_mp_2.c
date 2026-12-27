@@ -1,55 +1,35 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L39_005756C0 (src/levels/shared/L39_00574F20.c). */
+#include "structs/shared_audio_records.h"
+#include "structs/sound.h"
 #include "common.h"
 #include "vu0.h"
 extern u8 mp_sound_state_us[];
 extern s32 sound_play_at_object_mp(s32, s32, void *, s32);
 extern s32 sound_set_volume_mp(u32, s32);
 #include "vu0.h"
-extern u8 mp_sound_state_us[];
-extern s32 sound_play_at_object_mp(s32, s32, void *, s32);
+#include "structs/camera_types.h"
+#include "structs/audio_types.h"
 extern s32 rand_below_mp_us(s32);
 extern void sound_stop_mp(s32);
 
 /* localdecomp:start func_L39_00574998 */
-typedef struct SwitchBoxSoundDef {
-    f32 f0;
-    f32 f4;
-    u8 pad8[4];
-    s32 fC;
-    u8 pad10[8];
-    u8 f18;
-    u8 pad19[7];
-} SwitchBoxSoundDef;
 
-typedef struct AmbientBoxSwitchVars {
-    s32 ids[4];
-    s32 s10;
-    s32 s14;
-    s32 s18;
-    s32 sA;
-    s32 sB;
-    s32 k;
-    s32 pad28;
-    s32 w2C;
-} AmbientBoxSwitchVars;
 
 extern s32 mp_level_sound_defs_us;
 extern vu0_v4 view_camera_mp_us[];
-extern u8 mp_sound_state_us[];
 extern u8 mp_sound_slot_positions_us[];
-extern void func_003888C8(void *, void *, void *);
-extern f32 func_00388770(void *);
-extern s32 func_00388398(void *);
-extern s32 sound_play_at_object_mp(s32, s32, void *, s32);
-extern void sound_stop_mp(s32);
-extern s32 sound_set_volume_mp(u32, s32);
-extern s32 rand_below_mp_us(s32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern f32 vec_length_us(void *);
+extern s32 timer_tick_us(void *);
 
-void sound_emitter_switchable_box_update_mp_us(u8 *self)
+
+/* Like the falloff box emitter `sound_emitter_box_update_mp`, but it can switch between four
+   sounds: when a new one is requested, both slots are stopped before playing on with it. */
+void sound_emitter_switchable_box_update_mp_us(struct SoundEmitterSwitchableRecord *self)
 {
-    AmbientBoxSwitchVars *sub = *(AmbientBoxSwitchVars **)(self + 8);
+    AmbientBoxSwitchVars *sub = self->pvars;
     vu0_v4 d;
     vu0_v4 v;
     vu0_v4 w;
@@ -61,34 +41,34 @@ void sound_emitter_switchable_box_update_mp_us(u8 *self)
     s32 a;
     s32 b;
 
-    if (sub->w2C != -1) {
+    if (sub->id_index2 != -1) {
         {
-            s32 idx = sub->sA;
-            u8 *slot;
+            s32 idx = sub->sound;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = mp_sound_state_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
+                slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_mp(idx);
             }
         }
-        sub->sA = -1;
+        sub->sound = -1;
         {
-            s32 idx = sub->sB;
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = mp_sound_state_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
+                slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_mp(idx);
             }
         }
-        sub->k = sub->w2C;
-        sub->sB = -1;
-        sub->w2C = -1;
+        sub->id_index = sub->id_index2;
+        sub->sound2 = -1;
+        sub->id_index2 = -1;
     }
-    vec_sub_ba(&d, view_camera_mp_us, self + 0x40);
+    vec_sub_ba(&d, view_camera_mp_us, &self->unk_40);
     d.w = 0;
     inside = 1;
-    func_003888C8(&v, &d, self + 0x50);
+    vec_rotate_by_matrix_us(&v, &d, &self->unk_50);
     if (v.x > 1.0f) {
         v.x = 1.0f;
         inside = 0;
@@ -111,29 +91,29 @@ void sound_emitter_switchable_box_update_mp_us(u8 *self)
         v.z = -1.0f;
         inside = 0;
     }
-    ent = (SwitchBoxSoundDef *)(sub->ids[sub->k] * 32 + mp_level_sound_defs_us);
+    ent = (SwitchBoxSoundDef *)(sub->ids[sub->id_index] * 32 + mp_level_sound_defs_us);
     flags = 0;
-    if (ent->f18) flags |= 4;
+    if (ent->unk_18) flags |= 4;
     if (inside == 1) {
         {
-            s32 idx = sub->sA;
-            u8 *slot;
+            s32 idx = sub->sound;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = mp_sound_state_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
+                slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_mp(idx);
             }
         }
-        sub->sA = -1;
+        sub->sound = -1;
         {
-            s32 idx = sub->sB;
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
-            if (idx == -1 || (slot = mp_sound_state_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-                if (func_00388398(&sub->s18)) {
-                    sub->sB = sound_play_at_object_mp(sub->ids[sub->k], flags | 0x110, self, 0x400);
-                    if (sub->s14 > 0) {
-                        sub->s18 = (s32)((sub->s10 + rand_below_mp_us(sub->s14 - sub->s10)) * 60.0f);
+            if (idx == -1 || (slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
+                if (timer_tick_us(&sub->unk_18)) {
+                    sub->sound2 = sound_play_at_object_mp(sub->ids[sub->id_index], flags | 0x110, self, 0x400);
+                    if (sub->unk_14 > 0) {
+                        sub->unk_18 = (s32)((sub->unk_10 + rand_below_mp_us(sub->unk_14 - sub->unk_10)) * 60.0f);
                     }
                 }
             }
@@ -141,76 +121,76 @@ void sound_emitter_switchable_box_update_mp_us(u8 *self)
         return;
     }
     scale = 1.0f;
-    func_003888C8(&v, &v, self + 0x10);
-    vec_add_ba(&v, &v, self + 0x40);
+    vec_rotate_by_matrix_us(&v, &v, &self->unk_10);
+    vec_add_ba(&v, &v, &self->unk_40);
     vec_sub_ab(&w, view_camera_mp_us, &v);
-    len = func_00388770(&w);
-    if (ent->f4 < len) {
+    len = vec_length_us(&w);
+    if (ent->unk_04 < len) {
         {
-            s32 idx = sub->sA;
-            u8 *slot;
+            s32 idx = sub->sound;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = mp_sound_state_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
+                slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_mp(idx);
             }
         }
-        sub->sA = -1;
+        sub->sound = -1;
         {
-            s32 idx = sub->sB;
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = mp_sound_state_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) sound_stop_mp(idx);
+                slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) sound_stop_mp(idx);
             }
         }
-        sub->sB = -1;
+        sub->sound2 = -1;
     } else {
-        scale = len * (scale / (ent->f4 - ent->f0));
+        scale = len * (scale / (ent->unk_04 - ent->unk_00));
     }
     if (scale < 0.2f) {
         f32 t = (0.2f - scale) * 5.0f;
         f32 u = 1.0f - t;
-        f32 k = ent->fC / sqrt_asm(t * t + u * u);
+        f32 k = ent->unk_0C / sqrt_asm(t * t + u * u);
 
         b = t * k;
         a = u * k;
         {
-            s32 idx = sub->sB;
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
-            if (idx == -1 || (slot = mp_sound_state_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-                sub->sB = sound_play_at_object_mp(sub->ids[sub->k], flags | 0x110, self, 0x400);
+            if (idx == -1 || (slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
+                sub->sound2 = sound_play_at_object_mp(sub->ids[sub->id_index], flags | 0x110, self, 0x400);
             }
         }
-        sound_set_volume_mp(sub->sB, b);
+        sound_set_volume_mp(sub->sound2, b);
     } else {
         {
-            s32 idx = sub->sB;
-            u8 *slot;
+            s32 idx = sub->sound2;
+            struct SoundSlot *slot;
 
             if (idx != -1) {
-                slot = mp_sound_state_us + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) {
+                slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7));
+                if (slot->unk_100 == self && slot->state) {
                     sound_stop_mp(idx);
-                    sub->sB = -1;
+                    sub->sound2 = -1;
                 }
             }
         }
-        a = ent->fC * (1.0f - scale);
+        a = ent->unk_0C * (1.0f - scale);
     }
     {
-        s32 idx = sub->sA;
-        u8 *slot;
+        s32 idx = sub->sound;
+        struct SoundSlot *slot;
 
-        if (idx == -1 || (slot = mp_sound_state_us + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-            if (a > 0) sub->sA = sound_play_at_object_mp(sub->ids[sub->k], flags | 0x10, self, 0x400);
+        if (idx == -1 || (slot = (struct SoundSlot *)(mp_sound_state_us + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
+            if (a > 0) sub->sound = sound_play_at_object_mp(sub->ids[sub->id_index], flags | 0x10, self, 0x400);
         }
     }
-    if (sub->sA != -1) {
-        *(vu0_q *)(mp_sound_slot_positions_us + (sub->sA << 7)) = *(vu0_q *)&v;
+    if (sub->sound != -1) {
+        ((MpSoundSlotPositionEntry *)mp_sound_slot_positions_us)[sub->sound].unk_00 = *(vu0_q *)&v;
     }
-    sound_set_volume_mp(sub->sA, a);
+    sound_set_volume_mp(sub->sound, a);
 }
 /* localdecomp:end func_L39_00574998 */

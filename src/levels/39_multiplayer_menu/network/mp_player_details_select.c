@@ -4,15 +4,16 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_player_details_select.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006B5288 */
-/* mp_player_details_select: (screen, accountId, allowFollow) Set the target account and follow
- * permission. Clear presence and request a new lookup. */
-void mp_player_details_select(void *screen, s32 accountId, s8 allowFollow) {
-    *(s8 *)((u8 *)screen + 0x2B4) = allowFollow;
-    *(s8 *)((u8 *)screen + 0x2B6) = 1;
-    *(s32 *)((u8 *)screen + 0x2A8) = accountId;
-    *(s32 *)((u8 *)screen + 0x2AC) = 0;
+/* Set the target account and follow permission. Clear presence and request a new lookup. */
+void mp_player_details_select(struct MpScreen3 *screen, s32 accountId, s8 allowFollow) {
+    screen->allow_follow = allowFollow;
+    screen->unk_2B6 = 1;
+    screen->account_id = accountId;
+    screen->unk_2AC = 0;
 }
 /* localdecomp:end func_L39_006B5288 */
 
@@ -43,8 +44,10 @@ extern void mp_game_settings_dispose(void *, s32);
 extern u8 *mp_channel_get_info(s32 *, s32);
 extern void mp_sscanf(s32 type, s32 n, void *s);
 
-/* mp_player_details_can_follow: (screen) Return 1 if following is enabled and the destination
- * is a city or an accessible clan channel. Otherwise return 0. */
+/*
+ * Return 1 if following is enabled and the destination is a city or an accessible clan channel.
+ * Otherwise return 0.
+ */
 s32 mp_player_details_can_follow(PlayerDetailsScreen *screen) {
     PlayerDetailsClanData *lobby = mp_lobby_context_sda;
     u8 result = 0;
@@ -214,9 +217,9 @@ typedef struct PlayerDetailsScreen11 {
     u8 clanFlag;
 } PlayerDetailsScreen11;
 
-struct PlayerDetailsAccountData23;
+struct MpLobbyContext;
 __asm__(".extern D_L39_0024D760, 16");
-extern struct PlayerDetailsAccountData23 *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern char mp_player_details_number_format[];
 extern char D_001E1B28_sda[] __attribute__((section(".sdata")));
 extern char D_001DD930_sda[] __attribute__((section(".sdata")));
@@ -235,13 +238,15 @@ extern s32 mp_sprintf(char *, char *, ...);
 extern s32 mp_strlen(char *);
 extern s32 mp_player_details_can_follow(PlayerDetailsScreen *);
 
-/* id_006B5498: (record) Return the record id. */
+/* Return the record id. */
 static __inline__ s32 id_006B5498(PlayerDetailsClanIdData *record) {
     return record->clanId;
 }
 
-/* mp_player_details_refresh_account: (screen) Wait for list requests to finish, then update the
- * player's name, skill, career, clan and location. Enable actions based on presence. */
+/*
+ * Wait for list requests to finish, then update the player's name, skill, career, clan and
+ * location. Enable actions based on presence.
+ */
 void mp_player_details_refresh_account(PlayerDetailsScreen11 *screen) {
     PlayerDetailsAccountData *lobby = (PlayerDetailsAccountData *)mp_lobby_context;
     void *accounts;
@@ -483,11 +488,9 @@ typedef struct PlayerDetailsAccountData19 {
 } PlayerDetailsAccountData19;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern struct PlayerDetailsAccountData23 *mp_lobby_context;
 extern s32 mp_buddies_request(void *);
 
-/* mp_player_details_refresh_buddy: (screen) Check the latest buddy list for the target and
- * update the add and remove actions. */
+/* Check the latest buddy list for the target and update the add and remove actions. */
 void mp_player_details_refresh_buddy(PlayerDetailsAddBuddyData *screen) {
     PlayerDetailsAccountData19 *lobby = (PlayerDetailsAccountData19 *)mp_lobby_context;
     PlayerDetailsBuddyList *buddies = lobby->buddies;
@@ -548,40 +551,10 @@ void mp_player_details_refresh_buddy(PlayerDetailsAddBuddyData *screen) {
 /* localdecomp:end func_L39_006B5D00 */
 
 /* localdecomp:start func_L39_006B5F20 */
-typedef struct PlayerDetailsAccountIdData20 {
-    u8 pad0[0x1C];
-    s32 accountId;
-} PlayerDetailsAccountIdData20;
 
-typedef struct PlayerDetailsIgnorePage {
-    s32 header;
-    s32 count;
-    PlayerDetailsAccountIdData20 **entries;
-} PlayerDetailsIgnorePage;
-
-typedef struct PlayerDetailsIgnoreList {
-    u8 active;
-    u8 pad1[3];
-    s32 currentGroup;
-    u8 pending;
-    u8 pad9[7];
-    s32 revision;
-    u8 pad14[0x14];
-    PlayerDetailsIgnorePage items[1];
-} PlayerDetailsIgnoreList;
-
-typedef struct PlayerDetailsAccountData23 {
-    u8 pad0[0x30];
-    s32 *account;
-    u8 pad34[0xC];
-    PlayerDetailsIgnoreList *ignored;
-} PlayerDetailsAccountData23;
 
 /* The flag below lives in a byte-wide register in retail (it is zero-extended before its test and
  * set by a branch, not by sltiu); a plain u8 or s32 local is widened and folds to sltiu. */
-typedef struct PlayerDetailsActiveRef24 {
-    u8 active;
-} PlayerDetailsActiveRef24;
 
 typedef struct PlayerDetailsWidget26 PlayerDetailsWidget26;
 
@@ -614,16 +587,14 @@ typedef struct PlayerDetailsMessageData {
 } PlayerDetailsMessageData;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern PlayerDetailsAccountData23 *mp_lobby_context;
-extern void mp_ignore_request(PlayerDetailsIgnoreList *);
+extern void mp_ignore_request(PlayerDetailsBuddyList *);
 
-/* mp_player_details_refresh_ignore: (screen) Update ignore membership and disable conflicting
- * buddy actions. */
+/* Update ignore membership and disable conflicting buddy actions. */
 void mp_player_details_refresh_ignore(PlayerDetailsMessageData *screen) {
-    PlayerDetailsAccountData23 *lobby = mp_lobby_context;
-    PlayerDetailsIgnoreList *ignored = lobby->ignored;
-    PlayerDetailsIgnorePage *group;
-    PlayerDetailsActiveRef24 ready;
+    struct MpLobbyContext *lobby = mp_lobby_context;
+    PlayerDetailsBuddyList *ignored = (struct PlayerDetailsBuddyList *)lobby->ignore_list;
+    PlayerDetailsBuddyPage *group;
+    PlayerDetailsActiveRef ready;
     u8 found;
     s32 i;
 
@@ -645,7 +616,7 @@ void mp_player_details_refresh_ignore(PlayerDetailsMessageData *screen) {
                 ready.active = 1;
             }
         }
-        if (!ready.active || *lobby->account == screen->accountId) {
+        if (!ready.active || *(s32 *)lobby->account == screen->accountId) {
             screen->ignore->methods->changeState(screen->ignore, 2, 0);
             screen->unignore->methods->changeState(screen->unignore, 0, 0);
             return;
@@ -680,16 +651,7 @@ void mp_player_details_refresh_ignore(PlayerDetailsMessageData *screen) {
 /* localdecomp:end func_L39_006B5F20 */
 
 /* localdecomp:start func_L39_006B6158 */
-typedef struct PlayerDetailsAccountIdData28 {
-    u8 pad0[0x1C];
-    s32 accountId;
-} PlayerDetailsAccountIdData28;
 
-typedef struct PlayerDetailsClanPage {
-    s32 header;
-    s32 count;
-    PlayerDetailsAccountIdData28 **entries;
-} PlayerDetailsClanPage;
 
 typedef struct PlayerDetailsClanList {
     u8 active;
@@ -699,7 +661,7 @@ typedef struct PlayerDetailsClanList {
     u8 pad9[7];
     s32 revision;
     u8 pad14[4];
-    PlayerDetailsClanPage items[1];
+    PlayerDetailsBuddyPage items[1];
 } PlayerDetailsClanList;
 
 typedef struct PlayerDetailsClanIdData31 {
@@ -710,14 +672,7 @@ typedef struct PlayerDetailsClanIdData31 {
     PlayerDetailsClanList invitations;
 } PlayerDetailsClanIdData31;
 
-typedef struct PlayerDetailsClanData32 {
-    u8 pad0[0x38];
-    PlayerDetailsClanIdData31 *clan;
-} PlayerDetailsClanData32;
 
-typedef struct PlayerDetailsActiveRef33 {
-    u8 active;
-} PlayerDetailsActiveRef33;
 
 typedef struct PlayerDetailsScreen34 {
     u8 pad0[0x2A8];
@@ -733,19 +688,19 @@ typedef struct PlayerDetailsScreen34 {
     s32 memberRevision;
 } PlayerDetailsScreen34;
 
-struct PlayerDetailsAccountData23;
+struct MpLobbyContext;
 __asm__(".extern D_L39_0024D760, 16");
-extern struct PlayerDetailsAccountData23 *mp_lobby_context;
 extern void mp_clan_request_sent_invites(PlayerDetailsClanIdData31 *);
 extern void mp_clan_request_members(PlayerDetailsClanIdData31 *);
 
-/* mp_player_details_refresh_clan: (screen) Compare the account with both the invitation and
- * membership lists after their revisions change. */
+/*
+ * Compare the account with both the invitation and membership lists after their revisions change.
+ */
 void mp_player_details_refresh_clan(PlayerDetailsScreen34 *screen) {
-    PlayerDetailsClanIdData31 *clan = ((PlayerDetailsClanData32 *)mp_lobby_context)->clan;
-    PlayerDetailsClanPage *invitations;
-    PlayerDetailsClanPage *members;
-    PlayerDetailsActiveRef33 ready;
+    PlayerDetailsClanIdData31 *clan = ((struct MpLobbyContext *)mp_lobby_context)->clan;
+    PlayerDetailsBuddyPage *invitations;
+    PlayerDetailsBuddyPage *members;
+    PlayerDetailsActiveRef ready;
     u8 invited;
     u8 member;
     s32 i;

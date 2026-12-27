@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
 #include "names/variants/levels/shared/text/font_print_window_mp.h"
+#include "structs/text_types.h"
 
 /* localdecomp:start func_L39_00593468 */
 typedef struct {
@@ -22,8 +23,6 @@ typedef struct {
     s16 shadow_dx;   /* 0x18 */
     s16 shadow_dy;   /* 0x1A */
 } FontPrintWindow;
-typedef struct { u32 w0; u32 w4; } FontGlyph;
-typedef struct { s16 ch; s8 adj; u8 end; } FontKerningPair;
 
 extern s32 font_decode_char(u8 *p, s32 off, s32 *out);
 extern s32 font_string_width(u8 *, s32, f32);
@@ -67,8 +66,8 @@ __asm__(".extern D_001D7144_sda, 1");
    and records the widest line and total height in the window. `font_window_layout_cache_mode` selects caching the
    layout (1) or reusing it (2). */
 void font_print_window_mp(void *window, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long shadow_color) {
-    FontPrintWindow *window_data = (FontPrintWindow *)window;
-    u8 *str = (u8 *)text;
+    FontPrintWindow *window_data = window;
+    u8 *str = text;
     s16 line_starts[504];
     s16 line_ends[504];
     s16 line_colors[504];
@@ -152,10 +151,10 @@ void font_print_window_mp(void *window, f32 sx, f32 sy, long color, char *text, 
                         s32 nx;
                         i += font_decode_char(str, i, &glyph);
                         e = (FontGlyph *)(glyph * 8 + font_current_glyphs_mp);
-                        if (e->w4 & 0x1F800000) {
-                            f32 b = (f32)(s32)(((e->w0 >> 25) + 2) & 0xFC) * quarter_scale;
-                            f32 adv = (kern + (f32)(((e->w4 >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((e->w4 >> 23) & 0x3F) * sx;
-                            f32 w = (f32)((e->w4 >> 23) & 0x3F) * sx;
+                        if (e->unk_04 & 0x1F800000) {
+                            f32 b = (f32)(s32)(((e->unk_00 >> 25) + 2) & 0xFC) * quarter_scale;
+                            f32 adv = (kern + (f32)(((e->unk_04 >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((e->unk_04 >> 23) & 0x3F) * sx;
+                            f32 w = (f32)((e->unk_04 >> 23) & 0x3F) * sx;
                             if (first) {
                                 first = 0;
                             } else {
@@ -166,8 +165,8 @@ void font_print_window_mp(void *window, f32 sx, f32 sy, long color, char *text, 
                                 nx = next_glyph;
                                 if (nx != 0) {
                                     x += adv + kern;
-                                    if (e->w0 & 0xFFF0) {
-                                        FontKerningPair *kp = (FontKerningPair *)(font_current_kerning_mp + ((e->w0 >> 2) & 0x3FFC));
+                                    if (e->unk_00 & 0xFFF0) {
+                                        FontKerningPair *kp = (FontKerningPair *)(font_current_kerning_mp + ((e->unk_00 >> 2) & 0x3FFC));
                                         s32 r;
                                         if (kp != 0) {
                                             s32 j2;
@@ -307,9 +306,24 @@ void font_print_window_mp(void *window, f32 sx, f32 sy, long color, char *text, 
 /* localdecomp:end func_L39_00593468 */
 
 /* localdecomp:start func_L39_00593E40 */
-/* from the frontbin twin `text_box_draw_list` (nonmatching/frontbin/`text_box_draw_list`.c draft) */
-typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE, h10; u16 h12; s16 h14, h16; } B_00593E40;
-typedef struct { u32 w0, w1; } G_00593E40;
+typedef struct {
+    /* 0x00 */ s16 unk_00;
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s16 unk_04;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ s16 unk_0C;
+    /* 0x0E */ s16 unk_0E;
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ u16 unk_12;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ s16 unk_16;
+} B_00593E40;
+typedef struct {
+    /* 0x00 */ u32 unk_00;
+    /* 0x04 */ u32 w1;
+} G_00593E40;
 extern s32 font_list_selected_color_mp;
 __asm__(".extern D_L39_00242844, 16");
 __asm__(".extern D_001D7120_sda, 8");
@@ -329,18 +343,18 @@ void font_print_list_mp(B_00593E40 *window, f32 scale, long color, u8 **items, s
     s32 j;
     f32 quarter, wrap_width;
 
-    if (mp_current_mode != 1 && !(window->h12 & 0x10)) {
-        packet_set_scissor(window->h4, window->h6 - 1, window->h0, window->h2 - 1);
+    if (mp_current_mode != 1 && !(window->unk_12 & 0x10)) {
+        packet_set_scissor(window->unk_04, window->unk_06 - 1, window->unk_00, window->unk_02 - 1);
     }
     first = 1;
     D_001D7119_sda = 1;
     char_limit = -1;
     quarter = scale * 0.25f;
-    if ((*(u8 *)&window->h12 ^ 1) & 1) {
-        wrap_width = (f32)(window->h6 - window->h8);
+    if ((*(u8 *)&window->unk_12 ^ 1) & 1) {
+        wrap_width = (f32)(window->unk_06 - window->unk_08);
     } else {
-        s32 r = window->h6 - window->h8;
-        s32 l = window->h8 - window->h4;
+        s32 r = window->unk_06 - window->unk_08;
+        s32 l = window->unk_08 - window->unk_04;
         if (r < l) l = r;
         wrap_width = (f32)l;
         wrap_width *= 2.0f;
@@ -372,7 +386,7 @@ void font_print_list_mp(B_00593E40 *window, f32 scale, long color, u8 **items, s
                     pos += font_decode_char(s, pos, &glyph);
                     {
                         if (((G_00593E40 *)font_current_glyphs_mp)[glyph].w1 & 0x1F800000) {
-                            f32 f = (f32)(s32)(((((G_00593E40 *)font_current_glyphs_mp)[glyph].w0 >> 25) + 2) & 0xFC) * quarter;
+                            f32 f = (f32)(s32)(((((G_00593E40 *)font_current_glyphs_mp)[glyph].unk_00 >> 25) + 2) & 0xFC) * quarter;
                             if (first) first = 0;
                             else w -= f;
                             w += (f32)((((G_00593E40 *)font_current_glyphs_mp)[glyph].w1 >> 23) & 0x3F) * scale;
@@ -398,49 +412,49 @@ void font_print_list_mp(B_00593E40 *window, f32 scale, long color, u8 **items, s
     {
         s32 y, i;
         {
-            s32 t = line_count * window->h10;
-            window->hC = 0;
-            window->hE = t;
-            y = window->hA;
-            if (window->h12 & 2) y -= t >> 1;
+            s32 t = line_count * window->unk_10;
+            window->unk_0C = 0;
+            window->unk_0E = t;
+            y = window->unk_0A;
+            if (window->unk_12 & 2) y -= t >> 1;
         }
         for (i = 0; i < line_count; i++) {
-            if (y + window->h10 >= window->h0 && window->h2 >= y) {
+            if (y + window->unk_10 >= window->unk_00 && window->unk_02 >= y) {
                 s32 len = line_ends[i] - line_starts[i] + 1;
                 s32 wpx;
                 if (char_limit > 0 && char_limit < len) len = char_limit;
                 wpx = font_string_width(lines[i] + line_starts[i], len, 1.0f);
-                if (window->hC < wpx) window->hC = wpx;
-                if (!(window->h12 & 4)) {
+                if (window->unk_0C < wpx) window->unk_0C = wpx;
+                if (!(window->unk_12 & 4)) {
                     u16 fl;
                     font_list_selected_color_mp = cb;
                     D_001D7120_sda[0] = color;
-                    fl = window->h12;
+                    fl = window->unk_12;
                     if (fl & 8) {
                         f32 x, yy;
                         u16 hx;
                         if (fl & 1) {
-                            x = (f32)(window->h8 - (wpx >> 1)) + (f32)window->h14 * 0.0625f;
-                            hx = window->h8;
+                            x = (f32)(window->unk_08 - (wpx >> 1)) + (f32)window->unk_14 * 0.0625f;
+                            hx = window->unk_08;
                         } else {
-                            x = (f32)window->h8 + (f32)window->h14 * 0.0625f;
-                            hx = window->h8;
+                            x = (f32)window->unk_08 + (f32)window->unk_14 * 0.0625f;
+                            hx = window->unk_08;
                         }
-                        yy = (f32)y + (f32)window->h16 * 0.0625f;
+                        yy = (f32)y + (f32)window->unk_16 * 0.0625f;
                         if (line_colors[i] == 5) {
                             *selected_x = (s16)hx;
-                            *selected_y = (s32)yy + (s32)((f32)window->h10 * 0.5f - 0.5f);
+                            *selected_y = (s32)yy + (s32)((f32)window->unk_10 * 0.5f - 0.5f);
                         }
                         ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))font_draw_string)(x, yy, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                     } else {
                         if (fl & 1) {
-                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))font_draw_string)((f32)(window->h8 - (wpx >> 1)), (f32)y, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))font_draw_string)((f32)(window->unk_08 - (wpx >> 1)), (f32)y, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         } else {
-                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))font_draw_string)((f32)window->h8, (f32)y, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))font_draw_string)((f32)window->unk_08, (f32)y, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         }
                         if (line_colors[i] == 5) {
-                            *selected_x = window->h8;
-                            *selected_y = y + (s32)((f32)window->h10 * 0.5f - 0.5f);
+                            *selected_x = window->unk_08;
+                            *selected_y = y + (s32)((f32)window->unk_10 * 0.5f - 0.5f);
                         }
                     }
                 }
@@ -449,11 +463,11 @@ void font_print_list_mp(B_00593E40 *window, f32 scale, long color, u8 **items, s
                     if (char_limit <= 0) break;
                 }
             }
-            y += window->h10;
+            y += window->unk_10;
         }
     }
     D_001D7119_sda = 0;
-    if (mp_current_mode != 1 && !(window->h12 & 0x10)) {
+    if (mp_current_mode != 1 && !(window->unk_12 & 0x10)) {
         packet_set_scissor(0, screen_width_l39 - 1, 0, screen_height_l39 - 1);
     }
 }

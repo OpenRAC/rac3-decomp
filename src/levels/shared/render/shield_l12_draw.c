@@ -3,26 +3,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_12.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_render.h"
+#include "structs/moby.h"
 
-typedef struct {
-    void (*f0)(void *);
-    void (*f4)(void *);
-} Class19E1Interface;
 
 /* localdecomp:start func_L12_003E61E0 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_003E61E0;
 
-typedef struct {
-    u8 pad00[0x4C];
-    f32 radius;
-    s32 i50;
-    u8 pad54[0x5C - 0x54];
-    f32 growth;
-} ShieldDrawVars;
 
 typedef struct {
     u8 pad000[0x250];
@@ -90,12 +78,12 @@ __asm__(".extern D_L12_001DF374, 4");
 
 /* Draw callback for the shield: fades its layers by growth and camera distance, then draws a
    scrolling sphere and two rippling ones with fog color set to black. */
-void shield_l12_draw(u8 *moby) {
-    V4_003E61E0 bounds;
-    V4_003E61E0 angles;
-    V4_003E61E0 matrix[4];
-    V4_003E61E0 *pos;
-    ShieldDrawVars *pvars;
+void shield_l12_draw(struct Moby *moby) {
+    vu0_v4 bounds;
+    vu0_v4 angles;
+    vu0_v4 matrix[4];
+    vu0_v4 *pos;
+    struct Shield3Vars *pvars;
     f32 camera_distance;
     f32 shell_alpha;
     f32 ripple_alpha;
@@ -104,18 +92,18 @@ void shield_l12_draw(u8 *moby) {
     s32 color;
     u8 type;
 
-    pos = (V4_003E61E0 *)(moby + 0x10);
+    pos = &moby->position;
     bounds = *pos;
-    pvars = *(ShieldDrawVars **)(moby + 0x68);
+    pvars = moby->pvar;
     bounds.w = pvars->radius;
-    if (sphere_frustum_classify(&bounds, (f32)*(s16 *)(moby + 0x32)) == -1) {
+    if (sphere_frustum_classify(&bounds, (f32)moby->draw_dist) == -1) {
         return;
     }
     camera_distance = vec_distance(pos, view_camera_position);
-    if ((f32)*(s16 *)(moby + 0x32) < camera_distance) {
+    if ((f32)moby->draw_dist < camera_distance) {
         return;
     }
-    type = moby[0x20];
+    type = moby->state;
     if (type == 2) {
         if (pvars->growth < shield_l12_ripple_fade_in_start) {
             ripple_alpha = 0.0f;
@@ -150,7 +138,7 @@ void shield_l12_draw(u8 *moby) {
         ripple_alpha = 1.0f;
         shell_alpha = 1.0f;
     }
-    fade_start = (f32)*(s16 *)(moby + 0x32) - shield_l12_fade_distance;
+    fade_start = (f32)moby->draw_dist - shield_l12_fade_distance;
     if (fade_start < camera_distance) {
         f32 k = 1.0f - (camera_distance - fade_start) / shield_l12_fade_distance;
         ripple_alpha *= k;
@@ -170,9 +158,9 @@ void shield_l12_draw(u8 *moby) {
         vec_scale(&matrix[0], &matrix[0], pvars->radius);
         vec_scale(&matrix[1], &matrix[1], pvars->radius);
         vec_scale(&matrix[2], &matrix[2], pvars->radius);
-        matrix_multiply(matrix, moby + 0xC0, matrix);
-        matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
-        fx_sphere_draw(matrix, shield_l12_shell_texture, color, pvars->i50, 1, scroll + 0.5f, shield_l12_shell_facing_threshold, shield_l12_shell_facing_slope);
+        matrix_multiply(matrix, moby->matrix, matrix);
+        matrix[3] = *(vu0_v4 *)&moby->position;
+        fx_sphere_draw(matrix, shield_l12_shell_texture, color, pvars->rings, 1, scroll + 0.5f, shield_l12_shell_facing_threshold, shield_l12_shell_facing_slope);
     }
     if (0.0f < ripple_alpha) {
         f32 phase;
@@ -185,18 +173,18 @@ void shield_l12_draw(u8 *moby) {
         vec_scale(&matrix[0], &matrix[0], pvars->radius);
         vec_scale(&matrix[1], &matrix[1], pvars->radius);
         vec_scale(&matrix[2], &matrix[2], pvars->radius);
-        matrix_multiply(matrix, moby + 0xC0, matrix);
-        matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
-        fx_sphere_draw(matrix, shield_l12_ripple_texture, color, pvars->i50, 1, scroll, shield_l12_ripple_facing_threshold, shield_l12_ripple_facing_slope);
+        matrix_multiply(matrix, moby->matrix, matrix);
+        matrix[3] = *(vu0_v4 *)&moby->position;
+        fx_sphere_draw(matrix, shield_l12_ripple_texture, color, pvars->rings, 1, scroll, shield_l12_ripple_facing_threshold, shield_l12_ripple_facing_slope);
         qzero(&angles);
         angles.z = angle_wrap_front(fast_sin(phase) * (shield_l12_wobble_degrees * 0.017453292f));
         matrix_from_angles(matrix, &angles);
         vec_scale(&matrix[0], &matrix[0], pvars->radius);
         vec_scale(&matrix[1], &matrix[1], pvars->radius);
         vec_scale(&matrix[2], &matrix[2], pvars->radius);
-        matrix_multiply(matrix, moby + 0xC0, matrix);
-        matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
-        fx_sphere_draw(matrix, shield_l12_ripple_texture, color, pvars->i50, 1, scroll + 0.5f, shield_l12_ripple_facing_threshold, shield_l12_ripple_facing_slope);
+        matrix_multiply(matrix, moby->matrix, matrix);
+        matrix[3] = *(vu0_v4 *)&moby->position;
+        fx_sphere_draw(matrix, shield_l12_ripple_texture, color, pvars->rings, 1, scroll + 0.5f, shield_l12_ripple_facing_threshold, shield_l12_ripple_facing_slope);
     }
     packet_set_gs_register(0x3D, (unsigned long)level_fog_record_rilgar.r | ((unsigned long)level_fog_record_rilgar.g << 8) | ((unsigned long)level_fog_record_rilgar.b << 16));
 }

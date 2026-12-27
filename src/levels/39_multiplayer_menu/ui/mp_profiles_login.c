@@ -3,17 +3,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_profiles_login.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_0068C4E0 */
-/*
- * mp_profiles_login: Logs in the profile arg1 to the account service. A profile with a stored
- * name uses it; otherwise the player is asked for a name with the on-screen keyboard (text
- * 0x1183, up to 16 characters) until a non-empty one is entered (an empty one shows text
- * 0x1B9E). While it runs the status text is 0xF76. On success it flags the screen (+0x2B9),
- * refreshes the lobby tables and sets the status 0xF77; on failure the status depends on the
- * service's error: 0x12D5 for -0x3E6, 0x12D0 for -0x3D2 and 0xF78 otherwise. Returns non-zero
- * on success.
- */
 typedef struct {
     u8 pad0[0x1D];
     u8 key[0x20];
@@ -23,11 +16,11 @@ typedef struct {
 } MpProfileRecord;
 typedef struct {
     u8 pad0[0x30];
-    u8 *p30;
+    u8 *unk_30;
     u8 pad34[0x4];
     u8 *clan;
     u8 pad3C[0x18];
-    u8 *p54;
+    u8 *service;
 } MpLobbyContext;
 
 extern MpProfileRecord mp_player_profiles[];
@@ -48,15 +41,27 @@ extern s32 mp_clan_refresh(void *, s32);
 extern void mp_clan_set_opponent(void *, s32, s32);
 extern void mp_local_profile_assign(s32, s32);
 
-s32 mp_profiles_login(u8 *screen, s32 profile)
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x6C];
+    /* 0x6C */ s32 state;
+} MpLobbyContextUnk30;
+
+
+/*
+ * Logs in with a profile, and offers to make a new account if there is none. A profile with a
+ * stored name uses it; otherwise the player is asked for a name with the on-screen keyboard (text
+ * 0x1183, up to 16 characters) until a non-empty one is entered (an empty one shows text 0x1B9E).
+ * While it runs the status text is 0xF76.
+ */
+s32 mp_profiles_login(struct MpProfilesLoginScreen *screen, s32 profile)
 {
     u8 account_name[0x11];
     u8 *key = mp_player_profiles[profile].key;
-    u8 *clan;
+    struct MpClan *clan;
     s32 signed_in;
-    void *manager;
+    struct MpMenuManager *manager;
 
-    (*(s32 *)(screen + 0x338))++;
+    (screen->timer)++;
     mp_memset(account_name, 0, 0x11);
     if (mp_player_profiles[profile].flags & 1) {
         mp_strncpy((s32)account_name, (s32)mp_player_profiles[profile].name, 0x10);
@@ -71,20 +76,20 @@ s32 mp_profiles_login(u8 *screen, s32 profile)
         }
     }
     mp_menu_status_line_set(screen, text_get(0xF76));
-    signed_in = mp_account_sign_in(mp_lobby_context->p30, key, (s32)account_name);
+    signed_in = mp_account_sign_in(mp_lobby_context->unk_30, key, (s32)account_name);
     do {
         if (signed_in) {
-            screen[0x2B9] = 1;
-            mp_news_chat_mode_zero(mp_lobby_context->p54);
+            screen->unk_2B9 = 1;
+            mp_news_chat_mode_zero(mp_lobby_context->service);
             mp_clan_refresh(mp_lobby_context->clan, 1);
             clan = mp_lobby_context->clan;
-            if (*(s32 *)clan >= 0 && clan[0x34]) {
+            if (clan->unk_00 >= 0 && clan->unk_34) {
                 mp_clan_set_opponent(clan, -1, -1);
             }
             mp_local_profile_assign(profile, 0);
             mp_menu_status_line_set(screen, text_get(0xF77));
         } else {
-            switch (*(s32 *)(mp_lobby_context->p30 + 0x6C)) {
+            switch (((MpLobbyContextUnk30 *)mp_lobby_context->unk_30)->state) {
             case -0x3E6:
                 mp_menu_status_line_set(screen, text_get(0x12D5));
                 break;
@@ -97,7 +102,7 @@ s32 mp_profiles_login(u8 *screen, s32 profile)
             }
         }
     } while (0);
-    (*(s32 *)(screen + 0x338))--;
+    (screen->timer)--;
     return signed_in;
 }
 /* localdecomp:end func_L39_0068C4E0 */

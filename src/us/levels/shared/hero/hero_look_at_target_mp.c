@@ -1,36 +1,42 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_hero_records.h"
 
-/* NTSC-U counterpart of func_L39_0063C840 (src/levels/shared/L39_0063BDE0.c): 0.05328 -> 0.037; 0.432 -> 0.3; 0.03024 -> 0.021; 0.3888 -> 0.27; 0.02016 -> 0.014 */
+/*
+ * NTSC-U version of `hero_look_at_target_mp` in
+ * src/levels/shared/hero/hero_strafe_buttons_update_mp.c. Constants changed from PAL to NTSC-U:
+ * 0.05328 -> 0.037; 0.432 -> 0.3; 0.03024 -> 0.021; 0.3888 -> 0.27; 0.02016 -> 0.014.
+ */
 extern u8 hero_value_decode_table_us[];
 #include "vu0.h"
-extern u8 hero_value_decode_table_us[];
-extern f32 func_00389468(f32, f32);
-extern u8 hero_value_decode_table_us[];
-extern void hero_neck_spring_set_gains_mp(u8 *, f32, f32);
-extern void hero_waist_spring_set_gains_mp(u8 *, f32, f32);
+#include "structs/moby.h"
+#include "structs/hero_types.h"
+extern f32 angle_between_us(f32, f32);
+extern void hero_neck_spring_set_gains_mp(struct HeroLookAtRecord *, f32, f32);
+extern void hero_waist_spring_set_gains_mp(struct HeroLookAtRecord *, f32, f32);
 
 /* localdecomp:start func_L39_00639FF8 */
-typedef union MpProtectedValueBuf {
-    u8 b[8];
-    u16 h[4];
-    u32 w[2];
-} MpProtectedValueBuf;
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0063C840;
 
 extern u8 *mp_target_mobys_us[];
 __asm__(".extern D_L39_002412AC, 16");
 extern s32 frame_count_mp_us;
-extern u8 *func_0037E0B8(void *);
-extern f32 func_00388800(void *, void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003893C8(f32, f32);
+extern u8 *moby_damage_record_us(void *);
+extern f32 vec_distance_xy_us(void *, void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_sub_us(f32, f32);
 extern void hero_point_local_mp(void *, void *, s32, f32, f32, f32);
 extern void hero_raise_along_up(void *, void *, void *, f32);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void hero_chest_spring_set_gains_mp(u8 *, f32, f32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
+extern void hero_chest_spring_set_gains_mp(struct HeroLookAtRecord *, f32, f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_v4 unk_10;
+} HeroLookAtRecordBest;
+
 
 /* reads an obfuscated 32-bit state stored as an index byte at q */
 static __inline__ u32 DecU_0063C840(u8 *q) {
@@ -91,14 +97,19 @@ static __inline__ s32 Gt16_0063C840(u8 *q, s16 v) {
     return Dec16_0063C840(q) > v;
 }
 
-void hero_look_at_target_mp(u8 *o) {
+/*
+ * Head and aim tracking: every eighth frame picks a nearby moby of interest (by priority, then
+ * distance and angle, not on the hero's own team, in sight) and turns the hero's head and waist
+ * towards it, or towards the locked target, within limits.
+ */
+void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
     s32 v;
-    u8 *m;
-    u8 *r;
+    struct Moby *m;
+    struct HeroLookAtRecord2 *r;
     u8 *best;
     s32 i;
-    u8 *p;
-    u8 *q;
+    struct Moby *p;
+    struct HeroLookAtTargetRecord *q;
     f32 bestPri;
     f32 bestScore;
     f32 d;
@@ -109,52 +120,52 @@ void hero_look_at_target_mp(u8 *o) {
     f32 b;
 
     v = 0;
-    if (*(s32 *)(o + 0x1078) != 0) {
-        v = *(s32 *)(o + 0x3E0) == 0;
+    if (o->unk_1078 != 0) {
+        v = o->unk_3E0 == 0;
     }
-    if ((DecU_0063C840(o + 0x19E6) ^ 1) != 0 && (DecU_0063C840(o + 0x19E6) ^ 4) != 0 &&
-        (DecU_0063C840(o + 0x19E6) ^ 2) != 0 && (DecU_0063C840(o + 0x19E6) ^ 7) != 0 &&
-        DecU_0063C840(o + 0x19E6) != 0) {
-        *(u8 **)(o + 0x2454) = 0;
+    if ((DecU_0063C840(o->unk_19E6) ^ 1) != 0 && (DecU_0063C840(o->unk_19E6) ^ 4) != 0 &&
+        (DecU_0063C840(o->unk_19E6) ^ 2) != 0 && (DecU_0063C840(o->unk_19E6) ^ 7) != 0 &&
+        DecU_0063C840(o->unk_19E6) != 0) {
+        o->best = 0;
     } else {
-        V4_0063C840 pos;
-        V4_0063C840 tmp;
+        vu0_v4 pos;
+        vu0_v4 tmp;
 
     if (!v) {
-        if (((frame_count_mp_us + 4) & 7) == *(s32 *)(o + 0x2544)) {
+        if (((frame_count_mp_us + 4) & 7) == o->unk_2544) {
             bestScore = 100000000.0f;
             bestPri = 0.0f;
             best = 0;
             for (i = 0; (m = mp_target_mobys_us[i]) != 0; i++) {
-                r = func_0037E0B8(m);
+                r = moby_damage_record_us(m);
                 if (r == 0) {
                     continue;
                 }
-                if (r[8] == *(s32 *)(o + 0x2548)) {
+                if (r->unk_08 == o->unk_2548) {
                     continue;
                 }
-                d = func_00388800(o + 0xA0, m + 0x10);
-                if ((f32)r[0x28] < d) {
+                d = vec_distance_xy_us(&o->unk_A0, &m->position.x);
+                if ((f32)r->unk_28 < d) {
                     continue;
                 }
-                ang = func_00389468(func_00388A28(*(f32 *)(m + 0x10) - *(f32 *)(o + 0xA0),
-                                                *(f32 *)(m + 0x14) - *(f32 *)(o + 0xA4)),
-                                  *(f32 *)(o + 0xB8));
+                ang = angle_between_us(fast_atan2_us(m->position.x - o->unk_A0,
+                                                m->position.y - o->unk_A4),
+                                  o->angle);
                 if (1.919862151145935f < ang) {
                     continue;
                 }
-                if (1.0471975803375244f < fabs_asm(func_00388A28(func_00388800(m + 0x10, o + 0xA0),
-                                                                 *(f32 *)(o + 0xA8) - *(f32 *)(m + 0x18)))) {
+                if (1.0471975803375244f < fabs_asm(fast_atan2_us(vec_distance_xy_us(&m->position.x, &o->unk_A0),
+                                                                 o->unk_A8 - m->position.z))) {
                     continue;
                 }
                 score = ang * d + d;
-                if (m == *(u8 **)(o + 0x2454)) {
+                if (m == o->best) {
                     score -= 1.5f;
                     if (score < 0.0f) {
                         score = 0.0f;
                     }
                 }
-                pri = (f32)r[0x29];
+                pri = (f32)r->priority;
                 if (pri > bestPri || score < bestScore) {
                     if (bestPri < pri) {
                         bestPri = pri;
@@ -163,26 +174,26 @@ void hero_look_at_target_mp(u8 *o) {
                     best = m;
                 }
             }
-            *(u8 **)(o + 0x2454) = best;
+            o->best = best;
         }
-        if (*(u8 **)(o + 0x2454) != 0) {
+        if (o->best != 0) {
             hero_point_local_mp(o, &pos, 1, 0.0f, 0.0f, 1.2000000476837158f);
-            tmp = *(V4_0063C840 *)(*(u8 **)(o + 0x2454) + 0x10);
+            tmp = ((HeroLookAtRecordBest *)o->best)->unk_10;
             hero_raise_along_up(o, &tmp, &tmp, 0.5f);
-            if (func_003CE740(&pos, &tmp, 2, 0, 0)) {
-                *(u8 **)(o + 0x2454) = 0;
+            if (coll_line_us(&pos, &tmp, 2, 0, 0)) {
+                o->best = 0;
             }
         }
     }
-    if (*(u8 **)(o + 0x2454) != 0 || v) {
-    p = v ? *(u8 **)(o + 0x1078) : *(u8 **)(o + 0x2454);
-    pos = *(V4_0063C840 *)(p + 0x10);
-    q = func_0037E0B8(p);
+    if (o->best != 0 || v) {
+    p = v ? o->unk_1078 : o->best;
+    pos = p->position;
+    q = moby_damage_record_us(p);
     if (q != 0) {
         if (v) {
-            pos.z += *(f32 *)(q + 0x10);
+            pos.z += q->unk_10;
         } else {
-            pos.z += (f32)q[0x2A] * 0.125f;
+            pos.z += (f32)q->unk_2A * 0.125f;
         }
     }
     if (v) {
@@ -190,8 +201,8 @@ void hero_look_at_target_mp(u8 *o) {
     } else {
         hero_point_local_mp(o, &tmp, 1, 0.30000001192092896f, 0.0f, 0.8500000238418579f);
     }
-    a = func_003893C8(func_00388A28(pos.x - tmp.x, pos.y - tmp.y), *(f32 *)(o + 0xB8));
-    b = func_00388A28(func_00388800(&pos, &tmp), tmp.z - pos.z);
+    a = angle_sub_us(fast_atan2_us(pos.x - tmp.x, pos.y - tmp.y), o->angle);
+    b = fast_atan2_us(vec_distance_xy_us(&pos, &tmp), tmp.z - pos.z);
     if (1.029744267463684f < a) {
         a = 1.029744267463684f;
     } else if (a < -1.029744267463684f) {
@@ -203,7 +214,7 @@ void hero_look_at_target_mp(u8 *o) {
     if (b < -0.4363323152065277f) {
         b = -0.4363323152065277f;
     }
-    if (Gt16_0063C840(o + 0x311, -3)) {
+    if (Gt16_0063C840(o->unk_311, -3)) {
         if (0.296705961227417f < a) {
             a = 0.296705961227417f;
         } else if (a < -0.296705961227417f) {
@@ -213,18 +224,18 @@ void hero_look_at_target_mp(u8 *o) {
     }
     if (v) {
         hero_chest_spring_set_gains_mp(o, 0.0370000005f, 0.300000012f);
-        *(f32 *)(o + 0x928) = a;
+        o->unk_928 = a;
         hero_waist_spring_set_gains_mp(o, 0.0370000005f, 0.300000012f);
-        *(f32 *)(o + 0x874) = b;
+        o->unk_874 = b;
     } else {
         hero_neck_spring_set_gains_mp(o, 0.0209999997f, 0.270000011f);
-        *(f32 *)(o + 0x9D4) = b;
-        *(f32 *)(o + 0x9D8) = a * 0.699999988079071f;
+        o->unk_9D4 = b;
+        o->unk_9D8 = a * 0.699999988079071f;
         hero_chest_spring_set_gains_mp(o, 0.0140000004f, 0.300000012f);
-        *(f32 *)(o + 0x928) = *(f32 *)(o + 0x9D8) * 0.550000011920929f;
+        o->unk_928 = o->unk_9D8 * 0.550000011920929f;
     }
     }
     }
-    *(s32 *)(o + 0x1078) = 0;
+    o->unk_1078 = 0;
 }
 /* localdecomp:end func_L39_00639FF8 */

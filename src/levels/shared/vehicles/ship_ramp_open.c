@@ -4,15 +4,22 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001eaa00.h"
+#include "pvars/shared_collision.h"
+#include "structs/moby.h"
+#include "structs/shared_vehicles_records.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/vehicles_types.h"
 
-/* NTSC-U counterpart of `ship_ramp_open` (src/levels/shared/L01_003C64E0.c). Byte-exact only with
-   -mvu0-use-vf0-vf2 and @ps2as added to that file's flags; needs the divs_nops row '`ship_ramp_open` 2 2'. */
+/*
+ * NTSC-U version of `ship_ramp_open` in src/levels/shared/save/transport_passenger_slot.c:
+ * Byte-exact only with -mvu0-use-vf0-vf2 and @ps2as added to that file's flags; needs the
+ * divs_nops row '`ship_ramp_open` 2 2'.
+ */
 
 /* localdecomp:start func_L01_003C7000 */
 extern s32 level_chunk_current[];
-typedef struct { u8 p0[0x18]; u8 *p18; } ShipRampCollResult;
-extern ShipRampCollResult coll_result;
+extern struct CollResult coll_result;
 extern f32 ship_ramp_base_length;
 extern f32 ship_ramp_half_width;
 extern f32 ship_ramp_open_angle;
@@ -51,13 +58,14 @@ extern void copy_memory_aligned(void *, void *, s32);
 extern void vec_scale(void *, void *, f32);
 extern void moby_update_bounds(void *);
 
+
 /* Lowers the ship's boarding ramp by one frame (probably a ramp): finds the fold angle at which
    each side of it would reach the ground, eases the ramp towards the smaller of the two, then
    slides out its second section. Returns 1 once the ramp has reached the wanted angle. Vars
    +0xE0 is compared with the current level chunk to choose between two pairs of ramp mobys. */
-s32 ship_ramp_open(u8 *ship, u8 *vars) {
-    u8 *ramp;
-    u8 *ramp_extension;
+s32 ship_ramp_open(struct Moby *ship, struct TransportVars *vars) {
+    struct ShipRampOpenRecord *ramp;
+    struct Moby *ramp_extension;
     f32 wanted_angle;
     f32 ramp_length;
     s32 restore_collision;
@@ -65,41 +73,41 @@ s32 ship_ramp_open(u8 *ship, u8 *vars) {
     vu0_v4 tip_point;
     vu0_v4 side_offset;
 
-    if (level_chunk_current[0] == *(s32 *)(vars + 0xE0)) {
-        ramp = *(u8 **)(vars + 0xD8);
-        ramp_extension = *(u8 **)(vars + 0xDC);
+    if (level_chunk_current[0] == vars->unk_E0) {
+        ramp = vars->ramp_D8;
+        ramp_extension = vars->ramp_extension_DC;
     } else {
-        ramp = *(u8 **)(vars + 0x4C);
-        ramp_extension = *(u8 **)(vars + 0x50);
+        ramp = vars->ramp_4C;
+        ramp_extension = vars->ramp_extension_50;
     }
-    if (*(f32 *)(vars + 0x674) < ship_ramp_probe_from_angle * 0.017453292f) {
+    if (vars->wanted_angle < ship_ramp_probe_from_angle * 0.017453292f) {
         wanted_angle = ship_ramp_open_angle * 0.017453292f;
     } else {
-        u8 *p54;
+        ShipRampOpenP54 *p54;
         f32 t;
 
         /* The moby at vars +0x54 has its collision off while the ground is probed. */
         restore_collision = 0;
-        p54 = *(u8 **)(vars + 0x54);
+        p54 = vars->barrier;
         if (p54 != 0) {
-            if (*(s32 *)(p54 + 0x98) != 0) {
-                *(s32 *)(p54 + 0x98) = 0;
+            if (p54->unk_98 != 0) {
+                p54->unk_98 = 0;
                 restore_collision = 1;
             }
         }
-        ramp_length = *(f32 *)(vars + 0x6A8) + ship_ramp_base_length;
-        vec_set_length(&side_offset, ramp + 0xC0, ship_ramp_half_width);
-        vec_set_length(&tip_point, ramp + 0xE0, ramp_length);
-        vec_add_ba(&tip_point, &tip_point, ramp + 0x10);
+        ramp_length = vars->unk_6A8 + ship_ramp_base_length;
+        vec_set_length(&side_offset, &ramp->unk_C0, ship_ramp_half_width);
+        vec_set_length(&tip_point, &ramp->unk_E0, ramp_length);
+        vec_add_ba(&tip_point, &tip_point, &ramp->unk_10);
         vec_add_ba(&tip_point, &tip_point, &side_offset);
-        vec_add_ab(&hinge_point, ramp + 0x10, &side_offset);
+        vec_add_ab(&hinge_point, &ramp->unk_10, &side_offset);
         t = hinge_point.z - raycast_down_height_front(&tip_point, 0, ramp_extension, 10.0f);
-        if (coll_result.p18 == ramp || ramp_length < t) {
+        if (coll_result.moby == ramp || ramp_length < t) {
             wanted_angle = ship_ramp_open_angle * 0.017453292f;
         } else {
             wanted_angle = angle_wrap_front(fast_asin(t / ramp_length) + 1.5707964f);
-            if (level_chunk_current[0] != *(s32 *)(vars + 0xE0)) {
-                wanted_angle = angle_sub(wanted_angle, *(f32 *)(ship + 0xF4));
+            if (level_chunk_current[0] != vars->unk_E0) {
+                wanted_angle = angle_sub(wanted_angle, ship->rotation.y);
                 if (wanted_angle < 0.0f) {
                     wanted_angle += 6.2831855f;
                 }
@@ -108,20 +116,20 @@ s32 ship_ramp_open(u8 *ship, u8 *vars) {
                 wanted_angle = ship_ramp_open_angle * 0.017453292f;
             }
         }
-        vec_set_length(&tip_point, ramp + 0xE0, ramp_length);
-        vec_add_ba(&tip_point, &tip_point, ramp + 0x10);
+        vec_set_length(&tip_point, &ramp->unk_E0, ramp_length);
+        vec_add_ba(&tip_point, &tip_point, &ramp->unk_10);
         vec_sub_ba(&tip_point, &tip_point, &side_offset);
-        vec_sub_ab(&hinge_point, ramp + 0x10, &side_offset);
+        vec_sub_ab(&hinge_point, &ramp->unk_10, &side_offset);
         t = hinge_point.z - raycast_down_height_front(&tip_point, 0, ramp_extension, 10.0f);
         {
             f32 g;
 
-            if (coll_result.p18 == ramp || ramp_length < t) {
+            if (coll_result.moby == ramp || ramp_length < t) {
                 g = ship_ramp_open_angle * 0.017453292f;
             } else {
                 g = angle_wrap_front(fast_asin(t / ramp_length) + 1.5707964f);
-                if (level_chunk_current[0] != *(s32 *)(vars + 0xE0)) {
-                    g = angle_sub(g, *(f32 *)(ship + 0xF4));
+                if (level_chunk_current[0] != vars->unk_E0) {
+                    g = angle_sub(g, ship->rotation.y);
                     if (g < 0.0f) {
                         g += 6.2831855f;
                     }
@@ -135,42 +143,42 @@ s32 ship_ramp_open(u8 *ship, u8 *vars) {
             }
         }
         if (restore_collision != 0) {
-            *(s32 *)(*(u8 **)(vars + 0x54) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(vars + 0x54) + 0x24) + 0x10);
+            ((struct ShipRampOpenBarrier *)vars->barrier)->unk_98 = ((ShipRampOpenBarrierUnk24 *)((struct ShipRampOpenBarrier *)vars->barrier)->unk_24)->unk_10;
         }
     }
-    if (wanted_angle < *(f32 *)(vars + 0x674)) {
-        *(f32 *)(vars + 0x674) = wanted_angle;
-        *(s32 *)(vars + 0x98) = 0;
+    if (wanted_angle < vars->wanted_angle) {
+        vars->wanted_angle = wanted_angle;
+        *(s32 *)&vars->goal_98 = 0;
     } else {
         f32 acc = ship_ramp_open_start_speed * 0.017453292f * 0.0200000014f;
 
-        if (*(f32 *)(vars + 0x98) < acc) {
-            *(f32 *)(vars + 0x98) = acc;
+        if (vars->goal_98 < acc) {
+            vars->goal_98 = acc;
         }
-        angle_approach(vars + 0x674, wanted_angle, vars + 0x98, 0, ship_ramp_angle_accel * 0.017453292f * 0.000400000019f,
+        angle_approach(&vars->wanted_angle, wanted_angle, &vars->goal_98, 0, ship_ramp_angle_accel * 0.017453292f * 0.000400000019f,
                           ship_ramp_angle_decel * 0.017453292f * 0.000400000019f, ship_ramp_angle_max_speed * 0.017453292f * 0.0200000014f);
     }
-    *(f32 *)(vars + 0x694) = *(f32 *)(vars + 0x674);
-    if (*(s32 *)(vars + 0xB0) != 3) {
-        if (ship_ramp_extend_from_angle * 0.017453292f < *(f32 *)(vars + 0x674)) {
-            approach_eased((f32 *)(vars + 0x6A8), vars + 0x9C, ship_ramp_extension_length,
+    vars->unk_694 = vars->wanted_angle;
+    if (vars->ramp_state != 3) {
+        if (ship_ramp_extend_from_angle * 0.017453292f < vars->wanted_angle) {
+            approach_eased(&vars->unk_6A8, vars->unk_9C, ship_ramp_extension_length,
                           ship_ramp_extension_accel * 0.017453292f * 0.000400000019f,
                           ship_ramp_extension_decel * 0.017453292f * 0.000400000019f,
                           ship_ramp_extension_max_speed * 0.017453292f * 0.0200000014f);
         }
     }
-    if (level_chunk_current[0] == *(s32 *)(vars + 0xE0)) {
-        *(f32 *)(ramp + 0xF0) = angle_wrap_front(*(f32 *)(vars + 0x674));
-        mat3_from_euler_vu0(ramp + 0xC0, ramp + 0xF0);
-        *(vu0_q *)(ramp_extension + 0xF0) = *(vu0_q *)(ramp + 0xF0);
-        copy_memory_aligned(ramp_extension + 0xC0, ramp + 0xC0, 0x30);
-        vec_scale(ramp_extension + 0x10, ramp + 0xE0, *(f32 *)(vars + 0x6A8));
-        vec_add_ab(ramp_extension + 0x10, ramp_extension + 0x10, ramp + 0x10);
-        if (level_chunk_current[0] == *(s32 *)(vars + 0xE0)) {
+    if (level_chunk_current[0] == vars->unk_E0) {
+        ramp->rotation.x = angle_wrap_front(vars->wanted_angle);
+        mat3_from_euler_vu0(&ramp->unk_C0, &ramp->rotation);
+        ramp_extension->rotation = ramp->rotation;
+        copy_memory_aligned(&ramp_extension->matrix[0], &ramp->unk_C0, 0x30);
+        vec_scale(&ramp_extension->position, &ramp->unk_E0, vars->unk_6A8);
+        vec_add_ab(&ramp_extension->position, &ramp_extension->position, &ramp->unk_10);
+        if (level_chunk_current[0] == vars->unk_E0) {
             moby_update_bounds(ramp);
             moby_update_bounds(ramp_extension);
         }
     }
-    return *(f32 *)(vars + 0x674) == wanted_angle;
+    return vars->wanted_angle == wanted_angle;
 }
 /* localdecomp:end func_L01_003C7000 */

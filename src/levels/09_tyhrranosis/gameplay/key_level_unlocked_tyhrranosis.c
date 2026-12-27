@@ -4,7 +4,10 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L09_00433068 */
-typedef struct { int key; int index; } KeyLevelEntry;
+typedef struct {
+    /* 0x00 */ int key;
+    /* 0x04 */ int index;
+} KeyLevelEntry;
 extern KeyLevelEntry key_level_table_tyhrranosis[];
 __asm__(".extern D_L09_002D1D80, 16");
 extern unsigned char level_visited[8];

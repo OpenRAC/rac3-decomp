@@ -3,35 +3,23 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/gun_aim_target_mp.h"
+#include "structs/moby.h"
+#include "structs/globals_weapons.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005BAF38);
 
 /* localdecomp:start func_L39_005BAFA8 */
 #include "vu0.h"
-/* Multiplayer variant of `gun_aim_target`. */
-typedef struct {
-    u8 pad0[0x20];
-    u8 type;
-    u8 pad21[0x24 - 0x21];
-    u8 *cls;
-    u8 pad28[0x31 - 0x28];
-    u8 b31;
-    u8 pad32[0x34 - 0x32];
-    u16 flags;
-    u8 pad36[0xAA - 0x36];
-    s16 id;
-} AimTargetMoby;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_5BAFA8;
 typedef struct AimCandidate {
-    AimTargetMoby *m;
+    struct Moby *m;
     f32 score;
     struct AimCandidate *next;
     struct AimCandidate **link;
-    V4_5BAFA8 pos;
+    vu0_v4 pos;
 } AimCandidate;
 
-extern AimTargetMoby *mp_target_mobys[];
-extern f32 *moby_damage_record(AimTargetMoby *);
+extern struct Moby *mp_target_mobys[];
+extern f32 *moby_damage_record(struct Moby *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_length_xy(void *);
 extern s32 moby_is_class_type_9_mp(void *);
@@ -55,15 +43,15 @@ __asm__(".extern D_001D72AC_sda, 4");
    Optionally fills out with up to max candidates, best first. */
 void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 range, s32 *count, void **out, s32 max_count, f32 near_pitch, f32 near_yaw, void **excluded_mobys, s32 include_type_9, s32 *excluded_classes, s16 require_b31, s16 use_moby_up, s16 include_bangled)
 {
-    V4_5BAFA8 v00, v10, d, v30, v40, v50, v60, v70, v80;
+    vu0_v4 v00, v10, d, v30, v40, v50, v60, v70, v80;
     s32 raw90, raw94;
     AimCandidate *list_head[1];
     AimCandidate *tail;
     AimCandidate *n;
     AimCandidate *p;
-    AimTargetMoby *m;
-    AimTargetMoby *best = 0;
-    AimTargetMoby *first;
+    struct Moby *m;
+    struct Moby *best = 0;
+    struct Moby *first;
     f32 bestscore;
     f32 aim_yaw, aim_pitch;
     f32 dist, score, thr, ratio;
@@ -85,12 +73,12 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
     aim_pitch = fast_atan2(vec_length_xy(dir), dir[2]);
 
     for (i = 0; (m = mp_target_mobys[i]) != 0; i++) {
-        if (require_b31 != 0 && m->b31 == 0) continue;
+        if (require_b31 != 0 && m->in_view == 0) continue;
         special = 0;
-        if (m->id == 0x1A90 || m->id == 0x1ADE) special = 1;
+        if (m->oclass == 0x1A90 || m->oclass == 0x1ADE) special = 1;
         bangle_target = 0;
         is_type_9 = moby_is_class_type_9_mp(m);
-        if (m != 0 && m->cls != 0 && m->cls[0x46] == 0x16 && (m->flags & 0x4000) && m->b31 != 0) {
+        if (m != 0 && m->pclass != 0 && m->pclass->kind == 0x16 && (m->mode_flags & 0x4000) && m->in_view != 0) {
             moby_class_bangles(m, &raw90, &raw94);
             if (raw94 > 0) {
                 special = 1;
@@ -101,7 +89,7 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
         if (bangle_target != 0 && include_bangled == 0) continue;
         damage_record = moby_damage_record(m);
         if ((damage_record == 0 || (damage_record[0] <= 0.0f && is_type_9 == 0)) && bangle_target == 0) continue;
-        if (!((m != 0 && m->cls != 0 && m->cls[0x46] == 5) || is_type_9 != 0 || bangle_target != 0)) continue;
+        if (!((m != 0 && m->pclass != 0 && m->pclass->kind == 5) || is_type_9 != 0 || bangle_target != 0)) continue;
 
         if (excluded_mobys != 0) {
             for (k = 0; excluded_mobys[k] != 0; k++) {
@@ -112,25 +100,25 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
         if (excluded_classes != 0) {
             s32 jj;
             for (jj = 0; excluded_classes[jj] != -1; jj++) {
-                if (m->id == excluded_classes[jj]) break;
+                if (m->oclass == excluded_classes[jj]) break;
             }
             if (excluded_classes[jj] != -1) continue;
         }
 
-        v10 = *(V4_5BAFA8 *)((u8 *)m + 0x10);
+        v10 = m->position;
         if (damage_record != 0) {
             if (non_flat_gravity_mp != 0 || use_moby_up != 0) {
-                vec_scale(&v00, (u8 *)m + 0xE0, damage_record[4]);
+                vec_scale(&v00, &m->matrix[2], damage_record[4]);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
                 v10.z = v10.z + damage_record[4];
             }
         } else {
             if (non_flat_gravity_mp != 0 || use_moby_up != 0) {
-                vec_scale(&v00, (u8 *)m + 0xE0, *(f32 *)((u8 *)m + 0xC) * 0.0009765625f);
+                vec_scale(&v00, &m->matrix[2], m->bsphere.w * 0.0009765625f);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
-                v10.z = v10.z + *(f32 *)((u8 *)m + 0xC) * 0.0009765625f;
+                v10.z = v10.z + m->bsphere.w * 0.0009765625f;
             }
         }
         vec_sub_ab(&d, &v10, pos);
@@ -260,29 +248,22 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
 /* localdecomp:end func_L39_005BAFA8 */
 
 /* localdecomp:start func_L39_005BB950 */
-typedef struct Cand_005BB950 {
-    u8 *obj;
-    f32 score;
-    struct Cand_005BB950 *next;
-    struct Cand_005BB950 **prev;
-    vu0_q pos;
-} Cand_005BB950;
 
 typedef struct {
     u8 pad0[0x1C];
-    s32 (*f1C)(void *, s32);
+    s32 (*unk_1C)(void *, s32);
 } VT_005BB950;
 typedef struct {
     u8 pad0[3];
-    u8 b3;
+    u8 unk_03;
     u8 pad4[0x14 - 4];
     VT_005BB950 *vt;
     u8 pad18[0x19E6 - 0x18];
-    u8 b19E6;
+    u8 unk_19E6;
 } T_005BB950;
 
 extern u8 *autoaim_targets[];
-extern Cand_005BB950 aim_candidate_pool_mp_005BB950[];
+extern struct AimCandidatePoolMp aim_candidate_pool_mp_005BB950[];
 extern u8 hero_value_decode_table[];
 
 typedef union Buf_005BB950 {
@@ -324,17 +305,17 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
     extern f32 angle_between(f32, f32);
     extern void vec_scale(void *, void *, f32);
     extern f32 scalar_cubic(f32, f32, f32, f32, f32);
-    extern f32 *moby_damage_record(AimTargetMoby *);
+    extern f32 *moby_damage_record(struct Moby *);
     extern s32 coll_line(void *, void *, s32, void *, s32);
     extern s32 moby_is_class_type_9_mp(void *);
-    extern T_005BB950 *moby_get_guber(u8 *);
+    extern T_005BB950 *moby_get_guber(struct Moby *);
     f32 fallback[16];
-    Cand_005BB950 *head[1];
-    Cand_005BB950 *tail;
-    Cand_005BB950 *e;
-    Cand_005BB950 *p;
+    struct AimCandidatePoolMp *head[1];
+    struct AimCandidatePoolMp *tail;
+    struct AimCandidatePoolMp *e;
+    struct AimCandidatePoolMp *p;
     u8 *best;
-    u8 *obj;
+    struct Moby *obj;
     u8 *m;
     T_005BB950 *guber;
     f32 *damage_record;
@@ -370,24 +351,24 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
             continue;
         }
         if (require_b31 != 0) {
-            if (obj[0x31] == 0) {
+            if (obj->in_view == 0) {
                 continue;
             }
         }
-        if (!(*(u16 *)(obj + 0x34) & 0x1000)) {
+        if (!(obj->mode_flags & 0x1000)) {
             continue;
         }
         if (filter_mode == 0) {
-            if (obj[0xBE] & 0x10) {
+            if (obj->pending_flags & 0x10) {
                 continue;
             }
         } else if (filter_mode == 1) {
-            if (obj[0xBE] & 0x8) {
+            if (obj->pending_flags & 0x8) {
                 continue;
             }
         }
         is_type_9 = moby_is_class_type_9_mp(obj);
-        s19 = (*(s16 *)(obj + 0xAA) == 0x1099);
+        s19 = (obj->oclass == 0x1099);
         if (is_type_9 != 0) {
             if (include_type_9 == 0) {
                 continue;
@@ -396,23 +377,23 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
         guber = moby_get_guber(obj);
         extra = 0;
         if (guber != 0) {
-            if ((guber->b3 & 0xF) == 0) {
-                if ((decode_005BB950(&guber->b19E6) ^ 0x14) == 0) {
+            if ((guber->unk_03 & 0xF) == 0) {
+                if ((decode_005BB950(&guber->unk_19E6) ^ 0x14) == 0) {
                     continue;
                 }
                 extra = 1;
             }
-            if (guber->vt->f1C(guber, filter_mode) != 0) {
+            if (guber->vt->unk_1C(guber, filter_mode) != 0) {
                 continue;
             }
-            if (*(s16 *)(obj + 0xAA) == 0x109D) {
-                if (guber->vt->f1C(guber, -1) != 0) {
+            if (obj->oclass == 0x109D) {
+                if (guber->vt->unk_1C(guber, -1) != 0) {
                     continue;
                 }
             }
         }
         if (s19 == 0) {
-            damage_record = moby_damage_record((AimTargetMoby *)obj);
+            damage_record = moby_damage_record(obj);
         } else {
             damage_record = fallback;
         }
@@ -424,7 +405,7 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
                 continue;
             }
         }
-        if (!(obj != 0 && *(u8 **)(obj + 0x24) != 0 && (*(u8 **)(obj + 0x24))[0x46] == 5)) {
+        if (!(obj != 0 && obj->pclass != 0 && obj->pclass->kind == 5)) {
             if (is_type_9 == 0) {
                 if (s19 == 0) {
                     continue;
@@ -445,7 +426,7 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
         if (excluded_classes != 0) {
             s32 n;
             for (n = 0; excluded_classes[n] != -1; n++) {
-                if (*(s16 *)(obj + 0xAA) == excluded_classes[n]) {
+                if (obj->oclass == excluded_classes[n]) {
                     break;
                 }
             }
@@ -456,9 +437,9 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
         {
             f32 pos[4] __attribute__((aligned(16)));
             f32 d[4] __attribute__((aligned(16)));
-            *(vu0_q *)pos = *(vu0_q *)(obj + 0x10);
-            if (*(f32 *)(obj + 0xE8) < 0.95f) {
-                vec_scale(d, obj + 0xE0, damage_record[4]);
+            *(vu0_q *)pos = *(vu0_q *)&obj->position;
+            if (obj->matrix[2].z < 0.95f) {
+                vec_scale(d, &obj->matrix[2], damage_record[4]);
                 vec_add_ab(pos, pos, d);
             } else {
                 pos[2] += damage_record[4];
@@ -537,7 +518,7 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
     }
 
     while (head[0] != 0) {
-        m = head[0]->obj;
+        m = (u8 *)head[0]->obj;
         if (head[0]->score < best_score) {
             if (coll_line(from, &head[0]->pos, 0x12, m, 0) != 0) {
                 head[0] = head[0]->next;

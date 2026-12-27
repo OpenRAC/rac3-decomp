@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/us/mp_core.h"
 
 /* NTSC-U version of func_001959F8 (src/mp_core/net/update.c): 20 -> 16 */
 #include "structs/mp_net.h"
+#include "structs/mp_net_types.h"
 
 typedef struct {
     s32 uid;
@@ -11,7 +13,7 @@ typedef struct {
     MpPlayerStats stats;
     u8 padBC[0x120 - 0xBC];
     s32 state;
-    s32 field124;
+    s32 unk_124;
     s32 time;
     s32 clientCount;
     u8 pad130[0x148 - 0x130];
@@ -50,21 +52,12 @@ typedef struct {
 } Session;
 typedef struct {
     s32 size;
-    s32 field04;
+    s32 unk_04;
     struct {
         s32 error;
         s32 detail;
     } event[4];
 } NetworkStatus;
-typedef struct {
-    char id[21];
-    char key[17];
-} KeepAlive;
-typedef struct {
-    u8 pad0[12];
-    u8 command;
-    u8 rest[0x68 - 13];
-} MatchMessage;
 extern Session D_U_001A5E50;
 extern s32 D_U_002417C4;
 extern s32 D_U_00241688;
@@ -103,7 +96,7 @@ extern s32 func_U_001962E8(void);
 __asm__(".extern D_U_00241688, 4");
 __asm__(".extern D_U_00241694, 4");
 /* localdecomp:start func_U_00195AE8 */
-s32 func_U_00195AE8(void)
+s32 net_update_us(void)
 {
     union {
         struct {
@@ -128,7 +121,7 @@ s32 func_U_00195AE8(void)
     previous = D_U_001A5E50.time;
     if (D_U_001A5E50.active) {
         func_U_0014B008(&D_U_001A5E50.time);
-        D_U_001A5E50.realTime = (s32)func_U_00130760(func_U_0012DCB0(), 0x24000);
+        D_U_001A5E50.realTime = func_U_00130760(func_U_0012DCB0(), 0x24000);
         if (D_U_001A5E50.updateLobby) {
             func_U_001962D8(func_U_0017E208());
             func_U_001962E8();

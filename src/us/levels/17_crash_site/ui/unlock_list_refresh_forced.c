@@ -1,11 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_17.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L17_004771A8 (src/levels/17_crash_site/L17_004771A8.c) */
 /* localdecomp:start func_L17_00473AC8 */
-typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_4771A8;
-extern E_4771A8 unlock_list_forced_l17_us[];
+extern MenuRowsRefreshUnlockedVidcomic4ForceableView unlock_list_forced_l17_us[];
 extern u32 popup_seen_bits_us[];
 extern u8 D_00142693[];
 extern s32 unlock_list_force_available_l17_us;
@@ -17,7 +16,7 @@ __asm__(".extern D_L17_001D9408, 4");
 void unlock_list_refresh_forced_us(void) {
     s32 i = 0;
     s32 n;
-    while (unlock_list_forced_l17_us[i].f0 != 0) {
+    while (unlock_list_forced_l17_us[i].unk_00 != 0) {
         switch (unlock_list_forced_l17_us[i].mode) {
         case 1: {
             s32 k;
@@ -32,7 +31,7 @@ void unlock_list_refresh_forced_us(void) {
         }
         case 0:
         case 2: {
-            E_4771A8 *e = &unlock_list_forced_l17_us[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *e = &unlock_list_forced_l17_us[i];
             u8 v = 0;
             if ((popup_seen_bits_us[unlock_list_forced_l17_us[i].c.bit >> 2] & (1 << (unlock_list_forced_l17_us[i].c.bit & 31))) || unlock_list_force_available_l17_us) v = 1;
             e->flag = v;
@@ -40,7 +39,7 @@ void unlock_list_refresh_forced_us(void) {
             break;
         }
         case 3: {
-            E_4771A8 *e = &unlock_list_forced_l17_us[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *e = &unlock_list_forced_l17_us[i];
             u8 v = 0;
             if (D_00142693[0] || unlock_list_force_available_l17_us) v = 1;
             e->flag = v;

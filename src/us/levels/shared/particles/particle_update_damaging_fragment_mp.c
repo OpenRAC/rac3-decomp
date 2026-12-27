@@ -1,59 +1,23 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
-/* NTSC-U counterpart of func_L39_005D50A0 (src/levels/shared/L39_005D50A0.c) */
 /* localdecomp:start func_L39_005D2B70 */
 #include "vu0.h"
 
-typedef int u128_005D50A0 __attribute__((mode(TI)));
-
-typedef struct {
-    f32 x, y, z;   /* 0x00 */
-    f32 fC;        /* 0x0C */
-    s32 f10;       /* 0x10 */
-    f32 f14;       /* 0x14 */
-    f32 f18;       /* 0x18 */
-    u8 f1C;        /* 0x1C */
-    u8 f1D;        /* 0x1D */
-    u8 f1E;        /* 0x1E */
-} S_005D50A0_sub;
-
-typedef struct {
-    u8 pad0[2];
-    u8 f2;         /* 0x02 */
-    u8 pad3;
-    u32 f4;        /* 0x04 */
-    u8 f8;         /* 0x08 */
-    u8 pad9;
-    s16 fA;        /* 0x0A */
-    f32 fC;        /* 0x0C */
-    f32 pos[3];    /* 0x10 */
-    f32 f1C;       /* 0x1C */
-    S_005D50A0_sub sub; /* 0x20 */
-} DamagingFragmentParticle;
-
-typedef struct {
-    u8 pad[2];
-    u8 f2;
-    u8 f3;
-} S_005D50A0_part;
-
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_005D50A0;
-
-extern s32 func_003883C8(void *);
-extern void func_003C7CE0(void *);
+extern s32 timer_tick_short_us(void *);
+extern void particle_free_us(void *);
 extern s32 rand_below_mp_us(s32);
 extern s32 rand_int_mp_us(s32, s32);
 extern f32 rand_range_mp_us(f32, f32);
-extern void func_003BF6A8(f32 *v, f32 r);
-extern f32 func_003887A0(void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_0037E4B8(void *, f32, f32, f32);
-extern s32 func_003CF790(void *, s32, void *, s32, f32);
-extern S_005D50A0_part *particle_spawn_damaging_flame(s32, void *, void *, u32, f32, f32, f32, s32, s32, s32, s32);
+extern void vec_jitter_us(f32 *v, f32 r);
+extern f32 vec_length_xy_us(void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern void dir_from_angles_us(void *, f32, f32, f32);
+extern s32 ball_damage_us(void *, s32, void *, s32, f32);
+extern Particle *particle_spawn_damaging_flame(s32, void *, void *, u32, f32, f32, f32, s32, s32, s32, s32);
 
 extern u8 D_001D7E80_sda;
 extern s32 D_001D7E7C_sda;
@@ -68,46 +32,49 @@ __asm__(".extern D_001D7E70_sda, 4");
 __asm__(".extern D_001D7E74_sda_005D2B70, 4");
 __asm__(".extern D_001D7E78_sda, 4");
 
-void particle_update_damaging_fragment_mp_us(DamagingFragmentParticle *p) {
-    S_005D50A0_sub *q;
+/* Updates a type 124 particle (probably a burning fragment): fades and resizes it over its life,
+   moves it and settles it on its floor height, sometimes sheds smoke or sparks, and can damage
+   what it touches while still visible. */
+void particle_update_damaging_fragment_mp_us(Particle *particle) {
+    DamagingFlameData *data;
     f32 save;
     f32 t;
     f32 scale;
     f32 top;
     u8 alpha;
-    S_005D50A0_part *r;
+    Particle *r;
     s32 n;
     s32 i;
-    V_005D50A0 v;
-    V_005D50A0 d;
+    vu0_v4 v;
+    vu0_v4 d;
 
-    if (func_003883C8(&p->fA) != 0) {
-        func_003C7CE0(p);
+    if (timer_tick_short_us(&particle->timer) != 0) {
+        particle_free_us(particle);
         return;
     }
-    q = &p->sub;
-    p->f8 += D_001D7E80_sda;
-    save = p->f1C;
-    t = (f32)p->fA * save;
-    alpha = (s32)((f32)q->f1C * t);
-    p->f4 = (p->f4 & 0xFFFFFF) | (alpha << 24);
-    p->fC = q->f18 + (q->f14 - q->f18) * t;
-    scale = p->fC / 500000.0f;
-    if (0.0f < q->fC && q->z < 0.0f) {
+    data = &particle->data.damaging_flame;
+    particle->spin += D_001D7E80_sda;
+    save = particle->position.w;
+    t = (f32)particle->timer * save;
+    alpha = (s32)((f32)data->alpha * t);
+    particle->color = (particle->color & 0xFFFFFF) | (alpha << 24);
+    particle->size = data->end_size + (data->start_size - data->end_size) * t;
+    scale = particle->size / 500000.0f;
+    if (0.0f < data->velocity.w && data->velocity.z < 0.0f) {
         f32 dz;
-        top = q->fC + scale;
-        dz = top - p->pos[2];
-        if (q->z * 5.0f < dz) {
-            q->z = dz / 5.0f;
+        top = data->velocity.w + scale;
+        dz = top - particle->position.z;
+        if (data->velocity.z * 5.0f < dz) {
+            data->velocity.z = dz / 5.0f;
         }
         __asm__ __volatile__(
             "lqc2 $vf1, %0\n"
             "lqc2 $vf2, %1\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "+m"(*(V_005D50A0 *)p->pos) : "m"(*(V_005D50A0 *)&p->sub));
-        if (p->pos[2] < top) {
-            p->pos[2] = top;
+            : "+m"(particle->position) : "m"(particle->data.damaging_flame.velocity));
+        if (particle->position.z < top) {
+            particle->position.z = top;
         }
     } else {
         __asm__ __volatile__(
@@ -115,47 +82,47 @@ void particle_update_damaging_fragment_mp_us(DamagingFragmentParticle *p) {
             "lqc2 $vf2, %1\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "+m"(*(V_005D50A0 *)p->pos) : "m"(*(V_005D50A0 *)q));
+            : "+m"(particle->position) : "m"(data->velocity));
     }
-    if (q->f1E != 0 && rand_below_mp_us(q->f1E) == 0) {
+    if (data->child_chance != 0 && rand_below_mp_us(data->child_chance) == 0) {
         if (rand_below_mp_us(D_001D7E7C_sda) == 0) {
-            *(u128_005D50A0 *)&v = 0;
+            *(vu0_q *)&v = 0;
             v.z = scale * 0.16666667f;
-            r = particle_spawn_damaging_flame(q->f10, p->pos, &v, ((s32)(t * 64.0f) << 24) | 0x202020,
-                                  0.0f, p->fC, p->fC * 0.8f, 0x28, 0, 0, 1);
+            r = particle_spawn_damaging_flame(data->owner, &particle->position.x, &v, ((s32)(t * 64.0f) << 24) | 0x202020,
+                                  0.0f, particle->size, particle->size * 0.8f, 0x28, 0, 0, 1);
             if (r != 0) {
-                r->f3 = 0x44;
+                r->blend = 0x44;
             }
         } else {
-            V_005D50A0 *dp;
+            vu0_v4 *dp;
             f32 spread;
             f32 rad;
             f32 yaw;
             f32 yaw2;
             f32 pitch;
 
-            v = *(V_005D50A0 *)p->pos;
-            func_003BF6A8(&v.x, scale);
+            v = particle->position;
+            vec_jitter_us(&v.x, scale);
             rad = 0.017453292f;
             dp = &d;
             spread = D_001D7E6C_sda * scale;
-            yaw = func_00388A28(q->x, q->y);
-            yaw2 = func_00389380(yaw, rand_range_mp_us(-(D_001D7E70_sda * rad), D_001D7E70_sda * rad));
-            pitch = func_00388A28(func_003887A0(q), q->z);
-            pitch = func_00389380(pitch, rand_range_mp_us(0.0f, D_001D7E70_sda * rad));
-            func_0037E4B8(dp, spread, yaw2, pitch);
+            yaw = fast_atan2_us(data->velocity.x, data->velocity.y);
+            yaw2 = angle_add_us(yaw, rand_range_mp_us(-(D_001D7E70_sda * rad), D_001D7E70_sda * rad));
+            pitch = fast_atan2_us(vec_length_xy_us(&data->velocity), data->velocity.z);
+            pitch = angle_add_us(pitch, rand_range_mp_us(0.0f, D_001D7E70_sda * rad));
+            dir_from_angles_us(dp, spread, yaw2, pitch);
             n = rand_int_mp_us(D_001D7E74_sda_005D2B70, D_001D7E78_sda);
-            r = particle_spawn_damaging_flame(q->f10, &v, dp, p->f4, 0.0f, p->fC, p->fC * D_001D7E68_sda, n, 0, 0, 0);
+            r = particle_spawn_damaging_flame(data->owner, &v, dp, particle->color, 0.0f, particle->size, particle->size * D_001D7E68_sda, n, 0, 0, 0);
             if (r != 0) {
-                r->f2 = p->f2;
+                r->texture = particle->texture;
             }
         }
     }
-    if (q->f1D != 0 && alpha >= 15) {
-        n = func_003CF790(p->pos, 1, (void *)q->f10, 0, scale);
+    if (data->damages != 0 && alpha >= 15) {
+        n = ball_damage_us(&particle->position.x, 1, (void *)data->owner, 0, scale);
         for (i = 0; i < n; i++) {
         }
     }
-    p->f1C = save;
+    particle->position.w = save;
 }
 /* localdecomp:end func_L39_005D2B70 */

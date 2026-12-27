@@ -4,6 +4,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_list_menu_update.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L01_00492B50 */
 extern s32 pause_list_menu_popup_state;
@@ -32,7 +33,7 @@ void pause_list_menu_update(s32 screen) {
     switch (state) {
     case 0: {
         s32 list;
-        state = *(s32 *)(hero_pad[0] + 0x1C4);
+        state = ((struct Pad *)hero_pad[0])->menu_pressed;
         list = list_widget_get(0);
         if (list_widget_selected_row(list) == 3) {
             if (challenge_mode_active() == 0 && (state & 0x4000)) {

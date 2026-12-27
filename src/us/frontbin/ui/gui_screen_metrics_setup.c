@@ -1,11 +1,7 @@
 #include "common.h"
 #include "names/us/frontbin.h"
 
-/* NTSC-U counterpart of func_003E72B8 (frontbin). */
-extern f32 gui_screen_width_us;
-extern f32 gui_screen_height_us;
-extern f32 gui_layout_width_us;
-extern f32 gui_layout_height_us;
+/* NTSC-U version of `gui_screen_metrics_setup`: (frontbin). */
 extern f32 gui_screen_width_us;
 extern f32 gui_screen_height_us;
 extern f32 gui_layout_width_us;
@@ -29,6 +25,9 @@ extern s32 gui_draw_offset_y_us;
 extern f32 gui_font_line_height_us;
 extern f32 gui_font_center_offset_us;
 extern void font_get_line_metrics_forward(f32 *, f32 *, s32);
+/* Sets up the GUI's screen metrics for video mode 0 (512 x 416) or 1 (512 x 448): the screen and
+   reference sizes, the scale factors and two screen-relative values derived from what
+   `font_get_line_metrics_forward` returns (probably font metrics). */
 void gui_screen_metrics_setup(s32 mode) {
     f32 v[2];
     gui_draw_scale_x_us = 1.0f;

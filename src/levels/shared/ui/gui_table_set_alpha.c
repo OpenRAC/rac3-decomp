@@ -1,14 +1,8 @@
 #include "common.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/gui_table_set_alpha.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    s32 id;
-    s32 f4;
-    s32 kind;
-    s32 color;
-    u8 pad[32];
-} GuiTableElement;
 
 /* localdecomp:start func_L01_004C13B0 */
 
@@ -21,12 +15,12 @@ extern void gui_element_set_flags(s32, s32, s32);
 void gui_table_set_alpha(s32 alpha, GuiTableElement *elements) {
     s32 i;
 
-    for (i = 0; elements[i].id != 0; i++) {
+    for (i = 0; elements[i].element_id != 0; i++) {
         if (elements[i].kind != 0) {
-            gui_element_set_colour(elements[i].id, color_modulate(elements[i].color, (alpha << 24) + 0x808080));
+            gui_element_set_colour(elements[i].element_id, color_modulate(elements[i].color, (alpha << 24) + 0x808080));
         }
         if (elements[i].kind == 4) {
-            gui_element_set_flags(elements[i].id, 64, alpha > 64);
+            gui_element_set_flags(elements[i].element_id, 64, alpha > 64);
         }
     }
 }

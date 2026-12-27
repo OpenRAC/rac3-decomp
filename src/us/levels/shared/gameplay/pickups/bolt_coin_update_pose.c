@@ -1,84 +1,88 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_002F8AA8 (src/levels/shared/L01_002F7800.c). */
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_002F8AE0 */
 #include "vu0.h"
 typedef struct {
     u8 pad[0xAA];
-    u16 f_AA;
+    u16 unk_AA;
 } S_002F94F8_8AA8;
-typedef struct {
-    float scale;
-    float f4;
-    float f8;
-    float pitch;
-    float f;
-    float speed;
-    s32 bolts;
-} BoltCoinKind;
-extern const BoltCoinKind bolt_coin_kinds_us[];
+extern const struct BoltCoinKinds bolt_coin_kinds_us[];
 extern vu0_v4 bolt_coin_spin_quats_us[][2];
 extern u8 *moby_array_base_veldin_us;
 extern s32 D_L01_001DFBC0_002F8AE0;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} BoltCoinUpdatePoseData;
+
 __asm__(".extern D_L01_001DFBC0_002F8AE0, 16");
-void bolt_coin_update_pose_us(u8 *obj, vu0_q *out_pos, vu0_q *out_rot) {
+/* Works out where a bolt coin sits this frame: advances its spin and places it from its resting
+   point, or from the moby it is pinned to. A resting coin whose platform is gone, or that no
+   longer touches anything (checked every 8 frames), comes loose and goes to state 1. Writes the
+   unoffset position and the rotation to the optional outputs. */
+void bolt_coin_update_pose_us(struct Moby *obj, vu0_q *out_pos, vu0_q *out_rot) {
     extern s32 func_L01_002F9520_002F8AE0(S_002F94F8_8AA8 *);
-    extern void func_00388F50(void *, void *, void *);
+    extern void quat_multiply_us(void *, void *, void *);
     extern void moby_pin_apply(void *, void *, void *, void *, void *, void *);
-    extern void func_003BEA80(void *, void *);
-    extern void func_00389118(void *, void *, void *);
+    extern void matrix_from_angles_xyz_us(void *, void *);
+    extern void quat_rotate_vec_us(void *, void *, void *);
     extern s32 coll_sphere_push(void *, s32, void *, f32);
     extern void moby_set_state(void *, s32, s32);
-    extern u8 *func_003BF7E8(void *);
-    extern void func_003890D8(void *, void *);
-    extern void func_003886E8(f32 *, f32 *, f32);
+    extern u8 *moby_moving_collision_us(void *);
+    extern void front_mat3_from_quat_us(void *, void *);
+    extern void vec_scale_us(f32 *, f32 *, f32);
     vu0_v4 offset, position, rotation, direction, angles, parent_matrix;
-    u8 *vars = *(u8 **)(obj + 0x68);
+    struct BoltCoinVars *vars = obj->pvar;
     s32 kind = func_L01_002F9520_002F8AE0((S_002F94F8_8AA8 *)obj);
-    const BoltCoinKind *settings;
-    func_00388F50(vars + 0x50, &bolt_coin_spin_quats_us[kind][vars[0x6D] & 1], vars + 0x50);
-    func_00388F50(vars + 0x10, vars + 0x10, vars + 0x30);
-    func_00388F50(&rotation, vars + 0x50, vars + 0x10);
-    if (*(u8 **)(vars + 0x64)) {
+    const struct BoltCoinKinds *settings;
+    quat_multiply_us(vars->unk_50, &bolt_coin_spin_quats_us[kind][vars->unk_6D & 1], vars->unk_50);
+    quat_multiply_us(vars->unk_10, vars->unk_10, &vars->unk_30);
+    quat_multiply_us(&rotation, vars->unk_50, vars->unk_10);
+    if (vars->parent) {
         s32 detach;
         u8 *parent;
         qzero(&angles);
-        moby_pin_apply(obj, *(u8 **)(vars + 0x64), vars, &angles, &position, &angles);
-        func_003BEA80(&parent_matrix, &angles);
-        func_00388F50(&rotation, &rotation, &parent_matrix);
-        func_00389118(&direction, vars + 0x40, &parent_matrix);
-        if (obj[0x20] == 3) {
+        moby_pin_apply(obj, vars->parent, vars, &angles, &position, &angles);
+        matrix_from_angles_xyz_us(&parent_matrix, &angles);
+        quat_multiply_us(&rotation, &rotation, &parent_matrix);
+        quat_rotate_vec_us(&direction, &vars->direction, &parent_matrix);
+        if (obj->state == 3) {
             detach = 0;
-            parent = *(u8 **)(vars + 0x64);
+            parent = vars->parent;
             if (parent == 0 || parent[0x20] == 0xFE || parent[0x20] == 0xFD) {
                 detach = 1;
-            } else if (((D_L01_001DFBC0_002F8AE0 + ((obj - moby_array_base_veldin_us) >> 8)) % 10) == 0) {
-                detach = !coll_sphere_push(obj + 0x10, 0x22, obj, 0.25f);
+            } else if (((D_L01_001DFBC0_002F8AE0 + (((u8 *)obj - moby_array_base_veldin_us) >> 8)) % 10) == 0) {
+                detach = !coll_sphere_push(&obj->position, 0x22, obj, 0.25f);
             }
             if (detach) {
-                u8 *p;
+                BoltCoinUpdatePoseData *p;
                 moby_set_state(obj, 1, -1);
-                qzero(vars + 0x20);
-                *(f32 *)(vars + 0x2C) = 1.0f;
-                p = func_003BF7E8(*(u8 **)(vars + 0x64));
-                if (p) *(vu0_q *)(vars + 0x30) = *(vu0_q *)(p + 0x10);
-                else qzero(vars + 0x30);
-                *(s32 *)(vars + 0x64) = 0;
+                qzero(&vars->unk_20);
+                vars->unk_20.w = 1.0f;
+                p = moby_moving_collision_us(vars->parent);
+                if (p) *(vu0_q *)&vars->unk_30 = p->unk_10;
+                else qzero(&vars->unk_30);
+                vars->parent = 0;
             }
         }
     } else {
-        *(vu0_q *)&position = *(vu0_q *)vars;
-        *(vu0_q *)&direction = *(vu0_q *)(vars + 0x40);
+        position = vars->pin_position;
+        direction = vars->direction;
     }
-    func_003890D8(&rotation, obj + 0xC0);
+    front_mat3_from_quat_us(&rotation, obj->matrix);
     kind = func_L01_002F9520_002F8AE0((S_002F94F8_8AA8 *)obj);
     settings = &bolt_coin_kinds_us[kind];
-    func_003886E8((f32 *)(obj + 0x10), (f32 *)&direction, settings->f4);
-    func_003886E8((f32 *)&offset, (f32 *)(obj + 0xC0), settings->f8);
-    vec_add_ba(obj + 0x10, obj + 0x10, &offset);
-    vec_add_ab(obj + 0x10, obj + 0x10, &position);
+    vec_scale_us(&obj->position.x, (f32 *)&direction, settings->up_offset);
+    vec_scale_us((f32 *)&offset, &obj->matrix[0].x, settings->axis_offset);
+    vec_add_ba(&obj->position, &obj->position, &offset);
+    vec_add_ab(&obj->position, &obj->position, &position);
     if (out_pos) *out_pos = *(vu0_q *)&position;
     if (out_rot) *out_rot = *(vu0_q *)&rotation;
 }

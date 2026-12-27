@@ -2,8 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_ENEMIES_ENEMY_SPAWNER_SPAWN_WAVE_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_ENEMIES_ENEMY_SPAWNER_SPAWN_WAVE_H
 
-#undef moby_array_003B6B68
-#define moby_array_003B6B68 D_L01_001E001C_003B6B68
+#undef moby_array
+#define moby_array D_L01_001E001C_003B6B68
 #undef moby_group_total
 #define moby_group_total D_L01_001E0058_003B6B68
 #undef moby_update_bounds

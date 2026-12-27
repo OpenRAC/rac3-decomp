@@ -6,7 +6,5 @@
 #define gui_memory_map_003AF498 D_001D5C78_003AF498
 #undef gui_memory_map_003AF660
 #define gui_memory_map_003AF660 D_001D5C78_003AF660
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

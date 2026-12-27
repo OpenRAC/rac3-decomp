@@ -3,28 +3,15 @@
 #include "names/variants/frontbin/ui/options_apply_display_mode.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 language_name_text_id(void);
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void save_screen_set_mode(s32);
 extern void options_apply_display_mode(void);
 
 
-/* `options_apply_display_mode`: from the US C of func_003B0F58 (rac3-uya-decomp, commit 13cf5c5), matched here with
-   this file's flags. */
+/* From the NTSC decomp's func_003B0F58. */
 
 
 /* localdecomp:start func_003B6438 */

@@ -1,22 +1,22 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_004C31D8 */
 extern s32 SSL_state();
 
-/* ssl3_check_renegotiation: Start a pending handshake on ssl when both buffers are empty. Return
- * 1 if started or zero. */
-s32 ssl3_check_renegotiation(u8 *ssl) {
+/* Start a pending handshake on ssl when both buffers are empty. Return 1 if started or zero. */
+s32 ssl3_check_renegotiation(struct Ssl3CheckRenegotiationSsl *ssl) {
     s32 ret = 0;
 
-    if (*(s32 *)(*(u8 **)(ssl + 0x54) + 0x114) != 0) {
-        u8 *state = *(u8 **)(ssl + 0x54);
-        if (*(s32 *)(state + 0x8C) == 0 && *(s32 *)(state + 0xA4) == 0 && !(SSL_state() & 0x3000)) {
-            *(s32 *)(ssl + 0x30) = 0x3004;
+    if (((struct Ssl3CheckRenegotiationRecord *)ssl->unk_54)->unk_114 != 0) {
+        struct Ssl3CheckRenegotiationState *state = ssl->unk_54;
+        if (state->unk_8C == 0 && state->unk_A4 == 0 && !(SSL_state() & 0x3000)) {
+            ssl->unk_30 = 0x3004;
             ret = 1;
-            *(s32 *)(*(u8 **)(ssl + 0x54) + 0x114) = 0;
-            *(s32 *)(*(u8 **)(ssl + 0x54) + 0x11C) += 1;
-            *(s32 *)(*(u8 **)(ssl + 0x54) + 0x118) += 1;
+            ((struct Ssl3CheckRenegotiationRecord *)ssl->unk_54)->unk_114 = 0;
+            ((struct Ssl3CheckRenegotiationRecord *)ssl->unk_54)->counter2 += 1;
+            ((struct Ssl3CheckRenegotiationRecord *)ssl->unk_54)->counter += 1;
         }
     }
     return ret;

@@ -8,7 +8,7 @@ extern void *func_0011D380(void *, const void *, u32);
 extern void func_0015C448(u32 *, const u32 *);
 
 /* localdecomp:start rt_add_block */
-/* rt_add_block: Add src to dst in the integer workspace and copy the low 64 bytes back to dst. */
+/* Add src to dst in the integer workspace and copy the low 64 bytes back to dst. */
 void rt_add_block(u32 *dst, const u32 *src) {
     u32 left[32];
     u32 right[32];

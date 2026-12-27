@@ -2,10 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_RESULTS_SCREEN_INIT_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_RESULTS_SCREEN_INIT_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003C14D8
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003C14D8
 #undef font_draw_string
 #define font_draw_string func_0038E7E8_003C14D8
 

@@ -2,11 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L01_00408C98 */
-typedef int Q_00408C98 __attribute__((mode(TI)));
 typedef struct {
-    Q_00408C98 vertex[4];
+    vu0_q vertex[4];
     s32 color[4];
     f32 uv[4][2];
     unsigned long tag, texture, mode, clamp;
@@ -18,8 +18,8 @@ extern f32 trail_ribbon_uv_v[] __attribute__((section(".sdata")));
 /* Draws a trail: a textured ribbon whose cross-section (vertices) is placed at past positions
    and rotations kept in a ring buffer, walking back from index and blending from color0 to
    color1. */
-void fx_trail(Q_00408C98 *vertices, s32 count, Q_00408C98 *positions,
-    Q_00408C98 *rotations, s32 index, s32 steps, s32 color0, s32 color1, s32 tex, f32 start)
+void fx_trail(vu0_q *vertices, s32 count, vu0_q *positions,
+    vu0_q *rotations, s32 index, s32 steps, s32 color0, s32 color1, s32 tex, f32 start)
 {
     extern s32 colour_lerp(s32, s32, f32);
     extern unsigned long fx_tex0(s32);
@@ -27,8 +27,8 @@ void fx_trail(Q_00408C98 *vertices, s32 count, Q_00408C98 *positions,
     extern void vec4_transform(void *, void *, void *);
     extern void fx_quad_draw(void *, s32, s32);
     TrailRibbonPacket packets[32];
-    Q_00408C98 matrix[4];
-    Q_00408C98 *v;
+    vu0_q matrix[4];
+    vu0_q *v;
     s32 slot;
     s32 i, j, k;
     s32 idx;

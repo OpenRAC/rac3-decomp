@@ -3,6 +3,14 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/vehicles/ship_ramp_close.h"
+#include "pvars/shared_collision.h"
+#include "structs/moby.h"
+#include "structs/shared_collision_records.h"
+#include "structs/shared_vehicles_records.h"
+#include "structs/vector.h"
+#include "pvars/florana.h"
+#include "structs/globals_gameplay.h"
+#include "structs/vehicles_types.h"
 
 /* localdecomp:start func_L01_003C7560 */
 extern s32 frame_counter_003C7560;
@@ -28,21 +36,21 @@ extern f32 approach_eased(f32 *, void *, f32, f32, f32, f32);
 /* Raises the ship's ramp by one frame: keeps opening it for a short delay after the close was
    asked (vars +0xA4), then eases its angle and extension back to 0. Returns 1 when both are
    fully closed. */
-s32 ship_ramp_close(void *ship, u8 *vars) {
-    if (frame_counter_003C7560 - ship_ramp_close_delay_frames < *(s32 *)(vars + 0xA4)) {
+s32 ship_ramp_close(void *ship, struct TransportVars *vars) {
+    if (frame_counter_003C7560 - ship_ramp_close_delay_frames < vars->frame) {
         ship_ramp_open(ship, vars);
     } else {
-        angle_approach(vars + 0x674, 0.0f, vars + 0x98, 0,
+        angle_approach(&vars->wanted_angle, 0.0f, &vars->goal_98, 0,
                           ship_ramp_angle_accel * 0.017453292f * 0.000400000019f,
                           ship_ramp_angle_decel * 0.017453292f * 0.000400000019f,
                           ship_ramp_angle_max_speed * 0.017453292f * 0.0200000014f);
-        *(f32 *)(vars + 0x694) = *(f32 *)(vars + 0x674);
+        vars->unk_694 = vars->wanted_angle;
     }
-    approach_eased((f32 *)(vars + 0x6A8), vars + 0x9C, 0.0f,
+    approach_eased(&vars->unk_6A8, vars->unk_9C, 0.0f,
                   ship_ramp_extension_accel * 0.017453292f * 0.000400000019f,
                   ship_ramp_extension_decel * 0.017453292f * 0.000400000019f,
                   ship_ramp_extension_max_speed * 0.017453292f * 0.0200000014f);
-    if (*(f32 *)(vars + 0x674) == 0.0f && *(f32 *)(vars + 0x6A8) == 0.0f) {
+    if (vars->wanted_angle == 0.0f && vars->unk_6A8 == 0.0f) {
         return 1;
     }
     return 0;
@@ -50,22 +58,32 @@ s32 ship_ramp_close(void *ship, u8 *vars) {
 /* localdecomp:end func_L01_003C7560 */
 
 /* localdecomp:start func_L01_003C76A0 */
-typedef struct { char p0[0xC8]; f32 speed; char p1[0x5F0]; s32 destination; char p2[0x10]; s32 landing_cuboid[8]; s32 b[8]; s32 trigger_cuboid[4]; s32 arrival_path[8]; } ShipDestinationVars;
-extern void transport_ramp_reset_shut(void *, ShipDestinationVars *);
+typedef struct {
+    /* 0x000 */ char unk_00[0xC8];
+    /* 0x0C8 */ f32 speed;
+    /* 0x0CC */ char p1[0x5F0];
+    /* 0x6BC */ s32 destination;
+    /* 0x6C0 */ char p2[0x10];
+    /* 0x6D0 */ s32 landing_cuboid[8];
+    /* 0x6F0 */ s32 b[8];
+    /* 0x710 */ s32 trigger_cuboid[4];
+    /* 0x720 */ s32 arrival_path[8];
+} ShipRampCloseShipDestinationVars;
+extern void transport_ramp_reset_shut(void *, ShipRampCloseShipDestinationVars *);
 extern s32 transport_hero_aboard(void *);
-extern void ship_flight_start_003C76A0(void *, ShipDestinationVars *, s32, s32, s32);
+extern void ship_flight_start_003C76A0(void *, ShipRampCloseShipDestinationVars *, s32, s32, s32);
 extern void moby_set_state(void *, s32, s32);
-extern void transport_hide(void *, ShipDestinationVars *);
-extern void transport_teleport_to_cuboid(void *, ShipDestinationVars *, s32);
-extern void transport_ramp_open(void *, ShipDestinationVars *);
-extern void transport_show(void *, ShipDestinationVars *);
+extern void transport_hide(void *, ShipRampCloseShipDestinationVars *);
+extern void transport_teleport_to_cuboid(void *, ShipRampCloseShipDestinationVars *, s32);
+extern void transport_ramp_open(void *, ShipRampCloseShipDestinationVars *);
+extern void transport_show(void *, ShipRampCloseShipDestinationVars *);
 extern f32 D_L01_001DEC80_003C76A0;
 __asm__(".extern D_L01_001DEC80_003C76A0, 4");
 
 /* Sets the ship up for the destination in vars +0x6BC. With fly_in set, an arrival path, and the
    hero not aboard, it starts the flight along that path at the lowest speed; otherwise it puts
    the ship straight on the destination cuboid and opens the ramp. */
-void ship_set_destination(void *ship, ShipDestinationVars *vars, s32 fly_in) {
+void ship_set_destination(void *ship, ShipRampCloseShipDestinationVars *vars, s32 fly_in) {
     transport_ramp_reset_shut(ship, vars);
     if (fly_in && vars->arrival_path[vars->destination] != -1 && !transport_hero_aboard(ship)) {
         ship_flight_start_003C76A0(ship, vars, vars->arrival_path[vars->destination], vars->landing_cuboid[vars->destination], 1);
@@ -93,8 +111,7 @@ void ship_set_destination(void *ship, ShipDestinationVars *vars, s32 fly_in) {
 /* localdecomp:start func_L01_003C7810 */
 #include "vu0.h"
 
-typedef struct { s32 count; s32 pad[3]; vu0_v4 pts[1]; } ShipPath;
-extern ShipPath *map_path_table_003C7810[];
+extern struct MapPathTable *map_path_table_003C7810[];
 extern u8 *level_cuboids_l01_003C7810;
 extern f32 D_L01_001DEC70_003C7810;
 __asm__(".extern D_L01_001DEC70_003C7810, 4");
@@ -107,71 +124,71 @@ extern void transport_teleport(void *, void *, void *, void *);
    the second; otherwise a lead-in runs from where it is to the first point. A lead-out ends on
    the given cuboid, or, with -1, just continues the last segment. A path point's w holds the
    length of the segment that starts there. */
-void ship_flight_start(void *ship, void *vars_ptr, s32 path_index, s32 cuboid_index, s32 from_start) {
-    u8 *ship_bytes = ship;
-    u8 *vars = vars_ptr;
-    ShipPath *path;
+void ship_flight_start(void *ship, struct TransportVars *vars_ptr, s32 path_index, s32 cuboid_index, s32 from_start) {
+    struct Moby *ship_bytes = ship;
+    struct TransportRecord *vars = vars_ptr;
+    struct MapPathTable *path;
     vu0_v4 first_leg;
     vu0_v4 last_leg;
     vu0_q qa, qb;
-    u8 *cuboid;
+    struct FloranaEnemyProjectileVars *cuboid;
 
-    *(s32 *)(vars + 0xC0) = path_index;
+    vars->path_index = path_index;
     path = map_path_table_003C7810[path_index];
     if (from_start) {
-        vu0_v4 *pos = (vu0_v4 *)(ship_bytes + 0x10);
-        vu0_v4 *rot = (vu0_v4 *)(ship_bytes + 0xF0);
+        vu0_v4 *pos = &ship_bytes->position;
+        vu0_v4 *rot = &ship_bytes->rotation;
         *pos = path->pts[0];
-        vec_sub_ba(&first_leg, &path->pts[1], &path->pts[0]);
+        vec_sub_ba(&first_leg, &path->x, &path->pts[0]);
         qzero(rot);
-        *(f32 *)(ship_bytes + 0xF8) = fast_atan2(first_leg.x, first_leg.y);
+        ship_bytes->rotation.z = fast_atan2(first_leg.x, first_leg.y);
         transport_teleport(ship_bytes, vars, pos, rot);
-        *(f32 *)(vars + 0xC4) = 0.0f;
-        *(vu0_v4 *)(vars + 0x140) = path->pts[0];
-        *(f32 *)(vars + 0x14C) = -1.0f;
+        vars->unk_C4 = 0.0f;
+        vars->unk_140 = path->pts[0];
+        vars->unk_140.w = -1.0f;
     } else {
-        vu0_v4 *pos = (vu0_v4 *)(ship_bytes + 0x10);
+        vu0_v4 *pos = &ship_bytes->position;
         vu0_v4 *first = &path->pts[0];
         if (vec_distance(pos, first) < D_L01_001DEC70_003C7810) {
-            *(f32 *)(vars + 0xC4) = 0.0f;
-            *(vu0_v4 *)(vars + 0x140) = path->pts[0];
-            *(f32 *)(vars + 0x14C) = -1.0f;
+            vars->unk_C4 = 0.0f;
+            vars->unk_140 = path->pts[0];
+            vars->unk_140.w = -1.0f;
         } else {
-            *(f32 *)(vars + 0xC4) = -1.0f;
-            *(vu0_v4 *)(vars + 0x140) = *pos;
-            *(f32 *)(vars + 0x14C) = vec_distance(pos, first);
+            vars->unk_C4 = -1.0f;
+            vars->unk_140 = *pos;
+            vars->unk_140.w = vec_distance(pos, first);
         }
     }
     if (cuboid_index != -1) {
         cuboid = level_cuboids_l01_003C7810 + cuboid_index * 128;
-        *(vu0_v4 *)(vars + 0x150) = *(vu0_v4 *)(cuboid + 0x30);
-        path->pts[path->count - 1].w = vec_distance(cuboid + 0x30, &path->pts[path->count - 1]);
-        vec_set_length(vars + 0x160, cuboid, 10.0f);
-        vec_add_ba(vars + 0x160, vars + 0x160, cuboid + 0x30);
-        *(f32 *)(vars + 0x15C) = vec_distance(vars + 0x160, cuboid + 0x30);
-        *(f32 *)(vars + 0x16C) = 5.0f;
+        vars->position = cuboid->position;
+        path->pts[path->count - 1].w = vec_distance(&cuboid->position, &path->pts[path->count - 1]);
+        vec_set_length(&vars->unk_160, cuboid, 10.0f);
+        vec_add_ba(&vars->unk_160, &vars->unk_160, &cuboid->position);
+        vars->position.w = vec_distance(&vars->unk_160, &cuboid->position);
+        vars->unk_160.w = 5.0f;
     } else {
         vec_sub_ba(&last_leg, &path->pts[path->count - 1], &path->pts[path->count - 2]);
         vec_set_length(&last_leg, &last_leg, 0.1f);
         path->pts[path->count - 1].w = 0.1f;
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(last_leg));
-        vec_add_ba(vars + 0x150, &path->pts[path->count - 1], &last_leg);
-        *(f32 *)(vars + 0x15C) = 0.1f;
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(vars + 0x150)));
+        vec_add_ba(&vars->position, &path->pts[path->count - 1], &last_leg);
+        vars->position.w = 0.1f;
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(vars->position));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)(vars + 0x160)) : "j"(qa));
-        *(f32 *)(vars + 0x16C) = 0.1f;
+        __asm__("sqc2 %1, %0" : "=m"(vars->unk_160) : "j"(qa));
+        vars->unk_160.w = 0.1f;
     }
-    qzero(vars + 0x130);
+    qzero(&vars->unk_130);
 }
 /* localdecomp:end func_L01_003C7810 */
 
 /* localdecomp:start func_L01_003C7A68 */
-extern void func_L01_00477ED0(int, int, float, float, float);
-/* Passes the vars' path index, lead-in length and path position to func_L01_00477ED0, which
+extern void level_spline_length_get(int, int, float, float, float);
+/* Passes the vars' path index, lead-in length and path position to `level_spline_length_get`, which
    returns the distance left to the end of the path, capped at max_distance (-1 without a path). */
-void ship_path_distance_left(void *ship, char *vars, float max_distance) {
-    func_L01_00477ED0(*(int *)(vars + 192), 1, *(float *)(vars + 332), *(float *)(vars + 196), max_distance);
+void ship_path_distance_left(void *ship, struct TransportVars *vars, float max_distance) {
+    level_spline_length_get(vars->spline_index, 1, vars->unk_140.w, vars->spline_position, max_distance);
 }
 /* localdecomp:end func_L01_003C7A68 */
 
@@ -179,14 +196,14 @@ void ship_path_distance_left(void *ship, char *vars, float max_distance) {
 /* Moves a path position on by a distance and returns the new one. The whole part of t is the
    segment and the fraction the way along it; below 0 it is on the lead-in, whose length is at
    vars +0x14C. segment is set to the segment reached (-1 on the lead-in). */
-f32 ship_path_advance(u8 *vars, ShipPath *path, s32 *segment, f32 t, f32 dist) {
+f32 ship_path_advance(struct TransportVars *vars, struct MapPathTable *path, s32 *segment, f32 t, f32 dist) {
     f32 move_left = 1.0f;
     f32 step;
     f32 k;
     while (move_left > 0.0f) {
         if (t < 0.0f) {
             *segment = -1;
-            step = dist / *(f32 *)(vars + 0x14C) * move_left;
+            step = dist / vars->unk_140.w * move_left;
             if (t + step >= 0.0f) {
                 *segment = 0;
                 k = (0.0f - t) / step;
@@ -218,38 +235,38 @@ f32 ship_path_advance(u8 *vars, ShipPath *path, s32 *segment, f32 t, f32 dist) {
 /* localdecomp:end func_L01_003C7A98 */
 
 /* localdecomp:start func_L01_003C7BC0 */
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     s32 count;
-    u128_t e[1];
+    vu0_q e[1];
 } L_003C7BC0;
-extern void vec3_lerp(u8 *, u128_t *, u128_t *);
+extern void vec3_lerp(u8 *, vu0_q *, vu0_q *);
 
 /* Returns the quadword p points at. */
-static inline u128_t quad_003C7BC0(u128_t *point) {
+static inline vu0_q quad_003C7BC0(vu0_q *point) {
     return *point;
 }
 
-/* Picks the two points around a segment, using the lead-in point (vars +0x140) before the path
-   and the lead-out points (+0x150, +0x160) past its end, and passes them to `vec3_lerp` to
-   write the position between them into out. The fraction is not a declared argument here; it is
-   left in its float register. */
+/*
+ * Picks the two points around a segment, using the lead-in point (vars +0x140) before the path and
+ * the lead-out points past its end, and passes them to `vec3_lerp` to write the position between
+ * them into out. The fraction is not a declared argument here; it is left in its float register.
+ */
 void ship_path_point(u8 *vars, L_003C7BC0 *path, s32 segment, u8 *out) {
-    u128_t from;
-    u128_t to;
+    vu0_q from;
+    vu0_q to;
     s32 n = path->count;
     if (segment >= n) {
-        from = quad_003C7BC0((u128_t *)(vars + 0x150));
-        to = quad_003C7BC0((u128_t *)(vars + 0x160));
+        from = quad_003C7BC0((vu0_q *)(vars + 0x150));
+        to = quad_003C7BC0((vu0_q *)(vars + 0x160));
     } else if (segment == n - 2) {
         from = quad_003C7BC0(&path->e[segment]);
         to = quad_003C7BC0(&path->e[segment + 1]);
     } else if (segment == n - 1) {
         from = quad_003C7BC0(&path->e[segment]);
-        to = quad_003C7BC0((u128_t *)(vars + 0x150));
+        to = quad_003C7BC0((vu0_q *)(vars + 0x150));
     } else {
         if (segment < 0) {
-            from = quad_003C7BC0((u128_t *)(vars + 0x140));
+            from = quad_003C7BC0((vu0_q *)(vars + 0x140));
         } else {
             from = quad_003C7BC0(&path->e[segment]);
         }
@@ -322,21 +339,27 @@ __asm__(".extern D_L01_001DECB8_003C7D38, 4");
 __asm__(".extern D_L01_001DECBC_003C7D38, 4");
 __asm__(".extern D_L01_001DECC0_003C7D38, 4");
 __asm__(".extern D_L01_001DECD4_003C7D38, 4");
-extern f32 ship_path_distance_left_003C7D38(void *, char *, float);
-extern f32 ship_path_advance_003C7D38(u8 *, ShipPath *, s32 *, f32, f32);
-extern void ship_path_point_003C7D38(u8 *, ShipPath *, s32, u8 *, f32);
-extern void ship_lean_from_motion_003C7D38(u8 *, void *, vu0_v4, f32 *, f32 *);
-extern ShipPath *map_path_table_003C7D38[];
+extern f32 ship_path_distance_left_003C7D38(void *, struct TransportVars *, float);
+extern f32 ship_path_advance_003C7D38(struct TransportVars *, struct MapPathTable *, s32 *, f32, f32);
+extern void ship_path_point_003C7D38(struct TransportVars *, struct MapPathTable *, s32, u8 *, f32);
+extern void ship_lean_from_motion_003C7D38(struct Moby *, void *, vu0_v4, f32 *, f32 *);
+extern struct MapPathTable *map_path_table_003C7D38[];
 extern u8 *level_cuboids_l01_003C7D38;
 extern f32 vec_length_xy(void *);
 extern f32 angle_add(f32, f32);
 extern f32 angle_between(f32, f32);
 
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x6D0];
+    /* 0x6D0 */ s32 unk_6D0;
+} ShipRampCloseData;
+
+
 /* Flies the ship one frame along its path. It is faster when the path runs the way the ship
    faces, slows to stop at the end, and eases roll, pitch and yaw, taking them from the
    destination cuboid near the end (state 3) and on the lead-in. Returns 0 while flying, 2 at the
    end once the rotation matches the cuboid's, and 1 at the end while still turning. */
-s32 ship_flight_step(u8 *ship, u8 *vars) {
+s32 ship_flight_step(struct Moby *ship, struct TransportVars *vars) {
     vu0_v4 heading;
     vu0_v4 prev_pos;
     vu0_v4 wanted_rot;
@@ -344,31 +367,31 @@ s32 ship_flight_step(u8 *ship, u8 *vars) {
     vu0_v4 to_look_point;
     f32 unused;
     s32 segment;
-    ShipPath *path;
-    u8 *cuboid;
+    struct MapPathTable *path;
+    struct ShipFlightStepCuboid *cuboid;
     f32 k, t, t2, t3, v, frac, lim1, lim2, lim3, lim4, lim5, a, h;
     s32 result, clamped, off;
-    u8 *e;
+    ShipRampCloseData *e;
 
-    e = vars + *(s32 *)(vars + 0x6BC) * 4;
-    off = *(s32 *)(e + 0x6D0) * 128;
-    prev_pos = *(vu0_v4 *)(ship + 0x10);
-    path = map_path_table_003C7D38[*(s32 *)(vars + 0xC0)];
+    e = (u8 *)vars + vars->unk_6BC * 4;
+    off = e->unk_6D0 * 128;
+    prev_pos = ship->position;
+    path = map_path_table_003C7D38[vars->spline_index];
     cuboid = level_cuboids_l01_003C7D38 + off;
     h = ship_path_distance_left_003C7D38(ship, vars, ship_flight_top_speed_003C7D38);
-    t = *(f32 *)(vars + 0xC4);
+    t = vars->spline_position;
     if (t < 0.0f) {
-        vec_sub_ab(&heading, &path->pts[0], vars + 0x140);
+        vec_sub_ab(&heading, &path->pts[0], &vars->unk_140);
     } else {
         segment = (s32)t;
         if (segment == path->count - 1) {
-            vec_sub_ab(&heading, vars + 0x150, &path->pts[segment]);
+            vec_sub_ab(&heading, &vars->unk_150, &path->pts[segment]);
         } else {
             vec_sub_ab(&heading, &path->pts[segment + 1], &path->pts[segment]);
         }
     }
     vec_set_length(&heading, &heading, 1.0f);
-    a = vec3_dot(&heading, ship + 0xC0);
+    a = vec3_dot(&heading, ship->matrix);
     if (a <= 0.0f) {
         t3 = D_L01_001DEC88_003C7D38;
         a = D_L01_001DEC80_003C7D38;
@@ -383,9 +406,9 @@ s32 ship_flight_step(u8 *ship, u8 *vars) {
     }
     unused = 0.0f;
     result = 0;
-    approach_eased(&unused, vars + 0xC8, h, t3 * 0.000400000019f, t3 * 0.000400000019f, a * 0.0200000014f);
-    t2 = ship_path_advance_003C7D38(vars, path, &segment, *(f32 *)(vars + 0xC4), *(f32 *)(vars + 0xC8));
-    *(f32 *)(vars + 0xC4) = t2;
+    approach_eased(&unused, &vars->dist, h, t3 * 0.000400000019f, t3 * 0.000400000019f, a * 0.0200000014f);
+    t2 = ship_path_advance_003C7D38(vars, path, &segment, vars->spline_position, vars->dist);
+    vars->spline_position = t2;
     clamped = 0;
     if (!(segment < path->count - 1)) {
         segment = path->count - 1;
@@ -396,47 +419,47 @@ s32 ship_flight_step(u8 *ship, u8 *vars) {
         if (1.0f <= frac) {
             frac = 1.0f;
             result = 2;
-            *(f32 *)(vars + 0xC4) = t2 - *(f32 *)(vars + 0xC8) / path->pts[segment].w;
+            vars->spline_position = t2 - vars->dist / path->pts[segment].w;
         }
     }
-    ship_path_point_003C7D38(vars, path, segment, ship + 0x10, frac);
-    if (ship[0x20] == 3 && !(segment < path->count - D_L01_001DECD4_003C7D38)) {
+    ship_path_point_003C7D38(vars, path, segment, &ship->position, frac);
+    if (ship->state == 3 && !(segment < path->count - D_L01_001DECD4_003C7D38)) {
         ship_lean_from_motion_003C7D38(ship, vars, prev_pos, &wanted_rot.x, &wanted_rot.y);
         wanted_rot.x = -wanted_rot.x;
         wanted_rot.y = -wanted_rot.y;
-        wanted_rot.x = angle_add(wanted_rot.x, *(f32 *)(cuboid + 0x70));
+        wanted_rot.x = angle_add(wanted_rot.x, cuboid->unk_70.x);
         lim1 = D_L01_001DECA0_003C7D38 * 0.017453292f;
         if (lim1 < wanted_rot.y) {
             wanted_rot.y = lim1;
         } else if (wanted_rot.y < -lim1) {
             wanted_rot.y = -lim1;
         }
-        wanted_rot.y = angle_add(wanted_rot.y, *(f32 *)(cuboid + 0x74));
-        wanted_rot.z = *(f32 *)(cuboid + 0x78);
-    } else if ((*(f32 *)(vars + 0x14C) > 0.0f && segment == -1) || (*(f32 *)(vars + 0x14C) < 0.0f && segment == 0)) {
+        wanted_rot.y = angle_add(wanted_rot.y, cuboid->unk_70.y);
+        wanted_rot.z = cuboid->unk_70.z;
+    } else if ((vars->unk_140.w > 0.0f && segment == -1) || (vars->unk_140.w < 0.0f && segment == 0)) {
         ship_lean_from_motion_003C7D38(ship, vars, prev_pos, &wanted_rot.x, &wanted_rot.y);
-        wanted_rot.x = angle_add(wanted_rot.x, *(f32 *)(cuboid + 0x70));
+        wanted_rot.x = angle_add(wanted_rot.x, cuboid->unk_70.x);
         lim2 = D_L01_001DECA0_003C7D38 * 0.017453292f;
         if (lim2 < wanted_rot.y) {
             wanted_rot.y = lim2;
         } else if (wanted_rot.y < -lim2) {
             wanted_rot.y = -lim2;
         }
-        wanted_rot.y = angle_add(wanted_rot.y, *(f32 *)(cuboid + 0x74));
-        wanted_rot.z = *(f32 *)(ship + 0xF8);
+        wanted_rot.y = angle_add(wanted_rot.y, cuboid->unk_70.y);
+        wanted_rot.z = ship->rotation.z;
     } else {
         /* In open flight the nose follows a point further along the path, further the faster the
            ship goes. */
-        v = *(f32 *)(vars + 0xC8) * D_L01_001DEC90_003C7D38;
+        v = vars->dist * D_L01_001DEC90_003C7D38;
         if (D_L01_001DEC94_003C7D38 < v) {
             v = D_L01_001DEC94_003C7D38;
         } else if (v < D_L01_001DEC98_003C7D38) {
             v = D_L01_001DEC98_003C7D38;
         }
-        t3 = ship_path_advance_003C7D38(vars, path, &segment, *(f32 *)(vars + 0xC4), v);
+        t3 = ship_path_advance_003C7D38(vars, path, &segment, vars->spline_position, v);
         segment = (s32)t3;
         ship_path_point_003C7D38(vars, path, segment, (u8 *)&look_point, t3 - (f32)segment);
-        vec_sub_ab(&to_look_point, &look_point, ship + 0x10);
+        vec_sub_ab(&to_look_point, &look_point, &ship->position);
         wanted_rot.x = 0.0f;
         v = vec_length_xy(&to_look_point);
         wanted_rot.y = -fast_atan2(v, to_look_point.z);
@@ -449,26 +472,26 @@ s32 ship_flight_step(u8 *ship, u8 *vars) {
         wanted_rot.z = fast_atan2(to_look_point.x, to_look_point.y);
     }
     lim4 = 0.017453292f;
-    angle_approach(ship + 0xF4, wanted_rot.y, vars + 0x134, 0, D_L01_001DECA4_003C7D38 * lim4 * 0.000400000019f,
+    angle_approach(&ship->rotation.y, wanted_rot.y, vars->unk_134, 0, D_L01_001DECA4_003C7D38 * lim4 * 0.000400000019f,
                       D_L01_001DECA4_003C7D38 * lim4 * 0.000400000019f, D_L01_001DECA8_003C7D38 * lim4 * 0.0200000014f);
-    angle_approach(ship + 0xF8, wanted_rot.z, vars + 0x138, 0, D_L01_001DECAC_003C7D38 * lim4 * 0.000400000019f,
+    angle_approach(&ship->rotation.z, wanted_rot.z, &vars->goal_138, 0, D_L01_001DECAC_003C7D38 * lim4 * 0.000400000019f,
                       D_L01_001DECAC_003C7D38 * lim4 * 0.000400000019f, D_L01_001DECB0_003C7D38 * lim4 * 0.0200000014f);
-    wanted_rot.x = angle_add(wanted_rot.x, *(f32 *)(vars + 0x138) * *(f32 *)(vars + 0xC8) * D_L01_001DECC0_003C7D38);
+    wanted_rot.x = angle_add(wanted_rot.x, vars->goal_138 * vars->dist * D_L01_001DECC0_003C7D38);
     lim5 = D_L01_001DECB4_003C7D38 * lim4;
     if (lim5 < wanted_rot.x) {
         wanted_rot.x = lim5;
     } else if (wanted_rot.x < -lim5) {
         wanted_rot.x = -lim5;
     }
-    angle_approach(ship + 0xF0, wanted_rot.x, vars + 0x130, 0, D_L01_001DECBC_003C7D38 * 0.017453292f * 0.000400000019f,
+    angle_approach(&ship->rotation, wanted_rot.x, vars->unk_130, 0, D_L01_001DECBC_003C7D38 * 0.017453292f * 0.000400000019f,
                       D_L01_001DECBC_003C7D38 * 0.017453292f * 0.000400000019f, D_L01_001DECB8_003C7D38 * 0.017453292f * 0.0200000014f);
-    *(vu0_q *)&wanted_rot = *(vu0_q *)(cuboid + 0x70);
+    wanted_rot = cuboid->unk_70;
     if (result == 2) {
-        if (D_L01_001DEC9C_003C7D38 < fabs_asm(angle_between(*(f32 *)(ship + 0xF0), wanted_rot.x))) {
+        if (D_L01_001DEC9C_003C7D38 < fabs_asm(angle_between(ship->rotation.x, wanted_rot.x))) {
             result = 1;
-        } else if (D_L01_001DEC9C_003C7D38 < fabs_asm(angle_between(*(f32 *)(ship + 0xF4), wanted_rot.y))) {
+        } else if (D_L01_001DEC9C_003C7D38 < fabs_asm(angle_between(ship->rotation.y, wanted_rot.y))) {
             result = 1;
-        } else if (D_L01_001DEC9C_003C7D38 < fabs_asm(angle_between(*(f32 *)(ship + 0xF8), wanted_rot.z))) {
+        } else if (D_L01_001DEC9C_003C7D38 < fabs_asm(angle_between(ship->rotation.z, wanted_rot.z))) {
             result = 1;
         }
     }
@@ -477,11 +500,17 @@ s32 ship_flight_step(u8 *ship, u8 *vars) {
 /* localdecomp:end func_L01_003C7D38 */
 
 /* localdecomp:start func_L01_003C8400 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003C8400;
-typedef struct { f32 x, y; } ShipExhaustUv;
-typedef struct { f32 v[3]; } ShipExhaustPos;
-typedef struct { u8 pad[8]; u8 b8; } ShipGlowParticle;
-typedef struct { u8 pad[0x58]; ShipGlowParticle *tab[6]; } ShipExhaustVars;
+typedef struct {
+    /* 0x00 */ f32 v[3];
+} ShipExhaustPos;
+typedef struct {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ u8 unk_08;
+} ShipGlowParticle;
+typedef struct {
+    /* 0x00 */ u8 pad[0x58];
+    /* 0x58 */ ShipGlowParticle *tab[6];
+} ShipExhaustVars;
 __asm__(".extern D_L01_001DEE78, 4");
 __asm__(".extern D_L01_001DEE7C, 4");
 __asm__(".extern D_L01_001DEE90, 4");
@@ -509,12 +538,12 @@ extern s32 ship_exhaust_haze_colour_start;
 extern s32 ship_exhaust_haze_colour_end;
 extern s32 ship_exhaust_haze_corner_uvs;
 extern s32 D_L01_001DEEA0_003C8400;
-extern V4_003C8400 ship_thruster_positions[];
+extern vu0_v4 ship_thruster_positions[];
 extern s32 D_L01_001E2240_003C8400;
-extern ShipExhaustUv D_L01_001E2280_003C8400;
+extern Vec2f D_L01_001E2280_003C8400;
 extern s32 D_L01_001E2270_003C8400;
-extern V4_003C8400 camera_forward[];
-extern V4_003C8400 camera_position[];
+extern vu0_v4 camera_forward[];
+extern vu0_v4 camera_position[];
 extern s32 frame_counter_003C8400;
 extern void packet_set_gs_register(s32, unsigned long);
 extern void fx_strip_vu1_setup(void);
@@ -525,17 +554,16 @@ extern s32 colour_lerp(s32, s32, f32);
 extern void copy_memory_aligned();
 extern long fx_tex0(s32);
 extern void fx_strip();
-extern f32 vec_distance(void *, void *);
 extern void world_to_screen_uv();
 /* Draws the exhaust of the ship's six thrusters: for each, a series of fading quads drifting
    away from the nozzle, followed by the same quads textured with a shifted copy of the screen,
    probably a heat haze. Also gives the six glow particles a random byte at +8. */
-void ship_exhaust_draw(u8 *ship, u8 *vars) {
-    V4_003C8400 m0, m10, m20, m30;
-    V4_003C8400 m40[4];
+void ship_exhaust_draw(u8 *ship, ShipExhaustVars *vars) {
+    vu0_v4 m0, m10, m20, m30;
+    vu0_v4 m40[4];
     s32 anim_frame;
-    V4_003C8400 *e;
-    ShipExhaustUv *dst;
+    vu0_v4 *e;
+    Vec2f *dst;
     f32 lim;
     s32 n;
     f32 u;
@@ -554,8 +582,8 @@ void ship_exhaust_draw(u8 *ship, u8 *vars) {
     anim_frame = (frame_counter_003C8400 + n) % ship_exhaust_period_frames;
     anim_frame = frame_counter_003C8400 + anim_frame / n * n;
     for (i = 0; i < 6; i++) {
-        if (((ShipExhaustVars *)vars)->tab[i] != 0) {
-            ((ShipExhaustVars *)vars)->tab[i]->b8 = rand_below(0xFF);
+        if (vars->tab[i] != 0) {
+            vars->tab[i]->unk_08 = rand_below(0xFF);
         }
         vec_rotate_by_matrix(&m0, &ship_thruster_positions[i], ship + 0xC0);
         vec_add_ab(&m0, &m0, ship + 0x10);
@@ -569,7 +597,7 @@ void ship_exhaust_draw(u8 *ship, u8 *vars) {
             u = 1.0f;
             col = colour_lerp(ship_exhaust_colour_start, ship_exhaust_colour_end, t);
             for (k = 0; k < 4; k++) {
-                V4_003C8400 *pm = &((V4_003C8400 *)&ship_exhaust_quad_corners_l01)[k];
+                vu0_v4 *pm = &((vu0_v4 *)&ship_exhaust_quad_corners_l01)[k];
                 s32 *pf = &(&D_L01_001E2270_003C8400)[k];
                 *pf = col;
                 m20 = *pm;
@@ -581,7 +609,7 @@ void ship_exhaust_draw(u8 *ship, u8 *vars) {
                 copy_memory_aligned(&((ShipExhaustPos *)&D_L01_001E2240_003C8400)[k], &m40[k], 0xC);
                 dst = &(&D_L01_001E2280_003C8400)[k];
                 {
-                    f32 *a = (f32 *)&((ShipExhaustUv *)&ship_exhaust_quad_uvs_l01)[k], *b = (f32 *)dst;
+                    f32 *a = (f32 *)&((Vec2f *)&ship_exhaust_quad_uvs_l01)[k], *b = (f32 *)dst;
                     s32 c;
                     for (c = 1; c != -1; c--) *b++ = *a++;
                 }
@@ -597,8 +625,8 @@ void ship_exhaust_draw(u8 *ship, u8 *vars) {
             for (k = 0; k < 4; k++) {
                 (&D_L01_001E2270_003C8400)[k] = col;
                 world_to_screen_uv(&m40[k], &(&D_L01_001E2280_003C8400)[k], &((f32 *)&D_L01_001E2280_003C8400 + 1)[k * 2]);
-                (&D_L01_001E2280_003C8400)[k].x += ((ShipExhaustUv *)&ship_exhaust_haze_corner_uvs)[k].x * u;
-                ((f32 *)&D_L01_001E2280_003C8400 + 1)[k * 2] += ((ShipExhaustUv *)((f32 *)&ship_exhaust_haze_corner_uvs + 1))[k].x * u;
+                (&D_L01_001E2280_003C8400)[k].x += ((Vec2f *)&ship_exhaust_haze_corner_uvs)[k].x * u;
+                ((f32 *)&D_L01_001E2280_003C8400 + 1)[k * 2] += ((Vec2f *)((f32 *)&ship_exhaust_haze_corner_uvs + 1))[k].x * u;
             }
             packet_set_gs_register(6, fx_tex0(-1));
             packet_set_gs_register(0x42, 0x8000000054UL);
@@ -609,8 +637,6 @@ void ship_exhaust_draw(u8 *ship, u8 *vars) {
 /* localdecomp:end func_L01_003C8400 */
 
 /* localdecomp:start func_L01_003C88E0 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003C88E0;
-typedef struct { u8 pad[0x70]; u8 *a[4]; u8 *b[4]; } ShipFlameVars;
 extern f32 ship_flight_top_speed;
 __asm__(".extern D_L01_001DEC74, 4");
 extern f32 ship_flame_view_radius;
@@ -659,19 +685,17 @@ extern s32 frame_counter_003C88E0;
 extern s32 D_L01_001DBCA0_3C88E0;
 __asm__(".extern D_L01_001DBCA0_3C88E0, 16");
 extern s32 rand_below_003C88E0(s32);
-extern void vec_rotate_by_matrix(void *, void *, void *);
-extern s32 colour_lerp(s32, s32, f32);
 extern s32 sphere_frustum_classify(f32, void *);
 extern void fx_ring_fan(void *, s32, s32, s32, s32, f32);
 /* Draws four engine flames as animated ring fans when their point is in view. Their length grows
    with the ship's speed against its top speed; the first pair and the second pair use their own
    sizes. */
-void ship_engine_flames_draw(u8 *ship, u8 *vars) {
-    V4_003C88E0 q;
-    V4_003C88E0 m0[3];
-    V4_003C88E0 m30;
-    V4_003C88E0 m40[3];
-    V4_003C88E0 m70;
+void ship_engine_flames_draw(struct Moby *ship, struct TransportVars *vars) {
+    vu0_v4 q;
+    vu0_v4 m0[3];
+    vu0_v4 m30;
+    vu0_v4 m40[3];
+    vu0_v4 m70;
     f32 thrust, phase, t, s, w;
     s32 i, j, n, colour, alpha, lo;
     u8 ob;
@@ -679,9 +703,9 @@ void ship_engine_flames_draw(u8 *ship, u8 *vars) {
         if (((ShipFlameVars *)vars)->a[i] != 0) ((ShipFlameVars *)vars)->a[i][8] = rand_below_003C88E0(0xFF);
         if (((ShipFlameVars *)vars)->b[i] != 0) ((ShipFlameVars *)vars)->b[i][8] = rand_below_003C88E0(0xFF);
     }
-    thrust = *(f32 *)(vars + 0xC8) / (ship_flight_top_speed * 0.020000001f);
-    vec_rotate_by_matrix(&q, &ship_flame_view_centre, ship + 0xC0);
-    vec_add_ab(&q, &q, ship + 0x10);
+    thrust = vars->dist / (ship_flight_top_speed * 0.020000001f);
+    vec_rotate_by_matrix(&q, &ship_flame_view_centre, &ship->matrix[0]);
+    vec_add_ab(&q, &q, &ship->position);
     q.w = ship_flame_view_radius;
     if (sphere_frustum_classify(ship_flame_view_range, &q) != -1) {
         thrust = (thrust - ship_flame_thrust_low) / (ship_flame_thrust_high - ship_flame_thrust_low);
@@ -694,11 +718,11 @@ void ship_engine_flames_draw(u8 *ship, u8 *vars) {
         for (i = 0; i < 4; i++) {
             if (((ShipFlameVars *)vars)->a[i] != 0) ((ShipFlameVars *)vars)->a[i][8] = rand_below_003C88E0(0xFF);
             if (((ShipFlameVars *)vars)->b[i] != 0) ((ShipFlameVars *)vars)->b[i][8] = rand_below_003C88E0(0xFF);
-            m0[0] = *(V4_003C88E0 *)(ship + 0xD0);
-            m0[1] = *(V4_003C88E0 *)(ship + 0xE0);
-            m0[2] = *(V4_003C88E0 *)(ship + 0xC0);
-            vec_rotate_by_matrix(&m30, &((V4_003C88E0 *)&ship_flame_positions)[i], ship + 0xC0);
-            vec_add_ab(&m30, &m30, ship + 0x10);
+            m0[0] = ship->matrix[1];
+            m0[1] = ship->matrix[2];
+            m0[2] = ship->matrix[0];
+            vec_rotate_by_matrix(&m30, &((vu0_v4 *)&ship_flame_positions)[i], &ship->matrix[0]);
+            vec_add_ab(&m30, &m30, &ship->position);
             for (j = 0; j < ship_flame_ring_count; j++) {
                 n = ship_flame_ring_period_frames;
                 t = (f32)((frame_counter_003C88E0 + n / ship_flame_ring_count * j) % n) / (f32)n;
@@ -731,14 +755,13 @@ void ship_engine_flames_draw(u8 *ship, u8 *vars) {
 /* localdecomp:end func_L01_003C88E0 */
 
 /* localdecomp:start func_L01_003C8D60 */
-extern void ship_exhaust_draw(u8 *, u8 *);
-extern void ship_engine_flames_draw(u8 *, u8 *);
-extern void packet_set_gs_register(s32, unsigned long);
+extern void ship_exhaust_draw(u8 *, ShipExhaustVars *);
+extern void ship_engine_flames_draw(struct Moby *, struct TransportVars *);
 
 /* Draw callback of the ship: draws its exhaust and engine flames, then puts two GS registers
    back. */
-void ship_effects_draw(u8 *ship) {
-    u8 *vars = *(u8 **)(ship + 104);
+void ship_effects_draw(struct Moby *ship) {
+    u8 *vars = ship->pvar;
 
     ship_exhaust_draw(ship, vars);
     ship_engine_flames_draw(ship, vars);

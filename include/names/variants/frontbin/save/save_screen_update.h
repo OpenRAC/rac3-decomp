@@ -6,8 +6,6 @@
 #define overlay_message_id D_001D4CE8_003B7C88
 #undef front_end_active
 #define front_end_active D_001D5BDC_003B7C88
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_empty_screen_ensure
 #define gui_empty_screen_ensure func_00381D08_003B7C88
 #undef main_menu_screen_get_with_arg

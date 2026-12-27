@@ -7,8 +7,10 @@
 #include "cpu.h"
 extern void *gs_parameters(void);
 
-/* gs_depth_buffer_page: Compute the first depth buffer page after the color buffers. Round
- * width to 64 pixels and height to the page size selected by format. Return the page index. */
+/*
+ * Compute the first depth buffer page after the color buffers. Round width to 64 pixels and height
+ * to the page size selected by format. Return the page index.
+ */
 s16 gs_depth_buffer_page(s16 format, s16 width, s16 height)
 {
     u64 *graphics;
@@ -56,8 +58,10 @@ typedef struct {
 } GsDrawEnv;
 short gs_depth_buffer_page(short psm, short w, short h);
 
-/* sce_gs_set_def_draw_env: Build draw for a width by height surface with color format,
- * depthTest and depthFormat. Return the eight register writes needed for this environment. */
+/*
+ * Build draw for a width by height surface with color format, depthTest and depthFormat. Return
+ * the eight register writes needed for this environment.
+ */
 int sce_gs_set_def_draw_env(GsDrawEnv *draw, short format, short width, short height, short depthTest, short depthFormat)
 {
     draw->frame1addr = 0x4C;
@@ -65,9 +69,9 @@ int sce_gs_set_def_draw_env(GsDrawEnv *draw, short format, short width, short he
     draw->zbuf1addr = 0x4E;
     /* Disable depth writes as well when no depth test is requested. */
     if (depthTest == 0) {
-        draw->zbuf1 = (u64)gs_depth_buffer_page(format, width, height) | ((u64)(depthFormat & 0xF) << 24) | ((u64)1 << 32);
+        draw->zbuf1 = gs_depth_buffer_page(format, width, height) | ((u64)(depthFormat & 0xF) << 24) | ((u64)1 << 32);
     } else {
-        draw->zbuf1 = (u64)gs_depth_buffer_page(format, width, height) | ((u64)(depthFormat & 0xF) << 24);
+        draw->zbuf1 = gs_depth_buffer_page(format, width, height) | ((u64)(depthFormat & 0xF) << 24);
     }
     draw->xyoffset1addr = 0x18;
     draw->xyoffset1 = ((0x800L - (short)(width >> 1)) << 4) | ((0x800L - (short)(height >> 1)) << 36);

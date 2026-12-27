@@ -2,20 +2,31 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_0034D1E8 */
 #include "vu0.h"
-typedef struct { u8 pad[0x10]; vu0_v4 v; } SphereMoveGroundMotion;
-typedef struct { u8 pad[8]; SphereMoveGroundMotion *p; } SphereMoveGroundVars;
-typedef struct { u8 pad[0x34]; u16 flags; u8 pad2[0x32]; SphereMoveGroundVars *x68; } SphereMoveGroundMoby;
-typedef struct { u8 pad[8]; SphereMoveGroundMoby *moby; u8 pad2[4]; vu0_v4 pos; } SphereMoveHit;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ vu0_v4 v;
+} SphereMoveGroundMotion;
+typedef struct {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ SphereMoveGroundMotion *p;
+} SphereMoveGroundVars;
+typedef struct {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ struct Moby *moby;
+    /* 0x0C */ u8 pad2[4];
+    /* 0x10 */ vu0_v4 pos;
+} SphereMoveHit;
 extern f32 vec_length(void *v);
 extern f32 vec3_dot(void *a, void *b);
 extern void vec_set_length(void *d, void *s, f32 len);
 extern s32 coll_line(void *a, void *b, s32 n, void *o, s32 e);
 extern s32 coll_sphere_push(void *a, s32 n, void *o, f32 r);
 extern void vec_split_along(void *v, void *n, void *a, void *b);
-extern s32 func_L30_003445B8(u8 *a0);
+extern s32 moby_is_vidcomic_platform(u8 *a0);
 extern void velocity_limit_damp(void *vel, f32 max, f32 damp, f32 drop);
 extern SphereMoveHit sphere_move_coll_output;
 extern vu0_v4 sphere_move_surround_contact __attribute__((section(".sdata")));
@@ -36,7 +47,7 @@ s32 sphere_move_collide(void *skip_moby, vu0_v4 *position, vu0_v4 *velocity, vu0
                       s32 sphere, f32 radius, f32 drop_height, f32 maxa, f32 maxb, f32 damp, f32 drop) {
     vu0_v4 start, cur, d, t30, t40, t50, a, b, t80, t90, tA0;
     s32 landed = 0;
-    SphereMoveGroundMoby *ground_moby = 0;
+    struct Moby *ground_moby = 0;
 
     if (0.0f < vec_length(gravity)) {
         vec_set_length(&t90, gravity, -drop_height);
@@ -84,8 +95,8 @@ s32 sphere_move_collide(void *skip_moby, vu0_v4 *position, vu0_v4 *velocity, vu0
     } else {
         vec_split_along(velocity, gravity, &a, &b);
         *velocity = b;
-        if (ground_moby != 0 && func_L30_003445B8((u8 *)ground_moby) != 0 && (ground_moby->flags & 0x20)) {
-            SphereMoveGroundMotion *p = ground_moby->x68->p;
+        if (ground_moby != 0 && moby_is_vidcomic_platform((u8 *)ground_moby) != 0 && (ground_moby->mode_flags & 0x20)) {
+            SphereMoveGroundMotion *p = ((SphereMoveGroundVars *)ground_moby->pvar)->p;
             if (p != 0 && 0.0f < vec_length(&p->v)) {
                 tA0 = p->v;
             }

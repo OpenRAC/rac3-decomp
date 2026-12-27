@@ -19,14 +19,19 @@ typedef struct {
     s32 *saved;
     u8 _p40[0x48 - 0x40];
     long regs[16];
-    s32 fC8;
-    s32 fCC;
+    s32 unk_C8;
+    s32 unk_CC;
     s32 current;
     s32 add_as_child;
 } ScriptVm;
 
-/* script_vm_node_op: Executes one node navigation instruction of a script VM: it stores the current node under a label (op 0), sets the flag and jumps (ops 1 to 3), or walks a repeat count along the next, previous or child links (ops 8 to 10), writing the steps left to a register when asked. Unknown operations give 3 and a missing node 2.
- * Parameters: a0 the VM, op the operation, a2 the jump target or register, a3 and a4 the operands. */
+/*
+ * Executes one node navigation instruction of a script VM: it stores the current node under a
+ * label (op 0), sets the flag and jumps (ops 1 to 3), or walks a repeat count along the next,
+ * previous or child links (ops 8 to 10), writing the steps left to a register when asked. Unknown
+ * operations give 3 and a missing node 2. Parameters: a0 the VM, op the operation, a2 the jump
+ * target or register, a3 and a4 the operands.
+ */
 s32 script_vm_node_op(ScriptVm *vm, s32 op, s32 dest, s32 operand1, s32 operand2) {
     long steps = 0;
     long requested = 0;
@@ -92,7 +97,7 @@ jump:
 /* localdecomp:end func_L39_00516660 */
 
 /* localdecomp:start func_L39_00516830 */
-/* script_vm_op_nop: Script opcode handler that does nothing and returns 0. */
+/* Script opcode handler that does nothing and returns 0. */
 s32 script_vm_op_nop(void) {
     return 0;
 }

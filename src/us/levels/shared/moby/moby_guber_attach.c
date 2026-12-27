@@ -1,38 +1,22 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/guber.h"
+#include "structs/moby_types.h"
 
-/* NTSC-U counterpart of func_L40_0053F570 (src/levels/shared/L40_0053F508.c): the same code, its globals at their NTSC-U addresses (the frame counter `net_time_us`) */
+/*
+ * NTSC-U version of `moby_guber_attach` in src/levels/shared/moby/moby_guber_release.c: the same
+ * code, its globals at their NTSC-U addresses (the frame counter `net_time_us`).
+ */
 /* localdecomp:start func_L40_0053CCC0 */
 extern s32 moby_guber_release(s32 a0);
-typedef struct {
-    s32 value;
-    u8 pad04[0x10];
-    u8 *callback;
-    s32 unk18;
-    u8 *moby;
-    s32 time;
-    s32 unk24;
-    s32 a;
-    s32 b;
-    u8 kind;
-    u8 state;
-    u8 pad32[6];
-    s32 zero;
-    s32 value2;
-    s32 time2;
-} GuberUnit;
 
-typedef struct {
-    s32 id;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-} NetClassEntry;
 
 extern s32 guber_unit_find_free_slot(void);
 extern s32 net_class_find(s32);
-extern u8 *func_003BCFB0(s32, s32);
+extern u8 *moby_spawn_us(s32, s32);
 extern void func_L39_0067CF88_0053CCC0(void);
 /* the moby array base, read through $gp (an alias with the size hint) and with lui/lw */
 extern u8 *D_L40_002485DC_0053CCC0;
@@ -44,15 +28,19 @@ extern u8 guber_unit_default_callbacks_us[] __attribute__((section(".sdata")));
    gcc builds the address of a field of a real array element as (base + field) + index, which
    combine and the post-reload cse turn into retail's three base sums and register copies; a
    cast pointer gives one shared base instead */
-extern GuberUnit D_L40_0033F460_0053CCC0[];
-extern NetClassEntry net_class_table_us[];
+extern struct GuberUnit D_L40_0033F460_0053CCC0[];
+extern struct NetClassRow net_class_table_us[];
 extern s32 net_time_us[];
 
-static __inline__ void init_0053CCC0(GuberUnit *e) {
-    e->callback = guber_unit_default_callbacks_us;
+static __inline__ void init_0053CCC0(struct GuberUnit *e) {
+    e->vtable = guber_unit_default_callbacks_us;
 }
 
-u8 *moby_guber_attach_us(s32 type, s32 value, s32 value2, s32 kind, u8 *obj) {
+/* The network create step of a class. Reserves a unit-table entry, takes the moby slot at index
+   moby (or spawns the class when it is -1), releases any older entry for that slot and fills in
+   the new one (callbacks, kind, time, values). value is the UID and value2 the sender of the
+   create message. Returns the moby, or 0. */
+u8 *moby_guber_attach_us(s32 type, s32 value, s32 value2, s32 kind, struct Moby *obj) {
     s32 i;
     s32 j;
 
@@ -65,28 +53,28 @@ u8 *moby_guber_attach_us(s32 type, s32 value, s32 value2, s32 kind, u8 *obj) {
         return 0;
     }
     if ((s32)obj == -1) {
-        obj = func_003BCFB0(type, 0x400);
+        obj = moby_spawn_us(type, 0x400);
         if (obj == 0) {
             return 0;
         }
     } else {
-        obj = (u8 *)((s32)obj << 8);
+        obj = ((s32)obj << 8);
         moby_guber_release((s32)(D_L40_002485DC_0053CCC0 + (s32)obj));
-        obj = obj + (s32)moby_array_base_us;
-        obj[0x20] = 0;
+        obj = (u8 *)obj + (s32)moby_array_base_us;
+        obj->state = 0;
     }
     init_0053CCC0(&D_L40_0033F460_0053CCC0[i]);
     D_L40_0033F460_0053CCC0[i].kind = kind;
     D_L40_0033F460_0053CCC0[i].moby = obj;
-    D_L40_0033F460_0053CCC0[i].state = 1;
+    D_L40_0033F460_0053CCC0[i].active = 1;
     D_L40_0033F460_0053CCC0[i].time = net_time_us[0];
-    D_L40_0033F460_0053CCC0[i].value = value;
-    D_L40_0033F460_0053CCC0[i].a = net_class_table_us[j].x4;
-    D_L40_0033F460_0053CCC0[i].b = net_class_table_us[j].x8;
-    D_L40_0033F460_0053CCC0[i].value2 = value2;
+    *(s32 *)&D_L40_0033F460_0053CCC0[i].uid = value;
+    *(s32 *)&D_L40_0033F460_0053CCC0[i].update = (s32)net_class_table_us[j].update;
+    *(s32 *)&D_L40_0033F460_0053CCC0[i].think = (s32)net_class_table_us[j].think;
+    D_L40_0033F460_0053CCC0[i].sender = value2;
     D_L40_0033F460_0053CCC0[i].time2 = net_time_us[0];
     D_L40_0033F460_0053CCC0[i].zero = 0;
-    *(GuberUnit **)(obj + 0x90) = &D_L40_0033F460_0053CCC0[i];
+    obj->guber = &D_L40_0033F460_0053CCC0[i];
     func_L39_0067CF88_0053CCC0();
     return obj;
 }

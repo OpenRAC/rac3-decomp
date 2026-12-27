@@ -1,15 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_text_buffer.h"
+#include "structs/globals_system.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void func_003BB0D8(void);
+extern void save_screen_request_set_7(void);
 extern void save_screen_request_level(s32);
 extern void save_screen_text_buffers_init(void);
 extern s32 save_screen_text_buffer(u32);
@@ -21,30 +16,24 @@ extern s32 save_screen_request_is(s32);
 extern s32 save_screen_request[];
  
 /* Sets the request word `save_screen_request` to 7. */
-void func_003BB0D8(void) {
+void save_screen_request_set_7(void) {
     save_screen_request[0] = 7;
 }
 /* localdecomp:end func_003BB0D8 */
 
 /* localdecomp:start func_003BB0E8 */
-typedef struct {
-    char pad_0[0x74];
-    s32 field_74;      
-    s32 field_78;       
-} SaveScreenRequestBlock;
 
-extern SaveScreenRequestBlock save_screen_block;
+extern struct SaveScreenBlock save_screen_block;
 
 /* Sets the request word `save_screen_request` to 1 and stores the level (callers pass the current one)
    after it. */
 void save_screen_request_level(s32 level) {
-    save_screen_block.field_74 = 1;
-    save_screen_block.field_78 = level;
+    save_screen_block.unk_74 = 1;
+    save_screen_block.level = level;
 }
 /* localdecomp:end func_003BB0E8 */
 
 /* localdecomp:start func_003BB100 */
-extern s32 save_screen_request[];
 /* Returns whether the request word `save_screen_request` equals request. */
 s32 save_screen_request_is(s32 request) {
     return save_screen_request[0] == request;
@@ -75,14 +64,13 @@ s32 level_picture_id(s32 level) {
 LINKER_REMNANT("asm/remnants", func_003BB170);
 
 /* localdecomp:start func_003BB180 */
-typedef struct { u8 pad[0xC]; u8 *buf[4]; } SaveListTextBuffers;
-extern SaveListTextBuffers save_screen_block_003BB180[];
+extern struct SaveScreenBlock save_screen_block_003BB180[];
 extern u8 save_screen_text_storage[];
 extern void fill_words();
 /* Clears the save screen's four 0x800-byte text buffers and records their addresses. */
 void save_screen_text_buffers_init(void) {
     s32 i;
     u8 *storage = save_screen_text_storage;
-    for (i = 0; i < 4; i++) { u8 *buffer = storage + i * 0x800; save_screen_block_003BB180[0].buf[i] = buffer; fill_words(buffer, 0, 0x800); }
+    for (i = 0; i < 4; i++) { u8 *buffer = storage + i * 0x800; save_screen_block_003BB180[0].unk_0C[i] = buffer; fill_words(buffer, 0, 0x800); }
 }
 /* localdecomp:end func_003BB180 */

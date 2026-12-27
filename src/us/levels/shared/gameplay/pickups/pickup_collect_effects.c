@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 /* localdecomp:start func_L40_00423C70 */
 #include "vu0.h"
 
@@ -13,16 +15,20 @@ __asm__(".extern D_L40_00247890, 4");
 extern s32 pickup_debris_recent_count_us;
 __asm__(".extern D_L40_00247894, 4");
 
-struct L40_00424540_obj {
-    u8 pad[0xAA];
-    s16 type;
-};
 
-void pickup_collect_effects(u8 *obj, s32 unused, u8 *src) {
+/*
+ * Effects of a pickup being broken or taken: a sound, expanding rings and, depending on how many
+ * were used recently (counters `pickup_debris_recent_count` and D_L40_00248380), debris pieces;
+ * then sets state 3 and clears the word.
+ * @param moby the pickup moby
+ * @param unused not used
+ * @param source the hitting moby, or 0.
+ */
+void pickup_collect_effects_us(struct Moby *obj, s32 unused, struct PickupRecord *src) {
     extern s32 moby_play_sound_mp(s32, s32, void *);
     extern u8 *particle_spawn_dust_us(void *, s32, s32, f32, f32, f32, f32, f32);
     extern f32 int_approach(s32 *, s32, s32);
-    extern void func_L01_0044ED60(void *, s32, u8 *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+    extern void crate_debris_spawn_us(void *, s32, u8 *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
     extern void moby_set_state(void *, s32, s32);
     vu0_v4 pos;
     vu0_v4 dir;
@@ -43,14 +49,14 @@ void pickup_collect_effects(u8 *obj, s32 unused, u8 *src) {
     if (abs_asm(frame_counter_l40_us - D_L40_002499CC) >= 2) {
         D_L40_002499CC = frame_counter_l40_us;
     }
-    *(vu0_q *)&pos = *(vu0_q *)(obj + 0x10);
+    pos = obj->position;
     pos.z = pos.z + 0.3f;
     particle_spawn_dust_us(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     for (i = 0; i < 5; i++) {
         particle_spawn_dust_us(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     }
     if (src != 0) {
-        *(vu0_q *)&dir = *(vu0_q *)(src + 0x10);
+        dir = src->dir;
     } else {
         qzero(&dir);
         dir.z = 1.0f;
@@ -78,7 +84,7 @@ void pickup_collect_effects(u8 *obj, s32 unused, u8 *src) {
     if (c != 0) {
         mask = 0;
         pickup_debris_recent_count_us = pickup_debris_recent_count_us + c;
-        switch (((struct L40_00424540_obj *)obj)->type) {
+        switch (obj->oclass) {
         case 0x1FF:
         case 0x1ABA:
         case 0x1ABB:
@@ -116,12 +122,12 @@ void pickup_collect_effects(u8 *obj, s32 unused, u8 *src) {
         }
         if (mask != 0) {
             qzero(&zero);
-            func_L01_0044ED60(obj, mask, (u8 *)&zero, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            crate_debris_spawn_us(obj, mask, (u8 *)&zero, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
     }
-    *(u16 *)(obj + 0x34) = *(u16 *)(obj + 0x34) | 1;
+    obj->mode_flags = obj->mode_flags | 1;
     moby_set_state(obj, 3, -1);
-    *(s32 *)(obj + 0x98) = 0;
-    obj[0xBC] = 0xF;
+    obj->collision = 0;
+    obj->class_byte = 0xF;
 }
 /* localdecomp:end func_L40_00423C70 */

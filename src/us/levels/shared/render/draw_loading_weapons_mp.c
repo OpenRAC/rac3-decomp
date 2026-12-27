@@ -28,6 +28,8 @@ __asm__(".extern D_L39_002467E0_00676068, 4");
 extern unsigned long texture_tex0_get_us(s32);
 extern void draw_textured_rect_mp(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
 
+/* Draws the eight weapon icons of the match preview in two columns of four, tinted when the
+   weapon is enabled and grey when it is not. */
 void draw_loading_weapons_mp_us(void) {
     if (D_L39_00352DE0.enabled[0]) {
         draw_textured_rect_mp(D_L39_002467D8 * (f32)D_L39_00240480, D_L39_002467D0 * (f32)D_L39_00240484,

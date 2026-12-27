@@ -1,12 +1,13 @@
 #include "common.h"
 #include "structs/mp_dme_item.h"
 #include "structs/mp_dme_transport.h"
+#include "structs/mp_rt_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start rt_key_bytes_empty */
-/* rt_key_bytes_empty: Return 1 for a null key or 64 zero bytes, otherwise zero. */
+/* Return 1 for a null key or 64 zero bytes, otherwise zero. */
 s32 rt_key_bytes_empty(const u8 *key) {
     u32 i;
 
@@ -25,8 +26,9 @@ extern s32 dme_heap_alloc(void *, unsigned long);
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start rt_alloc_key_entry */
-/* rt_alloc_key_entry: Allocate a client key entry and clear its links and storage pointers.
- * Return the entry or null. */
+/*
+ * Allocate a client key entry and clear its links and storage pointers. Return the entry or null.
+ */
 DmeEntry *rt_alloc_key_entry(void) {
     DmeEntry *entry = 0;
 
@@ -45,8 +47,7 @@ DmeEntry *rt_alloc_key_entry(void) {
 /* localdecomp:end rt_alloc_key_entry */
 
 /* localdecomp:start rt_free_key_entry */
-/* rt_free_key_entry: Free the data, control block and cipher state owned by entry, then release
- * it. */
+/* Free the data, control block and cipher state owned by entry, then release it. */
 void rt_free_key_entry(DmeEntry *entry) {
     if (entry == 0) {
         return;
@@ -68,7 +69,7 @@ void rt_free_key_entry(DmeEntry *entry) {
 /* localdecomp:end rt_free_key_entry */
 
 /* localdecomp:start rt_append_key_entry */
-/* rt_append_key_entry: Append entry to list, maintaining the head, tail and previous link. */
+/* Append entry to list, maintaining the head, tail and previous link. */
 void rt_append_key_entry(DmeNode *list, DmeEntry *entry) {
     DmeEntry *tail;
 
@@ -89,7 +90,7 @@ void rt_append_key_entry(DmeNode *list, DmeEntry *entry) {
 /* localdecomp:end rt_append_key_entry */
 
 /* localdecomp:start rt_find_key_entry */
-/* rt_find_key_entry: Mask address to 29 bits and return its entry in list or null. */
+/* Mask address to 29 bits and return its entry in list or null. */
 DmeEntry *rt_find_key_entry(DmeNode *list, u32 address) {
     DmeEntry *entry = 0;
 
@@ -105,8 +106,7 @@ DmeEntry *rt_find_key_entry(DmeNode *list, u32 address) {
 /* localdecomp:end rt_find_key_entry */
 
 /* localdecomp:start rt_unlink_key_entry */
-/* rt_unlink_key_entry: Unlink entry from list and repair both endpoints without freeing its
- * storage. */
+/* Unlink entry from list and repair both endpoints without freeing its storage. */
 void rt_unlink_key_entry(DmeNode *list, DmeEntry *entry) {
     if (list && entry) {
         if (entry->next) {
@@ -139,8 +139,10 @@ extern void rt_sha1_update(DigestState *, const void *, u32);
 extern void rt_sha1_final(DigestState *, void *, u32);
 
 /* localdecomp:start rt_sha1 */
-/* rt_sha1: Hash inputSize bytes from input. Write a truncated or zero-extended digest of
- * outputSize bytes to output. */
+/*
+ * Hash inputSize bytes from input. Write a truncated or zero-extended digest of outputSize bytes
+ * to output.
+ */
 void rt_sha1(const void *input, u32 inputSize, void *output, u32 outputSize) {
     DigestState context;
 
@@ -151,8 +153,10 @@ void rt_sha1(const void *input, u32 inputSize, void *output, u32 outputSize) {
 /* localdecomp:end rt_sha1 */
 
 /* localdecomp:start rt_sha1_prefixed */
-/* rt_sha1_prefixed: Hash prefixSize optional prefix bytes followed by dataSize bytes of data.
- * Write outputSize digest bytes to output. */
+/*
+ * Hash prefixSize optional prefix bytes followed by dataSize bytes of data. Write outputSize
+ * digest bytes to output.
+ */
 void rt_sha1_prefixed(const void *prefix, u32 prefixSize, const void *data, u32 dataSize, void *output, u32 outputSize) {
     DigestState ctx;
 
@@ -172,9 +176,10 @@ extern s32 rt_set_context_blocks(s32, const void *);
 extern s32 rt_set_entry_key(s32, u32, const void *);
 
 /* localdecomp:start rt_create_key_context */
-/* rt_create_key_context: Register id and value in the circular list and load its initial key
- * blocks from the store and context. Return zero for success or an existing ID, -1 on
- * allocation failure. */
+/*
+ * Register id and value in the circular list and load its initial key blocks from the store and
+ * context. Return zero for success or an existing ID, -1 on allocation failure.
+ */
 s32 rt_create_key_context(s32 id, s32 value, void *context) {
     DmeNode *entry;
     u32 *primaryBlocks;
@@ -221,8 +226,7 @@ s32 rt_create_key_context(s32 id, s32 value, void *context) {
 /* localdecomp:end rt_create_key_context */
 
 /* localdecomp:start rt_set_context_client */
-/* rt_set_context_client: Set the local client value on the context identified by index if it
- * exists. */
+/* Set the local client value on the context identified by index if it exists. */
 void rt_set_context_client(s32 index, s32 value) {
     DmeNode *entry = dme_find_key_node(index);
 
@@ -239,8 +243,10 @@ extern void rt_append_key_entry(DmeNode *, DmeEntry *);
 extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start rt_set_entry_key */
-/* rt_set_entry_key: Copy the 64-byte key from src into the entry for id and address, or clear
- * it for empty input. Return zero or -1 if id is absent. */
+/*
+ * Copy the 64-byte key from src into the entry for id and address, or clear it for empty input.
+ * Return zero or -1 if id is absent.
+ */
 s32 rt_set_entry_key(s32 id, u32 address, const void *src) {
     DmeNode *table;
     DmeEntry *entry;
@@ -271,8 +277,10 @@ s32 rt_set_entry_key(s32 id, u32 address, const void *src) {
 /* localdecomp:end rt_set_entry_key */
 
 /* localdecomp:start rt_get_entry_key */
-/* rt_get_entry_key: Copy the key at index in context id to out. Return zero on success or clear
- * the supplied output and return -1 when missing. */
+/*
+ * Copy the key at index in context id to out. Return zero on success or clear the supplied output
+ * and return -1 when missing.
+ */
 s32 rt_get_entry_key(s32 id, s32 index, void *out) {
     DmeNode *context;
     DmeEntry *entry;
@@ -303,8 +311,10 @@ extern s32 rt_key_bytes_empty(const u8 *);
 extern void rt_cipher_init(void *, const void *);
 
 /* localdecomp:start rt_set_context_blocks */
-/* rt_set_context_blocks: Install both 64-byte blocks on context id or clear the pair if either
- * input is empty. Return zero or -1 for a missing context. */
+/*
+ * Install both 64-byte blocks on context id or clear the pair if either input is empty. Return
+ * zero or -1 for a missing context.
+ */
 s32 rt_set_context_blocks(s32 id, const void *blocks) {
     const ContextKeyPair *data = blocks;
     DmeNode *entry = dme_find_key_node(id);
@@ -335,8 +345,10 @@ s32 rt_set_context_blocks(s32 id, const void *blocks) {
 /* localdecomp:end rt_set_context_blocks */
 
 /* localdecomp:start rt_set_context_cipher */
-/* rt_set_context_cipher: Store mode and config on context id and initialize its send and
- * receive states. Return zero or -1 if context or configuration is absent. */
+/*
+ * Store mode and config on context id and initialize its send and receive states. Return zero or
+ * -1 if context or configuration is absent.
+ */
 s32 rt_set_context_cipher(s32 id, s32 mode, const void *config) {
     DmeNode *state;
 
@@ -372,8 +384,10 @@ typedef struct {
     u8 *key;
 } ContextKeyView;
 
-/* rt_get_context_cipher: Copy the configured key for id into out. Return zero or clear the
- * supplied output and return -1 when unavailable. */
+/*
+ * Copy the configured key for id into out. Return zero or clear the supplied output and return -1
+ * when unavailable.
+ */
 s32 rt_get_context_cipher(s32 id, s32 unusedIndex, u8 *out) {
     ContextKeyView *entry = (ContextKeyView *)dme_find_key_node(id);
 
@@ -389,8 +403,10 @@ s32 rt_get_context_cipher(s32 id, s32 unusedIndex, u8 *out) {
 /* localdecomp:end rt_get_context_cipher */
 
 /* localdecomp:start rt_set_entry_cipher */
-/* rt_set_entry_cipher: Find or create the address entry under handle and seed both directions
- * from source. Return zero or -1 for a missing handle or empty source. */
+/*
+ * Find or create the address entry under handle and seed both directions from source. Return zero
+ * or -1 for a missing handle or empty source.
+ */
 s32 rt_set_entry_cipher(s32 handle, s32 address, const void *source) {
     DmeEntry *entry;
     DmeNode *context;
@@ -432,8 +448,10 @@ typedef struct {
     u8 *data;
 } EntryKeyView;
 
-/* rt_get_entry_cipher: Return zero and copy the address entry's control key for id to out if
- * available. Return -1 on failure. */
+/*
+ * Return zero and copy the address entry's control key for id to out if available. Return -1 on
+ * failure.
+ */
 s32 rt_get_entry_cipher(s32 id, u32 address, u8 *out) {
     DmeNode *table = dme_find_key_node(id);
     EntryKeyView *entry;
@@ -455,8 +473,10 @@ s32 rt_get_entry_cipher(s32 id, u32 address, u8 *out) {
 /* localdecomp:end rt_get_entry_cipher */
 
 /* localdecomp:start rt_compare_entry_key */
-/* rt_compare_entry_key: Compare value with the stored key at contextId and address from the
- * high byte down. Return -1, 0 or 1. */
+/*
+ * Compare value with the stored key at contextId and address from the high byte down. Return -1, 0
+ * or 1.
+ */
 s32 rt_compare_entry_key(const u8 *contextId, const u8 *address, const u8 *value) {
     u8 stored[64];
     s32 i;
@@ -482,8 +502,10 @@ s32 rt_compare_entry_key(const u8 *contextId, const u8 *address, const u8 *value
 /* localdecomp:end rt_compare_entry_key */
 
 /* localdecomp:start rt_reset_entry_cipher */
-/* rt_reset_entry_cipher: Clear control and primary state for index under id. The final
- * secondary state check follows the original PAL condition. */
+/*
+ * Clear control and primary state for index under id. The final secondary state check follows the
+ * original PAL condition.
+ */
 void rt_reset_entry_cipher(s32 id, s32 index) {
     DmeNode *context;
     DmeEntry *buffers;
@@ -512,8 +534,10 @@ void rt_reset_entry_cipher(s32 id, s32 index) {
 /* localdecomp:start rt_copy_key_entry */
 extern s32 rt_set_entry_cipher(s32, s32, const void *);
 
-/* rt_copy_key_entry: Copy key data and stream state from srcId and srcAddress into dstId and
- * dstAddress. Return zero or -1 if a source or context is missing. */
+/*
+ * Copy key data and stream state from srcId and srcAddress into dstId and dstAddress. Return zero
+ * or -1 if a source or context is missing.
+ */
 s32 rt_copy_key_entry(s32 srcId, u32 srcAddress, s32 dstId, u32 dstAddress) {
     DmeNode *list;
     DmeEntry *src;
@@ -555,8 +579,10 @@ extern u32 rt_transform_blocks(const void *, const void *, const u8 *, u8 *, u32
 extern void rt_public_transform(const void *, const void *, void *, u32);
 
 /* localdecomp:start rt_make_key_check */
-/* rt_make_key_check: Build the key check for id and index in buffer using modulus and exponent.
- * Return zero or -1 if required state is absent. */
+/*
+ * Build the key check for id and index in buffer using modulus and exponent. Return zero or -1 if
+ * required state is absent.
+ */
 s32 rt_make_key_check(s32 id, s32 index, const void *modulus, const void *exponent, void *buffer) {
     DmeNode *context;
     DmeEntry *entry;
@@ -587,8 +613,10 @@ failure:
 /* localdecomp:end rt_make_key_check */
 
 /* localdecomp:start rt_verify_key_check */
-/* rt_verify_key_check: Compare the transformed source with the expected check for handle and
- * index using modulus. Return zero on a match or -1 otherwise. */
+/*
+ * Compare the transformed source with the expected check for handle and index using modulus.
+ * Return zero on a match or -1 otherwise.
+ */
 s32 rt_verify_key_check(s32 handle, s32 index, void *modulus, const void *source) {
     u32 expected[16];
     u32 actual[16];
@@ -628,7 +656,7 @@ extern void rt_unlink_key_entry(DmeNode *, DmeEntry *);
 extern void rt_free_key_entry(DmeEntry *);
 
 /* localdecomp:start rt_remove_key_entry */
-/* rt_remove_key_entry: Unlink and release the entry identified by key under context. */
+/* Unlink and release the entry identified by key under context. */
 void rt_remove_key_entry(s32 context, s32 key) {
     DmeNode *container;
     DmeEntry *entry;
@@ -643,8 +671,7 @@ void rt_remove_key_entry(s32 context, s32 key) {
 /* localdecomp:end rt_remove_key_entry */
 
 /* localdecomp:start rt_remove_key_context */
-/* rt_remove_key_context: Release all entries and state for id and repair the circular registry
- * head. */
+/* Release all entries and state for id and repair the circular registry head. */
 void rt_remove_key_context(s32 id) {
     DmeNode *entry;
     DmeEntry *child;
@@ -690,8 +717,10 @@ void rt_remove_key_context(s32 id) {
 /* localdecomp:start rt_clear_key_group */
 extern void rt_remove_key_context(s32);
 
-/* rt_clear_key_group: Remove matching contexts from the registry. selector chooses the peer,
- * negative IDs or nonnegative IDs. */
+/*
+ * Remove matching contexts from the registry. selector chooses the peer, negative IDs or
+ * nonnegative IDs.
+ */
 void rt_clear_key_group(s32 selector) {
     DmeNode *node = dme_key_store->head;
 
@@ -716,8 +745,7 @@ extern u8 rt_key_generator_ready;
 extern void dme_seed_random(u32 seed);
 
 /* localdecomp:start rt_init_key_generator */
-/* rt_init_key_generator: Seed the shared random generator once before generating client key
- * words. */
+/* Seed the shared random generator once before generating client key words. */
 void rt_init_key_generator(void) {
     if (!rt_key_generator_ready) {
         rt_key_generator_ready = 1;
@@ -730,7 +758,7 @@ extern void rt_init_key_generator(void);
 extern s32 dme_random_word(void);
 
 /* localdecomp:start rt_fill_key_words */
-/* rt_fill_key_words: Fill values with sixteen successive words from the initialized generator. */
+/* Fill values with sixteen successive words from the initialized generator. */
 void rt_fill_key_words(s32 *values) {
     u8 i;
 
@@ -742,13 +770,14 @@ void rt_fill_key_words(s32 *values) {
 /* localdecomp:end rt_fill_key_words */
 
 /* localdecomp:start rt_encode_packet */
-typedef struct { u32 words[16]; } DmeBlock64;
 
 extern void rt_cipher_init_packet(void *, const u8 *, u32);
 extern void rt_cipher_encode(void *, u8 *, u32);
 
-/* rt_encode_packet: Select the outgoing state by id and address. Encrypt size bytes of data in
- * place and return the mode and digest header or zero if no cipher fits. */
+/*
+ * Select the outgoing state by id and address. Encrypt size bytes of data in place and return the
+ * mode and digest header or zero if no cipher fits.
+ */
 u32 rt_encode_packet(s32 id, u32 address, u8 *data, u32 size) {
     DmeBlock64 key;
     DmeBlock64 unused;
@@ -811,8 +840,10 @@ u32 rt_encode_packet(s32 id, u32 address, u8 *data, u32 size) {
 }
 /* localdecomp:end rt_encode_packet */
 /* localdecomp:start rt_encode_entry_packet */
-/* rt_encode_entry_packet: Use node and entry to transform size bytes of data in place and
- * return the mode and digest header or zero. */
+/*
+ * Use node and entry to transform size bytes of data in place and return the mode and digest
+ * header or zero.
+ */
 u32 rt_encode_entry_packet(DmeNode *node, DmeEntry *entry, u8 *data, u32 size) {
     DmeBlock64 key;
     DmeBlock64 unused;
@@ -866,8 +897,10 @@ u32 rt_encode_entry_packet(DmeNode *node, DmeEntry *entry, u8 *data, u32 size) {
 extern void rt_add_block(u32 *, const u32 *);
 extern void rt_cipher_decode(void *, u8 *, u32);
 
-/* rt_decode_packet: Use id, address and header to decrypt size bytes of data in place. Return
- * zero on success, -1 for unavailable state or mode, or -2 on digest mismatch. */
+/*
+ * Use id, address and header to decrypt size bytes of data in place. Return zero on success, -1
+ * for unavailable state or mode, or -2 on digest mismatch.
+ */
 s32 rt_decode_packet(s32 id, u32 address, u32 header, u8 *data, u32 size) {
     DmeBlock64 first;
     DmeBlock64 second;
@@ -943,7 +976,7 @@ s32 rt_decode_packet(s32 id, u32 address, u32 header, u8 *data, u32 size) {
 }
 /* localdecomp:end rt_decode_packet */
 /* localdecomp:start rt_decode_entry_packet */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 9 diffs: scheduling only: retail puts `sd $ra` before the node test
  * and fills its delay slot with the hash = 0 store from the fall-through (one word earlier
  * target); this C puts `sd $ra` in the slot. And retail sets the second func_0015DE28 call's
@@ -951,9 +984,11 @@ s32 rt_decode_packet(s32 id, u32 address, u32 header, u8 *data, u32 size) {
  * a barrier, the hash code in func_0015F218's shape: 8 to 21.
  * Retail's instructions, with symbol names. */
 #if 0 /* C version (9 diffs) */
-/* rt_decode_entry_packet: Decrypt size bytes of data using the supplied node, entry and header.
- * The caller has already done the lookup used by func_0015F218. Return zero on success, -1 on
- * setup failure or -2 on digest mismatch. */
+/*
+ * Decrypt size bytes of data using the supplied node, entry and header. The caller has already
+ * done the lookup used by func_0015F218. Return zero on success, -1 on setup failure or -2 on
+ * digest mismatch.
+ */
 s32 rt_decode_entry_packet(DmeNode *node, DmeEntry *entry, u32 header, u8 *data, u32 size) {
     DmeBlock64 first;
     DmeBlock64 second;
@@ -1006,7 +1041,7 @@ s32 rt_decode_entry_packet(DmeNode *node, DmeEntry *entry, u32 header, u8 *data,
         rt_sha1(data, size, &hash, 4);
         hash = (hash & 0x1FFFFFFF) | cipher;
         if (header != hash && cipher == 0xE0000000) {
-            rt_add_block((u32 *)data, node->first);
+            rt_add_block(data, node->first);
             rt_sha1(data, size, &hash, 4);
             hash = (hash & 0x1FFFFFFF) | cipher;
         }

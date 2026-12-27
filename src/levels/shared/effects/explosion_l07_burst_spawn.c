@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L07_003D8618 */
 #include "vu0.h"
@@ -33,6 +35,7 @@ extern f32 explosion_l07_red_spark_gravity;
 __asm__(".extern D_L07_001DE8EC, 4");
 extern u8 particle_texture_lists_l07[];
 
+
 /* Emits a burst at p: one glow effect, with a 1 in cnt chance of an explosion, and n pairs of
    spinning sparks. x scales the sizes. */
 void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explosion_odds) {
@@ -49,7 +52,7 @@ void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explo
         }
     }
     if (count > 0) {
-        u8 *textures = particle_texture_lists_l07;
+        ExplosionL07BurstSpawnTextures *textures = particle_texture_lists_l07;
         do {
             rand_direction(velocity, explosion_l07_spark_speed * 0.5f * 0.020000001f, explosion_l07_spark_speed * 0.020000001f);
             {
@@ -61,10 +64,10 @@ void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explo
             }
             if (particle != 0) {
                 particle[9] = 0xF2;
-                particle[2] = (*(u8 **)(textures + 0x184))[3];
+                particle[2] = (textures->unk_184)[3];
             }
             vec_scale(velocity, velocity, explosion_l07_red_spark_speed_scale);
-            *(f32 *)(velocity + 8) = fabs_asm(*(f32 *)(velocity + 8));
+            ((struct Moby *)velocity)->bsphere.z = fabs_asm(((struct Moby *)velocity)->bsphere.z);
             {
                 s32 k = (explosion_l07_spark_life * 5 + 2) / 6;
                 s32 j = rand_int(-2, 2);
@@ -76,7 +79,7 @@ void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explo
             }
             if (particle != 0) {
                 particle[9] = 0xF2;
-                particle[2] = (*(u8 **)(textures + 0x184))[3];
+                particle[2] = (textures->unk_184)[3];
             }
             count--;
         } while (count != 0);
@@ -87,12 +90,8 @@ void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explo
 /* localdecomp:start func_L07_003D89A8 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_003D89A8;
 
 extern s32 sphere_frustum_classify(void *, f32);
-extern void rand_direction(void *, f32, f32);
 extern void explosion_l07_burst_spawn(f32, void *, s32, s32, s32);
 extern s32 explosion_l07_burst_count;
 __asm__(".extern D_L07_001DE8F0, 4");
@@ -100,15 +99,15 @@ __asm__(".extern D_L07_001DE8F0, 4");
 /* If a sphere at the moby is in view, scatters `explosion_l07_burst_count` bursts around a random point near
    it. height raises that point, spread scatters it, jitter scatters the bursts and size sets how
    big they are. */
-void moby_explosions_l07_spawn(f32 height, f32 spread, f32 jitter, f32 size, u8 *moby, s32 n, s32 col, s32 cnt) {
-    V4_003D89A8 sphere;
-    V4_003D89A8 centre;
-    V4_003D89A8 burst_pos;
+void moby_explosions_l07_spawn(f32 height, f32 spread, f32 jitter, f32 size, struct Moby *moby, s32 n, s32 col, s32 cnt) {
+    vu0_v4 sphere;
+    vu0_v4 centre;
+    vu0_v4 burst_pos;
     f32 f;
     s32 i;
 
     col = (col == 0x1FF) ? 0xFF : col;
-    sphere = *(V4_003D89A8 *)(moby + 0x10);
+    sphere = *(vu0_v4 *)&moby->position;
     sphere.w = size + size;
     f = 128.0f;
     if (col > 0x80) {
@@ -117,7 +116,7 @@ void moby_explosions_l07_spawn(f32 height, f32 spread, f32 jitter, f32 size, u8 
     if (sphere_frustum_classify(&sphere, f) >= 0) {
         rand_direction(&centre, spread * 0.8f, spread * 1.2f);
         centre.z += height;
-        vec_add_ba(&centre, &centre, moby + 0x10);
+        vec_add_ba(&centre, &centre, &moby->position);
         for (i = 0; i < explosion_l07_burst_count; i++) {
             rand_direction(&burst_pos, jitter * 0.75f, jitter * 1.25f);
             vec_add_ab(&burst_pos, &centre, &burst_pos);

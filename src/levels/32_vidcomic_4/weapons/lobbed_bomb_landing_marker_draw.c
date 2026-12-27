@@ -1,9 +1,10 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_32.h"
+#include "pvars/vidcomic_4.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L32_003B40F0 */
 extern f32 lobbed_bomb_marker_spin_start;
@@ -30,24 +31,24 @@ extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 /* Draws a spinning sprite at the end point of the projectile's arc, probably a landing marker.
    Its spin speed, size and color follow the flight progress, and it fades in over the first part
    of the flight. */
-void lobbed_bomb_landing_marker_draw(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void lobbed_bomb_landing_marker_draw(struct Moby *moby) {
+    struct LobbedBombVars *pvars = moby->pvar;
     f32 one = 1.0f;
     f32 t;
     f32 fade;
     s32 color;
     u8 *target_pos;
 
-    t = lerp(lobbed_bomb_marker_spin_start, lobbed_bomb_marker_spin_end, *(f32 *)(pvars + 0x34));
-    t = angle_add(*(f32 *)(pvars + 0x44), t);
-    fade = *(f32 *)(pvars + 0x34) / lobbed_bomb_marker_fade_in_progress;
-    *(f32 *)(pvars + 0x44) = t;
+    t = lerp(lobbed_bomb_marker_spin_start, lobbed_bomb_marker_spin_end, pvars->progress);
+    t = angle_add(pvars->unk_44, t);
+    fade = pvars->progress / lobbed_bomb_marker_fade_in_progress;
+    pvars->unk_44 = t;
     if (one < fade) {
         fade = one;
     }
-    target_pos = pvars + 0x10;
-    color = (colour_lerp(lobbed_bomb_marker_color_start, lobbed_bomb_marker_color_end, *(f32 *)(pvars + 0x34)) & 0xFFFFFF) | ((s32)(fade * 128.0f) << 24);
+    target_pos = &pvars->target_pos;
+    color = (colour_lerp(lobbed_bomb_marker_color_start, lobbed_bomb_marker_color_end, pvars->progress) & 0xFFFFFF) | ((s32)(fade * 128.0f) << 24);
     t = lerp(lobbed_bomb_marker_start_scale, one, fade);
-    fx_billboard(target_pos, 0x27, color, 0, lobbed_bomb_marker_size * t, D_L32_001DED04, *(f32 *)(pvars + 0x44));
+    fx_billboard(target_pos, 0x27, color, 0, lobbed_bomb_marker_size * t, D_L32_001DED04, pvars->unk_44);
 }
 /* localdecomp:end func_L32_003B40F0 */

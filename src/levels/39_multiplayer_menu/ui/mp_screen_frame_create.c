@@ -4,33 +4,15 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_screen_frame_create.h"
+#include "structs/globals_ui.h"
 
-typedef struct { int a, b, c; } T;
 
 /* declared by functions of L39_0067BC58.c, which this file was cut from */
 extern char *text_get(s32);
 
 /* localdecomp:start func_L39_0067BE08 */
-/*
- * mp_screen_frame_create: Builds the frame that every multiplayer screen is drawn in, as GUI
- * elements, under the container p4. p0 is the screen's GUI slot. p1, p2 and p3 are the
- * background panels (two sliding gradient strips and a tinted box, 0x331465B7); the lobby
- * artwork is unpacked into a texture picked at random (`rand_int_mp`, 0x41 to 0x46 from the
- * table at `mp_disc_directory`) and set on the strips. p5 to p8 are the four corner pieces (types 0x33
- * to 0x36, tinted 0x332299DE or 0x802299DE, all scaled by `scale`), p10 the title bar. p9 is
- * the title text: it is shrunk (never beyond `mp_frame_title_width_max` wide) and the corners get a frame
- * blend value from its width. p12/p13 and p14/p15 are two optional footer texts (element id and
- * text number). Every call's result is ANDed; returns 1 when all elements were made and
- * attached.
- */
-typedef struct { s32 offset, size; } MpFrameImageEntry;
-typedef struct {
-    u8 pad[0x4954];
-    s32 base;
-    MpFrameImageEntry images[1];
-} MpFrameImageDirectory;
 
-extern MpFrameImageDirectory mp_disc_directory;
+extern struct MpDiscDirectory mp_disc_directory;
 extern s32 mp_menu_image_load_address;
 extern f32 mp_frame_title_width_start;
 extern f32 mp_frame_title_blend_start;
@@ -85,6 +67,10 @@ extern s32 gui_model_set_frame(s32, f32);
 extern s32 gui_l01_element_set_alignment(s32, s32, s32);
 extern s32 gui_slot_assign(s32, s32);
 
+/*
+ * Makes the frame of a full screen: panels, corners, title and footers. Every call's result is
+ * ANDed; returns 1 when all elements were made and attached.
+ */
 s32 mp_screen_frame_create(s32 slot, s32 panel_a, s32 panel_b, s32 panel_tint, s32 container, s32 corner_a, s32 corner_b, s32 corner_c,
                       f32 scale, s32 corner_d, s32 title_id, s32 title_bar, s32 title_text, s32 footer_a_id, s32 footer_a_text,
                       s32 footer_b_id, s32 footer_b_text) {
@@ -101,8 +87,8 @@ s32 mp_screen_frame_create(s32 slot, s32 panel_a, s32 panel_b, s32 panel_tint, s
     { s32 ok = gui_sprite_create(panel_a, 0, scroll + 0.0f, 0.5f, 1.999f, 1.0f, 0) != 0; all_ok &= ok; }
     { s32 ok = gui_sprite_create(panel_b, 0, scroll + -2.0f, 0.5f, 1.999f, 1.0f, 0) != 0; all_ok &= ok; }
     { s32 ok = gui_sprite_create(panel_tint, 0x331465B7, D_001DB0E4_sda, D_001DB0E8_sda, D_001DB0EC_sda, D_001DB0F0_sda, 0) != 0; all_ok &= ok; }
-    image_offset = mp_disc_directory.images[rand_int_mp(0x41, 0x46)].offset + mp_disc_directory.base;
-    disc_read(mp_menu_image_load_address, image_offset, mp_disc_directory.images[rand_int_mp(0x41, 0x46)].size);
+    image_offset = mp_disc_directory.images[rand_int_mp(0x41, 0x46)].offset + mp_disc_directory.base_4954;
+    disc_read(mp_menu_image_load_address, image_offset, mp_disc_directory.images[rand_int_mp(0x41, 0x46)].len);
     image_unpacker_set_source_mp(image_unpacker_get(0), mp_menu_image_load_address, 0);
     { s32 ok = gui_sprite_set_image_loader_by_id(panel_a, image_unpacker_get(0)) != 0; all_ok &= ok; }
     { s32 ok = gui_sprite_set_image_loader_by_id(panel_b, image_unpacker_get(0)) != 0; all_ok &= ok; }

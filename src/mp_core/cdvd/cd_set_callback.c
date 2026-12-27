@@ -1,5 +1,6 @@
 #include "common.h"
 #include "cpu.h"
+#include "structs/mp_cdvd_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -11,8 +12,10 @@ extern s32 func_0012CDB0(void);
 extern s32 mp_cd_callback;
 extern void *mp_cd_callback_gp;
 
-/* cd_set_callback: Replace the disc completion callback and save its global pointer. Return
- * the previous callback or zero if a command is still busy. */
+/*
+ * Replace the disc completion callback and save its global pointer. Return the previous callback
+ * or zero if a command is still busy.
+ */
 s32 cd_set_callback(s32 callback) {
     s32 previous;
     s32 restoreInterrupts;
@@ -41,8 +44,10 @@ extern volatile int mp_cd_completed_command;
 extern int mp_cd_callback;
 extern void func_00126290(s32);
 
-/* cd_command_complete: Record the completed command and release the command semaphore. Wake
- * the callback worker if needed or clear the busy flag immediately. */
+/*
+ * Record the completed command and release the command semaphore. Wake the callback worker if
+ * needed or clear the busy flag immediately.
+ */
 void cd_command_complete(s32 *command) {
     u64 workerActive;
 
@@ -79,8 +84,10 @@ typedef struct {
 extern s32 mp_cd_command_00137F48;
 extern void cd_command_complete(s32 *);
 
-/* cd_finish_read: Copy the two partial cache lines from reply into the read buffer through
- * both cached and uncached addresses. Then report command completion. */
+/*
+ * Copy the two partial cache lines from reply into the read buffer through both cached and
+ * uncached addresses. Then report command completion.
+ */
 void cd_finish_read(CdReadEdges *reply) {
     CdReadEdges *uncached = (CdReadEdges *)((u32)reply | 0x20000000);
     u8 *destination;
@@ -110,27 +117,18 @@ void cd_finish_read(CdReadEdges *reply) {
 /* localdecomp:end cd_finish_read */
 
 /* localdecomp:start cd_init_semaphores */
-typedef struct {
-    int count;
-    int maximum;
-    int initial;
-    int waitingThreads;
-    u32 attributes;
-    u32 option;
-} CdSemaphoreParams;
-extern volatile int mp_cd_callback_sema;
-extern volatile int mp_cd_normal_lock;
 extern volatile int mp_cd_special_lock;
 extern volatile int mp_cd_ready_lock;
-extern volatile int mp_cd_busy;
 extern char mp_cd_normal_lock_option[];
 extern char mp_cd_special_lock_option[];
 extern char mp_cd_ready_lock_option[];
 extern char mp_cd_callback_option[];
 extern int func_00126260();
 
-/* cd_init_semaphores: Create the three binary command locks and an initially empty semaphore
- * for disc completion callbacks. Clear the busy state. */
+/*
+ * Create the three binary command locks and an initially empty semaphore for disc completion
+ * callbacks. Clear the busy state.
+ */
 void cd_init_semaphores(void)
 {
     CdSemaphoreParams params;

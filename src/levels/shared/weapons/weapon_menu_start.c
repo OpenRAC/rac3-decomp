@@ -3,84 +3,14 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/weapon_menu_start.h"
+#include "structs/ui_types.h"
+#include "structs/globals_save.h"
+#include "structs/moby.h"
 
-typedef struct {
-    int f0;
-    char pad[64];
-} WeaponMenuCell;
-typedef struct {
-    s32 idx;
-    u8 pad[0x40];
-} S_482AE0;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    u8 pad0[56];
-    u16 x38;
-    u8 pad3A[182];
-} Entry_00483CD8;
-typedef struct Obj_484598 Obj_484598;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(Obj_484598 *);
-} Vt_484598;
-struct Obj_484598 {
-    u8 pad[4];
-    Vt_484598 *vt;
-};
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } E_4848A8;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x82];
-    u16 x8A;
-    u8 pad8C[0x64];
-} E_4858E8;
-typedef struct {
-    u8 pad[56];
-    u16 unk38;
-    u8 pad2[182];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[56];
-    u16 f56;
-    u8 pad58[182];
-} Entry_00485FF8;
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
-typedef struct {
-    s32 obj;
-    u8 pad[81];
-    char name[91];
-} Slot_00487740;
 typedef struct ImageLoaderObject ImageLoaderObject;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(ImageLoaderObject *self);
-} ImageLoaderVtable;
-struct ImageLoaderObject {
-    s32 pad;
-    ImageLoaderVtable *vtbl;
-};
 
 /* localdecomp:start func_L01_00484AF8 */
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad4958[0x64C8 - 0x4958];
-    u8 f64C8[16];
-} S_160C40_00484AF8;
-extern S_160C40_00484AF8 disc_toc;
+extern struct DiscToc disc_toc;
 extern s32 weapon_menu_image_work;
 __asm__(".extern D_L01_001D8550, 4");
 extern s32 weapon_menu_buffer;
@@ -248,7 +178,7 @@ extern s32 gui_text_box_create(s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 gui_sprite_create(s32, s32, f32, f32, f32, f32, s32);
 extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 gui_element_set_corner_colours(s32, s32, s32, s32, s32);
-extern s32 func_L01_00516B90(s32, s32, s32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
 extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
 extern void gui_element_set_flags(s32, s32, s32);
 extern s32 gui_container_add_eight(s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -262,7 +192,7 @@ extern s32 gui_container_add_three(s32, s32, s32, s32);
 extern s32 gui_container_add(s32, s32);
 extern void weapon_menu_set_icons(void);
 extern s32 gui_container_add_seven(s32, s32, s32, s32, s32, s32, s32, s32);
-extern Obj *image_loader_get(s32);
+extern struct Moby *image_loader_get(s32);
 extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 extern s32 gui_sprite_set_image_loader_by_id(s32, s32);
 extern s32 gui_sprite_set_fade_frames_by_id(s32, s32, s32);
@@ -341,7 +271,7 @@ void weapon_menu_start(void) {
     gui_sprite_create(0xE000F, 0x332299DE, D_L01_001D8614, D_L01_001D8618, D_L01_001D861C, D_L01_001D8620, 0);
     gui_sprite_create(0xE0012, 0x80808080, weapon_menu_picture_x, weapon_menu_picture_y, weapon_menu_picture_width, weapon_menu_picture_height, 0);
     gui_element_set_corner_colours(0xE0009, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
-    func_L01_00516B90(0xE0009, 1, 3);
+    gui_element_set_flags_level(0xE0009, 1, 3);
     gui_element_set_font(0xE0006, 1);
     gui_model_create(0xE000B, 0x37, 0x332299DE, weapon_menu_grid_x + 0.0f * weapon_menu_column_step, weapon_menu_top_row_y, 1.0f, 1.0f, 0.0f);
     gui_element_set_flags(0xE0003, 0x40, 1);
@@ -407,7 +337,7 @@ void weapon_menu_start(void) {
         y = x + ((i == 6 || i == 8) ? 0.001953f : 0.0f);
         gui_sprite_create(element_id, 0x706EC8FF, y, weapon_menu_top_icon_bar_y - 0.004808f, weapon_menu_icon_bar_width, weapon_menu_icon_bar_height, 0);
         gui_element_set_corner_colours(element_id, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
-        func_L01_00516B90(element_id, 1, 3);
+        gui_element_set_flags_level(element_id, 1, 3);
         gui_container_add(0xE0042, element_id);
     }
     gui_container_create(0xE004D);
@@ -419,14 +349,14 @@ void weapon_menu_start(void) {
         y = x + ((i == 6 || i == 8) ? 0.001953f : 0.0f);
         gui_sprite_create(element_id, 0x706EC8FF, y, weapon_menu_bottom_icon_bar_y - 0.004808f, weapon_menu_icon_bar_width, weapon_menu_icon_bar_height, 0);
         gui_element_set_corner_colours(element_id, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
-        func_L01_00516B90(element_id, 1, 3);
+        gui_element_set_flags_level(element_id, 1, 3);
         gui_container_add(0xE004D, element_id);
     }
     weapon_menu_set_icons();
     gui_container_create(0xE0015);
     gui_container_add_seven(0xE0015, 0xE0013, 0xE0016, 0xE0021, 0xE002C, 0xE0037, 0xE0042, 0xE004D);
     gui_slot_assign(0x11, 0xE0015);
-    image_loader_configure(image_loader_get(0), weapon_menu_buffer, weapon_menu_image_work, disc_toc.f4954, (s32)disc_toc.f64C8);
+    image_loader_configure(image_loader_get(0), weapon_menu_buffer, weapon_menu_image_work, disc_toc.base_sector, (s32)disc_toc.unk_64C8);
     gui_sprite_set_image_loader_by_id(0xE0012, (s32)image_loader_get(0));
     gui_element_set_sprite(0xE0012, 0);
     gui_element_set_visible(0xE0012, 0);

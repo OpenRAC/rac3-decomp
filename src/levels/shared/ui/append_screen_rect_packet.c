@@ -6,6 +6,8 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d6694.h"
 #include "names/variants/levels/shared/ui/append_screen_rect_packet.h"
+#include "structs/globals_ui.h"
+#include "structs/render_types.h"
 
 LINKER_REMNANT("asm/levels", func_L01_00421730);
 
@@ -14,17 +16,19 @@ extern long *dma_packet_cursor;
 __asm__(".extern D_L01_001E1068, 16");
 extern s32 screen_offset_x;
 extern s32 screen_offset_y;
+
+
 __asm__(".extern D_001D4BD0, 16");
 __asm__(".extern D_001D4BD4, 16");
 
 /* Appends a flat, alpha-blended screen rectangle from (a0, a1) to (a2, a3) in the color p4 to
    the display list. Coordinates are whole pixels, or 1/16 pixels when p5 is nonzero. */
-void func_L01_00421738(s32 x0, s32 y0, s32 x1, s32 y1, long color, s32 subpixel) {
+void append_screen_rect_packet(s32 x0, s32 y0, s32 x1, s32 y1, long color, s32 subpixel) {
     long *packet;
-    *(s32 *)((u8 *)dma_packet_cursor + 0) = 0x10000003;
-    *(s32 *)((u8 *)dma_packet_cursor + 4) = 0;
-    *(s32 *)((u8 *)dma_packet_cursor + 8) = 0;
-    *(s32 *)((u8 *)dma_packet_cursor + 12) = 0x50000003;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_00 = 0x10000003;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_04 = 0;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_08 = 0;
+    *(s32 *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_0C = 0x50000003;
     packet = dma_packet_cursor;
     dma_packet_cursor = packet + 2;
     packet[2] = 0x4400000000008001L;
@@ -87,8 +91,7 @@ extern u8 D_L01_001D6808;
 __asm__(".extern D_L01_001D6808, 1");
 extern u8 *hud_object;
 extern s32 help_state[];
-typedef struct { u8 pad[0xB0]; f32 fB0; } G_00421A30;
-extern G_00421A30 fog_flash_view_settings;
+extern struct FogFlashViewSettings fog_flash_view_settings;
 extern f32 screen_scale_y;
 __asm__(".extern D_L01_001E11A4, 16");
 extern s32 level_gui_aspect_mode;
@@ -114,8 +117,8 @@ u8 screen_gauge_draw(void) {
     if (hud_object != 0) {
         help = help_state;
         if (help[0] == 0 && help[9] == -1) {
-            saved_view_width = fog_flash_view_settings.fB0;
-            fog_flash_view_settings.fB0 = 0.62f;
+            saved_view_width = fog_flash_view_settings.unk_B0;
+            fog_flash_view_settings.unk_B0 = 0.62f;
             view_projection_setup();
             fade = (f32)screen_gauge_timer * 0.1f;
             frame_color = colour_lerp(0x1465B7, 0x331465B7, fade);
@@ -209,7 +212,7 @@ u8 screen_gauge_draw(void) {
                 break;
             }
             }
-            fog_flash_view_settings.fB0 = saved_view_width;
+            fog_flash_view_settings.unk_B0 = saved_view_width;
             view_projection_setup();
         }
     }
@@ -220,7 +223,6 @@ u8 screen_gauge_draw(void) {
 /* localdecomp:start func_L01_00422338 */
 __asm__(".extern D_L01_001D6A08, 4");
 __asm__(".extern D_L01_001D6808, 1");
-extern u8 D_L01_001D6808;
 extern s32 game_mode_current[] __attribute__((section(".sdata")));
 extern s32 timer_tick(void *);
 extern void hud_callback_pair_clear(s32);

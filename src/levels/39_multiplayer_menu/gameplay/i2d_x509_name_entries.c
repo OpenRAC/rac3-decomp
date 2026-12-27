@@ -2,28 +2,22 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/i2d_x509_name_entries.h"
+#include "structs/gameplay_types.h"
+#include "structs/ssl3_types.h"
 
 /* localdecomp:start func_L39_004FA638 */
-typedef struct {
-    s32 num;
-    void **data;
-} X509NameStack;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
     s32 set;
     s32 size;
 } X509NameEntry;
 
-typedef struct {
-    s32 length;
-    u8 *data;
-} BufMem;
 
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     X509NameStack *entries;
     s32 modified;
     BufMem *bytes;
@@ -35,8 +29,12 @@ extern s32 i2d_X509_NAME_ENTRY(X509NameEntry *, u8 **);
 extern s32 buf_mem_grow(BufMem *, s32);
 
 /* OpenSSL i2d_X509_NAME_entries */
-/* i2d_X509_NAME_entries: Rebuilds the cached DER encoding of an X509_NAME: sums the RDN SET sizes (entries with the same set number share a SET), writes the outer SEQUENCE, each SET header and every entry into the name's byte buffer, and clears the modified flag.
- * Parameter a is the name. Returns the encoded length, or -1 when the buffer cannot grow. */
+/*
+ * Rebuilds the cached DER encoding of an X509_NAME: sums the RDN SET sizes (entries with the same
+ * set number share a SET), writes the outer SEQUENCE, each SET header and every entry into the
+ * name's byte buffer, and clears the modified flag. Parameter a is the name. Returns the encoded
+ * length, or -1 when the buffer cannot grow.
+ */
 s32 i2d_X509_NAME_entries(X509Name *name) {
     X509NameEntry *entry, *first_entry = 0;
     X509NameStack *rdn_stack;
@@ -91,19 +89,6 @@ err:
 
 /* localdecomp:start func_L39_004FA7F8 */
 /* OpenSSL d2i_X509_NAME, built from the M_ASN1_D2I_ macros (see `d2i_X509_CINF`) */
-typedef struct {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    s64 slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} Asn1Ctx;
 
 extern X509Name *X509_NAME_new_004FA7F8(void);
 extern void *sk_pop(X509NameStack *);
@@ -130,7 +115,7 @@ void *d2i_X509_NAME(void *name_ptr, u8 **pp, s64 length) {
     Asn1Ctx ctx;
     X509Name *ret = 0;
 
-    ctx.pp = pp;
+    ctx.cursor = pp;
     ctx.q = *pp;
     ctx.error = 4;
     if (name_out == 0 || *name_out == 0) {
@@ -148,7 +133,7 @@ void *d2i_X509_NAME(void *name_ptr, u8 **pp, s64 length) {
         }
     }
     ctx.p = *pp;
-    ctx.max = (length == 0) ? 0 : ctx.p + (s32)length;
+    ctx.max = (length == 0) ? 0 : ctx.p + length;
     if (!asn1_GetSequence(&ctx, &length)) {
         ctx.line = 0xBB;
         goto err;
@@ -195,13 +180,20 @@ err:
 /* localdecomp:end func_L39_004FA7F8 */
 
 /* localdecomp:start func_L39_004FAAB0 */
-typedef struct { s32 a; s32 b; s32 ok; s32 c; } S_004FAAB0;
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ s32 b;
+    /* 0x08 */ s32 ok;
+    /* 0x0C */ s32 c;
+} S_004FAAB0;
 extern void *CRYPTO_malloc(s32);
 extern s32 sk_new(s32);
 extern s32 buf_mem_new(void);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 /* same error-record shape as `ASN1_TYPE_new` */
-/* X509_NAME_new: Allocates an empty X509_NAME (0x18 bytes): its entry stack and its encoded bytes buffer. Returns 0 when out of memory. */
+/*
+ * Allocates an empty X509_NAME (0x18 bytes): its entry stack and its encoded bytes buffer. Returns
+ * 0 when out of memory.
+ */
 S_004FAAB0 *X509_NAME_new(void) {
     S_004FAAB0 *p;
     s32 err[12];
@@ -235,8 +227,10 @@ extern void buf_mem_free(BufMem *);
 extern void sk_pop_free(X509NameStack *, void (*)(void *));
 extern void CRYPTO_free(void *);
 
-/* X509_NAME_free: Frees an X509_NAME: its encoded bytes, its entries (each one with X509_NAME_ENTRY_free) and the name.
- * Parameter a is the name. */
+/*
+ * Frees an X509_NAME: its encoded bytes, its entries (each one with X509_NAME_ENTRY_free) and the
+ * name. Parameter a is the name.
+ */
 void X509_NAME_free(X509Name *a) {
     buf_mem_free(a->bytes);
     sk_pop_free(a->entries, X509_NAME_ENTRY_free);
@@ -245,43 +239,31 @@ void X509_NAME_free(X509Name *a) {
 /* localdecomp:end func_L39_004FAB48 */
 
 /* localdecomp:start func_L39_004FAB88 */
-typedef struct ASN1_CTX_004FAB88 {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    s64 slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} ASN1_CTX_004FAB88;
 
 typedef struct S_004FAB88 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
 } S_004FAB88;
-extern void *CRYPTO_malloc(s32);
 extern s32 ASN1_OCTET_STRING_new(void);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* X509_NAME_ENTRY_new: Allocates an empty X509_NAME_ENTRY (0x14 bytes) with a new value string. Returns 0 when out of memory. */
+/*
+ * Allocates an empty X509_NAME_ENTRY (0x14 bytes) with a new value string. Returns 0 when out of
+ * memory.
+ */
 S_004FAB88 *X509_NAME_ENTRY_new(void)
 {
     S_004FAB88 *ret = 0;
-    ASN1_CTX_004FAB88 c;
+    Asn1Ctx c;
 
     ret = CRYPTO_malloc(0x14);
     if (ret != 0) {
-        ret->f0 = 0;
-        ret->f4 = 0;
-        ret->fC = 0;
-        ret->f8 = ASN1_OCTET_STRING_new();
-        return ret->f8 ? ret : 0;
+        ret->unk_00 = 0;
+        ret->unk_04 = 0;
+        ret->unk_0C = 0;
+        ret->unk_08 = ASN1_OCTET_STRING_new();
+        return ret->unk_08 ? ret : 0;
     }
     c.line = 0xEE;
     ERR_put_error(0xD, 0xD3, 0x21, 0, 0);
@@ -292,16 +274,17 @@ S_004FAB88 *X509_NAME_ENTRY_new(void)
 /* localdecomp:start func_L39_004FAC00 */
 /* OpenSSL X509_NAME_ENTRY_free: sibling call j func_004BEF28 = ee-gcc 2.9 library code */
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     void *object;
     void *value;
 } S_004FAC00;
 extern void ASN1_OBJECT_free(void *);
 extern void ASN1_STRING_free(void *);
-extern void CRYPTO_free(void *);
 
-/* X509_NAME_ENTRY_free: Frees a name entry: its attribute object, its value string and the entry. A null pointer is ignored.
- * Parameter arg0 is the entry. */
+/*
+ * Frees a name entry: its attribute object, its value string and the entry. A null pointer is
+ * ignored. Parameter arg0 is the entry.
+ */
 void X509_NAME_ENTRY_free(void *entry_ptr) {
     S_004FAC00 *a = entry_ptr;
 

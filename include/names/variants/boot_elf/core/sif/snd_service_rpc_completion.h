@@ -25,9 +25,7 @@
 #undef snd_load_request_args_l
 #define snd_load_request_args_l D_1D4A40_l
 #undef snd_load_request_offset
-#define snd_load_request_offset D_1D4A44
-#undef snd_load_request_offset_0013BAB8
-#define snd_load_request_offset_0013BAB8 D_1D4A44_0013BAB8
+#define snd_load_request_offset D_1D4A44_0013BAB8
 #undef libc_printf_0013B818
 #define libc_printf_0013B818 func_0011AF48_0013B818
 #undef libc_printf_0013BAB8

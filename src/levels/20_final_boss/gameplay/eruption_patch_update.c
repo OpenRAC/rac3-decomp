@@ -2,18 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* types of `eruption_patch_update`, from upstream's L20_003F45B8.c */
-typedef struct EruptionPatchVars {
-    u8 pad0[0x10];
-    u8 slot[2][0x10];
-    u8 pad30[0xA0 - 0x30];
-    s32 wA0;
-} EruptionPatchVars;
 
 /* localdecomp:start func_L20_003F4A78 */
-/* PAL port of the NTSC-U match src/us/levels/func_L20_003F2928.c */
-
 extern s32 eruption_point_burst_frames;
 __asm__(".extern D_L20_001DF464, 4");
 extern s32 eruption_center_burst_frames;
@@ -63,23 +56,23 @@ extern void moby_remove(void *);
 /* Update for an eruption patch on the ground. State 0 picks its points and starts a timer; state
    1 bursts from the first two points until it runs out; state 2 bursts from the center; state 4
    removes the moby. */
-void eruption_patch_update(void *arg) {
-    u8 *moby = (u8 *)arg;
-    EruptionPatchVars *pvars = *(EruptionPatchVars **)(moby + 0x68);
+void eruption_patch_update(struct Moby *arg) {
+    struct Moby *moby = arg;
+    EruptionPatchUpdateEruptionPatchVars *pvars = moby->pvar;
     s32 i;
     s32 j;
     f32 height_scale;
     s32 *timer;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         eruption_patch_init(moby);
         moby_set_state(moby, 1, -1);
-        pvars->wA0 = (eruption_point_burst_frames * 5 + 2) / 6;
+        pvars->timer = (eruption_point_burst_frames * 5 + 2) / 6;
         break;
     case 1:
         i = 0;
-        timer = &pvars->wA0;
+        timer = &pvars->timer;
         for (; i < 2; i++) {
             if (i <= 0) {
                 if (rand_below(eruption_rock_odds) == 0) {
@@ -92,18 +85,18 @@ void eruption_patch_update(void *arg) {
         }
         if (timer_tick(timer) != 0) {
             moby_set_state(moby, 2, -1);
-            pvars->wA0 = (eruption_center_burst_frames * 5 + 2) / 6;
+            pvars->timer = (eruption_center_burst_frames * 5 + 2) / 6;
         }
         break;
     case 2:
         height_scale = 0.75f;
-        timer = &pvars->wA0;
+        timer = &pvars->timer;
         for (j = 1; j >= 0; j--) {
             if (rand_below(eruption_center_burst_odds) == 0) {
                 if (rand_below(2) != 0) {
-                    sprite_burst_spawn_scattered(moby + 0x10, eruption_center_burst_life, 2, 3, pvars, eruption_center_burst_speed, eruption_center_burst_start_size, eruption_center_burst_end_size, 0.25f, eruption_center_burst_height, eruption_center_burst_gravity, eruption_center_burst_jitter);
+                    sprite_burst_spawn_scattered(&moby->position, eruption_center_burst_life, 2, 3, pvars, eruption_center_burst_speed, eruption_center_burst_start_size, eruption_center_burst_end_size, 0.25f, eruption_center_burst_height, eruption_center_burst_gravity, eruption_center_burst_jitter);
                 } else {
-                    sprite_burst_spawn_scattered(moby + 0x10, eruption_center_burst_life, 2, 3, pvars, eruption_center_burst_speed, eruption_center_burst_start_size, eruption_center_burst_end_size, 0.5f, eruption_center_burst_height * height_scale, eruption_center_burst_gravity, eruption_center_burst_jitter);
+                    sprite_burst_spawn_scattered(&moby->position, eruption_center_burst_life, 2, 3, pvars, eruption_center_burst_speed, eruption_center_burst_start_size, eruption_center_burst_end_size, 0.5f, eruption_center_burst_height * height_scale, eruption_center_burst_gravity, eruption_center_burst_jitter);
                 }
             }
         }

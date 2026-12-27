@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/mp_net_clan_stats.h"
+#include "structs/globals_network.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-extern ClanStatsSession mp_network_state;
+extern struct MpNetworkState mp_network_state;
 
 typedef struct {
     u8 bytes[256];
@@ -30,8 +31,10 @@ extern void net_begin_wait(void);
 extern void mp_net_pump(void);
 
 /* localdecomp:start net_upload_clan_stats */
-/* net_upload_clan_stats: Send the session key and 256 bytes of stats for clan. Return 1 for a
- * successful reply or 0 after an error or five-second timeout. */
+/*
+ * Send the session key and 256 bytes of stats for clan. Return 1 for a successful reply or 0 after
+ * an error or five-second timeout.
+ */
 s32 net_upload_clan_stats(s32 clan, ClanStats *stats)
 {
     ClanRequest request;
@@ -42,12 +45,12 @@ s32 net_upload_clan_stats(s32 clan, ClanStats *stats)
     medius_get_session_key(request.key);
     request.clan = clan;
     request.stats = *stats;
-    mp_network_state.pending = 1;
-    startTime = (s32)func_00130760(timer_ticks(), 0x24000);
+    mp_network_state.unk_620 = 1;
+    startTime = func_00130760(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_clan_stats_upload((u8 *)&request, net_clan_stats_reply, 0));
     net_begin_wait();
     success = 1;
-    while (mp_network_state.pending) {
+    while (mp_network_state.unk_620) {
         if (net_get_request_status()) {
             success = 0;
             break;
@@ -58,8 +61,8 @@ s32 net_upload_clan_stats(s32 clan, ClanStats *stats)
             break;
         }
     }
-    mp_network_state.pending = 0;
-    if (success && mp_network_state.status) {
+    mp_network_state.unk_620 = 0;
+    if (success && mp_network_state.unk_624) {
         success = 0;
     }
     return success;
@@ -71,16 +74,14 @@ typedef struct {
     s32 status;
 } StatsResponse;
 
-extern ClanStatsSession mp_network_state;
 
 /* localdecomp:start net_clan_stats_reply */
-/* net_clan_stats_reply: End the clan statistics wait and record the status from response. context
- * is unused. */
+/* End the clan statistics wait and record the status from response. context is unused. */
 void net_clan_stats_reply(void *response, void *context)
 {
     StatsResponse *reply = response;
 
-    mp_network_state.pending = 0;
-    mp_network_state.status = reply->status;
+    mp_network_state.unk_620 = 0;
+    mp_network_state.unk_624 = reply->status;
 }
 /* localdecomp:end net_clan_stats_reply */

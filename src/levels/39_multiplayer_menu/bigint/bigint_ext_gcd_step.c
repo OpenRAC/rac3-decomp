@@ -1,16 +1,10 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 
-/* declared by functions of L39_005128F8.c, which this file was cut from */
-typedef struct S_005128F8 { s32 n; s32 cap; void *data; } S_005128F8;
-extern void bigint_init(s32 *);
 extern s32 bigint_mul(void *, void *, void *);
-extern s32 bigint_mod(void *, void *, void *);
 extern s32 bigint_compare(void *, void *);
-extern unsigned long func_001306F8(unsigned long, unsigned long);
 
 /* localdecomp:start func_L39_00514750 */
-extern s32 bigint_mul(void *, void *, void *);
 extern s32 bigint_sub_signed(void *, void *, s32 *, void *);
 extern s32 bigint_add(void *, void *, void *);
 extern s32 bigint_copy(void *, void *);
@@ -54,7 +48,6 @@ s32 bigint_ext_gcd_step(void *sum, void *product, void *quotient, s32 *prev_sign
 /* localdecomp:end func_L39_00514750 */
 
 /* localdecomp:start func_L39_00514868 */
-extern s32 bigint_compare(void *, void *);
 extern s32 bigint_sub(s32, s32, s32);
 
 /* Stores the absolute difference and sets sign to 1 if the first number is at least as large as

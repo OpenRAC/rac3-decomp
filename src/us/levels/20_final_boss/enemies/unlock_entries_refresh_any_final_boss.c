@@ -1,18 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_20.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
-/* NTSC-U counterpart of func_L20_004BCDD8 (src/levels/20_final_boss/L20_004BCDD8.c) */
 /* localdecomp:start func_L20_004B8F78 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
-extern UnlockListEntry unlock_entries_any_final_boss_us[];
+extern struct UnlockEntriesAny unlock_entries_any_final_boss_us[];
 __asm__(".extern D_L20_002F5FD8, 16");
 extern unsigned popup_seen_bits_us[];
 __asm__(".extern D_00142BA0, 16");
@@ -28,24 +20,24 @@ void unlock_entries_refresh_any_final_boss_us(void) {
     int j;
     int n;
     i = 0;
-    while (unlock_entries_any_final_boss_us[i].a0) {
+    while (unlock_entries_any_final_boss_us[i].active) {
         switch (unlock_entries_any_final_boss_us[i].kind) {
         case 0:
-            unlock_entries_any_final_boss_us[i].flag = (popup_seen_bits_us[unlock_entries_any_final_boss_us[i].c >> 2] & (1 << (unlock_entries_any_final_boss_us[i].c & 0x1F))) || challenge_mode_active();
+            unlock_entries_any_final_boss_us[i].flag = (popup_seen_bits_us[(u32)unlock_entries_any_final_boss_us[i].list >> 2] & (1 << ((u32)unlock_entries_any_final_boss_us[i].list & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 1:
             unlock_entries_any_final_boss_us[i].flag = 0;
             n = i + 1;
-            for (j = 0; ((unsigned *)unlock_entries_any_final_boss_us[i].c)[j]; j++) {
+            for (j = 0; ((unsigned *)unlock_entries_any_final_boss_us[i].list)[j]; j++) {
                 unlock_entries_any_final_boss_us[i].flag = unlock_entries_any_final_boss_us[i].flag ||
-                    (popup_seen_bits_us[((unsigned *)unlock_entries_any_final_boss_us[i].c)[j] >> 2] & (1 << (((unsigned *)unlock_entries_any_final_boss_us[i].c)[j] & 0x1F))) ||
+                    (popup_seen_bits_us[((unsigned *)unlock_entries_any_final_boss_us[i].list)[j] >> 2] & (1 << (((unsigned *)unlock_entries_any_final_boss_us[i].list)[j] & 0x1F))) ||
                     challenge_mode_active();
             }
             i = n;
             continue;
         case 2:
-            unlock_entries_any_final_boss_us[i].flag = (popup_seen_bits_us[unlock_entries_any_final_boss_us[i].c >> 2] & (1 << (unlock_entries_any_final_boss_us[i].c & 0x1F))) || challenge_mode_active();
+            unlock_entries_any_final_boss_us[i].flag = (popup_seen_bits_us[(u32)unlock_entries_any_final_boss_us[i].list >> 2] & (1 << ((u32)unlock_entries_any_final_boss_us[i].list & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 3:

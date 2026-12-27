@@ -1,8 +1,8 @@
 #include "common.h"
 #include "names/levels/data_19.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L19_003FF028 */
 #include "vu0.h"
@@ -19,7 +19,7 @@ extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f
    with a random velocity from another box, then falls. The last argument picks one of four color
    sets. */
 void moby_spark_burst(void *moby_ptr, void *pos_min_ptr, void *pos_max_ptr, void *vel_min_ptr, void *vel_max_ptr, s32 count, s32 colour_set_arg) {
-    u8 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     f32 *pos_min = pos_min_ptr;
     f32 *pos_max = pos_max_ptr;
     f32 *vel_min = vel_min_ptr;
@@ -45,7 +45,7 @@ void moby_spark_burst(void *moby_ptr, void *pos_min_ptr, void *pos_max_ptr, void
         position[0] = rand_range(pos_min[0], pos_max[0]);
         position[1] = rand_range(pos_min[1], pos_max[1]);
         position[2] = rand_range(pos_min[2], pos_max[2]);
-        vec_rotate_by_matrix(velocity, velocity, moby + 0xC0);
+        vec_rotate_by_matrix(velocity, velocity, moby->matrix);
         moby_scaled_point_world(moby, position, position[0], position[1], position[2]);
         r = rand_range(0.5f, 1.5f);
         fade_in = (s32)((r * 10.0f * 5.0f + 2.0f) / 6.0f);

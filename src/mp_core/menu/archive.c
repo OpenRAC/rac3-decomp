@@ -1,18 +1,19 @@
 #include "common.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_startup_hook_stub(void);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_002877A0);
 /* localdecomp:start mp_menus_loader */
 extern s32 mp_submit_menu_read();
-typedef struct { u8 p0[0x79A4]; s32 baseSector; u8 p79A8[8]; s32 firstSector; s32 firstSectors; u8 p79B8[8]; s32 secondSector; s32 secondSectors; } MenuDisc;
-typedef struct { u8 p0[0x90]; u32 commonBank; u32 menuBank; } MenuBanks;
-extern MenuDisc mp_disc_directory;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x90];
+    /* 0x90 */ u32 commonBank;
+    /* 0x94 */ u32 menuBank;
+} MenuBanks;
+extern struct MpDiscDirectory mp_disc_directory;
 extern MenuBanks mp_sound_state[];
 extern s32 mp_menu_read_buffer_end[];
 extern s32 mp_menu_read_polls;
@@ -21,7 +22,10 @@ extern s32 mp_disc_read_mode;
 extern s32 mp_menu_load_state;
 extern s32 mp_menu_first_buffer;
 extern s32 mp_menu_second_buffer;
-typedef struct { s32 pending; s32 firstBuffer; } LoadBuffers;
+typedef struct {
+    /* 0x00 */ s32 pending;
+    /* 0x04 */ s32 firstBuffer;
+} LoadBuffers;
 extern LoadBuffers mp_menu_first_buffer_002877A8;
 __asm__(".extern mp_menu_first_buffer_002877A8, 16");
 extern void sound_before_pump_stub(void);
@@ -33,8 +37,10 @@ extern void mp_set_menu_sound_parameter(void);
 extern void mp_load_common_bank(void);
 extern void mp_load_level_bank(s32);
 extern void sound_resolve_bank_references(void);
-/* mp_menus_loader: Advance the level 39 loader by one step. Read two assets and start each
-   sound bank in turn. Return 0 while waiting and 1 after the second handle arrives. */
+/*
+ * Advance the level 39 loader by one step. Read two assets and start each sound bank in turn.
+ * Return 0 while waiting and 1 after the second handle arrives.
+ */
 s32 mp_menus_loader(void) {
     sound_before_pump_stub();
     sound_pump();
@@ -57,22 +63,22 @@ s32 mp_menus_loader(void) {
     }
     switch (mp_menu_load_state) {
     case 0: {
-        MenuDisc *disc = &mp_disc_directory;
+        struct MpDiscDirectory *disc = &mp_disc_directory;
         u32 pageMask = 0xFFFFF000;
         s32 secondBuffer, bytes, firstBuffer;
-        bytes = ((disc->secondSectors << 11) + 0xFFF) & pageMask;
+        bytes = ((disc->second_sectors << 11) + 0xFFF) & pageMask;
         secondBuffer = mp_menu_read_buffer_end[0] - bytes;
         mp_menu_second_buffer = secondBuffer;
-        bytes = ((disc->firstSectors << 11) + 0xFFF) & pageMask;
+        bytes = ((disc->first_sectors << 11) + 0xFFF) & pageMask;
         firstBuffer = secondBuffer - bytes;
         mp_menu_first_buffer_002877A8.firstBuffer = firstBuffer;
-        mp_submit_menu_read(firstBuffer, disc->firstSector + disc->baseSector, disc->firstSectors);
+        mp_submit_menu_read(firstBuffer, disc->first_sector + disc->base_sector_79A4, disc->first_sectors);
         mp_menu_load_state++;
         break;
     }
     case 1: {
-        MenuDisc *disc = &mp_disc_directory;
-        mp_submit_menu_read(mp_menu_second_buffer, disc->secondSector + disc->baseSector, disc->secondSectors);
+        struct MpDiscDirectory *disc = &mp_disc_directory;
+        mp_submit_menu_read(mp_menu_second_buffer, disc->second_sector + disc->base_sector_79A4, disc->second_sectors);
         mp_menu_load_state++;
         break;
     }
@@ -104,8 +110,7 @@ s32 mp_menus_loader(void) {
 LINKER_REMNANT("asm/mp_core/remnants", func_002879E0);
 
 /* localdecomp:start mp_startup_hook_stub */
-/* mp_startup_hook_stub: Return immediately. Front-end initialization calls this hook before
-   selecting the language. */
+/* Return immediately. Front-end initialization calls this hook before selecting the language. */
 void mp_startup_hook_stub(void) {
 }
 /* localdecomp:end mp_startup_hook_stub */

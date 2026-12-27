@@ -2,15 +2,17 @@
 #include "names/levels/data_19.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
+#include "structs/vector.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L19_00307350 */
 __asm__(".extern D_L19_001DC534, 4");
 __asm__(".extern D_L19_001DC538, 4");
 extern f32 weather_gust_min_count;
 extern f32 weather_gust_max_count;
-typedef struct { f32 x; f32 y; } S_307350;
 __asm__(".extern D_L19_001E0E00, 16");
-extern S_307350 weather_drift;
+extern struct WeatherDrift weather_drift;
 extern f32 weather_gust_time_left;
 extern s32 weather_gust_count;
 extern f32 rand_range(f32, f32);
@@ -61,17 +63,16 @@ void weather_pick_gust(s32 style) {
 }
 /* localdecomp:end func_L19_00307350 */
 
-typedef struct { f32 x, y, z, w; } V_3074D8 __attribute__((aligned(16)));
 
 /* localdecomp:start func_L19_003074D8 */
 extern f32 coll_hit_point_z[];
-extern s32 coll_line(V_3074D8 *, V_3074D8 *, s32, s32, s32);
+extern s32 coll_line(vu0_v4 *, vu0_v4 *, s32, s32, s32);
 
 /* Returns the height of the ground at position p: casts a collision line straight down from z =
    400 to z = 90 and returns the hit's z, or 90 when nothing is hit. */
-f32 weather_ground_height(V_3074D8 *position) {
-    V_3074D8 top;
-    V_3074D8 bottom;
+f32 weather_ground_height(vu0_v4 *position) {
+    vu0_v4 top;
+    vu0_v4 bottom;
 
     top = *position;
     bottom = *position;

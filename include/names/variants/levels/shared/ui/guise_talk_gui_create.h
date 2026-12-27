@@ -4,5 +4,7 @@
 
 #undef colour_lerp_003B7C20
 #define colour_lerp_003B7C20 func_0038DBD8_003B7C20
+#undef moby_empty_update_17
+#define moby_empty_update_17 func_L01_004D8BB0_003B7380
 
 #endif

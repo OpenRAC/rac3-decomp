@@ -1,21 +1,38 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_006C7128 (src/levels/39_multiplayer_menu/L39_006C69C0.c) */
-extern s32 func_0037DF98();
+extern s32 text_get_us();
 
 /* localdecomp:start func_L39_006C4638 */
 typedef void (*FnP_006C7128)(void *, void *);
 typedef void (*FnI_006C7128)(void *, s32);
-typedef struct { s32 w[0x23]; } StatsWordsRef;
-typedef struct { char *s; s32 n; } StatsTextData;
+typedef struct {
+    /* 0x00 */ s32 w[0x23];
+} StatsWordsRef;
+typedef struct {
+    /* 0x00 */ char *s;
+    /* 0x04 */ s32 n;
+} StatsTextData;
 typedef struct StatsWidget10 StatsWidget10;
-typedef struct { u8 pad[0x50]; void (*f50)(StatsWidget10 *, s32); } StatsWidgetMethods9;
-struct StatsWidget10 { u8 pad[0x60]; StatsWidgetMethods9 *vt; };
-typedef struct { u8 pad[0x110]; StatsWidget10 *objs[0x296]; } StatsTable;
+typedef struct {
+    /* 0x00 */ u8 pad[0x50];
+    /* 0x50 */ void (*unk_50)(StatsWidget10 *, s32);
+} StatsWidgetMethods9;
+struct StatsWidget10 {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ StatsWidgetMethods9 *vt;
+};
+typedef struct {
+    /* 0x000 */ u8 pad[0x110];
+    /* 0x110 */ StatsWidget10 *objs[0x296];
+} StatsTable;
 extern void *mp_lobby_context_us[] __attribute__((section(".sdata")));
-extern u8 mp_network_state_us[];
+extern struct MpNetworkState mp_network_state_us[];
 extern char mp_stats_score_text_us[];
 extern char mp_stats_own_score_text_us[0x28] __attribute__((section(".sdata")));
 extern char mp_stats_own_rank_text_us[0x28] __attribute__((section(".sdata")));
@@ -26,158 +43,178 @@ extern char D_L39_002498D0_006C4638[];
 extern char mp_stats_range_format_us[];
 extern s32 D_001DDEDC_sda;
 extern StatsTextData D_001E1BD0_sda;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} MpStatsRefreshPlayersUnk08;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x148];
+    /* 0x148 */ s32 unk_148;
+} MpStatsRefreshPlayersData;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x2BC];
+    /* 0x2BC */ s32 account_id;
+    /* 0x2C0 */ u8 pad_2C0[0x38];
+    /* 0x2F8 */ s32 unk_2F8;
+} MpStatsRefreshPlayersDataView;
+
+
+
 __asm__(".extern D_001E1BD0_sda, 8");
-s32 func_0037DF98(s32);
-s32 func_00120884(s32);
-s32 func_00120048(char *, const char *, ...);
-s32 mp_ladder_request_page_us(u8 *, s32, s32, s32);
-u8 *mp_ladder_get_position_us(u8 *, s32, s32, s32);
-s32 mp_ladder_read_stats_us(u8 *, s32, s32, void *);
+s32 text_get_us(s32);
+s32 mp_strlen_us(s32);
+s32 mp_sprintf_us(char *, const char *, ...);
+s32 mp_ladder_request_page_us(struct MpLadder *, s32, s32, s32);
+u8 *mp_ladder_get_position_us(struct MpLadder *, s32, s32, s32);
+s32 mp_ladder_read_stats_us(struct MpLadder *, s32, s32, void *);
 void text_to_utf8_n(StatsTextData *, s32, s32);
-void mp_stats_fill_column(u8 *, s32, s32, void *);
-void mp_stats_clear_column(u8 *, s32);
-void mp_stats_set_row_state(u8 *, s32);
-s32 mp_stats_current_row(u8 *);
-void mp_stats_select_row(u8 *, s32);
-void mp_stats_format_value_us(u8 *, char *, s32, s32);
+void mp_stats_fill_column(struct MpStatsScreen *, s32, s32, void *);
+void mp_stats_clear_column(struct MpStatsScreen *, s32);
+void mp_stats_set_row_state(struct MpStatsScreen *, s32);
+s32 mp_stats_current_row(struct MpStatsScreen *);
+void mp_stats_select_row(struct MpStatsScreen *, s32);
+void mp_stats_format_value_us(struct MpStatsScreen *, char *, s32, s32);
 
 /* Updates a multiplayer menu page: reads the selected entry, fetches the data on first use, and
  * refreshes the list of names and values shown through the page object's callbacks. */
-void mp_stats_refresh_players_us(u8 *p) {
+void mp_stats_refresh_players_us(struct MpStatsScreen *p) {
     char buf[0x20];
     char *names[12];
     char *blank[12];
     char *one;
-    u8 *g = *(u8 **)((u8 *)mp_lobby_context_us[0] + 0x44);
-    u8 *entry;
-    u8 *list;
-    u8 *r;
+    struct MpLadder *g = ((struct MpLobbyContext *)mp_lobby_context_us[0])->ladder;
+    struct MpStatsRefreshPlayersBuddies *entry;
+    struct MpStatsRefreshPlayersBuddies *list;
+    struct MpStatsRefreshPlayersRank *r;
     s32 sel;
     s32 i;
     s32 n;
     s32 *vals;
-    u8 *gs0;
+    struct MpNetworkState *gs0;
 
-    if (p[0x2AC] == 1) {
-        if (g[8]) {
+    if (p->unk_2AC == 1) {
+        if (g->unk_08) {
             return;
         }
-        if (!p[0x2B4]) {
-            p[0x2B4] = 1;
-            mp_ladder_request_page_us(g, *(s32 *)(p + 0xBA4), 1, *(s32 *)(p + 0xBA8));
+        if (!p->unk_2B4) {
+            p->unk_2B4 = 1;
+            mp_ladder_request_page_us(g, p->stat_id, 1, p->first_rank);
             gs0 = mp_network_state_us;
-            *(s32 *)(p + 0x2B0) = *(s32 *)(g + 0x10);
-            r = mp_ladder_get_position_us(g, *(s32 *)(gs0 + 0x34), *(s32 *)(p + 0xBA4), 1);
+            p->unk_2B0 = g->unk_10;
+            r = mp_ladder_get_position_us(g, gs0->account, p->stat_id, 1);
             if (r) {
-                *(s32 *)(p + 0xBAC) = *(s32 *)(r + 0x20);
-                *(s32 *)(p + 0xD48) = *(s32 *)(r + 0x1C);
+                p->unk_BAC = r->unk_20;
+                p->rank = r->rank;
             }
-            p[0x2AC] = 0;
+            p->unk_2AC = 0;
         }
     }
-    if (g[8] || !p[0x2B4] || *(s32 *)(g + 0x10) == *(s32 *)(p + 0x2B0)) {
+    if (g->unk_08 || !p->unk_2B4 || g->unk_10 == p->unk_2B0) {
         return;
     }
     entry = 0;
-    if (g[0] && *(s32 *)(g + 4) >= 0) {
-        entry = g + (*(s32 *)(g + 4) * 12 + 0x68);
+    if (g->ladder && g->unk_04 >= 0) {
+        entry = (u8 *)g + (g->unk_04 * 12 + 0x68);
     }
-    p[0x2B4] = 0;
-    vals = (s32 *)(p + 0xBB8);
-    if (*(s32 *)(p + 0xBB4) == 0) {
-        if (mp_ladder_read_stats_us(g, *(s32 *)(mp_network_state_us + 0x34), 0, vals)) {
-            *(s32 *)(p + 0xBB4) = 1;
+    p->unk_2B4 = 0;
+    vals = (s32 *)p->unk_BB8;
+    if (p->unk_BB4 == 0) {
+        if (mp_ladder_read_stats_us(g, mp_network_state_us->account, 0, vals)) {
+            p->unk_BB4 = 1;
         }
     }
-    if (*(s32 *)(p + 0xBB4)) {
-        mp_stats_format_value_us(p, buf, *(s32 *)((u8 *)vals + (*(s32 *)(p + 0xBA4) << 2)), *(s32 *)(p + 0xD48));
-        func_00120048(mp_stats_own_score_text_us, mp_stats_own_score_format_us, func_0037DF98(0x1940), buf);
-        func_00120048(mp_stats_own_rank_text_us, mp_stats_own_rank_format_us, func_0037DF98(0x1941), *(s32 *)(p + 0xD48));
-        ((FnP_006C7128)((void **)(*(StatsWidget10 **)(p + 0x144))->vt)[0xB8 / 4])(*(void **)(p + 0x144), mp_stats_own_score_text_us);
-        ((FnP_006C7128)((void **)(*(StatsWidget10 **)(p + 0x148))->vt)[0xB8 / 4])(*(void **)(p + 0x148), mp_stats_own_rank_text_us);
+    if (p->unk_BB4) {
+        mp_stats_format_value_us(p, buf, *(s32 *)((u8 *)vals + (p->stat_id << 2)), p->rank);
+        mp_sprintf_us(mp_stats_own_score_text_us, mp_stats_own_score_format_us, text_get_us(0x1940), buf);
+        mp_sprintf_us(mp_stats_own_rank_text_us, mp_stats_own_rank_format_us, text_get_us(0x1941), p->rank);
+        ((FnP_006C7128)((void **)((struct StatsWidget10 *)p->unk_144)->vt)[0xB8 / 4])(p->unk_144, mp_stats_own_score_text_us);
+        ((FnP_006C7128)((void **)((struct StatsWidget10 *)p->unk_148)->vt)[0xB8 / 4])(p->unk_148, mp_stats_own_rank_text_us);
     }
-    if (!entry || *(s32 *)(g + 0x10) == *(s32 *)(p + 0x2B0)) {
+    if (!entry || g->unk_10 == p->unk_2B0) {
         return;
     }
-    *(s32 *)(p + 0x2B0) = *(s32 *)(g + 0x10);
-    if ((*(s32 *)(p + 0x2B8) = *(s32 *)(entry + 4)) == 0 && *(s32 *)(p + 0xBA8) == 1) {
+    p->unk_2B0 = g->unk_10;
+    if ((p->count = entry->count) == 0 && p->first_rank == 1) {
         s32 a;
-        p[0xB60] = 0;
-        one = (char *)func_0037DF98(0x1328);
-        a = func_0037DF98(0x1328);
-        text_to_utf8_n(&D_001E1BD0_sda, a, func_00120884(func_0037DF98(0x1328)));
+        p->unk_B60 = 0;
+        one = (char *)text_get_us(0x1328);
+        a = text_get_us(0x1328);
+        text_to_utf8_n(&D_001E1BD0_sda, a, mp_strlen_us(text_get_us(0x1328)));
         one = (char *)&D_001E1BD0_sda;
         mp_stats_fill_column(p, 0, 1, &one);
         mp_stats_clear_column(p, 1);
         mp_stats_set_row_state(p, 2);
         return;
     }
-    p[0xB60] = 1;
-    if (*(s32 *)(p + 0x2B8) > 10) {
-        *(s32 *)(p + 0x2B8) = 10;
+    p->unk_B60 = 1;
+    if (p->count > 10) {
+        p->count = 10;
     }
     sel = mp_stats_current_row(p);
-    list = *(u8 **)((u8 *)mp_lobby_context_us[0] + 0x34);
-    if (*(s32 *)(p + 0x2B8) - 1 < sel) {
+    list = ((struct MpLobbyContext *)mp_lobby_context_us[0])->buddies;
+    if (p->count - 1 < sel) {
         sel = 0;
     }
-    for (i = 0; i < *(s32 *)(p + 0x2B8); i++) {
-        u8 *e = ((u8 **)*(u8 **)(entry + 8))[i];
+    for (i = 0; i < p->count; i++) {
+        struct MpStatsRefreshRecord *e = ((u8 **)((u8 *)entry->unk_08))[i];
         s32 id;
         s32 found;
         s32 res;
-        u8 *gs;
-        names[i] = (char *)(e + 0x28);
-        *(s32 *)((p + (i << 2)) + 0x2BC) = *(s32 *)(e + 0x24);
-        *(StatsWordsRef *)(p + i * 0x8C + 0x2F8) = *(StatsWordsRef *)(e + 0x148);
-        mp_stats_format_value_us(p, mp_stats_score_text_us + i * 30, *(s32 *)(e + 0x20), *(s32 *)(p + 0xBA8) + i);
-        ((StatsTable *)p)->objs[i + 15]->vt->f50(((StatsTable *)p)->objs[i + 15], 0x8066CCFF);
-        ((StatsTable *)p)->objs[i + 25]->vt->f50(((StatsTable *)p)->objs[i + 25], 0x8066CCFF);
+        struct MpNetworkState *gs;
+        names[i] = (char *)((u8 *)e + 0x28);
+        ((MpStatsRefreshPlayersDataView *)((u8 *)p + (i << 2)))->account_id = e->account_id;
+        *(StatsWordsRef *)&((MpStatsRefreshPlayersDataView *)((u8 *)p + i * 0x8C))->unk_2F8 = *(StatsWordsRef *)&((MpStatsRefreshPlayersData *)e)->unk_148;
+        mp_stats_format_value_us(p, mp_stats_score_text_us + i * 30, e->unk_20, p->first_rank + i);
+        ((StatsTable *)p)->objs[i + 15]->vt->unk_50(((StatsTable *)p)->objs[i + 15], 0x8066CCFF);
+        ((StatsTable *)p)->objs[i + 25]->vt->unk_50(((StatsTable *)p)->objs[i + 25], 0x8066CCFF);
         gs = mp_network_state_us;
-        id = *(s32 *)(e + 0x24);
-        res = id == *(s32 *)(gs + 0x34);
+        id = e->account_id;
+        res = id == gs->account;
         if (!res) {
-            u8 *t;
+            struct MpStatsRefreshPlayersBuddies *t;
             found = 0;
             t = 0;
-            if (list[0] && *(s32 *)(list + 4) >= 0) {
-                t = list + (*(s32 *)(list + 4) * 12 + 0x28);
+            if (list->unk_00 && list->count >= 0) {
+                t = (u8 *)list + (list->count * 12 + 0x28);
             }
             if (t) {
                 s32 j;
-                for (j = 0; j < *(s32 *)(t + 4); j++) {
-                    if (*(s32 *)(((u8 **)*(u8 **)(t + 8))[j] + 0x1C) == id) {
+                for (j = 0; j < t->count; j++) {
+                    if (((MpStatsRefreshPlayersUnk08 *)((u8 **)t->unk_08)[j])->unk_1C == id) {
                         found = 1;
                         break;
                     }
                 }
             }
             res = found;
-            if (!res || p[0xBB0]) {
+            if (!res || p->unk_BB0) {
                 continue;
             }
         }
-        ((StatsTable *)p)->objs[i + 15]->vt->f50(((StatsTable *)p)->objs[i + 15], D_001DDEDC_sda);
-        ((StatsTable *)p)->objs[i + 25]->vt->f50(((StatsTable *)p)->objs[i + 25], D_001DDEDC_sda);
+        ((StatsTable *)p)->objs[i + 15]->vt->unk_50(((StatsTable *)p)->objs[i + 15], D_001DDEDC_sda);
+        ((StatsTable *)p)->objs[i + 25]->vt->unk_50(((StatsTable *)p)->objs[i + 25], D_001DDEDC_sda);
     }
-    mp_stats_fill_column(p, 0, *(s32 *)(p + 0x2B8), names);
+    mp_stats_fill_column(p, 0, p->count, names);
     mp_stats_select_row(p, sel);
-    if (*(s32 *)(p + 0x2B8) < 10) {
-        *(s32 *)(p + 0xBAC) = *(s32 *)(p + 0xBA8) + *(s32 *)(p + 0x2B8);
+    if (p->count < 10) {
+        p->unk_BAC = p->first_rank + p->count;
     }
-    for (n = 0; n < *(s32 *)(p + 0x2B8); n++) {
+    for (n = 0; n < p->count; n++) {
         blank[n] = mp_stats_score_text_us + n * 30;
     }
-    mp_stats_fill_column(p, 1, *(s32 *)(p + 0x2B8), blank);
+    mp_stats_fill_column(p, 1, p->count, blank);
     mp_stats_select_row(p, sel);
-    if (!p[0xB61]) {
+    if (!p->unk_B61) {
         mp_stats_clear_column(p, 1);
     }
-    if (*(s32 *)(p + 0xBA8) == 1) {
-        func_00120048(D_L39_0024D4E0_006C4638, D_L39_002498D0_006C4638, func_0037DF98(0x190A));
+    if (p->first_rank == 1) {
+        mp_sprintf_us(D_L39_0024D4E0_006C4638, D_L39_002498D0_006C4638, text_get_us(0x190A));
     } else {
-        func_00120048(D_L39_0024D4E0_006C4638, mp_stats_range_format_us, func_0037DF98(0x190B), *(s32 *)(p + 0xBA8), *(s32 *)(p + 0xBA8) + *(s32 *)(p + 0x2B8) - 1);
+        mp_sprintf_us(D_L39_0024D4E0_006C4638, mp_stats_range_format_us, text_get_us(0x190B), p->first_rank, p->first_rank + p->count - 1);
     }
-    ((FnP_006C7128)((void **)(*(StatsWidget10 **)(p + 0x140))->vt)[0xB8 / 4])(*(void **)(p + 0x140), D_L39_0024D4E0_006C4638);
+    ((FnP_006C7128)((void **)((struct StatsWidget10 *)p->unk_140)->vt)[0xB8 / 4])(p->unk_140, D_L39_0024D4E0_006C4638);
 }
 /* localdecomp:end func_L39_006C4638 */

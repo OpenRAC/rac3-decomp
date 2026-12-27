@@ -4,11 +4,11 @@
 
 #undef gui_memory_map_003AEE38
 #define gui_memory_map_003AEE38 D_001D5C78_003AEE38
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef flush_cache_syscall_short
-#define flush_cache_syscall_short func_11F0A0
-#undef kprintf_short
-#define kprintf_short func_121760
+#undef mem_set
+#define mem_set func_11A264
+#undef flush_cache_syscall
+#define flush_cache_syscall func_11F0A0
+#undef kprintf
+#define kprintf func_121760
 
 #endif

@@ -4,6 +4,8 @@
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_hud_update.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_0035B780 */
 extern s32 gui_element_set_flags(s32, s32, s32);
@@ -40,9 +42,21 @@ extern f32 vidcomic_hud_bar3_value;
 __asm__(".extern D_L30_001E1420, 16");
 extern f32 vidcomic_hud_bar3_max;
 __asm__(".extern D_L30_001E1424, 16");
-typedef struct { u8 p0[0xE4]; s32 tokens_collected; s32 tokens_total; u8 pEC[0x24]; s32 w110; s32 w114; s32 w118; s32 w11C; s32 w120; s32 w124; s32 w128; s32 w12C; } VidcomicHudVars;
-typedef struct { u8 p0[0x1B04]; s32 weapon; s32 ammo; u8 p1B0C[0xD44]; s32 health; } VidcomicHero;
-extern VidcomicHero hero[];
+typedef struct {
+    /* 0x000 */ u8 unk_00[0xE4];
+    /* 0x0E4 */ s32 tokens_collected;
+    /* 0x0E8 */ s32 tokens_total;
+    /* 0x0EC */ u8 unk_EC[0x24];
+    /* 0x110 */ s32 unk_110;
+    /* 0x114 */ s32 unk_114;
+    /* 0x118 */ s32 unk_118;
+    /* 0x11C */ s32 fastest_target_seconds;
+    /* 0x120 */ s32 tokens_collected2;
+    /* 0x124 */ s32 unk_124;
+    /* 0x128 */ s32 ammo;
+    /* 0x12C */ s32 unk_12C;
+} VidcomicHudVars;
+extern struct Hero hero;
 extern f32 vidcomic_hud_aspect;
 __asm__(".extern D_L30_001DDAD8, 4");
 extern s32 vidcomic_hud_time_color_slow;
@@ -131,11 +145,11 @@ __asm__(".extern D_L30_001DDC44, 4");
 /* Refreshes the vid-comic HUD from the current state: weapon icon and ammo, token counts, the
    three bars, health segments and the level time, with short pop animations when ammo or the
    token count changes and time colored against the level's targets. */
-void vidcomic_hud_update(u8 *controller) {
+void vidcomic_hud_update(struct Moby *controller) {
     VidcomicHudVars *vars;
-    VidcomicHero *ratchet;
-    VidcomicHero *hero_for_health;
-    VidcomicHero *hero_for_bar;
+    struct Hero *ratchet;
+    struct Hero *hero_for_health;
+    struct Hero *hero_for_bar;
     s32 ammo;
     f32 t;
     f32 health_fraction;
@@ -152,26 +166,26 @@ void vidcomic_hud_update(u8 *controller) {
     s32 fastest_target_seconds;
     f32 pos[2];
 
-    vars = *(VidcomicHudVars **)(controller + 0x68);
+    vars = controller->pvar;
     gui_element_set_flags(0x100012, 1, 1);
     if (vidcomic_hud_relayout != 0) {
         vidcomic_hud_layout(controller);
     }
-    ratchet = hero;
-    ammo = ratchet->ammo;
-    if (vars->w128 != ammo) {
-        vars->w128 = ammo;
-        vars->w12C = vidcomic_hud_ammo_pop_frames;
+    ratchet = (&hero);
+    ammo = ratchet->vidcomic_ammo;
+    if (vars->ammo != ammo) {
+        vars->ammo = ammo;
+        vars->unk_12C = vidcomic_hud_ammo_pop_frames;
     }
-    if (ratchet->weapon != 0) {
+    if (ratchet->vidcomic_weapon != 0) {
         gui_element_set_flags(0x100013, 1, 1);
-        t = fast_sin((f32)vars->w12C * 1.5707964f / (f32)vidcomic_hud_ammo_pop_frames);
+        t = fast_sin((f32)vars->unk_12C * 1.5707964f / (f32)vidcomic_hud_ammo_pop_frames);
         v = colour_lerp(vidcomic_hud_text_color, vidcomic_hud_ammo_pop_color, t);
-        libc_sprintf(vidcomic_hud_ammo_text, vidcomic_hud_number_format, ratchet->ammo);
+        libc_sprintf(vidcomic_hud_ammo_text, vidcomic_hud_number_format, ratchet->vidcomic_ammo);
         gui_element_set_text(0x100019, vidcomic_hud_ammo_text);
         gui_element_set_colour(0x100019, v);
         gui_element_set_size(0x100019, vidcomic_hud_ammo_scale_x + vidcomic_hud_ammo_pop_scale * t, vidcomic_hud_ammo_scale_y + vidcomic_hud_ammo_pop_scale * t);
-        switch (ratchet->weapon) {
+        switch (ratchet->vidcomic_weapon) {
         case 1:
             gui_element_set_position(0x100015, vidcomic_hud_margin_x + vidcomic_hud_weapon_icon_area_width * 0.5f + vidcomic_hud_wrench_icon_offset_x, 1.0f - vidcomic_hud_margin_y - vidcomic_hud_weapon_cap_height * 0.5f);
             gui_element_set_size(0x100015, vidcomic_hud_wrench_icon_size + (vidcomic_hud_weapon_cap_width - vidcomic_hud_wrench_icon_size) * t, vidcomic_hud_aspect * (vidcomic_hud_wrench_icon_size + (vidcomic_hud_weapon_cap_width - vidcomic_hud_wrench_icon_size) * t));
@@ -196,12 +210,12 @@ void vidcomic_hud_update(u8 *controller) {
     } else {
         gui_element_set_flags(0x100013, 1, 0);
     }
-    timer_tick(&vars->w12C);
-    if (vars->w120 != vars->tokens_collected) {
-        vars->w120 = vars->tokens_collected;
-        vars->w124 = vidcomic_hud_token_pop_frames;
+    timer_tick(&vars->unk_12C);
+    if (vars->tokens_collected2 != vars->tokens_collected) {
+        vars->tokens_collected2 = vars->tokens_collected;
+        vars->unk_124 = vidcomic_hud_token_pop_frames;
     }
-    t = fast_sin((f32)vars->w124 * 1.5707964f / (f32)vidcomic_hud_token_pop_frames);
+    t = fast_sin((f32)vars->unk_124 * 1.5707964f / (f32)vidcomic_hud_token_pop_frames);
     v2 = colour_lerp(vidcomic_hud_text_color, vidcomic_hud_token_pop_color, t);
     libc_sprintf(vidcomic_hud_tokens_text, vidcomic_hud_number_format, vars->tokens_collected);
     gui_element_set_text(0x100021, vidcomic_hud_tokens_text);
@@ -212,7 +226,7 @@ void vidcomic_hud_update(u8 *controller) {
     gui_element_set_colour(0x100022, v2);
     gui_element_set_size(0x100022, vidcomic_hud_token_scale_x + vidcomic_hud_token_pop_scale * t, vidcomic_hud_token_scale_y + vidcomic_hud_token_pop_scale * t);
     gui_element_set_size(0x10001C, vidcomic_hud_token_icon_size + (vidcomic_hud_token_cap_width - vidcomic_hud_token_icon_size) * t, vidcomic_hud_aspect * (vidcomic_hud_token_icon_size + (vidcomic_hud_token_cap_width - vidcomic_hud_token_icon_size) * t));
-    timer_tick(&vars->w124);
+    timer_tick(&vars->unk_124);
     if (vidcomic_hud_bar1_max <= 0.0f) {
         gui_element_set_flags(0x100023, 1, 0);
     } else {
@@ -229,7 +243,7 @@ void vidcomic_hud_update(u8 *controller) {
     }
     segment_count = vidcomic_health_upgrade_count() + 5;
     k = vidcomic_health_upgrade_count();
-    hero_for_health = hero;
+    hero_for_health = (&hero);
     health_fraction = (f32)hero_for_health->health / ((f32)k * 20.0f + 100.0f);
     v3 = colour_lerp(vidcomic_hud_health_color_low, vidcomic_hud_health_color_full, health_fraction);
     for (i = 0; i < 10; i++) {
@@ -237,7 +251,7 @@ void vidcomic_hud_update(u8 *controller) {
     }
     gui_element_get_position(0x100038, &pos[0], &pos[1]);
     gui_element_set_position(0x100038, vidcomic_hud_margin_x + vidcomic_hud_health_cap_width + vidcomic_hud_health_bar_offset_x + (f32)segment_count * vidcomic_hud_health_segment_step, pos[1]);
-    hero_for_bar = hero;
+    hero_for_bar = (&hero);
     gui_element_set_size(0x10002D, (f32)hero_for_bar->health / 200.0f * 10.0f * vidcomic_hud_health_segment_step, vidcomic_hud_health_bar_height);
     gui_element_set_corner_colours(0x10002D, vidcomic_hud_health_color_low, v3, vidcomic_hud_health_color_low, v3);
     if (0.8f < health_fraction) {
@@ -252,18 +266,18 @@ void vidcomic_hud_update(u8 *controller) {
         gui_element_set_sprite(0x10002B, 0xED92);
     }
     k = vidcomic_level_time(controller);
-    fastest_target_seconds = vars->w11C;
+    fastest_target_seconds = vars->fastest_target_seconds;
     seconds = k / 50;
     if (seconds < fastest_target_seconds) {
         gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_sprite_color, vidcomic_hud_text_color, (f32)(fastest_target_seconds - seconds) / (f32)fastest_target_seconds));
-    } else if (seconds < vars->w118) {
-        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_time_color_mid, vidcomic_hud_sprite_color, (f32)(vars->w118 - seconds) / (f32)(vars->w118 - fastest_target_seconds)));
-    } else if (seconds < vars->w114) {
-        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_time_color_late, vidcomic_hud_time_color_mid, (f32)(vars->w114 - seconds) / (f32)(vars->w114 - vars->w118)));
-    } else if (seconds < vars->w110) {
-        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_time_color_slow, vidcomic_hud_time_color_late, (f32)(vars->w110 - seconds) / (f32)(vars->w110 - vars->w114)));
+    } else if (seconds < vars->unk_118) {
+        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_time_color_mid, vidcomic_hud_sprite_color, (f32)(vars->unk_118 - seconds) / (f32)(vars->unk_118 - fastest_target_seconds)));
+    } else if (seconds < vars->unk_114) {
+        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_time_color_late, vidcomic_hud_time_color_mid, (f32)(vars->unk_114 - seconds) / (f32)(vars->unk_114 - vars->unk_118)));
+    } else if (seconds < vars->unk_110) {
+        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_time_color_slow, vidcomic_hud_time_color_late, (f32)(vars->unk_110 - seconds) / (f32)(vars->unk_110 - vars->unk_114)));
     } else {
-        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_ammo_pop_color, vidcomic_hud_time_color_slow, (f32)(600 - seconds) / (f32)(600 - vars->w110)));
+        gui_element_set_colour(0x10003D, colour_lerp(vidcomic_hud_ammo_pop_color, vidcomic_hud_time_color_slow, (f32)(600 - seconds) / (f32)(600 - vars->unk_110)));
     }
     if (k <= 0x8C9E) {
         libc_sprintf(vidcomic_hud_time_text, vidcomic_hud_time_format, k / 3000, k / 50 % 60);

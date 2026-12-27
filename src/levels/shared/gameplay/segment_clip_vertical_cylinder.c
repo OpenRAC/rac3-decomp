@@ -6,9 +6,8 @@
 /* localdecomp:start func_L05_0043F7E0 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_43F7E0;
 
-extern f32 segment_closest_point_xy(V4_43F7E0 *, V4_43F7E0 *, V4_43F7E0 *, V4_43F7E0 *);
+extern f32 segment_closest_point_xy(vu0_v4 *, vu0_v4 *, vu0_v4 *, vu0_v4 *);
 extern f32 vec_distance_xy(void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
@@ -18,10 +17,10 @@ extern f32 fast_cos(f32);
 /* Clips a segment against a vertical cylinder of radius r around c (distances measured in x and
    y). Writes the entry and exit points and their fractions along the segment, and returns how
    many of them lie strictly inside the segment's range (0 on a miss). */
-s32 segment_clip_vertical_cylinder(V4_43F7E0 *entry_point, V4_43F7E0 *exit_point, f32 *entry_fraction, f32 *exit_fraction, V4_43F7E0 *start, V4_43F7E0 *end, V4_43F7E0 center, f32 radius) {
-    V4_43F7E0 segment;
-    V4_43F7E0 flat_dir;
-    V4_43F7E0 nearest;
+s32 segment_clip_vertical_cylinder(vu0_v4 *entry_point, vu0_v4 *exit_point, f32 *entry_fraction, f32 *exit_fraction, vu0_v4 *start, vu0_v4 *end, vu0_v4 center, f32 radius) {
+    vu0_v4 segment;
+    vu0_v4 flat_dir;
+    vu0_v4 nearest;
     f32 nearest_fraction;
     f32 distance;
     f32 start_along;

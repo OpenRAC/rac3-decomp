@@ -2,76 +2,12 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SAVE_SAVE_SCREEN_BUILD_ROWS_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SAVE_SAVE_SCREEN_BUILD_ROWS_H
 
-#undef front_end_active_003B6DB0
-#define front_end_active_003B6DB0 D_001D5BDC_003B6DB0
-#undef front_end_active_003B7288
-#define front_end_active_003B7288 D_001D5BDC_003B7288
-#undef save_screen_mode_003B6E78
-#define save_screen_mode_003B6E78 D_001D8A18_003B6E78
-#undef save_screen_mode_003B7288
-#define save_screen_mode_003B7288 D_001D8A18_003B7288
-#undef save_screen_mode_003B7288_003B7288
-#define save_screen_mode_003B7288_003B7288 D_001D8A18_003B7288_003B7288
-#undef save_slot_action_handlers
-#define save_slot_action_handlers D_001D8A4C_003B7288
-#undef save_slot_row_spacing_003B7288
-#define save_slot_row_spacing_003B7288 D_001D8A68_003B7288
-#undef save_slot_list_top_003B7288
-#define save_slot_list_top_003B7288 D_001D8A6C_003B7288
-#undef save_slot_name_x_003B7288
-#define save_slot_name_x_003B7288 D_001D8A70_003B7288
-#undef save_slot_name_y_003B7288
-#define save_slot_name_y_003B7288 D_001D8A74_003B7288
-#undef save_slot_date_x_003B7288
-#define save_slot_date_x_003B7288 D_001D8A78_003B7288
-#undef save_slot_date_y_003B7288
-#define save_slot_date_y_003B7288 D_001D8A7C_003B7288
-#undef save_slot_time_x_003B7288
-#define save_slot_time_x_003B7288 D_001D8A80_003B7288
-#undef save_slot_time_y_003B7288
-#define save_slot_time_y_003B7288 D_001D8A84_003B7288
-#undef save_slot_bolts_x_003B7288
-#define save_slot_bolts_x_003B7288 D_001D8A88_003B7288
-#undef save_slot_bolts_y_003B7288
-#define save_slot_bolts_y_003B7288 D_001D8A8C_003B7288
-#undef save_slot_icon_y_003B7288
-#define save_slot_icon_y_003B7288 D_001D8A90_003B7288
-#undef save_slot_highlight_x_003B7288
-#define save_slot_highlight_x_003B7288 D_001D8A94_003B7288
-#undef save_slot_highlight_y_offset_003B7288
-#define save_slot_highlight_y_offset_003B7288 D_001D8A98_003B7288
-#undef save_data_buffer
-#define save_data_buffer D_001D8A9C_003B7288
-#undef save_data_block
-#define save_data_block D_001D8AA0_003B7288
-#undef save_backup_block
-#define save_backup_block D_001D8AA4_003B7288
-#undef save_backup_buffer
-#define save_backup_buffer D_001D8AA8_003B7288
-#undef save_temp_block
-#define save_temp_block D_001D8AAC_003B7288
-#undef save_temp_buffer
-#define save_temp_buffer D_001D8AB0_003B7288
-#undef save_slot_counter_texts_003B7288
-#define save_slot_counter_texts_003B7288 D_001D8AC0_003B7288
-#undef save_slot_panel_left_003B7288
-#define save_slot_panel_left_003B7288 D_001D8AD0_003B7288
-#undef save_slot_panel_right_003B7288
-#define save_slot_panel_right_003B7288 D_001D8AD4_003B7288
-#undef save_slot_panel_height_003B7288
-#define save_slot_panel_height_003B7288 D_001D8AD8_003B7288
-#undef save_slot_panel_width_003B7288
-#define save_slot_panel_width_003B7288 D_001D8ADC_003B7288
-#undef save_slot_side_panel_width_003B7288
-#define save_slot_side_panel_width_003B7288 D_001D8AE0_003B7288
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef memory_card_state
-#define memory_card_state D_142430_003B7288
+#undef save_screen_mode
+#define save_screen_mode D_001D8A18_003B7288_003B7288
 #undef text_get_003B7288
 #define text_get_003B7288 func_00381FF0_003B7288
-#undef gui_frame_build_003B7288
-#define gui_frame_build_003B7288 func_003B9298_003B7288
+#undef gui_frame_build
+#define gui_frame_build func_003B9298_003B7288
 #undef gui_sprite_create
 #define gui_sprite_create func_003E9138_003B6B90
 

@@ -5,8 +5,9 @@
 
 /* localdecomp:start rt_register_client */
 extern void func_0015DA18(void);
-/* rt_register_client: Install the client library entry points at network startup. The
- * registration context is unused. */
+/*
+ * Install the client library entry points at network startup. The registration context is unused.
+ */
 void rt_register_client(void *unusedContext)
 {
     func_0015DA18();

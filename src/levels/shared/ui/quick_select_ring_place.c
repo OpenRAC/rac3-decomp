@@ -2,12 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 typedef struct HudWidget HudWidget;
-typedef struct {
-    u8 pad[8];
-    void (*fn8)(HudWidget *);
-} HudWidgetMethods;
 struct HudWidget {
     u8 pad[36];
     HudWidgetMethods *vt;

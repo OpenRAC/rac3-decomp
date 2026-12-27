@@ -1,7 +1,12 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/globals_ui.h"
+#include "structs/save_types.h"
 
-/* NTSC-U counterpart of func_003B7748 (src/boot_elf/text/3B7748.c): new string addresses; the date prints b[1] before b[0] (month/day) */
+/*
+ * NTSC-U version of `save_screen_refresh_slots`: new string addresses; the date prints b[1] before
+ * b[0] (month/day).
+ */
 /* localdecomp:start func_U_003B7670 */
 extern s32 save_counter_text_us[2];
 extern s32 save_screen_text_buffer(u32);
@@ -18,23 +23,12 @@ extern char save_row_empty_bolts_text_us[];
 extern char save_row_date_format_us[];
 extern char save_row_bolts_format_us[];
 extern char save_row_counter_format_us[];
-typedef struct { s32 f0; s32 f4; } LevelNameTextIds;
-extern LevelNameTextIds message_screen_text_ids_us[];
-typedef struct {
-    s32 state;
-    s32 score;
-    s32 count;
-    s32 time;
-    u8 pad10[5];
-    u8 b[3];
-    u8 pad18[4];
-} SaveSlotSummary;
-typedef struct {
-    u8 pad0[0x30];
-    SaveSlotSummary slots[4];
-} SaveSlotListRecord;
+extern struct MessageScreenTextIds message_screen_text_ids_us[];
 extern SaveSlotListRecord D_00142430_003B7670;
 
+/* Refreshes the text and picture of all four save slots: location name, date, play time as hours
+   and minutes (capped at 99:59), bolts (capped at 9999999) and the counter (capped at 99). A slot
+   whose level is 0 or less shows as empty. */
 void save_screen_refresh_slots_boot_us(void) {
     s32 t, r;
     s32 i;
@@ -62,15 +56,15 @@ void save_screen_refresh_slots_boot_us(void) {
                 state == 9 || state == 29 || state == 5 || state == 13 || state == 23 ||
                 state == 10 || state == 18 || state == 14) {
                 if (state > 0) {
-                    message = message_screen_text_ids_us[state % 60].f4;
+                    message = message_screen_text_ids_us[state % 60].unk_04;
                 } else {
-                    message = message_screen_text_ids_us[1].f4;
+                    message = message_screen_text_ids_us[1].unk_04;
                 }
             } else {
                 if (state > 0) {
-                    message = message_screen_text_ids_us[state % 60].f0;
+                    message = message_screen_text_ids_us[state % 60].unk_00;
                 } else {
-                    message = message_screen_text_ids_us[1].f0;
+                    message = message_screen_text_ids_us[1].unk_00;
                 }
             }
             text = text_get(message);

@@ -1,13 +1,13 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/level_24.h"
 #include "names/levels/shared.h"
+#include "structs/insomniac_museum_records.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L24_0034D2C8 */
 #include "vu0.h"
-/* from rac3-decomp's `campaign_ember_shot_trail_emit` (level 1), the same spark trail */
-typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x48]; vu0_v4 *velocity; } TrailedProjectileMoby;
 extern u8 *particle_texture_sets_museum[];
 extern u8 *fire_puff_texture_list_museum[];
 extern vu0_v4 hero_gravity_down;
@@ -17,15 +17,15 @@ extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern s32 func_0013D3E0(void);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern s32 random_next(void);
+extern struct TrailedProjectileTrailRecord *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 rand_below(s32);
 extern void vec_jitter(f32 *, f32);
-extern u8 *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct TrailedProjectileTrailRecord *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Leaves a spark trail between the projectile's previous position (pb) and its current one (pa):
    ember particles spaced along its movement and one fire puff at the projectile. */
-void trailed_projectile_trail_emit(TrailedProjectileMoby *moby, vu0_v4 *current, vu0_v4 *previous) {
+void trailed_projectile_trail_emit(struct Moby *moby, vu0_v4 *current, vu0_v4 *previous) {
     vu0_v4 end;
     vu0_v4 start;
     vu0_v4 drift;
@@ -39,9 +39,9 @@ void trailed_projectile_trail_emit(TrailedProjectileMoby *moby, vu0_v4 *current,
     s32 i;
     s32 color;
     s32 puff_size;
-    u8 *p;
+    struct TrailedProjectileTrailRecord *p;
     end = *current;
-    velocity = moby->velocity;
+    velocity = moby->pvar;
     start = *previous;
     length = vec_length(velocity);
     count = (s32)(length / 0.1f);
@@ -54,11 +54,11 @@ void trailed_projectile_trail_emit(TrailedProjectileMoby *moby, vu0_v4 *current,
         s32 r;
         s32 size;
         s32 color;
-        u8 *p;
+        struct TrailedProjectileTrailRecord *p;
         f32 s = rand_range(0.1f, 0.2f) * 0.020000001f;
         vec_scale(&drift, &base_drift, -s);
         r = rand_int(2, 4);
-        if (func_0013D3E0() & 2) {
+        if (random_next() & 2) {
             size = 0x40;
             color = 0x7F0000FF;
         } else {
@@ -68,8 +68,8 @@ void trailed_projectile_trail_emit(TrailedProjectileMoby *moby, vu0_v4 *current,
         p = particle_spawn_ember(&point, &drift, (r * 5 + 2) / 6, size, color, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&point, &point, &step);
         if (p != 0) {
-            p[2] = *particle_texture_sets_museum[0x5C / 4];
-            p[3] = (size == 0x40) ? 0x48 : 0x44;
+            p->unk_02 = *particle_texture_sets_museum[0x5C / 4];
+            p->unk_03 = (size == 0x40) ? 0x48 : 0x44;
         }
     }
     vec_scale(&puff_velocity, velocity, -0.040000003f);
@@ -78,10 +78,10 @@ void trailed_projectile_trail_emit(TrailedProjectileMoby *moby, vu0_v4 *current,
     puff_velocity.z += 0.040000003f;
     if (rand_below(2)) color = 0x7F2020FF;
     puff_size = rand_int(8, 0x11);
-    p = particle_spawn_fire_puff(&moby->pos, &puff_velocity, color, 0xFF, puff_size, 0, -1, -1, 0, 73500.0f);
+    p = particle_spawn_fire_puff(&moby->position, &puff_velocity, color, 0xFF, puff_size, 0, -1, -1, 0, 73500.0f);
     if (p != 0) {
-        *(f32 *)(p + 0x2C) = 0.0024f;
-        p[2] = *fire_puff_texture_list_museum[0];
+        p->unk_2C = 0.0024f;
+        p->unk_02 = *fire_puff_texture_list_museum[0];
     }
 }
 /* localdecomp:end func_L24_0034D2C8 */

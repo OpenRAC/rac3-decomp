@@ -3,17 +3,9 @@
 #include "names/levels/data_03.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L03_0048B918 */
-typedef struct {
-    s32 p0;
-    s32 pad4;
-    s32 pad8;
-    u32 *list;
-    u32 type;
-    u8 flag;
-    u8 pad15[3];
-} StarshipUnlockStateRow;
 extern StarshipUnlockStateRow unlock_state_rows[];
 extern s32 popup_seen_bits[];
 extern u8 D_00142693 __attribute__((section(".data")));
@@ -32,7 +24,7 @@ void unlock_state_rows_refresh_starship_phoenix(void) {
     u32 listed_bit;
     s32 listed_mask;
     StarshipUnlockStateRow *entry;
-    while (unlock_state_rows[i].p0 != 0) {
+    while (unlock_state_rows[i].unk_00 != 0) {
         switch (unlock_state_rows[i].type) {
         case 1:
             entry = &unlock_state_rows[i];

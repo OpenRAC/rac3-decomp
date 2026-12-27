@@ -3,52 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/moby.h"
+#include "structs/globals_enemies.h"
+#include "structs/gameplay_types.h"
+#include "structs/cuboid.h"
 
-typedef struct EmitterSplash {
-    f32 x;
-    f32 y;
-    u8 pad08[0xC];
-    s32 state;
-    f32 t18;
-    f32 t1C;
-} EmitterSplash;
-typedef struct SplashStage {
-    f32 thr;
-    f32 pad[6];
-} SplashStage;
-typedef struct O_L02_003532F0 {
-    u8 pad00[0x20];
-    s32 count;
-    u8 pad24[0xC];
-    f32 vx;
-    f32 vy;
-} O_L02_003532F0;
-
-typedef struct SplashEmitterVars {
-    s32 id;
-    u8 pad04[0x1C];
-    s32 cnt20;
-    s32 a24;
-    s32 a28;
-    s32 r2C;
-    u8 pad30[0x10];
-    s32 cnt40;
-    s32 a44;
-    s32 a48;
-    s32 r4C;
-    s32 flag50;
-    f32 f54;
-    f32 f58;
-} SplashEmitterVars;
-typedef struct SplashEmitterMoby {
-    u8 pad00[0x20];
-    u8 b20;
-    u8 pad21[0x47];
-    SplashEmitterVars *sub;
-} SplashEmitterMoby;
 
 /* declared by functions of L02_00352C80.c, which this file was cut from */
-extern void splash_emitter_init(SplashEmitterMoby *, SplashEmitterVars *);
+extern void splash_emitter_init(struct Moby *, SplashEmitterVars *);
 
 /* localdecomp:start func_L02_00352DF0 */
 #include "vu0.h"
@@ -63,43 +26,43 @@ __asm__(".extern D_L02_001DCF80, 4");
 /* Initializes the effect emitter: orients it, caps the splash pool at 32 and empties it,
    optionally snaps it to the ground, takes its position from a cuboid if one is set, sets its
    draw distance and converts the drift speeds to per frame. */
-void splash_emitter_init(SplashEmitterMoby *moby, SplashEmitterVars *pvars) {
-    u8 *o = (u8 *)moby;
-    u8 *s = (u8 *)pvars;
+void splash_emitter_init(struct Moby *moby, SplashEmitterVars *pvars) {
+    struct SplashEmitterRecord2 *o = (struct SplashEmitterRecord2 *)moby;
+    struct SplashEmitterRecord *s = (struct SplashEmitterRecord *)pvars;
     vu0_v4 vec;
     f32 draw_dist;
     s32 i;
-    u8 *cuboid;
+    Cuboid *cuboid;
 
-    mat3_from_euler_vu0(o + 0xC0, o + 0xF0);
+    mat3_from_euler_vu0((u8 *)o + 0xC0, (u8 *)o + 0xF0);
     if (pvars->cnt20 > 32) {
         pvars->cnt20 = 32;
     }
-    pvars->r2C = 0;
-    pvars->r4C = 0;
-    pvars->f58 = 0;
-    if (s[9]) {
-        *(f32 *)(o + 0x18) = raycast_down_height_front(o + 0x10, 0, 0, 0.5f);
+    pvars->unk_2C = 0;
+    pvars->unk_4C = 0;
+    pvars->unk_58 = 0;
+    if (s->unk_09) {
+        o->ground_z = raycast_down_height_front(&o->pos_x, 0, 0, 0.5f);
     }
-    if (*(s32 *)(s + 0x10) != -1) {
-        cuboid = cuboids + (*(s32 *)(s + 0x10) << 7);
-        *(f32 *)(o + 0x10) = *(f32 *)(cuboid + 0x30);
-        *(f32 *)(o + 0x14) = *(f32 *)(cuboid + 0x34);
-        vec_add_ab(&vec, cuboid, cuboid + 0x10);
-        draw_dist = vec_length(&vec) + *(f32 *)(s + 4) + splash_emitter_draw_margin;
+    if (s->unk_10 != -1) {
+        cuboid = cuboids + (s->unk_10 << 7);
+        o->pos_x = cuboid->position.x;
+        o->position_y = cuboid->position.y;
+        vec_add_ab(&vec, cuboid, &cuboid->axes[1]);
+        draw_dist = vec_length(&vec) + s->unk_04 + splash_emitter_draw_margin;
     } else {
-        draw_dist = *(f32 *)(s + 4) + *(f32 *)(s + 0x14) + splash_emitter_draw_margin;
+        draw_dist = s->unk_04 + s->unk_14 + splash_emitter_draw_margin;
     }
-    *(s16 *)(o + 0x32) = (s32)draw_dist;
+    o->draw_dist_32 = (s32)draw_dist;
     if (draw_dist > 255.0f) {
         draw_dist = 255.0f;
     }
-    o[0x30] = (s32)draw_dist;
+    o->draw_dist_30 = (s32)draw_dist;
     for (i = 0; i < pvars->cnt20; i++) {
-        *(s32 *)(s + 0x74 + i * 0x20) = -1;
+        *(s32 *)((u8 *)s + 0x74 + i * 0x20) = -1;
     }
-    *(f32 *)(s + 0x30) *= 0.020000001f;
-    *(f32 *)(s + 0x34) *= 0.020000001f;
+    s->unk_30 *= 0.020000001f;
+    s->unk_34 *= 0.020000001f;
     moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L02_00352DF0 */
@@ -115,20 +78,14 @@ typedef struct {
     f32 radius;
 } SplashSpawnParams;
 typedef struct {
-    u8 v00[0x10];
-    u8 v10[0x20];
-    u8 v30[8];
-    f32 f38;
+    u8 unk_00[0x10];
+    u8 unk_10[0x20];
+    u8 unk_30[8];
+    f32 unk_38;
 } SplashCuboid;
 __asm__(".extern D_L02_001DCF8C, 4");
 extern f32 splash_emitter_view_cos_min;
-extern u8 *cuboids;
-typedef struct {
-    vu0_v4 pos;
-    vu0_v4 v10;
-    vu0_v4 dir;
-} SplashCameraPose;
-extern SplashCameraPose camera_position;
+extern struct CameraPosition camera_position;
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern f32 rand_angle(void);
@@ -137,14 +94,13 @@ extern f32 fast_sin(f32);
 extern f32 lensq_cc2e8(void *);
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec3_dot(void *, void *);
-extern f32 raycast_down_height_front(void *, s32, s32, f32);
 extern s32 collision_hit_material(void);
 extern s32 float_within(f32, f32, f32);
 
 /* Picks a random spawn point for the emitter, inside its cuboid or around its own position.
    Returns 1 with the point, -1 if the point is too far from or outside the view, and 0 if the
    camera height is out of range or the ground there does not qualify. */
-s32 splash_emitter_random_point(SplashEmitterMoby *moby, SplashEmitterVars *pvars, void *point, f32 range_scale) {
+s32 splash_emitter_random_point(struct Moby *moby, SplashEmitterVars *pvars, struct SplashEmitterRandomRecord *point, f32 range_scale) {
     SplashSpawnParams *params = (SplashSpawnParams *)pvars;
     SplashCuboid *cuboid;
     vu0_v4 to_point;
@@ -159,30 +115,30 @@ s32 splash_emitter_random_point(SplashEmitterMoby *moby, SplashEmitterVars *pvar
     range = range_scale * params->range;
     if (params->cuboid_index != -1) {
         cuboid = (SplashCuboid *)(cuboids + (params->cuboid_index << 7));
-        height_diff = fabs_asm(((f32 *)&camera_position.pos)[2] - cuboid->f38);
+        height_diff = fabs_asm(((f32 *)&camera_position.pos)[2] - cuboid->unk_38);
     } else {
-        height_diff = fabs_asm(((f32 *)&camera_position.pos)[2] - *(f32 *)((u8 *)moby + 0x18));
+        height_diff = fabs_asm(((f32 *)&camera_position.pos)[2] - moby->position.z);
     }
     if (range < height_diff) {
         return 0;
     }
     if (params->cuboid_index != -1) {
-        vec_scale(point, cuboid->v00, rand_range(-1.0f, 1.0f));
-        vec_scale(&tmp, cuboid->v10, rand_range(-1.0f, 1.0f));
+        vec_scale(point, cuboid->unk_00, rand_range(-1.0f, 1.0f));
+        vec_scale(&tmp, cuboid->unk_10, rand_range(-1.0f, 1.0f));
         vec_add_ba(point, &tmp, point);
-        vec_add_ab(point, point, cuboid->v30);
+        vec_add_ab(point, point, cuboid->unk_30);
     } else {
-        ((f32 *)point)[0] = fast_cos(rand_angle()) * params->radius;
-        ((f32 *)point)[1] = fast_sin(rand_angle()) * params->radius;
-        ((s32 *)point)[2] = 0;
-        vec_add_ab(point, point, (u8 *)moby + 0x10);
+        point->unk_00.x = fast_cos(rand_angle()) * params->radius;
+        point->unk_00.y = fast_sin(rand_angle()) * params->radius;
+        *(s32 *)&point->unk_00.z = 0;
+        vec_add_ab(point, point, &moby->position);
     }
     vec_sub_ab(&to_point, point, &camera_position.pos);
     if (lensq_cc2e8(&to_point) > range * range) {
         return -1;
     }
     vec_set_length(&to_point, &to_point, 1.0f);
-    if (vec3_dot(&to_point, &camera_position.dir) < splash_emitter_view_cos_min) {
+    if (vec3_dot(&to_point, &camera_position.right) < splash_emitter_view_cos_min) {
         return -1;
     }
     if (params->flags != 0) {
@@ -200,7 +156,7 @@ s32 splash_emitter_random_point(SplashEmitterMoby *moby, SplashEmitterVars *pvar
             return 0;
         }
     }
-    if (((u8 *)&params->flags)[1] != 0 && float_within(ground_height, *(f32 *)((u8 *)moby + 0x18), 0.01f) == 0) {
+    if (((u8 *)&params->flags)[1] != 0 && float_within(ground_height, moby->position.z, 0.01f) == 0) {
         return 0;
     }
     return 1;

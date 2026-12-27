@@ -3,16 +3,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/veldin_records.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* declared by functions of L31_003ABC08.c, which this file was cut from */
-extern s32 moby_state_entered(u8 *);
-extern s32 moby_play_sound(s32, s32, u8 *);
+extern s32 moby_state_entered(struct Moby *);
+extern s32 moby_play_sound(s32, s32, struct Moby *);
 extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
 extern s32 timer_tick(u8 *);
-extern void particle_emitter_update(u8 *, u8 *);
-extern void moby_set_state(u8 *m, s32 a, s32 b);
+extern void particle_emitter_update(u8 *, struct Moby *);
+extern void moby_set_state(struct Moby *m, s32 a, s32 b);
 
 /* localdecomp:start func_L31_003AC410 */
 /* Ps2EeAs only uses $gp for these if it knows their size before the use; `vidcomic_spawner_frame_counter` gets
@@ -34,25 +37,20 @@ extern u8 vidcomic_triggered_particle_emitter[] __attribute__((section(".sdata")
 extern u8 hero_position[];
 extern void vidcomic_triggered_emitter_particle_update(u8 *, u8 *);
 extern s32 moby_is_triggered(void *);
-extern s32 moby_state_entered(u8 *);
-extern s32 moby_play_sound(s32, s32, u8 *);
 extern void moby_sounds_stop(void *, s32);
-extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
-extern s32 timer_tick(u8 *);
-extern void particle_emitter_update(u8 *, u8 *);
 
 /* Update of an emitter moby: it sets up its particle emitter once, waits to be triggered, then
    hides and, after a set delay, keeps the emitter running. */
-void vidcomic_triggered_emitter_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void vidcomic_triggered_emitter_update(struct Moby *moby) {
+    struct VidcomicTriggeredEmitterVars *vars = moby->pvar;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(f32 *)(moby + 0x14) = *(f32 *)(hero_position + 4);
-        *(f32 *)(moby + 0x48) = 0.5f;
+        moby->position.y = ((struct VeldinEventsHeroPosition *)hero_position)->position_y;
+        moby->anim_speed = 0.5f;
         if (vidcomic_triggered_emitter_ready == 0) {
             vidcomic_triggered_emitter_ready = 1;
-            particle_emitter_init(vidcomic_triggered_particle_emitter, vidcomic_triggered_emitter_max_life, vidcomic_triggered_emitter_min_life, vidcomic_triggered_emitter_rate, vidcomic_triggered_emitter_texture, (void *)vidcomic_triggered_emitter_particle_update);
+            particle_emitter_init(vidcomic_triggered_particle_emitter, vidcomic_triggered_emitter_max_life, vidcomic_triggered_emitter_min_life, vidcomic_triggered_emitter_rate, vidcomic_triggered_emitter_texture, vidcomic_triggered_emitter_particle_update);
         }
         moby_set_state(moby, 1, -1);
         break;
@@ -66,12 +64,12 @@ void vidcomic_triggered_emitter_update(u8 *moby) {
             if (vidcomic_spawner_frame_counter >= 11) {
                 moby_play_sound(0, 0, moby);
             }
-            *(s32 *)(vars + 4) = vidcomic_triggered_emitter_start_delay;
-            *(s32 *)(moby + 0x98) = 0;
-            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            vars->unk_04 = vidcomic_triggered_emitter_start_delay;
+            moby->collision = 0;
+            moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
         }
-        if (timer_tick(vars + 4) == 0 && vidcomic_spawner_frame_counter > vidcomic_triggered_emitter_start_delay) {
+        if (timer_tick(&vars->unk_04) == 0 && vidcomic_spawner_frame_counter > vidcomic_triggered_emitter_start_delay) {
             particle_emitter_update(vidcomic_triggered_particle_emitter, moby);
         }
         break;
@@ -80,7 +78,6 @@ void vidcomic_triggered_emitter_update(u8 *moby) {
 /* localdecomp:end func_L31_003AC410 */
 
 /* localdecomp:start func_L31_003AC578 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003AC578;
 typedef struct {
     u8 pad0[3];
     u8 kind;
@@ -89,7 +86,7 @@ typedef struct {
     u8 pad9;
     s16 age;
     f32 size;
-    V4_003AC578 pos;
+    vu0_v4 pos;
 } VidcomicTriggeredEmitterParticle;
 typedef struct {
     u8 *anchor;
@@ -111,6 +108,12 @@ extern f32 vidcomic_triggered_emitter_size_fast;
 extern f32 vidcomic_triggered_emitter_size_slow;
 extern f32 vidcomic_triggered_emitter_speed_max;
 extern f32 vidcomic_triggered_emitter_speed_min;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} VidcomicTriggeredEmitterParticleUpdateAnchor;
+
 __asm__(".extern D_L31_001DEAF0, 4");
 __asm__(".extern D_L31_001DEAF4, 4");
 __asm__(".extern D_L31_001DEAF8, 4");
@@ -134,10 +137,10 @@ void vidcomic_triggered_emitter_particle_update(u8 *particle, u8 *emitter) {
     extern f32 progress_ease_in(s32, s32, f32);
     VidcomicTriggeredEmitterParticle *p = (VidcomicTriggeredEmitterParticle *)particle;
     VidcomicTriggeredEmitterData *e = (VidcomicTriggeredEmitterData *)emitter;
-    u8 *anchor;
+    VidcomicTriggeredEmitterParticleUpdateAnchor *anchor;
     s32 alpha;
     s32 count;
-    V4_003AC578 outward;
+    vu0_v4 outward;
     f32 end_size, start_size;
 
     if (e == 0) return;
@@ -146,12 +149,12 @@ void vidcomic_triggered_emitter_particle_update(u8 *particle, u8 *emitter) {
     if (anchor == 0) return;
     if (count == 0) return;
     if (e->flags & 1) {
-        *(u128_t *)&p->pos = *(u128_t *)(anchor + 0x10);
+        *(vu0_q *)&p->pos = anchor->unk_10;
         vec_jitter_disc_xz(&p->pos, vidcomic_triggered_emitter_spawn_radius);
         p->color = rand_color_between(vidcomic_triggered_emitter_color_a, vidcomic_triggered_emitter_color_b);
         e->alpha = (f32)(p->color >> 24);
         __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                : "=m"(outward) : "m"(p->pos), "m"(*(V4_003AC578 *)(anchor + 0x10)) : "vf1", "vf2");
+                : "=m"(outward) : "m"(p->pos), "m"(*(vu0_v4 *)&anchor->unk_10) : "vf1", "vf2");
         vec_set_length(&outward, &outward, rand_range(vidcomic_triggered_emitter_speed_min, vidcomic_triggered_emitter_speed_max));
         e->vx = outward.x;
         e->vz = outward.z;

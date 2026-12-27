@@ -4,11 +4,7 @@
 
 #undef gui_object_vtable
 #define gui_object_vtable D_001D9670_003EE3F0
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_manager
 #define gui_manager D_001DA938_003EE3F0
-#undef gui_manager_pool_003EE3F0
-#define gui_manager_pool_003EE3F0 func_003E7078_003EE3F0
 
 #endif

@@ -2,16 +2,6 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 
-typedef struct S_00504410 {
-    u8 pad[0x20];
-    u8 *f20;
-    void (*f24)(void);
-    s32 f28;
-    s32 f2C;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-} S_00504410;
 
 /* localdecomp:start func_L39_00504E00 */
 /* from OpenSSL's EVP_BytesToKey (1.1.0 shape, no asserts, only the first Init checked) */
@@ -28,8 +18,13 @@ extern void evp_digest_final(void *, void *, u32 *);
 extern void evp_md_ctx_free(void *);
 extern void mp_memset(void *, s32, s32);
 
-/* EVP_BytesToKey: Derives a key and an IV from a password: hashes password, salt and the previous digest count times, and concatenates the digests until the key and IV lengths of the cipher are filled.
- * Parameters: type the cipher (key length at +8, IV length at +0xC), md the digest, salt an optional 8-byte salt, data the password, datal its length, count the iterations, key and iv the outputs. Returns the key length, or 0 on failure. */
+/*
+ * Derives a key and an IV from a password: hashes password, salt and the previous digest count
+ * times, and concatenates the digests until the key and IV lengths of the cipher are filled.
+ * Parameters: type the cipher (key length at +8, IV length), md the digest, salt an optional
+ * 8-byte salt, data the password, datal its length, count the iterations, key and iv the outputs.
+ * Returns the key length, or 0 on failure.
+ */
 s32 EVP_BytesToKey(EvpCipher *cipher, void *md, void *salt, u8 *data, s32 data_len, s32 iterations, u8 *key, u8 *iv) {
     void *md_ctx;
     u8 md_buf[20];
@@ -58,7 +53,7 @@ s32 EVP_BytesToKey(EvpCipher *cipher, void *md, void *salt, u8 *data, s32 data_l
             evp_digest_update(md_ctx, salt, 8);
         }
         evp_digest_final(md_ctx, md_buf, &mds);
-        for (i = 1; i < (u32)iterations; i++) {
+        for (i = 1; i < iterations; i++) {
             evp_digest_init(md_ctx, md);
             evp_digest_update(md_ctx, md_buf, mds);
             evp_digest_final(md_ctx, md_buf, &mds);

@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_send_image(s32, s32, s32, s32, s32, s32);
 /* --- end of declarations from other files --- */
 
@@ -12,8 +9,10 @@ extern u32 *mp_packet_cursor_00285660;
 extern int sce_gs_set_def_load_image(void *, s16, s16, s16, s32, s32, s16, s16);
 extern void func_001264E0(s32);
 extern int sce_gs_exec_load_image(void *, s32);
-/* mp_send_image: Transfer pixels to a GS block using format and log2 dimensions. Submit
-   immediately if requested, otherwise append the transfer and a data reference to the chain. */
+/*
+ * Transfer pixels to a GS block using format and log2 dimensions. Submit immediately if requested,
+ * otherwise append the transfer and a data reference to the chain.
+ */
 void mp_send_image(s32 pixels, s32 block, s32 format, s32 widthLog2, s32 heightLog2, s32 immediate) {
     u32 localPacket[24];
     u32 *packet;

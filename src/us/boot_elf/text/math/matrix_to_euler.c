@@ -10,11 +10,15 @@ typedef struct {
     u8 padding[5];
     u16 target;
     s16 divisor;
-} State_003C4CB8;
+} State;
 
 extern void get_moby_color(void *, s32 *, s32 *, s32 *);
 
-void moby_hit_flash_start_us(void *object, State_003C4CB8 *state) {
+/*
+ * Starts or restarts a moby's hit flash. The first time it keeps the moby's color; when a flash is
+ * still running, it takes the same share of the new length.
+ */
+void moby_hit_flash_start_us(void *object, State *state) {
     s32 red, green, blue;
     s32 previous = state->current;
     if (previous != 0 && state->pending == 0) return;

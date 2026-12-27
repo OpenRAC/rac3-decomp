@@ -13,7 +13,10 @@ extern s32 font_string_width(u8 *, s32, f32);
 extern f32 mp_text_screen_width;
 __asm__(".extern D_L39_00245C38, 16");
 
-typedef struct { f32 widest; f32 scale; } ListRowFit;
+typedef struct {
+    /* 0x00 */ f32 widest;
+    /* 0x04 */ f32 scale;
+} ListRowFit;
 
 /* Fits the list's text into total_width: finds for each row the scale at which its cells
    together fill the width, takes the smallest and returns it, adjusted. widths gets each row's
@@ -32,6 +35,7 @@ void list_widget_fit_columns(s32 row_count, s32 column_count, f32 *scale_out, f3
     case 2: context = 2; break;
     case 3: context = 3; break;
     }
+    /* BUG: widths is filled for each row, but cleared and added up for each column (assumed). */
     for (i = 0; i < column_count; i++) widths[i] = 0;
     for (i = 0; i < row_count; i++) {
         s32 j;

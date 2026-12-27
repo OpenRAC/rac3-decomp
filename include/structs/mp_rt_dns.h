@@ -5,6 +5,9 @@
 
 /* PAL mp_core layouts from the matched accesses in src/mp_core/rt/dns.c. */
 
-typedef struct { u8 addressData[0x44]; s32 status; } QueryResponse;
+typedef struct {
+    /* 0x00 */ u8 addressData[0x44];
+    /* 0x44 */ s32 status;
+} QueryResponse;
 
 #endif

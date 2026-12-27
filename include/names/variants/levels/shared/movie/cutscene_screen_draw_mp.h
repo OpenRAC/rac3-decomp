@@ -4,5 +4,7 @@
 
 #undef camera_scripted_check
 #define camera_scripted_check func_L01_003EBF38_005885C8
+#undef text_screen_draw_callback
+#define text_screen_draw_callback func_L01_00423040_005885C8
 
 #endif

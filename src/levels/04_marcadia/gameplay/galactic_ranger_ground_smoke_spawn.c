@@ -3,13 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_04.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/globals_weapons.h"
 
 /* localdecomp:start func_L04_003E1B88 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003E1B88;
-typedef struct { u8 pad[0x5C]; u8 *p5C; } RangerSmokeTextureView;
 
-extern RangerSmokeTextureView particle_type_textures;
+extern struct ParticleTypeTextures particle_type_textures;
 __asm__(".extern D_L04_0021FC18, 16");
 extern f32 raycast_down_height_front(void *, s32, void *, f32);
 extern f32 rand_angle(void);
@@ -20,12 +20,12 @@ extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f3
 
 /* If the ground is less than 12 units below the position, spawns count smoke particles on it,
    fainter from 6 up: probably dust kicked up by a jet. */
-void galactic_ranger_ground_smoke_spawn(s32 unused_moby, s32 unused_vars, V4_003E1B88 *position, s32 count) {
-    V4_003E1B88 probe;
-    V4_003E1B88 ground_point;
-    V4_003E1B88 velocity;
-    V4_003E1B88 *pp;
-    V4_003E1B88 *qq;
+void galactic_ranger_ground_smoke_spawn(s32 unused_moby, s32 unused_vars, vu0_v4 *position, s32 count) {
+    vu0_v4 probe;
+    vu0_v4 ground_point;
+    vu0_v4 velocity;
+    vu0_v4 *pp;
+    vu0_v4 *qq;
     f32 height;
     f32 fade;
     f32 ground_z;
@@ -54,7 +54,7 @@ void galactic_ranger_ground_smoke_spawn(s32 unused_moby, s32 unused_vars, V4_003
                 velocity.z = 0.0060000005f;
                 particle = particle_spawn_flame(pp, qq, 0x32, 0x303234, rand_below(3), strength, 7, 0, 63000.004f, 105000.0f, 0.0f);
                 if (particle != 0) {
-                    particle[2] = *particle_type_textures.p5C;
+                    particle[2] = *particle_type_textures.id;
                     particle[3] = 0x48;
                 }
                 count--;
@@ -68,22 +68,22 @@ void galactic_ranger_ground_smoke_spawn(s32 unused_moby, s32 unused_vars, V4_003
 extern s32 frame_counter;
 extern void vec_scale(f32 *, void *, f32);
 extern void moby_point_position(void *, s32, void *);
-extern void galactic_ranger_ground_smoke_spawn(s32, s32, V4_003E1B88 *, s32);
+extern void galactic_ranger_ground_smoke_spawn(s32, s32, vu0_v4 *, s32);
 
 /* Every other frame (staggered by the moby's id), spawns ground smoke below each of the moby's
    two jet points. */
-void galactic_ranger_jet_smoke_update(u8 *moby, s32 pvars) {
+void galactic_ranger_jet_smoke_update(struct Moby *moby, s32 pvars) {
     vu0_v4 nozzle;
     vu0_v4 offset;
     s32 i;
 
-    if (((*(s16 *)(moby + 0xB2) + frame_counter) & 1) == 0) {
-        vec_scale(&offset.x, moby + 0xC0, -0.1f);
+    if ((((s16)moby->uid + frame_counter) & 1) == 0) {
+        vec_scale(&offset.x, moby->matrix, -0.1f);
         offset.z -= 0.15f;
         for (i = 0; i < 2; i++) {
             moby_point_position(moby, i + 1, &nozzle);
             vec_add_ab(&nozzle, &nozzle, &offset);
-            galactic_ranger_ground_smoke_spawn((s32)moby, pvars, (V4_003E1B88 *)&nozzle, 1);
+            galactic_ranger_ground_smoke_spawn((s32)moby, pvars, &nozzle, 1);
         }
     }
 }

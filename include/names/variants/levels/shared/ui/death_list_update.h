@@ -22,6 +22,8 @@
 #define vec3_dot_0031A820 func_0038CE68_0031A820
 #undef vec3_dot_0031AAF0
 #define vec3_dot_0031AAF0 func_0038CE68_0031AAF0
+#undef random_next_short
+#define random_next_short func_13D3E0
 #undef vec_lerp_00317070
 #define vec_lerp_00317070 func_L01_00316DA0_00317070
 #undef vec_cubic_through_00317070
@@ -64,8 +66,22 @@
 #define draw_callback_add_0031AD78 func_L01_00404A10_0031AD78
 #undef draw_callback_add_0031B810
 #define draw_callback_add_0031B810 func_L01_00404A10_0031B810
+#undef vec_scale_l01
+#define vec_scale_l01 func_L01_0040E3C0
+#undef rand_int_l01
+#define rand_int_l01 func_L01_00443978
+#undef rand_range_l01
+#define rand_range_l01 func_L01_004439C0
+#undef rand_angle_l01
+#define rand_angle_l01 func_L01_00443A78
+#undef dir_from_angles_l01
+#define dir_from_angles_l01 func_L01_00443E10
 #undef vec_cubic
 #define vec_cubic func_L01_00445208_0033E0C8
+#undef colour_lerp_forward
+#define colour_lerp_forward func_L01_00447470_0031A560
+#undef gravity_direction_l01
+#define gravity_direction_l01 func_L01_004511C0
 #undef particle_spawn_sparkle_003186A8
 #define particle_spawn_sparkle_003186A8 func_L01_0046B458_003186A8
 #undef gravity_up_003186A8

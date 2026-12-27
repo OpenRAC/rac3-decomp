@@ -1,24 +1,17 @@
 #include "common.h"
+#include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/moby_types.h"
+#include "structs/globals_movie.h"
 
-/* NTSC-U counterpart of func_L39_0059E8D0 (src/levels/shared/L39_0059E8D0.c): 0.0733038 -> 0.0610865; 0.0383972 -> 0.0319977; 0.0453786 -> 0.0378155; 0.132645 -> 0.110538 */
+/*
+ * NTSC-U version of `moby_glows_update_mp`. Constants changed from PAL to NTSC-U: 0.0733038 ->
+ * 0.0610865; 0.0383972 -> 0.0319977; 0.0453786 -> 0.0378155; 0.132645 -> 0.110538.
+ */
 /* localdecomp:start func_L39_0059CC68 */
-typedef struct {
-    u8 p0[0x34];
-    u16 h34;
-    u8 p36[0x32];
-    u8 *p68;
-    u8 p6C[0x3E];
-    s16 type;
-} GlowMoby;
 
-typedef struct {
-    u8 p0[0x44];
-    s16 count;
-    u8 p46[0x15A];
-    GlowMoby *obj[1];
-} GlowSceneView;
 
-extern GlowSceneView D_L39_0025CFC0_0059CC68;
+extern struct ScenePlayerMp D_L39_0025CFC0_0059CC68;
 extern f32 D_001D7500_sda;
 __asm__(".extern D_001D7500_sda, 4");
 extern f32 D_L39_00242D94_0059CC68;
@@ -28,22 +21,24 @@ extern void func_L01_0044EB38_0059CC68(void *, void *, s32, s32, f32);
 extern void func_L01_00402498_0059CC68(void *, void *);
 extern void func_L01_00421438_0059CC68(void);
 
-void func_L39_0059CC68(void) {
+/* Adds per-frame glow effects to the mobys in the list `scene_player_mp`, choosing the color and
+   pulse rate by class; class 0xE29 instead gets mode bit 0x800. */
+void moby_glows_update_mp_us(void) {
     s32 i;
-    GlowMoby *o;
+    struct Moby *o;
     s32 t;
 
     func_L01_003E8B20_0059CC68();
     for (i = 0; i < D_L39_0025CFC0_0059CC68.count; i++) {
-        o = D_L39_0025CFC0_0059CC68.obj[i];
+        o = D_L39_0025CFC0_0059CC68.arr_1A0[i];
         if (o != 0) {
-            if (o->type == 0xE29) {
-                o->h34 |= 0x800;
+            if (o->oclass == 0xE29) {
+                o->mode_flags |= 0x800;
             }
-            t = o->type;
+            t = o->oclass;
             if (t == 0xFA0) {
-                if (o->p68 != 0) {
-                    func_L01_0044EB38_0059CC68(o, o->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                if (o->pvar != 0) {
+                    func_L01_0044EB38_0059CC68(o, o->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
                 }
             } else if (t == 0x1DEE || t == 0x19BC) {
                 func_L01_0044EB38_0059CC68(o, &D_001D7500_sda, 0x80505080, 0x80404038, 0.031997703f);

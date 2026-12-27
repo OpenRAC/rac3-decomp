@@ -1,29 +1,32 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/vector.h"
 
-/* NTSC-U counterpart of func_L39_006AA0F0 (src/levels/39_multiplayer_menu/L39_006A9E90.c) */
 /* localdecomp:start func_L39_006A77A0 */
-typedef struct { f32 x, y, z, w; } KeyboardData;
 typedef struct KeyboardWidgetMethods {
     u8 pad0[0x28];
-    void (*f28)(void *, f32, f32);
-    void (*f2C)(void *, f32, f32);
+    void (*unk_28)(void *, f32, f32);
+    void (*unk_2C)(void *, f32, f32);
     u8 pad30[0x10];
-    void (*f40)(void *, s32);
-    void (*f44)(void *, s32, f32, f32);
+    void (*unk_40)(void *, s32);
+    void (*unk_44)(void *, s32, f32, f32);
     u8 pad48[4];
-    void (*f4C)(void *, s32, s32);
+    void (*unk_4C)(void *, s32, s32);
 } KeyboardWidgetMethods;
-typedef struct { u8 pad0[0x60]; KeyboardWidgetMethods *vt; } KeyboardWidget;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x60];
+    /* 0x60 */ KeyboardWidgetMethods *vt;
+} KeyboardWidget;
 typedef struct {
     u8 pad0[0x118];
     KeyboardWidget *items[52];
     u8 pad1E8[0x2AA - 0x1E8];
-    u8 f2AA;
-    u8 f2AB;
-    s32 f2AC, f2B0, f2B4;
-    s16 f2B8;
+    u8 unk_2AA;
+    u8 unk_2AB;
+    s32 unk_2AC, unk_2B0, unk_2B4;
+    s16 unk_2B8;
 } KeyboardShiftData;
 __asm__(".extern D_L39_00248B60, 16");
 __asm__(".extern D_L39_00248B64, 16");
@@ -42,44 +45,45 @@ extern const f32 mp_keyboard_row0_x_us, mp_keyboard_row1_x_us, mp_keyboard_row2_
 extern u8 mp_menu_language_index_us[];
 extern u16 mp_keyboard_chars_restricted_us[][5], D_L39_004B0918_2[][5], mp_keyboard_chars_language_2_us[][5], mp_keyboard_chars_language_3_us[][5], mp_keyboard_chars_language_4_us[][5], mp_keyboard_chars_language_5_us[][5];
 extern void mp_keyboard_init_encoding(void);
-extern void func_L39_006A65B8_006A77A0(u16 (*src)[5], s32 n);
 extern void mp_menu_slot_push(s32);
 extern void mp_menu_enter(void *);
-extern void mp_keyboard_set_modifiers(u8 *p, s32 a1, s32 a2);
+extern void mp_keyboard_set_modifiers(struct MpKeyboardScreen *p, s32 a1, s32 a2);
 extern void mp_keyboard_update_labels(void *);
 extern void mp_menu_select_item_us(void *, s32, s32);
 
-void mp_keyboard_open_us(void *a0)
+/* Screen 19 (keyboard). Select the language or restricted character set, place the keys and focus
+   the first entry key. */
+void mp_keyboard_open_us(struct MpKeyboardScreen *a0)
 {
     KeyboardShiftData *p = a0;
     s32 i;
 
     mp_keyboard_init_encoding();
-    if (p->f2AB != 0) {
-        p->f2B4 = 2;
+    if (p->unk_2AB != 0) {
+        p->unk_2B4 = 2;
         func_L39_006A65B8_006A77A0(mp_keyboard_chars_restricted_us, 2);
     } else {
         switch (mp_menu_language_index_us[0]) {
         case 2:
-            p->f2B4 = 3;
+            p->unk_2B4 = 3;
             func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_2_us, 3);
             break;
         case 3:
-            p->f2B4 = 3;
+            p->unk_2B4 = 3;
             func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_3_us, 3);
             break;
         case 4:
-            p->f2B4 = 3;
+            p->unk_2B4 = 3;
             func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_4_us, 3);
             break;
         case 5:
-            p->f2B4 = 4;
+            p->unk_2B4 = 4;
             func_L39_006A65B8_006A77A0(mp_keyboard_chars_language_5_us, 4);
             break;
         case 0:
         case 1:
         default:
-            p->f2B4 = 2;
+            p->unk_2B4 = 2;
             func_L39_006A65B8_006A77A0(D_L39_004B0918_2, 2);
             break;
         }
@@ -87,7 +91,7 @@ void mp_keyboard_open_us(void *a0)
     mp_menu_slot_push(0x340000);
     mp_menu_enter(p);
     {
-    KeyboardData v[52] = {
+    Vec4f v[52] = {
         { mp_keyboard_row2_x_us + mp_keyboard_row2_spacing_us * 0.0f, mp_keyboard_row2_y_us, 0.055f, 0.055f },
         { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 4.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
         { mp_keyboard_row3_x_us + mp_keyboard_row3_spacing_us * 2.0f, mp_keyboard_row3_y_us, 0.055f, 0.055f },
@@ -148,19 +152,19 @@ void mp_keyboard_open_us(void *a0)
         f32 z = v[i - 2].z;
         f32 w = v[i - 2].w;
         s32 f;
-        p->items[i - 2]->vt->f28(p->items[i - 2], x, y);
-        p->items[i - 2]->vt->f2C(p->items[i - 2], z, w);
+        p->items[i - 2]->vt->unk_28(p->items[i - 2], x, y);
+        p->items[i - 2]->vt->unk_2C(p->items[i - 2], z, w);
         f = i >= 0x2F;
-        p->items[i - 2]->vt->f40(p->items[i - 2], f);
-        p->items[i - 2]->vt->f44(p->items[i - 2], f, z, 0.0f);
-        p->items[i - 2]->vt->f4C(p->items[i - 2], 0x40, 1);
+        p->items[i - 2]->vt->unk_40(p->items[i - 2], f);
+        p->items[i - 2]->vt->unk_44(p->items[i - 2], f, z, 0.0f);
+        p->items[i - 2]->vt->unk_4C(p->items[i - 2], 0x40, 1);
     }
     }
     mp_keyboard_set_modifiers(a0, 1, 0);
-    p->f2AC = 1;
-    p->f2B0 = 1;
-    p->f2AA = 0;
-    p->f2B8 = 0;
+    p->unk_2AC = 1;
+    p->unk_2B0 = 1;
+    p->unk_2AA = 0;
+    p->unk_2B8 = 0;
     mp_keyboard_update_labels(p);
     mp_menu_select_item_us(p, 8, 0);
 }

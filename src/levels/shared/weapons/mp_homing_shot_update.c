@@ -1,80 +1,22 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/weapons_types.h"
 
 /* declared by functions of L39_00561630.c, which this file was cut from */
-typedef struct {
-    u8 pad0[0x18];
-    s32 x18;
-    u8 pad1C[0x10];
-    f32 x2C;
-} MpShotExplosionVars;
-typedef struct {
-    u8 pad0[0x68];
-    MpShotExplosionVars *p68;
-} MpShotExplosionMoby;
 
 /* localdecomp:start func_L39_005617D8 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z;
-    u8 pad0C[0x14];
-    u8 b20;
-} MpHomingShotTarget;
-
-typedef struct {
-    f32 v[4];
-    s16 h10;
-    s16 h12;
-    void *p14;
-    s32 w18;
-    s32 w1C;
-    f32 f20;
-    MpHomingShotTarget *p24;
-    f32 f28;
-    f32 f2C;
-    s32 w30;
-} MpHomingShotVars;
-
-typedef struct {
-    u8 pad0[0x10];
-    f32 pos[4];
-    u8 b20;
-    u8 pad21[0x13];
-    u16 h34;
-    u8 pad36[0x32];
-    MpHomingShotVars *v68;
-    u8 pad6C[0x2A];
-    u16 h96;
-    s32 w98;
-    u8 pad9C[0x1C];
-    void *pB8;
-    u8 padBC[4];
-    f32 m[3][4];
-} MpHomingShotMoby;
-
-typedef struct {
-    u8 pad0[0xD0];
-    u8 bD0;
-    u8 padD1[0xB];
-    void *pDC;
-} MpHomingShotSoundSlot;
 
 extern u8 mp_sound_state[];
-typedef struct {
-    u8 pad0[0x18];
-    void *f18;
-    u8 pad1C[4];
-    f32 v20[4];
-} MpHomingShotCollResult;
 
-extern MpHomingShotCollResult coll_result;
-typedef struct { u8 pad0[0x1C]; u8 *p1C; } MpHomingShotPlayerGlobals;
+extern struct CollResult coll_result;
 extern MpHomingShotPlayerGlobals D_L39_0024CE00 __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00242930, 16");
 extern s32 zero_vector;
@@ -104,7 +46,8 @@ extern void vec_random_direction_length(void *, f32, f32);
 extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void sound_stop_mp(s32);
 extern void moby_remove(void *);
-extern void projectile_explode_mp(MpShotExplosionMoby *a0, u8 *a1);
+extern void projectile_explode_mp(struct Moby *a0, u8 *a1);
+
 
 /* Casts a collision line from one point to another with the given team's mobys taken into
    account, and returns the result of coll_line. */
@@ -120,7 +63,7 @@ static __inline__ s32 collide_005617D8(s32 team, void *from, void *to, s32 flags
    explodes on a hit or when its life timer ends, and leaves a flame trail. State 1 stops its
    sound and removes it after a few frames. */
 void mp_homing_shot_update(MpHomingShotMoby *moby) {
-    MpHomingShotVars *pvars = moby->v68;
+    MpHomingShotVars *pvars = moby->pvars;
     f32 np[4] __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
     f32 d[4] __attribute__((aligned(16)));
@@ -129,36 +72,36 @@ void mp_homing_shot_update(MpHomingShotMoby *moby) {
     f32 step[4] __attribute__((aligned(16)));
     f32 pt[4] __attribute__((aligned(16)));
 
-    switch (moby->b20) {
+    switch (moby->state) {
     case 0: {
-        MpHomingShotTarget *target;
-        MpHomingShotCollResult *g;
+        struct Moby *target;
+        struct CollResult *g;
         f32 *pos;
         s32 collided;
 
-        moby->h96++;
-        if (sound_slot_is_playing_mp((s32)moby, pvars->w30) == 0) {
-            pvars->w30 = moby_play_sound_mp(0, 4, moby);
+        moby->counter++;
+        if (sound_slot_is_playing_mp((s32)moby, pvars->unk_30) == 0) {
+            pvars->unk_30 = moby_play_sound_mp(0, 4, moby);
         }
-        target = pvars->p24;
+        target = pvars->target;
         if (target != 0) {
             f32 *q = (f32 *)moby_damage_record((s32)target);
-            if (target->b20 == 0xFE || (target->b20 == 0xFD || (q != 0 && *q <= 0.0f))) {
-                pvars->p24 = 0;
-            } else if (moby->h96 >= 5) {
+            if (target->state == 0xFE || (target->state == 0xFD || (q != 0 && *q <= 0.0f))) {
+                pvars->target = 0;
+            } else if (moby->counter >= 5) {
                 f32 a;
                 f32 s;
-                t[0] = target->x * 0.0009765625f;
-                t[1] = target->y * 0.0009765625f;
-                t[2] = target->z * 0.0009765625f;
+                t[0] = target->bsphere.x * 0.0009765625f;
+                t[1] = target->bsphere.y * 0.0009765625f;
+                t[2] = target->bsphere.z * 0.0009765625f;
                 t[3] = 0.0f;
                 vec_sub_ba(d, t, moby->pos);
                 vec_set_length(d, d, 1.0f);
                 vec_set_length(dir, pvars, 1.0f);
                 a = angle_wrap_front(fast_asin(vec3_dot(d, dir)) + 1.5707964f);
                 s = 1.0f;
-                if (pvars->f28 < a) {
-                    s = pvars->f28 / a;
+                if (pvars->unk_28 < a) {
+                    s = pvars->unk_28 / a;
                 }
                 math_lerp_vec4(d, dir, d, s);
                 {
@@ -177,31 +120,31 @@ void mp_homing_shot_update(MpHomingShotMoby *moby) {
             }
         }
         vec_add_ba(np, moby->pos, pvars);
-        if (pvars->h12 < 12) {
-            pvars->h12++;
+        if (pvars->timer < 12) {
+            pvars->timer++;
         }
-        if (pvars->f2C > 0.0f) {
+        if (pvars->unk_2C > 0.0f) {
             damage_info_fill(dir, moby, 0x10001, 0.0f, &zero_vector);
         } else {
-            damage_info_fill(dir, moby, 0x10001, (f32)pvars->w18, &zero_vector);
+            damage_info_fill(dir, moby, 0x10001, (f32)pvars->damage, &zero_vector);
         }
         {
             s32 team = -1;
-            void *n = pvars->p14;
+            void *n = pvars->unk_14;
             pos = moby->pos;
-            if (D_L39_0024CE00.p1C != 0) team = *(s32 *)(D_L39_0024CE00.p1C + 0x2548);
+            if (D_L39_0024CE00.unk_1C != 0) team = ((MpHomingShotPlayerGlobalsUnk1C *)D_L39_0024CE00.unk_1C)->unk_2548;
             collided = collide_005617D8(team, pos, np, 0, n, dir);
         }
-        if (collided != 0 && (g = &coll_result)->f18 != moby->pB8 && g->f18 != moby) {
-            moby->w98 = 0;
-            moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+        if (collided != 0 && (g = &coll_result)->moby != moby->parent && (void *)g->moby != moby) {
+            moby->collision = 0;
+            moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop_mp(moby, 1);
             moby_set_state(moby, 1, -1);
-            ((void (*)(void *, void *, s32, s32))projectile_explode_mp)(moby, g->v20, 10, 1);
+            ((void (*)(void *, void *, s32, s32))projectile_explode_mp)(moby, (&g->pos), 10, 1);
             moby_play_sound_mp(1, 0, moby);
-        } else if (timer_tick_short(&pvars->h10)) {
-            moby->w98 = 0;
-            moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+        } else if (timer_tick_short(&pvars->unk_10)) {
+            moby->collision = 0;
+            moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop_mp(moby, 1);
             moby_set_state(moby, 1, -1);
             ((void (*)(void *, void *, s32, s32))projectile_explode_mp)(moby, pos, 10, 1);
@@ -211,11 +154,11 @@ void mp_homing_shot_update(MpHomingShotMoby *moby) {
             moby_point_position(moby, 1, base);
             vec_scale(step, pvars, 0.2f);
             for (i = 0; i < 5; i++) {
-                f32 f = rand_range_mp(0.1f, 0.3f) * pvars->f20;
+                f32 f = rand_range_mp(0.1f, 0.3f) * pvars->unk_20;
                 s32 c = rand_below_mp(0xFF);
                 vec_random_direction_length(pt, 0.0f, 0.1f);
                 vec_add_ba(pt, pt, base);
-                particle_spawn_flame(pt, &zero_vector, 12, pvars->w1C, c, 0x20, 0, f * 210000.0f, f * 0.2f * 210000.0f, 0.0f, 0);
+                particle_spawn_flame(pt, &zero_vector, 12, pvars->color, c, 0x20, 0, f * 210000.0f, f * 0.2f * 210000.0f, 0.0f, 0);
                 vec_add_ab(base, base, step);
             }
         }
@@ -223,15 +166,15 @@ void mp_homing_shot_update(MpHomingShotMoby *moby) {
         break;
     }
     case 1: {
-        s32 h = pvars->w30;
+        s32 h = pvars->unk_30;
         if (h != -1) {
             MpHomingShotSoundSlot *e = (MpHomingShotSoundSlot *)(mp_sound_state + (h << 7));
-            if (e->pDC == moby && e->bD0 != 0) {
+            if (e->unk_DC == moby && e->unk_D0 != 0) {
                 sound_stop_mp(h);
             }
         }
-        pvars->w30 = -1;
-        if (--pvars->h12 == -1) {
+        pvars->unk_30 = -1;
+        if (--pvars->timer == -1) {
             moby_remove(moby);
         }
         break;

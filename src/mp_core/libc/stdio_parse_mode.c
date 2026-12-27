@@ -4,8 +4,10 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start stdio_parse_mode */
-/* stdio_parse_mode: Translate mode into descriptor flags at openFlags and return the stream
- * flags. An invalid initial letter sets error 22 in context and returns zero. */
+/*
+ * Translate mode into descriptor flags at openFlags and return the stream flags. An invalid
+ * initial letter sets error 22 in context and returns zero.
+ */
 s32 stdio_parse_mode(StdioState *context, const char *mode, s32 *openFlags)
 {
     s32 streamFlags, accessMode, creationFlags;
@@ -49,8 +51,10 @@ extern s32 stdio_close_cookie(void *);
 extern s32 func_0011B570(StdioFile *, s32, s32);
 
 /* localdecomp:start fopen_r */
-/* fopen_r: Open path with mode in context. Return a stream with descriptor callbacks or null
- * on failure. Append streams start at end of file. */
+/*
+ * Open path with mode in context. Return a stream with descriptor callbacks or null on failure.
+ * Append streams start at end of file.
+ */
 StdioFile *fopen_r(StdioState *context, const char *path, const char *mode) {
     StdioFile *stream;
     s32 flags;

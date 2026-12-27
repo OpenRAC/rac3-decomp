@@ -4,26 +4,29 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/hero_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef union { u128_t q; f32 f[4]; } Vec4;
 
 /* localdecomp:start func_L30_003A10B8 */
-typedef struct { u8 pad0[0x100]; f32 carry_x; u8 pad1[0x35C - 0x104]; u8 *ground_moby; s32 ground_frames; } VidcomicConveyorHeroView;
-extern VidcomicConveyorHeroView hero;
+extern struct Hero hero;
 extern f32 vidcomic_conveyor_heading __attribute__((section(".data")));
 extern f32 vidcomic_conveyor_speed;
 extern f32 angle_between(f32, f32);
-/* While the hero stands on this moby, sets his x carry for the frame to `vidcomic_conveyor_speed` per
-   second (1/50 s step), positive when the moby's angle at +0xF8 is within 90 degrees of
-   `vidcomic_conveyor_heading` and negative otherwise; probably a conveyor. */
-void vidcomic_conveyor_carry_hero(u8 *moby) {
-    VidcomicConveyorHeroView *hero_data = &hero;
+/*
+ * While the hero stands on this moby, sets his x carry for the frame to `vidcomic_conveyor_speed`
+ * per second (1/50 s step), positive when the moby's angle is within 90 degrees of
+ * `vidcomic_conveyor_heading` and negative otherwise; probably a conveyor.
+ */
+void vidcomic_conveyor_carry_hero(struct Moby *moby) {
+    struct Hero *hero_data = &hero;
     if (hero_data->ground_moby == moby && hero_data->ground_frames != 0) {
-        if (angle_between(*(f32 *)(moby + 0xF8), vidcomic_conveyor_heading) < 1.5707964f) {
-            hero_data->carry_x = vidcomic_conveyor_speed * 0.020000001f;
+        if (angle_between(moby->rotation.z, vidcomic_conveyor_heading) < 1.5707964f) {
+            hero_data->carry_accum.x = vidcomic_conveyor_speed * 0.020000001f;
         } else {
-            hero_data->carry_x = -(vidcomic_conveyor_speed * 0.020000001f);
+            hero_data->carry_accum.x = -(vidcomic_conveyor_speed * 0.020000001f);
         }
     }
 }
@@ -32,12 +35,12 @@ void vidcomic_conveyor_carry_hero(u8 *moby) {
 /* localdecomp:start func_L30_003A1150 */
 #include "vu0.h"
 typedef struct S_003A1150h {
-    Vec4 dir;
+    GatlingVec4 dir;
     void *src;
     u32 flags;
     u8 b28;
     u8 b29;
-    s16 h2A;
+    s16 oclass;
     f32 damage;
     u8 pad30[0x10];
 } S_003A1150h;
@@ -57,13 +60,6 @@ typedef struct S_003A1150o {
     f32 z;
 } S_003A1150o;
 
-typedef struct S_003A1150p {
-    u8 pad0[0x1DC];
-    s16 h1DC;
-    u8 pad1DE[0x25C0 - 0x1DE];
-    u8 *body;
-    s32 state;
-} S_003A1150p;
 
 extern s32 level_current;
 extern u8 *shape_group_table;
@@ -71,7 +67,7 @@ extern u8 *cuboid_table;
 extern u8 *moby_list_first;
 __asm__(".extern D_L30_001DF728, 4");
 extern void moby_set_state(void *, s32, s32);
-extern f32 moby_target_size(u8 *);
+extern f32 moby_target_size(struct Moby *);
 extern f32 vec_length(void *);
 extern void hero_change_state_vidcomic(s32, s32);
 extern void damage_queue(void *, void *);
@@ -81,11 +77,11 @@ extern s32 moby_play_sound(s32, s32, void *);
    category 5, and on the hero, whose circle in x and z overlaps one of the cuboids of the group
    named by pvars+0; pvars+4 is the damage (-1 for 1000, which also kills the hero's vid-comic
    form) and pvars+8 picks extra damage flags. */
-void vidcomic_damage_volume_update(u8 *moby) {
-    u8 *pvars;
-    u8 *target;
+void vidcomic_damage_volume_update(struct Moby *moby) {
+    struct VidcomicDamageVolumeVars *pvars;
+    struct Moby *target;
     u8 *next;
-    Vec4 target_top;
+    GatlingVec4 target_top;
     S_003A1150h damage;
     S_003A1150t *group;
     S_003A1150o *cuboid;
@@ -98,45 +94,45 @@ void vidcomic_damage_volume_update(u8 *moby) {
     f32 dz;
     s32 ratchet_state;
 
-    pvars = *(u8 **)(moby + 0x68);
-    switch (moby[0x20]) {
+    pvars = moby->pvar;
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         damage.src = moby;
         damage.flags = 0x10001;
-        if (*(s32 *)(pvars + 8) == 1) {
+        if (pvars->unk_08 == 1) {
             damage.flags = 0x110001;
         }
-        if (*(s32 *)(pvars + 8) == 2) {
+        if (pvars->unk_08 == 2) {
             damage.flags |= 0x400000;
         }
-        if (*(s32 *)(pvars + 4) == -1) {
+        if (pvars->damage == -1) {
             damage.damage = 1000.0f;
         } else {
-            damage.damage = *(s32 *)(pvars + 4);
+            damage.damage = pvars->damage;
         }
         damage.b28 = 3;
         damage.b29 = 2;
-        damage.h2A = *(u16 *)(moby + 0xAA);
+        damage.oclass = moby->oclass;
         qzero(&damage.dir);
-        group = (S_003A1150t *)(shape_group_table + (*(s32 *)pvars * 0x30 + 0x20));
-        target = ((S_003A1150p *)&hero)->body;
+        group = (shape_group_table + (pvars->unk_00 * 0x30 + 0x20));
+        target = hero.body_moby;
         while (target != 0) {
-            if ((*(u8 **)(target + 0x24) != 0 && *(*(u8 **)(target + 0x24) + 0x46) == 5) || target == ((S_003A1150p *)&hero)->body) {
-                if (target[0x20] == 0x42 || target[0x20] == 0xFF) {
+            if ((target->pclass != 0 && target->pclass->kind == 5) || target == hero.body_moby) {
+                if (target->state == 0x42 || target->state == 0xFF) {
                     goto next;
                 }
                 radius = moby_target_size(target);
-                target_top.q = *(u128_t *)(target + 0x10);
+                target_top.q = *(vu0_q *)&target->position;
                 target_top.f[2] += radius;
                 for (i = 0; i < group->count; i++) {
-                    cuboid = (S_003A1150o *)(cuboid_table + group->list[i] * 128);
+                    cuboid = (cuboid_table + group->list[i] * 128);
                     half_width = vec_length(cuboid);
                     half_depth = vec_length((u8 *)cuboid + 0x20);
-                    if (cuboid->x < *(f32 *)(target + 0x10)) {
+                    if (cuboid->x < target->position.x) {
                         gap = target_top.f[0] - (cuboid->x + half_width);
                         dx = 0.0f;
                     } else {
@@ -149,7 +145,7 @@ void vidcomic_damage_volume_update(u8 *moby) {
                     if (radius < dx) {
                         continue;
                     }
-                    if (cuboid->z < *(f32 *)(target + 0x18)) {
+                    if (cuboid->z < target->position.z) {
                         gap = target_top.f[2] - (cuboid->z + half_depth);
                         dz = 0.0f;
                     } else {
@@ -160,19 +156,19 @@ void vidcomic_damage_volume_update(u8 *moby) {
                         dz = gap;
                     }
                     if (dz * dz + dx * dx < radius * radius) {
-                        if (*(s32 *)(pvars + 4) == -1) {
-                            if (*(s16 *)(target + 0xAA) == *(s16 *)(((S_003A1150p *)&hero)->body + 0xAA)) {
+                        if (pvars->damage == -1) {
+                            if (target->oclass == hero.body_moby->oclass) {
                                 hero_change_state_vidcomic(0x9F, 1);
                             }
                             damage_queue(target, &damage);
                         } else {
                             damage_queue(target, &damage);
                         }
-                        if (level_current == 0x22 && target == ((S_003A1150p *)&hero)->body) {
-                            ratchet_state = ((S_003A1150p *)&hero)->state;
+                        if (level_current == 0x22 && target == hero.body_moby) {
+                            ratchet_state = hero.state;
                             if (ratchet_state != 0x9E && ratchet_state != 0xAC && ratchet_state != 0x9F) {
                                 moby_play_sound(0x1E, 0, target);
-                                if (((S_003A1150p *)&hero)->h1DC != 0) {
+                                if (hero.invulnerable_frames != 0) {
                                     hero_change_state_vidcomic(0xAC, 1);
                                 }
                             }
@@ -181,8 +177,8 @@ void vidcomic_damage_volume_update(u8 *moby) {
                 }
             }
         next:
-            if (target != ((S_003A1150p *)&hero)->body) {
-                next = *(u8 **)(target + 0x28);
+            if (target != hero.body_moby) {
+                next = target->next;
             } else {
                 next = moby_list_first;
             }

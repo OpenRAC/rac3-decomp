@@ -8,7 +8,5 @@
 #define gui_container_type_id_003ED840 D_001D9700_003ED840
 #undef gui_container_type_id_g
 #define gui_container_type_id_g D_001D9700_g
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

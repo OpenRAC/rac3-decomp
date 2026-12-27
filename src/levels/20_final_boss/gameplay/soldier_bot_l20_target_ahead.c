@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "pvars/final_boss.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L20_003FEF08 */
@@ -15,17 +17,17 @@ extern f32 soldier_bot_l20_ahead_angle_degrees;
 
 /* Returns 1 if the target moby (pvars +0x230) is farther than a set distance and lies within a
    set angle of the direction this moby faces. */
-s32 soldier_bot_l20_target_ahead(void *moby) {
+s32 soldier_bot_l20_target_ahead(struct Moby *moby) {
     s32 result = 0;
-    void *pvars = *(void **)((u8 *)moby + 0x68);
+    struct SoldierBotVars *pvars = moby->pvar;
     f32 distance;
 
-    distance = vec_distance_xy((u8 *)moby + 0x10, *(void **)((u8 *)pvars + 0x230) + 0x10);
+    distance = vec_distance_xy(&moby->position, (void *)pvars->target + 0x10);
     if (soldier_bot_l20_ahead_min_distance < distance) {
-        void *target = *(void **)((u8 *)pvars + 0x230);
-        f32 angle_off = angle_between(*(f32 *)((u8 *)moby + 0xF8),
-                              fast_atan2(*(f32 *)((u8 *)target + 0x10) - *(f32 *)((u8 *)moby + 0x10),
-                                            *(f32 *)((u8 *)target + 0x14) - *(f32 *)((u8 *)moby + 0x14)));
+        struct Moby *target = pvars->target;
+        f32 angle_off = angle_between(moby->rotation.z,
+                              fast_atan2(target->position.x - moby->position.x,
+                                            target->position.y - moby->position.y));
         if (angle_off < soldier_bot_l20_ahead_angle_degrees * 0.017453292f) {
             result = 1;
         }

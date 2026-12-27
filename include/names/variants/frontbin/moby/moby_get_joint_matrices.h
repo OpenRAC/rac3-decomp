@@ -6,8 +6,6 @@
 #define front_vram_next_free D_001D4BB0_003C30C0
 #undef packet_hard_limit_reserve
 #define packet_hard_limit_reserve D_001D5BA8_003C3288
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef packet_hard_limit
 #define packet_hard_limit D_001D9D34_003C3288
 #undef front_dma_cursor

@@ -1,68 +1,76 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_006BD408 (src/levels/39_multiplayer_menu/L39_006BBD80.c): NTSC-U core and level addresses only */
+/*
+ * NTSC-U version of `mp_city_set_channel` in src/levels/39_multiplayer_menu/ui/mp_city_input.c:
+ * NTSC-U core and level addresses only.
+ */
 /* localdecomp:start func_L39_006BA8F0 */
 typedef struct {
     char _p0[0x2A8];
-    s32 f2A8;
-    char f2AC[0x2EB - 0x2AC];
-    u8 f2EB;
+    s32 channel_id;
+    char unk_2AC[0x2EB - 0x2AC];
+    u8 unk_2EB;
     char _p2EC[0x2F0 - 0x2EC];
-    s32 f2F0;
-    s32 f2F4;
+    s32 unk_2F0;
+    s32 unk_2F4;
     char _p2F8[0x304 - 0x2F8];
-    s32 f304;
-    s32 f308;
-    s32 f30C;
+    s32 unk_304;
+    s32 opponent_out;
+    s32 leader_out;
 } CityScreen4;
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     s32 n;
     s32 **list;
 } CityHeaderData;
 typedef struct {
-    u8 f0;
+    u8 unk_00;
     char _p1[0xD - 0x1];
-    u8 fD;
+    u8 unk_0D;
     char _pE[0x14 - 0xE];
-    CityHeaderData f14;
+    CityHeaderData unk_14;
 } CityPendingData;
 typedef struct {
-    s32 f0;
-    char f4[1];
+    s32 unk_00;
+    char unk_04[1];
 } CityIdData;
 typedef struct {
     char _p0[0x78];
-    CityPendingData *f78;
+    CityPendingData *unk_78;
 } CityCitiesData;
 
 __asm__(".extern D_L39_0024D860, 16");
-extern u8 *mp_lobby_context_us;
-extern u8 mp_network_state_us[];
+extern struct MpLobbyContext *mp_lobby_context_us;
+extern struct MpNetworkState mp_network_state_us[];
 extern CityCitiesData *D_001E1FD0_sda;
 extern char mp_city_id_format_us[];
 extern char mp_city_id_pair_format_us[];
 extern char mp_city_versus_title_format_us[];
 extern u8 *mp_channel_get_info_us(s32 *, s32);
 extern s32 sceTtyHandler(void *, char *, ...);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern void func_00195500(void);
+extern long timer_ticks_us(void);
+extern long divide_u64_us(long, long);
+extern void mp_net_pump_us(void);
 extern s32 mp_cities_request_us(void *);
 extern void mp_lobby_update_us(void *);
-extern void *func_00120D28(void *, void *, s32);
+extern void *mp_strncpy_us(void *, void *, s32);
 extern s32 mp_clan_refresh_us(void *, s32);
 extern s32 mp_clan_get_opponent(void *, s32 *, s32 *);
 extern u8 *mp_clan_find_by_id_us(void *, s32, s32);
-extern s32 func_00120884(char *);
+extern s32 mp_strlen_us(char *);
 extern void text_from_utf8_n(char *, char *, s32);
-extern s32 func_0011FFA8(char *, s32, const char *, ...);
-extern s32 func_0037DF98(s32);
+extern s32 mp_snprintf_us(char *, s32, const char *, ...);
+extern s32 text_get_us(s32);
 
-void mp_city_set_channel_us(void *arg0, s32 arg1) {
-    CityScreen4 *a = (CityScreen4 *)arg0;
+/* Decode the CY, CR or CC prefix in the channel name. Resolve the city or clan title and save the
+   channel type. */
+void mp_city_set_channel_us(void *page, s32 channel_id) {
+    CityScreen4 *a = page;
     char buf[0x40];
     s32 x;
     s32 y;
@@ -72,13 +80,13 @@ void mp_city_set_channel_us(void *arg0, s32 arg1) {
     u8 *q;
     s32 kind;
 
-    a->f2A8 = arg1;
-    if (*(s32 *)(mp_network_state_us + 0x2DC) != 0) {
+    a->channel_id = channel_id;
+    if (mp_network_state_us->error != 0) {
         return;
     }
-    p = mp_channel_get_info_us(*(s32 **)(mp_lobby_context_us + 0x4C), arg1);
-    a->f2AC[0] = 0;
-    a->f2F0 = 0;
+    p = mp_channel_get_info_us((s32 *)mp_lobby_context_us->channels, channel_id);
+    a->unk_2AC[0] = 0;
+    a->unk_2F0 = 0;
     if (p == 0) {
         return;
     }
@@ -103,74 +111,74 @@ void mp_city_set_channel_us(void *arg0, s32 arg1) {
     }
     switch (kind) {
     case 1: {
-        CityPendingData *n = D_001E1FD0_sda->f78;
+        CityPendingData *n = D_001E1FD0_sda->unk_78;
         s32 id = x + 0x28;
-        CityHeaderData *l = n->fD ? &n->f14 : 0;
-        s32 start = func_00130760(func_0012DCB0(), 0x24000);
+        CityHeaderData *l = n->unk_0D ? &n->unk_14 : 0;
+        s32 start = divide_u64_us(timer_ticks_us(), 0x24000);
         s32 i;
         s32 cnt;
         s32 *e;
 
         while (l == 0) {
             mp_cities_request_us(n);
-            while (n->f0 != 0) {
-                func_00195500();
-                if ((s32)func_00130760(func_0012DCB0(), 0x24000) - start >= 0x3A99) {
+            while (n->unk_00 != 0) {
+                mp_net_pump_us();
+                if ((s32)divide_u64_us(timer_ticks_us(), 0x24000) - start >= 0x3A99) {
                     return;
                 }
                 if (D_001E1FD0_sda != 0) {
                     mp_lobby_update_us(D_001E1FD0_sda);
                 }
             }
-            l = n->fD ? &n->f14 : 0;
+            l = n->unk_0D ? &n->unk_14 : 0;
         }
         for (i = 0; i < l->n; i++) {
             e = l->list[i];
             if (e[0x18 / 4] == id) {
-                func_00120D28(a->f2AC, (u8 *)e + 0x1C, 0x40);
-                a->f2F4 = id;
-                a->f2F0 = 1;
-                a->f2EB = 0;
+                mp_strncpy_us(a->unk_2AC, (u8 *)e + 0x1C, 0x40);
+                a->unk_2F4 = id;
+                a->unk_2F0 = 1;
+                a->unk_2EB = 0;
                 break;
             }
         }
         break;
     }
     case 2: {
-        CityIdData *m = *(CityIdData **)(mp_lobby_context_us + 0x38);
+        CityIdData *m = (void *)mp_lobby_context_us->clan;
         u8 *r;
 
         if (mp_clan_refresh_us(m, 0) == 0) {
             return;
         }
-        a->f304 = m->f0;
-        if (mp_clan_get_opponent(m, &a->f308, &a->f30C) != 0) {
-            r = mp_clan_find_by_id_us(m, a->f30C, a->f308);
+        a->unk_304 = m->unk_00;
+        if (mp_clan_get_opponent(m, &a->opponent_out, &a->leader_out) != 0) {
+            r = mp_clan_find_by_id_us(m, a->leader_out, a->opponent_out);
             if (r != 0) {
-                text_from_utf8_n(buf, (char *)r + 0x20, func_00120884((char *)r + 0x20));
-                func_0011FFA8(a->f2AC, 0x40, mp_city_versus_title_format_us, m->f4, buf);
+                text_from_utf8_n(buf, (char *)r + 0x20, mp_strlen_us((char *)r + 0x20));
+                mp_snprintf_us(a->unk_2AC, 0x40, mp_city_versus_title_format_us, m->unk_04, buf);
             } else {
-                func_0011FFA8(a->f2AC, 0x40, m->f4);
+                mp_snprintf_us(a->unk_2AC, 0x40, m->unk_04);
             }
         } else {
-            func_0011FFA8(a->f2AC, 0x40, m->f4);
+            mp_snprintf_us(a->unk_2AC, 0x40, m->unk_04);
         }
-        a->f2EB = 0;
-        a->f2F0 = 3;
+        a->unk_2EB = 0;
+        a->unk_2F0 = 3;
         break;
     }
     case 4: {
-        CityIdData *m = *(CityIdData **)(mp_lobby_context_us + 0x38);
+        CityIdData *m = (void *)mp_lobby_context_us->clan;
 
         if (mp_clan_refresh_us(m, 0) == 0) {
             return;
         }
-        if (m->f0 == -1) {
+        if (m->unk_00 == -1) {
             return;
         }
-        func_0011FFA8(a->f2AC, 0x40, (char *)func_0037DF98(0x14A0), m->f4);
-        a->f2F0 = 2;
-        a->f2EB = 0;
+        mp_snprintf_us(a->unk_2AC, 0x40, (char *)text_get_us(0x14A0), m->unk_04);
+        a->unk_2F0 = 2;
+        a->unk_2EB = 0;
         break;
     }
     }

@@ -64,7 +64,7 @@ Boston, MA 02111-1307, USA.  */
 
 /* localdecomp:start func_00804100 */
 /* pack_d (__pack_d) */
-FLO_type func_00804100 ( fp_number_type *  src)
+FLO_type pack_d_i5bootn ( fp_number_type *  src)
 {
   FLO_union_type dst;
   fractype fraction = src->fraction.ll;	/* wasn't unsigned before? */
@@ -176,7 +176,7 @@ FLO_type func_00804100 ( fp_number_type *  src)
 extern void unpack_d (FLO_union_type *, fp_number_type *);
 
 /* unpack_d (__unpack_d) */
-void func_00804230 (FLO_union_type * src, fp_number_type * dst)
+void unpack_d_i5bootn (FLO_union_type * src, fp_number_type * dst)
 {
   /* We previously used bitfields to store the number, but this doesn't
      handle little/big endian systems conveniently, so use shifts and
@@ -272,7 +272,7 @@ void func_00804230 (FLO_union_type * src, fp_number_type * dst)
 
 /* localdecomp:start func_008042D0 */
 /* _fpadd_parts */
-static fp_number_type * func_008042D0 (fp_number_type * a,
+static fp_number_type * fpadd_parts_i5bootn (fp_number_type * a,
 	      fp_number_type * b,
 	      fp_number_type * tmp)
 {
@@ -414,7 +414,7 @@ static fp_number_type * func_008042D0 (fp_number_type * a,
 
 /* localdecomp:start func_00804510 */
 /* add (dpadd) */
-FLO_type func_00804510 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpadd_i5bootn (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -432,7 +432,7 @@ FLO_type func_00804510 (FLO_type arg_a, FLO_type arg_b)
 
 /* localdecomp:start func_00804568 */
 /* sub (dpsub) */
-FLO_type func_00804568 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpsub_i5bootn (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -622,7 +622,7 @@ _fpmul_parts ( fp_number_type *  a,
 }
 
 /* multiply (dpmul) */
-FLO_type func_008045D0 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpmul_i5bootn (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -729,7 +729,7 @@ _fpdiv_parts (fp_number_type * a,
 }
 
 /* divide (dpdiv) */
-FLO_type func_00804878 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpdiv_i5bootn (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -833,7 +833,7 @@ int i5bootn_fpcmp_parts (fp_number_type * a, fp_number_type * b)
 
 /* localdecomp:start func_00804AF8 */
 /* compare (dpcmp) */
-CMPtype func_00804AF8 (FLO_type arg_a, FLO_type arg_b)
+CMPtype dpcmp_i5bootn (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -847,7 +847,7 @@ CMPtype func_00804AF8 (FLO_type arg_a, FLO_type arg_b)
 
 /* localdecomp:start func_00804B48 */
 /* si_to_float (litodp) */
-FLO_type func_00804B48 (SItype arg_a)
+FLO_type litodp_i5bootn (SItype arg_a)
 {
   fp_number_type in;
 
@@ -938,7 +938,7 @@ DFtype i5bootn_make_dp (fp_class_type class, unsigned int sign, int exp, UDItype
 extern SFtype __make_fp (fp_class_type, unsigned int, int, USItype);
 
 /* df_to_sf (dptofp) */
-SFtype func_00804CD8 (DFtype arg_a)
+SFtype dptofp_i5bootn (DFtype arg_a)
 {
   fp_number_type in;
   USItype sffrac;

@@ -2,8 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_COLLISION_CUBOID_MOVER_UPDATE_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_COLLISION_CUBOID_MOVER_UPDATE_H
 
-#undef sound_slots_base_003DDDE0
-#define sound_slots_base_003DDDE0 D_001A30B0_003DDDE0
+#undef sound_slots_base
+#define sound_slots_base D_001A30B0_003DDDE0
 #undef hero_003DDDE0
 #define hero_003DDDE0 D_001A4BE0_003DDDE0
 #undef cuboids_003DDDE0

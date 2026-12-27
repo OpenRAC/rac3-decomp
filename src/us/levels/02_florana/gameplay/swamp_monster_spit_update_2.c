@@ -1,43 +1,11 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "structs/sound.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L02_0039B580 */
-typedef struct {
-    s32 f0;
-    s16 f4;
-    s16 f6;
-    float f8;
-    float fC;
-    float v10[4];
-    u8 pad20[0x54];
-    float f74;
-    u8 pad78[0x18];
-    s32 f90;
-    s32 f94;
-    s32 f98;
-    s32 f9C;
-    s32 fA0;
-    s32 fA4;
-} SwingingStructureVars;
-typedef struct {
-    u8 pad0[0x18];
-    float f18;
-    u8 pad1C[4];
-    u8 f20;
-    u8 pad21[0x47];
-    SwingingStructureVars *p68;
-    u8 pad6C[0x44];
-    u8 fB0;
-    u8 padB1[0x43];
-    float fF4;
-} SwingingStructure;
-typedef struct {
-    u8 pad0[0xD0];
-    u8 fD0;
-    u8 padD1[0xB];
-    SwingingStructure *fDC;
-} E_39B580;
 extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 extern s32 D_001D545C_sda_0039B580;
@@ -52,127 +20,127 @@ extern void swinging_structure_init_us(SwingingStructure *);
 extern s32 point_in_shape_group(void *, s32);
 extern void camera_flythrough_start(s32);
 extern s32 moby_group_count(s32, s32, s32);
-extern s32 func_003883C8(void *);
-extern float func_003BE6A8(float, float, float);
+extern s32 timer_tick_short_us(void *);
+extern float cosine_ease_us(float, float, float);
 extern s32 sound_slot_active_for_moby(void *, s32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_0039FB08(s32);
-extern s32 func_0037E0F0(void *, s32, s32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void sound_stop_us(s32);
+extern s32 point_in_cuboid_us(void *, s32, s32);
 
 /* Steps a door-like moby's state machine: opens or closes it when the level flag or group condition
  * changes, animates its rotation and height with cosine_ease, plays its sound, and returns to rest
  * (states 5 and 6). */
 void swinging_structure_update_us(SwingingStructure *self) {
-    SwingingStructureVars *p = self->p68;
+    SwingingStructureVars *p = self->pvars;
     float one, t, a;
-    E_39B580 *e;
+    struct SoundSlot *e;
     s32 i;
     swinging_structure_init_us(self);
-    switch (self->f20) {
+    switch (self->state) {
     case 1:
-        if (p->f0 == -1) break;
-        if (point_in_shape_group(hero_position_us, p->f0) == 0) break;
-        if (p->fA4 != 0 && (progress_flags_us[D_001D545C_sda_0039B580][self->fB0] & 0x80)) break;
-        if (p->fA0 != -1) camera_flythrough_start(p->fA0);
-        self->f20 = 3;
-        p->f74 = 0;
-        p->f4 = 120;
+        if (p->zone == -1) break;
+        if (point_in_shape_group(hero_position_us, p->zone) == 0) break;
+        if (p->unk_A4 != 0 && (progress_flags_us[D_001D545C_sda_0039B580][self->unk_B0] & 0x80)) break;
+        if (p->record_index != -1) camera_flythrough_start(p->record_index);
+        self->state = 3;
+        p->damping = 0;
+        p->unk_04 = 120;
         one = 1.0f;
-        t = p->f74;
-        joint_layer_drive(self, p->v10, 0, one, t);
+        t = p->damping;
+        joint_layer_drive(self, p->layer, 0, one, t);
         break;
     case 2:
-        if (p->f0 != -1 && point_in_shape_group(hero_position_us, p->f0) != 0) {
-            self->f20 = 4;
-            p->f74 = 0;
-            p->f4 = 120;
+        if (p->zone != -1 && point_in_shape_group(hero_position_us, p->zone) != 0) {
+            self->state = 4;
+            p->damping = 0;
+            p->unk_04 = 120;
             one = 1.0f;
-            t = p->f74;
-            joint_layer_drive(self, p->v10, 0, one, t);
+            t = p->damping;
+            joint_layer_drive(self, p->layer, 0, one, t);
         }
-        if (p->f98 != 0xFF && moby_groups_l02_us[p->f98] != 0) {
-            if (moby_group_count(p->f98, -1, 0) == 0) {
-                self->f20 = 4;
-                p->f74 = 0;
-                p->f4 = 120;
+        if (p->unk_98 != 0xFF && moby_groups_l02_us[p->unk_98] != 0) {
+            if (moby_group_count(p->unk_98, -1, 0) == 0) {
+                self->state = 4;
+                p->damping = 0;
+                p->unk_04 = 120;
                 one = 1.0f;
-                t = p->f74;
-                joint_layer_drive(self, p->v10, 0, one, t);
+                t = p->damping;
+                joint_layer_drive(self, p->layer, 0, one, t);
             } else {
-                if (progress_flags_us[D_001D545C_sda_0039B580][self->fB0] & 0x80) {
-                    self->f20 = 4;
-                    p->f74 = 0;
-                    p->f4 = 120;
+                if (progress_flags_us[D_001D545C_sda_0039B580][self->unk_B0] & 0x80) {
+                    self->state = 4;
+                    p->damping = 0;
+                    p->unk_04 = 120;
                     one = 1.0f;
-                    t = p->f74;
-                    joint_layer_drive(self, p->v10, 0, one, t);
+                    t = p->damping;
+                    joint_layer_drive(self, p->layer, 0, one, t);
                 }
                 break;
             }
         }
-        if (progress_flags_us[level_current_us][self->fB0] & 0x80) {
-            self->f20 = 4;
-            p->f74 = 0;
-            p->f4 = 120;
+        if (progress_flags_us[level_current_us][self->unk_B0] & 0x80) {
+            self->state = 4;
+            p->damping = 0;
+            p->unk_04 = 120;
             one = 1.0f;
-            t = p->f74;
-            joint_layer_drive(self, p->v10, 0, one, t);
+            t = p->damping;
+            joint_layer_drive(self, p->layer, 0, one, t);
         }
         break;
     case 3:
-        if (func_003883C8(&p->f4)) {
-            self->f20 = 6;
+        if (timer_tick_short_us(&p->unk_04)) {
+            self->state = 6;
             break;
         }
-        a = (float)p->f4 * p->f8;
-        if (p->f90 != 0) {
-            p->f74 = func_003BE6A8(6.2831855f, 0.0f, a);
-            joint_layer_drive(self, p->v10, 0, 1.0f, 0.0f);
-            self->fF4 = func_003BE6A8(-1.5707964f, 0.0f, a);
-            self->f18 = func_003BE6A8(p->fC + 10.0f, p->fC, a);
+        a = (float)p->unk_04 * p->unk_08;
+        if (p->unk_90 != 0) {
+            p->damping = cosine_ease_us(6.2831855f, 0.0f, a);
+            joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
+            self->unk_F4 = cosine_ease_us(-1.5707964f, 0.0f, a);
+            self->unk_18 = cosine_ease_us(p->unk_0C + 10.0f, p->unk_0C, a);
         } else {
-            self->fF4 = func_003BE6A8(1.5707964f, 0.0f, a);
+            self->unk_F4 = cosine_ease_us(1.5707964f, 0.0f, a);
         }
         goto tail;
     case 4:
-        if (func_003883C8(&p->f4)) {
-            self->f20 = 5;
+        if (timer_tick_short_us(&p->unk_04)) {
+            self->state = 5;
             break;
         }
-        a = (float)p->f4 * p->f8;
-        if (p->f90 != 0) {
-            p->f74 = func_003BE6A8(0.0f, 6.2831855f, a);
-            joint_layer_drive(self, p->v10, 0, 1.0f, 0.0f);
-            self->fF4 = func_003BE6A8(0.0f, -1.5707964f, a);
-            self->f18 = func_003BE6A8(p->fC, p->fC + 10.0f, a);
+        a = (float)p->unk_04 * p->unk_08;
+        if (p->unk_90 != 0) {
+            p->damping = cosine_ease_us(0.0f, 6.2831855f, a);
+            joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
+            self->unk_F4 = cosine_ease_us(0.0f, -1.5707964f, a);
+            self->unk_18 = cosine_ease_us(p->unk_0C, p->unk_0C + 10.0f, a);
         } else {
-            self->fF4 = func_003BE6A8(0.0f, 1.5707964f, a);
+            self->unk_F4 = cosine_ease_us(0.0f, 1.5707964f, a);
         }
     tail:
-        if (sound_slot_active_for_moby(self, p->f94) == 0) {
-            p->f94 = func_0039FE80(0, 4, self);
+        if (sound_slot_active_for_moby(self, p->unk_94) == 0) {
+            p->unk_94 = moby_play_sound_us(0, 4, self);
         }
         break;
     case 5:
     case 6:
-        p->f74 = 0;
+        p->damping = 0;
         one = 1.0f;
-        t = p->f74;
-        joint_layer_drive(self, p->v10, 0, one, t);
-        i = p->f94;
+        t = p->damping;
+        joint_layer_drive(self, p->layer, 0, one, t);
+        i = p->unk_94;
         if (i != -1) {
-            e = (E_39B580 *)&sound_slots_base_us[i << 7];
-            if (e->fDC == self && e->fD0 != 0) func_0039FB08(i);
+            e = (struct SoundSlot *)&sound_slots_base_us[i << 7];
+            if (e->owner == self && e->state != 0) sound_stop_us(i);
         }
-        p->f94 = -1;
-        if (self->f20 == 6) {
-            if (func_0037E0F0(hero_position_us, p->f9C, 0) != 0) {
-                self->f20 = 4;
-                p->f74 = 0;
-                p->f4 = 120;
+        p->unk_94 = -1;
+        if (self->state == 6) {
+            if (point_in_cuboid_us(hero_position_us, p->cuboid_index, 0) != 0) {
+                self->state = 4;
+                p->damping = 0;
+                p->unk_04 = 120;
                 one = 1.0f;
-                t = p->f74;
-                joint_layer_drive(self, p->v10, 0, one, t);
+                t = p->damping;
+                joint_layer_drive(self, p->layer, 0, one, t);
             }
         }
         break;

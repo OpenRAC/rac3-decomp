@@ -13,7 +13,7 @@ extern void mp_memset(void *, s32, s32);
 extern void CRYPTO_free(void *);
 
 /* clear and free a buffer holder (memset then Free) */
-/* buf_mem_free: Wipe the entire allocated area of buffer and free both allocations if present. */
+/* Wipe the entire allocated area of buffer and free both allocations if present. */
 void buf_mem_free(BufMem *buffer) {
     if (buffer != 0) {
         if (buffer->data != 0) {
@@ -31,8 +31,7 @@ extern void *crypto_realloc(void *, s32, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 /* grow a buffer holder to n bytes (zeroing the new bytes when they fit); 0 on failure */
-/* buf_mem_grow: Resize buffer to length bytes. Return length on success or zero on allocation
- * failure. */
+/* Resize buffer to length bytes. Return length on success or zero on allocation failure. */
 s32 buf_mem_grow(BufMem *buffer, s32 length) {
     void *storage;
     if (buffer->length < length) {
@@ -78,8 +77,7 @@ typedef struct {
 
 extern Asn1Integer *x509_get_serial_number(void *);
 
-/* ssl_get_serial_number: Expose the certificate serial number in out as a borrowed ASN.1 value.
- * Return 1 if available. */
+/* Expose the certificate serial number in out as a borrowed ASN.1 value. Return 1 if available. */
 s32 ssl_get_serial_number(void *certificate, CertAsn1Value *out) {
     Asn1Integer *serial;
     s32 ok = 0;
@@ -98,8 +96,10 @@ s32 ssl_get_serial_number(void *certificate, CertAsn1Value *out) {
 /* localdecomp:start func_L39_004DB300 */
 typedef s32 (*F_004DB300)(void *, s32, s32);
 
-/* ssl_call_verify_callback: Call verify with context and the two callback arguments in reverse
- * order. Return its result or zero if absent. */
+/*
+ * Call verify with context and the two callback arguments in reverse order. Return its result or
+ * zero if absent.
+ */
 s32 ssl_call_verify_callback(void *context, s32 *args, F_004DB300 verify) {
     s32 result = 0;
     if (verify != 0) {
@@ -125,22 +125,23 @@ typedef s32 (*F_004DB330)(X509StoreCtx *, s32);
 
 extern void X509_STORE_CTX_init(X509StoreCtx *, s32, s32, X509Stack *);
 extern s32 ssl_get_verify_depth(void *);
-extern void func_L39_004F1F28(X509StoreCtx *, s32);
+extern void x509_store_ctx_set_depth(X509StoreCtx *, s32);
 extern s32 ssl_get_ex_data_x509_store_ctx_idx(void);
 extern void X509_STORE_CTX_set_ex_data(X509StoreCtx *, s32, void *);
 extern s32 X509_verify_cert(X509StoreCtx *, s32);
 extern void X509_STORE_CTX_cleanup(X509StoreCtx *);
 
-/* ssl_verify_chain_with_store: Check the leaf and chain against store at the SSL depth limit.
- * Pass user_data to the selected verifier and return its result. Optionally report the store
- * error. */
+/*
+ * Check the leaf and chain against store at the SSL depth limit. Pass user_data to the selected
+ * verifier and return its result. Optionally report the store error.
+ */
 s32 ssl_verify_chain_with_store(void *ssl, X509Stack *chain, s32 store, F_004DB330 verify, s32 user_data, s64 *error) {
     X509StoreCtx ctx;
     s32 result;
 
     X509_STORE_CTX_init(&ctx, store, *chain->items, chain);
     if (ssl_get_verify_depth(ssl) >= 0) {
-        func_L39_004F1F28(&ctx, ssl_get_verify_depth(ssl));
+        x509_store_ctx_set_depth(&ctx, ssl_get_verify_depth(ssl));
     }
     X509_STORE_CTX_set_ex_data(&ctx, ssl_get_ex_data_x509_store_ctx_idx(), ssl);
     if (verify != 0) {
@@ -157,25 +158,13 @@ s32 ssl_verify_chain_with_store(void *ssl, X509Stack *chain, s32 store, F_004DB3
 /* localdecomp:end func_L39_004DB330 */
 
 /* localdecomp:start func_L39_004DB408 */
-typedef struct {
-    u32 length;
-    s32 type;
-    s32 data;
-} Asn1Time;
 
-typedef struct {
-    s32 type;
-    s32 reserved;
-    u64 length;
-    s32 data;
-} CertificateValue_004DB408;
 
-extern Asn1Time *x509_get_not_after(void *);
+extern Asn1Integer *x509_get_not_after(void *);
 
-/* ssl_get_not_after: Expose the certificate expiry time in out as a borrowed ASN.1 value. Return
- * 1 if available. */
-s32 ssl_get_not_after(void *certificate, CertificateValue_004DB408 *out) {
-    Asn1Time *expiry;
+/* Expose the certificate expiry time in out as a borrowed ASN.1 value. Return 1 if available. */
+s32 ssl_get_not_after(void *certificate, CertAsn1Value *out) {
+    Asn1Integer *expiry;
     s32 ok = 0;
 
     expiry = x509_get_not_after(certificate);
@@ -190,25 +179,13 @@ s32 ssl_get_not_after(void *certificate, CertificateValue_004DB408 *out) {
 /* localdecomp:end func_L39_004DB408 */
 
 /* localdecomp:start func_L39_004DB470 */
-typedef struct {
-    u32 length;
-    s32 type;
-    s32 data;
-} Asn1Time_004DB470;
 
-typedef struct {
-    s32 type;
-    s32 reserved;
-    u64 length;
-    s32 data;
-} CertificateValue_004DB470;
 
-extern Asn1Time_004DB470 *x509_get_not_before(void *);
+extern Asn1Integer *x509_get_not_before(void *);
 
-/* ssl_get_not_before: Expose the certificate validity start in out as a borrowed ASN.1 value.
- * Return 1 if available. */
-s32 ssl_get_not_before(void *certificate, CertificateValue_004DB470 *out) {
-    Asn1Time_004DB470 *start;
+/* Expose the certificate validity start in out as a borrowed ASN.1 value. Return 1 if available. */
+s32 ssl_get_not_before(void *certificate, CertAsn1Value *out) {
+    Asn1Integer *start;
     s32 ok = 0;
 
     start = x509_get_not_before(certificate);
@@ -238,13 +215,14 @@ typedef struct {
     s32 reserved;
     s64 length;
     s32 data;
-} CertificateValue_004DB4D8;
+} CertificateValue;
 
 extern s32 i2d_X509_NAME(void *, void *);
 
-/* ssl_get_encoded_name: Refresh the encoded X.509 name and point out at its bytes with tag 0x2D.
- * Return 1 if available. */
-s32 ssl_get_encoded_name(X509Name *name, CertificateValue_004DB4D8 *out) {
+/*
+ * Refresh the encoded X.509 name and point out at its bytes with tag 0x2D. Return 1 if available.
+ */
+s32 ssl_get_encoded_name(X509Name *name, CertificateValue *out) {
     s32 ok = 0;
 
     if (i2d_X509_NAME(name, 0) > 0 && out != 0 && name->encoding != 0) {
@@ -266,28 +244,19 @@ typedef struct {
     s32 data;
 } Asn1Object;
 
-typedef struct {
-    u32 length;
-    s32 type;
-    s32 data;
-} Asn1String;
 
 typedef struct {
     s32 set_index;
     Asn1Object *object;
-    Asn1String *value;
+    Asn1Integer *value;
 } X509NameEntry;
 
-typedef struct {
-    s32 type;
-    s32 reserved;
-    s64 length;
-    s32 data;
-} CertificateValue_004DB558;
 
-/* ssl_get_name_entry_parts: Return 1 if either output was requested. Expose the object
- * identifier as ASN.1 tag 6 and the value with its original string type. */
-s32 ssl_get_name_entry_parts(X509NameEntry *entry, CertificateValue_004DB558 *oid, CertificateValue_004DB558 *value) {
+/*
+ * Return 1 if either output was requested. Expose the object identifier as ASN.1 tag 6 and the
+ * value with its original string type.
+ */
+s32 ssl_get_name_entry_parts(X509NameEntry *entry, CertificateValue *oid, CertificateValue *value) {
     s32 ok = 0;
     if (oid != 0) {
         oid->type = 6;
@@ -314,7 +283,7 @@ typedef struct {
     s32 verify_callback;
 } X509Store;
 
-/* x509_store_set_verify_callback: Install callback in store and return 1. */
+/* Install callback in store and return 1. */
 s32 x509_store_set_verify_callback(X509Store *store, s32 callback) {
     store->verify_callback = callback;
     return 1;
@@ -328,8 +297,10 @@ extern void ssl_dispatch_key_free(void *);
 extern void ssl_dispatch_key_retain(void *);
 extern void X509_PUBKEY_free(void *);
 
-/* d2i_pubkey: Decode up to length bytes at cursor and return the public key or null. Replace the
- * optional out reference on success. */
+/*
+ * Decode up to length bytes at cursor and return the public key or null. Replace the optional out
+ * reference on success.
+ */
 void *d2i_pubkey(void *unused, void **out, u8 **cursor, s32 length) {
     void *encoded;
     void *key;

@@ -2,15 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_00351D10 */
 #include "vu0.h"
-/* log:
- * - straight transcription, j-form vu0.h helpers, ps2as + .extern hints: 94 diff (if/else with two calls)
- * - k loaded before the if, one call after it: 98-202 diff (sched / default+override)
- * - the call and the vadd that follows written out in both arms: gcc cross-jumps [call, vadd]: MATCH
- *   (needs --flags=-mvu0-use-vf0-vf2 --as ps2as)
- */
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern void vec_jitter(void *, f32);
@@ -47,7 +42,7 @@ __asm__(".extern D_L30_001DDA14, 1");
 
 /* Emits the puffs and sparks at the flamethrower's nozzle from a spawn position and a flame
    velocity, offset to a random side. */
-void vidcomic_flamethrower_nozzle_effects(void *moby, void *position, void *velocity) {
+void vidcomic_flamethrower_nozzle_effects(struct Moby *moby, void *position, void *velocity) {
     vu0_v4 c;
     vu0_v4 a;
     vu0_v4 b;

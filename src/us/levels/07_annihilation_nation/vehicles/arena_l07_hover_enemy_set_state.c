@@ -1,15 +1,15 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L07_003BCB10 (src/levels/07_annihilation_nation/L07_003BB360.c) */
 /* localdecomp:start func_L07_003BB200 */
-extern void func_003BE4F0(u8 *, s32, s32, s32);
+extern void moby_anim_blend_us(u8 *, s32, s32, s32);
 extern void moby_set_state(u8 *, s32, s32);
 
 /* Switches a moby to the given state: first blends to anim 0 (states 1-10), anim 1 (state 11) or
  * anim 3 (states 12-14) when not already playing it, then calls moby_set_state. */
-void arena_l07_hover_enemy_set_state(u8 *obj, s32 state) {
+void arena_l07_hover_enemy_set_state_us(u8 *obj, s32 state) {
     switch (state) {
     case 1:
     case 2:
@@ -22,23 +22,23 @@ void arena_l07_hover_enemy_set_state(u8 *obj, s32 state) {
     case 9:
     case 10:
         if (obj[0x43] != 0) {
-            func_003BE4F0(obj, 0, 0, 8);
+            moby_anim_blend_us(obj, 0, 0, 8);
         }
         break;
     case 11:
         if (obj[0x43] != 1) {
-            func_003BE4F0(obj, 1, 0, 8);
+            moby_anim_blend_us(obj, 1, 0, 8);
         }
         break;
     case 12:
         if (obj[0x43] != 3) {
-            func_003BE4F0(obj, 3, 0, 8);
+            moby_anim_blend_us(obj, 3, 0, 8);
         }
         break;
     case 13:
     case 14:
         if (obj[0x43] != 3) {
-            func_003BE4F0(obj, 3, 0, 8);
+            moby_anim_blend_us(obj, 3, 0, 8);
         }
         break;
     }

@@ -2,42 +2,20 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_MOVIE_INIT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_MOVIE_INIT_H
 
-#undef hero_pad
-#define hero_pad D_001D52FC_003AFE10
-#undef hud_gui_003AF850
-#define hud_gui_003AF850 D_001D5C78_003AF850
-#undef hud_gui_003AFA18
-#define hud_gui_003AFA18 D_001D5C78_003AFA18
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef movie_vo_buf_003AFC48
-#define movie_vo_buf_003AFC48 D_001DA088_003AFC48
 #undef movie_vo_buf_003B0188
 #define movie_vo_buf_003B0188 D_001DA088_003B0188
-#undef movie_read_buffer_003AFC48
-#define movie_read_buffer_003AFC48 D_001DA09C_003AFC48
 #undef movie_read_buffer_003B0188
 #define movie_read_buffer_003B0188 D_001DA09C_003B0188
-#undef movie_stream_file_003AFC48
-#define movie_stream_file_003AFC48 D_001DA0B0_003AFC48
 #undef movie_stream_file_003B0188
 #define movie_stream_file_003B0188 D_001DA0B0_003B0188
-#undef movie_video_dec_003AFC48
-#define movie_video_dec_003AFC48 D_001DA0B4_003AFC48
 #undef movie_video_dec_003B0188
 #define movie_video_dec_003B0188 D_001DA0B4_003B0188
-#undef movie_audio_dec_003AFC48
-#define movie_audio_dec_003AFC48 D_001DA0B8_003AFC48
 #undef movie_audio_dec_003B0188
 #define movie_audio_dec_003B0188 D_001DA0B8_003B0188
 #undef movie_audio_dec_003B0360
 #define movie_audio_dec_003B0360 D_001DA0B8_003B0360
 #undef movie_decode_thread_id_003B0188
 #define movie_decode_thread_id_003B0188 D_001DA0C8_003B0188
-#undef movie_vblank_count
-#define movie_vblank_count D_1DA0CC
-#undef movie_audio_is_ready
-#define movie_audio_is_ready func_003B0160_003AFE10
 #undef audio_decoder_init
 #define audio_decoder_init func_003B0428_003B0188
 #undef movie_video_callback
@@ -66,5 +44,7 @@
 #define start_thread_clean_context func_11FD40
 #undef sceGsSyncVCallback
 #define sceGsSyncVCallback func_12D4D8
+#undef sce_mpeg_init
+#define sce_mpeg_init func_135B50
 
 #endif

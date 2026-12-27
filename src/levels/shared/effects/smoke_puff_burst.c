@@ -4,6 +4,8 @@
 #include "names/levels/level_01.h"
 #include "names/levels/level_41.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L41_0041B350 */
 __asm__(".extern D_00241120, 16");
@@ -20,11 +22,13 @@ extern f32 rand_range_mp(f32, f32);
 extern s32 rand_below_mp(s32);
 extern s32 rand_int_mp(s32, s32);
 
-/* smoke_puff_burst: spawns count sprite particles (smoke or dust) at a moby, each with a random
-   velocity, size and life, and a color that depends on the current map. With 3 or more local
-   players it spawns a third as many. size_gain is the growth of the sprite, size_min/max its
-   size range, speed_min/max the speed range and rise_min/max the upward speed range. */
-void smoke_puff_burst(void *moby, s32 count, f32 size_gain, f32 size_min, f32 size_max, f32 speed_min, f32 speed_max, f32 rise_min, f32 rise_max) {
+/*
+ * Spawns count sprite particles (smoke or dust) at a moby, each with a random velocity, size and
+ * life, and a color that depends on the current map. With 3 or more local players it spawns a
+ * third as many. size_gain is the growth of the sprite, size_min/max its size range, speed_min/max
+ * the speed range and rise_min/max the upward speed range.
+ */
+void smoke_puff_burst(struct Moby *moby, s32 count, f32 size_gain, f32 size_min, f32 size_max, f32 speed_min, f32 speed_max, f32 rise_min, f32 rise_max) {
     f32 velocity[4];
     s32 i;
     u8 *particle;
@@ -69,18 +73,22 @@ void smoke_puff_burst(void *moby, s32 count, f32 size_gain, f32 size_min, f32 si
 /* localdecomp:end func_L41_0041B350 */
 
 /* localdecomp:start func_L41_0041B578 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) GeV4;
-typedef struct { u8 pad0[0x2C]; f32 f2C; } GePart;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x2C];
+    /* 0x2C */ f32 unk_2C;
+} GePart;
 __asm__(".extern D_L41_0024824C, 4");
 extern f32 D_L41_0024824C;
 extern f32 rand_angle_mp(void);
-extern void dir_from_angles(GeV4 *, f32, f32, f32);
-extern GePart *debris_spawn(void *, GeV4 *, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-/* debris_chunk_spawn: spawns one debris chunk (debris_spawn) at a moby, thrown in a random
-   upward direction, with a life of 100 to 125 and a random size factor between lo and hi. scale
-   multiplies its speed. Does nothing with 3 or more local players. */
-void debris_chunk_spawn(void *moby, f32 scale, f32 lo, f32 hi) {
-    GeV4 velocity;
+extern void dir_from_angles(vu0_v4 *, f32, f32, f32);
+extern GePart *debris_spawn(void *, vu0_v4 *, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
+/*
+ * Spawns one debris chunk (debris_spawn) at a moby, thrown in a random upward direction, with a
+ * life of 100 to 125 and a random size factor between lo and hi. scale multiplies its speed. Does
+ * nothing with 3 or more local players.
+ */
+void debris_chunk_spawn(struct Moby *moby, f32 scale, f32 lo, f32 hi) {
+    vu0_v4 velocity;
     GePart *chunk;
     s32 flag;
     f32 speed;
@@ -98,18 +106,15 @@ void debris_chunk_spawn(void *moby, f32 scale, f32 lo, f32 hi) {
     }
     chunk = debris_spawn(moby, &velocity, rand_int_mp(100, 125), 3, flag, 0x80808080, 0, 1, 0x32, 0x78, 1.0f, 14.6f);
     if (chunk != 0) {
-        chunk->f2C *= rand_range_mp(lo, hi);
+        chunk->unk_2C *= rand_range_mp(lo, hi);
     }
 }
 /* localdecomp:end func_L41_0041B578 */
 
 /* localdecomp:start func_L41_0041B6F0 */
-typedef int u128_41B6F0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_41B6F0;
 
-extern f32 rand_range_mp(f32, f32);
 extern void vec_set_length(void *, void *, f32);
-extern void func_L39_005C5FC8(void *, void *, s32, s32, s32, s32, s32, s32);
+extern void particle_spawn_smoke_puff_mp(void *, void *, s32, s32, s32, s32, s32, s32);
 
 extern s32 spark_burst_count;
 __asm__(".extern D_L01_001DC020, 4");
@@ -130,14 +135,14 @@ __asm__(".extern D_L01_001DC018, 4");
 extern s32 D_L01_001DC01C;
 __asm__(".extern D_L01_001DC01C, 4");
 
-extern s32 *local_player_count_ptr;
-extern s32 mp_map_id;
-/* spark_burst_emit: emits sparks from a moby, as many as the tuning count `spark_burst_count` (a
-   fifth with 3 or more players), each in a random direction and in the map's color pair. Maps
-   0x2D and 0x37 use a paler pair and skip every other spark. */
-void spark_burst_emit(void *moby) {
-    V4_41B6F0 dir;
-    V4_41B6F0 raw;
+/*
+ * Emits sparks from a moby, as many as the tuning count `spark_burst_count` (a fifth with 3 or
+ * more players), each in a random direction and in the map's color pair. Maps 0x2D and 0x37 use a
+ * paler pair and skip every other spark.
+ */
+void spark_burst_emit(struct Moby *moby) {
+    vu0_v4 dir;
+    vu0_v4 raw;
     s32 i;
     s32 n;
     s32 flag;
@@ -159,13 +164,13 @@ void spark_burst_emit(void *moby) {
     }
     for (i = 0; i < n; i++) {
         if (flag == 0 || (i & 1) != 0) {
-            *(u128_41B6F0 *)&raw = 0;
+            *(vu0_q *)&raw = 0;
             raw.x = rand_range_mp(lock_target_max_distance, hero_anim_jump_key_rate);
             raw.y = rand_range_mp(lock_target_max_distance, hero_anim_jump_key_rate);
             raw.z = rand_range_mp(spark_burst_z_min, spark_burst_z_max);
-            *(u128_41B6F0 *)&dir = *(u128_41B6F0 *)&raw;
+            dir = raw;
             vec_set_length(&dir, &dir, spark_burst_speed * 0.020000001f);
-            func_L39_005C5FC8(moby, &dir, colour_a, colour_b, spark_burst_life, D_L01_001DC018, D_L01_001DC01C, 0);
+            particle_spawn_smoke_puff_mp(moby, &dir, colour_a, colour_b, spark_burst_life, D_L01_001DC018, D_L01_001DC01C, 0);
         }
     }
 }

@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/display_register_update.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00391398 */
@@ -19,10 +14,12 @@ extern s32 gfx_display_magv[];
 extern s32 gfx_display_dw[];
 extern s32 gfx_display_dh[];
 extern s32 gfx_draw_buffers[];
+
+
 /* Rebuilds the GS DISPLAY register value in the current display environment from the position,
    magnification and size globals at `gfx_display_x` to `gfx_display_dh`. */
 void display_register_update(void) {
-    *(unsigned long *)((u8 *)gfx_draw_buffers[0] + 0x18) = (long)gfx_display_x[0] | ((long)gfx_display_y[0] << 12) | ((long)gfx_display_magh[0] << 23) | ((long)gfx_display_magv[0] << 27) | ((long)gfx_display_dw[0] << 32) | ((long)gfx_display_dh[0] << 44);
+    ((GfxDrawBuffersDataView *)gfx_draw_buffers[0])->unk_18 = gfx_display_x[0] | ((long)gfx_display_y[0] << 12) | ((long)gfx_display_magh[0] << 23) | ((long)gfx_display_magv[0] << 27) | ((long)gfx_display_dw[0] << 32) | ((long)gfx_display_dh[0] << 44);
 }
 /* localdecomp:end func_00391398 */
 

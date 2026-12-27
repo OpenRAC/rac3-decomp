@@ -4,8 +4,7 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start voice_write_bits */
-/* voice_write_bits: Pack count low bits of value into writer, continuing at the start when the
- * byte cursor wraps. */
+/* Pack count low bits of value into writer, continuing at the start when the byte cursor wraps. */
 void voice_write_bits(BitWriter *writer, s16 value, s32 count) {
     u16 *byteIndex = writer->position;
     u8 *bitIndex = writer->bit;
@@ -15,7 +14,7 @@ void voice_write_bits(BitWriter *writer, s16 value, s32 count) {
     if (*bitIndex == 0)
         *dst = value;
     else
-        *dst |= (u32)value << *bitIndex;
+        *dst |= value << *bitIndex;
 
     *bitIndex += count;
     if (*bitIndex > 8) {

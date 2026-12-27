@@ -4,8 +4,6 @@
 
 #undef screen_state_003D1598
 #define screen_state_003D1598 D_001CFEC0_003D1598
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef packet_write_ptr_003D13E8
 #define packet_write_ptr_003D13E8 D_001DA050_003D13E8
 #undef packet_write_ptr_003D1598

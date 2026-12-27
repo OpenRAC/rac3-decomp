@@ -1,54 +1,57 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L05_003BD448 (src/levels/shared/L05_003BD448.c). */
+#include "pvars/shared_gameplay.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L05_003BB4D8 */
-typedef int u128_3BD448 __attribute__((mode(TI)));
-typedef struct { s16 h[4]; } ZapStrandTimers;
 
 extern ZapStrandTimers zap_path_rebuild_timers_us[];
 extern ZapStrandTimers zap_path_rebuild_periods_daxx_us[];
 extern s32 zap_lifetime_frames_daxx_us;
 __asm__(".extern D_L05_001DEB20, 4");
-extern struct Moby *func_003BCFB0(s32, s32);
-extern f32 func_0037E2A8(void);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern f32 rand_angle_us(void);
 
+/* Spawns a zap (class 0x1B6F) at *a0 aimed at *a3 for the owner a1, following the owner's joint
+   t0 and using path slot t1. Owners of class 0x1BF6 get a ten times longer lifetime. */
 struct Moby *scoutbot_zap_us(Vec4f *position, struct Moby *owner, void *unused, Vec4f *direction,
                               s32 pattern, s32 slot) {
     struct Moby *moby;
-    u8 *pvars;
+    struct ScoutbotZapVars *pvars;
     s32 i;
     s32 lifetime;
 
-    moby = func_003BCFB0(0x1B6F, 0x80);
+    moby = moby_spawn_us(0x1B6F, 0x80);
     if (moby != 0) {
         pvars = moby->pvar;
-        *(s32 *)(pvars + 0x60) = slot;
-        ((u8 *)moby)[0x30] = 0xFF;
+        pvars->slot = slot;
+        moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
-        ((u8 *)moby)[0x31] = 1;
+        moby->in_view = 1;
         moby->state = 0;
         moby->parent = owner;
-        *(u128_3BD448 *)(pvars + 0x30) = *(u128_3BD448 *)direction;
-        *(u128_3BD448 *)&moby->position = *(u128_3BD448 *)position;
+        *(vu0_q *)&pvars->unk_30 = *(vu0_q *)direction;
+        *(vu0_q *)&moby->position = *(vu0_q *)position;
         lifetime = zap_lifetime_frames_daxx_us;
-        *(s32 *)(pvars + 0x10) = lifetime;
+        pvars->frames = lifetime;
         if (owner->oclass == 0x1BF6) {
-            *(s32 *)(pvars + 0x10) = lifetime * 10;
+            pvars->frames = lifetime * 10;
         }
-        *(s32 *)(pvars + 0x1C) = pattern;
-        *(f32 *)(pvars + 0x14) = 1.0f / (f32)*(s32 *)(pvars + 0x10);
-        moby->rotation.x = func_0037E2A8();
-        moby->rotation.y = func_0037E2A8();
-        moby->rotation.z = func_0037E2A8();
-        *(f32 *)(pvars + 0x0) = func_0037E2A8();
-        *(f32 *)(pvars + 0x4) = func_0037E2A8();
-        *(f32 *)(pvars + 0x8) = func_0037E2A8();
+        pvars->joint = pattern;
+        pvars->unk_14 = 1.0f / (f32)pvars->frames;
+        moby->rotation.x = rand_angle_us();
+        moby->rotation.y = rand_angle_us();
+        moby->rotation.z = rand_angle_us();
+        pvars->angle = rand_angle_us();
+        pvars->angle2 = rand_angle_us();
+        pvars->angle3 = rand_angle_us();
         for (i = 0; i < 3; i++) {
-            zap_path_rebuild_timers_us[*(s32 *)(pvars + 0x60)].h[i] = -1;
-            zap_path_rebuild_periods_daxx_us[*(s32 *)(pvars + 0x60)].h[i] = 5;
+            zap_path_rebuild_timers_us[pvars->slot].h[i] = -1;
+            zap_path_rebuild_periods_daxx_us[pvars->slot].h[i] = 5;
         }
         moby->state = 0;
     }

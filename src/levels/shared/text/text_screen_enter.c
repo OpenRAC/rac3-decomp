@@ -4,12 +4,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l01_001df950.h"
 #include "names/variants/levels/shared/text/text_screen_enter.h"
+#include "structs/shared_text_records.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
+#include "structs/globals_ui.h"
+#include "structs/text_types.h"
+#include "structs/globals_save.h"
 
-typedef struct {
-    s32 v[10];
-} TextPage;
 
 typedef struct HelpDeathWeight {
     u8 row;
@@ -19,12 +21,12 @@ typedef struct HelpDeathWeight {
 
 typedef struct {
     char pad00[0x22];
-    s16 f22;
+    s16 text_screen_page_index;
     char pad24[0x8];
-    s32 f2C;
+    s32 unk_2C;
     char pad30[0x340];
-    s32 f370;
-    s32 f374;
+    s32 unk_370;
+    s32 unk_374;
 } S_004001E8;
 
 ASM_FUNC("asm/levels", func_L01_003FE908);
@@ -44,7 +46,7 @@ extern void sound_reset(void);
 
 /* from rac2-decomp's func_00278EB0 */
 void text_screen_enter(void) {
-    s32 *screen;
+    struct TextScreenState *screen;
     s32 x, y, old_packet_size;
     packet_wait_flags(1);
     sce_gs_sync_v(0);
@@ -53,22 +55,20 @@ void text_screen_enter(void) {
     x = level_load_context[3];
     old_packet_size = dma_packet_buffer_size_veldin;
     screen = text_screen_state;
-    screen[5] = old_packet_size - 0x60000;
+    screen->unk_14 = old_packet_size - 0x60000;
     dma_packet_buffer_size_veldin = 0x60000;
-    screen[0] = x + 0x60000;
-    screen[1] = y + 0x60000;
-    screen[2] = screen[0] + 0xD0800;
+    screen->unk_00 = x + 0x60000;
+    screen->unk_04 = y + 0x60000;
+    screen->unk_08 = screen->unk_00 + 0xD0800;
     D_L01_001D66A4 = 0x2000;
     packet_buffers_reset();
     sound_reset();
-    screen[6] = vram_alloc_base;
+    screen->unk_18 = vram_alloc_base;
     screen_fade_level = 1.0f;
 }
 /* localdecomp:end func_L01_003FE938 */
 
 /* localdecomp:start func_L01_003FEA00 */
-extern s32 text_screen_state[];
-extern s32 vram_alloc_base;
 extern s32 D_001D4CEC_sda;
 __asm__(".extern D_L01_001D4BB4, 4");
 __asm__(".extern D_001D4CEC_sda, 4");
@@ -80,57 +80,30 @@ void text_screen_leave(void) {
     extern void packet_buffers_reset(void);
     extern void fade_to_black(s32);
     extern s32 screen_is_pending(s32);
-    u8 *screen;
+    struct TextScreenState *screen;
     packet_wait_flags(1);
     packet_buffers_set_size();
     packet_buffers_reset();
-    screen=(u8 *)text_screen_state;
-    vram_alloc_base=*(s32 *)(screen+0x18);
+    screen=(struct TextScreenState *)text_screen_state;
+    vram_alloc_base=screen->unk_18;
     fade_to_black(30);
-    if(screen_is_pending(4) && (D_001D4CEC_sda&1)) *(s16 *)(screen+0x28)=0;
+    if(screen_is_pending(4) && (D_001D4CEC_sda&1)) screen->unk_28=0;
 }
 /* localdecomp:end func_L01_003FEA00 */
 
 /* localdecomp:start func_L01_003FEA68 */
-typedef struct {
-    s32 buffers[7];     /* 0x00 */
-    s16 buffer;         /* 0x1C */
-    s16 frame;          /* 0x1E */
-    s16 tries;          /* 0x20 */
-    s16 row;            /* 0x22 */
-    s16 subrow;         /* 0x24 */
-    s16 ready;          /* 0x26 */
-    s16 state;          /* 0x28 */
-    s32 timer;          /* 0x2C */
-    u8 pad30[0x370 - 0x30];
-    s32 step;           /* 0x370 */
-    s32 base;           /* 0x374 */
-    f32 duration;       /* 0x378 */
-    f32 rate;           /* 0x37C */
-    s32 repeats;        /* 0x380 */
-    f32 speed;          /* 0x384 */
-    s32 limit;          /* 0x388 */
-} TextScreen;
 
-typedef struct { s32 offset, size; } DiscFileEntry;
-typedef struct {
-    u8 pad0[0x694];
-    s32 base;                       /* 0x694 */
-    u8 pad698[0xC50 - 0x698];
-    DiscFileEntry intro[6];      /* 0xC50 */
-    DiscFileEntry frames[13];    /* 0xC80 */
-} DiscToc;
 
-extern DiscToc disc_toc;
+extern struct DiscToc disc_toc;
 extern u8 movie_language[];
 extern s16 disc_read_state[];
 extern u32 D_00142BBC __attribute__((section(".data")));
 extern s32 save_screen_flags;
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 screen_width;
 extern u8 D_L01_001D60C4;
 __asm__(".extern D_L01_001D60C4, 1");
-extern TextPage text_screen_pages[];
+extern struct TextScreenPages text_screen_pages[];
 extern u8 popup_queue[];
 
 extern s32 game_mode_push(s32, s32, s32, s32, s32);
@@ -161,7 +134,7 @@ void text_screen_update(void)
         return;
     }
 
-    if (((TextScreen *)text_screen_state)->state >= 1 && ((TextScreen *)text_screen_state)->state <= 4 && (*(unsigned long *)(hero_pad + 0x1A0) & 0xF000000000UL)) {
+    if (((TextScreen *)text_screen_state)->state >= 1 && ((TextScreen *)text_screen_state)->state <= 4 && (*(unsigned long *)&hero_pad->held & 0xF000000000UL)) {
         ((TextScreen *)text_screen_state)->state = 5;
     }
     switch (((TextScreen *)text_screen_state)->state) {
@@ -188,7 +161,7 @@ void text_screen_update(void)
         text_screen_set_page(0x20D5, 0x20D6, 0x20E5, 15, 40, 80, 0, 5, 56, 5, page_count++);
         text_screen_set_page(0x20D5, 0x20E6, 0x20E7, 16, 40, 80, 0, 2, 150, 9, page_count++);
         text_screen_set_page(0, 0x20E9, 0x20E9, 17, 0, 80, 0, 1, 200, 6, page_count++);
-        text_screen_pages[32].v[0] = page_count;
+        text_screen_pages[32].unk_00 = page_count;
         ((TextScreen *)text_screen_state)->frame = 0;
         ((TextScreen *)text_screen_state)->buffer = 0;
         ((TextScreen *)text_screen_state)->ready = 0;
@@ -206,7 +179,7 @@ void text_screen_update(void)
         ((TextScreen *)text_screen_state)->speed = 0.03f;
         ((TextScreen *)text_screen_state)->limit = 18;
         lang = movie_language[0];
-        disc_read_start(((TextScreen *)text_screen_state)->buffers[2], disc_toc.intro[lang].offset + disc_toc.base,
+        disc_read_start(((TextScreen *)text_screen_state)->buffers[2], disc_toc.intro[lang].offset + disc_toc.base_694,
                       disc_toc.intro[lang].size);
         ((TextScreen *)text_screen_state)->state = 1;
         break;
@@ -217,7 +190,7 @@ void text_screen_update(void)
         ((TextScreen *)text_screen_state)->state = 2;
         break;
     case 2:
-        disc_read_start(((TextScreen *)text_screen_state)->buffers[((TextScreen *)text_screen_state)->buffer], disc_toc.frames[((TextScreen *)text_screen_state)->frame].offset + disc_toc.base,
+        disc_read_start(((TextScreen *)text_screen_state)->buffers[((TextScreen *)text_screen_state)->buffer], disc_toc.frames[((TextScreen *)text_screen_state)->frame].offset + disc_toc.base_694,
                       disc_toc.frames[((TextScreen *)text_screen_state)->frame].size);
         ((TextScreen *)text_screen_state)->state = 3;
         break;
@@ -230,7 +203,7 @@ void text_screen_update(void)
             ((TextScreen *)text_screen_state)->frame++;
             if (((TextScreen *)text_screen_state)->frame >= 13)
                 ((TextScreen *)text_screen_state)->frame -= 13;
-            disc_read_start(((TextScreen *)text_screen_state)->buffers[((TextScreen *)text_screen_state)->buffer], disc_toc.frames[((TextScreen *)text_screen_state)->frame].offset + disc_toc.base,
+            disc_read_start(((TextScreen *)text_screen_state)->buffers[((TextScreen *)text_screen_state)->buffer], disc_toc.frames[((TextScreen *)text_screen_state)->frame].offset + disc_toc.base_694,
                           disc_toc.frames[((TextScreen *)text_screen_state)->frame].size);
             ((TextScreen *)text_screen_state)->state = 4;
         }
@@ -270,20 +243,6 @@ void text_screen_update(void)
 /* localdecomp:end func_L01_003FEA68 */
 
 /* localdecomp:start func_L01_003FF240 */
-typedef struct {
-    s32 buffers[7];     /* 0x00 */
-    u16 buffer;         /* 0x1C: the buffer drawn last */
-    u8 pad1E[0x22 - 0x1E];
-    s16 layout;         /* 0x22: index into `text_screen_pages` */
-    u8 pad24[0x26 - 0x24];
-    s16 active;         /* 0x26 */
-    u8 pad28[0x2C - 0x28];
-    s32 timer;          /* 0x2C */
-    u8 pad30[0x370 - 0x30];
-    s32 delay;          /* 0x370 */
-    s32 fade;           /* 0x374 */
-} TextScreen_003FF240;
-extern TextPage text_screen_pages[];
 extern s32 gs_frame_buffer_address[];
 extern s32 D_L01_001D60C0;
 __asm__(".extern D_L01_001D60C0, 4");
@@ -299,7 +258,7 @@ extern void fill_screen_rgba(s32, s32, s32, s32);
    (style 0) or sliding (styles 1 and 2) by the page timer, then the black fade over it. */
 void text_screen_draw(void)
 {
-    TextScreen_003FF240 *screen = (TextScreen_003FF240 *)text_screen_state;
+    TextScreenDrawTextScreen *screen = (TextScreenDrawTextScreen *)text_screen_state;
     s32 i, fade;
     f32 t;
 
@@ -307,14 +266,14 @@ void text_screen_draw(void)
         begin_dma_section(0);
         packet_upload_texture(screen->buffers[(s16)(screen->buffer ^ 1)] + 16, gs_frame_buffer_address[0], 512, 416);
         text_screen_draw_title();
-        switch (text_screen_pages[screen->layout].v[6]) {
+        switch (text_screen_pages[screen->layout].state) {
         case 0:
-            for (i = 0; i < text_screen_pages[screen->layout].v[7]; i++) {
+            for (i = 0; i < text_screen_pages[screen->layout].unk_1C; i++) {
                 fade = (D_L01_001D60C0 * 5 + 2) / 6;
                 if (screen->timer < fade)
                     t = (f32)screen->timer / (f32)fade;
-                else if (text_screen_pages[screen->layout].v[9] - fade < screen->timer)
-                    t = (f32)(text_screen_pages[screen->layout].v[9] - screen->timer) / (f32)fade;
+                else if (text_screen_pages[screen->layout].unk_24 - fade < screen->timer)
+                    t = (f32)(text_screen_pages[screen->layout].unk_24 - screen->timer) / (f32)fade;
                 else
                     t = 1.0f;
                 text_screen_draw_fading_line(i, t);
@@ -322,12 +281,12 @@ void text_screen_draw(void)
             break;
         case 1:
         case 2: {
-            TextScreen_003FF240 *current;
+            TextScreenDrawTextScreen *current;
             s32 j, n;
-            for (j = 0; j < text_screen_pages[((TextScreen_003FF240 *)text_screen_state)->layout].v[7]; j = n) {
+            for (j = 0; j < text_screen_pages[((TextScreenDrawTextScreen *)text_screen_state)->layout].unk_1C; j = n) {
                 n = j + 1;
-                current = (TextScreen_003FF240 *)text_screen_state;
-                text_screen_draw_sliding_line(j, 1.0f - ((f32)current->timer - (f32)(text_screen_pages[current->layout].v[7] - n) * (f32)current->delay) / (f32)current->fade);
+                current = (TextScreenDrawTextScreen *)text_screen_state;
+                text_screen_draw_sliding_line(j, 1.0f - ((f32)current->timer - (f32)(text_screen_pages[current->layout].unk_1C - n) * (f32)current->delay) / (f32)current->fade);
             }
             break;
         }
@@ -339,7 +298,6 @@ void text_screen_draw(void)
 /* localdecomp:end func_L01_003FF240 */
 
 /* localdecomp:start func_L01_003FF4E8 */
-extern TextPage text_screen_pages[];
 
 /* Fills entry page (0-31) of the text page table: title, first and last line text ids, page
    number, title y, first line y, style, lines on screen, line height, and a duration of hold *
@@ -349,26 +307,28 @@ void text_screen_set_page(s32 title_text, s32 first_text, s32 last_text, s32 num
 {
     if (page >= 32u)
         return;
-    text_screen_pages[page].v[0] = title_text;
-    text_screen_pages[page].v[1] = first_text;
-    text_screen_pages[page].v[2] = last_text;
-    text_screen_pages[page].v[3] = number;
-    text_screen_pages[page].v[4] = title_y;
-    text_screen_pages[page].v[5] = lines_y;
-    text_screen_pages[page].v[6] = style;
-    text_screen_pages[page].v[7] = line_count;
-    text_screen_pages[page].v[8] = line_height;
-    text_screen_pages[page].v[9] = hold * 37 + 200;
+    text_screen_pages[page].unk_00 = title_text;
+    text_screen_pages[page].first_text = first_text;
+    text_screen_pages[page].last_text = last_text;
+    text_screen_pages[page].unk_0C = number;
+    text_screen_pages[page].unk_10 = title_y;
+    text_screen_pages[page].unk_14 = lines_y;
+    text_screen_pages[page].state = style;
+    text_screen_pages[page].unk_1C = line_count;
+    text_screen_pages[page].line_height = line_height;
+    text_screen_pages[page].unk_24 = hold * 37 + 200;
 }
 /* localdecomp:end func_L01_003FF4E8 */
 
 /* localdecomp:start func_L01_003FF570 */
 typedef struct {
-    u8 pad0[0x22]; s16 current; u8 pad24[0x358];
-    f32 duration; s32 copies; f32 spacing;
-} Vars_003FF570;
-extern s32 text_screen_state[];
-extern TextPage text_screen_pages[];
+    /* 0x000 */ u8 pad0[0x22];
+    /* 0x022 */ s16 current;
+    /* 0x024 */ u8 pad24[0x358];
+    /* 0x37C */ f32 duration;
+    /* 0x380 */ s32 copies;
+    /* 0x384 */ f32 spacing;
+} Vars;
 extern u32 text_screen_text_color_003FF570;
 extern f32 D_L01_001D60BC_003FF570;
 __asm__(".extern D_L01_001D60B8_003FF570, 4");
@@ -383,33 +343,33 @@ void text_screen_draw_sliding_line(s32 line, f32 progress) {
     f32 alpha, ratio;
     u32 color;
     if (!text_screen_row_line(line, &page, &first_line)) return;
-    string = text_screen_find_string(text_screen_pages[page].v[1] + first_line);
+    string = text_screen_find_string(text_screen_pages[page].first_text + first_line);
     if (string == 0) return;
-    y = text_screen_pages[((Vars_003FF570 *)text_screen_state)->current].v[5] + line * text_screen_pages[((Vars_003FF570 *)text_screen_state)->current].v[8];
-    if (progress > 1.0f - ((Vars_003FF570 *)text_screen_state)->duration) {
-        alpha = (progress - 1.0f + ((Vars_003FF570 *)text_screen_state)->duration) / ((Vars_003FF570 *)text_screen_state)->duration;
+    y = text_screen_pages[((Vars *)text_screen_state)->current].unk_14 + line * text_screen_pages[((Vars *)text_screen_state)->current].line_height;
+    if (progress > 1.0f - ((Vars *)text_screen_state)->duration) {
+        alpha = (progress - 1.0f + ((Vars *)text_screen_state)->duration) / ((Vars *)text_screen_state)->duration;
         if (alpha > 1.0f) alpha = 1.0f;
         else if (alpha < 0.0f) alpha = 0.0f;
         text_draw_sliding_line_003FF570((u8 *)string, alpha, 3, text_screen_text_color_003FF570, y, 1);
-        for (i = ((Vars_003FF570 *)text_screen_state)->copies; i >= 0; i--) {
-            f32 trail_progress = (progress - 1.0f + ((Vars_003FF570 *)text_screen_state)->duration) / ((Vars_003FF570 *)text_screen_state)->duration + (f32)i * ((Vars_003FF570 *)text_screen_state)->spacing;
+        for (i = ((Vars *)text_screen_state)->copies; i >= 0; i--) {
+            f32 trail_progress = (progress - 1.0f + ((Vars *)text_screen_state)->duration) / ((Vars *)text_screen_state)->duration + (f32)i * ((Vars *)text_screen_state)->spacing;
             s32 grey;
-            ratio = (f32)(((Vars_003FF570 *)text_screen_state)->copies - i) / (f32)((Vars_003FF570 *)text_screen_state)->copies;
+            ratio = (f32)(((Vars *)text_screen_state)->copies - i) / (f32)((Vars *)text_screen_state)->copies;
             grey = (s32)(D_L01_001D60BC_003FF570 * ratio);
             color = ((grey << 16) | 0x80000000) | (grey << 8) | grey;
             if (trail_progress > 1.0f) trail_progress = 1.0f;
             else if (trail_progress < 0.0f) trail_progress = 0.0f;
             text_draw_sliding_line_003FF570((u8 *)string, trail_progress, 3, color, y, 0);
         }
-    } else if (progress < ((Vars_003FF570 *)text_screen_state)->duration) {
-        alpha = progress / ((Vars_003FF570 *)text_screen_state)->duration;
+    } else if (progress < ((Vars *)text_screen_state)->duration) {
+        alpha = progress / ((Vars *)text_screen_state)->duration;
         if (alpha > 1.0f) alpha = 1.0f;
         else if (alpha < 0.0f) alpha = 0.0f;
         text_draw_sliding_line_003FF570((u8 *)string, alpha, 2, text_screen_text_color_003FF570, y, 1);
-        for (i = ((Vars_003FF570 *)text_screen_state)->copies; i >= 0; i--) {
-            f32 trail_progress = progress / ((Vars_003FF570 *)text_screen_state)->duration - (f32)i * ((Vars_003FF570 *)text_screen_state)->spacing;
+        for (i = ((Vars *)text_screen_state)->copies; i >= 0; i--) {
+            f32 trail_progress = progress / ((Vars *)text_screen_state)->duration - (f32)i * ((Vars *)text_screen_state)->spacing;
             s32 grey;
-            ratio = (f32)(((Vars_003FF570 *)text_screen_state)->copies - i) / (f32)((Vars_003FF570 *)text_screen_state)->copies;
+            ratio = (f32)(((Vars *)text_screen_state)->copies - i) / (f32)((Vars *)text_screen_state)->copies;
             grey = (s32)(D_L01_001D60BC_003FF570 * ratio);
             color = ((grey << 16) | 0x80000000) | (grey << 8) | grey;
             if (trail_progress > 1.0f) trail_progress = 1.0f;
@@ -430,11 +390,13 @@ void text_screen_draw_sliding_line(s32 line, f32 progress) {
 /* localdecomp:end func_L01_003FF570 */
 
 /* localdecomp:start func_L01_003FF9F0 */
-extern s32 screen_width;
 extern f32 text_screen_slide_start[];
-typedef struct { u8 pad0[0x22]; s16 index; u8 pad24[0x364]; s32 value; } State_003FF9F0;
-extern s32 text_screen_state[];
-extern TextPage text_screen_pages[];
+typedef struct {
+    /* 0x000 */ u8 pad0[0x22];
+    /* 0x022 */ s16 index;
+    /* 0x024 */ u8 pad24[0x364];
+    /* 0x388 */ s32 value;
+} State;
 /* Draws a text line at height y, or with style 1 the faint bar behind it. Mode 0 centers it, 1
    offsets the center by t pixels, and 2 and 3 slide it in and out as t goes from 0 to 1. */
 void text_draw_sliding_line(u8 *text,s32 mode,s32 color,s32 y,s32 style,f32 t) {
@@ -456,15 +418,15 @@ void text_draw_sliding_line(u8 *text,s32 mode,s32 color,s32 y,s32 style,f32 t) {
     case 3: { f32 u=1.0f-t; center_x=width+screen_width-text_screen_slide_ease(text_screen_slide_start[0],(f32)(screen_width/2)+(f32)width,u); alpha=u; break; }
     }
     if(style==0) {
-        State_003FF9F0 *screen=(State_003FF9F0 *)text_screen_state;
-        s32 line_height=text_screen_pages[((State_003FF9F0 *)text_screen_state)->index].v[8];
+        State *screen=(State *)text_screen_state;
+        s32 line_height=text_screen_pages[((State *)text_screen_state)->index].line_height;
         font_set_window_forward(rect,y,y+line_height,-screen_width,screen_width*2,center_x,y+line_height/2,screen->value,3);
         text_box_draw(rect,color,(s32)text,-1,0x80000000L,1.0f,1.0f);
     } else if(style==1) {
-        s16 index = ((State_003FF9F0 *)text_screen_state)->index;
+        s16 index = ((State *)text_screen_state)->index;
         f32 intensity = alpha * 96.0f;
         s32 center = screen_width;
-        fx_screen_rect_003FF9F0(y + 2, y + text_screen_pages[index].v[8] - 2, -center, center * 2, (s32)intensity << 24);
+        fx_screen_rect_003FF9F0(y + 2, y + text_screen_pages[index].line_height - 2, -center, center * 2, (s32)intensity << 24);
     }
 }
 /* localdecomp:end func_L01_003FF9F0 */
@@ -472,11 +434,10 @@ void text_draw_sliding_line(u8 *text,s32 mode,s32 color,s32 y,s32 style,f32 t) {
 /* localdecomp:start func_L01_003FFC88 */
 typedef struct {
     char pad00[0x22];
-    s16 f22;
+    s16 text_screen_page_index;
     char pad24[0x364];
-    s32 f388;
+    s32 line_height;
 } S_003FFC88;
-extern s32 text_screen_state[];
 extern s32 view_rect;
 extern s32 text_screen_text_color;
 __asm__(".extern D_L01_001D60B8, 4");
@@ -496,18 +457,18 @@ void text_screen_draw_fading_line(s32 row, f32 t) {
     s32 y;
     S_003FFC88 *screen;
     if (text_screen_row_line(row, &page, &first_line)) {
-        text = text_screen_find_string(text_screen_pages[page].v[1] + first_line);
+        text = text_screen_find_string(text_screen_pages[page].first_text + first_line);
         if (text) {
             packet_set_gs_register(0x47, 0x33001);
             screen = (S_003FFC88 *)text_screen_state;
-            y = text_screen_pages[screen->f22].v[5] + row * text_screen_pages[screen->f22].v[8];
-            fx_screen_rect_003FFC88(y + 2, y + text_screen_pages[screen->f22].v[8] - 2,
+            y = text_screen_pages[screen->text_screen_page_index].unk_14 + row * text_screen_pages[screen->text_screen_page_index].line_height;
+            fx_screen_rect_003FFC88(y + 2, y + text_screen_pages[screen->text_screen_page_index].line_height - 2,
                                    0, view_rect, (s32)(t * 96.0f) << 24);
-            font_set_window_forward(rect, y, y + text_screen_pages[screen->f22].v[8], 0, view_rect, view_rect / 2 + 2,
-                          y + text_screen_pages[screen->f22].v[8] / 2 + 1, screen->f388, 3);
+            font_set_window_forward(rect, y, y + text_screen_pages[screen->text_screen_page_index].line_height, 0, view_rect, view_rect / 2 + 2,
+                          y + text_screen_pages[screen->text_screen_page_index].line_height / 2 + 1, screen->line_height, 3);
             text_box_draw(rect, colour_lerp(0, 0x80000000, t), text, -1, 0x80000000L, 1.0f, 1.0f);
-            font_set_window_forward(rect, y, y + text_screen_pages[screen->f22].v[8], 0, view_rect, view_rect / 2,
-                          y + text_screen_pages[screen->f22].v[8] / 2, screen->f388, 3);
+            font_set_window_forward(rect, y, y + text_screen_pages[screen->text_screen_page_index].line_height, 0, view_rect, view_rect / 2,
+                          y + text_screen_pages[screen->text_screen_page_index].line_height / 2, screen->line_height, 3);
             text_box_draw(rect, colour_lerp(text_screen_text_color & 0xFFFFFF, text_screen_text_color, t), text, -1, 0x80000000L, 1.0f, 1.0f);
         }
     }
@@ -515,9 +476,6 @@ void text_screen_draw_fading_line(s32 row, f32 t) {
 /* localdecomp:end func_L01_003FFC88 */
 
 /* localdecomp:start func_L01_003FFED0 */
-extern s32 text_screen_state[];
-extern s32 view_rect;
-extern s32 text_screen_text_color;
 __asm__(".extern D_L01_001D60B8, 4");
 /* Draws the current page's title, with six translucent bands of shrinking height above the first
    line's position. */
@@ -529,21 +487,21 @@ void text_screen_draw_title(void) {
     s32 rect[8];
     s32 text;
     s32 bottom,height,i,divisor;
-    text=text_screen_find_string(text_screen_pages[((S_004001E8 *)text_screen_state)->f22].v[0]);
+    text=text_screen_find_string(text_screen_pages[((S_004001E8 *)text_screen_state)->text_screen_page_index].unk_00);
     if(text) {
         { S_004001E8 *screen=(S_004001E8 *)text_screen_state;
-        font_set_window_forward(rect,0,text_screen_pages[((S_004001E8 *)text_screen_state)->f22].v[5],0,view_rect,view_rect/2,text_screen_pages[((S_004001E8 *)text_screen_state)->f22].v[4],18,1);
+        font_set_window_forward(rect,0,text_screen_pages[((S_004001E8 *)text_screen_state)->text_screen_page_index].unk_14,0,view_rect,view_rect/2,text_screen_pages[((S_004001E8 *)text_screen_state)->text_screen_page_index].unk_10,18,1);
         text_box_draw(rect,text_screen_text_color,text,-1,0x80000000L,1.0f,1.0f);
         }
-        bottom=text_screen_pages[((S_004001E8 *)text_screen_state)->f22].v[5]-2;
-        height=text_screen_pages[((S_004001E8 *)text_screen_state)->f22].v[5]-4;
+        bottom=text_screen_pages[((S_004001E8 *)text_screen_state)->text_screen_page_index].unk_14-2;
+        height=text_screen_pages[((S_004001E8 *)text_screen_state)->text_screen_page_index].unk_14-4;
         divisor=6;
         for(i=5;i>=0;i--) {
             fx_screen_rect(bottom-height,bottom,-view_rect,view_rect*2,0x18000000);
             height=height*5/divisor;
         }
         { S_004001E8 *screen=(S_004001E8 *)text_screen_state;
-        font_set_window_forward(rect,0,text_screen_pages[screen->f22].v[5],0,view_rect,view_rect/2,text_screen_pages[screen->f22].v[4],18,1);
+        font_set_window_forward(rect,0,text_screen_pages[screen->text_screen_page_index].unk_14,0,view_rect,view_rect/2,text_screen_pages[screen->text_screen_page_index].unk_10,18,1);
         text_box_draw(rect,text_screen_text_color,text,-1,0x80000000L,1.0f,1.0f);
         }
     }
@@ -556,7 +514,6 @@ typedef struct {
     s32 key;            
     char pad08[8];
 } TextEntry;
-extern s32 text_screen_state[];
 
 /* from rac2-decomp's func_L00_002E36F8, renamed */
 s32 text_screen_find_string(s32 text_id)
@@ -596,12 +553,12 @@ void text_screen_fix_table(void) {
 /* Writes the current page to page and the text offset of screen row row to line; returns 1 if
    the page is valid and has a line there. */
 s32 text_screen_row_line(s32 row, s32 *page, s32 *line) {
-    u8 *screen = (u8 *)text_screen_state;
+    struct TextScreenState *screen = (struct TextScreenState *)text_screen_state;
 
-    *page = *(s16 *)(screen + 0x22);
-    *line = *(s16 *)(screen + 0x24) + row;
-    if (*page >= 0 && *page < text_screen_pages[32].v[0]) {
-        return !(text_screen_pages[*page].v[2] < text_screen_pages[*page].v[1] + *line);
+    *page = screen->unk_22;
+    *line = screen->unk_24 + row;
+    if (*page >= 0 && *page < text_screen_pages[32].unk_00) {
+        return !(text_screen_pages[*page].last_text < text_screen_pages[*page].first_text + *line);
     }
     return 0;
 }
@@ -611,15 +568,13 @@ s32 text_screen_row_line(s32 row, s32 *page, s32 *line) {
 void timer_tick(void *);
 extern u8 text_screen_timer[];
 
-/* Ticks the text screen's frame timer (+0x2C) with timer_tick, leaving its result for the
-   caller. */
+/* Ticks the text screen's frame timer with timer_tick, leaving its result for the caller. */
 void text_screen_timer_tick(void) {
     timer_tick(text_screen_timer);
 }
 /* localdecomp:end func_L01_004001C8 */
 
 /* localdecomp:start func_L01_004001E8 */
-extern s32 text_screen_state[];
 extern s16 text_screen_mode[];
 extern s32 text_screen_advance(void);
 
@@ -631,12 +586,12 @@ void text_screen_next(void)
     s32 style;
     if (text_screen_advance() != 0) {
         screen = (S_004001E8 *)text_screen_state;
-        style = text_screen_pages[screen->f22].v[6];
+        style = text_screen_pages[screen->text_screen_page_index].state;
         if (style == 0) {
-            screen->f2C = text_screen_pages[screen->f22].v[9];
+            screen->unk_2C = text_screen_pages[screen->text_screen_page_index].unk_24;
         } else if (style >= 0) {
             if (style < 3) {
-                screen->f2C = screen->f374 + screen->f370 * (text_screen_pages[screen->f22].v[7] - 1);
+                screen->unk_2C = screen->unk_374 + screen->unk_370 * (text_screen_pages[screen->text_screen_page_index].unk_1C - 1);
             }
         }
     } else {
@@ -652,21 +607,21 @@ s32 text_screen_advance(void) {
     extern s32 text_screen_row_line(s32 a0, s32 *a1, s32 *a2);
     s32 page, line;
     S_004001E8 *screen = (S_004001E8 *)text_screen_state;
-    if (screen->f22 == -1) {
-        screen->f22 = 0;
+    if (screen->text_screen_page_index == -1) {
+        screen->text_screen_page_index = 0;
         ((s16 *)screen)[18] = 0;
         return 1;
     }
-    if (text_screen_row_line(text_screen_pages[screen->f22].v[7], &page, &line)) {
-        if (text_screen_pages[screen->f22].v[7] != 0) {
-            screen->f22 = page;
+    if (text_screen_row_line(text_screen_pages[screen->text_screen_page_index].unk_1C, &page, &line)) {
+        if (text_screen_pages[screen->text_screen_page_index].unk_1C != 0) {
+            screen->text_screen_page_index = page;
             ((s16 *)screen)[18] = line;
             return 1;
         }
     }
-    ((S_004001E8 *)text_screen_state)->f22++;
+    ((S_004001E8 *)text_screen_state)->text_screen_page_index++;
     ((s16 *)text_screen_state)[18] = 0;
-    return ((S_004001E8 *)text_screen_state)->f22 < text_screen_pages[32].v[0];
+    return ((S_004001E8 *)text_screen_state)->text_screen_page_index < text_screen_pages[32].unk_00;
 }
 /* localdecomp:end func_L01_00400280 */
 
@@ -714,7 +669,6 @@ s32 help_measure(s32 level, s32 area) {
 /* localdecomp:end func_L01_00400390 */
 
 /* localdecomp:start func_L01_00400430 */
-extern u8 challenge_mode[];
 extern s32 level_current;
 extern s32 help_measure(s32 a0, s32 a1);
 /* Returns 3 in challenge mode; otherwise 3 minus the current level's help measure for the area
@@ -734,11 +688,9 @@ s32 nanotech_amount_pick(s32 area) {
 /* localdecomp:end func_L01_00400430 */
 
 /* localdecomp:start func_L01_00400490 */
-extern u8 challenge_mode[];
 extern s32 level_current;          /* the level number: no size hint, so Ps2EeAs reads it with `lui` here */
-extern HelpDeathWeight help_death_weights[][16][10];
 
-/* help_checkpoint_refund: 100 / the area's first help weight, rounded up; 0 in challenge mode. */
+/* 100 / the area's first help weight, rounded up; 0 in challenge mode. */
 s32 help_checkpoint_refund(s32 area) {
     HelpDeathWeight *tap;
     s32 refund;
@@ -756,27 +708,29 @@ s32 help_checkpoint_refund(s32 area) {
 /* localdecomp:end func_L01_00400490 */
 
 /* localdecomp:start func_L01_004004F8 */
-typedef struct { u8 pad[0x46]; u8 kind; } MobyClassInfo;
 typedef struct {
-    u8 pad[0x24]; MobyClassInfo *parent;
-    u8 pad28[0x82]; s16 kind;
-} ChallengeScaledMoby;
+    /* 0x00 */ u8 pad[0x46];
+    /* 0x46 */ u8 kind;
+} MobyClassInfo;
 typedef struct {
-    f32 value; s16 amount; u8 pad06[0xE]; u8 color[3];
+    /* 0x00 */ f32 value;
+    /* 0x04 */ s16 amount;
+    /* 0x06 */ u8 pad06[0xE];
+    /* 0x14 */ u8 color[3];
 } MobyDamageRecord;
-extern u8 challenge_mode[];
 extern u8 annihilation_alt_scale_flag[];
-extern s32 level_current;
 extern f32 challenge_damage_scales[];
 extern f32 challenge_health_scales[];
 extern f32 challenge_damage_scale_alt;
 extern f32 challenge_health_scale_alt;
 __asm__(".extern D_L01_001DAA38, 4");
 __asm__(".extern D_L01_001DAA30, 4");
-/* In challenge mode, scales a new moby's damage record by per-level factors: the amount at +4
-   (also copied as a float to +0) and the three bytes at +0x14, capped at 255. Mobys of class
-   category 13 use the two tables the other way round. */
-void moby_challenge_scale(ChallengeScaledMoby *moby) {
+/*
+ * In challenge mode, scales a new moby's damage record by per-level factors: the amount at +4
+ * (also copied as a float to +0) and the three bytes, capped at 255. Mobys of class category 13
+ * use the two tables the other way round.
+ */
+void moby_challenge_scale(struct Moby *moby) {
     extern MobyDamageRecord *moby_damage_record(void);
     MobyDamageRecord *record;
     f32 amount_scale, color_scale;
@@ -784,11 +738,11 @@ void moby_challenge_scale(ChallengeScaledMoby *moby) {
     s32 scaled;
     s32 limit;
     if (challenge_mode[0] == 0) return;
-    if (moby->kind == 500 || moby->kind == 502 || moby->kind == 505 || moby->kind == 512) return;
+    if (moby->oclass == 500 || moby->oclass == 502 || moby->oclass == 505 || moby->oclass == 512) return;
     if (level_current >= 60) return;
     record = moby_damage_record();
     if (record == 0) return;
-    if (moby->parent != 0 && moby->parent->kind == 13) {
+    if (moby->pclass != 0 && ((MobyClassInfo *)moby->pclass)->kind == 13) {
         amount_scale = level_current == 7 && annihilation_alt_scale_flag[0] ? challenge_damage_scale_alt : challenge_damage_scales[level_current];
         color_scale = level_current == 7 && annihilation_alt_scale_flag[0] ? challenge_health_scale_alt : challenge_health_scales[level_current];
     } else {

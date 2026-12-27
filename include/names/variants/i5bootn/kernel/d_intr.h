@@ -6,7 +6,5 @@
 #define kprintf_core_i5bootn_008024B8 func_00801778_008024B8
 #undef kprintf_core_i5bootn_00802508
 #define kprintf_core_i5bootn_00802508 func_00801778_00802508
-#undef kprintf_bounded_i5bootn_008015A0
-#define kprintf_bounded_i5bootn_008015A0 func_008024B8_008015A0
 
 #endif

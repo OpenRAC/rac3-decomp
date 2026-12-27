@@ -1,14 +1,10 @@
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00118ED0 */
-typedef struct AtexitBlock {
-    struct AtexitBlock *next;
-    s32 count;
-    void (*handlers[32])(void);
-} AtexitBlock;
 typedef struct {
     u8 pad148[0x148];
     AtexitBlock *exitList;
@@ -25,7 +21,7 @@ s32 func_00118ED0(void (*handler)(void)) {
     }
     /* Use the embedded block first. Prepend another 32 slots when it fills. */
     if (block->count >= 0x20) {
-        if ((block = (AtexitBlock *)func_0011C7B8(0x88)) == 0) {
+        if ((block = func_0011C7B8(0x88)) == 0) {
             return -1;
         }
         block->count = 0;
@@ -54,7 +50,6 @@ s32 func_00118F88(s32 text) {
 }
 /* localdecomp:end func_00118F88 */
 
-extern long func_001221D0(s32, s32, s32);
 
 /* localdecomp:start func_00118FB0 */
 /* atol: Return the signed long parsed from decimal text, ignoring any trailing characters. */

@@ -46,10 +46,16 @@ s32 item_list_destroy(ItemListOwner *owner) {
 /* localdecomp:end func_L39_00515C28 */
 
 /* localdecomp:start func_L39_00515C70 */
-typedef struct { void *data; s32 size; void (*destroy)(void *); } S_00515C70_E;
-typedef struct { s32 count; s32 unk4; S_00515C70_E *items; } ItemList;
-extern void mem_set_checked(void *, s32, s32);
-extern void lib_free(void *);
+typedef struct {
+    /* 0x00 */ void *data;
+    /* 0x04 */ s32 size;
+    /* 0x08 */ void (*destroy)(void *);
+} S_00515C70_E;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ S_00515C70_E *items;
+} ItemList;
 /* Releases the items of a list: each item with data is released by its own destructor when it
    has one, otherwise cleared (when clear is not 0) and freed. The count is set to 0. Parameters:
    list_ptr the list, clear non-zero to zero the data before freeing. */
@@ -76,11 +82,12 @@ void item_list_release_items(void *list_ptr, s32 clear) {
 /* localdecomp:end func_L39_00515C70 */
 
 /* localdecomp:start func_L39_00515D28 */
-extern void *lib_malloc(s32);
 extern s32 item_register(s32, s32, void *);
-extern void lib_free(void *);
-/* item_alloc_register: Allocates b bytes, stores the pointer through c and registers the block with item_register. The block is freed when registering fails. Returns 0 or an error (0x100 when out of memory).
- * Parameters: a the list, b the size, c receives the block. */
+/*
+ * Allocates b bytes, stores the pointer through c and registers the block with item_register. The
+ * block is freed when registering fails. Returns 0 or an error (0x100 when out of memory).
+ * Parameters: a the list, b the size, c receives the block.
+ */
 s32 item_alloc_register(s32 list, s32 size, void **block_out) {
     void *block;
     s32 err;
@@ -101,8 +108,11 @@ s32 item_alloc_register(s32 list, s32 size, void **block_out) {
 
 /* localdecomp:start func_L39_00515DA8 */
 extern void mem_copy_checked(void *, void *, s32);
-/* item_alloc_copy_register: Allocates and registers a block of b bytes (item_alloc_register) and copies b bytes from c into it. Returns 0 or the error.
- * Parameters: a the list, b the size, c the source, d receives the block. */
+/*
+ * Allocates and registers a block of b bytes (item_alloc_register) and copies b bytes from c into
+ * it. Returns 0 or the error. Parameters: a the list, b the size, c the source, d receives the
+ * block.
+ */
 s32 item_alloc_copy_register(s32 list, s32 size, s32 source, s32 *block_out) {
     s32 err = item_alloc_register(list, size, (void **)block_out);
     if (err != 0) { return err; }
@@ -112,13 +122,15 @@ s32 item_alloc_copy_register(s32 list, s32 size, s32 source, s32 *block_out) {
 /* localdecomp:end func_L39_00515DA8 */
 
 /* localdecomp:start func_L39_00515E00 */
-/* `item_list_append` is defined later in this file with a struct type of its own block (S_00515E18 *), which
- * cannot be named here: an old-style declaration stays compatible with that definition, and the call casts
- * to the full prototype. */
 extern s32 item_list_append();
 
-/* item_register: Adds an item (the block, its size and no destructor) to a list: forwards to `item_list_append` with a destructor of 0.
- * Parameters: list the list, size the size, block the block. */
+/*
+ * Adds an item (the block, its size and no destructor) to a list: forwards to `item_list_append`
+ * with a destructor of 0. Parameters: list the list, size the size, block the block.
+ * `item_list_append` is defined later in this file with a struct type of its own block (S_00515E18
+ * *), which cannot be named here: an old-style declaration stays compatible with that definition,
+ * and the call casts to the full prototype.
+ */
 s32 item_register(s32 list, s32 size, void *block)
 {
     return ((s32 (*)(s32, s32, void *, s32))item_list_append)(list, size, block, 0);
@@ -126,11 +138,19 @@ s32 item_register(s32 list, s32 size, void *block)
 /* localdecomp:end func_L39_00515E00 */
 
 /* localdecomp:start func_L39_00515E18 */
-extern void *lib_malloc(s32);
-extern void mem_copy_checked(void *, void *, s32);
-extern void lib_free(void *);
 
-typedef struct { s32 count; u32 cap; u32 items; } S_00515E18;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 size;
+    /* 0x08 */ s32 destructor;
+} ItemListCreateItems;
+
+
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ u32 cap;
+    /* 0x08 */ u32 items;
+} S_00515E18;
 
 /* Appends one three-word item (block, size, destructor) to a list, growing it by 10 items at a
    time when full. Returns 0, or 600 (0x258) when out of memory. Parameters: list the list, size
@@ -151,8 +171,8 @@ s32 item_list_append(S_00515E18 *list, s32 size, s32 block, s32 destructor) {
         count = list->count;
     }
     *(s32 *)(((count * 3) << 2) + list->items) = block;
-    *(s32 *)(((list->count * 3) << 2) + list->items + 4) = size;
-    *(s32 *)(((list->count++ * 3) << 2) + list->items + 8) = destructor;
+    ((ItemListCreateItems *)(((list->count * 3) << 2) + list->items))->size = size;
+    ((ItemListCreateItems *)(((list->count++ * 3) << 2) + list->items))->destructor = destructor;
     return 0;
 }
 /* localdecomp:end func_L39_00515E18 */

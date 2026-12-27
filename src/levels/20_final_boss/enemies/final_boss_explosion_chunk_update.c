@@ -1,34 +1,36 @@
 #include "common.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "pvars/final_boss.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L20_00402D48 */
 extern void moby_set_state(void *, s32, s32);
-extern void func_L03_00507030(void *);
-extern void final_boss_explosion_chunk_move(u8 *a0, u8 *a1);
+extern void gui_set_screen_size_forward(void *);
+extern void final_boss_explosion_chunk_move(struct Moby *a0, struct FinalBossExplosionChunkL20Vars *a1);
 
 /* Update for a moving trail moby: state 1 counts down a fuse, state 2 moves it and lays
    particles until 120 frames pass or the range is used up, and state 3 hands it to
-   func_L03_00507030. */
-void final_boss_explosion_chunk_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+   `gui_set_screen_size_forward`. */
+void final_boss_explosion_chunk_update(struct Moby *moby) {
+    struct FinalBossExplosionChunkL20Vars *pvars = moby->pvar;
     s32 done;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 1:
-        if (*(u16 *)(moby + 0x96) == 0) {
+        if (moby->state_time == 0) {
             moby_set_state(moby, 2, -1);
         } else {
-            *(u16 *)(moby + 0x96) -= 1;
+            moby->state_time -= 1;
         }
         break;
     case 2:
         done = 0;
-        *(u16 *)(moby + 0x96) += 1;
-        if (*(u16 *)(moby + 0x96) < 120) {
+        moby->state_time += 1;
+        if (moby->state_time < 120) {
             final_boss_explosion_chunk_move(moby, pvars);
-            *(f32 *)(pvars + 0x1C) += *(f32 *)(pvars + 0x20);
-            if (*(f32 *)(pvars + 0x24) <= *(f32 *)(pvars + 0x1C)) {
+            pvars->unk_1C += pvars->unk_20;
+            if (pvars->unk_24 <= pvars->unk_1C) {
                 done = 1;
             }
         } else {
@@ -39,7 +41,7 @@ void final_boss_explosion_chunk_update(u8 *moby) {
         }
         break;
     case 3:
-        func_L03_00507030(moby);
+        gui_set_screen_size_forward(moby);
         break;
     }
 }

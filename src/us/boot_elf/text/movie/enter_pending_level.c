@@ -1,7 +1,12 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/boot_elf_records.h"
+#include "structs/movie_types.h"
 
-/* NTSC-U counterpart of func_003A7CB8 (src/boot_elf/text/3A6C90.c): `fade_to_black`(6); the last frame loop waits on D_00142430 instead of running once */
+/*
+ * NTSC-U version of `level_change` in src/boot_elf/text/movie/update_cutscene.c:
+ * `fade_to_black`(6); the last frame loop waits on D_00142430 instead of running once.
+ */
 /* localdecomp:start func_U_003A7B40 */
 extern s32 level_pending_us;
 extern s32 transition_load_progress_us;
@@ -10,7 +15,6 @@ extern s32 level_current;
 extern u8 D_001CCFD0_003A7B40[];
 extern u8 render_view_state_us[];
 extern u8 level_toc_buffer_us[];
-typedef struct { u8 pad[0x90]; s32 slot[6]; } LevelEntrySoundSlots;
 extern LevelEntrySoundSlots D_001A30B0_003A7B40;
 __asm__(".extern D_001A30B0_003A7B40, 16");
 
@@ -35,12 +39,14 @@ extern s32 transition_load_step(void);
 extern void CdSetReadCallback(s32);
 extern long func_13CDF0_003A7B40(s32);
 extern void remove_packet_dma_handlers(void);
-typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; } S_142430_003A7B40;
-extern S_142430_003A7B40 D_00142430_003A7B40;
+extern FrontendRunBootView D_00142430_003A7B40;
+/* Switches to the pending level (`level_requested`), unless `level_switch` returns nonzero: stops
+   sound and the six sound banks, resets what are probably the fog settings, loads the level's
+   table of contents and runs the loading loop until it reports done. */
 void level_change(void)
 {
     s32 i;
-    u8 *settings;
+    struct RenderViewStateRecord *settings;
     if (level_switch()) return;
     fade_to_black(6);
     transition_load_progress_us=0;
@@ -61,17 +67,17 @@ void level_change(void)
         }
     }
     settings=render_view_state_us;
-    *(s32 *)(settings+0x258)=16;
-    *(s32 *)(settings+0x250)=0;
-    *(s32 *)(settings+0x254)=0;
-    *(s32 *)(settings+0x228)=0;
-    *(f32 *)(settings+0x22c)=524288.0f;
-    *(f32 *)(settings+0x238)=255.0f;
-    *(f32 *)(settings+0x23c)=128.0f;
-    fog_color_r_us=settings[0x250];
-    fog_color_g_us=settings[0x254];
-    fog_color_b_us=settings[0x258];
-    fog_near_distance_us=*(f32 *)(settings+0x228);
+    settings->unk_258=16;
+    settings->unk_250=0;
+    settings->unk_254=0;
+    settings->unk_228=0;
+    settings->unk_22C=524288.0f;
+    settings->unk_238=255.0f;
+    settings->unk_23C=128.0f;
+    fog_color_r_us=settings->unk_250;
+    fog_color_g_us=settings->unk_254;
+    fog_color_b_us=settings->unk_258;
+    fog_near_distance_us=*(f32 *)&settings->unk_228;
     fog_far_distance_us=524288.0f;
     fog_near_intensity_us=255.0f;
     fog_far_intensity_us=128.0f;
@@ -84,7 +90,7 @@ void level_change(void)
         memcard_update();
         save_card_run_state();
     } while(!transition_load_step());
-    while (D_00142430_003A7B40.f15C != 2 || D_00142430_003A7B40.f164 >= 0) {
+    while (D_00142430_003A7B40.unk_15C != 2 || D_00142430_003A7B40.unk_164 >= 0) {
         func_11F0A0(0);
         func_12C908(0);
         memcard_update();

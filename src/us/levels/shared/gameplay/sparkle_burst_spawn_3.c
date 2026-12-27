@@ -1,26 +1,23 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/phoenix_class.h"
+#include "structs/moby.h"
+#include "structs/globals_ui.h"
 
-typedef struct { u8 pad0[0x24]; u8 *p24; u8 pad28[4]; f32 f2C; } GlowDrawMoby;
-typedef struct { s32 pad[0x14 / 4]; s32 i14; s32 i18; } GlowSequencePvars;
-typedef struct { u8 pad[0x42]; u8 f42; u8 pad43[0x25]; GlowSequencePvars *p68; } GlowSequenceMoby;
 
-/* NTSC-U counterpart of func_L02_003B5268: the class 0x1D4D update. */
+/*
+ * NTSC-U version of `glow_collectible_florana_update` in
+ * src/levels/shared/gameplay/sparkle_burst_spawn.c: the class 0x1D4D update.
+ */
 /* localdecomp:start func_L02_003B3118 */
-typedef struct {
-    u8 pad0[0x80];
-    vu0_v4 f80;
-    vu0_v4 f90;
-    u8 padA0[0x1DC - 0xA0];
-    s16 f1DC;
-    u8 pad1DE[0xC08 - 0x1DE];
-    u32 fC08;
-} GlowSequenceHero;
 
-extern u8 hero_us[];
+extern struct Hero hero_us;
 extern s32 D_001D545C_sda;
 __asm__(".extern D_001D545C_sda, 4");
 extern f32 glow_collectible_trigger_distance_us;
@@ -36,135 +33,144 @@ __asm__(".extern D_L02_001DE738, 16");
 extern u8 hero_position_us[];
 extern u16 help_slots_us[];
 
-extern s32 func_003CE740(void *, void *, s32, void *, void *);
-extern f32 func_0037E2A8(void);
+extern s32 coll_line_us(void *, void *, s32, void *, void *);
+extern f32 rand_angle_us(void);
 extern void moby_set_state(void *, s32, s32);
-extern f32 func_003887C8(void *, void *);
-extern void glow_collectible_florana_sequence_start_us(u8 *);
-extern f32 func_00389380(f32, f32);
-extern void glow_collectible_florana_draw_us(GlowDrawMoby *);
+extern f32 vec_distance_us(void *, void *);
+extern void glow_collectible_florana_sequence_start_us();
+extern f32 angle_add_us(f32, f32);
+extern void glow_collectible_florana_draw_us();
 extern void moby_bob(void *, void *, void *, f32, f32, f32);
-extern void func_0039C710(void);
-extern void glow_collectible_florana_sequence_camera(GlowSequenceMoby *);
-extern s32 func_0037E1D8(s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void stream_voice_play_preloaded_us(void);
+extern void glow_collectible_florana_sequence_camera(struct Moby *);
+extern s32 rand_below_us(s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern void hero_anim_set(s32, s32, f32);
-extern s32 func_00388398(void *);
+extern s32 timer_tick_us(void *);
 extern void hero_teleport(void *, void *, s32, s32);
 extern void camera_end_current(s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_L02_003B35C0(f32 *, s32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void phoenix_collectible_b1_sparkle_burst_2_us(f32 *, s32);
 extern void message_show(s32, s32, s32);
-extern s32 func_00399F90(void);
-extern s32 func_00399C90(s32, s32);
+extern s32 objectives_refresh_all_us(void);
+extern s32 autosave_request_us(s32, s32);
 extern void help_show(s32, s32);
 extern void moby_sounds_stop(void *, s32);
-extern void func_003BD360(void *);
+extern void moby_remove_us(void *);
 
-void glow_collectible_florana_update_us(u8 *o) {
-    u8 *st;
-    u8 *sv;
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0xC540];
+    /* 0xC540 */ u16 unk_C540;
+} SparkleBurstSpawn3Data;
+
+
+/* Update of the class 0x1D4D object: on setup drops it to the ground; state 1 spins and glows
+   until the hero comes near; state 2 plays the sequence, then hides the object, hands control
+   back, shows a message and sets a saved flag. Level 3 uses a simpler path. */
+void glow_collectible_florana_update_us(struct Moby *o) {
+    struct GlowCollectibleFloranaVars *st;
+    struct HelpSlots *sv;
     vu0_v4 v0;
     vu0_v4 v10;
     s32 i;
 
-    st = *(u8 **)(o + 0x68);
+    st = o->pvar;
     if (st != 0) {
         if (D_001D545C_sda != 3) {
-            if (o[0x20] == 0) {
+            if (o->state == 0) {
                 if (glow_collectible_florana_taken_us[0] != 0) {
-                    func_003BD360(o);
+                    moby_remove_us(o);
                     return;
                 }
-                *(vu0_v4 *)(st + 0x20) = *(vu0_v4 *)(o + 0x10);
-                *(f32 *)(st + 0x2C) = *(f32 *)(o + 0xF8);
-                v0 = *(vu0_v4 *)(o + 0x10);
-                v10 = *(vu0_v4 *)(o + 0x10);
+                st->position = o->position;
+                st->position.w = o->rotation.z;
+                v0 = o->position;
+                v10 = o->position;
                 v10.z += 1.0f;
                 v0.z -= 1.0f;
-                if (func_003CE740(&v10, &v0, 2, o, 0) != 0) {
-                    *(f32 *)(o + 0x18) = coll_hit_point_florana_us[2] + 0.5f;
+                if (coll_line_us(&v10, &v0, 2, o, 0) != 0) {
+                    o->position.z = coll_hit_point_florana_us[2] + 0.5f;
                 }
-                *(f32 *)(o + 0xF0) = func_0037E2A8();
-                *(f32 *)(o + 0xF4) = func_0037E2A8();
-                *(f32 *)(o + 0xF8) = func_0037E2A8();
-                *(f32 *)(o + 0xFC) = func_0037E2A8();
-                *(f32 *)(st + 8) = *(f32 *)(o + 0x18);
+                o->rotation.x = rand_angle_us();
+                o->rotation.y = rand_angle_us();
+                o->rotation.z = rand_angle_us();
+                o->rotation.w = rand_angle_us();
+                st->position_z = o->position.z;
                 moby_set_state(o, 1, -1);
-            } else if (o[0x20] == 1) {
-                if (func_003887C8(hero_position_us, o + 0x10) <= glow_collectible_trigger_distance_us) {
+            } else if (o->state == 1) {
+                if (vec_distance_us(hero_position_us, &o->position) <= glow_collectible_trigger_distance_us) {
                     glow_collectible_florana_sequence_start_us(o);
                 }
             }
-            if (o[0x20] == 1) {
-                *(f32 *)(o + 0xF0) = func_00389380(*(f32 *)(o + 0xF0), 0.0349065885f);
-                *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), 0.011635529f);
-                *(f32 *)(o + 0xF8) = func_00389380(*(f32 *)(o + 0xF8), 0.00581776444f);
-                *(f32 *)(o + 0xFC) = func_00389380(*(f32 *)(o + 0xFC), 0.0261799414f);
-                glow_collectible_florana_draw_us((GlowDrawMoby *)o);
-                moby_bob(o, st, st + 4, 0.25f, 0.0232710578f, *(f32 *)(st + 8));
-                *(u16 *)(o + 0x96) = 0;
-            } else if (o[0x20] == 2) {
-                if (sound_stream_state_us.h76 == 0 && sound_stream_state_us.h9E == 3 && sound_stream_state_us.h98 < 0x1B58) {
-                    func_0039C710();
+            if (o->state == 1) {
+                o->rotation.x = angle_add_us(o->rotation.x, 0.0349065885f);
+                o->rotation.y = angle_add_us(o->rotation.y, 0.011635529f);
+                o->rotation.z = angle_add_us(o->rotation.z, 0.00581776444f);
+                o->rotation.w = angle_add_us(o->rotation.w, 0.0261799414f);
+                glow_collectible_florana_draw_us(o);
+                moby_bob(o, st, st->offset, 0.25f, 0.0232710578f, st->position_z);
+                o->state_time = 0;
+            } else if (o->state == 2) {
+                if (sound_stream_state_us.unk_76 == 0 && sound_stream_state_us.unk_9E == 3 && sound_stream_state_us.unk_98 < 0x1B58) {
+                    stream_voice_play_preloaded_us();
                 }
                 D_L02_001DE738 = 1;
-                ((GlowSequenceHero *)hero_us)->f1DC = 3;
-                glow_collectible_florana_sequence_camera((GlowSequenceMoby *)o);
-                *(vu0_v4 *)(o + 0x10) = ((GlowSequenceHero *)hero_us)->f80;
-                *(vu0_v4 *)(o + 0xF0) = ((GlowSequenceHero *)hero_us)->f90;
-                if (o[0x42] == 1) {
-                    if (func_0037E1D8(10) == 0) {
-                        glow_collectible_florana_draw_us((GlowDrawMoby *)o);
+                hero_us.invulnerable_frames = 3;
+                glow_collectible_florana_sequence_camera(o);
+                o->position = hero_us.pos;
+                o->rotation = hero_us.rot;
+                if (o->prev_seq == 1) {
+                    if (rand_below_us(10) == 0) {
+                        glow_collectible_florana_draw_us(o);
                     }
-                    if (o[0x60] & 2) {
-                        if (o[0x43] != 0) {
-                            func_003BE4F0(o, 0, 0, 0);
+                    if (o->anim_flags & 2) {
+                        if (o->cur_seq != 0) {
+                            moby_anim_blend_us(o, 0, 0, 0);
                         }
-                        o[0x31] = 0;
-                        *(u16 *)(o + 0x34) |= 1;
+                        o->in_view = 0;
+                        o->mode_flags |= 1;
                         for (i = 3; i >= 0; i--) {
-                            glow_collectible_florana_draw_us((GlowDrawMoby *)o);
+                            glow_collectible_florana_draw_us(o);
                         }
                     }
                 }
-                if (((GlowSequenceHero *)hero_us)->fC08 & 2) {
+                if (hero_us.anim_flags & 2) {
                     hero_anim_set(0, 0, 30.0f);
                 }
-                if (o[0x42] == 0) {
-                    if (func_00388398(st + 0x7C) != 0) {
+                if (o->prev_seq == 0) {
+                    if (timer_tick_us(&st->timer) != 0) {
                         titanium_bolt_sequence_active_us = 0;
-                        hero_teleport(&((GlowSequenceHero *)hero_us)->f80, &((GlowSequenceHero *)hero_us)->f90, 0, 0);
+                        hero_teleport(&hero_us.pos, &hero_us.rot, 0, 0);
                         camera_end_current(0, 0);
-                        func_0039FE80(0, 0, o);
-                        func_L02_003B35C0((f32 *)(o + 0x10), 10);
+                        moby_play_sound_us(0, 0, o);
+                        phoenix_collectible_b1_sparkle_burst_2_us((f32 *)(&o->position), 10);
                         message_show(0x12A7, 500, 0);
                         glow_collectible_florana_taken_us[0] = 1;
-                        func_00399F90();
-                        func_00399C90(0, -1);
-                        sv = (u8 *)help_slots_us;
-                        if (*(u16 *)(sv + 0xC540) == 0) {
+                        objectives_refresh_all_us();
+                        autosave_request_us(0, -1);
+                        sv = (struct HelpSlots *)help_slots_us;
+                        if (((SparkleBurstSpawn3Data *)sv)->unk_C540 == 0) {
                             help_show(0x1070, 0xDF);
                         }
-                        *(s32 *)(o + 0x98) = 0;
-                        *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
+                        o->collision = 0;
+                        o->mode_flags = (o->mode_flags | 0x41) & 0xEFFF;
                         moby_sounds_stop(o, 1);
-                        func_003BD360(o);
+                        moby_remove_us(o);
                     }
                 }
             }
-        } else if (o[0x20] == 0) {
-            o[0x20] = 1;
+        } else if (o->state == 0) {
+            o->state = 1;
             if (glow_collectible_florana_taken_us[0] == 0) {
-                *(s32 *)(o + 0x98) = 0;
-                *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
+                o->collision = 0;
+                o->mode_flags = (o->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(o, 1);
             } else {
-                *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), 1.5707964f);
-                *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + 0.35f;
-                *(u16 *)(o + 0x34) &= 0xFFBE;
-                *(u16 *)(o + 0x34) |= *(u16 *)(*(u8 **)(o + 0x24) + 0x44) & 0x1000;
-                *(s32 *)(o + 0x98) = *(s32 *)(*(u8 **)(o + 0x24) + 0x10);
+                o->rotation.y = angle_add_us(o->rotation.y, 1.5707964f);
+                o->position.z = o->position.z + 0.35f;
+                o->mode_flags &= 0xFFBE;
+                o->mode_flags |= o->pclass->mode_flags & 0x1000;
+                o->collision = o->pclass->collision;
             }
         }
     }

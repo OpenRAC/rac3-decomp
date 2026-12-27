@@ -1,44 +1,35 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0035F048 (src/levels/shared/L01_0035E450.c). */
+#include "structs/moby.h"
 #include "common.h"
-typedef int s128 __attribute__((mode(TI)));
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) S_38C110v;
-typedef struct {
-    u8 unk0;
-    u8 type;
-    u8 pad[238];
-} AgentsWeaponRow;
 #include "vu0.h"
-extern AgentsWeaponRow weapon_table_l01_us[];
+extern struct WeaponRow weapon_table_l01_us[];
 #include "vu0.h"
 #include "vu0.h"
-extern f32 func_00388770(void *);
+#include "structs/globals_gameplay.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapon.h"
+extern f32 vec_length_us(void *);
 
 
 /* localdecomp:start func_L01_0035E2F8 */
 #include "vu0.h"
-typedef struct { u8 pad[0x57]; u8 player; } AgentsItemRows;
-typedef struct { u8 pad[0x5C]; u8 *id; } AgentTrailTextureTable;
-extern AgentsItemRows item_weapon_rows_us;
-extern AgentTrailTextureTable particle_type_textures_us;
-extern AgentsWeaponRow weapon_table_l01_us[];
-extern S_38C110v hero_gravity_down_us;
-void agent_bullet_trail_us(u8 *moby,s128 *start,s128 *end) {
-    extern f32 func_00388770(void *);
-    extern void func_00388830(void *out,void *in,f32 length);
-    extern f32 rand_range_signed(f32,f32);
-    extern f32 func_0037E250(f32,f32);
-    extern void func_003886E8(s128 *,s128 *,f32);
-    extern s32 func_0037E208(s32,s32);
-    extern s32 func_0013D3E0(void);
-    extern u8 *particle_spawn_ember_us(S_38C110v *,S_38C110v *,s32,s32,u32,s32,f32,f32,f32,f32,f32);
-    S_38C110v a,b,velocity,current,step;
+extern struct ItemWeaponRows item_weapon_rows_us;
+extern struct ParticleTypeTextures particle_type_textures_us;
+extern vu0_v4 hero_gravity_down_us;
+/* Draws the trail of an agent's bullet: a short-lived ember particle every 0.1 u from its
+   previous position towards the current one, colored by the gun's level. */
+void agent_bullet_trail_us(struct Moby *moby,vu0_q *start,vu0_q *end) {
+    extern f32 vec_length_us(void *);
+    extern void vec_set_length_us(void *out,void *in,f32 length);
+    extern f32 rand_range_signed_us(f32,f32);
+    extern f32 rand_range_us(f32,f32);
+    extern void vec_scale_us(vu0_q *,vu0_q *,f32);
+    extern s32 rand_int_us(s32,s32);
+    extern s32 random_next_us(void);
+    extern u8 *particle_spawn_ember_us(vu0_v4 *,vu0_v4 *,s32,s32,u32,s32,f32,f32,f32,f32,f32);
+    vu0_v4 a,b,velocity,current,step;
     s32 i;
     s32 count;
     s32 kind,life,alpha;
@@ -47,29 +38,29 @@ void agent_bullet_trail_us(u8 *moby,s128 *start,s128 *end) {
     u8 *particle;
     f32 length;
     f32 speed;
-    *(s128 *)&a=*start;
-    *(s128 *)&b=*end;
-    length=func_00388770(*(void **)(moby+0x68));
+    *(vu0_q *)&a=*start;
+    *(vu0_q *)&b=*end;
+    length=vec_length_us(moby->pvar);
     current=b;
     count=(s32)(length/0.1f);
     vec_sub_ab(&step, &a, &b);
-    func_00388830(&step,&step,length/(f32)count);
+    vec_set_length_us(&step,&step,length/(f32)count);
     i=0;
     while (i<count-2) {
-        kind=(s32)rand_range_signed(1.0f,3.0f);
-        speed=func_0037E250(0.1f,0.2f);
-        func_003886E8((s128 *)&velocity,(s128 *)&hero_gravity_down_us,-(speed*0.0166666675f));
-        life=func_0037E208(3,6);
-        if (func_0013D3E0()&2) {alpha=0x40;color=0x4080FF;} else {alpha=0x60;color=0x4080FF;}
-        type=((AgentsWeaponRow *)(item_weapon_rows_us.player*sizeof(AgentsWeaponRow)+(s32)weapon_table_l01_us))->type;
+        kind=(s32)rand_range_signed_us(1.0f,3.0f);
+        speed=rand_range_us(0.1f,0.2f);
+        vec_scale_us((vu0_q *)&velocity,(vu0_q *)&hero_gravity_down_us,-(speed*0.0166666675f));
+        life=rand_int_us(3,6);
+        if (random_next_us()&2) {alpha=0x40;color=0x4080FF;} else {alpha=0x60;color=0x4080FF;}
+        type=((struct WeaponRow *)(item_weapon_rows_us.player_57*sizeof(struct WeaponRow)+(s32)weapon_table_l01_us))->level;
         if (type>=3) {
-            if (func_0013D3E0()&2) {alpha=0x40;color=0x407FFF;}
+            if (random_next_us()&2) {alpha=0x40;color=0x407FFF;}
             else {alpha=0x60;color=0x4040FF;}
         } else if (type==2) {
-            if (func_0013D3E0()&2) {alpha=0x40;color=0x4080FF;}
+            if (random_next_us()&2) {alpha=0x40;color=0x4080FF;}
             else {alpha=0x60;color=0x4080FF;}
         } else if (type==1) {
-            if (func_0013D3E0()&2) {alpha=0x40;color=0x407F7F;}
+            if (random_next_us()&2) {alpha=0x40;color=0x407F7F;}
             else {alpha=0x60;color=0x40AFAF;}
         }
         particle=particle_spawn_ember_us(&current,&velocity,(life),alpha,color,kind,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);

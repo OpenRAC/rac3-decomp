@@ -12,5 +12,9 @@
 #define gui_element_set_alignment_front func_003EDB08_0051CF80
 #undef gui_element_get_alignment_front
 #define gui_element_get_alignment_front func_003EDB40_0051CFE8
+#undef gui_element_set_position_front
+#define gui_element_set_position_front func_L01_0051D470
+#undef gui_element_set_size_front
+#define gui_element_set_size_front func_L01_0051D498
 
 #endif

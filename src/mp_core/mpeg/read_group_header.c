@@ -1,23 +1,27 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "structs/mp_mpeg_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mpeg_read_group_header */
-/* mpeg_read_group_header: Advance the decoder's picture number base for a new group. Skip the
- * time code and read the closed group and broken link bits before extensions. */
-void mpeg_read_group_header(u8 *decoder) {
-    *(s32 *)(decoder + 0xFC) = 0;
-    *(s32 *)(decoder + 0x864) = 1;
-    *(s32 *)(decoder + 0x85C) = *(s32 *)(decoder + 0x860) + 1;
+/*
+ * Advance the decoder's picture number base for a new group. Skip the time code and read the
+ * closed group and broken link bits before extensions.
+ */
+void mpeg_read_group_header(struct MpegReadGroupDecoder *decoder) {
+    decoder->unk_FC = 0;
+    decoder->unk_864 = 1;
+    decoder->unk_85C = decoder->unk_860 + 1;
     mpeg_read_bits(decoder, 1);
     mpeg_read_bits(decoder, 5);
     mpeg_read_bits(decoder, 6);
     mpeg_read_bits(decoder, 1);
     mpeg_read_bits(decoder, 6);
     mpeg_read_bits(decoder, 6);
-    *(s32 *)(decoder + 0x1B4) = mpeg_read_bits(decoder, 1);
-    *(s32 *)(decoder + 0x1B8) = mpeg_read_bits(decoder, 1);
+    decoder->unk_1B4 = mpeg_read_bits(decoder, 1);
+    decoder->unk_1B8 = mpeg_read_bits(decoder, 1);
     mpeg_read_extensions(decoder);
 }
 /* localdecomp:end mpeg_read_group_header */
@@ -42,8 +46,10 @@ extern u32 mpeg_read_bits();
 extern void mpeg_skip_header_bits();
 extern void mpeg_read_extensions();
 
-/* mpeg_read_picture_header: Read the decoder's picture type and motion codes. Combine the
- * 10-bit temporal reference with the group base for display order. */
+/*
+ * Read the decoder's picture type and motion codes. Combine the 10-bit temporal reference with the
+ * group base for display order.
+ */
 void mpeg_read_picture_header(MpegPictureHeader *decoder)
 {
     s32 temporalReference;
@@ -100,8 +106,10 @@ extern char mpeg_profile_level_error[];
 int mpeg_read_bits_00141C28(void *s, int n);
 extern s32 mpeg_report_error();
 
-/* mpeg_read_sequence_extension: Switch the decoder to MPEG-2, check chroma format and profile,
- * then extend the dimensions, bit rate and VBV size. */
+/*
+ * Switch the decoder to MPEG-2, check chroma format and profile, then extend the dimensions, bit
+ * rate and VBV size.
+ */
 void mpeg_read_sequence_extension(MpegSequenceExtension *decoder)
 {
     u32 bits;
@@ -135,24 +143,13 @@ void mpeg_read_sequence_extension(MpegSequenceExtension *decoder)
 /* localdecomp:end mpeg_read_sequence_extension */
 
 /* localdecomp:start mpeg_read_matrix_extension */
-/* libmpeg: sequence extension flags (two IPU setup commands, two checks); 2.9-ee-991111 */
-typedef struct {
-    u8 pad0[0x828];
-    s32 needBits;           /* 0x828 */
-    u32 commandClass;           /* 0x82C */
-    u8 pad830[0x850 - 0x830];
-    u32 loadIntra;           /* 0x850 */
-    u32 loadNonIntra;           /* 0x854 */
-} MpegQuantizers;
 
-extern u32 mpeg_read_bits();
-extern void mpeg_sync_header_00141AE0(MpegQuantizers *);
-extern s32 mpeg_report_error();
+extern void mpeg_sync_header_00141AE0(ReadGroupHeaderMpegQuantizers *);
 extern char mpeg_chroma_intra_error[];
 extern char mpeg_chroma_non_intra_error[];
 
-/* cmd_1346E8: Write command and record its class for the decoder's next bit read. */
-static __inline__ void cmd_1346E8(MpegQuantizers *decoder, u32 command) {
+/* Write command and record its class for the decoder's next bit read. */
+static __inline__ void cmd_1346E8(ReadGroupHeaderMpegQuantizers *decoder, u32 command) {
     *(volatile u32 *)0x10002000 = command;
     decoder->commandClass = command & 0xF0000000;
     if (decoder->commandClass == 0x20000000 || decoder->commandClass == 0x30000000 || decoder->commandClass == 0x40000000) {
@@ -162,9 +159,11 @@ static __inline__ void cmd_1346E8(MpegQuantizers *decoder, u32 command) {
     }
 }
 
-/* mpeg_read_matrix_extension: Load replacement intra and non-intra quantizers into the
- * decoder's IPU. Report unsupported chroma matrices. */
-void mpeg_read_matrix_extension(MpegQuantizers *decoder) {
+/*
+ * Load replacement intra and non-intra quantizers into the decoder's IPU. Report unsupported
+ * chroma matrices.
+ */
+void mpeg_read_matrix_extension(ReadGroupHeaderMpegQuantizers *decoder) {
     if ((decoder->loadIntra = mpeg_read_bits(decoder, 1)) != 0) {
         mpeg_sync_header_00141AE0(decoder);
         cmd_1346E8(decoder, 0x50000000);
@@ -184,9 +183,7 @@ void mpeg_read_matrix_extension(MpegQuantizers *decoder) {
 }
 /* localdecomp:end mpeg_read_matrix_extension */
 
-extern s32 mpeg_report_error();
 extern const u8 D_001B66D0[];
-extern s32 mpeg_report_error();
 extern const u8 D_001B6700[];
 
 /* localdecomp:start func_00141E50 */

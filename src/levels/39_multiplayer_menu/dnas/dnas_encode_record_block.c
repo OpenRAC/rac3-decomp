@@ -2,12 +2,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/dnas/dnas_encode_record_block.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_004D4700 */
 extern s32 dnas_triple_cbc_encrypt(s32, s32, s32, s32, s32, s32, s32);
 
-/* dnas_encode_record_block: Encode one input block with the record material into output. Return
- * zero or -1. */
+/* Encode one input block with the record material into output. Return zero or -1. */
 s32 dnas_encode_record_block(s32 output, s32 input, s32 material)
 {
     return dnas_triple_cbc_encrypt(input, material, material + 8, material + 16, output, material + 24, 1);
@@ -24,7 +24,7 @@ extern s32 dnas_two_key_cbc_encrypt(s32, s32, s32, s32, s32, s32);
 extern u8 dnas_record_packing_material[];
 extern u8 dnas_record_packing_key[];
 
-/* copy_004D4730: Copy n bytes from the source to the destination. */
+/* Copy n bytes from the source to the destination. */
 static __inline__ void copy_004D4730(u8 *dst, u8 *src, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -32,8 +32,10 @@ static __inline__ void copy_004D4730(u8 *dst, u8 *src, u32 n) {
     }
 }
 
-/* dnas_pack_record: Frame len input bytes and the identifier with the supplied key material and
- * type. Set outlen and return zero if the record fits and encodes in out, otherwise -1. */
+/*
+ * Frame len input bytes and the identifier with the supplied key material and type. Set outlen and
+ * return zero if the record fits and encodes in out, otherwise -1.
+ */
 s32 dnas_pack_record(u8 *out, u32 capacity, u32 *outlen, u8 *input, u32 len, s32 key, s32 identifier, s32 material, s32 wrapping_key, u8 type)
 {
     u8 scratch[capacity];
@@ -133,12 +135,11 @@ LINKER_REMNANT("asm/levels", func_L39_004D4D10);
 /* localdecomp:start func_L39_004D4D18 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 extern s32 sce_open(char *, s32);
 extern s32 sce_lseek(s32, s32, s32);
 extern s32 sce_close(s32);
 
-/* dnas_file_size: Open path and seek to the end. Return the file size or -1. */
+/* Open path and seek to the end. Return the file size or -1. */
 s32 dnas_file_size(char *path) {
     s32 ret = -1;
     s32 fd;
@@ -164,14 +165,12 @@ s32 dnas_file_size(char *path) {
 /* localdecomp:start func_L39_004D4E68 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 extern s32 dnas_des_decrypt(void *, void *, void *, s32);
 extern s32 dnas_des_cbc_decrypt(void *, void *, void *, void *, s32);
-extern s32 dnas_random(void);
 extern u8 dnas_file_field_material[];
 extern u8 dnas_file_field_iv[];
 
-/* dnas_decode_file_field: Decode the fixed 32-byte file field in place. Return zero or -1. */
+/* Decode the fixed 32-byte file field in place. Return zero or -1. */
 s32 dnas_decode_file_field(void *field) {
     u8 key[16];
     s32 ret = -1;
@@ -196,15 +195,13 @@ s32 dnas_decode_file_field(void *field) {
 /* localdecomp:start func_L39_004D5030 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
 extern s32 dnas_file_size(char *);
-extern s32 sce_open(char *, s32);
-extern s32 sce_lseek(s32, s32, s32);
 extern s32 sce_read(s32, void *, s32);
-extern s32 sce_close(s32);
 
-/* dnas_read_file_trailer: Read the last 160 bytes of path into field and signature. Return zero
- * only on complete reads and close, otherwise -1. */
+/*
+ * Read the last 160 bytes of path into field and signature. Return zero only on complete reads and
+ * close, otherwise -1.
+ */
 s32 dnas_read_file_trailer(char *path, void *field, void *signature) {
     s32 fd = -1;
     s32 ret = -1;
@@ -237,8 +234,7 @@ LINKER_REMNANT("asm/levels", func_L39_004D51E8);
 extern s32 sce_sif_bind_rpc(s32, s32, s32);
 extern s32 mp_delay_thread_us(s32);
 
-/* dnas_rpc_bind: Bind client to the RPC service using mode. Retry until the server appears.
- * Return zero or -1. */
+/* Bind client to the RPC service using mode. Retry until the server appears. Return zero or -1. */
 s32 dnas_rpc_bind(s32 *client, s32 service, s32 mode) {
     s32 attempt;
     s32 ret;
@@ -271,11 +267,12 @@ s32 dnas_rpc_bind(s32 *client, s32 service, s32 mode) {
 
 /* localdecomp:start func_L39_004D5288 */
 extern s32 sce_sif_call_rpc(void *, s32, s32, s32, s32, void *, s32, s32, s32);
-extern s32 mp_delay_thread_us(s32);
 
 /* call the RPC, retrying up to 100 times with a 10 ms delay between tries */
-/* dnas_rpc_call: Issue the RPC command with the supplied mode, buffers and completion callback.
- * Retry up to 100 times and return zero or -1. */
+/*
+ * Issue the RPC command with the supplied mode, buffers and completion callback. Retry up to 100
+ * times and return zero or -1.
+ */
 s32 dnas_rpc_call(void *client, s32 command, s32 mode, s32 request, s32 request_size, void *reply, s32 reply_size, s32 callback, s32 argument) {
     s32 attempt;
     s32 ret;
@@ -305,8 +302,7 @@ extern u8 dnas_session[];
 extern s32 mp_wait_sema(s32);
 extern s32 dnas_transition(s32, s32, s32);
 
-/* dnas_finish_operation: Close the transport, clear the session token and publish the error or
- * an aborted result. */
+/* Close the transport, clear the session token and publish the error or an aborted result. */
 void dnas_finish_operation(s32 error, s32 aborted)
 {
     u8 *session = dnas_session;
@@ -318,35 +314,30 @@ void dnas_finish_operation(s32 error, s32 aborted)
         token[i] = 0;
     }
     session = dnas_session;
-    mp_wait_sema(*(s32 *)(session + 0x106D4));
-    dnas_transition(0, aborted ? -1 : *(s32 *)(session + 0x106B4), error);
+    mp_wait_sema(((struct DnasSession *)session)->unk_106D4);
+    dnas_transition(0, aborted ? -1 : ((struct DnasSession *)session)->state, error);
 }
 /* localdecomp:end func_L39_004D5370 */
 
 /* localdecomp:start func_L39_004D5420 */
-extern u8 dnas_session[];
 extern void dnas_finish_operation(s32, s32);
 extern void mp_poll_sema(s32);
-extern s32 mp_wait_sema(s32);
 extern void mp_signal_sema(s32);
 
-/* dnas_reset_after_abort: Finish a cancelled operation, consume a pending wakeup and clear the
- * abort flag under lock. */
+/* Finish a cancelled operation, consume a pending wakeup and clear the abort flag under lock. */
 void dnas_reset_after_abort(void)
 {
     u8 *session = dnas_session;
 
     dnas_finish_operation(0, 1);
-    mp_poll_sema(*(s32 *)(session + 0x106C4));
-    mp_wait_sema(*(s32 *)(session + 0x106C8));
-    *(s32 *)(session + 0x106F4) = 0;
-    mp_signal_sema(*(s32 *)(session + 0x106C8));
+    mp_poll_sema(((struct DnasSession *)session)->unk_106C4);
+    mp_wait_sema(((struct DnasSession *)session)->status_lock);
+    ((struct DnasSession *)session)->abort_requested = 0;
+    mp_signal_sema(((struct DnasSession *)session)->status_lock);
 }
 /* localdecomp:end func_L39_004D5420 */
 
 /* localdecomp:start func_L39_004D5488 */
-extern u8 dnas_session[];
-extern void mp_poll_sema(s32);
 
 typedef struct {
     u8 pad0[0x10684];
@@ -379,13 +370,10 @@ typedef struct {
 
 
 extern DnasPublicStatus dnas_public_status;
-extern s32 mp_wait_sema(s32);
-extern void mp_signal_sema(s32);
 extern s32 mp_refer_sema_status(s32, DnasSemaStatus *);
 
 
-/* word_004D5488: Pack completion code c with the worker result fields and return the public
- * status word. */
+/* Pack completion code c with the worker result fields and return the public status word. */
 static __inline__ s32 word_004D5488(s32 code) {
     s32 result_class = ((DnasStateView *)dnas_session)->result_class;
     s32 result_detail = ((DnasStateView *)dnas_session)->result_detail;
@@ -394,8 +382,10 @@ static __inline__ s32 word_004D5488(s32 code) {
     return (((result_detail << 4) | (result_class << 8)) & 0x3F0) | ((code << 24) | (result_flags << 2));
 }
 
-/* dnas_transition: Check the current state before entering next_state. On reset, translate
- * previous and error into public status. Return zero or a negative error. */
+/*
+ * Check the current state before entering next_state. On reset, translate previous and error into
+ * public status. Return zero or a negative error.
+ */
 s32 dnas_transition(s32 next_state, s32 previous, s32 error) {
     s32 ret = 0;
     DnasSemaStatus sema;
@@ -494,8 +484,7 @@ out:
 /* localdecomp:start func_L39_004D58E0 */
 extern s32 dnas_request_waiters[];
 
-/* dnas_waiting_for_request: Return whether the authentication worker is waiting for a start
- * request. */
+/* Return whether the authentication worker is waiting for a start request. */
 s32 dnas_waiting_for_request(void) {
     return dnas_request_waiters[0] > 0;
 }
@@ -504,7 +493,7 @@ s32 dnas_waiting_for_request(void) {
 /* localdecomp:start func_L39_004D58F0 */
 extern s32 dnas_followup_waiters[];
 
-/* dnas_waiting_for_followup: Return whether the worker is waiting for the second request. */
+/* Return whether the worker is waiting for the second request. */
 s32 dnas_waiting_for_followup(void) {
     return dnas_followup_waiters[0] > 0;
 }
@@ -512,9 +501,8 @@ s32 dnas_waiting_for_followup(void) {
 
 /* localdecomp:start func_L39_004D5900 */
 extern s32 dnas_request_signal[];
-extern void mp_signal_sema(s32);
 
-/* dnas_wake_request: Signal the initial request semaphore and return zero. */
+/* Signal the initial request semaphore and return zero. */
 s32 dnas_wake_request(void) {
     s32 r;
 
@@ -528,9 +516,8 @@ s32 dnas_wake_request(void) {
 
 /* localdecomp:start func_L39_004D5928 */
 extern s32 dnas_followup_signal[];
-extern void mp_signal_sema(s32);
 
-/* dnas_wake_followup: Signal the follow-up semaphore and return zero. */
+/* Signal the follow-up semaphore and return zero. */
 s32 dnas_wake_followup(void) {
     do {
         mp_signal_sema(dnas_followup_signal[0]);
@@ -541,9 +528,8 @@ s32 dnas_wake_followup(void) {
 
 /* localdecomp:start func_L39_004D5950 */
 extern void dnas_write_header_pair(void *);
-extern s32 dnas_random(void);
 
-/* dnas_mode_is: Return whether the upper mode bits in the request header select mode. */
+/* Return whether the upper mode bits in the request header select mode. */
 s32 dnas_mode_is(s32 mode) {
     u8 header[16];
     u8 *bytes;
@@ -560,10 +546,8 @@ s32 dnas_mode_is(s32 mode) {
 /* localdecomp:end func_L39_004D5950 */
 
 /* localdecomp:start func_L39_004D5A40 */
-extern void dnas_write_header_pair(void *);
-extern s32 dnas_random(void);
 
-/* dnas_submode_is: Return whether bits 8 through 10 of the request header select submode. */
+/* Return whether bits 8 through 10 of the request header select submode. */
 s32 dnas_submode_is(s32 submode) {
     u8 header[16];
     u8 *bytes;
@@ -582,7 +566,7 @@ s32 dnas_submode_is(s32 submode) {
 /* localdecomp:start func_L39_004D5B30 */
 extern s32 dnas_shutdown_requested[];
 
-/* dnas_is_shutting_down: Return whether the DNAS client requested worker termination. */
+/* Return whether the DNAS client requested worker termination. */
 s32 dnas_is_shutting_down(void) {
     return dnas_shutdown_requested[0] > 0;
 }
@@ -591,7 +575,7 @@ s32 dnas_is_shutting_down(void) {
 /* localdecomp:start func_L39_004D5B40 */
 extern s32 dnas_cancel_requested[];
 
-/* dnas_abort_pending: Return whether the DNAS client requested cancellation. */
+/* Return whether the DNAS client requested cancellation. */
 s32 dnas_abort_pending(void) {
     return dnas_cancel_requested[0] > 0;
 }
@@ -609,12 +593,12 @@ typedef struct DnasTimeoutWorkerView {
 extern DnasTimeoutWorkerView dnas_session_004D5B50;
 extern s32 mp_get_thread_id(void);
 extern s32 camera_swing_cond(s32);
-extern s32 mp_wait_sema(s32);
-extern void mp_signal_sema(s32);
 extern s32 dnas_abort(void);
 
-/* dnas_timeout_worker: Wait for the alarm and request cancellation with the timeout flag set.
- * Return zero if thread setup fails. */
+/*
+ * Wait for the alarm and request cancellation with the timeout flag set. Return zero if thread
+ * setup fails.
+ */
 s32 dnas_timeout_worker(void) {
     DnasTimeoutWorkerView *session;
 
@@ -633,8 +617,6 @@ s32 dnas_timeout_worker(void) {
 /* localdecomp:end func_L39_004D5B50 */
 
 /* localdecomp:start func_L39_004D5BE8 */
-/* The DNAS client's worker loop: three start-up calls through the context's function table, then a
-   state machine on the context's state (0x106B4), with one error handler and one cancel path. */
 typedef struct DnasAuthWorkerView {
     u8 pad0[0x200];
     s32 secure;
@@ -680,8 +662,10 @@ typedef struct SEMA_004D5BE8 {
 
 extern DnasAuthWorkerView dnas_session_004D5BE8;
 
-/* dnas_auth_worker: Run the authentication state machine. Wait for requests, exchange DNAS
- * messages and publish progress. Return a startup error or the transport cleanup result. */
+/*
+ * Run the authentication state machine. Wait for requests, exchange DNAS messages and publish
+ * progress. Return a startup error or the transport cleanup result.
+ */
 s32 dnas_auth_worker(void) {
     extern s32 mp_poll_sema_004D5BE8(s32);
     extern s32 mp_refer_sema_status_004D5BE8(s32, SEMA_004D5BE8 *);

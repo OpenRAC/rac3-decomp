@@ -11,7 +11,7 @@ extern void voice_weight_predictor(const f32 *, f32 *, s32, f32);
 extern void voice_cosine_window(f32 *, s32, f32, f32);
 
 /* localdecomp:start voice_hamming_window */
-/* voice_hamming_window: Apply a Hamming window to samples with normalization two over length. */
+/* Apply a Hamming window to samples with normalization two over length. */
 void voice_hamming_window(f32 *samples, s32 length)
 {
     f32 scale = 2.0f / length;
@@ -23,8 +23,7 @@ void voice_hamming_window(f32 *samples, s32 length)
 extern f32 func_00136AA8(f32);
 
 /* localdecomp:start voice_cosine_window */
-/* voice_cosine_window: Weight length samples from both ends with offset minus a cosine scaled by
- * scale. */
+/* Weight length samples from both ends with offset minus a cosine scaled by scale. */
 void voice_cosine_window(f32 *samples, s32 length, f32 offset, f32 scale)
 {
     f32 *end = samples + (length - 1);
@@ -83,8 +82,10 @@ void voice_cosine_window(f32 *samples, s32 length, f32 offset, f32 scale)
 extern void *(*voice_allocate)(s32, s32);
 
 /* localdecomp:start voice_create_sample_ring */
-/* voice_create_sample_ring: Allocate a ring for capacity samples and store it in out. Return 1 if
- * the ring header allocation fails or 0 after requesting storage. */
+/*
+ * Allocate a ring for capacity samples and store it in out. Return 1 if the ring header allocation
+ * fails or 0 after requesting storage.
+ */
 s32 voice_create_sample_ring(s32 capacity, SampleRing **out)
 {
     SampleRing *ring = voice_allocate(1, sizeof(*ring));
@@ -106,7 +107,7 @@ s32 voice_create_sample_ring(s32 capacity, SampleRing **out)
 extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_free_sample_ring */
-/* voice_free_sample_ring: Release the sample array and ring at out, then clear out. */
+/* Release the sample array and ring at out, then clear out. */
 void voice_free_sample_ring(SampleRing **out)
 {
     if (*out) {
@@ -126,8 +127,10 @@ extern s32 voice_wrap_index(s32, s32, s32);
 extern void *func_00184FF8(void *, const void *, s32);
 
 /* localdecomp:start voice_append_samples */
-/* voice_append_samples: Copy count samples from src into ring at delta from its cursor. Advance
- * the original cursor by count. */
+/*
+ * Copy count samples from src into ring at delta from its cursor. Advance the original cursor by
+ * count.
+ */
 void voice_append_samples(SampleRing *ring, s32 delta, s32 count, const f32 *src)
 {
     s32 capacity = ring->capacity;
@@ -147,8 +150,9 @@ void voice_append_samples(SampleRing *ring, s32 delta, s32 count, const f32 *src
 /* localdecomp:end voice_append_samples */
 
 /* localdecomp:start voice_read_window */
-/* voice_read_window: Copy count samples centered center samples behind the source cursor to dst,
- * wrapping as needed. */
+/*
+ * Copy count samples centered center samples behind the source cursor to dst, wrapping as needed.
+ */
 void voice_read_window(void *source, s32 center, s32 count, f32 *dst)
 {
     SampleRing *ring = source;
@@ -168,15 +172,17 @@ void voice_read_window(void *source, s32 center, s32 count, f32 *dst)
 /* localdecomp:end voice_read_window */
 
 /* localdecomp:start voice_wrap_index */
-/* voice_wrap_index: Return start plus delta wrapped into the ring of count samples. */
+/* Return start plus delta wrapped into the ring of count samples. */
 s32 voice_wrap_index(s32 delta, s32 start, s32 count) {
     return (count + (start + delta % count)) % count;
 }
 /* localdecomp:end voice_wrap_index */
 
 /* localdecomp:start voice_levinson_durbin */
-/* voice_levinson_durbin: Solve the order-step prediction problem from corr. Write predictor
- * coeff, reflection coefficients and residual energy. */
+/*
+ * Solve the order-step prediction problem from corr. Write predictor coeff, reflection
+ * coefficients and residual energy.
+ */
 void voice_levinson_durbin(f32 *corr, s32 order, f32 *coeff, f32 *reflection, f32 *residual)
 {
     f32 scratch[20];
@@ -228,8 +234,7 @@ void voice_levinson_durbin(f32 *corr, s32 order, f32 *coeff, f32 *reflection, f3
 /* localdecomp:end voice_levinson_durbin */
 
 /* localdecomp:start voice_find_local_peaks */
-/* voice_find_local_peaks: Scan energy between start and end. Store up to limit peak indices and
- * write count. */
+/* Scan energy between start and end. Store up to limit peak indices and write count. */
 void voice_find_local_peaks(f32 *energy, s32 start, s32 end, s32 limit, s32 *indices, s32 *count)
 {
     s32 found = 0;
@@ -255,8 +260,10 @@ extern f32 func_00184C40(f32);
 extern f32 func_00184C60(f32);
 
 /* localdecomp:start voice_build_envelope */
-/* voice_build_envelope: Fill out with 256 levels from count peaks and positions over spectrum.
- * Use width for spacing and limit the number of bands. Taper the tail. */
+/*
+ * Fill out with 256 levels from count peaks and positions over spectrum. Use width for spacing and
+ * limit the number of bands. Taper the tail.
+ */
 void voice_build_envelope(f32 *spectrum, f32 *peaks, f32 *positions, s32 count, f32 width,
                    f32 *out, s32 limit)
 {
@@ -294,8 +301,10 @@ void voice_build_envelope(f32 *spectrum, f32 *peaks, f32 *positions, s32 count, 
 /* localdecomp:end voice_build_envelope */
 
 /* localdecomp:start voice_pick_band_peaks */
-/* voice_pick_band_peaks: Choose the strongest of count peaks and positions in each width-wide
- * band. Fill levels and bins, falling back to spectrum. Return the number up to limit. */
+/*
+ * Choose the strongest of count peaks and positions in each width-wide band. Fill levels and bins,
+ * falling back to spectrum. Return the number up to limit.
+ */
 s32 voice_pick_band_peaks(f32 *spectrum, f32 *peaks, f32 *positions, s32 count, f32 width,
                   f32 *levels, f32 *bins, s32 limit)
 {
@@ -343,12 +352,13 @@ s32 voice_pick_band_peaks(f32 *spectrum, f32 *peaks, f32 *positions, s32 count, 
 /* localdecomp:end voice_pick_band_peaks */
 
 extern void voice_complex_energy(const f32 *, const f32 *, s32, f32 *);
-extern void voice_find_local_peaks(f32 *, s32, s32, s32, s32 *, s32 *);
 extern f32 voice_parabolic_peak(f32, f32, f32, f32 *);
 
 /* localdecomp:start voice_measure_peaks */
-/* voice_measure_peaks: Compute energy from real and imag, then interpolate up to limit peaks and
- * positions. Write count or substitute 36 samples for a sparse spectrum. */
+/*
+ * Compute energy from real and imag, then interpolate up to limit peaks and positions. Write count
+ * or substitute 36 samples for a sparse spectrum.
+ */
 void voice_measure_peaks(f32 *real, f32 *imag, f32 *energy, f32 *peaks, f32 *positions,
                    s32 *count, s32 limit)
 {
@@ -380,8 +390,10 @@ void voice_measure_peaks(f32 *real, f32 *imag, f32 *energy, f32 *peaks, f32 *pos
 /* localdecomp:end voice_measure_peaks */
 
 /* localdecomp:start voice_weight_predictor */
-/* voice_weight_predictor: Multiply each coefficient from src through order by the corresponding
- * power of scale and write dst. */
+/*
+ * Multiply each coefficient from src through order by the corresponding power of scale and write
+ * dst.
+ */
 void voice_weight_predictor(const f32 *src, f32 *dst, s32 order, f32 scale) {
     s32 i;
     f32 weight = 1.0f;
@@ -394,8 +406,10 @@ void voice_weight_predictor(const f32 *src, f32 *dst, s32 order, f32 scale) {
 /* localdecomp:end voice_weight_predictor */
 
 /* localdecomp:start voice_peak_distances */
-/* voice_peak_distances: Build weights and distances from count levels and bins plus one- and
- * two-peak differences. Write size within limit. range is unused. */
+/*
+ * Build weights and distances from count levels and bins plus one- and two-peak differences. Write
+ * size within limit. range is unused.
+ */
 void voice_peak_distances(f32 *levels, f32 *bins, s32 count, f32 *weights, f32 *distances,
                    s32 *size, s32 limit, f32 range)
 {
@@ -438,8 +452,10 @@ void voice_peak_distances(f32 *levels, f32 *bins, s32 count, f32 *weights, f32 *
 /* localdecomp:end voice_peak_distances */
 
 /* localdecomp:start voice_parabolic_peak */
-/* voice_parabolic_peak: Fit left, center and right. Write the interpolated peak and return its
- * offset from center, or zero for zero curvature. */
+/*
+ * Fit left, center and right. Write the interpolated peak and return its offset from center, or
+ * zero for zero curvature.
+ */
 f32 voice_parabolic_peak(f32 left, f32 center, f32 right, f32 *peak)
 {
     f32 curvature = (left + right) * 0.5f - center;
@@ -458,16 +474,15 @@ f32 voice_parabolic_peak(f32 left, f32 center, f32 right, f32 *peak)
 
 extern s32 voice_vu_mode;
 extern void voice_warp_spectrum(f32 *, f32 *);
-extern f32 func_00184C60(f32);
 extern void *func_00184F30(void *, s32, s32);
 extern void voice_vu_inverse_fft(f32 *, f32 *, s32);
 extern void voice_inverse_real_fft(f32 *, f32 *, s32);
-extern void voice_levinson_durbin(f32 *, s32, f32 *, f32 *, f32 *);
-extern f32 func_00184C40(f32);
 
 /* localdecomp:start voice_analyze_predictor */
-/* voice_analyze_predictor: Derive gain, predictor coeff and reflection coefficients of the
- * requested order from spectrum via inverse transform and autocorrelation. */
+/*
+ * Derive gain, predictor coeff and reflection coefficients of the requested order from spectrum
+ * via inverse transform and autocorrelation.
+ */
 void voice_analyze_predictor(f32 *spectrum, s32 order, f32 *gain, f32 *coeff, f32 *reflection)
 {
     f32 corr[16];
@@ -517,8 +532,7 @@ TEXT_PADDING(2);
 extern f32 func_00136CC8(f32);
 
 /* localdecomp:start voice_reflection_angles */
-/* voice_reflection_angles: Write the inverse sine of count reflection coefficients from src to
- * dst. */
+/* Write the inverse sine of count reflection coefficients from src to dst. */
 void voice_reflection_angles(s32 count, const f32 *src, f32 *dst)
 {
     while (count) {
@@ -534,8 +548,10 @@ extern f32 voice_refine_lag(f32 *, s32, f32, f32, f32 *);
 extern f32 voice_interpolate_strength(f32, f32, f32, f32 *, f32);
 
 /* localdecomp:start voice_interpolate_frame */
-/* voice_interpolate_frame: Estimate the intermediate period and strength in frame from state,
- * center and level. Honor the doubled period flag. mode is unused. */
+/*
+ * Estimate the intermediate period and strength in frame from state, center and level. Honor the
+ * doubled period flag. mode is unused.
+ */
 void voice_interpolate_frame(VoiceEncoder *state, f32 *frame, s32 center, s16 mode,
                    f32 level, s32 doubled)
 {
@@ -559,8 +575,10 @@ void voice_interpolate_frame(VoiceEncoder *state, f32 *frame, s32 center, s16 mo
 /* localdecomp:end voice_interpolate_frame */
 
 /* localdecomp:start voice_interpolate_strength */
-/* voice_interpolate_strength: Blend left and right voicing strengths using score, level and
- * previous level. Update previous and return a value from zero to one. */
+/*
+ * Blend left and right voicing strengths using score, level and previous level. Update previous
+ * and return a value from zero to one.
+ */
 f32 voice_interpolate_strength(f32 left, f32 right, f32 level, f32 *previous, f32 score)
 {
     f32 result;
@@ -596,12 +614,13 @@ f32 voice_interpolate_strength(f32 left, f32 right, f32 level, f32 *previous, f3
 /* localdecomp:end voice_interpolate_strength */
 
 extern s32 voice_window_length(f32);
-extern void voice_read_window(void *, s32, s32, f32 *);
 extern void voice_hamming_window(f32 *, s32);
 
 /* localdecomp:start voice_window_pitch_samples */
-/* voice_window_pitch_samples: Choose length from period, copy samples around center from ring to
- * dst and apply the normalized window. */
+/*
+ * Choose length from period, copy samples around center from ring to dst and apply the normalized
+ * window.
+ */
 void voice_window_pitch_samples(SampleRing *ring, f32 *dst, s32 *length, s32 center, f32 period)
 {
     *length = voice_window_length(period);
@@ -611,8 +630,10 @@ void voice_window_pitch_samples(SampleRing *ring, f32 *dst, s32 *length, s32 cen
 /* localdecomp:end voice_window_pitch_samples */
 
 /* localdecomp:start voice_blend_period */
-/* voice_blend_period: Average similar periods first and second. Otherwise return the stronger
- * candidate by strength1 and strength2, avoiding a weak short period. */
+/*
+ * Average similar periods first and second. Otherwise return the stronger candidate by strength1
+ * and strength2, avoiding a weak short period.
+ */
 f32 voice_blend_period(f32 first, f32 second, f32 strength1, f32 strength2)
 {
     f32 period;
@@ -638,12 +659,13 @@ f32 voice_blend_period(f32 first, f32 second, f32 strength1, f32 strength2)
 
 extern const f32 voice_lag_score_floor __attribute__((section(".lit")));
 extern f32 func_00185480(const f32 *, const f32 *, s32);
-extern f32 voice_parabolic_peak(f32, f32, f32, f32 *);
 extern f32 sqrtf(f32);
 
 /* localdecomp:start voice_refine_lag */
-/* voice_refine_lag: Search samples of the given length near period within fraction, capped at
- * four samples. Return the interpolated lag and write normalized correlation to score. */
+/*
+ * Search samples of the given length near period within fraction, capped at four samples. Return
+ * the interpolated lag and write normalized correlation to score.
+ */
 f32 voice_refine_lag(f32 *samples, s32 length, f32 period, f32 fraction, f32 *score)
 {
     f32 values[3];

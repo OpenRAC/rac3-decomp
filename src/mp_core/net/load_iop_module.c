@@ -15,9 +15,10 @@ extern s32 func_00126600(s32);
 extern s32 sce_sif_load_module_buffer(void *, s32, void *);
 
 /* localdecomp:start net_load_iop_module */
-/* net_load_iop_module: Transfer size bytes from source to the IOP destination and start the
- * module with args of length argSize. Return the loader result or -1 if the transfer did not
- * start. */
+/*
+ * Transfer size bytes from source to the IOP destination and start the module with args of length
+ * argSize. Return the loader result or -1 if the transfer did not start.
+ */
 s32 net_load_iop_module(void *source, s32 size, void *destination, s32 argSize, void *args)
 {
     ModuleTransfer transfer;
@@ -42,8 +43,7 @@ extern long timer_ticks(void);
 extern long func_00130760(long, long);
 
 /* localdecomp:start net_input_clock */
-/* net_input_clock: Return elapsed milliseconds for keyboard repeat timing by dividing the tick
- * count by 0x24000. */
+/* Return elapsed milliseconds for keyboard repeat timing by dividing the tick count by 0x24000. */
 long net_input_clock(void)
 {
     return func_00130760(timer_ticks(), 0x24000);

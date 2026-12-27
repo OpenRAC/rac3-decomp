@@ -9,6 +9,8 @@ extern s32 func_U_002800C8(s32 *);
 void func_U_00295BF8(s16, s32, s32, s32);
 extern u8 D_U_00244810_00295F58;
 
+/* Tick the countdown and apply 15-frame fades at each end of the 300-frame scene. Return whether
+   the timer has expired. */
 s32 mp_update_timed_transition_us(void) {
     s32 temp_s0;
 

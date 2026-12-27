@@ -6,7 +6,7 @@
 #define hero D_001A4BE0_004BBD90
 #undef sound_stream_state
 #define sound_stream_state D_001CCFD0_004BBD90
-#undef vendor_screen_004BBD90
-#define vendor_screen_004BBD90 D_L01_002446C0_004BBD90
+#undef vendor_screen
+#define vendor_screen D_L01_002446C0_004BBD90
 
 #endif

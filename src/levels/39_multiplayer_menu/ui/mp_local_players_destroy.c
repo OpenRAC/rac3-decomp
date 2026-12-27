@@ -3,17 +3,19 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_006AD978 */
 extern u8 mp_local_players_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* mp_local_players_destroy: (screen, flags) Restore the local staging method table and call the
- * base destructor with the supplied flags. */
-void mp_local_players_destroy(void *screen, s32 flags)
+/* Restore the local staging method table and call the base destructor with the supplied flags. */
+void mp_local_players_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = mp_local_players_methods;
+    screen->unk_60 = mp_local_players_methods;
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006AD978 */
@@ -59,21 +61,16 @@ typedef struct LocalPlayersScreen {
     s32 skinCount;
     s32 teamCount;
 } LocalPlayersScreen;
-typedef struct LocalPlayersLevelData {
-    u8 pad[0x17C];
-    s16 level;
-    u8 pad17E[2];
-    s32 mode;
-    u8 pad184[0x19];
-    s8 teamPlay;
-} LocalPlayersLevelData;
-typedef struct LocalPlayersLabelsRef { s32 labels[10]; } LocalPlayersLabelsRef;
-typedef union LocalPlayersNamesData { char buf[0x50]; LocalPlayersLabelsRef names; } LocalPlayersNamesData;
+typedef struct LocalPlayersLabelsRef {
+    /* 0x00 */ s32 labels[10];
+} LocalPlayersLabelsRef;
 
-typedef struct LocalPlayersWordsRef { s32 words[4]; } LocalPlayersWordsRef;
+typedef struct LocalPlayersWordsRef {
+    /* 0x00 */ s32 words[4];
+} LocalPlayersWordsRef;
 extern LocalPlayersWordsRef mp_match_rules __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00241640, 16");
-extern LocalPlayersLevelData *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 extern f32 D_001DD3F4_sda;
 extern f32 D_001DD3F8_sda;
 extern f32 D_001DD3FC_sda;
@@ -122,16 +119,17 @@ extern void mp_local_players_load_profiles(LocalPlayersScreen *, s32, s32);
 extern void mp_local_players_enable_start(u8 *);
 extern void music_play_random_mp(s32, s32, s32);
 
-/* label_006AD9A0: (slot, fmt, id) Format a localized label in the buffer and install it on the
- * widget. */
+/* Format a localized label in the buffer and install it on the widget. */
 static __inline__ void label_006AD9A0(LocalPlayersWidget **slot, char *fmt, s32 id) {
     char buffer[0x50];
     mp_sprintf(buffer, fmt, text_get(id));
     (*slot)->methods->setText(*slot, (s32)buffer);
 }
 
-/* mp_local_players_open: (screen) Screen 23 (local staging). Show the map and mode and prepare
- * the four local slots. Allow eight team choices for Deathmatch, two otherwise. */
+/*
+ * Screen 23 (local staging). Show the map and mode and prepare the four local slots. Allow eight
+ * team choices for Deathmatch, two otherwise.
+ */
 void mp_local_players_open(LocalPlayersScreen *screen) {
     s32 caption;
     f32 spacing;
@@ -218,7 +216,7 @@ void mp_local_players_open(LocalPlayersScreen *screen) {
         screen->active[i] = 0;
         mp_sprintf(screen->playerNames[i], mp_local_player_name_format, text_get(0x1424), i + 1);
         screen->skins[i] = 0;
-        if (mp_match_settings_ptr->mode == 2 && mp_match_settings_ptr->teamPlay == 0) {
+        if (mp_match_settings_ptr->mode == 2 && mp_match_settings_ptr->options.team_play == 0) {
             screen->teams[i] = i;
         } else {
             screen->teams[i] = i % 2;
@@ -249,7 +247,7 @@ extern void mp_menu_close(void *);
 extern void mp_local_players_close(void *);
 
 extern void mp_menu_slot_pop();
-/* mp_local_players_close: (screen) Pop the GUI slot and close the local staging widgets. */
+/* Pop the GUI slot and close the local staging widgets. */
 void mp_local_players_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);
@@ -275,7 +273,6 @@ typedef struct LocalPlayersScreen11 {
     u8 pad120[0x170];
     s32 focus;
 } LocalPlayersScreen11;
-extern void mp_local_players_enable_start(u8 *);
 extern void mp_local_players_refresh_rows(void *);
 extern void mp_local_players_start(void *);
 extern void level_sound_play_now(s32, s32, s32);
@@ -283,15 +280,13 @@ extern void mp_local_players_leave(void *, s32, s32, s32);
 extern s32 mp_menu_input(void *, s32);
 extern void mp_local_players_poll_pads(void *);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
-extern f32 D_001DD414_sda;
-extern f32 D_001DD41C_sda;
-extern f32 D_001DD444_sda;
 extern f32 D_001DD474_sda;
 extern f32 D_001DD478_sda;
 
-/* mp_local_players_input: (screen, event) Refresh the slots, start the local game or ask to
- * leave. Poll individual controllers between commands. Return 1 for a handled event, 0
- * otherwise. */
+/*
+ * Refresh the slots, start the local game or ask to leave. Poll individual controllers between
+ * commands. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_local_players_input(LocalPlayersScreen11 *screen, s32 event) {
     s32 x;
     f32 y;

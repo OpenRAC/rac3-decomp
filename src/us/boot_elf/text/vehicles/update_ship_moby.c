@@ -1,68 +1,37 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vehicles_types.h"
 
-/* NTSC-U counterpart of func_003A5CC0 (src/boot_elf/text/3A5CC0.c): the 60 Hz rates of the `approach_eased` easing call (1/1800, 1/60) */
-typedef int u128_t __attribute__((mode(TI)));
+/*
+ * NTSC-U version of `update_ship_moby`: the 60 Hz rates of the `approach_eased` easing call
+ * (1/1800, 1/60).
+ */
 
-/* declarations of 3A57E8.c's earlier functions */
-typedef struct ShipPartVars { u8 pad[8]; void *f8; } ShipPartVars;
-typedef struct { u8 pad[0x30]; u8 f30; u8 pad31; s16 f32; u16 f34; u8 pad36[0x63 - 0x36]; u8 f63; u8 pad64[4]; ShipPartVars *f68; } ShipPartMoby;
-extern void create_ship_parts(ShipPartMoby *obj);
+extern void create_ship_parts(struct Moby *obj);
 
 /* localdecomp:start func_U_003A5B80 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A5CC0;
-typedef struct { V4_003A5CC0 r[4]; } ShipMatrix;
-typedef struct { u8 pad[0x10]; s32 f10; } ShipPartMobyClass;
-typedef struct {
-    V4_003A5CC0 f00;
-    V4_003A5CC0 pos;
-    u8 pad20[4];
-    ShipPartMobyClass *f24;
-    u8 pad28[0x34 - 0x28];
-    u16 f34;
-    u8 pad36[0x68 - 0x36];
-    u8 *f68;
-    u8 pad6C[0x98 - 0x6C];
-    s32 f98;
-    u8 pad9C[0xBC - 0x9C];
-    u8 fBC;
-    u8 padBD[0xC0 - 0xBD];
-    V4_003A5CC0 m[4];
-} ShipUpdateMoby;
-typedef struct {
-    u8 pad[0x80];
-    V4_003A5CC0 f80;
-    u8 pad90[0xB0 - 0x90];
-    V4_003A5CC0 fB0;
-    u8 padC0[0xE0 - 0xC0];
-    V4_003A5CC0 fE0;
-    u8 padF0[0x35C - 0xF0];
-    ShipUpdateMoby *f35C;
-    s32 f360;
-    u8 pad364[0x25C0 - 0x364];
-    s32 f25C0;
-} ShipUpdateHeroView;
-typedef struct { u8 pad[8]; f32 f8; } ShipWobbleHeightView;
-extern ShipUpdateHeroView hero_us;
-extern ShipUpdateMoby *D_U_0022D930[20];
+extern struct Hero hero_us;
+extern struct Moby *D_U_0022D930[20];
 extern ShipMatrix D_0016C650;
 extern ShipWobbleHeightView D_U_0022D980;
-extern u128_t D_U_002276E0[];
+extern vu0_q D_U_002276E0[];
 extern s32 game_mode_us;
 extern s32 D_U_001D5BEC;
 extern s32 level_current;
-extern V4_003A5CC0 D_U_001D6F00 __attribute__((section(".sdata")));
-extern V4_003A5CC0 D_U_001D6F10 __attribute__((section(".sdata")));
-extern V4_003A5CC0 D_U_001D6F20 __attribute__((section(".sdata")));
-extern V4_003A5CC0 D_U_001D6F30 __attribute__((section(".sdata")));
-extern V4_003A5CC0 D_U_001D6F40 __attribute__((section(".sdata")));
-extern V4_003A5CC0 D_U_001D6F50 __attribute__((section(".sdata")));
+extern vu0_v4 D_U_001D6F00 __attribute__((section(".sdata")));
+extern vu0_v4 D_U_001D6F10 __attribute__((section(".sdata")));
+extern vu0_v4 D_U_001D6F20 __attribute__((section(".sdata")));
+extern vu0_v4 D_U_001D6F30 __attribute__((section(".sdata")));
+extern vu0_v4 D_U_001D6F40 __attribute__((section(".sdata")));
+extern vu0_v4 D_U_001D6F50 __attribute__((section(".sdata")));
 extern f32 D_U_001D6F60[3] __attribute__((section(".sdata")));
 extern f32 D_U_001D6F6C;
 extern f32 D_U_001D6F70;
 extern f32 D_U_001D6F74[3] __attribute__((section(".sdata")));
-extern V4_003A5CC0 D_U_001D6F80 __attribute__((section(".sdata")));
+extern vu0_v4 D_U_001D6F80 __attribute__((section(".sdata")));
 __asm__(".extern D_U_001D6F00, 4");
 __asm__(".extern D_U_001D6F10, 4");
 __asm__(".extern D_U_001D6F20, 4");
@@ -96,18 +65,23 @@ extern void moby_sway_update();
 extern void refresh_moby_spatial_bounds_from_basis(void *);
 extern int moby_moving_collision(unsigned char *);
 extern void moby_record_motion(u8 *, void *, void *, void *);
-void update_ship_moby(ShipUpdateMoby *obj, s32 a1) {
+/* Per-frame update of the player's ship moby and the part mobys attached to it (created on first
+   use): orients and places the ship, eases a value in its animation data toward a rest height
+   (higher while the hero is close by and a line probe from him hits something), then moves every
+   part to follow joint 1 of the ship. A nonzero skip_aim stops level 11 from turning the ship
+   toward its fixed point. */
+void update_ship_moby(struct Moby *obj, s32 a1) {
     /* the stack slots the C++ original's block-scoped locals shared */
     union {
         ShipMatrix m;                               /* the camera matrix of the last part */
-        struct { V4_003A5CC0 v, d, o, e; } s;       /* work vectors of the first two parts */
+        struct { vu0_v4 v, d, o, e; } s;       /* work vectors of the first two parts */
     } u;
-    V4_003A5CC0 base;
+    vu0_v4 base;
     union {
-        struct { V4_003A5CC0 at, dir; } aim;        /* turn towards the fixed point */
-        struct { V4_003A5CC0 pos, rot, tmp; } ch;   /* one child: old position and angles */
+        struct { vu0_v4 at, dir; } aim;        /* turn towards the fixed point */
+        struct { vu0_v4 pos, rot, tmp; } ch;   /* one child: old position and angles */
     } w;
-    V4_003A5CC0 *target;
+    vu0_v4 *target;
     s32 flag;
     s32 r;
     s32 i;
@@ -117,7 +91,7 @@ void update_ship_moby(ShipUpdateMoby *obj, s32 a1) {
     f32 h;
 
     if (D_U_0022D930[0] == 0) {
-        create_ship_parts((ShipPartMoby *)obj);
+        create_ship_parts(obj);
         if (game_mode_us == 0) {
             flag = 1;
             if (D_U_001D5BEC != 0) {
@@ -127,52 +101,52 @@ void update_ship_moby(ShipUpdateMoby *obj, s32 a1) {
                     u.s.v.z = 819.262f;
                     for (i = 0; i < 25; i++) {
                         s = 1.0f;
-                        if (0.0f < hero_us.fB0.w) s = -1.0f;
-                        vec_sub_ab(&u.s.d, &u.s.v, &obj->pos);
+                        if (0.0f < hero_us.gravity_point.w) s = -1.0f;
+                        vec_sub_ab(&u.s.d, &u.s.v, &obj->position);
                         vec_set_length(&u.s.d, &u.s.d, s);
                         vec_scale((f32 *)&u.s.d, &u.s.d, -1.0f);
-                        matrix_align_up_from_down((s32)obj->m, (s32)&u.s.d, 0);
+                        matrix_align_up_from_down((s32)obj->matrix, (s32)&u.s.d, 0);
                     }
-                    matrix_to_angles((f32 *)obj->m, (f32 *)&obj->m[3]);
-                    if (vec_distance(&hero_us.fB0, &obj->pos) < 100.0f) {
+                    matrix_to_angles((f32 *)obj->matrix, (f32 *)&obj->rotation);
+                    if (vec_distance(&hero_us.gravity_point, &obj->position) < 100.0f) {
                         s = 1.0f;
-                        if (0.0f < hero_us.fB0.w) s = -1.0f;
-                        vec_sub_ba(&u.s.e, &u.s.v, &obj->pos);
+                        if (0.0f < hero_us.gravity_point.w) s = -1.0f;
+                        vec_sub_ba(&u.s.e, &u.s.v, &obj->position);
                         vec_set_length(&u.s.e, &u.s.e, s);
                         u.s.d = u.s.v;
                         vec_scale((f32 *)&u.s.o, &u.s.e, 1.0f);
-                        vec_add_ab(&u.s.o, &u.s.o, &obj->pos);
+                        vec_add_ab(&u.s.o, &u.s.o, &obj->position);
                         if (coll_line(&u.s.o, &u.s.d, 2, (s32)obj, 0) != 0) {
-                            *(u128_t *)&obj->pos = D_U_002276E0[0];
+                            *(vu0_q *)&obj->position = D_U_002276E0[0];
                         } else {
-                            obj->pos = u.s.d;
+                            obj->position = u.s.d;
                         }
                     }
                 } else {
                     for (j = 0; j < 8; j++) {
                         ((void (*)(void *, void *, s32))moby_gravity_direction)(obj, &u.s.v, 0);
-                        matrix_align_up_from_down((s32)obj->m, (s32)&u.s.v, 0);
+                        matrix_align_up_from_down((s32)obj->matrix, (s32)&u.s.v, 0);
                     }
-                    matrix_to_angles((f32 *)obj->m, (f32 *)&obj->m[3]);
-                    if (vec_distance(&hero_us.fB0, &obj->pos) < 100.0f) {
-                        raycast_to_gravity_center_front(&obj->pos, &obj->pos, 0, 0, 0.5f);
+                    matrix_to_angles((f32 *)obj->matrix, (f32 *)&obj->rotation);
+                    if (vec_distance(&hero_us.gravity_point, &obj->position) < 100.0f) {
+                        raycast_to_gravity_center_front(&obj->position, &obj->position, 0, 0, 0.5f);
                     }
                 }
             } else {
-                h = raycast_down_height_front(&obj->pos, 0, 0, 0.5f);
+                h = raycast_down_height_front(&obj->position, 0, 0, 0.5f);
                 if (h != 0.0f) {
-                    obj->pos.z = h;
+                    obj->position.z = h;
                 } else {
                     flag = 0;
                 }
             }
-            mat4_from_mat3(&D_0016C650, obj->m);
-            D_0016C650.r[3] = obj->pos;
+            mat4_from_mat3(&D_0016C650, obj->matrix);
+            D_0016C650.r[3] = obj->position;
             if (flag) {
-                vec_set_length(&u.s.v, &obj->m[2], D_U_001D6F6C);
-                vec_add_ab(&obj->pos, &obj->pos, &u.s.v);
+                vec_set_length(&u.s.v, &obj->matrix[2], D_U_001D6F6C);
+                vec_add_ab(&obj->position, &obj->position, &u.s.v);
             }
-            D_U_001D6F70 = obj->pos.z;
+            D_U_001D6F70 = obj->position.z;
         }
         front_moby_wobble_init(obj, &D_U_0022D980, 0, 0, &D_U_001D6F30, &D_U_001D6F40, &D_U_001D6F00, D_U_001D6F60,
                       &D_U_001D6F50, &D_U_001D6F10, &D_U_001D6F20);
@@ -184,31 +158,31 @@ void update_ship_moby(ShipUpdateMoby *obj, s32 a1) {
         if (sphere_frustum_classify(&u.s.v, 50.0f) == -1) return;
         if (game_mode_us == 0) {
             r = 0;
-            if (vec_distance_xy(&obj->pos, &hero_us.f80) < 6.0f) {
-                if (obj->fBC != 0) {
-                    V4_003A5CC0 *pv = &u.s.v;      /* the probe point, tried twice */
-                    *(u128_t *)&u.s.v = *(u128_t *)&hero_us.fE0;
+            if (vec_distance_xy(&obj->position, &hero_us.pos) < 6.0f) {
+                if (obj->class_byte != 0) {
+                    vu0_v4 *pv = &u.s.v;      /* the probe point, tried twice */
+                    *(vu0_q *)&u.s.v = *(vu0_q *)&hero_us.pickup_point;
                     u.s.v.z += 2.0f;
-                    if (coll_line(&hero_us.fE0, pv, 0, hero_us.f25C0, 0) != 0) {
+                    if (coll_line(&hero_us.pickup_point, pv, 0, (s32)hero_us.body_moby, 0) != 0) {
                         r = 1;
                     } else {
-                        vec_sub_ab(&u.s.d, &obj->pos, &hero_us.f80);
+                        vec_sub_ab(&u.s.d, &obj->position, &hero_us.pos);
                         u.s.d.z = 0.0f;
                         vec_set_length(&u.s.d, &u.s.d, 0.4f);
                         vec_add_ab(&u.s.v, &u.s.v, &u.s.d);
-                        r = coll_line(&hero_us.fE0, pv, 0, hero_us.f25C0, 0) != 0;
+                        r = coll_line(&hero_us.pickup_point, pv, 0, (s32)hero_us.body_moby, 0) != 0;
                     }
                 } else {
-                    *(u128_t *)&u.s.v = *(u128_t *)&hero_us.fE0;
+                    *(vu0_q *)&u.s.v = *(vu0_q *)&hero_us.pickup_point;
                     u.s.v.z += 2.0f;
-                    r = coll_line(&hero_us.fE0, &u.s.v, 0, hero_us.f25C0, 0) != 0;
+                    r = coll_line(&hero_us.pickup_point, &u.s.v, 0, (s32)hero_us.body_moby, 0) != 0;
                 }
             }
-            obj->fBC = r;
-            if (obj->fBC != 0 && D_U_001D5BEC == 0) {
-                approach_eased(&D_U_0022D980.f8, D_U_001D6F74, D_U_001D6F70 + 0.75f, 0.000555555569f, 0.000555555569f, 0.0166666675f);
+            obj->class_byte = r;
+            if (obj->class_byte != 0 && D_U_001D5BEC == 0) {
+                approach_eased(&D_U_0022D980.pos_x, D_U_001D6F74, D_U_001D6F70 + 0.75f, 0.000555555569f, 0.000555555569f, 0.0166666675f);
             } else {
-                approach_eased(&D_U_0022D980.f8, D_U_001D6F74, D_U_001D6F70, 0.000555555569f, 0.000555555569f, 0.0166666675f);
+                approach_eased(&D_U_0022D980.pos_x, D_U_001D6F74, D_U_001D6F70, 0.000555555569f, 0.000555555569f, 0.0166666675f);
             }
         }
     }
@@ -219,51 +193,51 @@ void update_ship_moby(ShipUpdateMoby *obj, s32 a1) {
         w.aim.at.y = 200.0f;
         w.aim.at.z = 819.262f;
         s = 1.0f;
-        if (0.0f < hero_us.fB0.w) s = -1.0f;
-        vec_sub_ab(&w.aim.dir, &w.aim.at, &obj->pos);
+        if (0.0f < hero_us.gravity_point.w) s = -1.0f;
+        vec_sub_ab(&w.aim.dir, &w.aim.at, &obj->position);
         vec_set_length(&w.aim.dir, &w.aim.dir, s);
         vec_scale((f32 *)&w.aim.dir, &w.aim.dir, -1.0f);
-        matrix_align_up_from_down((s32)obj->m, (s32)&w.aim.dir, 0);
-        matrix_to_angles((f32 *)obj->m, (f32 *)&obj->m[3]);
+        matrix_align_up_from_down((s32)obj->matrix, (s32)&w.aim.dir, 0);
+        matrix_to_angles((f32 *)obj->matrix, (f32 *)&obj->rotation);
     }
     for (k = 0; D_U_0022D930[k] != 0; k++) {
         u8 *f68;
 
-        if (obj->f34 & 1) {
-            D_U_0022D930[k]->f98 = 0;
-            D_U_0022D930[k]->f34 |= 0x41;
+        if (obj->mode_flags & 1) {
+            D_U_0022D930[k]->collision = 0;
+            D_U_0022D930[k]->mode_flags |= 0x41;
         } else {
-            D_U_0022D930[k]->f34 &= ~0x41;
-            D_U_0022D930[k]->f98 = D_U_0022D930[k]->f24->f10;
+            D_U_0022D930[k]->mode_flags &= ~0x41;
+            D_U_0022D930[k]->collision = ((ShipPartMobyClass *)D_U_0022D930[k]->pclass)->collision;
         }
-        w.ch.pos = D_U_0022D930[k]->pos;
-        w.ch.rot = D_U_0022D930[k]->m[3];
-        D_U_0022D930[k]->pos = obj->pos;
-        copy_matrix_rows3(D_U_0022D930[k]->m, &u.m);
+        w.ch.pos = D_U_0022D930[k]->position;
+        w.ch.rot = D_U_0022D930[k]->rotation;
+        D_U_0022D930[k]->position = obj->position;
+        copy_matrix_rows3(D_U_0022D930[k]->matrix, &u.m);
         if (game_mode_us == 2 || game_mode_us == 6) {
-            vec_rotate_by_matrix(&w.ch.tmp, &D_U_001D6F80, D_U_0022D930[k]->m);
-            vec_add_ab(&D_U_0022D930[k]->pos, &base, &w.ch.tmp);
+            vec_rotate_by_matrix(&w.ch.tmp, &D_U_001D6F80, D_U_0022D930[k]->matrix);
+            vec_add_ab(&D_U_0022D930[k]->position, &base, &w.ch.tmp);
         }
-        matrix_to_angles((f32 *)D_U_0022D930[k]->m, (f32 *)&D_U_0022D930[k]->m[3]);
+        matrix_to_angles((f32 *)D_U_0022D930[k]->matrix, (f32 *)&D_U_0022D930[k]->rotation);
         refresh_moby_spatial_bounds_from_basis(D_U_0022D930[k]);
-        f68 = D_U_0022D930[k]->f68;
-        vec_sub_ba(&w.ch.tmp, &D_U_0022D930[k]->pos, &w.ch.pos);
+        f68 = (u8 *)D_U_0022D930[k]->pvar;
+        vec_sub_ba(&w.ch.tmp, &D_U_0022D930[k]->position, &w.ch.pos);
         if (moby_moving_collision((unsigned char *)D_U_0022D930[k]) != 0) {
-            moby_record_motion(f68 + 0x30, &w.ch.tmp, &w.ch.rot, &D_U_0022D930[k]->m[3]);
+            moby_record_motion(f68 + 0x30, &w.ch.tmp, &w.ch.rot, &D_U_0022D930[k]->rotation);
         }
-        if (hero_us.f360 >= 2 && hero_us.f35C == D_U_0022D930[k]) {
-            target = &hero_us.f80;
+        if (hero_us.ground_frames >= 2 && (struct Moby *)hero_us.ground_moby == D_U_0022D930[k]) {
+            target = &hero_us.pos;
         }
         if (game_mode_us != 0) {
-            D_U_0022D930[k]->f98 = 0;
-            obj->f98 = 0;
-        } else if (obj->f98 != 0) {
-            D_U_0022D930[k]->f98 = D_U_0022D930[k]->f24->f10;
+            D_U_0022D930[k]->collision = 0;
+            obj->collision = 0;
+        } else if (obj->collision != 0) {
+            D_U_0022D930[k]->collision = ((ShipPartMobyClass *)D_U_0022D930[k]->pclass)->collision;
         }
     }
     if (level_current == 12 || level_current == 18) {
-        obj->m[3].x = 0.0f;
-        obj->m[3].y = 0.0f;
+        obj->rotation.x = 0.0f;
+        obj->rotation.y = 0.0f;
     } else if (game_mode_us == 0) {
         moby_sway_update(obj, &D_U_0022D980, target);
     }

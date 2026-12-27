@@ -4,38 +4,21 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/render/model_viewer_prev_entry.h"
+#include "structs/camera_types.h"
+#include "structs/ui_types.h"
 
 typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x5628 - 0x4958];
-    u8 fX[1];
-} S_func_00496AB0;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-} E_496DC0;
-typedef struct {
-    s32 id;
+    s32 story_flag_index;
     s32 pad[3];
-} Ent_497BC8;
-typedef struct { s32 a; s32 b; s32 c; s32 d; } ModelViewerEntry;
+} Ent;
 
 /* declared by functions of L01_00499C80.c, which this file was cut from */
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern void gui_slot_release(s32);
-extern void disc_read_update(s32);
-extern void *image_loader_get(s32);
-extern void buffer_pool_release(s32);
 
 /* localdecomp:start func_L01_0049B428 */
 
 extern u8 story_flags[];
-extern Ent_497BC8 model_viewer_entries[];
+extern Ent model_viewer_entries[];
 
 /* Returns the previous model viewer entry, wrapping around the 15, whose item is owned; returns
    cur if there is no other. */
@@ -49,7 +32,7 @@ s32 model_viewer_prev_entry(s32 current)
         if (index < 0) {
             index += 15;
         }
-        if (story_flags[model_viewer_entries[index].id] != 0) {
+        if (story_flags[model_viewer_entries[index].story_flag_index] != 0) {
             return index;
         }
     }
@@ -58,8 +41,6 @@ s32 model_viewer_prev_entry(s32 current)
 /* localdecomp:end func_L01_0049B428 */
 
 /* localdecomp:start func_L01_0049B490 */
-extern Ent_497BC8 model_viewer_entries[];
-extern u8 story_flags[];
 /* Returns the next model viewer entry, wrapping around the 15, whose item is owned; returns a0
    if there is no other. Passing -1 finds the first. */
 s32 model_viewer_next_entry(s32 current) {
@@ -77,7 +58,6 @@ s32 model_viewer_next_entry(s32 current) {
 /* localdecomp:start func_L01_0049B4F8 */
 extern s32 model_viewer_screen(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 model_viewer_screen_ready;
 extern s32 model_viewer_screen_record[2];
 extern void model_viewer_start();
@@ -98,7 +78,6 @@ s32 model_viewer_screen(void) {
 /* localdecomp:start func_L01_0049B550 */
 extern s32 unlock_menu_screen_get(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 unlock_menu_screen_ready;
 extern s32 unlock_menu_screen[2];
 extern void unlock_menu_start();

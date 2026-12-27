@@ -2,15 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_24.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/insomniac_museum_records.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L24_00355C18 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0x1A0];
-    u32 held;
-    u32 pressed;
-    u8 pad1A8[0x5C0 - 0x1A8];
-} BombGamePad;
 extern void moby_anim_blend(void *, s32, s32, s32);
 extern s32 walker_move_by(void *, void *);
 extern u8 *bomb_game_spawn_bomb(void *, f32);
@@ -25,16 +22,17 @@ extern f32 bomb_game_walk_speed;
 extern f32 bomb_game_grid_origin_x;
 extern f32 bomb_game_grid_origin_y;
 
+
 /* Lets a controller drive a minigame character: the d-pad moves and turns it, playing the walk
    or idle animation, and cross spawns an item into a free slot, snapped to the nearest grid
    cell. The character's class selects which player's controller is read. */
-void bomb_game_player_pad_control(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **items, s32 max_items, f32 item_value) {
+void bomb_game_player_pad_control(struct Moby *moby, s32 walk_anim, s32 idle_anim, u8 **items, s32 max_items, f32 item_value) {
     f32 move[4];
     s32 player;
     s32 port;
     s32 slot;
     u32 held;
-    u8 *item;
+    BombGamePlayerPadControlItem *item;
     f32 grid_x;
     f32 grid_y;
     f32 frac_x;
@@ -47,7 +45,7 @@ void bomb_game_player_pad_control(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **i
         return;
     }
     qzero(move);
-    switch (*(s16 *)(moby + 0xAA)) {
+    switch (moby->oclass) {
     case 0x1B95:
         player = 0;
         break;
@@ -69,23 +67,23 @@ void bomb_game_player_pad_control(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **i
     held = (D_001CD0C0 + player)->held;
     if (held & 0x1000) {
         move[1] = move[1] - bomb_game_walk_speed;
-        *(f32 *)(moby + 0xF8) = -1.5707964f;
+        moby->rotation.z = -1.5707964f;
     } else if (held & 0x4000) {
         move[1] = move[1] + bomb_game_walk_speed;
-        *(f32 *)(moby + 0xF8) = 1.5707964f;
+        moby->rotation.z = 1.5707964f;
     } else if (held & 0x8000) {
         move[0] = move[0] + bomb_game_walk_speed;
-        *(f32 *)(moby + 0xF8) = 0.0f;
+        moby->rotation.z = 0.0f;
     } else if (held & 0x2000) {
         move[0] = move[0] - bomb_game_walk_speed;
-        *(f32 *)(moby + 0xF8) = 3.1415927f;
+        moby->rotation.z = 3.1415927f;
     }
     if ((D_001CD0C0 + player)->held & 0xF000) {
-        if (moby[0x43] != walk_anim) {
+        if (moby->cur_seq != walk_anim) {
             moby_anim_blend(moby, walk_anim, 0, 3);
         }
         walker_move_by(moby, move);
-    } else if (moby[0x43] != idle_anim) {
+    } else if (moby->cur_seq != idle_anim) {
         moby_anim_blend(moby, idle_anim, 0, 3);
     }
     if ((D_001CD0C0 + player)->pressed & 0x40) {
@@ -93,24 +91,24 @@ void bomb_game_player_pad_control(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **i
             if (items[slot] == 0) {
                 items[slot] = bomb_game_spawn_bomb(moby, item_value);
                 if (items[slot] != 0) {
-                    grid_x = (*(f32 *)(items[slot] + 0x10) - bomb_game_grid_origin_x) / bomb_game_grid_cell_size;
-                    grid_y = (*(f32 *)(items[slot] + 0x14) - bomb_game_grid_origin_y) / bomb_game_grid_cell_size;
+                    grid_x = (((struct BombGamePlayerPadControlItems *)items[slot])->unk_10 - bomb_game_grid_origin_x) / bomb_game_grid_cell_size;
+                    grid_y = (((struct BombGamePlayerPadControlItems *)items[slot])->unk_14 - bomb_game_grid_origin_y) / bomb_game_grid_cell_size;
                     frac_x = grid_x - cvtsw_asm(cvtws_asm(grid_x));
                     frac_y = grid_y - cvtsw_asm(cvtws_asm(grid_y));
                     cell_x = (s32)((grid_x - frac_x) + 0.0001f);
                     cell_y = (s32)((grid_y - frac_y) + 0.0001f);
                     if (0.5f < frac_x) {
-                        *(f32 *)(items[slot] + 0x10) = bomb_game_grid_origin_x + bomb_game_grid_cell_size * (f32)(cell_x + 1);
+                        ((struct BombGamePlayerPadControlItems *)items[slot])->unk_10 = bomb_game_grid_origin_x + bomb_game_grid_cell_size * (f32)(cell_x + 1);
                     } else {
-                        *(f32 *)(items[slot] + 0x10) = bomb_game_grid_origin_x + bomb_game_grid_cell_size * (f32)cell_x;
+                        ((struct BombGamePlayerPadControlItems *)items[slot])->unk_10 = bomb_game_grid_origin_x + bomb_game_grid_cell_size * (f32)cell_x;
                     }
                     item = items[slot];
                     if (0.5f < frac_y) {
-                        *(f32 *)(item + 0x14) = bomb_game_grid_origin_y + bomb_game_grid_cell_size * (f32)(cell_y + 1);
+                        item->unk_14 = bomb_game_grid_origin_y + bomb_game_grid_cell_size * (f32)(cell_y + 1);
                     } else {
-                        *(f32 *)(item + 0x14) = bomb_game_grid_origin_y + bomb_game_grid_cell_size * (f32)cell_y;
+                        item->unk_14 = bomb_game_grid_origin_y + bomb_game_grid_cell_size * (f32)cell_y;
                     }
-                    *(s32 *)(items[slot] + 0x98) = 0;
+                    ((struct BombGamePlayerPadControlItems *)items[slot])->unk_98 = 0;
                     slot = max_items;
                 }
             }

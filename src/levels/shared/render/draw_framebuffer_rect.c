@@ -4,11 +4,30 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/shared_render_records.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L01_00415A58 */
 extern int *dma_packet_cursor;
 extern void packet_set_gs_register(unsigned int, unsigned long);
 extern void vu1_add_vif_code(int);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ long unk_08;
+    /* 0x10 */ long unk_10;
+    /* 0x18 */ long unk_18;
+    /* 0x20 */ long unk_20;
+    /* 0x28 */ long unk_28;
+    /* 0x30 */ long unk_30;
+    /* 0x38 */ long unk_38;
+    /* 0x40 */ long unk_40;
+    /* 0x48 */ long unk_48;
+    /* 0x50 */ long unk_50;
+    /* 0x58 */ long unk_58;
+} DrawFramebufferRectPacketView;
+
+
 /* from rac2-decomp's func_00285548 */
 void DrawFramebufferRect(int left, int top, int right, int bottom, int display_width, int display_height, unsigned int rgba) {
     long *packet;
@@ -16,10 +35,10 @@ void DrawFramebufferRect(int left, int top, int right, int bottom, int display_w
     int half_width, half_height;
     vu1_add_vif_code(0x13000000);
     packet_set_gs_register(0x42, 0x64);
-    *(int *)((char *)dma_packet_cursor + 0) = 0x10000006;
-    *(int *)((char *)dma_packet_cursor + 4) = 0;
-    *(int *)((char *)dma_packet_cursor + 8) = 0;
-    *(int *)((char *)dma_packet_cursor + 12) = 0x50000006;
+    *(int *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_00 = 0x10000006;
+    *(int *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_04 = 0;
+    *(int *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_08 = 0;
+    *(int *)&((DmaPacketCursorData *)dma_packet_cursor)->unk_0C = 0x50000006;
     left_fixed = (left << 4) + 0x8000;
     top_fixed = (top << 4) + 0x8000;
     right_fixed = (right << 4) + 0x8000;
@@ -28,23 +47,23 @@ void DrawFramebufferRect(int left, int top, int right, int bottom, int display_w
     half_height = display_height << 3;
     dma_packet_cursor += 4;
     packet = (long *)dma_packet_cursor;
-    *(long *)((char *)packet + 0) = 0x1000000000000001L;
-    *(long *)((char *)packet + 8) = 0xE;
-    *(long *)((char *)packet + 16) = 0x33003;
-    *(long *)((char *)packet + 24) = 0x47;
-    *(long *)((char *)packet + 32) = 0x2400000000000001L;
-    *(long *)((char *)packet + 40) = 0x10;
-    *(long *)((char *)packet + 48) = 0x106;
-    *(long *)((char *)packet + 56) = rgba;
-    *(long *)((char *)packet + 64) = 0x2400000000008001L;
-    *(long *)((char *)packet + 72) = 0x44;
+    ((struct DrawFramebufferRectPacket *)packet)->unk_00 = 0x1000000000000001L;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_08 = 0xE;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_10 = 0x33003;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_18 = 0x47;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_20 = 0x2400000000000001L;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_28 = 0x10;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_30 = 0x106;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_38 = rgba;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_40 = 0x2400000000008001L;
+    *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_48 = 0x44;
     {
         long X1 = right_fixed - half_width;
         long X0 = left_fixed - half_width;
         long Y0 = top_fixed - half_height;
         long Y1 = bottom_fixed - half_height;
-        *(long *)((char *)packet + 80) = X0 | (Y0 << 16);
-        *(long *)((char *)packet + 88) = X1 | (Y1 << 16);
+        *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_50 = X0 | (Y0 << 16);
+        *(long *)&((DrawFramebufferRectPacketView *)packet)->unk_58 = X1 | (Y1 << 16);
     }
     dma_packet_cursor += 0x18;
     packet_set_gs_register(0x42, 0x8000000044L);
@@ -73,9 +92,11 @@ void gfx_capture_depth_rect(s32 x, s32 y, s32 w, s32 h, u8 *destination) {
 /* localdecomp:start func_L01_00415C98 */
 extern int overlay_screen_state[];
 
-/* Stores two values at +0x8C and +0x90 of the screen state `overlay_screen_state`, using 64 and 16 where
-   an argument is 0. */
-void func_L01_00415C98(int first, int second)
+/*
+ * Stores two values of the screen state `overlay_screen_state`, using 64 and 16 where an argument
+ * is 0.
+ */
+void overlay_screen_set_size(int first, int second)
 {
     int first_value = 64;
     int second_value = 16;

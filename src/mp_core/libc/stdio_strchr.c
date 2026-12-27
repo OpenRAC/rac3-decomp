@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 stdio_read_cookie();
@@ -22,8 +23,10 @@ typedef struct {
     void *context;
 } ReadStream_11B378;
 extern long read_r(void *, s32, void *, s32);
-/* stdio_read_cookie: Read up to bytes into buffer from the stream in cookie. Return the count
- * or -1. Advance the cached offset or invalidate it on error. */
+/*
+ * Read up to bytes into buffer from the stream in cookie. Return the count or -1. Advance the
+ * cached offset or invalidate it on error.
+ */
 s32 stdio_read_cookie(void *cookie, void *buffer, s32 bytes) {
     ReadStream_11B378 *stream = cookie;
     s32 result = read_r(stream->context, stream->descriptor, buffer, bytes);
@@ -46,8 +49,10 @@ typedef struct {
 } WriteStream_11B3E0;
 extern long lseek_r(void *, s32, s32, s32);
 extern long write_r_001201F0(void *, s32, char *, s32);
-/* stdio_write_cookie: Write bytes from buffer to the stream in cookie, seeking to the end in
- * append mode. Invalidate the cached offset and return the write result. */
+/*
+ * Write bytes from buffer to the stream in cookie, seeking to the end in append mode. Invalidate
+ * the cached offset and return the write result.
+ */
 s32 stdio_write_cookie(void *cookie, char *buffer, s32 bytes) {
     register WriteStream_11B3E0 *stream = cookie;
     if (stream->flags & 0x100)
@@ -58,7 +63,6 @@ s32 stdio_write_cookie(void *cookie, char *buffer, s32 bytes) {
 /* localdecomp:end stdio_write_cookie */
 
 /* localdecomp:start stdio_seek_cookie */
-extern long lseek_r(void *, s32, s32, s32);
 typedef struct SeekStream_0011B460 {
     u8 pad0[0xC];
     u16 flags;
@@ -68,8 +72,10 @@ typedef struct SeekStream_0011B460 {
     void *state;
 } SeekStream_0011B460;
 
-/* stdio_seek_cookie: Seek the stream in cookie by displacement from whence. Cache and return
- * the position or clear the valid flag and return -1. */
+/*
+ * Seek the stream in cookie by displacement from whence. Cache and return the position or clear
+ * the valid flag and return -1.
+ */
 long stdio_seek_cookie(void *cookie, s32 displacement, s32 whence)
 {
     SeekStream_0011B460 *stream = cookie;
@@ -88,14 +94,12 @@ long stdio_seek_cookie(void *cookie, s32 displacement, s32 whence)
 /* localdecomp:end stdio_seek_cookie */
 
 /* localdecomp:start stdio_close_cookie */
-typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } StdioFile;
 
 extern s32 close_r(void *, s32);
 
-/* stdio_close_cookie: Close the descriptor of the stream in cookie and return the underlying
- * close status. */
+/* Close the descriptor of the stream in cookie and return the underlying close status. */
 s32 stdio_close_cookie(void *cookie) {
-    StdioFile *stream = cookie;
+    OutputStream *stream = cookie;
     return close_r(stream->context, stream->descriptor);
 }
 /* localdecomp:end stdio_close_cookie */

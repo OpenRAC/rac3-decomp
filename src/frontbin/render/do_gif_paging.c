@@ -1,17 +1,13 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/render/do_gif_paging.h"
+#include "structs/render_types.h"
+#include "structs/globals_render.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void do_gif_paging(void);
 
 
@@ -58,17 +54,15 @@ void do_gif_paging(void) {
 LINKER_REMNANT("asm/remnants", func_003CE3D8);
 
 /* localdecomp:start func_003CE3E0 */
-typedef struct { u16 pad; u16 flags; } Q_3C8E70;
-typedef struct { u8 pad[6]; s16 n; u8 pad2[0x18]; Q_3C8E70 *arr[1]; } SkyHeader;
-extern SkyHeader *sky_data[];
-extern void sky_draw_shell_gouraud(Q_3C8E70 *);
-extern void sky_draw_shell_textured(Q_3C8E70 *);
+extern struct SkyData *sky_data[];
+extern void sky_draw_shell_gouraud(SkyDrawShellTexturedView *);
+extern void sky_draw_shell_textured(SkyDrawShellTexturedView *);
 /* Draws one sky shell if the index is in range, with the untextured (Gouraud) routine when flag
    bit 0 is set and the textured one otherwise. */
 void sky_draw_shell(s32 shell_index) {
-    SkyHeader *sky = sky_data[0];
-    if (shell_index < sky->n) {
-        Q_3C8E70 *shell = sky->arr[shell_index];
+    struct SkyData *sky = sky_data[0];
+    if (shell_index < sky->unk_06) {
+        SkyDrawShellTexturedView *shell = sky->arr[shell_index];
         if (shell->flags & 1) sky_draw_shell_gouraud(shell);
         else sky_draw_shell_textured(shell);
     }

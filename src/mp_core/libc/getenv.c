@@ -23,9 +23,10 @@ extern void environment_unlock(void *);
 extern s32 func_00120B70(const char *, const char *, u32);
 
 /* localdecomp:start environment_find */
-/* environment_find: Search the environment under the lock for context. Match name up to the
- * first equals sign. On success store the entry index in offset and return its value,
- * otherwise return null. */
+/*
+ * Search the environment under the lock for context. Match name up to the first equals sign. On
+ * success store the entry index in offset and return its value, otherwise return null.
+ */
 char *environment_find(void *context, const char *name, s32 *offset) {
     const char *cursor;
     s32 length;

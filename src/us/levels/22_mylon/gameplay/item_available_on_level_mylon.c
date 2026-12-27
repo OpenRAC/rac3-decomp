@@ -2,9 +2,11 @@
 #include "names/us/levels/level_22.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L22_0041F3B8 (src/levels/22_mylon/L22_0041F3B8.c) */
 /* localdecomp:start func_L22_0041CBB8 */
-typedef struct { int key; int off; } LevelGatedEntryMylon;
+typedef struct {
+    /* 0x00 */ int key;
+    /* 0x04 */ int off;
+} LevelGatedEntryMylon;
 extern LevelGatedEntryMylon level_gated_entries_mylon_us[];
 __asm__(".extern D_L22_002D2FC0, 16");
 extern unsigned char level_visited_us[8];

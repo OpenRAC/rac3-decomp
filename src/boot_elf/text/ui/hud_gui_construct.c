@@ -2,16 +2,11 @@
 #include "names/boot_elf.h"
 #include "names/boot_elf/single/d_00160c40.h"
 #include "names/variants/boot_elf/text/ui/hud_gui_construct.h"
+#include "structs/boot_elf_records.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void *gui_memory_map_construct();
-extern void * gui_memory_map_construct();
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003AF0C8 */
@@ -53,12 +48,14 @@ extern void weapon_panel_init();
 extern void message_box_init();
 extern void sprite_widget_init();
 extern f32 *sprite_widget_get_sprite_front();
-typedef struct { u8 pad[0x5100]; s32 corner_models[4]; s32 edge_models[4]; } GuiHud;
 /* localdecomp:start func_003AF1F0 */
 extern s32 *widget_get_color();
-extern u8 *hud_gui_003AF1F0;
-extern s32 level_current;
-extern u8 D_001D8730[];
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x189C];
+    /* 0x189C */ s32 unk_189C;
+} HudGuiConstructBytes;
+
 __asm__(".extern D_001D5C78_003AF1F0, 16");
 __asm__(".extern D_001D545C, 16");
 /* Initializes the GUI: looks up the two box frame models for each of four players, then (unless
@@ -101,7 +98,7 @@ void hud_gui_init(GuiHud *hud, s32 gui, s32 pool) {
     *(f32 *)widget_get_color(sprite) = 2155905024.0f;
     *sprite_widget_get_sprite_front(sprite) = 60008.0f;
     ((s32 *)sprite_widget_get_sprite_front(sprite))[1] = 0;
-    *(s32 *)(bytes + 0x189C) = pool;
+    ((HudGuiConstructBytes *)bytes)->unk_189C = pool;
     message_box_init(bytes + 0x4ED0, pool);
 }
 /* localdecomp:end func_003AF1F0 */
@@ -127,21 +124,18 @@ void hud_gui_draw_message_box(void *hud, s32 index) {
 /* localdecomp:end func_003AF448 */
 
 extern void *pool_construct(void *);
-extern void kprintf(void *, void *);
 extern s32 disc_read();
 extern void widget_pool_init(void *, s32, void *, s32);
-extern void flush_cache_syscall(s32);
 extern s32 disc_read_update(s32);
 extern void widget3d_archive_parse(void *);
-extern void hud_gui_init(void *, void *, void *);
+extern void hud_gui_init(GuiHud *, s32, s32);
 extern s32 hud_gui;
 extern u8 disc_toc[];
-typedef struct { u8 b[8]; } V8_3A9B10;
 extern u8 D_001D8790[];
 extern u8 D_001D8770[];
-extern void func_11A264();
-extern void kprintf_short();
-extern void flush_cache_syscall_short();
+extern void mem_set();
+extern void kprintf();
+extern void flush_cache_syscall();
 /* localdecomp:start func_003AF470 */
 /* Constructs the GUI memory map in the buffer at `gui`: constructs the pool and widgets, loads
    the 3D widget archive, parses it and initializes the GUI. Returns `gui`. */
@@ -149,10 +143,10 @@ void *gui_memory_map_construct(u8 *gui, s32 log_value) {
     s32 i;
     s32 *p;
     s32 z;
-    V8_3A9B10 v;
+    HudGuiConstructView v;
     u32 j;
     s32 arena_offset;
-    u8 *toc;
+    struct GuiMemoryMapConstructToc *toc;
 
     p = (s32 *)(gui + 4);
     for (i = 0x707; i != -1; i--) {
@@ -164,27 +158,27 @@ void *gui_memory_map_construct(u8 *gui, s32 log_value) {
     }
     pool_construct(gui + 0x1FC90);
     hud_gui_construct(gui + 0x1FCA8);
-    kprintf_short(D_001D8770, log_value);
+    kprintf(D_001D8770, log_value);
     arena_offset = 0x24F10;
     hud_gui = (s32)gui;
     *(s32 *)gui = ((s32)gui + arena_offset + 3) & ~3;
-    *(s32 *)(gui + 0x24DC8) = arena_offset;
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DC8 = arena_offset;
     toc = disc_toc;
-    disc_read(gui + 0x7090, *(s32 *)(toc + 0x61C8) + *(s32 *)(toc + 0x4954), *(s32 *)(toc + 0x61CC));
+    disc_read(gui + 0x7090, toc->unk_61C8 + toc->unk_4954, toc->unk_61CC);
     ((void (*)(void *, u32, s32, s32))widget_pool_init)(gui + 0x1FC90, 0x10, (s32)(gui + 4), 0x7080);
-    *(s32 *)(gui + 0x24DCC) = 0;
-    *(s32 *)(gui + 0x24DD0) = 0;
-    *(s32 *)(gui + 0x24DD4) = 0;
-    *(s32 *)(gui + 0x24DD8) = 0;
-    *(s32 *)(gui + 0x24DE4) = 0;
-    *(s32 *)(gui + 0x24DE8) = 0;
-    *(s32 *)(gui + 0x24DEC) = 0;
-    func_11A264(gui + 0x24DF0, 0, 0x20);
-    func_11A264(gui + 0x24E10, 0, 0x100);
-    flush_cache_syscall_short(0);
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DCC = 0;
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DD0 = 0;
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DD4 = 0;
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DD8 = 0;
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DE4 = 0;
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DE8 = 0;
+    ((struct GuiMemoryMapConstructGui *)gui)->unk_24DEC = 0;
+    mem_set(gui + 0x24DF0, 0, 0x20);
+    mem_set(gui + 0x24E10, 0, 0x100);
+    flush_cache_syscall(0);
     z = 0;
     do {
-        v = *(V8_3A9B10 *)D_001D8790;
+        v = *(HudGuiConstructView *)D_001D8790;
     } while (z);
     j = 0;
     do { j++; } while (j < 8);

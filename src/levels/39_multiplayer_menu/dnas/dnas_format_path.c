@@ -7,9 +7,9 @@
 
 typedef struct DnasSessionPathView {
     /* 0x00000 */ u8 pad0[0x10688];
-    /* 0x10688 */ u64 f10688;
+    /* 0x10688 */ u64 unk_10688;
     /* 0x10690 */ u8 pad10690[0xA8];
-    /* 0x10738 */ s32 f10738;
+    /* 0x10738 */ s32 unk_10738;
 } DnasSessionPathView;
 
 extern DnasSessionPathView dnas_session;
@@ -21,7 +21,7 @@ extern char *mp_strcpy(char *, char *);
 extern s32 mp_strlen(char *);
 extern s32 debug_snprintf(char *, s32, char *, s32);
 
-/* wipe_004D6488: Overwrite the temporary buffer with pseudorandom bytes. */
+/* Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004D6488(void *buf, u32 n) {
     u8 *q = buf;
     u32 i;
@@ -31,15 +31,17 @@ static __inline__ void wipe_004D6488(void *buf, u32 n) {
     }
 }
 
-/* dnas_format_path: Select the gateway path for mode or a configured test response. Write it to
- * buf and return the character count. */
+/*
+ * Select the gateway path for mode or a configured test response. Write it to buf and return the
+ * character count.
+ */
 s32 dnas_format_path(s32 mode, char *buf) {
     char *path;
     s32 err = 0;
 
     DNAS_BEGIN(func_L39_004D6488, 0, func_L39_004BD350);
     /* The test error selects a debug path. The flags at 0x10688 identify the request family. */
-    switch (dnas_session.f10738) {
+    switch (dnas_session.unk_10738) {
     case -101:
         path = DNAS_STRING("debug_fermat/ng/busy");
         break;
@@ -72,10 +74,10 @@ s32 dnas_format_path(s32 mode, char *buf) {
     case -202:
     case -203:
     case -204:
-        if ((dnas_session.f10688 & 0x3F00) != 0x2200) {
+        if ((dnas_session.unk_10688 & 0x3F00) != 0x2200) {
             goto connect;
         }
-        switch (dnas_session.f10738) {
+        switch (dnas_session.unk_10738) {
         case -201:
             path = DNAS_STRING("debug_fermat/down_result/not_exist");
             goto print;
@@ -92,10 +94,10 @@ s32 dnas_format_path(s32 mode, char *buf) {
     case -701:
     case -702:
     case -703:
-        if ((dnas_session.f10688 & 0x3800) != 0x800) {
+        if ((dnas_session.unk_10688 & 0x3800) != 0x800) {
             goto connect;
         }
-        switch (dnas_session.f10738) {
+        switch (dnas_session.unk_10738) {
         case -701:
             path = DNAS_STRING("debug_fermat/id_result/not_registered");
             goto print;
@@ -107,12 +109,12 @@ s32 dnas_format_path(s32 mode, char *buf) {
             goto print;
         }
     default:
-        if (dnas_session.f10738 < -805 && dnas_session.f10738 != -896) {
+        if (dnas_session.unk_10738 < -805 && dnas_session.unk_10738 != -896) {
             path = DNAS_STRING("debug_fermat/ng/unknown_ng/");
             err = 1;
             break;
         }
-        dnas_session.f10738 = 0;
+        dnas_session.unk_10738 = 0;
     case 0:
     connect:
         if (mode == 0) {
@@ -130,7 +132,7 @@ print:
     mp_strcpy(buf, path);
     if (err > 0) {
         s32 len = mp_strlen(buf);
-        s32 code = -800 - dnas_session.f10738;
+        s32 code = -800 - dnas_session.unk_10738;
         debug_snprintf(buf + len, 3, dnas_debug_error_suffix_format, code);
     }
     DNAS_END(func_L39_004D6488, 0, func_L39_004BD350);
@@ -143,16 +145,13 @@ print:
 /* localdecomp:start func_L39_004D6E78 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
-extern char *mp_strcpy(char *, char *);
-extern s32 mp_strlen(char *);
-extern s32 debug_snprintf(char *, s32, char *, s32);
 extern s32 dnas_format_path(s32, char *);
-extern s32 dnas_random(void);
 extern char dnas_content_length_format[];
 
-/* dnas_format_http_request: Build the HTTP POST headers for mode and content_length at output.
- * Return their length or a negative error. */
+/*
+ * Build the HTTP POST headers for mode and content_length at output. Return their length or a
+ * negative error.
+ */
 s32 dnas_format_http_request(s32 mode, s32 content_length, s32 output) {
     char *base = (char *)output;
     char decimal[16];
@@ -219,10 +218,8 @@ s32 dnas_format_http_request(s32 mode, s32 content_length, s32 output) {
 /* localdecomp:start func_L39_004D73E0 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
 
-/* dnas_set_message_type: Set the four-bit message type and request flag in header bytes two and
- * three. */
+/* Set the four-bit message type and request flag in header bytes two and three. */
 void dnas_set_message_type(void *type, void *flag, void *header) {
     u8 *bytes = (u8 *)header;
     u16 *word = (u16 *)(bytes + 2);

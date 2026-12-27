@@ -3,27 +3,30 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/hero/arena_controller_hero_in_area.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/annihilation_nation_records.h"
+#include "structs/enemy.h"
+#include "structs/moby.h"
 
-typedef struct { f32 f0; s16 h4; } EnemyDamageRecord;
+typedef struct {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ s16 unk_04;
+} EnemyDamageRecord;
 
-typedef struct ArenaAnnouncerVars {
-    u8 pad[0xA4];
-    u16 flags;
-} ArenaAnnouncerVars;
 
 /* localdecomp:start func_L07_003BAC00 */
 /* Returns whether the hero is inside the controller's cuboid paired with key; 0 unless the
    controller is in state 3. */
-s32 arena_controller_hero_in_area(u8 *controller, s32 key) {
-    u8 *vars = *(u8 **)(controller + 0x68);
+s32 arena_controller_hero_in_area(struct Moby *controller, s32 key) {
+    struct ArenaControllerHeroInAreaVars *vars = controller->pvar;
     s32 i;
 
-    if (controller[0x20] != 3) {
+    if (controller->state != 3) {
         return 0;
     }
     for (i = 0; i < 8; i++) {
-        if (*(s32 *)(vars + 0x20 + i * 4) == key) {
-            return (vars[0xAF] >> i) & 1;
+        if (((s32 *)(&vars->unk_00[32]))[i] == key) {
+            return (vars->unk_AF >> i) & 1;
         }
     }
     return 0;
@@ -41,8 +44,8 @@ extern s32 blade_bot_is_inactive(void *);
 /* localdecomp:start func_L07_003BAC58 */
 /* Returns whether an enemy moby is in its class's inactive (or finished) state; other classes
    always count as such. */
-s32 arena_enemy_is_done(u8 *moby) {
-    switch (*(s16 *)(moby + 0xAA)) {
+s32 arena_enemy_is_done(struct Moby *moby) {
+    switch (moby->oclass) {
     case 0x1A85:
     case 0x19D2:
     case 0x1D88:
@@ -76,7 +79,7 @@ __asm__(".extern D_L07_001DF458, 16");
 extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
 
-s32 arena_enemy_is_done(u8 *e);
+s32 arena_enemy_is_done(struct Moby *e);
 
 /* Returns 1 if every member of the moby group is in its inactive or finished state. */
 s32 arena_group_is_done(s32 group) {
@@ -106,19 +109,19 @@ s32 arena_group_is_done(s32 group) {
 /* localdecomp:start func_L07_003BAEA0 */
 /* Returns the queue record inside an enemy's pvars (+0x240 or +0x440, by class), or 0 for other
    classes. */
-u8 *arena_enemy_queue_record(u8 *moby) {
+u8 *arena_enemy_queue_record(struct Moby *moby) {
     u8 *vars;
 
-    switch (*(s16 *)(moby + 0xAA)) {
+    switch (moby->oclass) {
     case 0x1A85:
     case 0x19D2:
     case 0x1D88:
-        vars = *(u8 **)(moby + 0x68);
+        vars = moby->pvar;
         return vars + 0x240;
     case 0x19BD:
     case 0x1ADB:
     case 0x1D8A:
-        vars = *(u8 **)(moby + 0x68);
+        vars = moby->pvar;
         return vars + 0x440;
     default:
         return 0;
@@ -127,13 +130,17 @@ u8 *arena_enemy_queue_record(u8 *moby) {
 /* localdecomp:end func_L07_003BAEA0 */
 
 /* localdecomp:start func_L07_003BAF28 */
-extern u16 *annihilation_group_members[];
 extern s32 annihilation_last_group_id_sda;
 __asm__(".extern D_001DF458_sda, 4");
-extern u8 *annihilation_moby_base;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s16 unk_20;
+} ArenaControllerHeroInAreaRecord;
+
 __asm__(".extern D_L07_001DF41C, 16");
 
-u8 *arena_enemy_queue_record(u8 *a0);
+u8 *arena_enemy_queue_record(struct Moby *a0);
 
 /* Returns the enemy's place in its group's attack queue: the one it already holds, else one more
    than the highest held by the other members. */
@@ -141,10 +148,10 @@ s32 arena_enemy_queue_slot(u8 *moby) {
     s16 next_slot;
     u16 *entry;
     u8 *member;
-    u8 *record;
+    ArenaControllerHeroInAreaRecord *record;
     s16 held_slot;
 
-    held_slot = *(s16 *)(arena_enemy_queue_record(moby) + 0x20);
+    held_slot = *(s16 *)&((struct Moby *)arena_enemy_queue_record(moby))->state;
     if (held_slot != -1) {
         return held_slot;
     }
@@ -158,8 +165,8 @@ s32 arena_enemy_queue_slot(u8 *moby) {
         }
         if (member != moby) {
             record = arena_enemy_queue_record(member);
-            if (*(s16 *)(record + 0x20) >= next_slot) {
-                next_slot = *(u16 *)(record + 0x20) + 1;
+            if (record->unk_20 >= next_slot) {
+                next_slot = record->unk_20 + 1;
             }
         }
         entry++;
@@ -169,22 +176,25 @@ s32 arena_enemy_queue_slot(u8 *moby) {
 /* localdecomp:end func_L07_003BAF28 */
 
 /* localdecomp:start func_L07_003BB038 */
-extern u8 *arena_enemy_queue_record(u8 *);
-extern u16 *annihilation_group_members[];
-extern s32 annihilation_last_group_id_sda;
+extern u8 *arena_enemy_queue_record(struct Moby *);
 __asm__(".extern D_001DF458_sda, 4");
-extern u8 *annihilation_moby_base;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ u16 unk_20;
+} ArenaControllerHeroInAreaOtherRecord;
+
 __asm__(".extern D_L07_001DF41C, 16");
 
 /* Gives up the enemy's place in the attack queue and moves the members behind it up by one. */
 void arena_enemy_queue_leave(u8 *moby) {
-    u8 *record;
+    ArenaControllerHeroInAreaRecord *record;
     u16 *entry;
     u8 *member;
-    u8 *other_record;
+    ArenaControllerHeroInAreaOtherRecord *other_record;
 
     record = arena_enemy_queue_record(moby);
-    if (*(s16 *)(record + 0x20) == -1) {
+    if (record->unk_20 == -1) {
         return;
     }
     entry = annihilation_group_members[moby[0x21]];
@@ -198,13 +208,13 @@ void arena_enemy_queue_leave(u8 *moby) {
         }
         if (member != moby) {
             other_record = arena_enemy_queue_record(member);
-            if (*(s16 *)(other_record + 0x20) >= *(s16 *)(record + 0x20)) {
-                *(u16 *)(other_record + 0x20) = *(u16 *)(other_record + 0x20) - 1;
+            if (*(s16 *)&other_record->unk_20 >= record->unk_20) {
+                other_record->unk_20 = other_record->unk_20 - 1;
             }
         }
         entry++;
     }
-    *(s16 *)(record + 0x20) = -1;
+    record->unk_20 = -1;
 }
 /* localdecomp:end func_L07_003BB038 */
 
@@ -227,64 +237,69 @@ void moby_stop_all_sound_slots(s32 moby) {
 /* localdecomp:end func_L07_003BB148 */
 
 /* localdecomp:start func_L07_003BB1A8 */
-extern EnemyDamageRecord *moby_damage_record(u8 *);
+extern EnemyDamageRecord *moby_damage_record(struct Moby *);
 
 /* Resets the status bytes of the enemy's damage record and clears mode bits 2 and 4, as it is
    brought into play. */
-void arena_l07_enemy_activate(u8 *moby) {
-    u8 *damage_record = (u8 *)moby_damage_record(moby);
+void arena_l07_enemy_activate(struct Moby *moby) {
+    struct ArenaEnemyActivateDamageRecord *damage_record = (struct ArenaEnemyActivateDamageRecord *)moby_damage_record(moby);
     u16 mode_flags;
 
-    damage_record[0xE] = 1;
-    damage_record[0x30] = 0;
-    damage_record[0x2F] = 0;
-    damage_record[0x2E] = 0;
-    mode_flags = *(u16 *)(moby + 0x34);
+    damage_record->unk_0E = 1;
+    damage_record->unk_30 = 0;
+    damage_record->unk_2F = 0;
+    damage_record->unk_2E = 0;
+    mode_flags = moby->mode_flags;
     mode_flags &= 0xFFF9;
-    *(u16 *)(moby + 0x34) = mode_flags;
+    moby->mode_flags = mode_flags;
 }
 /* localdecomp:end func_L07_003BB1A8 */
 
 /* localdecomp:start func_L07_003BB1F0 */
-extern EnemyDamageRecord *moby_damage_record(u8 *);
-extern u8 *moby_reaction_vars(u8 *);
-extern u8 *moby_target_info(u8 *);
-extern void moby_sounds_stop(u8 *, s32);
+extern struct ArenaEnemyDeactivateColorPulse *moby_reaction_vars(struct Moby *);
+extern struct TargetInfo *moby_target_info(struct Moby *);
+extern void moby_sounds_stop(struct Moby *, s32);
 extern void moby_stop_all_sound_slots(s32);
-extern u8 *annihilation_arena_controller;
+extern struct Moby *annihilation_arena_controller;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xAC];
+    /* 0xAC */ u16 counter;
+} ArenaControllerHeroInAreaControllerVars;
+
 
 /* Puts an enemy away: refills its health, clears pulses and sounds, hides it without collision
    and adds one to the arena controller's counter at pvars +0xAC. */
-void arena_l07_enemy_deactivate(u8 *moby) {
+void arena_l07_enemy_deactivate(struct Moby *moby) {
     EnemyDamageRecord *damage_record;
-    u8 *color_pulse;
-    u8 *target_info;
-    u8 *controller_vars;
-    u8 *controller;
+    struct ArenaEnemyDeactivateColorPulse *color_pulse;
+    struct TargetInfo *target_info;
+    ArenaControllerHeroInAreaControllerVars *controller_vars;
+    struct Moby *controller;
     u16 mode_flags;
 
     damage_record = moby_damage_record(moby);
-    damage_record->f0 = (f32)damage_record->h4;
+    damage_record->unk_00 = (f32)damage_record->unk_04;
     color_pulse = moby_reaction_vars(moby);
     if (color_pulse != 0) {
-        *(s16 *)(color_pulse + 0x38) = 0;
-        *(u8 *)(color_pulse + 7) = 0;
-        *(u8 *)(color_pulse + 9) = 0;
-        *(u8 *)(color_pulse + 8) = 0;
+        color_pulse->unk_38 = 0;
+        color_pulse->unk_07 = 0;
+        color_pulse->unk_09 = 0;
+        color_pulse->unk_08 = 0;
     }
     target_info = moby_target_info(moby);
-    *(s16 *)(target_info + 0x14) = 0;
+    target_info->unk_14 = 0;
     moby_stop_all_sound_slots((s32)moby);
-    mode_flags = *(u16 *)(moby + 0x34);
-    *(u8 *)(moby + 0x7F) = 0;
-    *(u8 *)(moby + 0xA8) = 0xFF;
-    *(s32 *)(moby + 0x98) = 0;
-    *(u16 *)(moby + 0x34) = (mode_flags | 0x41) & 0xEFFF;
+    mode_flags = moby->mode_flags;
+    moby->unk_7F = 0;
+    moby->hit = 0xFF;
+    moby->collision = 0;
+    moby->mode_flags = (mode_flags | 0x41) & 0xEFFF;
     moby_sounds_stop(moby, 1);
-    mode_flags = *(u16 *)(moby + 0x34) | 6;
+    mode_flags = moby->mode_flags | 6;
     controller = annihilation_arena_controller;
-    *(u16 *)(moby + 0x34) = mode_flags;
-    controller_vars = *(u8 **)(controller + 0x68);
-    *(u16 *)(controller_vars + 0xAC) += 1;
+    moby->mode_flags = mode_flags;
+    controller_vars = controller->pvar;
+    controller_vars->counter += 1;
 }
 /* localdecomp:end func_L07_003BB1F0 */

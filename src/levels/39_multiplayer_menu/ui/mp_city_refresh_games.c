@@ -2,9 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
-extern u8 *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
 /* localdecomp:start func_L39_006BE260 */
 __asm__(".extern D_L39_0024D760, 16");
@@ -78,12 +80,14 @@ extern void text_from_utf8_n(char *, char *, s32);
 extern u8 mp_city_heading_count_format[];
 extern char mp_city_game_names[][0x40];
 
-/* mp_city_refresh_games: (screen) Filter up to 224 games from the latest group and keep focus
- * on the same world. Leave the list if empty. */
+/*
+ * Filter up to 224 games from the latest group and keep focus on the same world. Leave the list if
+ * empty.
+ */
 void mp_city_refresh_games(CityScreen *screen)
 {
     char *names[0xE0];
-    CityCurrentGroupData *browser = *(CityCurrentGroupData **)(mp_lobby_context + 0x70);
+    CityCurrentGroupData *browser = mp_lobby_context->browser;
     CityHeaderData *group;
     s32 selectedWorld;
     s32 selectedRow;

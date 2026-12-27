@@ -1,44 +1,17 @@
 #include "common.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "pvars/levels.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L01_003B3C48 (src/levels/shared/L01_003B3C48.c): 50 -> 60 */
+/* NTSC-U version of `challenge_round_failed`. Constants changed from PAL to NTSC-U: 50 -> 60. */
 extern u8 *moby_array_base_veldin_us;
-extern s32 challenge_round_failed(u8 *, u8 *);
+extern s32 challenge_round_failed_us(u8 *, struct Challenge2Vars *);
 extern s32 D_L01_001DE674_003B2450;
 extern s32 enemy_spawner_counts_for_loss(u8 *);
 
 /* localdecomp:start func_L01_003B2450 */
-typedef struct {
-    u8 p0[0x58];
-    u8 *next;
-    u8 p5C[4];
-    s32 time;
-} ChallengeTrackedVars;
-typedef struct {
-    u8 p0[0x68];
-    ChallengeTrackedVars *st;
-} ChallengeTrackedMoby;
-typedef struct {
-    s32 w0;
-    s32 time;
-    ChallengeTrackedMoby *obj;
-    s32 group;
-    u8 p10[0x6C];
-    s32 timeout;
-    s32 timeout2;
-    s32 check;
-    s32 first;
-    s32 second;
-    s32 single;
-    s32 all;
-    s32 dead;
-    s32 other;
-    f32 val;
-    s32 count;
-    f32 val2;
-    s32 count2;
-} ChallengeFailConditions;
 
 extern s16 *moby_groups_us[];
 extern s32 D_L01_001DFBC0_003B2450;
@@ -59,9 +32,12 @@ extern s32 func_L01_003B46F0_003B2450(u8 *, s32);
 extern f32 func_L01_003B4760_003B2450(u8 *, s32);
 extern s32 func_L01_003B47C8_003B2450(u8 *, s32);
 
-s32 challenge_round_failed(u8 *a0, u8 *a1) {
+/* Returns 1 as soon as any of the round's failure conditions holds: a time limit passed, a
+   failure member or total reaching its goal, the hero inside a shape group, or mobys triggered or
+   gone. */
+s32 challenge_round_failed_us(u8 *a0, struct Challenge2Vars *a1) {
     ChallengeFailConditions *c = (ChallengeFailConditions *)a1;
-    ChallengeTrackedVars *init = c->obj->st;
+    ChallengeTrackedVars *init = c->obj->pvar;
 
     if (c->timeout != 0 && c->timeout * 60 < D_L01_001DFBC0_003B2450 - c->time) {
         return 1;
@@ -94,7 +70,7 @@ s32 challenge_round_failed(u8 *a0, u8 *a1) {
         }
     }
     if (D_L01_001DE674_003B2450 != 0) {
-        u8 *o = (u8 *)D_L01_001DE674_003B2450;
+        struct Moby *o = (struct Moby *)D_L01_001DE674_003B2450;
         f32 sum, sum2;
         s32 n, n2, total, total2;
         sum2 = 0.0f;
@@ -104,34 +80,34 @@ s32 challenge_round_failed(u8 *a0, u8 *a1) {
         n2 = 0;
         sum = sum2;
         do {
-            ChallengeTrackedVars *p = ((ChallengeTrackedMoby *)o)->st;
-            if (enemy_spawner_counts_for_loss(o)) {
+            ChallengeTrackedVars *p = o->pvar;
+            if (enemy_spawner_counts_for_loss((u8 *)o)) {
                 if (c->val >= 0.0f) {
-                    f32 v = enemy_spawner_kill_progress(o, 1, 1, 0, 0);
+                    f32 v = enemy_spawner_kill_progress((u8 *)o, 1, 1, 0, 0);
                     if (v >= 0.0f) {
                         sum += v;
                         n++;
                     }
                 } else if (c->count >= 0) {
-                    total += func_L01_003B46F0_003B2450(o, 1);
+                    total += func_L01_003B46F0_003B2450((u8 *)o, 1);
                     n++;
-                } else if (func_L01_003B4388_003B2450(o, 1)) {
+                } else if (func_L01_003B4388_003B2450((u8 *)o, 1)) {
                     return 1;
                 }
-            } else if (enemy_spawner_mark_counts_for_loss(o)) {
+            } else if (enemy_spawner_mark_counts_for_loss((u8 *)o)) {
                 if (c->val2 >= 0.0f) {
-                    sum2 += func_L01_003B4760_003B2450(o, 1);
+                    sum2 += func_L01_003B4760_003B2450((u8 *)o, 1);
                     n2++;
                 } else if (c->count2 < 0) {
-                    if (func_L01_003B4730_003B2450(o, 1)) {
+                    if (func_L01_003B4730_003B2450((u8 *)o, 1)) {
                         return 1;
                     }
                 } else {
-                    total2 += func_L01_003B47C8_003B2450(o, 1);
+                    total2 += func_L01_003B47C8_003B2450((u8 *)o, 1);
                     n2++;
                 }
             }
-            o = p->next;
+            o = (struct Moby *)p->next;
         } while (o != 0);
         if (c->val >= 0.0f) {
             if (n >= 2) sum /= n;

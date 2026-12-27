@@ -3,12 +3,6 @@
 #include "names/variants/frontbin/moby/moby_gravity_direction.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void moby_gravity_direction(void *);
 extern void matrix_align_up_from_down(s32, s32, s32);
 /* --- end of declarations from other files --- */
@@ -16,16 +10,15 @@ extern void matrix_align_up_from_down(s32, s32, s32);
 /* declarations of 3C4B40.c's earlier functions */
 extern f32 vec_length(s32 a);
 extern void vec_set_length(s32 a, s32 b, f32 x);
-extern f32 rand_range(f32, f32);
 extern void vec_scale(f32 *, void *, f32);
-extern void vec_pack_scaled_bytes(void *a, void *b);
-extern f32 vec_moby_space_z(s32 a, s32 b, s32 c);
 
 /* localdecomp:start func_003C5250 */
 extern void gravity_direction(void *);
  
-/* Calls `gravity_direction` on the position (+0x10) of a moby; the output vector and flag pass
-   straight through. */
+/*
+ * Calls `gravity_direction` on the position of a moby; the output vector and flag pass straight
+ * through.
+ */
 void moby_gravity_direction(void *moby) {
     gravity_direction((u8 *)moby + 0x10);
 }
@@ -59,8 +52,9 @@ void offset_down_gravity(void *pos, f32 *out, f32 *in, f32 distance) {
 /* localdecomp:start func_003C52F8 */
 extern void offset_down_gravity_003C52F8(void *);
  
-/* Calls `offset_down_gravity` with the moby's position (+0x10); the other arguments pass straight
-   through. */
+/*
+ * Calls `offset_down_gravity` with the moby's position; the other arguments pass straight through.
+ */
 void moby_offset_down_gravity(void *moby) {
     offset_down_gravity_003C52F8((u8 *)moby + 0x10);
 }
@@ -69,7 +63,6 @@ void moby_offset_down_gravity(void *moby) {
 LINKER_REMNANT("asm/remnants", func_003C5318);
 
 /* localdecomp:start func_003C5320 */
-extern void vec_scale(f32 *, void *, f32);
 extern void matrix_align_up(s32, f32 *, s32);
 /* Turns a matrix towards the negation of the vector b, through `matrix_align_up`. */
 void matrix_align_up_from_down(s32 matrix, s32 down, s32 matrix_copy) {
@@ -101,9 +94,9 @@ void matrix_align_up(s32 matrix, f32 *direction, s32 turn_copy)
     sin_half = vec_length(quat);
     quat[3] = -sqrt_asm(1.0f - sin_half * sin_half);
     front_mat3_from_quat(quat, turn);
-    matrix_multiply((void *)matrix, turn, (void *)matrix);
+    matrix_multiply(matrix, turn, matrix);
     if (turn_copy != 0)
-        copy_memory_aligned((void *)turn_copy, turn, 48);
+        copy_memory_aligned(turn_copy, turn, 48);
 }
 /* localdecomp:end func_003C5370 */
 

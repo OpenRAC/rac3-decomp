@@ -6,19 +6,14 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
 #include "names/variants/levels/shared/gameplay/level_main_loop_mp.h"
+#include "structs/camera.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_network.h"
+#include "structs/gameplay_types.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_00575CC8 */
-typedef struct { u8 p0[0x28]; s16 h28; s16 h2A; s16 h2C; } TransitionStart;
-typedef struct {
-    u8 p0[4]; s32 f4; s32 f8; s32 fC; u8 p10[0x118]; s32 f128; u8 p12C[0x3C];
-    u8 b168; u8 p169[3]; s32 f16C; s32 f170; u8 p174[0x660]; u8 b7D4;
-} NetStartState;
-typedef struct {
-    u8 p0[0xE0]; s16 a[8]; s16 b[8]; u8 p100[0x70]; s32 f170; u8 p174[4]; s32 f178;
-} MatchStartSettings;
-typedef struct { u8 p0[0x1A0]; s16 h1A0; s16 h1A2; u8 p1A4[2]; s16 h1A6; u8 p1A8[0xC70 - 0x1A8]; } NetPlayerSlot;
-typedef struct { u8 p0[0x458]; s32 f458; u8 p45C[4]; } GameCameraSlot;
-typedef struct { s32 i; u8 p4[2]; u8 b6; u8 p7[0x19]; } SpawnReadyMessage;
 
 __asm__(".extern D_001D5A0C_sda, 4");
 __asm__(".extern D_001D5A08_sda, 4");
@@ -44,9 +39,9 @@ extern s32 frame_present_skip_mp;
 extern s32 mp_menu_frame_count;
 extern s32 video_mode_flag_mp;
 extern s32 *mp_local_player_count;
-extern MatchStartSettings *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 extern unsigned long frame_clock_mp;
-extern GameCameraSlot mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern f32 frame_time_fraction_mp;
 __asm__(".extern D_L39_0024BB48, 4");
 extern s32 frame_step_count_mp;
@@ -61,15 +56,15 @@ extern s32 D_001D633C_sda;
 extern u8 D_001D6338_sda;
 extern s32 mp_slot_update_channel;
 extern s8 D_001D729E_sda;
-extern TransitionStart mp_transition_state;
-extern NetStartState mp_network_state;
-extern NetPlayerSlot net_players[8];
+extern struct MpTransitionState mp_transition_state;
+extern struct MpNetworkState mp_network_state;
+extern struct NetPlayers net_players[8];
 extern u8 D_001A46D4[];
 extern s32 mp_player_settings[];
 extern s32 mp_player_objects[8] __attribute__((section(".sdata")));
 
 extern void level_bss_clear(void);
-extern s32 func_L39_00577818(void);
+extern s32 mp_level_has_class_106a(void);
 extern void mp_level_init(void);
 extern void level_state_reset_mp(void);
 extern void level_load_resources(s32, s32);
@@ -95,11 +90,11 @@ extern s32 sound_pump(void);
 extern void pads_update_all(void);
 extern void net_service_voice_io(void);
 extern void mp_gameplay_update(void);
-extern void func_L01_00403B68(void);
+extern void draw_frame_layers_100ff(void);
 extern void split_screen_loop_mp(void);
 extern void weapon_upgrade_frame_mp(void);
 extern void upgrade_backdrop_draw(void);
-extern void func_L01_00403B90(void);
+extern void draw_frame_layers_50(void);
 extern s32 game_mode_stacked(void);
 extern s32 net_update(void);
 extern void card_screen_update(void);
@@ -122,7 +117,7 @@ extern void mp_frame_counters_update(void);
 extern void camera_update_all_mp(void);
 extern void mp_movie_mode_update(void);
 extern void mp_cutscene_update(void);
-extern void func_L01_00403BB8(void);
+extern void draw_frame_layers_7f_cleared(void);
 extern void letterbox_bars_draw_mp(void);
 extern void overlay_update_mp(void);
 extern void overlay_screen_draw_frame(void);
@@ -141,7 +136,7 @@ extern s32 mp_sce_gs_sync_v(s32);
 extern void set_display_registers(void);
 extern void packet_buffers_reset(void);
 extern void video_mode_apply_mp(void);
-extern void func_L39_00597230(s32, s32, s32, s32, s32, s32);
+extern void setup_fs_aa_buffer(s32, s32, s32, s32, s32, s32);
 extern void screen_effects_init(void);
 extern void mp_level_shutdown(void);
 extern void level_change_load(void);
@@ -158,15 +153,15 @@ void level_main_loop_mp(void) {
     s32 cnt;
     s32 n;
     s32 everyone_ready;
-    MatchStartSettings *p;
+    struct MpMatchSettings *p;
     SpawnReadyMessage message;
     s32 local_player_count;
-    MatchStartSettings *np;
-    MatchStartSettings *r;
+    struct MpMatchSettings *np;
+    struct MpMatchSettings *r;
     s32 *level_id = &current_level_mp;
 
     level_bss_clear();
-    if (*level_id != 0x27 && func_L39_00577818()) {
+    if (*level_id != 0x27 && mp_level_has_class_106a()) {
         mp_level_init();
     }
     if (current_level_mp == 0x27) {
@@ -189,16 +184,16 @@ void level_main_loop_mp(void) {
     hud_gui_create_mp();
     mp_gui_setup();
     rumble_clear_all();
-    if (mp_transition_state.h2C != 0) {
+    if (mp_transition_state.timer != 0) {
         fade_to_black_mp(8);
-        mp_transition_state.h2C = 0;
+        mp_transition_state.timer = 0;
     }
     moby_update_step();
-    mp_transition_state.h2A = 1;
-    if (mp_transition_state.h28 != 0) {
-        mp_transition_state.h28 = 0;
+    mp_transition_state.unk_2A = 1;
+    if (mp_transition_state.unk_28 != 0) {
+        mp_transition_state.unk_28 = 0;
     }
-    if (func_L39_00577818() && current_level_mp != 0x27) {
+    if (mp_level_has_class_106a() && current_level_mp != 0x27) {
         mp_round_init();
         mp_current_mode = 0x11;
     }
@@ -257,7 +252,7 @@ void level_main_loop_mp(void) {
                     mp_gameplay_update();
                     net_service_voice_io();
                 }
-                func_L01_00403B68();
+                draw_frame_layers_100ff();
                 net_service_voice_io();
                 break;
             case 1:
@@ -275,7 +270,7 @@ void level_main_loop_mp(void) {
         case 14:
             pads_update_all();
             mp_gameplay_update();
-            func_L01_00403B90();
+            draw_frame_layers_50();
             break;
         case 18:
             if (game_mode_stacked() == 0xC) {
@@ -311,7 +306,7 @@ void level_main_loop_mp(void) {
             net_service_voice_io();
             everyone_ready = 0;
             net_update();
-            if (mp_network_state.f170 != 0 && camera_match_start_is_done_mp(1)) {
+            if (mp_network_state.offline != 0 && camera_match_start_is_done_mp(1)) {
                 if (D_001D6340_sda != 0) {
                     if (camera_match_start_is_done_mp(0)) {
                         D_001D633C_sda = 0x1518;
@@ -322,26 +317,26 @@ void level_main_loop_mp(void) {
                     camera_match_start_fade_out_mp();
                     D_001D6340_sda = 1;
                 }
-            } else if (mp_network_state.b168 != 0) {
-                if (mp_match_settings_ptr->b[0] != 8) {
+            } else if (mp_network_state.host != 0) {
+                if (mp_match_settings_ptr->slot_states[0] != 8) {
                     p = mp_match_settings_ptr;
                     n = 0;
                     for (a = 1; a < 8; a++) {
-                        if (p->a[a] != mp_network_state.f8 && p->a[a] != -1 && p->b[a] == 8) {
+                        if (p->clients[a] != mp_network_state.client && p->clients[a] != -1 && p->slot_states[a] == 8) {
                             n++;
                         }
                     }
-                    everyone_ready = n == mp_match_settings_ptr->f178 - *mp_local_player_count;
+                    everyone_ready = n == mp_match_settings_ptr->player_count - *mp_local_player_count;
                 }
             }
             for (i = 0; i < 8; i++) {
-                NetPlayerSlot *q = &net_players[i];
-                if (q->h1A2 != 0 && q->h1A6 == 0 && q->h1A0 == 0) {
+                struct NetPlayers *q = &net_players[i];
+                if (q->active != 0 && q->attached == 0 && q->local == 0) {
                     net_attach_player(q);
                 }
             }
             if (camera_match_start_is_done_mp(1) &&
-                ((mp_network_state.b168 == 0 && D_001D6338_sda == 0) || everyone_ready)) {
+                ((mp_network_state.host == 0 && D_001D6338_sda == 0) || everyone_ready)) {
                 np = mp_match_settings_ptr;
                 cnt = 0;
                 for (b = 0; b < 8; b++) {
@@ -349,41 +344,41 @@ void level_main_loop_mp(void) {
                         cnt++;
                     }
                 }
-                if (cnt == np->f178) {
+                if (cnt == np->player_count) {
                     D_001D6338_sda = 1;
-                    if (mp_network_state.b168 != 0) {
-                        np->f170 = mp_network_state.f128 + 0x226;
+                    if (mp_network_state.host != 0) {
+                        np->time = mp_network_state.time + 0x226;
                         for (c = 0; c < 8; c++) {
-                            if (mp_match_settings_ptr->a[c] == mp_network_state.f8) {
-                                mp_match_settings_ptr->b[c] = 8;
+                            if (mp_match_settings_ptr->clients[c] == mp_network_state.client) {
+                                mp_match_settings_ptr->slot_states[c] = 8;
                             }
                         }
                     }
-                    for (i = 0; i < mp_network_state.fC; i++) {
-                        message.b6 = 8;
+                    for (i = 0; i < mp_network_state.local_count; i++) {
+                        message.unk_06 = 8;
                         message.i = i;
-                        if (mp_network_state.f170 == 0) {
-                            dme_send_app(mp_network_state.b7D4 | 0x40, mp_network_state.f4, mp_network_state.f16C, mp_slot_update_channel, 0x20, &message);
+                        if (mp_network_state.offline == 0) {
+                            dme_send_app(mp_network_state.reliable | 0x40, mp_network_state.connection, mp_network_state.host_client, mp_slot_update_channel, 0x20, &message);
                         }
                     }
                 }
             }
             if (timer_tick(&D_001D633C_sda)) {
-                mp_match_settings_ptr->b[0] = 8;
-                mp_match_settings_ptr->f170 = mp_network_state.f128;
+                mp_match_settings_ptr->slot_states[0] = 8;
+                mp_match_settings_ptr->time = mp_network_state.time;
                 D_001D633C_sda = 0x1518;
             }
             if (camera_match_start_is_done_mp(1)) {
                 r = mp_match_settings_ptr;
-                if (r->b[0] == 8 &&
-                    (mp_network_state.f128 >= r->f170 || mp_network_state.f128 + 0x258 < r->f170)) {
+                if (r->slot_states[0] == 8 &&
+                    (mp_network_state.time >= r->time || mp_network_state.time + 0x258 < r->time)) {
                     if (D_001D6340_sda != 0) {
                         if (camera_match_start_is_done_mp(0)) {
                             D_001D6338_sda = 0;
                             D_001D633C_sda = 0x1518;
                             game_mode_push_mp(0, 2, 0, 0, 0);
                             for (j = 0; j < *mp_local_player_count; j++) {
-                                mp_game_cameras[j].f458 = 2;
+                                mp_game_cameras[j].reset_timer = 2;
                             }
                         }
                     } else {
@@ -400,7 +395,7 @@ void level_main_loop_mp(void) {
             hud_gui_run_frame_hooks_mp();
             mp_frame_counters_update();
             camera_update_all_mp();
-            func_L01_00403B68();
+            draw_frame_layers_100ff();
             *mp_local_player_count = local_player_count;
             break;
         case 1:
@@ -409,7 +404,7 @@ void level_main_loop_mp(void) {
         case 2:
             pads_update_all();
             mp_cutscene_update();
-            func_L01_00403BB8();
+            draw_frame_layers_7f_cleared();
             letterbox_bars_draw_mp();
             break;
         case 4:
@@ -476,9 +471,9 @@ void level_main_loop_mp(void) {
             applied_video_mode_mp = video_mode_flag_mp;
             video_mode_apply_mp();
             if (video_mode_flag_mp != 0) {
-                func_L39_00597230(0x200, 0x1A0, 0x280, 0x1C0, 0, 0);
+                setup_fs_aa_buffer(0x200, 0x1A0, 0x280, 0x1C0, 0, 0);
             } else {
-                func_L39_00597230(0x200, 0x1A0, 0x200, 0x1C0, 0, 0);
+                setup_fs_aa_buffer(0x200, 0x1A0, 0x200, 0x1C0, 0, 0);
             }
             screen_effects_init();
         }
@@ -486,7 +481,7 @@ void level_main_loop_mp(void) {
     if (requested_level_mp != current_level_mp) {
         D_001A46D4[0] = *(u8 *)&current_level_mp;
     }
-    if (current_level_mp != 0x27 && func_L39_00577818()) {
+    if (current_level_mp != 0x27 && mp_level_has_class_106a()) {
         mp_level_shutdown();
     }
     level_change_load();

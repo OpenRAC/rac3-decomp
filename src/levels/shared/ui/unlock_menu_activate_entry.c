@@ -5,27 +5,22 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/unlock_menu_activate_entry.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
+#include "structs/globals_ui.h"
 
 typedef struct {
     u8 pad0[0x4954];
-    s32 f4954;
+    s32 unk_4954;
     u8 pad1[0x7058 - 0x4958];
     u8 fX[1];
 } S_func_00498868;
 typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 title_text;
-    s32 desc_text;
-    s32 image;
-    s32 data;
-    s32 kind;
-    u8 unlocked;
-    u8 pad[3];
-} UnlockEntry;
-typedef struct { u8 pad0[0x1C4]; s32 w1C4; } MenuPadButtons;
-extern MenuPadButtons *hero_pad[] __attribute__((section(".sdata")));
+struct ImageLoader {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ Menu1c4SlideToPreviousImageLoaderVtable *vt;
+};
+extern struct Pad *hero_pad[] __attribute__((section(".sdata")));
 
 /* localdecomp:start func_L01_0049BE80 */
 extern void pause_menu_set_exit_action();
@@ -45,16 +40,12 @@ void unlock_menu_leave(void) {
 
 /* localdecomp:start func_L01_0049BEC0 */
 extern s32 unlock_menu_selected_entry;
-extern UnlockEntry unlock_menu_entries[];
+extern struct UnlockMenuEntries unlock_menu_entries[];
 extern u8 popup_queue[];
 extern s32 popup_queue_push(void *, s32);
 extern void unlock_menu_leave(void);
 extern s32 menu_1c4_screen_get(void);
 extern s32 menu_1c3_screen_get(void);
-extern void pause_menu_set_exit_action();
-extern s32 pause_menu_exit_screen(void);
-extern s32 gui_screen_set_next();
-extern void *unlock_menu_screen_get();
 extern void gui_screen_set_stopped_0049BEC0(void *p);
 
 /* Activates the selected entry if it is unlocked, by its kind: queue one popup or a list of
@@ -118,14 +109,11 @@ extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 void unlock_menu_image_loader_start(void) {
     unlock_menu_image_buffer_a = buffer_pool_take(0);
     unlock_menu_image_buffer_b = buffer_pool_take(0);
-    image_loader_configure(image_loader_get(0), (s32)unlock_menu_image_buffer_a, (s32)unlock_menu_image_buffer_b, disc_toc->f4954, (s32)disc_toc->fX);
+    image_loader_configure(image_loader_get(0), (s32)unlock_menu_image_buffer_a, (s32)unlock_menu_image_buffer_b, disc_toc->unk_4954, (s32)disc_toc->fX);
 }
 /* localdecomp:end func_L01_0049C0C8 */
 
 /* localdecomp:start func_L01_0049C120 */
-extern void *unlock_menu_image_buffer_b;
-extern void *unlock_menu_image_buffer_a;
-extern void *image_loader_get(s32);
 extern void buffer_pool_release(s32);
 /* Releases the image loader and returns its two pooled buffers. */
 void unlock_menu_image_loader_stop(void) {
@@ -137,19 +125,17 @@ void unlock_menu_image_loader_stop(void) {
 /* localdecomp:end func_L01_0049C120 */
 
 /* localdecomp:start func_L01_0049C160 */
-extern s32 unlock_menu_selected_entry;
 extern void unlock_menu_activate_entry(void *a0);
 extern s32 pause_list_menu_get(void);
-extern s32 gui_screen_set_next();
 extern void gui_screen_set_stopped_0049C160(void *p);
 
 /* Input of the unlockable-entries menu: cross activates the selected entry; triangle, select or
    start goes back to screen `pause_list_menu_get`. */
 void unlock_menu_handle_input(void *screen) {
-    if (unlock_menu_selected_entry >= 0 && (hero_pad[0]->w1C4 & 0x40)) {
+    if (unlock_menu_selected_entry >= 0 && (hero_pad[0]->menu_pressed & 0x40)) {
         unlock_menu_activate_entry(screen);
     }
-    if (hero_pad[0]->w1C4 & 0x910) {
+    if (hero_pad[0]->menu_pressed & 0x910) {
         gui_screen_set_next(pause_list_menu_get());
         gui_screen_set_stopped_0049C160(screen);
     }
@@ -163,10 +149,8 @@ extern s32 text_get(s32);
 extern s32 gui_element_set_text(s32, s32);
 extern s32 gui_element_set_visible(s32, s32);
 extern s32 gui_element_set_sprite(s32, s32);
-extern s32 unlock_menu_selected_entry;
 extern s32 unlock_menu_shown_entry;
 extern s32 unlock_menu_picture_delay;
-extern UnlockEntry unlock_menu_entries[];
 extern char unlock_menu_locked_description[];
 
 /* Follows the list selection: updates the title and description texts when it changes

@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_ANIM_FIND_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_ANIM_FIND_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef hud_header
 #define hud_header D_001D9EA0_003933B0
 #undef hud_anim_defs

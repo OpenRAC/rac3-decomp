@@ -3,24 +3,24 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/weapons_types.h"
 
 /* declared by functions of L39_0051EB38.c, which this file was cut from */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0051EB38;
 extern f32 rand_range_mp(f32, f32);
 extern f32 rand_angle_mp(void);
 extern s32 rand_below_mp(s32);
 extern s32 rand_int_mp(s32, s32);
-extern void dir_from_angles(V4_0051EB38 *, f32, f32, f32);
+extern void dir_from_angles(vu0_v4 *, f32, f32, f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern u8 particle_texture_table[];
 
 /* localdecomp:start func_L39_0051EF98 */
 #include "vu0.h"
 
-typedef struct { V4_0051EB38 pos; u8 pad[0x450]; } MpBlastCamera;
-typedef struct { s32 c[6]; } MpBlastColorTable;
 
-extern MpBlastCamera mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
 extern MpBlastColorTable mp_blast_fireball_start_colors;
@@ -58,20 +58,21 @@ extern s32 sphere_in_view_mp(void *, f32 *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern void clamp_vector_length(void *, void *, f32);
 extern void debris_piece_spawn(void *, void *, s32, s32, s32, s32);
-extern void func_L39_005C6E90(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32);
+extern void particle_spawn_fireball_mp(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32);
 extern void rand_direction(void *, f32, f32);
 extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u32 colour_swap_channels(u32, s32);
 extern void particle_spawn_glare(void *, void *, s32, f32);
 extern void vec_scale(void *, void *, f32);
 
+
 /* Spawns the visuals of an explosion at blast_pos. How much it spawns (debris, fireballs,
    sparks) depends on how close the owner's camera is and whether the blast is in view; more than
    two local players turns the debris off. */
-void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
-    V4_0051EB38 to_camera;
-    V4_0051EB38 bounds;
-    V4_0051EB38 v;
+void mp_blast_effects(struct Moby *moby, vu0_v4 *blast_pos) {
+    vu0_v4 to_camera;
+    vu0_v4 bounds;
+    vu0_v4 v;
     f32 view_distance;
     f32 camera_distance;
     s32 debris_count;
@@ -82,7 +83,7 @@ void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
     u8 *owner;
 
     cnt = 20;
-    owner = *(u8 **)(*(u8 **)(moby + 0x68) + 0x30);
+    owner = ((MpBlastEffectsVarsView *)moby->pvar)->owner;
     if (owner != 0) {
         vec_sub_ba(&to_camera, &mp_game_cameras[owner[0x24C9]], blast_pos);
     } else {
@@ -90,7 +91,7 @@ void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
     }
     camera_distance = vec_length(&to_camera);
     debris_count = 5;
-    bounds = *(V4_0051EB38 *)(moby + 0x10);
+    bounds = *(vu0_v4 *)&moby->position;
     bounds.w = 0.5f;
     if (sphere_in_view_mp(&bounds, &view_distance, mp_blast_view_range) > 0) {
         if (view_distance < mp_blast_near_distance * mp_blast_near_distance) {
@@ -119,13 +120,13 @@ void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
     }
     if (debris_count != 0) {
         debris_count--;
-        v = (V4_0051EB38){rand_range_mp(-1.0f, 1.0f), rand_range_mp(-1.0f, 1.0f), rand_range_mp(-1.0f, 1.0f)};
+        v = (vu0_v4){rand_range_mp(-1.0f, 1.0f), rand_range_mp(-1.0f, 1.0f), rand_range_mp(-1.0f, 1.0f)};
         to_camera.z += camera_distance * 0.5f;
         vec_set_length(&v, &v, camera_distance / 5.0f * 0.020000001f);
         vec_set_length(&to_camera, &to_camera, (camera_distance + camera_distance) * 0.020000001f);
         vec_add_ab(&v, &v, &to_camera);
         clamp_vector_length(&v, &v, 0.20000002f);
-        vec_rotate_by_matrix(&v, &v, moby + 0xC0);
+        vec_rotate_by_matrix(&v, &v, moby->matrix);
         debris_piece_spawn(blast_pos, &v, rand_int_mp(0x32, 0x4B), 0, 0, 0);
         for (i = 0; i < debris_count; i++) {
             mp_blast_debris_chunk(moby, blast_pos);
@@ -146,7 +147,7 @@ void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
             pa = &a.c[rand_below_mp(6)];
             pb = &b.c[rand_below_mp(6)];
             t1 = rand_int_mp(0x11, 0x21);
-            func_L39_005C6E90(blast_pos, &v, *pa, *pb, t1, rand_int_mp(0x2A, 0x3A), 0, 0, 600000.0f, s * 1.5f);
+            particle_spawn_fireball_mp(blast_pos, &v, *pa, *pb, t1, rand_int_mp(0x2A, 0x3A), 0, 0, 600000.0f, s * 1.5f);
             mp_blast_dirt_spray(moby, blast_pos);
         }
     }
@@ -155,16 +156,16 @@ void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
     D_L39_0046F580[10] = 13.0f;
     D_L39_0046F580[8] = 13.0f;
     for (l = 0; l < cnt; l++) {
-        V4_0051EB38 vel;
+        vu0_v4 vel;
         s32 c;
         s32 e;
         u8 *r;
-        u8 *g = particle_texture_table;
+        MpBlastEffectsData *g = particle_texture_table;
         {
-            vel = (V4_0051EB38){0, 0, rand_range_mp(mp_blast_smoke_rise_speed * 0.5f, mp_blast_smoke_rise_speed) * 0.020000001f};
-            vec_rotate_by_matrix(&vel, &vel, moby + 0xC0);
+            vel = (vu0_v4){0, 0, rand_range_mp(mp_blast_smoke_rise_speed * 0.5f, mp_blast_smoke_rise_speed) * 0.020000001f};
+            vec_rotate_by_matrix(&vel, &vel, moby->matrix);
             {
-                V4_0051EB38 pos;
+                vu0_v4 pos;
                 {
                     rand_direction(&pos, 0.0f, mp_blast_smoke_spread_radius);
                     vec_add_ba(&pos, blast_pos, &pos);
@@ -172,14 +173,14 @@ void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
                     e = rand_int_mp(-2, 2);
                     r = particle_spawn_spinning_sprite(&pos, &vel, c, e, 0x7F407FFF, 0x407FFF, 420000.0f, 252000.02f, rand_range_mp(D_L39_0024A8E0 * 0.6f, D_L39_0024A8E0), 0);
                     if (r != 0) {
-                        r[2] = (*(u8 **)(g + 0x184))[3];
+                        r[2] = (g->unk_184)[3];
                     }
                 }
             }
         }
     }
     for (q = 0; q < spark_count; q++) {
-        V4_0051EB38 w;
+        vu0_v4 w;
         f32 pitch, yaw;
         u8 *r;
         {
@@ -188,7 +189,7 @@ void mp_blast_effects(u8 *moby, V4_0051EB38 *blast_pos) {
             dir_from_angles(&w, rand_range_mp(16.0f, 30.0f) * 0.020000001f, yaw, pitch);
             colour_swap_channels(0x4F007FFF, 0);
             colour_swap_channels(0x1F00007F, 0);
-            vec_rotate_by_matrix(&w, &w, moby + 0xC0);
+            vec_rotate_by_matrix(&w, &w, moby->matrix);
             if (q < 0x28) {
                 particle_spawn_glare(blast_pos, &w, (rand_int_mp(0x19, 0x28) * 5 + 2) / 6, mp_blast_glare_size * 0.00040000002f);
             }

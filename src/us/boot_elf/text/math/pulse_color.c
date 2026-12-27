@@ -1,9 +1,12 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
 
-/* NTSC-U counterpart of func_003829D8 (src/boot_elf/text/382848.c): the period is frames itself, not (frames * 5 + 2) / 6 */
+/*
+ * NTSC-U version of `color_pulse_blend` in src/boot_elf/text/math/rand_below.c: the period is
+ * frames itself, not (frames * 5 + 2) / 6.
+ */
 /* localdecomp:start func_U_003829F8 */
-/* the same code as NTSC-U frontbin's func_U_0037E368 */
+/* the same code as NTSC-U frontbin's `pulse_color_us` */
 extern s32 pulse_color_counters_us[2];
 extern s32 pulse_color_last_frames_us[2];
 extern s32 mode_frame_count_us;
@@ -11,6 +14,10 @@ extern f32 fast_cos(f32);
 extern s32 colour_lerp(s32, s32, f32);
 __asm__(".extern D_U_001D9D88, 16");
 
+/*
+ * Returns a color that moves between two colors with a period in frames. Each index has its own
+ * counter; mode 0 goes there and back in a line, mode 1 flashes with a sharp cosine.
+ */
 u32 pulse_color_boot_us(u32 a, u32 b, s32 frames, s32 idx, s32 reset, s32 mode) {
     s32 *last = &pulse_color_last_frames_us[idx];
     s32 *count = &pulse_color_counters_us[idx];

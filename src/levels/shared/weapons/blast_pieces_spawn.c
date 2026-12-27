@@ -4,49 +4,23 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/globals_camera.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L01_0044AF78 */
-typedef struct {
-    s32 v[6];
-} SmallBlastColors;
-typedef struct {
-    u8 pad0[0x20];
-    f32 r;
-    f32 g;
-    f32 b;
-} SmallBlastLight;
-typedef struct {
-    f32 origin[4];
-    void *owner;
-    s32 flags;
-    u8 kind;
-    u8 enabled;
-    u16 uid;
-    f32 damage;
-    s32 reserved;
-} BlastDamageRecord;
-typedef struct {
-    f32 vector[4];
-    f32 random[4];
-} BlastDebrisVectors;
-typedef struct {
-    u8 pad0[0x20];
-    f32 shake;
-    s32 pad24;
-    s32 timer;
-    s32 phase;
-} BlastCameraShake;
 __asm__(".extern D_L01_001DFB50, 16");
 extern f32 frame_load;
 __asm__(".extern D_L01_001DFB4C, 16");
 extern f32 frame_load_ratio_l01;
 extern u8 camera_position[];
-extern BlastCameraShake camera_transform;
+extern struct CameraTransform camera_transform;
 extern SmallBlastColors small_blast_start_colors;
 extern SmallBlastColors small_blast_end_colors;
-extern SmallBlastLight blast_light_template;
-extern SmallBlastLight blast_swapped_light_template;
+extern BlastPiecesSpawnSmallBlastLight blast_light_template;
+extern BlastPiecesSpawnSmallBlastLight blast_swapped_light_template;
 extern u8 sound_slot_positions[];
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
@@ -63,16 +37,17 @@ extern s32 ball_damage(f32, void *, s32, void *, void *);
 extern void *debris_piece_spawn(void *, void *, s32, s32, s32, s32);
 extern void particle_spawn_fireball(u8 *, vu0_v4 *, s32, s32, f32, s32, s32, s32, s32, f32);
 extern void particle_spawn_animated_puff(void *, void *, s32, s32, s32, f32);
-extern void explosion_dome_spawn(u8 *, u8 *, vu0_v4 *, f32, s32, s32, s32, s32, s32);
+extern void explosion_dome_spawn(struct Moby *, u8 *, vu0_v4 *, f32, s32, s32, s32, s32, s32);
 extern s32 sphere_frustum_classify(void *, f32);
 extern s32 moby_play_sound(s32, s32, void *);
 extern void light_moby_spawn(u8 *, u8 *, s32, s32);
+
 
 /* Spawns the effects and damage of an explosion at position (the moby's own if none): area
    damage, fire puffs, debris, fireballs, smoke, domes, camera shake, sound and a light, each
    switched by its argument. channels swaps the color channels, and a high frame load shortens
    the particles. */
-void blast_pieces_spawn(u8 *moby, void *direction, f32 *position, f32 radius, f32 damage, s32 fire_puffs,
+void blast_pieces_spawn(struct Moby *moby, void *direction, f32 *position, f32 radius, f32 damage, s32 fire_puffs,
                        s32 fireballs, s32 smoke, f32 dome_size, f32 white_dome_size, f32 dome_distance, f32 scale, s32 sound,
                        f32 light_radius, s32 shake, s32 debris, s32 detail_cut, u8 channels, s32 damage_flags) {
     vu0_v4 drift;
@@ -90,7 +65,7 @@ void blast_pieces_spawn(u8 *moby, void *direction, f32 *position, f32 radius, f3
         if (moby == 0) {
             return;
         }
-        position = (f32 *)(moby + 0x10);
+        position = &moby->position.x;
     }
     if (radius > 0.0f) {
     {
@@ -98,7 +73,7 @@ void blast_pieces_spawn(u8 *moby, void *direction, f32 *position, f32 radius, f3
         damage_info_fill_unpushed(&msg, moby, damage_flags, damage);
         msg.kind = 2;
         msg.enabled = 1;
-        msg.uid = *(u16 *)(moby + 0xAA);
+        msg.uid = moby->oclass;
         ball_damage(radius, position, 16, moby, &msg);
         }
     }
@@ -269,16 +244,16 @@ void blast_pieces_spawn(u8 *moby, void *direction, f32 *position, f32 radius, f3
         *(vu0_q *)&vector = *(vu0_q *)position;
         vector.w = 2.0f;
         if (sphere_frustum_classify(&vector, 10.0f) != -1) {
-            BlastCameraShake *camera = &camera_transform;
+            struct CameraTransform *camera = &camera_transform;
             if (camera_distance < 20.0f) {
                 camera->shake = 0.4f - camera_distance * 0.0175f;
             } else {
                 camera->shake = 0.050000012f;
             }
             {
-                BlastCameraShake *state = &camera_transform;
+                struct CameraTransform *state = &camera_transform;
                 state->timer = 21;
-                state->phase = 0;
+                state->timer_2C = 0;
             }
         }
         }
@@ -286,11 +261,11 @@ void blast_pieces_spawn(u8 *moby, void *direction, f32 *position, f32 radius, f3
     if (moby && sound != -1) {
         s32 h = moby_play_sound(sound, 0, moby);
         if (h != -1) {
-            u8 *e;
-            *(vu0_q *)(sound_slot_positions + (h << 7)) = *(vu0_q *)position;
+            struct BlastPiecesSpawnRecord *e;
+            ((SoundSlotPositionEntry *)sound_slot_positions)[h].unk_00 = *(vu0_q *)position;
             e = sound_slot_positions - 0xE0 + (h << 7);
-            *(s32 *)(e + 0x118) = 0;
-            *(s32 *)(e + 0xDC) = 0;
+            e->unk_118 = 0;
+            e->unk_DC = 0;
         }
     }
     if (light_radius != 0.0f && detail_cut == 0) {
@@ -300,12 +275,12 @@ void blast_pieces_spawn(u8 *moby, void *direction, f32 *position, f32 radius, f3
         vector.w = light_radius;
         if (sphere_frustum_classify(&vector, 100.0f) != -1) {
             if (light_radius > 0.0f) {
-                SmallBlastLight *effect = &blast_light_template;
+                BlastPiecesSpawnSmallBlastLight *effect = &blast_light_template;
                 effect->g = light_radius;
                 effect->b = light_radius;
                 effect->r = light_radius;
             } else {
-                SmallBlastLight *effect = &blast_light_template;
+                BlastPiecesSpawnSmallBlastLight *effect = &blast_light_template;
                 effect->g = 15.0f;
                 effect->b = 15.0f;
                 effect->r = 15.0f;

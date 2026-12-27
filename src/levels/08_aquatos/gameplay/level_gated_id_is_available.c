@@ -2,12 +2,10 @@
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/08_aquatos/gameplay/level_gated_id_is_available.h"
+#include "structs/gameplay_types.h"
 
-typedef struct { int key; int off; } LevelGatedIdRow;
 
 /* localdecomp:start func_L08_003FD438 */
-/* PAL port of the NTSC-U match src/us/levels/func_L08_003FA8D8.c */
-
 extern LevelGatedIdRow level_gated_id_rows_aquatos[];
 __asm__(".extern D_L08_002D0E40, 16");
 extern unsigned char level_visited[8];

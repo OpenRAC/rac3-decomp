@@ -1,50 +1,56 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L01_004F02D8 (src/levels/shared/L01_004EF3A8.c) */
 #include "vu0.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L01_004EC500 */
 #include "vu0.h"
-extern u8 D_001A4BE0_004F0558[];
-typedef struct { u8 pad[0x364]; s32 value; } Clear_004F02D8;
+extern struct Hero D_001A4BE0_004F0558;
 extern f32 hero_position_z_us[];
-void hero_ease_to_ground(void) {
+
+
+/* Eases the hero's position onto the ground point while he counts as standing: a vector spring
+   toward the point in the other gravity modes, otherwise a spring on z alone. Clears the spring's
+   rate when he is not on the ground or above it. */
+void hero_ease_to_ground_us(void) {
     extern f32 hero_up_component(void *);
-    extern f32 func_00388800(void *, void *);
+    extern f32 vec_distance_xy_us(void *, void *);
     extern void func_L01_00445208_004EC500(void *, void *, void *, f32, f32, f32);
     extern void game_spring(void *, f32, void *, f32, f32, f32);
-    u8 *h = D_001A4BE0_004F0558;
-    if (h[0x25F4]) {
-        if (*(s16 *)(D_001A4BE0_004F0558 + 0x36E) != 0) goto clear;
-        if (*(f32 *)(h + 0x33C) < 0.0f) {
-            if (fabs_asm(*(f32 *)(h + 0x33C)) < fabs_asm(hero_up_component(h + 0xF0)) + 0.01f) {
-                if (!h[0x2A7] || func_00388800(h + 0x260, h + 0x80) > *(f32 *)(h + 0x284) * 0.5f) {
-                    *(vu0_q *)(h + 0x80) = *(vu0_q *)(h + 0x2F0);
+    struct Hero *h = &D_001A4BE0_004F0558;
+    if (h->gravity_mode) {
+        if (D_001A4BE0_004F0558.air_frames != 0) goto clear;
+        if (h->ground_clearance < 0.0f) {
+            if (fabs_asm(h->ground_clearance) < fabs_asm(hero_up_component(&h->intended_vel)) + 0.01f) {
+                if (!h->wall_hit || vec_distance_xy_us(&h->wall_contact_point, &h->pos) > h->radius * 0.5f) {
+                    h->pos = h->ground_point;
                 } else {
-                    func_L01_00445208_004EC500(h + 0x80, h + 0x2F0, &((Clear_004F02D8 *)h)->value, 0.05f, 0.21f, 0.083333336f);
+                    func_L01_00445208_004EC500(&h->pos, &h->ground_point, &h->ground_spring_velocity, 0.05f, 0.21f, 0.083333336f);
                 }
             } else {
-                func_L01_00445208_004EC500(h + 0x80, h + 0x2F0, &((Clear_004F02D8 *)h)->value, 0.05f, 0.21f, 0.083333336f);
+                func_L01_00445208_004EC500(&h->pos, &h->ground_point, &h->ground_spring_velocity, 0.05f, 0.21f, 0.083333336f);
             }
         } else {
             goto clear;
         }
     } else {
-        if (*(s16 *)(D_001A4BE0_004F0558 + 0x36E) != 0) goto clear;
-        if (*(f32 *)(h + 0x88) < *(f32 *)(h + 0x338)) {
-            if (fabs_asm(*(f32 *)(h + 0x88) - *(f32 *)(h + 0x338)) < fabs_asm(*(f32 *)(h + 0xF8)) + 0.01f) {
-                if (!h[0x2A7] || func_00388800(h + 0x260, h + 0x80) > *(f32 *)(h + 0x284) * 0.5f) {
-                    *(f32 *)(h + 0x88) = *(f32 *)(h + 0x338);
+        if (D_001A4BE0_004F0558.air_frames != 0) goto clear;
+        if (h->pos.z < h->ground_z) {
+            if (fabs_asm(h->pos.z - h->ground_z) < fabs_asm(h->intended_vel.z) + 0.01f) {
+                if (!h->wall_hit || vec_distance_xy_us(&h->wall_contact_point, &h->pos) > h->radius * 0.5f) {
+                    h->pos.z = h->ground_z;
                 } else {
-                    game_spring(h + 0x88, *(f32 *)(D_001A4BE0_004F0558 + 0x338), &((Clear_004F02D8 *)h)->value, 0.05f, 0.17f, 0.083333336f);
+                    game_spring(&h->pos.z, D_001A4BE0_004F0558.ground_z, &h->ground_spring_velocity, 0.05f, 0.17f, 0.083333336f);
                 }
             } else {
-                if (*(f32 *)(h + 0x128) < 0.0f) {
-                    *(f32 *)(h + 0x88) -= *(f32 *)(h + 0x128);
-                    if (*(f32 *)(h + 0x88) > *(f32 *)(h + 0x338)) *(f32 *)(h + 0x88) = *(f32 *)(h + 0x338);
+                if (h->resolved_velocity.z < 0.0f) {
+                    h->pos.z -= h->resolved_velocity.z;
+                    if (h->pos.z > h->ground_z) h->pos.z = h->ground_z;
                 }
-                game_spring(hero_position_z_us, *(f32 *)((u8 *)hero_position_z_us + 0x2B0), (u8 *)hero_position_z_us + 0x2DC, 0.05f, 0.17f, 0.083333336f);
+                game_spring(hero_position_z_us, ((HeroPositionZData *)hero_position_z_us)->rate, (u8 *)hero_position_z_us + 0x2DC, 0.05f, 0.17f, 0.083333336f);
             }
         } else {
             goto clear;
@@ -52,6 +58,6 @@ void hero_ease_to_ground(void) {
     }
     return;
 clear:
-    ((Clear_004F02D8 *)D_001A4BE0_004F0558)->value = 0;
+    D_001A4BE0_004F0558.ground_spring_velocity = 0;
 }
 /* localdecomp:end func_L01_004EC500 */

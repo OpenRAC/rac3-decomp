@@ -6,7 +6,5 @@
 #define gui_root_rect D_001D96C0_func_003EB270
 #undef gui_text_class_id
 #define gui_text_class_id D_001D9790_func_003EB270
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

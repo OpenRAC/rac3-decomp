@@ -4,13 +4,11 @@
 
 #undef font_current_glyphs
 #define font_current_glyphs D_001D55C4_0038E530
-#undef font_headers_0038E530
-#define font_headers_0038E530 D_001D55D0_0038E530
-#undef font_glyph_tables_0038E530
-#define font_glyph_tables_0038E530 D_001D55D8_0038E530
-#undef font_kerning_tables_0038E530
-#define font_kerning_tables_0038E530 D_001D55E0_0038E530
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
+#undef font_headers
+#define font_headers D_001D55D0_0038E530
+#undef font_glyph_tables
+#define font_glyph_tables D_001D55D8_0038E530
+#undef font_kerning_tables
+#define font_kerning_tables D_001D55E0_0038E530
 
 #endif

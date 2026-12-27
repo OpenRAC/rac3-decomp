@@ -2,8 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L07_00327350 */
 extern float D_L07_001DCA08;
@@ -18,10 +19,10 @@ extern float arena_spectator_wave_half_width;
 __asm__(".extern D_L07_001DCA18, 4");
 extern s32 annihilation_frame_counter;
 __asm__(".extern D_L07_001DEF40, 16");
-extern s32 moby_state_entered(u8 *);
+extern s32 moby_state_entered(struct Moby *);
 extern s32 rand_below(s32);
-extern void moby_anim_blend(u8 *, s32, s32, s32);
-extern void moby_set_state(u8 *, s32, s32);
+extern void moby_anim_blend(struct Moby *, s32, s32, s32);
+extern void moby_set_state(struct Moby *, s32, s32);
 extern float fast_atan2(float, float);
 extern float angle_between(float, float);
 extern float angle_add(float, float);
@@ -30,17 +31,17 @@ extern float angle_add(float, float);
    level values compared with 2.5 (each with a 1 in 60 chance per frame), and picks an idle
    animation for each. In state 3 it plays animation 4 while a beam rotating about the point
    (500, 600) passes over it, like a stadium wave. */
-void arena_spectator_update(u8 *moby) {
+void arena_spectator_update(struct Moby *moby) {
     float centre[4];
     float wave_angle, heading, unused_y;
     s32 sequence;
     u8 current_sequence;
     float threshold = 2.5f;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 1:
         if (moby_state_entered(moby) != 0) {
-            current_sequence = moby[0x43];
+            current_sequence = moby->cur_seq;
             if (current_sequence != rand_below(2)) {
                 sequence = rand_below(2);
                 moby_anim_blend(moby, sequence, 0, 8);
@@ -54,7 +55,7 @@ void arena_spectator_update(u8 *moby) {
         break;
     case 2:
         if (moby_state_entered(moby) != 0) {
-            current_sequence = moby[0x43];
+            current_sequence = moby->cur_seq;
             if (current_sequence != rand_below(2) + 2) {
                 sequence = rand_below(2);
                 moby_anim_blend(moby, sequence + 2, 0, 8);
@@ -69,14 +70,14 @@ void arena_spectator_update(u8 *moby) {
         centre[1] = 600.0f;
         centre[2] = 500.0f;
         wave_angle = ((float)(annihilation_frame_counter % arena_spectator_wave_period) * -6.2831855f) / (float)arena_spectator_wave_period + 3.1415927f;
-        heading = fast_atan2(*(float *)(moby + 0x10) - centre[0], *(float *)(moby + 0x14) - centre[1]);
+        heading = fast_atan2(moby->position.x - centre[0], moby->position.y - centre[1]);
         if (angle_between(heading, wave_angle) < arena_spectator_wave_half_width
             || angle_between(heading, angle_add(wave_angle, 3.1415927f)) < arena_spectator_wave_half_width) {
-            if (moby[0x43] != 4) {
+            if (moby->cur_seq != 4) {
                 moby_anim_blend(moby, 4, 0, 8);
             }
-        } else if (moby[0x60] & 2) {
-            current_sequence = moby[0x43];
+        } else if (moby->anim_flags & 2) {
+            current_sequence = moby->cur_seq;
             if (current_sequence != rand_below(2)) {
                 sequence = rand_below(2);
                 moby_anim_blend(moby, sequence, 0, 8);

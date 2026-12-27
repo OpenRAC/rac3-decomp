@@ -1,23 +1,23 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/tyhrranosis_records.h"
+#include "structs/moby.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L09_00317D00 (src/levels/09_tyhrranosis/L09_00317D00.c) */
 extern u8 *moby_array_base_tyhrranosis_us;
 extern void radar_l09_draw_us(void);
 
 /* localdecomp:start func_L09_003179E0 */
 #include "vu0.h"
 
-typedef struct { u8 _p0[0x25C0]; u8 *x25C0; s32 x25C4; } RadarHeroView;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00317D00;
-typedef struct { V_00317D00 r[3]; } RadarAngleMatrix;
-typedef struct { s32 c[4]; f32 x, y; } RadarDialSprite;
 
-extern u8 *tyhrranosis_objective_moby_us;
+extern struct Moby *tyhrranosis_objective_moby_us;
 __asm__(".extern D_L09_001DC750, 4");
-extern RadarHeroView hero_us;
-extern V_00317D00 radar_reference_axis_tyhrranosis_us;
+extern struct Hero hero_us;
+extern vu0_v4 radar_reference_axis_tyhrranosis_us;
 extern s32 radar_dial_colour_tyhrranosis_us;
 __asm__(".extern D_L09_001DC75C, 16");
 extern f32 widescreen_y_scale_tyhrranosis_us;
@@ -27,33 +27,35 @@ __asm__(".extern D_001D4BC0, 16");
 extern s32 screen_height_us;
 __asm__(".extern D_001D4BC4, 16");
 extern u8 *D_L09_001E011C_2 __attribute__((section(".sdata")));
-extern u8 *moby_array_base_tyhrranosis_us;
 __asm__(".extern D_L09_001E011C, 16");
 extern s32 moby_group_last_index_tyhrranosis_us __attribute__((section(".sdata")));
 extern u16 *moby_groups_tyhrranosis_us[];
 extern u32 popup_seen_bits_us[];
 extern u8 tyhrranosis_boss_defeated_flag_us[];
-extern long func_00384EC0(s32);
-extern void func_00388BD0(void *, void *);
-extern void func_00388758(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388EB8(void *, void *, void *);
+extern long fx_tex0_us(s32);
+extern void mat3_from_euler_vu0_us(void *, void *);
+extern void vec3_cross_us(void *, void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void matrix_multiply_us(void *, void *, void *);
 extern void matrix_invert_rotation(void *, void *);
-extern s32 func_00392108(s32, s32);
-extern void func_00392A40(s32, void *, f32, f32, f32, f32, f32);
+extern s32 hud_get_texture_us(s32, s32);
+extern void hud_draw_sprite_rotated_us(s32, void *, f32, f32, f32, f32, f32);
 extern void radar_l09_draw_blip(void *, s32, void *, void *, long);
 extern void radar_draw_marker(void *, void *, long);
 
+/* Draws the radar: the dial, then a blip for the moby in pvar +0x68 (unless the hero is in state
+   0x31), one for each live moby of the group in pvar +0x04, and the fixed marker when its flag is
+   set. */
 void radar_l09_draw_us(void) {
-    V_00317D00 pos;
-    V_00317D00 rot;
+    vu0_v4 pos;
+    vu0_v4 rot;
     RadarAngleMatrix mtx;
-    V_00317D00 dir;
-    V_00317D00 a;
-    V_00317D00 b;
+    vu0_v4 dir;
+    vu0_v4 a;
+    vu0_v4 b;
     RadarDialSprite s;
-    u8 *st = *(u8 **)(tyhrranosis_objective_moby_us + 0x68);
-    long t = func_00384EC0(0x3B);
+    struct RadarL09Vars *st = tyhrranosis_objective_moby_us->pvar;
+    long t = fx_tex0_us(0x3B);
     f32 fx, fy;
     f32 sx, sy;
     s32 c;
@@ -65,13 +67,13 @@ void radar_l09_draw_us(void) {
 
     qzero(&rot);
     rot.z = -1.57079637f;
-    func_00388BD0(&mtx, &rot);
-    pos = *(V_00317D00 *)(hero_us.x25C0 + 0xE0);
+    mat3_from_euler_vu0_us(&mtx, &rot);
+    pos = hero_us.body_moby->matrix[2];
     a = radar_reference_axis_tyhrranosis_us;
     b = pos;
-    func_00388758(&dir, &a, &b);
-    func_00388830(&dir, &dir, 1.0f);
-    func_00388EB8(&dir, &dir, &mtx);
+    vec3_cross_us(&dir, &a, &b);
+    vec_set_length_us(&dir, &dir, 1.0f);
+    matrix_multiply_us(&dir, &dir, &mtx);
     matrix_invert_rotation(&dir, &dir);
     s.x = (f32)screen_width_us * 0.86650002f;
     {
@@ -90,10 +92,10 @@ void radar_l09_draw_us(void) {
     s.c[2] = c;
     s.c[1] = c;
     s.c[0] = c;
-    func_00392A40(func_00392108(0xE99A, 3), &s, s.x, s.y, sx, sy, 0.0f);
+    hud_draw_sprite_rotated_us(hud_get_texture_us(0xE99A, 3), &s, s.x, s.y, sx, sy, 0.0f);
 
-    if (hero_us.x25C4 != 0x31) {
-        idx = *(s32 *)(st + 0x68);
+    if (hero_us.state != 0x31) {
+        idx = st->moby_index;
         if (idx != -1) {
             e = D_L09_001E011C_2 + (idx << 8);
             if (e != 0 && e[0x20] != 0xFE && e[0x20] != 0xFD) {
@@ -102,9 +104,9 @@ void radar_l09_draw_us(void) {
         }
     }
 
-    for (p = moby_groups_tyhrranosis_us[*(s32 *)(st + 4)];
-         (*(s32 *)(st + 4) & 0xFF) != 0xFF && *(s32 *)(st + 4) <= moby_group_last_index_tyhrranosis_us && p != 0 &&
-         ((s16)p[-1] >= 0 || p == moby_groups_tyhrranosis_us[*(s32 *)(st + 4)]);
+    for (p = moby_groups_tyhrranosis_us[st->moby_group_index];
+         (st->moby_group_index & 0xFF) != 0xFF && st->moby_group_index <= moby_group_last_index_tyhrranosis_us && p != 0 &&
+         ((s16)p[-1] >= 0 || p == moby_groups_tyhrranosis_us[st->moby_group_index]);
          p++) {
         u8 *m = moby_array_base_tyhrranosis_us + ((*p & 0x7FFF) << 8);
         if (m == 0) {

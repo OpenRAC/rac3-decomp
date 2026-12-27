@@ -1,30 +1,22 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006921B8 */
-/*
- * mp_challenges_screen_destroy: Destructor of the CHALLENGES screen (screen 5, vtable
- * `mp_challenges_screen_vtable`): sets its vtable and runs the menu base destructor.
- */
 extern u8 mp_challenges_screen_vtable[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-void mp_challenges_screen_destroy(void *menu, s32 flags)
+void mp_challenges_screen_destroy(struct MpErrorDialogScreen2 *menu, s32 flags)
 {
-    *(void **)((u8 *)menu + 96) = mp_challenges_screen_vtable;
+    menu->unk_60 = mp_challenges_screen_vtable;
     mp_menu_destroy(menu, flags);
 }
 /* localdecomp:end func_L39_006921B8 */
 
 /* localdecomp:start func_L39_006921E0 */
-/*
- * mp_challenges_screen_enter: Opens the CHALLENGES screen (screen 5, vtable `mp_challenges_screen_vtable`)
- * (vtable +0xEC): sets the title CHALLENGES (text 0xFCF), the footers (0x124 and 0xCD5) and the
- * three heading texts (0x1011 to 0x1013), opens the menu and clears the clan news flag
- * (`mp_clan_refresh`).
- */
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
 extern s32 text_get(s32);
@@ -61,20 +53,13 @@ typedef struct {
     u8 pad124[0x2A8 - 0x124];
     MpChallengesListState p[3];
 } MpChallengesEnterScreen;
-typedef struct {
-    u8 pad[0x34];
-    u8 on;
-} ChallengesClanService;
-typedef struct {
-    u8 pad[0x38];
-    ChallengesClanService *mgr;
-} ChallengesLobbyContext;
 __asm__(".extern D_L39_0024D760, 16");
-extern ChallengesLobbyContext *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
+/* Enters the challenges: title, footers, frame and lists. */
 void mp_challenges_screen_enter(MpChallengesEnterScreen *menu) {
     s32 headings[3];
-    ChallengesClanService *clan;
+    struct MpLobbyContextClan *clan;
 
     mp_menu_slot_push(0x260000);
     mp_menu_frame_reset(0);
@@ -110,9 +95,9 @@ void mp_challenges_screen_enter(MpChallengesEnterScreen *menu) {
     menu->p[2].d = 0;
     menu->p[2].a = 0;
 
-    clan = mp_lobby_context->mgr;
+    clan = mp_lobby_context->clan;
     mp_clan_refresh(clan, 0);
-    if (clan->on) {
+    if (clan->is_leader) {
         menu->widgets[3]->vt->show(menu->widgets[3], 2, 0);
         menu->widgets[4]->vt->show(menu->widgets[4], 2, 0);
     }
@@ -123,14 +108,11 @@ void mp_challenges_screen_enter(MpChallengesEnterScreen *menu) {
 /* localdecomp:end func_L39_006921E0 */
 
 /* localdecomp:start func_L39_006923F0 */
-/*
- * mp_challenges_screen_leave: Closes the CHALLENGES screen (screen 5, vtable `mp_challenges_screen_vtable`)
- * (vtable +0xF0): pops the menu slot and closes the menu.
- */
 extern void mp_menu_close(void *);
 extern void mp_challenges_screen_leave(void *);
 
 extern s32 mp_menu_slot_pop();
+/* Leaves the screen: gives its GUI slot back and closes the menu. */
 void mp_challenges_screen_leave(void *menu) {
     mp_menu_slot_pop(menu);
     mp_menu_close(menu);

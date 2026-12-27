@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 typedef struct Obj_4917A0 Obj_4917A0;
 typedef struct {
@@ -12,21 +13,7 @@ struct Obj_4917A0 {
     s32 pad;
     Vt_4917A0 *vt;
 };
-typedef struct S_492AF0 S_492AF0;
-typedef struct { u8 pad[0xC]; void (*fC)(S_492AF0 *); } V_492AF0;
-struct S_492AF0 { s32 f0; V_492AF0 *vt; };
-typedef struct Obj_492EE8 Obj_492EE8;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj_492EE8 *);
-} Vt_492EE8;
-struct Obj_492EE8 {
-    s32 pad;
-    Vt_492EE8 *vt;
-};
 
-/* declared by functions of L01_00494F98.c, which this file was cut from */
-typedef struct { s32 a, b, c, d; } GuiRect;
 extern void detail_screen_frame_and_content_create(s32, GuiRect *);
 
 /* localdecomp:start func_L01_00496B60 */

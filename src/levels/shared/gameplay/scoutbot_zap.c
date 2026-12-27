@@ -4,75 +4,64 @@
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l05_001e2680.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L05_003BD448 */
-typedef int u128_3BD448 __attribute__((mode(TI)));
-typedef struct { s16 h[4]; } ZapStrandTimers;
-typedef struct { u8 pad[0x32]; s16 h32; } M_3BD448;
-typedef struct { u8 pad[0x20]; u8 b20; } M20_3BD448;
 
 extern ZapStrandTimers zap_path_rebuild_timers[];
 extern ZapStrandTimers zap_path_rebuild_periods_daxx[];
 extern s32 zap_lifetime_frames_daxx;
 __asm__(".extern D_L05_001DEAE0, 4");
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern f32 rand_angle(void);
 
 /* Spawns a zap (class 0x1B6F) at *a0 aimed at *a3 for the owner a1, following the owner's joint
    t0 and using path slot t1. Owners of class 0x1BF6 get a ten times longer lifetime. */
-u8 *scoutbot_zap(u8 *start, u8 *owner, s32 a2, u8 *target, s32 joint, s32 slot) {
-    u8 *zap;
-    u8 *pvars;
+struct Moby *scoutbot_zap(u8 *start, struct Moby *owner, s32 a2, u8 *target, s32 joint, s32 slot) {
+    struct Moby *zap;
+    struct ScoutbotZapVars *pvars;
     s32 i;
     s32 frames;
 
     zap = moby_spawn(0x1B6F, 0x80);
     if (zap != 0) {
-        pvars = *(u8 **)(zap + 0x68);
-        *(s32 *)(pvars + 0x60) = slot;
-        zap[0x30] = 0xFF;
-        ((M20_3BD448 *)zap)->b20 = 0;
-        ((M_3BD448 *)zap)->h32 = 0xFF;
-        zap[0x31] = 1;
-        *(u8 **)(zap + 0xB8) = owner;
-        *(u128_3BD448 *)(pvars + 0x30) = *(u128_3BD448 *)target;
-        *(u128_3BD448 *)(zap + 0x10) = *(u128_3BD448 *)start;
+        pvars = zap->pvar;
+        pvars->slot = slot;
+        zap->update_dist = 0xFF;
+        zap->state = 0;
+        zap->draw_dist = 0xFF;
+        zap->in_view = 1;
+        zap->parent = owner;
+        *(vu0_q *)&pvars->unk_30 = *(vu0_q *)target;
+        *(vu0_q *)&zap->position = *(vu0_q *)start;
         frames = (zap_lifetime_frames_daxx * 5 + 2) / 6;
-        *(s32 *)(pvars + 0x10) = frames;
-        if (*(s16 *)(owner + 0xAA) == 0x1BF6) {
-            *(s32 *)(pvars + 0x10) = frames * 10;
+        pvars->frames = frames;
+        if (owner->oclass == 0x1BF6) {
+            pvars->frames = frames * 10;
         }
-        *(s32 *)(pvars + 0x1C) = joint;
-        *(f32 *)(pvars + 0x14) = 1.0f / (f32)*(s32 *)(pvars + 0x10);
-        *(f32 *)(zap + 0xF0) = rand_angle();
-        *(f32 *)(zap + 0xF4) = rand_angle();
-        *(f32 *)(zap + 0xF8) = rand_angle();
-        *(f32 *)(pvars + 0x0) = rand_angle();
-        *(f32 *)(pvars + 0x4) = rand_angle();
-        *(f32 *)(pvars + 0x8) = rand_angle();
+        pvars->joint = joint;
+        pvars->unk_14 = 1.0f / (f32)pvars->frames;
+        zap->rotation.x = rand_angle();
+        zap->rotation.y = rand_angle();
+        zap->rotation.z = rand_angle();
+        pvars->angle = rand_angle();
+        pvars->angle2 = rand_angle();
+        pvars->angle3 = rand_angle();
         for (i = 0; i < 3; i++) {
-            zap_path_rebuild_timers[*(s32 *)(pvars + 0x60)].h[i] = -1;
-            zap_path_rebuild_periods_daxx[*(s32 *)(pvars + 0x60)].h[i] = 5;
+            zap_path_rebuild_timers[pvars->slot].h[i] = -1;
+            zap_path_rebuild_periods_daxx[pvars->slot].h[i] = 5;
         }
-        zap[0x20] = 0;
+        zap->state = 0;
     }
     return zap;
 }
 /* localdecomp:end func_L05_003BD448 */
 
 /* localdecomp:start func_L05_003BD5E0 */
-typedef struct {
-    u8 pad[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 pad21[0x47];
-    u8 *vars;
-    u8 pad6C[0x3E];
-    s16 type;
-    u8 padAC[0xC];
-    void *parent;
-} ZapMoby;
 
 extern void moby_point_position(void *, s32, void *);
 extern void gravity_direction(void *, void *, s32);
@@ -93,9 +82,8 @@ extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f3
 extern void draw_callback_add(void *, void *);
 extern void zap_draw();
 
-extern ZapMoby *hero_moby[];
+extern struct Moby *hero_moby[];
 extern void zap_paths_update(u8 *);
-extern s32 zap_lifetime_frames_daxx;
 __asm__(".extern D_L05_001DEAE0, 4");
 extern f32 zap_curve_start_handle_drop_daxx;
 __asm__(".extern D_L05_001DEAE4, 4");
@@ -107,86 +95,86 @@ __asm__(".extern D_L05_001D66B0, 16");
 /* Update for a zap: keeps its start on the owner's joint, on its first frame traces to the
    target and damages what it hits, then sparks and draws until its time runs out or it leaves
    the world. */
-void zap_update(ZapMoby *zap) {
+void zap_update(struct Moby *zap) {
     vu0_v4 joint_pos, p10, p20, direction, hit, push;
     struct { u8 pad[0x18]; u8 a18; u8 a19; u16 type; u8 pad1C[0x14]; } damage;
-    u8 *pvars = zap->vars;
+    struct ZapVars *pvars = zap->pvar;
     f32 angle;
     s32 i;
     u8 *particle;
-    u8 *tbl;
+    struct ZapTbl *tbl;
 
-    moby_point_position(zap->parent, *(s32 *)(pvars + 0x1C), &joint_pos);
-    *(vu0_q *)&zap->pos = *(vu0_q *)&joint_pos;
-    gravity_direction(&zap->pos, &p10, 1);
-    *(vu0_q *)&p20 = *(vu0_q *)&zap->pos;
-    vec_sub_ba(&direction, pvars + 0x30, &zap->pos);
+    moby_point_position(zap->parent, pvars->joint, &joint_pos);
+    zap->position = joint_pos;
+    gravity_direction(&zap->position, &p10, 1);
+    p20 = zap->position;
+    vec_sub_ba(&direction, &pvars->unk_30, &zap->position);
     vec_set_length(&direction, &direction, 1.0f);
-    angle = fast_atan2(*(f32 *)(pvars + 0x30) - (*hero_moby)->pos.x, *(f32 *)(pvars + 0x34) - (*hero_moby)->pos.y);
+    angle = fast_atan2(pvars->unk_30.x - (*hero_moby)->position.x, pvars->unk_30.y - (*hero_moby)->position.y);
     if (angle < 1.57079637f) {
         angle = rand_range(0.0f, -0.785398185f);
     } else {
         angle = rand_range(0.0f, 0.785398185f);
     }
-    *(vu0_q *)(pvars + 0x40) = *(vu0_q *)&zap->pos;
-    *(f32 *)(pvars + 0x48) -= zap_curve_start_handle_drop_daxx;
-    vec_sub_ba(pvars + 0x40, pvars + 0x40, &zap->pos);
-    vec_rotate_axis(pvars + 0x40, pvars + 0x40, &direction, angle);
-    vec_add_ab(pvars + 0x40, &zap->pos, pvars + 0x40);
+    *(vu0_q *)&pvars->unk_40 = *(vu0_q *)&zap->position;
+    pvars->unk_40.z -= zap_curve_start_handle_drop_daxx;
+    vec_sub_ba(&pvars->unk_40, &pvars->unk_40, &zap->position);
+    vec_rotate_axis(&pvars->unk_40, &pvars->unk_40, &direction, angle);
+    vec_add_ab(&pvars->unk_40, &zap->position, &pvars->unk_40);
     switch (zap->state) {
     case 0:
-        if (((ZapMoby *)zap->parent)->type != 0x1BF6) {
-            if (coll_line(&zap->pos, pvars + 0x30, 2, zap->parent, 0)) {
-                *(vu0_q *)(pvars + 0x30) = *(vu0_q *)collision_hit_point;
+        if (zap->parent->oclass != 0x1BF6) {
+            if (coll_line(&zap->position, &pvars->unk_30, 2, zap->parent, 0)) {
+                *(vu0_q *)&pvars->unk_30 = *(vu0_q *)collision_hit_point;
             }
-            if (coll_line(&zap->pos, pvars + 0x30, 0, zap->parent, 0)) {
+            if (coll_line(&zap->position, &pvars->unk_30, 0, zap->parent, 0)) {
                 f32 scale;
-                u8 *other;
+                struct ZapOther *other;
                 *(vu0_q *)&hit = *(vu0_q *)collision_hit_point;
-                vec_sub_ba(&push, pvars + 0x30, &zap->pos);
+                vec_sub_ba(&push, &pvars->unk_30, &zap->position);
                 vec_set_length(&push, &push, 1.0f);
                 vec_scale(&push, &push, 1.0f);
                 push.w = 5627.9248046875f;
                 scale = 1.0f;
                 other = moby_damage_record(zap->parent);
                 if (other) {
-                    scale = (f32)other[0x14];
+                    scale = (f32)other->scale;
                 }
                 damage_info_fill(&damage, zap, 1, scale, &push);
                 damage.a18 = 1;
                 damage.a19 = 1;
-                damage.type = zap->type;
+                damage.type = zap->oclass;
                 ball_damage(&hit, 0, zap, &damage, 0.25f);
                 other = *(u8 **)((u8 *)collision_hit_point - 8);
                 if (!other) {
                     zap_impact_smoke(&hit, 15, zap);
-                } else if (*(s32 *)(other + 0x98)) {
+                } else if (other->unk_98) {
                     zap_impact_smoke(&hit, 10, zap);
                 }
                 zap->state = 1;
-                *(s32 *)(pvars + 0x10) = (zap_lifetime_frames_daxx * 5 + 2) / 6;
-                if (((ZapMoby *)zap->parent)->type == 0x1BF6) {
-                    *(s32 *)(pvars + 0x10) <<= 3;
+                pvars->unk_10 = (zap_lifetime_frames_daxx * 5 + 2) / 6;
+                if (zap->parent->oclass == 0x1BF6) {
+                    pvars->unk_10 <<= 3;
                 }
             } else {
                 zap->state = 1;
-                *(s32 *)(pvars + 0x10) = (zap_lifetime_frames_daxx * 5 + 2) / 6;
-                if (((ZapMoby *)zap->parent)->type == 0x1BF6) {
-                    *(s32 *)(pvars + 0x10) <<= 3;
+                pvars->unk_10 = (zap_lifetime_frames_daxx * 5 + 2) / 6;
+                if (zap->parent->oclass == 0x1BF6) {
+                    pvars->unk_10 <<= 3;
                 }
             }
         } else {
             zap->state = 1;
-            *(s32 *)(pvars + 0x10) = (zap_lifetime_frames_daxx * 5 + 2) / 6;
-            if (((ZapMoby *)zap->parent)->type == 0x1BF6) {
-                *(s32 *)(pvars + 0x10) <<= 3;
+            pvars->unk_10 = (zap_lifetime_frames_daxx * 5 + 2) / 6;
+            if (zap->parent->oclass == 0x1BF6) {
+                pvars->unk_10 <<= 3;
             }
         }
         break;
     case 1:
-        if (timer_tick(pvars + 0x10)) {
-            *(s32 *)(pvars + 0xC) = 0;
-            zap_path_rebuild_timers[*(s32 *)(pvars + 0x60)].h[0] = 0;
+        if (timer_tick(&pvars->unk_10)) {
+            pvars->unk_0C = 0;
+            zap_path_rebuild_timers[pvars->unk_60].h[0] = 0;
             moby_remove(zap);
             return;
         }
@@ -196,26 +184,26 @@ void zap_update(ZapMoby *zap) {
             /* both outcomes are the same colour (the sibling `zap_draw` picks two); the test leaves no
              * code, but the two-way set keeps the constant in $s0 across both spawner calls */
             u32 col = 0x1010FF;
-            if (((ZapMoby *)zap->parent)->type == 0x1BF6) {
+            if (zap->parent->oclass == 0x1BF6) {
                 col = 0x1010FF;
             }
-            particle = particle_spawn_flame(&zap->pos, triple_beam_aim_offset_from, 2, col, 2, 127, 16, size, size, 0.0f, 0);
+            particle = particle_spawn_flame(&zap->position, triple_beam_aim_offset_from, 2, col, 2, 127, 16, size, size, 0.0f, 0);
             if (particle) {
-                particle[2] = **(u8 **)(tbl + 0x64);
+                particle[2] = *(u8 *)tbl->unk_64;
             }
-            particle = particle_spawn_flame(&zap->pos, triple_beam_aim_offset_from, 2, col, -1, 127, 16, size, size, 0.0f, 0);
+            particle = particle_spawn_flame(&zap->position, triple_beam_aim_offset_from, 2, col, -1, 127, 16, size, size, 0.0f, 0);
             if (particle) {
-                particle[2] = **(u8 **)(tbl + 0x1A0);
+                particle[2] = *(u8 *)tbl->unk_1A0;
             }
         }
-        if (*(s32 *)(pvars + 0x10) >= 6) {
+        if (pvars->unk_10 >= 6) {
             zap_paths_update((u8 *)zap);
         }
         draw_callback_add(zap_draw, zap);
         break;
     }
-    if (zap->pos.x < 2.0f || zap->pos.x > 1021.0f || zap->pos.y < 2.0f || zap->pos.y > 1021.0f || zap->pos.z < 2.0f || zap->pos.z > 1021.0f) {
-        zap_path_rebuild_timers[*(s32 *)(pvars + 0x60)].h[0] = 0;
+    if (zap->position.x < 2.0f || zap->position.x > 1021.0f || zap->position.y < 2.0f || zap->position.y > 1021.0f || zap->position.z < 2.0f || zap->position.z > 1021.0f) {
+        zap_path_rebuild_timers[pvars->unk_60].h[0] = 0;
         moby_remove(zap);
     }
 }
@@ -230,18 +218,12 @@ typedef struct {
     s32 slot;
 } ZapVars;
 
-typedef struct {
-    u8 pad0[0x68];
-    ZapVars *pvars;
-    u8 pad6C[0xB8 - 0x6C];
-    u8 *owner;
-} ZapDrawMoby;
 
 extern void zap_strand_draw(void *, s32, s32, f32, f32, f32, s32, s32, s32);
 
 /* Draw callback for a zap: draws its four lightning strands, thickening over the first frames.
    The owner's class picks the colors. */
-void zap_draw(ZapDrawMoby *zap) {
+void zap_draw(struct Moby *zap) {
     s32 colour = 0xFF1010;
     s32 main_colour = 0xFF2020;
     f32 half = 0.5f;
@@ -249,8 +231,8 @@ void zap_draw(ZapDrawMoby *zap) {
     s32 owner_class;
     s32 n;
 
-    owner_class = *(s16 *)(zap->owner + 0xAA);
-    pvars = zap->pvars;
+    owner_class = ((struct Moby *)*(u8 **)&zap->parent)->oclass;
+    pvars = *(ZapVars **)&zap->pvar;
     if (owner_class == 0x1BF6 || owner_class == 0x1BDC || owner_class == 0x1B6C) {
         colour = 0x1010FF;
         main_colour = 0x2020FF;
@@ -263,7 +245,7 @@ void zap_draw(ZapDrawMoby *zap) {
         zap_strand_draw((zap_strand_points_daxx + pvars->slot * 0x280 + 480), pvars->frames_left * 2, pvars->frames_left * 2, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, colour);
         return;
     }
-    if (*(s16 *)(zap->owner + 0xAA) == 0x1BF6) {
+    if (((struct Moby *)*(u8 **)&zap->parent)->oclass == 0x1BF6) {
         zap_strand_draw((zap_strand_points_daxx + pvars->slot * 0x280 + 0), 0x80, 0x80, 0.2f, 0.4f, 0.5f, 10, 0x7F7F7F, colour);
         zap_strand_draw((zap_strand_points_daxx + pvars->slot * 0x280 + 160), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, colour);
         zap_strand_draw((zap_strand_points_daxx + pvars->slot * 0x280 + 320), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, colour);
@@ -278,10 +260,8 @@ void zap_draw(ZapDrawMoby *zap) {
 /* localdecomp:end func_L05_003BDB68 */
 
 /* localdecomp:start func_L05_003BDFA8 */
-extern void vec_scale(void *, void *, f32);
-extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct ZapImpactSmokeParticle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern vu0_v4 hero_gravity_down;
 extern vu0_v4 view_position;
 
@@ -290,8 +270,8 @@ void zap_impact_smoke(vu0_v4 *pos) {
     vu0_v4 d;
     vu0_v4 velocity;
     vu0_v4 spawn_pos;
-    u8 *particle;
-    u8 *particle_data;
+    struct ZapImpactSmokeParticle *particle;
+    struct ZapImpactSmokeParticleData *particle_data;
     s32 i;
     s32 k;
     f32 size;
@@ -306,30 +286,23 @@ void zap_impact_smoke(vu0_v4 *pos) {
         spawn_pos.z = pos->z + rand_range_signed(0.0f, 0.2f);
         particle = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.01f, size, k, &velocity, 0x7F202020, 0);
         if (particle != 0) {
-            *(s16 *)(particle + 0xA) = 0x4B;
-            particle_data = particle + 0x20;
-            particle[0x3] = 0x44;
-            particle[0x9] = 0x44;
-            *(f32 *)(particle_data + 0x1C) = 4.0f;
-            *(s32 *)(particle_data + 0x4) = 3;
-            particle_data[0xA] = 0x30;
-            particle_data[0xB] = particle[0xA];
+            particle->unk_0A = 0x4B;
+            particle_data = (u8 *)particle + 0x20;
+            particle->unk_03 = 0x44;
+            particle->unk_09 = 0x44;
+            particle_data->unk_1C = 4.0f;
+            particle_data->unk_04 = 3;
+            particle_data->unk_0A = 0x30;
+            particle_data->unk_0B = particle->unk_0A;
         }
     }
 }
 /* localdecomp:end func_L05_003BDFA8 */
 
 /* localdecomp:start func_L05_003BE190 */
-typedef struct {
-    vu0_v4 m[4];
-    s32 col[4];
-    f32 uv[8];
-    long x70, x78, x80, x88;
-} __attribute__((aligned(16))) Q_003BE190;
 
 extern void vec3_cross(void *, void *, void *);
 extern f32 vec_length(void *);
-extern void vec_scale(void *, void *, f32);
 extern void fx_quad_draw(void *, void *, s32);
 extern long fx_tex0(s32);
 extern void packet_set_gs_register(s32, unsigned long);
@@ -338,8 +311,8 @@ extern void packet_set_gs_register(s32, unsigned long);
    outer layer of half width w1 whose segments are lengthened by the fraction k. a1 and a2 are
    the layers' alphas, c0 and c1 their colors. */
 void zap_strand_draw(void *path, s32 core_alpha, s32 glow_alpha, f32 core_width, f32 glow_width, f32 overlap, s32 count, s32 core_colour, s32 glow_colour) {
-    Q_003BE190 core;
-    Q_003BE190 glow;
+    ScoutbotZapView core;
+    ScoutbotZapView glow;
     vu0_v4 perp;
     vu0_v4 r;
     vu0_v4 a;
@@ -360,16 +333,16 @@ void zap_strand_draw(void *path, s32 core_alpha, s32 glow_alpha, f32 core_width,
     f32 l1;
     s32 i;
 
-    core.x78 = fx_tex0(0xE);
+    core.tex0 = fx_tex0(0xE);
     col0 = core_colour | (core_alpha << 24);
-    core.x88 = 0x8000000048L;
-    core.x80 = 0xFF9000000260L;
-    core.x70 = 0;
+    core.unk_88 = 0x8000000048L;
+    core.unk_80 = 0xFF9000000260L;
+    core.unk_70 = 0;
     core.col[0] = core.col[1] = core.col[2] = core.col[3] = col0;
-    glow.x78 = fx_tex0(0x10);
-    glow.x88 = core.x88;
-    glow.x80 = core.x80;
-    glow.x70 = core.x70;
+    glow.tex0 = fx_tex0(0x10);
+    glow.unk_88 = core.unk_88;
+    glow.unk_80 = core.unk_80;
+    glow.unk_70 = core.unk_70;
     col1 = glow_colour | (glow_alpha << 24);
     glow.col[0] = glow.col[1] = glow.col[2] = glow.col[3] = col1;
     glow.uv[0] = 0.0f;

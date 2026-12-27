@@ -1,50 +1,31 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/gameplay/challenge_mode_reset.h"
+#include "structs/hero.h"
+#include "structs/globals_save.h"
+#include "structs/weapon.h"
+#include "structs/gameplay_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 text_get(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 text_get();
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern s32 popup_update_input(void);
-extern s32 popup_get_result(void);
-extern s32 popup_open();
-extern void popup_reset(void);
-extern void popup_draw();
 extern void challenge_mode_reset(s32);
-extern s32 gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
 
 
 /* localdecomp:start func_003B8A38 */
-/* the copy of func_003B8DF0 */
-typedef struct { s32 f0; u8 p4[0x2E]; u8 f32; u8 p33[5]; s32 f38; s32 f3C; u8 p40[2]; s16 f42; s32 f44; u8 p48[0x12]; u8 f5A; u8 f5B; u8 p5C[0x24]; } ChallengeBoltsBlock;
-typedef struct { u8 b[8]; } ChallengeClockStamp;
-typedef struct { u8 p[0x120]; u16 f120; } S1A7E18_003B8A38;
-typedef struct { u8 p[0x2884]; s16 f2884; } S1A4BE0_003B8A38;
-typedef struct { u8 p[0x8A]; u16 f8A; u8 q[0xF0 - 0x8C]; } ChallengeWeaponRow;
-typedef struct { s32 f0; u8 p[0x18]; } ChallengeSaveSlotEntry;
-typedef struct { u8 p0[0x18]; s16 f18; u8 p1a[0x16]; ChallengeSaveSlotEntry e[10]; u8 p148[0x148 - 0x30 - 10 * 0x1C]; s32 f148; u8 p14c[0x174 - 0x14C]; s32 f174; } ChallengeSaveCardView;
+typedef struct {
+    /* 0x000 */ u8 p[0x120];
+    /* 0x120 */ u16 unk_120;
+} S1A7E18;
 
 extern u8 story_flags[];
 extern ChallengeBoltsBlock old_save_bonus_record;
-extern S1A7E18_003B8A38 help_slots;
-extern S1A4BE0_003B8A38 hero;
-extern ChallengeWeaponRow weapon_table[];
-extern ChallengeSaveCardView memory_card_state;
+extern S1A7E18 help_slots;
+extern struct Hero hero;
+extern struct WeaponRow weapon_table[];
+extern struct MemoryCardState memory_card_state;
 extern ChallengeClockStamp rtc_clock_now;
 extern s32 D_001D5528;
 extern s32 play_time_ticks;
@@ -99,7 +80,7 @@ void challenge_mode_reset(s32 slot) {
     u8 c3e = story_flags[0x3E];
     u8 c8 = story_flags[0xC8];
     u8 c1 = story_flags[0xC1];
-    u16 h120 = help_slots.f120;
+    u16 h120 = help_slots.unk_120;
     s32 v5528 = 0, v4c38 = 0;
     u8 c45 = 0;
     s32 i = 0;
@@ -107,10 +88,10 @@ void challenge_mode_reset(s32 slot) {
     s32 *slot_level = 0;
     s32 saved_level = 0;
 
-    old_save_bonus_record.f32++;
-    old_save_bonus_record.f0 += 2;
-    old_save_bonus_record.f5A = 0;
-    old_save_bonus_record.f5B = 0;
+    old_save_bonus_record.counter++;
+    old_save_bonus_record.unk_00 += 2;
+    old_save_bonus_record.unk_5A = 0;
+    old_save_bonus_record.unk_5B = 0;
     bolts_copy = old_save_bonus_record;
     v5528 = D_001D5528;
     v4c38 = play_time_ticks;
@@ -172,19 +153,19 @@ void challenge_mode_reset(s32 slot) {
     play_time_ticks = v4c38;
     rtc_clock_now = s8;
     old_save_bonus_record = bolts_copy;
-    old_save_bonus_record.f42 = 0;
-    old_save_bonus_record.f44 = 0;
-    old_save_bonus_record.f38 = 0;
-    old_save_bonus_record.f3C = 0;
+    old_save_bonus_record.unk_42 = 0;
+    old_save_bonus_record.unk_44 = 0;
+    old_save_bonus_record.unk_38 = 0;
+    old_save_bonus_record.unk_3C = 0;
     game_settings[4] = 0;
     game_settings[5] = 0;
-    if (h120 != 0 && help_slots.f120 == 0) help_slots.f120 = 1;
+    if (h120 != 0 && help_slots.unk_120 == 0) help_slots.unk_120 = 1;
     for (i = 0; i < n5; i++) story_flags[0xC3 + i] = b5[i];
     for (i = 0; i < 0x9C; i++) {
         item_owned[i] = item_owned_copy[i];
         item_xp[i] = item_xp_copy[i];
         item_weapon_rows[i] = weapon_rows_copy[i];
-        { ChallengeWeaponRow *e = &weapon_table[item_weapon_rows[i]]; item_ammo[i] = e->f8A; }
+        { struct WeaponRow *e = &weapon_table[item_weapon_rows[i]]; item_ammo[i] = e->max_ammo; }
     }
     for (i = 0; i < 0x20; i++) skill_point_flags[i] = b3[i];
     for (i = 0; i < 0x13; i++) {
@@ -194,17 +175,17 @@ void challenge_mode_reset(s32 slot) {
     game_settings[5] = 0;
     game_settings[4] = 0;
     func_00381D80(9, 3);
-    hero.f2884 = 1;
+    hero.pack_moves_locked = 1;
     ship_config = ship_config_copy;
     if (slot >= 0) {
-        memory_card_state.f18 = slot;
-        slot_level = &memory_card_state.e[slot].f0;
+        memory_card_state.save_slot = slot;
+        slot_level = &memory_card_state.slots[slot].state;
         saved_level = *slot_level;
         *slot_level = 1;
         save_data_build(save_data_buffer);
         *slot_level = saved_level;
-        memory_card_state.f174 = save_data_buffer;
-        memory_card_state.f148 = 0;
+        memory_card_state.io_buffer = save_data_buffer;
+        memory_card_state.job_card2 = 0;
     }
 }
 /* localdecomp:end func_003B8A38 */

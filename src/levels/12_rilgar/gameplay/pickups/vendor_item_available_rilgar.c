@@ -3,10 +3,10 @@
 #include "names/levels/data_12.h"
 #include "names/levels/level_12.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L12_0041B6B0 */
-typedef struct { s32 key; s32 off; } VendorItemLevel;
-extern VendorItemLevel vendor_item_levels[];
+extern struct VendorItemLevels vendor_item_levels[];
 extern u8 level_visited[8];
 extern u8 tyhrranosis_boss_defeated_flag[];
 extern s32 challenge_mode_active(s32, s32);
@@ -25,7 +25,7 @@ s32 vendor_item_available_rilgar(s32 item, s32 level) {
     }
     for (i = 0; vendor_item_levels[i].key != 0; i++) {
         if (item == vendor_item_levels[i].key) {
-            if (vendor_item_levels[i].off == level || level_visited[vendor_item_levels[i].off] != 0) {
+            if (vendor_item_levels[i].level == level || level_visited[vendor_item_levels[i].level] != 0) {
                 return 1;
             }
             return 0;

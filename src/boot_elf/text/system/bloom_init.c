@@ -4,12 +4,6 @@
 #include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void glow_draw_composite(void);
 extern void glow_draw_composite();
 /* --- end of declarations from other files --- */
@@ -18,12 +12,6 @@ extern void glow_draw_composite();
 extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 screen_effect_width;
 extern s32 screen_effect_height;
-extern s32 screen_offset_x;
-extern s32 screen_offset_y;
-extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void blur_buffer(s32, s32, s32, s32, s32);
-extern void blur_buffer(s32, s32, s32, s32, s32);
-extern void blur_buffer(s32, s32, s32, s32, s32);
 
 /* localdecomp:start func_003D80E8 */
 extern s32 vram_reserve(s32 *, s32);
@@ -123,7 +111,7 @@ void glow_build_blur_chain(void) {
     } else {
         log2_height = 0x1E - plzcw_asm(size);
     }
-    *packet++ = ((long)bloom_frame_buffer_003D81A0 >> 8) | (((long)screen_effect_width >> 6) << 14) | ((long)log2_width << 26) | ((long)log2_height << 30) | 0x400000000UL;
+    *packet++ = (bloom_frame_buffer_003D81A0 >> 8) | (((long)screen_effect_width >> 6) << 14) | ((long)log2_width << 26) | ((long)log2_height << 30) | 0x400000000UL;
     *packet++ = 7;
     *packet++ = (bloom_bright_buffer_003D81A0 >> 13) | 0x40000;
     *packet++ = 0x4D;
@@ -173,7 +161,6 @@ void glow_build_blur_chain(void) {
 __asm__(".extern D_001D9360, 4");
 extern s32 bloom_result_buffer_003D88B8, bloom_temp_buffer, bloom_blur_buffer_003D88B8, bloom_strength, bloom_composite_packet_size;
 extern u8 bloom_composite_packet[];
-extern void copy_buffer_scaled(u8 **, s32, s32, s32, s32, s32, s32);
 extern void blur_buffer_256();
 extern void draw_buffer_to_screen(u8 **, s32, s32, s32, s32, s32, s32);
 /* Builds the fixed packet in `bloom_composite_packet` that enlarges the blurred buffers again and draws the
@@ -194,7 +181,6 @@ extern s32 bloom_downsample_packet_size;
 extern u32 *packet_write_ptr;
 __asm__(".extern D_001D934C, 4");
 extern s32 vram_top_reserved;
-extern s32 bloom_downsample_packet[];
 /* Queues the first blur packet (`bloom_downsample_packet`) on the DMA list and sets `vram_top_reserved` to 0x6000. */
 void glow_draw_blur(void) {
     vram_top_reserved = 0x6000;
@@ -208,10 +194,7 @@ void glow_draw_blur(void) {
 
 /* localdecomp:start func_003D89F8 */
 __asm__(".extern D_001D934C, 4");
-extern u32 *packet_write_ptr;
 extern s32 bloom_composite_packet_size;
-extern u8 bloom_composite_packet[];
-extern s32 vram_top_reserved;
 /* Queues the composite blur packet (`bloom_composite_packet`) on the DMA list and clears `vram_top_reserved`. */
 void glow_draw_composite(void) {
     packet_write_ptr[0] = (bloom_composite_packet_size >> 4) | 0x30000000;
@@ -236,7 +219,7 @@ void front_emit_invert_depth(unsigned long **packet, s32 width, s32 height, s32 
     *(*packet)++ = 0x19;
     *(*packet)++ = ((long)(width - 1) << 16) | ((long)(height - 1) << 48);
     *(*packet)++ = 0x41;
-    *(*packet)++ = ((long)gs_buffer_addresses[2] >> 13) | ((long)buffer_width << 16) | 0xFF00000001000000UL;
+    *(*packet)++ = (gs_buffer_addresses[2] >> 13) | ((long)buffer_width << 16) | 0xFF00000001000000UL;
     *(*packet)++ = 0x4D;
     *(*packet)++ = 0x30802;
     *(*packet)++ = 0x48;
@@ -248,8 +231,8 @@ void front_emit_invert_depth(unsigned long **packet, s32 width, s32 height, s32 
     *(*packet)++ = 0x5510;
     *(*packet)++ = 0x346;
     *(*packet)++ = 0xFFFFFFFFUL;
-    *(*packet)++ = (long)x0 | ((long)y0 << 16);
-    *(*packet)++ = (long)x1 | ((long)y1 << 16);
+    *(*packet)++ = x0 | ((long)y0 << 16);
+    *(*packet)++ = x1 | ((long)y1 << 16);
     *(*packet)++ = 0x3000000000000001UL;
     *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
     *(*packet)++ = 0;
@@ -262,7 +245,6 @@ void front_emit_invert_depth(unsigned long **packet, s32 width, s32 height, s32 
 /* localdecomp:end func_003D8A70 */
 
 /* localdecomp:start func_003D8D50 */
-extern s32 gs_buffer_addresses[];
 /* Reads the depth buffer back as a texture and draws it into the frame in 32 narrow columns
    through a write mask, probably moving depth bits into the alpha channel. The flag picks the
    texture register value and vertex alpha (0x40 or 0x80). */

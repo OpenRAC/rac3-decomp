@@ -9,6 +9,10 @@
 #include "names/levels/single/d_l01_001e0058.h"
 #include "names/levels/single/d_l01_0021de20.h"
 #include "names/variants/levels/shared/animation/anim_frame_reached.h"
+#include "pvars/shared_animation.h"
+#include "structs/moby.h"
+#include "structs/shared_animation_records.h"
+#include "structs/collision_types.h"
 
 /* localdecomp:start func_L01_0044E130 */
 #include "vu0.h"
@@ -36,26 +40,21 @@ void vec_unpack_biased_bytes(void *out, s32 *packed) {
 LINKER_REMNANT("asm/levels", func_L01_0044E1A8);
 
 /* localdecomp:start func_L01_0044E1B8 */
-typedef struct {
-    u8 pad_0[0x42];
-    u8 prev_sequence;              /* 0x42: differs from +0x43 while it blends */
-    u8 sequence;                   /* 0x43 */
-    u8 pad_44[0x48 - 0x44];
-    f32 anim_speed;                /* 0x48: negative plays it backwards */
-} AnimatedMoby;
 
-extern f32 moby_anim_frame_number(AnimatedMoby *moby);
+extern f32 moby_anim_frame_number(struct Moby *moby);
 
-/* anim_frame_reached: whether the moby's animation passed frame on the last tick (never while
- * it blends), in 1/4096ths of a frame. */
-s32 anim_frame_reached(AnimatedMoby *moby, f32 frame) {
+/*
+ * Whether the moby's animation passed frame on the last tick (never while it blends), in 1/4096ths
+ * of a frame.
+ */
+s32 anim_frame_reached(struct Moby *moby, f32 frame) {
     f32 now;
     f32 last;
     s32 frame_q;
     s32 now_q;
     s32 last_q;
 
-    if (moby->prev_sequence != moby->sequence) return 0;
+    if (moby->prev_seq != moby->cur_seq) return 0;
     now = moby_anim_frame_number(moby);
     last = now - moby->anim_speed * 1.2f * 0.5f;
     frame_q = (s32)(frame * 4096.0f + 0.5f);
@@ -80,7 +79,7 @@ extern void matrix_to_angles(f32 *a0, f32 *a1);
 
 /* Rotates a moby by the three angles, composing them with its current rotation and writing the
    angles back. */
-void moby_rotate_angles(u8 *moby, f32 x, f32 y, f32 z) {
+void moby_rotate_angles(struct Moby *moby, f32 x, f32 y, f32 z) {
     f32 angles[4];
     f32 rotation[16];
     f32 current[16];
@@ -89,9 +88,9 @@ void moby_rotate_angles(u8 *moby, f32 x, f32 y, f32 z) {
     angles[1] = y;
     angles[2] = z;
     matrix_from_angles(rotation, angles);
-    matrix_from_angles(current, (f32 *)(moby + 240));
+    matrix_from_angles(current, &moby->rotation.x);
     mat4_multiply(current, current, rotation);
-    matrix_to_angles(current, (f32 *)(moby + 240));
+    matrix_to_angles(current, &moby->rotation.x);
 }
 /* localdecomp:end func_L01_0044E298 */
 
@@ -101,49 +100,49 @@ typedef short BatchA_A06_BatchAs16;
 
 /* Starts a transform-history trail for a moby, if the block is not already active. From
    rac2-decomp's func_L00_00322A98. */
-void initialize_moby_transform_history(void *moby, char *history){
-    if (*(BatchA_A06_s32 *)(history + 0x14C) == 0) {
-        *(void **)(history + 0x144) = moby;
-        *(BatchA_A06_s32 *)(history + 0x14C) = 1;
-        *(BatchA_A06_BatchAs16 *)(history + 0x142) = 0;
-        *(BatchA_A06_s32 *)(history + 0x148) = 0;
-        *(BatchA_A06_BatchAs16 *)(history + 0x140) = 0;
+void initialize_moby_transform_history(struct Moby *moby, struct InitializeMobyTransformSound *history){
+    if (history->unk_14C == 0) {
+        history->moby = moby;
+        history->unk_14C = 1;
+        history->unk_142 = 0;
+        history->unk_148 = 0;
+        history->unk_140 = 0;
     }
 }
 /* localdecomp:end func_L01_0044E318 */
 
 /* localdecomp:start func_L01_0044E340 */
 typedef struct {
-    u8 p0[0x23];
-    u8 b35;
-    u8 p24[0xC];
+    u8 unk_00[0x23];
+    u8 opacity;
+    u8 unk_24[0xC];
     u8 b48;
     u8 b49;
     u16 h50;
     u16 h52;
-    u8 p36[2];
+    u8 unk_36[2];
     unsigned long d56;
-    u8 p40[0x38];
+    u8 unk_40[0x38];
     s32 w120;
     u16 h124;
-    u8 p7E[0x1A];
+    u8 unk_7E[0x1A];
     s32 w152;
-    u8 p9C[0xE];
+    u8 unk_9C[0xE];
     s16 o_class;
 } M_44B0B8;
 
 typedef struct {
-    u8 p0[0x2C];
+    u8 unk_00[0x2C];
     f32 f44;
 } F_44B0B8;
 
 typedef struct {
-    u8 p0[0x100];
+    u8 unk_00[0x100];
     s32 opacities[4];
     s32 delays[4];
     M_44B0B8 *copies[4];
     f32 stretches[4];
-    u8 p140[4];
+    u8 unk_140[4];
     M_44B0B8 *parent;
     s32 count;
 } O_44B0B8;
@@ -172,7 +171,7 @@ void moby_trail_add(O_44B0B8 *trail, s32 opacity, s32 delay, f32 stretch) {
     copy->b48 = 0;
     copy->h52 = (trail->parent->h52 & 0x8000) | 0x80A;
     copy->w152 = 0;
-    copy->b35 = opacity;
+    copy->opacity = opacity;
     trail->delays[trail->count] = delay;
     trail->opacities[trail->count] = opacity;
     trail->stretches[trail->count] = stretch;
@@ -183,44 +182,25 @@ void moby_trail_add(O_44B0B8 *trail, s32 opacity, s32 delay, f32 stretch) {
 
 /* localdecomp:start func_L01_0044E468 */
 typedef struct {
-    u8 pad0[0x10];
-    vu0_q pos;
-    u8 state;
-    u8 pad21[2];
-    u8 alpha;
-    u8 pad24[0x40 - 0x24];
-    u8 b40, b41, b42, b43;
-    f32 f44;
-    u8 pad48[0x58 - 0x48];
-    s32 f58, f5C;
-    u8 pad60[0x7C - 0x60];
-    u16 flags;
-    u8 pad7E[0xAA - 0x7E];
-    s16 mode;
-    u8 padAC[0xC0 - 0xAC];
-    vu0_q matrix[3];
-    vu0_q rotation;
-} TrailMoby;
-typedef struct {
     vu0_q pos[8];
     vu0_q rotation[8];
     s32 opacities[4];
     s32 delay[4];
-    TrailMoby *copies[4];
+    struct Moby *copies[4];
     f32 scale[4];
     s16 index, history;
-    TrailMoby *parent;
+    struct Moby *parent;
     s32 count, active;
-} MobyTrail;
+} AnimFrameReachedMobyTrail;
 
 /* Records the trail moby's position and angles and places each copy its delay behind. It ends
    the trail when the moby is gone, or once a non-zero fade has made every copy invisible. */
-void update_moby_transform_history(MobyTrail *trail, s32 fade) {
+void update_moby_transform_history(AnimFrameReachedMobyTrail *trail, s32 fade) {
     extern void clear_moby_transform_history();
     extern void moby_anim_keys(void *);
     extern void moby_update_bounds(u8 *);
     vu0_v4 delta;
-    TrailMoby *copy;
+    struct Moby *copy;
     s32 i, slot, done, amount;
 
     if (trail->active == 0) return;
@@ -228,8 +208,8 @@ void update_moby_transform_history(MobyTrail *trail, s32 fade) {
         clear_moby_transform_history(trail);
         return;
     }
-    *((vu0_q *)((trail->index << 4) + (u32)trail)) = trail->parent->pos;
-    ((vu0_q *)trail)[trail->index + 8] = trail->parent->rotation;
+    *((vu0_q *)((trail->index << 4) + (u32)trail)) = *(vu0_q *)&trail->parent->position;
+    ((vu0_q *)trail)[trail->index + 8] = *(vu0_q *)&trail->parent->rotation;
     trail->index = (trail->index + 1) % 8;
     trail->history++;
     if (trail->history > 8) trail->history = 8;
@@ -239,31 +219,31 @@ void update_moby_transform_history(MobyTrail *trail, s32 fade) {
         if (history >= delay) {
             copy = trail->copies[i];
             slot = (trail->index - delay + 8) % 8;
-            copy->b42 = trail->parent->b42;
-            copy->b43 = trail->parent->b43;
-            copy->b40 = trail->parent->b40;
-            copy->b41 = trail->parent->b41;
-            copy->f44 = trail->parent->f44;
-            if (copy->mode == 0) {
-                copy->f58 = trail->parent->f58;
-                copy->f5C = trail->parent->f5C;
+            copy->prev_seq = trail->parent->prev_seq;
+            copy->cur_seq = trail->parent->cur_seq;
+            copy->prev_key = trail->parent->prev_key;
+            copy->cur_key = trail->parent->cur_key;
+            copy->anim_time = trail->parent->anim_time;
+            if (copy->oclass == 0) {
+                *(s32 *)&copy->prev_keyframe = *(s32 *)&trail->parent->prev_keyframe;
+                *(s32 *)&copy->cur_keyframe = *(s32 *)&trail->parent->cur_keyframe;
             } else {
                 moby_anim_keys(copy);
             }
-            copy->pos = *((vu0_q *)((slot << 4) + (u32)trail));
-            copy->rotation = ((vu0_q *)trail)[slot + 8];
+            *(vu0_q *)&copy->position = *((vu0_q *)((slot << 4) + (u32)trail));
+            *(vu0_q *)&copy->rotation = ((vu0_q *)trail)[slot + 8];
             {
                 f32 scale = trail->scale[i];
                 if (scale != 0.0f) {
-                    vec_sub_ab(&delta, &copy->pos, &trail->parent->pos);
+                    vec_sub_ab(&delta, &*(vu0_q *)&copy->position, &*(vu0_q *)&trail->parent->position);
                     vec_scale(&delta, &delta, scale);
-                    vec_add_ab(&copy->pos, &copy->pos, &delta);
+                    vec_add_ab(&*(vu0_q *)&copy->position, &*(vu0_q *)&copy->position, &delta);
                 }
             }
             moby_update_bounds((u8 *)copy);
             {
-                TrailMoby *parent = trail->parent;
-                if (parent->flags & 0x8000) {
+                struct Moby *parent = trail->parent;
+                if (parent->bangles & 0x8000) {
                     copy->matrix[0] = parent->matrix[0];
                     copy->matrix[1] = parent->matrix[1];
                     copy->matrix[2] = parent->matrix[2];
@@ -274,12 +254,12 @@ void update_moby_transform_history(MobyTrail *trail, s32 fade) {
     if (fade != 0) {
         done = 1;
         for (i = 0; i < trail->count; i++) {
-            TrailMoby *item = trail->copies[i];
+            struct Moby *item = trail->copies[i];
             if (item != 0) {
-                amount = item->alpha;
+                amount = item->opacity;
                 if (amount > fade) amount = fade;
-                item->alpha -= amount;
-                if (item->alpha != 0) done = 0;
+                item->opacity -= amount;
+                if (item->opacity != 0) done = 0;
             }
         }
         if (done != 0) clear_moby_transform_history(trail);
@@ -340,10 +320,6 @@ void moby_set_colour_packed(s32 moby, s32 colour) {
 /* localdecomp:start func_L01_0044E850 */
 #include "vu0.h"
 typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-} JointLayerMoby;
-typedef struct {
     u8 pad0;
     u8 active;
     u8 pad2[0xE];
@@ -355,12 +331,12 @@ typedef struct {
     vu0_v4 target;
     f32 factor;
     u8 pad74[4];
-    JointLayerMoby *owner;
+    struct Moby *owner;
 } JointLayer;
 /* Drives a joint layer for one frame: springs its rotation towards the target angles and applies
    the target scale, attaching the layer to the joint if needed and detaching it when everything
    is at rest. The targets are then reset. */
-void joint_layer_drive(JointLayerMoby *moby, JointLayer *layer, void *point, f32 gain, f32 damping) {
+void joint_layer_drive(struct Moby *moby, JointLayer *layer, void *point, f32 gain, f32 damping) {
     extern void moby_remove_joint_layer_0044E850(s32, long);
     extern void angle_spring(f32 *, f32 *, f32, f32, f32, f32, s32);
     extern void joint_layer_hook(void *, void *, void *);
@@ -399,16 +375,16 @@ extern void moby_remove_joint_layer(s32);
 
 /* Detaches a joint layer from the moby if it is attached there, and resets its targets, rotation
    and speed. */
-void joint_layer_reset(s32 moby, u8 *layer) {
-    s32 t = *(s32 *)(layer + 0x78);
-    if (t != 0 && t == moby && layer[1] != 0) {
+void joint_layer_reset(s32 moby, struct JointLayerResetRecord *layer) {
+    s32 t = layer->unk_78;
+    if (t != 0 && t == moby && layer->unk_01 != 0) {
         moby_remove_joint_layer(t);
     }
-    qzero(layer + 0x60);
-    layer[1] = 0;
-    qzero(layer + 0x40);
-    qzero(layer + 0x50);
-    *(f32 *)(layer + 0x70) = 1.0f;
+    qzero(&layer->unk_60);
+    layer->unk_01 = 0;
+    qzero(&layer->unk_40);
+    qzero(&layer->unk_50);
+    layer->unk_70 = 1.0f;
 }
 /* localdecomp:end func_L01_0044EA78 */
 
@@ -418,15 +394,15 @@ extern f32 fast_sin(f32);
 
 /* Bobs a moby up and down with a sine wave. With a positive base it sets z to base plus the
    wave; otherwise it moves z by the change in the wave since the last call. */
-void moby_bob(u8 *moby, f32 *phase, f32 *offset, f32 amplitude, f32 step, f32 base) {
+void moby_bob(struct Moby *moby, struct MobyBobVars *phase, f32 *offset, f32 amplitude, f32 step, f32 base) {
     if (base > 0.0f) {
-        *phase = angle_add(*phase, step);
-        *(f32 *)(moby + 0x18) = fast_sin(*phase) * amplitude + base;
+        phase->angle = angle_add(phase->angle, step);
+        moby->position.z = fast_sin(phase->angle) * amplitude + base;
     } else {
-        *phase = angle_add(*phase, step);
-        *(f32 *)(moby + 0x18) -= *offset;
-        *offset = fast_sin(*phase) * amplitude;
-        *(f32 *)(moby + 0x18) += *offset;
+        phase->angle = angle_add(phase->angle, step);
+        moby->position.z -= *offset;
+        *offset = fast_sin(phase->angle) * amplitude;
+        moby->position.z += *offset;
     }
 }
 /* localdecomp:end func_L01_0044EAE0 */
@@ -434,14 +410,12 @@ void moby_bob(u8 *moby, f32 *phase, f32 *offset, f32 amplitude, f32 step, f32 ba
 LINKER_REMNANT("asm/levels", func_L01_0044EB98);
 
 /* localdecomp:start func_L01_0044EBA0 */
-extern f32 fast_sin(f32);
 extern f32 fast_cos(f32);
-extern f32 angle_add(f32, f32);
 
 /* Tilts a moby with a wobble: sets its x and y angles from two phases and advances both. */
-void moby_wobble(u8 *moby, f32 *phase, f32 *turn, f32 amplitude, f32 phase_step, f32 turn_step) {
-    *(f32 *)(moby + 240) = amplitude * fast_sin(*phase) * fast_sin(*turn);
-    *(f32 *)(moby + 244) = amplitude * fast_sin(*phase) * fast_cos(*turn);
+void moby_wobble(struct Moby *moby, f32 *phase, f32 *turn, f32 amplitude, f32 phase_step, f32 turn_step) {
+    moby->rotation.x = amplitude * fast_sin(*phase) * fast_sin(*turn);
+    moby->rotation.y = amplitude * fast_sin(*phase) * fast_cos(*turn);
     *phase = angle_add(*phase, phase_step);
     *turn = angle_add(*turn, turn_step);
 }
@@ -450,23 +424,28 @@ void moby_wobble(u8 *moby, f32 *phase, f32 *turn, f32 amplitude, f32 phase_step,
 LINKER_REMNANT("asm/levels", func_L01_0044EC68);
 
 /* localdecomp:start func_L01_0044EC78 */
-typedef int s128_44B9F8 __attribute__((mode(TI)));
 
 extern f32 vec_distance(void *, void *);
 extern void matrix_transpose_rotation(void *, void *);
 extern void copy_matrix_rows3(void *, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ vu0_q unk_30;
+} AnimFrameReachedDataView2;
+
+
 /* Finds which of n joint matrices has its position nearest to point a, returns that index and
    gives back its position and the matrix built from it. */
-int nearest_joint(int unused, u8 *joints, int count, s128_44B9F8 *point, s128_44B9F8 *b, s128_44B9F8 *position_out, void *matrix_out) {
-    s128_44B9F8 tmp[2];
-    s128_44B9F8 mat[4];
+int nearest_joint(int unused, u8 *joints, int count, vu0_q *point, vu0_q *b, vu0_q *position_out, void *matrix_out) {
+    vu0_q tmp[2];
+    vu0_q mat[4];
     f32 best = 9999.0f;
     int best_index = 0;
     int i;
-    u8 *p;
-    s128_44B9F8 *pt = tmp;
-    s128_44B9F8 *pm = mat;
+    AnimFrameReachedDataView2 *p;
+    vu0_q *pt = tmp;
+    vu0_q *pm = mat;
 
     tmp[0] = *point;
     tmp[1] = *b;
@@ -480,22 +459,21 @@ int nearest_joint(int unused, u8 *joints, int count, s128_44B9F8 *point, s128_44
     p = joints + best_index * 64;
     matrix_transpose_rotation(pm, p);
     copy_matrix_rows3(matrix_out, pm);
-    *position_out = *(s128_44B9F8 *)(p + 48);
+    *position_out = p->unk_30;
     return best_index;
 }
 /* localdecomp:end func_L01_0044EC78 */
 
 /* localdecomp:start func_L01_0044ED88 */
 #include "vu0.h"
-typedef int Q_0044ED88 __attribute__((mode(TI)));
 typedef struct {
-    Q_0044ED88 mat[3];
-    Q_0044ED88 pos;
-    s32 f40;
+    vu0_q mat[3];
+    vu0_q pos;
+    s32 unk_40;
     u8 *parent;
     s16 id;
-    u8 last, bone, flags, f4D, period, phase;
-} Entry_0044ED88;
+    u8 last, bone, flags, unk_4D, period, phase;
+} Entry;
 extern u8 *moby_array;
 extern s32 moby_group_total;
 __asm__(".extern D_L01_001E0058, 16");
@@ -511,24 +489,41 @@ extern s16 **shrub_groups;
 __asm__(".extern D_L01_001D676C, 16");
 extern u8 *tie_instances;
 extern u8 *shrub_instances;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ vu0_q unk_30;
+} AnimFrameReachedDataView;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 *unk_1C;
+} AnimFrameReachedData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} AnimFrameReachedSource;
+
+
 __asm__(".extern D_L01_001E0DD0, 16");
 /* Builds the list of attachments for a moby: the members of a moby group, a tie group and a
    shrub group, each stored as a position and rotation relative to the source moby or, with a
    parent, to its nearest joint. The last entry is marked. */
-void moby_build_attachment_transforms(u8 *source, Entry_0044ED88 *links, s32 max_links, s32 moby_group, s32 tie_group, s32 shrub_group, s32 stagger, u8 *parent)
+void moby_build_attachment_transforms(u8 *source, Entry *links, s32 max_links, s32 moby_group, s32 tie_group, s32 shrub_group, s32 stagger, struct MobyBuildAttachmentParent *parent)
 {
-    extern void moby_joint_matrix(u8 *, int, Q_0044ED88 *);
+    extern void moby_joint_matrix(struct MobyBuildAttachmentParent *, int, vu0_q *);
     extern void mat3_from_euler_vu0(void *, void *);
     extern void matrix_transpose_rotation(void *, void *);
     extern void copy_matrix_rows3(void *, void *);
     extern void vec_rotate_by_matrix(void *, void *, void *);
     extern void matrix_multiply(void *, void *, void *);
     extern s32 rand_int(s32, s32);
-    extern int nearest_joint(int, u8 *, int, Q_0044ED88 *, Q_0044ED88 *, Q_0044ED88 *, void *);
-    Q_0044ED88 joints[40][4];
-    Q_0044ED88 inverse[3];
-    Q_0044ED88 pos[1],a[1],b[1];
-    Q_0044ED88 mat[4];
+    extern int nearest_joint(int, u8 *, int, vu0_q *, vu0_q *, vu0_q *, void *);
+    vu0_q joints[40][4];
+    vu0_q inverse[3];
+    vu0_q pos[1],a[1],b[1];
+    vu0_q mat[4];
     s32 joint_count;
     s32 count;
     s32 i;
@@ -536,19 +531,19 @@ void moby_build_attachment_transforms(u8 *source, Entry_0044ED88 *links, s32 max
     if (moby_group==-1 && tie_group==moby_group && shrub_group==tie_group) { links->last=0; return; }
     joint_count=0;
     if (parent!=0) {
-        u8 *data=*(u8 **)(parent+0x24);
-        s32 *n=*(s32 **)(data+0x1C);
+        AnimFrameReachedData *data=parent->unk_24;
+        s32 *n=data->unk_1C;
         if(n!=0) joint_count=*n;
         if(joint_count==0 || joint_count>40) return;
         for(i=0;i<joint_count;i++) moby_joint_matrix(parent,i,joints[i]);
-        *(u16 *)(parent+0x34)|=1;
-        parent[0x31]=0;
+        parent->unk_34|=1;
+        parent->unk_31=0;
     }
     count=0;
     mat3_from_euler_vu0(pos,source+0xF0);
     matrix_transpose_rotation(mat,pos);
     copy_matrix_rows3(inverse,mat);
-    pos[0]=*(Q_0044ED88 *)(source+0x10);
+    pos[0]=((AnimFrameReachedSource *)source)->unk_10;
     {
     s16 *list0;
     s16 *list;
@@ -556,27 +551,27 @@ void moby_build_attachment_transforms(u8 *source, Entry_0044ED88 *links, s32 max
     if(moby_group!=-1 && moby_group<moby_group_total && (list0=moby_groups[moby_group])!=0) {
         j=0; do {
             s32 id=(u16)list0[j]&0x7FFF;
-            u8 *m0=moby_array+(id<<8);
+            struct MobyBuildAttachmentRecord *m0=moby_array+(id<<8);
             u8 *rotation0;
             if(count>=max_links) goto finish;
             links[count].id=id;
             links[count].last=2;
             links[count].flags=0;
-            links[count].f40=0;
+            links[count].unk_40=0;
             if(parent!=0) {
                 links[count].parent=parent;
                 if(links[count].bone==255) {
-                a[0]=*(Q_0044ED88 *)(m0+0x10);
-                b[0]=*(Q_0044ED88 *)(m0+0xC0);
+                a[0]=*(vu0_q *)&m0->unk_10;
+                b[0]=*(vu0_q *)&m0->rotation;
                 links[count].bone=nearest_joint((int)parent,(u8 *)joints,joint_count,a,b,pos,inverse);
                 }
             }
-            vec_sub_ab(&links[count].pos,m0+0x10,pos);
+            vec_sub_ab(&links[count].pos,&m0->unk_10,pos);
             vec_rotate_by_matrix(&links[count].pos,&links[count].pos,inverse);
-            rotation0=m0+0xC0;
-            if(*(s32 *)(m0+0x24)==0) mat3_from_euler_vu0(rotation0,m0+0xF0);
+            rotation0=&m0->rotation;
+            if(m0->unk_24==0) mat3_from_euler_vu0(rotation0,(u8 *)m0+0xF0);
             matrix_multiply(&links[count],inverse,rotation0);
-            *(u16 *)(m0+0x34)|=0x104;
+            m0->unk_34|=0x104;
             count++;
         } while(list0[j++]>=0);
     }
@@ -592,12 +587,12 @@ void moby_build_attachment_transforms(u8 *source, Entry_0044ED88 *links, s32 max
                 links[count].flags=1;
                 links[count].id=id;
                 links[count].last=2;
-                links[count].f40=0;
+                links[count].unk_40=0;
                 if(parent!=0) {
                     links[count].parent=parent;
                     if(links[count].bone==255) {
-                    a[0]=*(Q_0044ED88 *)(m1+0x30);
-                    b[0]=*(Q_0044ED88 *)m1;
+                    a[0]=((AnimFrameReachedDataView *)m1)->unk_30;
+                    b[0]=*(vu0_q *)m1;
                     links[count].bone=nearest_joint((int)parent,(u8 *)joints,joint_count,a,b,pos,inverse);
                     }
                 }
@@ -623,7 +618,7 @@ void moby_build_attachment_transforms(u8 *source, Entry_0044ED88 *links, s32 max
             links[count].id=id;
             links[count].flags=2;
             links[count].last=2;
-            links[count].f40=0;
+            links[count].unk_40=0;
             vec_sub_ab(&links[count].pos,m2+0x30,pos);
             vec_rotate_by_matrix(&links[count].pos,&links[count].pos,inverse);
             matrix_multiply(&links[count],inverse,m2);
@@ -649,23 +644,23 @@ static __inline__ void add_xyzw_0044F280(void *d, void *a, void *b) {
 }
 /* Computes an attached object's world position: origin plus the link's local offset turned by
    matrix, plus the link's extra offset if it has one, turned as its flags 0x30 say. */
-void attachment_position(void *out, u8 *link, void *origin, void *matrix, void *other_matrix) {
+void attachment_position(void *out, struct AttachmentPositionLink *link, void *origin, void *matrix, struct AttachmentOtherMatrix *other_matrix) {
     extern void vec_rotate_by_matrix(void *, void *, void *);
     vu0_v4 temp;
-    vec_rotate_by_matrix(&temp, link + 0x30, matrix);
+    vec_rotate_by_matrix(&temp, &link->unk_30, matrix);
     add_xyzw_0044F280(out, origin, &temp);
-    if (*(u8 **)(link + 0x40)) {
-        switch (link[0x4C] & 0x30) {
+    if ((u8 *)link->unk_40) {
+        switch (link->unk_4C & 0x30) {
         case 0x10:
-            vec_rotate_by_matrix(&temp, *(u8 **)(link + 0x40) + 0x10, matrix);
+            vec_rotate_by_matrix(&temp, (u8 *)link->unk_40 + 0x10, matrix);
             add_xyzw_0044F280(out, out, &temp);
             break;
         case 0x20:
-            vec_rotate_by_matrix(&temp, *(u8 **)(link + 0x40) + 0x10, other_matrix);
+            vec_rotate_by_matrix(&temp, (u8 *)link->unk_40 + 0x10, other_matrix);
             add_xyzw_0044F280(out, out, &temp);
             break;
         default:
-            add_xyzw_0044F280(out, out, *(u8 **)(link + 0x40) + 0x10);
+            add_xyzw_0044F280(out, out, (u8 *)link->unk_40 + 0x10);
             break;
         }
     }
@@ -673,15 +668,19 @@ void attachment_position(void *out, u8 *link, void *origin, void *matrix, void *
 /* localdecomp:end func_L01_0044F280 */
 
 /* localdecomp:start func_L01_0044F368 */
-typedef int s128_44C0E8 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x40]; void *extra; u8 pad44[0x4C - 0x44]; u8 flags; } M_44C0E8;
+typedef struct {
+    /* 0x00 */ u8 pad[0x40];
+    /* 0x40 */ void *extra;
+    /* 0x44 */ u8 pad44[0x4C - 0x44];
+    /* 0x4C */ u8 flags;
+} M_44C0E8;
 extern void matrix_multiply(void *, void *, void *);
 extern void mat3_from_euler_vu0(void *, void *);
 /* Computes an attached object's rotation from the link's matrix and a, including the link's
    extra angles if set; flags 0xC0 choose the order of multiplication. */
 void attachment_matrix(M_44C0E8 *link, void *parent_matrix, void *out) {
-    s128_44C0E8 t[3];
-    s128_44C0E8 u[3];
+    vu0_q t[3];
+    vu0_q u[3];
     if (link->extra == 0) {
         matrix_multiply(out, parent_matrix, link);
         return;
@@ -709,22 +708,21 @@ typedef struct {
     vu0_v4 matrix[4];
     void *extra;
     u8 *parent;
-    s16 id;
+    s16 shrub_instance_index;
     u8 last, bone, flags, copy, period, phase;
 } MobyAttachment;
-extern u8 *moby_array;
 extern u8 *shrub_bounds;
-extern u8 *tie_instances;
-extern u8 *shrub_instances;
 extern s32 frame_counter;
 __asm__(".extern D_L01_001DFB40, 4");
 extern void *shrub_classes[];
+
+
 /* Places every object in a link list relative to the source moby or, for links with a parent, to
    the parent's joint, then refreshes each object's bounds or visibility. */
-void moby_attachments_place(u8 *source, MobyAttachment *links) {
+void moby_attachments_place(struct Moby *source, MobyAttachment *links) {
     extern void copy_qwords(void *, void *, s32);
     extern void mat3_from_euler_vu0(void *, void *);
-    extern void moby_joint_matrix(u8 *, int, s128_44C0E8 *);
+    extern void moby_joint_matrix(struct MobyBuildAttachmentParent *, int, vu0_q *);
     extern void copy_matrix_rows3(void *, void *);
     extern void attachment_matrix(M_44C0E8 *, void *, void *);
     extern void mat4_from_mat3(void *, void *);
@@ -740,56 +738,56 @@ void moby_attachments_place(u8 *source, MobyAttachment *links) {
     void **table;
     f32 factor;
     if (links->last == 0) return;
-    if (links->copy) copy_qwords(matrix, source + 0xC0, 0x30);
-    else mat3_from_euler_vu0(matrix, source + 0xF0);
-    *(vu0_q *)&matrix[3] = *(vu0_q *)(source + 0x10);
+    if (links->copy) copy_qwords(matrix, &source->matrix[0], 0x30);
+    else mat3_from_euler_vu0(matrix, &source->rotation);
+    *(vu0_q *)&matrix[3] = *(vu0_q *)&source->position;
     table = shrub_classes;
     factor = 4096.0f;
     matrix[3].w = 0.0f;
     p = links;
     do {
         if (p->parent) {
-            moby_joint_matrix(p->parent, p->bone, (s128_44C0E8 *)temp);
+            moby_joint_matrix(p->parent, p->bone, (vu0_q *)temp);
             copy_matrix_rows3(matrix, temp);
         }
         switch (p->flags & 3) {
         case 0: {
-            u8 *m = moby_array + (p->id << 8);
-            if (*(s32 *)(m + 0x24) == 0) mat3_from_euler_vu0(m + 0xC0, m + 0xF0);
-            attachment_matrix((M_44C0E8 *)p, matrix, m + 0xC0);
-            if (*(s32 *)(m + 0x24) == 0) {
-                mat4_from_mat3(temp, m + 0xC0);
-                matrix_to_angles((f32 *)temp, (f32 *)(m + 0xF0));
+            struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(moby_array + (p->shrub_instance_index << 8));
+            if (m->unk_24 == 0) mat3_from_euler_vu0((u8 *)m + 0xC0, (u8 *)m + 0xF0);
+            attachment_matrix((M_44C0E8 *)p, matrix, (u8 *)m + 0xC0);
+            if (m->unk_24 == 0) {
+                mat4_from_mat3(temp, (u8 *)m + 0xC0);
+                matrix_to_angles((f32 *)temp, (f32 *)((u8 *)m + 0xF0));
             }
             break; }
         case 1: {
-            attachment_matrix((M_44C0E8 *)p, matrix, tie_instances + (p->id << 6));
+            attachment_matrix((M_44C0E8 *)p, matrix, tie_instances + (p->shrub_instance_index << 6));
             break; }
         case 2: {
-            u8 *m = (u8 *)((p->id << 6) + (s32)shrub_instances);
-            f32 scale = *(f32 *)(m + 0x1C);
+            struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)((p->shrub_instance_index << 6) + (s32)shrub_instances);
+            f32 scale = m->scale;
             attachment_matrix((M_44C0E8 *)p, matrix, m);
-            *(f32 *)((p->id << 6) + (s32)shrub_instances + 0x1C) = scale;
+            ((ShrubInstanceEntry *)shrub_instances)[p->shrub_instance_index].scale = scale;
             break; }
         }
         switch (p->flags & 3) {
         case 0: {
-            u8 *m = moby_array + (p->id << 8);
-            attachment_position(m + 0x10, (u8 *)p, &matrix[3], matrix, m + 0xC0);
+            struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(moby_array + (p->shrub_instance_index << 8));
+            attachment_position(&m->unk_00[16], (u8 *)p, &matrix[3], matrix, (u8 *)m + 0xC0);
             break; }
         case 1: {
-            u8 *m = tie_instances + (p->id << 6);
-            attachment_position(m + 0x30, (u8 *)p, &matrix[3], matrix, m);
+            struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(tie_instances + (p->shrub_instance_index << 6));
+            attachment_position(&m->unk_30[0], (u8 *)p, &matrix[3], matrix, m);
             break; }
         case 2: {
-            u8 *m = shrub_instances + (p->id << 6);
-            attachment_position(m + 0x30, (u8 *)p, &matrix[3], matrix, m);
+            struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(shrub_instances + (p->shrub_instance_index << 6));
+            attachment_position(&m->unk_30[0], (u8 *)p, &matrix[3], matrix, m);
             break; }
         }
         switch (p->flags & 3) {
         case 0: {
-            u8 *m = (u8 *)((p->id << 8) + (s32)moby_array);
-            if (*(s32 *)(m + 0x24)) moby_update_bounds(m);
+            struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)((p->shrub_instance_index << 8) + (s32)moby_array);
+            if (m->unk_24) moby_update_bounds((u8 *)m);
             break; }
         case 1: {
             s32 active = 0;
@@ -797,24 +795,24 @@ void moby_attachments_place(u8 *source, MobyAttachment *links) {
             else if (p->period == 255) active = 0;
             else if (frame_counter % p->period == p->phase) active = 1;
             else active = 0;
-            tie_instance_update_bounds(p->id, active);
+            tie_instance_update_bounds(p->shrub_instance_index, active);
             break; }
         case 2: {
-            u8 *m = shrub_instances + (p->id << 6);
-            u8 *n = shrub_bounds + (p->id << 5);
+            struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(shrub_instances + (p->shrub_instance_index << 6));
+            u8 *n = shrub_bounds + (p->shrub_instance_index << 5);
             f32 scale;
             s32 x, y;
             scale = vec_length(m);
-            scale += vec_length(m + 0x10);
+            scale += vec_length(&m->unk_00[16]);
             scale *= 0.5f;
-            x = (s32)(vec_length(m + 0x20) * factor);
+            x = (s32)(vec_length(&m->unk_20[0]) * factor);
             y = (s32)(scale * factor);
             if (x > 65536) x = 65536;
             if (y > 65536) y = 65536;
-            *(s32 *)(m + 0x2C) = y | (x << 16);
+            m->unk_2C = y | (x << 16);
             vec_rotate_by_matrix(n, table[n[0x1A]], m);
-            vec4_scale(*(f32 *)(m + 0x3C), n, n);
-            vec_add_ba(n, n, m + 0x30);
+            vec4_scale(m->unk_3C, n, n);
+            vec_add_ba(n, n, &m->unk_30[0]);
             break; }
         }
     } while ((p++)->last != 1);
@@ -823,80 +821,74 @@ void moby_attachments_place(u8 *source, MobyAttachment *links) {
 
 /* localdecomp:start func_L01_0044F888 */
 typedef struct {
-    u8 p0[0x40];
-    void *x40;
-    u8 p44[4];
-    s16 x48;
-    u8 x4A;
-    u8 x4B;
-    u8 x4C;
-    u8 p4D[3];
+    u8 unk_00[0x40];
+    void *unk_40;
+    u8 unk_44[4];
+    s16 unk_48;
+    u8 unk_4A;
+    u8 unk_4B;
+    u8 link_flags;
+    u8 unk_4D[3];
 } R_0044F888;
 
 /* Sets the extra transform of the link matching a kind and id, and adds flag bits to it. */
 void attachment_set_extra(R_0044F888 *links, s32 kind, s32 id, void *extra, s32 flags) {
-    if (links->x4A != 0) {
+    if (links->unk_4A != 0) {
         do {
-            u8 link_flags = links->x4C;
+            u8 link_flags = links->link_flags;
 
-            if ((link_flags & 3) == kind && links->x48 == id) {
-                links->x40 = extra;
-                links->x4C = link_flags | flags;
+            if ((link_flags & 3) == kind && links->unk_48 == id) {
+                links->unk_40 = extra;
+                links->link_flags = link_flags | flags;
                 return;
             }
-        } while ((links++)->x4A != 1);
+        } while ((links++)->unk_4A != 1);
     }
 }
 /* localdecomp:end func_L01_0044F888 */
 
 /* localdecomp:start func_L01_0044F8D8 */
-extern void moby_remove(void *);
 typedef struct {
     u8 pad0[0x48];
-    s16 h48;
-    u8 b4A;
+    s16 unk_48;
+    u8 unk_4A;
     u8 pad4B;
-    u8 b4C;
+    u8 unk_4C;
     u8 pad4D[3];
 } S_44C658;
 
-extern u8 *moby_array;
 extern u8 *tie_bounds;
-extern u8 *shrub_bounds;
-extern void moby_sounds_stop(u8 *, s32);
+extern void moby_sounds_stop(struct Moby *, s32);
 
 /* Releases every object in a link list: mobys are removed, or with a1 zero reset and hidden in
    place; entries of the other two tables are switched off. */
 void attachments_release(S_44C658 *links, s32 remove) {
-    u8 *moby;
+    struct Moby *moby;
     do {
-        switch (links->b4C & 3) {
+        switch (links->unk_4C & 3) {
         case 0:
-            moby = moby_array + (links->h48 << 8);
+            moby = moby_array + (links->unk_48 << 8);
             if (remove != 0) {
                 ((void (*)(u8 *))moby_remove)(moby);
             } else {
-                *(s32 *)(moby + 0x98) = 0;
-                *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+                moby->collision = 0;
+                moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(moby, 1);
-                *(u16 *)(moby + 0x34) |= 2;
+                moby->mode_flags |= 2;
             }
             break;
         case 1:
-            (tie_bounds + (links->h48 << 5))[0x1C] = 0;
+            (tie_bounds + (links->unk_48 << 5))[0x1C] = 0;
             break;
         case 2:
-            (shrub_bounds + (links->h48 << 5))[0x16] |= 1;
+            (shrub_bounds + (links->unk_48 << 5))[0x16] |= 1;
             break;
         }
-    } while ((links++)->b4A != 1);
+    } while ((links++)->unk_4A != 1);
 }
 /* localdecomp:end func_L01_0044F8D8 */
 
 /* localdecomp:start func_L01_0044F9F8 */
-extern u8 *shrub_bounds;
-extern u8 *tie_bounds;
-extern u8 *moby_array;
 typedef struct {
     u8 pad0[72];
     s16 index;
@@ -911,44 +903,44 @@ extern s32 level_chunk_is_current_at(void *a);
 /* Restores every object in a link list, giving it val as draw distance, and hides those outside
    the current level chunk unless force is set. */
 void attachments_show(E_0044C778 *links, s32 draw_distance, s32 force) {
-    u8 *object;
-    u8 *class_data;
+    struct AttachmentsShowObject *object;
+    struct AttachmentsShowClassData *class_data;
     s32 mode_flags;
 
     do {
         switch (links->type & 3) {
         case 0:
             object = (*(u8 * *)&moby_array) + links->index * 256;
-            mode_flags = *(u16 *)(object + 52) & 0xFFBE;
-            *(u16 *)(object + 52) = mode_flags;
-            class_data = *(u8 **)(object + 36);
-            mode_flags |= *(u16 *)(class_data + 68) & 0x1000;
-            *(u16 *)(object + 52) = mode_flags;
+            mode_flags = object->mode_flags & 0xFFBE;
+            object->mode_flags = mode_flags;
+            class_data = object->class_data;
+            mode_flags |= class_data->unk_44 & 0x1000;
+            object->mode_flags = mode_flags;
             mode_flags &= 0xFFFD;
-            *(s32 *)(object + 152) = *(s32 *)(class_data + 16);
-            *(u16 *)(object + 52) = mode_flags;
-            *(u16 *)(object + 50) = draw_distance;
-            if (force != 0 || level_chunk_is_current_at(object + 16) != 0) {
-                *(u16 *)(object + 52) &= 0xFF7F;
+            object->unk_98 = class_data->unk_10;
+            object->mode_flags = mode_flags;
+            object->draw_distance_32 = draw_distance;
+            if (force != 0 || level_chunk_is_current_at(object->point) != 0) {
+                object->mode_flags &= 0xFF7F;
             } else {
-                *(u16 *)(object + 52) |= 0x80;
+                object->mode_flags |= 0x80;
             }
             break;
         case 1:
             object = (*(u8 * *)&tie_bounds) + links->index * 32;
-            object[28] = draw_distance;
+            object->draw_distance_1C = draw_distance;
             if (force != 0 || level_chunk_is_current_at(object) != 0) {
-                object[30] &= 0xFB;
+                object->unk_1E &= 0xFB;
             } else {
-                object[30] |= 4;
+                object->unk_1E |= 4;
             }
             break;
         case 2:
             object = (*(u8 * *)&shrub_bounds) + links->index * 32;
             if (force != 0 || level_chunk_is_current_at(object) != 0) {
-                object[22] &= 0xFE;
+                object->unk_16 &= 0xFE;
             } else {
-                object[22] |= 1;
+                object->unk_16 |= 1;
             }
             break;
         }
@@ -974,7 +966,7 @@ extern s32 screen_offset_y;
 extern void world_to_screen(f32 *, void *);
 
 /* Projects a world point to the screen and returns its coordinates in whole pixels. */
-void world_to_screen_pixels(void *point, s32 *x, s32 *y) {
+void world_to_screen_pixels(struct LensFlareVars *point, s32 *x, s32 *y) {
     f32 screen[4];
 
     world_to_screen(screen, point);

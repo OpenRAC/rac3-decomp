@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_VIDEO_DEC_ERROR_CALLBACK_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_VIDEO_DEC_ERROR_CALLBACK_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef libc_printf
 #define libc_printf func_11AF48
 

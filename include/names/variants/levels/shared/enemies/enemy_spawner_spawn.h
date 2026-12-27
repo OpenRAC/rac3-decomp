@@ -2,8 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_ENEMIES_ENEMY_SPAWNER_SPAWN_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_ENEMIES_ENEMY_SPAWNER_SPAWN_H
 
-#undef moby_array_003B78F8
-#define moby_array_003B78F8 D_L01_001E001C_003B78F8
+#undef moby_array
+#define moby_array D_L01_001E001C_003B78F8
 #undef enemy_spawner_spawn_saucers
 #define enemy_spawner_spawn_saucers func_L01_003B7290_003B78F8
 

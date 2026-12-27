@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u8 reserved[0xE8];
@@ -13,24 +14,24 @@ typedef struct {
     s32 counter;
     u8 reserved278[0x14];
     s32 selection;
-} Actor_L39_00684748;
+} Actor;
 
-extern void mp_menu_apply_requests(Actor_L39_00684748 *);
+extern void mp_menu_apply_requests(Actor *);
 extern void level_sound_play_now(s32, s32, s32);
-extern void func_00195500(void);
+extern void mp_net_pump_us(void);
 
 /* localdecomp:start func_L39_00684748 */
-/* Sets the actor's selection, then loops calling the current state's callback and func_00195500
+/* Sets the actor's selection, then loops calling the current state's callback and `mp_net_pump_us`
  * until the actor's counter returns to its starting value, bracketed by `level_sound_play_now` calls
  * with 21 and 20. */
-void mp_menu_run_overlay_us(Actor_L39_00684748 *actor, s32 selection) {
+void mp_menu_run_overlay_us(Actor *actor, s32 selection) {
     s32 previous;
     previous = actor->counter;
     actor->selection = selection;
     mp_menu_apply_requests(actor);
     level_sound_play_now(21, 0, 0);
     do {
-        func_00195500();
+        mp_net_pump_us();
         actor->state->callback(actor);
         mp_menu_apply_requests(actor);
     } while (actor->counter != previous);

@@ -4,6 +4,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/tyhrranosis_records.h"
+#include "structs/ui_types.h"
 
 /* declared by functions of L09_00317798.c, which this file was cut from */
 extern u8 *moby_array;
@@ -12,15 +16,11 @@ extern void radar_l09_draw(void);
 /* localdecomp:start func_L09_00317D00 */
 #include "vu0.h"
 
-typedef struct { u8 _p0[0x25C0]; u8 *x25C0; s32 x25C4; } RadarHeroView;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00317D00;
-typedef struct { V_00317D00 r[3]; } RadarAngleMatrix;
-typedef struct { s32 c[4]; f32 x, y; } RadarDialSprite;
 
-extern u8 *tyhrranosis_objective_moby;
+extern struct Moby *tyhrranosis_objective_moby;
 __asm__(".extern D_L09_001DC710, 4");
-extern RadarHeroView hero;
-extern V_00317D00 radar_reference_axis;
+extern struct Hero hero;
+extern vu0_v4 radar_reference_axis;
 extern s32 radar_dial_color;
 __asm__(".extern D_L09_001DC71C, 16");
 extern s32 screen_width;
@@ -28,7 +28,6 @@ __asm__(".extern D_001D4BC0, 16");
 extern s32 screen_height;
 __asm__(".extern D_001D4BC4, 16");
 extern u8 *D_L09_001E009C_sda __attribute__((section(".sdata")));
-extern u8 *moby_array;
 __asm__(".extern D_L09_001E009C, 16");
 extern s32 D_L09_001E00D8_sda __attribute__((section(".sdata")));
 extern u16 *moby_groups[];
@@ -49,26 +48,26 @@ extern void radar_draw_marker(void *, void *, long);
    0x31), one for each live moby of the group in pvar +0x04, and the fixed marker when its flag
    is set. */
 void radar_l09_draw(void) {
-    V_00317D00 hero_up;
-    V_00317D00 angles;
+    vu0_v4 hero_up;
+    vu0_v4 angles;
     RadarAngleMatrix angle_matrix;
-    V_00317D00 radar_matrix;
-    V_00317D00 reference_axis;
-    V_00317D00 up_row;
+    vu0_v4 radar_matrix;
+    vu0_v4 reference_axis;
+    vu0_v4 up_row;
     RadarDialSprite dial;
-    u8 *pvars = *(u8 **)(tyhrranosis_objective_moby + 0x68);
+    struct RadarL09Vars *pvars = tyhrranosis_objective_moby->pvar;
     long texture = fx_tex0(0x3B);
     f32 display_width, display_height;
     f32 half_width, half_height;
     s32 color;
     s32 moby_index;
     u16 *member;
-    u8 *target;
+    struct Moby *target;
 
     qzero(&angles);
     angles.z = -1.57079637f;
     mat3_from_euler_vu0(&angle_matrix, &angles);
-    hero_up = *(V_00317D00 *)(hero.x25C0 + 0xE0);
+    hero_up = *(vu0_v4 *)&hero.body_moby->matrix[2];
     reference_axis = radar_reference_axis;
     up_row = hero_up;
     /* radar_matrix, reference_axis and up_row are used together as the three rows of one matrix. */
@@ -89,28 +88,28 @@ void radar_l09_draw(void) {
     half_height = display_height * 0.0160000008f;
     hud_draw_sprite_rotated(hud_get_texture(0xE99A, 3), &dial, dial.x, dial.y, half_width, half_height, 0.0f);
 
-    if (hero.x25C4 != 0x31) {
-        moby_index = *(s32 *)(pvars + 0x68);
+    if (hero.state != 0x31) {
+        moby_index = pvars->moby_index;
         if (moby_index != -1) {
             target = D_L09_001E009C_sda + (moby_index << 8);
-            if (target != 0 && target[0x20] != 0xFE && target[0x20] != 0xFD) {
+            if (target != 0 && target->state != 0xFE && target->state != 0xFD) {
                 radar_l09_draw_blip(target, 1, &hero_up, &radar_matrix, texture);
             }
         }
     }
 
-    for (member = moby_groups[*(s32 *)(pvars + 4)];
-         (*(s32 *)(pvars + 4) & 0xFF) != 0xFF && *(s32 *)(pvars + 4) <= D_L09_001E00D8_sda && member != 0 &&
-         ((s16)member[-1] >= 0 || member == moby_groups[*(s32 *)(pvars + 4)]);
+    for (member = moby_groups[pvars->moby_group_index];
+         (pvars->moby_group_index & 0xFF) != 0xFF && pvars->moby_group_index <= D_L09_001E00D8_sda && member != 0 &&
+         ((s16)member[-1] >= 0 || member == moby_groups[pvars->moby_group_index]);
          member++) {
-        u8 *member_moby = moby_array + ((*member & 0x7FFF) << 8);
+        struct Moby *member_moby = moby_array + ((*member & 0x7FFF) << 8);
         if (member_moby == 0) {
             break;
         }
-        if (member_moby[0x20] == 0xFE) {
+        if (member_moby->state == 0xFE) {
             continue;
         }
-        if (member_moby[0x20] == 0xFD) {
+        if (member_moby->state == 0xFD) {
             continue;
         }
         radar_l09_draw_blip(member_moby, 3, &hero_up, &radar_matrix, texture);

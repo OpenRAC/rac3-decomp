@@ -1,22 +1,24 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006DA120 */
-extern s32 func_0017DF20(void);
-extern void func_001962D8(s32);
+extern s32 medius_get_session_key_us(void);
+extern void net_set_request_status_us(s32);
 extern void *D_001E1FD0_sda;
 
-/* Calls func_0017DF20 and passes the result to func_001962D8; when it is non-zero records error
+/* Calls `medius_get_session_key_us` and passes the result to `net_set_request_status_us`; when it is non-zero records error
  * code 0x4D in the global state and returns 0, else returns 1. */
 s32 mp_session_prepare_us(void) {
     s32 result;
-    void *state = D_001E1FD0_sda;
-    result = func_0017DF20();
-    func_001962D8(result);
+    struct MpSessionPrepareState *state = D_001E1FD0_sda;
+    result = medius_get_session_key_us();
+    net_set_request_status_us(result);
     if (result != 0) {
-        *(s32 *)((u8 *)state + 0x10) = 0x4D;
-        if (*(s32 *)((u8 *)state + 0x14) == 0) {
-            *(s32 *)((u8 *)state + 0x14) = 0x4D;
+        state->unk_10 = 0x4D;
+        if (state->unk_14 == 0) {
+            state->unk_14 = 0x4D;
         }
         return 0;
     }

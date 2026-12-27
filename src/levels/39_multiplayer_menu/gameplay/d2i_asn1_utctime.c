@@ -8,7 +8,7 @@ extern s32 ASN1_UTCTIME_check(s32);
 extern void ASN1_STRING_free(s32);
 /* d2i_ASN1_UTCTIME: Decodes a DER UTCTime: reads the string with tag 0x17, then checks it with ASN1_UTCTIME_check. A bad string is freed and gives 0 (reason 0x7B).
  * Parameters: a0 the optional in/out value, a1 the in/out read pointer, a2 the bytes available. */
-s32 func_L39_004F9B58(s32 *a, s32 pp, s32 length) {
+s32 d2i_asn1_utctime(s32 *a, s32 pp, s32 length) {
     s32 p;
 
     p = d2i_ASN1_bytes((s32)a, pp, length, 0x17, 0);
@@ -38,10 +38,12 @@ typedef struct {
 extern s32 asn1_utctime_field_min[8]; /* min */
 extern s32 asn1_utctime_field_max[8]; /* max */
 
-/* ASN1_UTCTIME_check: from OpenSSL. Checks the text of a UTCTime: type 0x17, at least 11
-   characters, two digit year, month, day, hour and minute within their ranges (tables
-   `asn1_utctime_field_min` and `asn1_utctime_field_max`), optional seconds, and a Z or a +/-HHMM zone. utc_time is
-   the address of the string object. Returns 1 when valid, otherwise 0. */
+/*
+ * From OpenSSL. Checks the text of a UTCTime: type 0x17, at least 11 characters, two digit year,
+ * month, day, hour and minute within their ranges (tables `asn1_utctime_field_min` and
+ * `asn1_utctime_field_max`), optional seconds, and a Z or a +/-HHMM zone. utc_time is the address
+ * of the string object. Returns 1 when valid, otherwise 0.
+ */
 s32 ASN1_UTCTIME_check(s32 utc_time) {
     Asn1String *utc_string = (Asn1String *)utc_time;
     char *chars;
@@ -113,8 +115,12 @@ extern s32 asn1_get_length(u8 **pp, s32 *outp, long *out, s32 n);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 /* OpenSSL ASN1_get_object */
-/* ASN1_get_object: Reads a DER header: the class and constructed bits, the tag (including the long form), and the length with asn1_get_length. It returns the constructed bit ored with the indefinite length flag, or 0x80 on error (reason 0x78, too long).
- * Parameters: pp the in/out read pointer, plength receives the content length, ptag the tag, pclass the class, omax the bytes available. */
+/*
+ * Reads a DER header: the class and constructed bits, the tag (including the long form), and the
+ * length with asn1_get_length. It returns the constructed bit ored with the indefinite length
+ * flag, or 0x80 on error (reason 0x78, too long). Parameters: pp the in/out read pointer, plength
+ * receives the content length, ptag the tag, pclass the class, omax the bytes available.
+ */
 s32 ASN1_get_object(u8 **pp, long *plength, s32 *ptag, s32 *pclass, long omax) {
     s32 i, ret;
     long l;
@@ -143,7 +149,7 @@ s32 ASN1_get_object(u8 **pp, long *plength, s32 *ptag, s32 *pclass, long omax) {
         }
         l <<= 7L;
         l |= *(p++) & 0x7F;
-        tag = (s32)l;
+        tag = l;
     } else {
         tag = i;
         p++;
@@ -153,7 +159,7 @@ s32 ASN1_get_object(u8 **pp, long *plength, s32 *ptag, s32 *pclass, long omax) {
     }
     *ptag = tag;
     *pclass = xclass;
-    if (!asn1_get_length(&p, &inf, plength, (s32)max)) {
+    if (!asn1_get_length(&p, &inf, plength, max)) {
         goto err;
     }
     *pp = p;

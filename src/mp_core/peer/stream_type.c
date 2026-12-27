@@ -9,8 +9,7 @@ extern s32 dme_send_peer_config(PeerSlot *, PeerRecipient *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start peer_encode_stream_type */
-/* peer_encode_stream_type: Return the transport type for local stream code 0 through 4, or 0 for
- * an unknown code. */
+/* Return the transport type for local stream code 0 through 4, or 0 for an unknown code. */
 s32 peer_encode_stream_type(s32 code) {
     switch (code) {
     case 0: return 33;
@@ -24,8 +23,9 @@ s32 peer_encode_stream_type(s32 code) {
 /* localdecomp:end peer_encode_stream_type */
 
 /* localdecomp:start peer_decode_stream_type */
-/* peer_decode_stream_type: Translate transport type to a local code in out. Return 0 on success
- * or 23 for an unknown type. */
+/*
+ * Translate transport type to a local code in out. Return 0 on success or 23 for an unknown type.
+ */
 s32 peer_decode_stream_type(s32 type, s32 *out) {
     switch (type) {
     case 0x21:
@@ -51,8 +51,7 @@ s32 peer_decode_stream_type(s32 type, s32 *out) {
 /* localdecomp:end peer_decode_stream_type */
 
 /* localdecomp:start peer_channel_mode */
-/* peer_channel_mode: Map mode 0 or 1 to channel flags 3 or 0 in value. Return 0 or 23 for any
- * other mode. */
+/* Map mode 0 or 1 to channel flags 3 or 0 in value. Return 0 or 23 for any other mode. */
 s32 peer_channel_mode(s32 mode, s32 *flags) {
     switch (mode) {
     case 0:
@@ -69,8 +68,7 @@ s32 peer_channel_mode(s32 mode, s32 *flags) {
 /* localdecomp:end peer_channel_mode */
 
 /* localdecomp:start peer_find_channel_key */
-/* peer_find_channel_key: Write the index of key in the query slot. Return 0 for a match or 41 if
- * missing. */
+/* Write the index of key in the query slot. Return 0 for a match or 41 if missing. */
 s32 peer_find_channel_key(PeerSlot *query, u32 key, u32 *index) {
     u32 channelIndex;
 
@@ -84,7 +82,15 @@ s32 peer_find_channel_key(PeerSlot *query, u32 key, u32 *index) {
 }
 /* localdecomp:end peer_find_channel_key */
 
-typedef struct { u32 id; u32 key; u32 second; u32 fourth; u32 first; u32 third; u32 fifth; } PeerStatusMessage;
+typedef struct {
+    /* 0x00 */ u32 id;
+    /* 0x04 */ u32 key;
+    /* 0x08 */ u32 second;
+    /* 0x0C */ u32 fourth;
+    /* 0x10 */ u32 first;
+    /* 0x14 */ u32 third;
+    /* 0x18 */ u32 fifth;
+} PeerStatusMessage;
 extern s32 dme_map_peer_error(s32, s32);
 extern DmeConnection *dme_connection_at(u32);
 extern s32 peer_api_get_id(const u32 *, u32 *);
@@ -92,8 +98,10 @@ extern s32 peer_api_get_record(PeerState *, u32, PeerRecord *);
 extern s32 dme_send_control(DmeConnection *, s32, s32, s32, void *);
 
 /* localdecomp:start dme_send_peer_config */
-/* dme_send_peer_config: Send the local peer record to recipient on slot and mark delivery
- * complete. Return 0 or the lookup or send error. */
+/*
+ * Send the local peer record to recipient on slot and mark delivery complete. Return 0 or the
+ * lookup or send error.
+ */
 s32 dme_send_peer_config(PeerSlot *slot, PeerRecipient *recipient) {
     PeerRecord record;
     PeerStatusMessage message;
@@ -134,8 +142,10 @@ s32 dme_send_peer_config(PeerSlot *slot, PeerRecipient *recipient) {
 /* localdecomp:end dme_send_peer_config */
 
 /* localdecomp:start peer_collect_channel_count */
-/* peer_collect_channel_count: Save the count in data if its key matches the pending query. Return
- * 1 to keep searching or 0 to stop. context is unused. */
+/*
+ * Save the count in data if its key matches the pending query. Return 1 to keep searching or 0 to
+ * stop. context is unused.
+ */
 s32 peer_collect_channel_count(void *context, PeerSlot *query, const ChannelSummary *data) {
     u32 index;
     u32 result;
@@ -163,8 +173,10 @@ typedef struct {
 extern s32 peer_find_channel_key(PeerSlot *, u32, u32 *);
 
 /* localdecomp:start peer_collect_client_status */
-/* peer_collect_client_status: Match data against the pending lookup in state and translate its
- * channel key to an index. Return 1 to continue or 0 to stop. context is unused. */
+/*
+ * Match data against the pending lookup in state and translate its channel key to an index. Return
+ * 1 to continue or 0 to stop. context is unused.
+ */
 s32 peer_collect_client_status(void *context, PeerSlot *state, const void *data) {
     const PeerQueryEvent *event = data;
 
@@ -203,10 +215,11 @@ typedef struct {
     s32 ready;
 } StreamReadSlot;
 extern StreamReadSlot *dme_find_peer_handle(s32);
-extern s32 peer_encode_stream_type(s32);
 
-/* peer_request_stream_data: Ask the callback for handle to fill buffer up to capacity and supply
- * the transport type in out. Return the callback result or 0 when idle. */
+/*
+ * Ask the callback for handle to fill buffer up to capacity and supply the transport type in out.
+ * Return the callback result or 0 when idle.
+ */
 s32 peer_request_stream_data(s32 handle, s32 *out, s32 buffer, s32 capacity) {
     StreamReadSlot *slot = dme_find_peer_handle(handle);
     StreamReadRequest request;
@@ -245,8 +258,10 @@ typedef struct {
     s32 ready;
 } StreamDeliverySlot;
 
-/* peer_deliver_stream_data: Decode key and pass sender, data and length to the receive callback
- * for handle. Return the callback result or length by default. */
+/*
+ * Decode key and pass sender, data and length to the receive callback for handle. Return the
+ * callback result or length by default.
+ */
 s32 peer_deliver_stream_data(s32 handle, s32 key, s32 sender, s32 data, s32 length) {
     StreamDeliverySlot *slot = (StreamDeliverySlot *)dme_find_peer_handle(handle);
     StreamDelivery request;

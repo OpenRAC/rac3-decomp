@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_004C91C0 */
 typedef struct WriteBytesState {
@@ -38,8 +39,10 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 ssl3_write_record(WriteBytesSsl *, s32, s32, s32);
 extern void ssl3_update_finished_hashes(WriteBytesSsl *, s32, s32);
 
-/* ssl3_write_bytes: Split len bytes from buf into records of type on ssl. Preserve progress for
- * retries and return the byte count or I/O status. */
+/*
+ * Split len bytes from buf into records of type on ssl. Preserve progress for retries and return
+ * the byte count or I/O status.
+ */
 s32 ssl3_write_bytes(WriteBytesSsl *ssl, s32 type, s32 buf, s32 len)
 {
     Cb_004C91C0 cb = 0;
@@ -113,7 +116,7 @@ typedef struct WriteRecordMethod {
 
 typedef struct WriteRecordSsl {
     s32 version;
-    s32 f4;
+    s32 unk_04;
     WriteRecordMethod *method;
     char _pC[0x54 - 0xC];
     struct WriteRecordState *s3;
@@ -135,7 +138,7 @@ typedef struct WriteRecordBuffer {
 typedef struct WriteRecordData {
     s32 type;
     u32 length;
-    s32 f8;
+    s32 unk_08;
     u8 *data;
     u8 *input;
 } WriteRecordData;
@@ -159,8 +162,10 @@ extern s32 ssl3_write_pending(struct WritePendingSsl *, s32, s32, s32);
 extern s32 ssl3_dispatch_alert(void *);
 extern void *mp_memcpy(void *, const void *, unsigned int);
 
-/* ssl3_write_record: Build a record of type from len bytes at input and send it on connection.
- * Return the count or I/O status. */
+/*
+ * Build a record of type from len bytes at input and send it on connection. Return the count or
+ * I/O status.
+ */
 s32 ssl3_write_record(WriteBytesSsl *connection, s32 type, s32 input, s32 len) {
     WriteRecordSsl *ssl = (WriteRecordSsl *)connection;
     u8 *buf = (u8 *)input;
@@ -259,8 +264,10 @@ extern void ERR_put_error(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s32 *libc_context_slot(void);
 extern s32 BIO_write(s32, s32, s32);
 
-/* ssl3_write_pending: Resume the write on ssl after checking type, buf and length. Return the
- * saved plaintext count or an I/O status. */
+/*
+ * Resume the write on ssl after checking type, buf and length. Return the saved plaintext count or
+ * an I/O status.
+ */
 s32 ssl3_write_pending(WritePendingSsl *ssl, s32 type, s32 buf, s32 length) {
     s32 written;
     /* Retries must describe the record that owns the pending ciphertext. */
@@ -373,13 +380,14 @@ extern void bio_reset_retry_flags(void *);
 extern void bio_mark_read_retry(void *);
 extern void ERR_add_error_data(s32, ...);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
-extern void *mp_memcpy(void *, const void *, unsigned int);
 extern u8 ssl_fatal_alert_format[];
 extern u8 ssl_fatal_alert_prefix[];
 extern s32 ssl3_send_alert(void *, s32, s32);
 
-/* ssl3_read_bytes: Read up to len bytes of type into buf on ssl. Handle alerts, cipher changes
- * and renegotiation between records. Return the count or I/O status. */
+/*
+ * Read up to len bytes of type into buf on ssl. Handle alerts, cipher changes and renegotiation
+ * between records. Return the count or I/O status.
+ */
 s32 ssl3_read_bytes(ReadBytesSsl *ssl, s32 type, s32 buf, s32 len)
 {
     ReadBytesRecord *record;
@@ -682,8 +690,9 @@ typedef struct FinishMacSsl {
     FinishMacCtx *ctx;
 } FinishMacSsl;
 
-/* ssl3_finish_mac: Notify the progress callback and return the peer Finished digest length
- * computed for connection. */
+/*
+ * Notify the progress callback and return the peer Finished digest length computed for connection.
+ */
 s32 ssl3_finish_mac(void *connection) {
     FinishMacSsl *ssl = connection;
     s32 saved_state = ssl->state;
@@ -732,8 +741,6 @@ s32 ssl3_finish_mac(void *connection) {
 /* localdecomp:end func_L39_004C9E08 */
 
 /* localdecomp:start func_L39_004C9F50 */
-extern void ssl_ctx_remove_session(void *, void *);
-extern s32 ssl3_dispatch_alert(void *);
 
 typedef struct SendAlertEncMethod {
     u8 pad0[0x50];
@@ -765,8 +772,10 @@ typedef struct SendAlertSsl {
     void *ctx;
 } SendAlertSsl;
 
-/* ssl3_send_alert: Map description to a protocol alert on connection. Drop the session on a
- * fatal level. Return the send status or -1 when queued. */
+/*
+ * Map description to a protocol alert on connection. struct CheckpointLiveRecord the session on a fatal level. Return the
+ * send status or -1 when queued.
+ */
 s32 ssl3_send_alert(void *connection, s32 level, s32 description) {
     SendAlertSsl *ssl = connection;
     s32 code = ssl->method->enc->alert_code(description);
@@ -789,42 +798,41 @@ s32 ssl3_send_alert(void *connection, s32 level, s32 description) {
 /* localdecomp:start func_L39_004CA000 */
 typedef void (*Fn_004CA000)();
 typedef struct DispatchAlertState {
-    char p0[0x10C];
+    char unk_00[0x10C];
     s32 alert_pending;
     s8 alert_level;
     s8 alert_description;
 } DispatchAlertState;
 typedef struct DispatchAlertCtx {
-    char p0[0x7C];
+    char unk_00[0x7C];
     Fn_004CA000 info_callback;
     Fn_004CA000 message_callback;
     s32 message_arg;
 } DispatchAlertCtx;
 typedef struct DispatchAlertSsl {
-    char p0[0x10];
+    char unk_00[0x10];
     s32 write_bio;
-    char p14[4];
+    char unk_14[4];
     s32 rwstate;
-    char p1C[0x38];
+    char unk_1C[0x38];
     DispatchAlertState *ssl3;
-    char p58[0x68];
+    char unk_58[0x68];
     Fn_004CA000 info_callback;
     Fn_004CA000 message_callback;
     s32 message_arg;
-    char pCC[0x10];
+    char unk_CC[0x10];
     DispatchAlertCtx *ctx;
     s32 flush;
 } DispatchAlertSsl;
 extern s64 bio_ctrl(s32, s32, s32, s32);
 extern s32 bio_write_flag(s32);
 
-/* ssl3_dispatch_alert: Send the pending alert on connection and notify the callbacks. Return the
- * write result. */
+/* Send the pending alert on connection and notify the callbacks. Return the write result. */
 s32 ssl3_dispatch_alert(void *connection) {
     DispatchAlertSsl *ssl = connection;
     s32 ret;
     Fn_004CA000 fn;
-    s32 arg = 0;
+    s32 message = 0;
 
     ssl->ssl3->alert_pending = 0;
     ret = ssl3_write_record(connection, 0x15, (s32)&ssl->ssl3->alert_level, 2);
@@ -855,13 +863,13 @@ s32 ssl3_dispatch_alert(void *connection) {
         fn = 0;
         if (ssl->message_callback != 0) {
             fn = ssl->message_callback;
-            arg = ssl->message_arg;
+            message = ssl->message_arg;
         } else if (ssl->ctx->message_callback != 0) {
-            arg = ssl->ctx->message_arg;
+            message = ssl->ctx->message_arg;
             fn = ssl->ctx->message_callback;
         }
         if (fn != 0) {
-            fn(ssl, 0x4008, (ssl->ssl3->alert_level << 8) | ssl->ssl3->alert_description, arg);
+            fn(ssl, 0x4008, (ssl->ssl3->alert_level << 8) | ssl->ssl3->alert_description, message);
         }
     }
     return ret;
@@ -881,8 +889,10 @@ typedef struct DoWriteSsl {
     s32 init_off;
 } DoWriteSsl;
 
-/* ssl3_do_write: Send the pending handshake bytes as records of type on connection. Return 1
- * when complete, zero if partial or -1. */
+/*
+ * Send the pending handshake bytes as records of type on connection. Return 1 when complete, zero
+ * if partial or -1.
+ */
 s32 ssl3_do_write(void *connection, s32 type) {
     DoWriteSsl *ssl = connection;
     s32 written;

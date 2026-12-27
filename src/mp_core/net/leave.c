@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_net_report.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void net_join_complete(s32 *);
@@ -22,8 +23,10 @@ extern JoinSession mp_network_state;
 extern s32 dme_my_index(s32 *, void *);
 
 /* localdecomp:start net_join_complete */
-/* net_join_complete: Check the join result in status. On success append the assigned local client
- * and record its slot. Select state 10 for success or 11 for failure. */
+/*
+ * Check the join result in status. On success append the assigned local client and record its
+ * slot. Select state 10 for success or 11 for failure.
+ */
 void net_join_complete(s32 *status)
 {
     if (!status || *status) {
@@ -41,15 +44,6 @@ void net_join_complete(s32 *status)
 }
 /* localdecomp:end net_join_complete */
 
-typedef struct {
-    char key[20];
-    s32 world;
-    s32 players;
-    char name[0x40];
-    u8 stats[0x100];
-    s32 options[8];
-    s32 status;
-} WorldReport;
 
 typedef struct {
     s32 uid;
@@ -71,9 +65,9 @@ typedef struct {
     u8 pad485[3];
     s32 worldTime;
     WorldReport report;
-} ReportSession;
+} LeaveReportSession;
 
-extern ReportSession mp_network_state_00196038;
+extern LeaveReportSession mp_network_state_00196038;
 
 
 typedef struct {
@@ -100,8 +94,10 @@ extern void net_set_request_status(s32);
 extern s32 net_get_request_status(void);
 
 /* localdecomp:start net_leave_session */
-/* net_leave_session: Send the host's final world and leave reports where applicable. Stop voice,
- * leave the joined connection and reset the session to state 5. */
+/*
+ * Send the host's final world and leave reports where applicable. Stop voice, leave the joined
+ * connection and reset the session to state 5.
+ */
 void net_leave_session(void)
 {
     LeaveReport leave;

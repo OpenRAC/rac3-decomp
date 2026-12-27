@@ -4,13 +4,9 @@
 
 #undef stream_state
 #define stream_state D_001CCFD0_003BE168
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef timed_screen_frames_left_003BE3F0
-#define timed_screen_frames_left_003BE3F0 D_001DA2C0_003BE3F0
 #undef timed_screen_frames_left_003BE3F0_003BE3F0
 #define timed_screen_frames_left_003BE3F0_003BE3F0 D_001DA2C0_003BE3F0_003BE3F0
-#undef timer_tick_003BE3F0
-#define timer_tick_003BE3F0 func_0038CAD0_003BE3F0
+#undef timer_tick
+#define timer_tick func_0038CAD0_003BE3F0
 
 #endif

@@ -2,28 +2,31 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_11.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_11.h"
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L11_003E5058 */
 #include "vu0.h"
 
 typedef struct {
-    vu0_v4 v[4]; u32 color[4]; f32 uv[4][2];
-    u8 pad70[0x20];
+    /* 0x00 */ vu0_v4 v[4];
+    /* 0x40 */ u32 color[4];
+    /* 0x50 */ f32 uv[4][2];
+    /* 0x70 */ u8 pad70[0x20];
 } BillboardQuadPacket;
 typedef struct {
-    BillboardQuadPacket draw;
-    vu0_v4 basis[3]; vu0_v4 pos; vu0_v4 delta;
+    /* 0x00 */ BillboardQuadPacket draw;
+    /* 0x90 */ vu0_v4 basis[3];
+    /* 0xC0 */ vu0_v4 pos;
+    /* 0xD0 */ vu0_v4 delta;
 } BillboardQuadWork;
 typedef struct {
     u8 pad0[0x80];
-    vu0_v4 v80;
+    vu0_v4 unk_80;
     u8 pad90[0x3D0];
-} Cam_003E5058;
+} Cam;
 
 extern vu0_v4 camera_position;
-extern Cam_003E5058 D_L11_001E18D0[];
+extern Cam D_L11_001E18D0[];
 extern vu0_v4 billboard_quad_corners[];
 extern s32 current_view_index;
 __asm__(".extern D_001D52F0, 16");
@@ -41,12 +44,12 @@ void gfx_draw_billboard_quad_with_uv(vu0_v4 *position, s32 alpha, s32 uvs, f32 s
     s32 i;
     u32 color;
 
-    *(vu0_q *)&w.pos = *(vu0_q *)position;
+    w.pos = *position;
     vec_sub_ab(&w.basis[0], &camera_position, &w.pos);
     vec_set_length(&w.basis[0], &w.basis[0], 1.0f);
     {
-        Cam_003E5058 *c = &D_L11_001E18D0[current_view_index];
-        vec3_cross(&w.basis[1], &w.basis[0], &c->v80);
+        Cam *c = &D_L11_001E18D0[current_view_index];
+        vec3_cross(&w.basis[1], &w.basis[0], &c->unk_80);
     }
     vec_set_length(&w.basis[1], &w.basis[1], 1.0f);
     vec3_cross(&w.basis[2], &w.basis[1], &w.basis[0]);

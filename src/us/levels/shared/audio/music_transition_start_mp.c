@@ -1,22 +1,7 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/audio_types.h"
 
-typedef struct {
-    u32 handle;
-    s16 track;
-    s16 volume;
-    s16 flags;
-    s16 state;
-    u8 pad8[4];
-    s16 crossfade;
-    u8 padE[2];
-    s32 poll_interval;
-    s32 sample_rate;
-} MpTransitionStreamChannel;
-typedef struct {
-    u8 pad0[0xBC];
-    MpTransitionStreamChannel channel[1];
-} MpTransitionStreamState;
 typedef struct {
     s32 offset;
     s32 size;

@@ -23,8 +23,10 @@ typedef struct {
 int func_0012CD60(void);
 int func_0012CDB0(void);
 
-/* mpeg_copy_macroblocks: Copy picture columns through scratchpad to the decoder output. Split
- * field data into two passes when an output height is supplied. */
+/*
+ * Copy picture columns through scratchpad to the decoder output. Split field data into two passes
+ * when an output height is supplied.
+ */
 void mpeg_copy_macroblocks(MpegDestination *decoder, MpegSource *picture)
 {
     u32 src;
@@ -163,8 +165,10 @@ typedef struct {
     MpegFrameOutput *handle;
 } MpegFrameState;
 
-/* ts_1439E0: Set pts, dts and flags for picture. The decoder can interpolate missing
- * presentation times and carry half ticks forward. */
+/*
+ * Set pts, dts and flags for picture. The decoder can interpolate missing presentation times and
+ * carry half ticks forward.
+ */
 static __inline__ void ts_1439E0(MpegFrameState *decoder, long *pts, long *dts, long *flags, MpegFrame *picture)
 {
     int fields;
@@ -191,8 +195,10 @@ static __inline__ void ts_1439E0(MpegFrameState *decoder, long *pts, long *dts, 
     *flags = (long)picture->progressiveSequence << 8 | (long)picture->progressiveFrame << 7 | (long)picture->topFirst << 6 | (long)picture->repeatFirst << 5 | (long)picture->structure << 3 | picture->codingType;
 }
 
-/* chk_1439E0: Return whether the decoder output fits picture by dimensions or total macroblock
- * count. Report a mismatch. */
+/*
+ * Return whether the decoder output fits picture by dimensions or total macroblock count. Report a
+ * mismatch.
+ */
 static __inline__ int chk_1439E0(MpegFrameState *decoder, MpegFrame *picture)
 {
     extern int debug_snprintf(char *, int, const char *, ...);
@@ -213,8 +219,10 @@ static __inline__ int chk_1439E0(MpegFrameState *decoder, MpegFrame *picture)
 }
 
 /* localdecomp:start mpeg_present_frame */
-/* mpeg_present_frame: Set decoder timestamps and display offsets from frame. Copy or convert a
- * valid frame that fits and signal output ready. */
+/*
+ * Set decoder timestamps and display offsets from frame. Copy or convert a valid frame that fits
+ * and signal output ready.
+ */
 void mpeg_present_frame(MpegFrameState *decoder, MpegFrame *frame, int unusedIndex)
 {
     extern void mpeg_convert_picture();
@@ -246,40 +254,6 @@ void mpeg_present_frame(MpegFrameState *decoder, MpegFrame *frame, int unusedInd
     }
 }
 /* localdecomp:end mpeg_present_frame */
-typedef struct {
-    u8 pad0[4];
-    int width;
-    int height;
-    int columns;
-    int rows;
-    u8 pad14[4];
-    long pts;
-    long dts;
-    int valid;
-    int codingType;
-    int structure;
-    int progressiveSequence;
-    int progressiveFrame;
-    int topFirst;
-    int repeatFirst;
-    int displayX0;
-    int displayX1;
-    int displayX2;
-    int displayY0;
-    int displayY1;
-    int displayY2;
-    int widthPixels;
-    int heightPixels;
-} MpegField;
-typedef struct {
-    long presentationTime;
-    long decodeTime;
-    long flags;
-} MpegFieldTime;
-typedef struct {
-    u8 pad0[0x10];
-    MpegFieldTime ts[2];
-} MpegFieldOutput;
 typedef struct {
     u8 pad0[8];
     int outputState;
@@ -314,16 +288,18 @@ typedef struct {
     u8 pad188[0x834 - 0x188];
     int outputReady;
     u8 pad838[0x868 - 0x838];
-    MpegFieldOutput *handle;
+    MpegFrameOutput *handle;
 } MpegFieldState;
 extern char mpeg_output_size_format[];
 extern int debug_snprintf(char *, int, const char *, ...);
 void mpeg_convert_picture();
 void mpeg_copy_macroblocks();
 
-/* ts_143CA0: Set pts, dts and flags for picture. The decoder can interpolate missing
- * presentation times and carry half ticks forward. */
-static inline void ts_143CA0(MpegFieldState *decoder, long *pts, long *dts, long *flags, MpegField *picture)
+/*
+ * Set pts, dts and flags for picture. The decoder can interpolate missing presentation times and
+ * carry half ticks forward.
+ */
+static inline void ts_143CA0(MpegFieldState *decoder, long *pts, long *dts, long *flags, MpegFrame *picture)
 {
     long t;
     int fields;
@@ -350,9 +326,11 @@ static inline void ts_143CA0(MpegFieldState *decoder, long *pts, long *dts, long
     *flags = (long)picture->progressiveSequence << 8 | (long)picture->progressiveFrame << 7 | (long)picture->topFirst << 6 | (long)picture->repeatFirst << 5 | (long)picture->structure << 3 | picture->codingType;
 }
 
-/* chk_143CA0: Return whether the decoder output fits picture by dimensions or total macroblock
- * count. Report a mismatch. */
-static inline int chk_143CA0(MpegFieldState *decoder, MpegField *picture)
+/*
+ * Return whether the decoder output fits picture by dimensions or total macroblock count. Report a
+ * mismatch.
+ */
+static inline int chk_143CA0(MpegFieldState *decoder, MpegFrame *picture)
 {
     char message[0x100];
     int ok;
@@ -370,13 +348,15 @@ static inline int chk_143CA0(MpegFieldState *decoder, MpegField *picture)
 }
 
 /* localdecomp:start mpeg_output_fields */
-/* mpeg_output_fields: Order first and second fields for display and stamp both. Output them
- * together through the decoder using twice the field height. unusedIndex is ignored. */
-void mpeg_output_fields(MpegFieldState *decoder, MpegField *first, MpegField *second, int unusedIndex)
+/*
+ * Order first and second fields for display and stamp both. Output them together through the
+ * decoder using twice the field height. unusedIndex is ignored.
+ */
+void mpeg_output_fields(MpegFieldState *decoder, MpegFrame *first, MpegFrame *second, int unusedIndex)
 {
     int orderFlag;
-    MpegField *top;
-    MpegField *bottom;
+    MpegFrame *top;
+    MpegFrame *bottom;
 
     orderFlag = 0;
     if (decoder->pictureStructure == 2) {
@@ -419,7 +399,6 @@ void mpeg_output_fields(MpegFieldState *decoder, MpegField *first, MpegField *se
 /* localdecomp:end mpeg_output_fields */
 
 /* localdecomp:start mpeg_flush_picture */
-extern s32 mpeg_report_error();
 typedef struct {
     u8 pad0[8];
     int outputState;
@@ -428,10 +407,12 @@ typedef struct {
 } MpegHandle;
 extern char mpeg_unpaired_field_message[];
 extern void mpeg_present_frame(MpegFrameState *, MpegFrame *, int);
-extern void mpeg_output_fields(MpegFieldState *, MpegField *, MpegField *, int);
+extern void mpeg_output_fields(MpegFieldState *, MpegFrame *, MpegFrame *, int);
 
-/* mpeg_flush_picture: Drain the last reference picture from handle at sequence end. Return 1 if
- * pending output was handled or 0 if idle. */
+/*
+ * Drain the last reference picture from handle at sequence end. Return 1 if pending output was
+ * handled or 0 if idle.
+ */
 int mpeg_flush_picture(MpegHandle *handle)
 {
     MpegDecoder *decoder;
@@ -459,8 +440,6 @@ int mpeg_flush_picture(MpegHandle *handle)
 /* localdecomp:end mpeg_flush_picture */
 
 /* localdecomp:start mpeg_output_in_display_order */
-extern void mpeg_present_frame(MpegFrameState *, MpegFrame *, int);
-extern void mpeg_output_fields(MpegFieldState *, MpegField *, MpegField *, int);
 typedef struct {
     u8 pad0[0x108];
     s32 timestampState;
@@ -482,8 +461,10 @@ typedef struct {
     s32 bBottom;
 } MpegDisplayOrder;
 
-/* mpeg_output_in_display_order: When pendingCount is nonzero, output the B picture or the older
- * reference at pictureIndex minus one. Advance the decoder's pending timestamp state. */
+/*
+ * When pendingCount is nonzero, output the B picture or the older reference at pictureIndex minus
+ * one. Advance the decoder's pending timestamp state.
+ */
 void mpeg_output_in_display_order(MpegDisplayOrder *decoder, s32 pictureIndex, s32 pendingCount) {
     s32 first;
     s32 second;

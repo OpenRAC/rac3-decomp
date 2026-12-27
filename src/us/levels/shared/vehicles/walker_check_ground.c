@@ -1,74 +1,74 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_0045B110 (src/levels/shared/L01_0045B110.c): the func_003BE4F0 calls pass 10 instead of 8 (60 Hz frames) */
+/*
+ * NTSC-U version of `walker_check_ground`: the `moby_anim_blend_us` calls pass 10 instead of 8 (60
+ * Hz frames).
+ */
 /* localdecomp:start func_L01_00457E08 */
 typedef struct WalkerGroundZone {
     u8 pad0[0x49];
-    u8 b49;
-    u16 h4A;
+    u8 unk_49;
+    u16 unk_4A;
 } WalkerGroundZone;
-typedef struct WalkerGroundMoby {
-    u8 pad0[0x10];
-    u8 v10[8];
-    f32 f18;
-    u8 pad1C[0x43 - 0x1C];
-    u8 b43;
-    u8 pad44[4];
-    f32 f48;
-} WalkerGroundMoby;
 typedef struct WalkerGroundVars {
     u8 pad0[8];
-    f32 f8;
-    f32 fC;
-    f32 f10;
+    f32 unk_08;
+    f32 unk_0C;
+    f32 unk_10;
     u8 pad14[0x28 - 0x14];
-    f32 f28;
+    f32 unk_28;
     u8 pad2C[0x34 - 0x2C];
-    f32 f34;
-    s32 w38;
+    f32 unk_34;
+    s32 unk_38;
     u8 pad3C[0x50 - 0x3C];
-    u8 v50[8];
-    f32 f58;
+    u8 unk_50[8];
+    f32 unk_58;
     u8 pad5C[0x90 - 0x5C];
-    f32 f90;
-    s32 w94;
+    f32 unk_90;
+    s32 unk_94;
     u8 pad98[4];
-    s32 w9C;
+    s32 unk_9C;
     u8 padA0[8];
-    f32 fA8;
+    f32 unk_A8;
     u8 padAC[4];
-    f32 fB0;
-    f32 fB4;
+    f32 unk_B0;
+    f32 unk_B4;
     u8 padB8[8];
-    s16 hC0;
-    s16 hC2;
+    s16 unk_C0;
+    s16 unk_C2;
     u8 padC4[8];
-    f32 fCC;
-    f32 fD0;
-    f32 fD4;
-    s32 wD8;
+    f32 distance;
+    f32 unk_D0;
+    f32 anim_speed;
+    s32 unk_D8;
     u8 padDC[0xE6 - 0xDC];
-    u8 bE6;
-    u8 bE7;
-    u8 bE8;
-    u8 bE9;
-    u8 bEA;
+    u8 unk_E6;
+    u8 unk_E7;
+    u8 unk_E8;
+    u8 unk_E9;
+    u8 unk_EA;
 } WalkerGroundVars;
 
 extern void walker_probe_ground(void *, void *, f32);
 extern void walker_restore_position(void *, void *);
-extern f32 func_003887A0(void *);
-extern f32 func_00388A28(f32, f32);
+extern f32 vec_length_xy_us(void *);
+extern f32 fast_atan2_us(f32, f32);
 extern WalkerGroundZone *moby_reaction_vars(void *);
-extern f32 func_003887C8(void *, void *);
-extern f32 func_00388800(void *, void *);
+extern f32 vec_distance_us(void *, void *);
+extern f32 vec_distance_xy_us(void *, void *);
 extern s32 walker_inside_boundary(void *);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern s32 walker_below_zone_height(void *, void *);
 extern void damage_queue_add_unpushed(void *, void *, s32, void *, f32);
 
-void walker_check_ground_us(WalkerGroundMoby *obj, WalkerGroundVars *d, void *pos) {
+/* Ground and state checks after a walker has moved: undoes the step if it leads to too high a
+   rise, too deep a drop, too steep a slope or flagged ground, updates the grounded and airborne
+   counts and status flags, picks the turning animation and animation speed, and kills the moby if
+   it is in deep water or a death zone (probably). */
+void walker_check_ground_us(struct Moby *obj, WalkerGroundVars *d, void *pos) {
     s32 hit;
     f32 f;
     f32 g;
@@ -76,93 +76,93 @@ void walker_check_ground_us(WalkerGroundMoby *obj, WalkerGroundVars *d, void *po
 
     hit = 0;
     walker_probe_ground(obj, d, 0.0f);
-    if (obj->f18 < d->f90 - d->f8) {
+    if (obj->position.z < d->unk_90 - d->unk_08) {
         hit = 1;
-        d->w94 |= 2;
+        d->unk_94 |= 2;
     }
-    if (((*(u8 *)&d->w38 ^ 1) & 1) && d->hC2 < 5 && d->f90 + d->fC < obj->f18) {
+    if (((*(u8 *)&d->unk_38 ^ 1) & 1) && d->unk_C2 < 5 && d->unk_90 + d->unk_0C < obj->position.z) {
         hit = 1;
-        d->w94 |= 1;
+        d->unk_94 |= 1;
     }
-    if (d->hC0 != 0) {
-        f = func_00388A28(d->f58, func_003887A0(d->v50));
-        if (d->f10 < f) {
+    if (d->unk_C0 != 0) {
+        f = fast_atan2_us(d->unk_58, vec_length_xy_us(d->unk_50));
+        if (d->unk_10 < f) {
             hit = 1;
-            d->w94 |= 4;
+            d->unk_94 |= 4;
         }
     }
-    if (d->wD8 != -1 && d->hC0 != 0) {
+    if (d->unk_D8 != -1 && d->unk_C0 != 0) {
         r = moby_reaction_vars(obj);
-        if (r != 0 && r->b49 != 0 && r->h4A != 0 && ((r->h4A >> d->wD8) & 1)) {
+        if (r != 0 && r->unk_49 != 0 && r->unk_4A != 0 && ((r->unk_4A >> d->unk_D8) & 1)) {
             hit = 1;
-            d->w94 |= 0x200;
+            d->unk_94 |= 0x200;
         }
     }
     if (hit) {
         walker_restore_position(obj, d);
         walker_probe_ground(obj, d, 0.0f);
     }
-    if (obj->f18 <= d->f90) {
-        if (d->f90 <= obj->f18 - d->fA8) {
-            obj->f18 = d->f90;
+    if (obj->position.z <= d->unk_90) {
+        if (d->unk_90 <= obj->position.z - d->unk_A8) {
+            obj->position.z = d->unk_90;
         }
-        d->hC2 = 0;
-        d->hC0 = d->hC0 + 1;
+        d->unk_C2 = 0;
+        d->unk_C0 = d->unk_C0 + 1;
     } else {
-        d->hC0 = 0;
-        d->hC2 = d->hC2 + 1;
+        d->unk_C0 = 0;
+        d->unk_C2 = d->unk_C2 + 1;
     }
-    if (d->w38 & 0x400) {
-        d->fCC = func_003887C8(obj->v10, pos);
+    if (d->unk_38 & 0x400) {
+        d->distance = vec_distance_us((u8 *)&obj->position, pos);
     } else {
-        d->fCC = func_00388800(obj->v10, pos);
+        d->distance = vec_distance_xy_us((u8 *)&obj->position, pos);
     }
-    if (d->fCC <= d->f34) {
-        d->w94 |= 0x80;
+    if (d->distance <= d->unk_34) {
+        d->unk_94 |= 0x80;
     }
-    if (d->w9C & 1) {
+    if (d->unk_9C & 1) {
         if (walker_inside_boundary(obj) != 0) {
-            d->w9C &= ~1;
+            d->unk_9C &= ~1;
         } else {
-            d->w94 |= 0x100;
+            d->unk_94 |= 0x100;
         }
     }
-    if (d->w38 & 0x80) {
-        if (obj->b43 == d->bE8 || obj->b43 == d->bE9) {
-            f = d->fD0 == 0.0f ? d->f28 : d->fD0;
-            f = d->fB0 / f;
-            obj->f48 = f;
-            if (d->fD4 < f) {
-                obj->f48 = d->fD4;
+    if (d->unk_38 & 0x80) {
+        if (obj->cur_seq == d->unk_E8 || obj->cur_seq == d->unk_E9) {
+            f = d->unk_D0 == 0.0f ? d->unk_28 : d->unk_D0;
+            f = d->unk_B0 / f;
+            obj->anim_speed = f;
+            if (d->anim_speed < f) {
+                obj->anim_speed = d->anim_speed;
             } else {
-                g = 1.0f / d->fD4;
+                g = 1.0f / d->anim_speed;
                 if (f < g) {
-                    obj->f48 = g;
+                    obj->anim_speed = g;
                 }
             }
         }
     }
-    if (d->w38 & 0x40) {
-        if ((d->w9C & 2) && d->fB4 != 0.0f) {
-            if (obj->b43 == d->bE8 || obj->b43 == d->bE9) {
-                d->bEA = obj->b43;
-                if (0.0f < d->fB4) {
-                    func_003BE4F0(obj, d->bE6, 0, 10);
+    if (d->unk_38 & 0x40) {
+        if ((d->unk_9C & 2) && d->unk_B4 != 0.0f) {
+            if (obj->cur_seq == d->unk_E8 || obj->cur_seq == d->unk_E9) {
+                d->unk_EA = obj->cur_seq;
+                if (0.0f < d->unk_B4) {
+                    moby_anim_blend_us(obj, d->unk_E6, 0, 10);
                 } else {
-                    func_003BE4F0(obj, d->bE7, 0, 10);
+                    moby_anim_blend_us(obj, d->unk_E7, 0, 10);
                 }
             }
         } else {
-            if (obj->b43 == d->bE6 || obj->b43 == d->bE7) {
-                if (d->bEA != 0xFF) {
-                    func_003BE4F0(obj, d->bEA, 0, 10);
+            if (obj->cur_seq == d->unk_E6 || obj->cur_seq == d->unk_E7) {
+                if (d->unk_EA != 0xFF) {
+                    moby_anim_blend_us(obj, d->unk_EA, 0, 10);
                 }
             }
         }
     }
-    if (d->w38 & 0x200) {
+    if (d->unk_38 & 0x200) {
         if (walker_below_zone_height(obj, d) != 0) {
-            damage_queue_add_unpushed(obj, 0, 0x10000, obj->v10, 255.0f);
+            damage_queue_add_unpushed(obj, 0, 0x10000, (u8 *)&obj->position, 255.0f);
         }
     }
 }

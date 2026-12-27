@@ -44,8 +44,10 @@ extern s32 net_ring_free(void *);
 extern s32 net_ring_alloc_aligned(DmeBuffer *, u32, u32);
 
 /* localdecomp:start net_ring_create */
-/* net_ring_create: Allocate a ring and aligned storage using config, reset both shared cursors
- * and set out. Return zero or -1 on allocation failure. */
+/*
+ * Allocate a ring and aligned storage using config, reset both shared cursors and set out. Return
+ * zero or -1 on allocation failure.
+ */
 s32 net_ring_create(RingConfig *config, Ring **out) {
     Ring *ring;
     Semaphore sem;
@@ -92,8 +94,7 @@ typedef struct {
 } RingDescriptors;
 
 /* localdecomp:start net_ring_get_descriptor */
-/* net_ring_get_descriptor: Copy the local 16-byte ring descriptor from record to out for the
- * IOP exchange. Return zero. */
+/* Copy the local 16-byte ring descriptor from record to out for the IOP exchange. Return zero. */
 s32 net_ring_get_descriptor(RingDescriptors *record, Record16 *out) {
     *out = record->local;
     return 0;
@@ -101,7 +102,7 @@ s32 net_ring_get_descriptor(RingDescriptors *record, Record16 *out) {
 /* localdecomp:end net_ring_get_descriptor */
 
 /* localdecomp:start net_ring_set_descriptor */
-/* net_ring_set_descriptor: Store the IOP descriptor from src in record and return zero. */
+/* Store the IOP descriptor from src in record and return zero. */
 s32 net_ring_set_descriptor(RingDescriptors *record, Record16 *src) {
     record->remote = *src;
     return 0;

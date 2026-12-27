@@ -4,7 +4,12 @@ src/boot_elf/core/libc/assert_fail.c	00116F80	boot_elf/core/116F80
 src/boot_elf/core/libc/libc_atoi.c	00116FD0	boot_elf/core/116FD0
 src/boot_elf/core/libc/quorem.c	00117170	boot_elf/core/117170
 src/boot_elf/core/libc/get_reent.c	00118660	boot_elf/core/118660
+src/boot_elf/core/libc/libc_exit.c	00118670	boot_elf/core/118670
+src/boot_elf/core/libc/libc_fflush.c	00118720	boot_elf/core/118720
 src/boot_elf/core/libc/findfp_std.c	00118838	boot_elf/core/118838
+src/boot_elf/core/libc/libc_fprintf.c	00118950	boot_elf/core/118950
+src/boot_elf/core/libc/libc_free_r.c	001189B0	boot_elf/core/1189B0
+src/boot_elf/core/libc/libc_fstat_r.c	00118E18	boot_elf/core/118E18
 src/boot_elf/core/libc/sfvwrite.c	00118E78	boot_elf/core/118E78
 src/mp_core/libc/abort.c	00118E80	mp_core/core/118E80
 src/mp_core/libc/abort.c	00118E98	mp_core/core/118E98
@@ -49,6 +54,7 @@ src/mp_core/libc/ftell.c	0011BA80	mp_core/core/11BA80
 src/mp_core/libc/stdio_write_vectors.c	0011BB88	mp_core/core/11BB88
 src/mp_core/libc/stdio_write_vectors.c	0011BF68	mp_core/core/11BF68
 src/boot_elf/core/libc/find_substring.c	0011BD18	boot_elf/core/11BD18
+src/boot_elf/core/libc/libc_strtol_r.c	0011BDA0	boot_elf/core/11BDA0
 src/mp_core/libc/fwrite.c	0011C000	mp_core/core/11C000
 src/boot_elf/core/libc/libc_sprint.c	0011C008	boot_elf/core/11C008
 src/mp_core/libc/getenv.c	0011C088	mp_core/core/11C088
@@ -81,6 +87,7 @@ src/boot_elf/core/kernel/libc_glue_tty_reset.c	0011F2A0	boot_elf/core/11F2A0
 src/boot_elf/core/kernel/sync_d_cache.c	0011F5F0	boot_elf/core/11F5F0
 src/mp_core/libc/refill.c	0011F7E0	mp_core/core/11F7E0
 src/mp_core/libc/refill.c	0011F818	mp_core/core/11F818
+src/boot_elf/core/kernel/dcache_writeback_aligned_range.c	0011F848	boot_elf/core/11F848
 src/mp_core/libc/isinf.c	0011F9E0	mp_core/core/11F9E0
 src/boot_elf/core/kernel/top_thread.c	0011FA10	boot_elf/core/11FA10
 src/mp_core/libc/scalbn.c	0011FA68	mp_core/core/11FA68
@@ -151,14 +158,17 @@ src/boot_elf/core/kernel/sce_read.c	00123838	boot_elf/core/123838
 src/boot_elf/core/sif/sce_sif_alloc_sys_memory.c	00123B98	boot_elf/core/123B98
 src/boot_elf/core/kernel/sce_lf_reset.c	00123EA0	boot_elf/core/123EA0
 src/boot_elf/core/sif/sce_sif_load_module_buffer.c	00123ED8	boot_elf/core/123ED8
+src/boot_elf/core/sif/boot_iop_load_module_buffer_no_result.c	001240E0	boot_elf/core/1240E0
 src/boot_elf/core/sif/sif_iop_reset.c	00124138	boot_elf/core/124138
 src/boot_elf/core/sif/sif_is_iop_initialized.c	00124290	boot_elf/core/124290
+src/boot_elf/core/system/boot_copy_words.c	00124430	boot_elf/core/124430
 src/boot_elf/core/kernel/init_tlb_functions.c	00124488	boot_elf/core/124488
 src/boot_elf/core/kernel/init_tlb.c	00124550	boot_elf/core/124550
 src/boot_elf/core/kernel/init_tlb_32mb.c	001245A0	boot_elf/core/1245A0
 src/boot_elf/core/kernel/create_system_semaphores.c	00124988	boot_elf/core/124988
 src/boot_elf/core/kernel/init_system_call_table_address.c	00124A80	boot_elf/core/124A80
 src/boot_elf/core/kernel/init_system_libraries.c	00124B80	boot_elf/core/124B80
+src/boot_elf/core/kernel/exec_ps2_kcopy_words.c	00124C08	boot_elf/core/124C08
 src/boot_elf/core/kernel/patch_is_needed.c	00124C50	boot_elf/core/124C50
 src/boot_elf/core/kernel/init_exec_ps2.c	00124CB8	boot_elf/core/124CB8
 src/boot_elf/core/startup/exit_k_copy.c	00124D78	boot_elf/core/124D78
@@ -166,6 +176,7 @@ src/boot_elf/core/kernel/copy_exec_args_to_kernel.c	00124DB8	boot_elf/core/124DB
 src/mp_core/libc/vfscanf.c	00124EC8	mp_core/core/124EC8
 src/boot_elf/core/kernel/reset_tlb.c	00124ED0	boot_elf/core/124ED0
 src/boot_elf/core/kernel/load_exec_ps2.c	00124ED8	boot_elf/core/124ED8
+src/boot_elf/core/kernel/alarm_kcopy_words.c	00124F70	boot_elf/core/124F70
 src/boot_elf/core/kernel/init_alarm.c	00124FB8	boot_elf/core/124FB8
 src/boot_elf/core/kernel/set_timer2_count.c	00125100	boot_elf/core/125100
 src/boot_elf/core/kernel/init_timer_system.c	00125130	boot_elf/core/125130
@@ -369,6 +380,14 @@ src/boot_elf/core/mc/mc_unformat.c	0012E8D8	boot_elf/core/12E8D8
 src/boot_elf/core/kernel/debug_print_stub.c	0012E9B0	boot_elf/core/12E9B0
 src/boot_elf/core/kernel/mtap_port_open.c	0012EB40	boot_elf/core/12EB40
 src/boot_elf/core/sif/pad_sif_command_handler.c	0012EDD0	boot_elf/core/12EDD0
+src/boot_elf/core/sif/sce_pad_get_dma_data.c	0012F2A0	boot_elf/core/12F2A0
+src/boot_elf/core/sif/sce_pad_read.c	0012F3F8	boot_elf/core/12F3F8
+src/boot_elf/core/sif/sce_pad_get_state.c	0012F470	boot_elf/core/12F470
+src/boot_elf/core/sif/sce_pad_get_req_state.c	0012F5A8	boot_elf/core/12F5A8
+src/boot_elf/core/sif/sce_pad_info_act.c	0012F608	boot_elf/core/12F608
+src/boot_elf/core/sif/sce_pad_info_mode.c	0012F728	boot_elf/core/12F728
+src/boot_elf/core/sif/sce_pad_enter_press_mode.c	0012FC78	boot_elf/core/12FC78
+src/boot_elf/core/sif/sce_pad_get_module_version.c	0012FCE8	boot_elf/core/12FCE8
 src/boot_elf/core/kernel/vu0_subtract_vector.c	0012FE78	boot_elf/core/12FE78
 src/boot_elf/core/kernel/matrix_rotate_z.c	0012FFE0	boot_elf/core/12FFE0
 src/boot_elf/core/kernel/dual_prime_vector.c	00130210	boot_elf/core/130210
@@ -391,6 +410,9 @@ src/mp_core/libm/asinf_expf_logf.c	001348B8	mp_core/core/1348B8
 src/mp_core/libm/asinf_expf_logf.c	00135A58	mp_core/core/135A58
 src/mp_core/libm/asinf_expf_logf.c	00136028	mp_core/core/136028
 src/boot_elf/core/mpeg/mpeg_extension_and_user_data.c	001349F8	boot_elf/core/1349F8
+src/boot_elf/core/mpeg/mpeg_ipu_wait_if_busy.c	00134BC8	boot_elf/core/134BC8
+src/boot_elf/core/mpeg/mpeg_read_headers_until_picture.c	00134C08	boot_elf/core/134C08
+src/boot_elf/core/mpeg/mpeg_skip_start_code_boot.c	00134D60	boot_elf/core/134D60
 src/boot_elf/core/kernel/sequence_display_extension.c	00134D68	boot_elf/core/134D68
 src/boot_elf/core/mpeg/mpeg_assign_work_buffers.c	00134FD8	boot_elf/core/134FD8
 src/boot_elf/core/mpeg/sce_mpeg_create.c	001350A8	boot_elf/core/1350A8
@@ -402,6 +424,7 @@ src/boot_elf/core/mpeg/mpeg_decode_or_skip.c	00135E40	boot_elf/core/135E40
 src/boot_elf/core/mpeg/mpeg_dec_picture.c	00135F08	boot_elf/core/135F08
 src/boot_elf/core/kernel/arena_init.c	00135FD8	boot_elf/core/135FD8
 src/boot_elf/core/kernel/cpr8.c	001360D0	boot_elf/core/1360D0
+src/boot_elf/core/mpeg/mpeg_output_frame_picture.c	00136360	boot_elf/core/136360
 src/boot_elf/core/mpeg/mpeg_output_frame.c	00136620	boot_elf/core/136620
 src/mp_core/libm/sine_floor_f.c	00136890	mp_core/core/136890
 src/mp_core/libm/cosine_floor_f.c	00136AA8	mp_core/core/136AA8
@@ -484,6 +507,7 @@ src/mp_core/dma/reset.c	0013AEC0	mp_core/core/13AEC0
 src/mp_core/dma/reset.c	0013AF58	mp_core/core/13AF58
 src/boot_elf/core/kernel/scf_sub_day.c	0013ABC8	boot_elf/core/13ABC8
 src/boot_elf/core/kernel/sce_scf_get_local_time_from_rtc.c	0013AD58	boot_elf/core/13AD58
+src/boot_elf/core/system/program_terminate.c	0013ADA8	boot_elf/core/13ADA8
 src/mp_core/mc/mc.c	0013AF60	mp_core/core/13AF60
 src/mp_core/mc/mc.c	0013B188	mp_core/core/13B188
 src/mp_core/mc/mc.c	0013B1E0	mp_core/core/13B1E0
@@ -2334,7 +2358,9 @@ src/boot_elf/text/render/light_pieces_release.c	003D11B8	boot_elf/text/3D11B8
 src/boot_elf/text/system/append_fullscreen_setup_strips.c	003D13E8	boot_elf/text/3D13E8
 src/frontbin/render/build_shadow_sphere_outline.c	003D1708	frontbin/3D1708
 src/boot_elf/text/render/build_shadow_sphere_outline.c	003D1AC0	boot_elf/text/3D1AC0
+src/frontbin/vu0/vu0_rotation_rows_get.c	003D1DA8	frontbin/3D1DA8
 src/frontbin/collision/fast_intersect_vert.c	003D1DF0	frontbin/3D1DF0
+src/boot_elf/text/vu0/vu0_rotation_rows_get.c	003D2160	boot_elf/text/3D2160
 src/boot_elf/text/collision/fast_intersect_vert.c	003D21A8	boot_elf/text/3D21A8
 src/frontbin/math/lerp_clip_vertex.c	003D2C80	frontbin/3D2C80
 src/frontbin/effects/fx_quad_draw.c	003D2DA0	frontbin/3D2DA0

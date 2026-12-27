@@ -6,7 +6,7 @@ typedef struct {
     long length;
     u8 *content;
     u8 _pC[0xA];
-    u8 f16;
+    u8 unk_16;
     u8 extra_byte;
 } BerIntegerValueNode;
 
@@ -28,8 +28,8 @@ s32 ber_node_get_integer(BerIntegerValueNode *node, long *out) {
     if (err != 0) {
         return err;
     }
-    i = (node->f16 >> 2) & 1;
-    length = (s32)node->length;
+    i = (node->unk_16 >> 2) & 1;
+    length = node->length;
     if (length == 0) {
         *out = 0;
         return 0;

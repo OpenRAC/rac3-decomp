@@ -2,13 +2,6 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 
-typedef struct { f32 f0; s16 h4; } EnemyDamageRecord;
-
-typedef struct ArenaAnnouncerVars {
-    u8 pad[0xA4];
-    u16 flags;
-} ArenaAnnouncerVars;
-
 
 /* localdecomp:start func_L07_003BB2A8 */
 extern f32 fast_cos(f32 a);

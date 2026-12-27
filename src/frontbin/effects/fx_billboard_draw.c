@@ -3,24 +3,16 @@
 #include "names/variants/frontbin/effects/fx_billboard_draw.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void fx_billboard_draw(void *, s32, f32, f32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003C5458 */
-/* the copy of func_003C5810 */
+/* the copy of `fx_billboard_draw` */
 #include "vu0.h"
-typedef int Q_003C5458 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_003C5458;
-typedef struct { V_003C5458 corners[4]; s32 color[4]; f32 uv[8]; long regs[4]; } BillboardQuadPacket;
-extern V_003C5458 front_published_camera;
+typedef struct { vu0_v4 corners[4]; s32 color[4]; f32 uv[8]; long regs[4]; } BillboardQuadPacket;
+extern vu0_v4 front_published_camera;
 __asm__(".extern D_001D9180, 4");
-extern V_003C5458 fx_billboard_corners[] __attribute__((section(".sdata")));
+extern vu0_v4 fx_billboard_corners[] __attribute__((section(".sdata")));
 extern long fx_tex0(s32);
 extern void vec4_transform();
 extern void fx_quad_draw();
@@ -32,19 +24,19 @@ extern void vec_set_length(s32, s32, f32) __asm__("func_0038CF68");
    and pulled distance units towards the camera. */
 void fx_billboard_draw(void *position, s32 color, f32 scale, f32 distance) {
     BillboardQuadPacket packet;
-    V_003C5458 world_up, to_camera, right, up, pos, offset;
-    V_003C5458 *corner = fx_billboard_corners;
-    V_003C5458 *out_corner;
+    vu0_v4 world_up, to_camera, right, up, pos, offset;
+    vu0_v4 *corner = fx_billboard_corners;
+    vu0_v4 *out_corner;
     s32 i;
 
-    *(Q_003C5458 *)&world_up = 0;
+    *(vu0_q *)&world_up = 0;
     world_up.z = 1.0f;
     world_up.w = 1.0f;
     packet.regs[1] = fx_tex0(11);
     packet.regs[3] = 0x8000000048L;
     packet.regs[2] = 0xFF9000000260L;
     packet.regs[0] = 5;
-    *(Q_003C5458 *)&pos = *(Q_003C5458 *)position;
+    *(vu0_q *)&pos = *(vu0_q *)position;
     packet.uv[0] = 0;
     packet.uv[1] = 0;
     packet.uv[2] = 0;

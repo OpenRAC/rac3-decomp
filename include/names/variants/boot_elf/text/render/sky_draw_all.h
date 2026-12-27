@@ -2,20 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_SKY_DRAW_ALL_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_SKY_DRAW_ALL_H
 
-#undef gs_buffer_addresses_00389620
-#define gs_buffer_addresses_00389620 D_001A1ED0_00389620
-#undef hero_00383508
-#define hero_00383508 D_001A4BE0_00383508
-#undef hero_state
-#define hero_state D_001A71A4_00386108
-#undef screen_state_00387648
-#define screen_state_00387648 D_001CFEC0_00387648
-#undef screen_state_0038AFA0
-#define screen_state_0038AFA0 D_001CFEC0_0038AFA0
-#undef vram_alloc_ptr_00389620
-#define vram_alloc_ptr_00389620 D_001D4BB0_00389620
-#undef vram_alloc_base
-#define vram_alloc_base D_001D4BB4_00389620
 #undef screen_width_00386108
 #define screen_width_00386108 D_001D4BC0_00386108
 #undef screen_width_00387648
@@ -40,22 +26,12 @@
 #define screen_offset_x_00386108 D_001D4BD0_00386108
 #undef screen_offset_x_00387648
 #define screen_offset_x_00387648 D_001D4BD0_00387648
-#undef screen_offset_x_0038AD28
-#define screen_offset_x_0038AD28 D_001D4BD0_0038AD28
-#undef screen_offset_x_0038B310
-#define screen_offset_x_0038B310 D_001D4BD0_0038B310
 #undef screen_offset_x_0038B500
 #define screen_offset_x_0038B500 D_001D4BD0_0038B500
-#undef screen_offset_x_0038B8B0
-#define screen_offset_x_0038B8B0 D_001D4BD0_0038B8B0
 #undef screen_offset_x_0038BA50
 #define screen_offset_x_0038BA50 D_001D4BD0_0038BA50
 #undef screen_offset_x_0038BC30
 #define screen_offset_x_0038BC30 D_001D4BD0_0038BC30
-#undef screen_offset_x_0038BE10
-#define screen_offset_x_0038BE10 D_001D4BD0_0038BE10
-#undef screen_offset_x_0038C0B8
-#define screen_offset_x_0038C0B8 D_001D4BD0_0038C0B8
 #undef screen_offset_y_00385400
 #define screen_offset_y_00385400 D_001D4BD4_00385400
 #undef screen_offset_y_00385A98
@@ -64,191 +40,15 @@
 #define screen_offset_y_00386108 D_001D4BD4_00386108
 #undef screen_offset_y_00387648
 #define screen_offset_y_00387648 D_001D4BD4_00387648
-#undef screen_offset_y_0038AD28
-#define screen_offset_y_0038AD28 D_001D4BD4_0038AD28
-#undef screen_offset_y_0038B310
-#define screen_offset_y_0038B310 D_001D4BD4_0038B310
 #undef screen_offset_y_0038B500
 #define screen_offset_y_0038B500 D_001D4BD4_0038B500
-#undef screen_offset_y_0038B8B0
-#define screen_offset_y_0038B8B0 D_001D4BD4_0038B8B0
 #undef screen_offset_y_0038BA50
 #define screen_offset_y_0038BA50 D_001D4BD4_0038BA50
 #undef screen_offset_y_0038BC30
 #define screen_offset_y_0038BC30 D_001D4BD4_0038BC30
-#undef screen_offset_y_0038BE10
-#define screen_offset_y_0038BE10 D_001D4BD4_0038BE10
-#undef screen_offset_y_0038C0B8
-#define screen_offset_y_0038C0B8 D_001D4BD4_0038C0B8
-#undef gs_window_right_00387648
-#define gs_window_right_00387648 D_001D4BD8_00387648
-#undef gs_window_bottom_00387648
-#define gs_window_bottom_00387648 D_001D4BDC_00387648
-#undef movie_play_flags
-#define movie_play_flags D_001D4D40_0038A798
-#undef gs_scissor_regs_00388348
-#define gs_scissor_regs_00388348 D_001D5330_00388348
-#undef mirror_mode_active
-#define mirror_mode_active D_001D5477_003865D0
-#undef font_current_index
-#define font_current_index D_001D55E8_0038A798
-#undef banded_overlay_record_0038AFA0
-#define banded_overlay_record_0038AFA0 D_001D58B8_0038AFA0
-#undef rotated_sprite_gif_tag_0038B500
-#define rotated_sprite_gif_tag_0038B500 D_001D76C0_0038B500
-#undef level_cameras_00383508
-#define level_cameras_00383508 D_001D9A84_00383508
-#undef camera_collision_flags
-#define camera_collision_flags D_001D9A90_00384CB8
-#undef camera_collision_query_flags
-#define camera_collision_query_flags D_001D9A98_00384CB8
-#undef camera_collision_query_base_flags
-#define camera_collision_query_base_flags D_001D9AA0_00384CB8
-#undef frame_counter_total_0038A618
-#define frame_counter_total_0038A618 D_001D9BC8_0038A618
-#undef frame_counter_total_g
-#define frame_counter_total_g D_001D9BC8_g
-#undef screen_fade_black_00384EA8
-#define screen_fade_black_00384EA8 D_001D9BD0_00384EA8
-#undef screen_fade_white_00384F98
-#define screen_fade_white_00384F98 D_001D9BD8_00384F98
-#undef letterbox_active_0038AD28
-#define letterbox_active_0038AD28 D_001D9BDC_0038AD28
-#undef letterbox_height_0038AD28
-#define letterbox_height_0038AD28 D_001D9BE0_0038AD28
-#undef moby_draw_callback_count_00388ED8
-#define moby_draw_callback_count_00388ED8 D_001D9C08_00388ED8
-#undef moby_draw_callback_count_0038A140
-#define moby_draw_callback_count_0038A140 D_001D9C08_0038A140
-#undef moby_draw_callback_count_0038A190
-#define moby_draw_callback_count_0038A190 D_001D9C08_0038A190
-#undef moby_effect_callback_count_00388ED8
-#define moby_effect_callback_count_00388ED8 D_001D9C0C_00388ED8
-#undef moby_effect_callback_count_0038A2F8
-#define moby_effect_callback_count_0038A2F8 D_001D9C0C_0038A2F8
-#undef moby_effect_callback_count_0038A348
-#define moby_effect_callback_count_0038A348 D_001D9C0C_0038A348
-#undef draw_callback_early_count_00388ED8
-#define draw_callback_early_count_00388ED8 D_001D9C10_00388ED8
-#undef draw_callback_early_count_0038A208
-#define draw_callback_early_count_0038A208 D_001D9C10_0038A208
-#undef draw_callback_middle_count_00388ED8
-#define draw_callback_middle_count_00388ED8 D_001D9C14_00388ED8
-#undef draw_callback_middle_count_0038A280
-#define draw_callback_middle_count_0038A280 D_001D9C14_0038A280
-#undef draw_callbacks_late_count_00388ED8
-#define draw_callbacks_late_count_00388ED8 D_001D9C38_00388ED8
-#undef draw_callbacks_late_count_0038A3C0
-#define draw_callbacks_late_count_0038A3C0 D_001D9C38_0038A3C0
-#undef flat_decal_count_0038A438
-#define flat_decal_count_0038A438 D_001D9C40_0038A438
-#undef visibility_fallback_mode_00386B10
-#define visibility_fallback_mode_00386B10 D_001D9D50_00386B10
-#undef visibility_fallback_mode_00388ED8
-#define visibility_fallback_mode_00388ED8 D_001D9D50_00388ED8
-#undef hud_header
-#define hud_header D_001D9EA0_00389620
-#undef hud_image_pages
-#define hud_image_pages D_001D9EAC_00389620
-#undef hud_palette_pages
-#define hud_palette_pages D_001D9EB0_00389620
-#undef packet_write_ptr_00388348
-#define packet_write_ptr_00388348 D_001DA050_00388348
-#undef packet_write_ptr_00389620
-#define packet_write_ptr_00389620 D_001DA050_00389620
-#undef packet_write_ptr_00389750
-#define packet_write_ptr_00389750 D_001DA050_00389750
-#undef packet_write_ptr_00389978
-#define packet_write_ptr_00389978 D_001DA050_00389978
-#undef packet_write_ptr_0038A618
-#define packet_write_ptr_0038A618 D_001DA050_0038A618
-#undef packet_write_ptr_0038B200
-#define packet_write_ptr_0038B200 D_001DA050_0038B200
-#undef packet_write_ptr_g
-#define packet_write_ptr_g D_001DA050_g
-#undef view_matrices_00386488
-#define view_matrices_00386488 D_002222C0_00386488
-#undef view_matrices_003865D0
-#define view_matrices_003865D0 D_002222C0_003865D0
-#undef camera_views_00382BF0
-#define camera_views_00382BF0 D_00222480_00382BF0
-#undef camera_views_00382CB8
-#define camera_views_00382CB8 D_00222480_00382CB8
-#undef camera_views_003831F0
-#define camera_views_003831F0 D_00222480_003831F0
-#undef camera_views_00383508
-#define camera_views_00383508 D_00222480_00383508
-#undef camera_views_00383AA8
-#define camera_views_00383AA8 D_00222480_00383AA8
-#undef camera_views_00383C18
-#define camera_views_00383C18 D_00222480_00383C18
-#undef camera_views_00384598
-#define camera_views_00384598 D_00222480_00384598
-#undef camera_views_00384878
-#define camera_views_00384878 D_00222480_00384878
-#undef camera_views_00384B58
-#define camera_views_00384B58 D_00222480_00384B58
-#undef camera_views_00384CB8
-#define camera_views_00384CB8 D_00222480_00384CB8
-#undef camera_views_003850A8
-#define camera_views_003850A8 D_00222480_003850A8
-#undef camera_views_003868A0
-#define camera_views_003868A0 D_00222480_003868A0
-#undef camera_views_00388ED8
-#define camera_views_00388ED8 D_00222480_00388ED8
-#undef camera_blend_states_00383B80
-#define camera_blend_states_00383B80 D_00222720_00383B80
-#undef scene_frame_count
-#define scene_frame_count D_00225734_0038A798
-#undef render_view_state_00386488
-#define render_view_state_00386488 D_00225900_00386488
-#undef render_view_state_003865D0
-#define render_view_state_003865D0 D_00225900_003865D0
-#undef render_view_state_00387648
-#define render_view_state_00387648 D_00225900_00387648
-#undef render_view_state_00388348
-#define render_view_state_00388348 D_00225900_00388348
-#undef render_view_state_0038CB30
-#define render_view_state_0038CB30 D_00225900_0038CB30
-#undef texture_cache_entries_00389620
-#define texture_cache_entries_00389620 D_00226000_00389620
-#undef moby_draw_callbacks_0038A140
-#define moby_draw_callbacks_0038A140 D_00226800_0038A140
-#undef moby_effect_callbacks_0038A2F8
-#define moby_effect_callbacks_0038A2F8 D_00226A00_0038A2F8
-#undef screen_copy_256_packet
-#define screen_copy_256_packet D_141AD0
-#undef screen_copy_64_packet
-#define screen_copy_64_packet D_141DC0
-#undef fill_screen
-#define fill_screen func_0038B120_00388ED8
-#undef vec4_scale
-#define vec4_scale func_0038D230_003865D0
-#undef vec_rotate_by_matrix
-#define vec_rotate_by_matrix func_0038D3E0_00382760
-#undef mat4_scale_uniform
-#define mat4_scale_uniform func_0038D6B0_0038CB30
-#undef font_draw_string
-#define font_draw_string func_0038EBC8_0038A798
-#undef vif0_send_chain
-#define vif0_send_chain func_003A9348_00388ED8
-#undef packet_add_texflush_tex0_00389750
-#define packet_add_texflush_tex0_00389750 func_003A99D0_00389750
-#undef packet_add_irq_tag
-#define packet_add_irq_tag func_003AA028_00388ED8
-#undef widget3d_set_aspect_correction
-#define widget3d_set_aspect_correction func_003AA060_00388ED8
-#undef surface_height_at
-#define surface_height_at func_003C4280_00384B58
-#undef find_camera_environment_region
-#define find_camera_environment_region func_003CD1D8_003862D0
-#undef glow_draw_blur
-#define glow_draw_blur func_003D8978_00388ED8
-#undef depth_blur_draw
-#define depth_blur_draw func_003D9618_00388ED8
-#undef flush_cache_syscall
-#define flush_cache_syscall func_11F0A0
-#undef sce_gs_sync_v
-#define sce_gs_sync_v func_12C908
+#undef gs_window_right
+#define gs_window_right D_001D4BD8_00387648
+#undef gs_window_bottom
+#define gs_window_bottom D_001D4BDC_00387648
 
 #endif

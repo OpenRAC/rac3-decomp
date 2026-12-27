@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOBY_MOBY_SWAY_UPDATE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOBY_MOBY_SWAY_UPDATE_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef hero
 #define hero D_1A4BE0
 #undef angle_add

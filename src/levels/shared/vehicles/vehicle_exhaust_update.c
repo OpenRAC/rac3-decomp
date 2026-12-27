@@ -4,50 +4,18 @@
 #include "names/levels/level_18.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/vehicles/vehicle_exhaust_update.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/vehicles_types.h"
+#include "structs/pad.h"
 
-typedef int Quad_3543C8 __attribute__((mode(TI)));
-typedef struct VehicleMoby {
-    u8 pad0[0x10];
-    Quad_3543C8 pos;
-    u8 pad20[4];
-    u8 *def;
-    u8 pad28[0xC];
-    u16 flags;
-    u8 pad36[0x32];
-    u8 *vars;
-    u8 pad6C[0x2A];
-    u16 timer;
-    s32 w98;
-    u8 pad9C[0xC];
-    u8 alpha;
-    u8 padA9[0x13];
-    u8 state;
-    u8 padBD[0x33];
-    Quad_3543C8 pos2;
-} VehicleMoby;
-typedef struct VehiclePvars {
-    u8 pad0[0x30];
-    f32 hp;
-    s16 maxhp;
-    s16 hurt;
-    u8 pad38[0x48];
-    s32 w80;
-    u8 pad84[0x2FE];
-    u8 b382;
-    u8 pad383[0x7D];
-    Quad_3543C8 q400;
-    Quad_3543C8 q410;
-} VehiclePvars;
 
 /* declared by functions of L18_003514B8.c, which this file was cut from */
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L18_00352AF8 */
-typedef int u128_00352AF8 __attribute__((mode(TI)));
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) V_00352AF8;
 
 extern f32 angle_sub(f32, f32);
 extern void moby_point_position(void *, s32, void *);
@@ -58,7 +26,7 @@ extern void dir_from_angles(void *, f32, f32, f32);
 extern s32 particle_spawn_jet(void *, void *, void *, void *, s32);
 extern void vec_scale(void *, void *, f32);
 __asm__(".extern D_L18_001DD358, 8");
-extern V_00352AF8 vehicle_exhaust_jet_params[][3] __attribute__((section(".sdata")));
+extern VehicleExhaustUpdateView vehicle_exhaust_jet_params[][3] __attribute__((section(".sdata")));
 __asm__(".extern D_L18_001DD388, 4");
 extern f32 vehicle_exhaust_jitter;
 __asm__(".extern D_L18_001DD38C, 4");
@@ -72,23 +40,23 @@ extern f32 vehicle_exhaust_speed_scale_max;
 
 /* Spawns the exhaust jets from the vehicle's two engine joints (6 and 7), longer the faster it
    goes. */
-void vehicle_exhaust_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void vehicle_exhaust_update(struct Moby *moby) {
+    struct VehicleVars *pvars = moby->pvar;
     f32 yaw;
     f32 pitch;
     f32 speed_scale;
     s32 i;
     s32 color_set;
-    V_00352AF8 jet_velocity;
-    V_00352AF8 nozzle_pos;
-    V_00352AF8 jet_pos_a;
-    V_00352AF8 jet_pos_b;
-    V_00352AF8 jet_pos_c;
+    VehicleExhaustUpdateView jet_velocity;
+    VehicleExhaustUpdateView nozzle_pos;
+    VehicleExhaustUpdateView jet_pos_a;
+    VehicleExhaustUpdateView jet_pos_b;
+    VehicleExhaustUpdateView jet_pos_c;
 
-    yaw = angle_sub(*(f32 *)(moby + 0xF4), *(f32 *)(pvars + 0x2C4));
-    pitch = *(f32 *)(pvars + 0x2C8);
-    *(u128_00352AF8 *)&jet_velocity = 0;
-    speed_scale = vec_length(pvars + 0x290) / 0.48000002f;
+    yaw = angle_sub(moby->rotation.y, pvars->angles.y);
+    pitch = pvars->angles.z;
+    *(vu0_q *)&jet_velocity = 0;
+    speed_scale = vec_length(&pvars->unk_290) / 0.48000002f;
     if (speed_scale > 1.0f) {
         speed_scale = 1.0f;
     } else if (speed_scale < 0.5f) {
@@ -98,9 +66,9 @@ void vehicle_exhaust_update(u8 *moby) {
     for (i = 0; i < 2; i++) {
         moby_point_position(moby, i == 0 ? 6 : 7, &nozzle_pos);
         nozzle_pos.v[3] = 0.0f;
-        *(u128_00352AF8 *)&jet_pos_a = *(u128_00352AF8 *)&nozzle_pos;
-        *(u128_00352AF8 *)&jet_pos_b = *(u128_00352AF8 *)&nozzle_pos;
-        *(u128_00352AF8 *)&jet_pos_c = *(u128_00352AF8 *)&nozzle_pos;
+        jet_pos_a = nozzle_pos;
+        jet_pos_b = nozzle_pos;
+        jet_pos_c = nozzle_pos;
         vec_jitter(&jet_pos_a, vehicle_exhaust_jitter);
         vec_jitter(&jet_pos_b, vehicle_exhaust_jitter);
         vec_jitter(&jet_pos_c, vehicle_exhaust_jitter);
@@ -115,24 +83,12 @@ void vehicle_exhaust_update(u8 *moby) {
 /* localdecomp:end func_L18_00352AF8 */
 
 /* localdecomp:start func_L18_00352D30 */
-typedef struct {
-    u32 flag;
-    u8 pad[0x1C];
-} VehicleAnimInvertOption;
-typedef struct {
-    u8 p0[0x2260];
-    f32 x2260;
-    f32 x2264;
-    u8 p2268[0x25C4 - 0x2268];
-    s32 x25C4;
-} VehicleAnimHeroView;
-extern VehicleAnimHeroView hero;
+extern struct Hero hero;
 extern u8 *hero_pad;
 extern u8 camera_setting[];
-extern VehicleAnimInvertOption camera_invert_h_options[];
+extern VehicleCameraMoveView camera_invert_h_options[];
 extern f32 approach_float(f32 *, f32, f32);
-extern void vehicle_exhaust_update(u8 *);
-extern f32 angle_sub(f32, f32);
+extern void vehicle_exhaust_update(struct Moby *);
 extern f32 angle_add(f32, f32);
 extern void quat_from_axis_rotation(void *, s32, f32);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
@@ -140,9 +96,9 @@ extern void matrix_from_angles_xyz(void *, void *);
 
 /* Animates the vehicle's moving parts from the pad sticks while the hero rides it (and settles
    them otherwise), then emits the exhaust. */
-void vehicle_animate_parts(u8 *moby) {
-    u8 *pvars;
-    u8 *pad;
+void vehicle_animate_parts(struct Moby *moby) {
+    struct VehicleVars *pvars;
+    struct Pad *pad;
     f32 flap_a;
     f32 flap_b;
     f32 rudder;
@@ -153,15 +109,15 @@ void vehicle_animate_parts(u8 *moby) {
     f32 t;
     s32 pad_index;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     flap_a = 0.0f;
     flap_b = 0.0f;
     rudder = 0.0f;
     pad = hero_pad;
-    if (hero.x25C4 != 0x31) {
-        approach_float((f32 *)(pvars + 0x390), 0.05235988f, 0.0034906587f);
+    if (hero.state != 0x31) {
+        approach_float(&pvars->unk_390, 0.05235988f, 0.0034906587f);
     } else {
-        stick = hero.x2260;
+        stick = hero.stick_x;
         stick_abs = fabs_asm(stick);
         if (stick > 0.0f) {
             flap_b = stick_abs * -0.6f;
@@ -169,7 +125,7 @@ void vehicle_animate_parts(u8 *moby) {
             flap_a = stick_abs * -0.6f;
         }
         rudder = stick * 0.3f;
-        stick = hero.x2264;
+        stick = hero.stick_y;
         stick_abs = fabs_asm(stick);
         if (stick > 0.0f) {
             z = stick_abs * 0.5f;
@@ -182,13 +138,13 @@ void vehicle_animate_parts(u8 *moby) {
         }
         pad_index = camera_setting[0];
         invert_sign = 1.0f;
-        if (camera_invert_h_options[pad_index].flag != 0) {
+        if (*(u32 *)&camera_invert_h_options[pad_index].v != 0) {
             invert_sign = -1.0f;
         }
         if (pad_index == 0) {
             invert_sign = 1.0f;
         }
-        stick = *(f32 *)(pad + 0x100) * invert_sign;
+        stick = pad->analog[0] * invert_sign;
         stick_abs = fabs_asm(stick);
         if (stick > 0.0f) {
             flap_b += stick_abs * -0.6f;
@@ -216,39 +172,39 @@ void vehicle_animate_parts(u8 *moby) {
         if (rudder < -0.3f) {
             rudder = -0.3f;
         }
-        if (*(s32 *)(pvars + 0x3BC) == 0) {
+        if (pvars->unk_3BC == 0) {
             t = flap_b;
             flap_b = flap_a;
             flap_a = t;
         }
     }
     vehicle_exhaust_update(moby);
-    *(f32 *)(pvars + 0x388) = angle_sub(*(f32 *)(pvars + 0x388), *(f32 *)(pvars + 0x390));
-    *(f32 *)(pvars + 0x38C) = angle_add(*(f32 *)(pvars + 0x38C), *(f32 *)(pvars + 0x390));
-    quat_from_axis_rotation(pvars + 0xA0, 2, *(f32 *)(pvars + 0x388));
-    quat_from_axis_rotation(pvars + 0xE0, 2, *(f32 *)(pvars + 0x38C));
-    approach_float((f32 *)(pvars + 0x394), flap_b, 0.034906588f);
-    approach_float((f32 *)(pvars + 0x39C), flap_a, 0.034906588f);
-    quat_from_axis_rotation(pvars + 0x120, 1, *(f32 *)(pvars + 0x394));
-    quat_from_axis_rotation(pvars + 0x160, 1, *(f32 *)(pvars + 0x39C));
-    t = angle_add(*(f32 *)(pvars + 0x350), *(f32 *)(pvars + 0x2B4));
-    angle_spring(pvars + 0x2C4, -t, pvars + 0x3A4, 0.028800001f, 0.21600002f, 0.034906588f, 0);
-    angle_spring(pvars + 0x2C8, *(s32 *)(pvars + 0x3BC) != 0 ? -rudder : rudder, pvars + 0x3A8, 0.011520001f, 0.28800002f, 0.034906588f, 0);
-    matrix_from_angles_xyz(pvars + 0x1A0, pvars + 0x2C0);
-    *(u128_t *)(pvars + 0x1E0) = *(u128_t *)(pvars + 0x1A0);
+    pvars->unk_388 = angle_sub(pvars->unk_388, pvars->unk_390);
+    pvars->unk_38C = angle_add(pvars->unk_38C, pvars->unk_390);
+    quat_from_axis_rotation(pvars->unk_A0, 2, pvars->unk_388);
+    quat_from_axis_rotation(pvars->unk_E0, 2, pvars->unk_38C);
+    approach_float(&pvars->unk_394, flap_b, 0.034906588f);
+    approach_float(&pvars->unk_39C, flap_a, 0.034906588f);
+    quat_from_axis_rotation(pvars->unk_120, 1, pvars->unk_394);
+    quat_from_axis_rotation(pvars->unk_160, 1, pvars->unk_39C);
+    t = angle_add(pvars->unk_350, pvars->unk_2B0.y);
+    angle_spring(&pvars->angles.y, -t, &pvars->direction_3A4, 0.028800001f, 0.21600002f, 0.034906588f, 0);
+    angle_spring(&pvars->angles.z, pvars->unk_3BC != 0 ? -rudder : rudder, &pvars->direction_3A8, 0.011520001f, 0.28800002f, 0.034906588f, 0);
+    matrix_from_angles_xyz(&pvars->quat, &pvars->angles);
+    pvars->quat2 = pvars->quat;
 }
 /* localdecomp:end func_L18_00352D30 */
 
 /* localdecomp:start func_L18_00353110 */
 /* Restores the position saved after last frame's movement: only the height on flat levels, the
    whole position on round worlds. */
-void vehicle_restore_position(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void vehicle_restore_position(struct Moby *moby) {
+    struct VehicleRestorePositionVars *pvars = moby->pvar;
 
-    if (*(s32 *)(pvars + 0x3BC) != 0) {
-        *(f32 *)(moby + 0x18) = *(f32 *)(pvars + 0x368);
+    if (pvars->unk_3BC != 0) {
+        moby->position.z = pvars->position_z;
     } else {
-        *(u128_t *)(moby + 0x10) = *(u128_t *)(pvars + 0x420);
+        moby->position = pvars->unk_420;
     }
 }
 /* localdecomp:end func_L18_00353110 */

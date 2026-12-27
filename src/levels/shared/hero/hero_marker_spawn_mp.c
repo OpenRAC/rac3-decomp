@@ -3,6 +3,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_hero_records.h"
 
 /* localdecomp:start func_L39_0055D598 */
 extern s32 mp_last_local_player_index[];
@@ -15,48 +17,35 @@ __asm__(".extern D_L39_0024B3B8, 8");
 extern u8 *moby_spawn(s32, s32);
 extern void moby_update_bounds(void *);
 
-typedef struct HeroMarkerMoby {
-    u8 pad0[0x20];
-    u8 f20;
-    u8 pad21[0xF];
-    u8 f30;
-    u8 f31;
-    s16 f32;
-    u16 f34;
-    u8 pad36[0x32];
-    u8 **f68;
-    u8 pad6C[0xC];
-    s32 f78;
-} HeroMarkerMoby;
 
 /* Spawns a marker moby (class 0x1935) for a hero, colored by his team, and returns it; returns 0
    for a local hero when `mp_last_local_player_index` is 0, or when no moby is free. It also caches, once, a
    height 10 above the first moby of class 0x1C57. */
-HeroMarkerMoby *hero_marker_spawn_mp(u8 *hero) {
-    HeroMarkerMoby *marker;
-    if (mp_last_local_player_index[0] == 0 && hero[0x1A14] != 0) {
+struct Moby *hero_marker_spawn_mp(struct HeroMarkerSpawnHero *hero) {
+    struct Moby *marker;
+    if (mp_last_local_player_index[0] == 0 && hero->unk_1A14 != 0) {
         return 0;
     }
-    marker = (HeroMarkerMoby *)moby_spawn(0x1935, 0x80);
+    marker = (struct Moby *)moby_spawn(0x1935, 0x80);
     if (marker != 0) {
-        u8 **owner_slot = marker->f68;
+        u8 **owner_slot = marker->pvar;
         if (hero_marker_cached_height == 0.0f) {
-            u8 *moby;
-            for (moby = mp_moby_instances; moby < mp_moby_instances_last; moby += 0x100) {
-                if (*(s16 *)(moby + 0xAA) == 0x1C57) {
-                    hero_marker_cached_height = *(f32 *)(moby + 0x18) + 10.0f;
+            struct Moby *moby;
+            for (moby = mp_moby_instances; moby < mp_moby_instances_last; moby++) {
+                if (moby->oclass == 0x1C57) {
+                    hero_marker_cached_height = moby->position.z + 10.0f;
                     break;
                 }
             }
         }
-        marker->f30 = 0xFF;
-        marker->f31 = 1;
-        marker->f34 |= 0x110;
-        marker->f32 = 0;
-        marker->f20 = 0;
-        marker->f78 = ((s32 *)hero_marker_team_colors)[*(s32 *)(hero + 0x2548)];
+        marker->update_dist = 0xFF;
+        marker->in_view = 1;
+        marker->mode_flags |= 0x110;
+        marker->draw_dist = 0;
+        marker->state = 0;
+        marker->glow_color = ((s32 *)hero_marker_team_colors)[hero->unk_2548];
         *owner_slot = hero;
-        marker->f34 |= 0x41;
+        marker->mode_flags |= 0x41;
         moby_update_bounds(marker);
     }
     return marker;

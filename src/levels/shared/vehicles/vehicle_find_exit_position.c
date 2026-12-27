@@ -1,23 +1,47 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
 #include "names/variants/levels/shared/vehicles/vehicle_find_exit_position.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_00668660 */
 #include "vu0.h"
-typedef union { vu0_q q; f32 f[4]; } VehicleExitVec;
-typedef struct { u8 p0[0x10]; VehicleExitVec v10; u8 p20[0xF8 - 0x20]; f32 fF8; } VehicleExitMoby;
-typedef struct { u8 p0[0x1E0]; f32 f1E0; f32 f1E4; u8 p1E8[0xC]; f32 f1F4; u8 p1F8[0x2544 - 0x1F8]; s32 w2544; } VehicleExitRider;
+typedef union {
+    vu0_q q;
+    f32 f[4];
+} VehicleExitVec;
 typedef struct {
-    u8 p0[0x2D0]; VehicleExitMoby *moby; u8 p2D4[4]; VehicleExitRider *driver; VehicleExitRider *gunner;
-    u8 p2E0[0x1C]; s16 type; u8 p2FE[8]; s16 exit_counter; u8 p308[0xC]; f32 ride_height;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ VehicleExitVec unk_10;
+    /* 0x20 */ u8 unk_20[0xF8 - 0x20];
+    /* 0xF8 */ f32 angle;
+} VehicleExitMoby;
+typedef struct {
+    /* 0x0000 */ u8 unk_00[0x1E0];
+    /* 0x01E0 */ f32 unk_1E0;
+    /* 0x01E4 */ f32 unk_1E4;
+    /* 0x01E8 */ u8 unk_1E8[0xC];
+    /* 0x01F4 */ f32 unk_1F4;
+    /* 0x01F8 */ u8 unk_1F8[0x2544 - 0x1F8];
+    /* 0x2544 */ s32 unk_2544;
+} VehicleExitRider;
+typedef struct {
+    /* 0x000 */ u8 unk_00[0x2D0];
+    /* 0x2D0 */ VehicleExitMoby *moby;
+    /* 0x2D4 */ u8 unk_2D4[4];
+    /* 0x2D8 */ VehicleExitRider *driver;
+    /* 0x2DC */ VehicleExitRider *gunner;
+    /* 0x2E0 */ u8 unk_2E0[0x1C];
+    /* 0x2FC */ s16 type;
+    /* 0x2FE */ u8 unk_2FE[8];
+    /* 0x306 */ s16 exit_counter;
+    /* 0x308 */ u8 unk_308[0xC];
+    /* 0x314 */ f32 ride_height;
 } VehicleExitRecord;
-typedef struct { u8 p0[0xAA]; s16 hAA; } VehicleExitHitMoby;
-typedef struct { u8 p0[0x18]; VehicleExitHitMoby *p18; } VehicleExitCollResult;
 extern VehicleExitVec coll_hit_point_mp[];
-extern VehicleExitCollResult coll_result;
+extern struct CollResult coll_result;
 __asm__(".extern D_001DAAF8_sda, 4");
 __asm__(".extern D_001DAAFC_sda, 4");
 extern f32 D_001DAAF8_sda;
@@ -55,11 +79,11 @@ void vehicle_find_exit_position(VehicleExitRecord *vehicle, VehicleExitVec *out_
     f32 f;
     vu0_q q1, q2;
 
-    radius = driver ? vehicle->driver->f1F4 : vehicle->gunner->f1F4;
-    top = driver ? vehicle->driver->f1E0 : vehicle->gunner->f1E0;
-    bot = driver ? vehicle->driver->f1E4 : vehicle->gunner->f1E4;
+    radius = driver ? vehicle->driver->unk_1F4 : vehicle->gunner->unk_1F4;
+    top = driver ? vehicle->driver->unk_1E0 : vehicle->gunner->unk_1E0;
+    bot = driver ? vehicle->driver->unk_1E4 : vehicle->gunner->unk_1E4;
     height = top - bot;
-    step = (f32)(driver ? vehicle->driver->w2544 : vehicle->gunner->w2544) * -2.0f * 0.017453292f;
+    step = (f32)(driver ? vehicle->driver->unk_2544 : vehicle->gunner->unk_2544) * -2.0f * 0.017453292f;
     searching = 1;
     i = 0;
     angle = -1.5707964f;
@@ -76,13 +100,13 @@ void vehicle_find_exit_position(VehicleExitRecord *vehicle, VehicleExitVec *out_
         angle = angle_add(angle, 0.36651915f);
     }
     angle = angle_add(angle, step);
-    start_pos.q = vehicle->moby->v10.q;
+    start_pos.q = vehicle->moby->unk_10.q;
     start_pos.f[2] += 1.5f;
     best_pos.q = start_pos.q;
     do {
         c.q = start_pos.q;
         hit = 0;
-        f = angle_add(angle, vehicle->moby->fF8);
+        f = angle_add(angle, vehicle->moby->angle);
         d.f[0] = fast_cos(f) * distance;
         d.f[1] = fast_sin(f) * distance;
         d.f[2] = 0.0f;
@@ -116,9 +140,9 @@ void vehicle_find_exit_position(VehicleExitRecord *vehicle, VehicleExitVec *out_
                     } else {
                         if (height < 0.05f) height = 0.05f;
                         if (hero_probe_capsule(&c, radius, height, 4, 0)) {
-                            VehicleExitHitMoby *m = coll_result.p18;
+                            struct Moby *m = coll_result.moby;
                             VehicleExitVec *n;
-                            if (m == 0 || m->hAA == 0x1981) hit = 1;
+                            if (m == 0 || m->oclass == 0x1981) hit = 1;
                             n = &coll_hit_point_mp[1];
                             best_pos.q = n->q;
                             if (vehicle->type != 1) {
@@ -137,12 +161,12 @@ void vehicle_find_exit_position(VehicleExitRecord *vehicle, VehicleExitVec *out_
                         }
                         if (vehicle->type == 1) {
                             VehicleExitMoby *p = vehicle->moby;
-                            if (p->v10.f[2] < out_pos->f[2]) {
-                                out_pos->f[2] = vehicle->moby->v10.f[2] - vehicle->ride_height - 0.5f;
+                            if (p->unk_10.f[2] < out_pos->f[2]) {
+                                out_pos->f[2] = vehicle->moby->unk_10.f[2] - vehicle->ride_height - 0.5f;
                             }
-                            if (coll_line(&vehicle->moby->v10, out_pos, 4, vehicle->moby, 0)) {
+                            if (coll_line(&vehicle->moby->unk_10, out_pos, 4, vehicle->moby, 0)) {
                                 __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(vu0_v4 *)&coll_hit_point_mp[0]));
-                                __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)&vehicle->moby->v10));
+                                __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)&vehicle->moby->unk_10));
                                 __asm__("vsub.xyz %0, %1, %2" : "=j"(q1) : "j"(q1), "j"(q2));
                                 __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&d) : "j"(q1));
                                 vec_set_length(&d, &d, 0.05f);

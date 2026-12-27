@@ -11,8 +11,7 @@ extern u8 rsa_octet_verify_callback_entry[];
 extern u8 rsa_sign_callback_entry[];
 extern u8 rsa_verify_callback_entry[];
 
-/* rsa_register_sign_methods: Register RSA signing and verification callbacks for digest and
- * octet string forms. Return 1. */
+/* Register RSA signing and verification callbacks for digest and octet string forms. Return 1. */
 s32 rsa_register_sign_methods(void) {
     rsa_set_sign_callback(rsa_sign_callback_entry);
     rsa_set_verify_callback(rsa_verify_callback_entry);

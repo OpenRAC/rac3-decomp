@@ -2,20 +2,11 @@
 #include "names/levels/level_22.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/22_mylon/weapons/mylon_unlock_list_refresh.h"
+#include "structs/weapons_types.h"
 
-typedef struct UnlockListEntry {
-    int id;
-    int a4;
-    int a8;
-    unsigned bit_or_list;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 
 /* localdecomp:start func_L22_004A32D0 */
-/* PAL port of the NTSC-U match src/us/levels/func_L22_0049F8E8.c */
-
-extern UnlockListEntry mylon_unlock_list[];
+extern MylonUnlockListRefreshUnlockListEntry mylon_unlock_list[];
 __asm__(".extern D_L22_002EDDC8, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_142BA0, 16");

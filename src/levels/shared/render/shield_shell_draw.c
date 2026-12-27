@@ -5,18 +5,21 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d673c.h"
-#include "names/levels/single/d_l01_001d6740.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/levels/single/d_l01_001eaa18.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/render/shield_shell_draw.h"
+#include "pvars/shared_effects.h"
+#include "pvars/shared_render.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
+#include "structs/shared_render_records.h"
+#include "structs/sound.h"
+#include "structs/weapon.h"
+#include "structs/render_types.h"
 
-typedef struct {
-    u8 a;
-    u8 b;
-    u8 pad[238];
-} WeaponLevelRow;
 
 /* Declared earlier in L01_00340670.c, used by the functions below. */
 __asm__(".extern D_L01_001DD260, 4");
@@ -31,11 +34,13 @@ extern void vec_set_length(void *out, void *in, f32 s);
 extern void packet_set_gs_register(s32, unsigned long);
 extern void moby_point_position(s32 a, s32 b, void *c);
 extern void fx_quad_draw(void *, void *, s32);
-extern void shield_trails_draw(u8 *self);
+extern void shield_trails_draw(struct Moby *self);
 extern s32 shield_holds(f32 t);
 
 /* localdecomp:start func_L01_00342938 */
-typedef struct { f32 x,y,z; } ShieldShellVertex;
+typedef struct {
+    /* 0x00 */ f32 x,y,z;
+} ShieldShellVertex;
 typedef struct {
     vu0_v4 vertices[4];
     u32 colors[4];
@@ -53,7 +58,7 @@ extern vu0_v4 shield_shell_dome_points[];
 extern u8 shield_shell_dome_uvs[];
 extern vu0_v4 shield_rim_points[];
 extern s16 shield_rim_quad_indices[][4];
-extern u8 hero[];
+extern struct Hero hero;
 __asm__(".extern D_L01_001DD244, 4");
 __asm__(".extern D_L01_001DD248, 4");
 __asm__(".extern D_L01_001DD24C, 4");
@@ -62,7 +67,7 @@ __asm__(".extern D_L01_001DD254, 4");
 /* Draws the Shield Charger's shell: a 290-vertex dome turned toward the camera around the
    shield's center and tinted with the shield's color, then 32 additive quads that fade out from
    its rim. */
-void shield_shell_draw(u8 *moby) {
+void shield_shell_draw(struct Moby *moby) {
     extern long fx_tex0(s32);
     extern void packet_set_gs_register(s32, unsigned long);
     extern void vec_set_length(void *,void *,f32);
@@ -78,7 +83,7 @@ void shield_shell_draw(u8 *moby) {
     vu0_v4 hero_down;
     vu0_v4 vertex;
     u32 colors[290];
-    u8 *pvars=*(u8 **)(moby+0x68);
+    struct ShieldVars *pvars=moby->pvar;
     
     
     vu0_v4 *src;
@@ -90,18 +95,18 @@ void shield_shell_draw(u8 *moby) {
     quad.tag[3]=0x0000008000000044UL;
     quad.tag[0]=0;
     packet_set_gs_register(0x47,0x53001);
-    *(vu0_q *)&basis[3]=*(vu0_q *)(pvars+0x30);
+    basis[3]=pvars->center;
     basis[3].w=1.0f;
     vec_sub_ab(&to_camera,&camera_position,&basis[3]);
     vec_set_length(&basis[0],&to_camera,1.0f);
-    vec_scale(&hero_down,hero+0x2e0,-1.0f);
+    vec_scale(&hero_down,((u8 *)&hero)+0x2e0,-1.0f);
     vec3_cross(&basis[1],&basis[0],&hero_down);
     vec_set_length(&basis[1],&basis[1],1.0f);
     vec3_cross(&basis[2],&basis[1],&basis[0]);
     vec_scale(&basis[0],&basis[0],shield_shell_scale);
     vec_scale(&basis[1],&basis[1],shield_shell_scale);
     vec_scale(&basis[2],&basis[2],shield_shell_scale);
-    quad.colors[0]=quad.colors[1]=quad.colors[2]=quad.colors[3]=shield_shell_alpha_bits|*(u32 *)(pvars+8);
+    quad.colors[0]=quad.colors[1]=quad.colors[2]=quad.colors[3]=shield_shell_alpha_bits|pvars->color;
     packet_set_gs_register(6,fx_tex0(shield_shell_texture));
     packet_set_gs_register(0x42,0x8000000044UL);
     packet_set_gs_register(8,0);
@@ -122,7 +127,7 @@ void shield_shell_draw(u8 *moby) {
     quad.tag[3]=0x8000000048UL;
     inner_scale=shield_rim_inner_scale;
     outer_scale=inner_scale*shield_rim_outer_ratio;
-    quad.colors[0]=quad.colors[1]=*(u32 *)(pvars+8)|0x40000000;
+    quad.colors[0]=quad.colors[1]=pvars->color|0x40000000;
     quad.colors[2]=quad.colors[3]=0;
     i=0;
     do {
@@ -142,10 +147,21 @@ void shield_shell_draw(u8 *moby) {
 
 /* localdecomp:start func_L01_00342D18 */
 #include "vu0.h"
-typedef struct { u8 b0, b1, b2, b3; u32 color; u32 pad8; f32 size; } ShieldTrailSparkle;
-typedef struct { u8 pad[0xF8]; u8 *data; } ParticleTextureTableView;
+typedef struct {
+    /* 0x00 */ u8 unk_00;
+    /* 0x01 */ u8 unk_01;
+    /* 0x02 */ u8 unk_02;
+    /* 0x03 */ u8 unk_03;
+    /* 0x04 */ u32 color;
+    /* 0x08 */ u32 pad8;
+    /* 0x0C */ f32 size;
+} ShieldTrailSparkle;
+typedef struct {
+    /* 0x00 */ u8 pad[0xF8];
+    /* 0xF8 */ u8 *data;
+} ParticleTextureTableView;
 extern u8 shield_charger_weapon_row[];
-extern WeaponLevelRow weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern s32 shield_trail_point_counts[] __attribute__((section(".sdata")));
 extern vu0_v4 shield_trail_offsets[][20];
 extern vu0_v4 shield_trail_axes[] __attribute__((section(".sdata")));
@@ -156,7 +172,6 @@ __asm__(".extern D_L01_001DD268, 4");
 __asm__(".extern D_L01_001DD26C, 4");
 __asm__(".extern D_L01_001DD270, 4");
 __asm__(".extern D_L01_001DD274, 4");
-extern f32 shield_trail_radius;
 extern u32 shield_trail_head_sparkle_alpha_bits;
 extern u32 shield_trail_core_color;
 extern u32 shield_trail_glow_color;
@@ -166,7 +181,7 @@ extern f32 shield_trail_glow_extension;
    shield's center, turns its newest one about its own axis, jitters it and holds it near the
    shield's radius, then draws the strip with two sparkles at its head. Higher weapon levels use
    other textures and, from V5, a faster turn. */
-void shield_trails_draw(u8 *moby) {
+void shield_trails_draw(struct Moby *moby) {
     extern void quaternion_from_axis_angle(f32, void *, void *);
     extern void quat_rotate_vec(void *, void *, void *);
     extern void vec_jitter(void *, f32);
@@ -177,15 +192,15 @@ void shield_trails_draw(u8 *moby) {
     vu0_v4 points[20];
     vu0_v4 center;
     vu0_v4 rotation;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct ShieldVars *pvars = moby->pvar;
     s32 texture = 44;
     f32 turn_degrees = 6.0f;
-    s32 level = (shield_charger_weapon_row[0] + weapon_table_l01)->b;
+    s32 level = (shield_charger_weapon_row[0] + weapon_table_l01)->level;
     s32 i, j, newest, next;
     f32 radius;
     vu0_v4 *head;
     ShieldTrailSparkle *particle;
-    *(vu0_q *)&center = *(vu0_q *)(pvars + 0x30);
+    center = pvars->center;
     if (level >= 4) turn_degrees = 10.0f;
     if (level == 2 || level == 3) texture = 15;
     else if (level >= 4) texture = 48;
@@ -194,7 +209,7 @@ void shield_trails_draw(u8 *moby) {
         if (shield_trail_point_counts[i] >= 20) shield_trail_point_counts[i] = 20;
         newest = shield_trail_point_counts[i] - 1;
         for (j = newest; j > 0; j--) {
-            *(vu0_q *)&shield_trail_offsets[i][j] = *(vu0_q *)&shield_trail_offsets[i][j - 1];
+            shield_trail_offsets[i][j] = shield_trail_offsets[i][j - 1];
             vec_add_ab(&points[newest - j], &center, &shield_trail_offsets[i][j]);
             points[newest - j].w = 0.05f;
         }
@@ -210,15 +225,15 @@ void shield_trails_draw(u8 *moby) {
         vec_add_ab(&points[newest], &center, &shield_trail_offsets[i][0]);
         points[newest].w = 0.05f;
         {
-        s32 tail = *(s32 *)((i << 2) + (s32)shield_trail_point_counts) - 1;
+        s32 tail = ((s32 *)shield_trail_point_counts)[i] - 1;
         head = points + tail;
         }
         particle = particle_spawn_follow_sparkle(head, 2, 0, 1);
         {
         if (particle) {
-            particle->color = shield_trail_head_sparkle_alpha_bits | *(u32 *)(pvars + 8);
+            particle->color = shield_trail_head_sparkle_alpha_bits | pvars->color;
             particle->size = shield_trail_head_sparkle_size * 210000.0f;
-            particle->b2 = particle_type_textures.data[1];
+            particle->unk_02 = particle_type_textures.data[1];
         }
         }
         particle = particle_spawn_follow_sparkle(head, 2, 0, 1);
@@ -228,21 +243,19 @@ void shield_trails_draw(u8 *moby) {
             particle->size = shield_trail_head_sparkle_size * 0.15f * 210000.0f;
         }
         }
-        shield_trail_strip(points, 20, texture, texture, shield_trail_core_color, shield_trail_core_color & 0xFFFFFF, shield_trail_glow_color | *(u32 *)(pvars + 8), shield_trail_glow_color, 0, *(s32 *)((i << 2) + (s32)shield_trail_point_counts) - 1, *(s32 *)((i << 2) + (s32)shield_trail_point_counts), 0.02f, 0.07f, shield_trail_glow_extension);
+        shield_trail_strip(points, 20, texture, texture, shield_trail_core_color, shield_trail_core_color & 0xFFFFFF, shield_trail_glow_color | pvars->color, shield_trail_glow_color, 0, ((s32 *)shield_trail_point_counts)[i] - 1, ((s32 *)shield_trail_point_counts)[i], 0.02f, 0.07f, shield_trail_glow_extension);
     }
 }
 /* localdecomp:end func_L01_00342D18 */
 
 
 /* localdecomp:start func_L01_00343650 */
-extern s32 shield_moby;
 
 /* Forgets the current shield moby, so that the Shield Charger can raise a new one. */
 void shield_moby_forget(void) { shield_moby = 0; }
 /* localdecomp:end func_L01_00343650 */
 
 /* localdecomp:start func_L01_00343658 */
-typedef int s128_00343658 __attribute__((mode(TI)));
 
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
@@ -255,11 +268,13 @@ extern f32 rand_range_signed(f32, f32);
 extern u8 *particle_spawn_sparkle(f32 *pos, s32 life, f32 size_end, f32 size, s32 colour, s32 roll,
                              s32 spin, f32 *velocity, f32 z, s32 n);
 
-/* shield_zap_sparkles: the Shield Charger's zap at the point on the shell toward the enemy:
-   eight pairs of 0x35 sparkles, each pair from one f = rand(1, 6): half f shrinking to 0.1 f
-   in the shield's colour, and 0.4 f to 0.04 f in grey 0x7F, spinning opposite ways; both
-   jittered +-0.1, 0.5-6 u/s any way, life 17 (20 at 60 Hz), render byte +9 0x74. */
-void shield_zap_sparkles(s128_00343658 *at, s32 colour)
+/*
+ * The Shield Charger's zap at the point on the shell toward the enemy: eight pairs of 0x35
+ * sparkles, each pair from one f = rand(1, 6): half f shrinking to 0.1 f in the shield's colour,
+ * and 0.4 f to 0.04 f in grey 0x7F, spinning opposite ways; both jittered +-0.1, 0.5-6 u/s any
+ * way, life 17 (20 at 60 Hz), render byte +9 0x74.
+ */
+void shield_zap_sparkles(vu0_q *at, s32 colour)
 {
     f32 velocity[4];
     f32 pos[4];
@@ -280,7 +295,7 @@ void shield_zap_sparkles(s128_00343658 *at, s32 colour)
         speed = rand_range(0.5f, 6.0f) * 0.020000001f;
         a = rand_angle();
         dir_from_angles(velocity, speed, a, rand_angle());
-        *(s128_00343658 *)pos = *at;
+        *(vu0_q *)pos = *at;
         pos[0] += rand_range_signed(0.0f, 0.1f);
         pos[1] += rand_range_signed(0.0f, 0.1f);
         pos[2] += rand_range_signed(0.0f, 0.1f);
@@ -297,22 +312,22 @@ void shield_zap_sparkles(s128_00343658 *at, s32 colour)
 /* localdecomp:end func_L01_00343658 */
 
 /* localdecomp:start func_L01_00343850 */
-extern u8 hero[];
 
-/* shield_holds: whether the shield stays up: it has points left, and the hero's moby is of
-   class 0, he isn't in critter mode, in the vehicle state or of state type 0x14, and has
-   health. */
+/*
+ * Whether the shield stays up: it has points left, and the hero's moby is of class 0, he isn't in
+ * critter mode, in the vehicle state or of state type 0x14, and has health.
+ */
 s32 shield_holds(f32 points)
 {
-    u8 *ratchet;
+    struct ShieldHoldsRatchet *ratchet;
 
     if (points <= 0.0f
-        /* his moby's class (hero + 0x25C0, moby + 0xAA) */
-        || (ratchet = hero, *(s16 *)(*(u8 **)(ratchet + 0x25C0) + 0xAA) != 0)
-        || ratchet[0x25E4] != 0                     /* critter mode */
-        || *(s32 *)(ratchet + 0x25C4) == 0x31       /* state 49: the vehicle */
-        || *(s32 *)(ratchet + 0x25CC) == 0x14       /* state type 0x14 */
-        || *(s32 *)(ratchet + 0x2850) <= 0) {       /* no health */
+        /* his moby's class (&hero.body_moby, moby + 0xAA) */
+        || (ratchet = (&hero), ((struct Moby *)ratchet->body_moby)->oclass != 0)
+        || ratchet->body_kind != 0                     /* critter mode */
+        || ratchet->state == 0x31       /* state 49: the vehicle */
+        || ratchet->state_type == 0x14       /* state type 0x14 */
+        || ratchet->health <= 0) {       /* no health */
         return 0;
     }
     return 1;
@@ -324,21 +339,21 @@ extern u8 sound_slots_base[];
 extern void sound_stop(s32);
 /* Stops the sound whose slot is at pvars+0x0C, if that slot is still in use by this moby, and
    marks the pvars as having none. */
-void shield_sound_stop(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 104);
-    s32 sound_slot = *(s32 *)(pvars + 12);
+void shield_sound_stop(struct Moby *moby) {
+    struct ShieldSoundStopVars *pvars = moby->pvar;
+    s32 sound_slot = pvars->sound_slot;
     if (sound_slot != -1) {
-        u8 *sound = sound_slots_base + (sound_slot << 7);
-        if (*(u8 **)(sound + 220) == moby && sound[208] != 0) {
+        struct SoundSlot *sound = sound_slots_base + (sound_slot << 7);
+        if (sound->owner == moby && sound->state != 0) {
             sound_stop(sound_slot);
         }
     }
-    *(s32 *)(pvars + 12) = -1;
+    pvars->sound_slot = -1;
 }
 /* localdecomp:end func_L01_003438C0 */
 
 /* localdecomp:start func_L01_00343928 */
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 megaturret_list_count[];
 extern void lob_velocity(void *out, void *in, s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
 extern s32 throw_landing_find(f32 h, void *a, void *b, void *c, void *d, void *e, s32 f, s32 g);
@@ -349,69 +364,75 @@ extern s32 ammo_get(s32);
 extern void hero_fire_anim(s32);
 extern void hero_fire_stop(void);
 extern void megaturret_turret_spawn(void *, void *, void *);
-extern void megaturret_marker_draw(u8 *);
-extern void draw_callback_add_00343928(void (*)(u8 *), u8 *);
+extern void megaturret_marker_draw(struct Moby *);
+extern void draw_callback_add_00343928(void (*)(u8 *), struct Moby *);
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x1210];
+    /* 0x1210 */ s32 unk_1210;
+} ShieldShellDrawHeroNow;
+
 
 /* Updates the Megaturret Glove: each step solves the lob from the hand and finds where it would
    land, throws a turret when fire is pressed (playing the empty sound with no ammo, and only
    while fewer than six are out), and registers the landing marker's draw. */
-void megaturret_update(u8 *moby) {
+void megaturret_update(struct Moby *moby) {
     f32 origin[4];
     f32 velocity[4];
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct Megaturret2Vars *pvars = moby->pvar;
     s32 ready;
-    u8 *ratchet;
-    u8 *hero_state_ptr;
+    struct MegaturretRatchet *ratchet;
+    struct Hero *hero_state_ptr;
 
     moby_point_position((s32)moby, 0, origin);
     lob_velocity(velocity,origin, 0, 0, 1.5f, 11.0f, 0.3f, 0.0044f);
     ready = 1;
-    *(s32 *)(pvars + 0x24) = throw_landing_find(0.0044f, origin, velocity, pvars, pvars + 0x10, moby, 0, 0);
+    pvars->unk_24 = throw_landing_find(0.0044f, origin, velocity, pvars, pvars->unk_10, moby, 0, 0);
 
-    ratchet = hero;
-    if (*(s32 *)(ratchet +0x25C4) == 29) {
-        if (!timer_tick(ratchet +0x28BC))
+    ratchet = (struct MegaturretRatchet *)(&hero);
+    if (ratchet->state == 29) {
+        if (!timer_tick((u8 *)ratchet +0x28BC))
             ready = 0;
     } else {
-        *(s32 *)(ratchet +0x28BC) = 33;
+        ratchet->aim_fire_delay = 33;
     }
 
     /* States: 0 set up, 1 waiting for fire, 2 throw animation, 3 short pause before the next
        throw. */
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x20] = 1;
-        *(s32 *)(pvars + 0x24) = 0;
+        moby->state = 1;
+        pvars->unk_24 = 0;
         /* Fall through. */
     case 1:
-        hero_state_ptr = hero;
-        if ((*(s32 *)(hero_pad + 0x1A4) & *(s32 *)(hero_state_ptr + 0x1210)) && !hero_state_ptr[0x25ED] && ready && megaturret_list_count[0] < 6) {
+        hero_state_ptr = (&hero);
+        if ((hero_pad->pressed & hero_state_ptr->item_slots[0].fire_button) && !hero_state_ptr->no_firing && ready && megaturret_list_count[0] < 6) {
             if (ammo_use(-1, 1)) {
                 hero_fire_anim(-1);
-                moby[0x20] = 2;
-                *(s32 *)(pvars + 0x20) = 17;
+                moby->state = 2;
+                pvars->timer = 17;
             } else {
                 moby_play_sound(2, 0, moby);
             }
         } else if (!(ammo_get(-1) && megaturret_list_count[0] < 7)) {
-            u8 *hero_now = hero;
-            if (*(s32 *)(hero_pad + 0x1A4) & *(s32 *)(hero_now + 0x1210)) {
+            ShieldShellDrawHeroNow *hero_now = (&hero);
+            if (hero_pad->pressed & hero_now->unk_1210) {
                 moby_play_sound(2, 0, moby);
             }
         }
         break;
     case 2:
-        if (timer_tick(pvars + 0x20)) {
+        if (timer_tick(&pvars->timer)) {
             moby_play_sound(0, 0, moby);
             megaturret_turret_spawn(moby, origin, velocity);
             hero_fire_stop();
-            moby[0x20] = 3;
-            *(s32 *)(pvars + 0x20) = 8;
+            moby->state = 3;
+            pvars->timer = 8;
         }
         break;
     case 3:
-        if (timer_tick(pvars + 0x20))
-            moby[0x20] = 1;
+        if (timer_tick(&pvars->timer))
+            moby->state = 1;
         break;
     }
     draw_callback_add_00343928(megaturret_marker_draw, moby);
@@ -419,13 +440,13 @@ void megaturret_update(u8 *moby) {
 /* localdecomp:end func_L01_00343928 */
 
 /* localdecomp:start func_L01_00343BA0 */
-extern void landing_marker_draw(u8 *, u8 *, s32, s32, float);
+extern void landing_marker_draw(struct MegaturretMarkerVars *, u8 *, s32, s32, float);
 /* Draw callback: draws the Megaturret's landing marker when the last throw prediction found a
    landing point. */
-void megaturret_marker_draw(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 104);
-    if (*(s32 *)(pvars + 36) != 0) {
-        landing_marker_draw(pvars, pvars + 16, 0, 1, 1.0f);
+void megaturret_marker_draw(struct Moby *moby) {
+    struct MegaturretMarkerVars *pvars = moby->pvar;
+    if (pvars->unk_24 != 0) {
+        landing_marker_draw(pvars, pvars->direction, 0, 1, 1.0f);
     }
 }
 /* localdecomp:end func_L01_00343BA0 */
@@ -435,7 +456,7 @@ typedef struct {
     vu0_v4 velocity;      /* 0x00 */
     vu0_v4 trail[4];      /* 0x10..0x4F: position history, newest first */
     u8 *target;           /* 0x50 */
-    s32 unk_54;           /* 0x54 */
+    s32 state;           /* 0x54 */
     f32 wander_a;         /* 0x58 */
     f32 wander_b;         /* 0x5C */
     f32 speed;            /* 0x60 */
@@ -455,13 +476,6 @@ typedef struct {
     f32 weave_phase;      /* 0x84 */
     f32 weave_rate;       /* 0x88 */
 } SmallMissileVars;
-typedef struct { s32 v[2]; } SmallMissileSmokePair;
-typedef struct { vu0_v4 dir; u8 *source; s32 w14; u8 b18; u8 b19; u16 h1A; f32 f1C; s32 w20; } SmallMissileHit;
-typedef union {
-    struct { vu0_v4 a; vu0_v4 aim; vu0_v4 dir; } v;
-    struct { vu0_v4 a; SmallMissileHit hit; } h;
-    struct { vu0_v4 a; SmallMissileSmokePair pair; } t;
-} Info_00343BD8;
 extern s32 level_custom_gravity;
 extern s32 gravity_cylinder_mode;
 extern vu0_q hero_position;
@@ -471,83 +485,81 @@ extern u8 coll_resolved_position[];
 extern s32 hero_moby[];
 extern s16 hero_on_gravity_boots[];
 extern SmallMissileSmokePair small_missile_smoke_args __attribute__((section(".data")));
-extern u8 hero[];
-typedef struct { u8 pad[0x25C0]; u8 *player; } HeroPlayerMobyView;
 extern u8 *ball_touched_mobys[];
-extern s32 func_0013D3E0(void);
+extern s32 random_next(void);
 extern void ReleaseDeadOrExpiredSlots(s32);
 extern void vec_set_length(void *, void *, f32);
-extern void vec3_cross(void *, void *, void *);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void vec_rotate_axis(void *, void *, void *, f32);
-extern f32 vec_length(void *);
 extern f32 vec_distance(void *, void *);
-extern void vec_scale(void *, void *, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
-extern f32 rand_range(f32, f32);
-extern s32 timer_tick(void *);
 extern void vec_copy_unless_flag(void *, void *);
 extern void carry_vector_if_platform(void *, void *);
 extern s32 ball_damage(void *, s32, f32, void *, s32);
-extern s32 target_claimed_free(s32, u8 *);
-extern void target_claim(s32, u8 *, s32);
-extern s32 coll_sphere_push(f32, void *, s32, u8 *);
+extern s32 target_claimed_free(s32, struct Moby *);
+extern void target_claim(s32, struct Moby *, s32);
+extern s32 coll_sphere_push(f32, void *, s32, struct Moby *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern void damage_info_fill(void *, void *, s32, void *, f32);
 extern void damage_queue(void *, void *);
-extern void func_L01_0034C9F0(u8 *, s32, u8 *);
-extern void moby_play_sound(s32, s32, void *);
+extern void weapon_shock_mod(u8 *, s32, u8 *);
 extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void small_blast_spawn(void *, void *, s32, f32, f32);
 extern void moby_gravity_up(void *, void *, s32);
 extern void moby_level_up(void *, void *);
 extern u8 *moby_damage_record(void *);
-extern void func_L01_0044C3C0(void *, void *, void *, void *, void *, s32, f32, f32, f32, f32);
+extern void missile_spring_turn(void *, void *, void *, void *, void *, s32, f32, f32, f32, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern s32 hero_ground_carry_check(void);
-extern u8 *particle_spawn_rising_smoke(u8 *, u8 *, s32, s32, s32, f32);
+extern u8 *particle_spawn_rising_smoke(struct Moby *, u8 *, s32, s32, s32, f32);
 extern void projectile_curve_release(s32);
 extern void target_claims_release(s32);
 extern void projectile_curve_update(s32, void *, s32);
 extern void draw_callback_add(void (*)(void *), void *);
 extern void small_missile_draw_callback(char *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 scale;
+} ShieldShellDrawData;
+
+
 /* Updates a small missile: on the first step it sets up its basis and position history;
    afterwards it looks for a target, weaves, moves, times out or leaves the map, hits what is in
    its way, steers toward the target with a wandering aim point, and leaves puffs behind. */
-void small_missile_flight(u8 *moby) {
-    SmallMissileVars *pvars = *(SmallMissileVars **)(moby + 0x68);
+void small_missile_flight(struct Moby *moby) {
+    SmallMissileVars *pvars = moby->pvar;
     vu0_v4 previous;
     vu0_v4 up = { 0.0f, 0.0f, 1.0f, 0.0f };
     vu0_v4 tail = { -0.3f };
     vu0_v4 history_step;
-    Info_00343BD8 info;
+    ShieldShellDrawInfo info;
     s32 life_left, puff_delay, history_timer;
     s32 k, hit, flag;
     f32 target_distance, velocity_length, travelled;
 
     tail.w = 1.0f;
     ReleaseDeadOrExpiredSlots((s32)moby);
-    *(u16 *)(moby + 0x96) += 1;
-    switch (moby[0x20]) {
+    moby->state_time += 1;
+    switch (moby->state) {
     case 0: {
         s32 r;
-        moby[0x20] = 1;
-        r = func_0013D3E0();
+        moby->state = 1;
+        r = random_next();
         pvars->phase64 = 0.0f;
         pvars->light = r % 2;
-        vec_set_length(moby + 0xC0, pvars, 1.0f);
-        vec3_cross(moby + 0xD0, moby + 0xC0, &up);
-        vec_set_length(moby + 0xD0, moby + 0xD0, 1.0f);
-        vec3_cross(moby + 0xE0, moby + 0xD0, moby + 0xC0);
-        vec_rotate_by_matrix(&tail, &tail, moby + 0xC0);
-        vec_copy_unless_flag(moby + 0x10, moby + 0x10);
+        vec_set_length(moby->matrix, pvars, 1.0f);
+        vec3_cross(&moby->matrix[1], moby->matrix, &up);
+        vec_set_length(&moby->matrix[1], &moby->matrix[1], 1.0f);
+        vec3_cross(&moby->matrix[2], &moby->matrix[1], moby->matrix);
+        vec_rotate_by_matrix(&tail, &tail, moby->matrix);
+        vec_copy_unless_flag(&moby->position, &moby->position);
         carry_vector_if_platform(pvars, pvars);
-        vec_add_ab(&tail, &tail, moby + 0x10);
+        vec_add_ab(&tail, &tail, &moby->position);
         vec_set_length(&history_step, &tail, 0.01f);
         pvars->trail[0] = tail;
         for (k = 1; k < 4; k++) {
@@ -563,34 +575,34 @@ void small_missile_flight(u8 *moby) {
     }
     if (pvars->target != 0) {
         if (pvars->search == 0) {
-            if ((s8)pvars->target[0x20] < 0 || *(s32 *)(pvars->target + 0x98) == 0 || pvars->target == moby) {
+            if ((s8)pvars->target[0x20] < 0 || ((struct Moby *)pvars->target)->collision == 0 || pvars->target == moby) {
                 pvars->target = 0;
             }
             if (pvars->target == 0) {
                 s32 cnt, i;
-                if (pvars->weave != 0 && *(u16 *)(moby + 0x96) >= 0x33) {
-                    cnt = ball_damage(moby + 0x10, 0, 30.0f, moby, 0);
+                if (pvars->weave != 0 && moby->state_time >= 0x33) {
+                    cnt = ball_damage(&moby->position, 0, 30.0f, moby, 0);
                 } else {
-                    cnt = ball_damage(moby + 0x10, 0, 15.0f, moby, 0);
+                    cnt = ball_damage(&moby->position, 0, 15.0f, moby, 0);
                 }
                 for (i = 0; i < cnt; i++) {
-                    u8 *other = ball_touched_mobys[i];
+                    struct Moby *other = ball_touched_mobys[i];
                     s16 cls;
-                    if (!(*(u16 *)(other + 0x34) & 0x1000)) {
+                    if (!(other->mode_flags & 0x1000)) {
                         continue;
                     }
-                    cls = *(s16 *)(other + 0xAA);
+                    cls = other->oclass;
                     if (cls == 0xA7E || cls == 0x1ADA || cls == 0 || cls == 0x1853) {
                         continue;
                     }
-                    if (other == ((HeroPlayerMobyView *)hero)->player) {
+                    if (other == hero.body_moby) {
                         continue;
                     }
-                    if ((*(u8 **)(other + 0x24))[0x46] != 5) {
+                    if (other->pclass->kind != 5) {
                         continue;
                     }
-                    if (target_claimed_free((s32)((HeroPlayerMobyView *)hero)->player, other) != 0) {
-                        target_claim((s32)((HeroPlayerMobyView *)hero)->player, other, 0xC8);
+                    if (target_claimed_free((s32)((HeroPlayerMobyView *)((u8 *)&hero))->player, other) != 0) {
+                        target_claim((s32)((HeroPlayerMobyView *)((u8 *)&hero))->player, other, 0xC8);
                         pvars->target = other;
                         break;
                     }
@@ -598,50 +610,50 @@ void small_missile_flight(u8 *moby) {
             }
         }
     }
-    previous = *(vu0_v4 *)(moby + 0x10);
-    vec_set_length(moby + 0xC0, pvars, 1.0f);
-    vec3_cross(moby + 0xD0, moby + 0xC0, &up);
-    vec_set_length(moby + 0xD0, moby + 0xD0, 1.0f);
-    vec3_cross(moby + 0xE0, moby + 0xD0, moby + 0xC0);
+    previous = moby->position;
+    vec_set_length(moby->matrix, pvars, 1.0f);
+    vec3_cross(&moby->matrix[1], moby->matrix, &up);
+    vec_set_length(&moby->matrix[1], &moby->matrix[1], 1.0f);
+    vec3_cross(&moby->matrix[2], &moby->matrix[1], moby->matrix);
     if (pvars->weave != 0) {
         f32 radians_per_degree = 0.017453292f;
         velocity_length = vec_length(pvars);
-        info.v.a = *(vu0_v4 *)(moby + 0xC0);
+        info.v.a = moby->matrix[0];
         pvars->weave_phase = angle_add(pvars->weave_phase, pvars->weave_rate * radians_per_degree);
-        vec_rotate_axis(pvars, &info.v.a, moby + 0xD0, pvars->weave_phase * radians_per_degree);
-        vec_rotate_axis(pvars, pvars, moby + 0xE0, pvars->weave_phase * radians_per_degree);
+        vec_rotate_axis(pvars, &info.v.a, &moby->matrix[1], pvars->weave_phase * radians_per_degree);
+        vec_rotate_axis(pvars, pvars, &moby->matrix[2], pvars->weave_phase * radians_per_degree);
         vec_set_length(pvars, pvars, velocity_length);
     }
-    vec_add_ba(moby + 0x10, moby + 0x10, pvars);
+    vec_add_ba(&moby->position, &moby->position, pvars);
     life_left = pvars->life;
     if (timer_tick(&life_left) != 0) {
-        moby[0x20] = 2;
-        *(u16 *)(moby + 0x34) |= 0x41;
+        moby->state = 2;
+        moby->mode_flags |= 0x41;
     }
     pvars->life = (u16)life_left;
-    if (*(f32 *)(moby + 0x10) < 2.0f || *(f32 *)(moby + 0x10) > 1021.0f
-        || *(f32 *)(moby + 0x14) < 2.0f || *(f32 *)(moby + 0x14) > 1021.0f
-        || *(f32 *)(moby + 0x18) < 2.0f || *(f32 *)(moby + 0x18) > 1021.0f) {
-        moby[0x20] = 2;
-        *(vu0_v4 *)(moby + 0x10) = previous;
-        *(u16 *)(moby + 0x34) |= 0x41;
+    if (moby->position.x < 2.0f || moby->position.x > 1021.0f
+        || moby->position.y < 2.0f || moby->position.y > 1021.0f
+        || moby->position.z < 2.0f || moby->position.z > 1021.0f) {
+        moby->state = 2;
+        moby->position = previous;
+        moby->mode_flags |= 0x41;
     }
     tail.x = -0.3f; tail.y = 0.0f; tail.z = 0.0f; tail.w = 1.0f;
-    vec_rotate_by_matrix(&tail, &tail, moby + 0xC0);
-    vec_add_ab(&tail, &tail, moby + 0x10);
+    vec_rotate_by_matrix(&tail, &tail, moby->matrix);
+    vec_add_ab(&tail, &tail, &moby->position);
     vec_copy_unless_flag(&tail, &tail);
-    *(f32 *)(moby + 0xD4) *= 0.5f;
-    *(f32 *)(moby + 0xE8) *= 0.5f;
+    moby->matrix[1].y *= 0.5f;
+    moby->matrix[2].z *= 0.5f;
     hit = 0;
     if (pvars->weave != 0) {
-        if (*(u16 *)(moby + 0x96) >= 0xD) {
-            if (coll_sphere_push(0.25f, moby + 0x10, 0x10, moby) != 0) {
+        if (moby->state_time >= 0xD) {
+            if (coll_sphere_push(0.25f, &moby->position, 0x10, moby) != 0) {
                 hit = 1;
             } else {
-                hit = coll_line(&previous, moby + 0x10, 0x10, moby, 0) != 0;
+                hit = coll_line(&previous, &moby->position, 0x10, moby, 0) != 0;
             }
             if (hit && coll_hit_moby[0] != 0) {
-                u16 hit_class = *(u16 *)(coll_hit_moby[0] + 0xAA);
+                u16 hit_class = ((struct Moby *)coll_hit_moby[0])->oclass;
                 s16 cls;
                 /* FAKEMATCH: cls is a second name of hc (s16), so the last three tests use the sign-extended class as retail */
                 if (hit_class == 0x1366 || hit_class == 0x1367 || (cls = hit_class) == 0x1ADA || cls == 0 || cls == 0x1853) {
@@ -650,13 +662,13 @@ void small_missile_flight(u8 *moby) {
             }
         }
     } else {
-        if (coll_sphere_push(0.25f, moby + 0x10, 0x10, moby) != 0) {
+        if (coll_sphere_push(0.25f, &moby->position, 0x10, moby) != 0) {
             hit = 1;
         } else {
-            hit = coll_line(&previous, moby + 0x10, 0x10, moby, 0) != 0;
+            hit = coll_line(&previous, &moby->position, 0x10, moby, 0) != 0;
         }
         if (hit && coll_hit_moby[0] != 0) {
-            u16 hit_class = *(u16 *)(coll_hit_moby[0] + 0xAA);
+            u16 hit_class = ((struct Moby *)coll_hit_moby[0])->oclass;
             s16 cls;
             /* FAKEMATCH: cls is a second name of hc (s16), so the last three tests use the sign-extended class as retail */
             if (hit_class == 0x1366 || hit_class == 0x1367 || (cls = hit_class) == 0x1ADA || cls == 0 || cls == 0x1853) {
@@ -666,34 +678,34 @@ void small_missile_flight(u8 *moby) {
     }
     if (hit) {
         s32 cnt, i;
-        cnt = ball_damage(moby + 0x10, 0, 1.0f, moby, 0);
+        cnt = ball_damage(&moby->position, 0, 1.0f, moby, 0);
         for (i = 0; i < cnt; i++) {
-            u16 fl = *(u16 *)(ball_touched_mobys[i] + 0x34);
+            u16 fl = ((struct Moby *)ball_touched_mobys[i])->mode_flags;
             s16 cls;
             f32 damage;
             if (!(fl & 0x1000)) {
                 if (!(fl & 0x4000)) {
                     continue;
                 }
-                cls = *(s16 *)(ball_touched_mobys[i] + 0xAA);
+                cls = ((struct Moby *)ball_touched_mobys[i])->oclass;
                 if (cls == 0x1ADA || cls == 0 || cls == 0x1853) {
                     continue;
                 }
             }
             damage = pvars->hit_damage;
             if (pvars->weave != 0) {
-                damage_info_fill(&info.h.hit, *(void **)(moby + 0xB8), 0x110000, pvars, damage);
+                damage_info_fill(&info.h.hit, (void *)moby->parent, 0x110000, pvars, damage);
             } else if (pvars->unk_81 != 0) {
-                damage_info_fill(&info.h.hit, *(void **)(moby + 0xB8), 0x110000, pvars, damage);
+                damage_info_fill(&info.h.hit, (void *)moby->parent, 0x110000, pvars, damage);
             } else {
                 damage_info_fill(&info.h.hit, moby, 0x110000, pvars, damage);
             }
-            info.h.hit.b18 = 5;
-            info.h.hit.b19 = 3;
-            info.h.hit.h1A = *(u16 *)(moby + 0xAA);
+            info.h.hit.unk_18 = 5;
+            info.h.hit.unk_19 = 3;
+            info.h.hit.oclass = (u16)moby->oclass;
             damage_queue(ball_touched_mobys[i], &info.h.hit);
             if (pvars->weave == 0) {
-                func_L01_0034C9F0(ball_touched_mobys[i], 0xA2, *(u8 **)(moby + 0xB8));
+                weapon_shock_mod(ball_touched_mobys[i], 0xA2, (u8 *)moby->parent);
             }
         }
         if (pvars->weave != 0) {
@@ -704,8 +716,8 @@ void small_missile_flight(u8 *moby) {
         } else {
             small_blast_spawn(moby, coll_resolved_position, 0, 1.0f, 13.0f);
         }
-        moby[0x20] = 2;
-        *(u16 *)(moby + 0x34) |= 0x41;
+        moby->state = 2;
+        moby->mode_flags |= 0x41;
     }
     /* 3444C0: speed and steering */
     {
@@ -724,16 +736,16 @@ void small_missile_flight(u8 *moby) {
         /* FAKEMATCH: extra temporary; the snapshot of `level_custom_gravity` only changes gcse's table size */
         flag = level_custom_gravity;
         if (r != 0 && flag == 0) {
-            vec_scale(&info.v.aim, pvars->target + 0xE0, *(f32 *)(r + 0x10));
+            vec_scale(&info.v.aim, pvars->target + 0xE0, ((ShieldShellDrawData *)r)->scale);
             vec_add_ab(&info.v.aim, &info.v.aim, pvars->target + 0x10);
         } else if (flag != 0) {
             moby_level_up(moby, &info.v.dir);
             vec_set_length(&info.v.dir, &info.v.dir, 1.0f);
             vec_add_ab(&info.v.aim, &info.v.dir, pvars->target + 0x10);
         } else {
-            info.v.aim = *(vu0_v4 *)(pvars->target + 0x10);
+            info.v.aim = ((struct Moby *)pvars->target)->position;
         }
-        target_distance = vec_distance(moby + 0x10, &info.v.aim);
+        target_distance = vec_distance(&moby->position, &info.v.aim);
         if (pvars->rgba[3] != 0) {
             if (target_distance < 1.5f) {
                 target_distance = 0.0f;
@@ -747,17 +759,17 @@ void small_missile_flight(u8 *moby) {
             info.v.aim.z += (fast_sin(pvars->wander_a) + 1.0f) * (target_distance * 0.5f > 0.5f ? 0.5f : target_distance * 0.5f);
         }
         if (pvars->rgba[3] != 0) {
-            func_L01_0044C3C0(moby + 0x10, pvars, &info.v.aim, &pvars->unk_54, &info.v.a, 0, 0.036000002f, 0.24000001f, 0.0f, 1.0f);
+            missile_spring_turn(&moby->position, pvars, &info.v.aim, &pvars->state, &info.v.a, 0, 0.036000002f, 0.24000001f, 0.0f, 1.0f);
         } else {
-            func_L01_0044C3C0(moby + 0x10, pvars, &info.v.aim, &pvars->unk_54, &info.v.a, 0, 0.036000002f, 0.24000001f, 0.0f, 0.25f);
+            missile_spring_turn(&moby->position, pvars, &info.v.aim, &pvars->state, &info.v.a, 0, 0.036000002f, 0.24000001f, 0.0f, 0.25f);
         }
     }
-    travelled = vec_distance(moby + 0x10, &previous);
+    travelled = vec_distance(&moby->position, &previous);
     info.v.a.w = -1.0f;
     puff_delay = pvars->rgba[2];
     if (timer_tick(&puff_delay) != 0 || pvars->rgba[2] == 0) {
         info.t.pair = small_missile_smoke_args;
-        if (!(pvars->weave != 0 && vec_distance_squared(moby + 0x10, &hero_position) > 900.0f) && hero_ground_carry_check() == 0) {
+        if (!(pvars->weave != 0 && vec_distance_squared(&moby->position, &hero_position) > 900.0f) && hero_ground_carry_check() == 0) {
             particle_spawn_rising_smoke(moby, (u8 *)&info.v.a, info.t.pair.v[pvars->light % 2], pvars->rgba[0], pvars->rgba[1], travelled * 0.5f);
         }
         pvars->light = pvars->light + 1;
@@ -788,8 +800,8 @@ void small_missile_flight(u8 *moby) {
         moby_remove((void *)moby);
         return;
     }
-    if (moby != 0 && moby[0x20] != 0xFE && moby[0x20] != 0xFD) {
-        vec_copy_unless_flag(moby + 0x10, moby + 0x10);
+    if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD) {
+        vec_copy_unless_flag(&moby->position, &moby->position);
         carry_vector_if_platform(pvars, pvars);
         projectile_curve_update(pvars->light_h, pvars, 0);
     }
@@ -798,9 +810,9 @@ void small_missile_flight(u8 *moby) {
 /* localdecomp:end func_L01_00343BD8 */
 
 /* localdecomp:start func_L01_00344A40 */
-/* Sets the moby's state byte (+0x20) to 2. */
-void small_missile_expire(u8 *moby) {
-    moby[32] = 2;
+/* Sets the moby's state byte to 2. */
+void small_missile_expire(struct Moby *moby) {
+    moby->state = 2;
 }
 /* localdecomp:end func_L01_00344A40 */
 
@@ -809,17 +821,17 @@ LINKER_REMNANT("asm/levels", func_L01_00344A50);
 /* localdecomp:start func_L01_00344A58 */
 typedef struct {
     u8 pad0[0x48];
-    s32 w48;
+    s32 unk_48;
     s32 pad4C;
 } E_00344A58;
 
 extern E_00344A58 D_L01_002797C0[];
 
-/* Clears the word at +0x48 of each of the 300 records of D_L01_002797C0. */
-void func_L01_00344A58(void) {
+/* Clears the word of each of the 300 records of D_L01_002797C0. */
+void shield_shell_records_clear(void) {
     s32 i;
     for (i = 299; i >= 0; i--) {
-        D_L01_002797C0[i].w48 = 0;
+        D_L01_002797C0[i].unk_48 = 0;
     }
 }
 /* localdecomp:end func_L01_00344A58 */

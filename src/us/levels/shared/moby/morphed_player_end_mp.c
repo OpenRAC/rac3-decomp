@@ -1,71 +1,20 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_moby_records.h"
 
-/* NTSC-U counterpart of func_L39_00556638 (src/levels/shared/L39_00554E60.c) */
 #include "vu0.h"
 extern f32 coll_sphere_cast(void *, void *, f32, s32, void *);
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00555548;
-struct MorphedPlayerMoby;
-typedef struct { u8 pad0[0x7C]; f32 f7C; s32 s80; s32 s84; u8 pad88[8]; s32 s90; u8 pad94[8]; s32 s9C; s32 sA0; f32 fA4; s32 sA8; } MorphedPlayerVars;
-typedef struct { u8 pad0[0x240]; struct MorphedPlayerMoby *p240; u8 pad244[0x254 - 0x244]; s32 i254; u8 pad258[0x27B - 0x258]; u8 b27B; } S2530_00555548;
-typedef struct { u8 pad0[0x1A4]; s32 i1A4; u8 pad1A8[0x1D4 - 0x1A8]; s32 i1D4; } MorphedPlayerPad;
-typedef struct {
-    u8 pad0[0x20];
-    u8 m20[0x80];
-    V4_00555548 vA0;
-    V4_00555548 vB0;
-    u8 padC0[0x60];
-    V4_00555548 v120;
-    u8 pad130[0x1A0A - 0x130];
-    u8 b1A0A;
-    u8 pad1A0B[9];
-    u8 b1A14;
-    u8 pad1A15[0x2458 - 0x1A15];
-    s32 i2458;
-    u8 pad245C[0x24CC - 0x245C];
-    u32 i24CC;
-    s32 i24D0;
-    u8 pad24D4[0x2530 - 0x24D4];
-    S2530_00555548 *p2530;
-    MorphedPlayerPad *p2534;
-    u8 pad2538[0x2548 - 0x2538];
-    s32 i2548;
-    u8 pad254C[0x4D30 - 0x254C];
-    V4_00555548 v4D30;
-    u8 pad4D40[0x4D68 - 0x4D40];
-    f32 f4D68;
-} MorphedPlayerHero;
-typedef struct MorphedPlayerMoby {
-    u8 pad0[0x10];
-    V4_00555548 pos;
-    u8 state;
-    u8 pad21[0x10];
-    u8 b31;
-    u8 pad32[0x43 - 0x32];
-    u8 b43;
-    u8 pad44[4];
-    f32 f48;
-    u8 pad4C[0x60 - 0x4C];
-    u8 b60;
-    u8 pad61[7];
-    MorphedPlayerVars *a68;
-    u8 pad6C[3];
-    u8 b6F;
-    u8 pad70[0x96 - 0x70];
-    u16 h96;
-    u8 pad98[0xA8 - 0x98];
-    u8 bA8;
-    u8 padA9[0xF0 - 0xA9];
-    V4_00555548 vF0;
-} MorphedPlayerMoby;
-extern MorphedPlayerHero *mp_player_objects_us[1];
-extern void morphed_player_end_mp(void *, s32, s32);
+extern struct MpHero *mp_player_objects_us[1];
+extern void morphed_player_end_mp_us(void *, s32, s32);
 extern s32 rand_int_mp_us(s32, s32);
 extern f32 rand_range_mp_us(f32, f32);
 #include "vu0.h"
-extern s32 rand_int_mp_us(s32, s32);
+#include "structs/moby.h"
+#include "structs/moby_types.h"
 
 /* localdecomp:start func_L39_00555C28 */
 #include "vu0.h"
@@ -74,64 +23,73 @@ extern vu0_q coll_hit_position_mp_us;
 extern u8 hero_value_decode_table_us[];
 extern f32 game_camera_mp_us[];
 extern void hero_clear_weapons_mp(void *);
-extern s32 func_0037E0B8(u8 *);
+extern s32 moby_damage_record_us(u8 *);
 extern void hero_place_mp_us(void *, void *, void *, s32, s32, s32, s32);
-extern void hero_die_mp(void *, s32);
+extern void hero_die_mp_us(void *, s32);
 extern f32 func_L39_005B25C8_00555C28(void);
-extern void func_0037E4B8(void *, f32, f32, f32);
+extern void dir_from_angles_us(void *, f32, f32, f32);
 extern void particle_spawn_growing_mp_us(void *, void *, s32, s32, s32, f32);
-extern f32 func_00388A28(f32, f32);
+extern f32 fast_atan2_us(f32, f32);
 extern f32 rand_range_signed_mp_us(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern void particle_spawn_fluttering_scrap(void *, void *, s32);
-extern void func_L01_003D46A8(void *, s32, s32, s32, s32, f32, f32);
-extern void func_L39_0051AC58(void *, void *, void *);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern void particle_spawn_fluttering_scrap_us(void *, void *, s32);
+extern void flutter_pieces_spawn_from_moby_us(void *, s32, s32, s32, s32, f32, f32);
+extern void moby_1ac_piece_spawn_us(void *, void *, void *);
 extern void morphed_player_list_remove(void *);
-extern void func_003BD360(void *);
+extern void moby_remove_us(void *);
 
-void morphed_player_end_mp(void *arg0, s32 a1, s32 a2) {
-    u8 *a0 = arg0;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x9C];
+    /* 0x9C */ s32 mp_player_object_index;
+} MorphedPlayerEndRecordUnk68;
+
+
+/* Ends a player's animal form: hands the position back to the hero, restores or ends the hero's
+   state according to place_hero, bursts the animal into particles and debris, takes it off the
+   list and removes it. The third argument is unused. */
+void morphed_player_end_mp_us(void *moby, s32 a1, s32 a2) {
+    struct MorphedPlayerEndRecord *a0 = moby;
     vu0_v4 b;
     vu0_v4 a;
-    u8 *p;
+    struct MpHero *p;
     s32 i;
     s32 j2;
 
-    p = (u8 *)mp_player_objects_us[*(s32 *)(*(u8 **)(a0 + 0x68) + 0x9C)];
+    p = mp_player_objects_us[((MorphedPlayerEndRecordUnk68 *)a0->unk_68)->mp_player_object_index];
     if (p != 0) {
-        *(s32 *)(p + 0x2458) = 0;
-        if (p[0x1A14] != 0) {
-            *(vu0_q *)&b = *(vu0_q *)(a0 + 0x10);
-            *(vu0_q *)&a = *(vu0_q *)&b;
+        p->unk_2458 = 0;
+        if (p->is_local != 0) {
+            b = a0->position;
+            a = b;
             a.z += 2.0f;
             b.z -= 0.5f;
-            if (coll_sphere_cast(&a, &b, *(f32 *)(p + 0x1F4), 0x80, a0) < 1.0f) {
-                *(vu0_q *)(a0 + 0x10) = coll_hit_position_mp_us;
+            if (coll_sphere_cast(&a, &b, p->radius, 0x80, a0) < 1.0f) {
+                *(vu0_q *)&a0->position = coll_hit_position_mp_us;
             }
-            *(vu0_q *)(p + 0xA0) = *(vu0_q *)(a0 + 0x10);
-            *(vu0_q *)(p + 0xB0) = *(vu0_q *)(a0 + 0xF0);
+            p->position = a0->position;
+            p->rotation = a0->rotation;
         }
         if (a1 != 0) {
             u8 *q;
             hero_clear_weapons_mp(p);
-            q = (u8 *)func_0037E0B8(*(u8 **)(p + 0x2524));
+            q = (u8 *)moby_damage_record_us((u8 *)p->body_moby);
             if (q != 0) {
                 q[0xE] = 1;
             }
-            if (p[0x1A14] != 0) {
-                p[0x1A0A] = 1;
-                hero_place_mp_us(p, a0 + 0x10, a0 + 0xF0, 0, 1, 1, 0);
+            if (p->is_local != 0) {
+                p->can_look = 1;
+                hero_place_mp_us(p, &a0->position, &a0->rotation, 0, 1, 1, 0);
             }
         } else {
             s16 flag;
-            if (*(u8 **)(p + 0x2530) != 0 && (*(u8 **)(p + 0x2530))[0x27B] != 0) {
+            if (p->own_camera != 0 && ((u8 *)p->own_camera)[0x27B] != 0) {
                 u8 *q;
                 long t;
                 s32 x;
                 flag = 0;
-                q = p + 0x19E4;
+                q = &p->state;
                 t = *q;
                 x = 0;
                 if (t != 0) {
@@ -157,10 +115,10 @@ void morphed_player_end_mp(void *arg0, s32 a1, s32 a2) {
                 flag = 0;
             }
             if ((u8)flag) {
-                hero_die_mp(p, 0);
-                (*(s32 (**)(void *, s32, s32, s32, s32))(*(u8 **)(p + 0x14) + 0x34))(p, 0x76, 0, 1, 0);
-                if (p[0x1A14] == 0) {
-                    p[0x1A0A] = 2;
+                hero_die_mp_us(p, 0);
+                (*(s32 (**)(void *, s32, s32, s32, s32))((u8 *)p->vtable + 0x34))(p, 0x76, 0, 1, 0);
+                if (p->is_local == 0) {
+                    p->can_look = 2;
                 }
             }
         }
@@ -171,52 +129,52 @@ void morphed_player_end_mp(void *arg0, s32 a1, s32 a2) {
         x = rand_range_mp_us(0.0f, 0.37f);
         y = func_L39_005B25C8_00555C28();
         z = func_L39_005B25C8_00555C28();
-        func_0037E4B8(&a, x, y, z);
+        dir_from_angles_us(&a, x, y, z);
         a.z += rand_range_mp_us(0.35f, 0.6f);
-        vec_add_ba(&a, &a, a0 + 0x10);
+        vec_add_ba(&a, &a, &a0->position);
         x = rand_range_mp_us(0.0025000001f, 0.020000001f);
         y = func_L39_005B25C8_00555C28();
         z = func_L39_005B25C8_00555C28();
-        func_0037E4B8(&b, x, y, z);
+        dir_from_angles_us(&b, x, y, z);
         particle_spawn_growing_mp_us(&a, &b, 0x4F7F7F7F, 0x202020, rand_int_mp_us(0x1E, 0x39), 150000.0f);
     }
 
     for (i = 0; i < 20; i++) {
         f32 r, ang, t, h;
-        ang = func_00388A28(game_camera_mp_us[0x50] - *(f32 *)(a0 + 0x10), game_camera_mp_us[0x51] - *(f32 *)(a0 + 0x14));
+        ang = fast_atan2_us(game_camera_mp_us[0x50] - a0->position.x, game_camera_mp_us[0x51] - a0->position.y);
         rand_range_signed_mp_us(1.0f, 2.0f);
-        b.x = *(f32 *)(a0 + 0x10) + rand_range_signed_mp_us(0.0f, 0.15f);
-        b.y = *(f32 *)(a0 + 0x14) + rand_range_signed_mp_us(0.0f, 0.15f);
-        b.z = *(f32 *)(a0 + 0x18) + rand_range_signed_mp_us(0.0f, 0.15f);
+        b.x = a0->position.x + rand_range_signed_mp_us(0.0f, 0.15f);
+        b.y = a0->position.y + rand_range_signed_mp_us(0.0f, 0.15f);
+        b.z = a0->position.z + rand_range_signed_mp_us(0.0f, 0.15f);
         r = rand_range_mp_us(3.0f, 7.0f);
         t = rand_range_signed_mp_us(0.0f, 2.6179938f);
         r *= 0.016666668f;
-        h = func_00389380(ang, t);
-        a.x = func_00388960(h) * r;
-        a.y = func_00388978(h) * r;
+        h = angle_add_us(ang, t);
+        a.x = fast_cos_us(h) * r;
+        a.y = fast_sin_us(h) * r;
         a.z = 0.0f;
         a.z = rand_range_mp_us(5.0f, 10.0f) * 0.016666668f;
-        particle_spawn_fluttering_scrap(&b, &a, 0xAA);
+        particle_spawn_fluttering_scrap_us(&b, &a, 0xAA);
     }
 
-    func_L01_003D46A8(a0, 0x4E, 0x4F, 0xA, 1, 1.5f, 1.2f);
+    flutter_pieces_spawn_from_moby_us(a0, 0x4E, 0x4F, 0xA, 1, 1.5f, 1.2f);
 
     for (i = 0; i < 10; i++) {
         f32 x, y, z, w, v;
         x = rand_range_mp_us(0.0f, 0.35f);
         y = func_L39_005B25C8_00555C28();
         z = func_L39_005B25C8_00555C28();
-        func_0037E4B8(&a, x, y, z);
+        dir_from_angles_us(&a, x, y, z);
         a.z += 0.25f;
-        vec_add_ba(&a, &a, a0 + 0x10);
+        vec_add_ba(&a, &a, &a0->position);
         w = rand_range_mp_us(0.050000004f, 0.10000001f);
         v = func_L39_005B25C8_00555C28();
-        func_0037E4B8(&b, w, v, 1.2217305f);
+        dir_from_angles_us(&b, w, v, 1.2217305f);
         b.z = rand_range_mp_us(3.0f, 5.0f) * 0.016666668f;
-        func_L39_0051AC58(a0, &a, &b);
+        moby_1ac_piece_spawn_us(a0, &a, &b);
     }
 
     morphed_player_list_remove(a0);
-    func_003BD360(a0);
+    moby_remove_us(a0);
 }
 /* localdecomp:end func_L39_00555C28 */

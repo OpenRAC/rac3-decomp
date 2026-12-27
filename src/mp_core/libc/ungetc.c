@@ -8,8 +8,10 @@ extern void *realloc_r(void *, void *, u32);
 extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start stdio_grow_pushback */
-/* stdio_grow_pushback: Grow the pushback area of stream, moving pending bytes to the high
- * end. Return zero or -1 on allocation failure. */
+/*
+ * Grow the pushback area of stream, moving pending bytes to the high end. Return zero or -1 on
+ * allocation failure.
+ */
 s32 stdio_grow_pushback(StdioFile *stream) {
     u8 *buffer;
     s32 oldSize;
@@ -32,7 +34,7 @@ s32 stdio_grow_pushback(StdioFile *stream) {
     }
 
     oldSize = stream->ungetSize;
-    newSize = (u32)oldSize << 1;
+    newSize = oldSize << 1;
     buffer = realloc_r(stream->context, stream->ungetBuffer, newSize);
     if (buffer == 0) {
         return -1;

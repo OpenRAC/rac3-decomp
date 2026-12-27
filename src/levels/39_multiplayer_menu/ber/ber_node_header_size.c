@@ -22,7 +22,7 @@ s32 ber_node_header_size(BerNode *node) {
     } else {
         if (tag <= 0x3FFF) size = 3; else size = 4;
     }
-    length = (s32)node->length;
+    length = node->length;
     if (node->flags & 2) {
         size += 1;
     } else if ((u32)length < 0x80) {

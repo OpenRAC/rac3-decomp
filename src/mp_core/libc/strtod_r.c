@@ -38,9 +38,11 @@ extern double decimal_ratio();
 extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start strtod_r */
-/* strtod_r: Parse text into a double, storing the first unconsumed character through optional
- * end. Use context for scratch integers and range errors. Return the signed result or zero if
- * no number was found. */
+/*
+ * Parse text into a double, storing the first unconsumed character through optional end. Use
+ * context for scratch integers and range errors. Return the signed result or zero if no number was
+ * found.
+ */
 double strtod_r(StrtodContext *context, const char *text, char **end)
 {
     s32 binaryTwos, binaryFives, binaryExponent, decimalTwos, decimalFives, binaryBits, scaleTwos, character, belowTarget, scaleExponent, exponentNegative, index, shift,
@@ -235,7 +237,7 @@ dig_done:
 
     for (;;) {
         decimal = decimal_alloc(context, exact->sizeClass);
-        func_0011D380((char *)&decimal->sign, (char *)&exact->sign, exact->used * sizeof(s32) + 2 * sizeof(s32));
+        func_0011D380(&decimal->sign, &exact->sign, exact->used * sizeof(s32) + 2 * sizeof(s32));
         binary = decimal_unpack_double(context, result.value, &binaryExponent, &binaryBits);
         halfUlp = decimal_from_word(context, 1);
 

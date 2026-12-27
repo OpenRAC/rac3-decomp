@@ -1,5 +1,6 @@
 #include "structs/mp_dme_item.h"
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -16,8 +17,10 @@ typedef struct {
 extern s32 peer_api_set_flags(PeerState *, u32, s32);
 
 /* localdecomp:start dme_get_peer_enabled */
-/* dme_get_peer_enabled: Report through out whether connection has flag 8 and its peer slot is
- * enabled. Return 0 or 23 for invalid input. */
+/*
+ * Report through out whether connection has flag 8 and its peer slot is enabled. Return 0 or 23
+ * for invalid input.
+ */
 s32 dme_get_peer_enabled(DmeConnection *connection, s32 *out) {
     PeerSlot *entry;
 
@@ -37,8 +40,10 @@ s32 dme_get_peer_enabled(DmeConnection *connection, s32 *out) {
 /* localdecomp:end dme_get_peer_enabled */
 
 /* localdecomp:start dme_set_peer_enabled */
-/* dme_set_peer_enabled: Set the requested client's flags to 3 or 0 according to request. Return
- * 0, 23 for invalid input or 42 on failure. */
+/*
+ * Set the requested client's flags to 3 or 0 according to request. Return 0, 23 for invalid input
+ * or 42 on failure.
+ */
 s32 dme_set_peer_enabled(PeerToggle *request) {
     PeerSlot *slot;
     s32 status;
@@ -75,8 +80,7 @@ extern s32 dme_stream_users;
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_acquire_stream_service */
-/* dme_acquire_stream_service: Clear the peer slots on first use and count one more user. Return
- * 0. */
+/* Clear the peer slots on first use and count one more user. Return 0. */
 s32 dme_acquire_stream_service(void) {
     if (!dme_stream_users) {
         func_0011D534(dme_peer_slots, 0, sizeof(dme_peer_slots));
@@ -87,12 +91,9 @@ s32 dme_acquire_stream_service(void) {
 }
 /* localdecomp:end dme_acquire_stream_service */
 
-extern s32 dme_stream_users;
-extern s32 dme_stream_initialized;
 
 /* localdecomp:start dme_release_stream_service */
-/* dme_release_stream_service: Drop one user and disable the service when the last user leaves.
- * Return 0. */
+/* Drop one user and disable the service when the last user leaves. Return 0. */
 s32 dme_release_stream_service(void) {
     if (dme_stream_users == 1) {
         dme_stream_initialized = 0;

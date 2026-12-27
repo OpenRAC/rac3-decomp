@@ -253,6 +253,10 @@
 #define libc_malloc_r func_001197E0
 #define libc_mbtowc_r func_00119F08
 #define libc_memchr func_00119F3C
+#define mem_compare func_0011A01C
+#define mem_copy func_0011A0B0
+#define mem_move func_0011A160
+#define mem_set func_0011A264
 #define malloc_lock func_0011A328
 #define malloc_unlock func_0011A3A8
 #define bigint_alloc func_0011A3F8
@@ -287,6 +291,7 @@
 #define libc_strcpy func_0011B754
 #define libc_strlen func_0011B868
 #define libc_strncmp func_0011B9A0
+#define str_copy_n func_0011BB58
 #define libc_strtol_r func_0011BDA0
 #define libc_strtol func_0011BFD8
 #define libc_sprint func_0011C008
@@ -415,6 +420,7 @@
 #define sceSifSendCmd func_00121D70
 #define isceSifSendCmd func_00121DB0
 #define sif_cmd_interrupt_handler func_00121DF0
+#define cache_write_back func_00121F38
 #define get_available_rpc_packet func_001221B0
 #define sif_rpc_free_packet func_00122258
 #define sif_rpc_get_fpacket func_00122278
@@ -772,5 +778,6 @@
 #define boot_screen_step_set func_0013D3C0
 #define boot_screen_step_get func_0013D3C8
 #define rand_seed_set func_0013D3D0
+#define random_next func_0013D3E0
 
 #endif

@@ -9,7 +9,7 @@ extern s32 net_time_us[];
 /* Appends count words from source to a buffer from func_L41_0053EB80 after a header from
  * func_L41_0053EB48, updates the buffer's length at offset 0, and returns arg0; returns -1 when
  * count is negative or no buffer is available. */
-s32 guber_group_send(s32 arg0, s32 count, s32 *source) {
+s32 guber_group_send_us(s32 group_uid, s32 count, s32 *source) {
     u8 *buffer;
     s32 *dest;
     s32 *src;
@@ -23,7 +23,7 @@ s32 guber_group_send(s32 arg0, s32 count, s32 *source) {
     if (buffer == 0) {
         return -1;
     }
-    offset = func_L41_0053EB48(3, arg0, net_time_us[0], count, buffer);
+    offset = func_L41_0053EB48(3, group_uid, net_time_us[0], count, buffer);
     dest = (s32 *)(buffer + offset);
     if (count > 0) {
         src = source;
@@ -33,6 +33,6 @@ s32 guber_group_send(s32 arg0, s32 count, s32 *source) {
         } while (--remaining != 0);
     }
     *(s32 *)buffer = (s32)dest - (s32)buffer;
-    return arg0;
+    return group_uid;
 }
 /* localdecomp:end func_L41_0053D1A8 */

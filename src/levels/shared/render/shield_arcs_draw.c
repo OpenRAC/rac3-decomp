@@ -4,12 +4,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/weapon.h"
 
-typedef struct {
-    u8 a;
-    u8 b;
-    u8 pad[238];
-} WeaponLevelRow;
 
 /* localdecomp:start func_L01_00342640 */
 #include "vu0.h"
@@ -31,13 +28,20 @@ extern f32 shield_arc_alpha;
 __asm__(".extern D_L01_001DD290, 4");
 extern f32 shield_arc_alpha_scale;
 extern u8 item_weapon_rows[];
-extern WeaponLevelRow weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ vu0_v4 origin;
+} ShieldArcsDrawVars;
+
 static __inline__ void vcopy_00342640(vu0_v4 *d, vu0_v4 *v)
 {
     *d = *v;
 }
 
-void shield_arcs_draw(u8 *self) {
+/* Draws the electric arcs on a shield. */
+void shield_arcs_draw(struct Moby *self) {
     extern void fx_loop_strip(void *, s32, s32, s32, f32, f32, f32, s32, s32, s32);
     vu0_v4 origin;
     vu0_v4 delta[10];
@@ -45,7 +49,7 @@ void shield_arcs_draw(u8 *self) {
     s32 alpha;
     u32 color;
 
-    origin = *(vu0_v4 *)(*(u8 **)(self + 0x68) + 0x30);
+    origin = ((ShieldArcsDrawVars *)self->pvar)->origin;
     for (i = 0; i < 5; i++) {
         if (shield_arc_frames_left[i]) {
             for (j = 1; j < 10; j++)
@@ -62,7 +66,7 @@ void shield_arcs_draw(u8 *self) {
                 shield_arc_alphas[i] = 0;
         }
     }
-    level = (item_weapon_rows[0x16] + weapon_table_l01)->b;
+    level = (item_weapon_rows[0x16] + weapon_table_l01)->level;
     kind = 23;
     if ((u32)(level - 2) < 2) kind = 15;
     else if (level >= 4) kind = 48;

@@ -12,7 +12,5 @@
 #define game_mode_arg_second D_001D6DA0_003A1148
 #undef game_mode_done_flag
 #define game_mode_done_flag D_001D6DA8_003A1148
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

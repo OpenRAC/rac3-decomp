@@ -2,14 +2,9 @@
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/network/depth_blur_build_downsample_packet.h"
 #include "vu0.h"
+#include "structs/globals_render.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void screen_effects_init(void);
 /* --- end of declarations from other files --- */
 
@@ -73,7 +68,7 @@ void depth_blur_build_composite(void) {
     front_emit_depth_to_alpha(&packet, 1);
     emit_depth_rectangle(&packet, screen_effect_width_003D94B8, screen_effect_height_003D94B8, screen_effect_width_003D94B8 >> 6, 0, 0, (screen_effect_width_003D94B8 + 1) << 4, (screen_effect_height_003D94B8 + 1) << 4, 0xFF82FF);
     draw_buffer_to_screen(&packet, depth_blur_buffer_003D94B8, 0x100, 0x100, 0, 1, 0x80);
-    depth_blur_composite_packet_size_003D94B8 = (s32)packet - (s32)depth_blur_composite_packet;
+    depth_blur_composite_packet_size_003D94B8 = packet - depth_blur_composite_packet;
 }
 /* localdecomp:end func_003D94B8 */
 
@@ -107,7 +102,6 @@ extern u32 *packet_write_ptr;
 extern s32 depth_blur_downsample_packet_size;
 extern s32 depth_blur_composite_packet_size;
 extern u8 D_001D3650[];
-extern u8 depth_blur_composite_packet[];
 /* Queues the two depth blur packets (D_001D3650 and `depth_blur_composite_packet`) on the DMA list. */
 void depth_blur_draw(void) {
     packet_write_ptr[0] = (depth_blur_downsample_packet_size >> 4) | 0x30000000;
@@ -124,17 +118,16 @@ void depth_blur_draw(void) {
 /* localdecomp:end func_003D9618 */
 
 /* localdecomp:start func_003D96F0 */
-typedef struct { u8 pad[0x150]; s16 h150; s16 h152; } ScreenSizeRecord;
-extern ScreenSizeRecord screen_state;
+extern struct ScreenState screen_state;
 extern s32 screen_effect_height;
 extern s32 screen_effect_width;
 extern void glow_init();
 extern void depth_blur_init();
 /* Records the screen width and height and initializes both full-screen blur effects. */
 void screen_effects_init(void) {
-    ScreenSizeRecord *screen = &screen_state;
-    screen_effect_width = screen->h150;
-    screen_effect_height = screen->h152;
+    struct ScreenState *screen = &screen_state;
+    screen_effect_width = screen->width;
+    screen_effect_height = screen->height;
     glow_init();
     depth_blur_init();
 }

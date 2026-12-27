@@ -2,13 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/segment_clear_of_walls_mp.h"
+#include "structs/effects_types.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005BEAE0);
 
 /* localdecomp:start func_L39_005BEAF8 */
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec4;
 
 extern int segment_clip_wall_outlines_mp(void *, void *, Vec4 *);
 extern int segment_clip_wall_edges_mp(void *, void *, Vec4 *);
@@ -167,22 +165,17 @@ int segment_clip_wall_outlines_mp(void *a, void *b, Vec4 *out) {
 #include "vu0.h"
 
 typedef struct {
-    Vec4 p0;
+    Vec4 unk_00;
     Vec4 p1;
     Vec4 c;
-    f32 f30;
+    f32 unk_30;
     f32 base;
     f32 height;
-    f32 f3C;
+    f32 unk_3C;
 } WallEdge;
 
 extern s32 D_L39_0024C124_005BEFB0 __attribute__((section(".sdata")));
 extern WallEdge D_L39_00294FC0_005BEFB0[];
-extern f32 vec_length(void *);
-extern void vec_set_length(void *, void *, f32);
-extern f32 vec_distance(void *, void *);
-extern void vec_rotate_by_matrix(void *, void *, void *);
-extern void vec3_lerp(void *, void *, void *, f32);
 extern void segment_closest_point_005BEFB0(Vec4 *, void *, void *, void *);
 
 /* Tests the segment a-b against the single wall edges, each with a base height and height.
@@ -229,7 +222,7 @@ int segment_clip_wall_edges_mp(void *a, void *b, Vec4 *out) {
         if (edge->c.v[3] < vec_distance(&basis[3], &edge->c)) {
             continue;
         }
-        vec_sub_ab(&v0, &edge->p0, a);
+        vec_sub_ab(&v0, &edge->unk_00, a);
         vec_rotate_by_matrix(&v0, &v0, basis);
         vec_sub_ab(&v1, &edge->p1, a);
         vec_rotate_by_matrix(&v1, &v1, basis);

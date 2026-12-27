@@ -3,6 +3,10 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_main_menu_input.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_006B0C90 */
 typedef struct MainMenuBytesRef {
@@ -29,7 +33,7 @@ __asm__(".extern D_L39_00247A30, 16");
 extern s32 mp_pending_game_mode;
 __asm__(".extern D_L39_00242910, 16");
 extern u8 mp_menu_transition_pending_sda;
-extern u8 *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 __asm__(".extern D_L39_00247914, 16");
 extern void mp_menu_elements_free(void);
 extern void game_mode_push_mp(int, int, int, int, int);
@@ -47,13 +51,16 @@ typedef struct MainMenuWidgetMethods {
     void (*close)(void *);
 } MainMenuWidgetMethods;
 
-/* mp_main_menu_input: (screen, event) Queue the selected play mode, profile editor or exit.
- * Complete the transition once the fade finishes. Return 1 for a handled event, 0 otherwise. */
-s32 mp_main_menu_input(u8 *screen, s32 event)
+
+/*
+ * Queue the selected play mode, profile editor or exit. Complete the transition once the fade
+ * finishes. Return 1 for a handled event, 0 otherwise.
+ */
+s32 mp_main_menu_input(struct MpMainMenuInputItem *screen, s32 event)
 {
     u8 address[8];
     f32 position[2];
-    u8 *item;
+    MpMainMenuInputItemView *item;
     u8 **items;
     s32 j;
     s32 selection;
@@ -65,20 +72,20 @@ s32 mp_main_menu_input(u8 *screen, s32 event)
 
     if (mp_menu_transition_pending) {
         if (mp_menu_transition_time <= 0.0f) {
-            selection = *(s32 *)(screen + 0x290);
+            selection = screen->unk_290;
             if (selection == 0) {
                 D_001A5E44[0] = 0;
-                (*(MainMenuWidgetMethods **)(screen + 0x60))->close(screen);
+                (*(MainMenuWidgetMethods **)&screen->unk_60)->close(screen);
                 mp_menu_elements_free();
                 game_mode_push_mp(0xB, 2, 0, 0, 0);
             } else if (selection == 1) {
                 D_001A5E44[0] = selection;
                 sce_cd_read_clock(address);
                 mp_srand(((address[1] << 24) | (address[2] << 16) | (address[3] << 8) | address[5]) ^ *(volatile u32 *)0x10000800);
-                *(s32 *)(mp_menu_manager + 0x284) = 0x15;
+                mp_menu_manager->goto_id = 0x15;
             } else if (selection == 2) {
                 D_001A5E44[0] = 1;
-                *(s32 *)(mp_menu_manager + 0x284) = 0;
+                mp_menu_manager->goto_id = 0;
             } else if (selection == 3) {
                 mp_entry(0, 0);
             } else {
@@ -93,7 +100,7 @@ s32 mp_main_menu_input(u8 *screen, s32 event)
     }
     if (event == 7) {
         level_sound_play_now(4, 0, 0);
-        action = *(s32 *)(screen + 0x290);
+        action = screen->unk_290;
         /* Online play seeds the connection settings before the transition. */
         if (action == 0) {
             networkAddress = &mp_network_state.address;
@@ -123,35 +130,35 @@ s32 mp_main_menu_input(u8 *screen, s32 event)
     if (mp_menu_input(screen, event)) {
         return 1;
     }
-    selection = *(s32 *)(screen + 0x290);
+    selection = screen->unk_290;
     if (selection == -1) {
         return 0;
     }
-    items = (u8 **)(screen + 0x110);
+    items = (u8 **)(screen->unk_110);
     item = *(u8 **)((u8 *)items + (selection << 2));
-    (*(MainMenuWidgetMethods **)(item + 0x60))->getPosition(item, &position[0], &position[1]);
+    (((MainMenuWidgetMethods *)item->unk_60))->getPosition(item, &position[0], &position[1]);
     first = -1;
     last = -1;
     for (j = 0; j < 4; j++) {
-        if (*(s32 *)(items[j] + 4) == 3) {
+        if (((struct MpWidget *)items[j])->state == 3) {
             if (first == -1) {
                 first = j;
             }
             last = j;
-        } else if (*(s32 *)(items[j] + 4) == 4) {
+        } else if (((struct MpWidget *)items[j])->state == 4) {
             if (first == -1) {
                 first = j;
             }
             last = j;
-        } else if (*(s32 *)(items[j] + 4) == 5) {
+        } else if (((struct MpWidget *)items[j])->state == 5) {
             if (first == -1) {
                 first = j;
             }
             last = j;
         }
     }
-    flags = *(s32 *)(screen + 0x290) != first;
-    if (*(s32 *)(screen + 0x290) != last) {
+    flags = screen->unk_290 != first;
+    if (screen->unk_290 != last) {
         flags |= 2;
     }
     mp_menu_highlight_move(screen, flags, 3, 3, position[0], position[1]);

@@ -10,8 +10,10 @@ double sqrt_wrapper(double);
 double func_001319E8(double, double);
 void func_00131ED8(double);
 
-/* mp_skill_deviation_weight: (deviation) Compute the reciprocal square root weight for an
- * opponent's deviation. The matched void wrapper ends at the conversion to float. */
+/*
+ * Compute the reciprocal square root weight for an opponent's deviation. The matched void wrapper
+ * ends at the conversion to float.
+ */
 void mp_skill_deviation_weight(f32 deviation) {
     f32 factorSquared = ((f32 (*)(f32))mp_skill_squared_factor_callback)(deviation);
     /* The divisor 9.869605 is pi squared. */

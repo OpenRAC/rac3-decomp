@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/levels/data_19.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l19_001e2100.h"
 #include "names/variants/levels/shared/ui/hit_counter_update.h"
+#include "pvars/shared_ui.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L19_003553A0 */
 typedef struct {
@@ -36,31 +39,32 @@ extern f32 approach_float(f32 *, f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *particle_spawn_icon(u8 *, u8 *, s32, s32, u8, s16, u8, f32);
+extern u8 *particle_spawn_icon(u8 *, struct Moby *, s32, s32, u8, s16, u8, f32);
 extern void draw_callback_add(void *, void *);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 extern void hit_counter_draw(u8 *);
 
+
 /* Update of a counted-hit object. While it is in use it shows a marker above itself for the hits
    still needed and draws its ring effect; once the moby that broke it is gone it flags up to two
    mobys as triggered, fades out over time and moves to state 4. */
-void hit_counter_update(u8 *moby) {
-    HitCounterVars *pvars = *(HitCounterVars **)(moby + 0x68);
+void hit_counter_update(struct Moby *moby) {
+    struct HitCounterVars *pvars = moby->pvar;
     s32 id;
     u8 *watched;
     u8 breaker_state;
-    u8 *camera;
+    HitCounterUpdateCamera *camera;
     f32 marker_pos[4] __attribute__((aligned(16)));
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (pvars->start_hidden != 0) {
-            *(s32 *)(moby + 0x98) = 0;
-            *(u16 *)(moby + 0x34) |= 0x41;
+            moby->collision = 0;
+            moby->mode_flags |= 0x41;
         }
         /* With nothing to watch it skips straight to state 2; case 0 also falls through to the
            check below. */
-        pvars->fade = 1.0f;
+        pvars->timer = 1.0f;
         if (pvars->watch_a == -1 && pvars->watch_b == -1) {
             moby_set_state(moby, 2, -1);
         } else {
@@ -78,7 +82,7 @@ void hit_counter_update(u8 *moby) {
         }
         break;
     case 3:
-        if (pvars->breaker == 0 || ((breaker_state = pvars->breaker[0x20]) != 0xFE && breaker_state != 0xFD)) {
+        if (&pvars->breaker->bsphere == 0 || ((breaker_state = pvars->breaker->state) != 0xFE && breaker_state != 0xFD)) {
             break;
         }
         if (pvars->target_a != -1) {
@@ -87,28 +91,28 @@ void hit_counter_update(u8 *moby) {
         if (pvars->target_b != -1) {
             moby_set_triggered(moby_array + (pvars->target_b << 8), 1);
         }
-        approach_float(&pvars->fade, 0.0f, 0.019867551f);
-        if (pvars->fade <= 0.0f) {
+        approach_float(&pvars->timer, 0.0f, 0.019867551f);
+        if (pvars->timer <= 0.0f) {
             moby_set_state(moby, 4, -1);
         }
         break;
     }
-    if (moby[0x31] != 0 && pvars->fade > 0.0f) {
+    if (moby->in_view != 0 && pvars->timer > 0.0f) {
         if (pvars->hits_left != 0) {
             camera = game_cameras;
-            marker_pos[0] = fast_cos(angle_add(1.5707964f, *(f32 *)(camera + 0x18))) * hit_counter_marker_side_offset;
-            marker_pos[1] = fast_sin(angle_add(1.5707964f, *(f32 *)(camera + 0x18))) * hit_counter_marker_side_offset;
+            marker_pos[0] = fast_cos(angle_add(1.5707964f, camera->angle)) * hit_counter_marker_side_offset;
+            marker_pos[1] = fast_sin(angle_add(1.5707964f, camera->angle)) * hit_counter_marker_side_offset;
             marker_pos[2] = 0.0f;
-            vec_add_ba(marker_pos, marker_pos, moby + 0x10);
+            vec_add_ba(marker_pos, marker_pos, &moby->position);
             marker_pos[2] += hit_counter_marker_height;
             particle_spawn_icon((u8 *)marker_pos, moby, pvars->hits_left + 2, hit_counter_marker_colour, 0x20, 2, 0xFF, hit_counter_marker_size);
         }
-        if (pvars->fade > 0.0f) {
+        if (pvars->timer > 0.0f) {
             draw_callback_add(hit_counter_draw, moby);
         }
     }
-    if (moby[0x31] != 0) {
-        moby_colour_pulse(moby, (u8 *)pvars + 0x20, 0x80909090, 0x80404040, 0.073303834f);
+    if (moby->in_view != 0) {
+        moby_colour_pulse(moby, pvars->phase, 0x80909090, 0x80404040, 0.073303834f);
     }
 }
 /* localdecomp:end func_L19_003553A0 */

@@ -7,8 +7,7 @@ extern void mp_kick_vif0_chain(u32 a);
 
 /* localdecomp:start mp_kick_vif0_chain */
 extern void func_00280108();
-/* mp_kick_vif0_chain: Wait for VIF0 DMA to idle, start the chain at the supplied address and
-   wait for it to finish. */
+/* Wait for VIF0 DMA to idle, start the chain at the supplied address and wait for it to finish. */
 void mp_kick_vif0_chain(u32 chainAddress) {
     while (*(volatile u32 *)0x10008000 & 0x100) {
         func_00280108(0x10);

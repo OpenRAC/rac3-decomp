@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L03_003B1DF0 */
 void moby_change_state(s32, s32, s32);
@@ -11,13 +13,16 @@ void crew_member1_gesture2(s32 moby) {
 /* localdecomp:end func_L03_003B1DF0 */
 
 /* localdecomp:start func_L03_003B1E10 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { char pad[0x270]; u128_t v; char pad2[0x294-0x280]; s32 flag; } CrewMember1LookVars;
-typedef struct { char pad[0x68]; CrewMember1LookVars *p; } CrewMember1LookMoby;
+typedef struct {
+    /* 0x000 */ char pad[0x270];
+    /* 0x270 */ vu0_q v;
+    /* 0x280 */ char pad2[0x294-0x280];
+    /* 0x294 */ s32 flag;
+} CrewMember1LookVars;
 /* Sets the moby's look target (pvars+0x270) to the position of 'src', or clears it when 'src' is
    0. */
-void crew_member1_set_look_target(CrewMember1LookMoby *moby, u128_t *target) {
-    CrewMember1LookVars *pvars = moby->p;
+void crew_member1_set_look_target(struct Moby *moby, vu0_q *target) {
+    CrewMember1LookVars *pvars = *(CrewMember1LookVars **)&moby->pvar;
     if (target == 0) {
         pvars->flag = 0;
     } else {

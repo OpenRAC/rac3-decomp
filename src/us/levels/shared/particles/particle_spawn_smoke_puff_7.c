@@ -1,11 +1,11 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00464EC8 (src/levels/shared/L01_00463538.c). */
+#include "structs/particle.h"
 #include "common.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00461960 */
-typedef int Q_00464EC8 __attribute__((mode(TI)));
 extern f32 tuned_puff_add_start_size_us;
 __asm__(".extern D_L01_001D7EE8, 4");
 extern s32 tuned_puff_add_min_life_us;
@@ -36,58 +36,60 @@ extern u32 tuned_puff_blend_end_colour_b_us;
 __asm__(".extern D_L01_001D7EC4, 4");
 extern u8 *particle_tuned_puff_add_textures_us[];
 extern u8 *particle_split_smoke_textures_us[];
-u8 *particle_spawn_tuned_puff_us(Q_00464EC8 *pos, Q_00464EC8 *vel, u8 flags, f32 size) {
-    extern u8 *func_L01_0045E440(s32, s32);
-    extern f32 func_0037E250(f32, f32);
-    extern u32 func_003894A0(u32, u32, f32);
-    extern s32 func_0037E1D8(s32);
-    extern f32 rand_range_signed(f32, f32);
-    u8 *p = func_L01_0045E440(12, 0);
-    u8 *vars;
-    if (p) {
-        *(Q_00464EC8 *)(p + 0x10) = *pos;
-        vars = p + 0x20;
-        *(Q_00464EC8 *)(p + 0x20) = *vel;
+/* Spawns a type 12 sprite at pos with velocity vel, with color, size and life drawn from one of
+   two tuning sets: additive when flags bit 0 is set, else blended. */
+Particle *particle_spawn_tuned_puff_us(vu0_v4 *pos, vu0_v4 *vel, u8 flags, f32 size) {
+    extern Particle *func_L01_0045E440(s32, s32);
+    extern f32 rand_range_us(f32, f32);
+    extern u32 colour_lerp_us(u32, u32, f32);
+    extern s32 rand_below_us(s32);
+    extern f32 rand_range_signed_us(f32, f32);
+    Particle *particle = func_L01_0045E440(12, 0);
+    TunedPuffData *data;
+    if (particle) {
+        particle->position = *pos;
+        data = &particle->data.tuned_puff;
+        particle->data.tuned_puff.velocity = *vel;
         if (flags & 1) {
             f32 one = 1.0f, zero = 0.0f;
             f32 initialSize = tuned_puff_add_start_size_us;
             f32 low = (f32)tuned_puff_add_min_life_us;
             f32 high = (f32)tuned_puff_add_max_life_us;
-            *(u32 *)(p + 4) = tuned_puff_add_start_colour_a_us;
-            *(f32 *)(p + 0xC) = initialSize * 210000.0f;
-            *(s16 *)(p + 0xA) = func_0037E250(low, high);
-            *(u32 *)(vars + 0x14) = func_003894A0(tuned_puff_add_start_colour_a_us, tuned_puff_add_start_colour_b_us, func_0037E250(zero, one));
-            *(u32 *)(vars + 0x18) = func_003894A0(tuned_puff_add_end_colour_a_us, tuned_puff_add_end_colour_b_us, func_0037E250(zero, one));
+            particle->color = tuned_puff_add_start_colour_a_us;
+            particle->size = initialSize * 210000.0f;
+            particle->timer = rand_range_us(low, high);
+            data->start_color = colour_lerp_us(tuned_puff_add_start_colour_a_us, tuned_puff_add_start_colour_b_us, rand_range_us(zero, one));
+            data->end_color = colour_lerp_us(tuned_puff_add_end_colour_a_us, tuned_puff_add_end_colour_b_us, rand_range_us(zero, one));
             {
                 u8 texture = particle_tuned_puff_add_textures_us[0][0];
-                p[3] = 0x48;
-                p[2] = texture;
+                particle->blend = 0x48;
+                particle->texture = texture;
             }
         } else {
             f32 zero = 0.0f, one = 1.0f;
             f32 initialSize = tuned_puff_blend_start_size_us;
             f32 low = (f32)tuned_puff_blend_min_life_us;
             f32 high = (f32)tuned_puff_blend_max_life_us;
-            *(u32 *)(p + 4) = tuned_puff_blend_start_colour_a_us;
-            *(f32 *)(p + 0xC) = initialSize * 210000.0f;
-            *(s16 *)(p + 0xA) = func_0037E250(low, high);
-            *(u32 *)(vars + 0x14) = func_003894A0(tuned_puff_blend_start_colour_a_us, tuned_puff_blend_start_colour_b_us, func_0037E250(zero, one));
-            *(u32 *)(vars + 0x18) = func_003894A0(tuned_puff_blend_end_colour_a_us, tuned_puff_blend_end_colour_b_us, func_0037E250(zero, one));
+            particle->color = tuned_puff_blend_start_colour_a_us;
+            particle->size = initialSize * 210000.0f;
+            particle->timer = rand_range_us(low, high);
+            data->start_color = colour_lerp_us(tuned_puff_blend_start_colour_a_us, tuned_puff_blend_start_colour_b_us, rand_range_us(zero, one));
+            data->end_color = colour_lerp_us(tuned_puff_blend_end_colour_a_us, tuned_puff_blend_end_colour_b_us, rand_range_us(zero, one));
             {
-                u8 texture = particle_split_smoke_textures_us[0][func_0037E1D8(8)];
-                p[3] = 0x44;
-                p[2] = texture;
+                u8 texture = particle_split_smoke_textures_us[0][rand_below_us(8)];
+                particle->blend = 0x44;
+                particle->texture = texture;
             }
         }
-        p[1] = 0;
-        p[9] = 0x44;
-        p[8] = func_0037E1D8(255);
-        vars[0x1E] = rand_range_signed(1.0f, 4.0f);
-        *(f32 *)(vars + 0x10) = size;
-        vars[0x1F] = flags;
-        if (flags & 4) *(s16 *)(p + 0xA) /= 2;
-        vars[0x1D] = p[0xA];
+        particle->shape = 0;
+        particle->draw_range = 0x44;
+        particle->spin = rand_below_us(255);
+        data->spin = rand_range_signed_us(1.0f, 4.0f);
+        data->slowing = size;
+        data->flags = flags;
+        if (flags & 4) particle->timer /= 2;
+        data->total_life = particle->timer;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L01_00461960 */

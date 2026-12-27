@@ -1,20 +1,19 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "vu0.h"
+#include "structs/shared_weapons_records.h"
 
 /* localdecomp:start func_L39_0054A028 */
-typedef struct RocketLaunchVector {
-    f32 x, y, z, w;
-} RocketLaunchVector;
-typedef struct RocketShotVector {
-    f32 x, y, z;
-} RocketShotVector;
 typedef struct RocketTargetGuber {
     char pad0[0x14];
     s32 (**vt)(void *);
 } RocketTargetGuber;
 /* Widens a 3-float vector to 4 floats with w = 0. */
-static __inline__ void set_0054A028(RocketLaunchVector *out, RocketShotVector *in) {
+static __inline__ void set_0054A028(Vec4f *out, Vec3f *in) {
     out->x = in->x;
     out->y = in->y;
     out->z = in->z;
@@ -23,26 +22,38 @@ static __inline__ void set_0054A028(RocketLaunchVector *out, RocketShotVector *i
 extern void moby_point_position(void *, s32, void *);
 extern RocketTargetGuber *guber_find(s32);
 extern u8 *rocket_spawn_mp(void *, void *, s32, void *, f32, s32, s32, f32);
-extern s32 func_L39_00577818(void);
+extern s32 mp_level_has_class_106a(void);
 extern s32 shot_event_send(s32, s32, void *, s32, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 target_uid;
+} RocketLauncherFireMpShotData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x54];
+    /* 0x54 */ s32 replay_handle;
+} RocketLauncherFireVars;
+
+
 
 /* Spawns the homing rocket described by a shot event (target UID, launch values and aim
    direction) from the launcher's muzzle, and records the launcher and a replay handle on it. */
-void rocket_launcher_fire_mp(u8 *launcher, u8 *shot_data) {
-    u8 *pvars = *(u8 **)(launcher + 0x68);
-    RocketLaunchVector muzzle_pos;
-    RocketLaunchVector aim_dir;
-    RocketLaunchVector launch_values;
+void rocket_launcher_fire_mp(struct Moby *launcher, u8 *shot_data) {
+    struct RocketLauncherVars *pvars = launcher->pvar;
+    Vec4f muzzle_pos;
+    Vec4f aim_dir;
+    Vec4f launch_values;
     s32 target_moby = 0;
     s32 replay_handle;
     s32 target_uid;
     s32 rocket_id;
-    u8 *rocket;
+    struct Moby *rocket;
     RocketTargetGuber *target_guber;
     moby_point_position(launcher, 0, &muzzle_pos);
-    set_0054A028(&aim_dir, (RocketShotVector *)(shot_data + 0x3C));
-    set_0054A028(&launch_values, (RocketShotVector *)(shot_data + 0x30));
-    target_uid = *(s32 *)(shot_data + 0x2C);
+    set_0054A028(&aim_dir, (Vec3f *)(shot_data + 0x3C));
+    set_0054A028(&launch_values, (Vec3f *)(shot_data + 0x30));
+    target_uid = ((RocketLauncherFireMpShotData *)shot_data)->target_uid;
     rocket_id = -1;
     if (target_uid != 0xFFFFFFFF) {
         target_guber = guber_find(target_uid);
@@ -51,25 +62,22 @@ void rocket_launcher_fire_mp(u8 *launcher, u8 *shot_data) {
         }
         rocket_id = (s32)launch_values.y;
     }
-    rocket = rocket_spawn_mp(launcher, &muzzle_pos, target_moby, &aim_dir, launch_values.z, *(s32 *)(pvars + 0x40), rocket_id, launch_values.x);
+    rocket = rocket_spawn_mp(launcher, &muzzle_pos, target_moby, &aim_dir, launch_values.z, (s32)pvars->ratchet, rocket_id, launch_values.x);
     replay_handle = -1;
-    if (func_L39_00577818()) {
-        replay_handle = shot_event_send(*(s32 *)(pvars + 0x40), 4, rocket, *(s32 *)(pvars + 0x20), 0);
+    if (mp_level_has_class_106a()) {
+        replay_handle = shot_event_send((s32)(void *)pvars->ratchet, 4, rocket, (s32)(void *)pvars->unk_20, 0);
     }
     if (rocket) {
-        *(u8 **)(rocket + 0xB8) = launcher;
-        *(s32 *)(*(u8 **)(rocket + 0x68) + 0x54) = replay_handle;
+        rocket->parent = launcher;
+        ((RocketLauncherFireVars *)rocket->pvar)->replay_handle = replay_handle;
     }
 }
 /* localdecomp:end func_L39_0054A028 */
 
 /* localdecomp:start func_L39_0054A160 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Q_0054A160;
-typedef struct { f32 x, y, z; } V3_0054A160;
 
 /* Copies x, y and z. */
-static __inline__ void copy_0054A160(V3_0054A160 *out, Q_0054A160 *in) {
+static __inline__ void copy_0054A160(Vec3f *out, vu0_v4 *in) {
     out->x = in->x;
     out->y = in->y;
     out->z = in->z;
@@ -82,28 +90,28 @@ extern s32 rocket_id_alloc_mp(void);
 /* Moby message handler: for message 8, fills in the rocket shot data: aim direction, and with a
    locked target its UID, a new rocket id, the lock strength and the target's height; UID -1
    otherwise. */
-void rocket_launcher_shot_message_mp(u8 *launcher, u8 *msg) {
-    Q_0054A160 aim_dir;
-    Q_0054A160 launch_copy;
-    Q_0054A160 launch_values;
-    u8 *pvars;
+void rocket_launcher_shot_message_mp(struct Moby *launcher, struct RocketLauncherShotMessageMsg *msg) {
+    vu0_v4 aim_dir;
+    vu0_v4 launch_copy;
+    vu0_v4 launch_values;
+    struct RocketLauncherVars *pvars;
     f32 rocket_id;
 
-    if (msg[3] == 8) {
-        pvars = *(u8 **)(launcher + 0x68);
-        vec_scale(&aim_dir.x, launcher + 0xD0, -1.0f);
-        copy_0054A160((V3_0054A160 *)(msg + 0x18), &aim_dir);
-        if (*(s32 *)(pvars + 0x20) != 0) {
-            *(u32 *)(msg + 8) = moby_guber_uid(*(s32 *)(pvars + 0x20));
+    if (msg->unk_03 == 8) {
+        pvars = launcher->pvar;
+        vec_scale(&aim_dir.x, &launcher->matrix[1], -1.0f);
+        copy_0054A160((Vec3f *)((u8 *)msg + 0x18), &aim_dir);
+        if ((s32)pvars->unk_20 != 0) {
+            msg->unk_08 = moby_guber_uid((s32)pvars->unk_20);
             rocket_id = (f32)rocket_id_alloc_mp();
-            *(u128_t *)&launch_values = 0;
-            launch_values.x = *(f32 *)(pvars + 0x44);
+            *(vu0_q *)&launch_values = 0;
+            launch_values.x = pvars->lock_strength;
             launch_values.y = rocket_id;
-            launch_values.z = *(f32 *)(pvars + 0x28);
+            launch_values.z = pvars->scale;
             launch_copy = launch_values;
-            copy_0054A160((V3_0054A160 *)(msg + 0xC), &launch_copy);
+            copy_0054A160((Vec3f *)((u8 *)msg + 0xC), &launch_copy);
         } else {
-            *(u32 *)(msg + 8) = 0xFFFFFFFF;
+            msg->unk_08 = 0xFFFFFFFF;
         }
     }
 }

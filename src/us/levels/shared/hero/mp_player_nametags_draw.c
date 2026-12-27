@@ -1,20 +1,22 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_hero_records.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/globals_movie.h"
+#include "structs/hero_types.h"
+#include "structs/mp_match.h"
 
-/* NTSC-U counterpart of func_L39_00635270 (src/levels/shared/L39_00635270.c): pulse period 18 frames (PAL 15), `mp_player_settings_us` table */
+/*
+ * NTSC-U version of `mp_player_nametags_draw`: pulse period 18 frames (PAL 15),
+ * `mp_player_settings_us` table.
+ */
 /* localdecomp:start func_L39_00632A28 */
 #include "vu0.h"
 
-typedef union Buf_00632A28 {
-    u8 b[8];
-    u32 w[2];
-    f32 f[2];
-} Buf_00632A28;
-
-typedef struct Cam_00632A28 {
-    u8 pad[0x460];
-} Cam_00632A28;
 
 extern u8 hero_value_decode_table_us[];
 extern s32 frame_count_mp_us;
@@ -30,9 +32,9 @@ extern u8 *mp_moby_instances_us;
 extern u8 *mp_moby_instances_last_us;
 extern s32 split_screen_view_index_us;
 extern s32 font_index_mp_us;
-extern u8 *mp_match_settings_ptr_us;
+extern struct MpMatchSettings *mp_match_settings_ptr_us;
 extern u8 *mp_player_objects_us[] __attribute__((section(".sdata")));
-extern Cam_00632A28 mp_game_cameras_us[];
+extern struct GameCamera mp_game_cameras_us[];
 extern u8 D_L39_0024D018_00632A28[][8] __attribute__((section(".sdata")));
 extern s32 coll_hit_moby_mp_us[];
 extern u8 D_L39_002461D8[];
@@ -40,48 +42,32 @@ extern s32 screen_left_fixed_us;
 extern s32 screen_top_fixed_us;
 extern s32 letterbox_right_x_us;
 extern s32 letterbox_bottom_y_us;
-typedef struct Tab_00632A28 {
-    u8 pad0[0xA4];
-    u8 bA4[0x100];
-} Tab_00632A28;
 
-extern Tab_00632A28 mp_player_settings_us;
+extern struct MpPlayerSettings mp_player_settings_us;
 
-extern u8 *moby_get_guber(void *);
+extern struct MpPlayerNametagsRatchet *moby_get_guber(void *);
 extern void mp_session_dropped_notice_draw(void);
-extern void func_003BFEF0(void *, s32, f32, f32);
-extern f32 func_00388978(f32);
+extern void fx_billboard_draw_us(void *, s32, f32, f32);
+extern f32 fast_sin_us(f32);
 extern void screen_fill_rgba_mp_us(s32, s32, s32, s32);
-extern void func_003A3EF0(s32, unsigned long);
+extern void random_point_near_us(s32, unsigned long);
 extern void func_00389920(s32);
-extern void func_00388830(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
 extern f32 vec_distance_squared(void *, void *);
-extern f32 func_00388730(void *, void *);
-extern void func_00381DD0(f32 *, void *);
+extern f32 vec3_dot_us(void *, void *);
+extern void world_to_screen_us(f32 *, void *);
 extern u32 team_color_rgba(s32);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern s32 func_003894A0(s32, s32, f32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
+extern s32 colour_lerp_us(s32, s32, f32);
 extern s32 font_draw_centered_no_shadow(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-extern void func_L39_00586D40(void);
-extern void func_00389908(void);
-extern s32 func_0011FFA8(char *, s32, const char *, ...);
-extern void func_00120D28(void *, void *, s32);
+extern void draw_environment_emit_mp_us(void);
+extern void font_textures_invalidate_us(void);
+extern s32 mp_snprintf_us(char *, s32, const char *, ...);
+extern void mp_strncpy_us(void *, void *, s32);
 
-typedef struct Ring_00632A28 {
-    u8 v[8][16];
-    s32 a[8];
-    f32 b[8];
-    f32 c[8];
-    s16 n;
-} Ring_00632A28;
-
-typedef struct Names_00632A28 {
-    u8 name[8][16];
-    u8 tag[8][8];
-} Names_00632A28;
 
 static __inline__ u32 obf_get_00632A28(u8 *q) {
-    Buf_00632A28 buf;
+    ScrambledValueBuffer buf;
     u32 a;
     u32 b;
     s32 n;
@@ -112,7 +98,7 @@ static __inline__ s32 obf_is_00632A28(u8 *q, u32 v) {
 }
 
 static __inline__ f32 obf_getf_00632A28(u8 *q) {
-    Buf_00632A28 buf;
+    ScrambledValueBuffer buf;
     u32 a;
     u32 b;
     s32 n;
@@ -142,9 +128,13 @@ static __inline__ s32 obf_le_00632A28(u8 *q, f32 v) {
     return obf_getf_00632A28(q) <= v;
 }
 
-void mp_player_nametags_draw(void *a0) {
-    u8 *p;
-    u8 *m;
+/* Draw callback for a player's view: draws the hero's queued sprites and timed screen flash, then
+   the names (and tags) of the other players who are on screen, on the same side of a height split
+   and in sight, in team colors and faded when they are out of health or in some states. Line of
+   sight is rechecked for a quarter of the players each frame. */
+void mp_player_nametags_draw_us(void *a0) {
+    struct MpPlayerNametagsRatchet *p;
+    struct Moby *m;
     s32 k;
     s32 i;
     s32 side;
@@ -154,8 +144,8 @@ void mp_player_nametags_draw(void *a0) {
     s32 x;
     s32 y;
     s32 color;
-    Names_00632A28 *names;
-    Cam_00632A28 *cam;
+    MpPlayerNameTable *names;
+    struct GameCamera *cam;
 
     p = moby_get_guber(a0);
     if (D_L39_0024D000_00632A28 != frame_count_mp_us) {
@@ -170,38 +160,38 @@ void mp_player_nametags_draw(void *a0) {
     }
     if (D_L39_002461D0 == 0.0f) {
         D_L39_002461D0 = 1.0f;
-        for (m = mp_moby_instances_us; m < mp_moby_instances_last_us; m += 0x100) {
-            if (*(s16 *)(m + 0xAA) == 0x1C57) {
-                D_L39_002461D0 = *(f32 *)(m + 0x18) + 10.0f;
+        for (m = mp_moby_instances_us; m < mp_moby_instances_last_us; m++) {
+            if (m->oclass == 0x1C57) {
+                D_L39_002461D0 = m->position.z + 10.0f;
                 break;
             }
         }
     }
-    side = *(f32 *)(p + 0xA8) < D_L39_002461D0;
-    for (k = 0; k < ((Ring_00632A28 *)(p + 0x1900))->n; k++) {
-        Ring_00632A28 *r = (Ring_00632A28 *)(p + 0x1900);
-        func_003BFEF0(r->v[k], r->a[k], r->b[k], r->c[k]);
+    side = p->unk_A8 < D_L39_002461D0;
+    for (k = 0; k < p->unk_19E0; k++) {
+        HeroSpriteQueue *r = (HeroSpriteQueue *)&p->unk_1254[1708];
+        fx_billboard_draw_us(r->v[k], r->a[k], r->b[k], r->c[k]);
     }
-    if (*(u8 *)(p + 0x24C9) == split_screen_view_index_us) {
-        if (*(s16 *)(p + 0x342) != 0) {
-            f32 s = func_00388978((f32)*(s16 *)(p + 0x342) * 3.1415927f / 18.0f);
+    if (p->unk_24C9 == split_screen_view_index_us) {
+        if (p->unk_342 != 0) {
+            f32 s = fast_sin_us((f32)p->unk_342 * 3.1415927f / 18.0f);
             screen_fill_rgba_mp_us(0xAA, 0, 0, (s32)((s * 0.5f + 0.5f) * 80.0f));
-            func_003A3EF0(0x47, 0x5360B);
+            random_point_near_us(0x47, 0x5360B);
         }
         saved = font_index_mp_us;
         func_00389920(1);
-        if (mp_match_settings_ptr_us != 0 && mp_match_settings_ptr_us[0x19F] == 0) {
+        if (mp_match_settings_ptr_us != 0 && mp_match_settings_ptr_us->player_names == 0) {
             return;
         }
         for (i = 0; i < 8; i++) {
-            u8 *q = mp_player_objects_us[i];
+            struct MpHero *q = mp_player_objects_us[i];
             if (q == 0 || q == p) {
                 continue;
             }
-            if (side != (*(f32 *)(q + 0xA8) < D_L39_002461D0)) {
+            if (side != (q->position.z < D_L39_002461D0)) {
                 continue;
             }
-            if (obf_is_00632A28(q + 0x19E6, 0x14) && mp_player_objects_us[i][0x1A0A] != 0) {
+            if (obf_is_00632A28(q->state_type, 0x14) && mp_player_objects_us[i][0x1A0A] != 0) {
                 continue;
             }
             if (obf_is_00632A28(mp_player_objects_us[i] + 0x19E4, 0x76)) {
@@ -217,13 +207,13 @@ void mp_player_nametags_draw(void *a0) {
 
                 los = 1;
                 q = mp_player_objects_us[i];
-                pos = *(vu0_v4 *)(q + 0xA0);
-                func_00388830(&ofs, *(u8 **)(q + 0x2524) + 0xE0, 1.75f);
+                pos = q->position;
+                vec_set_length_us(&ofs, &q->body_moby->matrix[2], 1.75f);
                 vec_add_ab(&pos, &pos, &ofs);
-                if (mp_player_settings_us.bA4[*(s32 *)(p + 0x2544)] == 0
-                        ? *(void **)(p + 0x24E8) == *(void **)(mp_player_objects_us[i] + 0x2524)
-                        : *(void **)(p + 0x122C) == *(void **)(mp_player_objects_us[i] + 0x2524) &&
-                              *(f32 *)(p + 0x1250) > 0.7f) {
+                if (mp_player_settings_us.time[p->unk_2544] == 0
+                        ? p->unk_24E8 == ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects_us[i])->unk_2524
+                        : p->unk_122C == ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects_us[i])->unk_2524 &&
+                              p->unk_1250 > 0.7f) {
                     los = 0;
                 } else {
                     if (obf_is_00632A28(mp_player_objects_us[i] + 0x19E6, 3)) {
@@ -239,27 +229,27 @@ void mp_player_nametags_draw(void *a0) {
 
                     cam = &mp_game_cameras_us[split_screen_view_index_us];
                     vec_sub_ab(&dir, &pos, cam);
-                    func_00388830(&dir, &dir, 1.0f);
-                    if (func_00388730(&dir, (u8 *)&mp_game_cameras_us[split_screen_view_index_us] + 0x380) < 0.5f) {
+                    vec_set_length_us(&dir, &dir, 1.0f);
+                    if (vec3_dot_us(&dir, &mp_game_cameras_us[split_screen_view_index_us].forward) < 0.5f) {
                         continue;
                     }
-                    func_00381DD0((f32 *)&dir, &pos);
+                    world_to_screen_us((f32 *)&dir, &pos);
                     x = (dir.x - (f32)screen_left_fixed_us) * 0.0625f;
                     y = (dir.y - (f32)screen_top_fixed_us) * 0.0625f;
                     if (x > letterbox_right_x_us + 0x40 || x < -0x40 || y > letterbox_bottom_y_us + 0x40 || y < -0x40) {
                         continue;
                     }
-                    color = team_color_rgba(*(s32 *)(mp_player_objects_us[i] + 0x2548));
+                    color = team_color_rgba(((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects_us[i])->unk_2548);
                     if (D_L39_002461D4 == (i & 3)) {
                         vis = 1;
                         if (los) {
-                            if (func_003CE740(&mp_game_cameras_us[split_screen_view_index_us], &pos, 0x82, 0, 0) != 0) {
+                            if (coll_line_us(&mp_game_cameras_us[split_screen_view_index_us], &pos, 0x82, 0, 0) != 0) {
                                 s32 hit = coll_hit_moby_mp_us[0];
                                 vis = 0;
                                 if (hit != 0) {
-                                    u8 *t = *(u8 **)(mp_player_objects_us[i] + 0x2528);
-                                    if (t != 0 && *(s32 *)(t + 0x2D0) != 0) {
-                                        vis = hit == *(s32 *)(t + 0x2D0);
+                                    struct MpHero *t = ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects_us[i])->unk_2528;
+                                    if (t != 0 && t->unk_2D0 != 0) {
+                                        vis = hit == t->unk_2D0;
                                     }
                                 }
                             }
@@ -273,29 +263,29 @@ void mp_player_nametags_draw(void *a0) {
                     if (dead ||
                         obf_is_00632A28(mp_player_objects_us[i] + 0x19E4, 0x39) ||
                         obf_is_00632A28(mp_player_objects_us[i] + 0x19E4, 0x90)) {
-                        color = func_003894A0(color, 0x80002000, 0.5f);
+                        color = colour_lerp_us(color, 0x80002000, 0.5f);
                     }
                     {
                         char text[32];
 
-                        names = (Names_00632A28 *)mp_match_settings_ptr_us;
+                        names = (MpPlayerNameTable *)mp_match_settings_ptr_us;
                         if (names->tag[i][0] != 0) {
-                            func_0011FFA8(text, 0x17, D_L39_002461D8, names->name[i], names->tag[i]);
+                            mp_snprintf_us(text, 0x17, D_L39_002461D8, names->name[i], names->tag[i]);
                         } else {
-                            func_00120D28(text, names->name[i], 0xF);
+                            mp_strncpy_us(text, names->name[i], 0xF);
                         }
                         text[0x18] = 0;
-                        func_003A3EF0(0x42, 0x8000000044UL);
+                        random_point_near_us(0x42, 0x8000000044UL);
                         ((s32 (*)(s32, s32, unsigned long, char *, s32))font_draw_centered_no_shadow)(x, y - 3, 0x80000000UL, text, -1);
                         ((s32 (*)(s32, s32, unsigned long, char *, s32))font_draw_centered_no_shadow)(x - 1, y - 4, color, text, -1);
-                        func_003A3EF0(0x47, 0x5360B);
+                        random_point_near_us(0x47, 0x5360B);
                     }
                 }
             }
         }
         func_00389920(saved);
     }
-    func_L39_00586D40();
-    func_00389908();
+    draw_environment_emit_mp_us();
+    font_textures_invalidate_us();
 }
 /* localdecomp:end func_L39_00632A28 */

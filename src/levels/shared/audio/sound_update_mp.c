@@ -5,6 +5,8 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
+#include "structs/mp_hero.h"
+#include "structs/audio_types.h"
 
 /* declared by functions of L39_005F1470.c, which this file was cut from */
 extern u8 mp_sound_state[];
@@ -14,9 +16,6 @@ extern void sound_update_volumes(void);
 /* localdecomp:start func_L39_005F1718 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_005F1718;
-typedef struct { u8 pad0[0x18]; u8 b18; u8 b19; s16 s1A; s32 s1C; } SoundDefinitionMp;
-typedef struct { u8 pad0[0x10]; V4_005F1718 pos; u8 b20; u8 pad21[0xC0 - 0x21]; u8 mtx[0x40]; } SoundSourceMobyMp;
 typedef struct {
     u32 handle;                 /* 0x00 */
     SoundDefinitionMp *info;        /* 0x04 */
@@ -25,42 +24,42 @@ typedef struct {
     u16 occlusion_index;        /* 0x0E */
     u8 state;                   /* 0x10 */
     u8 pad11[2];
-    u8 b13;                     /* 0x13 */
-    s32 s14;                    /* 0x14 */
-    s32 s18;                    /* 0x18 */
+    u8 unk_13;                     /* 0x13 */
+    s32 unk_14;                    /* 0x14 */
+    s32 unk_18;                    /* 0x18 */
     SoundSourceMobyMp *moby;        /* 0x1C */
-    V4_005F1718 pos;            /* 0x20 */
-    V4_005F1718 offs;           /* 0x30 */
-    s32 s40;                    /* 0x40 */
+    vu0_v4 pos;            /* 0x20 */
+    vu0_v4 offs;           /* 0x30 */
+    s32 unk_40;                    /* 0x40 */
     u8 pad44[8];
-    s32 s4C;                    /* 0x4C */
+    s32 unk_4C;                    /* 0x4C */
     u8 pad50[4];
-    u8 b54[4];                  /* 0x54 */
+    u8 unk_54[4];                  /* 0x54 */
     s32 flags;                  /* 0x58 */
     u8 occlusion_history[36];   /* 0x5C */
 } SoundSlotMp;
 typedef struct {
     s32 vol[8];                 /* 0x00 */
     s32 prev[8];                /* 0x20 */
-    u8 b40, b41, b42, b43;      /* 0x40 */
-    s32 s44;                    /* 0x44 */
+    u8 effect_type, delay, feedback, reverb_flags;      /* 0x40 */
+    s32 unk_44;                    /* 0x44 */
     s32 ring_i;                 /* 0x48 */
     s32 pad4C;
-    V4_005F1718 ring[4];        /* 0x50 */
+    vu0_v4 ring[4];        /* 0x50 */
     s32 tbl90[6];               /* 0x90 */
-    s32 sA8;                    /* 0xA8 */
-    s16 sAC;                    /* 0xAC */
-    s16 sAE;                    /* 0xAE */
+    s32 frame_count;                    /* 0xA8 */
+    s16 state;                    /* 0xAC */
+    s16 timer;                    /* 0xAE */
     s32 padB0;
-    s32 sB4;                    /* 0xB4 */
+    s32 depth;                    /* 0xB4 */
     u8 padB8[8];
     SoundSlotMp slots[52];    /* 0xC0 */
-    V4_005F1718 vecs[6];        /* 0x1AC0 */
-    s32 f1B20;                  /* 0x1B20 */
+    vu0_v4 vecs[6];        /* 0x1AC0 */
+    s32 unk_1B20;                  /* 0x1B20 */
 } SoundStateMp;
 
 extern s32 camera_underwater_mp[];
-extern V4_005F1718 view_camera_mp;
+extern vu0_v4 view_camera_mp;
 extern s32 mp_current_mode;
 extern s32 frame_count_mp;
 extern u8 D_L39_002429AC;
@@ -68,7 +67,6 @@ extern s32 sound_duck_request_mp;
 extern s16 D_001FC360 __attribute__((section(".data")));
 
 extern s32 sound_pump(void);
-extern void sound_set_master_volume(s32, s32);
 extern void sound_play_with_callback(s32, s32, s32, s32, s32, s32, void *, void *);
 extern void sound_stop_handle(s32);
 extern void sound_query_playing(s32, void *, void *);
@@ -78,7 +76,7 @@ extern void sound_before_pump_stub(void);
 extern void sound_set_reverb(s32, s32, s32, s32, s32);
 extern void sound_auto_reverb(s32, s32, s32, s32);
 extern s32 sound_scale_pitch_modifier(s32);
-extern s32 func_L39_00577818(void);
+extern s32 mp_level_has_class_106a(void);
 extern s32 timer_tick(void *);
 extern void fill_words(void *, s32, s32);
 extern void vec_scale(void *, void *, f32);
@@ -94,11 +92,10 @@ extern s32 sound_volume_at(void *, void *, void *, void *);
 extern s32 sound_pan(void *, void *);
 extern void sound_slot_start_callback(s32, long);
 extern void voice_update_callback(s32, long);
-extern u8 *hero_local_get(s32);
-extern void sound_update_volumes(void);
+extern struct MpHero *hero_local_get(s32);
 
 /* Copies a quadword vector. */
-static __inline__ void copy_005F1718(V4_005F1718 *dest, V4_005F1718 *src) {
+static __inline__ void copy_005F1718(vu0_v4 *dest, vu0_v4 *src) {
     *dest = *src;
 }
 
@@ -107,10 +104,10 @@ static __inline__ void copy_005F1718(V4_005F1718 *dest, V4_005F1718 *src) {
    occlusion and pitch, and sends the result (start, update or stop) to the sound driver. Returns
    0. */
 s32 sound_update_mp(void) {
-    V4_005F1718 probe_point;
-    V4_005F1718 listener_velocity;
-    V4_005F1718 delta;
-    V4_005F1718 temp;
+    vu0_v4 probe_point;
+    vu0_v4 listener_velocity;
+    vu0_v4 delta;
+    vu0_v4 temp;
     s32 i;
     s32 dampened = camera_underwater_mp[0];
     f32 zero;
@@ -123,24 +120,24 @@ s32 sound_update_mp(void) {
     zero = 0.0f;
     sound_update_volumes();
     {
-        u8 reverb_flags = ((SoundStateMp *)mp_sound_state)->b43;
+        u8 reverb_flags = ((SoundStateMp *)mp_sound_state)->reverb_flags;
         if (reverb_flags & 8) {
             sound_set_reverb(2, 0, 0, 0, 0);
         } else if (reverb_flags & 0x13) {
-            sound_set_reverb(2, ((SoundStateMp *)mp_sound_state)->b40, ((SoundStateMp *)mp_sound_state)->sB4,
-                          ((SoundStateMp *)mp_sound_state)->b41, ((SoundStateMp *)mp_sound_state)->b42);
+            sound_set_reverb(2, ((SoundStateMp *)mp_sound_state)->effect_type, ((SoundStateMp *)mp_sound_state)->depth,
+                          ((SoundStateMp *)mp_sound_state)->delay, ((SoundStateMp *)mp_sound_state)->feedback);
         } else if (reverb_flags & 4) {
-            sound_auto_reverb(2, ((SoundStateMp *)mp_sound_state)->sB4, 0xC, 3);
+            sound_auto_reverb(2, ((SoundStateMp *)mp_sound_state)->depth, 0xC, 3);
         }
     }
-    ((SoundStateMp *)mp_sound_state)->b43 = 0;
-    if (func_L39_00577818() == 0 && (mp_current_mode == 0 || mp_current_mode == 2) && D_L39_002429AC == 0) {
+    ((SoundStateMp *)mp_sound_state)->reverb_flags = 0;
+    if (mp_level_has_class_106a() == 0 && (mp_current_mode == 0 || mp_current_mode == 2) && D_L39_002429AC == 0) {
         sound_random_probe_point(&probe_point, 0);
     }
     {
         s32 j, k, n, h;
         f32 base;
-        u8 *p;
+        struct MpHero *p;
         n = 0;
         qzero(&listener_velocity);
         h = ((SoundStateMp *)mp_sound_state)->ring_i + 1;
@@ -150,7 +147,7 @@ s32 sound_update_mp(void) {
         base = 0.0f;
         p = hero_local_get(0);
         if (p != 0) {
-            base = vec_length(p + 0x180);
+            base = vec_length(&p->unk_180);
         }
         j = ((SoundStateMp *)mp_sound_state)->ring_i;
         k = (j + 3) % 4;
@@ -170,35 +167,35 @@ s32 sound_update_mp(void) {
             vec_scale(&listener_velocity, &listener_velocity, 1.0f / n);
         }
     }
-    if (sound_duck_request_mp != 0 || ((SoundStateMp *)mp_sound_state)->sAC > 0) {
+    if (sound_duck_request_mp != 0 || ((SoundStateMp *)mp_sound_state)->state > 0) {
         f32 div = 1.0f;
         f32 v = ((SoundStateMp *)mp_sound_state)->vol[0];
         s32 r;
         if (sound_duck_request_mp == 0) {
-            if (((SoundStateMp *)mp_sound_state)->sAC == 2) {
-                ((SoundStateMp *)mp_sound_state)->sAC = 3;
-                ((SoundStateMp *)mp_sound_state)->sAE = 25;
+            if (((SoundStateMp *)mp_sound_state)->state == 2) {
+                ((SoundStateMp *)mp_sound_state)->state = 3;
+                ((SoundStateMp *)mp_sound_state)->timer = 25;
             }
-        } else if (((SoundStateMp *)mp_sound_state)->sAC == 0) {
+        } else if (((SoundStateMp *)mp_sound_state)->state == 0) {
             if (sound_duck_request_mp == 2) {
-                ((SoundStateMp *)mp_sound_state)->sAC = 2;
+                ((SoundStateMp *)mp_sound_state)->state = 2;
             } else {
-                ((SoundStateMp *)mp_sound_state)->sAC = 1;
-                ((SoundStateMp *)mp_sound_state)->sAE = 25;
+                ((SoundStateMp *)mp_sound_state)->state = 1;
+                ((SoundStateMp *)mp_sound_state)->timer = 25;
             }
         }
-        ((SoundStateMp *)mp_sound_state)->sAE--;
-        switch (((SoundStateMp *)mp_sound_state)->sAC) {
+        ((SoundStateMp *)mp_sound_state)->timer--;
+        switch (((SoundStateMp *)mp_sound_state)->state) {
         case 3:
-            div = ((SoundStateMp *)mp_sound_state)->sAE / 25.0f * 3.0f + 1.0f;
-            if (((SoundStateMp *)mp_sound_state)->sAE <= 0) {
-                ((SoundStateMp *)mp_sound_state)->sAC = 0;
+            div = ((SoundStateMp *)mp_sound_state)->timer / 25.0f * 3.0f + 1.0f;
+            if (((SoundStateMp *)mp_sound_state)->timer <= 0) {
+                ((SoundStateMp *)mp_sound_state)->state = 0;
             }
             break;
         case 1:
-            div = (1.0f - ((SoundStateMp *)mp_sound_state)->sAE / 25.0f) * 3.0f + 1.0f;
-            if (((SoundStateMp *)mp_sound_state)->sAE <= 0) {
-                ((SoundStateMp *)mp_sound_state)->sAC = 2;
+            div = (1.0f - ((SoundStateMp *)mp_sound_state)->timer / 25.0f) * 3.0f + 1.0f;
+            if (((SoundStateMp *)mp_sound_state)->timer <= 0) {
+                ((SoundStateMp *)mp_sound_state)->state = 2;
             }
             break;
         case 2:
@@ -217,7 +214,7 @@ s32 sound_update_mp(void) {
         ((SoundStateMp *)mp_sound_state)->vol[3] >>= 1;
         sound_set_master_volume(3, ((SoundStateMp *)mp_sound_state)->vol[3]);
     } else {
-        if (((SoundStateMp *)mp_sound_state)->f1B20 & 2) {
+        if (((SoundStateMp *)mp_sound_state)->unk_1B20 & 2) {
             s32 v = ((SoundStateMp *)mp_sound_state)->vol[1];
             if (dampened != 0) {
                 v = v * 3 / 5;
@@ -225,21 +222,21 @@ s32 sound_update_mp(void) {
             ((SoundStateMp *)mp_sound_state)->vol[1] = v;
             sound_set_master_volume(1, v);
         }
-        if (((SoundStateMp *)mp_sound_state)->f1B20 & 1) {
+        if (((SoundStateMp *)mp_sound_state)->unk_1B20 & 1) {
             sound_set_master_volume(0, ((SoundStateMp *)mp_sound_state)->vol[0]);
         }
-        if (((SoundStateMp *)mp_sound_state)->f1B20 & 8) {
+        if (((SoundStateMp *)mp_sound_state)->unk_1B20 & 8) {
             sound_set_master_volume(3, ((SoundStateMp *)mp_sound_state)->vol[3]);
         }
     }
-    if (((SoundStateMp *)mp_sound_state)->f1B20 & 0x10) {
+    if (((SoundStateMp *)mp_sound_state)->unk_1B20 & 0x10) {
         sound_set_master_volume(4, ((SoundStateMp *)mp_sound_state)->vol[4]);
     }
-    if (((SoundStateMp *)mp_sound_state)->f1B20 & 4) {
+    if (((SoundStateMp *)mp_sound_state)->unk_1B20 & 4) {
         sound_set_master_volume(2, ((SoundStateMp *)mp_sound_state)->vol[2]);
         sound_set_master_volume(6, ((SoundStateMp *)mp_sound_state)->vol[2]);
     }
-    if (((SoundStateMp *)mp_sound_state)->f1B20 & 0x20) {
+    if (((SoundStateMp *)mp_sound_state)->unk_1B20 & 0x20) {
         sound_set_master_volume(5, ((SoundStateMp *)mp_sound_state)->vol[5]);
     }
 
@@ -258,16 +255,16 @@ s32 sound_update_mp(void) {
         }
         m = slots[i].moby;
         moby_gone = 0;
-        if (m != 0 && (m->b20 == 0xFE || slots[i].moby->b20 == 0xFD)) {
+        if (m != 0 && (m->unk_20 == 0xFE || slots[i].moby->unk_20 == 0xFD)) {
             moby_gone = 1;
         }
         if (moby_gone) {
             slots[i].moby = 0;
         }
-        if (timer_tick(slots[i].b54) == 0) {
+        if (timer_tick(slots[i].unk_54) == 0) {
             continue;
         }
-        if (slots[i].state == 4 || (slots[i].state != 6 && moby_gone && slots[i].info->b18 != 0)) {
+        if (slots[i].state == 4 || (slots[i].state != 6 && moby_gone && slots[i].info->unk_18 != 0)) {
             slot_flags[i] = 0x20;
             continue;
         }
@@ -298,7 +295,7 @@ s32 sound_update_mp(void) {
             if (!(slots[i].flags & 0x10)) {
                 r = sound_volume_at(&slots[i], &slots[i].pos, 0, 0);
                 slot_volumes[i] = r * slots[i].vol / 1024;
-                if (!(slots[i].info->b19 & 2)) {
+                if (!(slots[i].info->unk_19 & 2)) {
                     slot_flags[i] |= 8;
                 }
             } else {
@@ -308,7 +305,7 @@ s32 sound_update_mp(void) {
                     slot_flags[i] |= 8;
                 }
             }
-            if (dampened != 0 && !(slots[i].info->b19 & 4) && zero < slots[i].pos.z) {
+            if (dampened != 0 && !(slots[i].info->unk_19 & 4) && zero < slots[i].pos.z) {
                 slot_volumes[i] /= 2;
             }
             slot_flags[i] |= 1;
@@ -318,7 +315,7 @@ s32 sound_update_mp(void) {
             }
             if (((u8)slots[i].flags ^ 1) & 1) {
                 slot_flags[i] |= 2;
-                if (!(slots[i].flags & 0x20) && !(slots[i].info->b19 & 0x10)) {
+                if (!(slots[i].flags & 0x20) && !(slots[i].info->unk_19 & 0x10)) {
                     slot_flags[i] |= 4;
                 }
             }
@@ -329,7 +326,7 @@ s32 sound_update_mp(void) {
 
     for (i = 0; i < 52; i++) {
         s32 n;
-        if (!(slot_flags[i] & 8) || func_L39_00577818() != 0) {
+        if (!(slot_flags[i] & 8) || mp_level_has_class_106a() != 0) {
             continue;
         }
         if (slots[i].state == 7) {
@@ -338,11 +335,11 @@ s32 sound_update_mp(void) {
                 continue;
             }
             n = 0;
-            if (frame_count_mp != ((SoundStateMp *)mp_sound_state)->sA8) {
+            if (frame_count_mp != ((SoundStateMp *)mp_sound_state)->frame_count) {
                 for (j = 0; j < 6; j++) {
                     sound_random_probe_point(&((SoundStateMp *)mp_sound_state)->vecs[j], 0);
                 }
-                ((SoundStateMp *)mp_sound_state)->sA8 = frame_count_mp;
+                ((SoundStateMp *)mp_sound_state)->frame_count = frame_count_mp;
             }
             for (k = 0, j = 0; k < 36; j++, k += 6) {
                 slots[i].occlusion_history[k] = sound_occlusion_test(&slots[i], &((SoundStateMp *)mp_sound_state)->vecs[j], 0);
@@ -392,21 +389,21 @@ s32 sound_update_mp(void) {
         if (slot_flags[i] & 0x20) {
             if (slots[i].state == 7) {
                 slots[i].moby = 0;
-                slots[i].s40 = 0;
+                slots[i].unk_40 = 0;
                 slots[i].state = 0;
                 continue;
             }
             sound_stop_handle(h);
             slots[i].state = 6;
             sound_query_playing(h, voice_update_callback, &((SoundStateMp *)mp_sound_state)->slots[i]);
-            ((SoundStateMp *)mp_sound_state)->slots[i].s4C = ((SoundStateMp *)mp_sound_state)->slots[i].b13;
+            ((SoundStateMp *)mp_sound_state)->slots[i].unk_4C = ((SoundStateMp *)mp_sound_state)->slots[i].unk_13;
         } else if (slot_flags[i] & 0x10) {
             sound_query_playing(h, voice_update_callback, &((SoundStateMp *)mp_sound_state)->slots[i]);
-            ((SoundStateMp *)mp_sound_state)->slots[i].s4C = ((SoundStateMp *)mp_sound_state)->slots[i].b13;
+            ((SoundStateMp *)mp_sound_state)->slots[i].unk_4C = ((SoundStateMp *)mp_sound_state)->slots[i].unk_13;
         } else {
             s32 a7 = 0;
             s32 a8 = 0;
-            s32 a9 = slots[i].s14;
+            s32 a9 = slots[i].unk_14;
             s32 mode = 1;
             if ((slot_flags[i] & 2) && !(slots[i].flags & 0x100)) {
                 a7 = sound_pan(&slots[i], &slots[i].pos);
@@ -427,27 +424,27 @@ s32 sound_update_mp(void) {
             if (a9 != 0) {
                 mode |= 0x10;
             }
-            if (slots[i].s18 != 0) {
-                a8 += slots[i].s18;
+            if (slots[i].unk_18 != 0) {
+                a8 += slots[i].unk_18;
                 mode |= 8;
             }
-            if (dampened != 0 && !(slots[i].info->b19 & 8)) {
+            if (dampened != 0 && !(slots[i].info->unk_19 & 8)) {
                 mode |= 8;
                 a8 -= 0x5F4;
             }
             if (slots[i].state != 7) {
                 sound_set_parameters_async(h, mode, slot_volumes[i] > 0x400 ? 0x400 : slot_volumes[i], a7, a8, a9, voice_update_callback, &((SoundStateMp *)mp_sound_state)->slots[i]);
-                ((SoundStateMp *)mp_sound_state)->slots[i].s4C = ((SoundStateMp *)mp_sound_state)->slots[i].b13;
+                ((SoundStateMp *)mp_sound_state)->slots[i].unk_4C = ((SoundStateMp *)mp_sound_state)->slots[i].unk_13;
             } else {
                 SoundDefinitionMp *inf = slots[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((SoundStateMp *)mp_sound_state)->tbl90[inf->s1C]) == -1 || c == 0) {
+                if (inf == 0 || (c = ((SoundStateMp *)mp_sound_state)->tbl90[inf->unk_1C]) == -1 || c == 0) {
                     slots[i].moby = 0;
-                    slots[i].s40 = 0;
+                    slots[i].unk_40 = 0;
                     slots[i].state = 0;
                 } else {
                     slots[i].state = 1;
-                    sound_play_with_callback(((SoundStateMp *)mp_sound_state)->tbl90[inf->s1C], inf->s1A,
+                    sound_play_with_callback(((SoundStateMp *)mp_sound_state)->tbl90[inf->unk_1C], inf->sound,
                                   slot_volumes[i] > 0x400 ? 0x400 : slot_volumes[i], a7, a8, a9, sound_slot_start_callback, &((SoundStateMp *)mp_sound_state)->slots[i]);
                 }
             }
@@ -458,8 +455,8 @@ s32 sound_update_mp(void) {
     sound_before_pump_stub();
     sound_pump();
     sound_after_pump_stub();
-    ((SoundStateMp *)mp_sound_state)->s44 = 0;
-    ((SoundStateMp *)mp_sound_state)->f1B20 = 0;
+    ((SoundStateMp *)mp_sound_state)->unk_44 = 0;
+    ((SoundStateMp *)mp_sound_state)->unk_1B20 = 0;
     return 0;
 }
 /* localdecomp:end func_L39_005F1718 */
@@ -468,17 +465,17 @@ s32 sound_update_mp(void) {
 #include "vu0.h"
 typedef struct {
     u8 pad00[0x10];
-    vu0_v4 v10;
-    u8 f20;
+    vu0_v4 position;
+    u8 unk_20;
     u8 pad21[0x9F];
-    u8 mC0[0x40];
+    u8 unk_C0[0x40];
 } SoundSourceMobySplitMp;
 typedef struct {
     u8 pad00[0x18];
-    u8 f18;
-    u8 f19;
-    s16 f1A;
-    s32 f1C;
+    u8 unk_18;
+    u8 unk_19;
+    s16 sound;
+    s32 unk_1C;
 } SoundDefinitionSplitMp;
 typedef struct {
     u32 handle;
@@ -488,15 +485,15 @@ typedef struct {
     u8 pad0E[2];
     u8 state;
     u8 pad11[2];
-    u8 f13;
-    s32 f14;
-    s32 f18;
+    u8 unk_13;
+    s32 unk_14;
+    s32 unk_18;
     SoundSourceMobySplitMp *obj;
     vu0_v4 pos;
-    vu0_v4 v30;
-    s32 f40;
+    vu0_v4 unk_30;
+    s32 unk_40;
     u8 pad44[8];
-    s32 f4C;
+    s32 unk_4C;
     u8 pad50[8];
     u32 flags;
     u8 pad5C[0x24];
@@ -504,46 +501,25 @@ typedef struct {
 typedef struct {
     s32 vol[6];
     u8 pad18[0x28];
-    u8 f40;
-    u8 f41;
-    u8 f42;
-    u8 f43;
-    s32 f44;
+    u8 effect_type;
+    u8 delay;
+    u8 feedback;
+    u8 unk_43;
+    s32 unk_44;
     u8 pad48[0x48];
-    s32 f90[9];
-    s32 fB4;
+    s32 unk_90[9];
+    s32 depth;
     u8 padB8[8];
     SoundSlotSplitMp ent[52];
     u8 pad1AC0[0x60];
-    s32 f1B20;
+    s32 unk_1B20;
 } SoundStateSplitMp;
-extern u8 mp_sound_state[];
 extern s32 mp_last_local_player_index;
 __asm__(".extern D_L39_00242914, 16");
-extern s32 camera_underwater_mp[];
 extern u8 mp_game_cameras[];
 extern s32 mp_sound_volume_reduction;
 __asm__(".extern D_L39_002410E8, 16");
-extern s32 mp_current_mode;
 __asm__(".extern D_L39_00241128, 16");
-extern s32 sound_pump(void);
-extern void sound_update_volumes(void);
-extern void sound_set_reverb(s32, s32, s32, s32, s32);
-extern void sound_auto_reverb(s32, s32, s32, s32);
-extern void sound_set_master_volume(s32, s32);
-extern void fill_words(void *, s32, s32);
-extern void vec_rotate_by_matrix(void *, void *, void *);
-extern s32 sound_volume_at(void *, void *, void *, void *);
-extern s32 sound_pan(void *, void *);
-extern void sound_stop_handle(s32);
-extern void sound_query_playing(s32, void *, void *);
-extern void sound_set_parameters_async(s32, s32, s32, s32, s32, s32, void *, void *);
-extern void sound_play_with_callback(s32, s32, s32, s32, s32, s32, void *, void *);
-extern void voice_update_callback(s32, long);
-extern void sound_slot_start_callback(s32, long);
-extern void stream_update_mp(void);
-extern void sound_before_pump_stub(void);
-extern void sound_after_pump_stub(void);
 
 /* Stores cur minus prev in vel, then copies cur to prev. */
 static __inline__ void track_005F26E8(vu0_v4 *velocity, vu0_v4 *position, vu0_v4 *previous) {
@@ -570,15 +546,15 @@ s32 sound_update_splitscreen_mp(void) {
     sound_pump();
     zero = 0.0f;
     sound_update_volumes();
-    if (((SoundStateSplitMp *)mp_sound_state)->f43 & 8) {
+    if (((SoundStateSplitMp *)mp_sound_state)->unk_43 & 8) {
         sound_set_reverb(2, 0, 0, 0, 0);
-    } else if (((SoundStateSplitMp *)mp_sound_state)->f43 & 0x13) {
-        sound_set_reverb(2, ((SoundStateSplitMp *)mp_sound_state)->f40, ((SoundStateSplitMp *)mp_sound_state)->fB4, ((SoundStateSplitMp *)mp_sound_state)->f41, ((SoundStateSplitMp *)mp_sound_state)->f42);
-    } else if (((SoundStateSplitMp *)mp_sound_state)->f43 & 4) {
-        sound_auto_reverb(2, ((SoundStateSplitMp *)mp_sound_state)->fB4, 0xC, 3);
+    } else if (((SoundStateSplitMp *)mp_sound_state)->unk_43 & 0x13) {
+        sound_set_reverb(2, ((SoundStateSplitMp *)mp_sound_state)->effect_type, ((SoundStateSplitMp *)mp_sound_state)->depth, ((SoundStateSplitMp *)mp_sound_state)->delay, ((SoundStateSplitMp *)mp_sound_state)->feedback);
+    } else if (((SoundStateSplitMp *)mp_sound_state)->unk_43 & 4) {
+        sound_auto_reverb(2, ((SoundStateSplitMp *)mp_sound_state)->depth, 0xC, 3);
     }
-    ((SoundStateSplitMp *)mp_sound_state)->f43 = 0;
-    if (((SoundStateSplitMp *)mp_sound_state)->f1B20 & 2) {
+    ((SoundStateSplitMp *)mp_sound_state)->unk_43 = 0;
+    if (((SoundStateSplitMp *)mp_sound_state)->unk_1B20 & 2) {
         s32 v = ((SoundStateSplitMp *)mp_sound_state)->vol[1];
         if (dampened) {
             v = v * 3 / 5;
@@ -586,20 +562,20 @@ s32 sound_update_splitscreen_mp(void) {
         ((SoundStateSplitMp *)mp_sound_state)->vol[1] = v;
         sound_set_master_volume(1, v);
     }
-    if (((SoundStateSplitMp *)mp_sound_state)->f1B20 & 1) {
+    if (((SoundStateSplitMp *)mp_sound_state)->unk_1B20 & 1) {
         sound_set_master_volume(0, ((SoundStateSplitMp *)mp_sound_state)->vol[0]);
     }
-    if (((SoundStateSplitMp *)mp_sound_state)->f1B20 & 8) {
+    if (((SoundStateSplitMp *)mp_sound_state)->unk_1B20 & 8) {
         sound_set_master_volume(3, ((SoundStateSplitMp *)mp_sound_state)->vol[3]);
     }
-    if (((SoundStateSplitMp *)mp_sound_state)->f1B20 & 0x10) {
+    if (((SoundStateSplitMp *)mp_sound_state)->unk_1B20 & 0x10) {
         sound_set_master_volume(4, ((SoundStateSplitMp *)mp_sound_state)->vol[4]);
     }
-    if (((SoundStateSplitMp *)mp_sound_state)->f1B20 & 4) {
+    if (((SoundStateSplitMp *)mp_sound_state)->unk_1B20 & 4) {
         sound_set_master_volume(2, ((SoundStateSplitMp *)mp_sound_state)->vol[2]);
         sound_set_master_volume(6, ((SoundStateSplitMp *)mp_sound_state)->vol[2]);
     }
-    if (((SoundStateSplitMp *)mp_sound_state)->f1B20 & 0x20) {
+    if (((SoundStateSplitMp *)mp_sound_state)->unk_1B20 & 0x20) {
         sound_set_master_volume(5, ((SoundStateSplitMp *)mp_sound_state)->vol[5]);
     }
 
@@ -627,7 +603,7 @@ s32 sound_update_splitscreen_mp(void) {
         obj = ((SoundStateSplitMp *)mp_sound_state)->ent[i].obj;
         dead = 0;
         if (obj != 0) {
-            u8 st = obj->f20;
+            u8 st = obj->unk_20;
             if (st == 0xFE) {
                 goto is_dead;
             }
@@ -639,7 +615,7 @@ s32 sound_update_splitscreen_mp(void) {
         if (dead) {
             ((SoundStateSplitMp *)mp_sound_state)->ent[i].obj = 0;
         }
-        if (((SoundStateSplitMp *)mp_sound_state)->ent[i].state == 4 || (((SoundStateSplitMp *)mp_sound_state)->ent[i].state != 6 && dead && ((SoundStateSplitMp *)mp_sound_state)->ent[i].info->f18 != 0)) {
+        if (((SoundStateSplitMp *)mp_sound_state)->ent[i].state == 4 || (((SoundStateSplitMp *)mp_sound_state)->ent[i].state != 6 && dead && ((SoundStateSplitMp *)mp_sound_state)->ent[i].info->unk_18 != 0)) {
             slot_flags[i] = 0x20;
             continue;
         }
@@ -652,12 +628,12 @@ s32 sound_update_splitscreen_mp(void) {
             if (((SoundStateSplitMp *)mp_sound_state)->ent[i].obj != 0 && !(((SoundStateSplitMp *)mp_sound_state)->ent[i].flags & 8)) {
                 if (((SoundStateSplitMp *)mp_sound_state)->ent[i].flags & 0x40) {
                     vu0_v4 tmp;
-                    vec_rotate_by_matrix(&tmp, &((SoundStateSplitMp *)mp_sound_state)->ent[i].v30, obj->mC0);
-                    vec_add_ba(&tmp, &tmp, &obj->v10);
+                    vec_rotate_by_matrix(&tmp, &((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_30, obj->unk_C0);
+                    vec_add_ba(&tmp, &tmp, &obj->position);
                     track_005F26E8(&velocity, &tmp, &((SoundStateSplitMp *)mp_sound_state)->ent[i].pos);
                 } else {
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].pos.z -= 1.0f;
-                    track_005F26E8(&velocity, &((SoundStateSplitMp *)mp_sound_state)->ent[i].obj->v10, &((SoundStateSplitMp *)mp_sound_state)->ent[i].pos);
+                    track_005F26E8(&velocity, &((SoundStateSplitMp *)mp_sound_state)->ent[i].obj->position, &((SoundStateSplitMp *)mp_sound_state)->ent[i].pos);
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].pos.z += 1.0f;
                 }
             } else {
@@ -671,7 +647,7 @@ s32 sound_update_splitscreen_mp(void) {
                     listener_shares[jb] = sound_volume_at(&((SoundStateSplitMp *)mp_sound_state)->ent[i], &((SoundStateSplitMp *)mp_sound_state)->ent[i].pos, mp_game_cameras + jb * 0x460, (void *)1);
                     volumes_by_listener[jb][i] = listener_shares[jb] * ((SoundStateSplitMp *)mp_sound_state)->ent[i].vol / 1024;
                 }
-                if (!(((SoundStateSplitMp *)mp_sound_state)->ent[i].info->f19 & 2)) {
+                if (!(((SoundStateSplitMp *)mp_sound_state)->ent[i].info->unk_19 & 2)) {
                     slot_flags[i] |= 8;
                 }
             } else {
@@ -680,7 +656,7 @@ s32 sound_update_splitscreen_mp(void) {
                     volumes_by_listener[jc][i] = ((SoundStateSplitMp *)mp_sound_state)->ent[i].vol;
                 }
             }
-            if (dampened && !(((SoundStateSplitMp *)mp_sound_state)->ent[i].info->f19 & 4) && zero < ((SoundStateSplitMp *)mp_sound_state)->ent[i].pos.z) {
+            if (dampened && !(((SoundStateSplitMp *)mp_sound_state)->ent[i].info->unk_19 & 4) && zero < ((SoundStateSplitMp *)mp_sound_state)->ent[i].pos.z) {
                 for (jd = 0; jd < listener_count; jd++) {
                     volumes_by_listener[jd][i] /= 2;
                 }
@@ -714,21 +690,21 @@ s32 sound_update_splitscreen_mp(void) {
         if (f & 0x20) {
             if (((SoundStateSplitMp *)mp_sound_state)->ent[i].state == 7) {
                 ((SoundStateSplitMp *)mp_sound_state)->ent[i].obj = 0;
-                ((SoundStateSplitMp *)mp_sound_state)->ent[i].f40 = 0;
+                ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_40 = 0;
                 ((SoundStateSplitMp *)mp_sound_state)->ent[i].state = 0;
                 continue;
             }
             sound_stop_handle(h);
             ((SoundStateSplitMp *)mp_sound_state)->ent[i].state = 6;
             sound_query_playing(h, voice_update_callback, &((SoundStateSplitMp *)mp_sound_state)->ent[i]);
-            ((SoundStateSplitMp *)mp_sound_state)->ent[i].f4C = ((SoundStateSplitMp *)mp_sound_state)->ent[i].f13;
+            ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_4C = ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_13;
         } else if (f & 0x10) {
             sound_query_playing(h, voice_update_callback, &((SoundStateSplitMp *)mp_sound_state)->ent[i]);
-            ((SoundStateSplitMp *)mp_sound_state)->ent[i].f4C = ((SoundStateSplitMp *)mp_sound_state)->ent[i].f13;
+            ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_4C = ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_13;
         } else {
-            s32 f14 = ((SoundStateSplitMp *)mp_sound_state)->ent[i].f14;
+            s32 f14 = ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_14;
             s32 mode = f14 ? 0x11 : 1;
-            s32 f18 = ((SoundStateSplitMp *)mp_sound_state)->ent[i].f18;
+            s32 f18 = ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_18;
             s32 pan = 0;
             s32 aux = 0;
             s32 sum;
@@ -749,16 +725,16 @@ s32 sound_update_splitscreen_mp(void) {
             sum = sum < 0x400 - mp_sound_volume_reduction ? sum : 0x400 - mp_sound_volume_reduction;
             if (((SoundStateSplitMp *)mp_sound_state)->ent[i].state != 7) {
                 sound_set_parameters_async(h, mode, sum, pan, aux, f14, voice_update_callback, &((SoundStateSplitMp *)mp_sound_state)->ent[i]);
-                ((SoundStateSplitMp *)mp_sound_state)->ent[i].f4C = ((SoundStateSplitMp *)mp_sound_state)->ent[i].f13;
+                ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_4C = ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_13;
             } else {
                 info = ((SoundStateSplitMp *)mp_sound_state)->ent[i].info;
-                if (info == 0 || ((SoundStateSplitMp *)mp_sound_state)->f90[info->f1C] == -1 || ((SoundStateSplitMp *)mp_sound_state)->f90[info->f1C] == 0) {
+                if (info == 0 || ((SoundStateSplitMp *)mp_sound_state)->unk_90[info->unk_1C] == -1 || ((SoundStateSplitMp *)mp_sound_state)->unk_90[info->unk_1C] == 0) {
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].obj = 0;
-                    ((SoundStateSplitMp *)mp_sound_state)->ent[i].f40 = 0;
+                    ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_40 = 0;
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].state = 0;
                 } else {
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].state = 1;
-                    sound_play_with_callback(((SoundStateSplitMp *)mp_sound_state)->f90[info->f1C], info->f1A, sum, pan, aux, f14, sound_slot_start_callback, &((SoundStateSplitMp *)mp_sound_state)->ent[i]);
+                    sound_play_with_callback(((SoundStateSplitMp *)mp_sound_state)->unk_90[info->unk_1C], info->sound, sum, pan, aux, f14, sound_slot_start_callback, &((SoundStateSplitMp *)mp_sound_state)->ent[i]);
                 }
             }
         }
@@ -767,7 +743,7 @@ s32 sound_update_splitscreen_mp(void) {
     sound_before_pump_stub();
     sound_pump();
     sound_after_pump_stub();
-    ((SoundStateSplitMp *)mp_sound_state)->f44 = 0;
+    ((SoundStateSplitMp *)mp_sound_state)->unk_44 = 0;
     return 0;
 }
 /* localdecomp:end func_L39_005F26E8 */

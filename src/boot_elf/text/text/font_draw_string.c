@@ -1,17 +1,12 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/text/font_draw_string.h"
+#include "structs/boot_elf_records.h"
+#include "structs/globals_ui.h"
+#include "structs/text_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
-typedef struct { u32 w0; u32 w4; } FontGlyph;
 extern u8 font_colour_codes_enabled;
-typedef struct { s16 ch; s8 adj; u8 end; } FontKerningPair;
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038EBC8 */
@@ -27,10 +22,8 @@ extern s32 font_text_colors[2];
 extern s32 *font_active_pages;
 extern s32 *font_active_palettes;
 extern u8 *packet_write_ptr;
-typedef struct { s16 w, h; } FontPageDim;
-typedef struct { u8 pad[0x10]; u8 pg[16][2]; u8 pad2[0x10]; u8 fmt[16]; FontPageDim dim[16]; } FontHeaderPages;
 extern FontHeaderPages *font_current_header;
-extern FontGlyph *font_current_glyphs;
+extern struct FontCurrentGlyphs *font_current_glyphs;
 extern u8 *font_current_kerning;
 extern void font_textures_upload(void);
 extern s32 font_string_height(u8 *str, s32 len, f32 scale);
@@ -67,8 +60,8 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
     f32 quarter_y;
     f32 kern;
     f32 advance;
-    u8 *packet_start;
-    FontGlyph *glyph;
+    struct FontDrawStringPacketStart *packet_start;
+    struct FontCurrentGlyphs *glyph;
 
     quarter_x = scale_x * 0.25f;
     quarter_y = scale_y * 0.25f;
@@ -129,7 +122,7 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
     }
     packet_start = packet_write_ptr_0038EBC8;
     quad_count = 0;
-    packet_write_ptr = packet_start + 0x20;
+    packet_write_ptr = (u8 *)packet_start + 0x20;
     for (i = 0; more && i != len; i++) {
         if (str[i] == 0) {
             more = 0;
@@ -138,8 +131,8 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                 current_color = (color & 0xFF000000) | (font_text_colors[str[i] - 8] & 0xFFFFFF);
             }
         } else if (str[i] == 0x20) {
-            x += (f32)(((font_current_glyphs[0x20].w4 >> 29) + 2) & 0xFC) * quarter_x
-                + (f32)((font_current_glyphs[0x20].w4 >> 23) & 0x3F) * scale_x;
+            x += (f32)(((font_current_glyphs[0x20].unk_04 >> 29) + 2) & 0xFC) * quarter_x
+                + (f32)((font_current_glyphs[0x20].unk_04 >> 23) & 0x3F) * scale_x;
             kern = 0.0f;
         } else {
             f32 b;
@@ -150,7 +143,7 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
             s32 r;
             i += font_decode_char(str, i, &code);
             glyph = &font_current_glyphs[code];
-            if (glyph->w4 & 0x1F800000) {
+            if (glyph->unk_04 & 0x1F800000) {
                 /* Codes below 0x20 are drawn untinted (gray 0xC0), keeping only the text alpha,
                    probably because they are icons. */
                 if (code < 0x20) {
@@ -166,22 +159,22 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                 } else {
                     color = current_color;
                 }
-                if (((u16)glyph->w0 & 0xF) != page) {
+                if (((u16)glyph->unk_00 & 0xF) != page) {
                     FontHeaderPages *font;
                     s32 tex_index;
                     s32 clut_index;
-                    page = (u16)glyph->w0 & 0xF;
+                    page = (u16)glyph->unk_00 & 0xF;
                     font = font_current_header;
                     tex_index = font->pg[page][0];
                     clut_index = font->pg[page][1];
-                    tex0 = make_tex0(font_active_pages[tex_index], font_active_palettes[clut_index], font->dim[tex_index].w, font->dim[tex_index].h,
+                    tex0 = make_tex0(font_active_pages[tex_index], font_active_palettes[clut_index], font->dim[tex_index].w, font->dim[tex_index].height_log,
                                         font->fmt[tex_index] == 0x14 ? 0x14 : 0x13);
                 }
-                glyph_width = (f32)((glyph->w4 >> 23) & 0x3F) * scale_x;
-                glyph_height = (f32)((glyph->w4 >> 17) & 0x3F) * scale_y;
-                b = (f32)(s32)(((glyph->w0 >> 25) + 2) & 0xFC) * quarter_x;
-                advance = (kern + (f32)(((glyph->w4 >> 29) + 2) & 0xFC)) * quarter_x + (f32)((glyph->w4 >> 23) & 0x3F) * scale_x;
-                t = glyph->w4 >> 9;
+                glyph_width = (f32)((glyph->unk_04 >> 23) & 0x3F) * scale_x;
+                glyph_height = (f32)((glyph->unk_04 >> 17) & 0x3F) * scale_y;
+                b = (f32)(s32)(((glyph->unk_00 >> 25) + 2) & 0xFC) * quarter_x;
+                advance = (kern + (f32)(((glyph->unk_04 >> 29) + 2) & 0xFC)) * quarter_x + (f32)((glyph->unk_04 >> 23) & 0x3F) * scale_x;
+                t = glyph->unk_04 >> 9;
                 t &= 0xFF;
                 if (t < 0x80) {
                     y_offset = (f32)t * quarter_y;
@@ -194,13 +187,13 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                     first_glyph = 0;
                 }
                 if (code >= 0x21 && shadow) {
-                    r = draw_font_sprite_shadowed(x + kern, y + y_offset, glyph_width, glyph_height, shadow_dx, shadow_dy, (glyph->w0 >> 16) & 0x1FF, glyph->w4 & 0x1FF,
-                                      (glyph->w4 >> 23) & 0x3F, (glyph->w4 >> 17) & 0x3F, color, shadow_color, tex0, snap);
+                    r = draw_font_sprite_shadowed(x + kern, y + y_offset, glyph_width, glyph_height, shadow_dx, shadow_dy, (glyph->unk_00 >> 16) & 0x1FF, glyph->unk_04 & 0x1FF,
+                                      (glyph->unk_04 >> 23) & 0x3F, (glyph->unk_04 >> 17) & 0x3F, color, shadow_color, tex0, snap);
                     if (r) {
                         quad_count += 2;
                     }
                 } else {
-                    r = draw_font_sprite((glyph->w0 >> 16) & 0x1FF, glyph->w4 & 0x1FF, (glyph->w4 >> 23) & 0x3F, (glyph->w4 >> 17) & 0x3F,
+                    r = draw_font_sprite((glyph->unk_00 >> 16) & 0x1FF, glyph->unk_04 & 0x1FF, (glyph->unk_04 >> 23) & 0x3F, (glyph->unk_04 >> 17) & 0x3F,
                                       color, tex0, snap, x + kern, y + y_offset,
                                       glyph_width, glyph_height);
                     if (r) {
@@ -209,10 +202,10 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                 }
                 x += advance;
                 kern = 0.0f;
-                if ((glyph->w0 & 0xFFF0) && i != len) {
+                if ((glyph->unk_00 & 0xFFF0) && i != len) {
                     font_decode_char(str, i + 1, &next_code);
                     if (next_code != 0) {
-                        FontKerningPair *k = (FontKerningPair *)(font_current_kerning + ((glyph->w0 >> 2) & 0x3FFC));
+                        FontKerningPair *k = (FontKerningPair *)(font_current_kerning + ((glyph->unk_00 >> 2) & 0x3FFC));
                         if (k != 0) {
                             s32 j;
                             for (j = 0; k[j].end == 0; j++) {
@@ -230,12 +223,12 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
     }
     if (quad_count != 0) {
         u32 n = quad_count * 6 + 1;
-        ((u32 *)packet_start)[1] = 0;
-        ((u32 *)packet_start)[2] = 0;
-        ((u32 *)packet_start)[0] = n | 0x10000000;
-        ((u32 *)packet_start)[3] = n | 0x50000000;
-        *(U128_0038EBC8 *)(packet_start + 0x10) = font_quad_giftag;
-        ((u32 *)packet_start)[4] = quad_count | 0x8000;
+        packet_start->unk_04 = 0;
+        packet_start->unk_08 = 0;
+        packet_start->unk_00 = n | 0x10000000;
+        packet_start->unk_0C = n | 0x50000000;
+        *(vu0_q *)&packet_start->unk_10 = font_quad_giftag;
+        *(u32 *)&packet_start->unk_10 = quad_count | 0x8000;
         packet_set_gs_register(8, 5);
     } else {
         packet_write_ptr_0038EBC8 -= 0x20;
@@ -244,7 +237,6 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
 /* localdecomp:end func_0038EBC8 */
 
 /* localdecomp:start func_0038F458 */
-typedef struct { s32 c[4]; } CornerColors;
 typedef int Q_0038F458 __attribute__((mode(TI)));
 extern u8 *packet_write_ptr_0038F458;
 __asm__(".extern D_001DA050_0038F458, 16");
@@ -268,8 +260,8 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
     s32 w, h;
     s32 i;
     s32 quad_count;
-    u8 *packet_start;
-    FontGlyph *glyph;
+    struct FontDrawStringPacketStart *packet_start;
+    struct FontCurrentGlyphs *glyph;
     f32 quarter_x, quarter_y;
     f32 kern;
     f32 glyph_width, glyph_height, advance, bearing, y_offset, draw_x, draw_y;
@@ -277,10 +269,10 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
     snap = 0;
     quarter_x = scale * 0.25f;
     quarter_y = scale_y * 0.25f;
-    base_colors.c[0] = colors[0];
-    base_colors.c[1] = colors[1];
-    base_colors.c[2] = colors[2];
-    base_colors.c[3] = colors[3];
+    base_colors.colors[0] = colors[0];
+    base_colors.colors[1] = colors[1];
+    base_colors.colors[2] = colors[2];
+    base_colors.colors[3] = colors[3];
     current_colors = base_colors;
     more = 1;
     first_glyph = 1;
@@ -345,7 +337,7 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
     }
     packet_start = packet_write_ptr_0038F458;
     quad_count = 0;
-    packet_write_ptr = packet_start + 0x20;
+    packet_write_ptr = (u8 *)packet_start + 0x20;
     for (i = 0; more && i != len; i++) {
 
         if (str[i] == 0) {
@@ -355,24 +347,24 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
                 s32 k;
 
                 for (k = 0; k < 4; k++) {
-                    current_colors.c[k] = (s32)(colors[k] & 0xFF000000) | (font_text_colors[str[i] - 8] & 0xFFFFFF);
+                    current_colors.colors[k] = (s32)(colors[k] & 0xFF000000) | (font_text_colors[str[i] - 8] & 0xFFFFFF);
                 }
             }
         } else if (str[i] == 0x20) {
-            x += (f32)(((font_current_glyphs[0x20].w4 >> 29) + 2) & 0xFC) * quarter_x +
-                 (f32)((font_current_glyphs[0x20].w4 >> 23) & 0x3F) * scale;
+            x += (f32)(((font_current_glyphs[0x20].unk_04 >> 29) + 2) & 0xFC) * quarter_x +
+                 (f32)((font_current_glyphs[0x20].unk_04 >> 23) & 0x3F) * scale;
             kern = 0.0f;
         } else {
             i += font_decode_char(str, i, &code);
             glyph = &font_current_glyphs[code];
-            if (glyph->w4 & 0x1F800000) {
+            if (glyph->unk_04 & 0x1F800000) {
                 s32 k;
 
                 if (code < 0x20) {
                     s32 k;
 
                     for (k = 0; k < 4; k++) {
-                        s32 a = (u32)current_colors.c[k] >> 24;
+                        s32 a = (u32)current_colors.colors[k] >> 24;
 
                         if (a >= 0x41) {
                             colors[k] = 0x80C0C0C0;
@@ -380,14 +372,14 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
                             a = (a - 0x20) * 3 + 0x20;
                             colors[k] = (s32)((a << 24) | 0xC0C0C0);
                         } else {
-                            colors[k] = (u32)((current_colors.c[k] & 0xFF000000) | 0xC0C0C0);
+                            colors[k] = (u32)((current_colors.colors[k] & 0xFF000000) | 0xC0C0C0);
                         }
                     }
                 } else {
                     s32 k;
 
                     for (k = 0; k < 4; k++) {
-                        colors[k] = current_colors.c[k];
+                        colors[k] = current_colors.colors[k];
                     }
                 }
                 if ((*(u16 *)glyph & 0xF) != page) {
@@ -397,15 +389,15 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
                     page = *(u16 *)glyph & 0xF;
                     a = font->pg[page][0];
                     b = font->pg[page][1];
-                    tex0 = make_tex0(font_active_pages[a], font_active_palettes[b], font->dim[a].w, font->dim[a].h,
+                    tex0 = make_tex0(font_active_pages[a], font_active_palettes[b], font->dim[a].w, font->dim[a].height_log,
                                         font->fmt[a] == 0x14 ? 0x14 : 0x13);
                 }
-                glyph_width = (f32)((glyph->w4 >> 23) & 0x3F) * scale;
-                glyph_height = (f32)((glyph->w4 >> 17) & 0x3F) * scale_y;
-                bearing = (f32)(s32)(((glyph->w0 >> 25) + 2) & 0xFC) * quarter_x;
-                advance = (kern + (f32)(((glyph->w4 >> 29) + 2) & 0xFC)) * quarter_x + (f32)((glyph->w4 >> 23) & 0x3F) * scale;
+                glyph_width = (f32)((glyph->unk_04 >> 23) & 0x3F) * scale;
+                glyph_height = (f32)((glyph->unk_04 >> 17) & 0x3F) * scale_y;
+                bearing = (f32)(s32)(((glyph->unk_00 >> 25) + 2) & 0xFC) * quarter_x;
+                advance = (kern + (f32)(((glyph->unk_04 >> 29) + 2) & 0xFC)) * quarter_x + (f32)((glyph->unk_04 >> 23) & 0x3F) * scale;
                 {
-                    s32 yo = glyph->w4 >> 9;
+                    s32 yo = glyph->unk_04 >> 9;
 
                     yo &= 0xFF;
 
@@ -423,19 +415,19 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
                 draw_x = x + kern;
                 draw_y = y + y_offset;
                 if (code >= 0x21 && shadow != 0) {
-                    if (draw_font_sprite_gradient(draw_x + shadow_dx, draw_y + shadow_dy, glyph_width, glyph_height, ((u16 *)glyph)[1] & 0x1FF, glyph->w4 & 0x1FF, (glyph->w4 >> 23) & 0x3F, (glyph->w4 >> 17) & 0x3F, shadow_colors, tex0, snap)) {
+                    if (draw_font_sprite_gradient(draw_x + shadow_dx, draw_y + shadow_dy, glyph_width, glyph_height, ((u16 *)glyph)[1] & 0x1FF, glyph->unk_04 & 0x1FF, (glyph->unk_04 >> 23) & 0x3F, (glyph->unk_04 >> 17) & 0x3F, shadow_colors, tex0, snap)) {
                         quad_count++;
                     }
                 }
                 x += advance;
-                if (draw_font_sprite_gradient(draw_x, draw_y, glyph_width, glyph_height, ((u16 *)glyph)[1] & 0x1FF, glyph->w4 & 0x1FF, (glyph->w4 >> 23) & 0x3F, (glyph->w4 >> 17) & 0x3F, colors, tex0, snap)) {
+                if (draw_font_sprite_gradient(draw_x, draw_y, glyph_width, glyph_height, ((u16 *)glyph)[1] & 0x1FF, glyph->unk_04 & 0x1FF, (glyph->unk_04 >> 23) & 0x3F, (glyph->unk_04 >> 17) & 0x3F, colors, tex0, snap)) {
                     quad_count++;
                 }
                 kern = 0.0f;
-                if ((glyph->w0 & 0xFFF0) && i != len) {
+                if ((glyph->unk_00 & 0xFFF0) && i != len) {
                     font_decode_char(str, i + 1, &next_code);
                     if (next_code != 0) {
-                        FontKerningPair *kk = (FontKerningPair *)(font_current_kerning + ((glyph->w0 >> 2) & 0x3FFC));
+                        FontKerningPair *kk = (FontKerningPair *)(font_current_kerning + ((glyph->unk_00 >> 2) & 0x3FFC));
                         s32 r;
 
                         if (kk != 0) {
@@ -457,12 +449,12 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
         }
     }
     if (quad_count != 0) {
-        *(u32 *)(packet_start + 0x0) = (quad_count * 8 + 1) | 0x10000000;
-        *(u32 *)(packet_start + 0x4) = 0;
-        *(u32 *)(packet_start + 0x8) = 0;
-        *(u32 *)(packet_start + 0xC) = (quad_count * 8 + 1) | 0x50000000;
-        *(Q_0038F458 *)(packet_start + 0x10) = *(Q_0038F458 *)font_gradient_giftag;
-        *(u32 *)(packet_start + 0x10) = quad_count | 0x8000;
+        packet_start->unk_00 = (quad_count * 8 + 1) | 0x10000000;
+        packet_start->unk_04 = 0;
+        packet_start->unk_08 = 0;
+        packet_start->unk_0C = (quad_count * 8 + 1) | 0x50000000;
+        *(vu0_q *)&packet_start->unk_10 = *(Q_0038F458 *)font_gradient_giftag;
+        *(u32 *)&packet_start->unk_10.x = quad_count | 0x8000;
         packet_set_gs_register(8, 5);
     } else {
         packet_write_ptr_0038F458 -= 0x20;
@@ -473,18 +465,18 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
 /* localdecomp:start func_0038FDC0 */
 /* Initializes a text box: top, bottom, left and right bounds, anchor point, line height and
    flags, with the measured size and offsets cleared. */
-void text_box_init(s16 *text_box, s32 top, s32 bottom, s32 left, s32 right, s32 anchor_x, s32 anchor_y, s32 line_height, s32 flags) {
-    text_box[0] = top;
-    text_box[1] = bottom;
-    text_box[2] = left;
-    text_box[3] = right;
-    text_box[4] = anchor_x;
-    text_box[5] = anchor_y;
-    text_box[8] = line_height;
-    text_box[9] = flags;
-    text_box[6] = 0;
-    text_box[7] = 0;
-    text_box[10] = 0;
-    text_box[11] = 0;
+void text_box_init(struct FontSetWindowTextBox *text_box, s32 top, s32 bottom, s32 left, s32 right, s32 anchor_x, s32 anchor_y, s32 line_height, s32 flags) {
+    text_box->top = top;
+    text_box->bottom = bottom;
+    text_box->left = left;
+    text_box->right = right;
+    text_box->anchor_x = anchor_x;
+    text_box->anchor_y = anchor_y;
+    text_box->line_height = line_height;
+    text_box->flags = flags;
+    text_box->unk_0C = 0;
+    text_box->unk_0E = 0;
+    text_box->unk_14 = 0;
+    text_box->unk_16 = 0;
 }
 /* localdecomp:end func_0038FDC0 */

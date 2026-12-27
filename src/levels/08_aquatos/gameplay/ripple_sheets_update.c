@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* declared by functions of L08_0037CD98.c, which this file was cut from */
 extern void moby_set_state(void *, s32, s32);
@@ -27,7 +28,7 @@ extern void ripple_sheets_draw(void);
 /* Update of two rippling textured sheets at fixed places in the level. The first frame builds an
    8x8 vertex grid for each from three corner points, with screen-based texture coordinates and a
    random ripple phase per vertex; later frames queue the draw callback. */
-void ripple_sheets_update(u8 *moby) {
+void ripple_sheets_update(struct Moby *moby) {
     vu0_v4 corners_a[3];
     vu0_v4 corners_b[3];
     vu0_v4 edge_u;
@@ -40,7 +41,7 @@ void ripple_sheets_update(u8 *moby) {
     s32 j;
     s32 k;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         *(vu0_q *)&corners_a[0] = 0;
@@ -58,10 +59,10 @@ void ripple_sheets_update(u8 *moby) {
         corners_a[2].y = 192.0f;
         corners_a[2].z = 761.52f;
         corners_a[2].w = 1.0f;
-        moby[0x30] = 0x80;
-        *(vu0_q *)&ripple_sheets[0].h[0] = *(vu0_q *)&corners_a[0];
-        *(vu0_q *)&ripple_sheets[0].h[1] = *(vu0_q *)&corners_a[1];
-        *(vu0_q *)&ripple_sheets[0].h[2] = *(vu0_q *)&corners_a[2];
+        moby->update_dist = 0x80;
+        ripple_sheets[0].h[0] = corners_a[0];
+        ripple_sheets[0].h[1] = corners_a[1];
+        ripple_sheets[0].h[2] = corners_a[2];
         *(vu0_q *)&corners_b[0] = 0;
         *(vu0_q *)&corners_b[1] = 0;
         *(vu0_q *)&corners_b[2] = 0;
@@ -77,9 +78,9 @@ void ripple_sheets_update(u8 *moby) {
         corners_b[2].y = 196.06f;
         corners_b[2].z = 761.3f;
         corners_b[2].w = 1.0f;
-        *(vu0_q *)&ripple_sheets[1].h[0] = *(vu0_q *)&corners_b[0];
-        *(vu0_q *)&ripple_sheets[1].h[1] = *(vu0_q *)&corners_b[1];
-        *(vu0_q *)&ripple_sheets[1].h[2] = *(vu0_q *)&corners_b[2];
+        ripple_sheets[1].h[0] = corners_b[0];
+        ripple_sheets[1].h[1] = corners_b[1];
+        ripple_sheets[1].h[2] = corners_b[2];
         {
             /* the original's C++ `for (int i = 0; ...)`: i is created after the setup above */
             s32 i;

@@ -2,8 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/annihilation_nation_records.h"
 #include "vu0.h"
 #include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L07_003DBE28 */
 void draw_callback2_add(void *, void *);
@@ -19,44 +22,42 @@ extern u8 rope_draw_callback[];
 /* Update for a simulated eight-point rope (whip or tentacle) hanging from a moby's joint. State
    picks the parameter set to blend toward, state 1 also hurts whatever the rope touches, and
    pvars are simulated and drawn every frame. */
-void rope_update(void *moby) {
+void rope_update(struct Moby *moby) {
     u16 frames;
     u8 state;
-    void *pvars;
+    struct RopeVars *pvars;
 
-    state = *(u8 *)((u8 *)moby + 0x20);
-    pvars = *(void **)((u8 *)moby + 0x68);
+    state = moby->state;
+    pvars = moby->pvar;
     switch (state) {                              /* irregular */
     case 0:
         if (moby_state_entered(moby) != 0) {
-            *(void **)((u8 *)pvars + 0x114) = &rope_params_rest;
+            pvars->unk_114 = &rope_params_rest;
         }
-        if ((u16) (*(u16 *)((u8 *)moby + 0x96)) >= 0x12U) {
-            *(void **)((u8 *)pvars + 0x110) = &rope_params_rest;
+        if ((u16) (moby->state_time) >= 0x12U) {
+            pvars->unk_110 = &rope_params_rest;
         }
         break;
     case 1:
         if (moby_state_entered(moby) != 0) {
-            *(void **)((u8 *)pvars + 0x114) = &rope_params_strike;
+            pvars->unk_114 = &rope_params_strike;
         }
-        if ((u16) (*(u16 *)((u8 *)moby + 0x96)) >= 0x12U) {
-            *(void **)((u8 *)pvars + 0x110) = &rope_params_strike;
+        if ((u16) (moby->state_time) >= 0x12U) {
+            pvars->unk_110 = &rope_params_strike;
         }
         rope_hit_targets(moby);
         break;
     }
     rope_simulate(moby);
     draw_callback2_add(rope_draw_callback, moby);
-    frames = *(u16 *)((u8 *)moby + 0x96);
+    frames = moby->state_time;
     if (frames <= 0xFFFEU) {
-        *(u16 *)((u8 *)moby + 0x96) = (u16) (frames + 1);
+        moby->state_time = (u16) (frames + 1);
     }
 }
 /* localdecomp:end func_L07_003DBE28 */
 
 /* localdecomp:start func_L07_003DBF10 */
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_003DBF10;
-typedef struct { u8 pad_0[0x100]; V_003DBF10 anchor; u8 pad_110[8]; s32 joint; f32 damage; s32 pad_120; s32 timer; f32 floor_z; } P_003DBF10;
 extern struct Moby *moby_spawn(s32,s32);
 extern void moby_set_state(void *,s32,s32);
 extern void moby_attach_to_joint(struct Moby *,struct Moby *,s32,s32);
@@ -65,13 +66,13 @@ extern void rope_straighten(struct Moby *);
 /* Spawns a rope (class 0x1D3F) on a joint of parent. anchor is the point, local to the parent,
    that the rope is pushed away from, floor_z the floor height and damage what it deals on a hit.
    Returns the moby, or 0. */
-struct Moby *rope_spawn(struct Moby *parent, s32 joint, V_003DBF10 *anchor, f32 floor_z, f32 damage) {
-    V_003DBF10 anchor_copy = *anchor;
+struct Moby *rope_spawn(struct Moby *parent, s32 joint, vu0_v4 *anchor, f32 floor_z, f32 damage) {
+    vu0_v4 anchor_copy = *anchor;
     struct Moby *moby = moby_spawn(0x1D3F,0x130);
-    P_003DBF10 *pvars;
+    struct RopeL07Vars *pvars;
     if (moby) {
         struct MobyClass *moby_class = moby->pclass;
-        moby->pad_30[0] = 0xFF;
+        moby->update_dist = 0xFF;
         moby->draw_dist = parent->draw_dist;
         moby->scale = moby_class->scale * 0.3f;
         moby->mode_flags |= 0x100;
@@ -82,7 +83,7 @@ struct Moby *rope_spawn(struct Moby *parent, s32 joint, V_003DBF10 *anchor, f32 
         moby->mode_flags &= ~2;
         pvars->damage = damage;
         pvars->joint = joint;
-        pvars->anchor = anchor_copy;
+        *(vu0_v4 *)&pvars->anchor = anchor_copy;
         pvars->floor_z = floor_z;
         moby_update_bounds(moby);
         rope_straighten(moby);
@@ -103,62 +104,37 @@ void rope_set_state(s32 rope, s32 new_state) {
 /* localdecomp:end func_L07_003DC020 */
 
 /* localdecomp:start func_L07_003DC040 */
-typedef int Q_3DC040 __attribute__((mode(TI)));
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_3DC040;
 extern void moby_joint_matrix(void *, s32, void *);
 extern void vec_set_length(void *, void *, f32);
-extern s32 rope_params_rest;
 __asm__(".extern D_L07_001DE908, 4");
 /* Lays the rope out straight from its joint along the joint's first axis, with no motion
    (previous positions equal the current ones). */
 void rope_straighten(struct Moby *moby) {
-    V_3DC040 matrix[4];
-    V_3DC040 step;
-    P_003DBF10 *pvars = moby->pvar;
-    u8 *p = (u8 *)pvars;
-    Q_3DC040 *pos;
-    Q_3DC040 translation;
+    vu0_v4 matrix[4];
+    vu0_v4 step;
+    struct RopeL07Vars *pvars = moby->pvar;
+    struct RopeStraightenRecord *p = (struct RopeStraightenRecord *)pvars;
+    vu0_q *pos;
+    vu0_q translation;
     s32 i;
     moby_joint_matrix(moby->parent, pvars->joint, matrix);
-    translation = *(Q_3DC040 *)&matrix[3];
-    *(Q_3DC040 *)p = translation;
-    *(Q_3DC040 *)(p + 0x80) = translation;
+    translation = *(vu0_q *)&matrix[3];
+    *(vu0_q *)&p->translation_0 = translation;
+    *(vu0_q *)&p->translation_80 = translation;
     vec_set_length(&step, matrix, *(f32 *)&rope_params_rest);
-    pos = (Q_3DC040 *)(p + 0x10);
+    pos = (vu0_q *)p->pos;
     for (i = 6; i >= 0; i--) {
         vec_add_ab(pos, pos-1, &step);
         pos[8] = *pos;
         pos++;
     }
-    *(void **)(p+0x114) = &rope_params_rest;
-    *(void **)(p+0x110) = &rope_params_rest;
+    p->unk_114 = &rope_params_rest;
+    p->unk_110 = &rope_params_rest;
 }
 /* localdecomp:end func_L07_003DC040 */
 
 /* localdecomp:start func_L07_003DC0C8 */
-typedef struct {
-    f32 link_length;
-    f32 accel_z;
-    f32 velocity_scale;
-    f32 floor_offset;
-    f32 anchor_radius;
-    u8 constraint_passes;
-    u8 fixed_count;
-    u8 anchor_start;
-    u8 max_span;
-    u8 pad18[8];
-} RopeParams;
 
-typedef struct {
-    vu0_v4 link[8];
-    vu0_v4 prev[8];
-    vu0_v4 anchor;
-    RopeParams *params_from;
-    RopeParams *params_to;
-    s32 joint;
-    u8 pad11C[12];
-    f32 floor_z;
-} RopeState;
 
 extern void rope_params_lerp(RopeParams *, RopeParams *, RopeParams *, f32);
 extern void vec_scale(void *, void *, f32);
@@ -173,7 +149,7 @@ void rope_simulate(void *moby) {
     struct Moby *rope = moby;
     RopeParams params;
     vu0_v4 gravity, step, saved, delta, scaled;
-    RopeState *rope_state;
+    struct RopeSimulateVars *rope_state;
     f32 radius_sq, correction;
     s32 i, index, pass, span, next_index;
     vu0_v4 *link, *previous, *first, *next_first;
@@ -181,32 +157,32 @@ void rope_simulate(void *moby) {
 
     rope_state = rope->pvar;
     rope_params_lerp(&params, rope_state->params_from, rope_state->params_to,
-                      (f32)*(u16 *)((u8 *)rope + 0x96) / 17.0f);
-    if (*(u16 *)((u8 *)rope + 0x96) < 17) {
+                      (f32)rope->state_time / 17.0f);
+    if (rope->state_time < 17) {
         params.velocity_scale = 1.0f;
     }
 
     *(vu0_q *)&step = 0;
     step.z = params.accel_z;
-    anchor = &rope_state->anchor;
+    anchor = &rope_state->unk_90[112];
     gravity = step;
     moby_attach_to_joint(rope->parent, rope, rope_state->joint, 0);
     rope->mode_flags &= 0xFFFD;
-    *(vu0_q *)&rope_state->link[0] = *(vu0_q *)&rope->position;
-    *(vu0_q *)&rope_state->prev[0] = *(vu0_q *)&rope->position;
+    rope_state->link = rope->position;
+    rope_state->prev = rope->position;
     vec_set_length(&step, rope->matrix, params.link_length);
     i = 1;
     anchor_pos = &saved;
 
     for (; i < params.fixed_count; i++) {
-        vec_add_ab(&rope_state->link[i], &rope_state->link[i - 1], &step);
-        *(vu0_q *)&rope_state->prev[i] = *(vu0_q *)&rope_state->link[i];
+        vec_add_ab(&((RopeState *)rope_state)->link[i], &((RopeState *)rope_state)->link[i - 1], &step);
+        (&rope_state->prev)[i] = ((RopeState *)rope_state)->link[i];
     }
-    link = &rope_state->link[params.fixed_count];
-    previous = &rope_state->prev[params.fixed_count];
+    link = &((RopeState *)rope_state)->link[params.fixed_count];
+    previous = &(&rope_state->prev)[params.fixed_count];
     index = params.fixed_count;
     for (; index < 8; link++, previous++, index++) {
-        *(vu0_q *)&saved = *(vu0_q *)link;
+        saved = *link;
         vec_sub_ba(&delta, link, previous);
         vec_scale(&delta, &delta, params.velocity_scale);
         vec_add_ab(link, link, &delta);
@@ -215,7 +191,7 @@ void rope_simulate(void *moby) {
     }
 
     for (pass = 0; pass < params.constraint_passes; pass++) {
-        first = &rope_state->link[0];
+        first = &((RopeState *)rope_state)->link[0];
         for (index = 0; index < 7; index = next_index) {
             span = 1;
             next_index = index + 1;
@@ -239,7 +215,7 @@ void rope_simulate(void *moby) {
     vec_rotate_by_matrix(anchor_pos, anchor, rope->parent->matrix);
     vec_add_ab(&saved, &saved, &rope->parent->position);
 
-    link = rope_state->link;
+    link = ((RopeState *)rope_state)->link;
     for (index = 0; index < 8; index++, link++) {
         f32 lower = params.floor_offset + rope_state->floor_z;
         if (link->z < lower) {
@@ -268,8 +244,6 @@ void rope_simulate(void *moby) {
 /* localdecomp:end func_L07_003DC0C8 */
 
 /* localdecomp:start func_L07_003DC4C8 */
-extern f32 lensq_cc2e8(void *);
-extern void vec_scale(void *, void *, f32);
 
 /* Pushes two rope points toward a rest distance, moving only the ones flagged as free. rest_sq
    is the rest distance squared; the square root is approximated. */

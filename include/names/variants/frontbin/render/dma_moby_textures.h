@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_RENDER_DMA_MOBY_TEXTURES_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_RENDER_DMA_MOBY_TEXTURES_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_dma_cursor_003DEF28
 #define front_dma_cursor_003DEF28 D_001DA050_003DEF28
 #undef shrub_texture_chain_slot_003DED18

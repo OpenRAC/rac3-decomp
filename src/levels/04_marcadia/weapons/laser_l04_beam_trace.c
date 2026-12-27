@@ -5,63 +5,23 @@
 #include "names/levels/level_04.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l04_001dfd9c.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/marcadia_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L04_0035A6E0 */
 #include "vu0.h"
 
-typedef struct { vu0_v4 a; vu0_v4 b; vu0_v4 c; } LaserBeamSegment;
-typedef struct { s32 st; s32 pad4; void *f8; s32 fC; } LaserBeamHitState;
-typedef struct LaserHitMoby {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 *f20;
-    u8 *f24;
-    u8 pad28[0xC];
-    u16 f34;
-    u8 pad36[0x68 - 0x36];
-    u8 *f68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 fAA;
-    u8 padAC[4];
-    u8 fB0;
-    u8 padB1[7];
-    struct LaserHitMoby *fB8;
-} LaserHitMoby;
-typedef struct { u8 pad0[0x18]; LaserHitMoby *f18; s16 f1C; } LaserMobyDamageRecord;
-typedef struct {
-    s32 f0;
-    LaserHitMoby *f4;
-    LaserHitMoby *f8;
-    u8 pad0C[0x10];
-    s32 f1C;
-    u8 pad20[4];
-    s32 f24;
-    s32 f28;
-    u8 pad2C[4];
-    LaserHitMoby *f30;
-    s32 f34;
-    u8 pad38[0x50 - 0x38];
-    LaserBeamSegment ent[4];
-    LaserBeamHitState inf[4];
-} LaserEmitterVars;
-typedef struct {
-    vu0_v4 v;
-    u8 pad10[8];
-    u8 f18;
-    u8 pad19;
-    u16 f1A;
-    u8 pad1C[0x30 - 0x1C];
-} LaserDamageRecord;
-typedef struct { u8 pad0[0x18]; LaserHitMoby *tgt; u8 pad1C[4]; vu0_v4 pos; } LaserCollHit;
-typedef struct { u8 pad0[0x1DC]; s16 f1DC; u8 pad1DE[0x25C0 - 0x1DE]; LaserHitMoby *body_moby; } LaserHeroView;
 
-extern LaserCollHit coll_hit_result;
-extern LaserHeroView hero;
+extern struct CollResult coll_hit_result;
+extern struct Hero hero;
 extern s32 level_current;
 extern s32 frame_counter;
 extern u8 *cuboid_table;
 extern u8 *moby_array;
-extern LaserHitMoby *hero_moby[];
+extern struct Moby *hero_moby[];
 extern u8 progress_flags[];
 extern u8 D_001BBB18[];
 __asm__(".extern D_L04_001E1848, 4");
@@ -99,6 +59,7 @@ extern s32 laser_redirect_ready(void *, void *, s32);
 extern void refractor_power_beam(void *, f32);
 extern void moby_set_triggered(void *, s32);
 
+
 /* Copies a 16-byte vector as one quadword. */
 static __inline__ void qcopy_0035A6E0(void *dest, void *src) { *(vu0_q *)dest = *(vu0_q *)src; }
 
@@ -106,18 +67,18 @@ static __inline__ void qcopy_0035A6E0(void *dest, void *src) { *(vu0_q *)dest = 
    their continuations past the Refractor or a target). Clips it against the Refractor's sphere,
    then follows up to five collision hits: it passes through some mobys, lights receivers, ends
    on walls and relays, and hits what else it meets. skip_gadget leaves the sphere test out. */
-void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_index, s32 skip_gadget)
+void laser_l04_beam_trace(struct Moby *moby, LaserL22BeamTraceLaserEmitterVars *pvars, s32 beam_index, s32 skip_gadget)
 {
     vu0_v4 original_end, direction, up, push, from, to, entry, exit, receiver_point;
     LaserDamageRecord damage;
-    LaserBeamSegment *beam = &pvars->ent[beam_index];
-    LaserBeamHitState *hit = &pvars->inf[beam_index];
-    LaserCollHit *contact;
+    LaserL16BeamTraceLaserBeamSegment *beam = &pvars->ent[beam_index];
+    LaserL22BeamTraceLaserBeamHitState *hit = &pvars->inf[beam_index];
+    struct CollResult *contact;
     s32 tries, ends_at_sphere, clip, continue_past, is_relay_beam;
     s32 damage_flags;
-    LaserHitMoby *hit_moby, *carrier;
+    struct Moby *hit_moby, *carrier;
     LaserMobyDamageRecord *record;
-    u8 *hit_pvars;
+    struct LaserL04BeamTraceHitPvars *hit_pvars;
     u8 *hit_class;
     s32 redirect_index, trace_again;
 
@@ -135,13 +96,13 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
     } else {
         damage_info_fill(&damage, moby, damage_flags, 1.0f, &push);
     }
-    damage.f18 = 9;
-    damage.f1A = moby->fAA;
-    if (pvars->f4 != 0) {
+    damage.unk_18 = 9;
+    damage.oclass = moby->oclass;
+    if (pvars->relay != 0) {
         if (beam_index == 2 || beam_index == 3) {
-            coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, pvars->f4);
+            coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, pvars->relay);
         } else {
-            pvars->f4->f34 &= 0xBFFF;
+            pvars->relay->mode_flags &= 0xBFFF;
         }
     }
     if (refractor_is_deployed()) {
@@ -159,7 +120,7 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
             clip = refractor_clip_segment(beam, &beam->b, &entry, &exit);
             if (clip != 0) {
                 if (clip == 2) {
-                    pvars->f0 = 1;
+                    pvars->unk_00 = 1;
                     {
                         s32 off = beam_index * 16 + 8;
                         refractor_set_incoming_beam(moby, beam_index, *(void **)((u8 *)laser_refractor_style_table + off), beam, &entry, -1);
@@ -174,7 +135,7 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
             clip = refractor_clip_segment(beam, &beam->b, &entry, &exit);
             if (clip != 0) {
                 if (clip == 2) {
-                    pvars->f0 = 1;
+                    pvars->unk_00 = 1;
                     {
                         s32 off = beam_index * 16 + 8;
                         refractor_set_incoming_beam(moby, beam_index, *(void **)((u8 *)laser_refractor_style_table + off), beam, &entry, -1);
@@ -186,8 +147,8 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
                     qcopy_0035A6E0(&pvars->ent[beam_index].b, &original_end);
                     laser_l04_beam_trace(moby, pvars, beam_index, 1);
                     coll_ignore_list_restore(laser_ignore_list, &laser_ignore_count);
-                    if (pvars->f4 != 0 && beam_index != 2 && beam_index != 3) {
-                        pvars->f4->f34 |= 0x4000;
+                    if (pvars->relay != 0 && beam_index != 2 && beam_index != 3) {
+                        pvars->relay->mode_flags |= 0x4000;
                     }
                     camera_moby_collision_restore(0);
                     return;
@@ -208,47 +169,47 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
     qcopy_0035A6E0(&to, &beam->b);
     for (tries = 0; tries < 5 && coll_line(&from, &to, 0, 0, &damage); tries++) {
         contact = &coll_hit_result;
-        hit_moby = contact->tgt;
-        if (hit_moby == 0 || hit_moby->fAA == 0x1B92) {
+        hit_moby = contact->moby;
+        if (hit_moby == 0 || hit_moby->oclass == 0x1B92) {
             qcopy_0035A6E0(&beam->b, &contact->pos);
             hit->st = 1;
-            if (pvars->f4 != 0 && is_relay_beam) {
-                if (pvars->f1C != 0) {
-                    if (moby->fB0 != 0xFF) {
-                        if (progress_flags[moby->fB0 + (level_current << 4)] & 0x80) break;
+            if (pvars->relay != 0 && is_relay_beam) {
+                if (pvars->unk_1C != 0) {
+                    if (moby->mission != 0xFF) {
+                        if (progress_flags[moby->mission + (level_current << 4)] & 0x80) break;
                     }
-                    if (pvars->f34 != -1) {
-                        if (D_001BBB18[pvars->f34 + (level_current << 3)] != 0) break;
+                    if (pvars->unk_34 != -1) {
+                        if (D_001BBB18[pvars->unk_34 + (level_current << 3)] != 0) break;
                     }
                 }
-                laser_relay_shut_off(pvars->f4);
+                laser_relay_shut_off(pvars->relay);
             }
             break;
         }
-        if (hit_moby->fAA == 0x192F || hit_moby->fAA == 0x1930 || hit_moby->fAA == 0x1A77) {
+        if (hit_moby->oclass == 0x192F || hit_moby->oclass == 0x1930 || hit_moby->oclass == 0x1A77) {
             qcopy_0035A6E0(&from, &contact->pos);
             if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, hit_moby) == 0) break;
             continue;
         }
-        if (hit_moby->fAA == 0x1BA8) {
-            LaserHitMoby *t1;
+        if (hit_moby->oclass == 0x1BA8) {
+            struct Moby *t1;
             t1 = 0;
             moby_set_triggered(hit_moby, 1);
-            redirect_index = *(s32 *)contact->tgt->f68;
-            if (redirect_index != -1) contact->tgt = (LaserHitMoby *)(moby_array + (redirect_index << 8));
-            if ((pvars->f24 != -1 && (u8 *)contact->tgt == moby_array + (pvars->f24 << 8)) ||
-                (pvars->f28 != -1 && (u8 *)contact->tgt == moby_array + (pvars->f28 << 8))) {
-                t1 = coll_hit_result.tgt;
+            redirect_index = *(s32 *)contact->moby->pvar;
+            if (redirect_index != -1) contact->moby = (struct Moby *)(moby_array + (redirect_index << 8));
+            if ((pvars->unk_24 != -1 && (u8 *)contact->moby == moby_array + (pvars->unk_24 << 8)) ||
+                (pvars->unk_28 != -1 && (u8 *)contact->moby == moby_array + (pvars->unk_28 << 8))) {
+                t1 = coll_hit_result.moby;
             }
             if (t1 == 0) {
                 qcopy_0035A6E0(&from, &coll_hit_result.pos);
-                if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.tgt) == 0) break;
+                if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.moby) == 0) break;
                 continue;
             }
             laser_receiver_get_point(t1, &receiver_point);
             if (laser_path_reaches(beam, &receiver_point, &receiver_point)) {
                 qcopy_0035A6E0(&beam->b, &receiver_point);
-                pvars->f8 = t1;
+                pvars->unk_08 = t1;
                 laser_receiver_set_lit(t1, moby, 1);
                 hit->st = 3;
                 break;
@@ -256,47 +217,47 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
             if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, t1) == 0) break;
             continue;
         }
-        if (hit_moby->fAA == 0x1860 || hit_moby->fAA == 0x1751) {
-            LaserHitMoby *t2;
+        if (hit_moby->oclass == 0x1860 || hit_moby->oclass == 0x1751) {
+            struct Moby *t2;
             s32 n2;
             t2 = 0;
-            if (hit_moby->fAA == 0x1860) {
-                carrier = moby->fB8;
-                if (carrier != 0 && (n2 = *(s32 *)(carrier->f68 + 0x13C)) != -1 &&
-                    vec_distance_squared(&carrier->pos, cuboid_table + (n2 << 7) + 0x30) > 1.6899998f) {
+            if (hit_moby->oclass == 0x1860) {
+                carrier = moby->parent;
+                if (carrier != 0 && (n2 = ((LaserRecordSettings *)carrier->pvar)->cuboid) != -1 &&
+                    vec_distance_squared(&carrier->position, cuboid_table + (n2 << 7) + 0x30) > 1.6899998f) {
                     qcopy_0035A6E0(&from, &contact->pos);
-                    if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->tgt) == 0) break;
+                    if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->moby) == 0) break;
                     continue;
                 }
-                if (pvars->f30 != 0) {
-                    t2 = pvars->f30;
-                } else if ((pvars->f24 != -1 && (u8 *)coll_hit_result.tgt == moby_array + (pvars->f24 << 8)) ||
-                           (pvars->f28 != -1 && (u8 *)coll_hit_result.tgt == moby_array + (pvars->f28 << 8))) {
-                    t2 = coll_hit_result.tgt;
+                if (pvars->unk_30 != 0) {
+                    t2 = pvars->unk_30;
+                } else if ((pvars->unk_24 != -1 && (u8 *)coll_hit_result.moby == moby_array + (pvars->unk_24 << 8)) ||
+                           (pvars->unk_28 != -1 && coll_hit_result.moby == moby_array + (pvars->unk_28 << 8))) {
+                    t2 = coll_hit_result.moby;
                 }
             } else {
-                hit_pvars = hit_moby->f68;
-                n2 = *(s32 *)(hit_pvars + 0x13C);
-                if (n2 != -1 && vec_distance_squared(&hit_moby->pos, cuboid_table + (n2 << 7) + 0x30) > 1.6899998f) {
+                hit_pvars = hit_moby->pvar;
+                n2 = hit_pvars->unk_13C;
+                if (n2 != -1 && vec_distance_squared(&hit_moby->position, cuboid_table + (n2 << 7) + 0x30) > 1.6899998f) {
                     qcopy_0035A6E0(&from, &contact->pos);
-                    if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->tgt) == 0) break;
+                    if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->moby) == 0) break;
                     continue;
                 }
                 t2 = 0;
-                if ((pvars->f24 != -1 && *(u8 **)(hit_pvars + 0x12C) == moby_array + (pvars->f24 << 8)) ||
-                    (pvars->f28 != -1 && *(u8 **)(hit_pvars + 0x12C) == moby_array + (pvars->f28 << 8))) {
-                    t2 = *(LaserHitMoby **)(hit_pvars + 0x12C);
+                if ((pvars->unk_24 != -1 && hit_pvars->unk_12C == moby_array + (pvars->unk_24 << 8)) ||
+                    (pvars->unk_28 != -1 && hit_pvars->unk_12C == moby_array + (pvars->unk_28 << 8))) {
+                    t2 = hit_pvars->unk_12C;
                 }
             }
             if (t2 == 0) {
                 qcopy_0035A6E0(&from, &coll_hit_result.pos);
-                if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.tgt) == 0) break;
+                if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.moby) == 0) break;
                 continue;
             }
             laser_receiver_get_point(t2, &receiver_point);
             if (laser_path_reaches(beam, &receiver_point, &receiver_point)) {
                 qcopy_0035A6E0(&beam->b, &receiver_point);
-                pvars->f8 = t2;
+                pvars->unk_08 = t2;
                 laser_receiver_set_lit(t2, moby, 1);
                 hit->st = 3;
                 break;
@@ -304,8 +265,8 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
             if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, t2) == 0) break;
             continue;
         }
-        if (hit_moby->fAA == 0x185F) {
-            if (hit_moby != pvars->f4) {
+        if (hit_moby->oclass == 0x185F) {
+            if (hit_moby != pvars->relay) {
                 if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, hit_moby) == 0) break;
                 if (beam_index == 0 || beam_index == 2) {
                     continue_past = 1;
@@ -313,38 +274,38 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
                     break;
                 }
             }
-            if (pvars->f4 != 0 && (beam_index == 0 || beam_index == 1)) {
+            if (pvars->relay != 0 && (beam_index == 0 || beam_index == 1)) {
                 hit->st = 4;
-                qcopy_0035A6E0(&beam->b, &pvars->f4->pos);
+                qcopy_0035A6E0(&beam->b, &pvars->relay->position);
                 break;
             }
             qcopy_0035A6E0(&from, &coll_hit_result.pos);
-            if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.tgt) == 0) break;
+            if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.moby) == 0) break;
             continue;
         }
-        if (!(hit_moby->f34 & 0x4000)) {
+        if (!(hit_moby->mode_flags & 0x4000)) {
             qcopy_0035A6E0(&beam->b, &contact->pos);
             hit->st = 1;
-            if (pvars->f4 != 0 && is_relay_beam) {
-                if (pvars->f1C != 0) {
-                    if (moby->fB0 != 0xFF) {
-                        if (progress_flags[moby->fB0 + (level_current << 4)] & 0x80) break;
+            if (pvars->relay != 0 && is_relay_beam) {
+                if (pvars->unk_1C != 0) {
+                    if (moby->mission != 0xFF) {
+                        if (progress_flags[moby->mission + (level_current << 4)] & 0x80) break;
                     }
-                    if (pvars->f34 != -1) {
-                        if (D_001BBB18[pvars->f34 + (level_current << 3)] != 0) break;
+                    if (pvars->unk_34 != -1) {
+                        if (D_001BBB18[pvars->unk_34 + (level_current << 3)] != 0) break;
                     }
                 }
-                laser_relay_shut_off(pvars->f4);
+                laser_relay_shut_off(pvars->relay);
             }
             break;
         }
         if (hit_moby == hero.body_moby) {
             if (refractor_is_deployed()) {
                 qcopy_0035A6E0(&from, &contact->pos);
-                if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->tgt) == 0) break;
+                if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->moby) == 0) break;
                 continue;
             }
-            if (contact->tgt == hero.body_moby) {
+            if (contact->moby == hero.body_moby) {
                 if (shield_charger_points_get() != 0.0f) {
                     if (beam_index == 0 || beam_index == 2) {
                         continue_past = 1;
@@ -352,7 +313,7 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
                         break;
                     }
                     qcopy_0035A6E0(&from, &contact->pos);
-                    if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->tgt) == 0) break;
+                    if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, contact->moby) == 0) break;
                     continue;
                 }
             }
@@ -363,23 +324,23 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
             break;
         }
         qcopy_0035A6E0(&from, &coll_hit_result.pos);
-        if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.tgt) == 0) break;
-        if (coll_hit_result.tgt == hero.body_moby) {
-            if (hero.f1DC >= 2) continue;
-        } else if (moby_is_class_500_to_540(coll_hit_result.tgt) != 0 || ((hit_class = coll_hit_result.tgt->f24) != 0 && hit_class[0x46] == 0x16)) {
+        if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, coll_hit_result.moby) == 0) break;
+        if (coll_hit_result.moby == hero.body_moby) {
+            if (hero.invulnerable_frames >= 2) continue;
+        } else if (moby_is_class_500_to_540(coll_hit_result.moby) != 0 || ((hit_class = (u8 *)coll_hit_result.moby->pclass) != 0 && hit_class[0x46] == 0x16)) {
             /* The same moby is only hit again after 50 frames. */
-            if (coll_hit_result.tgt == hit->f8 && frame_counter - hit->fC < 50) continue;
+            if (coll_hit_result.moby == hit->unk_08 && frame_counter - hit->unk_0C < 50) continue;
         } else {
-            record = moby_damage_record(coll_hit_result.tgt);
+            record = moby_damage_record(coll_hit_result.moby);
             if (record == 0) {
-                if (coll_hit_result.tgt == hit->f8 && frame_counter - hit->fC < 50) continue;
+                if (coll_hit_result.moby == hit->unk_08 && frame_counter - hit->unk_0C < 50) continue;
             } else {
-                if (record->f18 == moby && record->f1C < 0x31) continue;
+                if (record->unk_18 == moby && record->unk_1C < 0x31) continue;
             }
         }
-        hit->f8 = coll_hit_result.tgt;
-        hit->fC = frame_counter;
-        class_sound_play(2, 0, coll_hit_result.tgt, 0x1937);
+        hit->unk_08 = coll_hit_result.moby;
+        hit->unk_0C = frame_counter;
+        class_sound_play(2, 0, coll_hit_result.moby, 0x1937);
     }
     if (ends_at_sphere) {
         switch (beam_index) {
@@ -410,8 +371,8 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
             if (beam_index == 0) beam_index = 1; else beam_index = 3;
             vec_scale(&pvars->ent[beam_index], &direction, -0.01f);
             if (continue_past != 0 || coll_line(&beam->b, &exit, 0, hero_moby[0], 0) != 0) {
-                LaserHitMoby *m = coll_hit_result.tgt;
-                if (m == 0 || !((m->f34 & 0x4000) || m->fAA == 0x1BA8 || m->fAA == 0x1860 || m->fAA == 0x185F)) {
+                struct Moby *m = coll_hit_result.moby;
+                if (m == 0 || !((m->mode_flags & 0x4000) || m->oclass == 0x1BA8 || m->oclass == 0x1860 || m->oclass == 0x185F)) {
                     trace_again = 0;
                 } else {
                     vec_add_ba(&pvars->ent[beam_index].a, &pvars->ent[beam_index].a, &beam->b);
@@ -428,8 +389,8 @@ void laser_l04_beam_trace(LaserHitMoby *moby, LaserEmitterVars *pvars, s32 beam_
         }
     }
     coll_ignore_list_restore(laser_ignore_list, &laser_ignore_count);
-    if (pvars->f4 != 0 && beam_index != 2 && beam_index != 3) {
-        pvars->f4->f34 |= 0x4000;
+    if (pvars->relay != 0 && beam_index != 2 && beam_index != 3) {
+        pvars->relay->mode_flags |= 0x4000;
     }
     camera_moby_collision_restore(0);
 }

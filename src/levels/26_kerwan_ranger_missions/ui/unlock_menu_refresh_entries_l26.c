@@ -2,17 +2,10 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_26.h"
 #include "names/levels/shared.h"
+#include "structs/globals_weapons.h"
 
 /* localdecomp:start func_L26_004A4A90 */
-typedef struct UnlockMenuRowL26 {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockMenuRowL26;
-extern UnlockMenuRowL26 unlock_menu_rows_l26[];
+extern struct UnlockMenuRows unlock_menu_rows_l26[];
 __asm__(".extern D_L26_002EBD18, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -26,22 +19,22 @@ int challenge_mode_active(void);
 void unlock_menu_refresh_entries_l26(void) {
     int i;
     int j;
-    for (i = 0; unlock_menu_rows_l26[i].a0; i++) {
+    for (i = 0; unlock_menu_rows_l26[i].unk_00; i++) {
         switch (unlock_menu_rows_l26[i].kind) {
         case 0:
             unlock_menu_rows_l26[i].flag = challenge_mode_active() ||
-                (popup_seen_bits[unlock_menu_rows_l26[i].c >> 2] & (1 << (unlock_menu_rows_l26[i].c & 0x1F)));
+                (popup_seen_bits[unlock_menu_rows_l26[i].unk_0C >> 2] & (1 << (unlock_menu_rows_l26[i].unk_0C & 0x1F)));
             break;
         case 1:
             unlock_menu_rows_l26[i].flag = 1;
-            for (j = 0; ((unsigned *)unlock_menu_rows_l26[i].c)[j]; j++) {
+            for (j = 0; ((unsigned *)unlock_menu_rows_l26[i].unk_0C)[j]; j++) {
                 unlock_menu_rows_l26[i].flag = challenge_mode_active() ||
                     (unlock_menu_rows_l26[i].flag &&
-                     (popup_seen_bits[((unsigned *)unlock_menu_rows_l26[i].c)[j] >> 2] & (1 << (((unsigned *)unlock_menu_rows_l26[i].c)[j] & 0x1F))));
+                     (popup_seen_bits[((unsigned *)unlock_menu_rows_l26[i].unk_0C)[j] >> 2] & (1 << (((unsigned *)unlock_menu_rows_l26[i].unk_0C)[j] & 0x1F))));
             }
             break;
         case 2:
-            unlock_menu_rows_l26[i].flag = (popup_seen_bits[unlock_menu_rows_l26[i].c >> 2] & (1 << (unlock_menu_rows_l26[i].c & 0x1F))) != 0;
+            unlock_menu_rows_l26[i].flag = (popup_seen_bits[unlock_menu_rows_l26[i].unk_0C >> 2] & (1 << (unlock_menu_rows_l26[i].unk_0C & 0x1F))) != 0;
             break;
         case 3:
             unlock_menu_rows_l26[i].flag = D_00142693[0] != 0;
@@ -49,7 +42,7 @@ void unlock_menu_refresh_entries_l26(void) {
             break;
         case 4:
         default:
-            if (unlock_menu_rows_l26[i].a0 == 0x1C3) unlock_menu_rows_l26[i].flag = 1;
+            if (unlock_menu_rows_l26[i].unk_00 == 0x1C3) unlock_menu_rows_l26[i].flag = 1;
             else {
                 unlock_menu_rows_l26[i].flag = D_00142693[0] != 0;
                 unlock_menu_rows_l26[i].flag = challenge_mode_active();

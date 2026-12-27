@@ -1,13 +1,14 @@
 #include "common.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 
 
 /* localdecomp:start func_L39_005B4510 */
-extern float func_L39_005B4510(float scale);
+extern float scale_by_one_minus_random_squared_mp(float scale);
 extern int mp_rand(void);
 
 /* from rac2-decomp's func_L02_0031E918, renamed */
-float func_L39_005B4510(float scale)
+float scale_by_one_minus_random_squared_mp(float scale)
 {
   float r = ((float) (0xFFF & (mp_rand() >> 16))) * (1.0f / 4096.0f);
   float new_var;

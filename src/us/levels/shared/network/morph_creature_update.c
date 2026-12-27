@@ -1,238 +1,189 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_00527C88 (src/levels/shared/L39_00524E00.c) */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00525030;
-typedef struct AimTargetClass { u8 pad0[0x10]; void *p10; } AimTargetClass;
-typedef struct AimTargetMoby {
-    u8 pad0[0x10];
-    V_00525030 pos;
-    u8 pad20[4];
-    AimTargetClass *p24;
-    u8 pad28[0x70];
-    void *p98;
-    u8 pad9C[0xE];
-    s16 hAA;
-    u8 padAC[0x14];
-    V_00525030 vC0;
-    u8 padD0[0x10];
-    V_00525030 vE0;
-    u8 padF0[8];
-    f32 fF8;
-} AimTargetMoby;
-typedef struct AimCollResult { u8 pad0[0x18]; AimTargetMoby *hit; u8 pad1C[4]; V_00525030 pos; } AimCollResult;
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00388800(void *, void *);
-extern AimCollResult coll_result_mp_us;
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 vec_distance_xy_us(void *, void *);
+extern struct CollResult coll_result_mp_us;
 extern s32 non_flat_gravity_mp_us;
 #include "vu0.h"
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern f32 func_00388A28(f32, f32);
-extern s32 func_00388398(void *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern s32 timer_tick_us(void *);
 extern s32 rand_int_mp_us(s32, s32);
 #include "vu0.h"
 #include "vu0.h"
-extern void func_00388830(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
 extern f32 rand_range_mp_us(f32, f32);
 extern s32 rand_below_mp_us(s32);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern void func_00388830(void *, void *, f32);
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_005277E0 */
-typedef struct {
-    u8 p00[0x10];
-    V_00525030 pos;
-    u8 state;
-    u8 p21[0x27];
-    f32 f48;
-    u8 p4C[0x14];
-    u8 f60;
-    u8 p61[7];
-    struct MorphCreatureVars *f68;
-    u8 p6C[0x54];
-    V_00525030 vC0;
-    u8 pD0[0x28];
-    f32 fF8;
-} MorphCreatureMoby;
-typedef struct {
-    u8 p0[0xA0];
-    V_00525030 posA0;
-    u8 pB0[0x2474];
-    void *f2524;
-} MorphCreatureOwner;
-typedef struct MorphCreatureVars {
-    u8 p0[0x78];
-    u8 f78[0x18];
-    s32 f90;
-    u8 p94[8];
-    MorphCreatureOwner *f9C;
-} MorphCreatureVars;
 
 extern s32 damage_queue_get(void *, s32, s32);
-extern void morph_creature_burst();
+extern void morph_creature_burst_us();
 extern void blob_shadow_add(void *, f32);
-extern f32 rand_range_mp_us(f32, f32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern f32 func_00389380(f32, f32);
+extern f32 angle_add_us(f32, f32);
 extern void moby_yaw_turn_towards(void *, f32, f32, void *, f32, f32);
 extern void moby_set_state(void *, s32, s32);
-extern s32 func_00388398(void *);
-extern s32 rand_below_mp_us(s32);
-extern s32 rand_int_mp_us(s32, s32);
-extern void func_00388830(void *, void *, f32);
 extern s32 move_with_collision_mp(void *, void *, void *, f32, s32, f32, f32, f32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void moby_gravity_up(void *, void *, s32);
-extern s32 func_003D00C0(void);
-extern f32 func_003BE7F0(void *, s32, s32, f32);
+extern s32 collision_hit_material_us(void);
+extern f32 raycast_down_height_us(void *, s32, s32, f32);
 __asm__(".extern D_L39_00242B40, 16");
 extern s32 D_L39_00242B40;
 
-void morph_creature_update(MorphCreatureMoby *obj) {
-    V_00525030 t0;
-    V_00525030 t1;
-    V_00525030 pos;
-    V_00525030 t30;
-    V_00525030 t40;
-    MorphCreatureVars *p;
+/* Update for the small creature a morphed moby becomes: it idles and wanders, reacts when the
+   player who morphed it is within 2 units, and follows the ground. It bursts when damaged, when
+   it starts on certain collision materials or when it leaves the 2 to 1021 world bounds. */
+void morph_creature_update_us(struct Moby *obj) {
+    vu0_v4 t0;
+    vu0_v4 t1;
+    vu0_v4 pos;
+    vu0_v4 t30;
+    vu0_v4 t40;
+    MpIsValidTargetMorphCreatureVars *p;
     MorphCreatureOwner *q;
     void *w;
     f32 r2;
     s32 n;
 
-    p = obj->f68;
+    p = obj->pvar;
     if (damage_queue_get(obj, 0x8010000, 0)) {
-        morph_creature_burst(obj);
+        morph_creature_burst_us(obj);
         return;
     }
-    q = p->f9C;
-    func_00388A28(obj->pos.x - q->posA0.x, obj->pos.y - q->posA0.y);
+    q = p->morpher;
+    fast_atan2_us(obj->position.x - q->posA0.x, obj->position.y - q->posA0.y);
     blob_shadow_add(obj, 0.5f);
     switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (obj->f60 & 2) {
+        if (obj->anim_flags & 2) {
             r2 = rand_range_mp_us(0.0f, 100.0f);
             if (r2 >= 0.0f && r2 < 20.0f) {
-                func_003BE4F0(obj, 0, 0, 10);
+                moby_anim_blend_us(obj, 0, 0, 10);
             }
             if (r2 >= 20.0f && r2 < 50.0f) {
-                func_003BE4F0(obj, 4, 0, 10);
+                moby_anim_blend_us(obj, 4, 0, 10);
             }
             if (r2 >= 50.0f && r2 < 100.0f) {
-                func_003BE4F0(obj, 1, 0, 10);
+                moby_anim_blend_us(obj, 1, 0, 10);
             }
         }
-        if (func_00388800(&obj->pos, &q->posA0) < 2.0f && D_L39_00242B40 == 0 && non_flat_gravity_mp_us == 0) {
+        if (vec_distance_xy_us(&obj->position, &q->posA0) < 2.0f && D_L39_00242B40 == 0 && non_flat_gravity_mp_us == 0) {
             moby_set_state(obj, 2, -1);
-            func_003BE4F0(obj, 2, 0, 10);
-            obj->f48 = 0.75f;
+            moby_anim_blend_us(obj, 2, 0, 10);
+            obj->anim_speed = 0.75f;
         }
-        if (func_00388398(&p->f90)) {
+        if (timer_tick_us(&p->unk_90)) {
             if (D_L39_00242B40 == 0 && non_flat_gravity_mp_us == 0) {
                 if (rand_below_mp_us(2)) {
                     moby_set_state(obj, 5, -1);
-                    p->f90 = rand_int_mp_us(400, 600);
-                    func_003BE4F0(obj, 2, 0, 10);
-                    obj->f48 = 0.75f;
+                    p->unk_90 = rand_int_mp_us(400, 600);
+                    moby_anim_blend_us(obj, 2, 0, 10);
+                    obj->anim_speed = 0.75f;
                 } else {
                     moby_set_state(obj, 6, -1);
-                    p->f90 = rand_int_mp_us(180, 360);
-                    func_003BE4F0(obj, 3, 0, 10);
+                    p->unk_90 = rand_int_mp_us(180, 360);
+                    moby_anim_blend_us(obj, 3, 0, 10);
                 }
             }
         }
         break;
     case 6:
-        if (obj->f60 & 2) {
-            func_003BE4F0(obj, 3, 0, 10);
+        if (obj->anim_flags & 2) {
+            moby_anim_blend_us(obj, 3, 0, 10);
         }
-        if (func_00388398(&p->f90)) {
+        if (timer_tick_us(&p->unk_90)) {
             moby_set_state(obj, 1, -1);
-            p->f90 = rand_int_mp_us(120, 600);
-            func_003BE4F0(obj, rand_below_mp_us(2), 0, 10);
+            p->unk_90 = rand_int_mp_us(120, 600);
+            moby_anim_blend_us(obj, rand_below_mp_us(2), 0, 10);
         }
         break;
     case 5:
-        if (obj->f60 & 2) {
-            func_003BE4F0(obj, 2, 0, 10);
-            obj->f48 = 0.75f;
+        if (obj->anim_flags & 2) {
+            moby_anim_blend_us(obj, 2, 0, 10);
+            obj->anim_speed = 0.75f;
         }
-        if (func_00388800(&obj->pos, &q->posA0) < 2.0f) {
+        if (vec_distance_xy_us(&obj->position, &q->posA0) < 2.0f) {
             moby_set_state(obj, 2, -1);
-            obj->f48 = 0.1f;
-            func_003BE4F0(obj, 2, 0, 10);
+            obj->anim_speed = 0.1f;
+            moby_anim_blend_us(obj, 2, 0, 10);
         }
-        if (func_00388398(&p->f90)) {
+        if (timer_tick_us(&p->unk_90)) {
             moby_set_state(obj, 1, -1);
-            p->f90 = rand_int_mp_us(400, 600);
+            p->unk_90 = rand_int_mp_us(400, 600);
         }
-        w = p->f78;
-        moby_yaw_turn_towards(obj, func_00389380(obj->fF8, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544411f, w, 0.00043633234f, 0.013089971f);
-        func_00388830(&t1, &obj->vC0, 0.004166667f);
-        vec_add_ba(&t0, &obj->pos, &t1);
-        pos = obj->pos;
-        if (move_with_collision_mp(obj, &obj->pos, &t0, 0.1f, 2, 0.7f, 0.25f, 0.52359879f)) {
-            if (coll_sphere_push(&obj->pos, 1, obj, 0.5f) && coll_result_mp_us.hit != 0) {
-                obj->pos = pos;
+        w = p->unk_78;
+        moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544411f, w, 0.00043633234f, 0.013089971f);
+        vec_set_length_us(&t1, &obj->matrix[0], 0.004166667f);
+        vec_add_ba(&t0, &obj->position, &t1);
+        pos = obj->position;
+        if (move_with_collision_mp(obj, &obj->position, &t0, 0.1f, 2, 0.7f, 0.25f, 0.52359879f)) {
+            if (coll_sphere_push(&obj->position, 1, obj, 0.5f) && coll_result_mp_us.moby != 0) {
+                obj->position = pos;
             }
         } else {
-            moby_yaw_turn_towards(obj, func_00389380(obj->fF8, rand_range_mp_us(20.0f, 135.0f) * 0.0174532924f), 4.8481368e-05f, w, 0.00043633234f, 0.013089971f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(20.0f, 135.0f) * 0.0174532924f), 4.8481368e-05f, w, 0.00043633234f, 0.013089971f);
         }
         break;
     case 2:
-        if (func_00388800(&obj->pos, &q->posA0) < 2.0f) {
-            w = p->f78;
-            moby_yaw_turn_towards(obj, func_00389380(obj->fF8, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544411f, w, 0.00043633234f, 0.013089971f);
-            func_00388830(&t1, &obj->vC0, 0.004166667f);
-            vec_add_ba(&t0, &obj->pos, &t1);
-            pos = obj->pos;
-            if (move_with_collision_mp(obj, &obj->pos, &t0, 0.5f, 2, 0.7f, 0.25f, 0.52359879f)) {
-                if (coll_sphere_push(&obj->pos, 1, obj, 0.5f) && coll_result_mp_us.hit != 0) {
-                    obj->pos = pos;
+        if (vec_distance_xy_us(&obj->position, &q->posA0) < 2.0f) {
+            w = p->unk_78;
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544411f, w, 0.00043633234f, 0.013089971f);
+            vec_set_length_us(&t1, &obj->matrix[0], 0.004166667f);
+            vec_add_ba(&t0, &obj->position, &t1);
+            pos = obj->position;
+            if (move_with_collision_mp(obj, &obj->position, &t0, 0.5f, 2, 0.7f, 0.25f, 0.52359879f)) {
+                if (coll_sphere_push(&obj->position, 1, obj, 0.5f) && coll_result_mp_us.moby != 0) {
+                    obj->position = pos;
                 }
             } else {
-                moby_yaw_turn_towards(obj, func_00389380(obj->fF8, rand_range_mp_us(-90.0f, -10.0f) * 0.0174532924f), 5.8177644e-05f, w, 0.00043633234f, 0.013089971f);
+                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-90.0f, -10.0f) * 0.0174532924f), 5.8177644e-05f, w, 0.00043633234f, 0.013089971f);
             }
         } else {
-            obj->f48 = 1.0f;
+            obj->anim_speed = 1.0f;
             moby_set_state(obj, 1, -1);
         }
         break;
     case 4:
         moby_gravity_up(obj, &pos, 0);
-        func_00388830(&pos, &pos, 4.0f);
-        vec_add_ba(&t30, &obj->pos, &pos);
-        func_00388830(&pos, &pos, -1.0f);
-        vec_add_ba(&t40, &obj->pos, &pos);
-        if (func_003CE740(&t40, &t30, 0, obj, 0)) {
-            if (coll_result_mp_us.hit != q->f2524) {
-                obj->pos = coll_result_mp_us.pos;
+        vec_set_length_us(&pos, &pos, 4.0f);
+        vec_add_ba(&t30, &obj->position, &pos);
+        vec_set_length_us(&pos, &pos, -1.0f);
+        vec_add_ba(&t40, &obj->position, &pos);
+        if (coll_line_us(&t40, &t30, 0, obj, 0)) {
+            if (coll_result_mp_us.moby != q->unk_2524) {
+                obj->position = coll_result_mp_us.pos;
             }
         }
-        n = func_003D00C0();
+        n = collision_hit_material_us();
         if (n > 0 && n != 10 && D_L39_00242B40 == 0) {
-            morph_creature_burst(obj);
+            morph_creature_burst_us(obj);
             return;
         }
         moby_set_state(obj, 0, -1);
         break;
     }
     if (D_L39_00242B40 == 0 && non_flat_gravity_mp_us == 0) {
-        pos = obj->pos;
+        pos = obj->position;
         pos.z += 0.5f;
-        obj->pos.z = func_003BE7F0(&pos, 0, 0, 0.5f);
+        obj->position.z = raycast_down_height_us(&pos, 0, 0, 0.5f);
     }
-    if (obj->pos.x < 2.0f || 1021.0f < obj->pos.x || obj->pos.y < 2.0f || 1021.0f < obj->pos.y ||
-        obj->pos.z < 2.0f || 1021.0f < obj->pos.z) {
-        morph_creature_burst(obj);
+    if (obj->position.x < 2.0f || 1021.0f < obj->position.x || obj->position.y < 2.0f || 1021.0f < obj->position.y ||
+        obj->position.z < 2.0f || 1021.0f < obj->position.z) {
+        morph_creature_burst_us(obj);
     }
 }
 /* localdecomp:end func_L39_005277E0 */

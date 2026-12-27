@@ -1,20 +1,24 @@
 #include "common.h"
 #include "enums/image_header.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_movie.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_initialize_front_end(void);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_initialize_front_end */
-typedef struct { s32 pal; u8 pad4[0xA9]; u8 widescreen; u8 padAE[9]; u8 language; } BootOptions;
-typedef struct { u8 pad0[0x64C]; s32 base; u8 pad650[8]; s32 offset; s32 sectors; } BootDisc;
-typedef struct { u8 pad[0x24]; s32 region0, region1, region2, region3, region4, region5, region6, region7; } TextureRegions;
-typedef struct { u8 pad[0x18]; s32 firstSlot; u8 pad1C[0x14]; s32 secondSlot; } TextureCache;
-typedef struct { s32 offset; s32 length; } ImagePart;
-typedef struct { u8 pad[0x40]; s32 moduleOffset; s32 moduleSize; ImagePart parts[13]; } ImageDirectory;
+typedef struct {
+    /* 0x00 */ s32 offset;
+    /* 0x04 */ s32 length;
+} ImagePart;
+typedef struct {
+    /* 0x00 */ u8 pad[0x40];
+    /* 0x40 */ s32 moduleOffset;
+    /* 0x44 */ s32 moduleSize;
+    /* 0x48 */ ImagePart parts[13];
+} ImageDirectory;
 typedef struct { u16 characters[15]; } ServerText15;
 typedef struct { u16 characters[16]; } ServerText16;
 typedef struct { u16 characters[17]; } ServerText17;
@@ -37,13 +41,13 @@ typedef struct {
     u8 defaultsReady;
 } StartupNetworkState;
 
-extern BootOptions mp_player_settings;
+extern struct MpPlayerSettings mp_player_settings;
 extern u8 mp_launch_flag_count;
 __asm__(".extern mp_launch_flag_count, 16");
 extern s32 mp_video_mode_flag;
 __asm__(".extern mp_video_mode_flag, 16");
 extern u8 mp_iop_reset_argument[];
-extern BootDisc mp_disc_directory;
+extern struct MpDiscDirectory mp_disc_directory;
 extern u8 mp_startup_dma_chain[];
 extern u8 D_01F2BEF8[];
 extern u8 mp_high_memory_base[];
@@ -52,8 +56,8 @@ extern StartupNetworkState mp_network_state;
 extern ServerText15 mp_startup_server_name_0;
 extern ServerText16 mp_startup_server_name_1;
 extern ServerText17 mp_startup_server_name_2;
-extern TextureRegions mp_vram_layout;
-extern TextureCache mp_transition_state;
+extern struct MpVramLayout mp_vram_layout;
+extern struct MpTransitionState mp_transition_state;
 extern s32 D_002402A0;
 __asm__(".extern D_002402A0, 16");
 extern s32 D_002402A4;
@@ -66,10 +70,6 @@ extern u8 mp_blank_tile[];
 extern u8 mp_movie_event_ring[];
 
 extern void func_00133100(void);
-extern void mp_sync_iop_services(void);
-extern void mp_init_memory_slots(void);
-extern void func_00285A48(void);
-extern void mp_transfer_iop_module(s32, s32, s32, s32, s32);
 extern void mp_sync_iop_services(void);
 extern void mp_init_memory_slots(void);
 extern void func_00285A48(void);
@@ -121,8 +121,10 @@ extern s32 sce_gs_sync_path(s32, s32);
 extern void mp_load_boot_texture(void);
 extern s32 mp_init_font_stage(s32);
 extern void mp_init_event_ring(void *);
-/* mp_initialize_front_end: Start video, disc, IOP and frame services. Load the startup image,
-   seed the network state and prepare textures, fonts and timing for the first screen. */
+/*
+ * Start video, disc, IOP and frame services. Load the startup image, seed the network state and
+ * prepare textures, fonts and timing for the first screen.
+ */
 void mp_initialize_front_end(void) {
     u32 workspace[512];
     u32 moduleArg;
@@ -168,7 +170,7 @@ void mp_initialize_front_end(void) {
     mp_kick_vif0_chain((u32)mp_startup_dma_chain);
     mp_read_directory(D_01F2BEF8);
     archive = mp_high_memory_base - (mp_disc_directory.sectors << 11);
-    mp_read_sectors(mp_disc_directory.offset + mp_disc_directory.base, mp_disc_directory.sectors, archive);
+    mp_read_sectors(mp_disc_directory.offset_658 + mp_disc_directory.base_64C, mp_disc_directory.sectors, archive);
     func_001264E0(0);
     image = (ImageDirectory *)IMAGE_HEADER_ADDRESS;
     func_0028BBE0(archive, (u32)image);
@@ -229,7 +231,7 @@ void mp_initialize_front_end(void) {
     mp_vram_layout.region1 = 0x60000;
     mp_vram_layout.region2 = 0x70000;
     mp_vram_layout.region3 = 0xB0000;
-    mp_vram_layout.region4 = 0xF0000;
+    mp_vram_layout.pixel_base = 0xF0000;
     mp_vram_layout.region5 = 0x160000;
     mp_vram_layout.region6 = 0x1D0000;
     mp_vram_layout.region7 = 0x1E0000;
@@ -237,8 +239,8 @@ void mp_initialize_front_end(void) {
     D_002402A0 = -1;
     D_002402D0 = -1;
     D_002402E0 = -1;
-    mp_transition_state.secondSlot = -1;
-    mp_transition_state.firstSlot = -1;
+    mp_transition_state.second_slot = -1;
+    mp_transition_state.first_slot = -1;
     cd_disk_ready_extended(0);
     mp_init_card_service();
     mp_init_viewport();
@@ -284,8 +286,7 @@ void mp_initialize_front_end(void) {
 /* localdecomp:start mp_init_font_stage */
 #include "vu0.h"
 extern void mp_init_fonts();
-/* mp_init_font_stage: Initialize the built-in fonts and return the incoming stage value
-   unchanged. */
+/* Initialize the built-in fonts and return the incoming stage value unchanged. */
 s32 mp_init_font_stage(s32 stage) {
     mp_init_fonts(stage);
     return stage;

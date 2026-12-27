@@ -1,11 +1,14 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_net_ladder.h"
+#include "structs/globals_network.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 net_upload_career_stats(u8 *, s32);
 /* --- end of declarations from other files --- */
 
-extern LadderStatsSession mp_network_state;
+extern s32 net_upload_career_stats(struct NetUploadCareerRecord *, s32);
+
+extern struct MpNetworkState mp_network_state;
 
 typedef struct {
     u16 messageId;
@@ -25,8 +28,10 @@ extern void net_begin_wait(void);
 extern void mp_net_pump(void);
 
 /* localdecomp:start net_write_ladder_stats */
-/* net_write_ladder_stats: Submit 100 ladder values in stats for account. Pump the lobby for up to
- * five seconds. Return 1 for a successful reply or 0 on failure or timeout. */
+/*
+ * Submit 100 ladder values in stats for account. Pump the lobby for up to five seconds. Return 1
+ * for a successful reply or 0 on failure or timeout.
+ */
 s32 net_write_ladder_stats(s32 account, LadderStats *stats)
 {
     LadderRequest request;
@@ -38,7 +43,7 @@ s32 net_write_ladder_stats(s32 account, LadderStats *stats)
     request.stats = *stats;
     mp_network_state.pending = 1;
     /* Convert the hardware tick count to milliseconds for the timeout. */
-    startTime = (s32)func_00130760(timer_ticks(), 0x24000);
+    startTime = func_00130760(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_ladder_stats_write((u8 *)&request, net_stats_reply, 0));
     net_begin_wait();
     success = 1;
@@ -54,24 +59,22 @@ s32 net_write_ladder_stats(s32 account, LadderStats *stats)
         }
     }
     mp_network_state.pending = 0;
-    if (success && mp_network_state.status) {
+    if (success && mp_network_state.unk_610) {
         success = 0;
     }
     return success;
 }
 /* localdecomp:end net_write_ladder_stats */
 
-extern LadderStatsSession mp_network_state;
 
 /* localdecomp:start net_stats_reply */
-/* net_stats_reply: Complete the pending ladder write and save the status from response. context
- * is unused. */
+/* Complete the pending ladder write and save the status from response. context is unused. */
 void net_stats_reply(void *response, void *context)
 {
     StatsResponse *reply = response;
 
     mp_network_state.pending = 0;
-    mp_network_state.status = reply->status;
+    mp_network_state.unk_610 = reply->status;
 }
 /* localdecomp:end net_stats_reply */
 
@@ -92,35 +95,22 @@ typedef struct {
     u8 tail[0x100 - sizeof(CareerStats)];
 } CareerRequest;
 
-typedef struct {
-    u8 pad0[0x20];
-    char key[17];
-    u8 pad31[0x628 - 0x31];
-    u8 pending;
-    u8 pad629[3];
-    s32 status;
-} CareerSession;
 
-extern CareerSession mp_network_state_00196700;
+extern struct MpNetworkState mp_network_state_00196700;
 extern u8 career_first_stat_slot;
 extern u8 career_second_stat_slot;
 extern u8 career_flag_slot;
 extern u8 career_stat_storage;
 extern u32 mp_frame_number;
-extern u16 net_stats_message_id[];
 extern void *func_0011D534(void *, s32, s32);
 extern char *func_001206F4(char *, const char *);
 extern s32 medius_send_career_stats_upload(u8 *, void (*)(void *, void *), void *);
 extern void net_career_reply(void *, void *);
-extern void net_set_request_status(s32);
-extern s32 net_get_request_status(void);
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
-extern void net_begin_wait(void);
-extern void mp_net_pump(void);
 
-/* readFlag: Use scratch to gather the eight bytes for slot in steps of three. Return the saved
- * flag or 0 for an empty slot. */
+/*
+ * Use scratch to gather the eight bytes for slot in steps of three. Return the saved flag or 0 for
+ * an empty slot.
+ */
 static __inline__ u8 readFlag(u8 *slot, StatsBuffer *scratch)
 {
     u8 *slotAddress = slot;
@@ -149,8 +139,10 @@ static __inline__ u8 readFlag(u8 *slot, StatsBuffer *scratch)
     return scratch->byte[4];
 }
 
-/* readStat: Use scratch to gather the eight bytes for slot in steps of five. Return the saved
- * statistic or 0 for an empty slot. */
+/*
+ * Use scratch to gather the eight bytes for slot in steps of five. Return the saved statistic or 0
+ * for an empty slot.
+ */
 static __inline__ u32 readStat(u8 *slot, StatsBuffer *scratch)
 {
     u8 *slotAddress = slot;
@@ -179,8 +171,10 @@ static __inline__ u32 readStat(u8 *slot, StatsBuffer *scratch)
     return scratch->word[1];
 }
 
-/* writeFlag: Store value in slot using scratch. Assign a new index on first use or exchange the
- * old one with the spare index. */
+/*
+ * Store value in slot using scratch. Assign a new index on first use or exchange the old one with
+ * the spare index.
+ */
 static __inline__ void writeFlag(u8 *slot, StatsBuffer *scratch, u8 value)
 {
     u8 *slotAddress = slot;
@@ -214,10 +208,11 @@ static __inline__ void writeFlag(u8 *slot, StatsBuffer *scratch, u8 value)
 }
 
 /* localdecomp:start net_upload_career_stats */
-/* net_upload_career_stats: Update the check fields in stats and submit the career record. With
- * wait set, pump for up to five seconds and return whether the reply succeeded. Otherwise return
- * 1 immediately. */
-s32 net_upload_career_stats(u8 *stats, s32 wait)
+/*
+ * Update the check fields in stats and submit the career record. With wait set, pump for up to
+ * five seconds and return whether the reply succeeded. Otherwise return 1 immediately.
+ */
+s32 net_upload_career_stats(struct NetUploadCareerRecord *stats, s32 wait)
 {
     CareerRequest request;
     StatsBuffer scratch;
@@ -234,12 +229,12 @@ s32 net_upload_career_stats(u8 *stats, s32 wait)
     func_0011D534(&request, 0, sizeof(request));
     request.messageId = net_stats_message_id[0];
     func_001206F4(request.key, mp_network_state_00196700.key);
-    mp_network_state_00196700.pending = 1;
+    mp_network_state_00196700.unk_628 = 1;
 
     crc = -1;
     polynomial = ~polynomial << 4;
     /* Only the first 40 bytes contribute to the check value. */
-    for (cursor = stats; cursor < stats + 0x28; cursor++) {
+    for (cursor = stats; cursor < (u8 *)&stats->unk_28; cursor++) {
         crc ^= *cursor;
         for (bitIndex = 7; bitIndex >= 0; bitIndex--) {
             if (crc & 1) {
@@ -250,11 +245,11 @@ s32 net_upload_career_stats(u8 *stats, s32 wait)
         }
     }
     crc ^= 0x1725DFAD;
-    *(u32 *)(stats + 0x28) = readStat(&career_first_stat_slot, &scratch) ^ (crc & 0xFFFF);
-    *(u32 *)(stats + 0x2C) = readStat(&career_second_stat_slot, &scratch) ^ ((crc >> 16) & 0xFFFF);
+    stats->unk_28 = readStat(&career_first_stat_slot, &scratch) ^ (crc & 0xFFFF);
+    stats->unk_2C = readStat(&career_second_stat_slot, &scratch) ^ ((crc >> 16) & 0xFFFF);
     {
         u8 invertedFlag = !readFlag(&career_flag_slot, &scratch);
-        stats[0x30] = crc ^ invertedFlag;
+        stats->unk_30 = crc ^ invertedFlag;
     }
     /* The 52-byte record includes the updated fields. */
     request.stats = *(CareerStats *)stats;
@@ -264,7 +259,7 @@ s32 net_upload_career_stats(u8 *stats, s32 wait)
     if (wait) {
         net_begin_wait();
         success = 1;
-        while (mp_network_state_00196700.pending) {
+        while (mp_network_state_00196700.unk_628) {
             if (net_get_request_status()) {
                 success = 0;
                 break;
@@ -275,8 +270,8 @@ s32 net_upload_career_stats(u8 *stats, s32 wait)
                 break;
             }
         }
-        mp_network_state_00196700.pending = 0;
-        if (success && mp_network_state_00196700.status) {
+        mp_network_state_00196700.unk_628 = 0;
+        if (success && mp_network_state_00196700.unk_62C) {
             success = 0;
         }
         return success;
@@ -285,43 +280,22 @@ s32 net_upload_career_stats(u8 *stats, s32 wait)
 }
 /* localdecomp:end net_upload_career_stats */
 
-typedef struct {
-    u8 pad0[0x628];
-    u8 pending;
-    u8 pad629[3];
-    s32 status;
-} LadderReadSession;
 
-extern LadderReadSession mp_network_state_00196CF0;
+extern struct MpNetworkState mp_network_state_00196CF0;
 
 /* localdecomp:start net_career_reply */
-/* net_career_reply: Clear the pending career upload and store the server status from response.
- * context is unused. */
+/* Clear the pending career upload and store the server status from response. context is unused. */
 void net_career_reply(void *response, void *context)
 {
     StatsResponse *reply = response;
 
-    mp_network_state_00196CF0.pending = 0;
-    mp_network_state_00196CF0.status = reply->status;
+    mp_network_state_00196CF0.unk_628 = 0;
+    mp_network_state_00196CF0.unk_62C = reply->status;
 }
 /* localdecomp:end net_career_reply */
 
-typedef struct {
-    u8 pad0[0x614];
-    u8 pending;
-    u8 pad615[3];
-    LadderStats *destination;
-    s32 status;
-} LadderSession;
 
-typedef struct {
-    u8 pad0[0x18];
-    s32 status;
-    s32 replyMetadata;
-    LadderStats stats;
-} LadderReply;
-
-extern LadderSession mp_network_state_00196D08;
+extern struct MpNetworkState mp_network_state_00196D08;
 
 typedef struct {
     u16 messageId;
@@ -330,19 +304,14 @@ typedef struct {
     s32 type;
 } LadderReadRequest;
 
-extern u16 net_stats_message_id[];
 extern void net_ladder_reply(void *, void *);
 extern s32 medius_send_ladder_stats_read(u8 *, void (*)(void *, void *), void *);
-extern void net_set_request_status(s32);
-extern s32 net_get_request_status(void);
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
-extern void net_begin_wait(void);
-extern void mp_net_pump(void);
 
 /* localdecomp:start net_read_ladder_stats */
-/* net_read_ladder_stats: Request ladder type for account and save destination for the reply
- * handler. Return 1 on success or 0 on failure or a five-second timeout. */
+/*
+ * Request ladder type for account and save destination for the reply handler. Return 1 on success
+ * or 0 on failure or a five-second timeout.
+ */
 s32 net_read_ladder_stats(s32 account, s32 type, LadderStats *destination)
 {
     LadderReadRequest request;
@@ -352,13 +321,13 @@ s32 net_read_ladder_stats(s32 account, s32 type, LadderStats *destination)
     request.messageId = net_stats_message_id[0];
     request.account = account;
     request.type = type;
-    mp_network_state_00196D08.pending = 1;
+    mp_network_state_00196D08.unk_614 = 1;
     success = 1;
     startTime = (s32)func_00130760(timer_ticks(), 0x24000);
     mp_network_state_00196D08.destination = destination;
     net_set_request_status(medius_send_ladder_stats_read((u8 *)&request, net_ladder_reply, 0));
     net_begin_wait();
-    while (mp_network_state_00196D08.pending) {
+    while (mp_network_state_00196D08.unk_614) {
         if (net_get_request_status()) {
             success = 0;
             break;
@@ -369,8 +338,8 @@ s32 net_read_ladder_stats(s32 account, s32 type, LadderStats *destination)
             break;
         }
     }
-    mp_network_state_00196D08.pending = 0;
-    if (success && mp_network_state_00196D08.status) {
+    mp_network_state_00196D08.unk_614 = 0;
+    if (success && mp_network_state_00196D08.unk_61C) {
         success = 0;
     }
     return success;

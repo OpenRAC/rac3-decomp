@@ -1,6 +1,5 @@
 #include "common.h"
 #include "names/levels/data_01.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 
 LINKER_REMNANT("asm/levels", func_L01_004C5B40);

@@ -11,15 +11,17 @@ extern void dme_seed_random_words(const u32 *seed, u32 count);
  * seed and four hardware timer readings. */
 ASM_FUNC("asm/mp_core/handwritten", func_00152840);
 /* localdecomp:start dme_seed_from_timers */
-/* dme_seed_from_timers: Combine seed and four hardware counters with the platform words and
- * initialize the generator from the 64-word array. */
+/*
+ * Combine seed and four hardware counters with the platform words and initialize the generator
+ * from the 64-word array.
+ */
 void dme_seed_from_timers(unsigned long seed) {
     u32 words[64];
     u64 counter;
 
     /* Keep the PAL seed layout, including the untouched tail of the stack buffer. */
     func_00152840(words);
-    words[13] = (s32)seed;
+    words[13] = seed;
     counter = *(volatile u32 *)0x10000000;
     words[14] = counter;
     counter = *(volatile u32 *)0x10000800;

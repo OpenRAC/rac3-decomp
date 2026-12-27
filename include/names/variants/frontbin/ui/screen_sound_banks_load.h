@@ -2,14 +2,12 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_SCREEN_SOUND_BANKS_LOAD_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_SCREEN_SOUND_BANKS_LOAD_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef transition_bank_slot_map
 #define transition_bank_slot_map D_001DA218_003BC408
 #undef transition_bank_handles
 #define transition_bank_handles D_001DA240_003BC408
-#undef moby_display_holder_003BC698
-#define moby_display_holder_003BC698 D_00225700_003BC698
+#undef cutscene_playback_003BC698
+#define cutscene_playback_003BC698 D_00225700_003BC698
 #undef transition_data_header_003BC408
 #define transition_data_header_003BC408 D_00227598_003BC408
 #undef flush_cache_syscall

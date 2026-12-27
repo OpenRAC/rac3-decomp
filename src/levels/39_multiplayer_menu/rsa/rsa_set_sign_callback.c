@@ -30,7 +30,7 @@ void rsa_set_verify_callback_004EACE8(s32 callback) {
 
 /* localdecomp:start func_L39_004EACF8 */
 extern s32 rsa_verify_octet_callback[];
-/* rsa_set_octet_verify_callback: Install the ASN.1 octet string verification callback. */
+/* Install the ASN.1 octet string verification callback. */
 void rsa_set_octet_verify_callback(void *callback) {
     rsa_verify_octet_callback[0] = (s32)callback;
 }

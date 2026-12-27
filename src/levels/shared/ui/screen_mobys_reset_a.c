@@ -4,13 +4,13 @@
 
 /* localdecomp:start func_L01_004D9658 */
 extern void screen_mobys_remove();
-extern void func_003BDF40();
+extern void level_load_words_reset();
 
 
-/* Resets three words of state (func_003BDF40), then removes every moby held in the list that
+/* Resets three words of state (`level_load_words_reset`), then removes every moby held in the list that
    `screen_mobys_remove` empties. */
 void screen_mobys_reset_a(void) {
-    func_003BDF40();
+    level_load_words_reset();
     screen_mobys_remove();
 }
 /* localdecomp:end func_L01_004D9658 */

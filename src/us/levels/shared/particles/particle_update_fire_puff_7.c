@@ -1,63 +1,63 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
 
-/* NTSC-U counterpart of func_L01_00468468 (src/levels/shared/L01_00462978.c) */
-#include "vu0.h"
-#include "vu0.h"
 #include "vu0.h"
 extern u32 colour_from_floats(f32 r, f32 g, f32 b, f32 a);
 
 /* localdecomp:start func_L01_00464E10 */
-typedef int Q_00468468 __attribute__((mode(TI)));
 
-void particle_update_moby_fading_glow_us(void *arg0) {
-    extern void func_003C7CE0(u8 *);
+/* It is freed when the moby is gone or the alpha runs out. */
+void particle_update_moby_fading_glow_us(Particle *particle) {
+    extern void particle_free_us(Particle *);
     extern u32 colour_from_floats(f32 r, f32 g, f32 b, f32 a);
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f0_3;
-    f32 temp_f0_4;
-    f32 temp_f0_5;
-    f32 temp_f1;
+    f32 alpha_step;
+    f32 red;
+    f32 green;
+    f32 blue;
+    f32 spin_phase;
+    f32 alpha;
     f32 temp_f3;
-    void *temp_16;
-    void *temp_4;
+    MobyFadingGlowData *data;
+    struct Moby *moby;
 
-    if (arg0 != 0) {
-        temp_4 = (*(void **)((u8 *)(arg0) + (0x20)));
-        temp_16 = arg0 + 0x20;
-        if ((temp_4 == 0) || (((*(u8 *)((u8 *)(temp_4) + (0x20))) & 0xF0) == 0xF0) || ((*(Q_00468468 *)((u8 *)(arg0) + (0x10))) = (Q_00468468) (*(Q_00468468 *)((u8 *)(temp_4) + (0x10))), temp_f3 = (*(f32 *)((u8 *)(temp_16) + (8))), temp_f1 = (*(f32 *)((u8 *)(temp_16) + (4))) + temp_f3, (*(f32 *)((u8 *)(temp_16) + (4))) = temp_f1, (temp_f1 < 0.0f))) {
-            func_003C7CE0(arg0);
+    if (particle != 0) {
+        moby = (particle->data.moby_fading_glow.moby);
+        data = &particle->data.moby_fading_glow;
+        if ((moby == 0) || (((moby->state) & 0xF0) == 0xF0) || ((*(vu0_q *)&particle->position) = (vu0_q) (*(vu0_q *)&moby->position), temp_f3 = (data->alpha_step), alpha = (data->alpha) + temp_f3, (data->alpha) = alpha, (alpha < 0.0f))) {
+            particle_free_us(particle);
             return;
         }
-        if (temp_f1 > 0.6f) {
-            temp_f0 = -temp_f3;
-            (*(f32 *)((u8 *)(temp_16) + (8))) = temp_f0;
-            (*(f32 *)((u8 *)(temp_16) + (4))) = (f32) (temp_f1 + temp_f0);
+        if (alpha > 0.6f) {
+            alpha_step = -temp_f3;
+            (data->alpha_step) = alpha_step;
+            (data->alpha) = (f32) (alpha + alpha_step);
         }
-        temp_f0_2 = (*(f32 *)((u8 *)(temp_16) + (0x10))) + -0.0174f;
-        (*(f32 *)((u8 *)(temp_16) + (0x10))) = temp_f0_2;
-        if (temp_f0_2 < 0.0f) {
-            (*(f32 *)((u8 *)(temp_16) + (0x10))) = 0.0f;
+        red = (data->red) + -0.0174f;
+        (data->red) = red;
+        if (red < 0.0f) {
+            (data->red) = 0.0f;
         }
-        temp_f0_3 = (*(f32 *)((u8 *)(temp_16) + (0x14))) + -0.01446f;
-        (*(f32 *)((u8 *)(temp_16) + (0x14))) = temp_f0_3;
-        if (temp_f0_3 < 0.0f) {
-            (*(f32 *)((u8 *)(temp_16) + (0x14))) = 0.0f;
+        green = (data->green) + -0.01446f;
+        (data->green) = green;
+        if (green < 0.0f) {
+            (data->green) = 0.0f;
         }
-        temp_f0_4 = (*(f32 *)((u8 *)(temp_16) + (0x18))) + -0.0015f;
-        (*(f32 *)((u8 *)(temp_16) + (0x18))) = temp_f0_4;
-        if (temp_f0_4 < 0.0f) {
-            (*(f32 *)((u8 *)(temp_16) + (0x18))) = 0.0f;
+        blue = (data->blue) + -0.0015f;
+        (data->blue) = blue;
+        if (blue < 0.0f) {
+            (data->blue) = 0.0f;
         }
-        (*(s32 *)((u8 *)(arg0) + (4))) = colour_from_floats((*(f32 *)((u8 *)(temp_16) + (0x10))), (*(f32 *)((u8 *)(temp_16) + (0x14))), (*(f32 *)((u8 *)(temp_16) + (0x18))), (*(f32 *)((u8 *)(temp_16) + (4))));
-        temp_f0_5 = (*(f32 *)((u8 *)(temp_16) + (0xC))) + 0.0011f;
-        (*(f32 *)((u8 *)(temp_16) + (0xC))) = temp_f0_5;
-        if (temp_f0_5 > 1.0f) {
-            (*(f32 *)((u8 *)(temp_16) + (0xC))) = (f32) (temp_f0_5 - 1.0f);
+        (particle->color) = colour_from_floats((data->red), (data->green), (data->blue), (data->alpha));
+        spin_phase = (data->spin_phase) + 0.0011f;
+        (data->spin_phase) = spin_phase;
+        if (spin_phase > 1.0f) {
+            (data->spin_phase) = (f32) (spin_phase - 1.0f);
         }
-        (*(s8 *)((u8 *)(arg0) + (8))) = (s8) (s32) ((*(f32 *)((u8 *)(temp_16) + (0xC))) * 255.0f);
-        (*(f32 *)((u8 *)(arg0) + (0xC))) = (f32) (((*(f32 *)((u8 *)((*(void **)((u8 *)(arg0) + (0x20)))) + (0x2C))) * 100000.0f * 30.0f) + 50000.0f);
+        (particle->spin) = (s8) (s32) ((data->spin_phase) * 255.0f);
+        (particle->size) = (f32) (((particle->data.moby_fading_glow.moby->scale) * 100000.0f * 30.0f) + 50000.0f);
     }
 }
 /* localdecomp:end func_L01_00464E10 */

@@ -4,8 +4,8 @@
 #include "structs/mp_socket.h"
 
 struct DmeItem {
-    s32 field00;
-    s32 field04;
+    s32 unk_00;
+    s32 unk_04;
     s32 index;
     SocketOptions options;
     u32 flags;
@@ -226,7 +226,7 @@ typedef struct {
     u8 pad0e[2];
     char name[64];
     ChannelChain chain;
-    u16 id;
+    u16 owner;
     u8 pad5a[2];
     s32 count;
     void *entries;
@@ -303,7 +303,7 @@ typedef struct DmeEndpointState {
     u32 capacity;
     u32 interval;
     u32 config;
-    u32 id;
+    u32 connection_id;
     u32 sequence;
     u8 pad6c[4];
     s32 active;
@@ -365,7 +365,7 @@ typedef struct {
     u8 flags;
     u8 channel;
     u16 length;
-    u32 id;
+    u32 connection_id;
     u32 sequence;
 } DmePacketHeader;
 
@@ -395,8 +395,13 @@ typedef struct {
     TransportEndpoint *endpoint;
 } TransportLink;
 
-typedef struct { void *data; } ObjectRequest;
-typedef struct { s32 state; s32 status; } ObjectResponse;
+typedef struct {
+    /* 0x00 */ void *data;
+} ObjectRequest;
+typedef struct {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 status;
+} ObjectResponse;
 
 typedef struct {
     u8 state;
@@ -484,12 +489,12 @@ typedef s32 (*ChannelVisitor)(void *, PeerSlot *, const ChannelSummary *);
 typedef s32 (*ClientVisitor)(void *, PeerSlot *, const void *);
 
 typedef struct {
-    u32 field00;
-    u32 field04;
-    u32 field08;
-    u32 field0C;
-    u32 field10;
-    u32 id;
+    u32 primary_address;
+    u32 alternate_address;
+    u32 unk_08;
+    u32 unk_0C;
+    u32 unk_10;
+    u32 member_id;
     u32 flags;
     u32 reserved;
 } PeerParamsBlock;
@@ -524,9 +529,9 @@ typedef struct {
     s32 status;
     void *entry;
     u8 *stack;
-    s32 field0C; /* the stack's size */
+    s32 unk_0C; /* the stack's size */
     u8 pad10[8];
-    s32 field18;
+    s32 unk_18;
     u8 pad1C[20];
 } ThreadStatus;
 
@@ -594,7 +599,7 @@ typedef struct {
 typedef void (*EntryCallback)(void *, s32, s32, s32, s32);
 
 typedef struct {
-    s32 id;
+    s32 saved_id;
     s32 mode;
     s32 state;
     u8 pad0c[0x64];
@@ -641,7 +646,7 @@ typedef struct {
 typedef struct {
     DmeConnection *session;
     s32 owner;
-    s32 id;
+    s32 object_id;
     s32 type;
     void *context;
 } ObjectOwnerEvent;
@@ -658,7 +663,7 @@ struct LobbyNode {
     PeerState *context;
     u32 mode;
     u8 pad10[8];
-    u32 field18;
+    u32 unk_18;
     u8 pad1c[4];
     union {
         PeerParamsBlock params;
@@ -737,7 +742,7 @@ typedef struct {
 
 typedef struct {
     s32 state;
-    s32 field04;
+    s32 unk_04;
     u32 count;
     u32 cursor;
     ChannelSlot slots[64];

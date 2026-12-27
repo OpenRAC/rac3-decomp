@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 typedef struct {
     u8 reserved0[0x78];
@@ -24,12 +25,12 @@ typedef struct {
     u8 active;
 } LocalCreateModeData;
 
-extern void func_0019AFD0(s32);
+extern void net_set_mode_defaults_us(s32);
 
 /* localdecomp:start func_L39_006AA4C0 */
 /* Asks the actor's interface for a count and a check result, adds 1 to the count unless the result
  * is 3, and sets the actor's status and active flags to 0 when the count is 2, else to 1. Then
- * calls func_0019AFD0 with the count. */
+ * calls `net_set_mode_defaults_us` with the count. */
 void mp_local_create_update_mode_us(LocalCreateModeData *actor) {
     LocalCreateWidget11 *interface = actor->interface;
     s32 result;
@@ -46,6 +47,6 @@ void mp_local_create_update_mode_us(LocalCreateModeData *actor) {
         s32 active = 1;
         actor->active = (actor->status = active);
     }
-    func_0019AFD0(actor->count);
+    net_set_mode_defaults_us(actor->count);
 }
 /* localdecomp:end func_L39_006AA4C0 */

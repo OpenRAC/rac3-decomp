@@ -1,33 +1,34 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
-/* NTSC-U counterpart of the PAL function at the same position (L01 shared, @ps2as) */
 /* localdecomp:start func_L01_00461F70 */
-extern s32 func_003883C8(void *);
-extern void func_003C7CE0(void *);
+extern s32 timer_tick_short_us(void *);
+extern void particle_free_us(void *);
 
 /* Per-frame update of a particle: advances its spin, size and scale, and fades its alpha in over 10
  * frames, then out over 30; frees it with particle_free at the end of the fade-out. */
-void particle_dust_update_us(u8 *obj) {
-    u8 *rec = obj + 0x20;
+void particle_dust_update_us(Particle *particle) {
+    DustData *data = &particle->data.dust;
 
-    obj[8] += rec[8];
-    *(f32 *)(obj + 0x18) += *(f32 *)(rec + 0x10);
-    *(f32 *)(obj + 0xC) *= *(f32 *)(rec + 0xC);
-    if (*(s32 *)(rec + 4) == 0) {
-        if (func_003883C8(obj + 0xA) != 0) {
-            *(s32 *)(rec + 4) = 1;
-            *(s16 *)(obj + 0xA) = 0x1E;
-            *(s32 *)(obj + 4) = *(s32 *)(rec + 0x14) | 0x7F000000;
+    particle->spin += data->spin;
+    particle->position.z += data->rise_speed;
+    particle->size *= data->growth;
+    if (data->fading_out == 0) {
+        if (timer_tick_short_us(&particle->timer) != 0) {
+            data->fading_out = 1;
+            particle->timer = 0x1E;
+            particle->color = data->rgb | 0x7F000000;
         } else {
-            *(s32 *)(obj + 4) = (((s32)((f32)(10 - *(s16 *)(obj + 0xA)) * 9.6f) + 0x20) << 24) | *(s32 *)(rec + 0x14);
+            particle->color = (((s32)((f32)(10 - particle->timer) * 9.6f) + 0x20) << 24) | data->rgb;
         }
     } else {
-        if (func_003883C8(obj + 0xA) != 0) {
-            func_003C7CE0(obj);
+        if (timer_tick_short_us(&particle->timer) != 0) {
+            particle_free_us(particle);
             return;
         }
-        *(s32 *)(obj + 4) = ((s32)((f32) * (s16 *)(obj + 0xA) * 4.2333333f) << 24) | *(s32 *)(rec + 0x14);
+        particle->color = ((s32)((f32) particle->timer * 4.2333333f) << 24) | data->rgb;
     }
 }
 /* localdecomp:end func_L01_00461F70 */

@@ -1,12 +1,10 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00479AB0 (src/levels/shared/L01_004792D8.c). */
 #include "structs/hero.h"
 
 extern struct Hero hero_us;
 
 /* localdecomp:start func_L01_00476258 */
-/* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
 __asm__(".extern D_L01_001D8060, 4");
 __asm__(".extern D_L01_001D8068, 4");
 extern f32 hud_doubler_scale_us; /* the x2's scale */

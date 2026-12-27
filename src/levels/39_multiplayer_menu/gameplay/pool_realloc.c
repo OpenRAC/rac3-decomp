@@ -1,30 +1,34 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L39_004F4E58.c, which this file was cut from */
-typedef struct CryptoHandle { u8 pad[0x30]; s32 *a; struct CryptoHandle *b; } CryptoHandle;
 
 /* declared by functions of L39_004F5DA0.c, which this file was cut from */
-extern void mem_clear_12(void *);
 extern void mem_set_checked(void *, s32, s32);
 
 /* declared by functions of L39_004F5F38.c, which this file was cut from */
-extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 extern void *lib_malloc(void *n);
 extern s32 pool_track_or_free(void *a0, void **a1, void *a2);
 extern void mem_copy_checked(void *dst, const void *src, u32 n);
 
 /* localdecomp:start func_L39_004F62B0 */
-typedef struct S_004F62B0 { void *p; s32 n; } S_004F62B0;
+typedef struct S_004F62B0 {
+    /* 0x00 */ void *p;
+    /* 0x04 */ s32 size;
+} S_004F62B0;
 
 S_004F62B0 *pool_find(void *, void *);
 extern void *lib_realloc(void *, s32);
-extern s32 pool_track_or_free(void *a0, void **a1, void *a2);
 
-/* pool_realloc: Resizes the tracked buffer *a1 to a2 bytes (`lib_realloc`) and updates its pool record. When the buffer was not tracked yet, the new buffer is tracked with `pool_track_or_free`. On allocation failure, the record's pointer is cleared.
- * Returns 0, or 0x206. */
+/*
+ * Resizes the tracked buffer *a1 to a2 bytes (`lib_realloc`) and updates its pool record. When the
+ * buffer was not tracked yet, the new buffer is tracked with `pool_track_or_free`. On allocation
+ * failure, the record's pointer is cleared. Returns 0, or 0x206.
+ */
 s32 pool_realloc(void *pool, void **buf_ptr, s32 new_size) {
     S_004F62B0 *entry;
     void *new_buf;
@@ -42,17 +46,27 @@ s32 pool_realloc(void *pool, void **buf_ptr, s32 new_size) {
         return pool_track_or_free(pool, buf_ptr, (void *)new_size);
     }
     entry->p = new_buf;
-    entry->n = new_size;
+    entry->size = new_size;
     return 0;
 }
 /* localdecomp:end func_L39_004F62B0 */
 
 /* localdecomp:start func_L39_004F6368 */
-typedef struct PoolRecord { void *h; s32 n; void *fn; } PoolRecord;
-typedef struct RecordPool { u32 n; s32 pad; PoolRecord *e; } RecordPool;
+typedef struct PoolRecord {
+    /* 0x00 */ void *h;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ void *fn;
+} PoolRecord;
+typedef struct RecordPool {
+    /* 0x00 */ u32 remaining;
+    /* 0x04 */ s32 pad;
+    /* 0x08 */ PoolRecord *e;
+} RecordPool;
 
-/* pool_find: Finds the pool record that tracks pointer a1.
- * Parameters: a0 is the pool (count at +0, records at +8), a1 the buffer. Returns the record, or 0 when a1 is null or not tracked. */
+/*
+ * Finds the pool record that tracks pointer a1. Parameters: a0 is the pool (count at +0, records
+ * at +8), a1 the buffer. Returns the record, or 0 when a1 is null or not tracked.
+ */
 S_004F62B0 *pool_find(void *pool, void *buf)
 {
     RecordPool *list = pool;
@@ -62,7 +76,7 @@ S_004F62B0 *pool_find(void *pool, void *buf)
     if (buf == 0) {
         return 0;
     }
-    remaining = list->n;
+    remaining = list->remaining;
     entry = list->e;
     while (remaining-- > 0) {
         if (entry->h == buf) {
@@ -75,11 +89,17 @@ S_004F62B0 *pool_find(void *pool, void *buf)
 /* localdecomp:end func_L39_004F6368 */
 
 /* localdecomp:start func_L39_004F63B8 */
-typedef struct { s32 a; s32 b; } DesSubkeyPair;
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ s32 b;
+} DesSubkeyPair;
 extern void des_set_key_schedule();
 
-/* des_set_key_decrypt: Builds a DES key schedule for decryption: runs des_set_key (`des_set_key_schedule`) and then reverses the order of the 16 subkey pairs.
- * Parameter lo is the 0x80-byte schedule; its first 8 bytes hold the key on entry (the call passes lo as both schedule and key). */
+/*
+ * Builds a DES key schedule for decryption: runs des_set_key (`des_set_key_schedule`) and then
+ * reverses the order of the 16 subkey pairs. Parameter lo is the 0x80-byte schedule; its first 8
+ * bytes hold the key on entry (the call passes lo as both schedule and key).
+ */
 void des_set_key_decrypt(DesSubkeyPair *sched)
 {
     DesSubkeyPair *last;
@@ -105,8 +125,11 @@ extern u32 dnas_des_skb_tables[8][64];
 #define HPERM_OP(a,t,n,m) ((t)=((((a)<<(16-(n)))^(a))&(m)),\
 	(a)=(a)^(t)^(t>>(16-(n))))
 
-/* des_set_key_schedule: Builds a DES key schedule: the 16 round subkeys, as 32 words in ks, from the 8-byte key. This is libdes's des_set_key (PC1, the shift table `dnas_des_shift_table` and the skb tables `dnas_des_skb_tables`).
- * Parameters: ks is the schedule (0x80 bytes), key the 8 key bytes. */
+/*
+ * Builds a DES key schedule: the 16 round subkeys, as 32 words in ks, from the 8-byte key. This is
+ * libdes's des_set_key (PC1, the shift table `dnas_des_shift_table` and the skb tables
+ * `dnas_des_skb_tables`). Parameters: ks is the schedule (0x80 bytes), key the 8 key bytes.
+ */
 void des_set_key_schedule(void *schedule, void *key_bytes)
 {
     u32 *out = schedule;
@@ -154,8 +177,12 @@ void des_set_key_schedule(void *schedule, void *key_bytes)
 /* localdecomp:start func_L39_004F66E8 */
 extern u32 dnas_des_sp_boxes[8][64];
 
-/* des_crypt_block: Runs one DES block through a 16-round schedule: the initial permutation, 16 rounds with the combined S-box and P tables `dnas_des_sp_boxes`, and the final permutation.
- * Parameters: ks is the key schedule, out the 8-byte result, in the 8 input bytes. The schedule order decides encryption or decryption. */
+/*
+ * Runs one DES block through a 16-round schedule: the initial permutation, 16 rounds with the
+ * combined S-box and P tables `dnas_des_sp_boxes`, and the final permutation. Parameters: ks is
+ * the key schedule, out the 8-byte result, in the 8 input bytes. The schedule order decides
+ * encryption or decryption.
+ */
 void des_crypt_block(void *schedule, void *out, void *in) {
     u32 left, right, tmp, even_bits;
     s32 i;
@@ -247,8 +274,11 @@ void des_crypt_block(void *schedule, void *out, void *in) {
 /* localdecomp:start func_L39_004F6A30 */
 void des_crypt_block(void *, void *, void *);
 
-/* des3_crypt_block: Runs one block through three DES passes in a row, using the three 0x80-byte schedules at a, a+0x80 and a+0x100 (triple DES). The first pass goes from c to b, the others work in place on b.
- * Parameters: a is the 0x180-byte schedule, b the output block, c the input block. */
+/*
+ * Runs one block through three DES passes in a row, using the three 0x80-byte schedules at a,
+ * a+0x80 and a+0x100 (triple DES). The first pass goes from c to b, the others work in place on b.
+ * Parameters: a is the 0x180-byte schedule, b the output block, c the input block.
+ */
 void des3_crypt_block(u8 *schedules, void *out, void *in)
 {
     des_crypt_block(schedules, out, in);
@@ -263,7 +293,7 @@ s32 crypto_obj_validate(void *);
 s32 alg_load_encrypt_key(void *, void *, void *, void *);
 
 /* crypto_call_checked_005076F8: Validates the crypto handle a (`crypto_handle_validate`) and the object b (`crypto_obj_validate`), then forwards all four arguments to `alg_load_encrypt_key`. Returns the first error code, otherwise that function's result. */
-s32 alg_load_encrypt_key_checked(void *handle, void *obj, void *c, void *d) {
+s32 alg_load_encrypt_key_checked(void *handle, struct CryptoRecord *obj, void *c, void *d) {
     s32 err;
 
     err = crypto_handle_validate(handle);
@@ -328,7 +358,7 @@ s32 crypto_obj_validate(void *);
 s32 alg_load_decrypt_key(void *, void *, void *, void *);
 
 /* crypto_call_checked_005077B8: Validates the crypto handle a0 (`crypto_handle_validate`) and the object a1 (`crypto_obj_validate`), then forwards all four arguments to `alg_load_decrypt_key`. Returns the first error code, otherwise that function's result. */
-s32 alg_load_decrypt_key_checked(void *handle, void *obj, void *a2, void *a3) {
+s32 alg_load_decrypt_key_checked(void *handle, struct CryptoRecord *obj, void *a2, void *a3) {
     s32 err;
 
     err = crypto_handle_validate(handle);
@@ -399,15 +429,18 @@ typedef struct CryptoObject {
 extern void crypto_handle_reset_sub(void *);
 extern u8 crypto_obj_type_tag[];
 
-/* crypto_obj_new: Allocates a 0x30-byte crypto object, initialises its entry list (`entry_list_init`) and sub-object at +0x14, sets its type tag at +0x28 to `crypto_obj_type_tag` and its self pointer at +0x2C to itself.
- * Parameter out receives the object. Returns 0, or 0x206 when the allocation fails. */
+/*
+ * Allocates a 0x30-byte crypto object, initialises its entry list (`entry_list_init`) and
+ * sub-object, sets its type tag to `crypto_obj_type_tag` and its self pointer to itself. Parameter
+ * out receives the object. Returns 0, or 0x206 when the allocation fails.
+ */
 s32 crypto_obj_new(CryptoObject **out)
 {
     CryptoObject *obj;
 
     obj = *out = ((CryptoObject *(*)(s32))lib_malloc)(0x30);
     if (obj) {
-        entry_list_init((u8 *)obj);
+        entry_list_init(obj);
         crypto_handle_reset_sub(obj->state);
         obj->tag = crypto_obj_type_tag;
         obj->self = obj;
@@ -422,8 +455,11 @@ extern s32 crypto_obj_validate(void *arg0);
 extern void crypto_handle_release_sub(void *arg0);
 extern void lib_free(void *arg0);
 
-/* crypto_obj_free: Frees a crypto object if it validates (`crypto_obj_validate`): clears its self field, releases the sub-object at +0x14, frees its pool (`pool_destroy`) and the object. Always sets *arg0 to 0.
- * Parameter arg0 points at the object pointer. */
+/*
+ * Frees a crypto object if it validates (`crypto_obj_validate`): clears its self field, releases
+ * the sub-object, frees its pool (`pool_destroy`) and the object. Always sets *arg0 to 0.
+ * Parameter arg0 points at the object pointer.
+ */
 void crypto_obj_free(s32 *obj_ptr)
 {
     s32 *obj = (s32 *)*obj_ptr;
@@ -431,7 +467,7 @@ void crypto_obj_free(s32 *obj_ptr)
         if (crypto_obj_validate(obj) == 0) {
             obj[11] = 0;
             crypto_handle_release_sub(obj + 5);
-            pool_destroy((u8 *)obj);
+            pool_destroy(obj);
             lib_free(obj);
         }
         *obj_ptr = 0;
@@ -442,9 +478,12 @@ void crypto_obj_free(s32 *obj_ptr)
 /* localdecomp:start func_L39_004F6FA0 */
 s32 alg_call_init_if_unset(void *arg0, s32 (**arg1)(void *, s32), s32 arg2);
 
-/* crypto_obj_apply_getter: Validates the crypto object a0, calls the getter get with a local pointer (0x205 when it returns 0) and passes that pointer and a2 to `alg_call_init_if_unset`.
- * Returns the first error code, otherwise `alg_call_init_if_unset`'s result. */
-s32 crypto_obj_apply_getter(void *obj, s32 (*get)(void *), s32 arg)
+/*
+ * Validates the crypto object a0, calls the getter get with a local pointer (0x205 when it returns
+ * 0) and passes that pointer and a2 to `alg_call_init_if_unset`. Returns the first error code,
+ * otherwise `alg_call_init_if_unset`'s result.
+ */
+s32 crypto_obj_apply_getter(struct CryptoRecord *obj, s32 (*get)(void *), s32 key_data)
 {
     void *value;
     s32 err;
@@ -456,14 +495,17 @@ s32 crypto_obj_apply_getter(void *obj, s32 (*get)(void *), s32 arg)
     if (get(&value) == 0) {
         return 0x205;
     }
-    return alg_call_init_if_unset(obj, value, arg);
+    return alg_call_init_if_unset(obj, value, key_data);
 }
 /* localdecomp:end func_L39_004F6FA0 */
 
 LINKER_REMNANT("asm/levels", func_L39_004F7010);
 
 /* localdecomp:start func_L39_004F7018 */
-/* crypto_obj_validate: Checks a crypto object made by crypto_obj_new: its self pointer at +0x2C points at itself and its tag at +0x28 is `crypto_obj_type_tag`. A null pointer passes. Returns 0 if valid, otherwise 0x212. */
+/*
+ * Checks a crypto object made by crypto_obj_new: its self pointer points at itself and its tag is
+ * `crypto_obj_type_tag`. A null pointer passes. Returns 0 if valid, otherwise 0x212.
+ */
 s32 crypto_obj_validate(void *obj)
 {
     s32 err;
@@ -494,16 +536,18 @@ s32 des3_key_info_type_get(void **out) {
 /* localdecomp:start func_L39_004F7068 */
 extern s32 alg_register_pair(void *, s32, s32);
 extern s32 entry_list_append(void *, void *, s32);
-extern u8 des3_key_info_type[];
 
-/* crypto_obj_add_param_0x18: Copies 0x18 bytes from a1 into a tracked buffer in pool a0, checks them with `alg_register_pair` and adds the buffer to the entry list under the key `des3_key_info_type`.
- * Returns 0 or the first error code. */
+/*
+ * Copies 0x18 bytes from a1 into a tracked buffer in pool a0, checks them with `alg_register_pair`
+ * and adds the buffer to the entry list under the key `des3_key_info_type`. Returns 0 or the first
+ * error code.
+ */
 s32 crypto_obj_add_param_0x18(void *ctx, void *src)
 {
     s32 copy;
     s32 err;
 
-    err = pool_alloc_copy(ctx, &copy, src, (void *)0x18);
+    err = pool_alloc_copy(ctx, &copy, src, 0x18);
     if (err == 0) {
         err = alg_register_pair(ctx, copy, 0x18);
         if (err == 0) {
@@ -518,8 +562,11 @@ s32 crypto_obj_add_param_0x18(void *ctx, void *src)
 extern s32 alg_fetch_or_make_entry(void *, void *, void *);
 extern u8 secret_key_data_id[];
 
-/* crypto_obj_get_param_0x18: Looks up the entry stored under `secret_key_data_id` (`alg_fetch_or_make_entry`), requires its length to be 0x18 (else 0x21E) and stores its first word in *a0.
- * Parameters: a0 receives the value, a1 is the object. Returns 0 or an error code. */
+/*
+ * Looks up the entry stored under `secret_key_data_id` (`alg_fetch_or_make_entry`), requires its
+ * length to be 0x18 (else 0x21E) and stores its first word in *a0. Parameters: a0 receives the
+ * value, a1 is the object. Returns 0 or an error code.
+ */
 s32 crypto_obj_get_param_0x18(s32 *out, void *obj)
 {
     s32 *entry;
@@ -540,18 +587,19 @@ s32 crypto_obj_get_param_0x18(s32 *out, void *obj)
 LINKER_REMNANT("asm/levels", func_L39_004F7128);
 
 /* localdecomp:start func_L39_004F7130 */
-extern s32 alg_register_pair(void *, s32, s32);
-extern s32 entry_list_append(void *, void *, s32);
 extern u8 des_key_info_type[];
 
-/* crypto_obj_add_param_8: Copies 8 bytes from a1 into a tracked buffer in pool a0, checks them with `alg_register_pair` and adds the buffer to the entry list under the key `des_key_info_type`.
- * Returns 0 or the first error code. */
+/*
+ * Copies 8 bytes from a1 into a tracked buffer in pool a0, checks them with `alg_register_pair`
+ * and adds the buffer to the entry list under the key `des_key_info_type`. Returns 0 or the first
+ * error code.
+ */
 s32 crypto_obj_add_param_8(void *ctx, void *src)
 {
     s32 copy;
     s32 err;
 
-    err = pool_alloc_copy(ctx, &copy, src, (void *)8);
+    err = pool_alloc_copy(ctx, &copy, src, 8);
     if (err == 0) {
         err = alg_register_pair(ctx, copy, 8);
         if (err == 0) {
@@ -563,11 +611,12 @@ s32 crypto_obj_add_param_8(void *ctx, void *src)
 /* localdecomp:end func_L39_004F7130 */
 
 /* localdecomp:start func_L39_004F7190 */
-extern s32 alg_fetch_or_make_entry(void *, void *, void *);
-extern u8 secret_key_data_id[];
 
-/* crypto_obj_get_param_8: Looks up the entry stored under `secret_key_data_id` (`alg_fetch_or_make_entry`), requires its length to be 8 (else 0x21E) and stores its first word in *a0.
- * Parameters: a0 receives the value, a1 is the object. Returns 0 or an error code. */
+/*
+ * Looks up the entry stored under `secret_key_data_id` (`alg_fetch_or_make_entry`), requires its
+ * length to be 8 (else 0x21E) and stores its first word in *a0. Parameters: a0 receives the value,
+ * a1 is the object. Returns 0 or an error code.
+ */
 s32 crypto_obj_get_param_8(s32 *out, void *obj)
 {
     s32 *entry;
@@ -598,12 +647,12 @@ s32 des_parity_key_info_type_get(s32 **out) {
 /* localdecomp:start func_L39_004F7208 */
 extern s32 pool_alloc_copy(void *, s32 *, void *, void *);
 extern void des_set_odd_parity(u8 *);
-extern s32 alg_register_pair(void *, s32, s32);
-extern s32 entry_list_append(void *, void *, s32);
-extern s32 des_parity_key_info_type[];
 
-/* crypto_obj_add_param_8_init: Copies 8 bytes from a1 into a tracked buffer in pool a0, initialises them with `des_set_odd_parity`, checks them with `alg_register_pair` and adds the buffer to the entry list under `des_parity_key_info_type`.
- * Returns 0 or the first error code. */
+/*
+ * Copies 8 bytes from a1 into a tracked buffer in pool a0, initialises them with
+ * `des_set_odd_parity`, checks them with `alg_register_pair` and adds the buffer to the entry list
+ * under `des_parity_key_info_type`. Returns 0 or the first error code.
+ */
 s32 crypto_obj_add_param_8_init(void *ctx, void *src) {
     s32 copy;
     s32 err;
@@ -620,12 +669,13 @@ s32 crypto_obj_add_param_8_init(void *ctx, void *src) {
 /* localdecomp:end func_L39_004F7208 */
 
 /* localdecomp:start func_L39_004F7270 */
-extern s32 alg_fetch_or_make_entry(void *, void *, void *);
 extern s32 des_check_key_parity_status(void *);
-extern u8 des_key_info_type[];
 
-/* crypto_obj_get_param_converted: Looks up the entry stored under `des_key_info_type` in x (`alg_fetch_or_make_entry`) and, when found, returns `des_check_key_parity_status` of it. The entry is also stored in *obj. Has no return statement on a failed lookup.
- * Parameters: obj receives the entry, x is the object. */
+/*
+ * Looks up the entry stored under `des_key_info_type` in x (`alg_fetch_or_make_entry`) and, when
+ * found, returns `des_check_key_parity_status` of it. The entry is also stored in *obj. Has no
+ * return statement on a failed lookup. Parameters: obj receives the entry, x is the object.
+ */
 s32 crypto_obj_get_param_converted(void **obj, void *x) {
     if (alg_fetch_or_make_entry(x, obj, des_key_info_type) == 0) {
         return des_check_key_parity_status(*obj);
@@ -636,9 +686,11 @@ s32 crypto_obj_get_param_converted(void **obj, void *x) {
 LINKER_REMNANT("asm/levels", func_L39_004F72C0);
 
 /* localdecomp:start func_L39_004F72C8 */
-extern s32 alg_register_pair(void *, s32, s32);
 
-/* crypto_obj_add_bytes_param: Copies the byte string a1 (pointer, length) into a tracked buffer in pool a0 and checks it with `alg_register_pair`. Returns 0 or the first error code. */
+/*
+ * Copies the byte string a1 (pointer, length) into a tracked buffer in pool a0 and checks it with
+ * `alg_register_pair`. Returns 0 or the first error code.
+ */
 s32 crypto_obj_add_bytes_param(void *ctx, s32 *bytes)
 {
     s32 copy;
@@ -653,7 +705,7 @@ s32 crypto_obj_add_bytes_param(void *ctx, s32 *bytes)
 /* localdecomp:end func_L39_004F72C8 */
 
 /* localdecomp:start func_L39_004F7318 */
-/* return_error_0x21E: Returns 0x21E (not supported); a stub method. */
+/* Returns 0x21E (not supported); a stub method. */
 s32 return_error_0x21E(void) {
     return 0x21E;
 }
@@ -662,10 +714,16 @@ s32 return_error_0x21E(void) {
 /* localdecomp:start func_L39_004F7320 */
 extern s32 lib_strcmp(const char *, const char *);
 
-typedef struct NamedEntry { char *name; } NamedEntry;
+typedef struct NamedEntry {
+    /* 0x00 */ char *name;
+} NamedEntry;
 
-/* name_table_lookup: Looks up a name in a null-terminated table of entries (whose first field is a lower case name string). The name is lower-cased into a 48-byte buffer first, so the lookup is case-insensitive.
- * Parameters: out receives the entry, list is the table, name the name to find. Returns 0, or 0x217 when no entry has that name. */
+/*
+ * Looks up a name in a null-terminated table of entries (whose first field is a lower case name
+ * string). The name is lower-cased into a 48-byte buffer first, so the lookup is case-insensitive.
+ * Parameters: out receives the entry, list is the table, name the name to find. Returns 0, or
+ * 0x217 when no entry has that name.
+ */
 s32 name_table_lookup(NamedEntry **entry_out, NamedEntry **table, const u8 *name) {
     char lower_name[48];
     s32 index;
@@ -685,7 +743,7 @@ s32 name_table_lookup(NamedEntry **entry_out, NamedEntry **table, const u8 *name
 /* localdecomp:end func_L39_004F7320 */
 
 /* localdecomp:start func_L39_004F73F0 */
-/* sub_state_clear: Clears a sub-object: sets its word at +8 to 0 and zeroes its first 0xC bytes. */
+/* Clears a sub-object: sets its word at +8 to 0 and zeroes its first 0xC bytes. */
 void sub_state_clear(void *sub)
 {
     ((s32 *)sub)[2] = 0;
@@ -694,11 +752,18 @@ void sub_state_clear(void *sub)
 /* localdecomp:end func_L39_004F73F0 */
 
 /* localdecomp:start func_L39_004F7410 */
-typedef struct { void *buf; s32 size; void (*callback)(void *); } S_004F7410;
+typedef struct {
+    /* 0x00 */ void *buf;
+    /* 0x04 */ s32 size;
+    /* 0x08 */ void (*callback)(void *);
+} CallbackBuffer;
 
-/* buffer_record_release: Releases buf record that holds buf buffer (pointer, size, optional callback): runs the callback on the buffer if there is one, wipes the buffer, sets the size to 0 and frees it.
- * Parameter p is the record. */
-void buffer_record_release(S_004F7410 *rec) {
+/*
+ * Releases buf record that holds buf buffer (pointer, size, optional callback): runs the callback
+ * on the buffer if there is one, wipes the buffer, sets the size to 0 and frees it. Parameter p is
+ * the record.
+ */
+void buffer_record_release(CallbackBuffer *rec) {
     if (rec->callback != 0) {
         rec->callback(rec->buf);
     }
@@ -709,16 +774,13 @@ void buffer_record_release(S_004F7410 *rec) {
 /* localdecomp:end func_L39_004F7410 */
 
 /* localdecomp:start func_L39_004F7460 */
-typedef struct CallbackBuffer {
-    void *buf;
-    s32 size;
-    void (*callback)(void *);
-} CallbackBuffer;
-extern void mem_set_checked(void *, s32, s32);
-extern void *lib_realloc(void *, s32);
 
-/* buffer_record_resize: Resizes the buffer of a record (pointer, size, callback) to n bytes: calls the callback first if set, returns 0 when the size is unchanged, otherwise wipes the old contents and reallocates. On failure the size is set to 0.
- * Parameters: p is the record, n the new size. Returns 0, or 0x206 when the allocation fails. */
+/*
+ * Resizes the buffer of a record (pointer, size, callback) to n bytes: calls the callback first if
+ * set, returns 0 when the size is unchanged, otherwise wipes the old contents and reallocates. On
+ * failure the size is set to 0. Parameters: p is the record, n the new size. Returns 0, or 0x206
+ * when the allocation fails.
+ */
 s32 buffer_record_resize(CallbackBuffer *rec, s32 new_size)
 {
     void *new_buf;
@@ -744,7 +806,7 @@ s32 buffer_record_resize(CallbackBuffer *rec, s32 new_size)
 /* localdecomp:start func_L39_004F74E8 */
 extern void func_004F7738(void *, s32, s32);
 
-/* mem_set_checked: Fills n bytes at p with the byte c (func_004F7738), doing nothing when n is 0. */
+/* Fills n bytes at p with the byte c (func_004F7738), doing nothing when n is 0. */
 void mem_set_checked(void *dst, s32 value, s32 count) {
     if (count != 0) {
         func_004F7738(dst, value, count);
@@ -755,7 +817,7 @@ void mem_set_checked(void *dst, s32 value, s32 count) {
 /* localdecomp:start func_L39_004F7510 */
 extern void func_004F7778(void *, const void *, u32);
 
-/* mem_copy_checked: Copies n bytes from src to dst (func_004F7778), doing nothing when n is 0. */
+/* Copies n bytes from src to dst (func_004F7778), doing nothing when n is 0. */
 void mem_copy_checked(void *dst, const void *src, u32 count) {
     if (count != 0) {
         func_004F7778(dst, src, count);
@@ -766,7 +828,9 @@ void mem_copy_checked(void *dst, const void *src, u32 count) {
 /* localdecomp:start func_L39_004F7538 */
 extern void func_004F77F0(void *, void *, s32);
 
-/* mem_move_checked: Copies n bytes from src to dst with overlap handling (func_004F77F0), doing nothing when n is 0. */
+/*
+ * Copies n bytes from src to dst with overlap handling (func_004F77F0), doing nothing when n is 0.
+ */
 void mem_move_checked(void *dst, void *src, s32 count) {
     if (count) {
         func_004F77F0(dst, src, count);
@@ -777,7 +841,7 @@ void mem_move_checked(void *dst, void *src, s32 count) {
 /* localdecomp:start func_L39_004F7560 */
 extern s32 func_004F77B0(const void *, const void *, s32);
 
-/* mem_compare_checked: Compares n bytes of a and b (func_004F77B0). Returns 0 when n is 0. */
+/* Compares n bytes of a and b (func_004F77B0). Returns 0 when n is 0. */
 s32 mem_compare_checked(const void *a, const void *b, s32 count) {
     if (count == 0) {
         return 0;
@@ -789,8 +853,10 @@ s32 mem_compare_checked(const void *a, const void *b, s32 count) {
 /* localdecomp:start func_L39_004F7590 */
 extern void *_sce_dnas_malloc(u32);
 
-/* lib_malloc: Allocates n bytes with the DNAS allocator (`_sce_dnas_malloc`). A size of 0 is bumped to 1.
- * Parameter n is the size (passed as a pointer-sized value). Returns the block or 0. */
+/*
+ * Allocates n bytes with the DNAS allocator (`_sce_dnas_malloc`). A size of 0 is bumped to 1.
+ * Parameter n is the size (passed as a pointer-sized value). Returns the block or 0.
+ */
 void *lib_malloc(void *size_arg) {
     u32 size = (u32)size_arg;
 
@@ -802,11 +868,14 @@ void *lib_malloc(void *size_arg) {
 /* localdecomp:end func_L39_004F7590 */
 
 /* localdecomp:start func_L39_004F75B0 */
-extern void *lib_malloc(void *n);
 void *_sce_dnas_realloc(void *, u32);
 extern void _sce_dnas_free(void *);
 
-/* lib_realloc: Resizes block p to size bytes with the DNAS allocator (`_sce_dnas_realloc`); a null p allocates through lib_malloc, a size of 0 is bumped to 1, and when the resize fails the old block is freed (`_sce_dnas_free`). Returns the block or 0. */
+/*
+ * Resizes block p to size bytes with the DNAS allocator (`_sce_dnas_realloc`); a null p allocates
+ * through lib_malloc, a size of 0 is bumped to 1, and when the resize fails the old block is freed
+ * (`_sce_dnas_free`). Returns the block or 0.
+ */
 void *lib_realloc(void *p, s32 size) {
     void *new_block;
 
@@ -822,9 +891,8 @@ void *lib_realloc(void *p, s32 size) {
 /* localdecomp:end func_L39_004F75B0 */
 
 /* localdecomp:start func_L39_004F7620 */
-extern void _sce_dnas_free(void *);
 
-/* lib_free: Frees p with the DNAS allocator (`_sce_dnas_free`). A null pointer is ignored. */
+/* Frees p with the DNAS allocator (`_sce_dnas_free`). A null pointer is ignored. */
 void lib_free(void *p) {
     if (p) {
         _sce_dnas_free(p);
@@ -835,7 +903,7 @@ void lib_free(void *p) {
 /* localdecomp:start func_L39_004F7648 */
 extern s32 func_004F76C0(const char *);
 
-/* lib_strlen: Returns the length of the string s (wrapper for func_004F76C0). */
+/* Returns the length of the string s (wrapper for func_004F76C0). */
 s32 lib_strlen(const char *s) {
     return func_004F76C0(s);
 }
@@ -844,7 +912,7 @@ s32 lib_strlen(const char *s) {
 /* localdecomp:start func_L39_004F7660 */
 extern char *func_004F7690(char *, const char *);
 
-/* lib_strcpy: Copies the string src to dst (wrapper for func_004F7690) and returns dst. */
+/* Copies the string src to dst (wrapper for func_004F7690) and returns dst. */
 char *lib_strcpy(char *dst, const char *src) {
     return func_004F7690(dst, src);
 }
@@ -853,7 +921,7 @@ char *lib_strcpy(char *dst, const char *src) {
 /* localdecomp:start func_L39_004F7678 */
 extern s32 dnas_strcmp(const char *, const char *);
 
-/* lib_strcmp: Compares two strings (wrapper for `dnas_strcmp`) and returns its result. */
+/* Compares two strings (wrapper for `dnas_strcmp`) and returns its result. */
 s32 lib_strcmp(const char *a, const char *b) {
     return dnas_strcmp(a, b);
 }
@@ -870,7 +938,7 @@ char *func_L39_004F7690(char *dst, const unsigned char *src) {
 
 /* localdecomp:start func_L39_004F76C0 */
 /* strlen */
-/* dnas_strlen: Returns the length of the string s. */
+/* Returns the length of the string s. */
 u32 dnas_strlen(const char *str) {
     const char *begin = str;
 
@@ -883,7 +951,10 @@ u32 dnas_strlen(const char *str) {
 
 /* localdecomp:start func_L39_004F76F8 */
 /* strcmp */
-/* dnas_strcmp: Compares two strings byte by byte and returns the difference of the first bytes that differ (0 when equal). */
+/*
+ * Compares two strings byte by byte and returns the difference of the first bytes that differ (0
+ * when equal).
+ */
 s32 dnas_strcmp(const char *a, const char *b) {
     while (*a && *a == *b) {
         a++;
@@ -895,7 +966,7 @@ s32 dnas_strcmp(const char *a, const char *b) {
 
 /* localdecomp:start func_L39_004F7738 */
 /* memset */
-/* dnas_memset: Fills n bytes at dst with the byte c and returns dst. */
+/* Fills n bytes at dst with the byte c and returns dst. */
 void *dnas_memset(void *dst, s32 c, u32 n) {
     u8 *out = dst;
 
@@ -908,7 +979,7 @@ void *dnas_memset(void *dst, s32 c, u32 n) {
 
 /* localdecomp:start func_L39_004F7778 */
 /* memcpy */
-/* dnas_memcpy: Copies n bytes from src to dst, front to back, and returns dst. The areas must not overlap. */
+/* Copies n bytes from src to dst, front to back, and returns dst. The areas must not overlap. */
 void *dnas_memcpy(u8 *dst, const u8 *src, u32 n) {
     u8 *start = dst;
 
@@ -921,7 +992,10 @@ void *dnas_memcpy(u8 *dst, const u8 *src, u32 n) {
 
 /* localdecomp:start func_L39_004F77B0 */
 /* memcmp */
-/* dnas_memcmp: Compares n bytes of a and b and returns the difference of the first bytes that differ (0 when equal). */
+/*
+ * Compares n bytes of a and b and returns the difference of the first bytes that differ (0 when
+ * equal).
+ */
 s32 dnas_memcmp(const void *a, const void *b, u32 n) {
     const u8 *pa = a;
     const u8 *pb = b;
@@ -939,7 +1013,10 @@ s32 dnas_memcmp(const void *a, const void *b, u32 n) {
 
 /* localdecomp:start func_L39_004F77F0 */
 /* memmove */
-/* dnas_memmove: Copies n bytes from src to dst, safely when the areas overlap (copies backwards when dst lies inside the source), and returns dst. */
+/*
+ * Copies n bytes from src to dst, safely when the areas overlap (copies backwards when dst lies
+ * inside the source), and returns dst.
+ */
 void *dnas_memmove(void *dst, const void *src, u32 n)
 {
     u8 *out = dst;
@@ -966,9 +1043,14 @@ extern s32 dnas_decrypt_words(s32, s32, s32, s32, s32, s32);
 extern s32 dnas_encrypt_words(s32, s32, s32, s32, s32, s32);
 extern void mp_flush_cache(s32);
 
-/* dnas_block_driver_2: The driver every protected block of the second DNAS library calls: driver(block, k1, k2, k3).
- * The block is k1 ^ k2 bytes long. Bit 0 of k3 is the direction (0 decrypt [block, block + len), 1 encrypt [block - len, block)), and k3 >> 1 is the key id. It finds the key table entry (dnas_key_table_lookup), runs the cipher schedule over the block, sets the record flag at block - 0x14 (to its own address when decrypted, 0 when encrypted again) and flushes the instruction cache.
- * Parameters: block, k1, k2, k3 as above. */
+/*
+ * The driver every protected block of the second DNAS library calls: driver(block, k1, k2, k3).
+ * The block is k1 ^ k2 bytes long. Bit 0 of k3 is the direction (0 decrypt [block, block + len), 1
+ * encrypt [block - len, block)), and k3 >> 1 is the key id. It finds the key table entry
+ * (dnas_key_table_lookup), runs the cipher schedule over the block, sets the record flag at block
+ * - 0x14 (to its own address when decrypted, 0 when encrypted again) and flushes the instruction
+ * cache. Parameters: block, k1, k2, k3 as above.
+ */
 void dnas_block_driver_2(s32 block, s32 k1, s32 k2, u32 k3) {
     s32 *record_flag;
     s32 base_off, skip_count, skip_list;
@@ -996,12 +1078,22 @@ void dnas_block_driver_2(s32 block, s32 k1, s32 k2, u32 k3) {
 /* localdecomp:end func_L39_004F7890 */
 
 /* localdecomp:start func_L39_004F7968 */
-typedef struct { u32 key; s32 off; } DnasKeyEntry;
-typedef struct { s32 count; DnasKeyEntry ent[1]; } DnasKeyTable;
+typedef struct {
+    /* 0x00 */ u32 key;
+    /* 0x04 */ s32 off;
+} DnasKeyEntry;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ DnasKeyEntry ent[1];
+} DnasKeyTable;
 extern DnasKeyTable dnas_block_key_table_2 __attribute__((section(".sdata")));
 
-/* dnas_key_table_lookup: Looks up a key id in the second library's key table (`dnas_block_key_table_2`). Each entry lists the offsets of words the cipher leaves alone.
- * Parameters: key is the key id (the table stores id * 2), out0 receives the offset from the block to the address the offsets count from, out1 the number of offsets, out2 the list. Key 0 or an unknown id gives three zeros. */
+/*
+ * Looks up a key id in the second library's key table (`dnas_block_key_table_2`). Each entry lists
+ * the offsets of words the cipher leaves alone. Parameters: key is the key id (the table stores id
+ * * 2), out0 receives the offset from the block to the address the offsets count from, out1 the
+ * number of offsets, out2 the list. Key 0 or an unknown id gives three zeros.
+ */
 void dnas_key_table_lookup(u32 key, s32 *out0, s32 *out1, s32 *out2) {
     DnasKeyTable *table;
     u32 zero = 0;
@@ -1037,12 +1129,15 @@ void dnas_key_table_lookup(u32 key, s32 *out0, s32 *out1, s32 *out2) {
 /* localdecomp:end func_L39_004F7968 */
 
 /* localdecomp:start func_L39_004F7A20 */
-/* log: 1) copy of `dnas_decrypt_words`'s shape with table `dnas_encrypt_steps` */
 extern u32 alg_mask_nibbles(s32);
 extern s32 (*dnas_encrypt_steps[])(s32, s32, s32, s32, s32);
 
-/* dnas_encrypt_words: Runs the encryption schedule over a block: `alg_mask_nibbles` turns k2 into a schedule code (steps in the top 4 bits, one transform number per nibble), then each step calls its transform from the table `dnas_encrypt_steps` (dnas_encrypt_step0 to 7).
- * Parameters: a0 start, a1 end, a2 the base for the key table offsets, a3 the k2 value, a4 and a5 the key table entry. Returns 0. */
+/*
+ * Runs the encryption schedule over a block: `alg_mask_nibbles` turns k2 into a schedule code
+ * (steps in the top 4 bits, one transform number per nibble), then each step calls its transform
+ * from the table `dnas_encrypt_steps` (dnas_encrypt_step0 to 7). Parameters: a0 start, a1 end, a2
+ * the base for the key table offsets, a3 the k2 value, a4 and a5 the key table entry. Returns 0.
+ */
 s32 dnas_encrypt_words(s32 start, s32 limit, s32 block_base, s32 k2, s32 skip_count, s32 skip_list) {
     s32 i;
     u32 code = alg_mask_nibbles(k2);
@@ -1056,8 +1151,14 @@ s32 dnas_encrypt_words(s32 start, s32 limit, s32 block_base, s32 k2, s32 skip_co
 /* localdecomp:end func_L39_004F7A20 */
 
 /* localdecomp:start func_L39_004F7AF8 */
-/* dnas_encrypt_step0: Step 0 of the DNAS block cipher, encrypt direction: xors every word with 0x09F8ED17. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 0 of the DNAS block cipher, encrypt direction: xors every word with 0x09F8ED17. It applies
+ * to each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_encrypt_step0(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 skip_list)
 {
     for (; word < limit; word += 4) {
@@ -1070,8 +1171,14 @@ s32 dnas_encrypt_step0(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 
 /* localdecomp:end func_L39_004F7AF8 */
 
 /* localdecomp:start func_L39_004F7B98 */
-/* dnas_encrypt_step1: Step 1 of the DNAS block cipher, encrypt direction: xors every word with 0xA95128C3. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 1 of the DNAS block cipher, encrypt direction: xors every word with 0xA95128C3. It applies
+ * to each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_encrypt_step1(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 skip_list)
 {
     while (word < limit) {
@@ -1085,8 +1192,14 @@ s32 dnas_encrypt_step1(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 
 /* localdecomp:end func_L39_004F7B98 */
 
 /* localdecomp:start func_L39_004F7C38 */
-/* dnas_encrypt_step2: Step 2 of the DNAS block cipher, encrypt direction: rotates every word left by 13. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 2 of the DNAS block cipher, encrypt direction: rotates every word left by 13. It applies to
+ * each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_encrypt_step2(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list)
 {
     while ((s32)word < (s32)limit) {
@@ -1100,8 +1213,14 @@ s32 dnas_encrypt_step2(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:end func_L39_004F7C38 */
 
 /* localdecomp:start func_L39_004F7CE8 */
-/* dnas_encrypt_step3: Step 3 of the DNAS block cipher, encrypt direction: rotates every word left by 8. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 3 of the DNAS block cipher, encrypt direction: rotates every word left by 8. It applies to
+ * each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_encrypt_step3(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list)
 {
     while ((s32)word < (s32)limit) {
@@ -1117,8 +1236,14 @@ s32 dnas_encrypt_step3(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:start func_L39_004F7D98 */
 extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_encrypt_step4: Step 4 of the DNAS block cipher, encrypt direction: permutes the bytes of every word (b3 b2 b1 b0 becomes b2 b0 b3 b1). It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 4 of the DNAS block cipher, encrypt direction: permutes the bytes of every word (b3 b2 b1
+ * b0 becomes b2 b0 b3 b1). It applies to each word of [word, limit) except the ones the block's
+ * key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base,
+ * skip_count and skip_list). The words are the code of a protected block. Parameters: word is the
+ * first word, limit the end, block_base the address the key table offsets count from, skip_count
+ * and skip_list the key table entry. Returns 0.
+ */
 s32 dnas_encrypt_step4(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while ((s32)word < (s32)limit) {
         if (alg_id_not_in_list((s32)word - block_base, skip_count, skip_list) > 0) {
@@ -1131,10 +1256,15 @@ s32 dnas_encrypt_step4(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:end func_L39_004F7D98 */
 
 /* localdecomp:start func_L39_004F7E70 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_encrypt_step5: Step 5 of the DNAS block cipher, encrypt direction: rotates every word left by 13, then xors it with 0x09F8ED17. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 5 of the DNAS block cipher, encrypt direction: rotates every word left by 13, then xors it
+ * with 0x09F8ED17. It applies to each word of [word, limit) except the ones the block's key table
+ * leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and
+ * skip_list). The words are the code of a protected block. Parameters: word is the first word,
+ * limit the end, block_base the address the key table offsets count from, skip_count and skip_list
+ * the key table entry. Returns 0.
+ */
 s32 dnas_encrypt_step5(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 skip_list)
 {
     for (; word < limit; word += 4) {
@@ -1147,10 +1277,15 @@ s32 dnas_encrypt_step5(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 
 /* localdecomp:end func_L39_004F7E70 */
 
 /* localdecomp:start func_L39_004F7F30 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_encrypt_step6: Step 6 of the DNAS block cipher, encrypt direction: rotates every word left by 8, xors it with 0xA95128C3, then permutes its bytes. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 6 of the DNAS block cipher, encrypt direction: rotates every word left by 8, xors it with
+ * 0xA95128C3, then permutes its bytes. It applies to each word of [word, limit) except the ones
+ * the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to
+ * block_base, skip_count and skip_list). The words are the code of a protected block. Parameters:
+ * word is the first word, limit the end, block_base the address the key table offsets count from,
+ * skip_count and skip_list the key table entry. Returns 0.
+ */
 s32 dnas_encrypt_step6(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while ((s32)word < (s32)limit) {
         if (alg_id_not_in_list((s32)word - block_base, skip_count, skip_list) > 0) {
@@ -1165,10 +1300,15 @@ s32 dnas_encrypt_step6(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:end func_L39_004F7F30 */
 
 /* localdecomp:start func_L39_004F8030 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_encrypt_step7: Step 7 of the DNAS block cipher, encrypt direction: permutes the bytes, rotates left by 13, rotates left by 8, then xors with 0x09F8ED17. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 7 of the DNAS block cipher, encrypt direction: permutes the bytes, rotates left by 13,
+ * rotates left by 8, then xors with 0x09F8ED17. It applies to each word of [word, limit) except
+ * the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to
+ * block_base, skip_count and skip_list). The words are the code of a protected block. Parameters:
+ * word is the first word, limit the end, block_base the address the key table offsets count from,
+ * skip_count and skip_list the key table entry. Returns 0.
+ */
 s32 dnas_encrypt_step7(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 skip_list)
 {
     s32 w;
@@ -1188,11 +1328,14 @@ s32 dnas_encrypt_step7(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 
 /* localdecomp:end func_L39_004F8030 */
 
 /* localdecomp:start func_L39_004F8148 */
-extern u32 alg_mask_nibbles(s32);
 extern s32 (*dnas_decrypt_steps[])(s32, s32, s32, s32, s32);
 
-/* dnas_decrypt_words: Runs the decryption schedule over a block: `alg_mask_nibbles` turns k2 into a schedule code, then each step calls its transform from the table `dnas_decrypt_steps` (dnas_decrypt_step0 to 7).
- * Parameters: a0 start, a1 end, a2 the base for the key table offsets, a3 the k2 value, a4 and a5 the key table entry. Returns 0. */
+/*
+ * Runs the decryption schedule over a block: `alg_mask_nibbles` turns k2 into a schedule code,
+ * then each step calls its transform from the table `dnas_decrypt_steps` (dnas_decrypt_step0 to
+ * 7). Parameters: a0 start, a1 end, a2 the base for the key table offsets, a3 the k2 value, a4 and
+ * a5 the key table entry. Returns 0.
+ */
 s32 dnas_decrypt_words(s32 start, s32 limit, s32 block_base, s32 k2, s32 skip_count, s32 skip_list) {
     s32 i;
     u32 code = alg_mask_nibbles(k2);
@@ -1206,11 +1349,16 @@ s32 dnas_decrypt_words(s32 start, s32 limit, s32 block_base, s32 k2, s32 skip_co
 /* localdecomp:end func_L39_004F8148 */
 
 /* localdecomp:start func_L39_004F8220 */
-/* best 15 diff: only register allocation. Retail gives end $s1, key $s2 (ours swapped), so prologue moves differ. Signed int compare needed (slt). Tried pointer types with casts, key local, while/for, separate cursor: all 15-16. */
 s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_decrypt_step0: Step 0 of the DNAS block cipher, decrypt direction: xors every word with 0x09F8ED17. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 0 of the DNAS block cipher, decrypt direction: xors every word with 0x09F8ED17. It applies
+ * to each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_decrypt_step0(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 skip_list) {
     for (; word < limit; word += 4) {
         if (alg_id_not_in_list(word - block_base, skip_count, skip_list) > 0) {
@@ -1224,8 +1372,14 @@ s32 dnas_decrypt_step0(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 
 /* localdecomp:start func_L39_004F82C0 */
 s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_decrypt_step1: Step 1 of the DNAS block cipher, decrypt direction: xors every word with 0xA95128C3. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 1 of the DNAS block cipher, decrypt direction: xors every word with 0xA95128C3. It applies
+ * to each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_decrypt_step1(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while (word < limit) {
         if (alg_id_not_in_list(word - block_base, skip_count, skip_list) > 0) {
@@ -1238,11 +1392,19 @@ s32 dnas_decrypt_step1(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 
 /* localdecomp:end func_L39_004F82C0 */
 
 /* localdecomp:start func_L39_004F8360 */
-/* best: 17 diff. Logic right; retail keeps end in $s1 and mask 0x7FFFF in $s2, ours swaps them (plus resulting prologue schedule, and-operand order). Tried int params, for loop with temp v, pointer params with (s32) compare: same. */
-extern s32 alg_id_not_in_list(s32, s32, s32);
+/*
+ * Logic right; retail keeps end in $s1 and mask 0x7FFFF in $s2, ours swaps them (plus resulting
+ * prologue schedule, and-operand order).
+ */
 
-/* dnas_decrypt_step2: Step 2 of the DNAS block cipher, decrypt direction: rotates every word right by 13. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 2 of the DNAS block cipher, decrypt direction: rotates every word right by 13. It applies
+ * to each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_decrypt_step2(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while ((s32)word < (s32)limit) {
         if (alg_id_not_in_list((s32)word - block_base, skip_count, skip_list) > 0) {
@@ -1255,10 +1417,15 @@ s32 dnas_decrypt_step2(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:end func_L39_004F8360 */
 
 /* localdecomp:start func_L39_004F8420 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_decrypt_step3: Step 3 of the DNAS block cipher, decrypt direction: rotates every word right by 8. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 3 of the DNAS block cipher, decrypt direction: rotates every word right by 8. It applies to
+ * each word of [word, limit) except the ones the block's key table leaves alone
+ * (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The
+ * words are the code of a protected block. Parameters: word is the first word, limit the end,
+ * block_base the address the key table offsets count from, skip_count and skip_list the key table
+ * entry. Returns 0.
+ */
 s32 dnas_decrypt_step3(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while ((s32)word < (s32)limit) {
         if (alg_id_not_in_list((s32)word - block_base, skip_count, skip_list) > 0) {
@@ -1271,10 +1438,15 @@ s32 dnas_decrypt_step3(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:end func_L39_004F8420 */
 
 /* localdecomp:start func_L39_004F84E0 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_decrypt_step4: Step 4 of the DNAS block cipher, decrypt direction: permutes the bytes of every word back (b3 b2 b1 b0 becomes b1 b3 b0 b2). It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 4 of the DNAS block cipher, decrypt direction: permutes the bytes of every word back (b3 b2
+ * b1 b0 becomes b1 b3 b0 b2). It applies to each word of [word, limit) except the ones the block's
+ * key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base,
+ * skip_count and skip_list). The words are the code of a protected block. Parameters: word is the
+ * first word, limit the end, block_base the address the key table offsets count from, skip_count
+ * and skip_list the key table entry. Returns 0.
+ */
 s32 dnas_decrypt_step4(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while ((s32)word < (s32)limit) {
         if (alg_id_not_in_list((s32)word - block_base, skip_count, skip_list) > 0) {
@@ -1287,10 +1459,15 @@ s32 dnas_decrypt_step4(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:end func_L39_004F84E0 */
 
 /* localdecomp:start func_L39_004F85B8 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_decrypt_step5: Step 5 of the DNAS block cipher, decrypt direction: xors every word with 0x09F8ED17, then rotates it right by 13. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 5 of the DNAS block cipher, decrypt direction: xors every word with 0x09F8ED17, then
+ * rotates it right by 13. It applies to each word of [word, limit) except the ones the block's key
+ * table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count
+ * and skip_list). The words are the code of a protected block. Parameters: word is the first word,
+ * limit the end, block_base the address the key table offsets count from, skip_count and skip_list
+ * the key table entry. Returns 0.
+ */
 s32 dnas_decrypt_step5(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while ((s32)word < (s32)limit) {
         if (alg_id_not_in_list((s32)word - block_base, skip_count, skip_list) > 0) {
@@ -1304,10 +1481,15 @@ s32 dnas_decrypt_step5(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s3
 /* localdecomp:end func_L39_004F85B8 */
 
 /* localdecomp:start func_L39_004F8690 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_decrypt_step6: Step 6 of the DNAS block cipher, decrypt direction: permutes the bytes back, xors with 0xA95128C3, then rotates right by 8. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 6 of the DNAS block cipher, decrypt direction: permutes the bytes back, xors with
+ * 0xA95128C3, then rotates right by 8. It applies to each word of [word, limit) except the ones
+ * the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to
+ * block_base, skip_count and skip_list). The words are the code of a protected block. Parameters:
+ * word is the first word, limit the end, block_base the address the key table offsets count from,
+ * skip_count and skip_list the key table entry. Returns 0.
+ */
 s32 dnas_decrypt_step6(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 skip_list)
 {
     s32 w;
@@ -1326,10 +1508,15 @@ s32 dnas_decrypt_step6(s32 word, s32 limit, s32 block_base, s32 skip_count, s32 
 /* localdecomp:end func_L39_004F8690 */
 
 /* localdecomp:start func_L39_004F87A0 */
-extern s32 alg_id_not_in_list(s32, s32, s32);
 
-/* dnas_decrypt_step7: Step 7 of the DNAS block cipher, decrypt direction: xors with 0x09F8ED17, rotates right by 8, rotates right by 13, then permutes the bytes back. It applies to each word of [word, limit) except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the offset to block_base, skip_count and skip_list). The words are the code of a protected block.
- * Parameters: word is the first word, limit the end, block_base the address the key table offsets count from, skip_count and skip_list the key table entry. Returns 0. */
+/*
+ * Step 7 of the DNAS block cipher, decrypt direction: xors with 0x09F8ED17, rotates right by 8,
+ * rotates right by 13, then permutes the bytes back. It applies to each word of [word, limit)
+ * except the ones the block's key table leaves alone (`alg_id_not_in_list` says which, from the
+ * offset to block_base, skip_count and skip_list). The words are the code of a protected block.
+ * Parameters: word is the first word, limit the end, block_base the address the key table offsets
+ * count from, skip_count and skip_list the key table entry. Returns 0.
+ */
 s32 dnas_decrypt_step7(s32 *word, s32 *limit, s32 block_base, s32 skip_count, s32 skip_list) {
     while ((s32)word < (s32)limit) {
         if (alg_id_not_in_list((s32)word - block_base, skip_count, skip_list) > 0) {

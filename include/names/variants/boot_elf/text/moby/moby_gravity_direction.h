@@ -2,12 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOBY_MOBY_GRAVITY_DIRECTION_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOBY_MOBY_GRAVITY_DIRECTION_H
 
-#undef gravity_is_local_003C5538
-#define gravity_is_local_003C5538 D_001D5BEC_003C5538
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_class_is_500_to_540
-#define moby_class_is_500_to_540 func_003C4EF8_003C4F08
 #undef gravity_direction_003C5630
 #define gravity_direction_003C5630 func_003C5538_003C5630
 #undef offset_down_gravity_003C56B0

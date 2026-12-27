@@ -1,39 +1,13 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/core/libc/libc_sprint.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 116F80.c's earlier functions */
-extern void libc_raise(s32);
-extern void program_terminate(s32) __attribute__((noreturn));
 
-typedef struct AssertReent {
-    u8 pad0[0xC];
-    void *err;
-} AssertReent;
 extern void *libc_impure_ptr[];
-extern char libc_assert_format[];
-extern s32 libc_fprintf(void *, char *, ...);
-extern void libc_abort(void);
 
-typedef struct AtexitBlock {
-    struct AtexitBlock *next;
-    s32 ind;
-    void (*fns[32])(void);
-} AtexitBlock;
-typedef struct {
-    u8 pad148[0x148];
-    AtexitBlock *atexit;
-    AtexitBlock atexit0;
-} AtexitReent;
-extern void *libc_impure_ptr[];
-extern void *libc_malloc(u32);
-
-extern long libc_strtol(s32, s32, s32);
-
-extern s32 func_0011A160();
 
 typedef struct Bigint {
     struct Bigint *next;
@@ -43,13 +17,11 @@ typedef struct Bigint {
     s32 wds;
     u32 x[1];
 } Bigint;
-extern s32 libc_bigint_compare(Bigint *, Bigint *);
 
 /* `get_reent`: returns the global pointer stored at `libc_impure_ptr`.
    Retail reaches `libc_impure_ptr` through lui/%lo, so the global is declared as an
    unsized array (never small data) and read at offset 0. */
 
-extern void *libc_impure_ptr[];
 
 typedef struct CleanupReent {
     u8 pad0[0x38];
@@ -72,15 +44,25 @@ typedef struct FflushFile {
     u8 pad30[0x24];
     CleanupReent *data;
 } FflushFile;
-extern void *libc_impure_ptr[];
 extern void sinit(CleanupReent *);
-extern s32 libc_fwalk(void *, void *);
 
-typedef struct { u8 *p; s32 r; s32 w; s16 flags; s16 file; u8 *base; s32 size; s32 lbfsize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *data; } StdStream;
-extern s32 sread();
-extern s32 swrite();
-extern long sseek();
-extern s32 sclose();
+typedef struct {
+    /* 0x00 */ u8 *p;
+    /* 0x04 */ s32 r;
+    /* 0x08 */ s32 w;
+    /* 0x0C */ s16 flags;
+    /* 0x0E */ s16 file;
+    /* 0x10 */ u8 *base;
+    /* 0x14 */ s32 size;
+    /* 0x18 */ s32 lbfsize;
+    /* 0x1C */ void *cookie;
+    /* 0x20 */ void *read;
+    /* 0x24 */ void *write;
+    /* 0x28 */ void *seek;
+    /* 0x2C */ void *close;
+    /* 0x30 */ u8 pad[0x24];
+    /* 0x54 */ void *data;
+} StdStream;
 
 extern s32 libc_fflush(FflushFile *);
 
@@ -92,15 +74,7 @@ typedef struct MallocChunk {
     struct MallocChunk *fd;
     struct MallocChunk *bk;
 } MallocChunk;
-extern MallocChunk *libc_malloc_bins[];
-extern unsigned long libc_malloc_trim_threshold;
-extern unsigned long libc_malloc_top_pad;
-extern void malloc_lock(void *);
-extern void malloc_unlock(void *);
-extern s32 libc_malloc_trim_r(void *, u32);
 
-extern s32 libc_glue_fstat();
-extern s32 libc_errno[];
 
 typedef struct {
     u8 *base;
@@ -127,245 +101,12 @@ typedef struct {
 extern s32 libc_swsetup(SfvwriteFile *);
 extern u8 *libc_memchr(u8 *, s32, u32);
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x58 - 0xE];
-} FwalkFile;
-typedef struct StreamGlue {
-    struct StreamGlue *next;
-    s32 niobs;
-    FwalkFile *iobs;
-} StreamGlue;
-typedef struct {
-    u8 pad0[0x1D8];
-    StreamGlue glue;
-} FwalkReent;
 
-extern void *libc_impure_ptr[];
-extern void *localeconv_r(void *);
-
-extern long sseek();
-typedef struct {
-    u8 pad0[0x3C];
-    void *cleanup;
-} SmakebufReent;
-typedef struct {
-    u8 *p;
-    s32 r;
-    s32 w;
-    u16 flags;
-    s16 file;
-    u8 *base;
-    s32 size;
-    s32 lbfsize;
-    void *cookie;
-    void *read;
-    void *write;
-    void *seek;
-    void *close;
-    u8 pad30[0x40 - 0x30];
-    u8 ubuf[3];
-    u8 nbuf[1];
-    u8 pad44[0x4C - 0x44];
-    s32 blksize;
-    s32 offset;
-    SmakebufReent *data;
-} SmakebufFile;
-typedef struct {
-    s16 st_dev;
-    u16 st_ino;
-    u32 st_mode;
-    u8 rest[0x70 - 8];
-} SmakebufStat;
-extern s32 libc_fstat_r();
-extern void *libc_malloc_r();
-extern void cleanup_r();
-extern s32 libc_glue_isatty();
-
-extern void *libc_impure_ptr[];
-extern void malloc_lock(void *);
-extern void *libc_malloc_r(void *, u32);
-extern void malloc_unlock(void *);
-
-extern void malloc_lock();
-extern void libc_free_r();
-extern void malloc_unlock();
-
-extern s32 malloc_lock_owner_thread;
-extern s32 malloc_lock_depth;
-extern s32 malloc_lock_semaphore;
-extern s32 get_thread_id_syscall(void);
-extern void wait_sema_syscall(s32);
-
-extern s32 malloc_lock_owner_thread;
-extern s32 malloc_lock_depth;
-extern s32 malloc_lock_semaphore;
-extern void signal_sema_syscall(s32);
-
-typedef struct Big_11A3F8 {
-    struct Big_11A3F8 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Big_11A3F8;
-typedef struct {
-    u8 pad[0x4C];
-    Big_11A3F8 **freelist;
-} BigintAllocReent;
-extern void *libc_calloc_r();
-
-typedef struct BigintFreeNode { struct BigintFreeNode *next; s32 idx; } BigintFreeNode;
-typedef struct { u8 pad[0x4C]; BigintFreeNode **tab; } BigintFreeReent;
-
-typedef struct Big_11A718 {
-    struct Big_11A718 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Big_11A718;
-extern void *bigint_alloc();
-
-typedef struct Bigint_0011A750 {
-    struct Bigint_0011A750 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint_0011A750;
-extern void *bigint_alloc();
-
-typedef struct Bigint_0011AA60 {
-    struct Bigint_0011AA60 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint_0011AA60;
-extern void *bigint_alloc();
-extern void _Bfree();
-
-typedef struct Bigint_0011AC20 {
-    struct Bigint_0011AC20 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint_0011AC20;
-extern s32 libc_bigint_compare();
-extern void *bigint_alloc();
-
-typedef struct Big_11ADB0 {
-    struct Big_11ADB0 *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Big_11ADB0;
-typedef union {
-    double d;
-    u32 L[2];
-} D2bDouble;
-
-typedef struct StdoutReent {
-    u8 pad0[8];
-    StdStream *out;
-} StdoutReent;
 typedef __builtin_va_list PrintfArgList;
-extern void *libc_impure_ptr[];
-extern s32 libc_vfprintf(StdStream *, const char *, PrintfArgList);
 
-extern s32 libc_errno[];
-extern s32 libc_glue_read();
-
-typedef union {
-    double value;
-    struct {
-        u32 lsw;
-        u32 msw;
-    } parts;
-} Dbl_11B018;
-
-typedef union {
-    double value;
-    struct {
-        u32 lsw;
-        u32 msw;
-    } parts;
-} Dbl_11B060;
-
-extern s32 libc_glue_sbrk();
-extern s32 libc_errno[];
-
-typedef struct {
-    u8 pad0[0x1D4];
-    u32 *freelist;
-} SignalTableReent;
-extern void *libc_malloc_r();
 
 typedef void (*SigFn_11B168)(s32);
-typedef struct {
-    s32 err;
-    u8 pad4[0x1D0];
-    SigFn_11B168 *sig_func;
-} RaiseReent;
-extern s32 init_signal_r();
-extern s32 libc_getpid_r(void *);
-extern s32 libc_kill_r(s32 *, s32, s32);
 
-extern s32 libc_raise_r(void *, s32);
-
-extern s32 libc_glue_kill(s32, s32);
-extern s32 libc_errno[];
-
-extern s32 libc_glue_getpid(void);
-
-typedef struct {
-    u8 *p;
-    s32 r;
-    s32 w;
-    s16 flags;
-    s16 file;
-    u8 *base;
-    s32 size;
-    u8 pad18[0x54 - 0x18];
-    void *data;
-} SprintfFile;
-extern void *libc_impure_ptr[];
-extern s32 libc_vfprintf();
-
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    s16 file;
-    u8 pad10[0x40];
-    s32 off;
-    void *reent;
-} SreadFile;
-extern long libc_read_r(void *, s32, void *, s32);
-
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    s16 file;
-    u8 pad10[0x44];
-    void *reent;
-} SwriteFile;
-extern long libc_lseek_r(void *, s32, s32, s32);
-extern long libc_write_r(void *, s32, char *, s32);
-
-extern s32 libc_close_r(void *, s32);
-
-extern void *libc_impure_ptr[];
-extern long libc_strtol_r(void *, s32, s32, s32);
 
 /* localdecomp:start func_0011C008 */
 /* Writes out the pieces gathered in uio to the stream and empties the list. Returns 0 at once
@@ -462,7 +203,6 @@ s32 libc_vfiprintf(StdStream *fp, const char *format, PrintfArgList args)
 /* localdecomp:end func_0011C108 */
 
 /* localdecomp:start func_0011C180 */
-extern void *libc_impure_ptr[];
 extern s32 libc_mb_cur_max[];
 extern char libc_printf_blank_pad[];
 extern char libc_printf_zero_pad[];
@@ -479,7 +219,7 @@ extern s32 libc_strlen();
    used. */
 s32 libc_vfiprintf_r(void *unused, StdStream *fp, const char *format, PrintfArgList args)
 {
-    extern u64 func_00128580();
+    extern u64 umoddi3();
     extern u64 libgcc_udivdi3();
     char *cursor;
     s32 ch;
@@ -741,7 +481,7 @@ number:
                     break;
                 case DEC:
                     while (uquad >= 10) {
-                        *--cp = func_00128580(uquad, 10) + '0';
+                        *--cp = umoddi3(uquad, 10) + '0';
                         uquad = libgcc_udivdi3(uquad, 10);
                     }
                     *--cp = uquad + '0';

@@ -1,12 +1,12 @@
 #include "common.h"
-#include "names/levels/level_02.h"
-#include "names/levels/level_04.h"
 #include "names/levels/qualified.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l02_001de9d8.h"
 #include "names/levels/single/d_l02_0021b460.h"
 #include "names/levels/single/d_l04_001dfdd8.h"
 #include "names/levels/single/d_l04_0021c9a0.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
 
 /* localdecomp:start func_L02_0034FD58 */
 extern u16 *moby_groups[];
@@ -16,20 +16,20 @@ extern s32 moby_group_total;
 
 /* Walks the moby's group list and sets the word at pvars +0x2D8 to 1 on every member of the same
    class as the moby. */
-void enemy_group_alert_same_class(u8 *moby) {
+void enemy_group_alert_same_class(struct Moby *moby) {
     u16 *entry;
-    u8 *member;
-    if (moby[0x21] == 0xFF)
+    struct Moby *member;
+    if (moby->group == 0xFF)
         return;
-    entry = moby_groups[moby[0x21]];
+    entry = moby_groups[moby->group];
     /* An entry with the top bit set is the last one of the list. */
-    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_total && entry != 0 &&
-           ((s16)entry[-1] >= 0 || entry == moby_groups[moby[0x21]])) {
+    while (moby->group != 0xFF && moby->group <= moby_group_total && entry != 0 &&
+           ((s16)entry[-1] >= 0 || entry == moby_groups[moby->group])) {
         member = moby_array_florana + ((*entry & 0x7FFF) << 8);
         if (member == 0)
             break;
-        if (*(s16 *)(member + 0xAA) == *(s16 *)(moby + 0xAA))
-            *(s32 *)(*(u8 **)(member + 0x68) + 0x2D8) = 1;
+        if (member->oclass == moby->oclass)
+            ((struct EnemyGroupAlertSameClassVars *)member->pvar)->unk_2D8 = 1;
         entry++;
     }
 }
@@ -43,22 +43,22 @@ extern s32 moby_group_last_index;
 
 /* Walks the moby's group list and sets the word at pvars +0x2F8 to 1 on every member of the same
    class as the moby. */
-void func_L04_003CE6A8(u8 *moby) {
+void machine_gun_enemy_alert_group_l04(struct Moby *moby) {
     s16 *entry;
-    u8 *member;
+    struct Moby *member;
 
-    if (moby[0x21] == 0xFF) {
+    if (moby->group == 0xFF) {
         return;
     }
-    entry = moby_group_table[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_last_index && entry != 0 && (entry[-1] >= 0 || entry == moby_group_table[moby[0x21]])) {
+    entry = moby_group_table[moby->group];
+    while (moby->group != 0xFF && moby->group <= moby_group_last_index && entry != 0 && (entry[-1] >= 0 || entry == moby_group_table[moby->group])) {
         member = moby_array_marcadia + ((*(u16 *)entry & 0x7FFF) << 8);
         if (member == 0) {
             break;
         }
         entry++;
-        if (*(s16 *)(member + 0xAA) == *(s16 *)(moby + 0xAA)) {
-            *(s32 *)(*(u8 **)(member + 0x68) + 0x2F8) = 1;
+        if (member->oclass == moby->oclass) {
+            ((struct EnemyGroupAlertSameClassVars *)member->pvar)->unk_2F8 = 1;
         }
     }
 }

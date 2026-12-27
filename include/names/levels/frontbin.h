@@ -24,6 +24,7 @@
 #define run_camera_callbacks func_00382B20
 #define camera_spring func_00382BC8
 #define camera_angle_spring func_00382C58
+#define camera_view_handle_sync func_00382D48
 #define camera_switch func_00382E10
 #define camera_mode_eligible func_00383128
 #define camera_select func_00383380
@@ -192,6 +193,7 @@
 #define render_target_begin func_00392440
 #define gfx_queue_display_copy func_00392748
 #define gfx_draw_center_mask_rect func_00392868
+#define hud_gui_movie_block_get func_00392A18
 #define popup_queue_reset func_00392A38
 #define popup_queue_pop func_00392A80
 #define popup_queue_push func_00392B20
@@ -243,10 +245,12 @@
 #define screen_dim_update func_00397BE0
 #define quick_select_request_start_front func_00397C90
 #define quick_select_request_is_done_front func_00397CA8
+#define iop_heap_query_both func_00397DD0
 #define iop_module_load_from_ee func_00397DF8
 #define init_memory_slots func_00397EA8
 #define cd_set_dvd_media_mode func_00397FC8
 #define boot_init func_00397FE8
+#define fonts_init_and_return func_00398470
 #define particle_textures_init func_00398498
 #define fx_textures_init func_003985B8
 #define sky_relocate func_00398668
@@ -343,9 +347,15 @@
 #define vidcomic_first_four_done func_0039F528
 #define vidcomic_issue_3_test func_0039F540
 #define vidcomic_issue4_flag func_0039F560
+#define vidcomic_4_available func_0039F580
 #define vidcomic_issue_2_test func_0039F5B8
 #define listed_items_mission_met func_0039F5D8
 #define five_listed_items_owned func_0039F678
+#define story_bit_0_test func_0039F6B8
+#define story_bit_1_test func_0039F6C8
+#define story_flags_25_and_33_set func_0039F6D8
+#define story_bit_14_test func_0039F700
+#define item_1f_can_be_offered func_0039F718
 #define objective_list_find func_0039F748
 #define objective_list_insert func_0039F790
 #define objective_list_remove func_0039F918
@@ -421,6 +431,7 @@
 #define sound_pan func_003A3E28
 #define sound_group_volumes_rebuild func_003A3FE0
 #define sound_init func_003A40D0
+#define pads_queue_sound_command_51 func_003A4260
 #define front_sound_update func_003A4288
 #define sound_stop func_003A4F28
 #define sound_find_free_slot func_003A4F80
@@ -455,6 +466,7 @@
 #define spawn_particle func_003A8268
 #define update_particles func_003A8308
 #define draw_particles func_003A8450
+#define init_iop_upload_ring func_003A8500
 #define reset_buffer_upload func_003A8630
 #define queue_buffer_upload func_003A8678
 #define movie_table_index func_003A8770
@@ -737,6 +749,7 @@
 #define list_widget_color_cell func_003BABE8
 #define list_widget_refresh_cells func_003BACD8
 #define gui_title_fit func_003BAF90
+#define save_screen_request_set_7 func_003BB0D8
 #define save_screen_request_level func_003BB0E8
 #define save_screen_request_is func_003BB100
 #define save_screen_text_buffer func_003BB118
@@ -779,6 +792,7 @@
 #define scene_switch func_003BDE60
 #define scene_get_current func_003BDEF0
 #define level_load_past_step_2 func_003BDF18
+#define level_load_words_reset func_003BDF40
 #define screen_fade_update func_003BDF60
 #define screen_fade_set func_003BE008
 #define queue_unseen_transition_cutscene func_003BE010
@@ -829,6 +843,7 @@
 #define message_screen_scene_update func_003C0F60
 #define message_screen_scene_advance func_003C1158
 #define message_screen_moby_draw func_003C12A8
+#define results_ship_draw func_003C1490
 #define message_screen_text_draw func_003C14D8
 #define message_screen_finish func_003C15C8
 #define results_screen_init func_003C1600
@@ -840,6 +855,7 @@
 #define moby_pvar_table_init func_003C2948
 #define moby_anim_keys func_003C29B0
 #define moby_update_sound func_003C2A70
+#define moby_shadow_shapes_build_to func_003C2B88
 #define moby_remove_joint_layer func_003C2C98
 #define anim_pose_slot_claim func_003C2D30
 #define anim_pose_slots_clear func_003C2D88
@@ -957,6 +973,7 @@
 #define build_moby_shadow_shapes func_003D1708
 #define build_shadow_sphere_outline func_003D1A20
 #define build_shadow_capsule_outline func_003D1B68
+#define vu0_rotation_rows_get func_003D1DA8
 #define shadow_outline_emit_arc func_003D1DF4
 #define shadow_project_outline func_003D1E28
 #define shadow_volume_transform func_003D1EC0

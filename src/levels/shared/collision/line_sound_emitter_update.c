@@ -3,12 +3,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/shared_collision_records.h"
+#include "structs/sound.h"
 
 /* localdecomp:start func_L01_004AB3E8 */
 #include "vu0.h"
 
 typedef struct {
-    u8 f0;
+    u8 unk_00;
     s8 s[3];
     char _p4[4];
     f32 radius;
@@ -23,6 +25,12 @@ typedef struct {
 
 extern u8 sound_slots_base[];
 extern u8 camera_transform[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xE0];
+    /* 0xE0 */ vu0_q unk_E0;
+} LineSoundEmitterUpdateSoundSlotsBase;
+
 s32 class_sound_play(s32, s32, char *, s32);
 s32 moby_play_sound(s32, s32, char *);
 void sound_stop(s32);
@@ -46,8 +54,8 @@ void line_sound_emitter_update(LineSoundEmitterMp *emitter) {
     q = &emitter->s[0];
     for (i = 0, p = q; i < 3; i++, p++) {
         if (*p != -1) {
-            u8 *g = sound_slots_base + (*p << 7);
-            if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
+            struct SoundSlot *g = (struct SoundSlot *)(sound_slots_base + (*p << 7));
+            if (g->owner == emitter->owner && g->state != 0) {
                 continue;
             }
         }
@@ -63,8 +71,8 @@ void line_sound_emitter_update(LineSoundEmitterMp *emitter) {
         s8 none = -1;
         for (i = 0, p = q; i < 3; i++, p++) {
             if (*p != none) {
-                u8 *g = sound_slots_base + (*p << 7);
-                if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
+                struct SoundSlot *g = (struct SoundSlot *)(sound_slots_base + (*p << 7));
+                if (g->owner == emitter->owner && g->state != 0) {
                     sound_stop(*p);
                 }
             }
@@ -79,24 +87,24 @@ void line_sound_emitter_update(LineSoundEmitterMp *emitter) {
     }
     volume = (s32)(fade * 1024.0f);
     if (emitter->s[0] != -1) {
-        u8 *g = sound_slots_base + (emitter->s[0] << 7);
-        if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
+        struct SoundSlot *g = (struct SoundSlot *)(sound_slots_base + (emitter->s[0] << 7));
+        if (g->owner == emitter->owner && g->state != 0) {
             sound_set_volume(emitter->s[0], volume);
-            *(vu0_q *)(sound_slots_base + (emitter->s[0] << 7) + 0xE0) = nearest;
+            *(vu0_q *)&((LineSoundEmitterUpdateSoundSlotsBase *)(sound_slots_base + (emitter->s[0] << 7)))->unk_E0 = nearest;
         }
     }
     if (emitter->s[1] != -1) {
-        u8 *g = sound_slots_base + (emitter->s[1] << 7);
-        if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
+        struct SoundSlot *g = (struct SoundSlot *)(sound_slots_base + (emitter->s[1] << 7));
+        if (g->owner == emitter->owner && g->state != 0) {
             sound_set_volume(emitter->s[1], volume);
-            *(vu0_q *)(sound_slots_base + (emitter->s[1] << 7) + 0xE0) = emitter->start;
+            *(vu0_q *)&((LineSoundEmitterUpdateSoundSlotsBase *)(sound_slots_base + (emitter->s[1] << 7)))->unk_E0 = emitter->start;
         }
     }
     if (emitter->s[2] != -1) {
-        u8 *g = sound_slots_base + (emitter->s[2] << 7);
-        if (*(char **)(g + 0xDC) == emitter->owner && g[0xD0] != 0) {
+        struct SoundSlot *g = (struct SoundSlot *)(sound_slots_base + (emitter->s[2] << 7));
+        if (g->owner == emitter->owner && g->state != 0) {
             sound_set_volume(emitter->s[2], volume);
-            *(vu0_q *)(sound_slots_base + (emitter->s[2] << 7) + 0xE0) = emitter->end;
+            *(vu0_q *)&((LineSoundEmitterUpdateSoundSlotsBase *)(sound_slots_base + (emitter->s[2] << 7)))->unk_E0 = emitter->end;
         }
     }
 }

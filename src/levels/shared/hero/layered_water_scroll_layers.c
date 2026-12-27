@@ -5,7 +5,7 @@
 
 typedef struct LayeredWaterScrollVars {
     u8 pad00[0x10];
-    s32 f10;
+    s32 unk_10;
     s32 layer_count;
     u8 pad18[0xC];
     f32 scroll_speed;
@@ -39,7 +39,7 @@ void layered_water_scroll_layers(s32 moby_addr, LayeredWaterScrollVars *pvars) {
     f32 fy;
     f32 a;
 
-    if (pvars->f10 != 0) {
+    if (pvars->unk_10 != 0) {
         s32 n = pvars->layer_count;
         speeds = layered_water_scroll_speeds_paired_florana;
         if (n >= 3) {

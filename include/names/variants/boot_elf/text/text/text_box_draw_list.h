@@ -6,21 +6,11 @@
 #define screen_width_0038FD40 D_001D4BC0_0038FD40
 #undef screen_height_0038FD40
 #define screen_height_0038FD40 D_001D4BC4_0038FD40
-#undef font_current_glyphs_0038FD40
-#define font_current_glyphs_0038FD40 D_001D55C4_0038FD40
-#undef font_current_kerning
-#define font_current_kerning D_001D55C8_0038FD40
-#undef game_mode_00390768
-#define game_mode_00390768 D_001D5B94_00390768
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef font_string_width_0038FD40
-#define font_string_width_0038FD40 func_0038E928_0038FD40
-#undef font_string_width_00390768
-#define font_string_width_00390768 func_0038E928_00390768
-#undef font_draw_string_0038FD40
-#define font_draw_string_0038FD40 func_0038EBC8_0038FD40
-#undef font_draw_string_00390768
-#define font_draw_string_00390768 func_0038EBC8_00390768
+#undef game_mode
+#define game_mode D_001D5B94_00390768
+#undef font_string_width
+#define font_string_width func_0038E928_00390768
+#undef font_draw_string
+#define font_draw_string func_0038EBC8_00390768
 
 #endif

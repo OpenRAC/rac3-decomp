@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* declared by functions of L39_00695328.c, which this file was cut from */
 extern s32 *mp_lobby_context;
@@ -8,11 +9,6 @@ extern s32 text_get(s32);
 extern void mp_menu_footer_centre_set(void *, s32, u32, f32, f32);
 
 /* localdecomp:start func_L39_006957C0 */
-/*
- * mp_clan_join_screen_enter: Opens the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`) (vtable
- * +0xEC): sets the title CLAN (text 0xFC8), the footers (0x124, 0xFCB, 0xCD5), a note (text
- * 0x100F or 0x1662), the panels and separators, opens the menu and clears the clan news flag.
- */
 typedef struct MpClanJoinEnterWidgetVtbl {
     u8 pad0[0x1C];
     void (*fn1C)(void *, s32, s32);
@@ -44,7 +40,8 @@ extern void mp_menu_row_text_set(void *, s32, u32, f32, f32, f32, f32);
 extern void mp_menu_enter(void *);
 extern s32 mp_clan_refresh(void *, s32);
 
-s32 mp_clan_join_screen_enter(u8 *menu)
+/* Enters the clan invitations: title, footers, frame and list. */
+s32 mp_clan_join_screen_enter(struct MpMenu *menu)
 {
     s32 note_rows[1];
     s32 result;
@@ -64,45 +61,47 @@ s32 mp_clan_join_screen_enter(u8 *menu)
     mp_menu_row_text_set(menu, 0, 0x332299DE, 0.274f, 0.2044f, 0.47060007f, 0.34500003f);
     mp_menu_enter(menu);
     note_rows[0] = text_get(0x100F);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x118);
+    widget = menu->widget_118;
     widget->vt->fn6C(widget, 1, note_rows);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x118);
+    widget = menu->widget_118;
     widget->vt->fn1C(widget, 2, 0);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x118);
+    widget = menu->widget_118;
     widget->vt->fn40(widget, 1);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x118);
+    widget = menu->widget_118;
     widget->vt->fn90(widget, 0.053399995f);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x118);
+    widget = menu->widget_118;
     widget->vt->fn84(widget, 1);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x114);
+    widget = menu->list;
     widget->vt->fn1C(widget, 1, 0);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x114);
+    widget = menu->list;
     widget->vt->fn4C(widget, 0x40, 1);
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x11C);
+    widget = menu->widget_11C;
     widget->vt->fn1C(widget, 1, 0);
-    methods = (*(MpClanJoinEnterWidget **)(menu + 0x11C))->vt;
-    methods->fnB8(*(void **)(menu + 0x11C), text_get(0x1662));
-    widget = *(MpClanJoinEnterWidget **)(menu + 0x11C);
+    methods = ((struct MpClanJoinEnterWidget *)menu->widget_11C)->vt;
+    methods->fnB8(menu->widget_11C, text_get(0x1662));
+    widget = menu->widget_11C;
     widget->vt->fn40(widget, 1);
-    menu[0x2B4] = 0;
+    menu->unk_2B4 = 0;
     result = mp_clan_refresh((void *)mp_lobby_context[0x38 / 4], 0);
-    menu[0x2AC] = 1;
+    menu->unk_2AC = 1;
     return result;
 }
 /* localdecomp:end func_L39_006957C0 */
 
 /* localdecomp:start func_L39_00695AE0 */
-/* Counts frames on the CLAN screen (screen 8) at +0x2A8 and, after 750 of them, restarts the
-   count and sets the flag (+0x2AC) that makes the invitation list be fetched again. */
-void mp_clan_join_screen_tick_refresh(void *menu)
+/*
+ * Counts frames on the CLAN screen (screen 8) and, after 750 of them, restarts the count and sets
+ * the flag that makes the invitation list be fetched again.
+ */
+void mp_clan_join_screen_tick_refresh(struct MpClanJoinScreenTickRefreshMenu *menu)
 {
     s32 frames;
 
-    frames = *(s32 *)((u8 *)menu + 0x2A8) + 1;
-    *(s32 *)((u8 *)menu + 0x2A8) = frames;
+    frames = menu->frames + 1;
+    menu->frames = frames;
     if ((f32)frames > 750.0f) {
-        *(s32 *)((u8 *)menu + 0x2A8) = 0;
-        *(u8 *)((u8 *)menu + 0x2AC) = 1;
+        menu->frames = 0;
+        menu->unk_2AC = 1;
     }
 }
 /* localdecomp:end func_L39_00695AE0 */

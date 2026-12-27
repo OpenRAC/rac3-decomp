@@ -10,8 +10,7 @@ extern void *dme_alloc_zeroed(u32 size);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_init_client_info */
-/* dme_init_client_info: Allocate and clear the 256 client slots, reset the session count and
- * return the table. */
+/* Allocate and clear the 256 client slots, reset the session count and return the table. */
 void *dme_init_client_info(void) {
     dme_client_info_table = dme_alloc_zeroed(256 * sizeof(*dme_client_info_table));
     if (dme_session_api) {
@@ -21,12 +20,12 @@ void *dme_init_client_info(void) {
 }
 /* localdecomp:end dme_init_client_info */
 
-extern SessionApi *dme_session_api;
-extern ClientInfo **dme_client_info_table;
 
 /* localdecomp:start dme_get_client_info */
-/* dme_get_client_info: Return the record for index if connection owns the active session and
- * the table exists, otherwise null. */
+/*
+ * Return the record for index if connection owns the active session and the table exists,
+ * otherwise null.
+ */
 ClientInfo *dme_get_client_info(DmeConnection *connection, s32 index) {
     if (dme_session_api && connection && connection == dme_session_api->connection && (u32)index < 256 && dme_client_info_table) {
         return dme_client_info_table[index];
@@ -37,12 +36,9 @@ ClientInfo *dme_get_client_info(DmeConnection *connection, s32 index) {
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014A4E8);
 
-extern ClientInfo **dme_client_info_table;
-extern void *dme_alloc_zeroed(u32 size);
 
 /* localdecomp:start dme_alloc_client_info */
-/* dme_alloc_client_info: Allocate and store a client record for index on connection. Return the
- * record or null. */
+/* Allocate and store a client record for index on connection. Return the record or null. */
 ClientInfo *dme_alloc_client_info(DmeConnection *connection, s32 index) {
     if ((u32)index >= 256) {
         return 0;
@@ -67,8 +63,6 @@ typedef struct {
     u8 pad22[2];
 } ClientRecord;
 
-extern ClientInfo **dme_client_info_table;
-extern SessionApi *dme_session_api;
 extern const char dme_version_format[];
 
 extern void dme_free_slot(void *slot);
@@ -79,8 +73,7 @@ extern s32 dme_send_control(DmeConnection *connection, s32 target, s32 id, s32 s
 extern s32 func_00120048(char *dst, const char *format, ...);
 
 /* localdecomp:start dme_free_client_info */
-/* dme_free_client_info: Release the record at index for a non-null connection if the index is
- * in range. */
+/* Release the record at index for a non-null connection if the index is in range. */
 void dme_free_client_info(DmeConnection *connection, s32 index) {
     if ((u32)index >= 256) {
         return;
@@ -92,8 +85,7 @@ void dme_free_client_info(DmeConnection *connection, s32 index) {
 /* localdecomp:end dme_free_client_info */
 
 /* localdecomp:start dme_clear_client_info */
-/* dme_clear_client_info: Release every client record for connection and reset the session
- * count. */
+/* Release every client record for connection and reset the session count. */
 void dme_clear_client_info(DmeConnection *connection) {
     s32 i;
 
@@ -109,8 +101,7 @@ void dme_clear_client_info(DmeConnection *connection) {
 /* localdecomp:end dme_clear_client_info */
 
 /* localdecomp:start dme_clear_all_clients */
-/* dme_clear_all_clients: Clear client information for each of the four connection slots during
- * shutdown. */
+/* Clear client information for each of the four connection slots during shutdown. */
 void dme_clear_all_clients(void) {
     u32 i;
 
@@ -126,16 +117,17 @@ void dme_clear_all_clients(void) {
 /* localdecomp:end dme_clear_all_clients */
 
 /* localdecomp:start dme_destroy_client_table */
-/* dme_destroy_client_table: Release the table after the client records have been cleared. */
+/* Release the table after the client records have been cleared. */
 void dme_destroy_client_table(void) {
     dme_free_slot(&dme_client_info_table);
 }
 /* localdecomp:end dme_destroy_client_table */
 
 /* localdecomp:start dme_send_client_info */
-/* dme_send_client_info: Send the local name and object and stream ranges on connection to
- * target, or all clients for -1. Return zero after submitting record 15 or a validation or
- * state error. */
+/*
+ * Send the local name and object and stream ranges on connection to target, or all clients for -1.
+ * Return zero after submitting record 15 or a validation or state error.
+ */
 s32 dme_send_client_info(DmeConnection *connection, s32 target) {
     ClientRecord record;
     ClientInfo *info = 0;
@@ -176,8 +168,7 @@ s32 dme_send_client_info(DmeConnection *connection, s32 target) {
 TEXT_FILL(1);
 
 /* localdecomp:start dme_format_version */
-/* dme_format_version: Write the library version 2.7.10 into version. Return 23 for null or zero
- * on success. */
+/* Write the library version 2.7.10 into version. Return 23 for null or zero on success. */
 s32 dme_format_version(char *version) {
     if (!version) {
         return 23;

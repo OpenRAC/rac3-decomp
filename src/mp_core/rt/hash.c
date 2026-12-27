@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void rt_sha1_select_order(s32 *);
@@ -7,8 +8,7 @@ extern void rt_sha1_select_order(s32 *);
 extern u16 rt_sha1_order_marker;
 
 /* localdecomp:start rt_sha1_select_order */
-/* rt_sha1_select_order: Set out to one if the mode marker's high byte is 0x23 or zero
- * otherwise. */
+/* Set out to one if the mode marker's high byte is 0x23 or zero otherwise. */
 void rt_sha1_select_order(s32 *out) {
     if ((rt_sha1_order_marker >> 8) == 0x23) {
         *out = 1;
@@ -18,9 +18,9 @@ void rt_sha1_select_order(s32 *out) {
 }
 /* localdecomp:end rt_sha1_select_order */
 
-extern void func_0015D798(u32 *state);
-extern void func_0015D7D8(u32 *, const void *, u32);
-extern void func_0015D938(u8 *, u32 *);
+extern void func_0015D798(struct Class0015d798Record *state);
+extern void func_0015D7D8(struct Class0015d7d8Context *, const void *, u32);
+extern void func_0015D938(u8 *, struct Class0015d7d8Context *);
 
 /* localdecomp:start func_0015D6A8 */
 /* rt_md5: Hash size bytes of data into a 16-byte digest using the four-word digest state. */
@@ -33,9 +33,6 @@ void func_0015D6A8(const void *data, u32 size, u8 *digest) {
 }
 /* localdecomp:end func_0015D6A8 */
 
-extern void func_0015D798(u32 *state);
-extern void func_0015D7D8(u32 *, const void *, u32);
-extern void func_0015D938(u8 *, u32 *);
 
 /* localdecomp:start func_0015D708 */
 /* rt_md5_prefixed: Hash keySize bytes of optional key followed by dataSize bytes of data. Write
@@ -55,47 +52,49 @@ void func_0015D708(const void *key, u32 keySize, const void *data, u32 dataSize,
 
 /* localdecomp:start func_0015D798 */
 /* rt_md5_init: Set the four initial digest words in state and clear its two-word byte count. */
-void func_0015D798(u32 *state) {
-    state[5] = 0;
-    state[4] = 0;
-    state[0] = 0x67452301;
-    state[1] = 0xEFCDAB89;
-    state[2] = 0x98BADCFE;
-    state[3] = 0x10325476;
+void func_0015D798(struct Class0015d798Record *state) {
+    state->unk_14 = 0;
+    state->unk_10 = 0;
+    state->unk_00 = 0x67452301;
+    state->unk_04 = 0xEFCDAB89;
+    state->unk_08 = 0x98BADCFE;
+    state->unk_0C = 0x10325476;
 }
 /* localdecomp:end func_0015D798 */
 
 /* localdecomp:start func_0015D7D8 */
-typedef struct { u8 bytes[64]; } DigestBlock;
+typedef struct {
+    /* 0x00 */ u8 bytes[64];
+} DigestBlock;
 extern void *func_0011D380(void *, const void *, u32);
-extern void func_001BAC40(u32 *);
+extern void func_001BAC40(struct Class0015d7d8Context *);
 
 /* rt_md5_update: Feed size bytes of data to context. Count bytes and submit complete 64-byte
  * blocks to the digest transform. */
-void func_0015D7D8(u32 *context, const void *data, u32 size) {
+void func_0015D7D8(struct Class0015d7d8Context *context, const void *data, u32 size) {
     const u8 *input = data;
     u32 index;
     u32 partLen;
 
-    index = context[4] & 0x3F;
-    if ((context[4] += size) < size) {
-        context[5]++;
+    index = context->unk_10 & 0x3F;
+    if ((context->unk_10 += size) < size) {
+        context->counter++;
     }
     partLen = 64 - index;
     if (size >= partLen) {
-        func_0011D380((u8 *)(context + 6) + index, input, partLen);
+        func_0011D380((u8 *)((u32 *)context + 6) + index, input, partLen);
         index = 0;
         func_001BAC40(context);
         size -= partLen;
         input += partLen;
         while (size >= 64) {
-            *(DigestBlock *)(context + 6) = *(DigestBlock *)input;
+            *(DigestBlock *)&((u32 *)context)[6] = *(DigestBlock *)input;
             size -= 64;
             input += 64;
             func_001BAC40(context);
         }
     }
-    func_0011D380((u8 *)(context + 6) + index, input, size);
+    func_0011D380((u8 *)((u32 *)context + 6) + index, input, size);
 }
 /* localdecomp:end func_0015D7D8 */
 /* localdecomp:start func_0015D938 */
@@ -105,14 +104,14 @@ extern void *func_0011D534(void *, s32, u32);
 
 /* rt_md5_final: Append padding and the bit count to context, serialize the 16-byte digest and
  * clear the state. */
-void func_0015D938(u8 *digest, u32 *context) {
+void func_0015D938(u8 *digest, struct Class0015d7d8Context *context) {
     u8 bits[8];
     u32 count[2];
     u32 index;
     u32 padLen;
 
-    count[0] = context[4];
-    count[1] = context[5];
+    count[0] = context->unk_10;
+    count[1] = context->counter;
     index = count[0] & 0x3F;
     padLen = (index < 56) ? (56 - index) : (120 - index);
     func_0015D7D8(context, rt_digest_padding, padLen);

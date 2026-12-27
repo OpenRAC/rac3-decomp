@@ -4,7 +4,5 @@
 
 #undef gui_outline_type_id
 #define gui_outline_type_id D_001D9730_g
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

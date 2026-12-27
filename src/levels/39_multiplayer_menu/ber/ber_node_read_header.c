@@ -5,11 +5,11 @@
 typedef struct {
     unsigned long length;
     u8 *content;
-    s32 fC;
+    s32 unk_0C;
     u32 tag;
     u8 flags;
     u8 header_len;
-    u8 f16;
+    u8 unk_16;
 } BerNodeHeader;
 
 /* Reads a BER header into a node: the class bits, the tag (with the long form of 0x1F) and the
@@ -59,7 +59,7 @@ s32 ber_node_read_header(BerNodeHeader *node, u8 *data, unsigned long len) {
         length &= 0x7F;
         if (!length) {
             node->flags |= 2;
-            node->f16 |= 8;
+            node->unk_16 |= 8;
         } else {
             if (length > 8) {
                 return 3;

@@ -1,9 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_ui.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L01_004E1638 (src/levels/shared/L01_004DF428.c).
- * Stats use unscaled frame counts and the hint timers run at 60 Hz. */
+/*
+ * NTSC-U version of `hero_help_track` in src/levels/shared/hero/hero_reset.c: stats use unscaled
+ * frame counts and the hint timers run at 60 Hz.
+ */
 /* localdecomp:start func_L01_004DD928 */
 #include "vu0.h"
 extern u8 item_weapon_rows_us[], item_owned_us[];
@@ -16,47 +24,15 @@ extern s32 level_current_us;
 extern s32 hero_max_health_us[];
 
 /* one stat record: u16 count (saturating), u32 time (frame counter), u32 mask of levels */
-typedef struct {
-    u16 count;
-    u16 pad;
-    u32 time;
-    u32 mask;
-} UsageRecord;
-extern UsageRecord usage_records_us[], help_slots_us[];
-typedef struct {
-    u8 p0[0x1BC];
-    s32 f1BC;
-    u8 p1C0[0x220 - 0x1C0];
-    s16 f220;
-    u8 p222[0x710 - 0x222];
-    s32 f710, f714, f718, f71C;
-    u8 p720[0x1434 - 0x720];
-    s16 f1434;
-    u8 p1436[0x16B0 - 0x1436];
-    s32 f16B0;
-    u8 p16B4[0x25C4 - 0x16B4];
-    s32 f25C4;
-    u8 p25C8[4];
-    s32 f25CC;
-} HeroHelpState;
-extern HeroHelpState hero_us;
-typedef struct {
-    u8 p0[0x85];
-    u8 f85;
-    u8 p86[0xD6 - 0x86];
-    u8 fD6;
-    u8 pD7[0xDF - 0xD7];
-    u8 fDF;
-} StoryHelpFlags;
-extern StoryHelpFlags story_flags_us;
-typedef struct {
-    u8 p0[8];
-    s32 f8;
-    u8 pC[0xF0 - 0xC];
-} HelpWeaponRow;
+extern struct HelpSlots usage_records_us[], help_slots_us[];
+extern struct Hero hero_us;
+extern struct StoryFlags story_flags_us;
 extern HelpWeaponRow D_L01_002C5640_004DD928[];
 
-void hero_help_track(void)
+/* Per-frame bookkeeping for help messages and records: counts entries into some states, watches
+   for a quick left-right stick flick, and shows help messages for conditions such as the number
+   of guns owned or maximum health. */
+void hero_help_track_us(void)
 {
     extern s32 help_show(s32, s32);
     extern s32 challenge_mode_active(void);
@@ -64,16 +40,16 @@ void hero_help_track(void)
     extern void help_queue_update(void);
     extern s32 hero_camera_allowed(void);
     extern s32 pad_pressed_within(s32, s32, s32, s32);
-    extern void fe_func_0039EF28(void);
+    extern void objectives_refresh_all_us(void);
     s32 st, neg, n, cnt, i, v;
     f32 ax;
     vu0_v4 stick;
 
-    st = hero_us.f25C4;
+    st = hero_us.state;
     if (hero_record_last_state_us != st) {
         if (st == 0xD || st == 0xF) {
             {
-                UsageRecord *q;
+                struct HelpSlots *q;
                 s32 x;
                 q = usage_records_us;
                 if (q[5].count <= 0xFFFE)
@@ -85,7 +61,7 @@ void hero_help_track(void)
             }
         } else if (st == 0xA || st == 0x10) {
             {
-                UsageRecord *q;
+                struct HelpSlots *q;
                 s32 x;
                 q = usage_records_us;
                 if (q[4].count <= 0xFFFE)
@@ -97,7 +73,7 @@ void hero_help_track(void)
             }
         } else if (st == 8) {
             {
-                UsageRecord *q;
+                struct HelpSlots *q;
                 s32 x;
                 q = usage_records_us;
                 if (q[2].count <= 0xFFFE)
@@ -108,58 +84,58 @@ void hero_help_track(void)
                 q[2].mask = q[2].mask | (1 << level_current_us) | 0x80000000;
             }
         }
-        hero_record_last_state_us = hero_us.f25C4;
+        hero_record_last_state_us = hero_us.state;
     }
     if (help_slots_us[29].count == 0 && level_current_us < 5) {
-        if (usage_records_us[39].count == 0 && hero_us.f25C4 != 1 && hero_us.f25C4 != 0x1D) {
+        if (usage_records_us[39].count == 0 && hero_us.state != 1 && hero_us.state != 0x1D) {
             qzero(&stick);
-            stick.x = *(f32 *)((u8 *)hero_pad_us + 0x100);
-            stick.y = *(f32 *)((u8 *)hero_pad_us + 0x104);
+            stick.x = ((struct Pad *)hero_pad_us)->rx;
+            stick.y = ((struct Pad *)hero_pad_us)->ry;
             ax = fabs_asm(stick.x);
             neg = stick.x < 0.0f;
-            switch (hero_us.f710) {
+            switch (hero_us.unk_710) {
             case 0:
                 if (0.8f < ax) {
-                    hero_us.f714 = neg;
-                    hero_us.f710 = 1;
-                    hero_us.f718 = 0;
-                    hero_us.f71C = 0;
+                    hero_us.unk_714 = neg;
+                    hero_us.unk_710 = 1;
+                    hero_us.unk_718 = 0;
+                    hero_us.unk_71C = 0;
                 }
                 break;
             case 1:
-                n = hero_us.f718 + 1;
-                hero_us.f718 = n;
+                n = hero_us.unk_718 + 1;
+                hero_us.unk_718 = n;
                 if (ax < 0.2f) {
                     if (n > 10) {
-                        hero_us.f71C = 0;
-                        hero_us.f710 = 2;
+                        hero_us.unk_71C = 0;
+                        hero_us.unk_710 = 2;
                     } else {
-                        hero_us.f710 = 0;
+                        hero_us.unk_710 = 0;
                     }
-                } else if (hero_us.f714 != neg) {
+                } else if (hero_us.unk_714 != neg) {
                     if (n > 10) {
-                        hero_us.f71C = 0;
-                        hero_us.f710 = 3;
+                        hero_us.unk_71C = 0;
+                        hero_us.unk_710 = 3;
                     } else {
-                        hero_us.f710 = 0;
+                        hero_us.unk_710 = 0;
                     }
                 }
                 break;
             case 2:
-                hero_us.f71C++;
-                if (0.8f < ax && neg != hero_us.f714) {
-                    hero_us.f71C = 0;
-                    hero_us.f710 = 3;
-                } else if (hero_us.f71C > 120) {
-                    hero_us.f710 = 0;
+                hero_us.unk_71C++;
+                if (0.8f < ax && neg != hero_us.unk_714) {
+                    hero_us.unk_71C = 0;
+                    hero_us.unk_710 = 3;
+                } else if (hero_us.unk_71C > 120) {
+                    hero_us.unk_710 = 0;
                 }
                 break;
             case 3:
-                n = hero_us.f71C + 1;
-                hero_us.f71C = n;
-                if (n > 0x28 && hero_us.f718 + 0x14 < n) {
+                n = hero_us.unk_71C + 1;
+                hero_us.unk_71C = n;
+                if (n > 0x28 && hero_us.unk_718 + 0x14 < n) {
                     {
-                        UsageRecord *q;
+                        struct HelpSlots *q;
                         s32 x;
                         q = usage_records_us;
                         if (q[40].count <= 0xFFFE)
@@ -171,9 +147,9 @@ void hero_help_track(void)
                     }
                     if (usage_records_us[40].count > 1)
                         help_show(0xB7A, 0x1D);
-                    hero_us.f710 = 0;
-                } else if (ax < 0.2f || neg == hero_us.f714) {
-                    hero_us.f710 = 0;
+                    hero_us.unk_710 = 0;
+                } else if (ax < 0.2f || neg == hero_us.unk_714) {
+                    hero_us.unk_710 = 0;
                 }
                 break;
             }
@@ -189,18 +165,18 @@ void hero_help_track(void)
         }
     }
     if (D_L01_001DFBC0_004DD928 > 0 && (D_L01_001DFBC0_004DD928 & 0x7F) == 0) {
-        if (story_flags_us.fDF < 7) {
+        if (story_flags_us.unk_DF < 7) {
             cnt = 0;
             for (i = 0; i < 0x9C; i++) {
-                if ((D_L01_002C5640_004DD928 + item_weapon_rows_us[i])->f8 == 0 && i != 9 && item_owned_us[i] != 0) {
+                if ((D_L01_002C5640_004DD928 + item_weapon_rows_us[i])->unk_08 == 0 && i != 9 && item_owned_us[i] != 0) {
                     if (item_can_quick_select(i))
                         cnt++;
                 }
-                if (story_flags_us.f85 == 0 && (i == 0xB || i == 0x14)) {
+                if (story_flags_us.unk_85 == 0 && (i == 0xB || i == 0x14)) {
                     if (item_owned_us[i])
                         cnt--;
                 }
-                if (story_flags_us.fD6 != 0 && story_flags_us.fD6 == i) {
+                if (story_flags_us.unk_D6 != 0 && story_flags_us.unk_D6 == i) {
                     if (item_owned_us[i])
                         cnt--;
                 }
@@ -208,26 +184,26 @@ void hero_help_track(void)
             if (usage_records_us[21].count == 0) {
                 if (cnt >= 9 && help_slots_us[19].count == 0) {
                     if (help_show(0xB3E, 0x13)) {
-                        story_flags_us.fDF |= 1;
-                        fe_func_0039EF28();
+                        story_flags_us.unk_DF |= 1;
+                        objectives_refresh_all_us();
                     }
-                } else if (cnt > 0x10 && !(story_flags_us.fDF & 2)) {
+                } else if (cnt > 0x10 && !(story_flags_us.unk_DF & 2)) {
                     if (help_show(0xB3E, 0x13)) {
-                        story_flags_us.fDF |= 2;
-                        fe_func_0039EF28();
+                        story_flags_us.unk_DF |= 2;
+                        objectives_refresh_all_us();
                     }
                 }
             }
-            if (cnt >= 9 && !(story_flags_us.fDF & 4)) {
+            if (cnt >= 9 && !(story_flags_us.unk_DF & 4)) {
                 if (hero_camera_allowed()) {
                     if (help_show(0x14FC, 0x11F)) {
-                        story_flags_us.fDF |= 4;
-                        fe_func_0039EF28();
+                        story_flags_us.unk_DF |= 4;
+                        objectives_refresh_all_us();
                     }
                 } else {
                     if (help_show(0x14FB, 0x11E)) {
-                        story_flags_us.fDF |= 4;
-                        fe_func_0039EF28();
+                        story_flags_us.unk_DF |= 4;
+                        objectives_refresh_all_us();
                     }
                 }
             }
@@ -240,8 +216,8 @@ void hero_help_track(void)
          * arm emits code retail lacks, and an arm cse or jump can delete (empty, constant, fresh local) takes
          * the whole test with it (114) or leaves only lw/li (104). Precedent: rac2 src/pal/game/00335118-g8.c
          * (`if (missing > 0) played = vars->item + 1;`: flow deletes the arm and jump2 the emptied test). */
-        if (hero_us.f25CC == 0x11 && hero_us.f1BC > 300 && help_slots_us[20].count == 0)
-            st = hero_us.f25C4;
+        if (hero_us.state_type == 0x11 && hero_us.state_type_frames > 300 && help_slots_us[20].count == 0)
+            st = hero_us.state;
         if (help_slots_us[21].count == 0) {
             if (challenge_mode_active()) {
                 if (hero_max_health_us[0] == 200)
@@ -252,14 +228,14 @@ void hero_help_track(void)
             }
         }
     }
-    if (hero_us.f1434 == 0 && (hero_us.f16B0 != 1 || pad_pressed_within(0x28, 2, 0, 0) == 0)) {
-        hero_us.f220 = 0;
-    } else if (hero_us.f25C4 != 0) {
-        hero_us.f220++;
+    if (hero_us.lockon_strafing == 0 && (hero_us.look_cam_mode != 1 || pad_pressed_within(0x28, 2, 0, 0) == 0)) {
+        hero_us.unk_220 = 0;
+    } else if (hero_us.state != 0) {
+        hero_us.unk_220++;
     }
-    if (hero_us.f220 > 0x3C) {
+    if (hero_us.unk_220 > 0x3C) {
         {
-            UsageRecord *q;
+            struct HelpSlots *q;
             s32 x;
             q = usage_records_us;
             if (q[37].count <= 0xFFFE)

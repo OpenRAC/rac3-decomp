@@ -1,36 +1,18 @@
 #include "common.h"
 #include "structs/mp_stdio.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 stdio_refill(StdioFile *);
-typedef struct StdioCleanupContext {
-    u8 pad0[0x38];
-    void *cleanup;
-} StdioCleanupContext;
-typedef struct FlushStreamFile {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    s16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    s32 lineSize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-    void *seek;
-    void *close;
-    u8 pad30[0x24];
-    StdioCleanupContext *context;
-} FlushStreamFile;
 /* --- end of declarations from other files --- */
 
 extern s32 func_0011A8A0(void *);
 
 /* localdecomp:start stdio_flush_line_output */
-/* stdio_flush_line_output: Flush file if open for line buffered output before a blocking
- * read. Return the flush status or zero if skipped. */
+/*
+ * Flush file if open for line buffered output before a blocking read. Return the flush status or
+ * zero if skipped.
+ */
 s32 stdio_flush_line_output(FlushStreamFile *file) {
     if ((file->flags & 9) == 9) {
         return func_0011A8A0(file);
@@ -41,15 +23,16 @@ s32 stdio_flush_line_output(FlushStreamFile *file) {
 
 extern void *mp_libc_context[];
 extern void stdio_init(void *);
-extern s32 func_0011A8A0(void *);
 extern void free_r(void *, void *);
 extern void stdio_make_buffer(void *);
 extern s32 stdio_walk_files(void *, void *);
 extern s32 stdio_flush_line_output(FlushStreamFile *);
 
 /* localdecomp:start stdio_refill */
-/* stdio_refill: Prepare stream for reading and restore any saved input after pushback. Return
- * zero with input available or -1 on failure or end of file. */
+/*
+ * Prepare stream for reading and restore any saved input after pushback. Return zero with input
+ * available or -1 on failure or end of file.
+ */
 s32 stdio_refill(StdioFile *stream) {
     do {
         if (stream->context == 0)
@@ -104,29 +87,22 @@ s32 stdio_refill(StdioFile *stream) {
 /* localdecomp:end stdio_refill */
 TEXT_FILL(1);
 /* localdecomp:start func_0011F998 */
-typedef union {
-    double value;
-    struct {
-        u32 low;
-        u32 high;
-    } parts;
-} DoubleBits_11F998;
 
 /* copysign: Return the magnitude of the first double with the sign bit of signSource. */
 double func_0011F998(double magnitude, double signSource) {
     u32 magnitudeHigh, signHigh;
     do {
-        DoubleBits_11F998 input;
+        DoubleBits input;
         input.value = magnitude;
         magnitudeHigh = input.parts.high;
     } while (0);
     do {
-        DoubleBits_11F998 input;
+        DoubleBits input;
         input.value = signSource;
         signHigh = input.parts.high;
     } while (0);
     do {
-        DoubleBits_11F998 result;
+        DoubleBits result;
         result.value = magnitude;
         result.parts.high = (magnitudeHigh & 0x7fffffff) | (signHigh & 0x80000000);
         magnitude = result.value;

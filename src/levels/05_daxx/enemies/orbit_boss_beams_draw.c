@@ -2,6 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
+#include "pvars/daxx.h"
+#include "structs/moby.h"
+#include "structs/enemies_types.h"
 
 /* localdecomp:start func_L05_003B21A8 */
 #include "vu0.h"
@@ -36,8 +39,8 @@ static __inline__ u32 colour_003B21A8(u32 base, s32 green_lo, s32 green_hi, s32 
 
 /* Draw callback: draws each switched-on boss beam from its joint to the stored end point, with
    flickering colors. */
-void orbit_boss_beams_draw(u8 *moby) {
-    u8 *pvars;
+void orbit_boss_beams_draw(struct Moby *moby) {
+    struct OrbitBossBeamsVars *pvars;
     s32 i;
     vu0_q joint_matrix[4];
     vu0_v4 from;
@@ -47,10 +50,10 @@ void orbit_boss_beams_draw(u8 *moby) {
     s32 joint;
     vu0_q *p;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     packet_set_gs_register(0x47, 0x53001);
     for (i = 0; i < 2; i++) {
-        if ((pvars[0x2BB] >> i) & 1) {
+        if ((pvars->unk_2BB >> i) & 1) {
             joint = orbit_boss_joint_index(i, 1);
             moby_joint_matrix(moby, joint, joint_matrix);
             p = &joint_matrix[3];
@@ -70,15 +73,6 @@ void orbit_boss_beams_draw(u8 *moby) {
 /* localdecomp:start func_L05_003B2348 */
 #include "vu0.h"
 extern int abs(int);
-typedef struct {
-    char pad0[0x10];
-    vu0_v4 pos;
-    char pad20[0xC];
-    f32 f2C;
-    char pad30[0x90];
-    char mat[0x38];
-    f32 fF8;
-} OrbitBossThrusterMoby;
 
 __asm__(".extern D_L05_001DE7A0, 4");
 extern s32 orbit_boss_damaged_thruster_count;
@@ -96,7 +90,7 @@ extern void thruster_l05_flames_spawn(u8 *, f32, f32);
 /* Emits the boss's five thruster flames from offsets in its own frame, mirrored left to right.
    The number of thrusters set in `orbit_boss_damaged_thruster_count` only fire one frame in seven, which probably
    shows damage. */
-void orbit_boss_thrusters_emit(OrbitBossThrusterMoby *moby) {
+void orbit_boss_thrusters_emit(struct Moby *moby) {
     s32 i;
     vu0_v4 point;
     for (i = 0; i < 5; i++) {
@@ -114,20 +108,17 @@ void orbit_boss_thrusters_emit(OrbitBossThrusterMoby *moby) {
         if (slot >= 3) {
             point.y = -point.y;
         }
-        vec_scale(&point, &point, moby->f2C);
-        vec_rotate_by_matrix(&point, &point, moby->mat);
-        vec_add_ab(&point, &moby->pos, &point);
-        thruster_l05_flames_spawn((u8 *)&point, angle_add(moby->fF8, 3.1415927f), orbit_boss_thruster_flame_sizes[mirrored]);
+        vec_scale(&point, &point, moby->scale);
+        vec_rotate_by_matrix(&point, &point, moby->matrix);
+        vec_add_ab(&point, &moby->position, &point);
+        thruster_l05_flames_spawn((u8 *)&point, angle_add(moby->rotation.z, 3.1415927f), orbit_boss_thruster_flame_sizes[mirrored]);
     }
 }
 /* localdecomp:end func_L05_003B2348 */
 
 /* localdecomp:start func_L05_003B24B8 */
-extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
-extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern s32 rand_below(s32);
 extern void particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns 4 to 8 flame particles at p, heading within 30 degrees of the given yaw and of level,

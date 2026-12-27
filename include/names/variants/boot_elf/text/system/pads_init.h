@@ -10,14 +10,10 @@
 #define hero_pad_003A3B40 D_001D52FC_003A3B40
 #undef split_screen_mode
 #define split_screen_mode D_001D5B98_003A53F8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef camera_eye_position_003A3EF0
-#define camera_eye_position_003A3EF0 D_00222400_003A3EF0
 #undef camera_eye_position_003A4688
 #define camera_eye_position_003A4688 D_00222400_003A4688
-#undef collision_hit_position_003A4030
-#define collision_hit_position_003A4030 D_00227660_003A4030
+#undef collision_hit_position
+#define collision_hit_position D_00227660_003A4030
 #undef display_is_50hz
 #define display_is_50hz D_143950
 #undef ship_sequence_mode
@@ -30,8 +26,6 @@
 #define hero_water_height D_1A4F30
 #undef camera_underwater_flag
 #define camera_underwater_flag D_2228D0
-#undef vec_scale_003A3EF0
-#define vec_scale_003A3EF0 func_0038D200_003A3EF0
 #undef vec4_transform
 #define vec4_transform func_0038D408_003A4228
 #undef angle_add

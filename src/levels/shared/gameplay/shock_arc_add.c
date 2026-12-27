@@ -3,27 +3,17 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
-typedef int s128 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[124];
-    s32 f124;
-    u8 pad128[8];
-    s32 f136;
-    u8 pad140[20];
-} ShockArcTip;
-typedef struct {
-    u8 pad0[48];
-    ShockArcTip sub;
-} Entry_0034CC80;
 
 /* localdecomp:start func_L01_0034D078 */
 typedef struct {
-    s128 start_bend;
-    s128 end_bend;
+    vu0_q start_bend;
+    vu0_q end_bend;
     u8 pad20[0x20];
-    s128 source_offset;
-    s128 target_offset;
+    vu0_q source_offset;
+    vu0_q target_offset;
     f32 phase[3];
     f32 phase_speed[3];
     f32 amplitude[3];
@@ -42,14 +32,14 @@ typedef struct {
     s32 shock_slot;
 } ShockArc;
 
-extern Entry_0034CC80 shock_arcs[];
+extern struct ShockArcs shock_arcs[];
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 
 /* Takes the first free of the 48 shock arcs and sets it from source to target, with a point
    offset at each end, random wobble, the frames it takes to reach the target, the frames it then
    lingers, and whether it deals damage on arrival. Does nothing if all are in use. */
-void shock_arc_add(s32 owner, s32 source, s32 target, s128 *source_offset, s128 *target_offset, s32 deals_damage, s32 reach_frames, s32 linger_frames, f32 damage, s32 shock_slot)
+void shock_arc_add(s32 owner, s32 source, s32 target, vu0_q *source_offset, vu0_q *target_offset, s32 deals_damage, s32 reach_frames, s32 linger_frames, f32 damage, s32 shock_slot)
 {
     s32 i;
     ShockArc *arc;

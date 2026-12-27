@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/system/prompt_clear_result.h"
+#include "structs/pad.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern s32 popup_update_input(void);
 extern s32 popup_get_result(void);
 extern s32 popup_open();
@@ -18,33 +13,9 @@ extern void popup_reset(void);
 
 /* declarations of 3B8DF0.c's earlier functions */
 extern void level_sound_play(s32, s32, s32);
-extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
-extern s32 gui_element_set_flags_by_id(s32, s32, s32);
-extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
-extern s32 gui_sprite_set_sprite_by_id(s32, s32);
-extern s32 gui_container_add(s32, s32);
-extern s32 gui_slot_assign(s32, s32);
-extern s32 text_get();
-extern s32 gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
 extern void front_end_idle_reset(void);
-extern void gui_draw_framed_message(void *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
 
 extern f32 menu_panel_x, menu_panel_y, menu_panel_width, menu_panel_height, menu_panel_border_x, menu_panel_border_y;
-extern f32 menu_panel_bar_x[2];
-extern f32 menu_panel_bar_y[];
-extern f32 menu_panel_bar_width[];
-extern f32 menu_panel_bar_height[];
-extern void gui_title_fit(s32, void *, void *);
-extern s32 gui_container_create(s32);
-extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
-extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
-extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
-extern s32 gui_container_add_six(s32, s32, s32, s32, s32, s32, s32);
-extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
-extern s32 gui_container_add(s32, s32);
-extern s32 gui_element_set_flags_by_id(s32, s32, s32);
-extern s32 gui_sprite_set_sprite_by_id(s32, s32);
-extern s32 gui_slot_assign(s32, s32);
 /* localdecomp:start func_003B9A80 */
 extern s32 prompt_result_code;
 /* Clears the yes/no prompt's result. */
@@ -54,7 +25,6 @@ void popup_clear_result(void) {
 /* localdecomp:end func_003B9A80 */
 
 /* localdecomp:start func_003B9A88 */
-extern s32 prompt_result_code;
 /* Returns the prompt's result: 0 none yet, 1 confirmed, 2 canceled. */
 s32 popup_get_result(void) {
     return prompt_result_code;
@@ -110,23 +80,20 @@ extern s32 prompt_left;
 extern s32 prompt_right;
 
 /* localdecomp:start func_003B9B58 */
-extern s32 prompt_left;
-extern s32 prompt_right;
 /* Sets the two horizontal extents of the prompt box, probably its left and right edges in
    pixels. */
 void popup_set_extent(s32 left, s32 right) { prompt_left = left; prompt_right = right; }
 /* localdecomp:end func_003B9B58 */
 
 /* localdecomp:start func_003B9B68 */
-extern void front_end_idle_reset(void);
-extern void level_sound_play(s32, s32, s32);
-extern s32 prompt_closed;
-extern s32 prompt_style;
-extern void * hero_pad;
+extern struct Pad * hero_pad;
 extern void *hero_pad_003B9B68[];
-extern s32 prompt_confirm_mask;
-extern s32 prompt_result_code;
-extern s32 prompt_cancel_mask;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x1C4];
+    /* 0x1C4 */ s32 unk_1C4;
+} HeroPadData;
+
 /* Handles input for the open prompt: confirm or cancel closes it, records the result and plays a
    sound. Returns 1 while it was open on entry, 0 if it is closed. */
 s32 popup_update_input(void) {
@@ -139,7 +106,7 @@ s32 popup_update_input(void) {
     style = prompt_style;
     switch (style) {
     case 0:
-        pressed = *(s32 *)((u8 *)hero_pad + 0x1C4);
+        pressed = hero_pad->menu_pressed;
         if (pressed & prompt_confirm_mask) {
             prompt_result_code = 1;
             prompt_closed = 1;
@@ -151,7 +118,7 @@ s32 popup_update_input(void) {
         }
         break;
     case 1:
-        if (*(s32 *)((u8 *)hero_pad_003B9B68[0] + 0x1C4) & prompt_confirm_mask) {
+        if (((HeroPadData *)hero_pad_003B9B68[0])->unk_1C4 & prompt_confirm_mask) {
             prompt_result_code = style;
             level_sound_play(0x12, 0, 0);
             prompt_closed = style;
@@ -163,8 +130,6 @@ s32 popup_update_input(void) {
 /* localdecomp:end func_003B9B68 */
 
 /* localdecomp:start func_003B9C48 */
-extern s32 prompt_result_code;
-extern s32 prompt_closed;
 /* Closes the prompt and clears its result. */
 void popup_reset(void) {
     prompt_result_code = 0;

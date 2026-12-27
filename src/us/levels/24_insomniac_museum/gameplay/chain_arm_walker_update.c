@@ -1,16 +1,19 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
 /* localdecomp:start func_L24_0034A1B8 */
-extern s32 chain_arm_walker_damage(void *);
-extern void chain_arms_targets_update(void *), chain_arms_points_ease(void *), chain_arms_place_and_damage(void *), chain_arm_walker_tick_timers(void *), chain_arm_walker_kill(void *);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern s32 chain_arm_walker_damage_us(void *);
+extern void chain_arms_targets_update(void *), chain_arms_points_ease_us(void *), chain_arms_place_and_damage(void *), chain_arm_walker_tick_timers(void *), chain_arm_walker_kill(void *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void death_list_add(void *, s32, s32);
-extern s32 func_0037E208(s32, s32), func_0037E1D8(s32);
-extern void func_003BEBF8(void *, f32, f32);
+extern s32 rand_int_us(s32, s32), rand_below_us(s32);
+extern void approach_float_us(void *, f32, f32);
 extern void walker_step_facing_point(void *, void *);
-extern f32 func_00388A28(f32, f32);
+extern f32 fast_atan2_us(f32, f32);
 extern void walker_turn_towards(void *, f32);
 extern f32 moby_anim_frame_number(void *);
 extern s32 D_001DD3DC_sda, D_001DD3E0_sda;
@@ -22,142 +25,142 @@ extern u8 hero_position_us[];
 /* Steps an enemy moby: returns early if its death check fires, otherwise runs its three update
  * helpers when idle, or switches on its mode byte (0x95) to pick animations and states via
  * moby_set_state, then on its state. */
-void chain_arm_walker_update(u8 *m) {
-    u8 *p = *(u8 **)(m + 0x68);
-    if (chain_arm_walker_damage(m)) return;
-    if (!*(s32 *)(p + 0x588)) {
+void chain_arm_walker_update_us(struct Moby *m) {
+    struct ChainVars *p = m->pvar;
+    if (chain_arm_walker_damage_us(m)) return;
+    if (!p->unk_588) {
         chain_arms_targets_update(m);
-        chain_arms_points_ease(m);
+        chain_arms_points_ease_us(m);
         chain_arms_place_and_damage(m);
         return;
     }
-    switch (m[0x95]) {
+    switch (m->behavior) {
     case 0:
-        if (*(s16 *)(p + 0x234) == 1) {
-            *(f32 *)(p + 0x584) = 0.5f;
-            if (m[0x43] != 5) func_003BE4F0(m, 5, 0, 5);
+        if (p->unk_234 == 1) {
+            p->unk_584 = 0.5f;
+            if (m->cur_seq != 5) moby_anim_blend_us(m, 5, 0, 5);
             moby_set_state(m, 3, 2);
-        } else if (*(s32 *)(p + 0x4b8)) {
+        } else if (p->unk_4B8) {
             moby_set_state(m, 2, 1);
-            *(s32 *)(p + 0x4b8) = 0;
-            if (*(s32 *)(p + 0x4b0) < 300) *(s32 *)(p + 0x4b0) = func_0037E208(480, 600);
+            p->unk_4B8 = 0;
+            if (p->unk_4B0 < 300) p->unk_4B0 = rand_int_us(480, 600);
         }
         break;
     case 1:
-        if (*(s16 *)(p + 0x234) == 1) moby_set_state(m, 5, 2);
-        else if (!*(s32 *)(p + 0x4b0)) moby_set_state(m, 1, 0);
+        if (p->unk_234 == 1) moby_set_state(m, 5, 2);
+        else if (!p->unk_4B0) moby_set_state(m, 1, 0);
         break;
     case 2:
         break;
     case 3:
-        func_003BEBF8(p + 0x584, 0.6f, 0.03333333507f);
-        if (m[0x60] & 2) {
+        approach_float_us(&p->unk_584, 0.6f, 0.03333333507f);
+        if (m->anim_flags & 2) {
             chain_arm_walker_kill(m);
             death_list_add(m, 0, 0);
             return;
         }
         break;
     }
-    switch (m[0x20]) {
+    switch (m->state) {
     case 1: break;
     case 2: break;
     case 3:
-if (m[0x60] & 2) {
-if (m[0x43] != 2) func_003BE4F0(m, 2, 0, 5);
+if (m->anim_flags & 2) {
+if (m->cur_seq != 2) moby_anim_blend_us(m, 2, 0, 5);
 moby_set_state(m, 5, -1);
 D_001DD3DC_sda = 0;
 }
         break;
     case 4:
-func_003BEBF8(p + 0x584, 0.6f, 0.03333333507f);
+approach_float_us(&p->unk_584, 0.6f, 0.03333333507f);
 walker_step_facing_point(m, hero_position_us);
 moby_set_state(m, 5, -1);
-if (m[0x43] != 2) func_003BE4F0(m, 2, 0, 6);
-if (!func_0037E1D8(4)) {
-if (m[0x43] != 15) func_003BE4F0(m, 15, 0, 6);
+if (m->cur_seq != 2) moby_anim_blend_us(m, 2, 0, 6);
+if (!rand_below_us(4)) {
+if (m->cur_seq != 15) moby_anim_blend_us(m, 15, 0, 6);
 }
         break;
     case 5:
-walker_turn_towards(m, func_00388A28(hero_us.x-*(f32 *)(m+0x10), hero_us.y-*(f32 *)(m+0x14)));
-func_003BEBF8(p + 0x584, 1.6f, 0.02916666865f);
-if (m[0x60] & 2) {
+walker_turn_towards(m, fast_atan2_us(hero_us.x-m->position.x, hero_us.y-m->position.y));
+approach_float_us(&p->unk_584, 1.6f, 0.02916666865f);
+if (m->anim_flags & 2) {
 moby_set_state(m, 6, -1);
-if (m[0x43] != 7) func_003BE4F0(m, 7, 0, 10);
+if (m->cur_seq != 7) moby_anim_blend_us(m, 7, 0, 10);
 if (D_001DD3DC_sda) {
-if (m[0x43] != 6) func_003BE4F0(m, 6, 0, 10);
+if (m->cur_seq != 6) moby_anim_blend_us(m, 6, 0, 10);
 moby_set_state(m, 7, -1);
-if (D_001DD3DC_sda == 2 && func_0037E1D8(10)) {
- if (m[0x43] != func_0037E1D8(2)+4) func_003BE4F0(m, func_0037E1D8(2)+4, 0, 10);
+if (D_001DD3DC_sda == 2 && rand_below_us(10)) {
+ if (m->cur_seq != rand_below_us(2)+4) moby_anim_blend_us(m, rand_below_us(2)+4, 0, 10);
 }
 }
 }
         break;
     case 7:
-if (moby_anim_frame_number(m) < 125.0f && (m[0x42] == 6 || m[0x43] == 6)) {
-func_003BEBF8(p + 0x584, 0.0f, 0.06666667014f);
-} else if (m[0x42] == 6) {
-func_003BEBF8(p + 0x584, 0.6f, 0.06666667014f);
+if (moby_anim_frame_number(m) < 125.0f && (m->prev_seq == 6 || m->cur_seq == 6)) {
+approach_float_us(&p->unk_584, 0.0f, 0.06666667014f);
+} else if (m->prev_seq == 6) {
+approach_float_us(&p->unk_584, 0.6f, 0.06666667014f);
 } else {
-func_003BEBF8(p + 0x584, 0.6f, 0.6666666865f);
+approach_float_us(&p->unk_584, 0.6f, 0.6666666865f);
 }
-if (m[0x60]&2) {
-if (m[0x43] != 5) func_003BE4F0(m, 5, 0, 5);
+if (m->anim_flags&2) {
+if (m->cur_seq != 5) moby_anim_blend_us(m, 5, 0, 5);
 moby_set_state(m, 3, 2);
 }
         break;
     case 6:
-func_003BEBF8(p + 0x584, 0.5f, 0.1333333403f);
-if (m[0x60]&2) {
- if (m[0x42] == 7) {
+approach_float_us(&p->unk_584, 0.5f, 0.1333333403f);
+if (m->anim_flags&2) {
+ if (m->prev_seq == 7) {
 moby_set_state(m, 8, -1);
-if (m[0x43] != 11) func_003BE4F0(m, 11, 0, 10);
+if (m->cur_seq != 11) moby_anim_blend_us(m, 11, 0, 10);
 } else if (D_001DD3DC_sda == 2) {
-if (m[0x43] != 5) func_003BE4F0(m, 5, 0, 5);
+if (m->cur_seq != 5) moby_anim_blend_us(m, 5, 0, 5);
 moby_set_state(m, 3, 2);
 } else {
 moby_set_state(m, 4, -1);
-if (m[0x43] != 1) func_003BE4F0(m, 1, 0, 10);
+if (m->cur_seq != 1) moby_anim_blend_us(m, 1, 0, 10);
 }
 }
         break;
     case 8:
-func_003BEBF8(p + 0x584, 0.6f, 0.03333333507f);
-if(m[0x60]&2) {
-if (m[0x43] != 8) func_003BE4F0(m, 8, 0, 10);
+approach_float_us(&p->unk_584, 0.6f, 0.03333333507f);
+if(m->anim_flags&2) {
+if (m->cur_seq != 8) moby_anim_blend_us(m, 8, 0, 10);
 moby_set_state(m, 9, -1);
 D_001DD3DC_sda = 1;
 }
         break;
     case 9:
-walker_turn_towards(m, func_00388A28(hero_us.x-*(f32 *)(m+0x10), hero_us.y-*(f32 *)(m+0x14)));
-if (*(f32 *)(p+0x58c)+3.0f < *(f32 *)(m+0x18)) {
-if (m[0x43] != 10) func_003BE4F0(m, 10, 0, 10);
+walker_turn_towards(m, fast_atan2_us(hero_us.x-m->position.x, hero_us.y-m->position.y));
+if (p->unk_58C+3.0f < m->position.z) {
+if (m->cur_seq != 10) moby_anim_blend_us(m, 10, 0, 10);
 moby_set_state(m, 12, -1);
 if(D_001DD3E0_sda) {
-if (m[0x43] != 9) func_003BE4F0(m, 9, 0, 10);
+if (m->cur_seq != 9) moby_anim_blend_us(m, 9, 0, 10);
 }
-} else *(f32 *)(m+0x18) += 0.1666666716f;
+} else m->position.z += 0.1666666716f;
         break;
     case 12:
-walker_turn_towards(m, func_00388A28(hero_us.x-*(f32 *)(m+0x10), hero_us.y-*(f32 *)(m+0x14)));
+walker_turn_towards(m, fast_atan2_us(hero_us.x-m->position.x, hero_us.y-m->position.y));
 if (moby_anim_frame_number(m) < 19.0f) {
-func_003BEBF8(p + 0x584, 0.7f, 0.05000000447f);
+approach_float_us(&p->unk_584, 0.7f, 0.05000000447f);
 } else {
-func_003BEBF8(p + 0x584, 2.0f, 0.3f);
+approach_float_us(&p->unk_584, 2.0f, 0.3f);
 }
-if (m[0x60]&2) {
+if (m->anim_flags&2) {
 moby_set_state(m, 11, -1);
-if (m[0x43] != 13) func_003BE4F0(m, 13, 0, 10);
+if (m->cur_seq != 13) moby_anim_blend_us(m, 13, 0, 10);
 if (D_001DD3E0_sda) {
-if (m[0x43] != 14) func_003BE4F0(m, 14, 0, 10);
+if (m->cur_seq != 14) moby_anim_blend_us(m, 14, 0, 10);
 }
 }
         break;
     case 11:
-walker_turn_towards(m, func_00388A28(hero_us.x-*(f32 *)(m+0x10), hero_us.y-*(f32 *)(m+0x14)));
-func_003BEBF8(p + 0x584, 0.6f, 0.1000000089f);
-if(m[0x60]&2) {
-if (m[0x43] != 8) func_003BE4F0(m, 8, 0, 5);
+walker_turn_towards(m, fast_atan2_us(hero_us.x-m->position.x, hero_us.y-m->position.y));
+approach_float_us(&p->unk_584, 0.6f, 0.1000000089f);
+if(m->anim_flags&2) {
+if (m->cur_seq != 8) moby_anim_blend_us(m, 8, 0, 5);
 moby_set_state(m, 9, -1);
 if(D_001DD3E0_sda) {
 moby_set_state(m, 10, -1);
@@ -166,22 +169,22 @@ D_001DD3E0_sda = 1;
 }
         break;
     case 10:
-func_003BEBF8(p + 0x584, 0.5f, 0.03333333507f);
-walker_turn_towards(m, func_00388A28(hero_us.x-*(f32 *)(m+0x10), hero_us.y-*(f32 *)(m+0x14)));
-if (*(f32 *)(m+0x18) <= *(f32 *)(p+0x58c)) {
-if (m[0x43] != 12) func_003BE4F0(m, 12, 0, 10);
+approach_float_us(&p->unk_584, 0.5f, 0.03333333507f);
+walker_turn_towards(m, fast_atan2_us(hero_us.x-m->position.x, hero_us.y-m->position.y));
+if (m->position.z <= p->unk_58C) {
+if (m->cur_seq != 12) moby_anim_blend_us(m, 12, 0, 10);
 moby_set_state(m, 13, -1);
-} else *(f32 *)(m+0x18) -= 0.1000000089f;
+} else m->position.z -= 0.1000000089f;
         break;
     case 13:
-if(m[0x60]&2) {
-if (m[0x43] != 5) func_003BE4F0(m, 5, 0, 10);
+if(m->anim_flags&2) {
+if (m->cur_seq != 5) moby_anim_blend_us(m, 5, 0, 10);
 moby_set_state(m, 6, -1);
 }
         break;
     }
     chain_arms_targets_update(m);
-    chain_arms_points_ease(m);
+    chain_arms_points_ease_us(m);
     chain_arms_place_and_damage(m);
     chain_arm_walker_tick_timers(m);
 }

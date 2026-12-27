@@ -4,9 +4,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L01_00422480 */
-/* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
 __asm__(".extern D_L01_001D6A40, 4");
 __asm__(".extern D_L01_001D6A44, 4");
 __asm__(".extern D_L01_001DFCF8, 4");
@@ -14,14 +14,17 @@ __asm__(".extern D_001D52FC, 4");
 extern s32 quick_select_hold_state;
 extern s32 quick_select_hold_delay;
 extern s32 quick_select_hold_timer;
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern u8 quick_select_tap_get(void);
 extern void quick_select_tap_clear(void);
 extern void quick_select_hold_reset(void);
 
-/* quick_select_hold_update: the ring's hold check. The state (`quick_select_hold_state`) goes 1 -> 2
-   with a countdown (`quick_select_hold_timer`) from the hold delay (`quick_select_hold_delay`); in 2 a tap
-   cancels, reaching 0 with Triangle held gives 3 (ring ready), letting go gives 0. */
+/*
+ * The ring's hold check. The state (`quick_select_hold_state`) goes 1 -> 2 with a countdown
+ * (`quick_select_hold_timer`) from the hold delay (`quick_select_hold_delay`); in 2 a tap cancels,
+ * reaching 0 with Triangle held gives 3 (ring ready), letting go gives 0. Ps2EeAs only uses $gp
+ * for these if it knows they are small before the use.
+ */
 void quick_select_hold_update(void) {
     switch (quick_select_hold_state) {
     case 0: /* idle */
@@ -39,12 +42,12 @@ void quick_select_hold_update(void) {
         }
         if (quick_select_hold_timer == 0) {
             /* 0x10: Triangle held */
-            if (*(s32 *)(hero_pad + 0x1A0) & 0x10) {
+            if (hero_pad->held & 0x10) {
                 quick_select_hold_state++;
             } else {
                 quick_select_hold_state = 0;
             }
-        } else if (!(*(s32 *)(hero_pad + 0x1A0) & 0x10)) {
+        } else if (!(hero_pad->held & 0x10)) {
             quick_select_hold_state = 0;
         }
         break;
@@ -166,9 +169,7 @@ s32 vendor_stock_compact(void) {
 extern u8 item_owned[];
 extern u8 item_new[];
 extern s32 equipped_suit;
-extern s32 level_current;
 extern void item_give(s32 a0);
-extern void objectives_refresh_all(void);
 extern s32 vendor_stock_compact(void);
 extern void vendor_stock_fill(s32 a0);
 

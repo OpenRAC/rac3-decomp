@@ -3,6 +3,7 @@
 #include "names/levels/level_20.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_00563E40 */
 #include "vu0.h"
@@ -28,13 +29,20 @@ extern f32 shield_arc_max_alpha_mp;
 extern s32 shield_arc_color_mp;
 extern s32 shield_arc_color_class_1192_mp;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ vu0_v4 center;
+} ShieldArcsDrawVarsView;
+
+
 /* Copies the vector at v to d. */
 static __inline__ void vcopy_00563E40(vu0_v4 *dst, vu0_v4 *src)
 {
     *dst = *src;
 }
 
-void shield_arcs_draw_mp(u8 *moby)
+/* Draws the electric arcs on a shield. */
+void shield_arcs_draw_mp(struct Moby *moby)
 {
     extern void fx_loop_strip(void *, s32, s32, s32, f32, f32, f32, s32, s32, s32);
     vu0_v4 center;
@@ -45,7 +53,7 @@ void shield_arcs_draw_mp(u8 *moby)
     s32 alpha;
     s32 color;
 
-    center = *(vu0_v4 *)(*(u8 **)(moby + 0x68) + 0x30);
+    center = ((ShieldArcsDrawVarsView *)moby->pvar)->center;
     for (i = 0; i < 5; i++) {
         if (shield_arc_frames_left[i] != 0) {
             for (j = 1; j < 10; j++) {
@@ -69,7 +77,7 @@ void shield_arcs_draw_mp(u8 *moby)
             alpha = shield_arc_alphas[k];
             alpha = (s32)((f32)alpha * shield_arc_alpha_scale) << 24;
             color = shield_arc_color_mp;
-            if (*(s16 *)(moby + 0xAA) == 0x1192) {
+            if (moby->oclass == 0x1192) {
                 color = shield_arc_color_class_1192_mp;
             }
             fx_loop_strip(shield_arc_points[k], 0x17, 0xE, 0xA, 0.0f, 4.0f, 0.0f, alpha | 0x7F7F7F, alpha | color, 1);

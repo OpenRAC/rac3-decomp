@@ -1,15 +1,19 @@
 #include "common.h"
 #include "names/levels/level_04.h"
+#include "structs/globals_camera.h"
 
 /* localdecomp:start func_L04_003FDF80 */
-typedef struct {
-    u8 pad[1120];
-} Ent1120;
-extern Ent1120 camera_transform_marcadia[];
+extern struct CameraTransform camera_transform_marcadia[];
 
-/* Sets the flag byte at +0x88 of a viewport's current camera. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ u8 *unk_50;
+} CameraStateView;
+
+
+/* Sets the flag byte of a viewport's current camera. */
 void func_L04_003FDF80(s32 viewport) {
-    u8 *camera_state = (u8 *)&camera_transform_marcadia[viewport];
-    (*(u8 **)(camera_state + 80))[136] = 1;
+    CameraStateView *camera_state = (u8 *)&camera_transform_marcadia[viewport];
+    (camera_state->unk_50)[136] = 1;
 }
 /* localdecomp:end func_L04_003FDF80 */

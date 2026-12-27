@@ -2,8 +2,7 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004E1160 */
-/* evp_pkey_type: Map type and its aliases to the RSA, DSA or DH base ID. Return zero for unknown
- * types. */
+/* Map type and its aliases to the RSA, DSA or DH base ID. Return zero for unknown types. */
 s32 evp_pkey_type(s32 type) {
     switch (type) {
     case 6:

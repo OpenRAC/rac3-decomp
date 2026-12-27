@@ -1,117 +1,94 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/shared_gameplay_records.h"
 
-/* NTSC-U counterpart of func_L19_003D98E0 (src/levels/19_thran_asteroid_belt/L19_003D98E0.c) */
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/hero_types.h"
+#include "structs/stream.h"
+#include "structs/globals_system.h"
 
 /* localdecomp:start func_L19_003D73A8 */
-typedef int u128_t_3D98E0 __attribute__((mode(TI)));
-typedef struct GadgetPickupVarsUs {
-    u8 pad0[0x10];
-    f32 f10;
-    s16 f14;
-} GadgetPickupVarsUs;
-typedef struct GadgetPickupMobyUs {
-    u8 pad0[0x20];
-    u8 f20;
-    u8 pad1[0x3];
-    u8 *f24;
-    u8 pad2[0x4];
-    f32 f2C;
-    u8 pad3[0x1];
-    u8 f31;
-    u8 pad4[0x2];
-    u16 f34;
-    u8 pad5[0xC];
-    u8 f42;
-    u8 f43;
-    u8 pad6[0x1C];
-    u8 f60;
-    u8 pad7[0x7];
-    GadgetPickupVarsUs *f68;
-    u8 pad8[0x8C];
-    f32 fF8;
-} GadgetPickupMobyUs;
-extern u8 hero_us[];
-typedef struct { u8 pad[0x24]; s32 i24; u8 pad28[0x6C - 0x28]; s32 i6C; u8 pad70[6]; s16 h76; u8 pad78[0x94 - 0x78]; s32 i94; s16 h98; u8 pad9A[4]; s16 h9E; } GadgetPickupStreamStateUs;
-extern GadgetPickupStreamStateUs sound_stream_state_us;
+extern struct Hero hero_us;
+extern StreamState sound_stream_state_us;
 extern u8 gadget_pickup_item_owned_us[];
 extern u8 gadget_pickup_item_new_us[];
-typedef struct T_3D98E0 { s16 f0; s16 f2; s32 f4; } T_3D98E0;
-extern T_3D98E0 D_L19_001DF434_003D73A8;
+extern GadgetPickupUpdateView D_L19_001DF434_003D73A8;
 __asm__(".extern D_L19_001DF434_003D73A8, 16");
 extern s32 D_L19_001DF05C_003D73A8;
 
-extern void func_003BD360(void *);
+extern void moby_remove_us(void *);
 extern void moby_set_state(void *, s32, s32);
 extern s32 moby_is_triggered(void *);
 extern void gadget_pickup_start_us(u8 *);
 extern s32 moby_state_entered(void *);
-extern s32 func_0039C710(void);
+extern s32 stream_voice_play_preloaded_us(void);
 extern void hero_orbit_camera_update(void *);
 extern void hero_anim_set(s32, s32, f32);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern void message_show(s32, s32, s32);
-extern s32 func_003883C8(void *);
-extern void func_00399F90(void);
+extern s32 timer_tick_short_us(void *);
+extern void objectives_refresh_all_us(void);
 extern void quick_select_add(s32);
 extern void hero_teleport(void *, void *, s32, s32);
 extern void camera_end_current(s32, s32);
-extern s32 func_00399C90(s32, s32);
+extern s32 autosave_request_us(s32, s32);
 
 /* Steps a pickup moby: removes itself if a global flag is already set, waits for the hero in state
  * 2, then in state 3 sets the flags, adds a quick-select entry (0x23), shows a message and removes
  * itself. */
 void gadget_pickup_update_us(void *m) {
-    GadgetPickupMobyUs *s = m;
+    struct Moby *s = m;
     GadgetPickupVarsUs *p;
-    u8 *c;
-    u8 *g;
+    struct StreamState *c;
+    struct Hero *g;
 
-    p = s->f68;
-    if (s->f20 == 0) {
+    p = s->pvar;
+    if (s->state == 0) {
         if (gadget_pickup_item_owned_us[0] != 0) {
-            func_003BD360(s);
+            moby_remove_us(s);
             return;
         }
-        *(u128_t_3D98E0 *)p = *(u128_t_3D98E0 *)((u8 *)s + 0x10);
-        p->f10 = s->fF8;
-        s->f31 = 0;
-        s->f34 = s->f34 | 1;
+        *(vu0_q *)p = *(vu0_q *)&s->position;
+        p->rotation_z = s->rotation.z;
+        s->in_view = 0;
+        s->mode_flags = s->mode_flags | 1;
         moby_set_state(s, 1, -1);
     }
 
-    switch (s->f20) {
+    switch (s->state) {
     case 1:
         if (moby_is_triggered(s)) {
             gadget_pickup_start_us((u8 *)s);
         }
         break;
     case 2:
-        c = (u8 *)&sound_stream_state_us;
-        if (*(s16 *)(c + 0x76) == 0) {
-            if (*(s16 *)(c + 0x9E) == 3 && *(s16 *)(c + 0x98) < 0x1B58) {
+        c = (struct StreamState *)&sound_stream_state_us;
+        if (c->unk_76 == 0) {
+            if (c->unk_9E == 3 && c->sound_id < 0x1B58) {
                 if (moby_state_entered(s)) {
-                    func_0039C710();
+                    stream_voice_play_preloaded_us();
                 }
             }
         }
-        g = hero_us;
-        *(s16 *)(g + 0x1DC) = 3;
-        D_L19_001DF434_003D73A8.f4 = 1;
+        g = &hero_us;
+        g->invulnerable_frames = 3;
+        D_L19_001DF434_003D73A8.unk_04 = 1;
         hero_orbit_camera_update(s);
-        *(u128_t_3D98E0 *)((u8 *)s + 0x10) = *(u128_t_3D98E0 *)(g + 0x80);
-        *(u128_t_3D98E0 *)((u8 *)s + 0xF0) = *(u128_t_3D98E0 *)(g + 0x90);
-        if (*(u32 *)(g + 0xC08) & 2) {
+        s->position = g->pos;
+        s->rotation = g->rot;
+        if (g->anim_flags & 2) {
             hero_anim_set(0, 0, 30.0f);
         }
-        if (s->f42 == 1 && (s->f60 & 2)) {
-            if (s->f43 != 0) {
-                func_003BE4F0(s, 0, 0, 0);
+        if (s->prev_seq == 1 && (s->anim_flags & 2)) {
+            if (s->cur_seq != 0) {
+                moby_anim_blend_us(s, 0, 0, 0);
             }
-            s->f31 = 0;
-            s->f34 = s->f34 | 1;
+            s->in_view = 0;
+            s->mode_flags = s->mode_flags | 1;
             moby_set_state(s, 3, -1);
         }
         break;
@@ -119,21 +96,21 @@ void gadget_pickup_update_us(void *m) {
         if (moby_state_entered(s)) {
             message_show(0xAF5, 0x78, 0);
         }
-        func_003BD360(s);
+        moby_remove_us(s);
         break;
     case 3:
-        if (func_003883C8((u8 *)p + 0x14) != 0) {
-            u8 *h;
+        if (timer_tick_short_us(&p->unk_14) != 0) {
+            struct Hero *h;
             gadget_pickup_item_owned_us[0] = 1;
             gadget_pickup_item_new_us[0] = 1;
-            func_00399F90();
+            objectives_refresh_all_us();
             quick_select_add(0x23);
-            h = hero_us;
-            *(s32 *)(h + 0x25F8) = 0x23;
+            h = &hero_us;
+            h->pending_item_0 = 0x23;
             D_L19_001DF05C_003D73A8 = 0;
-            hero_teleport(h + 0x80, h + 0x90, 0, 0);
+            hero_teleport(&h->pos, &h->rot, 0, 0);
             camera_end_current(0, 0);
-            func_00399C90(0, -1);
+            autosave_request_us(0, -1);
             moby_set_state(s, 4, -1);
         }
         break;

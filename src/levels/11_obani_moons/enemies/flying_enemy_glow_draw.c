@@ -4,22 +4,16 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "pvars/obani_moons.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/obani_moons_records.h"
+#include "structs/sound.h"
+#include "structs/enemies_types.h"
 
-typedef struct {
-    char pad0[0x10];
-    char pos[0x31 - 0x10];
-    u8 unk31;
-    char pad32[0x68 - 0x32];
-    s32 vars;
-    char pad6C[0x6F - 0x6C];
-    u8 state;
-    char pad70[0x96 - 0x70];
-    u16 timer;
-} FlyingEnemyMoby;
 
 /* localdecomp:start func_L11_003A2CD0 */
 #include "vu0.h"
-typedef int q_3A2CD0 __attribute__((mode(TI)));
 __asm__(".extern D_L11_001DE098, 4");
 __asm__(".extern D_L11_001DE0A8, 1");
 __asm__(".extern D_L11_001DE0B8, 4");
@@ -33,25 +27,25 @@ extern void moby_record_motion(void *, void *, void *, void *);
 
 /* Update of a moby that sways like a sprung platform: sets up the sway record on the first
    frame, steps it, and records this frame's motion for moving collision. */
-void swaying_platform_update(u8 *moby)
+void swaying_platform_update(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct VarsRecord *pvars = moby->pvar;
     u8 *angles;
     vu0_v4 pos;
     vu0_v4 rot;
     vu0_v4 d;
 
     if (pvars != 0) {
-        angles = moby + 0xF0;
-        pos = *(vu0_v4 *)(moby + 0x10);
+        angles = &moby->rotation;
+        pos = moby->position;
         rot = *(vu0_v4 *)angles;
-        if (moby[0x20] == 0) {
-            front_moby_wobble_init(moby, pvars + 0x70, 0, 0, &D_L11_001DE098, 0, 0, 0, &D_L11_001DE0B8, &D_L11_001DE0A8, 0);
+        if (moby->state == 0) {
+            front_moby_wobble_init(moby, pvars->unk_70, 0, 0, &D_L11_001DE098, 0, 0, 0, &D_L11_001DE0B8, &D_L11_001DE0A8, 0);
             moby_set_state(moby, 1, -1);
         }
-        moby_sway_update(moby, pvars + 0x70, 0);
-        vec_sub_ba(&d, &pos, moby + 0x10);
-        moby_record_motion(pvars + 0x30, &d, &rot, angles);
+        moby_sway_update(moby, pvars->unk_70, 0);
+        vec_sub_ba(&d, &pos, &moby->position);
+        moby_record_motion(&pvars->unk_30, &d, &rot, angles);
     }
 }
 /* localdecomp:end func_L11_003A2CD0 */
@@ -59,7 +53,6 @@ void swaying_platform_update(u8 *moby)
 /* localdecomp:start func_L11_003A2DB0 */
 #include "vu0.h"
 
-typedef int q_3A2DB0 __attribute__((mode(TI)));
 
 extern s32 hero_state[];
 extern u8 *map_path_table[];
@@ -69,7 +62,7 @@ extern u8 zero_vector;
 __asm__(".extern D_001DE0C8_sda, 4");
 extern s32 D_001DE0C8_sda;
 
-extern s32 flying_enemy_common_update(u8 *);
+extern s32 flying_enemy_common_update(struct Moby *);
 extern void moby_remove(void *);
 extern void moby_sounds_stop(void *, s32);
 extern s32 moby_substate_entered(void *);
@@ -80,15 +73,14 @@ extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern void timer_tick_short(s32);
 extern void moby_anim_blend(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 extern void alert_group_e81e0(s32, s32);
-extern void flying_enemy_die(u8 *);
+extern void flying_enemy_die(struct Moby *);
 extern void flying_enemy_frame_end(FlyingEnemyMoby *);
 extern void moby_point_position(void *, s32, void *);
 extern void explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                               s32, s32, s32, s32);
-extern s32 walker_l11_follow_path(u8 *, u8 *);
+extern s32 walker_l11_follow_path(struct Moby *, u8 *);
 extern f32 gravity_height_at(void *);
 extern void offset_down_gravity(void *, void *, void *, f32);
 extern f32 moby_relative_yaw_abs(s32, void *, s32);
@@ -116,15 +108,15 @@ extern s32 moby_play_sound(s32, s32, void *);
 /* Update of a flying enemy. It runs its alert states (idle, patrol path, chase, attack, drift),
    matches its height to its target along gravity, puffs thruster particles and fires a zap from
    two of its joints. */
-void flying_enemy_update(u8 *moby)
+void flying_enemy_update(struct Moby *moby)
 {
     vu0_v4 vec;
     vu0_v4 vec2;
     vu0_v4 vec3;
     vu0_v4 vec4;
     vu0_v4 mat[3];
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    u8 *p;
+    struct FlyingEnemyVars *pvars = moby->pvar;
+    struct MobyClass *p;
     u8 *e;
     f32 d;
     f32 r;
@@ -140,70 +132,70 @@ void flying_enemy_update(u8 *moby)
         return;
     }
     if (hero_state[0] == 0x31) {
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(moby, 1);
         return;
     }
-    p = *(u8 **)(moby + 0x24);
-    *(u16 *)(moby + 0x34) &= 0xFFBE;
-    *(u16 *)(moby + 0x34) |= *(u16 *)(p + 0x44) & 0x1000;
-    *(s32 *)(moby + 0x98) = *(s32 *)(p + 0x10);
+    p = moby->pclass;
+    moby->mode_flags &= 0xFFBE;
+    moby->mode_flags |= p->mode_flags & 0x1000;
+    moby->collision = p->collision;
 
-    switch (moby[0x95]) {
+    switch (moby->behavior) {
     case 0:
         if (moby_substate_entered(moby) != 0) {
-            *(u16 *)(pvars + 0x2D6) = (rand_int(0, 0x1E) * 5 + 2) / 6;
+            pvars->unk_2D6 = (rand_int(0, 0x1E) * 5 + 2) / 6;
         }
-        if (*(s16 *)(pvars + 0x234) == 1) {
-            if (((s32 (*)(void *))timer_tick_short)(pvars + 0x2D6) != 0) {
-                if (moby[0x43] != 3) {
+        if (pvars->unk_234 == 1) {
+            if (((s32 (*)(void *))timer_tick_short)(&pvars->unk_2D6) != 0) {
+                if (moby->cur_seq != 3) {
                     moby_anim_blend(moby, 3, 0, 5);
                 }
                 moby_set_state(moby, 6, 2);
-                if (*(s32 *)(pvars + 0x2F0) != -1) {
+                if (pvars->map_path_index != -1) {
                     moby_set_state(moby, 4, -1);
                 }
                 break;
             }
         }
-        if (*(s32 *)(pvars + 0x2D8) == 0) {
+        if (pvars->unk_2D8 == 0) {
             break;
         }
-        if (((s32 (*)(void *))timer_tick_short)(pvars + 0x2D6) == 0) {
+        if (((s32 (*)(void *))timer_tick_short)(&pvars->unk_2D6) == 0) {
             break;
         }
         moby_set_state(moby, 3, 1);
-        *(s32 *)(pvars + 0x2D8) = 0;
-        if (*(s32 *)(pvars + 0x2D0) < 250) {
-            *(s32 *)(pvars + 0x2D0) = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
+        pvars->unk_2D8 = 0;
+        if (pvars->unk_2D0 < 250) {
+            pvars->unk_2D0 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
         }
         break;
     case 1:
-        if (*(s16 *)(pvars + 0x234) == 1) {
-            if (moby[0x43] != 3) {
+        if (pvars->unk_234 == 1) {
+            if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, 5);
             }
             moby_set_state(moby, 6, 2);
-        } else if (*(s32 *)(pvars + 0x2D0) == 0) {
+        } else if (pvars->unk_2D0 == 0) {
             moby_set_state(moby, 1, 0);
-            if (moby[0x43] != 0) {
+            if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 0);
             }
         }
         break;
     case 2:
-        if (*(s16 *)(pvars + 0x234) != 1 && moby_substate_entered(moby) == 0) {
+        if (pvars->unk_234 != 1 && moby_substate_entered(moby) == 0) {
             moby_set_state(moby, 1, 0);
-            if (moby[0x43] != 0) {
+            if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 0);
             }
-            *(s32 *)(pvars + 0x2D0) = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+            pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
         }
         break;
     case 3:
-        c = enemy_knockback_update(moby, pvars + 0x160);
-        if (*(f32 *)(pvars + 0x30) <= 0.0f) {
+        c = enemy_knockback_update(moby, &pvars->reaction);
+        if (pvars->damage.health <= 0.0f) {
             flying_enemy_die(moby);
             moby_point_position(moby, 1, &vec);
             explosion_spawn(&vec, 0, 9, 9, 0xC, 0xC, 0x16, 0, 0.3f, 0.0f, 0.0f, 0.0f,
@@ -213,68 +205,68 @@ void flying_enemy_update(u8 *moby)
             return;
         }
         if (c & 2) {
-            if (*(s16 *)(pvars + 0x234) == 1) {
+            if (pvars->unk_234 == 1) {
                 moby_set_state(moby, 6, 2);
             } else {
                 moby_set_state(moby, 3, 1);
-                *(s32 *)(pvars + 0x2D0) = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
             }
         }
         break;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 1:
     case 2:
     case 3:
         break;
     case 4:
-        e = map_path_table[*(s32 *)(pvars + 0x2F0)];
+        e = map_path_table[pvars->map_path_index];
         if (walker_l11_follow_path(moby, e) != 0) {
             moby_set_state(moby, 6, -1);
         }
-        vec.z = gravity_height_at(moby + 0x10);
-        vec2.z = gravity_height_at(e + 0x10 + (*(s16 *)(pvars + 0x13A) << 4));
+        vec.z = gravity_height_at(&moby->position);
+        vec2.z = gravity_height_at(e + 0x10 + (pvars->unk_13A << 4));
         if (vec.z < vec2.z) {
-            offset_down_gravity(moby + 0x10, moby + 0x10, moby + 0x10, -*(f32 *)(pvars + 0x2DC));
-        } else if (vec2.z < vec.z && fabs_asm(vec.z - *(f32 *)(pvars + 0x100)) > 0.1f) {
-            offset_down_gravity(moby + 0x10, moby + 0x10, moby + 0x10, *(f32 *)(pvars + 0x2DC));
+            offset_down_gravity(&moby->position, &moby->position, &moby->position, -pvars->distance);
+        } else if (vec2.z < vec.z && fabs_asm(vec.z - pvars->unk_100) > 0.1f) {
+            offset_down_gravity(&moby->position, &moby->position, &moby->position, pvars->distance);
         }
         if (fabs_asm(vec2.z - vec.z) < 1.0f) {
-            if (*(f32 *)(pvars + 0x2DC) > 0.010000001f) {
-                *(f32 *)(pvars + 0x2DC) -= 0.0016000001f;
+            if (pvars->distance > 0.010000001f) {
+                pvars->distance -= 0.0016000001f;
             }
-        } else if (*(f32 *)(pvars + 0x2DC) < 0.080000006f) {
-            *(f32 *)(pvars + 0x2DC) += 0.0012f;
+        } else if (pvars->distance < 0.080000006f) {
+            pvars->distance += 0.0012f;
         }
         break;
     case 6:
         if (moby_state_entered(moby) != 0) {
             walker_set_params(moby, 0.0064000003f, 0.060000002f, 0.010053097f, 0.25132743f);
-            if (moby[0x21] != 0xFF) {
-                alert_group_e81e0(moby[0x21], 1);
+            if (moby->group != 0xFF) {
+                alert_group_e81e0(moby->group, 1);
             }
         }
-        walker_gravity_move_to(moby, pvars + 0x220);
-        vec.z = gravity_height_at(moby + 0x10);
-        vec2.z = gravity_height_at(*(u8 **)(pvars + 0x230) + 0x10);
+        walker_gravity_move_to(moby, &pvars->goal_220);
+        vec.z = gravity_height_at(&moby->position);
+        vec2.z = gravity_height_at((u8 *)pvars->unk_230 + 0x10);
         if (vec.z < vec2.z) {
-            offset_down_gravity(moby + 0x10, moby + 0x10, moby + 0x10, -*(f32 *)(pvars + 0x2DC));
-        } else if (vec2.z < vec.z && fabs_asm(vec.z - *(f32 *)(pvars + 0x100)) > 0.1f) {
-            offset_down_gravity(moby + 0x10, moby + 0x10, moby + 0x10, *(f32 *)(pvars + 0x2DC));
+            offset_down_gravity(&moby->position, &moby->position, &moby->position, -pvars->distance);
+        } else if (vec2.z < vec.z && fabs_asm(vec.z - pvars->unk_100) > 0.1f) {
+            offset_down_gravity(&moby->position, &moby->position, &moby->position, pvars->distance);
         }
         if (fabs_asm(vec2.z - vec.z) < 1.0f) {
-            if (*(f32 *)(pvars + 0x2DC) > 0.010000001f) {
-                *(f32 *)(pvars + 0x2DC) -= 0.0016000001f;
+            if (pvars->distance > 0.010000001f) {
+                pvars->distance -= 0.0016000001f;
             }
-        } else if (*(f32 *)(pvars + 0x2DC) < 0.080000006f) {
-            *(f32 *)(pvars + 0x2DC) += 0.0012f;
+        } else if (pvars->distance < 0.080000006f) {
+            pvars->distance += 0.0012f;
         }
-        vec_sub_ba(&vec3, pvars + 0x220, moby + 0x10);
+        vec_sub_ba(&vec3, &pvars->goal_220, &moby->position);
         d = moby_relative_yaw_abs((s32)moby, &vec3, 0);
-        if (vec_distance(moby + 0x10, pvars + 0x220) < 3.0f && d < 0.2617994f &&
+        if (vec_distance(&moby->position, &pvars->goal_220) < 3.0f && d < 0.2617994f &&
             fabs_asm(vec2.z - vec.z) < 2.0f) {
             moby_set_state(moby, 7, -1);
-            if (moby[0x43] != 0) {
+            if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
         }
@@ -282,13 +274,13 @@ void flying_enemy_update(u8 *moby)
     case 9:
         if (moby_state_entered(moby) != 0) {
             vec_random_direction_length(&vec, 0.0f, 0.5f);
-            vec_add_ab(pvars + 0x300, &vec, pvars + 0x310);
-            *(s32 *)(pvars + 0x320) = rand_int(0x5A, 0x82);
+            vec_add_ab(&pvars->goal_300, &vec, &pvars->position);
+            pvars->unk_320 = rand_int(0x5A, 0x82);
         }
-        walker_gravity_move_to(moby, pvars + 0x300);
-        vec_sub_ba(&vec, moby + 0x10, pvars + 0x300);
+        walker_gravity_move_to(moby, &pvars->goal_300);
+        vec_sub_ba(&vec, &moby->position, &pvars->goal_300);
         d = moby_relative_yaw_abs((s32)moby, &vec, 0);
-        if (vec_distance(moby + 0x10, pvars + 0x300) < 3.0f || ((s32 (*)(void *))timer_tick)(pvars + 0x320) != 0) {
+        if (vec_distance(&moby->position, &pvars->goal_300) < 3.0f || ((s32 (*)(void *))timer_tick)(&pvars->unk_320) != 0) {
             moby_set_state(moby, 6, -1);
         }
         break;
@@ -298,72 +290,72 @@ void flying_enemy_update(u8 *moby)
         if (moby_state_entered(moby) != 0) {
             f5 = rand_angle();
             g5 = rand_range(4.0f, 8.0f);
-            qzero(pvars + 0x2E0);
-            *(f32 *)(pvars + 0x2E0) = fast_cos(f5) * g5;
-            *(f32 *)(pvars + 0x2E4) = fast_sin(f5) * g5;
-            vec_add_ab(pvars + 0x2E0, pvars + 0x2E0, pvars + 0x310);
-            *(s16 *)(pvars + 0x2D4) = rand_int(0x12C, 0x212);
+            qzero(&pvars->goal_2E0);
+            pvars->goal_2E0.x = fast_cos(f5) * g5;
+            pvars->goal_2E0.y = fast_sin(f5) * g5;
+            vec_add_ab(&pvars->goal_2E0, &pvars->goal_2E0, &pvars->position);
+            pvars->unk_2D4 = rand_int(0x12C, 0x212);
             walker_set_params(moby, 0.0032000002f, 0.030000001f, 0.010053097f, 0.25132743f);
         }
-        walker_gravity_move_to(moby, pvars + 0x2E0);
-        if (vec_distance(moby + 0x10, pvars + 0x2E0) < 0.75f) {
+        walker_gravity_move_to(moby, &pvars->goal_2E0);
+        if (vec_distance(&moby->position, &pvars->goal_2E0) < 0.75f) {
             f5 = rand_angle();
             g5 = rand_range(2.0f, 6.0f);
-            qzero(pvars + 0x2E0);
-            *(f32 *)(pvars + 0x2E0) = fast_cos(f5) * g5;
-            *(f32 *)(pvars + 0x2E4) = fast_sin(f5) * g5;
-            vec_add_ab(pvars + 0x2E0, pvars + 0x2E0, pvars + 0x310);
+            qzero(&pvars->goal_2E0);
+            pvars->goal_2E0.x = fast_cos(f5) * g5;
+            pvars->goal_2E0.y = fast_sin(f5) * g5;
+            vec_add_ab(&pvars->goal_2E0, &pvars->goal_2E0, &pvars->position);
         }
-        if (moby[0xBC] == 0) {
+        if (moby->class_byte == 0) {
             moby_set_state(moby, 6, -1);
-            if (moby[0x43] != 3) {
+            if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, 8);
             }
         }
         }
         break;
     case 8:
-        vec.z = gravity_height_at(moby + 0x10);
-        vec2.z = gravity_height_at(*(u8 **)(pvars + 0x230) + 0x10);
-        if (vec2.z < vec.z && fabs_asm(vec.z - *(f32 *)(pvars + 0x100)) > 0.2f) {
-            offset_down_gravity(moby + 0x10, moby + 0x10, moby + 0x10, 0.060000002f);
+        vec.z = gravity_height_at(&moby->position);
+        vec2.z = gravity_height_at((u8 *)pvars->unk_230 + 0x10);
+        if (vec2.z < vec.z && fabs_asm(vec.z - pvars->unk_100) > 0.2f) {
+            offset_down_gravity(&moby->position, &moby->position, &moby->position, 0.060000002f);
         }
         if (anim_frame_reached(moby, 4.0f) != 0) {
-            *(q_3A2DB0 *)(pvars + 0x2E0) = *(q_3A2DB0 *)(pvars + 0x220);
+            pvars->goal_2E0 = pvars->goal_220;
         }
-        if (moby_anim_frame_number(moby) < 6.0f || moby[0x42] != 4) {
+        if (moby_anim_frame_number(moby) < 6.0f || moby->prev_seq != 4) {
             moby_point_position(moby, 3, &vec3);
             {
-                f32 f = rand_range(0.75f, 1.2f) * *(f32 *)(pvars + 0x2F8);
+                f32 f = rand_range(0.75f, 1.2f) * pvars->color;
                 s32 n = rand_range_signed(1.0f, 4.0f);
-                particle_spawn_sparkle(&vec3, 2, *(f32 *)(pvars + 0x2F8), f, D_001DE0C8_sda, 0, n,
+                particle_spawn_sparkle(&vec3, 2, pvars->color, f, D_001DE0C8_sda, 0, n,
                           &zero_vector, 0.0f, 0);
             }
             {
-                f32 f = *(f32 *)(pvars + 0x2F8) * 0.3f;
-                f32 g = rand_range(0.3f, 0.65f) * *(f32 *)(pvars + 0x2F8);
+                f32 f = pvars->color * 0.3f;
+                f32 g = rand_range(0.3f, 0.65f) * pvars->color;
                 s32 n = rand_range_signed(1.0f, 4.0f);
                 particle_spawn_sparkle(&vec3, 2, f, g, 0x7F7F7F7F, 0, n, &zero_vector, 0.0f, 0);
             }
             moby_point_position(moby, 4, &vec3);
             {
-                f32 f = rand_range(0.75f, 1.2f) * *(f32 *)(pvars + 0x2F8);
+                f32 f = rand_range(0.75f, 1.2f) * pvars->color;
                 s32 n = rand_range_signed(1.0f, 4.0f);
-                particle_spawn_sparkle(&vec3, 2, *(f32 *)(pvars + 0x2F8), f, D_001DE0C8_sda, 0, n,
+                particle_spawn_sparkle(&vec3, 2, pvars->color, f, D_001DE0C8_sda, 0, n,
                           &zero_vector, 0.0f, 0);
             }
             {
-                f32 f = *(f32 *)(pvars + 0x2F8) * 0.3f;
-                f32 g = rand_range(0.3f, 0.65f) * *(f32 *)(pvars + 0x2F8);
+                f32 f = pvars->color * 0.3f;
+                f32 g = rand_range(0.3f, 0.65f) * pvars->color;
                 s32 n = rand_range_signed(1.0f, 4.0f);
                 particle_spawn_sparkle(&vec3, 2, f, g, 0x7F7F7F7F, 0, n, &zero_vector, 0.0f, 0);
             }
-            *(f32 *)(pvars + 0x2F8) += 0.026f;
+            pvars->color += 0.026f;
         }
         if (anim_frame_reached(moby, 8.0f) != 0) {
             moby_play_sound(1, 0, moby);
             moby_point_position(moby, 3, &vec3);
-            vec_sub_ba(&vec4, pvars + 0x2E0, &vec3);
+            vec_sub_ba(&vec4, &pvars->goal_2E0, &vec3);
             vec_scale(&vec4, &vec4, 1.5f);
             if (vec_length(&vec4) > 2.75f) {
                 vec_set_length(&vec4, &vec4, 2.75f);
@@ -376,9 +368,9 @@ void flying_enemy_update(u8 *moby)
                     break;
                 }
             }
-            scoutbot_zap(&vec3, moby, *(u8 **)(pvars + 0x230), &vec4, 3, idx);
+            scoutbot_zap(&vec3, moby, pvars->unk_230, &vec4, 3, idx);
             moby_point_position(moby, 4, &vec3);
-            vec_sub_ba(&vec4, pvars + 0x2E0, &vec3);
+            vec_sub_ba(&vec4, &pvars->goal_2E0, &vec3);
             vec_scale(&vec4, &vec4, 1.5f);
             if (vec_length(&vec4) > 2.75f) {
                 vec_set_length(&vec4, &vec4, 2.75f);
@@ -391,83 +383,83 @@ void flying_enemy_update(u8 *moby)
                     break;
                 }
             }
-            scoutbot_zap(&vec3, moby, *(u8 **)(pvars + 0x230), &vec4, 4, idx);
+            scoutbot_zap(&vec3, moby, pvars->unk_230, &vec4, 4, idx);
         }
-        if ((moby[0x60] & 2) != 0) {
-            if (moby[0x21] != 0xFF) {
-                alert_group_e81e0(moby[0x21], 0);
+        if ((moby->anim_flags & 2) != 0) {
+            if (moby->group != 0xFF) {
+                alert_group_e81e0(moby->group, 0);
             }
             moby_set_state(moby, 9, -1);
-            if (moby[0x43] != 3) {
+            if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, 8);
             }
         }
         break;
     case 7:
-        vec_sub_ba(&vec, moby + 0x10, pvars + 0x220);
+        vec_sub_ba(&vec, &moby->position, &pvars->goal_220);
         d = moby_relative_yaw_abs((s32)moby, &vec, 0);
         if (d > 0.17453292f) {
-            vec_sub_ba(&vec2, pvars + 0x220, moby + 0x10);
+            vec_sub_ba(&vec2, &pvars->goal_220, &moby->position);
             d = moby_relative_yaw((s32)moby, &vec2, 0);
             out[0] = 0;
-            angle_approach(out, d, pvars + 0x2FC, 0, 0.010053097f, 0.010053097f, 3.1415927f);
+            angle_approach(out, d, &pvars->goal_2FC, 0, 0.010053097f, 0.010053097f, 3.1415927f);
             qzero(&vec3);
-            vec3.z = *(f32 *)(pvars + 0x2FC);
+            vec3.z = pvars->goal_2FC;
             mat3_from_euler_vu0(mat, &vec3);
-            matrix_multiply(moby + 0xC0, moby + 0xC0, mat);
+            matrix_multiply(moby->matrix, moby->matrix, mat);
         }
         if (moby_state_entered(moby) != 0) {
-            *(s32 *)(pvars + 0x2F8) = 0;
+            *(s32 *)&pvars->color = 0;
         }
-        vec2.z = gravity_height_at(moby + 0x10);
-        vec3.z = gravity_height_at(*(u8 **)(pvars + 0x230) + 0x10);
+        vec2.z = gravity_height_at(&moby->position);
+        vec3.z = gravity_height_at((u8 *)pvars->unk_230 + 0x10);
         if (vec2.z < vec3.z) {
-            offset_down_gravity(moby + 0x10, moby + 0x10, moby + 0x10, -*(f32 *)(pvars + 0x2DC));
-        } else if (vec3.z < vec2.z && fabs_asm(vec2.z - *(f32 *)(pvars + 0x100)) > 0.1f) {
-            offset_down_gravity(moby + 0x10, moby + 0x10, moby + 0x10, *(f32 *)(pvars + 0x2DC));
+            offset_down_gravity(&moby->position, &moby->position, &moby->position, -pvars->distance);
+        } else if (vec3.z < vec2.z && fabs_asm(vec2.z - pvars->unk_100) > 0.1f) {
+            offset_down_gravity(&moby->position, &moby->position, &moby->position, pvars->distance);
         }
         if (fabs_asm(vec3.z - vec2.z) < 1.0f) {
-            if (*(f32 *)(pvars + 0x2DC) > 0.010000001f) {
-                *(f32 *)(pvars + 0x2DC) -= 0.0016000001f;
+            if (pvars->distance > 0.010000001f) {
+                pvars->distance -= 0.0016000001f;
             }
-        } else if (*(f32 *)(pvars + 0x2DC) < 0.080000006f) {
-            *(f32 *)(pvars + 0x2DC) += 0.0012f;
+        } else if (pvars->distance < 0.080000006f) {
+            pvars->distance += 0.0012f;
         }
         {
         moby_point_position(moby, 4, &vec4);
         {
-            f32 f = rand_range(0.75f, 1.2f) * *(f32 *)(pvars + 0x2F8);
+            f32 f = rand_range(0.75f, 1.2f) * pvars->color;
             s32 n = rand_range_signed(1.0f, 4.0f);
-            particle_spawn_sparkle(&vec4, 2, *(f32 *)(pvars + 0x2F8), f, D_001DE0C8_sda, 0, n,
+            particle_spawn_sparkle(&vec4, 2, pvars->color, f, D_001DE0C8_sda, 0, n,
                           &zero_vector, 0.0f, 0);
         }
         {
-            f32 f = *(f32 *)(pvars + 0x2F8) * 0.3f;
-            f32 g = rand_range(0.3f, 0.65f) * *(f32 *)(pvars + 0x2F8);
+            f32 f = pvars->color * 0.3f;
+            f32 g = rand_range(0.3f, 0.65f) * pvars->color;
             s32 n = rand_range_signed(1.0f, 4.0f);
             particle_spawn_sparkle(&vec4, 2, f, g, 0x7F7F7F7F, 0, n, &zero_vector, 0.0f, 0);
         }
         moby_point_position(moby, 3, &vec4);
         {
-            f32 f = rand_range(0.75f, 1.2f) * *(f32 *)(pvars + 0x2F8);
+            f32 f = rand_range(0.75f, 1.2f) * pvars->color;
             s32 n = rand_range_signed(1.0f, 4.0f);
-            particle_spawn_sparkle(&vec4, 2, *(f32 *)(pvars + 0x2F8), f, D_001DE0C8_sda, 0, n,
+            particle_spawn_sparkle(&vec4, 2, pvars->color, f, D_001DE0C8_sda, 0, n,
                           &zero_vector, 0.0f, 0);
         }
         {
-            f32 f = *(f32 *)(pvars + 0x2F8) * 0.3f;
-            f32 g = rand_range(0.3f, 0.65f) * *(f32 *)(pvars + 0x2F8);
+            f32 f = pvars->color * 0.3f;
+            f32 g = rand_range(0.3f, 0.65f) * pvars->color;
             s32 n = rand_range_signed(1.0f, 4.0f);
             particle_spawn_sparkle(&vec4, 2, f, g, 0x7F7F7F7F, 0, n, &zero_vector, 0.0f, 0);
         }
         }
-        if (*(u16 *)(moby + 0x96) >= 0x44) {
-            if (moby[0x43] != 4) {
+        if (moby->state_time >= 0x44) {
+            if (moby->cur_seq != 4) {
                 moby_anim_blend(moby, 4, 0, 8);
             }
             moby_set_state(moby, 8, -1);
         }
-        *(f32 *)(pvars + 0x2F8) += 0.026f;
+        pvars->color += 0.026f;
         break;
     }
     flying_enemy_frame_end((FlyingEnemyMoby *)moby);
@@ -477,41 +469,38 @@ void flying_enemy_update(u8 *moby)
 /* localdecomp:start func_L11_003A40B8 */
 extern s32 colour_pulse_step(void *, s32, s32, f32);
 extern s32 colour_lerp(s32, s32, f32);
-extern void moby_point_position(void *, s32, void *);
 extern void fx_billboard(void *, int, int, int, float, float, float);
 
 /* Draw callback of the flying enemy: pulses its light color, with a pair of colors chosen by
    alert state and attack, and draws a glow billboard on joint 0. */
-void flying_enemy_glow_draw(u8 *moby)
+void flying_enemy_glow_draw(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct FlyingEnemyGlowVars *pvars = moby->pvar;
     u8 buf[0x10];
     u8 state;
 
-    if (moby[0x95] == 0) {
-        *(s32 *)(pvars + 0x324) = colour_pulse_step(pvars + 0x328, 0x40108010, 0x40042004, 0.16755162f);
-    } else if (moby[0x95] == 2) {
-        state = moby[0x20];
+    if (moby->behavior == 0) {
+        pvars->color = colour_pulse_step(pvars->phase, 0x40108010, 0x40042004, 0.16755162f);
+    } else if (moby->behavior == 2) {
+        state = moby->state;
         if (state == 6 || state == 8 || state == 7) {
-            *(s32 *)(pvars + 0x324) = colour_pulse_step(pvars + 0x328, 0x40101080, 0x40040420, 0.16755162f);
+            pvars->color = colour_pulse_step(pvars->phase, 0x40101080, 0x40040420, 0.16755162f);
         } else {
-            *(s32 *)(pvars + 0x324) = colour_pulse_step(pvars + 0x328, 0x40108080, 0x40084040, 0.16755162f);
+            pvars->color = colour_pulse_step(pvars->phase, 0x40108080, 0x40084040, 0.16755162f);
         }
     } else {
-        *(s32 *)(pvars + 0x324) = colour_pulse_step(pvars + 0x328, 0x40108080, 0x40084040, 0.16755162f);
+        pvars->color = colour_pulse_step(pvars->phase, 0x40108080, 0x40084040, 0.16755162f);
     }
-    *(s32 *)(moby + 0x78) = colour_lerp(*(s32 *)(pvars + 0x324), *(s32 *)(moby + 0x78), 0.90400004f);
+    moby->glow_color = colour_lerp(pvars->color, moby->glow_color, 0.90400004f);
     moby_point_position(moby, 0, buf);
-    fx_billboard(buf, 0xB, *(s32 *)(moby + 0x78), 1, 0.25f, 0.08f, 0.0f);
+    fx_billboard(buf, 0xB, moby->glow_color, 1, 0.25f, 0.08f, 0.0f);
 }
 /* localdecomp:end func_L11_003A40B8 */
 
 /* localdecomp:start func_L11_003A41E0 */
 extern u8 sound_slots_base[];
-extern s32 flying_enemy_init(u8 *);
-extern void flying_enemy_die(u8 *);
-extern s32 moby_play_sound(s32, s32, void *);
-extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
+extern s32 flying_enemy_init(struct Moby *);
+extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void tyhrranoid_saucer_alert_group(void *);
 extern s32 enemy_infection_update(void *, void *, s32);
 extern void enemy_roster_add(void *, s32);
@@ -520,51 +509,51 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
 /* The flying enemy's per-frame housekeeping: runs setup on the first frame, keeps its looping
    sound playing, takes hits and infection, and registers it as an enemy looking for a target.
    Returns 1 when it has died and should be removed. */
-s32 flying_enemy_common_update(u8 *moby)
+s32 flying_enemy_common_update(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct FlyingEnemyVars *pvars = moby->pvar;
     s32 idx;
-    u8 *e;
+    struct SoundSlot *e;
 
-    if (moby[0x20] == 0 && flying_enemy_init(moby) != 0) {
+    if (moby->state == 0 && flying_enemy_init(moby) != 0) {
         return 1;
     }
-    if (pvars[0x3E] == 2) {
+    if (pvars->damage.life_state == 2) {
         goto die;
     }
-    if (0.0f < *(f32 *)(pvars + 0x30)) {
-        idx = *(s32 *)(pvars + 0x2F4);
+    if (0.0f < pvars->damage.health) {
+        idx = pvars->sound_slot;
         if (idx == -1) {
             goto spawn;
         }
         e = sound_slots_base + (idx << 7);
-        if (*(u8 **)(e + 0xDC) != moby || e[0xD0] == 0) {
+        if (e->owner != moby || e->state == 0) {
 spawn:
-            *(s32 *)(pvars + 0x2F4) = moby_play_sound(0, 4, moby);
+            pvars->sound_slot = moby_play_sound(0, 4, moby);
         }
     }
-    if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0) != 0) {
+    if (enemy_take_hit(moby, &pvars->reaction, 0, 0, 0) != 0) {
         tyhrranoid_saucer_alert_group(moby);
     }
-    enemy_infection_update(moby, pvars + 0x30, 0);
-    if (pvars[0x5E] != 0) {
+    enemy_infection_update(moby, &pvars->damage, 0);
+    if (pvars->damage.unk_2E != 0) {
 die:
         flying_enemy_die(moby);
         return 1;
     }
-    if (pvars[0x5F] != 0) {
+    if (pvars->damage.infected != 0) {
         enemy_roster_add(moby, 5);
-        if (moby[0x95] == 0) {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
+        if (moby->behavior == 0) {
+            enemy_find_target(moby, pvars->zone_2C0, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale_2C4, 10.0f, 1.0f);
         } else {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
+            enemy_find_target(moby, pvars->zone_2C8, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale_2CC, 10.0f, 1.0f);
         }
     } else {
         enemy_roster_add(moby, 3);
-        if (moby[0x95] == 0) {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
+        if (moby->behavior == 0) {
+            enemy_find_target(moby, pvars->zone_2C0, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale_2C4, 10.0f, 1.0f);
         } else {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
+            enemy_find_target(moby, pvars->zone_2C8, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale_2CC, 10.0f, 1.0f);
         }
     }
     return 0;
@@ -572,57 +561,52 @@ die:
 /* localdecomp:end func_L11_003A41E0 */
 
 /* localdecomp:start func_L11_003A4410 */
-typedef int q_3A4410 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A4410;
 extern void gravity_direction(void *, void *, s32);
 extern void matrix_align_to_down(void *, void *, void *);
-extern void walker_set_params(void *, f32, f32, f32, f32);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_anim_blend(void *, s32, s32, s32);
 
 /* Sets up the flying enemy's pvars (walker limits, 1 health) and starts it in state 1. Always
    returns 0. */
-s32 flying_enemy_init(u8 *moby)
+s32 flying_enemy_init(struct Moby *moby)
 {
-    u8 *pvars;
-    V4_3A4410 m[4];
+    struct FlyingEnemyVars *pvars;
+    vu0_v4 m[4];
 
-    *(s32 *)(moby + 0x78) = 0x7F7F1010;
-    pvars = *(u8 **)(moby + 0x68);
-    *(q_3A4410 *)(pvars + 0x310) = *(q_3A4410 *)(moby + 0x10);
-    gravity_direction(moby + 0x10, m, 0);
-    matrix_align_to_down(moby + 0xC0, &m[0], &m[1]);
-    pvars[0x170] = 0xA;
-    pvars[0x1A8] = 3;
-    pvars[0x1DB] = 0xFF;
-    *(f32 *)(pvars + 0x190) = 0.5f;
-    *(f32 *)(pvars + 0x19C) = 0.15f;
-    *(f32 *)(pvars + 0x194) = 0.5f;
-    pvars[0x1D7] = 1;
-    pvars[0x1D8] = 0;
-    pvars[0x1D9] = 0;
-    pvars[0x1DA] = 0;
-    *(u16 *)(moby + 0x34) |= 0x100;
-    *(f32 *)(pvars + 0x9C) = 0.0f;
-    *(s32 *)(pvars + 0xA8) |= 1;
-    *(f32 *)(pvars + 0x70) = 0.45f;
-    *(f32 *)(pvars + 0x74) = 0.5f;
-    *(f32 *)(pvars + 0x78) = 0.5f;
-    *(f32 *)(pvars + 0x7C) = 60.0f;
-    *(f32 *)(pvars + 0x80) = 1.3089969f;
-    *(f32 *)(pvars + 0xA0) = 0.34906584f;
+    moby->glow_color = 0x7F7F1010;
+    pvars = moby->pvar;
+    pvars->position = moby->position;
+    gravity_direction(&moby->position, m, 0);
+    matrix_align_to_down(moby->matrix, &m[0], &m[1]);
+    pvars->reaction.state = 0xA;
+    pvars->reaction.behavior = 3;
+    pvars->reaction.finish_frame = 0xFF;
+    pvars->reaction.probe_range = 0.5f;
+    pvars->reaction.repel = 0.15f;
+    pvars->reaction.probe_offset = 0.5f;
+    pvars->reaction.unk_77 = 1;
+    pvars->reaction.unk_78 = 0;
+    pvars->reaction.unk_79 = 0;
+    pvars->reaction.unk_7A = 0;
+    moby->mode_flags |= 0x100;
+    pvars->unk_9C = 0.0f;
+    pvars->unk_A8 |= 1;
+    pvars->unk_70 = 0.45f;
+    pvars->unk_74 = 0.5f;
+    pvars->unk_78 = 0.5f;
+    pvars->unk_7C = 60.0f;
+    pvars->unk_80 = 1.3089969f;
+    pvars->unk_A0 = 0.34906584f;
     walker_set_params(moby, 0.0064000003f, 0.060000002f, 0.010053097f, 0.25132743f);
-    pvars[0x58] = 0x14;
-    pvars[0x5A] = 0xE;
-    if (*(s16 *)(pvars + 0x34) == 0) {
-        *(s16 *)(pvars + 0x34) = 1;
-        *(f32 *)(pvars + 0x30) = 1.0f;
+    pvars->damage.unk_28 = 0x14;
+    pvars->damage.unk_2A = 0xE;
+    if (pvars->damage.max_health == 0) {
+        pvars->damage.max_health = 1;
+        pvars->damage.health = 1.0f;
     }
-    pvars[0x39] = 1;
-    pvars[0x3E] = 1;
-    *(f32 *)(pvars + 0x40) = 0.75f;
+    pvars->damage.unk_09 = 1;
+    pvars->damage.life_state = 1;
+    pvars->damage.aim_height = 0.75f;
     moby_set_state(moby, 1, 0);
-    if (moby[0x43] != 0) {
+    if (moby->cur_seq != 0) {
         moby_anim_blend(moby, 0, 0, 0);
     }
     return 0;
@@ -631,39 +615,34 @@ s32 flying_enemy_init(u8 *moby)
 
 /* localdecomp:start func_L11_003A45D0 */
 __asm__(".extern D_L11_001D66B0, 16");
-extern u8 zero_vector;
-extern u8 sound_slots_base[];
 extern void sound_stop(s32);
-extern s32 moby_play_sound(s32, s32, void *);
-extern void func_L01_00451FE0(void *, s32, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
+extern void crate_debris_spawn(void *, s32, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
 extern void moby_killed(void *, s32, s32);
 
 /* Death of the flying enemy: stops its looping sound, plays the death sound, throws debris and
    records the kill. */
-void flying_enemy_die(u8 *moby)
+void flying_enemy_die(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    s32 sound_slot = *(s32 *)(pvars + 0x2F4);
-    u8 *e;
+    struct FlyingEnemyVars *pvars = moby->pvar;
+    s32 sound_slot = pvars->sound_slot;
+    struct SoundSlot *e;
 
     if (sound_slot != -1) {
         e = sound_slots_base + (sound_slot << 7);
-        if (*(u8 **)(e + 0xDC) == moby && e[0xD0] != 0) {
+        if (e->owner == moby && e->state != 0) {
             sound_stop(sound_slot);
         }
     }
-    *(s32 *)(pvars + 0x2F4) = -1;
+    pvars->sound_slot = -1;
     moby_play_sound(5, 0, moby);
-    func_L01_00451FE0(moby, 0x7FFF, &zero_vector, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
+    crate_debris_spawn(moby, 0x7FFF, &zero_vector, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
     moby_killed(moby, 0, 3);
 }
 /* localdecomp:end func_L11_003A45D0 */
 
 /* localdecomp:start func_L11_003A46C8 */
 extern u8 game_cameras[];
-extern void timer_tick(s32);
-extern void timer_tick_short(s32);
-extern void flying_enemy_glow_draw(u8 *);
+extern void flying_enemy_glow_draw(struct Moby *);
 extern void draw_callback2_add(void (*)(u8 *), void *);
 extern void joint_layer_target_scale_by_flag(void *, void *, s32, s32, f32);
 extern f32 vec_distance_squared(void *, void *);
@@ -685,7 +664,7 @@ void flying_enemy_frame_end(FlyingEnemyMoby *moby) {
     }
     draw_callback2_add(flying_enemy_glow_draw, moby);
     joint_layer_target_scale_by_flag(moby, (u8 *)pvars + 0x240, 2, 1, 2.5f);
-    if (moby->unk31 != 0 && vec_distance_squared(game_cameras, &moby->pos) < 1024.0f) {
+    if (moby->unk_31 != 0 && vec_distance_squared(game_cameras, &moby->pos) < 1024.0f) {
         moby_ground_probe(moby);
         moby->state = 30;
     }

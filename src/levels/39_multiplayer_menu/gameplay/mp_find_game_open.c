@@ -3,8 +3,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_network.h"
+#include "structs/globals_movie.h"
 
-typedef struct { char pad[0x70]; char *f70; } T;
 
 /* localdecomp:start func_L39_006A1798 */
 typedef struct FindGameWidget FindGameWidget;
@@ -96,13 +97,14 @@ extern s32 mp_game_settings_apply_filters(void *);
 extern void mp_game_settings_clear_filter(void *, s32);
 __asm__(".extern D_001E1A68_sda, 8");
 extern u8 D_001E1A68_sda[] __attribute__((section(".sdata")));
-typedef struct { u8 pad[0xB7]; u8 language; } FindGameLanguageData;
-extern FindGameLanguageData mp_player_settings;
+extern struct MpPlayerSettings mp_player_settings;
 __asm__(".extern D_L39_0024D760, 16");
-extern T *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
-/* mp_find_game_open: (screen) Screen 15 (Find Game). Restore the active filters, disable the
- * waiting row and schedule the first list request. */
+/*
+ * Screen 15 (Find Game). Restore the active filters, disable the waiting row and schedule the
+ * first list request.
+ */
 void mp_find_game_open(FindGameScreen *screen) {
     void *labels[2];
     void *waitingText;
@@ -162,7 +164,7 @@ void mp_find_game_open(FindGameScreen *screen) {
     for (i = 0; i < 9; i++) {
         screen->items[i]->methods->setFlags(screen->items[i], 0x40, 1);
     }
-    mp_lobby_context->f70[0x10] = 0;
+    ((s8 *)mp_lobby_context->browser)[0x10] = 0;
     filters = screen->filters;
     ruleIndex = 0;
     if (filters == (FindGameHasCapacityData *)screen->defaultFilters || filters == (FindGameHasCapacityData *)screen->cityFilters) {

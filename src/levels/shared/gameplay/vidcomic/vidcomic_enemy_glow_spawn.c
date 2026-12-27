@@ -4,19 +4,12 @@
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_enemy_glow_spawn.h"
+#include "structs/moby.h"
 
-typedef struct { u8 pad[0x30]; u8 x30[0x20]; s32 x50; u8 pad54[0x6C - 0x54]; f32 x6C; u8 pad70[8]; f32 x78; } VidcomicEnemyVars;
-typedef struct { u8 pad[0x68]; VidcomicEnemyVars *x68; u8 pad6C[0xF0 - 0x6C]; f32 xF0; } VidcomicEnemyMoby;
 
 /* localdecomp:start func_L30_003A2DE8 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 pad20[0xC0 - 0x20];
-    vu0_v4 matrix;
-} VidcomicEnemyGlowMoby;
 
 __asm__(".extern D_L30_001DEA00, 8");
 extern vu0_v4 vidcomic_enemy_glow_offset __attribute__((section(".sdata")));
@@ -46,15 +39,15 @@ extern u8 *particle_spawn_fading_sprite(void *, s32, s32, s32, f32, f32);
 
 /* Draws the glow at an offset point of the moby: two particles whose size, opacity and color
    grow as the offset points towards negative y (probably towards the camera). */
-void vidcomic_enemy_glow_spawn(VidcomicEnemyGlowMoby *moby) {
+void vidcomic_enemy_glow_spawn(struct Moby *moby) {
     vu0_v4 offset;
     vu0_v4 position;
     f32 facing;
     s32 alpha;
     u8 *particle;
 
-    vec_rotate_by_matrix(&offset, &vidcomic_enemy_glow_offset, &moby->matrix);
-    vec_add_ba(&position, &offset, &moby->pos);
+    vec_rotate_by_matrix(&offset, &vidcomic_enemy_glow_offset, &moby->matrix[0]);
+    vec_add_ba(&position, &offset, &moby->position);
     facing = -offset.y / vec_length(&offset);
     if (facing >= -0.1f) {
         if (facing < 0.6f) {

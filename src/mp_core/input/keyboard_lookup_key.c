@@ -6,7 +6,7 @@ extern void keyboard_sort_map(void *, s32, s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start keyboard_lookup_key */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 56 diffs:
  * the non-alt arm: retail loads 1 and clears it with movz when shift is 0, then reloads
  * the entry for the caps bit; this C turns `shift ? 1 : 0` into sltu and reuses the halfword. The
@@ -21,8 +21,10 @@ typedef struct {
     u16 characters[4];
 } LookupEntry;
 
-/* keyboard_lookup_key: Search the sorted table of entryCount keys. Apply mods to select a
- * character for key. Return the raw key with flag bits if translation fails. */
+/*
+ * Search the sorted table of entryCount keys. Apply mods to select a character for key. Return the
+ * raw key with flag bits if translation fails.
+ */
 u32 keyboard_lookup_key(u8 key, KeyModifiers mods, void *table, s32 entryCount) {
     LookupEntry *entries = table;
     s32 lo = 0;
@@ -200,8 +202,7 @@ typedef struct {
     u16 characters[4];
 } SortEntry;
 
-/* swap_00191BE0: Exchange the two keyboard mapping entries left and right using scratch for
- * temporary storage. */
+/* Exchange the two keyboard mapping entries left and right using scratch for temporary storage. */
 static __inline__ void swap_00191BE0(SortEntry *left, SortEntry *right,
                                     SortEntry *scratch) {
     *scratch = *left;
@@ -209,8 +210,10 @@ static __inline__ void swap_00191BE0(SortEntry *left, SortEntry *right,
     *right = *scratch;
 }
 
-/* keyboard_sort_map: Sort table by key code between inclusive indices lo and hi for binary
- * search. Use the middle entry as the partition pivot. */
+/*
+ * Sort table by key code between inclusive indices lo and hi for binary search. Use the middle
+ * entry as the partition pivot.
+ */
 void keyboard_sort_map(void *table, s32 lo, s32 hi) {
     SortEntry *entries = table;
     SortEntry first;
@@ -254,8 +257,10 @@ typedef struct {
 
 extern u32 keyboard_lookup_key(u8 key, KeyModifiers mods, void *tbl, s32 n);
 
-/* keyboard_translate_key: Apply event modifiers and LEDs to the entryCount mappings in table.
- * Return the character or flagged raw code and mark repeat events. */
+/*
+ * Apply event modifiers and LEDs to the entryCount mappings in table. Return the character or
+ * flagged raw code and mark repeat events.
+ */
 u32 keyboard_translate_key(TranslationEvent *event, void *table, s32 entryCount) {
     KeyModifiers mods;
     u8 key;

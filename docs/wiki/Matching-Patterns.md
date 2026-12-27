@@ -513,7 +513,7 @@ A function sees the declarations at the top of its file (from earlier files), ev
 Many functions are near-copies. Once one is matched, the rest usually go fast:
 
 - **`isA` checks through a vtable at `+8`:** `if ((*(VT_E **)(p + 8))->isA(p, D_001D97D0_g)) { func_X(p, a, b); return 1; } return 0;`
-- **8-slot hash tables (`HT_8`/`HE_8`):** `h = ((key & 7) + ((key % 7) * i + i)) & 7;` over 8 probes, with a sentinel value.
+- **8-slot hash tables (`GuiHandlerTable`/`GuiHandler`):** `h = ((key & 7) + ((key % 7) * i + i)) & 7;` over 8 probes, with a sentinel value.
 - **Getters/setters on the big state struct at `0x142430`**, each with its own aliased declaration.
 
 If you find a family, say so in your PR. It helps the next person.

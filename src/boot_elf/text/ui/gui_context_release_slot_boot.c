@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/ui/gui_context_release_slot_boot.h"
+#include "structs/ui_types.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void gui_page_add_element();
 extern void gui_page_add_element(void **, s32, s32);
 /* --- end of declarations from other files --- */
@@ -17,14 +12,12 @@ extern void gui_page_add_element(void **, s32, s32);
 extern s32 gui_page_find_element();
 extern s32 gui_object_release();
 extern void gui_page_reset();
-typedef struct { u8 pad[0x10]; s32 a[16]; } S_3E06A0;
 extern s32 gui_page_index(void **p);
-extern void gui_context_clear_word_table(S_3E06A0 **p);
+extern void gui_context_clear_word_table(ClampF32BootView **p);
 extern void gui_page_clear_screens(s32 *arg0);
 extern s32 gui_page_current_place(void **p);
 
 /* localdecomp:start func_003E6178 */
-extern s32 gui_object_release();
 extern s32 gui_page_index();
 extern s32 gui_page_element_sweep(s32);
 extern s32 gui_sweep_all();
@@ -57,12 +50,17 @@ void gui_page_clear_roots(s32 **context_ref) {
 /* localdecomp:end func_003E6208 */
 
 /* localdecomp:start func_003E6238 */
-typedef struct { u8 b[16]; } GuiContextHeader;
 extern GuiContextHeader gui_context_default_header;
 extern void gui_element_table_clear();
 extern void gui_page_clear_screens();
 extern void gui_page_clear_roots();
 extern void gui_context_clear_word_table();
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x1BC];
+    /* 0x1BC */ s32 unk_1BC;
+} GuiContextReleaseSlotBootContextRef;
+
 /* Resets a GUI context: empties both element tables, its screens, slots and word table, copies
    the default 16-byte header and marks no screen as running. */
 void gui_page_reset(u8 **context_ref) {
@@ -74,35 +72,49 @@ void gui_page_reset(u8 **context_ref) {
     gui_context_clear_word_table(context_ref);
     header = gui_context_default_header;
     *(GuiContextHeader *)*context_ref = header;
-    *(s32 *)(*context_ref + 0x1BC) = -1;
+    ((GuiContextReleaseSlotBootContextRef *)(*context_ref))->unk_1BC = -1;
 }
 /* localdecomp:end func_003E6238 */
 
 /* localdecomp:start func_003E62E0 */
-/* `gui_page_update`: MATCH (agent, 2026-10-17). Flags: the file's own (no override).
- * Second loop: the entry is read twice through two differently built addresses, the test through
- * y = x + 0x50; *(y + o) and the argument through *(x + o + 0x50). cse1 keeps them apart; combine turns both into
- * (plus sll o), and the post-reload cse makes the later one retail's `move $v1, $a2` copy (the argument's add was
- * hoisted above the test by sched1). Same mechanism as `gui_page_draw`'s match.
- * USES INLINE ASM: a register fence `__asm__("" : "+r"(x));` on x = j << 2 (the empty-asm barrier form listed under
- * "Forms still under review" in Matching-Patterns). Without it loop.c strength-reduces y (20-23 diffs); every
- * fence-free form tried (barrier/do-while tails, j * 4, 0x50 + x) stays at 20+ or gives `gui_page_draw`'s
- * single-add shape instead. Flag it for review when inserting. */
-typedef struct { u8 pad0[0x50]; s32 *E[35]; s32 A[16]; s32 B[16]; u8 pad1[0x50]; u8 C[16]; s32 x1BC; } GuiContext;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ s32 unk_50;
+} GuiContextReleaseSlotBootContext;
+/*
+ * Second loop: the entry is read twice through two differently built addresses, the test through y
+ * = x + 0x50; *(y + o) and the argument through *(x + o + 0x50). cse1 keeps them apart; combine
+ * turns both into (plus sll o), and the post-reload cse makes the later one retail's `move $v1,
+ * $a2` copy (the argument's add was hoisted above the test by sched1). USES INLINE ASM: a register
+ * fence `__asm__("" : "+r"(x));` on x = j << 2 (the empty-asm barrier form listed under "Forms
+ * still under review" in Matching-Patterns).
+ */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x50];
+    /* 0x050 */ s32 *E[35];
+    /* 0x0DC */ s32 A[16];
+    /* 0x11C */ s32 B[16];
+    /* 0x15C */ u8 pad1[0x50];
+    /* 0x1AC */ u8 C[16];
+    /* 0x1BC */ s32 unk_1BC;
+} GuiContext;
 extern s32 gui_screen_state();
 extern void gui_screen_run_stop();
 extern void gui_screen_run_start();
 extern void gui_screen_set_state();
 extern void gui_screen_run_update();
 extern s32 gui_element_update_if_visible();
-/* Per-frame update of a GUI context: for each of the 16 screen places, ends a screen that has
-   turned itself off, starts the queued one (unless the place is flagged to drop it) and updates
-   the running one; then updates the elements in the 35 root slots. */
+/*
+ * Per-frame update of a GUI context: for each of the 16 screen places, ends a screen that has
+ * turned itself off, starts the queued one (unless the place is flagged to drop it) and updates
+ * the running one; then updates the elements in the 35 root slots. Flags: the file's own (no
+ * override). Same mechanism as `gui_page_draw`'s match.
+ */
 void gui_page_update(GuiContext **context_ref) {
     s32 i;
     s32 slot;
     for (i = 0; i < 16; i++) {
-        (*context_ref)->x1BC = i;
+        (*context_ref)->unk_1BC = i;
         if ((*context_ref)->A[i] != 0 && gui_screen_state((*context_ref)->A[i]) == 0) {
             gui_screen_run_stop((*context_ref)->A[i]);
             (*context_ref)->A[i] = 0;
@@ -130,7 +142,7 @@ M:
             }
         }
     }
-    (*context_ref)->x1BC = -1;
+    (*context_ref)->unk_1BC = -1;
     for (slot = 0; slot < 35; slot++) {
         GuiContext *context = *context_ref;
         s32 slot_offset, entry_offset;
@@ -138,47 +150,64 @@ M:
         __asm__("" : "+r"(slot_offset));
         entry_offset = slot_offset + 0x50;
         if (*(s32 **)(entry_offset + (s32)context) != 0) {
-            gui_element_update_if_visible(*(s32 **)(slot_offset + (s32)context + 0x50), context);
+            gui_element_update_if_visible((s32 *)((GuiContextReleaseSlotBootContext *)(slot_offset + (s32)context))->unk_50, context);
         }
     }
 }
 /* localdecomp:end func_003E62E0 */
 
 /* localdecomp:start func_003E6480 */
-/* `gui_page_draw`: MATCH (agent, 2026-10-17). Flags: the file's own (no override).
- * Loop 2: the entry is loaded twice in the source (test through x + bb + 0x50, call argument through a separate
- * y = x + 0x50; *(y + bb)), so cse1 keeps two loads; combine then makes both addresses (plus sll bb) and the
- * post-reload cse deletes the second add and turns the second load into retail's `move $a0, $v1` in the jal slot.
- * x = j << 2 as its own statement gives the sll retail's $a0. The empty volatile asm (already in the earlier draft)
- * is still needed: without it loop.c strength-reduces y (20 diffs). It is the documented empty-asm barrier form
- * ("Forms still under review" in Matching-Patterns), so flag it for review when inserting. */
-typedef struct { u8 p0[0x50]; s32 a[0x23]; s32 b[16]; u8 p1[0x1BC - 0xDC - 0x40]; s32 f1BC; u8 p2[0x41D8 - 0x1C0]; s32 f41D8; } O_3E0B78;
-extern s32 gui_screen_state();
+/*
+ * Loop 2: the entry is loaded twice in the source (test through x + bb + 0x50, call argument
+ * through a separate y = x + 0x50; *(y + bb)), so cse1 keeps two loads; combine then makes both
+ * addresses (plus sll bb) and the post-reload cse deletes the second add and turns the second load
+ * into retail's `move $a0, $v1` in the jal slot. x = j << 2 as its own statement gives the sll
+ * retail's $a0. It is the documented empty-asm barrier form ("Forms still under review" in
+ * Matching-Patterns), so flag it for review when inserting.
+ */
+typedef struct {
+    /* 0x0000 */ u8 unk_00[0x50];
+    /* 0x0050 */ s32 a[0x23];
+    /* 0x00DC */ s32 b[16];
+    /* 0x011C */ u8 p1[0x1BC - 0xDC - 0x40];
+    /* 0x01BC */ s32 state_type_frames;
+    /* 0x01C0 */ u8 p2[0x41D8 - 0x1C0];
+    /* 0x41D8 */ s32 unk_41D8;
+} O_3E0B78;
 extern void gui_screen_run_pre_draw();
 extern void gui_screen_run_post_draw();
 extern void gui_element_draw_if_visible();
-/* Draws a GUI context: calls each running screen's first draw callback, draws the elements in
-   the root slots (skipped while the hold-off count at +0x41D8 is positive, which counts down
-   instead) and then calls each screen's second draw callback. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xDC];
+    /* 0xDC */ s32 screen;
+} GuiContextReleaseSlotBootOffset;
+
+
+/*
+ * Draws a GUI context: calls each running screen's first draw callback, draws the elements in the
+ * root slots (skipped while the hold-off count is positive, which counts down instead) and then
+ * calls each screen's second draw callback. Flags: the file's own (no override).
+ */
 void gui_page_draw(O_3E0B78 **context_ref) {
     s32 i, slot, k;
     s32 hold_frames, slot_offset, offset, context;
     for (i = 0; i < 16; i++) {
         offset = i << 2;
-        (*context_ref)->f1BC = i;
-        if (*(s32 *)((u8 *)*context_ref + offset + 0xDC) != 0) {
-            if (gui_screen_state(*(s32 *)((u8 *)*context_ref + offset + 0xDC)) == 1) {
-                gui_screen_run_pre_draw(*(s32 *)((u8 *)*context_ref + offset + 0xDC));
+        (*context_ref)->state_type_frames = i;
+        if (((GuiContextReleaseSlotBootOffset *)((u8 *)*context_ref + offset))->screen != 0) {
+            if (gui_screen_state(((GuiContextReleaseSlotBootOffset *)((u8 *)*context_ref + offset))->screen) == 1) {
+                gui_screen_run_pre_draw(((GuiContextReleaseSlotBootOffset *)((u8 *)*context_ref + offset))->screen);
             }
         }
     }
-    hold_frames = (*context_ref)->f41D8;
+    hold_frames = (*context_ref)->unk_41D8;
     if (hold_frames <= 0) {
-        (*context_ref)->f1BC = -1;
+        (*context_ref)->state_type_frames = -1;
         for (slot = 0; slot < 0x23; slot++) {
             context = (s32)*context_ref;
             slot_offset = slot << 2;
-            if (*(s32 *)(slot_offset + context + 0x50) != 0) {
+            if (((GuiContextReleaseSlotBootContext *)(slot_offset + context))->unk_50 != 0) {
                 s32 y = slot_offset + 0x50;
                 gui_element_draw_if_visible(*(s32 *)(y + context), context);
                 __asm__ __volatile__("");
@@ -186,24 +215,27 @@ void gui_page_draw(O_3E0B78 **context_ref) {
             }
         }
     } else {
-        (*context_ref)->f41D8 = hold_frames - 1;
+        (*context_ref)->unk_41D8 = hold_frames - 1;
     }
     for (k = 0; k < 16; k++) {
         offset = k << 2;
-        (*context_ref)->f1BC = k;
-        if (*(s32 *)((u8 *)*context_ref + offset + 0xDC) != 0) {
-            if (gui_screen_state(*(s32 *)((u8 *)*context_ref + offset + 0xDC)) == 1) {
-                gui_screen_run_post_draw(*(s32 *)((u8 *)*context_ref + offset + 0xDC));
+        (*context_ref)->state_type_frames = k;
+        if (((GuiContextReleaseSlotBootOffset *)((u8 *)*context_ref + offset))->screen != 0) {
+            if (gui_screen_state(((GuiContextReleaseSlotBootOffset *)((u8 *)*context_ref + offset))->screen) == 1) {
+                gui_screen_run_post_draw(((GuiContextReleaseSlotBootOffset *)((u8 *)*context_ref + offset))->screen);
             }
         }
     }
-    (*context_ref)->f1BC = -1;
+    (*context_ref)->state_type_frames = -1;
 }
 /* localdecomp:end func_003E6480 */
 
 /* localdecomp:start func_003E65C8 */
-typedef struct { u8 pad[0xDC]; s32 A[16]; s32 B[16]; } O_003E0CC0;
-extern s32 gui_screen_state();
+typedef struct {
+    /* 0x000 */ u8 pad[0xDC];
+    /* 0x0DC */ s32 A[16];
+    /* 0x11C */ s32 B[16];
+} O_003E0CC0;
 /* Queues the screen in the first place with nothing running or queued, provided its state is
    still 0. Returns the place's index, or -1. */
 s32 gui_page_queue_screen(O_003E0CC0 **context_ref, s32 screen) {
@@ -223,15 +255,21 @@ s32 gui_page_queue_screen(O_003E0CC0 **context_ref, s32 screen) {
 /* localdecomp:end func_003E65C8 */
 
 /* localdecomp:start func_003E6680 */
-typedef struct { u8 pad[0x11C]; s32 slots[36]; u8 used[1]; } T_3E0D78;
-typedef struct { T_3E0D78 *t; } S_3E0D78;
+typedef struct {
+    /* 0x000 */ u8 pad[0x11C];
+    /* 0x11C */ s32 slots[36];
+    /* 0x1AC */ u8 used[1];
+} T_3E0D78;
+typedef struct {
+    /* 0x00 */ T_3E0D78 *context;
+} S_3E0D78;
 /* Queues the screen as the successor in the place now being run, if nothing is queued there and
    the place is not flagged as closing. Returns 1 if it did. */
 s32 gui_page_set_next_screen(S_3E0D78 *context_ref, s32 screen) {
     s32 place = gui_page_current_place(context_ref);
     T_3E0D78 *context;
     if (place < 0) return 0;
-    context = context_ref->t;
+    context = context_ref->context;
     if (context->slots[place] != 0) return 0;
     if (context->used[place] != 0) return 0;
     context->slots[place] = screen;

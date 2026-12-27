@@ -2,8 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L30_0034C0E8 */
 #include "vu0.h"
@@ -35,8 +36,8 @@ extern void particle_spawn_sparkle(void *, s32, u32, s32, s32, void *, f32, f32,
 
 /* Emits the shot's trail: sprite particles at the rate accumulated in pvars+0x2C, and on random
    frames a pair of counter-rotating sparkles. */
-void vidcomic_shot_emit_particles(char *moby) {
-    char *pvars = *(char **)(moby + 0x68);
+void vidcomic_shot_emit_particles(struct Moby *moby) {
+    struct VidcomicShot3Vars *pvars = moby->pvar;
     vu0_v4 pos;
     vu0_v4 vel;
     f32 f;
@@ -44,20 +45,20 @@ void vidcomic_shot_emit_particles(char *moby) {
     s32 color;
     s32 spin;
 
-    *(f32 *)(pvars + 0x2C) += vidcomic_shot_particle_rate;
-    if (*(f32 *)(pvars + 0x2C) > 1.0f) {
+    pvars->unk_2C += vidcomic_shot_particle_rate;
+    if (pvars->unk_2C > 1.0f) {
         do {
             f32 jitter = vidcomic_shot_particle_jitter;
-            *(f32 *)(pvars + 0x2C) -= 1.0f;
+            pvars->unk_2C -= 1.0f;
             qzero(&pos);
             pos.x = rand_range(-jitter, jitter);
             pos.z = rand_range(-vidcomic_shot_particle_jitter, vidcomic_shot_particle_jitter);
-            vec_add_ba(&pos, &pos, moby + 0x10);
+            vec_add_ba(&pos, &pos, &moby->position);
             qzero(&vel);
-            color = colour_lerp(rand_range(0.0f, 1.0f), *(s32 *)(pvars + 0x20), *(s32 *)(pvars + 0x24));
+            color = colour_lerp(rand_range(0.0f, 1.0f), pvars->unk_20, pvars->unk_24);
             f = rand_range(vidcomic_shot_particle_size_min, vidcomic_shot_particle_size_max);
             particle_spawn_sprite(&pos, &vel, vidcomic_shot_particle_life, color, rand_int(-4, 4), 0x80, 0, f, 0.0f, D_L30_001DD480, vidcomic_shot_particle_texture);
-        } while (*(f32 *)(pvars + 0x2C) > 1.0f);
+        } while (pvars->unk_2C > 1.0f);
     }
     if (rand_below(2) == 0) {
         size = rand_range(vidcomic_shot_sparkle_size_min, vidcomic_shot_sparkle_size_max);
@@ -65,8 +66,8 @@ void vidcomic_shot_emit_particles(char *moby) {
         if (spin == 0) {
             spin--;
         }
-        particle_spawn_sparkle(moby + 0x10, 4, 0x7F7F2020, 0, spin, pvars, size * 0.1f, size, 0.0f, 0);
-        particle_spawn_sparkle(moby + 0x10, 4, 0x7F7F7F7F, 1, -spin, pvars, size * 0.07f, size * 0.7f, 0.0f, 0);
+        particle_spawn_sparkle(&moby->position, 4, 0x7F7F2020, 0, spin, pvars, size * 0.1f, size, 0.0f, 0);
+        particle_spawn_sparkle(&moby->position, 4, 0x7F7F7F7F, 1, -spin, pvars, size * 0.07f, size * 0.7f, 0.0f, 0);
     }
 }
 /* localdecomp:end func_L30_0034C0E8 */

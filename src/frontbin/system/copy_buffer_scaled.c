@@ -1,18 +1,11 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/system/copy_buffer_scaled.h"
 #include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 
 /* localdecomp:start func_003D72B0 */
@@ -42,13 +35,13 @@ void copy_buffer_scaled(u8 **packet, s32 src_addr, s32 w, s32 h, s32 dst_addr, s
     } else {
         log_h = 0x1E - plzcw_asm(h);
     }
-    emit_buffer_copy((long **)packet, src_addr, w, h, w >> 6, log_w, log_h, dst_addr, dst_width, dst_height, dst_width >> 6, dst_left, dst_top,
+    emit_buffer_copy(packet, src_addr, w, h, w >> 6, log_w, log_h, dst_addr, dst_width, dst_height, dst_width >> 6, dst_left, dst_top,
                   dst_right, dst_bottom, 0, 0, src_right, src_bottom);
 }
 /* localdecomp:end func_003D72B0 */
 
 /* localdecomp:start func_003D73D8 */
-/* from boot_elf's func_003D7790 */
+/* from boot_elf's `blur_buffer` */
 extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Blurs a w by h buffer: draws it into the buffer at temp_addr, then draws that back with the
@@ -126,7 +119,6 @@ void blur_buffer_256(s32 packet_ptr, s32 buffer_addr, s32 temp_addr) {
 /* localdecomp:end func_003D7850 */
 
 /* localdecomp:start func_003D7878 */
-extern void blur_buffer(s32, s32, s32, s32, s32);
  
 /* Blurs a 128 by 128 buffer (`blur_buffer`). */
 void blur_buffer_128(s32 packet_ptr, s32 buffer_addr, s32 temp_addr) {
@@ -135,7 +127,6 @@ void blur_buffer_128(s32 packet_ptr, s32 buffer_addr, s32 temp_addr) {
 /* localdecomp:end func_003D7878 */
 
 /* localdecomp:start func_003D78A0 */
-extern void blur_buffer(s32, s32, s32, s32, s32);
  
 /* Blurs a 64 by 64 buffer (`blur_buffer`). */
 void blur_buffer_64(s32 packet_ptr, s32 buffer_addr, s32 temp_addr) {

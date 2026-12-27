@@ -1,22 +1,27 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_00631AD8 (src/levels/shared/L39_006319D8.c): 0.139626 -> 0.116355 */
+/*
+ * NTSC-U version of `hero_surface_bob_mp`. Constants changed from PAL to NTSC-U: 0.139626 ->
+ * 0.116355.
+ */
 extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_0062F290 */
-typedef union SurfaceBobScrambleBuf {
-    u8 b[8];
-    u32 w[2];
-} SurfaceBobScrambleBuf;
 
-extern u8 hero_value_decode_table_us[];
 extern void moby_bob(void *, void *, void *, f32, f32, f32);
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x2524];
+    /* 0x2524 */ void *unk_2524;
+} HeroSurfaceBobMpData;
+
 
 /* Only when the hero state is 0x7E, or 0x90 with a second state 0x7E, drives the joint layer with
  * `moby_bob` using fixed values (0.3 and about 6.7 degrees). */
-void hero_surface_bob_mp(u8 *s) {
+void hero_surface_bob_mp_us(u8 *s) {
     SurfaceBobScrambleBuf buf;
     u32 dec;
     s32 eq;
@@ -113,6 +118,6 @@ void hero_surface_bob_mp(u8 *s) {
             return;
         }
     }
-    moby_bob(*(void **)(s + 0x2524), s + 0x13F8, s + 0x13FC, 0.3f, 0.116355292f, -1.0f);
+    moby_bob(((HeroSurfaceBobMpData *)s)->unk_2524, s + 0x13F8, s + 0x13FC, 0.3f, 0.116355292f, -1.0f);
 }
 /* localdecomp:end func_L39_0062F290 */

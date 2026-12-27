@@ -31,27 +31,27 @@ LINKER_REMNANT("asm/levels", func_L01_00437B60);
 
 /* localdecomp:start func_L01_00437B68 */
 typedef struct {
-    s32 w0;
-    u8 b4;
-    u8 b5;
-    u8 b6;
+    s32 unk_00;
+    u8 unk_04;
+    u8 unk_05;
+    u8 unk_06;
     u8 pad7;
-    s32 w8;
-    s32 wC;
-    u8 b10;
+    s32 text;
+    s32 unk_0C;
+    u8 unk_10;
     u8 pad11[3];
 } MissionListEntry;
 
 typedef struct {
-    s16 h0;
+    s16 unk_00;
     u8 pad2[6];
-    s16 h8;
+    s16 unk_08;
     u8 padA[0x18 - 0xA];
     u16 flags;
-    s16 h1A;
-    s16 a1C[8];
-    s16 h2C;
-    s16 h2E;
+    s16 unk_1A;
+    s16 unk_1C[8];
+    s16 unk_2C;
+    s16 unk_2E;
 } ObjectiveRecord;
 
 typedef struct {
@@ -87,10 +87,10 @@ s32 mission_screen_list_build(MissionListEntry *entries, s32 *out_count, s32 max
             if (record->flags & 2) {
                 continue;
             }
-            if (record->h2C == 0) {
+            if (record->unk_2C == 0) {
                 continue;
             }
-            if ((record->flags & 1) && record->h2C == 2) {
+            if ((record->flags & 1) && record->unk_2C == 2) {
                 continue;
             }
             excluded = 1;
@@ -102,20 +102,20 @@ s32 mission_screen_list_build(MissionListEntry *entries, s32 *out_count, s32 max
             if (excluded) {
                 continue;
             }
-            entries[*out_count].b10 = level_plus_one - 1;
-            entries[*out_count].w0 = record->h8;
-            entries[*out_count].b4 = record->h2C == 2;
-            entries[*out_count].b6 = *(u8 *)record;
+            entries[*out_count].unk_10 = level_plus_one - 1;
+            entries[*out_count].unk_00 = record->unk_08;
+            entries[*out_count].unk_04 = record->unk_2C == 2;
+            entries[*out_count].unk_06 = *(u8 *)record;
             p = &entries[*out_count];
-            if (p->b4) {
+            if (p->unk_04) {
                 text = 0x8D4;
             } else {
-                text = record->a1C[record->h2E];
+                text = record->unk_1C[record->unk_2E];
             }
-            p->w8 = text;
-            h = record->h0;
-            entries[*out_count].b5 = (u32)h >> 8;
-            entries[*out_count].wC = record->h1A;
+            p->text = text;
+            h = record->unk_00;
+            entries[*out_count].unk_05 = (u32)h >> 8;
+            entries[*out_count].unk_0C = record->unk_1A;
             (*out_count)++;
         }
     }

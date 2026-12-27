@@ -5,8 +5,10 @@
 
 /* localdecomp:start dme_stream_at */
 extern ObjectSlot *dme_get_stream_slot(u32 index);
-/* dme_stream_at: Return the stream slot for this ID or null if its table cannot be allocated or
- * the ID is out of range. */
+/*
+ * Return the stream slot for this ID or null if its table cannot be allocated or the ID is out of
+ * range.
+ */
 ObjectSlot *dme_stream_at(u32 streamId) {
     return dme_get_stream_slot(streamId);
 }

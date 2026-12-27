@@ -1,65 +1,71 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_04.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L04_003553F0 (src/levels/shared/L04_003553F0.c) */
 /* localdecomp:start func_L04_003544D0 */
 extern s32 energy_bolt_head_color_us, energy_bolt_tail_color_us;
 __asm__(".extern D_L04_001DD348, 4");
 __asm__(".extern D_L04_001DD34C, 4");
 extern u8 zero_vector_marcadia_us[] __attribute__((section(".sdata")));
-extern u8 *func_003BCFB0(s32, s32);
-extern f32 func_00388770(void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_003887A0(void *);
-extern void func_00388BD0(void *, void *);
-extern f32 func_0037E250(f32, f32);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern f32 vec_length_us(void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 vec_length_xy_us(void *);
+extern void mat3_from_euler_vu0_us(void *, void *);
+extern f32 rand_range_us(f32, f32);
 extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-extern void func_0039FE80(s32, s32, void *);
+extern void moby_play_sound_us(s32, s32, void *);
 
-u8 *energy_l04_bolt_spawn(u8 *source, vu0_v4 *velocity, vu0_v4 *position, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 size) {
-    u8 *m = func_003BCFB0(0xEA7, 0x80);
-    u8 *d;
+
+/* Fires an energy bolt (class 0xEA7) from a position with a velocity, turned to face along it;
+   returns the moby, or 0. Spawns two sparkles and plays the class's sound 0 at the launch. */
+struct Moby *energy_l04_bolt_spawn_us(EnergyL04BoltSpawnSource *source, vu0_v4 *velocity, vu0_v4 *position, s32 damage_flags, s32 skip_source, s32 arg5, s32 arg6, f32 size) {
+    struct Moby *m = moby_spawn_us(0xEA7, 0x80);
+    struct EnergyBoltVars *d;
     f32 radius, speed;
     s32 w0, w1;
     if (m) {
-        m[0x30] = 0xFF;
-        *(u16 *)(m + 0x32) = 0xFF;
-        m[0x31] = 1;
-        m[0x20] = 0;
-        d = *(u8 **)(m + 0x68);
-        *(unsigned long *)(m + 0x38) = *(unsigned long *)(source + 0x38);
-        *(vu0_v4 *)(m + 0x10) = *position;
-        *(vu0_v4 *)d = *velocity;
-        *(f32 *)(d + 0x14) = size;
-        *(u8 **)(d + 0x10) = source;
-        *(f32 *)(d + 0x20) = 0.15f;
-        *(u16 *)(m + 0x34) |= 0x208;
-        *(s32 *)(d + 0x2C) = arg3;
-        *(s32 *)(d + 0x30) = arg4;
-        d[0x34] = arg5;
-        speed = func_00388770(velocity) * 0.8f;
-        *(f32 *)(d + 0x3C) = speed;
-        *(f32 *)(d + 0x38) = -speed;
-        *(f32 *)(m + 0xF8) = func_00389380(func_00388A28(velocity->x, velocity->y), 1.5707963705062866f);
-        *(f32 *)(m + 0xF0) = -func_00388A28(func_003887A0(velocity), velocity->z);
-        func_00388BD0(m + 0xC0, m + 0xF0);
-        *(u16 *)(m + 0x34) |= 0x100;
-        m[0x23] = 0x80;
-        *(f32 *)(m + 0x2C) = 0.0725f;
-        *(s32 *)(d + 0x24) = 0;
-        radius = func_0037E250(1.5f, 3.0f);
+        m->update_dist = 0xFF;
+        m->draw_dist = 0xFF;
+        m->in_view = 1;
+        m->state = 0;
+        d = m->pvar;
+        m->light = source->light;
+        m->position = *position;
+        d->push = *velocity;
+        d->damage = size;
+        *(u8 * *)&d->source = source;
+        d->unk_20 = 0.15f;
+        m->mode_flags |= 0x208;
+        d->damage_flags = damage_flags;
+        d->skip_source = skip_source;
+        d->unk_34 = arg5;
+        speed = vec_length_us(velocity) * 0.8f;
+        d->phase_step = speed;
+        d->unk_38 = -speed;
+        m->rotation.z = angle_add_us(fast_atan2_us(velocity->x, velocity->y), 1.5707963705062866f);
+        m->rotation.x = -fast_atan2_us(vec_length_xy_us(velocity), velocity->z);
+        mat3_from_euler_vu0_us(m->matrix, &m->rotation);
+        m->mode_flags |= 0x100;
+        m->opacity = 0x80;
+        m->scale = 0.0725f;
+        d->counter = 0;
+        radius = rand_range_us(1.5f, 3.0f);
         w0 = energy_bolt_head_color_us;
         w1 = energy_bolt_tail_color_us;
-        *(s32 *)(d + 0x4C) = arg6;
-        *(s32 *)(d + 0x40) = w0;
-        *(s32 *)(d + 0x48) = 0x80803010;
-        *(s32 *)(d + 0x44) = w1;
-        particle_spawn_sparkle(m + 0x10, 15, radius * 0.3f, radius, 0x80803010, 0, 10, zero_vector_marcadia_us, 0.0f, 0);
-        particle_spawn_sparkle(m + 0x10, 15, radius * 0.04f, radius * 0.4f, -1, 1, -10, zero_vector_marcadia_us, 0.0f, 0);
-        func_0039FE80(0, 0, m);
+        d->extra = arg6;
+        d->unk_40 = w0;
+        d->spin = 0x80803010;
+        d->unk_44 = w1;
+        particle_spawn_sparkle(&m->position, 15, radius * 0.3f, radius, 0x80803010, 0, 10, zero_vector_marcadia_us, 0.0f, 0);
+        particle_spawn_sparkle(&m->position, 15, radius * 0.04f, radius * 0.4f, -1, 1, -10, zero_vector_marcadia_us, 0.0f, 0);
+        moby_play_sound_us(0, 0, m);
     }
     return m;
 }

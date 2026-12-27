@@ -6,14 +6,22 @@
 #define game_mode_current D_L04_001D6694
 #define zero_vector D_L04_001D66B0
 #define level_custom_gravity D_L04_001D673C
+#define gravity_cylinder_mode D_L04_001D6740
 #define skill_point_15_kill_count D_L04_001D67B4
 #define skill_point_21_kill_count D_L04_001D67C0
 #define billboard_quad_corners D_L04_001D7AD0
 #define challenge_health_scale_alt D_L04_001DA8B0
 #define challenge_damage_scale_alt D_L04_001DA8B8
+#define hero_jump_height_override D_L04_001DBB70
+#define hero_jump_height_max_override D_L04_001DBB74
+#define hero_jump_gravity_override D_L04_001DBB78
+#define hero_state86_jump_height D_L04_001DBBA8
+#define hero_state86_jump_gravity D_L04_001DBBAC
 #define hero_disguise_anim_rate_scale D_L04_001DBBD0
 #define hero_walk_tunables D_L04_001DBC84
 #define hero_walk_speed_tunables D_L04_001DBC8C
+#define hero_walk_start_keyframes D_L04_001DBCB0
+#define hero_jump_sequence_by_frame D_L04_001DBCB8
 #define laser_refractor_style_table D_L04_001DD518
 #define laser_ignore_count D_L04_001DD560
 #define auto_aim_cone_degrees D_L04_001DDD20
@@ -24,6 +32,8 @@
 #define shape_group_table D_L04_001DFA4C
 #define moby_array_end D_L04_001DFDA0
 #define cuboid_table D_L04_001DFE80
+#define water_tiles D_L04_001E0E10
+#define water_tile_count D_L04_001E0E18
 #define laser_ignore_list D_L04_001E1848
 #define view_position D_L04_001E2680
 #define camera_position D_L04_001E27C0
@@ -43,6 +53,7 @@
 #define challenge_damage_scales D_L04_002F1F70
 #define hero_fidget_table D_L04_002F4BB0
 #define hero_joint_springs D_L04_002F4DC0
+#define hero_anim_blend_curves D_L04_002F6CE0
 #define swim_stroke_speed_table D_L04_002F6E70
 
 #endif

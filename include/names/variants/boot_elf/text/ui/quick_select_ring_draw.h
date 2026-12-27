@@ -2,34 +2,14 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_QUICK_SELECT_RING_DRAW_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_QUICK_SELECT_RING_DRAW_H
 
-#undef display_is_50hz
-#define display_is_50hz D_00143950_b
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef frame_counter_total
-#define frame_counter_total D_001D9BC8_00393F50
-#undef ring_slot_count_00393F50
-#define ring_slot_count_00393F50 D_001D9EE8_00393F50
-#undef ring_slot_count_00394A00
-#define ring_slot_count_00394A00 D_001D9EE8_00394A00
+#undef ring_slot_count
+#define ring_slot_count D_001D9EE8_00394A00
 #undef ring_slot_tables_00393F50
 #define ring_slot_tables_00393F50 D_001D9EF0_00393F50
 #undef ring_slot_tables_00394A00
 #define ring_slot_tables_00394A00 D_001D9EF0_00394A00
-#undef weapon_table_00393F50
-#define weapon_table_00393F50 D_001DAA40_00393F50
-#undef weapon_table_00394A00
-#define weapon_table_00394A00 D_001DAA40_00394A00
-#undef item_weapon_rows_short
-#define item_weapon_rows_short D_1425C0
-#undef item_ammo_short
-#define item_ammo_short D_1427F0
-#undef hero
-#define hero D_1A4BE0
-#undef quick_select_input_delay
-#define quick_select_input_delay D_1A745E
-#undef usage_records
-#define usage_records D_1A7C10
+#undef weapon_table
+#define weapon_table D_001DAA40_00394A00
 #undef font_draw_centered
 #define font_draw_centered func_00391198_00394A00
 #undef font_draw_centered_fitted

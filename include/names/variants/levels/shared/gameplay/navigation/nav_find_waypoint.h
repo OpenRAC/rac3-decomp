@@ -10,5 +10,7 @@
 #define coll_hit_moby_00458D50 D_L01_001EAA18_00458D50
 #undef coll_hit_normal
 #define coll_hit_normal D_L01_001EAA40_00458D50
+#undef vec_distance_xy_l01
+#define vec_distance_xy_l01 func_L01_0040E518
 
 #endif

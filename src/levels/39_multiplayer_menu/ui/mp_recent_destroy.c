@@ -2,28 +2,25 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/globals_camera.h"
 
 /* localdecomp:start func_L39_006B9F58 */
 extern u8 mp_recent_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* mp_recent_destroy: (screen, flags) Restore the Recent Players method table and call the base
- * destructor with the supplied flags. */
-void mp_recent_destroy(void *screen, s32 flags)
+/* Restore the Recent Players method table and call the base destructor with the supplied flags. */
+void mp_recent_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = mp_recent_methods;
+    screen->unk_60 = mp_recent_methods;
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006B9F58 */
 
 /* localdecomp:start func_L39_006B9F80 */
-/* vtable slot 0x1C is cast as returning s64 (result unused): that gives retail's $v0/$v1 in the
- * first loop's call. `mp_recent_name_view`[i - 1].nextAccountId reads this row's id from the preceding view. */
-typedef struct RecentWidget {
-    u8 pad[0x60];
-    void **methods;
-} RecentWidget;
 typedef struct RecentScreen {
     u8 pad[0x110];
     RecentWidget *items[27];
@@ -60,8 +57,11 @@ extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern void mp_menu_enter(void *);
 extern void mp_menu_select_item(void *, s32, s32);
-/* mp_recent_open: (screen) Screen 30 (Recent Players). Fill the recent player rows and hide the
- * detail markers until a record is selected. */
+/*
+ * Screen 30 (Recent Players). Fill the recent player rows and hide the detail markers until a
+ * record is selected. `mp_recent_name_view`[i - 1].nextAccountId reads this row's id from the
+ * preceding view.
+ */
 void mp_recent_open(RecentScreen *screen) {
     s32 i;
     s32 j;
@@ -127,7 +127,7 @@ extern void mp_menu_close(void *);
 extern void mp_recent_close(void *);
 
 extern void mp_menu_slot_pop();
-/* mp_recent_close: (screen) Pop the GUI slot and close the Recent Players widgets. */
+/* Pop the GUI slot and close the Recent Players widgets. */
 void mp_recent_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);
@@ -144,33 +144,24 @@ struct RecentWidget5 {
     u8 pad[0x60];
     RecentWidgetMethods *methods;
 };
-typedef struct {
-    s32 accountId;
-    u8 pad[0x24];
-} RecentAccountIdData;
 
 typedef struct {
     u8 pad[0x110];
     RecentWidget5 *items[11];
 } RecentScreen7;
-extern RecentAccountIdData mp_recent_players[];
-typedef struct {
-    u8 pad0[0xD0];
-    void *details;
-    u8 padD4[0x284 - 0xD4];
-    s32 nextScreen;
-} RecentMenuStack;
+extern struct MpRecentPlayers mp_recent_players[];
 __asm__(".extern D_L39_00247914, 16");
-extern RecentMenuStack *mp_menu_manager;
-extern f32 D_001DDC54_sda;
+extern struct MpMenuManager *mp_menu_manager;
 extern void mp_recent_refresh(void *, s32);
 extern void mp_player_details_select(void *arg0, s32 arg1, s8 arg2);
 extern s32 mp_menu_input(void *, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-/* mp_recent_input: (screen, event) Refresh the highlighted player and open Player Details on
- * Cross. Return 1 for a handled event, 0 otherwise. */
-s32 mp_recent_input(u8 *screen, s32 event)
+/*
+ * Refresh the highlighted player and open struct CameraTransform Details on Cross. Return 1 for a handled event, 0
+ * otherwise.
+ */
+s32 mp_recent_input(struct MpRecentInputScreen *screen, s32 event)
 {
     s32 handled;
     s32 focus;
@@ -180,23 +171,23 @@ s32 mp_recent_input(u8 *screen, s32 event)
 
     mp_recent_refresh(screen, event);
     if (event == 7) {
-        focus = *(s32 *)(screen + 0x290);
+        focus = screen->focus;
         /* Rows 1 to 11 refer to zero-based recent player records. */
         if ((u32)(focus - 1) < 11) {
             i = focus - 1;
-            mp_player_details_select(mp_menu_manager->details, mp_recent_players[i].accountId, 1);
-            mp_menu_manager->nextScreen = 0x1B;
+            mp_player_details_select(mp_menu_manager->screens[27], mp_recent_players[i].id, 1);
+            mp_menu_manager->goto_id = 0x1B;
             return 1;
         }
     }
     handled = mp_menu_input(screen, event);
-    if (*(s32 *)(screen + 0x2A8) > 0) {
-        i = *(s32 *)(screen + 0x290);
+    if (screen->unk_2A8 > 0) {
+        i = screen->focus;
         if (i >= 0) {
             RecentWidget5 *item = ((RecentScreen7 *)screen)->items[i];
             item->methods->getPosition(item, &position[0], &position[1]);
-            arrows = *(s32 *)(screen + 0x290) >= 2;
-            if (*(s32 *)(screen + 0x290) < *(s32 *)(screen + 0x2A8)) {
+            arrows = screen->focus >= 2;
+            if (screen->focus < screen->unk_2A8) {
                 arrows |= 2;
             }
             {

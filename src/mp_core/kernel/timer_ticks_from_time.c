@@ -4,8 +4,7 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start timer_ticks_from_time */
-/* timer_ticks_from_time: Return seconds plus microseconds in EE bus clock ticks at 147456000
- * ticks per second. */
+/* Return seconds plus microseconds in EE bus clock ticks at 147456000 ticks per second. */
 u64 timer_ticks_from_time(u32 seconds, u32 microseconds) {
     return (u64)seconds * 147456000 + (u64)microseconds * 147456000 / 1000000;
 }

@@ -1,20 +1,19 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/gameplay_types.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ unsigned long unk_48;
+} ScriptVmPopRegsData;
+
 
 /* localdecomp:start func_L39_00517F48 */
-typedef struct {
-    char _p0[0x30];
-    s32 count;
-    s32 capacity;
-    unsigned long *stack;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
-    unsigned long regs[16];
-} ScriptVmPopState;
 
-/* script_vm_pop_regs: Pops values off the VM stack back into the registers named by the operands. An empty stack gives 4.
- * Parameters: a0 the VM, buf the operand bytes, n their count. */
+/*
+ * Pops values off the VM stack back into the registers named by the operands. An empty stack gives
+ * 4. Parameters: a0 the VM, buf the operand bytes, n their count.
+ */
 s32 script_vm_pop_regs(s32 vm_ptr, s32 *operands, s32 operand_count) {
     ScriptVmPopState *vm = (ScriptVmPopState *)vm_ptr;
     s32 i;
@@ -25,7 +24,7 @@ s32 script_vm_pop_regs(s32 vm_ptr, s32 *operands, s32 operand_count) {
         s32 operand = operands[i];
         if (operand & 0x80) {
             vm->count--;
-            *(unsigned long *)((u8 *)vm + (operand & 0xF) * 8 + 0x48) = vm->stack[vm->count];
+            ((ScriptVmPopRegsData *)((u8 *)vm + (operand & 0xF) * 8))->unk_48 = vm->stack[vm->count];
         }
     }
     return 0;
@@ -35,8 +34,11 @@ s32 script_vm_pop_regs(s32 vm_ptr, s32 *operands, s32 operand_count) {
 /* localdecomp:start func_L39_00517FB8 */
 extern s32 script_vm_push_regs(s32, s32 *, s32);
 extern s32 script_vm_pop_regs(s32, s32 *, s32);
-/* script_vm_op_stack: Script opcode handler for the register stack: op 0 pushes the three operand registers, then pops them again and returns 2 (a save and restore pair); any other op does nothing.
- * Parameters: a0 the VM, a1 the operation, a2 to a4 the operands. */
+/*
+ * Script opcode handler for the register stack: op 0 pushes the three operand registers, then pops
+ * them again and returns 2 (a save and restore pair); any other op does nothing. Parameters: a0
+ * the VM, a1 the operation, a2 to a4 the operands.
+ */
 s32 script_vm_op_stack(s32 vm, s32 op, s32 operand1, s32 operand2, s32 operand3) {
     s32 operands[3];
     s32 err;

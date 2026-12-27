@@ -1,10 +1,7 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern s16 mp_poll_disc_read(s32);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_poll_disc_read */
@@ -39,8 +36,10 @@ extern void func_00280108(s32);
  * SOFTWARE.
  */
 /* from rac2-decomp's func_002B7CE0, renamed */
-/* mp_poll_disc_read: Pump the stream and disc services once or until idle when wait is set.
-   Return the current read state. */
+/*
+ * Pump the stream and disc services once or until idle when wait is set. Return the current read
+ * state.
+ */
 s16 mp_poll_disc_read(s32 wait) {
     s16 *service;
     if (wait != 0) {

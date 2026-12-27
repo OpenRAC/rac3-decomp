@@ -13,8 +13,7 @@ typedef struct {
     SslCtxCipherIndex *ctx;
 } SslCipherIndexOwner;
 
-/* ssl_get_sorted_ciphers: Return the cipher index of ssl or its context, or null if neither
- * supplies one. */
+/* Return the cipher index of ssl or its context, or null if neither supplies one. */
 s32 ssl_get_sorted_ciphers(SslCipherIndexOwner *ssl) {
     SslCtxCipherIndex *ctx;
     s32 list;

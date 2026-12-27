@@ -1,12 +1,18 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_08.h"
 #include "names/us/levels/shared.h"
+#include "pvars/aquatos.h"
+#include "structs/aquatos_records.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L08_00399978 (src/levels/08_aquatos/L08_00399950.c) */
 #include "vu0.h"
 
+/* KEPT: these accesses go through a type of their own; the named field moves instructions. */
+#define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
+
 /* localdecomp:start func_L08_00397F78 */
-/* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
 __asm__(".extern D_L08_001E13B0_00397F78, 4");
 __asm__(".extern D_L08_001E13B4_00397F78, 4");
 __asm__(".extern D_L08_001E13B8_00397F78, 4");
@@ -28,191 +34,196 @@ extern u8 D_L08_001DE020_00397F78;
 extern u8 *D_L08_001DF21C_00397F78;
 extern u8 D_L08_001D9A60[] __attribute__((section(".sdata")));
 extern u8 D_L08_001E1D40_00397F78[];
-extern u8 hero_us[];
+extern struct Hero hero_us;
 extern u8 hero_position_us[];
 extern s32 player_bolts_us[];
 
-extern void aquatos_scripted_actor_joints_update_us(u8 *);
+extern void aquatos_scripted_actor_joints_update_us(struct Moby *);
 extern s32 game_mode_in_cutscene(void);
-extern s32 moby_state_entered(u8 *);
-extern s32 moby_phase_entered(u8 *);
+extern s32 moby_state_entered(struct Moby *);
+extern s32 moby_phase_entered(struct Moby *);
 extern void controller_set_action_done(u8 *, s32);
-extern s32 controller_queue_line(u8 *, s32);
-extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void moby_sounds_stop(u8 *, s32);
-extern void moby_set_state(u8 *, s32, s32);
-extern void moby_set_phase(u8 *, s32);
-extern void moby_attach_to_joint(u8 *, s32, s32, s32);
-extern s32 walker_step_in_place(u8 *);
-extern void walker_set_params(f32, f32, f32, f32, u8 *);
-extern s32 walker_jump_step(f32, f32, f32, u8 *);
-extern s32 anim_frame_reached_us(f32, u8 *);
+extern s32 controller_queue_line(void *, s32);
+extern void moby_anim_blend_us(struct Moby *, s32, s32, s32);
+extern void moby_sounds_stop(struct Moby *, s32);
+extern void moby_set_state(struct Moby *, s32, s32);
+extern void moby_set_phase(struct Moby *, s32);
+extern void moby_attach_to_joint(struct Moby *, s32, s32, s32);
+extern s32 walker_step_in_place(struct Moby *);
+extern void walker_set_params(f32, f32, f32, f32, struct Moby *);
+extern s32 walker_jump_step_us(f32, f32, f32, struct Moby *);
+extern s32 anim_frame_reached_us(f32, struct Moby *);
 extern f32 angle_approach(void *, f32, f32, f32, f32, void *, s32);
-extern void enemy_find_target(u8 *, s32, f32, f32, void *, s32, s32, s32, f32, s32, s32, s32, s32);
+extern void enemy_find_target(struct Moby *, s32, f32, f32, void *, s32, s32, s32, f32, s32, s32, s32, s32);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern s32 func_0037E1D8(s32);
-extern s32 func_003883C8(void *);
-extern f32 func_00388800(void *, void *);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389468(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_00389158(void *, void *, void *, f32);
-extern void func_003BEB58(void *, void *, void *, f32);
-extern f32 func_003BEB48(f32, f32, f32);
+extern s32 rand_below_us(s32);
+extern s32 timer_tick_short_us(void *);
+extern f32 vec_distance_xy_us(void *, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_between_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern void vec_rotate_axis_us(void *, void *, void *, f32);
+extern void math_lerp_vec4_us(void *, void *, void *, f32);
+extern f32 lerp_us(f32, f32, f32);
 extern void moby_change_to_state_2(u8 *);
 extern s32 moby_is_in_state_3_aquatos(u8 *);
 
 
-void aquatos_scripted_actor_update_us(u8 *a) {
+/*
+ * Update of a controller-driven character. It reports finished actions to its controller and plays
+ * voice lines, including a periodic one. Ps2EeAs only uses $gp for these if it knows they are
+ * small before the use.
+ */
+void aquatos_scripted_actor_update_us(struct Moby *a) {
     vu0_v4 sp10;
     vu0_v4 sp20;
-    u8 *v;
+    struct AquatosScriptedActorVars *v;
     f32 r;
     s32 s17;
     s32 one;
 
     aquatos_scripted_actor_joints_update_us(a);
-    v = (((struct { u8 _p[0x68]; u8 * v; } *)(a))->v);
+    v = (a->pvar);
     if (D_L08_001D6694_00397F78 == 2) {
-        (((struct { u8 _p[0x31]; u8 v; } *)(a))->v) = 0;
-        (((struct { u8 _p[0x34]; u16 v; } *)(a))->v) |= 1;
+        (a->in_view) = 0;
+        (a->mode_flags) |= 1;
         return;
     }
     if (game_mode_in_cutscene() == 0) {
-        (((struct { u8 _p[0x31]; u8 v; } *)(a))->v) = 1;
-        (((struct { u8 _p[0x34]; u16 v; } *)(a))->v) &= 0xFFFE;
+        (a->in_view) = 1;
+        (a->mode_flags) &= 0xFFFE;
     }
     if (D_L08_001E13B4_00397F78 == 0) {
         D_L08_001E13B4_00397F78 = 1;
-        D_L08_001E13B0_00397F78 = (((struct { u8 _p[0x2850]; s32 v; } *)(hero_us))->v);
+        D_L08_001E13B0_00397F78 = hero_us.health;
     }
     if (D_L08_001E13BC_00397F78 == 0) {
         D_L08_001E13BC_00397F78 = 1;
         D_L08_001E13B8_00397F78 = player_bolts_us[2];
     }
 
-    switch ((((struct { u8 _p[0x20]; u8 v; } *)(a))->v)) {
+    switch ((a->state)) {
     case 0:
-        (((struct { u8 _p[0x98]; s32 v; } *)(a))->v) = 0;
-        (((struct { u8 _p[0x34]; u16 v; } *)(a))->v) = ((((struct { u8 _p[0x34]; u16 v; } *)(a))->v) | 0x43) & 0xEFFF;
+        (a->collision) = 0;
+        (a->mode_flags) = ((a->mode_flags) | 0x43) & 0xEFFF;
         moby_sounds_stop(a, 1);
         moby_set_state(a, 1, -1);
         break;
     case 2:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 0, 0, 0);
+            controller_set_action_done((a->parent), 0);
+            moby_anim_blend_us(a, 0, 0, 0);
         }
         break;
     case 3:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 0, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 0, 0, (v->unk_47C));
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 1;
-        (((struct { u8 _p[0x3CC]; s32 v; } *)(v))->v) = 2;
+        (v->phase) = 1;
+        (v->unk_3CC) = 2;
         walker_step_in_place(a);
-        if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 && ((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        if ((v->unk_490) != 0 && ((a->anim_flags) & 2) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     case 4:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 1, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 1, 0, (v->unk_47C));
         }
-        (((struct { u8 _p[0x3CC]; s32 v; } *)(v))->v) = 0;
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 1;
+        (v->unk_3CC) = 0;
+        (v->phase) = 1;
         walker_step_in_place(a);
-        if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 && ((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        if ((v->unk_490) != 0 && ((a->anim_flags) & 2) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     case 5:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 2, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 2, 0, (v->unk_47C));
         }
-        (((struct { u8 _p[0x3CC]; s32 v; } *)(v))->v) = 0;
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 1;
+        (v->unk_3CC) = 0;
+        (v->phase) = 1;
         walker_step_in_place(a);
-        if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 && ((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        if ((v->unk_490) != 0 && ((a->anim_flags) & 2) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     case 6:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 0xC, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 0xC, 0, (v->unk_47C));
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 1;
-        (((struct { u8 _p[0x280]; vu0_q v; } *)(v))->v) = (((struct { u8 _p[0x4A0]; vu0_q v; } *)(v))->v);
+        (v->phase) = 1;
+        (*(vu0_q *)&v->look) = (*(vu0_q *)&v->unk_4A0);
         walker_step_in_place(a);
-        if (((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        if (((a->anim_flags) & 2) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     case 7:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
             walker_set_params(0.0019444444915279746f, 0.0416666679084301f, 0.013962634839117527f, 1.6755162477493286f, a);
-            func_003BE4F0(a, 3, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            moby_anim_blend_us(a, 3, 0, (v->unk_47C));
         }
         {
-            f32 q = (((struct { u8 _p[0x240]; f32 v; } *)(v))->v) / (((struct { u8 _p[0x1B8]; f32 v; } *)(v))->v);
+            f32 q = (v->unk_240) / (v->unk_1B8);
             if (q < 0.7f) {
                 q = 0.7f;
             }
-            (((struct { u8 _p[0x48]; f32 v; } *)(a))->v) = q;
+            (a->anim_speed) = q;
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-        if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 && ((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        (v->phase) = 0;
+        if ((v->unk_490) != 0 && ((a->anim_flags) & 2) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     case 8:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
             walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.013962634839117527f, 1.6755162477493286f, a);
-            func_003BE4F0(a, 4, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            moby_anim_blend_us(a, 4, 0, (v->unk_47C));
         }
         {
-            f32 q = (((struct { u8 _p[0x240]; f32 v; } *)(v))->v) / (((struct { u8 _p[0x1B8]; f32 v; } *)(v))->v);
+            f32 q = (v->unk_240) / (v->unk_1B8);
             if (q < 0.7f) {
                 q = 0.7f;
             }
-            (((struct { u8 _p[0x48]; f32 v; } *)(a))->v) = q;
+            (a->anim_speed) = q;
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-        if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 && ((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        (v->phase) = 0;
+        if ((v->unk_490) != 0 && ((a->anim_flags) & 2) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     case 9:
     case 15: {
         u8 *rot;
-        u8 *w;
+        struct AquatosScriptedActorRecord2 *w;
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
             walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.0034906587097793818f, 0.41887906193733215f, a);
-            func_003BE4F0(a, 3, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            moby_anim_blend_us(a, 3, 0, (v->unk_47C));
         }
-        rot = a + 0xF8;
-        w = (((struct { u8 _p[0x68]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v)))->v);
-        r = func_00388A28((((struct { u8 _p[0x4A0]; f32 v; } *)(v))->v) - (((struct { u8 _p[0x10]; f32 v; } *)(a))->v), (((struct { u8 _p[0x4A4]; f32 v; } *)(v))->v) - (((struct { u8 _p[0x14]; f32 v; } *)(a))->v));
-        angle_approach(rot, r, (((struct { u8 _p[0x1A4]; f32 v; } *)(v))->v), (((struct { u8 _p[0x1A8]; f32 v; } *)(v))->v), (((struct { u8 _p[0x1AC]; f32 v; } *)(v))->v), w + 0x74, 0);
-        (((struct { u8 _p[0x48]; f32 v; } *)(a))->v) = (((struct { u8 _p[0x74]; f32 v; } *)(w))->v) / (((struct { u8 _p[0x1AC]; f32 v; } *)(v))->v) * D_L08_001DDFF0_00397F78;
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 1;
-        (((struct { u8 _p[0x280]; vu0_q v; } *)(v))->v) = (((struct { u8 _p[0x4A0]; vu0_q v; } *)(v))->v);
-        if ((((struct { u8 _p[0x20]; u8 v; } *)(a))->v) == 9 && (((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 && ((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        rot = &a->rotation.z;
+        w = ((u8 *)a->parent->pvar);
+        r = fast_atan2_us((v->unk_4A0.x) - (a->position.x), (v->unk_4A0.y) - (a->position.y));
+        angle_approach(rot, r, (v->goal), (v->slew), (v->accel), &w->top, 0);
+        (a->anim_speed) = (w->top) / (v->accel) * D_L08_001DDFF0_00397F78;
+        (v->phase) = 1;
+        (*(vu0_q *)&v->look) = (*(vu0_q *)&v->unk_4A0);
+        if ((a->state) == 9 && (v->unk_490) != 0 && ((a->anim_flags) & 2) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
             break;
         }
-        if ((((struct { u8 _p[0x20]; u8 v; } *)(a))->v) == 0xF) {
-            r = func_00388A28((((struct { u8 _p[0x4A0]; f32 v; } *)(v))->v) - (((struct { u8 _p[0x10]; f32 v; } *)(a))->v), (((struct { u8 _p[0x4A4]; f32 v; } *)(v))->v) - (((struct { u8 _p[0x14]; f32 v; } *)(a))->v));
-            if (func_00389468((((struct { u8 _p[0xF8]; f32 v; } *)(a))->v), r) <= 0.034906585f) {
+        if ((a->state) == 0xF) {
+            r = fast_atan2_us((v->unk_4A0.x) - (a->position.x), (v->unk_4A0.y) - (a->position.y));
+            if (angle_between_us((a->rotation.z), r) <= 0.034906585f) {
                 moby_set_state(a, 0x10, -1);
             }
         }
@@ -220,124 +231,124 @@ void aquatos_scripted_actor_update_us(u8 *a) {
     }
     case 10:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
             walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.013962634839117527f, 1.6755162477493286f, a);
-            func_003BE4F0(a, 0xE, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
-            func_003886E8(v + 0x230, a + 0xC0, 0.13333334028720856f);
-            (((struct { u8 _p[0x268]; s32 v; } *)(v))->v) = -1;
-            qzero(v + 0x1E0);
-            (((struct { u8 _p[0x238]; f32 v; } *)(v))->v) = 0.8000000715255737f;
-            (((struct { u8 _p[0x220]; s32 v; } *)(v))->v) = 0;
-            (((struct { u8 _p[0x218]; s32 v; } *)(v))->v) = 0;
-            (((struct { u8 _p[0x21C]; s32 v; } *)(v))->v) = 0;
+            moby_anim_blend_us(a, 0xE, 0, (v->unk_47C));
+            vec_scale_us(&v->unk_230, a->matrix, 0.13333334028720856f);
+            (v->unk_268) = -1;
+            qzero(&v->unk_1E0);
+            (v->unk_230.z) = 0.8000000715255737f;
+            (v->unk_220) = 0;
+            (v->unk_218) = 0;
+            (v->unk_21C) = 0;
         }
-        r = (((struct { u8 _p[0x238]; f32 v; } *)(v))->v) - 0.013333333656191826f;
-        (((struct { u8 _p[0x230]; f32 v; } *)(v))->v) = (((struct { u8 _p[0x230]; f32 v; } *)(v))->v) * 0.99000001f;
-        (((struct { u8 _p[0x234]; f32 v; } *)(v))->v) = (((struct { u8 _p[0x234]; f32 v; } *)(v))->v) * 0.99000001f;
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 1;
-        (((struct { u8 _p[0x3CC]; s32 v; } *)(v))->v) = 1;
-        (((struct { u8 _p[0x238]; f32 v; } *)(v))->v) = r;
+        r = (v->unk_230.z) - 0.013333333656191826f;
+        (v->unk_230.x) = (v->unk_230.x) * 0.99000001f;
+        (v->unk_230.y) = (v->unk_230.y) * 0.99000001f;
+        (v->phase) = 1;
+        (v->unk_3CC) = 1;
+        (v->unk_230.z) = r;
         if (r < -0.6666666865348816f) {
-            (((struct { u8 _p[0x238]; f32 v; } *)(v))->v) = -0.6666666865348816f;
+            (v->unk_230.z) = -0.6666666865348816f;
         }
-        if (walker_jump_step(11.0f, 18.0f, 28.0f, a) != 0) {
-            (((struct { u8 _p[0x48]; f32 v; } *)(a))->v) = 1.0f;
+        if (walker_jump_step_us(11.0f, 18.0f, 28.0f, a) != 0) {
+            (a->anim_speed) = 1.0f;
             walker_step_in_place(a);
-            if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0) {
-                controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+            if ((v->unk_490) != 0) {
+                controller_set_action_done(((u8 *)a->parent), 1);
             }
         }
         break;
     case 11:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
             walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.0034906587097793818f, 0.41887906193733215f, a);
             D_L08_001DE020_00397F78 = 0;
             moby_set_phase(a, 0);
         }
         enemy_find_target(a, -1, 10.0f, 10.0f, 0, 0, 1, 1, 1.0f, 3, 0, 0, 0);
         walker_step_in_place(a);
-        s17 = (((struct { u8 _p[0xBC]; u8 v; } *)(a))->v);
+        s17 = (a->class_byte);
         if (s17 == 0) {
-            if (moby_phase_entered(a) != 0 || ((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-                if (func_0037E1D8(5) != 0) {
-                    func_003BE4F0(a, 0, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            if (moby_phase_entered(a) != 0 || ((a->anim_flags) & 2) != 0) {
+                if (rand_below_us(5) != 0) {
+                    moby_anim_blend_us(a, 0, 0, (v->unk_47C));
                 } else {
-                    func_003BE4F0(a, 1, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+                    moby_anim_blend_us(a, 1, 0, (v->unk_47C));
                 }
             }
-            (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 1;
-            (((struct { u8 _p[0x3CC]; s32 v; } *)(v))->v) = 2;
-            if ((((struct { u8 _p[0xC4]; s16 v; } *)(v))->v) == 1) {
+            (v->phase) = 1;
+            (v->unk_3CC) = 2;
+            if ((v->unk_C4) == 1) {
                 moby_set_phase(a, 2);
             } else {
-                r = func_00388A28((((struct { u8 _p[0x80]; f32 v; } *)(hero_us))->v) - (((struct { u8 _p[0x10]; f32 v; } *)(a))->v), (((struct { u8 _p[0x84]; f32 v; } *)(hero_us))->v) - (((struct { u8 _p[0x14]; f32 v; } *)(a))->v));
-                if (1.3089969f < func_00389468((((struct { u8 _p[0xF8]; f32 v; } *)(a))->v), r)) {
+                r = fast_atan2_us(hero_us.pos.x - (a->position.x), hero_us.pos.y - (a->position.y));
+                if (1.3089969f < angle_between_us((a->rotation.z), r)) {
                     moby_set_phase(a, 1);
                 }
             }
-            if (func_00388800(a + 0x10, hero_position_us) < 10.0f) {
+            if (vec_distance_xy_us(&a->position, hero_position_us) < 10.0f) {
                 if (D_L08_001DE020_00397F78 == 0) {
-                    u8 *h = v + 0x5EC;
-                    controller_queue_line(a, *(s32 *)(h + func_0037E1D8(5) * 4));
+                    u8 *h = (u8 *)v + 0x5EC;
+                    controller_queue_line(a, ((s32 *)h)[rand_below_us(5)]);
                     D_L08_001DE020_00397F78 = 1;
                 }
             }
-            if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0) {
-                controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+            if ((v->unk_490) != 0) {
+                controller_set_action_done(((u8 *)a->parent), 1);
             }
         } else if (one = 1, s17 == one) {
-            u8 *u = (((struct { u8 _p[0x68]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v)))->v);
-            u8 *hero;
+            struct Moby *u = (struct Moby *)((u8 *)a->parent->pvar);
+            struct Hero *hero;
             u8 *rot;
             if (moby_phase_entered(a) != 0) {
-                func_003BE4F0(a, 3, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+                moby_anim_blend_us(a, 3, 0, (v->unk_47C));
             }
-            hero = hero_us;
-            rot = a + 0xF8;
-            r = func_00388A28((((struct { u8 _p[0x80]; f32 v; } *)(hero))->v) - (((struct { u8 _p[0x10]; f32 v; } *)(a))->v), (((struct { u8 _p[0x84]; f32 v; } *)(hero))->v) - (((struct { u8 _p[0x14]; f32 v; } *)(a))->v));
-            angle_approach(rot, r, (((struct { u8 _p[0x1A4]; f32 v; } *)(v))->v), (((struct { u8 _p[0x1A8]; f32 v; } *)(v))->v), (((struct { u8 _p[0x1AC]; f32 v; } *)(v))->v), u + 0x74, 0);
-            (((struct { u8 _p[0x48]; f32 v; } *)(a))->v) = (((struct { u8 _p[0x74]; f32 v; } *)(u))->v) / (((struct { u8 _p[0x1AC]; f32 v; } *)(v))->v) * D_L08_001DDFF0_00397F78;
-            (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = s17;
-            (((struct { u8 _p[0x280]; vu0_q v; } *)(v))->v) = (((struct { u8 _p[0x80]; vu0_q v; } *)(hero))->v);
-            if ((((struct { u8 _p[0xC4]; s16 v; } *)(v))->v) == s17) {
+            hero = &hero_us;
+            rot = &a->rotation.z;
+            r = fast_atan2_us(hero->pos.x - (a->position.x), hero->pos.y - (a->position.y));
+            angle_approach(rot, r, (v->goal), (v->slew), (v->accel), &u->height_max, 0);
+            (a->anim_speed) = u->height_max / (v->accel) * D_L08_001DDFF0_00397F78;
+            (v->phase) = s17;
+            (*(vu0_q *)&v->look) = (*(vu0_q *)&hero->pos);
+            if ((v->unk_C4) == s17) {
                 moby_set_phase(a, 2);
             } else {
-                r = func_00388A28((((struct { u8 _p[0x80]; f32 v; } *)(hero))->v) - (((struct { u8 _p[0x10]; f32 v; } *)(a))->v), (((struct { u8 _p[0x84]; f32 v; } *)(hero))->v) - (((struct { u8 _p[0x14]; f32 v; } *)(a))->v));
-                if (func_00389468((((struct { u8 _p[0xF8]; f32 v; } *)(a))->v), r) <= 0.034906585f) {
+                r = fast_atan2_us(hero->pos.x - (a->position.x), hero->pos.y - (a->position.y));
+                if (angle_between_us((a->rotation.z), r) <= 0.034906585f) {
                     moby_set_phase(a, 0);
                 }
             }
-            if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0) {
-                controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+            if ((v->unk_490) != 0) {
+                controller_set_action_done(((u8 *)a->parent), 1);
             }
         } else if (s17 == 2) {
             if (moby_phase_entered(a) != 0) {
-                func_003BE4F0(a, 5, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+                moby_anim_blend_us(a, 5, 0, (v->unk_47C));
             }
-            (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-            if (((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
+            (v->phase) = 0;
+            if (((a->anim_flags) & 2) != 0) {
                 moby_set_phase(a, 3);
             }
         } else if (s17 == 3) {
             if (moby_phase_entered(a) != 0) {
-                (((struct { u8 _p[0x5D4]; s16 v; } *)(v))->v) = 0x3C;
-                func_003BE4F0(a, 6, 0, 0);
+                (v->timer_5D4) = 0x3C;
+                moby_anim_blend_us(a, 6, 0, 0);
             }
-            (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-            if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 || ((((struct { u8 _p[0xC4]; s16 v; } *)(v))->v) != one && func_003883C8(v + 0x5D4) != 0)) {
+            (v->phase) = 0;
+            if ((v->unk_490) != 0 || ((v->unk_C4) != one && timer_tick_short_us(&v->timer_5D4) != 0)) {
                 moby_set_phase(a, 4);
-            } else if ((((struct { u8 _p[0xC4]; s16 v; } *)(v))->v) == one) {
-                (((struct { u8 _p[0x5D4]; s16 v; } *)(v))->v) = 0x3C;
+            } else if ((v->unk_C4) == one) {
+                (v->timer_5D4) = 0x3C;
             }
         } else if (s17 == 4) {
             if (moby_phase_entered(a) != 0) {
-                func_003BE4F0(a, 7, 0, 0);
+                moby_anim_blend_us(a, 7, 0, 0);
             }
-            (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
+            (v->phase) = 0;
             if (anim_frame_reached_us(28.0f, a) != 0) {
-                if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0) {
-                    controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+                if ((v->unk_490) != 0) {
+                    controller_set_action_done(((u8 *)a->parent), 1);
                 } else {
                     moby_set_phase(a, 0);
                 }
@@ -346,64 +357,64 @@ void aquatos_scripted_actor_update_us(u8 *a) {
         break;
     case 12:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 5, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 5, 0, (v->unk_47C));
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-        if (((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
+        (v->phase) = 0;
+        if (((a->anim_flags) & 2) != 0) {
             moby_set_state(a, 0xD, -1);
         }
         break;
     case 13:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 6, 0, 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 6, 0, 0);
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-        if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0) {
+        (v->phase) = 0;
+        if ((v->unk_490) != 0) {
             moby_set_state(a, 0xE, -1);
         }
         break;
     case 14:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 7, 0, 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 7, 0, 0);
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-        if ((((struct { u8 _p[0x490]; u8 v; } *)(v))->v) != 0 && anim_frame_reached_us(28.0f, a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+        (v->phase) = 0;
+        if ((v->unk_490) != 0 && anim_frame_reached_us(28.0f, a) != 0) {
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     case 16: {
-        u8 *w;
+        struct AquatosScriptedActorRecord2 *w;
         f32 f20;
         s32 idx;
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            controller_queue_line((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), func_0037E1D8(2) == 0 ? (((struct { u8 _p[0x5E8]; s32 v; } *)(v))->v) : (((struct { u8 _p[0x5E4]; s32 v; } *)(v))->v));
-            (((struct { u8 _p[0x5D4]; s16 v; } *)(v))->v) = (((struct { u8 _p[0x47C]; u16 v; } *)(v))->v);
-            (((struct { u8 _p[0x5D8]; f32 v; } *)(v))->v) = 1.0f / (f32)(((struct { u8 _p[0x47C]; s16 v; } *)(v))->v);
-            func_003BE4F0(a, 9, 0, (((struct { u8 _p[0x47C]; s32 v; } *)(v))->v));
+            controller_set_action_done(((u8 *)a->parent), 0);
+            controller_queue_line(((u8 *)a->parent), rand_below_us(2) == 0 ? (v->unk_5E8) : (v->unk_5E4));
+            (v->timer_5D4) = ((u16)v->unk_47C);
+            (v->unk_5D8) = 1.0f / (f32)((s16)v->unk_47C);
+            moby_anim_blend_us(a, 9, 0, (v->unk_47C));
         }
-        idx = (((struct { u8 _p[0x60]; s32 v; } *)((((struct { u8 _p[0x68]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v)))->v)))->v)))->v);
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-        (((struct { u8 _p[0x530]; vu0_q v; } *)(v))->v) = *(vu0_q *)D_L08_001DE000_00397F78;
+        idx = FLD(((struct Moby *)a->parent->parent)->pvar, s32, 0x60);
+        (v->phase) = 0;
+        FLD(v, vu0_q, 0x530) = *(vu0_q *)D_L08_001DE000_00397F78;
         w = D_L08_001DF21C_00397F78 + (idx << 8);
-        if (func_003883C8(v + 0x5D4) == 0) {
-            f20 = (f32)(((struct { u8 _p[0x5D4]; s16 v; } *)(v))->v) * (((struct { u8 _p[0x5D8]; f32 v; } *)(v))->v);
-            func_00389158(&sp10, D_L08_001DE010_00397F78, D_L08_001D9A60, (((struct { u8 _p[0xF8]; f32 v; } *)(w))->v));
-            vec_add_ba(&sp10, w + 0x10, &sp10);
-            *(vu0_q *)&sp20 = (((struct { u8 _p[0x10]; vu0_q v; } *)(a))->v);
-            func_003BEB58(a + 0x10, &sp10, &sp20, f20);
-            (((struct { u8 _p[0xF8]; f32 v; } *)(a))->v) = func_003BEB48(func_00389380((((struct { u8 _p[0xF8]; f32 v; } *)(w))->v), 3.1415927f), (((struct { u8 _p[0xF8]; f32 v; } *)(a))->v), f20);
+        if (timer_tick_short_us(&v->timer_5D4) == 0) {
+            f20 = (f32)(v->timer_5D4) * (v->unk_5D8);
+            vec_rotate_axis_us(&sp10, D_L08_001DE010_00397F78, D_L08_001D9A60, (w->angle));
+            vec_add_ba(&sp10, &w->unk_10, &sp10);
+            *(vu0_q *)&sp20 = (*(vu0_q *)&a->position);
+            math_lerp_vec4_us(&a->position, &sp10, &sp20, f20);
+            (a->rotation.z) = lerp_us(angle_add_us((w->angle), 3.1415927f), (a->rotation.z), f20);
         } else {
-            func_00389158(&sp10, D_L08_001DE010_00397F78, D_L08_001D9A60, (((struct { u8 _p[0xF8]; f32 v; } *)(w))->v));
-            vec_add_ab(&sp10, w + 0x10, &sp10);
-            (((struct { u8 _p[0x10]; vu0_q v; } *)(a))->v) = *(vu0_q *)&sp10;
-            (((struct { u8 _p[0xF8]; f32 v; } *)(a))->v) = func_00389380((((struct { u8 _p[0xF8]; f32 v; } *)(w))->v), 3.1415927f);
+            vec_rotate_axis_us(&sp10, D_L08_001DE010_00397F78, D_L08_001D9A60, (w->angle));
+            vec_add_ab(&sp10, &w->unk_10, &sp10);
+            (*(vu0_q *)&a->position) = *(vu0_q *)&sp10;
+            (a->rotation.z) = angle_add_us((w->angle), 3.1415927f);
         }
-        if (((((struct { u8 _p[0x60]; u8 v; } *)(a))->v) & 2) != 0) {
-            s32 j = (((struct { u8 _p[0x60]; s32 v; } *)((((struct { u8 _p[0x68]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v)))->v)))->v)))->v);
+        if (((a->anim_flags) & 2) != 0) {
+            s32 j = FLD(((struct Moby *)a->parent->parent)->pvar, s32, 0x60);
             if (j != -1) {
                 moby_change_to_state_2(D_L08_001DF21C_00397F78 + (j << 8));
             }
@@ -414,14 +425,14 @@ void aquatos_scripted_actor_update_us(u8 *a) {
     case 17: {
         s32 idx;
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 0xA, 0, 0);
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 0xA, 0, 0);
         }
         {
-            u8 *m = (((struct { u8 _p[0x68]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v)))->v)))->v);
-            (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
-            (((struct { u8 _p[0x530]; vu0_q v; } *)(v))->v) = *(vu0_q *)D_L08_001DE000_00397F78;
-            idx = (((struct { u8 _p[0x60]; s32 v; } *)(m))->v);
+            struct MobyClass *m = (struct MobyClass *)((struct Moby *)a->parent->parent)->pvar;
+            (v->phase) = 0;
+            (*(vu0_q *)&v->layer.target) = *(vu0_q *)D_L08_001DE000_00397F78;
+            idx = m->sequences[6];
         }
         if (idx != -1) {
             if (moby_is_in_state_3_aquatos(D_L08_001DF21C_00397F78 + (idx << 8)) != 0) {
@@ -432,38 +443,38 @@ void aquatos_scripted_actor_update_us(u8 *a) {
     }
     case 18:
         if (moby_state_entered(a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 0);
-            func_003BE4F0(a, 0xB, 0, 3);
+            controller_set_action_done(((u8 *)a->parent), 0);
+            moby_anim_blend_us(a, 0xB, 0, 3);
         }
-        (((struct { u8 _p[0x3AC]; s32 v; } *)(v))->v) = 0;
+        (v->phase) = 0;
         if (anim_frame_reached_us(26.0f, a) != 0) {
-            controller_set_action_done((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), 1);
+            controller_set_action_done(((u8 *)a->parent), 1);
         }
         break;
     }
 
-    if ((((struct { u8 _p[0x31]; u8 v; } *)(a))->v) != 0) {
-        if (vec_distance_squared(D_L08_001E1D40_00397F78, a + 0x10) < 576.0f) {
+    if ((a->in_view) != 0) {
+        if (vec_distance_squared(D_L08_001E1D40_00397F78, &a->position) < 576.0f) {
             moby_ground_probe(a);
-            (((struct { u8 _p[0x6F]; u8 v; } *)(a))->v) = 0x16;
+            (a->shadow_range) = 0x16;
         }
     }
-    if ((((struct { u8 _p[0x20]; u8 v; } *)(a))->v) >= 2) {
-        if (func_003883C8(v + 0x5D6) != 0) {
+    if ((a->state) >= 2) {
+        if (timer_tick_short_us(&v->timer_5D6) != 0) {
             if (D_L08_001E13B8_00397F78 == player_bolts_us[2]) {
-                if ((f32)D_L08_001E13B8_00397F78 * 0.1f <= (f32)(D_L08_001E13B0_00397F78 - (((struct { u8 _p[0x2850]; s32 v; } *)(hero_us))->v))) {
-                    controller_queue_line((((struct { u8 _p[0xB8]; u8 * v; } *)(a))->v), func_0037E1D8(2) == 0 ? (((struct { u8 _p[0x5DC]; s32 v; } *)(v))->v) : (((struct { u8 _p[0x5E0]; s32 v; } *)(v))->v));
-                    (((struct { u8 _p[0x5D6]; s16 v; } *)(v))->v) = 0x708;
+                if ((f32)D_L08_001E13B8_00397F78 * 0.1f <= (f32)(D_L08_001E13B0_00397F78 - hero_us.health)) {
+                    controller_queue_line(((u8 *)a->parent), rand_below_us(2) == 0 ? (v->unk_5DC) : (v->unk_5E0));
+                    (v->timer_5D6) = 0x708;
                 }
             }
         }
     }
-    D_L08_001E13B0_00397F78 = (((struct { u8 _p[0x2850]; s32 v; } *)(hero_us))->v);
+    D_L08_001E13B0_00397F78 = hero_us.health;
     D_L08_001E13B8_00397F78 = player_bolts_us[2];
-    (((struct { u8 _p[0xF0]; s32 v; } *)(a))->v) = 0;
-    (((struct { u8 _p[0xF4]; s32 v; } *)(a))->v) = 0;
-    if ((((struct { u8 _p[0x20]; u8 v; } *)(a))->v) >= 2) {
-        moby_attach_to_joint(a, (((struct { u8 _p[0x5D0]; s32 v; } *)(v))->v), 0, 2);
+    *(s32 *)&((struct Moby *)a)->rotation = 0;
+    *(s32 *)&((struct Moby *)a)->rotation.y = 0;
+    if ((a->state) >= 2) {
+        moby_attach_to_joint(a, (v->part), 0, 2);
     }
 }
 /* localdecomp:end func_L08_00397F78 */

@@ -1,25 +1,19 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/travel_screen_update.h"
+#include "structs/ui_types.h"
+#include "structs/cutscene.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 3BEE98.c's earlier functions */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 extern u8 transition_scene_finished;
-extern volatile u8 D_001DA300_003BEF00;
 extern s32 travel_screen_exit_choice;
 extern s32 travel_screen_exit_scene_first;
 extern s32 travel_screen_exit_scene_second;
-typedef struct { u8 p0[0x34]; s32 f34; u8 p38[8]; s16 h40; } SceneFrameState;
-extern SceneFrameState moby_display_holder;
+extern CutscenePlayback cutscene_playback;
 extern void screen_mobys_remove();
 extern s32 scene_get_finished_count();
 extern s32 level_load_past_step_2();
@@ -28,7 +22,7 @@ extern void screen_sound_banks_unload();
 extern s32 scene_pool_pick_random();
 extern void scene_switch();
 extern void scene_for_each_moby();
-extern void func_003BDF40();
+extern void level_load_words_reset();
 extern void reset_draw_queues();
 extern void screen_fade_update();
 /* localdecomp:start func_003BEF00 */
@@ -65,10 +59,10 @@ void travel_screen_update(s32 leave_requested) {
             }
             scene_switch(next_scene);
             scene_for_each_moby(scene_moby_setup);
-            func_003BDF40();
+            level_load_words_reset();
             reset_draw_queues();
         }
     }
-    screen_fade_update(moby_display_holder.f34, moby_display_holder.h40, 0xC, 0xC);
+    screen_fade_update(cutscene_playback.frame, cutscene_playback.length, 0xC, 0xC);
 }
 /* localdecomp:end func_003BEF00 */

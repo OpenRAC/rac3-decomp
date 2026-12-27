@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start multitap_log_stub */
-/* multitap_log_stub: Discard the format string and optional arguments from the multitap RPC
- * error paths. */
+/* Discard the format string and optional arguments from the multitap RPC error paths. */
 void multitap_log_stub(void *format, ...) {
 }
 /* localdecomp:end multitap_log_stub */
@@ -15,8 +15,10 @@ extern s32 sce_sif_call_rpc();
 extern s32 mp_multitap_client_0013BF30[];
 extern s32 mp_multitap_packet[];
 
-/* multitap_set_buffer: Register bufferAddress with the multitap server or pass zero to detach
- * it. Return the reply status or zero on RPC failure. */
+/*
+ * Register bufferAddress with the multitap server or pass zero to detach it. Return the reply
+ * status or zero on RPC failure.
+ */
 s32 multitap_set_buffer(s32 bufferAddress) {
     s32 status;
     mp_multitap_packet[1] = bufferAddress;
@@ -32,11 +34,7 @@ s32 multitap_set_buffer(s32 bufferAddress) {
 extern void sce_sif_init_rpc(s32);
 extern s32 sce_sif_bind_rpc(void *, s32, s32);
 extern int func_00128BF0();
-typedef struct {
-    u8 pad0[0x24];
-    int server;
-} MultitapRpcClient;
-extern MultitapRpcClient mp_multitap_client;
+extern struct MpMultitapClient mp_multitap_client;
 extern u8 mp_multitap_buffer[];
 extern char mp_multitap_bind_message[];
 extern char mp_multitap_version_message[];
@@ -46,9 +44,10 @@ extern void multitap_log_stub(void *, ...);
 extern s32 multitap_set_buffer();
 extern s32 func_0011D534();
 
-/* multitap_init: Bind to the multitap service and register a cleared buffer for both
- * controller ports. Return zero on bind or version failure and one after requesting
- * registration. */
+/*
+ * Bind to the multitap service and register a cleared buffer for both controller ports. Return
+ * zero on bind or version failure and one after requesting registration.
+ */
 int multitap_init(void)
 {
     int delay;

@@ -3,6 +3,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_21.h"
 #include "names/levels/shared.h"
+#include "pvars/obani_draco.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L21_0031BCB8 */
 extern u8 hero_position[];
@@ -12,18 +14,18 @@ void help_show_throttled(s32, s32);
 
 /* Trigger moby: when the hero is inside the shape group given by its third pvar, calls
    `help_show_throttled`. It also tests the hero against two cuboids without using the result. */
-void obani_help_zone_trigger_update(u8 *moby)
+void obani_help_zone_trigger_update(struct Moby *moby)
 {
-    s32 *pvars = *(s32 **)(moby + 0x68);
+    struct ObaniHelpZoneTriggerVars *pvars = moby->pvar;
 
-    if (*(u8 *)(moby + 0x20) == 0) {
-        *(u8 *)(moby + 0x20) = 1;
-        *(u8 *)(moby + 0x30) = 0xFF;
+    if (moby->state == 0) {
+        moby->state = 1;
+        moby->update_dist = 0xFF;
     }
-    if (point_in_cuboid(hero_position, pvars[0], 0) == 0) {
-        point_in_cuboid(hero_position, pvars[1], 0);
+    if (point_in_cuboid(hero_position, pvars->cuboid_index, 0) == 0) {
+        point_in_cuboid(hero_position, pvars->cuboid_index2, 0);
     }
-    if (point_in_shape_group(hero_position, pvars[2]) != 0) {
+    if (point_in_shape_group(hero_position, pvars->zone) != 0) {
         help_show_throttled(0xCD8, 0x1770);
     }
 }

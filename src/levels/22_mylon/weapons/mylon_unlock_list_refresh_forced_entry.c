@@ -2,17 +2,10 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_22.h"
 #include "names/levels/shared.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L22_004A21A0 */
-typedef struct UnlockListEntry {
-    int id;
-    int a4;
-    int a8;
-    unsigned bit_or_list;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
-extern UnlockListEntry mylon_unlock_list_forced_entry[];
+extern MylonUnlockListRefreshUnlockListEntry mylon_unlock_list_forced_entry[];
 __asm__(".extern D_L22_002ED938, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -46,6 +39,7 @@ void mylon_unlock_list_refresh_forced_entry(void) {
             mylon_unlock_list_forced_entry[i].flag = (popup_seen_bits[mylon_unlock_list_forced_entry[i].bit_or_list >> 2] & (1 << (mylon_unlock_list_forced_entry[i].bit_or_list & 0x1F))) != 0;
             break;
         case 3:
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
             mylon_unlock_list_forced_entry[i].flag = D_00142693[0] != 0;
             mylon_unlock_list_forced_entry[i].flag = challenge_mode_active();
             break;

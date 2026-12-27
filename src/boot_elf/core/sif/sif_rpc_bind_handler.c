@@ -1,233 +1,73 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/sif/sif_rpc_bind_handler.h"
+#include "structs/kernel_request.h"
+#include "structs/kernel_thread_params.h"
+#include "structs/kernel_semaphore_params.h"
+#include "structs/kernel_thread_status.h"
+#include "structs/globals_system.h"
+#include "structs/kernel_types.h"
+#include "structs/sif_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 11FA10.c's earlier functions (tools/port_from_us.py) */
-#include "structs/kernel_request.h"
-typedef struct {
-    s32 x0;
-    s32 x4;
-    KernelRequest ent[0x200];
-} KernelRequestQueue;
-extern s32 kernel_request_sema;
-extern char kernel_request_error_message[];
-extern s32 wait_sema_syscall_0011FA10(s32);
-extern void wakeup_thread_syscall(s32);
-extern void rotate_thread_ready_queue_syscall(s32);
-extern void suspend_thread_syscall(s32);
-extern void boot_serial_printf(const char *, ...);
-#include "structs/kernel_thread_params.h"
-#include "structs/kernel_semaphore_params.h"
-extern int kernel_request_thread_id;
-extern int kernel_request_sema;
-extern int kernel_request_queue[];
-extern u8 kernel_request_stack[];
-extern u8 boot_gp[];
-extern char kernel_request_name[];
-extern int create_sema_syscall();
 extern int delete_sema_syscall();
-extern int create_thread_syscall();
-extern int start_thread_clean_context();
-extern int get_thread_id_syscall();
-extern int change_thread_priority_syscall();
-extern void topThread();
-#include "structs/kernel_thread_status.h"
-extern s32 interrupts_disabled_boot(void);
-extern s32 DIntr(void);
-extern s32 EIntr(void);
-extern s32 refer_thread_status_syscall(s32, KernelThreadStatus *);
-extern s32 start_thread_syscall(s32, s32);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern u8 deci2_open_work_buffer[];
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u8 x10[0x10]; } TtyInputRingHeader;
-extern TtyInputRingHeader tty_input_ring;
-typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } ByteRing;
-typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_1200A0;
-typedef struct {
-    s32 fd;
-    volatile s32 count;
-    volatile u32 len;
-    volatile s32 xC;
-    u8 *ptr;
-    u8 *buf;
-    ByteRing *ring;
-} TtyState;
-extern char tty_receive_overflow_message[];
-extern char tty_receive_error_message[];
-extern char tty_send_error_message[];
-extern char tty_unsent_message[];
-extern void tty_queue_write_advance();
-extern void boot_serial_printf(const char *, ...);
-typedef struct {
-    s32 sock;
-    volatile s32 len;
-    s32 pad8;
-    volatile s32 busy;
-    s8 *pkt;
-} TtySendState;
-extern volatile TtySendState tty_state;
-extern u8 tty_send_packet[];
-extern s32 DIntr(void);
-extern s32 EIntr(void);
-extern s32 sceDeci2ReqSend(s32, s8);
-extern s32 sceDeci2Poll(s32);
-typedef struct {
-    int f0;
-    volatile int f4;
-    u8 *f8;
-} Ring_1203F0;
-typedef struct {
-    u8 pad0[0x18];
-    Ring_1203F0 *f18;
-} Sio_1203F0;
-extern Sio_1203F0 tty_state_001203F0;
-extern void tty_queue_read_advance();
-extern int deci2_line_length;
-extern char deci2_line_buffer[];
-extern s32 kputs();
-extern void deci2Putchar(s32);
-extern void serialPutchar(s32);
-extern s32 kprintf_format_00121718(void *, void *, s32, s32, void *);
-extern void kprintf_string_putc(void);
-extern s32 deci2_putchar_output();
-extern s32 kprintf_format();
-extern s32 DIntr();
-extern s32 EIntr();
-extern s32 serial_putchar_output();
-extern s32 kprintf_format();
-extern s32 DIntr();
-extern s32 EIntr();
-typedef struct { u8 pad[0x10]; s32 x10; s32 x14; } SifSetSregPacket;
-typedef struct { u8 pad[0x1C]; s32 *x1C; } SifSregCmdData;
-typedef struct { u8 pad[0x10]; s32 x10; } SifChangeAddrPacket;
-typedef struct { u8 pad[0x8]; s32 x8; } SifAddrCmdData;
-extern s32 sif_sreg[];
-typedef struct {
-    void *f0;
-    void *f4;
-    s32 f8;
-    void *fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 *f1C;
-} SifCmdData;
-typedef struct {
-    void (*fn)(void *, void *);
-    void *arg;
-    s32 pad;
-} SifCmdHandler;
-typedef struct {
-    u8 pad0[0xC];
-    s32 fC;
-    void *f10;
-} SifCmdInitPacket;
-extern s32 sif_cmd_initialized[];
-extern s32 sif_sreg[];
-extern s32 sif_cmd_dma_handler_id[];
-extern u8 sif_cmd_receive_buffer[];
-extern u8 sif_cmd_send_buffer[];
-extern SifCmdData sif_cmd_data;
-extern SifCmdHandler sif_cmd_system_table[];
-extern SifCmdInitPacket sif_cmd_init_packet;
-extern s32 DIntr(void);
-extern s32 EIntr(void);
-extern void flush_cache_syscall(s32);
-extern void sif_set_d_chain_syscall(void);
-extern s32 add_dmac_handler_syscall(s32, void *, s32);
-extern s32 unmask_dma_interrupt_boot(s32);
-extern u32 sif_get_reg_syscall();
-extern s32 sif_set_reg_syscall(s32, s32);
 extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
-extern void sif_cmd_change_addr();
-extern void sif_cmd_set_sreg();
-extern void sif_cmd_interrupt_handler();
-extern s32 mask_dma_interrupt_boot(s32);
-extern s32 remove_dmac_handler_syscall(s32, s32);
-extern s32 sif_cmd_dma_handler_id[];
-extern s32 sif_cmd_initialized[];
-typedef struct { s32 a; s32 b; s32 c; } SifCmdHandlerEntry;
-extern SifCmdHandlerEntry *sif_cmd_system_table_ptr[];
-extern SifCmdHandlerEntry *sif_cmd_user_table_ptr[];
-typedef struct {
-    u32 psize : 8;
-    u32 dsize : 24;
-    void *dest;
-    s32 cid;
-    u32 opt;
-} SifCmdHeader;
-typedef struct {
-    u32 src;
-    u32 dest;
-    s32 size;
-    s32 attr;
-} SifDmaTransfer;
-extern void *sif_cmd_remote_buffer;
-extern void func_00121F38(void *, s32);
-extern s32 sif_set_dma_interrupt_syscall(SifDmaTransfer *, s32);
-extern s32 sif_set_dma_syscall(SifDmaTransfer *, s32);
-extern s32 sif_send_cmd_common();
-extern s32 sif_send_cmd_common();
-extern void sceSifExitCmd(void);
-extern s32 sif_rpc_initialized[];
-typedef struct { u8 pad[0x10]; u32 x10; s32 x14; s32 x18; } SifRpcPacket;
-typedef struct { u8 pad[0x14]; s32 x14; s32 x18; u8 pad2[8]; s32 x24; } SifRpcData;
-typedef struct { u8 pad[0x1C]; u8 *x1C; s32 x20; } SifRpcClientTableView;
-typedef struct { u8 pad[0x24]; s32 x24; s32 x28; s32 x2C; } S_1223B8;
 extern s32 isceSifSendCmd(s32, s32, s32, s32, s32, s32);
-typedef struct {
-    u8 pad0[0x10];
-    u32 f10;
-    int f14;
-    int f18;
-    int f1C;
-    int f20;
-    int f24;
-    int f28;
-} SifRdataRequest;
-typedef struct {
-    u8 pad0[0x14];
-    int f14;
-    int f18;
-    int f1C;
-    int f20;
-    int f24;
-    int f28;
-    int f2C;
-} SifRdataReply;
 s32 sif_rpc_get_fpacket(SifRpcData *p);
 s32 sif_rpc_get_fpacket_by_index(SifRpcClientTableView *p, s32 i);
 s32 isceSifSendCmd(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void i_set_alarm_001223F8();
-extern int sif_rpc_retry_data_reply();
-typedef struct SifRpcServer { s32 x0; u8 pad[0x34]; struct SifRpcServer *x38; } SifRpcServer;
-typedef struct SifRpcQueue { u8 pad[8]; SifRpcServer *x8; u8 pad2[8]; struct SifRpcQueue *x14; } SifRpcQueue;
-typedef struct { u8 pad[0x28]; SifRpcQueue *x28; } S_1224D0;
-extern s32 isceSifSendCmd(s32, s32, s32, s32, s32, s32);
+typedef struct SifRpcBindHandlerSifRpcServer {
+    s32 unk_00;
+    u8 pad_04[0x4];
+    s32 buff;
+    u8 pad_0C[0x2c];
+    struct SifRpcBindHandlerSifRpcServer *unk_38;
+} SifRpcBindHandlerSifRpcServer;
+typedef struct SifRpcBindHandlerSifRpcQueue {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ SifRpcBindHandlerSifRpcServer *unk_08;
+    /* 0x0C */ u8 pad2[8];
+    /* 0x14 */ struct SifRpcBindHandlerSifRpcQueue *unk_14;
+} SifRpcBindHandlerSifRpcQueue;
+typedef struct {
+    /* 0x00 */ u8 pad[0x28];
+    /* 0x28 */ SifRpcBindHandlerSifRpcQueue *unk_28;
+} S_1224D0;
 
 /* localdecomp:start func_00122560 */
 /* libkernl: SIF RPC bind request handler (answers with the service found); 2.9-ee-991111 */
-typedef struct { u8 pad[0x14]; s32 paddr; u8 pad18[4]; s32 client; s32 sid; } SifBindRequest;
-typedef struct { u8 pad[0x14]; s32 paddr; u8 pad18[4]; s32 client; s32 cid; s32 server; s32 buff; } SifBindReply;
+typedef struct {
+    /* 0x00 */ u8 pad[0x14];
+    /* 0x14 */ s32 paddr;
+    /* 0x18 */ u8 pad18[4];
+    /* 0x1C */ s32 client;
+    /* 0x20 */ s32 sid;
+} SifRpcBindHandlerSifBindRequest;
+typedef struct {
+    /* 0x00 */ u8 pad[0x14];
+    /* 0x14 */ s32 paddr;
+    /* 0x18 */ u8 pad18[4];
+    /* 0x1C */ s32 client;
+    /* 0x20 */ s32 cid;
+    /* 0x24 */ s32 server;
+    /* 0x28 */ s32 buff;
+} SifRpcBindHandlerSifBindReply;
 
-extern void i_set_alarm_00122560(s32, void *, void *);
+extern void i_set_alarm(s32, void *, void *);
 extern s32 sif_rpc_get_fpacket(SifRpcData *);
-extern SifRpcServer *sif_rpc_search_svdata(s32, S_1224D0 *);
+extern SifRpcBindHandlerSifRpcServer *sif_rpc_search_svdata(s32, S_1224D0 *);
 extern s32 sif_rpc_retry_bind_reply(s32, s32, s32, s32);
 
-void sif_rpc_bind_handler(SifBindRequest *request, void *rpc_data) {
-    SifBindReply *reply;
-    SifRpcServer *server;
+/* Answers a bind request from the other processor with the address of the server, or 0 if there
+   is none. */
+void sif_rpc_bind_handler(SifRpcBindHandlerSifBindRequest *request, void *rpc_data) {
+    SifRpcBindHandlerSifBindReply *reply;
+    SifRpcBindHandlerSifRpcServer *server;
 
-    reply = (SifBindReply *)sif_rpc_get_fpacket((SifRpcData *)rpc_data);
+    reply = (SifRpcBindHandlerSifBindReply *)sif_rpc_get_fpacket(rpc_data);
     {
         s32 packet_addr = request->paddr;
         s32 client_data = request->client;
@@ -235,16 +75,16 @@ void sif_rpc_bind_handler(SifBindRequest *request, void *rpc_data) {
         reply->paddr = packet_addr;
     }
     reply->cid = 0x80000009;
-    server = sif_rpc_search_svdata(request->sid, (S_1224D0 *)rpc_data);
+    server = sif_rpc_search_svdata(request->sid, rpc_data);
     if (server == 0) {
         reply->server = 0;
         reply->buff = 0;
     } else {
         reply->server = (s32)server;
-        reply->buff = *(s32 *)((u8 *)server + 8);
+        reply->buff = server->buff;
     }
     if (isceSifSendCmd(0x80000008, (s32)reply, 0x40, 0, 0, 0) == 0) {
-        i_set_alarm_00122560(0x800, sif_rpc_retry_bind_reply, reply);
+        i_set_alarm(0x800, sif_rpc_retry_bind_reply, reply);
     }
 }
 /* localdecomp:end func_00122560 */
@@ -254,47 +94,31 @@ typedef struct {
     void *pkt;
     s32 rpc_id;
     s32 sema;
-    s32 xC;
-    s32 x10;
+    s32 unk_0C;
+    s32 unk_10;
     s32 buff;
     s32 gp;
     void *end_func;
     void *end_param;
     s32 server;
-} SifRpcClient;
+} SifRpcBindHandlerSifRpcClient;
 
-typedef struct {
-    u8 pad[0x14];
-    void *paddr;
-    s32 rpc_id;
-    void *client;
-    s32 rno;
-} SifBindPacket;
-
-typedef struct {
-    s32 attr;
-    s32 option;
-    s32 init_count;
-    s32 max_count;
-    s32 numWaitThreads;
-    void *name;
-} SemaCreateParams;
 
 extern u8 sif_rpc_data[];
 extern char sif_bind_sema_name[];
 extern SifBindPacket *get_available_rpc_packet(void *);
-extern s32 create_sema_syscall_00122630(SemaCreateParams *);
+extern s32 create_sema_syscall(SemaCreateParams *);
 extern s32 delete_sema_syscall(s32);
 extern void wait_sema_syscall(s32);
 
 /* Binds an RPC client to the server with service id rno on the other processor. Mode bit 0
    returns without waiting. Returns 0, -1 if no packet is free, -2 if the send fails or -3 if the
    semaphore cannot be created. */
-s32 func_00122630(SifRpcClient *client, s32 service_id, s32 mode) {
+s32 sif_bind_rpc(SifRpcBindHandlerSifRpcClient *client, s32 service_id, s32 mode) {
     SifBindPacket *packet;
     SemaCreateParams sema_params;
 
-    client->x10 = 0;
+    client->unk_10 = 0;
     client->server = 0;
     packet = get_available_rpc_packet(sif_rpc_data);
     if (packet == 0) {
@@ -309,13 +133,13 @@ s32 func_00122630(SifRpcClient *client, s32 service_id, s32 mode) {
         sema_params.option = 1;
         sema_params.name = sif_bind_sema_name;
         sema_params.init_count = 0;
-        client->sema = create_sema_syscall_00122630(&sema_params);
+        client->sema = create_sema_syscall(&sema_params);
         if (client->sema < 0) {
-            sif_rpc_free_packet((SifRpcPacket *)packet);
+            sif_rpc_free_packet(packet);
             return -3;
         }
         if (sceSifSendCmd(0x80000009, (s32)packet, 0x40, 0, 0, 0) == 0) {
-            sif_rpc_free_packet((SifRpcPacket *)packet);
+            sif_rpc_free_packet(packet);
             delete_sema_syscall(client->sema);
             return -2;
         }
@@ -325,7 +149,7 @@ s32 func_00122630(SifRpcClient *client, s32 service_id, s32 mode) {
     }
     client->sema = -1;
     if (sceSifSendCmd(0x80000009, (s32)packet, 0x40, 0, 0, 0) == 0) {
-        sif_rpc_free_packet((SifRpcPacket *)packet);
+        sif_rpc_free_packet(packet);
         return -2;
     }
     return 0;

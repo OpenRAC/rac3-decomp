@@ -52,10 +52,13 @@
 #define boss_fight_helpers_order_attacks func_L21_00338B00
 #define boss_fight_helpers_cleared func_L21_00338C20
 #define boss_fight_health_below_percent func_L21_00338CC8
+#define obani_boss_target_is_boss_class func_L21_00338D38
 #define boss_fight_count_for_substate func_L21_00338D60
 #define boss_fight_group_follow_health func_L21_00338DF8
 #define boss_fight_machines_produce func_L21_00339088
+#define obani_boss_camera_setup func_L21_00339148
 #define obani_boss_keep_in_arena func_L21_00339190
+#define obani_boss_state_is_6 func_L21_00339248
 #define boss_fight_line_start func_L21_00339258
 #define boss_fight_line_stop func_L21_003392E0
 #define boss_fight_line_finished func_L21_003393C0
@@ -80,6 +83,7 @@
 #define obani_boss_start_taunt func_L21_003AA108
 #define obani_boss_vanish func_L21_003AA160
 #define obani_boss_appear func_L21_003AA1C0
+#define obani_boss_set_movement_enabled func_L21_003AA258
 #define obani_boss_set_health_floor func_L21_003AA290
 #define obani_boss_set_status func_L21_003AA2A0
 #define obani_boss_get_status func_L21_003AA2B0
@@ -89,10 +93,12 @@
 #define obani_boss_get_spot func_L21_003AA2F0
 #define obani_boss_is_hidden func_L21_003AA300
 #define obani_boss_is_warping func_L21_003AA310
+#define obani_boss_is_waiting func_L21_003AA338
 #define holo_screen_update func_L21_003AA740
 #define holo_screen_draw func_L21_003AABA0
 #define boss_fight_group_member_set_variant func_L21_003AB440
 #define boss_fight_group_member_is_out func_L21_003AB490
+#define obani_boss_collision_clear func_L21_003AB4A0
 #define obani_teleporter_update func_L21_003AEB70
 #define obani_teleporter_init func_L21_003AF758
 #define obani_teleporter_perceive func_L21_003AF988
@@ -129,6 +135,7 @@
 #define obani_shockwave_draw func_L21_003B1F10
 #define obani_flame_shot_update func_L21_003B2688
 #define obani_timed_blast_shot_spawn func_L21_003B2A40
+#define obani_boss_part_setup func_L21_003BE250
 #define vendor_offers_item_obani func_L21_003F27E8
 #define obani_flicker_quad_draw func_L21_003FC738
 #define obani_flicker_quad_layers_draw func_L21_003FC9A8

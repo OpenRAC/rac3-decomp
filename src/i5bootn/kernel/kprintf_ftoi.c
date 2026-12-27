@@ -5,10 +5,6 @@
 /* --- end of declarations from other files --- */
 
 /* declarations of 8010A8.c's earlier functions (tools/port_from_us.py) */
-extern int get_memory_size_i5bootn(void);
-extern void init_tlb_i5bootn(void);
-extern void func_00801138(void);
-extern int func_008014A0(int);
 
 /* localdecomp:start func_00801510 */
 /* Double (bits in a GPR, soft-float) to int, rounding the last two shifted-out bits; 9999 when too
@@ -17,7 +13,7 @@ extern int func_008014A0(int);
    delay slot (binutils 2.10 does, this project's assemblers don't). Here the shifts are two
    separate instructions, so gcc's own delay-slot pass puts the second one there; the empty asm
    stops combine from merging them back. The value is the same, sign-extended in $v0. */
-long func_00801510(double d) {
+long kprintf_ftoi_i5bootn(double d) {
     union { double d; unsigned long u; } x;
     long e;
     x.d = d;
@@ -33,7 +29,7 @@ long func_00801510(double d) {
         if ((x.u & 3) == 3) x.u = (x.u >> 2) + 1;
         else x.u >>= 2;
     } else {
-        x.u <<= (int)e;
+        x.u <<= e;
     }
     {
         long t = x.u << 32;

@@ -2,19 +2,15 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_VEHICLES_DRAW_SHIP_ENGINE_EXHAUST_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_VEHICLES_DRAW_SHIP_ENGINE_EXHAUST_H
 
-#undef ship_exhaust_jet_vector_003BFEB0v
-#define ship_exhaust_jet_vector_003BFEB0v D_001D8EF0_003BFEB0v
-#undef ship_exhaust_quad_corners_003BFEB0v
-#define ship_exhaust_quad_corners_003BFEB0v D_001D8F10_003BFEB0v
-#undef ship_exhaust_quad_uvs_003BFEB0v
-#define ship_exhaust_quad_uvs_003BFEB0v D_001D8F50_003BFEB0v
-#undef ship_exhaust_haze_uv_offsets_003BFEB0v
-#define ship_exhaust_haze_uv_offsets_003BFEB0v D_001D8F70_003BFEB0v
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef ship_engine_state_003BFEB0
-#define ship_engine_state_003BFEB0 D_001DA318_003BFEB0
-#undef ship_engine_state_003BFEB0v
-#define ship_engine_state_003BFEB0v D_001DA318_003BFEB0v
+#undef ship_exhaust_jet_vector
+#define ship_exhaust_jet_vector D_001D8EF0_003BFEB0v
+#undef ship_exhaust_quad_corners
+#define ship_exhaust_quad_corners D_001D8F10_003BFEB0v
+#undef ship_exhaust_quad_uvs
+#define ship_exhaust_quad_uvs D_001D8F50_003BFEB0v
+#undef ship_exhaust_haze_uv_offsets
+#define ship_exhaust_haze_uv_offsets D_001D8F70_003BFEB0v
+#undef ship_engine_state
+#define ship_engine_state D_001DA318_003BFEB0v
 
 #endif

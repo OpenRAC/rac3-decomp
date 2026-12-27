@@ -1,14 +1,22 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 #include "names/variants/levels/shared/render/upload_texture_images.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_0059FC80 */
-typedef struct { s32 type; s32 packed; s32 offset; s32 size; } TextureUploadEntry;
-typedef struct { u8 p0[0x20]; s32 w20; u8 p24[0x10]; s32 w34; } VramLayoutUploadView;
-typedef struct { u8 d[0x60]; } GsLoadImagePacket;
+typedef struct {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ s32 packed;
+    /* 0x08 */ s32 offset;
+    /* 0x0C */ s32 size;
+} TextureUploadEntry;
+typedef struct {
+    /* 0x00 */ u8 d[0x60];
+} GsLoadImagePacket;
 
-extern VramLayoutUploadView mp_vram_layout;
+extern struct MpVramLayout mp_vram_layout;
 extern s32 vram_alloc_next_mp;
 extern s32 texture_allocation_base_mp;
 extern s32 vram_alloc_next_mp_sda;
@@ -21,10 +29,10 @@ extern void sce_gs_sync_path(s32, s32);
 /* Uploads textures from base to GS memory: first count entries (8-bit, 16-bit or 32-bit, chosen
    by the entry's pixel format) at consecutive blocks, then palettes more PSMT8H images from a
    second VRAM base. */
-void func_L39_0059FC80(s32 base, s32 image_count, s32 indexed_count, TextureUploadEntry *entry) {
+void upload_texture_images(s32 base, s32 image_count, s32 indexed_count, TextureUploadEntry *entry) {
     GsLoadImagePacket load_image;
     s32 i, j, vram_addr;
-    texture_allocation_base_mp = vram_alloc_next_mp_sda = mp_vram_layout.w20;
+    texture_allocation_base_mp = vram_alloc_next_mp_sda = mp_vram_layout.palette_base;
     for (i = 0; i < image_count; i++, entry++) {
         s32 pixels = base + entry->size;
         s32 packed = entry->packed;
@@ -52,7 +60,7 @@ void func_L39_0059FC80(s32 base, s32 image_count, s32 indexed_count, TextureUplo
         sce_gs_sync_path(0, 0);
     }
     texture_allocation_base_mp_sda = vram_alloc_next_mp;
-    vram_addr = mp_vram_layout.w34;
+    vram_addr = mp_vram_layout.pixel_base;
     for (j = 0; j < indexed_count; j++, entry++) {
         s32 packed = entry->packed;
         s32 pixels = base + entry->offset;

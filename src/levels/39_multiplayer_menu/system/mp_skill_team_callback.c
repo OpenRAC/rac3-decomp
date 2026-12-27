@@ -3,33 +3,21 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/system/mp_skill_team_callback.h"
+#include "structs/globals_ui.h"
 
 /* declared by functions of L39_006DC228.c, which this file was cut from */
 extern u8 mp_network_state[];
 extern void *mp_lobby_context;
 extern s32 mp_ladder_read_stats(s32, s32, s32, s32 *);
 extern void mp_ladder_write_stats(s32, s32, s32 *);
-typedef struct {
-    s32 ids[8];
-    f32 a[8];
-    f32 b[8];
-    char pad[0x8C - 0x60];
-    s32 count;
-    char pad2[0xA4 - 0x90];
-} S_006E0150_Ent;
-typedef struct {
-    char pad[0x100];
-    s32 active[8];
-    char pad2[0x2E8 - 0x120];
-    S_006E0150_Ent ent[8];
-} MpSkillMatchResult;
-extern MpSkillMatchResult mp_results_block;
 
 /* localdecomp:start func_L39_006E0B18 */
 extern void mp_skill_update_teams();
  
-/* mp_skill_team_callback: Forward the rating callback to the two-team calculation. The matched
- * wrapper leaves its arguments implicit. */
+/*
+ * Forward the rating callback to the two-team calculation. The matched wrapper leaves its
+ * arguments implicit.
+ */
 void mp_skill_team_callback(void) {
     mp_skill_update_teams();
 }
@@ -65,8 +53,10 @@ extern f32 mp_match_summary_enabled __attribute__((section(".data")));
 typedef void (*F_006E0B38)(f32 *, f32 *, s32, s32, s32, s32, s32);
 extern F_006E0B38 mp_skill_update_methods[2];
 
-/* mp_skill_finish_match: Skip offline or ineligible matches. Update this mode and the
- * three-mode averages, publish player stats and optionally send the match summary. */
+/*
+ * Skip offline or ineligible matches. Update this mode and the three-mode averages, publish player
+ * stats and optionally send the match summary.
+ */
 void mp_skill_finish_match(void) {
     s32 stats[100];
     s32 playerCount;

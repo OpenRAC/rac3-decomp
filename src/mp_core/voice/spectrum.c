@@ -23,8 +23,10 @@ extern void voice_weight_predictor(const f32 *, f32 *, s32, f32);
 extern void voice_prediction_power(f32 *, s32, f32 *, s32);
 
 /* localdecomp:start voice_select_spectral_peaks */
-/* voice_select_spectral_peaks: Keep peaks among count energy bins above both the prediction floor
- * and a fraction of peak. Write indices and peakCount. */
+/*
+ * Keep peaks among count energy bins above both the prediction floor and a fraction of peak. Write
+ * indices and peakCount.
+ */
 void voice_select_spectral_peaks(f32 *energy, s32 count, f32 peak, s32 *indices, s32 *peakCount)
 {
     f32 coeff[8];
@@ -70,8 +72,10 @@ extern void voice_vu_inverse_fft(f32 *, f32 *, s32);
 extern void voice_inverse_real_fft(f32 *, f32 *, s32);
 
 /* localdecomp:start voice_spectrum_correlation */
-/* voice_spectrum_correlation: Resample count energy bins and invert a 128-point spectrum. Write
- * correlations for lags zero through order to out. */
+/*
+ * Resample count energy bins and invert a 128-point spectrum. Write correlations for lags zero
+ * through order to out.
+ */
 void voice_spectrum_correlation(f32 *energy, s32 count, f32 *out, s32 order)
 {
     f32 real[65];
@@ -117,8 +121,7 @@ extern void voice_vu_forward_fft(f32 *, f32 *, s32);
 extern void voice_real_fft(f32 *, f32 *, s32);
 
 /* localdecomp:start voice_prediction_power */
-/* voice_prediction_power: Transform coeff through order and sample the squared magnitude at count
- * frequencies into out. */
+/* Transform coeff through order and sample the squared magnitude at count frequencies into out. */
 void voice_prediction_power(f32 *coeff, s32 order, f32 *out, s32 count)
 {
     f32 real[65];
@@ -192,8 +195,10 @@ extern s32 voice_nearest_pair(const f32 *, const f32 *, s32);
 extern void voice_read_pair(u32, const f32 *, u32, f32 *);
 
 /* localdecomp:start voice_quantize_spectrum */
-/* voice_quantize_spectrum: Predict and code six pairs from length values in data. Select
- * codebooks by factor and store both codes and the reconstruction. */
+/*
+ * Predict and code six pairs from length values in data. Select codebooks by factor and store both
+ * codes and the reconstruction.
+ */
 void voice_quantize_spectrum(f32 *data, s32 *codes, s32 length, f32 factor)
 {
     f32 work[12];
@@ -252,8 +257,10 @@ void voice_quantize_spectrum(f32 *data, s32 *codes, s32 length, f32 factor)
 /* localdecomp:end voice_quantize_spectrum */
 
 /* localdecomp:start voice_predict_vector */
-/* voice_predict_vector: Multiply rows of matrix by the width preceding values in vector and write
- * the prediction to output. */
+/*
+ * Multiply rows of matrix by the width preceding values in vector and write the prediction to
+ * output.
+ */
 void voice_predict_vector(const f32 *vector, s32 width, const f32 *matrix, f32 *output, s32 rows)
 {
     s32 rowIndex;

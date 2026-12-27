@@ -1,16 +1,14 @@
 #include "common.h"
-#include "names/levels/boot_elf.h"
 #include "names/levels/data_21.h"
 #include "names/levels/level_21.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/21_obani_draco/gameplay/pickups/vendor_offers_item_obani.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct { int key; int off; } VendorItemLevel;
 
 /* localdecomp:start func_L21_003F27E8 */
-/* PAL port of the NTSC-U match src/us/levels/func_L21_003F0228.c */
-
-extern VendorItemLevel vendor_item_levels[];
+extern struct VendorItemLevels vendor_item_levels[];
 __asm__(".extern D_L21_002DA0C0, 16");
 extern unsigned char level_visited[8];
 __asm__(".extern D_1D5570, 16");
@@ -26,7 +24,7 @@ int vendor_offers_item_obani(int key, int slot) {
     if (key == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
     for (i = 0; vendor_item_levels[i].key != 0; i++) {
         if (key == vendor_item_levels[i].key) {
-            if (vendor_item_levels[i].off == slot || level_visited[vendor_item_levels[i].off] != 0) return 1;
+            if (vendor_item_levels[i].level == slot || level_visited[vendor_item_levels[i].level] != 0) return 1;
             return 0;
         }
     }

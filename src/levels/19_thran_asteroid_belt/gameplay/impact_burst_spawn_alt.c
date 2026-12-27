@@ -3,11 +3,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/thran_asteroid_belt_records.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L19_003C41F0 */
-typedef int u128_t_3C41F0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3C41F0;
 __asm__(".extern D_L19_001DE908, 4");
 __asm__(".extern D_L19_001DE910, 4");
 __asm__(".extern D_L19_001DE914, 4");
@@ -25,8 +25,8 @@ extern f32 thran_impact_alt_spark_rise_max;
 extern f32 thran_impact_alt_spark_gravity;
 extern f32 thran_impact_alt_spark_size_min;
 extern f32 thran_impact_alt_spark_size_max;
-extern V4_3C41F0 camera_position;
-extern V4_3C41F0 hero_gravity_down;
+extern vu0_v4 camera_position;
+extern vu0_v4 hero_gravity_down;
 extern u8 *thran_particle_texture_table[];
 extern f32 rand_range_signed(f32, f32);
 extern s32 rand_below(s32);
@@ -39,21 +39,21 @@ extern void dir_from_angles(void *, f32, f32, f32);
 extern s32 rand_int(s32, s32);
 extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct ImpactBurstSpawnSmoke *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Impact effect at a point: sparks thrown within 60 degrees of the direction to the camera,
    puffs of dark smoke and two glows. The glows move the caller's point towards the camera as
    they are placed. A non-zero flag picks the lower of two ranges for one glow argument (probably
    its life). The last argument is unused. */
-void impact_burst_spawn_alt(void *position, s32 smoke_count, s32 spark_count, s32 flag, u8 *moby) {
-    V4_3C41F0 *point = position;
-    V4_3C41F0 axis;
-    V4_3C41F0 velocity;
-    V4_3C41F0 to_camera;
-    V4_3C41F0 spawn;
-    V4_3C41F0 offset;
-    V4_3C41F0 glow_pos;
+void impact_burst_spawn_alt(void *position, s32 smoke_count, s32 spark_count, s32 flag, struct Moby *moby) {
+    vu0_v4 *point = position;
+    vu0_v4 axis;
+    vu0_v4 velocity;
+    vu0_v4 to_camera;
+    vu0_v4 spawn;
+    vu0_v4 offset;
+    vu0_v4 glow_pos;
     s32 spin;
     s32 k;
     s32 i, j;
@@ -62,11 +62,11 @@ void impact_burst_spawn_alt(void *position, s32 smoke_count, s32 spark_count, s3
     f32 size;
     f32 yaw;
     f32 pitch;
-    u8 *smoke;
-    u8 *smoke_data;
+    struct ImpactBurstSpawnSmoke *smoke;
+    struct ImpactBurstSpawnSmokeData *smoke_data;
     u8 *glow;
 
-    *(u128_t_3C41F0 *)&axis = 0;
+    *(vu0_q *)&axis = 0;
     axis.z = 1.0f;
     axis.w = 1.0f;
     vec_sub_ab(&to_camera, &camera_position, point);
@@ -96,14 +96,14 @@ void impact_burst_spawn_alt(void *position, s32 smoke_count, s32 spark_count, s3
             offset.z = point->z + rand_range_signed(0.0f, 0.1f);
             smoke = particle_spawn_smoke(&offset, 0.0f, 1.0f, 1.01f, size, k, &spawn, 0x7F202020, 0);
             if (smoke != 0) {
-                *(s16 *)(smoke + 0xA) = 0x4B;
-                smoke_data = smoke + 0x20;
-                smoke[0x3] = 0x44;
-                smoke[0x9] = 0x44;
-                *(f32 *)(smoke_data + 0x1C) = 4.0f;
-                *(s32 *)(smoke_data + 0x4) = 3;
-                smoke_data[0xA] = 0x30;
-                smoke_data[0xB] = smoke[0xA];
+                smoke->unk_0A = 0x4B;
+                smoke_data = (u8 *)smoke + 0x20;
+                smoke->unk_03 = 0x44;
+                smoke->unk_09 = 0x44;
+                smoke_data->unk_1C = 4.0f;
+                smoke_data->unk_04 = 3;
+                smoke_data->unk_0A = 0x30;
+                smoke_data->unk_0B = smoke->unk_0A;
             }
         }
     }

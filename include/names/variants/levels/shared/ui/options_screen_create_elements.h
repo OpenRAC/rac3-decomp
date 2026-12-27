@@ -2,12 +2,14 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_OPTIONS_SCREEN_CREATE_ELEMENTS_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_OPTIONS_SCREEN_CREATE_ELEMENTS_H
 
-#undef text_get_004903F0
-#define text_get_004903F0 func_00381FF0_004903F0
-#undef gui_element_set_position_004903F0
-#define gui_element_set_position_004903F0 func_L01_00516470_004903F0
-#undef gui_element_set_size_004903F0
-#define gui_element_set_size_004903F0 func_L01_00517538_004903F0
+#undef text_get
+#define text_get func_00381FF0_004903F0
+#undef gui_element_set_position
+#define gui_element_set_position func_L01_00516470_004903F0
+#undef gui_element_set_flags_level
+#define gui_element_set_flags_level func_L01_00516B90_004903F0
+#undef gui_element_set_size
+#define gui_element_set_size func_L01_00517538_004903F0
 #undef gui_l01_container_create
 #define gui_l01_container_create func_L01_00518D40_004903F0
 

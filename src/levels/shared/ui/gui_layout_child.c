@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 typedef struct Obj_4917A0 Obj_4917A0;
 typedef struct {
@@ -12,18 +13,6 @@ struct Obj_4917A0 {
     s32 pad;
     Vt_4917A0 *vt;
 };
-typedef struct S_492AF0 S_492AF0;
-typedef struct { u8 pad[0xC]; void (*fC)(S_492AF0 *); } V_492AF0;
-struct S_492AF0 { s32 f0; V_492AF0 *vt; };
-typedef struct Obj_492EE8 Obj_492EE8;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj_492EE8 *);
-} Vt_492EE8;
-struct Obj_492EE8 {
-    s32 pad;
-    Vt_492EE8 *vt;
-};
 
 /* declared by functions of L01_00494F98.c, which this file was cut from */
 extern void gui_slot_release(s32);
@@ -31,7 +20,6 @@ extern void detail_screen_gui_release(void);
 extern void detail_screen_list_create(s32 a, s32 b);
 extern void gui_container_add(s32, s32);
 extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
-extern void detail_screen_preview_layout(s32 a, s32 b);
 extern f32 detail_screen_outline_thickness_x;
 extern f32 detail_screen_outline_thickness_y;
 extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
@@ -39,19 +27,15 @@ extern s32 gui_element_set_flags(s32, s32, s32);
 
 /* localdecomp:start func_L01_00497680 */
 extern f32 detail_screen_inset_x;
-extern f32 detail_screen_outline_thickness_x;
-extern f32 detail_screen_outline_thickness_y;
 extern s32 detail_screen_footer_label_offset_x;
 extern f32 detail_screen_footer_icon_shrink;
 extern f32 detail_screen_footer_value_offset_x;
 extern f32 detail_screen_footer_value_fit_width;
-extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
-extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_text_set_shrink_to_fit(s32, s32);
 extern s32 gui_text_set_fit(s32, f32, f32);
-extern void func_L01_00516B90(s32, s32, s32);
+extern void gui_element_set_flags_level(s32, s32, s32);
 extern s32 text_get(s32);
 extern void gui_container_add_four(s32, s32, s32, s32, s32);
 
@@ -72,10 +56,10 @@ void detail_screen_footer_create(s32 parent_id, s32 rect) {
     gui_text_set_shrink_to_fit(0x47001E, 1);
     gui_text_set_fit(0x47001E, detail_screen_footer_value_fit_width, 0.0f);
     gui_element_set_flags(0x47001E, 0x40, 1);
-    func_L01_00516B90(0x47001E, 2, 3);
+    gui_element_set_flags_level(0x47001E, 2, 3);
     gui_text_create(0x47001F, text_get(0xCA7), 0x8066CCFF, area[0] - area[2] * 0.5f + (f32)detail_screen_footer_label_offset_x * 0.001953125f, area[1], 1.0f, 1.0f);
     gui_element_set_flags(0x47001F, 0x40, 1);
-    func_L01_00516B90(0x47001F, 1, 3);
+    gui_element_set_flags_level(0x47001F, 1, 3);
     gui_container_add_four(parent_id, 0x47001D, 0x470020, 0x47001E, 0x47001F);
 }
 /* localdecomp:end func_L01_00497680 */
@@ -88,8 +72,6 @@ extern f32 detail_screen_divider_y;
 extern f32 detail_screen_divider_width;
 extern f32 detail_screen_divider_height;
 extern f32 detail_screen_row_step_reduction;
-extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
-extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_container_add_two(s32, s32, s32);
 
 /* Creates a divider sprite, an outline and five evenly spaced text rows with separator sprites
@@ -118,7 +100,6 @@ void detail_screen_list_create(s32 parent_id, s32 rect) {
 /* localdecomp:end func_L01_004978A8 */
 
 /* localdecomp:start func_L01_00497AC8 */
-extern f32 detail_screen_inset_x;
 extern f32 detail_screen_inset_y;
 extern f32 gui_layout_child_size(s32 a0, f32 a, f32 b);
 extern f32 gui_layout_child_center(s32 a0, f32 a, f32 b, f32 c);

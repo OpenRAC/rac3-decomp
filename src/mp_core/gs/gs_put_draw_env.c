@@ -7,8 +7,10 @@
 extern char mp_gs_draw_timeout[];
 extern s32 func_00128BF0_00139D20(char *, ...);
 
-/* sce_gs_put_draw_env: Submit the draw environment at tag through GIF DMA. Return zero when
- * started or -1 if the channel stays busy. */
+/*
+ * Submit the draw environment at tag through GIF DMA. Return zero when started or -1 if the
+ * channel stays busy.
+ */
 s32 sce_gs_put_draw_env(u64 *tag)
 {
     u32 polls = 0;
@@ -39,13 +41,21 @@ extern void *gs_parameters(void);
 extern long wait_vblank_flag();
 extern void mp_wait_vblank_start();
 
-/* mp_sce_gs_sync_v: Wait for vertical blank using the installed callback flag or by polling.
- * Return the GS field bit for interlaced output and one otherwise. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 unk_08;
+} GsPutDrawEnvGraphics;
+
+
+/*
+ * Wait for vertical blank using the installed callback flag or by polling. Return the GS field bit
+ * for interlaced output and one otherwise.
+ */
 s32 mp_sce_gs_sync_v(void)
 {
-    u8 *graphics;
+    GsPutDrawEnvGraphics *graphics;
     graphics = gs_parameters();
-    if (*(s32 *)(graphics + 8) == 0)
+    if (graphics->unk_08 == 0)
     {
         mp_wait_vblank_start();
         if (*(s16 *)graphics != 1)
@@ -62,7 +72,7 @@ s32 mp_sce_gs_sync_v(void)
         {
             return 1;
         }
-        return (s32)field;
+        return field;
     }
 }
 /* localdecomp:end mp_sce_gs_sync_v */

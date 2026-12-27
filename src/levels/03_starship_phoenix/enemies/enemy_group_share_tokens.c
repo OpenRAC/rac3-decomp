@@ -3,25 +3,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/single/d_l03_001df99c.h"
+#include "structs/moby.h"
 
-typedef struct VrCourseFinishVars {
-    u8 pad0[0xF2];
-    u16 f2;
-    u8 f4;
-    u8 pad1[0x108 - 0xF5];
-    s32 f108;
-} VrCourseFinishVars;
-
-typedef struct EnemyGroupTokenVars {
-    u8 pad[0xB4];
-    s32 cnt[16];
-} EnemyGroupTokenVars;
-
-typedef struct { u8 pad0[0x30]; u8 b30[0x40]; u8 b70[0x10]; } Ent_32CF78;
-typedef struct { u8 pad0[0x68]; struct { u8 pad[0xD0]; s32 idx; } *p68; } Obj_32CF78;
 
 /* declared by functions of L03_0032CED0.c, which this file was cut from */
-extern s32 enemy_group_share_tokens(void *p, s32 i);
+extern s32 enemy_group_share_tokens(struct Moby *p, s32 i);
 
 /* localdecomp:start func_L03_0032D348 */
 typedef struct S_0032D348 {
@@ -42,8 +28,8 @@ s32 enemy_l03_group_token_take(void *arg0, u8 *arg1);
 /* Hands attack tokens of one enemy group to the member nearest the hero, taking the token from
    the farthest holder when none is free. Returns 1 if the group has a member in moby state 4 or
    higher. */
-s32 enemy_group_share_tokens(void *controller, s32 group) {
-    S_0032D348 *vars = *(S_0032D348 **)((char *)controller + 0x68);
+s32 enemy_group_share_tokens(struct Moby *controller, s32 group) {
+    S_0032D348 *vars = controller->pvar;
     s32 none_free = vars->cnt[group] < 1;
     s32 any_left = 0;
     u8 *farthest_holder = 0, *nearest = 0;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_0069E5C0 */
 extern u8 mp_two_choice_methods[];
@@ -36,16 +37,18 @@ typedef struct TwoChoicePage {
     u8 pad[0x178];
 } TwoChoicePage;
 
-/* H_0069E5C0: (item, text, x, y, width, height) Prepare the item description. */
-static __inline__ void H_0069E5C0(void *item, s32 text, f32 x, f32 y, f32 width, f32 height)
+/* Prepare the item description. */
+static __inline__ void H_0069E5C0(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
-    *(s32 *)item = 0;
+    item->item = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* mp_two_choice_init: (screen) Screen 41 (two-choice popup). Build two centered actions whose
- * captions are supplied by the caller. Return the initialized screen. */
-void *mp_two_choice_init(u8 *screen) {
+/*
+ * Screen 41 (two-choice popup). Build two centered actions whose captions are supplied by the
+ * caller. Return the initialized screen.
+ */
+void *mp_two_choice_init(struct MpStatsScreen *screen) {
     TwoChoiceItem top;
     TwoChoiceItem bottom;
     TwoChoicePage page;
@@ -58,8 +61,8 @@ void *mp_two_choice_init(u8 *screen) {
         f32 x = D_001DCCB8_sda;
         f32 y = D_001DCCBC_sda + (D_001DCCC4_sda - D_001DCCC8_sda) * -0.5f * half;
         f32 width = D_001DCCC0_sda - (D_001DCCC8_sda + D_001DCCC8_sda);
-        *(void **)(screen + 0x60) = mp_two_choice_methods;
-        *(void **)(screen + 0x2A4) = screen + 0x2B0;
+        screen->unk_60 = mp_two_choice_methods;
+        screen->unk_2A4 = &screen->unk_2B0;
         H_0069E5C0(&top, (s32)mp_two_choice_empty_text, x, y, width, 0.05f);
     }
     top.type = 1;

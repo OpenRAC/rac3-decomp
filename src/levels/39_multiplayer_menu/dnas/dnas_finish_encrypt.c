@@ -5,8 +5,7 @@
 extern s32 alg_encrypt_finish_checked(s32, s32 *, s32 *, s32, s32, s32);
 extern void crypto_handle_free(s32 *);
 
-/* dnas_finish_encrypt: Finalize and release the encryption context. Return the finalization
- * status. */
+/* Finalize and release the encryption context. Return the finalization status. */
 s32 dnas_finish_encrypt(s32 context) {
     s32 tail[4];
     s32 length;

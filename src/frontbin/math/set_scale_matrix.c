@@ -9,7 +9,7 @@ extern void mat4_multiply();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D2D0 */
-/* the boot_elf twin func_0038D6B0's VU0 block, with the matrix and the scale as operands: a
+/* the boot_elf twin `mat4_scale_uniform`'s VU0 block, with the matrix and the scale as operands: a
    scale matrix, diag(s, s, s, 1) */
 void mat4_scale_uniform(void *m, f32 s) {
     __asm__ __volatile__(
@@ -33,7 +33,7 @@ void mat4_scale_uniform(void *m, f32 s) {
 /* localdecomp:end func_0038D2D0 */
 
 /* localdecomp:start func_0038D308 */
-/* `mat3_from_euler_vu0` log: the boot_elf twin func_0038D6E8 (src/boot_elf/text/38D6B0.c) with its name moved; vu0 macro-mode
+/* `mat3_from_euler_vu0` log: the boot_elf twin `mat3_from_euler_vu0` (src/boot_elf/text/38D6B0.c) with its name moved; vu0 macro-mode
    code (lqc2/vcallms/qmfc2.i/sqc2) in asm, as the twin and the file's other vu0 functions. The `qmfc2.i $at`
    line is wrapped in `.set noat` (SN's ps2as, this code's assembler before 38D278.c was cut at 0x0038D2D0,
    rejects it without), and `.set noreorder` keeps the return's delay slot empty, as in the twin. */
@@ -54,7 +54,7 @@ void mat3_from_euler_vu0(void) {
 /* localdecomp:end func_0038D308 */
 
 /* localdecomp:start func_0038D328 */
-/* the boot_elf twin func_0038D6E8's sequence with a fourth row: the micro subroutine at 0xC80
+/* the boot_elf twin `mat3_from_euler_vu0`'s sequence with a fourth row: the micro subroutine at 0xC80
    builds the rotation from the angles in vf1, then four rows out */
 void matrix_from_angles(void *out, void *in) {
     __asm__ __volatile__(

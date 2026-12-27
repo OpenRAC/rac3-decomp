@@ -3,12 +3,11 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/gui_textbox_set_position.h"
+#include "structs/shared_ui_records.h"
+#include "structs/gui.h"
+#include "structs/ui_types.h"
+#include "structs/gui_handlers.h"
 
-typedef struct { s32 key; s32 val; } E;
-typedef struct { s32 pad; s32 n; E e[3]; } T;
-typedef struct { u8 pad[0x10]; s32 (*isA)(void *, s32); } VT_E;
-
-typedef struct { u8 pad[0x10]; s32 (*isA)(void *, s32); } GuiIsKindVtable;
 
 /* localdecomp:start func_L01_0051AD70 */
 extern s32 gui_l01_handlers_add_small_value(void *, s32, void *);
@@ -19,17 +18,17 @@ extern s32 gui_l01_handlers_find_small_value();
    empty or removed slot of the probe sequence. Returns 0 if the table is full or already has the
    key. */
 s32 gui_l01_handlers_add_small_value(void *table_ptr, s32 key, void *handler) {
-    T *table = table_ptr;
-    if (table->n < 3) {
+    GuiSmallHandlerAddresses *table = table_ptr;
+    if (table->count < 3) {
         if (gui_l01_handlers_find_small_value() == 0) {
             s32 i;
             for (i = 0; i < 3; i++) {
                 s32 home = (u32)key % 3; s32 step = key & 1;
                 s32 slot = (u32)(home + i * (step + 1)) % 3;
-                if (table->e[slot].val == 0 || table->e[slot].val == (s32)&gui_l01_removed_handler_small_value) {
-                    table->e[slot].val = (s32)handler;
-                    table->e[slot].key = key;
-                    table->n++;
+                if (table->slots[slot].handler == 0 || table->slots[slot].handler == (s32)&gui_l01_removed_handler_small_value) {
+                    table->slots[slot].handler = (s32)handler;
+                    table->slots[slot].key = key;
+                    table->count++;
                     return 1;
                 }
             }
@@ -40,14 +39,13 @@ s32 gui_l01_handlers_add_small_value(void *table_ptr, s32 key, void *handler) {
 /* localdecomp:end func_L01_0051AD70 */
 
 /* localdecomp:start func_L01_0051AE48 */
-extern s32 gui_textbox_set_position(u8 *p, f32 a, f32 b);
+extern s32 gui_textbox_set_position(struct GuiElement *, f32 a, f32 b);
 
 extern s32 gui_textbox_type_id_0051AE48[];
 extern void gui_element_set_position_front(void *, f32, f32);
-/* Sets the element's position (+0x10, +0x14) if it is a text block element. Returns 1 then, else
-   0. */
-s32 gui_textbox_set_position(u8 *element, f32 x, f32 y) {
-    if ((*(VT_E **)(element + 8))->isA(element, gui_textbox_type_id_0051AE48[0])) {
+/* Sets the element's position if it is a text block element. Returns 1 then, else 0. */
+s32 gui_textbox_set_position(struct GuiElement *element, f32 x, f32 y) {
+    if (element->methods->is_kind(element, gui_textbox_type_id_0051AE48[0])) {
         gui_element_set_position_front(element, x, y);
         return 1;
     }
@@ -56,14 +54,14 @@ s32 gui_textbox_set_position(u8 *element, f32 x, f32 y) {
 /* localdecomp:end func_L01_0051AE48 */
 
 /* localdecomp:start func_L01_0051AEB8 */
-extern s32 gui_textbox_get_position(u8 *p, s32 a, s32 b);
+extern s32 gui_textbox_get_position(struct GuiElement *, s32 a, s32 b);
 extern void gui_element_get_position_front();
 extern s32 gui_textbox_type_id;
 
 /* Reads the element's position into the two outputs if it is a text block element. Returns 1
    then, else 0. */
-s32 gui_textbox_get_position(u8 *element, s32 x_out, s32 y_out) {
-    if ((*(VT_E **)(element + 8))->isA(element, gui_textbox_type_id)) {
+s32 gui_textbox_get_position(struct GuiElement *element, s32 x_out, s32 y_out) {
+    if (element->methods->is_kind(element, gui_textbox_type_id)) {
         gui_element_get_position_front(element, x_out, y_out);
         return 1;
     }
@@ -72,14 +70,13 @@ s32 gui_textbox_get_position(u8 *element, s32 x_out, s32 y_out) {
 /* localdecomp:end func_L01_0051AEB8 */
 
 /* localdecomp:start func_L01_0051AF20 */
-extern s32 gui_textbox_set_text(u8 *p, s32 a);
-extern s32 gui_textbox_type_id;
+extern s32 gui_textbox_set_text(struct GuiElement *, s32 a);
 
 extern void text_box_widget_set_text(void *, s32);
 /* Sets the element's string (kept by pointer), restarting the block if it needs to if it is a
    text block element. Returns 1 then, else 0. */
-s32 gui_textbox_set_text(u8 *element, s32 text) {
-    if ((*(VT_E **)(element + 8))->isA(element, gui_textbox_type_id)) {
+s32 gui_textbox_set_text(struct GuiElement *element, s32 text) {
+    if (element->methods->is_kind(element, gui_textbox_type_id)) {
         text_box_widget_set_text(element, text);
         return 1;
     }

@@ -6,8 +6,8 @@
 /* localdecomp:start func_L04_004AB470 */
 typedef struct UnlockRowAllBits {
     int key;
-    int a4;
-    int a8;
+    int unk_04;
+    int unk_08;
     unsigned bits;
     int mode;
     unsigned char unlocked;

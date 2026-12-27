@@ -3,10 +3,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L39_0059F0B8 */
-typedef struct { s16 f0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; s16 *fC; u8 pad10[0x30 - 0x10]; } PointLightPieceListsMp;
-typedef struct { u8 pad0[0x1A]; u16 f1A; u8 pad1C[4]; } LitTieBoundsMp;
+typedef struct {
+    /* 0x00 */ s16 unk_00;
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s16 unk_04;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ s16 *unk_0C;
+    /* 0x10 */ u8 pad10[0x30 - 0x10];
+} PointLightPieceListsMp;
 extern PointLightPieceListsMp point_light_piece_lists_mp[];
 __asm__(".extern D_L39_00241120, 16");
 __asm__(".extern D_L39_0024C9E4, 16");
@@ -23,26 +32,26 @@ void light_pieces_release_mp(s32 light_index) {
     PointLightPieceListsMp *lists = &point_light_piece_lists_mp[light_index];
     s32 i;
     s32 j;
-    if (lists->fC) {
-        light_pieces_release_ties(lists->fC + lists->f0, lists->fC + lists->f0 + lists->f2, light_index);
+    if (lists->unk_0C) {
+        light_pieces_release_ties(lists->unk_0C + lists->unk_00, lists->unk_0C + lists->unk_00 + lists->unk_02, light_index);
         if (*mp_local_player_count >= 2) {
             for (i = 1; i < *mp_local_player_count; i++) {
-                s16 *p = lists->fC + lists->f0;
+                s16 *p = lists->unk_0C + lists->unk_00;
                 LitTieBoundsMp *dst = tie_bounds_views[i];
-                for (j = 0; j < lists->f2; j++) {
-                    dst[*p].f1A = tie_bounds[*p].f1A;
+                for (j = 0; j < lists->unk_02; j++) {
+                    dst[*p].unk_1A = tie_bounds[*p].unk_1A;
                     p++;
                 }
             }
         }
-        lists->f0 = 0;
-        lists->f2 = 0;
-        light_pieces_release_shrubs(lists->fC + lists->f4, lists->fC + lists->f4 + lists->f6, light_index);
-        lists->f4 = 0;
-        lists->f6 = 0;
-        light_pieces_release_tfrags(lists->fC + lists->f8, lists->fC + lists->f8 + lists->fA, light_index);
-        lists->f8 = 0;
-        lists->fA = 0;
+        lists->unk_00 = 0;
+        lists->unk_02 = 0;
+        light_pieces_release_shrubs(lists->unk_0C + lists->unk_04, lists->unk_0C + lists->unk_04 + lists->unk_06, light_index);
+        lists->unk_04 = 0;
+        lists->unk_06 = 0;
+        light_pieces_release_tfrags(lists->unk_0C + lists->unk_08, lists->unk_0C + lists->unk_08 + lists->unk_0A, light_index);
+        lists->unk_08 = 0;
+        lists->unk_0A = 0;
     }
 }
 /* localdecomp:end func_L39_0059F0B8 */

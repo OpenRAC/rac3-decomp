@@ -4,8 +4,6 @@
 
 #undef pad_player
 #define pad_player D_001D52FC_003B4CD0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef menu_screen_entries_003B4878
 #define menu_screen_entries_003B4878 D_00337640_003B4878
 

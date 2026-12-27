@@ -1,24 +1,20 @@
-#include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0033E0C8 (src/levels/shared/L01_0033E0C8.c). */
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 /* localdecomp:start func_L01_0033D9D0 */
-typedef struct {
-    f32 pos[4], second[4], origin[4], attached[4];
-    f32 angle[3], velocity[3], scale[3];
-    f32 angle2[3], velocity2[3], scale2[3];
-    s32 timer, kind;
-    u8 *owner;
-    s32 remaining, duration, finished;
-} EnergyArc;
 #include "vu0.h"
-void func_L01_0033D9D0(u8 *owner, void *in) {
+/* Draws one energy arc: lays 25 points along a cubic curve from the arc's start to its end, with
+   the two orbit offsets as control points, jitters each one randomly and draws the ribbon. It is
+   brighter while the arc's timer is 7 or more. */
+void electric_arc_draw_l01_us(u8 *owner, void *in) {
     extern void vec_cubic(void *, void *, void *, void *, void *, f32);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388830(void *, void *, f32);
-    extern s32 func_0037E208(s32, s32);
-    extern void func_L01_0033DBD8(void *, s32, void *, s32);
-    EnergyArc *input = (EnergyArc *)in;
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern s32 rand_int_us(s32, s32);
+    extern void electric_arc_ribbon_draw_l01(void *, s32, void *, s32);
+    Effect *input = in;
     vu0_q points[25];
     vu0_v4 a, b, random;
     vu0_q *out = points;
@@ -39,13 +35,13 @@ void func_L01_0033D9D0(u8 *owner, void *in) {
         __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&b) : "j"(qb));
         vec_cubic(out, input->origin, input->attached, &a, &b, (f32)i / 23.0f);
         random.w = 0.0f;
-        random.x = func_0037E250(-1.0f, 1.0f);
-        random.y = func_0037E250(-1.0f, 1.0f);
-        random.z = func_0037E250(-1.0f, 1.0f);
-        func_00388830(&random, &random, 0.075f);
+        random.x = rand_range_us(-1.0f, 1.0f);
+        random.y = rand_range_us(-1.0f, 1.0f);
+        random.z = rand_range_us(-1.0f, 1.0f);
+        vec_set_length_us(&random, &random, 0.075f);
         vec_add_ab(out, out, &random);
     }
-    if (input->timer >= 7) func_L01_0033DBD8(owner, func_0037E208(64, 128), points, 25);
-    else func_L01_0033DBD8(owner, func_0037E208(0, 64), points, 25);
+    if (input->timer >= 7) electric_arc_ribbon_draw_l01(owner, rand_int_us(64, 128), points, 25);
+    else electric_arc_ribbon_draw_l01(owner, rand_int_us(0, 64), points, 25);
 }
 /* localdecomp:end func_L01_0033D9D0 */

@@ -3,29 +3,35 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/vector.h"
 
 /* localdecomp:start func_L39_00603658 */
-typedef struct { u8 b[8]; } MessageBoxOffsetCopyMp;
-typedef struct { u8 b[24]; } MessageBoxTextOffsetsCopyMp;
-typedef struct { f32 x, y; } MessageBoxOffsetMp;
-typedef struct { s32 v[6]; } MessageBoxTextOffsetsMp;
+typedef struct {
+    /* 0x00 */ u8 b[8];
+} MessageBoxOffsetCopyMp;
+typedef struct {
+    /* 0x00 */ u8 b[24];
+} MessageBoxTextOffsetsCopyMp;
+typedef struct {
+    /* 0x00 */ s32 v[6];
+} MessageBoxTextOffsetsMp;
 typedef struct {
     f32 *pos;            /* 0x0 */
-    u8 p4[4];
+    u8 unk_04[4];
     u32 *col;            /* 0x8 */
     u32 *c;              /* 0xC */
-    u8 r1[0x3C];         /* 0x10 */
-    u8 r2[0x13C];        /* 0x4C */
+    u8 widget[0x3C];         /* 0x10 */
+    u8 widget2[0x13C];        /* 0x4C */
     s32 half_width;
     s32 half_height;
     s32 line_count;
-    u8 p194[8];
+    u8 unk_194[8];
     s32 text_x_offset;
-    u8 p1A0[4];
+    u8 unk_1A0[4];
     s32 style;
-    u8 p1A8[8];
-    f32 f1B0;
-    u8 p1B4[4];
+    u8 unk_1A8[8];
+    f32 unk_1B0;
+    u8 unk_1B4[4];
     s32 lines[1];
 } MessageBoxMp;
 __asm__(".extern D_L39_002454B4, 4");
@@ -53,8 +59,8 @@ static __inline__ u32 setAlpha_00603658(u32 c, s32 a) {
    text. Style 1 scales the text for split screen. */
 void message_box_draw_mp(MessageBoxMp *box) {
     u32 colors[4];
-    MessageBoxOffsetMp corner_offset;
-    MessageBoxOffsetMp edge_offset;
+    Vec2f corner_offset;
+    Vec2f edge_offset;
     MessageBoxTextOffsetsMp C1;
     MessageBoxTextOffsetsMp C2;
     f32 model_scale;
@@ -83,24 +89,24 @@ void message_box_draw_mp(MessageBoxMp *box) {
     }
     step = 16;
     i = 0;
-    widget_set_position(box->r1, box->pos[0] - box->half_width - corner_offset.x, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
-    widget_set_size(box->r1, -model_scale, model_scale, 0.0f, 0.0f);
-    model_widget_draw_mp(box->r1);
-    widget_set_position(box->r1, box->pos[0] + box->half_width + corner_offset.x + 1.0f, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
-    widget_set_size(box->r1, model_scale, model_scale, 0.0f, 0.0f);
-    model_widget_draw_mp(box->r1);
-    widget_set_position(box->r2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
-    widget_set_size(box->r2, model_scale, model_scale, 0.0f, 0.0f);
-    model_widget_draw_mp(box->r2);
-    widget_set_position(box->r2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
-    widget_set_size(box->r2, -model_scale, model_scale, 0.0f, 0.0f);
-    model_widget_draw_mp(box->r2);
-    widget_set_position(box->r2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y + box->f1B0, 0.0f, 0.0f);
-    widget_set_size(box->r2, model_scale, -model_scale, 0.0f, 0.0f);
-    model_widget_draw_mp(box->r2);
-    widget_set_position(box->r2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y + box->f1B0, 0.0f, 0.0f);
-    widget_set_size(box->r2, -model_scale, -model_scale, 0.0f, 0.0f);
-    model_widget_draw_mp(box->r2);
+    widget_set_position(box->widget, box->pos[0] - box->half_width - corner_offset.x, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->widget, -model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->widget);
+    widget_set_position(box->widget, box->pos[0] + box->half_width + corner_offset.x + 1.0f, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->widget, model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->widget);
+    widget_set_position(box->widget2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->widget2, model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->widget2);
+    widget_set_position(box->widget2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y, 0.0f, 0.0f);
+    widget_set_size(box->widget2, -model_scale, model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->widget2);
+    widget_set_position(box->widget2, box->pos[0] + box->half_width + edge_offset.x, box->pos[1] - box->half_height - edge_offset.y + box->unk_1B0, 0.0f, 0.0f);
+    widget_set_size(box->widget2, model_scale, -model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->widget2);
+    widget_set_position(box->widget2, box->pos[0] - box->half_width - edge_offset.x + 1.0f, box->pos[1] - box->half_height - edge_offset.y + box->unk_1B0, 0.0f, 0.0f);
+    widget_set_size(box->widget2, -model_scale, -model_scale, 0.0f, 0.0f);
+    model_widget_draw_mp(box->widget2);
     ix = (s32)(box->pos[0] - box->half_width + box->text_x_offset);
     iy = (s32)(box->pos[1] - box->half_height);
     *(MessageBoxTextOffsetsCopyMp *)&C1 = message_box_split_text_offsets_mp;

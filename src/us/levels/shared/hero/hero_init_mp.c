@@ -1,141 +1,140 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_camera_records.h"
+#include "structs/shared_hero_records.h"
+#include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_movie.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_0063A888 (src/levels/shared/L39_0063A888.c): 60 Hz timer range (180-300 frames against 150-250) */
+/* NTSC-U version of `hero_init_mp`: 60 Hz timer range (180-300 frames against 150-250). */
 /* localdecomp:start func_L39_00638040 */
-typedef int Q_00638040 __attribute__((mode(TI)));
-typedef struct MpHeroInitVector {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) MpHeroInitVector;
 
-typedef struct MpHeroInitVTable {
-    u8 pad0[0x20];
-    void (*f20)(void *);
-} MpHeroInitVTable;
 
-extern Q_00638040 coll_hit_point_mp_us;
-typedef struct Glob_00638040 {
-    u8 pad0[0xA4];
-    u8 bA4[1];
-} Glob_00638040;
+extern vu0_q coll_hit_point_mp_us;
 
-extern Glob_00638040 mp_player_settings_us;
+extern struct MpPlayerSettings mp_player_settings_us;
 extern void hero_joint_springs_init_mp(void *);
 extern void moby_set_guber(void *, void *);
-extern void func_00388BD0(void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern void mat3_from_euler_vu0_us(void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern void hero_l39_ground_probe_mp(void *);
-extern void hero_moby_sync_mp(u8 *);
+extern void hero_moby_sync_mp(struct HeroRecord *);
 extern void hero_anim_snap_mp(void *, s32, s32);
 extern s32 rand_int_mp_us(s32, s32);
 extern void fps_cam_init_us(void *, void *, f32, f32, u8 *);
 extern void mp_auto_aim_search();
 extern void gadget_events_init(void *, void *);
 
-void hero_init_mp(u8 *g, u8 *obj, void *pos, void *rot, s32 id) {
+
+/* Initializes a multiplayer hero for player id: binds his moby (obj, or the current one), puts it
+   at the position and rotation snapped to the ground, sets up collision, camera, joint springs
+   and sound handles, and fills in the default values. */
+void hero_init_mp_us(struct HeroRecord *g, struct Moby *obj, void *pos, void *rot, s32 id) {
     s32 saved[6];
-    MpHeroInitVector a;
-    MpHeroInitVector b;
-    Q_00638040 va, vb, vc;
+    vu0_v4 a;
+    vu0_v4 b;
+    vu0_q va, vb, vc;
     u8 *m;
     s32 i;
-    MpHeroInitVector *pa = &a;
-    MpHeroInitVector *pb = &b;
-    u8 *col;
+    vu0_v4 *pa = &a;
+    vu0_v4 *pb = &b;
+    struct FpsCamCamState2 *col;
     u8 *pos2;
     u8 *ctl;
     s16 *ids;
     s32 *handles;
 
     for (i = 0; i < 6; i++) {
-        saved[i] = *(s32 *)(g + 0x478 + i * 0x50);
+        saved[i] = ((HeroInitMpUnk478Entry *)(&g->unk_428[80]))[i].unk_00;
     }
     if (obj == 0) {
-        obj = *(u8 **)(g + 0x2524);
+        obj = g->unk_2524;
     }
-    ids = (s16 *)(g + 0x1DB0);
-    handles = (s32 *)(g + 0x2400);
-    col = g + 0x11A0;
-    pos2 = g + 0xA0;
-    ctl = g + 0x1A40;
-    (*(MpHeroInitVTable **)(g + 0x14))->f20(g);
-    *(s32 *)(g + 0x2544) = id;
+    ids = (s16 *)&g->unk_1A15[923];
+    handles = (s32 *)&g->unk_1A15[2539];
+    col = &g->unk_10AC[244];
+    pos2 = &g->unk_A0;
+    ctl = &g->unk_1A15[43];
+    (*(MpHeroInitVTable **)&g->unk_00[20])->unk_20(g);
+    g->unk_2544 = id;
     hero_joint_springs_init_mp(g);
     for (i = 0; i < 6; i++) {
-        saved[i] = *(s32 *)(g + 0x478 + i * 0x50);
+        saved[i] = ((HeroInitMpUnk478Entry *)(&g->unk_428[80]))[i].unk_00;
     }
-    *(u8 **)(g + 0x2524) = obj;
-    *(u16 *)(obj + 0x34) |= 8;
+    g->unk_2524 = obj;
+    obj->mode_flags |= 8;
     moby_set_guber(g, obj);
-    *(Q_00638040 *)(*(u8 **)(g + 0x2524) + 0x10) = *(Q_00638040 *)pos;
-    *(Q_00638040 *)(*(u8 **)(g + 0x2524) + 0xF0) = *(Q_00638040 *)rot;
-    *(Q_00638040 *)(g + 0xA0) = *(Q_00638040 *)pos;
-    *(Q_00638040 *)(g + 0xB0) = *(Q_00638040 *)rot;
-    m = *(u8 **)(g + 0x2524);
-    func_00388BD0(m + 0xC0, m + 0xF0);
-    func_00388830(pb, *(u8 **)(g + 0x2524) + 0xE0, -3.0f);
-    func_00388830(pa, *(u8 **)(g + 0x2524) + 0xE0, 1.0f);
-    __asm__("lqc2 %0, %1" : "=j"(vc) : "m"(*(MpHeroInitVector *)(g + 0xA0)));
+    *(vu0_q *)&((struct Moby *)g->unk_2524)->position = *(vu0_q *)pos;
+    *(vu0_q *)&((struct Moby *)g->unk_2524)->rotation = *(vu0_q *)rot;
+    *(vu0_q *)&g->unk_A0 = *(vu0_q *)pos;
+    *(vu0_q *)&g->unk_B0 = *(vu0_q *)rot;
+    m = g->unk_2524;
+    mat3_from_euler_vu0_us(m + 0xC0, m + 0xF0);
+    vec_set_length_us(pb, (u8 *)g->unk_2524 + 0xE0, -3.0f);
+    vec_set_length_us(pa, (u8 *)g->unk_2524 + 0xE0, 1.0f);
+    __asm__("lqc2 %0, %1" : "=j"(vc) : "m"(*(vu0_v4 *)&g->unk_A0));
     __asm__("lqc2 %0, %1" : "=j"(va) : "m"(a));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vc));
     __asm__("sqc2 %1, %0" : "=m"(a) : "j"(va) : "memory");
     __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(vb) : "j"(vb), "j"(vc));
     __asm__("sqc2 %1, %0" : "=m"(b) : "j"(vb));
-    if (func_003CE740(pa, pb, 2, *(u8 **)(g + 0x2524), 0)) {
-        *(Q_00638040 *)(g + 0xA0) = coll_hit_point_mp_us;
+    if (coll_line_us(pa, pb, 2, g->unk_2524, 0)) {
+        *(vu0_q *)&g->unk_A0 = coll_hit_point_mp_us;
     }
-    *(u16 *)(*(u8 **)(g + 0x2524) + 0x34) |= 2;
-    *(u8 **)(g + 0x424) = *(u8 **)(g + 0x2524);
+    ((struct Moby *)g->unk_2524)->mode_flags |= 2;
+    g->unk_424 = g->unk_2524;
     hero_l39_ground_probe_mp(g);
     hero_moby_sync_mp(g);
     hero_anim_snap_mp(g, 0, 0);
-    *(s8 *)(g + 0x2502) = -1;
+    g->unk_2502 = -1;
     for (i = 0; i < 2; i++) {
         ids[i] = -1;
     }
-    if (*(s32 *)(g + 0x18D0) == 0) {
-        *(s32 *)(g + 0x18D0) = 1;
+    if (g->unk_18D0 == 0) {
+        g->unk_18D0 = 1;
     }
     for (i = 0; i < 9; i++) {
         handles[i] = -1;
     }
-    *(f32 *)(g + 0x2478) = 2.125f;
-    *(f32 *)(g + 0x247C) = 1.25f;
-    *(s32 *)(g + 0x10A0) = rand_int_mp_us(0xB4, 0x12C);
-    *(s32 *)(g + 0x24AC) = 0;
-    *(f32 *)(g + 0x10A4) = 0.007f;
-    *(f32 *)(g + 0x10A8) = 0.3f;
-    *(f32 *)(g + 0xFA0) = 1.16f;
-    *(f32 *)(g + 0x2498) = 37.0f;
-    *(f32 *)(g + 0x249C) = 13.0f;
-    *(s32 *)(g + 0x24B4) = 11;
-    fps_cam_init_us(col, pos2, *(f32 *)(g + 0xB8), 0.0f, *(u8 **)(g + 0x424));
-    *(f32 *)(g + 0x132C) = 1.15f;
-    if (g[0x1A14] != 0) {
-        *(u8 **)(g + 0x1288) = g + 0x1100;
-        *(u8 **)(g + 0x128C) = g + 0x1130;
+    g->unk_2478 = 2.125f;
+    g->unk_247C = 1.25f;
+    g->unk_10A0 = rand_int_mp_us(0xB4, 0x12C);
+    g->unk_24AC = 0;
+    g->unk_10A4 = 0.007f;
+    g->unk_10A8 = 0.3f;
+    g->unk_FA0 = 1.16f;
+    g->unk_2498 = 37.0f;
+    g->unk_249C = 13.0f;
+    g->unk_24B4 = 11;
+    fps_cam_init_us(col, pos2, g->unk_B0.z, 0.0f, g->unk_424);
+    g->unk_132C = 1.15f;
+    if (g->unk_1A14 != 0) {
+        g->unk_1288 = &g->unk_10AC[84];
+        g->unk_128C = &g->unk_10AC[132];
     } else {
-        *(u8 **)(g + 0x1288) = g + 0x20;
-        *(u8 **)(g + 0x128C) = g + 0x60;
+        g->unk_1288 = &g->unk_00[32];
+        g->unk_128C = &g->unk_00[96];
     }
-    *(u16 *)(g + 0x1280) |= 1;
-    *(void **)(g + 0x1284) = mp_auto_aim_search;
-    *(s32 *)(g + 0x12CC) = g[0x24C9];
-    *(s32 *)(g + 0x12D8) = *(s32 *)(g + 0x2544);
-    *(u8 **)(g + 0x12D0) = g;
-    if (mp_player_settings_us.bA4[*(s32 *)(g + 0x2544)] == 1) {
-        *(f32 *)(g + 0x1260) = -6.0f;
-        *(f32 *)(g + 0x12C4) = 6.0f;
-        *(s32 *)(g + 0x1268) = 0;
+    g->unk_1280 |= 1;
+    g->unk_1284 = mp_auto_aim_search;
+    g->unk_12CC = g->unk_24C9;
+    g->unk_12D8 = g->unk_2544;
+    g->unk_12D0 = g;
+    if (mp_player_settings_us.time[g->unk_2544] == 1) {
+        g->unk_1260 = -6.0f;
+        g->unk_12C4 = 6.0f;
+        g->unk_1268 = 0;
     }
-    *(s8 *)(g + 0x24D8) = -1;
+    g->unk_24D8 = -1;
     gadget_events_init(ctl, g);
-    *(s16 *)(g + 0x2480) = 1;
-    *(s16 *)(g + 0x2510) = 4;
-    *(s16 *)(g + 0x2512) = 15;
-    g[0x250B] = 0xFF;
+    g->unk_2480 = 1;
+    g->unk_2510 = 4;
+    g->unk_2512 = 15;
+    g->unk_250B = 0xFF;
 }
 /* localdecomp:end func_L39_00638040 */

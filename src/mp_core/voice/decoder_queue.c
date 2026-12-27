@@ -3,7 +3,6 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void func_0019D500(u32 seed);
 extern s32 func_0019D510(void);
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern s32 voice_find_free_decoder(void);
 extern s32 voice_decoder_idle(s32 decoder);
 extern void voice_tick_decoders(void);
@@ -15,8 +14,10 @@ extern u8 voice_decoder_holds[] __attribute__((section(".sdata")));
 extern s32 voice_decoder_active;
 
 /* localdecomp:start voice_find_free_decoder */
-/* voice_find_free_decoder: Return the first decoder with no queued packets or remaining hold
- * time. Return -1 when all three are occupied. */
+/*
+ * Return the first decoder with no queued packets or remaining hold time. Return -1 when all three
+ * are occupied.
+ */
 s32 voice_find_free_decoder(void)
 {
     s32 index;
@@ -33,8 +34,10 @@ s32 voice_find_free_decoder(void)
 /* localdecomp:end voice_find_free_decoder */
 
 /* localdecomp:start voice_decoder_idle */
-/* voice_decoder_idle: Return 1 if decoder has no packets and an active stream's hold time has
- * expired. Return 0 while it still owns its slot. */
+/*
+ * Return 1 if decoder has no packets and an active stream's hold time has expired. Return 0 while
+ * it still owns its slot.
+ */
 s32 voice_decoder_idle(s32 decoder)
 {
     if ((&voice_decoder_active)[decoder] == 1) {
@@ -51,8 +54,10 @@ s32 voice_decoder_idle(s32 decoder)
 /* localdecomp:end voice_decoder_idle */
 
 /* localdecomp:start voice_tick_decoders */
-/* voice_tick_decoders: Decrement the hold counters of empty active queues. Mark each decoder
- * inactive on the next update after its counter reaches zero. */
+/*
+ * Decrement the hold counters of empty active queues. Mark each decoder inactive on the next
+ * update after its counter reaches zero.
+ */
 void voice_tick_decoders(void)
 {
     s32 decoder;

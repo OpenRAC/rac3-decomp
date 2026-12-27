@@ -111,7 +111,7 @@ void * func_0012EF68 (void *catch_type, void *throw_type, void *obj)
  printf ("__throw_type_match (): catch_type = %s, throw_type = %s\n",
 	 catch_type, throw_type);
 #endif
- if (strcmp ((const char *)catch_type, (const char *)throw_type) == 0)
+ if (strcmp (catch_type, throw_type) == 0)
    return obj;
  return 0;
 }
@@ -127,7 +127,6 @@ void func_0012EF98 ()
 /* localdecomp:start func_0012EFA0 */
 /* Allocate and return a new EH context structure. */
 
-extern void __throw ();
 
 /* new_eh_context */
 static void * func_0012EFA0 ()
@@ -142,13 +141,13 @@ static void * func_0012EFA0 ()
 
   memset (ehfc, 0, sizeof *ehfc);
 
-  ehfc->c.dynamic_handler_chain = (void **) ehfc->top_elt;
+  ehfc->c.dynamic_handler_chain = ehfc->top_elt;
 
   /* This should optimize out entirely.  This should always be true,
      but just in case it ever isn't, don't allow bogus code to be
      generated.  */
 
-  if ((void*)(&ehfc->c) != (void*)ehfc)
+  if ((&ehfc->c) != (void*)ehfc)
     __terminate ();
 
   return &ehfc->c;
@@ -173,7 +172,7 @@ extern struct eh_context *(*get_eh_context) ();
 /* __get_eh_context */
 void * func_0012EFF8 ()
 {
-  return (void *) (*get_eh_context) ();
+  return (*get_eh_context) ();
 }
 /* localdecomp:end func_0012EFF8 */
 
@@ -804,9 +803,6 @@ label:
 /* localdecomp:end func_0012FAD8 */
 
 /* localdecomp:start func_0012FCB8 */
-extern void *memcpy(void *, const void *, unsigned int);
-extern void *func_0012F7A8(struct eh_context *, void *, frame_state *,
-			   frame_state **);
 
 void func_0012FCB8(void *index)
 {

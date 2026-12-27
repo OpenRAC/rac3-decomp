@@ -3,14 +3,13 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_stats_input.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/network_types.h"
 
 /* declared by functions of L39_006C5B30.c, which this file was cut from */
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 pad[2];
-} MpStatDefinition;
-extern MpStatDefinition mp_stats_definitions[][25];
+extern struct MpStatsDefinitions mp_stats_definitions[][25];
 extern u8 mp_stats_empty_text[];
 extern void *text_get(s32);
 extern s32 mp_sprintf(char *, char *, ...);
@@ -67,7 +66,6 @@ typedef struct StatsScreen {
     s32 tab;
     s32 lastTab;
 } StatsScreen;
-typedef struct { s32 sequence[6]; } StatsSequenceRef;
 typedef struct {
     s32 clanId;
     u8 clanName[0x34 - 4];
@@ -82,40 +80,19 @@ typedef struct {
     u8 pad0[0x40];
     s32 online;
 } StatsOnlineData;
-typedef struct {
-    u8 pad0[0xE0];
-    void *challengeScreen;
-    u8 padE4[0x284 - 0xE4];
-    s32 nextScreen;
-} StatsMenuStack;
-typedef struct {
-    u8 pad0[0xD0];
-    void *playerDetails;
-} StatsPlayerDetailsData;
-/* a one-byte truth value, kept in a byte register (not widened like a u8 local) */
-typedef struct {
-    u8 on;
-} StatsData;
-typedef struct {
-    u8 pad0[0x38];
-    StatsClanIdData *clans;
-    u8 pad3C[0x48 - 0x3C];
-    void *players;
-    void *challenges;
-} StatsClansData;
 
-extern StatsSequenceRef mp_stats_unlock_sequence;
+extern struct MpStatsUnlockSequence mp_stats_unlock_sequence;
 extern u8 mp_stats_button_prompt_format[];
 extern u8 mp_stats_blank_prompt[];
 extern u8 mp_stats_challenge_message_format[];
-extern StatsMenuStack *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 __asm__(".extern D_L39_00247914, 16");
-extern StatsClansData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
 extern s32 mp_stats_unlock_progress;
 __asm__(".extern D_001DE0A0_sda, 4");
-extern StatsPlayerDetailsData *mp_menu_manager_sda;
-extern StatsClansData *mp_lobby_context_sda;
+extern struct MpMenuManager *mp_menu_manager_sda;
+extern struct MpLobbyContext *mp_lobby_context_sda;
 extern u8 D_001E1B90_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001E1B90_sda, 8");
 extern u8 D_001E1BD0_sda[] __attribute__((section(".sdata")));
@@ -174,18 +151,17 @@ extern void mp_menu_select_item(void *, s32, s32);
 extern void mp_stats_restore_focus(void *);
 
 /* the child widget at index i */
-/* item_006C5CC8: (screen, index) Return the child at the supplied index. */
+/* Return the child at the supplied index. */
 static __inline__ StatsWidget *item_006C5CC8(StatsScreen *screen, s32 index)
 {
     return screen->items[index];
 }
 
 /* the cheat-code check: input against the sequence `mp_stats_unlock_sequence`, ended by -1 */
-/* cheat_006C5CC8: (screen, event) Advance the hidden input sequence and unlock the extra tab on
- * completion. */
+/* Advance the hidden input sequence and unlock the extra tab on completion. */
 static __inline__ void cheat_006C5CC8(StatsScreen *screen, s32 event)
 {
-    StatsSequenceRef code = mp_stats_unlock_sequence;
+    struct MpStatsUnlockSequence code = mp_stats_unlock_sequence;
     StatsWidget *extraTab;
 
     if (event == code.sequence[mp_stats_unlock_progress]) {
@@ -201,9 +177,10 @@ static __inline__ void cheat_006C5CC8(StatsScreen *screen, s32 event)
     }
 }
 
-/* mp_stats_input: (screen, event) Poll both leaderboards. Switch between categories, stats and
- * ranked rows, page by ten or a hundred and handle player details and challenges. Return 1 for
- * a handled event, 0 otherwise. */
+/*
+ * Poll both leaderboards. Switch between categories, stats and ranked rows, page by ten or a
+ * hundred and handle player details and challenges. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_stats_input(StatsScreen *screen, s32 event)
 {
     StatsWidget *item;
@@ -254,7 +231,7 @@ s32 mp_stats_input(StatsScreen *screen, s32 event)
         mp_stats_set_layout(screen, 1, 0);
         screen->showScores = 1;
         mp_stats_fill_choices(screen, -1);
-        mp_stats_set_heading((u8 *)screen);
+        mp_stats_set_heading(screen);
         item = item_006C5CC8(screen, 7);
         item->methods->setSelection(item, 0);
         mp_menu_select_item(screen, 7, 0);
@@ -302,7 +279,7 @@ s32 mp_stats_input(StatsScreen *screen, s32 event)
         screen->statIndex = selection;
         mp_stats_set_layout(screen, 1, 1);
         /* The displayed row selects a server stat id within the active tab. */
-        statId = mp_stats_definitions[screen->tab][selection].f0;
+        statId = mp_stats_definitions[screen->tab][selection].stat_id;
         screen->lastRank = 0x7FFFFFFF;
         screen->statId = statId;
         screen->firstRank = 1;
@@ -316,7 +293,7 @@ s32 mp_stats_input(StatsScreen *screen, s32 event)
         loading = text_get(0x1341);
         text_to_utf8_n(D_001E1B90_sda, text_get(0x1341), mp_strlen(text_get(0x1341)));
         loading = D_001E1B90_sda;
-        mp_stats_set_heading((u8 *)screen);
+        mp_stats_set_heading(screen);
         for (i = 0; i < 10; i++) {
             item = item_006C5CC8(screen, i + 15);
             item->methods->setColor(item, 0x8066CCFF);
@@ -428,15 +405,15 @@ s32 mp_stats_input(StatsScreen *screen, s32 event)
             s32 row = mp_stats_current_row(screen);
 
             if (row != -1) {
-                void *playerDetails = mp_menu_manager_sda->playerDetails;
+                struct MpScreen3 *playerDetails = mp_menu_manager_sda->screens[27];
 
                 if (playerDetails != 0) {
                     mp_player_details_select(playerDetails, screen->accountIds[row], 1);
-                    mp_menu_manager->nextScreen = 0x1B;
+                    mp_menu_manager->goto_id = 0x1B;
                 }
                 return 1;
             } else {
-                StatsClanIdData *clan = mp_lobby_context->clans;
+                StatsClanIdData *clan = (StatsClanIdData *)mp_lobby_context->clan;
                 s32 name;
                 s32 clanId;
 
@@ -452,7 +429,7 @@ s32 mp_stats_input(StatsScreen *screen, s32 event)
                     s32 leaderId;
                     s32 challengeId;
                     StatsData online;
-                    StatsMenuStack *manager;
+                    struct MpMenuManager *manager;
 
                     if (clanId == clan->clanId) {
                         manager = mp_menu_manager;
@@ -463,14 +440,14 @@ s32 mp_stats_input(StatsScreen *screen, s32 event)
                     if (mp_menu_message_box(mp_menu_manager, message, mp_stats_empty_text, 3, 0.6f, 0) != 1) {
                         return 1;
                     }
-                    entry = mp_clan_find_by_name(mp_lobby_context->clans, name);
+                    entry = mp_clan_find_by_name(mp_lobby_context->clan, name);
                     if (entry == 0) {
                         mp_sprintf(prompt, text_get(0x1694), name);
                         mp_menu_message_box(mp_menu_manager, prompt, mp_stats_empty_text, 4, 0.6f, 0);
                         return 1;
                     }
                     leaderId = entry->leaderId;
-                    player = mp_player_lookup_account_info(mp_lobby_context_sda->players, leaderId);
+                    player = mp_player_lookup_account_info(mp_lobby_context_sda->accounts, leaderId);
                     online.on = 0;
                     if (player != 0) {
                         online.on = player->online != 0;
@@ -481,13 +458,13 @@ s32 mp_stats_input(StatsScreen *screen, s32 event)
                         return 1;
                     }
                     mp_sprintf(prompt, mp_stats_challenge_message_format, 0x43, clan->clanId, clan->clanName);
-                    if (mp_player_lookup_send_private(mp_lobby_context->players, leaderId, prompt, 0)) {
-                        if (mp_channel_join_challenge(mp_lobby_context_sda->challenges, clan->clanId, entry->clanId, &challengeId)) {
+                    if (mp_player_lookup_send_private(mp_lobby_context->accounts, leaderId, prompt, 0)) {
+                        if (mp_channel_join_challenge(mp_lobby_context_sda->channels, clan->clanId, entry->clanId, &challengeId)) {
                             mp_clan_set_opponent(clan, entry->clanId, leaderId);
                             manager = mp_menu_manager;
                             mp_menu_message_box(manager, text_get(0x1698), mp_stats_empty_text, 4, 0.6f, 0);
-                            mp_city_set_channel(mp_menu_manager->challengeScreen, challengeId);
-                            mp_menu_manager->nextScreen = 0x1F;
+                            mp_city_set_channel(mp_menu_manager->screens[31], challengeId);
+                            mp_menu_manager->goto_id = 0x1F;
                         }
                     }
                     return 1;

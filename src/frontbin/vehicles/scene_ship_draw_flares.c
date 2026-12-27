@@ -1,30 +1,25 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/vehicles/scene_ship_draw_flares.h"
+#include "vu0.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-typedef int u128_t __attribute__((mode(TI)));
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 
-/* `scene_ship_draw_flares`: from the US C of func_003B98B8 (rac3-uya-decomp, commit 13cf5c5), matched here with
-   this file's flags. */
+/* From the NTSC decomp's func_003B98B8. */
 
 
 /* localdecomp:start func_003BEDB0 */
 extern s32 glow_draw_requested_003BEDB0;
 __asm__(".extern D_001D9348_003BEDB0, 16");
-typedef struct { u8 b[8]; } ShipFlareJointIds;
-typedef struct { u128_t q[4]; } ShipFlareQuadData;
-extern ShipFlareJointIds scene_ship_flare_joints[];
+typedef struct {
+    /* 0x00 */ vu0_q q[4];
+} ShipFlareQuadData;
+extern FlareJointIds scene_ship_flare_joints[];
 extern ShipFlareQuadData D_001D8D90[];
 __asm__(".extern D_001D8DD0, 1");
 extern u8 D_001D8DD0;
@@ -37,7 +32,7 @@ extern void fx_quad_draw();
 /* Draw callback that renders one effect sprite at each of two joints of a moby (probably engine
    flares). */
 void scene_ship_draw_flares(void *moby) {
-    ShipFlareJointIds joints;
+    FlareJointIds joints;
     u8 joint_xforms[0x80];
     ShipFlareQuadData m;
     u8 packet[0x90];

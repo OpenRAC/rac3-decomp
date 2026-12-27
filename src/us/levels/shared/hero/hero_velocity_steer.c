@@ -1,56 +1,29 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L04_00500298 (src/levels/shared/L04_00500298.c). */
+#include "structs/hero.h"
 #include "common.h"
 /* localdecomp:start func_L04_004FC178 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0xF0];
-    vu0_v4 fF0;
-    u8 pad100[0x74];
-    f32 f174;
-    f32 f178;
-    u8 pad17C[0x14];
-    vu0_v4 f190;
-    f32 f1A0;
-    u8 pad1A4[0xC];
-    f32 f1B0;
-    f32 f1B4;
-    u8 pad1B8[0xEF];
-    u8 f2A7;
-    u8 pad2A8[0xC2];
-    s16 f36A;
-    u8 pad36C[0x188];
-    s16 f4F4;
-    u8 pad4F6[0x4EA];
-    vu0_v4 f9E0;
-    u8 pad9F0[0xA44];
-    s16 f1434;
-    u8 pad1436[0x27A];
-    s32 f16B0;
-    u8 pad16B4[0xF10];
-    s32 f25C4;
-    u8 pad25C8[0x4];
-    s32 f25CC;
-    u8 pad25D0[0x24];
-    u8 f25F4;
-} HeroSteerFields;
 
 __asm__(".extern D_001A4BE0, 16");
-extern HeroSteerFields hero_us;
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern f32 func_003887A0(void *);
-extern void func_00388880(void *, void *, f32);
+extern struct Hero hero_us;
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 vec_length_xy_us(void *);
+extern void set_vector_length_xy_us(void *, void *, f32);
 extern f32 hero_forward_dot(void *);
 extern void hero_set_up_component(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388730(void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 vec3_dot_us(void *, void *);
 extern f32 hero_frame_length_xy(void *);
 extern void hero_frame_set_length_xy(void *, void *, f32);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 
-void hero_velocity_steer(f32 amount) {
+/* Steers the hero's velocity toward his goal speed and direction, changing it by at most amount
+   per frame, with up to three times that when reversing. Handles normal and tilted gravity
+   separately. */
+void hero_velocity_steer_us(f32 amount) {
     vu0_v4 v;
     vu0_v4 tmp;
     vu0_v4 v2;
@@ -60,29 +33,29 @@ void hero_velocity_steer(f32 amount) {
     f32 l1;
     f32 l2;
 
-    switch (hero_us.f25F4) {
+    switch (hero_us.gravity_mode) {
     case 0:
-        angle = hero_us.f1A0;
-        speed = hero_us.f1B0;
-        if (hero_us.f25CC == 4 && hero_us.f4F4 != 0 && hero_us.f2A7 != 0) {
+        angle = hero_us.move_angle;
+        speed = hero_us.speed_target;
+        if (hero_us.state_type == 4 && hero_us.jump_blocked_ahead != 0 && hero_us.wall_hit != 0) {
             speed = 0.0833333358f;
         }
-        if (hero_us.f36A != 0 && hero_us.f25C4 == 14 && 0.0166666675f < speed) {
+        if (hero_us.on_no_walk_moby != 0 && hero_us.state == 14 && 0.0166666675f < speed) {
             speed = 0.0166666675f;
         }
-        v.x = func_00388960(angle) * speed;
-        v.y = func_00388978(angle) * speed;
-        v.z = hero_us.fF0.z;
-        dot = -(hero_us.fF0.x * v.x + hero_us.fF0.y * v.y);
-        l1 = func_003887A0(&v);
-        l2 = func_003887A0(&hero_us.fF0);
+        v.x = fast_cos_us(angle) * speed;
+        v.y = fast_sin_us(angle) * speed;
+        v.z = hero_us.intended_vel.z;
+        dot = -(hero_us.intended_vel.x * v.x + hero_us.intended_vel.y * v.y);
+        l1 = vec_length_xy_us(&v);
+        l2 = vec_length_xy_us(&hero_us.intended_vel);
         if (l1 == 0.0f || l2 == 0.0f) {
             dot = 0.0f;
         } else {
             dot /= l1;
             dot /= l2;
         }
-        if (hero_us.f25C4 == 0xB0) {
+        if (hero_us.state == 0xB0) {
             dot += 0.5f;
         } else {
             dot += 1.0f;
@@ -94,28 +67,28 @@ void hero_velocity_steer(f32 amount) {
         if (dot < 1.0f) {
             dot = 1.0f;
         }
-        vec_sub_ab(&v, &v, &hero_us.fF0);
+        vec_sub_ab(&v, &v, &hero_us.intended_vel);
         amount *= dot;
-        if (amount < func_003887A0(&v)) {
-            func_00388880(&v, &v, amount);
+        if (amount < vec_length_xy_us(&v)) {
+            set_vector_length_xy_us(&v, &v, amount);
         }
-        vec_add_ab(&hero_us.fF0, &hero_us.fF0, &v);
-        *(vu0_q *)&tmp = *(vu0_q *)&hero_us.f9E0;
-        hero_us.f1B4 = hero_us.f178 - hero_forward_dot(&tmp);
-        if (hero_us.f1434 != 0 || (hero_us.f16B0 == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
-            hero_us.f1B4 = hero_us.f174;
+        vec_add_ab(&hero_us.intended_vel, &hero_us.intended_vel, &v);
+        *(vu0_q *)&tmp = *(vu0_q *)&hero_us.move_impulse;
+        hero_us.speed = hero_us.forward_speed - hero_forward_dot(&tmp);
+        if (hero_us.lockon_strafing != 0 || (hero_us.look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+            hero_us.speed = hero_us.speed_own_b;
         }
         break;
     case 1:
     case 2:
-        *(vu0_q *)&tmp = *(vu0_q *)&hero_us.f190;
-        speed = hero_us.f1B0;
+        *(vu0_q *)&tmp = *(vu0_q *)&hero_us.move_dir;
+        speed = hero_us.speed_target;
         hero_set_up_component(&v, &tmp, 0.0f);
-        func_00388830(&v, &v, speed);
-        hero_set_up_component(&v2, &hero_us.fF0, 0.0f);
-        dot = -func_00388730(&v2, &v);
+        vec_set_length_us(&v, &v, speed);
+        hero_set_up_component(&v2, &hero_us.intended_vel, 0.0f);
+        dot = -vec3_dot_us(&v2, &v);
         l1 = hero_frame_length_xy(&v);
-        l2 = hero_frame_length_xy(&hero_us.fF0);
+        l2 = hero_frame_length_xy(&hero_us.intended_vel);
         if (l1 == 0.0f || l2 == 0.0f) {
             dot = 0.0f;
         } else {
@@ -130,16 +103,16 @@ void hero_velocity_steer(f32 amount) {
         if (dot < 1.0f) {
             dot = 1.0f;
         }
-        vec_sub_ab(&v, &v, &hero_us.fF0);
+        vec_sub_ab(&v, &v, &hero_us.intended_vel);
         hero_set_up_component(&v, &v, 0.0f);
         amount *= dot;
         if (amount < hero_frame_length_xy(&v)) {
             hero_frame_set_length_xy(&v, &v, amount);
         }
-        vec_add_ab(&hero_us.fF0, &hero_us.fF0, &v);
-        hero_us.f1B4 = hero_us.f178;
-        if (hero_us.f1434 != 0 || (hero_us.f16B0 == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
-            hero_us.f1B4 = hero_us.f174;
+        vec_add_ab(&hero_us.intended_vel, &hero_us.intended_vel, &v);
+        hero_us.speed = hero_us.forward_speed;
+        if (hero_us.lockon_strafing != 0 || (hero_us.look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, 0) != 0)) {
+            hero_us.speed = hero_us.speed_own_b;
         }
         break;
     default:

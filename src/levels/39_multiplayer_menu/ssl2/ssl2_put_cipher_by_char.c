@@ -9,8 +9,7 @@ typedef struct {
     long id;
 } SslCipher;
 
-/* ssl2_put_cipher_by_char: Encode cipher into three bytes at out. Return 3 or zero for a
- * non-SSLv2 ID. */
+/* Encode cipher into three bytes at out. Return 3 or zero for a non-SSLv2 ID. */
 s32 ssl2_put_cipher_by_char(SslCipher *cipher, u8 *out) {
     long id;
 
@@ -26,7 +25,7 @@ s32 ssl2_put_cipher_by_char(SslCipher *cipher, u8 *out) {
 /* localdecomp:end func_L39_004C1EE0 */
 
 /* localdecomp:start func_L39_004C1F30 */
-/* ssl2_shutdown: Mark both shutdown directions complete on ssl and return 1. */
+/* Mark both shutdown directions complete on ssl and return 1. */
 s32 ssl2_shutdown(s32 *ssl) {
     ssl[11] = 3;
     return 1;

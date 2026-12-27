@@ -2,16 +2,11 @@
 #include "names/boot_elf.h"
 #include "names/boot_elf/single/d_00160c40.h"
 #include "names/variants/boot_elf/text/ui/options_preview_init.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void *image_loader_get(s32);
-extern void *image_loader_get();
 extern void options_load_images();
 extern void options_update_preview(void);
 extern void options_handle_buttons(s32, s32);
@@ -20,12 +15,6 @@ extern void options_release_images(void);
 
 /* localdecomp:start func_003B5EF0 */
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6F30 - 0x4958];
-    u8 f6F30[1];
-} DiscTocPreviewImages;
 extern DiscTocPreviewImages disc_toc[];
 extern void *options_preview_buffer_first;
 extern void *options_preview_buffer_second;
@@ -35,17 +24,22 @@ extern void *menu_buffer(s32);
 void options_load_images(void) {
     options_preview_buffer_first = menu_buffer(0);
     options_preview_buffer_second = menu_buffer(2);
-    image_loader_configure(image_loader_get(0), (s32)options_preview_buffer_first, (s32)options_preview_buffer_second, disc_toc->f4954, (s32)disc_toc->f6F30);
+    image_loader_configure(image_loader_get(0), options_preview_buffer_first, options_preview_buffer_second, disc_toc->unk_4954, disc_toc->unk_6F30);
 }
 /* localdecomp:end func_003B5EF0 */
 
 /* localdecomp:start func_003B5F48 */
-extern void *image_loader_get(s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ void **unk_04;
+} OptionsPreviewInitPlayer;
+
  
 /* Calls the fourth method of the first preview player, probably to shut it down. */
 void options_release_images(void) {
-    void *player = image_loader_get(0);
-    ((void (*)(void *))(*(void ***)((u8 *)player + 0x4))[3])(player);
+    OptionsPreviewInitPlayer *player = image_loader_get(0);
+    ((void (*)(void *))(player->unk_04)[3])(player);
 }
 /* localdecomp:end func_003B5F48 */
 
@@ -94,8 +88,7 @@ void options_handle_buttons(s32 screen, s32 pressed) {
 /* localdecomp:end func_003B5F78 */
 
 /* localdecomp:start func_003B6090 */
-typedef struct { s32 a, b, c, d; } OptionRow;
-extern OptionRow options_list_rows[];
+extern struct OptionsListRows options_list_rows[];
 extern s32 options_selected_row;
 extern s32 options_preview_row;
 extern s32 options_preview_delay;
@@ -115,7 +108,7 @@ void options_update_preview(void) {
     }
     if (options_preview_delay != 0) {
         if (--options_preview_delay == 0) {
-            gui_sprite_set_sprite_by_id(0x1C0003, options_list_rows[options_selected_row].d);
+            gui_sprite_set_sprite_by_id(0x1C0003, options_list_rows[options_selected_row].image);
             gui_element_set_visible_by_id(0x1C0003, 1);
         }
     }

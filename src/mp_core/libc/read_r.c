@@ -7,8 +7,10 @@
 extern s32 mp_system_errno[];
 extern s32 console_read();
 
-/* read_r: Read up to bytes from descriptor into buffer. Return the count or -1 and copy any
- * system error to context. */
+/*
+ * Read up to bytes from descriptor into buffer. Return the count or -1 and copy any system error
+ * to context.
+ */
 long read_r(void *context, s32 descriptor, void *buffer, s32 bytes)
 {
     long result;

@@ -4,7 +4,5 @@
 
 #undef front_end_active_003B69F8
 #define front_end_active_003B69F8 D_001D5BDC_003B69F8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

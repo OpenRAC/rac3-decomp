@@ -130,7 +130,7 @@
 #define daxx_unlock_flag_links D_L05_002D3F40
 #define daxx_unlock_list D_L05_002EEE58
 #define challenge_damage_scales_daxx_us D_L05_002F41F0
-#define camera_l05_zone_update func_L05_003128A0
+#define camera_l05_zone_update_us func_L05_003128A0
 #define toppling_structure_update_us func_L05_0032A4B0
 #define toppling_structure_init func_L05_0032A910
 #define toppling_piece_move func_L05_0032A970
@@ -186,12 +186,13 @@
 #define jet_emitter_spray_us func_L05_003D9EE0
 #define daxx_wreck_smoke_cloud_spawn func_L05_003DA340
 #define daxx_wreck_smoke_emitter_update func_L05_003DA590
-#define item_l05_pickup_update func_L05_003DAF20
+#define item_l05_pickup_update_us func_L05_003DAF20
 #define camera_status_flags func_L05_003E3C38
 #define camera_request_state func_L05_003E3DD8
+#define daxx_scene_screen_select_us func_L05_0041A6E8
 #define daxx_cutscene_update_us func_L05_0041AA70
 #define particle_spawn_rippling_drift_daxx func_L05_00468C10
-#define unlock_entries_refresh_all_daxx func_L05_004911A0
+#define unlock_entries_refresh_all_daxx_us func_L05_004911A0
 #define daxx_unlock_list_refresh func_L05_004922D0
 #define daxx_unlock_list_refresh_override func_L05_004933D8
 

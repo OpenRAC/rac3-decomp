@@ -1,63 +1,63 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L24_00351448 (src/levels/24_insomniac_museum/L24_0034F040.c): 0.0004 -> 0.000277778 */
+/*
+ * NTSC-U version of `lobbed_shell_spawn` in
+ * src/levels/24_insomniac_museum/vehicles/vehicle_seat_hero.c. Constants changed from PAL to
+ * NTSC-U: 0.0004 -> 0.000277778.
+ */
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern f32 func_00388A28(f32, f32);
+extern f32 fast_atan2_us(f32, f32);
 #include "vu0.h"
 #include "vu0.h"
-extern f32 func_00388A28(f32, f32);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 extern s32 lobbed_shell_spawn_us(void *, void *, void *, f32, f32, f32, s32, s32, f32);
-typedef int u128_t __attribute__((mode(TI)));
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern u8 *func_003BCFB0(s32, s32);
-extern void func_003C26C8(void *);
-extern void func_0039FE80(s32, s32, void *);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern void moby_update_bounds_us(void *);
+extern void moby_play_sound_us(s32, s32, void *);
 #include "vu0.h"
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003887A0(void *);
+extern f32 vec_length_xy_us(void *);
 
 /* localdecomp:start func_L24_003504C0 */
-extern u8 *func_003BCFB0(s32, s32);
-extern void func_003C26C8(void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003887A0(void *);
-extern void func_0039FE80(s32, s32, void *);
 
+/* Returns the moby, or 0. */
 s32 lobbed_shell_spawn_us(void *a0, void *a1, void *a2, f32 f12, f32 f13, f32 f14, s32 a3, s32 a4, f32 f15) {
-    u8 *o = func_003BCFB0(0x15E2, 0x80);
-    u8 *s;
-    f32 *v = (f32 *)a2;
+    struct Moby *o = moby_spawn_us(0x15E2, 0x80);
+    struct LobbedShellL24Vars *s;
+    f32 *v = a2;
 
     if (o != 0) {
-        o[0x30] = 0xFF;
-        *(s16 *)(o + 0x32) = 0xFF;
-        o[0x31] = 1;
-        o[0x20] = 0;
-        s = *(u8 **)(o + 0x68);
-        *(u128_t *)s = *(u128_t *)a2;
-        *(u128_t *)(o + 0x10) = *(u128_t *)a0;
-        *(f32 *)(o + 0xF8) = func_00388A28(v[0], v[1]);
-        *(f32 *)(o + 0xF4) = -func_00388A28(func_003887A0(v), v[2]);
-        *(s32 *)(o + 0xF0) = 0;
-        *(void **)(s + 0x10) = a1;
-        *(f32 *)(s + 0x20) = f13;
-        *(s32 *)(s + 0x28) = a3;
-        *(s32 *)(s + 0x2C) = a4;
-        *(f32 *)(s + 0x24) = f14;
-        *(f32 *)(s + 0x18) = f12 * 0.000277777785f;
-        *(f32 *)(o + 0x2C) = *(f32 *)(*(u8 **)(o + 0x24) + 0x24) * f15;
-        *(f32 *)(s + 0x14) = f15;
-        o[0x20] = 0;
-        func_0039FE80(0, 0, o);
-        func_003C26C8(o);
+        o->update_dist = 0xFF;
+        o->draw_dist = 0xFF;
+        o->in_view = 1;
+        o->state = 0;
+        s = o->pvar;
+        *(vu0_q *)&s->unk_00 = *(vu0_q *)a2;
+        *(vu0_q *)&o->position = *(vu0_q *)a0;
+        o->rotation.z = fast_atan2_us(v[0], v[1]);
+        o->rotation.y = -fast_atan2_us(vec_length_xy_us(v), v[2]);
+        *(s32 *)&o->rotation.x = 0;
+        s->owner = a1;
+        s->damage = f13;
+        s->damage_b18 = a3;
+        s->damage_b19 = a4;
+        s->push = f14;
+        s->unk_18 = f12 * 0.000277777785f;
+        o->scale = o->pclass->scale * f15;
+        s->scale = f15;
+        o->state = 0;
+        moby_play_sound_us(0, 0, o);
+        moby_update_bounds_us(o);
     }
     return (s32)o;
 }

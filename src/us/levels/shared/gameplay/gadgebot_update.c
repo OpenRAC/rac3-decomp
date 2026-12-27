@@ -1,103 +1,56 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L19_00331380 (src/levels/shared/L19_00331380.c) */
-typedef struct {
-    u8 pad0[0x25C0];
-    s32 w25C0;
-    u8 pad25C4[0x286C - 0x25C4];
-    s32 w286C;
-} GadgebotHero;
 
 /* localdecomp:start func_L19_003309C0 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 b10;
-} GadgebotSequence;
-
-typedef struct {
-    u8 pad0[0x10];
-    s32 w10;
-    u8 pad14[0x44 - 0x14];
-    u16 h44;
-    u8 pad46[0x48 - 0x46];
-    GadgebotSequence *a48;
-    u8 pad4C[0x50 - 0x4C];
-    GadgebotSequence *a50;
-    GadgebotSequence *a54;
-} GadgebotClass;
-
-typedef struct GadgebotMoby {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 pad21[3];
-    GadgebotClass *cls;
-    u8 pad28[0x34 - 0x28];
-    u16 h34;
-    u8 pad36[0x42 - 0x36];
-    u8 b42;
-    u8 b43;
-    u8 pad44[0x60 - 0x44];
-    u8 b60;
-    u8 pad61[0x68 - 0x61];
-    void *pv;
-    u8 pad6C[0x95 - 0x6C];
-    u8 b95;
-    u16 h96;
-    s32 w98;
-    u8 pad9C[0xAA - 0x9C];
-    s16 hAA;
-    u8 padAC[0xC0 - 0xAC];
-    f32 mtx[12];
-    f32 fF0;
-    f32 fF4;
-    f32 fF8;
-} GadgebotMoby;
 
 typedef struct {
     u8 pad0[0x80];
-    u8 b80[0x140 - 0x80];
-    f32 f140;
-    f32 f144;
+    u8 hit_block[0x140 - 0x80];
+    f32 unk_140;
+    f32 unk_144;
     u8 pad148[0x164 - 0x148];
-    f32 f164;
+    f32 unk_164;
     u8 pad168[0x170 - 0x168];
-    f32 f170;
-    f32 f174;
+    f32 unk_170;
+    f32 unk_174;
     u8 pad178[0x1C0 - 0x178];
-    s32 w1C0;
+    s32 unk_1C0;
     u8 pad1C4[0x1C8 - 0x1C4];
-    s32 w1C8;
+    s32 unk_1C8;
     u8 pad1CC[0x1D4 - 0x1CC];
-    s32 w1D4;
+    s32 unk_1D4;
     u8 pad1D8[0x1E0 - 0x1D8];
-    vu0_v4 v1E0;
+    vu0_v4 unk_1E0;
     u8 pad1F0[0x218 - 0x1F0];
-    s32 w218;
+    s32 unk_218;
     u8 pad21C[0x354 - 0x21C];
-    GadgebotMoby *p354;
-    GadgebotMoby *p358;
+    struct Moby *moby;
+    struct Moby *moby2;
     u8 pad35C[0x364 - 0x35C];
-    f32 f364;
+    f32 angle;
     u8 pad368[0x36C - 0x368];
-    u8 t36C[4];
-    s32 w370;
-    s32 w374;
-    s32 w378;
-    s32 w37C;
+    u8 unk_36C[4];
+    s32 unk_370;
+    s32 unk_374;
+    s32 unk_378;
+    s32 unk_37C;
     u8 pad380[0x384 - 0x380];
-    f32 f384;
-    f32 f388;
-    u8 b38C[0x3A0 - 0x38C];
-    f32 f3A0;
+    f32 unk_384;
+    f32 unk_388;
+    u8 unk_38C[0x3A0 - 0x38C];
+    f32 unk_3A0;
     u8 pad3A4[0x3C0 - 0x3A4];
-    vu0_v4 v3C0;
+    vu0_v4 position;
 } GadgebotVars;
 
-extern GadgebotHero hero_us;
+extern struct Hero hero_us;
 extern u8 hero_position_us[];
 extern s32 level_current_us;
 extern s32 D_001A80A8[];
@@ -112,34 +65,34 @@ extern s32 moby_state_entered(void *);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern s32 enemy_knockback_update(void *, void *);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BD360(void *);
+extern void moby_remove_us(void *);
 extern s32 moby_is_triggered(void *);
 extern void moby_set_triggered(void *, s32);
-extern s32 func_0037E1D8(s32);
-extern s32 func_0037E208(s32, s32);
-extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void gadgebot_idle(u8 *);
+extern s32 rand_below_us(s32);
+extern s32 rand_int_us(s32, s32);
+extern void moby_anim_blend_us(u8 *, s32, s32, s32);
+extern void gadgebot_idle_us(u8 *);
 extern void gadgebot_set_move_target(u8 *, vu0_v4);
 extern f32 dist2_xy(u8 *, u8 *);
 extern void gadgebot_walk(void *);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern f32 func_00388A28(f32, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 fast_atan2_us(f32, f32);
 extern s32 walker_turn_towards(void *, f32);
-extern f32 func_00388800(void *, void *);
-extern s32 func_00388398(void *);
+extern f32 vec_distance_xy_us(void *, void *);
+extern s32 timer_tick_us(void *);
 extern void gadgebot_socket_front_point(void *, void *);
-extern f32 func_00389468(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_003893C8(f32, f32);
+extern f32 angle_between_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 angle_sub_us(f32, f32);
 extern int gadgebot_is_closest(u8 *, u8 *);
 extern s32 gadgebot_socket_bots_needed(u8 *);
 extern void gadgebot_socket_accept_bot(void *, void *);
-extern void func_003BFAF8(u8 *, float *, float *, int);
-extern void func_003888C8(void *, void *, void *);
+extern void vec_to_moby_space_us(u8 *, float *, float *, int);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern u8 *gadgebot_find_enemy(u8 *);
-extern void func_003886E8(void *, void *, f32);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern void vec_scale_us(void *, void *, f32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern s32 anim_frame_reached_us(void *, f32);
 extern void ball_damage_pushed_at_joint(u8 *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 walker_step_in_place(void *);
@@ -149,38 +102,41 @@ extern f32 vec_move_towards(f32, u8 *, u8 *);
 extern s32 gadgebot_target_occupied(u8 *);
 extern s32 moby_cuboid_has_point(u8 *, u8 *);
 extern void func_L19_00334958_003309C0(u8 *);
-extern void func_003BF640(void *, f32);
+extern void vec_clamp_length_us(void *, f32);
 extern void gadgebot_side_point(void *, void *, void *);
-extern void func_003BDA38(void *, s32, void *);
+extern void moby_point_position_us(void *, s32, void *);
 extern void gadgebot_set_target_height(void *, f32);
 extern void moby_front_point_2(void *, void *);
 extern void moby_front_point(void *, void *);
-extern void func_003BEC60(f32 *, void *, f32, f32, f32, f32);
-extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern void func_00388BD0(void *, void *);
+extern void approach_eased_us(f32 *, void *, f32, f32, f32, f32);
+extern f32 raycast_down_height_us(void *, s32, s32, f32);
+extern void mat3_from_euler_vu0_us(void *, void *);
 extern u8 *gadgebot_find_respawn();
 extern s32 class_9bb_call_first_handler(void *, void *, void *, s32, s32);
-extern void gadgebot_frame_end(u8 *);
+extern void gadgebot_frame_end_us(u8 *);
 extern void moby_env_transition_apply(void *);
 
-#define HERO_00331380 ((u8 *)&D_001A4BE0)
 
-void gadgebot_update(GadgebotMoby *m) {
+/* Main update of a Gadgebot. It runs only while the hero is in one of the two bodies that command
+   them (classes 0x57 and 0x18B2), handles the current command and state (following, waiting,
+   fighting, filling sockets, riding, lifting, operating, being thrown, respawning), then does the
+   common per-frame work. */
+void gadgebot_update_us(struct Moby *m) {
     GadgebotVars *pv;
 
-    if (level_chunk_is_current_at(&m->pos) == 0) {
+    if (level_chunk_is_current_at(&m->position) == 0) {
         return;
     }
-    pv = m->pv;
+    pv = m->pvar;
     gadgebot_status_update(m);
     {
-        u8 *hero = HERO_00331380;
-        GadgebotMoby *h = *(GadgebotMoby **)(hero + 0x25C0);
-        if (h->hAA != 0x57 && h->hAA != 0x18B2) {
+        struct Hero *hero = (&hero_us);
+        struct Moby *h = hero->body_moby;
+        if (h->oclass != 0x57 && h->oclass != 0x18B2) {
             return;
         }
     }
-    switch (m->b95) {
+    switch (m->behavior) {
     case 0:
         break;
     case 1:
@@ -193,86 +149,86 @@ void gadgebot_update(GadgebotMoby *m) {
         }
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
-            pv->f164 = 0.0055555557f;
-            pv->f174 = 0.5f;
+            pv->unk_164 = 0.0055555557f;
+            pv->unk_174 = 0.5f;
         }
         break;
     case 2:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0027777778f, 0.083333336f, 0.0069813174f, 0.20943953f);
-            pv->f164 = 0.0055555557f;
-            pv->f174 = 0.0f;
+            pv->unk_164 = 0.0055555557f;
+            pv->unk_174 = 0.0f;
         }
         break;
     case 3:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
-            pv->f164 = 0.0055555557f;
-            pv->f174 = 0.1f;
+            pv->unk_164 = 0.0055555557f;
+            pv->unk_174 = 0.1f;
         }
         break;
     case 4:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
-            pv->f164 = 0.0016666667f;
-            pv->f174 = 0.4f;
+            pv->unk_164 = 0.0016666667f;
+            pv->unk_174 = 0.4f;
         }
         break;
     case 5:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
-            pv->f164 = 0.0016666667f;
-            pv->f174 = 0.05f;
+            pv->unk_164 = 0.0016666667f;
+            pv->unk_174 = 0.05f;
         }
         break;
     case 6:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
-            pv->f164 = 0.005f;
-            pv->f174 = 0.05f;
+            pv->unk_164 = 0.005f;
+            pv->unk_174 = 0.05f;
         }
         break;
     case 8: {
-        s32 r = enemy_knockback_update(m, pv->b80);
+        s32 r = enemy_knockback_update(m, pv->hit_block);
         if (r & 1) {
-            func_003BD360(m);
+            moby_remove_us(m);
             return;
         }
         if (r & 2) {
-            moby_set_state((u8 *)m, 2, 0);
+            moby_set_state(m, 2, 0);
         }
         break;
     }
     }
     switch (m->state) {
     case 1:
-        if (pv->p354 != 0 && moby_is_triggered(pv->p354)) {
-            moby_set_state((u8 *)m, 4, 1);
+        if (pv->moby != 0 && moby_is_triggered(pv->moby)) {
+            moby_set_state(m, 4, 1);
         }
         break;
     case 2:
         if (moby_state_entered(m)) {
-            if (m->b43 != 0) {
-                func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0xF);
+            if (m->cur_seq != 0) {
+                moby_anim_blend_us(m, 0, rand_below_us(((GadgebotClass *)m->pclass)->unk_48->unk_10), 0xF);
             }
-            pv->w370 = 2;
-            pv->f174 = 0.5f;
-            pv->w374 = func_0037E208(0x3C, 0x78);
-            pv->w378 = 0;
-            pv->w37C = 0;
+            pv->unk_370 = 2;
+            pv->unk_174 = 0.5f;
+            pv->unk_374 = rand_int_us(0x3C, 0x78);
+            pv->unk_378 = 0;
+            pv->unk_37C = 0;
         }
-        gadgebot_idle((u8 *)m);
+        gadgebot_idle_us((u8 *)m);
         break;
     case 4:
         if (moby_state_entered(m)) {
-            if (m->b43 != 0) {
-                func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0xF);
+            if (m->cur_seq != 0) {
+                moby_anim_blend_us((u8 *)m, 0, rand_below_us(((GadgebotClass *)m->pclass)->unk_48->unk_10), 0xF);
             }
-            pv->w370 = 2;
-            pv->f174 = 0.5f;
+            pv->unk_370 = 2;
+            pv->unk_174 = 0.5f;
             {
-                u8 *hero = HERO_00331380;
-                pv->p358 = *(GadgebotMoby **)(hero + 0x25C0);
+                struct Hero *hero = ((u8 *)&hero_us);
+                pv->moby2 = (struct Moby *)hero->body_moby;
             }
         }
         {
@@ -281,22 +237,22 @@ void gadgebot_update(GadgebotMoby *m) {
                 gadgebot_set_move_target((u8 *)m, cam);
             }
         }
-        if (dist2_xy((u8 *)&pv->v3C0, (u8 *)&m->pos) > 9.0f) {
+        if (dist2_xy((u8 *)&pv->position, (u8 *)&m->position) > 9.0f) {
             moby_set_state((u8 *)m, 3, -1);
             break;
         }
-        gadgebot_idle((u8 *)m);
+        gadgebot_idle_us((u8 *)m);
         break;
     case 3: {
         f32 d;
         if (moby_state_entered(m)) {
-            if (m->b43 != 2) {
-                func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
+            if (m->cur_seq != 2) {
+                moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
             }
-            pv->f174 = 0.5f;
+            pv->unk_174 = 0.5f;
             {
-                u8 *hero = HERO_00331380;
-                pv->p358 = *(GadgebotMoby **)(hero + 0x25C0);
+                struct Hero *hero = ((u8 *)&hero_us);
+                pv->moby2 = (struct Moby *)hero->body_moby;
             }
         }
         {
@@ -306,67 +262,67 @@ void gadgebot_update(GadgebotMoby *m) {
             }
         }
         gadgebot_walk(m);
-        d = dist2_xy((u8 *)&pv->v3C0, (u8 *)&m->pos);
-        if (d < 1.0f || (pv->w1C0 >= 0x79 && d < 9.0f)) {
+        d = dist2_xy((u8 *)&pv->position, (u8 *)&m->position);
+        if (d < 1.0f || (pv->unk_1C0 >= 0x79 && d < 9.0f)) {
             moby_set_state((u8 *)m, 4, -1);
         }
         break;
     }
     case 5:
         if (moby_state_entered(m)) {
-            if (m->b43 != 2) {
-                func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0x14);
+            if (m->cur_seq != 2) {
+                moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0x14);
             }
-            pv->f174 = 0.1f;
-            pv->v3C0.x = func_00388960(pv->f364);
-            pv->v3C0.y = func_00388978(pv->f364);
-            pv->v3C0.z = 0.0f;
-            vec_add_ab(&pv->v3C0, &pv->v3C0, &m->pos);
+            pv->unk_174 = 0.1f;
+            pv->position.x = fast_cos_us(pv->angle);
+            pv->position.y = fast_sin_us(pv->angle);
+            pv->position.z = 0.0f;
+            vec_add_ab(&pv->position, &pv->position, &m->position);
         }
         gadgebot_walk(m);
-        if (m->h96 >= 0x1F) {
+        if (m->state_time >= 0x1F) {
             moby_set_state((u8 *)m, 4, -1);
         }
         break;
     case 6:
         if (moby_state_entered(m)) {
-            switch (m->hAA) {
+            switch (m->oclass) {
             case 0x93C:
             case 0x940:
-                if (m->b43 != 3) {
-                    func_003BE4F0((u8 *)m, 3, 0, 0x14);
+                if (m->cur_seq != 3) {
+                    moby_anim_blend_us((u8 *)m, 3, 0, 0x14);
                 }
                 break;
             case 0xA59:
-                if (m->b43 != 3) {
-                    func_003BE4F0((u8 *)m, 3, 0, 0x14);
+                if (m->cur_seq != 3) {
+                    moby_anim_blend_us((u8 *)m, 3, 0, 0x14);
                 }
                 break;
             }
         }
         {
-            u8 *hero = HERO_00331380;
-            walker_turn_towards(m, func_00388A28(*(f32 *)(hero + 0x80) - m->pos.x, *(f32 *)(hero + 0x84) - m->pos.y));
+            struct Hero *hero = ((u8 *)&hero_us);
+            walker_turn_towards(m, fast_atan2_us(hero->pos.x - m->position.x, hero->pos.y - m->position.y));
         }
-        if (m->b60 & 2) {
+        if (m->anim_flags & 2) {
             moby_set_state((u8 *)m, 4, -1);
         }
         break;
     case 7:
         if (moby_state_entered(m)) {
-            pv->f174 = 0.1f;
+            pv->unk_174 = 0.1f;
         }
-        if (pv->f174 < func_00388800(&m->pos, &pv->v3C0)) {
-            if (m->b43 != 2) {
-                func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
+        if (pv->unk_174 < vec_distance_xy_us(&m->position, &pv->position)) {
+            if (m->cur_seq != 2) {
+                moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
             }
             gadgebot_walk(m);
         } else {
-            if (m->b43 != 0) {
-                func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0x14);
+            if (m->cur_seq != 0) {
+                moby_anim_blend_us((u8 *)m, 0, rand_below_us(((GadgebotClass *)m->pclass)->unk_48->unk_10), 0x14);
             }
         }
-        if (func_00388398(pv->t36C)) {
+        if (timer_tick_us(pv->unk_36C)) {
             moby_set_state((u8 *)m, 4, -1);
         }
         break;
@@ -374,37 +330,37 @@ void gadgebot_update(GadgebotMoby *m) {
         {
             vu0_v4 v;
             f32 a;
-            GadgebotMoby *t;
+            struct Moby *t;
             if (moby_state_entered(m)) {
-                if (m->b43 != 2) {
-                    func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
+                if (m->cur_seq != 2) {
+                    moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
                 }
             }
-            gadgebot_socket_front_point(pv->p358, &v);
-            t = pv->p358;
-            a = func_00389468(t->fF8, func_00388A28(m->pos.x - t->pos.x, m->pos.y - t->pos.y));
+            gadgebot_socket_front_point(pv->moby2, &v);
+            t = pv->moby2;
+            a = angle_between_us(t->rotation.z, fast_atan2_us(m->position.x - t->position.x, m->position.y - t->position.y));
             if (fabs_asm(a) > 1.0471976f) {
-                f32 d = func_00388800(&pv->p358->pos, &v);
+                f32 d = vec_distance_xy_us(&pv->moby2->position, &v);
                 f32 h = a * 0.5f;
-                pv->v3C0.x = func_00388960(func_00389380(pv->p358->fF8, h)) * d;
-                pv->v3C0.y = func_00388978(func_00389380(pv->p358->fF8, h)) * d;
-                pv->v3C0.z = 0.0f;
-                vec_add_ba(&pv->v3C0, &pv->v3C0, &pv->p358->pos);
+                pv->position.x = fast_cos_us(angle_add_us(pv->moby2->rotation.z, h)) * d;
+                pv->position.y = fast_sin_us(angle_add_us(pv->moby2->rotation.z, h)) * d;
+                pv->position.z = 0.0f;
+                vec_add_ba(&pv->position, &pv->position, &pv->moby2->position);
             } else {
-                pv->v3C0 = v;
+                pv->position = v;
             }
             if ((D_L19_001DF240_003309C0 & 3) == (((s32)m >> 8) & 3)) {
                 if (gadgebot_is_closest((u8 *)m, (u8 *)&v)) {
-                    pv->f140 = 0.05f;
+                    pv->unk_140 = 0.05f;
                 } else {
-                    pv->f140 = 0.1f;
+                    pv->unk_140 = 0.1f;
                 }
             }
             gadgebot_walk(m);
-            if (!gadgebot_socket_bots_needed((u8 *)pv->p358) || pv->w1C0 >= 0x79) {
-                pv->f140 = 0.1f;
+            if (!gadgebot_socket_bots_needed((u8 *)pv->moby2) || pv->unk_1C0 >= 0x79) {
+                pv->unk_140 = 0.1f;
                 moby_set_state((u8 *)m, 4, 1);
-            } else if (dist2_xy((u8 *)&m->pos, (u8 *)&v) <= pv->f174 * pv->f174) {
+            } else if (dist2_xy((u8 *)&m->position, (u8 *)&v) <= pv->unk_174 * pv->unk_174) {
                 moby_set_state((u8 *)m, 0xC, -1);
             }
         }
@@ -412,48 +368,48 @@ void gadgebot_update(GadgebotMoby *m) {
     }
     case 12:
         if (moby_state_entered(m)) {
-            gadgebot_socket_accept_bot(pv->p358, m);
-            pv->f170 = 0.17453292f;
-            pv->f174 = 0.0f;
-            func_003BFAF8((u8 *)pv->p358, (float *)&pv->v1E0, (float *)&pv->v1E0, 0);
-            pv->v1E0.y = 0.0f;
-            func_003888C8(&pv->v1E0, &pv->v1E0, pv->p358->mtx);
-            pv->f140 = 0.0f;
-            pv->f144 = 0.0f;
+            gadgebot_socket_accept_bot(pv->moby2, m);
+            pv->unk_170 = 0.17453292f;
+            pv->unk_174 = 0.0f;
+            vec_to_moby_space_us((u8 *)pv->moby2, (float *)&pv->unk_1E0, (float *)&pv->unk_1E0, 0);
+            pv->unk_1E0.y = 0.0f;
+            vec_rotate_by_matrix_us(&pv->unk_1E0, &pv->unk_1E0, pv->moby2->matrix);
+            pv->unk_140 = 0.0f;
+            pv->unk_144 = 0.0f;
         }
-        pv->v3C0 = pv->p358->pos;
+        pv->position = pv->moby2->position;
         gadgebot_walk(m);
-        if (func_00388800(&m->pos, &pv->p358->pos) < 0.1f) {
-            func_003BD360(m);
+        if (vec_distance_xy_us(&m->position, &pv->moby2->position) < 0.1f) {
+            moby_remove_us(m);
             return;
         }
         break;
     case 8: {
-        GadgebotMoby *t;
+        struct Moby *t;
         if (moby_state_entered(m)) {
-            if (m->b43 != 3) {
-                func_003BE4F0((u8 *)m, 3, func_0037E1D8(m->cls->a54->b10), 0xA);
+            if (m->cur_seq != 3) {
+                moby_anim_blend_us((u8 *)m, 3, rand_below_us(((GadgebotClass *)m->pclass)->unk_54->unk_10), 0xA);
             }
         }
-        t = pv->p358;
+        t = pv->moby2;
         if (t == 0 || t->state == 0xFE || t->state == 0xFD || (D_L19_001DF240_003309C0 & 7) == (((s32)m >> 8) & 7)) {
-            pv->p358 = (GadgebotMoby *)gadgebot_find_enemy((u8 *)m);
-            if (pv->p358 == 0) {
+            pv->moby2 = (struct Moby *)gadgebot_find_enemy((u8 *)m);
+            if (pv->moby2 == 0) {
                 moby_set_state((u8 *)m, 0xA, -1);
                 break;
             }
         }
-        pv->v3C0 = pv->p358->pos;
+        pv->position = pv->moby2->position;
         gadgebot_walk(m);
         if ((D_L19_001DF240_003309C0 & 3) == (((s32)m >> 8) & 3)) {
             vu0_v4 a;
             vu0_v4 b;
-            a = m->pos;
+            a = m->position;
             a.z = a.z + 0.2f;
-            func_003886E8(&b, m->mtx, 0.4f);
-            vec_add_ab(&b, &b, &m->pos);
+            vec_scale_us(&b, m->matrix, 0.4f);
+            vec_add_ab(&b, &b, &m->position);
             b.z = b.z + 0.2f;
-            if (func_003CE740(&a, &b, 0, m, 0) && D_L19_001E8E58_00332360[0] == (s32)pv->p358) {
+            if (coll_line_us(&a, &b, 0, m, 0) && D_L19_001E8E58_00332360[0] == (s32)pv->moby2) {
                 moby_set_state((u8 *)m, 9, -1);
             }
         }
@@ -461,14 +417,14 @@ void gadgebot_update(GadgebotMoby *m) {
     }
     case 9:
         if (moby_state_entered(m)) {
-            if (m->b43 != 4) {
-                func_003BE4F0((u8 *)m, 4, 0, 0xA);
+            if (m->cur_seq != 4) {
+                moby_anim_blend_us((u8 *)m, 4, 0, 0xA);
             }
         } else if (anim_frame_reached_us(m, 14.0f)) {
             ball_damage_pushed_at_joint((u8 *)m, 1, 0x10000, 0, 1, 0, 0.4f, 4.0f, 1.0f);
-        } else if (m->b60 & 2) {
-            pv->p358 = (GadgebotMoby *)gadgebot_find_enemy((u8 *)m);
-            if (pv->p358 != 0) {
+        } else if (m->anim_flags & 2) {
+            pv->moby2 = (struct Moby *)gadgebot_find_enemy((u8 *)m);
+            if (pv->moby2 != 0) {
                 moby_set_state((u8 *)m, 8, -1);
             } else {
                 moby_set_state((u8 *)m, 0xA, -1);
@@ -479,17 +435,17 @@ void gadgebot_update(GadgebotMoby *m) {
         break;
     case 10:
         if (moby_state_entered(m)) {
-            if (m->b43 != 0) {
-                func_003BE4F0((u8 *)m, 0, func_0037E1D8(m->cls->a48->b10), 0xF);
+            if (m->cur_seq != 0) {
+                moby_anim_blend_us((u8 *)m, 0, rand_below_us(((GadgebotClass *)m->pclass)->unk_48->unk_10), 0xF);
             }
         }
         if ((D_L19_001DF240_003309C0 & 7) == (((s32)m >> 8) & 7)) {
-            pv->p358 = (GadgebotMoby *)gadgebot_find_enemy((u8 *)m);
+            pv->moby2 = (struct Moby *)gadgebot_find_enemy((u8 *)m);
         }
-        gadgebot_idle((u8 *)m);
-        if (pv->p358 != 0) {
+        gadgebot_idle_us((u8 *)m);
+        if (pv->moby2 != 0) {
             moby_set_state((u8 *)m, 8, -1);
-        } else if (m->h96 >= 0x12D) {
+        } else if (m->state_time >= 0x12D) {
             moby_set_state((u8 *)m, 4, 1);
         }
         break;
@@ -499,19 +455,19 @@ void gadgebot_update(GadgebotMoby *m) {
             vu0_v4 b;
             f32 d;
             if (moby_state_entered(m)) {
-                if (m->b43 != 2) {
-                    func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
+                if (m->cur_seq != 2) {
+                    moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
                 }
             }
-            moby_get_end_points((u8 *)pv->p358, &a, &b);
-            d = dist2_xy((u8 *)&m->pos, (u8 *)&a);
-            if (d < dist2_xy((u8 *)&m->pos, (u8 *)&b)) {
-                pv->v3C0 = a;
+            moby_get_end_points((u8 *)pv->moby2, &a, &b);
+            d = dist2_xy((u8 *)&m->position, (u8 *)&a);
+            if (d < dist2_xy((u8 *)&m->position, (u8 *)&b)) {
+                pv->position = a;
             } else {
-                pv->v3C0 = b;
+                pv->position = b;
             }
             gadgebot_walk(m);
-            if (pv->w1D4 & 0x80) {
+            if (pv->unk_1D4 & 0x80) {
                 moby_set_state((u8 *)m, 0xE, -1);
             }
         }
@@ -519,42 +475,42 @@ void gadgebot_update(GadgebotMoby *m) {
     }
     case 14:
         if (moby_state_entered(m)) {
-            if (m->b43 != 4) {
-                func_003BE4F0((u8 *)m, 4, 0, 0xA);
+            if (m->cur_seq != 4) {
+                moby_anim_blend_us((u8 *)m, 4, 0, 0xA);
             }
-            m->w98 = 0;
-            vec_sub_ab(&pv->v3C0, &pv->v3C0, &pv->p358->pos);
-            func_003BFAF8((u8 *)pv->p358, (float *)&pv->v3C0, (float *)&pv->v3C0, 0);
-            pv->v3C0.y = 0.0f;
-            if (pv->v3C0.x < pv->v3C0.y) {
-                pv->v3C0.x = -3.8f;
+            m->collision = 0;
+            vec_sub_ab(&pv->position, &pv->position, &pv->moby2->position);
+            vec_to_moby_space_us((u8 *)pv->moby2, (float *)&pv->position, (float *)&pv->position, 0);
+            pv->position.y = 0.0f;
+            if (pv->position.x < pv->position.y) {
+                pv->position.x = -3.8f;
             } else {
-                pv->v3C0.x = 3.8f;
+                pv->position.x = 3.8f;
             }
-            func_003888C8(&pv->v3C0, &pv->v3C0, pv->p358->mtx);
-            vec_add_ab(&pv->v3C0, &pv->v3C0, &pv->p358->pos);
+            vec_rotate_by_matrix_us(&pv->position, &pv->position, pv->moby2->matrix);
+            vec_add_ab(&pv->position, &pv->position, &pv->moby2->position);
         }
         {
-            GadgebotMoby *t = pv->p358;
-            walker_turn_towards(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
+            struct Moby *t = pv->moby2;
+            walker_turn_towards(m, fast_atan2_us(t->position.x - m->position.x, t->position.y - m->position.y));
         }
         if (moby_anim_frame_number(m) > 11.0f) {
-            vec_move_towards(0.13333334f, (u8 *)&m->pos, (u8 *)&pv->v3C0);
+            vec_move_towards(0.13333334f, (u8 *)&m->position, (u8 *)&pv->position);
         }
-        if (m->b60 & 2) {
+        if (m->anim_flags & 2) {
             moby_set_state((u8 *)m, 0xF, -1);
-            if (m->b43 != 5) {
-                func_003BE4F0((u8 *)m, 5, 0, 5);
+            if (m->cur_seq != 5) {
+                moby_anim_blend_us((u8 *)m, 5, 0, 5);
             }
-            moby_set_triggered(pv->p358, 1);
+            moby_set_triggered(pv->moby2, 1);
         }
         break;
     case 15:
         if (moby_state_entered(m)) {
-            pv->w1C8 = 0;
+            pv->unk_1C8 = 0;
         }
-        if (dist2_xy(hero_position_us, (u8 *)&pv->p358->pos) > 144.0f) {
-            if (!gadgebot_target_occupied((u8 *)m) && !moby_cuboid_has_point((u8 *)pv->p358, hero_position_us)) {
+        if (dist2_xy(hero_position_us, (u8 *)&pv->moby2->position) > 144.0f) {
+            if (!gadgebot_target_occupied((u8 *)m) && !moby_cuboid_has_point((u8 *)pv->moby2, hero_position_us)) {
                 func_L19_00334958_003309C0((u8 *)m);
             }
         }
@@ -562,11 +518,11 @@ void gadgebot_update(GadgebotMoby *m) {
     case 16: {
         {
             vu0_v4 d;
-            vec_sub_ba(&d, &pv->v3C0, &m->pos);
-            func_003BF640(&d, 0.4166667f);
-            vec_add_ab(&m->pos, &m->pos, &d);
-            if (m->b42 == m->b43) {
-                m->pos = pv->v3C0;
+            vec_sub_ba(&d, &pv->position, &m->position);
+            vec_clamp_length_us(&d, 0.4166667f);
+            vec_add_ab(&m->position, &m->position, &d);
+            if (m->prev_seq == m->cur_seq) {
+                m->position = pv->position;
                 moby_set_state((u8 *)m, 6, 1);
             }
         }
@@ -574,72 +530,72 @@ void gadgebot_update(GadgebotMoby *m) {
     }
     case 17:
         if (moby_state_entered(m)) {
-            if (m->b43 != 2) {
-                func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
+            if (m->cur_seq != 2) {
+                moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
             }
         }
-        gadgebot_side_point(pv->p358, &m->pos, &pv->v3C0);
+        gadgebot_side_point(pv->moby2, &m->position, &pv->position);
         gadgebot_walk(m);
-        if (pv->w1D4 & 0x80) {
+        if (pv->unk_1D4 & 0x80) {
             moby_set_state((u8 *)m, 0x12, -1);
-            moby_set_triggered(pv->p358, 1);
+            moby_set_triggered(pv->moby2, 1);
         }
         break;
     case 18:
         if (moby_state_entered(m)) {
-            if (m->b43 != 4) {
-                func_003BE4F0((u8 *)m, 4, 0, 0xA);
+            if (m->cur_seq != 4) {
+                moby_anim_blend_us((u8 *)m, 4, 0, 0xA);
             }
         }
         {
-            GadgebotMoby *t = pv->p358;
-            walker_turn_towards(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
+            struct Moby *t = pv->moby2;
+            walker_turn_towards(m, fast_atan2_us(t->position.x - m->position.x, t->position.y - m->position.y));
         }
-        if (m->b42 == m->b43) {
+        if (m->prev_seq == m->cur_seq) {
             if (moby_anim_frame_number(m) >= 10.0f) {
                 vu0_v4 a;
-                func_003BDA38(m, 2, &a);
-                gadgebot_set_target_height(pv->p358, a.z - m->pos.z);
+                moby_point_position_us(m, 2, &a);
+                gadgebot_set_target_height(pv->moby2, a.z - m->position.z);
             }
-            if (m->b60 & 2) {
+            if (m->anim_flags & 2) {
                 moby_set_state((u8 *)m, 6, 1);
-                moby_set_triggered(pv->p358, 0);
+                moby_set_triggered(pv->moby2, 0);
             }
         }
         break;
     case 19:
         if (moby_state_entered(m)) {
-            if (m->b43 != 2) {
-                func_003BE4F0((u8 *)m, 2, func_0037E1D8(m->cls->a50->b10), 0xA);
+            if (m->cur_seq != 2) {
+                moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
             }
         }
-        switch (pv->p358->hAA) {
+        switch (pv->moby2->oclass) {
         case 0xB10:
-            moby_front_point_2(pv->p358, &pv->v3C0);
+            moby_front_point_2(pv->moby2, &pv->position);
             break;
         case 0xF4D:
-            moby_front_point(pv->p358, &pv->v3C0);
+            moby_front_point(pv->moby2, &pv->position);
             break;
         }
         gadgebot_walk(m);
-        if (pv->w1D4 & 0x80) {
+        if (pv->unk_1D4 & 0x80) {
             moby_set_state((u8 *)m, 0x14, -1);
         }
         break;
     case 20:
         if (moby_state_entered(m)) {
-            if (m->b43 != 5) {
-                func_003BE4F0((u8 *)m, 5, 0, 0xA);
+            if (m->cur_seq != 5) {
+                moby_anim_blend_us((u8 *)m, 5, 0, 0xA);
             }
         }
         {
-            GadgebotMoby *t = pv->p358;
-            walker_turn_towards(m, func_00388A28(t->pos.x - m->pos.x, t->pos.y - m->pos.y));
+            struct Moby *t = pv->moby2;
+            walker_turn_towards(m, fast_atan2_us(t->position.x - m->position.x, t->position.y - m->position.y));
         }
-        if (m->b60 & 2) {
+        if (m->anim_flags & 2) {
             moby_set_state((u8 *)m, 6, 1);
         } else if (anim_frame_reached_us(m, 20.0f)) {
-            moby_set_triggered(pv->p358, 1);
+            moby_set_triggered(pv->moby2, 1);
         }
         break;
     case 21: {
@@ -648,10 +604,10 @@ void gadgebot_update(GadgebotMoby *m) {
             vu0_v4 b;
             vu0_v4 c;
             f32 h;
-            vec_add_ba(&m->pos, &m->pos, &pv->v1E0);
+            vec_add_ba(&m->position, &m->position, &pv->unk_1E0);
             qzero(&a);
             qzero(&b);
-            switch (m->hAA) {
+            switch (m->oclass) {
             case 0x940:
                 b.z = 0.8f;
                 a.z = 0.8f;
@@ -666,29 +622,29 @@ void gadgebot_update(GadgebotMoby *m) {
                 a.z = 0.8f;
                 break;
             }
-            func_003888C8(&a, &a, m->mtx);
-            if (pv->v1E0.z < 0.0f) {
-                pv->v1E0.z = pv->v1E0.z - pv->f388;
-                if (0.0f < m->fF4) {
-                    func_003BEC60(&m->fF4, pv->b38C, 0.0f, 0.0069813174f, 0.0069813174f, 0.41887906f);
+            vec_rotate_by_matrix_us(&a, &a, m->matrix);
+            if (pv->unk_1E0.z < 0.0f) {
+                pv->unk_1E0.z = pv->unk_1E0.z - pv->unk_388;
+                if (0.0f < m->rotation.y) {
+                    approach_eased_us(&m->rotation.y, pv->unk_38C, 0.0f, 0.0069813174f, 0.0069813174f, 0.41887906f);
                 } else {
-                    m->fF4 = func_003893C8(m->fF4, 0.41887906f);
+                    m->rotation.y = angle_sub_us(m->rotation.y, 0.41887906f);
                 }
-                if (m->pos.z < pv->f3A0) {
-                    f32 g = func_003BE7F0(&m->pos, 0, 0, 0.5f);
-                    if (m->pos.z <= g) {
-                        m->pos.z = g;
+                if (m->position.z < pv->unk_3A0) {
+                    f32 g = raycast_down_height_us(&m->position, 0, 0, 0.5f);
+                    if (m->position.z <= g) {
+                        m->position.z = g;
                         moby_set_state((u8 *)m, 4, 1);
                     }
                 }
             } else {
-                pv->v1E0.z = pv->v1E0.z - pv->f384;
-                m->fF4 = func_003893C8(m->fF4, 0.41887906f);
+                pv->unk_1E0.z = pv->unk_1E0.z - pv->unk_384;
+                m->rotation.y = angle_sub_us(m->rotation.y, 0.41887906f);
             }
-            func_00388BD0(m->mtx, &m->fF0);
-            func_003888C8(&b, &b, m->mtx);
+            mat3_from_euler_vu0_us(m->matrix, &m->rotation.x);
+            vec_rotate_by_matrix_us(&b, &b, m->matrix);
             vec_sub_ba(&c, &a, &b);
-            vec_add_ab(&m->pos, &m->pos, &c);
+            vec_add_ab(&m->position, &m->position, &c);
         }
         break;
     }
@@ -696,20 +652,20 @@ void gadgebot_update(GadgebotMoby *m) {
         if ((D_L19_001DF240_003309C0 & 0x3F) == (((s32)m >> 8) & 0x3F) && D_L19_001DCC20_003309C0 < D_L19_001DF240_003309C0) {
             vu0_v4 a;
             vu0_v4 b;
-            GadgebotMoby *t = (GadgebotMoby *)gadgebot_find_respawn(m, &a, &b);
+            struct Moby *t = (struct Moby *)gadgebot_find_respawn(m, &a, &b);
             if (t != 0) {
-                m->h34 &= 0xFFBE;
-                m->h34 |= m->cls->h44 & 0x1000;
-                m->w98 = m->cls->w10;
-                qzero(&pv->v1E0);
-                pv->w218 = -1;
+                m->mode_flags &= 0xFFBE;
+                m->mode_flags |= ((GadgebotClass *)m->pclass)->unk_44 & 0x1000;
+                m->collision = ((GadgebotClass *)m->pclass)->collision;
+                qzero(&pv->unk_1E0);
+                pv->unk_218 = -1;
                 D_L19_001DCC20_003309C0 = D_L19_001DF240_003309C0 + 0x3C;
-                if (t->hAA == 0x1BB2) {
+                if (t->oclass == 0x1BB2) {
                     moby_set_state((u8 *)m, 1, 0);
                     moby_set_triggered(t, 0);
-                    pv->p354 = t;
-                    m->pos = t->pos;
-                    *(GadgebotMoby **)t->pv = m;
+                    pv->moby = t;
+                    m->position = t->position;
+                    *(struct Moby **)t->pvar = m;
                 } else {
                     moby_set_state((u8 *)m, 4, 1);
                     class_9bb_call_first_handler(m, &a, &b, 0, 0);
@@ -718,7 +674,7 @@ void gadgebot_update(GadgebotMoby *m) {
         }
         break;
     }
-    gadgebot_frame_end((u8 *)m);
+    gadgebot_frame_end_us((u8 *)m);
     moby_env_transition_apply(m);
 }
 /* localdecomp:end func_L19_003309C0 */

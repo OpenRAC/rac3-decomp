@@ -4,6 +4,13 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/mp_spawn_point_choose.h"
+#include "structs/moby.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_hero.h"
+#include "structs/weapons_types.h"
+#include "structs/cuboid.h"
+#include "structs/mp_match.h"
 
 /* declared by functions of L39_00670968.c, which this file was cut from */
 extern void *mp_memset(void *, s32, s32);
@@ -11,89 +18,23 @@ extern void *mp_memset(void *, s32, s32);
 /* localdecomp:start func_L39_00671448 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_v4 m0;
-    vu0_v4 m10;
-    vu0_v4 m20;
-    vu0_v4 pos;
-    u8 pad40[0x30];
-    vu0_v4 rot;
-} MpSpawnCuboid;
-
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 pad20[0xE0];
-} MpSpawnMoby;
 
 typedef struct {
     u8 pad0[0xC60];
-    s32 wC60;
-    s32 wC64;
+    s32 unk_C60;
+    s32 unk_C64;
 } MpSpawnNodeChoice;
 
-typedef struct {
-    u8 pad0[0xA0];
-    vu0_v4 pos;
-    u8 padB0[0x1F4 - 0xB0];
-    f32 f1F4;
-    u8 pad1F8[0x19E4 - 0x1F8];
-    u8 b19E4;
-    u8 b19E5;
-    u8 b19E6;
-    u8 pad19E7[0x2524 - 0x19E7];
-    u8 *p2524;
-    u8 pad2528[0x2544 - 0x2528];
-    s32 w2544;
-    s32 w2548;
-    u8 pad254C[0x2558 - 0x254C];
-    MpSpawnNodeChoice *p2558;
-} MpSpawnHero;
 
-typedef struct {
-    s32 a[8];
-    s32 b[8];
-    u8 pad40[0x48];
-    s32 t88[8];
-    s32 tA8[8];
-    s32 tC8[8];
-} MpSpawnNodeList;
-
-typedef struct {
-    s32 idx[64];
-    u8 pad100[4];
-    s32 w104;
-    s32 w108;
-} MpDeathmatchSpawnList;
-
-typedef struct {
-    u8 pad0[0x20C];
-    MpSpawnNodeList *p20C;
-    u8 pad210[4];
-    MpDeathmatchSpawnList *p214;
-} MpSpawnMatchState;
-
-typedef struct {
-    u8 pad0[0x178];
-    s32 w178;
-    u8 pad17C[4];
-    s32 w180;
-} MpSpawnGameRules;
-
-typedef union {
-    u8 b[8];
-    u32 w[2];
-} Buf_00671448;
-
-extern MpSpawnMatchState mp_score_table;
-extern MpSpawnGameRules *mp_match_settings_ptr;
+extern struct MpScoreTable mp_score_table;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640_00671448, 16");
-extern MpSpawnCuboid *mp_level_cuboids;
-extern MpSpawnCuboid *mp_level_cuboids_00671448;
+extern Cuboid *mp_level_cuboids;
+extern Cuboid *mp_level_cuboids_00671448;
 __asm__(".extern D_L39_0024C000_00671448, 16");
-extern MpSpawnHero *mp_player_objects[8] __attribute__((section(".sdata")));
+extern struct MpHero *mp_player_objects[8] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CE20_00671448, 32");
-extern u8 *mp_moby_instances;
+extern struct Moby *mp_moby_instances;
 __asm__(".extern D_L39_0024BF5C_00671448, 16");
 extern s16 player_mine_lists_mp[8][64];
 extern u8 hero_value_decode_table[];
@@ -111,14 +52,14 @@ extern s32 coll_line(void *, void *, s32, void *, s32);
 extern void dir_from_angles(void *, f32, f32, f32);
 
 /* Returns the player's moby. */
-static __inline__ u8 *moby_00671448(MpSpawnHero *ratchet) { return ratchet->p2524; }
+static __inline__ u8 *moby_00671448(struct MpHero *ratchet) { return (u8 *)ratchet->body_moby; }
 
-/* Returns the float at +0x1F4 of the player, used as its collision radius. */
-static __inline__ f32 radius_00671448(MpSpawnHero *ratchet) { return ratchet->f1F4; }
+/* Returns the float of the player, used as its collision radius. */
+static __inline__ f32 radius_00671448(struct MpHero *ratchet) { return ratchet->radius; }
 
 /* Reads the scrambled 32-bit value whose seed byte is at p; 0 when it was never set. */
 static __inline__ u32 decode_00671448(u8 *cell) {
-    Buf_00671448 plain;
+    MineLauncherUpdateView plain;
     s32 seed;
     s32 rotation;
     s32 column;
@@ -144,7 +85,7 @@ static __inline__ u32 decode_00671448(u8 *cell) {
    among the points that suit the other players' positions; team modes use the player's selected
    node, or else the team's node with the most distant player. */
 void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 initial) {
-    MpSpawnHero *player = ratchet;
+    struct MpHero *player = ratchet;
     vu0_v4 *pos = out_pos;
     vu0_v4 v0;
     vu0_v4 v10;
@@ -159,25 +100,25 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
     s32 tries;
     s32 r;
 
-    switch (mp_match_settings_ptr->w180) {
+    switch (mp_match_settings_ptr->mode) {
     case 0:
-        nodes = mp_score_table.p20C->a;
-        second_nodes = mp_score_table.p20C->b;
+        nodes = mp_score_table.tbl->nodes;
+        second_nodes = mp_score_table.tbl->second_nodes;
         break;
     case 1:
-        nodes = mp_score_table.p20C->a;
-        second_nodes = mp_score_table.p20C->b;
+        nodes = mp_score_table.tbl->nodes;
+        second_nodes = mp_score_table.tbl->second_nodes;
         break;
     case 2:
-        nodes = mp_score_table.p214->idx;
+        nodes = mp_score_table.unk_214->idx;
         break;
     default:
-        nodes = mp_score_table.p20C->a;
-        second_nodes = mp_score_table.p20C->b;
+        nodes = mp_score_table.tbl->nodes;
+        second_nodes = mp_score_table.tbl->second_nodes;
         break;
     }
 
-    if (mp_match_settings_ptr->w180 == 2) {
+    if (mp_match_settings_ptr->mode == 2) {
         if (initial != 0) {
             k = 0;
             for (i = 0; i < 64; i++) {
@@ -185,12 +126,12 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                     k++;
                 }
             }
-            n = k / mp_match_settings_ptr->w178;
+            n = k / mp_match_settings_ptr->player_count;
             if (n < 2) {
                 k = 0;
                 for (i = 0; i < 64; i++) {
                     if (nodes[i] != -1) {
-                        if (k == player->w2544) {
+                        if (k == player->player_index) {
                             point = nodes[i];
                             break;
                         }
@@ -201,7 +142,7 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                 s32 t;
                 r = rand_below_mp(n);
                 k = 0;
-                t = n * player->w2544 + r;
+                t = n * player->player_index + r;
                 for (i = 0; i < 64; i++) {
                     if (nodes[i] != -1) {
                         if (k == t) {
@@ -212,7 +153,7 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                     }
                 }
             }
-        } else if (mp_score_table.p214->w104 != 0) {
+        } else if (mp_score_table.unk_214->unk_104 != 0) {
             i = 0;
             r = rand_below_mp(64);
             while (r > 0 || nodes[i] == -1) {
@@ -238,8 +179,8 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                     for (i = 0; i < 64; i++) {
                         if (nodes[i] != -1) {
                             f32 d;
-                            v10 = mp_level_cuboids[nodes[i]].pos;
-                            d = vec_distance(&mp_player_objects[j]->pos, &v10);
+                            v10 = mp_level_cuboids[nodes[i]].position;
+                            d = vec_distance(&mp_player_objects[j]->position, &v10);
                             if (d >= 40.0f) {
                                 d -= 40.0f;
                                 score[i] += (1.0f - d * d * 0.00006103515625f) * 1000.0f;
@@ -252,15 +193,15 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                 }
             }
             for (j = 0; j < 8; j++) {
-                if (j != player->w2544) {
+                if (j != player->player_index) {
                     s32 m;
                     for (m = 1; m <= player_mine_lists_mp[j][0]; m++) {
-                        MpSpawnMoby *o = (MpSpawnMoby *)mp_moby_instances + player_mine_lists_mp[j][m];
+                        struct Moby *o = mp_moby_instances + player_mine_lists_mp[j][m];
                         if (o != 0) {
                             for (i = 0; i < 64; i++) {
                                 if (nodes[i] != -1) {
-                                    v10 = mp_level_cuboids[nodes[i]].pos;
-                                    if (vec_distance(&o->pos, &v10) < 4.0f) {
+                                    v10 = mp_level_cuboids[nodes[i]].position;
+                                    if (vec_distance(&o->position, &v10) < 4.0f) {
                                         score[i] += -1000.0f;
                                     }
                                 }
@@ -274,10 +215,10 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                 bi[i] = -1;
             }
             for (i = 0; i < 64; i++) {
-                for (j = 0; j < mp_score_table.p214->w108; j++) {
+                for (j = 0; j < mp_score_table.unk_214->unk_108; j++) {
                     if (nodes[i] != -1 && score[i] > bs[j]) {
                         s32 m;
-                        for (m = mp_score_table.p214->w108 - 1; m >= j + 1; m--) {
+                        for (m = mp_score_table.unk_214->unk_108 - 1; m >= j + 1; m--) {
                             bs[m] = bs[m - 1];
                             bi[m] = bi[m - 1];
                         }
@@ -288,22 +229,22 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                 }
             }
             {
-                s32 choice = rand_below_mp(mp_score_table.p214->w108);
-                for (i = 0; i < mp_score_table.p214->w108; i++) {
+                s32 choice = rand_below_mp(mp_score_table.unk_214->unk_108);
+                for (i = 0; i < mp_score_table.unk_214->unk_108; i++) {
                 }
                 point = bi[choice];
             }
         }
     } else {
-        if (player->p2558 != 0) {
-            MpSpawnNodeChoice *s = player->p2558;
-            if (s->wC60 != -1) {
-                if (player->w2548 == mp_score_table.p20C->t88[s->wC60]) {
-                    point = nodes[s->wC60];
+        if (player->net_data != 0) {
+            MpSpawnNodeChoice *s = (MpSpawnNodeChoice *)player->net_data;
+            if (s->unk_C60 != -1) {
+                if (player->team == mp_score_table.tbl->arr[s->unk_C60]) {
+                    point = nodes[s->unk_C60];
                 }
-            } else if (s->wC64 != -1) {
-                if (player->w2548 == mp_score_table.p20C->tA8[s->wC64]) {
-                    point = second_nodes[s->wC64];
+            } else if (s->unk_C64 != -1) {
+                if (player->team == mp_score_table.tbl->unk_A8[s->unk_C64]) {
+                    point = second_nodes[s->unk_C64];
                 }
             }
         }
@@ -311,18 +252,18 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
 
     if (point == -1) {
         for (i = 0; i < 8; i++) {
-            if (nodes[i] != -1 && mp_score_table.p20C->tC8[i] == player->w2548) {
+            if (nodes[i] != -1 && mp_score_table.tbl->unk_C8[i] == player->team) {
                 f32 farthest = 0.0f;
-                v10 = mp_level_cuboids_00671448[nodes[i]].pos;
+                v10 = mp_level_cuboids_00671448[nodes[i]].position;
                 j = 0;
                 do {
-                    MpSpawnHero *o = mp_player_objects[j];
+                    struct MpHero *o = mp_player_objects[j];
                     f32 d;
                     if (o == 0) {
                         break;
                     }
                     if (o != player) {
-                        vec_sub_ab(&v0, &o->pos, &v10);
+                        vec_sub_ab(&v0, &o->position, &v10);
                         d = lensq_cc2e8(&v0);
                         if (farthest < d) {
                             farthest = d;
@@ -344,13 +285,13 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
         }
     }
 
-    *(vu0_q *)pos = *(vu0_q *)&mp_level_cuboids[point].pos;
+    *(vu0_q *)pos = *(vu0_q *)&mp_level_cuboids[point].position;
     {
-        if (mp_match_settings_ptr->w180 != 2) {
+        if (mp_match_settings_ptr->mode != 2) {
             tries = 0;
-            vec_scale(&v0, &mp_level_cuboids_00671448[point].m10, (f32)player->w2544 * radius_00671448(player) * 2.0f);
+            vec_scale(&v0, &mp_level_cuboids_00671448[point].axes[1], (f32)player->player_index * radius_00671448(player) * 2.0f);
             vec_add_ba(pos, pos, &v0);
-            vec_scale(&v0, &mp_level_cuboids_00671448[point].m20, radius_00671448(player) * 1.05f);
+            vec_scale(&v0, &mp_level_cuboids_00671448[point].axes[2], radius_00671448(player) * 1.05f);
             vec_add_ab(pos, pos, &v0);
             while (coll_sphere_push(pos, 0x24, radius_00671448(player), moby_00671448(player)) != 0 && tries < 4) {
                 tries++;
@@ -365,23 +306,23 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
             tries = 0;
             for (i = 0; i < 8; i++) {
                 if (mp_player_objects[i] != 0) {
-                    MpSpawnHero *o = mp_player_objects[i];
-                    if ((decode_00671448(&o->b19E6) ^ 0x14) == 0 || (decode_00671448(&o->b19E4) ^ 0x7A) == 0) {
+                    struct MpHero *o = mp_player_objects[i];
+                    if ((decode_00671448(&o->state_type[0]) ^ 0x14) == 0 || (decode_00671448(&o->state) ^ 0x7A) == 0) {
                         tries++;
                     }
                 }
             }
             if (tries >= 2) {
-                dir_from_angles(&v0, radius_00671448(player), (f32)player->w2544 * 6.2831855f * 0.125f, 0.0f);
+                dir_from_angles(&v0, radius_00671448(player), (f32)player->player_index * 6.2831855f * 0.125f, 0.0f);
                 vec_add_ab(pos, pos, &v0);
             }
-            vec_scale(&v0, &mp_level_cuboids_00671448[point].m20, radius_00671448(player) * 1.05f);
+            vec_scale(&v0, &mp_level_cuboids_00671448[point].axes[2], radius_00671448(player) * 1.05f);
             vec_add_ab(pos, pos, &v0);
             if (coll_sphere_push(pos, 0x25, radius_00671448(player), moby_00671448(player)) != 0) {
                 vu0_v4 t20;
-                vec_set_length(&t20, &mp_level_cuboids_00671448[point].m0, radius_00671448(player) * 4.8f);
+                vec_set_length(&t20, &mp_level_cuboids_00671448[point].axes[0], radius_00671448(player) * 4.8f);
                 vec_sub_ab(pos, pos, &t20);
-                vec_set_length(&t20, &mp_level_cuboids_00671448[point].m0, radius_00671448(player) * 2.2f);
+                vec_set_length(&t20, &mp_level_cuboids_00671448[point].axes[0], radius_00671448(player) * 2.2f);
                 while (coll_sphere_push(pos, 0x25, radius_00671448(player), moby_00671448(player)) != 0 && tries < 4) {
                     vec_add_ab(pos, pos, &t20);
                     tries++;
@@ -395,16 +336,16 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
         vu0_v4 t30;
         t20 = *pos;
         t30 = *pos;
-        vec_scale(&v0, &mp_level_cuboids_00671448[point].m20, 2.0f);
+        vec_scale(&v0, &mp_level_cuboids_00671448[point].axes[2], 2.0f);
         vec_add_ba(&t20, &t20, &v0);
-        vec_scale(&v0, &mp_level_cuboids_00671448[point].m20, -30.0f);
+        vec_scale(&v0, &mp_level_cuboids_00671448[point].axes[2], -30.0f);
         vec_add_ab(&t30, &t30, &v0);
         if (coll_line(&t20, &t30, 0x32, moby_00671448(player), 0) != 0) {
             *(vu0_q *)pos = *(vu0_q *)&coll_hit_point_mp[0];
             vec_set_length(&v0, &coll_hit_point_mp[2], mp_spawn_blocked_offset);
             vec_add_ab(pos, pos, &v0);
         }
-        *(vu0_v4 *)out_rot = mp_level_cuboids_00671448[point].rot;
+        *(vu0_v4 *)out_rot = mp_level_cuboids_00671448[point].angles;
     }
 }
 /* localdecomp:end func_L39_00671448 */

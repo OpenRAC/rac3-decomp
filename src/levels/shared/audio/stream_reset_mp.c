@@ -6,31 +6,31 @@
 /* localdecomp:start func_L39_005C1E10 */
 typedef struct MpStreamChannels {
     u8 pad0[0x2C];
-    s16 h2C;
+    s16 unk_2C;
     u8 pad2E[0xE];
     s16 queued_track;
-    s16 h3E;
+    s16 unk_3E;
     u8 pad40[4];
-    s32 w44;
+    s32 unk_44;
     s16 last_queued_track;
     u8 pad4A[2];
-    s16 h4C;
-    s16 h4E;
+    s16 unk_4C;
+    s16 unk_4E;
     u8 pad50[0x1C];
-    s32 w6C;
+    s32 unk_6C;
     u8 pad70[4];
-    s16 h74;
-    s16 h76;
+    s16 unk_74;
+    s16 unk_76;
     u8 pad78[0x1C];
-    s32 w94;
+    s32 unk_94;
     u8 pad98[4];
-    s16 h9C;
-    s16 h9E;
+    s16 unk_9C;
+    s16 unk_9E;
     u8 padA0[0x1C];
-    s32 wBC;
+    s32 unk_BC;
     u8 padC0[4];
-    s16 hC4;
-    s16 hC6;
+    s16 unk_C4;
+    s16 unk_C6;
 } MpStreamChannels;
 
 extern s32 D_001D7D38_sda;
@@ -61,24 +61,24 @@ void stream_reset_mp(void) {
     }
     sound_check_disc_idle(1);
     queued_track = mp_stream_state.queued_track;
-    mp_stream_state.h4E = 0;
-    mp_stream_state.h4C = 0;
-    mp_stream_state.w44 = 0;
+    mp_stream_state.unk_4E = 0;
+    mp_stream_state.unk_4C = 0;
+    mp_stream_state.unk_44 = 0;
     if (mp_stream_state.queued_track != -1) {
         mp_stream_state.last_queued_track = queued_track;
     }
-    mp_stream_state.h76 = 0;
-    mp_stream_state.h74 = 0;
-    mp_stream_state.w6C = 0;
-    mp_stream_state.h9E = 0;
-    mp_stream_state.h9C = 0;
-    mp_stream_state.w94 = 0;
-    mp_stream_state.hC6 = 0;
-    mp_stream_state.hC4 = 0;
-    mp_stream_state.wBC = 0;
-    mp_stream_state.h2C = 0;
+    mp_stream_state.unk_76 = 0;
+    mp_stream_state.unk_74 = 0;
+    mp_stream_state.unk_6C = 0;
+    mp_stream_state.unk_9E = 0;
+    mp_stream_state.unk_9C = 0;
+    mp_stream_state.unk_94 = 0;
+    mp_stream_state.unk_C6 = 0;
+    mp_stream_state.unk_C4 = 0;
+    mp_stream_state.unk_BC = 0;
+    mp_stream_state.unk_2C = 0;
     mp_stream_state.queued_track = -1;
-    mp_stream_state.h3E = -1;
+    mp_stream_state.unk_3E = -1;
     D_001D7D38_sda = 0;
 }
 /* localdecomp:end func_L39_005C1E10 */

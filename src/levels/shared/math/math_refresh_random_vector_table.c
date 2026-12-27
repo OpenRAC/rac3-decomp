@@ -11,7 +11,7 @@ extern float random_vector_table[] __attribute__((section(".data")));
 extern float rand_range_signed(float, float);
 
 /* from rac2-decomp's func_L03_0038B238 */
-void func_L19_00335F58(void) {
+void math_refresh_random_vector_table(void) {
     float *p;
     int i;
     if (random_vector_table_frame >= frame_counter)

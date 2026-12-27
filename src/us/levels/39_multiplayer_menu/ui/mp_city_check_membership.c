@@ -1,44 +1,61 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_006BBC08 (src/levels/39_multiplayer_menu/L39_006BBC08.c): retry timer 900 frames (PAL 750) */
+/* NTSC-U version of `mp_city_check_membership`: retry timer 900 frames (PAL 750). */
 /* localdecomp:start func_L39_006B90F0 */
 __asm__(".extern D_L39_0024D860, 16");
 __asm__(".extern D_L39_00247A74_006B90F0, 16");
-extern u8 *mp_lobby_context_us;
+extern struct MpLobbyContext *mp_lobby_context_us;
 extern s32 *D_L39_00247A74_006B90F0;
 extern u8 *D_001E2050_sda;
 extern u8 *D_001DC204_sda;
 extern u8 mp_city_empty_text_us[];
-extern s32 func_00388398(void *);
-extern s32 func_0037DF98(s32);
+extern s32 timer_tick_us(void *);
+extern s32 text_get_us(s32);
 extern s32 mp_clan_refresh_us(void *, s32);
 extern s32 mp_clan_get_opponent(void *, void *, void *);
 typedef struct {
     u8 pad0[0x2F0];
-    s32 f2F0;
+    s32 state;
     u8 pad2F4[0x308 - 0x2F4];
-    s32 f308;
+    s32 unk_308;
     u8 pad30C[4];
-    s32 f310;
+    s32 unk_310;
 } CityScreen;
 
 extern s32 mp_menu_message_box(void *, s32, void *, s32, s32, f32);
 
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x284];
+    /* 0x284 */ s32 unk_284;
+} MpCityCheckMembershipData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ void *clan;
+} SdaDataView2View;
+
+
+
+/* Recheck clan or challenge eligibility when the timer expires. Return 0 when redirecting out of
+   the channel, 1 to stay. */
 s32 mp_city_check_membership_us(void *self) {
     CityScreen *arg0 = self;
     s32 buf[2];
     s32 ok;
     u8 *net;
 
-    func_00388398(&arg0->f310);
-    if (arg0->f310 > 0) {
+    timer_tick_us(&arg0->unk_310);
+    if (arg0->unk_310 > 0) {
         return 1;
     }
-    arg0->f310 = 0x384;
+    arg0->unk_310 = 0x384;
     ok = 1;
-    net = *(u8 **)(mp_lobby_context_us + 0x38);
-    switch (arg0->f2F0) {
+    net = (void *)mp_lobby_context_us->clan;
+    switch (arg0->state) {
     case 1:
         break;
     case 3:
@@ -47,13 +64,13 @@ s32 mp_city_check_membership_us(void *self) {
             s32 *p = D_L39_00247A74_006B90F0;
 
             ok = 0;
-            mp_menu_message_box(p, func_0037DF98(0x1732), mp_city_empty_text_us, 4, 0, 0.6f);
-        } else if (!mp_clan_get_opponent(*(void **)(D_001E2050_sda + 0x38), &buf[0], &buf[1])
-                   || buf[0] != arg0->f308) {
+            mp_menu_message_box(p, text_get_us(0x1732), mp_city_empty_text_us, 4, 0, 0.6f);
+        } else if (!mp_clan_get_opponent(((SdaDataView2View *)D_001E2050_sda)->clan, &buf[0], &buf[1])
+                   || buf[0] != arg0->unk_308) {
             s32 *p = D_L39_00247A74_006B90F0;
 
             ok = 0;
-            mp_menu_message_box(p, func_0037DF98(0x1733), mp_city_empty_text_us, 4, 0, 0.6f);
+            mp_menu_message_box(p, text_get_us(0x1733), mp_city_empty_text_us, 4, 0, 0.6f);
         }
         break;
     case 2:
@@ -62,7 +79,7 @@ s32 mp_city_check_membership_us(void *self) {
             s32 *p = D_L39_00247A74_006B90F0;
 
             ok = 0;
-            mp_menu_message_box(p, func_0037DF98(0x1732), mp_city_empty_text_us, 4, 0, 0.6f);
+            mp_menu_message_box(p, text_get_us(0x1732), mp_city_empty_text_us, 4, 0, 0.6f);
         }
         break;
     default:
@@ -70,18 +87,18 @@ s32 mp_city_check_membership_us(void *self) {
         break;
     }
     if (!ok) {
-        u8 *g = D_001DC204_sda;
+        MpCityCheckMembershipData *g = D_001DC204_sda;
 
-        if ((u32)arg0->f2F0 >= 2) {
+        if ((u32)arg0->state >= 2) {
             if (*(s32 *)net < 0) {
-                *(s32 *)(g + 0x284) = 0x19;
+                g->unk_284 = 0x19;
             } else if (net[0x34] != 0) {
-                *(s32 *)(g + 0x284) = 9;
+                g->unk_284 = 9;
             } else {
-                *(s32 *)(g + 0x284) = 6;
+                g->unk_284 = 6;
             }
         } else {
-            *(s32 *)(g + 0x284) = 0x19;
+            g->unk_284 = 0x19;
         }
         return 0;
     }

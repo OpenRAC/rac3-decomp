@@ -1,21 +1,9 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_004F2DF8 */
 /* an OpenSSL d2i_X509_CINF built from the M_ASN1_D2I_ macros (see `d2i_X509_SIG`) */
-typedef struct {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    s64 slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} Asn1Ctx;
 
 typedef struct {
     s32 length;
@@ -59,15 +47,19 @@ extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void asn1_add_error(u8 *, s32);
 extern void X509_CINF_free(X509CertInfo *);
 
-/* d2i_X509_CINF: Decodes a DER X509_CINF (the signed part of a certificate) in OpenSSL's M_ASN1_D2I style.
- * Parameters: a is an optional in/out pointer to reuse an existing object, pp is the in/out read pointer, length the bytes available.
- * Returns the object, or 0 after ERR_put_error and asn1_add_error. Version, serial, signature, issuer, validity, subject, key, then UIDs and extensions for v2 and v3. */
+/*
+ * Decodes a DER X509_CINF (the signed part of a certificate) in OpenSSL's M_ASN1_D2I style.
+ * Parameters: a is an optional in/out pointer to reuse an existing object, pp is the in/out read
+ * pointer, length the bytes available. Returns the object, or 0 after ERR_put_error and
+ * asn1_add_error. Version, serial, signature, issuer, validity, subject, key, then UIDs and
+ * extensions for v2 and v3.
+ */
 X509CertInfo *d2i_X509_CINF(X509CertInfo **a, u8 **pp, s64 length) {
     X509CertInfo *ret = 0;
     Asn1Ctx c;
     s32 ver = 0;
 
-    c.pp = pp;
+    c.cursor = pp;
     c.q = *pp;
     c.error = 4;
     if (a == 0 || *a == 0) {
@@ -79,7 +71,7 @@ X509CertInfo *d2i_X509_CINF(X509CertInfo **a, u8 **pp, s64 length) {
         ret = *a;
     }
     c.p = *pp;
-    c.max = (length == 0) ? 0 : c.p + (s32)length;
+    c.max = (length == 0) ? 0 : c.p + length;
     if (!asn1_GetSequence(&c, &length)) {
         c.line = 0x3E;
         goto err;

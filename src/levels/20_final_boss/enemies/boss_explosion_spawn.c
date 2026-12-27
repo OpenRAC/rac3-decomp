@@ -4,63 +4,15 @@
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/20_final_boss/enemies/boss_explosion_spawn.h"
+#include "structs/moby.h"
+#include "structs/globals_enemies.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L20_003EE6E8 */
 /* from rac2-decomp's func_0032C700 */
 #include "vu0.h"
-typedef struct { vu0_v4 pos; u8 pad10[0x10]; f32 f20; u8 pad24[4]; s32 w28; s32 w2C; u8 pad30[0x350]; vu0_v4 v380; u8 pad390[0xD0]; } BossExplosionViewCameraUs;
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    s16 h10;
-    s16 h12;
-    s16 h14;
-    s16 h16;
-    s16 h18;
-    s16 h1A;
-    s16 h1C;
-    s16 h1E;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    s32 w2C;
-    s16 h30;
-    s16 h32;
-    u8 pad34[2];
-    s16 h36;
-    s32 w38;
-    s16 h3C;
-    s16 h3E;
-    s32 w40;
-    s32 w44;
-    s32 w48;
-    s32 w4C;
-    s32 w50;
-    s32 w54;
-    s32 w58;
-    s32 w5C;
-    s32 w60;
-    s32 w64;
-    f32 f68;
-    f32 f6C;
-} BossExplosionVarsUs;
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 pad21[0x30 - 0x21];
-    u8 b30;
-    u8 pad31;
-    s16 h32;
-    u8 pad34[0x68 - 0x34];
-    BossExplosionVarsUs *vars;
-    u8 pad6C[0xC0 - 0x6C];
-    vu0_v4 m[3];
-} BossExplosionMobyUs;
 extern s32 current_view_index;
-extern BossExplosionViewCameraUs final_boss_game_camera[];
+extern struct FinalBossGameCamera final_boss_game_camera[];
 extern u8 *moby_spawn(s32, s32);
 extern void vec_set_length(void *, void *, f32);
 extern void gravity_direction(void *, void *, s32);
@@ -86,82 +38,82 @@ void *boss_explosion_spawn(vu0_q *pos, s32 shake_camera, s32 sprite_bursts, s32 
     vu0_v4 zero;
     vu0_v4 sphere;
     vu0_v4 diff;
-    BossExplosionMobyUs *moby = (BossExplosionMobyUs *)moby_spawn(0x1D46, 0x80);
-    BossExplosionVarsUs *pvars;
+    struct Moby *moby = (struct Moby *)moby_spawn(0x1D46, 0x80);
+    ExplosionPvars *pvars;
     f32 view_angle;
 
     if (moby != 0) {
-        moby->b30 = 0xFF;
+        moby->update_dist = 0xFF;
         moby->state = 0;
-        moby->h32 = 0xFF;
-        pvars = moby->vars;
-        *(vu0_q *)&moby->pos = *pos;
-        moby->pos.w = 1.0f;
-        vec_sub_ba(&to_camera, &final_boss_game_camera[current_view_index].pos, &moby->pos);
+        moby->draw_dist = 0xFF;
+        pvars = moby->pvar;
+        *(vu0_q *)&moby->position = *pos;
+        moby->position.w = 1.0f;
+        vec_sub_ba(&to_camera, &final_boss_game_camera[current_view_index].pos, &moby->position);
         vec_set_length(&to_camera, &to_camera, 1.0f);
-        gravity_direction(&moby->pos, &up, 1);
-        *(vu0_q *)&moby->m[0] = *(vu0_q *)&to_camera;
-        vec3_cross(&moby->m[1], &moby->m[0], &up);
-        vec_set_length(&moby->m[1], &moby->m[1], 1.0f);
-        vec3_cross(&moby->m[2], &moby->m[1], &moby->m[0]);
-        moby->m[0].w = moby->m[1].w = moby->m[2].w = 0.0f;
-        pvars->w20 = sprite_bursts;
-        pvars->w24 = sprite_count_b;
-        pvars->w28 = sprite_count_c;
-        pvars->w2C = smoke_count;
-        pvars->h32 = glare_count;
-        pvars->h1C = h1C;
-        pvars->fC = scale;
-        pvars->h30 = debris_count;
-        pvars->h12 = pvars->h10 = 50;
-        pvars->f0 = scale * 2.0f;
-        pvars->f4 = scale * 4.0f;
-        pvars->w38 = carrier;
-        pvars->w40 = 0xDF;
-        pvars->w44 = 0;
-        pvars->w4C = 0;
-        pvars->w50 = 0xDF;
-        pvars->h1A = ring;
-        pvars->h1E = glow;
-        pvars->h18 = screen_flash;
-        pvars->h16 = h16;
-        pvars->h3C = h3C;
-        pvars->w54 = 0xDF;
-        pvars->w48 = 0xFF;
-        pvars->h3E = 7;
-        pvars->w58 = w58;
-        pvars->w5C = w5C;
-        pvars->w60 = w60;
-        pvars->f6C = damage;
-        pvars->f68 = damage_radius;
-        pvars->w64 = damage_flags;
-        pvars->h36 = h36;
+        gravity_direction(&moby->position, &up, 1);
+        moby->matrix[0] = to_camera;
+        vec3_cross(&moby->matrix[1], &moby->matrix[0], &up);
+        vec_set_length(&moby->matrix[1], &moby->matrix[1], 1.0f);
+        vec3_cross(&moby->matrix[2], &moby->matrix[1], &moby->matrix[0]);
+        moby->matrix[0].w = moby->matrix[1].w = moby->matrix[2].w = 0.0f;
+        pvars->unk_20 = sprite_bursts;
+        pvars->unk_24 = sprite_count_b;
+        pvars->unk_28 = sprite_count_c;
+        pvars->smoke_count = smoke_count;
+        pvars->glare_count = glare_count;
+        pvars->dome = h1C;
+        pvars->scale = scale;
+        pvars->debris_count = debris_count;
+        pvars->unk_12 = pvars->unk_10 = 50;
+        pvars->unk_00 = scale * 2.0f;
+        pvars->unk_04 = scale * 4.0f;
+        pvars->unk_38 = carrier;
+        pvars->flame_color = 0xDF;
+        pvars->flame_color2 = 0;
+        pvars->unk_4C = 0;
+        pvars->unk_50 = 0xDF;
+        pvars->unk_1A = ring;
+        pvars->unk_1E = glow;
+        pvars->unk_18 = screen_flash;
+        pvars->ground_burst = h16;
+        pvars->spark_ring = h3C;
+        pvars->unk_54 = 0xDF;
+        pvars->unk_48 = 0xFF;
+        pvars->unk_3E = 7;
+        pvars->smoke_color = w58;
+        pvars->dome_color = w5C;
+        pvars->burst_color = w60;
+        pvars->damage = damage;
+        pvars->damage_radius = damage_radius;
+        pvars->damage_flags = damage_flags;
+        pvars->burst_variant = h36;
         qzero(&zero);
         if (carrier != 0) {
-            moby_carry_delta((u8 *)moby, carrier, (u8 *)&moby->pos, &zero);
+            moby_carry_delta((u8 *)moby, carrier, (u8 *)&moby->position, &zero);
         }
-        *(vu0_q *)&sphere = *(vu0_q *)&moby->pos;
+        sphere = moby->position;
         sphere.w = scale * 3.0f;
         if (sphere_in_view(&sphere, 0, 128.0f) == 1) {
-            pvars->h14 = 8;
-            pvars->f8 = 0.125f;
+            pvars->unk_14 = 8;
+            pvars->unk_08 = 0.125f;
             if (shake_camera != 0 && vec_distance_squared(pos, &final_boss_game_camera[current_view_index]) < 2304.0f) {
-                final_boss_game_camera[0].w28 = 0x21;
-                final_boss_game_camera[0].f20 = 0.075f;
-                final_boss_game_camera[0].w2C = 0;
+                final_boss_game_camera[0].unk_28 = 0x21;
+                final_boss_game_camera[0].unk_20 = 0.075f;
+                final_boss_game_camera[0].unk_2C = 0;
             }
-            if (pvars->h18 != 0) {
-                vec_sub_ab(&diff, &moby->pos, &final_boss_game_camera[current_view_index].pos);
+            if (pvars->unk_18 != 0) {
+                vec_sub_ab(&diff, &moby->position, &final_boss_game_camera[current_view_index].pos);
                 vec_set_length(&diff, &diff, 1.0f);
-                view_angle = 1.5707964f - fast_asin(vec3_dot(&diff, &final_boss_game_camera[current_view_index].v380));
-                pvars->h18 = 0;
+                view_angle = 1.5707964f - fast_asin(vec3_dot(&diff, &final_boss_game_camera[current_view_index].unk_380));
+                pvars->unk_18 = 0;
                 if (view_angle < 0.45378560f) {
-                    pvars->h18 = 1;
+                    pvars->unk_18 = 1;
                 }
             }
         } else {
-            pvars->h14 = 0;
-            pvars->h18 = 0;
+            pvars->unk_14 = 0;
+            pvars->unk_18 = 0;
         }
         boss_explosion_burst((u8 *)moby, &up, &zero, effect_scale);
     }

@@ -1,70 +1,74 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
+#include "pvars/tyhrranosis.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/tyhrranosis_records.h"
 
-/* NTSC-U counterpart of func_L09_003BF5F0 (src/levels/09_tyhrranosis/L09_003BF3E0.c): 0.0432 -> 0.03; 0.432 -> 0.3; 0.0418879 -> 0.0349066 */
+/*
+ * NTSC-U version of `boss_chase_camera_update` in
+ * src/levels/09_tyhrranosis/enemies/boss_sweep_aim.c. Constants changed from PAL to NTSC-U: 0.0432
+ * -> 0.03; 0.432 -> 0.3; 0.0418879 -> 0.0349066.
+ */
 #include "vu0.h"
-typedef int u128_t __attribute__((mode(TI)));
 extern u8 *moby_array_base_tyhrranosis_us;
-typedef struct {
-    u8 pad0[0x80];
-    f32 x80;
-    f32 x84;
-} BossAimHeroPosition;
-extern BossAimHeroPosition hero_us;
-extern f32 func_00388A28(f32, f32);
+extern struct Hero hero_us;
+extern f32 fast_atan2_us(f32, f32);
 
 /* localdecomp:start func_L09_003BDD70 */
-extern u128_t boss_chase_camera_side_offset_us __attribute__((section(".sdata")));
+extern vu0_q boss_chase_camera_side_offset_us __attribute__((section(".sdata")));
 __asm__(".extern D_L09_001DE770, 4");
 extern vu0_v4 world_up_axis_tyhrranosis_us __attribute__((section(".sdata")));
 extern void camera_scripted_set_position(s32, void *);
-extern f32 func_00388800(void *, void *);
-extern f32 func_00388A28(f32, f32);
+extern f32 vec_distance_xy_us(void *, void *);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern void camera_scripted_set_angles(s32, void *);
-extern f32 func_003BE6A8(f32, f32, f32);
-extern void func_00389158(void *, void *, void *, f32);
+extern f32 cosine_ease_us(f32, f32, f32);
+extern void vec_rotate_axis_us(void *, void *, void *, f32);
 
-void boss_chase_camera_update(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    u8 *e = moby_array_base_tyhrranosis_us + (*(s32 *)(p + 0xCD0) << 8);
+/* Keeps the scripted camera at the boss, turning smoothly to look at the hero, and puts the
+   weapon moby beside it, shifted sideways by up to 1.3 units depending on how far the hero is. */
+void boss_chase_camera_update_us(struct Moby *a0) {
+    struct BossChaseCameraVars *p = a0->pvar;
+    struct BossChaseCameraWeapon *e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
     vu0_v4 t, a, b;
-    u8 *h;
+    struct Hero *h;
     f32 d, s, r, dist;
 
-    *(u16 *)(e + 0x34) &= 0xFFF9;
-    *(u128_t *)&t = *(u128_t *)(a0 + 0x10);
+    e->unk_34 &= 0xFFF9;
+    t = a0->position;
     camera_scripted_set_position(0, &t);
-    *(f32 *)(p + 0xD60) = 0.0f;
-    r = func_00388800(a0 + 0x10, (u8 *)&hero_us + 0xD0);
-    h = (u8 *)&hero_us;
-    angle_spring(p + 0xD64, -func_00388A28(r, *(f32 *)(h + 0xD8) - *(f32 *)(a0 + 0x18)),
-        p + 0xD74, 0.0299999993f, 0.300000012f, 0.0349065885f, 0);
-    angle_spring(p + 0xD68,
-        func_00388A28(*(f32 *)(h + 0xD0) - *(f32 *)(a0 + 0x10),
-                      *(f32 *)(h + 0xD4) - *(f32 *)(a0 + 0x14)),
-        p + 0xD78, 0.0299999993f, 0.300000012f, 0.0349065885f, 0);
-    *(f32 *)(p + 0xD6C) = 0.0f;
-    camera_scripted_set_angles(0, p + 0xD60);
-    *(u128_t *)&a = *(u128_t *)(a0 + 0x10);
-    *(u128_t *)&b = boss_chase_camera_side_offset_us;
+    p->angles = 0.0f;
+    r = vec_distance_xy_us(&a0->position, &hero_us.body_center);
+    h = &hero_us;
+    angle_spring(p->unk_D64, -fast_atan2_us(r, h->body_center.z - a0->position.z),
+        p->unk_D74, 0.0299999993f, 0.300000012f, 0.0349065885f, 0);
+    angle_spring(&p->unk_D68,
+        fast_atan2_us(h->body_center.x - a0->position.x,
+                      h->body_center.y - a0->position.y),
+        p->unk_D78, 0.0299999993f, 0.300000012f, 0.0349065885f, 0);
+    p->unk_D6C = 0.0f;
+    camera_scripted_set_angles(0, &p->angles);
+    a = a0->position;
+    *(vu0_q *)&b = boss_chase_camera_side_offset_us;
     d = 0.0f;
-    if (*(f32 *)(h + 0x88) < 332.0f)
-        d = 332.0f - *(f32 *)(h + 0x88);
+    if (h->pos.z < 332.0f)
+        d = 332.0f - h->pos.z;
     s = 0.0f;
-    dist = func_00388800(a0 + 0x10, h + 0x80) - d;
+    dist = vec_distance_xy_us(&a0->position, &h->pos) - d;
     if (dist <= -5.0f)
         s = -1.3f;
     else if (dist >= 15.0f)
         s = 1.3f;
     else
-        s = func_003BE6A8(0.0f, 1.3f, (dist - -5.0f) / 20.0f) * 2.0f - 1.3f;
+        s = cosine_ease_us(0.0f, 1.3f, (dist - -5.0f) / 20.0f) * 2.0f - 1.3f;
     b.x *= s;
     b.y *= s;
-    func_00389158(&b, &b, &world_up_axis_tyhrranosis_us, *(f32 *)(p + 0xD68));
+    vec_rotate_axis_us(&b, &b, &world_up_axis_tyhrranosis_us, p->unk_D68);
     vec_add_ab(&a, &a, &b);
-    *(u128_t *)(e + 0x10) = *(u128_t *)&a;
-    *(f32 *)(e + 0xF8) = *(f32 *)(p + 0xD68);
+    e->unk_10 = a;
+    e->unk_F8 = p->unk_D68;
 }
 /* localdecomp:end func_L09_003BDD70 */

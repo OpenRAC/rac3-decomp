@@ -4,23 +4,31 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/wrterror.h"
 #include "dnas.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_enemies.h"
 
 /* the first library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
 extern void dnas_block_driver(s32, s32, s32, u32);
 
 /* localdecomp:start func_L39_004B5950 */
-/* wrterror() of phkmalloc (FreeBSD's malloc), Sony's DNAS allocator: empty in this build. Retail's
- * object starts here: ee-gcc 2.96 marks a function it has compiled TREE_NOTHROW, and the delay slots
- * of `irealloc`'s calls are retail's only when wrterror and wrtwarning are compiled before
- * it in the same unit. */
-/* wrterror: Accept the allocator error message. This build leaves the reporting hook empty. */
+/*
+ * Retail's object starts here: ee-gcc 2.96 marks a function it has compiled TREE_NOTHROW, and the
+ * delay slots of `irealloc`'s calls are retail's only when wrterror and wrtwarning are compiled
+ * before it in the same unit.
+ */
+/*
+ * Accept the allocator error message. This build leaves the reporting hook empty. Wrterror() of
+ * phkmalloc (FreeBSD's malloc), Sony's DNAS allocator: empty in this build.
+ */
 void wrterror(char *message) {
 }
 /* localdecomp:end func_L39_004B5950 */
 
 /* localdecomp:start func_L39_004B5958 */
-/* wrtwarning() of phkmalloc, empty in this build */
-/* wrtwarning: Accept a heap warning message without printing it in this build. */
+/*
+ * Accept a heap warning message without printing it in this build. Wrtwarning() of phkmalloc,
+ * empty in this build.
+ */
 void wrtwarning(char *message) {
 }
 /* localdecomp:end func_L39_004B5958 */
@@ -34,8 +42,10 @@ extern u32 dnas_first_page_bias[];
 extern u32 dnas_last_page_index[];
 extern u32 dnas_page_slots[];
 
-/* map_pages: Advance the arena by pages and update the last directory index. Return the old
- * break or zero on exhaustion. */
+/*
+ * Advance the arena by pages and update the last directory index. Return the old break or zero on
+ * exhaustion.
+ */
 u32 map_pages(u32 pages) {
     u32 old_break = dnas_heap_break[0];
     u32 next_break = old_break + (pages << dnas_page_shift[0]);
@@ -73,8 +83,9 @@ extern DnasHeapFreeRun *dnas_spare_run;
 extern void mp_memset(void *, s32, s32);
 extern void dnas_heap_release(DnasHeapFreeRun *);
 
-/* malloc_pages: Round size up to pages and claim a free run or extend the arena. Return the run
- * address or zero. */
+/*
+ * Round size up to pages and claim a free run or extend the arena. Return the run address or zero.
+ */
 u32 malloc_pages(u32 size)
 {
     DnasHeapFreeRun *node;
@@ -148,8 +159,10 @@ typedef struct DnasHeapChunkPage {
 
 extern void *imalloc_004B5BE8(u32);
 
-/* grow_004B5BE8: Split a page into chunks of 1 << shift bytes. Return zero if the page or its
- * bitmap cannot be allocated. */
+/*
+ * Split a page into chunks of 1 << shift bytes. Return zero if the page or its bitmap cannot be
+ * allocated.
+ */
 static inline s32 grow_004B5BE8(s32 shift)
 {
     DnasHeapChunkPage *p;
@@ -200,8 +213,10 @@ static inline s32 grow_004B5BE8(s32 shift)
     return 1;
 }
 
-/* malloc_bytes: Find a free chunk in the size class for size bytes. Return its address or null
- * if the class cannot grow. */
+/*
+ * Find a free chunk in the size class for size bytes. Return its address or null if the class
+ * cannot grow.
+ */
 void *malloc_bytes(u32 size)
 {
     DnasHeapChunkPage *page;
@@ -255,8 +270,10 @@ extern s32 dnas_zero_allocations;
 extern void *malloc_bytes_004B5F68(u32);
 extern void wrterror(char *);
 
-/* imalloc: Allocate size bytes as a chunk up to half a page or a page run above that. Return
- * null on failure. */
+/*
+ * Allocate size bytes as a chunk up to half a page or a page run above that. Return null on
+ * failure.
+ */
 void *imalloc(u32 size) {
     void *allocation;
 
@@ -284,14 +301,14 @@ void *imalloc(u32 size) {
 /* localdecomp:end func_L39_004B5F68 */
 
 /* localdecomp:start func_L39_004B6108 */
-/* irealloc() of phkmalloc (FreeBSD's malloc), as Sony's DNAS allocator has it */
-extern u32 dnas_last_page_index[];
 extern s32 dnas_force_realloc;
 extern void mp_memcpy(void *, void *, u32);
 extern void wrtwarning(char *);
 
-/* irealloc: Resize ptr to size bytes, copying the retained data if it moves. Return the
- * resulting address or null on failure. */
+/*
+ * Irealloc() of phkmalloc (FreeBSD's malloc), as Sony's DNAS allocator has it Resize ptr to size
+ * bytes, copying the retained data if it moves. Return the resulting address or null on failure.
+ */
 void *irealloc(void *ptr, u32 size) {
     void *replacement;
     u32 old_size;
@@ -361,7 +378,7 @@ void *irealloc(void *ptr, u32 size) {
             mp_memcpy(replacement, ptr, old_size);
         else
             mp_memcpy(replacement, ptr, size);
-        dnas_heap_release((DnasHeapFreeRun *)ptr);
+        dnas_heap_release(ptr);
     }
     return replacement;
 }
@@ -385,8 +402,10 @@ typedef struct Pgfree_004B6808 {
 extern Pgfree_004B6808 *dnas_spare_run_004B6808;   /* px */
 extern Pgfree_004B6808 *dnas_free_runs_004B6808;   /* free_list.next */
 
-/* free_pages_004B6808: Return the run at ptr to the free list and merge adjacent runs. Index
- * locates its first page in the directory. */
+/*
+ * Return the run at ptr to the free list and merge adjacent runs. Index locates its first page in
+ * the directory.
+ */
 static __inline__ void free_pages_004B6808(DnasHeapFreeRun *ptr, u32 index, DnasHeapChunkPage *info)
 {
     u32 i;
@@ -448,7 +467,7 @@ static __inline__ void free_pages_004B6808(DnasHeapFreeRun *ptr, u32 index, Dnas
             dnas_spare_run_004B6808->prev->next = dnas_spare_run_004B6808;
             pf = dnas_spare_run_004B6808;
             dnas_spare_run_004B6808 = 0;
-        } else if (pf->end == (void *)ptr) {
+        } else if (pf->end == ptr) {
             pf->end = (u8 *)pf->end + l;
             pf->size += l;
             if (pf->next && pf->end == pf->next->page) {
@@ -480,8 +499,7 @@ static __inline__ void free_pages_004B6808(DnasHeapFreeRun *ptr, u32 index, Dnas
     }
 }
 
-/* free_bytes_004B6808: Return ptr to the bitmap for its page at index. Release the page when
- * every chunk is free. */
+/* Return ptr to the bitmap for its page at index. Release the page when every chunk is free. */
 static __inline__ void free_bytes_004B6808(DnasHeapFreeRun *ptr, u32 index, DnasHeapChunkPage *info)
 {
     u32 i;
@@ -525,15 +543,14 @@ static __inline__ void free_bytes_004B6808(DnasHeapFreeRun *ptr, u32 index, Dnas
     *mp = info->next;
     dnas_page_directory[index] = 2;
     vp = (void *)info->base;
-    if (vp != (void *)info) {
+    if (vp != info) {
         dnas_heap_release((DnasHeapFreeRun *)info);
     }
     dnas_heap_bytes += dnas_page_size;
-    dnas_heap_release((DnasHeapFreeRun *)vp);
+    dnas_heap_release(vp);
 }
 
-/* dnas_heap_release: Validate ptr against the page directory and return its chunk or page run to
- * the arena. */
+/* Validate ptr against the page directory and return its chunk or page run to the arena. */
 void dnas_heap_release(DnasHeapFreeRun *ptr) {
     DnasHeapChunkPage *info;
     u32 index;
@@ -579,22 +596,22 @@ typedef struct DnasHeapSemaphoreParams {
     void *option;
 } DnasHeapSemaphoreParams;
 
-extern s32 dnas_heap_users;
 extern u32 dnas_heap_cache_size;
 extern s32 dnas_heap_lock;
 extern s32 dnas_malloc_calls;
 extern s32 dnas_realloc_calls;
 extern s32 dnas_free_calls;
 extern u8 dnas_heap_storage[];
-extern s32 dnas_force_realloc;
 extern u32 dnas_heap_base;
 extern u8 dnas_heap_semaphore_option[];
 extern s32 mp_create_sema(DnasHeapSemaphoreParams *);
 /* `mp_memset` is memset; the file declares it void, but it returns its first argument in $v0 */
 typedef void *(*memset_004B7418)(void *, s32, s32);
 
-/* _sce_dnas_malloc_init: Acquire a reference to the DNAS heap. Set up its page directory and
- * lock on first use. Return zero or -1 if lock creation fails. */
+/*
+ * Acquire a reference to the DNAS heap. Set up its page directory and lock on first use. Return
+ * zero or -1 if lock creation fails.
+ */
 s32 _sce_dnas_malloc_init(void)
 {
     DnasHeapSemaphoreParams params;
@@ -660,11 +677,8 @@ s32 _sce_dnas_malloc_init(void)
 /* localdecomp:end func_L39_004B7418 */
 
 /* localdecomp:start func_L39_004B76F8 */
-extern s32 dnas_heap_users;
-extern s32 dnas_heap_lock;
 void mp_delete_sema(s32);
-/* dnas_heap_shutdown: Drop one heap reference and delete the semaphore after the last user
- * leaves. */
+/* struct CheckpointLiveRecord one heap reference and delete the semaphore after the last user leaves. */
 void dnas_heap_shutdown(void) {
     if (--dnas_heap_users == 0) {
         mp_delete_sema(dnas_heap_lock);
@@ -673,21 +687,18 @@ void dnas_heap_shutdown(void) {
 /* localdecomp:end func_L39_004B76F8 */
 
 /* localdecomp:start func_L39_004B7748 */
-extern s32 dnas_heap_lock;
-extern s32 dnas_malloc_calls;
 extern char *dnas_allocator_label;
 extern s32 dnas_heap_depth;
-extern s32 dnas_heap_users;
 extern s32 dnas_free_on_zero;
 extern s32 dnas_heap_report_oom;
 extern s32 mp_wait_sema(s32);
 extern s32 mp_signal_sema(s32);
-extern void wrtwarning(char *);
-extern void wrterror(char *);
 extern void *imalloc(u32);
 
-/* _sce_dnas_malloc: Allocate size bytes under the DNAS heap lock. Return null for failure,
- * recursion or an inactive heap. */
+/*
+ * Allocate size bytes under the DNAS heap lock. Return null for failure, recursion or an inactive
+ * heap.
+ */
 void *_sce_dnas_malloc(u32 size) {
     void *allocation;
     s32 old;
@@ -729,15 +740,8 @@ fail:
 /* localdecomp:end func_L39_004B7748 */
 
 /* localdecomp:start func_L39_004B7A80 */
-extern s32 dnas_heap_lock;
-extern s32 dnas_free_calls;
-extern char *dnas_allocator_label;
-extern s32 dnas_heap_depth;
-extern s32 mp_wait_sema(s32);
-extern s32 mp_signal_sema(s32);
-extern void wrtwarning(char *);
 
-/* _sce_dnas_free: Release ptr under the heap lock after checking initialization and recursion. */
+/* Release ptr under the heap lock after checking initialization and recursion. */
 void _sce_dnas_free(DnasHeapFreeRun *ptr) {
     s32 old;
     char *name;
@@ -762,11 +766,12 @@ out:
 /* localdecomp:end func_L39_004B7A80 */
 
 /* localdecomp:start func_L39_004B7C20 */
-extern s32 dnas_realloc_calls;
 extern void *irealloc(void *, u32);
 
-/* _sce_dnas_realloc: Resize ptr to size bytes under the heap lock. Return the resulting pointer
- * or null on failure or a configured zero-size free. */
+/*
+ * Resize ptr to size bytes under the heap lock. Return the resulting pointer or null on failure or
+ * a configured zero-size free.
+ */
 void *_sce_dnas_realloc(void *ptr, u32 size) {
     void *allocation;
     s32 old;
@@ -815,10 +820,11 @@ fail:
 /* localdecomp:end func_L39_004B7C20 */
 
 /* localdecomp:start func_L39_004B7FF0 */
-extern u32 dnas_page_size;
 
-/* dnas_alloc_aligned: Check the requested alignment against the page size. Allocate at least
- * that many bytes for size and return the address or zero. */
+/*
+ * Check the requested alignment against the page size. Allocate at least that many bytes for size
+ * and return the address or zero.
+ */
 s32 dnas_alloc_aligned(u32 alignment, u32 size) {
     u32 bit;
 
@@ -842,8 +848,7 @@ extern s32 dnas_timeout_signal;
 extern s32 dnas_alarm_id_004B80A0;
 extern void mp_interrupt_signal_sema(s32);
 
-/* dnas_timeout_alarm: Signal the timeout thread from the alarm callback and mark the timer idle.
- * Return zero. */
+/* Signal the timeout thread from the alarm callback and mark the timer idle. Return zero. */
 s32 dnas_timeout_alarm(void) {
     mp_interrupt_signal_sema(dnas_timeout_signal);
     dnas_alarm_id_004B80A0 = -1;
@@ -852,31 +857,24 @@ s32 dnas_timeout_alarm(void) {
 /* localdecomp:end func_L39_004B80A0 */
 
 /* localdecomp:start func_L39_004B80D8 */
-typedef struct DnasTimeoutState {
-    u8 pad0[0x410];
-    long timeout_ticks;
-    u8 pad418[0x106F8 - 0x418];
-    s32 timeout_disabled;
-} DnasTimeoutState;
 typedef struct DnasAlarm {
-    s32 id;
+    s32 alarm_id;
     s32 pad[3];
 } DnasAlarm;
-extern DnasTimeoutState dnas_session;
+extern struct DnasSession dnas_session;
 extern DnasAlarm dnas_alarm_id;
 extern s32 D_L39_004B80A0[];
 extern s32 alarm_schedule(long, void *, s32);
 
-/* dnas_arm_timeout: Schedule the connection timeout if enabled and idle. Return the alarm ID or
- * -1 when skipped. */
+/* Schedule the connection timeout if enabled and idle. Return the alarm ID or -1 when skipped. */
 s32 dnas_arm_timeout(void) {
-    DnasTimeoutState *session = &dnas_session;
+    struct DnasSession *session = &dnas_session;
     DnasAlarm *alarm;
 
     if (session->timeout_ticks != 0) {
         alarm = &dnas_alarm_id;
-        if (alarm->id < 0 && session->timeout_disabled == 0) {
-            return alarm->id = alarm_schedule(session->timeout_ticks, D_L39_004B80A0, 0);
+        if (alarm->alarm_id < 0 && session->timed_out == 0) {
+            return alarm->alarm_id = alarm_schedule(session->timeout_ticks, D_L39_004B80A0, 0);
         }
     }
     return -1;
@@ -886,14 +884,13 @@ s32 dnas_arm_timeout(void) {
 /* localdecomp:start func_L39_004B8150 */
 extern s32 alarm_cancel(s32);
 
-/* dnas_cancel_timeout: Cancel the active timeout and mark its ID unused. Callers ignore the
- * result. */
+/* Cancel the active timeout and mark its ID unused. Callers ignore the result. */
 s32 dnas_cancel_timeout(void) {
     DnasAlarm *alarm = &dnas_alarm_id;
-    s32 alarm_id = alarm->id;
+    s32 alarm_id = alarm->alarm_id;
     if (alarm_id >= 0) {
         alarm_cancel(alarm_id);
-        alarm->id = -1;
+        alarm->alarm_id = -1;
     }
 }
 /* localdecomp:end func_L39_004B8150 */
@@ -909,8 +906,7 @@ extern void dnas_transport_interrupt();
 extern void dnas_set_endpoint();
 extern void dnas_set_ssl_enabled();
 
-/* dnas_init_transport_ops: Populate the nine transport callbacks in ops for the DNAS worker.
- * Return zero. */
+/* Populate the nine transport callbacks in ops for the DNAS worker. Return zero. */
 s32 dnas_init_transport_ops(void **ops) {
     ops[0] = dnas_transport_init;
     ops[1] = dnas_transport_connect;
@@ -926,17 +922,10 @@ s32 dnas_init_transport_ops(void **ops) {
 /* localdecomp:end func_L39_004B8190 */
 
 /* localdecomp:start func_L39_004B8208 */
-typedef struct DnasTrustAnchor {
-    /* 0x00 */ u8 *name;
-    /* 0x04 */ s32 name_len;
-    /* 0x08 */ u8 *key;
-    /* 0x0C */ s32 key_len;
-    /* 0x10 */ void *x509;
-} DnasTrustAnchor;
 
 extern s32 dnas_create_semaphore(s32, s32, void *);
 extern s32 mp_get_thread_id(void);
-extern s32 func_L39_00518860(s32);
+extern s32 camera_swing_cond(s32);
 extern void CRYPTO_set_mem_functions(void *, void *, void *);
 extern void ssl_startup_stub(void);
 extern s32 ssl_library_init(void);
@@ -959,11 +948,12 @@ extern void *dnas_malloc_hook;
 extern void *dnas_realloc_hook;
 extern void *dnas_free_hook;
 extern u8 dnas_transport_semaphore_option[];
-extern DnasTrustAnchor dnas_trust_anchors[];
+extern struct DnasTrustAnchors dnas_trust_anchors[];
 
-/* dnas_transport_init: Create the resolver semaphore and save the worker thread ID. If SSL is
- * enabled, install the arena callbacks and decode six trusted names. Return zero or a negative
- * setup error. */
+/*
+ * Create the resolver semaphore and save the worker thread ID. If SSL is enabled, install the
+ * arena callbacks and decode six trusted names. Return zero or a negative setup error.
+ */
 s32 dnas_transport_init(void) {
     s32 ret;
     s32 semaphore;
@@ -979,7 +969,7 @@ s32 dnas_transport_init(void) {
         goto out;
     }
     /* The level 39 copy at 0x518860 is a shared stub that returns zero. */
-    ret = func_L39_00518860(mp_get_thread_id());
+    ret = camera_swing_cond(mp_get_thread_id());
     if (ret < 0) {
         ret = -0x271;
         goto out;
@@ -1064,8 +1054,8 @@ s32 dnas_transport_init(void) {
         dnas_trust_anchors[5].name = der;
         for (i = 0; i < 6; i++) {
             cursor = dnas_trust_anchors[i].name;
-            dnas_trust_anchors[i].x509 = ssl_dispatch_name_decode(0, &cursor, dnas_trust_anchors[i].name_len);
-            if (dnas_trust_anchors[i].x509 == 0) {
+            dnas_trust_anchors[i].decoded_name = ssl_dispatch_name_decode(0, &cursor, dnas_trust_anchors[i].name_len);
+            if (dnas_trust_anchors[i].decoded_name == 0) {
                 ret = -0x262;
                 goto out;
             }
@@ -1096,20 +1086,19 @@ typedef struct {
 } DnasHostEntry;
 
 extern s32 dnas_socket;
-extern s32 dnas_resolver_gate;
 extern void mp_poll_sema(s32);
 extern u16 byte_swap_u16_wrapper(u16);
-extern s32 func_L01_004127E8(char *, void *);
-extern DnasHostEntry *func_L01_004127C0(char *);
+extern s32 text_width_font2_forward(char *, void *);
+extern DnasHostEntry *text_width_font1_forward(char *);
 extern s32 *put_draw_buffer_large_thunk(void);
 extern s32 dnas_resolver_error(s32);
-extern s32 *func_L01_003E4008(void);
+extern s32 *moby_remove_forward(void);
 extern s32 dnas_socket_error(s32);
-extern s32 func_L01_00422FE0(s32, s32);
-extern s32 func_L01_00423000(s32, s32, s32);
+extern s32 text_screen_enter_callback(s32, s32);
+extern s32 text_screen_leave_callback(s32, s32, s32);
 extern s32 font_textures_upload_thunk(s32, void *, s32);
 
-/* bzero_004B87B0: Zero n bytes starting at p. */
+/* Zero n bytes starting at p. */
 static __inline__ void bzero_004B87B0(void *p, u32 n) {
     u8 *c = p;
     u32 k;
@@ -1118,7 +1107,7 @@ static __inline__ void bzero_004B87B0(void *p, u32 n) {
     }
 }
 
-/* bcopy_004B87B0: Copy n bytes from the source to the destination. */
+/* Copy n bytes from the source to the destination. */
 static __inline__ void bcopy_004B87B0(void *src, void *dst, u32 n) {
     u8 *s = src;
     u8 *d = dst;
@@ -1128,8 +1117,10 @@ static __inline__ void bcopy_004B87B0(void *src, void *dst, u32 n) {
     }
 }
 
-/* dnas_tcp_connect: Connect to host on port, trying resolved IPv4 addresses in order. Return
- * zero with a live socket or a negative DNAS error. */
+/*
+ * Connect to host on port, trying resolved IPv4 addresses in order. Return zero with a live socket
+ * or a negative DNAS error.
+ */
 s32 dnas_tcp_connect(char *host, u16 port) {
     DnasSocketAddress address;
     DnasHostEntry *entry;
@@ -1143,11 +1134,11 @@ s32 dnas_tcp_connect(char *host, u16 port) {
     bzero_004B87B0(&address, 16);
     address.sin_family = 2;
     address.sin_port = byte_swap_u16_wrapper(port);
-    numeric = func_L01_004127E8(host, address.sin_addr);
+    numeric = text_width_font2_forward(host, address.sin_addr);
     address_index = 0;
     if (!numeric) {
         mp_signal_sema(dnas_resolver_gate);
-        entry = func_L01_004127C0(host);
+        entry = text_width_font1_forward(host);
         mp_poll_sema(dnas_resolver_gate);
         if (entry == 0) {
             ret = dnas_resolver_error(*put_draw_buffer_large_thunk());
@@ -1162,18 +1153,18 @@ s32 dnas_tcp_connect(char *host, u16 port) {
     }
     for (;;) {
         dnas_socket = -1;
-        dnas_socket = func_L01_00423000(2, 1, 0);
+        dnas_socket = text_screen_leave_callback(2, 1, 0);
         if (dnas_socket < 0) {
             goto fail;
         }
         if (font_textures_upload_thunk(dnas_socket, &address, 16) == 0) {
             break;
         }
-        if (dnas_socket_error(*func_L01_003E4008()) == -0x259 || numeric != 0 || entry->h_addr_list[++address_index] == 0) {
+        if (dnas_socket_error(*moby_remove_forward()) == -0x259 || numeric != 0 || entry->h_addr_list[++address_index] == 0) {
             stop = 1;
             break;
         }
-        func_L01_00422FE0(dnas_socket, 0);
+        text_screen_enter_callback(dnas_socket, 0);
         bzero_004B87B0(&address, 16);
         address.sin_family = 2;
         address.sin_port = byte_swap_u16_wrapper(port);
@@ -1183,10 +1174,10 @@ s32 dnas_tcp_connect(char *host, u16 port) {
         return 0;
     }
 fail:
-    ret = dnas_socket_error(*func_L01_003E4008());
+    ret = dnas_socket_error(*moby_remove_forward());
 out:
     if (dnas_socket >= 0) {
-        func_L01_00422FE0(dnas_socket, 0);
+        text_screen_enter_callback(dnas_socket, 0);
         dnas_socket = -1;
     }
     return ret;
@@ -1194,26 +1185,15 @@ out:
 /* localdecomp:end func_L39_004B87B0 */
 
 /* localdecomp:start func_L39_004B8A30 */
-/* Connects to the DNAS server: through the proxy (a CONNECT request built inside DNAS block 0) or
- * straight to the host, then the SSL handshake loop. The connection record `dnas_session` is read
- * through this view (`dnas_arm_timeout` declares the same global as S_004B80D8). The switch lists
- * SSL_get_error's codes 0-7, which gives retail's jump table. */
-typedef struct {
-    u8 pad0[0x204];
-    char host[0x200];
-    s32 proxy;
-    u16 port;
-} DnasTransportConnectView;
+/* The switch lists SSL_get_error's codes 0-7, which gives retail's jump table. */
 
 /* the first library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
-extern void dnas_block_driver(s32, s32, s32, u32);
 extern void mp_strncpy(void *, void *, s32);
 extern void mp_strncat(void *, void *, s32);
 extern s32 debug_snprintf(char *, s32, char *, ...);
 extern s32 mp_strlen(char *);
 extern long hud_gauges_stop(s32, u8 *, s32, s32);
 extern s32 dnas_read_proxy_response(s32);
-extern s32 SSL_CTX_ctrl(void *, s32, s32, s32);
 extern void *ssl_connection_new(void *);
 extern void ssl_set_info_callback(void *, void *);
 extern void ssl_set_message_callback(void *, void *, s32);
@@ -1223,24 +1203,23 @@ extern void bio_install_callback(void *, void *);
 extern void SSL_set_bio(void *, void *, void *);
 extern s32 ssl_do_handshake(void *);
 extern s32 SSL_get_error(void *, s32);
-extern s32 *func_L01_003E4008(void);
-extern s32 dnas_socket_error(s32);
 extern s32 dnas_transport_close(void);
 extern s32 dnas_random(void);
 extern void dnas_trace_handshake(void *);
 extern s32 dnas_trace_alert();
 extern long dnas_capture_bio(void *, s32, u8 *, s32, long, long);
-extern s32 dnas_connected;
-extern s32 dnas_socket;
-extern s32 dnas_ssl_enabled;
-extern void *dnas_ssl_context;
 extern void *dnas_ssl_connection;
 extern char dnas_remote_host[];
 extern u16 dnas_remote_port;
 extern char dnas_connect_request[];
 extern char dnas_proxy_request_format[];
 
-/* wipe_004B8A30: Overwrite the temporary buffer with pseudorandom bytes. */
+/*
+ * Connects to the DNAS server: through the proxy (a CONNECT request built inside DNAS block 0) or
+ * straight to the host, then the SSL handshake loop. The connection record `dnas_session` is read
+ * through this view (`dnas_arm_timeout` declares the same global as S_004B80D8). Overwrite the
+ * temporary buffer with pseudorandom bytes.
+ */
 static __inline__ void wipe_004B8A30(u8 *buf, u32 n) {
     u32 i;
 
@@ -1249,8 +1228,10 @@ static __inline__ void wipe_004B8A30(u8 *buf, u32 n) {
     }
 }
 
-/* dnas_transport_connect: Connect to the configured server, tunnelling through the proxy if
- * enabled. Complete the optional SSL handshake. Return zero or a negative error. */
+/*
+ * Connect to the configured server, tunnelling through the proxy if enabled. Complete the optional
+ * SSL handshake. Return zero or a negative error.
+ */
 s32 dnas_transport_connect(void) {
     char method[9];
     char suffix[0x12];
@@ -1267,8 +1248,8 @@ s32 dnas_transport_connect(void) {
         return -1;
     }
     alarm_id = dnas_arm_timeout();
-    if (((DnasTransportConnectView *)&dnas_session)->proxy != 0) {
-        ret = dnas_tcp_connect(((DnasTransportConnectView *)&dnas_session)->host, ((DnasTransportConnectView *)&dnas_session)->port);
+    if (((struct DnasSession *)&dnas_session)->unk_404 != 0) {
+        ret = dnas_tcp_connect(((struct DnasSession *)&dnas_session)->proxy_host, ((struct DnasSession *)&dnas_session)->proxy_port);
         if (ret < 0) {
             if (alarm_id >= 0) {
                 dnas_cancel_timeout();
@@ -1288,7 +1269,7 @@ s32 dnas_transport_connect(void) {
         wipe_004B8A30(method, sizeof(method));
         wipe_004B8A30(suffix, sizeof(suffix));
         request = dnas_connect_request;
-        if (hud_gauges_stop(dnas_socket, (u8 *)request, mp_strlen(request), 0) < 0) {
+        if (hud_gauges_stop(dnas_socket, request, mp_strlen(request), 0) < 0) {
             wipe_004B8A30(request, 0x21A);
             goto err;
         }
@@ -1344,7 +1325,7 @@ s32 dnas_transport_connect(void) {
             case 5:
             case 7:
             default:
-                if (*func_L01_003E4008() == 0x71) {
+                if (*moby_remove_forward() == 0x71) {
                     goto err;
                 }
                 ret = -0x262;
@@ -1357,7 +1338,7 @@ s32 dnas_transport_connect(void) {
     }
     return 0;
 err:
-    ret = dnas_socket_error(*func_L01_003E4008());
+    ret = dnas_socket_error(*moby_remove_forward());
 fail:
     if (alarm_id > 0) {
         dnas_cancel_timeout();
@@ -1371,13 +1352,12 @@ fail:
 extern s32 dnas_arm_timeout(void);
 extern s32 dnas_cancel_timeout(void);
 extern s32 SSL_write(void *, u8 *, s32);
-extern long hud_gauges_stop(s32, u8 *, s32, s32);
-extern s32 dnas_ssl_enabled;
-extern void *dnas_ssl_connection;
 
 /* write len bytes of buf to the connection (SSL_write on a secure one, send otherwise) */
-/* dnas_transport_write: Send len bytes from buf through SSL or the raw socket. Return the write
- * count or a negative DNAS error. */
+/*
+ * Send len bytes from buf through SSL or the raw socket. Return the write count or a negative DNAS
+ * error.
+ */
 s32 dnas_transport_write(u8 *buf, s32 len) {
     s32 alarm_id;
     s32 written;
@@ -1386,8 +1366,8 @@ s32 dnas_transport_write(u8 *buf, s32 len) {
     if (dnas_ssl_enabled != 0) {
         written = SSL_write(dnas_ssl_connection, buf, len);
         if (written < 0) {
-            if (*func_L01_003E4008() == 0x71) {
-                written = dnas_socket_error(*func_L01_003E4008());
+            if (*moby_remove_forward() == 0x71) {
+                written = dnas_socket_error(*moby_remove_forward());
             } else {
                 written = -0x262;
             }
@@ -1395,7 +1375,7 @@ s32 dnas_transport_write(u8 *buf, s32 len) {
     } else {
         written = hud_gauges_stop(dnas_socket, buf, len, 0);
         if (written < 0) {
-            written = dnas_socket_error(*func_L01_003E4008());
+            written = dnas_socket_error(*moby_remove_forward());
         }
     }
     if (alarm_id >= 0) {

@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* A file of its own: 0029AFD0 needs Ps2EeAs, which pads read-only data to 16 bytes, while the
@@ -13,8 +10,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0029AFC8);
 #include "vu0.h"
 extern s32 func_00280470(f32 *);
 
-/* mp_pack_scaled_vector: Write a vector and its scale as a single packed word. Choose the scale
-   from the largest absolute component, then bias the three signed components by 127. */
+/*
+ * Write a vector and its scale as a single packed word. Choose the scale from the largest absolute
+ * component, then bias the three signed components by 127.
+ */
 void mp_pack_scaled_vector(f32 *vector, s32 *packed)
 {
     f32 components[4];

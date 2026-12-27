@@ -2,9 +2,9 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_29.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L29_004265F0 */
-typedef struct { int key; int off; } VendorItemLevel;
 extern VendorItemLevel vendor_item_levels_ranger_missions[];
 __asm__(".extern D_L29_002D1740, 16");
 extern unsigned char level_visited[8];

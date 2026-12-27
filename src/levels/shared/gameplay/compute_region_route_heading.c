@@ -1,12 +1,22 @@
 #include "common.h"
 #include "names/levels/data_19.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) RegionPoint;
-typedef struct { int id; unsigned char links[4]; unsigned char edges[4]; int reserved; RegionPoint sphere; } RegionRecord;
-typedef struct { int count; int reserved[3]; RegionPoint points[0]; } RegionGeometry;
+typedef struct {
+    /* 0x00 */ int map_path_index;
+    /* 0x04 */ unsigned char links[4];
+    /* 0x08 */ unsigned char edges[4];
+    /* 0x0C */ int reserved;
+    /* 0x10 */ vu0_v4 sphere;
+} RegionRecord;
+typedef struct {
+    /* 0x00 */ int count;
+    /* 0x04 */ int reserved[3];
+    /* 0x10 */ vu0_v4 points[0];
+} RegionGeometry;
 
 LINKER_REMNANT("asm/levels", func_L19_0044A0B0);
 
@@ -22,9 +32,9 @@ extern float vec_distance_xy(void *, void *);
 /* Builds a route graph from a list of path ids: starting at the first, it collects every path
    connected to it through shared segments, links neighbors with the edge they share, and gives
    each a bounding circle. Returns the number of nodes. The first argument is unused. */
-int route_graph_build(void *moby, int *ids, RegionRecord *records, int capacity) {
+int route_graph_build(struct Moby *moby, struct RouteVars *ids, RegionRecord *records, int capacity) {
     unsigned char depth[256];
-    RegionPoint center;
+    vu0_v4 center;
     unsigned int visited;
     int depth_level = 1;
     int count = 0;
@@ -39,15 +49,15 @@ int route_graph_build(void *moby, int *ids, RegionRecord *records, int capacity)
     { int i, j;
     do {
         changed = 0;
-        for (i = 0; i < capacity && count < capacity && ids[i] != -1; i++) {
+        for (i = 0; i < capacity && count < capacity && ((s32 *)ids)[i] != -1; i++) {
             if (*(unsigned char *)(visited + i) == depth_level) {
-                records[count++].id = ids[i];
+                records[count++].map_path_index = ((s32 *)ids)[i];
                 for (j = 0; j < capacity; j++) {
                     if (i == j || *(unsigned char *)(visited + j))
                         continue;
-                    if (ids[j] == -1)
+                    if (((s32 *)ids)[j] == -1)
                         break;
-                    if (spline_find_shared_segment(ids[i], ids[j], &source_edge, &target_edge)) {
+                    if (spline_find_shared_segment(((s32 *)ids)[i], ((s32 *)ids)[j], &source_edge, &target_edge)) {
                         changed = 1;
                         *(unsigned char *)(visited + j) = depth_level + 1;
                     }
@@ -73,9 +83,9 @@ int route_graph_build(void *moby, int *ids, RegionRecord *records, int capacity)
     for (i = 0; i < count; i++) {
         for (j = i + 1; j < count; j++) {
             int none = 255;
-            if (spline_find_shared_segment(records[i].id, records[j].id, &edge_a, &edge_b)) {
-                ((RegionGeometry *)map_path_table[records[i].id])->points[edge_a].w = 0;
-                ((RegionGeometry *)map_path_table[records[j].id])->points[edge_b].w = 0;
+            if (spline_find_shared_segment(records[i].map_path_index, records[j].map_path_index, &edge_a, &edge_b)) {
+                ((RegionGeometry *)map_path_table[records[i].map_path_index])->points[edge_a].w = 0;
+                ((RegionGeometry *)map_path_table[records[j].map_path_index])->points[edge_b].w = 0;
                 for (k = 0; k < 4; k++) {
                     if (records[i].links[k] == none) {
                         records[i].links[k] = j;
@@ -99,7 +109,7 @@ int route_graph_build(void *moby, int *ids, RegionRecord *records, int capacity)
     }
     { int i, j, k;
     for (i = 0; i < count; i++) {
-        geometry = (RegionGeometry *)map_path_table[records[i].id];
+        geometry = (RegionGeometry *)map_path_table[records[i].map_path_index];
         qzero(&center);
         for (j = 0; j < geometry->count; j++)
             vec_add_ab(&center, &center, &geometry->points[j]);
@@ -110,7 +120,7 @@ int route_graph_build(void *moby, int *ids, RegionRecord *records, int capacity)
             if (distance > center.w)
                 center.w = distance;
         }
-        *(vu0_q *)&records[i].sphere = *(vu0_q *)&center;
+        records[i].sphere = center;
     }
     }
     return count;
@@ -123,19 +133,19 @@ typedef struct RouteNode {
     /* 0x04 */ u8 neighbors[4];
     /* 0x08 */ u8 portals[4];
     /* 0x0C */ u16 flags;
-    /* 0x0E */ u8 pad0E[0x12];
+    /* 0x0E */ u8 pad_0E[0xe];
+    /* 0x1C */ f32 unk_1C;
 } RouteNode;
 
-extern char *map_path_table[];
 extern f32 fast_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
-extern s32 func_L19_0044A9A0(f32 *, RouteNode *, s32, s32 *);
+extern s32 path_find_route_node_containing_point(f32 *, RouteNode *, s32, s32 *);
 extern f32 clamp_heading_to_edge(char *, char *, f32 *, f32, f32);
 
 /* Breadth-first search from the target's node back to the position's node over unblocked
    neighbors. Returns 0 if there is no route, else 1, and writes to heading the direction to
    travel, narrowed so it passes through the next portals. */
-s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode *nodes, s32 count, s32 *source_node, s32 *target_node, f32 angle_offset, f32 margin) {
+s32 compute_region_route_heading(f32 *position, f32 *target, f32 *heading, RouteNode *nodes, s32 count, s32 *source_node, s32 *target_node, f32 angle_offset, f32 margin) {
     u8 visited[256];
     s32 i, j, found, portal, step, route_depth;
     s32 depth;
@@ -144,9 +154,9 @@ s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode *nodes
     *heading = fast_atan2(target[0] - position[0], target[1] - position[1]);
     if (angle_offset != 0.0f)
         *heading = angle_add(angle_offset, *heading);
-    if (!func_L19_0044A9A0(position, nodes, count, source_node))
+    if (!path_find_route_node_containing_point(position, nodes, count, source_node))
         return 0;
-    if (!func_L19_0044A9A0(target, nodes, count, target_node))
+    if (!path_find_route_node_containing_point(target, nodes, count, target_node))
         return 0;
     if (nodes[*target_node].flags & 1)
         return 0;
@@ -206,6 +216,12 @@ s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode *nodes
 extern void vec_set_length(float *, float *, float);
 extern f32 angle_sub(f32, f32);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ float unk_04;
+} ComputeRegionRouteHeadingPosition;
+
+
 /* Clamps a heading to the arc that the edge from edge_start to edge_end, shortened by margin at
    each end, covers as seen from position. */
 f32 clamp_heading_to_edge(char *edge_start, char *edge_end, f32 *position, f32 angle, f32 margin)
@@ -223,9 +239,9 @@ f32 clamp_heading_to_edge(char *edge_start, char *edge_end, f32 *position, f32 a
     vec_add_ba(inner_start, edge_start, inset);
     vec_sub_ab(inner_end, edge_end, inset);
 
-    start_angle = fast_atan2(inner_start[0] - *(float *)position, inner_start[1] - *(float *)((char *)position + 4));
+    start_angle = fast_atan2(inner_start[0] - *(float *)position, inner_start[1] - ((ComputeRegionRouteHeadingPosition *)position)->unk_04);
     half_width = angle_sub(fast_atan2(inner_end[0] - *(float *)position,
-                                       inner_end[1] - *(float *)((char *)position + 4)), start_angle) * 0.5f;
+                                       inner_end[1] - ((ComputeRegionRouteHeadingPosition *)position)->unk_04), start_angle) * 0.5f;
     mid_angle = angle_add(half_width, start_angle);
     angle = angle_sub(angle, mid_angle);
     limit = fabs_asm(half_width);
@@ -244,7 +260,7 @@ extern f32 vec_distance_xy(void *a, void *b);
 /* from rac2-decomp's func_L02_0032EDD8 */
 /* Finds the node whose polygon contains the point, trying the node in index first and then those
    whose bounding circle covers it. Writes the index and returns 1, or writes -1 and returns 0. */
-s32 func_L19_0044A9A0(f32 *point, RouteNode *nodes, s32 count, s32 *node_index) {
+s32 path_find_route_node_containing_point(f32 *point, RouteNode *nodes, s32 count, s32 *node_index) {
     s32 i;
     if (*node_index != -1) {
         char *polygon;
@@ -257,7 +273,7 @@ s32 func_L19_0044A9A0(f32 *point, RouteNode *nodes, s32 count, s32 *node_index) 
     }
     for (i = 0; i < count; i++) {
         if (i != *node_index
-            && vec_distance_xy(point, (char *)&nodes[i] + 0x10) <= *(f32 *)((char *)&nodes[i] + 0x1C)) {
+            && vec_distance_xy(point, (char *)&nodes[i] + 0x10) <= (&nodes[i])->unk_1C) {
             char *polygon;
             s32 n;
             polygon = map_path_table[nodes[i].path];

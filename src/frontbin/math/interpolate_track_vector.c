@@ -1,16 +1,14 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/math/interpolate_track_vector.h"
+#include "structs/frontbin_records.h"
+#include "structs/vector.h"
+#include "structs/boot_elf_records.h"
+#include "structs/math_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 operator_new_placement(s32, s32);
 extern void gui_set_aspect_mode(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003AA9D8 */
@@ -18,24 +16,13 @@ extern char gui_keyframe_track_vtable[];
 extern void gui_behavior_destroy();
 /* Destructor of a behavior class (vtable `gui_keyframe_track_vtable`): sets its vtable and runs the base
    destructor. */
-void gui_keyframe_behavior_destroy(u8 *behavior) {
-    *(void **)(behavior + 4) = gui_keyframe_track_vtable;
+void gui_keyframe_behavior_destroy(struct GuiBehavior2 *behavior) {
+    behavior->unk_04 = gui_keyframe_track_vtable;
     gui_behavior_destroy(behavior);
 }
 /* localdecomp:end func_003AA9D8 */
 
-typedef struct K_3A54A0 { struct K_3A54A0 *next; u8 p4[4]; f32 t; f32 v[4]; } K_3A54A0;
-typedef struct { u8 p0[0xC]; K_3A54A0 *k; u32 n; s32 mode; } H_3A54A0;
-typedef struct { u8 p0[8]; H_3A54A0 *h; } O_3A54A0;
 /* localdecomp:start func_003AAA00 */
-typedef struct InterpolatorKey {
-    struct InterpolatorKey *next;
-    int unknown;
-    float time;
-    float value[4];
-} InterpolatorKey;
-typedef struct { char pad[12]; InterpolatorKey *first; unsigned int count; int mode; } InterpolatorKeyTrack;
-typedef struct { char pad[8]; InterpolatorKeyTrack *track; } InterpolatorKeyOwner;
 
 /* Samples a keyframe track at `time` into the four floats of `out`, interpolating linearly
    between the neighboring keys (track modes 0 and 1; mode 2 writes nothing). */
@@ -96,7 +83,6 @@ void gui_interpolator_init(void *interpolator) {
 /* localdecomp:end func_003AAB68 */
 
 /* localdecomp:start func_003AAB80 */
-extern u8 gui_interpolator_vtable[];
 extern s32 operator_delete();
 /* Base destructor of an interpolator: restores the base vtable and frees the object when bit 0
    of `flags` is set. */
@@ -118,11 +104,11 @@ void lerp_float4_method(s32 unused, f32 *out, f32 *a, f32 *b, f32 t) {
 extern s32 colour_lerp(f32, s32, s32);
 /* Interpolates four packed colors from `a` to `b` by `t` into `out`, one `colour_lerp` blend per
    color. */
-void lerp_color4_method(f32 t, s32 x, s32 *out, s32 *a, s32 *b) {
-    out[0] = colour_lerp(t, a[0], b[0]);
-    out[1] = colour_lerp(t, a[1], b[1]);
-    out[2] = colour_lerp(t, a[2], b[2]);
-    out[3] = colour_lerp(t, a[3], b[3]);
+void lerp_color4_method(f32 t, s32 x, struct LerpColor4MethodRecord2 *out, struct LerpColor4MethodRecord2 *a, struct LerpColor4MethodRecord2 *b) {
+    out->unk_00 = colour_lerp(t, a->unk_00, b->unk_00);
+    out->unk_04 = colour_lerp(t, a->unk_04, b->unk_04);
+    out->unk_08 = colour_lerp(t, a->unk_08, b->unk_08);
+    out->unk_0C = colour_lerp(t, a->unk_0C, b->unk_0C);
 }
 /* localdecomp:end func_003AAC20 */
 
@@ -132,8 +118,8 @@ LINKER_REMNANT("asm/remnants", func_003AACB0);
 extern f32 hermite_interpolate(f32, f32, f32, f32, f32);
 /* Evaluates a Hermite easing curve from 0 to 1 at `t`, using the two tangents stored in the
    object, and writes the result to `out`. */
-void ease_hermite_evaluate(u8 *curve, f32 *out, f32 t) {
-    *out = hermite_interpolate(t, 0.0f, *(f32 *)(curve + 8), *(f32 *)(curve + 0xC), 1.0f);
+void ease_hermite_evaluate(struct EaseHermiteEvaluateCurve *curve, f32 *out, f32 t) {
+    *out = hermite_interpolate(t, 0.0f, curve->unk_08, curve->unk_0C, 1.0f);
 }
 /* localdecomp:end func_003AACC0 */
 
@@ -142,12 +128,13 @@ LINKER_REMNANT("asm/remnants", func_003AAD00);
 /* localdecomp:start func_003AAD10 */
 extern u8 gui_lerp_float4_pairs_vtable[];
 extern void pool_free();
-extern void gui_behavior_destroy();
-/* Destructor of a pooled behavior (vtable `gui_lerp_float4_pairs_vtable`): returns its block at +0x28 to the pool at
-   +0x2C, then runs the base behavior destructor. */
-void gui_pooled_behavior_destroy(u8 *behavior, s32 flags) {
-    *(void **)(behavior + 4) = gui_lerp_float4_pairs_vtable;
-    pool_free(*(void **)(behavior + 0x2C), *(s32 *)(behavior + 0x28));
+/*
+ * Destructor of a pooled behavior (vtable `gui_lerp_float4_pairs_vtable`): returns its block to
+ * the pool, then runs the base behavior destructor.
+ */
+void gui_pooled_behavior_destroy(struct GuiBehavior2 *behavior, s32 flags) {
+    behavior->unk_04 = gui_lerp_float4_pairs_vtable;
+    pool_free(behavior->pool, behavior->block);
     gui_behavior_destroy(behavior, flags);
 }
 /* localdecomp:end func_003AAD10 */
@@ -155,27 +142,25 @@ void gui_pooled_behavior_destroy(u8 *behavior, s32 flags) {
 /* localdecomp:start func_003AAD60 */
 /* Interpolates four channels by `t` into `out`, each between a pair of values stored in the
    object from offset 8 on. */
-void lerp_float4_pairs_method(f32 *object, f32 *out, f32 t) {
+void lerp_float4_pairs_method(struct LerpFloat4PairsObject2 *object, f32 *out, f32 t) {
     f32 inv_t = 1.0f - t;
-    out[0] = inv_t * object[2] + t * object[3];
-    out[1] = inv_t * object[4] + t * object[5];
-    out[2] = inv_t * object[6] + t * object[7];
-    out[3] = inv_t * object[8] + t * object[9];
+    out[0] = inv_t * object->unk_08 + t * object->unk_0C;
+    out[1] = inv_t * object->unk_10 + t * object->unk_14;
+    out[2] = inv_t * object->unk_18 + t * object->unk_1C;
+    out[3] = inv_t * object->unk_20 + t * object->unk_24;
 }
 /* localdecomp:end func_003AAD60 */
 
 LINKER_REMNANT("asm/remnants", func_003AADD0);
 
 /* localdecomp:start func_003AADE0 */
-extern void gui_behavior_destroy();
 /* Destructor of a derived behavior: only runs the base behavior destructor. */
-void func_003AADE0(void) {
+void keyframe_behavior_destroy(void) {
     gui_behavior_destroy();
 }
 /* localdecomp:end func_003AADE0 */
 
 /* localdecomp:start func_003AAE00 */
-extern void gui_behavior_destroy();
 /* Destructor of a derived behavior: only runs the base behavior destructor. */
 void ease_hermite_destroy(void) {
     gui_behavior_destroy();
@@ -187,7 +172,6 @@ extern void gui_interpolator_destroy();
 /* localdecomp:start func_003AAE20 */
 __asm__(".extern D_001D8118, 8");
 extern s32 gui_lerp_float4_vtable[2];
-extern void gui_interpolator_destroy();
 /* Destructor of the interpolator with vtable `gui_lerp_float4_vtable` (probably the float one): sets that
    vtable, then runs the base destructor. */
 void lerp_float4_destroy(void **interpolator, s32 flags) {
@@ -197,11 +181,9 @@ void lerp_float4_destroy(void **interpolator, s32 flags) {
 /* localdecomp:end func_003AAE20 */
 
 extern s32 gui_lerp_color4_vtable[];
-extern void gui_interpolator_destroy();
 /* localdecomp:start func_003AAE40 */
 __asm__(".extern D_001D8100, 8");
 extern s32 gui_lerp_color4_vtable[2];
-extern void gui_interpolator_destroy();
 /* Destructor of the interpolator with vtable `gui_lerp_color4_vtable` (probably the color one): sets that
    vtable, then runs the base destructor. */
 void lerp_color4_destroy(void **interpolator, s32 flags) {
@@ -228,7 +210,15 @@ void gui_set_aspect_mode(s32 on) {
 /* localdecomp:end func_003AAE60 */
 
 /* localdecomp:start func_003AAEA8 */
-extern s32 gui_widescreen_enabled;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ void *unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ void *unk_0C;
+    /* 0x10 */ s32 *visibility;
+} InterpolateTrackVectorWidget;
+
 /* Returns the GUI aspect mode flag. */
 s32 gui_get_aspect_mode(void) {
     return gui_widescreen_enabled;
@@ -236,16 +226,16 @@ s32 gui_get_aspect_mode(void) {
 /* localdecomp:end func_003AAEA8 */
 
 /* localdecomp:start func_003AAEB0 */
-/* Returns the widget's size block (the pointer at +0x4). */
-s32 widget_get_size(void *widget) {
-    return *(s32 *)((u8 *)widget + 0x4);
+/* Returns the widget's size block (the pointer). */
+s32 widget_get_size(struct BarWidgetDestroyRecord2 *widget) {
+    return widget->block_4;
 }
 /* localdecomp:end func_003AAEB0 */
 
 /* localdecomp:start func_003AAEB8 */
-/* Returns the widget's color block (the pointer at +0xC). */
-s32 widget_get_color(void *widget) {
-    return *(s32 *)((u8 *)widget + 0xC);
+/* Returns the widget's color block (the pointer). */
+s32 widget_get_color(struct SpriteWidgetRecord2 *widget) {
+    return widget->unk_0C;
 }
 /* localdecomp:end func_003AAEB8 */
 
@@ -254,10 +244,10 @@ LINKER_REMNANT("asm/remnants", func_003AAEC0);
 /* localdecomp:start func_003AAED0 */
 /* Sets the four floats of the widget's position block. */
 void widget_set_position(void *widget, f32 x, f32 y, f32 z, f32 w) {
-    *(f32 *)((u8 *)(*(void **)widget) + 0) = x;
-    *(f32 *)((u8 *)(*(void **)widget) + 4) = y;
-    *(f32 *)((u8 *)(*(void **)widget) + 8) = z;
-    *(f32 *)((u8 *)(*(void **)widget) + 0xc) = w;
+    *(f32 *)&((struct BarWidgetDestroyRecord2 *)*(void **)widget)->widget = x;
+    *(f32 *)&((struct BarWidgetDestroyRecord2 *)*(void **)widget)->block_4 = y;
+    *(f32 *)&((struct BarWidgetDestroyRecord2 *)*(void **)widget)->block_8 = z;
+    *(f32 *)&((struct BarWidgetDestroyRecord2 *)*(void **)widget)->block_C = w;
 }
 /* localdecomp:end func_003AAED0 */
 
@@ -265,8 +255,8 @@ LINKER_REMNANT("asm/remnants", func_003AAEF8);
 
 /* localdecomp:start func_003AAF00 */
 /* Shows or hides a widget by writing 1.0 or 0 to its visibility block. */
-void widget_set_visible(void *widget, s32 visible) {
-    s32 *visibility = *(s32 **)((u8 *)widget + 0x10);
+void widget_set_visible(InterpolateTrackVectorWidget *widget, s32 visible) {
+    s32 *visibility = widget->visibility;
     if (visible != 0) {
         *(f32 *)visibility = 1.0f;
     } else {
@@ -276,8 +266,14 @@ void widget_set_visible(void *widget, s32 visible) {
 /* localdecomp:end func_003AAF00 */
 
 /* localdecomp:start func_003AAF20 */
-typedef struct { s32 x0; s32 size; u8 pad[0xD]; u8 size_borrowed; u8 pad2[0xA]; s32 pool; } GuiWidgetSizeSlot;
-extern void pool_free();
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 size;
+    /* 0x08 */ u8 pad[0xD];
+    /* 0x15 */ u8 size_borrowed;
+    /* 0x16 */ u8 pad2[0xA];
+    /* 0x20 */ s32 pool;
+} GuiWidgetSizeSlot;
 /* Makes the widget use another size block. Its own block is first returned to the pool, and it
    is marked as not owning the size any more. */
 void widget_share_size_front(GuiWidgetSizeSlot *widget, s32 size) {
@@ -294,8 +290,6 @@ void widget_share_size_front(GuiWidgetSizeSlot *widget, s32 size) {
 LINKER_REMNANT("asm/remnants", func_003AAF88);
 
 /* localdecomp:start func_003AAF90 */
-typedef struct { u8 pad[0x10]; s32 visibility; u8 pad2[4]; u8 visibility_borrowed; u8 pad3[7]; s32 pool; } GuiWidgetVisibilitySlot;
-extern void pool_free();
 /* Makes the widget use another visibility block. Its own block is first returned to the pool,
    and it is marked as not owning it any more. */
 void widget_share_visibility(GuiWidgetVisibilitySlot *widget, s32 visibility) {
@@ -310,130 +304,111 @@ void widget_share_visibility(GuiWidgetVisibilitySlot *widget, s32 visibility) {
 
 /* localdecomp:start func_003AAFF8 */
 /* Sets the four floats of the widget's size (scale) block. */
-void widget_set_size(void *widget, f32 width, f32 height, f32 z, f32 w) {
-    *(f32 *)((u8 *)(*(void **)((u8 *)widget + 4)) + 0) = width;
-    *(f32 *)((u8 *)(*(void **)((u8 *)widget + 4)) + 4) = height;
-    *(f32 *)((u8 *)(*(void **)((u8 *)widget + 4)) + 8) = z;
-    *(f32 *)((u8 *)(*(void **)((u8 *)widget + 4)) + 0xc) = w;
+void widget_set_size(struct BarWidgetDestroyRecord2 *widget, f32 width, f32 height, f32 z, f32 w) {
+    ((struct WidgetSetSizeRecord *)widget->block_4)->width = width;
+    ((struct WidgetSetSizeRecord *)widget->block_4)->height = height;
+    ((struct WidgetSetSizeRecord *)widget->block_4)->unk_08 = z;
+    ((struct WidgetSetSizeRecord *)widget->block_4)->unk_0C = w;
 }
 /* localdecomp:end func_003AAFF8 */
 
 extern s32 widget_vtable[];
 /* localdecomp:start func_003AB020 */
-extern s32 widget_vtable[];
 /* Base widget constructor: stores the base vtable and returns the widget. */
-u8 *widget_construct(u8 *widget) { *(s32 **)(widget + 0x24) = widget_vtable; return widget; }
+struct Widget2 *widget_construct(struct Widget2 *widget) { widget->unk_24 = widget_vtable; return widget; }
 /* localdecomp:end func_003AB020 */
 
 /* localdecomp:start func_003AB038 */
-typedef struct { s32 *position; s32 *size; s32 *p8; s32 *color; s32 *visibility; u8 position_borrowed; u8 size_borrowed; u8 b16; u8 color_borrowed; u8 visibility_borrowed; u8 pad[3]; s32 name; s32 pool; } GuiWidget;
 /* Initializes a base widget with name `widget_name` and memory pool `pool`: allocates zeroed
    blocks for its five properties (none without a pool), marks them as owned and makes it
    visible. */
 void widget_init(widget, widget_name, pool) GuiWidget *widget; s32 widget_name; s32 pool; {
-    s32 *block; s32 x;
+    struct WidgetRecord2 *block; s32 x;
     widget->pool = pool;
     if (pool != 0) {
-        block = (s32 *)operator_new_placement(0x10, (s32)widget_pool_alloc(pool));
+        block = (struct WidgetRecord2 *)operator_new_placement(0x10, (s32)widget_pool_alloc(pool));
         x = widget->pool;
         widget->position = block;
-        block[1] = 0; block[2] = 0; block[3] = 0; block[0] = 0;
-        block = (s32 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
+        block->unk_04 = 0; block->unk_08 = 0; block->unk_0C = 0; block->unk_00 = 0;
+        block = (struct WidgetRecord2 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
         x = widget->pool;
-        widget->p8 = block;
-        block[1] = 0; block[2] = 0; block[3] = 0; block[0] = 0;
-        block = (s32 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
+        widget->unk_08 = block;
+        block->unk_04 = 0; block->unk_08 = 0; block->unk_0C = 0; block->unk_00 = 0;
+        block = (struct WidgetRecord2 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
         x = widget->pool;
         widget->size = block;
-        block[1] = 0; block[2] = 0; block[3] = 0; block[0] = 0;
-        block = (s32 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
+        block->unk_04 = 0; block->unk_08 = 0; block->unk_0C = 0; block->unk_00 = 0;
+        block = (struct WidgetRecord2 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
         x = widget->pool;
         widget->color = block;
-        block[1] = 0; block[2] = 0; block[3] = 0; block[0] = 0;
-        block = (s32 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
+        block->unk_04 = 0; block->unk_08 = 0; block->unk_0C = 0; block->unk_00 = 0;
+        block = (struct WidgetRecord2 *)operator_new_placement(0x10, (s32)widget_pool_alloc(x));
         widget->visibility = block;
-        block[1] = 0; block[2] = 0; block[3] = 0; block[0] = 0;
+        block->unk_04 = 0; block->unk_08 = 0; block->unk_0C = 0; block->unk_00 = 0;
     }
     widget->name = widget_name;
-    widget->color_borrowed = 0; widget->position_borrowed = 0; widget->b16 = 0; widget->size_borrowed = 0; widget->visibility_borrowed = 0;
+    widget->color_borrowed = 0; widget->position_borrowed = 0; widget->unk_16 = 0; widget->size_borrowed = 0; widget->visibility_borrowed = 0;
     widget_set_visible(widget, 1);
 }
 /* localdecomp:end func_003AB038 */
 
 LINKER_REMNANT("asm/remnants", func_003AB160);
 
-extern void pool_free();
-extern s32 operator_delete();
-extern s32 widget_vtable[];
 /* localdecomp:start func_003AB168 */
 /* Base widget destructor: returns the position, size, color and third property blocks it owns to
    the pool, and frees the widget when bit 0 of `flags` is set. */
-void widget_destroy(u8 *widget, s32 flags) {
-    *(s32 **)(widget + 0x24) = widget_vtable;
-    if (*(s32 *)(widget + 0x20) != 0) {
-        if (widget[0x14] == 0) pool_free(*(s32 *)(widget + 0x20), *(s32 *)(widget + 0));
-        if (widget[0x16] == 0) pool_free(*(s32 *)(widget + 0x20), *(s32 *)(widget + 8));
-        if (widget[0x15] == 0) pool_free(*(s32 *)(widget + 0x20), *(s32 *)(widget + 4));
-        if (widget[0x17] == 0) pool_free(*(s32 *)(widget + 0x20), *(s32 *)(widget + 0xC));
+void widget_destroy(struct BarWidgetDestroyRecord2 *widget, s32 flags) {
+    widget->unk_24 = widget_vtable;
+    if (widget->pool != 0) {
+        if (widget->unk_14 == 0) pool_free(widget->pool, widget->widget);
+        if (widget->unk_16 == 0) pool_free(widget->pool, widget->block_8);
+        if (widget->unk_15 == 0) pool_free(widget->pool, widget->block_4);
+        if (widget->unk_17 == 0) pool_free(widget->pool, widget->block_C);
     }
     if (flags & 1) operator_delete(widget);
 }
 /* localdecomp:end func_003AB168 */
 
 /* localdecomp:start func_003AB218 */
-extern u8 *widget_construct(u8 *);
+extern struct Widget2 *widget_construct(struct Widget2 *);
 extern u8 widget3d_vtable[];
 /* Constructor of the 3D model widget: builds the base widget and stores the model widget vtable. */
-u8 *widget3d_construct_front(u8 *widget) {
+struct Widget2 *widget3d_construct_front(struct Widget2 *widget) {
     widget_construct(widget);
-    *(u8 **)(widget + 0x24) = widget3d_vtable;
+    widget->unk_24 = widget3d_vtable;
     return widget;
 }
 /* localdecomp:end func_003AB218 */
 
 /* localdecomp:start func_003AB250 */
-typedef struct {
-    u8 pad0[4];
-    f32 *size;
-    u8 pad8[0x18];
-    s32 pool;
-    u8 pad24[4];
-    s32 *first;
-    s32 *anim_time;
-    u8 pad30[8];
-    u8 flag38;
-    u8 flag39;
-    u8 flag3A;
-} Object_003A5CA8;
 
 extern void widget_init();
 extern void *widget_pool_alloc();
-extern s32 operator_new_placement(s32, s32);
 
 /* Initializes a 3D model widget: base setup (the name and pool arguments pass straight through),
    then blocks for a third property and the animation time, with the size set to 1. */
-void widget3d_init(Object_003A5CA8 *widget) {
-    s32 *block;
+void widget3d_init(InterpolateTrackVectorObject *widget) {
+    struct Widget3dRecord2 *block;
     s32 pool;
     register f32 *size;
 
     widget_init(widget);
     if (widget->pool != 0) {
-        block = (s32 *)operator_new_placement(0x10, (s32)widget_pool_alloc(widget->pool));
+        block = (struct Widget3dRecord2 *)operator_new_placement(0x10, (s32)widget_pool_alloc(widget->pool));
         pool = widget->pool;
         widget->first = block;
-        block[1] = 0;
-        block[2] = 0;
-        block[3] = 0;
-        block[0] = 0;
+        block->unk_04 = 0;
+        block->unk_08 = 0;
+        block->unk_0C = 0;
+        block->unk_00 = 0;
 
-        block = (s32 *)operator_new_placement(0x10, (s32)widget_pool_alloc(pool));
+        block = (struct Widget3dRecord2 *)operator_new_placement(0x10, (s32)widget_pool_alloc(pool));
         size = widget->size;
         widget->anim_time = block;
-        block[1] = 0;
-        block[2] = 0;
-        block[3] = 0;
-        block[0] = 0;
+        block->unk_04 = 0;
+        block->unk_08 = 0;
+        block->unk_0C = 0;
+        block->unk_00 = 0;
 
         size[0] = 1.0f;
         widget->size[1] = 1.0f;
@@ -449,31 +424,23 @@ void widget3d_init(Object_003A5CA8 *widget) {
 
 LINKER_REMNANT("asm/remnants", func_003AB300);
 
-/* PAL candidate for `widget3d_destroy` (frontbin, file 3AA9D8.c).
-   The US draft stored &D_001D8200_003AB168, a `s32` extern, so -G8 made the
-   compiler reach it through $gp (addiu $v0, $gp, ...). Retail materialises the
-   address with lui/addiu, so the global is used through its incomplete-array
-   declaration (extern u8 `widget3d_vtable`[], as elsewhere in this file): an unknown
-   size keeps it out of small data. */
 
 /* localdecomp:start func_003AB308 */
 extern void widget_destroy();
-extern void pool_free();
-extern u8 widget3d_vtable[];
 
 /* Destructor of the 3D model widget: returns its two extra blocks to the pool unless borrowed,
    then runs the base widget destructor. */
-void widget3d_destroy(void *widget, s32 flags) {
+void widget3d_destroy(struct Widget3dDestroyWidget2 *widget, s32 flags) {
     s32 pool;
 
-    *(u8 **)((u8 *)(widget) + 0x24) = widget3d_vtable;
-    pool = (*(s32 *)((u8 *)(widget) + 0x20));
+    widget->unk_24 = widget3d_vtable;
+    pool = (widget->pool);
     if (pool != 0) {
-        if ((*(u8 *)((u8 *)(widget) + 0x38)) == 0) {
-            pool_free(pool, (*(s32 *)((u8 *)(widget) + 0x28)));
+        if ((widget->unk_38) == 0) {
+            pool_free(pool, (widget->block_28));
         }
-        if ((*(u8 *)((u8 *)(widget) + 0x39)) == 0) {
-            pool_free((*(s32 *)((u8 *)(widget) + 0x20)), (*(s32 *)((u8 *)(widget) + 0x2C)));
+        if ((widget->unk_39) == 0) {
+            pool_free((widget->pool), (widget->block_2C));
         }
     }
     widget_destroy(widget, flags);
@@ -483,15 +450,13 @@ void widget3d_destroy(void *widget, s32 flags) {
 LINKER_REMNANT("asm/remnants", func_003AB380);
 
 /* localdecomp:start func_003AB390 */
-/* Returns the widget's pointer at +0x2C, which for a 3D model widget is its animation time. */
-s32 widget3d_get_anim_time(void *widget) {
-    return *(s32 *)((u8 *)widget + 0x2C);
+/* Returns the widget's pointer, which for a 3D model widget is its animation time. */
+s32 widget3d_get_anim_time(struct Widget2 *widget) {
+    return widget->unk_2C;
 }
 /* localdecomp:end func_003AB390 */
 
 /* localdecomp:start func_003AB398 */
-typedef struct { f32 x, y; } GuiVec2;
-typedef struct { GuiVec2 *position; GuiVec2 *size; u8 p8[4]; s32 *color; f32 *visibility; u8 p14[0x18]; f32 *anim_time; u8 p30[4]; s32 model; } GuiWidget3d;
 extern void widget3d_draw_scaled(s32, s32, f32, f32, f32, f32, f32);
 extern f32 gui_aspect_y_factor[];
 extern s32 gui_widescreen_enabled_003AB398[];
@@ -512,32 +477,37 @@ void widget3d_widget_draw(GuiWidget3d *widget) {
 /* localdecomp:start func_003AB428 */
 extern s32 widget3d_archive_find(u8 *, s32);
 /* Gives a 3D model widget the model with id `model_id` from the model archive `archive`. */
-void widget3d_set_model(u8 *widget, u8 *archive, s32 model_id) {
-    *(s32 *)(widget + 0x34) = widget3d_archive_find(archive, model_id);
+void widget3d_set_model(struct Widget2 *widget, u8 *archive, s32 model_id) {
+    widget->max_value = widget3d_archive_find(archive, model_id);
 }
 /* localdecomp:end func_003AB428 */
 
 /* localdecomp:start func_003AB458 */
 /* Sets a 3D model widget's animation time. */
-void widget3d_set_anim_time(void *widget, f32 time) {
-    **(f32 **)((u8 *)widget + 0x2C) = time;
+void widget3d_set_anim_time(struct Widget2 *widget, f32 time) {
+    *(f32 *)widget->unk_2C = time;
 }
 /* localdecomp:end func_003AB458 */
 
 /* localdecomp:start func_003AB468 */
-extern u8 *widget_construct(u8 *);
 extern u8 bar_widget_vtable[];
 /* Constructor of the bar (slider) widget: builds the base widget and stores the bar vtable. */
-u8 *bar_widget_construct(u8 *widget) {
+struct Widget2 *bar_widget_construct(struct Widget2 *widget) {
     widget_construct(widget);
-    *(u8 **)(widget + 0x24) = bar_widget_vtable;
+    widget->unk_24 = bar_widget_vtable;
     return widget;
 }
 /* localdecomp:end func_003AB468 */
 
 /* localdecomp:start func_003AB4A0 */
-typedef struct { u8 pad[0x28]; u8 b; u8 pad2[7]; s32 full_width; s32 max_value; s32 back_color; } GuiBarWidgetSetup;
-extern void widget_init();
+typedef struct {
+    /* 0x00 */ u8 pad[0x28];
+    /* 0x28 */ u8 b;
+    /* 0x29 */ u8 pad2[7];
+    /* 0x30 */ s32 full_width;
+    /* 0x34 */ s32 max_value;
+    /* 0x38 */ s32 back_color;
+} GuiBarWidgetSetup;
 /* Initializes a bar widget with full width `full_width`: base setup with name `widget_name` and
    pool `pool`, a maximum of 100 and a background color of 0x80000000. */
 void bar_widget_init(GuiBarWidgetSetup *widget, s32 full_width, s32 b, s32 widget_name, s32 pool) {
@@ -551,35 +521,33 @@ void bar_widget_init(GuiBarWidgetSetup *widget, s32 full_width, s32 b, s32 widge
 
 LINKER_REMNANT("asm/remnants", func_003AB500);
 
-extern u8 bar_widget_vtable[];
 /* localdecomp:start func_003AB508 */
 /* Destructor of the bar widget: restores its vtable and runs the base widget destructor. */
-void bar_widget_destroy(u8 *widget) {
-    *(void **)(widget + 0x24) = bar_widget_vtable;
+void bar_widget_destroy(struct BarWidgetDestroyRecord2 *widget) {
+    widget->unk_24 = bar_widget_vtable;
     ((void (*)(void *))widget_destroy)(widget);
 }
 /* localdecomp:end func_003AB508 */
 
 /* localdecomp:start func_003AB530 */
 /* Sets the first two colors of the widget's color block. */
-void widget_set_color_pair(void *widget, s32 color0, s32 color1) {
-    *(s32 *)((u8 *)(*(void **)((u8 *)widget + 0xc)) + 0) = color0;
-    *(s32 *)((u8 *)(*(void **)((u8 *)widget + 0xc)) + 4) = color1;
+void widget_set_color_pair(struct Widget2 *widget, s32 color0, s32 color1) {
+    ((struct WidgetSetColorPairRecord *)*(void **)&widget->unk_00[12])->color = color0;
+    ((struct WidgetSetColorPairRecord *)*(void **)&widget->unk_00[12])->color2 = color1;
 }
 /* localdecomp:end func_003AB530 */
 
 /* localdecomp:start func_003AB548 */
 /* Sets the last two colors of the widget's color block. */
-void widget_set_color_pair2(void *widget, s32 color2, s32 color3) {
-    *(s32 *)((u8 *)(*(void **)((u8 *)widget + 0xc)) + 8) = color2;
-    *(s32 *)((u8 *)(*(void **)((u8 *)widget + 0xc)) + 0xc) = color3;
+void widget_set_color_pair2(struct Widget2 *widget, s32 color2, s32 color3) {
+    ((struct WidgetSetColorPair2Record *)*(void **)&widget->unk_00[12])->color = color2;
+    ((struct WidgetSetColorPair2Record *)*(void **)&widget->unk_00[12])->color2 = color3;
 }
 /* localdecomp:end func_003AB548 */
 
 LINKER_REMNANT("asm/remnants", func_003AB560);
 
 /* localdecomp:start func_003AB570 */
-typedef struct { f32 *position; f32 *size; u8 p8[4]; s32 *color; f32 *visibility; u8 p14[0x1C]; u32 full_width; u8 p34[4]; s32 back_color; } GuiBarWidget;
 extern s32 bar_widget_depth;
 extern void draw_gradient_rect(s32, s32, s32, s32, unsigned long, s32);
 /* Draws a visible bar widget: a background rectangle at full width, then the filled part at the
@@ -607,12 +575,11 @@ void bar_widget_draw(GuiBarWidget *widget) {
 /* localdecomp:end func_003AB570 */
 
 /* localdecomp:start func_003AB738 */
-extern u8 *widget_construct(u8 *);
 extern u8 sprite_widget_vtable[];
 /* Constructor of the 2D sprite widget: builds the base widget and stores the sprite vtable. */
-u8 *sprite_widget_construct(u8 *widget) {
+struct Widget2 *sprite_widget_construct(struct Widget2 *widget) {
     widget_construct(widget);
-    *(u8 **)(widget + 0x24) = sprite_widget_vtable;
+    widget->unk_24 = sprite_widget_vtable;
     return widget;
 }
 /* localdecomp:end func_003AB738 */
@@ -621,65 +588,60 @@ LINKER_REMNANT("asm/remnants", func_003AB770);
 
 /* localdecomp:start func_003AB778 */
 void widget_init();
-void *operator_new_placement_003AB778(s32, void *);                  /* extern */
+struct SpriteWidgetRecord4 *operator_new_placement_003AB778(s32, void *);                  /* extern */
 
 /* Initializes a sprite widget (base setup, the name and pool pass through): allocates its sprite
    id block when there is a pool, clears the id, and sets position (100, 100) and size 64 by 64. */
-void sprite_widget_init(void *widget, s32 arg1, s32 pool) {
-    void *sprite;
+void sprite_widget_init(struct SpriteWidgetRecord2 *widget, s32 widget_name, s32 pool) {
+    struct SpriteWidgetRecord4 *sprite;
 
     widget_init();
     if (pool != 0) {
-        sprite = operator_new_placement_003AB778(0x10, widget_pool_alloc((*(s32 *)((u8 *)(widget) + 0x20))));
-        (*(void **)((u8 *)(widget) + 0x28)) = sprite;
-        (*(s32 *)((u8 *)(sprite) + 4)) = 0;
-        (*(s32 *)((u8 *)(sprite) + 8)) = 0;
-        (*(s32 *)((u8 *)(sprite) + 0xC)) = 0;
-        (*(s32 *)((u8 *)(sprite) + 0)) = 0;
+        sprite = operator_new_placement_003AB778(0x10, widget_pool_alloc((widget->pool)));
+        ((void *)widget->sprite) = sprite;
+        (sprite->unk_04) = 0;
+        (sprite->unk_08) = 0;
+        (sprite->unk_0C) = 0;
+        (sprite->unk_00) = 0;
     }
-    (*(s32 *)((u8 *)((*(void **)((u8 *)(widget) + 0x28))) + 0)) = 0;
-    (*(s32 *)((u8 *)((*(void **)((u8 *)(widget) + 0x28))) + 4)) = 0;
-    (*(f32 *)((u8 *)((*(void **)((u8 *)(widget) + 0))) + 0)) = 100.0f;
-    (*(f32 *)((u8 *)((*(void **)((u8 *)(widget) + 0))) + 4)) = 100.0f;
-    (*(f32 *)((u8 *)((*(void **)((u8 *)(widget) + 4))) + 0)) = 64.0f;
-    (*(f32 *)((u8 *)((*(void **)((u8 *)(widget) + 4))) + 4)) = 64.0f;
-    (*(s8 *)((u8 *)(widget) + 0x2C)) = 0;
+    (((struct SpriteWidgetRecord4 *)widget->sprite)->unk_00) = 0;
+    (((struct SpriteWidgetRecord4 *)widget->sprite)->unk_04) = 0;
+    (((struct SpriteWidgetRecord5 *)*(void **)widget->unk_00)->unk_00) = 100.0f;
+    (((struct SpriteWidgetRecord5 *)*(void **)widget->unk_00)->unk_04) = 100.0f;
+    (((struct SpriteWidgetRecord6 *)*(void **)&widget->unk_00[4])->unk_00) = 64.0f;
+    (((struct SpriteWidgetRecord6 *)*(void **)&widget->unk_00[4])->unk_04) = 64.0f;
+    (widget->unk_2C) = 0;
 }
 /* localdecomp:end func_003AB778 */
 
 /* localdecomp:start func_003AB820 */
-/* Returns the sprite widget's sprite id block (+0x28). */
-s32 sprite_widget_get_sprite_front(void *widget) {
-    return *(s32 *)((u8 *)widget + 0x28);
+/* Returns the sprite widget's sprite id block. */
+s32 sprite_widget_get_sprite_front(struct SpriteWidgetRecord2 *widget) {
+    return widget->sprite;
 }
 /* localdecomp:end func_003AB820 */
 
 LINKER_REMNANT("asm/remnants", func_003AB828);
 
-extern void pool_free();
-extern s32 sprite_widget_vtable_003AB168;
 /* localdecomp:start func_003AB830 */
 /* Adapted from the NTSC decomp draft (GPL-3.0; THIRD_PARTY_NOTICES.md). */
-extern void widget_destroy();
-extern void pool_free();
 extern s32 sprite_widget_vtable_003AB830[];
 
 /* Destructor of the sprite widget: returns the sprite id block to the pool unless borrowed, then
    runs the base widget destructor. */
-void sprite_widget_destroy(void *widget, s32 flags) {
+void sprite_widget_destroy(struct BarWidgetDestroyRecord2 *widget, s32 flags) {
     s32 pool;
 
-    (*(s32 **)((u8 *)(widget) + 0x24)) = sprite_widget_vtable_003AB830;
-    pool = (*(s32 *)((u8 *)(widget) + 0x20));
-    if ((pool != 0) && ((*(u8 *)((u8 *)(widget) + 0x2C)) == 0)) {
-        pool_free(pool, (*(s32 *)((u8 *)(widget) + 0x28)));
+    (widget->unk_24) = sprite_widget_vtable_003AB830;
+    pool = (widget->pool);
+    if ((pool != 0) && ((widget->unk_2C) == 0)) {
+        pool_free(pool, (widget->block_28));
     }
     widget_destroy(widget, flags);
 }
 /* localdecomp:end func_003AB830 */
 
 /* localdecomp:start func_003AB890 */
-typedef struct { f32 *position; f32 *size; u8 p8[4]; u32 *color; f32 *visibility; u8 p14[0x14]; f32 *sprite; } GuiSpriteWidget;
 extern u8 sprite_widget_tint_on;
 extern u32 sprite_widget_tint_rgb;
 __asm__(".extern D_001D81AC_003AB890, 4");
@@ -706,19 +668,18 @@ void sprite_widget_draw(GuiSpriteWidget *widget) {
 /* localdecomp:start func_003AB988 */
 /* Sets the two values of the sprite widget's id block: the sprite number and a second lookup
    key. */
-void sprite_widget_set_sprite(u8 *widget, s32 sprite_id, s32 variant) {
-    (*(f32 **)(widget + 0x28))[0] = sprite_id;
-    (*(f32 **)(widget + 0x28))[1] = variant;
+void sprite_widget_set_sprite(struct SpriteWidgetRecord2 *widget, s32 sprite_id, s32 variant) {
+    ((f32 *)widget->sprite)[0] = sprite_id;
+    ((f32 *)widget->sprite)[1] = variant;
 }
 /* localdecomp:end func_003AB988 */
 
 /* localdecomp:start func_003AB9B8 */
-extern u8 *widget_construct(u8 *);
 extern s32 text_widget_vtable[];
 /* Constructor of the text widget: builds the base widget and stores the text widget vtable. */
-u8 *text_widget_construct(u8 *widget) {
+struct Widget2 *text_widget_construct(struct Widget2 *widget) {
     widget_construct(widget);
-    *(u8 **)(widget + 0x24) = (u8 *)text_widget_vtable;
+    widget->unk_24 = text_widget_vtable;
     return widget;
 }
 /* localdecomp:end func_003AB9B8 */

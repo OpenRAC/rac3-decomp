@@ -6,14 +6,22 @@
 #define game_mode_current D_L09_001D6694
 #define zero_vector D_L09_001D66B0
 #define level_custom_gravity D_L09_001D673C
+#define gravity_cylinder_mode D_L09_001D6740
 #define cutscene_screen_quad_buffer D_L09_001D6AB0
 #define hero_ledge_move_curve D_L09_001DA580
 #define hero_jet_puff_params_a D_L09_001DBC90
 #define hero_jet_puff_params_b D_L09_001DBCA0
+#define hero_jump_height_level0 D_L09_001DBCB0
+#define hero_jump_max_height_level0 D_L09_001DBCB4
+#define hero_jump_gravity_level0 D_L09_001DBCB8
+#define hero_state86_jump_height D_L09_001DBCE8
+#define hero_state86_jump_gravity D_L09_001DBCEC
 #define hero_state_52_anim_rate_scale D_L09_001DBD10
 #define hero_walk_tunables D_L09_001DBDC4
 #define hero_run_speed_thresholds D_L09_001DBDCC
+#define hero_walk_start_keyframes D_L09_001DBDF0
 #define hero_run_start_keyframe D_L09_001DBDF4
+#define hero_jump_sequence_by_frame D_L09_001DBDF8
 #define radar_dial_color D_L09_001DC71C
 #define aim_max_distance D_L09_001DDD24
 #define frame_counter D_L09_001DFBC0
@@ -21,6 +29,8 @@
 #define moby_array D_L09_001E009C
 #define moby_group_last_index D_L09_001E00D8
 #define cuboids D_L09_001E0180
+#define water_tiles D_L09_001E1110
+#define water_tile_count D_L09_001E1118
 #define camera_position D_L09_001E2B00
 #define radar_reference_axis D_L09_001E2F10
 #define coll_result D_L09_001E98C0
@@ -38,5 +48,7 @@
 #define challenge_damage_scale_by_level D_L09_002F1D50
 #define hero_fidget_table D_L09_002F4B70
 #define hero_joint_springs D_L09_002F4D80
+#define hero_attack_rows D_L09_002F6B10
+#define hero_anim_blend_curves D_L09_002F6CA0
 
 #endif

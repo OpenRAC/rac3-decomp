@@ -2,24 +2,21 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/sound.h"
+#include "structs/hero_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_0063A030 */
 extern void moby_play_sound_mp(s32, s32, s32);
 
 /* Plays a sound on the multiplayer hero's moby with the given flags. */
-void hero_play_sound_mp(u8 *ratchet, s32 sound, s32 flags) {
-    moby_play_sound_mp(sound, flags, *(s32 *)(ratchet + 9508));
+void hero_play_sound_mp(struct MpHero *ratchet, s32 sound, s32 flags) {
+    moby_play_sound_mp(sound, flags, (s32)ratchet->body_moby);
 }
 /* localdecomp:end func_L39_0063A030 */
 
 /* localdecomp:start func_L39_0063A058 */
-extern void moby_play_sound_mp(s32, s32, s32);
-typedef struct {
-    u8 pad0[0xD0];
-    u8 bD0;
-    u8 padD1[0xB];
-    s32 wDC;
-} S_637810_Ent;
 
 typedef struct {
     u8 pad0[0x80];
@@ -38,8 +35,8 @@ extern S_637810_Slot mp_sound_block[];
 void hero_loop_sound_mp(HeroLoopSounds *ratchet, s32 loop, s32 moby, s32 sound) {
     s32 handle = ratchet->handles[loop];
     if (handle != -1) {
-        S_637810_Ent *slot = (S_637810_Ent *)&mp_sound_block[handle];
-        if (slot->wDC == moby && slot->bD0 != 0) {
+        struct SoundSlot *slot = (struct SoundSlot *)&mp_sound_block[handle];
+        if (slot->owner == moby && slot->state != 0) {
             goto done;
         }
     }
@@ -52,6 +49,7 @@ done:
 /* localdecomp:start func_L39_0063A0F0 */
 extern void sound_stop_mp(s32);
 
+
 /* Stops all nine of the hero's looping sounds: each is stopped if its sound slot still belongs
    to the remembered moby (or the hero's own), and its handle cleared. */
 void hero_loop_sounds_stop_mp(HeroLoopSounds *ratchet) {
@@ -59,16 +57,16 @@ void hero_loop_sounds_stop_mp(HeroLoopSounds *ratchet) {
     for (loop = 0; loop < 9; loop++) {
         if (ratchet->keys[loop] != 0) {
             if (ratchet->handles[loop] != -1) {
-                S_637810_Ent *slot = (S_637810_Ent *)&mp_sound_block[ratchet->handles[loop]];
-                if (slot->wDC == ratchet->keys[loop] && slot->bD0 != 0) {
+                struct SoundSlot *slot = (struct SoundSlot *)&mp_sound_block[ratchet->handles[loop]];
+                if (slot->owner == ratchet->keys[loop] && slot->state != 0) {
                     sound_stop_mp(ratchet->handles[loop]);
                 }
             }
             ratchet->handles[loop] = -1;
         } else {
             if (ratchet->handles[loop] != -1) {
-                S_637810_Ent *slot = (S_637810_Ent *)&mp_sound_block[ratchet->handles[loop]];
-                if (slot->wDC == *(s32 *)((u8 *)ratchet + 0x2524) && slot->bD0 != 0) {
+                struct SoundSlot *slot = (struct SoundSlot *)&mp_sound_block[ratchet->handles[loop]];
+                if (slot->owner == *(s32 *)&((struct MpHero *)ratchet)->body_moby && slot->state != 0) {
                     sound_stop_mp(ratchet->handles[loop]);
                 }
             }
@@ -80,23 +78,23 @@ void hero_loop_sounds_stop_mp(HeroLoopSounds *ratchet) {
 
 /* localdecomp:start func_L39_0063A1E8 */
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6;
+    s16 unk_00;
+    s16 sound;
+    s16 delay;
+    s16 flags;
 } Type1;
 /* from rac4-decomp's func_0051FD70 */
-void hero_queue_sound_mp(char *ratchet, s32 sound, s32 delay, s32 flags)
+void hero_queue_sound_mp(struct MpHero *ratchet, s32 sound, s32 delay, s32 flags)
 {
-    Type1 *slot = (Type1 *)(ratchet + 0x23F0);
+    Type1 *slot = (Type1 *)&ratchet->unk_23D0[32];
     s32 i = 0;
     do {
         i++;
-        if (!slot->f0) {
-            slot->f0 = 1;
-            slot->f6 = flags;
-            slot->f4 = delay;
-            slot->f2 = sound;
+        if (!slot->unk_00) {
+            slot->unk_00 = 1;
+            slot->flags = flags;
+            slot->delay = delay;
+            slot->sound = sound;
             return;
         }
         slot++;
@@ -105,8 +103,8 @@ void hero_queue_sound_mp(char *ratchet, s32 sound, s32 delay, s32 flags)
 /* localdecomp:end func_L39_0063A1E8 */
 
 /* localdecomp:start func_L39_0063A230 */
-extern void hero_footstep_sound_mp(u8 *p, s32 a, s32 b, s32 en, s32 t);
-extern void hero_play_sound_mp(u8 *a0, s32 a1, s32 a2);
+extern void hero_footstep_sound_mp(struct MpHero *p, s32 a, s32 b, s32 en, s32 t);
+extern void hero_play_sound_mp(struct MpHero *a0, s32 a1, s32 a2);
 typedef struct {
     s16 active;
     s16 type;
@@ -142,21 +140,22 @@ void hero_queued_sounds_update_mp(HeroSoundQueueView *ratchet) {
 
 /* localdecomp:start func_L39_0063A2E8 */
 /* Plays a footstep for one foot and queues another 6 frames later, probably the landing sound. */
-void hero_landing_sound_mp(u8 *ratchet) {
-    hero_footstep_sound_mp(ratchet, ratchet[0x37B], 0, 1, 50);
-    hero_queue_sound_mp((char *)ratchet, 0x1C, 6, 0);
+void hero_landing_sound_mp(struct MpHero *ratchet) {
+    hero_footstep_sound_mp(ratchet, ratchet->ground_sound_class, 0, 1, 50);
+    hero_queue_sound_mp(ratchet, 0x1C, 6, 0);
 }
 /* localdecomp:end func_L39_0063A2E8 */
 
 /* localdecomp:start func_L39_0063A330 */
-extern void moby_play_sound_mp(s32, s32, s32);
 
-/* Plays a sound on the hero's moby chosen by that moby's class (+0xAA), probably a per-skin
-   sound; unlisted classes get sound 0x13. */
-void hero_play_skin_sound_mp(u8 *ratchet) {
+/*
+ * Plays a sound on the hero's moby chosen by that moby's class, probably a per-skin sound;
+ * unlisted classes get sound 0x13.
+ */
+void hero_play_skin_sound_mp(struct MpHero *ratchet) {
     s32 sound;
 
-    switch (*(s16 *)(*(u8 **)(ratchet + 0x2524) + 0xAA)) {
+    switch (ratchet->body_moby->oclass) {
     case 0x1E69:
         sound = 0x1B;
         break;
@@ -201,36 +200,33 @@ void hero_play_skin_sound_mp(u8 *ratchet) {
         sound = 0x13;
         break;
     }
-    moby_play_sound_mp(sound, 0, *(s32 *)(ratchet + 0x2524));
+    moby_play_sound_mp(sound, 0, (s32)ratchet->body_moby);
 }
 /* localdecomp:end func_L39_0063A330 */
 
 /* localdecomp:start func_L39_0063A4E0 */
 extern void sound_play_variant_mp(s32, s32, s32, s32, s32, s32);
-/* If enabled, starts a footstep sound (`sound_play_variant_mp`) on the hero's moby for the given
-   surface and foot, with volume in thirtieths; the worn item 14 (+0x4C8) selects a variant. */
-void hero_footstep_sound_mp(u8 *ratchet, s32 surface, s32 foot, s32 enabled, s32 volume) {
+/*
+ * If enabled, starts a footstep sound (`sound_play_variant_mp`) on the hero's moby for the given
+ * surface and foot, with volume in thirtieths; the worn item 14 selects a variant.
+ */
+void hero_footstep_sound_mp(struct MpHero *ratchet, s32 surface, s32 foot, s32 enabled, s32 volume) {
     s32 boots;
     if (enabled) {
         boots = 0;
-        if (*(s32 *)(ratchet + 0x4A0)) {
-            boots = *(s32 *)(ratchet + 0x4C8) == 14;
+        if (ratchet->item_moby_4A0) {
+            boots = ratchet->item_on_feet == 14;
         }
         volume = (volume << 10) / 30;
-        sound_play_variant_mp(surface, foot, boots, 0, *(s32 *)(ratchet + 0x2524), volume);
+        sound_play_variant_mp(surface, foot, boots, 0, (s32)ratchet->body_moby, volume);
     }
 }
 /* localdecomp:end func_L39_0063A4E0 */
 
 /* localdecomp:start func_L39_0063A540 */
-typedef union ProtectedValueBuf {
-    u8 b[8];
-    u32 w[2];
-} ProtectedValueBuf;
 
 extern u8 hero_value_decode_table[];
 extern s32 hero_anim_passed_frame_mp(void *, f32);
-extern void hero_footstep_sound_mp(u8 *p, s32 a, s32 b, s32 en, s32 t);
 
 /* Reads the protected state word whose one-byte handle is given (0 for an empty handle). */
 static __inline__ s32 get_state_0063A540(u8 *handle) {
@@ -260,22 +256,22 @@ static __inline__ s32 get_state_0063A540(u8 *handle) {
 
 /* Plays the multiplayer hero's footsteps: in state type 1, fires a footstep on each foot's frame
    of the walking animations (sequences 3, 4 and 20), plus one at frame 18 of state 2. */
-void hero_footsteps_update_mp(u8 *ratchet) {
+void hero_footsteps_update_mp(struct MpHero *ratchet) {
     s32 surface;
 
-    if ((get_state_0063A540(ratchet + 0x19E6) ^ 1) != 0) {
+    if ((get_state_0063A540(ratchet->state_type) ^ 1) != 0) {
         return;
     }
-    if ((get_state_0063A540(ratchet + 0x19E4) ^ 2) == 0 && *(s32 *)(ratchet + 0x2F0) < 12) {
+    if ((get_state_0063A540(&ratchet->state) ^ 2) == 0 && ratchet->state_timer < 12) {
         return;
     }
-    surface = ratchet[0x37B];
-    if ((get_state_0063A540(ratchet + 0x19E4) ^ 2) == 0 && *(s32 *)(ratchet + 0x2F0) == 18) {
+    surface = ratchet->ground_sound_class;
+    if ((get_state_0063A540(&ratchet->state) ^ 2) == 0 && ratchet->state_timer == 18) {
         hero_footstep_sound_mp(ratchet, surface, 0, 1, 30);
     }
-    switch (*(u8 *)(*(u8 **)(ratchet + 0x2524) + 0x43)) {
+    switch (ratchet->body_moby->cur_seq) {
     case 3:
-        if (*(s32 *)(ratchet + 0x61C) != 0) {
+        if (ratchet->anim_changing != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(ratchet, 49.5f)) {
@@ -286,7 +282,7 @@ void hero_footsteps_update_mp(u8 *ratchet) {
         }
         break;
     case 4:
-        if (*(s32 *)(ratchet + 0x61C) != 0) {
+        if (ratchet->anim_changing != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(ratchet, 12.5f)) {
@@ -297,7 +293,7 @@ void hero_footsteps_update_mp(u8 *ratchet) {
         }
         break;
     case 20:
-        if (*(s32 *)(ratchet + 0x61C) != 0) {
+        if (ratchet->anim_changing != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(ratchet, 8.0f)) {

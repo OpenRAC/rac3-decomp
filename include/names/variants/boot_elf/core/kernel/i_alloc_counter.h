@@ -2,9 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_I_ALLOC_COUNTER_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_I_ALLOC_COUNTER_H
 
-#undef timer_system_state_125878
-#define timer_system_state_125878 D_0013F288_125878
-#undef timer_counter_pool
-#define timer_counter_pool D_157AC0
+#undef timer_system_state
+#define timer_system_state D_0013F288_125878
 
 #endif

@@ -2,6 +2,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_team_skin_input.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_006CBC70 */
 typedef struct TeamSkinWidgetMethods {
@@ -11,7 +15,12 @@ typedef struct TeamSkinWidgetMethods {
     void (*setSelection)(void *, s32);
     s32 (*getSelection)(void *);
 } TeamSkinWidgetMethods;
-typedef struct TeamSkinWidget { u8 pad[4]; s32 state; u8 pad2[0x60 - 8]; TeamSkinWidgetMethods *methods; } TeamSkinWidget;
+typedef struct TeamSkinWidget {
+    /* 0x00 */ u8 pad[4];
+    /* 0x04 */ s32 state;
+    /* 0x08 */ u8 pad2[0x60 - 8];
+    /* 0x60 */ TeamSkinWidgetMethods *methods;
+} TeamSkinWidget;
 typedef struct TeamSkinScreen {
     u8 pad[0x110];
     TeamSkinWidget *items[2];
@@ -25,8 +34,6 @@ typedef struct TeamSkinScreen {
     u8 unlockSkin21;
     u8 unlockSkin18;
 } TeamSkinScreen;
-typedef struct TeamSkinClientsData { u8 pad[0xE0]; s16 clients[8]; s16 slotStates[8]; } TeamSkinClientsData;
-typedef struct TeamSkinClientIdData { u8 pad[8]; s32 clientId; u8 rest[0x700]; } TeamSkinClientIdData;
 
 extern s32 mp_menu_pad_event(void *, s32);
 extern void mp_team_skin_flush_updates(void *);
@@ -39,14 +46,15 @@ extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 extern u8 *mp_menu_manager_sda;
 extern s32 mp_team_skin_preview;
 extern s32 mp_preview_team;
-extern TeamSkinClientsData *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 extern s32 mp_team_skin_preview_006CBC70;
 extern u8 *mp_menu_manager;
-extern TeamSkinClientIdData mp_network_state;
+extern struct MpNetworkState mp_network_state;
 
-/* mp_team_skin_input: (screen, event) Read the assigned controller, skip locked skins and write
- * selections through the caller's pointers. Return 1 for a handled event or secondary
- * controller, otherwise 0. */
+/*
+ * Read the assigned controller, skip locked skins and write selections through the caller's
+ * pointers. Return 1 for a handled event or secondary controller, otherwise 0.
+ */
 s32 mp_team_skin_input(TeamSkinScreen *screen, s32 event)
 {
     s32 skin;
@@ -57,7 +65,7 @@ s32 mp_team_skin_input(TeamSkinScreen *screen, s32 event)
     s32 last;
     s32 state;
     f32 position[2];
-    u8 *manager;
+    struct MpMenuManager *manager;
     s32 arrows;
     s32 handled;
 
@@ -108,12 +116,12 @@ s32 mp_team_skin_input(TeamSkinScreen *screen, s32 event)
 
     localSlot = -1;
     for (i = 0; i < 8; i++) {
-        if (mp_match_settings_ptr->clients[i] == mp_network_state.clientId) {
+        if (mp_match_settings_ptr->clients[i] == mp_network_state.client) {
             localSlot = i;
             break;
         }
     }
-    if (mp_match_settings_ptr != 0 && localSlot >= 0 && mp_match_settings_ptr->slotStates[localSlot] == 5) {
+    if (mp_match_settings_ptr != 0 && localSlot >= 0 && mp_match_settings_ptr->slot_states[localSlot] == 5) {
         goto use_sda;
     }
     if (screen->padIndex != 0) {
@@ -135,7 +143,7 @@ s32 mp_team_skin_input(TeamSkinScreen *screen, s32 event)
 use_sda:
     manager = mp_menu_manager_sda;
 tail:
-    *(s32 *)(manager + 0x284) = 0x2C;
+    manager->goto_id = 0x2C;
     return 1;
 rest:
     if (mp_menu_input(screen, event) != 0) {

@@ -1,93 +1,72 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_weapons.h"
+#include "structs/effects_types.h"
 
-/* NTSC-U counterpart of func_L07_003E40D0 (src/levels/shared/L07_003E40D0.c): 60 Hz spin step (0.11635529f) and particle count 0x14 */
+/* NTSC-U version of `glow_shot_update`: 60 Hz spin step (0.11635529f) and particle count 0x14. */
 /* localdecomp:start func_L07_003E22E0 */
-typedef struct {
-    f32 x, y, z, w;
-    f32 f10;
-    f32 f14;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    u8 pad1C[4];
-    u8 pad20[16];
-} __attribute__((aligned(16))) Ev_003E22E0;
 
 typedef struct {
-    f32 f00;
-    f32 f04;
-    f32 f08;
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
     u8 pad0C[8];
-    s32 w14;
-    s32 w18;
-    s32 w1C;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
     u8 pad20[4];
-    f32 f24;
-    s32 w28;
-    s32 w2C;
-    s32 w30;
-    f32 f34;
-    s32 w38;
+    f32 damage;
+    s32 flags;
+    s32 unk_2C;
+    s32 unk_30;
+    f32 unk_34;
+    s32 unk_38;
     u8 pad3C[4];
     vu0_v4 hist[4];
 } GlowShotPvars;
 
-typedef struct {
-    f32 f00;
-    f32 f04;
-    f32 f08;
-    s32 w0C;
-    vu0_v4 v10;
-} GlowShotLightSlot;
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 *p18;
-    u8 pad1C[4];
-    vu0_v4 v20;
-} GlowShotCollResult;
-
-typedef struct {
-    u8 pad00[0x5C];
-    u8 *p5C;
-} GlowShotTextureLists;
 
 extern u8 zero_vector_l07_us[8];
 __asm__(".extern D_L07_001D66B0, 16");
-extern GlowShotCollResult coll_line_result_us;
-extern GlowShotLightSlot light_slots_l07_us[];
-extern GlowShotTextureLists particle_texture_lists_l07_us;
+extern struct CollLineResult coll_line_result_us;
+extern struct LightSlots light_slots_l07_us[];
+extern struct ParticleTextureLists particle_texture_lists_l07_us;
 extern void glow_shot_draw(u8 *);
 extern void light_remove(s32);
-extern void func_003BD360(void *);
+extern void moby_remove_us(void *);
 extern void moby_list_coll_on(void);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern void moby_list_coll_off(void);
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
-extern s32 func_003CF790(void *, s32, s32, void *, f32);
+extern s32 ball_damage_us(void *, s32, s32, void *, f32);
 extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
 extern void glow_shot_explode(void *, void *);
-extern f32 func_003887A0(void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_003BDA38(void *, s32, void *);
-extern s32 func_0037E1D8(s32);
-extern f32 func_0037E250(f32, f32);
+extern f32 vec_length_xy_us(void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern void moby_point_position_us(void *, s32, void *);
+extern s32 rand_below_us(s32);
+extern f32 rand_range_us(f32, f32);
 extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_L01_004026A0_003E22E0(void *, void *);
 
-void glow_shot_update(u8 *obj) {
+/* Update of the shot: falls under its gravity, damages what it hits, keeps a light on itself,
+   faces its velocity, leaves embers and a short position history, and explodes on a hit, after
+   its lifetime or on request. */
+void glow_shot_update_us(struct Moby *obj) {
     vu0_v4 v0;
     vu0_v4 v10;
-    Ev_003E22E0 ev;
+    GlowShotUpdateView ev;
     GlowShotPvars *p;
     u8 *o;
-    u8 *e;
-    GlowShotLightSlot *rec;
+    struct Moby *e;
+    struct LightSlots *rec;
     s32 hit;
     vu0_v4 *hp;
     s32 r;
@@ -95,64 +74,64 @@ void glow_shot_update(u8 *obj) {
     f32 f;
     f32 g;
 
-    p = *(GlowShotPvars **)(obj + 0x68);
-    switch (obj[0x20]) {
+    p = obj->pvar;
+    switch (obj->state) {
     case 0:
-        *(vu0_q *)&v0 = *(vu0_q *)(obj + 0x10);
-        p->f08 = p->f08 + p->f34;
-        vec_add_ab(obj + 0x10, p, obj + 0x10);
-        if (*(f32 *)(obj + 0x10) < 2.0f || *(f32 *)(obj + 0x10) > 1021.0f || *(f32 *)(obj + 0x14) < 2.0f || *(f32 *)(obj + 0x14) > 1021.0f || *(f32 *)(obj + 0x18) < 2.0f || *(f32 *)(obj + 0x18) > 1021.0f) {
-            if (p->w18 != -1) {
-                light_remove(p->w18);
+        v0 = obj->position;
+        p->unk_08 = p->unk_08 + p->unk_34;
+        vec_add_ab(&obj->position, p, &obj->position);
+        if (obj->position.x < 2.0f || obj->position.x > 1021.0f || obj->position.y < 2.0f || obj->position.y > 1021.0f || obj->position.z < 2.0f || obj->position.z > 1021.0f) {
+            if (p->unk_18 != -1) {
+                light_remove(p->unk_18);
             }
-            p->w18 = -1;
-            func_003BD360(obj);
+            p->unk_18 = -1;
+            moby_remove_us(obj);
             return;
         }
-        p->w14 = p->w14 + 1;
-        r = p->w38;
+        p->unk_14 = p->unk_14 + 1;
+        r = p->unk_38;
         moby_list_coll_on();
-        hit = func_003CE740(&v0, obj + 0x10, r, obj, 0);
+        hit = coll_line_us(&v0, &obj->position, r, obj, 0);
         if (hit != 0) {
-            e = coll_line_result_us.p18;
-            if (e != 0 && *(s16 *)(e + 0xAA) == 0x186D && e[0x20] != 2 && e[0x20] != 5) {
-                e[0x20] = 4;
+            e = coll_line_result_us.moby;
+            if (e != 0 && e->oclass == 0x186D && e->state != 2 && e->state != 5) {
+                e->state = 4;
             }
         }
         moby_list_coll_off();
         if (hit != 0) {
-            if (!(coll_line_result_us.p18 != 0 && ((s32)coll_line_result_us.p18 == p->w1C || *(s16 *)(coll_line_result_us.p18 + 0xAA) == 0x199B || *(s16 *)(coll_line_result_us.p18 + 0xAA) == 0x199C || *(s16 *)(coll_line_result_us.p18 + 0xAA) == 0x199A) && coll_line_result_us.p18 != 0)) {
-                *(vu0_q *)(obj + 0x10) = *(vu0_q *)&coll_line_result_us.v20;
-                obj[0x20] = 1;
+            if (!(coll_line_result_us.moby != 0 && (coll_line_result_us.moby == p->unk_1C || coll_line_result_us.moby->oclass == 0x199B || coll_line_result_us.moby->oclass == 0x199C || ((struct Moby *)coll_line_result_us.moby)->oclass == 0x199A) && (u8 *)coll_line_result_us.moby != 0)) {
+                *(vu0_q *)&obj->position = *(vu0_q *)&coll_line_result_us.position;
+                obj->state = 1;
                 *(vu0_q *)&v10 = *(vu0_q *)p;
-                func_003886E8(&v10, &v10, 2.0f);
+                vec_scale_us(&v10, &v10, 2.0f);
                 v10.w = 5627.925f;
-                damage_info_fill(&ev, obj, p->w28, p->f24, &v10);
-                ev.b18 = 0;
-                ev.b19 = 1;
-                ev.h1A = *(u16 *)(obj + 0xAA);
-                if (coll_line_result_us.p18 != 0) {
-                    if ((s32)coll_line_result_us.p18 != p->w1C) {
-                        func_003CF790(&coll_line_result_us.v20, 0, p->w1C, &ev, *(f32 *)(obj + 0x2C) / *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * 1.25f);
+                damage_info_fill(&ev, obj, p->flags, p->damage, &v10);
+                ev.unk_18 = 0;
+                ev.unk_19 = 1;
+                ev.oclass = (u16)obj->oclass;
+                if ((u8 *)coll_line_result_us.moby != 0) {
+                    if ((s32)(u8 *)coll_line_result_us.moby != p->unk_1C) {
+                        ball_damage_us(&coll_line_result_us.position, 0, p->unk_1C, &ev, obj->scale / obj->pclass->scale * 1.25f);
                     }
                 } else {
-                    func_003CF790(&coll_line_result_us.v20, 0, p->w1C, &ev, *(f32 *)(obj + 0x2C) / *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * 1.25f);
+                    ball_damage_us(&coll_line_result_us.position, 0, p->unk_1C, &ev, obj->scale / obj->pclass->scale * 1.25f);
                 }
             }
         }
-        if (p->w18 == -1) {
-            p->w18 = light_add_floats(obj + 0x10, 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
+        if (p->unk_18 == -1) {
+            p->unk_18 = light_add_floats(&obj->position, 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
         } else {
-            rec = &light_slots_l07_us[p->w18];
-            rec->v10 = *(vu0_v4 *)(obj + 0x10);
-            rec->v10.z = rec->v10.z + 1.0f;
-            rec->v10.w = 5.0f;
-            rec->f00 = 0.45f;
-            rec->f04 = 0.2f;
-            rec->f08 = 1.0f;
-            rec->w0C = 0;
+            rec = &light_slots_l07_us[p->unk_18];
+            *(vu0_v4 *)&rec->pos = obj->position;
+            rec->z = rec->z + 1.0f;
+            rec->w = 5.0f;
+            rec->red = 0.45f;
+            rec->green = 0.2f;
+            rec->blue = 1.0f;
+            rec->x = 0;
         }
-        if (p->w14 > p->w2C) {
+        if (p->unk_14 > p->unk_2C) {
             glow_shot_explode(obj, p);
         }
         break;
@@ -160,16 +139,16 @@ void glow_shot_update(u8 *obj) {
         glow_shot_explode(obj, p);
         break;
     }
-    *(f32 *)(obj + 0xF4) = -func_00388A28(func_003887A0(p), p->f08);
-    *(f32 *)(obj + 0xF8) = func_00388A28(p->f00, p->f04);
-    *(f32 *)(obj + 0xF0) = func_00389380(*(f32 *)(obj + 0xF0), 0.11635529f);
-    func_003BDA38(obj, 0, &v10);
-    r = func_0037E1D8(0x28);
-    f = *(f32 *)(obj + 0x2C) / *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * 0.6f * 210000.0f;
-    g = func_0037E250(500.0f, 1500.0f);
+    obj->rotation.y = -fast_atan2_us(vec_length_xy_us(p), p->unk_08);
+    obj->rotation.z = fast_atan2_us(p->unk_00, p->unk_04);
+    obj->rotation.x = angle_add_us(obj->rotation.x, 0.11635529f);
+    moby_point_position_us(obj, 0, &v10);
+    r = rand_below_us(0x28);
+    f = obj->scale / obj->pclass->scale * 0.6f * 210000.0f;
+    g = rand_range_us(500.0f, 1500.0f);
     o = particle_spawn_ember_us(&v10, zero_vector_l07_us, 0x14, 0x60, 0x101010, r, f, g, 1.0f, 0.0f, 0.0f);
     if (o != 0) {
-        o[2] = *particle_texture_lists_l07_us.p5C;
+        o[2] = *particle_texture_lists_l07_us.unk_5C;
         o[3] = 0x44;
     }
     *(vu0_q *)&ev = *(vu0_q *)&v10;
@@ -180,8 +159,8 @@ void glow_shot_update(u8 *obj) {
         hp--;
     }
     p->hist[0] = *(vu0_v4 *)&ev;
-    p->w30 = p->w30 + 1;
-    if (p->w30 >= 4) {
+    p->unk_30 = p->unk_30 + 1;
+    if (p->unk_30 >= 4) {
         func_L01_004026A0_003E22E0(glow_shot_draw, obj);
     }
 }

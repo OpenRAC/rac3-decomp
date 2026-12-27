@@ -1,17 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L07_0049BB68 (src/levels/07_annihilation_nation/L07_0049BB68.c) */
 /* localdecomp:start func_L07_00498388 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 extern UnlockListEntry annihilation_unlock_list_us[];
 __asm__(".extern D_L07_002EE288, 16");
 extern unsigned popup_seen_bits_us[];
@@ -27,7 +19,7 @@ void annihilation_unlock_list_refresh_us(void) {
     int j;
     int n;
     i = 0;
-    while (annihilation_unlock_list_us[i].a0) {
+    while (annihilation_unlock_list_us[i].unk_00) {
         switch (annihilation_unlock_list_us[i].kind) {
         case 0:
             annihilation_unlock_list_us[i].flag = (popup_seen_bits_us[annihilation_unlock_list_us[i].c >> 2] & (1 << (annihilation_unlock_list_us[i].c & 0x1F))) || challenge_mode_active();

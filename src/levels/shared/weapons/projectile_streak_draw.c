@@ -4,6 +4,11 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/camera.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_00534030 */
 #include "vu0.h"
@@ -16,20 +21,16 @@ typedef struct {
     vu0_v4 p[4];
     s32 c[4];
     ProjectileStreakUv uv[4];
-    unsigned long u70;
-    unsigned long u78;
-    unsigned long u80;
+    unsigned long unk_70;
+    unsigned long unk_78;
+    unsigned long unk_80;
     unsigned long gif;
 } ProjectileStreakQuad;
-typedef struct {
-    vu0_v4 pos;
-    u8 pad[0x450];
-} ProjectileStreakCamera;
 __asm__(".extern D_L39_0024AD50, 4");
 extern f32 projectile_streak_forward_offset;
 /* no size hint: retail reaches it through lui (Ps2EeAs expands the unsized small-data load) */
 extern s32 split_screen_view_index;
-extern ProjectileStreakCamera mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern f32 rand_range_mp(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
@@ -39,11 +40,11 @@ extern void fx_quad_draw(void *, void *, s32);
 /* Draws one short-lived flare streak on the projectile moby: a textured quad along its velocity
    (random length 4 to 4.5), turned to face the current view's camera (random half-width 0.45 to
    0.7). */
-void projectile_streak_draw(u8 *moby) {
+void projectile_streak_draw(struct Moby *moby) {
     vu0_v4 axes[4];
     ProjectileStreakQuad quad;
     vu0_v4 offset;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct ProjectileVars *pvars = moby->pvar;
     f32 half_width;
     f32 length;
     s32 i;
@@ -51,7 +52,7 @@ void projectile_streak_draw(u8 *moby) {
     half_width = rand_range_mp(0.45f, 0.7f);
     length = rand_range_mp(4.0f, 4.5f);
     vec_set_length(&axes[0], pvars, 1.0f);
-    vec_sub_ba(&axes[1], &mp_game_cameras[split_screen_view_index].pos, moby + 0x10);
+    vec_sub_ba(&axes[1], &mp_game_cameras[split_screen_view_index].position, &moby->position);
     vec3_cross(&axes[2], &axes[1], &axes[0]);
     vec_set_length(&axes[2], &axes[2], half_width);
     vec_set_length(&axes[0], &axes[0], length);
@@ -76,20 +77,13 @@ void projectile_streak_draw(u8 *moby) {
         quad.c[i] = 0x7FFFFFFF;
     }
     vec_set_length(&offset, pvars, projectile_streak_forward_offset);
-    vec_add_ba(&axes[3], &offset, moby + 0x10);
+    vec_add_ba(&axes[3], &offset, &moby->position);
     axes[3].w = 1.0f;
     fx_quad_draw(&quad, axes, 0);
 }
 /* localdecomp:end func_L39_00534030 */
 
 /* localdecomp:start func_L39_00534220 */
-typedef struct ProjectileGlowPvars {
-    u8 pad0[0x10];
-    f32 f10;
-    u8 pad14[0xC];
-    s32 f20;
-    f32 f24;
-} ProjectileGlowPvars;
 extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
 extern f32 projectile_streak_start_distance __attribute__((section(".sdata")));
@@ -104,39 +98,39 @@ extern f32 vec_length(ProjectileGlowPvars *);
    billboards on the moby, more of them when there is a single local player and the sphere is in
    view. When +0x20 of the pvars is set, adds up the speed each draw and, past `projectile_streak_start_distance`,
    also draws the flare streak. Does nothing for a removed moby. */
-void projectile_glow_draw(u8 *moby) {
-    ProjectileGlowPvars *pvars;
+void projectile_glow_draw(struct Moby *moby) {
+    struct ProjectileVars *pvars;
     u8 *pos;
     f32 sphere[4];
 
-    if (moby == 0 || moby[0x20] == 0xFE || moby[0x20] == 0xFD) {
+    if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD) {
         return;
     }
-    pos = moby + 0x10;
-    pvars = *(ProjectileGlowPvars **)(moby + 0x68);
-    pvars->f10 = angle_add(pvars->f10, 0.017453292f);
+    pos = &moby->position;
+    pvars = moby->pvar;
+    pvars->angle = angle_add(pvars->angle, 0.017453292f);
     *(vu0_q *)sphere = *(vu0_q *)pos;
     sphere[3] = 0.5f;
     if (*mp_local_player_count == 1 && sphere_in_view_mp(12.0f, sphere, 0) != -1) {
-        fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-pvars->f10 * 1.5f, 0.0f));
-        fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, pvars->f10 * 0.5f);
-        fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(pvars->f10 * 2.5f, 0.0f));
-        fx_billboard(pos, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, pvars->f10 * 0.5f);
-        fx_billboard(pos, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, pvars->f10 * -0.5f);
+        fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-pvars->angle * 1.5f, 0.0f));
+        fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, pvars->angle * 0.5f);
+        fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(pvars->angle * 2.5f, 0.0f));
+        fx_billboard(pos, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, pvars->angle * 0.5f);
+        fx_billboard(pos, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, pvars->angle * -0.5f);
         fx_billboard(pos, 0x2F, 0x507F7F7F, 1, 0.2f, 0.08f, rand_angle_mp());
-        if (pvars->f20 != 0) {
-            pvars->f24 += vec_length(pvars);
-            if (projectile_streak_start_distance < pvars->f24) {
+        if (pvars->unk_20 != 0) {
+            pvars->unk_24 += vec_length(pvars);
+            if (projectile_streak_start_distance < pvars->unk_24) {
                 projectile_streak_draw(moby);
             }
         }
         return;
     }
-    fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-pvars->f10 * 1.5f, 0.0f));
-    fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, pvars->f10 * 0.5f);
-    if (pvars->f20 != 0) {
-        pvars->f24 += vec_length(pvars);
-        if (projectile_streak_start_distance < pvars->f24) {
+    fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-pvars->angle * 1.5f, 0.0f));
+    fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, pvars->angle * 0.5f);
+    if (pvars->unk_20 != 0) {
+        pvars->unk_24 += vec_length(pvars);
+        if (projectile_streak_start_distance < pvars->unk_24) {
             projectile_streak_draw(moby);
         }
     }
@@ -145,13 +139,10 @@ void projectile_glow_draw(u8 *moby) {
 
 /* localdecomp:start func_L39_00534530 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00534530;
-extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
 extern void vec_jitter(void *, f32);
 extern s32 mp_rand(void);
 extern f32 rand_range_signed_mp(f32, f32);
-extern f32 rand_range_mp(f32, f32);
 extern s32 rand_int_mp(s32, s32);
 extern s32 rand_below_mp(s32);
 extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
@@ -159,33 +150,40 @@ extern u8 *particle_spawn_with_velocity_mp(void *, void *, u32, s32, s32, s32, s
 extern u8 particle_texture_table[];
 extern u8 *sparkle_textures[];
 
-/* Lays the spark trail of a projectile: spawns 10 sprite particles from the previous position
-   (prev_pos) toward the current one (cur_pos), drifting along the firing player's vector at
-   +0x250, then one shrinking particle thrown back against the velocity. Does nothing for a
-   removed moby. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x184];
+    /* 0x184 */ u8 *unk_184;
+} ProjectileStreakDrawData;
+
+
+/*
+ * Lays the spark trail of a projectile: spawns 10 sprite particles from the previous position
+ * (prev_pos) toward the current one (cur_pos), drifting along the firing player's vector, then one
+ * shrinking particle thrown back against the velocity. Does nothing for a removed moby.
+ */
 void projectile_spark_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
-    u8 *moby = moby_ptr;
-    V4_00534530 cur = *(V4_00534530 *)cur_pos;
-    V4_00534530 prev = *(V4_00534530 *)prev_pos;
-    V4_00534530 vel;
-    V4_00534530 pos;
-    V4_00534530 step;
-    V4_00534530 spot;
-    u8 *pvars;
+    struct Moby *moby = moby_ptr;
+    vu0_v4 cur = *(vu0_v4 *)cur_pos;
+    vu0_v4 prev = *(vu0_v4 *)prev_pos;
+    vu0_v4 vel;
+    vu0_v4 pos;
+    vu0_v4 step;
+    vu0_v4 spot;
+    struct ProjectileSparkTrailVars *pvars;
     u8 *player;
     f32 speed_length;
     f32 size;
     s32 i;
     u32 colour;
-    u8 *e;
-    u8 *g;
+    struct Deployable10a9TrailParticle *e;
+    ProjectileStreakDrawData *g;
 
-    if (moby == 0 || moby[0x20] == 0xFE || moby[0x20] == 0xFD) {
+    if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD) {
         return;
     }
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     size = 63000.004f;
-    player = *(u8 **)(pvars + 0x28);
+    player = pvars->player;
     speed_length = vec_length((ProjectileGlowPvars *)pvars);
     pos = prev;
     {
@@ -224,9 +222,9 @@ void projectile_spark_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
         }
         if (r != 0) {
             if (rand_below_mp(2)) {
-                r[2] = (*(u8 **)(g + 0x184))[4];
+                r[2] = (g->unk_184)[4];
             } else {
-                r[2] = (*(u8 **)(g + 0x184))[5];
+                r[2] = (g->unk_184)[5];
             }
             if (alpha == 0x40) {
                 r[3] = 0x48;
@@ -242,47 +240,35 @@ void projectile_spark_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
     if (rand_below_mp(2)) {
         colour = 0x7F407FFF;
     }
-    e = particle_spawn_with_velocity_mp(moby + 0x10, &spot, colour, 0xFF, rand_int_mp(8, 17), 0, -1, -1, 94500.0f, 0);
+    e = particle_spawn_with_velocity_mp(&moby->position, &spot, colour, 0xFF, rand_int_mp(8, 17), 0, -1, -1, 94500.0f, 0);
     if (e != 0) {
-        *(f32 *)(e + 0x2C) = 0.0024f;
-        e[2] = sparkle_textures[0][0];
+        e->unk_2C = 0.0024f;
+        e->unk_02 = sparkle_textures[0][0];
     }
 }
 /* localdecomp:end func_L39_00534530 */
 
 /* localdecomp:start func_L39_00534880 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00534880;
-extern void vec_set_length(void *, void *, f32);
-extern f32 rand_range_signed_mp(f32, f32);
-extern f32 rand_range_mp(f32, f32);
-extern void vec_scale(void *, void *, f32);
-extern s32 rand_int_mp(s32, s32);
-extern s32 mp_rand(void);
 extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern s32 rand_below_mp(s32);
-extern void vec_jitter(void *, f32);
-extern u8 *particle_spawn_with_velocity_mp(void *, void *, u32, s32, s32, s32, s32, s32, f32, s32);
-extern u8 particle_texture_table[];
-extern u8 *sparkle_textures[];
 
 /* The other spark trail of the same projectile, used when its pvars word +0x20 is set (probably
    the upgraded shot): ember particles spaced about 0.1 apart from the previous position
    (prev_pos) to the current one (cur_pos), then one shrinking particle. Does nothing for a
    removed moby. */
 void projectile_ember_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
-    u8 *moby = moby_ptr;
-    V4_00534880 cur = *(V4_00534880 *)cur_pos;
-    V4_00534880 prev = *(V4_00534880 *)prev_pos;
-    V4_00534880 vel;
-    V4_00534880 pos;
-    V4_00534880 step;
-    V4_00534880 v;
-    u8 *pvars;
+    struct Moby *moby = moby_ptr;
+    vu0_v4 cur = *(vu0_v4 *)cur_pos;
+    vu0_v4 prev = *(vu0_v4 *)prev_pos;
+    vu0_v4 vel;
+    vu0_v4 pos;
+    vu0_v4 step;
+    vu0_v4 v;
+    struct ProjectileEmberTrailVars *pvars;
     u8 *player;
-    u8 *g;
+    ProjectileStreakDrawData *g;
     u8 *r;
-    u8 *q;
+    struct Deployable10a9TrailParticle *q;
     f32 speed_length;
     f32 speed;
     s32 count;
@@ -293,11 +279,11 @@ void projectile_ember_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
     s32 rgb;
     u32 colour;
 
-    if (moby == 0 || moby[0x20] == 0xFE || moby[0x20] == 0xFD) {
+    if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD) {
         return;
     }
-    pvars = *(u8 **)(moby + 0x68);
-    player = *(u8 **)(pvars + 0x28);
+    pvars = moby->pvar;
+    player = pvars->player;
     speed_length = vec_length((ProjectileGlowPvars *)pvars);
     count = (s32)(speed_length / 0.1f);
     pos = prev;
@@ -320,9 +306,9 @@ void projectile_ember_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
         vec_add_ab(&pos, &pos, &step);
         if (r != 0) {
             if (rand_below_mp(2)) {
-                r[2] = (*(u8 **)(g + 0x184))[4];
+                r[2] = (g->unk_184)[4];
             } else {
-                r[2] = (*(u8 **)(g + 0x184))[5];
+                r[2] = (g->unk_184)[5];
             }
             r[3] = alpha == 0x40 ? 0x48 : 0x44;
         }
@@ -331,10 +317,10 @@ void projectile_ember_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
     vec_jitter(&v, 0.120000005f);
     v.z += 0.0600000024f;
     colour = rand_below_mp(2) ? 0x7F407FFF : 0x7F80DFFF;
-    q = particle_spawn_with_velocity_mp(moby + 0x10, &v, colour, 0xFF, rand_int_mp(8, 0x11), 0, -1, -1, 94500.0f, 0);
+    q = particle_spawn_with_velocity_mp(&moby->position, &v, colour, 0xFF, rand_int_mp(8, 0x11), 0, -1, -1, 94500.0f, 0);
     if (q != 0) {
-        *(f32 *)(q + 0x2C) = 0.0024f;
-        q[2] = *sparkle_textures[0];
+        q->unk_2C = 0.0024f;
+        q->unk_02 = *sparkle_textures[0];
     }
 }
 /* localdecomp:end func_L39_00534880 */

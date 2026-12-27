@@ -6,11 +6,8 @@ extern s32 ssl_key_retain_hook[];
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* localdecomp:start func_L39_004BC4B0 */
-extern s32 ssl_key_retain_hook[];
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-/* ssl_dispatch_key_retain: Retain key through the registered callback or report a missing
- * callback. */
+/* Retain key through the registered callback or report a missing callback. */
 void ssl_dispatch_key_retain(void *key) {
     if (ssl_key_retain_hook[0] != 0) {
         ((void (*)(void *))ssl_key_retain_hook[0])(key);
@@ -49,8 +46,9 @@ extern char x509_initials_short_label[];
 extern char x509_unique_identifier_long_label[];
 extern char x509_unique_identifier_short_label[];
 
-/* x509_attribute_label: Return the short or long label for a three-byte X.520 attribute
- * identifier, or null if unknown. */
+/*
+ * Return the short or long label for a three-byte X.520 attribute identifier, or null if unknown.
+ */
 char *x509_attribute_label(u8 *oid, s32 length, s32 short_name) {
     if (length != 3) {
         return 0;
@@ -106,8 +104,10 @@ typedef struct ErrQueueState {
 extern void *ERR_get_state(void);
 extern void CRYPTO_free(void *);
 
-/* ERR_put_error: Pack lib, func and reason into the thread error ring. Record the basename of
- * file and the line number. */
+/*
+ * Pack lib, func and reason into the thread error ring. Record the basename of file and the line
+ * number.
+ */
 s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line) {
     ErrQueueState *state;
     const char *basename;
@@ -143,14 +143,14 @@ s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line) {
 /* localdecomp:end func_L39_004BC6C8 */
 
 /* localdecomp:start func_L39_004BC880 */
-/* err_thread_hash: Return a hash of the thread ID for the error table. */
+/* Return a hash of the thread ID for the error table. */
 s64 err_thread_hash(s64 *thread) {
     return *thread * 13;
 }
 /* localdecomp:end func_L39_004BC880 */
 
 /* localdecomp:start func_L39_004BC898 */
-/* err_thread_compare: Return the difference between two error records' thread IDs. */
+/* Return the difference between two error records' thread IDs. */
 s32 err_thread_compare(s64 *left, s64 *right) {
     return *left - *right;
 }
@@ -187,8 +187,10 @@ extern s32 err_thread_compare(s64 *, s64 *);
 extern char err_thread_lock_source[];
 extern ErrorState_004BC8B0 err_fallback_state;
 
-/* ERR_get_state: Find or allocate the current thread's error ring. Return the shared fallback if
- * allocation fails. */
+/*
+ * Find or allocate the current thread's error ring. Return the shared fallback if allocation
+ * fails.
+ */
 void *ERR_get_state(void) {
     ErrorState_004BC8B0 *state = 0;
     ErrorState_004BC8B0 lookup;

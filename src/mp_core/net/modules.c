@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_network.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -13,12 +14,8 @@ typedef struct {
     IopModule modules[14];
 } IopPackage;
 
-typedef struct {
-    u8 pad0[0x120];
-    s32 state;
-} ModuleSession;
 
-extern ModuleSession mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern char net_module_1_args[];
 extern char net_module_2_args[];
 extern char net_module_6_args[];
@@ -32,8 +29,10 @@ extern void input_initialize(s32, s32, s32, long (*)(void));
 extern void input_suspend_polling(void);
 
 /* localdecomp:start mp_net_modules */
-/* mp_net_modules: Load the network and input modules from package using scratch as the IOP
- * destination. Start and suspend keyboard polling. Return 0 at state 2 or 1 on failure. */
+/*
+ * Load the network and input modules from package using scratch as the IOP destination. Start and
+ * suspend keyboard polling. Return 0 at state 2 or 1 on failure.
+ */
 s32 mp_net_modules(IopPackage *package, void *scratch)
 {
     s32 result = net_load_adaptor();

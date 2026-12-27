@@ -4,37 +4,40 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/holostar_studios_clank_records.h"
+#include "structs/globals_gameplay.h"
 
 /* declared by functions of L30_00358618.c, which this file was cut from */
 extern u8 story_flags[];
 
 /* localdecomp:start func_L30_003586A8 */
-typedef struct { f32 x, y, z, w; } V_003586A8 __attribute__((aligned(16)));
 typedef struct {
-    u8 p0[0xE0];
+    u8 unk_00[0xE0];
     s32 token_group;
     s32 tokens_collected;
     s32 tokens_total;
     u8 *health_upgrade;
-    u8 pF0[4];
+    u8 unk_F0[4];
     u8 *all_tokens_moby;
-    u8 pF8[4];
+    u8 unk_F8[4];
     s32 checkpoint_group;
 } VidcomicPickupVars;
-typedef struct { u8 number; u8 p1[3]; s32 reached; u8 p8[4]; s32 cuboid; } VidcomicCheckpointVars;
 extern s16 *moby_groups[];
 extern u8 *moby_array;
 __asm__(".extern D_L30_001DF71C, 16");
 extern s32 moby_group_total;
 extern f32 vidcomic_pickup_reach;
 __asm__(".extern D_L30_001DDAAC, 4");
-extern V_003586A8 hero_position;
+extern vu0_v4 hero_position;
 extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
 extern u8 D_001BBB18[][8];
-extern u8 story_flags[];
 extern u8 player_bolts[];
-extern u8 hero[];
+extern struct Hero hero;
 extern s32 hero_health[];
 extern f32 vec_distance(void *, void *);
 extern s32 vidcomic_token_collected(void *, void *);
@@ -49,9 +52,9 @@ extern s16 vidcomic_level_time(void *);
 /* Per-frame interactions of the hero with a vid-comic level: collects tokens within reach,
    triggers a moby once all are collected, gives the level's health upgrade on touch and saves a
    checkpoint when the hero enters its cuboid. */
-void vidcomic_level_check_pickups(u8 *controller) {
-    VidcomicPickupVars *vars = *(VidcomicPickupVars **)(controller + 0x68);
-    V_003586A8 hero_center;
+void vidcomic_level_check_pickups(struct Moby *controller) {
+    VidcomicPickupVars *vars = controller->pvar;
+    vu0_v4 hero_center;
     s16 *token_entry;
     s16 *checkpoint_entry;
 
@@ -59,9 +62,9 @@ void vidcomic_level_check_pickups(u8 *controller) {
     hero_center.z += 1.7f;
     token_entry = moby_groups[vars->token_group];
     while ((vars->token_group & 0xFF) != 0xFF && vars->token_group <= moby_group_total && token_entry != 0 && (token_entry[-1] >= 0 || token_entry == moby_groups[vars->token_group])) {
-        u8 *m = moby_array + ((*(u16 *)token_entry & 0x7FFF) << 8);
+        struct Moby *m = moby_array + ((*(u16 *)token_entry & 0x7FFF) << 8);
         if (m == 0) break;
-        if (vec_distance(m + 0x10, &hero_center) < vidcomic_pickup_reach) {
+        if (vec_distance(&m->position, &hero_center) < vidcomic_pickup_reach) {
             if (vidcomic_token_collected(controller, m) == 0) {
                 vidcomic_collect_token(controller, m);
             }
@@ -85,17 +88,17 @@ void vidcomic_level_check_pickups(u8 *controller) {
     }
     checkpoint_entry = moby_groups[vars->checkpoint_group];
     while ((vars->checkpoint_group & 0xFF) != 0xFF && vars->checkpoint_group <= moby_group_total && checkpoint_entry != 0 && (checkpoint_entry[-1] >= 0 || checkpoint_entry == moby_groups[vars->checkpoint_group])) {
-        u8 *m = moby_array + ((*(u16 *)checkpoint_entry & 0x7FFF) << 8);
-        VidcomicCheckpointVars *checkpoint_vars;
+        struct Moby *m = moby_array + ((*(u16 *)checkpoint_entry & 0x7FFF) << 8);
+        struct Vidcomic3Vars *checkpoint_vars;
         if (m == 0) break;
-        checkpoint_vars = *(VidcomicCheckpointVars **)(m + 0x68);
+        checkpoint_vars = m->pvar;
         if (checkpoint_vars->reached == 0 && point_in_cuboid(&hero_center, checkpoint_vars->cuboid, 0) != 0) {
             checkpoint_vars->reached = 1;
-            player_bolts[0x74] = hero[0x1B08];
-            player_bolts[0x76] = hero[0x1B04];
+            player_bolts[0x74] = hero.vidcomic_ammo;
+            player_bolts[0x76] = hero.vidcomic_weapon;
             player_bolts[0x75] = checkpoint_vars->number;
-            *(s16 *)(player_bolts + 0x72) = vidcomic_level_time(controller);
-            player_bolts[0x77] = hero[0x1B38];
+            *(s16 *)&((struct PlayerBolts *)player_bolts)->checkpoint_time = vidcomic_level_time(controller);
+            player_bolts[0x77] = hero.vidcomic_flags;
         }
         checkpoint_entry++;
     }
@@ -106,12 +109,11 @@ void vidcomic_level_check_pickups(u8 *controller) {
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x78];
-    long f78;
+    long tex0;
     u8 pad80[0x8];
-    long f88;
+    long unk_88;
 } VidcomicIrisQuad;
 
-extern u8 hero[];
 extern f32 camera_position[];
 extern f32 vidcomic_iris_center[] __attribute__((section(".sdata")));
 extern VidcomicIrisQuad vidcomic_iris_quad;
@@ -134,30 +136,38 @@ extern f32 lerp(f32, f32, f32);
 extern void fx_quad_draw(void *, void *, s32);
 extern void packet_set_gs_register(s32, unsigned long);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xD0];
+    /* 0xD0 */ f32 unk_D0;
+    /* 0xD4 */ u8 unk_D4[0x68];
+    /* 0x13C */ s32 iris_timer; /* Counts down while the iris opens */
+} VidcomicLevelCheckPickupsVars;
+
+
 /* Draw callback for the iris transition: draws a mask whose window shrinks from well outside the
    view to a small area around `vidcomic_iris_center` as pvars +0xD0 goes from 0 to 1. */
-void vidcomic_iris_draw(u8 *controller) {
+void vidcomic_iris_draw(struct Moby *controller) {
     VidcomicIrisQuad backdrop_quad;
     f32 bounds[4];
     f32 margin;
     f32 view_width;
     f32 amount;
     f32 x0, x1, x2, x3;
-    u8 *vars = *(u8 **)(controller + 0x68);
+    VidcomicLevelCheckPickupsVars *vars = controller->pvar;
 
-    margin = vidcomic_iris_margin_scale * (fabs_asm(*(f32 *)(hero + 0x84) - camera_position[1]) - vidcomic_iris_depth_offset);
+    margin = vidcomic_iris_margin_scale * (fabs_asm(hero.pos.y - camera_position[1]) - vidcomic_iris_depth_offset);
     vidcomic_view_bounds(&bounds[0], &bounds[1], &bounds[2], &bounds[3], 1.0f);
     view_width = bounds[1] - bounds[0];
     bounds[0] -= view_width;
     bounds[1] += view_width;
     bounds[2] = (bounds[2] + bounds[3]) * 0.5f - vidcomic_iris_aspect * (view_width * 1.5f);
     bounds[3] = (bounds[2] + bounds[3]) * 0.5f + vidcomic_iris_aspect * (view_width * 1.5f);
-    amount = *(f32 *)(vars + 0xD0);
+    amount = vars->unk_D0;
     quad_set_rect((f32 *)&vidcomic_iris_quad, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
     fx_quad_set_colors(&vidcomic_iris_quad, ((s32)(amount * amount * 128.0f) << 24) | 0x808080, -1, -1, -1);
     fx_quad_set_render_state(&vidcomic_iris_quad);
-    vidcomic_iris_quad.f88 = (0x8000L << 24) | 0x44;
-    vidcomic_iris_quad.f78 = fx_tex0(vidcomic_outro_iris_texture);
+    vidcomic_iris_quad.unk_88 = (0x8000L << 24) | 0x44;
+    vidcomic_iris_quad.tex0 = fx_tex0(vidcomic_outro_iris_texture);
     x0 = lerp(bounds[0], vidcomic_iris_center[0] - margin, amount);
     x1 = lerp(bounds[1], vidcomic_iris_center[0] + margin, amount);
     x2 = lerp(bounds[2], vidcomic_iris_center[2] - vidcomic_iris_aspect * margin, amount);
@@ -167,16 +177,16 @@ void vidcomic_iris_draw(u8 *controller) {
     quad_set_rect((f32 *)&backdrop_quad, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
     fx_quad_set_colors(&backdrop_quad, 0x80808080, -1, -1, -1);
     fx_quad_set_render_state(&backdrop_quad);
-    backdrop_quad.f88 = (0x8000L << 24) | 0x4A;
-    backdrop_quad.f78 = fx_tex0(0x16);
+    backdrop_quad.unk_88 = (0x8000L << 24) | 0x4A;
+    backdrop_quad.tex0 = fx_tex0(0x16);
     packet_set_gs_register(0x47, 0x31001);
     quad_set_rect((f32 *)&backdrop_quad, 0, bounds[0], bounds[1], bounds[3], bounds[2], vidcomic_iris_center[1] - vidcomic_iris_depth_offset);
     fx_quad_draw(&backdrop_quad, 0, 0);
     fx_quad_set_colors(&vidcomic_iris_quad, 0x80808080, -1, -1, -1);
-    vidcomic_iris_quad.f78 = fx_tex0(vidcomic_iris_mask_texture);
+    vidcomic_iris_quad.tex0 = fx_tex0(vidcomic_iris_mask_texture);
     fx_quad_draw(&vidcomic_iris_quad, 0, 0);
     fx_quad_set_colors(&backdrop_quad, 0x80000000, -1, -1, -1);
-    backdrop_quad.f88 = (0x8000L << 24) | 0x54;
+    backdrop_quad.unk_88 = (0x8000L << 24) | 0x54;
     packet_set_gs_register(0x47, 0x53001);
     fx_quad_draw(&backdrop_quad, 0, 0);
     packet_set_gs_register(0x47, 0x5360B);
@@ -184,9 +194,6 @@ void vidcomic_iris_draw(u8 *controller) {
 /* localdecomp:end func_L30_00358A18 */
 
 /* localdecomp:start func_L30_00358DA8 */
-typedef struct {
-    f32 x, y, z, w;
-} VidcomicViewBounds;
 
 __asm__(".extern D_L30_001DDAD0, 4");
 __asm__(".extern D_L30_001DDB04, 4");
@@ -195,19 +202,18 @@ __asm__(".extern D_L30_001DDACC, 4");
 extern s32 vidcomic_intro_iris_frames;
 extern f32 vidcomic_intro_iris_size_scale;
 extern f32 vidcomic_intro_iris_depth_offset;
-extern s32 vidcomic_iris_mask_texture;
 
 /* Draw callback for the start of a vid-comic level: an iris that opens from the middle of the
    screen as the countdown at pvars +0x13C runs out. */
-void vidcomic_start_iris_draw(u8 *controller) {
+void vidcomic_start_iris_draw(struct Moby *controller) {
     VidcomicIrisQuad backdrop_quad;
-    VidcomicViewBounds bounds;
+    Vec4f bounds;
     f32 progress;
     f32 center_x, center_z, size;
     VidcomicIrisQuad *mask_quad;
-    u8 *ratchet;
+    struct Hero *ratchet;
 
-    progress = 1.0f - (f32)*(s32 *)(*(u8 **)(controller + 0x68) + 0x13C) / (f32)vidcomic_intro_iris_frames;
+    progress = 1.0f - (f32)((VidcomicLevelCheckPickupsVars *)controller->pvar)->iris_timer / (f32)vidcomic_intro_iris_frames;
     vidcomic_view_bounds(&bounds.x, &bounds.y, &bounds.z, &bounds.w, 1.5f);
     size = vidcomic_intro_iris_size_scale * (bounds.y - bounds.x) * progress;
     center_x = (bounds.x + bounds.y) * 0.5f;
@@ -215,22 +221,22 @@ void vidcomic_start_iris_draw(u8 *controller) {
     quad_set_rect((f32 *)&backdrop_quad, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
     fx_quad_set_colors(&backdrop_quad, 0x80808080, -1, -1, -1);
     fx_quad_set_render_state(&backdrop_quad);
-    backdrop_quad.f88 = 0x800000004AL;
-    backdrop_quad.f78 = fx_tex0(0x16);
+    backdrop_quad.unk_88 = 0x800000004AL;
+    backdrop_quad.tex0 = fx_tex0(0x16);
     packet_set_gs_register(0x47, 0x31001);
-    ratchet = hero;
-    quad_set_rect((f32 *)&backdrop_quad, 0, bounds.x, bounds.y, bounds.w, bounds.z, *(f32 *)(ratchet + 0x84) - vidcomic_intro_iris_depth_offset);
+    ratchet = &hero;
+    quad_set_rect((f32 *)&backdrop_quad, 0, bounds.x, bounds.y, bounds.w, bounds.z, ratchet->pos.y - vidcomic_intro_iris_depth_offset);
     fx_quad_draw(&backdrop_quad, 0, 0);
     mask_quad = &vidcomic_iris_quad;
     fx_quad_set_render_state(mask_quad);
     quad_set_rect((f32 *)mask_quad, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
-    quad_set_rect((f32 *)mask_quad, 0, center_x - size * 0.5f, center_x + size * 0.5f, center_z + size * 0.5f, center_z - size * 0.5f, *(f32 *)(ratchet + 0x84) - vidcomic_intro_iris_depth_offset);
+    quad_set_rect((f32 *)mask_quad, 0, center_x - size * 0.5f, center_x + size * 0.5f, center_z + size * 0.5f, center_z - size * 0.5f, ratchet->pos.y - vidcomic_intro_iris_depth_offset);
     fx_quad_set_colors(mask_quad, 0x80808080, -1, -1, -1);
-    mask_quad->f88 = 0x8000000044L;
-    mask_quad->f78 = fx_tex0(vidcomic_iris_mask_texture);
+    mask_quad->unk_88 = 0x8000000044L;
+    mask_quad->tex0 = fx_tex0(vidcomic_iris_mask_texture);
     fx_quad_draw(mask_quad, 0, 0);
     fx_quad_set_colors(&backdrop_quad, 0x80000000, -1, -1, -1);
-    backdrop_quad.f88 = 0x8000000054L;
+    backdrop_quad.unk_88 = 0x8000000054L;
     packet_set_gs_register(0x47, 0x53001);
     fx_quad_draw(&backdrop_quad, 0, 0);
     packet_set_gs_register(0x47, 0x5360B);

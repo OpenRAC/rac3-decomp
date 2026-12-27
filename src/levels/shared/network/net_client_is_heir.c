@@ -2,13 +2,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/globals_network.h"
 
-typedef struct NetHeirState {
-    u8 pad0[8];
-    s32 f8;
-    u8 pad1[0x11C];
-    s32 f128;
-} NetHeirState;
 
 typedef struct {
     s32 kind;
@@ -31,14 +27,14 @@ typedef struct {
 
 /* localdecomp:start func_L39_0066C4D8 */
 extern s32 mp_client_present(s32);
-extern NetHeirState mp_network_state;
+extern struct MpNetworkState mp_network_state;
 
 /* Decides whether this console inherits from the given client: 0 while that client is present,
    else 1 if, going round the 8 client indices after it, this console comes before any other
    present client. */
 s32 net_client_is_heir(s32 client) {
     s32 next;
-    NetHeirState *net_state;
+    struct MpNetworkState *net_state;
 
     if (mp_client_present(client) != 0) {
         return 0;
@@ -49,7 +45,7 @@ s32 net_client_is_heir(s32 client) {
         if (next >= 8) {
             next = 0;
         }
-        if (next == net_state->f8) {
+        if (next == net_state->client) {
             return 1;
         }
         if (mp_client_present(next) != 0) {
@@ -63,31 +59,22 @@ s32 net_client_is_heir(s32 client) {
 /* localdecomp:end func_L39_0066C4D8 */
 
 /* localdecomp:start func_L39_0066C558 */
-extern void *net_msg_alloc(void);
+extern struct MsgRecord *net_msg_alloc(void);
 extern s32 net_msg_header(s32, void *, s32, s32, void *);
 
 /* Queues an ownership message (type 6) saying that this console now owns the unit with the given
    UID. */
 void unit_send_ownership(void *uid) {
-    void *msg = net_msg_alloc();
+    struct MsgRecord *msg = net_msg_alloc();
     if (msg != 0) {
-        *(s32 *)msg = net_msg_header(6, uid, mp_network_state.f128, mp_network_state.f8, msg);
+        msg->msg = net_msg_header(6, uid, mp_network_state.time, mp_network_state.client, msg);
     }
 }
 /* localdecomp:end func_L39_0066C558 */
 
 /* localdecomp:start func_L39_0066C5B0 */
-typedef struct {
-    s32 f0;
-    u8 pad4[0x2C];
-    u8 owned;
-    u8 active;
-    u8 pad32[10];
-    s32 owner;
-    s32 f40;
-} NetHeirUnit;
 
-extern NetHeirUnit net_units[];
+extern struct NetUnits net_units[];
 extern s32 net_client_is_heir(s32);
 extern void unit_send_ownership(void *);
 
@@ -100,8 +87,8 @@ void unit_adopt_orphans(void) {
         u8 active = net_units[i].active;
         if (active == 1 && net_client_is_heir(net_units[i].owner) != 0) {
             net_units[i].owned = active;
-            net_units[i].owner = mp_network_state.f8;
-            unit_send_ownership((void *)net_units[i].f0);
+            net_units[i].owner = mp_network_state.client;
+            unit_send_ownership((void *)net_units[i].uid);
         }
     }
 }
@@ -110,6 +97,12 @@ void unit_adopt_orphans(void) {
 /* localdecomp:start func_L39_0066C650 */
 extern NetOwnedUnit *guber_find_unit(s32);
 extern s32 net_client_index[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ s32 unk_40;
+} NetClientIsHeirObj;
+
 
 /* Applies an ownership message to its unit: a newer time wins, and at equal time the lower
    client index does. Sets the unit's owned byte when the new owner is this console. */
@@ -163,8 +156,8 @@ void func_L39_0066C6F8(void) {
 /* localdecomp:end func_L39_0066C6F8 */
 
 /* localdecomp:start func_L39_0066C700 */
-/* Returns the word at +0x40 of the object. */
-s32 func_L39_0066C700(void *obj) {
-    return (*(s32 *)((u8 *)obj + 0x40));
+/* Returns the word of the object. */
+s32 func_L39_0066C700(NetClientIsHeirObj *obj) {
+    return (obj->unk_40);
 }
 /* localdecomp:end func_L39_0066C700 */

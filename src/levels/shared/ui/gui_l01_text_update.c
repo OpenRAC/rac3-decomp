@@ -2,17 +2,8 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_0051FF60 */
-typedef struct GuiSpriteVtable { u8 pad[0x10]; s32 (*fn)(void *, s32); } GuiSpriteVtable;
-typedef struct GuiSpriteImageElement GuiSpriteImageElement;
-typedef struct { u8 pad[0x10]; s32 (*fn)(GuiSpriteImageElement *, s32); } GuiSpriteImageKindVtable;
-struct GuiSpriteImageElement { u8 pad[8]; GuiSpriteImageKindVtable *vt; u8 p2[0x4A-0xC]; s16 h4A; };
-typedef struct { s32 pad[4]; s32 (*fn)(void *, s32); } GuiModelKindVtable;
-typedef struct { s32 pad[4]; s32 (*fn)(void *, void *); } GuiContainerKindVtable;
-typedef struct GuiElementVtable { u8 pad[0x14]; s32 (*fn)(void *, s32); } GuiElementVtable;
-typedef struct { u8 pad[0x18]; void (*fn)(void *, s32); } GuiElementCenterVtable;
 
-/* Calls the callback at +0x34 of the object, if it has one, with the second argument. Always
-   returns 0. */
+/* Calls the callback of the object, if it has one, with the second argument. Always returns 0. */
 s32 gui_l01_text_update(void *object, s32 arg) {
     void (*callback)(s32) = *(void (**)(s32))((u8 *)object + 0x34);
     if (callback != 0) {

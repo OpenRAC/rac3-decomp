@@ -1,45 +1,10 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/ssl3_types.h"
 
 /* localdecomp:start func_L39_004C6BA0 */
-/* OpenSSL ssl3_client_hello (s3_clnt.c) */
-typedef struct {
-    s32 ssl_version;
-    u8 pad4[0x40];
-    u32 session_id_length;
-    u8 session_id[0x20];
-    u8 pad68[0x24];
-    s32 not_resumable;
-} ClientHelloSession;
 
-typedef struct {
-    u8 pad0[0x64];
-    u8 client_random[0x20];
-} ClientHelloS3;
-
-typedef struct {
-    s32 length;
-    u8 *data;
-} ClientHelloBuffer;
-
-typedef struct {
-    s32 version;
-    u8 pad4[0x24];
-    s32 new_session;
-    u8 pad2C[0x4];
-    s32 state;
-    u8 pad34[0x8];
-    ClientHelloBuffer *init_buf;
-    s32 init_num;
-    s32 init_off;
-    u8 pad48[0xC];
-    ClientHelloS3 *s3;
-    u8 pad58[0x58];
-    ClientHelloSession *session;
-    u8 padB4[0x58];
-    s32 client_version;
-} ClientHelloSsl;
 
 extern void *mp_memcpy(void *, const void *, unsigned int);
 extern s32 ssl_get_new_session(ClientHelloSsl *, s32);
@@ -53,8 +18,10 @@ extern s32 ssl_encode_cipher_list(ClientHelloSsl *, void *, u8 *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 ssl3_do_write(ClientHelloSsl *, s32);
 
-/* ssl3_client_hello: Compose the client hello for ssl with its random, session ID and ciphers.
- * Return the handshake write result or -1. */
+/*
+ * Compose the client hello for ssl with its random, session ID and ciphers. Return the handshake
+ * write result or -1.
+ */
 s32 ssl3_client_hello(ClientHelloSsl *ssl) {
     u8 *buf;
     u8 *cursor;
@@ -134,7 +101,9 @@ err:
 /* localdecomp:end func_L39_004C6BA0 */
 
 /* localdecomp:start func_L39_004C6E08 */
-typedef struct { u8 b[32]; } ServerRandomBytes;
+typedef struct {
+    /* 0x00 */ u8 b[32];
+} ServerRandomBytes;
 typedef struct {
     char _p0[0x38];
     s32 (*decode_cipher)(void *);
@@ -152,7 +121,10 @@ typedef struct {
     char _p64[0x15C - 0x64];
     s32 new_cipher;
 } ServerHelloState;
-typedef struct { s32 length; u8 *data; } ServerHelloBuffer;
+typedef struct {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ u8 *data;
+} ServerHelloBuffer;
 typedef struct {
     s32 version;
     char _p4[4];
@@ -170,8 +142,10 @@ typedef struct {
 } ServerHelloSsl;
 extern s32 ssl_get_sorted_ciphers(ServerHelloSsl *);
 extern s32 sk_find(s32, s32);
-/* ssl3_get_server_hello: Read the server hello on ssl and check the version, session and cipher.
- * Return 1 on success or the read or alert status. */
+/*
+ * Read the server hello on ssl and check the version, session and cipher. Return 1 on success or
+ * the read or alert status.
+ */
 s32 ssl3_get_server_hello(ServerHelloSsl *ssl) {
     s32 complete;
     long received;
@@ -240,7 +214,7 @@ s32 ssl3_get_server_hello(ServerHelloSsl *ssl) {
         ERR_put_error(20, 0x92, 0x101, 0, 0);
         goto fail;
     }
-    if (cursor != start + (s32)received) {
+    if (cursor != start + received) {
         ERR_put_error(20, 0x92, 0x73, 0, 0);
         return -1;
     }
@@ -252,10 +226,21 @@ fail:
 /* localdecomp:end func_L39_004C6E08 */
 
 /* localdecomp:start func_L39_004C70F8 */
-typedef struct { void *x509; void *key; } ServerCertKeySlot;
-typedef struct { s32 length; u8 *data; } ServerCertBuffer;
-typedef struct { void *x509; } ServerCertChainHead;
-typedef struct { char _p0[4]; void *data; } ServerCertStack;
+typedef struct {
+    /* 0x00 */ void *cert;
+    /* 0x04 */ void *key;
+} ServerCertKeySlot;
+typedef struct {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ u8 *data;
+} ServerCertBuffer;
+typedef struct {
+    /* 0x00 */ void *cert;
+} ServerCertChainHead;
+typedef struct {
+    /* 0x00 */ char _p0[4];
+    /* 0x04 */ void *data;
+} ServerCertStack;
 typedef struct {
     s32 cert_type;
     void *active_key;
@@ -291,7 +276,6 @@ typedef struct {
     s64 cert_limit;
 } ServerCertSsl;
 extern long ssl3_get_message(void *, s32, s32, s32, long, s32 *);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void ssl3_send_alert(void *, s32, s32);
 extern void *sk_new(s32);
 extern void *ssl_dispatch_cert_decode(s32, u8 **, u64);
@@ -306,8 +290,10 @@ extern s32 ssl_cert_type(void *, void *);
 extern void ssl_dispatch_cert_retain(void *);
 extern void ssl_dispatch_cert_free(void *);
 extern void sk_pop_free(void *, void (*)(void *));
-/* ssl3_get_server_certificate: Read and verify the server chain on ssl or defer an unexpected
- * key exchange to the next step. Return 1 or the read or verification status. */
+/*
+ * Read and verify the server chain on ssl or defer an unexpected key exchange to the next step.
+ * Return 1 or the read or verification status.
+ */
 s32 ssl3_get_server_certificate(ServerCertSsl *ssl) {
     s32 complete;
     s64 received;
@@ -350,7 +336,7 @@ s32 ssl3_get_server_certificate(ServerCertSsl *ssl) {
         ERR_put_error(20, 0x90, 0x21, 0, 0);
         goto cleanup;
     }
-    total = ((u64)cursor[0] << 16) | ((u64)cursor[1] << 8) | cursor[2];
+    total = (cursor[0] << 16) | ((u64)cursor[1] << 8) | cursor[2];
     cursor += 3;
     if (total + 3 != received) {
         alert = 0x32;
@@ -358,7 +344,7 @@ s32 ssl3_get_server_certificate(ServerCertSsl *ssl) {
         goto fail;
     }
     for (i = 0; i < total; i += 3 + chunk) {
-        chunk = ((u64)cursor[0] << 16) | ((u64)cursor[1] << 8) | cursor[2];
+        chunk = (cursor[0] << 16) | ((u64)cursor[1] << 8) | cursor[2];
         cursor += 3;
         if (total < chunk + i + 3) {
             alert = 0x32;
@@ -372,7 +358,7 @@ s32 ssl3_get_server_certificate(ServerCertSsl *ssl) {
             ERR_put_error(20, 0x90, 0x80D, 0, 0);
             goto fail;
         }
-        if (next != cursor + (s32)chunk) {
+        if (next != cursor + chunk) {
             alert = 0x32;
             ERR_put_error(20, 0x90, 0x87, 0, 0);
             goto fail;
@@ -399,7 +385,7 @@ s32 ssl3_get_server_certificate(ServerCertSsl *ssl) {
     }
     ((ServerCertSession *)ssl->session)->peer_cert = peer;
     ((ServerCertPeer *)peer)->chain = chain;
-    cert = ((ServerCertChainHead *)chain->data)->x509;
+    cert = ((ServerCertChainHead *)chain->data)->cert;
     chain = 0;
     key = ssl_dispatch_public_key(cert);
     if (key == 0 || ssl_missing_key_parameters(key) != 0) {
@@ -420,10 +406,10 @@ s32 ssl3_get_server_certificate(ServerCertSsl *ssl) {
     tab = peer->key_slots;
     off = alert * 8;
     slot = (ServerCertKeySlot *)((char *)tab + off);
-    if (slot->x509 != 0) {
-        ssl_dispatch_cert_free(slot->x509);
+    if (slot->cert != 0) {
+        ssl_dispatch_cert_free(slot->cert);
     }
-    slot->x509 = cert;
+    slot->cert = cert;
     peer->active_key = (char *)peer + (off + 0x40);
     if (ssl->session != 0 && ((ServerCertSession *)ssl->session)->peer != 0) {
         ssl_dispatch_cert_free(((ServerCertSession *)ssl->session)->peer);
@@ -515,13 +501,10 @@ typedef struct KeyExchangePkey {
     void *rsa;
 } KeyExchangePkey;
 
-extern long ssl3_get_message(void *, s32, s32, s32, long, s32 *);
 extern void rsa_free(void *);
 extern void dh_free(void *);
-extern void *ssl_cert_new(void);
 extern void *rsa_new(void);
 extern s32 rsa_set_param(void *, s32, void *, s32);
-extern void *ssl_dispatch_public_key(void *);
 extern void *dh_new(void);
 extern s32 dh_set_param(void *, s32, void *, s32);
 extern s32 ssl_key_size(s32 *);
@@ -531,11 +514,11 @@ extern void evp_digest_final(void *, void *, s32 *);
 extern s32 rsa_public_decrypt(s32, u8 *, u8 *, void *, s32);
 extern s32 mp_memcmp(void *, void *, s32);
 extern s32 EVP_VerifyFinal(void *, u8 *, s32, void *);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern void ssl3_send_alert(void *, s32, s32);
 
-/* ssl3_get_key_exchange: Read the server key exchange for ssl and check the signed parameters
- * when present. Return 1 on success or a handshake status. */
+/*
+ * Read the server key exchange for ssl and check the signed parameters when present. Return 1 on
+ * success or a handshake status.
+ */
 s32 ssl3_get_key_exchange(KeyExchangeSsl *ssl) {
     u8 md_buf[40];
     u8 *param, *cursor, *end;
@@ -547,7 +530,7 @@ s32 ssl3_get_key_exchange(KeyExchangeSsl *ssl) {
 
     n = ssl3_get_message(ssl, 0x1140, 0x1141, -1, ssl->max_cert_list ? ssl->max_cert_list : 0x19000, &ok);
     if (!ok) {
-        return (s32)n;
+        return n;
     }
     if (ssl->s3->message_type != 0xC) {
         ssl->s3->reuse_message = 1;

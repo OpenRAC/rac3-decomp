@@ -13,8 +13,10 @@ extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
 
 /* localdecomp:start cd_set_power_handler */
-/* cd_set_power_handler: Register handler and argument for console power events and return the
- * previous handler. Install the SIF event hook on first use. */
+/*
+ * Register handler and argument for console power events and return the previous handler. Install
+ * the SIF event hook on first use.
+ */
 void *cd_set_power_handler(void *handler, s32 argument) {
     void *previous;
     s32 restoreInterrupts;

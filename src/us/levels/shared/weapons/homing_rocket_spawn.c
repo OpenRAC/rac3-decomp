@@ -1,51 +1,53 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-
-/* NTSC-U counterpart of func_L12_003D50C8 (src/levels/shared/L12_003D4B18.c) */
-typedef int u128_t __attribute__((mode(TI)));
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "pvars/florana.h"
 
 /* localdecomp:start func_L12_003D3430 */
 extern s32 hero_ridden_vehicle_us[];
-extern u8 *func_003BCFB0(s32, s32);
-extern f32 func_003887A0(void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00388770(void *);
-extern void func_00388BD0(void *, void *);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern f32 vec_length_xy_us(void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 vec_length_us(void *);
+extern void mat3_from_euler_vu0_us(void *, void *);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003C26C8(void *);
+extern void moby_update_bounds_us(void *);
 
 /* Spawns a class 0x1C17 moby with moby_spawn, sets its owner, position, rotation from the given
  * direction vector and its speed, picks a lifetime of 0x1A4 or 0xA0, starts state 1, updates its
  * bounds and returns it (null on failure). */
-u8 *homing_rocket_spawn(u8 *a0, u8 *a1, u8 *a2, u8 *a3, f32 f12) {
-    u8 *m;
-    u8 *d;
+struct Moby *homing_rocket_spawn_us(u8 *a0, u8 *a1, u8 *a2, struct FloranaEnemyProjectileVars *a3, f32 f12) {
+    struct Moby *m;
+    struct HomingRocketVars *d;
 
-    m = func_003BCFB0(0x1C17, 0x80);
+    m = moby_spawn_us(0x1C17, 0x80);
     if (m != 0) {
-        d = *(u8 **)(m + 0x68);
-        *(u8 **)(m + 0xB8) = a0;
-        *(u8 **)(d + 0x28) = a1;
-        m[0x30] = 0xFF;
-        *(s16 *)(m + 0x32) = 0x40;
-        m[0x31] = 1;
-        *(f32 *)(m + 0x2C) = *(f32 *)(*(u8 **)(m + 0x24) + 0x24) * 0.75f;
-        *(u128_t *)(m + 0x10) = *(u128_t *)a2;
-        *(f32 *)(m + 0xF4) = -func_00388A28(func_003887A0(a3), *(f32 *)(a3 + 8));
-        *(f32 *)(m + 0xF8) = func_00388A28(*(f32 *)a3, *(f32 *)(a3 + 4));
-        func_00388BD0(m + 0xC0, m + 0xF0);
-        *(u128_t *)d = *(u128_t *)a3;
-        *(f32 *)(d + 0x38) = func_00388770(a3);
-        *(f32 *)(d + 0x20) = f12;
+        d = m->pvar;
+        m->parent = a0;
+        *(u8 * *)&d->target = a1;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0x40;
+        m->in_view = 1;
+        m->scale = m->pclass->scale * 0.75f;
+        *(vu0_q *)&m->position = *(vu0_q *)a2;
+        m->rotation.y = -fast_atan2_us(vec_length_xy_us(a3), a3->from.z);
+        m->rotation.z = fast_atan2_us(*(f32 *)a3, a3->from.y);
+        mat3_from_euler_vu0_us(m->matrix, &m->rotation);
+        *(vu0_q *)&d->unk_00 = *(vu0_q *)a3;
+        d->unk_38 = vec_length_us(a3);
+        d->damage = f12;
         if (hero_ridden_vehicle_us[0] != 0) {
-            *(s32 *)(d + 0x24) = 0x1A4;
+            d->timer_24 = 0x1A4;
         } else {
-            *(s32 *)(d + 0x24) = 0xA0;
+            d->timer_24 = 0xA0;
         }
-        *(s32 *)(d + 0x2C) = 0;
-        *(s32 *)(d + 0x3C) = -1;
+        d->unk_2C = 0;
+        d->sound = -1;
         moby_set_state(m, 1, -1);
-        func_003C26C8(m);
+        moby_update_bounds_us(m);
     }
     return m;
 }

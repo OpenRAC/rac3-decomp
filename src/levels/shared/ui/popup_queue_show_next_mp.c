@@ -1,6 +1,5 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
 #include "names/variants/levels/shared/ui/popup_queue_show_next_mp.h"

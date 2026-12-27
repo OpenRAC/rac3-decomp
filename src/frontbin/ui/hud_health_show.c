@@ -1,19 +1,11 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/hud_health_show.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void hud_health_show(s32);
 /* --- end of declarations from other files --- */
 
-typedef struct { s32 x0, x4, x8, xC; } GuiManager;
-extern GuiManager gui_manager[];
 
 /* localdecomp:start func_003E4D10 */
 extern u8 hud_health_active;

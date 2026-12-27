@@ -1,42 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_06.h"
 #include "names/us/levels/shared.h"
+#include "pvars/starship_phoenix_under_attack.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/starship_phoenix_under_attack_records.h"
+#include "structs/weapons_types.h"
 
-/* NTSC-U counterpart of func_L06_00347370 (src/levels/06_starship_phoenix_under_attack/L06_00347370.c) */
 /* localdecomp:start func_L06_00346710 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_v4 p0;
-    vu0_v4 p1;
-    s32 st;
-    s32 t;
-    u8 pad28[8];
-} LaserBeamSegment;
-
-typedef struct {
-    s32 st;
-    s32 t;
-    u8 *moby;
-    s32 time;
-} LaserBeamHitState;
-
-typedef struct {
-    s32 w0;
-    u8 *moby;
-    u8 *target;
-    u8 pad0C[0x1C - 0x0C];
-    s32 w1C;
-    u8 pad20[4];
-    s32 w24;
-    s32 w28;
-    u8 pad2C[4];
-    u8 *p30;
-    s32 w34;
-    u8 pad38[0x50 - 0x38];
-    LaserBeamSegment seg[4];
-    LaserBeamHitState slot[4];
-} LaserEmitterVars;
 
 typedef struct {
     u8 pad[0x18];
@@ -45,16 +20,6 @@ typedef struct {
     vu0_v4 pos;
 } LaserCollHit;
 
-typedef struct {
-    vu0_v4 dir;
-    s32 owner;
-    s32 mode;
-    u8 first;
-    u8 second;
-    u16 cls;
-    f32 dist;
-    s32 enabled;
-} LaserDamageRecord;
 
 __asm__(".extern D_L06_001E07C8_00346710, 0");
 __asm__(".extern D_L06_001DD298_00346710, 4");
@@ -67,23 +32,17 @@ extern u8 *D_L06_001DED9C_00346710;
 extern u8 *D_L06_001DEE80_00346710;
 extern s32 D_L06_001DE940_00346710;
 extern s32 level_current_us;
-typedef struct {
-    u8 pad0[0x1DC];
-    s16 h1DC;
-    u8 pad1DE[0x25C0 - 0x1DE];
-    u8 *moby;
-} LaserHeroView;
-extern LaserHeroView hero_us;
+extern struct Hero hero_us;
 extern u8 *hero_moby __attribute__((section(".data")));
 extern u8 progress_flags_us[][16];
 extern u8 rt_client_static_data_us[][8];
 
-extern void func_00388830(void *, void *, f32);
-extern void func_00388758(void *, void *, void *);
-extern f32 rand_range_signed(f32, f32);
-extern void func_003886E8(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec3_cross_us(void *, void *, void *);
+extern f32 rand_range_signed_us(f32, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
-extern s32 coll_ignore_list_add(u8 **, s32 *, u8 *);
+extern s32 coll_ignore_list_add(u8 **, s32 *, void *);
 extern void coll_ignore_list_restore(u8 **, s32 *);
 extern s32 func_L01_00366240_00346710(void);
 extern void camera_moby_collision_disable(s32);
@@ -98,19 +57,23 @@ extern s32 laser_path_reaches(void *, void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void laser_relay_shut_off(u8 *);
 extern f32 shield_charger_points_get(void);
-extern s32 func_003BF5E0(void *);
-extern u8 *func_0037E0B8(void *);
+extern s32 moby_is_class_500_to_540_us(void *);
+extern u8 *moby_damage_record_us(void *);
 extern s32 class_sound_play(s32, s32, void *, s32);
-extern s32 func_003CE740(void *, void *, s32, void *, void *);
-extern f32 func_00388730(void *, void *);
+extern s32 coll_line_us(void *, void *, s32, void *, void *);
+extern f32 vec3_dot_us(void *, void *);
 extern s32 laser_redirect_ready(void *, u8 *, s32);
-extern void refractor_power_beam(s32, f32);
+extern void refractor_power_beam_us(s32, f32);
+
 
 static __inline__ void vcopy_00347370(void *d, void *s) {
     *(vu0_q *)d = *(vu0_q *)s;
 }
 
-void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
+/* Traces one segment of a laser emitter's beam for this frame. The beam can be bent by the
+   Refractor, passes through or around some mobys, lights receivers and damages others; bent parts
+   are traced by recursing into the next segment. */
+void laser_l06_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s, s32 idx, s32 flag) {
     vu0_v4 save;
     vu0_v4 dir;
     vu0_v4 up;
@@ -120,7 +83,7 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
     vu0_v4 hp;
     vu0_v4 hn;
     vu0_v4 tp;
-    LaserDamageRecord q;
+    LaserL06BeamTraceLaserDamageRecord q;
     LaserBeamSegment *seg = &s->seg[idx];
     LaserBeamHitState *slot = &s->slot[idx];
     s32 mask = 0x110001;
@@ -128,31 +91,31 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
     s32 hit;
     s32 r;
     s32 stop;
-    u8 *m;
+    struct Moby *m;
 
-    *(vu0_q *)&save = *(vu0_q *)&seg->p1;
-    vec_sub_ba(&dir, &seg->p1, &seg->p0);
-    func_00388830(&dir, &dir, 1.0f);
+    save = seg->pos;
+    vec_sub_ba(&dir, &seg->pos, &seg->unk_00);
+    vec_set_length_us(&dir, &dir, 1.0f);
     if (idx == 2 || idx == 3) {
         mask = (mask & ~0x100000) | 0x200000;
     }
     qzero(&up);
     up.z = 1.0f;
-    func_00388758(&side, &dir, &up);
-    func_003886E8(&side, &side, rand_range_signed(0.5f, 1.0f));
+    vec3_cross_us(&side, &dir, &up);
+    vec_scale_us(&side, &side, rand_range_signed_us(0.5f, 1.0f));
     if (level_current_us == 16) {
         damage_info_fill(&q, mob, mask, 50.0f, &side);
     } else {
         damage_info_fill(&q, mob, mask, 1.0f, &side);
     }
     q.first = 9;
-    q.cls = *(u16 *)(mob + 0xAA);
+    q.cls = mob->oclass;
     m = s->moby;
     if (m != 0) {
         if (idx == 2 || idx == 3) {
             coll_ignore_list_add(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710, m);
         } else {
-            *(u16 *)(m + 0x34) &= 0xBFFF;
+            m->mode_flags &= 0xBFFF;
         }
     }
     if (func_L01_00366240_00346710()) {
@@ -167,12 +130,12 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
         switch (idx) {
         case 1:
         case 3:
-            r = refractor_clip_segment(seg, &seg->p1, &hp, &hn);
+            r = refractor_clip_segment(seg, &seg->pos, &hp, &hn);
             if (r == 0) {
                 break;
             }
             if (r == 2) {
-                s->w0 = 1;
+                s->unk_00 = 1;
                 refractor_set_incoming_beam(mob, idx, laser_refractor_style_table_phoenix_attack_us[idx][r], seg, &hp, -1);
             } else {
                 hit = 1;
@@ -180,33 +143,33 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             break;
         case 0:
         case 2:
-            r = refractor_clip_segment(seg, &seg->p1, &hp, &hn);
+            r = refractor_clip_segment(seg, &seg->pos, &hp, &hn);
             if (r == 0) {
                 break;
             }
             if (r == 2) {
-                s->w0 = 1;
+                s->unk_00 = 1;
                 refractor_set_incoming_beam(mob, idx, laser_refractor_style_table_phoenix_attack_us[idx][r], seg, &hp, -1);
                 if (idx == 0) {
                     idx = 1;
                 } else {
                     idx = 3;
                 }
-                vcopy_00347370(&s->seg[idx].p0, &seg->p0);
-                *(vu0_q *)&seg->p0 = *(vu0_q *)&hn;
-                *(vu0_q *)&seg->p1 = *(vu0_q *)&hn;
-                vcopy_00347370(&s->seg[idx].p1, &save);
-                laser_l06_beam_trace(mob, s, idx, 1);
+                vcopy_00347370(&s->seg[idx].unk_00, &seg->unk_00);
+                seg->unk_00 = hn;
+                seg->pos = hn;
+                vcopy_00347370(&s->seg[idx].pos, &save);
+                laser_l06_beam_trace_us(mob, s, idx, 1);
                 coll_ignore_list_restore(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710);
                 if (s->moby != 0 && idx != 2 && idx != 3) {
-                    *(u16 *)(s->moby + 0x34) |= 0x4000;
+                    ((struct Moby *)s->moby)->mode_flags |= 0x4000;
                 }
                 camera_moby_collision_restore(0);
                 return;
             }
             hit = 1;
-            func_003886E8(&seg->p1, &dir, 0.01f);
-            vec_add_ab(&seg->p1, &seg->p1, &hp);
+            vec_scale_us(&seg->pos, &dir, 0.01f);
+            vec_add_ab(&seg->pos, &seg->pos, &hp);
             if (idx == 0) {
                 slot->st = 5;
             } else {
@@ -218,25 +181,25 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             break;
         }
     }
-    *(vu0_q *)&a = *(vu0_q *)&seg->p0;
-    *(vu0_q *)&b = *(vu0_q *)&seg->p1;
+    a = seg->unk_00;
+    b = seg->pos;
     stop = 0;
-    for (i = 0; i < 5 && func_003CE740(&a, &b, 0, 0, &q); i++) {
+    for (i = 0; i < 5 && coll_line_us(&a, &b, 0, 0, &q); i++) {
         LaserCollHit *p = &D_L06_001E8440_00346710;
-        u8 *o = p->moby;
+        struct Moby *o = p->moby;
 
-        if (o == 0 || *(s16 *)(o + 0xAA) == 0x1B92) {
-            *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
+        if (o == 0 || o->oclass == 0x1B92) {
+            seg->pos = p->pos;
             slot->st = 1;
             if (s->moby == 0) {
                 break;
             }
             if (idx == 2 || idx == 3) {
-                if (s->w1C != 0) {
-                    if (mob[0xB0] != 0xFF && (progress_flags_us[level_current_us][mob[0xB0]] & 0x80)) {
+                if (s->unk_1C != 0) {
+                    if (mob->mission != 0xFF && (progress_flags_us[level_current_us][mob->mission] & 0x80)) {
                         break;
                     }
-                    if (s->w34 != -1 && rt_client_static_data_us[level_current_us][s->w34]) {
+                    if (s->unk_34 != -1 && rt_client_static_data_us[level_current_us][s->unk_34]) {
                         break;
                     }
                 }
@@ -244,24 +207,24 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             }
             break;
         }
-        if (*(s16 *)(o + 0xAA) == 0x192F || *(s16 *)(o + 0xAA) == 0x1930) {
-            *(vu0_q *)&a = *(vu0_q *)&p->pos;
+        if (o->oclass == 0x192F || o->oclass == 0x1930) {
+            a = p->pos;
             if (!coll_ignore_list_add(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710, o)) {
                 break;
             }
             continue;
         }
-        if (*(s16 *)(o + 0xAA) == 0x1BA8) {
+        if (o->oclass == 0x1BA8) {
             u8 *tgt = 0;
             s32 w;
 
             moby_set_triggered(o, 1);
-            w = **(s32 **)(p->moby + 0x68);
+            w = **(s32 **)&((struct Moby *)p->moby)->pvar;
             if (w != -1) {
                 p->moby = D_L06_001DED9C_00346710 + (w << 8);
             }
-            if ((s->w24 != -1 && p->moby == D_L06_001DED9C_00346710 + (s->w24 << 8)) ||
-                (s->w28 != -1 && p->moby == D_L06_001DED9C_00346710 + (s->w28 << 8))) {
+            if ((s->unk_24 != -1 && p->moby == D_L06_001DED9C_00346710 + (s->unk_24 << 8)) ||
+                (s->unk_28 != -1 && p->moby == D_L06_001DED9C_00346710 + (s->unk_28 << 8))) {
                 tgt = D_L06_001E8440_00346710.moby;
             }
             if (tgt == 0) {
@@ -273,7 +236,7 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             }
             laser_receiver_get_point(tgt, &tp);
             if (laser_path_reaches(seg, &tp, &tp)) {
-                *(vu0_q *)&seg->p1 = *(vu0_q *)&tp;
+                seg->pos = tp;
                 s->target = tgt;
                 laser_receiver_set_lit(tgt, (s32)mob, 1);
                 slot->st = 3;
@@ -284,32 +247,32 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             }
             continue;
         }
-        if (*(s16 *)(o + 0xAA) == 0x1860 || *(s16 *)(o + 0xAA) == 0x1751) {
+        if (o->oclass == 0x1860 || o->oclass == 0x1751) {
             u8 *tgt = 0;
 
-            if (*(s16 *)(o + 0xAA) == 0x1860) {
-                u8 *t = *(u8 **)(mob + 0xB8);
+            if (o->oclass == 0x1860) {
+                struct LaserRecord *t = (struct LaserRecord *)mob->parent;
                 s32 k;
 
-                if (t != 0 && (k = *(s32 *)(*(u8 **)(t + 0x68) + 0x13C)) != -1 &&
-                    1.3f * 1.3f < vec_distance_squared(t + 0x10, D_L06_001DEE80_00346710 + (k << 7) + 0x30)) {
-                    *(vu0_q *)&a = *(vu0_q *)&p->pos;
+                if (t != 0 && (k = ((LaserRecordSettings *)t->settings)->cuboid) != -1 &&
+                    1.3f * 1.3f < vec_distance_squared(&t->position, D_L06_001DEE80_00346710 + (k << 7) + 0x30)) {
+                    a = p->pos;
                     if (!coll_ignore_list_add(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710, p->moby)) {
                         break;
                     }
                     continue;
                 }
-                if (s->p30 != 0) {
-                    tgt = s->p30;
-                } else if ((s->w24 != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->w24 << 8)) ||
-                           (s->w28 != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->w28 << 8))) {
+                if (s->tgt != 0) {
+                    tgt = s->tgt;
+                } else if ((s->unk_24 != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->unk_24 << 8)) ||
+                           (s->unk_28 != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->unk_28 << 8))) {
                     tgt = D_L06_001E8440_00346710.moby;
                 }
             } else {
-                u8 *v = *(u8 **)(o + 0x68);
-                s32 k = *(s32 *)(v + 0x13C);
+                struct LaserBeamTraceVars *v = o->pvar;
+                s32 k = v->unk_13C;
 
-                if (k != -1 && 1.3f * 1.3f < vec_distance_squared(o + 0x10, D_L06_001DEE80_00346710 + (k << 7) + 0x30)) {
+                if (k != -1 && 1.3f * 1.3f < vec_distance_squared(&o->position, D_L06_001DEE80_00346710 + (k << 7) + 0x30)) {
                     *(vu0_q *)&a = *(vu0_q *)&p->pos;
                     if (!coll_ignore_list_add(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710, p->moby)) {
                         break;
@@ -317,9 +280,9 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
                     continue;
                 }
                 tgt = 0;
-                if ((s->w24 != -1 && *(u8 **)(v + 0x12C) == D_L06_001DED9C_00346710 + (s->w24 << 8)) ||
-                    (s->w28 != -1 && *(u8 **)(v + 0x12C) == D_L06_001DED9C_00346710 + (s->w28 << 8))) {
-                    tgt = *(u8 **)(v + 0x12C);
+                if ((s->unk_24 != -1 && (u8 *)(void *)v->tgt == D_L06_001DED9C_00346710 + (s->unk_24 << 8)) ||
+                    (s->unk_28 != -1 && (u8 *)(void *)v->tgt == D_L06_001DED9C_00346710 + (s->unk_28 << 8))) {
+                    tgt = v->tgt;
                 }
             }
             if (tgt == 0) {
@@ -331,7 +294,7 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             }
             laser_receiver_get_point(tgt, &tp);
             if (laser_path_reaches(seg, &tp, &tp)) {
-                *(vu0_q *)&seg->p1 = *(vu0_q *)&tp;
+                *(vu0_q *)&seg->pos = *(vu0_q *)&tp;
                 s->target = tgt;
                 laser_receiver_set_lit(tgt, (s32)mob, 1);
                 slot->st = 3;
@@ -342,20 +305,20 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             }
             continue;
         }
-        if (*(s16 *)(o + 0xAA) == 0x185F) {
+        if (o->oclass == 0x185F) {
             if (o != s->moby) {
                 if (!coll_ignore_list_add(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710, o)) {
                     break;
                 }
                 if (idx == 0 || idx == 2) {
                     stop = 1;
-                    *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
+                    *(vu0_q *)&seg->pos = *(vu0_q *)&p->pos;
                     break;
                 }
             }
             if (s->moby != 0 && (idx == 0 || idx == 1)) {
                 slot->st = 4;
-                *(vu0_q *)&seg->p1 = *(vu0_q *)(s->moby + 0x10);
+                *(vu0_q *)&seg->pos = *(vu0_q *)&((struct Moby *)s->moby)->position;
                 break;
             }
             *(vu0_q *)&a = *(vu0_q *)&D_L06_001E8440_00346710.pos;
@@ -364,18 +327,18 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             }
             continue;
         }
-        if (!(*(u16 *)(o + 0x34) & 0x4000)) {
-            *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
+        if (!(o->mode_flags & 0x4000)) {
+            *(vu0_q *)&seg->pos = *(vu0_q *)&p->pos;
             slot->st = 1;
             if (s->moby == 0) {
                 break;
             }
             if (idx == 2 || idx == 3) {
-                if (s->w1C != 0) {
-                    if (mob[0xB0] != 0xFF && (progress_flags_us[level_current_us][mob[0xB0]] & 0x80)) {
+                if (s->unk_1C != 0) {
+                    if (mob->mission != 0xFF && (progress_flags_us[level_current_us][mob->mission] & 0x80)) {
                         break;
                     }
-                    if (s->w34 != -1 && rt_client_static_data_us[level_current_us][s->w34]) {
+                    if (s->unk_34 != -1 && rt_client_static_data_us[level_current_us][s->unk_34]) {
                         break;
                     }
                 }
@@ -383,12 +346,12 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             }
             break;
         }
-        if (o == hero_us.moby) {
+        if (o == (u8 *)hero_us.body_moby) {
             if (func_L01_00366240_00346710() == 0) {
-                if (p->moby == hero_us.moby && shield_charger_points_get() != 0.0f) {
+                if (p->moby == (u8 *)hero_us.body_moby && shield_charger_points_get() != 0.0f) {
                     if (idx == 0 || idx == 2) {
                         stop = 1;
-                        *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
+                        *(vu0_q *)&seg->pos = *(vu0_q *)&p->pos;
                         break;
                     }
                     *(vu0_q *)&a = *(vu0_q *)&p->pos;
@@ -407,30 +370,30 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
         }
         if (idx == 0 || idx == 2) {
             stop = 1;
-            *(vu0_q *)&seg->p1 = *(vu0_q *)&D_L06_001E8440_00346710.pos;
+            *(vu0_q *)&seg->pos = *(vu0_q *)&D_L06_001E8440_00346710.pos;
             break;
         }
         *(vu0_q *)&a = *(vu0_q *)&D_L06_001E8440_00346710.pos;
         if (!coll_ignore_list_add(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710, D_L06_001E8440_00346710.moby)) {
             break;
         }
-        if (D_L06_001E8440_00346710.moby == hero_us.moby) {
-            if (hero_us.h1DC >= 2) {
+        if (D_L06_001E8440_00346710.moby == (u8 *)hero_us.body_moby) {
+            if (hero_us.invulnerable_frames >= 2) {
                 continue;
             }
-        } else if (func_003BF5E0(D_L06_001E8440_00346710.moby) ||
-                   (*(u8 **)(D_L06_001E8440_00346710.moby + 0x24) != 0 && (*(u8 **)(D_L06_001E8440_00346710.moby + 0x24))[0x46] == 0x16)) {
+        } else if (moby_is_class_500_to_540_us(D_L06_001E8440_00346710.moby) ||
+                   (*(u8 **)&((struct Moby *)D_L06_001E8440_00346710.moby)->pclass != 0 && (*(u8 **)&((struct Moby *)D_L06_001E8440_00346710.moby)->pclass)[0x46] == 0x16)) {
             if (D_L06_001E8440_00346710.moby == slot->moby && D_L06_001DE940_00346710 - slot->time < 60) {
                 continue;
             }
         } else {
-            u8 *y = func_0037E0B8(D_L06_001E8440_00346710.moby);
+            struct LaserL06BeamTraceRecord *y = (struct LaserL06BeamTraceRecord *)moby_damage_record_us(D_L06_001E8440_00346710.moby);
 
             if (y == 0) {
                 if (D_L06_001E8440_00346710.moby == slot->moby && D_L06_001DE940_00346710 - slot->time < 60) {
                     continue;
                 }
-            } else if (*(u8 **)(y + 0x18) == mob && *(s16 *)(y + 0x1C) < 59) {
+            } else if (y->unk_18 == mob && y->unk_1C < 59) {
                 continue;
             }
         }
@@ -443,7 +406,7 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
         switch (idx) {
         case 1:
         case 3:
-            if (func_00388730(&dir, &seg->p1) < func_00388730(&dir, &hp) + 0.01f) {
+            if (vec3_dot_us(&dir, &seg->pos) < vec3_dot_us(&dir, &hp) + 0.01f) {
                 hit = 0;
             }
             break;
@@ -456,9 +419,9 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
         }
         if (hit && idx == 0 && laser_redirect_ready(mob, (u8 *)s, 1)) {
             if (level_current_us == 16) {
-                refractor_power_beam((s32)mob, 50.0f);
+                refractor_power_beam_us((s32)mob, 50.0f);
             } else {
-                refractor_power_beam((s32)mob, 2.0f);
+                refractor_power_beam_us((s32)mob, 2.0f);
             }
         }
     }
@@ -471,30 +434,30 @@ void laser_l06_beam_trace(u8 *mob, LaserEmitterVars *s, s32 idx, s32 flag) {
             } else {
                 idx = 3;
             }
-            func_003886E8(&s->seg[idx].p0, &dir, -0.01f);
-            if (stop != 0 || func_003CE740(&seg->p1, &hn, 0, hero_moby, 0) != 0) {
-                u8 *h = D_L06_001E8440_00346710.moby;
+            vec_scale_us(&s->seg[idx].unk_00, &dir, -0.01f);
+            if (stop != 0 || coll_line_us(&seg->pos, &hn, 0, hero_moby, 0) != 0) {
+                struct Moby *h = D_L06_001E8440_00346710.moby;
 
-                if (h == 0 || (!(*(u16 *)(h + 0x34) & 0x4000) && *(s16 *)(h + 0xAA) != 0x1BA8 &&
-                               *(s16 *)(h + 0xAA) != 0x1860 && *(s16 *)(h + 0xAA) != 0x185F)) {
+                if (h == 0 || (!(h->mode_flags & 0x4000) && h->oclass != 0x1BA8 &&
+                               h->oclass != 0x1860 && h->oclass != 0x185F)) {
                     again = 0;
                 } else {
-                    vec_add_ba(&s->seg[idx].p0, &s->seg[idx].p0, &seg->p1);
+                    vec_add_ba(&s->seg[idx].unk_00, &s->seg[idx].unk_00, &seg->pos);
                 }
             } else {
-                vec_add_ba(&s->seg[idx].p0, &s->seg[idx].p0, &hn);
+                vec_add_ba(&s->seg[idx].unk_00, &s->seg[idx].unk_00, &hn);
             }
             if (again) {
-                *(vu0_q *)&s->seg[idx].p1 = *(vu0_q *)&save;
-                laser_l06_beam_trace(mob, s, idx, flag);
+                *(vu0_q *)&s->seg[idx].pos = *(vu0_q *)&save;
+                laser_l06_beam_trace_us(mob, s, idx, flag);
             } else {
-                vcopy_00347370(&s->seg[idx].p1, &s->seg[idx].p0);
+                vcopy_00347370(&s->seg[idx].pos, &s->seg[idx].unk_00);
             }
         }
     }
     coll_ignore_list_restore(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710);
     if (s->moby != 0 && idx != 2 && idx != 3) {
-        *(u16 *)(s->moby + 0x34) |= 0x4000;
+        ((struct Moby *)s->moby)->mode_flags |= 0x4000;
     }
     camera_moby_collision_restore(0);
 }

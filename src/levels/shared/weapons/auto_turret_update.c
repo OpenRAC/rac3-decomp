@@ -2,8 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_04.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L04_003E20D0 */
 extern s32 moby_state_entered(void *);
@@ -43,25 +45,11 @@ typedef struct {
     f32 aim_pitch;          /* 0x68 */
 } AutoTurretVars;
 
-typedef struct {
-    u8 pad_0[0x20];
-    u8 state;               /* 0x20 */
-    u8 pad_21[0x43 - 0x21];
-    u8 cur_seq;             /* 0x43 */
-    u8 pad_44[0x48 - 0x44];
-    f32 anim_speed;         /* 0x48 */
-    u8 pad_4C[0x60 - 0x4C];
-    u8 anim_flags;          /* 0x60 */
-    u8 pad_61[0x68 - 0x61];
-    AutoTurretVars *pvar;       /* 0x68 */
-    u8 pad_6C[0x78 - 0x6C];
-    s32 color;              /* 0x78 */
-} AutoTurretMoby;
 
 /* Update for a small automatic turret: it idles (state 2), spins up (3), sweeps to random yaws
    while searching (4) and, with a target (6), aims at it and fires when the animation reaches
    its middle. */
-void auto_turret_update(AutoTurretMoby *moby) {
+void auto_turret_update(struct Moby *moby) {
     AutoTurretVars *pvars = moby->pvar;
     f32 spin_fraction;
 
@@ -84,12 +72,12 @@ void auto_turret_update(AutoTurretMoby *moby) {
         if (moby->cur_seq == 1 && (moby->anim_flags & 2))
             moby_anim_blend(moby, 2, 0, 0);
         if (timer_tick(&pvars->timer) && moby->cur_seq != 1) {
-            moby->color = auto_turret_active_colour;
+            moby->glow_color = auto_turret_active_colour;
             pvars->aim_pitch = auto_turret_sweep_pitch_max * 0.017453292f;
             moby_set_state(moby, 4, -1);
         } else {
             spin_fraction = 1.0f - (f32)pvars->timer / (f32)auto_turret_spin_up_time;
-            moby->color = colour_lerp(auto_turret_idle_colour, auto_turret_active_colour, spin_fraction);
+            moby->glow_color = colour_lerp(auto_turret_idle_colour, auto_turret_active_colour, spin_fraction);
             pvars->aim_pitch = spin_fraction * (auto_turret_sweep_pitch_max * 0.017453292f);
         }
         break;
@@ -125,50 +113,48 @@ void auto_turret_update(AutoTurretMoby *moby) {
 /* localdecomp:end func_L04_003E20D0 */
 
 /* localdecomp:start func_L04_003E2390 */
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void fill_words(void *, s32, s32);
 extern f32 angle_add(f32, f32);
 extern void mat3_from_euler_vu0(void *, void *);
-extern void moby_set_state(void *, s32, s32);
 __asm__(".extern D_L04_001DF040, 4");
 __asm__(".extern D_L04_001DF030, 4");
 __asm__(".extern D_L04_001DF064, 4");
 extern f32 auto_turret_yaw_offset;
-extern s32 auto_turret_idle_colour;
 extern f32 auto_turret_default_shot_damage;
 /* Spawns the automatic turret (class 0x1B29) at a position and rotation and stores its search
    and attack settings. Returns the moby, or 0 if none could be spawned. */
-u8 *auto_turret_spawn(s32 owner, u128_t *pos, u128_t *rot, s32 search_arg, s32 attack_arg, f32 search_range, f32 attack_range, f32 shot_value) {
-    u8 *moby;
-    u8 *pvars;
+struct Moby *auto_turret_spawn(s32 owner, vu0_q *pos, vu0_q *rot, s32 search_arg, s32 attack_arg, f32 search_range, f32 attack_range, f32 shot_value) {
+    struct Moby *moby;
+    struct AutoTurretVars *pvars;
     u8 *moby_rot;
     moby = moby_spawn(0x1B29, 0x200);
     if (moby != 0) {
-        *(s32 *)(moby + 0xB8) = owner;
-        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 2.0f;
-        *(u16 *)(moby + 0x34) |= 0x20;
-        pvars = *(u8 **)(moby + 0x68);
-        *(u8 **)(pvars + 0xC) = pvars + 0x30;
-        fill_words(pvars + 0x30, 0, 0x20);
-        *(u128_t *)(moby + 0x10) = *pos;
-        moby_rot = moby + 0xF0;
-        *(u128_t *)moby_rot = *rot;
-        *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), auto_turret_yaw_offset * 0.017453292f);
-        mat3_from_euler_vu0(moby + 0xC0, moby_rot);
-        *(s32 *)(moby + 0x78) = auto_turret_idle_colour;
-        *(s32 *)(pvars + 0x50) = search_arg;
-        *(f32 *)(pvars + 0x54) = search_range;
-        *(s32 *)(pvars + 0x58) = attack_arg;
-        *(f32 *)(pvars + 0x5C) = attack_range;
-        *(f32 *)(pvars + 0x64) = *(f32 *)(moby + 0xF8);
-        *(s32 *)(pvars + 0x68) = 0;
-        if (shot_value != *(f32 *)(pvars + 0x68))
-            *(f32 *)(pvars + 0x6C) = shot_value;
+        *(s32 *)&moby->parent = owner;
+        moby->scale = moby->pclass->scale * 2.0f;
+        moby->mode_flags |= 0x20;
+        pvars = moby->pvar;
+        pvars->unk_0C = pvars->unk_30;
+        fill_words(pvars->unk_30, 0, 0x20);
+        *(vu0_q *)&moby->position = *pos;
+        moby_rot = &moby->rotation;
+        *(vu0_q *)moby_rot = *rot;
+        moby->rotation.z = angle_add(moby->rotation.z, auto_turret_yaw_offset * 0.017453292f);
+        mat3_from_euler_vu0(moby->matrix, moby_rot);
+        moby->glow_color = auto_turret_idle_colour;
+        pvars->search_arg = search_arg;
+        pvars->search_range = search_range;
+        pvars->attack_arg = attack_arg;
+        pvars->attack_range = attack_range;
+        pvars->rotation_z = moby->rotation.z;
+        pvars->unk_68 = 0;
+        if (shot_value != *(f32 *)&pvars->unk_68)
+            pvars->shot_value = shot_value;
         else
-            *(f32 *)(pvars + 0x6C) = auto_turret_default_shot_damage;
-        fill_words(pvars + 0x70, 0, 0x80);
-        fill_words(pvars + 0xF0, 0, 0x80);
-        fill_words(pvars + 0x170, 0, 0x80);
+            pvars->shot_value = auto_turret_default_shot_damage;
+        fill_words((u8 *)pvars + 0x70, 0, 0x80);
+        fill_words((u8 *)pvars + 0xF0, 0, 0x80);
+        fill_words((u8 *)pvars + 0x170, 0, 0x80);
         moby_set_state(moby, 1, -1);
     }
     return moby;

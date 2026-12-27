@@ -6,7 +6,7 @@
 #define level_custom_gravity D_L01_001D673C_004566F8
 #undef enemy_target_score
 #define enemy_target_score func_L01_004566F8_00456C98
-#undef enemy_find_target_in_zone_00456C98
-#define enemy_find_target_in_zone_00456C98 func_L01_00456910_00456C98
+#undef enemy_find_target_in_zone
+#define enemy_find_target_in_zone func_L01_00456910_00456C98
 
 #endif

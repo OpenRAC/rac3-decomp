@@ -1,8 +1,9 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/globals_camera.h"
+#include "structs/camera.h"
 
 typedef struct {
     u8 pad0[0x30];
@@ -13,33 +14,25 @@ typedef struct {
     s16 kind;
     u8 pad8E[0x22];
 } CameraObjectMp;
-typedef struct {
-    u8 pad0[0x50];
-    CameraObjectMp *cur;
-    u8 pad54[0x460 - 0x54];
-} PlayerCameraMp;
-typedef struct {
-    s32 e[5];
-} CameraClassRowMp;
 typedef void (*ObjFn_005796D0)(CameraObjectMp *);
 
 /* localdecomp:start func_L39_005796D0 */
-extern PlayerCameraMp mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern CameraObjectMp camera_objects[];
 extern u8 camera_object_used[];
-extern CameraClassRowMp camera_mode_table[];
+extern struct CameraModeTable camera_mode_table[];
 
 extern void camera_class_check(CameraObjectMp *);
 extern s32 camera_mode_eligible_mp(s32, CameraObjectMp *, CameraObjectMp *);
 extern void camera_switch(CameraObjectMp *, s32);
-extern void func_00382D48(s32, void *);
+extern void camera_view_handle_sync(s32, void *);
 extern void camera_view_callbacks_run_mp(s32);
 
 /* Picks the player's camera for this frame: runs the current mode's check, switches to any
    eligible mode object, runs the chosen mode's update, remembers its position and runs the
    queued callbacks. Returns -1. */
 s32 camera_select_mp(s32 player) {
-    CameraObjectMp *chosen = ((PlayerCameraMp *)((u8 *)mp_game_cameras + player * 0x460))->cur;
+    CameraObjectMp *chosen = ((struct GameCamera *)((u8 *)mp_game_cameras + player * 0x460))->update_cur;
     s32 switched;
     s32 i;
     ObjFn_005796D0 update_fn;
@@ -55,8 +48,8 @@ s32 camera_select_mp(s32 player) {
         }
     }
     if (switched) camera_switch(chosen, 0);
-    update_fn = (ObjFn_005796D0)camera_mode_table[chosen->kind].e[3];
-    func_00382D48(player, chosen);
+    update_fn = (ObjFn_005796D0)camera_mode_table[chosen->kind].update_fn;
+    camera_view_handle_sync(player, chosen);
     if (update_fn != 0) update_fn(chosen);
     {
         f32 *src = chosen->pos;

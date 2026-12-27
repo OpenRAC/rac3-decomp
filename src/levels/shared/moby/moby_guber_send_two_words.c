@@ -4,7 +4,9 @@
 /* localdecomp:start func_L40_0041D448 */
 extern s32 moby_guber_event_new(s32, s32, s32, s32);
 extern void guber_event_write(s32, s32 *, s32);
-/* moby_guber_send_two_words: Queues a network event of kind 250 for a moby (moby_guber_event_new) and writes two 32-bit values into it (guber_event_write).
+/*
+ * Queues a network event of kind 250 for a moby (moby_guber_event_new) and writes two 32-bit
+ * values into it (guber_event_write).
  * @param a0 the moby.
  * @param a1 first value.
  * @param a2 second value.

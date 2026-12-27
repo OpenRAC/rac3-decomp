@@ -1,40 +1,47 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L07_003CAE10 (src/levels/shared/L07_003CAE10.c): 17 -> 20; 0.0588235 -> 0.05 */
+/*
+ * NTSC-U version of `laser_bolt_spawn`. Constants changed from PAL to NTSC-U: 17 -> 20; 0.0588235
+ * -> 0.05.
+ */
 /* localdecomp:start func_L07_003C9438 */
-/* log: PAL port of the NTSC draft (`laser_bolt_spawn`): 0x11 frames, 0.05882353f */
 #include "vu0.h"
 
-typedef int u128_003CAE10 __attribute__((mode(TI)));
 
-extern u8 *func_003BCFB0(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 
-u8 *laser_bolt_spawn(u128_003CAE10 *pos, u128_003CAE10 *vec, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, f32 fa, f32 fb)
+/* Spawns a bolt (class 0x1B35) at pos with the given velocity and returns it, or 0. owner is the
+   moby its collision skips, color_count and colors are used for impact debris, max_step caps the
+   movement per frame and damage is what a hit deals. */
+struct Moby *laser_bolt_spawn_us(vu0_q *pos, vu0_q *vec, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, f32 fa, f32 fb)
 {
-    u8 *o = func_003BCFB0(0x1B35, 0x80);
-    u8 *v;
+    struct Moby *o = moby_spawn_us(0x1B35, 0x80);
+    struct LaserBoltVars *v;
 
     if (o != 0) {
-        o[0x30] = 0xFF;
-        *(u16 *)(o + 0x32) = 0xFF;
-        o[0x31] = 1;
-        *(u16 *)(o + 0x34) |= 0x41;
-        *(s32 *)(o + 0xB8) = a2;
-        o[0x20] = 0;
-        v = *(u8 **)(o + 0x68);
-        *(u128_003CAE10 *)(o + 0x10) = *pos;
-        *(s32 *)(v + 0x40) = t1;
-        *(s32 *)(v + 0x44) = t2;
-        *(s32 *)(v + 0x24) = 0x14;
-        *(f32 *)(v + 0x28) = 0.0500000007f;
-        *(f32 *)(v + 0x20) = fa;
-        *(u128_003CAE10 *)v = *vec;
-        *(s32 *)(v + 0x3C) = t0;
-        qzero(v + 0x10);
-        *(f32 *)(v + 0x34) = fb;
-        *(s32 *)(v + 0x38) = a3;
-        *(s32 *)(v + 0x30) = 0;
+        o->update_dist = 0xFF;
+        o->draw_dist = 0xFF;
+        o->in_view = 1;
+        o->mode_flags |= 0x41;
+        *(s32 *)&o->parent = a2;
+        o->state = 0;
+        v = o->pvar;
+        *(vu0_q *)&o->position = *pos;
+        v->unk_40 = t1;
+        v->damage_flags = t2;
+        v->frames_left = 0x14;
+        v->alpha_per_frame = 0.0500000007f;
+        v->len = fa;
+        *(vu0_q *)&v->unk_00 = *vec;
+        v->colors = t0;
+        qzero(&v->hit_point);
+        v->damage = fb;
+        v->color_count = a3;
+        v->has_hit = 0;
     }
     return o;
 }

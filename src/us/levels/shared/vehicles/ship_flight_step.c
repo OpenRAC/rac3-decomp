@@ -1,49 +1,30 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_003C7D38 (src/levels/shared/L01_003C7560.c). */
+#include "pvars/shared_collision.h"
+#include "structs/moby.h"
+#include "structs/shared_vehicles_records.h"
 #include "common.h"
 
-extern s32 D_L01_001DFB40_003C7560;
-extern s32 D_L01_001DEC34;
-extern f32 D_L01_001DEC28_003C7560;
-extern f32 D_L01_001DEC2C_003C7560;
-extern f32 D_L01_001DEC24_003C7560;
-extern f32 D_L01_001DEC44_003C7560;
-extern f32 D_L01_001DEC48_003C7560;
-extern f32 D_L01_001DEC40_003C7560;
-extern s32 func_L01_003C7000(void *, void *);
 extern f32 angle_approach(void *, f32, void *, s32, f32, f32, f32);
-extern f32 func_003BEC60(f32 *, void *, f32, f32, f32, f32);
-typedef struct { char p0[0xC8]; f32 timer; char p1[0x5F0]; s32 index; char p2[0x10]; s32 a[8]; s32 b[8]; s32 c[4]; s32 d[8]; } ShipDestinationVars;
-extern void func_L01_003C6EF0_003C76A0(void *, ShipDestinationVars *);
-extern s32 func_L01_003C6860_003C76A0(void *);
-extern void func_L01_003C7810_003C76A0(void *, ShipDestinationVars *, s32, s32, s32);
-extern void func_L01_004450F0_003C76A0(void *, s32, s32);
-extern void func_L01_003C54E8_003C76A0(void *, ShipDestinationVars *);
-extern void func_L01_003C57B0_003C76A0(void *, ShipDestinationVars *, s32);
-extern void func_L01_003C6E78_003C76A0(void *, ShipDestinationVars *);
-extern void func_L01_003C5290_003C76A0(void *, ShipDestinationVars *);
-extern f32 D_L01_001DEC80_003C76A0;
-#include "vu0.h"
-typedef struct { s32 count; s32 pad[3]; vu0_v4 pts[1]; } ShipPath;
-extern ShipPath *D_L01_0021F6C0_003C7810[];
-extern u8 *D_L01_001E0100_003C7810;
-extern f32 D_L01_001DEC70_003C7810;
-extern f32 fe_func_0038CF00(void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388A28(f32, f32);
-extern void func_L01_003C5728_003C7810(void *, void *, void *, void *);
-extern void func_L01_00477ED0(int, int, float, float, float);
-typedef int u128_t __attribute__((mode(TI)));
+extern f32 approach_eased_us(f32 *, void *, f32, f32, f32, f32);
 typedef struct {
-    s32 count;
-    u128_t e[1];
-} L_003C7BC0;
-extern void fe_func_0038CDF8(u8 *, u128_t *, u128_t *);
-extern f32 fe_func_0038CEA8(void *);
-extern f32 func_00388730(void *, void *);
+    /* 0x000 */ char unk_00[0xC8];
+    /* 0x0C8 */ f32 timer;
+    /* 0x0CC */ char p1[0x5F0];
+    /* 0x6BC */ s32 index;
+    /* 0x6C0 */ char p2[0x10];
+    /* 0x6D0 */ s32 a[8];
+    /* 0x6F0 */ s32 b[8];
+    /* 0x710 */ s32 c[4];
+    /* 0x720 */ s32 d[8];
+} ShipDestinationVars;
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 vec3_dot_us(void *, void *);
 extern f32 D_L01_001DECC8_003C64B8;
-extern f32 D_L01_001DECCC_003C64B8;
 extern f32 D_L01_001DECD0_003C64B8;
 
 
@@ -52,8 +33,6 @@ extern f32 D_L01_001DECB4_003C64B8;
 extern f32 D_L01_001DECBC_003C64B8;
 extern f32 D_L01_001DECC0_003C64B8;
 extern f32 D_L01_001DECC4_003C64B8;
-extern f32 D_L01_001DECC8_003C64B8;
-extern f32 D_L01_001DECD0_003C64B8;
 extern f32 D_L01_001DECD4_003C64B8;
 extern f32 D_L01_001DECD8_003C64B8;
 extern f32 D_L01_001DECDC_003C64B8;
@@ -86,17 +65,27 @@ __asm__(".extern D_L01_001DECF8_003C64B8, 4");
 __asm__(".extern D_L01_001DECFC_003C64B8, 4");
 __asm__(".extern D_L01_001DED00_003C64B8, 4");
 __asm__(".extern D_L01_001DED14_003C64B8, 4");
-extern f32 ship_path_distance_left(void *, char *, float);
-extern f32 ship_path_advance(u8 *, ShipPath *, s32 *, f32, f32);
-extern void ship_path_point(u8 *, ShipPath *, s32, u8 *, f32);
-extern void func_L01_003C6400_003C64B8(u8 *, void *, vu0_v4, f32 *, f32 *);
-extern ShipPath *map_path_table_veldin_us[];
+extern f32 ship_path_distance_left(void *, struct TransportVars *, float);
+extern f32 ship_path_advance(struct TransportVars *, struct MapPathTable *, s32 *, f32, f32);
+extern void ship_path_point(struct TransportVars *, struct MapPathTable *, s32, u8 *, f32);
+extern void func_L01_003C6400_003C64B8(struct Moby *, void *, vu0_v4, f32 *, f32 *);
+extern struct MapPathTable *map_path_table_veldin_us[];
 extern u8 *level_cuboids_l01_us;
-extern f32 func_003887A0(void *);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00389468(f32, f32);
+extern f32 vec_length_xy_us(void *);
+extern f32 angle_add_us(f32, f32);
+extern f32 angle_between_us(f32, f32);
 
-s32 ship_flight_step(u8 *o, u8 *s) {
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x6D0];
+    /* 0x6D0 */ s32 unk_6D0;
+} ShipFlightStepData;
+
+
+/* Flies the ship one frame along its path. It is faster when the path runs the way the ship
+   faces, slows to stop at the end, and eases roll, pitch and yaw, taking them from the
+   destination cuboid near the end (state 3) and on the lead-in. Returns 0 while flying, 2 at the
+   end once the rotation matches the cuboid's, and 1 at the end while still turning. */
+s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
     vu0_v4 d;
     vu0_v4 pos;
     vu0_v4 tgt;
@@ -104,31 +93,31 @@ s32 ship_flight_step(u8 *o, u8 *s) {
     vu0_v4 d2;
     f32 unused;
     s32 idx;
-    ShipPath *path;
-    u8 *m;
+    struct MapPathTable *path;
+    struct ShipFlightStepCuboid *m;
     f32 k, t, t2, t3, v, frac, lim1, lim2, lim3, lim4, lim5, a, h;
     s32 r, clamped, off;
-    u8 *e;
+    ShipFlightStepData *e;
 
-    e = s + *(s32 *)(s + 0x6BC) * 4;
-    off = *(s32 *)(e + 0x6D0) * 128;
-    pos = *(vu0_v4 *)(o + 0x10);
-    path = map_path_table_veldin_us[*(s32 *)(s + 0xC0)];
+    e = (u8 *)s + s->unk_6BC * 4;
+    off = e->unk_6D0 * 128;
+    pos = o->position;
+    path = map_path_table_veldin_us[s->spline_index];
     m = level_cuboids_l01_us + off;
     h = ship_path_distance_left(o, s, D_L01_001DECB4_003C64B8);
-    t = *(f32 *)(s + 0xC4);
+    t = s->spline_position;
     if (t < 0.0f) {
-        vec_sub_ab(&d, &path->pts[0], s + 0x140);
+        vec_sub_ab(&d, &path->pts[0], &s->unk_140);
     } else {
         idx = (s32)t;
         if (idx == path->count - 1) {
-            vec_sub_ab(&d, s + 0x150, &path->pts[idx]);
+            vec_sub_ab(&d, &s->unk_150, &path->pts[idx]);
         } else {
             vec_sub_ab(&d, &path->pts[idx + 1], &path->pts[idx]);
         }
     }
-    func_00388830(&d, &d, 1.0f);
-    a = func_00388730(&d, o + 0xC0);
+    vec_set_length_us(&d, &d, 1.0f);
+    a = vec3_dot_us(&d, o->matrix);
     if (a <= 0.0f) {
         t3 = D_L01_001DECC8_003C64B8;
         a = D_L01_001DECC0_003C64B8;
@@ -143,9 +132,9 @@ s32 ship_flight_step(u8 *o, u8 *s) {
     }
     unused = 0.0f;
     r = 0;
-    func_003BEC60(&unused, s + 0xC8, h, t3 * 0.000277777785f, t3 * 0.000277777785f, a * 0.0166666675f);
-    t2 = ship_path_advance(s, path, &idx, *(f32 *)(s + 0xC4), *(f32 *)(s + 0xC8));
-    *(f32 *)(s + 0xC4) = t2;
+    approach_eased_us(&unused, &s->dist, h, t3 * 0.000277777785f, t3 * 0.000277777785f, a * 0.0166666675f);
+    t2 = ship_path_advance(s, path, &idx, s->spline_position, s->dist);
+    s->spline_position = t2;
     clamped = 0;
     if (!(idx < path->count - 1)) {
         idx = path->count - 1;
@@ -156,77 +145,77 @@ s32 ship_flight_step(u8 *o, u8 *s) {
         if (1.0f <= frac) {
             frac = 1.0f;
             r = 2;
-            *(f32 *)(s + 0xC4) = t2 - *(f32 *)(s + 0xC8) / path->pts[idx].w;
+            s->spline_position = t2 - s->dist / path->pts[idx].w;
         }
     }
-    ship_path_point(s, path, idx, o + 0x10, frac);
-    if (o[0x20] == 3 && !(idx < path->count - D_L01_001DED14_003C64B8)) {
+    ship_path_point(s, path, idx, &o->position, frac);
+    if (o->state == 3 && !(idx < path->count - D_L01_001DED14_003C64B8)) {
         func_L01_003C6400_003C64B8(o, s, pos, &tgt.x, &tgt.y);
         tgt.x = -tgt.x;
         tgt.y = -tgt.y;
-        tgt.x = func_00389380(tgt.x, *(f32 *)(m + 0x70));
+        tgt.x = angle_add_us(tgt.x, m->unk_70.x);
         lim1 = D_L01_001DECE0_003C64B8 * 0.017453292f;
         if (lim1 < tgt.y) {
             tgt.y = lim1;
         } else if (tgt.y < -lim1) {
             tgt.y = -lim1;
         }
-        tgt.y = func_00389380(tgt.y, *(f32 *)(m + 0x74));
-        tgt.z = *(f32 *)(m + 0x78);
-    } else if ((*(f32 *)(s + 0x14C) > 0.0f && idx == -1) || (*(f32 *)(s + 0x14C) < 0.0f && idx == 0)) {
+        tgt.y = angle_add_us(tgt.y, m->unk_70.y);
+        tgt.z = m->unk_70.z;
+    } else if ((s->unk_140.w > 0.0f && idx == -1) || (s->unk_140.w < 0.0f && idx == 0)) {
         func_L01_003C6400_003C64B8(o, s, pos, &tgt.x, &tgt.y);
-        tgt.x = func_00389380(tgt.x, *(f32 *)(m + 0x70));
+        tgt.x = angle_add_us(tgt.x, m->unk_70.x);
         lim2 = D_L01_001DECE0_003C64B8 * 0.017453292f;
         if (lim2 < tgt.y) {
             tgt.y = lim2;
         } else if (tgt.y < -lim2) {
             tgt.y = -lim2;
         }
-        tgt.y = func_00389380(tgt.y, *(f32 *)(m + 0x74));
-        tgt.z = *(f32 *)(o + 0xF8);
+        tgt.y = angle_add_us(tgt.y, m->unk_70.y);
+        tgt.z = o->rotation.z;
     } else {
-        v = *(f32 *)(s + 0xC8) * D_L01_001DECD0_003C64B8;
+        v = s->dist * D_L01_001DECD0_003C64B8;
         if (D_L01_001DECD4_003C64B8 < v) {
             v = D_L01_001DECD4_003C64B8;
         } else if (v < D_L01_001DECD8_003C64B8) {
             v = D_L01_001DECD8_003C64B8;
         }
-        t3 = ship_path_advance(s, path, &idx, *(f32 *)(s + 0xC4), v);
+        t3 = ship_path_advance(s, path, &idx, s->spline_position, v);
         idx = (s32)t3;
         ship_path_point(s, path, idx, (u8 *)&q, t3 - (f32)idx);
-        vec_sub_ab(&d2, &q, o + 0x10);
+        vec_sub_ab(&d2, &q, &o->position);
         tgt.x = 0.0f;
-        v = func_003887A0(&d2);
-        tgt.y = -func_00388A28(v, d2.z);
+        v = vec_length_xy_us(&d2);
+        tgt.y = -fast_atan2_us(v, d2.z);
         lim3 = D_L01_001DECE0_003C64B8 * 0.017453292f;
         if (lim3 < tgt.y) {
             tgt.y = lim3;
         } else if (tgt.y < -lim3) {
             tgt.y = -lim3;
         }
-        tgt.z = func_00388A28(d2.x, d2.y);
+        tgt.z = fast_atan2_us(d2.x, d2.y);
     }
     lim4 = 0.017453292f;
-    angle_approach(o + 0xF4, tgt.y, s + 0x134, 0, D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f,
+    angle_approach(&o->rotation.y, tgt.y, s->unk_134, 0, D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f,
                       D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECE8_003C64B8 * lim4 * 0.0166666675f);
-    angle_approach(o + 0xF8, tgt.z, s + 0x138, 0, D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f,
+    angle_approach(&o->rotation.z, tgt.z, &s->goal_138, 0, D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f,
                       D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECF0_003C64B8 * lim4 * 0.0166666675f);
-    tgt.x = func_00389380(tgt.x, *(f32 *)(s + 0x138) * *(f32 *)(s + 0xC8) * D_L01_001DED00_003C64B8);
+    tgt.x = angle_add_us(tgt.x, s->goal_138 * s->dist * D_L01_001DED00_003C64B8);
     lim5 = D_L01_001DECF4_003C64B8 * lim4;
     if (lim5 < tgt.x) {
         tgt.x = lim5;
     } else if (tgt.x < -lim5) {
         tgt.x = -lim5;
     }
-    angle_approach(o + 0xF0, tgt.x, s + 0x130, 0, D_L01_001DECFC_003C64B8 * 0.017453292f * 0.000277777785f,
+    angle_approach(&o->rotation, tgt.x, s->unk_130, 0, D_L01_001DECFC_003C64B8 * 0.017453292f * 0.000277777785f,
                       D_L01_001DECFC_003C64B8 * 0.017453292f * 0.000277777785f, D_L01_001DECF8_003C64B8 * 0.017453292f * 0.0166666675f);
-    *(vu0_q *)&tgt = *(vu0_q *)(m + 0x70);
+    tgt = m->unk_70;
     if (r == 2) {
-        if (D_L01_001DECDC_003C64B8 < fabs_asm(func_00389468(*(f32 *)(o + 0xF0), tgt.x))) {
+        if (D_L01_001DECDC_003C64B8 < fabs_asm(angle_between_us(o->rotation.x, tgt.x))) {
             r = 1;
-        } else if (D_L01_001DECDC_003C64B8 < fabs_asm(func_00389468(*(f32 *)(o + 0xF4), tgt.y))) {
+        } else if (D_L01_001DECDC_003C64B8 < fabs_asm(angle_between_us(o->rotation.y, tgt.y))) {
             r = 1;
-        } else if (D_L01_001DECDC_003C64B8 < fabs_asm(func_00389468(*(f32 *)(o + 0xF8), tgt.z))) {
+        } else if (D_L01_001DECDC_003C64B8 < fabs_asm(angle_between_us(o->rotation.z, tgt.z))) {
             r = 1;
         }
     }

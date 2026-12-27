@@ -3,14 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
-
-typedef struct {
-    u8 pad0[0x1C];
-    u8 *f1C;
-    u8 pad20[0x38];
-    s32 f58;
-    u8 pad5C[0x24];
-} MpSoundSlotView;
+#include "structs/shared_audio_records.h"
 
 
 /* localdecomp:start func_L39_005F3668 */
@@ -25,7 +18,7 @@ extern s32 sound_start(u8 *, s32, s32, s32, s32);
 s32 sound_play_variant_mp(u32 group, s32 b, s32 c, s32 flags, s32 moby, s32 volume) {
     s32 index;
     s32 slot;
-    u8 *sound;
+    struct SoundPlayVariantSound *sound;
 
     if (group == 0xFFFFFFFF) {
         return -1;
@@ -37,8 +30,8 @@ s32 sound_play_variant_mp(u32 group, s32 b, s32 c, s32 flags, s32 moby, s32 volu
     slot = sound_start(mp_level_sound_defs + index * 32, flags, moby, 0, volume);
     if (slot >= 0) {
         sound = mp_sound_state + (slot << 7);
-        *(s32 *)(sound + 220) = moby;
-        *(s16 *)(sound + 202) = index;
+        sound->moby = moby;
+        sound->unk_CA = index;
     }
     return slot;
 }

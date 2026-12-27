@@ -5,26 +5,13 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/camera/camera_options_list_layout.h"
+#include "structs/camera_types.h"
 
 /* declared by functions of L39_005E9FA0.c, which this file was cut from */
 extern s32 gui_context_index(void);
 extern s32 *list_widget_get(s32);
 
 /* localdecomp:start func_L39_005EA240 */
-typedef struct {
-    s32 f0;
-    void *cells;
-    s32 f8;
-    s32 fC;
-    s32 visible_rows;
-    s32 column_count;
-    f32 f18;
-    f32 top_y;
-    f32 row_height;
-    f32 a24[4];
-    f32 a34[4];
-    f32 a44[4];
-} CameraListParams;
 
 __asm__(".extern D_L39_00241120, 16");
 extern s32 *mp_local_player_count;
@@ -43,9 +30,7 @@ extern f32 camera_slider_left_x;
 extern f32 camera_slider_right_x;
 extern f32 camera_slider_label_width;
 
-extern s32 gui_context_index(void);
 extern void *mp_text_buffer_get(s32);
-extern s32 *list_widget_get(s32);
 extern s32 list_widget_init(void *, void *);
 extern s32 gui_text_table_cell(void *, s32, s32);
 extern void list_widget_set_highlight(void *, f32, f32, f32, f32, f32, s32);
@@ -71,7 +56,7 @@ static __inline__ void setFrame_005EA240(void *list, f32 x, f32 y, f32 width, f3
    labels. In split screen it also widens column 0 to the longest label, fits the text to the
    width and rebuilds the list with the new scale. */
 void camera_options_list_layout(void) {
-    CameraListParams params;
+    PauseListParams params;
     f32 column_widths[4];
     f32 text_scale;
     f32 text_height;
@@ -110,27 +95,27 @@ void camera_options_list_layout(void) {
     }
     D_001D8590_sda = 0.139494f;
     D_001D858C_sda = 0.221012f;
-    params.f0 = 0x200;
+    params.unk_00 = 0x200;
     params.cells = mp_text_buffer_get(player);
-    params.f8 = 20;
-    params.fC = 5;
+    params.unk_08 = 20;
+    params.option_count = 5;
     params.visible_rows = 5;
     params.column_count = 2;
-    params.f18 = 1.0f;
+    params.text_height = 1.0f;
     params.top_y = D_001D858C_sda;
     params.row_height = D_001D8590_sda;
-    params.a24[0] = camera_slider_left_x;
-    params.a24[1] = camera_slider_right_x;
-    params.a24[2] = 1.0f;
-    params.a24[3] = 1.0f;
-    params.a34[0] = camera_slider_label_width;
-    params.a34[1] = camera_slider_right_x - camera_slider_left_x - camera_slider_label_width;
-    params.a34[2] = 0.0f;
-    params.a34[3] = 0.0f;
-    params.a44[0] = 0.0f;
-    params.a44[1] = 0.0f;
-    params.a44[2] = 0.0f;
-    params.a44[3] = 0.0f;
+    params.unk_24[0] = camera_slider_left_x;
+    params.unk_24[1] = camera_slider_right_x;
+    params.unk_24[2] = 1.0f;
+    params.unk_24[3] = 1.0f;
+    params.unk_34[0] = camera_slider_label_width;
+    params.unk_34[1] = camera_slider_right_x - camera_slider_left_x - camera_slider_label_width;
+    params.unk_34[2] = 0.0f;
+    params.unk_34[3] = 0.0f;
+    params.unk_44[0] = 0.0f;
+    params.unk_44[1] = 0.0f;
+    params.unk_44[2] = 0.0f;
+    params.unk_44[3] = 0.0f;
     list_widget_init(list_widget_get(context), &params);
     setFrame_005EA240(list_widget_get(context), list_x, 0.815506f, 0.045f, 0.0425f, 0.35f);
     list_widget_set_panel_style(list_widget_get(context), 1, 0.023f, 0.00666f, 0.03f);
@@ -167,9 +152,9 @@ void camera_options_list_layout(void) {
             text_scale = 1.0f;
         }
                 text_height = text_scale;
-        params.f18 = text_height;
-        params.a34[0] = column_widths[0];
-        params.a34[1] = column_widths[1];
+        params.text_height = text_height;
+        params.unk_34[0] = column_widths[0];
+        params.unk_34[1] = column_widths[1];
         list_widget_init(list_widget_get(context), &params);
         setFrame_005EA240(list_widget_get(context), 0.5f, 0.815506f, 0.09f, 0.0425f, 0.35f);
         list_widget_set_panel_style(list_widget_get(context), 1, 0.023f, 0.00666f, 0.03f);

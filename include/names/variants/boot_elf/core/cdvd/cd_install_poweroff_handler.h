@@ -6,10 +6,6 @@
 #define cd_init_in_progress D_0013F924_0012AE20
 #undef cd_poweroff_handler_installed
 #define cd_poweroff_handler_installed D_0013F948_0012AE20
-#undef cd_user_callback
-#define cd_user_callback D_15A140
-#undef cd_callback_gp
-#define cd_callback_gp D_15A144
 #undef kprintf
 #define kprintf func_00121760_0012AEA8
 #undef cd_create_semaphores

@@ -39,8 +39,10 @@ extern s32 sce_sif_bind_rpc(void *, s32, s32);
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start mp_headset_init */
-/* mp_headset_init: Bind the headset RPC service and register the shared status word. Use allocate
- * and release or the default heap for large transfers. Return 0. Fatal setup errors spin. */
+/*
+ * Bind the headset RPC service and register the shared status word. Use allocate and release or
+ * the default heap for large transfers. Return 0. Fatal setup errors spin.
+ */
 s32 mp_headset_init(VoiceAlloc allocate, VoiceFree release)
 {
     s32 delay;
@@ -165,8 +167,10 @@ extern const char headset_missing_mode_text[];
 extern const char headset_open_error_text[];
 
 /* localdecomp:start headset_open_stream */
-/* headset_open_stream: Open device with the stream formats in config. Write the returned handle
- * and return the device status or an RPC error. */
+/*
+ * Open device with the stream formats in config. Write the returned handle and return the device
+ * status or an RPC error.
+ */
 s32 headset_open_stream(s32 device, VoiceStreamConfig *config, s32 *handle)
 {
     s32 result;
@@ -208,8 +212,10 @@ extern void *func_0011D380(void *, const void *, u32);
 extern const char headset_read_error_text[];
 
 /* localdecomp:start headset_read */
-/* headset_read: Read up to size bytes from handle in the selected direction into data. Update
- * size with the count and return device status or an error. */
+/*
+ * Read up to size bytes from handle in the selected direction into data. Update size with the
+ * count and return device status or an error.
+ */
 s32 headset_read(s32 handle, s32 direction, void *data, s32 *size)
 {
     s32 result;
@@ -250,8 +256,10 @@ extern const char headset_write_size_text[];
 extern const char headset_write_error_text[];
 
 /* localdecomp:start headset_write */
-/* headset_write: Send size bytes from data to handle in the selected direction. Update size with
- * the accepted count and return device status or an error. */
+/*
+ * Send size bytes from data to handle in the selected direction. Update size with the accepted
+ * count and return device status or an error.
+ */
 s32 headset_write(s32 handle, s32 direction, void *data, s32 *size)
 {
     s32 result;
@@ -288,13 +296,6 @@ s32 headset_write(s32 handle, s32 direction, void *data, s32 *size)
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0018EF28);
 
-extern VoiceRpc *headset_rpc_buffer;
-extern s32 headset_rpc_semaphore;
-extern u8 headset_rpc_client[];
-extern s32 func_001262A0(s32);
-extern s32 func_0011E718(const char *, ...);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
-extern s32 headset_transfer_limit;
 extern VoiceEvent headset_pending_event;
 extern s32 sce_sif_check_stat_rpc(void *);
 extern void headset_finish_read(VoiceEvent *);
@@ -304,8 +305,10 @@ extern const char headset_read_busy_text[];
 extern const char headset_async_read_error_text[];
 
 /* localdecomp:start headset_read_async */
-/* headset_read_async: Start a read from handle in direction into data. The completion handler
- * updates size and unlocks the buffer. Return 0 or an error. */
+/*
+ * Start a read from handle in direction into data. The completion handler updates size and unlocks
+ * the buffer. Return 0 or an error.
+ */
 s32 headset_read_async(s32 handle, s32 direction, void *data, s32 *size)
 {
     if (headset_rpc_semaphore == -1) {
@@ -342,15 +345,16 @@ s32 headset_read_async(s32 handle, s32 direction, void *data, s32 *size)
 /* localdecomp:end headset_read_async */
 
 extern void headset_finish_write(VoiceEvent *);
-extern void *func_0011D380(void *, const void *, u32);
 extern const char headset_async_write_buffer_text[];
 extern const char headset_async_write_size_text[];
 extern const char headset_write_busy_text[];
 extern const char headset_async_write_error_text[];
 
 /* localdecomp:start headset_write_async */
-/* headset_write_async: Copy size bytes from data and start a write to handle in direction.
- * Completion updates size and unlocks the buffer. Return 0 or an error. */
+/*
+ * Copy size bytes from data and start a write to handle in direction. Completion updates size and
+ * unlocks the buffer. Return 0 or an error.
+ */
 s32 headset_write_async(s32 handle, s32 direction, void *data, s32 *size)
 {
     if (headset_rpc_semaphore == -1) {
@@ -388,14 +392,10 @@ s32 headset_write_async(s32 handle, s32 direction, void *data, s32 *size)
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0018F230);
 
-extern s32 headset_rpc_semaphore;
-extern s32 *headset_change_word;
 extern const char headset_missing_state_text[];
-extern s32 func_0011E718(const char *, ...);
 
 /* localdecomp:start headset_take_changes */
-/* headset_take_changes: Read and clear the uncached device change word. Store it in state and
- * return 0 or an error. */
+/* Read and clear the uncached device change word. Store it in state and return 0 or an error. */
 s32 headset_take_changes(s32 *state)
 {
     if (headset_rpc_semaphore == -1) {
@@ -411,19 +411,15 @@ s32 headset_take_changes(s32 *state)
 }
 /* localdecomp:end headset_take_changes */
 
-extern VoiceRpc *headset_rpc_buffer;
 
-extern u8 headset_rpc_client[];
-extern s32 func_001262A0(s32);
-extern s32 func_00126280(s32);
-
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 extern const char headset_missing_info_text[];
 extern const char headset_query_error_text[];
 
 /* localdecomp:start headset_get_device_info */
-/* headset_get_device_info: Query device with command 1 and copy its descriptor into info. Return
- * the server status or an error. */
+/*
+ * Query device with command 1 and copy its descriptor into info. Return the server status or an
+ * error.
+ */
 s32 headset_get_device_info(s32 device, void *info)
 {
     s32 result;
@@ -452,8 +448,7 @@ s32 headset_get_device_info(s32 device, void *info)
 extern const char headset_close_error_text[];
 
 /* localdecomp:start headset_close_stream */
-/* headset_close_stream: Close stream handle with command 3. Return the device status or an RPC
- * error. */
+/* Close stream handle with command 3. Return the device status or an RPC error. */
 s32 headset_close_stream(s32 handle)
 {
     s32 result;
@@ -477,8 +472,7 @@ s32 headset_close_stream(s32 handle)
 extern const char headset_capture_error_text[];
 
 /* localdecomp:start headset_start_capture */
-/* headset_start_capture: Start capture on handle with command 4 so the game can read input.
- * Return status or an error. */
+/* Start capture on handle with command 4 so the game can read input. Return status or an error. */
 s32 headset_start_capture(s32 handle)
 {
     s32 result;
@@ -500,7 +494,7 @@ s32 headset_start_capture(s32 handle)
 /* localdecomp:end headset_start_capture */
 
 /* localdecomp:start headset_stop_capture */
-/* headset_stop_capture: Stop capture on handle with command 5. Return status or an error. */
+/* Stop capture on handle with command 5. Return status or an error. */
 s32 headset_stop_capture(s32 handle)
 {
     s32 result;
@@ -524,8 +518,7 @@ s32 headset_stop_capture(s32 handle)
 extern const char headset_playback_error_text[];
 
 /* localdecomp:start headset_start_playback */
-/* headset_start_playback: Start output on handle with command 6 before writing samples. Return
- * status or an error. */
+/* Start output on handle with command 6 before writing samples. Return status or an error. */
 s32 headset_start_playback(s32 handle)
 {
     s32 result;
@@ -549,8 +542,7 @@ s32 headset_start_playback(s32 handle)
 extern const char headset_control_error_text[];
 
 /* localdecomp:start headset_stop_playback */
-/* headset_stop_playback: Stop output on handle with command 7 before closing the stream. Return
- * status or an error. */
+/* Stop output on handle with command 7 before closing the stream. Return status or an error. */
 s32 headset_stop_playback(s32 handle)
 {
     s32 result;
@@ -573,18 +565,12 @@ s32 headset_stop_playback(s32 handle)
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0018F850);
 
-extern VoiceRpc *headset_rpc_buffer;
-extern s32 headset_rpc_semaphore;
-extern u8 headset_rpc_client[];
-extern s32 func_001262A0(s32);
-extern s32 func_00126280(s32);
-extern s32 func_0011E718(const char *, ...);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
-extern const char headset_control_error_text[];
 
 /* localdecomp:start headset_set_level_13 */
-/* headset_set_level_13: Send level for channel on handle with command 13. The game uses 94 at
- * open. Return status or an error. */
+/*
+ * Send level for channel on handle with command 13. The game uses 94 at open. Return status or an
+ * error.
+ */
 s32 headset_set_level_13(s32 handle, u8 channel, u8 level)
 {
     s32 result;
@@ -608,8 +594,10 @@ s32 headset_set_level_13(s32 handle, u8 channel, u8 level)
 /* localdecomp:end headset_set_level_13 */
 
 /* localdecomp:start headset_set_level_14 */
-/* headset_set_level_14: Send level for channel on handle with command 14. The game uses 21 at
- * open. Return status or an error. */
+/*
+ * Send level for channel on handle with command 14. The game uses 21 at open. Return status or an
+ * error.
+ */
 s32 headset_set_level_14(s32 handle, u8 channel, u8 level)
 {
     s32 result;
@@ -632,12 +620,12 @@ s32 headset_set_level_14(s32 handle, u8 channel, u8 level)
 }
 /* localdecomp:end headset_set_level_14 */
 
-extern s32 headset_async_status;
-extern s32 sce_sif_check_stat_rpc(void *);
 
 /* localdecomp:start headset_sync */
-/* headset_sync: Wait for completion when mode is zero or poll once otherwise. Return busy status
- * or an initialization error and optionally write result when complete. */
+/*
+ * Wait for completion when mode is zero or poll once otherwise. Return busy status or an
+ * initialization error and optionally write result when complete.
+ */
 s32 headset_sync(s32 mode, s32 *result)
 {
     s32 busy;
@@ -662,12 +650,13 @@ s32 headset_sync(s32 mode, s32 *result)
 }
 /* localdecomp:end headset_sync */
 
-extern void *func_0011D380(void *, const void *, u32);
 extern s32 func_00126290(s32);
 
 /* localdecomp:start headset_finish_read */
-/* headset_finish_read: Copy the returned payload into the buffer saved in event. Report the byte
- * count and status and release the transfer semaphore. */
+/*
+ * Copy the returned payload into the buffer saved in event. Report the byte count and status and
+ * release the transfer semaphore.
+ */
 void headset_finish_read(VoiceEvent *event)
 {
     func_0011D380(event->data, (u8 *)headset_rpc_buffer + 48, headset_rpc_buffer->payload.size);
@@ -677,13 +666,9 @@ void headset_finish_read(VoiceEvent *event)
 }
 /* localdecomp:end headset_finish_read */
 
-extern VoiceRpc *headset_rpc_buffer;
-extern s32 headset_rpc_semaphore;
-extern s32 func_00126290(s32);
 
 /* localdecomp:start headset_finish_write */
-/* headset_finish_write: Report the accepted byte count and status through event and release the
- * transfer semaphore. */
+/* Report the accepted byte count and status through event and release the transfer semaphore. */
 void headset_finish_write(VoiceEvent *event) {
     *event->out = headset_rpc_buffer->payload.size;
     event->status = headset_rpc_buffer->result;

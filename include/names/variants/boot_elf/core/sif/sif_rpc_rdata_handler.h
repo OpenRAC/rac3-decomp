@@ -2,52 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_SIF_SIF_RPC_RDATA_HANDLER_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_SIF_SIF_RPC_RDATA_HANDLER_H
 
-#undef kernel_request_stack
-#define kernel_request_stack D_152400
-#undef kernel_request_sema
-#define kernel_request_sema D_152800
-#undef kernel_request_queue
-#define kernel_request_queue D_152808
-#undef deci2_open_work_buffer
-#define deci2_open_work_buffer D_152C10
-#undef tty_input_ring
-#define tty_input_ring D_152C40
-#undef tty_state
-#define tty_state D_152D50
-#undef tty_state_001203F0
-#define tty_state_001203F0 D_152D50_001203F0
-#undef tty_send_packet
-#define tty_send_packet D_152D80
-#undef deci2_line_buffer
-#define deci2_line_buffer D_153000
-#undef sif_cmd_receive_buffer
-#define sif_cmd_receive_buffer D_153080
-#undef sif_cmd_send_buffer
-#define sif_cmd_send_buffer D_153100
-#undef sif_cmd_init_packet
-#define sif_cmd_init_packet D_153140
-#undef sif_cmd_dma_handler_id
-#define sif_cmd_dma_handler_id D_153154
-#undef sif_cmd_data
-#define sif_cmd_data D_153158
-#undef sif_cmd_remote_buffer
-#define sif_cmd_remote_buffer D_153160
-#undef sif_cmd_system_table_ptr
-#define sif_cmd_system_table_ptr D_153164
-#undef sif_cmd_user_table_ptr
-#define sif_cmd_user_table_ptr D_15316C
-#undef sif_cmd_system_table
-#define sif_cmd_system_table D_153180
-#undef sif_sreg
-#define sif_sreg D_153300
-#undef boot_gp
-#define boot_gp D_1DC8B0
-#undef wait_sema_syscall
-#define wait_sema_syscall func_0011EE60_0011FA10
-#undef tty_queue_write_advance
-#define tty_queue_write_advance func_00120060_001200E0
-#undef kprintf_format_00121718
-#define kprintf_format_00121718 func_00120908_00121718
 #undef i_set_alarm
 #define i_set_alarm func_00125E48_001223F8
 

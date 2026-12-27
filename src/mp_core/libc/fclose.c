@@ -57,8 +57,6 @@ s32 func_0011A7A0(StdioFile *stream) {
 }
 /* localdecomp:end func_0011A7A0 */
 
-extern void *mp_libc_context[];
-extern void stdio_init(void *);
 extern s32 stdio_walk_files(void *, void *);
 
 /* localdecomp:start func_0011A8A0 */
@@ -87,7 +85,7 @@ s32 func_0011A8A0(StdioFile *stream) {
     /* Line buffered and unbuffered streams must go through the write path again. */
     stream->writeSpace = (flagsOrWritten & 3) ? 0 : stream->size;
     while (remaining > 0) {
-        flagsOrWritten = stream->write(stream->cookie, (char *)cursor, remaining);
+        flagsOrWritten = stream->write(stream->cookie, cursor, remaining);
         if (flagsOrWritten <= 0) {
             stream->flags |= 0x40;
             return -1;

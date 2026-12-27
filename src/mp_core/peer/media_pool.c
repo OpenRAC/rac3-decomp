@@ -12,50 +12,49 @@ extern void peer_free_state(PeerState *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start peer_get_media_pool */
-/* peer_get_media_pool: Return the media resource pool held by state. */
+/* Return the media resource pool held by state. */
 u32 peer_get_media_pool(const u32 *state) {
     return state[23];
 }
 /* localdecomp:end peer_get_media_pool */
 
 /* localdecomp:start peer_reset_audio_sequence */
-/* peer_reset_audio_sequence: Restart the audio sequence in state for a new codec. */
+/* Restart the audio sequence in state for a new codec. */
 void peer_reset_audio_sequence(u32 *state) {
     state[1] = 0;
 }
 /* localdecomp:end peer_reset_audio_sequence */
 
 /* localdecomp:start peer_reset_image_sequence */
-/* peer_reset_image_sequence: Restart image numbering in state after the last frame. */
+/* Restart image numbering in state after the last frame. */
 void peer_reset_image_sequence(u32 *state) {
     state[2] = 0;
 }
 /* localdecomp:end peer_reset_image_sequence */
 
 /* localdecomp:start peer_next_audio_sequence */
-/* peer_next_audio_sequence: Return the current audio number in state and advance it. */
+/* Return the current audio number in state and advance it. */
 u32 peer_next_audio_sequence(u32 *state) {
     return state[1]++;
 }
 /* localdecomp:end peer_next_audio_sequence */
 
 /* localdecomp:start peer_next_image_sequence */
-/* peer_next_image_sequence: Return the current image number in state and advance it. */
+/* Return the current image number in state and advance it. */
 u32 peer_next_image_sequence(u32 *state) {
     return state[2]++;
 }
 /* localdecomp:end peer_next_image_sequence */
 
 /* localdecomp:start peer_next_packet_sequence */
-/* peer_next_packet_sequence: Return the packet number in state and advance it for the next
- * datagram. */
+/* Return the packet number in state and advance it for the next datagram. */
 u32 peer_next_packet_sequence(u32 *state) {
     return state[0]++;
 }
 /* localdecomp:end peer_next_packet_sequence */
 
 /* localdecomp:start peer_open_transport */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 75 diffs: the second buffer test fills its delay slot with config's address
  * from the memset after it (retail: the lui of D_001A1B88 from inside the block), which shifts the
  * rest by two words; the memset's and the open loop's setup are scheduled in a different order,
@@ -146,7 +145,7 @@ typedef struct {
     u8 pad08[4];
     u32 port;
     u8 pad10[4];
-    s32 id;
+    s32 local_id;
     s32 flags;
     u8 pad1c[4];
 } PeerNodeInfo;
@@ -169,9 +168,10 @@ extern PeerBufferApi *dme_image_api;
 extern void *peer_add_channel(void **session, void *record, u32 index);
 extern void *func_0011D534(void *, s32, u32);
 
-/* peer_open_transport: Initialize peer from params, allocate image planes and open the socket.
- * Add the local peer to channel zero. Return 1 if already open, -1 on hard failure or 0 after
- * setup. */
+/*
+ * Initialize peer from params, allocate image planes and open the socket. Add the local peer to
+ * channel zero. Return 1 if already open, -1 on hard failure or 0 after setup.
+ */
 s32 peer_open_transport(PeerContext *peer, PeerTransportParams *params) {
     extern void *peer_allocate_media_pool(s32 first, s32 second);
     extern PeerNode *peer_create_member(PeerContext *, PeerNodeInfo *);
@@ -186,7 +186,7 @@ s32 peer_open_transport(PeerContext *peer, PeerTransportParams *params) {
     if (peer->ready) {
         return 1;
     }
-    peer_add_channel((void **)peer, 0, 3);
+    peer_add_channel(peer, 0, 3);
     peer->channels = params->channels;
     peer->readAudio = params->readAudio;
     peer->notifyDuplicates = params->notifyDuplicates;
@@ -202,7 +202,7 @@ s32 peer_open_transport(PeerContext *peer, PeerTransportParams *params) {
     if (peer->channels <= 0) {
         peer->channels = 1;
     }
-    peer->streams = peer_allocate_media_pool((s32)peer, peer->channels);
+    peer->streams = peer_allocate_media_pool(peer, peer->channels);
     peer->width = params->width;
     peer->height = params->height;
     if (peer->hasBuffers) {
@@ -249,7 +249,7 @@ retry:
     }
     dme_transport_api->getAddress(peer->handle, &peer->address, &peer->port);
     func_0011D534(&info, 0, sizeof(info));
-    info.id = peer->localId;
+    info.local_id = peer->localId;
     info.address = peer->address;
     info.port = peer->port;
     info.flags = 0;
@@ -508,8 +508,9 @@ extern void peer_free_media_pool();
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start peer_free_state */
-/* peer_free_state: Tear down channels, participants, media resources, socket and image planes
- * before freeing peer. */
+/*
+ * Tear down channels, participants, media resources, socket and image planes before freeing peer.
+ */
 void peer_free_state(PeerState *peer) {
     if (!peer) {
         return;
@@ -519,7 +520,7 @@ void peer_free_state(PeerState *peer) {
         peer_free_room(peer_detach_channel(peer, peer_next_room_link(peer->channels)));
     }
     while (peer->entries) {
-        peer_remove_member(peer, peer->entries->payload.params.id);
+        peer_remove_member(peer, peer->entries->payload.params.member_id);
     }
     if (peer->resource) {
         peer_free_media_pool(peer->resource);
@@ -559,8 +560,6 @@ void peer_free_state(PeerState *peer) {
 /* localdecomp:end peer_free_state */
 
 /* localdecomp:start peer_connect_server */
-/* The connect fields of a PeerState: the state at 0xBC (1 while connecting) and, after the
-   host name and port, whether the caller waits for the result (0) or not. */
 typedef struct {
     u8 pad00[0x8C];
     void *handle;
@@ -575,7 +574,7 @@ typedef struct {
 typedef struct {
     u32 address;
     u32 port;
-} PeerAddress_1764C8 __attribute__((aligned(8)));
+} PeerAddress __attribute__((aligned(8)));
 
 extern s32 func_00120884();
 extern char *func_00120D28(char *, const char *, u32);
@@ -584,10 +583,12 @@ extern void peer_delay(u32);
 /* s32 as in 17C2B8.c: the call then sets $v0, which steers the loop load to $v1. */
 extern s32 peer_update(void *);
 
-/* peer_connect_server: Start a connection from peer to host and port. Unless async is set, poll
- * every 20 ms until the state changes. Return 0 or -1 for bad input or a failed start. */
+/*
+ * Start a connection from peer to host and port. Unless async is set, poll every 20 ms until the
+ * state changes. Return 0 or -1 for bad input or a failed start.
+ */
 s32 peer_connect_server(PeerConnectState *peer, const char *host, u32 port, s32 async) {
-    PeerAddress_1764C8 address;
+    PeerAddress address;
 
     if (peer == 0 || host == 0 || func_00120884(host) == 0 || port == 0) {
         return -1;
@@ -596,7 +597,7 @@ s32 peer_connect_server(PeerConnectState *peer, const char *host, u32 port, s32 
     peer->port = port;
     peer->async = async;
     peer->state = 1;
-    address = (PeerAddress_1764C8){0, 0};
+    address = (PeerAddress){0, 0};
     address.address = dme_pack_ipv4(host);
     address.port = (u16)port;
     if (dme_transport_api->connect(peer->handle, &address) != 0) {
@@ -614,8 +615,7 @@ extern s32 peer_leave_channel(PeerState *, s32);
 extern void peer_reset_room(PeerRoom *);
 
 /* localdecomp:start peer_disconnect */
-/* peer_disconnect: Leave the current channel, clear the channel list state and drop the connected
- * flag on peer. */
+/* Leave the current channel, clear the channel list state and drop the connected flag on peer. */
 void peer_disconnect(PeerState *peer) {
     if (peer->current > 0) {
         peer_leave_channel(peer, peer->current);
@@ -631,8 +631,10 @@ extern s32 peer_read_datagram(PeerState *ctx, void *buffer, s32 capacity, u32 *o
 extern s32 peer_dispatch_packet(PeerState *ctx, u32 address, u32 port, u8 *buffer, s32 length);
 
 /* localdecomp:start peer_receive_packets */
-/* peer_receive_packets: Read and dispatch datagrams for peer until none remain. Return 0 or -1 on
- * receive or dispatch failure. */
+/*
+ * Read and dispatch datagrams for peer until none remain. Return 0 or -1 on receive or dispatch
+ * failure.
+ */
 s32 peer_receive_packets(PeerState *peer) {
     u8 buffer[0x500];
     u32 address;
@@ -661,8 +663,10 @@ s32 peer_receive_packets(PeerState *peer) {
 extern s32 peer_send_audio(PeerState *, s32, void *, s32);
 
 /* localdecomp:start peer_poll_audio */
-/* peer_poll_audio: Pull audio from receiver and send it on the channel. Use now to end a silent
- * stream after 1500 ticks. Return the accumulated callback count. */
+/*
+ * Pull audio from receiver and send it on the channel. Use now to end a silent stream after 1500
+ * ticks. Return the accumulated callback count.
+ */
 s32 peer_poll_audio(PeerState *receiver, u32 now) {
     u8 buffer[0x800];
     s32 streamType = 0;
@@ -671,7 +675,7 @@ s32 peer_poll_audio(PeerState *receiver, u32 now) {
 
     do {
         bytesRead = receiver->receive(receiver, &streamType, buffer, 0x800);
-        total = (s32)((u32)total + (u32)bytesRead);
+        total = (s32)(total + bytesRead);
         if (bytesRead > 0) {
             peer_send_audio(receiver, streamType, buffer, bytesRead);
             receiver->lastReceive = now;
@@ -703,7 +707,7 @@ typedef struct PeerEntry {
     u32 port;
     u32 altPort;
     u32 channel;
-    u32 id;
+    u32 sender_id;
 } PeerEntry;
 
 typedef struct {
@@ -731,7 +735,7 @@ extern s32 peer_receive_image();
 extern s32 peer_receive_control();
 
 /* localdecomp:start peer_update */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 4 diffs: with the two marked barriers (4 diffs) the argument moves of the
  * func_00175D40 and func_0017B4F0(e, 0x4000) calls come in the other order; without them (40
  * diffs) sched1's interblock pass moves func_0017B4D8's argument move into the loop test and the
@@ -750,8 +754,7 @@ typedef struct {
     s32 pending;
 } PeerImageSendView;
 
-/* peer_update: Poll transport and channel state for session, then service audio and image queues.
- * Return 0. */
+/* Poll transport and channel state for session, then service audio and image queues. Return 0. */
 s32 peer_update(void *session) {
     extern u32 peer_clock(void);
     extern s32 peer_receive_packets(PeerState *ctx);
@@ -773,7 +776,7 @@ s32 peer_update(void *session) {
     u32 flags;
 
     if (peer_receive_packets(ctx) == 0 && peer_refresh_routes(ctx) == 0 && ctx->current > 0) {
-        link = peer_find_channel((s32 *)ctx, ctx->current);
+        link = peer_find_channel(ctx, ctx->current);
         if (link != 0) {
             peer_tick_room(link);
         }
@@ -785,17 +788,17 @@ s32 peer_update(void *session) {
     if (audioBytes <= 8000 && ((PeerImageSendView *)ctx)->pending != 0) {
         peer_send_image(ctx);
     }
-    if (ctx->current != 0 && peer_find_channel((s32 *)ctx, ctx->current) != 0) {
-        entry = (PeerMediaMember *)ctx->entries;
+    if (ctx->current != 0 && peer_find_channel(ctx, ctx->current) != 0) {
+        entry = ctx->entries;
         goto next;
 loop:
         /* FAKEMATCH: barrier: keeps the argument move of func_0017B4D8 out of the loop test */
         __asm__ volatile("");
-        flags = peer_media_flags((u32 *)entry);
+        flags = peer_media_flags(entry);
         /* An image is ready. Bits 12 and 13 below request audio delivery or a flush. */
         if (flags & 0x40000000) {
             peer_decode_image(ctx, entry);
-            peer_unmark_media((u32 *)entry, 0x40000000);
+            peer_unmark_media(entry, 0x40000000);
         }
         if (flags & 0x3000) {
             peer_drain_audio(ctx, entry);
@@ -804,12 +807,12 @@ loop:
         /* FAKEMATCH: barrier: stops the 0x3000 test taking its delay slot from this test */
         __asm__ volatile("");
         if ((flags & 0x4000) && (s32)(now - entry->sent) > 1500) {
-            peer_unmark_media((u32 *)entry, 0x4000);
-            peer_mark_media((u32 *)entry, 0x2000);
+            peer_unmark_media(entry, 0x4000);
+            peer_mark_media(entry, 0x2000);
         }
 next:
         entry = entry->next;
-        if (entry != 0 && entry != (PeerMediaMember *)ctx->record) {
+        if (entry != 0 && entry != ctx->record) {
             goto loop;
         }
     }
@@ -939,9 +942,11 @@ __asm__(
 #endif
 /* localdecomp:end peer_update */
 /* localdecomp:start peer_refresh_routes */
-/* Both branches send the same probe. The retail sltiu count test survives GCC merging them. */
-/* peer_refresh_routes: Probe unresolved addresses every 200 ticks and known routes every 1500.
- * Set flag 2 on peer once all routes resolve. Return 0. */
+/* The retail sltiu count test survives GCC merging them. */
+/*
+ * Probe unresolved addresses every 200 ticks and known routes every 1500. Set flag 2 on peer once
+ * all routes resolve. Return 0.
+ */
 s32 peer_refresh_routes(PeerState *peer) {
     PeerEntry *entry = (PeerEntry *)peer->entries;
     s32 resolved = 0;
@@ -961,11 +966,11 @@ s32 peer_refresh_routes(PeerState *peer) {
         }
         /* Both retry branches send another probe. */
         if ((entry->state && (u32)entry->count < 30) || (!entry->state && (u32)entry->count < 100)) {
-            peer_probe_route(peer, entry->id);
+            peer_probe_route(peer, entry->sender_id);
             entry->time = now;
             entry->count++;
         } else {
-            peer_probe_route(peer, entry->id);
+            peer_probe_route(peer, entry->sender_id);
             entry->time = now;
             entry->count++;
         }
@@ -997,8 +1002,10 @@ extern void peer_describe_room();
 extern void peer_build_header(void *, u8 *, s32, s32);
 extern s32 peer_broadcast(void *, u32, u8 *, const void *, u32);
 
-/* peer_create_channel: Create a named channel on peer with mode and return its number in id.
- * Reject missing or duplicate names with 1. Otherwise return the announcement result. */
+/*
+ * Create a named channel on peer with mode and return its number in id. Reject missing or
+ * duplicate names with 1. Otherwise return the announcement result.
+ */
 s32 peer_create_channel(PeerState *peer, u32 mode, s32 *id, char *name) {
     PeerChannelPacketHeader header;
     PeerChannelRecord info;
@@ -1033,9 +1040,11 @@ s32 peer_create_channel(PeerState *peer, u32 mode, s32 *id, char *name) {
 }
 /* localdecomp:end peer_create_channel */
 /* localdecomp:start peer_dispatch_packet */
-/* peer_dispatch_packet: Match length bytes in buffer to a sender by address and port on session.
- * Verify framing and route media or control messages. Return 0 for ignored packets, -1 for
- * invalid lengths or the handler result. */
+/*
+ * Match length bytes in buffer to a sender by address and port on session. Verify framing and
+ * route media or control messages. Return 0 for ignored packets, -1 for invalid lengths or the
+ * handler result.
+ */
 s32 peer_dispatch_packet(PeerState *session, u32 address, u32 port, u8 *buffer, s32 length) {
     PeerHeader header;
     PeerEntry *peer;
@@ -1094,7 +1103,7 @@ s32 peer_dispatch_packet(PeerState *session, u32 address, u32 port, u8 *buffer, 
     }
     peer->time = now;
     peer->count = 0;
-    senderId = peer->id;
+    senderId = peer->sender_id;
     target = (PeerEntry *)peer_lookup_member(session->entries, header.id);
     if (target == 0) {
         return 0;
@@ -1122,7 +1131,7 @@ s32 peer_dispatch_packet(PeerState *session, u32 address, u32 port, u8 *buffer, 
     }
     if (header.channel != 0) {
         if (header.channel != target->channel || header.channel != session->current) {
-            peer_probe_route(session, target->id);
+            peer_probe_route(session, target->sender_id);
             target->time = now;
             target->count++;
             if (header.channel != session->current) {
@@ -1161,8 +1170,10 @@ extern u32 peer_sent_bytes;
 extern u32 peer_failed_send_bytes;
 
 /* localdecomp:start peer_send_packet */
-/* peer_send_packet: Prefix size bytes of data with the eight-byte header and send to id on
- * session. Return 0 or -1 for bad size, missing peer or failed send. */
+/*
+ * Prefix size bytes of data with the eight-byte header and send to id on session. Return 0 or -1
+ * for bad size, missing peer or failed send.
+ */
 s32 peer_send_packet(PeerState *session, u32 id, const void *header, const void *data, u32 size) {
     u8 buffer[0x500];
     LobbyNode *state;
@@ -1183,18 +1194,18 @@ s32 peer_send_packet(PeerState *session, u32 id, const void *header, const void 
     length += size;
 
     /* Mode 0 tries both routes, 1 the alternate and 2 the primary. */
-    if (state->payload.params.field04 && state->mode < 2) {
-        if (!state->payload.params.field0C) {
+    if (state->payload.params.alternate_address && state->mode < 2) {
+        if (!state->payload.params.unk_0C) {
             return -1;
         }
-        if (length != peer_send_datagram(session, buffer, length, state->payload.params.field04, state->payload.params.field0C))
+        if (length != peer_send_datagram(session, buffer, length, state->payload.params.alternate_address, state->payload.params.unk_0C))
             result = -1;
     }
-    if (state->payload.params.field00 && (state->mode == 2 || state->mode == 0)) {
-        if (!state->payload.params.field08) {
+    if (state->payload.params.primary_address && (state->mode == 2 || state->mode == 0)) {
+        if (!state->payload.params.unk_08) {
             return -1;
         }
-        if (length != peer_send_datagram(session, buffer, length, state->payload.params.field00, state->payload.params.field08))
+        if (length != peer_send_datagram(session, buffer, length, state->payload.params.primary_address, state->payload.params.unk_08))
             result = -1;
     }
     return result;
@@ -1202,8 +1213,10 @@ s32 peer_send_packet(PeerState *session, u32 id, const void *header, const void 
 /* localdecomp:end peer_send_packet */
 
 /* localdecomp:start peer_send_datagram */
-/* peer_send_datagram: Send length bytes of data via connection to address and port. Count traffic
- * and return length or -1. */
+/*
+ * Send length bytes of data via connection to address and port. Count traffic and return length or
+ * -1.
+ */
 s32 peer_send_datagram(PeerState *connection, const void *data, s32 length, u32 address, u32 port) {
     if (dme_transport_api->send(connection->handle, address, port, data, (u16)length)) {
         peer_failed_send_bytes += length;
@@ -1215,25 +1228,27 @@ s32 peer_send_datagram(PeerState *connection, const void *data, s32 length, u32 
 /* localdecomp:end peer_send_datagram */
 
 /* localdecomp:start peer_forward_packet */
-/* peer_forward_packet: Send length bytes from data over the routes enabled on entry for session.
- * Return length or a send error. */
+/*
+ * Send length bytes from data over the routes enabled on entry for session. Return length or a
+ * send error.
+ */
 s32 peer_forward_packet(void *session, void *data, s32 length, LobbyNode *entry) {
     s32 result = length;
     u32 mode = entry->mode;
     s32 alternateResult;
 
-    if (entry->payload.params.field00 && (mode == 2 || mode == 0)) {
-        if (entry->payload.params.field08) {
-            result = peer_send_datagram(session, data, length, entry->payload.params.field00, entry->payload.params.field08);
+    if (entry->payload.params.primary_address && (mode == 2 || mode == 0)) {
+        if (entry->payload.params.unk_08) {
+            result = peer_send_datagram(session, data, length, entry->payload.params.primary_address, entry->payload.params.unk_08);
         } else {
             return -1;
         }
     }
-    if (entry->payload.params.field04 && mode < 2) {
-        if (!entry->payload.params.field0C) {
+    if (entry->payload.params.alternate_address && mode < 2) {
+        if (!entry->payload.params.unk_0C) {
             return -1;
         }
-        alternateResult = peer_send_datagram(session, data, length, entry->payload.params.field04, entry->payload.params.field0C);
+        alternateResult = peer_send_datagram(session, data, length, entry->payload.params.alternate_address, entry->payload.params.unk_0C);
         if (alternateResult != length)
             result = alternateResult;
     }
@@ -1244,8 +1259,10 @@ s32 peer_forward_packet(void *session, void *data, s32 length, LobbyNode *entry)
 extern u32 peer_received_bytes;
 
 /* localdecomp:start peer_read_datagram */
-/* peer_read_datagram: Receive up to capacity bytes in buffer on session and report outAddress and
- * outPort. Return size, 0 when empty or filtered, or -1 on error. */
+/*
+ * Receive up to capacity bytes in buffer on session and report outAddress and outPort. Return
+ * size, 0 when empty or filtered, or -1 on error.
+ */
 s32 peer_read_datagram(PeerState *session, void *buffer, s32 capacity, u32 *outAddress, u32 *outPort) {
     PeerReceiveInfo info;
 
@@ -1274,8 +1291,10 @@ s32 peer_read_datagram(PeerState *session, void *buffer, s32 capacity, u32 *outA
 extern void *peer_allocate_room(void **, void *, void *, u32);
 
 /* localdecomp:start peer_add_channel */
-/* peer_add_channel: Create a channel for session using channelId and mode. Keep the first as the
- * list head and return the new entry. */
+/*
+ * Create a channel for session using channelId and mode. Keep the first as the list head and
+ * return the new entry.
+ */
 void * peer_add_channel(void **session, void *channelId, u32 mode) {
     void *entry = peer_allocate_room(session, session[25], channelId, mode);
 
@@ -1289,7 +1308,7 @@ void * peer_add_channel(void **session, void *channelId, u32 mode) {
 extern void *peer_lookup_room(void *, s32);
 
 /* localdecomp:start peer_find_channel */
-/* peer_find_channel: Return the channel matching index in session or null. */
+/* Return the channel matching index in session or null. */
 void *peer_find_channel(s32 *session, s32 index) {
     return peer_lookup_room((void *)session[25], index);
 }
@@ -1298,7 +1317,7 @@ void *peer_find_channel(s32 *session, s32 index) {
 extern void peer_unlink_room(PeerLink *item);
 
 /* localdecomp:start peer_detach_channel */
-/* peer_detach_channel: Remove item from the channel ring of peer and return it for disposal. */
+/* Remove item from the channel ring of peer and return it for disposal. */
 PeerLink *peer_detach_channel(PeerState *peer, PeerLink *item) {
     if (item) {
         if (item == peer->channels) {
@@ -1312,35 +1331,35 @@ PeerLink *peer_detach_channel(PeerState *peer, PeerLink *item) {
 /* localdecomp:end peer_detach_channel */
 
 /* localdecomp:start peer_local_record */
-/* peer_local_record: Return the local participant record of session. */
+/* Return the local participant record of session. */
 u32 peer_local_record(const u32 *session) {
     return session[26];
 }
 /* localdecomp:end peer_local_record */
 
 /* localdecomp:start peer_entry_list */
-/* peer_entry_list: Return the participant list of session. */
+/* Return the participant list of session. */
 u32 peer_entry_list(const u32 *session) {
     return session[27];
 }
 /* localdecomp:end peer_entry_list */
 
 /* localdecomp:start peer_find_member */
-/* peer_find_member: Look up id in the participant list of session. Return its record or null. */
+/* Look up id in the participant list of session. Return its record or null. */
 LobbyNode *peer_find_member(void **session, u32 id) {
     return peer_lookup_member(session[27], id);
 }
 /* localdecomp:end peer_find_member */
 
 /* localdecomp:start peer_set_flags */
-/* peer_set_flags: Enable the session flags selected by mask. */
+/* Enable the session flags selected by mask. */
 void peer_set_flags(u32 *session, u32 mask) {
     session[28] |= mask;
 }
 /* localdecomp:end peer_set_flags */
 
 /* localdecomp:start peer_clear_flags */
-/* peer_clear_flags: Clear the session flags selected by mask. */
+/* Clear the session flags selected by mask. */
 void peer_clear_flags(u32 *session, u32 mask) {
     session[28] &= ~mask;
 }
@@ -1378,11 +1397,11 @@ extern s32 peer_codec_type(void *p);
 extern void peer_return_codec(u32 address, void *item);
 extern void *peer_acquire_decoder(void *cache, s32 type);
 extern s32 peer_decode_frames(void *binding, u8 *src, s32 srcLen, u8 *dst, s32 dstLen);
-extern u32 peer_media_flags(const u32 *session);
-extern void peer_unmark_media(u32 *session, u32 mask);
 
-/* peer_decode_audio: Decode length bytes from data using codec id for packet on session. Deliver
- * output and return its byte count. A final empty call releases the binding. */
+/*
+ * Decode length bytes from data using codec id for packet on session. Deliver output and return
+ * its byte count. A final empty call releases the binding.
+ */
 s32 peer_decode_audio(void *session, void *packet, s32 id, void *data, s32 length) {
     u8 buffer[0x800];
     PeerAudioReceiver *peer = session;
@@ -1429,13 +1448,6 @@ s32 peer_decode_audio(void *session, void *packet, s32 id, void *data, s32 lengt
 }
 /* localdecomp:end peer_decode_audio */
 /* localdecomp:start peer_send_audio */
-typedef struct {
-    u8 type;
-    u8 flags;
-    u16 size;
-    u16 source;
-    u16 sequence;
-} PeerAudioHeader;
 
 typedef struct {
     u8 pad00[0x5C];
@@ -1454,11 +1466,13 @@ extern s32 peer_coded_frame_size(void *p);
 extern s32 peer_encode_audio(void *stream, u8 *in, s32 inLen, u8 *out, s32 outLen);
 extern PeerRoom *peer_audio_channel(PeerState *ctx);
 
-/* peer_send_audio: Encode data of the given type for peer. A size of -1 drains queued input and
- * zero closes the stream. Return encoded bytes. */
+/*
+ * Encode data of the given type for peer. A size of -1 drains queued input and zero closes the
+ * stream. Return encoded bytes.
+ */
 s32 peer_send_audio(PeerState *peer, s32 type, void *data, s32 size) {
     PeerAudioSendState *session = (PeerAudioSendState *)peer;
-    PeerAudioHeader header;
+    PeerImageHeader header;
     u8 buffer[0x1E0];
     void *channel;
     LobbyNode *stream;
@@ -1549,8 +1563,10 @@ s32 peer_send_audio(PeerState *peer, s32 type, void *data, s32 size) {
 }
 /* localdecomp:end peer_send_audio */
 /* localdecomp:start peer_send_image_packet */
-/* peer_send_image_packet: Send size bytes of image data on the current channel of peer. Return
- * size or 0 without a channel. Zero size resets image numbering. */
+/*
+ * Send size bytes of image data on the current channel of peer. Return size or 0 without a
+ * channel. Zero size resets image numbering.
+ */
 s32 peer_send_image_packet(PeerState *peer, u8 *data, s32 size) {
     PeerImageHeader header;
     void *channel;

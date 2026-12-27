@@ -6,8 +6,6 @@
 #define sprite_widget_tint_on D_001D81AC_003ABC48
 #undef sprite_widget_tint_rgb
 #define sprite_widget_tint_rgb D_001D81B0_003ABC48
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_aspect_mode_003AB750
 #define gui_aspect_mode_003AB750 D_001DA070_003AB750
 #undef operator_new_placement_003ABB30

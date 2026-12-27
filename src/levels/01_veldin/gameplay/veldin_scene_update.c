@@ -5,29 +5,15 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d66b0.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/globals_camera.h"
+#include "structs/gameplay_types.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L01_004241F0 */
-typedef int u128_t_4241F0 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x30];
-    s32 mode;
-    s32 timer;
-    u8 pad38[0xC];
-    s16 count;
-    u8 pad46[0x1A0 - 0x46];
-    u8 *mobys[3];
-} PlayingScene;
-typedef struct {
-    u8 pad0[0x2C];
-    s32 f2C;
-    u8 pad30[0x10];
-    f32 f40;
-    u8 pad44[4];
-    s32 f48;
-} SceneCameraShake;
-extern PlayingScene playing_scene;
-extern SceneCameraShake camera_transform;
+extern CutscenePlayback playing_scene;
+extern struct CameraTransform camera_transform;
 extern u8 *ship_part_mobys_l01[];
 extern s32 level_current;
 __asm__(".extern D_001D6AE0_sda, 4");
@@ -36,10 +22,10 @@ extern f32 veldin_pulse_phase_class_1977;
 extern f32 veldin_pulse_phase_class_1766;
 extern u8 zero_vector[8];
 extern void cutscene_joint_scale_by_class(void);
-extern void update_ship_moby(u8 *, s32);
+extern void update_ship_moby(struct Moby *, s32);
 extern void draw_ship_glass(void);
 extern void draw_callback_add(void *, void *);
-extern void moby_colour_pulse(u8 *, f32 *, s32, s32, f32);
+extern void moby_colour_pulse(struct Moby *, f32 *, s32, s32, f32);
 extern void moby_joint2_glow_draw(void);
 extern void draw_callback2_add(void *, void *);
 extern void scene_smoke_puff_update(void);
@@ -54,7 +40,7 @@ extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, 
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_fire_ranger_shot(void *);
 extern void scene_spawn_incoming(void *, void *);
-extern void func_L01_00423DF0(void);
+extern void cutscene_seed_random_on_frame_1(void);
 extern void scene_explosion_spawn(void *, f32, f32, f32);
 
 /* Per-frame update of the playing scene: fixes up its mobys by class (flags, color pulses, draw
@@ -62,18 +48,18 @@ extern void scene_explosion_spawn(void *, f32, f32, f32);
    with camera shake, smoke and incoming objects. */
 void veldin_scene_update(void) {
     s32 i;
-    u8 *moby;
+    struct Moby *moby;
     s32 class_id;
     s32 j;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < playing_scene.count; i++) {
-        moby = playing_scene.mobys[i];
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
-            *(u16 *)(moby + 0x34) |= 0x800;
+    for (i = 0; i < playing_scene.actor_count; i++) {
+        moby = playing_scene.actors[i];
+        if (moby != 0 && moby->oclass == 0xE29) {
+            moby->mode_flags |= 0x800;
         }
-        if (*(s16 *)(moby + 0xAA) == 0xD54) {
-            moby[0x63] = 0;
+        if (moby->oclass == 0xD54) {
+            moby->metal_dist = 0;
             for (j = 0; ship_part_mobys_l01[j] != 0; j++) {
                 if (ship_part_mobys_l01[j][0x63] != 0) {
                     ship_part_mobys_l01[j][0x63] = 1;
@@ -85,10 +71,10 @@ void veldin_scene_update(void) {
         if (moby == 0) {
             continue;
         }
-        class_id = *(s16 *)(moby + 0xAA);
+        class_id = moby->oclass;
         if (class_id == 0xFA0) {
-            if (*(u8 **)(moby + 0x68) != 0) {
-                moby_colour_pulse(moby, (f32 *)(*(u8 **)(moby + 0x68) + 0xC), 0x80AAAAD2, 0x80396464, 0.07330383f);
+            if (moby->pvar != 0) {
+                moby_colour_pulse(moby, (f32 *)((u8 *)moby->pvar + 0xC), 0x80AAAAD2, 0x80396464, 0.07330383f);
             }
         } else if (class_id == 0x1DEE || class_id == 0x19BC) {
             moby_colour_pulse(moby, &D_001D6AE0_sda, 0x80505080, 0x80404038, 0.038397245f);
@@ -103,7 +89,7 @@ void veldin_scene_update(void) {
     /* Frame numbers in the tables are scaled by 5/6 before comparing with the scene timer,
        probably converting 60 Hz counts to PAL's 50 Hz. */
     if (level_current == 1) {
-        switch (playing_scene.mode) {
+        switch (playing_scene.slot) {
         case 0: {
             vu0_v4 shot_origin = {402.0f, 177.0f, 90.0f};
             vu0_v4 shot_angles = {0.0f, 0.0f, 2.4434609f};
@@ -132,10 +118,10 @@ void veldin_scene_update(void) {
                     }
                 }
                 for (k = 0; k < 3; k++) {
-                    if (playing_scene.timer == (blast_frames[k] * 5 + 2) / 6) {
-                        camera_transform.f40 = rand_range(0.1f, 0.2f);
-                        camera_transform.f48 = 17;
-                        camera_transform.f2C = 0;
+                    if (playing_scene.frame == (blast_frames[k] * 5 + 2) / 6) {
+                        camera_transform.unk_40 = rand_range(0.1f, 0.2f);
+                        camera_transform.unk_48 = 17;
+                        camera_transform.timer_2C = 0;
                         effect = (u8 *)explosion_spawn(&blast_position, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
                                                       1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF,
                                                       0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
@@ -157,46 +143,46 @@ void veldin_scene_update(void) {
             s32 k;
 
             for (k = 0; k < 12; k++) {
-                if ((moby2_shot_frames[k] * 5 + 2) / 6 == playing_scene.timer) {
-                    moby_fire_ranger_shot(playing_scene.mobys[2]);
+                if ((moby2_shot_frames[k] * 5 + 2) / 6 == playing_scene.frame) {
+                    moby_fire_ranger_shot(playing_scene.actors[2]);
                 }
             }
             for (k = 0; k < 10; k++) {
-                if ((moby1_shot_frames[k] * 5 + 2) / 6 == playing_scene.timer) {
-                    moby_fire_ranger_shot(playing_scene.mobys[1]);
+                if ((moby1_shot_frames[k] * 5 + 2) / 6 == playing_scene.frame) {
+                    moby_fire_ranger_shot(playing_scene.actors[1]);
                 }
             }
-            if (playing_scene.timer == 0x4B8) {
-                u8 *h = playing_scene.mobys[1];
+            if (playing_scene.frame == 0x4B8) {
+                u8 *h = playing_scene.actors[1];
 
                 vec_add_ab(&point, h + 0x10, h + 0x10);
                 vec_scale(&point, &point, 0.5f);
                 point.z += 0.1f;
-                camera_transform.f40 = rand_range(0.1f, 0.2f);
-                camera_transform.f48 = 17;
-                camera_transform.f2C = 0;
+                camera_transform.unk_40 = rand_range(0.1f, 0.2f);
+                camera_transform.unk_48 = 17;
+                camera_transform.timer_2C = 0;
                 explosion_spawn(&point, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
                                   1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             }
-            if ((moby2_shot_frames[0] * 5 + 2) / 6 < playing_scene.timer && playing_scene.timer < (moby2_shot_frames[11] * 5 + 2) / 6) {
+            if ((moby2_shot_frames[0] * 5 + 2) / 6 < playing_scene.frame && playing_scene.frame < (moby2_shot_frames[11] * 5 + 2) / 6) {
                 if (rand_below(3) == 0) {
                     if (rand_below(2) == 0) {
-                        scene_spawn_incoming(playing_scene.mobys[2], zero_vector);
+                        scene_spawn_incoming(playing_scene.actors[2], zero_vector);
                     } else {
-                        scene_spawn_incoming(playing_scene.mobys[1], zero_vector);
+                        scene_spawn_incoming(playing_scene.actors[1], zero_vector);
                     }
                 }
             }
-            func_L01_00423DF0();
+            cutscene_seed_random_on_frame_1();
             if (rand_below(5) == 0) {
-                *(u128_t_4241F0 *)&point = 0;
+                *(vu0_q *)&point = 0;
                 point.y = -10.0f;
-                scene_spawn_incoming(playing_scene.mobys[0], &point);
+                scene_spawn_incoming(playing_scene.actors[0], &point);
             }
-            if (playing_scene.timer % 100 == 0) {
+            if (playing_scene.frame % 100 == 0) {
                 if (rand_below(2) == 0) {
-                    *(u128_t_4241F0 *)&point = 0;
+                    *(vu0_q *)&point = 0;
                     point.x = 14.0f;
                     point.z = -0.8f;
                     scene_explosion_spawn(&point, 5.0f, 0.1f, 1.0f);

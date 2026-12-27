@@ -1,7 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void func_00280130(void *, s32, s32);
 extern void mp_scale_vector_xyz(f32 *, void *, f32);
 extern void mp_cross_product();
@@ -13,8 +12,6 @@ extern f32 func_002804C8(f32, f32);
 extern f32 func_00280498(f32);
 extern void func_00280180();
 extern void func_00280180(void *, void *, s32);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern f32 func_002804B0(f32);
 /* --- end of declarations from other files --- */
 
@@ -42,8 +39,7 @@ ASM_FUNC("asm/mp_core/handwritten", func_00280248);
 LINKER_REMNANT("asm/mp_core/remnants", func_00280278);
 
 /* localdecomp:start mp_scale_vector_xyz */
-/* mp_scale_vector_xyz: Store src in out with xyz multiplied by scale. Preserve the fourth
-   component. */
+/* Store src in out with xyz multiplied by scale. Preserve the fourth component. */
 void mp_scale_vector_xyz(f32 *out, void *src, f32 scale) {
     __asm__ __volatile__(
         ".set noat\n\t"
@@ -58,8 +54,7 @@ void mp_scale_vector_xyz(f32 *out, void *src, f32 scale) {
 /* localdecomp:end mp_scale_vector_xyz */
 
 /* localdecomp:start mp_scale_vector_xyzw */
-/* mp_scale_vector_xyzw: Multiply all four components of src by scale and store the result in
-   out. */
+/* Multiply all four components of src by scale and store the result in out. */
 void mp_scale_vector_xyzw(void *out, void *src, f32 scale) {
     __asm__ __volatile__(
         ".set noat\n\t"
@@ -77,8 +72,10 @@ void mp_scale_vector_xyzw(void *out, void *src, f32 scale) {
 ASM_FUNC("asm/mp_core/handwritten", func_002802B0);
 
 /* localdecomp:start mp_cross_product */
-/* mp_cross_product: Write the xyz cross product of the second vector with the first to out for
-   camera basis construction. */
+/*
+ * Write the xyz cross product of the second vector with the first to out for camera basis
+ * construction.
+ */
 void mp_cross_product(void *out, void *first, void *second) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0(%1)\n"
@@ -98,8 +95,10 @@ ASM_FUNC("asm/mp_core/handwritten", func_002803B0);
 ASM_FUNC("asm/mp_core/handwritten", func_00280400);
 
 /* localdecomp:start mp_transform_direction */
-/* mp_transform_direction: Write the linear combination of the first three matrix rows weighted
-   by src.xyz to out. Add src.w to the fourth component. */
+/*
+ * Write the linear combination of the first three matrix rows weighted by src.xyz to out. Add
+ * src.w to the fourth component.
+ */
 void mp_transform_direction(void *out, void *src, void *matrix) {
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%1)\n"

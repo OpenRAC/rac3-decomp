@@ -4,9 +4,13 @@
 /* localdecomp:start func_L39_004E48E8 */
 extern void *CRYPTO_malloc(s32);
 extern void *crypto_realloc(void *, s32, s32);
-typedef struct { s32 pad0; s32 pad4; s32 cap; void *data; } CryptoAttrs;
-/* crypto_attrs_reserve: Ensure space in attrs for count pointers. Return zero on success or 1 on
- * allocation failure. */
+typedef struct {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ s32 pad4;
+    /* 0x08 */ s32 cap;
+    /* 0x0C */ void *data;
+} CryptoAttrs;
+/* Ensure space in attrs for count pointers. Return zero on success or 1 on allocation failure. */
 s32 crypto_attrs_reserve(CryptoAttrs *attrs, s32 count) {
     void *items;
     if (count <= attrs->cap || count <= 0) {

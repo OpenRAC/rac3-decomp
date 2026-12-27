@@ -1,6 +1,10 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "pvars/soldier_bot.h"
 /* localdecomp:start func_L05_00359E80 */
 static __inline__ void offset_direction_359E80(vu0_v4 *position, vu0_v4 *offset, vu0_v4 *target, vu0_v4 *source, vu0_v4 *direction) {
     vu0_q delta, sum;
@@ -19,31 +23,31 @@ extern vu0_v4 D_L05_001E2700_00359E80[];
 extern char D_001DD6B0_sda_00359E80[8],D_001DD690_sda[8];
 __asm__(".extern D_001DD6B0_sda_00359E80, 8");
 __asm__(".extern D_001DD690_sda, 8");
-extern void func_003BDA38(void *,int,void *),func_003BD9A0(void *,int,void *),func_003888F0(void *,void *,void *),func_00388830(void *,void *,float),func_003BF6A8(void *,float),func_003888C8(void *,void *,void *);
-extern float func_0037E250(float,float);
-extern int func_0037E1D8(int);
+extern void moby_point_position_us(void *,int,void *),moby_joint_matrix_us(void *,int,void *),vec4_transform_us(void *,void *,void *),vec_set_length_us(void *,void *,float),vec_jitter_us(void *,float),vec_rotate_by_matrix_us(void *,void *,void *);
+extern float rand_range_us(float,float);
+extern int rand_below_us(int);
 extern void particle_spawn_type_56(void *,void *,void *,int,int);
 
 /* Spawns five particles at each of two attachment points of the moby, jittered and with a random
  * downward velocity rotated by the moby's matrix, using a random sprite kind. */
-void soldier_bot_thruster_particles(void *moby) {
+void soldier_bot_thruster_particles_us(struct Moby *moby) {
     vu0_v4 velocity={0,0,0,0}; vu0_v4 position; vu0_v4 matrix[4]; vu0_v4 transformed,direction,target;
-    void *data=*(void **)((char *)moby+0x68); int i,j,a; void *scratch=&transformed;
+    struct SoldierBotVars *data=moby->pvar; int i,j,a; void *scratch=&transformed;
     for(i=0;i<2;i++) {
-        func_003BDA38(*(void **)((char *)data+0x3ec),2,&position);
-        func_003BD9A0(*(void **)((char *)data+0x3ec),2,matrix);
-        func_003888F0(scratch,(vu0_v4 *)D_001DD6B0_sda_00359E80+i,matrix);
+        moby_point_position_us(&data->torso->bsphere,2,&position);
+        moby_joint_matrix_us(&data->torso->bsphere,2,matrix);
+        vec4_transform_us(scratch,(vu0_v4 *)D_001DD6B0_sda_00359E80+i,matrix);
         offset_direction_359E80(&position,&transformed,&target,&D_L05_001E2700_00359E80[0],&direction);
-        func_00388830(&direction,&direction,0.0f);
+        vec_set_length_us(&direction,&direction,0.0f);
         vec_add_ab(&position,&position,&direction);
         for(j=4;j>=0;j--) {
-            func_003BF6A8(&position,0.0f);
-            velocity.x=func_0037E250(0.0f,0.0f)*0.016666668f;
-            velocity.y=func_0037E250(0.0f,0.0f)*0.016666668f;
-            velocity.z=func_0037E250(-15.0f,-16.0f)*0.016666668f;
-            func_003888C8(&velocity,&velocity,(char *)moby+0xc0);
-            a=func_0037E1D8(2);
-            particle_spawn_type_56(&position,&velocity,D_001DD690_sda,a,func_0037E1D8(3)-1);
+            vec_jitter_us(&position,0.0f);
+            velocity.x=rand_range_us(0.0f,0.0f)*0.016666668f;
+            velocity.y=rand_range_us(0.0f,0.0f)*0.016666668f;
+            velocity.z=rand_range_us(-15.0f,-16.0f)*0.016666668f;
+            vec_rotate_by_matrix_us(&velocity,&velocity,moby->matrix);
+            a=rand_below_us(2);
+            particle_spawn_type_56(&position,&velocity,D_001DD690_sda,a,rand_below_us(3)-1);
         }
     }
 }

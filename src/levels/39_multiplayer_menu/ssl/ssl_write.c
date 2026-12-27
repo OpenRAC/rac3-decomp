@@ -18,8 +18,7 @@ struct SslWriteConnection {
     s32 shutdown;
 };
 
-/* SSL_write: Write num bytes from buf with the active ssl method. Return its result or -1 after
- * shutdown. */
+/* Write num bytes from buf with the active ssl method. Return its result or -1 after shutdown. */
 s32 SSL_write(SslWriteConnection *ssl, const void *buf, s32 num) {
     if (ssl->shutdown & 1) {
         ssl->rwstate = 1;
@@ -45,7 +44,7 @@ struct SslShutdownConnection {
 };
 extern s32 SSL_state(SslShutdownConnection *);
 
-/* SSL_shutdown: Run the shutdown method of ssl or return 1 if no handshake is active. */
+/* Run the shutdown method of ssl or return 1 if no handshake is active. */
 s32 SSL_shutdown(SslShutdownConnection *ssl) {
     if (ssl != 0 && (!(SSL_state(ssl) & 0x3000) || (ssl->options & 0x40000))) {
         return ssl->method->ssl_shutdown(ssl);

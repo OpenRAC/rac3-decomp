@@ -4,19 +4,20 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/gui_button_label_frame_layout.h"
+#include "structs/globals_camera.h"
+#include "structs/hero.h"
 
 /* localdecomp:start func_L39_005EB698 */
 extern s32 gui_context_index(void);
 extern s32 gui_element_get_position(s32, f32 *, f32 *);
-extern s32 func_L01_00517448_005EB698(s32, s32 *, s32 *);
+extern s32 gui_element_set_flags_l01(s32, s32 *, s32 *);
 extern s32 gui_element_set_shadow_enabled(s32, s32);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern void gui_element_set_size(s32, f32, f32);
 extern s32 gui_l01_element_set_alignment(s32, s32, s32);
 extern void font_select(s32);
 extern s32 font_string_width(f32, s32, s32);
-typedef struct { s32 f0; s32 f4; s32 f8; } S_005EB698;
-extern S_005EB698 camera_option_values[];
+extern struct CameraOptionValues camera_option_values[];
 extern s32 camera_button_label_texts[][3];
 extern f32 mp_text_screen_width;
 extern s32 D_001D85F8_sda[] __attribute__((section(".sdata")));
@@ -50,8 +51,8 @@ void gui_button_label_frame_layout(s32 label) {
         align_x = 3;
         align_y = 3;
         font_select(1);
-        u = (f32)font_string_width(1.0f, camera_button_label_texts[2][camera_option_values[context].f0], -1) / mp_text_screen_width;
-        t = (f32)font_string_width(1.0f, camera_button_label_texts[3][camera_option_values[context].f0], -1) / mp_text_screen_width;
+        u = (f32)font_string_width(1.0f, camera_button_label_texts[2][camera_option_values[context].cur], -1) / mp_text_screen_width;
+        t = (f32)font_string_width(1.0f, camera_button_label_texts[3][camera_option_values[context].cur], -1) / mp_text_screen_width;
         w = (t < u) ? u : t;
         element_id = 0x540012;
         d = 0.086544f;
@@ -60,9 +61,9 @@ void gui_button_label_frame_layout(s32 label) {
         gui_element_set_shadow_enabled(0x540016, 0);
     } else {
         gui_element_get_position(element_id, &x, &y);
-        func_L01_00517448_005EB698(element_id, &align_x, &align_y);
+        gui_element_set_flags_l01(element_id, &align_x, &align_y);
         font_select(1);
-        w = (f32)font_string_width(1.0f, camera_button_label_texts[label][camera_option_values[context].f0], -1) / mp_text_screen_width;
+        w = (f32)font_string_width(1.0f, camera_button_label_texts[label][camera_option_values[context].cur], -1) / mp_text_screen_width;
     }
     h = d + m;
     y = y - b;
@@ -97,17 +98,22 @@ void gui_button_label_frame_layout(s32 label) {
 /* localdecomp:end func_L39_005EB698 */
 
 /* localdecomp:start func_L39_005EBAF0 */
-extern s32 gui_context_index(void);
 extern s32 *list_widget_get(s32);
 extern s32 list_widget_selected_row(s32 *);
 extern void level_sound_play_mp(s32, s32, s32);
-/* an alias: func_L39_005EBDA0 below declares `hero_local_get` with its own return type */
+/* an alias: `menu_read_buttons_repeat_mp` below declares `hero_local_get` with its own return type */
 extern u8 *hero_local_get(s32 i);
-typedef struct { u8 pad[0x74]; s32 speed[4][4]; } S_005EBAF0_A;
-typedef struct { s32 t[4][8]; } S_005EBAF0_B;
+typedef struct {
+    /* 0x00 */ u8 pad[0x74];
+    /* 0x74 */ s32 speed[4][4];
+} S_005EBAF0_A;
+typedef struct {
+    /* 0x00 */ s32 t[4][8];
+} S_005EBAF0_B;
 extern s32 camera_options_mode[] __attribute__((section(".sdata")));
 extern S_005EBAF0_A mp_player_settings;
 extern S_005EBAF0_B net_camera_speeds;
+
 
 /* When the slider row is selected, lowers or raises the current camera mode's speed by 2 within
    0 to 100 on Left or Right, and copies it to the player slot's speed. */
@@ -133,22 +139,18 @@ void camera_options_adjust_speed(s32 buttons) {
             mp_player_settings.speed[camera_options_mode[player]][player] = (speed > 100) ? 100 : speed;
             level_sound_play_mp(3, 0, 0);
         }
-        net_camera_speeds.t[camera_options_mode[player]][*(s32 *)(hero_local_get(player) + 0x2544)] = mp_player_settings.speed[camera_options_mode[player]][player];
+        net_camera_speeds.t[camera_options_mode[player]][((struct Hero *)hero_local_get(player))->unk_2544] = mp_player_settings.speed[camera_options_mode[player]][player];
     }
 }
 /* localdecomp:end func_L39_005EBAF0 */
 
 /* localdecomp:start func_L39_005EBCB8 */
-extern s32 camera_options_mode[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00243CA4, 4");
 __asm__(".extern D_L39_00243CA8, 4");
 __asm__(".extern D_L39_00243CAC, 4");
 extern f32 camera_slider_left_x;
 extern f32 camera_slider_right_x;
 extern f32 camera_slider_label_width;
-extern s32 gui_context_index(void);
-extern s32 gui_element_get_position(s32, f32 *, f32 *);
-extern s32 gui_element_set_position(s32, f32, f32);
 
 /* Moves the speed slider's knob (element 0x54003D) to match the current camera mode's speed. */
 void camera_options_update_slider(void) {

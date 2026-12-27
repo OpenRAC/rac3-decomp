@@ -7,8 +7,10 @@ void rsa_set_octet_sign_callback_004EACD8(s32 a0) __asm__("func_L39_004EACD8");
 void rsa_set_verify_callback_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
 
 /* localdecomp:start func_L39_004EB840 */
-/* ssl_verify_error_to_alert: Map a certificate verification error to its fatal handshake alert.
- * Use certificate unknown for an unlisted error. */
+/*
+ * Map a certificate verification error to its fatal handshake alert. Use certificate unknown for
+ * an unlisted error.
+ */
 s32 ssl_verify_error_to_alert(long error)
 {
     switch (error) {

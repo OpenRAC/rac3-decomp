@@ -2,17 +2,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_city_check_membership.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
 void mp_game_settings_dispose(void *, s32);
 
 /* declared by functions of L39_006BBB38.c, which this file was cut from */
-extern u8 *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
 /* localdecomp:start func_L39_006BBC08 */
 __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_L39_00247914, 16");
-extern u8 *mp_lobby_context;
 extern s32 *mp_menu_manager;
 extern u8 *mp_lobby_context_sda;
 extern u8 *mp_menu_manager_sda;
@@ -32,8 +34,10 @@ typedef struct {
 
 extern s32 mp_menu_message_box(void *, s32, void *, s32, s32, f32);
 
-/* mp_city_check_membership: (page) Recheck clan or challenge eligibility when the timer
- * expires. Return 0 when redirecting out of the channel, 1 to stay. */
+/*
+ * Recheck clan or challenge eligibility when the timer expires. Return 0 when redirecting out of
+ * the channel, 1 to stay.
+ */
 s32 mp_city_check_membership(void *page) {
     CityScreen *screen = page;
     s32 challenge[2];
@@ -46,20 +50,20 @@ s32 mp_city_check_membership(void *page) {
     }
     screen->membershipTimer = 0x2EE;
     ok = 1;
-    clan = *(u8 **)(mp_lobby_context + 0x38);
+    clan = mp_lobby_context->clan;
     switch (screen->channelType) {
     case 1:
         break;
     case 3:
         mp_clan_refresh(clan, 0);
         if (*(s32 *)clan < 0) {
-            s32 *manager = mp_menu_manager;
+            struct MpMenuManager *manager = mp_menu_manager;
 
             ok = 0;
             mp_menu_message_box(manager, text_get(0x1732), mp_city_empty_text, 4, 0, 0.6f);
-        } else if (!mp_clan_get_opponent(*(void **)(mp_lobby_context_sda + 0x38), &challenge[0], &challenge[1])
+        } else if (!mp_clan_get_opponent(((struct MpLobbyContext *)mp_lobby_context_sda)->clan, &challenge[0], &challenge[1])
                    || challenge[0] != screen->opponentId) {
-            s32 *manager = mp_menu_manager;
+            struct MpMenuManager *manager = mp_menu_manager;
 
             ok = 0;
             mp_menu_message_box(manager, text_get(0x1733), mp_city_empty_text, 4, 0, 0.6f);
@@ -68,7 +72,7 @@ s32 mp_city_check_membership(void *page) {
     case 2:
         mp_clan_refresh(clan, 0);
         if (*(s32 *)clan < 0) {
-            s32 *manager = mp_menu_manager;
+            struct MpMenuManager *manager = mp_menu_manager;
 
             ok = 0;
             mp_menu_message_box(manager, text_get(0x1732), mp_city_empty_text, 4, 0, 0.6f);
@@ -79,18 +83,18 @@ s32 mp_city_check_membership(void *page) {
         break;
     }
     if (!ok) {
-        u8 *stack = mp_menu_manager_sda;
+        struct MpMenuManager *stack = mp_menu_manager_sda;
 
         if ((u32)screen->channelType >= 2) {
             if (*(s32 *)clan < 0) {
-                *(s32 *)(stack + 0x284) = 0x19;
+                stack->goto_id = 0x19;
             } else if (clan[0x34] != 0) {
-                *(s32 *)(stack + 0x284) = 9;
+                stack->goto_id = 9;
             } else {
-                *(s32 *)(stack + 0x284) = 6;
+                stack->goto_id = 6;
             }
         } else {
-            *(s32 *)(stack + 0x284) = 0x19;
+            stack->goto_id = 0x19;
         }
         return 0;
     }

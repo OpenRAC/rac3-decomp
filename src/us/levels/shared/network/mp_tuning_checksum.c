@@ -2,7 +2,6 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_00672700 (src/levels/shared/L39_00672700.c) */
 /* localdecomp:start func_L39_0066FDB0 */
 extern s32 mp_weapon_tuning_us[];
 extern u32 crc32_table_mp_us[];

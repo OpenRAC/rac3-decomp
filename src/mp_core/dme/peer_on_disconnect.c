@@ -6,8 +6,7 @@ extern void dme_peer_on_disconnect(DmeService *service, DmeRemote *remote, s32 v
 
 /* localdecomp:start dme_peer_on_disconnect */
 extern s32 dme_peer_remove(DmeService *, DmeRemote *, s32);
-/* dme_peer_on_disconnect: Forward transport event 9 with the service, remote and reason to the
- * peer departure handler. */
+/* Forward transport event 9 with the service, remote and reason to the peer departure handler. */
 void dme_peer_on_disconnect(DmeService *service, DmeRemote *remote, s32 reason) {
     dme_peer_remove(service, remote, reason);
 }

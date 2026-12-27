@@ -3,43 +3,25 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/menu_19e1_screen_start.h"
+#include "structs/shared_ui_records.h"
+#include "structs/globals_save.h"
+#include "structs/ui_types.h"
 
-typedef struct ImageLoader ImageLoader;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(ImageLoader *);
-} ImageLoaderVtable;
-struct ImageLoader {
-    s32 pad;
-    ImageLoaderVtable *vt;
-};
-typedef struct S_492AF0 S_492AF0;
-typedef struct { u8 pad[0xC]; void (*fC)(S_492AF0 *); } V_492AF0;
-struct S_492AF0 { s32 f0; V_492AF0 *vt; };
-typedef struct Obj_492EE8 Obj_492EE8;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj_492EE8 *);
-} Vt_492EE8;
-struct Obj_492EE8 {
-    s32 pad;
-    Vt_492EE8 *vt;
-};
 
 /* localdecomp:start func_L01_00494540 */
 typedef struct {
     char _p0[0xC];
-    s32 fC;
-    s32 f10;
+    s32 unk_0C;
+    s32 unk_10;
 } S_494540;
 
 /* from rac4-decomp's func_L00_0062A688 */
 s32 func_L01_00494540(S_494540 *record) {
-    s32 value = record->f10;
+    s32 value = record->unk_10;
     if (value != 0) {
         return value;
     }
-    return record->fC;
+    return record->unk_0C;
 }
 /* localdecomp:end func_L01_00494540 */
 
@@ -118,7 +100,7 @@ s32 func_L01_004945B0(void) {
 extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_element_set_flags_004945B8(s32, s32, s32);
-extern void func_L01_00516B90_004945B8(s32, s32, s32);
+extern void gui_element_set_flags_level(s32, s32, s32);
 extern s32 text_get(s32);
 extern s32 gui_container_add_three(s32, s32, s32, s32);
 
@@ -133,11 +115,11 @@ void menu_19e1_footer_build(s32 container_id, f32 *rect)
                   rect[3] - 0.0234375f, rect[3] - 0.012019231f);
     gui_text_create(0x1A0016, 0, 0x8066CCFF, icon_x - rect[3] * 0.5f, rect[1], 1.0f, 1.0f);
     gui_element_set_flags_004945B8(0x1A0016, 0x40, 1);
-    func_L01_00516B90_004945B8(0x1A0016, 2, 3);
+    gui_element_set_flags_level(0x1A0016, 2, 3);
     gui_text_create(0x1A0017, text_get(0xCA7), 0x8066CCFF, rect[0] - rect[2] * 0.5f,
                   rect[1], 1.0f, 1.0f);
     gui_element_set_flags_004945B8(0x1A0017, 0x40, 1);
-    func_L01_00516B90_004945B8(0x1A0017, 1, 3);
+    gui_element_set_flags_level(0x1A0017, 1, 3);
     gui_container_add_three(container_id, 0x1A0015, 0x1A0016, 0x1A0017);
 }
 /* localdecomp:end func_L01_004945B8 */
@@ -145,31 +127,31 @@ void menu_19e1_footer_build(s32 container_id, f32 *rect)
 
 /* localdecomp:start func_L01_00494748 */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-} ListWidgetDesc;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 row_count;
+    s32 unk_10;
+} Menu19e1ScreenStartListWidgetDesc;
 typedef struct {
     u8 pad[0x58];
-    s32 (*f58)(void);
-    void (*f5C)(void);
-    s32 (*f60)(void);
-    void (*f64)(void);
+    s32 (*unk_58)(void);
+    void (*unk_5C)(void);
+    s32 (*unk_60)(void);
+    void (*unk_64)(void);
 } Menu19E1Methods;
 
 extern void *class_vtable_get_kind0(s32, s32);
 extern void pause_menu_text_buffers_clear(void);
 extern s32 pause_menu_list_buffer_size(void);
 extern s32 save_screen_text_buffer(s32);
-extern s32 *list_widget_get(s32);
+extern struct ListWidgetSelectRecord *list_widget_get(s32);
 extern s32 list_widget_setup();
 extern void list_widget_set_colors();
 extern void list_widget_set_highlight(void *, f32, f32, f32, f32, f32, s32);
 extern void list_widget_set_rect(void *, f32, f32, f32, f32);
 extern void list_widget_select_row(void *, s32);
-extern ListWidgetDesc D_L01_002EB8E8_00494748;
+extern Menu19e1ScreenStartListWidgetDesc D_L01_002EB8E8_00494748;
 extern s32 D_L01_001D8FC8_00494748;
 extern f32 D_L01_001D8FA8_00494748;
 extern f32 D_L01_001D8FB8_00494748[] __attribute__((section(".sdata")));
@@ -187,36 +169,43 @@ void menu_19e1_list_fill(void) {
     s32 row_count;
     s32 max_visible;
     f32 nudge;
-    s32 *list;
+    struct ListWidgetSelectRecord *list;
 
     methods = class_vtable_get_kind0(0x19E1, 0x6C);
-    row_count = methods->f58();
-    D_L01_002EB8E8_00494748.fC = row_count;
+    row_count = methods->unk_58();
+    D_L01_002EB8E8_00494748.row_count = row_count;
     max_visible = D_L01_001D8FC8_00494748;
-    D_L01_002EB8E8_00494748.f10 = max_visible;
+    D_L01_002EB8E8_00494748.unk_10 = max_visible;
     if (row_count < max_visible) {
-        D_L01_002EB8E8_00494748.f10 = row_count;
+        D_L01_002EB8E8_00494748.unk_10 = row_count;
     }
     pause_menu_text_buffers_clear();
     nudge = 0.0035f;
-    D_L01_002EB8E8_00494748.f0 = pause_menu_list_buffer_size();
-    D_L01_002EB8E8_00494748.f4 = save_screen_text_buffer(0);
+    D_L01_002EB8E8_00494748.unk_00 = pause_menu_list_buffer_size();
+    D_L01_002EB8E8_00494748.unk_04 = save_screen_text_buffer(0);
     list_widget_setup(list_widget_get(0), &D_L01_002EB8E8_00494748);
     list_widget_set_colors(list_widget_get(0), 0x8066CCFF, 0x805F5F5F, 0x666690CC, 0x80FFFFFF);
     list_widget_set_highlight(list_widget_get(0), D_L01_001D8FA8_00494748, D_L01_001D8FB0_00494748 - nudge, D_L01_001D8FB4_00494748, 0.0425f, 0.35f, 0);
     list_widget_set_rect(list_widget_get(0), D_L01_001D8FB8_00494748[0], D_L01_001D8FB8_00494748[1], D_L01_001D8FB8_00494748[2] - nudge, D_L01_001D8FB8_00494748[3] - 0.006f);
-    methods->f5C();
+    methods->unk_5C();
     list = list_widget_get(0);
-    list_widget_select_row(list, methods->f60());
-    methods->f64();
+    list_widget_select_row(list, methods->unk_60());
+    methods->unk_64();
 }
 /* localdecomp:end func_L01_00494748 */
 
 /* localdecomp:start func_L01_004948E8 */
 /* localdecomp:start func_L01_004948E8 */
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_4948E8_004948E8;
-typedef struct { u8 pad[0x10]; s32 (*isA)(void *, s32); } VT_4948E8_004948E8;
-typedef struct { u8 pad[8]; VT_4948E8_004948E8 *vt; u8 padC[0x44]; void *f50; } O_4948E8_004948E8;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 (*isA)(void *, s32);
+} VT_4948E8_004948E8;
+typedef struct {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ VT_4948E8_004948E8 *vt;
+    /* 0x0C */ u8 padC[0x44];
+    /* 0x50 */ void *unk_50;
+} O_4948E8_004948E8;
 extern f32 D_L01_001D8FD0_004948E8;
 __asm__(".extern D_L01_001D8FD0_004948E8, 4");
 extern f32 D_L01_001D8FE0_004948E8;
@@ -246,12 +235,9 @@ extern s32 D_L01_001D8F94_004948E8;
 __asm__(".extern D_L01_001D8F94_004948E8, 4");
 extern s32 gui_sprite_type_id_l01;
 __asm__(".extern D_L01_001DC1B0_004948E8, 4");
-typedef struct { u8 pad[0x4954]; s32 f4954; u8 pad4958[0x6878 - 0x4958]; u8 f6878[1]; } S_160C40_4948E8_004948E8;
-extern S_160C40_4948E8_004948E8 disc_toc;
-extern S_4948E8_004948E8 gui_manager_l01;
-extern s32 text_get(s32);
+extern struct DiscToc disc_toc;
+extern CardScreenRecheckGuiManager gui_manager_l01;
 extern void gui_frame_build_default_footer(s32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_element_set_flags_004948E8(s32, s32, s32);
 extern s32 gui_container_add(s32, s32);
 extern void gui_l01_container_create(s32);
@@ -259,7 +245,6 @@ extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 gui_text_set_fit(s32, f32, f32);
 extern s32 gui_text_set_shrink_to_fit(s32, s32);
 extern s32 gui_container_add_two(s32, s32, s32);
-extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_text_box_create(s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 gui_element_set_font(s32, s32);
 extern void gui_textbox_set_options(s32, s32, s32, s32, s32, s32);
@@ -284,7 +269,7 @@ void menu_19e1_screen_start(void)
     s32 buffer;
     s32 buffer_size;
     void *ready_manager;
-    S_4948E8_004948E8 *manager;
+    CardScreenRecheckGuiManager *manager;
     O_4948E8_004948E8 *picture;
 
     gui_frame_build_default_footer(0xD, 8.5f, 0x1A0000, 0x1A0001, 0x1A0002, 0x1A0003, 0x1A0004, 0x1A0005,
@@ -329,9 +314,9 @@ void menu_19e1_screen_start(void)
     menu_19e1_image_buffer = buffer;
     D_L01_001D8F94_004948E8 = (buffer + buffer_size / 2 + 0xF) & 0xFFFFFFF0;
     image_loader_configure(image_loader_get(0), D_L01_001D8F94_004948E8, menu_19e1_image_buffer,
-                  disc_toc.f4954, (s32)disc_toc.f6878);
+                  disc_toc.base_sector, (s32)(&disc_toc.unk_64D8[928]));
     manager = &gui_manager_l01;
-    if (manager->f4 != 0) {
+    if (manager->unk_04 != 0) {
         ready_manager = manager;
     } else {
         ready_manager = gui_manager_init(manager);
@@ -340,7 +325,7 @@ void menu_19e1_screen_start(void)
     if (picture == 0 || picture->vt->isA(picture, gui_sprite_type_id_l01) == 0) {
         picture = 0;
     }
-    picture->f50 = image_loader_get(0);
+    picture->unk_50 = image_loader_get(0);
     gui_sprite_set_fade_frames_by_id(0x1A0014, 1, 8);
 }
 /* localdecomp:end func_L01_004948E8 */

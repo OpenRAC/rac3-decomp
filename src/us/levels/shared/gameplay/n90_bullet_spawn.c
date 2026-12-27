@@ -1,6 +1,7 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00385228 (src/levels/shared/L01_0037EFC8.c). */
+#include "structs/hero.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/weapon.h"
@@ -8,17 +9,11 @@ extern struct WeaponRow weapon_table_l01_us[];
 extern u8 item_weapon_rows_us[];
 #include "vu0.h"
 #include "structs/weapon.h"
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
 #include "vu0.h"
 #include "vu0.h"
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/moby.h"
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
 extern void target_mark_draw(void *, void *, s32);
 #include "vu0.h"
 #include "structs/weapon.h"
@@ -26,32 +21,25 @@ extern void target_mark_draw(void *, void *, s32);
 typedef struct {
     s32 w[0x2900 / 4];
 } GsBufferAddresses;
-extern GsBufferAddresses hero_us;
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
+extern struct Hero hero_us;
 extern void aim_bend_to_point(void *out, void *from, f32 speed, f32 range, f32 max_angle);
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/weapon.h"
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_00384068 */
 #include "vu0.h"
 #include "structs/weapon.h"
-typedef int Q_00385228 __attribute__((mode(TI)));
 typedef struct {
     s32 index;          /* 0x00 */
     u8 pad_4[0xC];
     s32 unk_10;
-    s32 a14;
-    s32 a18;
+    s32 slot;
+    s32 oclass;
     void *target;       /* 0x1C */
     f32 vel[3];         /* 0x20 */
     f32 speed;          /* 0x2C */
@@ -60,100 +48,83 @@ typedef struct {
     f32 inv_ticks;      /* 0x38 */
     s32 unk_3C;
     f32 unk_40;
-} Vars_00385228;
-typedef struct {
-    u8 pad_0[0x10];
-    Q_00385228 position;
-    u8 state;
-    u8 pad_21[3];
-    u8 *pclass;
-    u8 pad_28[4];
-    f32 scale;
-    u8 b30;
-    u8 b31;
-    s16 draw_dist;
-    u16 h34;
-    u8 pad_36[0x68 - 0x36];
-    u8 *pvar;
-    u8 pad_6C[0xAA - 0x6C];
-    s16 oclass;
-    u8 pad_AC[0xB8 - 0xAC];
-    void *owner;
-    u8 pad_BC[0xD0 - 0xBC];
-    Q_00385228 d0;
-} Moby_00385228;
-extern u8 item_weapon_rows_us[];
-extern struct WeaponRow weapon_table_l01_us[];
-extern Q_00385228 hero_position_us;
+} Vars;
+extern vu0_q hero_position_us;
 extern f32 n90_bullet_scale_us;
 extern s32 n90_tail_next_slot_us, shock_cannon_ribbon_end_width;
 __asm__(".extern D_L01_001DDDD0, 4");
 __asm__(".extern D_L01_001DDDD4, 4");
 __asm__(".extern D_L01_001DDDD8, 4");
-extern void func_00388830(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern void target_mark_draw(void *, void *, s32);
+extern void vec_set_length_us(void *, void *, f32);
 extern void aim_bend_to_point(void *, void *, f32, f32, f32);
-extern u8 *func_0037E0B8(void *);
+extern u8 *moby_damage_record_us(void *);
 extern s32 entity_slot_is_held(s32, s32);
-extern void func_003BD360(void *);
+extern void moby_remove_us(void *);
 extern s32 projectile_curve_acquire(void *, f32, f32, f32, s32);
 extern void n90_bullet_tail_record_us(void *);
 extern void draw_callback_add(void *, void *);
-extern void func_003C26C8(void *);
-Moby_00385228 *n90_bullet_spawn_us(Q_00385228 *position, Moby_00385228 *owner, Moby_00385228 *target)
+extern void moby_update_bounds_us(void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+} N90BulletSpawnHit;
+
+/* Spawns an N90 bullet (class 0x1881) from position, aimed along the owner, at the target or
+   along the hero's aim, and gives it a slot for its tail. Returns the bullet, or 0 if none could
+   be spawned or the owner's entity slot is not held. */
+struct Moby *n90_bullet_spawn_us(vu0_q *position, struct Moby *owner, struct Moby *target)
 {
-    Q_00385228 temp;
-    Moby_00385228 *moby = (Moby_00385228 *)func_003BCFB0(0x1881, 0x80);
-    Vars_00385228 *vars;
+    vu0_q temp;
+    struct Moby *moby = (struct Moby *)moby_spawn_us(0x1881, 0x80);
+    Vars *vars;
     f32 speed;
     s32 ticks;
     GsBufferAddresses *h;
-    u8 *hit;
+    N90BulletSpawnHit *hit;
     if (moby) {
-        vars = (Vars_00385228 *)moby->pvar;
-        moby->b30 = 255;
-        moby->h34 = 0x100;
+        vars = (Vars *)*(u8 **)&moby->pvar;
+        moby->update_dist = 255;
+        moby->mode_flags = 0x100;
         moby->draw_dist = 255;
-        moby->b31 = 1;
-        moby->owner = owner;
+        moby->in_view = 1;
+        *(void **)&moby->parent = owner;
         moby->state = 0;
         vars->unk_3C = 0;
         h = &hero_us;
         speed = (weapon_table_l01_us + item_weapon_rows_us[0x2F])->shot_speed * 0.0166666675f;
         if (((s16 *)h->w)[0x2874 / 2] == 1) {
-            func_00388830(vars->vel, &owner->d0, -speed);
-            moby->position = *position;
+            vec_set_length_us(vars->vel, &*(vu0_q *)&owner->matrix[1], -speed);
+            *(vu0_q *)&moby->position = *position;
         } else if (target) {
             target_mark_draw(&temp, target, 0);
             vec_sub_ab(vars->vel, &temp, position);
-            func_00388830(vars->vel, vars->vel, speed);
-            moby->position = *position;
+            vec_set_length_us(vars->vel, vars->vel, speed);
+            *(vu0_q *)&moby->position = *position;
         } else {
             if (h->w[0x16B0 / 4]) {
                 aim_bend_to_point(vars->vel, position, speed, 35.0f, 1.3962634f);
             } else {
-                func_00388830(vars->vel, &h->w[0x6F0 / 4], speed);
+                vec_set_length_us(vars->vel, &h->w[0x6F0 / 4], speed);
             }
-            moby->position = *position;
+            *(vu0_q *)&moby->position = *position;
         }
         ticks = (s32)(30.0f / speed) + 30;
         vars->speed = speed;
         vars->ticks = ticks;
         vars->inv_ticks = 1.0f / ticks;
-        moby->scale = *(f32 *)(moby->pclass + 0x24) * n90_bullet_scale_us;
+        moby->scale = ((struct MobyClass *)*(u8 **)&moby->pclass)->scale * n90_bullet_scale_us;
         moby->state = 0;
         vars->target = target;
         if (target) {
-            hit = func_0037E0B8(target);
-            if (hit) *(u16 *)(hit + 0x1E) |= 0x80;
+            hit = moby_damage_record_us(target);
+            if (hit) hit->unk_1E |= 0x80;
         }
         vars->unk_40 = 1.0f;
-        vars->a14 = *(s16 *)(owner->pvar + 0x5A);
-        vars->a18 = owner->oclass;
-        if (!entity_slot_is_held(vars->a18, vars->a14)) {
-            func_003BD360(moby);
+        vars->slot = ((struct N90BulletSpawnVars *)*(u8 **)&owner->pvar)->slot;
+        vars->oclass = owner->oclass;
+        if (!entity_slot_is_held(vars->oclass, vars->slot)) {
+            moby_remove_us(moby);
             return 0;
         }
         vars->unk_10 = 0;
@@ -162,12 +133,12 @@ Moby_00385228 *n90_bullet_spawn_us(Q_00385228 *position, Moby_00385228 *owner, M
         vars->index = n90_tail_next_slot_us;
         n90_tail_next_slot_us = n90_tail_next_slot_us + 1;
         if (n90_tail_next_slot_us >= 16) n90_tail_next_slot_us = 0;
-        temp = moby->position;
-        moby->position = hero_position_us;
+        temp = *(vu0_q *)&moby->position;
+        *(vu0_q *)&moby->position = hero_position_us;
         vars->shadow = projectile_curve_acquire(moby, 1.0f, 1.0f, 1.0f, 0);
-        moby->position = temp;
+        *(vu0_q *)&moby->position = temp;
         draw_callback_add(n90_bullet_tail_record_us, moby);
-        func_003C26C8(moby);
+        moby_update_bounds_us(moby);
     }
     return moby;
 }

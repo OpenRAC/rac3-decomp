@@ -38,8 +38,10 @@ extern s32 thread_start_clean(s32, s32);
 extern s32 cd_set_power_handler(void (*)(void), s32);
 
 /* localdecomp:start net_install_power_handler */
-/* net_install_power_handler: Record the main thread and start a priority 1 worker with an 8 KiB
- * stack. Register the callback that signals its semaphore. */
+/*
+ * Record the main thread and start a priority 1 worker with an 8 KiB stack. Register the callback
+ * that signals its semaphore.
+ */
 void net_install_power_handler(void)
 {
     ThreadConfig threadConfig;
@@ -63,20 +65,19 @@ void net_install_power_handler(void)
 }
 /* localdecomp:end net_install_power_handler */
 
-extern s32 net_power_semaphore;
-extern s32 net_power_thread_id;
 extern char net_adaptor_device[];
 extern char net_module_name[];
 extern s32 sce_sif_search_module(char *);
-extern s32 cd_set_power_handler(void (*)(void), s32);
 extern s32 func_001260B0(s32);
 extern s32 func_00126070(s32);
 extern s32 func_00126270(s32);
 extern s32 sce_devctl(char *, s32, s32, s32, s32, s32);
 
 /* localdecomp:start net_shutdown_adaptor */
-/* net_shutdown_adaptor: On leaving multiplayer, check for the network module, remove the power
- * handler and its worker, then retry the adaptor off command until accepted. */
+/*
+ * On leaving multiplayer, check for the network module, remove the power handler and its worker,
+ * then retry the adaptor off command until accepted.
+ */
 void net_shutdown_adaptor(void)
 {
     if (sce_sif_search_module(net_module_name) >= 0) {
@@ -100,8 +101,7 @@ typedef struct {
 extern CallbackSession mp_network_state;
 
 /* localdecomp:start net_set_wait_begin */
-/* net_set_wait_begin: Replace the callback run when a network wait starts and return the old
- * callback. */
+/* Replace the callback run when a network wait starts and return the old callback. */
 SessionCallback net_set_wait_begin(SessionCallback callback)
 {
     SessionCallback previous = mp_network_state.begin;
@@ -112,8 +112,7 @@ SessionCallback net_set_wait_begin(SessionCallback callback)
 /* localdecomp:end net_set_wait_begin */
 
 /* localdecomp:start net_set_wait_update */
-/* net_set_wait_update: Replace the callback run during each wait iteration and return the old
- * callback. */
+/* Replace the callback run during each wait iteration and return the old callback. */
 SessionCallback net_set_wait_update(SessionCallback callback)
 {
     SessionCallback previous = mp_network_state.update;
@@ -124,7 +123,7 @@ SessionCallback net_set_wait_update(SessionCallback callback)
 /* localdecomp:end net_set_wait_update */
 
 /* localdecomp:start net_begin_wait */
-/* net_begin_wait: Run the optional begin hook once before polling a network request. */
+/* Run the optional begin hook once before polling a network request. */
 void net_begin_wait(void)
 {
     if (mp_network_state.begin) {
@@ -134,7 +133,7 @@ void net_begin_wait(void)
 /* localdecomp:end net_begin_wait */
 
 /* localdecomp:start mp_net_pump */
-/* mp_net_pump: Run the lobby update hook at network offset 0x2D0 during a blocking network wait. */
+/* Run the lobby update hook at network offset 0x2D0 during a blocking network wait. */
 void mp_net_pump(void)
 {
     if (mp_network_state.update) {

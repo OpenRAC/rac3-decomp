@@ -4,18 +4,11 @@
 #include "names/levels/level_32.h"
 #include "names/levels/level_34.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L34_00470F18 */
 /* same code as `menu_rows_refresh_unlocked_vidcomic4` (level 32) */
-typedef struct MenuUnlockRow {
-    s32 a0;
-    s32 a4;
-    s32 a8;
-    u32 c;
-    s32 kind;
-    u8 flag;
-} MenuUnlockRow;
-extern MenuUnlockRow menu_rows[];
+extern struct MenuRows menu_rows[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 s32 challenge_mode_active(void);
@@ -25,21 +18,21 @@ s32 challenge_mode_active(void);
 void menu_rows_refresh_unlocked_vidcomic3(void) {
     s32 i;
     s32 j;
-    for (i = 0; menu_rows[i].a0 != 0; i++) {
+    for (i = 0; menu_rows[i].unk_00 != 0; i++) {
         switch (menu_rows[i].kind) {
         case 0:
-            menu_rows[i].flag = (popup_seen_bits[menu_rows[i].c >> 2] & (1 << (menu_rows[i].c & 0x1F))) || challenge_mode_active();
+            menu_rows[i].flag = (popup_seen_bits[menu_rows[i].unk_0C >> 2] & (1 << (menu_rows[i].unk_0C & 0x1F))) || challenge_mode_active();
             break;
         case 1:
             menu_rows[i].flag = 0;
-            for (j = 0; ((u32 *)menu_rows[i].c)[j] != 0; j++) {
+            for (j = 0; ((u32 *)menu_rows[i].unk_0C)[j] != 0; j++) {
                 menu_rows[i].flag = menu_rows[i].flag ||
-                    (popup_seen_bits[((u32 *)menu_rows[i].c)[j] >> 2] & (1 << (((u32 *)menu_rows[i].c)[j] & 0x1F))) ||
+                    (popup_seen_bits[((u32 *)menu_rows[i].unk_0C)[j] >> 2] & (1 << (((u32 *)menu_rows[i].unk_0C)[j] & 0x1F))) ||
                     challenge_mode_active();
             }
             break;
         case 2:
-            menu_rows[i].flag = (popup_seen_bits[menu_rows[i].c >> 2] & (1 << (menu_rows[i].c & 0x1F))) || challenge_mode_active();
+            menu_rows[i].flag = (popup_seen_bits[menu_rows[i].unk_0C >> 2] & (1 << (menu_rows[i].unk_0C & 0x1F))) || challenge_mode_active();
             break;
         case 3:
             menu_rows[i].flag = D_00142693[0] || challenge_mode_active();

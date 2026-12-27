@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* declared by functions of L39_005DED10.c, which this file was cut from */
 extern s32 gui_slot_release_mp();
@@ -10,8 +11,6 @@ extern u8 mp_scoreboard_open;
 extern s32 mp_scoreboard_screen_get(s32 idx);
 
 /* localdecomp:start func_L39_005E02F0 */
-extern u8 mp_scoreboard_open;
-extern s32 gui_slot_release_mp();
 /* Stop callback of the multiplayer scoreboard: clears its open flag and releases GUI slot 24. */
 void mp_scoreboard_stop(void) {
     mp_scoreboard_open = 0;
@@ -20,11 +19,9 @@ void mp_scoreboard_stop(void) {
 /* localdecomp:end func_L39_005E02F0 */
 
 /* localdecomp:start func_L39_005E0310 */
-extern s32 gui_screen_init(void *, void *, void *, void *, s32, s32);
 extern s32 mp_scoreboard_screen_get(s32);
 extern void mp_scoreboard_update();
 
-typedef struct { u8 b[16]; } HudWeaponScreens;
 extern void mp_scoreboard_start(s32);
 extern void mp_scoreboard_stop(void);
 extern void mp_scoreboard_update(void);

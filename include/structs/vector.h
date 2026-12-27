@@ -10,4 +10,14 @@ typedef struct Vec4f {
     f32 x, y, z, w;
 } Vec4f;
 
+/* Three floats, for places that keep no fourth one. */
+typedef struct Vec3f {
+    f32 x, y, z;
+} Vec3f;
+
+/* Two floats: a point on the screen or in a texture. */
+typedef struct Vec2f {
+    f32 x, y;
+} Vec2f;
+
 #endif /* STRUCTS_VECTOR_H */

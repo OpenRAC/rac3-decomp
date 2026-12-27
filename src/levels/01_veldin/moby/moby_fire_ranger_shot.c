@@ -2,18 +2,24 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L01_00350040 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00350040;
-typedef struct { V_00350040 p; V_00350040 a; V_00350040 pad; V_00350040 b; } RangerShotJointMatrix;
-extern u8 *galactic_ranger_shot_spawn(u8 *, f32, f32, V_00350040 *, V_00350040 *, s32, s32, s32, s32);
-extern void moby_joint_matrix(u8 *, s32, RangerShotJointMatrix *);
+typedef struct {
+    /* 0x00 */ vu0_v4 p;
+    /* 0x10 */ vu0_v4 a;
+    /* 0x20 */ vu0_v4 pad;
+    /* 0x30 */ vu0_v4 b;
+} RangerShotJointMatrix;
+extern u8 *galactic_ranger_shot_spawn(struct Moby *, f32, f32, vu0_v4 *, vu0_v4 *, s32, s32, s32, s32);
+extern void moby_joint_matrix(struct Moby *, s32, RangerShotJointMatrix *);
 
 /* Fires a Galactic Ranger shot from the moby's joint 0, starting at the joint's position and
    aimed along its second axis. */
-void moby_fire_ranger_shot(u8 *moby) {
+void moby_fire_ranger_shot(struct Moby *moby) {
     RangerShotJointMatrix joint_matrix;
-    V_00350040 muzzle_pos, aim_dir;
+    vu0_v4 muzzle_pos, aim_dir;
     moby_joint_matrix(moby, 0, &joint_matrix);
     muzzle_pos = joint_matrix.b;
     aim_dir = joint_matrix.a;

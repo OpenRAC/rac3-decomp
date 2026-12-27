@@ -38,6 +38,7 @@ s32 ber_node_write_header(u8 *out, BerNode *node) {
     }
     length = node->length;
     if (node->flags & 2) {
+        /* BUG: the BER length byte for an unknown length is 0x80, not 0x50 (assumed). */
         *cursor = 0x50;
     } else if (length < 0x80) {
         *cursor = length;

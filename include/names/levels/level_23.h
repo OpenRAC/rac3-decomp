@@ -411,6 +411,7 @@
 #define unlock_entries_refresh_all_holostar func_L23_0047D4F0
 #define unlock_entries_refresh_any_holostar func_L23_0047E620
 #define unlock_state_rows_refresh_holostar_clank func_L23_0047F728
+#define clank_holostar_flag_set func_L23_004BA148
 #define hero_rest_anim func_L23_004C16D8
 #define giant_clank_rider_update func_L23_004C2CE8
 #define giant_clank_weapons_update func_L23_004C2EF0

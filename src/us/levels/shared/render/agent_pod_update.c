@@ -1,67 +1,75 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0035DC18 (src/levels/shared/L01_0035C8D0.c). */
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
-typedef int s128 __attribute__((mode(TI)));
-extern u8 hero_us[];
+extern struct Hero hero_us;
 #include "vu0.h"
 extern s32 agents_out_count_us;
 extern u8 *agent_spawn_us(void *, void *);
-extern s32 agents_out_count_us;
 
 /* localdecomp:start func_L01_0035CEC8 */
-extern s32 agents_out_count_us;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xB8];
+    /* 0xB8 */ s32 parent;
+} AgentPodUpdateAgent;
+
 __asm__(".extern D_L01_001DD728, 4");
-void agent_pod_update_us(u8 *m) {
+/* Updates an Agents of Doom pod: tumbles and flies it (state 0), lets out up to four agents
+   beside it, along the hero's forward and side axes, while fewer than eight are out (state 2),
+   then removes it (state 1). */
+void agent_pod_update_us(struct Moby *m) {
     extern s32 hero_ground_carry_check(void);
     extern void vec_copy_unless_flag(void *, void *);
-    extern f32 func_00389380(f32, f32);
-    extern void agent_pod_flight_us(u8 *);
-    extern void func_L01_0035D738_0035CEC8(u8 *);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388830(void *, void *, f32);
+    extern f32 angle_add_us(f32, f32);
+    extern void agent_pod_flight_us(struct Moby *);
+    extern void func_L01_0035D738_0035CEC8(struct Moby *);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_set_length_us(void *, void *, f32);
     extern u8 *agent_spawn_us(void *, void *);
     extern void moby_set_state(void *, s32, s32);
-    s128 position;
-    u8 *agent;
-    u8 *hero;
-    if (hero_ground_carry_check()) vec_copy_unless_flag(m+0x10,m+0x10);
-    switch (m[0x20]) {
+    vu0_q position;
+    AgentPodUpdateAgent *agent;
+    struct Hero *hero;
+    if (hero_ground_carry_check()) vec_copy_unless_flag(&m->position,&m->position);
+    switch (m->state) {
     case 0:
-        *(f32 *)(m+0xF0) = func_00389380(*(f32 *)(m+0xF0),0.069813177f);
-        *(f32 *)(m+0xF4) = func_00389380(*(f32 *)(m+0xF4),0.189077333f);
+        m->rotation.x = angle_add_us(m->rotation.x,0.069813177f);
+        m->rotation.y = angle_add_us(m->rotation.y,0.189077333f);
         agent_pod_flight_us(m);
         break;
     case 2:
         if (agents_out_count_us >= 8) goto finished;
-        hero = hero_us;
-        position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xC0);
-        func_00388830(&position,&position,func_0037E250(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
+        hero = &hero_us;
+        position = *(vu0_q *)&hero->body_moby->matrix[0];
+        vec_set_length_us(&position,&position,rand_range_us(0.25f,0.75f));
+        vec_add_ba(&position, &m->position, &position);
         agent = agent_spawn_us(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        if (agent) agent->parent = (s32)m->parent;
         agents_out_count_us++;
         if (agents_out_count_us >= 8) goto finished;
-        position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xC0);
-        func_00388830(&position,&position,-func_0037E250(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
+        position = *(vu0_q *)&hero->body_moby->matrix[0];
+        vec_set_length_us(&position,&position,-rand_range_us(0.25f,0.75f));
+        vec_add_ba(&position, &m->position, &position);
         agent = agent_spawn_us(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        if (agent) agent->parent = (s32)m->parent;
         agents_out_count_us++;
         if (agents_out_count_us >= 8) goto finished;
-        position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xD0);
-        func_00388830(&position,&position,func_0037E250(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
+        position = *(vu0_q *)&hero->body_moby->matrix[1];
+        vec_set_length_us(&position,&position,rand_range_us(0.25f,0.75f));
+        vec_add_ba(&position, &m->position, &position);
         agent = agent_spawn_us(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        if (agent) agent->parent = (s32)m->parent;
         agents_out_count_us++;
         if (agents_out_count_us >= 8) goto finished;
-        position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xD0);
-        func_00388830(&position,&position,-func_0037E250(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
+        position = *(vu0_q *)&hero->body_moby->matrix[1];
+        vec_set_length_us(&position,&position,-rand_range_us(0.25f,0.75f));
+        vec_add_ba(&position, &m->position, &position);
         agent = agent_spawn_us(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        if (agent) agent->parent = (s32)m->parent;
         agents_out_count_us++;
 finished:
         moby_set_state(m,1,-1);

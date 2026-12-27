@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_003B2DE8 */
 extern s32 level_current;
@@ -19,7 +20,7 @@ extern void help_show(s32, s32);
 
 /* On levels 4 and 12, shows a one-time help message when the terminal qualifies, enough play
    time has passed and the hero camera check returns 0. */
-void challenge_terminal_show_help(void *moby, s32 *terminal_vars) {
+void challenge_terminal_show_help(struct Moby *moby, s32 *terminal_vars) {
     if (level_current == 4) {
         if (*terminal_vars == 100 && !D_00142738[0] && !camera_setting[0] && (play_time_ticks * 5 + 2) / 6 - help_last_shown_time[0] > 180000u &&
             !hero_camera_allowed() && !(help_slot_127_levels[0] & (1 << level_current))) {

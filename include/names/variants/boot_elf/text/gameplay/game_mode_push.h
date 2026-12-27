@@ -4,32 +4,22 @@
 
 #undef hero_health_003A1398
 #define hero_health_003A1398 D_001A7430_003A1398
-#undef save_screen_flags_003A12C0
-#define save_screen_flags_003A12C0 D_001D4CEC_003A12C0
-#undef gfx_draw_buffers_003A1428
-#define gfx_draw_buffers_003A1428 D_001D4CF8_003A1428
-#undef gfx_draw_buffers_003A1428_lui
-#define gfx_draw_buffers_003A1428_lui D_001D4CF8_003A1428_lui
-#undef game_mode_pending_003A1148
-#define game_mode_pending_003A1148 D_001D5B90_003A1148
+#undef save_screen_flags
+#define save_screen_flags D_001D4CEC_003A12C0
+#undef gfx_draw_buffers
+#define gfx_draw_buffers D_001D4CF8_003A1428_lui
 #undef game_mode_pending_003A12C0
 #define game_mode_pending_003A12C0 D_001D5B90_003A12C0
 #undef game_mode_pending_003A1398
 #define game_mode_pending_003A1398 D_001D5B90_003A1398
-#undef game_mode_003A1148
-#define game_mode_003A1148 D_001D5B94_003A1148
 #undef game_mode_003A12C0
 #define game_mode_003A12C0 D_001D5B94_003A12C0
 #undef game_mode_003A1398
 #define game_mode_003A1398 D_001D5B94_003A1398
-#undef game_mode_arg_003A1148
-#define game_mode_arg_003A1148 D_001D6D9C_003A1148
 #undef game_mode_arg_003A12C0
 #define game_mode_arg_003A12C0 D_001D6D9C_003A12C0
 #undef game_mode_arg_003A1398
 #define game_mode_arg_003A1398 D_001D6D9C_003A1398
-#undef game_mode_arg_second_003A1148
-#define game_mode_arg_second_003A1148 D_001D6DA0_003A1148
 #undef game_mode_arg_second_003A12C0
 #define game_mode_arg_second_003A12C0 D_001D6DA0_003A12C0
 #undef game_mode_arg_second_003A1398
@@ -38,14 +28,10 @@
 #define game_mode_stack_depth_003A12C0 D_001D6DA4_003A12C0
 #undef game_mode_stack_depth_003A1398
 #define game_mode_stack_depth_003A1398 D_001D6DA4_003A1398
-#undef game_mode_done_flag_003A1148
-#define game_mode_done_flag_003A1148 D_001D6DA8_003A1148
 #undef game_mode_done_flag_003A12C0
 #define game_mode_done_flag_003A12C0 D_001D6DA8_003A12C0
 #undef game_mode_done_flag_003A1398
 #define game_mode_done_flag_003A1398 D_001D6DA8_003A1398
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef game_mode_stack_003A12C0
 #define game_mode_stack_003A12C0 D_001D9FD0_003A12C0
 #undef game_mode_stack_003A1398
@@ -54,8 +40,8 @@
 #define packet_write_ptr_0039C02A D_001DA050_0039C02A
 #undef packet_write_ptr_003A1428
 #define packet_write_ptr_003A1428 D_001DA050_003A1428
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003A1428
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003A1428
 #undef boot_movie_queue
 #define boot_movie_queue D_00227400_003A1428
 

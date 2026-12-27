@@ -1,32 +1,12 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_00699690 */
-/*
- * mp_message_box_configure: Prepares the message box the message box screen (screen 11) before
- * it opens. The mask arg1 enables the buttons: bit 0 Yes, bit 1 No, bit 2 OK, bit 3 Cancel, bit
- * 4 Retry and bit 5 Disconnect (an enabled button gets the state 3, a disabled one 0; the same
- * values come back as the result). Bit 6 sets the extra flag (+0x2B5): the box then closes by
- * itself with the result 0x40 when the connection drops. It counts the enabled buttons
- * (+0x2AC), stores the tall flag arg2 and the size parameter arg3, and, when exactly one button
- * is enabled and it is the last (Disconnect), moves it to a fixed position.
- */
 typedef struct MpMessageBoxButton MpMessageBoxButton;
 typedef struct {
-    char _p0[0x1C];
-    void (*f1C)(MpMessageBoxButton *, s32, s32);
-    char _p20[0x8];
-    void (*f28)(MpMessageBoxButton *, f32, f32);
-} MpMessageBoxButtonMethods;
-struct MpMessageBoxButton {
-    char _p0[0x4];
-    s32 f4;
-    char _p8[0x58];
-    MpMessageBoxButtonMethods *f60;
-};
-typedef struct {
     char _p0[0x114];
-    MpMessageBoxButton *f114[6];
+    MpMessageBoxButton *unk_114[6];
     char _p12C[0x180];
     s32 button_count;
     f32 box_size;
@@ -49,22 +29,22 @@ void mp_message_box_configure(MpMessageBoxScreen *menu, s32 button_mask, u8 tall
     menu->box_size = size;
     menu->is_tall = tall;
     menu->close_on_disconnect = (button_mask >> 6) & 1;
-    button = menu->f114[0];
-    button->f60->f1C(button, yes_bit == 1 ? 3 : 0, 0);
-    button = menu->f114[1];
-    button->f60->f1C(button, (button_mask & 2) ? 3 : 0, 0);
-    button = menu->f114[2];
-    button->f60->f1C(button, (button_mask & 4) ? 3 : 0, 0);
-    button = menu->f114[3];
-    button->f60->f1C(button, (button_mask & 8) ? 3 : 0, 0);
-    button = menu->f114[4];
-    button->f60->f1C(button, (button_mask & 16) ? 3 : 0, 0);
-    button = menu->f114[5];
-    button->f60->f1C(button, (button_mask & 32) ? 3 : 0, 0);
+    button = menu->unk_114[0];
+    button->unk_60->unk_1C(button, yes_bit == 1 ? 3 : 0, 0);
+    button = menu->unk_114[1];
+    button->unk_60->unk_1C(button, (button_mask & 2) ? 3 : 0, 0);
+    button = menu->unk_114[2];
+    button->unk_60->unk_1C(button, (button_mask & 4) ? 3 : 0, 0);
+    button = menu->unk_114[3];
+    button->unk_60->unk_1C(button, (button_mask & 8) ? 3 : 0, 0);
+    button = menu->unk_114[4];
+    button->unk_60->unk_1C(button, (button_mask & 16) ? 3 : 0, 0);
+    button = menu->unk_114[5];
+    button->unk_60->unk_1C(button, (button_mask & 32) ? 3 : 0, 0);
     if (menu->button_count == 1) {
-        button = menu->f114[5];
-        if (button->f4 == 3) {
-            button->f60->f28(button, mp_message_box_middle_button_x, 0.6125f);
+        button = menu->unk_114[5];
+        if (button->unk_04 == 3) {
+            button->unk_60->unk_28(button, mp_message_box_middle_button_x, 0.6125f);
         }
     }
 }

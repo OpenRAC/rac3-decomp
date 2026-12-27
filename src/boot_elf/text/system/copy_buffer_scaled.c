@@ -1,23 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/system/copy_buffer_scaled.h"
 #include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3D6C70.c's earlier functions (tools/port_from_us.py) */
-extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 screen_effect_width;
-extern s32 screen_effect_height;
-extern s32 screen_offset_x;
-extern s32 screen_offset_y;
 extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* localdecomp:start func_003D7668 */
@@ -48,7 +36,7 @@ void copy_buffer_scaled(u8 **packet, s32 src, s32 src_width, s32 src_height, s32
     } else {
         log2_height = 0x1E - plzcw_asm(src_height);
     }
-    emit_buffer_copy((long **)packet, src, src_width, src_height, src_width >> 6, log2_width, log2_height, dest, dest_width, dest_height, dest_width >> 6, x_start, y_start,
+    emit_buffer_copy(packet, src, src_width, src_height, src_width >> 6, log2_width, log2_height, dest, dest_width, dest_height, dest_width >> 6, x_start, y_start,
                   x_end, y_end, 0, 0, u_end, v_end);
 }
 /* localdecomp:end func_003D7668 */
@@ -129,7 +117,6 @@ void blur_buffer_256(s32 packet_ptr, s32 buffer, s32 temp_buffer) {
 /* localdecomp:end func_003D7C08 */
 
 /* localdecomp:start func_003D7C30 */
-extern void blur_buffer(s32, s32, s32, s32, s32);
  
 /* Blurs a 128x128 buffer through a temporary buffer (see blur_buffer). */
 void blur_buffer_128(s32 packet_ptr, s32 buffer, s32 temp_buffer) {
@@ -138,7 +125,6 @@ void blur_buffer_128(s32 packet_ptr, s32 buffer, s32 temp_buffer) {
 /* localdecomp:end func_003D7C30 */
 
 /* localdecomp:start func_003D7C58 */
-extern void blur_buffer(s32, s32, s32, s32, s32);
  
 /* Blurs a 64x64 buffer through a temporary buffer (see blur_buffer). */
 void blur_buffer_64(s32 packet_ptr, s32 buffer, s32 temp_buffer) {

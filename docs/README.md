@@ -22,6 +22,10 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | Doc | What it covers |
 |---|---|
 | [names.md](contributing/names.md) | How symbols get readable names |
+| [style.md](contributing/style.md) | How the code and its comments look |
+| [refactor.md](contributing/refactor.md) | How to clean up a file without changing its bytes |
+| [includes.md](contributing/includes.md) | What belongs in which header |
+| [reviewing.md](contributing/reviewing.md) | What a review checks |
 | [permuter.md](contributing/permuter.md) | Using decomp-permuter |
 | [large-function-families.md](contributing/large-function-families.md) | Per-level copies of large functions: match one, port it to the rest |
 | [sister-twins.md](contributing/sister-twins.md) | Functions still in assembly that a sister decompilation already has in C (`tools/sister_twins.py`) |
@@ -29,10 +33,24 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 
 ## game/: how the game works
 
+Start with the [overview](game/README.md) or the [tour](game/tour.md). There is a page for each system, one for each level in
+[levels/](game/levels/README.md) and a list of all functions by folder in [code/](game/code/README.md).
+
 | Doc | What it covers |
 |---|---|
+| [conventions.md](game/conventions.md) | The words and marks that comments use |
+| [architecture.md](game/architecture.md) | The programs, the frame and how a level is loaded |
+| [data-structures.md](game/data-structures.md) | Where each struct is |
+| [original_bugs.md](game/original_bugs.md) | Mistakes of the original game that the code keeps |
 | [beta-disc.md](game/beta-disc.md) | The July 2004 beta disc |
 | [protected-values.md](game/protected-values.md) | Scrambled game-state values in levels 39-53 |
+
+## research/: open questions and the other games
+
+| Doc | What it covers |
+|---|---|
+| [raw-offsets.md](research/raw-offsets.md) | Raw offsets that are left in the source, and why |
+| [shared-with-rac2.md](research/shared-with-rac2.md) | What is the same in RAC2, the particles most of all |
 
 ## research/us/: NTSC-U notes (US addresses)
 

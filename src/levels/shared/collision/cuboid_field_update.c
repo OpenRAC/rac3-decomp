@@ -2,32 +2,19 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_11.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_11.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/collision/cuboid_field_update.h"
+#include "pvars/shared_collision.h"
+#include "structs/shared_collision_records.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
+#include "structs/cuboid.h"
 
-typedef int Quad_3B4FB0 __attribute__((mode(TI)));
-typedef struct CuboidFieldInitVars {
-    s32 w0;
-    f32 f4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-} CuboidFieldInitVars;
-typedef struct CuboidFieldCuboid {
-    u8 pad0[0x10];
-    f32 e10[4];
-    f32 e20[4];
-    Quad_3B4FB0 pos;
-    u8 pad40[0x40];
-} CuboidFieldCuboid;
 
 /* localdecomp:start func_L11_003B4870 */
 #include "vu0.h"
 
-typedef struct CuboidFieldVars {
+typedef struct CuboidFieldVarsLocal {
     s32 cuboid_index;
     f32 alpha;
     s32 charge_frames;
@@ -41,12 +28,6 @@ typedef struct CuboidFieldVars {
     s32 on_group;
 } CuboidFieldVars;
 
-typedef struct CuboidFieldSoundSlot {
-    u8 pad0[0xD0];
-    u8 active;
-    u8 padD1[0xB];
-    u8 *owner;
-} CuboidFieldSoundSlot;
 
 extern u8 camera_state[];
 extern u8 *cuboids;
@@ -73,8 +54,8 @@ extern void force_field_draw(void *);
    (state 2) and off (state 1), driven by its own timer, its trigger flag and two optional shape
    groups the hero can enter. It spawns sparkle particles that fade with the hero's distance and
    facing, and plays the matching sounds. */
-void cuboid_field_update(u8 *moby) {
-    CuboidFieldVars *pvars = *(CuboidFieldVars **)(moby + 0x68);
+void cuboid_field_update(struct Moby *moby) {
+    struct CuboidFieldVars *pvars = moby->pvar;
     s32 charge_colour;
     s32 active_colour;
     f32 intensity;
@@ -84,33 +65,33 @@ void cuboid_field_update(u8 *moby) {
     vu0_v4 vel;
     vu0_v4 r;
 
-    active_colour = 0x80000000 | (pvars->rgb[2] << 16) | (pvars->rgb[1] << 8) | pvars->rgb[0];
-    charge_colour = 0x60000000 | ((pvars->rgb[2] + 32) << 16) | ((pvars->rgb[1] + 32) << 8) | (pvars->rgb[0] + 32);
-    if (moby[0x20] == 0) {
+    active_colour = 0x80000000 | (pvars->rgb_1E << 16) | (pvars->rgb_1D << 8) | pvars->rgb_1C;
+    charge_colour = 0x60000000 | ((pvars->rgb_1E + 32) << 16) | ((pvars->rgb_1D + 32) << 8) | (pvars->rgb_1C + 32);
+    if (moby->state == 0) {
         cuboid_field_init(moby);
     }
-    if (moby[0x95] == 0) {
+    if (moby->behavior == 0) {
         return;
     }
     intensity = 0.0f;
-    if (moby[0x20] != 1) {
+    if (moby->state != 1) {
         f32 dist;
-        vec_sub_ab(&pos, moby + 0x10, camera_state + 0x140);
-        dist = vec_distance_squared(moby + 0x10, hero_position);
+        vec_sub_ab(&pos, &moby->position, camera_state + 0x140);
+        dist = vec_distance_squared(&moby->position, hero_position);
         if (dist < 2304.0f) {
-            u8 *ratchet = camera_state;
-            if (*(f32 *)(ratchet + 0x160) * pos.x + *(f32 *)(ratchet + 0x164) * pos.y > 0.0f) {
+            struct CameraStateRecord *ratchet = camera_state;
+            if (ratchet->unk_160 * pos.x + ratchet->unk_164 * pos.y > 0.0f) {
                 intensity = 1.0f - (dist - 576.0f) / 1728.0f;
                 /* MAX(MIN(fade, 1), 0), expanded */
                 intensity = ((intensity > 1.0f ? 1.0f : intensity) < 0.0f) ? 0.0f : (intensity > 1.0f ? 1.0f : intensity);
             }
         }
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 1:
         if (moby_state_entered(moby) != 0) {
             s32 h = pvars->sound_slot;
-            if (h >= 0 && ((CuboidFieldSoundSlot *)(sound_slots_base + h * 128))->owner == moby) {
+            if (h >= 0 && ((struct SoundSlot *)(sound_slots_base + h * 128))->owner == moby) {
                 sound_stop(h);
             }
             pvars->sound_slot = -1;
@@ -132,7 +113,7 @@ void cuboid_field_update(u8 *moby) {
         moby_state_entered(moby);
         {
             s32 h = pvars->sound_slot;
-            if (h == -1 || ((CuboidFieldSoundSlot *)(sound_slots_base + h * 128))->owner != moby) {
+            if (h == -1 || ((struct SoundSlot *)(sound_slots_base + h * 128))->owner != moby) {
                 pvars->sound_slot = moby_play_sound(1, 4, moby);
             }
         }
@@ -151,7 +132,7 @@ void cuboid_field_update(u8 *moby) {
             for (i = 0; i < particle_count; i++) {
                 f32 s;
                 cuboid_random_edge_point(&pos, pvars->cuboid_index);
-                *(vu0_q *)&tgt = *(vu0_q *)(cuboids + pvars->cuboid_index * 128 + 0x30);
+                *(vu0_q *)&tgt = *(vu0_q *)&((Cuboid *)cuboids)[pvars->cuboid_index].position;
                 vec_sub_ab(&r, &tgt, &pos);
                 vel = r;
                 s = rand_range(0.0f, 0.2f);
@@ -166,8 +147,8 @@ void cuboid_field_update(u8 *moby) {
             s32 h = pvars->sound_slot;
             if (h >= 0) {
                 if (h != -1) {
-                    CuboidFieldSoundSlot *e = (CuboidFieldSoundSlot *)(sound_slots_base + h * 128);
-                    if (e->owner == moby && e->active != 0) {
+                    struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base + h * 128);
+                    if (e->owner == moby && e->state != 0) {
                         sound_stop(h);
                     }
                 }
@@ -185,8 +166,8 @@ void cuboid_field_update(u8 *moby) {
             s32 h = pvars->sound_slot;
             if (h >= 0) {
                 if (h != -1) {
-                    CuboidFieldSoundSlot *e = (CuboidFieldSoundSlot *)(sound_slots_base + h * 128);
-                    if (e->owner == moby && e->active != 0) {
+                    struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base + h * 128);
+                    if (e->owner == moby && e->state != 0) {
                         sound_stop(h);
                     }
                 }
@@ -215,9 +196,9 @@ void cuboid_field_update(u8 *moby) {
     }
     if (pvars->alpha > 0.0f) {
         draw_callback3_add(force_field_draw, moby);
-        *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+        moby->collision = moby->pclass->collision;
     } else {
-        *(s32 *)(moby + 0x98) = 0;
+        moby->collision = 0;
     }
 }
 /* localdecomp:end func_L11_003B4870 */

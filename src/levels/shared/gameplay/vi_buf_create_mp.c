@@ -4,8 +4,13 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_006096D0 */
-typedef struct { s32 data; s32 tags; s32 block_count; u8 pC[0xC]; s32 total_size; u8 p1C[0x24]; s32 sema; u8 p44[4]; long f48; s32 timestamps; s32 timestamp_capacity; } Type1;
-typedef struct { s32 w0; s32 w4; s32 w8; s32 pad[5]; } Type2;
+typedef struct { s32 data; s32 tags; s32 block_count; u8 unk_0C[0xC]; s32 total_size; u8 unk_1C[0x24]; s32 sema; u8 unk_44[4]; long unk_48; s32 timestamps; s32 timestamp_capacity; } Type1;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 pad[5];
+} Type2;
 extern s32 mp_create_sema();
 extern s32 vi_buf_reset();
 
@@ -19,14 +24,14 @@ s32 vi_buf_create_mp(Type1 *vi_buf, s32 data, s32 tags, s32 block_count, s32 tim
   vi_buf->block_count = block_count;
   vi_buf->timestamps = timestamps;
   vi_buf->timestamp_capacity = timestamp_count;
-  sema_params.w8 = 1;
+  sema_params.unk_08 = 1;
   vi_buf->tags = (tags & 0xFFFFFFF) | 0x20000000;
-  sema_params.w4 = 1;
+  sema_params.unk_04 = 1;
   params = &sema_params;
   vi_buf->total_size = block_count << 11;
   vi_buf->sema = mp_create_sema(params);
   ((s32 (*)(void *))vi_buf_reset)(vi_buf);
-  vi_buf->f48 = 0;
+  vi_buf->unk_48 = 0;
   return 1;
 }
 /* localdecomp:end func_L39_006096D0 */

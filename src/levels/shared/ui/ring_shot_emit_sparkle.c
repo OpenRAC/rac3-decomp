@@ -5,7 +5,15 @@
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/ring_shot_emit_sparkle.h"
+#include "pvars/shared_ui.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/shared_ui_records.h"
+#include "structs/sound.h"
 #include "vu0.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L03_003B8F10 */
 extern f32 rand_range(f32, f32);
@@ -15,25 +23,24 @@ extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_si
 extern u8 zero_vector[8];
 
 /* Spawns one sparkle particle at the moby, of random size and spin direction. */
-void ring_shot_emit_sparkle(u8 *moby) {
+void ring_shot_emit_sparkle(struct Moby *moby) {
     f32 size = rand_range(1.0f, 2.0f);
     s32 spin = rand_below(2);
     if (spin == 0) {
         spin--;
     }
-    particle_spawn_sparkle(moby + 0x10, 0x11, size * 0.3f, size, 0x88202080, 0, spin, zero_vector, 0, 0.0f);
+    particle_spawn_sparkle(&moby->position, 0x11, size * 0.3f, size, 0x88202080, 0, spin, zero_vector, 0, 0.0f);
 }
 /* localdecomp:end func_L03_003B8F10 */
 
 /* localdecomp:start func_L03_003B8FA0 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003B8FA0;
 extern void vec_random_direction_length(f32 *, f32, f32);
 
 /* Spawns a burst of n pairs of sparkle particles in two colors, flying out from a point in
    random directions and spinning opposite ways. */
-void ring_shot_burst(V4_003B8FA0 *center, s32 count, s32 color_a, s32 color_b) {
-    V4_003B8FA0 pos;
-    V4_003B8FA0 vel;
+void ring_shot_burst(vu0_v4 *center, s32 count, s32 color_a, s32 color_b) {
+    vu0_v4 pos;
+    vu0_v4 vel;
     f32 size;
     s32 spin;
     u8 *p;
@@ -61,7 +68,6 @@ void ring_shot_burst(V4_003B8FA0 *center, s32 count, s32 color_a, s32 color_b) {
 /* localdecomp:end func_L03_003B8FA0 */
 
 /* localdecomp:start func_L03_003B9130 */
-extern void vec_random_direction_length(f32 *, f32, f32);
 extern void vec_scale(void *, void *, f32);
 __asm__(".extern D_L03_001DEA8C, 4");
 __asm__(".extern D_L03_001DEA90, 4");
@@ -72,19 +78,11 @@ extern f32 ring_shot_trail_speed_max;
 extern u8 D_L03_001DEA94;
 extern f32 ring_shot_trail_particle_size;
 
-typedef struct {
-    u8 *m;
-    s32 w4;
-    s16 h8;
-    u16 hA;
-    s32 pad0C;
-    f32 v10[3];
-} RingShotParticleSourceUs;
 
 /* Particle update for a shot's trail: gives a new particle a random velocity, then places it
    that velocity times its age from the shot and fades it. */
-void ring_shot_particle_update(u8 *particle, RingShotParticleSourceUs *source) {
-    u8 *moby;
+void ring_shot_particle_update(struct RingShotParticleRecord *particle, RingShotParticleSourceUs *source) {
+    struct Moby *moby;
     vu0_v4 offset;
     s32 i;
     f32 age;
@@ -93,59 +91,44 @@ void ring_shot_particle_update(u8 *particle, RingShotParticleSourceUs *source) {
     if (source == 0) {
         return;
     }
-    moby = source->m;
-    w = source->w4;
+    moby = source->moby;
+    w = source->unk_04;
     if (moby == 0 || w == 0) {
         return;
     }
-    if ((u8)(moby[0x20] + 2) < 2) {
-        *(s16 *)(particle + 0xA) = 0;
+    if ((u8)(moby->state + 2) < 2) {
+        particle->unk_0A = 0;
         return;
     }
-    if (source->hA & 1) {
-        particle[2] = D_L03_001DEA94;
-        *(vu0_q *)(particle + 0x10) = *(vu0_q *)(moby + 0x10);
+    if (source->unk_0A & 1) {
+        particle->unk_02 = D_L03_001DEA94;
+        *(vu0_q *)&particle->unk_10 = *(vu0_q *)&moby->position;
         vec_random_direction_length(&offset.x, ring_shot_trail_speed_min * 0.020000001f, ring_shot_trail_speed_max * 0.020000001f);
         c = ring_shot_trail_particle_size * 210000.0f;
-        source->v10[0] = offset.x;
-        source->v10[1] = offset.y;
-        source->v10[2] = offset.z;
-        *(u32 *)(particle + 4) = 0x88202080;
-        *(f32 *)(particle + 0xC) = c;
+        source->unk_10[0] = offset.x;
+        source->unk_10[1] = offset.y;
+        source->unk_10[2] = offset.z;
+        particle->unk_04 = 0x88202080;
+        particle->unk_0C = c;
     }
-    *(u32 *)(particle + 4) = (*(u32 *)(particle + 4) & 0xFFFFFF) | ((s32)((f32)*(s16 *)(particle + 0xA) * 128.0f / (f32)source->h8) << 24);
+    particle->unk_04 = (particle->unk_04 & 0xFFFFFF) | ((s32)((f32)particle->unk_0A * 128.0f / (f32)source->unk_08) << 24);
     for (i = 0; i < 3; i++) {
-        (&offset.x)[i] = source->v10[i];
+        (&offset.x)[i] = source->unk_10[i];
     }
-    age = (f32)(source->h8 - *(s16 *)(particle + 0xA));
+    age = (f32)(source->unk_08 - particle->unk_0A);
     if (age < 1.0f) {
         age = 1.0f;
     }
     vec_scale(&offset, &offset, age);
-    vec_add_ab(particle + 0x10, moby + 0x10, &offset);
+    vec_add_ab(&particle->unk_10, &moby->position, &offset);
 }
 /* localdecomp:end func_L03_003B9130 */
 
 /* localdecomp:start func_L03_003B92E8 */
 #include "vu0.h"
 
-extern void moby_point_position(u8 *, s32, u8 *);
+extern void moby_point_position(u8 *, s32, void *);
 
-typedef struct {
-    vu0_q v0;
-    void *p10;
-    s32 i14;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    f32 f1C;
-    s32 i20;
-} __attribute__((aligned(16))) Coll_3B92E8;
-
-typedef struct {
-    u8 pad0[0x18];
-    u8 *f18;
-} RingGrabberCollResult;
 
 extern s32 moby_play_sound(s32, s32, void *);
 extern void vec_set_length(void *, void *, f32);
@@ -159,76 +142,82 @@ extern void moby_remove(void *);
 extern void draw_callback2_add(void *, void *);
 extern void ring_grabber_draw_003B92E8(u8 *a0);
 extern u8 sound_slots_base[];
-extern RingGrabberCollResult container_coll_line_result;
+extern struct ContainerCollLineResult container_coll_line_result;
 extern s32 game_mode_current;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ s32 unk_24;
+} RingGrabberUpdateVars;
+
 __asm__(".extern D_L03_001D6694_003B92E8, 16");
 
-static __inline__ void stop_3B92E8(u8 *m, u8 *s) {
-    s32 id = *(s32 *)(s + 0x38);
+static __inline__ void stop_3B92E8(struct Moby *m, struct RingGrabberVars *s) {
+    s32 id = s->unk_38;
     if (id != -1) {
-        u8 *c = sound_slots_base + id * 0x80;
-        if (*(u8 **)(c + 0xDC) == *(u8 **)(m + 0xB8) && c[0xD0] != 0) {
+        struct SoundSlot *c = sound_slots_base + id * 0x80;
+        if (c->owner == (u8 *)m->parent && c->state != 0) {
             sound_stop(id);
         }
     }
-    *(s32 *)(s + 0x38) = -1;
+    s->unk_38 = -1;
     moby_remove(m);
 }
 
 /* Update of the grabber (class 0x1C19): extends down its lane until it hits a projectile or
    reaches the end, latching onto a pickup, then pulls back; on return the pickup counts as
    collected. */
-void ring_grabber_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void ring_grabber_update(struct Moby *moby) {
+    struct RingGrabberVars *vars = moby->pvar;
     u8 *c;
-    u8 *owner;
-    u8 *target;
+    struct Moby *owner;
+    struct Moby *target;
     s32 slot;
     vu0_v4 path;
     vu0_v4 previous_pos;
-    Coll_3B92E8 coll;
+    Coll coll;
 
-    if (moby[0x20] == 0) {
-        slot = *(s32 *)(vars + 0x38);
-        if (slot == -1 || *(u8 **)((c = sound_slots_base + slot * 0x80) + 0xDC) != *(u8 **)(moby + 0xB8) || c[0xD0] == 0) {
-            *(s32 *)(vars + 0x38) = moby_play_sound(6, 4, *(u8 **)(moby + 0xB8));
+    if (moby->state == 0) {
+        slot = vars->unk_38;
+        if (slot == -1 || ((struct SoundSlot *)(c = sound_slots_base + slot * 0x80))->owner != (u8 *)moby->parent || c[0xD0] == 0) {
+            vars->unk_38 = moby_play_sound(6, 4, (u8 *)moby->parent);
         }
-        moby_point_position(*(u8 **)(vars + 0x30), *(s32 *)(vars + 0x34), vars + 0x10);
-        moby_point_position(*(u8 **)(vars + 0x30), *(s32 *)(vars + 0x34) - 0x20, vars);
-        if (*(s32 *)(vars + 0x28) == 0) {
-            *(f32 *)(vars + 0x2C) += *(f32 *)(vars + 0x20);
+        moby_point_position(vars->moby, vars->joint, &vars->unk_10);
+        moby_point_position(vars->moby, vars->joint - 0x20, vars);
+        if (vars->unk_28 == 0) {
+            vars->unk_2C += vars->unk_20;
         } else {
-            *(f32 *)(vars + 0x2C) -= *(f32 *)(vars + 0x20);
+            vars->unk_2C -= vars->unk_20;
         }
-        *(vu0_q *)&previous_pos = *(vu0_q *)(moby + 0x10);
-        vec_sub_ba(&path, vars, vars + 0x10);
-        vec_set_length(&path, &path, *(f32 *)(vars + 0x2C));
-        vec_add_ab(moby + 0x10, vars + 0x10, &path);
+        *(vu0_q *)&previous_pos = *(vu0_q *)&moby->position;
+        vec_sub_ba(&path, vars, &vars->unk_10);
+        vec_set_length(&path, &path, vars->unk_2C);
+        vec_add_ab(&moby->position, &vars->unk_10, &path);
         damage_info_fill_unpushed(&coll, moby, 1, 1.0f);
-        coll.h1A = *(u16 *)(moby + 0xAA);
-        if (*(s32 *)(vars + 0x28) == 0) {
-            if (coll_line(&previous_pos, moby + 0x10, 0, moby, &coll) != 0 ||
-                coll_sphere_push(moby + 0x10, 0, moby, 0.3f) != 0) {
-                if (container_coll_line_result.f18 != 0 && (*(s16 *)(container_coll_line_result.f18 + 0xAA) == 0x1C04 ||
-                                                 *(s16 *)(container_coll_line_result.f18 + 0xAA) == 0x1C06)) {
-                    *(s32 *)(vars + 0x28) = 1;
-                    target = container_coll_line_result.f18;
-                    if (*(s16 *)(target + 0xAA) == 0x1C04 && *(s32 *)(*(u8 **)(target + 0x68) + 0x24) == 1) {
-                        *(u8 **)(vars + 0x24) = target;
-                        target[0x20] = 1;
-                        *(s32 *)(*(u8 **)(vars + 0x24) + 0x98) = 0;
+        coll.oclass = (u16)moby->oclass;
+        if (vars->unk_28 == 0) {
+            if (coll_line(&previous_pos, &moby->position, 0, moby, &coll) != 0 ||
+                coll_sphere_push(&moby->position, 0, moby, 0.3f) != 0) {
+                if (container_coll_line_result.hit != 0 && (((struct Moby *)container_coll_line_result.hit)->oclass == 0x1C04 ||
+                                                 ((struct Moby *)container_coll_line_result.hit)->oclass == 0x1C06)) {
+                    vars->unk_28 = 1;
+                    target = container_coll_line_result.hit;
+                    if (target->oclass == 0x1C04 && ((RingGrabberUpdateVars *)target->pvar)->unk_24 == 1) {
+                        vars->target = target;
+                        target->state = 1;
+                        vars->target->collision = 0;
                     }
                     return;
                 }
             }
         }
-        if ((*(s32 *)(vars + 0x28) == 0 && vec_distance_xy(moby + 0x10, vars) <= *(f32 *)(vars + 0x20) * 0.88f) ||
-            (*(s32 *)(vars + 0x28) == 1 && vec_distance_xy(moby + 0x10, vars + 0x10) <= *(f32 *)(vars + 0x20) * 0.88f)) {
-            target = *(u8 **)(vars + 0x24);
+        if ((vars->unk_28 == 0 && vec_distance_xy(&moby->position, vars) <= vars->unk_20 * 0.88f) ||
+            (vars->unk_28 == 1 && vec_distance_xy(&moby->position, &vars->unk_10) <= vars->unk_20 * 0.88f)) {
+            target = (u8 *)&vars->target->bsphere;
             if (target != 0) {
-                target[0x20] = 2;
-                owner = *(u8 **)(moby + 0xB8);
-                if (owner != 0 && *(s16 *)(owner + 0xAA) == 0x1AE0) {
+                target->state = 2;
+                owner = (struct Moby *)moby->parent;
+                if (owner != 0 && owner->oclass == 0x1AE0) {
                     class_sound_play(7, 0, owner, 0x1AE0);
                 }
             }
@@ -236,10 +225,10 @@ void ring_grabber_update(u8 *moby) {
             return;
         }
         draw_callback2_add(ring_grabber_draw_003B92E8, moby);
-        if (*(u8 **)(vars + 0x24) != 0) {
-            *(vu0_q *)(*(u8 **)(vars + 0x24) + 0x10) = *(vu0_q *)(moby + 0x10);
+        if ((u8 *)&vars->target->bsphere != 0) {
+            *(vu0_q *)&vars->target->position = *(vu0_q *)&moby->position;
         }
-    } else if (moby[0x20] == 1) {
+    } else if (moby->state == 1) {
         if (game_mode_current != 7) {
             stop_3B92E8(moby, vars);
         }
@@ -248,29 +237,27 @@ void ring_grabber_update(u8 *moby) {
 /* localdecomp:end func_L03_003B92E8 */
 
 /* localdecomp:start func_L03_003B9688 */
-typedef int u128_3B9760 __attribute__((mode(TI)));
-extern u8 *moby_spawn(s32, s32);
-extern void moby_point_position(u8 *, s32, u8 *);
+extern struct Moby *moby_spawn(s32, s32);
 
 /* Fires the grabber (class 0x1C19) down the lane at the given joint and speed. */
-u8 *ring_grabber_spawn(u8 *owner, s32 joint, f32 speed) {
-    u8 *grabber = moby_spawn(0x1C19, 0x80);
+struct Moby *ring_grabber_spawn(struct Moby *owner, s32 joint, f32 speed) {
+    struct Moby *grabber = moby_spawn(0x1C19, 0x80);
     if (grabber != 0) {
-        u8 *vars = *(u8 **)(grabber + 0x68);
-        u8 *owner_vars;
-        grabber[0x30] = 0xFF;
-        *(s16 *)(grabber + 0x32) = 0x40;
-        grabber[0x31] = 1;
-        *(u8 **)(grabber + 0xB8) = owner;
-        *(f32 *)(vars + 0x20) = speed * 0.020000001f;
-        *(s32 *)(vars + 0x28) = 0;
-        *(s32 *)(vars + 0x2C) = 0;
-        *(s32 *)(vars + 0x34) = joint;
-        owner_vars = *(u8 **)(owner + 0x68);
-        moby_point_position(*(u8 **)owner_vars, joint, vars + 0x10);
-        moby_point_position(*(u8 **)owner_vars, joint - 0x20, vars);
-        *(s32 *)(vars + 0x30) = *(s32 *)owner_vars;
-        *(u128_3B9760 *)(grabber + 0x10) = *(u128_3B9760 *)(vars + 0x10);
+        struct RingGrabber2Vars *vars = grabber->pvar;
+        struct RingVars *owner_vars;
+        grabber->update_dist = 0xFF;
+        grabber->draw_dist = 0x40;
+        grabber->in_view = 1;
+        grabber->parent = owner;
+        vars->unk_20 = speed * 0.020000001f;
+        vars->unk_28 = 0;
+        vars->unk_2C = 0;
+        vars->joint = joint;
+        owner_vars = owner->pvar;
+        moby_point_position((u8 *)owner_vars->owner, joint, &vars->position);
+        moby_point_position((u8 *)owner_vars->owner, joint - 0x20, vars);
+        vars->owner = owner_vars->owner;
+        *(vu0_q *)&grabber->position = *(vu0_q *)&vars->position;
     }
     return grabber;
 }
@@ -285,7 +272,7 @@ extern s32 ring_grabber_core_texture;
 
 /* Draws two billboards at a point: a larger one in the given color and a smaller green one. */
 void ring_grabber_draw_node(u8 *position, u32 color) {
-    u128_3B9760 v = *(u128_3B9760 *)position;
+    vu0_q v = *(vu0_q *)position;
     fx_billboard((u8 *)&v, ring_grabber_node_texture, color, 1, 0.75f, 0.0f, 0.0f);
     fx_billboard((u8 *)&v, ring_grabber_core_texture, 0x8020F020, 1, 0.5f, 0.08f, 0.0f);
 }
@@ -293,24 +280,24 @@ void ring_grabber_draw_node(u8 *position, u32 color) {
 
 /* localdecomp:start func_L03_003B97E0 */
 extern void ring_grabber_draw_node(u8 *a0, u32 a1);
-extern void fx_beam(u128_3B9760 *a, u128_3B9760 *b, s32 c, s32 d, u32 c0, u32 c1, u32 c2, u32 c3, f32 f0, f32 f1, f32 f2);
+extern void fx_beam(vu0_q *a, vu0_q *b, s32 c, s32 d, u32 c0, u32 c1, u32 c2, u32 c3, f32 f0, f32 f1, f32 f2);
 __asm__(".extern D_L03_001DEAA8, 4");
 extern u32 ring_grabber_beam_colour;
 
 /* Draw callback of the grabber: draws its two ends (the tip only while extending) and the beam
    between them. */
-void ring_grabber_draw(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u128_3B9760 start;
-    u128_3B9760 end;
-    if (*(s32 *)(vars + 0x28) == 0) {
-        start = *(u128_3B9760 *)(moby + 0x10);
+void ring_grabber_draw(struct Moby *moby) {
+    struct RingGrabber2Vars *vars = moby->pvar;
+    vu0_q start;
+    vu0_q end;
+    if (vars->unk_28 == 0) {
+        start = *(vu0_q *)&moby->position;
         ring_grabber_draw_node((u8 *)&start, 0x80288020);
     }
-    start = *(u128_3B9760 *)(vars + 0x10);
+    start = *(vu0_q *)&vars->position;
     ring_grabber_draw_node((u8 *)&start, 0x80288020);
-    start = *(u128_3B9760 *)(vars + 0x10);
-    end = *(u128_3B9760 *)(moby + 0x10);
+    start = *(vu0_q *)&vars->position;
+    end = *(vu0_q *)&moby->position;
     fx_beam(&start, &end, 0x1C, 1, ring_grabber_beam_colour, ring_grabber_beam_colour, ring_grabber_beam_colour, ring_grabber_beam_colour, 0.4f, 1.0f, 0.0f);
 }
 /* localdecomp:end func_L03_003B97E0 */
@@ -321,36 +308,35 @@ extern s32 PulseColor(s32, s32, f32);
 
 /* Update of a cover segment (class 0x1C3E): copies the parent's +0x38 value and pulses its glow
    color. */
-void ring_cover_segment_update(u8 *moby) {
-    u8 *parent = *(u8 **)(moby + 0xB8);
+void ring_cover_segment_update(struct Moby *moby) {
+    struct LaserRecord *parent = (struct LaserRecord *)moby->parent;
     s32 n;
     f32 phase;
     if (parent != 0) {
-        *(long *)(moby + 0x38) = *(long *)(parent + 0x38);
+        moby->light = parent->light;
     }
     n = 100;
     phase = (f32)(level_frame_count % n) * 6.2831855f / (f32)n - 3.1415927f;
-    *(u16 *)(moby + 0x34) &= 0xFF7F;
-    *(s32 *)(moby + 0x78) = PulseColor(0x55200000, 0x55100000, phase);
+    moby->mode_flags &= 0xFF7F;
+    moby->glow_color = PulseColor(0x55200000, 0x55100000, phase);
 }
 /* localdecomp:end func_L03_003B9898 */
 
 /* localdecomp:start func_L03_003B9938 */
-typedef int u128_t __attribute__((mode(TI)));
 
-extern u8 *moby_spawn(s32 a, s32 b);
+extern struct Moby *moby_spawn(s32 a, s32 b);
 
 /* Spawns a cover segment (class 0x1C3E) with the parent's position and rotation and returns it. */
-u8 *ring_cover_segment_spawn(u8 *parent) {
-    u8 *segment = moby_spawn(7230, 128);
+struct RingCoverSegmentRecord *ring_cover_segment_spawn(struct RingCoverSegmentSpawnParent *parent) {
+    struct RingCoverSegmentRecord *segment = moby_spawn(7230, 128);
     if (segment != 0) {
-        *(u8 *)(segment + 48) = 255;
-        *(u16 *)(segment + 52) &= ~0x80;
-        *(s16 *)(segment + 50) = 64;
-        *(u8 *)(segment + 49) = 1;
-        *(u8 **)(segment + 184) = parent;
-        *(u128_t *)(segment + 16) = *(u128_t *)(parent + 16);
-        *(u128_t *)(segment + 240) = *(u128_t *)(parent + 240);
+        segment->unk_30 = 255;
+        segment->unk_34 &= ~0x80;
+        segment->unk_32 = 64;
+        segment->unk_31 = 1;
+        segment->parent = parent;
+        *(vu0_q *)&segment->unk_10 = *(vu0_q *)&parent->unk_10;
+        *(vu0_q *)&segment->unk_F0 = *(vu0_q *)&parent->unk_F0;
     }
     return segment;
 }

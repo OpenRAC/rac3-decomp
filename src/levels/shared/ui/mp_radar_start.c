@@ -19,7 +19,7 @@ extern void gui_container_create(s32);
 extern void gui_create_model(s32);
 extern void gui_create_sprite(s32);
 extern void gui_create_text(s32);
-extern s32 func_00392A18(void);
+extern s32 hud_gui_movie_block_get(void);
 extern s32 mp_gui_element_call_s32x2(s32, s32, s32);
 extern void gui_element_set_position(s32, f32, f32);
 extern void gui_element_set_colour(s32, s32);
@@ -64,11 +64,11 @@ void mp_radar_start(s32 screen) {
     gui_create_text(0x30015);
     gui_create_text(0x30016);
     gui_create_text(0x30017);
-    mp_gui_element_call_s32x2(0x30001, func_00392A18(), 0x2f);
-    mp_gui_element_call_s32x2(0x30002, func_00392A18(), 0x30);
-    mp_gui_element_call_s32x2(0x30003, func_00392A18(), 0x31);
-    mp_gui_element_call_s32x2(0x3000d, func_00392A18(), 0x24);
-    mp_gui_element_call_s32x2(0x3000e, func_00392A18(), 0x23);
+    mp_gui_element_call_s32x2(0x30001, hud_gui_movie_block_get(), 0x2f);
+    mp_gui_element_call_s32x2(0x30002, hud_gui_movie_block_get(), 0x30);
+    mp_gui_element_call_s32x2(0x30003, hud_gui_movie_block_get(), 0x31);
+    mp_gui_element_call_s32x2(0x3000d, hud_gui_movie_block_get(), 0x24);
+    mp_gui_element_call_s32x2(0x3000e, hud_gui_movie_block_get(), 0x23);
     if (*local_player_count_ptr >= 3) {
         gui_element_set_position(0x30001, 0.865f, 0.93f);
         gui_element_set_position(0x30002, 0.865f, 0.93f);

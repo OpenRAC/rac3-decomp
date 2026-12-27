@@ -1,14 +1,10 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/text/text_box_draw.h"
+#include "structs/globals_ui.h"
+#include "structs/text_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 38E518.c's earlier functions */
@@ -18,10 +14,6 @@ extern u8 font_colour_codes_enabled;
 extern s32 font_string_width(u8 *str, s32 len, f32 scale);
 
 /* localdecomp:start func_0038FDF8 */
-/* from the NTSC decomp's func_0038FD40 */
-typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE, h10; u16 fl; s16 h14, h16, h18, h1A; } TextPrintArea;
-typedef struct { s16 key; s8 val; u8 end; } FontKerningPair;
-typedef struct { u32 w0, w4; } FontGlyph;
 /* Ps2EeAs uses $gp for these only if it knows their size before the first use. */
 __asm__(".extern D_001D5B40, 1");
 __asm__(".extern D_001D5B41, 1");
@@ -38,14 +30,11 @@ extern u16 text_box_cached_line_starts[12] __attribute__((section(".sdata")));
 extern u16 text_box_cached_line_ends[12] __attribute__((section(".sdata")));
 extern u16 text_box_cached_line_colors[12] __attribute__((section(".sdata")));
 extern s16 text_box_cached_line_widths[12] __attribute__((section(".sdata")));
-extern FontGlyph *font_current_glyphs;
-extern s32 font_current_kerning;
+extern struct FontCurrentGlyphs *font_current_glyphs;
 extern s32 screen_width, screen_height;
-extern s32 font_decode_char(u8 *p, s32 off, s32 *out);
 extern void packet_set_scissor(s32, s32, s32, s32);
-extern s32 font_string_width(u8 *str, s32 len, f32 scale);
 extern void font_draw_string(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
-static __inline__ s32 kern_0038FDF8(FontKerningPair *k, s32 c) {
+static __inline__ s32 kern_0038FDF8(TextBoxDrawFontKerningPair *k, s32 c) {
     if (k != 0) {
         for (; k->end == 0; k++) {
             if (k->key == c) return k->val;
@@ -72,13 +61,13 @@ void text_box_draw(s32 box, long color, s32 str, s32 len, unsigned long shadow_c
     q = scale * 0.25f;
     kern = 0.0f;
     code = 0;
-    if (game_mode != 1 && !(text_box_fields->fl & 0x10)) packet_set_scissor(text_box_fields->h4, text_box_fields->h6 - 1, text_box_fields->h0, text_box_fields->h2 + 3);
+    if (game_mode != 1 && !(text_box_fields->fl & 0x10)) packet_set_scissor(text_box_fields->unk_04, text_box_fields->unk_06 - 1, text_box_fields->unk_00, text_box_fields->unk_02 + 3);
     font_preserve_colours = 1;
     if (((u8)text_box_fields->fl ^ 1) & 1) {
-        wrap_width = text_box_fields->h6 - text_box_fields->h8;
+        wrap_width = text_box_fields->unk_06 - text_box_fields->unk_08;
     } else {
-        s32 right = text_box_fields->h6 - text_box_fields->h8;
-        s32 left = text_box_fields->h8 - text_box_fields->h4;
+        s32 right = text_box_fields->unk_06 - text_box_fields->unk_08;
+        s32 left = text_box_fields->unk_08 - text_box_fields->unk_04;
         if (right < left) left = right;
         wrap_width = left * 2;
     }
@@ -117,20 +106,20 @@ void text_box_draw(s32 box, long color, s32 str, s32 len, unsigned long shadow_c
                             more_line = 0;
                             pos--;
                         } else {
-                            FontGlyph *g;
+                            struct FontCurrentGlyphs *g;
                             pos += font_decode_char(text, pos, &code);
-                            g = (FontGlyph *)((code << 3) + (s32)font_current_glyphs);
-                            if (g->w4 & 0x1F800000) {
-                                f32 lead = (f32)(s32)(((g->w0 >> 25) + 2) & 0xFC) * q;
-                                advance = (kern + (f32)(((g->w4 >> 29) + 2) & 0xFC)) * q + (f32)((g->w4 >> 23) & 0x3F) * scale;
-                                glyph_width = (f32)((g->w4 >> 23) & 0x3F) * scale;
+                            g = (struct FontCurrentGlyphs *)((code << 3) + (s32)font_current_glyphs);
+                            if (g->unk_04 & 0x1F800000) {
+                                f32 lead = (f32)(s32)(((g->unk_00 >> 25) + 2) & 0xFC) * q;
+                                advance = (kern + (f32)(((g->unk_04 >> 29) + 2) & 0xFC)) * q + (f32)((g->unk_04 >> 23) & 0x3F) * scale;
+                                glyph_width = (f32)((g->unk_04 >> 23) & 0x3F) * scale;
                                 if (first_glyph) first_glyph = 0;
                                 else pen_x -= lead;
                                 if (pos != len && (font_decode_char(text, pos + 1, &next_code), next_code != 0)) {
-                                    u32 e0 = g->w0;
+                                    u32 e0 = g->unk_00;
                                     pen_x += advance + kern;
                                     if (e0 & 0xFFF0) {
-                                        FontKerningPair *k = (FontKerningPair *)((u8 *)font_current_kerning + ((e0 >> 2) & 0x3FFC));
+                                        TextBoxDrawFontKerningPair *k = (TextBoxDrawFontKerningPair *)((u8 *)font_current_kerning + ((e0 >> 2) & 0x3FFC));
                                         kern = (f32)kern_0038FDF8(k, next_code);
                                         kern *= q;
                                     } else {
@@ -202,13 +191,13 @@ void text_box_draw(s32 box, long color, s32 str, s32 len, unsigned long shadow_c
     }
     {
         s32 i, char_count, line_width, y;
-        text_box_fields->hC = 0;
-        y = text_box_fields->hA;
-        text_box_fields->hE = line_count * text_box_fields->h10;
-        if (text_box_fields->fl & 2) y -= (s16)text_box_fields->hE >> 1;
-        for (i = 0; i < line_count; i++, y += text_box_fields->h10) {
-            if (y + text_box_fields->h10 < text_box_fields->h0) continue;
-            if (text_box_fields->h2 < y) break;
+        text_box_fields->line_width = 0;
+        y = text_box_fields->unk_0A;
+        text_box_fields->unk_0E = line_count * text_box_fields->unk_10;
+        if (text_box_fields->fl & 2) y -= text_box_fields->unk_0E >> 1;
+        for (i = 0; i < line_count; i++, y += text_box_fields->unk_10) {
+            if (y + text_box_fields->unk_10 < text_box_fields->unk_00) continue;
+            if (text_box_fields->unk_02 < y) break;
             char_count = line_ends[i] - line_starts[i] + 1;
             if (len > 0 && len < char_count) char_count = len;
             line_width = 0;
@@ -217,21 +206,21 @@ void text_box_draw(s32 box, long color, s32 str, s32 len, unsigned long shadow_c
                 if (text_box_layout_cache_mode == 1) text_box_cached_line_widths[i] = line_width;
                 else line_width = text_box_cached_line_widths[i];
             }
-            if (text_box_fields->hC < line_width) text_box_fields->hC = line_width;
+            if (text_box_fields->line_width < line_width) text_box_fields->line_width = line_width;
             if (!(text_box_fields->fl & 4)) {
                 f32 draw_x, draw_y;
                 u8 saved_snap;
-                font_text_colors[0] = (s32)color;
+                font_text_colors[0] = color;
                 draw_y = (f32)y;
-                draw_x = (f32)text_box_fields->h8;
+                draw_x = (f32)text_box_fields->unk_08;
                 if (text_box_fields->fl & 1) draw_x -= (f32)(line_width >> 1);
                 saved_snap = font_pixel_snap_enabled;
                 if (text_box_fields->fl & 8) {
-                    draw_x += (f32)text_box_fields->h14 * 0.0625f;
-                    draw_y += (f32)text_box_fields->h16 * 0.0625f;
+                    draw_x += (f32)text_box_fields->unk_14 * 0.0625f;
+                    draw_y += (f32)text_box_fields->unk_16 * 0.0625f;
                     font_pixel_snap_enabled = 0;
                 }
-                font_draw_string(draw_x, draw_y, font_text_colors[line_colors[i]], text + line_starts[i], char_count, scale, scale_y, 0, (text_box_fields->fl >> 5) & 1, shadow_color, (f32)text_box_fields->h18, (f32)text_box_fields->h1A);
+                font_draw_string(draw_x, draw_y, font_text_colors[line_colors[i]], text + line_starts[i], char_count, scale, scale_y, 0, (text_box_fields->fl >> 5) & 1, shadow_color, (f32)text_box_fields->shadow_dx, (f32)text_box_fields->shadow_dy);
                 font_pixel_snap_enabled = saved_snap;
             }
             if (len > 0) {

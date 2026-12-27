@@ -2,14 +2,12 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOBY_MOBY_INIT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOBY_MOBY_INIT_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef anim_pose_slot_owners_003C3178
 #define anim_pose_slot_owners_003C3178 D_001DA400_003C3178
 #undef anim_pose_slot_ages_003C3178
 #define anim_pose_slot_ages_003C3178 D_001DA440_003C3178
-#undef moby_class_defs_003C2990
-#define moby_class_defs_003C2990 D_002DA740_003C2990
+#undef moby_class_defs
+#define moby_class_defs D_002DA740_003C2990
 #undef sound_slots_base
 #define sound_slots_base D_1A30B0
 

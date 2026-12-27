@@ -4,18 +4,21 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_widget_state_set.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
+#include "structs/globals_ui.h"
 
 typedef struct S_0067EF00 {
-    s32 f0;
+    s32 unk_00;
     s32 state;
     s32 transition;
 } S_0067EF00;
 
 /* localdecomp:start func_L39_0067EF00 */
 /*
- * mp_widget_state_set: Moves the widget into state v (stored at +4) and records in +8 which way
- * it moved: from state 2 to 3 gives 1, 3 to 4 gives 2, 3 to 2 gives 6, 4 to 3 gives 5, 4 to 5
- * gives 3 and 5 to 4 gives 4. Returns the previous state.
+ * Moves the widget into state v (stored at +4) and records in +8 which way it moved: from state 2
+ * to 3 gives 1, 3 to 4 gives 2, 3 to 2 gives 6, 4 to 3 gives 5, 4 to 5 gives 3 and 5 to 4 gives 4.
+ * Returns the previous state.
  */
 s32 mp_widget_state_set(S_0067EF00 *widget, s32 state) {
     s32 old_state = widget->state;
@@ -48,23 +51,10 @@ s32 mp_widget_state_set(S_0067EF00 *widget, s32 state) {
 
 /* localdecomp:start func_L39_0067EFA0 */
 /*
- * mp_widget_state_notify: Calls the widget class's state-change method (vtable +0x1C) with the
- * state v when the widget crosses between the states below 3 and 3 and above, when v is 0, or
- * when the old state is outside 1 to 5. Returns the old state (+4). It does not store v.
+ * Tells the widget when it can be selected from now on, or no longer. Returns the old state. It
+ * does not store v.
  */
-typedef struct MpWidgetVtable {
-    u8 pad0[0x1c];
-    void (*on_state_change)(void *, s32);
-} MpWidgetVtable;
-
-typedef struct MpWidget {
-    s32 f0;
-    s32 state;
-    u8 pad8[0x58];
-    MpWidgetVtable *vtable;
-} MpWidget;
-
-s32 mp_widget_state_notify(MpWidget *widget, s32 state) {
+s32 mp_widget_state_notify(struct MpWidget *widget, s32 state) {
     s32 old_state = widget->state;
 
     if ((old_state >= 3 && state < 3) || (old_state < 3 && state >= 3) || state == 0 || old_state <= 0 || old_state >= 6) {
@@ -75,25 +65,23 @@ s32 mp_widget_state_notify(MpWidget *widget, s32 state) {
 /* localdecomp:end func_L39_0067EFA0 */
 
 /* localdecomp:start func_L39_0067F010 */
-/* Stores x and y at +0x50 and +0x54 of the widget: its position (`mp_widget_get_position` adds it to
-   the parent's). */
-void mp_widget_set_position(u8 *widget, f32 x, f32 y) { *(f32 *)(widget + 0x50) = x; *(f32 *)(widget + 0x54) = y; }
+/* Stores x and y of the widget: its position (`mp_widget_get_position` adds it to the parent's). */
+void mp_widget_set_position(struct MpWidgetSetPositionWidget *widget, f32 x, f32 y) { widget->unk_50 = x; widget->unk_54 = y; }
 /* localdecomp:end func_L39_0067F010 */
 
 /* localdecomp:start func_L39_0067F020 */
-/* Stores the scale at +0x58 and +0x5C of the widget (1.0 from the constructors;
-   `mp_widget_get_scale` reads it). */
-void mp_widget_set_scale(u8 *widget, f32 scale_x, f32 scale_y) { *(f32 *)(widget + 0x58) = scale_x; *(f32 *)(widget + 0x5c) = scale_y; }
+/* Stores the scale of the widget (1.0 from the constructors; `mp_widget_get_scale` reads it). */
+void mp_widget_set_scale(struct MpWidgetSetScaleWidget *widget, f32 scale_x, f32 scale_y) { widget->scale_x = scale_x; widget->scale_y = scale_y; }
 /* localdecomp:end func_L39_0067F020 */
 
 /* localdecomp:start func_L39_0067F030 */
-/*
- * Remembers object as the current menu object (`mp_menu_current_object`) and passes it to `gui_context_select`.
- */
 extern void *mp_menu_current_object;
 void gui_context_select(void *);
 
-/* from rac4-decomp's func_L01_00446AC0 */
+/*
+ * From rac4-decomp's func_L01_00446AC0 Remembers object as the current menu object
+ * (`mp_menu_current_object`) and passes it to `gui_context_select`.
+ */
 void mp_menu_current_object_set(void *object) {
     mp_menu_current_object = object;
     gui_context_select(object);
@@ -101,13 +89,14 @@ void mp_menu_current_object_set(void *object) {
 /* localdecomp:end func_L39_0067F030 */
 
 /* localdecomp:start func_L39_0067F050 */
-/*
- * Sets the first GUI slot number (`mp_menu_first_slot`) to arg0 and marks no slot as taken yet
- * (`mp_menu_current_slot` = -1). `mp_menu_slot_push` takes the next slot from it.
- */
 extern s32 mp_block_movie_callback;
 extern s32 mp_menu_current_slot;
 
+/*
+ * Starts the GUI slots of the menus at `first_slot`, with none in use. Sets the first GUI slot
+ * number (`mp_menu_first_slot`) to arg0 and marks no slot as taken yet (`mp_menu_current_slot` =
+ * -1). `mp_menu_slot_push` takes the next slot from it.
+ */
 void mp_menu_slot_reset(s32 first_slot) {
     mp_block_movie_callback = first_slot;
     mp_menu_current_slot = -1;
@@ -115,12 +104,6 @@ void mp_menu_slot_reset(s32 first_slot) {
 /* localdecomp:end func_L39_0067F050 */
 
 /* localdecomp:start func_L39_0067F060 */
-/*
- * mp_menu_row_ids_begin: Starts a run of element ids: arg0 is the container and arg1 the first
- * id. It stores them (`mp_menu_row_slot`, `mp_menu_row_root_id`, `mp_menu_row_last_id`, `mp_menu_row_group_id`), makes the element arg1
- * (`pause_three_row_panel_post_draw`) and attaches it to the container (`gui_slot_assign`). mp_menu_row_id_next
- * (`mp_menu_row_id_next`) hands out the following ids.
- */
 /* from rac2-decomp style; NOTE: callee `gui_slot_assign` declared s32 return (needed for $v1 choice) */
 extern s32 mp_menu_row_slot;
 extern s32 mp_menu_row_root_id;
@@ -130,6 +113,12 @@ extern s32 mp_active_visibility_mask;
 void pause_three_row_panel_post_draw(s32);
 s32 gui_slot_assign(s32, s32);
 
+/*
+ * Starts the element numbers of the rows at `first_id`, in the slot `container`. It stores them
+ * (`mp_menu_row_slot`, `mp_menu_row_root_id`, `mp_menu_row_last_id`, `mp_menu_row_group_id`),
+ * makes the element arg1 (`pause_three_row_panel_post_draw`) and attaches it to the container
+ * (`gui_slot_assign`). mp_menu_row_id_next (`mp_menu_row_id_next`) hands out the following ids.
+ */
 void mp_menu_row_ids_begin(s32 container, s32 first_id) {
     mp_menu_row_slot = container;
     mp_menu_row_root_id = first_id;
@@ -141,18 +130,15 @@ void mp_menu_row_ids_begin(s32 container, s32 first_id) {
 /* localdecomp:end func_L39_0067F060 */
 
 /* localdecomp:start func_L39_0067F0A0 */
-/*
- * mp_menu_row_id_next: Returns the next element id of the run begun by mp_menu_row_ids_begin.
- * After every 17 ids it first makes a new element with the new id and attaches it to the first
- * container (`gui_container_add`), so ids come in groups of 17 chained into one another.
- */
-extern s32 mp_menu_row_root_id;
-extern s32 mp_menu_frame_container_id;
-extern s32 mp_active_visibility_mask;
 
 void pause_three_row_panel_post_draw(s32);
 void gui_container_add(s32, s32);
 
+/*
+ * Returns the next element number of the rows. Every 17th one is a new container. After every 17
+ * ids it first makes a new element with the new id and attaches it to the first container
+ * (`gui_container_add`), so ids come in groups of 17 chained into one another.
+ */
 s32 mp_menu_row_id_next(void) {
     if ((mp_active_visibility_mask - mp_menu_row_root_id) % 17 == 0) {
         mp_active_visibility_mask = mp_active_visibility_mask + 1;
@@ -166,21 +152,18 @@ s32 mp_menu_row_id_next(void) {
 /* localdecomp:end func_L39_0067F0A0 */
 
 /* localdecomp:start func_L39_0067F100 */
-/*
- * mp_menu_slot_push: Takes the next GUI slot: the first call takes the base slot `mp_menu_first_slot`,
- * then slot numbers go up by one (4 goes to 13). Saves arg0 as the slot's root element
- * (`mp_menu_slot_root_id`, `mp_menu_slot_last_id`), makes it (`pause_three_row_panel_post_draw`), attaches it (`gui_slot_assign`) and
- * returns the slot.
- */
-extern s32 mp_block_movie_callback;
 extern s32 mp_menu_slot_root_id;
-extern s32 mp_menu_current_slot;
 extern s32 mp_menu_widget_container_id;
 extern s32 mp_menu_slot_last_id;
 
 void pause_three_row_panel_post_draw(s32);
 s32 gui_slot_assign(s32, s32);
 
+/*
+ * Takes the next GUI slot for a menu whose element numbers start at `root_id`. Saves arg0 as the
+ * slot's root element (`mp_menu_slot_root_id`, `mp_menu_slot_last_id`), makes it
+ * (`pause_three_row_panel_post_draw`), attaches it (`gui_slot_assign`) and returns the slot.
+ */
 s32 mp_menu_slot_push(s32 root_id) {
     if (mp_menu_current_slot == -1) {
         mp_menu_current_slot = mp_block_movie_callback;
@@ -199,14 +182,13 @@ s32 mp_menu_slot_push(s32 root_id) {
 /* localdecomp:end func_L39_0067F100 */
 
 /* localdecomp:start func_L39_0067F168 */
-/*
- * mp_menu_slot_pop: Releases the current GUI slot (`gui_slot_release_mp`) and steps back to the one
- * before it (13 goes back to 4). Returns the slot that was released.
- */
-extern s32 mp_menu_current_slot;
 
 void gui_slot_release_mp(s32);
 
+/*
+ * Gives back the GUI slot of the current menu and returns its number. Releases the current GUI
+ * slot (`gui_slot_release_mp`) and steps back to the one before it (13 goes back to 4).
+ */
 s32 mp_menu_slot_pop(void) {
     s32 slot;
 
@@ -222,18 +204,15 @@ s32 mp_menu_slot_pop(void) {
 /* localdecomp:end func_L39_0067F168 */
 
 /* localdecomp:start func_L39_0067F1B0 */
-/*
- * mp_menu_slot_next_id: Returns the next element id of the current slot, as mp_menu_row_id_next
- * does for the other run: every 17th id first makes a group element and chains it to the slot's
- * root.
- */
-extern s32 mp_menu_slot_root_id;
-extern s32 mp_menu_widget_container_id;
-extern s32 mp_menu_slot_last_id;
 
 void pause_three_row_panel_post_draw(s32);
 void gui_container_add(s32, s32);
 
+/*
+ * Returns the next element number of the menu. Every 17th one is a new container. Returns the next
+ * element id of the current slot, as mp_menu_row_id_next does for the other run: every 17th id
+ * first makes a group element and chains it to the slot's root.
+ */
 s32 mp_menu_slot_next_id(void) {
     if ((mp_menu_slot_last_id - mp_menu_slot_root_id) % 17 == 0) {
         mp_menu_slot_last_id = mp_menu_slot_last_id + 1;
@@ -247,40 +226,26 @@ s32 mp_menu_slot_next_id(void) {
 /* localdecomp:end func_L39_0067F1B0 */
 
 /* localdecomp:start func_L39_0067F210 */
-/*
- * mp_chat_message_handle: Handles one received text message (this, a message object with the
- * sender name at +0x1C, the owner at +0x18, the kind at +0x3C and the UTF-8 text at +0x40). The
- * text is converted to the game code page (text_from_utf8_n). Kind 0 (when `mp_chat_text_enabled`
- * allows it) is formatted with the sender name and added to the chat log with mp_chat_text_add.
- * Kind 1 (when `mp_chat_notice_enabled` allows it) depends on the first letter of the text: 'V' and 'C'
- * go on as they are, 'N' reads two numbers into the player record at +0x478 and +0x480, 'R'
- * reads one into +0x470 and sets +0x490, anything else is formatted with an 'M' and the sender
- * name. These (but not 'N' and 'R') go to the notice queue (mp_notice_queue_add).
- */
 typedef struct {
     u8 pad0[0x470];
-    s32 f470;
-    s32 f474;
-    s32 f478;
-    s32 f47C;
-    s32 f480;
+    s32 unk_470;
+    s32 unk_474;
+    s32 unk_478;
+    s32 unk_47C;
+    s32 unk_480;
     u8 pad484[0x490 - 0x484];
-    u8 f490;
+    u8 unk_490;
 } MpResultsScreen;
 typedef struct {
-    u8 pad0[0xAC];
-    MpResultsScreen *fAC;
-} MpChatMenuManager;
-typedef struct {
     u8 pad0[0x18];
-    s32 f18;
-    char f1C[0x20];
-    s32 f3C;
-    char f40[1];
+    s32 owner;
+    char unk_1C[0x20];
+    s32 unk_3C;
+    char unk_40[1];
 } MpChatMessage;
 
 __asm__(".extern D_L39_00247914, 16");
-extern MpChatMenuManager *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 extern u8 mp_chat_converted_text[];
 extern char mp_chat_number_format[];
 extern char mp_chat_line_format[];
@@ -298,18 +263,23 @@ extern char *mp_strcpy(void *, void *);
 extern void mp_chat_text_add(s32, char *);
 extern void mp_notice_queue_add(s32, char *);
 
+/*
+ * Shows a chat message that has come in. Handles one received text message (this, a message object
+ * with the sender name, the owner, the kind and the UTF-8 text). The text is converted to the game
+ * code page (text_from_utf8_n).
+ */
 void mp_chat_message_handle(MpChatMessage *msg) {
     char line[0x70];
     s32 num_a;
     s32 num_b;
     s32 num_c;
 
-    text_from_utf8_n(mp_chat_converted_text, msg->f40, mp_strlen(msg->f40));
-    if (msg->f3C == 0 && mp_chat_text_enabled != 0) {
+    text_from_utf8_n(mp_chat_converted_text, msg->unk_40, mp_strlen(msg->unk_40));
+    if (msg->unk_3C == 0 && mp_chat_text_enabled != 0) {
         mp_memset(line, 0, 0x70);
-        mp_sprintf(line, mp_chat_line_format, msg->f1C, mp_chat_converted_text);
-        mp_chat_text_add(msg->f18, line);
-    } else if (msg->f3C == 1 && mp_chat_notice_enabled != 0) {
+        mp_sprintf(line, mp_chat_line_format, msg->unk_1C, mp_chat_converted_text);
+        mp_chat_text_add(msg->owner, line);
+    } else if (msg->unk_3C == 1 && mp_chat_notice_enabled != 0) {
         if (mp_chat_converted_text[0] == 'V' || mp_chat_converted_text[0] == 'C') {
             mp_strcpy(line, mp_chat_converted_text);
         } else if (mp_chat_converted_text[0] == 'N') {
@@ -320,20 +290,20 @@ void mp_chat_message_handle(MpChatMessage *msg) {
             mp_sscanf(mp_chat_converted_text + 9, mp_chat_number_format, &num_b);
             x = num_a;
             y = num_b;
-            player = mp_menu_manager->fAC;
-            player->f478 = x;
-            player->f480 = y;
+            player = mp_menu_manager->screens[18];
+            player->unk_478 = x;
+            player->unk_480 = y;
             return;
         } else if (mp_chat_converted_text[0] == 'R') {
-            MpResultsScreen *player = mp_menu_manager->fAC;
+            MpResultsScreen *player = mp_menu_manager->screens[18];
             mp_sscanf(mp_chat_converted_text + 1, mp_chat_number_format, &num_c);
-            player->f470 = num_c;
-            player->f490 = 1;
+            player->unk_470 = num_c;
+            player->unk_490 = 1;
             return;
         } else {
-            mp_sprintf(line, mp_chat_notice_format, 'M', msg->f1C, mp_chat_converted_text + 1);
+            mp_sprintf(line, mp_chat_notice_format, 'M', msg->unk_1C, mp_chat_converted_text + 1);
         }
-        mp_notice_queue_add(msg->f18, line);
+        mp_notice_queue_add(msg->owner, line);
     }
 }
 /* localdecomp:end func_L39_0067F210 */

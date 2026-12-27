@@ -4,12 +4,6 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 operator_new_placement(s32, s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 operator_delete();
 extern s32 operator_new_placement();
 extern s32 *word_slot_clear(s32 *);
@@ -23,7 +17,15 @@ void block_pool_destroy(u8 *pool, s32 flags) { *(u8 **)pool = block_pool_vtable_
 /* localdecomp:end func_003F2238 */
 
 /* localdecomp:start func_003F2268 */
-typedef struct { s32 f0; u8 *base; u32 size; s32 elem; u32 used; s32 count; void **freelist; } BlockPool;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ u8 *base;
+    /* 0x08 */ u32 size;
+    /* 0x0C */ s32 elem;
+    /* 0x10 */ u32 used;
+    /* 0x14 */ s32 count;
+    /* 0x18 */ void **freelist;
+} BlockPool;
 /* Takes a block from the pool: the head of the free list if any, else the next unused block of
    the buffer. Returns 0 when the buffer is full. */
 void *block_pool_alloc(BlockPool *pool) {
@@ -43,10 +45,16 @@ void *block_pool_alloc(BlockPool *pool) {
 
 /* localdecomp:start func_003F22D0 */
 extern void * block_pool_alloc();
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ u32 unk_0C;
+} BlockPoolDestroyPoolView;
+
  
 /* Takes a block from the pool if n bytes fit in its block size, else returns 0. */
-s32 block_pool_alloc_sized(void *pool, u32 size) {
-    if (*(u32 *)((u8 *)pool + 0xC) < size) {
+s32 block_pool_alloc_sized(BlockPoolDestroyPoolView *pool, u32 size) {
+    if (pool->unk_0C < size) {
         return 0;
     }
     return (s32)block_pool_alloc(pool);
@@ -64,7 +72,6 @@ void block_pool_free(s32 *pool, s32 *block) {
 
 /* localdecomp:start func_003F2328 */
 extern u8 block_pool_vtable_released_g;
-extern s32 operator_delete();
 /* Destroys a block pool: restores its vtable and frees it if bit 0 of f is set. */
 void block_pool_destroy_2(u8 *pool, s32 flags) {
     *(u8 **)pool = &block_pool_vtable_released_g;

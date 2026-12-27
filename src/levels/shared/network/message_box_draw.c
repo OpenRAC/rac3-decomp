@@ -6,28 +6,8 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/message_box_draw.h"
+#include "structs/ui_types.h"
 
-typedef struct ImageLoader ImageLoader;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(ImageLoader *);
-} ImageLoaderVtable;
-struct ImageLoader {
-    s32 pad;
-    ImageLoaderVtable *vt;
-};
-typedef struct S_492AF0 S_492AF0;
-typedef struct { u8 pad[0xC]; void (*fC)(S_492AF0 *); } V_492AF0;
-struct S_492AF0 { s32 f0; V_492AF0 *vt; };
-typedef struct Obj_492EE8 Obj_492EE8;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj_492EE8 *);
-} Vt_492EE8;
-struct Obj_492EE8 {
-    s32 pad;
-    Vt_492EE8 *vt;
-};
 
 /* declared by functions of L01_00494F98.c, which this file was cut from */
 extern void message_box_draw(s32 r);
@@ -35,7 +15,6 @@ extern void fill_screen_rgba(s32, s32, s32, s32);
 
 /* localdecomp:start func_L01_004968C0 */
 /* following rac3-decomp's `arena_result_draw` */
-extern void fill_screen_rgba(s32, s32, s32, s32);
 extern char *text_get(s32);
 extern s32 libc_sprintf(char *, char *, ...);
 extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
@@ -67,7 +46,7 @@ void message_box_draw(s32 text_id) {
     libc_sprintf(message, message_box_text_format, text_get(text_id), text_get(0xCD5));
     box[12] = 2;
     box[13] = 2;
-    font_set_window_forward((s16 *)box, scale_004968C0(256.0f), scale_004968C0(384.0f), screen_center_x - 0x90, screen_center_x + 0x90, screen_center_x, 0x140, 0x10, 0x27);
+    font_set_window_forward(box, scale_004968C0(256.0f), scale_004968C0(384.0f), screen_center_x - 0x90, screen_center_x + 0x90, screen_center_x, 0x140, 0x10, 0x27);
     text_box_draw(box, 0x8066CCFFL, message, -1, 0x80000000UL, 1.0f, 1.0f);
     half_width = ((s16)box[6] >> 1) + 8;
     half_height = ((s16)box[7] >> 1) + 8;

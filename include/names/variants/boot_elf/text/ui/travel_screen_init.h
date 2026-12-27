@@ -6,8 +6,6 @@
 #define travel_screen_exit_scene_first D_001D8D28_003BE800
 #undef travel_screen_exit_scene_second
 #define travel_screen_exit_scene_second D_001D8D40_003BE800
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef travel_screen_exit_choice
 #define travel_screen_exit_choice D_001DA2D0_003BE800g
 

@@ -2,23 +2,23 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_weapons_destroy.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_0069F100 */
 extern u8 mp_weapons_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* mp_weapons_destroy: (screen, flags) Restore the weapon picker method table and call the base
- * destructor with the supplied flags. */
-void mp_weapons_destroy(void *screen, s32 flags)
+/* Restore the weapon picker method table and call the base destructor with the supplied flags. */
+void mp_weapons_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = mp_weapons_methods;
+    screen->unk_60 = mp_weapons_methods;
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_0069F100 */
 
 /* localdecomp:start func_L39_0069F128 */
-/* Same shape as `mp_two_choice_frame` (task 4); constants from the $gp slots 0x4B0..0x4C0. */
 extern f32 D_001DCD60_sda;
 extern f32 D_001DCD64_sda;
 extern f32 D_001DCD68_sda;
@@ -26,7 +26,10 @@ extern f32 D_001DCD6C_sda;
 extern f32 D_001DCD70_sda;
 extern void mp_menu_elements_create(void *a0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, void *p1, void *p2, void *p3, void *p4, void *p5);
 
-/* mp_weapons_frame: (screen) Create the shared frame and highlight elements for weapon picker. */
+/*
+ * Create the shared frame and highlight elements for weapon picker. Same shape as
+ * `mp_two_choice_frame` (task 4); constants from the $gp slots 0x4B0..0x4C0.
+ */
 void mp_weapons_frame(void *screen)
 {
     s32 elementIds[4];
@@ -72,8 +75,7 @@ extern void mp_menu_enter(void *);
 extern void mp_menu_row_bars_set(void *, s32, s32, u32, f32, f32, f32, f32);
 extern s32 text_get(s32);
 
-/* mp_weapons_open: (screen) Screen 40 (weapon picker). Color each icon according to
- * availability and start on weapon zero. */
+/* Screen 40 (weapon picker). Color each icon according to availability and start on weapon zero. */
 void mp_weapons_open(WeaponsScreen *screen) {
     WeaponsWidget *widget;
     WeaponsWidgetMethods *methods;
@@ -112,7 +114,7 @@ extern void mp_menu_close(void *);
 extern void mp_weapons_close(void *);
 
 extern void mp_menu_slot_pop();
-/* mp_weapons_close: (screen) Pop the GUI slot and close the weapon picker widgets. */
+/* Pop the GUI slot and close the weapon picker widgets. */
 void mp_weapons_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);
@@ -145,18 +147,16 @@ typedef struct {
 extern f32 D_001DCD84_sda;
 extern f32 D_001DCD88_sda;
 extern f32 D_001DCD90_sda;
-typedef struct {
-    u8 pad[0x284];
-    s32 nextScreen;
-} WeaponsMenuStack;
 __asm__(".extern D_L39_00247914, 16");
-extern WeaponsMenuStack *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern void level_sound_play_now(s32, s32, s32);
 extern s32 mp_menu_input(void *, s32);
 
-/* mp_weapons_input: (screen, event) Wrap horizontally within each row of four. Up or down
- * switches rows and Cross toggles the weapon. Return 1 for a handled event, 0 otherwise. */
+/*
+ * Wrap horizontally within each row of four. Up or down switches rows and Cross toggles the
+ * weapon. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_weapons_input(WeaponsScreen6 *screen, s32 event)
 {
     f32 x;
@@ -178,7 +178,7 @@ s32 mp_weapons_input(WeaponsScreen6 *screen, s32 event)
                       D_001DCD88_sda * D_001DCD90_sda, 0.0f, 0.0f);
     if (event == 5 || event == 6) {
         level_sound_play_now(0x17, 0, 0);
-        mp_menu_manager->nextScreen = 0x2C;
+        mp_menu_manager->goto_id = 0x2C;
         return 1;
     }
     if (event == 7) {

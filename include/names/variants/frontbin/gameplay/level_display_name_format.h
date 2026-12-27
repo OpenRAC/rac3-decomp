@@ -6,8 +6,6 @@
 #define transition_sound_bank_count_003BB848 D_001D8CE0_003BB848
 #undef transition_sound_bank_count_003BB8F0
 #define transition_sound_bank_count_003BB8F0 D_001D8CE0_003BB8F0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef transition_bank_slot_map_003BB848
 #define transition_bank_slot_map_003BB848 D_001DA218_003BB848
 #undef transition_bank_handles_003BB848

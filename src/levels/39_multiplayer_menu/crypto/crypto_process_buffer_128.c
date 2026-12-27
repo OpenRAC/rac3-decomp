@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 extern s32 alg_load_decrypt_key_checked(void *, void *, void *, void *);
 extern s32 alg_decrypt_update_checked(void *, void *, void *, void *, void *, void *, void *, void *);
@@ -21,8 +22,12 @@ extern void crypto_handle_free(void **);
 extern s32 alg_get_table_46ef10(void **);
 extern s32 alg_get_table_46f030(void **);
 
-/* crypto_process_buffer_128: Runs a buffer of len bytes through a cipher set up on the spot and returns the byte count in *outlen: new crypto handle, new object keyed with the 8 bytes (a2, a3), one update call and one final call. Only bits == 0x80 and len >= 0x80 are accepted; the 0x80 byte result goes to out.
- * Returns 0, or -1 on any failure. The handle and object are always freed. */
+/*
+ * Runs a buffer of len bytes through a cipher set up on the spot and returns the byte count in
+ * *outlen: new crypto handle, new object keyed with the 8 bytes (a2, a3), one update call and one
+ * final call. Only bits == 0x80 and len >= 0x80 are accepted; the 0x80 byte result goes to out.
+ * Returns 0, or -1 on any failure. The handle and object are always freed.
+ */
 s32 crypto_process_buffer_128(void *out, s32 key_bits, s32 key_lo, s32 key_hi, void *data, u32 data_len, u32 *outlen)
 {
     CryptoBlock8 algorithm;
@@ -30,7 +35,7 @@ s32 crypto_process_buffer_128(void *out, s32 key_bits, s32 key_lo, s32 key_hi, v
     u32 update_len;
     u32 final_len;
     void *handle;
-    void *key_obj;
+    struct CryptoRecord *key_obj;
     s32 err;
 
     algorithm = D_00478E50;
@@ -54,7 +59,7 @@ s32 crypto_process_buffer_128(void *out, s32 key_bits, s32 key_lo, s32 key_hi, v
         if (err != 0) {
             break;
         }
-        err = crypto_obj_new((void *)&key_obj);
+        err = crypto_obj_new(&key_obj);
         if (err != 0) {
             break;
         }

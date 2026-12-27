@@ -3,19 +3,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/globals_save.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L01_00425FE0 */
 #include "vu0.h"
 typedef unsigned int U64_00425FE0 __attribute__((mode(DI)));
-typedef struct { s32 sector; s32 size; } ClankWadExtent;
-typedef struct {
-    u8 pad0[0x1EB4];
-    s32 base;                      /* 0x1EB4: the WAD's first sector */
-    u8 pad1EB8[0x1FB8 - 0x1EB8];
-    ClankWadExtent armor[80];    /* 0x1FB8 */
-    ClankWadExtent clank[20];    /* 0x2238 */
-} ClankTextureToc;
-typedef struct { u8 pad0[0x60]; } __attribute__((aligned(16))) LoadImage_00425FE0;
 /* Clank's texture state (16 bytes, the core's .extern size): his texture number, then the TEX0 he
    draws with. Small data: retail stores the number through $gp in a delay slot and the TEX0 at
    symbol + 8 as one unsplit macro (Ps2EeAs lui $at) (docs/build/globals.md, "Small data at an
@@ -28,7 +21,7 @@ typedef struct {
 extern ClankTextureState clank_texture_state __attribute__((section(".sdata")));
 extern u8 *dma_packet_buffers_veldin[];
 extern s32 dma_packet_buffer_index_veldin;
-extern ClankTextureToc disc_toc;
+extern struct DiscToc disc_toc;
 extern s32 gs_buffer_addresses[];
 extern void packet_wait_flags(s32);
 /* s32, as the core's: a call's result in $v0 keeps local-alloc's next quantity out of $v0 */
@@ -39,10 +32,12 @@ extern void flush_cache_syscall(s32);
 extern void sceGsExecLoadImage(void *, void *);
 extern s32 WaitGsPathsIdle(s32, s32);
 
-/* clank_texture_load: Clank's texture n (0 on a new game), from the pairs after the armor entries,
-   to the GS: palette, then pixels, then the TEX0 Clank draws with. */
+/*
+ * Clank's texture n (0 on a new game), from the pairs after the armor entries, to the GS: palette,
+ * then pixels, then the TEX0 Clank draws with.
+ */
 void clank_texture_load(s32 n) {
-    LoadImage_00425FE0 li;
+    LoadImage li;
     u8 *buf;
     u8 *pal;
     s32 *tex;
@@ -54,7 +49,7 @@ void clank_texture_load(s32 n) {
     buf = dma_packet_buffers_veldin[1 - dma_packet_buffer_index_veldin];
     disc_read_update(1);
     pal = buf + 0x20;
-    disc_read(buf, disc_toc.clank[n].sector + disc_toc.base, disc_toc.clank[n].size);
+    disc_read(buf, disc_toc.clank[n].sector + disc_toc.base_1EB4, disc_toc.clank[n].size);
     sceGsSetDefLoadImage(&li, gs_buffer_addresses[7] >> 8, 1, 0, 0, 0, 16, 16);
     flush_cache_syscall(0);
     sceGsExecLoadImage(&li, pal);

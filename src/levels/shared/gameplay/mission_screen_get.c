@@ -4,45 +4,11 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/mission_screen_get.h"
+#include "structs/pad.h"
+#include "structs/gameplay_types.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 w12;
-} E_488750;
-typedef struct VT_00489FA8 { u8 p0[12]; void (*f12)(void *); } VT_00489FA8;
-typedef struct O_00489FA8 { u8 p0[4]; VT_00489FA8 *vt; } O_00489FA8;
 typedef struct MissionImageLoader MissionImageLoader;
-typedef struct {
-    void *pad0[3];
-    void (*fn)(MissionImageLoader *);
-} MissionImageLoaderVtable;
-struct MissionImageLoader {
-    s32 pad0;
-    MissionImageLoaderVtable *vtbl;
-};
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6F30 - 0x4958];
-    u8 f6F30[1];
-} MissionDiscTableView;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    s32 w0;
-    void (*fn)(u32);
-    s32 w8;
-} E_0048D0C8;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* declared by functions of L01_0048B738.c, which this file was cut from */
 extern u8 *hero_pad[] __attribute__((section(".sdata")));
@@ -53,7 +19,7 @@ extern void gui_screen_set_next(void *);
 extern s32 pause_menu_close_requested(void);
 extern void pause_menu_clear_close_request(void);
 extern void buffer_pool_release(s32);
-extern O_00489FA8 *image_loader_get(s32);
+extern MapScreenStartView *image_loader_get(s32);
 extern void disc_read_update(s32);
 extern void gui_slot_release(s32);
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -71,10 +37,10 @@ void mission_screen_update_stub(void) {
 
 /* localdecomp:start func_L01_0048EB90 */
 typedef struct {
-    s32 w0;
-    s32 w4;
+    s32 unk_00;
+    s32 unk_04;
     s32 detail_text;
-    s32 wC;
+    s32 unk_0C;
     u8 level;
     u8 pad11[3];
 } MissionRowEntry;
@@ -94,32 +60,21 @@ extern void mission_screen_refresh_rows(void);
 extern void galaxy_map_clear_preselect(void);
 extern void galaxy_map_preselect(s32);
 extern s32 mission_screen_cursor;
-extern s32 mission_screen_rows;
 extern f32 mission_screen_frame_position;
 extern f32 mission_screen_frame_size;
 extern f32 mission_screen_frame_position_0048EB90[] __attribute__((section(".sdata")));
-extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
-extern u8 *hero_pad[] __attribute__((section(".sdata")));
-extern u8 *hero_pad_0048EB90;
-extern s32 mission_screen_mode;
+extern struct Pad *hero_pad_0048EB90;
 extern s32 level_current;
-extern s32 level_sound_play(s32, s32, s32);
 extern s32 pause_menu_screen(void);
 extern s32 map_screen_get(void);
-extern void *pause_menu_main_screen(void);
 extern void *pause_menu_galaxy_map_screen(void);
 extern void *weapon_menu_screen(void);
-extern void *pause_menu_exit_screen(void);
-extern void gui_screen_set_next(void *);
 extern void gui_screen_set_stopped(void *);
 extern void save_screen_request_level(s32);
 extern void gui_highlight_step_pulse(void);
-extern s32 mission_screen_scroll_state[] __attribute__((section(".sdata")));
 extern void mission_screen_move_cursor(void);
 extern void mission_screen_update_stub_0048EB90(void);
-extern s32 pause_menu_close_requested(void);
-extern void pause_menu_clear_close_request(void);
 extern u8 D_L01_001D672C_0048EB90[] __attribute__((section(".sdata")));
 
 /* Update callback of the mission screen: scrolls and redraws the list, shows the highlighted
@@ -142,7 +97,7 @@ void mission_screen_update(void *screen) {
     }
     gui_element_set_position(0x160000, mission_screen_frame_position, mission_screen_frame_position_0048EB90[1]);
     gui_element_set_size(0x160000, mission_screen_frame_size, mission_screen_frame_position_0048EB90[3]);
-    buttons = *(u32 *)(hero_pad[0] + 0x1C4);
+    buttons = (u32)((struct Pad *)hero_pad[0])->menu_pressed;
     if (buttons & 0x10) {
         level_sound_play(4, 0, 0);
         if (mission_screen_mode == 0) {
@@ -162,7 +117,7 @@ void mission_screen_update(void *screen) {
         gui_screen_set_next(pause_menu_exit_screen());
         gui_screen_set_stopped(screen);
     } else if (mission_screen_mode == 0 && pause_menu_screen() != 2) {
-        if (*(u32 *)(hero_pad_0048EB90 + 0x1C4) & 2) {
+        if (hero_pad_0048EB90->menu_pressed & 2) {
             level_sound_play(4, 0, 0);
             gui_screen_set_next(weapon_menu_screen());
             gui_screen_set_stopped(screen);
@@ -184,14 +139,10 @@ void mission_screen_update(void *screen) {
 /* localdecomp:end func_L01_0048EB90 */
 
 /* localdecomp:start func_L01_0048EDA8 */
-extern O_00489FA8 *image_loader_get(s32);
 
 extern s32 mission_screen_first_loader_work;
 extern s32 mission_screen_first_loader_buffer;
 extern s32 mission_screen_second_loader_buffer;
-extern void gui_slot_release(s32);
-extern void disc_read_update(s32);
-extern void buffer_pool_release(s32);
 
 /* Stop callback of the mission screen: releases GUI slots 16 to 18, shuts down both image
    loaders, waits for disc work and returns the three buffers. */
@@ -234,7 +185,6 @@ void mission_screen_post_draw(void) {
 /* localdecomp:start func_L01_0048EE70 */
 extern s32 mission_screen_get(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 mission_screen_record_ready;
 extern s32 mission_screen_record[2];
 extern void mission_screen_start();

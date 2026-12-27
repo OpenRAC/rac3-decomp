@@ -3,27 +3,13 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L39_005C32A0 */
-typedef struct {
-    u8 pad0[0x198];
-    s32 x198;
-    u8 pad19C[0x54C - 0x19C];
-    u8 port;
-    u8 pad54D[3];
-    u8 multitap_status;
-    u8 pad551[6];
-    u8 slot;
-    u8 pad558[0x56C - 0x558];
-    s32 x56C;
-    s32 x570;
-    u8 pad574[0x5C0 - 0x574];
-} PadPort;
-
-extern PadPort mp_controllers_l39[];
-extern PadPort *mp_active_pad;
-extern PadPort *mp_second_port_pad_level;
-extern PadPort *D_L39_0024116C;
+extern struct Pad mp_controllers_l39[];
+extern struct Pad *mp_active_pad;
+extern struct Pad *mp_second_port_pad_level;
+extern struct Pad *D_L39_0024116C;
 
 __asm__(".extern D_L39_00241164, 16");
 __asm__(".extern D_L39_00241168, 16");
@@ -33,8 +19,8 @@ extern void multitap_init(void);
 extern void pad_init(s32);
 extern void multitap_open_port(s32);
 extern s32 multitap_port_status(s32);
-extern s32 pad_port_open(s32, s32, PadPort *);
-extern void pad_reset_input(PadPort *);
+extern s32 pad_port_open(s32, s32, struct Pad *);
+extern void pad_reset_input(struct Pad *);
 
 /* Initializes the controllers: multitap and pad libraries, then the 8 pad records (two ports of
    four slots) and the active pad pointers. */
@@ -58,10 +44,10 @@ void controllers_init_mp(void) {
         pad_port_open(port, slot, &mp_controllers_l39[i]);
         mp_controllers_l39[i].slot = slot;
         mp_controllers_l39[i].port = port;
-        mp_controllers_l39[i].x198 = 0;
-        mp_controllers_l39[i].multitap_status = multitap_status[port];
-        mp_controllers_l39[i].x56C = 0;
-        mp_controllers_l39[i].x570 = 0;
+        mp_controllers_l39[i].setup_step = 0;
+        mp_controllers_l39[i].multitap = multitap_status[port];
+        mp_controllers_l39[i].input_filter = 0;
+        mp_controllers_l39[i].input_filter_arg = 0;
         i++;
     } while (i < 8);
     mp_active_pad = mp_controllers_l39;

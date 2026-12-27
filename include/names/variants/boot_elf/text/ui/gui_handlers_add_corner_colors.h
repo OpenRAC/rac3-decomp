@@ -6,7 +6,5 @@
 #define gui_outline_type_id_g D_001D9730_g
 #undef gui_sprite_type_id_003EC948
 #define gui_sprite_type_id_003EC948 D_001D9760_003EC948
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

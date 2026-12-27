@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/hero.h"
 
 /* localdecomp:start func_L01_004485E0 */
 extern f32 angle_sub(f32, f32);
@@ -45,10 +46,9 @@ void StepAngleTowardTarget(f32 *angle, u8 *direction, f32 target, f32 max_step)
 /* localdecomp:end func_L01_00448690 */
 
 /* localdecomp:start func_L01_00448728 */
-extern f32 angle_sub_directed(f32, f32, u8 *);
 extern void angle_rate_step(f32 *vel, f32 d, f32 a, f32 b, f32 c);
 extern f32 angle_add(f32 a, f32 b);
-/* Springs an angle towards target with a turn rate and returns the angle left, snapping within
+/* struct HeroJointSpring an angle towards target with a turn rate and returns the angle left, snapping within
    1% of the cap. Mode 2 picks the direction that passes through zero when target and angle have
    opposite signs. */
 f32 angle_spring(f32 *angle, f32 *rate, s32 direction, f32 target, f32 gain, f32 damping, f32 cap) {
@@ -81,12 +81,10 @@ LINKER_REMNANT("asm/levels", func_L01_00448888);
 
 /* localdecomp:start func_L01_00448890 */
 #include "vu0.h"
-extern f32 angle_sub_directed(f32, f32, u8 *);
-extern f32 angle_add(f32, f32);
 extern void approach_float(f32 *, f32, f32);
 extern void StepAngleTowardTarget(f32 *, u8 *, f32, f32);
 
-/* angle_approach: turns *angle towards goal, speeding *rate up and easing it to a stop. */
+/* Turns *angle towards goal, speeding *rate up and easing it to a stop. */
 f32 angle_approach(f32 *angle, f32 *rate, f32 goal, f32 slew, f32 accel, f32 top, s32 mode) {
     f32 d;
     f32 stop_dist;

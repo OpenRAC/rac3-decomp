@@ -4,6 +4,9 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/system/iop_module_load_buffer_mp.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_movie.h"
 
 /* localdecomp:start func_L39_0059DCD8 */
 void mp_iop_heap_query_6();
@@ -106,55 +109,65 @@ void disc_set_media_mode_mp(void) {
 /* localdecomp:end func_L39_0059DE98 */
 
 /* localdecomp:start func_L39_0059DEB8 */
-/* The multiplayer levels' boot initialisation, the level copy of frontbin's `boot_init`
- * (src/frontbin/397D48.c) and boot_elf's func_003983C8 (src/boot_elf/text/398190.c). As in both
- * matched twins, the loaded image header is read at its fixed load address 0x01000000: retail
- * builds it with a lone `lui $s0, 0x100`, which a named extern cannot give (its %lo adds an addiu). */
-typedef struct { s32 state; u8 pad4[0xA9]; u8 mode; u8 padAE[9]; u8 language; } PlayerSettingsBootMp;
-typedef struct { u8 pad0[0x64C]; s32 base; u8 pad650[8]; s32 offset; s32 sectors; } DiscDirectoryBootMp;
-typedef struct { u8 pad[0x24]; s32 a, b, c, d, e, f, g, h; } VramLayoutBootMp;
-typedef struct { u8 pad[0x18]; s32 a; u8 pad1C[0x14]; s32 b; } TransitionStateBootMp;
-typedef struct { s32 a; s32 b; } StartupImageSectionMp;
-typedef struct { u8 pad[0x40]; s32 off; s32 size; StartupImageSectionMp seg[13]; } StartupImageHeaderMp;
-typedef struct { u16 c[15]; } N30_0059DEB8;
-typedef struct { u16 c[16]; } N32_0059DEB8;
-typedef struct { u16 c[17]; } N34_0059DEB8;
+/*
+ * As in both matched twins, the loaded image header is read at its fixed load address 0x01000000:
+ * retail builds it with a lone `lui $s0, 0x100`, which a named extern cannot give (its %lo adds an
+ * addiu).
+ */
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ s32 b;
+} StartupImageSectionMp;
+typedef struct {
+    /* 0x00 */ u8 pad[0x40];
+    /* 0x40 */ s32 off;
+    /* 0x44 */ s32 size;
+    /* 0x48 */ StartupImageSectionMp seg[13];
+} StartupImageHeaderMp;
+typedef struct {
+    /* 0x00 */ u16 c[15];
+} N30;
+typedef struct {
+    /* 0x00 */ u16 c[16];
+} N32;
+typedef struct {
+    /* 0x00 */ u16 c[17];
+} N34;
 typedef struct {
     u8 pad0[0x18];
-    s32 f18;
-    s32 f1C;
+    s32 unk_18;
+    s32 unk_1C;
     u8 pad20[0x5E - 0x20];
     u8 name5E[0x17C - 0x5E];
-    s32 f17C;
-    u8 b180;
+    s32 unk_17C;
+    u8 unk_180;
     u8 pad181[0x1A2 - 0x181];
-    N30_0059DEB8 n1A2;
+    N30 unk_1A2;
     u8 pad1C0[0x202 - 0x1C0];
-    N32_0059DEB8 n202;
+    N32 unk_202;
     u8 pad222[0x262 - 0x222];
-    N34_0059DEB8 n262;
+    N34 unk_262;
     u8 pad284[0x2C4 - 0x284];
-    s32 f2C4;
-    u8 b2C8;
-} Prof_0059DEB8;
+    s32 unk_2C4;
+    u8 unk_2C8;
+} Prof;
 
-extern PlayerSettingsBootMp mp_player_settings;
+extern struct MpPlayerSettings mp_player_settings;
 extern u8 launch_flag_count_mp;
 __asm__(".extern D_L39_0024139D, 16");
 extern s32 video_mode_flag_mp;
 __asm__(".extern D_L39_002413A0, 16");
 extern u8 iop_reboot_image_path_mp[];
-extern DiscDirectoryBootMp mp_disc_directory;
+extern struct MpDiscDirectory mp_disc_directory;
 extern u8 mp_startup_dma_chain[];
 extern u8 startup_directory_buffer_mp[];
-extern u8 mp_high_memory_base[];
 
-extern Prof_0059DEB8 mp_network_state;
-extern N30_0059DEB8 D_L39_00242BB0;
-extern N32_0059DEB8 D_L39_00242BD0;
-extern N34_0059DEB8 D_L39_00242BF0;
-extern VramLayoutBootMp mp_vram_layout;
-extern TransitionStateBootMp mp_transition_state;
+extern Prof mp_network_state;
+extern N30 D_L39_00242BB0;
+extern N32 D_L39_00242BD0;
+extern N34 D_L39_00242BF0;
+extern struct MpVramLayout mp_vram_layout;
+extern struct MpTransitionState mp_transition_state;
 extern s32 D_L39_002402A0;
 __asm__(".extern D_L39_002402A0, 16");
 extern s32 D_L39_002402A4;
@@ -166,6 +179,8 @@ __asm__(".extern D_L39_002402E0, 16");
 extern u8 vram_upload_buffer_mp[];
 extern u8 movie_queue_mp[];
 
+/* Starts the multiplayer program: loads the modules of the other processor and sets up memory,
+   display and sound. */
 void boot_init_mp(void) {
     extern void mp_sce_gs_reset_path(void);
     extern s32 sce_dma_reset(s32);
@@ -176,7 +191,7 @@ void boot_init_mp(void) {
     extern void sce_gs_sync_v_callback(void *);
     extern void mp_video_buffers_init(void);
     extern void packet_buffers_reset(void);
-    extern void func_L39_005FD668(void);
+    extern void dmac_vif1_enable(void);
     extern void draw_environment_emit_mp(void);
     extern void mp_sce_cd_init(s32);
     extern void cd_disk_ready_extended(s32);
@@ -213,13 +228,13 @@ void boot_init_mp(void) {
     extern void sce_gs_exec_load_image(void *, u8 *);
     extern s32 sce_gs_sync_path(s32, s32);
     extern void mp_boot_image_load(void);
-    extern s32 func_00398470(s32);
+    extern s32 fonts_init_and_return(s32);
     extern void movie_queue_reset_mp(void *);
     u32 work_buffer[512];
     u32 sentinel;
     StartupImageHeaderMp *image_header;
     StartupImageHeaderMp *header_copy;
-    Prof_0059DEB8 *network_state;
+    Prof *network_state;
     u8 *load_buffer;
     s32 iop_address;
 
@@ -227,7 +242,7 @@ void boot_init_mp(void) {
     sce_dma_reset(1);
     if (!launch_flag_count_mp) {
         video_mode_flag_mp = 0;
-        mp_player_settings.mode = 0;
+        mp_player_settings.widescreen = 0;
     }
     video_mode_apply_mp();
     init_dma();
@@ -237,7 +252,7 @@ void boot_init_mp(void) {
     mem_slots_init_mp();
     mp_video_buffers_init();
     packet_buffers_reset();
-    func_L39_005FD668();
+    dmac_vif1_enable();
     draw_environment_emit_mp();
     mp_sce_cd_init(0);
     cd_disk_ready_extended(0);
@@ -254,12 +269,12 @@ void boot_init_mp(void) {
     mp_sce_fs_reset();
     mp_read_sectors(1000, 1, &work_buffer);
     mp_flush_cache(0);
-    mp_player_settings.state = 1;
+    mp_player_settings.pal = 1;
     save_card_names_init(&work_buffer);
     vif0_send_chain((u32)mp_startup_dma_chain);
     mp_read_directory(startup_directory_buffer_mp);
     load_buffer = mp_high_memory_base - (mp_disc_directory.sectors << 11);
-    mp_read_sectors(mp_disc_directory.offset + mp_disc_directory.base, mp_disc_directory.sectors, load_buffer);
+    mp_read_sectors(mp_disc_directory.offset_658 + mp_disc_directory.base_64C, mp_disc_directory.sectors, load_buffer);
     mp_flush_cache(0);
     image_header = (StartupImageHeaderMp *)0x01000000;
     wad_decompress(load_buffer, (u32)image_header);
@@ -268,18 +283,18 @@ void boot_init_mp(void) {
     iop_module_load_buffer_mp(image_header->off + (s32)image_header, image_header->size, iop_address, 0x51, (s32)&sentinel - 1);
     iop_heap_poll_mp();
     network_state = &mp_network_state;
-    network_state->f18 = 0;
-    network_state->f1C = 1;
+    network_state->unk_18 = 0;
+    network_state->unk_1C = 1;
     network_state->name5E[0] = 0;
-    network_state->f17C = 0;
-    network_state->n1A2 = D_L39_00242BB0;
-    network_state->n202 = D_L39_00242BD0;
-    network_state->n262 = D_L39_00242BF0;
-    network_state->f2C4 = 0x275B;
-    network_state->f1C = network_state->f1C % 22;
-    network_state->f18 = network_state->f18 % 2;
-    network_state->b2C8 = 1;
-    network_state->b180 = 1;
+    network_state->unk_17C = 0;
+    network_state->unk_1A2 = D_L39_00242BB0;
+    network_state->unk_202 = D_L39_00242BD0;
+    network_state->unk_262 = D_L39_00242BF0;
+    network_state->unk_2C4 = 0x275B;
+    network_state->unk_1C = network_state->unk_1C % 22;
+    network_state->unk_18 = network_state->unk_18 % 2;
+    network_state->unk_2C8 = 1;
+    network_state->unk_180 = 1;
     if (network_state->name5E[0] == 0) {
         mp_strcpy(network_state->name5E, text_get(0x14BE));
     }
@@ -315,20 +330,20 @@ void boot_init_mp(void) {
     front_end_rpc_init();
     cd_disk_ready_extended(0);
     controllers_init_mp();
-    mp_vram_layout.a = 0;
-    mp_vram_layout.b = 0x60000;
-    mp_vram_layout.c = 0x70000;
-    mp_vram_layout.d = 0xB0000;
-    mp_vram_layout.e = 0xF0000;
-    mp_vram_layout.f = 0x160000;
-    mp_vram_layout.g = 0x1D0000;
-    mp_vram_layout.h = 0x1E0000;
+    mp_vram_layout.region0 = 0;
+    mp_vram_layout.region1 = 0x60000;
+    mp_vram_layout.region2 = 0x70000;
+    mp_vram_layout.region3 = 0xB0000;
+    mp_vram_layout.pixel_base = 0xF0000;
+    mp_vram_layout.region5 = 0x160000;
+    mp_vram_layout.region6 = 0x1D0000;
+    mp_vram_layout.region7 = 0x1E0000;
     D_L39_002402A4 = 0;
     D_L39_002402A0 = -1;
     D_L39_002402D0 = -1;
     D_L39_002402E0 = -1;
-    mp_transition_state.b = -1;
-    mp_transition_state.a = -1;
+    mp_transition_state.second_slot = -1;
+    mp_transition_state.first_slot = -1;
     cd_disk_ready_extended(0);
     memcard_init();
     screen_params_init();
@@ -352,8 +367,8 @@ void boot_init_mp(void) {
     }
     if (!launch_flag_count_mp) {
         switch (console_get_display_mode()) {
-        case 1: mp_player_settings.mode = 1; break;
-        case 0: case 2: mp_player_settings.mode = 0; break;
+        case 1: mp_player_settings.widescreen = 1; break;
+        case 0: case 2: mp_player_settings.widescreen = 0; break;
         }
     }
     fill_words(vram_upload_buffer_mp, 0x80808080, 0x100);
@@ -362,7 +377,7 @@ void boot_init_mp(void) {
     sce_gs_exec_load_image(&work_buffer, vram_upload_buffer_mp);
     sce_gs_sync_path(0, 0);
     mp_boot_image_load();
-    func_00398470(0);
+    fonts_init_and_return(0);
     *(volatile u32 *)0x10000810 = 0x82;
     *(volatile u32 *)0x10000800 = 0;
     movie_queue_reset_mp(movie_queue_mp);

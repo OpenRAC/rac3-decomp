@@ -275,8 +275,10 @@ extern s32 medius_skip_record_4_0x18(void *, s32, s32, void *);
 extern s32 medius_dispatch_slot_122(void *, s32, s32, void *);
 
 /* localdecomp:start medius_register_messages */
-/* medius_register_messages: Register the 267 class 1 and class 4 handlers by wire type. Each
- * reports the byte count by which the dispatcher advances. Return 0. */
+/*
+ * Register the 267 class 1 and class 4 handlers by wire type. Each reports the byte count by which
+ * the dispatcher advances. Return 0.
+ */
 s32 medius_register_messages(void) {
     /* Lobby messages, class 1. */
     dme_set_handler(0x00, 1, medius_skip_game_report);

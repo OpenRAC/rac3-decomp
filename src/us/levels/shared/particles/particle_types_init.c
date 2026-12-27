@@ -1,5 +1,7 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 /* localdecomp:start func_L01_0045FB90 */
 #include "vu0.h"
 extern s32 D_001D545C_0045FB90;
@@ -10,37 +12,39 @@ extern f32 D_L01_001E0330_0045FB90;
 __asm__(".extern D_L01_001E0330_0045FB90, 16");
 extern f32 D_L01_001E0328_0045FB90;
 __asm__(".extern D_L01_001E0328_0045FB90, 16");
-void particle_update_falling_streak_us(u8 *p) {
-    extern void func_003C7CE0(u8 *);
+/* Update for particle type 0, a two-ended particle (probably a falling streak): moves both ends
+   by its velocity, applies gravity, and frees it below the ground or outside the level. */
+void particle_update_falling_streak_us(Particle *particle) {
+    extern void particle_free_us(Particle *);
     extern f32 height_map_at(void *);
-    u8 *vars=p+0x30;
+    vu0_v4 *vars=&particle->data.falling_streak.velocity;
     vu0_v4 delta;
     s32 x,y;
     f32 oldx,oldy;
-    f32 floor=*(f32 *)(vars+12);
+    f32 floor=vars->w;
     if(D_001D545C_0045FB90==15) {
-        if(*(f32 *)(p+24)<floor) {func_003C7CE0(p);return;}
-    } else if(*(f32 *)(p+24)<floor || *(f32 *)(p+16)<0.0f || *(f32 *)(p+20)<0.0f || *(f32 *)(p+16)>1024.0f || *(f32 *)(p+20)>1024.0f) goto kill;
+        if(particle->position.z<floor) {particle_free_us(particle);return;}
+    } else if(particle->position.z<floor || particle->position.x<0.0f || particle->position.y<0.0f || particle->position.x>1024.0f || particle->position.y>1024.0f) goto kill;
     vec_add_ab(&delta, vars, &D_L01_001E0320);
-    oldx=*(f32 *)(p+32);
-    oldy=*(f32 *)(p+36);
+    oldx=particle->data.falling_streak.tail.x;
+    oldy=particle->data.falling_streak.tail.y;
     x=(s32)oldx;
     y=(s32)oldy;
-    vec_add_ab(p+32, p+32, &delta);
-    vec_add_ab(p+16, p+16, &delta);
-    if(*(s16 *)(p+10)!=2 && (x!=(s32)*(f32 *)(p+32) || y!=(s32)*(f32 *)(p+36))) {
+    vec_add_ab(&particle->data.falling_streak.tail, &particle->data.falling_streak.tail, &delta);
+    vec_add_ab(&particle->position, &particle->position, &delta);
+    if(particle->timer!=2 && (x!=(s32)particle->data.falling_streak.tail.x || y!=(s32)particle->data.falling_streak.tail.y)) {
         vu0_v4 first,second;
-        first=*(vu0_v4 *)(p+32);
+        first=particle->data.falling_streak.tail;
         if(height_map_at(&first)<D_L01_001E0330_0045FB90) floor=D_L01_001E0330_0045FB90;
-        else {second=*(vu0_v4 *)(p+32);floor=height_map_at(&second);}
-        if(*(f32 *)(p+40)<floor) {
+        else {second=particle->data.falling_streak.tail;floor=height_map_at(&second);}
+        if(particle->data.falling_streak.tail.z<floor) {
 kill:
-            func_003C7CE0(p);
+            particle_free_us(particle);
             return;
         }
     }
-    *(f32 *)(vars+8)-=0.00272222236f;
-    *(f32 *)(vars+12)=floor+D_L01_001E0328_0045FB90;
+    ((f32 *)vars)[2]-=0.00272222236f;
+    ((f32 *)vars)[3]=floor+D_L01_001E0328_0045FB90;
     return;
 }
 /* localdecomp:end func_L01_0045FB90 */

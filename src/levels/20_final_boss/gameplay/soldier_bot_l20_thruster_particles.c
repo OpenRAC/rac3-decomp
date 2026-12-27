@@ -2,6 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "pvars/final_boss.h"
+#include "structs/moby.h"
+#include "pvars/soldier_bot.h"
 
 /* localdecomp:start func_L20_003FF448 */
 #include "vu0.h"
@@ -37,8 +40,8 @@ extern f32 soldier_bot_l20_thruster_camera_pull;
 
 /* Spawns bursts of randomly moving particles at two points on joint 2 of the companion moby,
    each pushed a set distance toward the point `final_boss_camera_position` (probably the camera). */
-void soldier_bot_l20_thruster_particles(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void soldier_bot_l20_thruster_particles(struct Moby *moby) {
+    struct SoldierBotVars *pvars = moby->pvar;
     vu0_v4 velocity;
     vu0_v4 position;
     u8 joint_matrix[0x40] __attribute__((aligned(16)));
@@ -49,8 +52,8 @@ void soldier_bot_l20_thruster_particles(u8 *moby) {
 
     *(vu0_q *)&velocity = 0;
     for (i = 0; i < 2; i++) {
-        moby_point_position(*(void **)(pvars + 0x3EC), 2, &position);
-        moby_joint_matrix(*(void **)(pvars + 0x3EC), 2, joint_matrix);
+        moby_point_position(&pvars->torso->bsphere, 2, &position);
+        moby_joint_matrix(&pvars->torso->bsphere, 2, joint_matrix);
         vec4_transform(&offset, soldier_bot_l20_thruster_offsets + i * 16, joint_matrix);
         vec_add_ab(&position, &position, &offset);
         vec_sub_ba(&toward, &final_boss_camera_position, &position);

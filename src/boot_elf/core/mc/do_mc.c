@@ -1,50 +1,27 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/mc/do_mc.h"
+#include "structs/boot_elf_records.h"
+#include "structs/mpeg_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-/* declarations of 1301D8.c's earlier functions (tools/port_from_us.py) */
 typedef struct {
-    u8 pad0[0x184];
-    int f184;
-    int f188;
-} S_130210;
-typedef struct {
-    int f0;
+    int unk_00;
     u8 pad4[0x10 - 4];
-    int f10;
+    int unk_10;
 } Pic_130AA0;
 typedef struct {
-    int f0;
+    int unk_00;
     int pad4;
-    int f8;
-    int fC;
-    int f10;
+    int unk_08;
+    int unk_0C;
+    int unk_10;
     u8 pad14[0x140 - 0x14];
 } Blk_130AA0;
-typedef struct {
-    u8 pad0[0x12C];
-    int f12C;
-    u8 pad130[0x13C - 0x130];
-    int f13C;
-    u8 pad140[0x184 - 0x140];
-    int f184;
-    u8 pad188[0x1D0 - 0x188];
-    Pic_130AA0 *f1D0;
-    u8 pad1D4[0x1E0 - 0x1D4];
-    Pic_130AA0 *f1E0;
-    u8 pad1E4[0x1F0 - 0x1E4];
-    Pic_130AA0 *f1F0;
-    u8 pad1F4[0x6C8 - 0x1F4];
-    Blk_130AA0 blk[1];
-    u8 pad808[0x820 - 0x808];
-    int f820;
-} S_130AA0;
-extern char mpeg_invalid_motion_type_message[];
 void mpeg_error_format(void *s, char *fmt, int x);
-void _getAllRefs(S_130AA0 *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
+void _getAllRefs(SkipMb0View *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
 void mpeg_start_reference_fetch();
 
 typedef struct {
@@ -58,27 +35,28 @@ typedef struct {
     s32 dst;
     s32 job_count;
     s32 intra;
-    s32 x134;                       
+    s32 unk_134;                       
     s32 needs_mc;
     s32 no_residual;
-} MpegMacroblock;
+} DoMcMpegMacroblock;
 typedef struct {
     u8 pad0[0x5A0];
-    MpegMacroblock mb[2];
+    DoMcMpegMacroblock mb[2];
     u8 pad820[0x830 - 0x820];
     s32 pred_buffer;
 } S_131178;
 /* localdecomp:start func_00131178 */
-/* `_doMC`: run the two callbacks of each entry of buffer n, then hand it on. */
-
 extern void func_00132C88();
 extern s32 _Error();
 extern char mpeg_intra_skipped_mb_message[];
 extern void mpeg_add_prediction_idct();
 
-/* Finishes the macroblock in buffer n: runs its queued luma and chroma prediction kernels, then
-   writes the result to the picture, using the IDCT output alone for intra blocks, the prediction
-   alone when there is no residual, and their sum otherwise. */
+/*
+ * Run the two callbacks of each entry of buffer n, then hand it on. Finishes the macroblock in
+ * buffer n: runs its queued luma and chroma prediction kernels, then writes the result to the
+ * picture, using the IDCT output alone for intra blocks, the prediction alone when there is no
+ * residual, and their sum otherwise.
+ */
 void _doMC(S_131178 *dec, s32 n) {
     s32 i;
 
@@ -110,12 +88,12 @@ typedef struct {
     int picture_structure;
     u8 pad188[0x820 - 0x188];
     int cur_buffer;
-    int f824;
+    int unk_824;
     u8 pad828[0x848 - 0x828];
     int next_bits;
     int bits_valid;
     u8 pad850[0x868 - 0x850];
-    int f868;
+    int unk_868;
     u8 pad86C[0x878 - 0x86C];
     int aborted;
 } S_131398;
@@ -126,7 +104,6 @@ int mpeg_dispatch_nodata_callback(int x);
 void mpeg_abort_ipu_dma(void);
 void mpeg_recover_from_bdec_error(void *s);
 void _doMC_00131398(void *s, int first);
-extern s32 _Error();
 
 /* Waits for the IPU to go idle and its output DMA to drain, asking for more input data
    meanwhile, then saves the look-ahead bits. Returns 0 if decoding was aborted or the IPU
@@ -144,7 +121,7 @@ static inline int sync_131398(S_131398 *dec)
     mpeg_ipu_sync_00131398(dec);
     while (*(volatile u32 *)0x1000B020 != 0 && !(*(volatile u32 *)0x10002010 & 0x4000)) {
         if (*(volatile u32 *)0x1000B420 == 0 && !(*(volatile u32 *)0x1000B400 & 0x100)) {
-            mpeg_dispatch_nodata_callback(dec->f868);
+            mpeg_dispatch_nodata_callback(dec->unk_868);
         }
         if (dec->aborted) {
             mpeg_abort_ipu_dma();
@@ -180,7 +157,7 @@ int mpeg_decode_picture_slices(S_131398 *dec)
     int result;
 
     dec->cur_buffer = 0;
-    dec->f824 = 0;
+    dec->unk_824 = 0;
     mb_count = dec->mb_width * dec->mb_height;
     if (dec->picture_structure != 3) {
         mb_count >>= 1;
@@ -212,14 +189,14 @@ typedef struct {
     u8 pad0[0x12C];
     s32 error;           /* 0x12C */
     u8 pad130[0x6DC - 0x130];
-    s32 x6DC;           /* 0x6DC: first of an array of 0x140-byte entries */
+    s32 unk_6DC;           /* 0x6DC: first of an array of 0x140-byte entries */
     u8 pad6E0[0x820 - 0x6E0];
     s32 cur_buffer;           /* 0x820 */
     u8 pad824[0x848 - 0x824];
     s32 next_bits;      /* 0x848 */
     s32 bits_valid;     /* 0x84C */
     u8 pad850[0x868 - 0x850];
-    s32 x868;           /* 0x868 */
+    s32 unk_868;           /* 0x868 */
     u8 pad86C[0x878 - 0x86C];
     s32 aborted;           /* 0x878 */
 } S_1315D8;
@@ -231,12 +208,17 @@ extern void mpeg_abort_ipu_dma();
 extern void mpeg_recover_from_bdec_error();
 extern s32 mpeg_peek_bits_boot();
 extern s32 mpeg_read_mb_address_increment();
-extern s32 func_00131ED0();
+extern s32 dec_mb0();
 extern s32 _skipMB0();
 extern s32 _motionComp0();
 extern void _doMC_001315D8();
-extern s32 _Error();
 extern char mpeg_too_many_macroblocks_message[];
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x6DC];
+    /* 0x6DC */ s32 unk_6DC;
+} DoMcDec;
+
 
 /* Decodes one slice, macroblock by macroblock, reconstructing each one while the next is being
    parsed. Returns 0 when the picture's n macroblocks are done, 3 at the end of the slice, 1 or 2
@@ -261,12 +243,12 @@ s32 mpeg_decode_slice_boot(S_1315D8 *dec, s32 mb_count) {
         if (!(mb_address < mb_count)) {
             return 0;
         }
-        *(s32 *)((u8 *)dec + dec->cur_buffer * 0x140 + 0x6DC) = 0;
+        ((DoMcDec *)((u8 *)dec + dec->cur_buffer * 0x140))->unk_6DC = 0;
         ok = 1;
         mpeg_ipu_sync(dec);
         while (*(volatile s32 *)0x1000B020 != 0 && !(*(volatile s32 *)0x10002010 & 0x4000)) {
             if (*(volatile s32 *)0x1000B420 == 0 && !(*(volatile s32 *)0x1000B400 & 0x100)) {
-                mpeg_dispatch_nodata_callback_001315D8(dec->x868);
+                mpeg_dispatch_nodata_callback_001315D8(dec->unk_868);
             }
             if (dec->aborted != 0) {
                 mpeg_abort_ipu_dma();
@@ -317,7 +299,7 @@ s32 mpeg_decode_slice_boot(S_1315D8 *dec, s32 mb_count) {
             return 2;
         }
         if (mba_increment == 1) {
-            if (func_00131ED0(dec, &mb_type, &motion_type, &dct_type, pmv, field_select, dmvector) == 0) {
+            if (dec_mb0(dec, &mb_type, &motion_type, &dct_type, pmv, field_select, dmvector) == 0) {
                 dec->error = 0;
                 return 1;
             }
@@ -342,20 +324,10 @@ s32 mpeg_decode_slice_boot(S_1315D8 *dec, s32 mb_count) {
 /* localdecomp:end func_001315D8 */
 
 /* localdecomp:start func_00131908 */
-typedef struct {
-    u8 pad0[0x12C];
-    s32 x12C;
-    u8 pad1[0x828 - 0x130];
-    s32 x828;
-    u32 x82C;
-    u8 pad2[0x848 - 0x830];
-    s32 x848;
-    s32 x84C;
-} S_131908;
 
-extern void mpeg_ipu_sync_00131908(S_131908 *);
-extern u64 mpeg_ipu_wait_result_00131908(S_131908 *);
-extern s32 mpeg_get_bits_00131908(S_131908 *, s32);
+extern void mpeg_ipu_sync_00131908(DoMcView *);
+extern u64 mpeg_ipu_wait_result_00131908(DoMcView *);
+extern s32 mpeg_get_bits_00131908(DoMcView *, s32);
 
 #define IPU_CMD_131908 ((volatile u32 *)0x10002000)
 #define IPU_BP_131908  ((volatile u32 *)0x10002020)
@@ -363,19 +335,19 @@ extern s32 mpeg_get_bits_00131908(S_131908 *, s32);
 
 /* Sends a command to the IPU and records its type, noting whether it leaves look-ahead bits to
    be fetched again. */
-static __inline__ void cmd_131908(S_131908 *dec, u32 cmd) {
+static __inline__ void cmd_131908(DoMcView *dec, u32 cmd) {
     *IPU_CMD_131908 = cmd;
-    dec->x82C = cmd & 0xF0000000;
-    if (dec->x82C == 0x20000000 || dec->x82C == 0x30000000 || dec->x82C == 0x40000000) {
-        dec->x828 = 0;
+    dec->unk_82C = cmd & 0xF0000000;
+    if (dec->unk_82C == 0x20000000 || dec->unk_82C == 0x30000000 || dec->unk_82C == 0x40000000) {
+        dec->unk_828 = 0;
     } else {
-        dec->x828 = 1;
+        dec->unk_828 = 1;
     }
 }
 
 /* Runs a variable-length decode command and returns the decoded value; sets the error flag if it
    is 0 and saves the look-ahead bits. */
-static __inline__ s16 vdec_131908(S_131908 *dec, u32 cmd) {
+static __inline__ s16 vdec_131908(DoMcView *dec, u32 cmd) {
     u64 result;
     u32 ipu_bp;
     s64 ipu_top;
@@ -383,18 +355,18 @@ static __inline__ s16 vdec_131908(S_131908 *dec, u32 cmd) {
     result = mpeg_ipu_wait_result_00131908(dec);
     ipu_bp = *IPU_BP_131908;
     ipu_top = *IPU_TOP_131908;
-    dec->x848 = ipu_top;
+    dec->unk_848 = ipu_top;
     if (ipu_top < 0) {
-        dec->x84C = -(ipu_bp & 0x1F) & 0x1F;
+        dec->unk_84C = -(ipu_bp & 0x1F) & 0x1F;
     } else {
-        dec->x84C = 32;
+        dec->unk_84C = 32;
     }
-    dec->x12C = (s32)result == 0;
+    dec->unk_12C = (s32)result == 0;
     return result;
 }
 
 /* Decodes one variable-length code using the IPU's table number tbl. */
-static __inline__ s16 vdecw_131908(S_131908 *dec, s32 table) {
+static __inline__ s16 vdecw_131908(DoMcView *dec, s32 table) {
     return vdec_131908(dec, 0x30000000 | (table << 26));
 }
 
@@ -418,7 +390,7 @@ static __inline__ void dmv_131908(s32 *predictor, s32 r_size, s32 motion_code, s
 /* Decodes one motion vector (horizontal then vertical) and updates the predictor PMV, reading
    the dual-prime offsets too when dmv is set. mvscale halves the vertical predictor around the
    update, for field vectors in frame pictures. */
-void mpeg_decode_motion_vector_boot(S_131908 *dec, s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dual_prime, s32 halve_vertical, s32 full_pel_vector) {
+void mpeg_decode_motion_vector_boot(DoMcView *dec, s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dual_prime, s32 halve_vertical, s32 full_pel_vector) {
     s32 motion_code, motion_residual;
 
     mpeg_ipu_sync_00131908(dec);
@@ -446,7 +418,7 @@ void mpeg_decode_motion_vector_boot(S_131908 *dec, s32 *PMV, s32 *dmvector, s32 
 typedef struct {
     s32 x;
     s32 y;
-} MpegMotionVector;
+} DoMcMpegMotionVector;
 
 extern s32 mpeg_get_bits_00131D30();
 extern void mpeg_decode_motion_vector_boot();
@@ -454,7 +426,7 @@ extern void mpeg_decode_motion_vector_boot();
 /* Decodes the motion vectors for one prediction direction (0 forward, 1 backward), with the
    field select bits where the vectors address fields. A single vector is copied into the second
    predictor. */
-void motion_vectors(void *dec, MpegMotionVector *pmv, s32 dmvector, s32 *field_select, s32 direction, s32 vector_count, s32 frame_format, s32 h_r_size, s32 v_r_size, s32 dual_prime, s32 halve_vertical)
+void motion_vectors(void *dec, DoMcMpegMotionVector *pmv, s32 dmvector, s32 *field_select, s32 direction, s32 vector_count, s32 frame_format, s32 h_r_size, s32 v_r_size, s32 dual_prime, s32 halve_vertical)
 {
     if (vector_count == 1) {
         if (frame_format == 0 && dual_prime == 0) {
@@ -487,16 +459,16 @@ typedef struct {
     s32 error;
     u8 pad130[0x160 - 0x130];
     s32 picture_coding_type;
-    s32 f164;
-    s32 f168;
-    s32 f16C;
-    s32 f170;
-    s32 f174;
-    s32 f178;
-    s32 f17C;
-    s32 f180;
+    s32 full_pel_vector;
+    s32 unk_168;
+    s32 full_pel_vector2;
+    s32 unk_170;
+    s32 unk_174;
+    s32 unk_178;
+    s32 unk_17C;
+    s32 unk_180;
     s32 picture_structure;
-    s32 f188;
+    s32 unk_188;
     s32 frame_pred_frame_dct;
     s32 concealment_vectors;
     u8 pad194[0x1C0 - 0x194];
@@ -506,7 +478,7 @@ typedef struct {
     Blk_131ED0 blk[1];
     u8 pad6E4[0x820 - 0x6E4];
     s32 cur_buffer;
-    s32 f824;
+    s32 unk_824;
     s32 refill_needed;
     s32 last_command;
     u8 pad830[0x848 - 0x830];
@@ -516,12 +488,9 @@ typedef struct {
     s32 is_mpeg2;
 } MpegDecoder;
 
-extern void mpeg_ipu_sync();
 extern long mpeg_ipu_wait_result();
-extern s32 _Error();
 extern s32 mpeg_get_bits_00131ED0();
 extern void motion_vectors();
-extern void mpeg_decode_motion_vector_boot();
 extern void mpeg_flush_bits();
 extern void mpeg_start_ipu_output_dma();
 extern char mpeg_invalid_mb_type_message[];
@@ -545,7 +514,7 @@ static __inline__ void ipucmd_131ED0(MpegDecoder *dec, u32 cmd)
 /* Decodes a coded macroblock: its type, motion type, DCT type, quantizer scale and motion
    vectors, then starts the IPU decoding the coefficient blocks into the IDCT buffer. Returns 0
    on a bitstream error, otherwise 1. */
-s32 func_00131ED0(MpegDecoder *dec, s32 *mb_type, s32 *motion_type, s32 *dct_type, s32 *pmv, s32 *field_select, s32 dmvector)
+s32 dec_mb0(MpegDecoder *dec, s32 *mb_type, s32 *motion_type, s32 *dct_type, s32 *pmv, s32 *field_select, s32 dmvector)
 {
     long result;
     u32 ipu_bp;
@@ -608,9 +577,9 @@ s32 func_00131ED0(MpegDecoder *dec, s32 *mb_type, s32 *motion_type, s32 *dct_typ
     }
     if ((*mb_type & 8) || ((*mb_type & 1) && dec->concealment_vectors != 0)) {
         if (dec->is_mpeg2 != 0) {
-            motion_vectors(dec, pmv, dmvector, field_select, 0, vector_count, frame_format, dec->f174 - 1, dec->f178 - 1, dual_prime, halve_vertical);
+            motion_vectors(dec, pmv, dmvector, field_select, 0, vector_count, frame_format, dec->unk_174 - 1, dec->unk_178 - 1, dual_prime, halve_vertical);
         } else {
-            mpeg_decode_motion_vector_boot(dec, pmv, dmvector, dec->f168 - 1, dec->f168 - 1, 0, 0, dec->f164);
+            mpeg_decode_motion_vector_boot(dec, pmv, dmvector, dec->unk_168 - 1, dec->unk_168 - 1, 0, 0, dec->full_pel_vector);
         }
     }
     if (dec->error != 0) {
@@ -618,9 +587,9 @@ s32 func_00131ED0(MpegDecoder *dec, s32 *mb_type, s32 *motion_type, s32 *dct_typ
     }
     if (*mb_type & 4) {
         if (dec->is_mpeg2 != 0) {
-            motion_vectors(dec, pmv, dmvector, field_select, 1, vector_count, frame_format, dec->f17C - 1, dec->f180 - 1, 0, halve_vertical);
+            motion_vectors(dec, pmv, dmvector, field_select, 1, vector_count, frame_format, dec->unk_17C - 1, dec->unk_180 - 1, 0, halve_vertical);
         } else {
-            mpeg_decode_motion_vector_boot(dec, pmv + 2, dmvector, dec->f170 - 1, dec->f170 - 1, 0, 0, dec->f16C);
+            mpeg_decode_motion_vector_boot(dec, pmv + 2, dmvector, dec->unk_170 - 1, dec->unk_170 - 1, 0, 0, dec->full_pel_vector2);
         }
     }
     if (dec->error != 0) {
@@ -754,7 +723,7 @@ typedef struct {
     u8 pad0[0x82C];
     int last_command;
     u8 pad830[0x868 - 0x830];
-    int f868;
+    int unk_868;
     u8 pad86C[0x878 - 0x86C];
     int aborted;
 } S_1325A0;
@@ -777,14 +746,14 @@ void mpeg_ipu_wait_idle(S_1325A0 *dec)
         bits_left = ((ipu_bp & 0xFF00) >> 1) + ((ipu_bp & 0x30000) >> 9) - (ipu_bp & 0x7F);
         if ((last_command == 0x20000000 || last_command == 0x30000000 || last_command == 0x40000000) && bits_left < 0x20 &&
             *(volatile u32 *)0x1000B420 == 0) {
-            mpeg_dispatch_nodata_callback(dec->f868);
+            mpeg_dispatch_nodata_callback(dec->unk_868);
             if (dec->aborted) {
                 goto err;
             }
             spins = 0;
         }
         if (spins++ > 0x1388) {
-            mpeg_dispatch_nodata_callback(dec->f868);
+            mpeg_dispatch_nodata_callback(dec->unk_868);
             if (dec->aborted) {
             err:
                 mpeg_abort_ipu_dma();
@@ -803,7 +772,7 @@ typedef struct {
     u8 pad0[0x82C];
     s32 last_command;
     u8 pad830[0x868 - 0x830];
-    s32 f868;
+    s32 unk_868;
     u8 pad86C[0x878 - 0x86C];
     s32 aborted;
 } S_132708;
@@ -828,7 +797,7 @@ long mpeg_ipu_wait_result(S_132708 *dec)
         bits_left = ((ipu_bp & 0xFF00) >> 1) + ((ipu_bp & 0x30000) >> 9) - (ipu_bp & 0x7F);
         if ((last_command == 0x20000000 || last_command == 0x30000000 || last_command == 0x40000000) && bits_left < 0x20
             && *(volatile u32 *)0x1000B420 == 0) {
-            mpeg_dispatch_nodata_callback_00132708(dec->f868);
+            mpeg_dispatch_nodata_callback_00132708(dec->unk_868);
             if (dec->aborted != 0) {
                 mpeg_abort_ipu_dma();
                 break;
@@ -836,7 +805,7 @@ long mpeg_ipu_wait_result(S_132708 *dec)
             spins = 0;
         }
         if (spins++ >= 0x1F5) {
-            mpeg_dispatch_nodata_callback_00132708(dec->f868);
+            mpeg_dispatch_nodata_callback_00132708(dec->unk_868);
             if (dec->aborted != 0) {
                 mpeg_abort_ipu_dma();
                 break;
@@ -879,8 +848,6 @@ u32 mpeg_get_bits(S_132428 *dec, s32 n) {
 /* localdecomp:end func_00132888 */
 
 /* localdecomp:start func_00132970 */
-extern void mpeg_ipu_sync();
-extern long mpeg_ipu_wait_result();
 
 /* Returns the next n bits of the video stream without consuming them, refilling the look-ahead
    word first if needed. */
@@ -889,38 +856,37 @@ s32 mpeg_peek_bits_boot(S_132428 *dec, s32 n) {
     long result;
     volatile s32 *ipu_cmd;
     bytes = (u8 *)dec;
-    if (*(s32 *)(bytes + 0x828) != 0 || *(s32 *)(bytes + 0x84C) < n) {
+    if (((struct MpegPeekBitsBootBytes *)bytes)->unk_828 != 0 || ((struct MpegPeekBitsBootBytes *)bytes)->unk_84C < n) {
         mpeg_ipu_sync(bytes);
         ipu_cmd = (volatile s32 *)0x10002000; *ipu_cmd = 0x40000000;
-        *(s32 *)(bytes + 0x828) = 0;
-        *(s32 *)(bytes + 0x82C) = 0x40000000;
+        ((struct MpegPeekBitsBootBytes *)bytes)->unk_828 = 0;
+        ((struct MpegPeekBitsBootBytes *)bytes)->unk_82C = 0x40000000;
         result = mpeg_ipu_wait_result(bytes);
-        *(s32 *)(bytes + 0x848) = (s32)result;
-        *(s32 *)(bytes + 0x84C) = 0x20;
+        ((struct MpegPeekBitsBootBytes *)bytes)->unk_848 = result;
+        ((struct MpegPeekBitsBootBytes *)bytes)->unk_84C = 0x20;
     }
-    return (s32)((u32)*(s32 *)(bytes + 0x848) >> (-n));
+    return (s32)((u32)((struct MpegPeekBitsBootBytes *)bytes)->unk_848 >> (-n));
 }
 /* localdecomp:end func_00132970 */
 
 /* localdecomp:start func_00132A00 */
-extern void mpeg_ipu_sync();
 /* Skips a1 bits of the video stream and fetches the new look-ahead word. */
-void mpeg_skip_bits_boot(u8 *dec, s32 bit_count) {
+void mpeg_skip_bits_boot(struct MpegPeekBitsBootBytes *dec, s32 bit_count) {
     s32 command_type;
     mpeg_ipu_sync(dec, bit_count);
     bit_count = bit_count | 0x40000000;
     *(volatile u32 *)0x10002000 = bit_count;
     command_type = bit_count & 0xF0000000;
-    *(s32 *)(dec + 0x82C) = command_type;
+    dec->unk_82C = command_type;
     if (command_type == 0x20000000 || command_type == 0x30000000 || command_type == 0x40000000) {
-        *(s32 *)(dec + 0x828) = 0;
+        dec->unk_828 = 0;
     } else {
-        *(s32 *)(dec + 0x828) = 1;
+        dec->unk_828 = 1;
     }
     {
         long result = mpeg_ipu_wait_result(dec);
-        *(s32 *)(dec + 0x848) = (s32)result;
-        *(s32 *)(dec + 0x84C) = 0x20;
+        dec->unk_848 = result;
+        dec->unk_84C = 0x20;
     }
 }
 /* localdecomp:end func_00132A00 */

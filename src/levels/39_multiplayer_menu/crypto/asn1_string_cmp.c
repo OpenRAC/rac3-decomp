@@ -1,19 +1,23 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/crypto_types.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_0050A5E8 */
-typedef struct Asn1String {
+typedef struct Asn1StringCmpAsn1String {
     s32 len;
     s32 type;
     void *data;
-} Asn1String;
+} Asn1StringCmpAsn1String;
 
 extern s32 mp_memcmp(void *, void *, s32);
 
-/* ASN1_STRING_cmp: Compares two ASN1 strings: first by length, then by content, then by type.
-   Returns the difference, or 0 when equal. Parameters: left and right are the strings. */
-s32 ASN1_STRING_cmp(Asn1String *left, Asn1String *right) {
+/*
+ * Compares two ASN1 strings: first by length, then by content, then by type. Returns the
+ * difference, or 0 when equal. Parameters: left and right are the strings.
+ */
+s32 ASN1_STRING_cmp(Asn1StringCmpAsn1String *left, Asn1StringCmpAsn1String *right) {
     s32 diff;
 
     diff = left->len - right->len;
@@ -28,21 +32,22 @@ s32 ASN1_STRING_cmp(Asn1String *left, Asn1String *right) {
 /* localdecomp:end func_L39_0050A5E8 */
 
 /* localdecomp:start func_L39_0050A648 */
-/* log: i2d of a two-field SEQUENCE (OpenSSL ASN1 style) */
 extern s32 i2d_ASN1_OBJECT(void *, u8 **);
 extern s32 i2d_ASN1_bytes_default(void *, u8 **);
 extern s32 ASN1_object_size(s32, s32, s32);
 extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
 
 typedef struct {
-    void *f0;
-    void *f4;
-    void *f8;
+    void *unk_00;
+    void *unk_04;
+    void *string;
 } S_0050A648;
 
-/* i2d_X509_NAME_ENTRY: Encodes a name entry as a DER SEQUENCE of its OBJECT (attribute type) and
-   its value. Parameters: entry the name entry, pp the in/out write pointer (0 to only measure).
-   Returns the encoded length. */
+/*
+ * Encodes a name entry as a DER SEQUENCE of its OBJECT (attribute type) and its value. Parameters:
+ * entry the name entry, pp the in/out write pointer (0 to only measure). Returns the encoded
+ * length.
+ */
 s32 i2d_X509_NAME_ENTRY(S_0050A648 *entry, u8 **pp) {
     s32 content_len;
     s32 total_len;
@@ -51,16 +56,16 @@ s32 i2d_X509_NAME_ENTRY(S_0050A648 *entry, u8 **pp) {
     if (entry == 0) {
         return 0;
     }
-    content_len = i2d_ASN1_OBJECT(entry->f4, 0);
-    content_len += i2d_ASN1_bytes_default(entry->f8, 0);
+    content_len = i2d_ASN1_OBJECT(entry->unk_04, 0);
+    content_len += i2d_ASN1_bytes_default(entry->string, 0);
     total_len = ASN1_object_size(1, content_len, 16);
     if (pp == 0) {
         return total_len;
     }
     write_pos = *pp;
     ASN1_put_object(&write_pos, 1, content_len, 16, 0);
-    i2d_ASN1_OBJECT(entry->f4, &write_pos);
-    i2d_ASN1_bytes_default(entry->f8, &write_pos);
+    i2d_ASN1_OBJECT(entry->unk_04, &write_pos);
+    i2d_ASN1_bytes_default(entry->string, &write_pos);
     *pp = write_pos;
     return total_len;
 }
@@ -69,24 +74,11 @@ s32 i2d_X509_NAME_ENTRY(S_0050A648 *entry, u8 **pp) {
 /* localdecomp:start func_L39_0050A710 */
 /* OpenSSL 0.9.6 d2i_X509_NAME_ENTRY (x_name.c), built from the M_ASN1_D2I_ macros */
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     void *object;
     void *value;
     s32 set;
 } X509NameEntry;
-typedef struct {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    s64 slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} Asn1Ctx;
 
 extern X509NameEntry *X509_NAME_ENTRY_new(void);
 extern s32 asn1_GetSequence(Asn1Ctx *, s64 *);
@@ -97,14 +89,16 @@ extern void asn1_add_error(u8 *, s32);
 extern void X509_NAME_ENTRY_free(X509NameEntry *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-/* d2i_X509_NAME_ENTRY: Decodes a DER X509_NAME_ENTRY: a SEQUENCE of an OBJECT and a value
-   string. Parameters: out_entry an optional in/out entry, cursor the in/out read pointer, length
-   the bytes available. Returns the entry, or 0 on error. */
+/*
+ * Decodes a DER X509_NAME_ENTRY: a SEQUENCE of an OBJECT and a value string. Parameters: out_entry
+ * an optional in/out entry, cursor the in/out read pointer, length the bytes available. Returns
+ * the entry, or 0 on error.
+ */
 X509NameEntry *d2i_X509_NAME_ENTRY(X509NameEntry **out_entry, u8 **cursor, s64 length) {
     Asn1Ctx ctx;
     X509NameEntry *entry = 0;
 
-    ctx.pp = cursor;
+    ctx.cursor = cursor;
     ctx.q = *cursor;
     ctx.error = 4;
     if (out_entry == 0 || *out_entry == 0) {
@@ -156,41 +150,34 @@ err:
 LINKER_REMNANT("asm/levels", func_L39_0050A8D0);
 
 /* localdecomp:start func_L39_0050A8D8 */
-typedef struct BigNum {
-    unsigned long *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} BigNum;
 
-typedef struct {
-    s32 tos;
-    BigNum bn[16];
-} BigNumCtx;
 
-extern s32 BN_ucmp(BigNum *, BigNum *);
-extern BigNum *BN_copy(BigNum *, BigNum *);
-extern s32 BN_set_word(BigNum *, unsigned long);
-extern s32 BN_num_bits(BigNum *);
-extern void *BN_lshift(BigNum *, BigNum *, s32);
-extern void BN_init(BigNum *);
-extern BigNum *bn_expand(BigNum *, s32);
-extern s32 BN_usub(BigNum *, BigNum *, BigNum *);
+extern s32 BN_ucmp(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *);
+extern Asn1TypeClearBigNum *BN_copy(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *);
+extern s32 BN_set_word(Asn1TypeClearBigNum *, unsigned long);
+extern s32 BN_num_bits(Asn1TypeClearBigNum *);
+extern void *BN_lshift(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *, s32);
+extern void BN_init(Asn1TypeClearBigNum *);
+extern Asn1TypeClearBigNum *bn_expand(Asn1TypeClearBigNum *, s32);
+extern s32 BN_usub(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *, Asn1TypeClearBigNum *);
 extern unsigned long bn_div_words(unsigned long, unsigned long, unsigned long);
 extern unsigned long bn_mul_words(unsigned long *, unsigned long *, s32, unsigned long);
-extern s32 BN_sub(BigNum *, BigNum *, BigNum *);
-extern s32 BN_add(BigNum *, BigNum *, BigNum *);
-extern void bn_fix_top(BigNum *);
-extern s32 BN_rshift(BigNum *, BigNum *, s32);
+extern s32 BN_sub(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *, Asn1TypeClearBigNum *);
+extern s32 BN_add(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *, Asn1TypeClearBigNum *);
+extern void bn_fix_top(Asn1TypeClearBigNum *);
+extern s32 BN_rshift(Asn1TypeClearBigNum *, Asn1TypeClearBigNum *, s32);
 
 /* OpenSSL BN_div (0.9.x, 64-bit BN_ULONG without BN_LLONG) */
-/* BN_div: Big number division: dv = num / divisor and rm = num mod divisor (either may be 0). The divisor is shifted so its top bit is set, then the quotient is built one word at a time, estimating each digit from the top words and correcting it. Returns 1 on success, 0 on failure or a zero divisor.
- * Parameters: dv the quotient, rm the remainder, num, divisor, ctx the temporaries. */
-s32 BN_div(BigNum *quotient, BigNum *remainder, BigNum *num, BigNum *divisor,
+/*
+ * Big number division: dv = num / divisor and rm = num mod divisor (either may be 0). The divisor
+ * is shifted so its top bit is set, then the quotient is built one word at a time, estimating each
+ * digit from the top words and correcting it. Returns 1 on success, 0 on failure or a zero
+ * divisor. Parameters: dv the quotient, rm the remainder, num, divisor, ctx the temporaries.
+ */
+s32 BN_div(Asn1TypeClearBigNum *quotient, Asn1TypeClearBigNum *remainder, Asn1TypeClearBigNum *num, Asn1TypeClearBigNum *divisor,
                       BigNumCtx *ctx) {
     s32 norm_shift = 0, i = 0, j = 0, loop = 0;
-    BigNum *tmp, wnum, *snum, *sdiv, *res;
+    Asn1TypeClearBigNum *tmp, wnum, *snum, *sdiv, *res;
     unsigned long *resp, *wnump;
     unsigned long d0 = 0, d1 = 0;
     s32 num_n = 0, div_n = 0;

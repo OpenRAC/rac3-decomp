@@ -1,71 +1,77 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_08.h"
 #include "names/us/levels/shared.h"
+#include "pvars/aquatos.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_L08_0039AA38 (src/levels/08_aquatos/L08_0039A9D8.c) */
 void moby_set_state(s32, s32, s32);
 
 /* localdecomp:start func_L08_00399038 */
-typedef int q_0039AA38 __attribute__((mode(TI)));
-extern void func_00388440(void *, s32, s32);
-extern u8 *func_003BCFB0(s32, s32);
-extern void moby_follow_parent(u8 *, u8 *);
-extern void func_003C26C8(void *);
+extern void fill_words_us(void *, s32, s32);
+extern u8 *moby_spawn_us(s32, s32);
+extern void moby_follow_parent(u8 *, struct Moby *);
+extern void moby_update_bounds_us(void *);
 
-s32 aquatos_scripted_actor_init_us(u8 *a) {
-    u8 *p;
-    u8 *c;
+/*
+ * Sets the scripted actor up on its first frame: solid, with its speeds, full health and a child
+ * moby. Returns 1 when it did.
+ */
+s32 aquatos_scripted_actor_init_us(struct Moby *a) {
+    struct AquatosVars *p;
+    struct MobyClass *c;
 
-    if (a[0x20] >= 2) {
+    if (a->state >= 2) {
         return 0;
     }
     if (a == 0) {
         return 0;
     }
-    c = *(u8 **)(a + 0x24);
-    p = *(u8 **)(a + 0x68);
-    *(u16 *)(a + 0x34) &= 0xFFBC;
-    *(u16 *)(a + 0x34) |= *(u16 *)(c + 0x44) & 0x1000;
-    *(s32 *)(a + 0x98) = *(s32 *)(c + 0x10);
-    *(s16 *)(p + 0x108) = 0;
-    p[0xE0] = 0xFF;
-    p[0x118] = 0xFF;
-    p[0xE1] = 0xFF;
-    p[0xE2] = 0xFF;
-    *(f32 *)(p + 0x100) = 0.5f;
-    p[0x147] = 1;
-    p[0x38] = 1;
-    p[0xE6] = 0xFF;
-    *(f32 *)(p + 0x104) = 0.5f;
-    *(f32 *)(p + 0x10C) = 0.15f;
-    *(f32 *)(p + 0x190) = 0.4f;
-    *(f32 *)(p + 0x194) = 0.3f;
-    *(f32 *)(p + 0x198) = 2.2f;
-    *(f32 *)(p + 0x19C) = 2.0f;
-    *(f32 *)(p + 0x1A0) = 1.3089969f;
-    *(f32 *)(p + 0x1C0) = 3.1415927f;
-    *(f32 *)(p + 0x1BC) = 0.0027222223579883575f;
-    *(f32 *)(p + 0x1C4) = 1.0f;
-    *(s32 *)(p + 0x1C8) |= 2;
-    *(f32 *)(p + 0x40) = 1.5f;
-    p[0x39] = 1;
-    p[0x3F] = 0;
-    if (*(s16 *)(p + 0x34) == 0 || *(f32 *)(p + 0x30) <= 0.0f) {
-        *(s16 *)(p + 0x34) = 100;
-        *(f32 *)(p + 0x30) = 100.0f;
+    c = a->pclass;
+    p = a->pvar;
+    a->mode_flags &= 0xFFBC;
+    a->mode_flags |= c->mode_flags & 0x1000;
+    a->collision = c->collision;
+    p->unk_108 = 0;
+    p->unk_E0 = 0xFF;
+    p->unk_118 = 0xFF;
+    p->unk_E1 = 0xFF;
+    p->unk_E2 = 0xFF;
+    p->unk_100 = 0.5f;
+    p->unk_147 = 1;
+    p->damage.unk_08 = 1;
+    p->unk_E6 = 0xFF;
+    p->unk_104 = 0.5f;
+    p->unk_10C = 0.15f;
+    p->unk_190 = 0.4f;
+    p->unk_194 = 0.3f;
+    p->unk_198 = 2.2f;
+    p->unk_19C = 2.0f;
+    p->unk_1A0 = 1.3089969f;
+    p->unk_1C0 = 3.1415927f;
+    p->unk_1BC = 0.0027222223579883575f;
+    p->unk_1C4 = 1.0f;
+    p->unk_1C8 |= 2;
+    p->damage.aim_height = 1.5f;
+    p->damage.unk_09 = 1;
+    p->damage.unk_0F = 0;
+    if (p->damage.max_health == 0 || p->damage.health <= 0.0f) {
+        p->damage.max_health = 100;
+        p->damage.health = 100.0f;
     }
-    p[0x58] = 20;
-    p[0x5A] = 14;
-    *(s32 *)(p + 0x3AC) = 0;
-    *(q_0039AA38 *)(p + 0x4B0) = *(q_0039AA38 *)(a + 0x10);
-    *(q_0039AA38 *)(p + 0x4C0) = *(q_0039AA38 *)(a + 0xF0);
-    func_00388440(p + 0x4D0, 0, 0x80);
-    if (*(u8 **)(p + 0x5D0) == 0) {
-        *(u8 **)(p + 0x5D0) = func_003BCFB0(0x1ADF, 0x80);
-        moby_follow_parent(*(u8 **)(p + 0x5D0), a);
+    p->damage.unk_28 = 20;
+    p->damage.unk_2A = 14;
+    p->unk_3AC = 0;
+    p->unk_4B0 = a->position;
+    p->rotation = a->rotation;
+    fill_words_us(p->unk_4D0, 0, 0x80);
+    if (p->child == 0) {
+        p->child = moby_spawn_us(0x1ADF, 0x80);
+        moby_follow_parent(p->child, a);
     }
     moby_set_state((s32)a, 2, -1);
-    func_003C26C8(a);
+    moby_update_bounds_us(a);
     return 1;
 }
 /* localdecomp:end func_L08_00399038 */

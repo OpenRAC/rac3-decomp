@@ -196,9 +196,10 @@ init_object_mutex_once (void)
 #endif /* __GTHREADS */
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void abort (void) __attribute__ ((__noreturn__));
 extern void *memcpy(void *, const void *, unsigned int);
 /* --- end of declarations from other files --- */
+
+extern void abort (void) __attribute__ ((__noreturn__));
 
 /* localdecomp:start func_00132208 */
 /* Decode the unsigned LEB128 constant at BUF into the variable pointed to
@@ -726,7 +727,6 @@ static void * func_00132A08 (void *p, struct frame_state_internal *state,
     case DW_CFA_remember_state:
       {
 	struct frame_state_internal *save =
-	  (struct frame_state_internal *)
 	  malloc (sizeof (struct frame_state_internal));
 	memcpy (save, state, sizeof (struct frame_state_internal));
 	state->saved_state = save;
@@ -836,14 +836,14 @@ static void func_00132F78 (fde_vector *linear, fde_vector *erratic)
            j = previous_max[j])
         {
           erratic->array[erratic->count++] = linear->array[j];
-          linear->array[j] = (fde *) NULL;
+          linear->array[j] = NULL;
         }
       previous_max[i] = j;
       linear_max = i;
     }
 
   for (i = 0, j = 0; i < count; i++)
-    if (linear->array[i] != (fde *) NULL)
+    if (linear->array[i] != NULL)
       linear->array[j++] = linear->array[i];
   linear->count = j;
 }

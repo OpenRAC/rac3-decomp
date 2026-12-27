@@ -1,20 +1,58 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/enemies_types.h"
 
-/* NTSC-U counterpart of func_L04_003629A8 (src/levels/shared/L04_00362568.c) */
-extern void func_00388BD0(void *, void *);
+extern void mat3_from_euler_vu0_us(void *, void *);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BE418(void *, s32, s32);
+extern void moby_anim_cut_us(void *, s32, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x23];
+    /* 0x23 */ u8 unk_23;
+} TyhrranoidThreeEyedDeployData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x23];
+    /* 0x23 */ u8 unk_23;
+} TyhrranoidDeployVarsPart;
+
+
 
 /* localdecomp:start func_L04_003619A0 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) W4_3619A0;
-typedef struct { char p0[0x10]; s32 f10; char p1[0x10]; f32 f24; char p2[0x1c]; u16 f44; } TyhrranoidDeployClass;
-typedef struct TyhrranoidDeployMoby { char p0[0x20]; u8 f20[3]; TyhrranoidDeployClass *f24; char p28[4]; f32 f2c; char p30[4]; u16 f34; char p36[0x32]; struct TyhrranoidDeployVars *f68; char p6c[0x2c]; s32 f98; } TyhrranoidDeployMoby;
-typedef struct { char p0[0x10]; W4_3619A0 f10; char p1[0xa0]; W4_3619A0 fC0; char p2[0x20]; W4_3619A0 fF0; } TyhrranoidDeployTransform;
-typedef struct TyhrranoidDeployVars { char p0[0xF8]; s32 f0F8; s32 f0FC; s32 f100; char p1[0x14]; f32 f118; char p2[4]; f32 f120; char p3[0x24]; s32 f148; char p4[0x1B0]; TyhrranoidDeployMoby *f2FC; char p5[0x78]; s32 f378; f32 f37C; } TyhrranoidDeployVars;
+typedef struct TyhrranoidDeployMoby {
+    /* 0x00 */ char unk_00[0x20];
+    /* 0x20 */ u8 unk_20[3];
+    /* 0x24 */ TyhrranoidDeployClass *unk_24;
+    /* 0x28 */ char unk_28[4];
+    /* 0x2C */ f32 f2c;
+    /* 0x30 */ char unk_30[4];
+    /* 0x34 */ u16 unk_34;
+    /* 0x36 */ char unk_36[0x32];
+    /* 0x68 */ struct TyhrranoidDeployVars *unk_68;
+    /* 0x6C */ char p6c[0x2c];
+    /* 0x98 */ s32 collision;
+} TyhrranoidDeployMoby;
+typedef struct TyhrranoidDeployVars {
+    /* 0x000 */ char unk_00[0xF8];
+    /* 0x0F8 */ s32 unk_F8;
+    /* 0x0FC */ s32 unk_FC;
+    /* 0x100 */ s32 unk_100;
+    /* 0x104 */ char p1[0x14];
+    /* 0x118 */ f32 unk_118;
+    /* 0x11C */ char p2[4];
+    /* 0x120 */ f32 unk_120;
+    /* 0x124 */ char p3[0x24];
+    /* 0x148 */ s32 unk_148;
+    /* 0x14C */ char p4[0x1B0];
+    /* 0x2FC */ TyhrranoidDeployMoby *part;
+    /* 0x300 */ char p5[0x78];
+    /* 0x378 */ s32 unk_378;
+    /* 0x37C */ f32 unk_37C;
+} TyhrranoidDeployVars;
 extern f32 D_001DD790_sda; __asm__(".extern D_001DD790_sda, 4");
 extern f32 D_001DD788_sda; __asm__(".extern D_001DD788_sda, 4");
 extern f32 D_001DD78C_sda; __asm__(".extern D_001DD78C_sda, 4");
@@ -25,45 +63,45 @@ extern s32 D_001DD778_sda; __asm__(".extern D_001DD778_sda, 4");
 /* Initialises a moby at a given position and z rotation: copies class fields and flags from its
  * definition, sets scale and vars, handles an optional child moby, then sets state 0x1B and cuts
  * its animation. */
-void tyhrranoid_three_eyed_deploy(TyhrranoidDeployMoby *a0, W4_3619A0 *a1, f32 f, s32 a2) {
-    W4_3619A0 v;
+void tyhrranoid_three_eyed_deploy_us(TyhrranoidDeployMoby *a0, vu0_v4 *a1, f32 f, s32 a2) {
+    vu0_v4 v;
     TyhrranoidDeployVars *p;
     s32 c;
     qzero(&v);
-    p = a0->f68;
+    p = a0->unk_68;
     v.z = f;
-    ((TyhrranoidDeployTransform *)a0)->f10 = *a1;
-    ((TyhrranoidDeployTransform *)a0)->fF0 = v;
-    func_00388BD0((char *)a0 + 0xC0, &v);
-    a0->f34 = (a0->f34 & 0xFFBE);
-    a0->f34 |= a0->f24->f44 & 0x1000;
-    a0->f98 = a0->f24->f10;
-    p->f37C = D_001DD790_sda;
-    a0->f2c = a0->f24->f24 * p->f37C;
-    if (p->f2FC) {
-        moby_attach_to_joint(a0, p->f2FC, 0, 0);
-        p->f2FC->f34 &= 0xFFBE;
-        p->f2FC->f34 |= p->f2FC->f24->f44 & 0x1000;
-        p->f2FC->f98 = p->f2FC->f24->f10;
-        p->f2FC->f2c = p->f2FC->f24->f24 * p->f37C;
+    ((TyhrranoidDeployTransform *)a0)->unk_10 = *a1;
+    ((TyhrranoidDeployTransform *)a0)->angles = v;
+    mat3_from_euler_vu0_us((char *)a0 + 0xC0, &v);
+    a0->unk_34 = (a0->unk_34 & 0xFFBE);
+    a0->unk_34 |= a0->unk_24->unk_44 & 0x1000;
+    a0->collision = a0->unk_24->collision;
+    p->unk_37C = D_001DD790_sda;
+    a0->f2c = a0->unk_24->unk_24 * p->unk_37C;
+    if (p->part) {
+        moby_attach_to_joint(a0, p->part, 0, 0);
+        p->part->unk_34 &= 0xFFBE;
+        p->part->unk_34 |= p->part->unk_24->unk_44 & 0x1000;
+        p->part->collision = p->part->unk_24->collision;
+        p->part->f2c = p->part->unk_24->unk_24 * p->unk_37C;
     }
-    p->f378 = a2;
-    func_003886E8((char *)p + 0x110, (char *)a0 + 0xC0, D_001DD788_sda * 0.016666668f);
-    p->f120 = D_001DD788_sda * 0.016666668f;
-    p->f118 = D_001DD78C_sda * 0.016666668f;
-    p->f148 = -1;
-    p->f100 = 0;
-    p->f0F8 = 0;
-    p->f0FC = 0;
+    p->unk_378 = a2;
+    vec_scale_us((char *)p + 0x110, (char *)a0 + 0xC0, D_001DD788_sda * 0.016666668f);
+    p->unk_120 = D_001DD788_sda * 0.016666668f;
+    p->unk_118 = D_001DD78C_sda * 0.016666668f;
+    p->unk_148 = -1;
+    p->unk_100 = 0;
+    p->unk_F8 = 0;
+    p->unk_FC = 0;
     qzero((char *)p + 0xC0);
     c = (s32)(D_001DD7A0_sda * 0.016666668f * 127.0f);
-    *(u8 *)((char *)a0 + 0x23) = c;
-    a0->f34 |= 0x2800;
-    if (p->f2FC) {
-        *(u8 *)((char *)p->f2FC + 0x23) = c;
-        p->f2FC->f34 |= 0x2800;
+    ((TyhrranoidThreeEyedDeployData *)a0)->unk_23 = c;
+    a0->unk_34 |= 0x2800;
+    if (p->part) {
+        ((TyhrranoidDeployVarsPart *)p->part)->unk_23 = c;
+        p->part->unk_34 |= 0x2800;
     }
     moby_set_state(a0, 0x1B, 8);
-    func_003BE418(a0, D_001DD778_sda, (s32)D_001DD77C_sda);
+    moby_anim_cut_us(a0, D_001DD778_sda, (s32)D_001DD77C_sda);
 }
 /* localdecomp:end func_L04_003619A0 */

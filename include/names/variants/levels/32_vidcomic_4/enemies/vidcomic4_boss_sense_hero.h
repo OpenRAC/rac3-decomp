@@ -4,7 +4,5 @@
 
 #undef hero
 #define hero D_1A4BE0
-#undef hero_position
-#define hero_position D_1A4C60
 
 #endif

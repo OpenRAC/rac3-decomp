@@ -1,18 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L39_005128F8.c, which this file was cut from */
 extern void mem_set_checked(void *, s32, s32);
 extern s32 bigint_compare(void *, void *);
 
 /* localdecomp:start func_L39_00512F78 */
-typedef struct {
-    s32 cap;
-    s32 size;
-    unsigned long *data;
-} BigNum;
 
-extern void mem_set_checked(void *, s32, s32);
 extern s32 bigint_grow_discard(s32, void *);
 extern void bn_mul_add_word(unsigned long, void *, s32, s32, void *, s32);
 extern unsigned long func_1306F8(unsigned long, unsigned long);
@@ -20,7 +15,6 @@ extern s32 bigint_shift_words_right();
 extern s32 bigint_trim(s32, void *);
 extern s32 bigint_shift_bits_left(s32, void *);
 extern void bigint_square_words(void *, void *);
-extern s32 bigint_compare(void *, void *);
 extern s32 bigint_sub_in_place(void *, void *);
 
 /* Montgomery squaring, result = value * value * R^-1 mod modulus: it computes the cross products
@@ -28,7 +22,7 @@ extern s32 bigint_sub_in_place(void *, void *);
    final subtraction of the modulus keeps the result below it. Parameters: value the number,
    modulus the modulus, minv its Montgomery constant, result receives the square. Returns 0 or an
    error. */
-s32 montgomery_square(BigNum *value, BigNum *modulus, unsigned long minv, BigNum *result) {
+s32 montgomery_square(MontgomerySquareBigNum *value, MontgomerySquareBigNum *modulus, unsigned long minv, MontgomerySquareBigNum *result) {
     s32 modulus_words;
     s32 product_words;
     s32 value_words;
@@ -84,26 +78,13 @@ s32 montgomery_square(BigNum *value, BigNum *modulus, unsigned long minv, BigNum
 /* localdecomp:end func_L39_00512F78 */
 
 /* localdecomp:start func_L39_00513178 */
-typedef struct {
-    s32 cap;
-    s32 size;
-    unsigned long *data;
-} S_00513178;
 
-extern void mem_set_checked(void *, s32, s32);
-extern s32 bigint_grow_discard(s32, void *);
-extern void bn_mul_add_word(unsigned long, void *, s32, s32, void *, s32);
-extern unsigned long func_1306F8(unsigned long, unsigned long);
-extern s32 bigint_shift_words_right();
-extern s32 bigint_trim(s32, void *);
-extern s32 bigint_compare(void *, void *);
-extern s32 bigint_sub_in_place(void *, void *);
 
 /* Montgomery multiplication, result = multiplicand * multiplier * R^-1 mod modulus, interleaving
    the multiply and the reduction word by word with the constant minv, and subtracting the
    modulus at the end when needed. Parameters: multiplicand and multiplier the factors, modulus
    the modulus, minv its constant, result receives the product. Returns 0 or an error. */
-s32 montgomery_multiply(S_00513178 *multiplicand, S_00513178 *multiplier, S_00513178 *modulus, unsigned long minv, S_00513178 *result) {
+s32 montgomery_multiply(MontgomerySquareBigNum *multiplicand, MontgomerySquareBigNum *multiplier, MontgomerySquareBigNum *modulus, unsigned long minv, MontgomerySquareBigNum *result) {
     s32 modulus_words;
     s32 product_words;
     s32 i;

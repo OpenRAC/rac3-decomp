@@ -1,11 +1,11 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d673c.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
-/* func_L01_00451FE0 on its own file line (no -fopt-stack) with an sq_ra_funcs row: retail saves with sq. */
+/* `crate_debris_spawn` on its own file line (no -fopt-stack) with an sq_ra_funcs row: retail saves with sq. */
 /* localdecomp:start func_L01_00451FE0 */
 extern void moby_class_bangles(void *, s32 *, s32 *);
 extern f32 rand_angle(void);
@@ -15,19 +15,17 @@ extern f32 fast_sin(f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern s32 level_custom_gravity;
 extern s32 rand_int(s32, s32);
-extern u8 *func_L01_003F79D8(void *, s32, s32, s32, void *, void *, void *, f32, f32, u8, s32, s32, s32);
+extern u8 *debris_moby_spawn(void *, s32, s32, s32, void *, void *, void *, f32, f32, u8, s32, s32, s32);
 typedef void (*Fn_00451FE0)(s32, s32 *, s32, s32, s32, f32, f32);
 extern Fn_00451FE0 *class_vtable_get_kind0(s32, s32);
 extern void arc_effect_spawn(s32, s32 *, s32, s32, s32, f32);
 
-void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
-                          f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
-                          s32 h, s32 k);
+void crate_debris_spawn(struct Moby *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e, f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one, s32 h, s32 k);
 
 /* Throws up to 15 pieces off a broken moby, one for each set bit of the mask, each with a random
    heading and a speed and rise from the given ranges (in units of 0.02 per frame). The pieces
    spawned are then optionally handed to a class callback and to `arc_effect_spawn`. */
-void func_L01_00451FE0(void *parent, s32 piece_mask, void *base_velocity, f32 speed_min, f32 speed_max, f32 rise_min, f32 rise_max, s32 e,
+void crate_debris_spawn(struct Moby *parent, s32 piece_mask, void *base_velocity, f32 speed_min, f32 speed_max, f32 rise_min, f32 rise_max, s32 e,
                           f32 x5, f32 x6, s32 life, s32 g, s32 c, s32 d, f32 x0, f32 one,
                           s32 h, s32 k) {
     s32 pieces[15];
@@ -55,7 +53,7 @@ void func_L01_00451FE0(void *parent, s32 piece_mask, void *base_velocity, f32 sp
         velocity.z = 0.0f;
         velocity.z = rand_range(rise_min, rise_max) * 0.020000001f;
         if (level_custom_gravity) {
-            vec_rotate_by_matrix(&velocity, &velocity, (u8 *)parent + 0xC0);
+            vec_rotate_by_matrix(&velocity, &velocity, &parent->matrix[0]);
         }
         vec_add_ab(&velocity, &velocity, base_velocity);
         if (x6 == -1.0f) {
@@ -68,7 +66,7 @@ void func_L01_00451FE0(void *parent, s32 piece_mask, void *base_velocity, f32 sp
         }
         x5 = r;
         life = life > 180 ? rand_int(180, life) : life;
-        pieces[i] = (s32)func_L01_003F79D8(parent, 2, *(s16 *)((u8 *)parent + 0xAA), i, (u8 *)parent + 0x10, (u8 *)parent + 0xF0,
+        pieces[i] = (s32)debris_moby_spawn(parent, 2, parent->oclass, i, &parent->position, &parent->rotation,
                                         &velocity, x6, r, type, life, g, 0x80);
         if (pieces[i]) {
             count++;

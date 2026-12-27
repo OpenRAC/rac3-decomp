@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_QUICK_SELECT_FILL_SLOTS_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_QUICK_SELECT_FILL_SLOTS_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_ring_slot_count
 #define front_ring_slot_count D_001D9EE8_00393B58
 #undef ring_slot_tables

@@ -5,25 +5,22 @@
 #include "names/levels/level_24.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l24_001df51c.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/pad.h"
+#include "structs/insomniac_museum_records.h"
+#include "structs/gameplay_types.h"
 
 typedef struct {
     u8 b[0x1C];
 } TextBoxLayout;
 
 /* localdecomp:start func_L24_003C4E38 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x1E0];
-    s16 h1E0;
-    u8 pad1E2[0x25ED - 0x1E2];
-    u8 b25ED;
-    u8 pad25EE[0x27FC - 0x25EE];
-    s32 w27FC;
-} HeroTeleportState;
-extern HeroTeleportState hero;
+extern struct Hero hero;
 __asm__(".extern D_001A4BE0, 16");
 extern u8 hero_position[];
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern u8 *moby_array;
 extern f32 screen_fade_level;
 __asm__(".extern D_L24_001DEED0, 16");
@@ -41,56 +38,57 @@ extern s32 message_slot_show(s32, s32, s32, s32, s32, s32, s32);
 extern s32 message_slot_release(s32, s32);
 extern void museum_teleporter_prompt_draw(void);
 
+
 /* Update of a museum teleporter: within 6 units it offers a prompt, and on triangle fades the
    screen, moves the hero to the destination cuboid and fades back. A pvar flag marks that the
    return trip, offered while away, comes next. */
-void museum_teleporter_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    u8 state = moby[0x20];
+void museum_teleporter_update(struct Moby *moby) {
+    struct MuseumTeleporterVars2 *pvars = moby->pvar;
+    u8 state = moby->state;
     if (state == 0) {
-        if (*(s32 *)(pvars + 0xC) != -1) {
-            u8 *linked_moby = moby_array + (*(s32 *)(pvars + 0xC) << 8);
-            *(u8 **)(pvars + 0x10) = linked_moby;
-            *(u128_t *)(pvars + 0x20) = *(u128_t *)(linked_moby + 0x10);
-            *(u128_t *)(pvars + 0x30) = *(u128_t *)(linked_moby + 0xF0);
+        if (pvars->unk_0C != -1) {
+            struct Moby *linked_moby = moby_array + (pvars->unk_0C << 8);
+            pvars->linked_moby = linked_moby;
+            pvars->position = linked_moby->position;
+            pvars->rotation = linked_moby->rotation;
         } else {
-            *(u8 **)(pvars + 0x10) = 0;
+            pvars->linked_moby = 0;
         }
         *(s32 *)pvars = 0;
-        moby[0x30] = 0xFF;
-        *(f32 *)(pvars + 0x14) = 0.0f;
+        moby->update_dist = 0xFF;
+        pvars->unk_14 = 0.0f;
         moby_set_state(moby, 1, -1);
     } else {
-        if (*(s32 *)(pvars + 0x4) == -1) {
+        if (pvars->unk_04 == -1) {
             return;
         }
-        if (*(s32 *)(pvars + 0x8) == -1) {
+        if (pvars->unk_08 == -1) {
             return;
         }
         if (state == 2) {
-            hero.h1E0 = 5;
-            hero.b25ED = 1;
-            approach_float(pvars + 0x14, 1.0f, 0.100000009f);
-            screen_fade_level = *(f32 *)(pvars + 0x14);
-            if (*(f32 *)(pvars + 0x14) != 1.0f) {
+            hero.land_lockout = 5;
+            hero.no_firing = 1;
+            approach_float(&pvars->unk_14, 1.0f, 0.100000009f);
+            screen_fade_level = *(f32 *)&pvars->unk_14;
+            if (*(f32 *)&pvars->unk_14 != 1.0f) {
                 return;
             }
             if (*(s32 *)pvars != 0) {
-                hero.w27FC = 0;
+                hero.look_at_list = 0;
                 level_chunk_load(1, 0);
-                hero_teleport(cuboids + (*(s32 *)(pvars + 0x8) << 7) + 0x30, cuboids + (*(s32 *)(pvars + 0x8) << 7) + 0x70, 0, 1);
+                hero_teleport(cuboids + (pvars->unk_08 << 7) + 0x30, cuboids + (pvars->unk_08 << 7) + 0x70, 0, 1);
             } else {
-                hero.w27FC = 0;
+                hero.look_at_list = 0;
                 level_chunk_load(0, 0);
-                hero_teleport(cuboids + (*(s32 *)(pvars + 0x4) << 7) + 0x30, cuboids + (*(s32 *)(pvars + 0x4) << 7) + 0x70, 0, 1);
+                hero_teleport(cuboids + (pvars->unk_04 << 7) + 0x30, cuboids + (pvars->unk_04 << 7) + 0x70, 0, 1);
             }
             moby_set_state(moby, 3, -1);
             return;
         }
         if (state == 3) {
-            approach_float(pvars + 0x14, 0.0f, 0.100000009f);
-            screen_fade_level = *(f32 *)(pvars + 0x14);
-            if (*(f32 *)(pvars + 0x14) != 0.0f) {
+            approach_float(&pvars->unk_14, 0.0f, 0.100000009f);
+            screen_fade_level = *(f32 *)&pvars->unk_14;
+            if (*(f32 *)&pvars->unk_14 != 0.0f) {
                 return;
             }
             moby_set_state(moby, 1, -1);
@@ -102,22 +100,22 @@ void museum_teleporter_update(u8 *moby) {
             return;
         }
         draw_callback2_add(museum_teleporter_prompt_draw, moby);
-        if (!(*(u32 *)(hero_pad + 0x1A4) & 0x10)) {
+        if (!(hero_pad->pressed & 0x10)) {
             return;
         }
-        if (*(u8 **)(pvars + 0x10) != 0) {
-            *(u128_t *)(*(u8 **)(pvars + 0x10) + 0x10) = *(u128_t *)(pvars + 0x20);
-            *(u128_t *)(*(u8 **)(pvars + 0x10) + 0xF0) = *(u128_t *)(pvars + 0x30);
-            (*(u8 **)(pvars + 0x10))[0x20] = 0;
-            moby_update_bounds(*(u8 **)(pvars + 0x10));
+        if (pvars->linked_moby != 0) {
+            ((MuseumTeleporterVars2LinkedMoby *)pvars->linked_moby)->unk_10 = *(vu0_q *)&pvars->position;
+            ((MuseumTeleporterVars2LinkedMoby *)pvars->linked_moby)->unk_F0 = *(vu0_q *)&pvars->rotation;
+            (((u8 *)pvars->linked_moby))[0x20] = 0;
+            moby_update_bounds(pvars->linked_moby);
         }
         *(s32 *)pvars = 0;
         moby_set_state(moby, 2, -1);
         return;
     }
-    if (vec_distance_xy(hero_position, moby + 0x10) <= 6.0f) {
+    if (vec_distance_xy(hero_position, &moby->position) <= 6.0f) {
         message_slot_show(0, 4, 0x16B8, 1, 0, 0, 0);
-        if (*(u32 *)(hero_pad + 0x1A4) & 0x10) {
+        if (hero_pad->pressed & 0x10) {
             *(s32 *)pvars = 1;
             message_slot_release(0, 4);
             moby_set_state(moby, 2, -1);

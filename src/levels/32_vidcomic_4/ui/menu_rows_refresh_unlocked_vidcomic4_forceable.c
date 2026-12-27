@@ -1,13 +1,10 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
-#include "names/levels/level_02.h"
 #include "names/levels/level_32.h"
-#include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L32_00474470 */
-/* same code as func_L31 (level 31) / `florana_unlock_list_refresh_override` */
-typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_474470;
-extern E_474470 menu_rows_vidcomic4_forceable[];
+extern MenuRowsRefreshUnlockedVidcomic4ForceableView menu_rows_vidcomic4_forceable[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 extern s32 D_001D9358_sda;
@@ -18,7 +15,7 @@ __asm__(".extern D_001D9358_sda, 4");
 void menu_rows_refresh_unlocked_vidcomic4_forceable(void) {
     s32 i = 0;
     s32 next;
-    while (menu_rows_vidcomic4_forceable[i].f0 != 0) {
+    while (menu_rows_vidcomic4_forceable[i].unk_00 != 0) {
         switch (menu_rows_vidcomic4_forceable[i].mode) {
         case 1: {
             s32 k;
@@ -33,7 +30,7 @@ void menu_rows_refresh_unlocked_vidcomic4_forceable(void) {
         }
         case 0:
         case 2: {
-            E_474470 *entry = &menu_rows_vidcomic4_forceable[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *entry = &menu_rows_vidcomic4_forceable[i];
             u8 available = 0;
             if ((popup_seen_bits[menu_rows_vidcomic4_forceable[i].c.bit >> 2] & (1 << (menu_rows_vidcomic4_forceable[i].c.bit & 31))) || D_001D9358_sda) available = 1;
             entry->flag = available;
@@ -41,7 +38,7 @@ void menu_rows_refresh_unlocked_vidcomic4_forceable(void) {
             break;
         }
         case 3: {
-            E_474470 *entry = &menu_rows_vidcomic4_forceable[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *entry = &menu_rows_vidcomic4_forceable[i];
             u8 available = 0;
             if (D_00142693[0] || D_001D9358_sda) available = 1;
             entry->flag = available;

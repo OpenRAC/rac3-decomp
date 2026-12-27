@@ -8,7 +8,5 @@
 #define kerwan_boss_attempt_counted D_001DE970_sda
 #undef moby_array_sda
 #define moby_array_sda D_001E015C_sda
-#undef hero_position
-#define hero_position D_1A4C60
 
 #endif

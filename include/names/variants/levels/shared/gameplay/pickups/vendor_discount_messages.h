@@ -8,6 +8,14 @@
 #define gui_sprite_type_id_l01_004C3910 D_L01_001DC1B0_004C3910
 #undef skin_unlock_forward
 #define skin_unlock_forward func_L01_004BB120_004C21D0
+#undef moby_empty_update_20_004C2548
+#define moby_empty_update_20_004C2548 func_L01_00516468_004C2548
+#undef moby_empty_update_20_004C3910
+#define moby_empty_update_20_004C3910 func_L01_00516468_004C3910
+#undef moby_empty_update_20_004C4380
+#define moby_empty_update_20_004C4380 func_L01_00516468_004C4380
+#undef moby_empty_update_20_004C4FE8
+#define moby_empty_update_20_004C4FE8 func_L01_00516468_004C4FE8
 #undef gui_element_set_colour_004C2A80
 #define gui_element_set_colour_004C2A80 func_L01_005170B8_004C2A80
 #undef gui_element_set_colour_004C51E0

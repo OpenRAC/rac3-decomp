@@ -1,9 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/sound.h"
+#include "structs/effects_types.h"
 
-/* NTSC-U counterpart of func_L01_00341910 (src/levels/shared/L01_00340670.c).
- * Particle lifetimes and timer values are in 60 Hz frames. */
+/*
+ * NTSC-U version of `shield_update` in src/levels/shared/effects/ribbon_glow_draw.c: particle
+ * lifetimes and timer values are in 60 Hz frames.
+ */
 /* localdecomp:start func_L01_003410E8 */
 #include "vu0.h"
 
@@ -13,12 +21,12 @@ typedef struct {
 } WeaponRow;
 extern vu0_q hero_position_us;
 extern vu0_v4 D_L01_001E2A40_003410E8;
-extern void fe_func_003C2880(void *);
+extern void moby_remove_us(void *);
 extern void fe_func_0038CE20(void *, void *, f32);
 extern void draw_callback2_add(void (*)(u8 *), char *);
-extern s32 fe_func_0038DBD8(s32, s32, f32);
+extern s32 colour_lerp_us(s32, s32, f32);
 extern s32 fe_func_00382498(s32, s32);
-extern f32 fe_func_003824E0(f32, f32);
+extern f32 rand_range_us(f32, f32);
 extern u8 *shield_charger_fire_us(s32);
 
 typedef struct {
@@ -27,42 +35,11 @@ typedef struct {
     s16 pad6;
     s32 color;
     s32 slot;
-    f32 f10;
+    f32 unk_10;
     s32 flag14;
     s16 timers[4];
     u8 *targets[4];
 } ShieldVars;
-typedef struct {
-    s16 h0;
-    u8 b2, b3;
-    u8 *p4;
-    u8 pad8[8];
-    f32 off[3];
-} ShieldSparkleFollow;
-typedef struct {
-    u8 b0, b1, b2, b3;
-    u32 c4;
-    u8 b8, b9;
-    s16 hA;
-    f32 fC;
-    f32 pos[4];
-    ShieldSparkleFollow q;
-} ShieldSparkle;
-typedef struct {
-    u8 a, b;
-    u8 pad2[0x6A];
-    f32 damage;
-} ShieldWeaponDamageRow;
-typedef struct {
-    vu0_v4 dir;
-    u8 *source;
-    s32 flags;
-    u8 kind;
-    u8 sub;
-    u16 id;
-    f32 damage;
-    s32 one;
-} ShieldZapHit;
 __asm__(".extern D_L01_001DD280, 4");
 __asm__(".extern D_L01_001DD288, 4");
 __asm__(".extern D_L01_001DD298_003410E8, 4");
@@ -90,7 +67,7 @@ extern s32 D_L01_001DD2C8_003410E8;
 extern f32 D_L01_001DD2CC_003410E8;
 extern s32 D_L01_001DD2D4_003410E8;
 extern s32 D_L01_001DD2D8_003410E8;
-extern u8 hero_us[];
+extern struct Hero hero_us;
 extern u8 item_weapon_rows_us[];
 extern WeaponRow weapon_table_l01_us[];
 extern u8 sound_slots_base_us[];
@@ -104,6 +81,12 @@ extern s16 D_L01_001E1A10_003410E8[] __attribute__((section(".sdata")));
 extern s16 D_L01_001E1A20_003410E8[] __attribute__((section(".sdata")));
 extern s16 shield_arc_lifetimes_us[] __attribute__((section(".sdata")));
 extern vu0_v4 shield_arc_points_us[][10];
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x2544];
+    /* 0x2544 */ s32 unk_2544;
+} ShieldUpdateHeroPosition;
+
 /* the head copy as an inline helper, as the matched L39 sibling's vcopy_005635D0. */
 static __inline__ void vcopy_003410E8(vu0_v4 *d, vu0_v4 *v)
 {
@@ -112,65 +95,69 @@ static __inline__ void vcopy_003410E8(vu0_v4 *d, vu0_v4 *v)
 void shield_draw(u8 *self);
 static __inline__ void stop_003410E8(u8 *self, ShieldVars *v)
 {
-    extern void fe_func_003A4F28(s32);
+    extern void sound_stop_us(s32);
     if (v->slot != -1) {
-        u8 *rec = sound_slots_base_us + (v->slot << 7);
-        if (*(u8 **)(rec + 0xDC) == self && rec[0xD0] != 0)
-            fe_func_003A4F28(v->slot);
+        struct SoundSlot *rec = sound_slots_base_us + (v->slot << 7);
+        if (rec->owner == self && rec->state != 0)
+            sound_stop_us(v->slot);
     }
     v->slot = -1;
 }
-void shield_update_us(u8 *self)
+/* Update of the shield: keeps it on the hero, runs its hum, turns lost shield points into weapon
+   XP and a color flash, and removes it when it runs out. It damages enemies that touch it below
+   level 4 and fires lightning bolts at nearby ones from level 4, and refreshes its sparkles and
+   arcs. */
+void shield_update_us(struct Moby *self)
 {
-    extern s32 fe_func_003A52A0(s32, s32, void *);
+    extern s32 moby_play_sound_us(s32, s32, void *);
     extern void shield_charger_tick(void);
     extern void shield_charger_clear(void);
-    extern s32 sound_slot_active_for_moby(u8 *, s32);
+    extern s32 sound_slot_active_for_moby(struct Moby *, s32);
     /* As in `shield_charger_fire_us`, five levels call the second copy of this getter. */
     extern f32 func_L01_004C5828_003410E8(void);
     extern s32 shield_holds(f32 t);
-    extern s32 fe_func_0038CB00(void *);
+    extern s32 timer_tick_short_us(void *);
     extern s32 fe_func_0038CAD0(void *);
-    extern void fe_func_003C2F58(s32 a, s32 b, void *c);
-    extern f32 fe_func_00382538(void);
+    extern void moby_point_position_us(s32 a, s32 b, void *c);
+    extern f32 rand_angle_us(void);
     extern void fe_func_00382760(f32 * out, f32 length, f32 a, f32 b);
     extern ShieldSparkle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
     extern s32 timer_tick_seconds(void *);
-    extern s32 fe_func_003D4D00(f32, void *, s32, void *, s32);
-    extern f32 *fe_func_00382348(void *);
-    extern void fe_func_0038CF68(void *out, void *in, f32 s);
+    extern s32 ball_damage_us(f32, void *, s32, void *, s32);
+    extern f32 *moby_damage_record_us(void *);
+    extern void vec_set_length_us(void *out, void *in, f32 s);
     extern void damage_queue(void *, void *);
     extern void shield_zap_sparkles_us(vu0_q * at, s32 colour);
     extern s32 lightning_bolt_spawn_us(void *, s32, void *, s32, s32);
-    extern void fe_func_00382580(void *, f32, f32);
-    extern void fe_func_0038D890(void *, void *, void *, f32);
+    extern void rand_direction_us(void *, f32, f32);
+    extern void vec_rotate_axis_us(void *, void *, void *, f32);
     extern u8 *particle_type_textures_us[];
     vu0_v4 tmp, v10, p;
     ShieldVars *v;
     s32 level, j, last, col;
     f32 t;
-    u8 *base;
+    struct Hero *base;
 
-    v = *(ShieldVars **)(self + 0x68);
+    v = self->pvar;
     if (game_mode_current_us != 0)
         return;
-    *(vu0_q *)(self + 0x10) = hero_position_us;
+    *(vu0_q *)&self->position = hero_position_us;
     shield_charger_tick();
-    if (game_mode_current_us == 0 && *(s32 *)((u8 *)&hero_position_us + 0x2544) != 0x74) {
+    if (game_mode_current_us == 0 && ((ShieldUpdateHeroPosition *)(&hero_position_us))->unk_2544 != 0x74) {
         if (sound_slot_active_for_moby(self, v->slot) == 0)
-            v->slot = fe_func_003A52A0(3, 4, self);
+            v->slot = moby_play_sound_us(3, 4, self);
     } else if (sound_slot_active_for_moby(self, v->slot) != 0) {
         stop_003410E8(self, v);
     }
     level = (weapon_table_l01_us + item_weapon_rows_us[0x16])->b;
-    if (level >= 4 && *(s16 *)(self + 0xAA) == 0xA5C && func_L01_004C5828_003410E8() == 0.0f) {
+    if (level >= 4 && self->oclass == 0xA5C && func_L01_004C5828_003410E8() == 0.0f) {
         s32 saved = D_L01_001DD2D8_003410E8;
         D_L01_001DD2D8_003410E8 = 0;
         if (shield_charger_fire_us(level)) {
             stop_003410E8(self, v);
-            fe_func_003A52A0(2, 0, self);
+            moby_play_sound_us(2, 0, self);
             D_L01_001DD2D8_003410E8 = 0;
-            fe_func_003C2880(self);
+            moby_remove_us(self);
             return;
         }
         D_L01_001DD2D8_003410E8 = saved;
@@ -180,40 +167,40 @@ void shield_update_us(u8 *self)
         stop_003410E8(self, v);
         shield_bolts_fired_us = 0;
         shield_charger_clear();
-        fe_func_003A52A0(2, 0, self);
+        moby_play_sound_us(2, 0, self);
         D_L01_001DD2D8_003410E8 = 0;
-        fe_func_003C2880(self);
+        moby_remove_us(self);
         return;
     }
     if (t != v->last) {
-        u8 *pd = item_xp_us;
-        *(s32 *)(pd + 0x58) += (s32)fabs_asm(v->last - t) << 5;
+        struct ItemXpRecord *pd = item_xp_us;
+        pd->unk_58 += (s32)fabs_asm(v->last - t) << 5;
         v->last = t;
         v->age = D_L01_001DD2D4_003410E8;
     }
     {
         f32 ratio = (f32)v->age / (f32)(D_L01_001DD2D4_003410E8);
-        /* one fe_func_0038DBD8 call per arm, as rac2's ctx->colour = FastTweenColor(...) in each arm; cross-jumping
+        /* one colour_lerp_us call per arm, as rac2's ctx->colour = FastTweenColor(...) in each arm; cross-jumping
            merges them into retail's single call. */
         if (level >= 4) {
-            v->color = fe_func_0038DBD8(0xA06565, 0x3030A0, ratio);
+            v->color = colour_lerp_us(0xA06565, 0x3030A0, ratio);
         } else if (level == 3) {
-            v->color = fe_func_0038DBD8(0x905020, 0x2040A0, ratio);
+            v->color = colour_lerp_us(0x905020, 0x2040A0, ratio);
         } else if (level == 2) {
-            v->color = fe_func_0038DBD8(0x205020, 0x3030A0, ratio);
+            v->color = colour_lerp_us(0x205020, 0x3030A0, ratio);
         } else if (level == 1) {
-            v->color = fe_func_0038DBD8(0x204090, 0xA04020, ratio);
+            v->color = colour_lerp_us(0x204090, 0xA04020, ratio);
         } else {
-            v->color = fe_func_0038DBD8(0x202090, 0xA02020, ratio);
+            v->color = colour_lerp_us(0x202090, 0xA02020, ratio);
         }
     }
-    fe_func_0038CB00(&v->age);
+    timer_tick_short_us(&v->age);
     col = 0x4080FF;
     {
-        base = hero_us;
-        fe_func_0038CE20(&tmp, *(u8 **)(base + 0x25C0) + 0xE0, 0.75f);
-        vec_add_ab(self + 0x10, base + 0x80, &tmp);
-        fe_func_003C2F58(*(s32 *)(base + 0x25C0), 10, &v10);
+        base = &hero_us;
+        fe_func_0038CE20(&tmp, &base->body_moby->matrix[2], 0.75f);
+        vec_add_ab(&self->position, &base->pos, &tmp);
+        moby_point_position_us((s32)base->body_moby, 10, &v10);
     }
     if (level >= 2)
         col = 0xFF8040;
@@ -222,30 +209,30 @@ void shield_update_us(u8 *self)
             s32 life;
             ShieldSparkle *o;
             life = fe_func_00382498(shield_sparkle_life_min_us, shield_sparkle_life_max_us);
-            fe_func_00382760((f32 *)&p, shield_trail_radius_us, fe_func_00382538(), fe_func_00382538());
+            fe_func_00382760((f32 *)&p, shield_trail_radius_us, rand_angle_us(), rand_angle_us());
             vec_add_ab(&p, &p, &v10);
             o = (ShieldSparkle *)(shield_sparkle_particles_us[j] = (s32)particle_spawn_follow_sparkle(&p, life, 2, 1));
             if (o) {
-                ShieldSparkleFollow *q = &o->q;
-                q->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
-                q->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
-                q->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
-                q->p4 = self;
-                o->c4 = D_L01_001DD2C4_003410E8 | col;
-                o->fC = D_L01_001DD2C0_003410E8 * 210000.0f;
-                o->b2 = particle_type_textures_us[D_L01_001DD2C8_003410E8][1];
+                ShieldSparkleFollow *q = &o->hit_pos;
+                q->off[0] = o->pos[0] - self->position.x;
+                q->off[1] = o->pos[1] - self->position.y;
+                q->off[2] = o->pos[2] - self->position.z;
+                q->unk_04 = self;
+                o->unk_04 = D_L01_001DD2C4_003410E8 | col;
+                o->unk_0C = D_L01_001DD2C0_003410E8 * 210000.0f;
+                o->unk_02 = particle_type_textures_us[D_L01_001DD2C8_003410E8][1];
                 shield_sparkle_timers_us[j] = life;
             }
             o = particle_spawn_follow_sparkle(&p, life, 2, 1);
             if (o) {
-                ShieldSparkleFollow *q = &o->q;
-                q->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
-                q->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
-                q->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
-                q->p4 = self;
-                o->c4 = 0x307F7F7F;
-                o->fC = D_L01_001DD2C0_003410E8 * 210000.0f * 0.3f;
-                o->b2 = particle_type_textures_us[D_L01_001DD2C8_003410E8][1];
+                ShieldSparkleFollow *q = &o->hit_pos;
+                q->off[0] = o->pos[0] - self->position.x;
+                q->off[1] = o->pos[1] - self->position.y;
+                q->off[2] = o->pos[2] - self->position.z;
+                q->unk_04 = self;
+                o->unk_04 = 0x307F7F7F;
+                o->unk_0C = D_L01_001DD2C0_003410E8 * 210000.0f * 0.3f;
+                o->unk_02 = particle_type_textures_us[D_L01_001DD2C8_003410E8][1];
             }
         } else if (fe_func_0038CAD0(&shield_sparkle_timers_us[j])) {
             shield_sparkle_particles_us[j] = 0;
@@ -256,20 +243,20 @@ void shield_update_us(u8 *self)
     {
         s32 i;
         for (i = 0; i < 4; i++) {
-            if (fe_func_0038CB00(&v->timers[i])) {
+            if (timer_tick_short_us(&v->timers[i])) {
                 v->targets[i] = 0;
                 last = i;
             }
         }
     }
-    if (timer_tick_seconds(&v->f10) && level < 4) {
+    if (timer_tick_seconds(&v->unk_10) && level < 4) {
         ShieldZapHit dmg;
         vu0_v4 tmp2, q;
         s32 i, n;
-        u8 *obj;
+        struct Moby *obj;
         f32 *r;
-        u8 *cam = hero_us;
-        n = fe_func_003D4D00(shield_shell_scale_us * 0.3f, self + 0x10, 1, *(void **)(cam + 0x25C0), 0);
+        struct Hero *cam = &hero_us;
+        n = ball_damage_us(shield_shell_scale_us * 0.3f, &self->position, 1, cam->body_moby, 0);
         if (n) {
             dmg.flags = 0x10000;
             dmg.one = 1;
@@ -277,48 +264,48 @@ void shield_update_us(u8 *self)
             dmg.kind = 3;
             dmg.damage = ((ShieldWeaponDamageRow *)(weapon_table_l01_us + item_weapon_rows_us[0x16]))->damage;
             dmg.sub = 2;
-            dmg.id = *(u16 *)(self + 0xAA);
+            dmg.oclass = (u16)self->oclass;
             dmg.source = self;
             for (i = 0; i < n; i++) {
                 obj = ball_touched_mobys_us[i];
-                if (obj[0x31] == 0 || obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD ||
-                    *(u8 **)(obj + 0x24) == 0 || (*(u8 **)(obj + 0x24))[0x46] != 5)
+                if (obj->in_view == 0 || obj == 0 || obj->state == 0xFE || obj->state == 0xFD ||
+                    (u8 *)obj->pclass == 0 || ((u8 *)obj->pclass)[0x46] != 5)
                     continue;
-                r = fe_func_00382348(obj);
+                r = moby_damage_record_us(obj);
                 if (r != 0) {
                     if (*r <= 0.0f)
                         continue;
-                    fe_func_0038CE20(&tmp2, self + 0xE0, r[4]);
-                    vec_add_ab(&p, obj + 0x10, &tmp2);
+                    fe_func_0038CE20(&tmp2, &self->matrix[2], r[4]);
+                    vec_add_ab(&p, &obj->position, &tmp2);
                 } else {
-                    *(vu0_q *)&p = *(vu0_q *)(obj + 0x10);
+                    p = obj->position;
                 }
-                vec_sub_ab(&dmg, &p, self + 0x10);
-                fe_func_0038CF68(&dmg, &dmg, 1.0f);
+                vec_sub_ab(&dmg, &p, &self->position);
+                vec_set_length_us(&dmg, &dmg, 1.0f);
                 damage_queue(obj, &dmg);
                 fe_func_0038CE20(&tmp2, &dmg, shield_shell_scale_us * 0.3f);
-                vec_add_ba(&q, self + 0x10, &tmp2);
+                vec_add_ba(&q, &self->position, &tmp2);
                 shield_zap_sparkles_us((vu0_q *)&q, v->color);
-                v->f10 = 0.5f;
+                v->unk_10 = 0.5f;
             }
         }
     }
     if (game_mode_current_us == 0 && level >= 4 && v->flag14 == 0) {
-        base = hero_us;
-        if (base[0x25ED] == 0 && *(s32 *)(base + 0x1220) >= 0x17) {
+        base = &hero_us;
+        if (base->no_firing == 0 && base->item_slots[0].ticks >= 0x17) {
             s32 i, n;
-            u8 *obj;
+            struct Moby *obj;
             f32 *r;
-            n = fe_func_003D4D00(D_L01_001DD298_003410E8, self + 0x10, 1, *(void **)(base + 0x25C0), 0);
+            n = ball_damage_us(D_L01_001DD298_003410E8, &self->position, 1, (void *)base->body_moby, 0);
             if (n)
                 for (i = 0; i < n; i++) {
                     s32 idx;
                     s32 k;
                     obj = ball_touched_mobys_us[i];
-                    if (obj[0x31] == 0 || obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD ||
-                        *(u8 **)(obj + 0x24) == 0 || (*(u8 **)(obj + 0x24))[0x46] != 5)
+                    if (obj->in_view == 0 || obj == 0 || obj->state == 0xFE || obj->state == 0xFD ||
+                        (u8 *)obj->pclass == 0 || ((u8 *)obj->pclass)[0x46] != 5)
                         continue;
-                    r = fe_func_00382348(obj);
+                    r = moby_damage_record_us(obj);
                     if (r != 0 && *r <= 0.0f)
                         continue;
                     idx = -1;
@@ -334,7 +321,7 @@ void shield_update_us(u8 *self)
                     v->targets[idx] = ball_touched_mobys_us[i];
                     if (lightning_bolt_spawn_us(v->targets[idx], shield_sparkle_size, zero_vector_us_l01, 0, 0)) {
                         shield_bolts_fired_us++;
-                        fe_func_003A52A0(5, 0, self);
+                        moby_play_sound_us(5, 0, self);
                         v->timers[last] = fe_func_00382498(0x14, 0x3C);
                     }
                     break;
@@ -345,7 +332,7 @@ void shield_update_us(u8 *self)
     {
         s32 i;
         for (i = 0; i < 5; i++) {
-            if (fe_func_0038CB00(&D_L01_001E1A10_003410E8[i]))
+            if (timer_tick_short_us(&D_L01_001E1A10_003410E8[i]))
                 D_L01_001E1A10_003410E8[i] = 0;
             if (D_L01_001E1A10_003410E8[i] == 0) {
                 vu0_v4 dir, rel;
@@ -356,12 +343,12 @@ void shield_update_us(u8 *self)
                 D_L01_001E1A10_003410E8[i] = life;
                 shield_arc_lifetimes_us[i] = life;
                 D_L01_001E1A20_003410E8[i] = 0x40;
-                fe_func_00382580(&dir, D_L01_001DD2CC_003410E8, D_L01_001DD2CC_003410E8);
+                rand_direction_us(&dir, D_L01_001DD2CC_003410E8, D_L01_001DD2CC_003410E8);
                 vcopy_003410E8(&shield_arc_points_us[i][0], &p);
                 shield_arc_points_us[i][0].w = 0.04f;
                 for (j = 1; j < 10; j++) {
                     vec_sub_ab(&rel, &shield_arc_points_us[i][j - 1], &D_L01_001E2A40_003410E8);
-                    fe_func_0038D890(&dir, &dir, &rel, fe_func_003824E0(0.08726646f, 1.3089969f) * sign);
+                    vec_rotate_axis_us(&dir, &dir, &rel, rand_range_us(0.08726646f, 1.3089969f) * sign);
                     sign = -sign;
                     vec_add_ab(&shield_arc_points_us[i][j], &shield_arc_points_us[i][j - 1], &dir);
                     shield_arc_points_us[i][j].w = 0.04f;

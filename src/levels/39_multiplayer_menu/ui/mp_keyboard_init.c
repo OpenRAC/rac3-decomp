@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006A9160 */
 typedef struct {
@@ -38,19 +39,19 @@ extern void mp_menu_item_init(u8 *, void *, f32, f32, f32, f32);
 extern void mp_strncpy(void *, void *, s32);
 extern void mp_menu_build_items(void *, void *);
 
-/* lab_006A9160: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void lab_006A9160(KeyboardItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* A_init_006A9160: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void A_init_006A9160(KeyboardData *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006A9160(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* N_init_006A9160: (item, text, x, y, width, height) Prepare the text display description. */
+/* Prepare the text display description. */
 static __inline__ void N_init_006A9160(KeyboardLabel *item, char *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006A9160(&item->base, text, x, y, width, height);
     item->base.type = 7;
@@ -62,7 +63,7 @@ static __inline__ void N_init_006A9160(KeyboardLabel *item, char *text, f32 x, f
     }
 }
 
-/* D_init_006A9160: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void D_init_006A9160(KeyboardPage *page) {
     lab_006A9160(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -73,9 +74,11 @@ static __inline__ void D_init_006A9160(KeyboardPage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_keyboard_init: (screen) Screen 19 (keyboard). Build the title, edit display and 52 key
- * widgets and invalidate auxiliary element ids. Return the initialized screen. */
-void *mp_keyboard_init(u8 *screen)
+/*
+ * Screen 19 (keyboard). Build the title, edit display and 52 key widgets and invalidate auxiliary
+ * element ids. Return the initialized screen.
+ */
+struct MpKeyboardScreen *mp_keyboard_init(struct MpKeyboardScreen *screen)
 {
     KeyboardData title;
     KeyboardLabel header;
@@ -83,14 +86,14 @@ void *mp_keyboard_init(u8 *screen)
     KeyboardPage page;
 
     mp_menu_init(screen);
-    *(s32 *)(screen + 0x2AC) = 0;
-    *(s32 *)(screen + 0x2B0) = 0;
-    *(s32 *)(screen + 0x2B4) = 0;
-    *(u8 **)(screen + 0x60) = mp_keyboard_methods;
-    *(u8 **)(screen + 0x2A4) = screen + 0x3C0;
+    screen->base_page = 0;
+    screen->page = 0;
+    screen->pages = 0;
+    screen->unk_60 = mp_keyboard_methods;
+    screen->unk_2A4 = (u8 *)screen + 0x3C0;
 
     A_init_006A9160(&title, (void *)text_get(0xFDF), 0.5f, 0.45f, 1.0f, 1.0f);
-    N_init_006A9160(&header, (char *)D_L39_00248978, 0.2f, 0.55f, 1.0f, 1.0f);
+    N_init_006A9160(&header, D_L39_00248978, 0.2f, 0.55f, 1.0f, 1.0f);
     A_init_006A9160(&lines[0], D_L39_00248978, 0.0f, 0.0f, 1.0f, 1.0f);
     A_init_006A9160(&lines[1], D_L39_00248978, 0.0f, 0.0f, 1.0f, 1.0f);
     A_init_006A9160(&lines[2], D_L39_00248978, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -200,16 +203,16 @@ void *mp_keyboard_init(u8 *screen)
     page.items[52] = &lines[50];
     page.items[53] = &lines[51];
 
-    *(s32 *)(screen + 0x394) = 0xC8;
-    *(s32 *)(screen + 0x39C) = -1;
-    *(s32 *)(screen + 0x3A0) = -1;
-    *(s32 *)(screen + 0x3A4) = -1;
-    *(s32 *)(screen + 0x3A8) = -1;
-    *(s32 *)(screen + 0x3AC) = -1;
-    *(s32 *)(screen + 0x390) = 0;
-    *(s32 *)(screen + 0x3B4) = -1;
-    *(s32 *)(screen + 0x3B0) = -1;
-    *(s32 *)(screen + 0x3B8) = -1;
+    screen->unk_394 = 0xC8;
+    screen->unk_39C = -1;
+    screen->unk_3A0 = -1;
+    screen->unk_3A4 = -1;
+    screen->unk_3A8 = -1;
+    screen->unk_3AC = -1;
+    screen->length = 0;
+    screen->unk_3B4 = -1;
+    screen->unk_3B0 = -1;
+    screen->unk_3B8 = -1;
     mp_menu_build_items(screen, &page);
     return screen;
 }

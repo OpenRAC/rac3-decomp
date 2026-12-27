@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/variants/levels/shared/effects/fx_glow_random_roll.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/camera.h"
 
 LINKER_REMNANT("asm/levels", func_L01_00409AF8);
 
@@ -20,13 +22,8 @@ typedef struct {
     vu0_v4 d;
 } FxGlowRollFrame;
 
-typedef struct {
-    u8 pad0[0x140];
-    vu0_v4 p;
-    f32 z;
-} FxGlowCameraView;
 
-extern FxGlowCameraView game_camera;
+extern struct GameCamera game_camera;
 extern void fx_quad_setup(void *, s32, s32, s32);
 extern s32 rand_int(s32, s32);
 extern f32 fast_atan2(f32, f32);
@@ -77,11 +74,11 @@ void fx_glow_random_roll(f32 *pos, s32 colour, s32 big) {
     frame.w[6] = 1.0f;
     frame.w[7] = 1.0f;
     frame.r[3] = 0.0f;
-    frame.r[2] = fast_atan2(game_camera.p.x - pos[0], game_camera.p.y - pos[1]);
-    frame.r[1] = -fast_atan2(vec_distance_xy(pos, &game_camera.p), game_camera.p.z - pos[2]);
+    frame.r[2] = fast_atan2(game_camera.unk_140_x - pos[0], game_camera.unk_140_y - pos[1]);
+    frame.r[1] = -fast_atan2(vec_distance_xy(pos, &*(vu0_v4 *)&game_camera.unk_140_x), game_camera.unk_140_z - pos[2]);
     frame.r[0] = rand_angle();
     matrix_from_angles(frame.mat, frame.r);
-    vec_sub_ab(&frame.d, &game_camera.p, pos);
+    vec_sub_ab(&frame.d, &*(vu0_v4 *)&game_camera.unk_140_x, pos);
     vec_set_length(&frame.d, &frame.d, 0.25f);
     frame.pp.x = pos[0] + frame.d.x;
     frame.pp.y = pos[1] + frame.d.y;
@@ -120,23 +117,22 @@ void fx_glow_random_roll(f32 *pos, s32 colour, s32 big) {
 /* localdecomp:end func_L01_00409B08 */
 
 /* localdecomp:start func_L01_00409E70 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00409E70;
-typedef struct { V_00409E70 v[4]; u32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } FxArcRibbon;
-extern V_00409E70 camera_position;
-extern s32 func_0013D3E0(void);
+typedef struct { vu0_v4 v[4]; u32 c[4]; f32 uv[8]; long unk_70, unk_78, unk_80, unk_88; } FxArcRibbon;
+extern vu0_v4 camera_position;
+extern s32 random_next(void);
 extern void vec3_cross(void *, void *, void *);
 extern void vec4_transform(void *, void *, void *);
 
 /* Draws an arc as two camera-facing ribbons (a core and a wider, fainter halo) from start
    through count points, narrowing each piece, with texture u advancing by du per piece. */
-void fx_arc_glow(V_00409E70 *start, V_00409E70 *pts, u32 color, s32 count, f32 u0, f32 du) {
-    V_00409E70 start_copy;
-    V_00409E70 *prev = &start_copy;
+void fx_arc_glow(vu0_v4 *start, vu0_v4 *pts, u32 color, s32 count, f32 u0, f32 du) {
+    vu0_v4 start_copy;
+    vu0_v4 *prev = &start_copy;
     FxArcRibbon core;
     FxArcRibbon halo;
-    V_00409E70 basis[4];
-    V_00409E70 core_edge;
-    V_00409E70 halo_edge;
+    vu0_v4 basis[4];
+    vu0_v4 core_edge;
+    vu0_v4 halo_edge;
     s32 i;
     f32 lo, hi;
     f32 ua, ub;
@@ -152,7 +148,7 @@ void fx_arc_glow(V_00409E70 *start, V_00409E70 *pts, u32 color, s32 count, f32 u
     halo_edge.w = 1.0f;
     core_edge.z = rand_range(0.2f, 0.45f);
     halo_edge.z = core_edge.z * 1.5f;
-    if ((func_0013D3E0() & 1) == 0) {
+    if ((random_next() & 1) == 0) {
         lo = u0 + 0.0f;
         hi = du + u0;
         core.uv[0] = lo; core.uv[1] = 0.0f;
@@ -279,22 +275,16 @@ typedef struct {
     vu0_v4 m[4];
     FxMobyQuadPacket pkt;
 } FxMobyQuadFrame;
-extern V_00409E70 camera_position;
-extern void vec_scale(void *, void *, f32);
-extern void vec3_cross(void *, void *, void *);
-extern void vec_set_length(void *, void *, f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
-extern void fx_quad_setup(void *, s32, s32, s32);
-extern void fx_quad_draw(void *, void *, s32);
 /* Draws a quad along the moby's first axis, turned towards the camera, at each of count points
    given in the moby's frame. */
-void fx_moby_quad(u8 *moby, vu0_v4 *offsets, f32 width, f32 length, f32 scroll, s32 count, s32 near_colour, s32 far_colour, s32 tex) {
+void fx_moby_quad(struct Moby *moby, vu0_v4 *offsets, f32 width, f32 length, f32 scroll, s32 count, s32 near_colour, s32 far_colour, s32 tex) {
     FxMobyQuadFrame f;
     f32 lo, hi;
     s32 i, j;
     vu0_v4 *v;
-    vec_scale(&f.m[0], moby + 0xC0, -1.0f);
-    vec_sub_ba(&f.m[1], &camera_position, moby + 0x10);
+    vec_scale(&f.m[0], moby->matrix, -1.0f);
+    vec_sub_ba(&f.m[1], &camera_position, &moby->position);
     vec3_cross(&f.m[2], &f.m[1], &f.m[0]);
     vec_set_length(&f.m[2], &f.m[2], width);
     vec_set_length(&f.m[0], &f.m[0], length);
@@ -330,8 +320,8 @@ void fx_moby_quad(u8 *moby, vu0_v4 *offsets, f32 width, f32 length, f32 scroll, 
         f.pkt.color[i] = (i < 2) ? near_colour : far_colour;
     }
     for (j = 0; j < count; j++) {
-        vec_rotate_by_matrix(&f.m[3], &offsets[j], moby + 0xC0);
-        vec_add_ab(&f.m[3], &f.m[3], moby + 0x10);
+        vec_rotate_by_matrix(&f.m[3], &offsets[j], moby->matrix);
+        vec_add_ab(&f.m[3], &f.m[3], &moby->position);
         f.m[3].w = 1.0f;
         fx_quad_draw(&f.pkt, &f.m[0], 0);
     }

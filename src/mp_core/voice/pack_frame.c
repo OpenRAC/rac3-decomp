@@ -8,8 +8,10 @@ extern s16 voice_code_widths[17];
 extern void voice_write_bits(BitWriter *, s16, s32);
 
 /* localdecomp:start voice_pack_frame */
-/* voice_pack_frame: Pack 17 codes including mode into size bytes at the circular position and bit
- * cursors. Advance both cursors. */
+/*
+ * Pack 17 codes including mode into size bytes at the circular position and bit cursors. Advance
+ * both cursors.
+ */
 void voice_pack_frame(s32 *codes, u8 *bytes, u16 *position, u8 *bit, s32 size, u16 mode)
 {
     BitWriter writer;

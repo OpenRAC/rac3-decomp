@@ -5,12 +5,14 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_local_players_poll_pads.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
 typedef struct {
     u8 pad0[0x20];
-    void (*f20)(void *, s32, s32);
+    void (*unk_20)(void *, s32, s32);
     u8 pad24[0x4C - 0x24];
-    void (*f4C)(void *, s32, s32);
+    void (*unk_4C)(void *, s32, s32);
 } MpStartWidgetMethods;
 typedef struct {
     u8 pad0[0x60];
@@ -19,29 +21,12 @@ typedef struct {
 
 /* localdecomp:start func_L39_006AE3D8 */
 typedef struct {
-    u8 pad0[0x1C4];
-    s32 pressed;
-    u8 pad1C8[0x558 - 0x1C8];
-    u8 connected;
-    u8 pad559[0x5C0 - 0x559];
-} LocalPlayersPressedData;
-typedef struct {
     u8 pad0[0x50];
     u8 flags : 6;
     u8 hasSkin18 : 1;
     u8 hasSkin21 : 1;
     u8 pad51[0x1F0 - 0x51];
 } LocalPlayersFlagsData;
-typedef struct {
-    u8 names[8][16];
-    u8 pad80[0x40];
-    u16 skins[8];
-    u16 teams[8];
-    u8 padE0[0x180 - 0xE0];
-    s32 mode;
-    u8 pad184[0x19D - 0x184];
-    s8 teamPlay;
-} LocalPlayersSkinsData;
 typedef struct {
     u8 pad0[0x2A8];
     s32 padPorts[4];
@@ -55,20 +40,22 @@ typedef struct {
     s32 teamCount;
     s32 profileCount;
 } LocalPlayersScreen;
-extern LocalPlayersPressedData mp_controllers[];
-extern LocalPlayersPressedData *mp_local_player_pads[4] __attribute__((section(".sdata")));
+extern struct MpControllers mp_controllers[];
+extern struct MpControllers *mp_local_player_pads[4] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00241640, 16");
-extern LocalPlayersSkinsData *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241120, 16");
 extern s32 *mp_local_player_count;
-extern LocalPlayersSkinsData *mp_match_settings_ptr_sda;
+extern struct MpMatchSettings *mp_match_settings_ptr_sda;
 extern LocalPlayersFlagsData mp_player_profiles_006AE3D8[];
 extern void mp_local_players_load_profiles_006AE3D8(LocalPlayersScreen *, s32, s32);
 extern void mp_strcpy(u8 *, u8 *);
 extern void mp_local_profile_assign(s32, s32);
 
-/* mp_local_players_poll_pads: (screen) Process joins, departures and team, skin and profile
- * edits. Compact active players into match slots. */
+/*
+ * Process joins, departures and team, skin and profile edits. Compact active players into match
+ * slots.
+ */
 void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
     s32 player;
     s32 port;
@@ -80,7 +67,7 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
 
     for (player = 0; player < 4; player++) {
         if (screen->active[player]) {
-            LocalPlayersPressedData *pad = &mp_controllers[screen->padPorts[player]];
+            struct MpControllers *pad = &mp_controllers[screen->padPorts[player]];
             count++;
             if ((pad->pressed & 0x10) || !pad->connected) {
                 screen->active[player] = 0;
@@ -124,14 +111,14 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
                     screen->skins[player] = 0;
                 }
             } else if (pad->pressed & 4) {
-                if (mp_match_settings_ptr->mode != 2 || mp_match_settings_ptr->teamPlay != 0) {
+                if (mp_match_settings_ptr->mode != 2 || mp_match_settings_ptr->options.team_play != 0) {
                     screen->teams[player]--;
                     if (screen->teams[player] < 0) {
                         screen->teams[player] = screen->teamCount - 1;
                     }
                 }
             } else if (pad->pressed & 8) {
-                if (mp_match_settings_ptr->mode != 2 || mp_match_settings_ptr->teamPlay != 0) {
+                if (mp_match_settings_ptr->mode != 2 || mp_match_settings_ptr->options.team_play != 0) {
                     screen->teams[player]++;
                     if (screen->teams[player] >= screen->teamCount) {
                         screen->teams[player] = 0;
@@ -155,7 +142,7 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
     if (count < 4) {
         for (port = 0; port < 8; port++) {
             if (screen->playersByPort[port] < 0) {
-                LocalPlayersPressedData *pad = &mp_controllers[port];
+                struct MpControllers *pad = &mp_controllers[port];
                 if (pad->connected && (pad->pressed & 0x20)) {
                     for (slot = 0; slot < 4; slot++) {
                         if (!screen->active[slot]) {
@@ -173,7 +160,7 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
     profileIndex = 0;
     for (entry = 0; entry < 4; entry++) {
         if (screen->active[entry]) {
-            LocalPlayersSkinsData *network = mp_match_settings_ptr_sda;
+            struct MpMatchSettings *network = mp_match_settings_ptr_sda;
             mp_local_player_pads[profileIndex] = &mp_controllers[screen->padPorts[entry]];
             network->skins[profileIndex] = screen->skins[entry];
             network->teams[profileIndex] = screen->teams[entry];
@@ -198,13 +185,6 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
 
 /* localdecomp:start func_L39_006AE8F8 */
 typedef struct {
-    s32 skin;
-    u8 pad4[0x1D - 4];
-    u8 name[0xEC - 0x1D];
-    u8 occupied;
-    u8 padED[0x1F0 - 0xED];
-} LocalPlayersSkinData;
-typedef struct {
     s32 suffixes[4];
 } LocalPlayersSuffixesRef;
 typedef struct {
@@ -217,7 +197,7 @@ typedef struct {
     u8 pad38C[8];
     s32 profileCount;
 } LocalPlayersScreen9;
-extern LocalPlayersSkinData mp_player_profiles[];
+extern struct MpPlayerProfiles mp_player_profiles[];
 extern u8 mp_local_player_name_format[];
 extern LocalPlayersSuffixesRef mp_local_name_free_suffixes;
 extern u8 mp_local_name_suffix_format[];
@@ -227,8 +207,10 @@ extern u32 mp_strlen(u8 *);
 extern void mp_strncpy(u8 *, u8 *, s32);
 extern s32 mp_strcmp(u8 *, u8 *);
 
-/* mp_local_players_load_profiles: (screen, all, player) Enumerate saved profiles or update one
- * player. Add a suffix when another local player uses the same name. */
+/*
+ * Enumerate saved profiles or update one player. Add a suffix when another local player uses the
+ * same name.
+ */
 void mp_local_players_load_profiles(LocalPlayersScreen9 *screen, s32 all, s32 player) {
     u8 candidate[32];
     s32 profileIndex = -1;
@@ -247,7 +229,7 @@ void mp_local_players_load_profiles(LocalPlayersScreen9 *screen, s32 all, s32 pl
         }
         for (j = 0; j < 8; j++) {
             /* Only occupied profile slots contribute a name to the selector. */
-            if (mp_player_profiles[j].occupied) {
+            if (mp_player_profiles[j].active) {
                 profileIndex++;
             }
         }
@@ -259,7 +241,7 @@ void mp_local_players_load_profiles(LocalPlayersScreen9 *screen, s32 all, s32 pl
             screen->skins[player] = 0;
         } else {
             for (profileSlot = 0; profileSlot < 8; profileSlot++) {
-                if (mp_player_profiles[profileSlot].occupied) {
+                if (mp_player_profiles[profileSlot].active) {
                     LocalPlayersSuffixesRef used = mp_local_name_free_suffixes;
                     profileIndex++;
                     for (suffix = 3; suffix >= 0; suffix--) {
@@ -332,8 +314,13 @@ typedef struct {
 extern s32 mp_skin_name_text_ids[];
 extern u32 team_color_rgba(s32);
 
-/* mp_local_players_refresh_rows: (page) Update names, skin captions and colors and hide unused
- * player rows. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x11C];
+    /* 0x11C */ void *widget;
+} MpLocalPlayersPollPadsScreen;
+
+
+/* Update names, skin captions and colors and hide unused player rows. */
 void mp_local_players_refresh_rows(void *page) {
     LocalPlayersActiveData *screen = page;
     s32 i;
@@ -373,12 +360,11 @@ void mp_local_players_refresh_rows(void *page) {
 /* localdecomp:end func_L39_006AED18 */
 
 /* localdecomp:start func_L39_006AEF20 */
-/* mp_local_players_enable_start: (screen) Restore the Start widget to its normal selectable
- * state. */
-void mp_local_players_enable_start(u8 *screen) {
-    MpStartWidget *widget = *(MpStartWidget **)(screen + 0x11C);
-    widget->vt->f20(widget, 3, 0);
-    widget = *(MpStartWidget **)(screen + 0x11C);
-    widget->vt->f4C(widget, 0x40, 1);
+/* Restore the Start widget to its normal selectable state. */
+void mp_local_players_enable_start(MpLocalPlayersPollPadsScreen *screen) {
+    MpStartWidget *widget = (screen->widget);
+    widget->vt->unk_20(widget, 3, 0);
+    widget = (screen->widget);
+    widget->vt->unk_4C(widget, 0x40, 1);
 }
 /* localdecomp:end func_L39_006AEF20 */

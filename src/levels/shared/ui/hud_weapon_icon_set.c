@@ -4,11 +4,12 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/hud_weapon_icon_set.h"
+#include "structs/gui.h"
+#include "structs/ui_types.h"
 
 typedef struct {
     s32 v[3];
 } Ids3;
-typedef struct { u8 b[16]; } HudWeaponScreens;
 
 /* localdecomp:start func_L01_0047B798 */
 extern Ids3 hud_weapon_icon_ids;
@@ -36,6 +37,8 @@ extern char hud_weapon_ammo_count_format[];
 extern char hud_weapon_ammo_format[];
 extern s32 libc_sprintf(char *, char *, ...);
 
+/* Writes the ammo count for the weapon display and pulses its color below 15 percent of the
+   maximum. */
 void hud_weapon_ammo_text(s32 ammo, s32 max_ammo) {
     if (max_ammo == 0) {
         if (ammo == 0) {
@@ -93,10 +96,10 @@ typedef struct {
     s32 v[10];
 } WeaponLevelLabels;
 typedef struct {
-    u8 b0;
-    u8 b1;
+    u8 unk_00;
+    u8 level;
     u8 pad2[0x66];
-    s32 f68;
+    s32 previous_total;
     u8 pad6C[0xF0 - 0x6C];
 } WeaponRow;
 extern u8 item_weapon_rows[];
@@ -123,17 +126,17 @@ void hud_weapon_xp_update(s32 item) {
 
     item_row = item_weapon_rows + item;
     row = weapon_table_l01 + *item_row;
-    if (row->b0 != 0) {
-        level = row->b1;
-        if (row->f68 > 0) {
+    if (row->unk_00 != 0) {
+        level = row->level;
+        if (row->previous_total > 0) {
             previous_total = 0;
             if (level != 0) {
                 weapon_set_level(item, level - 1);
-                previous_total = weapon_table_l01[*item_row].f68;
+                previous_total = weapon_table_l01[*item_row].previous_total;
                 weapon_set_level(item, level);
             }
             current_row = weapon_table_l01 + *item_row;
-            gui_model_set_bar_frame(0x20007, (item_xp[item] >> 5) - previous_total, current_row->f68 - previous_total, hud_weapon_xp_bar_width, 0.009f);
+            gui_model_set_bar_frame(0x20007, (item_xp[item] >> 5) - previous_total, current_row->previous_total - previous_total, hud_weapon_xp_bar_width, 0.009f);
         } else {
             gui_model_set_bar_frame(0x20007, 1, 1, hud_weapon_xp_bar_width, 0.009f);
         }
@@ -162,17 +165,12 @@ __asm__(".extern D_L01_001D80CD, 1");
 __asm__(".extern D_L01_001D8170, 4");
 __asm__(".extern D_L01_001D8174, 4");
 __asm__(".extern D_L01_001DC1B0, 4");
-extern u8 hud_weapon_built;
 extern f32 hud_weapon_ammo_text_x;
 extern f32 hud_weapon_ammo_text_y;
 extern s32 gui_sprite_type_id_l01;
 extern s32 gui_manager_l01[];
-extern char hud_weapon_ammo_buffer[] __attribute__((section(".sdata")));
-typedef struct GuiSpriteElement GuiSpriteElement;
-typedef struct { u8 pad[16]; s32 (*test)(GuiSpriteElement *, s32); } GuiElementVtable;
-struct GuiSpriteElement { u8 pad[8]; GuiElementVtable *vt; u8 padC[0x3E]; s16 f4A; };
 extern void hud_weapon_icon_set(s32, s32);
-extern void func_L01_00516468_0047BBE0(s32);
+extern void moby_empty_update_20(s32);
 extern void fill_words(void *, s32, s32);
 extern s32 gui_container_create(s32);
 extern s32 gui_create_model(s32);
@@ -180,18 +178,15 @@ extern s32 gui_create_sprite(s32);
 extern s32 gui_create_text(s32);
 extern void gui_text_create(s32, s32, s32, f32, f32, f32, f32);
 extern void gui_element_set_shadow_enabled(s32, s32);
-extern s32 func_00392A18(void);
-extern void func_L01_00517448(s32, s32, s32);
+extern s32 hud_gui_movie_block_get(void);
+extern void gui_element_set_flags_l01(s32, s32, s32);
 extern void gui_element_set_position(s32, f32, f32);
 extern void gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, s32);
-extern void gui_model_set_frame(s32, f32);
-extern s32 gui_element_set_text(s32, s32);
-extern void func_L01_00516B90(s32, s32, s32);
-extern void gui_element_set_flags(s32, s32, s32);
+extern void gui_element_set_flags_level(s32, s32, s32);
 extern s32 *gui_manager_init(void);
 extern void *gui_manager_current_page(s32 *);
-extern GuiSpriteElement *gui_page_find_element(void *, s32);
+extern struct GuiSpriteElement *gui_page_find_element(void *, s32);
 extern void gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
 extern void gui_container_add(s32, s32);
 extern void gui_slot_assign(s32, s32);
@@ -206,11 +201,11 @@ void hud_weapon_start(s32 screen) {
     f32 y1;
     f32 x2, y2, one, x3, y3;
     s32 *manager;
-    GuiSpriteElement *element;
-    GuiSpriteElement *sprite;
+    struct GuiSpriteElement *element;
+    struct GuiSpriteElement *sprite;
 
     hud_weapon_built = 1;
-    func_L01_00516468_0047BBE0(1);
+    moby_empty_update_20(1);
     fill_words(hud_weapon_ammo_buffer, 0, 0x18);
     y1 = 0.422f;
     x2 = 0.8f;
@@ -230,11 +225,11 @@ void hud_weapon_start(s32 screen) {
     gui_create_model(0x20007);
     gui_text_create(0x2000B, 0, 0x8066CCFF, 0.28f, 0.123f, 0.75f, 0.75f);
     gui_element_set_shadow_enabled(0x2000B, 1);
-    func_L01_00517448(0x20002, func_00392A18(), 0x1F);
-    func_L01_00517448(0x20001, func_00392A18(), 0x20);
-    func_L01_00517448(0x20007, func_00392A18(), 0x6F);
-    func_L01_00517448(0x20008, func_00392A18(), 0x4E);
-    func_L01_00517448(0x20009, func_00392A18(), 0x4F);
+    gui_element_set_flags_l01(0x20002, hud_gui_movie_block_get(), 0x1F);
+    gui_element_set_flags_l01(0x20001, hud_gui_movie_block_get(), 0x20);
+    gui_element_set_flags_l01(0x20007, hud_gui_movie_block_get(), 0x6F);
+    gui_element_set_flags_l01(0x20008, hud_gui_movie_block_get(), 0x4E);
+    gui_element_set_flags_l01(0x20009, hud_gui_movie_block_get(), 0x4F);
     gui_element_set_position(0x20004, 0.0745f, 0.086666f);
     gui_element_set_position(0x20005, x0, 0.189f);
     gui_element_set_position(0x20006, x0, 0.258f);
@@ -261,7 +256,7 @@ void hud_weapon_start(s32 screen) {
     gui_element_set_colour(0x20006, 0x306EC8FF);
     gui_model_set_frame(0x20007, 0.0f);
     gui_element_set_text(0x20003, (s32)hud_weapon_ammo_buffer);
-    func_L01_00516B90(0x20003, 3, 1);
+    gui_element_set_flags_level(0x20003, 3, 1);
     gui_element_set_flags(0x20003, 0x40, 1);
     hud_weapon_icon_set(0, 0);
     hud_weapon_icon_set(0, 1);
@@ -271,8 +266,8 @@ void hud_weapon_start(s32 screen) {
         manager = gui_manager_init();
     }
     element = gui_page_find_element(gui_manager_current_page(manager), 0x20004);
-    sprite = (element != 0 && element->vt->test(element, gui_sprite_type_id_l01)) ? element : 0;
-    sprite->f4A = 0;
+    sprite = (element != 0 && element->methods->is_kind(element, gui_sprite_type_id_l01)) ? element : 0;
+    sprite->unk_4A = 0;
     gui_sprite_create(0x2000A, 0x332299DE, 0, 0.074f, 0.224f, 0.05f, 0.005f);
     gui_container_add(0x20000, 0x20001);
     gui_container_add(0x20000, 0x20002);
@@ -287,14 +282,12 @@ void hud_weapon_start(s32 screen) {
     gui_container_add(0x20000, 0x2000B);
     gui_slot_assign(6, 0x20000);
     gui_screen_set_state(screen, 1);
-    func_L01_00516468_0047BBE0(0);
+    moby_empty_update_20(0);
 }
 /* localdecomp:end func_L01_0047BBE0 */
 
 /* localdecomp:start func_L01_0047C220 */
-extern s32 hud_weapon_screen(s32);
 extern s32 gui_screen_get_state(s32);
-extern void gui_element_set_flags(s32, s32, s32);
 __asm__(".extern D_L01_001D80C8, 4");
 __asm__(".extern D_L01_001D80CC, 1");
 extern s32 hud_weapon_timer;
@@ -314,13 +307,8 @@ void hud_weapon_show(s32 frames) {
 __asm__(".extern D_L01_001D80C8, 4");
 __asm__(".extern D_L01_001D80CC, 1");
 __asm__(".extern D_L01_001D80E4, 4");
-extern s32 hud_weapon_timer;
-extern u8 hud_weapon_hidden;
-extern f32 hud_weapon_ammo_pulse_phase;
 extern f32 fast_cos(f32);
 extern s32 colour_lerp(s32, s32, f32);
-extern s32 gui_element_set_colour(s32, s32);
-extern void gui_element_set_flags(s32, s32, s32);
 extern void hud_weapon_background_set(void);
 
 
@@ -349,7 +337,6 @@ void hud_weapon_update(void) {
 
 /* localdecomp:start func_L01_0047C348 */
 __asm__(".extern D_L01_001D80CD, 1");
-extern u8 hud_weapon_built;
 extern s32 gui_slot_release();
 
 /* Stop callback of the weapon HUD screen: marks it as not built and releases root slot 6. */
@@ -360,7 +347,6 @@ void hud_weapon_stop(void) {
 /* localdecomp:end func_L01_0047C348 */
 
 /* localdecomp:start func_L01_0047C368 */
-extern s32 hud_weapon_screen(s32);
 extern void hud_weapon_update();
 
 extern void hud_weapon_start(s32);
@@ -412,7 +398,6 @@ s32 hud_weapon_screen(s32 index) {
 /* localdecomp:start func_L01_0047C4A8 */
 __asm__(".extern D_L01_001E0518, 8");
 __asm__(".extern D_L01_001E0530, 4");
-extern s32 gui_screen_init(s32 *, s32, s32, s32, s32, s32);
 extern void hud_gauges_start_0047C4A8(void);
 extern void hud_gauges_stop_0047C4A8(void);
 extern void hud_gauges_update_0047C4A8(void);
@@ -457,10 +442,6 @@ extern s32 hud_gauge_icons_0047C538[2];
 extern f32 hud_gauge_fractions_0047C538[2];
 extern s32 hud_gauge_show_frames_0047C538;
 extern s32 timer_tick(void *);
-extern void gui_element_set_visible(s32, s32);
-extern void gui_element_set_sprite(s32 a0, s32 a1);
-extern s32 gui_element_set_colour(s32, s32);
-extern void gui_model_set_frame(s32, f32);
 extern void gui_sprite_set_image_and_param(s32, s32, s32);
 
 /* Per-frame update of the four gauges: each one whose timer has run out is hidden; the others
@@ -508,8 +489,6 @@ extern f32 hud_gauges_row_step_x;
 extern f32 hud_gauges_row_step_y;
 extern void gui_l01_container_create_0047C728(s32);
 extern void hud_gauge_create(s32, f32, f32, f32);
-extern void gui_container_add(s32, s32);
-extern void gui_slot_assign(s32, s32);
 
 /* Creates container 0x550000 with four gauges in two rows of mirrored pairs and puts it in root
    slot 12. */
@@ -542,7 +521,6 @@ extern f32 hud_gauge_icon_offset_x;
 extern f32 hud_gauge_icon_offset_y;
 extern void gui_l01_container_create_0047C800(s32);
 extern void gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
-extern void gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
 extern void gui_container_add_four(s32, s32, s32, s32, s32);
 
 /* Creates one gauge: a container with three models and a sprite at (x, y), mirrored by side (1
@@ -558,7 +536,6 @@ void hud_gauge_create(s32 element_id, f32 x, f32 y, f32 side) {
 /* localdecomp:end func_L01_0047C800 */
 
 /* localdecomp:start func_L01_0047C970 */
-extern s32 gui_slot_release();
 /* Releases root slot 12 of the GUI. */
 void hud_gauges_release_slot(void) {
     ((void (*)(s32))gui_slot_release)(12);

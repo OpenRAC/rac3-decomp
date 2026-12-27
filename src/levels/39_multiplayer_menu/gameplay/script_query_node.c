@@ -2,9 +2,23 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00516008 */
-typedef struct ScriptNamedEntry { char pad[8]; s32 f8; s32 fC; s32 f10; } ScriptNamedEntry;
-typedef struct ScriptOutputNode { s32 f0; s32 pad; s32 f8; s32 fC; s32 f10; } ScriptOutputNode;
-typedef struct ScriptQueryVm { char pad[0xD8]; ScriptOutputNode *fD8; } ScriptQueryVm;
+typedef struct ScriptNamedEntry {
+    /* 0x00 */ char pad[8];
+    /* 0x08 */ s32 tag;
+    /* 0x0C */ s32 content;
+    /* 0x10 */ s32 length;
+} ScriptNamedEntry;
+typedef struct ScriptOutputNode {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ s32 pad;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 kind;
+} ScriptOutputNode;
+typedef struct ScriptQueryVm {
+    /* 0x00 */ char pad[0xD8];
+    /* 0xD8 */ ScriptOutputNode *node;
+} ScriptQueryVm;
 extern s32 crypto_attrs_find(s32, s32, s32, s32, ScriptNamedEntry **, s32);
 extern void ber_node_set(void *, s32, s32, u8 *, s32, s32, s32);
 extern s32 crypto_attrs_set(s32, s32, s32, s32, s32, s32, s32);
@@ -19,15 +33,15 @@ s32 script_query_node(ScriptQueryVm *vm, s32 user_data, s64 *regs, s64 code, s64
 
     if (code < 0x20) {
         if (crypto_attrs_find(user_data, lookup_arg1, lookup_arg2, 0, &entry, 0)) return 1;
-        ber_node_set(vm->fD8, 0, code, (u8 *)entry->fC, entry->f10, 0, 0);
+        ber_node_set(vm->node, 0, code, (u8 *)entry->content, entry->length, 0, 0);
     } else if (code == 0x41) {
         if (crypto_attrs_find(user_data, lookup_arg1, lookup_arg2, 0, &entry, 0)) return 1;
-        ber_node_set(vm->fD8, 0, entry->f8, (u8 *)entry->fC, entry->f10, 0, 0);
+        ber_node_set(vm->node, 0, entry->tag, (u8 *)entry->content, entry->length, 0, 0);
     } else if (code == 0x44) {
         if (crypto_attrs_find(user_data, lookup_arg1, lookup_arg2, 0, &entry, 0)) return 1;
-        *regs = entry->f10;
+        *regs = entry->length;
     } else if (code == 0x42) {
-        crypto_attrs_set(user_data, lookup_arg1, lookup_arg2, vm->fD8->f10, vm->fD8->f8, vm->fD8->f0, 0x10);
+        crypto_attrs_set(user_data, lookup_arg1, lookup_arg2, vm->node->kind, vm->node->unk_08, vm->node->length, 0x10);
     } else if (code == 0x43) {
         crypto_attrs_set(user_data, lookup_arg1, lookup_arg2, 2, 0, *regs, 0x10);
     } else if (code == 0x40) {

@@ -1,28 +1,27 @@
 #include "common.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
-
-typedef struct {
-    u8 pad0[0x1C];
-    u8 *f1C;
-    u8 pad20[0x38];
-    s32 f58;
-    u8 pad5C[0x24];
-} MpSoundSlotView;
+#include "vu0.h"
+#include "structs/sound.h"
 
 
 /* localdecomp:start func_L39_005F3718 */
 extern u8 mp_sound_state[];
-typedef int Q_005F3718 __attribute__((mode(TI)));
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xF0];
+    /* 0xF0 */ vu0_q unk_F0;
+} SoundSetOffsetMpMpSoundState;
+
 
 /* Sets a sound slot's offset from its moby and marks it to use it (flag 0x40). Returns 1. */
 s32 sound_set_offset_mp(s32 slot, void *offset) {
-    u8 *sound;
+    struct SoundSlot *sound;
 
     if ((u32)slot < 0x34) {
-        sound = mp_sound_state + (slot << 7);
-        *(u32 *)(sound + 0x118) |= 0x40;
-        *(Q_005F3718 *)(mp_sound_state + (slot << 7) + 0xF0) = *(Q_005F3718 *)offset;
+        sound = (struct SoundSlot *)(mp_sound_state + (slot << 7));
+        sound->flags |= 0x40;
+        *(vu0_q *)&((SoundSetOffsetMpMpSoundState *)(mp_sound_state + (slot << 7)))->unk_F0 = *(vu0_q *)offset;
     }
     return 1;
 }

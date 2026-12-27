@@ -5,28 +5,21 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_pause_list_setup.h"
+#include "structs/camera_types.h"
 
 /* declared by functions of L39_005E6B08.c, which this file was cut from */
-typedef struct { s32 f0; u8 f4; u8 pad5[3]; void (*f8)(void); s32 fC; } PauseListOption;
+typedef struct {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 pad5[3];
+    /* 0x08 */ void (*unk_08)(void);
+    /* 0x0C */ s32 unk_0C;
+} PauseListOption;
 extern PauseListOption D_001D8478_sda[] __attribute__((section(".sdata")));
 extern s32 gui_context_index(void);
 extern s32 list_widget_get(s32);
 
 /* localdecomp:start func_L39_005E6D80 */
-typedef struct {
-    s32 f0;
-    void *cells;
-    s32 f8;
-    s32 fC;
-    s32 visible_rows;
-    s32 column_count;
-    f32 f18;
-    f32 top_y;
-    f32 row_height;
-    f32 a24[4];
-    f32 a34[4];
-    f32 a44[4];
-} PauseListParams;
 
 __asm__(".extern D_001D8478_sda, 4");
 __asm__(".extern D_001D846C_sda, 4");
@@ -84,8 +77,8 @@ void mp_pause_list_setup(void) {
     }
     pause_help_messages_row = -1;
     D_001D846C_sda = -1;
-    while (D_001D8478_sda[option_count].f0 > 0) {
-        switch (D_001D8478_sda[option_count].f0) {
+    while (D_001D8478_sda[option_count].state > 0) {
+        switch (D_001D8478_sda[option_count].state) {
         case 0x18E:
             pause_help_messages_row = option_count;
             break;
@@ -128,28 +121,28 @@ void mp_pause_list_setup(void) {
         }
     }
     D_001D84C0_sda = 0.139494f;
-    params.f0 = 0x200;
+    params.unk_00 = 0x200;
     D_001D84BC_sda = 0.5f - (f32)(option_count - 1) * D_001D84C0_sda * 0.5f;
     params.cells = mp_text_buffer_get(player);
     params.visible_rows = option_count > 6 ? 6 : option_count;
     params.top_y = D_001D84BC_sda;
     params.row_height = D_001D84C0_sda;
-    params.f8 = 0x14;
-    params.fC = option_count;
+    params.unk_08 = 0x14;
+    params.option_count = option_count;
     params.column_count = 1;
-    params.f18 = 1.0f;
-    params.a24[0] = 0.5f;
-    params.a24[1] = 1.0f;
-    params.a24[2] = 1.0f;
-    params.a24[3] = 1.0f;
-    params.a34[0] = 0.795206f;
-    params.a34[1] = 0.0f;
-    params.a34[2] = 0.0f;
-    params.a34[3] = 0.0f;
-    params.a44[0] = 0.0f;
-    params.a44[1] = 0.0f;
-    params.a44[2] = 0.0f;
-    params.a44[3] = 0.0f;
+    params.text_height = 1.0f;
+    params.unk_24[0] = 0.5f;
+    params.unk_24[1] = 1.0f;
+    params.unk_24[2] = 1.0f;
+    params.unk_24[3] = 1.0f;
+    params.unk_34[0] = 0.795206f;
+    params.unk_34[1] = 0.0f;
+    params.unk_34[2] = 0.0f;
+    params.unk_34[3] = 0.0f;
+    params.unk_44[0] = 0.0f;
+    params.unk_44[1] = 0.0f;
+    params.unk_44[2] = 0.0f;
+    params.unk_44[3] = 0.0f;
     list_widget_init((void *)list_widget_get(context), &params);
     list_widget_set_highlight((void *)list_widget_get(context), list_x, list_width, 0.045f, 0.0425f, 0.35f, 0);
     list_widget_set_rect((void *)list_widget_get(context), list_x, list_y, list_width, list_height);
@@ -157,8 +150,8 @@ void mp_pause_list_setup(void) {
     list_widget_set_column_font((void *)list_widget_get(context), 0, 1);
     for (option = 0; option < option_count; option++) {
         cell_text = gui_text_table_cell((void *)list_widget_get(context), 0, row);
-        mp_sprintf(cell_text, mp_pause_option_format, text_get(D_001D8478_sda[option].f0));
-        disabled = D_001D8478_sda[option].f4 == 0;
+        mp_sprintf(cell_text, mp_pause_option_format, text_get(D_001D8478_sda[option].state));
+        disabled = D_001D8478_sda[option].unk_04 == 0;
         list_l39_widget_set_row_state((void *)list_widget_get(0), option, disabled);
         if (*mp_local_player_count >= 2) {
             list_widget_set_text_size((void *)list_widget_get(context), 0, row + 1, 1.0f, 2.0f);

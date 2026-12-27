@@ -1,68 +1,58 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_L24_003B7B88 (src/levels/24_insomniac_museum/L24_003B7820.c) */
-typedef int u128_t __attribute__((mode(TI)));
 extern s32 D_L24_001DD5B0_003B5F90;
 extern s32 level_current_us;
-extern void bomb_game_player_pad_control_us(u8 *, s32, s32, void *, s32, f32);
+extern void bomb_game_player_pad_control_us(struct Moby *, s32, s32, void *, s32, f32);
 extern s32 damage_queue_get(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_003BDA38(void *, s32, void *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern void moby_point_position_us(void *, s32, void *);
 extern s32 func_L01_0032FE90_003B5F90(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_sounds_stop(void *, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 
 /* localdecomp:start func_L24_003B5F90 */
-/* log:
- * 1. copy of func_L24_003B7820 (same file) with this one's offsets, state 1, and the 0x300 copy
- */
-extern s32 D_L24_001DD5B0_003B5F90;
 __asm__(".extern D_L24_001DD5B0_003B5F90, 16");
-extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 struct M_003B7DE8;
-extern void bomb_game_player3_init(struct M_003B7DE8 *);
-extern void bomb_game_player_pad_control_us(u8 *, s32, s32, void *, s32, f32);
-extern s32 damage_queue_get(void *, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_003BDA38(void *, s32, void *);
-extern s32 func_L01_0032FE90_003B5F90(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
-    s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void moby_sounds_stop(void *, s32);
+extern void bomb_game_player3_init_us(struct M_003B7DE8 *);
 
-void bomb_game_player3_update(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
+/* Update of player 3 of the bomb-dropping game: sets up in state 0, then lets its pad walk it and
+   drop bombs; when a hit arrives it explodes and is hidden. Also fixes its height for the level.
+   */
+void bomb_game_player3_update_us(struct Moby *a0) {
+    struct BombGamePlayer3Vars *p = a0->pvar;
     u8 buf[16];
 
-    if (D_L24_001DD5B0_003B5F90 != 0 && a0[0x20] < 2) return;
+    if (D_L24_001DD5B0_003B5F90 != 0 && a0->state < 2) return;
     if (level_current_us != 0x539 && level_current_us != 0x18) return;
-    if (a0[0x20] == 0) bomb_game_player3_init((struct M_003B7DE8 *)a0);
-    if (a0[0x20] == 1) {
-        bomb_game_player_pad_control_us(a0, 2, 0, p + 0x940, *(s32 *)(p + 0x93C), *(f32 *)(p + 0x960));
+    if (a0->state == 0) bomb_game_player3_init_us((struct M_003B7DE8 *)a0);
+    if (a0->state == 1) {
+        bomb_game_player_pad_control_us(a0, 2, 0, p->unk_940, p->max_items, p->item_value);
         if (damage_queue_get(a0, -1, 0) != 0) {
             moby_set_state(a0, 2, -1);
-            if (a0[0x43] != 1) func_003BE4F0(a0, 1, 0, 4);
+            if (a0->cur_seq != 1) moby_anim_blend_us(a0, 1, 0, 4);
         }
-    } else if (a0[0x20] == 2 && (a0[0x60] & 2)) {
-        a0[0xA8] = 0xFF;
-        func_003BDA38(a0, 1, buf);
+    } else if (a0->state == 2 && (a0->anim_flags & 2)) {
+        a0->hit = 0xFF;
+        moby_point_position_us(a0, 1, buf);
         func_L01_0032FE90_003B5F90(buf, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 0.75f, 0.0f, 0.0f, 2.0f,
             0, 1, 0, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
             0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-        *(s32 *)(a0 + 0x98) = 0;
+        a0->mode_flags = (a0->mode_flags | 0x41) & 0xEFFF;
+        a0->collision = 0;
         moby_sounds_stop(a0, 1);
-        *(u128_t *)(a0 + 0x10) = *(u128_t *)(p + 0x300);
+        a0->position = p->unk_300;
         moby_set_state(a0, 3, -1);
-        *(u16 *)(a0 + 0x34) |= 2;
+        a0->mode_flags |= 2;
     }
-    if (level_current_us == 0x18) *(f32 *)(a0 + 0x18) = 101.86f;
-    else *(f32 *)(a0 + 0x18) = 48.84f;
+    if (level_current_us == 0x18) a0->position.z = 101.86f;
+    else a0->position.z = 48.84f;
 }
 /* localdecomp:end func_L24_003B5F90 */

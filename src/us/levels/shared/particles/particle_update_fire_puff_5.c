@@ -1,108 +1,79 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00467B20 (src/levels/shared/L01_00465878.c). */
+#include "structs/moby.h"
+#include "structs/particle.h"
 #include "common.h"
 #include "vu0.h"
 extern vu0_v4 D_L01_001E2A40_00464500;
-extern void func_003C7CE0(u8 *);
-#include "vu0.h"
-extern void func_003C7CE0(u8 *);
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-extern vu0_v4 D_L01_001E2A40_00464500;
-extern void func_003C7CE0(u8 *);
-#include "vu0.h"
-#include "vu0.h"
+extern void particle_free_us(Particle *);
 
 /* localdecomp:start func_L01_00464500 */
-typedef struct {
-    u8 *obj;
-    f32 f04;
-    f32 f08;
-    s16 h0C;
-    s16 h0E;
-    f32 f10;
-    f32 f14;
-} JointGlowVars;
-typedef struct {
-    u8 pad0[2];
-    u8 b2;
-    u8 pad3;
-    s32 rgba;
-    u8 b8;
-    u8 pad9;
-    s16 hA;
-    f32 fC;
-    vu0_v4 pos;
-    JointGlowVars sub;
-} JointGlowParticle;
 
 extern u8 *particle_joint_glow_textures_us[];
-extern vu0_v4 D_L01_001E2A40_00464500;
-extern s32 func_003883C8(u8 *);
-extern void func_003C7CE0(u8 *);
-extern void func_003BDA38(void *, s32, void *);
+extern s32 timer_tick_short_us(s16 *);
+extern void moby_point_position_us(void *, s32, void *);
 
-void particle_update_joint_anim_glow_us(JointGlowParticle *p) {
-    extern void func_00388830(void *, void *, f32);
-    JointGlowVars *s;
+/* Updates a glow attached to a moby's joint: eases its size to 159600, animates a 16-frame
+   texture, swings its alpha and pulls it from the joint toward the camera. It is freed when the
+   moby is gone, its timer ends or the alpha runs out. */
+void particle_update_joint_anim_glow_us(Particle *particle) {
+    extern void vec_set_length_us(void *, void *, f32);
+    PointGlowData *data;
     vu0_v4 a;
     vu0_v4 b;
 
-    if (p == 0) {
+    if (particle == 0) {
         return;
     }
-    s = &p->sub;
-    if (func_003883C8((u8 *)&p->hA) != 0 || p->sub.obj == 0 || (s8)p->sub.obj[0x20] < 0) {
-        func_003C7CE0((u8 *)p);
+    data = &particle->data.point_glow;
+    if (timer_tick_short_us(&particle->timer) != 0 || particle->data.point_glow.moby == 0 || (s8)particle->data.point_glow.moby->state < 0) {
+        particle_free_us(particle);
         return;
     }
-    s->h0C = (s->h0C + 1) & 0xF;
-    if (p->fC < 159600.0f) {
-        p->fC += 3989.99976f;
-        if (159600.0f < p->fC) {
-            p->fC = 159600.0f;
+    data->frame = (data->frame + 1) & 0xF;
+    if (particle->size < 159600.0f) {
+        particle->size += 3989.99976f;
+        if (159600.0f < particle->size) {
+            particle->size = 159600.0f;
         }
-    } else if (159600.0f < p->fC) {
-        p->fC -= 15959.999f;
-        if (p->fC < 159600.0f) {
-            p->fC = 159600.0f;
+    } else if (159600.0f < particle->size) {
+        particle->size -= 15959.999f;
+        if (particle->size < 159600.0f) {
+            particle->size = 159600.0f;
         }
     }
-    s->f08 += 0.00100000005f;
-    p->b8 = (s32)(s->f08 * 255.0f);
-    p->b2 = particle_joint_glow_textures_us[0][s->h0C];
-    if (p->fC <= 159600.0f || s->f10 > 0.0f) {
-        s->f04 += s->f10;
+    data->spin_phase += 0.00100000005f;
+    particle->spin = (s32)(data->spin_phase * 255.0f);
+    particle->texture = particle_joint_glow_textures_us[0][data->frame];
+    if (particle->size <= 159600.0f || data->alpha_step > 0.0f) {
+        data->alpha += data->alpha_step;
     }
-    if (p->fC <= 159600.0f) {
-        if (0.3f < s->f04) {
-            s->f10 = -s->f10;
-            s->f04 += s->f10;
-        } else if (s->f04 < 0.0f) {
-            func_003C7CE0((u8 *)p);
+    if (particle->size <= 159600.0f) {
+        if (0.3f < data->alpha) {
+            data->alpha_step = -data->alpha_step;
+            data->alpha += data->alpha_step;
+        } else if (data->alpha < 0.0f) {
+            particle_free_us(particle);
             return;
         }
     } else {
-        if (0.15f < s->f04) {
-            s->f10 = -s->f10;
-            s->f04 += s->f10;
-        } else if (s->f04 < 0.0f) {
-            func_003C7CE0((u8 *)p);
+        if (0.15f < data->alpha) {
+            data->alpha_step = -data->alpha_step;
+            data->alpha += data->alpha_step;
+        } else if (data->alpha < 0.0f) {
+            particle_free_us(particle);
             return;
         }
     }
-    p->rgba = (p->rgba & 0xFFFFFF) + ((s32)(s->f04 * 256.0f) << 24);
-    s->f14 += (1.0f - s->f14) * 0.174999997f;
-    if (s->h0E == -1) {
+    particle->color = (particle->color & 0xFFFFFF) + ((s32)(data->alpha * 256.0f) << 24);
+    data->camera_pull += (1.0f - data->camera_pull) * 0.174999997f;
+    if (data->point == -1) {
         return;
     }
-    func_003BDA38(s->obj, s->h0E, &a);
+    moby_point_position_us(data->moby, data->point, &a);
     vec_sub_ba(&b, &D_L01_001E2A40_00464500, &a);
-    func_00388830(&b, &b, s->f14);
-    vec_add_ab(&p->pos, &a, &b);
+    vec_set_length_us(&b, &b, data->camera_pull);
+    vec_add_ab(&particle->position, &a, &b);
 }
 /* localdecomp:end func_L01_00464500 */

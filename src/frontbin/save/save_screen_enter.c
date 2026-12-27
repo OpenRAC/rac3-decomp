@@ -1,6 +1,9 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_enter.h"
+#include "structs/globals_ui.h"
+#include "structs/save_types.h"
+#include "structs/globals_save.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern f32 save_slot_row_spacing;
@@ -10,20 +13,13 @@ extern f32 save_slot_highlight_y_offset;
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 
-typedef struct { u8 p0[0x4954]; s32 f4954; u8 p4958[0x7080 - 0x4958]; u8 f7080[4]; } SaveDiscToc;
 extern s32 save_preview_first_buffers[2];
 extern s32 save_preview_second_buffers[2];
 extern s32 save_preview_pool_blocks[2];
 extern u8 front_end_active_003B77A0;
-extern SaveDiscToc disc_toc[];
+extern struct DiscToc disc_toc[];
 extern s32 save_card_next_step;
 extern s32 buffer_pool_take(s32);
 extern void *menu_buffer(s32);
@@ -57,7 +53,7 @@ void save_screen_enter(void) {
             aligned = (aligned + 15) & 0xFFFFFFF0;
             save_preview_second_buffers[i] = aligned;
         }
-        image_loader_configure(image_loader_get(i), save_preview_first_buffers[i], save_preview_second_buffers[i], disc_toc->f4954, (s32)disc_toc->f7080);
+        image_loader_configure(image_loader_get(i), save_preview_first_buffers[i], save_preview_second_buffers[i], disc_toc->base_sector, (s32)disc_toc->unk_7080);
     }
     save_screen_alloc_buffers();
     save_screen_build_frame();
@@ -67,12 +63,13 @@ void save_screen_enter(void) {
 }
 /* localdecomp:end func_003B77A0 */
 
-typedef struct { u8 p[0x1C4]; u32 f1C4; } SaveListPad;
-typedef struct { u8 on; u8 pad[7]; } SaveSlotEnabled;
-typedef struct { void (*fn)(); s32 pad; } SaveSlotAction;
-extern SaveListPad *pad_player;
+typedef struct {
+    /* 0x00 */ u8 on;
+    /* 0x01 */ u8 pad[7];
+} SaveSlotEnabled;
+extern struct PadPlayer *pad_player;
 extern SaveSlotEnabled D_001D8A48_003B78D8[1];
-extern SaveSlotAction save_slot_action_handlers[1];
+extern NewGameKeepProgressView save_slot_action_handlers[1];
 extern s32 save_slot_selected;
 extern u8 front_end_active_003B78D8;
 extern u8 D_001D5BDD;
@@ -86,7 +83,7 @@ extern s32 gui_element_set_position_by_id(s32, f32, f32);
 extern void gui_highlight_step_pulse();
 extern void gui_highlight_apply_pulse(s32);
 /* localdecomp:start func_003B78D8 */
-/* from boot_elf's func_003B7C90 (its twin), with the cursor stepped in place */
+/* from boot_elf's `save_screen_handle_input` (its twin), with the cursor stepped in place */
 __asm__(".extern D_001D8AB4, 4");
 __asm__(".extern D_001D8A48_003B78D8, 8");
 __asm__(".extern D_001D5BDC_003B78D8, 1");
@@ -99,7 +96,7 @@ extern s32 level_sound_play(s32, s32, s32);
    its action, Triangle or Start and Select leave the screen. Also moves and pulses the selection
    highlight. */
 void save_screen_handle_input(s32 screen) {
-    u32 pressed = pad_player->f1C4;
+    u32 pressed = pad_player->held;
     s32 tried = 0;
     if (pressed & 0x4000) {
         s32 found = 0;
@@ -124,7 +121,7 @@ void save_screen_handle_input(s32 screen) {
     } else if (pressed & 0x40) {
         SaveSlotEnabled *f = D_001D8A48_003B78D8;
         if (f[save_slot_selected].on) {
-            SaveSlotAction *t = save_slot_action_handlers;
+            NewGameKeepProgressView *t = save_slot_action_handlers;
             if (t[save_slot_selected].fn) {
                 t[save_slot_selected].fn();
                 level_sound_play(4, 0, 0);

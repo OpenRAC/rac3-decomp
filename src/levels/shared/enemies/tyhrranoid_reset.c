@@ -1,23 +1,21 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_enemies.h"
+#include "structs/moby.h"
 
-typedef struct {
-    void (*f0)(void *);
-    void (*f4)(void *);
-} TakeoverClassVtable;
 
 /* localdecomp:start func_L13_003ADA98 */
-extern void tyhrranoid_enter_start_state(u8 *a);
+extern void tyhrranoid_enter_start_state(struct Moby *a);
 
 /* Chooses flying (byte +0x95 = 0, when pvars +0x3AB is set) or on foot (1), clears the
    has-retreated flag at pvars +0x3AF and enters the starting state. */
-void tyhrranoid_reset(u8 *moby, u8 *pvars) {
-    if (pvars[939] != 0) {
-        moby[149] = 0;
+void tyhrranoid_reset(struct Moby *moby, struct TyhrranoidVars *pvars) {
+    if (pvars->unk_3AB != 0) {
+        moby->behavior = 0;
     } else {
-        moby[149] = 1;
+        moby->behavior = 1;
     }
-    pvars[943] = 0;
+    pvars->unk_3AF = 0;
     tyhrranoid_enter_start_state(moby);
 }
 /* localdecomp:end func_L13_003ADA98 */

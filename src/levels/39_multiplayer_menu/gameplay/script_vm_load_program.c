@@ -10,27 +10,31 @@ extern void mp_memset(void *, s32, s32);
 
 typedef struct ScriptVmProgramState {
     /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ s32 f18;
-    /* 0x1C */ long *f1C;
+    /* 0x18 */ s32 counter;
+    /* 0x1C */ long *text;
     /* 0x20 */ s32 pad20;
-    /* 0x24 */ s32 f24;
-    /* 0x28 */ s32 f28;
+    /* 0x24 */ s32 max_val;
+    /* 0x28 */ s32 max_len;
     /* 0x2C */ u8 pad2C[0x10];
-    /* 0x3C */ void *f3C;
-    /* 0x40 */ s32 *f40;
+    /* 0x3C */ void *unk_3C;
+    /* 0x40 */ s32 *unk_40;
     /* 0x44 */ u8 pad44[0x8C];
-    /* 0xD0 */ s32 fD0;
+    /* 0xD0 */ s32 unk_D0;
 } ScriptVmProgramState;
 
-/* script_vm_load_program: Scans a script program (an array of instruction words ending in 0) to build the VM tables: the label table (an instruction 0x20 gives the index of a label and its address) and the number of variables used (instructions 0x10 to 0x13). It resets the VM position and keeps the program pointer.
- * Parameters: arg0 the VM, arg1 the program. Returns 0. */
+/*
+ * Scans a script program (an array of instruction words ending in 0) to build the VM tables: the
+ * label table (an instruction 0x20 gives the index of a label and its address) and the number of
+ * variables used (instructions 0x10 to 0x13). It resets the VM position and keeps the program
+ * pointer. Parameters: arg0 the VM, arg1 the program. Returns 0.
+ */
 s32 script_vm_load_program(void *vm, void *program) {
     ScriptVmProgramState *ctx = vm;
     long *text = program;
     s32 maxLen = 0;
     s32 maxVal = 0;
     s32 i = 0;
-    s32 cap = ctx->f28;
+    s32 cap = ctx->max_len;
     s32 *buf;
     unsigned long ent;
     s32 idx;
@@ -41,15 +45,15 @@ s32 script_vm_load_program(void *vm, void *program) {
         buf = CRYPTO_malloc(0x10);
         cap = 4;
     } else {
-        buf = ctx->f40;
-        ctx->f40 = 0;
+        buf = ctx->unk_40;
+        ctx->unk_40 = 0;
     }
     mp_memset(buf, 0xFF, cap * 4);
-    ctx->fD0 = -1;
-    ctx->f18 = 0;
-    ctx->f1C = text;
+    ctx->unk_D0 = -1;
+    ctx->counter = 0;
+    ctx->text = text;
     ent = text[i++];
-    ctx->f18++;
+    ctx->counter++;
     while (ent != 0) {
         idx = -1;
         val = -1;
@@ -71,7 +75,7 @@ s32 script_vm_load_program(void *vm, void *program) {
             if (cap < idx + 1) {
                 buf = crypto_realloc(buf, (idx + 5) * 4, cap * 4);
                 cap = idx + 4;
-                ctx->f28 = cap;
+                ctx->max_len = cap;
                 for (j = maxLen; j < cap; j++) {
                     buf[j] = 0xFFFF;
                 }
@@ -85,23 +89,23 @@ s32 script_vm_load_program(void *vm, void *program) {
             maxVal = val;
         }
         ent = text[i++];
-        ctx->f18++;
+        ctx->counter++;
     }
-    ctx->f28 = maxLen;
-    if (ctx->f40 != 0) {
-        CRYPTO_free(ctx->f40);
+    ctx->max_len = maxLen;
+    if (ctx->unk_40 != 0) {
+        CRYPTO_free(ctx->unk_40);
     }
-    ctx->f40 = buf;
+    ctx->unk_40 = buf;
     maxVal++;
-    ctx->f24 = maxVal;
+    ctx->max_val = maxVal;
     if (maxVal > 0) {
-        if (ctx->f3C != 0) {
-            CRYPTO_free(ctx->f3C);
+        if (ctx->unk_3C != 0) {
+            CRYPTO_free(ctx->unk_3C);
         }
-        ctx->f3C = CRYPTO_malloc(maxVal * 4);
-        mp_memset(ctx->f3C, 0, maxVal * 4);
+        ctx->unk_3C = CRYPTO_malloc(maxVal * 4);
+        mp_memset(ctx->unk_3C, 0, maxVal * 4);
     } else {
-        ctx->f3C = 0;
+        ctx->unk_3C = 0;
     }
     return 0;
 }

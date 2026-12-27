@@ -1,16 +1,13 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_00694770 */
-/*
- * Handles Left, Right, Up and Down for the CLAN MEMBERS and CLAN STATS screen (screen 6): Left
- * and Right (3, 4) switch the highlight between the member list (widget 1) and the buttons,
- * remembering where it came from (+0x3C8); Down (2) at the list's last row and Up (1) at its
- * first move the highlight out to the neighbouring widget. Returns 1 when used.
- */
 typedef struct MpClanHighlightListVtbl MpClanHighlightListVtbl;
-typedef struct { MpClanHighlightListVtbl *vt; } O_00694770;
+typedef struct {
+    /* 0x00 */ MpClanHighlightListVtbl *vt;
+} O_00694770;
 struct MpClanHighlightListVtbl {
     u8 pad[0x88];
     void (*set)(O_00694770 *, s32);
@@ -22,7 +19,7 @@ typedef struct {
 } MpClanHighlightListWidget;
 typedef struct {
     u8 pad0[0x114];
-    MpClanHighlightListWidget *f114;
+    MpClanHighlightListWidget *unk_114;
     u8 pad1[0x290 - 0x118];
     s32 focus;
     u8 pad2[0x2C4 - 0x294];
@@ -32,6 +29,13 @@ typedef struct {
 } MpClanMoveHighlightScreen;
 s32 mp_menu_select_item(s32, s32, s32);
 
+/*
+ * Moves the highlight between the list and the buttons of the clan screen. Returns 1 if it used
+ * the event. Handles Left, Right, Up and Down for the CLAN MEMBERS and CLAN STATS screen (screen
+ * 6): Left and Right (3, 4) switch the highlight between the member list (widget 1) and the
+ * buttons, remembering where it came from; Down (2) at the list's last row and Up (1) at its first
+ * move the highlight out to the neighbouring widget.
+ */
 s32 mp_clan_screen_move_highlight(MpClanMoveHighlightScreen *menu, s32 event)
 {
     if (event == 3 || event == 4) {
@@ -44,8 +48,8 @@ s32 mp_clan_screen_move_highlight(MpClanMoveHighlightScreen *menu, s32 event)
         return 1;
     }
     if (event == 2) {
-        if (menu->focus == 1 && menu->f114->vt->get((O_00694770 *)menu->f114) == menu->member_count - 1) {
-            menu->f114->vt->set((O_00694770 *)menu->f114, 0);
+        if (menu->focus == 1 && menu->unk_114->vt->get((O_00694770 *)menu->unk_114) == menu->member_count - 1) {
+            menu->unk_114->vt->set((O_00694770 *)menu->unk_114, 0);
             return 1;
         }
         if (menu->focus == 10) {
@@ -53,8 +57,8 @@ s32 mp_clan_screen_move_highlight(MpClanMoveHighlightScreen *menu, s32 event)
             return 1;
         }
     } else if (event == 1) {
-        if (menu->focus == 1 && menu->f114->vt->get((O_00694770 *)menu->f114) == 0) {
-            menu->f114->vt->set((O_00694770 *)menu->f114, menu->member_count - 1);
+        if (menu->focus == 1 && menu->unk_114->vt->get((O_00694770 *)menu->unk_114) == 0) {
+            menu->unk_114->vt->set((O_00694770 *)menu->unk_114, menu->member_count - 1);
             return 1;
         }
         if (menu->focus == 8) {
@@ -67,13 +71,11 @@ s32 mp_clan_screen_move_highlight(MpClanMoveHighlightScreen *menu, s32 event)
 /* localdecomp:end func_L39_00694770 */
 
 /* localdecomp:start func_L39_006948A0 */
-/*
- * Updates the status line of the CLAN MEMBERS and CLAN STATS screen (screen 6): shows the
- * clan's state text for the highlighted entry (clan name, member count and rank) in the widget
- * at +0x13C.
- */
 typedef struct MpClanStatusTextVtbl MpClanStatusTextVtbl;
-typedef struct { u8 pad[0x60]; MpClanStatusTextVtbl *vt; } MpClanStatusTextWidget;
+typedef struct {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ MpClanStatusTextVtbl *vt;
+} MpClanStatusTextWidget;
 struct MpClanStatusTextVtbl {
     u8 pad0[0x1C];
     void (*show)(MpClanStatusTextWidget *, s32, s32);
@@ -87,9 +89,9 @@ typedef struct {
     s32 fd0;
 } MpClanStatusMessage;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    MpClanStatusMessage **f8;
+    s32 unk_00;
+    s32 message_count;
+    MpClanStatusMessage **unk_08;
 } MpClanStatusMessageList;
 typedef struct {
     u8 pad0[0x3EC];
@@ -101,7 +103,6 @@ typedef struct {
     u8 pad2[0x404 - 0x400];
     MpClanStatusMessageList entries[1];
 } MpClanStatusMessageData;
-typedef struct { u8 pad[0x38]; MpClanStatusMessageData *f38; } MpClanStatusLobby;
 typedef struct {
     u8 pad0[0x13C];
     MpClanStatusTextWidget *f13c;
@@ -112,17 +113,18 @@ typedef struct {
     s32 message_id;
     s32 f2b8;
 } MpClanStatusScreen;
-extern MpClanStatusLobby *mp_lobby_context __attribute__((section(".data")));
+extern struct MpLobbyContext *mp_lobby_context __attribute__((section(".data")));
 extern void *text_get(s32);
 extern s32 mp_clan_request_messages(MpClanStatusMessageData *);
 
-/* Updates the clan message shown on the CLAN MEMBERS and CLAN STATS screen (screen 6) in the
-   widget at +0x13C: requests the messages again while the refresh flag (+0x2AC) is set, and when
-   the message list changes shows its first message (keeping its id at +0x2B4), or text 0x101E
-   when there is none. */
+/*
+ * Updates the clan message shown on the CLAN MEMBERS and CLAN STATS screen (screen 6) in the
+ * widget: requests the messages again while the refresh flag is set, and when the message list
+ * changes shows its first message (keeping its id), or text 0x101E when there is none.
+ */
 void mp_clan_screen_update_message(MpClanStatusScreen *menu)
 {
-    MpClanStatusMessageData *clan = mp_lobby_context->f38;
+    MpClanStatusMessageData *clan = (MpClanStatusMessageData *)mp_lobby_context->clan;
     MpClanStatusMessageList *message_list = 0;
     MpClanStatusMessage *message;
     s32 change_count;
@@ -146,13 +148,13 @@ void mp_clan_screen_update_message(MpClanStatusScreen *menu)
         return;
     }
     menu->shown_change_count = change_count;
-    message_count = message_list->f4;
+    message_count = message_list->message_count;
     menu->f2b0 = message_count;
     if (message_count == 0) {
         menu->f13c->vt->setText(menu->f13c, text_get(0x101E));
         menu->f13c->vt->show(menu->f13c, 2, 0);
     } else {
-        message = *message_list->f8;
+        message = *message_list->unk_08;
         if (message->fc8 != 0) {
             menu->message_id = message->fcc;
             menu->f2b8 = message->fd0;

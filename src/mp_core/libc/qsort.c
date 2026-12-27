@@ -6,7 +6,7 @@
 /* localdecomp:start func_0011E788 */
 typedef s32 cmp_t_11E788(const void *, const void *);
 
-/* swapfunc_11E788: Exchange bytes between left and right. Use words when swapMode allows it. */
+/* Exchange bytes between left and right. Use words when swapMode allows it. */
 static __inline__ void swapfunc_11E788(char *left, char *right, s32 bytes, s32 swapMode)
 {
     if (swapMode <= 1) {
@@ -20,8 +20,8 @@ static __inline__ void swapfunc_11E788(char *left, char *right, s32 bytes, s32 s
         } while (--remaining > 0);
     } else {
         long remaining = bytes / sizeof(char);
-        char *first = (char *)left;
-        char *second = (char *)right;
+        char *first = left;
+        char *second = right;
         do {
             char saved = *first;
             *first++ = *second;
@@ -30,7 +30,7 @@ static __inline__ void swapfunc_11E788(char *left, char *right, s32 bytes, s32 s
     }
 }
 
-/* med3_11E788: Return the median of the three element pointers according to compare. */
+/* Return the median of the three element pointers according to compare. */
 static __inline__ char *med3_11E788(char *first, char *middle, char *last, cmp_t_11E788 *compare)
 {
     return compare(first, middle) < 0 ?

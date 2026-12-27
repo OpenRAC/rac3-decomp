@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* declared by functions of L39_004DB038.c, which this file was cut from */
 extern void object_with_state_new(void *);
@@ -9,17 +10,19 @@ extern void object_with_state_new(void *);
 void crypto_method_init(s32, s32, s32, s32, s32);
 s32 crypto_method_agree(s32, s32, s32 *, s32, s32, s32, s32);
 
-/* dh_compute_key: Compute the shared value from peer into out within capacity. Report out_len if
- * supplied and return bytes written or zero on failure. */
-s32 dh_compute_key(s32 out, s32 *out_len, s32 capacity, s32 peer, s32 peer_len, s32 *dh) {
+/*
+ * Compute the shared value from peer into out within capacity. Report out_len if supplied and
+ * return bytes written or zero on failure.
+ */
+s32 dh_compute_key(s32 out, s32 *out_len, s32 capacity, s32 peer, s32 peer_len, struct DhRecord *dh) {
     s32 written;
     s32 status;
 
-    if (!(dh[5] & 0x100)) {
-        dh[5] |= 0x100;
-        crypto_method_init(dh[3], dh[2], dh[1], 0, 0);
+    if (!(dh->unk_14 & 0x100)) {
+        dh->unk_14 |= 0x100;
+        crypto_method_init(dh->ctx, dh->method, dh->params, 0, 0);
     }
-    status = crypto_method_agree(dh[3], out, &written, capacity, peer, peer_len, 0);
+    status = crypto_method_agree(dh->ctx, out, &written, capacity, peer, peer_len, 0);
     if (out_len != 0) {
         *out_len = written;
     }
@@ -32,13 +35,12 @@ s32 crypto_attrs_copy(s32, s32, s32);
 void crypto_attrs_remove(s32, s32, s32, s32);
 void dh_free(void *);
 
-/* dhparams_dup: Return a copy of the DH parameters without key entries 3 and 4, or null on
- * failure. */
-void *dhparams_dup(s32 *dh) {
-    s32 *copy = ((s32 *(*)(s32))object_with_state_new)(dh[2]);
+/* Return a copy of the DH parameters without key entries 3 and 4, or null on failure. */
+void *dhparams_dup(struct DhRecord *dh) {
+    s32 *copy = ((s32 *(*)(s32))object_with_state_new)(dh->method);
 
     if (copy != 0) {
-        if (crypto_attrs_copy(copy[1], dh[1], 0x12) != 0) {
+        if (crypto_attrs_copy(copy[1], dh->params, 0x12) != 0) {
             crypto_attrs_remove(copy[1], 0x12, 3, 0);
             crypto_attrs_remove(copy[1], 0x12, 4, 0);
             return copy;
@@ -50,11 +52,11 @@ void *dhparams_dup(s32 *dh) {
 /* localdecomp:end func_L39_004DD5E0 */
 
 /* localdecomp:start func_L39_004DD668 */
-/* from rac4-decomp's func_L00_00519468 (via nonmatching/levels/`dh_register_default_method`.c) */
+/* from rac4-decomp's func_L00_00519468 */
 extern void dh_builtin_method(void);
 extern void dh_set_method_factory(void *);
 
-/* dh_register_default_method: Install the built-in DH method factory and return 1. */
+/* Install the built-in DH method factory and return 1. */
 s32 dh_register_default_method(void) {
     dh_set_method_factory(dh_builtin_method);
     return 1;
@@ -82,8 +84,10 @@ typedef struct {
     void *state;
 } EvpMdCtx;
 
-/* evp_digest_init: Select method or reuse the current one in ctx. Allocate state as needed and
- * return 1 after initialization or zero on failure. */
+/*
+ * Select method or reuse the current one in ctx. Allocate state as needed and return 1 after
+ * initialization or zero on failure.
+ */
 s32 evp_digest_init(EvpMdCtx *ctx, EvpMd *method) {
     if (method == 0) {
         method = ctx->method;

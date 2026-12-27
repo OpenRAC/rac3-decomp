@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, L_moddi3 module (__moddi3). From GCC 2.95.2's
    gcc/libgcc2.c, built the way Sony's prebuilt libgcc.a was: with Sony's ee-
    gcc 2.9-ee-991111 (@ee29 in targets/boot_elf/text_parts.txt). Changes from
@@ -46,7 +47,7 @@ Boston, MA 02111-1307, USA.  */
 /* localdecomp:start func_001278E0 */
 UDItype __udivmoddi4 ();
 /* __moddi3 */
-DItype func_001278E0 (DItype u, DItype v)
+DItype moddi3 (DItype u, DItype v)
 {
   word_type c = 0;
   DIunion uu, vv;

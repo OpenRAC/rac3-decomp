@@ -1,21 +1,33 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/moby.h"
+#include "structs/moby_types.h"
 
-/* NTSC-U counterpart of func_003C2990 (src/boot_elf/text/3C2990.c): no 50 Hz f48 = 0.8333333f case */
+/* NTSC-U version of `moby_init`: no 50 Hz f48 = 0.8333333f case. */
 /* localdecomp:start func_U_003C2898 */
-typedef struct { u8 pad[6]; u8 f6; u8 pad7[5]; u8 fC; u8 padD[0x48 - 0xD]; void *f48[1]; } CutsceneActorClass;
-typedef struct {
-    u8 pad[0x24]; CutsceneActorClass *f24; u8 pad28[0x32 - 0x28]; s16 f32; u16 f34; u8 pad36[2];
-    long f38; u8 pad40[2]; u8 f42; u8 f43; u8 pad44[0x62 - 0x44]; u8 f62; u8 f63; u8 pad64[4];
-    u8 *f68; u8 pad6C[0x98 - 0x6C]; s32 f98; u8 pad9C[0xAA - 0x9C]; s16 fAA;
-} CutsceneSpawnMoby;
 extern void moby_anim_keys();
 extern u32 D_U_001DA51C;
 extern void fill_words();
-typedef struct { u8 p[0x10]; u8 b10; s8 b11; } MobyAnimSeqHead;
-typedef struct { u8 p0[0x6]; u8 b6; u8 p7[5]; u8 bC; u8 pD; u8 bE; u8 bF; s32 w10; u8 p14[0x10]; f32 f24; u8 p28[0x18]; s32 w40; u16 h44; u8 p46; u8 b47; MobyAnimSeqHead *w48; } MobyClassDef;
 typedef struct {
-    u8 p0[0x21]; u8 b21; u8 b22; u8 b23; MobyClassDef *w24; u8 p28[4]; f32 f2C; u8 p30[4]; u16 h34; s16 h36; long d38; u8 p40[8]; f32 f48; f32 f4C; u8 p50[0x11]; u8 b61; u8 b62; u8 b63; s32 w64; u8 p68[4]; u8 b6C; u8 b6D; u8 b6E; u8 b6F; s32 w70; s32 w74; s32 w78; u8 p7C[2]; u8 b7E; u8 p7F[0x19]; s32 w98; u8 p9C[8]; u8 bA4; u8 bA5; u8 bA6; u8 bA7; u8 bA8; u8 pA9; s16 hAA; s32 wAC; u8 pB0[0xD]; u8 bBD;
+    /* 0x00 */ u8 unk_00[0x6];
+    /* 0x06 */ u8 unk_06;
+    /* 0x07 */ u8 unk_07[5];
+    /* 0x0C */ u8 unk_0C;
+    /* 0x0D */ u8 unk_0D;
+    /* 0x0E */ u8 unk_0E;
+    /* 0x0F */ u8 unk_0F;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14[0x10];
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ u8 unk_28[0x18];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ u16 unk_44;
+    /* 0x46 */ u8 unk_46;
+    /* 0x47 */ u8 unk_47;
+    /* 0x48 */ MobyAnimSeqHead *unk_48;
+} MobyClassDef;
+typedef struct {
+    u8 unk_00[0x21]; u8 unk_21; u8 unk_22; u8 unk_23; MobyClassDef *unk_24; u8 unk_28[4]; f32 unk_2C; u8 unk_30[4]; u16 unk_34; s16 unk_36; long unk_38; u8 unk_40[8]; f32 unk_48; f32 unk_4C; u8 unk_50[0x11]; u8 unk_61; u8 unk_62; u8 unk_63; s32 unk_64; u8 unk_68[4]; u8 unk_6C; u8 unk_6D; u8 unk_6E; u8 unk_6F; s32 unk_70; s32 unk_74; s32 unk_78; u8 unk_7C[2]; u8 unk_7E; u8 unk_7F[0x19]; s32 unk_98; u8 unk_9C[8]; u8 unk_A4; u8 unk_A5; u8 unk_A6; u8 unk_A7; u8 unk_A8; u8 unk_A9; s16 unk_AA; s32 unk_AC; u8 unk_B0[0xD]; u8 unk_BD;
 } MobyInstance;
 extern u8 moby_class_slots_us[];
 extern s16 moby_class_ids_us[];
@@ -23,70 +35,73 @@ extern s32 moby_unloaded_class_update_funcs_us[];
 extern s32 moby_class_update_funcs_us[];
 extern MobyClassDef *D_U_002DA7C0[];
 
-void moby_init_boot_us(CutsceneSpawnMoby *obj, s32 id)
+/* Clears a moby and initializes it as class oclass: default opacity, tint, scale and light
+   values, plus the class's update function, model data, animation and collision. A class that is
+   not loaded gets only its update function and is flagged as such. */
+void moby_init_boot_us(struct Moby *obj, s32 id)
 {
     MobyInstance *p = (MobyInstance *)obj;
     u8 slot;
     s32 w;
     fill_words(p, 0, 0x100);
     slot = moby_class_slots_us[id];
-    p->b23 = 128;
-    p->b22 = slot;
-    p->bA8 = 255;
-    p->b21 = 255;
-    p->b61 = 255;
-    p->b62 = 255;
+    p->unk_23 = 128;
+    p->unk_22 = slot;
+    p->unk_A8 = 255;
+    p->unk_21 = 255;
+    p->unk_61 = 255;
+    p->unk_62 = 255;
     w = (((s32)p - (s32)D_U_001DA51C) >> 8) << 16;
-    p->d38 = 0x0040404000000000L;
-    p->h36 = 0x7F80;
-    p->hAA = id;
-    p->b6E = 0;
-    p->b6C = 255;
-    p->bA4 = 127;
-    p->bA6 = 128;
-    p->b6D = 255;
-    p->bA5 = 127;
-    p->wAC = w;
-    p->bA7 = 128;
-    if (moby_class_ids_us[p->b22] != id) {
-        p->h34 |= 5;
-        p->w24 = 0;
-        p->w98 = 0;
-        p->w64 = moby_unloaded_class_update_funcs_us[p->b22];
-        if (!p->w64) p->h34 |= 2;
+    p->unk_38 = 0x0040404000000000L;
+    p->unk_36 = 0x7F80;
+    p->unk_AA = id;
+    p->unk_6E = 0;
+    p->unk_6C = 255;
+    p->unk_A4 = 127;
+    p->unk_A6 = 128;
+    p->unk_6D = 255;
+    p->unk_A5 = 127;
+    p->unk_AC = w;
+    p->unk_A7 = 128;
+    if (moby_class_ids_us[p->unk_22] != id) {
+        p->unk_34 |= 5;
+        p->unk_24 = 0;
+        p->unk_98 = 0;
+        p->unk_64 = moby_unloaded_class_update_funcs_us[p->unk_22];
+        if (!p->unk_64) p->unk_34 |= 2;
     } else {
-        p->w64 = moby_class_update_funcs_us[p->b22];
-        if (!p->w64) p->h34 |= 2;
-        p->w24 = D_U_002DA7C0[p->b22];
-        p->b62 = p->w24->bE;
-        p->h34 |= p->w24->h44;
-        p->w98 = p->w24->w10;
-        p->f2C = p->w24->f24;
-        p->f48 = 1.0f;
-        p->f4C = 1.0f;
-        if (p->w24->w40) {
-            p->h34 |= 0x10;
-            p->w78 = p->w24->w40;
+        p->unk_64 = moby_class_update_funcs_us[p->unk_22];
+        if (!p->unk_64) p->unk_34 |= 2;
+        p->unk_24 = D_U_002DA7C0[p->unk_22];
+        p->unk_62 = p->unk_24->unk_0E;
+        p->unk_34 |= p->unk_24->unk_44;
+        p->unk_98 = p->unk_24->unk_10;
+        p->unk_2C = p->unk_24->unk_24;
+        p->unk_48 = 1.0f;
+        p->unk_4C = 1.0f;
+        if (p->unk_24->unk_40) {
+            p->unk_34 |= 0x10;
+            p->unk_78 = p->unk_24->unk_40;
         }
-        if (p->w24->bF) {
-            p->b6F = 24;
-            p->h34 |= 0x400;
-            p->w70 = 0;
-            p->w74 = 0;
-            p->bBD = 0;
+        if (p->unk_24->unk_0F) {
+            p->unk_6F = 24;
+            p->unk_34 |= 0x400;
+            p->unk_70 = 0;
+            p->unk_74 = 0;
+            p->unk_BD = 0;
         }
-        if (p->w24->b6) p->b63 = 24;
-        if (p->w24->w48) {
+        if (p->unk_24->unk_06) p->unk_63 = 24;
+        if (p->unk_24->unk_48) {
             moby_anim_keys(p);
-            if (p->w24->w48->b10 >= 2) p->h34 &= ~2;
-            if (p->w24->bC == 1) {
-                if (p->w24->w48->b10 < 2) {
-                    p->f48 = 0.0f;
-                    if (p->w24->w48->b11 < 0) p->h34 |= 0x40;
+            if (p->unk_24->unk_48->unk_10 >= 2) p->unk_34 &= ~2;
+            if (p->unk_24->unk_0C == 1) {
+                if (p->unk_24->unk_48->unk_10 < 2) {
+                    p->unk_48 = 0.0f;
+                    if (p->unk_24->unk_48->unk_11 < 0) p->unk_34 |= 0x40;
                 }
             }
         }
-        p->b7E |= p->w24->b47;
+        p->unk_7E |= p->unk_24->unk_47;
     }
 }
 /* localdecomp:end func_U_003C2898 */

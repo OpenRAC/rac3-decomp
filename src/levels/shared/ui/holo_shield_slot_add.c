@@ -1,5 +1,4 @@
 #include "common.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e10d0.h"
 
@@ -21,7 +20,6 @@ void holo_shield_slot_add(s32 shield) {
 /* localdecomp:end func_L01_0037C6E8 */
 
 /* localdecomp:start func_L01_0037C720 */
-extern s32 holo_shield_slots[];
 /* Returns 1 when all four Holo Shield slots are in use, else 0. */
 s32 holo_shield_slots_full(void) {
     s32 i;

@@ -3,17 +3,12 @@
 #include "names/levels/level_03.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L07_003D7AD0 */
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_003A1EB0;
 
-typedef struct {
-    u8 pad0[0x164];
-    u8 *sounds;
-} ParticleTextureTable;
-extern ParticleTextureTable phoenix_particle_textures;
+extern struct PhoenixParticleTextures phoenix_particle_textures;
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -25,9 +20,9 @@ extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f3
 /* Throws one or two short-lived spark particles from a point in random upward directions, each
    drawn as a colored particle with a smaller white one over it. */
 void shock_trap_sparks_spawn(void *point) {
-    V4_003A1EB0 *origin = point;
-    V4_003A1EB0 pos;
-    V4_003A1EB0 velocity;
+    vu0_v4 *origin = point;
+    vu0_v4 pos;
+    vu0_v4 velocity;
     s32 count;
     s32 i;
     s32 spin;

@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, L_floatdidf module (__floatdidf). From GCC 2.95.2's
    gcc/libgcc2.c, built the way Sony's prebuilt libgcc.a was: with Sony's ee-
    gcc 2.9-ee-991111 (@ee29 in targets/boot_elf/text_parts.txt). Changes from
@@ -45,7 +46,7 @@ Boston, MA 02111-1307, USA.  */
 #define HIGH_WORD_COEFF (((UDItype) 1) << WORD_SIZE)
 
 /* __floatdidf */
-DFtype func_00127848 (DItype u)
+DFtype floatdidf (DItype u)
 {
   DFtype d;
 

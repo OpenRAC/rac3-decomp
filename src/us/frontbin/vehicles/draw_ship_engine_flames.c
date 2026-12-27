@@ -1,10 +1,8 @@
 #include "common.h"
 #include "names/us/frontbin.h"
 
-/* NTSC-U version of func_003C03A8 (frontbin): 0.02 -> 0.0166667 */
+/* NTSC-U version of `draw_ship_engine_flames`: (frontbin): 0.02 -> 0.0166667. */
 
-typedef int Q_3BAE98 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BAE98;
 extern f32 ship_flame_full_strength_us;
 extern f32 ship_flame_min_strength_us;
 extern s32 ship_flame_scroll_period_us;
@@ -53,12 +51,15 @@ __asm__(".extern D_U_001D8FE4, 4");
 __asm__(".extern D_U_001D8FC0, 4");
 extern s32 ship_screen_frame_count_us;
 extern void moby_joint_matrix();
+/* When the flame strength is above a threshold, draws the animated flames at four points of a
+   moby: layered textured shapes whose length, width, color and alpha change as they travel. The
+   two points with odd index run half a cycle out of step. */
 void draw_ship_engine_flames_us(void *p) {
-    V4_3BAE98 m0[3];
-    V4_3BAE98 m30;
-    V4_3BAE98 m40[3];
-    V4_3BAE98 m70;
-    V4_3BAE98 m80[4];
+    vu0_v4 m0[3];
+    vu0_v4 m30;
+    vu0_v4 m40[3];
+    vu0_v4 m70;
+    vu0_v4 m80[4];
     f32 k, ph, t, s, w;
     s32 i, j, n, col, al, lo;
     u8 ob;
@@ -75,7 +76,7 @@ void draw_ship_engine_flames_us(void *p) {
             m0[0] = m80[1];
             m0[1] = m80[2];
             m0[2] = m80[0];
-            vec4_transform(&m30, (V4_3BAE98 *)&ship_flame_offsets_us + i, m80);
+            vec4_transform(&m30, (vu0_v4 *)&ship_flame_offsets_us + i, m80);
             for (j = 0; j < ship_flame_layer_count_us; j++) {
                 n = ship_flame_cycle_frames_us;
                 t = (f32)((ship_screen_frame_count_us + n / ship_flame_layer_count_us * j) % n) / (f32)n;

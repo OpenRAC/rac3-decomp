@@ -12,8 +12,10 @@ typedef struct CallocHeapChunk {
     struct CallocHeapChunk *previousFree;
 } CallocHeapChunk;
 
-/* calloc_r: Use context to allocate count elements of elementSize bytes. Return null on
- * failure. Clear the whole usable area before returning it. */
+/*
+ * Use context to allocate count elements of elementSize bytes. Return null on failure. Clear the
+ * whole usable area before returning it.
+ */
 void *calloc_r(void *context, u32 count, u32 elementSize)
 {
     extern void *malloc_r();
@@ -35,7 +37,7 @@ void *calloc_r(void *context, u32 count, u32 elementSize)
             /* Small chunks have an odd number of usable words. Clear the final three in every
              * case. */
             if (clearBytes <= 9 * sizeof(clearBytes)) {
-                u32 *cursor = (u32 *)memory;
+                u32 *cursor = memory;
                 if (clearBytes >= 5 * sizeof(clearBytes)) {
                     *cursor++ = 0;
                     *cursor++ = 0;

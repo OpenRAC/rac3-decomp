@@ -11,8 +11,7 @@ ASM_FUNC("asm/mp_core/handwritten", func_0012D028);
 ASM_FUNC("asm/mp_core/handwritten", func_0012D038);
 
 /* localdecomp:start osd_copy_words */
-/* osd_copy_words: Copy the whole words of the console settings block from source to
- * destination. Return zero. */
+/* Copy the whole words of the console settings block from source to destination. Return zero. */
 s32 osd_copy_words(s32 *destination, s32 *source, u32 bytes) {
     u32 index = 0;
     bytes >>= 2;
@@ -35,8 +34,10 @@ ASM_FUNC("asm/mp_core/handwritten", func_0012D080);
 /* localdecomp:start osd_needs_compatibility */
 extern void func_00126310(s32 *);
 extern void func_00126300(s32 *);
-/* osd_needs_compatibility: Temporarily set bit 13 in the console settings and restore the
- * original word. Return one if the three bit field reads back as zero. */
+/*
+ * Temporarily set bit 13 in the console settings and restore the original word. Return one if the
+ * three bit field reads back as zero.
+ */
 s32 osd_needs_compatibility(void) {
     s32 original;
     u32 probe;
@@ -50,15 +51,20 @@ s32 osd_needs_compatibility(void) {
 /* localdecomp:end osd_needs_compatibility */
 
 /* localdecomp:start osd_init_compatibility */
-typedef struct { u32 number; u32 handler; } OsdSupportEntry;
+typedef struct {
+    /* 0x00 */ u32 number;
+    /* 0x04 */ u32 handler;
+} OsdSupportEntry;
 extern OsdSupportEntry mp_osd_entries[3];
 extern u8 mp_osd_support_block[];
 extern void func_0012D028(u32, u32);
 extern void func_0012D038(u32, void *, s32);
 extern u32 func_0012D080(u32);
 extern void func_001264E0(s32);
-/* osd_init_compatibility: Install the console settings support block only when the field
- * probe fails to stick. Flush the caches before registering its handlers. */
+/*
+ * Install the console settings support block only when the field probe fails to stick. Flush the
+ * caches before registering its handlers.
+ */
 void osd_init_compatibility(void) {
     u32 index;
     OsdSupportEntry *entry;

@@ -4,17 +4,22 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_006AFF48 */
 extern u8 mp_split_setup_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* mp_split_setup_destroy: (screen, flags) Restore the split screen staging method table and
- * call the base destructor with the supplied flags. */
-void mp_split_setup_destroy(void *screen, s32 flags)
+/*
+ * Restore the split screen staging method table and call the base destructor with the supplied
+ * flags.
+ */
+void mp_split_setup_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = mp_split_setup_methods;
+    screen->unk_60 = mp_split_setup_methods;
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006AFF48 */
@@ -84,8 +89,10 @@ typedef struct SplitSetupHeadingData {
     SplitSetupWidget *items[12];
 } SplitSetupHeadingData;
 
-/* mp_split_setup_open: (screen) Screen 22 (split screen staging). Lay out the local player
- * columns and activate the selectors for the current party size. */
+/*
+ * Screen 22 (split screen staging). Lay out the local player columns and activate the selectors
+ * for the current party size.
+ */
 void mp_split_setup_open(SplitSetupHeadingData *screen) {
     u8 caption[0x20];
     s32 playerCount;
@@ -141,7 +148,7 @@ extern void mp_menu_close(void *);
 extern void mp_split_setup_close(void *);
 
 extern void mp_menu_slot_pop();
-/* mp_split_setup_close: (screen) Pop the GUI slot and close the split screen staging widgets. */
+/* Pop the GUI slot and close the split screen staging widgets. */
 void mp_split_setup_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);
@@ -160,41 +167,9 @@ extern f32 D_001DD614_sda;
 extern f32 D_001DD618_sda;
 extern f32 D_001DD61C_sda;
 extern f32 D_001DD620_sda;
-extern f32 D_001DD62C_sda;
-extern f32 D_001DD630_sda;
-extern f32 D_001DD634_sda;
-extern f32 D_001DD638_sda;
-extern f32 D_001DD63C_sda;
-extern f32 D_001DD640_sda;
-extern f32 D_001DD644_sda;
-extern f32 D_001DD648_sda;
-extern f32 D_001DD64C_sda;
-extern f32 D_001DD650_sda;
-extern f32 D_001DD654_sda;
-extern f32 D_001DD658_sda;
-extern f32 D_001DD65C_sda;
-extern f32 D_001DD660_sda;
-extern f32 D_001DD664_sda;
-extern f32 D_001DD668_sda;
-extern f32 D_001DD66C_sda;
-extern f32 D_001DD670_sda;
-extern f32 D_001DD674_sda;
-extern f32 D_001DD678_sda;
-extern f32 D_001DD67C_sda;
-extern f32 D_001DD680_sda;
-extern f32 D_001DD684_sda;
-extern f32 D_001DD688_sda;
-extern f32 D_001DD68C_sda;
-extern f32 D_001DD690_sda;
-extern f32 D_001DD694_sda;
-extern f32 D_001DD698_sda;
-extern f32 D_001DD69C_sda;
-extern f32 D_001DD6A0_sda;
-extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
-extern u8 *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
-extern void mp_menu_overlay_arrow_set(s32, s32, f32, f32, f32, f32, f32);
 extern void mp_menu_row_text_set(void *, s32, s32, f32, f32, f32, f32);
 extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, u32);
 extern void mp_menu_elements_free(void);
@@ -204,49 +179,28 @@ extern void level_request_mp(s32, s32);
 extern s32 mp_menu_input(void *, s32);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-typedef struct SplitSetupLevelData {
-    u8 pad0[0x14];
-    s32 level;
-    u8 pad18[0x12C - 0x18];
-    s32 ready;
-    u8 pad130[0x148 - 0x130];
-    s32 state;
-    u8 pad14C[0x170 - 0x14C];
-    s32 offline;
-    s32 gameType;
-    u8 pad178[0x6AD - 0x178];
-    u8 flag;
-} SplitSetupLevelData;
-extern SplitSetupLevelData mp_network_state;
+extern struct MpNetworkState mp_network_state;
 
-typedef struct SplitSetupWidget5 {
-    u8 pad[0x60];
-    void **methods;
-} SplitSetupWidget5;
-
-typedef struct SplitSetupSkinsData {
-    u8 pad[0xC0];
-    s16 skins[8];
-    s16 teams[8];
-} SplitSetupSkinsData;
 
 typedef struct SplitSetupTeamItemsData {
     u8 pad[0x11C];
-    SplitSetupWidget5 *teamItems[4];
-    SplitSetupWidget5 *skinItems[4];
+    SplitSetupWidget *teamItems[4];
+    SplitSetupWidget *skinItems[4];
 } SplitSetupTeamItemsData;
 
 typedef struct SplitSetupScreen {
     u8 pad[0x110];
-    SplitSetupWidget5 *items[(0x290 - 0x110) / 4];
+    SplitSetupWidget *items[(0x290 - 0x110) / 4];
     s32 focus;
 } SplitSetupScreen;
 
-/* mp_split_setup_input: (screen, event) Copy the team and skin selections to the match slots on
- * Start and launch the local map. Return 1 for a handled event, 0 otherwise. */
-s32 mp_split_setup_input(u8 *screen, s32 event) {
+/*
+ * Copy the team and skin selections to the match slots on Start and launch the local map. Return 1
+ * for a handled event, 0 otherwise.
+ */
+s32 mp_split_setup_input(SplitSetupScreen *screen, s32 event) {
     f32 position[2];
-    SplitSetupWidget5 *widget;
+    SplitSetupWidget *widget;
     s32 i;
     SplitSetupTeamItemsData *setup = (SplitSetupTeamItemsData *)screen;
 
@@ -261,22 +215,22 @@ s32 mp_split_setup_input(u8 *screen, s32 event) {
     }
     mp_menu_row_text_set(screen, 2, 0x331465B7, D_001DD5B0_sda, D_001DD5B4_sda, D_001DD5B8_sda, D_001DD5BC_sda);
     mp_menu_row_bars_set(screen, 0, 1, D_001DD5B0_sda, D_001DD5C0_sda, 0.0f, D_001DD5BC_sda, 0x332299DE);
-    if (event == 7 && ((SplitSetupScreen *)screen)->focus == 2) {
-        widget = (SplitSetupWidget5 *)screen;
+    if (event == 7 && screen->focus == 2) {
+        widget = (SplitSetupWidget *)screen;
         ((void (*)(void *))widget->methods[0xF0 / 4])(screen);
         mp_menu_elements_free();
         mp_network_state.offline = 1;
-        mp_network_state.gameType = 1;
-        mp_network_state.state = 0;
-        mp_network_state.flag = 0;
-        mp_network_state.ready = 1;
+        mp_network_state.game_type = 1;
+        mp_network_state.clients[0] = 0;
+        mp_network_state.slot_by_client[0] = 0;
+        mp_network_state.client_count = 1;
         net_connect_target(0);
         net_join_session();
         for (i = 0; i < *mp_local_player_count; i++) {
             widget = setup->skinItems[i];
-            ((SplitSetupSkinsData *)mp_match_settings_ptr)->skins[i] = ((s32 (*)(void *))widget->methods[0x8C / 4])(widget);
+            mp_match_settings_ptr->skins[i] = ((s32 (*)(void *))widget->methods[0x8C / 4])(widget);
             widget = setup->teamItems[i];
-            ((SplitSetupSkinsData *)mp_match_settings_ptr)->teams[i] = ((s32 (*)(void *))widget->methods[0x8C / 4])(widget);
+            mp_match_settings_ptr->teams[i] = ((s32 (*)(void *))widget->methods[0x8C / 4])(widget);
         }
         event = mp_network_state.level;
         if (*mp_local_player_count >= 2 && event <= 0x2D) {
@@ -288,7 +242,7 @@ s32 mp_split_setup_input(u8 *screen, s32 event) {
     if (mp_menu_input(screen, event) == 1) {
         return 1;
     }
-    widget = ((SplitSetupScreen *)screen)->items[((SplitSetupScreen *)screen)->focus];
+    widget = screen->items[screen->focus];
     ((void (*)(void *, f32 *, f32 *))widget->methods[0x30 / 4])(widget, &position[0], &position[1]);
     mp_menu_highlight_set(screen, 0, 3, 3, D_001DD60C_sda + position[0], D_001DD610_sda + position[1], D_001DD614_sda, D_001DD618_sda, D_001DD61C_sda, D_001DD620_sda);
     return 0;

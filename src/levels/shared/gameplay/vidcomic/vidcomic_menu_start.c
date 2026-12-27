@@ -4,6 +4,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_menu_start.h"
+#include "structs/globals_save.h"
 
 /* localdecomp:start func_L01_00495088 */
 extern u8 D_L01_001D90D4;
@@ -107,8 +108,7 @@ __asm__(".extern D_001D5552, 16");
 extern u8 vidcomic_issue_5_available;
 __asm__(".extern D_001D5553, 16");
 extern u8 story_flags[];
-typedef struct { u8 pad0[0x4954]; s32 x4954; u8 pad4958[0x73A8 - 0x4958]; u8 x73A8[4]; } VidcomicMenuDiscToc;
-extern VidcomicMenuDiscToc disc_toc;
+extern struct DiscToc disc_toc;
 extern char vidcomic_menu_footer_text[];
 extern char vidcomic_menu_footer_format[];
 
@@ -128,13 +128,13 @@ void vidcomic_menu_start(void) {
     extern void gui_sprite_set_image_loader_by_id(s32, void *);
     extern s32 gui_element_set_font(s32, s32);
     extern s32 gui_element_set_flags(s32, s32, s32);
-    extern void func_L01_00516B90(s32, s32, s32);
+    extern void gui_element_set_flags_level(s32, s32, s32);
     extern void gui_sprite_set_image_and_param(s32, s32, s32);
     extern void gui_element_set_sprite(s32, s32);
     extern s32 buffer_pool_take(s32);
     extern void image_loader_configure(void *, s32, s32, s32, void *);
     extern void libc_sprintf(char *, char *, s32, s32);
-    extern s32 func_0011A264(void *, s32, s32);
+    extern s32 mem_set(void *, s32, s32);
     s32 (**methods)(s32);
     s32 i;
     s32 picture_id;
@@ -219,49 +219,49 @@ void vidcomic_menu_start(void) {
     gui_text_create(0x110024, text, 0x8066CCFF, D_L01_001D9068, D_L01_001D9070, D_L01_001D9074,
                   D_L01_001D9078);
     gui_container_add(0x11001C, 0x110024);
-    func_L01_00516B90(0x110024, 1, 3);
+    gui_element_set_flags_level(0x110024, 1, 3);
     text = text_get(0x14EF);
     gui_text_create(0x110025, text, 0x8066CCFF, D_L01_001D906C, D_L01_001D9070, D_L01_001D9074,
                   D_L01_001D9078);
     gui_container_add(0x11001C, 0x110025);
-    func_L01_00516B90(0x110025, 2, 3);
+    gui_element_set_flags_level(0x110025, 2, 3);
     text = text_get(0x14ED);
     gui_text_create(0x110026, text, 0x8066CCFF, D_L01_001D907C, D_L01_001D9084, D_L01_001D9088,
                   D_L01_001D908C);
     gui_container_add(0x11001C, 0x110026);
-    func_L01_00516B90(0x110026, 1, 3);
+    gui_element_set_flags_level(0x110026, 1, 3);
     text = text_get(0x14ED);
     gui_text_create(0x110027, text, 0x8066CCFF, D_L01_001D9080, D_L01_001D9084, D_L01_001D9088,
                   D_L01_001D908C);
     gui_container_add(0x11001C, 0x110027);
-    func_L01_00516B90(0x110027, 2, 3);
+    gui_element_set_flags_level(0x110027, 2, 3);
     text = text_get(0x14EE);
     gui_text_create(0x110028, text, 0x8066CCFF, D_L01_001D9090, D_L01_001D9098, D_L01_001D909C,
                   D_L01_001D90A0);
     gui_container_add(0x11001C, 0x110028);
-    func_L01_00516B90(0x110028, 1, 3);
+    gui_element_set_flags_level(0x110028, 1, 3);
     text = text_get(0x14F0);
     gui_text_create(0x110029, text, 0x8066CCFF, D_L01_001D9094, D_L01_001D9098, D_L01_001D909C,
                   D_L01_001D90A0);
     gui_container_add(0x11001C, 0x110029);
-    func_L01_00516B90(0x110029, 2, 3);
+    gui_element_set_flags_level(0x110029, 2, 3);
     text = text_get(0x186A);
     gui_text_create(0x11002A, text, 0x8066CCFF, D_L01_001D90A4, D_L01_001D90AC, D_L01_001D90B0,
                   D_L01_001D90B4);
     gui_container_add(0x11001C, 0x11002A);
-    func_L01_00516B90(0x11002A, 1, 3);
+    gui_element_set_flags_level(0x11002A, 1, 3);
     text = text_get(0x14F0);
     gui_text_create(0x11002B, text, 0x8066CCFF, D_L01_001D90A8, D_L01_001D90AC, D_L01_001D90B0,
                   D_L01_001D90B4);
     gui_container_add(0x11001C, 0x11002B);
-    func_L01_00516B90(0x11002B, 2, 3);
+    gui_element_set_flags_level(0x11002B, 2, 3);
     text = text_get(0xE73);
     libc_sprintf(footer_text, footer_format, 0x13, text);
     gui_text_create(0x11002D, (s32)footer_text, 0x8066CCFF, 0.5f, 0.93f, 1.0f, 1.0f);
-    func_L01_00516B90(0x11002D, 3, 3);
+    gui_element_set_flags_level(0x11002D, 3, 3);
     gui_container_add(0x11001C, 0x11002D);
-    func_0011A264(available_ptr, 0, 6);
-    func_0011A264(visited_ptr, 0, 6);
+    mem_set(available_ptr, 0, 6);
+    mem_set(visited_ptr, 0, 6);
     visited_bits = story_flags[0x54];
     available[0] = vidcomic_issue_0_available;
     available[1] = vidcomic_issue_1_available;
@@ -283,7 +283,7 @@ void vidcomic_menu_start(void) {
     else if (available[5] && !visited[5]) vidcomic_menu_selection = 4;
     else vidcomic_menu_selection = 0;
     buffer = (vidcomic_menu_image_buffer + 0xF) & 0xFFFFFFF0;
-    image_loader_configure(image_loader_get(0), buffer, 0, disc_toc.x4954, disc_toc.x73A8);
+    image_loader_configure(image_loader_get(0), buffer, 0, disc_toc.base_sector, disc_toc.unk_73A8);
     gui_sprite_set_image_loader_by_id(0x110022, image_loader_get(0));
     gui_element_set_sprite(0x110022, vidcomic_menu_selection + 1);
 }

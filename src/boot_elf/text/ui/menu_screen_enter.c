@@ -1,18 +1,13 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/menu_screen_enter.h"
+#include "structs/pad.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 
-typedef struct { s32 element_id; s32 text_id; s32 x8; s32 xC; } MenuScreenItemIds;
 extern f32 D_001D894C;
 extern f32 menu_item_spacing;
 extern f32 menu_item_first_y;
@@ -20,7 +15,7 @@ extern f32 menu_left_sprite_x;
 extern f32 menu_left_sprite_y;
 extern f32 menu_right_sprite_x;
 extern f32 menu_right_sprite_y;
-extern MenuScreenItemIds menu_screen_entries_003B4C30[];
+extern struct MenuScreenEntries menu_screen_entries_003B4C30[];
 extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_container_add_five(s32, s32, s32, s32, s32, s32);
@@ -36,7 +31,13 @@ extern s32 gui_slot_assign(s32, s32);
 extern s32 gui_element_set_position_by_id(s32, f32, f32);
 extern s32 text_get();
 
-typedef struct { s32 x0; s32 x4; u8 b8; u8 p9[3]; void (*fnC)(void); } MenuScreenEntry;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09[3];
+    /* 0x0C */ void (*fnC)(void);
+} MenuScreenEntry;
 extern f32 menu_bar_y[2];
 extern f32 menu_bar_width;
 extern s32 menu_selected_item;
@@ -44,15 +45,12 @@ extern s32 menu_item_first_y_static_ready;
 extern s32 menu_item_spacing_static_ready;
 extern f32 menu_item_first_y_static;
 extern f32 menu_item_spacing_static;
-extern f32 menu_item_first_y;
-extern f32 menu_item_spacing;
 extern f32 menu_highlight_width;
 extern f32 menu_highlight_x;
 extern f32 menu_highlight_height[2];
 extern f32 menu_highlight_y[2];
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern MenuScreenEntry menu_screen_entries[];
-extern s32 gui_element_set_position_by_id(s32, f32, f32);
 extern s32 gui_element_set_size_by_id(s32, f32, f32);
 extern s32 gui_element_set_colour_by_id(s32, s32);
 extern void level_sound_play();
@@ -62,7 +60,7 @@ extern void gui_screen_stop(void *p);
 extern void gui_highlight_step_pulse();
 extern void gui_highlight_apply_pulse(s32);
 /* localdecomp:start func_003B4C30 */
-/* the copy of func_003B4878 */
+/* the copy of `main_menu_build` */
 __asm__(".extern D_001D894C, 4");
 __asm__(".extern D_001D8940, 4");
 __asm__(".extern D_001D8944, 4");
@@ -79,7 +77,7 @@ void main_menu_build(void) {
     f32 one2;
     f32 zero;
     s32 i, j;
-    MenuScreenItemIds *e;
+    struct MenuScreenEntries *e;
     f32 y, item_spacing;
     gui_model_create(0xD0000, 0x3D, 0x332299DE, half, half, one, one, D_001D894C);
     gui_model_create(0xD0001, 0x3E, 0x332299DE, half, half, one, one, D_001D894C);
@@ -128,7 +126,7 @@ void main_menu_build(void) {
 /* localdecomp:end func_003B4C30 */
 
 /* localdecomp:start func_003B5088 */
-/* the copy of func_003B4CD0 */
+/* the copy of `main_menu_update` */
 __asm__(".extern D_001D8960, 8");
 __asm__(".extern D_001D8970, 4");
 __asm__(".extern D_001D8948, 4");
@@ -153,13 +151,13 @@ void main_menu_update(void *screen) {
         gui_element_set_position_by_id(i + 0x5B0002, 0.5f, menu_bar_y[i]);
         gui_element_set_size_by_id(i + 0x5B0002, menu_bar_width, 0.006667f);
     }
-    pressed = *(s32 *)(hero_pad + 0x1C4);
+    pressed = hero_pad->menu_pressed;
     if (pressed & 0x4000) {
         found = 0;
         do {
             menu_selected_item++;
             if (menu_selected_item >= 5) menu_selected_item = 0;
-            if (menu_screen_entries[menu_selected_item].b8) found = 1;
+            if (menu_screen_entries[menu_selected_item].unk_08) found = 1;
         } while (found == 0);
         level_sound_play(3, 0, 0);
     } else if (pressed & 0x1000) {
@@ -167,11 +165,11 @@ void main_menu_update(void *screen) {
         do {
             menu_selected_item--;
             if (menu_selected_item < 0) menu_selected_item = 4;
-            if (menu_screen_entries[menu_selected_item].b8) found = 1;
+            if (menu_screen_entries[menu_selected_item].unk_08) found = 1;
         } while (found == 0);
         level_sound_play(3, 0, 0);
     } else if (pressed & 0x40) {
-        if (menu_screen_entries[menu_selected_item].b8 && menu_screen_entries[menu_selected_item].fnC) {
+        if (menu_screen_entries[menu_selected_item].unk_08 && menu_screen_entries[menu_selected_item].fnC) {
             menu_screen_entries[menu_selected_item].fnC();
             level_sound_play(4, 0, 0);
         }
@@ -192,11 +190,11 @@ void main_menu_update(void *screen) {
     gui_element_set_size_by_id(0xD0028, menu_highlight_width, menu_highlight_height[menu_selected_item]);
     gui_element_set_position_by_id(0xD0028, menu_highlight_x, menu_highlight_y[menu_selected_item]);
     for (i = 0; i < 5; i++) {
-        if (menu_screen_entries[i].b8) {
-            gui_element_set_colour_by_id(menu_screen_entries[i].x0, 0x8066CCFF);
-            if (i == menu_selected_item) gui_element_set_colour_by_id(menu_screen_entries[i].x0, 0x66D6EEFA);
+        if (menu_screen_entries[i].unk_08) {
+            gui_element_set_colour_by_id(menu_screen_entries[i].unk_00, 0x8066CCFF);
+            if (i == menu_selected_item) gui_element_set_colour_by_id(menu_screen_entries[i].unk_00, 0x66D6EEFA);
         } else {
-            gui_element_set_colour_by_id(menu_screen_entries[i].x0, 0x80808080);
+            gui_element_set_colour_by_id(menu_screen_entries[i].unk_00, 0x80808080);
         }
     }
     gui_highlight_step_pulse();

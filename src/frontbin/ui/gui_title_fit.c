@@ -4,12 +4,6 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void save_screen_request_close(void);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 save_screen_close_requested();
 extern void save_screen_clear_close_request();
 extern s32 save_screen_close_requested(void);
@@ -55,7 +49,6 @@ void gui_title_fit(s32 title, s32 scale_out, s32 angle_out) {
 }
 /* localdecomp:end func_003BAF90 */
 
-extern s32 menu_close_requested[];
 /* localdecomp:start func_003BB0B0 */
 extern s32 menu_close_requested_003BB0B0;
 /* Requests that the save slot screen close. */

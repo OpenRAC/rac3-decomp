@@ -7,6 +7,7 @@
 #define zero_vector D_L23_001D66B0
 #define scene_start_fade_level D_L23_001D6720
 #define level_custom_gravity D_L23_001D673C
+#define gravity_cylinder_mode D_L23_001D6740
 #define shrub_group_count D_L23_001D6770
 #define cutscene_pulse_phase_class_1dee D_L23_001D6AB0
 #define cutscene_pulse_phase_class_1977 D_L23_001D6AB4
@@ -19,10 +20,17 @@
 #define hero_ledge_move_curve D_L23_001DA580
 #define hero_jet_puff_params_a D_L23_001DBC90
 #define hero_jet_puff_params_b D_L23_001DBCA0
+#define hero_jump_height_override D_L23_001DBCB0
+#define hero_jump_height_max_override D_L23_001DBCB4
+#define hero_jump_gravity_override D_L23_001DBCB8
+#define hero_state86_jump_height D_L23_001DBCE8
+#define hero_state86_jump_gravity D_L23_001DBCEC
 #define hero_state_52_anim_rate_scale D_L23_001DBD10
 #define hero_walk_to_tuning D_L23_001DBDC4
 #define hero_run_speed_thresholds D_L23_001DBDCC
+#define hero_walk_start_keyframes D_L23_001DBDF0
 #define hero_run_start_keyframe D_L23_001DBDF4
+#define hero_jump_sequence_by_frame D_L23_001DBDF8
 #define aim_cone_search_angle D_L23_001DD790
 #define aim_cone_search_range D_L23_001DD794
 #define frame_counter D_L23_001DEC40
@@ -31,6 +39,8 @@
 #define moby_array D_L23_001DF15C
 #define shrub_instances D_L23_001DFF08
 #define shrub_matrices D_L23_001DFF10
+#define water_tiles D_L23_001E01D0
+#define water_tile_count D_L23_001E01D8
 #define camera_state D_L23_001E1880
 #define camera_position D_L23_001E19C0
 #define cutscene_scene D_L23_001E5D80
@@ -54,6 +64,8 @@
 #define unlock_state_rows D_L23_002ED838
 #define hero_fidget_table D_L23_002F5330
 #define hero_joint_springs D_L23_002F5540
+#define hero_attack_rows D_L23_002F72D0
+#define hero_anim_blend_curves D_L23_002F7460
 #define swim_stroke_speed_table D_L23_002F75F0
 
 #endif

@@ -1,15 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/render/image_loader_disable.h"
+#include "structs/boot_elf_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void wad_decompress(u8 *, u32);
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 void wad_decompress(u8 *, u32);
 /* --- end of declarations from other files --- */
 
@@ -27,7 +21,7 @@ extern s16 disc_read_state[];
 /* Starts loading entry `index` of the loader's sector table into its buffer if it is not already
    busy, or waits (state 0x10) while the disc is in use. Returns nonzero if the load was started
    or deferred. */
-s32 image_loader_request(void *loader, s32 index)
+s32 image_loader_request(struct ImageLoaderRequestRecord *loader, s32 index)
 {
   s32 state;
   s32 buffer;
@@ -36,25 +30,25 @@ s32 image_loader_request(void *loader, s32 index)
   char started;
   int entry_size;
   void *entry;
-  table = *((s32 *) (((u8 *) loader) + 0x14));
+  table = loader->table;
   started = 0;
   if (table != 0)
   {
-    buffer = *((s32 *) (((u8 *) loader) + 0xC));
+    buffer = loader->buffer;
     if (buffer != 0)
     {
-      state = *((s32 *) (((u8 *) loader) + 0));
+      state = loader->state;
       if (((state ^ 4) != 0) && ((state ^ 8) != 0))
       {
         if (disc_read_state[0] == 0)
         {
           entry_size = 8;
- do { entry = (index * entry_size) + table; if ((*((s32 *) (((u8 *) entry) + 4))) > 0) { loader_bytes = (u8 *) loader; *((s32 *) (loader_bytes + 0x1C)) = index; ((s32 (*)(s32, s32, s32, s32))disc_read_start)(buffer, (*((s32 *) (((u8 *) entry) + 0))) + (*((s32 *) (((u8 *) loader) + 0x18))), *((s32 *) (((u8 *) entry) + 4)), 0); started = 1; *((s32 *) (((u8 *) loader) + 0)) = 4; } } while (0);
+ do { entry = (index * entry_size) + table; if ((*((s32 *) (((u8 *) entry) + 4))) > 0) { loader_bytes = (u8 *) loader; *((s32 *) (loader_bytes + 0x1C)) = index; ((s32 (*)(s32, s32, s32, s32))disc_read_start)(buffer, (*((s32 *) (((u8 *) entry) + 0))) + (loader->unk_18), *((s32 *) (((u8 *) entry) + 4)), 0); started = 1; loader->state = 4; } } while (0);
         }
         else
         {
-          *((s32 *) (((u8 *) loader) + 0x1C)) = index;
-          *((s32 *) (((u8 *) loader) + 0)) = 0x10;
+          loader->unk_1C = index;
+          loader->state = 0x10;
           started = 1;
         }
       }
@@ -64,7 +58,14 @@ s32 image_loader_request(void *loader, s32 index)
 }
 /* localdecomp:end func_003B4838 */
 
-typedef struct { s32 state; s8 pad4[8]; s32 buffer; s32 unpack_dest; s32 table; s32 base_sector; } ImageLoader;
+typedef struct {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s8 pad4[8];
+    /* 0x0C */ s32 buffer;
+    /* 0x10 */ s32 unpack_dest;
+    /* 0x14 */ s32 table;
+    /* 0x18 */ s32 base_sector;
+} ImageLoader;
 /* localdecomp:start func_003B48E0 */
 /* Configures an idle loader (state 1, 2 or 8) with its buffer, unpack destination, base sector
    and sector table. Returns 1 if it was accepted. */
@@ -83,8 +84,9 @@ s32 image_loader_configure(ImageLoader *loader, s32 buffer, s32 unpack_dest, s32
 /* localdecomp:end func_003B48E0 */
 
 /* localdecomp:start func_003B4920 */
-/* Returns where the loaded data ends up: the unpack destination (+0x10) if there is one, else
-   the buffer (+0xC). */
+/*
+ * Returns where the loaded data ends up: the unpack destination if there is one, else the buffer.
+ */
 s32 image_loader_data(s32 *loader) {
     s32 unpack_dest = loader[4]; // offset 0x10 (4 * 4 bytes)
     
@@ -100,25 +102,25 @@ s32 image_loader_data(s32 *loader) {
 /* Per-frame update of a file loader: starts a deferred read once the disc is free and, when a
    read has finished, unpacks it with `wad_decompress` if a destination is set and marks it done
    (state 2). Returns 1. */
-s32 image_loader_update(s32 *loader) {
-    s32 state = loader[0];
+s32 image_loader_update(struct ImageLoaderRecord *loader) {
+    s32 state = loader->done_state;
     if ((state ^ 0x10) == 0) {
         if (disc_read_state[0] == 0) {
-            s32 *entry = (s32 *)(loader[7] * 8 + loader[5]);
-            disc_read_start(loader[3], entry[0] + loader[6], entry[1]);
-            loader[0] = 4;
+            s32 *entry = (s32 *)(loader->unk_1C * 8 + loader->unk_14);
+            disc_read_start(loader->buffer, entry[0] + loader->unk_18, entry[1]);
+            loader->done_state = 4;
         }
     } else if ((state ^ 8) == 0) {
         if (disc_read_state[0] == 0) {
-            loader[0] = 1;
+            loader->done_state = 1;
         }
     } else if ((state ^ 4) == 0) {
         if (disc_read_state[0] == 0) {
             s32 done_state = 2;
-            if (loader[4] != 0) {
-                wad_decompress((u8 *)loader[3], loader[4]);
+            if (loader->unk_10 != 0) {
+                wad_decompress((u8 *)loader->buffer, loader->unk_10);
             }
-            loader[0] = done_state;
+            loader->done_state = done_state;
         }
     }
     return 1;

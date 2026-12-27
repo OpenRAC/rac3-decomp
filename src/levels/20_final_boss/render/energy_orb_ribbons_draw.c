@@ -2,32 +2,30 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
 #include "names/levels/level_20.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/vector.h"
 
 /* localdecomp:start func_L20_003F3528 */
-/* Draws the object's two ropes (r[0], r[1]): per rope a ribbon of 0x1F quads along its points, then a walk of the
- * 4x3 grid, every quad a GS packet built on the stack and drawn with `fx_quad_draw`. The same code is in three
- * other places in Level 20 (`twin_lightning_bolt_draw`, `red_orb_lightning_draw`, `green_orb_lightning_draw`).
+/*
  * This object has an extra 0x20 bytes at the start of its state and uses its own small data.
- *
- * -fno-sched-interblock (a file of its own): the quad loops are scheduling regions of under 100 insns without line
- * notes, so sched1 would move their int-to-float conversion and counter increment into the loop head. Retail keeps
- * them in the tail, which -g (line notes enlarge the regions) gives as well, as in `obani_trooper_shot_draw_arc`.
- *
- * Rope 1 has its own copy of every local (r2, i2, ...): one set shared by both ropes would be set twice across
- * blocks and could not be the block-local registers retail has.
- *
- * lo, seg, split, hi, ksplit, usplit and odd hold constants: gcse's constant propagation folds each into its compare
- * or mask, so the code is the same as with literals, but each is an insn when gcse sizes its expression hash table
- * (insns / 2, made odd). That size decides the order in which gcse creates the reaching registers of the eight address
- * expressions it hoists (the packet pointers, m + 0x48, m + 0xC60), and reload numbers their stack slots in that
- * order: retail's slot order needs 315 buckets, literals give 309, these variables 315.
- * The grid walk of rope 1 reads r[0].grid[k + 2][n] where it reads r[1] elsewhere. */
-typedef struct { f32 x, y; } EnergyOrbRibbonUv;
+ * -fno-sched-interblock (a file of its own): the quad loops are scheduling regions of under 100
+ * insns without line notes, so sched1 would move their int-to-float conversion and counter
+ * increment into the loop head. Retail keeps them in the tail, which -g (line notes enlarge the
+ * regions) gives as well, as in `obani_trooper_shot_draw_arc`. Rope 1 has its own copy of every
+ * local (r2, i2, ...): one set shared by both ropes would be set twice across blocks and could not
+ * be the block-local registers retail has. lo, seg, split, hi, ksplit, usplit and odd hold
+ * constants: gcse's constant propagation folds each into its compare or mask, so the code is the
+ * same as with literals, but each is an insn when gcse sizes its expression hash table (insns / 2,
+ * made odd). That size decides the order in which gcse creates the reaching registers of the eight
+ * address expressions it hoists (the packet pointers, m + 0x48, m + 0xC60), and reload numbers
+ * their stack slots in that order: retail's slot order needs 315 buckets, literals give 309, these
+ * variables 315.
+ */
 typedef struct {
     vu0_v4 v[4];
     s32 c[4];
-    EnergyOrbRibbonUv uv[4];
+    Vec2f uv[4];
     long g0;
     long g1;
     long g2;
@@ -62,7 +60,7 @@ extern s32 energy_orb_ribbon_blend_a;
 extern s32 energy_orb_ribbon_blend_b;
 extern s32 energy_orb_ribbon_blend_c;
 extern s32 energy_orb_ribbon_blend_d;
-extern EnergyOrbRibbonUv energy_orb_ribbon_uvs[] __attribute__((section(".sdata")));
+extern Vec2f energy_orb_ribbon_uvs[] __attribute__((section(".sdata")));
 extern long fx_tex0(s32);
 extern void matrix_from_angles(void *, void *);
 extern void matrix_transpose_rotation(void *, void *);
@@ -71,15 +69,21 @@ extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void fx_quad_draw(void *, void *, s32);
 
-/* Copies one vector (d = s). */
+/*
+ * Copies one vector (d = s). Draws the object's two ropes (r[0], r[1]): per rope a ribbon of 0x1F
+ * quads along its points, then a walk of the 4x3 grid, every quad a GS packet built on the stack
+ * and drawn with `fx_quad_draw`. The same code is in three other places in Level 20
+ * (`twin_lightning_bolt_draw`, `red_orb_lightning_draw`, `green_orb_lightning_draw`).
+ */
 static __inline__ void vcopy_003F3528(vu0_v4 *dst, vu0_v4 *src)
 {
     *(vu0_q *)dst = *(vu0_q *)src;
 }
 
-void energy_orb_ribbons_draw(u8 *moby)
+/* Draws the ribbons of the energy orb, turned to the camera. */
+void energy_orb_ribbons_draw(struct Moby *moby)
 {
-    EnergyOrbRibbonVars *pvars = *(EnergyOrbRibbonVars **)(moby + 0x68);
+    EnergyOrbRibbonVars *pvars = moby->pvar;
     EnergyOrbRibbonQuad quads[3];
     vu0_v4 ribbon_mtx[4];
     vu0_v4 inverse_mtx[4];
@@ -123,11 +127,11 @@ void energy_orb_ribbons_draw(u8 *moby)
 
     matrix_from_angles(ribbon_mtx, pvars->r[0].ang);
     matrix_transpose_rotation(inverse_mtx, ribbon_mtx);
-    ribbon_mtx[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_sub_ba(&view_point, &final_boss_camera_position, moby + 0x10);
+    ribbon_mtx[3] = moby->position;
+    vec_sub_ba(&view_point, &final_boss_camera_position, &moby->position);
     vec_rotate_by_matrix(&view_point, &view_point, inverse_mtx);
     r = fx_tex0(energy_orb_ribbon_texture);
-    pk = (long)energy_orb_ribbon_blend_a | ((long)energy_orb_ribbon_blend_b << 2) |
+    pk = energy_orb_ribbon_blend_a | ((long)energy_orb_ribbon_blend_b << 2) |
          ((long)energy_orb_ribbon_blend_c << 4) | ((long)energy_orb_ribbon_blend_d << 6) | 0x8000000000L;
     quads[0].g1 = quads[1].g1 = quads[2].g1 = r;
     quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;
@@ -209,11 +213,11 @@ void energy_orb_ribbons_draw(u8 *moby)
     }
     matrix_from_angles(ribbon_mtx, pvars->r[1].ang);
     matrix_transpose_rotation(inverse_mtx, ribbon_mtx);
-    ribbon_mtx[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_sub_ba(&view_point, &final_boss_camera_position, moby + 0x10);
+    ribbon_mtx[3] = moby->position;
+    vec_sub_ba(&view_point, &final_boss_camera_position, &moby->position);
     vec_rotate_by_matrix(&view_point, &view_point, inverse_mtx);
     r2 = fx_tex0(energy_orb_ribbon_texture);
-    pk2 = (long)energy_orb_ribbon_blend_a | ((long)energy_orb_ribbon_blend_b << 2) |
+    pk2 = energy_orb_ribbon_blend_a | ((long)energy_orb_ribbon_blend_b << 2) |
           ((long)energy_orb_ribbon_blend_c << 4) | ((long)energy_orb_ribbon_blend_d << 6) | 0x8000000000L;
     quads[0].g1 = quads[1].g1 = quads[2].g1 = r2;
     quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;

@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_ui.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L19_003557B0 */
@@ -9,7 +11,7 @@ typedef struct {
     vu0_v4 corner[4];
     s32 colour[4];
     f32 uv[4][2];
-    long x70, tex, x80, x88;
+    long unk_70, tex, unk_80, unk_88;
 } QuadPacket;
 
 typedef struct {
@@ -41,12 +43,12 @@ extern void fx_quad_draw(void *, void *, s32);
 /* Draw callback for the object: a box-like ring of four textured quads turned with the camera's
    yaw, with a scrolling texture, plus one quad that grows and fades out in a loop. The fade
    value at pvars +0x24 scales the width. */
-void hit_counter_draw(u8 *moby) {
+void hit_counter_draw(struct Moby *moby) {
     vu0_v4 rotation[3];
     vu0_v4 angles;
     QuadPacket quad;
     vu0_v4 corners[4];
-    u8 *pvars;
+    struct HitCounterVars *pvars;
     s32 i;
     s32 j;
     s32 k;
@@ -57,7 +59,7 @@ void hit_counter_draw(u8 *moby) {
     f32 z1;
     s32 colour;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     angles.x = 0.0f;
     angles.y = 0.0f;
     angles.z = camera_yaw_thran[0];
@@ -72,9 +74,9 @@ void hit_counter_draw(u8 *moby) {
         hit_counter_pulse_phase = 0.0f;
     }
 
-    quad.x80 = 1;
-    quad.x88 = 0x4000000044L;
-    quad.x70 = 0;
+    quad.unk_80 = 1;
+    quad.unk_88 = 0x4000000044L;
+    quad.unk_70 = 0;
     quad.tex = fx_tex0(0x18);
     for (i = 0; i < 4; i++) {
         vec_rotate_by_matrix(&corners[0], &hit_counter_ring_corners[hit_counter_ring_quad_indices[i][0]], rotation);
@@ -84,18 +86,18 @@ void hit_counter_draw(u8 *moby) {
         for (j = 0; j < 4; j++) {
             vec_scale(&corners[j], &corners[j], hit_counter_ring_scale);
         }
-        quad.corner[0].x = *(f32 *)(moby + 0x10) + corners[0].x * *(f32 *)(pvars + 0x24);
-        quad.corner[0].y = *(f32 *)(moby + 0x14) + corners[0].y * *(f32 *)(pvars + 0x24);
-        quad.corner[0].z = *(f32 *)(moby + 0x18) + corners[0].z - 1.0f + hit_counter_ring_height;
-        quad.corner[1].x = *(f32 *)(moby + 0x10) + corners[1].x * *(f32 *)(pvars + 0x24);
-        quad.corner[1].y = *(f32 *)(moby + 0x14) + corners[1].y * *(f32 *)(pvars + 0x24);
-        quad.corner[1].z = *(f32 *)(moby + 0x18) + corners[1].z - 1.0f + hit_counter_ring_height;
-        quad.corner[2].x = *(f32 *)(moby + 0x10) + corners[2].x * *(f32 *)(pvars + 0x24);
-        quad.corner[2].y = *(f32 *)(moby + 0x14) + corners[2].y * *(f32 *)(pvars + 0x24);
-        quad.corner[2].z = *(f32 *)(moby + 0x18) + corners[2].z - 1.0f + hit_counter_ring_height;
-        quad.corner[3].x = *(f32 *)(moby + 0x10) + corners[3].x * *(f32 *)(pvars + 0x24);
-        quad.corner[3].y = *(f32 *)(moby + 0x14) + corners[3].y * *(f32 *)(pvars + 0x24);
-        quad.corner[3].z = *(f32 *)(moby + 0x18) + corners[3].z - 1.0f + hit_counter_ring_height;
+        quad.corner[0].x = moby->position.x + corners[0].x * pvars->timer;
+        quad.corner[0].y = moby->position.y + corners[0].y * pvars->timer;
+        quad.corner[0].z = moby->position.z + corners[0].z - 1.0f + hit_counter_ring_height;
+        quad.corner[1].x = moby->position.x + corners[1].x * pvars->timer;
+        quad.corner[1].y = moby->position.y + corners[1].y * pvars->timer;
+        quad.corner[1].z = moby->position.z + corners[1].z - 1.0f + hit_counter_ring_height;
+        quad.corner[2].x = moby->position.x + corners[2].x * pvars->timer;
+        quad.corner[2].y = moby->position.y + corners[2].y * pvars->timer;
+        quad.corner[2].z = moby->position.z + corners[2].z - 1.0f + hit_counter_ring_height;
+        quad.corner[3].x = moby->position.x + corners[3].x * pvars->timer;
+        quad.corner[3].y = moby->position.y + corners[3].y * pvars->timer;
+        quad.corner[3].z = moby->position.z + corners[3].z - 1.0f + hit_counter_ring_height;
         quad.colour[0] = hit_counter_ring_colours[hit_counter_ring_quad_indices[i][0]];
         quad.colour[1] = hit_counter_ring_colours[hit_counter_ring_quad_indices[i][1]];
         quad.colour[2] = hit_counter_ring_colours[hit_counter_ring_quad_indices[i][2]];
@@ -121,10 +123,10 @@ void hit_counter_draw(u8 *moby) {
     z1 = z0 - 0.2f;
     {
         vu0_v4 local_corners[4] = {
-            { low_edge * *(f32 *)(pvars + 0x24), low_edge * *(f32 *)(pvars + 0x24), z0 },
-            { high_edge * *(f32 *)(pvars + 0x24), low_edge * *(f32 *)(pvars + 0x24), z1 },
-            { low_edge * *(f32 *)(pvars + 0x24), high_edge * *(f32 *)(pvars + 0x24), z0 },
-            { high_edge * *(f32 *)(pvars + 0x24), high_edge * *(f32 *)(pvars + 0x24), z1 },
+            { low_edge * pvars->timer, low_edge * pvars->timer, z0 },
+            { high_edge * pvars->timer, low_edge * pvars->timer, z1 },
+            { low_edge * pvars->timer, high_edge * pvars->timer, z0 },
+            { high_edge * pvars->timer, high_edge * pvars->timer, z1 },
         };
         vec_rotate_by_matrix(&corners[0], &local_corners[0], rotation);
         vec_rotate_by_matrix(&corners[1], &local_corners[1], rotation);
@@ -135,18 +137,18 @@ void hit_counter_draw(u8 *moby) {
         vec_scale(&corners[k], &corners[k], hit_counter_ring_scale);
     }
     colour = ((s32)((1.0f - hit_counter_pulse_phase * hit_counter_pulse_phase) * 255.0f) << 24) | 0x204080;
-    quad.corner[0].x = *(f32 *)(moby + 0x10) + corners[0].x;
-    quad.corner[0].y = *(f32 *)(moby + 0x14) + corners[0].y;
-    quad.corner[0].z = *(f32 *)(moby + 0x18) + corners[0].z - 1.0f + hit_counter_ring_height;
-    quad.corner[1].x = *(f32 *)(moby + 0x10) + corners[1].x;
-    quad.corner[1].y = *(f32 *)(moby + 0x14) + corners[1].y;
-    quad.corner[1].z = *(f32 *)(moby + 0x18) + corners[1].z - 1.0f + hit_counter_ring_height;
-    quad.corner[2].x = *(f32 *)(moby + 0x10) + corners[2].x;
-    quad.corner[2].y = *(f32 *)(moby + 0x14) + corners[2].y;
-    quad.corner[2].z = *(f32 *)(moby + 0x18) + corners[2].z - 1.0f + hit_counter_ring_height;
-    quad.corner[3].x = *(f32 *)(moby + 0x10) + corners[3].x;
-    quad.corner[3].y = *(f32 *)(moby + 0x14) + corners[3].y;
-    quad.corner[3].z = *(f32 *)(moby + 0x18) + corners[3].z - 1.0f + hit_counter_ring_height;
+    quad.corner[0].x = moby->position.x + corners[0].x;
+    quad.corner[0].y = moby->position.y + corners[0].y;
+    quad.corner[0].z = moby->position.z + corners[0].z - 1.0f + hit_counter_ring_height;
+    quad.corner[1].x = moby->position.x + corners[1].x;
+    quad.corner[1].y = moby->position.y + corners[1].y;
+    quad.corner[1].z = moby->position.z + corners[1].z - 1.0f + hit_counter_ring_height;
+    quad.corner[2].x = moby->position.x + corners[2].x;
+    quad.corner[2].y = moby->position.y + corners[2].y;
+    quad.corner[2].z = moby->position.z + corners[2].z - 1.0f + hit_counter_ring_height;
+    quad.corner[3].x = moby->position.x + corners[3].x;
+    quad.corner[3].y = moby->position.y + corners[3].y;
+    quad.corner[3].z = moby->position.z + corners[3].z - 1.0f + hit_counter_ring_height;
     quad.colour[3] = colour;
     quad.colour[2] = colour;
     quad.colour[1] = colour;

@@ -1,27 +1,22 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/network/message_screen_scene_update.h"
+#include "structs/boot_elf_records.h"
+#include "structs/network_types.h"
+#include "structs/cutscene.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 u8 scene_update(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003C0F60 */
-typedef struct { u8 p0[0x24]; struct { u8 p[0x24]; f32 f24; } *w24; u8 p28[4]; f32 f2C; u8 p30[0x32]; u8 b62; u8 p63[0x32]; u8 b95; u8 p96[0x14]; s16 hAA; } Q_3BBA50;
-typedef struct { u8 p0[0x34]; s32 w34; u8 p38[8]; s16 h40; u8 p42[0x12]; Q_3BBA50 *w54; } SceneFrameState;
-extern SceneFrameState moby_display_holder_003C0F60[];
+extern CutscenePlayback cutscene_playback_003C0F60[];
 extern u8 message_screen_state_003C0F60[];
 extern u32 moby_array_begin;
 extern u32 moby_array_end;
 extern f32 screen_particle_alpha_scale;
-extern Q_3BBA50 *D_001DA008;
-extern Q_3BBA50 *screen_ship_parts[];
+extern MessageScreenSceneUpdateView *D_001DA008;
+extern MessageScreenSceneUpdateView *screen_ship_parts[];
 extern void refresh_moby_spatial_bounds_from_basis();
 extern void update_ship_moby();
 __asm__(".extern D_001DA49C, 16");
@@ -34,32 +29,32 @@ s32 message_screen_scene_update(s32 leave_requested) {
     u32 moby;
     s32 done;
     f32 remaining;
-    Q_3BBA50 **pp;
-    Q_3BBA50 *q;
+    MessageScreenSceneUpdateView **pp;
+    MessageScreenSceneUpdateView *q;
     s32 i;
-    Q_3BBA50 *g;
+    MessageScreenSceneUpdateView *g;
     done = 0;
     for (moby = moby_array_begin; moby < moby_array_end; moby += 0x100) {
         refresh_moby_spatial_bounds_from_basis(moby);
     }
     message_screen_state_003C0F60[0x50] = scene_update();
-    moby_display_holder_003C0F60->w54->b95 = 0xE8;
-    moby_display_holder_003C0F60->w54->b62 = 0xFF;
+    cutscene_playback_003C0F60->ship->behavior = 0xE8;
+    cutscene_playback_003C0F60->ship->lod_dist = 0xFF;
     if (message_screen_state_003C0F60[0x51] != 0) {
-        if (moby_display_holder_003C0F60->h40 - 0x50 < moby_display_holder_003C0F60->w34) {
-            remaining = (f32)(moby_display_holder_003C0F60->h40 - moby_display_holder_003C0F60->w34 - 4) * 0.013157895f;
+        if (cutscene_playback_003C0F60->length - 0x50 < cutscene_playback_003C0F60->frame) {
+            remaining = (f32)(cutscene_playback_003C0F60->length - cutscene_playback_003C0F60->frame - 4) * 0.013157895f;
             if (remaining < 0.0f) remaining = 0.0f;
-            moby_display_holder_003C0F60->w54->f2C = moby_display_holder_003C0F60->w54->w24->f24 * remaining;
+            cutscene_playback_003C0F60->ship->scale = cutscene_playback_003C0F60->ship->pclass->scale * remaining;
             screen_particle_alpha_scale = remaining;
-            g = *(Q_3BBA50 * volatile *)&D_001DA008;
+            g = *(MessageScreenSceneUpdateView * volatile *)&D_001DA008;
             if (g != 0) {
-                g->f2C = g->w24->f24 * remaining;
+                g->unk_2C = g->unk_24->f24 * remaining;
             }
-            moby_display_holder_003C0F60->w54->b95 = (s32)(remaining * 232.0f);
-            if (moby_display_holder_003C0F60->w54->hAA == 0xD54 && D_001DA008 == 0 && screen_ship_parts[0] != 0) {
+            cutscene_playback_003C0F60->ship->behavior = (s32)(remaining * 232.0f);
+            if (cutscene_playback_003C0F60->ship->oclass == 0xD54 && D_001DA008 == 0 && screen_ship_parts[0] != 0) {
                 i = 0;
                 do {
-                    screen_ship_parts[i]->f2C = screen_ship_parts[i]->w24->f24 * remaining;
+                    screen_ship_parts[i]->unk_2C = screen_ship_parts[i]->unk_24->f24 * remaining;
                     i++;
                 } while (screen_ship_parts[i] != 0);
             }
@@ -68,19 +63,16 @@ s32 message_screen_scene_update(s32 leave_requested) {
     if (message_screen_state_003C0F60[0x50] != 0) {
         if (leave_requested != 0) done = message_screen_state_003C0F60[0x51] != 0;
     }
-    update_ship_moby(moby_display_holder_003C0F60->w54, 1);
+    update_ship_moby(cutscene_playback_003C0F60->ship, 1);
     return done;
 }
 /* localdecomp:end func_003C0F60 */
-
-/* US draft of `message_screen_scene_advance` (rac3-uya-decomp func_003BBC48, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
 
 
 /* localdecomp:start func_003C1158 */
 extern s32 message_screen_exit_scene;
 extern u8 message_screen_state_003C1158[];
-extern u8 moby_display_holder_003C1158[];
+extern CutscenePlayback cutscene_playback_003C1158[];
 extern void screen_mobys_remove();
 extern s32 scene_get_finished_count();
 extern s32 level_load_past_step_2();
@@ -89,7 +81,7 @@ extern void play_queued_cutscene();
 extern s32 scene_pool_pick_random();
 extern void scene_switch();
 extern void scene_for_each_moby();
-extern void func_003BDF40();
+extern void level_load_words_reset();
 extern void message_screen_particle_pool_init();
 extern void screen_fade_update();
 extern void message_screen_moby_setup();
@@ -100,7 +92,7 @@ __asm__(".extern D_001D9030_003C1158, 4");
 void message_screen_scene_advance(s32 leave_requested) {
     s32 next_scene;
     s32 length;
-    u8 *scene;
+    struct MessageScreenSceneAdvanceScene *scene;
     if (message_screen_state_003C1158[0x50] != 0) {
         screen_mobys_remove();
         if (scene_get_finished_count() == 1) {
@@ -118,21 +110,18 @@ void message_screen_scene_advance(s32 leave_requested) {
             }
             scene_switch(next_scene);
             scene_for_each_moby(message_screen_moby_setup);
-            func_003BDF40();
+            level_load_words_reset();
             message_screen_particle_pool_init();
         }
     }
-    scene = moby_display_holder_003C1158;
-    length = *(s16 *)(scene + 0x40);
+    scene = cutscene_playback_003C1158;
+    length = scene->length;
     if (message_screen_state_003C1158[0x51] != 0) {
-        if (*(s32 *)(scene + 0x34) >= 0x1F) length += 0x1E;
+        if (scene->frame >= 0x1F) length += 0x1E;
     }
-    screen_fade_update(*(s32 *)(scene + 0x34), length, 6, 6);
+    screen_fade_update(scene->frame, length, 6, 6);
 }
 /* localdecomp:end func_003C1158 */
-
-/* US draft of `message_screen_moby_update` (rac3-uya-decomp func_003BBD70, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: unmapped symbols: func_003BBD98. */
 
 
 /* localdecomp:start func_003C1280 */

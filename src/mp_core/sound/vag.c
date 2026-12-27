@@ -5,7 +5,7 @@
 
 /* localdecomp:start sound_pause_vag */
 extern s32 sound_queue_command(s32, s32, void *, s32, long);
-/* sound_pause_vag: Pause stream handle with command 0x2D. Return the submission status. */
+/* Pause stream handle with command 0x2D. Return the submission status. */
 s32 sound_pause_vag(s32 handle) {
     s32 request[4];
     request[0] = handle;
@@ -14,8 +14,7 @@ s32 sound_pause_vag(s32 handle) {
 /* localdecomp:end sound_pause_vag */
 
 /* localdecomp:start sound_resume_vag */
-extern s32 sound_queue_command(s32, s32, void *, s32, long);
-/* sound_resume_vag: Resume stream handle with command 0x2E. Return the submission status. */
+/* Resume stream handle with command 0x2E. Return the submission status. */
 s32 sound_resume_vag(s32 handle) {
     s32 request[4];
     request[0] = handle;
@@ -24,9 +23,10 @@ s32 sound_resume_vag(s32 handle) {
 /* localdecomp:end sound_resume_vag */
 
 /* localdecomp:start sound_query_stream_time */
-extern s32 sound_queue_command(s32, s32, void *, s32, long);
-/* sound_query_stream_time: Request the time for handle with command 0x30. The callback writes the
- * result to channel offset 0x14 through context. Return the submission status. */
+/*
+ * Request the time for handle with command 0x30. The callback writes the result to channel offset
+ * 0x14 through context. Return the submission status.
+ */
 s32 sound_query_stream_time(s32 handle, s32 callback, long context) {
     s32 request[4];
     request[0] = handle;
@@ -35,9 +35,10 @@ s32 sound_query_stream_time(s32 handle, s32 callback, long context) {
 /* localdecomp:end sound_query_stream_time */
 
 /* localdecomp:start sound_query_stream_remaining */
-extern s32 sound_queue_command(s32, s32, void *, s32, long);
-/* sound_query_stream_remaining: Request the remaining time for handle with command 0x32. The
- * callback stores it at channel offset 0x18 for fading. Return the submission status. */
+/*
+ * Request the remaining time for handle with command 0x32. The callback stores it at channel
+ * offset 0x18 for fading. Return the submission status.
+ */
 s32 sound_query_stream_remaining(s32 handle, s32 callback, long context) {
     s32 request[4];
     request[0] = handle;
@@ -46,9 +47,10 @@ s32 sound_query_stream_remaining(s32 handle, s32 callback, long context) {
 /* localdecomp:end sound_query_stream_remaining */
 
 /* localdecomp:start sound_query_stream_buffered */
-extern s32 sound_queue_command(s32, s32, void *, s32, long);
-/* sound_query_stream_buffered: Ask if handle is buffered and send the result to callback with
- * context. Return the submission status. */
+/*
+ * Ask if handle is buffered and send the result to callback with context. Return the submission
+ * status.
+ */
 s32 sound_query_stream_buffered(s32 handle, s32 callback, long context) {
     s32 request[4];
     request[0] = handle;
@@ -58,8 +60,7 @@ s32 sound_query_stream_buffered(s32 handle, s32 callback, long context) {
 
 /* localdecomp:start sound_check_disc_idle */
 extern s32 sound_send_command_sync(s32, s32, void *);
-/* sound_check_disc_idle: Query disc availability for streaming with mode. Return the synchronous
- * reply to command 0x36. */
+/* Query disc availability for streaming with mode. Return the synchronous reply to command 0x36. */
 s32 sound_check_disc_idle(s32 mode) {
     s32 request[4];
     request[0] = mode;
@@ -68,7 +69,6 @@ s32 sound_check_disc_idle(s32 mode) {
 /* localdecomp:end sound_check_disc_idle */
 
 /* localdecomp:start sound_disc_read */
-extern s32 sound_queue_command(s32, s32, void *, s32, long);
 extern s32 mp_sce_cd_read(void);
 extern s32 sound_disc_sync(s32);
 extern void func_00126B28(void *, void *);
@@ -84,8 +84,10 @@ extern u8 sound_status_end;
 __asm__(".extern sound_shared_status_00194970, 16");
 __asm__(".extern sound_shared_status_tail_00194970, 16");
 __asm__(".extern sound_status_end, 16");
-/* sound_disc_read: Start a read of sectors from lba into buffer. Pass mode through for direct
- * reads. During streaming return 0 if busy or 1 after queuing the request. */
+/*
+ * Start a read of sectors from lba into buffer. Pass mode through for direct reads. During
+ * streaming return 0 if busy or 1 after queuing the request.
+ */
 int sound_disc_read(int lba, int sectors, void *buffer, unsigned char *mode) {
     extern s32 mp_sce_cd_read(void);
     extern s32 sound_disc_sync(s32);

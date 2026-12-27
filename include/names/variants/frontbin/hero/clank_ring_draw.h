@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_HERO_CLANK_RING_DRAW_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_HERO_CLANK_RING_DRAW_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef widget3d_draw_scaled
 #define widget3d_draw_scaled func_003AA320_00395478
 

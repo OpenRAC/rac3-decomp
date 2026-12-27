@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_city_select_refresh.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006C87E8 */
 typedef struct {
@@ -9,20 +11,6 @@ typedef struct {
     s32 id;
     char name[1];
 } CitySelectData;
-typedef struct {
-    s32 header;
-    s32 count;
-    CitySelectData **items;
-} CitySelectHeaderData;
-typedef struct {
-    u8 pending;
-    u8 pad0[7];
-    s32 revision;
-    u8 pad1;
-    u8 available;
-    u8 pad2[6];
-    CitySelectHeaderData locations;
-} CitySelectPendingData;
 typedef struct CitySelectWidget CitySelectWidget;
 typedef struct {
     u8 pad0[0x20];
@@ -47,12 +35,8 @@ typedef struct {
     s32 count;
     s32 cityIds[50];
 } CitySelectListData;
-typedef struct {
-    u8 pad[0x78];
-    CitySelectPendingData *cities;
-} CitySelectCitiesData;
 __asm__(".extern D_L39_0024D760, 16");
-extern CitySelectCitiesData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern f32 mp_city_select_row_y;
 extern f32 mp_city_select_row_step;
 extern f32 mp_city_select_row_x[];
@@ -60,12 +44,14 @@ extern f32 mp_city_select_row_width __attribute__((section(".data")));
 extern s32 mp_cities_request(void *);
 extern void mp_menu_row_bars_set(CitySelectListData *, s32, s32, s32, f32, f32, f32, f32);
 
-/* mp_city_select_refresh: (screen) Request locations and rebuild the list on a new revision.
- * Keep up to 50 valid ids and preserve selection by id. */
+/*
+ * Request locations and rebuild the list on a new revision. Keep up to 50 valid ids and preserve
+ * selection by id.
+ */
 void mp_city_select_refresh(CitySelectListData *screen)
 {
-    CitySelectPendingData *cities = mp_lobby_context->cities;
-    CitySelectHeaderData *page = 0;
+    struct MpLobbyContextCities *cities = mp_lobby_context->cities;
+    struct MpLobbyContextCitiesList *page = 0;
     s32 selectedId;
     s32 i;
     s32 sourceRow;
@@ -74,7 +60,7 @@ void mp_city_select_refresh(CitySelectListData *screen)
     char *names[50];
 
     if (cities->available) {
-        page = &cities->locations;
+        page = &cities->list;
     }
     if (screen->requestCities == 1 && cities->pending == 0) {
         mp_cities_request(cities);
@@ -161,25 +147,30 @@ extern f32 mp_city_select_row_y_sda;
 extern f32 mp_city_select_row_step_sda;
 extern s32 text_get(s32);
 
-/* mp_city_select_filter: (screen) Add an id-zero choice before the cached cities. Mode 3 skips
- * the current location. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x28];
+    /* 0x28 */ s32 home_id;
+} MpCitySelectRefreshMpLobbyContext;
+
+
+/* Add an id-zero choice before the cached cities. Mode 3 skips the current location. */
 void mp_city_select_filter(CitySelectScreen *screen)
 {
     void *names[52];
-    u8 *cities;
+    struct MpCitySelectFilterCities *cities;
     CitySelectCachedList *page;
     CitySelectEnt *city;
     s32 cityCount, id, i, visibleCount, selectedRow, oldRow, oldId, homeId, revision;
 
-    cities = (u8 *)((s32 *)mp_lobby_context)[0x78 / 4];
+    cities = ((s32 *)mp_lobby_context)[0x78 / 4];
     page = 0;
-    if (cities[0xD] != 0) {
-        page = (CitySelectCachedList *)(cities + 0x14);
+    if (cities->unk_0D != 0) {
+        page = (CitySelectCachedList *)((u8 *)cities + 0x14);
     }
     if (page == 0) {
         return;
     }
-    revision = *(s32 *)(cities + 8);
+    revision = cities->revision;
     if (revision == screen->revision) {
         return;
     }
@@ -198,7 +189,7 @@ void mp_city_select_filter(CitySelectScreen *screen)
     if (oldRow != -1) {
         oldId = screen->cityIds[oldRow];
     }
-    homeId = *(s32 *)((u8 *)((s32 *)mp_lobby_context)[0x30 / 4] + 0x28);
+    homeId = ((MpCitySelectRefreshMpLobbyContext *)((s32 *)mp_lobby_context)[0x30 / 4])->home_id;
     visibleCount = 1;
     for (i = 0; i < screen->count; i++) {
         city = page->items[i];

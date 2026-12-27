@@ -4,38 +4,8 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_quit_confirm_open.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    s32 pad[3];
-    s32 val;
-} S_48DA70;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6EC0 - 0x4958];
-    u8 fX[1];
-} PauseImageToc;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} E_002EB338;
-typedef struct {
-    s32 w0;
-    u8 b4;
-    u8 pad5[3];
-    void (*fn)(void);
-    s32 wC;
-} PauseMenuRow;
-typedef struct {
-    u8 pad0[0x1C4];
-    s32 w1C4;
-} MenuPadButtons;
 
 /* declared by functions of L01_00491A30.c, which this file was cut from */
 extern s32 gui_context_index(void);
@@ -45,7 +15,6 @@ extern s32 pause_options_menu_get(s32);
 extern void gui_screen_set_next(s32);
 
 /* localdecomp:start func_L01_00492458 */
-extern s32 list_widget_get(s32);
 extern char *list_widget_cell(s32, s32, s32);
 extern s32 text_get(s32);
 extern int libc_sprintf(char *, char *, ...);
@@ -79,12 +48,8 @@ void pause_options_refresh_toggle_labels(void) {
 /* localdecomp:end func_L01_00492458 */
 
 /* localdecomp:start func_L01_00492688 */
-extern void level_sound_play(s32, s32, s32);
 extern void save_slot_screen_set_mode(s32);
 extern s32 save_slot_screen(void);
-extern void gui_screen_set_next(s32);
-extern s32 gui_context_index(void);
-extern s32 pause_options_menu_get(s32);
 extern void gui_screen_set_stopped_00492688(s32);
 
 /* Menu row action: plays a sound and switches to the save slot screen in mode 0. */
@@ -97,12 +62,6 @@ void pause_options_open_save_slots_mode_0(void) {
 /* localdecomp:end func_L01_00492688 */
 
 /* localdecomp:start func_L01_004926E0 */
-extern void level_sound_play(s32, s32, s32);
-extern void save_slot_screen_set_mode(s32);
-extern s32 save_slot_screen(void);
-extern void gui_screen_set_next(s32);
-extern s32 gui_context_index(void);
-extern s32 pause_options_menu_get(s32);
 extern void gui_screen_set_stopped_004926E0(s32);
 
 /* Menu row action: plays a sound and switches to the save slot screen in mode 1. */
@@ -118,7 +77,6 @@ void pause_options_open_save_slots_mode_1(void) {
 extern void level_sound_play(s32 a0, s32 a1, s32 a2);
 extern s32 options_menu_get_screen(s32 a0);
 extern void gui_screen_set_next(s32 a0);
-extern s32 gui_context_index(void);
 extern s32 pause_options_menu_get(s32 a0);
 extern void gui_screen_set_stopped_00492738(s32 a0);
 /* Menu row action: plays a sound and switches to the screen of `options_menu_get_screen` for context 0. */
@@ -130,10 +88,7 @@ void pause_options_open_options_menu(void) {
 /* localdecomp:end func_L01_00492738 */
 
 /* localdecomp:start func_L01_00492788 */
-extern void level_sound_play(s32, s32, s32);
 extern s32 options_screen_get(s32);
-extern void gui_screen_set_next(s32);
-extern s32 gui_context_index(void);
 extern s32 pause_options_menu_get_00492788(s32);
 extern void gui_screen_set_stopped_00492788(s32);
 

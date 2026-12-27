@@ -1,24 +1,16 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/globals_moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/moby_types.h"
+#include "structs/sound.h"
 
-/* NTSC-U counterpart of func_L02_002FEF08 (src/levels/shared/L02_002FEF08.c): timer 900 (30 s at 30 fps) for 750 */
+/* NTSC-U version of `checkpoint_moby_update`: timer 900 (30 s at 30 fps) for 750. */
 /* localdecomp:start func_L02_002FED60 */
 #include "vu0.h"
-typedef struct { s32 id, unused, flags, state, repeat, event, area, count, timer, message; } CheckpointMobyVars;
-typedef struct {
- u8 pad0[0x10]; vu0_v4 pos; u8 state, pad21[15]; u8 distance, pad31[0x37];
- CheckpointMobyVars *p; u8 pad6c[0x44]; u8 area, padb1; s16 index; u8 padb4[8];
- u8 initialized, padbd[0x33]; vu0_v4 rot;
-} CheckpointMoby;
-typedef struct { u8 pad0[0x38]; s32 a,b; } CheckpointHeroRecord;
-typedef struct {
- s32 active; u8 pad4[12]; vu0_v4 pos,rot; s32 a,b,c;
- u8 d,e,f,g,h,i; u8 pad42[2]; f32 j,k,l,m; s32 mode; CheckpointHeroRecord *ptr; s32 n;
- u8 pad60[0x404]; u8 bits[0x800]; s32 o,p;
-} CheckpointSaveRecord;
-typedef struct { u8 pad0[0x25c0]; CheckpointHeroRecord *ptr; u8 pad25c4[0x20]; u8 mode; u8 pad25e5[0x295]; s16 n; } CheckpointHeroFields;
-typedef struct { u8 pad0[0x40]; u8 a,b,c; u8 pad43[0x71]; s32 n; } CheckpointSoundFields;
 extern s32 level_frame_count_florana_us;
 extern s32 D_001D545C_sda;
 extern s32 level_current_us;
@@ -28,18 +20,18 @@ extern u8 hero_body_kind_us[];
 extern u32 hero_state_type_us[];
 extern s32 hero_state_us[];
 extern u8 hero_position_us[];
-extern CheckpointSaveRecord moby_spent_by_uid_florana_us;
+extern struct MobySpentByUid moby_spent_by_uid_florana_us;
 extern u8 checkpoint_saved_data_florana_us[];
 extern u8 checkpoint_current_data_florana_us[];
-extern CheckpointSaveRecord checkpoint_current_florana_us;
-extern CheckpointHeroFields hero_us;
-extern CheckpointSoundFields sound_slots_base_us;
+extern struct MobySpentByUid checkpoint_current_florana_us;
+extern struct Hero hero_us;
+extern struct SoundSlot sound_slots_base_us;
 extern s16 sound_stream_state_us[];
 extern s32 current_chunk_florana_us[];
 extern u8 fog_red_florana_us,fog_green_florana_us,fog_blue_florana_us;
 extern f32 fog_near_distance_florana_us,fog_far_distance_florana_us,fog_near_intensity_florana_us,fog_far_intensity_florana_us;
 extern s32 level_change_source_level_us;
-extern CheckpointMoby *checkpoint_message_moby_florana_us;
+extern struct CheckpointMessageMoby *checkpoint_message_moby_florana_us;
 __asm__(".extern D_L02_001DE540, 16");
 __asm__(".extern D_001D545C, 16");
 __asm__(".extern D_L02_001DE3E4, 16");
@@ -52,17 +44,20 @@ __asm__(".extern D_L02_001DE3F4, 16");
 __asm__(".extern D_001D4CF0, 16");
 __asm__(".extern D_L02_001DC350, 4");
 extern void camera_fixed_reset(s32);
-extern s32 func_00388398(s32 *);
-extern s32 func_0037E0F0(void *,s32,s32);
+extern s32 timer_tick_us(s32 *);
+extern s32 point_in_cuboid_us(void *,s32,s32);
 extern s32 game_mode_in_cutscene(void);
 extern void progress_flag_set(s32);
-extern f32 func_003BE7F0(void *,s32,s32,f32);
+extern f32 raycast_down_height_us(void *,s32,s32,f32);
 extern void checkpoint_save(void *,void *);
-extern void func_00388550(void *,void *,s32);
-extern void func_00399C90(s32,s32);
+extern void copy_memory_aligned_us(void *,void *,s32);
+extern void autosave_request_us(s32,s32);
 extern void message_show(s32,s32,s32);
-void checkpoint_moby_update(CheckpointMoby *m) {
-    CheckpointMobyVars *p = m->p;
+/* Update of a checkpoint moby: once its conditions hold and the hero is in its trigger cuboid,
+   saves a checkpoint just above the ground at the moby, with its rotation. It re-arms after the
+   hero leaves only if set to repeat. */
+void checkpoint_moby_update_us(struct CheckpointMessageMoby *m) {
+    struct CheckpointMessageMobyUnk68 *p = m->pvars;
     vu0_v4 pos;
     s32 i;
     s32 b;
@@ -87,7 +82,7 @@ void checkpoint_moby_update(CheckpointMoby *m) {
         p->timer = 0;
         return;
     }
-    if (p->area != -1 && !(progress_flags_us[p->area + (D_001D545C_sda << 4)] & 0x80)) {
+    if (p->unk_18 != -1 && !(progress_flags_us[p->unk_18 + (D_001D545C_sda << 4)] & 0x80)) {
         return;
     }
     if ((p->flags & 2) && hero_body_kind_us[0] != 1) {
@@ -102,10 +97,10 @@ void checkpoint_moby_update(CheckpointMoby *m) {
     if ((p->flags & 32) && hero_state_us[0] == 49) {
         return;
     }
-    if (p->state == 2 && func_00388398(&p->timer)) {
+    if (p->state == 2 && timer_tick_us(&p->timer)) {
         p->state = 0;
     }
-    if (!func_0037E0F0(hero_position_us, p->id, 0) && !moby_spent_by_uid_florana_us.bits[m->index]) {
+    if (!point_in_cuboid_us(hero_position_us, p->cuboid_index, 0) && !moby_spent_by_uid_florana_us.bits[m->index]) {
         b = moby_kill_counts_us[(m->index >> 1) + (D_001D545C_sda << 10)];
         if (m->index & 1) {
             if ((b >> 4) & 7) {
@@ -120,19 +115,19 @@ check:
     if (!game_mode_in_cutscene()) {
         if (!p->state || (p->repeat && !p->timer)) {
             p->state = 1;
-            progress_flag_set(m->area);
-            *(vu0_q *)&pos = *(vu0_q *)&m->pos;
-            pos.z = func_003BE7F0(&pos, 0, 0, 0.5f);
+            progress_flag_set(m->flag);
+            pos = m->pos;
+            pos.z = raycast_down_height_us(&pos, 0, 0, 0.5f);
             if (fabs_asm(m->pos.z - pos.z) > 2.0f) {
                 pos.z = m->pos.z;
             }
             if (level_current_us != 24) {
                 checkpoint_save(&pos, &m->rot);
             } else {
-                if (hero_us.mode == 4) {
+                if (hero_us.body_kind == 4) {
                     return;
                 }
-                func_00388550(checkpoint_saved_data_florana_us, checkpoint_current_data_florana_us, 0x404);
+                copy_memory_aligned_us(checkpoint_saved_data_florana_us, checkpoint_current_data_florana_us, 0x404);
                 level = level_current_us;
                 off = (level << 4) - 2;
                 src = &checkpoint_current_data_florana_us[0x404];
@@ -158,27 +153,27 @@ check:
                     }
                 }
                 moby_spent_by_uid_florana_us.active = 1;
-                *(vu0_q *)&moby_spent_by_uid_florana_us.pos = *(vu0_q *)&pos;
+                moby_spent_by_uid_florana_us.pos = pos;
                 *(vu0_q *)&moby_spent_by_uid_florana_us.rot = *(vu0_q *)&m->rot;
-                moby_spent_by_uid_florana_us.a = hero_us.ptr->a;
-                moby_spent_by_uid_florana_us.b = hero_us.ptr->b;
-                moby_spent_by_uid_florana_us.mode = hero_us.mode;
-                moby_spent_by_uid_florana_us.ptr = hero_us.ptr;
-                moby_spent_by_uid_florana_us.n = hero_us.n;
-                moby_spent_by_uid_florana_us.c = sound_slots_base_us.n;
-                moby_spent_by_uid_florana_us.d = sound_slots_base_us.a;
-                moby_spent_by_uid_florana_us.e = sound_slots_base_us.b;
-                moby_spent_by_uid_florana_us.f = sound_slots_base_us.c;
-                moby_spent_by_uid_florana_us.o = sound_stream_state_us[0x24];
-                moby_spent_by_uid_florana_us.p = current_chunk_florana_us[0];
-                moby_spent_by_uid_florana_us.g = fog_red_florana_us;
-                moby_spent_by_uid_florana_us.h = fog_green_florana_us;
-                moby_spent_by_uid_florana_us.i = fog_blue_florana_us;
-                moby_spent_by_uid_florana_us.j = fog_near_distance_florana_us;
-                moby_spent_by_uid_florana_us.k = fog_far_distance_florana_us;
-                moby_spent_by_uid_florana_us.l = fog_near_intensity_florana_us;
-                moby_spent_by_uid_florana_us.m = fog_far_intensity_florana_us;
-                func_00399C90(0, level_change_source_level_us);
+                moby_spent_by_uid_florana_us.unk_30 = ((CheckpointHeroRecord *)hero_us.body_moby)->a;
+                moby_spent_by_uid_florana_us.unk_34 = ((CheckpointHeroRecord *)hero_us.body_moby)->b;
+                moby_spent_by_uid_florana_us.body_kind = hero_us.body_kind;
+                *(CheckpointHeroRecord **)&moby_spent_by_uid_florana_us.ptr = (CheckpointHeroRecord *)hero_us.body_moby;
+                moby_spent_by_uid_florana_us.unk_5C = hero_us.unk_287A;
+                moby_spent_by_uid_florana_us.unk_38 = sound_slots_base_us.reverb_depth;
+                moby_spent_by_uid_florana_us.unk_3C = sound_slots_base_us.table_head[64];
+                moby_spent_by_uid_florana_us.unk_3D = sound_slots_base_us.table_head[65];
+                moby_spent_by_uid_florana_us.unk_3E = sound_slots_base_us.table_head[66];
+                moby_spent_by_uid_florana_us.unk_C64 = sound_stream_state_us[0x24];
+                moby_spent_by_uid_florana_us.unk_C68 = current_chunk_florana_us[0];
+                moby_spent_by_uid_florana_us.fog_red_florana = fog_red_florana_us;
+                moby_spent_by_uid_florana_us.fog_green_florana = fog_green_florana_us;
+                moby_spent_by_uid_florana_us.fog_blue_florana = fog_blue_florana_us;
+                moby_spent_by_uid_florana_us.unk_44 = fog_near_distance_florana_us;
+                moby_spent_by_uid_florana_us.unk_48 = fog_far_distance_florana_us;
+                moby_spent_by_uid_florana_us.unk_4C = fog_near_intensity_florana_us;
+                moby_spent_by_uid_florana_us.unk_50 = fog_far_intensity_florana_us;
+                autosave_request_us(0, level_change_source_level_us);
             }
             checkpoint_current_florana_us.bits[m->index] = 0;
             moby_spent_by_uid_florana_us.bits[m->index] = 0;
@@ -204,7 +199,7 @@ inactive:
             p->state = 2;
         }
     }
-    if (!m->state && (progress_flags_us[m->area + (level_current_us << 4)] & 0x80)) {
+    if (!m->state && (progress_flags_us[m->flag + (level_current_us << 4)] & 0x80)) {
         m->state = 1;
     }
 }

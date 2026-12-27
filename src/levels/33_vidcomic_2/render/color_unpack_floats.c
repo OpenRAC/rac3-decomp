@@ -2,10 +2,10 @@
 #include "names/levels/level_33.h"
 
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
+    f32 red;
+    f32 unk_04;
+    f32 unk_08;
+    f32 alpha;
 } ColorFloats;
 
 /* localdecomp:start func_L33_00344F88 */
@@ -16,18 +16,18 @@ void color_unpack_floats(ColorFloats *out, s32 color) {
     s32 alpha;
     f32 red;
     if (out != 0) {
-        out->f4 = (f32)((color & 0xFF00) >> 8);
+        out->unk_04 = (f32)((color & 0xFF00) >> 8);
         red = (f32)(color & 0xFF);
-        out->f8 = (f32)(s32)(((u32)color >> 16) & 0xFF);
-        out->f0 = red;
+        out->unk_08 = (f32)(s32)(((u32)color >> 16) & 0xFF);
+        out->red = red;
         t = color & 0xFF000000;
         alpha = t >> 24;
         if (alpha >= 0) {
-            out->fC = (f32)alpha;
+            out->alpha = (f32)alpha;
         } else {
             s32 x = (alpha & 1) | (t >> 25);
             f32 y = (f32)x;
-            out->fC = y + y;
+            out->alpha = y + y;
         }
     }
 }

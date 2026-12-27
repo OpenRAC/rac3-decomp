@@ -1,18 +1,17 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/range_table_remove.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct {
-    unsigned long *f0;
-    s32 f4;
-} BitSet_004FCA98;
 
 /* localdecomp:start func_L39_004FE1C8 */
-typedef struct { u8 b[16]; } V16_4FE1C8;
 extern s32 modexp_range_count __attribute__((section(".data")));
-extern V16_4FE1C8 modexp_range_table[];
-/* range_table_remove: Removes entry idx from the table of 32 registered modulus-size ranges (`modexp_range_table`, 16 bytes per entry; count in `modexp_range_count`) by moving the later entries down.
- * Parameter idx the entry. Returns 0, or 1 when idx is past the end. */
+extern struct ModexpRangeTable modexp_range_table[];
+/*
+ * Removes entry idx from the table of 32 registered modulus-size ranges (`modexp_range_table`, 16
+ * bytes per entry; count in `modexp_range_count`) by moving the later entries down. Parameter idx
+ * the entry. Returns 0, or 1 when idx is past the end.
+ */
 s32 range_table_remove(s32 index) {
     s32 count = modexp_range_count;
     s32 i;
@@ -28,8 +27,11 @@ s32 range_table_remove(s32 index) {
 /* localdecomp:end func_L39_004FE1C8 */
 
 /* localdecomp:start func_L39_004FE250 */
-/* range_table_insert: Inserts an entry (a, b, c, d) at position pos in the table of 32 registered ranges, moving later entries up.
- * Parameters: a the implementation, b the low bound, c the high bound, d the flags, pos the position. Returns 0, or 1 when the table is full (32 entries). */
+/*
+ * Inserts an entry (a, b, c, d) at position pos in the table of 32 registered ranges, moving later
+ * entries up. Parameters: a the implementation, b the low bound, c the high bound, d the flags,
+ * pos the position. Returns 0, or 1 when the table is full (32 entries).
+ */
 s32 range_table_insert(s32 impl, s32 lo, s32 hi, s32 flags, s32 pos) {
     s32 i;
 
@@ -41,10 +43,10 @@ s32 range_table_insert(s32 impl, s32 lo, s32 hi, s32 flags, s32 pos) {
         modexp_range_table[i] = (modexp_range_table - 1)[i];
         i--;
     }
-    ((s32 *)&modexp_range_table[i])[0] = impl;
-    ((s32 *)&modexp_range_table[i])[1] = lo;
-    ((s32 *)&modexp_range_table[i])[2] = hi;
-    ((s32 *)&modexp_range_table[i])[3] = flags;
+    modexp_range_table[i].get_impl = impl;
+    modexp_range_table[i].lo_bits = lo;
+    modexp_range_table[i].hi_bits = hi;
+    modexp_range_table[i].flags = flags;
     modexp_range_count++;
     return 0;
 }
@@ -54,22 +56,21 @@ LINKER_REMNANT("asm/levels", func_L39_004FE320);
 
 /* localdecomp:start func_L39_004FE328 */
 typedef struct ModExpImpl {
-    s32 f0;
-    s32 f4;
-    s32 (*f8)(struct ModExpImpl *);
+    s32 unk_00;
+    s32 unk_04;
+    s32 (*unk_08)(struct ModExpImpl *);
 } ModExpImpl;
 
-typedef struct ModExpRange {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-} ModExpRange;
-extern ModExpRange modexp_range_table_004FE328[];
+extern struct ModexpRangeTable modexp_range_table_004FE328[];
 
-/* range_table_register: Registers an implementation for a range of operand sizes. It initialises the implementation through its method at +8, converts word counts to bit counts (lo * 64 - 63 .. hi * 64) unless flag 2 is set, fills a missing bound from the object, then inserts the range in order and trims the ranges it overlaps.
- * Parameters: a0 a function returning the implementation object, lo and hi the size bounds (-1 for open), flags (bit 0 reserved range, bit 1 sizes already in bits).
- * Returns 0, or the error from the initialiser or the insert. */
+/*
+ * Registers an implementation for a range of operand sizes. It initialises the implementation
+ * through its method at +8, converts word counts to bit counts (lo * 64 - 63 .. hi * 64) unless
+ * flag 2 is set, fills a missing bound from the object, then inserts the range in order and trims
+ * the ranges it overlaps. Parameters: a0 a function returning the implementation object, lo and hi
+ * the size bounds (-1 for open), flags (bit 0 reserved range, bit 1 sizes already in bits).
+ * Returns 0, or the error from the initialiser or the insert.
+ */
 s32 range_table_register(s32 get_impl, s32 lo_bits, s32 hi_bits, s32 flags) {
     ModExpImpl *(*getobj)(void) = (ModExpImpl *(*)(void))get_impl;
     ModExpImpl *impl;
@@ -80,7 +81,7 @@ s32 range_table_register(s32 get_impl, s32 lo_bits, s32 hi_bits, s32 flags) {
     s32 entry_reserved;
 
     impl = getobj();
-    status = impl->f8(impl);
+    status = impl->unk_08(impl);
     if (status != 0) {
         return status;
     }
@@ -94,15 +95,15 @@ s32 range_table_register(s32 get_impl, s32 lo_bits, s32 hi_bits, s32 flags) {
     }
     if (lo_bits == -1 || hi_bits == -1) {
         if (lo_bits == -1) {
-            if (impl->f0 != 0) {
-                lo_bits = (impl->f0 - 1) * 64 + 1;
+            if (impl->unk_00 != 0) {
+                lo_bits = (impl->unk_00 - 1) * 64 + 1;
             } else {
                 lo_bits = 0;
             }
         }
         if (hi_bits == -1) {
-            if (impl->f0 != 0) {
-                hi_bits = impl->f0 * 64;
+            if (impl->unk_00 != 0) {
+                hi_bits = impl->unk_00 * 64;
             } else {
                 hi_bits = 0x7FFFFFFF;
             }
@@ -112,12 +113,12 @@ s32 range_table_register(s32 get_impl, s32 lo_bits, s32 hi_bits, s32 flags) {
     reserved = flags & 1;
     first_free = -1;
     for (i = 0; i < modexp_range_count; i++) {
-        entry_reserved = modexp_range_table_004FE328[i].fC & 1;
+        entry_reserved = modexp_range_table_004FE328[i].flags & 1;
         if (!entry_reserved && first_free == -1) {
             first_free = i;
         }
         if ((reserved && entry_reserved) == reserved) {
-            if (!(modexp_range_table_004FE328[i].f4 < lo_bits)) {
+            if (!(modexp_range_table_004FE328[i].lo_bits < lo_bits)) {
                 break;
             }
         }
@@ -138,10 +139,10 @@ s32 range_table_register(s32 get_impl, s32 lo_bits, s32 hi_bits, s32 flags) {
         return 0;
     }
     if (reserved) {
-        while ((entry_reserved = modexp_range_table_004FE328[i].fC & 1) == reserved) {
-            if (hi_bits < modexp_range_table_004FE328[i].f8) {
-                if (!(hi_bits < modexp_range_table_004FE328[i].f4)) {
-                    modexp_range_table_004FE328[i].f4 = hi_bits + 1;
+        while ((entry_reserved = modexp_range_table_004FE328[i].flags & 1) == reserved) {
+            if (hi_bits < modexp_range_table_004FE328[i].hi_bits) {
+                if (!(hi_bits < modexp_range_table_004FE328[i].lo_bits)) {
+                    modexp_range_table_004FE328[i].lo_bits = hi_bits + 1;
                     break;
                 }
             } else {
@@ -154,15 +155,15 @@ s32 range_table_register(s32 get_impl, s32 lo_bits, s32 hi_bits, s32 flags) {
         }
     } else {
         for (;;) {
-            if (!(hi_bits < modexp_range_table_004FE328[i].f8)) {
+            if (!(hi_bits < modexp_range_table_004FE328[i].hi_bits)) {
                 range_table_remove(i);
                 if (!(i < modexp_range_count)) {
                     goto done;
                 }
                 continue;
             }
-            if (!(hi_bits < modexp_range_table_004FE328[i].f4)) {
-                modexp_range_table_004FE328[i].f4 = hi_bits + 1;
+            if (!(hi_bits < modexp_range_table_004FE328[i].lo_bits)) {
+                modexp_range_table_004FE328[i].lo_bits = hi_bits + 1;
             }
             break;
         }
@@ -173,46 +174,44 @@ done:
 /* localdecomp:end func_L39_004FE328 */
 
 /* localdecomp:start func_L39_004FE608 */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; } S_004FE608;
-extern S_004FE608 modexp_range_table_004FE608[];
-/* range_table_lookup: Finds the implementation registered for an operand size: the first entry whose range holds it (preferring a non-reserved one). The size is converted to bits unless flag 2 is set.
- * Parameters: a the size, flags. Returns the implementation, or 0. */
+extern struct ModexpRangeTable modexp_range_table_004FE608[];
+/*
+ * Finds the implementation registered for an operand size: the first entry whose range holds it
+ * (preferring a non-reserved one). The size is converted to bits unless flag 2 is set. Parameters:
+ * a the size, flags. Returns the implementation, or 0.
+ */
 s32 range_table_lookup(s32 size, s32 flags) {
     s32 bits = (flags & 2) ? size : size << 6;
     s32 reserved_hit = -1;
     s32 i = 0;
     if (i < modexp_range_count) {
         do {
-            if (modexp_range_table_004FE608[i].f8 >= bits) {
-                if (bits < modexp_range_table_004FE608[i].f4) break;
-                if (!(modexp_range_table_004FE608[i].fC & 1)) return modexp_range_table_004FE608[i].f0;
+            if (modexp_range_table_004FE608[i].hi_bits >= bits) {
+                if (bits < modexp_range_table_004FE608[i].lo_bits) break;
+                if (!(modexp_range_table_004FE608[i].flags & 1)) return modexp_range_table_004FE608[i].get_impl;
                 reserved_hit = i;
             }
             i++;
         } while (i < modexp_range_count);
     }
-    if (reserved_hit != -1) return modexp_range_table_004FE608[reserved_hit].f0;
+    if (reserved_hit != -1) return modexp_range_table_004FE608[reserved_hit].get_impl;
     return 0;
 }
 /* localdecomp:end func_L39_004FE608 */
 
 /* localdecomp:start func_L39_004FE6B0 */
-typedef struct ModExpRegistration {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-} ModExpRegistration;
 extern s32 range_table_register(s32, s32, s32, s32);
 
-/* range_table_register_all: Registers every entry of a zero-terminated array of (implementation, lo, hi, flags) records with range_table_register.
- * Parameter a0 is the array. Returns 0. */
-s32 range_table_register_all(ModExpRegistration *entries)
+/*
+ * Registers every entry of a zero-terminated array of (implementation, lo, hi, flags) records with
+ * range_table_register. Parameter a0 is the array. Returns 0.
+ */
+s32 range_table_register_all(struct ModexpRangeTable *entries)
 {
     s32 i = 0;
 
-    while (entries[i].f0 != 0) {
-        range_table_register(entries[i].f0, entries[i].f4, entries[i].f8, entries[i].fC);
+    while (entries[i].get_impl != 0) {
+        range_table_register(entries[i].get_impl, entries[i].lo_bits, entries[i].hi_bits, entries[i].flags);
         i++;
     }
     return 0;
@@ -234,15 +233,15 @@ typedef struct CTX_004FE728 {
 } CTX_004FE728;
 
 typedef struct MONT_004FE728 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
     BigNum rr;
 } MONT_004FE728;
 
 extern s32 BN_num_bits(BigNum *);
 extern s32 BN_set_word(BigNum *, unsigned long);
-extern MONT_004FE728 *func_L39_004FCF40(void);
+extern MONT_004FE728 *bn_mont_ctx_new(void);
 extern s32 BN_MONT_CTX_set(MONT_004FE728 *, BigNum *, CTX_004FE728 *);
 extern void BN_init(BigNum *);
 extern s32 BN_ucmp(BigNum *, BigNum *);
@@ -254,11 +253,12 @@ extern s32 BN_from_montgomery(BigNum *, BigNum *, MONT_004FE728 *, CTX_004FE728 
 extern void BN_MONT_CTX_free(MONT_004FE728 *);
 extern void BN_clear_free(BigNum *);
 
-/* BN_mod_exp2_mont: computes (base1^exponent1 * base2^exponent2) mod modulus with Montgomery
-   multiplication, scanning both exponents together with a 2-bit window (a 4 by 4 table of
-   products). The modulus must be odd. Parameters: result, the two base and exponent pairs,
-   modulus, ctx temporaries, mont_in an optional Montgomery context. Returns 1 on success, 0 on
-   failure. */
+/*
+ * Computes (base1^exponent1 * base2^exponent2) mod modulus with Montgomery multiplication,
+ * scanning both exponents together with a 2-bit window (a 4 by 4 table of products). The modulus
+ * must be odd. Parameters: result, the two base and exponent pairs, modulus, ctx temporaries,
+ * mont_in an optional Montgomery context. Returns 1 on success, 0 on failure.
+ */
 s32 BN_mod_exp2_mont(BigNum *result, BigNum *base1, BigNum *exponent1, BigNum *base2, BigNum *exponent2,
                       BigNum *modulus, CTX_004FE728 *ctx, MONT_004FE728 *mont_in) {
     s32 i, j, k, bits, bits1, bits2, ret = 0, wstart, wend, window, xvalue, yvalue;
@@ -283,7 +283,7 @@ s32 BN_mod_exp2_mont(BigNum *result, BigNum *base1, BigNum *exponent1, BigNum *b
     if (mont_in != 0) {
         mont = mont_in;
     } else {
-        if ((mont = func_L39_004FCF40()) == 0) goto err;
+        if ((mont = bn_mont_ctx_new()) == 0) goto err;
         if (!BN_MONT_CTX_set(mont, modulus, ctx)) goto err;
     }
 
@@ -379,15 +379,19 @@ err:
 /* localdecomp:end func_L39_004FE728 */
 
 /* localdecomp:start func_L39_004FECA0 */
-typedef struct { s32 tos; BigNum bn[13]; s32 flags; } BigNumCtx;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    /* 0x000 */ s32 tos;
+    /* 0x004 */ BigNum bn[13];
+    /* 0x108 */ s32 flags;
+} BigNumCtx;
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
     BigNum RR;
     BigNum N;
     char _p[0x48 - 0x34];
-    unsigned long n0;
+    unsigned long mont_n;
 } MontgomeryCtx;
 extern BigNum *BN_copy(BigNum *, BigNum *);
 extern s32 bn_exp_recipe_select(BigNum *, unsigned char **, s32, BigNumCtx *);
@@ -399,12 +403,14 @@ extern void bn_sqr_normal(unsigned long *, unsigned long *, s32, unsigned long *
 extern void *mp_memcpy(void *, void *, s32);
 extern void bn_fix_top(BigNum *);
 
-/* bn_mod_exp_mont_recipe: computes base^exponent mod the modulus with Montgomery multiplication
-   on raw word arrays, driven by a recipe string derived from the exponent: it is walked as pairs
-   (operand, squarings), meaning multiply by the table entry the operand selects, then square
-   that many times. The modulus must be odd; a zero base or exponent, or an exponent of one,
-   short-circuits. Parameters: result, base, exponent, mod the modulus, ctx temporaries, mont_in
-   an optional Montgomery context. Returns 1 on success, 0 on failure. */
+/*
+ * Computes base^exponent mod the modulus with Montgomery multiplication on raw word arrays, driven
+ * by a recipe string derived from the exponent: it is walked as pairs (operand, squarings),
+ * meaning multiply by the table entry the operand selects, then square that many times. The
+ * modulus must be odd; a zero base or exponent, or an exponent of one, short-circuits. Parameters:
+ * result, base, exponent, mod the modulus, ctx temporaries, mont_in an optional Montgomery
+ * context. Returns 1 on success, 0 on failure.
+ */
 s32 bn_mod_exp_mont_recipe(BigNum *result, BigNum *base, BigNum *exponent, BigNum *mod, BigNumCtx *ctx, MontgomeryCtx *mont_in) {
     s32 ret = 0;
     unsigned char *recipe = 0;
@@ -438,7 +444,7 @@ s32 bn_mod_exp_mont_recipe(BigNum *result, BigNum *base, BigNum *exponent, BigNu
     if (mont_in != 0) {
         mont = mont_in;
     } else {
-        mont = (MontgomeryCtx *)func_L39_004FCF40();
+        mont = (MontgomeryCtx *)bn_mont_ctx_new();
         if (mont == 0) {
             goto err;
         }
@@ -482,7 +488,7 @@ s32 bn_mod_exp_mont_recipe(BigNum *result, BigNum *base, BigNum *exponent, BigNu
     if (table_bn->max < j) bn_expand(table_bn, j);
     if (product_bn->max < words * 2) bn_expand(product_bn, words * 2);
 
-    mont_n0 = mont->n0;
+    mont_n0 = mont->mont_n;
     mod_words = mont->N.d;
     rr_words = mont->RR.d;
     odd_powers[0] = table_bn->d;
@@ -544,30 +550,43 @@ err:
 
 /* localdecomp:start func_L39_004FF3B0 */
 extern u8 modexp_engine_method_table[];
-/* modexp_engine_methods: Returns the address of the modular exponentiation engine method table (`modexp_engine_method_table`). */
+/*
+ * Returns the address of the modular exponentiation engine method table
+ * (`modexp_engine_method_table`).
+ */
 void *modexp_engine_methods(void) {
     return modexp_engine_method_table;
 }
 /* localdecomp:end func_L39_004FF3B0 */
 
 /* localdecomp:start func_L39_004FF3C0 */
-typedef struct { void *f0; u8 pad[0xC]; void *f10; s32 f14; s32 f18; s32 f1c; } ModExpEngine;
+typedef struct {
+    /* 0x00 */ void *unk_00;
+    /* 0x04 */ u8 pad[0xC];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 f1c;
+} ModExpEngine;
 extern void *CRYPTO_malloc(s32);
 extern void mp_memset(void *, s32, s32);
-extern void func_L39_004FCF88(void *);
-/* modexp_engine_new: Creates a modular exponentiation engine record (0x78 bytes): the method table pointer, and a Montgomery record at +0x20 set up with BN_MONT_CTX_init, with no modulus and no recipe yet.
- * Parameters: a0 the method table, a1 receives the new engine. Returns 0, or 1 when out of memory. */
+extern void bn_mont_ctx_init(void *);
+/*
+ * Creates a modular exponentiation engine record (0x78 bytes): the method table pointer, and a
+ * Montgomery record set up with BN_MONT_CTX_init, with no modulus and no recipe yet. Parameters:
+ * a0 the method table, a1 receives the new engine. Returns 0, or 1 when out of memory.
+ */
 s32 modexp_engine_new(void *methods, s32 *out_engine) {
     ModExpEngine *engine = CRYPTO_malloc(0x78);
     if (engine == 0) {
         return 1;
     }
     mp_memset(engine, 0, 0x20);
-    engine->f0 = methods;
-    engine->f10 = engine + 1;
-    func_L39_004FCF88(engine + 1);
-    engine->f14 = 0;
-    engine->f18 = 0;
+    engine->unk_00 = methods;
+    engine->unk_10 = engine + 1;
+    bn_mont_ctx_init(engine + 1);
+    engine->unk_14 = 0;
+    engine->unk_18 = 0;
     *out_engine = (s32)engine;
     return 0;
 }

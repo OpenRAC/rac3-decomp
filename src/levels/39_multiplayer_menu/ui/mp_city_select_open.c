@@ -21,7 +21,10 @@ typedef struct {
     u8 pad88[0x90 - 0x88];
     void (*setRowHeight)(CitySelectWidget *, f32);
 } CitySelectWidgetMethods;
-struct CitySelectWidget { u8 pad[0x60]; CitySelectWidgetMethods *methods; };
+struct CitySelectWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ CitySelectWidgetMethods *methods;
+};
 typedef struct {
     u8 pad[0x110];
     CitySelectWidget *title;
@@ -41,8 +44,10 @@ void mp_menu_set_footer_left(void *, s32);
 void mp_menu_enter(void *);
 extern s32 text_get();
 
-/* mp_city_select_open: (screen) Screen 36 (City Select). Set up the list with a waiting message
- * and clear the result and revision. */
+/*
+ * Screen 36 (City Select). Set up the list with a waiting message and clear the result and
+ * revision.
+ */
 void mp_city_select_open(CitySelectScreen *screen) {
     s32 names[1];
 

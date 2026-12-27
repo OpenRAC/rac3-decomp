@@ -5,22 +5,11 @@
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l02_001de99c.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_vehicles.h"
 
-typedef struct LayeredWaterScrollVars {
-    u8 pad00[0x10];
-    s32 f10;
-    s32 f14;
-    u8 pad18[0xC];
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    u8 pad34[0x20];
-    f32 f54;
-    f32 f58;
-    u8 pad5C[4];
-    f32 f60[1];
-} LayeredWaterScrollVars;
 
 /* declared by functions of L02_003A2C98.c, which this file was cut from */
 extern f32 angle_add(f32, f32);
@@ -30,34 +19,18 @@ extern f32 fast_sin(f32);
 /* localdecomp:start func_L02_003A2EC8 */
 #include "vu0.h"
 #include "structs/hero.h"
-typedef struct V4_003A2EC8 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_003A2EC8;
 
-typedef struct V3_003A2EC8 {
-    f32 x, y, z;
-} V3_003A2EC8;
-
-typedef struct V2_003A2EC8 {
-    f32 x, y;
-} V2_003A2EC8;
-
-typedef struct Path_003A2EC8 {
-    s32 count;
-    u8 pad04[0xC];
-    V4_003A2EC8 pts[1];
-} Path_003A2EC8;
 
 typedef struct LayeredWaterVars {
-    u8 c0[4];
+    u8 unk_00[4];
     u8 pad04[4];
     u8 c1[4];
     u8 pad0C[4];
-    s32 f10;
+    s32 unk_10;
     s32 layer_count;
     s32 texture;
     u8 pad1C[0x18];
-    s32 f34;
+    s32 unk_34;
     u8 pad38[4];
     s32 path_index;
     f32 spin_period;
@@ -67,27 +40,21 @@ typedef struct LayeredWaterVars {
     f32 spin_direction;
     u8 pad54[8];
     s32 end_fade_count;
-    V2_003A2EC8 scroll[4];
-    V4_003A2EC8 center;
+    Vec2f scroll[4];
+    vu0_v4 center;
     s32 wave_height;
     f32 wave_phase;
     s32 linked_moby_index;
     f32 wave_speed;
 } LayeredWaterVars;
 
-typedef struct LayeredWaterMoby {
-    u8 pad00[0x10];
-    V4_003A2EC8 pos;
-    u8 pad20[0x48];
-    LayeredWaterVars *vars;
-} LayeredWaterMoby;
 
 extern struct Hero hero;
-extern Path_003A2EC8 *map_path_table[];
+extern struct MapPathTable *map_path_table[];
 typedef struct Fog_003A2EC8 {
     u8 pad[0x238];
-    f32 f238;
-    f32 f23C;
+    f32 saved_fog_near;
+    f32 saved_fog_far;
 } Fog_003A2EC8;
 extern Fog_003A2EC8 D_L02_001E5E40;
 extern u8 D_L02_001D60F8;
@@ -96,11 +63,7 @@ extern f32 D_L02_001DDCA0;
 __asm__(".extern D_L02_001DDCA0, 4");
 extern u8 *moby_array;
 extern s32 level_frame_count;
-typedef struct Cam_003A2EC8 {
-    u8 pad[0x140];
-    V4_003A2EC8 pos;
-} Cam_003A2EC8;
-extern Cam_003A2EC8 camera_view;
+extern struct CameraView camera_view;
 extern f32 layered_water_layer_fade_heights_florana[4] __attribute__((section(".sdata")));
 __asm__(".extern D_L02_001DC9A8, 16");
 extern f32 layered_water_layer_alphas_florana[4] __attribute__((section(".sdata")));
@@ -115,23 +78,21 @@ extern long fx_tex0(s32);
 extern void fx_strip_vu1_setup(void);
 extern s32 colour_lerp(s32, s32, f32);
 extern void fx_strip(s32, void *, void *, void *, s32);
-extern f32 angle_add(f32, f32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
+
 
 /* Draw callback of the path-shaped water surface. It draws the path's points as a base strip
    with faded ends and an optional wave, then draws each texture layer over it, with the texture
    coordinates optionally spun around a center. */
-void layered_water_draw_l02(LayeredWaterMoby *moby) {
-    V2_003A2EC8 d;
-    V4_003A2EC8 c;
-    V2_003A2EC8 spun[64];
-    V3_003A2EC8 pos[64];
+void layered_water_draw_l02(struct Moby *moby) {
+    Vec2f d;
+    vu0_v4 c;
+    Vec2f spun[64];
+    Vec3f pos[64];
     s32 colors[64];
     s32 clear_colors[64];
-    V2_003A2EC8 uv[64];
+    Vec2f uv[64];
     LayeredWaterVars *pvars;
-    Path_003A2EC8 *path;
+    struct MapPathTable *path;
     f32 saved_fog_near, saved_fog_far;
     f32 scale;
     f32 height_dist;
@@ -143,19 +104,19 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
     s32 i, j;
 
 
-    saved_fog_near = D_L02_001E5E40.f238;
-    saved_fog_far = D_L02_001E5E40.f23C;
-    pvars = moby->vars;
+    saved_fog_near = D_L02_001E5E40.saved_fog_near;
+    saved_fog_far = D_L02_001E5E40.saved_fog_far;
+    pvars = *(struct LayeredWaterVars **)&moby->pvar;
     path = map_path_table[pvars->path_index];
     if (hero.state != 0x1C && D_L02_001D60F8 == 0) {
-        D_L02_001E5E40.f238 = 255.0f;
-        D_L02_001E5E40.f23C = 249.9f;
+        D_L02_001E5E40.saved_fog_near = 255.0f;
+        D_L02_001E5E40.saved_fog_far = 249.9f;
     }
     scale = D_L02_001DDCA0 * 2.5f;
     packet_set_gs_register(0x42, 0x3200000044);
     packet_set_gs_register(8, 0);
     packet_set_gs_register(0x14, 0xFF9000000260);
-    fade = (pvars->c0[3] & 0x80) && pvars->end_fade_count == 0;
+    fade = (pvars->unk_00[3] & 0x80) && pvars->end_fade_count == 0;
     if (fade) {
         packet_set_gs_register(0x47, 0x5310B);
     } else {
@@ -163,8 +124,8 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
     }
     packet_set_gs_register(6, fx_tex0(0x16));
     fx_strip_vu1_setup();
-    color0 = (pvars->c0[3] << 24) | (pvars->c0[2] << 16) | (pvars->c0[1] << 8) | pvars->c0[0];
-    color0_clear = (pvars->c0[2] << 16) | (pvars->c0[1] << 8) | pvars->c0[0];
+    color0 = (pvars->unk_00[3] << 24) | (pvars->unk_00[2] << 16) | (pvars->unk_00[1] << 8) | pvars->unk_00[0];
+    color0_clear = (pvars->unk_00[2] << 16) | (pvars->unk_00[1] << 8) | pvars->unk_00[0];
     if (hero.state != 0x7D && game_mode_current == 0) {
         pvars->wave_phase = angle_add(pvars->wave_phase, pvars->wave_speed * 0.017453292f);
     }
@@ -191,7 +152,7 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
         }
     }
     if (pvars->linked_moby_index != -1) {
-        *(f32 *)(moby_array + (pvars->linked_moby_index << 8) + 0x18) = pos[0].z;
+        ((struct Moby *)(moby_array + (pvars->linked_moby_index << 8)))->position.z = pos[0].z;
     }
     fx_strip(path->count, pos, colors, uv, 1);
     if (pvars->spin_period != 0.0f) {
@@ -205,7 +166,7 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
         sn = fast_cos(a);
         cs = fast_sin(a);
         if (pvars->spin_about_moby != 0) {
-            c = moby->pos;
+            c = moby->position;
         } else {
             c = pvars->center;
         }
@@ -216,12 +177,12 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
             spun[i].y = d.y * sn - d.x * cs + c.y;
         }
     }
-    if (pvars->f10 != 0 && pvars->layer_count >= 3) {
+    if (pvars->unk_10 != 0 && pvars->layer_count >= 3) {
         layer_scales = layered_water_uv_scales_paired_florana;
     } else {
         layer_scales = D_L02_001DC948_003A2EC8;
     }
-    if (pvars->f10 != 0) {
+    if (pvars->unk_10 != 0) {
         packet_set_gs_register(6, fx_tex0(pvars->texture + 100));
     } else {
         packet_set_gs_register(0x42, 0x8000000048);
@@ -229,11 +190,11 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
     packet_set_gs_register(8, 0);
     packet_set_gs_register(0x14, 0xFF9000000260);
     packet_set_gs_register(0x47, 0x513F1);
-    height_dist = fabs_asm(camera_view.pos.z - moby->pos.z);
+    height_dist = fabs_asm(camera_view.z - moby->position.z);
     if (height_dist < 10.0f) {
         height_dist = 10.0f;
     }
-    fade = (pvars->c0[3] & 0x80) && pvars->end_fade_count == 0;
+    fade = (pvars->unk_00[3] & 0x80) && pvars->end_fade_count == 0;
     if (fade) {
         h = height_dist * D_L02_001DDCA0 * 2e-05f * 1.05f;
         if (h < 0.15f) {
@@ -245,7 +206,7 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
             h = 0.125f;
         }
     }
-    if (camera_view.pos.z < moby->pos.z) {
+    if (camera_view.z < moby->position.z) {
         h = -h;
     }
     color1 = (pvars->c1[3] << 24) | (pvars->c1[2] << 16) | (pvars->c1[1] << 8) | pvars->c1[0];
@@ -266,18 +227,18 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
     for (j = 0; j < pvars->layer_count; j++) {
         f32 a = (1.0f - height_dist / layered_water_layer_fade_heights_florana[j]) * layered_water_layer_alphas_florana[j];
         f32 s;
-        V2_003A2EC8 *scroll;
+        Vec2f *scroll;
         if (1.0f < a) {
             a = 1.0f;
         } else if (a < 0.0f) {
             a = 0.0f;
         }
-        if (pvars->f10 != 0) {
+        if (pvars->unk_10 != 0) {
             if ((pvars->layer_count & 1) && j == pvars->layer_count - 1) {
                 continue;
             }
             if (j & 1) {
-                if (pvars->f34 != 0) {
+                if (pvars->unk_34 != 0) {
                     packet_set_gs_register(0x42, 0x8000000051);
                 } else {
                     packet_set_gs_register(0x42, 0x8000000058);
@@ -299,14 +260,14 @@ void layered_water_draw_l02(LayeredWaterMoby *moby) {
                 uv[i].y = (pos[i].y - pvars->center.y) * s + scroll->y;
             }
         }
-        if (pvars->f10 != 0 && (j & 1)) {
+        if (pvars->unk_10 != 0 && (j & 1)) {
             fx_strip(i, pos, clear_colors, uv, 1);
         } else {
             fx_strip(i, pos, colors, uv, 1);
         }
     }
-    D_L02_001E5E40.f238 = saved_fog_near;
-    D_L02_001E5E40.f23C = saved_fog_far;
+    D_L02_001E5E40.saved_fog_near = saved_fog_near;
+    D_L02_001E5E40.saved_fog_far = saved_fog_far;
     packet_set_gs_register(0x47, 0x5360B);
 }
 /* localdecomp:end func_L02_003A2EC8 */

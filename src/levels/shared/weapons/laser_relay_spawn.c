@@ -1,21 +1,22 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/shared_weapons_records.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L04_00379410 */
-typedef int u128_00378010 __attribute__((mode(TI)));
-extern u8 *moby_spawn(s32, s32);
-extern void laser_relay_init(u8 *);
-extern void moby_update_bounds(u8 *);
+extern struct LaserRelayRecord *moby_spawn(s32, s32);
+extern void laser_relay_init(struct LaserRelayRecord *);
+extern void moby_update_bounds(struct LaserRelayRecord *);
 /* Spawns the glowing relay (class 6239) at a point where a laser beam is redirected and returns
    it, or 0 if it could not be spawned. */
-u8 *laser_relay_spawn(u128_00378010 *position) {
-    u8 *relay = moby_spawn(6239, 128);
+struct LaserRelayRecord *laser_relay_spawn(vu0_q *position) {
+    struct LaserRelayRecord *relay = moby_spawn(6239, 128);
     if (relay != 0) {
-        *(s16 *)(relay + 50) = 64;
-        relay[48] = 40;
-        relay[32] = 0;
-        *(u128_00378010 *)(relay + 16) = *position;
+        relay->unk_32 = 64;
+        relay->unk_30 = 40;
+        relay->unk_20 = 0;
+        *(vu0_q *)&relay->unk_10 = *position;
         laser_relay_init(relay);
         moby_update_bounds(relay);
     }

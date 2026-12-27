@@ -1,10 +1,8 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "names/levels/mp_core.h"
 
-/* declared by functions of L39_005128F8.c, which this file was cut from */
-typedef struct S_005128F8 { s32 n; s32 cap; void *data; } S_005128F8;
 extern void bigint_init(s32 *);
-extern s32 bigint_mul(void *, void *, void *);
 extern s32 bigint_mod(void *, void *, void *);
 extern s32 bigint_compare(void *, void *);
 extern unsigned long func_001306F8(unsigned long, unsigned long);
@@ -33,8 +31,7 @@ void div_128_by_64(unsigned long divisor, unsigned long dividend_high, unsigned 
 /* localdecomp:end func_L39_00513D50 */
 
 /* localdecomp:start func_L39_00513DF0 */
-extern long func_00130760(long, long);
-extern unsigned long func_001306F8(unsigned long, unsigned long);
+extern long divide_u64(long, long);
 
 /* One half step of the 128 by 64 bit division: estimates a quotient digit by dividing by the top
    half of the divisor, multiplies it back by the divisor (four 32-bit products) and counts it
@@ -60,7 +57,7 @@ void div_128_by_64_half(unsigned long divisor, unsigned long dividend_high, unsi
     window_low = (dividend_high << 32) | (dividend_low >> 32);
     divisor_low = divisor & 0xFFFFFFFF;
     window_high = dividend_high >> 32;
-    estimate = func_00130760(dividend_high, divisor_high);
+    estimate = divide_u64(dividend_high, divisor_high);
     estimate_low = estimate & 0xFFFFFFFF;
     estimate_high = estimate >> 32;
     product_low = func_001306F8(estimate_low, divisor_low);
@@ -90,7 +87,12 @@ void div_128_by_64_half(unsigned long divisor, unsigned long dividend_high, unsi
 /* localdecomp:end func_L39_00513DF0 */
 
 /* localdecomp:start func_L39_00513FA0 */
-typedef struct BigNum { s32 s; s32 n; u64 *p; s32 pad; } BigNum;
+typedef struct BigNum {
+    /* 0x00 */ s32 s;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ u64 *p;
+    /* 0x0C */ s32 pad;
+} BigNum;
 extern s32 bigint_copy(void *, void *);
 extern void bigint_free(void *);
 

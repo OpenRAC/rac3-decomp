@@ -1,19 +1,15 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/math/matrix_from_angles_xyz.h"
+#include "structs/frontbin_records.h"
+#include "structs/boot_elf_records.h"
+#include "structs/math_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern void matrix_rotation_to_quaternion(void *, void *);
 extern void matrix_rotation_to_quaternion();
 extern void quaternion_from_axis_angle(f32 *, void *, f32);
 extern f32 approach_float(f32 *, f32, f32);
 extern f32 lerp(f32, f32, f32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern f32 approach_eased(f32 *, f32 *, f32, f32, f32, f32);
 /* --- end of declarations from other files --- */
 
@@ -22,12 +18,12 @@ extern s32 quat_multiply();
 extern void quat_from_axis_rotation(void *, s32, f32);
 /* Builds in out_quat the quaternion for three rotation angles: one quaternion per axis (x, y,
    z), multiplied together. */
-void matrix_from_angles_xyz(s32 *out_quat, void *angles) {
+void matrix_from_angles_xyz(s32 *out_quat, struct MatrixFromAnglesXyzAngles *angles) {
     s32 axis_quats[12];
 
-    quat_from_axis_rotation(&axis_quats[8], 0, (*(f32 *)((u8 *)angles + 0)));
-    quat_from_axis_rotation(&axis_quats[4], 1, (*(f32 *)((u8 *)angles + 4)));
-    quat_from_axis_rotation(axis_quats, 2, (*(f32 *)((u8 *)angles + 8)));
+    quat_from_axis_rotation(&axis_quats[8], 0, (angles->unk_00));
+    quat_from_axis_rotation(&axis_quats[4], 1, (angles->unk_04));
+    quat_from_axis_rotation(axis_quats, 2, (angles->unk_08));
     ((s32 (*)())quat_multiply)(out_quat, &axis_quats[8], &axis_quats[4]);
     ((s32 (*)())quat_multiply)(out_quat, out_quat, axis_quats);
 }
@@ -43,15 +39,8 @@ f32 lerp(f32 from, f32 to, f32 t) {
 /* localdecomp:end func_003C4088 */
 
 /* localdecomp:start func_003C4098 */
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) Vector_003BEB58;
-extern f32 lerp(f32, f32, f32);
 /* Linearly interpolates all four components from first to second by fraction. */
-void math_lerp_vec4(Vector_003BEB58 *output, Vector_003BEB58 first, Vector_003BEB58 second, f32 fraction) {
+void math_lerp_vec4(vu0_v4 *output, vu0_v4 first, vu0_v4 second, f32 fraction) {
     output->x = lerp(first.x, second.x, fraction);
     output->y = lerp(first.y, second.y, fraction);
     output->z = lerp(first.z, second.z, fraction);
@@ -181,36 +170,37 @@ LINKER_REMNANT("asm/remnants", func_003C4538);
 
 LINKER_REMNANT("asm/remnants", func_003C4598);
 
-typedef struct { s32 v[3]; } QuatNextAxisTable;
-extern QuatNextAxisTable quat_next_axis;
+extern QuatFromEulerQuatNextAxisTable quat_next_axis;
 /* localdecomp:start func_003C45A0 */
-/* `matrix_to_quaternion`: the boot_elf twin func_003C4958 renamed. Only the nops before its two sqrt.s and two
-   div.s differ (row 2 2 2 0, as the twin's boot_elf row: the compiler already gives the last div.s its 2 nops): DIVS. */
+/*
+ * Only the nops before its two sqrt.s and two div.s differ (row 2 2 2 0, as the twin's boot_elf
+ * row: the compiler already gives the last div.s its 2 nops): DIVS.
+ */
 #include "vu0.h"
 /* Converts the rotation part of a matrix (rows 4 floats apart) to a quaternion, choosing the
-   largest diagonal term when the trace is not positive. From boot_elf's func_003C4958. */
+   largest diagonal term when the trace is not positive. From boot_elf's `matrix_to_quaternion`. */
 void matrix_to_quaternion(void *quat_out, void *matrix_in) {
-    QuatNextAxisTable next = quat_next_axis;
+    QuatFromEulerQuatNextAxisTable next = quat_next_axis;
     f32 rotation[3][3];
     f32 *quat = quat_out;
-    f32 *matrix = matrix_in;
-    f32 trace = matrix[0] + matrix[5] + matrix[10];
+    struct MatrixToQuaternionRecord2 *matrix = matrix_in;
+    f32 trace = matrix->unk_00 + matrix->unk_14 + matrix->unk_28;
     f32 root;
     s32 i,j,k;
     if (trace > 0.0f) {
         root = sqrt_asm(trace+1.0f);
         quat[3] = root*0.5f;
         root = 0.5f/root;
-        quat[0] = (matrix[9]-matrix[6])*root;
-        quat[1] = (matrix[2]-matrix[8])*root;
-        quat[2] = (matrix[4]-matrix[1])*root;
+        quat[0] = (matrix->unk_24-matrix->unk_18)*root;
+        quat[1] = (matrix->unk_08-matrix->unk_20)*root;
+        quat[2] = (matrix->unk_10-matrix->unk_04)*root;
     } else {
-        rotation[0][0]=matrix[0]; rotation[0][1]=matrix[1]; rotation[0][2]=matrix[2];
-        rotation[1][0]=matrix[4]; rotation[1][1]=matrix[5]; rotation[1][2]=matrix[6];
-        rotation[2][0]=matrix[8]; rotation[2][1]=matrix[9]; rotation[2][2]=matrix[10];
+        rotation[0][0]=matrix->unk_00; rotation[0][1]=matrix->unk_04; rotation[0][2]=matrix->unk_08;
+        rotation[1][0]=matrix->unk_10; rotation[1][1]=matrix->unk_14; rotation[1][2]=matrix->unk_18;
+        rotation[2][0]=matrix->unk_20; rotation[2][1]=matrix->unk_24; rotation[2][2]=matrix->unk_28;
         i=0;
-        if (matrix[0]<matrix[5]) i=1;
-        if (rotation[i][i]<matrix[10]) i=2;
+        if (matrix->unk_00<matrix->unk_14) i=1;
+        if (rotation[i][i]<matrix->unk_28) i=2;
         j=next.v[i]; k=next.v[j];
         root=sqrt_asm(rotation[i][i]-(rotation[j][j]+rotation[k][k])+1.0f);
         quat[i]=root*0.5f;

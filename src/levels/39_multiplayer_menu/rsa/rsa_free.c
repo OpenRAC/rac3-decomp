@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_004EA410 */
 typedef struct RsaReleaseView {
@@ -16,8 +17,10 @@ extern void CRYPTO_free(void *);
 extern void crypto_method_ctx_free(void *);
 extern void crypto_attrs_free(void *);
 
-/* rsa_free: Drop a reference to rsa and release its method context, attributes and extra data on
- * final release. */
+/*
+ * struct CheckpointLiveRecord a reference to rsa and release its method context, attributes and extra data on final
+ * release.
+ */
 void rsa_free(RsaReleaseView *rsa) {
     if (rsa == 0) {
         return;
@@ -42,7 +45,7 @@ void rsa_free(RsaReleaseView *rsa) {
 extern void *(*rsa_method_factory[])(void);
 extern void *rsa_new_from_method(void *);
 
-/* rsa_new: Return a new RSA wrapper using the registered method factory or null on failure. */
+/* Return a new RSA wrapper using the registered method factory or null on failure. */
 void *rsa_new(void) {
     return rsa_new_from_method(rsa_method_factory[0]());
 }
@@ -59,12 +62,14 @@ typedef struct {
 typedef struct {
     char _p0[4];
     void *attrs;
-} RsaKey_004EA4E0;
+} RsaKey;
 extern s32 crypto_attrs_find(void *container, u32 category, u32 key, s32 *cursor, RsaParamRecord **output, u32 flags);
 
-/* rsa_get_param: Read parameter id from rsa. Fill optional data and length outputs or clear them
- * if absent. Return zero in either case. */
-s32 rsa_get_param(RsaKey_004EA4E0 *rsa, u32 id, s32 *data, s32 *length) {
+/*
+ * Read parameter id from rsa. Fill optional data and length outputs or clear them if absent.
+ * Return zero in either case.
+ */
+s32 rsa_get_param(RsaKey *rsa, u32 id, s32 *data, s32 *length) {
     RsaParamRecord *record;
 
     crypto_attrs_find(rsa->attrs, 0x10, id, 0, &record, 0);

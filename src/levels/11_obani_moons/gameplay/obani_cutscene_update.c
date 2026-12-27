@@ -4,10 +4,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L11_003FCE88 */
-typedef struct { u8 pad0[0x44]; s16 count; u8 pad46[0x1A0 - 0x46]; u8 *mobys[1]; } ObaniCutsceneScene;
-extern ObaniCutsceneScene cutscene_scene;
+extern CutscenePlayback cutscene_scene;
 extern u8 *D_L11_00238130[];
 extern s32 level_current;
 __asm__(".extern D_L11_001D6A90, 4");
@@ -29,18 +31,18 @@ extern void obani_cutscene_pulse_domes_draw(void);
 void obani_cutscene_update(void)
 {
     s32 i;
-    u8 *moby;
+    struct Moby *moby;
     s16 oclass;
     s32 j;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < cutscene_scene.count; i++) {
-        moby = cutscene_scene.mobys[i];
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
-            *(u16 *)(moby + 0x34) |= 0x800;
+    for (i = 0; i < cutscene_scene.actor_count; i++) {
+        moby = cutscene_scene.actors[i];
+        if (moby != 0 && moby->oclass == 0xE29) {
+            moby->mode_flags |= 0x800;
         }
-        if (*(s16 *)(moby + 0xAA) == 0xD54) {
-            moby[0x63] = 0;
+        if (moby->oclass == 0xD54) {
+            moby->metal_dist = 0;
             for (j = 0; D_L11_00238130[j] != 0; j++) {
                 if (D_L11_00238130[j][0x63] != 0) {
                     D_L11_00238130[j][0x63] = 1;
@@ -50,10 +52,10 @@ void obani_cutscene_update(void)
             draw_callback3_add(draw_ship_glass, moby);
         }
         if (moby != 0) {
-            oclass = *(s16 *)(moby + 0xAA);
+            oclass = moby->oclass;
             if (oclass == 0xFA0) {
-                if (*(u8 **)(moby + 0x68) != 0) {
-                    moby_colour_pulse(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
+                if (moby->pvar != 0) {
+                    moby_colour_pulse(moby, (u8 *)moby->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
                 }
             } else if (oclass == 0x1DEE || oclass == 0x19BC) {
                 moby_colour_pulse(moby, &obani_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.038397245f);

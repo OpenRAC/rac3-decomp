@@ -1,27 +1,19 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/effects/fx_quad_setup.h"
+#include "structs/frontbin_records.h"
+#include "structs/vector.h"
+#include "structs/boot_elf_records.h"
+#include "structs/effects_types.h"
+#include "structs/render_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-typedef struct { u8 pad0[0x24]; f32 f24; f32 f28; u8 pad2C[4]; s32 f30; u8 pad34[4]; s32 f38; s32 f3C; u8 pad40[8]; s32 f48; s32 f4C; } E_3A3028_003A8450;
-extern void fx_billboard(E_3A3028_003A8450 *, s32, s32, s32, f32, f32, f32);
 /* --- end of declarations from other files --- */
 
+extern void fx_billboard(DrawJitteredSpriteLineView *, s32, s32, s32, f32, f32, f32);
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern void tie_display_list_build(void);
 extern void patch_tie_gifs(void);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void tie_draw_state_reset();
 extern void fx_quad_build();
 extern void fx_ring_fan(void *, s32, s32, s32, s32, f32);
@@ -36,34 +28,33 @@ extern u8 fx_blend_table[];
 /* Fills the render state of an effect quad: the TEX0 of effect texture arg1, a fixed clamp word,
    and the GS alpha-blend word built from entry arg2 of the blend table `fx_blend_table` with arg3 as
    the fixed alpha. */
-void fx_quad_setup(void *quad, s32 texture, s32 blend, long fixed_alpha) {
-    void *mode;
+void fx_quad_setup(struct FxQuadRecord4 *quad, s32 texture, s32 blend, long fixed_alpha) {
+    struct FxQuadSetupMode *mode;
 
-    (*(long *)((u8 *)(quad) + 0x78)) = fx_tex0(texture);
-    (*(long *)((u8 *)(quad) + 0x80)) = (long) (0xFF9000000000 | 0x260);
-    (*(long *)((u8 *)(quad) + 0x70)) = 0;
-    mode = (blend * 0x14) + fx_blend_table;
-    (*(long *)((u8 *)(quad) + 0x88)) = (long) ((*(s32 *)((u8 *)(mode) + 0)) | ((long) (*(s32 *)((u8 *)(mode) + 4)) * 4) | ((long) (*(s32 *)((u8 *)(mode) + 8)) * 0x10) | ((long) (*(s32 *)((u8 *)(mode) + 0xC)) << 6) | (fixed_alpha << 0x20));
+    (quad->tex0) = fx_tex0(texture);
+    (quad->unk_80) = (long) (0xFF9000000000 | 0x260);
+    (quad->unk_70) = 0;
+    mode = (struct FxQuadSetupMode *)((blend * 0x14) + fx_blend_table);
+    (quad->unk_88) = (long) ((mode->unk_00) | ((long) (mode->unk_04) * 4) | ((long) (mode->unk_08) * 0x10) | ((long) (mode->unk_0C) << 6) | (fixed_alpha << 0x20));
 }
 /* localdecomp:end func_003D93B0 */
 
 /* localdecomp:start func_003D9450 */
-typedef int u128_3D3EE0 __attribute__((mode(TI)));
-extern void fx_quad_setup(void *, s32, s32, long);
+extern void fx_quad_setup(struct FxQuadRecord4 *, s32, s32, long);
 /* Builds an effect quad in p: sets up its texture and blend mode, then copies in the four corner
    positions and texture coordinates and gives all four corners one color. */
-void fx_quad_build(u8 *quad, s32 texture, s32 color, f32 *uvs, u128_3D3EE0 *corners, s32 blend) {
+void fx_quad_build(struct FxQuadRecord4 *quad, s32 texture, s32 color, f32 *uvs, vu0_q *corners, s32 blend) {
     s32 i;
     f32 *quad_uvs;
     s32 *quad_colors;
     fx_quad_setup(quad, texture, blend, 0x80);
-    quad_colors = (s32 *)(quad + 0x40);
-    quad_uvs = (f32 *)(quad + 0x54);
+    quad_colors = (s32 *)&quad->unk_00[64];
+    quad_uvs = (f32 *)&quad->unk_00[84];
     for (i = 0; i < 4; i++) {
         quad_uvs[i * 2 - 1] = uvs[i * 2];
         quad_uvs[i * 2] = uvs[i * 2 + 1];
         quad_colors[i] = color;
-        ((u128_3D3EE0 *)quad)[i] = corners[i];
+        ((vu0_q *)quad)[i] = corners[i];
     }
 }
 /* localdecomp:end func_003D9450 */
@@ -72,14 +63,9 @@ LINKER_REMNANT("asm/remnants", func_003D94E8);
 
 /* localdecomp:start func_003D9508 */
 #include "vu0.h"
-typedef int Q_3D3FA0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3D3FA0;
-typedef struct { V_3D3FA0 v[4]; s32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } FxBillboardQuad;
-extern V_3D3FA0 front_published_camera[];
-extern V_3D3FA0 fx_billboard_corners[];
-typedef struct { u8 pad[0x80]; f32 f80[4]; u8 pad2[0x3D0]; } FxViewBasis;
-extern FxViewBasis front_view_basis_003D3FA0[];
-extern u8 front_view_basis[];
+extern vu0_v4 front_published_camera[];
+extern vu0_v4 fx_billboard_corners[];
+extern FxViewBasis front_view_basis[];
 extern s32 front_view_index;
 extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
@@ -92,16 +78,16 @@ extern void fx_quad_draw(void *, s32, s32);
 /* Draws a camera-facing quad at a position: width/height come from the template corners scaled
    by the size argument, the quad is pulled towards the camera by the second float, and it is
    rolled by the third when that is not zero. */
-void fx_billboard(E_3A3028_003A8450 *position, s32 texture, s32 color, s32 blend, f32 size, f32 camera_pull, f32 roll) {
+void fx_billboard(DrawJitteredSpriteLineView *position, s32 texture, s32 color, s32 blend, f32 size, f32 camera_pull, f32 roll) {
     FxBillboardQuad quad;
-    V_3D3FA0 basis[4];
-    V_3D3FA0 offset;
-    V_3D3FA0 roll_matrix[3];
+    vu0_v4 basis[4];
+    vu0_v4 offset;
+    vu0_v4 roll_matrix[3];
     s32 i;
     FxViewBasis *view;
 
     fx_quad_setup(&quad, texture, blend, 0x80);
-    *(Q_3D3FA0 *)&basis[3] = *(Q_3D3FA0 *)position;
+    *(vu0_q *)&basis[3] = *(vu0_q *)position;
     quad.c[0] = quad.c[1] = quad.c[2] = quad.c[3] = color;
     quad.uv[0] = 0.0f;
     quad.uv[1] = 0.0f;
@@ -113,12 +99,12 @@ void fx_billboard(E_3A3028_003A8450 *position, s32 texture, s32 color, s32 blend
     quad.uv[7] = 1.0f;
     vec_sub_ab(&basis[0], &front_published_camera[0], &basis[3]);
     vec_set_length(&basis[0], &basis[0], 1.0f);
-    view = &front_view_basis_003D3FA0[front_view_index];
-    vec3_cross(&basis[1], &basis[0], view->f80);
+    view = &front_view_basis[front_view_index];
+    vec3_cross(&basis[1], &basis[0], view->unk_80);
     vec_set_length(&basis[1], &basis[1], 1.0f);
     vec3_cross(&basis[2], &basis[1], &basis[0]);
     if (roll != 0.0f) {
-        *(Q_3D3FA0 *)&offset = 0;
+        *(vu0_q *)&offset = 0;
         offset.x = roll;
         mat3_from_euler_vu0(roll_matrix, &offset);
         matrix_multiply(basis, basis, roll_matrix);
@@ -137,18 +123,15 @@ void fx_billboard(E_3A3028_003A8450 *position, s32 texture, s32 color, s32 blend
 LINKER_REMNANT("asm/remnants", func_003D9700);
 
 /* localdecomp:start func_003D9740 */
-typedef struct { f32 x, y, z; } RingStripPosition;
-typedef struct { f32 a, b; } RingStripUv;
 __asm__(".extern D_001D9390, 4");
 __asm__(".extern D_001D93C0, 4");
 extern f32 fx_ring_point_x;
 extern f32 fx_ring_point_y;
 extern s32 glow_draw_requested;
-extern RingStripPosition fx_ring_positions[];
+extern Vec3f fx_ring_positions[];
 extern s32 fx_ring_colors[];
 extern RingStripUv fx_ring_uvs[];
 extern void packet_set_gs_register(s32, unsigned long);
-extern long fx_tex0(s32);
 extern void fx_strip_vu1_setup(void);
 extern void vec4_transform();
 extern f32 fast_cos(f32);
@@ -290,9 +273,6 @@ void moby_textures_upload_frame(void) {
 /* localdecomp:end func_003D9C00 */
 
 /* localdecomp:start func_003D9C30 */
-typedef struct { s16 a; s16 b; } TieTextureVram;
-typedef struct { u8 p0[0x33]; u8 f33; } TieTextureEntry;
-typedef struct { u8 p0[0xF]; u8 cnt; u8 q[0xC]; TieTextureEntry *ent; } TieClassTextures;
 extern s32 tie_patch_class_list[];
 extern TieClassTextures *tie_class_texture_table[];
 extern TieTextureVram tie_texture_vram_table[];
@@ -303,38 +283,33 @@ void patch_tie_gifs(void) {
     s32 *class_id;
     s32 i;
     TieClassTextures *tie_class;
-    u8 *entry;
+    struct PatchTieGifsPacket2 *entry;
     for (class_id = tie_patch_class_list; *class_id >= 0; class_id++) {
         tie_class = tie_class_texture_table[*class_id];
-        entry = (u8 *)tie_class->ent;
+        entry = (struct PatchTieGifsPacket2 *)tie_class->ent;
         for (i = 0; i < tie_class->cnt; i++) {
-            TieTextureVram *t = &tie_texture_vram_table[entry[0x33]];
+            TieTextureVram *t = &tie_texture_vram_table[entry->tie_texture_vram_index];
             if (t->a != 0) { *(u32 *)entry = (*(u32 *)entry & 0xFFFFC000) | t->a; }
-            if (t->b != 0) { *(u32 *)(entry + 0x20) = (*(u32 *)(entry + 0x20) & 0xFFFFC000) | t->b; }
-            entry += 0x50;
+            if (t->b != 0) { entry->unk_20 = (entry->unk_20 & 0xFFFFC000) | t->b; }
+            entry = (struct PatchTieGifsPacket2 *)((u8 *)entry + 0x50);
         }
     }
 }
 /* localdecomp:end func_003D9C30 */
 
-extern s32 front_vram_free_start;
 void copy_qwords(s32, s32 *, s32);
 void vif0_send_chain(s32 *);
-extern void packet_set_gs_register(s32, unsigned long);
 void func_003DAD90();
 void func_003DC160();
 void func_003DCEA0();
 void flush_cache_syscall(s32);
 extern s32 front_vram_next_free_003D9CF0;
 extern u8 tie_list_end_packet[];
-extern s32 front_dma_cursor_003D9CF0;
 extern u8 D_100AE0[];
 extern u8 D_1159B0[];
 /* localdecomp:start func_003D9CF0 */
-/* Candidate for `tie_display_list_build` (PAL retail, file flags -mvu0-use-vf0-vf2 -O2 -G8
-   -fopt-stack -mno-check-zero-division).  Starts from the US near miss in draft.c. */
 
-extern s32 front_vram_free_start_003D9CF0_k;
+extern s32 front_vram_free_start;
 __asm__(".extern D_001D4BB4_003D9CF0_k, 16");
 extern s32 front_dma_cursor_003D9CF0_h;
 __asm__(".extern D_001DA050_003D9CF0_h, 16");
@@ -350,7 +325,7 @@ void func_003D9E28();
    the display-list cursor `front_dma_cursor`. */
 void tie_display_list_build(void) {
     packet_set_gs_register(0x47, 0x5340B);
-    front_vram_next_free_003D9CF0 = front_vram_free_start_003D9CF0_k;
+    front_vram_next_free_003D9CF0 = front_vram_free_start;
     flush_cache_syscall(0);
     func_003D9E28();
     moby_textures_upload_frame();
@@ -367,10 +342,6 @@ void tie_display_list_build(void) {
 
 LINKER_REMNANT("asm/remnants", func_003D9DA0);
 
-typedef struct {
-    u8 pad[0x7614];
-    s32 value;
-} SourceBlock_003D4858;
 extern u8 *tie_draw_records_begin;
 extern u8 *tie_draw_records_end;
 extern s32 D_001DA710;
@@ -389,7 +360,6 @@ __asm__(".extern D_001DA734, 16");
 extern s32 D_00227594[];
 extern u8 tie_draw_buffer[];
 
-typedef struct { u8 p0[0x14]; u16 h14; s16 h16; u8 p18[7]; u8 b1F; } TieDrawRecord;
 
 /* Resets the per-frame tie drawing state: takes the source pointer from D_00227594 and the
    buffer `tie_draw_buffer`, zeroes three counters, and clears each 0x20-byte record from `tie_draw_records_begin` to
@@ -410,9 +380,9 @@ void tie_draw_state_reset(void) {
     if (entry != (TieDrawRecord *)tie_draw_records_end) {
         u16 empty = 0xFFFF;
         for (; entry != (TieDrawRecord *)tie_draw_records_end; entry++) {
-            entry->b1F = 0xFF;
-            entry->h16 = 0;
-            entry->h14 = empty;
+            entry->unk_1F = 0xFF;
+            entry->unk_16 = 0;
+            entry->empty = empty;
         }
     }
 }

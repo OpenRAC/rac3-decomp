@@ -8,5 +8,13 @@
 #define particle_type_textures_003D7288 D_L01_00221098_003D7288
 #undef particle_type_textures_003D79D0
 #define particle_type_textures_003D79D0 D_L01_00221098_003D79D0
+#undef vec3_lerp_l01
+#define vec3_lerp_l01 func_L01_0040E398
+#undef moby_point_position_l01
+#define moby_point_position_l01 func_L01_0043A778
+#undef rand_range_l01
+#define rand_range_l01 func_L01_004439C0
+#undef matrix_from_angles_xyz
+#define matrix_from_angles_xyz func_L01_00447110
 
 #endif

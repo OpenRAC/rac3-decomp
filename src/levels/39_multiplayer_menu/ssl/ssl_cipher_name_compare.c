@@ -5,8 +5,7 @@
 /* localdecomp:start func_L39_004CA2C0 */
 extern s32 mp_strcmp(char *, char *);
 
-/* ssl_cipher_name_compare: Compare cipher entries by name and return the string comparison
- * result. */
+/* Compare cipher entries by name and return the string comparison result. */
 s32 ssl_cipher_name_compare(char ***left, char ***right) {
     char **first = *left;
     char **second = *right;

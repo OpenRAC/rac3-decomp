@@ -1,9 +1,14 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/32_vidcomic_4/enemies/vidcomic4_ring_boss_set_orbiter_mode.h"
+#include "pvars/vidcomic_4.h"
+#include "structs/moby.h"
+#include "structs/vidcomic_4_records.h"
 #include "vu0.h"
+#include "structs/vector.h"
 
 /* declared by functions of L32_003A0BB8.c, which this file was cut from */
 void vidcomic4_ring_boss_set_orbiter_mode(void *, s32, f32);
@@ -14,23 +19,23 @@ extern void vec_set_length(void *, void *, f32);
 /* Sets a mode and value in the pvars of each of the six orbiting mobys and points each one's
    direction vector towards the boss. */
 void vidcomic4_ring_boss_set_orbiter_mode(void *moby_ptr, s32 mode, f32 value) {
-    u8 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     s32 i;
     u8 **p;
-    u8 *orbiter;
-    u8 *orbiter_pvars;
+    struct Moby *orbiter;
+    struct Vidcomic4RingBossOrbiterVars *orbiter_pvars;
 
-    p = (u8 **)(*(u8 **)(moby + 0x68) + 0x200);
+    p = (u8 **)((u8 *)moby->pvar + 0x200);
     i = 5;
     do {
-        orbiter = *p;
+        orbiter = (struct Moby *)*p;
         i--;
         if (orbiter != 0) {
-            orbiter_pvars = *(u8 **)(orbiter + 0x68);
-            *(s32 *)(orbiter_pvars + 0x4C) = mode;
-            *(f32 *)(orbiter_pvars + 0x5C) = value;
-            vec_sub_ab(orbiter_pvars + 0x20, moby + 0x10, *p + 0x10);
-            vec_set_length(orbiter_pvars + 0x20, orbiter_pvars + 0x20, 1.0f);
+            orbiter_pvars = orbiter->pvar;
+            orbiter_pvars->mode = mode;
+            orbiter_pvars->unk_5C = value;
+            vec_sub_ab(&orbiter_pvars->unk_20, &moby->position, *p + 0x10);
+            vec_set_length(&orbiter_pvars->unk_20, &orbiter_pvars->unk_20, 1.0f);
         }
         p++;
     } while (i >= 0);
@@ -57,22 +62,19 @@ __asm__(".extern D_L32_001DE6BC, 4");
 
 typedef struct RingBossOrbitVars {
     u8 pad0[0x60];
-    vu0_q f60;
+    vu0_q unk_60;
     u8 pad70[0x200 - 0x70];
     u8 *orbiters[9];
     f32 spin;
 } RingBossOrbitVars;
 
-typedef struct V_003A25B0 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A25B0;
 
 /* Places the six orbiters evenly around the ring boss after advancing the ring's spin by a. The
    ring of radius b periodically stretches along a slowly turning axis and narrows across it. */
 void vidcomic4_ring_boss_place_orbiters(void *moby_ptr, f32 spin_step, f32 radius) {
-    u8 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     RingBossOrbitVars *pvars;
-    u8 *orbiter;
+    struct Moby *orbiter;
     u8 *orbiter_pvars;
     s32 i;
     s32 cycle_frame;
@@ -81,13 +83,13 @@ void vidcomic4_ring_boss_place_orbiters(void *moby_ptr, f32 spin_step, f32 radiu
     f32 short_radius;
     f32 stretch;
     f32 long_radius;
-    V_003A25B0 axis;
-    V_003A25B0 e;
-    V_003A25B0 offset;
-    V_003A25B0 along;
-    V_003A25B0 across;
+    vu0_v4 axis;
+    vu0_v4 e;
+    vu0_v4 offset;
+    vu0_v4 along;
+    vu0_v4 across;
 
-    pvars = *(RingBossOrbitVars **)(moby + 0x68);
+    pvars = moby->pvar;
     pvars->spin = angle_add(pvars->spin, spin_step);
     ang = cycle_phase_curve((f32)ring_boss_frame_counter, (f32)ring_pulse_axis_period, 1.0f, 0, 1, 0);
     cycle_frame = ring_boss_frame_counter % ring_pulse_cycle_frames;
@@ -113,16 +115,16 @@ void vidcomic4_ring_boss_place_orbiters(void *moby_ptr, f32 spin_step, f32 radiu
         vec_scale(&along, &along, long_radius);
         vec_scale(&across, &across, short_radius);
         vec_add_ab(&offset, &along, &across);
-        orbiter = *pp;
+        orbiter = (struct Moby *)*pp;
         if (orbiter == 0) {
             continue;
         }
-        orbiter_pvars = *(u8 **)(orbiter + 0x68);
+        orbiter_pvars = orbiter->pvar;
         if (orbiter_pvars == 0) {
             continue;
         }
-        vec_add_ab(orbiter_pvars + 0x10, moby + 0x10, &offset);
-        *(vu0_q *)orbiter_pvars = pvars->f60;
+        vec_add_ab(orbiter_pvars + 0x10, &moby->position, &offset);
+        *(vu0_q *)orbiter_pvars = pvars->unk_60;
         vec_scale(&e, &offset, -1.0f);
         vec_add_ba(&e, &e, orbiter_pvars + 0x10);
     }
@@ -130,22 +132,7 @@ void vidcomic4_ring_boss_place_orbiters(void *moby_ptr, f32 spin_step, f32 radiu
 /* localdecomp:end func_L32_003A25B0 */
 
 /* localdecomp:start func_L32_003A2830 */
-typedef struct V_003A2830 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A2830;
 
-typedef struct RingShockWaveVars {
-    u8 pad0[0x78];
-    s32 alive;
-    u8 pad7C[0x1C0 - 0x7C];
-    V_003A2830 pos;
-    u8 pad1D0[0x1E8 - 0x1D0];
-    f32 reach;
-    u8 pad1EC[0x1F8 - 0x1EC];
-    u8 steps;
-    u8 sides;
-    u16 timer;
-} RingShockWaveVars;
 
 extern s32 ring_shockwave_max_steps;
 __asm__(".extern D_L32_001DE7F0, 4");
@@ -170,21 +157,21 @@ extern void mine_blast_spawn(void *, f32, f32, f32, s32, u8, s32, s32, f32, s32,
 /* Advances the shock wave that spreads along the ground from the beam's strike point, one step
    each time its timer ends. It spawns a blast on each side still going, stops a side where the
    ground height changes by more than 0.5, and ends after `ring_shockwave_max_steps` steps. */
-void vidcomic4_ring_boss_ground_wave_step(void *moby) {
-    RingShockWaveVars *pvars = *(RingShockWaveVars **)((u8 *)moby + 0x68);
+void vidcomic4_ring_boss_ground_wave_step(struct Moby *moby) {
+    struct Vidcomic4RingBossVars *pvars = moby->pvar;
     s32 first_side;
     s32 end_side;
     f32 distance;
     f32 ground_height;
-    V_003A2830 point;
+    vu0_v4 point;
 
-    if (timer_tick_short(&pvars->timer)) {
+    if (timer_tick_short(&pvars->timer_1FA)) {
         if (pvars->sides == 0) {
             pvars->alive = 0;
             return;
         }
         pvars->reach += ring_shockwave_step_distance;
-        pvars->timer = ring_shockwave_step_frames;
+        pvars->timer_1FA = ring_shockwave_step_frames;
         /* 1 spreads both ways, 2 towards -x only, 3 towards +x only, 0 has stopped. */
         switch (pvars->sides) {
         case 1:
@@ -207,7 +194,7 @@ void vidcomic4_ring_boss_ground_wave_step(void *moby) {
             s32 right = 3;
 
             do {
-                point = pvars->pos;
+                point = *(vu0_v4 *)&pvars->target;
                 if (first_side == left) {
                     point.x -= distance;
                 } else if (first_side == right) {
@@ -215,7 +202,7 @@ void vidcomic4_ring_boss_ground_wave_step(void *moby) {
                 }
                 ground_height = raycast_down_height_front(&point, 0, 0.5f, 0);
                 point.z = ground_height;
-                if (fabs_asm(ground_height - pvars->pos.z) > 0.5f) {
+                if (fabs_asm(ground_height - pvars->target.z) > 0.5f) {
                     if (pvars->sides >= 2) {
                         pvars->sides = 0;
                     }
@@ -239,12 +226,9 @@ void vidcomic4_ring_boss_ground_wave_step(void *moby) {
 /* localdecomp:end func_L32_003A2830 */
 
 /* localdecomp:start func_L32_003A2A38 */
-typedef struct V_003A2A38 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A2A38;
 
 typedef struct BeamGlowMatrix {
-    V_003A2A38 r[4];
+    vu0_v4 r[4];
 } BeamGlowMatrix;
 
 extern f32 beam_glow_phase;
@@ -254,7 +238,6 @@ extern s32 ring_glow_outer_texture;
 __asm__(".extern D_L32_001DE7C8, 4");
 extern s32 ring_glow_inner_texture;
 __asm__(".extern D_L32_001DE7CC, 4");
-extern void vec_scale(void *, void *, f32);
 extern f32 vec_length_xy(void *);
 extern f32 fast_atan2(f32, f32);
 extern void matrix_from_angles(void *, void *);
@@ -265,19 +248,19 @@ extern void fx_ring_fan(void *, s32, f32, s32, s32, s32);
 void vidcomic4_ring_boss_cone_glow_draw(void *pos, void *dir, f32 length, f32 radius, f32 spin, s32 outer_color, s32 inner_color, u8 outer_alpha, u8 inner_alpha,
                        f32 inner_scale) {
     BeamGlowMatrix matrix;
-    V_003A2A38 origin;
-    V_003A2A38 angles;
-    V_003A2A38 t;
+    vu0_v4 origin;
+    vu0_v4 angles;
+    vu0_v4 t;
     f32 inner_radius_scale;
     s32 col;
 
     angles.x = 0.0f;
-    angles.y = -fast_atan2(vec_length_xy(dir), ((V_003A2A38 *)dir)->z) + -1.5707964f;
-    angles.z = fast_atan2(((V_003A2A38 *)dir)->x, ((V_003A2A38 *)dir)->y);
+    angles.y = -fast_atan2(vec_length_xy(dir), ((vu0_v4 *)dir)->z) + -1.5707964f;
+    angles.z = fast_atan2(((vu0_v4 *)dir)->x, ((vu0_v4 *)dir)->y);
     angles.w = 1.0f;
     matrix_from_angles(&matrix, &angles);
-    origin = *(V_003A2A38 *)pos;
-    t = *(V_003A2A38 *)dir;
+    origin = *(vu0_v4 *)pos;
+    t = *(vu0_v4 *)dir;
     vec_scale(&t, &t, length);
     vec_add_ab(&origin, &origin, &t);
     matrix.r[3] = origin;
@@ -298,9 +281,6 @@ void vidcomic4_ring_boss_cone_glow_draw(void *pos, void *dir, f32 length, f32 ra
 /* localdecomp:end func_L32_003A2A38 */
 
 /* localdecomp:start func_L32_003A2C30 */
-typedef struct V_003A2C30 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A2C30;
 
 extern f32 ring_spark_flash_speed;
 __asm__(".extern D_L32_001DE81C, 4");
@@ -322,7 +302,6 @@ extern s32 ring_spark_blend_odds;
 __asm__(".extern D_L32_001DE848, 4");
 extern u8 *vidcomic4_particle_texture_table[];
 extern f32 rand_range(f32, f32);
-extern void vec_scale(void *, void *, f32);
 extern void fire_burst_spawn(void *, void *, f32, s32, f32, s32, f32, s32, s32, s32, s32);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
@@ -332,7 +311,7 @@ extern s32 rand_below(s32);
 /* Sprays a burst at a point: one flash moving roughly along dir, then count spinning sprites
    with randomized velocities and lifetimes. */
 void vidcomic4_ring_boss_spark_burst(void *position, void *direction, s32 count, s32 color, f32 scale) {
-    V_003A2C30 velocity;
+    vu0_v4 velocity;
     u8 *sprite;
     s32 i;
     s32 life;
@@ -360,8 +339,6 @@ void vidcomic4_ring_boss_spark_burst(void *position, void *direction, s32 count,
 
 /* localdecomp:start func_L32_003A2E30 */
 extern s32 sphere_frustum_classify(void *, f32);
-extern void rand_direction(void *, f32, f32);
-extern void vec_scale(void *, void *, f32);
 extern void vidcomic_ball_damage(void *, void *, s32, s32, void *, s32, f32, f32);
 extern void vidcomic4_ring_boss_spark_burst(void *arg0, void *arg1, s32 count, s32 arg3, f32 scale);
 extern s32 ring_wave_burst_count;
@@ -375,20 +352,17 @@ __asm__(".extern D_L32_001DE868, 4");
 extern f32 ring_wave_speed;
 __asm__(".extern D_L32_001DE86C, 4");
 
-typedef struct V_003A2E30 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A2E30;
 
 /* Draws and applies one front of the ground wave: if it is in view, damages whatever is there
    and throws several spark bursts from just above the point. */
 void vidcomic4_ring_boss_wave_front(void *obj, void *position, void *direction, f32 height, f32 spread, f32 spread2,
                        f32 scale, s32 count, s32 color) {
-    V_003A2E30 *pos = (V_003A2E30 *)position;
-    V_003A2E30 bounds;
-    V_003A2E30 origin;
-    V_003A2E30 push;
-    V_003A2E30 ahead;
-    V_003A2E30 point;
+    vu0_v4 *pos = position;
+    vu0_v4 bounds;
+    vu0_v4 origin;
+    vu0_v4 push;
+    vu0_v4 ahead;
+    vu0_v4 point;
     f32 min_radius;
     s32 i;
 
@@ -418,9 +392,6 @@ void vidcomic4_ring_boss_wave_front(void *obj, void *position, void *direction, 
 /* localdecomp:end func_L32_003A2E30 */
 
 /* localdecomp:start func_L32_003A3038 */
-typedef struct V_003A3038 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A3038;
 
 extern s32 D_001DF9C0;
 extern f32 D_001E2228;
@@ -445,7 +416,6 @@ extern s32 ring_wave_sparks_per_burst;
 __asm__(".extern D_L32_001DE858, 4");
 extern f32 ring_wave_spark_height;
 __asm__(".extern D_L32_001DE85C, 4");
-extern f32 ring_wave_speed;
 __asm__(".extern D_L32_001DE86C, 4");
 extern s32 ring_glow_fade_start;
 __asm__(".extern D_L32_001DE870, 4");
@@ -461,16 +431,16 @@ extern void vidcomic4_ring_boss_wave_front(void *, void *, void *, f32, f32, f32
 /* Draws the effects of the beam strike: a fading upward glow at the strike point for the first
    frames, then the ground-wave fronts moving out along x on the sides still going, each with a
    glow cone behind it. */
-void vidcomic4_ring_boss_strike_draw(void *moby) {
-    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+void vidcomic4_ring_boss_strike_draw(struct Moby *moby) {
+    struct Vidcomic4RingBossVars *pvars = moby->pvar;
     s32 start = ring_glow_fade_start;
-    s32 elapsed = D_001DF9C0 - *(s32 *)(pvars + 0x1EC);
+    s32 elapsed = D_001DF9C0 - pvars->strike_frame;
     f32 fade = (f32)(elapsed - start) / (f32)(vidcomic4_ring_boss_beam_state_frames - start);
     f32 elapsed_f;
     f32 offset;
     u8 alpha;
-    V_003A3038 point;
-    V_003A3038 direction;
+    vu0_v4 point;
+    vu0_v4 direction;
 
     if (fade > 1.0f) {
         fade = 1.0f;
@@ -482,14 +452,14 @@ void vidcomic4_ring_boss_strike_draw(void *moby) {
     if (elapsed < vidcomic4_ring_boss_beam_fire_frames) {
         *(vu0_q *)&point = 0;
         point.z = 1.0f;
-        vidcomic4_ring_boss_cone_glow_draw(pvars + 0x1C0, &point, 2.0f, 2.0f, elapsed_f * 0.2f, 0xBDFDFF, 0x7F7FFF, 0x7F, 0x7F, 0.75f);
+        vidcomic4_ring_boss_cone_glow_draw(&pvars->target, &point, 2.0f, 2.0f, elapsed_f * 0.2f, 0xBDFDFF, 0x7F7FFF, 0x7F, 0x7F, 0.75f);
     }
-    point = *(V_003A3038 *)(pvars + 0x1C0);
+    point = *(vu0_v4 *)&pvars->target;
     point.y += 0.2f;
     point.z += ring_wave_height_offset;
     offset = elapsed_f * ring_wave_speed;
-    if (pvars[0x1F9] == 1 || pvars[0x1F9] == 3) {
-        point.x = *(f32 *)(pvars + 0x1C0) + offset;
+    if (pvars->sides == 1 || pvars->sides == 3) {
+        point.x = pvars->target.x + offset;
         *(vu0_q *)&direction = 0;
         direction.x = -1.0f;
         vidcomic4_ring_boss_wave_front(moby, &point, &direction, ring_wave_spark_height, ring_wave_spark_spread, ring_wave_burst_spread,
@@ -498,8 +468,8 @@ void vidcomic4_ring_boss_strike_draw(void *moby) {
         vidcomic4_ring_boss_cone_glow_draw(&point, &direction, D_001E2228, D_001E222C, elapsed_f * ring_glow_spin_rate,
                           ring_glow_outer_color, ring_glow_inner_color, alpha, alpha, ring_glow_inner_scale);
     }
-    if (pvars[0x1F9] == 1 || pvars[0x1F9] == 2) {
-        point.x = *(f32 *)(pvars + 0x1C0) - offset;
+    if (pvars->sides == 1 || pvars->sides == 2) {
+        point.x = pvars->target.x - offset;
         *(vu0_q *)&direction = 0;
         direction.x = 1.0f;
         vidcomic4_ring_boss_wave_front(moby, &point, &direction, ring_wave_spark_height, ring_wave_spark_spread, ring_wave_burst_spread,
@@ -514,32 +484,32 @@ void vidcomic4_ring_boss_strike_draw(void *moby) {
 /* localdecomp:start func_L32_003A3310 */
 typedef struct {
     u8 pad0[8];
-    f32 f8;
+    f32 unk_08;
     u8 padC[6];
-    u8 b12;
-    u8 b13;
-    u8 b14;
-    u8 b15;
-    u8 b16;
-    u8 b17;
-    u8 b18;
-    u8 b19;
-    u8 b1A;
-    u8 b1B;
-    u8 b1C;
-    u8 b1D;
-    u8 b1E;
-    u8 b1F;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    s32 w34;
-    s32 w38;
-    u8 b3C;
+    u8 unk_12;
+    u8 unk_13;
+    u8 unk_14;
+    u8 unk_15;
+    u8 unk_16;
+    u8 unk_17;
+    u8 unk_18;
+    u8 unk_19;
+    u8 unk_1A;
+    u8 unk_1B;
+    u8 unk_1C;
+    u8 unk_1D;
+    u8 unk_1E;
+    u8 unk_1F;
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    f32 unk_2C;
+    f32 unk_30;
+    s32 unk_34;
+    s32 unk_38;
+    u8 unk_3C;
     u8 pad3D[0xC];
-    u8 b49;
+    u8 unk_49;
     u8 pad4A[6];
 } __attribute__((aligned(16))) S_003A3310;
 
@@ -549,50 +519,45 @@ extern f32 D_L32_001DE890;
 __asm__(".extern D_L32_001DE890, 4");
 extern f32 D_L32_001DE894;
 __asm__(".extern D_L32_001DE894, 4");
-extern s32 vidcomic4_ring_boss_beam_fire_frames;
 __asm__(".extern D_L32_001DE6E0, 4");
 extern u8 D_L32_001DE888;
 __asm__(".extern D_L32_001DE888, 1");
 
-extern s32 func_0011A264(void *, s32, s32);
-typedef int u128_t_003A3310 __attribute__((mode(TI)));
-extern u8 *light_moby_spawn(u8 *, u128_t_003A3310 *, s32, u128_t_003A3310 *);
+extern s32 mem_set(void *, s32, s32);
+extern u8 *light_moby_spawn(u8 *, vu0_q *, s32, vu0_q *);
 
 /* Spawns a light moby at a position from a template with fixed colors and falloff values. */
-void vidcomic4_ring_boss_strike_light_spawn(u128_t_003A3310 *position) {
+void vidcomic4_ring_boss_strike_light_spawn(vu0_q *position) {
     S_003A3310 copy;
     S_003A3310 settings;
 
-    func_0011A264(&settings, 0, sizeof(settings));
-    settings.f8 = 1.0f;
-    settings.b12 = 0xFF;
-    settings.b13 = 0x80;
-    settings.b14 = 0x80;
-    settings.b15 = 12;
-    settings.b17 = 100;
-    settings.b19 = 0x80;
-    settings.b1A = 12;
-    settings.b1C = 100;
-    settings.b1E = 0x80;
-    settings.b1F = 12;
-    settings.f20 = D_L32_001DE88C;
-    settings.f24 = D_L32_001DE890;
-    settings.f28 = D_L32_001DE894;
-    settings.f2C = 0.01f;
-    settings.f30 = 0.01f;
-    settings.w34 = vidcomic4_ring_boss_beam_fire_frames;
-    settings.w38 = 0x84440;
-    settings.b3C = 0xFF;
-    settings.b49 = D_L32_001DE888;
+    mem_set(&settings, 0, sizeof(settings));
+    settings.unk_08 = 1.0f;
+    settings.unk_12 = 0xFF;
+    settings.unk_13 = 0x80;
+    settings.unk_14 = 0x80;
+    settings.unk_15 = 12;
+    settings.unk_17 = 100;
+    settings.unk_19 = 0x80;
+    settings.unk_1A = 12;
+    settings.unk_1C = 100;
+    settings.unk_1E = 0x80;
+    settings.unk_1F = 12;
+    settings.unk_20 = D_L32_001DE88C;
+    settings.unk_24 = D_L32_001DE890;
+    settings.unk_28 = D_L32_001DE894;
+    settings.unk_2C = 0.01f;
+    settings.unk_30 = 0.01f;
+    settings.unk_34 = vidcomic4_ring_boss_beam_fire_frames;
+    settings.unk_38 = 0x84440;
+    settings.unk_3C = 0xFF;
+    settings.unk_49 = D_L32_001DE888;
     copy = settings;
     light_moby_spawn((u8 *)&copy, position, 0, 0);
 }
 /* localdecomp:end func_L32_003A3310 */
 
 /* localdecomp:start func_L32_003A3420 */
-typedef struct V_003A3420 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A3420;
 
 typedef struct RingBeamVars {
     u8 pad0[0x100];
@@ -600,7 +565,7 @@ typedef struct RingBeamVars {
     f32 end_z[3][4];
     f32 start_x[3][4];
     f32 start_z[3][4];
-    V_003A3420 target;
+    vu0_v4 target;
     u8 pad1D0[0x20];
     f32 length;
     u8 pad1F4[0xC];
@@ -621,31 +586,30 @@ extern f32 ring_beam_start_width_1[1];
 extern f32 ring_beam_end_width_1[1];
 extern f32 ring_beam_start_width_2[1];
 extern f32 ring_beam_end_width_2[1];
-extern V_003A3420 ring_beam_cross_axis;
-extern V_003A3420 vidcomic4_coll_hit_point;
+extern vu0_v4 ring_beam_cross_axis;
+extern vu0_v4 vidcomic4_coll_hit_point;
 extern void vec3_cross(void *, void *, void *);
-extern void vec_set_length(void *, void *, f32);
 extern void damage_record_init(void *, void *, void *, s32, s32, f32);
 extern s32 coll_line(void *, void *, s32, void *, void *);
 
 /* Computes the end points of the beam's three ribbons for this frame: they spread from the boss
    towards the strike point, clipped by collision, and narrow during the first and last parts of
    the attack (t runs from 0 to 1). */
-void vidcomic4_ring_boss_beam_update(u8 *moby, f32 progress) {
+void vidcomic4_ring_boss_beam_update(struct Moby *moby, f32 progress) {
     RingBeamVars *pvars;
     f32 width_scale;
     f32 fade_fraction;
     f32 offset;
     f32 half;
     s32 i;
-    V_003A3420 beam;
-    V_003A3420 side;
-    V_003A3420 beam_dir;
+    vu0_v4 beam;
+    vu0_v4 side;
+    vu0_v4 beam_dir;
     u8 record[0x30] __attribute__((aligned(16)));
-    V_003A3420 start;
-    V_003A3420 end;
+    vu0_v4 start;
+    vu0_v4 end;
 
-    pvars = *(RingBeamVars **)(moby + 0x68);
+    pvars = moby->pvar;
     fade_fraction = ring_beam_width_ramp_fraction;
     if (progress < fade_fraction) {
         width_scale = progress / fade_fraction;
@@ -655,15 +619,15 @@ void vidcomic4_ring_boss_beam_update(u8 *moby, f32 progress) {
         width_scale = 1.0f;
     }
     beam = pvars->target;
-    vec_sub_ba(&beam, &beam, moby + 0x10);
+    vec_sub_ba(&beam, &beam, &moby->position);
     vec3_cross(&side, &beam, &ring_beam_cross_axis);
     vec_set_length(&beam, &beam, pvars->length);
     vec_set_length(&beam_dir, &beam, 1.0f);
     damage_record_init(record, moby, &beam, 1, 0, (f32)ring_beam_damage);
     for (i = 0; i < 6; i++) {
-        u8 *obj = pvars->orbiters[i];
+        struct Moby *obj = (struct Moby *)pvars->orbiters[i];
         if (obj != 0) {
-            *(s32 *)(obj + 0x98) = 0;
+            obj->collision = 0;
         }
     }
 
@@ -676,10 +640,10 @@ void vidcomic4_ring_boss_beam_update(u8 *moby, f32 progress) {
         }
 
         vec_set_length(&start, &side, offset * ring_beam_start_width_0);
-        vec_add_ba(&start, &start, moby + 0x10);
+        vec_add_ba(&start, &start, &moby->position);
         vec_set_length(&end, &side, offset * ring_beam_end_width_0);
         vec_add_ab(&end, &end, &beam);
-        vec_add_ab(&end, &end, moby + 0x10);
+        vec_add_ab(&end, &end, &moby->position);
         if (coll_line(&start, &end, 0, moby, record)) {
             end = vidcomic4_coll_hit_point;
         }
@@ -689,10 +653,10 @@ void vidcomic4_ring_boss_beam_update(u8 *moby, f32 progress) {
         pvars->end_z[0][i] = end.z;
 
         vec_set_length(&start, &side, offset * ring_beam_start_width_1[0]);
-        vec_add_ba(&start, &start, moby + 0x10);
+        vec_add_ba(&start, &start, &moby->position);
         vec_set_length(&end, &side, offset * ring_beam_end_width_1[0]);
         vec_add_ab(&end, &end, &beam);
-        vec_add_ab(&end, &end, moby + 0x10);
+        vec_add_ab(&end, &end, &moby->position);
         if (coll_line(&start, &end, 2, moby, record)) {
             end = vidcomic4_coll_hit_point;
         }
@@ -702,10 +666,10 @@ void vidcomic4_ring_boss_beam_update(u8 *moby, f32 progress) {
         pvars->end_z[1][i] = end.z;
 
         vec_set_length(&start, &side, offset * ring_beam_start_width_2[0]);
-        vec_add_ba(&start, &start, moby + 0x10);
+        vec_add_ba(&start, &start, &moby->position);
         vec_set_length(&end, &side, offset * ring_beam_end_width_2[0]);
         vec_add_ab(&end, &end, &beam);
-        vec_add_ab(&end, &end, moby + 0x10);
+        vec_add_ab(&end, &end, &moby->position);
         if (coll_line(&start, &end, 2, moby, record)) {
             end = vidcomic4_coll_hit_point;
         }
@@ -716,24 +680,32 @@ void vidcomic4_ring_boss_beam_update(u8 *moby, f32 progress) {
     }
 
     for (i = 0; i < 6; i++) {
-        u8 *obj = pvars->orbiters[i];
+        struct Moby *obj = (struct Moby *)pvars->orbiters[i];
         if (obj != 0) {
-            *(s32 *)(obj + 0x98) = *(s32 *)(*(u8 **)(obj + 0x24) + 0x10);
+            obj->collision = obj->pclass->collision;
         }
     }
 }
 /* localdecomp:end func_L32_003A3420 */
 
 /* localdecomp:start func_L32_003A3888 */
-typedef struct BeamRibbonSegment { f32 a[3]; f32 b[3]; } BeamRibbonSegment;
-typedef struct BeamRibbonColors { s32 a, b; } BeamRibbonColors;
-typedef struct BeamRibbonVars { u8 pad0[0x100]; f32 m[4][12]; u8 pad1C0[0x10]; f32 h[3]; } BeamRibbonVars;
-typedef struct BeamRibbonUv { f32 x, y, z, w; } BeamRibbonUv;
+typedef struct BeamRibbonSegment {
+    /* 0x00 */ f32 a[3];
+    /* 0x0C */ f32 b[3];
+} BeamRibbonSegment;
+typedef struct BeamRibbonColors {
+    /* 0x00 */ s32 a, b;
+} BeamRibbonColors;
+typedef struct BeamRibbonVars {
+    /* 0x000 */ u8 pad0[0x100];
+    /* 0x100 */ f32 m[4][12];
+    /* 0x1C0 */ u8 pad1C0[0x10];
+    /* 0x1D0 */ f32 h[3];
+} BeamRibbonVars;
 
 extern BeamRibbonSegment ring_ribbon_vertices[];
 extern BeamRibbonColors ring_ribbon_vertex_colors[] __attribute__((section(".sdata")));
-extern BeamRibbonUv ring_ribbon_uvs[] __attribute__((section(".sdata")));
-extern f32 ring_beam_half_point_count;
+extern Vec4f ring_ribbon_uvs[] __attribute__((section(".sdata")));
 extern s32 ring_ribbon_start_colors[] __attribute__((section(".sdata")));
 extern s32 ring_ribbon_end_colors[] __attribute__((section(".sdata")));
 extern f32 ring_ribbon_start_y_offset;
@@ -753,8 +725,8 @@ extern void fx_strip(s32, void *, void *, void *, s32);
 /* Draws the beam as three textured ribbons from the points computed for this frame, with texture
    coordinates scrolled by pvars +0x1D0 and stretched by each ribbon's length. The second
    argument is not used. */
-void vidcomic4_ring_boss_beam_draw(void *moby, s32 arg1) {
-    BeamRibbonVars *pvars = *(BeamRibbonVars **)((u8 *)moby + 0x68);
+void vidcomic4_ring_boss_beam_draw(struct Moby *moby, s32 arg1) {
+    BeamRibbonVars *pvars = moby->pvar;
     f32 u;
     s32 i;
 
@@ -762,14 +734,14 @@ void vidcomic4_ring_boss_beam_draw(void *moby, s32 arg1) {
     fx_strip_vu1_setup();
     for (i = 0; i < ring_beam_half_point_count + ring_beam_half_point_count; i++) {
         f32 *far_vertex;
-        BeamRibbonUv *uv;
+        Vec4f *uv;
         f32 x0, z0, x1, z1, dx, dz;
         ring_ribbon_vertices[i].a[0] = x0 = pvars->m[2][i];
-        ring_ribbon_vertices[i].a[1] = *(f32 *)((u8 *)moby + 0x14) + ring_ribbon_start_y_offset;
+        ring_ribbon_vertices[i].a[1] = moby->position.y + ring_ribbon_start_y_offset;
         ring_ribbon_vertices[i].a[2] = z0 = pvars->m[3][i];
         far_vertex = ring_ribbon_vertices[i].b;
         far_vertex[0] = x1 = pvars->m[0][i];
-        far_vertex[1] = *(f32 *)((u8 *)moby + 0x14);
+        far_vertex[1] = moby->position.y;
         far_vertex[2] = z1 = pvars->m[1][i];
         ring_ribbon_vertex_colors[i].a = ring_ribbon_start_colors[0];
         ring_ribbon_vertex_colors[i].b = ring_ribbon_end_colors[0];
@@ -824,9 +796,6 @@ void vidcomic4_ring_boss_beam_draw(void *moby, s32 arg1) {
 /* localdecomp:end func_L32_003A3888 */
 
 /* localdecomp:start func_L32_003A3CA8 */
-typedef struct V_003A3CA8 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003A3CA8;
 
 extern f32 ring_strike_particle_radius;
 __asm__(".extern D_L32_001DE898, 4");
@@ -835,22 +804,20 @@ __asm__(".extern D_L32_001DE89C, 4");
 extern s32 ring_strike_particle_count;
 __asm__(".extern D_L32_001DE8A0, 4");
 extern f32 rand_angle(void);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns sprite particles at the beam's strike point (pvars +0x1C0), scattered over a half disc
    and thrown upwards, faster nearer the middle. */
-void vidcomic4_ring_boss_strike_sparks(void *moby) {
-    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+void vidcomic4_ring_boss_strike_sparks(struct Moby *moby) {
+    struct Vidcomic4RingBossVars *pvars = moby->pvar;
     s32 i;
     f32 angle;
     f32 distance;
     f32 speed_scale;
     s32 life;
     u8 *particle;
-    V_003A3CA8 position;
-    V_003A3CA8 velocity;
+    vu0_v4 position;
+    vu0_v4 velocity;
 
     for (i = 0; i < ring_strike_particle_count; i++) {
         angle = rand_angle();
@@ -861,8 +828,9 @@ void vidcomic4_ring_boss_strike_sparks(void *moby) {
         velocity.z = (ring_strike_particle_radius - distance) * speed_scale;
         position.x = distance * fast_cos(angle);
         position.y = fabs_asm(distance * fast_sin(angle) * 0.6f) - 0.2f;
-        vec_add_ab(&position, &position, pvars + 0x1C0);
+        vec_add_ab(&position, &position, &pvars->target);
         life = (rand_int(10, 30) * 5 + 2) / 6;
+        /* BUG: the limits are the wrong way round, so this is always -2. */
         particle = particle_spawn_sprite(&position, &velocity, life, 0x804020, rand_int(-2, -4), 0x7F, 0, 210000.0f,
                               84000.0f, 0.0f, 0);
         if (particle != 0) {

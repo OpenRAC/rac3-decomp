@@ -3,7 +3,10 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005A8ED8 */
-typedef struct { s32 (*fn)(void); s32 arg; } HudGuiHookEntryMp;
+typedef struct {
+    /* 0x00 */ s32 (*fn)(void);
+    /* 0x04 */ s32 arg;
+} HudGuiHookEntryMp;
 typedef struct {
     char pad0[0x24DA0];
     void (*fnA)(void);

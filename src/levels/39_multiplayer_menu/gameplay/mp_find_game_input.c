@@ -3,11 +3,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/mp_find_game_input.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
 
-typedef struct { char pad[0x70]; char *f70; } T;
 
 /* declared by functions of L39_006A0E68.c, which this file was cut from */
-extern T *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern s32 text_get(s32);
 
 /* localdecomp:start func_L39_006A21B8 */
@@ -27,7 +28,10 @@ typedef struct {
     void (*getRowSize)(FindGameWidget *, f32 *, f32 *);
     s32 (*hasChanged)(FindGameWidget *);
 } FindGameWidgetMethods;
-struct FindGameWidget { u8 pad[0x60]; FindGameWidgetMethods *methods; };
+struct FindGameWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ FindGameWidgetMethods *methods;
+};
 typedef struct FindGameScreen FindGameScreen;
 struct FindGameScreen {
     u8 pad0[0x110];
@@ -52,20 +56,10 @@ struct FindGameScreen {
     u8 pad10C4[0x1640 - 0x10C4];
     void *filters;
 };
-typedef struct {
-    u8 pad0[0x38];
-    s32 *clan;
-} FindGameClanData;
-typedef struct {
-    u8 pad0[0xA4];
-    FindGameScreen *gameInfo;
-    u8 padA8[0x284 - 0xA8];
-    s32 nextScreen;
-} FindGameMenuStack;
 __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_L39_00247914, 16");
-extern FindGameMenuStack *mp_menu_manager;
-extern FindGameClanData *mp_lobby_context_sda;
+extern struct MpMenuManager *mp_menu_manager;
+extern struct MpLobbyContext *mp_lobby_context_sda;
 extern void *mp_menu_manager_sda;
 __asm__(".extern D_001E1AA8_sda, 8");
 __asm__(".extern D_001E1AE8_sda, 8");
@@ -90,8 +84,10 @@ extern void text_to_utf8_n(void *, void *, s32);
 extern s32 mp_strlen(void *);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-/* mp_find_game_input: (screen, event) Move between criteria and results. Start a search or open
- * Game Info with the selected world id. Return 1 for a handled event, 0 otherwise. */
+/*
+ * Move between criteria and results. Start a search or open Game Info with the selected world id.
+ * Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
     s32 handled;
     s32 worldId;
@@ -194,9 +190,9 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
             }
             mp_game_settings_set_filter(screen->filters, 0xC, 2, 0);
         } else if (choice == 1) {
-            if (((FindGameClanData *)mp_lobby_context)->clan[0] != -1) {
+            if (mp_lobby_context->clan->clan_id != -1) {
                 if (screen->filters != (u8 *)screen + 0x146C) {
-                    mp_find_game_select_filters(screen, 2, ((FindGameClanData *)mp_lobby_context)->clan[0]);
+                    mp_find_game_select_filters(screen, 2, mp_lobby_context->clan->clan_id);
                 }
                 mp_game_settings_set_filter(screen->filters, 0xC, 2, 1);
                 }
@@ -216,13 +212,13 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
                         s32 level = screen->levels[choice];
                         s32 gameField = screen->gameFields[choice];
                         s32 rowField = screen->rowFields[choice];
-                        gameInfo = mp_menu_manager->gameInfo;
+                        gameInfo = mp_menu_manager->screens[16];
                         gameInfo->initialized = worldId;
                         gameInfo->location = gameField;
                         gameInfo->cityId = level;
                         gameInfo->skill = rowField;
                     }
-                    mp_menu_manager->nextScreen = 0x10;
+                    mp_menu_manager->goto_id = 0x10;
                     return 1;
                 }
             }
@@ -247,7 +243,7 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
                 screen->firstPass = 0;
                 screen->refresh = 1;
                 screen->secondPass = 0;
-            } else if (mp_lobby_context_sda->clan[0] != -1) {
+            } else if (mp_lobby_context_sda->clan->clan_id != -1) {
                 mp_game_settings_apply_filters(screen->filters);
                 screen->refresh = worldId;
                 screen->firstPass = 0;

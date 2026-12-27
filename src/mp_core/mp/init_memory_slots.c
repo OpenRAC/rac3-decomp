@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_init_memory_slots */
@@ -16,8 +13,10 @@ extern u8 mp_high_memory_end[];
 extern s32 mp_packet_buffer_size;
 __asm__(".extern mp_packet_buffer_size, 16");
 
-/* mp_init_memory_slots: Clear the slot map and partition memory into two packet buffers, a one
-   MiB workspace and high memory reservations. */
+/*
+ * Clear the slot map and partition memory into two packet buffers, a one MiB workspace and high
+ * memory reservations.
+ */
 void mp_init_memory_slots(void) {
     s32 base;
     s32 packetBytes;
@@ -59,8 +58,7 @@ void mp_init_memory_slots(void) {
 /* localdecomp:start func_00285A48 */
 extern void mp_sce_cd_mmode(s32);
 
-/* mp_set_disc_startup_mode: Send mode 2 to disc service command 0x22 while starting the front
-   end. */
+/* Send mode 2 to disc service command 0x22 while starting the front end. */
 void func_00285A48(void) {
 	mp_sce_cd_mmode(2);
 }

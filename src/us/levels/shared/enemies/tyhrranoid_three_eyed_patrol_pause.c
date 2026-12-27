@@ -1,61 +1,43 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_04.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_enemies.h"
+#include "structs/shared_enemies_records.h"
 
-/* NTSC-U counterpart of func_L04_00363B60 (src/levels/shared/L04_00362CE0.c) */
 #include "vu0.h"
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern f32 func_00388800(void *, void *);
-extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern f32 func_00388800(void *, void *);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern f32 func_00388800(void *, void *);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern f32 func_00388800(void *, void *);
-extern void moby_set_state(void *, s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern f32 vec_distance_xy_us(void *, void *);
 extern s32 moby_state_entered();
-extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
 
 /* localdecomp:start func_L04_00362AE0 */
-extern s32 moby_state_entered();
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_00388800(void *, void *);
+extern f32 rand_range_us(f32, f32);
 extern s32 map_path_start_by_index(void *, s32, s32, s32);
 extern s32 *map_path_table_marcadia_us[];
 
 /* Moby update: when its animation ends it picks a random animation speed and blend. On a flag it
  * picks the nearer end of its path and starts walking from there (or sets state 4 without a path);
  * returns 1 then, else 0. */
-s32 tyhrranoid_three_eyed_patrol_pause(u8 *a0) {
-    u8 *pv = *(u8 **)(a0 + 0x68);
+s32 tyhrranoid_three_eyed_patrol_pause_us(struct TyhrranoidThreeEyedRecord *a0) {
+    struct TyhrranoidThreeEyedVars *pv = a0->unk_68;
     s32 *path;
     f32 d;
     if (moby_state_entered(a0) != 0) {
-        *(f32 *)(a0 + 0x48) = func_0037E250(0.85000002f, 1.15f);
-        if (a0[0x43] != 1) {
-            func_003BE4F0(a0, 1, 0, (s32)func_0037E250(4.0f, 12.0f));
+        a0->unk_48 = rand_range_us(0.85000002f, 1.15f);
+        if (a0->unk_43 != 1) {
+            moby_anim_blend_us(a0, 1, 0, (s32)rand_range_us(4.0f, 12.0f));
         }
     }
-    if (a0[0x60] & 2) {
-        if (*(s32 *)(pv + 0x300) != -1) {
-            path = map_path_table_marcadia_us[*(s32 *)(pv + 0x300)];
+    if (a0->unk_60 & 2) {
+        if (pv->unk_300 != -1) {
+            path = map_path_table_marcadia_us[pv->unk_300];
             moby_set_state(a0, 2, -1);
-            d = func_00388800(a0 + 0x10, path + 4);
-            if (func_00388800(a0 + 0x10, path + path[0] * 4) < d) {
-                map_path_start_by_index(a0, *(s32 *)(pv + 0x300), 0, path[0] - 1);
+            d = vec_distance_xy_us(a0->unk_10, path + 4);
+            if (vec_distance_xy_us(a0->unk_10, path + path[0] * 4) < d) {
+                map_path_start_by_index(a0, pv->unk_300, 0, path[0] - 1);
             } else {
-                map_path_start_by_index(a0, *(s32 *)(pv + 0x300), path[0] - 1, 0);
+                map_path_start_by_index(a0, pv->unk_300, path[0] - 1, 0);
             }
         } else {
             moby_set_state(a0, 4, -1);

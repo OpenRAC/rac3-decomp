@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_0069A170 */
 typedef struct CreateWidgetMethods {
@@ -24,9 +25,6 @@ typedef struct CreateWidget {
     u8 pad0[0x60];
     CreateWidgetMethods *methods;
 } CreateWidget;
-typedef struct CreateEntriesRef {
-    s32 entries[16];
-} CreateEntriesRef;
 typedef struct CreateScreen {
     u8 pad0[0x110];
     CreateWidget *items[14];
@@ -37,7 +35,7 @@ typedef struct CreateScreen {
     u8 pad2E0[0x304 - 0x2E0];
     u8 gameName[1];
 } CreateScreen;
-extern CreateEntriesRef mp_default_passwords;
+extern struct MpDefaultPasswords mp_default_passwords;
 extern u8 mp_default_game_name_format[];
 extern u8 mp_account_name[];
 extern s32 mp_menu_slot_push(s32);
@@ -57,11 +55,10 @@ extern s32 color_pulse_blend(s32, s32, s32, s32, s32, s32);
 extern void mp_create_restore(void *);
 extern void mp_create_update_map(void *);
 
-/* mp_create_open: (screen) Screen 12 (Create Game). Set up the three panels, initial game name,
- * map preview and rules. */
+/* Screen 12 (Create Game). Set up the three panels, initial game name, map preview and rules. */
 void mp_create_open(CreateScreen *screen)
 {
-    CreateEntriesRef passwordTable;
+    struct MpDefaultPasswords passwordTable;
     CreateWidget *item;
     s32 defaultPassword;
     s32 i;

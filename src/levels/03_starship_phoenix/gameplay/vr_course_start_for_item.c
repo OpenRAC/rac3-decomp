@@ -4,29 +4,13 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/03_starship_phoenix/gameplay/vr_course_start_for_item.h"
 
-typedef struct VrCourseFinishVars {
-    u8 pad0[0xF2];
-    u16 f2;
-    u8 f4;
-    u8 pad1[0x108 - 0xF5];
-    s32 f108;
-} VrCourseFinishVars;
-
-typedef struct EnemyGroupTokenVars {
-    u8 pad[0xB4];
-    s32 cnt[16];
-} EnemyGroupTokenVars;
-
-typedef struct { u8 pad0[0x30]; u8 b30[0x40]; u8 b70[0x10]; } VrCourseCuboid;
-typedef struct { u8 pad0[0x68]; struct { u8 pad[0xD0]; s32 idx; } *p68; } Obj_32CF78;
-
 
 /* localdecomp:start func_L03_0032C870 */
 extern s32 D_001DD118_sda;
 __asm__(".extern D_001DD118_sda, 4");
 /* When the second argument is 0, stores 16 through the third and returns the address of
    D_001DD118; otherwise returns 0. */
-s32 *func_L03_0032C870(void *unused, s32 index, s32 *count) {
+s32 *vr_course_data_get(void *unused, s32 index, s32 *count) {
     if (index == 0) {
         *count = 16;
         return &D_001DD118_sda;

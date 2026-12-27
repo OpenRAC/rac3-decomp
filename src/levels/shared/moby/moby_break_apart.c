@@ -9,25 +9,28 @@
 #include "names/levels/single/d_l01_001e001c.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/moby/moby_break_apart.h"
+#include "structs/enemy.h"
+#include "structs/moby.h"
+#include "structs/shared_moby_records.h"
 #include "vu0.h"
+#include "structs/weapon.h"
+#include "structs/moby_types.h"
 
 typedef struct {
-    u8 p0[0xE];
+    u8 unk_00[0xE];
     u8 b14;
 } BreakApartDamageRecord;
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 x14;
-    s32 x18;
+    s32 owner;
+    s32 text;
+    s32 frames;
+    s32 counter;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
 } MessageSlot;
-typedef int s128_44FB80 __attribute__((mode(TI)));
 typedef union {
-    s128_44FB80 q;
+    vu0_q q;
     f32 f[4];
 } GroundProbeVec;
 
@@ -35,19 +38,19 @@ typedef union {
 /* localdecomp:start func_L01_00452310 */
 
 extern BreakApartDamageRecord *moby_damage_record(void *m);
-extern void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
+extern void crate_debris_spawn(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
                           f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
                           s32 h, s32 k);
 
 /* Throws the moby's pieces with crate_debris_spawn, unless byte +0xE of its damage record is 2. */
-void moby_break_apart(void *moby, s32 piece_mask, void *base_velocity, s32 c, s32 d, f32 x0, f32 speed_min, f32 speed_max,
+void moby_break_apart(struct Moby *moby, s32 piece_mask, void *base_velocity, s32 c, s32 d, f32 x0, f32 speed_min, f32 speed_max,
                    f32 rise_min, f32 rise_max, u8 e, f32 x5, f32 x6, s32 life, s32 g) {
     BreakApartDamageRecord *record = moby_damage_record(moby);
 
     if (record != 0 && record->b14 == 2) {
         return;
     }
-    func_L01_00451FE0(moby, piece_mask, base_velocity, speed_min, speed_max, rise_min, rise_max, e, x5, x6, life, g, c, d, x0, 1.0f, 0, 3);
+    crate_debris_spawn(moby, piece_mask, base_velocity, speed_min, speed_max, rise_min, rise_max, e, x5, x6, life, g, c, d, x0, 1.0f, 0, 3);
 }
 /* localdecomp:end func_L01_00452310 */
 
@@ -55,26 +58,26 @@ LINKER_REMNANT("asm/levels", func_L01_00452448);
 
 /* localdecomp:start func_L01_00452460 */
 
-extern u8 *moby_spawn(s32, s32);
-extern void moby_update_bounds(u8 *);
+extern struct MobySpawnAtRecord *moby_spawn(s32, s32);
+extern void moby_update_bounds(struct MobySpawnAtRecord *);
 
 /* Spawns a moby of a class at another moby's position and angles, scaled by that moby's size
    relative to its class, with type in byte +0x30. Returns it, or 0. */
-u8 *moby_spawn_at_moby(u8 *source, s32 class_id, s32 type) {
-    u8 *m;
+struct MobySpawnAtRecord *moby_spawn_at_moby(struct Moby *source, s32 class_id, s32 type) {
+    struct MobySpawnAtRecord *m;
     long t;
 
     m = moby_spawn(class_id, 128);
     if (m != 0) {
-        *(s16 *)(m + 50) = 255;
-        m[49] = 1;
-        *(f32 *)(m + 44) *= *(f32 *)(source + 44) / *(f32 *)(*(u8 **)(source + 36) + 36);
-        *(u128_t *)(m + 16) = *(u128_t *)(source + 16);
-        *(u128_t *)(m + 240) = *(u128_t *)(source + 240);
-        t = *(long *)(source + 56);
-        m[48] = type;
-        *(s16 *)(m + 52) = 0;
-        *(long *)(m + 56) = t;
+        m->unk_32 = 255;
+        m->unk_31 = 1;
+        m->unk_2C *= source->scale / source->pclass->scale;
+        m->position = source->position;
+        m->rotation = source->rotation;
+        t = source->light;
+        m->type = type;
+        m->unk_34 = 0;
+        m->unk_38 = t;
         moby_update_bounds(m);
         return m;
     }
@@ -89,18 +92,18 @@ extern MessageSlot message_slots[];
    when its time runs out. */
 void message_slot_tick(void) {
     MessageSlot *slot = message_slots;
-    if (slot->x0 == 0) {
-        slot->xC += 1;
-        if (slot->xC > 10) {
-            slot->xC = 10;
+    if (slot->owner == 0) {
+        slot->counter += 1;
+        if (slot->counter > 10) {
+            slot->counter = 10;
         }
     } else {
-        slot->xC = 0;
+        slot->counter = 0;
     }
-    if (slot->x8 != 0) {
-        slot->x8 -= 1;
-        if (slot->x8 == 0) {
-            slot->x0 = 0;
+    if (slot->frames != 0) {
+        slot->frames -= 1;
+        if (slot->frames == 0) {
+            slot->owner = 0;
         }
     }
 }
@@ -108,7 +111,6 @@ void message_slot_tick(void) {
 
 /* localdecomp:start func_L01_00452560 */
 
-extern MessageSlot message_slots[];
 
 extern s32 text_get(s32);
 extern void hud_message_show(s32, s32);
@@ -118,23 +120,23 @@ extern void hud_message_show(s32, s32);
 s32 message_slot_show(s32 slot_index, s32 owner, s32 text, s32 frames, s32 t0, s32 key1, s32 key2) {
     MessageSlot *slot = &message_slots[slot_index];
 
-    if (slot->x0 == owner && slot->x14 == key1 && slot->x18 == key2 && slot->x4 == text) {
+    if (slot->owner == owner && slot->unk_14 == key1 && slot->unk_18 == key2 && slot->text == text) {
         if (text != 0) {
             hud_message_show(text_get(text), frames);
         }
-        slot->x8 = frames;
-        slot->x4 = text;
-        slot->x14 = key1;
-        slot->x18 = key2;
+        slot->frames = frames;
+        slot->text = text;
+        slot->unk_14 = key1;
+        slot->unk_18 = key2;
         return 2;
     }
-    if (slot->x0 == 0) {
+    if (slot->owner == 0) {
         if (text != 0) {
             hud_message_show(text_get(text), frames);
         }
-        slot->x8 = frames;
-        slot->x0 = owner;
-        slot->x4 = text;
+        slot->frames = frames;
+        slot->owner = owner;
+        slot->text = text;
         return 1;
     }
     return 0;
@@ -142,15 +144,14 @@ s32 message_slot_show(s32 slot_index, s32 owner, s32 text, s32 frames, s32 t0, s
 /* localdecomp:end func_L01_00452560 */
 
 /* localdecomp:start func_L01_00452658 */
-extern MessageSlot message_slots[];
 extern void hud_message_hide(void);
 
 /* Frees the message slot and hides its text if this owner holds it. Returns 1 if it did. */
 s32 message_slot_release(s32 slot_index, s32 owner) {
     MessageSlot *slot = &message_slots[slot_index];
-    if (slot->x0 == owner) {
-        slot->x8 = 0;
-        slot->x0 = 0;
+    if (slot->owner == owner) {
+        slot->frames = 0;
+        slot->owner = 0;
         hud_message_hide();
         return 1;
     }
@@ -183,7 +184,6 @@ s32 titanium_bolts_spent(void) { return titanium_bolts_spent_count; }
 /* localdecomp:end func_L01_004526E8 */
 
 /* localdecomp:start func_L01_004526F8 */
-extern s32 titanium_bolts_found(void);
 extern s32 titanium_bolts_spent(void);
 
 /* Returns the number found less the number spent, kept within 0 to 40: probably the titanium
@@ -276,15 +276,14 @@ int skill_points_earned(void)
 /* localdecomp:end func_L01_00452818 */
 
 /* localdecomp:start func_L01_00452860 */
-typedef union { u8 b[0x1B0]; u8 *ptr[0x6C]; } ParticleTypeTextures;
-extern ParticleTypeTextures particle_type_textures;
+extern MobyBreakApartParticleTypeTextures particle_type_textures;
 extern s32 zero_vector[2];
-extern u8 *moby_target_info(void *);
+extern struct TargetInfo *moby_target_info(void *);
 extern s32 timer_tick(void *);
 extern f32 rand_range(f32, f32);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
 extern void damage_queue(void *, void *);
-extern s32 func_003C2B88(void *, s32);
+extern s32 moby_shadow_shapes_build_to(void *, s32);
 extern s32 rand_below(s32);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
@@ -297,13 +296,13 @@ extern void vec_scale(void *, void *, f32);
 /* Runs one frame of the infection on a moby while byte +0x2F of its damage record is set: counts
    its timer down until cured, damages the moby, drains its health after a delay and spawns smoke
    puffs over its body. Returns 0 when there is nothing to work on, else 1. */
-s32 enemy_infection_update(u8 *moby, u8 *damage_record, u8 *target_override) {
+s32 enemy_infection_update(struct Moby *moby, struct DamageRecord *damage_record, u8 *target_override) {
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
     vu0_v4 arr[10];
-    u8 *target;
-    u8 *spheres;
+    struct TargetInfo *target;
+    struct EnemyInfectionSpheres *spheres;
     u8 *puff;
     s32 n;
     s32 i;
@@ -324,51 +323,51 @@ s32 enemy_infection_update(u8 *moby, u8 *damage_record, u8 *target_override) {
     if (target_override != 0) {
         target = target_override;
     }
-    if (damage_record[0x2F] == 0) {
+    if (damage_record->infected == 0) {
         return 1;
     }
-    *(u16 *)(target + 0x1E) = *(u16 *)(target + 0x1E) + 1;
-    if (timer_tick(damage_record + 0x38) != 0) {
-        *(u16 *)(target + 0x1E) = 0;
-        damage_record[0x35] = 1;
-        damage_record[0x2F] = 0;
+    target->infected_frames = target->infected_frames + 1;
+    if (timer_tick(&damage_record->infection_timer) != 0) {
+        target->infected_frames = 0;
+        damage_record->infection_ended = 1;
+        damage_record->infected = 0;
     }
-    if (*(u8 **)(target + 0x10) != 0 && *(s16 *)(*(u8 **)(target + 0x10) + 0xAA) != 0 && *(s16 *)(target + 0x16) == 0) {
-        *(s16 *)(target + 0x16) = 1;
+    if (target->target != 0 && target->target->oclass != 0 && target->unk_16 == 0) {
+        target->unk_16 = 1;
     }
-    if (*(s16 *)(target + 0x16) > 0 || (*(u8 **)(target + 0x10) != 0 && *(s16 *)(*(u8 **)(target + 0x10) + 0xAA) == 0)) {
-        *(u16 *)(target + 0x16) = *(u16 *)(target + 0x16) + 1;
+    if (target->unk_16 > 0 || (target->target != 0 && target->target->oclass == 0)) {
+        target->unk_16 = target->unk_16 + 1;
     }
-    if (0.0f < *(f32 *)damage_record) {
-        if (*(u8 **)(target + 0x10) != 0 && *(s16 *)(*(u8 **)(target + 0x10) + 0xAA) == 0) {
-            f = (f32)*(s16 *)(target + 0x16);
+    if (0.0f < damage_record->health) {
+        if (target->target != 0 && target->target->oclass == 0) {
+            f = (f32)target->unk_16;
             if ((rand_range(90.0f, 150.0f) * 5.0f + 2.0f) / 6.0f < f) {
                 damage_info_fill_unpushed(&a, moby, 0x10000, 1500.0f);
                 damage_queue(moby, &a);
             }
         }
-        if (*(f32 *)damage_record <= 1.0f) {
+        if (damage_record->health <= 1.0f) {
             damage_info_fill_unpushed(&a, moby, 0x10000, 1500.0f);
             damage_queue(moby, &a);
         }
-        if (*(s16 *)(target + 0x1E) >= 0xFB) {
-            *(f32 *)damage_record = *(f32 *)damage_record - (f32)*(s16 *)(damage_record + 4) * 0.002f;
+        if (target->infected_frames >= 0xFB) {
+            damage_record->health = damage_record->health - (f32)damage_record->max_health * 0.002f;
         }
     } else {
         damage_info_fill_unpushed(&a, moby, 0x10000, 1500.0f);
         damage_queue(moby, &a);
     }
-    n = func_003C2B88(moby, 0);
+    n = moby_shadow_shapes_build_to(moby, 0);
     if (n != 0) {
-        spheres = (u8 *)0x70000000;
-        for (i = 0; i < n; i++, spheres += 0x20) {
+        spheres = (struct EnemyInfectionSpheres *)0x70000000;
+        for (i = 0; i < n; i++, spheres++) {
             if (rand_below(2) == 0) {
                 continue;
             }
-            if (*(f32 *)(spheres + 0x1C) == 0.0f) {
+            if (spheres->unk_10.w == 0.0f) {
                 a = *(vu0_v4 *)spheres;
                 a.w = 1.0f;
-                rand_direction(&b, 0.0f, *(f32 *)(spheres + 0xC));
+                rand_direction(&b, 0.0f, spheres->unk_0C);
                 vec_add_ab(&a, &a, &b);
                 puff = particle_spawn_smoke_puff(&a, zero_vector, 0x3005A182, 0x5A182, (rand_int(10, 0x12) * 5 + 2) / 6, 0x4B, 0x78, 1);
                 if (puff != 0) {
@@ -384,13 +383,13 @@ s32 enemy_infection_update(u8 *moby, u8 *damage_record, u8 *target_override) {
                 }
             } else {
                 a = *(vu0_v4 *)spheres;
-                b = *(vu0_v4 *)(spheres + 0x10);
+                b = spheres->unk_10;
                 a.w = 1.0f;
                 b.w = 1.0f;
                 vec3_lerp(&c, &a, &b, rand_range(0.0f, 1.0f));
-                c.x = c.x + rand_range(-*(f32 *)(spheres + 0xC) * 0.4f, *(f32 *)(spheres + 0xC) * 0.4f);
-                c.y = c.y + rand_range(-*(f32 *)(spheres + 0xC) * 0.4f, *(f32 *)(spheres + 0xC) * 0.4f);
-                c.z = c.z + rand_range(-*(f32 *)(spheres + 0xC) * 0.4f, *(f32 *)(spheres + 0xC) * 0.4f);
+                c.x = c.x + rand_range(-spheres->unk_0C * 0.4f, spheres->unk_0C * 0.4f);
+                c.y = c.y + rand_range(-spheres->unk_0C * 0.4f, spheres->unk_0C * 0.4f);
+                c.z = c.z + rand_range(-spheres->unk_0C * 0.4f, spheres->unk_0C * 0.4f);
                 puff = particle_spawn_smoke_puff(&c, zero_vector, 0x3005A182, 0x5A182, (rand_int(10, 0x12) * 5 + 2) / 6, 0x4B, 0x78, 1);
                 if (puff != 0) {
                     puff[3] = 0x44;
@@ -410,7 +409,7 @@ s32 enemy_infection_update(u8 *moby, u8 *damage_record, u8 *target_override) {
     n = moby_random_volume_points(moby, 10, arr, 0xFFFF, 7.0f);
     if (n != 0) {
         for (j = 0; j < n; j++) {
-            gravity_up(moby + 0x10, &a);
+            gravity_up(&moby->position, &a);
             vec_scale(&a, &a, rand_range(-0.05f, 0.05f));
             puff = particle_spawn_smoke_puff(&arr[j], &a, 0x3005A182, 0x5A182, (rand_int(10, 0x19) * 5 + 2) / 6, 0x2D, 0x5A, 1);
             if (puff != 0) {
@@ -433,44 +432,48 @@ s32 enemy_infection_update(u8 *moby, u8 *damage_record, u8 *target_override) {
 /* localdecomp:start func_L01_00452E60 */
 
 
-extern s32 coll_line(GroundProbeVec *, GroundProbeVec *, s32, u8 *, s32);
+extern s32 coll_line(GroundProbeVec *, GroundProbeVec *, s32, struct Moby *, s32);
 extern u16 collision_hit_material(void);
 
-/* Records at +0x3A of the hit block the material of the ground under the moby, or -1, when byte
-   +0x49 is set. It uses the moby's ground probe if it has one, else casts a short line down. */
-void enemy_record_ground_material(u8 *moby, u8 *react) {
+/*
+ * Records of the hit block the material of the ground under the moby, or -1, when byte +0x49 is
+ * set. It uses the moby's ground probe if it has one, else casts a short line down.
+ */
+void enemy_record_ground_material(struct Moby *moby, struct HitReaction *react) {
     GroundProbeVec top;
     GroundProbeVec bottom;
-    u8 *ground_probe;
+    struct EnemyRecordGroundMaterialGroundProbe *ground_probe;
 
-    *(s16 *)(react + 58) = -1;
-    if (react[73] == 0) {
+    react->ground_material = -1;
+    if (react->checks_ground == 0) {
         return;
     }
-    ground_probe = *(u8 **)(*(u8 **)(moby + 104) + 28);
+    ground_probe = ((struct EnemyRecordGroundMaterialVars2 *)moby->pvar)->ground_probe;
     if (ground_probe != 0) {
-        if (*(f32 *)(moby + 24) - *(f32 *)(ground_probe + 144) < 0.5f) {
-            *(s16 *)(react + 58) = *(u16 *)(ground_probe + 216);
+        if (moby->position.z - ground_probe->unk_90 < 0.5f) {
+            react->ground_material = ground_probe->ground_material;
         }
         return;
     }
-    bottom.q = top.q = *(s128_44FB80 *)(moby + 16);
+    bottom.q = top.q = *(vu0_q *)&moby->position;
     top.f[2] += 1.0f;
     bottom.f[2] -= 0.5f;
     if (coll_line(&top, &bottom, 31, moby, 0) != 0) {
-        *(s16 *)(react + 58) = collision_hit_material();
+        react->ground_material = collision_hit_material();
     }
 }
 /* localdecomp:end func_L01_00452E60 */
 
 /* localdecomp:start func_L01_00452F30 */
-/* Returns 1 when the recorded ground material is one of those in the mask at +0x4A of the hit
-   block; enemy_take_hit then kills the moby. */
-s32 enemy_ground_material_is_lethal(s32 moby, u8 *react) {
+/*
+ * Returns 1 when the recorded ground material is one of those in the mask of the hit block;
+ * enemy_take_hit then kills the moby.
+ */
+s32 enemy_ground_material_is_lethal(s32 moby, struct HitReaction *react) {
     s32 material;
-    if (react[0x49] != 0 && *(u16 *)(react + 0x4A) != 0) {
-        material = *(s16 *)(react + 0x3A);
-        if (material != -1 && ((*(u16 *)(react + 0x4A) >> material) & 1)) {
+    if (react->checks_ground != 0 && react->lethal_materials != 0) {
+        material = react->ground_material;
+        if (material != -1 && ((react->lethal_materials >> material) & 1)) {
             return 1;
         }
     }
@@ -479,11 +482,11 @@ s32 enemy_ground_material_is_lethal(s32 moby, u8 *react) {
 /* localdecomp:end func_L01_00452F30 */
 
 /* localdecomp:start func_L01_00452F78 */
-extern s32 func_L01_00452FB0();
+extern s32 enemy_take_hit();
 
-/* Calls enemy_take_hit with the hit block that the moby's pvars point to at +0x10. */
-void enemy_take_hit_from_pvars(char *moby, int special, int flag, int delayed) {
-    func_L01_00452FB0(moby, *(int *)(*(char **)(moby + 104) + 16), special, flag, delayed);
+/* Calls enemy_take_hit with the hit block that the moby's pvars point to. */
+void enemy_take_hit_from_pvars(struct Moby *moby, int special, int flag, int delayed) {
+    enemy_take_hit(moby, ((struct EnemyRecordGroundMaterialVars2 *)moby->pvar)->state, special, flag, delayed);
 }
 /* localdecomp:end func_L01_00452F78 */
 
@@ -492,143 +495,143 @@ void enemy_take_hit_from_pvars(char *moby, int special, int flag, int delayed) {
  * hit reaction. rac2's moby_apply_damage_to_object_pal (src/pal/game/002B1A50-cc-g8.c) plus rac3's
  * extras (the 0xA hit type, the 0x1B39/0x19DB/0x1843 special cases, the record 0x37 check,
  * `item_damage_tally_add`, the 0xB4/0xBC/delayed gate). */
-typedef struct { u8 pad0; u8 active; u8 pad2[0x4E]; f32 scale; u8 pad54[0x9C]; } HitWeaponEntry;
 
 extern u8 item_weapon_rows[];
-extern HitWeaponEntry weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern u8 hero_position[];
 extern s32 frame_counter;
 extern s32 frame_counter_00452FB0;
 __asm__(".extern D_L01_001DFB40_00452FB0, 16");
 extern u8 *moby_array __attribute__((section(".sdata")));
 extern void moby_colour_pulse_update(void *, void *);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct ClassL01_00452fb0Hit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short(void *);
-extern s32 timer_tick(void *);
 extern f32 moby_hit_damage(void *, void *);
 extern void moby_bangles_break_by_health(void *, void *, void *);
 extern void item_damage_tally_add(void *, f32, s32);
 extern f32 moby_vec_horizontal_length(void *, void *, s32);
 extern void moby_vec_set_horizontal_length(void *, void *, void *, s32, f32);
-extern void vec_scale(void *, void *, f32);
 extern s32 moby_start_hit_reaction(void *, void *, void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void enemy_knockback_update(void *, void *);
 extern void moby_hit_flash_start_front(void *, void *);
 
-#define F(p, o) (*(f32 *)((u8 *)(p) + (o)))
-#define I(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define U(p, o) (*(u8 *)((u8 *)(p) + (o)))
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2F];
+    /* 0x2F */ u8 unk_2F;
+} MobyBreakApartOther;
 
-s32 func_L01_00452FB0(u8 *object, u8 *state, s32 special, s32 flag, s32 delayed) {
+
+/* Takes a hit from the damage queue for an enemy: counts its health down and starts its reaction.
+   Returns whether it was hit. */
+s32 enemy_take_hit(struct Moby *object, struct HitReaction *state, s32 special, s32 flag, s32 delayed) {
     f32 vector[4] __attribute__((aligned(16)));
-    u8 *health, *callback, *hit;
+    struct ClassL01_00452fb0Health *health;
+ u8 *callback;
+ struct ClassL01_00452fb0Hit *hit;
     f32 original, damage;
     s32 result = 0;
     s32 timeout;
     s32 fatal;
     s32 apply;
 
-    if (!(UH(object, 0x34) & 0x20)) return 0;
-    health = P(P(object, 0x68), 0);
-    callback = P(P(object, 0x68), 0x20);
+    if (!(object->mode_flags & 0x20)) return 0;
+    health = ((struct EnemyRecordGroundMaterialVars2 *)object->pvar)->health;
+    callback = ((struct EnemyRecordGroundMaterialVars2 *)object->pvar)->callback;
     if (!state || !health) return 0;
     moby_colour_pulse_update(object, state);
     enemy_record_ground_material(object, state);
     original = 0.0f;
     hit = damage_queue_get(object, flag ? 1 : 0x10000, 0);
-    if (!timer_tick_short(health + 6)) hit = 0;
-    timer_tick(state + 0xBC);
+    if (!timer_tick_short(health->unk_06)) hit = 0;
+    timer_tick(&state->timer);
     fatal = 0;
     if (hit) {
-        original = F(hit, 0x2C);
-        if (U(hit, 0x28) == 0xA) fatal = 1;
-        if (fatal && H(object, 0xAA) == 0x1B39 && F(health, 0) <= 0.0f) fatal = 0;
-        if (F(state, 0xA8) != 0.0f && P(hit, 0x20) && H(object, 0xAA) == H(P(hit, 0x20), 0xAA))
-            F(hit, 0x2C) *= F(state, 0xA8);
-        if (special) F(hit, 0x2C) *= F(state, 0xAC);
+        original = hit->original;
+        if (hit->unk_28 == 0xA) fatal = 1;
+        if (fatal && object->oclass == 0x1B39 && health->damage_0 <= 0.0f) fatal = 0;
+        if (state->same_class_scale != 0.0f && (u8 *)hit->attacker && object->oclass == hit->attacker->oclass)
+            hit->original *= state->same_class_scale;
+        if (special) hit->original *= state->special_scale;
     }
     damage = moby_hit_damage(object, hit);
-    U(object, 0xA8) = 255;
-    if (enemy_ground_material_is_lethal((s32)object, state) || F(object, 0x18) < F(state, 0x40)) {
-        damage = F(health, 0);
+    object->hit = 255;
+    if (enemy_ground_material_is_lethal(object, state) || object->position.z < state->minimum_height) {
+        damage = health->damage_0;
         hit = 0;
     }
-    if (!fatal) F(health, 0) -= damage;
-    if ((weapon_table_l01 + item_weapon_rows[0x37])->active && hit) {
-        u8 *attacker = P(hit, 0x20);
-        if (attacker && (UH(attacker, 0x34) & 0x20) && P(attacker, 0x68)) {
-            u8 *other = P(P(attacker, 0x68), 0);
-            if (other && U(other, 0x2F) && F(health, 0) <= H(health, 4) * 0.75f) U(health, 0x2F) = 1;
+    if (!fatal) health->damage_0 -= damage;
+    if ((weapon_table_l01 + item_weapon_rows[0x37])->level && hit) {
+        struct Moby *attacker = hit->attacker;
+        if (attacker && (attacker->mode_flags & 0x20) && (u8 *)attacker->pvar) {
+            MobyBreakApartOther *other = ((struct EnemyRecordGroundMaterialVars2 *)attacker->pvar)->health;
+            if (other && other->unk_2F && health->damage_0 <= health->unk_04 * 0.75f) health->unk_2F = 1;
         }
     }
     if (callback) moby_bangles_break_by_health(object, callback, health);
     if (damage == 0.0f) return 0;
-    item_damage_tally_add(object, damage, U(health, 0x17));
-    H(state, 0x70) = -1;
-    if (hit && P(hit, 0x20)) H(state, 0x70) = (P(hit, 0x20) - moby_array) >> 8;
-    if (damage * (weapon_table_l01 + item_weapon_rows[U(health, 0x17)])->scale >= H(health, 4) * F(state, 0x58)) timeout = 90;
+    item_damage_tally_add(object, damage, health->damage_17);
+    state->attacker = -1;
+    if (hit && (u8 *)hit->attacker) state->attacker = ((u8 *)hit->attacker - moby_array) >> 8;
+    if (damage * (weapon_table_l01 + item_weapon_rows[health->damage_17])->shots_per_second >= health->unk_04 * state->light_hit_share) timeout = 90;
     else timeout = 300;
-    if (!U(state, 0x77) && abs_asm(frame_counter_00452FB0 - I(state, 0x44)) > (timeout * 5 + 2) / 6) {
-        if (damage < H(health, 4) * F(state, 0x58)) damage = H(health, 4) * F(state, 0x58);
+    if (!state->unk_77 && abs_asm(frame_counter_00452FB0 - state->last_hit_frame) > (timeout * 5 + 2) / 6) {
+        if (damage < health->unk_04 * state->light_hit_share) damage = health->unk_04 * state->light_hit_share;
     }
     if (fatal) {
         result = 3;
     } else {
-        if (F(health, 0) <= 0.0f) result = 4;
-        else if (damage >= H(health, 4) * F(state, 0x5C)) result = 3;
-        else if (damage >= H(health, 4) * F(state, 0x58)) result = 2;
-        else if (damage != 0.0f && !U(state, 0x77) && hit && P(hit, 0x20) && H(P(hit, 0x20), 0xAA) == 0x47) result = 2;
+        if (health->damage_0 <= 0.0f) result = 4;
+        else if (damage >= health->unk_04 * state->heavy_hit_share) result = 3;
+        else if (damage >= health->unk_04 * state->light_hit_share) result = 2;
+        else if (damage != 0.0f && !state->unk_77 && hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x47) result = 2;
         else if (original != 0.0f) result = 1;
-        if (F(health, 0) <= 0.0f && H(object, 0xAA) == 0x19DB) result = 5;
-        if (hit && P(hit, 0x20) && H(P(hit, 0x20), 0xAA) == 0x1843 && !I(state, 0xB8)) {
-            if (F(health, 0) <= 0.0f) result = 4;
+        if (health->damage_0 <= 0.0f && object->oclass == 0x19DB) result = 5;
+        if (hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x1843 && !state->unk_B8) {
+            if (health->damage_0 <= 0.0f) result = 4;
             else result = 2;
         }
         if (special && (u32)(result - 1) <= 2) result = 6;
     }
-    if (result >= 2 && hit && U(health, 0x17) == 9) {
-        damage = moby_vec_horizontal_length(object, hit + 0x10, 0);
-        vec_sub_ab(hit + 0x10, object + 0x10, hero_position);
-        moby_vec_set_horizontal_length(object, hit + 0x10, hit + 0x10, 0, damage);
+    if (result >= 2 && hit && health->damage_17 == 9) {
+        damage = moby_vec_horizontal_length(object, &hit->length, 0);
+        vec_sub_ab(&hit->length, &object->position, hero_position);
+        moby_vec_set_horizontal_length(object, &hit->length, &hit->length, 0, damage);
     }
-    if (!result || (UH(state, 0x38) & 3)) return 0;
-    if (U(object, 0x95) == U(state, 0x48) && result < 4) {
-        if (U(state, 0x75)) return 0;
-        if (U(state, 0x1A) < 2) return 0;
+    if (!result || (state->flags & 3)) return 0;
+    if (object->behavior == state->behavior && result < 4) {
+        if (state->unk_75) return 0;
+        if (state->mode < 2) return 0;
     }
-    if (hit && (I(hit, 0x30) & 1)) {
-        *(vu0_q *)vector = *(vu0_q *)(hit + 0x10);
+    if (hit && (hit->unk_30 & 1)) {
+        *(vu0_q *)vector = *(vu0_q *)&hit->length;
     } else {
-        vec_scale(vector, object + 0xC0, -1.0f);
+        vec_scale(vector, object->matrix, -1.0f);
         vector[2] = 1.0f;
         vector[3] = 5627.925f;
     }
     apply = 1;
-    if (I(state, 0xB4) & 1) {
-        if ((U(state, 0x10) == 255 || U(object, 0x20) == U(state, 0x10)) &&
-            (U(state, 0x48) == 255 || U(object, 0x95) == U(state, 0x48))) {
+    if (state->unk_B4 & 1) {
+        if ((state->state == 255 || object->state == state->state) &&
+            (state->behavior == 255 || object->behavior == state->behavior)) {
             if (result != 4) apply = 0;
         }
     }
-    if ((I(state, 0xBC) || delayed) && !(F(health, 0) <= 0.0f)) goto rejected;
+    if ((state->timer || delayed) && !(health->damage_0 <= 0.0f)) goto rejected;
     if (apply) {
         if (moby_start_hit_reaction(object, state, vector, result, -1)) {
-            I(state, 0x44) = frame_counter;
-            if (U(state, 0x48) != 255 && U(state, 0x48) != 0) {
-                moby_set_state(object, U(state, 0x10), U(state, 0x48));
-            } else if (U(state, 0x10) != 255 && U(state, 0x10) != 0) {
-                moby_set_state(object, U(state, 0x10), -1);
+            state->last_hit_frame = frame_counter;
+            if (state->behavior != 255 && state->behavior != 0) {
+                moby_set_state(object, state->state, state->behavior);
+            } else if (state->state != 255 && state->state != 0) {
+                moby_set_state(object, state->state, -1);
             }
-            U(state, 0x1A) = 0;
+            state->mode = 0;
             enemy_knockback_update(object, state);
         }
     } else {
     rejected:
-        U(state, 7) = 255;
+        state->pulse.to[0] = 255;
         moby_hit_flash_start_front(object, state);
     }
     return result;

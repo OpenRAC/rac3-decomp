@@ -34,7 +34,7 @@ PROTECTED = re.compile(
     r'(?:"(?:\\.|[^"\\])*"|[^";)])*\)',
     re.M | re.S)
 ADDRESS = re.compile(r"\b((?:func|D)_(?:L\d\d_)?[0-9A-Fa-f]{5,8})(_\w+)?\b", re.ASCII)
-KEY = re.compile(r"\b(?:func|D|ref)_\w+\b", re.ASCII)
+KEY = re.compile(r"\b(?:(?:fe_)?func|D|ref)_\w+\b", re.ASCII)
 LABELED = re.compile(
     LITERAL + r'|\b([A-Za-z_]\w*)\s*(?:\[[^;{}]*?\]|\([^;{}()]*\))?\s*'
     r'__asm__\s*\(\s*"((?:func|D)_(?:U_)?(?:L\d\d_)?[0-9A-F]{5,8})(?:_\w+)?"\s*\)', re.S)

@@ -1,9 +1,16 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/boot_elf_records.h"
+#include "structs/globals_ui.h"
 
-/* NTSC-U counterpart of func_003B63D0 (src/boot_elf/text/3B3B08.c): one more row (`video_wide_buffer_us`), the rows and the table 0x20 further on */
+/*
+ * NTSC-U version of `options_refresh_values` in src/boot_elf/text/ui/options_list_setup.c: one
+ * more row (`video_wide_buffer_us`), the rows and the table 0x20 further on.
+ */
 /* localdecomp:start func_U_003B6220 */
-typedef struct { s32 a, b, c, d; } E_U_003B6220;
+typedef struct {
+    /* 0x00 */ s32 a, b, c, d;
+} E_U_003B6220;
 extern E_U_003B6220 D_U_0037F8B0[];
 extern s32 language_name_text_id(void);
 extern s32 list_widget_cell(void *, s32, s32);
@@ -18,10 +25,12 @@ extern s32 display_is_50hz_us[];
 __asm__(".extern D_001D5520, 16");
 extern s32 video_wide_buffer_us;
 
+/* Refreshes the option list: formats the four current settings as text, writes each row's label
+   and value into the list cells and sets the hint text. */
 void options_refresh_values(void) {
     s32 i = 0;
     u8 *base = options_value_texts_us;
-    u8 *b = (u8 *)display_is_50hz_us;
+    struct DisplayIs50hz *b = (struct DisplayIs50hz *)display_is_50hz_us;
     char *fmt = options_cell_format_us;
     s32 yes = 0x175;
     s32 no;
@@ -31,11 +40,11 @@ void options_refresh_values(void) {
     E_U_003B6220 *e;
     u8 *p;
     void *text;
-    libc_sprintf(base, fmt, text_get(b[0xAD] == 0 ? 0x176 : yes));
+    libc_sprintf(base, fmt, text_get(b->unk_AD == 0 ? 0x176 : yes));
     no = 0x176;
     ((s32 (*)())libc_sprintf)(p1, fmt, text_get(video_wide_buffer_us ? yes : no));
-    libc_sprintf(p2, fmt, text_get(b[6] ? yes : no));
-    libc_sprintf(p3, fmt, text_get(*(s32 *)(b + 8) ? 0x237 : 0x236));
+    libc_sprintf(p2, fmt, text_get(b->unk_06 ? yes : no));
+    libc_sprintf(p3, fmt, text_get(b->unk_08 ? 0x237 : 0x236));
     ((s32 (*)())libc_sprintf)(base + 0x80, fmt, text_get(language_name_text_id()));
     e = D_U_0037F8B0;
     if (e->a) {

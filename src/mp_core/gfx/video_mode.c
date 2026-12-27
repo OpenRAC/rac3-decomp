@@ -1,49 +1,27 @@
 #include "common.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
+#include "structs/render_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_build_video_environment(s32, s32, s32, s32, s32, s32);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_build_video_environment */
 extern s32 mp_video_mode_flag;
-typedef int Q_38CE40 __attribute__((mode(TI)));
 typedef struct { unsigned long page : 9; unsigned long remainingBits : 55; } FrameBase;
 typedef struct {
-    unsigned long dx : 12;
-    unsigned long dy : 11;
-    unsigned long magh : 4;
-    unsigned long magv : 2;
-    unsigned long p0 : 3;
-    unsigned long dw : 12;
-    unsigned long dh : 11;
-    unsigned long p1 : 9;
-} DisplayWindow;
-typedef struct {
-    unsigned long nloop : 15;
-    unsigned long eop : 1;
-    unsigned long p0 : 16;
-    unsigned long id : 14;
-    unsigned long pre : 1;
-    unsigned long prim : 11;
-    unsigned long flg : 2;
-    unsigned long nreg : 4;
-    unsigned long regs0 : 4;
-    unsigned long regs : 60;
-} GifTag;
-typedef struct {
-    u8 p0[0x10];
+    u8 unk_00[0x10];
     FrameBase displayBuffer;
     DisplayWindow window;
     u8 p20[0x10];
-    GifTag drawTag;
+    GifTagBitsMp drawTag;
     FrameBase drawFrame;
     unsigned long frameRegister;
     unsigned long depthBuffer;
-    u8 p58[0x68];
-    GifTag copyTag;
+    unsigned long unk_E0;
+    u8 pad_E8[0x60];
+    GifTagBitsMp copyTag;
     FrameBase copyFrame;
     unsigned long copyFrameRegister;
     unsigned long copyDepthBuffer;
@@ -83,9 +61,17 @@ extern void mp_build_scaled_copy(s32, s32);
 extern void func_00280180();
 extern void func_001264E0(s32);
 extern void mp_pack_display_window(void);
-/* mp_build_video_environment: Configure draw and display buffers for the requested image and
-   storage sizes, horizontal offset and vertical offset. Prepare reusable copy, clear and fade
-   packets. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xE0];
+    /* 0xE0 */ unsigned long unk_E0;
+} VideoModeEnvironment;
+
+
+/*
+ * Configure draw and display buffers for the requested image and storage sizes, horizontal offset
+ * and vertical offset. Prepare reusable copy, clear and fade packets.
+ */
 void mp_build_video_environment(s32 width, s32 height, s32 storageWidth, s32 storageHeight, s32 offsetX, s32 offsetY) {
     unsigned long *packet;
     s32 displayPage = mp_vram_layout_002836A8[0] >> 13;
@@ -110,13 +96,13 @@ void mp_build_video_environment(s32 width, s32 height, s32 storageWidth, s32 sto
         *(unsigned long *)&mp_video_environment_002836A8->window = 0x1BF4FF00834140UL;
     }
     if (mp_launch_flag_count == 0) {
-        mp_display_x_002836A8 = *(unsigned long *)((u8 *)mp_video_environment_002836A8 + 0x18) & 0xFFF;
-        mp_display_y_002836A8 = (*(unsigned long *)((u8 *)mp_video_environment_002836A8 + 0x18) >> 12) & 0x7FF;
+        mp_display_x_002836A8 = *(unsigned long *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_18 & 0xFFF;
+        mp_display_y_002836A8 = (*(unsigned long *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_18 >> 12) & 0x7FF;
     }
-    mp_display_magh_002836A8 = (*(unsigned long *)((u8 *)mp_video_environment_002836A8 + 0x18) >> 23) & 0xF;
-    mp_display_magv_002836A8 = (*(unsigned long *)((u8 *)mp_video_environment_002836A8 + 0x18) >> 27) & 0x3;
-    mp_display_dw_002836A8 = (*(unsigned long *)((u8 *)mp_video_environment_002836A8 + 0x18) >> 32) & 0xFFF;
-    mp_display_dh_002836A8 = (*(unsigned long *)((u8 *)mp_video_environment_002836A8 + 0x18) >> 44) & 0x7FF;
+    mp_display_magh_002836A8 = (*(unsigned long *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_18 >> 23) & 0xF;
+    mp_display_magv_002836A8 = (*(unsigned long *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_18 >> 27) & 0x3;
+    mp_display_dw_002836A8 = (*(unsigned long *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_18 >> 32) & 0xFFF;
+    mp_display_dh_002836A8 = (*(unsigned long *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_18 >> 44) & 0x7FF;
     mp_saved_display_x = mp_display_x_002836A8;
     mp_saved_display_y = mp_display_y_002836A8;
     mp_saved_display_magh = mp_display_magh_002836A8;
@@ -128,8 +114,8 @@ void mp_build_video_environment(s32 width, s32 height, s32 storageWidth, s32 sto
     }
     sce_gs_set_def_draw_env((s32)&mp_video_environment_002836A8->drawFrame, mp_video_state_002836A8->pixelFormat, mp_video_state_002836A8->width, mp_video_state_002836A8->height, 3, mp_video_state_002836A8->depthFormat);
     mp_video_environment_002836A8->drawFrame.page = mp_video_state_002836A8->framePage;
-    *(unsigned long *)((u8 *)mp_video_environment_002836A8 + 0x50) = mp_video_state_002836A8->depthPage | ((long)(mp_video_state_002836A8->depthFormat & 0xF) << 24);
-    *(Q_38CE40 *)((u8 *)mp_video_environment_002836A8 + 0x30) = 0;
+    *(unsigned long *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_50 = mp_video_state_002836A8->depthPage | ((long)(mp_video_state_002836A8->depthFormat & 0xF) << 24);
+    *(vu0_q *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_30 = 0;
     {
         VideoEnvironment *environment = mp_video_environment_002836A8;
         /* Each draw environment sends eight GS register writes. */
@@ -142,9 +128,9 @@ void mp_build_video_environment(s32 width, s32 height, s32 storageWidth, s32 sto
     {
         VideoEnvironment *environment = mp_video_environment_002836A8;
         environment->copyFrame.page = mp_video_state_002836A8->displayPage;
-        *(unsigned long *)((u8 *)environment + 0xE0) = 0x8000UL << 17;
+        *(unsigned long *)&((VideoModeEnvironment *)environment)->unk_E0 = 0x8000UL << 17;
     }
-    *(Q_38CE40 *)((u8 *)mp_video_environment_002836A8 + 0xC0) = 0;
+    *(vu0_q *)&((GfxDrawBuffersData *)mp_video_environment_002836A8)->unk_C0 = 0;
     {
         VideoEnvironment *environment = mp_video_environment_002836A8;
         environment->copyTag.nloop = 8;
@@ -161,7 +147,7 @@ void mp_build_video_environment(s32 width, s32 height, s32 storageWidth, s32 sto
     packet[5] = 8;
     packet[6] = (0x8000UL << 17) | 0x261;
     packet[7] = 0x14;
-    packet[8] = ((long)mp_video_environment_002836A8->framePage << 5) | ((long)(((u16)mp_video_environment_002836A8->width >> 6) & 0x3F) << 14) | ((long)mp_video_environment_002836A8->pixelFormat << 20) | (0xEA80UL << 20);
+    packet[8] = (mp_video_environment_002836A8->framePage << 5) | ((long)((mp_video_environment_002836A8->width >> 6) & 0x3F) << 14) | ((long)mp_video_environment_002836A8->pixelFormat << 20) | (0xEA80UL << 20);
     packet[9] = 6;
     packet[10] = (0x8800UL << 47) | 0x8010;
     packet[11] = 0x5353;
@@ -211,7 +197,7 @@ void mp_build_video_environment(s32 width, s32 height, s32 storageWidth, s32 sto
     packet[5] = 8;
     packet[6] = (0x8000UL << 17) | 0x261;
     packet[7] = 0x14;
-    packet[8] = ((long)mp_video_environment_002836A8->framePage << 5) | ((long)(((u16)mp_video_environment_002836A8->width >> 6) & 0x3F) << 14) | ((long)mp_video_environment_002836A8->pixelFormat << 20) | (0xEA80UL << 20);
+    packet[8] = (mp_video_environment_002836A8->framePage << 5) | ((long)(((u16)mp_video_environment_002836A8->width >> 6) & 0x3F) << 14) | ((long)mp_video_environment_002836A8->pixelFormat << 20) | (0xEA80UL << 20);
     packet[9] = 6;
     packet[10] = (0x8800UL << 47) | 0x8010;
     packet[11] = 0x5353;

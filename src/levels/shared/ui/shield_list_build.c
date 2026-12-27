@@ -3,45 +3,37 @@
 #include "names/levels/level_12.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/shield_list_build.h"
+#include "pvars/shared_ui.h"
+#include "structs/moby.h"
+#include "structs/shared_ui_records.h"
 
-typedef struct {
-    void (*f0)(void *);
-    void (*f4)(void *);
-} Class19E1Interface;
 
 /* localdecomp:start func_L12_003E6790 */
 typedef struct ShieldListPvars {
     u8 pad00[0x62];
-    u8 b62;
+    u8 unk_62;
     u8 pad63;
-    void *w64;
+    void *unk_64;
 } ShieldListPvars;
 
-typedef struct ShieldListMoby {
-    u8 pad00[0x68];
-    ShieldListPvars *vars;
-    u8 pad6C[0xAA - 0x6C];
-    s16 id;
-    u8 padAC[0x100 - 0xAC];
-} ShieldListMoby;
 
-extern ShieldListMoby *moby_array;
+extern struct Moby *moby_array;
 __asm__(".extern D_L12_001DFD1C, 16");
-extern ShieldListMoby *moby_array_end;
+extern struct Moby *moby_array_end;
 __asm__(".extern D_L12_001DFD20, 16");
 extern void *shield_list_head;
 
 /* Rebuilds the linked list of shields (class 0x1E6F) that have the flag at pvars +0x62 set,
    linked through pvars +0x64. */
 void shield_list_build(void) {
-    ShieldListMoby *moby;
+    struct Moby *moby;
 
     shield_list_head = 0;
     for (moby = moby_array; moby < moby_array_end; moby++) {
-        if (moby->id == 0x1E6F) {
-            ShieldListPvars *pvars = moby->vars;
-            if (pvars->b62 != 0) {
-                pvars->w64 = shield_list_head;
+        if (moby->oclass == 0x1E6F) {
+            ShieldListPvars *pvars = moby->pvar;
+            if (pvars->unk_62 != 0) {
+                pvars->unk_64 = shield_list_head;
                 shield_list_head = moby;
             }
         }
@@ -54,36 +46,41 @@ extern u8 *shield_list_head_003E67F0;
 
 /* Turns on collision for every solid shield in the list that is in states 2 to 4. */
 void shield_list_coll_on(void) {
-    u8 *moby = shield_list_head_003E67F0;
-    u8 *pvars;
+    struct Moby *moby = shield_list_head_003E67F0;
+    struct ShieldListCollVars *pvars;
 
     while (moby != 0) {
-        pvars = *(u8 **)(moby + 0x68);
-        if ((u8)(moby[0x20] - 2) < 3 && pvars[0x60] != 0) {
-            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
-            *(s32 *)(moby + 0x9C) = 1;
+        pvars = moby->pvar;
+        if ((u8)(moby->state - 2) < 3 && pvars->unk_60 != 0) {
+            moby->collision = moby->pclass->collision;
+            moby->ray_coll = 1;
         }
-        moby = *(u8 **)(pvars + 0x64);
+        moby = &pvars->unk_64->bsphere;
     }
 }
 /* localdecomp:end func_L12_003E67F0 */
 
 /* localdecomp:start func_L12_003E6840 */
-extern void *shield_list_head;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ void *settings;
+} ShieldListBuildSource;
+
 
 /* Turns off collision again for the solid shields in the list. */
 void shield_list_coll_off(void) {
-    void *pvars;
-    void *moby;
+    struct ShieldListCollVars *pvars;
+    struct Moby *moby;
 
     moby = shield_list_head;
     if (moby != 0) {
         do {
-            pvars = *(void **)((u8 *)moby + 0x68);
-            if ((*(u8 *)((u8 *)pvars + 0x60)) != 0) {
-                *(s32 *)((u8 *)moby + 0x98) = 0;
+            pvars = moby->pvar;
+            if ((pvars->unk_60) != 0) {
+                moby->collision = 0;
             }
-            moby = *(void **)((u8 *)pvars + 0x64);
+            moby = (void *)&pvars->unk_64->bsphere;
         } while (moby != 0);
     }
 }
@@ -92,40 +89,40 @@ void shield_list_coll_off(void) {
 /* localdecomp:start func_L12_003E6870 */
 /* Copies a shield's settings from the pvars of source into those of moby: the three scales (-1
    means 1), the ring count if non-zero, and the on and off switch mobys. */
-void shield_copy_settings(void *moby, void *source) {
+void shield_copy_settings(struct Moby *moby, ShieldListBuildSource *source) {
     f32 scale_x;
     f32 scale_y;
     f32 scale_z;
     s32 ring_count;
-    void *pvars;
-    void *settings;
+    struct ShieldCopySettingsVars *pvars;
+    struct ShieldCopySettingsRecord *settings;
 
-    settings = *(void **)((u8 *)source + 0x68);
-    scale_x = *(f32 *)((u8 *)settings + 4);
-    pvars = *(void **)((u8 *)moby + 0x68);
+    settings = source->settings;
+    scale_x = settings->scale_x;
+    pvars = moby->pvar;
     if (scale_x != -1.0f) {
-        *(f32 *)((u8 *)pvars + 0x40) = scale_x;
+        pvars->scale_x = scale_x;
     } else {
-        *(f32 *)((u8 *)pvars + 0x40) = 1.0f;
+        pvars->scale_x = 1.0f;
     }
-    scale_y = *(f32 *)((u8 *)settings + 0xC);
+    scale_y = settings->scale_y;
     if (scale_y != -1.0f) {
-        *(f32 *)((u8 *)pvars + 0x44) = scale_y;
+        pvars->scale_y = scale_y;
     } else {
-        *(f32 *)((u8 *)pvars + 0x44) = 1.0f;
+        pvars->scale_y = 1.0f;
     }
-    scale_z = *(f32 *)((u8 *)settings + 0x60);
+    scale_z = settings->scale_z;
     if (scale_z != -1.0f) {
-        *(f32 *)((u8 *)pvars + 0x48) = scale_z;
+        pvars->scale_z = scale_z;
     } else {
-        *(f32 *)((u8 *)pvars + 0x48) = 1.0f;
+        pvars->scale_z = 1.0f;
     }
-    ring_count = *(s32 *)((u8 *)settings + 0x1C);
+    ring_count = settings->ring_count;
     if (ring_count != 0) {
-        *(s32 *)((u8 *)pvars + 0x50) = ring_count;
+        pvars->ring_count = ring_count;
     }
-    *(s32 *)((u8 *)pvars + 0x54) = (s32) (*(s32 *)((u8 *)settings + 0x28));
-    *(s32 *)((u8 *)pvars + 0x58) = (s32) (*(s32 *)((u8 *)settings + 0x70));
+    pvars->unk_54 = (s32) (settings->unk_28);
+    pvars->unk_58 = (s32) (settings->unk_70);
 }
 /* localdecomp:end func_L12_003E6870 */
 

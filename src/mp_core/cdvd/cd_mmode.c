@@ -16,8 +16,10 @@ extern void func_001293E0(void *, s32);
 extern s32 sce_sif_call_rpc();
 extern s32 func_00126280(s32);
 
-/* mp_sce_cd_mmode: Set the drive media mode using the configured special command. Return the
- * reply or zero on failure. */
+/*
+ * Set the drive media mode using the configured special command. Return the reply or zero on
+ * failure.
+ */
 s32 mp_sce_cd_mmode(s32 mode)
 {
     s32 *request = &mp_cd_media_mode;
@@ -41,22 +43,20 @@ s32 mp_sce_cd_mmode(s32 mode)
 LINKER_REMNANT("asm/mp_core/remnants", func_00139320);
 
 /* localdecomp:start sce_cd_read_clock */
-extern s32 func_00126280(s32);
 extern int func_00126280();
-extern u8 mp_cd_special_client[];
 extern int cd_acquire_special(int n);
-extern s32 cd_acquire_special(s32);
 
 typedef struct {
     u8 bytes[8];
 } DiscClock;
 
-extern u8 mp_cd_special_reply[];
 extern s32 mp_cd_special_lock_00139328;
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
-/* sce_cd_read_clock: Read the console clock through disc special command 1. Copy eight clock
- * bytes to clock and return the server status or zero on failure. */
+/*
+ * Read the console clock through disc special command 1. Copy eight clock bytes to clock and
+ * return the server status or zero on failure.
+ */
 s32 sce_cd_read_clock(DiscClock *clock) {
     s32 result;
 

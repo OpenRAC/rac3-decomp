@@ -1,5 +1,6 @@
 #include "structs/mp_voice_rpc.h"
 #include "structs/mp_net.h"
+#include "structs/globals_network.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 net_world_reporting_enabled(void);
@@ -8,7 +9,6 @@ extern s32 net_can_report_players(void);
 extern s32 net_poll_dme(void);
 extern s32 net_init_headset(void);
 extern s32 net_close_headset(void);
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 /* --- end of declarations from other files --- */
 
 typedef struct {
@@ -48,7 +48,7 @@ extern u8 net_world_default_option[];
 extern void *func_0011D534(void *dst, s32 fill, u32 size);
 extern s32 net_initialize_world_state(s16 minPlayers, s16 maxPlayers, s32 option);
 extern u8 net_session_open_flag[];
-extern MpNetworkState mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern s32 dme_update(void);
 extern u8 net_world_reporting_flag[];
 extern s32 net_headset_handle;
@@ -85,8 +85,10 @@ extern s32 voice_playback_write;
 extern s32 voice_playback_read;
 
 /* localdecomp:start net_initialize_world_state */
-/* net_initialize_world_state: Clear world state and the four names, set minPlayers, maxPlayers
- * and option, and use -1 for unset IDs. Return 1. */
+/*
+ * Clear world state and the four names, set minPlayers, maxPlayers and option, and use -1 for
+ * unset IDs. Return 1.
+ */
 s32 net_initialize_world_state(s16 minPlayers, s16 maxPlayers, s32 option) {
     DmeState *state = &net_world_state;
 
@@ -120,8 +122,10 @@ s32 net_initialize_world_state(s16 minPlayers, s16 maxPlayers, s32 option) {
 /* localdecomp:end net_initialize_world_state */
 
 /* localdecomp:start net_setup_world */
-/* net_setup_world: Initialize a one-to-eight player world with option. Return 0. The active flag
- * is set only on a zero result from the initializer, which currently returns 1. */
+/*
+ * Initialize a one-to-eight player world with option. Return 0. The active flag is set only on a
+ * zero result from the initializer, which currently returns 1.
+ */
 s32 net_setup_world(s32 option) {
     if (net_initialize_world_state(1, 8, option) == 0) {
         net_world_state.active = 1;
@@ -131,34 +135,34 @@ s32 net_setup_world(s32 option) {
 /* localdecomp:end net_setup_world */
 
 /* localdecomp:start net_can_report_players */
-/* net_can_report_players: Return the session flag tested before the frame update sends player
- * statistics. */
+/* Return the session flag tested before the frame update sends player statistics. */
 s32 net_can_report_players(void) {
     return net_session_open_flag[0];
 }
 /* localdecomp:end net_can_report_players */
 
 /* localdecomp:start net_world_shutdown_stub */
-/* net_world_shutdown_stub: Return 0 without changing state when the lobby shuts down its world
- * services. */
+/* Return 0 without changing state when the lobby shuts down its world services. */
 s32 net_world_shutdown_stub(void) {
     return 0;
 }
 /* localdecomp:end net_world_shutdown_stub */
 
 /* localdecomp:start net_poll_dme */
-/* net_poll_dme: Run the DME update and store its result in the network session. Return 0 on
- * success or -12 on failure. */
+/*
+ * Run the DME update and store its result in the network session. Return 0 on success or -12 on
+ * failure.
+ */
 s32 net_poll_dme(void) {
-    MpNetworkState *net = &mp_network_state;
+    struct MpNetworkState *net = &mp_network_state;
 
-    net->updateStatus = dme_update() ? -12 : 0;
-    return net->updateStatus;
+    net->update_status = dme_update() ? -12 : 0;
+    return net->update_status;
 }
 /* localdecomp:end net_poll_dme */
 
 /* localdecomp:start net_mark_session_open */
-/* net_mark_session_open: Set the session flag after the lobby connects. Return 0. */
+/* Set the session flag after the lobby connects. Return 0. */
 s32 net_mark_session_open(void) {
     net_session_open_flag[0] = 1;
     return 0;
@@ -166,7 +170,7 @@ s32 net_mark_session_open(void) {
 /* localdecomp:end net_mark_session_open */
 
 /* localdecomp:start net_mark_session_closed */
-/* net_mark_session_closed: Clear the session flag on logout. Return 0. */
+/* Clear the session flag on logout. Return 0. */
 s32 net_mark_session_closed(void) {
     net_session_open_flag[0] = 0;
     return 0;
@@ -174,32 +178,28 @@ s32 net_mark_session_closed(void) {
 /* localdecomp:end net_mark_session_closed */
 
 /* localdecomp:start net_world_reporting_enabled */
-/* net_world_reporting_enabled: Return the flag that enables world reports and the local host
- * connection path. */
+/* Return the flag that enables world reports and the local host connection path. */
 s32 net_world_reporting_enabled(void) {
     return net_world_reporting_flag[0];
 }
 /* localdecomp:end net_world_reporting_enabled */
 
 /* localdecomp:start net_set_world_reporting */
-/* net_set_world_reporting: Store enabled when creating or leaving a game to control world
- * reports. */
+/* Store enabled when creating or leaving a game to control world reports. */
 void net_set_world_reporting(u8 enabled) {
     net_world_reporting_flag[0] = enabled;
 }
 /* localdecomp:end net_set_world_reporting */
 
 /* localdecomp:start net_session_is_open */
-/* net_session_is_open: Return the open session flag used to select the Medius and DME update
- * paths. */
+/* Return the open session flag used to select the Medius and DME update paths. */
 s32 net_session_is_open(void) {
     return net_session_open_flag[0];
 }
 /* localdecomp:end net_session_is_open */
 
 /* localdecomp:start net_init_headset */
-/* net_init_headset: Invalidate the stream handle and initialize headset RPC with the default
- * allocator. Return 0. */
+/* Invalidate the stream handle and initialize headset RPC with the default allocator. Return 0. */
 s32 net_init_headset(void) {
     net_headset_handle = -1;
     mp_headset_init(0, 0);
@@ -208,8 +208,10 @@ s32 net_init_headset(void) {
 /* localdecomp:end net_init_headset */
 
 /* localdecomp:start net_open_headset */
-/* net_open_headset: Replace any previous stream with device zero. Set both directions to mono
- * 16-bit audio at 8 kHz and apply the two level settings. Return 0 or 1 on failure. */
+/*
+ * Replace any previous stream with device zero. Set both directions to mono 16-bit audio at 8 kHz
+ * and apply the two level settings. Return 0 or 1 on failure.
+ */
 s32 net_open_headset(void) {
     VoiceStreamConfig config;
 
@@ -243,8 +245,10 @@ s32 net_open_headset(void) {
 /* localdecomp:end net_open_headset */
 
 /* localdecomp:start net_poll_headset */
-/* net_poll_headset: Skip a busy transfer. Reopen on device change 1 and collect the next change
- * word. Return the transfer or reopen status. */
+/*
+ * Skip a busy transfer. Reopen on device change 1 and collect the next change word. Return the
+ * transfer or reopen status.
+ */
 s32 net_poll_headset(void) {
     s32 status = 0;
 
@@ -260,7 +264,7 @@ s32 net_poll_headset(void) {
 /* localdecomp:end net_poll_headset */
 
 /* localdecomp:start net_has_headset */
-/* net_has_headset: Record and return whether the current headset stream has a valid handle. */
+/* Record and return whether the current headset stream has a valid handle. */
 s32 net_has_headset(void) {
     s32 active = net_headset_handle != -1;
 
@@ -272,8 +276,10 @@ s32 net_has_headset(void) {
 extern s32 headset_start_capture(s32 handle);
 
 /* localdecomp:start net_start_capture */
-/* net_start_capture: Start microphone capture if needed. Write 1 to ready only on a new start.
- * Return 0 if running or 1 on failure. */
+/*
+ * Start microphone capture if needed. Write 1 to ready only on a new start. Return 0 if running or
+ * 1 on failure.
+ */
 s32 net_start_capture(s32 *ready) {
     *ready = 0;
     if (net_headset_handle == -1) {
@@ -296,8 +302,7 @@ s32 net_start_capture(s32 *ready) {
 /* localdecomp:end net_start_capture */
 
 /* localdecomp:start net_stop_capture */
-/* net_stop_capture: Stop active microphone capture and clear the running flag when the stream is
- * open. */
+/* Stop active microphone capture and clear the running flag when the stream is open. */
 void net_stop_capture(void) {
     if (net_capture_running == 1 && net_headset_handle != -1) {
         headset_stop_capture(net_headset_handle);
@@ -307,8 +312,10 @@ void net_stop_capture(void) {
 /* localdecomp:end net_stop_capture */
 
 /* localdecomp:start net_start_playback */
-/* net_start_playback: Start headset playback once. Return 0 on success or the high error bit if
- * the stream is missing or the command fails. */
+/*
+ * Start headset playback once. Return 0 on success or the high error bit if the stream is missing
+ * or the command fails.
+ */
 s32 net_start_playback(void) {
     if (net_headset_handle == -1) {
         return 0x80000000;
@@ -324,7 +331,7 @@ s32 net_start_playback(void) {
 /* localdecomp:end net_start_playback */
 
 /* localdecomp:start net_close_headset */
-/* net_close_headset: Stop capture and playback and invalidate the open stream handle. Return 0. */
+/* Stop capture and playback and invalidate the open stream handle. Return 0. */
 s32 net_close_headset(void) {
     if (net_headset_handle != -1) {
         net_stop_capture();
@@ -342,8 +349,10 @@ s32 net_close_headset(void) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0019BA88);
 
 /* localdecomp:start net_read_voice_pcm */
-/* net_read_voice_pcm: Read up to size bytes into data during capture. Return the saved byte
- * count, zero on read error or the previous count when no read runs. */
+/*
+ * Read up to size bytes into data during capture. Return the saved byte count, zero on read error
+ * or the previous count when no read runs.
+ */
 s32 net_read_voice_pcm(void *data, s32 size) {
     if (net_capture_running == 1 && size > 0 && data != 0) {
         net_capture_bytes = size;
@@ -356,8 +365,10 @@ s32 net_read_voice_pcm(void *data, s32 size) {
 /* localdecomp:end net_read_voice_pcm */
 
 /* localdecomp:start net_write_voice_pcm */
-/* net_write_voice_pcm: Start playback if necessary and submit size bytes from data. Return the
- * transfer count or 0 if playback is inactive. */
+/*
+ * Start playback if necessary and submit size bytes from data. Return the transfer count or 0 if
+ * playback is inactive.
+ */
 s32 net_write_voice_pcm(void *data, s32 size) {
     s32 bytesWritten = 0;
 
@@ -374,8 +385,10 @@ s32 net_write_voice_pcm(void *data, s32 size) {
 /* localdecomp:end net_write_voice_pcm */
 
 /* localdecomp:start net_start_voice_transfer */
-/* net_start_voice_transfer: Submit size bytes at data for asynchronous input in direction 0 or
- * output in direction 1. Return 1 if submitted or 0 on error. */
+/*
+ * Submit size bytes at data for asynchronous input in direction 0 or output in direction 1. Return
+ * 1 if submitted or 0 on error.
+ */
 s32 net_start_voice_transfer(s32 direction, void *data, s32 size) {
     voice_transfer_bytes[direction] = size;
     if (direction == 0) {
@@ -394,8 +407,7 @@ s32 net_start_voice_transfer(s32 direction, void *data, s32 size) {
 /* localdecomp:end net_start_voice_transfer */
 
 /* localdecomp:start net_voice_transfer_direction */
-/* net_voice_transfer_direction: Return 1 for pending playback below 100 ms of queued audio.
- * Otherwise select capture with 0. */
+/* Return 1 for pending playback below 100 ms of queued audio. Otherwise select capture with 0. */
 s32 net_voice_transfer_direction(void) {
     if (voice_playback_microseconds < 100000 && voice_playback_write != voice_playback_read) {
         return 1;

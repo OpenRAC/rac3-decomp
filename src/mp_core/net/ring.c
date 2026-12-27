@@ -26,7 +26,7 @@ typedef struct {
 } NetDmaRing;
 
 /* localdecomp:start net_ring_flush */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 59 diffs: gcse's PRE hoists `wr - start` into the first and last
  * branches (retail computes it only in the wrap branch and the tail), which shifts registers
  * and the stores after it.
@@ -43,8 +43,10 @@ extern void *func_0011D534(void *, s32, u32);
 extern s32 func_00126600(s32);
 extern s32 func_00126620(NetDmaTransfer *, s32);
 
-/* net_ring_flush: Submit pending ring data and its new tail to the IOP using one of five DMA
- * slots. Return zero even if the transfer must wait. */
+/*
+ * Submit pending ring data and its new tail to the IOP using one of five DMA slots. Return zero
+ * even if the transfer must wait.
+ */
 s32 net_ring_flush(NetDmaRing *ring) {
     NetDmaTransfer dma[3];
     s32 *ids;
@@ -259,8 +261,10 @@ __asm__(
 #endif
 /* localdecomp:end net_ring_flush */
 /* localdecomp:start net_ring_read */
-/* net_ring_read: Advance ring over one padded record. Set out1, len1, out2 and len2 to the
- * payload spans or clear them when empty. Return zero. */
+/*
+ * Advance ring over one padded record. Set out1, len1, out2 and len2 to the payload spans or clear
+ * them when empty. Return zero.
+ */
 s32 net_ring_read(NetDmaRing *ring, u8 **out1, u32 *len1, u8 **out2, u32 *len2) {
     u32 *header;
     u8 *data;
@@ -320,14 +324,14 @@ typedef struct {
     u8 pad34[0xC];
     void *destination;
 } Request;
-extern void *func_0011D534(void *, s32, u32);
 extern s32 func_00126620(DmaTransfer *, s32);
-extern s32 func_00126600(s32);
 extern s32 func_00127108(s32);
 
 /* localdecomp:start net_ring_release */
-/* net_ring_release: Release one record on request. When the last record is released send the
- * updated cursor to the IOP. unusedData and unusedLength are ignored. Return zero. */
+/*
+ * Release one record on request. When the last record is released send the updated cursor to the
+ * IOP. unusedData and unusedLength are ignored. Return zero.
+ */
 s32 net_ring_release(void *request, void *unusedData, s32 unusedLength) {
     Request *ring = request;
     DmaTransfer transfer;

@@ -2,34 +2,14 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_QUICK_SELECT_RING_DRAW_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_QUICK_SELECT_RING_DRAW_H
 
-#undef game_settings
-#define game_settings D_00143950_b
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef frame_counter
-#define frame_counter D_001D9BC8_0038F3F8
-#undef front_ring_slot_count_0038F3F8
-#define front_ring_slot_count_0038F3F8 D_001D9EE8_0038F3F8
-#undef front_ring_slot_count_00394620
-#define front_ring_slot_count_00394620 D_001D9EE8_00394620
+#undef front_ring_slot_count
+#define front_ring_slot_count D_001D9EE8_00394620
 #undef ring_slot_tables_0038F3F8
 #define ring_slot_tables_0038F3F8 D_001D9EF0_0038F3F8
 #undef ring_slot_tables_00394620
 #define ring_slot_tables_00394620 D_001D9EF0_00394620
-#undef weapon_table_0038F3F8
-#define weapon_table_0038F3F8 D_001DAA40_0038F3F8
-#undef weapon_table_00394620
-#define weapon_table_00394620 D_001DAA40_00394620
-#undef item_weapon_rows_short
-#define item_weapon_rows_short D_1425C0
-#undef item_ammo_short
-#define item_ammo_short D_1427F0
-#undef hero
-#define hero D_1A4BE0
-#undef quick_select_input_delay
-#define quick_select_input_delay D_1A745E
-#undef usage_records
-#define usage_records D_1A7C10
+#undef weapon_table
+#define weapon_table D_001DAA40_00394620
 #undef font_draw_centered
 #define font_draw_centered func_00390DB8_00394620
 #undef font_draw_centered_fitted

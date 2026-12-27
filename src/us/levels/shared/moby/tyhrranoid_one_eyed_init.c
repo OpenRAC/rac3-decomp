@@ -1,100 +1,63 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00352E60 (src/levels/shared/L01_003500B8.c). */
+#include "pvars/shared_moby.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/moby_types.h"
 
-typedef struct {
-    u8 pad0[0x2E8];
-    s32 x2E8;
-    u8 pad2EC[0x2F8 - 0x2EC];
-    s32 x2F8;
-} TyhrranoidGroupVars;
-typedef struct {
-    u8 pad0[33];
-    u8 x21;
-    u8 pad22[104 - 34];
-    TyhrranoidGroupVars *x68;
-    u8 pad6C[170 - 108];
-    s16 xAA;
-} TyhrranoidGroupMember;
-typedef struct {
-    void (*f0)(u8 *);
-    void (*f4)(u8 *);
-} Class19E1Interface;
 
-typedef struct S_351E18o {
-    u8 pad0[0x10];
-    s32 x10;
-} S_351E18o;
 typedef struct S_351E18m {
     u8 pad0[0x10];
-    f32 x10;
-    f32 x14;
-    f32 x18;
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
     u8 pad1c[4];
-    u8 x20;
+    u8 unk_20;
     u8 pad21[3];
-    S_351E18o *x24;
+    MobyFadeEffectUpdateView *unk_24;
     u8 pad28[8];
-    u8 x30;
-    u8 x31;
+    u8 unk_30;
+    u8 unk_31;
     u8 pad32[2];
-    u8 x34;
+    u8 unk_34;
     u8 pad35[0x33];
-    struct S_351E18v *x68;
+    struct S_351E18v *unk_68;
     u8 pad6c[3];
-    u8 x6F;
+    u8 unk_6F;
     u8 pad70[0x25];
-    u8 x95;
+    u8 unk_95;
     u8 pad96[2];
-    s32 x98;
+    s32 unk_98;
     u8 pad9c[0x16];
-    s16 xB2;
+    s16 unk_B2;
 } S_351E18m;
 
 /* localdecomp:start func_L01_00352328 */
-typedef int u128_00352E60 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x34];
-    u16 x34;
-    u8 pad36[0x62];
-    s32 x98;
-    u8 pad9C[0x0E];
-    s16 xAA;
-    u8 padAC[0x54];
-} TyhrranoidHelperMoby;
-extern s32 func_0037E208(s32, s32);
-extern s32 func_0037E1D8(s32);
-extern f32 func_0037E250(f32, f32);
-extern void path_node_collect(u8 *, u8 *, s32, u8 *);
-extern f32 rand_range_signed(f32, f32);
-extern void walker_set_params(u8 *, f32, f32, f32, f32);
+extern s32 rand_int_us(s32, s32);
+extern s32 rand_below_us(s32);
+extern f32 rand_range_us(f32, f32);
+extern void path_node_collect(struct Moby *, u8 *, s32, u8 *);
+extern f32 rand_range_signed_us(f32, f32);
+extern void walker_set_params(struct Moby *, f32, f32, f32, f32);
 extern Class19E1Interface *class_vtable_get_kind0(s32, s32);
-extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void moby_set_state(u8 *, s32, s32);
-extern void moby_sounds_stop(u8 *, s32);
+extern void moby_anim_blend_us(struct Moby *, s32, s32, s32);
+extern void moby_set_state(struct Moby *, s32, s32);
+extern void moby_sounds_stop(void *, s32);
 extern s32 level_current_us;
-extern u8 *moby_array_base_veldin_us;
+extern struct Moby *moby_array_base_veldin_us;
 extern u8 *moby_array_end_veldin_us;
 
-typedef struct {
-    u8 pad0[0x17C];
-    f32 f17C, f180, f184, f188, f18C;
-    u8 pad190[0x10];
-    f32 f1A0;
-    u8 pad1A4[5];
-    u8 b1A9;
-    s16 h1AA;
-    u8 pad1AC[0x2C];
-    u8 b1D8, b1D9, b1DA, b1DB;
-} TyhrranoidMoveSettings;
 
-s32 tyhrranoid_one_eyed_init(S_351E18m *m) {
-    u8 *obj = (u8 *)m;
-    u8 *p = *(u8 **)(obj + 0x68);
+/* First-frame setup of the One-Eyed Tyhrranoid: random scale and health, up to eight nearby-class
+   mobys (classes 0x1BAF, 0x1BBE, 0x1E8D) hidden and remembered, movement and attack settings, and
+   the starting state. Always returns 0. */
+s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
+    struct Moby *obj = (struct Moby *)m;
+    struct TyhrranoidOneEyedVars *p = obj->pvar;
     TyhrranoidMoveSettings *state = (TyhrranoidMoveSettings *)p;
-    TyhrranoidHelperMoby *e;
+    struct Moby *e;
     s32 i;
     s32 k;
     f32 a, b, r;
@@ -102,155 +65,155 @@ s32 tyhrranoid_one_eyed_init(S_351E18m *m) {
     u8 **w;
     u8 *c1;
     u8 *c2;
-    if (func_0037E1D8(2)) {
-        *(u16 *)(obj + 0x34) |= 0x8000;
+    if (rand_below_us(2)) {
+        obj->mode_flags |= 0x8000;
     }
-    obj[0x30] = 0x40;
+    obj->update_dist = 0x40;
     i = 0;
-    c1 = p + 0x410;
-    c2 = p + 0x3E8;
-    r = func_0037E250(1.25f, 1.5f);
-    w = (u8 **)(p + 0x3F0);
-    *(f32 *)(p + 0x5D4) = r;
-    *(f32 *)(obj + 0x2C) = *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * r;
-    *(s16 *)(p + 0x5DC) = 30;
-    *(s16 *)(p + 0x5DE) = 0;
+    c1 = &p->unk_3F0[0x20];
+    c2 = &p->path_slot;
+    r = rand_range_us(1.25f, 1.5f);
+    w = (u8 **)p->unk_3F0;
+    p->unk_5D4 = r;
+    obj->scale = obj->pclass->scale * r;
+    p->unk_5DC = 30;
+    p->unk_5DE = 0;
     for (k = 7; k >= 0; k--) {
         w[k] = 0;
     }
-    for (e = (TyhrranoidHelperMoby *)moby_array_base_veldin_us; (u8 *)e < moby_array_end_veldin_us; e++) {
-        if (e->xAA == 0x1BAF || e->xAA == 0x1BBE || e->xAA == 0x1E8D) {
+    for (e = moby_array_base_veldin_us; (u8 *)e < moby_array_end_veldin_us; e++) {
+        if (e->oclass == 0x1BAF || e->oclass == 0x1BBE || e->oclass == 0x1E8D) {
             w[i] = (u8 *)e;
-            e->x98 = 0;
-            e->x34 = (e->x34 | 0x41) & 0xEFFF;
-            moby_sounds_stop((u8 *)e, 1);
+            e->collision = 0;
+            e->mode_flags = (e->mode_flags | 0x41) & 0xEFFF;
+            moby_sounds_stop(e, 1);
             i++;
             if (i >= 8) {
                 break;
             }
         }
     }
-    if (*(s32 *)(p + 0x240) != 0 && level_current_us == 1) {
-        *(s32 *)(p + 0x478) = level_current_us;
+    if (p->unk_240 != 0 && level_current_us == 1) {
+        p->unk_478 = level_current_us;
     } else {
-        *(s32 *)(p + 0x478) = 0;
+        p->unk_478 = 0;
     }
-    *(s32 *)(p + 0x3E8) = 0;
+    p->path_slot = 0;
     path_node_collect(obj, c1, 12, c2);
-    *(u128_00352E60 *)(p + 0x2F0) = *(u128_00352E60 *)(obj + 0x10);
-    *(u128_00352E60 *)(p + 0x310) = *(u128_00352E60 *)(obj + 0x10);
-    *(f32 *)(p + 0x308) = rand_range_signed(0.0f, 15.0f) * 0.01745329238474369f;
-    p[0x170] = 0x10;
-    p[0x1A8] = 4;
-    *(f32 *)(p + 0x190) = 0.5f;
-    *(f32 *)(p + 0x194) = 0.5f;
-    *(f32 *)(p + 0x19C) = 0.15f;
-    p[0x1D7] = 1;
-    if (func_0037E1D8(2)) {
-        p[0x176] = 7;
-        p[0x1D3] = 0x11;
-        p[0x1D2] = 0xB;
+    p->position = obj->position;
+    p->position2 = obj->position;
+    p->unk_308 = rand_range_signed_us(0.0f, 15.0f) * 0.01745329238474369f;
+    p->unk_170 = 0x10;
+    p->unk_1A8 = 4;
+    p->unk_190 = 0.5f;
+    p->unk_194 = 0.5f;
+    p->unk_19C = 0.15f;
+    p->unk_1D7 = 1;
+    if (rand_below_us(2)) {
+        p->unk_176 = 7;
+        p->unk_1D3 = 0x11;
+        p->unk_1D2 = 0xB;
     } else {
-        p[0x176] = 8;
-        p[0x1D3] = 0x13;
-        p[0x1D2] = 0xA;
+        p->unk_176 = 8;
+        p->unk_1D3 = 0x13;
+        p->unk_1D2 = 0xA;
     }
-    state->f17C = 0.25f;
-    state->f180 = 0.0166666675f;
-    state->f184 = 0.0069444445f;
-    state->f188 = 0.00972222257f;
-    state->f18C = 0.000555555569f;
-    state->b1DA = 4;
-    state->b1DB = 0xFF;
-    state->b1D8 = 0;
-    state->b1D9 = 0;
-    state->b1A9 = 1;
-    state->f1A0 = m->x18 - 10.0f;
+    state->unk_17C = 0.25f;
+    state->unk_180 = 0.0166666675f;
+    state->unk_184 = 0.0069444445f;
+    state->unk_188 = 0.00972222257f;
+    state->unk_18C = 0.000555555569f;
+    state->unk_1DA = 4;
+    state->unk_1DB = 0xFF;
+    state->unk_1D8 = 0;
+    state->unk_1D9 = 0;
+    state->unk_1A9 = 1;
+    state->unk_1A0 = m->unk_18 - 10.0f;
     if (level_current_us == 12) {
-        state->h1AA = 0x280B;
+        state->unk_1AA = 0x280B;
     }
     b = 0.5f;
     a = 1.0f;
-    *(f32 *)(p + 0x78) = b;
-    *(f32 *)(p + 0x7C) = a;
-    *(f32 *)(p + 0x70) = 0.4f;
-    *(f32 *)(p + 0x74) = 0.25f;
-    *(f32 *)(p + 0x80) = 1.39626336f;
-    *(f32 *)(p + 0xA0) = 0.34906584f;
-    *(f32 *)(p + 0x9C) = 0.00138888892f;
+    p->unk_78 = b;
+    p->unk_7C = a;
+    p->unk_70 = 0.4f;
+    p->unk_74 = 0.25f;
+    p->unk_80 = 1.39626336f;
+    p->unk_A0 = 0.34906584f;
+    p->unk_9C = 0.00138888892f;
     walker_set_params(obj, 0.00333333341f, 0.0666666701f, 0.00349065871f, 0.104719765f);
-    p[0x58] = 0x14;
-    p[0x5A] = 0xE;
-    if (*(s16 *)(p + 0x34) == 0) {
-        *(f32 *)(p + 0x30) = a;
-        *(s16 *)(p + 0x34) = 1;
+    p->damage.unk_28 = 0x14;
+    p->damage.unk_2A = 0xE;
+    if (p->damage.max_health == 0) {
+        p->damage.health = a;
+        p->damage.max_health = 1;
     }
-    *(f32 *)(p + 0x40) = b;
-    p[0x38] = 0;
-    p[0x39] = 1;
-    p[0x3E] = 1;
-    p[0x5E] = 0;
-    p[0x5F] = 0;
-    *(s32 *)(p + 0x2E0) = 0;
-    *(s16 *)(p + 0x2E4) = 0;
-    *(s16 *)(p + 0x2E6) = 0;
-    *(s32 *)(p + 0x2E8) = 0;
-    *(s32 *)(p + 0x330) = 0;
-    if (*(s32 *)(p + 0x47C) != 0) {
-        p[0x3F] = 0;
-        p[0x64] = 0;
+    p->damage.aim_height = b;
+    p->damage.unk_08 = 0;
+    p->damage.unk_09 = 1;
+    p->damage.life_state = 1;
+    p->damage.unk_2E = 0;
+    p->damage.infected = 0;
+    p->timer_2E0 = 0;
+    p->timer_2E4 = 0;
+    p->unk_2E6 = 0;
+    p->unk_2E8 = 0;
+    p->unk_330 = 0;
+    if (p->unk_47C != 0) {
+        p->damage.unk_0F = 0;
+        p->damage.unk_34 = 0;
     }
-    if (*(f32 *)(p + 0x2DC) < *(f32 *)(p + 0x2D4)) {
-        *(f32 *)(p + 0x2DC) = *(f32 *)(p + 0x2D4) + *(f32 *)(p + 0x2D4);
+    if (p->unk_2DC < p->unk_2D4) {
+        p->unk_2DC = p->unk_2D4 + p->unk_2D4;
     }
-    if (*(s32 *)(p + 0x240) != 0) {
-        obj[0x62] = 0;
+    if (p->unk_240 != 0) {
+        obj->lod_dist = 0;
     }
     if (level_current_us == 1) {
-        s32 h = *(s16 *)(obj + 0xB2);
+        s32 h = (s16)obj->uid;
         if (h == 10) {
-            obj[0x62] = 0;
+            obj->lod_dist = 0;
         } else if (h == 12 || h == 14 || h == 16 || h == 0x255 || h == 0x256) {
-            obj[0x62] = 0;
+            obj->lod_dist = 0;
         }
     }
-    if (*(s32 *)(p + 0x240) > 0) {
+    if (p->unk_240 > 0) {
         t = class_vtable_get_kind0(0x19E1, 0x6C);
-        *(s32 *)(p + 0x240) = -1;
-        if (obj[0x43] != 0) {
-            func_003BE4F0(obj, 0, 0, 0);
+        p->unk_240 = -1;
+        if (obj->cur_seq != 0) {
+            moby_anim_blend_us(obj, 0, 0, 0);
         }
-        p[0x24E] = 0x11;
-        p[0x24F] = 5;
-        t->f0(obj);
-    } else if (*(s16 *)(p + 0x346) != 0 || *(s32 *)(p + 0x47C) != 0) {
-        if (obj[0x43] != 0) {
-            func_003BE4F0(obj, 0, 0, 0);
+        p->unk_24E = 0x11;
+        p->unk_24F = 5;
+        t->unk_00(obj);
+    } else if (p->unk_346 != 0 || p->unk_47C != 0) {
+        if (obj->cur_seq != 0) {
+            moby_anim_blend_us(obj, 0, 0, 0);
         }
         moby_set_state(obj, 0x12, 7);
-        *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
-        *(s32 *)(obj + 0x98) = 0;
+        obj->mode_flags = (obj->mode_flags | 0x41) & 0xEFFF;
+        obj->collision = 0;
         moby_sounds_stop(obj, 1);
-        *(s16 *)(p + 0x2E6) = 0xF;
-    } else if (*(s16 *)(p + 0x344) != 0) {
+        p->unk_2E6 = 0xF;
+    } else if (p->unk_344 != 0) {
         moby_set_state(obj, 0x12, 7);
-        *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
-        *(s32 *)(obj + 0x98) = 0;
+        obj->mode_flags = (obj->mode_flags | 0x41) & 0xEFFF;
+        obj->collision = 0;
         moby_sounds_stop(obj, 1);
-    } else if (*(s32 *)(p + 0x334) != -1) {
+    } else if (p->unk_334 != -1) {
         moby_set_state(obj, 1, 0);
-        if (obj[0x43] != 0) {
-            func_003BE4F0(obj, 0, func_0037E208(0, 10), 0);
+        if (obj->cur_seq != 0) {
+            moby_anim_blend_us(obj, 0, rand_int_us(0, 10), 0);
         }
     } else {
         moby_set_state(obj, 4, 1);
-        if (obj[0x43] != 3) {
-            func_003BE4F0(obj, 3, func_0037E208(0, 10), 0);
+        if (obj->cur_seq != 3) {
+            moby_anim_blend_us(obj, 3, rand_int_us(0, 10), 0);
         }
-        if (*(s32 *)(p + 0x340) != 0) {
-            s32 x = func_0037E208(0, 7);
-            if (obj[0x43] != 2) {
-                func_003BE4F0(obj, 2, x << 1, 0);
+        if (p->unk_340 != 0) {
+            s32 x = rand_int_us(0, 7);
+            if (obj->cur_seq != 2) {
+                moby_anim_blend_us(obj, 2, x << 1, 0);
             }
             moby_set_state(obj, 2, -1);
         }

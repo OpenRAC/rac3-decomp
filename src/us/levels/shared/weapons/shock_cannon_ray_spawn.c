@@ -1,17 +1,17 @@
-#include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00389B00 (src/levels/shared/L01_00386B38.c). */
 #include "common.h"
-#include "vu0.h"
-typedef int s128 __attribute__((mode(TI)));
-#include "vu0.h"
-#include "vu0.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "vu0.h"
+#include "vu0.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_003887F8 */
 #include "vu0.h"
 typedef struct {
-    s128 position;             /* 0x00 */
+    vu0_q position;             /* 0x00 */
     u8 pad_10[0x10];
     vu0_v4 velocity;           /* 0x20 */
     u8 pad_30[4];
@@ -22,44 +22,36 @@ typedef struct {
     vu0_v4 back;               /* 0x50 */
     f32 value;                 /* 0x60 */
 } ShockRayVars;
-typedef struct ShockRayMoby {
-    u8 pad_0[0x10];
-    s128 pos;                  /* 0x10 */
-    u8 b20;                    /* 0x20 */
-    u8 pad_21[0xF];
-    u8 b30;                    /* 0x30 */
-    u8 b31;                    /* 0x31 */
-    u16 h32;                   /* 0x32 */
-    u16 h34;                   /* 0x34 */
-    u8 pad_36[0x68 - 0x36];
-    ShockRayVars *vars;       /* 0x68 */
-} ShockRayMoby;
-extern u8 *func_003BCFB0(s32, s32);
-extern void func_00388830(void *, void *, f32);
-extern void shock_cannon_hit_sparks(void *);
+extern u8 *moby_spawn_us(s32, s32);
+extern void vec_set_length_us(void *, void *, f32);
+extern void shock_cannon_hit_sparks_us(void *);
 
-ShockRayMoby *shock_cannon_ray_spawn_us(s128 *position, void *direction, s128 *rotation, s32 owner, f32 value)
+/* Spawns a Shock Cannon ray moby (class 0x1883) at the ray's end point, with its tail starting
+   just behind the start and moving 0.13333 u a frame along the direction for 20 frames, and
+   throws sparks at the end point. value is the ray's angle off the aim in radians; returns the
+   moby, or 0. */
+struct Moby *shock_cannon_ray_spawn_us(vu0_q *position, void *direction, vu0_q *rotation, s32 owner, f32 value)
 {
-    ShockRayMoby *moby = (ShockRayMoby *)func_003BCFB0(0x1883, 0x80);
+    struct Moby *moby = (struct Moby *)moby_spawn_us(0x1883, 0x80);
     if (moby != 0) {
-        ShockRayVars *vars = moby->vars;
-        s128 *pos = &moby->pos;
+        ShockRayVars *vars = *(ShockRayVars **)&moby->pvar;
+        vu0_q *pos = &*(vu0_q *)&moby->position;
         vu0_v4 back;
-        moby->b30 = 0xFF;
-        moby->b20 = 0;
-        moby->h32 = 0xFF;
-        moby->b31 = 1;
-        moby->h34 |= 0x41;
-        func_00388830(&vars->velocity, direction, 0.13333334f);
+        moby->update_dist = 0xFF;
+        moby->state = 0;
+        *(u16 *)&moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        moby->mode_flags |= 0x41;
+        vec_set_length_us(&vars->velocity, direction, 0.13333334f);
         vars->position = *position;
-        moby->pos = *rotation;
-        func_00388830(&back, &vars->velocity, -1.5f);
+        *(vu0_q *)&moby->position = *rotation;
+        vec_set_length_us(&back, &vars->velocity, -1.5f);
         vec_add_ab(&vars->back, position, &back);
         vars->value = value;
         vars->owner = owner;
         vars->fade = 0.0500000007f;
         vars->life = 20;
-        shock_cannon_hit_sparks(pos);
+        shock_cannon_hit_sparks_us(pos);
     }
     return moby;
 }

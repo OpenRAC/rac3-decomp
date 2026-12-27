@@ -12,8 +12,10 @@ extern s32 mp_profile_editor_edit(s32, s32 *);
 extern void mp_profile_editor_save(s32);
 extern s32 mp_profile_editor_exit(s32);
 
-/* mp_profile_editor_update: (screen, event) Dispatch the load, edit, save and exit states.
- * Return the input handler's result or zero while waiting. */
+/*
+ * Dispatch the load, edit, save and exit states. Return the input handler's result or zero while
+ * waiting.
+ */
 s32 mp_profile_editor_update(s32 screen, s32 event)
 {
     s32 result = 0;

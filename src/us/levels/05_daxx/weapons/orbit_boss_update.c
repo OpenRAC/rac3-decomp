@@ -1,25 +1,23 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
+#include "pvars/daxx.h"
+#include "structs/daxx_records.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
 
-/* NTSC-U counterpart of func_L05_003B00A8 (src/levels/05_daxx/L05_003AFF38.c) */
 #include "vu0.h"
-typedef struct { u8 pad[0x2A0]; s32 ids[3]; } OrbitBossLinkedMobys;
 
 /* localdecomp:start func_L05_003AE190 */
-#define F32(p, o) (*(f32 *)((u8 *)(p) + (o)))
-#define S32(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define U8(p, o) (*(u8 *)((u8 *)(p) + (o)))
-#define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
 extern s32 level_current_us;
 extern u8 progress_flags_us[];
 extern s16 music_primary_track[];
-extern u8 *moby_array_base_daxx_us;
+extern struct Moby *moby_array_base_daxx_us;
 extern u8 *cuboids_us;
-extern u8 hero_us[];
+extern struct Hero hero_us;
 extern u8 player_bolts_us[];
 extern s32 hero_health_us[];
 extern s32 hero_max_health_us[];
@@ -31,17 +29,17 @@ extern u8 *teleporting_shooter_glow_texture_us[];
 extern vu0_v4 orbit_boss_arena_center_us __attribute__((section(".sdata")));
 __asm__(".extern D_L05_001DE7F0, 4");
 
-extern void orbit_boss_init(u8 *);
-extern void orbit_boss_frame_update_us(u8 *);
-extern void orbit_boss_move_us(u8 *);
-extern void orbit_boss_snap_to_goal(u8 *);
-extern void orbit_boss_pick_goal(u8 *);
-extern u8 *moby_group_find_near_point(u8 *, void *);
-extern void orbit_boss_beams_trace(u8 *);
+extern void orbit_boss_init(struct Moby *);
+extern void orbit_boss_frame_update_us(struct Moby *);
+extern void orbit_boss_move_us(struct Moby *);
+extern void orbit_boss_snap_to_goal(struct Moby *);
+extern void orbit_boss_pick_goal(struct Moby *);
+extern u8 *moby_group_find_near_point(struct Moby *, void *);
+extern void orbit_boss_beams_trace(struct Moby *);
 extern s32 orbit_boss_joint_index(s32, s32);
-extern void orbit_boss_pick_attack(u8 *);
-extern u8 *lobbed_shot_spawn(u8 *, vu0_v4 *, vu0_v4 *, s32, s32, u8, f32);
-extern void fire_bursts_near_moby(u8 *, f32, f32, f32, f32, s32, s32, s32);
+extern void orbit_boss_pick_attack(struct Moby *);
+extern u8 *lobbed_shot_spawn(struct Moby *, vu0_v4 *, vu0_v4 *, s32, s32, u8, f32);
+extern void fire_bursts_near_moby(struct Moby *, f32, f32, f32, f32, s32, s32, s32);
 extern void orbit_boss_warp_draw_us(u8 *);
 extern void orbit_boss_beams_draw(u8 *);
 extern void orbit_boss_death_glow_draw(u8 *);
@@ -49,31 +47,31 @@ extern void orbit_boss_death_flash_draw(u8 *);
 extern s32 func_L01_0032FE90_003AE190(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void draw_callback2_add(void *, void *);
 extern void draw_callback_add(void *, void *);
-extern s32 func_003883C8(void *);
-extern void func_003886E8(void *, void *, f32);
+extern s32 timer_tick_short_us(void *);
+extern void vec_scale_us(void *, void *, f32);
 extern f32 dist2_xy(void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_003888C8(void *, void *, void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_003893C8(f32, f32);
-extern void func_003BD360(void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 angle_sub_us(f32, f32);
+extern void moby_remove_us(void *);
 extern void progress_flag_set(s32);
-extern void func_003C4F30();
-extern s32 func_0037E0F0(void *, s32, s32);
-extern s32 func_0037E1D8(s32);
-extern s32 func_0037E208(s32, s32);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_0037E2A8(void);
+extern void moby_pose_chain_us();
+extern s32 point_in_cuboid_us(void *, s32, s32);
+extern s32 rand_below_us(s32);
+extern s32 rand_int_us(s32, s32);
+extern f32 rand_range_us(f32, f32);
+extern f32 rand_angle_us(void);
 extern void moby_killed_us(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void blast_pieces_spawn_us(void *, void *, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_003BF6A8(void *, f32);
-extern void func_L01_0044ED60(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void vec_jitter_us(void *, f32);
+extern void crate_debris_spawn_us(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern s32 moby_state_entered(void *);
-extern void func_0039C8A8(s32, s32, s32);
+extern void music_restart_track_us(s32, s32, s32);
 extern void music_request_track(s32, s32);
-extern void func_0039CBA0(void);
+extern void stream_stop_all_us(void);
 extern u8 *particle_spawn_on_moby(void *, void *, s32, s32, s32, s32, f32, f32, s32, s32, f32, s32, s32);
 extern void checkpoint_save(u8 *, u8 *);
 extern void class_sounds_stop(s32, void *);
@@ -81,15 +79,19 @@ extern void moby_sounds_stop(void *, s32);
 extern s32 class_sound_play(s32, s32, void *, s32);
 
 
-void orbit_boss_update_us(u8 *m)
+/* Update of a flying boss (class 0x1A13, probably Daxx's) that circles the arena: it starts the
+   fight when the hero enters its cuboid, cycles between beam sweeps and volleys of lobbed shots,
+   gains phases as its health drops, and on death explodes, sets its progress flag and saves a
+   checkpoint. */
+void orbit_boss_update_us(struct Moby *m)
 {
     vu0_v4 v90;
     vu0_v4 mtx[4];
     vu0_v4 vE0;
     vu0_v4 vF0;
     s32 t;
-    u8 *v;
-    u8 *o;
+    struct OrbitBossVars *v;
+    struct Moby *o;
     s32 *p;
     s32 *q0;
     s32 *ids;
@@ -97,98 +99,98 @@ void orbit_boss_update_us(u8 *m)
     s32 j;
     f32 f;
 
-    v = PTR(m, 0x68);
+    v = m->pvar;
     orbit_boss_init(m);
     orbit_boss_frame_update_us(m);
-    if (progress_flags_us[U8(m, 0xB0) + (level_current_us << 4)] & 0x80) {
-        s32 *pp = (s32 *)(v + 0x2A0);
-        u8 *o2;
-        if (music_primary_track[0] == S32(v, 0x2C8)) {
-            func_0039CBA0();
-            func_0039C8A8(0, 1, 0x400);
+    if (progress_flags_us[m->mission + (level_current_us << 4)] & 0x80) {
+        s32 *pp = (s32 *)v->unk_2A0;
+        struct Moby *o2;
+        if (music_primary_track[0] == v->track) {
+            stream_stop_all_us();
+            music_restart_track_us(0, 1, 0x400);
         }
         for (i = 0; i < 2; i++) {
-            u8 *q = moby_array_base_daxx_us + (*pp++ << 8);
-            S32(q, 0x98) = 0;
-            U16(q, 0x34) = (U16(q, 0x34) | 0x41) & ~0x1000;
+            struct Moby *q = (u8 *)moby_array_base_daxx_us + (*pp++ << 8);
+            q->collision = 0;
+            q->mode_flags = (q->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(q, 1);
         }
-        o2 = moby_array_base_daxx_us + (S32(v, 0x2A8) << 8);
-        U16(o2, 0x34) &= ~0x41;
-        U16(o2, 0x34) |= U16(PTR(o2, 0x24), 0x44) & 0x1000;
-        S32(o2, 0x98) = S32(PTR(o2, 0x24), 0x10);
-        func_003BD360(m);
+        o2 = (u8 *)moby_array_base_daxx_us + (v->unk_2A8 << 8);
+        o2->mode_flags &= ~0x41;
+        o2->mode_flags |= o2->pclass->mode_flags & 0x1000;
+        o2->collision = o2->pclass->collision;
+        moby_remove_us(m);
         return;
     }
-    switch (U8(m, 0x20)) {
+    switch (m->state) {
     case 1:
         moby_set_state(m, 2, -1);
         break;
     case 2:
-        ids = ((OrbitBossLinkedMobys *)v)->ids;
+        ids = v->unk_2A0;
         p = ids;
-        ids += U8(v, 0x2C0);
-        o = moby_array_base_daxx_us + (*ids << 8);
-        if (func_0037E0F0(hero_us + 0x80, S32(v, 0x2C4), 0) == 0) {
+        ids += v->unk_2C0;
+        o = ((u8 *)moby_array_base_daxx_us + (*ids << 8));
+        if (point_in_cuboid_us(&hero_us.pos, v->cuboid_index, 0) == 0) {
             break;
         }
         {
-            u8 *g1 = hero_us;
-            if (S32(g1, 0x25CC) == 0xE && o == PTR(g1, 0xA54)) {
+            struct Hero *g1 = &hero_us;
+            if (g1->state_type == 0xE && o == g1->swing_target_moby) {
                 return;
             }
         }
-        F32(m, 0xF8) = func_00388A28(F32(v, 0x260) - F32(m, 0x10), F32(v, 0x264) - F32(m, 0x14));
+        m->rotation.z = fast_atan2_us(v->unk_260 - m->position.x, v->unk_264 - m->position.y);
         orbit_boss_fight_active_us = 1;
         orbit_boss_pick_goal(m);
         orbit_boss_snap_to_goal(m);
         orbit_boss_move_us(m);
-        U8(v, 0x2B9) = 2;
+        v->unk_2B9 = 2;
         q0 = p;
         for (j = 0; j < 2; j++) {
             o = moby_array_base_daxx_us;
-            o += *q0++ << 8;
+            o = (struct Moby *)((u8 *)o + (*q0++ << 8));
             blast_pieces_spawn_us(o, D_L05_001D9B20, 0, 0.5f, 1.0f, 5.0f, 2.5f, 9.0f, 1.5f, 15.0f, 10, 3, 16, -1, 1, 1, -1, 0, 0x1010001);
-            S32(o, 0x98) = 0;
-            U16(o, 0x34) = (U16(o, 0x34) | 0x41) & ~0x1000;
+            o->collision = 0;
+            o->mode_flags = (o->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(o, 1);
         }
-        func_0039CBA0();
-        func_0039C8A8(S32(v, 0x2C8), 1, 0x400);
+        stream_stop_all_us();
+        music_restart_track_us(v->track, 1, 0x400);
         {
-            u8 *h = player_bolts_us;
-            u8 *g2 = hero_us;
-            S32(g2, 0x2850) = S32(h, 8);
+            struct PlayerBolt *h = player_bolts_us;
+            struct Hero *g2 = &hero_us;
+            g2->health = h->unk_08;
         }
         moby_set_state(m, 3, -1);
         break;
     case 3:
         if (moby_state_entered(m)) {
             class_sound_play(3, 4, m, 0x1A13);
-            S16(v, 0x2B4) = 120;
+            v->timer = 120;
         }
-        if (func_003883C8(v + 0x2B4)) {
+        if (timer_tick_short_us(&v->timer)) {
             hero_health_us[0] = hero_max_health_us[0];
             moby_set_state(m, 6, -1);
-            U16(m, 0x34) |= 0x4000;
+            m->mode_flags |= 0x4000;
             break;
         }
         draw_callback_add(orbit_boss_warp_draw_us, m);
         break;
     case 6:
         if (moby_state_entered(m)) {
-            if (U8(v, 0x2B8) >= 2) {
+            if (v->phase >= 2) {
                 class_sound_play(3, 0, m, 0x1A13);
             }
-            U8(v, 0x2B9) = 1;
-            S16(v, 0x2B4) = 120;
+            v->unk_2B9 = 1;
+            v->timer = 120;
         }
         orbit_boss_move_us(m);
-        if (U8(v, 0x2B8) < 2) {
+        if (v->phase < 2) {
             orbit_boss_pick_attack(m);
             break;
         }
-        if (func_003883C8(v + 0x2B4)) {
+        if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 7, -1);
             break;
         }
@@ -196,23 +198,23 @@ void orbit_boss_update_us(u8 *m)
         break;
     case 7:
         if (moby_state_entered(m)) {
-            S16(v, 0x2B4) = 0x14;
+            v->timer = 0x14;
         }
-        if (func_003883C8(v + 0x2B4)) {
+        if (timer_tick_short_us(&v->timer)) {
             orbit_boss_pick_goal(m);
             orbit_boss_snap_to_goal(m);
             orbit_boss_move_us(m);
-            U8(v, 0x2B9) = 2;
+            v->unk_2B9 = 2;
             moby_set_state(m, 8, -1);
         }
         break;
     case 8:
         if (moby_state_entered(m)) {
             class_sound_play(3, 0, m, 0x1A13);
-            S16(v, 0x2B4) = 120;
+            v->timer = 120;
         }
         orbit_boss_move_us(m);
-        if (func_003883C8(v + 0x2B4)) {
+        if (timer_tick_short_us(&v->timer)) {
             orbit_boss_pick_attack(m);
             break;
         }
@@ -220,35 +222,35 @@ void orbit_boss_update_us(u8 *m)
         break;
     case 9:
         if (moby_state_entered(m)) {
-            F32(v, 0x284) = 4.6f;
-            F32(v, 0x290) = 22.0f;
-            U8(v, 0x2BB) = 3;
-            U8(v, 0x2BE) = 1;
-            S16(v, 0x2B4) = 0x96;
-            S32(v, 0x270) = 0;
+            v->target = 4.6f;
+            v->radius2 = 22.0f;
+            v->unk_2BB = 3;
+            v->unk_2BE = 1;
+            v->timer = 0x96;
+            v->goal = 0;
         }
         orbit_boss_move_us(m);
-        F32(v, 0x248) = -0.17453292f;
-        F32(v, 0x1C8) = 0.17453292f;
-        if (func_003883C8(v + 0x2B4)) {
+        v->unk_248 = -0.17453292f;
+        v->unk_1C8 = 0.17453292f;
+        if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 10, -1);
         }
         break;
     case 10:
         if (moby_state_entered(m)) {
-            S16(v, 0x2B4) = 0x8C;
+            v->timer = 0x8C;
             class_sound_play(2, 4, m, 0x1A13);
         }
         orbit_boss_move_us(m);
-        F32(v, 0x248) = 0.69813168f;
-        F32(v, 0x1C8) = -0.69813168f;
+        v->unk_248 = 0.69813168f;
+        v->unk_1C8 = -0.69813168f;
         orbit_boss_beams_trace(m);
         draw_callback2_add(orbit_boss_beams_draw, m);
-        if (func_003883C8(v + 0x2B4)) {
-            if (U8(v, 0x2B8) >= 4) {
+        if (timer_tick_short_us(&v->timer)) {
+            if (v->phase >= 4) {
                 moby_set_state(m, 11, -1);
             } else {
-                U8(v, 0x2BE) = 0;
+                v->unk_2BE = 0;
                 orbit_boss_pick_goal(m);
                 class_sounds_stop(2, m);
                 moby_set_state(m, 6, -1);
@@ -257,15 +259,15 @@ void orbit_boss_update_us(u8 *m)
         break;
     case 11:
         if (moby_state_entered(m)) {
-            S16(v, 0x2B4) = 0x8C;
+            v->timer = 0x8C;
         }
         orbit_boss_move_us(m);
-        F32(v, 0x248) = -0.17453292f;
-        F32(v, 0x1C8) = 0.17453292f;
+        v->unk_248 = -0.17453292f;
+        v->unk_1C8 = 0.17453292f;
         orbit_boss_beams_trace(m);
         draw_callback2_add(orbit_boss_beams_draw, m);
-        if (func_003883C8(v + 0x2B4)) {
-            U8(v, 0x2BE) = 0;
+        if (timer_tick_short_us(&v->timer)) {
+            v->unk_2BE = 0;
             orbit_boss_pick_goal(m);
             class_sounds_stop(2, m);
             moby_set_state(m, 6, -1);
@@ -273,31 +275,31 @@ void orbit_boss_update_us(u8 *m)
         break;
     case 12:
         if (moby_state_entered(m)) {
-            U8(v, 0x2BA) = func_0037E208(0, 1);
-            switch (U8(v, 0x2BA)) {
+            v->state = rand_int_us(0, 1);
+            switch (v->state) {
             case 0:
-                F32(v, 0x27C) = func_003893C8(F32(v, 0x278), 0.87266463f);
-                U8(v, 0x2BB) = 2;
+                v->goal_angle_27C = angle_sub_us(v->goal_angle_278, 0.87266463f);
+                v->unk_2BB = 2;
                 break;
             case 1:
-                F32(v, 0x27C) = func_00389380(F32(v, 0x278), 0.87266463f);
-                U8(v, 0x2BB) = 1;
+                v->goal_angle_27C = angle_add_us(v->goal_angle_278, 0.87266463f);
+                v->unk_2BB = 1;
                 break;
             }
-            F32(v, 0x284) = 4.6f;
-            F32(v, 0x290) = 22.0f;
-            U8(v, 0x2BE) = 1;
-            U8(v, 0x2BF) = 1;
-            S16(v, 0x2B4) = 0xB4;
+            v->target = 4.6f;
+            v->radius2 = 22.0f;
+            v->unk_2BE = 1;
+            v->unk_2BF = 1;
+            v->timer = 0xB4;
         }
         orbit_boss_move_us(m);
-        if (func_003883C8(v + 0x2B4)) {
-            switch (U8(v, 0x2BA)) {
+        if (timer_tick_short_us(&v->timer)) {
+            switch (v->state) {
             case 0:
-                F32(v, 0x27C) = func_00389380(F32(v, 0x278), 1.0821041f);
+                v->goal_angle_27C = angle_add_us(v->goal_angle_278, 1.0821041f);
                 break;
             case 1:
-                F32(v, 0x27C) = func_003893C8(F32(v, 0x278), 1.0821041f);
+                v->goal_angle_27C = angle_sub_us(v->goal_angle_278, 1.0821041f);
                 break;
             }
             moby_set_state(m, 0xD, -1);
@@ -305,15 +307,15 @@ void orbit_boss_update_us(u8 *m)
         break;
     case 13:
         if (moby_state_entered(m)) {
-            S16(v, 0x2B4) = 0xF0;
+            v->timer = 0xF0;
             class_sound_play(2, 4, m, 0x1A13);
         }
         orbit_boss_move_us(m);
         orbit_boss_beams_trace(m);
         draw_callback2_add(orbit_boss_beams_draw, m);
-        if (func_003883C8(v + 0x2B4)) {
-            U8(v, 0x2BE) = 0;
-            U8(v, 0x2BF) = 0;
+        if (timer_tick_short_us(&v->timer)) {
+            v->unk_2BE = 0;
+            v->unk_2BF = 0;
             orbit_boss_pick_goal(m);
             class_sounds_stop(2, m);
             moby_set_state(m, 0xE, -1);
@@ -321,109 +323,109 @@ void orbit_boss_update_us(u8 *m)
         break;
     case 14:
         if (moby_state_entered(m)) {
-            S16(v, 0x2B4) = 0x4B;
+            v->timer = 0x4B;
         }
         orbit_boss_move_us(m);
-        if (func_003883C8(v + 0x2B4)) {
+        if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 6, -1);
         }
         break;
     case 15:
         if (moby_state_entered(m)) {
-            U8(v, 0x2BD) = func_0037E208(4, 6);
-            S16(v, 0x2B4) = 120;
-            U8(v, 0x2BC) = 0;
+            v->unk_2BD = rand_int_us(4, 6);
+            v->timer = 120;
+            v->counter = 0;
         }
-        t = orbit_boss_joint_index(U8(v, 0x2BA), 0);
-        f = F32(m, 0x2C);
+        t = orbit_boss_joint_index(v->state, 0);
+        f = m->scale;
         f = f * 0.0009765625f;
-        func_003C4F30(m, 1, &t, mtx);
-        func_003886E8(&v90, &mtx[3], f);
-        if (S16(v, 0x2B4) < 6) {
+        moby_pose_chain_us(m, 1, &t, mtx);
+        vec_scale_us(&v90, &mtx[3], f);
+        if (v->timer < 6) {
             u8 *r;
-            *(vu0_q *)&vE0 = *(vu0_q *)&v90;
-            f = 3 - S16(v, 0x2B4) / 2;
+            vE0 = v90;
+            f = 3 - v->timer / 2;
             f = f * 0.8f;
             f = f + 1.5f;
-            f *= func_0037E250(0.9f, 1.1f);
-            func_003BF6A8(&vE0, 0.3f);
-            r = particle_spawn_on_moby(&vE0, m, 0x30204080, -1, 0, 10, f * 210000.0f, 0.0f, 0, -1, 0.92f, func_0037E1D8(2) ? 0xD0 : 0x30, 0);
+            f *= rand_range_us(0.9f, 1.1f);
+            vec_jitter_us(&vE0, 0.3f);
+            r = particle_spawn_on_moby(&vE0, m, 0x30204080, -1, 0, 10, f * 210000.0f, 0.0f, 0, -1, 0.92f, rand_below_us(2) ? 0xD0 : 0x30, 0);
             if (r != 0) {
                 r[2] = *teleporting_shooter_glow_texture_us[0];
             }
         }
         orbit_boss_move_us(m);
-        if (func_003883C8(v + 0x2B4)) {
-            u8 *r;
-            func_003888C8(&v90, &v90, m + 0xC0);
-            vec_add_ab(&v90, &v90, m + 0x10);
-            *(vu0_q *)&vE0 = *(vu0_q *)(v + 0x140);
+        if (timer_tick_short_us(&v->timer)) {
+            struct Moby *r;
+            vec_rotate_by_matrix_us(&v90, &v90, m->matrix);
+            vec_add_ab(&v90, &v90, &m->position);
+            vE0 = v->target_point;
             if (dist2_xy(&vE0, &orbit_boss_arena_center_us) > 118.80999f) {
                 vec_sub_ab(&vF0, &vE0, &orbit_boss_arena_center_us);
                 vF0.z = 0.0f;
-                func_00388830(&vF0, &vF0, 10.9f);
+                vec_set_length_us(&vF0, &vF0, 10.9f);
                 vec_add_ab(&vE0, &orbit_boss_arena_center_us, &vF0);
             }
-            r = moby_group_find_near_point(m, &vE0);
+            r = (struct Moby *)moby_group_find_near_point(m, &vE0);
             if (r != 0) {
-                vE0.z = F32(r, 0x18) + 0.2f;
+                vE0.z = r->position.z + 0.2f;
             } else {
                 vE0.z = 32.35f;
             }
-            lobbed_shot_spawn(m, &v90, &vE0, (s32)r, 0x3C, 1, U8(v, 0x44));
+            lobbed_shot_spawn(m, &v90, &vE0, (s32)r, 0x3C, 1, v->damage.damage);
             class_sound_play(1, 0, m, 0x1A13);
-            if (U8(v, 0x2BC) >= U8(v, 0x2BD)) {
+            if (v->counter >= v->unk_2BD) {
                 moby_set_state(m, 0x10, -1);
             } else {
-                U8(v, 0x2BC)++;
-                S16(v, 0x2B4) = 0x1E;
-                U8(v, 0x2BA) ^= 1;
+                (v->counter)++;
+                v->timer = 0x1E;
+                v->state ^= 1;
             }
         }
         break;
     case 16:
         if (moby_state_entered(m)) {
-            S16(v, 0x2B4) = 0x3C;
+            v->timer = 0x3C;
         }
         orbit_boss_move_us(m);
-        if (func_003883C8(v + 0x2B4)) {
+        if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 6, -1);
         }
         break;
     case 17:
         if (moby_state_entered(m)) {
-            F32(v, 0x27C) = 0.0f;
-            S16(v, 0x2B4) = 0x87;
+            v->goal_angle_27C = 0.0f;
+            v->timer = 0x87;
             class_sound_play(5, 0, m, 0x1A13);
         }
-        if (S16(v, 0x2B4) % 6 == 0) {
-            fire_bursts_near_moby(m, 2.0f, 3.0f, 1.5f, F32(m, 0x2C) / F32(PTR(m, 0x24), 0x24), 5, 0xFF, 2);
-            if (S16(v, 0x2B4) % 42 == 0) {
-                u8 *e = camera_position_l05_us;
-                F32(e, 0x11A0) = 1.0f;
-                S32(e, 0x11A8) = 0x1E;
-                S32(e, 0x11AC) = 0;
+        if (v->timer % 6 == 0) {
+            fire_bursts_near_moby(m, 2.0f, 3.0f, 1.5f, m->scale / m->pclass->scale, 5, 0xFF, 2);
+            if (v->timer % 42 == 0) {
+                struct CameraPositionBossRecord *e = camera_position_l05_us;
+                e->unk_11A0 = 1.0f;
+                e->unk_11A8 = 0x1E;
+                e->unk_11AC = 0;
                 class_sound_play(5, 0, m, 0x1A13);
             }
         }
         orbit_boss_move_us(m);
-        F32(m, 0x18) -= 0.5f;
-        if (func_003883C8(v + 0x2B4)) {
+        m->position.z -= 0.5f;
+        if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 0x12, -1);
         }
         break;
     case 18:
         if (moby_state_entered(m)) {
-            S32(v, 0x29C) = 0;
-            S16(v, 0x2B4) = 0x1E;
+            v->unk_29C = 0;
+            v->timer = 0x1E;
             class_sound_play(5, 0, m, 0x1A13);
         }
-        if (S16(v, 0x2B4) % 6 == 0) {
-            fire_bursts_near_moby(m, 0.0f, 3.0f, 1.7f, F32(m, 0x2C) / F32(PTR(m, 0x24), 0x24), 5, 0xFF, 2);
+        if (v->timer % 6 == 0) {
+            fire_bursts_near_moby(m, 0.0f, 3.0f, 1.7f, m->scale / m->pclass->scale, 5, 0xFF, 2);
         }
         orbit_boss_move_us(m);
-        F32(m, 0x18) -= 0.25f;
-        if (func_003883C8(v + 0x2B4)) {
+        m->position.z -= 0.25f;
+        if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 0x13, -1);
             break;
         }
@@ -431,58 +433,58 @@ void orbit_boss_update_us(u8 *m)
         break;
     case 19:
         if (moby_state_entered(m)) {
-            S32(v, 0x29C) = 0;
-            S16(v, 0x2B4) = 0x50;
-            F32(v, 0x298) = func_0037E2A8();
-            U8(v, 0x2C1) = 1;
+            v->unk_29C = 0;
+            v->timer = 0x50;
+            v->angle = rand_angle_us();
+            v->unk_2C1 = 1;
             class_sound_play(5, 0, m, 0x1A13);
         }
-        if (S16(v, 0x2B4) % 6 == 0) {
-            fire_bursts_near_moby(m, 0.0f, 5.0f, 2.0f, F32(m, 0x2C) / F32(PTR(m, 0x24), 0x24), 5, 0xFF, 2);
+        if (v->timer % 6 == 0) {
+            fire_bursts_near_moby(m, 0.0f, 5.0f, 2.0f, m->scale / m->pclass->scale, 5, 0xFF, 2);
         }
-        if (func_003883C8(v + 0x2B4)) {
+        if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 0x15, -1);
             break;
         }
-        S32(m, 0x98) = 0;
-        U16(m, 0x34) = (U16(m, 0x34) | 0x41) & ~0x1000;
+        m->collision = 0;
+        m->mode_flags = (m->mode_flags | 0x41) & ~0x1000;
         moby_sounds_stop(m, 1);
         draw_callback2_add(orbit_boss_death_flash_draw, m);
-        if (U8(v, 0x2C1) != 0) {
-            func_L01_0044ED60(m, 0x3FFF, &D_L05_001D66B0_003AE190, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+        if (v->unk_2C1 != 0) {
+            crate_debris_spawn_us(m, 0x3FFF, &D_L05_001D66B0_003AE190, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             {
-                u8 *e = camera_position_l05_us;
-                F32(e, 0x40) = 0.15f;
-                S32(e, 0x48) = 0x1E;
-                S32(e, 0x2C) = 0;
+                struct CameraPositionBossRecord *e = camera_position_l05_us;
+                e->unk_40 = 0.15f;
+                e->unk_48 = 0x1E;
+                e->unk_2C = 0;
             }
-            func_00388830(&mtx[0], m + 0xE0, 1.0f);
-            vec_add_ab(&v90, m + 0x10, &mtx[0]);
+            vec_set_length_us(&mtx[0], &m->matrix[2], 1.0f);
+            vec_add_ab(&v90, &m->position, &mtx[0]);
             func_L01_0032FE90_003AE190(&v90, 0, 0x19, 0, 0x28, 0x19, 0x23, 1, 1.5f, 0.0f, 0.0f, 2.0f,
                               0, 1, 1, 1, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            U8(v, 0x2C1) = 0;
+            v->unk_2C1 = 0;
         }
         break;
     case 21:
-        music_request_track(0, S32(v, 0x2CC));
+        music_request_track(0, v->argument);
         moby_killed_us(m, 0, 3);
-        progress_flag_set(U8(m, 0xB0));
+        progress_flag_set(m->mission);
         {
-            u8 *a = cuboids_us + (S32(v, 0x2C4) << 7);
+            u8 *a = cuboids_us + (v->cuboid_index << 7);
             checkpoint_save(a + 0x30, a + 0x70);
         }
         orbit_boss_fight_active_us = 0;
         {
-            u8 *b;
-            ids = ((OrbitBossLinkedMobys *)v)->ids;
-            b = moby_array_base_daxx_us + (ids[2] << 8);
-            U16(b, 0x34) &= ~0x41;
-            U16(b, 0x34) |= U16(PTR(b, 0x24), 0x44) & 0x1000;
-            S32(b, 0x98) = S32(PTR(b, 0x24), 0x10);
+            struct Moby *b;
+            ids = v->unk_2A0;
+            b = (u8 *)moby_array_base_daxx_us + (ids[2] << 8);
+            b->mode_flags &= ~0x41;
+            b->mode_flags |= b->pclass->mode_flags & 0x1000;
+            b->collision = b->pclass->collision;
         }
         class_sound_play(5, 0, m, 0x1A13);
-        func_003BD360(m);
+        moby_remove_us(m);
         break;
     }
 }

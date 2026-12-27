@@ -1,29 +1,11 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
-#include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_skill_update_by_kills.h"
+#include "structs/globals_ui.h"
 
 /* declared by functions of L39_006DC228.c, which this file was cut from */
 extern u8 mp_network_state[];
-extern void *mp_lobby_context;
-extern s32 mp_ladder_read_stats(s32, s32, s32, s32 *);
-extern void mp_ladder_write_stats(s32, s32, s32 *);
-typedef struct {
-    s32 ids[8];
-    f32 a[8];
-    f32 b[8];
-    char pad[0x8C - 0x60];
-    s32 count;
-    char pad2[0xA4 - 0x90];
-} S_006E0150_Ent;
-typedef struct {
-    char pad[0x100];
-    s32 active[8];
-    char pad2[0x2E8 - 0x120];
-    S_006E0150_Ent ent[8];
-} MpSkillMatchResult;
-extern MpSkillMatchResult mp_results_block;
 
 /* localdecomp:start func_L39_006E08A0 */
 typedef struct {
@@ -31,18 +13,13 @@ typedef struct {
     s16 _pad;
 } UpdateByKillsRecord;
 typedef struct {
-    char _p0[0x8C];
-    s32 count;
-    char _p90[0xA4 - 0x90];
-} UpdateByKillsRecord4;
-typedef struct {
     char _p0[0x120];
     s32 teams[8];
     UpdateByKillsRecord combat[8];
     char _p160[0x1A8 - 0x160];
     s32 winner;
     char _p1AC[0x2E8 - 0x1AC];
-    UpdateByKillsRecord4 teamResults[8];
+    struct MpResultsBlockTeams teamResults[8];
 } UpdateByKillsRecord5;
 typedef struct {
     char _p0[0x88];
@@ -56,11 +33,12 @@ void mp_skill_team_kill_range(s32 *, s32 *);
 void mp_skill_kill_range(s32 *, s32 *);
 extern f32 (*mp_skill_delta_callback)(f32, f32, f32, f32, f32);
 extern f32 net_rating_settings[];
-extern UpdateByKillsRecord5 mp_results_block_006E08A0;
+extern UpdateByKillsRecord5 mp_results_block;
 
-/* mp_skill_update_by_kills: (ratingOut, deviationOut, playerCount, teamCount, slot, teamIndex,
- * mode) Estimate the result from the player's kills relative to the field. Apply the rating
- * delta and reduce deviation within the configured limits. */
+/*
+ * Estimate the result from the player's kills relative to the field. Apply the rating delta and
+ * reduce deviation within the configured limits.
+ */
 void mp_skill_update_by_kills(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 teamCount, s32 slot, s32 teamIndex, s32 mode) {
     s32 ranges[4];
     f32 rating;
@@ -78,14 +56,14 @@ void mp_skill_update_by_kills(f32 *ratingOut, f32 *deviationOut, s32 playerCount
     opponentDeviation = mp_skill_opponent_deviation(slot, playerCount);
     mp_skill_team_kill_range(&ranges[0], &ranges[1]);
     mp_skill_kill_range(&ranges[2], &ranges[3]);
-    killShare = (f32)mp_results_block_006E08A0.combat[slot].kills / (f32)ranges[1];
-    shareThreshold = 1.0f / (f32)(mp_results_block_006E08A0.teamResults[teamIndex].count + 1);
+    killShare = (f32)mp_results_block.combat[slot].kills / (f32)ranges[1];
+    shareThreshold = 1.0f / (f32)(mp_results_block.teamResults[teamIndex].count + 1);
     outcome = 0.5f;
     killRange = (f32)(ranges[3] - ranges[2]);
-    if (mp_results_block_006E08A0.teams[slot] == mp_results_block_006E08A0.winner && shareThreshold < killShare) {
+    if (mp_results_block.teams[slot] == mp_results_block.winner && shareThreshold < killShare) {
         outcome = 1.0f;
     } else if (0.0f < killRange) {
-        outcome = ((f32)mp_results_block_006E08A0.combat[slot].kills - (f32)ranges[2]) / killRange;
+        outcome = ((f32)mp_results_block.combat[slot].kills - (f32)ranges[2]) / killRange;
         /* Reserve the full point for a winning player above the contribution threshold. */
         if (0.9f < outcome) {
             outcome = 0.9f;

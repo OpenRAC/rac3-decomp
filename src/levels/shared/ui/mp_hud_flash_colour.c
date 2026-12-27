@@ -2,13 +2,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_005E0ED8 */
 extern void angle_add(float, float);
-/* Turns a moby's yaw (+0xF8) back by a quarter turn, for use as a radar blip rotation. */
-void mp_radar_blip_heading(char *moby)
+/* Turns a moby's yaw back by a quarter turn, for use as a radar blip rotation. */
+void mp_radar_blip_heading(struct Moby *moby)
 {
-    angle_add(*(float *)(moby + 0xF8), -1.5707964f);
+    angle_add(moby->rotation.z, -1.5707964f);
 }
 /* localdecomp:end func_L39_005E0ED8 */
 
@@ -32,7 +33,7 @@ void mp_hud_flash_colour(s32 team, long colour)
         if (mp_hud_flash_phase[team] > 1.0f) {
             mp_hud_flash_phase[team] = 0.0f;
         }
-        mp_hud_flash_colours[team] = colour_lerp(mp_hud_flash_phase[team], 0x80FFFFFF, (s32)colour);
+        mp_hud_flash_colours[team] = colour_lerp(mp_hud_flash_phase[team], 0x80FFFFFF, colour);
         mp_hud_flash_frames[team]--;
     } else {
         mp_hud_flash_colours[team] = colour;

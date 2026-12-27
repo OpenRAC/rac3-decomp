@@ -22,7 +22,6 @@ void player_moby_list_add(s32 moby, s32 player) {
 /* localdecomp:end func_L39_00554D98 */
 
 /* localdecomp:start func_L39_00554DD8 */
-extern s32 player_moby_lists_mp[];
 
 /* Returns 1 when all four of the player's moby slots are taken, else 0. */
 s32 player_moby_list_full(s32 player) {
@@ -40,7 +39,6 @@ s32 player_moby_list_full(s32 player) {
 /* localdecomp:end func_L39_00554DD8 */
 
 /* localdecomp:start func_L39_00554E18 */
-extern s32 player_moby_lists_mp[];
 
 /* Removes a moby from the player's four slots. Returns 1 if it was there, else 0. */
 s32 player_moby_list_remove(s32 moby, s32 player) {

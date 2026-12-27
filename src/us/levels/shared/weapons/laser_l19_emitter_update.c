@@ -1,47 +1,54 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/sound.h"
 /* localdecomp:start func_L19_003AC268 */
-typedef int Q __attribute__((mode(TI)));
-typedef struct {u8 pad[0x30]; Q pos; u8 tail[0x40];} Rec;
+typedef struct {
+    /* 0x00 */ u8 pad[0x30];
+    /* 0x30 */ vu0_q pos;
+    /* 0x40 */ u8 tail[0x40];
+} Rec;
 extern Rec *D_L19_001DF800_003AC268;
 extern u8 sound_slots_base_us[];
 extern void moby_set_state(void *,int,int);
 extern void laser_emitter_move(void *);
-extern void laser_emitter_beam(void *);
+extern void laser_emitter_beam_us(void *);
 extern int moby_state_entered(void *);
-extern void func_0039FB08(int);
+extern void sound_stop_us(int);
 
 /* Per-frame state machine for a moby that moves between two table positions: state 0 sets it up,
  * states 1 and 3 call the move helpers (3 counts down a repeat counter), state 2 stops its sound
  * when its animation ends. */
-void laser_l19_emitter_update(u8 *o) {
- u8 *p=*(u8 **)(o+0x68); int i;
- switch(o[0x20]) {
+void laser_l19_emitter_update_us(struct Moby *o) {
+ struct LaserEmitterVars *p=o->pvar; int i;
+ switch(o->state) {
  case 0:
- *(Q *)(o+0x10)=D_L19_001DF800_003AC268[*(int *)(p+0x20)].pos;
- *(Q *)(p+0x40)=D_L19_001DF800_003AC268[*(int *)(p+0x28)].pos;
- if (*(int *)(p+4)<10) *(int *)(p+4)=(int)((float)*(int *)(p+4)*60.0f);
- if(abs_asm(*(int *)(p+0x1c))<10) *(int *)(p+0x1c)=(int)((float)*(int *)(p+0x1c)*60.0f);
- *(int *)(p+0x14)=0; *(int *)(p+8)=-1; *(float *)(p+0xc)=0; *(int *)(o+0x98)=0;
+ *(vu0_q *)&o->position=D_L19_001DF800_003AC268[p->cuboid_index].pos;
+ *(vu0_q *)&p->handle=D_L19_001DF800_003AC268[p->cuboid_index2].pos;
+ if (p->relay<10) p->relay=(int)((float)p->relay*60.0f);
+ if(abs_asm(p->timer2)<10) p->timer2=(int)((float)p->timer2*60.0f);
+ p->timer=0; p->receiver_8=-1; p->progress=0; o->collision=0;
  moby_set_state(o,1,-1); break;
- case 1: laser_emitter_move(o);laser_emitter_beam(o); break;
+ case 1: laser_emitter_move(o);laser_emitter_beam_us(o); break;
  case 2:
  if(moby_state_entered(o)) {
- i=*(int *)(p+8);
- if(i!=-1) {u8 *slot=sound_slots_base_us+(i<<7); if(*(u8 **)(slot+0xdc)==o && slot[0xd0])func_0039FB08(i);}
- *(int *)(p+8)=-1;
+ i=p->receiver_8;
+ if(i!=-1) {struct SoundSlot *slot=(struct SoundSlot *)(sound_slots_base_us+(i<<7)); if(slot->owner==o && slot->state)sound_stop_us(i);}
+ p->receiver_8=-1;
  } break;
  case 3: {
- float t=(float)*(u16 *)(o+0x96)/30.0f;
- float sum = *(float *)(p+0xc) + (t>1.0f ? 1.0f : t);
- *(float *)(p+0xc)=sum;
- if(sum>=1.0f) {--*(int *)(p+0x1c); *(float *)(p+0xc)=sum-1.0f;}
- laser_emitter_move(o);laser_emitter_beam(o);
- if(*(u16 *)(o+0x96)>=30)moby_set_state(o,2,-1);
+ float t=(float)o->state_time/30.0f;
+ float sum = p->progress + (t>1.0f ? 1.0f : t);
+ p->progress=sum;
+ if(sum>=1.0f) {--p->timer2; p->progress=sum-1.0f;}
+ laser_emitter_move(o);laser_emitter_beam_us(o);
+ if(o->state_time>=30)moby_set_state(o,2,-1);
  break;
  }
  }
- ++*(u16 *)(o+0x96);
+ ++o->state_time;
 }
 /* localdecomp:end func_L19_003AC268 */

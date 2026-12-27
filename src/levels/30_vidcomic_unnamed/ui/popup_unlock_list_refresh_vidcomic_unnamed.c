@@ -3,17 +3,10 @@
 #include "names/levels/data_30.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L30_00469A80 */
-typedef struct PopupUnlockEntry {
-    int key;
-    int a4;
-    int a8;
-    unsigned bits;
-    int kind;
-    unsigned char unlocked;
-} PopupUnlockEntry;
-extern PopupUnlockEntry popup_unlock_list[];
+extern struct PopupUnlockList popup_unlock_list[];
 __asm__(".extern D_L30_002EA698, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -46,6 +39,7 @@ void popup_unlock_list_refresh_vidcomic_unnamed(void) {
             popup_unlock_list[i].unlocked = (popup_seen_bits[popup_unlock_list[i].bits >> 2] & (1 << (popup_unlock_list[i].bits & 0x1F))) != 0;
             break;
         case 3:
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
             popup_unlock_list[i].unlocked = D_00142693[0] != 0;
             popup_unlock_list[i].unlocked = challenge_mode_active();
             break;

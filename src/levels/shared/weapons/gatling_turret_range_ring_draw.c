@@ -2,21 +2,21 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L40_00425A10 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00425A10;
-typedef struct { u8 r, g, b; } GatlingRingColor;
 typedef struct {
-    u8 p0[0x230]; s32 target;
-    u8 p234[0x23C - 0x234]; s32 ring_alpha;
-    u8 p240[0x2A0 - 0x240]; s32 idle;
+    /* 0x00 */ u8 r, g, b;
+} GatlingRingColor;
+typedef struct {
+    /* 0x000 */ u8 unk_00[0x230];
+    /* 0x230 */ s32 target;
+    /* 0x234 */ u8 unk_234[0x23C - 0x234];
+    /* 0x23C */ s32 ring_alpha;
+    /* 0x240 */ u8 unk_240[0x2A0 - 0x240];
+    /* 0x2A0 */ s32 idle;
 } GatlingRingVars;
-typedef struct {
-    u8 p0[0x10]; V4_00425A10 pos;
-    u8 p20[0x68 - 0x20]; GatlingRingVars *vars;
-    u8 p6C[0xBE - 0x6C]; u8 bBE;
-    u8 pBF[0xC0 - 0xBF]; u8 fC0[0x10];
-} GatlingRingMoby;
 
 extern f32 gatling_turret_ring_scroll;
 extern f32 gatling_turret_ring_scroll_speed;
@@ -36,21 +36,21 @@ extern void fx_ring_fan(void *, s32, f32, s32, s32, s32);
 /* Draw hook of a gatling turret: draws two spinning rings round it (fx_ring_fan) that fade in
    while it is idle or has no target (pVar +0x2A0, +0x230) and fade out otherwise. The rings are
    red-tinted for team 0 (+0xBE bit 3). @param moby the turret moby */
-void gatling_turret_range_ring_draw(GatlingRingMoby *moby) {
-    V4_00425A10 basis[4];
+void gatling_turret_range_ring_draw(struct Moby *moby) {
+    vu0_v4 basis[4];
     GatlingRingColor first_color;
     GatlingRingColor second_color;
     GatlingRingVars *pvar;
     f32 spin;
 
     spin = gatling_turret_ring_scroll + gatling_turret_ring_scroll_speed;
-    pvar = moby->vars;
+    pvar = moby->pvar;
     gatling_turret_ring_scroll = spin;
     if (spin >= 7.0f) {
         gatling_turret_ring_scroll = spin - 7.0f;
     }
-    copy_memory_aligned(basis, moby->fC0, 0x30);
-    basis[3] = moby->pos;
+    copy_memory_aligned(basis, moby->matrix, 0x30);
+    basis[3] = moby->position;
     vec_scale(&basis[0], &basis[0], gatling_turret_ring_scale_x);
     vec_scale(&basis[1], &basis[1], gatling_turret_ring_scale_y);
     vec_scale(&basis[2], &basis[2], gatling_turret_ring_scale_z);
@@ -71,7 +71,7 @@ void gatling_turret_range_ring_draw(GatlingRingMoby *moby) {
     }
     first_color = gatling_turret_ring_base_color[0];
     second_color = gatling_turret_ring_base_color[0];
-    if (moby->bBE & 8) {
+    if (moby->pending_flags & 8) {
         first_color.r = 0xFF;
         first_color.b = 0x80;
         second_color.r = 0xFF;

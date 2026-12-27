@@ -60,6 +60,8 @@
 #define storm_balls_at_limit_003071C8 func_L01_0030A130_003071C8
 #undef coil_arc_sparks_0030A670
 #define coil_arc_sparks_0030A670 func_L01_0030BF20_0030A670
+#undef weapon_acid_mod_0030A670
+#define weapon_acid_mod_0030A670 func_L01_0031B090_0030A670
 #undef reticle_marker_add
 #define reticle_marker_add func_L01_003F6F20_003071C8
 #undef draw_callback_add_003071C8
@@ -82,6 +84,8 @@
 #define entity_slot_data func_L01_00457480_003071C8
 #undef aim_at_target
 #define aim_at_target func_L01_00457588_003071C8
+#undef sound_slot_set_param_14
+#define sound_slot_set_param_14 func_L01_004AB048_0030C1B8
 #undef crosshair_colour
 #define crosshair_colour func_L01_004CB1F0_003071C8
 #undef hero_change_state

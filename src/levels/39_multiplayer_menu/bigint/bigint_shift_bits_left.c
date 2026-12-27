@@ -4,7 +4,7 @@
 /* localdecomp:start func_L39_00514EB8 */
 typedef struct BigNum {
     s32 cap;
-    s32 n;
+    s32 word_count;
     u64 *d;
 } BigNum;
 extern s32 bigint_shift_words_left(s32, BigNum *);
@@ -35,7 +35,7 @@ s32 bigint_shift_bits_left(s32 bits, BigNum *num) {
             return 0;
         }
     }
-    word_count = num->n;
+    word_count = num->word_count;
     down_shift = 64 - bits;
     carry = num->d[word_count - 1] >> down_shift;
     if (carry != 0) {
@@ -46,7 +46,7 @@ s32 bigint_shift_bits_left(s32 bits, BigNum *num) {
             }
         }
         num->d[word_count] = carry;
-        num->n++;
+        num->word_count++;
     }
     data = num->d;
     word_count--;

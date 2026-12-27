@@ -1,14 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_refresh_slots.h"
+#include "structs/globals_save.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 gui_sprite_set_sprite_by_id(s32, s32);
 /* --- end of declarations from other files --- */
 
@@ -28,22 +24,8 @@ extern char save_slot_empty_bolts[];
 extern char save_slot_date_format[];
 extern char save_slot_bolts_format[];
 extern char save_slot_counter_format[];
-typedef struct { s32 f0; s32 f4; } SaveLevelTextIds;
-extern SaveLevelTextIds message_screen_text_ids[];
-typedef struct {
-    s32 state;
-    s32 score;
-    s32 count;
-    s32 time;
-    u8 pad10[5];
-    u8 b[3];
-    u8 pad18[4];
-} SaveSlotSummary;
-typedef struct {
-    u8 pad0[0x30];
-    SaveSlotSummary slots[4];
-} SaveSlotSummaryBlock;
-extern SaveSlotSummaryBlock memory_card_state;
+extern struct MessageScreenTextIds message_screen_text_ids[];
+extern struct MemoryCardState memory_card_state;
 
 /* Refreshes the text and picture of all four save slots: location name, date, play time as hours
    and minutes (capped at 99:59), bolts (capped at 9999999) and the counter (capped at 99). A
@@ -75,21 +57,21 @@ void save_screen_refresh_slots(void) {
                 level == 9 || level == 29 || level == 5 || level == 13 || level == 23 ||
                 level == 10 || level == 18 || level == 14) {
                 if (level > 0) {
-                    text_id = message_screen_text_ids[level % 60].f4;
+                    text_id = message_screen_text_ids[level % 60].unk_04;
                 } else {
-                    text_id = message_screen_text_ids[1].f4;
+                    text_id = message_screen_text_ids[1].unk_04;
                 }
             } else {
                 if (level > 0) {
-                    text_id = message_screen_text_ids[level % 60].f0;
+                    text_id = message_screen_text_ids[level % 60].unk_00;
                 } else {
-                    text_id = message_screen_text_ids[1].f0;
+                    text_id = message_screen_text_ids[1].unk_00;
                 }
             }
             text = text_get(text_id);
             libc_sprintf((char *)(save_screen_text_buffer(0) + i * 0x20), save_slot_name_format, text);
             libc_sprintf((char *)(save_screen_text_buffer(1) + i * 0x20), save_slot_date_format,
-                          memory_card_state.slots[i].b[0], memory_card_state.slots[i].b[1], memory_card_state.slots[i].b[2]);
+                          memory_card_state.slots[i].unk_15, memory_card_state.slots[i].unk_16, memory_card_state.slots[i].unk_17);
             play_frames = memory_card_state.slots[i].time;
             /* Play time is counted in frames at 60 per second. */
             hours = play_frames / 216000;

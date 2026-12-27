@@ -1,8 +1,8 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_L39_0055AF88 (src/levels/shared/L39_0055AF88.c): 25 -> 30 */
-typedef int u128_t __attribute__((mode(TI)));
+/* NTSC-U version of `wrench_spark_burst_mp`. Constants changed from PAL to NTSC-U: 25 -> 30. */
 
 /* localdecomp:start func_L39_0055A510 */
 extern f32 rand_range_mp_us(f32, f32);
@@ -14,7 +14,7 @@ extern void particle_spawn_sparkle(f32 *, s32, s32, s32, s32, f32 *, f32, f32, f
 
 /* Spawns count pairs of sparkle particles at position with random speed, spin sign and direction,
  * jittering position slightly before each pair. */
-void wrench_spark_burst_mp(f32 *position, s32 count) {
+void wrench_spark_burst_mp_us(f32 *position, s32 count) {
     f32 dir[4];
     f32 save[4];
     f32 f20;
@@ -33,7 +33,7 @@ void wrench_spark_burst_mp(f32 *position, s32 count) {
             f21 = func_L39_005B25C8_0055A510();
             f20 = rand_range_mp_us(0.34906584f, 1.53588974f);
             func_00382760_0055A510(dir, rand_range_mp_us(0.05f, 0.1f), f21, f20);
-            *(u128_t *)save = *(u128_t *)position;
+            *(vu0_q *)save = *(vu0_q *)position;
             position[0] = position[0] + rand_range_signed_mp_us(0.0f, 0.15f);
             position[1] = position[1] + rand_range_signed_mp_us(0.0f, 0.15f);
             position[2] = position[2] + rand_range_signed_mp_us(0.0f, 0.15f);

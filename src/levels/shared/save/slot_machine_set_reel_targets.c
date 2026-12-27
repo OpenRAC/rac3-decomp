@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L13_003C56A0 */
 typedef struct {
@@ -19,9 +20,9 @@ extern s32 rand_int(s32, s32);
 /* Turns the chosen prize into a final symbol for each of the three reels (all matching for a
    win, never all matching for a loss) and sets each reel's target angle a few whole turns plus
    that symbol ahead. The middle reel turns the other way. */
-void slot_machine_set_reel_targets(u8 *moby)
+void slot_machine_set_reel_targets(struct Moby *moby)
 {
-    SlotMachineReelVars *pvars = *(SlotMachineReelVars **)(moby + 0x68);
+    SlotMachineReelVars *pvars = moby->pvar;
     s32 i;
 
     for (i = 0; i < 3; i++) {

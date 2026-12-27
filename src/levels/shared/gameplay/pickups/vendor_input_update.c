@@ -4,84 +4,16 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/pickups/vendor_input_update.h"
+#include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_save.h"
+#include "structs/pad.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    s32 id;
-    u8 pad4[12];
-    u8 b16;
-    u8 b17;
-    u8 pad18[2];
-} VendorPriceSlot;
-typedef struct {
-    u8 pad0[128];
-    s32 cur;
-    u8 pad84[188];
-    VendorPriceSlot slots[79];
-    u8 pad76C[16];
-    s32 unk77C;
-} VendorScreenState;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPriceRow;
-typedef struct {
-    u8 active;
-    u8 pad[0xEF];
-} Ent4B6DF8;
-typedef struct {
-    s32 id;
-    s32 val;
-    s32 idx;
-    s32 pad;
-} Item_004B7420;
-typedef struct {
-    u8 pad0[320];
-    Item_004B7420 items[96];
-    s32 count;
-} List_004B7420;
-typedef struct {
-    s32 v[5];
-} Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } VendorSaveFlags;
-typedef struct {
-    s32 type;
-    u8 b4;
-    u8 p5[11];
-    u8 b16;
-    u8 p17[2];
-    u8 b19;
-} VendorFlagRow;
-typedef struct {
-    u8 p0[320];
-    VendorFlagRow e[76];
-    u8 p1[1856 - 320 - 76 * 20];
-    s32 count;
-    u8 p2[44];
-    s32 f1904;
-    u8 p3[4];
-    s32 f1912;
-} VendorFlagScreen;
-typedef struct {
-    char pad[1916];
-    s32 v;
-} VendorDiscountScreen;
-typedef struct {
-    s32 id;
-    s32 f4;
-    s32 kind;
-    s32 color;
-    u8 pad[32];
-} Ent4BD808;
 
 /* declared by functions of L01_004BA278.c, which this file was cut from */
-extern VendorScreenState vendor_screen[];
-extern void libc_sprintf(s32, u8 *, s32);
+extern struct VendorScreen vendor_screen[];
 
 /* localdecomp:start func_L01_004BDF08 */
 extern s32 vendor_mode[];
@@ -107,72 +39,10 @@ void vendor_input_update(void) {
 /* localdecomp:end func_L01_004BDF08 */
 
 /* localdecomp:start func_L01_004BDF78 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_004BDF78;
-typedef struct {
-    u8 pad0[0x10];
-    V4_004BDF78 pos;
-    u8 pad20[3];
-    u8 alpha;
-    u8 *info;
-    u8 pad28[4];
-    f32 scale;
-    u8 pad30[0xAA - 0x30];
-    s16 kind;
-    u8 padAC[0xF0 - 0xAC];
-    f32 rx;
-    f32 ry;
-    f32 rz;
-    u8 padFC[4];
-} VendorPreviewMoby;
-typedef struct {
-    s32 type;
-    s32 timer;
-    s32 pending;
-    u8 pad0C[0x28 - 0x0C];
-    u8 *anchor;
-    VendorPreviewMoby *objs;
-    u8 pad30[4];
-    s32 nobjs;
-    u8 pad38[0x50 - 0x38];
-    s32 mode;
-    u8 pad54[0x60 - 0x54];
-    s32 f60;
-    u8 pad64[0x6C - 0x64];
-    s32 scroll;
-    u8 pad70[0x84 - 0x70];
-    s32 active;
-    u8 shown;
-    u8 locked;
-    u8 pad8A[2];
-    s32 fade;
-    s32 alpha;
-    f32 spin;
-    s32 f98;
-    s32 choice;
-    s32 idle;
-    f32 goalx;
-    f32 goaly;
-    f32 goalz;
-    f32 rotx;
-    f32 roty;
-    f32 rotz;
-    u8 padBC[4];
-    u8 matrix[0x10];
-    u8 xD0[0x10];
-    u8 xE0[0x10];
-} VendorFrameScreen;
-typedef struct {
-    u8 pad0[0x140];
-    f32 stickx;
-    f32 sticky;
-    u8 pad148[0x1C0 - 0x148];
-    s32 held;
-    s32 pressed;
-} VendorFramePad;
 extern VendorFrameScreen vendor_screen_004BDF78;
-extern VendorFramePad *hero_pad;
+extern struct Pad *hero_pad;
 __asm__(".extern D_001D52FC, 16");
-extern VendorFramePad *hero_pad_l01_sda;
+extern struct Pad *hero_pad_l01_sda;
 __asm__(".extern D_001D52FC_sda, 4");
 extern f32 vendor_transition_progress;
 extern f32 D_L01_001DAD5C;
@@ -193,10 +63,13 @@ __asm__(".extern D_L01_001E0F90, 4");
 extern s32 vendor_fade_frame;
 __asm__(".extern D_L01_001E0F7C, 16");
 extern u8 display_is_50hz[];
-typedef struct { s32 id; u8 pad4[16]; } GadgetTocEntry;
-typedef struct { u8 pad0[0x4590]; GadgetTocEntry items[64]; } GadgetTocView;
+typedef struct {
+    /* 0x0000 */ u8 pad0[0x4590];
+    /* 0x4590 */ struct DiscTocGadgets items[64];
+} GadgetTocView;
 extern GadgetTocView disc_toc;
 extern s16 D_0016C6A4[];
+
 
 /* Scales a raw analog stick value down by 100. */
 static __inline__ f32 stick_004BDF78(f32 raw) {
@@ -234,14 +107,14 @@ void vendor_frame(void) {
     extern void vendor_preview(void);
     extern void vendor_input_update(void);
     extern void vendor_confirm(void);
-    extern void func_L01_004C1EA0(void);
+    extern void vendor_lines_update(void);
     extern void gui_update_hooks(void);
     extern void gui_sources_update(void);
     extern void hud_weapon_fill(s32);
     extern void front_sound_update(void);
     extern double fabs(double);
-    V4_004BDF78 scaled_pos;
-    VendorPreviewMoby *preview_moby;
+    vu0_v4 scaled_pos;
+    struct Moby *preview_moby;
     s32 i;
     s32 gadget_class;
     s32 choice;
@@ -284,7 +157,7 @@ void vendor_frame(void) {
                 }
             }
             vendor_screen_004BDF78.timer = 0;
-            w = vendor_screen_004BDF78.f60;
+            w = vendor_screen_004BDF78.unk_60;
             if (w == 0) {
                 front_reset_frame_draw_counts();
                 moby_update_all();
@@ -295,10 +168,10 @@ void vendor_frame(void) {
             if (vendor_close_argument > 0) game_mode_pop(vendor_close_argument, 0);
             else game_mode_pop(0, 0);
             hud_widgets_update(1);
-            w = vendor_screen_004BDF78.f60;
+            w = vendor_screen_004BDF78.unk_60;
             if (w == 0) {
-                camera_scripted_set_position(0, vendor_screen_004BDF78.xD0);
-                camera_scripted_set_angles(0, vendor_screen_004BDF78.xE0);
+                camera_scripted_set_position(0, vendor_screen_004BDF78.position);
+                camera_scripted_set_angles(0, vendor_screen_004BDF78.angles);
             }
             lights_update();
             level_frame_count_update();
@@ -306,9 +179,9 @@ void vendor_frame(void) {
         }
         break;
     case 1:
-        if (hero_pad->held & 0x8000) vendor_left_hold_frames++;
+        if (hero_pad->menu_held & 0x8000) vendor_left_hold_frames++;
         else vendor_left_hold_frames = 0;
-        if (hero_pad->held & 0x2000) vendor_right_hold_frames++;
+        if (hero_pad->menu_held & 0x2000) vendor_right_hold_frames++;
         else vendor_right_hold_frames = 0;
         if (vendor_screen_004BDF78.fade == 0) {
             vendor_screen_004BDF78.alpha += 3;
@@ -332,19 +205,19 @@ void vendor_frame(void) {
         if (vendor_screen_004BDF78.shown && vendor_screen_004BDF78.mode != 0) {
             for (i = 0; i < vendor_screen_004BDF78.nobjs; i++) {
                 preview_moby = &vendor_screen_004BDF78.objs[i];
-                vec_rotate_by_matrix(&preview_moby->pos, vendor_screen_004BDF78.matrix, vendor_screen_004BDF78.anchor + 0xC0);
-                __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1" : : "m"(preview_moby->pos), "m"(*(V4_004BDF78 *)(vendor_screen_004BDF78.anchor + 0x10)) : "vf1", "vf2");
-                __asm__("vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(preview_moby->pos) : : "vf1");
-                scale = *(f32 *)(preview_moby->info + 0x24) * vendor_screen_004BDF78.spin;
+                vec_rotate_by_matrix(&preview_moby->position, vendor_screen_004BDF78.matrix, vendor_screen_004BDF78.anchor + 0xC0);
+                __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1" : : "m"(preview_moby->position), "m"(((VendorFrameScreenAnchor *)vendor_screen_004BDF78.anchor)->unk_10) : "vf1", "vf2");
+                __asm__("vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(preview_moby->position) : : "vf1");
+                scale = ((VendorPreviewMobyInfo *)*(u8 **)&preview_moby->pclass)->unk_24 * vendor_screen_004BDF78.spin;
                 if (display_is_50hz[0xAD]) scale = scale * D_L01_001DAD5C;
                 preview_moby->scale = scale;
-                if (preview_moby->kind == 0x10E3) preview_moby->alpha = vendor_screen_004BDF78.alpha / 2;
-                else preview_moby->alpha = vendor_screen_004BDF78.alpha;
+                if (preview_moby->oclass == 0x10E3) preview_moby->opacity = vendor_screen_004BDF78.alpha / 2;
+                else preview_moby->opacity = vendor_screen_004BDF78.alpha;
                 if (vendor_screen_004BDF78.mode != 2) {
-                    preview_moby->rz = angle_add(preview_moby->rz, scale_by_frame_time_inverse(0.01f));
+                    preview_moby->rotation.z = angle_add(preview_moby->rotation.z, scale_by_frame_time_inverse(0.01f));
                 } else {
-                    stick_turn = stick_004BDF78(hero_pad_l01_sda->stickx);
-                    stick_tilt = stick_004BDF78(hero_pad_l01_sda->sticky);
+                    stick_turn = stick_004BDF78(hero_pad_l01_sda->rx_unblocked);
+                    stick_tilt = stick_004BDF78(hero_pad_l01_sda->ry_unblocked);
                     if (vendor_screen_004BDF78.idle <= 0 || vendor_screen_004BDF78.active != 0) {
                         vendor_screen_004BDF78.rotx = angle_add(vendor_screen_004BDF78.rotx,
                             (vendor_screen_004BDF78.goalx - vendor_screen_004BDF78.rotx) / 150.0f);
@@ -356,17 +229,17 @@ void vendor_frame(void) {
                         vendor_screen_004BDF78.rotz = angle_add(vendor_screen_004BDF78.rotz, stick_turn);
                         vendor_screen_004BDF78.roty = angle_add(vendor_screen_004BDF78.roty, stick_tilt);
                     }
-                    preview_moby->rx = vendor_screen_004BDF78.rotx;
-                    preview_moby->ry = vendor_screen_004BDF78.roty;
-                    preview_moby->rz = vendor_screen_004BDF78.rotz;
+                    preview_moby->rotation.x = vendor_screen_004BDF78.rotx;
+                    preview_moby->rotation.y = vendor_screen_004BDF78.roty;
+                    preview_moby->rotation.z = vendor_screen_004BDF78.rotz;
                     if (fabs(stick_turn) > 0.0001f || fabs(stick_tilt) > 0.0001f) vendor_screen_004BDF78.idle = 180;
                 }
                 moby_update_bounds(preview_moby);
                 if (vendor_screen_004BDF78.mode != 2 && vendor_screen_004BDF78.mode != 5
                     && vendor_screen_004BDF78.mode != 3) {
                     vec_scale(&scaled_pos, preview_moby, 0.0009765625f);
-                    preview_moby->pos.x = preview_moby->pos.x + (preview_moby->pos.x - scaled_pos.x);
-                    preview_moby->pos.y = preview_moby->pos.y + (preview_moby->pos.y - scaled_pos.y);
+                    preview_moby->position.x = preview_moby->position.x + (preview_moby->position.x - scaled_pos.x);
+                    preview_moby->position.y = preview_moby->position.y + (preview_moby->position.y - scaled_pos.y);
                     moby_update_bounds(preview_moby);
                 }
             }
@@ -379,8 +252,8 @@ void vendor_frame(void) {
         vendor_screen_004BDF78.timer++;
         vendor_input_update();
         vendor_confirm();
-        func_L01_004C1EA0();
-        vendor_prev_pressed_buttons = hero_pad->pressed;
+        vendor_lines_update();
+        vendor_prev_pressed_buttons = hero_pad->menu_pressed;
         hud_widgets_update(1);
         gui_update_hooks();
         gui_sources_update();
@@ -398,11 +271,6 @@ typedef struct {
     s8 yoff;
     s8 width;
 } VendorGlyph;
-typedef struct {
-    u8 pad0[0x50];
-    s32 mode;
-} VendorTextScreen;
-extern VendorScreenState vendor_screen[];
 extern VendorGlyph vendor_font_glyphs[];
 extern long fx_tex0(s32);
 extern s32 gs_textured_rect_add(f32, f32, f32, f32, s32, s32, s32, s32, u32 *, long);
@@ -431,7 +299,7 @@ void vendor_draw_text(unsigned long rgb, u8 *text, s32 max_chars, f32 x, f32 y, 
     for (i = 0; i != max_chars && text[i] != 0; i++) {
         if (glyphs[text[i]].width != 0) {
             y_offset = glyphs[text[i]].yoff * scale;
-            if (((VendorTextScreen *)vendor_screen)->mode == 2) {
+            if (((struct VendorScreen *)vendor_screen)->unk_50 == 2) {
                 alpha_left = 128 - (s32)__builtin_fabs(215.0f - x);
                 alpha_right = 128 - (s32)__builtin_fabs(215.0f - (x + glyph_size));
             } else {
@@ -446,9 +314,9 @@ void vendor_draw_text(unsigned long rgb, u8 *text, s32 max_chars, f32 x, f32 y, 
                 alpha_right = 0;
             }
             alpha_left <<= 24;
-            color_left = alpha_left | (s32)rgb;
+            color_left = alpha_left | rgb;
             alpha_right <<= 24;
-            color_right = alpha_right | (s32)rgb;
+            color_right = alpha_right | rgb;
             colors[0] = color_left;
             colors[1] = color_right;
             colors[2] = color_left;

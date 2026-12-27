@@ -22,8 +22,10 @@ extern char pem_first_alias_target[];
 extern char pem_second_alternate_label[];
 extern char pem_second_alias_target[];
 
-/* pem_asn1_read_bio: Scan bio for a block matching name. Decrypt with password_cb if needed and
- * call decode with out and the payload. Return the decoded object or zero. */
+/*
+ * Scan bio for a block matching name. Decrypt with password_cb if needed and call decode with out
+ * and the payload. Return the decoded object or zero.
+ */
 s32 pem_asn1_read_bio(char *decode, char *name, s32 bio, s32 out, s32 password_cb) {
     char *label = 0;
     char *header = 0;

@@ -1,14 +1,10 @@
 #include "common.h"
+#include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_draw_match_loading_screen */
-/* log: */
-typedef int u128_t __attribute__((mode(TI)));
 __asm__(".extern mp_screen_width, 16");
 extern s32 mp_screen_width;
 __asm__(".extern mp_screen_height, 16");
@@ -35,11 +31,13 @@ extern void mp_draw_loading_tip(void);
 extern void mp_draw_loading_weapons(void);
 extern void mp_link_texture_chain(void);
 
-/* mp_draw_match_loading_screen: Set up the preview camera. Draw the scrolling map under the
-   four panel tiles, then add the rules, loading caption, tip and weapon icons. */
+/*
+ * Set up the preview camera. Draw the scrolling map under the four panel tiles, then add the
+ * rules, loading caption, tip and weapon icons.
+ */
 void mp_draw_match_loading_screen(void) {
     mp_euler_rows(mp_view_rotation, mp_preview_rotation);
-    *(u128_t *)(mp_view_rotation - 0x20) = *(u128_t *)(mp_preview_rotation - 0x10);
+    *(vu0_q *)(mp_view_rotation - 0x20) = *(vu0_q *)(mp_preview_rotation - 0x10);
     mp_build_view_matrices();
     if (mp_preview_half_width_ready == 0) {
         mp_preview_half_width_ready = 1;

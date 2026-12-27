@@ -10,18 +10,18 @@ typedef union {
 
 typedef struct {
     u8 pad0[0x23];
-    u8 b23;
+    u8 unk_23;
 } AnimLayerObject;
 
 typedef struct {
     u8 pad0[0x748];
     AnimLayerObject *objs[2];
     u8 pad750[4];
-    s32 w754;
+    s32 unk_754;
     u8 pad758[0x1A0B - 0x758];
-    u8 b1A0B;
+    u8 unk_1A0B;
     u8 pad1A0C[0x1A17 - 0x1A0C];
-    u8 b1A17;
+    u8 unk_1A17;
 } AnimLayerHero;
 
 extern u8 hero_value_decode_table[];
@@ -55,7 +55,7 @@ s32 hero_anim_layer_needed_mp(AnimLayerHero *ratchet, s32 layer, s32 sequence) {
     u8 *out_2;
 
     flags = 0;
-    handle = &ratchet->b1A17;
+    handle = &ratchet->unk_1A17;
     if (*handle == 0) {
         mode = 0;
     } else {
@@ -72,11 +72,11 @@ s32 hero_anim_layer_needed_mp(AnimLayerHero *ratchet, s32 layer, s32 sequence) {
         buf.w[1] = (word >> 16) / (((word ^ (word >> 16)) << 16) + 1);
         mode = buf.b[4];
     }
-    if (mode != 0 && ratchet->b1A0B == 0) {
+    if (mode != 0 && ratchet->unk_1A0B == 0) {
         if (layer == 0) {
             goto done;
         }
-        handle_2 = &ratchet->b1A17;
+        handle_2 = &ratchet->unk_1A17;
         if (*handle_2 == 0) {
             mode_again = 0;
         } else {
@@ -99,7 +99,7 @@ s32 hero_anim_layer_needed_mp(AnimLayerHero *ratchet, s32 layer, s32 sequence) {
     }
     if (sequence != 0x28) {
         weapon_layer = ratchet->objs[layer];
-        if (weapon_layer == 0 || weapon_layer->b23 != 0x32 || ratchet->w754 != 0) {
+        if (weapon_layer == 0 || weapon_layer->unk_23 != 0x32 || ratchet->unk_754 != 0) {
             flags = 0x40;
         }
     }

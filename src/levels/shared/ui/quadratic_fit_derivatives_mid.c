@@ -25,8 +25,8 @@ void net_smooth_predict_linear(f32 *position_out, s32 *time_out, s32 base, f32 *
 #include "vu0.h"
 
 extern f32 video_frame_seconds;
-extern f32 func_L39_00590690_006202E0(f32 *a, f32 *b);
-extern void func_L39_00590508_006202E0(f32 *out, f32 *in, f32 s);
+extern f32 vec_distance_squared(f32 *a, f32 *b);
+extern void vec_scale(f32 *out, f32 *in, f32 s);
 
 /* Fits a parabola through three timed points and writes the velocity and acceleration at the
    middle one, with the same special cases as `quadratic_fit_derivatives` for a still or missing step. */
@@ -37,14 +37,14 @@ void quadratic_fit_derivatives_mid(f32 *velocity, f32 *acceleration, f32 *p0, f3
     f32 sum = dt_old + dt_new;
     f32 a, b, c, d, e, f, g;
 
-    if (dt_new == 0.0f || func_L39_00590690_006202E0(p1, p2) < 0.02f) {
+    if (dt_new == 0.0f || vec_distance_squared(p1, p2) < 0.02f) {
         qzero(velocity);
         qzero(acceleration);
         return;
     }
-    if (dt_old == 0.0f || func_L39_00590690_006202E0(p0, p1) < 0.02f) {
+    if (dt_old == 0.0f || vec_distance_squared(p0, p1) < 0.02f) {
         vec_sub_ab(velocity, p2, p1);
-        func_L39_00590508_006202E0(velocity, velocity, 1.0f / dt_new);
+        vec_scale(velocity, velocity, 1.0f / dt_new);
         qzero(acceleration);
         return;
     }

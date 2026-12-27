@@ -3,15 +3,16 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_29.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
 
 /* localdecomp:start func_L29_003D34E8 */
 #include "vu0.h"
-typedef int s128_003D34E8 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x70];
-    s32 w70;
+    s32 unk_70;
     u8 pad74[0xA];
-    u8 b7E;
+    u8 unk_7E;
     u8 pad7F;
     s32 reverse;
     u8 pad84[4];
@@ -25,17 +26,6 @@ typedef struct {
     f32 length;
     s32 sound_slot;
 } LinkedSliderVars;
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 b20;
-    u8 pad21[0x13];
-    u16 h34;
-    u8 pad36[0x32];
-    LinkedSliderVars *p68;
-    u8 pad6C[0x8C];
-    f32 fF8;
-} LinkedSliderMoby;
 extern u8 *moby_table_base_tyhrranosis_missions;
 extern u8 sound_slots_base[];
 extern f32 angle_add(f32, f32);
@@ -53,36 +43,36 @@ extern void sound_stop(s32);
    lays the track out sideways from its placed position; state 1 eases it towards the distance
    reported by a linked driver moby, with limited acceleration and speed and a looping sound
    while moving. */
-void linked_slider_update(LinkedSliderMoby *self) {
+void linked_slider_update(struct Moby *self) {
     LinkedSliderVars *pvars;
     vu0_v4 offset;
     f32 root_high, root_low;
     f32 angle, start_dist, accel, f21, brake_time, goal_dist, distance_left, speed, g2, f1;
-    u8 *driver;
-    u8 *driver_now;
-    u8 *slot;
+    struct Moby *driver;
+    struct Moby *driver_now;
+    struct SoundSlot *slot;
     s32 a0;
     s32 a1;
 
-    pvars = self->p68;
-    switch (self->b20) {
+    pvars = self->pvar;
+    switch (self->state) {
     case 0:
         pvars->velocity = 0.0f;
         pvars->sound_slot = -1;
-        *(s128_003D34E8 *)&pvars->placed_pos = *(s128_003D34E8 *)&self->pos;
-        angle = angle_add(self->fF8, pvars->reverse != 0 ? 4.71238899f : 1.57079637f);
+        pvars->placed_pos = self->position;
+        angle = angle_add(self->rotation.z, pvars->reverse != 0 ? 4.71238899f : 1.57079637f);
         offset.x = fast_cos(angle) * pvars->length;
         offset.y = fast_sin(angle) * pvars->length;
         offset.z = 0.0f;
-        vec_add_ba(&self->pos, &self->pos, &offset);
-        *(s128_003D34E8 *)&pvars->far_end = *(s128_003D34E8 *)&self->pos;
-        if (pvars->w70 >= 0) {
+        vec_add_ba(&self->position, &self->position, &offset);
+        pvars->far_end = self->position;
+        if (pvars->unk_70 >= 0) {
             pvars->max_speed = pvars->max_speed * 0.020000001f;
             pvars->accel = pvars->accel * 0.020000001f;
-            if (pvars->w70 > 0) {
+            if (pvars->unk_70 > 0) {
                 void (**vtable)(u8 *) = class_vtable_get_kind0(0x19E1, 0x6C);
-                pvars->w70 = -1;
-                pvars->b7E = 2;
+                pvars->unk_70 = -1;
+                pvars->unk_7E = 2;
                 (*vtable)((u8 *)self);
                 return;
             }
@@ -90,24 +80,24 @@ void linked_slider_update(LinkedSliderMoby *self) {
         pvars->track_pos = 0.0f;
         if (pvars->driver_index >= 0) {
             driver = moby_table_base_tyhrranosis_missions + (pvars->driver_index << 8);
-            start_dist = (*class_vtable_get(*(s16 *)(driver + 0xAA), 6, 4))(driver) * pvars->length;
+            start_dist = (*class_vtable_get(driver->oclass, 6, 4))(driver) * pvars->length;
             pvars->track_pos = start_dist;
-            vec_lerp_cosine_eased(&self->pos, &pvars->far_end, &pvars->placed_pos, start_dist / pvars->length);
+            vec_lerp_cosine_eased(&self->position, &pvars->far_end, &pvars->placed_pos, start_dist / pvars->length);
             moby_set_state(self, 1, -1);
         } else {
-            *(s128_003D34E8 *)&self->pos = *(s128_003D34E8 *)&pvars->placed_pos;
-            self->h34 = self->h34 | 2;
+            self->position = pvars->placed_pos;
+            self->mode_flags = self->mode_flags | 2;
         }
         break;
     case 1:
         if (pvars->driver_index == -1) {
             return;
         }
-        driver_now = moby_table_base_tyhrranosis_missions + (pvars->driver_index << 8);
-        goal_dist = (*class_vtable_get(*(s16 *)(driver_now + 0xAA), 6, 4))(driver_now) * pvars->length;
+        driver_now = (struct Moby *)(moby_table_base_tyhrranosis_missions + (pvars->driver_index << 8));
+        goal_dist = (*class_vtable_get(driver_now->oclass, 6, 4))(driver_now) * pvars->length;
         if (pvars->track_pos != goal_dist) {
             a0 = pvars->sound_slot;
-            if (a0 == -1 || (slot = sound_slots_base + (a0 << 7), *(void **)(slot + 0xDC) != self) || slot[0xD0] == 0) {
+            if (a0 == -1 || (slot = (struct SoundSlot *)(sound_slots_base + (a0 << 7)), slot->owner != self) || slot->state == 0) {
                 pvars->sound_slot = moby_play_sound(0, 4, self);
             }
             accel = pvars->accel;
@@ -143,13 +133,13 @@ void linked_slider_update(LinkedSliderMoby *self) {
             if ((pvars->velocity < 0.0f && pvars->track_pos < goal_dist) || (pvars->velocity > 0.0f && pvars->track_pos > goal_dist)) {
                 pvars->track_pos = goal_dist;
             }
-            vec_lerp_cosine_eased(&self->pos, &pvars->far_end, &pvars->placed_pos, pvars->track_pos / pvars->length);
+            vec_lerp_cosine_eased(&self->position, &pvars->far_end, &pvars->placed_pos, pvars->track_pos / pvars->length);
         } else {
             pvars->velocity = 0.0f;
             a1 = pvars->sound_slot;
             if (a1 != -1) {
-                slot = sound_slots_base + (a1 << 7);
-                if (*(void **)(slot + 0xDC) == self && slot[0xD0] != 0) {
+                slot = (struct SoundSlot *)(sound_slots_base + (a1 << 7));
+                if (slot->owner == self && slot->state != 0) {
                     sound_stop(a1);
                 }
             }
@@ -161,26 +151,47 @@ void linked_slider_update(LinkedSliderMoby *self) {
 /* localdecomp:end func_L29_003D34E8 */
 
 /* localdecomp:start func_L29_003D3930 */
-typedef struct { u8 p0[4]; f32 length; u8 p8[0x20]; s32 driver_index; u8 p2C[0x34]; f32 max_speed; f32 accel; } S_3930_S;
-typedef struct { u8 p0[0x80]; s32 f80; u8 p84[8]; s32 f8C; u8 p90[0x20]; f32 fB0; u8 pB4[4]; f32 fB8; f32 fBC; } S_3930_D;
-typedef struct { u8 p0[0x68]; void *f68; } S_3930_O;
+typedef struct {
+    /* 0x00 */ u8 unk_00[4];
+    /* 0x04 */ f32 length;
+    /* 0x08 */ u8 unk_08[0x20];
+    /* 0x28 */ s32 driver_index;
+    /* 0x2C */ u8 unk_2C[0x34];
+    /* 0x60 */ f32 max_speed;
+    /* 0x64 */ f32 accel;
+} S_3930_S;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x80];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ u8 unk_84[8];
+    /* 0x8C */ s32 driver_index;
+    /* 0x90 */ u8 unk_90[0x20];
+    /* 0xB0 */ f32 accel;
+    /* 0xB4 */ u8 unk_B4[4];
+    /* 0xB8 */ f32 max_speed;
+    /* 0xBC */ f32 length;
+} S_3930_D;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x68];
+    /* 0x68 */ void *pvars;
+} S_3930_O;
 /* Copies a settings moby's values into a sliding moby's pvars: track length (a negative value
    reverses the direction, -1 leaves it alone), acceleration (default 0.01), top speed (default
    1.75) and the driver moby's index. */
 void linked_slider_configure(S_3930_O *moby, S_3930_O *settings) {
-    S_3930_D *pvars = moby->f68;
-    S_3930_S *params = settings->f68;
-    pvars->f80 = 0;
+    S_3930_D *pvars = moby->pvars;
+    S_3930_S *params = settings->pvars;
+    pvars->unk_80 = 0;
     if (params->length != -1.0f) {
         if (params->length < 0.0f) {
-            pvars->f80 = 1;
-            pvars->fBC = -params->length;
+            pvars->unk_80 = 1;
+            pvars->length = -params->length;
         } else {
-            pvars->fBC = params->length;
+            pvars->length = params->length;
         }
     }
-    if (params->accel >= 0.0f) pvars->fB0 = params->accel; else pvars->fB0 = 0.01f;
-    if (params->max_speed >= 0.0f) pvars->fB8 = params->max_speed; else pvars->fB8 = 1.75f;
-    pvars->f8C = params->driver_index;
+    if (params->accel >= 0.0f) pvars->accel = params->accel; else pvars->accel = 0.01f;
+    if (params->max_speed >= 0.0f) pvars->max_speed = params->max_speed; else pvars->max_speed = 1.75f;
+    pvars->driver_index = params->driver_index;
 }
 /* localdecomp:end func_L29_003D3930 */

@@ -4,29 +4,14 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/skill_points_screen_update.h"
+#include "structs/globals_ui.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
 
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 w0;
-    u8 b4;
-    u8 pad5[3];
-    void (*fn)(void);
-    s32 wC;
-} PauseMenuRow;
-typedef struct {
-    u8 pad0[0x1C4];
-    s32 w1C4;
-} MenuPadButtons;
 typedef struct O_490778 O_490778;
-typedef struct {
-    u8 pad0[12];
-    void (*fn)(O_490778 *);
-} V_490778;
 struct O_490778 {
     u8 pad0[4];
-    V_490778 *vt;
+    SkillPointsScreenStartView *vt;
 };
 
 /* declared by functions of L01_00492C80.c, which this file was cut from */
@@ -39,21 +24,23 @@ extern void level_sound_play(s32, s32, s32);
 extern s32 skill_points_screen(void);
 
 /* localdecomp:start func_L01_00493BC8 */
-typedef struct { s32 w0; s32 w4; s32 w8; s32 wC; s32 w10; } SkillPointEntry;
-typedef struct { s32 w0; s32 w4; } LevelNameTextPair;
-extern MenuPadButtons *hero_pad[] __attribute__((section(".sdata")));
+typedef struct {
+    /* 0x00 */ s32 place;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 sprite;
+} SkillPointEntry;
+extern struct Pad *hero_pad[] __attribute__((section(".sdata")));
 extern char skill_points_count_text[] __attribute__((section(".sdata")));
 extern char D_L01_001D8F00_00493BC8[];
 extern u8 D_L01_001D672C_00493BC8[] __attribute__((section(".sdata")));
 extern SkillPointEntry D_L01_002EB638_00493BC8[];
-extern LevelNameTextPair level_name_text_table[];
-extern s32 list_widget_get(s32);
-extern s32 list_widget_selected_row(s32);
+extern struct LevelNameTextTable level_name_text_table[];
 extern void list_widget_update(s32, s32);
 extern s32 pause_list_menu_get(void);
 extern void gui_screen_set_next(s32);
 extern void gui_screen_set_stopped(s32);
-extern void level_sound_play(s32, s32, s32);
 extern char *text_get(s32);
 extern s32 skill_points_earned_count(void);
 extern s32 libc_sprintf(char *, char *, ...);
@@ -77,45 +64,45 @@ void skill_points_screen_update(s32 screen) {
     s32 place_text;
     u32 i;
 
-    list_widget_update(list_widget_get(0), hero_pad[0]->w1C4);
-    if (hero_pad[0]->w1C4 & 0x10) {
+    list_widget_update(list_widget_get(0), hero_pad[0]->menu_pressed);
+    if (hero_pad[0]->menu_pressed & 0x10) {
         gui_screen_set_next(pause_list_menu_get());
         gui_screen_set_stopped(screen);
         level_sound_play(4, 0, 0);
     }
     libc_sprintf(skill_points_count_text, text_get(0x253), skill_points_earned_count(), 0x1E);
     selected = list_widget_selected_row(list_widget_get(0));
-    place = D_L01_002EB638_00493BC8[selected].w0;
+    place = D_L01_002EB638_00493BC8[selected].place;
     /* Some places take the second text of the table instead of the first. */
     if (place < 30) {
         s32 picked_text;
         s32 place_index = place;
         if (place == 1 || place == 2 || place == 4 || place == 8 || place == 27 || place == 28 || place == 9 || place == 29 ||
             place == 5 || place == 13 || place == 23 || place == 10 || place == 18 || place == 14) {
-            picked_text = place_index > 0 ? level_name_text_table[place_index % 60].w4 : level_name_text_table[1].w4;
+            picked_text = place_index > 0 ? level_name_text_table[place_index % 60].unk_04 : level_name_text_table[1].unk_04;
         } else {
-            picked_text = place > 0 ? level_name_text_table[place % 60].w0 : level_name_text_table[1].w0;
+            picked_text = place > 0 ? level_name_text_table[place % 60].text : level_name_text_table[1].text;
         }
         place_text = picked_text;
     } else {
-        place_text = place > 0 ? level_name_text_table[place % 60].w4 : level_name_text_table[1].w4;
+        place_text = place > 0 ? level_name_text_table[place % 60].unk_04 : level_name_text_table[1].unk_04;
     }
     gui_element_set_visible(0x530005, 0);
     if (place_text >= 0) {
         gui_element_set_visible(0x530005, 1);
         gui_element_set_text(0x530005, text_get(place_text));
     }
-    if (skill_point_earned_00493BC8(D_L01_002EB638_00493BC8[selected].wC)) {
-        gui_element_set_text(0x530007, text_get(D_L01_002EB638_00493BC8[selected].w8));
-        gui_element_set_sprite(0x530003, D_L01_002EB638_00493BC8[selected].w10);
+    if (skill_point_earned_00493BC8(D_L01_002EB638_00493BC8[selected].unk_0C)) {
+        gui_element_set_text(0x530007, text_get(D_L01_002EB638_00493BC8[selected].unk_08));
+        gui_element_set_sprite(0x530003, D_L01_002EB638_00493BC8[selected].sprite);
     } else {
         gui_element_set_text(0x530007, text_get(0x16CE));
         gui_element_set_sprite(0x530003, 0x1F);
     }
     for (i = 0; i < 30; i++) {
         libc_sprintf(list_widget_cell(list_widget_get(0), 0, i), D_L01_001D8F00_00493BC8,
-                      text_get(D_L01_002EB638_00493BC8[i].w4));
-        if (skill_point_earned_00493BC8(D_L01_002EB638_00493BC8[i].wC)) {
+                      text_get(D_L01_002EB638_00493BC8[i].unk_04));
+        if (skill_point_earned_00493BC8(D_L01_002EB638_00493BC8[i].unk_0C)) {
             list_widget_set_row_state(list_widget_get(0), i, 0);
         } else {
             list_widget_set_row_state(list_widget_get(0), i, 1);
@@ -134,10 +121,7 @@ void skill_points_screen_update(s32 screen) {
 /* localdecomp:start func_L01_00493F70 */
 extern void *image_loader_get(s32);
 
-extern void gui_slot_release(s32);
-extern s32 list_widget_get(s32);
 extern void list_widget_release(s32);
-extern void disc_read_update(s32);
 extern void buffer_pool_release(s32);
 extern s32 skill_points_image_buffer;
 
@@ -176,7 +160,6 @@ void skill_points_screen_post_draw(void) {
 /* localdecomp:end func_L01_00493FF8 */
 
 /* localdecomp:start func_L01_00494018 */
-extern s32 skill_points_screen(void);
 
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 skill_points_screen_record_ready;

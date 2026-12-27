@@ -246,6 +246,7 @@
 #define florana_breakable_small_update func_L02_003BB560
 #define florana_exploding_breakable_update func_L02_003BB620
 #define florana_breakable_update_b func_L02_003BB790
+#define music_zone_hide_moby func_L02_003BBA80
 #define music_zone_update func_L02_003BBAC0
 #define explosive_breakable_update func_L02_003BBC98
 #define florana_unlock_id_check func_L02_003F2870

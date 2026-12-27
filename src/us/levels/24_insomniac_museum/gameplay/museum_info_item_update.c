@@ -1,23 +1,14 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L24_003C9EB0 */
-typedef struct {
-    s32 f00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    u8 *f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-} MuseumInfoItemVars;
 
-typedef struct {
-    u8 pad_0[0x1A4];
-    s32 f1A4;
-} Hero_3C9EB0;
 
 extern f32 D_001DEB90_sda;
 __asm__(".extern D_001DEB90_sda, 4");
@@ -32,33 +23,33 @@ __asm__(".extern D_001DEB78_sda, 8");
 extern s32 D_L24_001DF0C0_003C9EB0;
 __asm__(".extern D_L24_001DF0C0_003C9EB0, 16");
 extern s32 hero_ground_moby_us[];
-extern u8 hero_us[];
-extern Hero_3C9EB0 *hero_pad_us;
+extern struct Hero hero_us;
+extern struct Pad *hero_pad_us;
 __asm__(".extern D_001D52FC, 16");
 extern void museum_info_panel_draw();
 
-extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern u8 *func_003BCFB0(s32, s32);
+extern f32 raycast_down_height_us(void *, s32, s32, f32);
+extern u8 *moby_spawn_us(s32, s32);
 extern void moby_follow_parent(void *, void *);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E208(s32, s32);
-extern void func_00388BD0(void *, void *);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_int_us(s32, s32);
+extern void mat3_from_euler_vu0_us(void *, void *);
 extern void rand_seed_set(s32);
-extern s32 func_0037E1D8(s32);
+extern s32 rand_below_us(s32);
 extern void moby_set_state(void *, s32, s32);
 extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
 extern void draw_callback_add(void *, void *);
 extern void moby_bob(void *, void *, void *, f32, f32, f32);
-extern f32 func_00389380(f32, f32);
+extern f32 angle_add_us(f32, f32);
 extern s32 PulseColor(f32, s32, s32);
-extern void func_003C26C8(void *);
+extern void moby_update_bounds_us(void *);
 
 /* Steps a floating pickup-like moby: state 0 places it above the ground with a random height and
  * spin, may spawn a child moby (class 0x19E0) and picks a colour entry; states 1 and 2 then switch
  * it between each other. */
-void museum_info_item_update(u8 *obj) {
-    MuseumInfoItemVars *sub = *(MuseumInfoItemVars **)(obj + 0x68);
-    u8 *hero;
+void museum_info_item_update_us(struct Moby *obj) {
+    struct MuseumInfoVars *sub = obj->pvar;
+    struct Hero *hero;
     u8 *e;
     f32 ang;
     s32 r;
@@ -71,29 +62,30 @@ void museum_info_item_update(u8 *obj) {
     s32 tC;
     s32 tD;
 
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
-        *(f32 *)(obj + 0x18) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
-        if (sub->f1C != 0) {
-            sub->f10 = func_003BCFB0(0x19E0, 0x80);
-            if (sub->f10 != 0) {
-                *(u16 *)(sub->f10 + 0x34) |= 0x10;
-                moby_follow_parent(sub->f10, obj);
-                sub->f10[0x21] = obj[0x21];
+        obj->position.z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
+        if (sub->unk_1C != 0) {
+            sub->child = moby_spawn_us(0x19E0, 0x80);
+            if (&sub->child->bsphere != 0) {
+                sub->child->mode_flags |= 0x10;
+                moby_follow_parent(&sub->child->bsphere, obj);
+                sub->child->group = obj->group;
             }
         }
-        *(f32 *)(obj + 0x18) = *(f32 *)(obj + 0x18) + (func_0037E250(0.0f, 0.5f) * 2.0f + 3.0f);
-        *(f32 *)(obj + 0xF8) = *(f32 *)(obj + 0xF8) + (f32)func_0037E208(0, 0x5A) * 0.017453292f;
-        func_00388BD0(obj + 0xC0, obj + 0xF0);
-        sub->f0C = *(f32 *)(obj + 0x18);
-        if (sub->f00 != 0) {
+        obj->position.z = obj->position.z + (rand_range_us(0.0f, 0.5f) * 2.0f + 3.0f);
+        obj->rotation.z = obj->rotation.z + (f32)rand_int_us(0, 0x5A) * 0.017453292f;
+        mat3_from_euler_vu0_us(obj->matrix, &obj->rotation);
+        sub->base_z = obj->position.z;
+        if (sub->variant != 0) {
             rand_seed_set(*(volatile s32 *)0x10000800);
-            sub->f00 = func_0037E1D8(1);
-            sub->f1C = 0;
+            /* BUG: a random number below 1 is always 0. */
+            sub->variant = rand_below_us(1);
+            sub->unk_1C = 0;
         }
-        *(s16 *)(obj + 0x7C) = 1 << D_001DEB88_sda[sub->f00];
-        sub->f14 = D_001DEB78_sda[D_001DEB88_sda[sub->f00]];
-        e = (u8 *)&D_001DEB78_sda[D_001DEB88_sda[sub->f00]];
+        obj->bangles = 1 << D_001DEB88_sda[sub->variant];
+        sub->colour = D_001DEB78_sda[D_001DEB88_sda[sub->variant]];
+        e = (u8 *)&D_001DEB78_sda[D_001DEB88_sda[sub->variant]];
         w = *(s32 *)e;
         c1 = e[1];
         c2 = e[2];
@@ -105,15 +97,15 @@ void museum_info_item_update(u8 *obj) {
         tB = tB << 16;
         tC = c1 >> 1;
         tC = tC << 8;
-        sub->f18 = tA | tB | tC | tD;
+        sub->half_colour = tA | tB | tC | tD;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (sub->f1C != 0 && sub->f10 != 0) {
-            if (hero_ground_moby_us[0] != 0 && hero_ground_moby_us[0] == (s32)sub->f10) {
-                if (D_001DEB80_sda[sub->f00] != 0) {
+        if (sub->unk_1C != 0 && &sub->child->bsphere != 0) {
+            if (hero_ground_moby_us[0] != 0 && hero_ground_moby_us[0] == (s32)&sub->child->bsphere) {
+                if (D_001DEB80_sda[sub->variant] != 0) {
                     message_slot_show(0, 0xD, 0x16FF, 1, 0, 0, 0);
-                    if ((hero_pad_us->f1A4 & 0x10) != 0) {
+                    if ((hero_pad_us->pressed & 0x10) != 0) {
                         moby_set_state(obj, 2, -1);
                     }
                 }
@@ -121,28 +113,28 @@ void museum_info_item_update(u8 *obj) {
         }
         break;
     case 2:
-        hero = hero_us;
-        hero[0x25ED] = 1;
-        *(s16 *)(hero + 0x1E0) = 5;
+        hero = &hero_us;
+        hero->no_firing = 1;
+        hero->land_lockout = 5;
         draw_callback_add(museum_info_panel_draw, obj);
-        if ((hero_pad_us->f1A4 & 0x10) != 0 || *(u16 *)(obj + 0x96) >= 0x258) {
+        if ((hero_pad_us->pressed & 0x10) != 0 || obj->state_time >= 0x258) {
             moby_set_state(obj, 1, -1);
         }
         break;
     }
-    moby_bob(obj, &sub->f04, &sub->f08, D_001DEB8C_sda, D_001DEB90_sda * 0.017453292f * 0.016666668f, sub->f0C);
-    *(f32 *)(obj + 0xF8) = func_00389380(*(f32 *)(obj + 0xF8), 0.017453292f);
-    *(u16 *)(obj + 0x96) = 0;
-    if (obj[0x31] != 0) {
+    moby_bob(obj, sub->phase, sub->offset, D_001DEB8C_sda, D_001DEB90_sda * 0.017453292f * 0.016666668f, sub->base_z);
+    obj->rotation.z = angle_add_us(obj->rotation.z, 0.017453292f);
+    obj->state_time = 0;
+    if (obj->in_view != 0) {
         n = 120;
         r = D_L24_001DF0C0_003C9EB0 % n;
         ang = (f32)r * 6.2831855f / (f32)n - 3.1415927f;
-        *(s32 *)(obj + 0x78) = PulseColor(ang, sub->f14, sub->f18);
-        if (sub->f10 != 0) {
-            *(s32 *)(sub->f10 + 0x78) = *(s32 *)(obj + 0x78);
-            func_003C26C8(sub->f10);
+        obj->glow_color = PulseColor(ang, sub->colour, sub->half_colour);
+        if (&sub->child->bsphere != 0) {
+            sub->child->glow_color = obj->glow_color;
+            moby_update_bounds_us(&sub->child->bsphere);
         }
     }
-    *(u16 *)(obj + 0x96) = *(u16 *)(obj + 0x96) + 1;
+    obj->state_time = obj->state_time + 1;
 }
 /* localdecomp:end func_L24_003C9EB0 */

@@ -3,11 +3,6 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00689420 */
-/*
- * mp_menu_busy_icon_show: Shows the busy icon: if its elements exist (the table `mp_menu_frame_elements`
- * from +0x260), places five rings at the screen centre and rotates the sixth element by one
- * 60th of a turn per call (counter D_001DC354_sda).
- */
 extern s32 mp_menu_frame_elements[];
 extern s32 D_001DC354_sda;
 __asm__(".extern D_001DC354_sda, 4");
@@ -16,6 +11,7 @@ extern s32 gui_element_set_position(int);
 extern s32 gui_element_set_rotation(s32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, s32);
+/* Shows the busy icon in the middle of the screen. */
 void mp_menu_busy_icon_show(void) {
     s32 i;
     s32 *element;
@@ -38,20 +34,14 @@ void mp_menu_busy_icon_show(void) {
 /* localdecomp:end func_L39_00689420 */
 
 /* localdecomp:start func_L39_00689570 */
-/*
- * mp_menu_busy_icon_spin: Turns the busy icon one step (a 60th of a turn) while its first
- * element reports a flag.
- */
-extern s32 mp_menu_frame_elements[];
-extern s32 D_001DC354_sda;
 __asm__(".extern D_001DC354_sda, 4");
-extern s32 func_L01_00516B90(s32, s32, s32);
-extern s32 gui_element_set_rotation(s32, f32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
+/* Turns the busy icon while it is shown, one turn in 60 frames. */
 void mp_menu_busy_icon_spin(void) {
     u8 flag;
     if (mp_menu_frame_elements[0x260 / 4] > 0) {
         flag = 0;
-        func_L01_00516B90(mp_menu_frame_elements[0x260 / 4], 1, (s32)&flag);
+        gui_element_set_flags_level(mp_menu_frame_elements[0x260 / 4], 1, (s32)&flag);
         if (flag) {
             gui_element_set_rotation(mp_menu_frame_elements[0x274 / 4],
                               (D_001DC354_sda++ % 60) * -6.2831855f / 60.0f + 3.1415927f);

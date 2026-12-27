@@ -23,9 +23,10 @@ extern void *medius_reply_contexts[124];
 extern void medius_set_address_state(s32 value);
 extern s32 medius_register_messages(void);
 
-/* medius_initialize: Install five notice handlers and register lobby messages. Write 0 to result
- * on success or -1 on failure. Return 0, -19 if already initialized or -1 on registration
- * failure. */
+/*
+ * Install five notice handlers and register lobby messages. Write 0 to result on success or -1 on
+ * failure. Return 0, -19 if already initialized or -1 on registration failure.
+ */
 s32 medius_initialize(MediusReplyHandler *handlers, s32 *result) {
     if (medius_initialized == 1) {
         *result = -1;
@@ -58,7 +59,7 @@ extern char *func_00120D28(char *, const char *, u32);
 extern char medius_session_key[];
 
 /* localdecomp:start medius_get_session_key */
-/* medius_get_session_key: Copy the 17-byte session string to key. Return 0 or -11 if unavailable. */
+/* Copy the 17-byte session string to key. Return 0 or -11 if unavailable. */
 s32 medius_get_session_key(char *key) {
     if (!medius_session_key[0]) {
         return -11;
@@ -75,8 +76,7 @@ extern void *func_0011D534(void *, s32, u32);
 LINKER_REMNANT("asm/mp_core/remnants", func_0017DF58);
 
 /* localdecomp:start medius_shutdown */
-/* medius_shutdown: Clear the session key and initialization flag. Return 0 or -15 if already
- * inactive. */
+/* Clear the session key and initialization flag. Return 0 or -15 if already inactive. */
 s32 medius_shutdown(void) {
     func_0011D534(medius_session_key_0017DF58, 0, sizeof(medius_session_key_0017DF58));
     if (medius_initialized_0017E480 != 1) {
@@ -91,8 +91,10 @@ extern void *medius_connection;
 extern s32 dme_send_message(s8, void *, s32, s32, s32, s32, void *);
 
 /* localdecomp:start medius_send_lobby_message */
-/* medius_send_lobby_message: Send size bytes of payload for message class group and type id to
- * the lobby server. Return the DME send status. */
+/*
+ * Send size bytes of payload for message class group and type id to the lobby server. Return the
+ * DME send status.
+ */
 s32 medius_send_lobby_message(s32 group, s32 id, s32 size, void *payload) {
     /* The lobby server uses destination 0xFFFF. */
     return dme_send_message(0x40, medius_connection, 0xFFFF, group, id, size, payload);
@@ -100,7 +102,6 @@ s32 medius_send_lobby_message(s32 group, s32 id, s32 size, void *payload) {
 /* localdecomp:end medius_send_lobby_message */
 
 /* localdecomp:start medius_connect */
-/* What the caller fills in to join a lobby; 0017DFE0 copies it into a ConnectInfo. */
 typedef struct {
     ConnectTarget target;
     VoiceConfig voice;
@@ -115,8 +116,6 @@ typedef struct {
     s32 status;
 } MediusConnectResult;
 
-extern s16 medius_initialized_0017E480;
-extern void *medius_connection;
 extern s16 medius_restore_channel_filter;
 extern s32 medius_last_dme_error;
 extern void *func_0011D380(void *, const void *, u32);
@@ -128,9 +127,11 @@ extern void medius_clear_connection_listener(void);
 extern void medius_restore_filter();
 extern void medius_connection_event();
 
-/* medius_connect: Open the lobby connection from config and bind user to its event callback. With
- * no callback, make the connection current immediately. Write the handle and status to result.
- * Return 0, -15 before initialization, -17 if connected or -2 on failure. */
+/*
+ * Open the lobby connection from config and bind user to its event callback. With no callback,
+ * make the connection current immediately. Write the handle and status to result. Return 0, -15
+ * before initialization, -17 if connected or -2 on failure.
+ */
 s32 medius_connect(MediusConnectConfig *config, MediusConnectResult *result, void *user) {
     ConnectInfo info;
     ConnectResult connected;
@@ -178,13 +179,13 @@ s32 medius_connect(MediusConnectConfig *config, MediusConnectResult *result, voi
 }
 /* localdecomp:end medius_connect */
 
-extern s16 medius_initialized_0017E480;
-extern void *medius_connection;
 extern s32 dme_disconnect(void *);
 
 /* localdecomp:start medius_disconnect */
-/* medius_disconnect: Close the lobby handle and forget it. Return 0, -15 before initialization,
- * -16 offline or -3 on disconnect failure. */
+/*
+ * Close the lobby handle and forget it. Return 0, -15 before initialization, -16 offline or -3 on
+ * disconnect failure.
+ */
 s32 medius_disconnect(void) {
     s32 status;
 
@@ -200,20 +201,18 @@ s32 medius_disconnect(void) {
 }
 /* localdecomp:end medius_disconnect */
 
-extern s16 medius_initialized_0017E480;
-extern void *medius_connection;
 extern s32 medius_expected_fields;
 extern s32 medius_received_fields;
 extern s32 medius_disconnect_pending;
-extern s32 medius_last_dme_error;
 extern s32 dme_get_local_time(s32 *time);
 extern s32 dme_update(void);
 extern s32 medius_flush_game_request(void);
-extern s32 dme_disconnect(void *);
 
 /* localdecomp:start medius_update_no_drop */
-/* medius_update_no_drop: Refresh time, send deferred requests and poll DME without processing a
- * pending disconnect. Return 0, -15 before initialization or -10 on failure. */
+/*
+ * Refresh time, send deferred requests and poll DME without processing a pending disconnect.
+ * Return 0, -15 before initialization or -10 on failure.
+ */
 s32 medius_update_no_drop(void) {
     s32 now = 0;
     s32 status;
@@ -236,8 +235,10 @@ s32 medius_update_no_drop(void) {
 }
 /* localdecomp:end medius_update_no_drop */
 /* localdecomp:start medius_update */
-/* medius_update: Poll DME and disconnect once the received fields match the pending mask. Return
- * 0, -15 before initialization, -10 on update failure or -3 on disconnect failure. */
+/*
+ * Poll DME and disconnect once the received fields match the pending mask. Return 0, -15 before
+ * initialization, -10 on update failure or -3 on disconnect failure.
+ */
 s32 medius_update(void) {
     s32 now = 0;
     s32 status;
@@ -269,13 +270,13 @@ s32 medius_update(void) {
 }
 /* localdecomp:end medius_update */
 
-extern s16 medius_initialized_0017E480;
 extern s32 dme_get_local_time(s32 *);
-extern s32 medius_flush_game_request(void);
 
 /* localdecomp:start medius_update_deferred */
-/* medius_update_deferred: Refresh time and service deferred requests when the caller polls DME
- * separately. Return 0, -15 before initialization or -10 on failure. */
+/*
+ * Refresh time and service deferred requests when the caller polls DME separately. Return 0, -15
+ * before initialization or -10 on failure.
+ */
 s32 medius_update_deferred(void) {
     s32 now = 0;
 

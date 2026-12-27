@@ -5,9 +5,13 @@
 extern void bio_ctrl(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
 
 /* localdecomp:start func_L39_004DAF40 */
-typedef struct BioChainNode { char pad[0x24]; struct BioChainNode *next; struct BioChainNode *prev; } BioChainNode;
+typedef struct BioChainNode {
+    /* 0x00 */ char pad[0x24];
+    /* 0x24 */ struct BioChainNode *next;
+    /* 0x28 */ struct BioChainNode *prev;
+} BioChainNode;
 
-/* bio_push: Append child to the chain at head, notify the filter and return the new head. */
+/* Append child to the chain at head, notify the filter and return the new head. */
 BioChainNode *bio_push(BioChainNode *head, BioChainNode *child) {
     BioChainNode *tail;
     if (head == 0) return child;
@@ -21,7 +25,7 @@ BioChainNode *bio_push(BioChainNode *head, BioChainNode *child) {
 /* localdecomp:end func_L39_004DAF40 */
 
 /* localdecomp:start func_L39_004DAFC0 */
-/* bio_pop: Detach bio from its neighbours and return the following BIO or null. */
+/* Detach bio from its neighbours and return the following BIO or null. */
 void *bio_pop(void *bio) {
     BioChainNode *node = bio;
     BioChainNode *next;

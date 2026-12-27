@@ -6,7 +6,5 @@
 #define memory_card_state D_00142430_003931D0
 #undef save_screen_flags
 #define save_screen_flags D_001D4CEC_003931D0
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

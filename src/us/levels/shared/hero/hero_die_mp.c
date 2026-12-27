@@ -1,5 +1,8 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/shared_hero_records.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_00625720 */
 typedef struct {
@@ -9,19 +12,21 @@ typedef struct {
     u8 flagC;
     u8 flagD;
     u8 flagE;
-} Payload_L39_00625720;
+} Payload;
 
 extern u8 mp_network_state_us[];
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern void dme_send_app_us(s32, s32, s32, s32, s32, void *);
 
-/* Sends a message with func_0014AD08 (type 16) carrying a 3-float vector, bytes from the object and
- * its inner block, and an enabled flag (0x40) unless the global block's flag at +0x170 is set. */
-void hero_push_send_mp_us(u8 *object, f32 *vector, s32 enabled) {
-    Payload_L39_00625720 payload;
+/*
+ * Sends a message with `dme_send_app_us` (type 16) carrying a 3-float vector, bytes from the
+ * object and its inner block, and an enabled flag (0x40) unless the global block's flag is set.
+ */
+void hero_push_send_mp_us(struct HeroPushSendObject *object, f32 *vector, s32 enabled) {
+    Payload payload;
     u8 *inner;
-    u8 *global;
-    payload.flagD = object[0x2544];
-    inner = *(u8 **)(object + 0x2558);
+    struct MpNetworkState *global;
+    payload.flagD = object->unk_2544;
+    inner = object->unk_2558;
     payload.flagC = inner[0xC34];
     payload.flagE = inner[0xC31];
     if (enabled != 0) {
@@ -31,10 +36,10 @@ void hero_push_send_mp_us(u8 *object, f32 *vector, s32 enabled) {
     payload.first = vector[0];
     payload.second = vector[1];
     payload.third = vector[2];
-    if (*(s32 *)(global + 0x170) == 0) {
-        s32 value = *(s32 *)(global + 4);
-        u8 identifier = global[0x7D4];
-        func_0014AD08(identifier | 0x80, value, -1, *(s32 *)0x00240764, 16, &payload);
+    if (global->offline == 0) {
+        s32 value = global->connection;
+        u8 identifier = global->reliable;
+        dme_send_app_us(identifier | 0x80, value, -1, *(s32 *)0x00240764, 16, &payload);
     }
 }
 /* localdecomp:end func_L39_00625720 */

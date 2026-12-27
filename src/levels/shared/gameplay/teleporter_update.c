@@ -5,39 +5,19 @@
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l03_001df99c.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L03_00323C48 */
-typedef struct {
-    u8 pad0[0x35C];
-    u8 *p35C;
-    u8 pad360[0xE];
-    s16 h36E;
-} TeleporterHeroView;
 
-typedef struct {
-    s32 destination;
-    s32 alt_destination;
-    s32 unlock_flag;
-    s32 alt_flag;
-    u8 pad10[0x10];
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    u8 pad30[4];
-    f32 ring_radius;
-    s32 w38;
-    s32 w3C;
-    s32 w40;
-    s32 w44;
-    s32 walk_timer;
-} TeleporterPvars;
 
-extern TeleporterHeroView hero;
+extern struct Hero hero;
 extern s32 level_current;
 extern u8 progress_flags[];
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 message_slot0_owner __attribute__((section(".data")));
 extern u8 *moby_array;
 extern u8 look_ready __attribute__((section(".data")));
@@ -49,7 +29,7 @@ __asm__(".extern D_L03_001DCA6C, 4");
 extern f32 teleporter_ease_max_speed;
 __asm__(".extern D_L03_001DCA70, 4");
 extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
-extern void teleporter_l03_show_prompt(u8 *);
+extern void teleporter_l03_show_prompt(struct Moby *);
 extern s32 moby_play_sound(s32, s32, void *);
 extern void hero_move_to(void *, s32, f32);
 extern void ball_damage_pushed(s32, f32, s32, s32, f32, f32, s32, s32, s32);
@@ -61,101 +41,101 @@ extern void draw_callback2_add(void *, void *);
 extern f32 approach_float(f32 *, f32, f32);
 extern void approach_eased(f32 *, void *, f32, f32, f32, f32);
 extern void hero_teleport(void *, void *, s32, s32);
-extern void func_L03_00324190();
+extern void draw_moby_radius_ring();
 
 /* Updates a teleporter pad. When the hero stands on it and presses Triangle he is walked to its
    center, a ring rises around him, and he is moved to the destination moby's position or sent to
    another level. */
-void teleporter_update(u8 *moby) {
-    TeleporterPvars *pvars = *(TeleporterPvars **)(moby + 0x68);
-    u8 *destination;
-    u8 *destination_pvars;
+void teleporter_update(struct Moby *moby) {
+    struct TeleporterVars *pvars = moby->pvar;
+    struct Moby *destination;
+    struct Teleporter2Vars *destination_pvars;
     vu0_v4 position;
     s32 move_status;
 
-    if (pvars->w38 == 0) {
-        if (hero.p35C != moby) {
+    if (pvars->unk_38 == 0) {
+        if (hero.ground_moby != moby) {
             return;
         }
-        if (hero.h36E != 0) {
+        if (hero.air_frames != 0) {
             return;
         }
         message_slot_show(0, 0xC, 0x14D6, 1, 0, 0, 0);
         return;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
         if (pvars->unlock_flag < 0 || (progress_flags[pvars->unlock_flag + (level_current << 4)] & 0x80)) {
-            if (pvars->destination == -1 && pvars->w40 == 0 && pvars->w3C == 0 && pvars->w44 == 0) {
+            if (pvars->destination == -1 && pvars->unk_40 == 0 && pvars->unk_3C == 0 && pvars->unk_44 == 0) {
                 return;
             }
-            if (hero.p35C != moby) {
+            if (hero.ground_moby != moby) {
                 return;
             }
-            if (hero.h36E != 0) {
+            if (hero.air_frames != 0) {
                 return;
             }
             teleporter_l03_show_prompt(moby);
-            if ((*(s32 *)(hero_pad + 0x1A4) & 0x10) == 0) {
+            if ((hero_pad->pressed & 0x10) == 0) {
                 return;
             }
             if (message_slot0_owner != 0xC) {
                 return;
             }
             moby_play_sound(0, 0, moby);
-            moby[0x20] = 2;
-            pvars->f28 = 0.0f;
-            pvars->f2C = 0.0f;
-            hero_move_to(moby + 0x10, 0, *(f32 *)(moby + 0xF8));
+            moby->state = 2;
+            pvars->vel_x = 0.0f;
+            pvars->vel2_x = 0.0f;
+            hero_move_to(&moby->position, 0, moby->rotation.z);
             pvars->walk_timer = 150;
-            ball_damage_pushed((s32)moby, 1.5f, (s32)(moby + 0x10), 0x10000, 20.0f, 1.0f, 0, 1, 0);
+            ball_damage_pushed(moby, 1.5f, (s32)(&moby->position), 0x10000, 20.0f, 1.0f, 0, 1, 0);
         }
         break;
     case 2:
         move_status = hero_move_to_status();
         if (move_status == 2) {
-            pvars->ring_radius = 1.95f;
-            moby[0x20] = 3;
+            pvars->unk_34 = 1.95f;
+            moby->state = 3;
         } else if (move_status == 0) {
-            moby[0x20] = 4;
+            moby->state = 4;
         } else if (timer_tick(&pvars->walk_timer) != 0) {
             hero_state_stop_or_run();
-            moby[0x20] = 1;
+            moby->state = 1;
         }
         break;
     case 3:
-        if (pvars->ring_radius == 0.0f) {
+        if (pvars->unk_34 == 0.0f) {
             /* With neither level option set the hero stays in this level; w40 sends him to level
                16, w3C to level 24. */
-            if (pvars->w3C == 0 && pvars->w40 == 0) {
+            if (pvars->unk_3C == 0 && pvars->unk_40 == 0) {
                 s32 destination_index = pvars->destination;
                 destination = moby_array + (destination_index << 8);
                 if (pvars->alt_destination != -1 && (progress_flags[pvars->alt_flag + (level_current << 4)] & 0x80)) {
                     destination = moby_array + (pvars->alt_destination << 8);
                 }
-                destination_pvars = *(u8 **)(destination + 0x68);
-                position = *(vu0_v4 *)(destination + 0x10);
+                destination_pvars = destination->pvar;
+                position = destination->position;
                 position.z = position.z + 0.2f;
-                hero_teleport(&position, destination + 0xF0, 0, 1);
+                hero_teleport(&position, &destination->rotation, 0, 1);
                 look_ready = 1;
-                destination[0x20] = 4;
-                *(s32 *)(destination_pvars + 0x34) = 0;
-                *(s32 *)(destination_pvars + 0x28) = 0;
-                *(s32 *)(destination_pvars + 0x2C) = 0;
-                *(f32 *)(destination_pvars + 0x20) = 1.0f;
-                *(f32 *)(destination_pvars + 0x24) = 1.0f;
+                destination->state = 4;
+                destination_pvars->unk_34 = 0;
+                destination_pvars->unk_28 = 0;
+                destination_pvars->unk_2C = 0;
+                destination_pvars->unk_20 = 1.0f;
+                destination_pvars->unk_24 = 1.0f;
                 moby_play_sound(1, 0, destination);
-                moby[0x20] = 1;
-                pvars->f20 = 0.0f;
-                pvars->f24 = 0.0f;
-                pvars->f28 = 0.0f;
-                pvars->f2C = 0.0f;
-                pvars->ring_radius = 1.95f;
+                moby->state = 1;
+                pvars->pos_x = 0.0f;
+                pvars->pos2_x = 0.0f;
+                pvars->vel_x = 0.0f;
+                pvars->vel2_x = 0.0f;
+                pvars->unk_34 = 1.95f;
             } else {
-                if (pvars->w40 != 0) {
+                if (pvars->unk_40 != 0) {
                     code_entry_accepted = 0;
                     request_level_change(0x10, 1);
                 } else {
@@ -164,20 +144,20 @@ void teleporter_update(u8 *moby) {
                 }
             }
         } else {
-            draw_callback2_add(func_L03_00324190, moby);
-            approach_float(&pvars->ring_radius, 0.0f, 0.080000006f);
+            draw_callback2_add(draw_moby_radius_ring, moby);
+            approach_float(&pvars->unk_34, 0.0f, 0.080000006f);
         }
         break;
     case 4:
-        if (pvars->ring_radius < 1.95f) {
-            draw_callback2_add(func_L03_00324190, moby);
-            approach_float(&pvars->ring_radius, 1.95f, 0.080000006f);
-        } else if (pvars->f24 > 0.0f) {
-            approach_eased(&pvars->f24, &pvars->f28, 0.0f, teleporter_ease_accel * 0.00040000002f, teleporter_ease_decel * 0.00040000002f, teleporter_ease_max_speed * 0.020000001f);
-        } else if (pvars->f20 > 0.0f) {
-            approach_eased(&pvars->f20, &pvars->f2C, 0.0f, teleporter_ease_accel * 0.00040000002f, teleporter_ease_decel * 0.00040000002f, teleporter_ease_max_speed * 0.020000001f);
+        if (pvars->unk_34 < 1.95f) {
+            draw_callback2_add(draw_moby_radius_ring, moby);
+            approach_float(&pvars->unk_34, 1.95f, 0.080000006f);
+        } else if (pvars->pos2_x > 0.0f) {
+            approach_eased(&pvars->pos2_x, &pvars->vel_x, 0.0f, teleporter_ease_accel * 0.00040000002f, teleporter_ease_decel * 0.00040000002f, teleporter_ease_max_speed * 0.020000001f);
+        } else if (pvars->pos_x > 0.0f) {
+            approach_eased(&pvars->pos_x, &pvars->vel2_x, 0.0f, teleporter_ease_accel * 0.00040000002f, teleporter_ease_decel * 0.00040000002f, teleporter_ease_max_speed * 0.020000001f);
         } else {
-            moby[0x20] = 1;
+            moby->state = 1;
         }
         break;
     }
@@ -185,11 +165,16 @@ void teleporter_update(u8 *moby) {
 /* localdecomp:end func_L03_00323C48 */
 
 /* localdecomp:start func_L03_003240B8 */
-extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 state;
+} TeleporterL03ShowPromptVars;
+
 
 /* Shows the teleporter's prompt message, chosen by the number at pvars +0x10. */
-void teleporter_l03_show_prompt(u8 *moby) {
-    switch (*(s32 *)(*(u8 **)(moby + 0x68) + 0x10)) {
+void teleporter_l03_show_prompt(struct Moby *moby) {
+    switch (((TeleporterL03ShowPromptVars *)moby->pvar)->state) {
     case 0: message_slot_show(0, 12, 0x8BD, 1, 0, 0, 0); break;
     case 1: message_slot_show(0, 12, 0x14D6, 1, 0, 0, 0); break;
     case 2: message_slot_show(0, 12, 0x16B6, 1, 0, 0, 0); break;
@@ -206,10 +191,12 @@ typedef struct {
     vu0_v4 v[4];
     s32 color[4];
     f32 uv[4][2];
-    long x70, x78, x80, x88;
+    long unk_70, tex0, unk_80, unk_88;
 } TeleporterRingQuad;
-typedef struct { u8 pad0[0x34]; f32 radius; } V_00324190;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; V_00324190 *p68; u8 pad6C[0xC0 - 0x6C]; vu0_v4 rot; } TeleporterRingMoby;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x34];
+    /* 0x34 */ f32 radius;
+} V_00324190;
 
 extern s32 teleporter_ring_blend_a;
 __asm__(".extern D_L03_001DCA78, 4");
@@ -227,7 +214,6 @@ extern f32 teleporter_ring_uvs[][2] __attribute__((section(".sdata")));
 __asm__(".extern D_L03_001DCA90, 8");
 extern f32 teleporter_ring_z_offset;
 __asm__(".extern D_L03_001DCAB0, 4");
-extern u8 look_ready __attribute__((section(".data")));
 extern void mat4_from_mat3(void *, void *);
 extern long fx_tex0(s32);
 extern f32 fast_cos(f32);
@@ -236,8 +222,8 @@ extern void fx_quad_draw(void *, void *, s32);
 
 /* Draw callback: draws a band of 32 quads in a circle around the moby, its radius taken from
    pvars +0x34. The band grows taller as the radius drops below 1.15. */
-void func_L03_00324190(TeleporterRingMoby *moby) {
-    V_00324190 *pvars = moby->p68;
+void draw_moby_radius_ring(struct Moby *moby) {
+    V_00324190 *pvars = moby->pvar;
     TeleporterRingQuad quad;
     vu0_v4 matrix[4];
     f32 t;
@@ -247,12 +233,12 @@ void func_L03_00324190(TeleporterRingMoby *moby) {
     s32 j;
     s32 k;
 
-    mat4_from_mat3(matrix, &moby->rot);
-    matrix[3] = moby->pos;
-    quad.x78 = fx_tex0(teleporter_ring_texture);
-    quad.x80 = 0xFF9000000260L;
-    quad.x88 = (long)teleporter_ring_blend_a | ((long)teleporter_ring_blend_b << 2) | ((long)teleporter_ring_blend_c << 4) | ((long)teleporter_ring_blend_d << 6) | 0x8000000000L;
-    quad.x70 = 0;
+    mat4_from_mat3(matrix, &moby->matrix[0]);
+    matrix[3] = moby->position;
+    quad.tex0 = fx_tex0(teleporter_ring_texture);
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_88 = teleporter_ring_blend_a | ((long)teleporter_ring_blend_b << 2) | ((long)teleporter_ring_blend_c << 4) | ((long)teleporter_ring_blend_d << 6) | 0x8000000000L;
+    quad.unk_70 = 0;
     for (i = 0; i < 4; i++) {
         quad.uv[i][0] = teleporter_ring_uvs[i][0];
         quad.uv[i][1] = teleporter_ring_uvs[i][1];

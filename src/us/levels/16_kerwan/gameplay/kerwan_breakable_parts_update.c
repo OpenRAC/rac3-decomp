@@ -2,7 +2,6 @@
 #include "names/us/levels/level_16.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L16_003E2518 (src/levels/16_kerwan/L16_003E2518.c) */
 /* localdecomp:start func_L16_003E0740 */
 extern int flutter_pieces_spawn(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, s32);
 

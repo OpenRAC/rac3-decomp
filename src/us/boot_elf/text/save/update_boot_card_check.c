@@ -1,16 +1,13 @@
-#include "names/us/boot_elf.h"
-/* NTSC-U counterpart of func_00381C98 (src/boot_elf/text/381B98.c). */
 #include "common.h"
+#include "names/us/boot_elf.h"
+#include "structs/globals_ui.h"
+#include "structs/hero.h"
+#include "structs/save_types.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_U_00381CC0 */
-typedef struct {
-    u8 p0[8]; s32 f8; s32 fC; s32 f10; s32 f14; s16 h18; u8 p1A[0x15C - 0x1A];
-    s32 f15C; u8 p160[4]; s32 f164; s32 f168;
-} BootMemoryCardState;
-typedef struct { u8 p0[0xAD]; u8 bAD; } S_143950_00381C98;
-typedef struct { u8 p0[0x1A4]; s32 f1A4; } S_1D52FC_00381C98;
 extern BootMemoryCardState D_00142430_00381CC0;
-extern S_143950_00381C98 D_00143950_00381CC0;
+extern struct DisplayIs50hz D_00143950_00381CC0;
 extern void *hero_pad_us;
 extern s32 screen_width_us;
 extern s32 boot_prompt_active_us;
@@ -28,6 +25,9 @@ extern s32 popup_queue_show_next();
 extern void font_select(s32);
 extern s32 text_get(s32);
 
+/* Updates and draws the boot screen's memory card check, one step per frame: it waits for the
+   card status, shows a warning for a missing or unsuitable card, and continues on a button press
+   or after a time limit. The text fades in and out on a frame timer. */
 void update_boot_card_check(void) {
     extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     extern void text_box_draw_boot_us(s32, long, s32, s32, f32, f32, unsigned long);
@@ -49,7 +49,7 @@ void update_boot_card_check(void) {
     switch (boot_prompt_step_us) {
     case 0:
         boot_prompt_active_us = 1;
-        if (D_00142430_00381CC0.f15C != 2 || D_00142430_00381CC0.f164 >= 0) {
+        if (D_00142430_00381CC0.unk_15C != 2 || D_00142430_00381CC0.unk_164 >= 0) {
             boot_prompt_step_us = 1;
         }
         break;
@@ -58,33 +58,33 @@ void update_boot_card_check(void) {
     case 2:
     case 3:
         boot_prompt_active_us = 1;
-        if (D_00142430_00381CC0.f15C == 2 && D_00142430_00381CC0.f164 < 0) {
-            if (D_00142430_00381CC0.f8 != 2 || (D_00142430_00381CC0.f14 != 0 && D_00142430_00381CC0.h18 < -1 && D_00142430_00381CC0.fC < 600)) {
-                if (D_00142430_00381CC0.f8 != 2) {
+        if (D_00142430_00381CC0.unk_15C == 2 && D_00142430_00381CC0.unk_164 < 0) {
+            if (D_00142430_00381CC0.unk_08 != 2 || (D_00142430_00381CC0.unk_14 != 0 && D_00142430_00381CC0.unk_18 < -1 && D_00142430_00381CC0.unk_0C < 600)) {
+                if (D_00142430_00381CC0.unk_08 != 2) {
                     boot_prompt_step_us = 2;
-                } else if (D_00142430_00381CC0.h18 != -4) {
+                } else if (D_00142430_00381CC0.unk_18 != -4) {
                     boot_prompt_step_us = 3;
                 }
-                D_00142430_00381CC0.f10 = 0;
-                if (D_00142430_00381CC0.f164 < 0) {
-                    D_00142430_00381CC0.f168 = 0;
-                    D_00142430_00381CC0.f164 = 7;
+                D_00142430_00381CC0.unk_10 = 0;
+                if (D_00142430_00381CC0.unk_164 < 0) {
+                    D_00142430_00381CC0.unk_168 = 0;
+                    D_00142430_00381CC0.unk_164 = 7;
                 }
             } else {
-                D_00142430_00381CC0.f10 = 0;
-                if (D_00142430_00381CC0.f164 < 0) {
-                    D_00142430_00381CC0.f168 = 0;
-                    D_00142430_00381CC0.f164 = 7;
+                D_00142430_00381CC0.unk_10 = 0;
+                if (D_00142430_00381CC0.unk_164 < 0) {
+                    D_00142430_00381CC0.unk_168 = 0;
+                    D_00142430_00381CC0.unk_164 = 7;
                 }
                 boot_prompt_frames_us = 0;
                 boot_prompt_step_us = 4;
             }
         }
-        if (boot_prompt_frames_us >= 91 && (((S_1D52FC_00381C98 *)hero_pad_us)->f1A4 & 0xFFFF0FFF)) {
-            D_00142430_00381CC0.f10 = 0;
-            if (D_00142430_00381CC0.f164 < 0) {
-                D_00142430_00381CC0.f168 = 0;
-                D_00142430_00381CC0.f164 = 7;
+        if (boot_prompt_frames_us >= 91 && (((struct Pad *)hero_pad_us)->pressed & 0xFFFF0FFF)) {
+            D_00142430_00381CC0.unk_10 = 0;
+            if (D_00142430_00381CC0.unk_164 < 0) {
+                D_00142430_00381CC0.unk_168 = 0;
+                D_00142430_00381CC0.unk_164 = 7;
             }
             boot_prompt_frames_us = 0;
             boot_prompt_step_us = 4;
@@ -117,7 +117,7 @@ void update_boot_card_check(void) {
         font_set_window_forward(box, 0, 0x1E0, 0xC, 0x1F4, 0x100, 0xC8, 0x12, 3);
         s = text_get(0x1827);
         text_box_draw_boot_us((s32)box, x, s, -1, 1.25f, 1.25f, 0x80000000);
-        if (D_00142430_00381CC0.h18 == -1 && (((S_1D52FC_00381C98 *)hero_pad_us)->f1A4 & 0xFFFF0FFF)) {
+        if (D_00142430_00381CC0.unk_18 == -1 && (((struct Pad *)hero_pad_us)->pressed & 0xFFFF0FFF)) {
             boot_card_check_skip_us = 1;
         }
         boot_prompt_active_us = 1;
@@ -136,17 +136,17 @@ void update_boot_card_check(void) {
         boot_prompt_active_us = 1;
         font_set_window_forward(box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x12, 3);
         text_box_draw_boot_us((s32)box, x, text_get(0x1B75), -1, 1.2f, 1.2f, 0x80000000);
-        if (D_00142430_00381CC0.h18 == -1 && (((S_1D52FC_00381C98 *)hero_pad_us)->f1A4 & 0xFFFF0FFF)) {
+        if (D_00142430_00381CC0.unk_18 == -1 && (((struct Pad *)hero_pad_us)->pressed & 0xFFFF0FFF)) {
             boot_prompt_frames_us = 0;
             boot_prompt_step_us = 8;
         } else if (boot_prompt_frames_us >= 181) {
-            if (D_00142430_00381CC0.h18 == -1) {
+            if (D_00142430_00381CC0.unk_18 == -1) {
                 movie_play_flags_us = 0;
             } else {
                 movie_play_flags_us = 0x80;
             }
             boot_movie_queue_us[0] = 3;
-            if (D_00143950_00381CC0.bAD != 0) {
+            if (D_00143950_00381CC0.unk_AD != 0) {
                 popup_queue_push(boot_movie_queue_us, 0x1D);
             } else {
                 popup_queue_push(boot_movie_queue_us, 0x1F);
@@ -159,7 +159,7 @@ void update_boot_card_check(void) {
 
     case 7:
         movie_play_flags_us = 0;
-        if (D_00143950_00381CC0.bAD != 0) {
+        if (D_00143950_00381CC0.unk_AD != 0) {
             popup_queue_push(boot_movie_queue_us, 0x1D);
         } else {
             popup_queue_push(boot_movie_queue_us, 0x1F);
@@ -173,9 +173,9 @@ void update_boot_card_check(void) {
     case 8:
         boot_prompt_active_us = 0;
         boot_screen_step_set(10);
-        if (D_00142430_00381CC0.f15C == 2 && D_00142430_00381CC0.f164 < 0) {
-            D_00142430_00381CC0.f168 = 0;
-            D_00142430_00381CC0.f164 = 0x18;
+        if (D_00142430_00381CC0.unk_15C == 2 && D_00142430_00381CC0.unk_164 < 0) {
+            D_00142430_00381CC0.unk_168 = 0;
+            D_00142430_00381CC0.unk_164 = 0x18;
         }
         break;
 

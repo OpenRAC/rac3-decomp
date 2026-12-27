@@ -10,6 +10,8 @@ extern s32 timer_tick(s32 *counter);
 extern void screen_fade_update(s32 position, s32 duration,
                           s32 fadeIn, s32 fadeOut);
 
+/* Step callback of the timed screen: counts the timer down and fades in and out over 15 frames.
+   Returns 1 when the timer has run out. */
 s32 timed_screen_update_us(void) {
     s32 complete;
 

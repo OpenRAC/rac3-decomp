@@ -1,16 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/gameplay/level_name_format.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_003BBB68(s32);
+extern void level_name_flag_set(s32);
 extern s32 sce_gs_sync_v(s32);
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern s32 snd_Pump(void);
 /* --- end of declarations from other files --- */
 
@@ -18,14 +13,13 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003BBA28);
 
 /* localdecomp:start func_003BBA30 */
 /* Returns 0. */
-s32 func_003BBA30(void) {
+s32 level_name_hook_zero(void) {
     return 0;
 }
 /* localdecomp:end func_003BBA30 */
 
 /* localdecomp:start func_003BBA38 */
-typedef struct { s32 f0; s32 f4; } LevelTextIds;
-extern LevelTextIds message_screen_text_ids[];
+extern struct MessageScreenTextIds message_screen_text_ids[];
 extern s32 level_fallback_name_text_id[];
 extern char level_name_prefixed_format[];
 extern char level_name_plain_format[];
@@ -56,11 +50,11 @@ char *level_display_name_format(char *buf, s32 level) {
     if (has_prefix != 0) {
         fmt = level_name_prefixed_format;
         prefix = text_get(0xE2);
-        level_name = text_get(level > 0 ? message_screen_text_ids[level % 60].f4 : level_fallback_name_text_id[0]);
+        level_name = text_get(level > 0 ? message_screen_text_ids[level % 60].unk_04 : level_fallback_name_text_id[0]);
         libc_sprintf(buf, fmt, prefix, level_name);
     } else {
         fmt2 = level_name_plain_format;
-        level_name = text_get(level > 0 ? message_screen_text_ids[level % 60].f4 : level_fallback_name_text_id[0]);
+        level_name = text_get(level > 0 ? message_screen_text_ids[level % 60].unk_04 : level_fallback_name_text_id[0]);
         libc_sprintf(buf, fmt2, level_name);
     }
     return buf;
@@ -70,7 +64,7 @@ char *level_display_name_format(char *buf, s32 level) {
 /* localdecomp:start func_003BBB68 */
 extern u8 D_001D8CB0;
 /* Sets the byte D_001D8CB0. */
-void func_003BBB68(s32 value) {
+void level_name_flag_set(s32 value) {
     D_001D8CB0 = value;
 }
 /* localdecomp:end func_003BBB68 */
@@ -140,7 +134,7 @@ void screen_sound_play(s32 index) {
         handle_out=&transition_bank_handles_003BBC00[slot];
         *handle_out=-1;
         func_13CA20();
-        snd_queue_command_11(transition_sound_bank[slot],0,1024,0,0,0,sound_store_result,(long)handle_out);
+        snd_queue_command_11(transition_sound_bank[slot],0,1024,0,0,0,sound_store_result,handle_out);
         func_13CA28();
         snd_Pump_003BBC00();
     }

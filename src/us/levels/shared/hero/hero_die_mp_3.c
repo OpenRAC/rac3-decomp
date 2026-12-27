@@ -1,22 +1,27 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
 /* localdecomp:start func_L39_00627180 */
 extern u8 hero_value_decode_table_us[];
-extern float func_00388770(void *),func_00388800(void *,void *),func_00388A28(float,float);
+extern float vec_length_us(void *),vec_distance_xy_us(void *,void *),fast_atan2_us(float,float);
 extern float game_spring(float *,float,float *,float,float,float);
-extern float func_00388960(float),func_00388978(float);
-typedef union { u8 b[8]; u32 w[2]; } HeroStateDecodeBuf;
+extern float fast_cos_us(float),fast_sin_us(float);
+typedef union {
+    u8 b[8];
+    u32 w[2];
+} HeroStateDecodeBuf;
 
 /* Moves the hero's pad-driven target velocity (g+0x130) toward a point at g+0x1d0: if a check on
  * obfuscated fields passes it sets a counter to 5, and while it is non-zero eases the speed with
  * game_spring and sets x/y velocity along the bearing; otherwise zeroes the speed. */
-void hero_push_off_point_mp_us(u8 *g) {
+void hero_push_off_point_mp_us(struct MpHero *g) {
     HeroStateDecodeBuf buf;
     float distance, max, angle, step;
-    if (g[0x216] && *(float *)(g+0x2ac)>0.0f && *(float *)(g+0x1a0)<0.05000000447034836f && func_00388770(g+0x120)<0.05000000447034836f && *(float *)(g+0x2468)<0.2f &&
+    if (g->wall_hit && g->ground_distance>0.0f && g->full_speed<0.05000000447034836f && vec_length_us(&g->velocity)<0.05000000447034836f && g->stick_mag<0.2f &&
         ((({
-        u8 *q = g + 0x19E6;
+        u8 *q = g->state_type;
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -37,7 +42,7 @@ void hero_push_off_point_mp_us(u8 *g) {
         }
         r;
     }) ^ 0) == 0 || (({
-        u8 *q = g + 0x19E6;
+        u8 *q = g->state_type;
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -58,7 +63,7 @@ void hero_push_off_point_mp_us(u8 *g) {
         }
         r;
     }) ^ 2) == 0 || (({
-        u8 *q = g + 0x19E6;
+        u8 *q = g->state_type;
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -79,7 +84,7 @@ void hero_push_off_point_mp_us(u8 *g) {
         }
         r;
     }) ^ 4) == 0 || (({
-        u8 *q = g + 0x19E6;
+        u8 *q = g->state_type;
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -100,7 +105,7 @@ void hero_push_off_point_mp_us(u8 *g) {
         }
         r;
     }) ^ 10) == 0 || (({
-        u8 *q = g + 0x19E6;
+        u8 *q = g->state_type;
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -120,19 +125,19 @@ void hero_push_off_point_mp_us(u8 *g) {
             r = buf.w[1];
         }
         r;
-    }) ^ 1) == 0)) *(short *)(g+0x336)=5;
-    if (*(short *)(g+0x336)) {
-        distance=func_00388800(g+0xa0,g+0x1d0);
-        max=*(float *)(g+0x1f4)*0.9f;
+    }) ^ 1) == 0)) g->timer_336=5;
+    if (g->timer_336) {
+        distance=vec_distance_xy_us(&g->position,&g->wall_contact_point);
+        max=g->radius*0.9f;
         if (distance<max) {
-            angle=func_00388A28(*(float *)(g+0xa0)-*(float *)(g+0x1d0),*(float *)(g+0xa4)-*(float *)(g+0x1d4));
-            if (distance<*(float *)(g+0x1f4)*0.05f) angle=*(float *)(g+0xb8);
+            angle=fast_atan2_us(g->position.x-g->wall_contact_point.x,g->position.y-g->wall_contact_point.y);
+            if (distance<g->radius*0.05f) angle=g->rotation.z;
             step=distance-max;
-            game_spring(&step,0,(float *)(g+0x204),0.03f,0.3f,0.046666666865348816f);
-            *(float *)(g+0x130)=func_00388960(angle)* *(float *)(g+0x204);
-            *(float *)(g+0x134)=func_00388978(angle)* *(float *)(g+0x204);
-            *(float *)(g+0x138)=0.0f;
+            game_spring(&step,0,&g->wall_push_speed,0.03f,0.3f,0.046666666865348816f);
+            g->push.x=fast_cos_us(angle)* g->wall_push_speed;
+            g->push.y=fast_sin_us(angle)* g->wall_push_speed;
+            g->push.z=0.0f;
         }
-    } else *(float *)(g+0x204)=0.0f;
+    } else g->wall_push_speed=0.0f;
 }
 /* localdecomp:end func_L39_00627180 */

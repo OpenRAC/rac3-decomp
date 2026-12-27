@@ -39,8 +39,7 @@ extern void save_slot_screen_set_mode(s32);
 __asm__(".extern D_001DDA54_sda, 4");
 extern s32 mp_preview_team;
 
-/* mp_profile_editor_open: (screen) Screen 29 (profile editor). Prepare the profile widgets,
- * skin choices and preview placement. */
+/* Screen 29 (profile editor). Prepare the profile widgets, skin choices and preview placement. */
 void mp_profile_editor_open(ProfileEditorScreen *screen) {
     f32 offset;
     mp_menu_slot_push(0x3D0000);

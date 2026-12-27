@@ -4,28 +4,19 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_collision_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_audio.h"
+#include "structs/level_file.h"
+#include "structs/globals_save.h"
 
 /* localdecomp:start func_L39_005A4058 */
-typedef struct {
-    u8 pad0[0x79A4];
-    s32 f79A4;
-    u8 pad79A8[0x79B0 - 0x79A8];
-    s32 f79B0;
-    s32 f79B4;
-    u8 pad79B8[0x79C0 - 0x79B8];
-    s32 f79C0;
-    s32 f79C4;
-} DiscTocLevelArchives;
 
-extern DiscTocLevelArchives disc_toc_mp;
+extern struct DiscToc disc_toc_mp;
 extern u32 sound_bank_handles_mp[];
 extern u32 sound_bank_handle_second_mp[];
-typedef struct {
-    s32 stage;
-    s32 busy;
-    s32 archive0;
-    s32 archive1;
-} LevelArchiveLoadState;
 
 extern LevelArchiveLoadState level_load_state_mp __attribute__((section(".sdata")));
 extern s32 level_read_polls_mp;
@@ -45,7 +36,7 @@ extern void sound_bank_load_first_mp(void);
 extern void sound_bank_load_entry_mp(s32);
 
 /* from rac2-decomp's func_00293A60 */
-s32 func_L39_005A4058(void) {
+s32 service_level_archive_load(void) {
     /* Advances the background load of the level's two archives by one step: reads both from disc
        into buffers, then waits for the follow-up sound and data work. Returns 1 when everything
        is done, otherwise 0; a disc error or a stalled drive steps back to repeat the read. */
@@ -78,16 +69,16 @@ s32 func_L39_005A4058(void) {
     case 0: {
         u32 bytes;
 
-        bytes = ((disc_toc_mp.f79C4 << 11) + 4095) & 0xFFFFF000;
+        bytes = ((disc_toc_mp.unk_79C4 << 11) + 4095) & 0xFFFFF000;
         level_load_state_mp.archive1 = D_L39_0025F6EC[0] - bytes;
-        bytes = ((disc_toc_mp.f79B4 << 11) + 4095) & 0xFFFFF000;
+        bytes = ((disc_toc_mp.unk_79B4 << 11) + 4095) & 0xFFFFF000;
         level_load_state_mp.archive0 = level_load_state_mp.archive1 - bytes;
-        disc_read_menu_mp(level_load_state_mp.archive0, disc_toc_mp.f79B0 + disc_toc_mp.f79A4, disc_toc_mp.f79B4);
+        disc_read_menu_mp(level_load_state_mp.archive0, disc_toc_mp.unk_79B0 + disc_toc_mp.unk_79A4, disc_toc_mp.unk_79B4);
         level_load_state_mp.stage++;
         break;
     }
     case 1:
-        disc_read_menu_mp(level_load_state_mp.archive1, disc_toc_mp.f79C0 + disc_toc_mp.f79A4, disc_toc_mp.f79C4);
+        disc_read_menu_mp(level_load_state_mp.archive1, disc_toc_mp.unk_79C0 + disc_toc_mp.unk_79A4, disc_toc_mp.unk_79C4);
         level_load_state_mp.stage++;
         break;
     case 2:
@@ -123,25 +114,9 @@ s32 func_L39_005A4058(void) {
 /* localdecomp:start func_L39_005A4290 */
 #include "vu0.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { unsigned char b[0x400]; short h[0x200]; unsigned short uh[0x200]; int i[0x100];
-                char *p[0x100]; unsigned long d[0x80]; TI128 q[0x40]; } Blk;
-typedef struct { int i[0x40]; } Hdr;
-typedef struct { unsigned char pad0[0x1A]; short h1A; int i1C; } Slot32;
-typedef struct {
-    unsigned char pad0[0xD];
-    unsigned char bD;
-    unsigned char padE[0x28 - 0xE];
-    Slot32 *slots;
-} Bank;
-typedef struct { int offset; unsigned short kind; unsigned short pad6; int pad8[2]; } TexRef;
-typedef struct { short off; short count; } Span;
-typedef struct { int a; int off; int c; int d; } RelEnt;
-typedef struct { int count; int reloff; RelEnt e[1]; } RelTab;
 
-
-extern Blk memory_slots_mp;
-extern Blk level_chunk_current;
+extern ServiceLevelArchiveLoadRecord memory_slots_mp;
+extern ServiceLevelArchiveLoadRecord level_chunk_current;
 extern int current_level_mp;
 extern unsigned char level_progress_flags_copy[] __attribute__((section(".sdata")));
 extern unsigned char progress_flags_mp[];
@@ -158,7 +133,7 @@ extern int tie_texture_count;
 extern int shrub_texture_count;
 extern int level_occlusion_data;
 extern int sky_data_mp;
-extern Bank *mp_moby_class_headers[];
+extern struct MpMobyClassHeaders *mp_moby_class_headers[];
 extern int D_L39_00293A60[];
 extern unsigned char mp_moby_class_slot_by_id[];
 extern int D_L39_00275030[];
@@ -167,24 +142,23 @@ extern int tie_classes_mp[];
 extern int shrub_classes[];
 extern int texture_data_base_mp;
 extern int D_L39_0024BE60;
-extern TI128 D_L39_0024BE20 __attribute__((section(".sdata"))), D_L39_0024BE30 __attribute__((section(".sdata"))), D_L39_0024BE40 __attribute__((section(".sdata"))), D_L39_0024BE50 __attribute__((section(".sdata")));
+extern vu0_q D_L39_0024BE20 __attribute__((section(".sdata"))), D_L39_0024BE30 __attribute__((section(".sdata"))), D_L39_0024BE40 __attribute__((section(".sdata"))), D_L39_0024BE50 __attribute__((section(".sdata")));
 extern int D_L39_0024BB84;
 extern int D_L39_0024BB88;
 extern int D_L39_0024BB8C;
 extern int sound_volume_grid_count_mp;
-extern RelEnt *sound_volume_grids_mp;
+extern struct SoundVolumeGridsMp *sound_volume_grids_mp;
 extern int tfrag_record_count_mp;
-extern Slot32 *mp_level_sound_defs;
+extern struct MpLevelSoundDefs *mp_level_sound_defs;
 extern int mp_level_sound_def_count;
 extern int D_L39_0024BC20;
 extern int display_list_size_max_mp;
 extern int level_data_load(int);
-extern int log2dim_5A4290(int);
 extern void hud_load_mp(void);
-extern void func_L01_004B32E8(void);
+extern void tie_matrices_reset(void);
 extern void copy_qwords(void *, void *, int);
 extern void copy_memory_aligned(void *, void *, int);
-extern void func_L39_0059FC80(void *, int, int, void *);
+extern void upload_texture_images(void *, int, int, void *);
 extern void mp_flush_cache(int);
 extern int wad_decompress(void *, void *);
 extern void tfrag_data_prepare_mp(void *, void *);
@@ -199,18 +173,33 @@ extern void shrub_class_prepare_mp(void *, void *, void *, void *, int);
 extern void fx_textures_init(void *, int);
 extern void height_map_header_set(void *);
 extern void particle_textures_init(void *, void *, void *, int);
-extern int level_data_load(int);
 extern void tfrag_occlusion_remap(void);
 extern void chunk_visibility_apply(int);
-extern void func_L01_003F1E98(int);
+extern void mirror_mode_apply(int);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ int unk_04;
+} ServiceLevelArchiveLoadData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ int class_index;
+} ServiceLevelArchiveLoadDataView;
+
+typedef struct {
+    /* 0x00 */ unsigned short unk_00;
+    /* 0x02 */ u8 pad_02[0x2];
+} ServiceLevelArchiveLoadDataEntry;
+
 
 /* Sets up the level from its loaded archive. When load is non-zero it unpacks the header,
    textures, collision, moby, tie and shrub classes and animation slots; it then loads the level
    data image. resume is not used. Returns 0. */
 int level_load_resources(int load, int resume)
 {
-    Hdr *header = (Hdr *)memory_slots_mp.p[0xC / 4];
-    int *file_table = (int *)level_load_state_mp.archive0;
+    struct LevelIndex *header = (struct LevelIndex *)((ServiceLevelArchiveLoadView *)&memory_slots_mp)->p[0xC / 4];
+    struct LevelLoadResourcesFileTable *file_table = (int *)level_load_state_mp.archive0;
     char *dest;
     char *end;
     int unpacked_size;
@@ -228,106 +217,106 @@ int level_load_resources(int load, int resume)
 
     if (load)
         hud_load_mp();
-    dest = memory_slots_mp.p[0x18 / 4];
+    dest = *(s8 **)&memory_slots_mp.unk_18;
     if (load) {
-        func_L01_004B32E8();
-        level_chunk_current.i[0] = 0;
-        copy_qwords(header, (char *)(file_table[2] + (int)file_table), file_table[3]);
+        tie_matrices_reset();
+        level_chunk_current.unk_00 = 0;
+        copy_qwords(header, (char *)(file_table->unk_08 + (int)file_table), file_table->unk_0C);
         copy_memory_aligned(level_progress_flags_copy, progress_flags_mp + current_level_mp * 16, 16);
-        func_L39_0059FC80((char *)(file_table[4] + (int)file_table), header->i[0], header->i[0x84 / 4], (char *)header + header->i[1]);
+        upload_texture_images((char *)(file_table->unk_10 + (int)file_table), header->num_images, header->num_indexed_images, (char *)header + header->images);
         mp_flush_cache(0);
-        unpacked_size = wad_decompress((char *)(file_table[0x12] + (int)file_table), dest);
-        memory_slots_mp.p[0x2C / 4] = dest + header->i[0x60 / 4];
+        unpacked_size = wad_decompress((char *)(file_table->unk_48 + (int)file_table), dest);
+        *(s8 **)&memory_slots_mp.unk_2C = dest + header->texture_data;
         tex_base_x = vram_layout_mp[0x20 / 4];
         tex_base_y = vram_layout_mp[0x34 / 4];
-        texture_preset_regs_mp[0] = (int)((tex_base_y + header->i[0x90 / 4] * 4) >> 8) | 0x1DB08000 | ((long)0xB800 << 19) |
-            ((long)((tex_base_x + header->i[0x94 / 4]) >> 8) << 37) | 0x8000000000000000L;
+        texture_preset_regs_mp[0] = (int)((tex_base_y + header->mirror_image * 4) >> 8) | 0x1DB08000 | ((long)0xB800 << 19) |
+            ((long)((tex_base_x + header->mirror_palette) >> 8) << 37) | 0x8000000000000000L;
         texture_preset_regs_mp[1] = 0xFFA0000000E0UL;
         texture_preset_regs_mp[2] = 0x40000400004000UL;
-        texture_preset_regs_alt_mp[0] = (int)((tex_base_y + header->i[0x98 / 4] * 4) >> 8) | 0x19B04000 | ((long)0xB000 << 19) |
-            ((long)((tex_base_x + header->i[0x9C / 4]) >> 8) << 37) | 0x8000000000000000L;
+        texture_preset_regs_alt_mp[0] = (int)((tex_base_y + header->mirror_2_image * 4) >> 8) | 0x19B04000 | ((long)0xB000 << 19) |
+            ((long)((tex_base_x + header->mirror_2_palette) >> 8) << 37) | 0x8000000000000000L;
         texture_preset_regs_alt_mp[1] = 0xFFA0000000E0UL;
         texture_preset_regs_alt_mp[2] = 0x40000400004000UL;
 
-        t1 = (TexRef *)((char *)header + header->i[0x34 / 4]);
-        tfrag_texture_count_mp = header->i[0x30 / 4];
+        t1 = (TexRef *)((char *)header + header->tfrag_textures);
+        tfrag_texture_count_mp = header->num_tfrag_textures;
         for (c1 = 0; c1 < tfrag_texture_count_mp; c1++)
-            tfrag_texture_addresses_mp[c1] = memory_slots_mp.i[0x2C / 4] + t1[c1].offset + ((30 - plzcw_asm(t1[c1].kind)) << 28);
-        tex = (TexRef *)((char *)header + header->i[0x3C / 4]);
-        moby_texture_count_mp = header->i[0x38 / 4];
+            tfrag_texture_addresses_mp[c1] = memory_slots_mp.unk_2C + t1[c1].offset + ((30 - plzcw_asm(t1[c1].kind)) << 28);
+        tex = (TexRef *)((char *)header + header->moby_textures);
+        moby_texture_count_mp = header->num_moby_textures;
         for (c2 = 0; c2 < moby_texture_count_mp; c2++) {
-            int value = memory_slots_mp.i[0x2C / 4] + tex[c2].offset + ((30 - plzcw_asm(tex[c2].kind)) << 28);
+            int value = memory_slots_mp.unk_2C + tex[c2].offset + ((30 - plzcw_asm(tex[c2].kind)) << 28);
             moby_texture_addresses_mp[c2] = value;
         }
-        t3 = (TexRef *)((char *)header + header->i[0x44 / 4]);
-        tie_texture_count = header->i[0x40 / 4];
+        t3 = (TexRef *)((char *)header + header->tie_textures);
+        tie_texture_count = header->num_tie_textures;
         for (c3 = 0; c3 < tie_texture_count; c3++) {
-            int value = memory_slots_mp.i[0x2C / 4] + t3[c3].offset + ((30 - plzcw_asm(t3[c3].kind)) << 28);
+            int value = memory_slots_mp.unk_2C + t3[c3].offset + ((30 - plzcw_asm(t3[c3].kind)) << 28);
             tie_texture_addresses_mp[c3] = value;
         }
-        t4 = (TexRef *)((char *)header + header->i[0x4C / 4]);
-        shrub_texture_count = header->i[0x48 / 4];
+        t4 = (TexRef *)((char *)header + header->shrub_textures);
+        shrub_texture_count = header->num_shrub_textures;
         for (c4 = 0; c4 < shrub_texture_count; c4++) {
-            int value = memory_slots_mp.i[0x2C / 4] + t4[c4].offset + ((30 - plzcw_asm(t4[c4].kind)) << 28);
+            int value = memory_slots_mp.unk_2C + t4[c4].offset + ((30 - plzcw_asm(t4[c4].kind)) << 28);
             shrub_texture_addresses_mp[c4] = value;
         }
-        memory_slots_mp.p[0x1C / 4] = dest + header->i[0x8 / 4];
-        tfrag_data_prepare_mp(memory_slots_mp.p[0x1C / 4], (char *)header + header->i[0x34 / 4]);
-        level_chunk_current.p[0x8 / 4] = memory_slots_mp.p[0x1C / 4];
-        if (header->i[0xC / 4] != 0) {
-            char *p = dest + header->i[0xC / 4];
-            memory_slots_mp.p[0x20 / 4] = p;
+        memory_slots_mp.header = dest + header->tfrags;
+        tfrag_data_prepare_mp(memory_slots_mp.header, (char *)header + header->tfrag_textures);
+        level_chunk_current.header2 = memory_slots_mp.header;
+        if (header->occlusion != 0) {
+            struct LevelLoadResourcesHeader *p = dest + header->occlusion;
+            memory_slots_mp.unk_20 = p;
             level_occlusion_data = (int)p;
         } else {
-            memory_slots_mp.p[0x20 / 4] = 0;
+            memory_slots_mp.unk_20 = 0;
             level_occlusion_data = 0;
         }
-        if (header->i[0x10 / 4] != 0) {
-            char *p = dest + header->i[0x10 / 4];
-            memory_slots_mp.p[0x24 / 4] = p;
+        if (header->sky != 0) {
+            struct LevelLoadResourcesHeader *p = dest + header->sky;
+            memory_slots_mp.unk_24 = p;
             sky_relocate(p);
         } else {
             sky_data_mp = 0;
-            memory_slots_mp.p[0x24 / 4] = 0;
+            memory_slots_mp.unk_24 = 0;
         }
         {
-            char *p = dest + header->i[0x14 / 4];
-            memory_slots_mp.p[0x28 / 4] = p;
+            struct LevelLoadResourcesHeader *p = dest + header->collision;
+            memory_slots_mp.unk_28 = p;
             collision_load(p);
         }
-        level_chunk_current.p[0x4 / 4] = memory_slots_mp.p[0x28 / 4];
-        for (i = 0, q2 = (char *)header + header->i[0x1C / 4]; i < header->i[0x18 / 4]; i++, q2 += 0x20) {
-            char *p = *(int *)q2 != 0 ? dest + *(int *)q2 : 0;
-            moby_class_register(p, (char *)header + header->i[0x3C / 4], q2 + 0x10, *(int *)(q2 + 4));
+        level_chunk_current.unk_04 = memory_slots_mp.unk_28;
+        for (i = 0, q2 = (char *)header + header->moby_class_rows; i < header->num_moby_classes; i++, q2 += 0x20) {
+            struct LevelLoadResourcesHeader *p = *(int *)q2 != 0 ? dest + *(int *)q2 : 0;
+            moby_class_register(p, (char *)header + header->moby_textures, q2 + 0x10, ((ServiceLevelArchiveLoadDataView *)q2)->class_index);
         }
-        memory_slots_mp.p[0x38 / 4] = (char *)mp_moby_class_headers[0];
-        moby_class_size_report((char *)header + header->i[0x1C / 4], header->i[0x18 / 4], (char *)header + header->i[0x24 / 4]);
+        memory_slots_mp.unk_38 = (char *)mp_moby_class_headers[0];
+        moby_class_size_report((char *)header + header->moby_class_rows, header->num_moby_classes, (char *)header + header->tie_class_rows);
         checksum_regions_init_mp();
         D_L39_00293A60[0] = 0;
-        class_ids = (unsigned short *)((char *)header + header->i[0xAC / 4]);
+        class_ids = (unsigned short *)((char *)header + header->flagged_classes);
         while ((short)*class_ids >= 0) {
             int slot = mp_moby_class_slot_by_id[(short)*class_ids];
             if (slot != 0xFF)
                 D_L39_00275030[slot] = 0xFFF00000;
             class_ids++;
         }
-        for (i = 0, q2 = (char *)header + header->i[0x24 / 4]; i < header->i[0x20 / 4]; i++, q2 += 0x20)
-            tie_class_prepare_mp(dest + *(int *)q2, (char *)header + header->i[0x44 / 4], q2 + 0x10, *(int *)(q2 + 4));
+        for (i = 0, q2 = (char *)header + header->tie_class_rows; i < header->num_tie_classes; i++, q2 += 0x20)
+            tie_class_prepare_mp(dest + *(int *)q2, (char *)header + header->tie_textures, q2 + 0x10, ((ServiceLevelArchiveLoadDataView *)q2)->class_index);
         if (tie_classes_mp[0] != 0)
-            memory_slots_mp.i[0x3C / 4] = tie_classes_mp[0];
-        camera_flythrough_check((char *)header + header->i[0x24 / 4], header->i[0x20 / 4]);
-        for (i = 0, q2 = (char *)header + header->i[0x2C / 4]; i < header->i[0x28 / 4]; i++, q2 += 0x30)
-            shrub_class_prepare_mp(dest + *(int *)q2, (char *)header + header->i[0x4C / 4], q2 + 0x10, q2 + 0x20, *(int *)(q2 + 4));
+            memory_slots_mp.unk_3C = tie_classes_mp[0];
+        camera_flythrough_check((char *)header + header->tie_class_rows, header->num_tie_classes);
+        for (i = 0, q2 = (char *)header + header->shrub_class_rows; i < header->num_shrub_classes; i++, q2 += 0x30)
+            shrub_class_prepare_mp(dest + *(int *)q2, (char *)header + header->shrub_textures, q2 + 0x10, q2 + 0x20, ((ServiceLevelArchiveLoadDataView *)q2)->class_index);
         if (shrub_classes[0] != 0)
-            memory_slots_mp.i[0x40 / 4] = shrub_classes[0];
+            memory_slots_mp.unk_40 = shrub_classes[0];
         {
-            char *p = dest + header->i[0x68 / 4];
-            memory_slots_mp.p[0x34 / 4] = p;
+            struct LevelLoadResourcesHeader *p = dest + header->effect_texture_data;
+            memory_slots_mp.unk_34 = p;
             texture_data_base_mp = (int)p;
         }
-        fx_textures_init((char *)header + header->i[0x5C / 4], header->i[0x58 / 4]);
-        if (header->i[0xA4 / 4] != 0) {
-            height_map_header_set(dest + header->i[0xA4 / 4]);
+        fx_textures_init((char *)header + header->effect_textures, header->num_effect_textures);
+        if (header->height_map != 0) {
+            height_map_header_set(dest + header->height_map);
         } else {
             D_L39_0024BE60 = 0;
             qzero(&D_L39_0024BE20);
@@ -335,60 +324,60 @@ int level_load_resources(int load, int resume)
             qzero(&D_L39_0024BE40);
             qzero(&D_L39_0024BE50);
         }
-        if (header->i[0xA8 / 4] != 0)
-            D_L39_0024BB84 = (int)(dest + header->i[0xA8 / 4]);
+        if (header->unk_A8 != 0)
+            D_L39_0024BB84 = (int)(dest + header->unk_A8);
         else
             D_L39_0024BB84 = 0;
-        if (header->i[0xB0 / 4] != 0)
-            D_L39_0024BB88 = (int)(dest + header->i[0xB0 / 4]);
+        if (header->unk_B0 != 0)
+            D_L39_0024BB88 = (int)(dest + header->unk_B0);
         else
             D_L39_0024BB88 = 0;
-        if (header->i[0xB8 / 4] != 0)
-            D_L39_0024BB8C = (int)(dest + header->i[0xB8 / 4]);
+        if (header->unk_B8 != 0)
+            D_L39_0024BB8C = (int)(dest + header->unk_B8);
         else
             D_L39_0024BB8C = 0;
-        if (header->i[0xB4 / 4] != 0) {
-            int *t = (int *)(dest + header->i[0xB4 / 4]);
+        if (header->sound_volume_grids != 0) {
+            int *t = (int *)(dest + header->sound_volume_grids);
             int n = t[0];
             char *rel;
-            RelEnt *ent = (RelEnt *)(t + 2);
+            struct SoundVolumeGridsMp *ent = (struct SoundVolumeGridsMp *)(t + 2);
             sound_volume_grid_count_mp = n;
             rel = (char *)t + t[1];
             sound_volume_grids_mp = ent;
             for (j = 0; j < n; j++)
-                ent[j].off += (int)rel;
+                ent[j].y += (int)rel;
         } else {
             sound_volume_grids_mp = 0;
         }
         {
-            char *x1 = dest + header->i[0x64 / 4];
+            char *x1 = dest + header->particle_texture_data;
             char *x2;
-            memory_slots_mp.p[0x30 / 4] = x1;
-            x2 = (char *)header + header->i[0x54 / 4];
-            particle_textures_init((char *)header + header->i[0x6C / 4], x1, x2, header->i[0x50 / 4]);
+            memory_slots_mp.unk_30 = x1;
+            x2 = (char *)header + header->particle_textures;
+            particle_textures_init((char *)header + header->particle_definitions, x1, x2, header->num_particle_textures);
         }
         dest = (char *)((unsigned int)(dest + unpacked_size + 0x3F) & ~0x3F);
-        if (tfrag_record_count_mp != level_chunk_current.i[0x18 / 4]) {
+        if (tfrag_record_count_mp != level_chunk_current.unk_18) {
             char *dst;
             int size;
             /* do-while(0) as in rac2's LoadLevelArchiveResources_pal
              * (rac2 src/pal/levels/shared/L00_00305570-cc.c), the same block of the same loader */
             do {
-                level_chunk_current.p[0x10 / 4] = dest;
-                size = header->i[0x30 / 4];
+                level_chunk_current.unk_10 = dest;
+                size = header->num_tfrag_textures;
             } while (0);
             dst = dest;
             size *= 16;
             dest += size;
-            copy_qwords(dst, (char *)header + header->i[0x34 / 4], size);
-            level_chunk_current.p[0x14 / 4] = dest;
-            dest = (char *)(((unsigned int)(dest + level_chunk_current.i[0x18 / 4] * 2) + 0x7F) & ~0x3F);
+            copy_qwords(dst, (char *)header + header->tfrag_textures, size);
+            level_chunk_current.unk_14 = dest;
+            dest = (char *)(((unsigned int)(dest + level_chunk_current.unk_18 * 2) + 0x7F) & ~0x3F);
         }
-        tab = (char *)header + header->i[0x70 / 4];
+        tab = (char *)header + header->sounds;
         span = (Span *)tab;
         {
             int slot_count = span->count;
-            mp_level_sound_defs = (Slot32 *)dest;
+            mp_level_sound_defs = (struct MpLevelSoundDefs *)dest;
             mp_level_sound_def_count = slot_count;
             copy_memory_aligned(dest, tab + span->off, slot_count * 32);
             span++;
@@ -396,44 +385,44 @@ int level_load_resources(int load, int resume)
         }
         e = tab + span->off;
         for (slot_index = 0; slot_index < mp_level_sound_def_count; slot_index++) {
-            if (mp_level_sound_defs[slot_index].h1A >= span->count) {
-                mp_level_sound_defs[slot_index].h1A = -1;
+            if (mp_level_sound_defs[slot_index].unk_1A >= span->count) {
+                mp_level_sound_defs[slot_index].unk_1A = -1;
             } else {
-                mp_level_sound_defs[slot_index].h1A = *(unsigned short *)(e + mp_level_sound_defs[slot_index].h1A * 4);
+                mp_level_sound_defs[slot_index].unk_1A = ((ServiceLevelArchiveLoadDataEntry *)e)[mp_level_sound_defs[slot_index].unk_1A].unk_00;
             }
-            mp_level_sound_defs[slot_index].i1C = 0;
+            mp_level_sound_defs[slot_index].unk_1C = 0;
         }
         end = dest + 0x3F;
         span++;
-        for (class_index = 0, q = (char *)header + header->i[0x1C / 4]; class_index < header->i[0x18 / 4]; class_index++, span++, q += 0x20) {
-            int cls = mp_moby_class_slot_by_id[*(int *)(q + 4)];
-            if (moby_interface_class_id_by_type[cls] == *(int *)(q + 4)) {
+        for (class_index = 0, q = (char *)header + header->moby_class_rows; class_index < header->num_moby_classes; class_index++, span++, q += 0x20) {
+            int cls = mp_moby_class_slot_by_id[((ServiceLevelArchiveLoadData *)q)->unk_04];
+            if (moby_interface_class_id_by_type[cls] == ((ServiceLevelArchiveLoadData *)q)->unk_04) {
                 int first;
                 /* rac2's span check (L00_00305570-cc.c), whose STUB_printf of the class id and
                  * the two counts is an empty (compiled-out) macro in this build */
-                if ((span->count != 0 || mp_moby_class_headers[cls]->bD != 0) && span->count - 1 != mp_moby_class_headers[cls]->bD)
+                if ((span->count != 0 || mp_moby_class_headers[cls]->unk_0D != 0) && span->count - 1 != mp_moby_class_headers[cls]->unk_0D)
                     do { } while (0);
                 e = tab + span->off;
                 first = *(int *)e;
                 e += 4;
-                for (k = 0; k < mp_moby_class_headers[cls]->bD; k++, e += 4) {
-                    mp_moby_class_headers[cls]->slots[k].h1A = *(unsigned short *)e;
-                    mp_moby_class_headers[cls]->slots[k].i1C = first + 1;
+                for (k = 0; k < mp_moby_class_headers[cls]->unk_0D; k++, e += 4) {
+                    ((struct MpLevelSoundDefs *)mp_moby_class_headers[cls]->slots)[k].unk_1A = *(unsigned short *)e;
+                    ((struct MpLevelSoundDefs *)mp_moby_class_headers[cls]->slots)[k].unk_1C = first + 1;
                 }
             }
         }
         dest = (char *)((unsigned int)end & ~0x3F);
-        memory_slots_mp.p[0x48 / 4] = dest;
+        memory_slots_mp.unk_48 = dest;
     }
-    memory_slots_mp.i[0x68 / 4] = level_data_load(load);
-    if (level_chunk_current.i[0xC / 4] != 0) {
+    memory_slots_mp.unk_68 = level_data_load(load);
+    if (level_chunk_current.unk_0C != 0) {
         if (load)
             tfrag_occlusion_remap();
-        chunk_visibility_apply(level_chunk_current.i[0]);
+        chunk_visibility_apply(level_chunk_current.unk_00);
     }
     D_L39_0024BC20 = 0;
     display_list_size_max_mp = 0;
-    func_L01_003F1E98(1);
+    mirror_mode_apply(1);
     return 0;
 }
 /* localdecomp:end func_L39_005A4290 */

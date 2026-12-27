@@ -1,31 +1,16 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/hud_widgets_update.h"
+#include "structs/shared_ui_records.h"
+#include "structs/globals_ui.h"
+#include "structs/gui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 3963D0.c's earlier functions */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
-typedef struct HudWidgetTick {
-    s32 f0;
-    s32 f4;
-    u8 p8[0xC];
-    void (*f14)(struct HudWidgetTick *);
-    u8 p18[0x50];
-    s32 f68;
-    s32 f6C;
-    u8 p70[0xC];
-    s32 f7C;
-    u8 p80[0x10];
-} HudWidgetTick;
-extern HudWidgetTick front_hud_widget_slots[];
+extern struct FrontHudWidgetSlots front_hud_widget_slots[];
 extern s32 D_001D9E8C_00396568;
 extern void hud_gauge_show();
 /* localdecomp:start func_00396568 */
@@ -38,49 +23,49 @@ extern void hud_gauge_show(void);
    still held. */
 int hud_widgets_update(int run_update)
 {
-    char *widget;
+    struct GuiElementSetCornerColoursElement *widget;
     char *widgets_end;
     int shown_count = 0;
     hud_gauge_show();
-    widget = (char *)front_hud_widget_slots;
+    widget = (struct GuiElementSetCornerColoursElement *)front_hud_widget_slots;
     widgets_end = (char *)front_hud_widget_slots + 0x750;
     do {
         int hold_timer;
-        if ((*(int *)(widget + 4) & 0x10) || D_001D9E8C_00396568) {
-            hold_timer = *(int *)(widget + 0x7C);
+        if ((widget->unk_04 & 0x10) || D_001D9E8C_00396568) {
+            hold_timer = widget->hold_timer;
             if (hold_timer < 8) {
-                *(int *)(widget + 0x7C) = 8;
+                widget->hold_timer = 8;
             }
-            hold_timer = *(int *)(widget + 0x7C);
+            hold_timer = widget->hold_timer;
         } else {
-            hold_timer = *(int *)(widget + 0x7C);
+            hold_timer = widget->hold_timer;
         }
         if (hold_timer > 0) {
             hold_timer = hold_timer - 1;
-            *(int *)(widget + 0x7C) = hold_timer;
+            widget->hold_timer = hold_timer;
             if (hold_timer > 0) {
                 shown_count++;
-                if (*(int *)(widget + 0x6C) < 30) {
-                    *(int *)(widget + 0x6C) = *(int *)(widget + 0x6C) + 1;
+                if (widget->unk_6C < 30) {
+                    widget->unk_6C = widget->unk_6C + 1;
                 }
-            } else if (*(int *)(widget + 0x6C) >= -5) {
-                *(int *)(widget + 0x6C) = *(int *)(widget + 0x6C) - 1;
+            } else if (widget->unk_6C >= -5) {
+                widget->unk_6C = widget->unk_6C - 1;
             }
-        } else if (*(int *)(widget + 0x6C) >= -5) {
-            *(int *)(widget + 0x6C) = *(int *)(widget + 0x6C) - 1;
+        } else if (widget->unk_6C >= -5) {
+            widget->unk_6C = widget->unk_6C - 1;
         }
-        if (*(int *)(widget + 0x68) != 0) {
-            if (*(int *)(widget + 0x6C) == -6) {
-                hud_widget_start(widget);
+        if (widget->unk_68 != 0) {
+            if (widget->unk_6C == -6) {
+                hud_widget_start((char *)widget);
             }
         }
         if (run_update != 0) {
-            void (*update)(char *) = *(void (**)(char *))(widget + 0x14);
+            void (*update)(char *) = *(void (**)(char *))(&widget->unk_14);
             if (update) {
                 update(widget);
             }
         }
-        widget += 0x90;
+        widget = (struct GuiElementSetCornerColoursElement *)((u8 *)widget + 0x90);
     } while ((int)widget < (int)widgets_end);
     return shown_count;
 }

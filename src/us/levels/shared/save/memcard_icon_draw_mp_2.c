@@ -2,7 +2,6 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_00576B28 (src/levels/shared/L39_005768C8.c) */
 extern s32 mp_menu_frame_count_us;
 
 /* localdecomp:start func_L39_00575DE8 */
@@ -18,10 +17,13 @@ __asm__(".extern D_L39_0024BAC8_00575DE8, 4");
 extern s32 D_L39_0024BAC8_00575DE8;
 extern void pads_update_all(void);
 extern void mp_gameplay_update_us(void);
-extern void func_L39_005F9EF0(void);
-extern void func_L39_00577308(void);
-extern s32 func_00139E08(s32);
+extern void mp_cutscene_update_us(void);
+extern void rumble_slots_mix_us(void);
+extern s32 mp_sce_gs_sync_v_us(s32);
 
+/* Ends a frame with a wait for vertical sync, using the hardware timer to detect frames that
+   overrun their budget; a small state machine then redraws only every other wait, and counts game
+   frames. */
 void frame_end_vsync_mp_us(void) {
     s32 limit;
     s32 t;
@@ -64,16 +66,16 @@ void frame_end_vsync_mp_us(void) {
                 mp_gameplay_update_us();
             } else if (D_L39_002412A8[0] == 2 && D_L39_0025D021[0] == 0) {
                 pads_update_all();
-                func_L39_005F9EF0();
+                mp_cutscene_update_us();
             }
-            func_L39_00577308();
+            rumble_slots_mix_us();
         } else if (D_001D6330_sda_00575DE8 == 3) {
-            func_00139E08(0);
+            mp_sce_gs_sync_v_us(0);
         } else {
             return;
         }
     }
-    func_00139E08(0);
+    mp_sce_gs_sync_v_us(0);
     mp_menu_frame_count_us++;
 }
 /* localdecomp:end func_L39_00575DE8 */

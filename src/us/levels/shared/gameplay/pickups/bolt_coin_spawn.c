@@ -1,62 +1,57 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_002F8F20 (src/levels/shared/L01_002F7800.c). */
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
-typedef struct {
-    float scale;
-    float f4;
-    float f8;
-    float pitch;
-    float f;
-    float speed;
-    s32 bolts;
-} BoltCoinKind;
-extern const BoltCoinKind bolt_coin_kinds_us[];
+extern const struct BoltCoinKinds bolt_coin_kinds_us[];
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_002F8F60 */
 #include "vu0.h"
-typedef struct {
-    u8 pad[0x3C];
-    s32 bolts;              /* 0x3C: the bolt count */
-} PlayerBoltStats;
 extern vu0_v4 D_L01_001E2A40_002F8F60;   /* the camera position */
-extern PlayerBoltStats player_bolts_us;
+extern struct PlayerBolts player_bolts_us;
 extern u8 *hero_moby[];
 /* the moby at the root of a chain of parents (0xB8) */
-static __inline__ u8 *root_002F8F20(u8 *moby) {
-    while (*(u8 **)(moby + 0xB8)) moby = *(u8 **)(moby + 0xB8);
+static __inline__ struct Moby *root_002F8F20(struct Moby *moby) {
+    while (moby->parent) moby = moby->parent;
     return moby;
 }
-/* bolt_coin_spawn: spawns a coin moby worth value bolts (its class by value) at position, moving
-   with velocity, spun toward its parent; 64 u or more from the camera it banks the bolts instead */
-u8 *bolt_coin_spawn_us(u8 *parent, vu0_q *position, vu0_q *velocity, s32 flags, s32 value, s32 counts) {
+/*
+ * Spawns a coin moby worth value bolts (its class by value) at position, moving with velocity,
+ * spun toward its parent; 64 u or more from the camera it banks the bolts instead.
+ */
+struct Moby *bolt_coin_spawn_us(struct BoltCoinParent *parent, vu0_q *position, vu0_q *velocity, s32 flags, s32 value, s32 counts) {
     extern f32 vec_distance_squared(void *, void *);
-    extern u8 *func_003BCFB0(s32, s32);
+    extern struct Moby *moby_spawn_us(s32, s32);
     extern void bolt_coin_spin_init(void);
     extern void moby_set_state(void *, s32, s32);
     extern s32 bolt_coin_kind();
-    extern void func_00388BD0(void *, void *);
-    extern void moby_set_colour_packed(u8 *, u32);
-    extern void func_003C1A60(u8 *, s32 *, s32 *, s32 *);
-    extern void func_003C1A40(u8 *, s32, s32, s32, s32);
-    extern void moby_set_colour(u8 *, s32, s32, s32);
-    extern s32 func_0037E1D8(s32);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388758(void *, void *, void *);
-    extern void func_00388830(void *, void *, f32);
-    extern void func_003BF2F8(void *, void *, f32);
-    extern s32 bolt_coin_start_collect_us(u8 *, u8 *, s32, f32, f32);
-    extern void func_003C26C8(u8 *);
+    extern void mat3_from_euler_vu0_us(void *, void *);
+    extern void moby_set_colour_packed(struct Moby *, u32);
+    extern void get_moby_color_us(struct Moby *, s32 *, s32 *, s32 *);
+    extern void moby_pack_render_fields_us(struct Moby *, s32, s32, s32, s32);
+    extern void moby_set_colour(struct Moby *, s32, s32, s32);
+    extern s32 rand_below_us(s32);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec3_cross_us(void *, void *, void *);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern void quaternion_from_axis_angle_us(void *, void *, f32);
+    extern s32 bolt_coin_start_collect_us(struct Moby *, u8 *, s32, f32, f32);
+    extern void moby_update_bounds_us(struct Moby *);
     vu0_v4 axis, toward;
     s32 r, g, b;
     s32 type;
-    u8 *coin, *vars, *root;
+    struct Moby *coin;
+    struct BoltCoinVars *vars;
+    u8 *root;
     f32 spin, angle;
     if (vec_distance_squared(position, &D_L01_001E2A40_002F8F60) >= 4096.0f) {
-        player_bolts_us.bolts += value;
+        player_bolts_us.unk_3C += value;
         return 0;
     }
     if (value >= 30000) type = 0x1BA5;
@@ -67,45 +62,46 @@ u8 *bolt_coin_spawn_us(u8 *parent, vu0_q *position, vu0_q *velocity, s32 flags, 
     else if (value >= 100) type = 0x11;
     else if (value >= 50) type = 0x10;
     else if (value >= 20) type = 0xF;
-    else if (value >= 50) type = 0xE; /* never true: retail tests 50 again here (slti 0x32; movz) */
+    /* BUG: 50 is tested a second time here, so class 0xE coins never appear. */
+    else if (value >= 50) type = 0xE;
     else type = 0xD;
-    coin = func_003BCFB0(type, 0x80);
+    coin = moby_spawn_us(type, 0x80);
     if (coin == 0) return 0;
     bolt_coin_spin_init();
-    vars = *(u8 **)(coin + 0x68);
-    vars[0x6D] = 0;
-    if (counts) vars[0x6D] = 2;
+    vars = coin->pvar;
+    vars->unk_6D = 0;
+    if (counts) vars->unk_6D = 2;
     if (!parent) root = 0;
     else root = root_002F8F20(parent);
-    *(u8 **)(coin + 0xB8) = root;
-    coin[0x63] = 10;
-    coin[0x30] = 64;
-    *(s16 *)(coin + 0x32) = 64;
-    coin[0x31] = 1;
+    coin->parent = root;
+    coin->metal_dist = 10;
+    coin->update_dist = 64;
+    coin->draw_dist = 64;
+    coin->in_view = 1;
     moby_set_state(coin, 1, -1);
-    *(u16 *)(coin + 0x34) |= 0x100;
-    *(f32 *)(coin + 0x2C) = *(f32 *)(*(u8 **)(coin + 0x24) + 0x24) *
+    coin->mode_flags |= 0x100;
+    coin->scale = coin->pclass->scale *
         *(f32 *)&bolt_coin_kinds_us[bolt_coin_kind(coin)];
-    func_00388BD0(coin + 0xC0, coin + 0xF0);
+    mat3_from_euler_vu0_us(coin->matrix, &coin->rotation);
     moby_set_colour_packed(coin, 0x80181010);
-    func_003C1A60(coin, &r, &g, &b);
-    func_003C1A40(coin, 0, 13, 0, 0);
+    get_moby_color_us(coin, &r, &g, &b);
+    moby_pack_render_fields_us(coin, 0, 13, 0, 0);
     moby_set_colour(coin, r, g, b);
-    *(vu0_q *)(coin + 0x10) = *position;
-    *(vu0_q *)(vars + 0x30) = *velocity;
-    if (func_0037E1D8(2)) vars[0x6D] |= 1;
-    *(f32 *)(vars + 0x78) = *(f32 *)(coin + 0x18);
-    spin = func_0037E250(0.0f, 0.209439531f);
-    vec_sub_ba(&toward, parent + 0x10, coin + 0x10);
-    func_00388758(&axis, vars + 0x30, &toward);
-    func_00388830(vars + 0x20, &axis, 1.0f);
-    func_003BF2F8(vars + 0x20, vars + 0x20, spin);
+    *(vu0_q *)&coin->position = *position;
+    *(vu0_q *)&vars->unk_30 = *velocity;
+    if (rand_below_us(2)) vars->unk_6D |= 1;
+    vars->position_z = coin->position.z;
+    spin = rand_range_us(0.0f, 0.209439531f);
+    vec_sub_ba(&toward, &parent->unk_10, &coin->position);
+    vec3_cross_us(&axis, &vars->unk_30, &toward);
+    vec_set_length_us(&vars->unk_20, &axis, 1.0f);
+    quaternion_from_axis_angle_us(&vars->unk_20, &vars->unk_20, spin);
     if (flags & 2) {
         angle = 0.0f;
-        if (flags & 0x10) angle = func_0037E250(-0.5235987901687622f, 0.5235987901687622f);
+        if (flags & 0x10) angle = rand_range_us(-0.5235987901687622f, 0.5235987901687622f);
         bolt_coin_start_collect_us(coin, hero_moby[0], 0, angle, 0.0f);
     }
-    func_003C26C8(coin);
+    moby_update_bounds_us(coin);
     return coin;
 }
 /* localdecomp:end func_L01_002F8F60 */

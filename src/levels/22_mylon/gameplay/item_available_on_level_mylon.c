@@ -3,10 +3,10 @@
 #include "names/levels/data_22.h"
 #include "names/levels/level_22.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L22_0041F3B8 */
-typedef struct { int key; int index; } ItemLevelEntry;
-extern ItemLevelEntry item_level_table[];
+extern struct ItemLevelTable item_level_table[];
 __asm__(".extern D_L22_002D3000, 16");
 extern unsigned char level_visited[8];
 extern unsigned char tyhrranosis_boss_defeated_flag[];
@@ -22,7 +22,7 @@ int item_available_on_level_mylon(int key, int index) {
     if (key == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
     for (i = 0; item_level_table[i].key != 0; i++) {
         if (key == item_level_table[i].key) {
-            if (item_level_table[i].index == index || level_visited[item_level_table[i].index] != 0) return 1;
+            if (item_level_table[i].level == index || level_visited[item_level_table[i].level] != 0) return 1;
             return 0;
         }
     }

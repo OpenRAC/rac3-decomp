@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_audio_records.h"
 
 /* localdecomp:start func_L39_006086F8 */
 extern void mp_flush_cache(s32);
@@ -37,10 +38,10 @@ extern void sound_update_movie_adpcm(s32 a0, s32 a1);
 
 /* Copies size bytes into the decoder's IOP buffer, waits for the DMA to finish, then has the
    sound driver move them to spu_offset (probably in sound memory). */
-void audio_dec_send_block_mp(void *dec, u8 *src, s32 size, s32 spu_offset) {
+void audio_dec_send_block_mp(struct AudioDecSendRecord *dec, u8 *src, s32 size, s32 spu_offset) {
     s32 transfer[4], transfer_id;
     mp_flush_cache(0);
-    transfer[0] = (s32)src; transfer[1] = *(s32 *)((u8 *)dec + 0x48); transfer[2] = size; transfer[3] = 0;
+    transfer[0] = (s32)src; transfer[1] = dec->unk_48; transfer[2] = size; transfer[3] = 0;
     do { transfer_id = mp_sif_set_dma(transfer, 1); } while (transfer_id == 0);
     while (mp_sif_dma_status(transfer_id) >= 0) {}
     sound_update_movie_adpcm(size, spu_offset);
@@ -50,7 +51,20 @@ void audio_dec_send_block_mp(void *dec, u8 *src, s32 size, s32 spu_offset) {
 /* localdecomp:start func_L39_00608818 */
 extern s32 audio_decoder_free_spans();
 extern s32 audio_copy_spans();
-typedef struct { s32 state; u8 p4[0x30]; s32 buffer; s32 put_pos; s32 buffered; s32 buffer_size; s32 x44; s32 iop_buffer; s32 iop_size; s32 iop_sent; s32 x54; s32 iop_write_pos; } Type1;
+typedef struct {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ u8 unk_04[0x30];
+    /* 0x34 */ s32 buffer;
+    /* 0x38 */ s32 put_pos;
+    /* 0x3C */ s32 buffered;
+    /* 0x40 */ s32 buffer_size;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 iop_buffer;
+    /* 0x4C */ s32 iop_size;
+    /* 0x50 */ s32 iop_sent;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 iop_write_pos;
+} Type1;
 extern u32 sound_movie_position();
 
 /* from rac4-decomp's func_004EFE28, renamed */
@@ -99,60 +113,60 @@ void audio_dec_send_ring_mp(s32 *words) {
 extern u8 audio_dec_block_flags_base_mp[];
 extern u8 audio_dec_channel_block_mp[];
 extern s32 sound_get_movie_nax(void);
-extern void audio_dec_send_block_mp(void *obj, u8 *buf, s32 size, s32 off);
+extern void audio_dec_send_block_mp(struct AudioDecSendRecord *obj, u8 *buf, s32 size, s32 off);
 
 /* Multi-channel refill: while the playback ring has 256 free bytes and enough sound is buffered,
    takes 256 bytes for each channel out of the interleaved buffer, sets the loop flags at the
    ends of the 0x1000-byte ring and sends each block to that channel's area. */
 void audio_dec_send_channels_mp(void *dec) {
-    s32 *words = dec;
+    struct AudioDecSendRecord *words = dec;
     s32 space = 0;
     s32 space_left, channel, copied;
     u8 *src;
     u8 *dst;
 
-    switch (words[0]) {
+    switch (words->object) {
     case 1:
-        if (words[15] < 0x1000)
+        if (words->unk_3C < 0x1000)
             return;
-        space = 0x1000 - words[20];
+        space = 0x1000 - words->unk_50;
         break;
     case 2:
-        space = (sound_get_movie_nax() - words[24]) & 0xFFF;
+        space = (sound_get_movie_nax() - words->unk_60) & 0xFFF;
         break;
     case 3:
         return;
     default:
         break;
     }
-    while (space >= 0x100 && words[15] >= words[6] * 256) {
+    while (space >= 0x100 && words->unk_3C >= words->unk_18 * 256) {
         space_left = space - 0x100;
-        for (channel = 0; channel < words[6]; channel++) {
+        for (channel = 0; channel < words->unk_18; channel++) {
             dst = audio_dec_channel_block_mp;
             copied = 0;
-            src = (u8 *)words[13] + (words[14] - words[15] + words[16]) % words[16];
-            src += channel * words[7];
+            src = (u8 *)words->unk_34 + (words->unk_38 - words->unk_3C + words->unk_40) % words->unk_40;
+            src += channel * words->unk_1C;
             do {
                 s32 byte_index;
-                for (byte_index = 0; byte_index < words[7]; byte_index++) {
+                for (byte_index = 0; byte_index < words->unk_1C; byte_index++) {
                     *dst++ = *src++;
                     copied++;
                 }
-                src += words[7] * (words[6] - 1);
+                src += words->unk_1C * (words->unk_18 - 1);
             } while (copied < 0x100);
-            if (words[24] + 0x100 == 0x1000)
+            if (words->unk_60 + 0x100 == 0x1000)
                 audio_dec_block_flags_base_mp[0x7FF1] = 3;
-            if (words[24] == 0) {
+            if (words->unk_60 == 0) {
                 u8 *p = audio_dec_block_flags_base_mp + 0x7F00;
                 p[1] = 6;
                 p[0x11] = 2;
             }
-            audio_dec_send_block_mp(words, audio_dec_channel_block_mp, 0x100, (channel << 12) + words[24]);
+            audio_dec_send_block_mp(words, audio_dec_channel_block_mp, 0x100, (channel << 12) + words->unk_60);
         }
         space = space_left;
-        words[15] -= words[6] * 256;
-        words[24] = (words[24] + 0x100) % 0x1000;
-        words[20] += 0x100;
+        words->unk_3C -= words->unk_18 * 256;
+        words->unk_60 = (words->unk_60 + 0x100) % 0x1000;
+        words->unk_50 += 0x100;
     }
 }
 /* localdecomp:end func_L39_006089A0 */

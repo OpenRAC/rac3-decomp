@@ -20,15 +20,19 @@ extern void mem_set_checked(void *, s32, s32);
 extern s32 asn1_decode_value_simple(void *, s32, s32, s32, s32, void *);
 extern s32 codec_error_to_public(s32);
 
-/* key_store_query_pair: Asks the key store (`asn1_decode_value_simple` with `public_key_info_template`) for a record and returns two of its words. Returns 0, or 0x20C when the record reports an error, or the store's error.
- * Parameters: arg0 and arg1 two request words, arg2 receives two output words, arg3 the two-word key. */
-s32 key_store_query_pair(s32 arg0, s32 arg1, s32 *out_pair, s32 *key_pair) {
+/*
+ * Asks the key store (`asn1_decode_value_simple` with `public_key_info_template`) for a record and
+ * returns two of its words. Returns 0, or 0x20C when the record reports an error, or the store's
+ * error. Parameters: arg0 and arg1 two request words, arg2 receives two output words, arg3 the
+ * two-word key.
+ */
+s32 key_store_query_pair(s32 name, s32 arg1, s32 *out_pair, s32 *key_pair) {
     KeyStoreQueryResult out;
     KeyStoreQueryRequest req;
     s32 ret;
 
     mem_set_checked(&req, 0, sizeof(req));
-    req.arg0 = arg0;
+    req.arg0 = name;
     req.arg1 = arg1;
     req.out = &out;
     ret = codec_error_to_public(asn1_decode_value_simple(public_key_info_template, 0, key_pair[0], key_pair[1], 0, &req));

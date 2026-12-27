@@ -1,22 +1,22 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L39_00565D30 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00565D30;
 extern f32 bolt_fx_near_distance_mp;
 extern f32 bolt_fx_far_distance_mp;
 __asm__(".extern D_L39_0024B550, 4");
 __asm__(".extern D_L39_0024B554, 4");
-extern s32 sphere_in_view_mp(V4_00565D30 *, V4_00565D30 *, f32);
-extern void explosion_spawn(V4_00565D30 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 sphere_in_view_mp(vu0_v4 *, vu0_v4 *, f32);
+extern void explosion_spawn(vu0_v4 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Spawns the bolt impact explosion at a if it is in view, with less detail the farther away it
    is. */
-void bolt_impact_effect_mp(V4_00565D30 *pos, f32 size, s32 b, s32 color) {
-    V4_00565D30 v90;
-    V4_00565D30 vA0;
+void bolt_impact_effect_mp(vu0_v4 *pos, f32 size, s32 b, s32 color) {
+    vu0_v4 v90;
+    vu0_v4 vA0;
 
     v90 = *pos;
     v90.w = 0.5f;

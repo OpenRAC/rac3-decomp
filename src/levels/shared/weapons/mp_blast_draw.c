@@ -1,40 +1,39 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L39_0051F6B8 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
 
 extern s32 entity_slot_is_held(s32, s32);
-extern void moby_remove(u8 *);
+extern void moby_remove(struct Moby *);
 
 /* Draw callback of the explosion moby: removes it if its entity slot is no longer held. It draws
    nothing. */
-void mp_blast_draw(u8 *moby) {
-    Vec4 v;
-    u8 *pvars;
+void mp_blast_draw(struct Moby *moby) {
+    GatlingVec4 v;
+    struct MpBlastVars *pvars;
 
     if (moby == 0) {
         return;
     }
-    if (moby[32] == 254) {
+    if (moby->state == 254) {
         return;
     }
-    if (moby[32] == 253) {
+    if (moby->state == 253) {
         return;
     }
-    pvars = *(u8 **)(moby + 104);
+    pvars = moby->pvar;
     if (pvars == 0) {
         return;
     }
-    if (!entity_slot_is_held(*(s16 *)(moby + 170), *(s32 *)(pvars + 40))) {
+    if (!entity_slot_is_held(moby->oclass, pvars->slot)) {
         moby_remove(moby);
     } else {
-        v.q = *(u128_t *)(moby + 16);
+        v.q = *(vu0_q *)&moby->position;
         v.f[3] = 2.0f;
     }
 }

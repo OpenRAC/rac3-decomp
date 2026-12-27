@@ -1,15 +1,17 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "structs/mp_font_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_font_print */
 extern u8 mp_text_colors_enabled;
-typedef struct { u32 pageAndKerning; u32 metrics; } FontGlyph;
-typedef struct { s16 nextGlyph; s8 adjustment; u8 end; } KernPair;
+typedef struct {
+    /* 0x00 */ s16 nextGlyph;
+    /* 0x02 */ s8 adjustment;
+    /* 0x03 */ u8 end;
+} KernPair;
 __asm__(".extern mp_font_pixel_snap, 1");
 __asm__(".extern mp_preserve_text_colours, 1");
 __asm__(".extern mp_text_colors, 8");
@@ -22,10 +24,19 @@ extern s32 mp_text_colors[2];
 extern s32 *mp_active_font_pages;
 extern s32 *mp_active_font_palettes;
 extern u8 *mp_packet_cursor;
-typedef struct { s16 widthLog2, heightLog2; } FontDimensions;
-typedef struct { u8 pad[0x10]; u8 pages[16][2]; u8 pad2[0x10]; u8 formats[16]; FontDimensions dimensions[16]; } FontAtlas;
+typedef struct {
+    /* 0x00 */ s16 widthLog2;
+    /* 0x02 */ s16 heightLog2;
+} FontDimensions;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ u8 pages[16][2];
+    /* 0x30 */ u8 pad2[0x10];
+    /* 0x40 */ u8 formats[16];
+    /* 0x50 */ FontDimensions dimensions[16];
+} FontAtlas;
 extern FontAtlas *mp_active_font;
-extern FontGlyph *mp_active_glyphs;
+extern PrintFontGlyph *mp_active_glyphs;
 extern u8 *mp_active_kerning;
 extern void mp_upload_fonts(void);
 extern s32 mp_text_height(u8 *str, s32 len, f32 scale);
@@ -40,8 +51,10 @@ extern U128_0038E7E8 mp_font_print_tag;
 extern s32 mp_draw_glyph(s32, s32, s32, s32, long, long, s32, f32, f32, f32, f32);
 extern s32 mp_draw_glyph_shadowed(f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, long, long, long, s32);
 
-/* mp_font_print: Draw up to len bytes of str at x and y with independent scales, colour and
-   alignment. The shadow flag adds a second pass with its own colour and offsets. */
+/*
+ * Draw up to len bytes of str at x and y with independent scales, colour and alignment. The shadow
+ * flag adds a second pass with its own colour and offsets.
+ */
 void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8 *str, s32 len, s32 align, s32 shadow,
                    unsigned long shadowColor, f32 shadowX, f32 shadowY) {
     s32 glyphIndex;
@@ -60,8 +73,8 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
     f32 quarterY;
     f32 kern;
     f32 advance;
-    u8 *packet;
-    FontGlyph *glyph;
+    struct MpPacketCursor *packet;
+    PrintFontGlyph *glyph;
 
     quarterX = scaleX * 0.25f;
     quarterY = scaleY * 0.25f;
@@ -123,7 +136,7 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
     }
     packet = mp_packet_cursor_00281240;
     glyphCount = 0;
-    mp_packet_cursor = packet + 0x20;
+    mp_packet_cursor = packet->mp_packet_cursor;
     for (offset = 0; scanning && offset != len; offset++) {
         if (str[offset] == 0) {
             scanning = 0;
@@ -223,11 +236,11 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
     }
     if (glyphCount != 0) {
         u32 quadwords = glyphCount * 6 + 1;
-        ((u32 *)packet)[1] = 0;
-        ((u32 *)packet)[2] = 0;
-        ((u32 *)packet)[0] = quadwords | 0x10000000;
-        ((u32 *)packet)[3] = quadwords | 0x50000000;
-        *(U128_0038E7E8 *)(packet + 0x10) = mp_font_print_tag;
+        packet->mp_packet_cursor_00292_ff0 = 0;
+        packet->unk_08 = 0;
+        packet->unk_00 = quadwords | 0x10000000;
+        packet->unk_0C = quadwords | 0x50000000;
+        *(vu0_q *)&packet->mp_font_print_tag = mp_font_print_tag;
         ((u32 *)packet)[4] = glyphCount | 0x8000;
         mp_queue_gs_register(8, 5);
     } else {
@@ -236,15 +249,19 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
 }
 /* localdecomp:end mp_font_print */
 /* localdecomp:start mp_font_print_shaded */
-typedef struct { s32 values[4]; } CornerColors;
+typedef struct {
+    /* 0x00 */ s32 values[4];
+} CornerColors;
 typedef int Q_0038F078 __attribute__((mode(TI)));
 extern u8 *mp_packet_cursor_00281AD0;
 __asm__(".extern mp_packet_cursor_00281AD0, 16");
 extern u8 mp_shaded_font_print_tag[];
 extern s32 mp_draw_glyph_shaded(f32, f32, f32, f32, s32, s32, s32, s32, void *, unsigned long, s32);
 
-/* mp_font_print_shaded: Draw up to len bytes of aligned text with four corner colours at the
-   given position and scales. Optionally draw the offset shadow in a single colour. */
+/*
+ * Draw up to len bytes of aligned text with four corner colours at the given position and scales.
+ * Optionally draw the offset shadow in a single colour.
+ */
 void mp_font_print_shaded(unsigned long *colors, u8 *str, s32 len, s32 align, s32 shadow, unsigned long shadowColor,
                    f32 x, f32 y, f32 scaleX, f32 scaleY, f32 shadowX, f32 shadowY) {
     CornerColors current;
@@ -260,8 +277,8 @@ void mp_font_print_shaded(unsigned long *colors, u8 *str, s32 len, s32 align, s3
     s32 width, height;
     s32 offset;
     s32 glyphCount;
-    u8 *packet;
-    FontGlyph *glyph;
+    struct MpPacketCursor *packet;
+    PrintFontGlyph *glyph;
     f32 quarterX, quarterY;
     f32 kern;
     f32 glyphWidth, glyphHeight, advance, bearing, offsetY, drawX, drawY;
@@ -337,7 +354,7 @@ void mp_font_print_shaded(unsigned long *colors, u8 *str, s32 len, s32 align, s3
     }
     packet = mp_packet_cursor_00281AD0;
     glyphCount = 0;
-    mp_packet_cursor = packet + 0x20;
+    mp_packet_cursor = packet->mp_packet_cursor;
     for (offset = 0; scanning && offset != len; offset++) {
 
         if (str[offset] == 0) {
@@ -449,12 +466,12 @@ void mp_font_print_shaded(unsigned long *colors, u8 *str, s32 len, s32 align, s3
         }
     }
     if (glyphCount != 0) {
-        *(u32 *)(packet + 0x0) = (glyphCount * 8 + 1) | 0x10000000;
-        *(u32 *)(packet + 0x4) = 0;
-        *(u32 *)(packet + 0x8) = 0;
-        *(u32 *)(packet + 0xC) = (glyphCount * 8 + 1) | 0x50000000;
-        *(Q_0038F078 *)(packet + 0x10) = *(Q_0038F078 *)mp_shaded_font_print_tag;
-        *(u32 *)(packet + 0x10) = glyphCount | 0x8000;
+        packet->unk_00 = (glyphCount * 8 + 1) | 0x10000000;
+        packet->mp_packet_cursor_00292_ff0 = 0;
+        packet->unk_08 = 0;
+        packet->unk_0C = (glyphCount * 8 + 1) | 0x50000000;
+        *(vu0_q *)&packet->mp_font_print_tag = *(Q_0038F078 *)mp_shaded_font_print_tag;
+        *(u32 *)&packet->mp_font_print_tag.x = glyphCount | 0x8000;
         mp_queue_gs_register(8, 5);
     } else {
         mp_packet_cursor_00281AD0 -= 0x20;

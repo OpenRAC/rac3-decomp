@@ -37,12 +37,14 @@ extern void evp_digest_final(void *, void *, void *);
 extern void evp_md_ctx_free(void *);
 
 typedef struct Ssl2KeyMaterialScratch {
-    u8 c;
+    u8 counter;
     u32 out[3];
 } Ssl2KeyMaterialScratch;
 
-/* ssl2_generate_key_material: Fill the SSLv2 key material of ssl in digest-sized blocks using
- * the session secret and both hello values. */
+/*
+ * Fill the SSLv2 key material of ssl in digest-sized blocks using the session secret and both
+ * hello values.
+ */
 void ssl2_generate_key_material(Ssl2KeyMaterialConnection *ssl) {
     Ssl2KeyMaterialScratch scratch;
     void *ctx;
@@ -50,7 +52,7 @@ void ssl2_generate_key_material(Ssl2KeyMaterialConnection *ssl) {
     u32 generated;
     u8 *cursor;
 
-    scratch.c = '0';
+    scratch.counter = '0';
     generated = 0;
     ctx = evp_md_ctx_new();
     evp_digest_init(ctx, evp_md5());
@@ -60,8 +62,8 @@ void ssl2_generate_key_material(Ssl2KeyMaterialConnection *ssl) {
         evp_digest_init(ctx, 0);
         generated += step;
         evp_digest_update(ctx, ssl->session->data, ssl->session->len);
-        evp_digest_update(ctx, &scratch.c, 1);
-        scratch.c++;
+        evp_digest_update(ctx, &scratch.counter, 1);
+        scratch.counter++;
         evp_digest_update(ctx, ssl->ssl2->challenge, ssl->ssl2->challenge_len);
         evp_digest_update(ctx, ssl->ssl2->conn_id, ssl->ssl2->conn_id_len);
         evp_digest_final(ctx, cursor, scratch.out);
@@ -72,15 +74,23 @@ void ssl2_generate_key_material(Ssl2KeyMaterialConnection *ssl) {
 /* localdecomp:end func_L39_004C1F40 */
 
 /* localdecomp:start func_L39_004C2068 */
-/* Near miss, ported from rac4-decomp's func_L00_004FDE68 (cross-game near pair). NEAR: SQ_RA: frame 0x20/ra@0x10 vs 0x10; v0/v1 swap in inner-pointer loads goes with it; rest of body identical */
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 extern char *CRYPTO_malloc(void);
 extern int ssl2_grow_read_buffer(void *, int);
-typedef struct Ssl2RecordBuffers { int pad[12]; int read_buffer; void *write_buffer; } Ssl2RecordBuffers;
-typedef struct Ssl2SetupConnection { char pad[80]; Ssl2RecordBuffers *ssl2; char pad2[188]; unsigned int write_size; int read_size; } Ssl2SetupConnection;
+typedef struct Ssl2RecordBuffers {
+    /* 0x00 */ int pad[12];
+    /* 0x30 */ int read_buffer;
+    /* 0x34 */ void *write_buffer;
+} Ssl2RecordBuffers;
+typedef struct Ssl2SetupConnection {
+    /* 0x000 */ char pad[80];
+    /* 0x050 */ Ssl2RecordBuffers *ssl2;
+    /* 0x054 */ char pad2[188];
+    /* 0x110 */ unsigned int write_size;
+    /* 0x114 */ int read_size;
+} Ssl2SetupConnection;
 
-/* ssl2_setup_buffers: Ensure ssl has both SSLv2 record buffers. Return 1 on success or zero. */
+/* Ensure ssl has both SSLv2 record buffers. Return 1 on success or zero. */
 int ssl2_setup_buffers(Ssl2SetupConnection *ssl)
 {
     void *write_buffer;
@@ -101,13 +111,24 @@ fail:
 /* localdecomp:end func_L39_004C2068 */
 
 /* localdecomp:start func_L39_004C2118 */
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void *crypto_realloc(void *, s32, s32);
-typedef struct Ssl2GrowReadState { char pad[48]; char *buf; } Ssl2GrowReadState;
-typedef struct Ssl2GrowReadConnection { char pad[72]; char *cur; char pad2[4]; Ssl2GrowReadState *inner; char pad3[192]; s32 cap; } Ssl2GrowReadConnection;
+typedef struct Ssl2GrowReadState {
+    /* 0x00 */ char pad[48];
+    /* 0x30 */ char *buf;
+} Ssl2GrowReadState;
+typedef struct Ssl2GrowReadConnection {
+    /* 0x000 */ char pad[72];
+    /* 0x048 */ char *cur;
+    /* 0x04C */ char pad2[4];
+    /* 0x050 */ Ssl2GrowReadState *inner;
+    /* 0x054 */ char pad3[192];
+    /* 0x114 */ s32 cap;
+} Ssl2GrowReadConnection;
 
-/* ssl2_grow_read_buffer: Grow the read buffer of connection to size while preserving the packet
- * offset. Return 1 or zero on failure. */
+/*
+ * Grow the read buffer of connection to size while preserving the packet offset. Return 1 or zero
+ * on failure.
+ */
 int ssl2_grow_read_buffer(void *connection, int size)
 {
     Ssl2GrowReadConnection *ssl = connection;
@@ -157,8 +178,10 @@ typedef struct Ssl3SetupConnection {
 struct Ssl3GrowReadConnection;
 extern int ssl3_grow_read_buffer(struct Ssl3GrowReadConnection *, int);
 
-/* ssl3_setup_buffers: Allocate record buffers for ssl and reserve space for the record overhead.
- * Return 1 or zero on failure. */
+/*
+ * Allocate record buffers for ssl and reserve space for the record overhead. Return 1 or zero on
+ * failure.
+ */
 s32 ssl3_setup_buffers(Ssl3SetupConnection *ssl) {
     char *write_buffer;
     u32 len;
@@ -187,12 +210,23 @@ err:
 /* localdecomp:end func_L39_004C21E0 */
 
 /* localdecomp:start func_L39_004C22B0 */
-extern void *crypto_realloc(void *, s32, s32);
-typedef struct Ssl3ReadBufferState { char pad[0x94]; char *buf; s32 size; } Ssl3ReadBufferState;
-typedef struct Ssl3GrowReadConnection { char pad[0x48]; char *cur; char pad2[8]; Ssl3ReadBufferState *inner; char pad3[0x114 - 0x58]; s32 cap; } Ssl3GrowReadConnection;
+typedef struct Ssl3ReadBufferState {
+    /* 0x00 */ char pad[0x94];
+    /* 0x94 */ char *buf;
+    /* 0x98 */ s32 size;
+} Ssl3ReadBufferState;
+typedef struct Ssl3GrowReadConnection {
+    /* 0x000 */ char pad[0x48];
+    /* 0x048 */ char *cur;
+    /* 0x04C */ char pad2[8];
+    /* 0x054 */ Ssl3ReadBufferState *inner;
+    /* 0x058 */ char pad3[0x114 - 0x58];
+    /* 0x114 */ s32 cap;
+} Ssl3GrowReadConnection;
 
-/* ssl3_grow_read_buffer: Grow the SSLv3 read buffer to size and relocate the packet cursor.
- * Return 1 on success or zero. */
+/*
+ * Grow the SSLv3 read buffer to size and relocate the packet cursor. Return 1 on success or zero.
+ */
 int ssl3_grow_read_buffer(Ssl3GrowReadConnection *ssl, int size)
 {
     s32 offset = 0;
@@ -228,12 +262,24 @@ int ssl3_grow_read_buffer(Ssl3GrowReadConnection *ssl, int size)
 /* localdecomp:end func_L39_004C22B0 */
 
 /* localdecomp:start func_L39_004C23A0 */
-typedef struct Ssl3HandshakeDigests { u8 _00[0xF8]; s32 md5_ctx; s32 sha1_ctx; } Ssl3HandshakeDigests;
-typedef struct Ssl3DigestTypes { u8 _00[0x104]; s32 md5; s32 sha1; } Ssl3DigestTypes;
-typedef struct Ssl3InitDigestConnection { u8 _00[0x54]; Ssl3HandshakeDigests *ssl3; u8 _58[0xDC - 0x58]; Ssl3DigestTypes *context; } Ssl3InitDigestConnection;
+typedef struct Ssl3HandshakeDigests {
+    /* 0x00 */ u8 unk_00[0xF8];
+    /* 0xF8 */ s32 md5_ctx;
+    /* 0xFC */ s32 sha1_ctx;
+} Ssl3HandshakeDigests;
+typedef struct Ssl3DigestTypes {
+    /* 0x000 */ u8 unk_00[0x104];
+    /* 0x104 */ s32 md5;
+    /* 0x108 */ s32 sha1;
+} Ssl3DigestTypes;
+typedef struct Ssl3InitDigestConnection {
+    /* 0x00 */ u8 unk_00[0x54];
+    /* 0x54 */ Ssl3HandshakeDigests *ssl3;
+    /* 0x58 */ u8 unk_58[0xDC - 0x58];
+    /* 0xDC */ Ssl3DigestTypes *context;
+} Ssl3InitDigestConnection;
 
-/* ssl3_init_finished_hashes: Initialize both handshake digests for ssl. Return 1 if both succeed
- * or zero. */
+/* Initialize both handshake digests for ssl. Return 1 if both succeed or zero. */
 s32 ssl3_init_finished_hashes(Ssl3InitDigestConnection *ssl) {
     if (((s32 (*)(s32, s32))evp_digest_init)(ssl->ssl3->md5_ctx, ssl->context->md5) == 0) {
         return 0;
@@ -243,10 +289,17 @@ s32 ssl3_init_finished_hashes(Ssl3InitDigestConnection *ssl) {
 /* localdecomp:end func_L39_004C23A0 */
 
 /* localdecomp:start func_L39_004C23F8 */
-typedef struct Ssl3UpdateDigests { u8 _00[0xF8]; void *md5_ctx; void *sha1_ctx; } Ssl3UpdateDigests;
-typedef struct Ssl3UpdateDigestConnection { u8 _00[0x54]; Ssl3UpdateDigests *ssl3; } Ssl3UpdateDigestConnection;
+typedef struct Ssl3UpdateDigests {
+    /* 0x00 */ u8 unk_00[0xF8];
+    /* 0xF8 */ void *md5_ctx;
+    /* 0xFC */ void *sha1_ctx;
+} Ssl3UpdateDigests;
+typedef struct Ssl3UpdateDigestConnection {
+    /* 0x00 */ u8 unk_00[0x54];
+    /* 0x54 */ Ssl3UpdateDigests *ssl3;
+} Ssl3UpdateDigestConnection;
 
-/* ssl3_update_finished_hashes: Include length bytes from data in both handshake digests for ssl. */
+/* Include length bytes from data in both handshake digests for ssl. */
 void ssl3_update_finished_hashes(Ssl3UpdateDigestConnection *ssl, void *data, u32 length) {
     evp_digest_update(ssl->ssl3->md5_ctx, data, length);
     evp_digest_update(ssl->ssl3->sha1_ctx, data, length);
@@ -254,7 +307,7 @@ void ssl3_update_finished_hashes(Ssl3UpdateDigestConnection *ssl, void *data, u3
 /* localdecomp:end func_L39_004C23F8 */
 
 /* localdecomp:start func_L39_004C2450 */
-/* ssl3_default_timeout: Return the SSLv3 session timeout of two hours. */
+/* Return the SSLv3 session timeout of two hours. */
 s32 ssl3_default_timeout(void) {
     return 7200;
 }

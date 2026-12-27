@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/message_box_init_mp.h"
+#include "structs/shared_network_records.h"
 
 /* localdecomp:start func_L39_006023D8 */
 extern void mp_memset(void *, s32, s32);
@@ -19,53 +20,53 @@ extern s32 mp_hud_gui;
 
 /* Initializes a message box: allocates its position, size and color blocks from the pool, sets
    up its two corner models and clears its text. */
-void message_box_init_mp(char *box, void *pool) {
+void message_box_init_mp(struct MessageBoxRecord *box, void *pool) {
     char *top;
     char *bracket;
 
-    box[0x88] = 0;
-    *(s32 *)(box + 0x18C) = 0;
-    *(s32 *)(box + 0x188) = 0;
-    *(s32 *)(box + 0x1A8) = 0;
-    *(s32 *)(box + 0x1AC) = 0;
-    *(s32 *)(box + 0x1B4) = 0x28;
-    *(s32 *)(box + 0x1A4) = 1;
-    *(s32 *)(box + 0x190) = 1;
-    mp_memset(box + 0x1B8, 0, 0x78);
+    box->unk_88 = 0;
+    box->unk_18C = 0;
+    box->unk_188 = 0;
+    box->unk_1A8 = 0;
+    box->unk_1AC = 0;
+    box->unk_1B4 = 0x28;
+    box->unk_1A4 = 1;
+    box->unk_190 = 1;
+    mp_memset((s8 *)box + 0x1B8, 0, 0x78);
     if (pool != 0) {
-        f32 *position;
-        f32 *bg_color;
-        s32 *size;
-        s32 *text_color;
+        struct MessageBoxBgColor *position;
+        struct MessageBoxBgColor *bg_color;
+        struct MessageBoxSize *size;
+        struct MessageBoxSize *text_color;
 
         position = placement_new(0x10, pool_l39_alloc(pool));
-        position[0] = 255.0f;
-        position[1] = 108.0f;
-        ((s32 *)position)[2] = 0;
-        ((s32 *)position)[3] = 0;
-        *(f32 **)(box + 0) = position;
+        position->unk_00 = 255.0f;
+        position->unk_04 = 108.0f;
+        position->unk_08 = 0;
+        position->unk_0C = 0;
+        box->position = position;
         bg_color = placement_new(0x10, pool_l39_alloc(pool));
-        bg_color[0] = 0.0f;
-        bg_color[1] = 0.0f;
+        bg_color->unk_00 = 0.0f;
+        bg_color->unk_04 = 0.0f;
         *(s32 *)bg_color = 0x600E5092;
-        ((s32 *)bg_color)[2] = 0;
-        ((s32 *)bg_color)[3] = 0;
-        *(f32 **)(box + 8) = bg_color;
+        bg_color->unk_08 = 0;
+        bg_color->unk_0C = 0;
+        box->bg_color = bg_color;
         size = placement_new(0x10, pool_l39_alloc(pool));
-        *(s32 **)(box + 4) = size;
-        size[1] = 0;
-        size[2] = 0;
-        size[3] = 0;
-        size[0] = 0;
+        box->size = size;
+        size->unk_04 = 0;
+        size->unk_08 = 0;
+        size->unk_0C = 0;
+        size->unk_00 = 0;
         text_color = placement_new(0x10, pool_l39_alloc(pool));
-        *(s32 **)(box + 12) = text_color;
-        text_color[1] = 0;
-        text_color[2] = 0;
-        text_color[3] = 0;
-        text_color[0] = 0;
+        box->text_color = text_color;
+        text_color->unk_04 = 0;
+        text_color->unk_08 = 0;
+        text_color->unk_0C = 0;
+        text_color->unk_00 = 0;
     }
-    bracket = box + 0x10;
-    top = box + 0x4C;
+    bracket = box->bracket;
+    top = &box->bracket[60];
     widget3d_init(bracket, mp_message_box_bracket_name, pool);
     widget3d_set_model(bracket, mp_hud_gui + 0x7090, 0xC);
     widget3d_set_anim_time(bracket, 0.02f);
@@ -75,8 +76,8 @@ void message_box_init_mp(char *box, void *pool) {
     widget3d_set_model(top, mp_hud_gui + 0x7090, 0xD);
     widget_set_visible(top, 1);
     *widget_get_color_mp(top) = 0x332299DE;
-    **(s32 **)(box + 12) = 0x8066CCFF;
-    *(s32 *)(box + 0x198) = 0;
-    **(s32 **)(box + 4) = 0;
+    *(s32 *)box->text_color = 0x8066CCFF;
+    box->unk_198 = 0;
+    *(s32 *)box->size = 0;
 }
 /* localdecomp:end func_L39_006023D8 */

@@ -2,6 +2,11 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/network_types.h"
+#include "structs/globals_network.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_006D5208 */
 typedef struct {
@@ -18,8 +23,10 @@ typedef struct {
     s32 startedAt;
     s32 revision;
 } ResetGameListState;
-/* mp_game_list_reset: (gameList) Cancel list and filter waits, disable auto refresh and reset
- * timestamps and the ten-second interval. */
+/*
+ * Cancel list and filter waits, disable auto refresh and reset timestamps and the ten-second
+ * interval.
+ */
 void mp_game_list_reset(s32 gameList) {
     ResetGameListState *list = (ResetGameListState *)gameList;
     list->addPending = 0;
@@ -34,8 +41,7 @@ void mp_game_list_reset(s32 gameList) {
 
 /* localdecomp:start func_L39_006D5238 */
 extern s32 block_pool_bytes_needed(s32, s32, s32, s32);
-/* align_006D5238: (address, alignment) Return the next aligned address, keeping an aligned one
- * unchanged. */
+/* Return the next aligned address, keeping an aligned one unchanged. */
 static __inline__ u32 align_006D5238(u32 address, u32 alignment) {
     u32 result = address % alignment;
     if (result != 0) {
@@ -43,8 +49,7 @@ static __inline__ u32 align_006D5238(u32 address, u32 alignment) {
     }
     return address;
 }
-/* mp_game_list_bytes: (base, capacity) Return the size of the header, aligned pool and both
- * pages of record pointers. */
+/* Return the size of the header, aligned pool and both pages of record pointers. */
 s32 mp_game_list_bytes(s32 base, s32 capacity) {
     u32 cursor = align_006D5238(base + 0x4C, 4);
     cursor += block_pool_bytes_needed(cursor, capacity * 2, 0x190, 4);
@@ -81,25 +86,27 @@ typedef struct {
     s32 value;
 } AddFilterRequest;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern u16 mp_browser_message_id[];
 extern u8 net_forward_game_list_filter_add_callback[];
-extern u8 mp_network_state[];
+extern struct MpNetworkState mp_network_state[];
 s32 mp_strcpy(void *, s32);
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_game_list_filter_add(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
-s32 net_request_check_timeout(u8 *);
+s32 net_request_check_timeout(struct NetRequestCheckRecord *);
 
-/* mp_game_list_add_filter: (list, field, comparison, value) Send a field comparison and wait
- * for the filter reply. Return 1 on success, 0 on error or timeout. */
+/*
+ * Send a field comparison and wait for the filter reply. Return 1 on success, 0 on error or
+ * timeout.
+ */
 s32 mp_game_list_add_filter(AddFilterState *list, s32 field, s32 comparison, s32 value) {
     AddFilterRequest request;
     AddFilterLobby *lobby;
-    u8 *network;
+    struct MpNetworkState *network;
     s32 success;
 
     lobby = mp_lobby_context;
@@ -111,11 +118,11 @@ s32 mp_game_list_add_filter(AddFilterState *list, s32 field, s32 comparison, s32
     list->addPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->startedAt = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_game_list_filter_add(&request, net_forward_game_list_filter_add_callback, 0));
     network = mp_network_state;
     while (list->addPending != 0) {
-        if (net_get_request_status() != 0 || *(s32 *)(network + 0x2DC) != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x36;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x36;
@@ -126,7 +133,7 @@ s32 mp_game_list_add_filter(AddFilterState *list, s32 field, s32 comparison, s32
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -156,18 +163,12 @@ typedef struct {
     u8 pad0[0x18];
     s32 status;
 } AddFilterReply;
-typedef struct {
-    u8 pad0[0x70];
-    AddFilterReplyState *gameList;
-} AddFilterReplyRecord;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 
 /* from rac4-decomp's func_L00_00766C00 */
-/* mp_game_list_add_filter_reply: (reply) Record the server status and release the add-filter
- * wait. */
+/* Record the server status and release the add-filter wait. */
 void mp_game_list_add_filter_reply(AddFilterReply *reply) {
-    AddFilterReplyState *list = ((AddFilterReplyRecord *)mp_lobby_context)->gameList;
+    AddFilterReplyState *list = mp_lobby_context->browser;
     list->addPending = 0;
     list->addStatus = reply->status;
 }
@@ -181,43 +182,26 @@ typedef struct {
     s32 removeStatus;
 } RemoveFilterState;
 typedef struct {
-    u8 pad0;
-    u8 pending;
-    u8 pad2[6];
-    s32 startedAt;
-    u8 padC[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x50 - 0x1D];
-    s32 connection;
-} RemoveFilterLobby;
-typedef struct {
     u16 messageId;
     u8 pad2[0x26];
     s32 field;
 } RemoveFilterRequest;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern u16 mp_browser_message_id[];
 extern u8 net_forward_game_list_filter_remove_callback[];
-extern u8 mp_network_state[];
 s32 mp_strcpy(void *, s32);
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_game_list_filter_remove(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
-s32 net_request_check_timeout(u8 *);
+s32 net_request_check_timeout(struct NetRequestCheckRecord *);
 
-/* mp_game_list_remove_filter: (list, field) Remove the filter for one field. Return 1 on
- * success, 0 on error or timeout. */
+/* Remove the filter for one field. Return 1 on success, 0 on error or timeout. */
 s32 mp_game_list_remove_filter(RemoveFilterState *list, s32 field) {
     RemoveFilterRequest request;
-    RemoveFilterLobby *lobby;
-    u8 *network;
+    AddFilterLobby *lobby;
+    struct MpNetworkState *network;
     s32 success;
 
     lobby = mp_lobby_context;
@@ -227,11 +211,11 @@ s32 mp_game_list_remove_filter(RemoveFilterState *list, s32 field) {
     list->removePending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->startedAt = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_game_list_filter_remove(&request, net_forward_game_list_filter_remove_callback, 0));
     network = mp_network_state;
     while (list->removePending != 0) {
-        if (net_get_request_status() != 0 || *(s32 *)(network + 0x2DC) != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x37;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x37;
@@ -242,7 +226,7 @@ s32 mp_game_list_remove_filter(RemoveFilterState *list, s32 field) {
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -269,20 +253,12 @@ typedef struct {
     u8 pad1[0xc - 8 - 1];
     s32 removeStatus;
 } RemoveFilterReplyState;
-typedef struct {
-    u8 pad0[0x18];
-    s32 status;
-} RemoveFilterReply;
-typedef struct {
-    u8 pad0[0x70];
-    RemoveFilterReplyState *gameList;
-} RemoveFilterReplyRecord;
 __asm__(".extern D_L39_0024D760, 16");
 
 /* from rac4-decomp's func_L00_00766C00 */
-/* mp_game_list_remove_filter_reply: (reply) Record the status and end the remove-filter wait. */
-void mp_game_list_remove_filter_reply(RemoveFilterReply *reply) {
-    RemoveFilterReplyState *list = ((RemoveFilterReplyRecord *)mp_lobby_context)->gameList;
+/* Record the status and end the remove-filter wait. */
+void mp_game_list_remove_filter_reply(AddFilterReply *reply) {
+    RemoveFilterReplyState *list = mp_lobby_context->browser;
     list->removePending = 0;
     list->removeStatus = reply->status;
 }
@@ -290,7 +266,6 @@ void mp_game_list_remove_filter_reply(RemoveFilterReply *reply) {
 
 /* localdecomp:start func_L39_006D55E0 */
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 typedef struct ReceiveReply {
     u8 pad0[0x18];
     s32 status;
@@ -328,18 +303,13 @@ typedef struct ReceiveGameList {
     ReceivePool *pool;
 } ReceiveGameList;
 
-typedef struct ReceiveLobby {
-    u8 pad0[0x1D];
-    u8 ignoreReplies;
-    u8 pad1E[0x70 - 0x1E];
-    ReceiveGameList *gameList;
-} ReceiveLobby;
-
 extern char mp_game_list_excluded_name[];
 s32 mp_strcmp(s32, s32);
 
-/* mp_game_list_receive: (reply) Collect usable game records in the spare page and publish it at
- * end of list. Recycle records from the previous page. */
+/*
+ * Collect usable game records in the spare page and publish it at end of list. Recycle records
+ * from the previous page.
+ */
 void mp_game_list_receive(ReceiveReply *reply)
 {
     ReceiveGameList *list;
@@ -359,8 +329,8 @@ void mp_game_list_receive(ReceiveReply *reply)
     s32 child;
     s32 right;
 
-    list = ((ReceiveLobby *)mp_lobby_context)->gameList;
-    if (list == 0 || ((ReceiveLobby *)mp_lobby_context)->ignoreReplies) {
+    list = mp_lobby_context->browser;
+    if (list == 0 || mp_lobby_context->unk_1D[0]) {
         return;
     }
     pageIndex = list->current == 0;
@@ -438,32 +408,34 @@ void mp_game_list_receive(ReceiveReply *reply)
 
 /* localdecomp:start func_L39_006D59D8 */
 s32 timer_ticks(void);
-long func_00130760(s32, long);
-s32 mp_game_list_refresh(u8 *);
+long divide_u64(s32, long);
+s32 mp_game_list_refresh(struct MpGameListRecord *);
 
-/* mp_game_list_poll: (list) Refresh on the configured interval and retry after a 15 second
- * timeout. Return 0 on timeout or send failure, otherwise 1. */
-s32 mp_game_list_poll(void *list) {
+/*
+ * Refresh on the configured interval and retry after a 15 second timeout. Return 0 on timeout or
+ * send failure, otherwise 1.
+ */
+s32 mp_game_list_poll(struct MpGameListRecord *list) {
     s32 result = 1;
 
-    if (*(u8 *)((u8 *)list + 0x1C) == 0) {
-        if (*(u8 *)((u8 *)list + 0x10) != 0) {
-            s32 now = func_00130760(timer_ticks(), 0x24000);
-            s32 startedAt = *(s32 *)((u8 *)list + 0x20);
+    if (list->unk_1C == 0) {
+        if (list->unk_10 != 0) {
+            s32 now = divide_u64(timer_ticks(), 0x24000);
+            s32 startedAt = list->started_at;
             s32 due = 1;
-            if (startedAt >= 0 && now - startedAt < *(s32 *)((u8 *)list + 0x14)) {
+            if (startedAt >= 0 && now - startedAt < list->unk_14) {
                 due = 0;
             }
             if (due) {
-                result = mp_game_list_refresh((u8 *)list);
+                result = mp_game_list_refresh(list);
             }
         }
     } else {
-        s32 now = func_00130760(timer_ticks(), 0x24000);
-        if (now - *(s32 *)((u8 *)list + 0x20) >= 15001) {
-            *(u8 *)((u8 *)list + 0x1C) = 0;
+        s32 now = divide_u64(timer_ticks(), 0x24000);
+        if (now - list->started_at >= 15001) {
+            list->unk_1C = 0;
             result = 0;
-            mp_game_list_refresh((u8 *)list);
+            mp_game_list_refresh(list);
         }
     }
     return result;
@@ -477,25 +449,26 @@ typedef struct {
     u16 first;
     u16 limit;
 } RefreshRequest;
-extern u16 mp_browser_message_id[];
 extern u8 net_forward_game_list_callback[];
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_game_list(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 
-/* mp_game_list_refresh: (list) Request up to capacity games starting at row one. Set the list
- * timer and return 1 if queued, otherwise 0. */
-s32 mp_game_list_refresh(u8 *list) {
+/*
+ * Request up to capacity games starting at row one. Set the list timer and return 1 if queued,
+ * otherwise 0.
+ */
+s32 mp_game_list_refresh(struct MpGameListRecord *list) {
     RefreshRequest request;
     s32 status;
 
     request.messageId = mp_browser_message_id[0];
-    request.limit = *(u16 *)(list + 0x28);
+    request.limit = list->limit;
     request.first = 1;
-    list[0x1C] = 1;
-    *(s32 *)(list + 0x20) = (s32) func_00130760(timer_ticks(), 0x24000);
+    list->unk_1C = 1;
+    list->started_at = divide_u64(timer_ticks(), 0x24000);
     status = medius_send_game_list(&request, net_forward_game_list_callback, 0);
     net_set_request_status(status);
     return net_get_request_status() == 0;
@@ -516,8 +489,7 @@ typedef struct {
     s8 removePending;
 } InitializeIgnoreList;
 
-/* mp_ignore_initialize: (list) Clear list and mutation flags and invalidate the visible page
- * and timestamps. Return the list. */
+/* Clear list and mutation flags and invalidate the visible page and timestamps. Return the list. */
 InitializeIgnoreList *mp_ignore_initialize(InitializeIgnoreList *list) {
     list->active = 0;
     list->current = -1;
@@ -531,10 +503,19 @@ InitializeIgnoreList *mp_ignore_initialize(InitializeIgnoreList *list) {
 /* localdecomp:end func_L39_006D5B40 */
 
 /* localdecomp:start func_L39_006D5B68 */
-typedef struct { u8 pad0[4]; s32 current; s8 pending; u8 pad9[3]; s32 startedAt; s32 revision; s8 addPending; u8 pad15[7]; s8 removePending; } ResetIgnoreList;
+typedef struct {
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ s32 current;
+    /* 0x08 */ s8 pending;
+    /* 0x09 */ u8 pad9[3];
+    /* 0x0C */ s32 startedAt;
+    /* 0x10 */ s32 revision;
+    /* 0x14 */ s8 addPending;
+    /* 0x15 */ u8 pad15[7];
+    /* 0x1C */ s8 removePending;
+} ResetIgnoreList;
 
-/* mp_ignore_reset: (service) Forget the current page and clear outstanding add, remove and
- * fetch operations. */
+/* Forget the current page and clear outstanding add, remove and fetch operations. */
 void mp_ignore_reset(s32 service) {
     ResetIgnoreList *list = (ResetIgnoreList *)service;
 
@@ -548,8 +529,7 @@ void mp_ignore_reset(s32 service) {
 /* localdecomp:end func_L39_006D5B68 */
 
 /* localdecomp:start func_L39_006D5B88 */
-/* mp_ignore_bytes: (base, capacity) Return the aligned storage required for two pages of
- * ignored accounts and their pointers. */
+/* Return the aligned storage required for two pages of ignored accounts and their pointers. */
 s32 mp_ignore_bytes(u32 base, s32 capacity) {
     extern s32 block_pool_bytes_needed(s32, s32, s32, s32);
     u32 cursor = base;
@@ -580,10 +560,9 @@ typedef struct {
     s32 entries;
 } SetupPage;
 
-/* mp_ignore_setup: (service, base, size, capacity) Allocate a shared pool and two pointer
- * arrays for 72-byte ignore records on first use. */
+/* Allocate a shared pool and two pointer arrays for 72-byte ignore records on first use. */
 void mp_ignore_setup(s32 service, s32 base, s32 size, s32 capacity) {
-    u8 *list = (u8 *)service;
+    struct MpIgnoreSetupList *list = (struct MpIgnoreSetupList *)service;
     u32 cursor;
     u32 alignment;
     u32 remainder;
@@ -592,13 +571,13 @@ void mp_ignore_setup(s32 service, s32 base, s32 size, s32 capacity) {
     SetupPage *firstPage;
     SetupPage *secondPage;
 
-    if (*list == 0) {
+    if (list->unk_00 == 0) {
         cursor = base;
-        list[8] = 0;
-        *(s32 *)(list + 0x24) = capacity;
-        *list = 1;
+        list->unk_08 = 0;
+        list->capacity = capacity;
+        list->unk_00 = 1;
         poolBytes = block_pool_bytes_needed(cursor, capacity * 2, 0x48, 4);
-        *(s32 *)(list + 0x40) = block_pool_create(cursor, poolBytes, 0x48, 4);
+        list->unk_40 = block_pool_create(cursor, poolBytes, 0x48, 4);
         cursor += poolBytes;
         alignment = 4;
         remainder = cursor % alignment;
@@ -607,15 +586,15 @@ void mp_ignore_setup(s32 service, s32 base, s32 size, s32 capacity) {
             aligned = cursor + (alignment - remainder);
         }
         cursor = aligned;
-        *(s32 *)(list + 0x44) = cursor;
-        mp_memset((s32 *)cursor, 0, *(s32 *)(list + 0x24) * 8);
-        firstPage = (SetupPage *)(list + 0x28);
+        list->cursor = cursor;
+        mp_memset((s32 *)cursor, 0, list->capacity * 8);
+        firstPage = (SetupPage *)list->first_page;
         firstPage->compare = 0;
-        firstPage->entries = *(s32 *)(list + 0x44);
+        firstPage->entries = list->cursor;
         firstPage->count = 0;
-        secondPage = (SetupPage *)(list + 0x34);
+        secondPage = (SetupPage *)&list->first_page[12];
         secondPage->compare = 0;
-        secondPage->entries = *(s32 *)(list + 0x24) * 4 + *(s32 *)(list + 0x44);
+        secondPage->entries = list->capacity * 4 + list->cursor;
         secondPage->count = 0;
     }
 }
@@ -623,20 +602,19 @@ void mp_ignore_setup(s32 service, s32 base, s32 size, s32 capacity) {
 
 /* localdecomp:start func_L39_006D5CE0 */
 s32 timer_ticks(void);
-long func_00130760(s32, long);
-s32 mp_ignore_request(void *);
+long divide_u64(s32, long);
+s32 mp_ignore_request(struct MpIgnoreRetryList *);
 
-/* mp_ignore_retry: (list) Restart a list request pending longer than 15 seconds. Return 0 for a
- * retry, 1 otherwise. */
-s32 mp_ignore_retry(u8 *list) {
+/* Restart a list request pending longer than 15 seconds. Return 0 for a retry, 1 otherwise. */
+s32 mp_ignore_retry(struct MpIgnoreRetryList *list) {
     s32 result = 1;
 
-    if (list[0] != 0) {
-        if (list[8] != 0) {
-            s32 now = func_00130760(timer_ticks(), 0x24000);
+    if (list->unk_00 != 0) {
+        if (list->unk_08 != 0) {
+            s32 now = divide_u64(timer_ticks(), 0x24000);
 
-            if (now - *(s32 *)(list + 0xC) >= 0x3A99) {
-                list[8] = 0;
+            if (now - list->unk_0C >= 0x3A99) {
+                list->unk_08 = 0;
                 mp_ignore_request(list);
                 result = 0;
             }
@@ -650,23 +628,22 @@ s32 mp_ignore_retry(u8 *list) {
 extern u16 mp_ignore_message_id[];
 extern u8 net_forward_ignore_list_callback[];
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_ignore_list(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 
-/* mp_ignore_request: (list) Start an ignore list refresh when enabled. Return 0 on send
- * failure, otherwise 1. */
-s32 mp_ignore_request(void *list) {
+/* Start an ignore list refresh when enabled. Return 0 on send failure, otherwise 1. */
+s32 mp_ignore_request(struct MpIgnoreRetryList *list) {
     u16 request[24];
     s32 result = 1;
     s32 ticks;
 
     if (*(u8 *)list != 0) {
         request[0] = mp_ignore_message_id[0];
-        *(u8 *)((u8 *)list + 8) = result;
+        list->unk_08 = result;
         ticks = timer_ticks();
-        *(s32 *)((u8 *)list + 0xC) = (s32) func_00130760(ticks, 0x24000);
+        list->unk_0C = divide_u64(ticks, 0x24000);
         net_set_request_status(medius_send_ignore_list(request, net_forward_ignore_list_callback, 0));
         if (net_get_request_status() != 0) {
             result = 0;
@@ -677,22 +654,49 @@ s32 mp_ignore_request(void *list) {
 /* localdecomp:end func_L39_006D5D68 */
 
 /* localdecomp:start func_L39_006D5DF8 */
-typedef struct { s32 words[18]; } ReceiveBlock;
-typedef struct { u8 pad0[0xC]; s32 linkOffset; u8 pad10[8]; s32 freeCount; u8 *head; } ReceivePool24;
-typedef struct { s32 (*compare)(void *, void *); s32 count; u8 **entries; } ReceivePage25;
 typedef struct {
-    u8 active; u8 pad1[3]; s32 current; u8 pending; u8 pad9[3]; s32 startedAt; s32 revision;
-    u8 pad14[0x10]; s32 capacity; ReceivePage25 pages[2]; ReceivePool24 *pool;
+    /* 0x00 */ s32 words[18];
+} ReceiveBlock;
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 linkOffset;
+    /* 0x10 */ u8 pad10[8];
+    /* 0x18 */ s32 freeCount;
+    /* 0x1C */ u8 *head;
+} ReceivePool24;
+typedef struct {
+    /* 0x00 */ s32 (*compare)(void *, void *);
+    /* 0x04 */ s32 count;
+    /* 0x08 */ u8 **entries;
+} ReceivePage25;
+typedef struct {
+    /* 0x00 */ u8 active;
+    /* 0x01 */ u8 pad1[3];
+    /* 0x04 */ s32 current;
+    /* 0x08 */ u8 pending;
+    /* 0x09 */ u8 pad9[3];
+    /* 0x0C */ s32 startedAt;
+    /* 0x10 */ s32 revision;
+    /* 0x14 */ u8 pad14[0x10];
+    /* 0x24 */ s32 capacity;
+    /* 0x28 */ ReceivePage25 pages[2];
+    /* 0x40 */ ReceivePool24 *pool;
 } ReceiveIgnoreList;
-typedef struct { u8 pad0[0x1D]; u8 ignoreReplies; u8 pad1E[0x22]; ReceiveIgnoreList *ignored; } ReceiveLobby27;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1D];
+    /* 0x1D */ u8 ignoreReplies;
+    /* 0x1E */ u8 pad1E[0x22];
+    /* 0x40 */ ReceiveIgnoreList *ignored;
+} ReceiveLobby27;
 void mp_memset(s32 *, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 
-/* mp_ignore_receive: (reply) Append an ignored account to the spare list. Publish it and
- * recycle the old entries after the final record. */
-void mp_ignore_receive(u8 *reply) {
-    ReceiveLobby27 *lobby = (ReceiveLobby27 *)mp_lobby_context;
+/*
+ * Append an ignored account to the spare list. Publish it and recycle the old entries after the
+ * final record.
+ */
+void mp_ignore_receive(struct MpIgnoreReceiveReply *reply) {
+    ReceiveLobby27 *lobby = mp_lobby_context;
     ReceiveIgnoreList *list = lobby->ignored;
     ReceivePage25 *incoming;
     ReceivePage25 *previous;
@@ -704,7 +708,7 @@ void mp_ignore_receive(u8 *reply) {
     }
     pageIndex = 0; if (!list->current) pageIndex = 1;
     incoming = &list->pages[pageIndex];
-    status = *(s32 *)(reply + 0x18);
+    status = reply->status_18;
     if (status == 0) {
         if (incoming->count < list->capacity) {
             ReceivePool24 *pool = list->pool;
@@ -727,16 +731,16 @@ void mp_ignore_receive(u8 *reply) {
             }
         }
     } else if (status != 1) {
-        if (reply[0x44]) {
+        if (reply->status_44) {
             mp_memset((s32 *)reply, 0, 0x48);
-            reply[0x44] = 1;
+            reply->status_44 = 1;
         } else {
             mp_memset((s32 *)reply, 0, 0x48);
         }
     } else {
-        reply[0x44] = status;
+        reply->status_44 = status;
     }
-    if (reply[0x44]) {
+    if (reply->status_44) {
         if (incoming->compare && incoming->count >= 2) {
             s32 i;
             for (i = incoming->count - 1; i > 0; i--) {
@@ -791,49 +795,29 @@ void mp_ignore_receive(u8 *reply) {
 
 /* localdecomp:start func_L39_006D6210 */
 typedef struct {
-    u8 pad0[0x14];
-    u8 addPending;
-    u8 pad15[3];
-    s32 addStatus;
-} AddState;
-typedef struct {
-    u8 pad0;
-    u8 pending;
-    u8 pad2[6];
-    s32 startedAt;
-    u8 padC[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x50 - 0x1D];
-    s32 connection;
-} AddLobby;
-typedef struct {
     u16 messageId;
     u8 pad2[0x26];
     s32 accountId;
 } AddRequest;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern u16 mp_ignore_message_id[];
 extern u8 net_forward_ignore_add_callback[];
-extern u8 mp_network_state[];
 s32 mp_strcpy(void *, s32);
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_ignore_add(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
-s32 net_request_check_timeout(u8 *);
+s32 net_request_check_timeout(struct NetRequestCheckRecord *);
 
-/* mp_ignore_add: (list, accountId) Ask the server to ignore an account. Return 0 for a failed
- * wait or status -989, otherwise 1. Status -988 sets the lobby error. */
+/*
+ * Ask the server to ignore an account. Return 0 for a failed wait or status -989, otherwise 1.
+ * Status -988 sets the lobby error.
+ */
 s32 mp_ignore_add(AddState *list, s32 accountId) {
     AddRequest request;
-    AddLobby *lobby;
-    u8 *network;
+    AddFilterLobby *lobby;
+    struct MpNetworkState *network;
     s32 success;
     s32 sessionKey;
 
@@ -845,11 +829,11 @@ s32 mp_ignore_add(AddState *list, s32 accountId) {
     list->addPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->startedAt = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_ignore_add(&request, net_forward_ignore_add_callback, 0));
     network = mp_network_state;
     while (list->addPending != 0) {
-        if (net_get_request_status() != 0 || *(s32 *)(network + 0x2DC) != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x38;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x38;
@@ -860,7 +844,7 @@ s32 mp_ignore_add(AddState *list, s32 accountId) {
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -885,60 +869,35 @@ s32 mp_ignore_add(AddState *list, s32 accountId) {
 __asm__(".extern D_L39_0024D760, 16");
 
 /* from rac4-decomp's func_L00_00766C00 */
-/* mp_ignore_add_reply: (reply) Record the add status and release the waiting caller. */
-void mp_ignore_add_reply(void *reply) {
-    void *list;
-    list = (*(void **)((u8 *)mp_lobby_context + 0x40));
-    (*(s8 *)((u8 *)(list) + 0x14)) = 0;
-    (*(s32 *)((u8 *)(list) + 0x18)) = (s32) (*(s32 *)((u8 *)(reply) + 0x18));
+/* Record the add status and release the waiting caller. */
+void mp_ignore_add_reply(struct MpLadderReceiveReply *reply) {
+    struct MpIgnoreAddReplyList *list;
+    list = (mp_lobby_context->ignore_list);
+    (list->unk_14) = 0;
+    (list->unk_18) = (s32) (reply->status_18);
 }
 /* localdecomp:end func_L39_006D6378 */
 
 /* localdecomp:start func_L39_006D6398 */
-typedef struct {
-    u8 pad0[0x1C];
-    u8 removePending;
-    u8 pad1D[3];
-    s32 removeStatus;
-} RemoveState;
-typedef struct {
-    u8 pad0;
-    u8 pending;
-    u8 pad2[6];
-    s32 startedAt;
-    u8 padC[4];
-    s32 error;
-    s32 firstError;
-    u8 pad18[4];
-    u8 pumping;
-    u8 pad1D[0x50 - 0x1D];
-    s32 connection;
-} RemoveLobby;
-typedef struct {
-    u16 messageId;
-    u8 pad2[0x26];
-    s32 accountId;
-} RemoveRequest;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern u16 mp_ignore_message_id[];
 extern u8 net_forward_ignore_remove_callback[];
-extern u8 mp_network_state[];
 s32 mp_strcpy(void *, s32);
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_ignore_remove(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
-s32 net_request_check_timeout(u8 *);
+s32 net_request_check_timeout(struct NetRequestCheckRecord *);
 
-/* mp_ignore_remove: (list, accountId) Remove an account from the ignore list. Return 0 for a
- * failed wait or status -989, otherwise 1. Status -988 sets the lobby error. */
+/*
+ * Remove an account from the ignore list. Return 0 for a failed wait or status -989, otherwise 1.
+ * Status -988 sets the lobby error.
+ */
 s32 mp_ignore_remove(RemoveState *list, s32 accountId) {
-    RemoveRequest request;
-    RemoveLobby *lobby;
-    u8 *network;
+    AddRequest request;
+    AddFilterLobby *lobby;
+    struct MpNetworkState *network;
     s32 success;
     s32 sessionKey;
 
@@ -950,11 +909,11 @@ s32 mp_ignore_remove(RemoveState *list, s32 accountId) {
     list->removePending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->startedAt = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_ignore_remove(&request, net_forward_ignore_remove_callback, 0));
     network = mp_network_state;
     while (list->removePending != 0) {
-        if (net_get_request_status() != 0 || *(s32 *)(network + 0x2DC) != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x13;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x13;
@@ -965,7 +924,7 @@ s32 mp_ignore_remove(RemoveState *list, s32 accountId) {
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -988,15 +947,18 @@ s32 mp_ignore_remove(RemoveState *list, s32 accountId) {
 
 /* localdecomp:start func_L39_006D6500 */
 __asm__(".extern D_L39_0024D760, 16");
-typedef struct { char pad[0x1c]; char pending; char pad2[3]; int status; } RemoveReplyState;
-typedef struct { char pad[0x40]; RemoveReplyState *ignored; } RemoveReplyLobby;
-
+typedef struct {
+    /* 0x00 */ char pad[0x1c];
+    /* 0x1C */ char pending;
+    /* 0x1D */ char pad2[3];
+    /* 0x20 */ int status;
+} RemoveReplyState;
 /* from rac4-decomp's func_L00_00766DB0 */
-/* mp_ignore_remove_reply: (reply) Record the removal status and release the waiting caller. */
-void mp_ignore_remove_reply(char *reply) {
-    RemoveReplyState *list = ((RemoveReplyLobby *)mp_lobby_context)->ignored;
+/* Record the removal status and release the waiting caller. */
+void mp_ignore_remove_reply(struct MpLadderReceiveReply *reply) {
+    RemoveReplyState *list = mp_lobby_context->ignore_list;
     list->pending = 0;
-    list->status = *(int *)(reply + 0x18);
+    list->status = reply->status_18;
 }
 /* localdecomp:end func_L39_006D6500 */
 
@@ -1013,8 +975,7 @@ typedef struct {
     s8 secondaryPending;
 } InitializeLadder;
 
-/* mp_ladder_initialize: (ladder) Invalidate the active page and timers and clear the pending
- * flags. Return the ladder service. */
+/* Invalidate the active page and timers and clear the pending flags. Return the ladder service. */
 InitializeLadder *mp_ladder_initialize(InitializeLadder *ladder) {
     ladder->active = 0;
     ladder->current = -1;
@@ -1028,9 +989,17 @@ InitializeLadder *mp_ladder_initialize(InitializeLadder *ladder) {
 /* localdecomp:end func_L39_006D6520 */
 
 /* localdecomp:start func_L39_006D6548 */
-typedef struct ResetLadder { s32 pad0; s32 current; s8 pending; s8 p9[3]; s32 startedAt; s32 revision; s8 positionPending; } ResetLadder;
+typedef struct ResetLadder {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ s32 current;
+    /* 0x08 */ s8 pending;
+    /* 0x09 */ s8 unk_09[3];
+    /* 0x0C */ s32 startedAt;
+    /* 0x10 */ s32 revision;
+    /* 0x14 */ s8 positionPending;
+} ResetLadder;
 
-/* mp_ladder_reset: (service) Drop the current rank page, timestamps and outstanding queries. */
+/* struct CheckpointLiveRecord the current rank page, timestamps and outstanding queries. */
 void mp_ladder_reset(s32 service) {
     ResetLadder *ladder = (ResetLadder *)service;
 
@@ -1043,8 +1012,7 @@ void mp_ladder_reset(s32 service) {
 /* localdecomp:end func_L39_006D6548 */
 
 /* localdecomp:start func_L39_006D6568 */
-/* mp_ladder_bytes: (base, capacity) Return the aligned pool and pointer storage needed for two
- * player ranking pages. */
+/* Return the aligned pool and pointer storage needed for two player ranking pages. */
 s32 mp_ladder_bytes(u32 base, s32 capacity) {
     extern s32 block_pool_bytes_needed(s32, s32, s32, s32);
     u32 cursor = base;
@@ -1069,31 +1037,25 @@ s32 block_pool_bytes_needed(s32, s32, s32, s32);
 s32 block_pool_create(s32, s32, s32, s32);
 void mp_memset(s32 *, s32, s32);
 
-typedef struct {
-    s32 compare;
-    s32 count;
-    s32 entries;
-} SetupPage38;
 
-/* mp_ladder_setup: (service, base, size, capacity) Prepare two pages of player rank entries
- * backed by a single pool of 0x1D8-byte records. */
+/* Prepare two pages of player rank entries backed by a single pool of 0x1D8-byte records. */
 void mp_ladder_setup(s32 service, s32 base, s32 size, s32 capacity) {
-    u8 *list = (u8 *)service;
+    struct MpLadderSetupList *list = (struct MpLadderSetupList *)service;
     u32 cursor;
     u32 alignment;
     u32 remainder;
     u32 aligned;
     s32 poolBytes;
-    SetupPage38 *firstPage;
-    SetupPage38 *secondPage;
+    SetupPage *firstPage;
+    SetupPage *secondPage;
 
-    if (*list == 0) {
+    if (list->unk_00 == 0) {
         cursor = base;
-        list[8] = 0;
-        *(s32 *)(list + 0x64) = capacity;
-        *list = 1;
+        list->unk_08 = 0;
+        list->capacity = capacity;
+        list->unk_00 = 1;
         poolBytes = block_pool_bytes_needed(cursor, capacity * 2, 0x1D8, 4);
-        *(s32 *)(list + 0x80) = block_pool_create(cursor, poolBytes, 0x1D8, 4);
+        list->unk_80 = block_pool_create(cursor, poolBytes, 0x1D8, 4);
         cursor += poolBytes;
         alignment = 4;
         remainder = cursor % alignment;
@@ -1102,15 +1064,15 @@ void mp_ladder_setup(s32 service, s32 base, s32 size, s32 capacity) {
             aligned = cursor + (alignment - remainder);
         }
         cursor = aligned;
-        *(s32 *)(list + 0x84) = cursor;
-        mp_memset((s32 *)cursor, 0, *(s32 *)(list + 0x64) * 8);
-        firstPage = (SetupPage38 *)(list + 0x68);
+        list->cursor = cursor;
+        mp_memset((s32 *)cursor, 0, list->capacity * 8);
+        firstPage = (SetupPage *)list->first_page;
         firstPage->compare = 0;
-        firstPage->entries = *(s32 *)(list + 0x84);
+        firstPage->entries = list->cursor;
         firstPage->count = 0;
-        secondPage = (SetupPage38 *)(list + 0x74);
+        secondPage = (SetupPage *)&list->first_page[12];
         secondPage->compare = 0;
-        secondPage->entries = *(s32 *)(list + 0x64) * 4 + *(s32 *)(list + 0x84);
+        secondPage->entries = list->capacity * 4 + list->cursor;
         secondPage->count = 0;
     }
 }
@@ -1118,26 +1080,28 @@ void mp_ladder_setup(s32 service, s32 base, s32 size, s32 capacity) {
 
 /* localdecomp:start func_L39_006D66B8 */
 s32 timer_ticks(void);
-long func_00130760(s32, long);
-s32 mp_ladder_request_page(void *, s32, s32, s32);
+long divide_u64(s32, long);
+s32 mp_ladder_request_page(struct MpStatsRefreshPlayersStats *, s32, s32, s32);
 
-/* mp_ladder_retry: (ladder) Retry an expired page request from rank one with the saved stat and
- * type. Return 0 on retry, 1 otherwise. */
-s32 mp_ladder_retry(void *ladder) {
+/*
+ * Retry an expired page request from rank one with the saved stat and type. Return 0 on retry, 1
+ * otherwise.
+ */
+s32 mp_ladder_retry(struct MpStatsRefreshPlayersStats *ladder) {
     s32 onTime;
     s32 now;
 
     onTime = 1;
     if (*(u8 *)ladder != 0) {
-        if (*(u8 *)((u8 *)ladder + 0x8) != 0) {
+        if (ladder->unk_08 != 0) {
             s32 ticks;
 
             ticks = timer_ticks();
-            now = (s32) func_00130760(ticks, 0x24000);
-            if ((now - *(s32 *)((u8 *)ladder + 0xC)) >= 0x3A99) {
-                *(u8 *)((u8 *)ladder + 0x8) = 0;
+            now = divide_u64(ticks, 0x24000);
+            if ((now - ladder->unk_0C) >= 0x3A99) {
+                ladder->unk_08 = 0;
                 onTime = 0;
-                mp_ladder_request_page(ladder, *(s32 *)((u8 *)ladder + 0x5C), *(s32 *)((u8 *)ladder + 0x60), 1);
+                mp_ladder_request_page(ladder, ladder->stat_id, ladder->ladder_type, 1);
             }
         }
     }
@@ -1149,7 +1113,7 @@ s32 mp_ladder_retry(void *ladder) {
 extern u16 mp_ladder_message_id[];
 extern u8 net_forward_ladder_page_callback[];
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 void dme_get_time(void *);
 s32 medius_send_ladder_page(void *, void *, s32);
 void net_set_request_status(s32);
@@ -1164,25 +1128,27 @@ typedef struct {
     s32 limit;
 } RequestPageRequest;
 
-/* mp_ladder_request_page: (ladder, statId, ladderType, firstRank) Request rankings from the
- * supplied rank and save the sort parameters. Return 0 on send failure, otherwise 1. */
-s32 mp_ladder_request_page(void *ladder, s32 statId, s32 ladderType, s32 firstRank) {
+/*
+ * Request rankings from the supplied rank and save the sort parameters. Return 0 on send failure,
+ * otherwise 1.
+ */
+s32 mp_ladder_request_page(struct MpStatsRefreshPlayersStats *ladder, s32 statId, s32 ladderType, s32 firstRank) {
     RequestPageRequest request;
     u8 scratch[0x10];
     s32 success;
 
     success = 1;
     if (*(u8 *)ladder != 0) {
-        *(s32 *)((u8 *)ladder + 0x60) = ladderType;
-        *(s32 *)((u8 *)ladder + 0x5C) = statId;
+        ladder->ladder_type = ladderType;
+        ladder->stat_id = statId;
         /* Ladder requests share the same message id prefix. */
         request.messageId = mp_ladder_message_id[0];
         request.statId = statId;
         request.ladderType = ladderType;
-        request.limit = *(s32 *)((u8 *)ladder + 0x64);
-        *(u8 *)((u8 *)ladder + 0x8) = 1;
+        request.limit = ladder->limit;
+        ladder->unk_08 = 1;
         request.firstRank = firstRank;
-        *(s32 *)((u8 *)ladder + 0xC) = func_00130760(timer_ticks(), 0x24000);
+        ladder->unk_0C = divide_u64(timer_ticks(), 0x24000);
         dme_get_time(scratch);
         net_set_request_status(medius_send_ladder_page(&request, net_forward_ladder_page_callback, 0));
         if (net_get_request_status() != 0) {
@@ -1194,16 +1160,20 @@ s32 mp_ladder_request_page(void *ladder, s32 statId, s32 ladderType, s32 firstRa
 /* localdecomp:end func_L39_006D6750 */
 
 /* localdecomp:start func_L39_006D6808 */
-typedef struct { int words[9]; } PositionReplyBlock;
-typedef struct { char pad[0x14]; char positionPending; char pad2[0x23]; PositionReplyBlock position; } PositionReplyState;
-typedef struct { char pad[0x44]; PositionReplyState *stats; } PositionReplyLobby;
+typedef struct {
+    /* 0x00 */ int words[9];
+} PositionReplyBlock;
+typedef struct {
+    /* 0x00 */ char pad[0x14];
+    /* 0x14 */ char positionPending;
+    /* 0x15 */ char pad2[0x23];
+    /* 0x38 */ PositionReplyBlock position;
+} PositionReplyState;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 
-/* mp_ladder_position_reply: (reply) Store the individual position reply and clear its wait
- * flag. */
+/* Store the individual position reply and clear its wait flag. */
 void mp_ladder_position_reply(PositionReplyBlock *reply) {
-    PositionReplyState *ladder = ((PositionReplyLobby *)mp_lobby_context)->stats;
+    PositionReplyState *ladder = mp_lobby_context->ladder;
     ladder->positionPending = 0;
     ladder->position = *reply;
 }
@@ -1212,39 +1182,57 @@ void mp_ladder_position_reply(PositionReplyBlock *reply) {
 /* localdecomp:start func_L39_006D6868 */
 __asm__(".extern D_L39_0024D760, 16");
 typedef struct { unsigned long words[4]; } __attribute__((packed)) ReceiveSlot81Block;
-typedef struct { char pad[0x15]; char pending; char pad2[2]; ReceiveSlot81Block reply; } ReceiveSlot81State;
+typedef struct {
+    /* 0x00 */ char pad[0x15];
+    /* 0x15 */ char pending;
+    /* 0x16 */ char pad2[2];
+    /* 0x18 */ ReceiveSlot81Block reply;
+} ReceiveSlot81State;
 
 /* from rac4-decomp's func_L00_00771D80 */
-/* mp_ladder_receive_slot_81: (reply) Save the secondary ladder reply from callback 81 and clear
- * its pending flag. */
+/* Save the secondary ladder reply from callback 81 and clear its pending flag. */
 void mp_ladder_receive_slot_81(ReceiveSlot81Block *reply) {
-    ReceiveSlot81State *ladder = *(ReceiveSlot81State **)((char *)mp_lobby_context + 0x44);
+    ReceiveSlot81State *ladder = mp_lobby_context->ladder;
     ladder->pending = 0;
     ladder->reply = *reply;
 }
 /* localdecomp:end func_L39_006D6868 */
 
 /* localdecomp:start func_L39_006D68C0 */
-/* Same template as `mp_ignore_receive` (see its log), offsets for the 0x1D8-byte event. */
-typedef struct { s32 words[118]; } ReceiveRankBlock;
-typedef struct { u8 pad0[0xC]; s32 linkOffset; u8 pad10[8]; s32 freeCount; u8 *head; } ReceiveRankPool;
-typedef struct { s32 (*compare)(void *, void *); s32 count; u8 **entries; } ReceiveRankPage;
 typedef struct {
-    u8 active; u8 pad1[3]; s32 current; u8 pending; u8 pad9[3]; s32 startedAt; s32 revision;
-    u8 pad14[0x50]; s32 capacity; ReceiveRankPage pages[2]; ReceiveRankPool *pool;
+    /* 0x000 */ s32 words[118];
+} ReceiveRankBlock;
+typedef struct {
+    /* 0x00 */ u8 active;
+    /* 0x01 */ u8 pad1[3];
+    /* 0x04 */ s32 current;
+    /* 0x08 */ u8 pending;
+    /* 0x09 */ u8 pad9[3];
+    /* 0x0C */ s32 startedAt;
+    /* 0x10 */ s32 revision;
+    /* 0x14 */ u8 pad14[0x50];
+    /* 0x64 */ s32 capacity;
+    /* 0x68 */ ReceivePage25 pages[2];
+    /* 0x80 */ ReceivePool24 *pool;
 } ReceiveRankLadder;
-typedef struct { u8 pad0[0x1D]; u8 ignoreReplies; u8 pad1E[0x26]; ReceiveRankLadder *stats; } ReceiveRankLobby;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1D];
+    /* 0x1D */ u8 ignoreReplies;
+    /* 0x1E */ u8 pad1E[0x26];
+    /* 0x44 */ ReceiveRankLadder *stats;
+} ReceiveRankLobby;
 void mp_memset(s32 *, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 
-/* mp_ladder_receive_rank: (reply) Buffer each player rank and publish the completed page with
- * its request timestamp. */
-void mp_ladder_receive_rank(u8 *reply) {
-    ReceiveRankLobby *lobby = (ReceiveRankLobby *)mp_lobby_context;
+/*
+ * Buffer each player rank and publish the completed page with its request timestamp. Same template
+ * as `mp_ignore_receive` (see its log), offsets for the 0x1D8-byte event.
+ */
+void mp_ladder_receive_rank(struct MpLadderReceiveReply *reply) {
+    ReceiveRankLobby *lobby = mp_lobby_context;
     ReceiveRankLadder *list = lobby->stats;
-    ReceiveRankPage *incoming;
-    ReceiveRankPage *previous;
+    ReceivePage25 *incoming;
+    ReceivePage25 *previous;
     s32 pageIndex;
     s32 status;
 
@@ -1253,10 +1241,10 @@ void mp_ladder_receive_rank(u8 *reply) {
     }
     pageIndex = 0; if (!list->current) pageIndex = 1;
     incoming = &list->pages[pageIndex];
-    status = *(s32 *)(reply + 0x18);
+    status = reply->status_18;
     if (status == 0) {
         if (incoming->count < list->capacity) {
-            ReceiveRankPool *pool = list->pool;
+            ReceivePool24 *pool = list->pool;
             u8 *node = ({ u8 *freeEntry = pool->head; if (freeEntry) { u8 *next = *(u8 **)(freeEntry + pool->linkOffset); pool->freeCount--; pool->head = next; } freeEntry; });
             if (node) {
                 s32 i, parent;
@@ -1276,16 +1264,16 @@ void mp_ladder_receive_rank(u8 *reply) {
             }
         }
     } else if (status != 1) {
-        if (reply[0x1D4]) {
+        if (reply->status_1D4) {
             mp_memset((s32 *)reply, 0, 0x1D8);
-            reply[0x1D4] = 1;
+            reply->status_1D4 = 1;
         } else {
             mp_memset((s32 *)reply, 0, 0x1D8);
         }
     } else {
-        reply[0x1D4] = status;
+        reply->status_1D4 = status;
     }
-    if (reply[0x1D4]) {
+    if (reply->status_1D4) {
         if (incoming->compare && incoming->count >= 2) {
             s32 i;
             for (i = incoming->count - 1; i > 0; i--) {
@@ -1323,7 +1311,7 @@ void mp_ladder_receive_rank(u8 *reply) {
         if (previous) {
             s32 i;
             for (i = 0; i < previous->count; i++) {
-                ReceiveRankPool *pool = list->pool;
+                ReceivePool24 *pool = list->pool;
                 u8 *node = previous->entries[i];
                 *(u8 **)(node + pool->linkOffset) = pool->head;
                 pool->head = node;
@@ -1365,44 +1353,36 @@ typedef struct {
     u8 position[0x18];
     s32 status;
 } GetPositionState;
-typedef struct {
-    u8 pad0[0x2DC];
-    s32 disconnected;
-} GetPositionNetwork;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
-extern u16 mp_ladder_message_id[];
 extern u8 net_forward_ladder_position_callback[];
-extern u8 mp_network_state[];
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_ladder_position(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 void mp_net_pump(void);
-s32 net_request_check_timeout(u8 *);
+s32 net_request_check_timeout(struct NetRequestCheckRecord *);
 
-/* mp_ladder_get_position: (ladder, accountId, statId, ladderType) Wait for one account's rank
- * in this stat. Return the position record or null on failure. */
+/* Wait for one account's rank in this stat. Return the position record or null on failure. */
 void *mp_ladder_get_position(GetPositionState *ladder, s32 accountId, s32 statId, s32 ladderType) {
     GetPositionRequest request;
     GetPositionLobby *lobby;
-    GetPositionNetwork *network;
+    struct MpNetworkState *network;
     s32 success;
 
     request.messageId = mp_ladder_message_id[0];
     request.accountId = accountId;
     request.statId = statId;
     request.ladderType = ladderType;
-    lobby = (GetPositionLobby *)mp_lobby_context;
+    lobby = mp_lobby_context;
     ladder->positionPending = 1;
     lobby->pending = 1;
     success = 1;
-    lobby->startedAt = func_00130760(timer_ticks(), 0x24000);
+    lobby->startedAt = divide_u64(timer_ticks(), 0x24000);
     net_set_request_status(medius_send_ladder_position(&request, net_forward_ladder_position_callback, 0));
-    network = (GetPositionNetwork *)mp_network_state;
+    network = (struct MpNetworkState *)mp_network_state;
     while (ladder->positionPending != 0) {
-        if (net_get_request_status() != 0 || network->disconnected != 0) {
+        if (net_get_request_status() != 0 || network->error != 0) {
             lobby->error = 0x5D;
             if (lobby->firstError == 0) {
                 lobby->firstError = 0x5D;
@@ -1413,7 +1393,7 @@ void *mp_ladder_get_position(GetPositionState *ladder, s32 accountId, s32 statId
         lobby->pumping = 1;
         mp_net_pump();
         lobby->pumping = 0;
-        if (net_request_check_timeout((u8 *)lobby) == 0) {
+        if (net_request_check_timeout(lobby) == 0) {
             success = 0;
             break;
         }
@@ -1432,8 +1412,7 @@ void *mp_ladder_get_position(GetPositionState *ladder, s32 accountId, s32 statId
 /* localdecomp:start func_L39_006D6E30 */
 void net_write_ladder_stats(s32, s32);
 
-/* mp_ladder_write_stats: (ladder, type, stats) Forward a local stats update to the network
- * service. The ladder object is unused. */
+/* Forward a local stats update to the network service. The ladder object is unused. */
 void mp_ladder_write_stats(s32 ladder, s32 type, s32 stats) {
     net_write_ladder_stats(type, stats);
 }
@@ -1442,19 +1421,16 @@ void mp_ladder_write_stats(s32 ladder, s32 type, s32 stats) {
 /* localdecomp:start func_L39_006D6E50 */
 void net_read_ladder_stats(s32, s32, s32);
 
-/* mp_ladder_read_stats: (ladder, accountId, type, statsOut) Fetch an account's stat block into
- * the output. Callers test the network result even though this wrapper is declared void. */
+/*
+ * Fetch an account's stat block into the output. Callers test the network result even though this
+ * wrapper is declared void.
+ */
 void mp_ladder_read_stats(s32 ladder, s32 accountId, s32 type, s32 statsOut) {
     net_read_ladder_stats(accountId, type, statsOut);
 }
 /* localdecomp:end func_L39_006D6E50 */
 
 /* localdecomp:start func_L39_006D6E78 */
-typedef struct {
-    s32 compare;
-    s32 count;
-    s32 entries;
-} InitializePage;
 typedef struct {
     s8 pending;
     u8 pad1[3];
@@ -1464,7 +1440,7 @@ typedef struct {
     s8 available;
     u8 padE[2];
     s32 capacity;
-    InitializePage page;
+    SetupPage page;
     s32 pool;
     s32 pointers;
 } InitializeCityList;
@@ -1472,8 +1448,10 @@ s32 block_pool_bytes_needed(s32, s32, s32, s32);
 s32 block_pool_create(s32, s32, s32, s32);
 void mp_memset(s32 *, s32, s32);
 
-/* mp_cities_initialize: (storage, size, capacity) Set up a single pool of 100-byte location
- * records and a pointer array. Return the service address. */
+/*
+ * Set up a single pool of 100-byte location records and a pointer array. Return the service
+ * address.
+ */
 s32 mp_cities_initialize(s32 storage, s32 size, s32 capacity) {
     InitializeCityList *list = (InitializeCityList *)storage;
     u32 cursor;
@@ -1482,7 +1460,7 @@ s32 mp_cities_initialize(s32 storage, s32 size, s32 capacity) {
     u32 aligned;
     u32 base;
     s32 poolBytes;
-    InitializePage *page;
+    SetupPage *page;
 
     list->pending = 0;
     list->startedAt = -1;
@@ -1526,7 +1504,7 @@ typedef struct {
     s8 available;
 } ResetCityList;
 
-/* mp_cities_reset: (service) Invalidate the city list and clear the outstanding request flags. */
+/* Invalidate the city list and clear the outstanding request flags. */
 void mp_cities_reset(s32 service) {
     ResetCityList *list = (ResetCityList *)service;
     list->pending = 0;
@@ -1538,9 +1516,7 @@ void mp_cities_reset(s32 service) {
 /* localdecomp:end func_L39_006D6F60 */
 
 /* localdecomp:start func_L39_006D6F80 */
-extern s32 block_pool_bytes_needed(s32, s32, s32, s32);
-/* align_006D6F80: (address, alignment) Return the next aligned address, keeping an aligned one
- * unchanged. */
+/* Return the next aligned address, keeping an aligned one unchanged. */
 static __inline__ u32 align_006D6F80(u32 address, u32 alignment) {
     u32 result = address % alignment;
     if (result != 0) {
@@ -1548,8 +1524,7 @@ static __inline__ u32 align_006D6F80(u32 address, u32 alignment) {
     }
     return address;
 }
-/* mp_cities_bytes: (base, capacity) Return the header, pool and pointer storage required for
- * the given city capacity. */
+/* Return the header, pool and pointer storage required for the given city capacity. */
 s32 mp_cities_bytes(s32 base, s32 capacity) {
     u32 cursor = align_006D6F80(base + 0x28, 4);
     cursor += block_pool_bytes_needed(cursor, capacity, 0x64, 4);
@@ -1598,22 +1573,23 @@ typedef struct {
     s32 connection;
 } RequestLobby;
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 extern u16 mp_city_message_id[];
 extern u8 net_forward_city_list_callback[];
 s32 mp_strcpy(void *, s32);
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 medius_send_city_list(void *, void *, s32);
 void net_set_request_status(s32);
 s32 net_get_request_status(void);
 
-/* mp_cities_request: (service) Return cached locations to the pool before requesting the new
- * list. Return 1 on dispatch or 0 on failure. */
+/*
+ * Return cached locations to the pool before requesting the new list. Return 1 on dispatch or 0 on
+ * failure.
+ */
 s32 mp_cities_request(void *service) {
     Request request;
-    RequestCityList *list = (RequestCityList *)service;
-    RequestLobby *lobby = (RequestLobby *)mp_lobby_context;
+    RequestCityList *list = service;
+    RequestLobby *lobby = mp_lobby_context;
     RequestPage *page;
     RequestPool *pool;
     s32 i;
@@ -1626,7 +1602,7 @@ s32 mp_cities_request(void *service) {
     request.messageId = mp_city_message_id[0];
     mp_strcpy(request.sessionKey, sessionKey);
     list->pending = 1;
-    list->startedAt = (s32) func_00130760(timer_ticks(), 0x24000);
+    list->startedAt = divide_u64(timer_ticks(), 0x24000);
     list->available = 0;
     page = &list->page;
     i = 0;
@@ -1656,16 +1632,8 @@ s32 mp_cities_request(void *service) {
 /* localdecomp:end func_L39_006D7018 */
 
 /* localdecomp:start func_L39_006D7138 */
-/* Best: 428 diff by count (mostly offset shift; 325 before the .data fix put small strings on lui).
- * Structure is right: pool alloc + binary-heap push (cmp(arr[p],arr[i]) swaps, p never recomputed),
- * 5 fixed entries 0x4B..0x4F with 7/16/11/7/6-byte name copies (memcpy from aligned D_ arrays: copies match).
- * Still differs: register allocation (retail arg0=s5, q=s4; mine swapped), retail first block computes
- * h=&q->heap into $v0 before the cap check and keeps item in $a3 (no move/beql), and blocks 2-5 hold h in
- * both s3 and s2 (inline param copy) - hint the first block and the 5 adds are a separate inline taking h.
- * Tried: open-coding alloc in block 1 (worse), next-temp ordering in alloc. */
 void *memcpy(void *, const void *, unsigned int);
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 typedef struct {
     u8 pad0[0x18];
     s32 id;
@@ -1710,8 +1678,12 @@ extern char mp_fallback_city_77[11] __attribute__((aligned(4), section(".data"))
 extern char mp_fallback_city_78[7] __attribute__((aligned(4), section(".data")));
 extern char mp_fallback_city_79[6] __attribute__((aligned(4), section(".data")));
 
-/* mp_cities_receive: (reply) Accept successful location ids 40 through 99. On the last reply
- * supply fallback cities 75 through 79 if the list is empty, then publish it. */
+/*
+ * Accept successful location ids 40 through 99. On the last reply supply fallback cities 75
+ * through 79 if the list is empty, then publish it. Structure is right: pool alloc + binary-heap
+ * push (cmp(arr[p],arr[i]) swaps, p never recomputed), 5 fixed entries 0x4B..0x4F with
+ * 7/16/11/7/6-byte name copies (memcpy from aligned D_ arrays: copies match).
+ */
 void mp_cities_receive(ReceiveReply62 *reply) {
     ReceiveLobby66 *lobby = mp_lobby_context;
     ReceiveCityList *list = lobby->locations;
@@ -1916,25 +1888,17 @@ LINKER_REMNANT("asm/levels", func_L39_006D7810);
 
 /* localdecomp:start func_L39_006D7818 */
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 
 typedef struct {
     u8 pad0[0xC];
     s8 secondaryPending;
 } FinishSecondaryState;
-typedef struct {
-    u8 pad0[0x1D];
-    u8 ignoreReplies;
-    u8 pad1[0x78 - 0x1E];
-    FinishSecondaryState *locations;
-} FinishSecondaryLobby;
 
-/* mp_cities_finish_secondary: Clear the city's secondary wait flag unless callbacks are
- * suppressed. */
+/* Clear the city's secondary wait flag unless callbacks are suppressed. */
 void mp_cities_finish_secondary(void) {
-    FinishSecondaryLobby *lobby = (FinishSecondaryLobby *)mp_lobby_context;
-    FinishSecondaryState *cities = lobby->locations;
-    if (lobby->ignoreReplies == 0) {
+    struct MpLobbyContext *lobby = (struct MpLobbyContext *)mp_lobby_context;
+    FinishSecondaryState *cities = lobby->cities;
+    if (lobby->unk_1D[0] == 0) {
         cities->secondaryPending = 0;
     }
 }
@@ -1942,19 +1906,18 @@ void mp_cities_finish_secondary(void) {
 
 /* localdecomp:start func_L39_006D7838 */
 s32 timer_ticks(void);
-long func_00130760(s32, long);
+long divide_u64(s32, long);
 s32 mp_cities_request(void *);
 
-/* mp_cities_retry: (cities) Retry a city query older than 15 seconds. Return 0 for a retry,
- * otherwise 1. */
-s32 mp_cities_retry(u8 *cities) {
+/* Retry a city query older than 15 seconds. Return 0 for a retry, otherwise 1. */
+s32 mp_cities_retry(struct MpCitiesRetryCities *cities) {
     s32 result = 1;
 
-    if (cities[0] != 0) {
-        s32 now = func_00130760(timer_ticks(), 0x24000);
+    if (cities->unk_00 != 0) {
+        s32 now = divide_u64(timer_ticks(), 0x24000);
 
-        if (now - *(s32 *)(cities + 4) >= 0x3A99) {
-            cities[0] = 0;
+        if (now - cities->unk_04 >= 0x3A99) {
+            cities->unk_00 = 0;
             mp_cities_request(cities);
             result = 0;
         }
@@ -1965,12 +1928,10 @@ s32 mp_cities_retry(u8 *cities) {
 
 /* localdecomp:start func_L39_006D78B8 */
 __asm__(".extern D_L39_0024D760, 16");
-extern void *mp_lobby_context;
 s32 placement_new(s32, s32);
 s32 mp_lobby_initialize(s32, s32);
 
-/* mp_lobby_attach: (storage, size) Construct the lobby in caller storage and install its global
- * pointer. */
+/* Construct the lobby in caller storage and install its global pointer. */
 void mp_lobby_attach(s32 storage, s32 size) {
     s32 header;
     header = placement_new(0x88, storage);
@@ -1983,9 +1944,9 @@ __asm__(".extern D_L39_0024D760, 16");
 extern void mp_lobby_dispose(void *, s32);
 
 /* from rac4-decomp's func_L00_007731F8 */
-/* mp_lobby_detach: Clear the active lobby pointer and return its former value. */
+/* Clear the active lobby pointer and return its former value. */
 s32 mp_lobby_detach(void) {
-    void *previous;
+    struct MpLobbyContext *previous;
     mp_lobby_dispose(mp_lobby_context, 2);
     previous = mp_lobby_context;
     mp_lobby_context = 0;
@@ -2031,7 +1992,7 @@ typedef struct {
 } InitializeLobby;
 extern s32 net_menu_callbacks[];
 void net_set_reservation_callback(s32);
-void mp_lobby_reset(void *);
+void mp_lobby_reset(struct MpLobbyResetLobby *);
 void *mp_lobby_make_account(u32);
 s32 mp_lobby_account_bytes(u32);
 void *mp_lobby_make_buddy(u32);
@@ -2136,9 +2097,10 @@ void mp_news_receive_slot_79();
 void mp_news_receive_slot_80();
 void mp_news_receive_transfer();
 
-/* mp_lobby_initialize: (storage, size) Place the fixed services after the 0x88-byte header.
- * Save the rest for lists, register reply callbacks and reset the session. Return the lobby
- * address. */
+/*
+ * Place the fixed services after the 0x88-byte header. Save the rest for lists, register reply
+ * callbacks and reset the session. Return the lobby address.
+ */
 s32 mp_lobby_initialize(s32 storage, s32 size) {
     InitializeLobby *lobby = (InitializeLobby *)storage;
 
@@ -2297,14 +2259,12 @@ s32 mp_lobby_initialize(s32 storage, s32 size) {
 /* localdecomp:end func_L39_006D7930 */
 
 /* localdecomp:start func_L39_006D8060 */
-extern s32 net_menu_callbacks[];
 void mp_memset(s32 *, s32, s32);
 void net_set_reservation_callback(s32);
 void mp_lobby_release_lists(void *);
 void vendor_upgrade_step_empty(void *);
 
-/* mp_lobby_dispose: (lobby, flags) Unregister callbacks and release list storage. Bit zero of
- * flags also frees the lobby object. */
+/* Unregister callbacks and release list storage. Bit zero of flags also frees the lobby object. */
 void mp_lobby_dispose(void *lobby, s32 flags) {
     mp_memset(net_menu_callbacks, 0, 0x148);
     net_set_reservation_callback(0);
@@ -2352,31 +2312,30 @@ void mp_channel_reset(s32);
 void mp_session_reset(s32);
 void mp_news_reset(s32);
 
-/* mp_lobby_reset: (lobby) Reset session state in every service, including the optional game and
- * city lists. */
-void mp_lobby_reset(void *lobby) {
+/* Reset session state in every service, including the optional game and city lists. */
+void mp_lobby_reset(struct MpLobbyResetLobby *lobby) {
     s32 gameList;
     s32 cities;
 
     mp_lobby_clear_errors();
-    mp_account_reset((*(s32 *)((u8 *)lobby + 0x30)));
-    mp_buddies_reset((*(s32 *)((u8 *)lobby + 0x34)));
-    mp_clan_reset((*(s32 *)((u8 *)lobby + 0x38)));
-    gameList = *(s32 *)((u8 *)lobby + 0x70);
+    mp_account_reset((lobby->account));
+    mp_buddies_reset((lobby->buddies));
+    mp_clan_reset((lobby->clan));
+    gameList = lobby->game_list;
     if (gameList != 0) {
         mp_game_list_reset(gameList);
     }
-    mp_game_reset((*(s32 *)((u8 *)lobby + 0x3C)));
-    mp_ignore_reset((*(s32 *)((u8 *)lobby + 0x40)));
-    mp_ladder_reset((*(s32 *)((u8 *)lobby + 0x44)));
-    cities = *(s32 *)((u8 *)lobby + 0x78);
+    mp_game_reset((lobby->game));
+    mp_ignore_reset((lobby->unk_40));
+    mp_ladder_reset((lobby->unk_44));
+    cities = lobby->cities;
     if (cities != 0) {
         mp_cities_reset(cities);
     }
-    mp_player_lookup_reset((*(s32 *)((u8 *)lobby + 0x48)));
-    mp_channel_reset((*(s32 *)((u8 *)lobby + 0x4C)));
-    mp_session_reset((*(s32 *)((u8 *)lobby + 0x50)));
-    mp_news_reset((*(s32 *)((u8 *)lobby + 0x54)));
+    mp_player_lookup_reset((lobby->unk_48));
+    mp_channel_reset((lobby->channels));
+    mp_session_reset((lobby->connection));
+    mp_news_reset((lobby->unk_54));
 }
 /* localdecomp:end func_L39_006D80F8 */
 
@@ -2385,19 +2344,18 @@ s32 placement_new(s32, s32);
 s32 mp_cities_initialize(s32, s32, s32);
 s32 mp_cities_bytes(s32, s32);
 
-/* mp_lobby_reserve_cities: (lobby, capacity) Reserve city list storage once. Return the
- * initialized or existing city list address. */
-s32 mp_lobby_reserve_cities(void *lobby, s32 capacity) {
+/* Reserve city list storage once. Return the initialized or existing city list address. */
+s32 mp_lobby_reserve_cities(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x7C)) == 0) {
-        bytes = mp_cities_bytes((*(s32 *)((u8 *)lobby + 0x2C)), capacity);
-        *(s32 *)((u8 *)lobby + 0x78) = mp_cities_initialize(placement_new(0x28, (*(s32 *)((u8 *)lobby + 0x2C))), bytes, capacity);
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
-        *(u8 *)((u8 *)lobby + 0x7C) = 1U;
+    if ((lobby->unk_7C) == 0) {
+        bytes = mp_cities_bytes((lobby->memory), capacity);
+        lobby->unk_78 = mp_cities_initialize(placement_new(0x28, (lobby->memory)), bytes, capacity);
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
+        lobby->unk_7C = 1U;
     }
-    return (*(s32 *)((u8 *)lobby + 0x78));
+    return (lobby->unk_78);
 }
 /* localdecomp:end func_L39_006D8198 */
 
@@ -2406,19 +2364,20 @@ s32 placement_new(s32, s32);
 s32 mp_game_list_initialize(s32, s32, s32);
 s32 mp_game_list_bytes(s32, s32);
 
-/* mp_lobby_reserve_games: (lobby, capacity) Reserve game list and filter storage once. Return
- * the initialized or existing game list address. */
-s32 mp_lobby_reserve_games(void *lobby, s32 capacity) {
+/*
+ * Reserve game list and filter storage once. Return the initialized or existing game list address.
+ */
+s32 mp_lobby_reserve_games(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x74)) == 0) {
-        bytes = mp_game_list_bytes((*(s32 *)((u8 *)lobby + 0x2C)), capacity);
-        *(s32 *)((u8 *)lobby + 0x70) = mp_game_list_initialize(placement_new(0x4C, (*(s32 *)((u8 *)lobby + 0x2C))), bytes, capacity);
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
-        *(u8 *)((u8 *)lobby + 0x74) = 1U;
+    if ((lobby->unk_74) == 0) {
+        bytes = mp_game_list_bytes((lobby->memory), capacity);
+        lobby->unk_70 = mp_game_list_initialize(placement_new(0x4C, (lobby->memory)), bytes, capacity);
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
+        lobby->unk_74 = 1U;
     }
-    return (*(s32 *)((u8 *)lobby + 0x70));
+    return (lobby->unk_70);
 }
 /* localdecomp:end func_L39_006D8228 */
 
@@ -2426,17 +2385,16 @@ s32 mp_lobby_reserve_games(void *lobby, s32 capacity) {
 s32 mp_news_bytes(s32);
 void mp_news_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_news: (lobby, capacity) Reserve space once for news and advance the lobby
- * buffer by the aligned allocation size. */
-void mp_lobby_reserve_news(void *lobby, s32 capacity) {
+/* Reserve space once for news and advance the lobby buffer by the aligned allocation size. */
+void mp_lobby_reserve_news(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x58)) == 0) {
-        bytes = mp_news_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_news_setup((*(s32 *)((u8 *)lobby + 0x54)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x58) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_58) == 0) {
+        bytes = mp_news_bytes((lobby->memory));
+        mp_news_setup((lobby->service_54), (lobby->memory), bytes, capacity);
+        lobby->unk_58 = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D82B8 */
@@ -2445,17 +2403,16 @@ void mp_lobby_reserve_news(void *lobby, s32 capacity) {
 s32 mp_buddies_storage_bytes(s32);
 void mp_buddies_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_buddies: (lobby, capacity) Reserve space once for buddies and advance the
- * lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_buddies(void *lobby, s32 capacity) {
+/* Reserve space once for buddies and advance the lobby buffer by the aligned allocation size. */
+void mp_lobby_reserve_buddies(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x59)) == 0) {
-        bytes = mp_buddies_storage_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_buddies_setup((*(s32 *)((u8 *)lobby + 0x34)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x59) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_59) == 0) {
+        bytes = mp_buddies_storage_bytes((lobby->memory));
+        mp_buddies_setup((lobby->service_34), (lobby->memory), bytes, capacity);
+        lobby->unk_59 = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D8338 */
@@ -2464,17 +2421,16 @@ void mp_lobby_reserve_buddies(void *lobby, s32 capacity) {
 s32 mp_ignore_bytes(u32, s32);
 void mp_ignore_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_ignore: (lobby, capacity) Reserve space once for ignore and advance the
- * lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_ignore(void *lobby, s32 capacity) {
+/* Reserve space once for ignore and advance the lobby buffer by the aligned allocation size. */
+void mp_lobby_reserve_ignore(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x61)) == 0) {
-        bytes = ((s32 (*)(s32))mp_ignore_bytes)((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_ignore_setup((*(s32 *)((u8 *)lobby + 0x40)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x61) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_61) == 0) {
+        bytes = ((s32 (*)(s32))mp_ignore_bytes)((lobby->memory));
+        mp_ignore_setup((lobby->service_40), (lobby->memory), bytes, capacity);
+        lobby->unk_61 = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D83B8 */
@@ -2483,17 +2439,16 @@ void mp_lobby_reserve_ignore(void *lobby, s32 capacity) {
 s32 mp_ladder_bytes(u32, s32);
 void mp_ladder_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_ranks: (lobby, capacity) Reserve space once for ranks and advance the lobby
- * buffer by the aligned allocation size. */
-void mp_lobby_reserve_ranks(void *lobby, s32 capacity) {
+/* Reserve space once for ranks and advance the lobby buffer by the aligned allocation size. */
+void mp_lobby_reserve_ranks(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x62)) == 0) {
-        bytes = ((s32 (*)(s32))mp_ladder_bytes)((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_ladder_setup((*(s32 *)((u8 *)lobby + 0x44)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x62) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_62) == 0) {
+        bytes = ((s32 (*)(s32))mp_ladder_bytes)((lobby->memory));
+        mp_ladder_setup((lobby->service_44), (lobby->memory), bytes, capacity);
+        lobby->unk_62 = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D8438 */
@@ -2502,17 +2457,18 @@ void mp_lobby_reserve_ranks(void *lobby, s32 capacity) {
 s32 mp_clan_member_bytes(s32);
 void mp_clan_member_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_clan_members: (lobby, capacity) Reserve space once for clan members and
- * advance the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_clan_members(void *lobby, s32 capacity) {
+/*
+ * Reserve space once for clan members and advance the lobby buffer by the aligned allocation size.
+ */
+void mp_lobby_reserve_clan_members(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x5A)) == 0) {
-        bytes = mp_clan_member_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_clan_member_setup((*(s32 *)((u8 *)lobby + 0x38)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x5A) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_5A) == 0) {
+        bytes = mp_clan_member_bytes((lobby->memory));
+        mp_clan_member_setup((lobby->service_38), (lobby->memory), bytes, capacity);
+        lobby->unk_5A = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D84B8 */
@@ -2521,17 +2477,19 @@ void mp_lobby_reserve_clan_members(void *lobby, s32 capacity) {
 s32 mp_clan_message_bytes(s32);
 void mp_clan_message_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_clan_messages: (lobby, capacity) Reserve space once for clan messages and
- * advance the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_clan_messages(void *lobby, s32 capacity) {
+/*
+ * Reserve space once for clan messages and advance the lobby buffer by the aligned allocation
+ * size.
+ */
+void mp_lobby_reserve_clan_messages(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x5B)) == 0) {
-        bytes = mp_clan_message_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_clan_message_setup((*(s32 *)((u8 *)lobby + 0x38)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x5B) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_5B) == 0) {
+        bytes = mp_clan_message_bytes((lobby->memory));
+        mp_clan_message_setup((lobby->service_38), (lobby->memory), bytes, capacity);
+        lobby->unk_5B = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D8538 */
@@ -2540,17 +2498,19 @@ void mp_lobby_reserve_clan_messages(void *lobby, s32 capacity) {
 s32 mp_clan_sent_invite_bytes(s32);
 void mp_clan_sent_invite_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_outgoing_invitations: (lobby, capacity) Reserve space once for outgoing
- * invitations and advance the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_outgoing_invitations(void *lobby, s32 capacity) {
+/*
+ * Reserve space once for outgoing invitations and advance the lobby buffer by the aligned
+ * allocation size.
+ */
+void mp_lobby_reserve_outgoing_invitations(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x5C)) == 0) {
-        bytes = mp_clan_sent_invite_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_clan_sent_invite_setup((*(s32 *)((u8 *)lobby + 0x38)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x5C) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_5C) == 0) {
+        bytes = mp_clan_sent_invite_bytes((lobby->memory));
+        mp_clan_sent_invite_setup((lobby->service_38), (lobby->memory), bytes, capacity);
+        lobby->unk_5C = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D85B8 */
@@ -2559,17 +2519,19 @@ void mp_lobby_reserve_outgoing_invitations(void *lobby, s32 capacity) {
 s32 mp_clan_incoming_invite_bytes(s32);
 void mp_clan_incoming_invite_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_incoming_invitations: (lobby, capacity) Reserve space once for incoming
- * invitations and advance the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_incoming_invitations(void *lobby, s32 capacity) {
+/*
+ * Reserve space once for incoming invitations and advance the lobby buffer by the aligned
+ * allocation size.
+ */
+void mp_lobby_reserve_incoming_invitations(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x5D)) == 0) {
-        bytes = mp_clan_incoming_invite_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_clan_incoming_invite_setup((*(s32 *)((u8 *)lobby + 0x38)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x5D) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_5D) == 0) {
+        bytes = mp_clan_incoming_invite_bytes((lobby->memory));
+        mp_clan_incoming_invite_setup((lobby->service_38), (lobby->memory), bytes, capacity);
+        lobby->unk_5D = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D8638 */
@@ -2578,17 +2540,16 @@ void mp_lobby_reserve_incoming_invitations(void *lobby, s32 capacity) {
 s32 mp_clan_ladder_bytes(s32);
 void mp_clan_ladder_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_clan_ranks: (lobby, capacity) Reserve space once for clan ranks and advance
- * the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_clan_ranks(void *lobby, s32 capacity) {
+/* Reserve space once for clan ranks and advance the lobby buffer by the aligned allocation size. */
+void mp_lobby_reserve_clan_ranks(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x5E)) == 0) {
-        bytes = mp_clan_ladder_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_clan_ladder_setup((*(s32 *)((u8 *)lobby + 0x38)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x5E) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_5E) == 0) {
+        bytes = mp_clan_ladder_bytes((lobby->memory));
+        mp_clan_ladder_setup((lobby->service_38), (lobby->memory), bytes, capacity);
+        lobby->unk_5E = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D86B8 */
@@ -2597,17 +2558,16 @@ void mp_lobby_reserve_clan_ranks(void *lobby, s32 capacity) {
 s32 mp_clan_challenge_bytes(s32);
 void mp_clan_challenge_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_challenges: (lobby, capacity) Reserve space once for challenges and advance
- * the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_challenges(void *lobby, s32 capacity) {
+/* Reserve space once for challenges and advance the lobby buffer by the aligned allocation size. */
+void mp_lobby_reserve_challenges(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x5F)) == 0) {
-        bytes = mp_clan_challenge_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_clan_challenge_setup((*(s32 *)((u8 *)lobby + 0x38)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x5F) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_5F) == 0) {
+        bytes = mp_clan_challenge_bytes((lobby->memory));
+        mp_clan_challenge_setup((lobby->service_38), (lobby->memory), bytes, capacity);
+        lobby->unk_5F = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D8738 */
@@ -2616,17 +2576,19 @@ void mp_lobby_reserve_challenges(void *lobby, s32 capacity) {
 s32 mp_clan_history_bytes(s32);
 void mp_clan_history_setup(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_challenge_history: (lobby, capacity) Reserve space once for challenge
- * history and advance the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_challenge_history(void *lobby, s32 capacity) {
+/*
+ * Reserve space once for challenge history and advance the lobby buffer by the aligned allocation
+ * size.
+ */
+void mp_lobby_reserve_challenge_history(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x60)) == 0) {
-        bytes = mp_clan_history_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_clan_history_setup((*(s32 *)((u8 *)lobby + 0x38)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x60) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_60) == 0) {
+        bytes = mp_clan_history_bytes((lobby->memory));
+        mp_clan_history_setup((lobby->service_38), (lobby->memory), bytes, capacity);
+        lobby->unk_60 = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D87B8 */
@@ -2635,17 +2597,19 @@ void mp_lobby_reserve_challenge_history(void *lobby, s32 capacity) {
 s32 mp_channel_player_bytes(s32);
 void mp_channel_setup_players(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_channel_players: (lobby, capacity) Reserve space once for channel players
- * and advance the lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_channel_players(void *lobby, s32 capacity) {
+/*
+ * Reserve space once for channel players and advance the lobby buffer by the aligned allocation
+ * size.
+ */
+void mp_lobby_reserve_channel_players(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x63)) == 0) {
-        bytes = mp_channel_player_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_channel_setup_players((*(s32 *)((u8 *)lobby + 0x4C)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x63) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_63) == 0) {
+        bytes = mp_channel_player_bytes((lobby->memory));
+        mp_channel_setup_players((lobby->channels), (lobby->memory), bytes, capacity);
+        lobby->unk_63 = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D8838 */
@@ -2654,17 +2618,16 @@ void mp_lobby_reserve_channel_players(void *lobby, s32 capacity) {
 s32 mp_channel_list_bytes(s32);
 void mp_channel_setup_list(s32, s32, s32, s32);
 
-/* mp_lobby_reserve_channels: (lobby, capacity) Reserve space once for channels and advance the
- * lobby buffer by the aligned allocation size. */
-void mp_lobby_reserve_channels(void *lobby, s32 capacity) {
+/* Reserve space once for channels and advance the lobby buffer by the aligned allocation size. */
+void mp_lobby_reserve_channels(struct MpLobbyReserveRecord *lobby, s32 capacity) {
     s32 bytes;
 
-    if ((*(u8 *)((u8 *)lobby + 0x64)) == 0) {
-        bytes = mp_channel_list_bytes((*(s32 *)((u8 *)lobby + 0x2C)));
-        mp_channel_setup_list((*(s32 *)((u8 *)lobby + 0x4C)), (*(s32 *)((u8 *)lobby + 0x2C)), bytes, capacity);
-        *(u8 *)((u8 *)lobby + 0x64) = 1U;
-        *(s32 *)((u8 *)lobby + 0x28) = (s32) ((*(s32 *)((u8 *)lobby + 0x28)) - bytes);
-        *(s32 *)((u8 *)lobby + 0x2C) = (s32) ((*(s32 *)((u8 *)lobby + 0x2C)) + bytes);
+    if ((lobby->unk_64) == 0) {
+        bytes = mp_channel_list_bytes((lobby->memory));
+        mp_channel_setup_list((lobby->channels), (lobby->memory), bytes, capacity);
+        lobby->unk_64 = 1U;
+        lobby->unk_28 = (s32) ((lobby->unk_28) - bytes);
+        lobby->memory = (s32) ((lobby->memory) + bytes);
     }
 }
 /* localdecomp:end func_L39_006D88B8 */
@@ -2709,8 +2672,10 @@ typedef struct {
 
 void vendor_upgrade_step_empty(void *);
 
-/* mp_lobby_release_lists: (context) Disable each allocated list, release standalone game and
- * city lists and rewind the buffer to the end of the fixed services. */
+/*
+ * Disable each allocated list, release standalone game and city lists and rewind the buffer to the
+ * end of the fixed services.
+ */
 void mp_lobby_release_lists(void *context) {
     ReleaseListsLobby *lobby = (ReleaseListsLobby *)context;
 
@@ -2784,11 +2749,13 @@ void mp_lobby_release_lists(void *context) {
 /* localdecomp:start func_L39_006D8AD8 */
 extern s32 net_get_request_status(void);
 extern s32 timer_ticks(void);
-extern long func_00130760(s32, long);
+extern long divide_u64(s32, long);
 
-/* net_request_check_timeout: (request) Return 0 for a network error or expired request,
- * recording the first error as well as the current one. Return 1 otherwise. */
-s32 net_request_check_timeout(u8 *request) {
+/*
+ * Return 0 for a network error or expired request, recording the first error as well as the
+ * current one. Return 1 otherwise.
+ */
+s32 net_request_check_timeout(struct NetRequestCheckRecord *request) {
     s32 result = 1;
     s32 error;
     s32 elapsed;
@@ -2796,26 +2763,26 @@ s32 net_request_check_timeout(u8 *request) {
     if (net_get_request_status() != 0) {
         error = 8;
     } else {
-        if (*(u8 *)((u8 *)request + 0x1) == 0) {
+        if (request->unk_01 == 0) {
             goto done;
         }
-        if (*(s32 *)((u8 *)request + 0x8) == 0) {
+        if (request->unk_08 == 0) {
             goto done;
         }
-        if (*(s32 *)((u8 *)request + 0xC) <= 0) {
+        if (request->unk_0C <= 0) {
             goto done;
         }
-        elapsed = (s32)func_00130760(timer_ticks(), 0x24000) - *(s32 *)((u8 *)request + 0x8);
-        if (*(s32 *)((u8 *)request + 0xC) < elapsed) {
+        elapsed = (s32)divide_u64(timer_ticks(), 0x24000) - request->unk_08;
+        if (request->unk_0C < elapsed) {
             /* Error 2 is a timeout. Error 8 indicates transport failure. */
             error = 2;
         } else {
             goto done;
         }
     }
-    *(s32 *)((u8 *)request + 0x10) = error;
-    if (*(s32 *)((u8 *)request + 0x14) == 0) {
-        *(s32 *)((u8 *)request + 0x14) = error;
+    request->error_10 = error;
+    if (request->error_14 == 0) {
+        request->error_14 = error;
     }
     result = 0;
 done:
@@ -2824,24 +2791,16 @@ done:
 /* localdecomp:end func_L39_006D8AD8 */
 
 /* localdecomp:start func_L39_006D8B88 */
-typedef struct UpdateNetwork {
-    u8 pad0[0x2D8];
-    s32 gameDisconnected;
-    s32 disconnected;
-    u8 pad2E0[4];
-    u8 online;
-} UpdateNetwork;
-extern u8 mp_network_state[];
 s32 net_get_request_status(void);
 s32 net_session_is_open(void);
 s32 net_get_world_id(void);
 s32 mp_news_retry(void *);
 s32 mp_buddies_retry(void *);
 s32 mp_clan_retry_lists(void *);
-s32 mp_ignore_retry(u8 *);
-s32 mp_ladder_retry(void *);
-s32 mp_cities_retry(u8 *);
-s32 mp_game_list_poll(void *);
+s32 mp_ignore_retry(struct MpIgnoreRetryList *);
+s32 mp_ladder_retry(struct MpStatsRefreshPlayersStats *);
+s32 mp_cities_retry(struct MpCitiesRetryCities *);
+s32 mp_game_list_poll(struct MpGameListRecord *);
 s32 mp_game_poll(void *);
 s32 mp_channel_poll(void *);
 
@@ -2869,13 +2828,15 @@ typedef struct UpdateLobby {
     s32 gameDisconnectFrames;
 } UpdateLobby;
 
-/* mp_lobby_update: (lobby) Check for sustained disconnects and poll the active lists, game and
- * channel services. Return 0 when offline or a checked update fails, otherwise 1. */
+/*
+ * Check for sustained disconnects and poll the active lists, game and channel services. Return 0
+ * when offline or a checked update fails, otherwise 1.
+ */
 s32 mp_lobby_update(UpdateLobby *lobby)
 {
     s32 success;
     success = 1;
-    if (((UpdateNetwork *)mp_network_state)->online == 0) {
+    if (mp_network_state->active == 0) {
         return 0;
     }
     if (net_get_request_status() != 0) {
@@ -2885,7 +2846,7 @@ s32 mp_lobby_update(UpdateLobby *lobby)
         }
         success = 0;
     }
-    if (((UpdateNetwork *)mp_network_state)->disconnected != 0) {
+    if (mp_network_state->error != 0) {
         lobby->disconnectFrames++;
     } else {
         lobby->disconnectFrames = 0;
@@ -2899,7 +2860,7 @@ s32 mp_lobby_update(UpdateLobby *lobby)
         success = 0;
     }
     if (net_session_is_open() != 0) {
-        if (((UpdateNetwork *)mp_network_state)->gameDisconnected != 0) {
+        if (mp_network_state->update_status != 0) {
             lobby->gameDisconnectFrames++;
         } else {
             lobby->gameDisconnectFrames = 0;
@@ -2951,7 +2912,6 @@ s32 mp_lobby_update(UpdateLobby *lobby)
 extern u8 net_forward_chat_line_callback[];
 extern u8 net_forward_server_error_callback[];
 extern u8 net_world_id_changed_callback[];
-extern u8 mp_network_state[];
 
 s32 medius_initialize(void *, void *);
 void net_set_request_status(s32);
@@ -2959,11 +2919,13 @@ s32 net_get_request_status(void);
 void net_setup_world(s32);
 void net_set_world_id(s32);
 
-/* mp_lobby_start: (lobby) Initialize the lobby transport, mark the network active and clear the
- * world id. Return 1 on success, 0 on transport failure. */
-s32 mp_lobby_start(void *lobby) {
+/*
+ * Initialize the lobby transport, mark the network active and clear the world id. Return 1 on
+ * success, 0 on transport failure.
+ */
+s32 mp_lobby_start(struct MpLobbyStartLobby *lobby) {
     s32 callbacks[16];
-    u8 *network;
+    struct MpNetworkState *network;
     s32 firstError;
 
     callbacks[0] = (s32)net_forward_chat_line_callback;
@@ -2972,17 +2934,17 @@ s32 mp_lobby_start(void *lobby) {
     callbacks[8] = (s32)net_world_id_changed_callback;
     net_set_request_status(medius_initialize(callbacks, &callbacks[12]));
     if (net_get_request_status() != 0) {
-        firstError = *(s32 *)((u8 *)lobby + 0x14);
-        *(s32 *)((u8 *)lobby + 0x10) = 5;
+        firstError = lobby->first_error;
+        lobby->unk_10 = 5;
         if (firstError == 0) {
-            *(s32 *)((u8 *)lobby + 0x14) = 5;
+            lobby->first_error = 5;
         }
         return 0;
     }
     network = mp_network_state;
-    *(u8 *)(network + 0x2E6) = 0;
-    *(s32 *)(network + 0x2E8) = 0;
-    *(u8 *)(network + 0x2E4) = 1;
+    network->update_lobby = 0;
+    network->real_time = 0;
+    network->active = 1;
     net_setup_world(1);
     net_set_world_id(-1);
     return 1;
@@ -3003,8 +2965,7 @@ s32 net_world_shutdown_stub(void);
 void medius_shutdown(void);
 void mp_session_disconnect(void *);
 
-/* mp_lobby_stop: (lobby) Clear the online flag, close any active session and shut down the
- * transport. Return 1. */
+/* Clear the online flag, close any active session and shut down the transport. Return 1. */
 s32 mp_lobby_stop(StopLobby *lobby) {
     mp_lobby_online[0] = 0;
     net_world_shutdown_stub();

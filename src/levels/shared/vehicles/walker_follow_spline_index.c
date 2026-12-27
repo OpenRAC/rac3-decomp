@@ -1,8 +1,8 @@
 #include "common.h"
 #include "names/levels/data_03.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L03_004495A8 */
@@ -21,8 +21,20 @@ void walker_follow_spline_index(int moby, int spline_index) {
 /* localdecomp:end func_L03_004495A8 */
 
 /* localdecomp:start func_L03_004495E8 */
-typedef struct { s32 count; s32 pad[3]; vu0_v4 pts[1]; } WalkerSpline;
-typedef struct { u8 pad[0x34]; f32 f34; s32 w38; u8 pad3C[0xC4 - 0x3C]; WalkerSpline *wC4; s16 hC8; s16 hCA; } SplineFollowWalker;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 pad[3];
+    /* 0x10 */ vu0_v4 pts[1];
+} WalkerSpline;
+typedef struct {
+    /* 0x00 */ u8 pad[0x34];
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad3C[0xC4 - 0x3C];
+    /* 0xC4 */ WalkerSpline *unk_C4;
+    /* 0xC8 */ s16 unk_C8;
+    /* 0xCA */ s16 unk_CA;
+} SplineFollowWalker;
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec_length(void *);
 extern f32 vec3_dot(void *, void *);
@@ -33,7 +45,7 @@ extern void walker_set_spline(s32, s32, s16, s16);
    flag 0x400 is set) and moves on to the next point, wrapping round, once the moby has passed
    it. */
 void walker_follow_spline(int moby_addr, int spline_addr) {
-    u8 *moby = (u8 *)moby_addr;
+    struct Moby *moby = (struct Moby *)moby_addr;
     WalkerSpline *spline = (WalkerSpline *)spline_addr;
     SplineFollowWalker *walker;
     f32 goal[4];
@@ -46,36 +58,36 @@ void walker_follow_spline(int moby_addr, int spline_addr) {
     if (walker == 0) {
         return;
     }
-    if (spline != walker->wC4) {
+    if (spline != walker->unk_C4) {
         walker_set_spline(moby_addr, spline_addr, 1, -1);
     }
-    lookahead = walker->f34 * 10.0f + 1.0f;
-    vec_sub_ba(goal, &spline->pts[walker->hC8], moby + 0x10);
-    if (!(walker->w38 & 0x400)) {
+    lookahead = walker->unk_34 * 10.0f + 1.0f;
+    vec_sub_ba(goal, &spline->pts[walker->unk_C8], &moby->position);
+    if (!(walker->unk_38 & 0x400)) {
         goal[2] = 0.0f;
     }
     vec_set_length(goal, goal, lookahead);
-    vec_add_ab(goal, goal, moby + 0x10);
+    vec_add_ab(goal, goal, &moby->position);
     walker_step_facing_point(moby, goal);
-    previous = walker->hC8 - walker->hCA;
+    previous = walker->unk_C8 - walker->unk_CA;
     if (previous < 0) {
         previous += spline->count;
     } else if (previous >= spline->count) {
         previous -= spline->count;
     }
-    vec_sub_ba(segment, &spline->pts[walker->hC8], &spline->pts[previous]);
-    if (!(walker->w38 & 0x400)) {
+    vec_sub_ba(segment, &spline->pts[walker->unk_C8], &spline->pts[previous]);
+    if (!(walker->unk_38 & 0x400)) {
         segment[2] = 0.0f;
     }
-    pass_distance = vec_length(segment) - walker->f34;
+    pass_distance = vec_length(segment) - walker->unk_34;
     vec_set_length(segment, segment, 1.0f);
-    vec_sub_ab(from_previous, moby + 0x10, &spline->pts[previous]);
+    vec_sub_ab(from_previous, &moby->position, &spline->pts[previous]);
     if (pass_distance < vec3_dot(from_previous, segment)) {
-        walker->hC8 += walker->hCA;
-        if (walker->hC8 < 0) {
-            walker->hC8 += spline->count;
-        } else if (walker->hC8 >= spline->count) {
-            walker->hC8 -= spline->count;
+        walker->unk_C8 += walker->unk_CA;
+        if (walker->unk_C8 < 0) {
+            walker->unk_C8 += spline->count;
+        } else if (walker->unk_C8 >= spline->count) {
+            walker->unk_C8 -= spline->count;
         }
     }
 }
@@ -97,21 +109,27 @@ void walker_set_spline_index(s32 moby, s32 spline_index, s16 direction, s16 poin
 /* localdecomp:end func_L03_004497E8 */
 
 /* localdecomp:start func_L03_00449838 */
-extern void *moby_get_walker(void *);
 extern s32 spline_nearest_point_index(void *, void *, f32);
-typedef struct { u8 pad[0x9C]; s32 w9C; u8 padA0[0x24]; s32 wC4; s16 hC8; s16 hCA; } SplineAttachWalker;
+typedef struct {
+    /* 0x00 */ u8 pad[0x9C];
+    /* 0x9C */ s32 unk_9C;
+    /* 0xA0 */ u8 padA0[0x24];
+    /* 0xC4 */ s32 spline;
+    /* 0xC8 */ s16 point;
+    /* 0xCA */ s16 direction;
+} SplineAttachWalker;
 
 /* Attaches the moby's walker to a spline with a step direction (hCA) and a current point; a
    point of -1 picks the one nearest the moby. */
 void walker_set_spline(s32 moby, s32 spline, s16 direction, s16 point) {
     SplineAttachWalker *walker = moby_get_walker((void *)moby);
-    walker->w9C |= 4;
-    walker->wC4 = spline;
-    walker->hCA = direction;
+    walker->unk_9C |= 4;
+    walker->spline = spline;
+    walker->direction = direction;
     if (point == -1) {
-        walker->hC8 = spline_nearest_point_index((u8 *)moby + 0x10, (void *)spline, 0.0f);
+        walker->point = spline_nearest_point_index((u8 *)moby + 0x10, (void *)spline, 0.0f);
     } else {
-        walker->hC8 = point;
+        walker->point = point;
     }
 }
 /* localdecomp:end func_L03_00449838 */

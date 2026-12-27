@@ -1,38 +1,41 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_save.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_movie.h"
+#include "structs/mp_level_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_emit_startup_sprite */
 typedef unsigned int U128_0027B100 __attribute__((mode(TI)));
-extern u8 *mp_packet_cursor_0027B100;
+extern struct MpPacketCursor *mp_packet_cursor_0027B100;
 extern u8 *mp_packet_cursor;
 __asm__(".extern mp_packet_cursor_0027B100, 16");
 extern U128_0027B100 mp_startup_sprite_tag;
 
-/* mp_emit_startup_sprite: Append a three-quadword DIRECT transfer to the frame chain. It draws
-   a fixed sprite before the loading text. */
+/*
+ * Append a three-quadword DIRECT transfer to the frame chain. It draws a fixed sprite before the
+ * loading text.
+ */
 void mp_emit_startup_sprite(void) {
-    *(u32 *)(mp_packet_cursor_0027B100 + 0) = 0x10000003;
-    *(u32 *)(mp_packet_cursor_0027B100 + 4) = 0;
-    *(u32 *)(mp_packet_cursor_0027B100 + 8) = 0;
-    *(u32 *)(mp_packet_cursor_0027B100 + 12) = 0x50000003;
-    { u8 *cursor = mp_packet_cursor_0027B100; mp_packet_cursor_0027B100 = cursor + 16; *(U128_0027B100 *)(cursor + 16) = mp_startup_sprite_tag; }
-    { u8 *cursor = mp_packet_cursor_0027B100; u8 *vertices = cursor + 16; mp_packet_cursor_0027B100 = vertices;
-    *(unsigned long *)(cursor + 16) = 0x101;
-    *(unsigned long *)(vertices + 8) = 0x80000000UL;
-    *(unsigned long *)(vertices + 16) = 0x8FE86FF8UL;
-    *(unsigned long *)(vertices + 24) = 0x8FE88FF8UL;
+    *(u32 *)&mp_packet_cursor_0027B100->unk_00 = 0x10000003;
+    *(u32 *)&mp_packet_cursor_0027B100->mp_packet_cursor_00292_ff0 = 0;
+    *(u32 *)&mp_packet_cursor_0027B100->unk_08 = 0;
+    *(u32 *)&mp_packet_cursor_0027B100->unk_0C = 0x50000003;
+    { struct MpPacketCursor *cursor = mp_packet_cursor_0027B100; mp_packet_cursor_0027B100 = (struct MpPacketCursor *)&cursor->mp_font_print_tag; *(vu0_q *)&cursor->mp_font_print_tag = mp_startup_sprite_tag; }
+    { struct MpPacketCursor *cursor = mp_packet_cursor_0027B100; struct MpEmitStartupVertices *vertices = &cursor->mp_font_print_tag; mp_packet_cursor_0027B100 = (struct MpPacketCursor *)vertices;
+    *(unsigned long *)&cursor->mp_font_print_tag = 0x101;
+    *(unsigned long *)&vertices->unk_08 = 0x80000000UL;
+    *(unsigned long *)&vertices->unk_10 = 0x8FE86FF8UL;
+    *(unsigned long *)&vertices->unk_18 = 0x8FE88FF8UL;
     }
-    mp_packet_cursor = mp_packet_cursor_0027B100 + 32;
+    mp_packet_cursor = (u8 *)mp_packet_cursor_0027B100 + 32;
 }
 /* localdecomp:end mp_emit_startup_sprite */
 /* localdecomp:start mp_front_end_loop */
-typedef struct {
-    u8 pad[0xB7];
-    u8 language;
-} BootOptions;
 extern u8 mp_front_end_card_prompts;
 __asm__(".extern mp_front_end_card_prompts, 1");
 extern s32 mp_frame_number;
@@ -58,7 +61,7 @@ __asm__(".extern mp_screen_height, 16");
 extern s32 mp_screen_width;
 __asm__(".extern mp_screen_width, 16");
 extern char *mp_loading_strings[] __attribute__((section(".sdata")));
-extern BootOptions mp_player_settings;
+extern struct MpPlayerSettings mp_player_settings;
 extern s32 mp_vram_layout[];
 extern void mp_initialize_front_end(void);
 extern void mp_emit_draw_environment(void);
@@ -89,8 +92,10 @@ extern s32 net_control_init(void);
 extern s32 iop_free(s32 value);
 extern void mp_run_level_transition(void);
 
-/* mp_front_end_loop: Run the executable's front end. Poll the card and pads while drawing the
-   loading screen, then request the level 39 lobby and return to main. */
+/*
+ * Run the executable's front end. Poll the card and pads while drawing the loading screen, then
+ * request the level 39 lobby and return to main.
+ */
 void mp_front_end_loop(void) {
     s32 finished = 0;
     s32 scratch;
@@ -152,31 +157,14 @@ void mp_front_end_loop(void) {
 /* localdecomp:end mp_front_end_loop */
 
 /* localdecomp:start mp_frame_hook_stub */
-/* mp_frame_hook_stub: Do nothing. The frame update still calls this hook. */
+/* Do nothing. The frame update still calls this hook. */
 void mp_frame_hook_stub(void) {
 }
 /* localdecomp:end mp_frame_hook_stub */
 
 /* localdecomp:start mp_update_startup_card_prompt */
-typedef struct {
-    u8 p0[8];
-    s32 cardType;
-    s32 freeClusters;
-    s32 cardResult;
-    s32 formatted;
-    s16 selectedSlot;
-    u8 p1A[0x15C - 0x1A];
-    s32 state;
-    u8 p160[4];
-    s32 request;
-    s32 requestCard;
-} CardStatus;
-typedef struct {
-    u8 p0[0x1A4];
-    s32 buttons;
-} PromptPad;
-extern CardStatus mp_memcard_block_0027B410;
-extern PromptPad *mp_primary_pad_0027B410;
+extern struct MpMemcardBlock mp_memcard_block_0027B410;
+extern struct MpPrimaryPad *mp_primary_pad_0027B410;
 __asm__(".extern mp_primary_pad_0027B410, 16");
 extern s32 mp_card_prompt_state;
 __asm__(".extern mp_card_prompt_state, 4");
@@ -190,9 +178,10 @@ extern s32 func_00120048(char *dst, const char *format, ...);
 extern void mp_init_prompt_box(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern void mp_layout_text_box(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6);
 
-/* mp_update_startup_card_prompt: Check the first memory card before entering the lobby. Show a
-   localized warning for a missing card or insufficient space and allow the player to dismiss
-   it. */
+/*
+ * Check the first memory card before entering the lobby. Show a localized warning for a missing
+ * card or insufficient space and allow the player to dismiss it.
+ */
 void mp_update_startup_card_prompt(void) {
     s16 textBox[16];
     s32 fade;
@@ -220,21 +209,21 @@ void mp_update_startup_card_prompt(void) {
     case 3:
         mp_card_prompt_active = 1;
         if (mp_memcard_block_0027B410.state == 2 && mp_memcard_block_0027B410.request < 0) {
-            if (mp_memcard_block_0027B410.cardType != 2 || (mp_memcard_block_0027B410.formatted != 0 && mp_memcard_block_0027B410.selectedSlot < -1 && mp_memcard_block_0027B410.freeClusters < 600)) {
-                if (mp_memcard_block_0027B410.cardType != 2) {
+            if (mp_memcard_block_0027B410.type != 2 || (mp_memcard_block_0027B410.formatted != 0 && mp_memcard_block_0027B410.file_status < -1 && mp_memcard_block_0027B410.free_clusters < 600)) {
+                if (mp_memcard_block_0027B410.type != 2) {
                     mp_card_prompt_state = 2;
-                } else if (mp_memcard_block_0027B410.selectedSlot != -4) {
+                } else if (mp_memcard_block_0027B410.file_status != -4) {
                     mp_card_prompt_state = 3;
                 }
-                mp_memcard_block_0027B410.cardResult = 0;
+                mp_memcard_block_0027B410.result = 0;
                 if (mp_memcard_block_0027B410.request < 0) {
-                    mp_memcard_block_0027B410.requestCard = 0;
+                    mp_memcard_block_0027B410.request_card = 0;
                     mp_memcard_block_0027B410.request = 7;
                 }
             } else {
-                mp_memcard_block_0027B410.cardResult = 0;
+                mp_memcard_block_0027B410.result = 0;
                 if (mp_memcard_block_0027B410.request < 0) {
-                    mp_memcard_block_0027B410.requestCard = 0;
+                    mp_memcard_block_0027B410.request_card = 0;
                     mp_memcard_block_0027B410.request = 7;
                 }
                 mp_card_prompt_active = 0;
@@ -244,9 +233,9 @@ void mp_update_startup_card_prompt(void) {
     check:
         /* Ignore input for the first 76 frames. */
         if (mp_card_prompt_frames >= 0x4C && (mp_primary_pad_0027B410->buttons & 0xFFFF0FFF)) {
-            mp_memcard_block_0027B410.cardResult = 0;
+            mp_memcard_block_0027B410.result = 0;
             if (mp_memcard_block_0027B410.request < 0) {
-                mp_memcard_block_0027B410.requestCard = 0;
+                mp_memcard_block_0027B410.request_card = 0;
                 mp_memcard_block_0027B410.request = 7;
             }
             mp_card_prompt_active = 0;
@@ -267,21 +256,20 @@ void mp_update_startup_card_prompt(void) {
 }
 /* localdecomp:end mp_update_startup_card_prompt */
 /* localdecomp:start mp_load_front_end_assets */
-/* The loaded multiplayer data: a table of { offset, size } parts at its start. */
-typedef struct { s32 offset; s32 size; } ArchivePart;
-typedef struct { u8 pad00[0x18]; u8 *selectedSlot; } LoadMemory;
-typedef struct { u8 pad000[0x64C]; s32 baseSector; u8 pad650[0x688 - 0x650]; s32 archiveSector; s32 archiveSectors; } DiscDirectory;
-typedef struct { u8 pad00[0x2C]; s32 count; } TextDirectory;
-extern LoadMemory mp_memory_slots;
-extern DiscDirectory mp_disc_directory;
-extern TextDirectory mp_string_table_info;
+extern struct MpMemorySlots mp_memory_slots;
+extern struct MpDiscDirectory mp_disc_directory;
+extern struct MpStringTableInfo mp_string_table_info;
 extern u8 D_00278ED0[];
 extern s32 D_00241D68;
 __asm__(".extern D_00241D68, 16");
 extern void *D_002442EC;
 /* The multiplayer header pointer is the third word of a small-data run at 0x00240288; as a field
    at an offset its store stays out of the call's delay slot (docs/build/globals.md). */
-typedef struct { s32 state; s32 step; u8 *header; } MenuLoadState;
+typedef struct {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 step;
+    /* 0x08 */ u8 *header;
+} MenuLoadState;
 extern MenuLoadState mp_menu_load_state_0027B6F8 __attribute__((section(".sdata")));
 extern s32 *mp_string_directory;
 __asm__(".extern mp_string_directory, 16");
@@ -290,8 +278,11 @@ extern void func_0028BBE0(u8 *, u32);
 extern void mp_load_bank_from_memory(s32, s32);
 extern void mp_load_hud_resources(void);
 
-/* mp_load_front_end_assets: Read the multiplayer archive, unpack the font resources and select
-   a string table by language. Relocate each text pointer in place. */
+/*
+ * Read the multiplayer archive, unpack the font resources and select a string table by language.
+ * Relocate each text pointer in place. The loaded multiplayer data: a table of { offset, size }
+ * parts at its start.
+ */
 void mp_load_front_end_assets(void) {
     u8 *archive;
     u8 *workspace;
@@ -300,8 +291,8 @@ void mp_load_front_end_assets(void) {
     s32 index;
     ArchivePart *parts;
 
-    archive = mp_memory_slots.selectedSlot + 0x400000;
-    mp_start_disc_read((s32)archive, mp_disc_directory.archiveSector + mp_disc_directory.baseSector, mp_disc_directory.archiveSectors);
+    archive = mp_memory_slots.selected_slot + 0x400000;
+    mp_start_disc_read((s32)archive, mp_disc_directory.archive_sector + mp_disc_directory.base_64C, mp_disc_directory.archive_sectors);
     workspace = archive + 0x200000;
     mp_poll_disc_read(1);
     parts = (ArchivePart *)archive;
@@ -335,8 +326,8 @@ void mp_load_front_end_assets(void) {
         languagePart = archive + parts[4].offset;
         break;
     }
-    func_0028BBE0(languagePart, (u32)mp_memory_slots.selectedSlot);
-    strings = (s32 *)mp_memory_slots.selectedSlot;
+    func_0028BBE0(languagePart, (u32)mp_memory_slots.selected_slot);
+    strings = (s32 *)mp_memory_slots.selected_slot;
     /* The first string starts just after the 16-byte directory entries. */
     mp_string_table_info.count = (u32)strings[0] >> 4;
     mp_string_directory = strings;

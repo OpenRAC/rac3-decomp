@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_AUDIO_SOUND_SET_VOLUME_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_AUDIO_SOUND_SET_VOLUME_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef moby_spawn
 #define moby_spawn func_003C2868_003A5AF8
 #undef sce_gs_sync_v

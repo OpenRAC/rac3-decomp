@@ -4,10 +4,16 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_map_moby_position.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_ui_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_network.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_005DC4C0 */
 extern u8 *mp_moby_instances;
-extern void moby_level_up(u8 *, s32 *, s32 *);
+extern void moby_level_up(struct Moby *, s32 *, s32 *);
 
 /* Gives the map screen position of the moby with the given index. Returns 0, with the position
    zeroed, when the index is negative. */
@@ -26,20 +32,9 @@ s32 mp_map_moby_position(s32 moby_index, s32 *out_x, s32 *out_y) {
 /* localdecomp:end func_L39_005DC4C0 */
 
 /* localdecomp:start func_L39_005DC508 */
-typedef struct {
-    u8 pad60[0x60];
-    s32 f60[8];
-    u8 pad80[0x28];
-    s32 fA8[8];
-} S_005DC508_e;
 
-typedef struct {
-    u8 pad[0x20C];
-    S_005DC508_e *f20C;
-} S_005DC508_t;
 
-extern S_005DC508_t mp_score_table_005DC508;
-extern u8 *mp_moby_instances;
+extern struct MpScoreTable mp_score_table_005DC508;
 extern u8 *mp_player_objects[] __attribute__((section(".sdata")));
 extern f32 vec_distance_squared(void *, void *);
 
@@ -54,17 +49,17 @@ s32 mp_map_is_visible_to_team(void *position, s32 team, s32 viewer_team) {
     visible = team == viewer_team;
     if (visible == 0) {
         for (j = 0; j < 8; j++) {
-            u8 *ratchet = mp_player_objects[j];
-            if (ratchet != 0 && *(s32 *)(ratchet + 0x2548) == viewer_team) {
-                if (vec_distance_squared(ratchet + 0xA0, position) < 1225.0f) {
+            struct MpHero *ratchet = mp_player_objects[j];
+            if (ratchet != 0 && ratchet->team == viewer_team) {
+                if (vec_distance_squared(&ratchet->position, position) < 1225.0f) {
                     visible = 1;
                     break;
                 }
             }
         }
         for (i = 0; i < 8; i++) {
-            if (mp_score_table_005DC508.f20C->f60[i] >= 0 && mp_score_table_005DC508.f20C->fA8[i] == viewer_team) {
-                if (vec_distance_squared(mp_moby_instances + (mp_score_table_005DC508.f20C->f60[i] << 8) + 0x10, position) < 2500.0f) {
+            if (mp_score_table_005DC508.tbl->unk_60[i] >= 0 && mp_score_table_005DC508.tbl->unk_A8[i] == viewer_team) {
+                if (vec_distance_squared(mp_moby_instances + (mp_score_table_005DC508.tbl->unk_60[i] << 8) + 0x10, position) < 2500.0f) {
                     visible = 1;
                     break;
                 }
@@ -76,16 +71,10 @@ s32 mp_map_is_visible_to_team(void *position, s32 team, s32 viewer_team) {
 /* localdecomp:end func_L39_005DC508 */
 
 /* localdecomp:start func_L39_005DC648 */
-typedef struct {
-    u8 p0[0x40]; s32 f40; s32 f44; u8 p48[0x18]; s32 f60[8]; u8 p80[8]; s32 f88; s32 f8C;
-} S_005DC648_inner;
-typedef struct { u8 p0[0x20C]; S_005DC648_inner *f20C; } S_005DC648_t;
-typedef struct { u8 p0[8]; struct { u8 p0[0x10]; s32 (*f10)(void *, s32); } *f8; u8 p0C[0x44]; s32 f50; } S_005DC648_obj;
-typedef struct { u8 p0[4]; s32 f4; u8 p8[8]; } S_005DC648_g;
-typedef struct { u8 r, g, b, a; u8 pad[12]; } S_005DC648_c;
+typedef struct { u8 p0[8]; struct { u8 p0[0x10]; s32 (*f10)(void *, s32); } *unk_08; u8 unk_0C[0x44]; s32 unk_50; } S_005DC648_obj;
 
-extern S_005DC648_t mp_score_table_005DC648;
-extern S_005DC648_g mp_gui_manager[];
+extern struct MpScoreTable mp_score_table_005DC648;
+extern CardScreenRecheckGuiManager mp_gui_manager[];
 extern u8 mp_map_image_colour[];
 extern u8 mp_map_cursor_colour[];
 extern u8 mp_map_self_colour[];
@@ -128,7 +117,7 @@ void mp_map_screen_start(s32 screen) {
     f32 base0_x, base0_y, base1_x, base1_y, node_x, node_y;
     S_005DC648_obj *element;
     void *g;
-    S_005DC648_g *list;
+    CardScreenRecheckGuiManager *list;
     s32 i;
 
     image_unpacker_set_source_mp(image_unpacker_get(0), mp_gui_image_buffer_get(0), 0);
@@ -176,13 +165,13 @@ void mp_map_screen_start(s32 screen) {
     gui_element_set_colour(0x50006, (mp_map_image_colour[3] << 24) | (mp_map_image_colour[2] << 16) | (mp_map_image_colour[1] << 8) | mp_map_image_colour[0]);
     gui_element_set_size(0x50006, 0.8f, 0.7f);
     list = mp_gui_manager;
-    if (list->f4) g = list;
+    if (list->unk_04) g = list;
     else g = gui_manager_init();
     element = gui_page_find_element(gui_manager_current_page(g), 0x50006);
-    if (element == 0 || element->f8->f10(element, mp_sprite_type_id) == 0) {
+    if (element == 0 || element->unk_08->f10(element, mp_sprite_type_id) == 0) {
         element = 0;
     }
-    element->f50 = image_unpacker_get(0);
+    element->unk_50 = image_unpacker_get(0);
     gui_element_set_sprite(0x50006, 1);
     gui_element_set_text(0x50023, text_get(0x12A5));
     gui_element_set_text(0x50024, text_get(0x12A6));
@@ -204,7 +193,7 @@ void mp_map_screen_start(s32 screen) {
     gui_element_set_size(0x50008, 0.05f, 0.062000003f);
     gui_element_set_sprite(0x50008, 0xED1C);
     gui_element_set_flags(0x50008, 1, 1);
-    mp_map_moby_position(mp_score_table_005DC648.f20C->f40, (s32 *)&base0_x, (s32 *)&base0_y);
+    mp_map_moby_position(mp_score_table_005DC648.tbl->unk_40[0], (s32 *)&base0_x, (s32 *)&base0_y);
     gui_element_set_position(0x50009, base0_x, base0_y);
     gui_element_set_size(0x50009, 0.05f, 0.062000003f);
     gui_element_set_flags(0x50009, 1, 1);
@@ -212,13 +201,13 @@ void mp_map_screen_start(s32 screen) {
     gui_element_set_shadow_offset(0x50009, 0.002f, 0.002f);
     gui_l01_element_set_alignment(0x50009, 3, 3);
     gui_element_set_sprite(0x50009, 0xED33);
-    gui_element_set_rotation(0x50009, mp_map_moby_icon_rotation(mp_score_table_005DC648.f20C->f40));
-    if (mp_score_table_005DC648.f20C->f88 == 0) {
+    gui_element_set_rotation(0x50009, mp_map_moby_icon_rotation(mp_score_table_005DC648.tbl->unk_40[0]));
+    if (mp_score_table_005DC648.tbl->arr[0] == 0) {
         gui_element_set_colour(0x50009, 0x60000000 | (mp_map_team0_colour[2] << 16) | (mp_map_team0_colour[1] << 8) | mp_map_team0_colour[0]);
     } else {
         gui_element_set_colour(0x50009, 0x60000000 | (mp_map_team1_colour[2] << 16) | (mp_map_team1_colour[1] << 8) | mp_map_team1_colour[0]);
     }
-    mp_map_moby_position(mp_score_table_005DC648.f20C->f44, (s32 *)&base1_x, (s32 *)&base1_y);
+    mp_map_moby_position(mp_score_table_005DC648.tbl->unk_40[1], (s32 *)&base1_x, (s32 *)&base1_y);
     gui_element_set_position(0x5000A, base1_x, base1_y);
     gui_element_set_size(0x5000A, 0.05f, 0.062000003f);
     gui_element_set_flags(0x5000A, 1, 1);
@@ -226,16 +215,16 @@ void mp_map_screen_start(s32 screen) {
     gui_element_set_shadow_offset(0x5000A, 0.002f, 0.002f);
     gui_l01_element_set_alignment(0x5000A, 3, 3);
     gui_element_set_sprite(0x5000A, 0xED33);
-    gui_element_set_rotation(0x5000A, mp_map_moby_icon_rotation(mp_score_table_005DC648.f20C->f44));
+    gui_element_set_rotation(0x5000A, mp_map_moby_icon_rotation(mp_score_table_005DC648.tbl->unk_40[1]));
     gui_element_set_colour(0x5000A, 0x60000000 | (mp_map_team1_colour[2] << 16) | (mp_map_team1_colour[1] << 8) | mp_map_team1_colour[0]);
-    if (mp_score_table_005DC648.f20C->f8C == 0) {
+    if (mp_score_table_005DC648.tbl->arr[1] == 0) {
         gui_element_set_colour(0x5000A, 0x60000000 | (mp_map_team0_colour[2] << 16) | (mp_map_team0_colour[1] << 8) | mp_map_team0_colour[0]);
     } else {
         gui_element_set_colour(0x5000A, 0x60000000 | (mp_map_team1_colour[2] << 16) | (mp_map_team1_colour[1] << 8) | mp_map_team1_colour[0]);
     }
     i = 0x5000B;
     do {
-        if (mp_map_moby_position(mp_score_table_005DC648.f20C->f60[i - 0x5000B], (s32 *)&node_x, (s32 *)&node_y) != 0) {
+        if (mp_map_moby_position(mp_score_table_005DC648.tbl->unk_60[i - 0x5000B], (s32 *)&node_x, (s32 *)&node_y) != 0) {
             gui_element_set_position(i, node_x, node_y);
             gui_element_set_flags(i, 1, 1);
         } else {
@@ -297,22 +286,18 @@ void mp_map_screen_start(s32 screen) {
 /* localdecomp:end func_L39_005DC648 */
 
 /* localdecomp:start func_L39_005DD258 */
-typedef struct {
-    u8 pad[136];
-    s32 f88[2];
-} MpTeamBaseTable;
 
-extern MpTeamBaseTable *team_code_table[];
+extern struct TeamCodeTable *team_code_table[];
 
 /* Returns the index, 0 or 1, of the base that belongs to the hero's team. */
-long mp_team_base_index(u8 *ratchet) {
-    s32 team = *(s32 *)(ratchet + 0x2548);
-    MpTeamBaseTable *bases = team_code_table[0];
+long mp_team_base_index(struct MpMapRatchet *ratchet) {
+    s32 team = ratchet->team;
+    struct TeamCodeTable *bases = team_code_table[0];
     long index;
 
-    if (bases->f88[0] == team) {
+    if (bases->tbl[0] == team) {
         index = 0;
-    } else if (bases->f88[1] == team) {
+    } else if (bases->tbl[1] == team) {
         index = 1;
     } else if (team) {
         index = 1;
@@ -324,43 +309,24 @@ long mp_team_base_index(u8 *ratchet) {
 /* localdecomp:end func_L39_005DD258 */
 
 /* localdecomp:start func_L39_005DD290 */
-typedef struct {
-    u8 pad40[0x40];
-    s32 f40[8];
-    s32 f60[8];
-    u8 pad80[0x28];
-    s32 fA8[8];
-} S_005DD290_e;
 
-typedef struct {
-    u8 pad[0x20C];
-    S_005DD290_e *f20C;
-} S_005DD290_t;
 
-typedef struct {
-    u8 pad[0xC60];
-    s32 fC60;
-    s32 fC64;
-} S_005DD290_g;
-
-extern S_005DD290_t mp_score_table;
-extern u8 *mp_moby_instances;
-extern long mp_team_base_index(u8 *);
-extern void moby_level_up(u8 *, s32 *, s32 *);
+extern struct MpScoreTable mp_score_table;
+extern long mp_team_base_index(struct MpMapRatchet *);
 
 /* Gives the map position of what the hero has selected: the chosen node if the hero's team still
    owns it, otherwise the chosen base, after resetting the selection to the team's own base. */
-void mp_map_selection_position(u8 *ratchet, s32 *out_x, s32 *out_y) {
-    S_005DD290_g *selection = *(S_005DD290_g **)(ratchet + 0x2558);
-    s32 node = selection->fC64;
-    u8 *moby;
+void mp_map_selection_position(struct MpMapRatchet *ratchet, s32 *out_x, s32 *out_y) {
+    MpMapMoveSelectionView *selection = ratchet->selection;
+    s32 node = selection->unk_C64;
+    struct Moby *moby;
 
-    if (node >= 0 && mp_score_table.f20C->fA8[node] == *(s32 *)(ratchet + 0x2548)) {
-        moby = mp_moby_instances + (mp_score_table.f20C->f60[node] << 8);
+    if (node >= 0 && mp_score_table.tbl->unk_A8[node] == ratchet->team) {
+        moby = mp_moby_instances + (mp_score_table.tbl->unk_60[node] << 8);
     } else {
-        (*(S_005DD290_g **)(ratchet + 0x2558))->fC64 = -1;
-        (*(S_005DD290_g **)(ratchet + 0x2558))->fC60 = ((s32 (*)(u8 *))mp_team_base_index)(ratchet);
-        moby = mp_moby_instances + (mp_score_table.f20C->f40[(*(S_005DD290_g **)(ratchet + 0x2558))->fC60] << 8);
+        ((MpMapMoveSelectionView *)ratchet->selection)->unk_C64 = -1;
+        ((MpMapMoveSelectionView *)ratchet->selection)->unk_C60 = ((s32 (*)(u8 *))mp_team_base_index)(ratchet);
+        moby = mp_moby_instances + (mp_score_table.tbl->unk_40[((MpMapMoveSelectionView *)ratchet->selection)->unk_C60] << 8);
     }
     moby_level_up(moby, out_x, out_y);
 }
@@ -371,15 +337,14 @@ __asm__(".extern D_001D81E0_sda, 4");
 extern float D_001D81E0_sda;
 extern float angle_add(float, float);
 
-/* Returns the map icon rotation for a moby: its yaw (+0xF8) plus a constant offset. */
-float mp_map_icon_rotation(void *moby) {
-    return angle_add(*(float *)((char *)moby + 0xF8), D_001D81E0_sda);
+/* Returns the map icon rotation for a moby: its yaw plus a constant offset. */
+float mp_map_icon_rotation(struct Moby *moby) {
+    return angle_add(moby->rotation.z, D_001D81E0_sda);
 }
 /* localdecomp:end func_L39_005DD370 */
 
 /* localdecomp:start func_L39_005DD390 */
-extern u8 *mp_moby_instances;
-extern float mp_map_icon_rotation(void *);
+extern float mp_map_icon_rotation(struct Moby *);
 /* Returns the map icon rotation of the moby with the given index, or 0 when the index is
    negative. */
 float mp_map_moby_icon_rotation(s32 moby_index) {

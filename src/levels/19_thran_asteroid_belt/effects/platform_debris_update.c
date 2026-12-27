@@ -3,14 +3,17 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L19_003D6240 */
-typedef struct { u8 pad[0x28]; f32 x28; } PlatformDebrisCollHit;
-extern PlatformDebrisCollHit coll_hit_result;
+extern struct CollResult coll_hit_result;
 extern f32 D_L19_001DF250;
-extern void moby_pvar_point_position(u8 *self, void *out);
-extern void debris_ball_fly_step(u8 *);
+extern void moby_pvar_point_position(struct Moby *self, void *out);
+extern void debris_ball_fly_step(struct Moby *);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern s32 coll_sphere_push(void *, s32, f32, void *);
 extern f32 rand_angle(void);
@@ -24,38 +27,44 @@ extern s32 rand_below(s32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_remove(void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} PlatformDebrisUpdateParticle;
+
+
 /* Update of a piece broken off the platform. It runs the shared debris flight, splashes where it
    touches the surface, and after a delay (or at random late on) fades out and is removed. */
-void platform_debris_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void platform_debris_update(struct Moby *moby) {
+    struct PlatformDebrisVars *pvars = moby->pvar;
     vu0_v4 scratch;
     vu0_v4 points[2];
     vu0_v4 velocity[2];
     f32 angle;
     f32 speed;
-    u8 *particle;
+    PlatformDebrisUpdateParticle *particle;
     s32 i;
-    u8 *parent;
+    struct LaserRecord *parent;
     u32 alpha;
 
     moby_pvar_point_position(moby, &scratch);
     debris_ball_fly_step(moby);
-    vec_rotate_by_matrix(&points[0], pvars + 0x20, moby + 0xC0);
-    vec_add_ab(&points[0], &points[0], moby + 0x10);
-    if (coll_sphere_push(&points[0], 2, *(f32 *)(pvars + 0x2C), *(void **)(pvars + 0x54)) != 0) {
+    vec_rotate_by_matrix(&points[0], &pvars->unk_20, moby->matrix);
+    vec_add_ab(&points[0], &points[0], &moby->position);
+    if (coll_sphere_push(&points[0], 2, pvars->unk_20.w, pvars->unk_54) != 0) {
         for (i = 0; i < 2; i++) {
             angle = rand_angle();
-            points[1].x = fast_cos(angle) * (*(f32 *)(pvars + 0x2C) * 0.5f);
-            points[1].y = fast_sin(angle) * (*(f32 *)(pvars + 0x2C) * 0.5f);
+            points[1].x = fast_cos(angle) * (pvars->unk_20.w * 0.5f);
+            points[1].y = fast_sin(angle) * (pvars->unk_20.w * 0.5f);
             points[1].z = 0.0f;
-            vec_add_ab(&points[1], &points[1], moby + 0x10);
-            points[1].z = coll_hit_result.x28;
+            vec_add_ab(&points[1], &points[1], &moby->position);
+            points[1].z = coll_hit_result.pos.z;
             angle = angle + rand_range(-0.17453292f, 0.17453292f);
-            speed = -*(f32 *)(pvars + 8) * rand_range(0.1f, 0.25f);
+            speed = -pvars->unk_08 * rand_range(0.1f, 0.25f);
             velocity[0].x = fast_cos(angle) * speed;
             velocity[0].y = fast_sin(angle) * speed;
             velocity[0].z = 0.0f;
-            velocity[0].z = -*(f32 *)(pvars + 8) * rand_range(0.150000006f, 0.300000012f);
+            velocity[0].z = -pvars->unk_08 * rand_range(0.150000006f, 0.300000012f);
             vec_scale(&velocity[0], &velocity[0], 0.5f);
             velocity[0].w = 0.5f;
             vec_scale(&velocity[1], &velocity[0], 0.5f);
@@ -63,26 +72,26 @@ void platform_debris_update(u8 *moby) {
             velocity[1].w = 0.25f;
             particle = particle_spawn_fading_puff(points, velocity, 0.25f);
             if (particle != 0)
-                *(s32 *)(particle + 4) = 0x50908080;
+                particle->unk_04 = 0x50908080;
         }
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        parent = *(u8 **)(moby + 0xB8);
+        parent = (struct LaserRecord *)moby->parent;
         if (parent != 0)
-            moby[0x23] = parent[0x23];
-        if (timer_tick_short(pvars + 0x34) != 0
+            moby->opacity = parent->opacity;
+        if (timer_tick_short(pvars->unk_34) != 0
             || (0.95f < D_L19_001DF250 && rand_below(10) == 0)) {
             moby_set_state(moby, 1, -1);
-            *(u16 *)(moby + 0x34) |= 0x2800;
+            moby->mode_flags |= 0x2800;
         }
         break;
     case 1:
-        alpha = moby[0x23];
+        alpha = moby->opacity;
         if (alpha < 2)
             moby_remove(moby);
         else
-            moby[0x23] = alpha - 2;
+            moby->opacity = alpha - 2;
         break;
     }
 }

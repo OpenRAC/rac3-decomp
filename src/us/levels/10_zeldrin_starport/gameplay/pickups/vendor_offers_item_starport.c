@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_10.h"
 #include "names/us/levels/shared.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L10_003FA668 */
-typedef struct { int key; int off; } VendorItemLevel;
 extern VendorItemLevel vendor_item_levels_starport_us[];
 __asm__(".extern D_L10_002CF7C0, 16");
 extern unsigned char level_visited_us[8];

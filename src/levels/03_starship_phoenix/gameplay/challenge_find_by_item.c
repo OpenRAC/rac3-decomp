@@ -4,25 +4,28 @@
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/03_starship_phoenix/gameplay/challenge_find_by_item.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/starship_phoenix_records.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct { int a[10]; } E28;
 
 /* localdecomp:start func_L03_0032F660 */
 /* Returns 1 while the moby's state is 4 to 11. */
-s32 vr_course_is_running(void *moby) {
-    return (u32) ((*(u8 *)((u8 *)moby + 0x20)) - 4) < 8U;
+s32 vr_course_is_running(struct Moby *moby) {
+    return (u32) ((moby->state) - 4) < 8U;
 }
 /* localdecomp:end func_L03_0032F660 */
 
 /* localdecomp:start func_L03_0032F670 */
-extern E28 challenge_table_0032F670[];
+extern struct ChallengeTable challenge_table_0032F670[];
 
 /* Returns the challenge-table row from 9 to 26 whose word at 0x18 equals item (probably an item
    id), or -1. */
 int challenge_find_by_item(int item) {
     int i;
     for (i = 9; i < 27; i++) {
-        if (challenge_table_0032F670[i].a[6] == item) return i;
+        if (challenge_table_0032F670[i].owned_index == item) return i;
     }
     return -1;
 }
@@ -31,14 +34,14 @@ int challenge_find_by_item(int item) {
 /* localdecomp:start func_L03_0032F6A8 */
 /* Returns the challenge record at pvars+0x250 of an enemy of class 0x197A, 0x197B or 0x197C, or
    0 for any other moby. */
-void *challenge_enemy_record(void *moby) {
-    switch (*(s16 *)((u8 *)moby + 0xAA)) {
+void *challenge_enemy_record(struct Moby *moby) {
+    switch (moby->oclass) {
     case 0x197A:
-        return (u8 *)*(void **)((u8 *)moby + 0x68) + 0x250;
+        return (u8 *)moby->pvar + 0x250;
     case 0x197B:
-        return (u8 *)*(void **)((u8 *)moby + 0x68) + 0x250;
+        return (u8 *)moby->pvar + 0x250;
     case 0x197C:
-        return (u8 *)*(void **)((u8 *)moby + 0x68) + 0x250;
+        return (u8 *)moby->pvar + 0x250;
     }
     return 0;
 }
@@ -93,16 +96,20 @@ s32 bucket_index(unsigned char *sizes, int unit, int count) {
 /* localdecomp:end func_L03_0032F790 */
 
 /* localdecomp:start func_L03_0032F7D0 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V4_0032F7D0;
 extern float D_001DD13C_sda; __asm__(".extern D_001DD13C_sda, 4");
 extern float D_001DD140_sda; __asm__(".extern D_001DD140_sda, 4");
-extern int sphere_frustum_classify(V4_0032F7D0 *v, float f);
+extern int sphere_frustum_classify(vu0_v4 *v, float f);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} ChallengeFindByItemSpawner;
+
 /* Returns nonzero if a sphere at the second object's x and y, at the first's height, is not
    rejected by the view frustum test, that is, probably on screen. */
-int challenge_spawner_on_screen(float *console, char *spawner) {
-    V4_0032F7D0 sphere;
-    *(u128_t *)&sphere = *(u128_t *)(spawner + 0x10);
+int challenge_spawner_on_screen(float *console, ChallengeFindByItemSpawner *spawner) {
+    vu0_v4 sphere;
+    *(vu0_q *)&sphere = spawner->unk_10;
     sphere.z = console[6];
     sphere.w = D_001DD13C_sda;
     return sphere_frustum_classify(&sphere, D_001DD140_sda) != -1;
@@ -110,8 +117,7 @@ int challenge_spawner_on_screen(float *console, char *spawner) {
 /* localdecomp:end func_L03_0032F7D0 */
 
 /* localdecomp:start func_L03_0032F810 */
-typedef struct { char pad[0x1C]; u8 mask; u8 id; char pad2[10]; } ChallengeUnlockRow;
-extern ChallengeUnlockRow challenge_table_0032F810[];
+extern struct ChallengeTable challenge_table_0032F810[];
 extern unsigned char challenge_win_count(int i);
 extern u8 challenge_unlock_condition_met(s32 a0);
 /* Builds the challenge menu state: the mask of won challenges, the mask of unlocked but unwon
@@ -119,7 +125,7 @@ extern u8 challenge_unlock_condition_met(s32 a0);
    are won and its unlock condition holds. */
 void challenge_menu_masks(u16 *won_mask, u16 *open_mask, u8 *unlocked_count) {
     int i, j;
-    ChallengeUnlockRow *challenge;
+    struct ChallengeTable *challenge;
     *won_mask = 0;
     *unlocked_count = 0;
     *open_mask = 0;
@@ -132,7 +138,7 @@ void challenge_menu_masks(u16 *won_mask, u16 *open_mask, u8 *unlocked_count) {
     for (j = 0; j < 9; j++, challenge++) {
         int required = challenge->mask;
         if ((required & (s16)*won_mask) == required) {
-            if (challenge->id == 0xFF || challenge_unlock_condition_met(challenge->id)) {
+            if (challenge->condition == 0xFF || challenge_unlock_condition_met(challenge->condition)) {
                 *open_mask |= 1 << j;
                 (*unlocked_count)++;
             }
@@ -154,14 +160,12 @@ u8 challenge_unlock_condition_met(s32 condition) {
 /* localdecomp:end func_L03_0032F930 */
 
 /* localdecomp:start func_L03_0032F948 */
-typedef struct { char pad[0xC]; s32 v; char pad2[0x28 - 0x10]; } ChallengePrizeRow;
-extern ChallengePrizeRow challenge_table_0032F948[];
-extern unsigned char challenge_win_count(int i);
+extern struct ChallengeTable challenge_table_0032F948[];
 extern int challenge_mode_active(void);
 /* Returns the bolt prize for a challenge, rounded to a multiple of 50: 0.33 of it after one win,
    0.1 after two or more, and 20 times that in challenge mode. */
 int challenge_prize(int challenge) {
-    ChallengePrizeRow *row = &challenge_table_0032F948[challenge]; float prize = row->v;
+    struct ChallengeTable *row = &challenge_table_0032F948[challenge]; float prize = row->prize;
     int wins = challenge_win_count(challenge);
     if (wins >= 2) {
         prize *= 0.1f;
@@ -188,7 +192,6 @@ void challenge_count_win(int challenge) {
 /* localdecomp:end func_L03_0032FA18 */
 
 /* localdecomp:start func_L03_0032FA50 */
-extern unsigned char story_flags[];
 /* Returns how often one of the first nine challenges has been won, or 0 for others. */
 unsigned char challenge_win_count(int challenge) {
     if (challenge < 9) {
@@ -204,10 +207,10 @@ extern u8 challenge_table[];
 /* Gives the two rule icons of a challenge: 0xEC5A if it has a time limit (word 0x14 not -1) and
    0xEC58 if its word 0x18 (probably a required weapon) is not -1, else 0. */
 void challenge_rule_icons(s32 challenge, s32 *time_icon, s32 *weapon_icon) {
-    void *row;
+    struct ChallengeRuleIconsRow *row;
 
     row = (challenge * 0x28) + challenge_table;
-    *time_icon = (~(*(s32 *)((u8 *)row + 0x14)) == 0) ? 0 : 0xEC5A;
-    *weapon_icon = (~(*(s32 *)((u8 *)row + 0x18)) == 0) ? 0 : 0xEC58;
+    *time_icon = (~(row->unk_14) == 0) ? 0 : 0xEC5A;
+    *weapon_icon = (~(row->unk_18) == 0) ? 0 : 0xEC58;
 }
 /* localdecomp:end func_L03_0032FA78 */

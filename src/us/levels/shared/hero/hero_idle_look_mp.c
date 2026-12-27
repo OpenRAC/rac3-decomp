@@ -1,11 +1,11 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_hero_records.h"
 
-/* NTSC-U counterpart of func_L39_0063C468 (src/levels/shared/L39_0063BDE0.c) */
 extern u8 hero_value_decode_table_us[];
 #include "vu0.h"
-extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00639C20 */
 typedef union Buf_0063C468 {
@@ -13,16 +13,16 @@ typedef union Buf_0063C468 {
     u32 w[2];
 } Buf_0063C468;
 
-extern u8 hero_value_decode_table_us[];
-extern void func_L39_0061F590(u8 *);
-extern void hero_neck_spring_set_gains_mp(u8 *, f32, f32);
-extern void hero_waist_spring_set_gains_mp(u8 *, f32, f32);
+extern void hero_fire_anim_pairs_clear_mp(struct HeroIdleLookRecord *);
+extern void hero_neck_spring_set_gains_mp(struct HeroIdleLookRecord *, f32, f32);
+extern void hero_waist_spring_set_gains_mp(struct HeroIdleLookRecord *, f32, f32);
 extern s32 rand_int_mp_us(s32, s32);
-extern s32 func_00388398(void *);
+extern s32 timer_tick_us(void *);
 extern f32 rand_range_mp_us(f32, f32);
 extern f32 rand_range_signed_mp_us(f32, f32);
-extern f32 func_003BEB48(f32, f32, f32);
+extern f32 lerp_us(f32, f32, f32);
 
+/* Reads the protected word of the handle (0 for an empty handle). */
 static __inline__ u32 Dec_0063C468(u8 *q) {
     Buf_0063C468 buf;
     u32 a;
@@ -50,78 +50,80 @@ static __inline__ u32 Dec_0063C468(u8 *q) {
     return b;
 }
 
-void hero_idle_look_mp(u8 *self) {
+/* Idle look-around: once the hero has idled a while in state 0, turns his head and chest at
+   random intervals to a random direction, with narrower limits in animations 1 and 2. */
+void hero_idle_look_mp_us(struct HeroIdleLookRecord *self) {
     s32 flag;
     s32 t;
     u8 *p;
     u8 c;
     f32 r;
 
-    if (*(s32 *)(self + 0x324) < 0x14) {
+    if (self->unk_324 < 0x14) {
         return;
     }
-    if (self[0x1A07] != 0 || *(s32 *)(self + 0x1078) != 0) {
-        func_L39_0061F590(self);
+    if (self->unk_1A07 != 0 || self->unk_1078 != 0) {
+        hero_fire_anim_pairs_clear_mp(self);
         hero_neck_spring_set_gains_mp(self, 0.03f, 0.2f);
         hero_waist_spring_set_gains_mp(self, 0.03f, 0.2f);
-        *(s32 *)(self + 0x10A0) = rand_int_mp_us(0x5A, 0x78);
-        *(s16 *)(self + 0x334) = rand_int_mp_us(0x5A, 0x78);
+        self->unk_10A0 = rand_int_mp_us(0x5A, 0x78);
+        self->unk_334 = rand_int_mp_us(0x5A, 0x78);
         return;
     }
     flag = 1;
     t = -1;
-    if (*(s32 *)(self + 0x474) == 2) {
-        t = *(s32 *)(self + 0x478);
+    if (self->unk_474 == 2) {
+        t = self->unk_478;
     }
     if (t == 1) {
         flag = 0;
     }
-    if (Dec_0063C468(self + 0x19E4) != 0) {
+    if (Dec_0063C468(self->unk_19E4) != 0) {
         return;
     }
-    p = *(u8 **)(self + 0x2524);
+    p = self->unk_2524;
     c = p[0x43];
     if (c >= 3) {
         return;
     }
-    if (*(s32 *)(self + 0x2454) != 0) {
+    if (self->unk_2454 != 0) {
         return;
     }
     if ((u32)(c - 1) < 2) {
-        *(s32 *)(self + 0x10A0) = rand_int_mp_us(0x28, 0x46);
+        self->unk_10A0 = rand_int_mp_us(0x28, 0x46);
     }
-    if (func_00388398(self + 0x10A0)) {
-        *(f32 *)(self + 0x1094) = -rand_range_mp_us(-0.15707964f, 0.43633232f);
-        if (*(f32 *)(self + 0x208) < 1.5f) {
-            *(f32 *)(self + 0x1098) = rand_range_signed_mp_us(0.87266463f, 1.2217305f);
+    if (timer_tick_us(&self->unk_10A0)) {
+        self->unk_1094 = -rand_range_mp_us(-0.15707964f, 0.43633232f);
+        if (self->unk_208 < 1.5f) {
+            self->unk_1098 = rand_range_signed_mp_us(0.87266463f, 1.2217305f);
         } else {
-            *(f32 *)(self + 0x1098) = rand_range_signed_mp_us(0.34906584f, 0.99483764f);
+            self->unk_1098 = rand_range_signed_mp_us(0.34906584f, 0.99483764f);
         }
         r = rand_range_mp_us(0.0f, 1.0f);
-        *(f32 *)(self + 0x10A4) = func_003BEB48(0.015f, 0.007f, r);
-        *(f32 *)(self + 0x10A8) = func_003BEB48(0.29f, 0.3f, r);
-        *(s32 *)(self + 0x10A0) = rand_int_mp_us(0x5A, 0xC8) + (s32)(r * 80.0f);
+        self->unk_10A4 = lerp_us(0.015f, 0.007f, r);
+        self->unk_10A8 = lerp_us(0.29f, 0.3f, r);
+        self->unk_10A0 = rand_int_mp_us(0x5A, 0xC8) + (s32)(r * 80.0f);
     }
-    if ((u32)((*(u8 **)(self + 0x2524))[0x43] - 1) < 2) {
-        if (0.34906584f < *(f32 *)(self + 0x1098)) {
-            *(f32 *)(self + 0x1098) = 0.34906584f;
-        } else if (*(f32 *)(self + 0x1098) < -0.34906584f) {
-            *(f32 *)(self + 0x1098) = -0.34906584f;
+    if ((u32)(((u8 *)self->unk_2524)[0x43] - 1) < 2) {
+        if (0.34906584f < self->unk_1098) {
+            self->unk_1098 = 0.34906584f;
+        } else if (self->unk_1098 < -0.34906584f) {
+            self->unk_1098 = -0.34906584f;
         }
-        if (0.2617994f < *(f32 *)(self + 0x1094)) {
-            *(f32 *)(self + 0x1094) = 0.2617994f;
+        if (0.2617994f < self->unk_1094) {
+            self->unk_1094 = 0.2617994f;
         }
-        if (*(f32 *)(self + 0x1094) < 0.0f) {
-            *(f32 *)(self + 0x1094) = 0.0f;
+        if (self->unk_1094 < 0.0f) {
+            self->unk_1094 = 0.0f;
         }
     }
-    hero_neck_spring_set_gains_mp(self, *(f32 *)(self + 0x10A4), *(f32 *)(self + 0x10A8));
-    *(f32 *)(self + 0x9D8) = *(f32 *)(self + 0x1098);
-    *(f32 *)(self + 0x9D4) = *(f32 *)(self + 0x1094);
+    hero_neck_spring_set_gains_mp(self, self->unk_10A4, self->unk_10A8);
+    self->unk_9D8 = self->unk_1098;
+    self->unk_9D4 = self->unk_1094;
     if (flag) {
         hero_waist_spring_set_gains_mp(self, 0.008f, 0.3f);
-        *(f32 *)(self + 0x878) = *(f32 *)(self + 0x9D8) * 0.52f;
-        *(f32 *)(self + 0x874) = *(f32 *)(self + 0x9D4) * 0.55f;
+        self->unk_878 = self->unk_9D8 * 0.52f;
+        self->unk_874 = self->unk_9D4 * 0.55f;
     }
 }
 /* localdecomp:end func_L39_00639C20 */

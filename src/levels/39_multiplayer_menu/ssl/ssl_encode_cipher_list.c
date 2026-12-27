@@ -15,8 +15,7 @@ typedef struct {
     void **items;
 } SslCipherStack;
 
-/* ssl_encode_cipher_list: Write list to buf using the cipher format of ssl. Return the number of
- * bytes written. */
+/* Write list to buf using the cipher format of ssl. Return the number of bytes written. */
 s32 ssl_encode_cipher_list(SslEncodeConnection *ssl, SslCipherStack *list, u8 *buf) {
     u8 *start;
     s32 i;

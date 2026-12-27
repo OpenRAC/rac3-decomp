@@ -1,65 +1,67 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
+#include "structs/moby_types.h"
 
-/* NTSC-U counterpart of func_L24_0034DAB8 (src/levels/24_insomniac_museum/L24_0034DAB8.c) */
 /* localdecomp:start func_L24_0034CC68 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0034DAB8;
 typedef struct {
-    V4_0034DAB8 v;
-    u8 pad[0x18 - 0x10];
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    u8 pad2[0x30 - 0x1C];
-} ThrownObjectDamage;
-typedef struct {
-    V4_0034DAB8 off;
-    s32 i10;
-    f32 f14;
+    vu0_v4 off;
+    s32 unk_10;
+    f32 unk_14;
     u8 pad18[0x24 - 0x18];
     s32 timer;
     u8 pad28[4];
-    s32 i2C;
+    s32 unk_2C;
 } ThrownObjectVars;
-typedef struct { u8 pad[0x18]; s32 f18; s32 f1C; u8 f20[1]; } MuseumCollisionResult;
+typedef struct {
+    /* 0x00 */ u8 pad[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ u8 unk_20[1];
+} MuseumCollisionResult;
 
 extern MuseumCollisionResult D_L24_001E8F40_0034CC68;
 extern void ball_damage_pushed(void *, f32, void *, s32, f32, f32, s32, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_rotate_about_point(void *, void *, f32, f32, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
-extern s32 func_003CE740(void *, void *, s32, void *, void *);
+extern s32 coll_line_us(void *, void *, s32, void *, void *);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003CF790(void *, s32, void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_0037E1D8(s32);
-extern void func_L01_0044EBF8(void *, s32, f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void ball_damage_us(void *, s32, void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 rand_below_us(s32);
+extern void bolts_drop_level(void *, s32, f32);
 extern s32 ammo_crate_pick(void *, s32 *);
 extern void ammo_pickup_spawn_us(void *, s32, s32, s32);
-extern void func_L01_0044ED60(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern void func_0039FE80(s32, s32, void *);
+extern void crate_debris_spawn_us(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void moby_play_sound_us(s32, s32, void *);
 extern void blast_pieces_spawn_us(void *, void *, s32, f32, f32, f32, s32, s32, s32, f32, s32, s32, f32, f32, f32, s32, s32, s32, s32);
-extern void func_003BF6A8(void *, f32);
-extern f32 func_0037E2A8(void);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern void particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-extern void func_003BD360(void *);
-extern s32 func_003894A0(s32, s32, f32);
+extern void vec_jitter_us(void *, f32);
+extern f32 rand_angle_us(void);
+extern f32 rand_range_us(f32, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern void particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern void moby_remove_us(void *);
+extern s32 colour_lerp_us(s32, s32, f32);
 
-void thrown_object_update(u8 *a0) {
-    ThrownObjectVars *v = *(ThrownObjectVars **)(a0 + 0x68);
-    V4_0034DAB8 p;
+/* Update of a thrown object. State 0 flies it under gravity until it hits something or 240 frames
+   pass, then damages the area; state 1 bursts it, with debris, pickups or sparks depending on its
+   class, and removes it. */
+void thrown_object_update_us(struct Moby *a0) {
+    struct ThrownObjectVars *v = a0->pvar;
+    vu0_v4 p;
     union {
         ThrownObjectDamage h;
-        struct { V4_0034DAB8 d, b; } s;
+        struct { vu0_v4 d, b; } s;
     } u;
-    V4_0034DAB8 d;
+    vu0_v4 d;
     ThrownObjectDamage h2;
     s32 n;
     s32 i;
@@ -69,118 +71,119 @@ void thrown_object_update(u8 *a0) {
     s32 cnt;
     s32 hits;
 
-    v->timer++;
-    if (v->timer > 0xF0) {
-        ball_damage_pushed(a0, 0.6f, a0 + 0x10, v->i2C, v->f14, 0.0f, 0, 1, 0);
+    v->age++;
+    if (v->age > 0xF0) {
+        ball_damage_pushed(a0, 0.6f, &a0->position, v->damage_type, v->damage, 0.0f, 0, 1, 0);
         moby_set_state(a0, 1, -1);
     }
 
-    switch (a0[0x20]) {
+    switch (a0->state) {
     case 0:
         p.x = 0.0f;
         p.y = 0.0f;
         p.z = 0.5f;
         moby_rotate_about_point(a0, &p, 0.1454441100358963f, 0.1745329350233078f, 0.20943953096866608f);
-        vec_add_ba(&p, a0 + 0x10, &v->off);
-        v->off.z -= v->off.w;
-        damage_info_fill(&u.h, a0, v->i2C, v->f14, v);
-        u.h.h1A = *(u16 *)(a0 + 0xAA);
-        if (func_003CE740(a0 + 0x10, &p, 0, a0, &u.h) != 0 ||
-            coll_sphere_push(a0 + 0x10, 0, a0, 0.4f) != 0) {
-            if (D_L24_001E8F40_0034CC68.f18 != 0) {
-                if (D_L24_001E8F40_0034CC68.f18 == v->i10) {
+        vec_add_ba(&p, &a0->position, &((ThrownObjectVars *)v)->off);
+        v->velocity.z -= v->velocity.w;
+        damage_info_fill(&u.h, a0, v->damage_type, v->damage, v);
+        u.h.oclass = a0->oclass;
+        if (coll_line_us(&a0->position, &p, 0, a0, &u.h) != 0 ||
+            coll_sphere_push(&a0->position, 0, a0, 0.4f) != 0) {
+            if (D_L24_001E8F40_0034CC68.unk_18 != 0) {
+                if (D_L24_001E8F40_0034CC68.unk_18 == v->owner) {
                     goto fail;
                 }
-                *(vu0_q *)&d = *(vu0_q *)&v->off;
-                func_003886E8(&d, &d, 2.0f);
+                d = v->velocity;
+                vec_scale_us(&d, &d, 2.0f);
                 d.w = 5627.9248f;
-                damage_info_fill(&h2, a0, v->i2C, v->f14, &d);
-                h2.b18 = 0;
-                h2.b19 = 1;
-                h2.h1A = *(u16 *)(a0 + 0xAA);
-                func_003CF790(D_L24_001E8F40_0034CC68.f20, 0, a0, &h2, 0.4f);
+                damage_info_fill(&h2, a0, v->damage_type, v->damage, &d);
+                h2.unk_18 = 0;
+                h2.unk_19 = 1;
+                h2.oclass = a0->oclass;
+                ball_damage_us(D_L24_001E8F40_0034CC68.unk_20, 0, a0, &h2, 0.4f);
                 moby_set_state(a0, 1, -1);
                 return;
             } else {
-                *(vu0_q *)&d = *(vu0_q *)&v->off;
-                func_003886E8(&d, &d, 3.0f);
+                d = v->velocity;
+                vec_scale_us(&d, &d, 3.0f);
                 d.w = 5627.9248f;
-                damage_info_fill(&h2, a0, v->i2C, v->f14, &d);
-                h2.b18 = 0;
-                h2.b19 = 1;
-                h2.h1A = *(u16 *)(a0 + 0xAA);
-                func_003CF790(D_L24_001E8F40_0034CC68.f20, 0, a0, &h2, 0.6f);
+                damage_info_fill(&h2, a0, v->damage_type, v->damage, &d);
+                h2.unk_18 = 0;
+                h2.unk_19 = 1;
+                h2.oclass = a0->oclass;
+                ball_damage_us(D_L24_001E8F40_0034CC68.unk_20, 0, a0, &h2, 0.6f);
                 moby_set_state(a0, 1, -1);
                 return;
             }
         }
 fail:
-        *(vu0_q *)(a0 + 0x10) = *(vu0_q *)&p;
+        a0->position = p;
         break;
     case 1:
-        type = *(s16 *)(a0 + 0xAA);
+        type = a0->oclass;
         if (type == 0x1F4 || type == 0x15AF) {
-            func_00388830(&p, v, -0.1666666716337204f);
+            vec_set_length_us(&p, v, -0.1666666716337204f);
             fa = 3.0f;
             fb = 6.0f;
             fc = -1.0f;
             fd = 1.0f;
-            func_L01_0044EBF8(a0, func_0037E1D8(3), 0.0f);
+            bolts_drop_level(a0, rand_below_us(3), 0.0f);
             cnt = 3;
-            func_L01_0044ED60(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
-            func_00388830(&p, v, 0.1666666716337204f);
-            func_L01_0044ED60(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
-            func_0039FE80(0, 0, a0);
+            crate_debris_spawn_us(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
+            vec_set_length_us(&p, v, 0.1666666716337204f);
+            crate_debris_spawn_us(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
+            moby_play_sound_us(0, 0, a0);
         } else if (type == 0x1FF) {
-            func_00388830(&p, v, -0.1666666716337204f);
+            vec_set_length_us(&p, v, -0.1666666716337204f);
             ammo_crate_pick(a0, &n);
             hits = ammo_crate_pick(a0, &n);
             for (i = 0; i < hits; i++) {
-                ammo_pickup_spawn_us(a0 + 0x10, n, -1, 0);
+                ammo_pickup_spawn_us(&a0->position, n, -1, 0);
             }
             fa = 3.0f;
             fb = 6.0f;
             fc = -1.0f;
             fd = 1.0f;
             cnt = 3;
-            func_L01_0044ED60(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
-            func_00388830(&p, v, 0.1666666716337204f);
-            func_L01_0044ED60(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
-            func_0039FE80(0, 0, a0);
+            crate_debris_spawn_us(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
+            vec_set_length_us(&p, v, 0.1666666716337204f);
+            crate_debris_spawn_us(a0, 0x25, &p, fa, fb, fa, fb, 0xFF, fc, fc, 0xB4, 0, 0, 0x23, fd, fd, 0, cnt);
+            moby_play_sound_us(0, 0, a0);
         } else {
             blast_pieces_spawn_us(a0, v, 0, 0.0f, 0.0f, 2.0f, 4, 0, 0, 1.0f, -1, 0, 9.0f, 1.0f, 0.0f, 0, -1, 1, 0x1010001);
             for (i = 0; i < 20; i++) {
                 f32 ang, r, z;
-                V4_0034DAB8 *pp = &p;
-                *(vu0_q *)pp = *(vu0_q *)(a0 + 0x10);
-                func_003BF6A8(pp, 0.25f);
+                vu0_v4 *pp = &p;
+                *(vu0_q *)pp = *(vu0_q *)&a0->position;
+                vec_jitter_us(pp, 0.25f);
                 p.z += 0.25f;
-                ang = func_0037E2A8();
-                r = func_0037E250(1.0f, 8.0f);
-                z = func_0037E250(2.0f, 6.0f);
+                ang = rand_angle_us();
+                r = rand_range_us(1.0f, 8.0f);
+                z = rand_range_us(2.0f, 6.0f);
                 r *= 0.01666666753590107f;
-                func_003886E8(&u.s.d, v, func_0037E250(0.0f, 0.0f) * 0.01666666753590107f);
-                u.s.d.x += func_00388960(ang) * r;
-                u.s.d.y += func_00388978(ang) * r;
+                /* BUG: both limits are the same, so this is always 0.0. */
+                vec_scale_us(&u.s.d, v, rand_range_us(0.0f, 0.0f) * 0.01666666753590107f);
+                u.s.d.x += fast_cos_us(ang) * r;
+                u.s.d.y += fast_sin_us(ang) * r;
                 u.s.d.z += z * 0.01666666753590107f;
                 u.s.b = u.s.d;
                 u.s.b.z -= 0.1666666716337204f;
                 for (j = 0; j < 10; j++) {
                     f32 s;
                     s32 c1, c2;
-                    s = func_0037E250(0.5f, 1.5f);
+                    s = rand_range_us(0.5f, 1.5f);
                     u.s.d.w = s * 0.125f;
                     u.s.b.w = s * 0.0649999976f;
-                    func_003BF6A8(&p, 0.125f);
-                    func_003BF6A8(&u.s.b, 0.008333333767950535f);
-                    c1 = func_003894A0(0x8000EEEE, 0x8000FF90, func_0037E250(0.0f, 1.0f));
-                    c2 = func_003894A0(0xFFEE, 0xFFEE, func_0037E250(0.0f, 1.0f));
-                    particle_spawn_three_phase(&p, &u.s.d, &u.s.b, c1, c2, 10, 30,
-                                      (s32)func_0037E250(5.0f, 25.0f), -1);
+                    vec_jitter_us(&p, 0.125f);
+                    vec_jitter_us(&u.s.b, 0.008333333767950535f);
+                    c1 = colour_lerp_us(0x8000EEEE, 0x8000FF90, rand_range_us(0.0f, 1.0f));
+                    c2 = colour_lerp_us(0xFFEE, 0xFFEE, rand_range_us(0.0f, 1.0f));
+                    particle_spawn_three_phase_us(&p, &u.s.d, &u.s.b, c1, c2, 10, 30,
+                                      (s32)rand_range_us(5.0f, 25.0f), -1);
                 }
             }
         }
-        func_003BD360(a0);
+        moby_remove_us(a0);
         break;
     }
 }

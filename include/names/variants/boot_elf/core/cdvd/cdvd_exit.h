@@ -2,10 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_CDVD_CDVD_EXIT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_CDVD_CDVD_EXIT_H
 
-#undef cd_user_callback
-#define cd_user_callback D_15A140
-#undef cd_callback_gp
-#define cd_callback_gp D_15A144
 #undef cd_poweroff_callback
 #define cd_poweroff_callback D_15A148
 #undef cd_poweroff_callback_gp

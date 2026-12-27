@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_16.h"
 #include "names/levels/shared.h"
+#include "pvars/kerwan.h"
+#include "structs/moby.h"
 
 /* declared by functions of L16_003C9768.c, which this file was cut from */
 extern void kerwan_boss_timers_update(u8 *a0);
@@ -20,67 +22,67 @@ typedef struct {
     f32 health;
     s16 max_health;
     u8 pad46[2];
-    u8 b48;
-    u8 b49;
+    u8 unk_48;
+    u8 unk_49;
     u8 pad4A[4];
-    u8 b4E;
-    u8 b4F;
-    f32 f50;
+    u8 unk_4E;
+    u8 unk_4F;
+    f32 unk_50;
     u8 pad54[0x14];
-    u8 b68;
+    u8 unk_68;
     u8 pad69;
-    u8 b6A;
+    u8 unk_6A;
     u8 pad6B[3];
-    u8 b6E;
-    u8 b6F;
+    u8 unk_6E;
+    u8 unk_6F;
     u8 pad70[3];
-    u8 b73;
-    u8 b74;
+    u8 unk_73;
+    u8 unk_74;
     u8 pad75[0xB];
-    f32 f80;
-    f32 f84;
+    f32 unk_80;
+    f32 unk_84;
     u8 pad88[0x108];
-    s32 w190;
+    s32 unk_190;
     u8 pad194[0x14];
-    s32 w1A8;
-    s32 w1AC;
-    s32 w1B0;
-    s32 w1B4;
-    s32 w1B8;
-    s32 w1BC;
-    s32 w1C0;
-    s32 w1C4;
-    s32 w1C8;
-    s32 w1CC;
-    s32 w1D0;
-    s32 w1D4;
-    s32 w1D8;
+    s32 unk_1A8;
+    s32 unk_1AC;
+    s32 unk_1B0;
+    s32 unk_1B4;
+    s32 unk_1B8;
+    s32 unk_1BC;
+    s32 unk_1C0;
+    s32 unk_1C4;
+    s32 unk_1C8;
+    s32 unk_1CC;
+    s32 unk_1D0;
+    s32 unk_1D4;
+    s32 unk_1D8;
     u8 pad1DC[4];
-    s32 w1E0;
-    s32 w1E4;
-    s32 w1E8;
+    s32 unk_1E0;
+    s32 unk_1E4;
+    s32 unk_1E8;
     u8 pad1EC[0x1C];
-    s32 w208;
-    s32 w20C;
-    s16 h210;
-    s16 h212;
-    s16 h214;
-    s16 h216;
-    s16 h218;
-    s16 h21A;
+    s32 unk_208;
+    s32 unk_20C;
+    s16 unk_210;
+    s16 unk_212;
+    s16 unk_214;
+    s16 unk_216;
+    s16 unk_218;
+    s16 unk_21A;
     u8 pad21C[8];
-    s32 w224;
+    s32 unk_224;
 } KerwanBossVars;
 
 /* Sets up the Kerwan boss's private data on its first frame: health (lowered after four or more
    attempts at the fight), timers, node indices, color and initial state. */
-void kerwan_boss_init(u8 *moby)
+void kerwan_boss_init(struct Moby *moby)
 {
-    KerwanBossVars *pvars = *(KerwanBossVars **)(moby + 0x68);
+    struct KerwanBossVars *pvars = moby->pvar;
     s32 attempts;
 
-    pvars->b68 = 0x14;
-    pvars->b6A = 0x28;
+    pvars->unk_68 = 0x14;
+    pvars->unk_6A = 0x28;
     if (pvars->max_health == 0) {
         pvars->max_health = 1000;
     }
@@ -96,43 +98,43 @@ void kerwan_boss_init(u8 *moby)
         pvars->max_health = pvars->max_health * 90 / 100;
     }
     pvars->health = pvars->max_health;
-    pvars->b4E = pvars->b48 = 3;
-    pvars->b49 = 0;
-    pvars->b6E = 0;
-    pvars->b6F = 0;
-    pvars->b4F = 0;
-    pvars->b73 = 0;
-    pvars->b74 = 0;
-    pvars->f50 = 3.0f;
-    pvars->f84 = pvars->f80 = D_001DE918;
-    pvars->w1B4 = -1;
-    pvars->h218 = -1;
-    pvars->h21A = -1;
-    pvars->h212 = -1;
-    pvars->h210 = -1;
-    pvars->h214 = -1;
-    pvars->h216 = -1;
-    pvars->w1BC = 0;
-    pvars->w190 = 0;
-    pvars->w1B8 = 0;
-    pvars->w1D4 = 0;
-    pvars->w1D8 = 0;
-    pvars->w1AC = 0;
-    pvars->w1A8 = 0;
-    pvars->w1E0 = 0;
-    pvars->w1E4 = 0;
-    pvars->w1E8 = 0;
-    pvars->w1B0 = 0;
-    pvars->w224 = 0;
-    pvars->w1D0 = 0;
-    pvars->w208 = -1;
-    pvars->w1C0 = 0;
-    pvars->w1C4 = 0;
-    pvars->w1C8 = 0;
-    pvars->w1CC = 0;
-    *(f32 *)(moby + 0x2C) = *(f32 *)(moby + 0x2C) * kerwan_boss_scale;
+    pvars->unk_4E = pvars->unk_48 = 3;
+    pvars->unk_49 = 0;
+    pvars->unk_6E = 0;
+    pvars->unk_6F = 0;
+    pvars->unk_4F = 0;
+    pvars->unk_73 = 0;
+    pvars->unk_74 = 0;
+    pvars->unk_50 = 3.0f;
+    pvars->unk_84 = pvars->unk_80 = D_001DE918;
+    pvars->unk_1B4 = -1;
+    pvars->best_group = -1;
+    pvars->best_index = -1;
+    pvars->unk_212 = -1;
+    pvars->unk_210 = -1;
+    pvars->unk_214 = -1;
+    pvars->unk_216 = -1;
+    pvars->unk_1BC = 0;
+    pvars->unk_190 = 0;
+    pvars->unk_1B8 = 0;
+    pvars->unk_1D4 = 0;
+    pvars->unk_1D8 = 0;
+    pvars->unk_1AC = 0;
+    pvars->unk_1A8 = 0;
+    pvars->timer2 = 0;
+    pvars->unk_1E4 = 0;
+    pvars->unk_1E8 = 0;
+    pvars->unk_1B0 = 0;
+    pvars->unk_224 = 0;
+    pvars->throw_four = 0;
+    pvars->sound_slot = -1;
+    pvars->unk_1C0 = 0;
+    pvars->unk_1C4 = 0;
+    pvars->unk_1C8 = 0;
+    pvars->unk_1CC = 0;
+    moby->scale = moby->scale * kerwan_boss_scale;
     moby_set_triggered(moby, 0);
-    pvars->w20C = moby_get_colour_packed(moby);
+    pvars->colour = moby_get_colour_packed(moby);
     moby_set_state(moby, 2, 0);
 }
 /* localdecomp:end func_L16_003CBA28 */
@@ -145,21 +147,23 @@ __asm__(".extern D_001DE964, 4");
 extern f32 kerwan_boss_joint_damping;
 __asm__(".extern D_001DE968, 4");
 
-/* Per-frame upkeep of the Kerwan boss: advances a saturating frame counter at +0x96, runs down
-   its timers and drives the two joint layers in its private data. */
+/*
+ * Per-frame upkeep of the Kerwan boss: advances a saturating frame counter, runs down its timers
+ * and drives the two joint layers in its private data.
+ */
 void kerwan_boss_timers_update(u8 *self_moby)
 {
-    u8 *moby = self_moby;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct Moby *moby = self_moby;
+    struct KerwanBossTimersVars *pvars = moby->pvar;
 
-    if (*(u16 *)(moby + 0x96) <= 0xFFFE) {
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
+    if (moby->state_time <= 0xFFFE) {
+        moby->state_time = moby->state_time + 1;
     }
-    timer_tick(pvars + 0x1D4);
-    timer_tick(pvars + 0x1D8);
-    *(u32 *)(pvars + 0x1AC) += 1;
-    timer_tick(pvars + 0x1E4);
-    joint_layer_drive(moby, pvars + 0x270, kerwan_boss_joint_gain, kerwan_boss_joint_damping, 6);
-    joint_layer_drive(moby, pvars + 0x2F0, kerwan_boss_joint_gain, kerwan_boss_joint_damping, 7);
+    timer_tick(pvars->unk_1D4);
+    timer_tick(pvars->unk_1D8);
+    pvars->counter += 1;
+    timer_tick(pvars->unk_1E4);
+    joint_layer_drive(moby, &pvars->layer_270, kerwan_boss_joint_gain, kerwan_boss_joint_damping, 6);
+    joint_layer_drive(moby, &pvars->layer_2F0, kerwan_boss_joint_gain, kerwan_boss_joint_damping, 7);
 }
 /* localdecomp:end func_L16_003CBBF0 */

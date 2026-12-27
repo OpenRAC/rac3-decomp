@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/results_screen_draw.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern long fx_tex0(s32);
 extern void font_draw_centered_scaled(s32, s32, unsigned long, u8 *, s32, f32);
 /* --- end of declarations from other files --- */
@@ -18,15 +13,7 @@ extern void begin_dma_section();
 extern void dma_close_draw_section();
 
 /* localdecomp:start func_003C1E38 */
-typedef struct {
-    char n0[0x10];
-    char n1[0x10];
-    char n2[0x10];
-    f32 f30;
-    s32 f34, f38, f3C, f40, f44, f48, f4C;
-    f32 f50;
-} ResultsScreenPanel;
-extern ResultsScreenPanel results_screen_state;
+extern struct ResultsScreenState results_screen_state;
 __asm__(".extern D_001D9048, 4");
 __asm__(".extern D_001D904C, 4");
 __asm__(".extern D_001D9050, 4");
@@ -64,7 +51,7 @@ extern f32 lerp(f32, f32, f32);
    images; otherwise it is a dimmed screen with the elapsed time and two labelled values that
    count across while the phase is 2. */
 void results_screen_draw(void) {
-    if (results_screen_state.f40 == 0) {
+    if (results_screen_state.enabled == 0) {
         s32 h = screen_height;
         s32 w = screen_width;
         s32 center_x = w / 2;
@@ -73,12 +60,12 @@ void results_screen_draw(void) {
         s32 a = results_emblem_back_size * (f32)h;
         f32 t1, t2, x;
         begin_dma_section(1);
-        fx_screen_rect_textured(0, 0, w, h, 0, 0, 0x100, 0x100, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0x808080, fx_tex0(0x20));
-        x = results_screen_state.f30 + results_screen_state.f30;
+        fx_screen_rect_textured(0, 0, w, h, 0, 0, 0x100, 0x100, ((s32)(results_screen_state.state * 128.0f) << 24) | 0x808080, fx_tex0(0x20));
+        x = results_screen_state.state + results_screen_state.state;
         if (1.0f < x) t1 = 1.0f; else t1 = x;
-        x = (results_screen_state.f30 - 0.5f) * 2.0f;
+        x = (results_screen_state.state - 0.5f) * 2.0f;
         if (x < 0.0f) t2 = 0.0f; else t2 = x;
-        fx_screen_rect_textured_rotated(center_x - a / 2, center_y - a / 2, a, a, 0, 0, 0x100, 0x100, results_screen_state.f50, ((s32)(t2 * 128.0f) << 24) | 0x808080, fx_tex0(0x22));
+        fx_screen_rect_textured_rotated(center_x - a / 2, center_y - a / 2, a, a, 0, 0, 0x100, 0x100, results_screen_state.value50, ((s32)(t2 * 128.0f) << 24) | 0x808080, fx_tex0(0x22));
         fx_screen_rect_textured_rotated(center_x - b / 2, center_y - b / 2, b, b, 0, 0, 0x100, 0x100, results_emblem_front_angle, ((s32)(t1 * 128.0f) << 24) | 0x808080, fx_tex0(0x21));
         dma_close_draw_section();
     } else {
@@ -128,38 +115,38 @@ void results_screen_draw(void) {
         h2 = hh >> 1;
         w2 = hw >> 1;
         fx_screen_rect(0, hh, 0, hw, (s32)0x80000000);
-        fx_screen_rect(h2, h2 + (s32)((0.5f - results_box_bottom_inset) * funit), w2 - (s32)((0.5f - results_box_left_inset) * fbw), w2 + (s32)((0.5f - results_box_right_inset) * fbw), ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0x400000);
-        fx_screen_rect_textured(w2 - (bw >> 1), h2 - (unit >> 1), bw, unit >> 1, 0, 0, 0x100, 0x100, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0x808080, fx_tex0(results_screen_state.f44 - 7));
-        fx_screen_rect_textured(w2 - (bw >> 1), h2, bw, unit >> 1, 0, 0, 0x100, 0x100, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0x808080, fx_tex0(0x16));
+        fx_screen_rect(h2, h2 + (s32)((0.5f - results_box_bottom_inset) * funit), w2 - (s32)((0.5f - results_box_left_inset) * fbw), w2 + (s32)((0.5f - results_box_right_inset) * fbw), ((s32)(results_screen_state.state * 128.0f) << 24) | 0x400000);
+        fx_screen_rect_textured(w2 - (bw >> 1), h2 - (unit >> 1), bw, unit >> 1, 0, 0, 0x100, 0x100, ((s32)(results_screen_state.state * 128.0f) << 24) | 0x808080, fx_tex0(results_screen_state.argument - 7));
+        fx_screen_rect_textured(w2 - (bw >> 1), h2, bw, unit >> 1, 0, 0, 0x100, 0x100, ((s32)(results_screen_state.state * 128.0f) << 24) | 0x808080, fx_tex0(0x16));
         /* The time is in ticks at 50 per second, shown as minutes and seconds. */
-        libc_sprintf(time_text, results_time_format, results_screen_state.f3C / 3000, results_screen_state.f3C / 50 % 60);
-        if (results_screen_state.f48 < 2) {
+        libc_sprintf(time_text, results_time_format, results_screen_state.value3_c / 3000, results_screen_state.value3_c / 50 % 60);
+        if (results_screen_state.timer < 2) {
             libc_sprintf(value1_text, results_blank_value_format);
             scale = sc11;
-            libc_sprintf(value0_text, results_value_format, results_screen_state.f34);
-        } else if (results_screen_state.f48 >= 3) {
-            libc_sprintf(value1_text, results_value_format, results_screen_state.f38);
+            libc_sprintf(value0_text, results_value_format, results_screen_state.value34);
+        } else if (results_screen_state.timer >= 3) {
+            libc_sprintf(value1_text, results_value_format, results_screen_state.value38);
             scale = sc11;
             libc_sprintf(value0_text, results_blank_value_format);
         } else {
-            s32 q = results_screen_state.f4C / 3;
+            s32 q = results_screen_state.duration / 3;
             s32 v = 0;
-            if (results_screen_state.f34 > 0) v = (f32)results_screen_state.f38 * (f32)(results_screen_state.f34 - q) / (f32)results_screen_state.f34;
+            if (results_screen_state.value34 > 0) v = (f32)results_screen_state.value38 * (f32)(results_screen_state.value34 - q) / (f32)results_screen_state.value34;
             libc_sprintf(value1_text, results_value_format, v);
             libc_sprintf(value0_text, results_value_format, q);
-            scale = lerp(sc11, sc14, (f32)(results_screen_state.f4C % 3) / 3.0f);
+            scale = lerp(sc11, sc14, (f32)(results_screen_state.duration % 3) / 3.0f);
         }
         {
             s32 r2 = right - icon;
-            font_draw_centered_scaled(left + (text_width_forward_2(results_screen_state.n2, libc_strlen(results_screen_state.n2), sc) >> 1), center_y + lh2, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0xFFFFFF, results_screen_state.n2, libc_strlen(results_screen_state.n2), sc);
-            font_draw_centered_scaled(r2 - (text_width_forward_2(time_text, libc_strlen(time_text), sc) >> 1), center_y + lh2, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0xFFFFFF, time_text, libc_strlen(time_text), sc);
-            font_draw_centered_scaled(left + (text_width_forward_2(results_screen_state.n0, libc_strlen(results_screen_state.n0), sc) >> 1), center_y + lh + lh2, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0xFFFFFF, results_screen_state.n0, libc_strlen(results_screen_state.n0), sc);
-            fx_screen_rect_textured(right - (icon >> 1), center_y + lh + lh2, icon, icon, 0, 0, 0x40, 0x40, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0x808080, fx_tex0(0x1D));
-            font_draw_centered_scaled(r2 - (text_width_forward_2(value0_text, libc_strlen(value0_text), sc) >> 1), center_y + lh + lh2, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0xFFFFFF, value0_text, libc_strlen(value0_text), sc);
-            fx_screen_rect_textured(left, center_y + lh * 2 + lh2, right - left, lineh, 0, 0, 1, 1, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0xFFFFFF, fx_tex0(0x16));
-            font_draw_centered_scaled(left + (text_width_forward_2(results_screen_state.n1, libc_strlen(results_screen_state.n1), sc) >> 1), center_y + (lh * 2 + lh), ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0xFFFFFF, results_screen_state.n1, libc_strlen(results_screen_state.n1), sc);
-            fx_screen_rect_textured(right - (icon >> 1), center_y + (lh * 2 + lh), icon, icon, 0, 0, 0x20, 0x20, ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0x808080, fx_tex0(0x1F));
-            font_draw_centered_scaled(right - results_value_icon_gap - icon - (text_width_forward_2(value1_text, libc_strlen(value1_text), scale) >> 1), center_y + (lh * 2 + lh), ((s32)(results_screen_state.f30 * 128.0f) << 24) | 0xFFFFFF, value1_text, libc_strlen(value1_text), scale);
+            font_draw_centered_scaled(left + (text_width_forward_2(((s8 *)&results_screen_state.text2), libc_strlen(((s8 *)&results_screen_state.text2)), sc) >> 1), center_y + lh2, ((s32)(results_screen_state.state * 128.0f) << 24) | 0xFFFFFF, ((s8 *)&results_screen_state.text2), libc_strlen(((s8 *)&results_screen_state.text2)), sc);
+            font_draw_centered_scaled(r2 - (text_width_forward_2(time_text, libc_strlen(time_text), sc) >> 1), center_y + lh2, ((s32)(results_screen_state.state * 128.0f) << 24) | 0xFFFFFF, time_text, libc_strlen(time_text), sc);
+            font_draw_centered_scaled(left + (text_width_forward_2(((s8 *)&results_screen_state.text0), libc_strlen(((s8 *)&results_screen_state.text0)), sc) >> 1), center_y + lh + lh2, ((s32)(results_screen_state.state * 128.0f) << 24) | 0xFFFFFF, ((s8 *)&results_screen_state.text0), libc_strlen(((s8 *)&results_screen_state.text0)), sc);
+            fx_screen_rect_textured(right - (icon >> 1), center_y + lh + lh2, icon, icon, 0, 0, 0x40, 0x40, ((s32)(results_screen_state.state * 128.0f) << 24) | 0x808080, fx_tex0(0x1D));
+            font_draw_centered_scaled(r2 - (text_width_forward_2(value0_text, libc_strlen(value0_text), sc) >> 1), center_y + lh + lh2, ((s32)(results_screen_state.state * 128.0f) << 24) | 0xFFFFFF, value0_text, libc_strlen(value0_text), sc);
+            fx_screen_rect_textured(left, center_y + lh * 2 + lh2, right - left, lineh, 0, 0, 1, 1, ((s32)(results_screen_state.state * 128.0f) << 24) | 0xFFFFFF, fx_tex0(0x16));
+            font_draw_centered_scaled(left + (text_width_forward_2(((s8 *)&results_screen_state.text1), libc_strlen(((s8 *)&results_screen_state.text1)), sc) >> 1), center_y + (lh * 2 + lh), ((s32)(results_screen_state.state * 128.0f) << 24) | 0xFFFFFF, ((s8 *)&results_screen_state.text1), libc_strlen(((s8 *)&results_screen_state.text1)), sc);
+            fx_screen_rect_textured(right - (icon >> 1), center_y + (lh * 2 + lh), icon, icon, 0, 0, 0x20, 0x20, ((s32)(results_screen_state.state * 128.0f) << 24) | 0x808080, fx_tex0(0x1F));
+            font_draw_centered_scaled(right - results_value_icon_gap - icon - (text_width_forward_2(value1_text, libc_strlen(value1_text), scale) >> 1), center_y + (lh * 2 + lh), ((s32)(results_screen_state.state * 128.0f) << 24) | 0xFFFFFF, value1_text, libc_strlen(value1_text), scale);
         }
         dma_close_draw_section();
     }

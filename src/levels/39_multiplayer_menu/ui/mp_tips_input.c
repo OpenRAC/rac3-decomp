@@ -24,8 +24,10 @@ extern void mp_tips_refresh(void *);
 extern s32 mp_menu_input(void *, s32);
 extern void approach_float(f32 *, f32, f32);
 
-/* mp_tips_input: (screen, event) Refresh tips and ease the vertical text offset toward its
- * upper or lower bound on Up or Down. Return 1 for a handled event, 0 otherwise. */
+/*
+ * Refresh tips and ease the vertical text offset toward its upper or lower bound on Up or Down.
+ * Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_tips_input(TipsListData *screen, s32 event) {
     mp_tips_refresh(screen);
     if (mp_menu_input(screen, event)) return 1;

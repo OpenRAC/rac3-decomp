@@ -1,6 +1,25 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/collision/point_in_cuboid.h"
+#include "structs/frontbin_records.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "pvars/shared_weapons.h"
+#include "structs/boot_elf_records.h"
+#include "structs/moby.h"
+#include "structs/globals_render.h"
+#include "structs/globals_save.h"
+#include "structs/globals_system.h"
+#include "structs/globals_ui.h"
+#include "structs/camera_types.h"
+#include "structs/collision_types.h"
+#include "structs/render_types.h"
+#include "structs/system_types.h"
+#include "structs/ui_types.h"
+#include "structs/vehicles_types.h"
+#include "structs/cuboid.h"
+#include "structs/cutscene.h"
+#include "structs/globals_camera.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void screen_params_init(void);
@@ -8,31 +27,31 @@ extern void queue_frame_setup(void);
 extern void set_display_registers(void);
 /* --- end of declarations from other files --- */
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_37E0F0;
-typedef int Q_37E0F0 __attribute__((mode(TI)));
 extern u8 *front_cuboid_table;
 extern void vec_rotate_by_matrix(void *, void *, void *);
+
+
 /* localdecomp:start func_00382380 */
 /* Tests whether a point lies inside cuboid idx by transforming it into the cuboid's local space,
    where the box spans -1 to 1 on each axis. Returns 1 if inside; writes the local position to
    out when out is given. Returns 0 for index -1. */
-s32 point_in_cuboid(void *point, s32 cuboid_index, Q_37E0F0 *local_out) {
-    V4_37E0F0 offset;
-    V4_37E0F0 local;
+s32 point_in_cuboid(void *point, s32 cuboid_index, vu0_q *local_out) {
+    vu0_v4 offset;
+    vu0_v4 local;
     u8 *cuboid;
-    Q_37E0F0 p, q, t;
+    vu0_q p, q, t;
     if (cuboid_index == -1) {
         return 0;
     }
     cuboid = front_cuboid_table + cuboid_index * 0x80;
-    __asm__("lqc2 %0, %1" : "=j"(p) : "m"(*(V4_37E0F0 *)point));
-    __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(V4_37E0F0 *)(cuboid + 0x30)));
+    __asm__("lqc2 %0, %1" : "=j"(p) : "m"(*(vu0_v4 *)point));
+    __asm__("lqc2 %0, %1" : "=j"(q) : "m"(((Cuboid *)cuboid)->position));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(t) : "j"(p), "j"(q));
     __asm__("sqc2 %1, %0" : "=m"(offset) : "j"(t));
     offset.w = 0.0f;
     vec_rotate_by_matrix(&local, &offset, cuboid + 0x40);
     if (local_out != 0) {
-        *local_out = *(Q_37E0F0 *)&local;
+        *local_out = *(vu0_q *)&local;
     }
     if (local.x >= -1.0f && local.x <= 1.0f && local.y >= -1.0f && local.y <= 1.0f && local.z >= -1.0f && local.z <= 1.0f) {
         return 1;
@@ -42,42 +61,39 @@ s32 point_in_cuboid(void *point, s32 cuboid_index, Q_37E0F0 *local_out) {
 /* localdecomp:end func_00382380 */
 
 /* localdecomp:start func_00382468 */
-extern s32 func_0013D3E0(void);
+extern s32 random_next(void);
 /* Returns a random integer from 0 to n - 1. */
 s32 rand_below(s32 n) {
-    return func_0013D3E0() % n;
+    return random_next() % n;
 }
 /* localdecomp:end func_00382468 */
 
 /* localdecomp:start func_00382498 */
-extern s32 func_0013D3E0(void);
 /* Returns a random integer from lo to hi inclusive. */
 s32 rand_int(s32 lo, s32 hi) {
-    return func_0013D3E0() % (hi - lo + 1) + lo;
+    return random_next() % (hi - lo + 1) + lo;
 }
 /* localdecomp:end func_00382498 */
 
 /* localdecomp:start func_003824E0 */
-extern s32 func_13D3E0(void);
+extern s32 random_next_short(void);
 /* Returns a random float from a to b, using a 15-bit random number. */
 f32 rand_range(f32 lo, f32 hi) {
-    return lo + (f32)func_13D3E0() * (hi - lo) * (1.0f / 32768.0f);
+    return lo + (f32)random_next_short() * (hi - lo) * (1.0f / 32768.0f);
 }
 /* localdecomp:end func_003824E0 */
 
-extern s32 func_0013D3E0(void);
 /* localdecomp:start func_00382538 */
-extern s32 func_0013D3E0(void);
 /* Returns a random angle between -pi and pi radians. */
 f32 rand_angle(void) {
-    return (f32)(func_0013D3E0() - 0x4000) * 3.1415927f * (1.0f / 16384.0f);
+    return (f32)(random_next() - 0x4000) * 3.1415927f * (1.0f / 16384.0f);
 }
 /* localdecomp:end func_00382538 */
 
 /* localdecomp:start func_00382580 */
 extern f32 rand_angle(void);
 extern f32 rand_range(f32, f32);
-extern void dir_from_angles(void *, f32, f32, f32);
+extern void dir_from_angles(struct DirFromAnglesOut *, f32, f32, f32);
 /* Writes to out a vector with a random direction and a random length from min_length to
    max_length. */
 void rand_direction(s32 out, f32 min_length, f32 max_length) {
@@ -135,76 +151,68 @@ u32 color_pulse_blend(u32 color_a, u32 color_b, s32 period_frames, s32 slot, s32
 }
 /* localdecomp:end func_003825F8 */
 
-extern s32 front_pulse_color_counters_0037E368[2];
-extern s32 front_pulse_color_last_frames_0037E368[2];
-extern s32 mode_frame_count_0037E368;
 extern f32 fast_cos(f32);
 extern void colour_lerp(s32, s32, f32);
 
 /* localdecomp:start func_00382760 */
-extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 
 /* Writes the vector of the given length pointing at the given yaw and pitch (radians), with z
    up. */
-void dir_from_angles(void *out, f32 length, f32 yaw, f32 pitch) {
+void dir_from_angles(struct DirFromAnglesOut *out, f32 length, f32 yaw, f32 pitch) {
     f32 cos_pitch;
 
     cos_pitch = fast_cos(pitch);
-    (*(f32 *)((u8 *)(out) + 0)) = (f32) (fast_cos(yaw) * length * cos_pitch);
-    (*(f32 *)((u8 *)(out) + 4)) = (f32) (fast_sin(yaw) * length * cos_pitch);
-    (*(f32 *)((u8 *)(out) + 8)) = (f32) (fast_sin(pitch) * length);
+    (out->unk_00) = (f32) (fast_cos(yaw) * length * cos_pitch);
+    (out->unk_04) = (f32) (fast_sin(yaw) * length * cos_pitch);
+    (out->unk_08) = (f32) (fast_sin(pitch) * length);
 }
 /* localdecomp:end func_00382760 */
 
 LINKER_REMNANT("asm/remnants", func_003827F0);
 
-typedef struct { u8 pad[0x424]; f32 f424; f32 f428; f32 f42C; f32 f430; f32 f434; u8 b438; u8 b439; u16 h43A; f32 f43C; f32 f440; u8 pad2[0x1C]; } E_0037E568;
-extern E_0037E568 front_camera_views_00382810[];
+extern struct FrontCameraViews front_camera_views_00382810[];
 /* localdecomp:start func_00382810 */
 /* Sets a camera view's field of view. Mode 0 snaps to it, modes 1 and 2 blend over a number of
    frames (snapping when that is 0), and mode 3 springs toward it with the given acceleration,
    damping and speed limit. */
 void camera_fov_set(s32 view_index, s32 frames, s32 mode, f32 fov, f32 accel, f32 damping, f32 max_speed) {
-    E_0037E568 *view = &front_camera_views_00382810[view_index];
+    struct FrontCameraViews *view = &front_camera_views_00382810[view_index];
     switch (mode) {
     case 0:
-        view->f424 = fov;
-        view->b439 = 1;
-        view->b438 = 0;
+        view->unk_424 = fov;
+        view->unk_439 = 1;
+        view->unk_438 = 0;
         break;
     case 1:
     case 2:
         if (frames == 0) {
-            view->f424 = fov;
-            view->b438 = 0;
+            view->unk_424 = fov;
+            view->unk_438 = 0;
         } else {
             f32 duration = (f32)frames;
-            view->b438 = mode;
-            view->f440 = view->f428;
-            view->h43A = frames;
-            view->f43C = 1.0f / duration;
+            view->unk_438 = mode;
+            view->unk_440 = view->unk_428;
+            view->unk_43A = frames;
+            view->unk_43C = 1.0f / duration;
         }
-        view->b439 = 1;
+        view->unk_439 = 1;
         break;
     case 3:
-        view->b438 = mode;
-        view->f424 = fov;
-        view->b439 = 1;
-        view->f42C = accel;
-        view->f430 = damping;
-        view->f434 = max_speed;
+        view->unk_438 = mode;
+        view->unk_424 = fov;
+        view->unk_439 = 1;
+        view->unk_42C = accel;
+        view->unk_430 = damping;
+        view->unk_434 = max_speed;
         break;
     }
 }
 /* localdecomp:end func_00382810 */
 
-typedef struct { u8 pad[0x424]; f32 f424; f32 f428; f32 f42C; f32 f430; f32 f434; u8 b438; u8 b439; s16 h43A; f32 f43C; f32 f440; u8 pad2[0x1C]; } E_0037E630;
-extern E_0037E630 front_camera_views_003828D8[];
+extern struct FrontCameraViews front_camera_views_003828D8[];
 extern f32 render_view_fov_tangent[];
 extern s32 timer_tick_short(void *);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern f32 cosine_ease(f32, f32, f32);
 extern void view_projection_setup();
 /* localdecomp:start func_003828D8 */
@@ -213,29 +221,29 @@ extern void camera_angle_spring(f32 *, f32, f32, f32, f32, f32);
 /* Advances a camera view's field of view change by one frame and, while it is changing, updates
    the projection from the tangent of half the angle. */
 void update_camera_fov(s32 view_index) {
-    E_0037E630 *view = &front_camera_views_003828D8[view_index];
+    struct FrontCameraViews *view = &front_camera_views_003828D8[view_index];
     f32 half_fov; f32 sine; f32 value;
-    if (view->b439 == 1) {
-        switch (view->b438) {
+    if (view->unk_439 == 1) {
+        switch (view->unk_438) {
         case 0:
-            view->b439 = 0;
-            view->f428 = view->f424;
+            view->unk_439 = 0;
+            view->unk_428 = view->unk_424;
             break;
         case 3:
-            value = ((f32 (*)(f32 *, f32, f32, f32, f32, f32))camera_angle_spring)(&view->f424 - 1, view->f428, view->f424, view->f42C, view->f430, view->f434);
-            view->f428 = value;
-            { f32 error = value - view->f424, abs_error; abs_error = fabs_asm(error); if (abs_error < 0.0001f) view->b439 = 0; }
+            value = ((f32 (*)(f32 *, f32, f32, f32, f32, f32))camera_angle_spring)(&view->unk_424 - 1, view->unk_428, view->unk_424, view->unk_42C, view->unk_430, view->unk_434);
+            view->unk_428 = value;
+            { f32 error = value - view->unk_424, abs_error; abs_error = fabs_asm(error); if (abs_error < 0.0001f) view->unk_439 = 0; }
             break;
         case 1:
-            if (timer_tick_short(&view->h43A) != 0) view->b439 = 0;
-            { f32 t = (f32)view->h43A * view->f43C; view->f428 = view->f424 + (view->f440 - view->f424) * t; }
+            if (timer_tick_short(&view->unk_43A) != 0) view->unk_439 = 0;
+            { f32 t = (f32)view->unk_43A * view->unk_43C; view->unk_428 = view->unk_424 + (view->unk_440 - view->unk_424) * t; }
             break;
         case 2:
-            if (timer_tick_short(&view->h43A) != 0) view->b439 = 0;
-            view->f428 = cosine_ease(view->f424, view->f440, (f32)view->h43A * view->f43C);
+            if (timer_tick_short(&view->unk_43A) != 0) view->unk_439 = 0;
+            view->unk_428 = cosine_ease(view->unk_424, view->unk_440, (f32)view->unk_43A * view->unk_43C);
             break;
         }
-        half_fov = view->f428 * 0.5f;
+        half_fov = view->unk_428 * 0.5f;
         sine = fast_sin(half_fov);
         render_view_fov_tangent[0] = sine / fast_cos(half_fov);
         view_projection_setup();
@@ -247,47 +255,50 @@ LINKER_REMNANT("asm/remnants", func_00382A70);
 
 /* localdecomp:start func_00382A80 */
 void copy_qwords(void *, void *, s32);
-typedef struct { u8 pad0[0x50]; void *f50; u8 pad54[0x460 - 0x54]; } CameraViewSlot;
-extern CameraViewSlot front_camera_views[];
+extern struct FrontCameraViews front_camera_views[];
 extern u8 front_camera_snapshots[];
 extern u8 front_camera_snapshot_pvars[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ void *saved_pvars;
+} PointInCuboidSavedCamera;
+
 
 /* Saves a copy of view view_index's current camera (0xB0 bytes) and of its 0x280 bytes of pvars
    in per-view buffers, and points the copy at the copied pvars. */
 void snapshot_camera(s32 view_index) {
     s32 pvar_offset;
     void *saved_pvars;
-    void *saved_camera;
+    PointInCuboidSavedCamera *saved_camera;
 
     saved_camera = (view_index * 0xB0) + front_camera_snapshots;
-    { CameraViewSlot *view = &front_camera_views[view_index]; copy_qwords(saved_camera, view->f50, 0xB0); }
+    { struct FrontCameraViews *view = &front_camera_views[view_index]; copy_qwords(saved_camera, view->unk_50, 0xB0); }
     pvar_offset = view_index * 0x780;
     saved_pvars = pvar_offset + front_camera_snapshot_pvars;
     copy_qwords(saved_pvars, pvar_offset + (front_camera_snapshot_pvars - 0x500), 0x280);
-    (*(void **)((u8 *)(saved_camera) + 0x70)) = saved_pvars;
+    (saved_camera->saved_pvars) = saved_pvars;
 }
 /* localdecomp:end func_00382A80 */
 TEXT_PADDING(2);
 
-extern s32 front_camera_callback_counts[2];
-extern void (*front_camera_callbacks[2])(s32);
 /* localdecomp:start func_00382B20 */
-extern s32 front_camera_callback_counts_00382B20[1];
-extern void (*front_camera_callbacks_00382B20[1])(s32);
+extern s32 front_camera_callback_counts[1];
+extern void (*front_camera_callbacks[1])(s32);
 /* Calls every callback queued for the given camera view, passing the view index, then empties
    the queue. Each view has 16 slots. */
 void run_camera_callbacks(s32 view_index) {
     s32 i;
-    for (i = 0; i < front_camera_callback_counts_00382B20[view_index]; i++) front_camera_callbacks_00382B20[view_index * 16 + i](view_index);
-    front_camera_callback_counts_00382B20[view_index] = 0;
+    for (i = 0; i < front_camera_callback_counts[view_index]; i++) front_camera_callbacks[view_index * 16 + i](view_index);
+    front_camera_callback_counts[view_index] = 0;
 }
 /* localdecomp:end func_00382B20 */
 
 /* localdecomp:start func_00382BC8 */
-/* PAL candidate for `camera_spring` (frontbin, 0x382BC8). Plain C only. */
-
-/* One step of a damped spring from value toward target: updates the velocity, limits it to
-   max_speed (when nonzero) and to the remaining distance, and returns the new value. */
+/*
+ * One step of a damped spring from value toward target: updates the velocity, limits it to
+ * max_speed (when nonzero) and to the remaining distance, and returns the new value.
+ */
 f32 camera_spring(f32 *velocity, f32 value, f32 target, f32 accel, f32 damping, f32 max_speed) {
     f32 clamped_velocity;
     f32 distance;
@@ -358,24 +369,26 @@ s32 func_00381D78(void *, s32, s32, s32);           /* extern */
 extern void moby_remove(s32 p);
 extern u8 D_002224E0[];
 
-/* Keeps a per-view handle in step with the camera's halfword at +0x86: when it is zero and no
-   handle exists one is requested, otherwise an existing handle is released. */
-void func_00382D48(s32 view_index, void *camera) {
+/*
+ * Keeps a per-view handle in step with the camera's halfword: when it is zero and no handle exists
+ * one is requested, otherwise an existing handle is released.
+ */
+void camera_view_handle_sync(s32 view_index, struct CameraModeEligibleRecord2 *camera) {
     s32 handle;
     s32 view_offset;
-    void *view;
+    struct CameraViewHandleSyncView *view;
 
     view_offset = view_index * 0x460;
-    view = view_offset + D_002224E0;
-    if ((*(s16 *)((u8 *)(camera) + 0x86)) == 0) {
-        if ((*(s32 *)((u8 *)(view) + 0xC4)) == 0) {
-            (*(s32 *)((u8 *)(view) + 0xC4)) = func_00381D78(view_offset + (D_002224E0 - 0x60), view_index, view_offset, view_index);
+    view = (struct CameraViewHandleSyncView *)(view_offset + D_002224E0);
+    if ((camera->unk_86) == 0) {
+        if ((view->unk_C4) == 0) {
+            (view->unk_C4) = func_00381D78(view_offset + (D_002224E0 - 0x60), view_index, view_offset, view_index);
         }
     } else {
-        handle = (*(s32 *)((u8 *)(view) + 0xC4));
+        handle = (view->unk_C4);
         if (handle != 0) {
             moby_remove(handle);
-            (*(s32 *)((u8 *)(view) + 0xC4)) = 0;
+            (view->unk_C4) = 0;
         }
     }
 }
@@ -383,111 +396,124 @@ void func_00382D48(s32 view_index, void *camera) {
 TEXT_PADDING(2);
 
 /* localdecomp:start func_00382DC8 */
-typedef struct { s32 a, b, c, d, e; } CameraClassHandlers;
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ s32 b;
+    /* 0x08 */ s32 c;
+    /* 0x0C */ s32 handler;
+    /* 0x10 */ s32 e;
+} CameraClassHandlers;
 extern CameraClassHandlers front_camera_class_table[];
 /* Calls the entry handler of the camera's type, if it has one. */
-void front_camera_class_init(u8 *camera) {
-    void (*handler)(u8 *) = (void (*)(u8 *))front_camera_class_table[*(s16 *)(camera + 0x8C)].c;
+void front_camera_class_init(struct FrontCameraClassPrevious2 *camera) {
+    void (*handler)(u8 *) = (void (*)(u8 *))front_camera_class_table[camera->front_camera_class_index].c;
     if (handler != 0) {
         handler(camera);
     }
 }
 /* localdecomp:end func_00382DC8 */
 
-typedef int u128_37EB68 __attribute__((mode(TI)));
-typedef struct { u8 p0[0x2B8]; f32 f2B8; u8 p2BC[0xC]; f32 f2C8; u8 p2CC[0x58]; s32 f324; u8 p328[0x138]; } E_37EB68;
-extern E_37EB68 front_camera_views_00382E10[];
 extern u8 *front_camera_def_table;
 extern u8 front_camera_outgoing_pvars[];
 /* localdecomp:start func_00382E10 */
-typedef struct { u8 p0[0x2B8]; f32 f2B8; u8 p2BC[0xC]; f32 f2C8; u8 p2CC[0x58]; s32 f324; u8 p328[0x138]; } E_37EB68_xr00382E10;
 extern void snapshot_camera(s32);
-extern void front_camera_class_init(u8 *);
-extern void camera_switch(u8 *, s32);
+extern void front_camera_class_init(struct FrontCameraClassPrevious2 *);
+extern void camera_switch(struct CameraModeEligibleRecord *, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ u8 *settings;
+} PointInCuboidFrontCameraDefTable;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ u8 *unk_70;
+} CameraViewHandleSyncViewPrevious;
+
 
 /* Makes camera the active camera of its view. How it takes over depends on the outgoing camera's
    request and the new camera's blend setting: a cut, a timed blend, or starting from the old
    camera's orientation and position. A nonzero force_cut forces the cut. */
-void camera_switch(u8 *camera, s32 force_cut) {
-    s32 view_index = *(s32 *)(camera + 0x94);
+void camera_switch(struct CameraModeEligibleRecord *camera, s32 force_cut) {
+    s32 view_index = camera->view_index;
     s32 view_slot = view_index;
-    u8 *view = (u8 *)front_camera_views + view_index * 0x460;
-    u8 *previous = *(u8 **)(view + 0x50);
-    s32 transition = *(s16 *)(previous + 0x7E);
+    struct CameraViewHandleSyncView *view = (struct CameraViewHandleSyncView *)((u8 *)front_camera_views + view_index * 0x460);
+    struct FrontCameraClassPrevious *previous = view->unk_50;
+    s32 transition = previous->transition;
     u8 *settings;
     s32 blend_mode;
     s32 pvar_offset;
     f32 blend_speed;
-    if (force_cut != 0 || *(s32 *)(view + 0x458) > 0) transition = 4;
-    settings = *(u8 **)((u8 *)((*(s16 *)(camera + 0x84) << 5) + (s32)front_camera_def_table) + 0x1C);
+    if (force_cut != 0 || view->unk_458 > 0) transition = 4;
+    settings = ((PointInCuboidFrontCameraDefTable *)((camera->unk_84 << 5) + (s32)front_camera_def_table))->settings;
     blend_mode = 0;
     if (settings != 0) blend_mode = settings[0x1D];
     if (transition == 4) {
-        *(s16 *)(view + 0x2A0) = 0;
-        *(s16 *)(camera + 0x8E) = 1;
+        view->unk_2A0 = 0;
+        camera->unk_8E = 1;
     } else if (transition == 2 || blend_mode == 1 || blend_mode == 5) {
         if (blend_mode == 1) {
-            blend_speed = *(f32 *)(camera + 0x78);
-            view[0x2A3] = 0;
+            blend_speed = camera->blend_speed;
+            view->unk_2A2[1] = 0;
             if (0.0f < blend_speed) {
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2C8 = blend_speed;
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2B8 = blend_speed;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2C8 = blend_speed;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2B8 = blend_speed;
             } else {
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2C8 = 0.018f;
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2B8 = 0.018f;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2C8 = 0.018f;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2B8 = 0.018f;
             }
         } else if (blend_mode == 5) {
-            blend_speed = *(f32 *)(camera + 0x78);
-            view[0x2A3] = 2;
+            blend_speed = camera->blend_speed;
+            view->unk_2A2[1] = 2;
             if (0.0f < blend_speed) {
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f324 = blend_speed;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_324 = blend_speed;
             } else {
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f324 = 0x28;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_324 = 0x28;
             }
         }
-        if (*(s16 *)(view + 0x2A0) == 0) {
-            *(s16 *)(view + 0x2A0) = 1;
+        if (view->unk_2A0 == 0) {
+            view->unk_2A0 = 1;
         } else {
-            *(s16 *)(view + 0x2A0) = 2;
+            view->unk_2A0 = 2;
         }
-    } else if (*(s16 *)(previous + 0x7E) == 3 || *(s16 *)(previous + 0x7E) == 5 || blend_mode == 3 || blend_mode == 6) {
-        *(u128_37EB68 *)(camera + 0x30) = *(u128_37EB68 *)(previous + 0x30);
-        *(u128_37EB68 *)(camera + 0x00) = *(u128_37EB68 *)(previous + 0x00);
-        *(u128_37EB68 *)(camera + 0x10) = *(u128_37EB68 *)(previous + 0x10);
-        *(u128_37EB68 *)(camera + 0x20) = *(u128_37EB68 *)(previous + 0x20);
-        camera[0x7D] = 2;
-        if (*(s16 *)(previous + 0x7E) == 5 || blend_mode == 6) {
-            blend_speed = *(f32 *)(camera + 0x78);
-            view[0x2A3] = 0;
+    } else if (previous->transition == 3 || previous->transition == 5 || blend_mode == 3 || blend_mode == 6) {
+        camera->unk_30 = previous->unk_30;
+        camera->camera = previous->camera;
+        camera->unk_10 = previous->unk_10;
+        camera->unk_20 = previous->unk_20;
+        camera->unk_7D = 2;
+        if (previous->transition == 5 || blend_mode == 6) {
+            blend_speed = camera->blend_speed;
+            view->unk_2A2[1] = 0;
             if (0.0f < blend_speed) {
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2C8 = blend_speed;
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2B8 = blend_speed;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2C8 = blend_speed;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2B8 = blend_speed;
             } else {
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2C8 = 0.018f;
-                ((E_37EB68_xr00382E10 *)((u8 *)front_camera_views + view_slot * 0x460))->f2B8 = 0.018f;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2C8 = 0.018f;
+                ((struct FrontCameraViews *)((u8 *)front_camera_views + view_slot * 0x460))->unk_2B8 = 0.018f;
             }
         }
     } else {
-        *(s16 *)(camera + 0x8E) = 1;
+        camera->unk_8E = 1;
     }
     pvar_offset = view_slot * 0x780;
-    *(s16 *)(previous + 0x7E) = 0;
-    previous[0x7D] = 0;
-    *(s16 *)(previous + 0x8E) = 0;
-    *(u8 **)(view + 0x54) = previous;
+    previous->transition = 0;
+    previous->unk_7D = 0;
+    previous->unk_8E = 0;
+    view->previous = previous;
     copy_qwords(front_camera_outgoing_pvars + pvar_offset, front_camera_outgoing_pvars - 0x280 + pvar_offset, 0x280);
-    *(u8 **)(*(u8 **)(view + 0x54) + 0x70) = front_camera_outgoing_pvars + pvar_offset;
-    *(u8 **)(view + 0x50) = camera;
-    *(u8 **)(camera + 0x70) = front_camera_outgoing_pvars - 0x280 + pvar_offset;
+    ((CameraViewHandleSyncViewPrevious *)view->previous)->unk_70 = front_camera_outgoing_pvars + pvar_offset;
+    view->unk_50 = camera;
+    camera->unk_70 = front_camera_outgoing_pvars - 0x280 + pvar_offset;
     /* From here on the variable refers to the new camera. */
     previous = camera;
-    *(s32 *)(view + 0x454) = 0;
+    view->unk_454 = 0;
     front_camera_class_init(previous);
     snapshot_camera(view_index);
-    *(u128_37EB68 *)view = *(u128_37EB68 *)(previous + 0x30);
+    *(vu0_q *)view = *(vu0_q *)&previous->unk_30;
     {
-        f32 *src = (f32 *)(previous + 0x30);
-        f32 *dst = (f32 *)(previous + 0x64);
+        f32 *src = (f32 *)&previous->unk_30;
+        f32 *dst = (f32 *)(previous->unk_64);
         dst[0] = src[0];
         dst[1] = src[1];
         dst[2] = src[2];
@@ -495,66 +521,72 @@ void camera_switch(u8 *camera, s32 force_cut) {
 }
 /* localdecomp:end func_00382E10 */
 
-typedef struct { u8 p0[0xC]; s32 fC; u8 p10[0x24 - 0x10]; s32 f24; } T_37EE80;
-typedef struct { u8 p0[0x1C]; T_37EE80 *f1C; } R_37EE80;
-typedef struct { u8 p0[0x5D0]; s32 f5D0; u8 p5D4[0x5E0 - 0x5D4]; s32 f5E0; u8 p5E4[0x690 - 0x5E4]; s32 f690; u8 p694[0x6A0 - 0x694]; s32 f6A0; u8 p6A4[0x25CC - 0x6A4]; s32 f25CC; } A_37EE80;
-typedef struct { u8 p0[0x24C]; s32 f24C; u8 p250[0x460 - 0x250]; } E_37EE80;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u8 unk_10[0x24 - 0x10];
+    /* 0x24 */ s32 unk_24;
+} T_37EE80;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x1C];
+    /* 0x1C */ T_37EE80 *unk_1C;
+} R_37EE80;
 extern u8 *front_camera_def_table_00383128;
-typedef struct { u8 p0[0x10]; s32 f10; u8 p14[0xC]; } G2_37EE80;
-extern G2_37EE80 *D_001D9E50;
-extern A_37EE80 hero_00383128;
-extern E_37EE80 front_camera_views_00383128[];
+extern PointInCuboidView *D_001D9E50;
+extern struct Hero hero_00383128;
+extern struct FrontCameraViews front_camera_views_00383128[];
 extern u8 front_view_basis[];
 extern s32 point_in_cuboid_00383128(void *, s32, s32);
 /* localdecomp:start func_00383128 */
-/* Decides whether a camera may take over a view from the current one, using its type's own check
-   and then its activation rule (priority at +0x7C, a trigger cuboid, or hero state). Returns 1
-   if it may. */
-s32 camera_mode_eligible(s32 view_index, u8 *camera, u8 *current) {
-    u8 *rule = camera + 0x74;
+/*
+ * Decides whether a camera may take over a view from the current one, using its type's own check
+ * and then its activation rule (priority, a trigger cuboid, or hero state). Returns 1 if it may.
+ */
+s32 camera_mode_eligible(s32 view_index, struct CameraModeEligibleRecord4 *camera, struct CameraModeEligibleRecord2 *current) {
+    struct CameraModeEligibleRule2 *rule = &camera->unk_00[116];
     s32 (*type_check)(u8 *, u8 *);
     s32 verdict;
-    if (camera[0x7C] == 0) return 0;
-    type_check = (s32 (*)(u8 *, u8 *))front_camera_class_table[*(s16 *)(camera + 0x8C)].b;
+    if (camera->unk_7C == 0) return 0;
+    type_check = (s32 (*)(u8 *, u8 *))front_camera_class_table[camera->unk_8C].b;
     if (type_check != 0) {
         verdict = type_check(camera, current);
         if (verdict == -1) return 0;
         if (verdict == 1) return 1;
     }
-    switch (*(s32 *)rule) {
+    switch (rule->state) {
     case 1:
     case 2:
-        if (rule[9] == 0) break;
+        if (rule->unk_09 == 0) break;
     case 0:
         if (current == 0) return 1;
-        if (*(s16 *)(current + 0x7E) != 0) return 1;
-        if (rule[8] > current[0x7C]) return 1;
+        if (current->unk_7E != 0) return 1;
+        if (rule->unk_08 > current->unk_7C) return 1;
         break;
     case 4: {
-        T_37EE80 *e = ((R_37EE80 *)(front_camera_def_table_00383128 + *(s16 *)(camera + 0x84) * 32))->f1C;
-        if (current != 0 && *(s16 *)(current + 0x7E) == 0 && !(rule[8] > current[0x7C])) break;
-        { u8 *p = front_view_basis + view_index * 0x460; if (point_in_cuboid_00383128(p + 0x40, e->fC, 0) != 0) return 1; }
+        T_37EE80 *e = ((R_37EE80 *)(front_camera_def_table_00383128 + camera->unk_84 * 32))->unk_1C;
+        if (current != 0 && current->unk_7E == 0 && !(rule->unk_08 > current->unk_7C)) break;
+        { u8 *p = front_view_basis + view_index * 0x460; if (point_in_cuboid_00383128(p + 0x40, e->unk_0C, 0) != 0) return 1; }
         break;
     }
     case 7: {
-        s32 kind = *(s16 *)(camera + 0x86);
+        s32 kind = camera->kind;
         T_37EE80 *e;
         s32 a5, a7, k;
-        if (kind != ((E_37EE80 *)(view_index * 0x460 + (s32)front_camera_views_00383128))->f24C) break;
+        if (kind != ((struct FrontCameraViews *)(view_index * 0x460 + (s32)front_camera_views_00383128))->unk_150.unk_FC) break;
 
-        if (*(s16 *)(current + 0x7E) == 0 && !(rule[8] > current[0x7C])) break;
+        if (current->unk_7E == 0 && !(rule->unk_08 > current->unk_7C)) break;
         if (kind != 3) return 1;
-        e = ((R_37EE80 *)((s32)front_camera_def_table_00383128 + (*(s16 *)(camera + 0x84) << 5)))->f1C;
-        if (hero_00383128.f25CC == 0x1A) {
-            a5 = hero_00383128.f690;
-            a7 = hero_00383128.f6A0;
+        e = ((R_37EE80 *)(front_camera_def_table_00383128 + (camera->unk_84 << 5)))->unk_1C;
+        if (hero_00383128.state_type == 0x1A) {
+            a5 = (s32)hero_00383128.zip_spline;
+            a7 = (*(struct Hero *)&hero_00383128).zipline_end_frames;
         } else {
-            a5 = hero_00383128.f5D0;
-            a7 = hero_00383128.f5E0;
+            a5 = (s32)hero_00383128.rail_spline;
+            a7 = (*(struct Hero *)&hero_00383128).rail_off_frames;
         }
-        k = e->f24;
+        k = e->unk_24;
         if (k < 0) return 1;
-        if (a5 != D_001D9E50[k].f10) break;
+        if (a5 != D_001D9E50[k].unk_10) break;
         if (a7 == 0) return 1;
         break;
     }
@@ -564,10 +596,9 @@ s32 camera_mode_eligible(s32 view_index, u8 *camera, u8 *current) {
 /* localdecomp:end func_00383128 */
 
 /* localdecomp:start func_00383338 */
-extern CameraClassHandlers front_camera_class_table[];
 /* Calls the camera type's first per-frame handler, if it has one. */
-void front_camera_class_pre_update(u8 *camera) {
-    void (*handler)(u8 *) = (void (*)(u8 *))front_camera_class_table[*(s16 *)(camera + 0x8C)].e;
+void front_camera_class_pre_update(struct CameraModeEligibleRecord2 *camera) {
+    void (*handler)(u8 *) = (void (*)(u8 *))front_camera_class_table[camera->front_camera_class_index].e;
     if (handler != 0) {
         handler(camera);
     }
@@ -576,8 +607,7 @@ void front_camera_class_pre_update(u8 *camera) {
 
 extern u8 D_00222A10_00383380[];
 extern u8 D_001D9B10_00383380[8];
-extern s32 camera_mode_eligible(s32, u8 *, u8 *);
-extern void camera_switch(u8 *, s32);
+extern s32 camera_mode_eligible(s32, struct CameraModeEligibleRecord4 *, struct CameraModeEligibleRecord2 *);
 extern void run_camera_callbacks(s32);
 /* localdecomp:start func_00383380 */
 /* Runs one frame of the given camera view: pre-updates the current camera, switches to any of
@@ -586,33 +616,33 @@ extern void run_camera_callbacks(s32);
 s32 camera_select(s32 view_index) {
     s32 changed = 0;
     s32 i;
-    u8 *current = (u8 *)((CameraViewSlot *)(view_index * 0x460 + (s32)front_camera_views))->f50;
-    u8 *candidate;
+    struct CameraModeEligibleRecord *current = ((struct FrontCameraViews *)(view_index * 0x460 + (s32)front_camera_views))->unk_50;
+    struct CameraModeEligibleRecord *candidate;
     u8 *slot_in_use;
     void (*handler)(u8 *);
     f32 *src;
     f32 *dst;
     front_camera_class_pre_update(current);
-    candidate = (u8 *)(view_index * 0x2100 + (s32)D_00222A10_00383380);
-    slot_in_use = (u8 *)(view_index * 0x30 + (s32)D_001D9B10_00383380);
+    candidate = (struct CameraModeEligibleRecord *)(view_index * 0x2100 + D_00222A10_00383380);
+    slot_in_use = (view_index * 0x30 + D_001D9B10_00383380);
     for (i = 0; i < 48; i++) {
-        if (*slot_in_use != 0 && candidate != current && camera_mode_eligible(view_index, candidate, current) != 0) {
+        if (*slot_in_use != 0 && (u8 *)candidate != (u8 *)current && camera_mode_eligible(view_index, candidate, current) != 0) {
             current = candidate;
             changed = 1;
         }
-        candidate += 0xB0;
+        candidate = (struct CameraModeEligibleRecord *)((u8 *)candidate + 0xB0);
         slot_in_use++;
     }
     if (changed != 0) {
         camera_switch(current, 0);
     }
-    handler = (void (*)(u8 *))front_camera_class_table[*(s16 *)(current + 0x8C)].d;
-    func_00382D48(view_index, current);
+    handler = (void (*)(u8 *))front_camera_class_table[current->camera_type_index].handler;
+    camera_view_handle_sync(view_index, current);
     if (handler != 0) {
         handler(current);
     }
-    src = (f32 *)(current + 0x30);
-    dst = (f32 *)(current + 0x64);
+    src = (&current->unk_30);
+    dst = (f32 *)(current->unk_64);
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -621,8 +651,6 @@ s32 camera_select(s32 view_index) {
 }
 /* localdecomp:end func_00383380 */
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_37F228;
-typedef int Q_37F228 __attribute__((mode(TI)));
 extern f32 vec3_dot(void *, void *);
 extern f32 vec_length(void *);
 extern f32 fast_asin(f32);
@@ -630,11 +658,10 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern void vec_set_length(s32 a, s32 b, f32 x);
 /* localdecomp:start func_003834D0 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_003834D0;
 /* Expresses the offset from b to a as angles: out[0] is the yaw from forward c around up n
    (signed using d4), out[1] the pitch above that heading, and out[2] the distance. */
-void camera_blend_orbit_setup(f32 *out, V_003834D0 *target, V_003834D0 *origin, V_003834D0 *forward, V_003834D0 *side, V_003834D0 *up) {
-    V_003834D0 offset, vertical, flat, unit, heading;
+void camera_blend_orbit_setup(f32 *out, vu0_v4 *target, vu0_v4 *origin, vu0_v4 *forward, vu0_v4 *side, vu0_v4 *up) {
+    vu0_v4 offset, vertical, flat, unit, heading;
     f32 dot, length, angle, half_pi;
     vec_sub_ba(&offset, target, origin);
     dot = vec3_dot(&offset, up);
@@ -662,30 +689,38 @@ void camera_blend_orbit_setup(f32 *out, V_003834D0 *target, V_003834D0 *origin, 
 /* localdecomp:end func_003834D0 */
 
 /* localdecomp:start func_003836C8 */
-typedef int u128_37F420 __attribute__((mode(TI)));
-extern void vec_set_length(s32 a, s32 b, f32 x);
 extern void camera_blend_orbit_setup();
 extern u8 front_camera_views_003836C8[];
 /* Re-expresses a player's blend target position (camera+0x360) relative to the hero: takes the
    hero object's three rotation axes, stores its forward and up, and turns the position into yaw,
    pitch and distance around the hero (camera+0x310). */
 void camera_blend_to_hero_relative(s32 player) {
-    u128_37F420 axes[3];
-    u8 *camera = front_camera_views_003836C8 + player * 0x460;
-    u8 *hero_info = camera + 0x150;
-    vec_set_length((s32)&axes[0], *(s32 *)(hero_info + 0xF0) + 0xC0, 1.0f);
-    vec_set_length((s32)&axes[1], *(s32 *)(hero_info + 0xF0) + 0xD0, 1.0f);
-    vec_set_length((s32)&axes[2], *(s32 *)(hero_info + 0xF0) + 0xE0, 1.0f);
-    *(u128_37F420 *)(camera + 0x330) = axes[0];
-    *(u128_37F420 *)(camera + 0x340) = axes[2];
-    camera_blend_orbit_setup(camera + 0x310, camera + 0x360, camera + 0x190, &axes[0], &axes[1], &axes[2]);
-    *(u128_37F420 *)(camera + 0x350) = *(u128_37F420 *)(camera + 0x370);
+    vu0_q axes[3];
+    struct CameraBlendToRecord2 *camera = front_camera_views_003836C8 + player * 0x460;
+    struct CameraBlendOrbitHeroInfo *hero_info = (struct CameraBlendOrbitHeroInfo *)&camera->unk_00[336];
+    vec_set_length((s32)&axes[0], hero_info->unk_F0 + 0xC0, 1.0f);
+    vec_set_length((s32)&axes[1], hero_info->unk_F0 + 0xD0, 1.0f);
+    vec_set_length((s32)&axes[2], hero_info->unk_F0 + 0xE0, 1.0f);
+    *(vu0_q *)&camera->unk_330 = axes[0];
+    *(vu0_q *)&camera->unk_340 = axes[2];
+    camera_blend_orbit_setup(camera->unk_310, camera->target, camera->origin, &axes[0], &axes[1], &axes[2]);
+    camera->unk_350 = camera->unk_370;
 }
 /* localdecomp:end func_003836C8 */
 
 /* localdecomp:start func_003837A0 */
-typedef int u128_37F4F8 __attribute__((mode(TI)));
-typedef struct { u8 p0[2]; u8 b2; u8 b3; u8 p4[0x50 - 4]; u128_37F4F8 q50; u128_37F4F8 q60; u8 p70[0xC0 - 0x70]; u128_37F4F8 qC0; u128_37F4F8 qD0; u8 pE0[0x460 - 0xE0]; } E_37F4F8;
+typedef struct {
+    /* 0x000 */ u8 unk_00[2];
+    /* 0x002 */ u8 unk_02;
+    /* 0x003 */ u8 unk_03;
+    /* 0x004 */ u8 unk_04[0x50 - 4];
+    /* 0x050 */ vu0_q unk_50;
+    /* 0x060 */ vu0_q unk_60;
+    /* 0x070 */ u8 unk_70[0xC0 - 0x70];
+    /* 0x0C0 */ vu0_q unk_C0;
+    /* 0x0D0 */ vu0_q unk_D0;
+    /* 0x0E0 */ u8 unk_E0[0x460 - 0xE0];
+} E_37F4F8;
 extern E_37F4F8 D_00222720_003837A0[];
 /* When the previous blend mode was 0, copies the stored world-space position and rotation into
    the target slots used by the other modes. If the current mode is 2, the hero's per-frame
@@ -694,67 +729,89 @@ void camera_blend_pose_from_world(s32 player) {
     s32 offset = player * 0x460;
     E_37F4F8 *blend = (E_37F4F8 *)((u8 *)D_00222720_003837A0 + offset);
     u8 *player_base;
-    if (blend->b2 == 0) {
-        blend->qC0 = blend->q50;
-        if (blend->b3 == 2) {
+    if (blend->unk_02 == 0) {
+        blend->unk_C0 = blend->unk_50;
+        if (blend->unk_03 == 2) {
             player_base = (u8 *)D_00222720_003837A0 - 0xE0;
             __asm__ __volatile__("lqc2 $vf2, 0xC0(%0)" : : "r"(blend));
-            __asm__ __volatile__("lqc2 $vf1, 0(%0)\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0xC0(%1)" : : "r"((u8 *)(offset + (s32)player_base)), "r"(blend) : "memory");
+            __asm__ __volatile__("lqc2 $vf1, 0(%0)\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0xC0(%1)" : : "r"((offset + (s32)player_base)), "r"(blend) : "memory");
         }
-        blend->qD0 = blend->q60;
+        blend->unk_D0 = blend->unk_60;
     }
 }
 /* localdecomp:end func_003837A0 */
 
 /* localdecomp:start func_003837F8 */
-typedef int u128_t __attribute__((mode(TI)));
 extern u8 D_00222720[];
 /* The reverse of `camera_blend_pose_from_world`: when the previous blend mode was not 0, copies the position and
    rotation from the relative-mode slots back into the mode 0 slots. */
 void camera_blend_pose_to_world(s32 player) {
-    u8 *blend = D_00222720 + player * 0x460;
-    if (blend[2] != 0) {
-        *(u128_t *)(blend + 0x50) = *(u128_t *)(blend + 0xC0);
-        *(u128_t *)(blend + 0x60) = *(u128_t *)(blend + 0xD0);
+    struct CameraBlendPoseRecord2 *blend = D_00222720 + player * 0x460;
+    if (blend->unk_02 != 0) {
+        blend->unk_50 = blend->unk_C0;
+        blend->unk_60 = blend->unk_D0;
     }
 }
 /* localdecomp:end func_003837F8 */
 
 /* localdecomp:start func_00383830 */
-/* from boot_elf's twin func_00383C10 */
-typedef struct { f32 f0,f4,f8,fC,f10,f14,f18,f1C; } Floats_00383830;
-typedef struct { s32 pad[3]; s32 ticks; f32 rate; s32 counter; } Rate_00383830;
-typedef struct { s16 state; u8 previous, mode; u8 pad[12]; Floats_00383830 a; u128_t q30,q40,q50,q60; Rate_00383830 r; } State_00383830;
+/* from boot_elf's twin `camera_blend_start` */
+typedef struct {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} Floats;
+typedef struct {
+    /* 0x00 */ s32 pad[3];
+    /* 0x0C */ s32 ticks;
+    /* 0x10 */ f32 rate;
+    /* 0x14 */ s32 counter;
+} Rate;
+typedef struct {
+    /* 0x00 */ s16 state;
+    /* 0x02 */ u8 previous;
+    /* 0x03 */ u8 mode;
+    /* 0x04 */ u8 pad[12];
+    /* 0x10 */ Floats a;
+    /* 0x30 */ vu0_q unk_30;
+    /* 0x40 */ vu0_q unk_40;
+    /* 0x50 */ vu0_q unk_50;
+    /* 0x60 */ vu0_q unk_60;
+    /* 0x70 */ Rate r;
+} State;
 extern void camera_blend_to_hero_relative(s32);
 extern void camera_blend_pose_from_world(s32);
 extern void camera_blend_pose_to_world(s32);
-extern void vec_set_length(s32 a, s32 b, f32 x);
-extern void camera_blend_orbit_setup();
 extern void matrix_rotation_to_quaternion(void *, void *);
 /* Sets up the current blend for the player of camera cam. A newly requested blend (state 1)
    records cam's pose as the target of its mode; a change of mode on a running blend converts the
    stored pose. The blend is then marked running, and the pending progress values (mode 0) or the
    frame count (modes 1 and 2) are set. */
-void camera_blend_start(u8 *cam) {
-    u128_t axes[3];
-    s32 player = *(s32 *)(cam+0x94);
-    u8 *camera = (u8 *)&front_camera_views[player];
-    State_00383830 *blend = (State_00383830 *)(camera+0x2A0);
+void camera_blend_start(struct CameraBlendCam2 *cam) {
+    vu0_q axes[3];
+    s32 player = cam->player;
+    struct CameraView2 *camera = (struct CameraView2 *)&front_camera_views[player];
+    State *blend = (State *)&camera->unk_244[92];
     if (blend->state == 1) {
         if (blend->mode == 0) {
-            *(u128_t *)(camera+0x2F0)=*(u128_t *)(cam+0x30);
-            matrix_rotation_to_quaternion(camera+0x300,cam);
+            camera->centre=cam->centre;
+            matrix_rotation_to_quaternion(camera->quat,cam);
         } else if (blend->mode == 2) {
-            *(u128_t *)(camera+0x360)=*(u128_t *)(cam+0x30);
-            matrix_rotation_to_quaternion(camera+0x370,cam);
+            camera->centre2=cam->centre;
+            matrix_rotation_to_quaternion(&camera->quat_370,cam);
             camera_blend_to_hero_relative(player);
         } else {
-            vec_set_length((s32)&axes[0],*(s32 *)(camera+0x240)+0xC0,1.0f);
-            vec_set_length((s32)&axes[1],*(s32 *)(camera+0x240)+0xD0,1.0f);
-            vec_set_length((s32)&axes[2],*(s32 *)(camera+0x240)+0xE0,1.0f);
-            camera_blend_orbit_setup(camera+0x310,cam+0x30,*(s32 *)(camera+0x50)+0x30,&axes[0],&axes[1],&axes[2]);
-            matrix_rotation_to_quaternion(camera+0x350,cam);
-            *(u128_t *)(camera+0x370)=*(u128_t *)(camera+0x350);
+            vec_set_length((s32)&axes[0],camera->unk_240+0xC0,1.0f);
+            vec_set_length((s32)&axes[1],camera->unk_240+0xD0,1.0f);
+            vec_set_length((s32)&axes[2],camera->unk_240+0xE0,1.0f);
+            camera_blend_orbit_setup(camera->unk_310,(u8 *)cam+0x30,camera->unk_50+0x30,&axes[0],&axes[1],&axes[2]);
+            matrix_rotation_to_quaternion(&camera->quat_350,cam);
+            camera->quat_370=camera->quat_350;
         }
     } else {
         if (blend->mode==2) {
@@ -762,7 +819,7 @@ void camera_blend_start(u8 *cam) {
             camera_blend_to_hero_relative(player);
         } else if (blend->mode==1) {
             camera_blend_pose_from_world(player);
-            *(u128_t *)(camera+0x350)=*(u128_t *)(camera+0x370);
+            camera->quat_350=camera->quat_370;
         } else if (blend->mode==0) {
             camera_blend_pose_to_world(player);
         }
@@ -770,17 +827,17 @@ void camera_blend_start(u8 *cam) {
     blend->state=3;
     blend->previous=blend->mode;
     if(blend->mode==0) {
-        Floats_00383830 *pending=&blend->a;
-        pending->f10=pending->f1C;
-        pending->f14=pending->f18;
-        pending->f1C=0;
-        blend->q40=blend->q50;
-        blend->a.f0=pending->fC;
-        pending->fC=0;
-        pending->f4=pending->f8;
-        blend->q30=blend->q60;
+        Floats *pending=&blend->a;
+        pending->unk_10=pending->unk_1C;
+        pending->unk_14=pending->unk_18;
+        pending->unk_1C=0;
+        blend->unk_40=blend->unk_50;
+        blend->a.unk_00=pending->unk_0C;
+        pending->unk_0C=0;
+        pending->unk_04=pending->unk_08;
+        blend->unk_30=blend->unk_60;
     } else {
-        Rate_00383830 *timing=&blend->r;
+        Rate *timing=&blend->r;
         /* The duration grows by 5/6 of a frame per request, rounded up: the 60 to 50 Hz ratio,
            probably. */
         timing->counter++;
@@ -792,20 +849,23 @@ void camera_blend_start(u8 *cam) {
 
 /* localdecomp:start func_00383A68 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00383A68;
-typedef struct { u8 p0[0x30]; f32 f30, f34, f38; u8 p3C[0x94 - 0x3C]; s32 f94; } O_00383A68;
-typedef struct { f32 f0, f4; u8 p8[8]; f32 f10, f14; u8 p18[8]; V_00383A68 v20; V_00383A68 v30; V_00383A68 v40; u8 m50[0x40]; } B_00383A68;
-typedef struct { V_00383A68 v0; u8 p10[0x1C0 - 0x10]; V_00383A68 v1C0; u8 p1D0[0x380 - 0x1D0]; u8 m380[0x40]; u8 p3C0[0x460 - 0x3C0]; } E_00383A68;
-extern E_00383A68 front_camera_views_00383A68[];
-extern void matrix_rotation_to_quaternion(void *, void *);
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ u8 unk_3C[0x94 - 0x3C];
+    /* 0x94 */ s32 unk_94;
+} O_00383A68;
+extern CameraBlendViewUs front_camera_views_00383A68[];
 extern void quat_nlerp_shortest(void *, void *, void *, f32);
 extern void mat4_from_quat_frontbin(void *, void *);
 extern void copy_matrix_rows3(void *, void *);
 
 /* a vector assignment (the vector type's copy) */
-static __inline__ void vcopy_00383A68(V_00383A68 *dst, V_00383A68 *src) { *dst = *src; }
+static __inline__ void vcopy_00383A68(vu0_v4 *dst, vu0_v4 *src) { *dst = *src; }
 
-/* from boot_elf's draft of its twin func_00383E48 (nonmatching/boot_elf/func_00383E48.c) */
+/* from boot_elf's draft of its twin `camera_blend_lerp` */
 /* Advances a mode 0 camera blend by one frame: eases the position from the stored start (which
    moves along with the hero) to cam's position, and interpolates the rotation towards cam's.
    Writes the result into the player's camera. Returns 1 once both progress values have reached
@@ -813,53 +873,48 @@ static __inline__ void vcopy_00383A68(V_00383A68 *dst, V_00383A68 *src) { *dst =
 s32 camera_blend_lerp(void *cam_ptr, void *blend_ptr)
 {
     f32 cam_rotation[4] __attribute__((aligned(16)));
-    u128_t matrix[4];
+    vu0_q matrix[4];
     O_00383A68 *cam = cam_ptr;
-    B_00383A68 *blend = blend_ptr;
+    CameraBlendLerpStateUs *blend = blend_ptr;
     f32 ease;
 
-    if (blend->f10 == 1.0f && blend->f0 == 1.0f) return 1;
-    ease = cosine_ease(0.0f, 1.0f, blend->f10);
-    vec_add_ba(&blend->v30, &front_camera_views_00383A68[cam->f94].v1C0, &blend->v30);
-    blend->v40.x = blend->v30.x + (cam->f30 - blend->v30.x) * ease;
-    blend->v40.y = blend->v30.y + (cam->f34 - blend->v30.y) * ease;
-    blend->v40.z = blend->v30.z + (cam->f38 - blend->v30.z) * ease;
-    vcopy_00383A68(&front_camera_views_00383A68[cam->f94].v0, &blend->v40);
+    if (blend->unk_10 == 1.0f && blend->unk_00 == 1.0f) return 1;
+    ease = cosine_ease(0.0f, 1.0f, blend->unk_10);
+    vec_add_ba(&blend->unk_30, &front_camera_views_00383A68[cam->unk_94].unk_1C0, &blend->unk_30);
+    blend->unk_40.x = blend->unk_30.x + (cam->unk_30 - blend->unk_30.x) * ease;
+    blend->unk_40.y = blend->unk_30.y + (cam->unk_34 - blend->unk_30.y) * ease;
+    blend->unk_40.z = blend->unk_30.z + (cam->unk_38 - blend->unk_30.z) * ease;
+    vcopy_00383A68(&front_camera_views_00383A68[cam->unk_94].unk_00, &blend->unk_40);
     matrix_rotation_to_quaternion(cam_rotation, cam);
-    ease = cosine_ease(0.0f, 1.0f, blend->f0);
-    quat_nlerp_shortest(blend->m50, &blend->v20, cam_rotation, ease);
-    mat4_from_quat_frontbin(blend->m50, matrix);
-    copy_matrix_rows3(front_camera_views_00383A68[cam->f94].m380, matrix);
-    blend->f10 += blend->f14 * 1.2f;
-    if (blend->f10 > 1.0f) blend->f10 = 1.0f;
-    blend->f0 += blend->f4 * 1.2f;
-    if (blend->f0 > 1.0f) blend->f0 = 1.0f;
+    ease = cosine_ease(0.0f, 1.0f, blend->unk_00);
+    quat_nlerp_shortest(blend->unk_50, &blend->unk_20, cam_rotation, ease);
+    mat4_from_quat_frontbin(blend->unk_50, matrix);
+    copy_matrix_rows3(front_camera_views_00383A68[cam->unk_94].unk_380, matrix);
+    blend->unk_10 += blend->unk_14 * 1.2f;
+    if (blend->unk_10 > 1.0f) blend->unk_10 = 1.0f;
+    blend->unk_00 += blend->unk_04 * 1.2f;
+    if (blend->unk_00 > 1.0f) blend->unk_00 = 1.0f;
     return 0;
 }
 /* localdecomp:end func_00383A68 */
 
-typedef struct { f32 f0, f4, f8, fC, f10, f14, f18, f1C; } A_37F588;
-typedef struct { s32 p0[3]; s32 fC; f32 f10; s32 f14; } R_37F588;
-typedef struct {
-    s16 f0; u8 b2; u8 b3; u8 p4[0xC]; A_37F588 a; u128_t q30; u128_t q40; u128_t q50; u128_t q60; R_37F588 r;
-} E_37F588;
-extern u8 front_camera_views_0037F588[];
 extern void matrix_rotation_to_quaternion();
-typedef int Q_37F7A8 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_37F7A8;
-typedef struct { f32 f0, f4; u8 p8[8]; f32 f10, f14; u8 p18[8]; V_37F7A8 v20; V_37F7A8 v30; u128_t q40; u8 m50[0x40]; } B_37F7A8;
-typedef struct { u8 p0[0x30]; f32 f30, f34, f38; u8 p3C[0x94 - 0x3C]; s32 f94; } O_37F7A8;
-typedef struct { u128_t q0; u8 p10[0x1C0 - 0x10]; V_37F7A8 v1C0; u8 p1D0[0x380 - 0x1D0]; u8 m380[0x40]; u8 p3C0[0x460 - 0x3C0]; } E_37F7A8;
-extern E_37F7A8 front_camera_views_0037F7A8[];
-extern void matrix_rotation_to_quaternion(void *, void *);
-extern void copy_matrix_rows3(void *, void *);
-extern void quat_nlerp_shortest_0037F7A8(void *, void *, void *, f32);
-extern void mat4_from_quat_frontbin_0037F7A8(void *, void *);
-extern f32 cosine_ease(f32, f32, f32);
 /* localdecomp:start func_00383C48 */
-/* from the boot_elf twin's near miss, nonmatching/boot_elf/func_00384028.c */
 #include "vu0.h"
-typedef struct { f32 f0, f4, f8; s32 iC; f32 f10; s32 i14; u8 p18[8]; vu0_v4 v20, v30; u8 m40[0x10]; vu0_v4 v50; u8 m60[0x10]; } S_00383C48;
+typedef struct {
+    /* 0x00 */ f32 angle;
+    /* 0x04 */ f32 angle2;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 unk_18[8];
+    /* 0x20 */ vu0_v4 unk_20;
+    /* 0x30 */ vu0_v4 unk_30;
+    /* 0x40 */ u8 quat[0x10];
+    /* 0x50 */ vu0_v4 unk_50;
+    /* 0x60 */ u8 quat2[0x10];
+} S_00383C48;
 extern u8 front_camera_views_00383C48[];
 extern void vec3_cross();
 extern void front_mat3_from_quat(void *, void *);
@@ -870,39 +925,40 @@ extern void vec_scale(f32 *, void *, f32);
 /* Advances a hero-relative camera blend by one frame: eases the stored yaw, pitch and distance
    towards cam's, rebuilds the camera position from them, and turns the camera axes towards
    cam's. Returns 1 if no frames remain, else 0. */
-s32 camera_blend_orbit(u8 *cam, S_00383C48 *blend) {
+s32 camera_blend_orbit(struct CameraBlendCam2 *cam, S_00383C48 *blend) {
     vu0_v4 orbit, a, side, b, centre, orbit_offset, flat_offset, plane_point;
     vu0_v4 basis[3], ta, tb, full, rot;
     f32 step_fraction, yaw_diff, angle, sign, step, dot;
-    u8 *camera, *hero_info;
-    if (blend->iC <= 0) return 1;
-    camera = front_camera_views_00383C48 + *(s32 *)(cam + 0x94) * 0x460;
-    step_fraction = 1.0f / cosine_ease(1.0f, (f32)blend->i14, (f32)blend->iC * blend->f10);
-    hero_info = camera + 0x150;
-    if (camera[0x2A2] == 2) {
-        centre = *(vu0_v4 *)(camera + 0x190);
-        a = blend->v20;
-        b = blend->v30;
+    struct CameraBlendOrbitRecord3 *camera;
+    struct CameraBlendOrbitHeroInfo *hero_info;
+    if (blend->unk_0C <= 0) return 1;
+    camera = front_camera_views_00383C48 + cam->player * 0x460;
+    step_fraction = 1.0f / cosine_ease(1.0f, (f32)blend->unk_14, (f32)blend->unk_0C * blend->unk_10);
+    hero_info = (struct CameraBlendOrbitHeroInfo *)&camera->unk_10[320];
+    if (camera->unk_2A2 == 2) {
+        centre = camera->centre;
+        a = blend->unk_20;
+        b = blend->unk_30;
         vec3_cross(&side, &a, &b);
-        camera_blend_orbit_setup(&orbit, cam + 0x30, &centre, &a, &side, &b);
+        camera_blend_orbit_setup(&orbit, &cam->centre, &centre, &a, &side, &b);
     } else {
-        centre = *(vu0_v4 *)(cam + 0x30);
-        vec_set_length((s32)&a, *(s32 *)(hero_info + 0xF0) + 0xC0, 1.0f);
-        vec_set_length((s32)&b, *(s32 *)(hero_info + 0xF0) + 0xE0, 1.0f);
+        centre = cam->centre;
+        vec_set_length((s32)&a, hero_info->unk_F0 + 0xC0, 1.0f);
+        vec_set_length((s32)&b, hero_info->unk_F0 + 0xE0, 1.0f);
         orbit.z = 0.0f; orbit.x = 3.1415927f; orbit.y = 0.0f;
     }
-    yaw_diff = angle_sub(orbit.x, blend->f0);
-    blend->f0 = ((f32 (*)(f32, f32))angle_add)(blend->f0, yaw_diff * step_fraction);
-    blend->f4 = ((f32 (*)(f32, f32))angle_add)(blend->f4, angle_sub(orbit.y, blend->f4) * step_fraction);
-    blend->f8 += (orbit.z - blend->f8) * step_fraction;
-    vec_set_length((s32)&orbit_offset, (s32)&a, blend->f8);
-    vec_rotate_axis(&orbit_offset, &orbit_offset, &b, blend->f0);
+    yaw_diff = angle_sub(orbit.x, blend->angle);
+    blend->angle = ((f32 (*)(f32, f32))angle_add)(blend->angle, yaw_diff * step_fraction);
+    blend->angle2 = ((f32 (*)(f32, f32))angle_add)(blend->angle2, angle_sub(orbit.y, blend->angle2) * step_fraction);
+    blend->unk_08 += (orbit.z - blend->unk_08) * step_fraction;
+    vec_set_length((s32)&orbit_offset, (s32)&a, blend->unk_08);
+    vec_rotate_axis(&orbit_offset, &orbit_offset, &b, blend->angle);
     vec3_cross(&side, &orbit_offset, &b);
     vec_set_length((s32)&side, (s32)&side, 1.0f);
-    vec_rotate_axis(&orbit_offset, &orbit_offset, &side, blend->f4);
-    vec_add_ba(&blend->v50, &centre, &orbit_offset);
-    *(vu0_v4 *)camera = blend->v50;
-    front_mat3_from_quat(blend->m40, basis);
+    vec_rotate_axis(&orbit_offset, &orbit_offset, &side, blend->angle2);
+    vec_add_ba(&blend->unk_50, &centre, &orbit_offset);
+    camera->unk_00 = blend->unk_50;
+    front_mat3_from_quat(blend->quat, basis);
     dot = vec3_dot(&basis[2], cam);
     vec_scale((f32 *)&plane_point, &basis[2], dot);
     vec_sub_ba(&flat_offset, cam, &plane_point);
@@ -928,45 +984,41 @@ s32 camera_blend_orbit(u8 *cam, S_00383C48 *blend) {
         quat_rotate_vec(&full, &basis[0], &rot);
     }
     angle = 1.5707964f - fast_asin(vec3_dot(&full, cam));
-    dot = vec3_dot(&full, cam + 0x20);
+    dot = vec3_dot(&full, &cam->unk_20);
     sign = -1.0f;
     if (dot >= 0.0f) sign = 1.0f;
     angle *= sign;
     vec_rotate_axis(&ta, &ta, &tb, angle * step_fraction);
-    vec_set_length((s32)(camera + 0x380), (s32)&ta, 1.0f);
-    vec3_cross(camera + 0x390, camera + 0x380, hero_info + 0x80);
-    vec_set_length((s32)(camera + 0x390), (s32)(camera + 0x390), -1.0f);
-    vec3_cross(camera + 0x3A0, camera + 0x390, camera + 0x380);
-    matrix_rotation_to_quaternion(blend->m60, camera + 0x380);
-    matrix_rotation_to_quaternion(blend->m40, camera + 0x380);
-    timer_tick(&blend->iC);
+    vec_set_length((s32)((u8 *)camera + 0x380), (s32)&ta, 1.0f);
+    vec3_cross((u8 *)camera + 0x390, (u8 *)camera + 0x380, hero_info->unk_80);
+    vec_set_length((s32)((u8 *)camera + 0x390), (s32)((u8 *)camera + 0x390), -1.0f);
+    vec3_cross((u8 *)camera + 0x3A0, (u8 *)camera + 0x390, (u8 *)camera + 0x380);
+    matrix_rotation_to_quaternion(blend->quat2, (u8 *)camera + 0x380);
+    matrix_rotation_to_quaternion(blend->quat, (u8 *)camera + 0x380);
+    timer_tick(&blend->unk_0C);
     return 0;
 }
 /* localdecomp:end func_00383C48 */
 
-extern u8 D_00222720[];
 extern u8 front_camera_views_003841B8[];
 extern s32 camera_blend_orbit();
 /* localdecomp:start func_003841B8 */
-typedef int Q_003841B8 __attribute__((mode(TI)));
-extern u8 front_camera_views_003841B8[];
 extern s32 camera_blend_lerp(void *, void *);
-extern s32 camera_blend_orbit();
 
 /* Runs one frame of the player's camera blend, using the world-space step when the previous mode
    is 0 and the hero-relative step otherwise. When the blend finishes, copies cam's matrix and
    position into the player's camera and clears the blend state. */
-void camera_blend_step(u8 *cam) {
-    u8 *blend = front_camera_views_003841B8 + 0x2A0 + *(s32 *)(cam + 0x94) * 0x460;
+void camera_blend_step(struct CameraBlendCam2 *cam) {
+    u8 *blend = front_camera_views_003841B8 + 0x2A0 + cam->player * 0x460;
     s32 finished;
     if (blend[2] == 0) finished = camera_blend_lerp(cam, blend + 0x10);
     else finished = camera_blend_orbit(cam, blend + 0x70);
     if (finished) {
-        u8 *camera = front_camera_views_003841B8 + *(s32 *)(cam + 0x94) * 0x460;
-        *(Q_003841B8 *)(camera + 0x380) = *(Q_003841B8 *)(cam + 0);
-        *(Q_003841B8 *)(camera + 0x390) = *(Q_003841B8 *)(cam + 0x10);
-        *(Q_003841B8 *)(camera + 0x3A0) = *(Q_003841B8 *)(cam + 0x20);
-        *(Q_003841B8 *)(camera) = *(Q_003841B8 *)(cam + 0x30);
+        struct CameraBlendStepRecord2 *camera = front_camera_views_003841B8 + cam->player * 0x460;
+        camera->cam = cam->cam;
+        camera->unk_390 = cam->unk_10;
+        camera->unk_3A0 = cam->unk_20;
+        camera->centre = cam->centre;
         *(s16 *)blend = 0;
         blend[2] = 0;
     }
@@ -974,26 +1026,25 @@ void camera_blend_step(u8 *cam) {
 /* localdecomp:end func_003841B8 */
 
 /* localdecomp:start func_00384260 */
-/* the copy of func_00384640 */
+/* the copy of `camera_shake_apply` */
 #include "vu0.h"
-typedef struct { f32 strength, value; s32 timer, duration; } CameraShake;
 extern f32 D_001D57B4;
 __asm__(".extern D_001D57B4, 4");
-extern s32 timer_tick(void *);
 extern f32 angle_wrap_front(f32);
 extern void quaternion_from_axis_sine(void *, void *, f32);
-extern void front_mat3_from_quat(void *, void *);
 extern void matrix_multiply(void *, void *, void *);
+
+
 /* Applies one of a player's camera shakes for this frame and counts its timer down; the
    amplitude fades as the timer runs out. Mode 0 moves the camera along its third axis (up), mode
    1 along its first (forward), and mode 2 rolls it about the first axis with a decaying sine.
-   Camera type 6 cancels the shake. */
+   struct CameraTransform type 6 cancels the shake. */
 void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
     vu0_v4 offset;
     vu0_v4 matrix[3];
-    u8 *camera = (u8 *)&front_camera_views[player];
+    struct GalacticRangerShotVars *camera = (struct GalacticRangerShotVars *)&front_camera_views[player];
     f32 ratio, cube, elapsed, fade, angle;
-    if (*(u8 **)(camera + 0x50) && *(s16 *)(*(u8 **)(camera + 0x50) + 0x86) == 6) {
+    if ((u8 *)camera->rgb && ((GalacticRangerShotVarsRgb *)camera->rgb)->unk_86 == 6) {
         shake->timer = 0;
         shake->duration = 0;
     } else if (shake->timer != 0) {
@@ -1003,12 +1054,12 @@ void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
         switch (mode) {
         case 0:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&offset, (s32)(camera + 0x3A0), shake->value);
+            vec_set_length((s32)&offset, (s32)((u8 *)camera + 0x3A0), shake->value);
             vec_add_ab(camera, camera, &offset);
             break;
         case 1:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&offset, (s32)(camera + 0x380), shake->value);
+            vec_set_length((s32)&offset, (s32)((u8 *)camera + 0x380), shake->value);
             vec_add_ab(camera, camera, &offset);
             break;
         case 2:
@@ -1018,9 +1069,9 @@ void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
             angle = D_001D57B4 * 0.01745329238474369f;
             if (fade > 1.0f) fade = 1.0f;
             shake->value = shake->strength * fast_sin(angle_wrap_front(elapsed * angle - angle * 8.0f)) * cube * fade;
-            quaternion_from_axis_sine(&offset, camera + 0x380, shake->value);
+            quaternion_from_axis_sine(&offset, (u8 *)camera + 0x380, shake->value);
             front_mat3_from_quat(&offset, matrix);
-            matrix_multiply(camera + 0x380, matrix, camera + 0x380);
+            matrix_multiply((u8 *)camera + 0x380, matrix, (u8 *)camera + 0x380);
             break;
         }
     } else {
@@ -1029,69 +1080,62 @@ void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
 }
 /* localdecomp:end func_00384260 */
 
-typedef struct { u8 p0[0x86]; s16 h86; } P_37FF90;
-typedef struct { u8 p0[0x50]; P_37FF90 *p50; u8 p54[0x380 - 0x54]; u8 v380[0x20]; u8 v3A0[0x460 - 0x3A0]; } E_37FF90;
-typedef struct { f32 f0, f4; s32 f8, fC; } A_37FF90;
-extern E_37FF90 front_camera_views_0037FF90[];
-extern f32 D_001D57B4;
-extern s32 timer_tick(void *);
-extern f32 angle_wrap_front(f32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
-extern void quaternion_from_axis_sine_0037FF90(void *, void *, f32);
-extern void front_mat3_from_quat_0037FF90(void *, void *);
-extern void matrix_multiply_0037FF90(void *, void *, void *);
-typedef int Q_3801C0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3801C0;
-typedef union { V_3801C0 v; u128_t q; f32 f[4]; } U_3801C0;
-typedef struct { u8 p0[0x86]; s16 h86; } P_3801C0;
 typedef struct {
-    f32 f0, f4, f8, fC;
-    f32 f10[4];
-    U_3801C0 u20;
-    u128_t q30;
-    u128_t q40;
-    U_3801C0 u50;
-    U_3801C0 u60;
-    V_3801C0 v70;
-    V_3801C0 v80;
-    u128_t q90;
-    f32 fA0, fA4, fA8;
-    f32 fAC[5];
-    u8 pC0[0x30];
+    /* 0x00 */ u8 unk_00[0x86];
+    /* 0x86 */ s16 unk_86;
+} P_37FF90;
+typedef union {
+    vu0_v4 v;
+    vu0_q q;
+    f32 f[4];
+} U_3801C0;
+typedef struct {
+    f32 unk_00, unk_04, unk_08, unk_0C;
+    f32 velocity[4];
+    U_3801C0 unk_20;
+    vu0_q unk_30;
+    vu0_q unk_40;
+    U_3801C0 unk_50;
+    U_3801C0 unk_60;
+    vu0_v4 unk_70;
+    vu0_v4 unk_80;
+    vu0_q unk_90;
+    f32 length, length2, unk_A8;
+    f32 unk_AC[5];
+    u8 unk_C0[0x30];
 } B_3801C0;
 typedef struct {
-    u8 p0[0x40];
-    U_3801C0 u40;
-    u8 p50[8];
-    f32 f58;
-    u8 p5C[0x24];
-    V_3801C0 v80;
-    u8 p90[0x6C];
-    s32 iFC;
-    s32 i100;
-    u8 p104[0x460 - 0x150 - 0x104];
+    u8 unk_00[0x40];
+    U_3801C0 unk_40;
+    u8 unk_50[8];
+    f32 unk_58;
+    u8 unk_5C[0x24];
+    vu0_v4 unk_80;
+    u8 unk_90[0x6C];
+    s32 unk_FC;
+    s32 unk_100;
+    u8 unk_104[0x460 - 0x150 - 0x104];
 } A_3801C0;
 typedef struct {
-    u8 p0[0x50];
-    P_3801C0 *f50;
-    u8 p54[0xC];
+    u8 unk_00[0x50];
+    P_37FF90 *unk_50;
+    u8 unk_54[0xC];
     B_3801C0 b;
     A_3801C0 a;
 } E_3801C0;
 extern f32 D_001D57B8, D_001D57BC, D_001D57C4;
 extern E_3801C0 front_camera_views_00384498[];
-extern void vec_scale(f32 *, void *, f32);
 extern f32 camera_spring(f32 *, f32, f32, f32, f32, f32);
 /* localdecomp:start func_00384498 */
-/* from boot_elf's twin func_00384878 (src/boot_elf/text/384878.c) */
+/* from boot_elf's twin `camera_track_hero_update` (src/boot_elf/text/384878.c) */
 __asm__(".extern D_001D57B8, 4");
 __asm__(".extern D_001D57BC, 4");
 __asm__(".extern D_001D57C4, 4");
-/* Updates the player's camera tracking data from the hero: a smoothed down direction, the hero's
-   movement since last frame split into parts along and across it, a smoothed height, and a
-   five-frame history of one hero value (+0x58). reset snaps the down direction instead of
-   smoothing it. */
+/*
+ * Updates the player's camera tracking data from the hero: a smoothed down direction, the hero's
+ * movement since last frame split into parts along and across it, a smoothed height, and a
+ * five-frame history of one hero value. reset snaps the down direction instead of smoothing it.
+ */
 void camera_track_hero_update(s32 player,s32 reset) {
  E_3801C0 *camera=&front_camera_views_00384498[player];
  A_3801C0 *hero_info=&camera->a;
@@ -1099,126 +1143,124 @@ void camera_track_hero_update(s32 player,s32 reset) {
  U_3801C0 down,along_vec;
  f32 damping,stiffness;
  s32 i;
- vec_set_length((s32)&down,(s32)&hero_info->v80,-1.0f);
- camera->b.q40=camera->b.q30;
- camera->b.q30=down.q;
+ vec_set_length((s32)&down,(s32)&hero_info->unk_80,-1.0f);
+ camera->b.unk_40=camera->b.unk_30;
+ camera->b.unk_30=down.q;
  if(reset) {
-  camera->b.u20.q=down.q;
-  qzero(&camera->b.u50);
+  camera->b.unk_20.q=down.q;
+  qzero(&camera->b.unk_50);
  } else {
   /* Nearly opposite directions: nudge the target so the spring has a way to turn. */
-  if(vec3_dot(&track->u20,&down)<-0.98f) {
+  if(vec3_dot(&track->unk_20,&down)<-0.98f) {
    down.v.x+=0.2f;down.v.y+=0.2f;down.v.z+=0.2f;
   }
   stiffness=D_001D57BC;damping=D_001D57B8;
-  if(camera->f50->h86==32) stiffness=damping=D_001D57C4;
-  track->u20.v.x=camera_spring(&track->u50.v.x,track->u20.v.x,down.v.x,stiffness,damping,0.0f);
-  track->u20.v.y=camera_spring(&track->u50.v.y,track->u20.v.y,down.v.y,stiffness,damping,0.0f);
-  track->u20.v.z=camera_spring(&track->u50.v.z,track->u20.v.z,down.v.z,stiffness,damping,0.0f);
-  vec_set_length((s32)&track->u20,(s32)&track->u20,1.0f);
+  if(camera->unk_50->unk_86==32) stiffness=damping=D_001D57C4;
+  track->unk_20.v.x=camera_spring(&track->unk_50.v.x,track->unk_20.v.x,down.v.x,stiffness,damping,0.0f);
+  track->unk_20.v.y=camera_spring(&track->unk_50.v.y,track->unk_20.v.y,down.v.y,stiffness,damping,0.0f);
+  track->unk_20.v.z=camera_spring(&track->unk_50.v.z,track->unk_20.v.z,down.v.z,stiffness,damping,0.0f);
+  vec_set_length((s32)&track->unk_20,(s32)&track->unk_20,1.0f);
  }
- vec_sub_ba(&track->v70,&hero_info->u40,&track->u60);
- track->fA0=vec_length(&track->v70);
- track->fA8=vec3_dot(&track->v70,&down);
- vec_set_length((s32)&along_vec,(s32)&down,track->fA8);
- track->q90=along_vec.q;
- vec_sub_ba(&track->v80,&track->v70,&along_vec);
- track->fA4=vec_length(&track->v80);
- vec_scale((f32 *)&track->v80,&track->v80,1.0f/track->fA4);
- track->u60.q=hero_info->u40.q;
- if(hero_info->iFC!=80 || hero_info->i100==17) {
-  track->f0=hero_info->u40.v.x;
-  track->f4=hero_info->u40.v.y;
-  track->f8=camera_spring(track->f10,track->f8,hero_info->u40.v.z,0.0075f,0.175f,0.0f);
-  track->fC=hero_info->u40.v.z;
- } else {track->f0=hero_info->u40.v.x;track->f4=hero_info->u40.v.y;}
- for(i=0;i<4;i++) track->fAC[i]=track->fAC[i+1];
- track->fAC[i]=hero_info->f58;
+ vec_sub_ba(&track->unk_70,&hero_info->unk_40,&track->unk_60);
+ track->length=vec_length(&track->unk_70);
+ track->unk_A8=vec3_dot(&track->unk_70,&down);
+ vec_set_length((s32)&along_vec,(s32)&down,track->unk_A8);
+ track->unk_90=along_vec.q;
+ vec_sub_ba(&track->unk_80,&track->unk_70,&along_vec);
+ track->length2=vec_length(&track->unk_80);
+ vec_scale((f32 *)&track->unk_80,&track->unk_80,1.0f/track->length2);
+ track->unk_60.q=hero_info->unk_40.q;
+ if(hero_info->unk_FC!=80 || hero_info->unk_100==17) {
+  track->unk_00=hero_info->unk_40.v.x;
+  track->unk_04=hero_info->unk_40.v.y;
+  track->unk_08=camera_spring(track->velocity,track->unk_08,hero_info->unk_40.v.z,0.0075f,0.175f,0.0f);
+  track->unk_0C=hero_info->unk_40.v.z;
+ } else {track->unk_00=hero_info->unk_40.v.x;track->unk_04=hero_info->unk_40.v.y;}
+ for(i=0;i<4;i++) track->unk_AC[i]=track->unk_AC[i+1];
+ track->unk_AC[i]=hero_info->unk_58;
 }
 /* localdecomp:end func_00384498 */
 
-typedef struct { f32 x, y, z, w; } V_3804A0;
-typedef union { u128_t q; V_3804A0 v; } Q_3804A0;
-typedef struct { Q_3804A0 q0; u8 pad10[0x40]; u8 *f50; u8 pad54[0x3FC]; s32 f450; u8 pad454[0xC]; } E_3804A0;
-extern E_3804A0 front_camera_views_00384778[];
 extern s32 game_mode;
-extern u128_t front_line_hit_point[];
+/* localdecomp:start func_00384778 */
+extern struct FrontCameraViews front_camera_views_00384778_00384778[];
+extern s32 game_mode_00384778;
+extern vu0_q front_line_hit_point[];
 extern s32 coll_line();
 extern s32 collision_hit_material(void);
-extern f32 surface_height_at_00384778(void *, s32);
-/* localdecomp:start func_00384778 */
-typedef struct { f32 x, y, z, w; } V_3804A0_00384778;
-typedef union { u128_t q; V_3804A0_00384778 v; } Q_3804A0_00384778;
-typedef struct { Q_3804A0_00384778 q0; u8 pad10[0x40]; u8 *f50; u8 pad54[0x3FC]; s32 f450; u8 pad454[0xC]; } E_3804A0_00384778;
-extern E_3804A0_00384778 front_camera_views_00384778_00384778[];
-extern s32 game_mode_00384778;
-extern u128_t front_line_hit_point_00384778[];
-extern s32 coll_line_00384778();
-extern s32 collision_hit_material_00384778(void);
-extern f32 surface_height_at_00384778_00384778(void *, s32);
+extern f32 surface_height_at(void *, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x86];
+    /* 0x86 */ s16 unk_86;
+} FrontCameraViewsUnk50;
+
 /* Sets the player's underwater flag (camera+0x450) by casting a short vertical line through the
    camera position, following up to six hits until one is of surface type 0 (probably water), and
-   checking whether the camera is below the surface there. Camera type 6, or `game_mode`, clears
+   checking whether the camera is below the surface there. struct CameraTransform type 6, or `game_mode`, clears
    it. */
 void camera_underwater_update(s32 player) {
-    E_3804A0_00384778 *camera = &front_camera_views_00384778_00384778[player];
-    Q_3804A0_00384778 top, bottom;
+    struct FrontCameraViews *camera = &front_camera_views_00384778_00384778[player];
+    DecalVec4 top, bottom;
     s32 i;
-    if (*(s16 *)(camera->f50 + 0x86) == 6 || game_mode_00384778 != 0) {
-        camera->f450 = 0;
+    if (((FrontCameraViewsUnk50 *)camera->unk_50)->unk_86 == 6 || game_mode_00384778 != 0) {
+        camera->unk_450 = 0;
         return;
     }
-    top.q = camera->q0.q;
-    bottom.q = camera->q0.q;
+    top.q = *(vu0_q *)&camera->unk_00;
+    bottom.q = *(vu0_q *)&camera->unk_00;
     bottom.v.z -= 0.75f;
     top.v.z += 0.75f;
     i = 0;
-    while (i < 6 && coll_line_00384778(&top, &bottom, 0x12, 0, 0)) {
-        if (collision_hit_material_00384778() == 0) {
-            f32 surface_z = surface_height_at_00384778_00384778(front_line_hit_point_00384778, 0);
-            if (front_camera_views_00384778_00384778[player].q0.v.z < surface_z + 0.04f) {
-                front_camera_views_00384778_00384778[player].f450 = 1;
+    while (i < 6 && coll_line(&top, &bottom, 0x12, 0, 0)) {
+        if (collision_hit_material() == 0) {
+            f32 surface_z = surface_height_at(front_line_hit_point, 0);
+            if (front_camera_views_00384778_00384778[player].unk_00.z < surface_z + 0.04f) {
+                front_camera_views_00384778_00384778[player].unk_450 = 1;
             } else {
-                front_camera_views_00384778_00384778[player].f450 = 0;
+                front_camera_views_00384778_00384778[player].unk_450 = 0;
             }
             return;
         }
         i++;
-        top.q = front_line_hit_point_00384778[0];
+        top.q = front_line_hit_point[0];
         top.v.z -= 0.01f;
     }
 }
 /* localdecomp:end func_00384778 */
 
-typedef struct { u8 p0[8]; f32 f8; u8 pC[0x460 - 0xC]; } E_00380600;
-typedef struct { u8 p0[0x40]; f32 f40, f44; u8 p48[0x100 - 0x48]; s32 f100, f104; u8 p108[0x118 - 0x108]; f32 f118; u8 p11C[0x12E - 0x11C]; u8 b12E, b12F, b130, b131, b132; } R_00380600;
-typedef struct { u8 p0[0xC0]; s32 fC0; } Q_00380600;
-extern E_00380600 front_camera_views_003848D8[];
+typedef struct {
+    /* 0x00 */ u8 unk_00[0xC0];
+    /* 0xC0 */ s32 unk_C0;
+} Q_00380600;
+extern struct FrontCameraViews front_camera_views_003848D8[];
 extern s32 D_001D9A90_003848D8[2];
 extern s32 D_001D9A98_003848D8[2];
 extern s32 D_001D9AA0_003848D8[2];
 /* localdecomp:start func_003848D8 */
 extern s32 level_current;
-/* Chooses the player's camera collision flag words (D_001D9A90, D_001D9A98, D_001D9AA0) from the
-   hero's state, height and surroundings. Level 6 has a special rectangular area, and hero flags
-   at +0x12E to +0x132 select an extra mask that stays until another flag replaces it. */
+/*
+ * Chooses the player's camera collision flag words (D_001D9A90, D_001D9A98, D_001D9AA0) from the
+ * hero's state, height and surroundings. Level 6 has a special rectangular area, and hero flags
+ * select an extra mask that stays until another flag replaces it.
+ */
 void camera_collision_flags_update(s32 player) {
-    E_00380600 *camera = (E_00380600 *)(player * 0x460 + (s32)front_camera_views_003848D8);
-    R_00380600 *hero_info = (R_00380600 *)((u8 *)camera + 0x150);
-    Q_00380600 *track = (Q_00380600 *)((u8 *)camera + 0x60);
+    struct FrontCameraViews *camera = (struct FrontCameraViews *)(player * 0x460 + (s32)front_camera_views_003848D8);
+    CameraCollisionHeroState *hero_info = (CameraCollisionHeroState *)&camera->unk_150;
+    Q_00380600 *track = (Q_00380600 *)&camera->unk_60;
     s32 base_flags;
     s32 *flags = &D_001D9A98_003848D8[player];
 
     *flags = 0x14;
-    if ((u32)(hero_info->f104 - 0x11) < 2 || hero_info->f100 == 0x75) {
+    if ((u32)(hero_info->unk_104 - 0x11) < 2 || hero_info->unk_100 == 0x75) {
         *flags = 0x34;
     }
-    if (hero_info->f104 != 0x11 && hero_info->f118 < camera->f8) {
+    if (hero_info->unk_104 != 0x11 && hero_info->unk_118 < camera->unk_00.z) {
         D_001D9A98_003848D8[player] = 0x14;
     }
     if (level_current == 6) {
-        if (hero_info->f40 > 485.7f && hero_info->f40 < 570.7f) {
-            if (hero_info->f44 > 250.0f && hero_info->f44 < 334.5f) {
+        if (hero_info->unk_40 > 485.7f && hero_info->unk_40 < 570.7f) {
+            if (hero_info->unk_44 > 250.0f && hero_info->unk_44 < 334.5f) {
                 D_001D9A98_003848D8[player] = 0x34;
             }
         }
@@ -1227,23 +1269,23 @@ void camera_collision_flags_update(s32 player) {
     D_001D9A98_003848D8[player] = base_flags | 0x80;
     D_001D9AA0_003848D8[player] = base_flags;
     D_001D9A90_003848D8[player] = 0xB4;
-    if (hero_info->b12E != 0) {
-        track->fC0 = 0x100;
+    if (hero_info->unk_12E != 0) {
+        track->unk_C0 = 0x100;
         D_001D9A90_003848D8[player] = 0x100 | 0xB4;
-    } else if (hero_info->b12F != 0) {
-        track->fC0 = 0xB00;
+    } else if (hero_info->unk_12F != 0) {
+        track->unk_C0 = 0xB00;
         D_001D9A90_003848D8[player] = 0xB00 | 0xB4;
-    } else if (hero_info->b130 != 0) {
-        track->fC0 = 0x300;
+    } else if (hero_info->unk_130 != 0) {
+        track->unk_C0 = 0x300;
         D_001D9A90_003848D8[player] = 0x300 | 0xB4;
-    } else if (hero_info->b131 != 0) {
-        track->fC0 = 0xD00;
+    } else if (hero_info->unk_131 != 0) {
+        track->unk_C0 = 0xD00;
         D_001D9A90_003848D8[player] = 0xD00 | 0xB4;
-    } else if (hero_info->b132 != 0) {
+    } else if (hero_info->unk_132 != 0) {
         D_001D9A90_003848D8[player] = 0xB4;
-        track->fC0 = 0;
+        track->unk_C0 = 0;
     } else {
-        D_001D9A90_003848D8[player] = track->fC0 | 0xB4;
+        D_001D9A90_003848D8[player] = track->unk_C0 | 0xB4;
     }
 }
 /* localdecomp:end func_003848D8 */
@@ -1251,23 +1293,29 @@ TEXT_PADDING(2);
 
 /* localdecomp:start func_00384AC8 */
 extern f32 front_screen_black_fade_00384AC8; __asm__(".extern D_001D9BD0_00384AC8, 16");
-typedef struct { u8 pad[0xC8]; f32 fC8; f32 fCC; u8 fD0[0x460 - 0xD0]; } CameraBlackFadeTrack;
+typedef struct {
+    /* 0x000 */ u8 pad[0xC8];
+    /* 0x0C8 */ f32 max_step;
+    /* 0x0CC */ f32 target;
+    /* 0x0D0 */ u8 unk_D0[0x460 - 0xD0];
+} PointInCuboidCameraBlackFadeTrack;
 extern f32 approach_float(f32 *, f32, f32);
-extern s32 timer_tick(void *);
-/* Moves the player's eased value `front_screen_black_fade` towards a target (camera+0x12C) by at most the step
-   at camera+0x128. After reaching it, waits out a timer (+0x130) and then sets the target to 0;
-   once both are back to zero or below, the step is cleared. Does nothing while the step is 0. */
+/*
+ * Moves the player's eased value `front_screen_black_fade` towards a target (camera+0x12C) by at
+ * most the step at camera+0x128. After reaching it, waits out a timer and then sets the target to
+ * 0; once both are back to zero or below, the step is cleared. Does nothing while the step is 0.
+ */
 void front_camera_black_fade_update(s32 player) {
-    CameraBlackFadeTrack *track = (CameraBlackFadeTrack *)(D_002224E0 + player * 0x460);
-    if (track->fC8 != 0.0f) {
-        approach_float(&front_screen_black_fade_00384AC8 + player, track->fCC, track->fC8);
-        if ((&front_screen_black_fade_00384AC8)[player] == track->fCC) {
-            if (timer_tick(track->fD0) == 1) {
-                track->fCC = 0.0f;
+    PointInCuboidCameraBlackFadeTrack *track = (PointInCuboidCameraBlackFadeTrack *)(D_002224E0 + player * 0x460);
+    if (track->max_step != 0.0f) {
+        approach_float(&front_screen_black_fade_00384AC8 + player, track->target, track->max_step);
+        if ((&front_screen_black_fade_00384AC8)[player] == track->target) {
+            if (timer_tick(track->unk_D0) == 1) {
+                track->target = 0.0f;
             }
         }
-        if (track->fCC <= 0.0f && (&front_screen_black_fade_00384AC8)[player] <= 0.0f) {
-            track->fC8 = 0.0f;
+        if (track->target <= 0.0f && (&front_screen_black_fade_00384AC8)[player] <= 0.0f) {
+            track->max_step = 0.0f;
         }
     }
 }
@@ -1276,59 +1324,63 @@ TEXT_PADDING(2);
 
 /* localdecomp:start func_00384BB8 */
 extern f32 front_screen_white_flash_00384BB8; __asm__(".extern D_001D9BD8_00384BB8, 16");
-typedef struct { u8 pad[0xD4]; f32 fD4; f32 fD8; f32 fDC; u8 fE0[0x460 - 0xE0]; } CameraWhiteFlashTrack;
-extern f32 approach_float(f32 *, f32, f32);
-extern s32 timer_tick(void *);
-/* Like `front_camera_black_fade_update` for a second value, `front_screen_white_flash`, with separate steps for moving towards a
-   nonzero target (camera+0x134) and back to zero (+0x138). */
+typedef struct {
+    /* 0x000 */ u8 pad[0xD4];
+    /* 0x0D4 */ f32 max_step;
+    /* 0x0D8 */ f32 max_step2;
+    /* 0x0DC */ f32 target;
+    /* 0x0E0 */ u8 unk_E0[0x460 - 0xE0];
+} PointInCuboidCameraWhiteFlashTrack;
+/*
+ * Like `front_camera_black_fade_update` for a second value, `front_screen_white_flash`, with
+ * separate steps for moving towards a nonzero target (camera+0x134) and back to zero.
+ */
 void front_camera_white_flash_update(s32 player) {
-    CameraWhiteFlashTrack *track = (CameraWhiteFlashTrack *)(D_002224E0 + player * 0x460);
-    if (track->fD4 != 0.0f) {
-        if (track->fDC != 0.0f) {
-            approach_float(&front_screen_white_flash_00384BB8 + player, track->fDC, track->fD4);
+    PointInCuboidCameraWhiteFlashTrack *track = (PointInCuboidCameraWhiteFlashTrack *)(D_002224E0 + player * 0x460);
+    if (track->max_step != 0.0f) {
+        if (track->target != 0.0f) {
+            approach_float(&front_screen_white_flash_00384BB8 + player, track->target, track->max_step);
         } else {
-            approach_float(&front_screen_white_flash_00384BB8 + player, track->fDC, track->fD8);
+            approach_float(&front_screen_white_flash_00384BB8 + player, track->target, track->max_step2);
         }
-        if ((&front_screen_white_flash_00384BB8)[player] == track->fDC) {
-            if (timer_tick(track->fE0) == 1) {
-                track->fDC = 0.0f;
+        if ((&front_screen_white_flash_00384BB8)[player] == track->target) {
+            if (timer_tick(track->unk_E0) == 1) {
+                track->target = 0.0f;
             }
         }
-        if (track->fDC <= 0.0f && (&front_screen_white_flash_00384BB8)[player] <= 0.0f) {
-            track->fD4 = 0.0f;
+        if (track->target <= 0.0f && (&front_screen_white_flash_00384BB8)[player] <= 0.0f) {
+            track->max_step = 0.0f;
         }
     }
 }
 /* localdecomp:end func_00384BB8 */
 
 /* localdecomp:start func_00384CC8 */
-typedef struct { u128_t q0; u128_t q1; u8 pad[0x360]; f32 f380[4]; f32 f390[4]; f32 f3a0[4]; f32 f3b0[4]; f32 f3c0[4]; f32 f3d0[4]; u128_t q3e0; u8 pad2[0x70]; } PublishedCameraView;
-extern PublishedCameraView front_camera_views_00384CC8[];
-extern u128_t front_published_camera[];
+extern struct FrontCameraViews front_camera_views_00384CC8[];
+extern vu0_q front_published_camera[];
 extern void copy_qwords();
 /* Builds the camera-to-view axis matrix from the player's camera axes, then copies the camera
    position, angles and three axis rows to the global view record at `front_published_camera`. */
 void camera_publish_view(s32 player) {
-    PublishedCameraView *camera = &front_camera_views_00384CC8[player];
-    u128_t position;
-    camera->f3b0[0] = -camera->f390[0];
-    camera->f3c0[0] = -camera->f390[1];
-    camera->f3d0[0] = -camera->f390[2];
-    camera->f3b0[1] = -camera->f3a0[0];
-    camera->f3c0[1] = -camera->f3a0[1];
-    camera->f3d0[1] = -camera->f3a0[2];
-    camera->f3b0[2] = camera->f380[0];
-    camera->f3c0[2] = camera->f380[1];
-    camera->f3d0[2] = camera->f380[2];
-    position = camera->q0;
-    camera->q3e0 = position;
+    struct FrontCameraViews *camera = &front_camera_views_00384CC8[player];
+    vu0_q position;
+    camera->unk_3B0 = -camera->unk_390;
+    camera->unk_3C0 = -camera->unk_394;
+    camera->unk_3D0 = -camera->unk_398;
+    camera->unk_3B4 = -camera->unk_3A0;
+    camera->unk_3C4 = -camera->unk_3A4;
+    camera->unk_3D4 = -camera->unk_3A8;
+    camera->unk_3B8 = camera->unk_380;
+    camera->unk_3C8 = camera->unk_384;
+    camera->unk_3D8 = camera->unk_388;
+    position = *(vu0_q *)&camera->unk_00;
+    camera->unk_3E0 = position;
     front_published_camera[0] = position;
-    front_published_camera[1] = front_camera_views_00384CC8[player].q1;
-    copy_qwords(&front_published_camera[2], front_camera_views_00384CC8[player].f380, 0x30);
+    front_published_camera[1] = front_camera_views_00384CC8[player].unk_10;
+    copy_qwords(&front_published_camera[2], (&front_camera_views_00384CC8[player].unk_380), 0x30);
 }
 /* localdecomp:end func_00384CC8 */
 
-extern u8 front_camera_views_0037F588[];
 extern u8 *D_001D9B40[2];
 extern s32 D_001D9B00[2];
 extern s32 D_001D5B98;
@@ -1341,18 +1393,19 @@ extern void matrix_to_angles();
 extern void fog_update_from_volume();
 extern void update_camera_fov(s32);
 /* localdecomp:start func_00384D88 */
-/* from boot_elf's twin func_00385168 */
-typedef int Q_00384D88 __attribute__((mode(TI)));
+/* from boot_elf's twin `camera_manager_update` */
 __asm__(".extern D_001D9B40, 64");
 __asm__(".extern D_001D9B00, 32");
 extern u8 front_camera_views_00384D88[];
 extern void front_camera_black_fade_update(s32);
 extern void front_camera_white_flash_update(s32);
-extern void camera_blend_start(u8 *);
-extern void camera_blend_step(u8 *);
+extern void camera_blend_start(struct CameraBlendCam2 *);
+extern void camera_blend_step(struct CameraBlendCam2 *);
 extern void camera_shake_apply_00384D88(s32, void *, s32);
 extern void camera_underwater_update(s32);
 extern void camera_publish_view(s32);
+
+
 /* Per-frame camera update. Zeroes a field (+0x98, probably collision) of the listed mobys for
    the duration, runs the player's tracking, blend or direct copy from the active camera, shakes,
    underwater and fog checks, then restores the field and publishes the view. */
@@ -1362,58 +1415,58 @@ void camera_manager_update(void) {
     {
     s32 j;
     for(j=0;j<16;j++) {
-        u8 *moby=D_001D9B40[j];
+        struct Moby *moby=(struct Moby *)D_001D9B40[j];
         if(moby) {
-            if(moby[0x20]==0xFE) {
+            if(moby->state==0xFE) {
                 D_001D9B40[j]=0;
-            } else if(moby[0x20]==0xFD) {
+            } else if(moby->state==0xFD) {
                 D_001D9B40[j]=0;
             } else {
-                saved_collision[j]=*(s32 *)(moby+0x98);
-                *(s32 *)(moby+0x98)=0;
+                saved_collision[j]=moby->collision;
+                moby->collision=0;
             }
         }
     }
     }
     for(i=0;i<=0;i++) {
-        u8 *camera=front_camera_views_00384D88+i*0x460;
-        u8 *hero_info=camera+0x150;
-        u8 *active_cam;
-        if(*(s32 *)(hero_info+0x100)==0x31) {
-            u8 *moby=*(u8 **)(hero_info+0xF4);
-            if(moby) *(s32 *)(moby+0x98)=0;
+        struct FogUpdateFromCamera2 *camera=front_camera_views_00384D88+i*0x460;
+        struct CameraBlendOrbitHeroInfo *hero_info=(struct CameraBlendOrbitHeroInfo *)&camera->unk_58[248];
+        struct CameraBlendCam2 *active_cam;
+        if(hero_info->unk_100==0x31) {
+            struct Moby *moby=(struct Moby *)hero_info->moby;
+            if(moby) moby->collision=0;
         }
-        (*(s32 *)(camera+0x454))++;
+        (camera->unk_454)++;
         front_camera_black_fade_update(i);
         front_camera_white_flash_update(i);
         camera_collision_flags_update(i);
         camera_track_hero_update(i,0);
         camera_select_00384D88(i);
-        active_cam=*(u8 **)(camera+0x50);
-        if(*(s32 *)(camera+0x458)>0) *(s16 *)(camera+0x2A0)=0;
-        if((u32)(*(u16 *)(camera+0x2A0)-1)<2)camera_blend_start(*(u8 **)(camera+0x54));
-        if(*(s16 *)(camera+0x2A0)==3) {
+        active_cam=camera->active_cam;
+        if(camera->timer>0) camera->unk_2A0=0;
+        if((u32)((u16)camera->unk_2A0-1)<2)camera_blend_start(camera->cam);
+        if(camera->unk_2A0==3) {
             camera_blend_step(active_cam);
         } else {
-            *(Q_00384D88 *)camera=*(Q_00384D88 *)(active_cam+0x30);
-            *(Q_00384D88 *)(camera+0x380)=*(Q_00384D88 *)active_cam;
-            *(Q_00384D88 *)(camera+0x390)=*(Q_00384D88 *)(active_cam+0x10);
-            *(Q_00384D88 *)(camera+0x3A0)=*(Q_00384D88 *)(active_cam+0x20);
+            camera->unk_00=active_cam->centre;
+            camera->matrix=active_cam->cam;
+            camera->unk_390=active_cam->unk_10;
+            camera->unk_3A0=active_cam->unk_20;
         }
-        matrix_to_angles(camera+0x380,camera+0x10);
-        camera_shake_apply_00384D88(i,camera+0x20,0);
-        camera_shake_apply_00384D88(i,camera+0x30,1);
-        camera_shake_apply_00384D88(i,camera+0x40,2);
+        matrix_to_angles(&camera->matrix,camera->unk_10);
+        camera_shake_apply_00384D88(i,camera->unk_20,0);
+        camera_shake_apply_00384D88(i,camera->unk_30,1);
+        camera_shake_apply_00384D88(i,camera->unk_40,2);
         camera_underwater_update(i);
         fog_update_from_volume(camera);
         update_camera_fov(i);
-        qzero(camera+0x410);
-        if(*(s32 *)(hero_info+0x100)==0x31) {
-            u8 *moby=*(u8 **)(hero_info+0xF4);
-            if(moby) *(s32 *)(moby+0x98)=*(s32 *)(*(u8 **)(moby+0x24)+0x10);
+        qzero(&camera->unk_410);
+        if(hero_info->unk_100==0x31) {
+            struct Moby *moby=(struct Moby *)hero_info->moby;
+            if(moby) moby->collision=((struct MobyClass *)moby->pclass)->collision;
         }
-        *(Q_00384D88 *)(D_001D9B00+i*4)=*(Q_00384D88 *)camera;
-        timer_tick(camera+0x458);
+        *(vu0_q *)&D_001D9B00[i * 4]=*(vu0_q *)&camera->unk_00;
+        timer_tick(&camera->timer);
     }
     if(!D_001D5B98) {
         D_001D90B0=D_001D90B8;
@@ -1422,7 +1475,7 @@ void camera_manager_update(void) {
     {
     s32 k;
     for(k=0;k<16;k++) {
-        if(D_001D9B40[k]) *(s32 *)(D_001D9B40[k]+0x98)=saved_collision[k];
+        if(D_001D9B40[k]) ((ShipSetPoseTyhrranosisData *)D_001D9B40[k])->unk_98=saved_collision[k];
     }
     }
 }
@@ -1431,12 +1484,23 @@ TEXT_PADDING(2);
 
 LINKER_REMNANT("asm/remnants", func_00385000);
 
-typedef struct { u8 p0[0x10]; u8 pos[0x10]; u8 b20; } LensFlareSource;
 typedef struct {
-    LensFlareSource *obj; s32 state; f32 f8; s32 pC;
-    s16 h10[16]; s16 h30[16]; s32 c50[16]; f32 f90[16]; f32 fD0[16];
-} LensFlare;
-extern LensFlare D_00222900;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ u8 pos[0x10];
+    /* 0x20 */ u8 unk_20;
+} PointInCuboidLensFlareSource;
+typedef struct {
+    /* 0x000 */ PointInCuboidLensFlareSource *obj;
+    /* 0x004 */ s32 state;
+    /* 0x008 */ f32 unk_08;
+    /* 0x00C */ s32 unk_0C;
+    /* 0x010 */ s16 unk_10[16];
+    /* 0x030 */ s16 unk_30[16];
+    /* 0x050 */ s32 unk_50[16];
+    /* 0x090 */ f32 unk_90[16];
+    /* 0x0D0 */ f32 unk_D0[16];
+} PointInCuboidLensFlare;
+extern PointInCuboidLensFlare D_00222900;
 extern s32 screen_center_x_00385020, screen_center_y_00385020, front_screen_offset_x_00385020, front_screen_offset_y_00385020;
 extern f32 vec_distance(void *, void *);
 extern void world_to_screen(f32 *, void *);
@@ -1456,11 +1520,11 @@ void lens_flare_draw(void) {
     f32 dist, fade, fade_x, fade_y, half, max_alpha;
     s32 i, size, width, color;
     long tex;
-    if (D_00222900.state != 1 || (D_00222900.obj->b20 & 0x80)) {
+    if (D_00222900.state != 1 || (D_00222900.obj->unk_20 & 0x80)) {
         D_00222900.state = 0;
         return;
     }
-    if (D_00222900.f8 <= 0.0f) return;
+    if (D_00222900.unk_08 <= 0.0f) return;
     dist = vec_distance(front_camera_views, D_00222900.obj->pos);
     center[0] = (f32)screen_center_x_00385020;
     center[1] = (f32)screen_center_y_00385020;
@@ -1470,9 +1534,9 @@ void lens_flare_draw(void) {
     to_center[0] = center[0] - source_screen[0];
     to_center[1] = center[1] - source_screen[1];
     for (i = 0; i < 16; i++) {
-        tex = fx_tex0(D_00222900.h30[i] + 6);
-        offset[0] = to_center[0] * D_00222900.f90[i];
-        offset[1] = to_center[1] * D_00222900.f90[i];
+        tex = fx_tex0(D_00222900.unk_30[i] + 6);
+        offset[0] = to_center[0] * D_00222900.unk_90[i];
+        offset[1] = to_center[1] * D_00222900.unk_90[i];
         sprite_pos[0] = center[0] + offset[0];
         sprite_pos[1] = center[1] + offset[1];
         size = 0x40;
@@ -1487,87 +1551,87 @@ void lens_flare_draw(void) {
         if (fade_y > 1.0f) fade_y = 1.0f;
         else if (fade_y < 0.0f) fade_y = 0.0f;
         fade *= fade_x * fade_y;
-        max_alpha = (f32)D_00222900.h10[i];
-        color = D_00222900.c50[i] & 0xFFFFFF;
-        width = (s32)((f32)size * D_00222900.fD0[i]);
+        max_alpha = (f32)D_00222900.unk_10[i];
+        color = D_00222900.unk_50[i] & 0xFFFFFF;
+        width = (s32)((f32)size * D_00222900.unk_D0[i]);
         half = (f32)(width >> 1);
         fx_screen_rect_textured((s32)(sprite_pos[0] - half), (s32)(sprite_pos[1] - half), width, width, 0, 0, size, size,
                       ((s32)(fade * max_alpha) << 24) | color, tex);
     }
-    D_00222900.f8 = 0.0f;
+    D_00222900.unk_08 = 0.0f;
 }
 /* localdecomp:end func_00385020 */
 
 typedef struct {
-    u8 p0[0x10]; f32 f10; s32 f14; s32 f18; f32 f1C; u8 p20[6]; s16 h26; f32 f28; s32 f2C;
-    u8 p30[8]; f32 f38; f32 f3C;
-} HudSprite;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 color;
+    /* 0x18 */ s32 texture_id;
+    /* 0x1C */ f32 angle;
+    /* 0x20 */ u8 unk_20[6];
+    /* 0x26 */ s16 unk_26;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ s32 state;
+    /* 0x30 */ u8 unk_30[8];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+} PointInCuboidHudSprite;
 extern void hud_sprite(f32, f32, f32, f32, f32, s32, s32, long, s32, s32, s32, s32, f32, f32);
-extern long fx_tex0(s32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 /* localdecomp:start func_00385398 */
-/* Draws one queued HUD sprite record at screen position (x, y). Its mode (+0x2C) selects several
-   copies stepped in rotation (0), four mirrored quadrants around the point (1), or one sprite
-   anchored at its middle (2). */
-void reticle_marker_draw(HudSprite *sprite, f32 x, f32 y) {
+/*
+ * Draws one queued HUD sprite record at screen position (x, y). Its mode selects several copies
+ * stepped in rotation (0), four mirrored quadrants around the point (1), or one sprite anchored at
+ * its middle (2).
+ */
+void reticle_marker_draw(PointInCuboidHudSprite *sprite, f32 x, f32 y) {
     long tex;
     f32 w, h, angle;
     f32 down_step[4], across_step[4];
     s32 i;
     if (sprite == 0) return;
-    w = sprite->f38;
-    h = sprite->f3C;
-    tex = fx_tex0(sprite->f18);
-    angle = sprite->f1C;
-    switch (sprite->f2C) {
+    w = sprite->unk_38;
+    h = sprite->unk_3C;
+    tex = fx_tex0(sprite->texture_id);
+    angle = sprite->angle;
+    switch (sprite->state) {
     case 0:
-        for (i = 0; i < sprite->h26; i++) {
-            hud_sprite(x, y, w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 0, 0.0f, 0.0f);
-            angle = ((f32 (*)(f32, f32))angle_add)(angle, sprite->f28);
+        for (i = 0; i < sprite->unk_26; i++) {
+            hud_sprite(x, y, w * sprite->unk_10, h * sprite->unk_10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->color, 0, 0, 0.0f, 0.0f);
+            angle = ((f32 (*)(f32, f32))angle_add)(angle, sprite->unk_28);
         }
         break;
     case 1:
-        down_step[0] = h * fast_sin(angle) * sprite->f10;
-        down_step[1] = h * fast_cos(angle) * sprite->f10;
-        across_step[0] = w * fast_cos(angle) * sprite->f10;
-        across_step[1] = -w * fast_sin(angle) * sprite->f10;
-        hud_sprite(x, y, w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 0, 0.0f, 0.0f);
-        hud_sprite(x + across_step[0], y + across_step[1], w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 1, 0, 0.0f, 0.0f);
-        hud_sprite(x - down_step[0], y - down_step[1], w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 1, 0.0f, 0.0f);
-        hud_sprite(x + across_step[0] - down_step[0], y + across_step[1] - down_step[1], w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 1, 1, 0.0f, 0.0f);
+        down_step[0] = h * fast_sin(angle) * sprite->unk_10;
+        down_step[1] = h * fast_cos(angle) * sprite->unk_10;
+        across_step[0] = w * fast_cos(angle) * sprite->unk_10;
+        across_step[1] = -w * fast_sin(angle) * sprite->unk_10;
+        hud_sprite(x, y, w * sprite->unk_10, h * sprite->unk_10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->color, 0, 0, 0.0f, 0.0f);
+        hud_sprite(x + across_step[0], y + across_step[1], w * sprite->unk_10, h * sprite->unk_10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->color, 1, 0, 0.0f, 0.0f);
+        hud_sprite(x - down_step[0], y - down_step[1], w * sprite->unk_10, h * sprite->unk_10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->color, 0, 1, 0.0f, 0.0f);
+        hud_sprite(x + across_step[0] - down_step[0], y + across_step[1] - down_step[1], w * sprite->unk_10, h * sprite->unk_10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->color, 1, 1, 0.0f, 0.0f);
         break;
     case 2:
-        hud_sprite(x, y, w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 0, 0.5f, 0.5f);
+        hud_sprite(x, y, w * sprite->unk_10, h * sprite->unk_10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->color, 0, 0, 0.5f, 0.5f);
         break;
     }
 }
 /* localdecomp:end func_00385398 */
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3813E0;
-typedef int Q_3813E0 __attribute__((mode(TI)));
 typedef struct {
-    u8 p0[0x1430];
-    s32 f1430;
-    u8 p1434[0x2C];
-    u8 *f1460;
-    f32 f1464;
-    f32 f1468;
-} S_3813E0;
-typedef struct { f32 f0; s16 h4; u8 p6[0xA]; f32 f10; } TargetHealth;
-extern S_3813E0 hero;
+    /* 0x00 */ f32 health;
+    /* 0x04 */ s16 max_health;
+    /* 0x06 */ u8 unk_06[0xA];
+    /* 0x10 */ f32 radius;
+} PointInCuboidTargetHealth;
+extern struct Hero hero;
 extern f32 D_001D57C8, D_001D57CC, D_001D57D0, D_001D57D4, D_001D5804, D_001D5808, D_001D5830, D_001D5834;
 extern s32 D_001D57D8, D_001D57E8;
 extern f32 D_001D57F8;
 extern s32 D_001D580C, D_001D5810, D_001D5814, D_001D5818, D_001D581C, D_001D5820, D_001D5824, D_001D5828, D_001D582C;
 extern s32 front_screen_offset_x_003856B8, front_screen_offset_y_003856B8;
-extern TargetHealth *moby_damage_record(u8 *);
-extern void world_to_screen(f32 *, void *);
-extern f32 vec_distance(void *, void *);
+extern PointInCuboidTargetHealth *moby_damage_record(u8 *);
 extern f32 fast_atan2(f32, f32);
-extern void hud_sprite(f32, f32, f32, f32, f32, s32, s32, long, s32, s32, s32, s32, f32, f32);
 extern void hud_arc(s32, s32, s32, s32, s32 *, s32 *, s32, s32, f32, f32);
-extern long fx_tex0(s32);
 /* localdecomp:start func_003856B8 */
 __asm__(".extern D_001D57C8, 4");
 __asm__(".extern D_001D57CC, 4");
@@ -1595,43 +1659,43 @@ __asm__(".extern D_001D5834, 4");
 void lock_reticle(void) {
     f32 scr[4];
     f32 pos[2];
-    V4_3813E0 v;
+    vu0_v4 v;
     s32 rgb4[4];
     s32 clr2[4];
-    u8 *target;
-    TargetHealth *target_info;
+    struct Moby *target;
+    PointInCuboidTargetHealth *target_info;
     f32 max_health, health, radius, size;
     s32 i;
-    if (hero.f1430 == 0 && hero.f1464 == 0.0f) return;
-    if (hero.f1430 != (s32)hero.f1460) {
-        approach_float(&hero.f1464, 0.0f, D_001D57D4 * 0.020000001f);
-        if (hero.f1464 <= 0.0f) hero.f1460 = (u8 *)hero.f1430;
-    } else if (hero.f1430 != 0 && hero.f1464 < 1.0f) {
-        approach_float(&hero.f1464, 1.0f, D_001D57D4 * 0.020000001f);
-        hero.f1468 = ((f32 (*)(f32, f32))angle_add)(hero.f1468, D_001D5808 * 0.017453292f * 0.020000001f);
+    if ((s32)hero.lockon_target == 0 && hero.reticle_fade == 0.0f) return;
+    if ((s32)hero.lockon_target != (s32)(u8 *)hero.reticle_target) {
+        approach_float(&hero.reticle_fade, 0.0f, D_001D57D4 * 0.020000001f);
+        if (hero.reticle_fade <= 0.0f) hero.reticle_target = (u8 *)(s32)hero.lockon_target;
+    } else if ((s32)hero.lockon_target != 0 && hero.reticle_fade < 1.0f) {
+        approach_float(&hero.reticle_fade, 1.0f, D_001D57D4 * 0.020000001f);
+        hero.reticle_spin = ((f32 (*)(f32, f32))angle_add)(hero.reticle_spin, D_001D5808 * 0.017453292f * 0.020000001f);
     }
-    hero.f1468 = ((f32 (*)(f32, f32))angle_add)(hero.f1468, D_001D5808 * 0.017453292f * 0.020000001f);
-    target = hero.f1460;
+    hero.reticle_spin = ((f32 (*)(f32, f32))angle_add)(hero.reticle_spin, D_001D5808 * 0.017453292f * 0.020000001f);
+    target = hero.reticle_target;
     if (target == 0) return;
-    if (hero.f1464 == 0.0f) return;
+    if (hero.reticle_fade == 0.0f) return;
     health = 0.0f;
-    target_info = moby_damage_record(target);
+    target_info = moby_damage_record((u8 *)target);
     max_health = health;
     if (target_info != 0) {
-        vec_set_length((s32)&v, (s32)(target + 0xE0), target_info->f10);
-        vec_add_ab(&v, &v, target + 0x10);
-        max_health = (f32)target_info->h4;
-        health = target_info->f0;
+        vec_set_length((s32)&v, (s32)&target->matrix[2], target_info->radius);
+        vec_add_ab(&v, &v, &target->position);
+        max_health = (f32)target_info->max_health;
+        health = target_info->health;
     } else {
-        v = *(V4_3813E0 *)(target + 0x10);
+        v = target->position;
     }
     radius = 0.75f;
     world_to_screen(scr, &v);
     pos[0] = (scr[0] - (f32)front_screen_offset_x_003856B8) * 0.0625f;
     pos[1] = (scr[1] - (f32)front_screen_offset_y_003856B8) * 0.0625f;
-    if (target_info != 0) radius = target_info->f10;
+    if (target_info != 0) radius = target_info->radius;
     if (radius > 2.0f) radius = 2.0f;
-    size = fast_atan2(vec_distance(front_camera_views, target + 0x10), radius) * D_001D57C8;
+    size = fast_atan2(vec_distance(front_camera_views, &target->position), radius) * D_001D57C8;
     if (size > D_001D57CC) size = D_001D57CC;
     else if (size < D_001D57D0) size = D_001D57D0;
     for (i = 0; i < 3; i++) {
@@ -1639,13 +1703,13 @@ void lock_reticle(void) {
         long tex;
         s32 rgba;
         switch (i) {
-        case 0: ring_angle = hero.f1468; break;
-        case 1: ring_angle = -hero.f1468; break;
+        case 0: ring_angle = hero.reticle_spin; break;
+        case 1: ring_angle = -hero.reticle_spin; break;
         case 2: default: ring_angle = D_001D5804 * 0.017453292f; break;
         }
         tex = fx_tex0(i + 0x33);
-        rgba = ((s32 (*)(s32, s32, f32))colour_lerp)((&D_001D57E8)[i], (&D_001D57D8)[i], hero.f1464);
-        ring_size = (((&D_001D57F8)[i] - 1.0f) * (1.0f - hero.f1464) + 1.0f) * size;
+        rgba = ((s32 (*)(s32, s32, f32))colour_lerp)((&D_001D57E8)[i], (&D_001D57D8)[i], hero.reticle_fade);
+        ring_size = (((&D_001D57F8)[i] - 1.0f) * (1.0f - hero.reticle_fade) + 1.0f) * size;
         hud_sprite(pos[0], pos[1], ring_size, ring_size, ring_angle, 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
         hud_sprite(pos[0], pos[1], ring_size, ring_size, ((f32 (*)(f32, f32))angle_add)(ring_angle, 1.5707964f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
         hud_sprite(pos[0], pos[1], ring_size, ring_size, ((f32 (*)(f32, f32))angle_add)(ring_angle, 3.1415927f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
@@ -1660,7 +1724,7 @@ void lock_reticle(void) {
         clr2[1] = D_001D5814;
         clr2[2] = D_001D5818;
         clr2[3] = D_001D581C;
-        rgba = ((s32 (*)(s32, s32, f32))colour_lerp)(D_001D5828 & 0xFFFFFF, D_001D5828, hero.f1464);
+        rgba = ((s32 (*)(s32, s32, f32))colour_lerp)(D_001D5828 & 0xFFFFFF, D_001D5828, hero.reticle_fade);
         rgb4[3] = rgba;
         rgb4[2] = rgba;
         rgb4[1] = rgba;
@@ -1669,7 +1733,7 @@ void lock_reticle(void) {
         y = (s32)scr[1];
         arc_half = D_001D5834 * fast_atan2(D_001D5830, max_health);
         hud_arc(x, y, (s32)(size * (f32)D_001D5820), (s32)(size * (f32)D_001D5824), rgb4, clr2, D_001D580C, 0x10, arc_half, -arc_half);
-        rgba = ((s32 (*)(s32, s32, f32))colour_lerp)(D_001D582C & 0xFFFFFF, D_001D582C, hero.f1464);
+        rgba = ((s32 (*)(s32, s32, f32))colour_lerp)(D_001D582C & 0xFFFFFF, D_001D582C, hero.reticle_fade);
         rgb4[3] = rgba;
         rgb4[2] = rgba;
         rgb4[1] = rgba;
@@ -1684,20 +1748,20 @@ LINKER_REMNANT("asm/remnants", func_00385D20);
 
 /* localdecomp:start func_00385D28 */
 typedef struct {
-    u8 p0[0x20];
-    u8 b20;
-} HudSpriteOwner;
+    u8 unk_00[0x20];
+    u8 unk_20;
+} PointInCuboidHudSpriteOwner;
 
 typedef struct {
-    u8 p0[0x10];
-    f32 f10;
-    u8 p14[0xC];
-    HudSpriteOwner *f20;
-    u8 b24;
-    u8 b25;
-    u8 p26[0xA];
-    f32 f30, f34;
-    u8 p38[8];
+    u8 unk_00[0x10];
+    f32 unk_10;
+    u8 unk_14[0xC];
+    PointInCuboidHudSpriteOwner *unk_20;
+    u8 unk_24;
+    u8 unk_25;
+    u8 unk_26[0xA];
+    f32 unk_30, unk_34;
+    u8 unk_38[8];
 } QueuedHudSprite;
 
 typedef struct {
@@ -1707,12 +1771,10 @@ typedef struct {
 
 extern HudSpriteQueue D_00224BC0_00385D28;
 extern s32 hero_state[];
-extern s32 D_001D5B98;
 extern s32 front_screen_width_00385D28, front_screen_height_00385D28;
 extern s32 front_screen_offset_x_00385D28, front_screen_offset_y_00385D28;
 extern void lock_reticle(void);
-extern void world_to_screen(f32 *, void *);
-extern void reticle_marker_draw(HudSprite *, f32, f32);
+extern void reticle_marker_draw(PointInCuboidHudSprite *, f32, f32);
 
 /* Draws the reticle, then the queued HUD sprites that belong to view a and whose owner object is
    still alive; each is placed either at a projected world position or at a fraction of the
@@ -1733,47 +1795,43 @@ void reticle_markers_draw(s32 view) {
 
     for (i = 0; i < D_00224BC0_00385D28.n; i++) {
         sprite = &D_00224BC0_00385D28.e[i];
-        if (sprite->b25 != view || sprite->f20 == 0 ||
-            sprite->f20->b20 == 0xFE || sprite->f20->b20 == 0xFD)
+        if (sprite->unk_25 != view || sprite->unk_20 == 0 ||
+            sprite->unk_20->unk_20 == 0xFE || sprite->unk_20->unk_20 == 0xFD)
             continue;
 
-        if (sprite->b24 != 0) {
+        if (sprite->unk_24 != 0) {
             world_to_screen(screen_pos, sprite);
             screen_pos[0] = (screen_pos[0] - (f32)front_screen_offset_x_00385D28) * 0.0625f;
             screen_pos[1] = (screen_pos[1] - (f32)front_screen_offset_y_00385D28) * 0.0625f;
         } else {
-            screen_pos[0] = (f32)front_screen_width_00385D28 * sprite->f30;
-            screen_pos[1] = (f32)front_screen_height_00385D28 * sprite->f34;
+            screen_pos[0] = (f32)front_screen_width_00385D28 * sprite->unk_30;
+            screen_pos[1] = (f32)front_screen_height_00385D28 * sprite->unk_34;
         }
 
-        if (D_001D5B98 != 0) sprite->f10 *= 0.75f;
-        reticle_marker_draw((HudSprite *)sprite, screen_pos[0], screen_pos[1]);
+        if (D_001D5B98 != 0) sprite->unk_10 *= 0.75f;
+        reticle_marker_draw((PointInCuboidHudSprite *)sprite, screen_pos[0], screen_pos[1]);
     }
 
     if (D_001D5B98 == 0) D_00224BC0_00385D28.n = 0;
 }
 /* localdecomp:end func_00385D28 */
 
-/* PAL candidate for `fog_update_from_volume` (frontbin).
- *
- * Started from the US draft (rac3-uya-decomp func_00381C18, commit 13cf5c5). The US
- * matched it only with @ps2as; here the file's own flags must produce the retail bytes.
- *
- * Retail reaches the seven globals with `lui`/`%lo`, rematerialised at each store
- * (`lui $at, %hi(addr)` + `sb`/`swc1` `%lo(addr)($at)`): the assembler's expansion. A plain
- * sized `extern u8`/`extern f32` would give the `$gp` form and an unsized one gcc's own split,
- * so each is declared sized with an `.extern X, 16` hint (see the block).
+/*
+ * Retail reaches the seven globals with `lui`/`%lo`, rematerialised at each store (`lui $at,
+ * %hi(addr)` + `sb`/`swc1` `%lo(addr)($at)`): the assembler's expansion. A plain sized `extern
+ * u8`/`extern f32` would give the `$gp` form and an unsized one gcc's own split, so each is
+ * declared sized with an `.extern X, 16` hint (see the block).
  */
 
 /* localdecomp:start func_00385EF0 */
 typedef struct {
-    u8 p0[0x50];
-    s32 f50;
+    u8 unk_00[0x50];
+    s32 unk_50;
     s32 c0;
     s32 c1;
-    f32 f5C, f60, f64, f68;
-    f32 f6C, f70, f74, f78;
-    u8 p7C[4];
+    f32 unk_5C, unk_60, unk_64, unk_68;
+    f32 unk_6C, unk_70, unk_74, unk_78;
+    u8 unk_7C[4];
 } EnvFogVolume;
 extern EnvFogVolume front_env_volume_table[];
 extern s32 find_camera_environment_region(void *, f32 *, s32 *);
@@ -1793,7 +1851,7 @@ __asm__(".extern D_001D9C54, 16");
 /* Sets the fog color, distances and intensities for position pos: if it lies in an environment
    volume that has fog, blends that volume's two fog settings by how far through it pos is.
    Otherwise the current values are kept. */
-void fog_update_from_volume(void *pos) {
+void fog_update_from_volume(struct FogUpdateFromCamera2 *pos) {
     f32 blend;
     s32 idx;
     EnvFogVolume *volume;
@@ -1808,7 +1866,7 @@ void fog_update_from_volume(void *pos) {
         return;
     }
     volume = &front_env_volume_table[idx];
-    if (!(volume->f50 & 2)) {
+    if (!(volume->unk_50 & 2)) {
         return;
     }
     weight1 = (s32)(blend * 255.0f);
@@ -1822,14 +1880,14 @@ void fog_update_from_volume(void *pos) {
     r0 = (c0 & 0xFF) * weight0;
     g0 = ((c0 >> 8) & 0xFF) * weight0;
     b0 = (c0 >> 16) & 0xFF;
-    p6C = volume->f6C * blend;
-    p5C = volume->f5C * inv_blend;
-    p74 = volume->f74 * blend;
-    p64 = volume->f64 * inv_blend;
-    p70 = volume->f70 * blend;
-    p60 = volume->f60 * inv_blend;
-    p78 = volume->f78 * blend;
-    p68 = volume->f68 * inv_blend;
+    p6C = volume->unk_6C * blend;
+    p5C = volume->unk_5C * inv_blend;
+    p74 = volume->unk_74 * blend;
+    p64 = volume->unk_64 * inv_blend;
+    p70 = volume->unk_70 * blend;
+    p60 = volume->unk_60 * inv_blend;
+    p78 = volume->unk_78 * blend;
+    p68 = volume->unk_68 * inv_blend;
     a = (s32)(r1 + r0) >> 8;
     b = (s32)(g1 + g0) >> 8;
     fog_color_b = (s32)(b1 * weight1 + b0 * weight0) >> 8;
@@ -1844,188 +1902,135 @@ void fog_update_from_volume(void *pos) {
 
 LINKER_REMNANT("asm/remnants", func_00386068);
 
-typedef struct { u8 p0[0x140]; f32 f140, f144, f148; } S_222340_381DD0;
-typedef struct { u8 p0[0x1A0]; f32 f1A0, f1A4; u8 p1A8[0x220 - 0x1A8]; f32 f220; } S_225980_381DD0;
-extern S_222340_381DD0 front_render_camera_003860A8;
-extern S_225980_381DD0 front_render_view_003860A8;
+extern struct FrontRenderCamera front_render_camera_003860A8;
+extern HudSpritesDrawView front_render_view_003860A8;
 extern void mat4_identity();
 extern void mat4_multiply();
-extern void vec_scale(f32 *, void *, f32);
 extern void vec4_transform();
 /* localdecomp:start func_003860A8 */
 typedef struct {
-    float unk0;
-    float unk4;
-    float unk8;
-} ScreenPoint279BD8_3860A8;
-typedef struct {
-    char pad_0[0x30];
-    float v30;
-    float v34;
-    float v38;
-    char pad_3C[4];
-    float v40;
-    char pad_44[0x3C];
-    char blk80[0x0C];
-    float v8C;
-    float v90;
-    float v94;
-    float v98;
-    float v9C;
-} Locals279BD8_3860A8;
+    float unk_00;
+    float unk_04;
+    float unk_08;
+} ScreenPoint279BD8;
 
 
 /* Projects a world position to the screen: writes x and y in 1/16 pixel units and the depth
    divided by 1024 into the three floats at the first argument. */
 void world_to_screen(f32 *screen_out_f, void *world_pos)
 {
-    ScreenPoint279BD8_3860A8 *screen_out = (ScreenPoint279BD8_3860A8 *)screen_out_f;
-    Locals279BD8_3860A8 L;
+    ScreenPoint279BD8 *screen_out = (ScreenPoint279BD8 *)screen_out_f;
+    WorldToScreenLocals L;
     float scale;
     float y;
     float x;
     mat4_identity(&L);
-    L.v30 = -front_render_camera_003860A8.f140 * 1024.0f;
-    L.v34 = -front_render_camera_003860A8.f144 * 1024.0f;
-    L.v38 = -front_render_camera_003860A8.f148 * 1024.0f;
-    mat4_multiply(&L.v40, (char *)&front_render_camera_003860A8 + 0x40, &L);
+    L.unk_30 = -front_render_camera_003860A8.x * 1024.0f;
+    L.unk_34 = -front_render_camera_003860A8.y * 1024.0f;
+    L.unk_38 = -front_render_camera_003860A8.z * 1024.0f;
+    mat4_multiply(&L.unk_40, front_render_camera_003860A8.unk_40, &L);
     vec_scale((f32 *)&L.blk80, world_pos, 1024.0f);
-    L.v8C = 1.0f;
-    vec4_transform(&L.v90, &L.blk80, &L.v40);
-    scale = front_render_view_003860A8.f220 / L.v9C;
-    x = L.v90 * scale + front_render_view_003860A8.f1A0;
-    y = L.v94 * scale + front_render_view_003860A8.f1A4;
-    screen_out->unk8 = L.v98 * 0.0009765625f;
-    L.v90 = x;
-    L.v94 = y;
-    screen_out->unk0 = x * 16.0f;
-    screen_out->unk4 = y * 16.0f;
+    L.unk_8C = 1.0f;
+    vec4_transform(&L.unk_90, &L.blk80, &L.unk_40);
+    scale = front_render_view_003860A8.unk_220 / L.unk_9C;
+    x = L.unk_90 * scale + front_render_view_003860A8.unk_1A0;
+    y = L.unk_94 * scale + front_render_view_003860A8.unk_1A4;
+    screen_out->unk_08 = L.unk_98 * 0.0009765625f;
+    L.unk_90 = x;
+    L.unk_94 = y;
+    screen_out->unk_00 = x * 16.0f;
+    screen_out->unk_04 = y * 16.0f;
 }
 /* localdecomp:end func_003860A8 */
 
 LINKER_REMNANT("asm/remnants", func_003861E8);
 
-typedef struct { f32 x, y, z, w; } V_381F18;
-typedef union { u128_t q; V_381F18 v; } Q_381F18;
-extern u8 front_render_camera_003861F0[];
-extern u8 front_render_view_003861F0[];
-extern u8 D_00225B80[];
-extern u8 mirror_mode_enabled_003861F0;
-extern void vec3_cross();
-extern void vec4_scale_003861F0(void *, void *, f32);
 /* localdecomp:start func_003861F0 */
-extern EnvFogVolume front_env_volume_table_003861F0[];
 extern u8 fog_color_r_003861F0, fog_color_g, fog_color_b;
 extern f32 fog_near_distance_003861F0, fog_far_distance, fog_near_intensity, fog_far_intensity;
-extern s32 func_003CD1D8_003862D0(void *, f32 *, s32 *);
-typedef struct { u8 p0[0x140]; f32 f140, f144, f148; } S_222340_381DD0_003861F0;
-typedef struct { u8 p0[0x1A0]; f32 f1A0, f1A4; u8 p1A8[0x220 - 0x1A8]; f32 f220; } S_225980_381DD0_003861F0;
-extern S_222340_381DD0_003861F0 front_render_camera_00386488;
-extern S_225980_381DD0_003861F0 front_render_view_00386488;
-extern void func_0038D680();
 extern void mat4_multiply_003861F0();
 extern void vec_scale_003861F0(f32 *, void *, f32);
-extern void func_0038D408();
 
-typedef struct { f32 x, y, z, w; } V_381F18_003861F0;
-typedef union { u128_t q; V_381F18_003861F0 v; } Q_381F18_003861F0;
 extern u8 front_render_camera_003861F0_003861F0[];
 extern u8 front_render_view_003861F0_003861F0[];
 extern u8 D_00225B80_003861F0[];
-extern u8 mirror_mode_enabled_003861F0_003861F0;
+extern u8 mirror_mode_enabled;
 extern void vec3_cross_003861F0();
-extern void vec4_scale_003861F0_003861F0(void *, void *, f32);
+extern void vec4_scale(void *, void *, f32);
+
+
 /* Rebuilds the renderer's view matrices from the camera position and axes at `front_render_camera`: makes
    the view rotation, combines it with the projection matrices, applies the screen offset, and
    saves the rotation and scaled camera position to D_00225B80. If `mirror_mode_enabled` is set, the second
    camera axis is first recomputed as a cross product of the other two. */
 void view_matrices_update(void) {
-    Q_381F18_003861F0 axes[4];
-    f32 *view;
+    DecalVec4 axes[4];
+    struct ViewMatricesRecord *view;
     f32 sx, sy, sz;
-    u8 *proj;
-    if (mirror_mode_enabled_003861F0_003861F0 != 0) {
+    struct ViewMatricesProj *proj;
+    if (mirror_mode_enabled != 0) {
         vec3_cross_003861F0(front_render_camera_003861F0_003861F0 + 0x170, front_render_camera_003861F0_003861F0 + 0x180, front_render_camera_003861F0_003861F0 + 0x160);
     }
-    axes[0].q = *(u128_t *)(front_render_camera_003861F0_003861F0 + 0x160);
-    axes[1].q = *(u128_t *)(front_render_camera_003861F0_003861F0 + 0x170);
-    axes[2].q = *(u128_t *)(front_render_camera_003861F0_003861F0 + 0x180);
-    view = (f32 *)front_render_camera_003861F0_003861F0;
-    view[0] = -axes[1].v.x;
-    view[4] = -axes[1].v.y;
-    view[8] = -axes[1].v.z;
-    view[1] = -axes[2].v.x;
-    view[5] = -axes[2].v.y;
-    view[9] = -axes[2].v.z;
-    view[2] = axes[0].v.x;
-    view[6] = axes[0].v.y;
-    view[10] = axes[0].v.z;
-    view[15] = 1.0f;
-    view[12] = 0;
-    view[13] = 0;
-    view[14] = 0;
-    view[3] = 0;
-    view[7] = 0;
-    view[11] = 0;
+    axes[0].q = *(vu0_q *)&((ViewMatricesData *)front_render_camera_003861F0_003861F0)->unk_160;
+    axes[1].q = *(vu0_q *)&((ViewMatricesData *)front_render_camera_003861F0_003861F0)->unk_170;
+    axes[2].q = *(vu0_q *)&((ViewMatricesData *)front_render_camera_003861F0_003861F0)->unk_180;
+    view = (struct ViewMatricesRecord *)front_render_camera_003861F0_003861F0;
+    view->unk_00 = -axes[1].v.x;
+    view->unk_10 = -axes[1].v.y;
+    view->unk_20 = -axes[1].v.z;
+    view->unk_04 = -axes[2].v.x;
+    view->unk_14 = -axes[2].v.y;
+    view->unk_24 = -axes[2].v.z;
+    view->unk_08 = axes[0].v.x;
+    view->unk_18 = axes[0].v.y;
+    view->unk_28 = axes[0].v.z;
+    view->unk_3C = 1.0f;
+    view->unk_30 = 0;
+    view->unk_34 = 0;
+    view->unk_38 = 0;
+    view->unk_0C = 0;
+    view->unk_1C = 0;
+    view->unk_2C = 0;
     mat4_multiply_003861F0(front_render_camera_003861F0_003861F0 + 0x40, front_render_view_003861F0_003861F0 + 0xC0, view);
     mat4_multiply_003861F0(front_render_camera_003861F0_003861F0 + 0x80, front_render_view_003861F0_003861F0 + 0x100, view);
     proj = front_render_view_003861F0_003861F0;
-    sx = *(f32 *)(proj + 0x1A0);
-    sy = *(f32 *)(proj + 0x1A4);
-    sz = *(f32 *)(proj + 0x1A8);
-    view[32] += view[35] * sx;
-    view[33] += view[35] * sy;
-    view[34] += view[35] * sz;
-    view[36] += view[39] * sx;
-    view[37] += view[39] * sy;
-    view[38] += view[39] * sz;
-    view[40] += view[43] * sx;
-    view[41] += view[43] * sy;
-    view[42] += view[43] * sz;
-    view[44] += view[47] * sx;
-    view[45] += view[47] * sy;
-    view[46] += view[47] * sz;
+    sx = proj->unk_1A0;
+    sy = proj->unk_1A4;
+    sz = proj->unk_1A8;
+    view->unk_80 += view->unk_8C * sx;
+    view->unk_84 += view->unk_8C * sy;
+    view->unk_88 += view->unk_8C * sz;
+    view->unk_90 += view->unk_9C * sx;
+    view->unk_94 += view->unk_9C * sy;
+    view->unk_98 += view->unk_9C * sz;
+    view->unk_A0 += view->unk_AC * sx;
+    view->unk_A4 += view->unk_AC * sy;
+    view->unk_A8 += view->unk_AC * sz;
+    view->unk_B0 += view->unk_BC * sx;
+    view->unk_B4 += view->unk_BC * sy;
+    view->unk_B8 += view->unk_BC * sz;
     mat4_multiply_003861F0(front_render_camera_003861F0_003861F0 + 0xC0, front_render_view_003861F0_003861F0 + 0x140, view);
-    vec4_scale_003861F0_003861F0(front_render_camera_003861F0_003861F0 + 0x100, front_render_view_003861F0_003861F0 + 0x140, *(f32 *)(proj + 0x1C0));
-    vec4_scale_003861F0_003861F0(front_render_camera_003861F0_003861F0 + 0x110, front_render_view_003861F0_003861F0 + 0x150, *(f32 *)(proj + 0x1C4));
-    *(u128_t *)((u8 *)view + 0x120) = *(u128_t *)(proj + 0x160);
-    *(u128_t *)((u8 *)view + 0x130) = *(u128_t *)(proj + 0x170);
+    vec4_scale(front_render_camera_003861F0_003861F0 + 0x100, front_render_view_003861F0_003861F0 + 0x140, proj->unk_1C0);
+    vec4_scale(front_render_camera_003861F0_003861F0 + 0x110, front_render_view_003861F0_003861F0 + 0x150, proj->unk_1C4);
+    view->unk_120 = proj->unk_160;
+    view->unk_130 = proj->unk_170;
     mat4_multiply_003861F0(front_render_camera_003861F0_003861F0 + 0x100, front_render_camera_003861F0_003861F0 + 0x100, view);
-    *(u128_t *)(D_00225B80_003861F0 + 0x00) = *(u128_t *)(front_render_camera_003861F0_003861F0 + 0x00);
-    *(u128_t *)(D_00225B80_003861F0 + 0x10) = *(u128_t *)(front_render_camera_003861F0_003861F0 + 0x10);
-    *(u128_t *)(D_00225B80_003861F0 + 0x20) = *(u128_t *)(front_render_camera_003861F0_003861F0 + 0x20);
+    ((ShipSetPoseTyhrranosisData *)D_00225B80_003861F0)->unk_00 = ((ViewMatricesData *)front_render_camera_003861F0_003861F0)->unk_00;
+    ((ShipSetPoseTyhrranosisData *)D_00225B80_003861F0)->unk_10 = ((ViewMatricesData *)front_render_camera_003861F0_003861F0)->unk_10;
+    ((ShipSetPoseTyhrranosisData *)D_00225B80_003861F0)->unk_20 = ((ViewMatricesData *)front_render_camera_003861F0_003861F0)->unk_20;
     vec_scale_003861F0((f32 *)(D_00225B80_003861F0 + 0x30), front_render_camera_003861F0_003861F0 + 0x140, 1024.0f);
-    *(f32 *)(D_00225B80_003861F0 + 0x3C) = 1024.0f;
+    ((struct ViewMatricesD00225B80 *)D_00225B80_003861F0)->unk_3C = 1024.0f;
 }
 /* localdecomp:end func_003861F0 */
 
 /* localdecomp:start func_003864C0 */
-typedef struct {
-    u8 pad[0x450];
-    s32 f450;
-} E_3821E8;
 
-typedef struct {
-    u8 p0[0x228];
-    f32 f228;
-    f32 f22C;
-    u8 p230[8];
-    f32 f238;
-    f32 f23C;
-    u8 p240[0x10];
-    s32 f250;
-    s32 f254;
-    s32 f258;
-} FogRenderView;
 
 extern u8 front_camera_views_003864C0[];
-extern FogRenderView front_render_view;
+extern struct FrontRenderView front_render_view;
 extern u8 front_underwater_fog_red, front_underwater_fog_green, front_underwater_fog_blue;
-extern u8 fog_color_r, fog_color_g, fog_color_b;
 extern f32 front_underwater_fog_near_distance, front_underwater_fog_far_distance, front_underwater_fog_near_intensity, front_underwater_fog_far_intensity;
-extern f32 fog_near_distance, fog_far_distance, fog_near_intensity, fog_far_intensity;
 extern s32 D_001DA5D0, D_001D9C58;
-extern void view_projection_setup();
 
 /* Copies the fog color, distances and intensities into the renderer, using the underwater set
    when the player's camera is underwater and the current level set otherwise, then rebuilds the
@@ -2033,23 +2038,23 @@ extern void view_projection_setup();
 void fog_apply(s32 player) {
     s32 c;
 
-    if (((E_3821E8 *)(player * 0x460 + (s32)front_camera_views_003864C0))->f450 != 0) {
-        front_render_view.f250 = front_underwater_fog_red;
-        front_render_view.f254 = front_underwater_fog_green;
-        front_render_view.f258 = front_underwater_fog_blue;
-        front_render_view.f228 = front_underwater_fog_near_distance;
-        front_render_view.f22C = front_underwater_fog_far_distance;
-        front_render_view.f238 = front_underwater_fog_near_intensity;
-        front_render_view.f23C = front_underwater_fog_far_intensity;
+    if (((ViewMatricesUpdateView *)(player * 0x460 + (s32)front_camera_views_003864C0))->unk_450 != 0) {
+        front_render_view.unk_250 = front_underwater_fog_red;
+        front_render_view.unk_254 = front_underwater_fog_green;
+        front_render_view.unk_258 = front_underwater_fog_blue;
+        front_render_view.fog_near_dist = front_underwater_fog_near_distance;
+        front_render_view.fog_far_dist = front_underwater_fog_far_distance;
+        front_render_view.fog_near_int = front_underwater_fog_near_intensity;
+        front_render_view.fog_far_int = front_underwater_fog_far_intensity;
         c = 0x40000;
     } else {
-        front_render_view.f250 = fog_color_r;
-        front_render_view.f254 = fog_color_g;
-        front_render_view.f258 = fog_color_b;
-        front_render_view.f228 = fog_near_distance;
-        front_render_view.f22C = fog_far_distance;
-        front_render_view.f238 = fog_near_intensity;
-        front_render_view.f23C = fog_far_intensity;
+        front_render_view.unk_250 = fog_color_r;
+        front_render_view.unk_254 = fog_color_g;
+        front_render_view.unk_258 = fog_color_b;
+        front_render_view.fog_near_dist = fog_near_distance;
+        front_render_view.fog_far_dist = fog_far_distance;
+        front_render_view.fog_near_int = fog_near_intensity;
+        front_render_view.fog_far_int = fog_far_intensity;
         c = 0x7D0000;
     }
 
@@ -2059,9 +2064,8 @@ void fog_apply(s32 player) {
 }
 /* localdecomp:end func_003864C0 */
 
-extern u8 *front_occlusion_grid[];
 /* localdecomp:start func_003865A0 */
-extern unsigned char *front_occlusion_grid_003865A0 __attribute__((section(".sdata")));
+extern unsigned char *front_occlusion_grid __attribute__((section(".sdata")));
 
 
 /* Looks up cell (x, y, z) in the sparse three-level grid at `front_occlusion_grid` (z first, then y, then
@@ -2069,7 +2073,7 @@ extern unsigned char *front_occlusion_grid_003865A0 __attribute__((section(".sda
    or empty. */
 int occlusion_cell_lookup(int cell_x, int cell_y, int cell_z)
 {
-    unsigned char *grid = front_occlusion_grid_003865A0;
+    unsigned char *grid = front_occlusion_grid;
     unsigned char *cells = grid + *(int *)grid;
     unsigned short *node = (unsigned short *)(grid + 4);
     int i2;
@@ -2120,9 +2124,11 @@ block_5:
 }
 /* localdecomp:end func_00386678 */
 
-typedef struct { u8 pad[0x140]; f32 x, y, z; } S_382458;
-typedef struct { f32 x, y, z, w; u8 d[1][0x80]; } G_382458;
-extern S_382458 front_render_camera;
+typedef struct {
+    /* 0x00 */ f32 x, y, z, w;
+    /* 0x10 */ u8 d[1][0x80];
+} G_382458;
+extern struct FrontRenderCamera front_render_camera;
 extern G_382458 *front_occlusion_octant_table, *front_occlusion_direction_table, *front_occlusion_direction_table_alt;
 extern u8 *front_occlusion_last_cells[2];
 extern s32 front_occlusion_cell_missing;
@@ -2134,7 +2140,6 @@ extern void fill_words();
 extern void zero_qwords();
 extern void or_qwords();
 extern f32 vec_distance_xy();
-extern f32 fast_atan2(f32, f32);
 /* localdecomp:start func_00386730 */
 extern void occlusion_cell_lookup_pair(s32, s32, s32, s32, s32, s32, f32);
 
@@ -2301,13 +2306,9 @@ s32 occlusion_mask_update(void) {
 /* localdecomp:end func_00386730 */
 
 extern s32 occlusion_mask_update();
-extern void fill_words();
 extern s32 front_occlusion_mode;
-extern s32 front_occlusion_mask[];
 /* localdecomp:start func_00387218 */
 __asm__(".extern D_001D9D54, 16");
-extern s32 front_occlusion_mode;
-extern s32 front_occlusion_mask[];
 
 extern void fill_words(void *, s32, s32);
 extern s32 occlusion_mask_update(void);
@@ -2326,20 +2327,9 @@ void occlusion_update(void)
 
 
 /* localdecomp:start func_00387268 */
-typedef struct {
-    u8 p0[0x150];
-    u16 f150, f152;
-} DisplaySizeView;
 
-extern DisplaySizeView front_display_settings_00387268;
+extern struct FrontDisplaySettings front_display_settings_00387268;
 
-typedef struct {
-    u8 p0[0xA0]; f32 fA0; f32 fA4; u8 pA8[8]; f32 fB0;
-    u8 pB4[0x1A0 - 0xB4]; f32 f1A0; f32 f1A4;
-    u8 p1A8[0x210 - 0x1A8]; f32 f210; f32 f214; f32 f218; f32 f21C;
-    u8 p220[8]; f32 f228; f32 f22C; u8 p230[8]; f32 f238; f32 f23C;
-    s32 f240; s32 f244; s32 f248; s32 f24C; u8 p250[0x18]; s32 f268;
-} ViewConstantsBlock;
 
 extern ViewConstantsBlock front_render_view_00387268;
 extern s32 front_screen_width_00387268, front_screen_height_00387268;
@@ -2350,41 +2340,44 @@ extern s32 front_screen_gs_right_00387268, front_screen_gs_bottom_00387268;
 /* Derives the screen center and GS offsets from the display width and height, and resets the
    renderer's projection, clip and fog constants to their defaults. */
 void screen_params_init(void) {
-    front_screen_width_00387268 = (s16)front_display_settings_00387268.f150;
-    front_screen_height_00387268 = (s16)front_display_settings_00387268.f152;
+    front_screen_width_00387268 = (s16)front_display_settings_00387268.x;
+    front_screen_height_00387268 = (s16)front_display_settings_00387268.y;
     screen_center_x_00387268 = front_screen_width_00387268 >> 1;
     screen_center_y_00387268 = front_screen_height_00387268 >> 1;
     front_screen_offset_x_00387268 = (0x800 - screen_center_x_00387268) << 4;
     front_screen_offset_y_00387268 = (0x800 - screen_center_y_00387268) << 4;
     front_screen_gs_right_00387268 = (screen_center_x_00387268 + 0x800) << 4;
     front_screen_gs_bottom_00387268 = (screen_center_y_00387268 + 0x800) << 4;
-    front_render_view_00387268.fA0 = 32.0f;
-    front_render_view_00387268.fA4 = 1048576.0f;
-    front_render_view_00387268.fB0 = 0.62f;
-    front_render_view_00387268.f210 = (f32)front_screen_width_00387268 * 0.5f;
-    front_render_view_00387268.f214 = (f32)front_screen_height_00387268 * 0.5f;
-    front_render_view_00387268.f1A0 = 2048.0f;
-    front_render_view_00387268.f1A4 = 2048.0f;
-    front_render_view_00387268.f218 = front_render_view_00387268.f210 * 4.0f;
-    front_render_view_00387268.f21C = front_render_view_00387268.f214 * 4.0f;
-    front_render_view_00387268.f22C = 524288.0f;
-    front_render_view_00387268.f238 = 255.0f;
-    front_render_view_00387268.f244 = front_screen_width_00387268 - 1;
-    front_render_view_00387268.f24C = front_screen_height_00387268 - 1;
-    front_render_view_00387268.f228 = 0.0f;
-    front_render_view_00387268.f23C = 0.0f;
-    front_render_view_00387268.f240 = 0;
-    front_render_view_00387268.f248 = 0;
-    front_render_view_00387268.f268 = 0;
+    front_render_view_00387268.unk_A0 = 32.0f;
+    front_render_view_00387268.unk_A4 = 1048576.0f;
+    front_render_view_00387268.unk_B0 = 0.62f;
+    front_render_view_00387268.unk_210 = (f32)front_screen_width_00387268 * 0.5f;
+    front_render_view_00387268.unk_214 = (f32)front_screen_height_00387268 * 0.5f;
+    front_render_view_00387268.unk_1A0 = 2048.0f;
+    front_render_view_00387268.unk_1A4 = 2048.0f;
+    front_render_view_00387268.unk_218 = front_render_view_00387268.unk_210 * 4.0f;
+    front_render_view_00387268.unk_21C = front_render_view_00387268.unk_214 * 4.0f;
+    front_render_view_00387268.unk_22C = 524288.0f;
+    front_render_view_00387268.unk_238 = 255.0f;
+    front_render_view_00387268.unk_244 = front_screen_width_00387268 - 1;
+    front_render_view_00387268.unk_24C = front_screen_height_00387268 - 1;
+    front_render_view_00387268.unk_228 = 0.0f;
+    front_render_view_00387268.unk_23C = 0.0f;
+    front_render_view_00387268.unk_240 = 0;
+    front_render_view_00387268.unk_248 = 0;
+    front_render_view_00387268.unk_268 = 0;
 }
 /* localdecomp:end func_00387268 */
 
 /* localdecomp:start func_003873C0 */
 /* from rac2-decomp's func_0027AB40 */
-typedef int Q_003873C0 __attribute__((mode(TI)));
-typedef union { Q_003873C0 q; f32 f[4]; s32 i[4]; } V_003873C0;
+typedef union {
+    vu0_q q;
+    f32 f[4];
+    s32 i[4];
+} V_003873C0;
 typedef struct {
-    s32 fog_color; s32 unk4; s32 unk8; s32 unkC;     /* 0x00 */
+    s32 fog_color; s32 unk_04; s32 unk_08; s32 unk_0C;     /* 0x00 */
     V_003873C0 regs[5];                               /* 0x10 */
     V_003873C0 gif[4];                                /* 0x60 */
     f32 near_clip, far_clip, aspect_x, aspect_y;      /* 0xA0 */
@@ -2405,16 +2398,31 @@ typedef struct {
     f32 fog_mul, fog_add, fog_near_dist, fog_far_dist; /* 0x220 */
     f32 fog_slope, fog_base, fog_near_int, fog_far_int; /* 0x230 */
     u8 pad240[0x28];
-    s32 f268;                                         /* 0x268 */
+    s32 unk_268;                                         /* 0x268 */
 } S_003873C0;
-typedef struct { s32 pal; u8 pad4[0xA9]; u8 fAD; } P_003873C0;
-typedef struct { u8 pad[0x28]; s32 mul, max, far_int, near_int; u8 pad38[8]; V_003873C0 scale, bias; } F_003873C0;
-typedef struct { u8 pad[0x10]; s32 mul, far_int, near_int; u8 pad1c[0x44]; V_003873C0 constants[3]; u8 pad90[0x10]; s32 x, y; } T_003873C0;
+typedef struct {
+    /* 0x00 */ u8 pad[0x28];
+    /* 0x28 */ s32 mul;
+    /* 0x2C */ s32 max;
+    /* 0x30 */ s32 far_int;
+    /* 0x34 */ s32 near_int;
+    /* 0x38 */ u8 pad38[8];
+    /* 0x40 */ V_003873C0 scale;
+    /* 0x50 */ V_003873C0 bias;
+} F_003873C0;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 mul;
+    /* 0x14 */ s32 far_int;
+    /* 0x18 */ s32 near_int;
+    /* 0x1C */ u8 pad1c[0x44];
+    /* 0x60 */ V_003873C0 constants[3];
+    /* 0x90 */ u8 pad90[0x10];
+    /* 0xA0 */ s32 x, y;
+} T_003873C0;
 
 extern S_003873C0 front_render_view_003873C0;
-extern P_003873C0 game_settings_003873C0;
-extern s32 D_001D5B98;
-extern s32 game_mode;
+extern struct GameSettings game_settings_003873C0;
 extern V_003873C0 D_00225BC0[4];
 extern f32 D_001D9A10[];
 extern f32 D_00335D50[];
@@ -2424,8 +2432,6 @@ extern F_003873C0 D_00335150;
 extern F_003873C0 D_00335100;
 extern T_003873C0 D_00334F00;
 extern f32 D_001D75A0[4];
-extern f32 fast_atan2(f32, f32);
-extern f32 fast_cos(f32);
 extern void tfrag_build_distance_blend_table(void);
 extern void copy_memory_aligned();
 
@@ -2462,7 +2468,7 @@ void view_projection_setup(void) {
     } else {
         front_render_view_003873C0.fov.f[1] = front_render_view_003873C0.fov.f[0] * 0.775f;
     }
-    if (game_settings_003873C0.fAD || (D_001D5B98 == 1 && front_render_view_003873C0.f268 != 0)) {
+    if (game_settings_003873C0.unk_AD || (D_001D5B98 == 1 && front_render_view_003873C0.unk_268 != 0)) {
         front_render_view_003873C0.fov.f[1] /= 1.3333333f;
     }
     view = &front_render_view_003873C0;
@@ -2582,9 +2588,9 @@ void view_projection_setup(void) {
     clip_view->inverse_viewport_aspect.f[2] = 1.0f;
     clip_view->inverse_viewport_aspect.f[3] = 1.0f;
     clip_view->fog_color = *(s32 *)&clip_view->fog_far_int;
-    clip_view->unk4 = 0x103E4000;
-    clip_view->unk8 = 0xE;
-    clip_view->unkC = 0;
+    clip_view->unk_04 = 0x103E4000;
+    clip_view->unk_08 = 0xE;
+    clip_view->unk_0C = 0;
 
     clip_view->gif[0].i[0] = *(s32 *)&clip_view->fog_mul;
     clip_view->gif[0].i[1] = 0x303E4000;
@@ -2618,17 +2624,36 @@ void view_projection_setup(void) {
 /* localdecomp:end func_003873C0 */
 
 /* localdecomp:start func_00387B18 */
-typedef struct { s32 display, depth, draw, tex_base, f10, f14, f18, f1C, f20; } VramLayout;
-typedef struct { u8 pad[0x150]; s16 display_width, display_height, psm, fbp0, storage_width, storage_height; } DisplayBufferSettings;
-typedef struct { s32 x0, x1, y0, y1; } ScissorRect;
-typedef struct { u8 pad[0x240]; ScissorRect scissor; } ScissorRenderView;
+typedef struct {
+    /* 0x00 */ s32 display;
+    /* 0x04 */ s32 depth;
+    /* 0x08 */ s32 draw;
+    /* 0x0C */ s32 tex_base;
+    /* 0x10 */ s32 tex_base2;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+} PointInCuboidVramLayout;
+typedef struct {
+    /* 0x000 */ u8 pad[0x150];
+    /* 0x150 */ s16 display_width;
+    /* 0x152 */ s16 display_height;
+    /* 0x154 */ s16 psm;
+    /* 0x156 */ s16 fbp0;
+    /* 0x158 */ s16 storage_width;
+    /* 0x15A */ s16 storage_height;
+} DisplayBufferSettings;
+typedef struct {
+    /* 0x000 */ u8 pad[0x240];
+    /* 0x240 */ ScissorRect scissor;
+} ScissorRenderView;
 typedef struct {
     unsigned long pad0[2];
     unsigned long frame1, pad18, frame2, pad28, zbuf1, pad38, zbuf2, pad48, xyoffset1, pad58, xyoffset2;
 } FrontDrawEnv;
-typedef struct { u8 b[0x60]; } LoadImagePacket;
 
-extern VramLayout front_vram_layout_00387B18 __asm__("D_001A1ED0");
+extern PointInCuboidVramLayout front_vram_layout_00387B18 __asm__("D_001A1ED0");
 extern DisplayBufferSettings front_display_settings_00387B18 __asm__("D_001CFEC0");
 extern s32 game_settings[];
 extern s32 display_wide_buffer_enabled; __asm__(".extern D_001D5520, 16");
@@ -2639,8 +2664,7 @@ extern unsigned long scissor_packet[];
 extern u8 front_vram_clear_buffer[];
 extern s32 front_vram_next_free; __asm__(".extern D_001D4BB0, 16");
 extern s32 front_vram_free_start; __asm__(".extern D_001D4BB4, 16");
-typedef struct { s32 width, height, half_width, half_height, left, top, right, bottom; } ScreenExtent;
-extern ScreenExtent front_screen_width_00387B18 __asm__("D_001D4BC0") __attribute__((section(".sdata")));
+extern PointInCuboidScreenExtent front_screen_width_00387B18 __asm__("D_001D4BC0") __attribute__((section(".sdata")));
 extern void flush_cache_syscall(s32);
 extern s32 WaitGsPathsIdle(s32, s32);
 extern void sceGsSetDefLoadImage(LoadImagePacket *, s16, s16, s16, s16, s16, s16, s16);
@@ -2649,7 +2673,6 @@ extern void gfx_init_buffers(s32, s32, s32, s32, s32, s32);
 extern void gfx_put_draw_env(void);
 extern void queue_clear_packet(s32);
 extern void display_env_apply(void);
-extern void fill_words(void *, s32, s32);
 extern void screen_effects_init(void);
 
 /* the front end's copy of func_L39_00587A30 (from rac2-decomp's func_0027B440, SetPalMode) */
@@ -2684,11 +2707,11 @@ void front_video_mode_setup(s32 clear) {
         front_vram_layout_00387B18.tex_base = 0x2C0000;
         gfx_init_buffers(0x200, 0x1A0, 0x200, 0x1C0, 0, 0);
     }
-    front_vram_layout_00387B18.f10 = front_vram_layout_00387B18.tex_base;
-    front_vram_layout_00387B18.f14 = front_vram_layout_00387B18.tex_base + 0x1000;
-    front_vram_layout_00387B18.f18 = front_vram_layout_00387B18.tex_base + 0x1400;
-    front_vram_layout_00387B18.f1C = front_vram_layout_00387B18.tex_base + 0x1800;
-    front_vram_layout_00387B18.f20 = front_vram_layout_00387B18.tex_base + 0x1C00;
+    front_vram_layout_00387B18.tex_base2 = front_vram_layout_00387B18.tex_base;
+    front_vram_layout_00387B18.unk_14 = front_vram_layout_00387B18.tex_base + 0x1000;
+    front_vram_layout_00387B18.unk_18 = front_vram_layout_00387B18.tex_base + 0x1400;
+    front_vram_layout_00387B18.unk_1C = front_vram_layout_00387B18.tex_base + 0x1800;
+    front_vram_layout_00387B18.unk_20 = front_vram_layout_00387B18.tex_base + 0x1C00;
     front_screen_width_00387B18.width = front_display_settings_00387B18.display_width;
     front_screen_width_00387B18.height = front_display_settings_00387B18.display_height;
     front_screen_width_00387B18.half_width = front_screen_width_00387B18.width >> 1;
@@ -2697,7 +2720,7 @@ void front_video_mode_setup(s32 clear) {
     front_screen_width_00387B18.top = (0x800 - front_screen_width_00387B18.half_height) << 4;
     front_screen_width_00387B18.right = (front_screen_width_00387B18.half_width + 0x800) << 4;
     front_screen_width_00387B18.bottom = (front_screen_width_00387B18.half_height + 0x800) << 4;
-    ((ScissorRenderView *)&front_render_view)->scissor.x0 = 0;
+    ((ScissorRenderView *)&front_render_view)->scissor.unk_00 = 0;
     ((ScissorRenderView *)&front_render_view)->scissor.x1 = front_screen_width_00387B18.width - 1;
     ((ScissorRenderView *)&front_render_view)->scissor.y0 = 0;
     ((ScissorRenderView *)&front_render_view)->scissor.y1 = front_screen_width_00387B18.height - 1;
@@ -2709,10 +2732,10 @@ void front_video_mode_setup(s32 clear) {
     draw_env_packet_00387B18.zbuf1 = zbuf;
     draw_env_packet_00387B18.zbuf2 = zbuf;
     draw_env_packet_00387B18.xyoffset2 = front_screen_width_00387B18.left | ((unsigned long)front_screen_width_00387B18.top << 32);
-    scissor_packet[2] = ((ScissorRenderView *)&front_render_view)->scissor.x0 | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.x1 << 16) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y0 << 32) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y1 << 48);
+    scissor_packet[2] = ((ScissorRenderView *)&front_render_view)->scissor.unk_00 | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.x1 << 16) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y0 << 32) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y1 << 48);
     D_00142360[0] = zbuf | ((unsigned long)0x8000 << 17);
     D_001422F0[0] = zbuf;
-    scissor_packet[4] = ((ScissorRenderView *)&front_render_view)->scissor.x0 | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.x1 << 16) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y0 << 32) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y1 << 48);
+    scissor_packet[4] = ((ScissorRenderView *)&front_render_view)->scissor.unk_00 | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.x1 << 16) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y0 << 32) | ((unsigned long)((ScissorRenderView *)&front_render_view)->scissor.y1 << 48);
     if (clear) {
         front_vram_next_free = front_vram_layout_00387B18.tex_base;
         front_vram_free_start = front_vram_layout_00387B18.tex_base;
@@ -2748,8 +2771,6 @@ extern u8 front_banded_overlay_active, D_001D58C0, front_screen_fill;
 extern s32 flat_surface_enabled;
 
 /* localdecomp:start func_00387EF0 */
-extern u8 front_banded_overlay_active, D_001D58C0, front_screen_fill;
-extern s32 flat_surface_enabled;
 /* Stored through `lui $at` in retail, as in `fog_update_from_volume`: declared sized, then with a section
    attribute that keeps gcc's `.extern` size hint out of the assembly. */
 extern s32 front_draw_callback_count, front_early_draw_callback_count, front_pre_moby_draw_callback_count, front_draw_callback2_count, front_frame_draw_callback_count, front_flat_decal_count;
@@ -2798,9 +2819,7 @@ extern u32 *front_dma_cursor_g;
 extern u8 gfx_frame_start_packet[];
 extern u8 draw_env_packet[];
 extern long scissor_packet_00387F68[];
-typedef struct { u8 p0[0x240]; s32 f240, f244, f248, f24C, f250, f254, f258; } S_225980_3838C0;
-extern S_225980_3838C0 front_render_view_00387F68;
-extern void copy_memory_aligned();
+extern struct FrontRenderView front_render_view_00387F68;
 extern void packet_set_gs_register(s32, unsigned long);
 /* Appends the commands that start a frame's drawing to the DMA chain: the data at `gfx_frame_start_packet`,
    the draw environment at `draw_env_packet`, the view's scissor rectangle for both drawing contexts and
@@ -2820,12 +2839,12 @@ void queue_frame_setup(void) {
     front_dma_cursor_00387F68[1] = 0;
     front_dma_cursor_00387F68[2] = 0;
     front_dma_cursor_00387F68[3] = 0x50000003;
-    scissor_packet_00387F68[2] = (long)front_render_view_00387F68.f240 | ((long)front_render_view_00387F68.f244 << 16) | ((long)front_render_view_00387F68.f248 << 32) | ((long)front_render_view_00387F68.f24C << 48);
+    scissor_packet_00387F68[2] = (long)front_render_view_00387F68.unk_240 | ((long)front_render_view_00387F68.unk_244 << 16) | ((long)front_render_view_00387F68.unk_248 << 32) | ((long)front_render_view_00387F68.unk_24C << 48);
     front_dma_cursor_00387F68 += 4;
-    scissor_packet_00387F68[4] = (long)front_render_view_00387F68.f240 | ((long)front_render_view_00387F68.f244 << 16) | ((long)front_render_view_00387F68.f248 << 32) | ((long)front_render_view_00387F68.f24C << 48);
+    scissor_packet_00387F68[4] = (long)front_render_view_00387F68.unk_240 | ((long)front_render_view_00387F68.unk_244 << 16) | ((long)front_render_view_00387F68.unk_248 << 32) | ((long)front_render_view_00387F68.unk_24C << 48);
     copy_memory_aligned(front_dma_cursor_00387F68, scissor_packet_00387F68, 0x30);
     front_dma_cursor_g = (u32 *)((u8 *)front_dma_cursor_00387F68 + 0x30);
-    packet_set_gs_register(0x3D, (long)front_render_view_00387F68.f250 | ((long)front_render_view_00387F68.f254 << 8) | ((long)front_render_view_00387F68.f258 << 16));
+    packet_set_gs_register(0x3D, (long)front_render_view_00387F68.unk_250 | ((long)front_render_view_00387F68.unk_254 << 8) | ((long)front_render_view_00387F68.unk_258 << 16));
     packet_set_gs_register(0x51, 0);
 }
 /* localdecomp:end func_00387F68 */
@@ -2848,12 +2867,8 @@ void set_display_registers(void) {
 /* localdecomp:end func_00388138 */
 
 extern void render_target_begin(s32, s32, s32, s32);
-extern void packet_set_gs_register(s32, unsigned long);
 extern void gfx_draw_center_mask_rect(s32, s32);
 /* localdecomp:start func_003881B0 */
-extern void render_target_begin(s32, s32, s32, s32);
-extern void packet_set_gs_register(s32, unsigned long);
-extern void gfx_draw_center_mask_rect(s32, s32);
 /* Redirects drawing to an offscreen texture of 2^width_log2 by 2^height_log2 pixels at the top
    of video memory, then draws over a 256 by 256 area, probably to clear it. */
 void begin_texture_render(s32 width_log2, s32 height_log2) {
@@ -2870,7 +2885,6 @@ void begin_texture_render(s32 width_log2, s32 height_log2) {
 /* localdecomp:end func_003881B0 */
 
 /* localdecomp:start func_00388238 */
-extern void gfx_put_draw_env(void);
 /* Switches drawing back to the normal draw environment, for example after rendering into a
    texture. */
 void restore_draw_environment(void) {
@@ -2880,9 +2894,7 @@ void restore_draw_environment(void) {
 
 /* localdecomp:start func_00388258 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00388258;
-typedef struct { V_00388258 pos[4]; s32 rgba[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } P_00388258;
-typedef struct { u8 p0[0x24]; f32 uv_scale_x, uv_scale_y; u8 p2C[8]; f32 glint_speed, glint_position; s32 glint_delay; } O_00388258;
+typedef struct { vu0_v4 pos[4]; s32 rgba[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } P_00388258;
 extern f32 D_001D59B0, D_001D59B4, D_001D59BC;
 extern s32 D_001D59B8;
 extern f32 D_001D5948, D_001D5958;
@@ -2893,12 +2905,9 @@ __asm__(".extern D_001D59B8, 4");
 __asm__(".extern D_001D59BC, 4");
 __asm__(".extern D_001D5948, 4");
 __asm__(".extern D_001D5958, 4");
-extern V_00388258 front_camera_views_00388258;
-extern s32 timer_tick(void *);
-extern void math_lerp_vec4_00388258(V_00388258 *, V_00388258, V_00388258, f32);
-extern void vec3_cross_00388258(V_00388258 *, V_00388258, V_00388258);
-extern f32 vec3_dot(void *, void *);
-extern void vec_set_length(s32 a, s32 b, f32 x);
+extern vu0_v4 front_camera_views_00388258;
+extern void math_lerp_vec4(vu0_v4 *, vu0_v4, vu0_v4, f32);
+extern void vec3_cross_00388258(vu0_v4 *, vu0_v4, vu0_v4);
 extern f32 lerp(f32, f32, f32);
 extern void fx_quad_draw(void *, s32, s32);
 extern s32 rand_int(s32 lo, s32 hi);
@@ -2907,11 +2916,11 @@ extern s32 rand_int(s32 lo, s32 hi);
    screen. When the band reaches the end it wraps around and waits a random delay, and nothing is
    drawn while that timer runs. */
 void draw_screen_glint(void *display_ptr, void *corners_ptr, long tex) {
-    O_00388258 *display = display_ptr;
-    V_00388258 *corners = corners_ptr;
+    CutsceneScreen *display = display_ptr;
+    vu0_v4 *corners = corners_ptr;
     P_00388258 packet;
-    V_00388258 point_a, point_b;
-    V_00388258 normal, to_camera;
+    vu0_v4 point_a, point_b;
+    vu0_v4 normal, to_camera;
     f32 lift, facing;
     if (timer_tick(&display->glint_delay) == 0) {
         return;
@@ -2925,13 +2934,13 @@ void draw_screen_glint(void *display_ptr, void *corners_ptr, long tex) {
     packet.rgba[1] = D_001D59B8;
     packet.rgba[0] = D_001D59B8;
     point_a = corners[0]; point_b = corners[1];
-    math_lerp_vec4_00388258(&packet.pos[0], point_a, point_b, display->glint_position - D_001D59B0);
+    math_lerp_vec4(&packet.pos[0], point_a, point_b, display->glint_position - D_001D59B0);
     point_a = corners[0]; point_b = corners[1];
-    math_lerp_vec4_00388258(&packet.pos[1], point_a, point_b, display->glint_position + D_001D59B0);
+    math_lerp_vec4(&packet.pos[1], point_a, point_b, display->glint_position + D_001D59B0);
     point_a = corners[2]; point_b = corners[3];
-    math_lerp_vec4_00388258(&packet.pos[2], point_a, point_b, display->glint_position - D_001D59B0);
+    math_lerp_vec4(&packet.pos[2], point_a, point_b, display->glint_position - D_001D59B0);
     point_a = corners[2]; point_b = corners[3];
-    math_lerp_vec4_00388258(&packet.pos[3], point_a, point_b, display->glint_position + D_001D59B0);
+    math_lerp_vec4(&packet.pos[3], point_a, point_b, display->glint_position + D_001D59B0);
     {
         vu0_q q0, q1, q2, q3, edge_a, edge_b;
         __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(corners[1]));
@@ -2985,45 +2994,24 @@ void draw_screen_glint(void *display_ptr, void *corners_ptr, long tex) {
 }
 /* localdecomp:end func_00388258 */
 
-typedef int Q_383BB0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_383BB0;
-typedef struct { V_383BB0 pos[4]; s32 rgba[4]; f32 uv[4][2]; long a, tex, c, d; } P_383BB0;
-typedef struct { u8 p0[0x24]; f32 f24, f28; u8 p2C[8]; f32 f34, f38; s32 f3C; } O_383BB0;
 extern f32 D_001D59B0_00383BB0, D_001D59B4_00383BB0, D_001D59BC_00383BB0;
-extern s32 D_001D59B8_00383BB0;
 extern f32 D_001D5948_00383BB0, D_001D594C_00383BB0, D_001D5950_00383BB0, D_001D5954_00383BB0;
 extern f32 D_001D5958_00383BB0, D_001D595C_00383BB0, D_001D5960_00383BB0, D_001D5964_00383BB0;
-extern V_383BB0 front_camera_views_00383BB0;
-extern s32 timer_tick(void *);
-extern void math_lerp_vec4_00383BB0(V_383BB0 *, V_383BB0, V_383BB0, f32);
-extern void vec3_cross_00383BB0(V_383BB0 *, V_383BB0, V_383BB0);
-extern f32 vec3_dot(void *, void *);
-extern void vec_set_length(s32 a, s32 b, f32 x);
-extern f32 lerp(f32, f32, f32);
 extern void fx_quad_draw();
 /* localdecomp:start func_003886B0 */
-typedef int Q_003886B0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_003886B0;
-typedef struct { u8 p[0x34]; u16 flags; u8 tail[0xCA]; } M_003886B0;
 typedef struct {
-    u128_t pos;
-    f32 rot[4];
-    Q_003886B0 *verts;
-    f32 uv_scale_x, uv_scale_y;
-    s32 panel_count;
-    s32 has_glint;
-    u8 p34[0xC];
-    M_003886B0 *mobys[4];
-} O_003886B0;
-typedef struct { u8 p[0x50]; O_003886B0 *obj; } C_003886B0;
-typedef struct { Q_003886B0 pos[4]; s32 rgba[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } P_003886B0;
-extern C_003886B0 moby_display_holder_003886B0;
+    /* 0x00 */ u8 p[0x34];
+    /* 0x34 */ u16 flags;
+    /* 0x36 */ u8 tail[0xCA];
+} M_003886B0;
+typedef struct { vu0_q pos[4]; s32 rgba[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } P_003886B0;
+extern CutscenePlayback cutscene_playback_003886B0;
 extern f32 front_render_view_003886B0[];
-extern V_003886B0 D_002FF580_003886B0[];
-extern V_003886B0 D_001D5970_003886B0[] __attribute__((section(".sdata")));
-extern V_003886B0 D_001D5980_003886B0[] __attribute__((section(".sdata")));
-extern V_003886B0 D_001D5990_003886B0[] __attribute__((section(".sdata")));
-extern V_003886B0 D_001D59A0_003886B0[] __attribute__((section(".sdata")));
+extern vu0_v4 D_002FF580_003886B0[];
+extern vu0_v4 D_001D5970_003886B0[] __attribute__((section(".sdata")));
+extern vu0_v4 D_001D5980_003886B0[] __attribute__((section(".sdata")));
+extern vu0_v4 D_001D5990_003886B0[] __attribute__((section(".sdata")));
+extern vu0_v4 D_001D59A0_003886B0[] __attribute__((section(".sdata")));
 extern f32 D_001D5948_003886B0[] __attribute__((section(".sdata")));
 extern f32 D_001D5958_003886B0[] __attribute__((section(".sdata")));
 extern s32 D_001D59C0;
@@ -3054,32 +3042,31 @@ extern void func_00130130(void *, void *, f32);
 extern void func_0012FFE0(void *, void *, f32);
 extern void draw_screen_glint(void *, void *, long);
 extern void packet_add_texflush_tex0(void);
-extern void view_projection_setup();
 extern void begin_texture_render(s32, s32);
 extern void restore_draw_environment(void);
 extern void view_matrices_update(void);
 
 /* a vector assignment (the vector type's copy) */
-static __inline__ void qcopy_003886B0(Q_003886B0 *dst, Q_003886B0 *src) { *dst = *src; }
+static __inline__ void qcopy_003886B0(vu0_q *dst, vu0_q *src) { *dst = *src; }
 
-/* Draws the mobys, and when `moby_display_holder` holds a display object, renders that object's up to four
+/* Draws the mobys, and when `cutscene_playback` holds a display object, renders that object's up to four
    mobys from its own viewpoint into an offscreen texture and draws the texture on its panels.
    The mobys are flagged while the rest of the scene is drawn, probably to hide them there, and
    the camera is restored afterwards. */
 void draw_moby_display(void) {
     M_003886B0 moby_copies[4];
     f32 saved_camera_matrix[16];
-    union { u128_t q; f32 f[4]; } saved_camera_pos;
+    union { vu0_q q; f32 f[4]; } saved_camera_pos;
     f32 view_matrix[16];
     P_003886B0 packet;
-    O_003886B0 *display;
+    CutsceneScreen *display;
     M_003886B0 *moby;
     M_003886B0 *copy;
     s32 i, moby_count, first_vertex, panel, corner;
     f32 saved_fov;
 
     func_00381C98_003886B0();
-    display = moby_display_holder_003886B0.obj;
+    display = cutscene_playback_003886B0.screen;
     if (display != 0) {
         moby_draw_setup();
         moby_count = 0;
@@ -3109,11 +3096,11 @@ void draw_moby_display(void) {
         saved_fov = front_render_view_003886B0[0xB0 / 4];
         ((void (*)(s32, s32, f32))begin_texture_render)(8, 8, 1.0f);
         func_0012FF40(view_matrix);
-        func_00130088(view_matrix, view_matrix, display->rot[0]);
-        func_00130130(view_matrix, view_matrix, display->rot[1]);
-        func_0012FFE0(view_matrix, view_matrix, display->rot[2]);
+        func_00130088(view_matrix, view_matrix, display->rotation[0]);
+        func_00130130(view_matrix, view_matrix, display->rotation[1]);
+        func_0012FFE0(view_matrix, view_matrix, display->rotation[2]);
         copy_qwords(&front_published_camera[2], view_matrix, 0x40);
-        front_published_camera[0] = display->pos;
+        front_published_camera[0] = *(vu0_q *)&display->position;
         view_matrices_update();
         D_002FF580_003886B0[0] = D_001D5970_003886B0[0];
         D_002FF580_003886B0[2] = D_001D5980_003886B0[0];
@@ -3144,7 +3131,7 @@ void draw_moby_display(void) {
         moby_restore_scratch_table();
         moby_draw_finish();
         first_vertex = 0;
-        for (panel = 0; panel < moby_display_holder_003886B0.obj->panel_count; panel++) {
+        for (panel = 0; panel < cutscene_playback_003886B0.screen->panel_count; panel++) {
             packet.tex = offscreen_target_tex0;
             packet.tex1 = 0xFF9000000260UL;
             packet.clamp = 5;
@@ -3156,11 +3143,11 @@ void draw_moby_display(void) {
             for (corner = 0; corner < 4; corner++) {
                 packet.uv[corner][0] = display->uv_scale_x * D_001D5948_003886B0[corner] + 0.5f;
                 packet.uv[corner][1] = display->uv_scale_y * D_001D5958_003886B0[corner] + 0.5f;
-                qcopy_003886B0(&packet.pos[corner], &display->verts[first_vertex + corner]);
+                qcopy_003886B0(&packet.pos[corner], &display->corners[first_vertex + corner]);
             }
             fx_quad_draw(&packet, 0, 0);
             if (display->has_glint) {
-                draw_screen_glint(display, display->verts + first_vertex, offscreen_target_tex0);
+                draw_screen_glint(display, display->corners + first_vertex, offscreen_target_tex0);
             }
             first_vertex += 4;
         }
@@ -3173,11 +3160,7 @@ void draw_moby_display(void) {
 
 LINKER_REMNANT("asm/remnants", func_00388AF0);
 
-typedef int u128_00384420 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x450]; s32 x450; u8 pad454[0xC]; } P_00384420;
-typedef struct { u8 pad0[4]; s16 x4; } C_00384420;
-typedef struct { u128_00384420 q[4]; } Q_00384420;
-extern C_00384420 *sky_data;
+extern struct SkyData *sky_data;
 extern s32 front_draw_layer_mask;
 extern s32 loaded_vu1_program;
 extern s32 glow_draw_requested;
@@ -3185,37 +3168,30 @@ extern s32 D_001D934C;
 extern s32 front_early_draw_callback_count_00388AF8;
 extern s32 front_pre_moby_draw_callback_count_00388AF8;
 extern u8 front_screen_fill;
-extern s32 game_mode;
 extern s32 front_draw_callback_count_00388AF8;
 extern s32 front_draw_callback2_count_00388AF8;
 extern s32 depth_blur_requested;
 extern s32 D_001D9368;
 extern s32 front_frame_draw_callback_count_00388AF8;
 extern volatile s32 front_gui_hidden;
-extern s32 front_view_index;
-extern P_00384420 front_camera_views_00388AF8[];
+extern struct FrontCameraViews front_camera_views_00388AF8[];
 extern u8 front_screen_tint_red;
 extern u8 front_screen_tint_green;
 extern u8 front_screen_tint_blue;
 extern u8 front_screen_tint_alpha;
 extern f32 front_screen_black_fade;
 extern f32 front_screen_white_flash[2];
-extern s32 D_001D5B98;
 extern u8 front_banded_overlay_active;
 extern s32 front_banded_overlay;
 extern u8 D_100AE0[];
-extern s32 game_settings[];
 extern f32 front_frame_draw_time;
 extern s32 visibility_fallback_mode_00388AF8;
 extern u8 tfrag_work_buffer[];
 extern u8 shrub_draw_buffer[];
-extern Q_00384420 D_00225AA0;
-extern Q_00384420 D_00334EC0;
-extern void queue_clear_packet(s32);
-extern void view_matrices_update(void);
+extern vu0_q D_00225AA0[];
+extern vu0_q D_00334EC0[];
 extern void anim_pose_slots_update(void);
 extern void occlusion_update(void);
-extern void queue_frame_setup(void);
 extern void tfrag_draw(void);
 extern void packet_add_irq_tag(s32);
 extern void tie_display_list_build(void);
@@ -3228,9 +3204,7 @@ extern void front_shrubs_draw(void);
 extern void fill_screen_00388AF8(u8 *);
 extern void front_pre_moby_draw_callbacks_run(void);
 extern void draw_moby_display(void);
-extern void moby_draw_all(void);
 extern void front_draw_callbacks_run(void);
-extern void packet_set_gs_register(s32, unsigned long);
 extern void lens_flare_draw(void);
 extern void front_flat_decals_draw(void);
 extern void flush_cache_syscall_short(s32);
@@ -3277,9 +3251,9 @@ void draw_frame(s32 view) {
     s32 saved_d9ec0;
     s32 pending;
     f32 d, timer_count;
-    u128_00384420 *src, *dst;
+    vu0_q *src, *dst;
 
-    if (sky_data == 0 || sky_data->x4 != 0 || ((*(u8 *)&front_draw_layer_mask ^ 1) & 1)) {
+    if (sky_data == 0 || sky_data->unk_04 != 0 || ((*(u8 *)&front_draw_layer_mask ^ 1) & 1)) {
         queue_clear_packet(0);
     }
     view_matrices_update();
@@ -3396,7 +3370,7 @@ void draw_frame(s32 view) {
     dma_close_draw_section();
     if (front_draw_layer_mask & 0x40) {
         packet_set_gs_register(0x42, 0x8000000044);
-        if (((P_00384420 *)((u8 *)front_camera_views_00388AF8 + view * sizeof(P_00384420)))->x450 != 0) {
+        if (((struct FrontCameraViews *)((u8 *)front_camera_views_00388AF8 + view * sizeof(struct FrontCameraViews)))->unk_450 != 0) {
             fill_screen_rgba(front_screen_tint_red, front_screen_tint_green, front_screen_tint_blue, front_screen_tint_alpha);
         }
         if (front_screen_black_fade > 0.0f && D_001D5B98 == 0) {
@@ -3426,8 +3400,8 @@ void draw_frame(s32 view) {
     }
     packet_wait_flags(4);
     if (front_draw_layer_mask & 4) {
-        src = (u128_00384420 *)&D_00225AA0;
-        dst = (u128_00384420 *)&D_00334EC0;
+        src = D_00225AA0;
+        dst = D_00334EC0;
         dst[0] = src[0];
         dst[1] = src[-1];
         dst[2] = src[2];
@@ -3465,26 +3439,12 @@ extern s32 D_001D58F0;
 extern s32 front_vram_layout_00389240[];
 extern void font_textures_invalidate(void);
 /* localdecomp:start func_00389240 */
-extern s32 D_001D9BF4_00389240;
-extern s32 front_dma_cursor_00389240;
-extern s32 D_001D9C00;
-extern long texture_cache_entries_00389240[];
-extern s32 D_001D9EA0_00389240;
-extern s32 hud_image_pages;
-extern volatile s32 hud_palette_pages;
-extern s32 texture_upload_count;
-extern s32 front_vram_free_start_00389240;
-extern s32 front_vram_next_free_00389240;
-extern unsigned long D_001D58E0, D_001D58E8;
-extern s32 D_001D58F0;
-extern s32 front_vram_layout_00389240[];
 
 __asm__(".extern D_001D9BFC, 4");
 __asm__(".extern D_001D58E0, 8");
 __asm__(".extern D_001D58E8, 8");
 __asm__(".extern D_001D58F0, 4");
 
-extern void font_textures_invalidate(void);
 
 /* Starts a section of the DMA chain: reserves a quadword for the tag that `dma_close_draw_section` fills
    in, and resets the texture upload state. When keep_textures is 0 it also forgets the cached
@@ -3520,15 +3480,15 @@ void begin_dma_section(s32 keep_textures) {
     D_001D58F0 = 0;
 
     if (keep_textures == 0) {
-        for (i = 0; i < *(s32 *)(D_001D9EA0_00389240 + 0x44); i++) {
+        for (i = 0; i < ((struct BeginDmaSectionD001D9EA0 *)D_001D9EA0_00389240)->unk_44; i++) {
             u16 *vram_address = (u16 *)((i << 3) + hud_image_pages + 4);
             if (*vram_address >= (front_vram_layout_00389240[1] >> 8)) {
                 *vram_address = 0;
             }
         }
 
-        for (j = 0; j < *(s32 *)(D_001D9EA0_00389240 + 0x24); j++) {
-            *(u16 *)(hud_palette_pages + j * 8 + 4) = 0;
+        for (j = 0; j < ((struct BeginDmaSectionD001D9EA0 *)D_001D9EA0_00389240)->unk_24; j++) {
+            *(u16 *)&((HudPalettePageEntry *)hud_palette_pages)[j].unk_04 = 0;
         }
     }
 
@@ -3542,7 +3502,7 @@ extern u32 *D_001D9BF8_00389370;
 extern void texture_upload_queue_flush();
 extern s32 packet_add_texflush_tex0_00389370();
 /* localdecomp:start func_00389370 */
-/* from boot_elf's func_00389750 */
+/* from boot_elf's `dma_close_draw_section` */
 /* Closes the DMA chain section opened by `begin_dma_section`: appends the data the section needs after
    its drawing commands and writes link tags so that this data is transferred first, then the
    commands, then whatever follows. */
@@ -3600,46 +3560,26 @@ void world_to_screen_uv(f32 *world_pos, f32 *out_x, f32 *out_y) {
 /* localdecomp:end func_00389478 */
 TEXT_PADDING(2);
 
-typedef int Q_384DA0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_384DA0;
-typedef struct { u8 p0[0x220]; f32 f220; } S_225980_384DA0;
-extern V4_384DA0 front_published_camera_00384DA0;
-extern S_225980_384DA0 front_render_view_00384DA0;
 extern s32 front_screen_width_00384DA0, front_screen_height_00384DA0;
-extern void vec_scale(f32 *, void *, f32);
-extern void vec4_transform();
 
 LINKER_REMNANT("asm/remnants", func_00389588);
 
-typedef struct { unsigned long tex0; u16 pixel_offset; u16 palette_offset; u8 width_log2; u8 height_log2; s16 psm; } TextureEntry;
-typedef struct { s32 palette_src; s16 h4; s16 palette_block; s32 pixel_src; u8 width_log2; u8 height_log2; s16 pixel_block; } TextureUpload;
-extern TextureEntry texture_cache_entries[];
-extern TextureUpload texture_upload_queue[];
+extern struct TextureCacheEntries texture_cache_entries[];
+extern struct TextureUploadQueue texture_upload_queue[];
 extern s32 front_vram_layout[];
 extern s32 front_vram_next_free;
-extern s32 texture_upload_count;
 extern s32 D_001D9C04;
 extern unsigned long D_001D58E0;
 extern unsigned long D_001D58E8;
-extern s32 D_001D58F0;
 extern u32 *front_dma_cursor_00389598[1];
 extern u8 screen_copy_256_packet[];
 extern u8 screen_copy_64_packet[];
 /* localdecomp:start func_00389598 */
-extern s32 front_vram_layout[];
-extern s32 front_vram_next_free;
 extern s32 texture_upload_count_00389598;
-extern s32 D_001D9C04;
 __asm__(".extern D_001D58E0, 8");
 __asm__(".extern D_001D58E8, 8");
 __asm__(".extern D_001D58F0, 4");
-extern unsigned long D_001D58E0;
-extern unsigned long D_001D58E8;
-extern s32 D_001D58F0;
 /* the packet pointer, reloaded after every store */
-extern u32 *front_dma_cursor_00389598[1];
-extern u8 screen_copy_256_packet[];
-extern u8 screen_copy_64_packet[];
 /* Returns the GS TEX0 value for texture texture_id, allocating video memory and queuing the
    pixel and palette upload on first use. Negative ids are screen buffers: -5 to -8 sample the
    frame or depth buffers directly, while -1/-2 (256x256) and -3/-4 (64x64) are reduced copies of
@@ -3728,7 +3668,7 @@ long fx_tex0(s32 texture_id) {
             return value;
         }
     } else {
-        TextureEntry *entry = &texture_cache_entries[texture_id];
+        struct TextureCacheEntries *entry = &texture_cache_entries[texture_id];
         if (entry->tex0 == 0) {
             s32 vram_addr = front_vram_next_free;
             s32 buffer_width_log2;
@@ -3749,14 +3689,14 @@ long fx_tex0(s32 texture_id) {
             if (0x3FF000 - D_001D934C < front_vram_next_free) return value;
             upload_count = texture_upload_count_00389598;
             if (upload_count < 0x40) {
-                TextureUpload *upload = &texture_upload_queue[upload_count];
-                upload->palette_src = D_001D9C04 + (entry->palette_offset << 6);
-                upload->h4 = 0;
-                upload->palette_block = palette_block;
-                texture_upload_queue[upload_count].pixel_src = D_001D9C04 + (entry->pixel_offset << 6);
-                upload->width_log2 = entry->width_log2;
-                upload->height_log2 = entry->height_log2;
-                upload->pixel_block = pixel_block;
+                struct TextureUploadQueue *upload = &texture_upload_queue[upload_count];
+                upload->data = D_001D9C04 + (entry->palette_offset << 6);
+                upload->zero = 0;
+                upload->clut_address = palette_block;
+                texture_upload_queue[upload_count].clut = D_001D9C04 + (entry->pixel_offset << 6);
+                upload->width = entry->width_log2;
+                upload->height = entry->height_log2;
+                upload->address = pixel_block;
                 texture_upload_count_00389598 = upload_count + 1;
             }
         }
@@ -3765,20 +3705,12 @@ long fx_tex0(s32 texture_id) {
 }
 /* localdecomp:end func_00389598 */
 
-extern s32 front_vram_next_free;
 extern s32 front_dma_cursor;
 extern u8 D_003353C0[];
 extern u8 D_00335430[];
-extern void copy_memory_aligned();
 extern void packet_add_texflush_tex0();
 /* localdecomp:start func_00389B10 */
-/* rac3 src/boot_elf/text/389978.c: func_00389EF0, matched on master */
-extern s32 front_vram_next_free;
-extern s32 front_dma_cursor;
-extern u8 D_003353C0[];
-extern u8 D_00335430[];
-extern void copy_memory_aligned();
-extern void packet_add_texflush_tex0();
+/* rac3 src/boot_elf/text/389978.c: `upload_texture`, matched on master */
 /* Uploads a 2^width_log2 by 2^height_log2 texture from src to the next free video memory using a
    prepared transfer packet (a separate one for 4-bit pixels, psm 0x14). Returns the destination
    block number. */
@@ -3787,7 +3719,7 @@ s32 upload_texture(s32 src, s32 width_log2, s32 height_log2, s32 psm) {
     s32 quadwords;
     s32 vram_addr;
     s32 block;
-    u8 *packet;
+    struct UploadTexturePacket *packet;
     if (buffer_width < 0) buffer_width = 0;
     quadwords = (1 << (width_log2 + height_log2)) >> 4;
     buffer_width = 1 << buffer_width;
@@ -3800,39 +3732,29 @@ s32 upload_texture(s32 src, s32 width_log2, s32 height_log2, s32 psm) {
     vram_addr = front_vram_next_free;
     block = vram_addr >> 8;
     front_vram_next_free = vram_addr + (quadwords << 4);
-    packet = (u8 *)front_dma_cursor;
-    *(u8 *)(packet + 0x26) = buffer_width;
-    *(s32 *)(packet + 0x64) = src;
-    *(s16 *)(packet + 0x24) = block;
-    *(s32 *)(packet + 0x30) = 1 << width_log2;
-    *(s32 *)(packet + 0x34) = 1 << height_log2;
-    *(s32 *)(packet + 0x50) = quadwords | 0x8000;
-    *(s32 *)(packet + 0x60) = quadwords | 0x30000000;
-    *(s32 *)(packet + 0x6C) = quadwords | 0x50000000;
+    packet = (struct UploadTexturePacket *)front_dma_cursor;
+    packet->buffer_width = buffer_width;
+    *(s32 *)&packet->unk_64 = src;
+    *(s16 *)&packet->block = block;
+    *(s32 *)&packet->unk_30 = 1 << width_log2;
+    *(s32 *)&packet->unk_34 = 1 << height_log2;
+    *(s32 *)&packet->unk_50 = quadwords | 0x8000;
+    *(s32 *)&packet->unk_60 = quadwords | 0x30000000;
+    *(s32 *)&packet->unk_6C = quadwords | 0x50000000;
     front_dma_cursor = front_dma_cursor + 0x70;
     packet_add_texflush_tex0();
     return block;
 }
 /* localdecomp:end func_00389B10 */
 
-extern s32 front_vram_next_free;
-extern s32 front_dma_cursor;
 extern u8 D_003354A0[];
 extern u8 D_00335510[];
-extern void copy_memory_aligned();
-extern void packet_add_texflush_tex0();
 /* localdecomp:start func_00389C48 */
-extern s32 front_vram_next_free;
-extern s32 front_dma_cursor;
-extern u8 D_003354A0[];
-extern u8 D_00335510[];
-extern void copy_memory_aligned();
-extern void packet_add_texflush_tex0();
 
 /* Uploads a palette from src to the next free video memory: 0x100 bytes when psm is 0x14 (4-bit
    pixels), otherwise 0x400. Returns the destination block number. */
 s32 upload_palette(s32 src, s32 psm) {
-    u8 *packet;
+    struct UploadTexturePacket *packet;
     s32 block = front_vram_next_free >> 8;
 
     if (psm == 0x14) {
@@ -3843,9 +3765,9 @@ s32 upload_palette(s32 src, s32 psm) {
         front_vram_next_free = front_vram_next_free + 0x400;
     }
 
-    packet = (u8 *)front_dma_cursor;
-    *(s32 *)(packet + 0x64) = src;
-    *(s16 *)(packet + 0x24) = block;
+    packet = (struct UploadTexturePacket *)front_dma_cursor;
+    *(s32 *)&packet->unk_64 = src;
+    packet->block = block;
     front_dma_cursor = front_dma_cursor + 0x70;
     packet_add_texflush_tex0();
     return block;
@@ -3867,13 +3789,10 @@ unsigned long make_tex0(s32 texture_block, s32 palette_block, s32 width_log2, s3
 
 
 extern s32 front_draw_callback_count_00389D60;
-extern s32 front_draw_callback_funcs_00389D60[];
 extern s32 front_draw_callback_args[];
 /* localdecomp:start func_00389D60 */
 __asm__(".extern D_001D9C08_00389D60, 16");
-extern s32 front_draw_callback_count_00389D60;
 extern void (*front_draw_callback_funcs[])(s32);
-extern s32 front_draw_callback_args[];
 
 /* Appends a callback and its argument to the first per-frame callback list (at most 64 entries). */
 void front_draw_callback_add(void (*callback)(s32), s32 argument)
@@ -3889,12 +3808,7 @@ void front_draw_callback_add(void (*callback)(s32), s32 argument)
 /* localdecomp:end func_00389D60 */
 
 extern s32 front_draw_callback_count_00389DB0;
-extern void (*front_draw_callback_funcs[])(s32);
-extern s32 front_draw_callback_args[];
 /* localdecomp:start func_00389DB0 */
-extern s32 front_draw_callback_count_00389DB0;
-extern void (*front_draw_callback_funcs[])(s32);
-extern s32 front_draw_callback_args[];
 
 /* Calls every entry of the first callback list with its argument. The list is not cleared here. */
 void front_draw_callbacks_run(void) {
@@ -3910,9 +3824,6 @@ extern s32 front_early_draw_callback_count_00389E28;
 extern void (*front_early_draw_callback_funcs[])(s32);
 extern s32 front_early_draw_callback_args[];
 /* localdecomp:start func_00389E28 */
-extern s32 front_early_draw_callback_count_00389E28;
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern s32 front_early_draw_callback_args[];
 /* Calls every entry of the callback list at `front_early_draw_callback_funcs` with its argument. The list is not
    cleared here. */
 void front_early_draw_callbacks_run(void) {
@@ -3926,9 +3837,6 @@ extern s32 front_pre_moby_draw_callback_count_00389EA0;
 extern void (*front_pre_moby_draw_callback_funcs[])(s32);
 extern s32 front_pre_moby_draw_callback_args[];
 /* localdecomp:start func_00389EA0 */
-extern s32 front_pre_moby_draw_callback_count_00389EA0;
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern s32 front_pre_moby_draw_callback_args[];
 
 /* Calls every entry of the callback list at `front_pre_moby_draw_callback_funcs` with its argument. The list is not
    cleared here. */
@@ -3943,12 +3851,9 @@ void front_pre_moby_draw_callbacks_run(void) {
 
 extern s32 front_draw_callback2_count_00389F18;
 extern s32 front_draw_callback2_args[];
-extern s32 front_draw_callback2_funcs_00389F18[];
 /* localdecomp:start func_00389F18 */
 __asm__(".extern D_001D9C0C_00389F18, 16");
-extern s32 front_draw_callback2_count_00389F18;
 extern void (*front_draw_callback2_funcs[])(s32);
-extern s32 front_draw_callback2_args[];
 
 /* Appends a callback and its argument to the callback list at `front_draw_callback2_funcs` (at most 64 entries). */
 void front_draw_callback2_add(void (*callback)(s32), s32 argument)
@@ -3963,18 +3868,16 @@ void front_draw_callback2_add(void (*callback)(s32), s32 argument)
 }
 /* localdecomp:end func_00389F18 */
 
-/* PAL candidate for `front_draw_callbacks2_run` (frontbin).
-   Retail reaches the counter global `front_draw_callback2_count` through lui/lw, not through $gp.
-   The counter is a small scalar, so gcc addresses it gp-relative; the .extern
-   size hint (16 bytes) tells the assembler the global is not small data, so the
-   gp-relative macro expands to retail's lui/lw pair (the same pattern the
-   matched `hud_heap_alloc` uses for `hud_heap_cursor`). */
+/*
+ * Retail reaches the counter global `front_draw_callback2_count` through lui/lw, not through $gp.
+ * The counter is a small scalar, so gcc addresses it gp-relative; the .extern size hint (16 bytes)
+ * tells the assembler the global is not small data, so the gp-relative macro expands to retail's
+ * lui/lw pair (the same pattern the matched `hud_heap_alloc` uses for `hud_heap_cursor`).
+ */
 
 /* localdecomp:start func_00389F68 */
 __asm__(".extern D_001D9C0C_00389F68, 16");
 extern s32 front_draw_callback2_count_00389F68;
-extern void (*front_draw_callback2_funcs[])(s32);
-extern s32 front_draw_callback2_args[];
 /* Calls every entry of the callback list at `front_draw_callback2_funcs` with its argument. The list is not
    cleared here. */
 void front_draw_callbacks2_run(void) {
@@ -3984,15 +3887,13 @@ void front_draw_callbacks2_run(void) {
 /* localdecomp:end func_00389F68 */
 
 extern int front_frame_draw_callback_count_00389FE0;
-extern void (*front_frame_draw_callback_funcs[])(int);
-extern int front_frame_draw_callback_args[];
 /* localdecomp:start func_00389FE0 */
 __asm__(".extern D_001D9C38_00389FE0, 16");
 extern s32 front_frame_draw_callback_count_00389FE0;
 
 /* Aliases for the first entries of the two tables. */
-extern void (*front_frame_draw_callback_funcs_00389FE0)(s32);
-extern s32 front_frame_draw_callback_args_00389FE0;
+extern void (*front_frame_draw_callback_funcs)(s32);
+extern s32 front_frame_draw_callback_args;
 
 /* Calls every entry of the callback list at `front_frame_draw_callback_funcs` with its argument. The list is not
    cleared here. */
@@ -4001,58 +3902,45 @@ void front_frame_draw_callbacks_run(void)
     s32 index;
 
     for (index = 0; index < front_frame_draw_callback_count_00389FE0; index++) {
-        (&front_frame_draw_callback_funcs_00389FE0)[index](
-            (&front_frame_draw_callback_args_00389FE0)[index]);
+        (&front_frame_draw_callback_funcs)[index](
+            (&front_frame_draw_callback_args)[index]);
     }
 }
 /* localdecomp:end func_00389FE0 */
 
-typedef struct { f32 x, y, z, w; } V_385980;
-typedef union { u128_t q; V_385980 v; } DecalVec4;
-typedef struct { f32 x, y, u, v; } T_385980;
-typedef struct { DecalVec4 v[4]; s32 col[4]; f32 uv[4][2]; long f70, f78, f80, f88; } DecalQuad;
-extern long fx_tex0(s32);
-extern void fx_quad_draw();
-extern s32 front_flat_decal_corners[2];
-extern s32 front_flat_decal_count_0038A058;
-extern DecalVec4 front_flat_decal_axes[];
 /* localdecomp:start func_0038A058 */
-typedef struct { f32 x, y, z, w; } DecalVector;
-typedef union { u128_t q; DecalVector v; } DecalQuadword;
-typedef struct { f32 x, y, u, v; } DecalCorner;
-typedef struct { DecalQuadword v[4]; s32 col[4]; f32 uv[4][2]; long f70, f78, f80, f88; } DecalQuadPacket;
 extern long fx_tex0_0038A058(s32);
 extern void fx_quad_draw_0038A058();
 __asm__(".extern D_001D5900_0038A058, 8");
-extern s32 front_flat_decal_corners_0038A058[2];
+extern s32 front_flat_decal_corners[2];
 extern s32 front_flat_decal_count_0038A058_0038A058;
-extern DecalQuadword front_flat_decal_axes_0038A058[];
+extern DecalVec4 front_flat_decal_axes[];
 /* Draws the queued flat decals (probably blob shadows) with texture 0: each entry of the table
    at D_00227000 is a position with a size in w, followed by an axis, and becomes a quad lying in
    the plane perpendicular to that axis. */
 void front_flat_decals_draw(void) {
-    DecalQuadPacket quad;
-    DecalQuadword axis;
+    MegaturretGlowQuad quad;
+    DecalVec4 axis;
     s32 i, j, k;
     f32 along_axis, size;
     if (front_flat_decal_count_0038A058_0038A058 == 0) return;
-    quad.f78 = fx_tex0_0038A058(0);
-    quad.f80 = 0xFF9000000260UL;
-    quad.f70 = 5;
-    quad.f88 = 0x8000000044UL;
+    quad.tex0 = fx_tex0_0038A058(0);
+    quad.unk_80 = 0xFF9000000260UL;
+    quad.unk_70 = 5;
+    quad.unk_88 = 0x8000000044UL;
     for (j = 0; j < 4; j++) {
-        quad.uv[j][0] = ((DecalCorner *)front_flat_decal_corners_0038A058)[j].u;
-        quad.uv[j][1] = ((DecalCorner *)front_flat_decal_corners_0038A058)[j].v;
+        quad.uv[j][0] = ((DecalCorner *)front_flat_decal_corners)[j].u;
+        quad.uv[j][1] = ((DecalCorner *)front_flat_decal_corners)[j].v;
         quad.col[j] = 0x40808080;
     }
     for (i = 0; i < front_flat_decal_count_0038A058_0038A058; i++) {
-        axis.q = front_flat_decal_axes_0038A058[i * 2].q;
+        axis.q = front_flat_decal_axes[i * 2].q;
         vec_set_length((s32)&axis, (s32)&axis, 1.0f);
-        size = ((DecalQuadword *)((u8 *)front_flat_decal_axes_0038A058 + i * 32 - 16))->v.w;
+        size = ((DecalVec4 *)((u8 *)front_flat_decal_axes + i * 32 - 16))->v.w;
         for (k = 0; k < 4; k++) {
-            DecalCorner *corner = &((DecalCorner *)front_flat_decal_corners_0038A058)[k];
+            DecalCorner *corner = &((DecalCorner *)front_flat_decal_corners)[k];
             along_axis = corner->x * axis.v.x + corner->y * axis.v.y;
-            quad.v[k].q = ((DecalQuadword *)((u8 *)front_flat_decal_axes_0038A058 + i * 32 - 16))->q;
+            quad.v[k].q = ((DecalVec4 *)((u8 *)front_flat_decal_axes + i * 32 - 16))->q;
             quad.v[k].v.x += (corner->x - axis.v.x * along_axis) * size;
             quad.v[k].v.y += (corner->y - axis.v.y * along_axis) * size;
             quad.v[k].v.z -= axis.v.z * along_axis * size;
@@ -4063,36 +3951,17 @@ void front_flat_decals_draw(void) {
 /* localdecomp:end func_0038A058 */
 
 extern u32 *front_dma_cursor_0038A238;
-extern u32 *front_dma_cursor_g;
 extern s32 frame_counter_g;
 extern s32 frame_counter_0038A238;
 extern u8 fade_frame_packet[];
-extern void packet_wait_flags(s32);
 extern s32 sce_gs_sync_v(s32);
 extern void packet_buffers_reset(void);
 extern void packet_buffer_kick(void);
 extern void packet_buffer_swap();
-extern void gfx_put_draw_env(void);
-extern void queue_clear_packet(s32);
 extern void gfx_queue_second_draw_env(void);
-extern void packet_set_gs_register(s32, unsigned long);
 /* localdecomp:start func_0038A238 */
-extern u32 *front_dma_cursor_0038A238;
 __asm__(".extern D_001DA050_g, 4");
-extern u32 *front_dma_cursor_g;
 __asm__(".extern D_001D9BC8_g, 4");
-extern s32 frame_counter_g;
-extern s32 frame_counter_0038A238;
-extern u8 fade_frame_packet[];
-extern void packet_wait_flags(s32);
-extern s32 sce_gs_sync_v(s32);
-extern void packet_buffers_reset(void);
-extern void packet_buffer_kick(void);
-extern void packet_buffer_swap();
-extern void gfx_put_draw_env(void);
-extern void queue_clear_packet(s32);
-extern void gfx_queue_second_draw_env(void);
-extern void packet_set_gs_register(s32, unsigned long);
 
 /* Fades the screen to black over the given number of frames, waiting for each one, then presents
    one more frame. */
@@ -4140,21 +4009,10 @@ void fade_to_black(s32 frames) {
 extern s32 movie_play_flags;
 extern s32 scene_frame_count[];
 extern s32 font_current_index;
-extern s32 game_settings[];
-extern f32 fast_cos(f32);
-extern void colour_lerp(s32, s32, f32);
 extern void font_select(s32);
 extern s32 text_get(s32);
 extern void font_draw_string_0038A3B8(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
 /* localdecomp:start func_0038A3B8 */
-extern s32 movie_play_flags;
-extern s32 scene_frame_count[];
-extern s32 font_current_index;
-extern s32 game_settings[];
-extern f32 fast_cos(f32);
-extern void colour_lerp(s32, s32, f32);
-extern void font_select(s32);
-extern s32 text_get(s32);
 extern void font_draw_string_0038A3B8(
     f32, f32, f32, unsigned long, s32, s32,
     f32, s32, s32, unsigned long, f32, f32
@@ -4190,11 +4048,11 @@ void front_pulsing_top_message_draw(void) {
 /* localdecomp:end func_0038A3B8 */
 
 /* localdecomp:start func_0038A518 */
-typedef struct { s16 start, end, text[7]; } SubtitleCue;
-typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } S_0038A518;
-extern S_0038A518 moby_display_holder_0038A518;
+extern CutscenePlayback cutscene_playback_0038A518;
 extern u8 game_settings_0038A518[];
-typedef struct { s32 w, h; } Z_0038A518;
+typedef struct {
+    /* 0x00 */ s32 w, h;
+} Z_0038A518;
 extern Z_0038A518 front_screen_width_0038A518;
 extern void font1_draw_centered(s32, s32, unsigned long, u8 *, s32);
 extern void font1_draw_string(s32, s32, s32, u8 *, s32);
@@ -4214,38 +4072,38 @@ void draw_subtitles(void) {
     s32 line_y;
     s32 now_ticks, show_from, show_until;
 
-    if (!moby_display_holder_0038A518.subs) return;
+    if (!cutscene_playback_0038A518.subtitles) return;
     language = 0;
     if (game_settings_0038A518[0xB7] == 5) language = game_settings_0038A518[0xB7] - 2;
     else if (game_settings_0038A518[0xB7] == 4) language = game_settings_0038A518[0xB7];
     else if (game_settings_0038A518[0xB7] >= 2 && game_settings_0038A518[0xB7] < 6) language = game_settings_0038A518[0xB7] - 1;
 
-    cues_end = (SubtitleCue *)(moby_display_holder_0038A518.subs + ((SubtitleCue *)moby_display_holder_0038A518.subs)->text[0]);
-    cue = (SubtitleCue *)moby_display_holder_0038A518.subs;
+    cues_end = (SubtitleCue *)(cutscene_playback_0038A518.subtitles + ((SubtitleCue *)cutscene_playback_0038A518.subtitles)->text[0]);
+    cue = (SubtitleCue *)cutscene_playback_0038A518.subtitles;
     line_y = 0xD0;
     for (; cue < cues_end; cue++) {
-        now_ticks = moby_display_holder_0038A518.time;
+        now_ticks = cutscene_playback_0038A518.frame;
         show_from = (cue->start * 5 + 2) / 6;
         if (now_ticks < show_from) continue;
         show_until = (cue->end * 5 + 2) / 6;
         if (show_until < now_ticks) continue;
-        if (!game_settings_0038A518[6] && moby_display_holder_0038A518.subs[cue->text[language]] != '*') continue;
-        if (moby_display_holder_0038A518.subs[cue->text[language]] == '*') {
+        if (!game_settings_0038A518[6] && cutscene_playback_0038A518.subtitles[cue->text[language]] != '*') continue;
+        if (cutscene_playback_0038A518.subtitles[cue->text[language]] == '*') {
             s32 y = 0x40;
             s32 alpha = 0xB0000000;
             s32 now;
-            if (moby_display_holder_0038A518.subs[cue->text[language] + 1] != '*') y = front_screen_width_0038A518.h - 0xC8;
+            if (cutscene_playback_0038A518.subtitles[cue->text[language] + 1] != '*') y = front_screen_width_0038A518.h - 0xC8;
             else if (game_settings_0038A518[0xAD]) y = 0x18;
-            now = moby_display_holder_0038A518.time;
+            now = cutscene_playback_0038A518.frame;
             if ((cue->end * 5 + 2) / 6 - now < 0x12)
                 alpha = (s32)((cue->end * 5 + 2) / 6 - (long)(now - 1)) << 27;
             else if (now - (cue->start * 5 + 2) / 6 < 0x12)
                 alpha = (s32)(now - (long)((cue->start * 5 + 2) / 6 - 1)) << 27;
-            if ((moby_display_holder_0038A518.subs + cue->text[language])[1] != '*') {
-                font1_draw_centered(0x100, line_y, alpha | 0xE0E0E0, (moby_display_holder_0038A518.subs + cue->text[language]) + 1, -1);
+            if ((cutscene_playback_0038A518.subtitles + cue->text[language])[1] != '*') {
+                font1_draw_centered(0x100, line_y, alpha | 0xE0E0E0, (cutscene_playback_0038A518.subtitles + cue->text[language]) + 1, -1);
                 line_y += 0x14;
             } else {
-                font1_draw_string(0x20, y, alpha | 0xE0E0E0, (moby_display_holder_0038A518.subs + cue->text[language]) + 2, -1);
+                font1_draw_string(0x20, y, alpha | 0xE0E0E0, (cutscene_playback_0038A518.subtitles + cue->text[language]) + 2, -1);
             }
         } else {
             u16 window[16];
@@ -4259,7 +4117,7 @@ void draw_subtitles(void) {
                           window_y, 0x12, 7);
             color = fade + (fade >> 1);
             color = color | (color << 8) | (color << 16) | (fade << 24);
-            font1_text_box_draw(window, color, moby_display_holder_0038A518.subs + cue->text[language], -1);
+            font1_text_box_draw(window, color, cutscene_playback_0038A518.subtitles + cue->text[language], -1);
             window[5] -= 4;
             half_height = ((s16)window[7] >> 1) + 5;
             half_width = (s16)window[6] >> 1;
@@ -4270,10 +4128,10 @@ void draw_subtitles(void) {
                text is drawn after the backing box. Strings of 150 characters or more are not
                drawn. */
             window[9] &= ~4;
-            if (libc_strlen(moby_display_holder_0038A518.subs + cue->text[language]) < 0x96) {
+            if (libc_strlen(cutscene_playback_0038A518.subtitles + cue->text[language]) < 0x96) {
                 draw_rounded_box((s16)window[5] - half_height, (s16)window[5] + half_height, 0x100 - half_box_width, 0x100 + half_box_width,
                               (fade >> 1) + (fade >> 2), 0x40404);
-                font1_text_box_draw(window, color, moby_display_holder_0038A518.subs + cue->text[language], -1);
+                font1_text_box_draw(window, color, cutscene_playback_0038A518.subtitles + cue->text[language], -1);
             }
             return;
         }
@@ -4281,15 +4139,6 @@ void draw_subtitles(void) {
 }
 /* localdecomp:end func_0038A518 */
 
-extern s32 front_letterbox_height_0038A948;
-extern s32 front_letterbox_requested_0038A948;
-extern s32 front_screen_offset_x_0038A948;
-extern s32 front_screen_offset_y_0038A948;
-extern s32 front_screen_gs_right;
-extern s32 front_screen_gs_bottom;
-extern u8 option_widescreen[];
-extern u8 front_rect_prim_giftag[];
-extern u8 front_rect_vertex_giftag[];
 /* localdecomp:start func_0038A948 */
 extern s32 front_letterbox_height_0038A948_0038A948;
 extern s32 front_letterbox_requested_0038A948_0038A948;
@@ -4297,20 +4146,47 @@ extern s32 front_screen_offset_x_0038A948_0038A948;
 extern s32 front_screen_offset_y_0038A948_0038A948;
 extern s32 front_screen_gs_right_0038A948;
 extern s32 front_screen_gs_bottom_0038A948;
-extern u8 option_widescreen_0038A948[];
+extern u8 option_widescreen[];
 extern u8 front_rect_prim_giftag_0038A948[];
 extern u8 front_rect_vertex_giftag_0038A948[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} PointInCuboidDmaTag;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ long unk_10;
+} PointInCuboidPrimTag;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ long unk_08;
+} PointInCuboidPrimData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ long unk_10;
+} PointInCuboidVertexTag;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} PointInCuboidVertexTagSlot;
+
+
 /* Slides the cinematic letterbox bars in while `front_letterbox_requested` is set and out otherwise, one pixel
    per call up to 52, and draws the black top and bottom bars. Nothing is drawn with the
    widescreen option on. */
 void update_letterbox(void) {
     s32 bar_height, t, bar_height_fixed;
-    u8 *dma_tag;
+    PointInCuboidDmaTag *dma_tag;
     u8 *prim_tag;
-    u8 *prim_data;
-    u8 *vertex_tag_slot;
+    PointInCuboidPrimData *prim_data;
+    PointInCuboidVertexTagSlot *vertex_tag_slot;
     u8 *vertex_tag;
-    u8 *vertices;
+    struct UpdateLetterboxVertices2 *vertices;
     if (front_letterbox_requested_0038A948_0038A948 != 0) {
         if (front_letterbox_height_0038A948_0038A948 < 0x34) front_letterbox_height_0038A948_0038A948 = front_letterbox_height_0038A948_0038A948 + 1;
     } else {
@@ -4319,43 +4195,43 @@ void update_letterbox(void) {
     }
     bar_height = front_letterbox_height_0038A948_0038A948;
     if (bar_height == 0) return;
-    if (option_widescreen_0038A948[0] != 0) return;
-    *(s32 *)(front_dma_cursor + 0) = 0x10000007;
-    *(s32 *)(front_dma_cursor + 4) = 0;
-    *(s32 *)(front_dma_cursor + 8) = 0;
-    *(s32 *)(front_dma_cursor + 0xC) = 0x50000007;
+    if (option_widescreen[0] != 0) return;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_00 = 0x10000007;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_04 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_08 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_0C = 0x50000007;
     dma_tag = (u8 *)front_dma_cursor;
     front_dma_cursor = (s32)dma_tag + 0x10;
-    *(u128_t *)(dma_tag + 0x10) = *(u128_t *)front_rect_prim_giftag_0038A948;
+    *(vu0_q *)&dma_tag->unk_10 = *(vu0_q *)front_rect_prim_giftag_0038A948;
     *(s16 *)front_dma_cursor = -0x7FFF;
     prim_tag = (u8 *)front_dma_cursor;
     prim_data = prim_tag + 0x10;
     front_dma_cursor = (s32)prim_data;
-    *(long *)(prim_tag + 0x10) = 0x104;
-    *(long *)(prim_data + 8) = 0x80000000UL;
+    ((PointInCuboidPrimTag *)prim_tag)->unk_10 = 0x104;
+    *(long *)&prim_data->unk_08 = 0x80000000UL;
     vertex_tag_slot = (u8 *)front_dma_cursor;
     front_dma_cursor = (s32)vertex_tag_slot + 0x10;
-    *(u128_t *)(vertex_tag_slot + 0x10) = *(u128_t *)front_rect_vertex_giftag_0038A948;
+    *(vu0_q *)&vertex_tag_slot->unk_10 = *(vu0_q *)front_rect_vertex_giftag_0038A948;
     *(s16 *)front_dma_cursor = -0x7FF8;
     bar_height_fixed = bar_height << 4;
     vertex_tag = (u8 *)front_dma_cursor;
     vertices = vertex_tag + 0x10;
     front_dma_cursor = (s32)vertices;
-    *(long *)(vertex_tag + 0x10) = front_screen_offset_x_0038A948_0038A948 | ((long)front_screen_offset_y_0038A948_0038A948 << 16) | 0xFFFFF300000000UL;
-    *(long *)(vertices + 8) = front_screen_offset_x_0038A948_0038A948 | ((long)(front_screen_offset_y_0038A948_0038A948 + bar_height_fixed) << 16) | 0xFFFFF300000000UL;
-    *(long *)(vertices + 0x10) = front_screen_gs_right_0038A948 | ((long)front_screen_offset_y_0038A948_0038A948 << 16) | 0xFFFFF300000000UL;
-    *(long *)(vertices + 0x18) = front_screen_gs_right_0038A948 | ((long)(front_screen_offset_y_0038A948_0038A948 + bar_height_fixed) << 16) | 0xFFFFF300000000UL;
-    *(long *)(vertices + 0x20) = front_screen_gs_right_0038A948 | ((long)front_screen_gs_bottom_0038A948 << 16) | 0xFFFFF300000000UL;
-    *(long *)(vertices + 0x28) = front_screen_gs_right_0038A948 | ((long)(front_screen_gs_bottom_0038A948 - bar_height_fixed) << 16) | 0xFFFFF300000000UL;
-    *(long *)(vertices + 0x30) = front_screen_offset_x_0038A948_0038A948 | ((long)front_screen_gs_bottom_0038A948 << 16) | 0xFFFFF300000000UL;
-    *(long *)(vertices + 0x38) = front_screen_offset_x_0038A948_0038A948 | ((long)(front_screen_gs_bottom_0038A948 - bar_height_fixed) << 16) | 0xFFFFF300000000UL;
+    *(long *)&((PointInCuboidVertexTag *)vertex_tag)->unk_10 = front_screen_offset_x_0038A948_0038A948 | ((long)front_screen_offset_y_0038A948_0038A948 << 16) | 0xFFFFF300000000UL;
+    *(long *)&vertices->unk_08 = front_screen_offset_x_0038A948_0038A948 | ((long)(front_screen_offset_y_0038A948_0038A948 + bar_height_fixed) << 16) | 0xFFFFF300000000UL;
+    vertices->unk_10 = front_screen_gs_right_0038A948 | ((long)front_screen_offset_y_0038A948_0038A948 << 16) | 0xFFFFF300000000UL;
+    *(long *)&vertices->unk_18 = front_screen_gs_right_0038A948 | ((long)(front_screen_offset_y_0038A948_0038A948 + bar_height_fixed) << 16) | 0xFFFFF300000000UL;
+    *(long *)&vertices->unk_20 = front_screen_gs_right_0038A948 | ((long)front_screen_gs_bottom_0038A948 << 16) | 0xFFFFF300000000UL;
+    *(long *)&vertices->unk_28 = front_screen_gs_right_0038A948 | ((long)(front_screen_gs_bottom_0038A948 - bar_height_fixed) << 16) | 0xFFFFF300000000UL;
+    *(long *)&vertices->unk_30 = front_screen_offset_x_0038A948_0038A948 | ((long)front_screen_gs_bottom_0038A948 << 16) | 0xFFFFF300000000UL;
+    *(long *)&vertices->unk_38 = front_screen_offset_x_0038A948_0038A948 | ((long)(front_screen_gs_bottom_0038A948 - bar_height_fixed) << 16) | 0xFFFFF300000000UL;
     front_dma_cursor = front_dma_cursor + 0x40;
 }
 /* localdecomp:end func_0038A948 */
 
 /* localdecomp:start func_0038ABC0 */
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     u32 base_color;
     unsigned long base_blend;
     s32 first_height;
@@ -4368,22 +4244,17 @@ typedef struct {
 
 __asm__(".extern D_001D58B8_0038ABC0, 4");
 extern BandedOverlay *front_banded_overlay_0038ABC0;
-extern void packet_set_gs_register(s32, unsigned long);
 extern void fx_screen_rect(s32, s32, s32, s32, unsigned long);
 
-typedef struct {
-    u8 p0[0x150];
-    s16 f150, f152;
-} OverlayScreenSize;
 
-extern OverlayScreenSize front_display_settings_0038ABC0;
+extern struct FrontDisplaySettings front_display_settings_0038ABC0;
 
 /* Draws the full-screen overlay described by the record at `front_banded_overlay`: a base fill, then two
    kinds of horizontal band alternating down the screen, each with its own height, color and
    blend mode. A color with zero alpha is skipped. */
 void draw_banded_overlay(void) {
     s32 band_y = 0;
-    s32 screen_height = front_display_settings_0038ABC0.f152;
+    s32 screen_height = front_display_settings_0038ABC0.y;
     s32 band_bottom;
 
     if (front_banded_overlay_0038ABC0->base_blend) {
@@ -4391,7 +4262,7 @@ void draw_banded_overlay(void) {
     }
     if (front_banded_overlay_0038ABC0->base_color & 0xFF000000) {
         fx_screen_rect(
-            0, screen_height, 0, front_display_settings_0038ABC0.f150,
+            0, screen_height, 0, front_display_settings_0038ABC0.x,
             front_banded_overlay_0038ABC0->base_color
         );
     }
@@ -4407,7 +4278,7 @@ void draw_banded_overlay(void) {
                 band_bottom = (band_y + front_banded_overlay_0038ABC0->first_height >= screen_height - 1)
                     ? screen_height - 1 : band_y + front_banded_overlay_0038ABC0->first_height;
                 fx_screen_rect(
-                    band_y, band_bottom, 0, front_display_settings_0038ABC0.f150,
+                    band_y, band_bottom, 0, front_display_settings_0038ABC0.x,
                     front_banded_overlay_0038ABC0->first_color
                 );
             }
@@ -4422,7 +4293,7 @@ void draw_banded_overlay(void) {
                 band_bottom = (band_y + front_banded_overlay_0038ABC0->second_height >= screen_height - 1)
                     ? screen_height - 1 : band_y + front_banded_overlay_0038ABC0->second_height;
                 fx_screen_rect(
-                    band_y, band_bottom, 0, front_display_settings_0038ABC0.f150,
+                    band_y, band_bottom, 0, front_display_settings_0038ABC0.x,
                     front_banded_overlay_0038ABC0->second_color
                 );
             }
@@ -4432,21 +4303,9 @@ void draw_banded_overlay(void) {
 }
 /* localdecomp:end func_0038ABC0 */
 
-extern void packet_set_gs_register(s32, unsigned long);
-extern void fx_screen_rect(s32, s32, s32, s32, unsigned long);
-extern s32 front_vram_layout[];
 extern s16 front_display_settings[];
 /* localdecomp:start func_0038AD40 */
-extern void packet_set_gs_register(s32, unsigned long);
-extern void fx_screen_rect(s32, s32, s32, s32, unsigned long);
-extern s32 front_vram_layout[];
-extern s16 front_display_settings[];
 
-typedef struct {
-    s32 f0;
-    u32 color;
-    unsigned long blend;
-} ScreenFill;
 
 /* Fills the whole screen with the record's color, using its blend mode if it has one, with depth
    writes off. Does nothing visible when the color's alpha is zero. */
@@ -4473,10 +4332,6 @@ void fill_screen(ScreenFill *fill) {
 extern u32 *front_dma_cursor_0038AE20;
 extern u8 screen_cover_packet[];
 /* localdecomp:start func_0038AE20 */
-extern void packet_set_gs_register(s32, unsigned long);
-extern s32 front_vram_layout[];
-extern u32 *front_dma_cursor_0038AE20;
-extern u8 screen_cover_packet[];
 
 /* Covers the screen with the color (r, g, b, a) by setting it and then sending the prepared
    packet at `screen_cover_packet`, with depth writes off. */
@@ -4500,48 +4355,52 @@ void fill_screen_rgba(s32 r, s32 g, s32 b, s32 a) {
 }
 /* localdecomp:end func_0038AE20 */
 
-extern s32 front_screen_offset_x_0038AF30;
-extern s32 front_screen_offset_y_0038AF30;
-extern u8 front_rect_prim_giftag[];
-extern u8 front_rect_vertex_giftag[];
 /* localdecomp:start func_0038AF30 */
 extern s32 front_screen_offset_x_0038AF30_0038AF30;
 extern s32 front_screen_offset_y_0038AF30_0038AF30;
 extern u8 front_rect_prim_giftag_0038AF30[];
 extern u8 front_rect_vertex_giftag_0038AF30[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ long unk_08;
+    /* 0x10 */ long unk_10;
+    /* 0x18 */ long unk_18;
+} PointInCuboidVertices;
+
 /* Draws a flat, untextured rectangle from (x0, y0) to (x1, y1) in screen pixels. Note that the y
    pair comes first in the arguments. */
 void fx_screen_rect(s32 y0, s32 y1, s32 x0, s32 x1, unsigned long color) {
-    u8 *dma_tag;
+    PointInCuboidDmaTag *dma_tag;
     u8 *prim_tag;
-    u8 *vertices;
-    u8 *vertex_tag_slot;
+    PointInCuboidVertices *vertices;
+    PointInCuboidVertexTagSlot *vertex_tag_slot;
     u8 *vertex_tag;
-    u8 *prim_data;
-    *(s32 *)(front_dma_cursor + 0) = 0x10000005;
-    *(s32 *)(front_dma_cursor + 4) = 0;
-    *(s32 *)(front_dma_cursor + 8) = 0;
-    *(s32 *)(front_dma_cursor + 0xC) = 0x50000005;
+    PointInCuboidPrimData *prim_data;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_00 = 0x10000005;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_04 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_08 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_0C = 0x50000005;
     dma_tag = (u8 *)front_dma_cursor;
     front_dma_cursor = (s32)dma_tag + 0x10;
-    *(u128_t *)(dma_tag + 0x10) = *(u128_t *)front_rect_prim_giftag_0038AF30;
+    *(vu0_q *)&dma_tag->unk_10 = *(vu0_q *)front_rect_prim_giftag_0038AF30;
     *(s16 *)front_dma_cursor = -0x7FFF;
     prim_tag = (u8 *)front_dma_cursor;
     prim_data = prim_tag + 0x10;
     front_dma_cursor = (s32)prim_data;
-    *(long *)(prim_tag + 0x10) = 0x144;
-    *(unsigned long *)(prim_data + 8) = color;
+    ((PointInCuboidPrimTag *)prim_tag)->unk_10 = 0x144;
+    *(unsigned long *)&prim_data->unk_08 = color;
     vertex_tag_slot = (u8 *)front_dma_cursor;
     front_dma_cursor = (s32)vertex_tag_slot + 0x10;
-    *(u128_t *)(vertex_tag_slot + 0x10) = *(u128_t *)front_rect_vertex_giftag_0038AF30;
+    *(vu0_q *)&vertex_tag_slot->unk_10 = *(vu0_q *)front_rect_vertex_giftag_0038AF30;
     *(s16 *)front_dma_cursor = -0x7FFC;
     vertex_tag = (u8 *)front_dma_cursor;
     vertices = vertex_tag + 0x10;
     front_dma_cursor = (s32)vertices;
-    *(long *)(vertex_tag + 0x10) = ((x0 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y0 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(vertices + 8) = ((x1 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y0 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(vertices + 0x10) = ((x0 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y1 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(vertices + 0x18) = ((x1 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y1 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&((PointInCuboidVertexTag *)vertex_tag)->unk_10 = ((x0 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y0 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&vertices->unk_08 = ((x1 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y0 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&vertices->unk_10 = ((x0 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y1 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)&vertices->unk_18 = ((x1 << 4) + front_screen_offset_x_0038AF30_0038AF30 - 8) | ((long)((y1 << 4) + front_screen_offset_y_0038AF30_0038AF30 - 8) << 16) | 0xFFFFF000000000UL;
     front_dma_cursor = front_dma_cursor + 0x20;
 }
 /* localdecomp:end func_0038AF30 */

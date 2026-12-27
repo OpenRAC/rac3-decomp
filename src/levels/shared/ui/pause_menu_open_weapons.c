@@ -66,8 +66,6 @@ s32 pause_menu_confirm_popup_update(void) {
 /* localdecomp:end func_L01_0047F220 */
 
 /* localdecomp:start func_L01_0047F370 */
-extern u8 pause_menu_confirm_popup_state;
-extern s32 gui_element_set_visible(s32, s32);
 
 /* Starts the confirmation popup run by `pause_menu_confirm_popup_update` and hides elements 0xD000B and 0xD0025. */
 void pause_menu_confirm_popup_start(void) {
@@ -126,14 +124,12 @@ void pause_menu_open_collection(void) {
 
 /* localdecomp:start func_L01_0047F478 */
 extern void gui_screen_set_stopped_0047F478(s32);
-extern s32 pause_menu_main_screen(void);
-extern void gui_screen_set_next(s32);
 
 extern s32 pause_list_menu_get(void);
 /* no prototype: func_0047C878 passes an arg */
 
 /* Menu action: queues the screen of `pause_list_menu_get` and resets the main menu screen. */
-void func_L01_0047F478(void) {
+void pause_menu_action_open_list(void) {
     ((s32 (*)())gui_screen_set_next)(pause_list_menu_get());
     ((void (*)(void *p))gui_screen_set_stopped_0047F478)(((void * (*)())pause_menu_main_screen)());
 }
@@ -141,14 +137,12 @@ void func_L01_0047F478(void) {
 
 /* localdecomp:start func_L01_0047F4B0 */
 extern void gui_screen_set_stopped_0047F4B0(s32);
-extern s32 pause_menu_main_screen(void);
-extern void gui_screen_set_next(s32);
 
 extern s32 menu_106_get_screen(void);
 /* no prototype: func_0047C878 passes an arg */
 
 /* Menu action: queues the screen of `menu_106_get_screen` and resets the main menu screen. */
-void func_L01_0047F4B0(void) {
+void pause_menu_action_open_menu_106(void) {
     ((s32 (*)())gui_screen_set_next)(menu_106_get_screen());
     ((void (*)(void *p))gui_screen_set_stopped_0047F4B0)(((void * (*)())pause_menu_main_screen)());
 }
@@ -156,8 +150,6 @@ void func_L01_0047F4B0(void) {
 
 /* localdecomp:start func_L01_0047F4E8 */
 extern s32 pause_options_menu_get(s32);
-extern void gui_screen_set_next(s32);
-extern s32 pause_menu_main_screen(void);
 extern void gui_screen_set_stopped_0047F4E8(s32);
 /* Menu action: queues screen 0 of `pause_options_menu_get` and resets the main menu screen. */
 void pause_menu_open_options_page(void) {

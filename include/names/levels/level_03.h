@@ -410,6 +410,7 @@
 #define phoenix_area_help_update func_L03_00322160
 #define phoenix_story_start_moby func_L03_00322548
 #define vr_course_update func_L03_0032C3A8
+#define vr_course_data_get func_L03_0032C870
 #define vr_course_start_for_item func_L03_0032C890
 #define vr_course_consume_reopen_menu func_L03_0032C8F8
 #define vr_course_init func_L03_0032C918
@@ -446,6 +447,7 @@
 #define challenge_reset_spawners func_L03_0032ED88
 #define challenge_clear_enemies func_L03_0032EDE0
 #define challenge_remove_group_enemies func_L03_0032EE30
+#define challenge_group_item_machines_init func_L03_0032EF78
 #define challenge_animate_sections func_L03_0032F038
 #define challenge_return_lent_item func_L03_0032F520
 #define vr_course_is_running func_L03_0032F660

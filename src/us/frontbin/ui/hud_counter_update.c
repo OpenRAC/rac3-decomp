@@ -1,36 +1,21 @@
 #include "common.h"
 #include "names/us/frontbin.h"
 #include "vu0.h"
+#include "structs/ui_types.h"
 
 /* NTSC-U counter update. The timer and animation steps use the 60 Hz values. */
 /* localdecomp:start func_U_0038F0F8 */
-typedef struct {
-    s16 f0;
-    u8 b2;
-    u8 p3[9];
-    s32 fC;
-} AnimationState;
 
-typedef struct {
-    u8 pad0[8];
-    s32 limit;
-    s32 *value;
-    u8 pad10[0x30];
-    AnimationState animation;
-    u8 pad50[0x1C];
-    s32 f6C;
-    u8 b70[4];
-    s32 current;
-    s32 target;
-    s32 timer;
-} CounterState;
 
 extern s32 hud_anim_frame(AnimationState *state);
 extern int abs(int);
 
+/* Updates a number counter: moves the shown number toward the current value in steps that grow
+   with the difference (counted in halves), keeps the widget up for 180 frames after a change,
+   winds its two opening steps up or down and advances its animation. */
 void hud_counter_update(CounterState *state)
 {
-    u8 *anim = state->b70;
+    u8 *anim = state->anim;
     s32 difference;
     s32 step;
 
@@ -44,7 +29,7 @@ void hud_counter_update(CounterState *state)
     }
     if (state->current != state->target) {
         state->timer = 180;
-        if (state->f6C >= 24) {
+        if (state->unk_6C >= 24) {
             difference = abs(state->current - state->target);
             if (difference != 0) {
                 s32 fifth;
@@ -77,7 +62,7 @@ void hud_counter_update(CounterState *state)
             anim[1]++;
     } else {
         if (anim[1] != 0 || anim[0] != 0)
-            state->f6C = 1;
+            state->unk_6C = 1;
         if (anim[1] != 0)
             anim[1]--;
         else if (anim[0] != 0)

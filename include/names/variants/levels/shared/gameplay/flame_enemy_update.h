@@ -4,5 +4,7 @@
 
 #undef sound_slots_base
 #define sound_slots_base D_1A30B0
+#undef moby_empty_update_8
+#define moby_empty_update_8 func_L07_00351568
 
 #endif

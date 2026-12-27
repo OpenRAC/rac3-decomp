@@ -13,7 +13,7 @@ extern StashSlot stash_slot_table[];
 /* localdecomp:start func_L01_004B1160 */
 extern int sif_set_dma_syscall(int *dma, int flag);
 /* from rac2-decomp's func_002EEE50 */
-int func_L01_004B1160(int source, unsigned int slot, int first, int count)
+int send_dma_to_stash_slot(int source, unsigned int slot, int first, int count)
 {
     int transfer[4];
     if (slot >= 64 || stash_slot_table[slot].count == 0)
@@ -67,10 +67,10 @@ s32 stash_read(u8 *dest, u32 slot, s32 first, s32 count, s32 rpc_mode) {
 
 /* localdecomp:start func_L01_004B12F0 */
 /* from rac2-decomp's func_002EEFE0 */
-s32 stash_get_reserved_qwords(u32 arg0) {
-    if (arg0 >= 0x40) {
+s32 stash_get_reserved_qwords(u32 slot) {
+    if (slot >= 0x40) {
         return -3;
     }
-    return stash_slot_table[arg0].count;
+    return stash_slot_table[slot].count;
 }
 /* localdecomp:end func_L01_004B12F0 */

@@ -1,17 +1,16 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 
-/* NTSC-U counterpart of func_L39_006E0298 (src/levels/39_multiplayer_menu/L39_006E0298.c) */
 /* localdecomp:start func_L39_006DD738 */
 #include "vu0.h"
 typedef struct {
-    f32 f0[8];
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    f32 f34;
+    f32 unk_00[8];
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    f32 unk_2C;
+    f32 unk_30;
+    f32 unk_34;
     char pad38[0x6C];
 } S_006E0298_ent;
 
@@ -25,25 +24,25 @@ typedef struct {
 
 typedef struct {
     char pad0[0xC];
-    s32 fC;
+    s32 unk_0C;
     char pad10[0x78];
-    f32 f88[4];
-    f32 f98[4];
+    f32 unk_88[4];
+    f32 unk_98[4];
 } S_006E0298_in;
 
 typedef struct {
     char pad0[0x88];
-    f32 f88[3];
-    f32 f94[3];
-    f32 fA0[3];
-    f32 fAC[3];
-    f32 fB8[3];
-    f32 fC4[3];
+    f32 unk_88[3];
+    f32 unk_94[3];
+    f32 unk_A0[3];
+    f32 unk_AC[3];
+    f32 unk_B8[3];
+    f32 unk_C4[3];
     char padD0[0xC];
-    f32 fDC;
+    f32 unk_DC;
     char padE0[4];
-    f32 fE4;
-    f32 fE8;
+    f32 unk_E4;
+    f32 unk_E8;
 } S_006E0298_cfg;
 
 extern S_006E0298_cam D_L39_001FD968_006DD738;
@@ -63,10 +62,10 @@ void mp_skill_update_teams_us(f32 *outX, f32 *outY, s32 arg2, s32 arg3, s32 slot
 
     sel = D_L39_001FD968_006DD738.sel[slot];
     other = sel == 0;
-    x = D_001A5E50_006DD738.f88[pad];
-    y = D_001A5E50_006DD738.f98[pad];
-    a = D_L39_001FD968_006DD738.ent[other].f24;
-    b = D_L39_001FD968_006DD738.ent[other].f28;
+    x = D_001A5E50_006DD738.unk_88[pad];
+    y = D_001A5E50_006DD738.unk_98[pad];
+    a = D_L39_001FD968_006DD738.ent[other].unk_24;
+    b = D_L39_001FD968_006DD738.ent[other].unk_28;
     *outX = x;
     *outY = y;
     w = 0.0f;
@@ -75,33 +74,33 @@ void mp_skill_update_teams_us(f32 *outX, f32 *outY, s32 arg2, s32 arg3, s32 slot
     } else if (D_L39_001FD968_006DD738.cur == -1) {
         w = 0.5f;
     }
-    if (b < D_L39_001FD968_006DD738.ent[other].f20) {
-        b = D_L39_001FD968_006DD738.ent[other].f20;
+    if (b < D_L39_001FD968_006DD738.ent[other].unk_20) {
+        b = D_L39_001FD968_006DD738.ent[other].unk_20;
     }
-    if (D_001A6AD0_006DD738.fDC < b) {
-        b = D_001A6AD0_006DD738.fDC;
+    if (D_001A6AD0_006DD738.unk_DC < b) {
+        b = D_001A6AD0_006DD738.unk_DC;
     }
-    if (b < D_001A6AD0_006DD738.fE4) {
-        b = D_001A6AD0_006DD738.fE4;
+    if (b < D_001A6AD0_006DD738.unk_E4) {
+        b = D_001A6AD0_006DD738.unk_E4;
     }
     ret = mp_skill_delta_callback_us(x, a, y, b, w);
 
-    t = ret * D_001A6AD0_006DD738.f88[pad];
+    t = ret * D_001A6AD0_006DD738.unk_88[pad];
     if (0.0f < t) {
-        t = t * D_001A6AD0_006DD738.fB8[pad];
+        t = t * D_001A6AD0_006DD738.unk_B8[pad];
     } else {
-        t = t * D_001A6AD0_006DD738.fC4[pad];
+        t = t * D_001A6AD0_006DD738.unk_C4[pad];
     }
     *outX = *outX + t;
 
-    g = fabs_asm(ret) * D_001A6AD0_006DD738.f94[pad];
-    hi = D_L39_001FD968_006DD738.ent[sel].f30;
-    lo = D_L39_001FD968_006DD738.ent[sel].f34;
-    v = D_L39_001FD968_006DD738.ent[sel].f0[ent];
+    g = fabs_asm(ret) * D_001A6AD0_006DD738.unk_94[pad];
+    hi = D_L39_001FD968_006DD738.ent[sel].unk_30;
+    lo = D_L39_001FD968_006DD738.ent[sel].unk_34;
+    v = D_L39_001FD968_006DD738.ent[sel].unk_00[ent];
     dif = hi - lo;
     sum = hi + lo;
     f = 0.5f;
-    if (D_001A5E50_006DD738.fC < 2) {
+    if (D_001A5E50_006DD738.unk_0C < 2) {
         if (v < sum) {
             f = 0.0f;
         } else if (sum <= v && v <= dif) {
@@ -115,20 +114,20 @@ void mp_skill_update_teams_us(f32 *outX, f32 *outY, s32 arg2, s32 arg3, s32 slot
     f = f - 0.5f;
     t = g * f;
     if (0.0f < t) {
-        t = t * D_001A6AD0_006DD738.fA0[pad];
+        t = t * D_001A6AD0_006DD738.unk_A0[pad];
     } else {
-        t = t * D_001A6AD0_006DD738.fAC[pad];
+        t = t * D_001A6AD0_006DD738.unk_AC[pad];
     }
     *outX = *outX + t;
 
-    if (D_001A6AD0_006DD738.fE4 < y) {
-        *outY = y - D_001A6AD0_006DD738.fE8;
+    if (D_001A6AD0_006DD738.unk_E4 < y) {
+        *outY = y - D_001A6AD0_006DD738.unk_E8;
     }
-    if (*outY > D_001A6AD0_006DD738.fDC) {
-        *outY = D_001A6AD0_006DD738.fDC;
+    if (*outY > D_001A6AD0_006DD738.unk_DC) {
+        *outY = D_001A6AD0_006DD738.unk_DC;
     }
-    if (*outY < D_001A6AD0_006DD738.fE4) {
-        *outY = D_001A6AD0_006DD738.fE4;
+    if (*outY < D_001A6AD0_006DD738.unk_E4) {
+        *outY = D_001A6AD0_006DD738.unk_E4;
     }
 }
 /* localdecomp:end func_L39_006DD738 */

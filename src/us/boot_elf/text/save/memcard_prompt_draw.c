@@ -1,9 +1,8 @@
-#include "names/us/boot_elf.h"
-/* NTSC-U counterpart of func_003B3D98 (src/boot_elf/text/3B3D98.c). */
 #include "common.h"
+#include "names/us/boot_elf.h"
 
 /* localdecomp:start func_U_003B3BF8 */
-/* the copy of func_003B39E0 */
+/* the copy of `card_message_draw` */
 extern s32 save_card_step;
 extern u8 save_card_is_load_us;
 extern u8 front_end_active_us;
@@ -18,6 +17,7 @@ extern s32 text_get(s32);
 extern void libc_sprintf();
 extern void font_draw_string(f32, f32, f32, unsigned long, u8 *, s32, f32, s32, s32, unsigned long, f32, f32);
 
+/* Draws the message of the memory card's current step with the texts of its one or two buttons. */
 void memcard_prompt_draw_us(void) {
     u8 *text;
     s32 left = 0, show = 1, right = 0;

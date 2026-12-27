@@ -17,7 +17,7 @@ struct SslReadConnection {
 };
 
 /* from rac4-decomp's func_L00_004FFB20, renamed */
-/* ssl_read: Return the protocol read result for ssl, or zero after a received shutdown. */
+/* Return the protocol read result for ssl, or zero after a received shutdown. */
 s32 ssl_read(SslReadConnection *ssl) {
     if ((ssl->shutdown & 2) == 0) {
         return ssl->method->read(ssl);

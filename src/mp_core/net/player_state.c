@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 /* --- end of declarations from other files --- */
 
 typedef struct {
@@ -39,10 +39,11 @@ typedef struct {
 extern s32 mp_frame_count;
 
 /* localdecomp:start net_queue_player_state */
-/* net_queue_player_state: Insert the snapshot in payload into the 16-entry queue for player.
- * Compare wrapping sequence numbers to discard duplicates and late packets. Track restarts to
- * adjust playback delay. */
-void net_queue_player_state(void *player, void *payload)
+/*
+ * Insert the snapshot in payload into the 16-entry queue for player. Compare wrapping sequence
+ * numbers to discard duplicates and late packets. Track restarts to adjust playback delay.
+ */
+void net_queue_player_state(struct NetRecord *player, void *payload)
 {
     StatePlayer *stream = player;
     const PlayerState *state = payload;
@@ -173,8 +174,10 @@ void net_queue_player_state(void *player, void *payload)
 /* localdecomp:end net_queue_player_state */
 
 /* localdecomp:start net_advance_player_state */
-/* net_advance_player_state: Consume the current snapshot for player. Skip an extra one while
- * catching up and unlink older states from the new head. */
+/*
+ * Consume the current snapshot for player. Skip an extra one while catching up and unlink older
+ * states from the new head.
+ */
 void net_advance_player_state(void *player)
 {
     StatePlayer *stream = player;

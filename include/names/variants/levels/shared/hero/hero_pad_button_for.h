@@ -6,11 +6,19 @@
 #define display_is_50hz_00512E68 D_00143950_00512E68
 #undef hero_00512E68
 #define hero_00512E68 D_001A4BE0_00512E68
-#undef hero_t
-#define hero_t D_001A4BE0_t
 #undef frame_counter_005138F8
 #define frame_counter_005138F8 D_L01_001DFB40_005138F8
 #undef camera_transform_005133E8
 #define camera_transform_005133E8 D_L01_001E2A40_005133E8
+#undef timer_tick
+#define timer_tick func_L01_0040DFC0
+#undef rand_below
+#define rand_below func_L01_00443948
+#undef rand_direction
+#define rand_direction func_L01_00443C30
+#undef hud_health_show
+#define hud_health_show func_L01_0047B388
+#undef level_sound_play
+#define level_sound_play func_L01_004AAD58
 
 #endif

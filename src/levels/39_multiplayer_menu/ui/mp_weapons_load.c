@@ -8,8 +8,7 @@ typedef struct WeaponsScreen {
 } WeaponsScreen;
 
 /* from rac4-decomp's func_L00_00763480 */
-/* mp_weapons_load: (screen, enabled) Copy eight availability bytes into the picker before the
- * overlay runs. */
+/* Copy eight availability bytes into the picker before the overlay runs. */
 void mp_weapons_load(WeaponsScreen *screen, u8 *enabled) {
     s32 i;
     for (i = 0; i < 8; i++) {
@@ -25,7 +24,7 @@ typedef struct {
 } WeaponsScreen2;
 
 /* from rac4-decomp's func_L00_007634B0 */
-/* mp_weapons_store: (screen, enabled) Copy the eight edited flags back to the caller. */
+/* Copy the eight edited flags back to the caller. */
 void mp_weapons_store(WeaponsScreen2 *screen, u8 *enabled) {
     s32 i;
     for (i = 0; i < 8; i++) {

@@ -23,9 +23,7 @@ void draw_callback2_add(s32 callback, s32 argument) {
 
 /* localdecomp:start func_L01_00404858 */
 extern void draw_callbacks2_run(void);
-extern s32 draw_callback2_args[];
 
-extern s32 draw_callback2_count;
 extern void (*draw_callback2_funcs[])(s32);
 /* Calls every callback of the second draw-callback list with its argument. */
 void draw_callbacks2_run(void) {
@@ -41,6 +39,8 @@ extern int draw_callback3_count_004048D0[] __attribute__((section(".sdata")));
 extern DrawCallback_004048D0 draw_callback3_funcs_004048D0[];
 extern int draw_callback3_args_004048D0[];
 
+/* Adds a function and its argument to the list that is called when the level is drawn, at most
+   64. */
 void draw_callback3_add(DrawCallback_004048D0 first, int second) {
     int index = draw_callback3_count_004048D0[0];
     if (index < 64) {
@@ -81,6 +81,8 @@ void draw_callbacks4_run(void) {
 /* Ported from rac2-decomp rac2-decomp/src/game/0027B948.c:163-170. */
 typedef void (*Callback_00404A10)(int);
 
+/* Adds a function and its argument to the list that is called when the level is drawn, at most
+   64. */
 void draw_callback_add(Callback_00404A10 first, int second) {
     extern int draw_callback_count_00404A10;
     extern Callback_00404A10 draw_callback_funcs_00404A10[];

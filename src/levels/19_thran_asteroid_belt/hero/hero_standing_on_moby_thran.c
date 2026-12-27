@@ -1,22 +1,22 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_19.h"
-#include "names/levels/shared.h"
+#include "structs/hero.h"
 
 /* localdecomp:start func_L19_004438B0 */
-extern u8 hero[];
+extern struct Hero hero;
 
 /* from rac2-decomp's func_L00_00324120, renamed, constants adapted */
 s32 hero_standing_on_moby_thran(s32 a0) {
-    u8 *b = hero;
-    if (*(s32 *)(b + 0x25cc) == 3 || *(s32 *)(b + 0x25c4) == 0x1B) {
-        if (*(s32 *)(b + 0x538) != a0)
+    struct Hero *b = &hero;
+    if (b->state_type == 3 || b->state == 0x1B) {
+        if ((s32)b->ledge_moby != a0)
             goto Lzero;
         return 1;
     }
-    if (*(short *)(b + 0x36e) != 0)
+    if (b->air_frames != 0)
         goto Lzero;
-    if (*(s32 *)(b + 0x35c) == a0) {
+    if ((s32)b->ground_moby == a0) {
         return 1;
     }
 Lzero:

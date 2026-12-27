@@ -11,6 +11,18 @@
 #include "names/levels/single/d_l01_001e29e0.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/render/suck_vortex_refract_draw.h"
+#include "pvars/shared_render.h"
+#include "structs/moby.h"
+#include "structs/shared_render_records.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_render.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapon.h"
+#include "structs/render_types.h"
+#include "structs/sound.h"
 
 /* localdecomp:start func_L01_00363E68 */
 #include "vu0.h"
@@ -19,11 +31,13 @@ typedef struct {
     u8 pad70[0x18]; unsigned long tag;
 } SuckRefractQuad;
 typedef struct {
-    SuckRefractQuad draw;
-    vu0_v4 basis[3]; vu0_v4 pos; vu0_v4 delta; vu0_v4 matrix[3];
+    /* 0x000 */ SuckRefractQuad draw;
+    /* 0x090 */ vu0_v4 basis[3];
+    /* 0x0C0 */ vu0_v4 pos;
+    /* 0x0D0 */ vu0_v4 delta;
+    /* 0x0E0 */ vu0_v4 matrix[3];
 } SuckRefractWork;
-typedef int u128_00363E68 __attribute__((mode(TI)));
-extern u128_00363E68 camera_transform_00363E68[];
+extern vu0_q camera_transform_00363E68[];
 extern vu0_v4 hero_gravity_down;
 extern vu0_v4 billboard_quad_corners[];
 extern void fx_quad_setup(void *, s32, s32, s32);
@@ -31,7 +45,7 @@ extern void vec_set_length_00376178(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void mat3_from_euler_vu0(void *, void *);
 extern void matrix_multiply(void *, void *, void *);
-extern void vec_scale_00363E68(u128_00363E68 *, u128_00363E68 *, f32);
+extern void vec_scale_00363E68(vu0_q *, vu0_q *, f32);
 extern void vec4_transform(void *, void *, void *);
 extern s32 packet_set_gs_register(s32, unsigned long);
 extern void fx_quad_draw(void *, s32, s32);
@@ -49,7 +63,7 @@ void suck_vortex_refract_draw(void *position, s32 texture, f32 size, f32 offset,
     work.draw.color[2] = 0x80808080;
     work.draw.color[1] = 0x80808080;
     work.draw.color[0] = 0x80808080;
-    *(u128_00363E68 *)&work.pos = *(u128_00363E68 *)position;
+    *(vu0_q *)&work.pos = *(vu0_q *)position;
     work.draw.uv[0][0] = 0; work.draw.uv[0][1] = 0;
     work.draw.uv[1][0] = 0; work.draw.uv[1][1] = 1;
     work.draw.uv[2][0] = 1; work.draw.uv[2][1] = 0;
@@ -60,15 +74,15 @@ void suck_vortex_refract_draw(void *position, s32 texture, f32 size, f32 offset,
     vec_set_length_00376178(&work.basis[1], &work.basis[1], 1.0f);
     vec3_cross(&work.basis[2], &work.basis[1], &work.basis[0]);
     if (angle != 0.0f) {
-        *(u128_00363E68 *)&work.delta = 0;
+        *(vu0_q *)&work.delta = 0;
         work.delta.x = angle;
         mat3_from_euler_vu0(work.matrix, &work.delta);
         matrix_multiply(work.basis, work.basis, work.matrix);
     }
-    vec_scale_00363E68((u128_00363E68 *)&work.delta, (u128_00363E68 *)work.basis, offset);
+    vec_scale_00363E68((vu0_q *)&work.delta, (vu0_q *)work.basis, offset);
     vec_add_ab(&work.pos, &work.pos, &work.delta);
     for (i = 0; i < 4; i++) {
-        vec_scale_00363E68((u128_00363E68 *)&work.draw.v[i], (u128_00363E68 *)&billboard_quad_corners[i], size);
+        vec_scale_00363E68((vu0_q *)&work.draw.v[i], (vu0_q *)&billboard_quad_corners[i], size);
         vec4_transform(&work.draw.v[i], &work.draw.v[i], work.basis);
     }
     packet_set_gs_register(0x47, 0x31001);
@@ -76,12 +90,12 @@ void suck_vortex_refract_draw(void *position, s32 texture, f32 size, f32 offset,
     {
         s32 k;
         s32 j;
-        *(u128_00363E68 *)&work.matrix[0] = *(u128_00363E68 *)&work.draw.v[0];
+        work.matrix[0] = work.draw.v[0];
         for (k = 1; k < 4; k++) vec_add_ba(&work.matrix[0], &work.matrix[0], &work.draw.v[k]);
-        vec_scale_00363E68((u128_00363E68 *)&work.matrix[0], (u128_00363E68 *)&work.matrix[0], 0.25f);
+        vec_scale_00363E68((vu0_q *)&work.matrix[0], (vu0_q *)&work.matrix[0], 0.25f);
         for (j = 0; j < 4; j++) {
             vec_sub_ab(&work.matrix[1], &work.draw.v[j], &work.matrix[0]);
-            vec_scale_00363E68((u128_00363E68 *)&work.matrix[1], (u128_00363E68 *)&work.matrix[1], stretch);
+            vec_scale_00363E68((vu0_q *)&work.matrix[1], (vu0_q *)&work.matrix[1], stretch);
             vec_add_ab(&work.matrix[1], &work.matrix[0], &work.matrix[1]);
             world_to_screen_uv(&work.matrix[1], &work.draw.uv[j][0], &work.draw.uv[j][1]);
         }
@@ -96,19 +110,12 @@ void suck_vortex_refract_draw(void *position, s32 texture, f32 size, f32 offset,
 
 /* localdecomp:start func_L01_00364180 */
 #include "vu0.h"
-typedef int s128 __attribute__((mode(TI)));
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) S_38C110v;
-extern void matrix_from_angles(s128 *, S_38C110v *);
+extern void matrix_from_angles(vu0_q *, vu0_v4 *);
 typedef struct {
     vu0_v4 pos[4];
     s32 col[4];
     f32 uv[8];
-    long w70, w78, w80, w88;
+    long unk_70, tex0, unk_80, unk_88;
 } SuckTubeQuad;
 /* The quad packet and the scratch rows share one frame object, as Work_00363E68 above does: the rows'
  * addresses are then frame-pointer sums, which keeps retail's order of the hoisted &m[i]. */
@@ -116,7 +123,6 @@ typedef struct {
     SuckTubeQuad p;
     vu0_v4 m[4];
 } SuckTubeWork;
-typedef struct { u8 b0; u8 b1; u8 pad[0xEE]; } Row_00364180;
 /* NTSC-U uses the unsuffixed names for different data in all 34 levels. */
 extern s32 D_L01_001DD760_00364180;
 extern s32 D_L01_001DD764_00364180;
@@ -162,7 +168,7 @@ extern s32 level_custom_gravity;
 __asm__(".extern D_L01_001D673C, 16");
 extern u8 item_weapon_rows[];
 extern u8 *hero_moby[];
-extern Row_00364180 weapon_table_l01_00364180[];
+extern struct WeaponRow weapon_table_l01_00364180[];
 extern s16 suck_ring_alpha_00364180[] __attribute__((section(".sdata")));
 extern f32 D_L01_001E1B30_00364180[] __attribute__((section(".sdata")));
 extern vu0_v4 camera_position_00364180;
@@ -187,20 +193,20 @@ void suck_vortex_tube_draw(void)
     extern f32 vec_length_xy(void *);
     extern s32 sphere_frustum_classify(void *, f32);
     extern void suck_vortex_refract_draw(void *position, s32 texture, f32 size, f32 offset, f32 angle, f32 stretch);
-    extern void suck_arc_draw(S_38C110v *, void *, f32, f32, f32, f32, s32, f32, s32, f32);
+    extern void suck_arc_draw(vu0_v4 *, void *, f32, f32, f32, f32, s32, f32, s32, f32);
     SuckTubeWork work;
     vu0_v4 arc_angles;
     vu0_v4 ring_direction;
     f32 u_step, v_step, u, next_u, v, scroll;
     s32 ring, segment, next_segment, i, upgrade_level, base_color, color;
-    Row_00364180 *weapon_row;
+    struct WeaponRow *weapon_row;
 
-    work.p.w78 = fx_tex0(suck_tube_texture_id);
+    work.p.tex0 = fx_tex0(suck_tube_texture_id);
     u = suck_tube_u_scroll;
-    work.p.w80 = 0x8000000260L;
-    work.p.w88 = (long)D_L01_001DD760_00364180 | ((long)D_L01_001DD764_00364180 << 2) | ((long)D_L01_001DD768_00364180 << 4) |
+    work.p.unk_80 = 0x8000000260L;
+    work.p.unk_88 = (long)D_L01_001DD760_00364180 | ((long)D_L01_001DD764_00364180 << 2) | ((long)D_L01_001DD768_00364180 << 4) |
               ((long)D_L01_001DD76C_00364180 << 6) | 0x8000000000L;
-    work.p.w70 = 0;
+    work.p.unk_70 = 0;
     scroll = u + 0.001f;
     suck_tube_u_scroll = scroll;
     if (7.0f < scroll) {
@@ -217,7 +223,7 @@ void suck_vortex_tube_draw(void)
             suck_tube_v_scroll = scroll - 7.0f;
         }
         weapon_row = weapon_table_l01_00364180 + item_weapon_rows[0x87];
-        upgrade_level = weapon_row->b1;
+        upgrade_level = weapon_row->level;
         base_color = 0x404040;
         if (upgrade_level >= 2) base_color = 0x406080;
         next_u = u + u_step;
@@ -312,8 +318,8 @@ void suck_vortex_tube_draw(void)
         arc_angles.y = fast_atan2(vec_length_xy(&ring_direction), ring_direction.z) + -1.5707964f;
         arc_angles.z = fast_atan2(ring_direction.x, ring_direction.y);
         arc_angles.w = 1.0f;
-        matrix_from_angles((s128 *)work.m, (S_38C110v *)&arc_angles);
-        suck_arc_draw((S_38C110v *)&suck_ring_centers[ring], work.m, *angle, (f32)ring * 0.17f + 0.35f, 15.0f, 35.0f, suck_arc_texture_id,
+        matrix_from_angles((vu0_q *)work.m, (vu0_v4 *)&arc_angles);
+        suck_arc_draw((vu0_v4 *)&suck_ring_centers[ring], work.m, *angle, (f32)ring * 0.17f + 0.35f, 15.0f, 35.0f, suck_arc_texture_id,
                           D_L01_001DD7AC, 0x20604040, rand_range(40.0f, 150.0f));
     }
 }
@@ -321,44 +327,17 @@ void suck_vortex_tube_draw(void)
 
 /* localdecomp:start func_L01_003649E8 */
 #include "vu0.h"
-typedef struct { vu0_v4 r[3]; } AimBasis;
-typedef struct {
-    u8 pad0[0x34];
-    u16 x34;
-} SuckHeroMoby;
-typedef struct {
-    u8 pad0[0x6C0];
-    AimBasis m6C0;
-    u8 pad6F0[0x25C0 - 0x6F0];
-    SuckHeroMoby *p25C0;
-    s32 state;
-    u8 pad25C8[0x2874 - 0x25C8];
-    s16 x2874;
-} SuckHeroView;
-typedef struct {
-    u8 pad0[0xC0];
-    vu0_v4 xC0;
-    vu0_v4 xD0;
-    vu0_v4 xE0;
-} SuckCannonMoby;
-typedef struct {
-    u8 pad0[0xC];
-    s32 active;
-    u8 pad10[0x1C - 0x10];
-    void *part;
-} Bolt_003649E8;
 extern SuckHeroView hero_003649E8;
-extern AimBasis camera_forward_003649E8;
+extern struct CameraForward camera_forward_003649E8;
 extern vu0_v4 D_L01_001E1AC0_003649E8 __attribute__((section(".sdata")));
 extern vu0_v4 D_L01_001E1AD0_003649E8 __attribute__((section(".sdata")));
 extern f32 suck_wander_angle;
 extern f32 suck_ring_spacing;
 extern s16 suck_ring_alpha_003649E8[] __attribute__((section(".sdata")));
 extern vu0_v4 suck_ring_centers_003649E8[];
-extern Bolt_003649E8 suck_vortex_bolts_003649E8[];
+extern struct SuckVortexBolts suck_vortex_bolts_003649E8[];
 extern s32 suck_vortex_restart_pending;
 extern s32 suck_bolts_clear_pending;
-extern f32 suck_tube_v_scroll_speed;
 extern s32 suck_wander_frame;
 extern f32 suck_ring_pulse_phase;
 __asm__(".extern D_L01_001DD774, 4");
@@ -368,12 +347,12 @@ __asm__(".extern D_L01_001DD788, 4");
 __asm__(".extern D_L01_001DD78C, 4");
 
 /* Resets the trail effect: the ring centres along the player's facing, the class slots and timers. */
-void suck_vortex_start(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
+void suck_vortex_start(struct Moby *moby, vu0_v4 *muzzle_pos) {
     extern void vec_scale_003649E8(void *, void *, f32);
     extern void vec_set_length(void *, void *, f32);
     extern f32 rand_angle(void);
     extern void vec_rotate_axis(void *, void *, void *, f32);
-    AimBasis aim_basis;
+    struct CameraForward aim_basis;
     vu0_v4 ring_step;
     vu0_v4 up_axis;
     vu0_v4 wobble_offset;
@@ -386,17 +365,17 @@ void suck_vortex_start(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
     }
     suck_ring_spacing = 1.0f;
     suck_vortex_restart_pending = 0;
-    if ((hero_003649E8.state == 0x1D || hero_003649E8.state == 1) && (hero_003649E8.p25C0->x34 & 1)) {
+    if ((hero_003649E8.state == 0x1D || hero_003649E8.state == 1) && (hero_003649E8.body_moby->mode_flags & 1)) {
         aim_basis = camera_forward_003649E8;
-    } else if (hero_003649E8.x2874 == 1) {
-        vec_scale_003649E8(&aim_basis.r[0], &moby->xD0, -1.0f);
-        aim_basis.r[1] = moby->xC0;
-        aim_basis.r[2] = moby->xE0;
+    } else if (hero_003649E8.gun_points_up == 1) {
+        vec_scale_003649E8(&aim_basis.unk_00, &moby->matrix[1], -1.0f);
+        aim_basis.unk_10 = moby->matrix[0];
+        aim_basis.unk_20 = moby->matrix[2];
     } else {
-        aim_basis = hero_003649E8.m6C0;
+        aim_basis = hero_003649E8.aim_matrix;
     }
-    vec_set_length(&ring_step, &aim_basis.r[0], suck_ring_spacing);
-    vec_set_length(&up_axis, &aim_basis.r[2], 1.0f);
+    vec_set_length(&ring_step, &aim_basis.unk_00, suck_ring_spacing);
+    vec_set_length(&up_axis, &aim_basis.unk_20, 1.0f);
     suck_ring_centers_003649E8[0] = *muzzle_pos;
     suck_ring_alpha_003649E8[0] = 0;
     for (i = 1; i < 10; i++) {
@@ -420,44 +399,26 @@ void suck_vortex_start(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
         suck_bolts_clear_pending = 0;
         for (i = 0; i < 200; i++) {
             suck_vortex_bolts_003649E8[i].part = 0;
-            suck_vortex_bolts_003649E8[i].active = 0;
+            suck_vortex_bolts_003649E8[i].fast = 0;
         }
     }
 }
 /* localdecomp:end func_L01_003649E8 */
 
 /* localdecomp:start func_L01_00364C20 */
-typedef struct {
-    s16 ring;
-    s16 seg;
-    f32 dist;
-    u8 pad8[4];
-    s32 fast;
-    f32 t;
-    f32 rate;
-    f32 speed;
-    u8 *part;
-} SuckVortexBolt;
-extern SuckVortexBolt suck_vortex_bolts_00364C20[];
-extern vu0_v4 suck_ring_points[][20];
+extern struct SuckVortexBolts suck_vortex_bolts_00364C20[];
 extern vu0_v4 suck_ring_unit_circle[];
 extern f32 suck_ring_bend_spring[] __attribute__((section(".sdata")));
 extern vu0_v4 coll_hit_point_l01;
-typedef struct {
-    u8 pad0;
-    u8 level;
-    u8 pad2[0xEE];
-} WeaponUpgradeRow;
-extern WeaponUpgradeRow weapon_table_l01_00364C20[];
+extern struct WeaponRow weapon_table_l01_00364C20[];
 extern u8 *particle_type_textures_00364C20[];
-extern u8 item_weapon_rows[];
 void suck_vortex_tube_draw(void);
 __asm__(".extern D_L01_001DD788, 4");
 __asm__(".extern D_L01_001DD78C, 4");
 
 /* The Suck Cannon's vortex: bends the ten ring centres toward the aim, rebuilds the rings and moves
  * the 200 bolt particles along them. */
-void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
+void suck_vortex_update(struct Moby *moby, vu0_v4 *muzzle_pos) {
     extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void vec_set_length(void *, void *, f32);
     extern void vec_rotate_by_matrix(void *, void *, void *);
@@ -476,12 +437,12 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
     extern s32 rand_int(s32, s32);
     extern s32 coll_line(void *, void *, s32, void *, s32);
     extern void draw_callback_add(void *, void *);
-    extern u8 *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+    extern struct SuckVortexParticle *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
     extern void particle_free(void *);
     extern void math_lerp_vec4(void *, void *, void *, f32);
     vu0_v4 ring_step;
     vu0_v4 fwd;
-    AimBasis aim_basis;
+    struct CameraForward aim_basis;
     vu0_v4 reach_point;
     vu0_v4 wander_from;
     vu0_v4 wander_to;
@@ -517,22 +478,22 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
     s32 seg;
 
     suck_vortex_start(moby, muzzle_pos);
-    if ((hero_003649E8.state == 0x1D || hero_003649E8.state == 1) && (hero_003649E8.p25C0->x34 & 1)) {
+    if ((hero_003649E8.state == 0x1D || hero_003649E8.state == 1) && (hero_003649E8.body_moby->mode_flags & 1)) {
         aim_basis = camera_forward_003649E8;
-    } else if (hero_003649E8.x2874 == 1) {
-        vec_scale((vu0_q *)&aim_basis.r[0], (vu0_q *)&moby->xD0, -1.0f);
-        aim_basis.r[1] = moby->xC0;
-        aim_basis.r[2] = moby->xE0;
+    } else if (hero_003649E8.gun_points_up == 1) {
+        vec_scale((vu0_q *)&aim_basis.unk_00, (vu0_q *)&moby->matrix[1], -1.0f);
+        aim_basis.unk_10 = moby->matrix[0];
+        aim_basis.unk_20 = moby->matrix[2];
     } else {
-        aim_basis = hero_003649E8.m6C0;
+        aim_basis = hero_003649E8.aim_matrix;
     }
-    vec_set_length(&ring_step, &aim_basis.r[0], suck_ring_spacing);
-    vec_set_length(&fwd, &aim_basis.r[2], 1.0f);
+    vec_set_length(&ring_step, &aim_basis.unk_00, suck_ring_spacing);
+    vec_set_length(&fwd, &aim_basis.unk_20, 1.0f);
     suck_ring_centers_003649E8[0] = *muzzle_pos;
-    vec_set_length(&reach_point, &aim_basis.r[0], suck_ring_spacing * 10.0f);
+    vec_set_length(&reach_point, &aim_basis.unk_00, suck_ring_spacing * 10.0f);
     vec_add_ab(&reach_point, &reach_point, muzzle_pos);
     /* If something blocks the reach of the vortex, the rings beyond the hit fade out. */
-    if (coll_line(muzzle_pos, &reach_point, 0x14, hero_003649E8.p25C0, 0)) {
+    if (coll_line(muzzle_pos, &reach_point, 0x14, hero_003649E8.body_moby, 0)) {
         hit_ring = vec_distance_xy(&coll_hit_point_l01, muzzle_pos) / suck_ring_spacing;
         for (a = hit_ring; a < 10; a++) {
             if (suck_ring_alpha_003649E8[a] > 0x20) {
@@ -563,7 +524,7 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
     ring_step.z = wander_from.z + (wander_to.z - wander_from.z) * wander_t;
     if (suck_wander_frame >= 50) {
         D_L01_001E1AC0_003649E8 = D_L01_001E1AD0_003649E8;
-        vec_set_length(&up, &aim_basis.r[0], suck_ring_spacing);
+        vec_set_length(&up, &aim_basis.unk_00, suck_ring_spacing);
         *(vu0_q *)&d = 0;
         *(vu0_q *)&e = 0;
         d.z = 0.1f;
@@ -576,7 +537,7 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
         suck_wander_frame = 0;
     }
     suck_ring_pulse_phase = angle_add(suck_ring_pulse_phase, 0.1f);
-    base_basis[2] = up = aim_basis.r[2];
+    base_basis[2] = up = aim_basis.unk_20;
     vec3_cross(&base_basis[1], &ring_step, &base_basis[2]);
     vec_set_length(&base_basis[1], &base_basis[1], 1.0f);
     vec3_cross(&base_basis[0], &base_basis[2], &base_basis[1]);
@@ -617,7 +578,7 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
                 vec_scale((vu0_q *)&ring_frame[2], (vu0_q *)&ring_frame[2], -1.0f);
             }
         } else {
-            ring_frame[2] = aim_basis.r[2];
+            ring_frame[2] = aim_basis.unk_20;
         }
         vec_set_length(&ring_frame[0], &v110, 1.0f);
         vec3_cross(&ring_frame[1], &ring_frame[0], &ring_frame[2]);
@@ -639,8 +600,8 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
         u32 color;
         s32 spawn_count;
         u32 tint;
-        u8 *particle;
-        u8 *q;
+        struct SuckVortexParticle *particle;
+        struct SuckVortexRecord2 *q;
 
         upgrade_level = (weapon_table_l01_00364C20 + item_weapon_rows[0x87])->level;
         color = 0x7F7F7F7F;
@@ -665,56 +626,56 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
                         particle = particle_spawn_smoke(&d, 0.0f, 1.0f, 1.0f, rand_int(1, 6), size, &e, tint, 0);
                         suck_vortex_bolts_00364C20[bolt].part = particle;
                         if (particle != 0) {
-                            u8 *qa;
+                            struct SuckVortexRecord *qa;
                             if (upgrade_level >= 2) {
-                                particle[2] = particle_type_textures_00364C20[0x61][rand_below(3) + 10];
-                                particle[3] = 0x44;
+                                particle->unk_02 = particle_type_textures_00364C20[0x61][rand_below(3) + 10];
+                                particle->unk_03 = 0x44;
                             } else {
-                                particle[2] = particle_type_textures_00364C20[0x61][3];
-                                particle[3] = rand_below(4) ? 0x48 : 0x44;
+                                particle->unk_02 = particle_type_textures_00364C20[0x61][3];
+                                particle->unk_03 = rand_below(4) ? 0x48 : 0x44;
                             }
-                            qa = particle + 0x20;
-                            *(s16 *)(particle + 0xA) = 200;
-                            qa[0xA] = 0x2F;
-                            *(s32 *)(qa + 4) = 2;
-                            qa[0xB] = 200;
+                            qa = (u8 *)particle + 0x20;
+                            particle->unk_0A = 200;
+                            qa->unk_0A = 0x2F;
+                            qa->unk_04 = 2;
+                            qa->unk_0B = 200;
                             spawn_count++;
                         }
                         suck_vortex_bolts_00364C20[bolt].fast = 1;
                         suck_vortex_bolts_00364C20[bolt].ring = spawn_ring;
                         suck_vortex_bolts_00364C20[bolt].dist = 0.0f;
-                        suck_vortex_bolts_00364C20[bolt].t = 0.0f;
+                        suck_vortex_bolts_00364C20[bolt].fraction = 0.0f;
                         suck_vortex_bolts_00364C20[bolt].seg = rand_below(20);
                         suck_vortex_bolts_00364C20[bolt].rate = rand_range(0.20000000298023224f, 0.5f);
-                        suck_vortex_bolts_00364C20[bolt].speed = rand_range(0.5f, 0.8999999761581421f);
+                        suck_vortex_bolts_00364C20[bolt].unk_18 = rand_range(0.5f, 0.8999999761581421f);
                     } else {
                         d = suck_ring_centers_003649E8[spawn_ring];
                         qzero(&e);
                         particle = particle_spawn_smoke(&d, 0.0f, 1.0f, 1.0f, 6, rand_range(90000.0f, 270000.0f), &e, color, 0);
                         suck_vortex_bolts_00364C20[bolt].part = particle;
                         if (particle != 0) {
-                            particle[3] = rand_below(4) ? 0x48 : 0x44;
-                            *(s16 *)(particle + 0xA) = 200;
-                            q = particle + 0x20;
-                            *(s32 *)(q + 4) = 2;
-                            q[0xA] = 0x1A;
-                            q[0xB] = 200;
+                            particle->unk_03 = rand_below(4) ? 0x48 : 0x44;
+                            particle->unk_0A = 200;
+                            q = (u8 *)particle + 0x20;
+                            q->unk_04 = 2;
+                            q->unk_0A = 0x1A;
+                            q->unk_0B = 200;
                             spawn_count++;
                         }
                         suck_vortex_bolts_00364C20[bolt].ring = spawn_ring;
                         suck_vortex_bolts_00364C20[bolt].dist = 0.0f;
-                        suck_vortex_bolts_00364C20[bolt].t = 0.0f;
+                        suck_vortex_bolts_00364C20[bolt].fraction = 0.0f;
                         suck_vortex_bolts_00364C20[bolt].seg = rand_below(20);
                         suck_vortex_bolts_00364C20[bolt].rate = rand_range(0.10000000149011612f, 0.30000001192092896f);
-                        suck_vortex_bolts_00364C20[bolt].speed = rand_range(0.10000000149011612f, 0.4000000059604645f);
+                        suck_vortex_bolts_00364C20[bolt].unk_18 = rand_range(0.10000000149011612f, 0.4000000059604645f);
                     }
                 }
             }
             if (suck_vortex_bolts_00364C20[bolt].part != 0) {
                 vec_sub_ba(&d, &suck_ring_centers_003649E8[suck_vortex_bolts_00364C20[bolt].ring - 1], &suck_ring_centers_003649E8[suck_vortex_bolts_00364C20[bolt].ring]);
                 len = vec_length(&d);
-                suck_vortex_bolts_00364C20[bolt].dist += suck_vortex_bolts_00364C20[bolt].speed;
-                *(s16 *)(suck_vortex_bolts_00364C20[bolt].part + 0xA) = 200;
+                suck_vortex_bolts_00364C20[bolt].dist += suck_vortex_bolts_00364C20[bolt].unk_18;
+                ((struct SuckVortexPart *)suck_vortex_bolts_00364C20[bolt].part)->unk_0A = 200;
                 if (suck_vortex_bolts_00364C20[bolt].dist > len) {
                     if (--suck_vortex_bolts_00364C20[bolt].ring <= 0) {
                         particle_free(suck_vortex_bolts_00364C20[bolt].part);
@@ -729,18 +690,18 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
                 if (suck_vortex_bolts_00364C20[bolt].part != 0) {
                     ring_fraction = suck_vortex_bolts_00364C20[bolt].dist / len;
                     if (suck_vortex_bolts_00364C20[bolt].ring == 2) {
-                        *(s16 *)(suck_vortex_bolts_00364C20[bolt].part + 0xA) = 100;
+                        ((struct SuckVortexPart *)suck_vortex_bolts_00364C20[bolt].part)->unk_0A = 100;
                     } else if (suck_vortex_bolts_00364C20[bolt].ring < 2) {
-                        *(s16 *)(suck_vortex_bolts_00364C20[bolt].part + 0xA) = (1.0f - ring_fraction) * 100.0f;
-                        if (*(s16 *)(suck_vortex_bolts_00364C20[bolt].part + 0xA) < 0x3D) {
-                            *(s16 *)(suck_vortex_bolts_00364C20[bolt].part + 0xA) = 0x3C;
+                        ((struct SuckVortexPart *)suck_vortex_bolts_00364C20[bolt].part)->unk_0A = (1.0f - ring_fraction) * 100.0f;
+                        if (((struct SuckVortexPart *)suck_vortex_bolts_00364C20[bolt].part)->unk_0A < 0x3D) {
+                            ((struct SuckVortexPart *)suck_vortex_bolts_00364C20[bolt].part)->unk_0A = 0x3C;
                         }
                     }
                     if (suck_vortex_bolts_00364C20[bolt].ring == 1) {
                         vec_sub_ba(&e, muzzle_pos, suck_vortex_bolts_00364C20[bolt].part + 0x10);
-                        vec_set_length(&e, &e, suck_vortex_bolts_00364C20[bolt].speed);
+                        vec_set_length(&e, &e, suck_vortex_bolts_00364C20[bolt].unk_18);
                         vec_add_ba(suck_vortex_bolts_00364C20[bolt].part + 0x10, suck_vortex_bolts_00364C20[bolt].part + 0x10, &e);
-                        *(f32 *)(suck_vortex_bolts_00364C20[bolt].part + 0xC) *= 0.9399999976158142f;
+                        ((struct SuckVortexPart *)suck_vortex_bolts_00364C20[bolt].part)->unk_0C *= 0.9399999976158142f;
                     } else {
                         vec_scale((vu0_q *)&d, (vu0_q *)&d, ring_fraction);
                         vec_add_ba(suck_vortex_bolts_00364C20[bolt].part + 0x10, &suck_ring_centers_003649E8[suck_vortex_bolts_00364C20[bolt].ring], &d);
@@ -752,10 +713,10 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
                         vec_sub_ba(&v100, &suck_ring_points[suck_vortex_bolts_00364C20[bolt].ring][seg], &suck_ring_centers_003649E8[suck_vortex_bolts_00364C20[bolt].ring]);
                         vec_sub_ba(&v110, &suck_ring_points[suck_vortex_bolts_00364C20[bolt].ring - 1][seg], &suck_ring_centers_003649E8[suck_vortex_bolts_00364C20[bolt].ring - 1]);
                         math_lerp_vec4(&ring_frame[0], &v100, &v110, ring_fraction);
-                        math_lerp_vec4(&bend, &bend, &ring_frame[0], suck_vortex_bolts_00364C20[bolt].t);
-                        suck_vortex_bolts_00364C20[bolt].t += suck_vortex_bolts_00364C20[bolt].rate;
-                        if (suck_vortex_bolts_00364C20[bolt].t >= 1.0f) {
-                            suck_vortex_bolts_00364C20[bolt].t -= 1.0f;
+                        math_lerp_vec4(&bend, &bend, &ring_frame[0], suck_vortex_bolts_00364C20[bolt].fraction);
+                        suck_vortex_bolts_00364C20[bolt].fraction += suck_vortex_bolts_00364C20[bolt].rate;
+                        if (suck_vortex_bolts_00364C20[bolt].fraction >= 1.0f) {
+                            suck_vortex_bolts_00364C20[bolt].fraction -= 1.0f;
                             suck_vortex_bolts_00364C20[bolt].seg = seg;
                         }
                         if (suck_vortex_bolts_00364C20[bolt].fast != 0) {
@@ -771,11 +732,7 @@ void suck_vortex_update(SuckCannonMoby *moby, vu0_v4 *muzzle_pos) {
 /* localdecomp:end func_L01_00364C20 */
 
 /* localdecomp:start func_L01_00365E28 */
-typedef int s128_365E28 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_365E28;
-typedef struct { f32 x, y, z; } SuckArcPoint;
-typedef struct { f32 u, v; } SuckArcUv;
-extern SuckArcPoint suck_arc_points[];
+extern Vec3f suck_arc_points[];
 extern s32 suck_arc_colors[];
 extern SuckArcUv suck_arc_uvs[];
 extern s32 packet_set_gs_register(s32 a, unsigned long b);
@@ -786,15 +743,17 @@ extern s32 fx_tex0(s32 a);
 extern void fx_strip_vu1_setup(void);
 extern f32 angle_wrap_front(f32 a);
 extern f32 fast_cos(f32 a);
-extern void dir_from_angles(V4_365E28 *v, f32 a, f32 b, f32 c);
+extern void dir_from_angles(vu0_v4 *v, f32 a, f32 b, f32 c);
 extern void vec4_transform(void *a, void *b, void *c);
 extern void fx_strip(s32 n, void *a, void *b, void *c, s32 d);
 
-/* suck_arc_strip_draw: one Suck Cannon vortex arc: a strip of 21 pairs of points on a ball, drawn
-   in an effect texture; the pair's two points sit at the two latitudes */
-void suck_arc_strip_draw(s128_365E28 *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
-    V4_365E28 local_point;
-    V4_365E28 world_point;
+/*
+ * One Suck Cannon vortex arc: a strip of 21 pairs of points on a ball, drawn in an effect texture;
+ * the pair's two points sit at the two latitudes.
+ */
+void suck_arc_strip_draw(vu0_q *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
+    vu0_v4 local_point;
+    vu0_v4 world_point;
     f32 step, longitude, u, degrees_to_radians, segment_count;
     s32 i, column;
 
@@ -840,18 +799,18 @@ void suck_arc_strip_draw(s128_365E28 *matrix, f32 span, f32 from_lat, f32 to_lat
 /* localdecomp:end func_L01_00365E28 */
 
 /* localdecomp:start func_L01_003660B0 */
-/* s128, S_38C110v and `matrix_from_angles` are declared above, with `suck_vortex_tube_draw`. */
-extern void mat4_multiply(s128 *, void *, s128 *);
-extern void vec_scale(s128 *, s128 *, f32);
-extern void suck_arc_strip_draw(s128 *, f32, f32, f32, s32, f32, s32, s32);
+/* vu0_q, vu0_v4 and `matrix_from_angles` are declared above, with `suck_vortex_tube_draw`. */
+extern void mat4_multiply(vu0_q *, void *, vu0_q *);
+extern void vec_scale(vu0_q *, vu0_q *, f32);
+extern void suck_arc_strip_draw(vu0_q *, f32, f32, f32, s32, f32, s32, s32);
 
 /* Draws one Suck Cannon vortex arc around a ring: builds a ball at `center`, in the ring's
    orientation turned by `angle` and scaled to `radius`, and draws a strip of `span` degrees
    between the two latitudes on it. */
-void suck_arc_draw(S_38C110v *center, void *ring_basis, f32 angle, f32 radius, f32 from_latitude, f32 to_latitude, s32 texture, f32 unused_value, s32 color, f32 span) {
-    S_38C110v angles;
-    s128 turn_matrix[4];
-    s128 ball_matrix[4];
+void suck_arc_draw(vu0_v4 *center, void *ring_basis, f32 angle, f32 radius, f32 from_latitude, f32 to_latitude, s32 texture, f32 unused_value, s32 color, f32 span) {
+    vu0_v4 angles;
+    vu0_q turn_matrix[4];
+    vu0_q ball_matrix[4];
 
     angles.x = 0.0f;
     angles.y = 0.0f;
@@ -862,7 +821,7 @@ void suck_arc_draw(S_38C110v *center, void *ring_basis, f32 angle, f32 radius, f
     vec_scale(&ball_matrix[0], &ball_matrix[0], radius);
     vec_scale(&ball_matrix[1], &ball_matrix[1], radius);
     vec_scale(&ball_matrix[2], &ball_matrix[2], radius);
-    *(S_38C110v *)&ball_matrix[3] = *center;
+    *(vu0_v4 *)&ball_matrix[3] = *center;
     suck_arc_strip_draw(ball_matrix, span, from_latitude, to_latitude, texture, unused_value, color, 1);
 }
 /* localdecomp:end func_L01_003660B0 */
@@ -889,20 +848,7 @@ void suck_vortex_fade(void *moby) {
 
 /* localdecomp:start func_L01_00366240 */
 #include "vu0.h"
-typedef struct {
-    s16 ring;
-    s16 pad2;
-    f32 distance;
-    u8 pad8[4];
-    s32 fast;
-    u8 pad10[12];
-    u8 *particle;
-} Rope_00366240;
-extern f32 suck_tube_v_scroll_speed;
-extern s32 suck_bolts_clear_pending;
-extern s32 suck_vortex_run_frames;
-extern s32 suck_vortex_restart_pending;
-extern Rope_00366240 suck_vortex_bolts[];
+extern struct SuckVortexBolts suck_vortex_bolts[];
 extern vu0_v4 D_L01_0028E390[];
 __asm__(".extern D_L01_001DD784, 4");
 __asm__(".extern D_L01_001DD778, 4");
@@ -913,30 +859,30 @@ __asm__(".extern D_L01_001DD7DC, 4");
 void suck_vortex_release(void *moby) {
     extern f32 vec_length(void *);
     extern void vec_set_length_00366240(void *, void *, f32);
-    extern void vec_scale(s128 *, s128 *, f32);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void suck_vortex_fade(void *);
     vu0_v4 along, rope_point, drift;
     s32 i;
-    u8 *particle;
+    struct SuckVortexReleaseParticle *particle;
     f32 length;
     suck_tube_v_scroll_speed *= 0.5f;
     suck_vortex_run_frames = 0;
     suck_vortex_restart_pending = 1;
     suck_bolts_clear_pending = 1;
     for (i = 0; i < 200; i++) {
-        particle = suck_vortex_bolts[i].particle;
+        particle = suck_vortex_bolts[i].part;
         if (particle != 0) {
-            suck_vortex_bolts[i].particle = 0;
+            suck_vortex_bolts[i].part = 0;
             vec_sub_ba(&along, &D_L01_0028E390[suck_vortex_bolts[i].ring], &D_L01_0028E390[suck_vortex_bolts[i].ring + 1]);
             length = vec_length(&along);
-            vec_scale((s128 *)&along, (s128 *)&along, suck_vortex_bolts[i].distance / length);
+            vec_scale((vu0_q *)&along, (vu0_q *)&along, suck_vortex_bolts[i].dist / length);
             vec_add_ba(&rope_point, &D_L01_0028E390[suck_vortex_bolts[i].ring + 1], &along);
-            vec_sub_ba(&drift, particle + 0x10, &rope_point);
+            vec_sub_ba(&drift, &particle->unk_10, &rope_point);
             vec_set_length_00366240(&drift, &drift, 0.03f);
-            vec_scale((s128 *)&along, (s128 *)&along, 0.1f / length);
-            vec_add_ab(particle + 0x30, &drift, &along);
-            if (suck_vortex_bolts[i].fast != 0) *(s16 *)(particle + 0xA) = 10;
-            else *(s16 *)(particle + 0xA) = 70;
+            vec_scale((vu0_q *)&along, (vu0_q *)&along, 0.1f / length);
+            vec_add_ab(&particle->unk_30, &drift, &along);
+            if (suck_vortex_bolts[i].fast != 0) particle->unk_0A = 10;
+            else particle->unk_0A = 70;
             suck_vortex_bolts[i].fast = 0;
         }
     }
@@ -949,19 +895,7 @@ LINKER_REMNANT("asm/levels", func_L01_003663F0);
 /* localdecomp:start func_L01_00366400 */
 /* The sound-slot checks: slot handles live in the player at 0x27D4-0x27DC; a handle is valid while
    its 128-byte slot (`sound_slots_base`) still names this moby as owner and is active. */
-typedef int Q_00366400 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x1224];
-    s32 x1224;
-    u8 pad1228[0x25C0 - 0x1228];
-    u8 *x25C0;
-    s32 x25C4;
-    u8 pad25C8[0x27D4 - 0x25C8];
-    s32 x27D4;
-    s32 x27D8;
-    s32 x27DC;
-} RefractorHeroView;
-extern RefractorHeroView hero_00366400;
+extern struct Hero hero_00366400;
 extern u8 sound_slots_base[];
 extern u8 *refractor_beam_receiver;
 extern s32 refractor_flash_timer, refractor_last_hit_moby, refractor_last_hit_frame, refractor_power_timer, refractor_power_frame, refractor_beam_state;
@@ -974,24 +908,24 @@ extern s32 refractor_power_source, refractor_blend_frames, refractor_unfold_dela
 extern u8 refractor_spinner_speed_00366400[] __attribute__((section(".sdata")));
 extern u8 D_L01_001E1C74_00366400[] __attribute__((section(".sdata")));
 extern u8 D_L01_001E1C80_00366400[] __attribute__((section(".sdata")));
-extern Q_00366400 refractor_beam_start_00366400 __attribute__((section(".sdata")));
-extern Q_00366400 refractor_beam_end_00366400 __attribute__((section(".sdata")));
+extern vu0_q refractor_beam_start_00366400 __attribute__((section(".sdata")));
+extern vu0_q refractor_beam_end_00366400 __attribute__((section(".sdata")));
 static __inline__ u8 *slot_00366400(s32 idx) {
     return sound_slots_base + (idx << 7);
 }
 extern void sound_stop(s32);
 #define slot_free_00366400(self, h) { \
-    if ((h) != -1 && *(u8 **)(slot_00366400(h) + 0xDC) == (self) && slot_00366400(h)[0xD0] != 0) { \
+    if ((h) != -1 && (u8 *)((struct SoundSlot *)slot_00366400(h))->owner == (u8 *)(self) && ((struct SoundSlot *)slot_00366400(h))->state != 0) { \
         func_003A4F28(h); \
     } \
     (h) = -1; \
 }
-#define slot_bad_00366400(self, h) ((h) == -1 || *(u8 **)(slot_00366400(h) + 0xDC) != (self) || slot_00366400(h)[0xD0] == 0)
+#define slot_bad_00366400(self, h) ((h) == -1 || (u8 *)((struct SoundSlot *)slot_00366400(h))->owner != (u8 *)(self) || ((struct SoundSlot *)slot_00366400(h))->state == 0)
 /* Per-frame update of what is probably the Refractor gadget: keeps its sounds playing, runs the
    unfold, active and fold states that grow and shrink its sphere, then updates the spinning
    part, muzzle, sphere, reflected beam and glow and queues the draw callback. Hero states 0x17
    to 0x1A fold it; item mode 3 or hero state 0x74 shuts it off. */
-void refractor_update(u8 *moby) {
+void refractor_update(struct Moby *moby) {
     extern void *class_vtable_get(s32, s32, s32);
     extern s32 moby_play_sound(s32, s32, void *);
     extern void moby_set_state(void *, s32, s32);
@@ -1007,21 +941,21 @@ void refractor_update(u8 *moby) {
     extern void draw_callback_add(void *, void *);
     s32 i;
 
-    if (hero_00366400.x1224 == 3 || hero_00366400.x25C4 == 0x74) {
+    if (hero_00366400.item_slots[0].state == 3 || hero_00366400.state == 0x74) {
         if (refractor_beam_receiver != 0) {
             void **vt = (void **)class_vtable_get(0x1860, 0, 8);
             ((void (*)(void *, void *, s32))vt[1])(refractor_beam_receiver, moby, 0);
             refractor_beam_receiver = 0;
         }
-        slot_free_00366400(moby, hero_00366400.x27D4);
-        slot_free_00366400(moby, hero_00366400.x27D8);
-        slot_free_00366400(moby, hero_00366400.x27DC);
+        slot_free_00366400(moby, hero_00366400.unk_27D4);
+        slot_free_00366400(moby, hero_00366400.unk_27D8);
+        slot_free_00366400(moby, hero_00366400.unk_27DC);
         return;
     }
-    if (slot_bad_00366400(moby, hero_00366400.x27D4)) {
-        hero_00366400.x27D4 = moby_play_sound(1, 4, moby);
+    if (slot_bad_00366400(moby, hero_00366400.unk_27D4)) {
+        hero_00366400.unk_27D4 = moby_play_sound(1, 4, moby);
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         {
             s32 slot;
@@ -1044,8 +978,8 @@ void refractor_update(u8 *moby) {
         refractor_power_timer = 0;
         refractor_power_frame = 0;
         refractor_beam_state = 0;
-        refractor_beam_start_00366400 = *(Q_00366400 *)(moby + 0x10);
-        refractor_beam_end_00366400 = *(Q_00366400 *)(moby + 0x10);
+        refractor_beam_start_00366400 = *(vu0_q *)&moby->position;
+        refractor_beam_end_00366400 = *(vu0_q *)&moby->position;
         refractor_unfold_delay = 12;
         moby_play_sound(0, 0, moby);
         moby_set_state(moby, 1, -1);
@@ -1054,7 +988,7 @@ void refractor_update(u8 *moby) {
         if (timer_tick(&refractor_unfold_delay) != 0) {
             moby_set_state(moby, 2, -1);
         } else {
-            if ((u32)(hero_00366400.x25C4 - 0x17) >= 4) {
+            if ((u32)(hero_00366400.state - 0x17) >= 4) {
                 return;
             }
             moby_set_state(moby, 5, -1);
@@ -1062,7 +996,7 @@ void refractor_update(u8 *moby) {
         }
         break;
     case 2:
-        if ((u32)(hero_00366400.x25C4 - 0x17) < 4) {
+        if ((u32)(hero_00366400.state - 0x17) < 4) {
             moby_set_state(moby, 4, -1);
         } else {
             if (refractor_sphere_radius < 1.2000000476837158f) {
@@ -1084,11 +1018,11 @@ void refractor_update(u8 *moby) {
         break;
     case 3:
         if (refractor_beam_state == 1) {
-            if (slot_bad_00366400(moby, hero_00366400.x27D8)) {
-                hero_00366400.x27D8 = moby_play_sound(2, 4, moby);
+            if (slot_bad_00366400(moby, hero_00366400.unk_27D8)) {
+                hero_00366400.unk_27D8 = moby_play_sound(2, 4, moby);
             }
         } else {
-            slot_free_00366400(moby, hero_00366400.x27D8);
+            slot_free_00366400(moby, hero_00366400.unk_27D8);
         }
         for (i = 0; i < 4; i++) {
             if (refractor_beam_styles_00366400[i] != 0) {
@@ -1096,13 +1030,13 @@ void refractor_update(u8 *moby) {
             }
         }
         if (i < 4) {
-            if (slot_bad_00366400(moby, hero_00366400.x27DC)) {
-                hero_00366400.x27DC = moby_play_sound(3, 4, moby);
+            if (slot_bad_00366400(moby, hero_00366400.unk_27DC)) {
+                hero_00366400.unk_27DC = moby_play_sound(3, 4, moby);
             }
         } else {
-            slot_free_00366400(moby, hero_00366400.x27DC);
+            slot_free_00366400(moby, hero_00366400.unk_27DC);
         }
-        if ((u32)(hero_00366400.x25C4 - 0x17) < 4) {
+        if ((u32)(hero_00366400.state - 0x17) < 4) {
             moby_set_state(moby, 4, -1);
             refractor_unfold_segments -= 0.8400000333786011f;
             if (refractor_unfold_segments < 1.0f) {
@@ -1121,10 +1055,10 @@ void refractor_update(u8 *moby) {
         }
         break;
     case 5:
-        slot_free_00366400(moby, hero_00366400.x27D4);
-        slot_free_00366400(moby, hero_00366400.x27D8);
-        slot_free_00366400(moby, hero_00366400.x27DC);
-        if ((u32)(hero_00366400.x25C4 - 0x17) < 4) {
+        slot_free_00366400(moby, hero_00366400.unk_27D4);
+        slot_free_00366400(moby, hero_00366400.unk_27D8);
+        slot_free_00366400(moby, hero_00366400.unk_27DC);
+        if ((u32)(hero_00366400.state - 0x17) < 4) {
             return;
         }
         refractor_unfold_delay = 12;
@@ -1143,7 +1077,7 @@ void refractor_update(u8 *moby) {
     refractor_sphere_update();
     refractor_beam_update(moby);
     refractor_glow_spawn(moby);
-    draw_callback_add(refractor_draw, hero_00366400.x25C0);
+    draw_callback_add(refractor_draw, (u8 *)hero_00366400.body_moby);
 }
 /* localdecomp:end func_L01_00366400 */
 
@@ -1151,44 +1085,43 @@ void refractor_update(u8 *moby) {
 #include "vu0.h"
 extern vu0_v4 refractor_muzzle_point_00366BE0[1] __attribute__((section(".sdata")));
 extern vu0_v4 refractor_muzzle_dir_00366BE0[1] __attribute__((section(".sdata")));
-typedef struct { u8 pad0[0x80]; vu0_v4 v80; u8 pad1[0x25C0 - 0x90]; u8 *object; } RefractorMuzzleHeroView;
-extern RefractorMuzzleHeroView hero_00366BE0;
+extern struct Hero hero_00366BE0;
 /* Stores the muzzle point and direction from the gadget's joint 0. If that point is more than 5
    units from the hero, uses a point 1.5 along the up row of the hero's moby and that moby's
    +0xC0 row instead. */
-void refractor_muzzle_update(u8 *moby) {
+void refractor_muzzle_update(struct Moby *moby) {
     extern void mat3_from_euler_vu0(void *, void *);
     extern void moby_joint_matrix(void *, s32, void *);
     extern f32 vec_distance(void *, void *);
     vu0_v4 joint_matrix[4];
     vu0_q row, negated_row, c;
-    mat3_from_euler_vu0(moby + 0xC0, moby + 0xF0);
+    mat3_from_euler_vu0(moby->matrix, &moby->rotation);
     moby_joint_matrix(moby, 0, joint_matrix);
     refractor_muzzle_point_00366BE0[0] = joint_matrix[3];
     __asm__("lqc2 %0, %1" : "=j"(row) : "m"(joint_matrix[1]));
     __asm__("vsub.xyz %0, vf0, %1" : "=j"(negated_row) : "j"(row));
     __asm__("sqc2 %1, %0" : "=m"(refractor_muzzle_dir_00366BE0[0]) : "j"(negated_row));
-    if (vec_distance(refractor_muzzle_point_00366BE0, &hero_00366BE0.v80) > 5.0f) {
-        vec_scale((s128 *)refractor_muzzle_point_00366BE0, (s128 *)(hero_00366BE0.object + 0xE0), 1.5f);
-        vec_add_ab(refractor_muzzle_point_00366BE0, refractor_muzzle_point_00366BE0, &hero_00366BE0.v80);
-        refractor_muzzle_dir_00366BE0[0] = *(vu0_v4 *)(hero_00366BE0.object + 0xC0);
+    if (vec_distance(refractor_muzzle_point_00366BE0, &hero_00366BE0.pos) > 5.0f) {
+        vec_scale((vu0_q *)refractor_muzzle_point_00366BE0, (vu0_q *)&hero_00366BE0.body_moby->matrix[2], 1.5f);
+        vec_add_ab(refractor_muzzle_point_00366BE0, refractor_muzzle_point_00366BE0, &hero_00366BE0.pos);
+        refractor_muzzle_dir_00366BE0[0] = ((struct Moby *)hero_00366BE0.body_moby)->matrix[0];
     }
 }
 /* localdecomp:end func_L01_00366BE0 */
 
 /* localdecomp:start func_L01_00366CD0 */
-extern s128 hero_position;
+extern vu0_q hero_position;
 extern f32 refractor_blend;
-extern s128 refractor_sphere_center_00366CD0 __attribute__((section(".sdata")));
-extern s128 refractor_muzzle_point __attribute__((section(".sdata")));
-extern s128 refractor_muzzle_dir __attribute__((section(".sdata")));
+extern vu0_q refractor_sphere_center_00366CD0 __attribute__((section(".sdata")));
+extern vu0_q refractor_muzzle_point __attribute__((section(".sdata")));
+extern vu0_q refractor_muzzle_dir __attribute__((section(".sdata")));
 /* Places the center of the gadget's sphere half a unit up from the hero, then pulls it toward
    the muzzle point. While the blend value is above 0 it pulls further and shifts it back against
    the muzzle direction. */
 void refractor_sphere_update(void) {
-    extern void gravity_up(s128 *, s128 *);
-    extern void vec3_lerp(s128 *, s128 *, s128 *, f32);
-    s128 up, offset;
+    extern void gravity_up(vu0_q *, vu0_q *);
+    extern void vec3_lerp(vu0_q *, vu0_q *, vu0_q *, f32);
+    vu0_q up, offset;
     gravity_up(&hero_position, &up);
     vec_scale(&refractor_sphere_center_00366CD0, &up, 0.5f);
     vec_add_ab(&refractor_sphere_center_00366CD0, &refractor_sphere_center_00366CD0, &hero_position);
@@ -1205,7 +1138,6 @@ void refractor_sphere_update(void) {
 /* localdecomp:start func_L01_00366DE0 */
 extern s32 hero_state[];
 extern s32 refractor_blend_frames;
-extern f32 refractor_blend;
 
 /* Moves a 0 to 33 frame counter up while `hero_state` is 1 and down otherwise, and stores it as a
    0 to 1 blend value. */
@@ -1235,8 +1167,8 @@ extern void fill_words(void *, s32, s32);
 extern void joint_layer_hook(s32, s32, void *);
 /* Resets the spinning part: zeroes its speed and angle, clears its 64-byte joint modifier and
    attaches it to the moby's joint. */
-void refractor_spinner_init(s32 moby, s32 *speed, s32 *angle, void *joint_mod, s32 joint) {
-    *speed = 0;
+void refractor_spinner_init(s32 moby, struct RefractorSpinner2Vars *speed, s32 *angle, void *joint_mod, s32 joint) {
+    speed->unk_00 = 0;
     *angle = 0;
     fill_words(joint_mod, 0, 64);
     joint_layer_hook(moby, joint, joint_mod);
@@ -1247,43 +1179,37 @@ void refractor_spinner_init(s32 moby, s32 *speed, s32 *angle, void *joint_mod, s
 /* Spins the gadget's moving part: ramps the speed up to 1 while active and otherwise settles it
    at 0.1, advances the angle and writes the rotation quaternion about axis `index` into the
    joint modifier. */
-void refractor_spinner_update(f32 *speed, f32 *angle, f32 *joint_mod, s32 index, s32 active) {
+void refractor_spinner_update(struct RefractorSpinnerVars *speed, f32 *angle, f32 *joint_mod, s32 index, s32 active) {
     extern f32 angle_add(f32, f32);
     extern f32 fast_sin(f32);
     extern f32 fast_cos(f32);
     if (active) {
-        *speed += 0.05400000512599945f;
-        if (*speed > 1.0f) *speed = 1.0f;
+        speed->unk_00 += 0.05400000512599945f;
+        if (speed->unk_00 > 1.0f) speed->unk_00 = 1.0f;
     } else {
-        if (*speed < 0.1f) {
-            *speed += 0.012f;
-            if (*speed > 0.1f) *speed = 0.1f;
+        if (speed->unk_00 < 0.1f) {
+            speed->unk_00 += 0.012f;
+            if (speed->unk_00 > 0.1f) speed->unk_00 = 0.1f;
         } else {
-            *speed -= 0.007200000341981649f;
-            if (*speed < 0.1f) *speed = 0.1f;
+            speed->unk_00 -= 0.007200000341981649f;
+            if (speed->unk_00 < 0.1f) speed->unk_00 = 0.1f;
         }
     }
-    *angle = angle_add(*angle, *speed * 0.37699115f);
+    *angle = angle_add(*angle, speed->unk_00 * 0.37699115f);
     joint_mod[index + 4] = fast_sin(*angle * 0.5f);
     joint_mod[7] = fast_cos(*angle * 0.5f);
 }
 /* localdecomp:end func_L01_00366EA8 */
 
 /* localdecomp:start func_L01_00366FC8 */
-typedef struct {
-    u8 pad[0x1200];
-    u8 *p1200;
-    u8 pad2[0x24];
-    s32 mode1228;
-} RefractorHeldItemView;
 
-extern RefractorHeldItemView hero;
+extern struct Hero hero;
 
 /* Returns 1 when the hero's item mode is 18 and the held moby exists and is not in state 1 or 5,
    which is when the gadget's sphere is in play. */
 s32 refractor_is_deployed(void) {
-    RefractorHeldItemView *ratchet = &hero;
-    if (ratchet->mode1228 != 18 || ratchet->p1200 == 0 || ratchet->p1200[32] == 1 || ratchet->p1200[32] == 5) {
+    struct Hero *ratchet = &hero;
+    if (ratchet->item_slots[0].item != 18 || (u8 *)ratchet->item_slots[0].moby == 0 || ((u8 *)ratchet->item_slots[0].moby)[32] == 1 || ((u8 *)ratchet->item_slots[0].moby)[32] == 5) {
         return 0;
     }
     return 1;
@@ -1291,11 +1217,11 @@ s32 refractor_is_deployed(void) {
 /* localdecomp:end func_L01_00366FC8 */
 
 /* localdecomp:start func_L01_00367018 */
-extern s128 refractor_sphere_center[1] __attribute__((section(".sdata")));
+extern vu0_q refractor_sphere_center[1] __attribute__((section(".sdata")));
 extern f32 refractor_sphere_radius;
 /* When the gadget is deployed, returns 1 and writes its sphere's center and radius; otherwise
    returns 0. */
-s32 refractor_get_sphere(s128 *center, f32 *radius) {
+s32 refractor_get_sphere(vu0_q *center, f32 *radius) {
     extern s32 refractor_is_deployed(void);
     if (!refractor_is_deployed()) return 0;
     *center = refractor_sphere_center[0];
@@ -1308,25 +1234,25 @@ LINKER_REMNANT("asm/levels", func_L01_00367078);
 
 /* localdecomp:start func_L01_00367080 */
 #include "vu0.h"
-static __inline__ void sub_00367080(s128 *d, s128 *a, s128 *b) {
+static __inline__ void sub_00367080(vu0_q *d, vu0_q *a, vu0_q *b) {
     vec_sub_ba(d, a, b);
 }
-static __inline__ void add_00367080(s128 *d, s128 *a, s128 *b) {
+static __inline__ void add_00367080(vu0_q *d, vu0_q *a, vu0_q *b) {
     vec_add_ab(d, a, b);
 }
 /* Clips a beam segment against the gadget's sphere. Returns 0 if it misses; otherwise bit 0
    means the segment starts before the sphere and bit 1 that it ends beyond it, with the entry
    point in the first output and the exit point in the second (copied to the first too when only
    bit 1 is set). */
-s32 refractor_clip_segment(s128 *start, s128 *end, s128 *entry_point, s128 *exit_point) {
-    extern s32 refractor_get_sphere(s128 *, f32 *);
-    extern void segment_closest_point(s128 *, s128 *, s128 *, s128 *);
-    extern f32 vec_distance_squared_00367080(s128 *, s128 *);
+s32 refractor_clip_segment(vu0_q *start, vu0_q *end, vu0_q *entry_point, vu0_q *exit_point) {
+    extern s32 refractor_get_sphere(vu0_q *, f32 *);
+    extern void segment_closest_point(vu0_q *, vu0_q *, vu0_q *, vu0_q *);
+    extern f32 vec_distance_squared_00367080(vu0_q *, vu0_q *);
     extern f32 fast_asin(f32);
     extern f32 fast_cos(f32);
-    extern void vec_set_length_00367080(s128 *, s128 *, f32);
-    extern f32 vec3_dot(s128 *, s128 *);
-    struct { s128 plane, direction, center; f32 radius; } local;
+    extern void vec_set_length_00367080(vu0_q *, vu0_q *, f32);
+    extern f32 vec3_dot(vu0_q *, vu0_q *);
+    struct { vu0_q plane, direction, center; f32 radius; } local;
     f32 distance, half_chord, start_along, end_along, closest_along;
     s32 sides;
     if (!refractor_get_sphere(&local.plane, &local.radius)) return 0;
@@ -1358,8 +1284,6 @@ s32 refractor_clip_segment(s128 *start, s128 *end, s128 *entry_point, s128 *exit
 
 /* localdecomp:start func_L01_00367260 */
 #include "vu0.h"
-extern s32 refractor_beam_sources[] __attribute__((section(".sdata")));
-extern s32 refractor_beam_indices[] __attribute__((section(".sdata")));
 extern s32 refractor_beam_styles[] __attribute__((section(".sdata")));
 extern vu0_v4 refractor_beam_hit_points[] __attribute__((section(".sdata")));
 extern vu0_v4 refractor_beam_directions[] __attribute__((section(".sdata")));
@@ -1439,7 +1363,6 @@ LINKER_REMNANT("asm/levels", func_L01_00367580);
 /* localdecomp:start func_L01_00367590 */
 #include "vu0.h"
 
-extern s32 level_current;
 extern s32 refractor_beam_start;
 extern s32 refractor_beam_end;
 extern f32 vec_distance(void *, void *);
@@ -1478,13 +1401,12 @@ s32 refractor_spinner_at_speed(void) {
 
 /* localdecomp:start func_L01_00367688 */
 #include "vu0.h"
-typedef struct { u8 p0[0x10]; s32 x10; } Obj24_00367688;
-typedef struct { u8 p0[0x24]; Obj24_00367688 *p24; u8 p28[0x70]; s32 x98; } BeamTraceHeroMoby;
-typedef struct { u8 pad[0x25C0]; BeamTraceHeroMoby *body_moby; } BeamTraceHeroView;
-extern BeamTraceHeroView hero_00367688;
-extern s32 level_current;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s32 collision;
+} Obj24;
+extern struct Hero hero_00367688;
 extern vu0_q coll_hit_point_l01_00367688;
-extern void vec_scale(s128 *, s128 *, f32);
 extern void segment_clip_positive_00367688(void *, void *);
 extern void moby_update_bounds(void *);
 extern void camera_moby_collision_disable_00367688(s32);
@@ -1497,15 +1419,15 @@ void refractor_trace_beam(vu0_q *from, vu0_q *dir, vu0_q *out) {
     vu0_q end;
     f32 length = 40.0f;
     if (level_current == 11) length = 80.0f;
-    vec_scale((s128 *)&end, (s128 *)dir, length);
+    vec_scale((vu0_q *)&end, (vu0_q *)dir, length);
     vec_add_ab(&end, &end, from);
     segment_clip_positive_00367688(from, &end);
-    hero_00367688.body_moby->x98 = 0;
+    hero_00367688.body_moby->collision = 0;
     moby_update_bounds(hero_00367688.body_moby);
     camera_moby_collision_disable_00367688(0);
     if (coll_line(from, &end, 0, 0, 0)) *out = coll_hit_point_l01_00367688;
     else *out = end;
-    hero_00367688.body_moby->x98 = hero_00367688.body_moby->p24->x10;
+    hero_00367688.body_moby->collision = ((Obj24 *)hero_00367688.body_moby->pclass)->collision;
     moby_update_bounds(hero_00367688.body_moby);
     camera_moby_collision_restore_00367688(0);
 }
@@ -1518,68 +1440,12 @@ extern s32 refractor_power_source_00367780;
 extern f32 refractor_beam_power_00367780;
 extern s32 frame_counter_00367780;
 #include "vu0.h"
-typedef struct BeamHitMoby {
-    u8 pad0[0x24];
-    struct { u8 pad[0x46]; u8 x46; } *p24;
-    u8 pad28[0x34 - 0x28];
-    u16 flags34;
-    u8 pad36[0x68 - 0x36];
-    s32 *p68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 oclass;
-    u8 padAC[0xB8 - 0xAC];
-    struct BeamHitMoby *pB8;
-    u8 padBC[0x100 - 0xBC];
-} BeamHitMoby;
-typedef struct {
-    u8 pad[0x25C0];
-    struct BeamUpdateHeroMoby *p25C0;
-    s32 x25C4;
-} BeamUpdateHeroView;
-typedef struct BeamUpdateHeroMoby {
-    u8 pad0[0x24];
-    struct { u8 pad[0x10]; s32 x10; } *p24;
-    u8 pad28[0x98 - 0x28];
-    s32 x98;
-} BeamUpdateHeroMoby;
-typedef struct {
-    void (*f0)(void *, void *);
-    void (*f4)(void *, void *, s32);
-} BeamReceiverOps;
-typedef struct {
-    BeamHitMoby *(*f0)(void *, void *);
-    s32 (*f4)(void *, void *, void *);
-} BeamSourceOps;
-typedef struct {
-    u8 pad0[0x18];
-    BeamHitMoby *m18;
-    u8 pad1C[4];
-    vu0_v4 v20;
-} BeamCollHit;
-typedef struct {
-    u8 pad0[0x18];
-    BeamHitMoby *m18;
-    s16 x1C;
-} BeamDamageRecord;
-typedef struct {
-    s128 v;
-    u8 pad10[8];
-    u8 x18;
-    s16 x1A;
-    u8 pad1C[0x14];
-} BeamDamageInfo;
 extern BeamHitMoby *refractor_beam_receiver_00367780;
 extern vu0_v4 refractor_muzzle_point_00367780[1] __attribute__((section(".sdata")));
-typedef struct {
-    vu0_v4 pos;
-    vu0_v4 v;
-    s32 state;
-    s32 timer;
-} RefractorBeam;
 extern RefractorBeam refractor_beam_start_00367780 __attribute__((section(".sdata")));
 extern vu0_v4 refractor_muzzle_dir_00367780[1] __attribute__((section(".sdata")));
 extern u8 camera_position_00367780[];
-extern BeamCollHit coll_result;
+extern struct CollResult coll_result;
 extern BeamHitMoby *moby_array;
 extern BeamHitMoby *refractor_last_hit_moby_00367780;
 extern s32 refractor_last_hit_frame_00367780;
@@ -1589,15 +1455,11 @@ extern f32 challenge_health_scale_alt;
 extern BeamReceiverOps *class_vtable_get_00367780(s32, s32, s32);
 extern BeamSourceOps *class_vtable_get_kind0(s32, s32);
 extern void refractor_trace_beam_00367780(void *, void *, void *);
-extern void vec_set_length(void *, void *, f32);
 extern void segment_clip_positive_00367780(void *, void *);
-extern void moby_update_bounds(void *);
 extern void camera_moby_collision_disable_00367780(s32);
 extern void camera_moby_collision_restore_00367780(s32);
 extern void refractor_clamp_beam_end_00367780(void);
-extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 challenge_mode_active(void);
-extern void vec3_cross(void *, void *, void *);
 extern f32 rand_range_signed_00367780(f32, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern s32 ball_damage(void *, s32, f32, s32, void *);
@@ -1619,12 +1481,12 @@ void refractor_beam_update(BeamHitMoby *moby) {
     s32 i;
 
     if (refractor_beam_receiver_00367780 != 0) {
-        class_vtable_get_00367780(0x1860, 0, 8)->f4(refractor_beam_receiver_00367780, moby, 0);
+        class_vtable_get_00367780(0x1860, 0, 8)->unk_04(refractor_beam_receiver_00367780, moby, 0);
         refractor_beam_receiver_00367780 = 0;
     }
     if (refractor_beam_power_00367780 > 0.0f && func_L01_00367658_00367780()) {
         refractor_beam_start_00367780.pos = refractor_muzzle_point_00367780[0];
-        if (((BeamUpdateHeroView *)&hero)->x25C4 == 1) {
+        if (hero.state == 1) {
             refractor_trace_beam_00367780(camera_position_00367780, camera_position_00367780 + 0x20, &refractor_beam_start_00367780.v);
             vec_sub_ba(&tmp, &refractor_beam_start_00367780.v, &refractor_beam_start_00367780.pos);
             vec_set_length(&tmp, &tmp, 1.0f);
@@ -1634,35 +1496,35 @@ void refractor_beam_update(BeamHitMoby *moby) {
             vec_add_ab(&refractor_beam_start_00367780.v, &refractor_beam_start_00367780.v, &refractor_beam_start_00367780.pos);
         }
         segment_clip_positive_00367780(&refractor_beam_start_00367780.pos, &refractor_beam_start_00367780.v);
-        ((BeamUpdateHeroView *)&hero)->p25C0->x98 = 0;
-        moby_update_bounds(((BeamUpdateHeroView *)&hero)->p25C0);
+        ((BeamUpdateHeroMoby *)hero.body_moby)->collision = 0;
+        moby_update_bounds(hero.body_moby);
         camera_moby_collision_disable_00367780(0);
         refractor_clamp_beam_end_00367780();
-        if (coll_line(&refractor_beam_start_00367780.pos, &refractor_beam_start_00367780.v, 0, ((BeamUpdateHeroView *)&hero)->p25C0, 0)) {
-            vu0_v4 *hit_point = &coll_result.v20;
+        if (coll_line(&refractor_beam_start_00367780.pos, &refractor_beam_start_00367780.v, 0, hero.body_moby, 0)) {
+            vu0_v4 *hit_point = &coll_result.pos;
             refractor_beam_start_00367780.v = *hit_point;
-            if (coll_result.m18 != 0) {
-                if (coll_result.m18->oclass == 0x1751) {
-                    BeamHitMoby *parent = (BeamHitMoby *)coll_result.m18->p68[0x12C / 4];
-                    if (parent != 0) coll_result.m18 = parent;
+            if ((BeamHitMoby *)coll_result.moby != 0) {
+                if (((BeamHitMoby *)coll_result.moby)->oclass == 0x1751) {
+                    BeamHitMoby *parent = (BeamHitMoby *)((BeamHitMoby *)coll_result.moby)->pvar[0x12C / 4];
+                    if (parent != 0) *(BeamHitMoby **)&coll_result.moby = parent;
                 }
-                if (coll_result.m18->oclass == 0x1BA8) {
-                    i = coll_result.m18->p68[0];
-                    if (i != -1) coll_result.m18 = &moby_array[i];
+                if (((BeamHitMoby *)coll_result.moby)->oclass == 0x1BA8) {
+                    i = ((BeamHitMoby *)coll_result.moby)->pvar[0];
+                    if (i != -1) *(BeamHitMoby **)&coll_result.moby = &moby_array[i];
                 }
-                if (coll_result.m18->oclass == 0x1860 && refractor_power_source_00367780 != 0
+                if (((BeamHitMoby *)coll_result.moby)->oclass == 0x1860 && refractor_power_source_00367780 != 0
                     && ((BeamHitMoby *)refractor_power_source_00367780)->oclass == 0x11C1) {
                     source_iface = class_vtable_get_kind0(0x11C1, 8);
-                    new_target = source_iface->f0((void *)refractor_power_source_00367780, coll_result.m18);
+                    new_target = source_iface->unk_00((void *)refractor_power_source_00367780, (BeamHitMoby *)coll_result.moby);
                     if (new_target != 0) {
                         target_iface = (BeamReceiverOps *)class_vtable_get_kind0(0x1860, 8);
-                        target_iface->f0(new_target, &tmp);
-                        if (source_iface->f4(&refractor_beam_start_00367780.pos, &tmp, &tmp)) {
+                        target_iface->unk_00(new_target, &tmp);
+                        if (source_iface->unk_04(&refractor_beam_start_00367780.pos, &tmp, &tmp)) {
                             refractor_beam_start_00367780.v = tmp;
-                            target_iface->f0(new_target, &refractor_beam_start_00367780.v);
+                            target_iface->unk_00(new_target, &refractor_beam_start_00367780.v);
                             refractor_beam_receiver_00367780 = new_target;
-                            if (new_target->pB8 != 0 && new_target->pB8->oclass == 0x1751) {
-                                class_vtable_get_00367780(0x1860, 0, 8)->f4(new_target, moby, 1);
+                            if (new_target->parent != 0 && new_target->parent->oclass == 0x1751) {
+                                class_vtable_get_00367780(0x1860, 0, 8)->unk_04(new_target, moby, 1);
                             }
                         }
                     }
@@ -1674,9 +1536,9 @@ void refractor_beam_update(BeamHitMoby *moby) {
                     f32 damage;
                     s32 play_sound;
 
-                    hit_moby = coll_result.m18;
+                    hit_moby = (BeamHitMoby *)coll_result.moby;
                     if (hit_moby->oclass != 0x185F && hit_moby->oclass != 0x1B92 && (hit_moby->flags34 & 0x4000)) {
-                        vec_scale((s128 *)&damage_center, (s128 *)refractor_muzzle_dir_00367780, refractor_beam_params_00367780[5] * 0.5f);
+                        vec_scale((vu0_q *)&damage_center, (vu0_q *)refractor_muzzle_dir_00367780, refractor_beam_params_00367780[5] * 0.5f);
                         vec_add_ab(&damage_center, &damage_center, &refractor_beam_start_00367780.v);
                         if (challenge_mode_active()) {
                             if (level_current != 7 || annihilation_alt_scale_flag[0] == 0) {
@@ -1691,17 +1553,17 @@ void refractor_beam_update(BeamHitMoby *moby) {
                         qzero(&tmp);
                         tmp.z = 1.0f;
                         vec3_cross(&push, refractor_muzzle_dir_00367780, &tmp);
-                        vec_scale((s128 *)&push, (s128 *)&push, rand_range_signed_00367780(0.15f, 0.3f));
+                        vec_scale((vu0_q *)&push, (vu0_q *)&push, rand_range_signed_00367780(0.15f, 0.3f));
                         damage_info_fill(&hit_info, moby, 0x210000, damage, &push);
-                        hit_info.x18 = 9;
-                        hit_info.x1A = moby->oclass;
+                        hit_info.unk_18 = 9;
+                        hit_info.oclass = moby->oclass;
                         ball_damage(&damage_center, 0, refractor_beam_params_00367780[5] * 1.2f, 0, &hit_info);
                         if (class_vtable_get_kind0(0x11C1, 8) == 0) {
                             play_sound = 0;
-                        } else if (moby_is_class_500_to_540(hit_moby) || (hit_moby->p24 != 0 && hit_moby->p24->x46 == 0x16)
+                        } else if (moby_is_class_500_to_540(hit_moby) || (hit_moby->pclass != 0 && hit_moby->pclass->x46 == 0x16)
                                    || (damage_record = moby_damage_record(hit_moby)) == 0) {
                             if (hit_moby == refractor_last_hit_moby_00367780 && frame_counter_00367780 - refractor_last_hit_frame_00367780 <= 0x31) play_sound = 0;
-                        } else if (damage_record->m18 == moby && damage_record->x1C <= 0x30) {
+                        } else if (damage_record->unk_18 == moby && damage_record->unk_1C <= 0x30) {
                             play_sound = 0;
                         }
                         if (play_sound) {
@@ -1713,8 +1575,8 @@ void refractor_beam_update(BeamHitMoby *moby) {
                 }
             }
         }
-        ((BeamUpdateHeroView *)&hero)->p25C0->x98 = ((BeamUpdateHeroView *)&hero)->p25C0->p24->x10;
-        moby_update_bounds(((BeamUpdateHeroView *)&hero)->p25C0);
+        ((BeamUpdateHeroMoby *)hero.body_moby)->collision = ((BeamUpdateHeroMoby *)hero.body_moby)->pclass->x10;
+        moby_update_bounds(hero.body_moby);
         camera_moby_collision_restore_00367780(0);
         if (refractor_beam_start_00367780.state != 1) {
             if (refractor_beam_start_00367780.state == 2) refractor_beam_start_00367780.timer = 0;
@@ -1727,8 +1589,8 @@ void refractor_beam_update(BeamHitMoby *moby) {
         vec_add_ab(&refractor_beam_start_00367780.v, &refractor_beam_start_00367780.v, &refractor_beam_start_00367780.pos);
         segment_clip_positive_00367780(&refractor_beam_start_00367780.pos, &refractor_beam_start_00367780.v);
         refractor_clamp_beam_end_00367780();
-        if (coll_line(&refractor_beam_start_00367780.pos, &refractor_beam_start_00367780.v, 0, ((BeamUpdateHeroView *)&hero)->p25C0, 0)) {
-            vu0_v4 *hit_point = &coll_result.v20;
+        if (coll_line(&refractor_beam_start_00367780.pos, &refractor_beam_start_00367780.v, 0, hero.body_moby, 0)) {
+            vu0_v4 *hit_point = &coll_result.pos;
             refractor_beam_start_00367780.v = *hit_point;
         }
         if (refractor_beam_start_00367780.state == 1) {
@@ -1743,21 +1605,18 @@ void refractor_beam_update(BeamHitMoby *moby) {
 
 /* localdecomp:start func_L01_00367EE0 */
 extern s32 refractor_beam_state;
-extern f32 refractor_blend;
-extern f32 refractor_spinner_speed;
 extern f32 refractor_unfold_segments;
-extern f32 refractor_beam_power;
 /* Spawns this frame's glow sprites at the gadget's muzzle: flares that grow as the part spins
    up, a second set in front while the blend value is above 0, and a colored flare while the
    sphere is out, purple when powered. */
-void refractor_glow_spawn(void *moby) {
- extern void moby_joint_point_local(void *,s32,S_38C110v *);
- extern void vec_scale(s128 *,s128 *,f32);
+void refractor_glow_spawn(struct Moby *moby) {
+ extern void moby_joint_point_local(void *,s32,vu0_v4 *);
+ extern void vec_scale(vu0_q *,vu0_q *,f32);
  extern f32 rand_range(f32,f32);
  extern s32 colour_lerp(s32,s32,f32);
  extern void particle_spawn_on_moby(void *,void *,u32,s32,s32,f32,f32,s32,s32,s32,f32,s32,s32);
- S_38C110v muzzle;
- S_38C110v front_point;
+ vu0_v4 muzzle;
+ vu0_v4 front_point;
  s32 color;
  s32 mode;
  moby_joint_point_local(moby,0,&muzzle);
@@ -1766,8 +1625,8 @@ void refractor_glow_spawn(void *moby) {
  if(mode==1) {
   f32 spin_speed=refractor_spinner_speed;
   if(refractor_blend>0.0f) {
-   vec_scale((s128 *)&front_point,&refractor_muzzle_dir,0.75f);
-   __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%2\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "=m"(*(S_38C110v *)&front_point) : "m"(*(S_38C110v *)&front_point),"i"(&refractor_muzzle_point) : "vf1","vf2","memory");
+   vec_scale((vu0_q *)&front_point,&refractor_muzzle_dir,0.75f);
+   __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%2\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "=m"(*(vu0_v4 *)&front_point) : "m"(*(vu0_v4 *)&front_point),"i"(&refractor_muzzle_point) : "vf1","vf2","memory");
    spin_speed=refractor_spinner_speed;
   }
   if(spin_speed<1.0f) {
@@ -1806,11 +1665,9 @@ void refractor_glow_spawn(void *moby) {
 
 /* localdecomp:start func_L01_00368478 */
 #include "vu0.h"
-extern s32 frame_counter;
-extern f32 refractor_sphere_radius;
 /* Draws one laser beam from the record's origin to its target as two counter-rotating ribbons,
    with a color pulsing between its two colors and a scrolling texture. */
-void refractor_beam_ribbons_draw(u8 *beam) {
+void refractor_beam_ribbons_draw(struct RefractorBeamRibbonsRecord *beam) {
     extern f32 fast_fmod(f32,f32);
     extern f32 fast_sin(f32);
     extern s32 colour_lerp(s32,s32,f32);
@@ -1818,17 +1675,17 @@ void refractor_beam_ribbons_draw(u8 *beam) {
     extern f32 fast_atan2(f32,f32);
     extern f32 angle_wrap_front(f32);
     extern void fx_ring_fan(void *,s32,f32,s32,s32,s32);
-    S_38C110v angles, delta;
-    s128 ribbon_matrix[4], beam_basis[4], roll_matrix[4];
+    vu0_v4 angles, delta;
+    vu0_q ribbon_matrix[4], beam_basis[4], roll_matrix[4];
     s32 color;
     f32 scroll, roll;
-    color=colour_lerp(*(s32 *)(beam+8),*(s32 *)(beam+12),
+    color=colour_lerp(beam->unk_08,beam->unk_0C,
           (fast_sin(fast_fmod((f32)frame_counter,112.83333587646484f)/112.83333587646484f*6.2831855f)+1.0f)*0.5f);
-    scroll=fast_fmod((f32)frame_counter,(*(f32 *)(beam+4)*60.0f*5.0f+2.0f)/6.0f)/
-             ((*(f32 *)(beam+4)*60.0f*5.0f+2.0f)/6.0f);
-    roll=fast_fmod((f32)frame_counter,(*(f32 *)(beam+4)*60.0f*10.0f*5.0f+2.0f)/6.0f)/
-          ((*(f32 *)(beam+4)*60.0f*10.0f*5.0f+2.0f)/6.0f)*6.2831855f;
-    vec_sub_ba(&delta, (S_38C110v *)(beam+0x30), (S_38C110v *)(beam+0x20));
+    scroll=fast_fmod((f32)frame_counter,(beam->unk_04*60.0f*5.0f+2.0f)/6.0f)/
+             ((beam->unk_04*60.0f*5.0f+2.0f)/6.0f);
+    roll=fast_fmod((f32)frame_counter,(beam->unk_04*60.0f*10.0f*5.0f+2.0f)/6.0f)/
+          ((beam->unk_04*60.0f*10.0f*5.0f+2.0f)/6.0f)*6.2831855f;
+    vec_sub_ba(&delta, &beam->unk_30, &beam->unk_20);
     angles.x=0.0f;
     angles.y=-fast_atan2(vec_length_xy(&delta),delta.z)+1.5707964f;
     angles.z=fast_atan2(delta.x,delta.y);
@@ -1838,20 +1695,20 @@ void refractor_beam_ribbons_draw(u8 *beam) {
     angles.z=angle_wrap_front(roll);
     matrix_from_angles(roll_matrix,&angles);
     mat4_multiply(ribbon_matrix,beam_basis,roll_matrix);
-    ribbon_matrix[3]=*(s128 *)(beam+0x20);
+    ribbon_matrix[3]=*(vu0_q *)&beam->unk_20;
     vec_scale(&ribbon_matrix[0],&ribbon_matrix[0],refractor_sphere_radius);
     vec_scale(&ribbon_matrix[1],&ribbon_matrix[1],refractor_sphere_radius);
     vec_scale(&ribbon_matrix[2],&ribbon_matrix[2],refractor_sphere_radius);
-    fx_ring_fan(ribbon_matrix,*(s32 *)beam,scroll,color,*(s32 *)(beam+0x10),1);
+    fx_ring_fan(ribbon_matrix,beam->texture,scroll,color,beam->mode,1);
     scroll+=0.5f;
     angles.z=angle_wrap_front(-roll);
     matrix_from_angles(roll_matrix,&angles);
     mat4_multiply(ribbon_matrix,beam_basis,roll_matrix);
-    ribbon_matrix[3]=*(s128 *)(beam+0x20);
+    ribbon_matrix[3]=*(vu0_q *)&beam->unk_20;
     vec_scale(&ribbon_matrix[0],&ribbon_matrix[0],refractor_sphere_radius);
     vec_scale(&ribbon_matrix[1],&ribbon_matrix[1],refractor_sphere_radius);
     vec_scale(&ribbon_matrix[2],&ribbon_matrix[2],refractor_sphere_radius);
-    fx_ring_fan(ribbon_matrix,*(s32 *)beam,scroll,color,*(s32 *)(beam+0x10),1);
+    fx_ring_fan(ribbon_matrix,beam->texture,scroll,color,beam->mode,1);
 }
 /* localdecomp:end func_L01_00368478 */
 
@@ -1870,7 +1727,6 @@ extern s32 refractor_beam_colors_003687C8[] __attribute__((section(".sdata")));
 extern vu0_v4 refractor_beam_hit_points_003687C8[] __attribute__((section(".sdata")));
 extern vu0_v4 refractor_beam_directions_003687C8[] __attribute__((section(".sdata")));
 extern f32 refractor_sphere_radius_003687C8;
-extern f32 refractor_blend;
 __asm__(".extern D_L01_001E1C28_003687C8, 4");
 /* Draws the beams hitting the sphere. Styles 1 to 3 are blue by default and 4 to 6 pink; styles
    2 and 5 add a second ribbon to the point mirrored past the closest approach to the center, and
@@ -1878,7 +1734,7 @@ __asm__(".extern D_L01_001E1C28_003687C8, 4");
 void refractor_incoming_beams_draw(s32 unused, vu0_v4 *center) {
     extern s32 colour_lerp(s32, s32, f32);
     extern void refractor_beam_ribbons_draw_003687C8(RefractorBeamRibbon *);
-    extern void vec_scale(s128 *, s128 *, f32);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void segment_closest_point_003687C8(vu0_v4 *, vu0_v4 *, vu0_v4 *, vu0_v4 *);
     vu0_v4 ahead, closest, past;
     RefractorBeamRibbon beam;
@@ -1938,7 +1794,7 @@ void refractor_incoming_beams_draw(s32 unused, vu0_v4 *center) {
         }
         if (styles[i] != 3 && styles[i] != 6) {
             vu0_v4 *hit_point = &refractor_beam_hit_points_003687C8[i];
-            vec_scale((s128 *)&ahead, (s128 *)&refractor_beam_directions_003687C8[i], refractor_sphere_radius_003687C8);
+            vec_scale((vu0_q *)&ahead, (vu0_q *)&refractor_beam_directions_003687C8[i], refractor_sphere_radius_003687C8);
             vec_add_ba(&ahead, &ahead, hit_point);
             segment_closest_point_003687C8(&closest, hit_point, &ahead, center);
             vec_sub_ab(&past, &closest, hit_point);
@@ -1953,43 +1809,24 @@ void refractor_incoming_beams_draw(s32 unused, vu0_v4 *center) {
 /* localdecomp:end func_L01_003687C8 */
 
 /* localdecomp:start func_L01_00368B30 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_368B30;
-typedef struct {
-    V4_368B30 pos[4];
-    u32 rgba[4];
-    f32 uv[4][2];
-    unsigned long count;
-    unsigned long tex;
-    unsigned long tex0;
-    unsigned long alpha;
-} RefractorFlashQuad;
-typedef struct { u8 pad0[0x150]; s16 x150; s16 x152; } FlashScreenSize;
-extern s128 hero_position;
-extern FlashScreenSize screen_state;
-extern s32 frame_counter;
+extern struct ScreenState screen_state;
 extern f32 refractor_sphere_radius_00368B30;
-extern V4_368B30 refractor_muzzle_point_00368B30 __attribute__((section(".sdata")));
-extern V4_368B30 refractor_muzzle_dir_00368B30 __attribute__((section(".sdata")));
-extern f32 refractor_blend;
-extern f32 refractor_unfold_segments;
+extern vu0_v4 refractor_muzzle_point_00368B30 __attribute__((section(".sdata")));
+extern vu0_v4 refractor_muzzle_dir_00368B30 __attribute__((section(".sdata")));
 extern s32 refractor_flash_timer;
-extern s32 refractor_beam_start;
-extern s32 refractor_beam_end;
-extern s32 refractor_beam_state;
-extern f32 refractor_beam_params[];
-extern V4_368B30 camera_transform_00368B30;
+extern vu0_v4 camera_transform_00368B30;
 
 /* Draw callback of the gadget: the pulsing sphere, a second inner shape while unfolded, the
    glows at the end of the outgoing beam, the incoming beams, a screen flash and a flare quad at
    the muzzle while a countdown runs. */
-void refractor_draw(u8 *moby) {
+void refractor_draw(struct Moby *moby) {
     extern void gravity_up(void *, void *);
     extern f32 fast_fmod(f32, f32);
     extern f32 fast_sin(f32);
     extern s32 colour_lerp(s32, s32, f32);
     extern void vec3_cross(void *, void *, void *);
     extern void vec_set_length(void *, void *, f32);
-    extern void vec_scale(s128 *, s128 *, f32);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void fx_ring_fan(void *, s32, f32, s32, s32, s32);
     extern void fx_beam_rings(void *, void *);
     extern void packet_set_gs_register_00368B30(s32, unsigned long);
@@ -1999,17 +1836,17 @@ void refractor_draw(u8 *moby) {
     extern void gravity_direction(void *, void *, s32);
     extern void fx_quad_setup(void *, s32, s32, s32);
     extern void fx_quad_draw(void *, s32, s32);
-    V4_368B30 up;
-    V4_368B30 sphere_matrix[4];
-    V4_368B30 b;
-    V4_368B30 flare_pos;
+    vu0_v4 up;
+    vu0_v4 sphere_matrix[4];
+    vu0_v4 b;
+    vu0_v4 flare_pos;
     RefractorFlashQuad quad;
-    V4_368B30 from_camera;
-    V4_368B30 e;
-    V4_368B30 quad_center;
-    V4_368B30 side;
-    V4_368B30 quad_up;
-    V4_368B30 k;
+    vu0_v4 from_camera;
+    vu0_v4 e;
+    vu0_v4 quad_center;
+    vu0_v4 side;
+    vu0_v4 quad_up;
+    vu0_v4 k;
     f32 pulse;
     f32 phase;
     f32 flare_alpha;
@@ -2031,12 +1868,12 @@ void refractor_draw(u8 *moby) {
     vec3_cross(&sphere_matrix[1], &up, &refractor_muzzle_dir_00368B30);
     vec_set_length(&sphere_matrix[1], &sphere_matrix[1], 1.0f);
     vec3_cross(&sphere_matrix[0], &refractor_muzzle_dir_00368B30, &sphere_matrix[1]);
-    sphere_matrix[3] = *(V4_368B30 *)refractor_sphere_center;
+    sphere_matrix[3] = *(vu0_v4 *)refractor_sphere_center;
     vec_scale(&sphere_matrix[0], &sphere_matrix[0], refractor_sphere_radius_00368B30);
     vec_scale(&sphere_matrix[1], &sphere_matrix[1], refractor_sphere_radius_00368B30);
     vec_scale(&sphere_matrix[2], &sphere_matrix[2], refractor_sphere_radius_00368B30);
     fx_ring_fan(&sphere_matrix[0], 0x30, phase, color, segments, 1);
-    if (moby[0x20] != 4) {
+    if (moby->state != 4) {
         color_a = 0xB43264;
         color_b = 0x801028;
         if (refractor_blend > 0.0f) {
@@ -2069,7 +1906,7 @@ void refractor_draw(u8 *moby) {
     if (refractor_flash_timer != 0) {
         if (refractor_flash_timer >= 0x1D) {
             packet_set_gs_register_00368B30(0x42, 0x48);
-            fx_screen_rect(0, screen_state.x152, 0, screen_state.x150, (s32)0x80808080);
+            fx_screen_rect(0, screen_state.height, 0, screen_state.width, (s32)0x80808080);
         }
         vec_scale(&flare_pos, &refractor_muzzle_dir_00368B30, 0.75f);
         vec_add_ab(&flare_pos, &flare_pos, &refractor_muzzle_point_00368B30);
@@ -2106,13 +1943,7 @@ void refractor_draw(u8 *moby) {
 LINKER_REMNANT("asm/levels", func_L01_003691D0);
 
 /* localdecomp:start func_L01_003691D8 */
-typedef struct { u8 pad0[0x24]; f32 scale; } RedGlowClass;
-typedef struct {
- u8 pad0[0x10]; s128 pos; u8 state; u8 pad21[3]; RedGlowClass *cls;
- u8 pad28[4]; f32 scale; u8 pad30[4]; u16 flags;
- u8 pad36[0x62]; s32 data; u8 pad9C[0x24]; s128 rot[3]; f32 angles[4];
-} RedGlowMoby;
-extern s128 camera_transform[];
+extern vu0_q camera_transform[];
 /* Update of a red glowing object. In state 1 it turns and queues its glow while within 40 units
    of view; state 2 sets off an explosion if near, hides and disables the moby and moves to state
    3. */
@@ -2125,12 +1956,12 @@ void red_glow_update(RedGlowMoby *moby) {
  extern f32 vec_distance_squared(void *,void *);
  extern void moby_sounds_stop(void *,s32);
  extern void explosion_spawn(void *,s32,s32,s32,s32,s32,s32,s32,f32,f32,f32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
- S_38C110v bounds;
+ vu0_v4 bounds;
  if(moby->flags & 0x80) return;
  switch(moby->state) {
  case 3: break;
  case 1:
-  *(s128 *)&bounds=moby->pos;
+  *(vu0_q *)&bounds=moby->pos;
   bounds.w=moby->scale/moby->cls->scale/1.5f*1.4f;
   if(sphere_frustum_classify(&bounds,40.0f)==-1) return;
   moby->angles[2]=angle_add(moby->angles[2],0.03141593f);
@@ -2170,7 +2001,7 @@ void red_glow_draw(RedGlowMoby *moby) {
     extern void particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     vu0_v4 spawn_point;
     vu0_v4 velocity;
-    s128 *center;
+    vu0_q *center;
     f32 distance, fade, scale, glow_size;
     s32 count, life;
     u32 color;
@@ -2202,54 +2033,33 @@ void red_glow_draw(RedGlowMoby *moby) {
 
 /* localdecomp:start func_L01_00369700 */
 #include "vu0.h"
-typedef struct { u8 pad0; u8 kind; u8 pad2[0xEE]; } Row_00369700;
-typedef struct { u8 pad0[0x1A4]; u8 *table; } ParticleTextureTable;
 extern s32 infector_empty_sound_armed;
 extern u16 D_001A8BB0[];
-extern u8 item_weapon_rows[];
-extern Row_00369700 weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 __asm__(".extern D_L01_001DD7F0, 4");
-extern s128 infector_muzzle_offset[] __attribute__((section(".sdata")));
+extern vu0_q infector_muzzle_offset[] __attribute__((section(".sdata")));
 
 extern s32 game_mode_current;
-extern u8 *hero_pad;
-extern s128 camera_forward[];
-extern ParticleTextureTable particle_type_textures;
+extern struct Pad *hero_pad;
+extern vu0_q camera_forward[];
+extern SuckVortexRefractDrawParticleTextureTable particle_type_textures;
 extern u8 zero_vector[] __attribute__((section(".sdata")));
-typedef struct {
-    u8 p0[0x80];
-    s128 x80;
-    u8 p90[0x1210 - 0x90];
-    s32 x1210;
-    u8 p1214[0x1220 - 0x1214];
-    s32 x1220;
-    u8 p1224[0x16B0 - 0x1224];
-    s32 x16B0;
-    u8 p16B4[0x25C0 - 0x16B4];
-    u8 *x25C0;
-    s32 x25C4;
-    u8 p25C8[0x25ED - 0x25C8];
-    u8 x25ED;
-    u8 p25EE[0x2874 - 0x25EE];
-    s16 x2874;
-} H_00369700;
-#define H369700 (*(H_00369700 *)&D_001A4BE0)
 /* Update of the Infector (class 0x1861): sets the model variant from the upgrade level, throws a
    shot and its spray when fire is pressed and ammo allows, and puffs green drips and smoke from
    the muzzle. The drip speed is the y component of the offset vector `infector_muzzle_offset`. */
-void infector_update(u8 *moby) {
-    extern s32 hero_ground_carry_check(u8 *);
+void infector_update(struct Moby *moby) {
+    extern s32 hero_ground_carry_check(struct Moby *);
     extern void help_show(s32, s32);
     extern void hero_change_state(s32, s32);
     extern void vec_rotate_by_matrix(void *, void *, void *);
     extern s32 timer_tick(void *);
-    extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
+    extern void moby_anim_blend_flags(struct Moby *, s32, s32, s32, s32);
     extern s32 ammo_use(s32, s32);
-    extern s32 moby_play_sound(s32, s32, u8 *);
+    extern s32 moby_play_sound(s32, s32, struct Moby *);
     extern void hero_fire_anim(s32);
-    extern void moby_anim_blend(u8 *, s32, s32, s32);
+    extern void moby_anim_blend(struct Moby *, s32, s32, s32);
     extern void infector_shot_spawn_00369700(void *, void *, void *) __asm__("func_L01_00369D80");
-    extern void infector_throw_spray(u8 *, void *, void *);
+    extern void infector_throw_spray(struct Moby *, void *, void *);
     extern void hero_fire_stop(void);
     extern s32 ammo_get(s32);
     extern s32 rand_int(s32, s32);
@@ -2257,50 +2067,50 @@ void infector_update(u8 *moby) {
     extern void gravity_up(void *, void *);
     extern f32 rand_range(f32, f32);
     extern void vec_set_length(void *, void *, f32);
-    extern s32 func_0013D3E0(void);
+    extern s32 random_next(void);
     extern void particle_spawn_spark(void *, void *, s32, f32, f32);
-    Row_00369700 *weapon_row;
-    s128 muzzle_pos;
-    s128 direction;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct WeaponRow *weapon_row;
+    vu0_q muzzle_pos;
+    vu0_q direction;
+    struct InfectorVars *pvars = moby->pvar;
     hero_ground_carry_check(moby);
-    if (moby[0x20] == 0) {
-        *(s32 *)pvars = 0;
-        moby[0x20] = 1;
-        *(s32 *)(pvars + 12) = 0;
+    if (moby->state == 0) {
+        pvars->timer = 0;
+        moby->state = 1;
+        pvars->unk_0C = 0;
         infector_empty_sound_armed = 1;
-        *(s32 *)(pvars + 24) = 25;
+        pvars->unk_18 = 25;
     }
-    if (D_001A8BB0[0] == 0 && (&weapon_table_l01[item_weapon_rows[0x37]])->kind == 0) help_show(0x1517, 0x122);
-    if (H369700.x25C4 == 1) hero_change_state(29, 1);
-    vec_rotate_by_matrix(&muzzle_pos, infector_muzzle_offset, moby + 0xC0);
-    vec_add_ab(&muzzle_pos, &muzzle_pos, moby + 0x10);
+    if (D_001A8BB0[0] == 0 && (&weapon_table_l01[item_weapon_rows[0x37]])->level == 0) help_show(0x1517, 0x122);
+    if (hero.state == 1) hero_change_state(29, 1);
+    vec_rotate_by_matrix(&muzzle_pos, infector_muzzle_offset, moby->matrix);
+    vec_add_ab(&muzzle_pos, &muzzle_pos, &moby->position);
     weapon_row = &weapon_table_l01[item_weapon_rows[0x37]];
-    if (weapon_row->kind >= 3) *(s16 *)(moby + 0x7C) = 7;
-    if ((&weapon_table_l01[item_weapon_rows[0x37]])->kind == 2) *(s16 *)(moby + 0x7C) = 3;
-    else if ((&weapon_table_l01[item_weapon_rows[0x37]])->kind == 1) *(s16 *)(moby + 0x7C) = 1;
-    if ((&weapon_table_l01[item_weapon_rows[0x37]])->kind != 0) ((f32 *)infector_muzzle_offset)[1] = -0.8199999928474426f;
+    if (weapon_row->level >= 3) moby->bangles = 7;
+    if ((&weapon_table_l01[item_weapon_rows[0x37]])->level == 2) moby->bangles = 3;
+    else if ((&weapon_table_l01[item_weapon_rows[0x37]])->level == 1) moby->bangles = 1;
+    if ((&weapon_table_l01[item_weapon_rows[0x37]])->level != 0) ((f32 *)infector_muzzle_offset)[1] = -0.8199999928474426f;
     else ((f32 *)infector_muzzle_offset)[1] = -0.75f;
     timer_tick(pvars);
-    if (moby[0x42] == moby[0x43] && (moby[0x60] & 2)) moby_anim_blend_flags(moby, 1, 0, 2, 0);
-    if (game_mode_current == 0 && H369700.x25ED == 0 &&
-        ((*(s32 *)(hero_pad + 0x1A4) & H369700.x1210) ||
-         ((*(s32 *)(hero_pad + 0x1A0) & 8) && H369700.x25C4 == 29)) &&
-        H369700.x1220 >= 19) {
-        if (*(s32 *)pvars == 0) {
+    if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2)) moby_anim_blend_flags(moby, 1, 0, 2, 0);
+    if (game_mode_current == 0 && hero.no_firing == 0 &&
+        ((hero_pad->pressed & hero.item_slots[0].fire_button) ||
+         ((hero_pad->held & 8) && hero.state == 29)) &&
+        hero.item_slots[0].ticks >= 19) {
+        if (pvars->timer == 0) {
             if (ammo_use(-1, 1)) {
                 moby_play_sound(0, 0, moby);
                 infector_empty_sound_armed = 1;
                 hero_fire_anim(-1);
                 moby_anim_blend(moby, 2, 0, 0);
-                *(s32 *)pvars = 37;
-                if (H369700.x2874) vec_scale(&direction, (s128 *)(moby + 0xD0), -1.0f);
-                else if (H369700.x25C4 == 29 || H369700.x16B0 != 0) direction = camera_forward[0];
-                else direction = *(s128 *)(H369700.x25C0 + 0xC0);
+                pvars->timer = 37;
+                if (hero.gun_points_up) vec_scale(&direction, &moby->matrix[1], -1.0f);
+                else if (hero.state == 29 || hero.look_cam_mode != 0) direction = camera_forward[0];
+                else direction = *(vu0_q *)&hero.body_moby->matrix[0];
                 infector_shot_spawn_00369700(moby, &muzzle_pos, &direction);
                 infector_throw_spray(moby, &muzzle_pos, &direction);
             } else {
-                if ((*(s32 *)(hero_pad + 0x1A4) & H369700.x1210) || infector_empty_sound_armed == 1) {
+                if ((hero_pad->pressed & hero.item_slots[0].fire_button) || infector_empty_sound_armed == 1) {
                     moby_play_sound(2, 0, moby);
                     infector_empty_sound_armed = 0;
                 }
@@ -2308,26 +2118,25 @@ void infector_update(u8 *moby) {
             }
         }
     } else hero_fire_stop();
-    if (H369700.x25ED == 0 && H369700.x1220 >= 19 && ammo_get(-1)) {
+    if (hero.no_firing == 0 && hero.item_slots[0].ticks >= 19 && ammo_get(-1)) {
         s32 i;
         for (i = 0; i < 1; i++) {
             s32 life = (rand_int(10, 20) * 5 + 2) / 6;
             u8 *particle = particle_spawn_sprite(&muzzle_pos, zero_vector, life, 0x5A182, rand_int(1, 4), 0x30, 0, 63000.00390625f, 31500.001953125f, 0.000800000037997961f, 0);
             if (particle) particle[2] = *particle_type_textures.table;
         }
-        gravity_up(&H369700.x80, &direction);
+        gravity_up(&*(vu0_q *)&hero.pos, &direction);
         vec_set_length(&direction, &direction, rand_range(0.004999999888241291f, 0.014999999664723873f));
         ((f32 *)&muzzle_pos)[0] += rand_range(-0.07500000298023224f, 0.07500000298023224f);
         ((f32 *)&muzzle_pos)[1] += rand_range(-0.07500000298023224f, 0.07500000298023224f);
         ((f32 *)&muzzle_pos)[2] += rand_range(-0.07500000298023224f, 0.07500000298023224f);
-        if (func_0013D3E0() % 12 == 0) particle_spawn_spark(&muzzle_pos, &direction, 0x4005A182, -1.0f, 0.0f);
+        if (random_next() % 12 == 0) particle_spawn_spark(&muzzle_pos, &direction, 0x4005A182, -1.0f, 0.0f);
     }
 }
 /* localdecomp:end func_L01_00369700 */
 
 /* localdecomp:start func_L01_00369C48 */
 #include "vu0.h"
-typedef int Q_00369C48 __attribute__((mode(TI)));
 /* Spawns a green gas cloud at a random point within 0.6 units around `center`. */
 void infector_splash_gas(vu0_v4 *center) {
     extern f32 rand_angle(void);
@@ -2351,7 +2160,7 @@ void infector_splash_gas(vu0_v4 *center) {
         point.y=fast_sin(angle)*radius;
         point.z=0.0f;
         {
-            Q_00369C48 qa, qb, qr;
+            vu0_q qa, qb, qr;
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*center));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(point));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qb), "j"(qa));
@@ -2366,14 +2175,14 @@ void infector_splash_gas(vu0_v4 *center) {
 /* localdecomp:start func_L01_00369D80 */
 typedef struct {
     u8 pad[0x1C];
-    s32 f1C;
+    s32 unk_1C;
 } S_00369D80_1C;
 
 typedef struct {
     u8 pad[0x68];
-    S_00369D80_1C *f68;
+    S_00369D80_1C *pvars;
     u8 pad2[0x4C];
-    s32 fB8;
+    s32 unk_B8;
 } S_00369D80;
 
 extern s32 rand_int(s32, s32);
@@ -2384,16 +2193,16 @@ extern void *infector_blob_spawn(void *, void *, s32);
    place. */
 void infector_shot_spawn(S_00369D80 *weapon, void *position, void *direction) {
     S_00369D80_1C *pvars;
-    void *shot;
+    S_00369D80 *shot;
     s32 ticks;
 
-    pvars = weapon->f68;
+    pvars = weapon->pvars;
     ticks = rand_int(15, 45);
-    pvars->f1C = (ticks * 5 + 2) / 6;
+    pvars->unk_1C = (ticks * 5 + 2) / 6;
     vec_scale(direction, direction, 0.2f);
     shot = infector_blob_spawn(position, direction, 0);
     if (shot != 0) {
-        ((S_00369D80 *)shot)->fB8 = weapon->fB8;
+        shot->unk_B8 = weapon->unk_B8;
     }
 }
 /* localdecomp:end func_L01_00369D80 */

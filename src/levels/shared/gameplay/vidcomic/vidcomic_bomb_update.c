@@ -2,10 +2,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_0034EB98 */
-typedef struct { u8 pad[0x18]; s32 x18; } VidcomicBombVars;
-typedef struct { u8 pad[0x10]; u8 x10[0x10]; u8 x20; u8 pad21[0x68 - 0x21]; VidcomicBombVars *x68; } VidcomicBomb;
+typedef struct {
+    /* 0x00 */ u8 pad[0x18];
+    /* 0x18 */ s32 elapsed;
+} VidcomicBombVars;
 __asm__(".extern D_L30_001DD61C, 4");
 __asm__(".extern D_L30_001DD634, 4");
 __asm__(".extern D_L30_001DD638, 4");
@@ -71,7 +74,7 @@ extern void vidcomic_bomb_arc_update(u8 *, u8 *);
 extern void vidcomic_bomb_spoke_update(u8 *, u8 *);
 extern void vidcomic_bomb_streak_update(u8 *, u8 *);
 extern void vidcomic_attached_glow_update(u8 *, u8 *);
-extern void vidcomic_bomb_move(VidcomicBomb *);
+extern void vidcomic_bomb_move(struct Moby *);
 extern s32 timer_tick(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void particle_l03_emitter_update(void *, void *);
@@ -85,27 +88,27 @@ extern void vidcomic_ball_damage(u8 *, void *, s32, s32, s32, s32, f32, f32);
 /* Update of the vid-comic bomb. It sets up five particle emitters once. In flight it moves,
    emits particles and counts down its fuse; when it explodes it plays a sound and deals damage
    whose radius grows over the first frames, then removes itself. */
-void vidcomic_bomb_update(VidcomicBomb *moby) {
-    VidcomicBombVars *pvars = moby->x68;
+void vidcomic_bomb_update(struct Moby *moby) {
+    VidcomicBombVars *pvars = moby->pvar;
     s32 i;
     s32 elapsed;
 
     if (vidcomic_bomb_emitters_ready == 0) {
         vidcomic_bomb_emitters_ready = 1;
-        particle_emitter_init(&vidcomic_bomb_ember_emitter, vidcomic_bomb_ember_max_life, vidcomic_bomb_ember_min_life, vidcomic_bomb_ember_rate, vidcomic_bomb_ember_texture, (void *)vidcomic_bomb_ember_update);
-        particle_emitter_init(&vidcomic_bomb_arc_emitter, vidcomic_bomb_arc_max_life, vidcomic_bomb_arc_min_life, vidcomic_bomb_arc_rate, vidcomic_bomb_arc_texture, (void *)vidcomic_bomb_arc_update);
-        particle_emitter_init(&vidcomic_bomb_spoke_emitter, vidcomic_bomb_spoke_max_life, vidcomic_bomb_spoke_min_life, vidcomic_bomb_spoke_rate, vidcomic_bomb_spoke_texture, (void *)vidcomic_bomb_spoke_update);
-        particle_emitter_init(&vidcomic_bomb_streak_emitter, vidcomic_bomb_streak_max_life, vidcomic_bomb_streak_min_life, vidcomic_bomb_streak_rate, vidcomic_bomb_streak_texture, (void *)vidcomic_bomb_streak_update);
-        particle_emitter_init(&vidcomic_bomb_glow_emitter, vidcomic_bomb_glow_max_life, vidcomic_bomb_glow_min_life, vidcomic_bomb_glow_rate, vidcomic_bomb_glow_texture, (void *)vidcomic_attached_glow_update);
+        particle_emitter_init(&vidcomic_bomb_ember_emitter, vidcomic_bomb_ember_max_life, vidcomic_bomb_ember_min_life, vidcomic_bomb_ember_rate, vidcomic_bomb_ember_texture, vidcomic_bomb_ember_update);
+        particle_emitter_init(&vidcomic_bomb_arc_emitter, vidcomic_bomb_arc_max_life, vidcomic_bomb_arc_min_life, vidcomic_bomb_arc_rate, vidcomic_bomb_arc_texture, vidcomic_bomb_arc_update);
+        particle_emitter_init(&vidcomic_bomb_spoke_emitter, vidcomic_bomb_spoke_max_life, vidcomic_bomb_spoke_min_life, vidcomic_bomb_spoke_rate, vidcomic_bomb_spoke_texture, vidcomic_bomb_spoke_update);
+        particle_emitter_init(&vidcomic_bomb_streak_emitter, vidcomic_bomb_streak_max_life, vidcomic_bomb_streak_min_life, vidcomic_bomb_streak_rate, vidcomic_bomb_streak_texture, vidcomic_bomb_streak_update);
+        particle_emitter_init(&vidcomic_bomb_glow_emitter, vidcomic_bomb_glow_max_life, vidcomic_bomb_glow_min_life, vidcomic_bomb_glow_rate, vidcomic_bomb_glow_texture, vidcomic_attached_glow_update);
         for (i = 0; i < 4; i++) {
             vidcomic_bomb_noted_targets[i] = 0;
             vidcomic_bomb_noted_target_frames[i] = 0;
         }
     }
-    switch (moby->x20) {
+    switch (moby->state) {
     case 0:
         vidcomic_bomb_move(moby);
-        if (timer_tick(&pvars->x18) != 0) {
+        if (timer_tick(&pvars->elapsed) != 0) {
             moby_set_state(moby, 1, -1);
         }
         particle_l03_emitter_update(&vidcomic_bomb_arc_emitter, moby);
@@ -113,15 +116,15 @@ void vidcomic_bomb_update(VidcomicBomb *moby) {
         break;
     case 1:
         if (moby_state_entered(moby) != 0) {
-            vidcomic_explosion_spawn(moby->x10, vidcomic_bomb_spoke_texture, 5.0f);
+            vidcomic_explosion_spawn((u8 *)&moby->position, vidcomic_bomb_spoke_texture, 5.0f);
             elapsed = D_L30_001DD600 + D_L30_001DD60C;
-            pvars->x18 = elapsed;
+            pvars->elapsed = elapsed;
             moby_play_sound(1, 0, moby);
         }
-        if (timer_tick(&pvars->x18) != 0) {
+        if (timer_tick(&pvars->elapsed) != 0) {
             moby_remove((u8 *)moby);
         } else {
-            elapsed = D_L30_001DD600 + D_L30_001DD60C - pvars->x18;
+            elapsed = D_L30_001DD600 + D_L30_001DD60C - pvars->elapsed;
             if (elapsed < vidcomic_bomb_blast_grow_frames) {
                 vidcomic_ball_damage((u8 *)moby, pvars, 0, -1, 0, 0, (f32)vidcomic_bomb_blast_damage, (f32)elapsed / (f32)vidcomic_bomb_blast_grow_frames * vidcomic_bomb_blast_radius);
             }

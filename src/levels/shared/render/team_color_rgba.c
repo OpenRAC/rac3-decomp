@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_0066C788 */
-typedef struct { u8 v[1]; } TeamColourByte;
 extern TeamColourByte team_colour_table_mp;
 extern TeamColourByte team_colour_table_green_mp;
 extern TeamColourByte team_colour_table_blue_mp;

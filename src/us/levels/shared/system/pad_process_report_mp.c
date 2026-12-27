@@ -1,43 +1,27 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_system_records.h"
+#include "structs/system_types.h"
+#include "structs/pad.h"
 
-/* NTSC-U counterpart of func_L39_005C34A8 (src/levels/shared/L39_005C34A8.c). */
 /* localdecomp:start func_L39_005C1258 */
-typedef struct {
-    u8 pad0[0x100];
-    f32 a[16];       /* 0x100 */
-    f32 b[16];       /* 0x140 */
-    u8 pad180[0x18E - 0x180];
-    s16 head;        /* 0x18E */
-    s32 cnt;         /* 0x190 */
-    u8 pad194[0x1A0 - 0x194];
-    s32 f1A0, f1A4, f1A8, f1AC, f1B0, f1B4, f1B8, f1BC, f1C0, f1C4, f1C8, f1CC, f1D0, f1D4, f1D8;
-    u8 pad1DC[4];
-    s32 hist[30];    /* 0x1E0 */
-    f32 hy[30];      /* 0x258 */
-    f32 hx[30];      /* 0x2D0 */
-    s32 f348;
-    s32 idx;         /* 0x34C */
-    s32 n;           /* 0x350 */
-    s32 arr[7];      /* 0x354 */
-    s32 arr2[7];     /* 0x370 */
-    f32 g[7][16];    /* 0x38C */
-    u8 pad54C;
-    u8 b54D, b54E, b54F;
-    u8 pad550[0x568 - 0x550];
-    s32 f568;
-} MpPadState;
 
 extern u8 pad_mirror_enabled_mp_us __attribute__((section(".data")));
 extern s32 D_L39_002412A8;
 extern s32 split_screen_alternate_mp_us;
-extern f32 func_003887A0(f32 *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389468(f32, f32);
+extern f32 vec_length_xy_us(f32 *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_between_us(f32, f32);
 
-void pad_process_report_mp_us(u8 *a0, u8 *a1, s32 n) {
-    MpPadState *s = (MpPadState *)a0;
+/*
+ * Turns a raw controller report of n bytes into the pad record's state: buttons and history, stick
+ * and pressure values, mirrored controls, input delay, pressed and released masks, input locks,
+ * stick flicks (button bit 0x10000) and auto-repeat.
+ */
+void pad_process_report_mp_us(struct Pad *a0, u8 *a1, s32 n) {
+    struct Pad *s = (struct Pad *)a0;
     s32 w;
     s32 w2;
     s32 m;
@@ -46,10 +30,10 @@ void pad_process_report_mp_us(u8 *a0, u8 *a1, s32 n) {
     f32 mag;
     f32 ang;
 
-    s->arr[s->idx] = ((a1[2] << 8) | a1[3]) ^ 0xFFFF;
-    s->arr2[s->idx] = s->arr[s->idx];
+    s->button_history[s->history_index] = ((a1[2] << 8) | a1[3]) ^ 0xFFFF;
+    s->raw_button_history[s->history_index] = s->button_history[s->history_index];
     for (i = 0; i < 16; i++) {
-        s->g[s->idx][i] = 0.0f;
+        s->analog_history[s->history_index][i] = 0.0f;
     }
     if (n >= 8) {
         for (i = 0; i < 4; i++) {
@@ -58,178 +42,178 @@ void pad_process_report_mp_us(u8 *a0, u8 *a1, s32 n) {
                 t = -t;
             }
             if (t >= 0x30) {
-                s->g[s->idx][i] = (f32)(t - 0x30) / 76.0f;
-                if (1.0f < s->g[s->idx][i]) {
-                    s->g[s->idx][i] = 1.0f;
+                s->analog_history[s->history_index][i] = (f32)(t - 0x30) / 76.0f;
+                if (1.0f < s->analog_history[s->history_index][i]) {
+                    s->analog_history[s->history_index][i] = 1.0f;
                 }
                 if (a1[4 + i] < 0x7F) {
-                    s->g[s->idx][i] = -s->g[s->idx][i];
+                    s->analog_history[s->history_index][i] = -s->analog_history[s->history_index][i];
                 }
             }
         }
     }
     if (n >= 20) {
         for (i = 4; i < 16; i++) {
-            s->g[s->idx][i] = (f32)a1[4 + i] * 0.003921569f;
+            s->analog_history[s->history_index][i] = (f32)a1[4 + i] * 0.003921569f;
         }
     }
     if (pad_mirror_enabled_mp_us != 0) {
-        s->g[s->idx][2] = -s->g[s->idx][2];
-        s->g[s->idx][0] = -s->g[s->idx][0];
-        if (s->arr[s->idx] & 0x8000) {
-            s->arr[s->idx] = s->arr[s->idx] & ~0x8000;
-            s->arr[s->idx] |= 0x2000;
-        } else if (s->arr[s->idx] & 0x2000) {
-            s->arr[s->idx] = s->arr[s->idx] & ~0x2000;
-            s->arr[s->idx] |= 0x8000;
+        s->analog_history[s->history_index][2] = -s->analog_history[s->history_index][2];
+        s->analog_history[s->history_index][0] = -s->analog_history[s->history_index][0];
+        if (s->button_history[s->history_index] & 0x8000) {
+            s->button_history[s->history_index] = s->button_history[s->history_index] & ~0x8000;
+            s->button_history[s->history_index] |= 0x2000;
+        } else if (s->button_history[s->history_index] & 0x2000) {
+            s->button_history[s->history_index] = s->button_history[s->history_index] & ~0x2000;
+            s->button_history[s->history_index] |= 0x8000;
         }
-        s->arr2[s->idx] = s->arr[s->idx];
+        s->raw_button_history[s->history_index] = s->button_history[s->history_index];
     }
     if (D_L39_002412A8 == 7) {
-        if (s->g[s->idx][2] < 0.0f) {
-            s->arr[s->idx] |= 0x8000;
+        if (s->analog_history[s->history_index][2] < 0.0f) {
+            s->button_history[s->history_index] |= 0x8000;
         }
-        if (s->g[s->idx][2] > 0.0f) {
-            s->arr[s->idx] |= 0x2000;
+        if (s->analog_history[s->history_index][2] > 0.0f) {
+            s->button_history[s->history_index] |= 0x2000;
         }
-        if (s->g[s->idx][3] < 0.0f) {
-            s->arr[s->idx] |= 0x1000;
+        if (s->analog_history[s->history_index][3] < 0.0f) {
+            s->button_history[s->history_index] |= 0x1000;
         }
-        if (s->g[s->idx][3] > 0.0f) {
-            s->arr[s->idx] |= 0x4000;
+        if (s->analog_history[s->history_index][3] > 0.0f) {
+            s->button_history[s->history_index] |= 0x4000;
         }
     }
-    if (s->n >= s->f568) {
-        s->f1A0 = s->arr[(s->idx - s->f568 + 7) % 7];
-        s->f1B0 = s->arr2[(s->idx - s->f568 + 7) % 7];
+    if (s->history_count >= s->input_delay) {
+        s->held = s->button_history[(s->history_index - s->input_delay + 7) % 7];
+        s->raw_held = s->raw_button_history[(s->history_index - s->input_delay + 7) % 7];
         for (i = 0; i < 16; i++) {
-            s->a[i] = s->g[(s->idx - s->f568 + 7) % 7][i];
+            s->analog[i] = s->analog_history[(s->history_index - s->input_delay + 7) % 7][i];
         }
     } else {
-        s->f1A0 = s->f1AC;
-        s->f1B0 = s->f1BC;
+        s->held = s->previous_held;
+        s->raw_held = s->previous_raw_held;
     }
-    s->idx = (s->idx + 1) % 7;
-    s->n++;
-    if (s->f568 < s->n) {
-        s->n = s->f568;
+    s->history_index = (s->history_index + 1) % 7;
+    s->history_count++;
+    if (s->input_delay < s->history_count) {
+        s->history_count = s->input_delay;
     }
     for (i = 0; i < 16; i++) {
-        s->b[i] = s->a[i];
+        s->analog_unblocked[i] = s->analog[i];
     }
-    if (s->a[2] != 0.0f || s->a[3] != 0.0f) {
-        s->f1D8 = 1;
+    if (s->analog[2] != 0.0f || s->analog[3] != 0.0f) {
+        s->stick_moved = 1;
     } else {
-        s->f1D8 = 0;
+        s->stick_moved = 0;
     }
-    if (s->a[2] < 0.0f) {
-        s->f1A0 |= 0x8000;
+    if (s->analog[2] < 0.0f) {
+        s->held |= 0x8000;
     }
-    if (s->a[2] > 0.0f) {
-        s->f1A0 |= 0x2000;
+    if (s->analog[2] > 0.0f) {
+        s->held |= 0x2000;
     }
-    if (s->a[3] < 0.0f) {
-        s->f1A0 |= 0x1000;
+    if (s->analog[3] < 0.0f) {
+        s->held |= 0x1000;
     }
-    if (s->a[3] > 0.0f) {
-        s->f1A0 |= 0x4000;
+    if (s->analog[3] > 0.0f) {
+        s->held |= 0x4000;
     }
-    w = s->f1A0;
-    s->f1D4 = (w & 0xF000) == 0;
-    s->f1D0 = w == 0;
-    s->f1A4 = ~s->f1AC & w;
-    s->f1A8 = ~w & s->f1AC;
-    s->f1B4 = ~s->f1AC & s->f1B0;
-    s->f1B8 = ~w & s->f1BC;
-    s->f1C4 = s->f1A4;
-    s->f1C8 = s->f1A8;
-    s->f1C0 = w;
-    s->f348 = w;
+    w = s->held;
+    s->hands_off_stick = (w & 0xF000) == 0;
+    s->no_buttons = w == 0;
+    s->pressed = ~s->previous_held & w;
+    s->released = ~w & s->previous_held;
+    s->raw_pressed = ~s->previous_held & s->raw_held;
+    s->raw_released = ~w & s->previous_raw_held;
+    s->menu_pressed = s->pressed;
+    s->menu_released = s->released;
+    s->menu_held = w;
+    s->latest_held = w;
     if (pad_mirror_enabled_mp_us != 0) {
-        s->b[2] = -s->b[2];
-        s->b[0] = -s->b[0];
-        if (s->f1C0 & 0x8000) {
-            s->f1C0 = (s->f1C0 & ~0x8000) | 0x2000;
-        } else if (s->f1C0 & 0x2000) {
-            s->f1C0 = (s->f1C0 & ~0x2000) | 0x8000;
+        s->analog_unblocked[2] = -s->analog_unblocked[2];
+        s->analog_unblocked[0] = -s->analog_unblocked[0];
+        if (s->menu_held & 0x8000) {
+            s->menu_held = (s->menu_held & ~0x8000) | 0x2000;
+        } else if (s->menu_held & 0x2000) {
+            s->menu_held = (s->menu_held & ~0x2000) | 0x8000;
         }
-        if (s->f1C4 & 0x8000) {
-            s->f1C4 = (s->f1C4 & ~0x8000) | 0x2000;
-        } else if (s->f1C4 & 0x2000) {
-            s->f1C4 = (s->f1C4 & ~0x2000) | 0x8000;
+        if (s->menu_pressed & 0x8000) {
+            s->menu_pressed = (s->menu_pressed & ~0x8000) | 0x2000;
+        } else if (s->menu_pressed & 0x2000) {
+            s->menu_pressed = (s->menu_pressed & ~0x2000) | 0x8000;
         }
-        if (s->f1C8 & 0x8000) {
-            s->f1C8 = (s->f1C8 & ~0x8000) | 0x2000;
-        } else if (s->f1C8 & 0x2000) {
-            s->f1C8 = (s->f1C8 & ~0x2000) | 0x8000;
+        if (s->menu_released & 0x8000) {
+            s->menu_released = (s->menu_released & ~0x8000) | 0x2000;
+        } else if (s->menu_released & 0x2000) {
+            s->menu_released = (s->menu_released & ~0x2000) | 0x8000;
         }
     }
-    if (s->f1CC == 1) {
-        s->f1A0 &= ~0x5030;
-        s->f1A4 &= ~0x5030;
-        s->f1A8 &= ~0x5030;
-        s->a[0] = 0.0f;
-        s->a[1] = 0.0f;
+    if (s->input_block == 1) {
+        s->held &= ~0x5030;
+        s->pressed &= ~0x5030;
+        s->released &= ~0x5030;
+        s->analog[0] = 0.0f;
+        s->analog[1] = 0.0f;
         if (split_screen_alternate_mp_us != 0) {
-            s->f1CC = 0;
+            s->input_block = 0;
         }
     }
-    if (s->f1CC == 2) {
-        s->f1A0 &= 0x900;
-        s->f1A4 &= 0x900;
-        s->f1A8 &= 0x900;
-        s->f1B0 &= 0x900;
-        s->f1D4 = 1;
-        s->a[2] = 0.0f;
-        s->a[3] = 0.0f;
+    if (s->input_block == 2) {
+        s->held &= 0x900;
+        s->pressed &= 0x900;
+        s->released &= 0x900;
+        s->raw_held &= 0x900;
+        s->hands_off_stick = 1;
+        s->analog[2] = 0.0f;
+        s->analog[3] = 0.0f;
         if (split_screen_alternate_mp_us != 0) {
-            s->f1CC = 0;
+            s->input_block = 0;
         }
     }
-    v[0] = s->a[2];
-    v[1] = s->a[3];
-    mag = func_003887A0(v);
-    ang = func_00388A28(v[0], v[1]);
-    s->hx[s->head] = mag;
-    s->hy[s->head] = ang;
+    v[0] = s->analog[2];
+    v[1] = s->analog[3];
+    mag = vec_length_xy_us(v);
+    ang = fast_atan2_us(v[0], v[1]);
+    s->length_ring[s->ring_index] = mag;
+    s->angle_ring[s->ring_index] = ang;
     if (0.9f < mag) {
         for (j = 1; j < 4; j++) {
-            m = (s->head + 30 - j) % 30;
-            if (0.9f < s->hx[m]) {
+            m = (s->ring_index + 30 - j) % 30;
+            if (0.9f < s->length_ring[m]) {
                 break;
             }
-            if (s->hx[m] < 0.25f) {
-                s->f1A4 |= 0x10000;
+            if (s->length_ring[m] < 0.25f) {
+                s->pressed |= 0x10000;
                 break;
             }
         }
-        if (!(s->f1A4 & 0x10000)) {
+        if (!(s->pressed & 0x10000)) {
             for (k = 1; k < 5; k++) {
-                if (0.9599311f < func_00389468(s->hy[(s->head - k + 30) % 30], ang)) {
-                    s->f1A4 |= 0x10000;
+                if (0.9599311f < angle_between_us(s->angle_ring[(s->ring_index - k + 30) % 30], ang)) {
+                    s->pressed |= 0x10000;
                     break;
                 }
             }
         }
     }
     if (D_L39_002412A8 != -1) {
-        s->hist[s->head] = s->f1A4;
-        s->head = (s->head + 1) % 30;
-        s->cnt++;
-        if (s->cnt >= 31) {
-            s->cnt = 30;
+        s->press_ring[s->ring_index] = s->pressed;
+        s->ring_index = (s->ring_index + 1) % 30;
+        s->ring_count++;
+        if (s->ring_count >= 31) {
+            s->ring_count = 30;
         }
     }
-    if (s->b54E != 0) {
-        w2 = s->f1A0;
-        if (w2 != 0 && w2 == s->f1AC) {
-            s->b54F--;
-            if (s->b54F == 0 || s->b54F == 0xFF) {
-                s->b54F = s->b54E;
-                s->f1A4 = w2;
+    if (s->repeat_frames != 0) {
+        w2 = s->held;
+        if (w2 != 0 && w2 == s->previous_held) {
+            s->repeat_timer--;
+            if (s->repeat_timer == 0 || s->repeat_timer == 0xFF) {
+                s->repeat_timer = s->repeat_frames;
+                s->pressed = w2;
             }
         } else {
-            s->b54F = s->b54D;
+            s->repeat_timer = s->repeat_delay;
         }
     }
 }

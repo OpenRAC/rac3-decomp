@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_SPRITE_DRAW_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_SPRITE_DRAW_H
 
-#undef hero_00383508
-#define hero_00383508 D_001A4BE0_00383508
 #undef screen_center_x
 #define screen_center_x D_001D4BC8_00385400
 #undef screen_center_y
@@ -16,47 +14,5 @@
 #define screen_offset_y_00385400 D_001D4BD4_00385400
 #undef screen_offset_y_00385A98
 #define screen_offset_y_00385A98 D_001D4BD4_00385A98
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef level_cameras_00383508
-#define level_cameras_00383508 D_001D9A84_00383508
-#undef camera_collision_flags
-#define camera_collision_flags D_001D9A90_00384CB8
-#undef camera_collision_query_flags
-#define camera_collision_query_flags D_001D9A98_00384CB8
-#undef camera_collision_query_base_flags
-#define camera_collision_query_base_flags D_001D9AA0_00384CB8
-#undef screen_fade_black
-#define screen_fade_black D_001D9BD0_00384EA8
-#undef screen_fade_white
-#define screen_fade_white D_001D9BD8_00384F98
-#undef camera_views_00382BF0
-#define camera_views_00382BF0 D_00222480_00382BF0
-#undef camera_views_00382CB8
-#define camera_views_00382CB8 D_00222480_00382CB8
-#undef camera_views_003831F0
-#define camera_views_003831F0 D_00222480_003831F0
-#undef camera_views_00383508
-#define camera_views_00383508 D_00222480_00383508
-#undef camera_views_00383AA8
-#define camera_views_00383AA8 D_00222480_00383AA8
-#undef camera_views_00383C18
-#define camera_views_00383C18 D_00222480_00383C18
-#undef camera_views_00384598
-#define camera_views_00384598 D_00222480_00384598
-#undef camera_views_00384878
-#define camera_views_00384878 D_00222480_00384878
-#undef camera_views_00384B58
-#define camera_views_00384B58 D_00222480_00384B58
-#undef camera_views_00384CB8
-#define camera_views_00384CB8 D_00222480_00384CB8
-#undef camera_views_003850A8
-#define camera_views_003850A8 D_00222480_003850A8
-#undef camera_blend_states_00383B80
-#define camera_blend_states_00383B80 D_00222720_00383B80
-#undef vec_rotate_by_matrix
-#define vec_rotate_by_matrix func_0038D3E0_00382760
-#undef surface_height_at
-#define surface_height_at func_003C4280_00384B58
 
 #endif

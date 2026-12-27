@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_IOP_DMA_SEND_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_IOP_DMA_SEND_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef flush_cache_syscall_short
 #define flush_cache_syscall_short func_11F0A0
 #undef sif_dma_status_syscall

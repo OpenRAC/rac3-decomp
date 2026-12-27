@@ -1,16 +1,14 @@
 #include "names/us/boot_elf.h"
-/* Adapted from nonmatching/boot_elf/func_003B8390.c, NTSC decomp
- * commit 13cf5c5 draft. Native globals, call addresses and switch table
- * checked against owned NTSC retail. All callees have explicit prototypes. */
+/* Adapted from the NTSC decomp. */
 #include "common.h"
 
 /* localdecomp:start func_U_003B82B8 */
 typedef struct {
-    s16 field0;
-    u16 field2;
-    s16 field4, field6, field8, fieldA, fieldC, fieldE, field10;
-    u16 field12;
-    s16 field14, field16, field18, field1A;
+    s16 unk_00;
+    u16 unk_02;
+    s16 unk_04, unk_06, unk_08, unk_0A, unk_0C, unk_0E, unk_10;
+    u16 unk_12;
+    s16 unk_14, unk_16, unk_18, unk_1A;
 } SaveMessageBoxLayout;
 extern s32 save_card_step;
 extern u8 save_card_is_load_us;
@@ -23,10 +21,14 @@ extern char save_message_buffer_us[];
 extern char *text_get(s32);
 extern char *text_get_alternate(s32);
 extern void font_select(s32);
-extern s32 func_0011A264(void *, s32, s32);
+extern s32 mem_set_us(void *, s32, s32);
 extern void gui_draw_framed_message(void *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
 extern s32 libc_sprintf(char *, const char *, ...);
 
+/*
+ * Draws the message box of the save screen for the memory card's current step with the texts of
+ * its one or two buttons.
+ */
 void save_screen_draw_message_us(void) {
     SaveMessageBoxLayout dialog;
     SaveMessageBoxLayout template;
@@ -154,14 +156,14 @@ void save_screen_draw_message_us(void) {
         break;
     }
     if (draw) {
-        func_0011A264(&template, 0, 0x1C);
-        template.field2 = screen_height_us;
-        template.field4 = 0x60;
-        template.field6 = 0x1A0;
-        template.field8 = 0x100;
-        template.fieldA = 0x68;
-        template.field10 = 0x10;
-        template.field12 = 1;
+        mem_set_us(&template, 0, 0x1C);
+        template.unk_02 = screen_height_us;
+        template.unk_04 = 0x60;
+        template.unk_06 = 0x1A0;
+        template.unk_08 = 0x100;
+        template.unk_0A = 0x68;
+        template.unk_10 = 0x10;
+        template.unk_12 = 1;
         dialog = template;
         font_select(1);
         gui_draw_framed_message(&dialog, 0x8066CCFF, caption, 1, 1, -1, 0, first, second, 0);

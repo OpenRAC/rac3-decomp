@@ -17,7 +17,7 @@ ASM_FUNC("asm/mp_core/handwritten", func_00185480);
 extern f32 voice_gain_levels[];
 
 /* localdecomp:start voice_quantize_gain */
-/* voice_quantize_gain: Return the index of the nearest of 64 gain levels to value. */
+/* Return the index of the nearest of 64 gain levels to value. */
 s32 voice_quantize_gain(f32 value)
 {
     s32 i;
@@ -43,8 +43,10 @@ extern f32 voice_strength_levels[8];
 extern f32 voice_strength_levels_tail[] __attribute__((section(".sdata")));
 
 /* localdecomp:start voice_quantize_strength */
-/* voice_quantize_strength: Return the closest strength code for second. Set bit 3 when first is
- * closer to that level than to previous. */
+/*
+ * Return the closest strength code for second. Set bit 3 when first is closer to that level than
+ * to previous.
+ */
 s32 voice_quantize_strength(f32 previous, f32 first, f32 second)
 {
     s32 i;
@@ -73,8 +75,7 @@ s32 voice_quantize_strength(f32 previous, f32 first, f32 second)
 extern f32 voice_level_at(f32 *, s32, s32);
 
 /* localdecomp:start voice_decode_strength */
-/* voice_decode_strength: Use code to reconstruct second and choose previous or the new level for
- * first. */
+/* Use code to reconstruct second and choose previous or the new level for first. */
 void voice_decode_strength(s32 code, f32 previous, f32 *first, f32 *second)
 {
     s32 useCurrent = code & 8;
@@ -98,8 +99,10 @@ extern s32 voice_quantize_gain(f32);
 extern void voice_quantize_spectrum(f32 *, s32 *, s32, f32);
 
 /* localdecomp:start voice_quantize_frame */
-/* voice_quantize_frame: Quantize strength, period, gain and six spectral pairs from data into
- * codes. Update data and the prediction state with reconstructed values. */
+/*
+ * Quantize strength, period, gain and six spectral pairs from data into codes. Update data and the
+ * prediction state with reconstructed values.
+ */
 void voice_quantize_frame(s32 *codes, QuantizerState *state, f32 *data)
 {
     f32 *current = data + 2;

@@ -16,6 +16,8 @@
 #define moby_remove_joint_layer_004E04E8 func_003C2C98_004E04E8
 #undef joint_layer_hook_004E0160
 #define joint_layer_hook_004E0160 func_L01_0043A430_004E0160
+#undef moby_empty_update_19
+#define moby_empty_update_19 func_L01_004E6D10_004E20E8
 #undef hero_enemy_roster_swap_004E13A0
 #define hero_enemy_roster_swap_004E13A0 func_L01_004E9450_004E13A0
 #undef hero_enemy_roster_swap_004E20E8

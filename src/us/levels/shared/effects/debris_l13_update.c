@@ -1,18 +1,18 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_13.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L13_00336530 (src/levels/shared/L13_00336530.c) */
 /* localdecomp:start func_L13_003359E0 */
 #include "vu0.h"
 
 typedef struct {
-    vu0_v4 v0;      /* 0x00 */
-    vu0_v4 v10;     /* 0x10 */
-    vu0_v4 v20;     /* 0x20 */
+    vu0_v4 unk_00;      /* 0x00 */
+    vu0_v4 unk_10;     /* 0x10 */
+    vu0_v4 unk_20;     /* 0x20 */
     s32 timer;      /* 0x30 */
     s32 flags;      /* 0x34 */
-    f32 f38;        /* 0x38 */
+    f32 unk_38;        /* 0x38 */
 } DebrisL13Vars;
 
 typedef struct {
@@ -31,24 +31,26 @@ typedef struct {
 
 extern u8 D_L13_001D66B0_003359E0[] __attribute__((section(".sdata")));
 extern vu0_v4 coll_hit_normal_l13_us;
-extern s32 func_00388398(void *);
-extern void func_003888C8(void *, void *, void *);
-extern void func_00388BD0(void *, void *);
-extern void func_00388EB8(void *, void *, void *);
+extern s32 timer_tick_us(void *);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern void mat3_from_euler_vu0_us(void *, void *);
+extern void matrix_multiply_us(void *, void *, void *);
 extern s32 coll_sphere_push(void *, f32, s32, void *);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388770(void *);
-extern f32 func_00388730(void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 vec_length_us(void *);
+extern f32 vec3_dot_us(void *, void *);
 extern void vec_reflect(void *, void *, void *);
-extern void func_00388758(void *, void *, void *);
-extern void func_003BF2F8(void *, void *, f32);
-extern void func_003890F8(void *, void *);
-extern void func_003BF360(void *, void *);
-extern void func_003BD360(void *);
+extern void vec3_cross_us(void *, void *, void *);
+extern void quaternion_from_axis_angle_us(void *, void *, f32);
+extern void mat4_from_quat_frontbin_us(void *, void *);
+extern void matrix_to_angles_us(void *, void *);
+extern void moby_remove_us(void *);
 extern void explosion_l13_fireball_burst_us(void *, void *, f32, f32, s32);
 extern void blast_pieces_spawn_us(void *, void *, void *, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 
-void debris_l13_update(M_00336530 *m) {
+/* Update of a tumbling debris piece: it falls and spins about its center, bouncing off the world,
+   until it blows up (state 2) or times out and fades (states 1 and 3). */
+void debris_l13_update_us(M_00336530 *m) {
     DebrisL13Vars *v = m->vars;
     vu0_v4 p;
     vu0_v4 rot[3];
@@ -64,10 +66,10 @@ void debris_l13_update(M_00336530 *m) {
 
     switch (m->state) {
     case 0:
-        func_003BD360(m);
+        moby_remove_us(m);
         return;
     case 1:
-        if (func_00388398(&v->timer)) {
+        if (timer_tick_us(&v->timer)) {
             m->state = 3;
             v->timer = 10;
             m->flags |= 0x2000;
@@ -75,49 +77,49 @@ void debris_l13_update(M_00336530 *m) {
         }
         break;
     case 2:
-        func_003888C8(&p, &v->v20, &m->mtx);
+        vec_rotate_by_matrix_us(&p, &v->unk_20, &m->mtx);
         vec_add_ab(&p, &p, &m->pos);
         if (v->flags & 2) {
             explosion_l13_fireball_burst_us(m, &p, 0.3f, 10.0f, -1);
         } else {
             blast_pieces_spawn_us(m, D_L13_001D66B0_003359E0, &p, 0.0f, 0.0f, 5, 3, 5, -1, 1.0f, 0.5f, 9.0f, 0.333f, 0.0f, 0, 0, -1, 0, 0x1010001);
         }
-        func_003BD360(m);
+        moby_remove_us(m);
         return;
     case 3:
-        if (func_00388398(&v->timer)) {
-            func_003BD360(m);
+        if (timer_tick_us(&v->timer)) {
+            moby_remove_us(m);
             return;
         }
         m->alpha = (s32)(((f32)v->timer / 10.0f) * 128.0f);
         break;
     }
 
-    func_00388BD0(rot, &v->v10);
-    func_003888C8(&p, &v->v20, &m->mtx);
-    func_00388EB8(&m->mtx, rot, &m->mtx);
-    func_003888C8(&q, &v->v20, &m->mtx);
+    mat3_from_euler_vu0_us(rot, &v->unk_10);
+    vec_rotate_by_matrix_us(&p, &v->unk_20, &m->mtx);
+    matrix_multiply_us(&m->mtx, rot, &m->mtx);
+    vec_rotate_by_matrix_us(&q, &v->unk_20, &m->mtx);
     vec_sub_ba(&d, &q, &p);
     vec_sub_ab(&m->pos, &m->pos, &d);
-    vec_add_ba(&m->pos, &m->pos, &v->v0);
-    r = v->v20.w;
-    v->v0.z = v->v0.z - v->f38;
-    func_003888C8(&t, &v->v20, &m->mtx);
+    vec_add_ba(&m->pos, &m->pos, &v->unk_00);
+    r = v->unk_20.w;
+    v->unk_00.z = v->unk_00.z - v->unk_38;
+    vec_rotate_by_matrix_us(&t, &v->unk_20, &m->mtx);
     vec_add_ab(&t, &t, &m->pos);
     if (coll_sphere_push(&t, r, 0, m)) {
-        func_00388830(&coll_hit_normal_l13_us, &coll_hit_normal_l13_us, 1.0f);
-        len = func_00388770(v);
-        dot = func_00388730(v, &coll_hit_normal_l13_us);
+        vec_set_length_us(&coll_hit_normal_l13_us, &coll_hit_normal_l13_us, 1.0f);
+        len = vec_length_us(v);
+        dot = vec3_dot_us(v, &coll_hit_normal_l13_us);
         if (dot < 0.0f) {
             vec_reflect(v, v, &coll_hit_normal_l13_us);
-            func_00388830(&s, &coll_hit_normal_l13_us, dot * 0.5f);
+            vec_set_length_us(&s, &coll_hit_normal_l13_us, dot * 0.5f);
             vec_add_ba(v, v, &s);
-            func_00388830(v, v, len);
-            func_00388758(&axis, &coll_hit_normal_l13_us, v);
-            func_00388830(&axis, &axis, 1.0f);
-            func_003BF2F8(&axis, &axis, func_00388770(&v->v10));
-            func_003890F8(&axis, mtx);
-            func_003BF360(mtx, &v->v10);
+            vec_set_length_us(v, v, len);
+            vec3_cross_us(&axis, &coll_hit_normal_l13_us, v);
+            vec_set_length_us(&axis, &axis, 1.0f);
+            quaternion_from_axis_angle_us(&axis, &axis, vec_length_us(&v->unk_10));
+            mat4_from_quat_frontbin_us(&axis, mtx);
+            matrix_to_angles_us(mtx, &v->unk_10);
         }
     }
 }

@@ -4,45 +4,14 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/map_screen_update_map.h"
+#include "structs/pad.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_save.h"
+#include "structs/gameplay_types.h"
+#include "structs/ui_types.h"
+#include "structs/stream.h"
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 w12;
-} E_488750;
-typedef struct VT_00489FA8 { u8 p0[12]; void (*f12)(void *); } VT_00489FA8;
-typedef struct O_00489FA8 { u8 p0[4]; VT_00489FA8 *vt; } O_00489FA8;
 typedef struct MissionImageLoader MissionImageLoader;
-typedef struct {
-    void *pad0[3];
-    void (*fn)(MissionImageLoader *);
-} MissionImageLoaderVtable;
-struct MissionImageLoader {
-    s32 pad0;
-    MissionImageLoaderVtable *vtbl;
-};
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6F30 - 0x4958];
-    u8 f6F30[1];
-} MissionDiscTableView;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    s32 w0;
-    void (*fn)(u32);
-    s32 w8;
-} E_0048D0C8;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* declared by functions of L01_0048B738.c, which this file was cut from */
 extern char *text_get(s32 id);
@@ -51,7 +20,7 @@ extern void gui_element_set_sprite(s32 id, s32 v);
 extern void gui_element_set_visible(s32 id, s32 v);
 extern s32 level_sound_play(s32, s32, s32);
 extern void buffer_pool_release(s32);
-extern O_00489FA8 *image_loader_get(s32);
+extern MapScreenStartView *image_loader_get(s32);
 extern void disc_read_update(s32);
 extern void gui_slot_release(s32);
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -62,9 +31,6 @@ extern s32 map_screen_get(void);
 extern s32 map_screen_buffer;
 extern s32 map_shown_level[];
 extern s32 level_current[] __attribute__((section(".sdata")));
-extern void gui_slot_release(s32);
-extern void disc_read_update(s32);
-extern void buffer_pool_release(s32);
 
 /* Stop callback of the map screen: releases its GUI slots, image loader and buffer, and resets
    the map's level to the current level. */
@@ -113,13 +79,6 @@ typedef struct {
     s32 size;
 } MapSectorEntry;
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 base;
-    u8 pad4958[0x5DC8 - 0x4958];
-    MapSectorEntry maps[60];
-    MapSectorEntry alt_maps[60];
-} MapScreenDiscToc;
 
 typedef struct {
     s32 mask;
@@ -156,46 +115,29 @@ typedef struct {
     s32 sizes[5];
 } MapScreenStream;
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-} MapLevelNameIds;
-
-typedef struct {
-    u8 pad0[4];
-    s16 mode;
-    u8 pad6[0x78 - 6];
-} MapDiscReadState;
 
 extern MapScreenStream map_state;
-extern MapLevelNameIds level_name_text_table[];
-extern MapDiscReadState sound_stream_state;
-extern MapScreenDiscToc disc_toc;
+extern struct LevelNameTextTable level_name_text_table[];
+extern StreamState sound_stream_state;
+extern struct DiscToc disc_toc;
 extern s32 *map_level_order;
 __asm__(".extern D_L01_001D8D50, 4");
 extern char map_screen_title_text[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D8D10, 8");
 extern char map_screen_title_format[];
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 __asm__(".extern D_001D52FC_0048F4E0, 4");
 extern s32 level_current_0048F4E0;
 __asm__(".extern D_001D545C_0048F4E0, 4");
-extern s32 level_current[] __attribute__((section(".sdata")));
 extern u8 item_owned[];
 extern u8 level_visited[];
 extern u8 map_record_buffers[];
 
 extern s32 map_screen_update(void);
 extern s32 level_picture_id(s32);
-extern char *text_get(s32 id);
-extern void gui_element_set_text(s32 id, char *s);
-extern void gui_element_set_sprite(s32 id, s32 v);
-extern void gui_element_set_visible(s32 id, s32 v);
 extern void libc_sprintf(char *dst, char *fmt, ...);
 extern s32 map_list_position(s32 p);
 extern void map_set_level(s32 a);
-extern s32 level_sound_play(s32, s32, s32);
-extern void objectives_refresh_all(void);
 extern int find_map_entry_slot(int id);
 extern s32 map_cache_slot_evict(void);
 extern void map_cache_slot_move(s32, s32);
@@ -206,10 +148,9 @@ extern void map_fog_restore(s32, u8 *, s32);
 extern void map_fog_init(s32 *out, s32 a1, s32 a2);
 extern unsigned long register_8bit_texture(int a0, int a1, u32 a2, u32 a3, int arg5, int arg6);
 extern void texture_upload_queue_flush();
-extern void buffer_pool_release(s32);
 extern void map_icons_setup(s32, s32);
 extern s32 map_cache_slot_take(void);
-extern int func_L01_0042E3A8(void);
+extern int pick_next_map(void);
 extern s32 stash_read(s32, void *, s32, s32, s32);
 extern s32 disc_read_start(s32, s32, s32);
 
@@ -232,8 +173,8 @@ void map_screen_update_map(void) {
         gui_element_set_sprite(0x180006, planet_image);
         gui_element_set_visible(0x180006, 1);
         gui_element_set_visible(0x180007, 1);
-        second_name_id = map_state.level > 0 ? level_name_text_table[map_state.level % 60].w4 : level_name_text_table[1].w4;
-        first_name_id = map_state.level > 0 ? level_name_text_table[map_state.level % 60].w0 : level_name_text_table[1].w0;
+        second_name_id = map_state.level > 0 ? level_name_text_table[map_state.level % 60].unk_04 : level_name_text_table[1].unk_04;
+        first_name_id = map_state.level > 0 ? level_name_text_table[map_state.level % 60].text : level_name_text_table[1].text;
         if (second_name_id == 0 || first_name_id == 0) {
             gui_element_set_visible(0x180007, 0);
         } else {
@@ -245,7 +186,7 @@ void map_screen_update_map(void) {
     previous_level = map_state.level;
     list_index = map_list_position(previous_level);
     if (list_index >= 0) {
-        if ((*(s32 *)(hero_pad + 0x1C4) & 8) && list_index < 59) {
+        if ((hero_pad->menu_pressed & 8) && list_index < 59) {
             if (map_level_order[list_index + 1] == 3 && level_current[0] == 6) {
                 map_set_level(6);
             } else if (map_level_order[list_index + 1] == 11) {
@@ -255,7 +196,7 @@ void map_screen_update_map(void) {
             } else if ((u32)map_level_order[list_index + 1] >= 2) {
                 map_set_level(map_level_order[list_index + 1]);
             }
-        } else if ((*(s32 *)(hero_pad + 0x1C4) & 4) && list_index != 0) {
+        } else if ((hero_pad->menu_pressed & 4) && list_index != 0) {
             if (map_level_order[list_index - 1] == 3 && level_current[0] == 6) {
                 map_set_level(6);
             } else if (map_level_order[list_index - 1] == 11) {
@@ -315,15 +256,15 @@ void map_screen_update_map(void) {
         map_icons_setup(map_state.level, 0);
     }
 
-    if (!sound_stream_state.mode && map_state.selected != -1) {
+    if (!sound_stream_state.read_status && map_state.selected != -1) {
         map_state.ids[map_state.selected] ^= 0x1000;
         map_state.selected = -1;
     }
     load_slot = -1;
-    if (map_state.stream && !sound_stream_state.mode) {
+    if (map_state.stream && !sound_stream_state.read_status) {
         load_slot = map_cache_slot_take();
         if (load_slot != -1) {
-            next_map = func_L01_0042E3A8();
+            next_map = pick_next_map();
             if (next_map != -1) {
                 current_map = (level_current_0048F4E0 + map_state.source_level == 0) ? 0 : 0x100;
                 if (current_map == next_map) {
@@ -334,18 +275,18 @@ void map_screen_update_map(void) {
                         s32 sector, disc_base;
                         s32 *sector_count;
 
-                        disc_base = disc_toc.base;
-                        sector = disc_toc.alt_maps[next_map ^ 0x100].offset;
-                        sector_count = &disc_toc.alt_maps[next_map ^ 0x100].size;
+                        disc_base = disc_toc.base_sector;
+                        sector = ((MapSectorEntry *)&disc_toc.unk_5950[1624])[next_map ^ 0x100].offset;
+                        sector_count = &((MapSectorEntry *)&disc_toc.unk_5950[1624])[next_map ^ 0x100].size;
                         disc_read_start(map_state.slots[load_slot], sector + disc_base, *sector_count);
                         map_state.sizes[load_slot] = (*sector_count << 11) >> 4;
                     } else {
                         s32 sector, disc_base;
                         s32 *sector_count;
 
-                        disc_base = disc_toc.base;
-                        sector = disc_toc.maps[next_map].offset;
-                        sector_count = &disc_toc.maps[next_map].size;
+                        disc_base = disc_toc.base_sector;
+                        sector = ((MapSectorEntry *)&disc_toc.unk_5950[1144])[next_map].offset;
+                        sector_count = &((MapSectorEntry *)&disc_toc.unk_5950[1144])[next_map].size;
                         disc_read_start(map_state.slots[load_slot], sector + disc_base, *sector_count);
                         map_state.sizes[load_slot] = (*sector_count << 11) >> 4;
                     }
@@ -356,16 +297,14 @@ void map_screen_update_map(void) {
         }
     }
     slot = find_map_entry_slot(map_id);
-    if (map_state.level != map_state.loaded && !sound_stream_state.mode && slot == -1 && load_slot == slot) {
+    if (map_state.level != map_state.loaded && !sound_stream_state.read_status && slot == -1 && load_slot == slot) {
         map_cache_slot_evict();
     }
 }
 /* localdecomp:end func_L01_0048F4E0 */
 
 /* localdecomp:start func_L01_0048FB98 */
-extern s32 map_screen_get(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 map_screen_constructed;
 extern s32 map_screen_record[2];
 extern void map_screen_start();

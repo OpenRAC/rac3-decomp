@@ -1,47 +1,46 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
+#include "pvars/tyhrranosis.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L09_003BE450 (src/levels/09_tyhrranosis/L09_003BE450.c) */
 #include "vu0.h"
-typedef int u128_t __attribute__((mode(TI)));
-extern s32 func_003883C8(void *);
-extern f32 func_003BE6A8(f32, f32, f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003BEA80(void *, void *);
+extern s32 timer_tick_short_us(void *);
+extern f32 cosine_ease_us(f32, f32, f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void matrix_from_angles_xyz_us(void *, void *);
 
 /* localdecomp:start func_L09_003BCBD8 */
-extern s32 func_003883C8(void *);
-extern f32 func_00389468(f32, f32);
-extern f32 func_003BE6A8(f32, f32, f32);
-extern void func_003886E8(void *, void *, f32);
+extern f32 angle_between_us(f32, f32);
 extern f32 angle_approach(void *, void *, s32, f32, f32, f32, f32);
-extern void func_003BEA80(void *, void *);
-extern u128_t D_L09_001D66B0_003BCBD8;
+extern vu0_q D_L09_001D66B0_003BCBD8;
 
-s32 boss_leave_aim_pose(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
+/* Eases the boss back out of its aiming pose, returning the aim angle to 0. Returns 1 once it is
+   out of the pose. */
+s32 boss_leave_aim_pose_us(struct Moby *a0) {
+    struct BossLeaveAimPoseVars *p = a0->pvar;
     f32 v[4];
-    if (p[0xD41] == 1) {
-        p[0xD41] = 2;
-        *(s16 *)(p + 0xD3A) = 60;
-        *(f32 *)(p + 0xD3C) = 0.016666668f;
+    if (p->unk_D41 == 1) {
+        p->unk_D41 = 2;
+        p->timer = 60;
+        p->unk_D3C = 0.016666668f;
     }
-    if (func_003883C8(p + 0xD3A) != 0 && func_00389468(*(f32 *)(p + 0xCDC), 0.0f) < 0.017453292f ||
-        p[0xD41] == 0) {
-        p[0xD41] = 0;
+    if (timer_tick_short_us(&p->timer) != 0 && angle_between_us(p->unk_CDC, 0.0f) < 0.017453292f ||
+        p->unk_D41 == 0) {
+        p->unk_D41 = 0;
         return 1;
     }
-    if (p[0xD41] == 2) {
-        *(f32 *)(p + 0xC30) = func_003BE6A8(0.0f, -(*(f32 *)(a0 + 0x18) - 332.0f + -2.0f),
-                                            (f32)*(s16 *)(p + 0xD3A) * *(f32 *)(p + 0xD3C));
-        func_003886E8(p + 0xC30, p + 0xC30, 1024.0f);
-        *(u128_t *)v = D_L09_001D66B0_003BCBD8;
+    if (p->unk_D41 == 2) {
+        p->unk_C30.x = cosine_ease_us(0.0f, -(a0->position.z - 332.0f + -2.0f),
+                                            (f32)p->timer * p->unk_D3C);
+        vec_scale_us(&p->unk_C30, &p->unk_C30, 1024.0f);
+        *(vu0_q *)v = D_L09_001D66B0_003BCBD8;
         v[1] = 0.0f;
-        v[0] = *(f32 *)(p + 0xCDC);
-        angle_approach(v, p + 0xCD8, 0, 0.0f, 0.0034906587097793818f, 0.0034906587097793818f, 0.41887906193733215f);
-        *(f32 *)(p + 0xCDC) = v[0];
-        func_003BEA80(p + 0xC50, v);
+        v[0] = p->unk_CDC;
+        angle_approach(v, p->unk_CD8, 0, 0.0f, 0.0034906587097793818f, 0.0034906587097793818f, 0.41887906193733215f);
+        p->unk_CDC = v[0];
+        matrix_from_angles_xyz_us(p->unk_C50, v);
     }
     return 0;
 }

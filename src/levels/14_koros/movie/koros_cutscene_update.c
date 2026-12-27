@@ -3,21 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_14.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_movie.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L14_0040F408 */
 #include "vu0.h"
 
-typedef struct {
-    u8 p0[0x30];
-    s32 scene;
-    s32 frame;
-    u8 p38[0xC];
-    s16 count;
-    u8 p46[0x15A];
-    u8 *mobys[5];
-} KorosCutscenePlayback;
 
-extern KorosCutscenePlayback cutscene_playback_koros;
+extern CutscenePlayback cutscene_playback_koros;
 extern u8 *D_L14_00239530[];
 extern f32 koros_colour_pulse_phase_a;
 __asm__(".extern D_L14_001D6A90, 4");
@@ -46,23 +40,23 @@ extern void moby_joint2_glow_draw(void *);
 extern void koros_cutscene_glow_draw(void *);
 extern void koros_cutscene_sparks_draw(void *);
 
-/* from the NTSC-U draft of func_L14_0040C510 */
+/* from the NTSC-U draft of `koros_cutscene_update_us` */
 void koros_cutscene_update(void) {
     s32 i;
-    u8 *moby;
+    struct Moby *moby;
     s32 j;
     s16 class_id;
-    u8 *centerpiece;
+    struct Moby *centerpiece;
     u8 *glow_target;
     s32 k;
     vu0_v4 rotation;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < cutscene_playback_koros.count; i++) {
-        moby = cutscene_playback_koros.mobys[i];
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) *(u16 *)(moby + 0x34) |= 0x800;
-        if (*(s16 *)(moby + 0xAA) == 0xD54) {
-            moby[0x63] = 0;
+    for (i = 0; i < cutscene_playback_koros.actor_count; i++) {
+        moby = cutscene_playback_koros.actors[i];
+        if (moby != 0 && moby->oclass == 0xE29) moby->mode_flags |= 0x800;
+        if (moby->oclass == 0xD54) {
+            moby->metal_dist = 0;
             for (j = 0; D_L14_00239530[j] != 0; j++) {
                 if (D_L14_00239530[j][0x63] != 0) D_L14_00239530[j][0x63] = 1;
             }
@@ -70,10 +64,10 @@ void koros_cutscene_update(void) {
             draw_callback_add(draw_ship_glass, moby);
         }
         if (moby == 0) continue;
-        class_id = *(s16 *)(moby + 0xAA);
+        class_id = moby->oclass;
         if (class_id == 0xFA0) {
-            if (*(u8 **)(moby + 0x68) != 0) {
-                moby_colour_pulse(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.0733038336f);
+            if (moby->pvar != 0) {
+                moby_colour_pulse(moby, (u8 *)moby->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.0733038336f);
             }
         } else if (class_id == 0x1DEE || class_id == 0x19BC) {
             moby_colour_pulse(moby, &koros_colour_pulse_phase_a, 0x80505080, 0x80404038, 0.0383972451f);
@@ -86,19 +80,19 @@ void koros_cutscene_update(void) {
         }
     }
     if (level_current == 0xE) {
-        if (cutscene_playback_koros.scene == 0 && cutscene_playback_koros.frame < 0x5F) {
+        if (cutscene_playback_koros.slot == 0 && cutscene_playback_koros.frame < 0x5F) {
             glow_target = cutscene_find_moby_by_class(0x1C93);
             draw_callback2_add(koros_cutscene_glow_draw, glow_target);
         }
-        if (cutscene_playback_koros.scene == 1) {
+        if (cutscene_playback_koros.slot == 1) {
             *(vu0_q *)&rotation = 0;
             rotation.y = 0.20902063f;
             rotation.z = 2.05327511f;
             rotation.w = 1.0f;
             koros_cutscene_sparks_reset();
-            centerpiece = cutscene_playback_koros.mobys[4];
+            centerpiece = cutscene_playback_koros.actors[4];
             if (centerpiece != 0 && cutscene_playback_koros.frame >= 0x42F) {
-                *(vu0_v4 *)(centerpiece + 0xF0) = rotation;
+                centerpiece->rotation = rotation;
                 draw_callback2_add(koros_cutscene_sparks_draw, 0);
                 if (cutscene_playback_koros.frame < 0x47F) {
                     for (j = 0; j < 4; j++) {

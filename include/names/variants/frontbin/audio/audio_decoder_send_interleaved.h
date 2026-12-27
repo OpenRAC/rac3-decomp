@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_AUDIO_AUDIO_DECODER_SEND_INTERLEAVED_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_AUDIO_AUDIO_DECODER_SEND_INTERLEAVED_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef snd_send_sync_command_5b
 #define snd_send_sync_command_5b func_13D1B0
 

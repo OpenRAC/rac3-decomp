@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 stdio_walk_files(void *, void *);
@@ -6,27 +7,6 @@ extern s32 stdio_walk_files(void *, void *);
 
 /* localdecomp:start stdio_write_vectors */
 extern s32 func_0011D430();
-typedef struct StdioCleanupContext {
-    u8 pad0[0x38];
-    void *cleanup;
-} StdioCleanupContext;
-typedef struct FlushStreamFile {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    s16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    s32 lineSize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-    void *seek;
-    void *close;
-    u8 pad30[0x24];
-    StdioCleanupContext *context;
-} FlushStreamFile;
 extern s32 func_0011A8A0(FlushStreamFile *);
 typedef struct {
     u8 *base;
@@ -37,24 +17,13 @@ typedef struct {
     s32 vectorCount;
     s32 remaining;
 } StdioUio;
-typedef struct {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    s16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    s32 lineSize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-} StdioWriteFile;
 extern s32 stdio_prepare_write(StdioWriteFile *);
 extern u8 *func_0011D20C(u8 *, s32, u32);
 
-/* stdio_write_vectors: Write the request vectors to stream, reducing the remaining byte count
- * after each transfer. Return zero on completion or -1 on error. */
+/*
+ * Write the request vectors to stream, reducing the remaining byte count after each transfer.
+ * Return zero on completion or -1 on error.
+ */
 s32 stdio_write_vectors(void *stream, void *request) {
     StdioWriteFile *file = stream;
     StdioUio *batch = request;
@@ -192,8 +161,7 @@ typedef struct {
     u8 pad0[0x1D8];
     StdioGlue glue;
 } StdioGlueReent;
-/* stdio_walk_files: Apply visitor to every open stream in context. Return the bitwise OR of
- * the callback results. */
+/* Apply visitor to every open stream in context. Return the bitwise OR of the callback results. */
 s32 stdio_walk_files(void *context, void *visitor) {
     StdioGlueReent *state = context;
     s32 (*callback)(StdioWalkFile *) = (s32 (*)(StdioWalkFile *))visitor;

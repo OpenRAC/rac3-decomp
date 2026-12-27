@@ -40,7 +40,7 @@ void projectile_1c33_emit_trail(vu0_v4 *position) {
     s32 i;
 
     *(vu0_q *)&velocity = 0;
-    *(vu0_q *)&origin = *(vu0_q *)position;
+    origin = *position;
     origin.w = 0.0f;
     origin.z += projectile_1c33_trail_height_offset;
     vec_sub_ab(&to_camera, &view_position, &origin);

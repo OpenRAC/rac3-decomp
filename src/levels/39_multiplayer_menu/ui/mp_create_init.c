@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_00699838 */
 /* from `mp_local_create_init` (same file family: same a/b arrays, typed init helpers) */
@@ -59,14 +60,13 @@ extern void mp_strncpy(char *, char *, s32);
 extern void mp_menu_item_init(u8 *, void *, f32, f32, f32, f32);
 extern void mp_menu_build_items(void *, void *);
 
-/* lab_00699838: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void lab_00699838(CreateItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* T_init_00699838: (item, text, x, y, width, height, initialText, limit, entryMode, editFlag,
- * inputFlag) Prepare the edit field description. */
+/* Prepare the edit field description. */
 static __inline__ void T_init_00699838(CreateEditField *item, void *text, f32 x, f32 y, f32 width, f32 height, char *initialText, s32 limit, u8 entryMode, u8 editFlag, u8 inputFlag) {
     lab_00699838(&item->base, text, x, y, width, height);
     item->base.type = 8;
@@ -82,8 +82,7 @@ static __inline__ void T_init_00699838(CreateEditField *item, void *text, f32 x,
     item->inputFlag = inputFlag;
 }
 
-/* S_init_00699838: (item, text, x, y, width, height, count, values) Prepare the choice list
- * description. */
+/* Prepare the choice list description. */
 static __inline__ void S_init_00699838(CreateChoice *item, void *text, f32 x, f32 y, f32 width, f32 height, s32 count, s32 *values) {
     lab_00699838(&item->base, text, x, y, width, height);
     item->base.type = 3;
@@ -92,8 +91,7 @@ static __inline__ void S_init_00699838(CreateChoice *item, void *text, f32 x, f3
     item->selection = 0;
 }
 
-/* N_init_00699838: (item, text, x, y, width, height, value, minimum, maximum, step, zeroLabel,
- * singularLabel, pluralLabel) Prepare the number selector description. */
+/* Prepare the number selector description. */
 static __inline__ void N_init_00699838(CreateNumber *item, void *text, f32 x, f32 y, f32 width, f32 height, s32 value, s32 minimum, s32 maximum, s32 step, s32 zeroLabel, s32 singularLabel, s32 pluralLabel) {
     lab_00699838(&item->base, text, x, y, width, height);
     item->base.type = 6;
@@ -106,26 +104,26 @@ static __inline__ void N_init_00699838(CreateNumber *item, void *text, f32 x, f3
     item->singularLabel = singularLabel;
 }
 
-/* C_init_00699838: (item, text, x, y, width, height) Prepare the check box description. */
+/* Prepare the check box description. */
 static __inline__ void C_init_00699838(CreatePanel *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_00699838(&item->base, text, x, y, width, height);
     item->base.type = 2;
 }
 
-/* A_init_00699838: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void A_init_00699838(CreatePanel *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_00699838(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* B_init_00699838: (item, text, x, y, width, height) Prepare the image panel description. */
+/* Prepare the image panel description. */
 static __inline__ void B_init_00699838(CreatePanel *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_00699838(&item->base, text, x, y, width, height);
     item->base.type = 4;
     item->textMode = 0;
 }
 
-/* D_init_00699838: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void D_init_00699838(CreatePage *page) {
     lab_00699838(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -136,13 +134,15 @@ static __inline__ void D_init_00699838(CreatePage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_create_init: (screen) Screen 12 (Create Game). Build the name, map and mode controls, slot
- * limits, password and two previews. Return the initialized screen. */
-void *mp_create_init(u8 *screen) {
+/*
+ * Screen 12 (Create Game). Build the name, map and mode controls, slot limits, password and two
+ * previews. Return the initialized screen.
+ */
+struct MpCreateScreen *mp_create_init(struct MpCreateScreen *screen) {
     ((void (*)(void *))mp_menu_init)(screen);
-    *(void **)(screen + 0x60) = mp_create_methods;
-    mp_game_settings_create(screen + 0x384);
-    *(void **)(screen + 0x2A4) = screen + 0x62C;
+    screen->unk_60 = mp_create_methods;
+    mp_game_settings_create((u8 *)screen + 0x384);
+    screen->unk_2A4 = (u8 *)screen + 0x62C;
     {
         s32 mapNames[10] = { text_get(0xBB1), text_get(0xBB2), text_get(0xDA), text_get(0xBB4), text_get(0xD8), text_get(0xD4), text_get(0x18C4), text_get(0x18C5), text_get(0x18C6), text_get(0x18C7) };
         s32 modeNames[3] = { text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
@@ -157,26 +157,26 @@ void *mp_create_init(u8 *screen) {
         u8 *weaponFlag;
 
         net_reset_game_options();
-        *(s32 *)(screen + 0x2A8) = 0;
-        *(s32 *)(screen + 0x2EC) = -1;
-        *(s32 *)(screen + 0x2F0) = -1;
-        *(s32 *)(screen + 0x2F4) = -1;
-        *(u8 *)(screen + 0x2E8) = 1;
-        *(s32 *)(screen + 0x2E0) = 20;
-        *(s32 *)(screen + 0x2E4) = 3;
-        *(s32 *)(screen + 0x2AC) = 0;
-        *(s32 *)(screen + 0x2B0) = 0;
-        *(s32 *)(screen + 0x2DC) = 0;
-        *(s32 *)(screen + 0x2B4) = 0;
-        *(s32 *)(screen + 0x2B8) = 1;
-        *(s32 *)(screen + 0x2BC) = 1;
-        *(s32 *)(screen + 0x2C0) = 0;
-        *(s32 *)(screen + 0x2C4) = 1;
-        *(s32 *)(screen + 0x2C8) = 0;
-        *(s32 *)(screen + 0x2CC) = 0;
-        *(s32 *)(screen + 0x2D0) = 0;
+        screen->unk_2A8 = 0;
+        screen->unk_2EC = -1;
+        screen->unk_2F0 = -1;
+        screen->unk_2F4 = -1;
+        screen->unk_2E8 = 1;
+        screen->unk_2E0 = 20;
+        screen->unk_2E4 = 3;
+        screen->unk_2AC = 0;
+        screen->unk_2B0 = 0;
+        screen->unk_2DC = 0;
+        screen->unk_2B4 = 0;
+        screen->unk_2B8 = 1;
+        screen->unk_2BC = 1;
+        screen->unk_2C0 = 0;
+        screen->unk_2C4 = 1;
+        screen->unk_2C8 = 0;
+        screen->unk_2CC = 0;
+        screen->unk_2D0 = 0;
         i = 7;
-        weaponFlag = screen + 0x2DB;
+        weaponFlag = &screen->unk_2D4[7];
         for (; i >= 0; i--) {
             *weaponFlag-- = 1;
         }

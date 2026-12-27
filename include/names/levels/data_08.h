@@ -3,10 +3,15 @@
 #define UYA_NAMES_LEVELS_DATA_08_H
 
 #define level_custom_gravity D_L08_001D673C
+#define gravity_cylinder_mode D_L08_001D6740
 #define challenge_damage_scale_alt D_L08_001DA8B8
+#define hero_state86_jump_height D_L08_001DBBA8
+#define hero_state86_jump_gravity D_L08_001DBBAC
 #define hero_disguise_anim_rate_scale D_L08_001DBBD0
 #define hero_walk_tunables D_L08_001DBC84
+#define hero_walk_start_keyframes D_L08_001DBCB0
 #define hero_land_run_start_keyframe D_L08_001DBCB4
+#define hero_jump_sequence_by_frame D_L08_001DBCB8
 #define screen_fade_level D_L08_001DEBD0
 #define frame_counter D_L08_001DEDC0
 #define game_mode_frames D_L08_001DEDC8
@@ -16,6 +21,9 @@
 #define moby_array_end D_L08_001DF224
 #define moby_group_last_index D_L08_001DF258
 #define cuboids D_L08_001DF300
+#define water_tiles D_L08_001E0290
+#define water_tile_count D_L08_001E0298
+#define camera_position D_L08_001E1D40
 #define coll_result D_L08_001E8A80
 #define coll_hit_moby D_L08_001E8A98
 #define ball_touched_mobys D_L08_001ECB00

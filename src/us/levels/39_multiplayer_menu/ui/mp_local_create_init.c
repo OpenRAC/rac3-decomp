@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_006ABC38 (src/levels/39_multiplayer_menu/L39_006ABC38.c) */
 /* localdecomp:start func_L39_006A92E8 */
 extern u8 mp_local_create_methods_us[];
 extern u8 D_L39_00248BE8[];
 extern void *mp_menu_init(void *);
-extern s32 func_0037DF98(s32);
-extern void func_0019AFA0(void);
+extern s32 text_get_us(s32);
+extern void net_reset_game_options_us(void);
 extern void mp_menu_item_init(u8 *, void *, f32, f32, f32, f32);
 extern void mp_menu_build_items(void *, void *);
 
@@ -21,21 +22,21 @@ typedef struct {
     LocalCreateItem h;
     s32 count;
     s32 *values;
-    s32 x50, x54, x58, x5C, x60;
+    s32 unk_50, unk_54, unk_58, unk_5C, unk_60;
     u8 pad64[0x70 - 0x64];
 } LocalCreateNumber;
 
 typedef struct {
     LocalCreateItem h;
-    u8 b48;
+    u8 unk_48;
     u8 pad49[3];
-    s32 x4C;
+    s32 unk_4C;
 } LocalCreateLabel;
 
 typedef struct {
     LocalCreateItem h;
-    s32 x48;
-    s32 x4C;
+    s32 unk_48;
+    s32 unk_4C;
     void *items[0x60];
 } D_006ABC38;
 
@@ -44,106 +45,114 @@ typedef struct {
     void *vt60;
     u8 pad64[0x2A4 - 0x64];
     char *text_ptr;
-    s32 x2A8;
-    s32 x2AC;
-    s32 x2B0, x2B4, x2B8, x2BC, x2C0, x2C4, x2C8, x2CC;
+    s32 unk_2A8;
+    s32 unk_2AC;
+    s32 unk_2B0, unk_2B4, unk_2B8, unk_2BC, unk_2C0, unk_2C4, unk_2C8, unk_2CC;
     u8 flags[8];
-    s32 x2D8;
-    s32 x2DC;
-    s32 x2E0;
-    u8 x2E4;
+    s32 unk_2D8;
+    s32 unk_2DC;
+    s32 unk_2E0;
+    u8 unk_2E4;
     u8 pad2E5[3];
     char text[1];
 } LocalCreateScreen;
 
+/* Prepare the base item description. */
 static __inline__ void lab_006ABC38(LocalCreateItem *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     t->type = 0;
     mp_menu_item_init((u8 *)t, text, x, y, w, h);
 }
 
+/* Prepare the choice list description. */
 static __inline__ void S_init_006ABC38(LocalCreateNumber *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 count, s32 *values) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 3;
     t->count = count;
     t->values = values;
-    t->x50 = 0;
+    t->unk_50 = 0;
 }
 
+/* Prepare the number selector description. */
 static __inline__ void N_init_006ABC38(LocalCreateNumber *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 value, s32 a, s32 b, s32 c, s32 d, s32 e) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 6;
     t->count = value;
     t->values = 0;
-    t->x50 = a;
-    t->x54 = b;
-    t->x58 = c;
-    t->x60 = e;
-    t->x5C = d;
+    t->unk_50 = a;
+    t->unk_54 = b;
+    t->unk_58 = c;
+    t->unk_60 = e;
+    t->unk_5C = d;
 }
 
+/* Prepare the label description. */
 static __inline__ void A_init_006ABC38(LocalCreateLabel *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 1;
 }
 
+/* Prepare the image panel description. */
 static __inline__ void B_init_006ABC38(LocalCreateLabel *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 n) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 4;
-    t->x4C = n;
-    t->b48 = 0;
+    t->unk_4C = n;
+    t->unk_48 = 0;
 }
 
+/* Prepare the page description. */
 static __inline__ void D_init_006ABC38(D_006ABC38 *t) {
     lab_006ABC38(&t->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->x48 = 0x2E;
-    t->x4C = 0;
+    t->unk_48 = 0x2E;
+    t->unk_4C = 0;
     t->h.x = 0;
     t->h.y = 0;
     t->h.w = 1.0f;
     t->h.h = 1.0f;
 }
 
+/* Screen 21 (local Create Game). Build the map, game mode and time selectors with two previews
+   and links to the option overlays. Return the initialized screen. */
 void *mp_local_create_init_us(LocalCreateScreen *self) {
     mp_menu_init(self);
     self->vt60 = mp_local_create_methods_us;
     self->text_ptr = self->text;
     {
-        s32 a[10] = { func_0037DF98(0xBB1), func_0037DF98(0xBB2), func_0037DF98(0xDA), func_0037DF98(0xBB4), func_0037DF98(0xD8), func_0037DF98(0xD4), func_0037DF98(0x18C4), func_0037DF98(0x18C5), func_0037DF98(0x18C6), func_0037DF98(0x18C7) };
-        s32 b[3] = { func_0037DF98(0x1024), func_0037DF98(0x10E2), func_0037DF98(0x1026) };
+        s32 a[10] = { text_get_us(0xBB1), text_get_us(0xBB2), text_get_us(0xDA), text_get_us(0xBB4), text_get_us(0xD8), text_get_us(0xD4), text_get_us(0x18C4), text_get_us(0x18C5), text_get_us(0x18C6), text_get_us(0x18C7) };
+        s32 b[3] = { text_get_us(0x1024), text_get_us(0x10E2), text_get_us(0x1026) };
         LocalCreateNumber i0, i1, i2;
         LocalCreateLabel i3, i4, i5, i6;
         D_006ABC38 d;
         s32 i;
         u8 *p;
 
-        func_0019AFA0();
-        self->x2E4 = 1;
-        self->x2DC = 0x14;
-        self->x2E0 = 3;
-        self->x2A8 = 0;
-        self->x2D8 = 0;
-        self->x2B0 = 0;
-        self->x2B4 = 1;
-        self->x2B8 = 1;
-        self->x2BC = 0;
-        self->x2C0 = 1;
-        self->x2C4 = 0;
-        self->x2C8 = 0;
-        self->x2CC = 0;
+        net_reset_game_options_us();
+        self->unk_2E4 = 1;
+        self->unk_2DC = 0x14;
+        self->unk_2E0 = 3;
+        self->unk_2A8 = 0;
+        self->unk_2D8 = 0;
+        self->unk_2B0 = 0;
+        self->unk_2B4 = 1;
+        self->unk_2B8 = 1;
+        self->unk_2BC = 0;
+        self->unk_2C0 = 1;
+        self->unk_2C4 = 0;
+        self->unk_2C8 = 0;
+        self->unk_2CC = 0;
         i = 7;
         p = &self->flags[7];
         for (; i >= 0; i--) {
             *p-- = 1;
         }
-        S_init_006ABC38(&i0, (void *)func_0037DF98(0xFE9), 0.10800001f, 0.17267853f, 0.37f, 0.05f, 10, a);
-        S_init_006ABC38(&i1, (void *)func_0037DF98(0xFBB), 0.10800001f, 0.273392856f, 0.37f, 0.05f, 3, b);
-        N_init_006ABC38(&i2, (void *)func_0037DF98(0x10E7), 0.10800001f, 0.374107122f, 0.37f, 0.05f, self->x2D8, 0x23, 5, 0x102C, 0x116B, 0x116B);
-        A_init_006ABC38(&i3, (void *)func_0037DF98(0x116D), 0.293f, 0.474821419f, 0.37f, 0.05f);
-        A_init_006ABC38(&i4, (void *)func_0037DF98(0x10E3), 0.293f, 0.575535715f, 0.37f, 0.05f);
+        S_init_006ABC38(&i0, (void *)text_get_us(0xFE9), 0.10800001f, 0.17267853f, 0.37f, 0.05f, 10, a);
+        S_init_006ABC38(&i1, (void *)text_get_us(0xFBB), 0.10800001f, 0.273392856f, 0.37f, 0.05f, 3, b);
+        N_init_006ABC38(&i2, (void *)text_get_us(0x10E7), 0.10800001f, 0.374107122f, 0.37f, 0.05f, self->unk_2D8, 0x23, 5, 0x102C, 0x116B, 0x116B);
+        A_init_006ABC38(&i3, (void *)text_get_us(0x116D), 0.293f, 0.474821419f, 0.37f, 0.05f);
+        A_init_006ABC38(&i4, (void *)text_get_us(0x10E3), 0.293f, 0.575535715f, 0.37f, 0.05f);
         B_init_006ABC38(&i5, D_L39_00248BE8, 0.708f, 0.266f, 0.385f, 0.235f, 7);
         B_init_006ABC38(&i6, D_L39_00248BE8, 0.708f, 0.631f, 0.385f, 0.440999985f, 0x11);
         D_init_006ABC38(&d);
-        d.x4C = 7;
+        d.unk_4C = 7;
         d.items[0] = &i0;
         d.items[1] = &i1;
         d.items[2] = &i2;

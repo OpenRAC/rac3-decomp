@@ -4,7 +4,7 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L04_004AC5A0 */
-typedef struct { s32 key; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 unlocked; u8 pad[3]; } E_004AC5A0;
+typedef struct { s32 key; s32 unk_04; s32 unk_08; union { u32 bit; u32 *list; } c; s32 mode; u8 unlocked; u8 pad[3]; } E_004AC5A0;
 extern E_004AC5A0 unlock_rows_any_bit_marcadia[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];

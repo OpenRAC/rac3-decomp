@@ -2,7 +2,6 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_00677F28 (src/levels/shared/L39_00677F28.c) */
 extern void draw_splash_caption_mp_us(void);
 
 /* localdecomp:start func_L39_00675540 */

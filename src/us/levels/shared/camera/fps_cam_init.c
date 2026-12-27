@@ -1,51 +1,60 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_camera_records.h"
 
-/* NTSC-U counterpart of func_L01_00412E70 (src/levels/shared/L01_00412E70.c): 0.125664 -> 0.10472; 0.0314159 -> 0.0261799; 0.00837758 -> 0.00581776; 0.00279253 -> 0.00193925; 0.0418879 -> 0.0349066; 0.0020944 -> 0.00145444 */
+/*
+ * NTSC-U version of `fps_cam_init`. Constants changed from PAL to NTSC-U: 0.125664 -> 0.10472;
+ * 0.0314159 -> 0.0261799; 0.00837758 -> 0.00581776; 0.00279253 -> 0.00193925; 0.0418879 ->
+ * 0.0349066; 0.0020944 -> 0.00145444.
+ */
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00410840 */
 extern f32 D_L01_001D6530_00410840;
 __asm__(".extern D_L01_001D6530_00410840, 4");
-extern void func_00388BD0(void *, void *);
+extern void mat3_from_euler_vu0_us(void *, void *);
 
-void fps_cam_init_us(u8 *o, vu0_q *v, s32 a2, f32 x, f32 y) {
+/* Initializes the first-person camera: its turn speeds, accelerations, target-assist factors and
+   pitch limits (radians), the yaw and pitch given, and its eye position. a2 is the moby its
+   collision tests skip. */
+void fps_cam_init_us(struct FpsCamCamState2 *o, vu0_q *v, s32 a2, f32 x, f32 y) {
     vu0_v4 t;
 
-    *(f32 *)(o + 0x48) = 0.104719765f;
-    qzero(o + 0xA0);
-    *(f32 *)(o + 0x4C) = 0.0261799414f;
-    *(f32 *)(o + 0x50) = 0.00581776444f;
-    *(f32 *)(o + 0x54) = 0.00193925481f;
-    *(f32 *)(o + 0x5C) = 0.5f;
-    *(f32 *)(o + 0x68) = 0.0349065885f;
-    *(f32 *)(o + 0x6C) = 0.00145444111f;
-    *(f32 *)(o + 0x70) = 0.6f;
-    *(f32 *)(o + 0x74) = 0.666f;
-    *(f32 *)(o + 0x78) = 0.85f;
-    *(f32 *)(o + 0x7C) = 0.2617994f;
-    *(s32 *)(o + 0xBC) = a2;
-    *(f32 *)(o + 0x120) = 30.0f;
-    *(f32 *)(o + 0xB4) = 1.553343f;
-    *(f32 *)(o + 0xB8) = -1.553343f;
-    *(s32 *)(o + 0x44) = 0;
-    *(s32 *)(o + 0x64) = 0;
-    *(s16 *)(o + 0x86) = 0;
-    *(s32 *)(o + 0x88) = 0;
-    *(s16 *)(o + 0x84) = 0;
-    *(s32 *)(o + 0x80) = 0;
-    *(s32 *)(o + 0x12C) = 0;
-    *(s32 *)(o + 0x138) = 0;
-    *(s32 *)(o + 0x8C) = 0;
-    *(s32 *)(o + 0xB0) = 0;
+    o->unk_48 = 0.104719765f;
+    qzero(&o->unk_A0);
+    o->unk_4C = 0.0261799414f;
+    o->unk_50 = 0.00581776444f;
+    o->unk_54 = 0.00193925481f;
+    o->unk_5C = 0.5f;
+    o->unk_68 = 0.0349065885f;
+    o->unk_6C = 0.00145444111f;
+    o->unk_70 = 0.6f;
+    o->unk_74 = 0.666f;
+    o->unk_78 = 0.85f;
+    o->unk_7C = 0.2617994f;
+    o->exclude_moby = a2;
+    o->unk_120 = 30.0f;
+    o->unk_B4 = 1.553343f;
+    o->unk_B8 = -1.553343f;
+    o->unk_44 = 0;
+    o->unk_64 = 0;
+    o->unk_86 = 0;
+    o->unk_88 = 0;
+    o->unk_84 = 0;
+    o->unk_80 = 0;
+    o->unk_12C = 0;
+    o->unk_138 = 0;
+    o->unk_8C = 0;
+    o->unk_B0 = 0;
     *(vu0_q *)&t = 0;
-    *(f32 *)(o + 0x40) = x;
-    *(f32 *)(o + 0x60) = y;
+    o->yaw = x;
+    o->pitch = y;
     t.y = y;
     t.z = x;
-    func_00388BD0(o, &t);
-    *(vu0_q *)(o + 0x30) = *v;
-    *(vu0_q *)(o + 0x140) = *v;
-    *(f32 *)(o + 0x134) = D_L01_001D6530_00410840;
+    mat3_from_euler_vu0_us(o, &t);
+    *(vu0_q *)&o->unk_30 = *v;
+    *(vu0_q *)&o->unk_140 = *v;
+    o->unk_134 = D_L01_001D6530_00410840;
 }
 /* localdecomp:end func_L01_00410840 */

@@ -1,26 +1,11 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/particle.h"
 
-typedef int Quad_4708C8 __attribute__((mode(TI)));
-typedef struct {
-    Quad_4708C8 velocity;
-    int color, end_color;
-    short life, sheds_sparks;
-    float size;
-} GlowParticleData;
-typedef struct {
-    u8 b0, b1, b2, b3;
-    int type;
-    u8 random, flags;
-    short count;
-    float duration;
-    Quad_4708C8 position;
-    GlowParticleData sub;
-} GlowParticle;
-extern GlowParticle *particle_alloc(int);
-extern int func_0013D3E0(void);
+extern Particle *particle_alloc(int);
+extern int random_next(void);
 extern u8 *glow_particle_textures[];
 __asm__(".extern D_L01_00221204, 16");
 
@@ -29,12 +14,12 @@ __asm__(".extern D_L01_00221204, 16");
    with velocity under gravity; with sheds_sparks set it throws off fire puffs. color -1 for
    blend means 0x48, and texture index -1 the first entry. Returns the particle, or 0 (also when
    life is 0). */
-GlowParticle *particle_spawn_glow(Quad_4708C8 *pos, Quad_4708C8 *velocity, int start_color, int end_color,
+Particle *particle_spawn_glow(vu0_v4 *pos, vu0_v4 *velocity, int start_color, int end_color,
                                  int life, int sheds_sparks, int texture_index, int blend, int carry,
                                  float size, float gravity_scale)
 {
-    GlowParticle *particle;
-    GlowParticleData *data;
+    Particle *particle;
+    FirePuffData *data;
 
     if (!life) {
         return 0;
@@ -42,31 +27,31 @@ GlowParticle *particle_spawn_glow(Quad_4708C8 *pos, Quad_4708C8 *velocity, int s
     particle = particle_alloc(0x5b);
     if (particle) {
         particle->position = *pos;
-        *(float *)((char *)&particle->position + 12) = (float)carry;
-        particle->type = start_color;
-        particle->flags = 0xa4;
+        particle->position.w = (float)carry;
+        particle->color = start_color;
+        particle->draw_range = 0xa4;
         if (blend != -1) {
-            particle->b3 = blend;
+            particle->blend = blend;
         } else {
-            particle->b3 = 0x48;
+            particle->blend = 0x48;
         }
-        particle->b1 = 0;
-        particle->duration = size;
-        particle->random = func_0013D3E0();
+        particle->shape = 0;
+        particle->size = size;
+        particle->spin = random_next();
         if (texture_index == -1) {
-            particle->b2 = glow_particle_textures[0][0];
+            particle->texture = glow_particle_textures[0][0];
         } else {
-            particle->b2 = glow_particle_textures[0][texture_index];
+            particle->texture = glow_particle_textures[0][texture_index];
         }
-        particle->count = life;
-        data = &particle->sub;
-        data->life = life;
-        data->size = size;
-        data->color = start_color;
+        particle->timer = life;
+        data = &particle->data.fire_puff;
+        data->total_life = life;
+        data->start_size = size;
+        data->start_color = start_color;
         data->end_color = end_color;
-        data->sheds_sparks = sheds_sparks;
+        data->sheds = sheds_sparks;
         data->velocity = *velocity;
-        *(float *)((char *)&data->velocity + 12) = gravity_scale * 0.00040000001899898052f;
+        data->velocity.w = gravity_scale * 0.00040000001899898052f;
     }
     return particle;
 }

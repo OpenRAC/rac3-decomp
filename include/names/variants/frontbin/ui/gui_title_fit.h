@@ -8,7 +8,5 @@
 #define menu_close_requested_003BB0C0 D_001D8BE8_003BB0C0
 #undef menu_close_requested_003BB0C8
 #define menu_close_requested_003BB0C8 D_001D8BE8_003BB0C8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

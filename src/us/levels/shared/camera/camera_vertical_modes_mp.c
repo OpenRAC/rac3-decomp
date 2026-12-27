@@ -1,83 +1,29 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
+#include "structs/camera.h"
+#include "structs/camera_types.h"
 
-/* NTSC-U counterpart of func_L39_00569868 (src/levels/shared/L39_00569868.c) */
 /* localdecomp:start func_L39_00568C00 */
-/* from rac3 func_L01_003E48D8 (story version of the same camera code) */
-typedef int q128_00569868 __attribute__((mode(TI)));
-typedef struct { u8 pad[1120]; } Entry_00569868;
+/* from rac3 `camera_vertical_modes` (story version of the same camera code) */
 
-/* CameraFollow from +0x60 */
-typedef struct {
-    u8 pad0[0x10];
-    q128_00569868 height;         /* +0x70: the follow point's height, set by the mode */
-    q128_00569868 height_start;   /* +0x80: the height when a timed rise starts */
-    q128_00569868 rise_target;    /* +0x90 */
-    u8 pad40[0xE4 - 0x40];
-    u8 mode;                    /* +0x144: the vertical mode, 0-11 */
-    u8 old_mode;                /* +0x145: and the one it blends from */
-    s16 blend_frames;           /* +0x146: the blend only changes the spring of a third point */
-    f32 blend_rate;
-    f32 rise_rate;              /* +0x14C: a timed rise's step, 1 / its frames */
-    f32 rise_height;
-    s16 rise_frames;            /* +0x154: also the frames mode 10 waits */
-    u8 padF6;
-    u8 rise_tick;               /* +0x157 */
-} CameraVerticalState;
-
-typedef struct {
-    u8 pad0[0x20];
-    s16 view_ease_frames;       /* the view direction eases back over these frames */
-    u8 pad22[0x44 - 0x22];
-    f32 view_ease_rate;
-    u8 pad48[0x60 - 0x48];
-    CameraVerticalState v;
-} MpFollowData;
-
-typedef struct {
-    q128_00569868 position;
-    u8 pad10[0x40 - 0x10];
-    q128_00569868 view_from;
-    u8 pad50[0x70 - 0x50];
-    MpFollowData *follow;
-    u8 pad74[0x94 - 0x74];
-    s32 player;
-} MpVerticalCamera;
-
-typedef struct {
-    u8 pad0[0x104];
-    f32 right_y;
-} CameraPadStick;
-
-typedef struct {
-    u8 pad0[0x100];
-    s32 state;                  /* the hero's state and state type (2 fall, 4 jump, 30 jet) */
-    s32 type;
-    u8 pad108[0x120 - 0x108];
-    s16 air_frames;
-    u8 pad122[0x126 - 0x122];
-    s16 strafing;
-    u8 pad128[0x12A - 0x128];
-    u8 past_apex;
-    u8 pad12B[0x134 - 0x12B];
-    CameraPadStick *pad;
-} MpCameraHeroState;
 
 __asm__(".extern D_L39_0024B7B4, 4");
 extern s32 camera_vertical_skip_frame_mp_us;
-extern Entry_00569868 mp_game_cameras_us[];
-extern void camera_rise_target(Entry_00569868 *entry, q128_00569868 *target, f32 height, s32 from_ground);
-extern s32 func_003883C8(u8 *);
+extern struct GameCamera mp_game_cameras_us[];
+extern void camera_rise_target(struct GameCamera *entry, vu0_q *target, f32 height, s32 from_ground);
+extern s32 timer_tick_short_us(u8 *);
 
 /* camera_vertical_modes: the follow point's vertical mode (follow +0x144) by the hero's
    state: 1 falls, 2 jump hold, 3 heli (15), 5 rocket and double jump (13, 14), 6/7 flip (11),
    8 crouch flip (12), 9/10 jump attack (20); 3, 5, 6 and 7 are timed rises. */
-void camera_vertical_modes_mp_us(MpVerticalCamera *cam) {
+void camera_vertical_modes_mp_us(CameraVerticalModesMpVerticalCamera *cam) {
     MpFollowData *follow = cam->follow;
     CameraVerticalState *v = &follow->v;
-    Entry_00569868 *entry = &mp_game_cameras_us[cam->player];
-    MpCameraHeroState *hero = (MpCameraHeroState *)((u8 *)entry + 0x150);
+    struct GameCamera *entry = &mp_game_cameras_us[cam->player];
+    CameraVerticalModesCameraVerticalHeroView *hero = (CameraVerticalModesCameraVerticalHeroView *)(entry->hero_data);
 
     if (camera_vertical_skip_frame_mp_us != 0) { /* skip one frame */
         camera_vertical_skip_frame_mp_us = 0;
@@ -107,7 +53,7 @@ void camera_vertical_modes_mp_us(MpVerticalCamera *cam) {
             v->blend_rate = 1.0f / v->blend_frames;
         } else if (hero->state == 11) {
             /* not while strafing with the right stick's y above 0.3 */
-            if (hero->strafing == 0 || hero->pad->right_y <= 0.3f) {
+            if (hero->is_strafing == 0 || hero->pad->right_y <= 0.3f) {
                 v->old_mode = v->mode;
                 v->rise_tick = 0;
                 v->mode = 6;
@@ -255,7 +201,7 @@ void camera_vertical_modes_mp_us(MpVerticalCamera *cam) {
         v->blend_rate = 1.0f / v->blend_frames;
         return;
     }
-    if (v->mode == 10 && func_003883C8((u8 *)&v->rise_frames)) {
+    if (v->mode == 10 && timer_tick_short_us((u8 *)&v->rise_frames)) {
         v->old_mode = v->mode;
         v->mode = 0;
         v->blend_frames = 20;

@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006AB098 */
 typedef struct KeyboardWidget KeyboardWidget;
@@ -40,9 +41,8 @@ extern s32 mp_sprintf(u8 *, u8 *, ...);
 extern u8 *text_get(s32);
 extern s32 mp_keyboard_glyph(s16);
 
-/* mp_keyboard_update_labels: (page) Redraw the working key set and the special actions for the
- * active character page. */
-void mp_keyboard_update_labels(void *page) {
+/* Redraw the working key set and the special actions for the active character page. */
+void mp_keyboard_update_labels(struct MpKeyboardScreen *page) {
     KeyboardShiftKeyData *screen = page;
     u8 caption[0x20];
     s32 i;

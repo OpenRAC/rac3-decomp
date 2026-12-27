@@ -2,17 +2,14 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_30.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/shared_gameplay_records.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    u8 pad[0x25C0];
-    u8 *p25C0;
-    s32 w25C4;
-} MobyTargetSizeHero;
 
 /* localdecomp:start func_L30_0034CF28 */
-typedef int q_0034CF28 __attribute__((mode(TI)));
 
 
 extern s32 frame_counter;
@@ -27,7 +24,7 @@ extern void light_release(void *);
    first 5 frames. */
 void vidcomic_light_update(void *position, s32 *light_handle, s32 color, f32 size, f32 extra) {
     s32 old_handle;
-    u8 *light;
+    struct VidcomicLightRecord *light;
 
     if (frame_counter < 5) {
         *light_handle = -1;
@@ -42,11 +39,11 @@ void vidcomic_light_update(void *position, s32 *light_handle, s32 color, f32 siz
             }
         }
         light = point_lights + *light_handle * 32;
-        *(q_0034CF28 *)(light + 0x10) = *(q_0034CF28 *)position;
-        *(f32 *)(light + 0x1C) = size;
-        *(f32 *)(light + 0x0) = (color & 0xFF) * 0.0078125f;
-        *(f32 *)(light + 0x4) = ((color >> 8) & 0xFF) * 0.0078125f;
-        *(f32 *)(light + 0x8) = ((color >> 16) & 0xFF) * 0.0078125f;
+        *(vu0_q *)&light->unk_10 = *(vu0_q *)position;
+        light->unk_10.w = size;
+        light->unk_00 = (color & 0xFF) * 0.0078125f;
+        light->unk_04 = ((color >> 8) & 0xFF) * 0.0078125f;
+        light->unk_08 = ((color >> 16) & 0xFF) * 0.0078125f;
     } else {
         light_release(light_handle);
     }
@@ -56,32 +53,14 @@ void vidcomic_light_update(void *position, s32 *light_handle, s32 color, f32 siz
 LINKER_REMNANT("asm/levels", func_L30_0034D068);
 
 /* localdecomp:start func_L30_0034D088 */
-typedef struct {
-    u8 pad00[0x238];
-    s32 w238;
-    u8 pad23C[0x1B38 - 0x23C];
-    s32 w1B38;
-    u8 pad1B3C[0x25F2 - 0x1B3C];
-    u8 b25F2;
-} VidcomicFinishHero;
 
-typedef struct {
-    u8 pad00[0x60];
-    s32 w60[4];
-    s16 h70;
-    s16 h72;
-    u8 b74;
-    u8 b75;
-    u8 b76;
-    u8 b77;
-} VidcomicFinishProgress;
 
 extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
 extern u8 story_flags[];
 extern u8 vidcomic_token_totals[] __attribute__((section(".sdata")));
 extern u16 vidcomic_best_times[] __attribute__((section(".sdata")));
-extern VidcomicFinishHero hero;
+extern struct Hero hero;
 extern VidcomicFinishProgress player_bolts;
 extern void request_level_change(s32, s32);
 extern void fade_to_black(s32);
@@ -119,16 +98,16 @@ void vidcomic_level_finish(s32 record, s32 amount, s32 time) {
         }
     }
     story_flags[0x52] = 0;
-    player_bolts.h72 = 0;
-    player_bolts.h70 = 0;
-    player_bolts.b74 = 0;
-    player_bolts.b76 = 0;
-    player_bolts.b75 = 0;
-    player_bolts.b77 = 0;
-    hero.w1B38 = 0;
-    hero.w238 = 0;
+    player_bolts.unk_72 = 0;
+    player_bolts.unk_70 = 0;
+    player_bolts.unk_74 = 0;
+    player_bolts.unk_76 = 0;
+    player_bolts.unk_75 = 0;
+    player_bolts.unk_77 = 0;
+    (*(struct Hero *)&(*(struct Hero *)&hero)).vidcomic_flags = 0;
+    (*(struct Hero *)&(*(struct Hero *)&hero)).look_lockout = 0;
     for (i = 3; i >= 0; i--) {
-        player_bolts.w60[i] = 0;
+        player_bolts.unk_60[i] = 0;
     }
     if (story_flags[0x50] != 0) {
         if (story_flags[0x50] != 0xFF) {
@@ -138,7 +117,7 @@ void vidcomic_level_finish(s32 record, s32 amount, s32 time) {
         }
     } else {
         fade_to_black(0xD);
-        hero.b25F2 = 1;
+        (*(struct Hero *)&(*(struct Hero *)&hero)).fall_fade_pending = 1;
     }
 }
 /* localdecomp:end func_L30_0034D088 */

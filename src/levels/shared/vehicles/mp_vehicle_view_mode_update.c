@@ -2,48 +2,37 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/vehicles/mp_vehicle_view_mode_update.h"
+#include "structs/moby.h"
+#include "structs/globals_vehicles.h"
 
 /* declared by functions of L39_00668620.c, which this file was cut from */
-typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } MpVehicleListEntry;
 extern s32 mp_vehicle_count;
-extern MpVehicleListEntry mp_vehicles[];
+extern struct MpVehicles mp_vehicles[];
 
 /* localdecomp:start func_L39_0066ADA0 */
-/* LOG: first draft 67 diff; MATCH after (a) b382 read twice instead of a local c, (b) `(Dec ^ 0x14) == 0`,
- * (c) a per-function alias `local_hero_vehicle_view_mode_0066ADA0` (.extern 16) for the non-delay-slot store (retail's lui $at form). */
 typedef struct MpVehicleViewHero {
     u8 pad0[0x2D0];
-    s32 w2D0;
+    s32 unk_2D0;
     u8 pad2D4[0x19E6 - 0x2D4];
-    u8 b19E6;
+    u8 unk_19E6;
     u8 pad19E7[0x1A14 - 0x19E7];
-    u8 b1A14;
+    u8 is_local;
     u8 pad1A15[0x24C9 - 0x1A15];
-    u8 b24C9;
+    u8 local_player;
 } MpVehicleViewHero;
 
 typedef struct MpVehicleLinkVars {
     u8 pad0[0x382];
-    u8 b382;
+    u8 unk_382;
 } MpVehicleLinkVars;
 
-typedef struct MpVehicleViewMoby {
-    u8 pad0[0x23];
-    u8 b23;
-    u8 pad24[0x34 - 0x24];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    MpVehicleLinkVars *p68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} MpVehicleViewMoby;
 
 typedef struct MpVehicleViewEntry {
     u8 pad0[0x2D0];
-    MpVehicleViewMoby *o2D0;
+    struct Moby *o2D0;
     u8 pad2D4[4];
-    MpVehicleViewHero *p2D8;
-    MpVehicleViewHero *p2DC;
+    MpVehicleViewHero *unk_2D8;
+    MpVehicleViewHero *unk_2DC;
     u8 pad2E0[0x340 - 0x2E0];
 } MpVehicleViewEntry;
 
@@ -52,7 +41,6 @@ typedef union Buf_0066ADA0 {
     u32 w[2];
 } Buf_0066ADA0;
 
-extern s32 mp_vehicle_count;
 extern s32 split_screen_view_index;
 extern s32 local_hero_vehicle_view_mode;
 extern s32 local_hero_vehicle_view_mode_0066ADA0;
@@ -66,7 +54,7 @@ extern MpVehicleViewHero *hero_local_get(s32);
 void mp_vehicle_view_mode_update(void) {
     s32 i;
     MpVehicleViewEntry *vehicle;
-    MpVehicleViewMoby *moby;
+    struct Moby *moby;
     MpVehicleViewHero *ratchet;
     Buf_0066ADA0 buf;
     u32 a;
@@ -85,12 +73,12 @@ void mp_vehicle_view_mode_update(void) {
         vehicle = (MpVehicleViewEntry *)&mp_vehicles[i];
         if (vehicle != 0) {
             moby = vehicle->o2D0;
-            if (moby != 0 && moby->hAA == 0x107E) {
-                if (moby->p68->b382 != 0) {
-                    ratchet = hero_local_get(moby->p68->b382 - 1);
-                    if (ratchet != 0 && ratchet->b24C9 == split_screen_view_index) {
-                        q = &ratchet->b19E6;
-                        if (ratchet->w2D0 == 0 || (({
+            if (moby != 0 && moby->oclass == 0x107E) {
+                if (((struct MpVehicleLinkVars *)moby->pvar)->unk_382 != 0) {
+                    ratchet = hero_local_get(((struct MpVehicleLinkVars *)moby->pvar)->unk_382 - 1);
+                    if (ratchet != 0 && ratchet->local_player == split_screen_view_index) {
+                        q = &ratchet->unk_19E6;
+                        if (ratchet->unk_2D0 == 0 || (({
                             dec = 0;
                             t = *q;
                             if (t != 0) {
@@ -113,18 +101,18 @@ void mp_vehicle_view_mode_update(void) {
                         }
                     }
                 }
-                if (vehicle->p2D8 != 0 && vehicle->p2D8->b1A14 != 0 && vehicle->p2D8->b24C9 == split_screen_view_index) {
+                if (vehicle->unk_2D8 != 0 && vehicle->unk_2D8->is_local != 0 && vehicle->unk_2D8->local_player == split_screen_view_index) {
                     local_hero_vehicle_view_mode = 2;
                 }
-                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == split_screen_view_index) {
+                if (vehicle->unk_2DC != 0 && vehicle->unk_2DC->is_local != 0 && vehicle->unk_2DC->local_player == split_screen_view_index) {
                     local_hero_vehicle_view_mode = 2;
                 }
-                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == split_screen_view_index) {
-                    vehicle->o2D0->b23 = 0x20;
-                    vehicle->o2D0->h34 |= 0x800;
+                if (vehicle->unk_2DC != 0 && vehicle->unk_2DC->is_local != 0 && vehicle->unk_2DC->local_player == split_screen_view_index) {
+                    vehicle->o2D0->opacity = 0x20;
+                    vehicle->o2D0->mode_flags |= 0x800;
                 } else {
-                    vehicle->o2D0->b23 = 0x80;
-                    vehicle->o2D0->h34 &= 0xF7FF;
+                    vehicle->o2D0->opacity = 0x80;
+                    vehicle->o2D0->mode_flags &= 0xF7FF;
                 }
             }
         }

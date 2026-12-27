@@ -1,11 +1,12 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "structs/shared_effects_records.h"
 
 /* localdecomp:start func_L30_0034C428 */
-/* Sets the three render-state words at +0x70, +0x80 and +0x88 of an effect quad. */
-void fx_quad_set_render_state(u8 *quad) {
-    *(unsigned long *)(quad + 128) = 0xFF9000000260;
-    *(unsigned long *)(quad + 136) = 0x8000000044;
-    *(unsigned long *)(quad + 112) = 0;
+/* Sets the three render-state words of an effect quad. */
+void fx_quad_set_render_state(struct FxQuadSetRecord *quad) {
+    quad->unk_80 = 0xFF9000000260;
+    quad->unk_88 = 0x8000000044;
+    quad->unk_70 = 0;
 }
 /* localdecomp:end func_L30_0034C428 */

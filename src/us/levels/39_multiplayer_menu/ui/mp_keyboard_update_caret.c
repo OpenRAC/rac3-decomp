@@ -2,9 +2,12 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_006ABA80 (src/levels/39_multiplayer_menu/L39_006ABA80.c): 37 -> 45; 18 -> 22 */
+/*
+ * NTSC-U version of `mp_keyboard_update_caret`. Constants changed from PAL to NTSC-U: 37 -> 45; 18
+ * -> 22.
+ */
 /* localdecomp:start func_L39_006A9130 */
-extern void func_0011D534(void *, s32, s32);
+extern void mp_memset_us(void *, s32, s32);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, s32);
@@ -16,7 +19,7 @@ typedef struct KeyboardWidget {
 } KeyboardWidget;
 struct KeyboardWidgetMethods {
     u8 pad[0x58];
-    s32 (*f58)(KeyboardWidget *, f32 *);
+    s32 (*unk_58)(KeyboardWidget *, f32 *);
 };
 
 typedef struct KeyboardLengthData {
@@ -45,8 +48,8 @@ void mp_keyboard_update_caret_us(KeyboardLengthData *p) {
         if (p->timer % 45 >= 22) {
             color = 0x66CCFF;
         }
-        func_0011D534(r, 0, 16);
-        if (p->obj->vt->f58(p->obj, r)) {
+        mp_memset_us(r, 0, 16);
+        if (p->obj->vt->unk_58(p->obj, r)) {
             x = r[2] + 0.01f;
             y = (r[1] + r[3]) * 0.5f;
             if (p->idx > 0 && p->buf[p->idx - 1] == ' ') {

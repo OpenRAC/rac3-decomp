@@ -4,49 +4,16 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/mission_screen_set_mode.h"
+#include "structs/pad.h"
+#include "structs/globals_ui.h"
+#include "structs/gameplay_types.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 w12;
-} CollectionItemText;
-typedef struct VT_00489FA8 { u8 p0[12]; void (*f12)(void *); } VT_00489FA8;
-typedef struct O_00489FA8 { u8 p0[4]; VT_00489FA8 *vt; } O_00489FA8;
 typedef struct MissionImageLoader MissionImageLoader;
-typedef struct {
-    void *pad0[3];
-    void (*fn)(MissionImageLoader *);
-} MissionImageLoaderVtable;
-struct MissionImageLoader {
-    s32 pad0;
-    MissionImageLoaderVtable *vtbl;
-};
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6F30 - 0x4958];
-    u8 f6F30[1];
-} MissionDiscTableView;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    s32 w0;
-    void (*fn)(u32);
-    s32 w8;
-} E_0048D0C8;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* localdecomp:start func_L01_0048D588 */
 __asm__(".extern D_L01_001D8BE0, 4");
-extern void func_L01_0047EC88(void);
+extern void pause_menu_call_empty_hooks(void);
 extern u8 *hero_pad[] __attribute__((section(".sdata")));
 extern s32 collection_screen_cursor;
 extern s32 level_sound_play(s32, s32, s32);
@@ -71,8 +38,8 @@ void collection_screen_update(void *screen) {
     u32 buttons;
     u32 colour;
 
-    func_L01_0047EC88();
-    buttons = *(u32 *)(hero_pad[0] + 0x1C4);
+    pause_menu_call_empty_hooks();
+    buttons = (u32)((struct Pad *)hero_pad[0])->menu_pressed;
     previous_selection = collection_screen_cursor;
     if (buttons & 0x800) {
         gui_screen_set_next(pause_menu_exit_screen());
@@ -139,14 +106,14 @@ void collection_screen_update(void *screen) {
 
 extern s32 collection_screen_image_buffer;
 extern void buffer_pool_release(s32);
-extern O_00489FA8 *image_loader_get(s32);
+extern MapScreenStartView *image_loader_get(s32);
 extern void disc_read_update(s32);
 extern void gui_slot_release(s32);
 
 /* Stop callback of the two-row cursor screen: returns its buffer to the pool, shuts down image
    loader 0 and releases GUI slots 15 to 20. */
 void collection_screen_stop(void) {
-    O_00489FA8 *loader;
+    MapScreenStartView *loader;
     buffer_pool_release(collection_screen_image_buffer);
     loader = image_loader_get(0);
     loader->vt->f12(loader);
@@ -230,10 +197,6 @@ void mission_list_init(void) {
 /* localdecomp:end func_L01_0048D940 */
 
 /* localdecomp:start func_L01_0048D970 */
-extern s32 mission_list_count;
-extern s32 mission_screen_level_filter;
-extern s32 mission_screen_rows;
-extern s32 save_screen_text_buffer(s32);
 extern s32 mission_screen_list_build(s32, s32 *, s32, s32);
 
 /* Gathers up to 409 mission entries that pass the level filter into the list buffer and stores
@@ -251,8 +214,6 @@ void mission_screen_gather(void) {
 
 /* localdecomp:start func_L01_0048D9B0 */
 extern void mission_screen_gather(void);
-extern s32 mission_list_count;
-extern s32 mission_list_first_row;
 
 /* Gathers the mission list again and keeps the first visible row below the entry count. */
 void mission_list_refresh(void) {
@@ -265,23 +226,21 @@ void mission_list_refresh(void) {
 
 /* localdecomp:start func_L01_0048D9E8 */
 typedef struct {
-    s32 w0;
-    u8 b4;
-    u8 b5;
+    s32 unk_00;
+    u8 unk_04;
+    u8 unk_05;
     u8 pad6[2];
-    s32 w8;
-    s32 wC;
-    u8 b10;
+    s32 unk_08;
+    s32 sprite;
+    u8 level;
     u8 pad11[3];
 } MissionListEntry;
-typedef struct { s32 w0; s32 w4; } LevelNameTextIds;
 
 extern void mission_list_refresh(void);
 extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 gui_element_set_visible(s32, s32);
 extern s32 gui_element_set_text(s32, char *);
 extern s32 libc_sprintf(char *, char *, ...);
-extern s32 gui_element_set_colour(s32, s32);
 extern s32 level_picture_id(s32);
 __asm__(".extern D_L01_001D8C30, 4");
 __asm__(".extern D_L01_001D8C78, 4");
@@ -301,14 +260,14 @@ __asm__(".extern D_L01_001D8C38, 4");
 extern char mission_level_name_text[] __attribute__((section(".sdata")));
 extern char D_L01_001D8CD0[];
 extern char D_L01_001D8CD8[];
-extern LevelNameTextIds level_name_text_table[];
+extern struct LevelNameTextTable level_name_text_table[];
 
 static __inline__ s32 name_b_0048D9E8(s32 n) {
-    return n > 0 ? level_name_text_table[n % 60].w4 : level_name_text_table[1].w4;
+    return n > 0 ? level_name_text_table[n % 60].unk_04 : level_name_text_table[1].unk_04;
 }
 
 static __inline__ s32 name_a_0048D9E8(s32 n) {
-    return n > 0 ? level_name_text_table[n % 60].w0 : level_name_text_table[1].w0;
+    return n > 0 ? level_name_text_table[n % 60].text : level_name_text_table[1].text;
 }
 
 /* Refreshes the mission screen's four visible rows: name, color by state (completed, flag b5,
@@ -358,27 +317,27 @@ void mission_screen_refresh_rows(void) {
             }
             if (n >= 3 && row < 2) show_separator = 1;
             gui_element_set_flags(row + 0x160016, 1, show_separator);
-            gui_element_set_text(row + 0x160011, text_get(mission_screen_rows_0048D9E8[entry_index].w0));
-            if (mission_screen_rows_0048D9E8[entry_index].w8 == 0x8D4) {
+            gui_element_set_text(row + 0x160011, text_get(mission_screen_rows_0048D9E8[entry_index].unk_00));
+            if (mission_screen_rows_0048D9E8[entry_index].unk_08 == 0x8D4) {
                 gui_element_set_colour(row + 0x160011, 0x80808080);
-            } else if (mission_screen_rows_0048D9E8[entry_index].b5 == 1) {
+            } else if (mission_screen_rows_0048D9E8[entry_index].unk_05 == 1) {
                 gui_element_set_colour(row + 0x160011, 0x8066CCFF);
             } else {
                 gui_element_set_colour(row + 0x160011, 0x666690CC);
             }
             if (row == mission_screen_cursor && mission_screen_scroll_state[0] == 0) {
-                gui_element_set_text(0x160006, text_get(mission_screen_rows_0048D9E8[entry_index].w0));
+                gui_element_set_text(0x160006, text_get(mission_screen_rows_0048D9E8[entry_index].unk_00));
                 gui_element_set_flags(0x160006, 1, 1);
-                gui_element_set_text(0x160003, text_get(mission_screen_rows_0048D9E8[entry_index].w8));
+                gui_element_set_text(0x160003, text_get(mission_screen_rows_0048D9E8[entry_index].unk_08));
                 gui_element_set_flags(0x160003, 1, 1);
-                gui_element_set_sprite(0x160010, level_picture_id(mission_screen_rows_0048D9E8[entry_index].b10));
+                gui_element_set_sprite(0x160010, level_picture_id(mission_screen_rows_0048D9E8[entry_index].level));
                 gui_element_set_visible(0x160010, 1);
                 switch (mission_screen_mode) {
                 case 0:
                 case 1:
                 case 2:
-                    second_name_id = name_b_0048D9E8(mission_screen_rows_0048D9E8[entry_index].b10);
-                    first_name_id = name_a_0048D9E8(mission_screen_rows_0048D9E8[entry_index].b10);
+                    second_name_id = name_b_0048D9E8(mission_screen_rows_0048D9E8[entry_index].level);
+                    first_name_id = name_a_0048D9E8(mission_screen_rows_0048D9E8[entry_index].level);
                     if (second_name_id >= 0 && first_name_id >= 0) {
                         char *first_name = text_get(first_name_id);
                         libc_sprintf(mission_level_name_text, D_L01_001D8CD8, first_name, text_get(second_name_id));
@@ -394,7 +353,7 @@ void mission_screen_refresh_rows(void) {
                 gui_element_set_text(0x160007, mission_level_name_text);
                 if ((mission_picture_delay_0048D9E8 = mission_picture_delay - 1) <= 0) {
                     mission_picture_delay = 0;
-                    gui_element_set_sprite(0x160004, mission_screen_rows_0048D9E8[entry_index].wC);
+                    gui_element_set_sprite(0x160004, mission_screen_rows_0048D9E8[entry_index].sprite);
                     gui_element_set_flags(0x160004, 1, 1);
                 }
             }
@@ -419,7 +378,6 @@ __asm__(".extern D_L01_001D8CA4, 4");
 __asm__(".extern D_L01_001D8CA8, 4");
 __asm__(".extern D_L01_001D8CCC, 4");
 __asm__(".extern D_L01_001D8CE0, 4");
-extern s32 mission_screen_scroll_state[] __attribute__((section(".sdata")));
 extern f32 D_L01_001D8C98;
 extern f32 D_L01_001D8C9C;
 extern f32 mission_list_row_height;

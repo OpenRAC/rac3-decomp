@@ -12,8 +12,7 @@ s32 ssl_clear_algorithm_flags(void);
 void err_remove_state(s32);
 void err_free_strings(void);
 
-/* ssl_library_cleanup: Release SSL algorithm names, random services, certificate hooks and error
- * state. Return 1. */
+/* Release SSL algorithm names, random services, certificate hooks and error state. Return 1. */
 s32 ssl_library_cleanup(void) {
     evp_cleanup();
     crypto_random_cleanup(crypto_get_random_method());

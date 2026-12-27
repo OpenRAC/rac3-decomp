@@ -4,8 +4,6 @@
 
 #undef memory_card_state_0039E8E0
 #define memory_card_state_0039E8E0 D_00142430_0039E8E0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef memory_card_state_0039C410
 #define memory_card_state_0039C410 D_142430_0039C410
 #undef save_checksum_0039E788

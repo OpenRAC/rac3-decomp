@@ -4,17 +4,23 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
+#include "pvars/daxx.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/daxx_records.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L05_003B2668 */
 extern f32 fast_sin(f32);
 extern f32 fast_cos(f32);
-extern void orbit_boss_death_glow_square_draw(u8 *, f32, f32, f32, u8);
+extern void orbit_boss_death_glow_square_draw(struct Moby *, f32, f32, f32, u8);
 
 /* Draw callback for the boss's death: two fading glow squares around it that grow as the
    progress value at pvars +0x29C approaches 0.95. */
-void orbit_boss_death_glow_draw(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void orbit_boss_death_glow_draw(struct Moby *moby) {
+    struct OrbitBossDeathVars *pvars = moby->pvar;
     f32 progress;
     f32 sin_progress;
     f32 fade;
@@ -22,13 +28,13 @@ void orbit_boss_death_glow_draw(u8 *moby) {
     f32 second_scale;
     u8 alpha;
 
-    progress = *(f32 *)(pvars + 0x29C);
-    *(f32 *)(pvars + 0x29C) = progress + (progress > 0.8f ? 0.02f : 0.08f);
-    if (*(f32 *)(pvars + 0x29C) > 0.95f) {
-        *(f32 *)(pvars + 0x29C) = 0.95f;
+    progress = pvars->progress;
+    pvars->progress = progress + (progress > 0.8f ? 0.02f : 0.08f);
+    if (pvars->progress > 0.95f) {
+        pvars->progress = 0.95f;
     }
-    sin_progress = fast_sin(*(f32 *)(pvars + 0x29C) * 3.1415927f * 0.5f);
-    fade = fast_cos(*(f32 *)(pvars + 0x29C) * 3.1415927f * 0.5f);
+    sin_progress = fast_sin(pvars->progress * 3.1415927f * 0.5f);
+    fade = fast_cos(pvars->progress * 3.1415927f * 0.5f);
     fade = 1.0f - fade;
     alpha = (s32)((1.0f - fade) * 128.0f);
     second_scale = sin_progress * 0.6f + -0.3f + 1.0f;
@@ -41,9 +47,9 @@ void orbit_boss_death_glow_draw(u8 *moby) {
 /* localdecomp:start func_L05_003B27F8 */
 typedef struct {
     vu0_v4 m[4];
-    s32 c40, c44, c48, c4C;
-    f32 x50, x54, x58, x5C, x60, x64, x68, x6C;
-    long x70, x78, x80, x88;
+    s32 unk_40, unk_44, unk_48, unk_4C;
+    f32 unk_50, unk_54, unk_58, unk_5C, unk_60, unk_64, unk_68, unk_6C;
+    long unk_70, tex0, unk_80, unk_88;
 } OrbitBossGlowQuad;
 extern void mat3_from_euler_vu0(void *, void *);
 extern void matrix_multiply(void *, void *, void *);
@@ -55,7 +61,7 @@ extern void fx_quad_draw(void *, void *, s32);
 
 /* Draws one textured square of half-size scale, turned by rx and ry relative to the moby's
    orientation and set back 1.8 units along its third axis. */
-void orbit_boss_death_glow_square_draw(u8 *moby, f32 scale, f32 rx, f32 ry, u8 alpha) {
+void orbit_boss_death_glow_square_draw(struct Moby *moby, f32 scale, f32 rx, f32 ry, u8 alpha) {
     vu0_v4 angles;
     vu0_v4 rotation[3];
     vu0_v4 axes[3];
@@ -69,18 +75,18 @@ void orbit_boss_death_glow_square_draw(u8 *moby, f32 scale, f32 rx, f32 ry, u8 a
     angles.x = rx;
     angles.y = ry;
     mat3_from_euler_vu0(rotation, &angles);
-    matrix_multiply(axes, moby + 0xC0, rotation);
+    matrix_multiply(axes, moby->matrix, rotation);
     vec_set_length(&offset, &axes[2], -1.8f);
-    vec_add_ab(&pos, moby + 0x10, &offset);
-    quad.x78 = fx_tex0(0x3D);
-    quad.x88 = ((long)alpha << 32) | 0x48;
+    vec_add_ab(&pos, &moby->position, &offset);
+    quad.tex0 = fx_tex0(0x3D);
+    quad.unk_88 = ((long)alpha << 32) | 0x48;
     color = (alpha << 24) | 0x204080;
-    quad.x80 = 0xFF9000000260L;
-    quad.x70 = 0;
-    quad.c4C = color;
-    quad.c48 = color;
-    quad.c44 = color;
-    quad.c40 = color;
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_70 = 0;
+    quad.unk_4C = color;
+    quad.unk_48 = color;
+    quad.unk_44 = color;
+    quad.unk_40 = color;
     for (i = 0; i < 4; i++) {
         quad.m[i].x = (i & 1) == 0 ? -1.0f : 1.0f;
         quad.m[i].y = (i < 2) ? -1.0f : 1.0f;
@@ -90,14 +96,14 @@ void orbit_boss_death_glow_square_draw(u8 *moby, f32 scale, f32 rx, f32 ry, u8 a
         vec_scale(&quad.m[i], &quad.m[i], scale);
         vec_add_ba(&quad.m[i], &pos, &quad.m[i]);
     }
-    quad.x50 = 0.0f;
-    quad.x54 = 0.0f;
-    quad.x58 = 1.0f;
-    quad.x5C = 0.0f;
-    quad.x60 = 0.0f;
-    quad.x64 = 1.0f;
-    quad.x68 = 1.0f;
-    quad.x6C = 1.0f;
+    quad.unk_50 = 0.0f;
+    quad.unk_54 = 0.0f;
+    quad.unk_58 = 1.0f;
+    quad.unk_5C = 0.0f;
+    quad.unk_60 = 0.0f;
+    quad.unk_64 = 1.0f;
+    quad.unk_68 = 1.0f;
+    quad.unk_6C = 1.0f;
     fx_quad_draw(&quad, 0, 0);
 }
 /* localdecomp:end func_L05_003B27F8 */
@@ -105,29 +111,22 @@ void orbit_boss_death_glow_square_draw(u8 *moby, f32 scale, f32 rx, f32 ry, u8 a
 /* localdecomp:start func_L05_003B29D0 */
 typedef struct {
     vu0_v4 m[4];
-    s32 c40, c44, c48, c4C;
+    s32 unk_40, unk_44, unk_48, unk_4C;
     f32 uv[4][2];
-    long x70, x78, x80, x88;
+    long unk_70, tex0, unk_80, unk_88;
 } OrbitBossFlashQuad;
-extern void vec_set_length(void *, void *, f32);
 extern f32 angle_add(f32, f32);
-extern long fx_tex0(s32);
-extern void vec_rotate_by_matrix(void *, void *, void *);
-extern void vec_scale(void *, void *, f32);
 extern f32 angle_sub(f32, f32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern void packet_set_gs_register(s32, long);
-extern void fx_quad_draw(void *, void *, s32);
 
 /* Draw callback for the final flash of the boss: a quickly growing, fading square with a
    rotating texture, followed by a second additive-looking layer. Does nothing once the progress
    value passes 1. */
-void orbit_boss_death_flash_draw(u8 *moby) {
+void orbit_boss_death_flash_draw(struct Moby *moby) {
     vu0_v4 pos;
     vu0_v4 offset;
     OrbitBossFlashQuad quad;
-    u8 *pvars;
+    struct OrbitBossDeathVars *pvars;
     f32 progress;
     f32 size;
     f32 angle;
@@ -137,41 +136,41 @@ void orbit_boss_death_flash_draw(u8 *moby) {
     s32 alpha;
     s32 color;
 
-    pvars = *(u8 **)(moby + 0x68);
-    *(f32 *)(pvars + 0x29C) += 0.04f;
-    if (*(f32 *)(pvars + 0x29C) > 1.0f) {
-        *(f32 *)(pvars + 0x29C) = 1.0f;
+    pvars = moby->pvar;
+    pvars->progress += 0.04f;
+    if (pvars->progress > 1.0f) {
+        pvars->progress = 1.0f;
         return;
     }
-    vec_set_length(&offset, moby + 0xE0, 1.0f);
-    vec_add_ba(&pos, moby + 0x10, &offset);
-    *(f32 *)(pvars + 0x298) = angle_add(*(f32 *)(pvars + 0x298), 0.05235988f);
-    progress = *(f32 *)(pvars + 0x29C);
+    vec_set_length(&offset, &moby->matrix[2], 1.0f);
+    vec_add_ba(&pos, &moby->position, &offset);
+    pvars->angle = angle_add(pvars->angle, 0.05235988f);
+    progress = pvars->progress;
     if (progress < 0.5f) {
         size = (progress + progress) * 45.0f + 5.0f;
     } else {
         size = 50.0f;
     }
     alpha = (u8)(s32)((1.0f - progress) * 128.0f);
-    quad.x78 = fx_tex0(pvars[0x2C3] + 0x64);
-    quad.x88 = ((long)alpha << 32) | 0x4A;
+    quad.tex0 = fx_tex0(pvars->unk_2C3 + 0x64);
+    quad.unk_88 = ((long)alpha << 32) | 0x4A;
     color = (alpha << 24) | 0x808080;
-    quad.x80 = 0xFF9000000260L;
-    quad.x70 = 0;
-    quad.c4C = color;
-    quad.c48 = color;
-    quad.c44 = color;
-    quad.c40 = color;
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_70 = 0;
+    quad.unk_4C = color;
+    quad.unk_48 = color;
+    quad.unk_44 = color;
+    quad.unk_40 = color;
     for (i = 0; i < 4; i++) {
         quad.m[i].x = 0.0f;
         quad.m[i].y = (i & 1) == 0 ? -1.0f : 1.0f;
         quad.m[i].z = (i < 2) ? -1.0f : 1.0f;
         quad.m[i].w = 1.0f;
-        vec_rotate_by_matrix(&quad.m[i], &quad.m[i], moby + 0xC0);
+        vec_rotate_by_matrix(&quad.m[i], &quad.m[i], moby->matrix);
         vec_scale(&quad.m[i], &quad.m[i], size);
         vec_add_ba(&quad.m[i], &pos, &quad.m[i]);
     }
-    angle = angle_sub(6.2831855f, *(f32 *)(pvars + 0x298));
+    angle = angle_sub(6.2831855f, pvars->angle);
     for (j = 0; j < 4; j++) {
         if (j < 2) {
             quad.uv[j][0] = fast_cos(angle) * 0.70710677f + 0.5f;
@@ -185,7 +184,7 @@ void orbit_boss_death_flash_draw(u8 *moby) {
     packet_set_gs_register(0x47, 0x31001);
     fx_quad_draw(&quad, 0, 0);
     progress = 1.0f - progress * 0.25f;
-    angle = *(f32 *)(pvars + 0x298);
+    angle = pvars->angle;
     for (j = 0; j < 4; j++) {
         if (j < 2) {
             r = progress * 0.70710677f;
@@ -202,10 +201,10 @@ void orbit_boss_death_flash_draw(u8 *moby) {
         }
         angle = angle_add(angle, 1.5707964f);
     }
-    quad.x78 = fx_tex0(0x68);
-    quad.x80 = 0xFF9000000260L;
-    quad.x70 = 5;
-    quad.x88 = 0x8000000054L;
+    quad.tex0 = fx_tex0(0x68);
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_70 = 5;
+    quad.unk_88 = 0x8000000054L;
     packet_set_gs_register(0x47, 0x53001);
     fx_quad_draw(&quad, 0, 0);
     packet_set_gs_register(0x47, 0x5360B);
@@ -216,15 +215,21 @@ void orbit_boss_death_flash_draw(u8 *moby) {
 extern s32 rand_int(s32, s32);
 extern void moby_set_state(s32, s32, s32);
 
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x2B8];
+    /* 0x2B8 */ u8 unk_2B8;
+} OrbitBossPickAttackVars;
+
+
 /* Picks the boss's next attack at random and switches to its state (9, 12 or 15). Phase 1 only
    allows 15, phase 2 also 12, and from phase 3 all three. */
-void orbit_boss_pick_attack(u8 *moby) {
+void orbit_boss_pick_attack(struct Moby *moby) {
     s32 choice;
     s32 lowest;
 
     lowest = 0;
-    if (*(u8 *)(*(u8 **)(moby + 0x68) + 0x2B8) < 3) {
-        lowest = 3 - *(u8 *)(*(u8 **)(moby + 0x68) + 0x2B8);
+    if (((OrbitBossPickAttackVars *)moby->pvar)->unk_2B8 < 3) {
+        lowest = 3 - ((OrbitBossPickAttackVars *)moby->pvar)->unk_2B8;
     }
     choice = rand_int(lowest, 2);
     switch (choice) {
@@ -243,51 +248,50 @@ void orbit_boss_pick_attack(u8 *moby) {
 
 /* localdecomp:start func_L05_003B2EF0 */
 __asm__(".extern D_001D545C, 4");
-typedef struct { u8 pad[0x18]; u8 *f18; } FloorButtonContactDaxx;
 extern u8 progress_flags[];
 __asm__(".extern D_001D5570, 16");
 extern u8 level_visited[8];
-extern u8 hero[];
-extern FloorButtonContactDaxx coll_result;
+extern struct Hero hero;
+extern struct CollResult coll_result;
 extern s32 level_current;
-extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern s32 coll_sphere_push(void *, s32, struct Moby *, f32);
 extern void progress_flag_set(s32);
 extern void checkpoint_save(u8 *, u8 *);
 extern u8 *moby_get_walker(u8 *);
 /* Returns 1 once this moby counts as pressed: its saved progress flag or save byte is set, the
    hero is standing on it, or a walker of one of five classes rests on it. Probably a floor
    button. */
-s32 floor_button_is_pressed(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    u8 *ratchet; u8 *hero_on; FloorButtonContactDaxx *hit; FloorButtonContactDaxx *hit_again;
-    u8 *walker;
+s32 floor_button_is_pressed(struct Moby *moby) {
+    struct FloorButtonIsPressedVars *pvars = moby->pvar;
+    struct Hero *ratchet; struct Hero *hero_on; struct CollResult *hit; struct CollResult *hit_again;
+    struct WalkerRecord *walker;
     s32 class_id;
-    if (*(s32 *)(pvars + 0x20) != 0) {
-        if (progress_flags[moby[0xB0] + (level_current << 4)] & 0x80) return 1;
+    if (pvars->unk_20 != 0) {
+        if (progress_flags[moby->mission + (level_current << 4)] & 0x80) return 1;
     }
-    if (*(s32 *)(pvars + 0x30) != 0) {
-        if (level_visited[*(s32 *)(pvars + 0x30)] != 0) return 1;
+    if (pvars->level_visited_index != 0) {
+        if (level_visited[pvars->level_visited_index] != 0) return 1;
     }
-    ratchet = hero;
-    if (*(u8 **)(ratchet + 0x35C) == moby) {
-        if (*(s32 *)(ratchet + 0x360) >= 2) return 1;
+    ratchet = &hero;
+    if (ratchet->ground_moby == moby) {
+        if (ratchet->ground_frames >= 2) return 1;
     }
-    if (coll_sphere_push(moby + 0x10, 1, moby, *(f32 *)(moby + 0x2C) * 1.1f / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24)) != 0) {
+    if (coll_sphere_push(&moby->position, 1, moby, moby->scale * 1.1f / moby->pclass->scale) != 0) {
         hit = &coll_result;
-        if (hit->f18 != 0) {
-            hero_on = hero;
-            if (hit->f18 == *(u8 **)(hero_on + 0x25C0) && *(u8 **)(hero_on + 0x35C) == moby) {
-                if (*(s32 *)(pvars + 0x20) != 0) {
-                    progress_flag_set(moby[0xB0]);
-                    checkpoint_save(hero_on + 0x80, hero_on + 0x90);
+        if (hit->moby != 0) {
+            hero_on = &hero;
+            if (hit->moby == hero_on->body_moby && hero_on->ground_moby == moby) {
+                if (pvars->unk_20 != 0) {
+                    progress_flag_set(moby->mission);
+                    checkpoint_save(&hero_on->pos, &hero_on->rot);
                 }
                 return 1;
             }
             hit_again = &coll_result;
-            if (*(u16 *)(hit_again->f18 + 0x34) & 0x20) {
-                walker = moby_get_walker(hit_again->f18);
-                if (walker != 0 && (*(u8 **)(walker + 0x88) == moby || *(u8 **)(walker + 0x84) == moby)) {
-                    class_id = *(s16 *)(hit_again->f18 + 0xAA);
+            if (((struct FloorButtonIsPressedRecord *)hit_again->moby)->unk_34 & 0x20) {
+                walker = moby_get_walker(hit_again->moby);
+                if (walker != 0 && (walker->ground_moby == moby || walker->unk_84 == moby)) {
+                    class_id = ((struct FloorButtonIsPressedRecord *)hit_again->moby)->class_id;
                     if (class_id == 0x1A4E || class_id == 0x1AA0 || class_id == 0x1BD3 || class_id == 0x16BE || class_id == 0x1BA0) return 1;
                 }
             }

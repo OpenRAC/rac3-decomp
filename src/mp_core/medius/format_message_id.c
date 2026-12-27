@@ -8,8 +8,10 @@ extern char medius_message_id_format[];
 extern s32 func_00120048(char *, const char *, ...);
 
 /* localdecomp:start medius_format_message_id */
-/* medius_format_message_id: Write the session key and sequence into dst using the lobby format.
- * Return 0. requestType is unused. */
+/*
+ * Write the session key and sequence into dst using the lobby format. Return 0. requestType is
+ * unused.
+ */
 s32 medius_format_message_id(char *sessionKey, s32 sequence, s32 requestType, char *dst) {
     func_00120048(dst, medius_message_id_format, sessionKey, sequence);
     return 0;
@@ -17,7 +19,7 @@ s32 medius_format_message_id(char *sessionKey, s32 sequence, s32 requestType, ch
 /* localdecomp:end medius_format_message_id */
 
 /* localdecomp:start medius_copy_config_block */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 40 diffs:
  * retail's first word, `addiu $sp, $sp, 0x20`, frees a frame nothing allocated (no C
  * function begins that way; it looks like a stray epilogue word, so the body after it may be a
@@ -30,7 +32,7 @@ typedef struct {
 
 extern MediusConfigBlock medius_config_block;
 
-/* medius_copy_config_block: Copy the fixed 64-byte block to out. Return 0 or -1 for null out. */
+/* Copy the fixed 64-byte block to out. Return 0 or -1 for null out. */
 s32 medius_copy_config_block(MediusConfigBlock *out) {
     if (out == 0) {
         return -1;
@@ -99,7 +101,7 @@ __asm__(
 
 /* localdecomp:start medius_get_application_id */
 extern s32 medius_application_id;
-/* medius_get_application_id: Return the application ID used by DME and lobby requests. */
+/* Return the application ID used by DME and lobby requests. */
 s32 medius_get_application_id(void) {
     return medius_application_id;
 }

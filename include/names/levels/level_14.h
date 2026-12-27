@@ -172,6 +172,7 @@
 #define koros_breakable_update_a func_L14_00353BC8
 #define koros_breakable_update_b func_L14_00353CD0
 #define koros_breakable_one_piece_update func_L14_00353DD8
+#define koros_blast_controller_update func_L14_00353F00
 #define koros_moby_blow_up func_L14_00354030
 #define koros_breakable_explode_update func_L14_003542F0
 #define koros_breakable_cone_queue_update func_L14_00354538

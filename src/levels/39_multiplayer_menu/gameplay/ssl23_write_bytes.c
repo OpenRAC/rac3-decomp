@@ -3,6 +3,7 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/ssl23_write_bytes.h"
+#include "structs/ssl3_types.h"
 
 /* localdecomp:start func_L39_004BFE20 */
 typedef struct Ssl23WriteBytesView_004BFE20 {
@@ -22,8 +23,10 @@ typedef struct Ssl23WriteBytesView2_004BFE20 {
 
 extern s32 BIO_write(s32, u8 *, s32);
 
-/* ssl23_write_bytes: Flush the pending hello on ssl, retaining the offset on a short write.
- * Return the total or an I/O error. */
+/*
+ * Flush the pending hello on ssl, retaining the offset on a short write. Return the total or an
+ * I/O error.
+ */
 s32 ssl23_write_bytes(Ssl23WriteBytesView2_004BFE20 *ssl) {
     s32 written, remaining, total;
     u8 *buf;
@@ -63,13 +66,14 @@ typedef struct Ssl23ReadBytesView_004BFEC8 {
 
 extern s32 BIO_read(s32, u8 *, s32);
 
-/* ssl23_read_bytes: Accumulate count bytes in the packet buffer of ssl. Return the packet length
- * or the read status. */
+/*
+ * Accumulate count bytes in the packet buffer of ssl. Return the packet length or the read status.
+ */
 s32 ssl23_read_bytes(Ssl23ReadBytesView_004BFEC8 *ssl, s32 count) {
     u8 *cursor;
     s32 received;
 
-    if (ssl->packet_length < (u32)count) {
+    if (ssl->packet_length < count) {
         cursor = ssl->packet;
         for (;;) {
             ssl->rwstate = 3;
@@ -79,7 +83,7 @@ s32 ssl23_read_bytes(Ssl23ReadBytesView_004BFEC8 *ssl, s32 count) {
             }
             ssl->rwstate = 1;
             ssl->packet_length += received;
-            if (ssl->packet_length >= (u32)count) {
+            if (ssl->packet_length >= count) {
                 return ssl->packet_length;
             }
         }
@@ -91,7 +95,7 @@ s32 ssl23_read_bytes(Ssl23ReadBytesView_004BFEC8 *ssl, s32 count) {
 /* localdecomp:start func_L39_004BFF60 */
 extern s32 SSLv2_client_method(void);
 
-/* ssl2_client_method_for_version: Return the SSLv2 client method for version 2 or null. */
+/* Return the SSLv2 client method for version 2 or null. */
 s32 ssl2_client_method_for_version(s32 version) {
     if (version == 2) {
         return SSLv2_client_method();
@@ -117,8 +121,7 @@ extern SslMethod *ssl2_base_method(void);
 extern s32 ssl2_connect(struct SSL_004C00E8 *);
 extern s32 ssl2_client_method_for_version(s32);
 
-/* SSLv2_client_method: Install the SSLv2 client handshake and version selector once and return
- * the method address. */
+/* Install the SSLv2 client handshake and version selector once and return the method address. */
 s32 SSLv2_client_method(void) {
     if (ssl2_client_first_call) {
         ssl2_client_first_call = 0;
@@ -198,8 +201,10 @@ extern s32 ssl2_send_client_certificate(void *);
 extern void ssl_update_cache(void *, s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-/* ssl2_connect: Advance the SSLv2 client handshake on ssl. Return 1 on completion or the status
- * of the failed or pending step. */
+/*
+ * Advance the SSLv2 client handshake on ssl. Return 1 on completion or the status of the failed or
+ * pending step.
+ */
 s32 ssl2_connect(SSL_004C00E8 *ssl) {
     BUF_004C00E8 *buf;
     s32 ret = -1;
@@ -384,7 +389,7 @@ typedef struct SslHandshakeBuffer {
     u8 *buf;
 } SslHandshakeBuffer;
 typedef struct SslCertKeySlot {
-    s32 x509;
+    s32 peer;
 } SslCertKeySlot;
 typedef struct SslSessionCert {
     s32 pad0;
@@ -446,7 +451,6 @@ extern void ssl2_send_error(struct Ssl2SendMasterKeyView6_004C0BD8 *, s32);
 extern s32 D_L39_004C4130[];
 extern s32 ssl2_read(SslConnection *, u8 *, s32);
 extern s32 ssl2_partial_read(SslConnection *, s32, s32);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 buf_mem_grow(SslHandshakeBuffer *, s32);
 extern s32 ssl_get_new_session(SslConnection *, s32);
 extern s32 ssl2_verify_server_certificate(SslConnection *, s32, s32, u8 *);
@@ -458,8 +462,10 @@ extern void ssl_dispatch_cert_retain(s32);
 extern SslCipherStack *ssl_get_sorted_ciphers(SslConnection *);
 extern void mp_memcpy_short(void *, void *, s32);
 
-/* ssl2_get_server_hello: Parse the SSLv2 server hello on ssl and select a session cipher. Return
- * 1 on success or a read or handshake error. */
+/*
+ * Parse the SSLv2 server hello on ssl and select a session cipher. Return 1 on success or a read
+ * or handshake error.
+ */
 s32 ssl2_get_server_hello(SslConnection *ssl) {
     s32 (*cb)(void *, s32, s32, s32) = 0;
     s32 callback_arg = 0;
@@ -590,8 +596,8 @@ s32 ssl2_get_server_hello(SslConnection *ssl) {
         if (ssl->sess->peer != 0) {
             ssl_dispatch_cert_free(ssl->sess->peer);
         }
-        ssl_dispatch_cert_retain(ssl->sess->peer_cert->peer_key->x509);
-        ssl->sess->peer = ssl->sess->peer_cert->peer_key->x509;
+        ssl_dispatch_cert_retain(ssl->sess->peer_cert->peer_key->peer);
+        ssl->sess->peer = ssl->sess->peer_cert->peer_key->peer;
     }
     ssl->s2->conn_id_len = ssl->s2->conn_len;
     mp_memcpy_short(ssl->s2->conn_id, cursor, ssl->s2->conn_len);
@@ -604,14 +610,6 @@ s32 ssl2_get_server_hello(SslConnection *ssl) {
 typedef struct SSL_004C09B0 SSL_004C09B0;
 typedef void (*CB_004C09B0)(SSL_004C09B0 *, s32, s32, s32);
 
-typedef struct {
-    s32 ssl_version;
-    u8 pad4[0x40];
-    u32 session_id_length;
-    u8 session_id[0x20];
-    u8 pad68[0x24];
-    s32 not_resumable;
-} SESS_004C09B0;
 
 typedef struct {
     u8 pad0[0x6C];
@@ -641,7 +639,7 @@ struct SSL_004C09B0 {
     u8 pad48[0x8];
     ClientHelloView2_004C09B0 *s2;
     u8 pad54[0x5C];
-    SESS_004C09B0 *session;
+    ClientHelloSession *session;
     u8 padB4[0x10];
     CB_004C09B0 info_callback;
     s32 info_arg;
@@ -653,12 +651,13 @@ extern void *mp_memcpy(void *, void *, s32);
 extern void *memcpy(void *, const void *, unsigned int);
 extern void *ssl_get_ciphers(SSL_004C09B0 *);
 extern s32 ssl_encode_cipher_list(SSL_004C09B0 *, void *, u8 *);
-extern void *crypto_get_random_method(void);
 extern s32 crypto_random_bytes(void *, void *, s32);
 extern s32 ssl2_do_write(struct Ssl2SendMasterKeyView6_004C0BD8 *);
 
-/* client_hello: Write the SSLv2 client hello for ssl with its offered ciphers, session ID and
- * challenge. Return the write status or -1. */
+/*
+ * Write the SSLv2 client hello for ssl with its offered ciphers, session ID and challenge. Return
+ * the write status or -1.
+ */
 s32 client_hello(SSL_004C09B0 *ssl) {
     u8 *buf;
     u8 *p;
@@ -775,19 +774,14 @@ typedef struct Ssl2SendMasterKeyView6_004C0BD8 {
     long options;
 } Ssl2SendMasterKeyView6_004C0BD8;
 
-extern void *crypto_get_random_method(void);
 extern s32 ssl_cipher_get_evp(void *, void **, void **);
 extern void ssl2_send_error(Ssl2SendMasterKeyView6_004C0BD8 *, s32);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 level_widget_get_color(void *);
 extern s32 evp_cipher_key_length(void *);
-extern s32 crypto_random_bytes(void *, void *, s32);
-extern void *mp_memcpy(void *, void *, s32);
 extern s32 ssl2_encrypt_key(void *, s32, void *, void *, s32);
 extern s32 ssl2_do_write(Ssl2SendMasterKeyView6_004C0BD8 *);
 
-/* ssl2_send_master_key: Prepare the client master key message for ssl and return its write
- * status or -1. */
+/* Prepare the client master key message for ssl and return its write status or -1. */
 s32 ssl2_send_master_key(Ssl2SendMasterKeyView6_004C0BD8 *ssl) {
     void *rng = crypto_get_random_method();
     u8 *buf = ssl->init_buf->data;

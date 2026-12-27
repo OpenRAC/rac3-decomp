@@ -4,8 +4,6 @@
 
 #undef front_hud_sprite_giftag
 #define front_hud_sprite_giftag D_001D76F0_003972A0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef hud_frame_refs
 #define hud_frame_refs D_001D9EA8_003972A0
 #undef hud_image_pages

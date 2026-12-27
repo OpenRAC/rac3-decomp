@@ -26,6 +26,8 @@
 #define gui_element_set_flags_004945B8 func_L01_00516AA0_004945B8
 #undef gui_element_set_flags_004948E8
 #define gui_element_set_flags_004948E8 func_L01_00516AA0_004948E8
+#undef gui_element_set_flags_level
+#define gui_element_set_flags_level func_L01_00516B90_004945B8
 #undef gui_textbox_set_options
 #define gui_textbox_set_options func_L01_00517BF8_004948E8
 #undef gui_textbox_set_scroll_timing

@@ -1,16 +1,15 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_draw_glyph */
 extern s32 mp_screen_left_fixed_0027F7A0, mp_screen_top_fixed_0027F7A0;
 extern s32 mp_packet_cursor;
-/* mp_draw_glyph: Emit a font quad from the UV rectangle at the given screen position and size.
-   Apply colour, tex0 and optional pixel snapping. Return 0 if clipped and 1 if emitted. */
+/*
+ * Emit a font quad from the UV rectangle at the given screen position and size. Apply colour, tex0
+ * and optional pixel snapping. Return 0 if clipped and 1 if emitted.
+ */
 s32 mp_draw_glyph(s32 u, s32 v, s32 uSpan, s32 vSpan, long colour, long tex0, s32 snap, f32 x, f32 y, f32 width, f32 height) {
     s32 u1 = u + uSpan;
     s32 v1 = v + vSpan;
@@ -34,7 +33,7 @@ s32 mp_draw_glyph(s32 u, s32 v, s32 uSpan, s32 vSpan, long colour, long tex0, s3
     packet[2] = 0xA | (long)u << 4 | (long)(u1 - 1) << 14 | (long)v << 24 | (long)(v1 - 1) << 34;
     packet[3] = colour;
     packet[4] = (v << 20) + leftU;
-    packet[5] = (long)x0 | (long)y0 << 16;
+    packet[5] = x0 | (long)y0 << 16;
     packet[6] = (v << 20) + rightU;
     packet[7] = (long)x1 | (long)y0 << 16;
     packet[8] = (v1 << 20) + leftU;
@@ -48,9 +47,10 @@ s32 mp_draw_glyph(s32 u, s32 v, s32 uSpan, s32 vSpan, long colour, long tex0, s3
 
 /* localdecomp:start mp_draw_glyph_shaded */
 extern s32 mp_screen_left_fixed_0027F980, mp_screen_top_fixed_0027F980;
-extern s32 mp_packet_cursor;
-/* mp_draw_glyph_shaded: Draw a glyph at x and y with the given size, UV rectangle, four colours
-   and tex0. Optionally snap to pixel centres. Return 1 if emitted or 0 if clipped. */
+/*
+ * Draw a glyph at x and y with the given size, UV rectangle, four colours and tex0. Optionally
+ * snap to pixel centres. Return 1 if emitted or 0 if clipped.
+ */
 s32 mp_draw_glyph_shaded(f32 x, f32 y, f32 width, f32 height, s32 u, s32 v, s32 uSpan, s32 vSpan, long *colours, long tex0, s32 snap) {
     s32 u1 = u + uSpan;
     s32 v1 = v + vSpan;
@@ -91,11 +91,12 @@ s32 mp_draw_glyph_shaded(f32 x, f32 y, f32 width, f32 height, s32 u, s32 v, s32 
 /* localdecomp:end mp_draw_glyph_shaded */
 
 /* localdecomp:start mp_draw_glyph_shadowed */
-extern s32 mp_packet_cursor;
 extern s32 mp_screen_left_fixed_0027FB60;
 extern s32 mp_screen_top_fixed_0027FB60;
-/* mp_draw_glyph_shadowed: Draw a glyph and its offset shadow from the same texture rectangle.
-   Use separate colours, a shared tex0 and optional snapping. Return 0 if clipped, otherwise 1. */
+/*
+ * Draw a glyph and its offset shadow from the same texture rectangle. Use separate colours, a
+ * shared tex0 and optional snapping. Return 0 if clipped, otherwise 1.
+ */
 s32 mp_draw_glyph_shadowed(f32 screenX, f32 screenY, f32 width, f32 height, f32 shadowX, f32 shadowY, s32 u, s32 v, s32 uSpan, s32 vSpan,
                   long colour, long shadowColour, long tex0, s32 snap) {
     s32 endU, endV;

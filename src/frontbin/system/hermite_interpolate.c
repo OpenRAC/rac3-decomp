@@ -1,14 +1,7 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/system/hermite_interpolate.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern f32 hermite_interpolate(f32, f32, f32, f32, f32);
 /* --- end of declarations from other files --- */
 
@@ -16,7 +9,7 @@ extern u8 hermite_assert_file[];
 extern u8 hermite_assert_expression[];
 extern void assert_fail(void *, s32, void *);
 /* localdecomp:start func_003AF2A0 */
-/* from boot_elf's func_003AF658 */
+/* from boot_elf's `hermite_interpolate` */
 /* Cubic Hermite interpolation at `t`: blends the start value, end value and their two tangents.
    Asserts when `t` is outside 0 to 1. */
 f32 hermite_interpolate(f32 t, f32 start_value, f32 start_tangent, f32 end_tangent, f32 end_value) {

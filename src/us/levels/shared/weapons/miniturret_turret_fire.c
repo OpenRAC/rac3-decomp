@@ -1,60 +1,68 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_0032C390 (src/levels/shared/L01_0032B408.c) */
 #include "vu0.h"
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003BDA38(void *, s32, void *);
-extern void *func_0037E0B8(void *);
+#include "structs/globals_gameplay.h"
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern void moby_point_position_us(void *, s32, void *);
+extern void *moby_damage_record_us(void *);
 extern void gravity_up(void *, void *);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003BDA38(void *, s32, void *);
-extern void func_00388830(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
 
 /* localdecomp:start func_L01_0032BF28 */
-typedef struct { u8 pad[0x15]; u8 index; } ItemWeaponIndex;
-typedef struct { u8 pad[0x4C]; f32 speed, delay; u8 tail[0x9C]; } MiniturretFireRow;
-extern ItemWeaponIndex item_weapon_rows_us;
+typedef struct {
+    /* 0x00 */ u8 pad[0x4C];
+    /* 0x4C */ f32 speed;
+    /* 0x50 */ f32 delay;
+    /* 0x54 */ u8 tail[0x9C];
+} MiniturretFireRow;
+extern struct ItemWeaponRows item_weapon_rows_us;
 extern MiniturretFireRow weapon_table_l01_us[];
 extern s32 miniturret_idle_time_us;
 __asm__(".extern D_L01_001DCE88, 4");
 extern void carry_position_by_delta(void *, void *, void *);
 extern void miniturret_shot_spawn_us(void *, void *);
-extern s32 func_003BF5E0(void *);
+extern s32 moby_is_class_500_to_540_us(void *);
 
 
-void miniturret_turret_fire_us(u8 *m) {
+/* Fires one Miniturret shot at the target once the fire delay has run out and the turn is nearly
+   done: plays the sound, restarts the idle and muzzle flash timers, uses up ammo and destroys the
+   turret when none is left. */
+void miniturret_turret_fire_us(struct Moby *m) {
     vu0_v4 direction, target, delta, reference, forward;
-    u8 *p = *(u8 **)(m + 0x68);
-    u8 *desc;
+    struct MiniturretTurretFireVars *p = m->pvar;
+    struct Moby *desc;
     f32 scale;
-    func_003BDA38(m, 1, &reference);
-    gravity_up(m + 0x10, &direction);
-    if (*(f32 *)(p + 0x5C) == 0.0f && *(s32 *)(p + 0x50) && *(u8 **)(p + 0x68)) {
-        desc = func_0037E0B8(*(u8 **)(p + 0x68));
-        target = *(vu0_v4 *)(*(u8 **)(p + 0x68) + 0x10);
+    moby_point_position_us(m, 1, &reference);
+    gravity_up(&m->position, &direction);
+    if (p->unk_5C == 0.0f && p->unk_50 && (u8 *)&p->unk_68->bsphere) {
+        desc = moby_damage_record_us(&p->unk_68->bsphere);
+        target = p->unk_68->position;
         if (desc) {
-            func_003886E8(&forward, *(u8 **)(p + 0x68) + 0xE0, *(f32 *)(desc + 0x10));
+            vec_scale_us(&forward, &p->unk_68->matrix[2], desc->position.x);
             vec_add_ab(&target, &target, &forward);
         } else {
-            target = *(vu0_v4 *)(*(u8 **)(*(u8 **)(p + 0x68) + 0x24) + 0x30);
-            scale = *(f32 *)(*(u8 **)(p + 0x68) + 0x2C) * 0.0009765625f;
-            func_003886E8(&target, &target, scale);
+            target = *(vu0_v4 *)p->unk_68->pclass->unk_30;
+            scale = p->unk_68->scale * 0.0009765625f;
+            vec_scale_us(&target, &target, scale);
             target.w *= scale;
-            vec_add_ab(&target, *(u8 **)(p + 0x68) + 0x10, &target);
+            vec_add_ab(&target, &p->unk_68->position, &target);
         }
         vec_sub_ab(&delta, &target, &reference);
-        func_00388830(&delta, &delta, item_weapon_rows_us.index[weapon_table_l01_us].speed * 0.016666668f);
+        vec_set_length_us(&delta, &delta, item_weapon_rows_us.index[weapon_table_l01_us].speed * 0.016666668f);
         carry_position_by_delta(&delta, &delta, &reference);
         miniturret_shot_spawn_us(m, &delta);
-        func_0039FE80(0, 0, m);
-        *(s32 *)(p + 0x40) = miniturret_idle_time_us;
-        *(s32 *)(p + 0x44) = 6;
-        if (!func_003BF5E0(*(u8 **)(p + 0x68))) (*(u16 *)(p + 0x64))--;
-        if (*(s16 *)(p + 0x64) <= 0) m[0x20] = 8;
-        *(f32 *)(p + 0x5C) = 1.0f / weapon_table_l01_us[item_weapon_rows_us.index].delay;
+        moby_play_sound_us(0, 0, m);
+        p->unk_40 = miniturret_idle_time_us;
+        p->unk_44 = 6;
+        if (!moby_is_class_500_to_540_us(&p->unk_68->bsphere)) (p->timer)--;
+        if ((s16)p->timer <= 0) m->state = 8;
+        p->unk_5C = 1.0f / weapon_table_l01_us[item_weapon_rows_us.index].delay;
     }
 }
 /* localdecomp:end func_L01_0032BF28 */

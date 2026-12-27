@@ -1,19 +1,15 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/movie/video_dec_input_count.h"
+#include "structs/boot_elf_records.h"
+#include "structs/globals_system.h"
+#include "structs/movie_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern s32 video_dec_flush();
 extern s32 video_dec_is_flushed(void *);
 extern void video_dec_thread();
 extern s32 vi_buf_reset();
-typedef struct { u8 pad[0x14]; s32 w14; u8 pad2[0x28]; s32 w40; } S_ACAA8;
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003B2A40 */
@@ -25,20 +21,18 @@ s32 video_dec_input_count(s32 dec) {
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003B2A60);
 
-typedef struct { char c[4]; } MpegEndCode;
-typedef struct { u8 p0[0x48]; u8 p48[0x60]; s32 fA8; } VideoDecStateView;
 extern MpegEndCode mpeg_sequence_end_code[];
 extern s32 movie_video_dec;
 extern s32 copy_two_spans_video();
 /* localdecomp:start func_003B2A68 */
 extern s32 video_dec_begin_put(s32);
 extern s32 video_dec_end_put(s32);
-extern void video_input_ring_pad_block(S_ACAA8 *);
+extern void video_input_ring_pad_block(VideoDecInputCountView *);
 __asm__(".extern D_001DA0B4_003B2A68, 16");
 
 /* Appends the 4-byte end code at `mpeg_sequence_end_code` to the video input and flushes it, putting a normal
    decoder into the flushing state. Returns 0 if there is no room yet. */
-s32 video_dec_flush(u8 *dec)
+s32 video_dec_flush(struct VideoDecMpeg *dec)
 {
     MpegEndCode end_code[4];
     s32 first_address, first_count, second_address, second_count;
@@ -52,9 +46,9 @@ s32 video_dec_flush(u8 *dec)
                             (second_address & 0x0FFFFFFF) | 0x20000000, second_count,
                             end_code, 4, 0, 0);
     ((void (*)(s32, s32))video_dec_end_put)(movie_video_dec, copied);
-    video_input_ring_pad_block((S_ACAA8 *)(dec + 0x48));
-    if (*(s32 *)(dec + 0xA8) == 0) {
-        *(s32 *)(dec + 0xA8) = 2;
+    video_input_ring_pad_block(dec->unk_48);
+    if (dec->state == 0) {
+        dec->state = 2;
     }
     return 1;
 }
@@ -92,9 +86,8 @@ void video_dec_thread(s32 dec) {
 /* localdecomp:end func_003B2B80 */
 
 /* localdecomp:start func_003B2BE8 */
-typedef struct { s32 frames; s32 tags; s32 x8; s32 xC; s32 capacity; } VoBufDecodeView;
 __asm__(".extern D_001DA088_003B2BE8, 16");
-extern VoBufDecodeView *movie_vo_buf_003B2BE8;
+extern struct MovieVoBuf *movie_vo_buf_003B2BE8;
 extern u8 mpeg_get_picture_error_message[];
 extern u8 decode_thread_aborted_message[];
 extern s32 vo_buf_get_data();
@@ -110,7 +103,7 @@ extern s32 movie_error_message_front();
 /* Decodes pictures into free frames of the output queue until the stream ends, building every
    frame's upload packets when the first picture gives the movie's size. Returns -1 if aborted,
    else 1, and resets the decoder. */
-s32 video_dec_decode_pictures(s32 *mpeg) {
+s32 video_dec_decode_pictures(struct VideoDecMpeg *mpeg) {
     s32 status = 1;
     s32 frame, i, height, width;
     while (mpeg_is_end(mpeg) == 0) {
@@ -125,12 +118,12 @@ s32 video_dec_decode_pictures(s32 *mpeg) {
         if (sce_mpeg_get_picture(mpeg, frame, 0x340) < 0) {
             movie_error_message_front(mpeg_get_picture_error_message);
         }
-        if (mpeg[2] == 0) {
-            VoBufDecodeView *queue;
-            width = mpeg[0];
-            height = mpeg[1];
+        if (mpeg->unk_08 == 0) {
+            struct MovieVoBuf *queue;
+            width = mpeg->width;
+            height = mpeg->height;
             i = 0;
-            queue = (VoBufDecodeView *)movie_vo_buf;
+            queue = (struct MovieVoBuf *)movie_vo_buf;
             if (i < queue->capacity) {
                 do {
                     movie_build_frame_upload(queue->tags + i * 0x27E40 + 0x40, queue->frames + i * 0xD0000, 0, width, height);

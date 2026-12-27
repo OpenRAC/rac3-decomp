@@ -1,11 +1,11 @@
 #include "common.h"
+#include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start sce_gs_exec_store_image */
 /* libgraph sceGsExecStoreImage (graph018.o), as rac1-decomp has it (src/core/gs/store_image.c) */
-typedef int Q_13A348 __attribute__((mode(TI)));
 typedef struct {
     unsigned long sourcePage : 14;
     unsigned long pad14 : 2;
@@ -39,18 +39,19 @@ typedef struct {
     long finishaddr;
     unsigned long trxdir;
     long trxdiraddr;
-} StoreImage_13A348 __attribute__((aligned(16)));
+} StoreImage __attribute__((aligned(16)));
 
 extern char mp_gs_vif_timeout[];
 extern char mp_gs_finish_timeout[];
 extern char mp_gs_read_dma_timeout[];
 extern char mp_gs_read_fifo_timeout[];
-extern Q_13A348 mp_gs_read_restore_packet;
+extern vu0_q mp_gs_read_restore_packet;
 
-/* sce_gs_exec_store_image: Read the image described by packet into destination through VIF1.
- * Transfer bulk data by DMA and drain the remaining quadwords from the FIFO. Return zero or
- * -1 on timeout. */
-int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
+/*
+ * Read the image described by packet into destination through VIF1. Transfer bulk data by DMA and
+ * drain the remaining quadwords from the FIFO. Return zero or -1 on timeout.
+ */
+int sce_gs_exec_store_image(StoreImage *packet, vu0_q *destination) {
     extern int func_00126580();
     extern void func_00128BF0_0013A348();
     extern u64 func_001265A0_0013A348();
@@ -60,7 +61,7 @@ int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
     u64 savedMask;
     int paddedHeight;
     union {
-        Q_13A348 quadword;
+        vu0_q quadword;
         unsigned char bytes[16];
     } tail;
 
@@ -151,7 +152,7 @@ int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
     }
 
     if (tailBytes) {
-        *(long *)((unsigned int)&packet->trxreg | 0x20000000) = (long)(int)packet->trxreg.width | ((long)paddedHeight << 32);
+        *(long *)((unsigned int)&packet->trxreg | 0x20000000) = packet->trxreg.width | ((long)paddedHeight << 32);
     }
 
     while (*(volatile int *)0x10009000 & 0x100) {
@@ -180,7 +181,7 @@ int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
     while (!(*(volatile long *)0x12001000 & 2)) {
         if (polls++ > 0x1000000) {
             func_00128BF0_0013A348(mp_gs_finish_timeout);
-            *(volatile Q_13A348 *)0x10005000 = mp_gs_read_restore_packet;
+            *(volatile vu0_q *)0x10005000 = mp_gs_read_restore_packet;
             return -1;
         }
     }
@@ -220,7 +221,7 @@ int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
                 return -1;
             }
         }
-        destination[dmaWords + index] = *(volatile Q_13A348 *)0x10005000;
+        destination[dmaWords + index] = *(volatile vu0_q *)0x10005000;
     }
 
     if (tailBytes) {
@@ -234,7 +235,7 @@ int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
                 return -1;
             }
         }
-        tail.quadword = *(volatile Q_13A348 *)0x10005000;
+        tail.quadword = *(volatile vu0_q *)0x10005000;
         for (index = 0; index < tailBytes; index++) {
             ((unsigned char *)&destination[dmaWords + fifoWords])[index] = tail.bytes[index];
         }
@@ -250,7 +251,7 @@ int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
                     return -1;
                 }
             }
-            tail.quadword = *(volatile Q_13A348 *)0x10005000;
+            tail.quadword = *(volatile vu0_q *)0x10005000;
         }
     }
 
@@ -258,9 +259,9 @@ int sce_gs_exec_store_image(StoreImage_13A348 *packet, Q_13A348 *destination) {
     *(volatile long *)0x12001040 = 0;
     func_001265A0_0013A348(savedMask);
     {
-        Q_13A348 restorePacket = mp_gs_read_restore_packet;
+        vu0_q restorePacket = mp_gs_read_restore_packet;
         *(volatile long *)0x12001000 = 2;
-        *(volatile Q_13A348 *)0x10005000 = restorePacket;
+        *(volatile vu0_q *)0x10005000 = restorePacket;
     }
     return 0;
 }

@@ -7,8 +7,10 @@ extern void dme_print_ipv4(char *dst, u32 addr);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start dme_pack_ipv4 */
-/* dme_pack_ipv4: Return a packed IPv4 address from dotted text, first octet low. Ignore
- * non-digit characters except dots and return zero for null. */
+/*
+ * Return a packed IPv4 address from dotted text, first octet low. Ignore non-digit characters
+ * except dots and return zero for null.
+ */
 u32 dme_pack_ipv4(const char *text) {
     u32 address = 0;
     u32 value = 0;
@@ -33,8 +35,10 @@ u32 dme_pack_ipv4(const char *text) {
 /* localdecomp:end dme_pack_ipv4 */
 
 /* localdecomp:start dme_print_ipv4 */
-/* dme_print_ipv4: Write address to dst in dotted decimal from the least significant octet
- * first. Ignore a null destination. */
+/*
+ * Write address to dst in dotted decimal from the least significant octet first. Ignore a null
+ * destination.
+ */
 void dme_print_ipv4(char *dst, u32 address) {
     u32 i;
     u32 value;

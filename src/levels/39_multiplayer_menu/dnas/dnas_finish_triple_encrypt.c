@@ -2,16 +2,18 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004D14C8 */
-/* dnas_finish_triple_encrypt: Finish the three-key encryption context and return its status. */
+/* Finish the three-key encryption context and return its status. */
 s32 dnas_finish_triple_encrypt(s32 context) {
     return dnas_finish_encrypt(context);
 }
 /* localdecomp:end func_L39_004D14C8 */
 
 /* localdecomp:start func_L39_004D14E0 */
-/* best: 81 diff (file flags). Retail layout = while-loop (body first, cond chain at bottom, body ends in break).
- * Differs: loop.c hoists &h0 (spilled to 0x3c), a6 spilled to 0x38, `dnas_context_method_getter` lui hoisted into $fp;
- * retail only hoists `dnas_algorithm_mask` into $s6. Plain nested-if version gives wrong block order. */
+/*
+ * Retail layout = while-loop (body first, cond chain at bottom, body ends in break). Differs:
+ * loop.c hoists &h0 (spilled to 0x3c), a6 spilled to 0x38, `dnas_context_method_getter` lui
+ * hoisted into $fp; retail only hoists `dnas_algorithm_mask` into $s6.
+ */
 typedef struct {
     s32 provider;
     s32 reserved;
@@ -36,8 +38,10 @@ extern s32 crypto_obj_apply_getter(s32, s32, s32);
 extern s32 crypto_handle_new(s32 *);
 extern void crypto_obj_free(s32 *);
 
-/* dnas_init_decrypt: Initialize decryption with key_data and key_type under the selected
- * algorithm parameters. Store the context in output and return the status. */
+/*
+ * Initialize decryption with key_data and key_type under the selected algorithm parameters. Store
+ * the context in output and return the status.
+ */
 s32 dnas_init_decrypt(s32 key_data, s32 algorithm, s32 provider, s32 mode, s32 params, s32 key_type, s32 *output) {
     DnasDecryptLabel label;
     DnasCipherParams info;
@@ -70,16 +74,18 @@ s32 dnas_init_decrypt(s32 key_data, s32 algorithm, s32 provider, s32 mode, s32 p
 /* localdecomp:end func_L39_004D14E0 */
 
 /* localdecomp:start func_L39_004D1630 */
-typedef struct { s32 w[3]; } DnasDesAlgorithmId;
-typedef struct { s32 w[2]; } DnasDesNameBlock;
+typedef struct {
+    /* 0x00 */ s32 w[3];
+} DnasDesAlgorithmId;
+typedef struct {
+    /* 0x00 */ s32 w[2];
+} DnasDesNameBlock;
 extern DnasDesAlgorithmId dnas_des_decrypt_algorithm;
 extern DnasDesNameBlock dnas_des_decrypt_provider __attribute__((section(".data")));
 extern DnasDesNameBlock dnas_des_decrypt_mode __attribute__((section(".data")));
 extern s32 dnas_des_key_type_getter[];
-extern s32 dnas_mix_identifier(void *, void *);
 
-/* dnas_init_des_decrypt: Create the single-key decryption context for key in output. Return the
- * setup status. */
+/* Create the single-key decryption context for key in output. Return the setup status. */
 s32 dnas_init_des_decrypt(s32 key, s32 *output) {
     DnasDesAlgorithmId algorithm;
     DnasDesNameBlock provider;
@@ -102,21 +108,18 @@ s32 dnas_init_des_decrypt(s32 key, s32 *output) {
 
 /* localdecomp:start func_L39_004D1720 */
 /* the same shape as `dnas_init_des_decrypt` above it, with a value and a length passed on the stack */
-typedef struct { s32 w[3]; } DnasDesCbcAlgorithmId;
-typedef struct { s32 w[2]; } DnasDesCbcNameBlock;
-extern DnasDesCbcAlgorithmId dnas_des_cbc_decrypt_algorithm;
-extern DnasDesCbcNameBlock dnas_des_cbc_decrypt_provider __attribute__((section(".data")));
-extern DnasDesCbcNameBlock dnas_des_cbc_decrypt_mode __attribute__((section(".data")));
+extern DnasDesAlgorithmId dnas_des_cbc_decrypt_algorithm;
+extern DnasDesNameBlock dnas_des_cbc_decrypt_provider __attribute__((section(".data")));
+extern DnasDesNameBlock dnas_des_cbc_decrypt_mode __attribute__((section(".data")));
 
-/* dnas_init_des_cbc_decrypt: Set up decryption with key and iv. Store the context in output and
- * return the status. */
+/* Set up decryption with key and iv. Store the context in output and return the status. */
 s32 dnas_init_des_cbc_decrypt(void *key, void *iv, s32 *output) {
-    DnasDesCbcAlgorithmId algorithm;
+    DnasDesAlgorithmId algorithm;
     s32 params[2];
-    DnasDesCbcNameBlock provider;
-    DnasDesCbcNameBlock mode;
-    DnasDesCbcNameBlock *provider_ptr = &provider;
-    DnasDesCbcNameBlock *mode_ptr = &mode;
+    DnasDesNameBlock provider;
+    DnasDesNameBlock mode;
+    DnasDesNameBlock *provider_ptr = &provider;
+    DnasDesNameBlock *mode_ptr = &mode;
     s32 provider_id;
     s32 mode_id;
 
@@ -132,13 +135,12 @@ s32 dnas_init_des_cbc_decrypt(void *key, void *iv, s32 *output) {
 /* localdecomp:end func_L39_004D1720 */
 
 /* localdecomp:start func_L39_004D1810 */
-typedef struct { s32 w[3]; } DnasTripleAlgorithmId;
-extern DnasTripleAlgorithmId dnas_triple_decrypt_algorithm;
+extern DnasDesAlgorithmId dnas_triple_decrypt_algorithm;
 extern u8 dnas_triple_decrypt_provider[];
 extern u8 dnas_triple_decrypt_mode[];
 extern s32 des3_key_info_type_get(void **);
 
-/* copy_004D1810: Copy n bytes from the source to the destination. */
+/* Copy n bytes from the source to the destination. */
 static __inline__ void copy_004D1810(u8 *dst, u8 *src, s32 n) {
     s32 i;
 
@@ -147,7 +149,7 @@ static __inline__ void copy_004D1810(u8 *dst, u8 *src, s32 n) {
     }
 }
 
-/* clear_004D1810: Clear n bytes of the temporary buffer. */
+/* Clear n bytes of the temporary buffer. */
 static __inline__ void clear_004D1810(u8 *p, s32 n) {
     u8 *q = p + n - 1;
     s32 i;
@@ -157,10 +159,12 @@ static __inline__ void clear_004D1810(u8 *p, s32 n) {
     }
 }
 
-/* dnas_init_triple_decrypt: Combine the three key parts for decryption and store the context in
- * output. Return the setup status. */
+/*
+ * Combine the three key parts for decryption and store the context in output. Return the setup
+ * status.
+ */
 s32 dnas_init_triple_decrypt(u8 *first, u8 *second, u8 *third, s32 *output) {
-    DnasTripleAlgorithmId algorithm;
+    DnasDesAlgorithmId algorithm;
     u8 keys[24];
     u8 provider[8];
     u8 mode[8];

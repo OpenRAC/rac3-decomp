@@ -4,7 +4,13 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001dfb40.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/shared_hero_records.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_00302118 */
 
@@ -25,7 +31,7 @@ extern s32 nanotech_alt_color;
 extern s32 nanotech_color;
 extern u8 nanotech_orb_spin;
 extern f32 nanotech_pulse_speeds[2];
-extern u8 *nanotech_holder_leader;
+extern struct Moby *nanotech_holder_leader;
 extern s32 carry_platform;
 extern s32 frame_counter;
 extern s32 level_current;
@@ -52,54 +58,32 @@ __asm__(".extern D_L01_001DFB40, 16");
 __asm__(".extern D_001D545C, 4");
 __asm__(".extern D_001D5469, 16");
 
-typedef struct {
-    f32 x, y, z;
-} V3_302118;
-
-typedef struct {
-    u8 *w4;
-    f32 x4, y8, zC;
-    f32 x10, y14, z18;
-    s16 h1C;
-    s16 h1E;
-} NanotechOrbFlight;
-
-typedef struct {
-    u8 p0[4];
-    s32 w4;
-    u8 b8;
-    u8 p9[3];
-    f32 fC;
-    f32 x10, y14, z18;
-    u8 p1C[4];
-    NanotechOrbFlight s;
-} NanotechOrbParticle;
 
 typedef struct {
     f32 bob_height;
     f32 bob_angle;
-    s16 h8;
-    u8 b0A;
+    s16 unk_08;
+    u8 unk_0A;
     u8 holders_collecting;
     s32 platform;
     vu0_v4 anchor;
     f32 axis[3];
     f32 orbit_angle;
     NanotechOrbParticle *orbs[8];
-    s32 w50;
+    s32 unk_50;
     s16 frames_left;
     u8 collected;
     u8 variant;
     u16 glow_timers[4];
     f32 glow_spins[4];
-    u8 p70[0x10];
+    u8 unk_70[0x10];
     s32 amount_1;
     s32 amount_2;
     s32 amount_3;
     s32 custom_amounts;
 } NanotechHolderVars;
 
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 hero_gravity_down[];
 extern u8 mirror_mode_enabled[8];
 extern f32 nanotech_level_health_scales[];
@@ -123,42 +107,42 @@ extern f32 rand_range_signed(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern void offset_down_gravity(void *, void *, void *, f32);
 extern s32 crate_is_deactivated(void *);
-extern void nanotech_holder_fall(u8 *);
+extern void nanotech_holder_fall(struct Moby *);
 extern f32 fast_sin(f32);
 extern f32 angle_add(f32, f32);
 extern f32 vec_distance(void *, void *);
 extern f32 vec_distance_xy(void *, void *);
-extern s32 nanotech_hero_line_clear(u8 *);
+extern s32 nanotech_hero_line_clear(struct Moby *);
 extern void vec_scale(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_rotate_axis(void *, void *, void *, f32);
 extern s32 sphere_frustum_classify(void *, f32);
-extern void func_L01_00302048(void);
-extern void nanotech_orb_position(u8 *, void *, s32);
+extern void update_nanotech_ball_slot_offsets(void);
+extern void nanotech_orb_position(struct Moby *, void *, s32);
 extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
-extern void moby_carry_delta(u8 *, u8 *, u8 *, void *);
+extern void moby_carry_delta(struct Moby *, u8 *, u8 *, void *);
 extern s32 timer_tick_short(void *);
 extern void particle_free(void *);
-extern s32 nanotech_collect_glows(u8 *);
-extern void nanotech_sparkle_spawn(u8 *);
+extern s32 nanotech_collect_glows(struct Moby *);
+extern void nanotech_sparkle_spawn(struct Moby *);
 extern void class_sound_play(s32, s32, void *, s32);
 extern void hud_health_show(s32);
-extern void moby_remove(u8 *);
+extern void moby_remove(struct Moby *);
 extern s32 level_chunk_is_current_at(void *);
-extern void moby_set_state(u8 *, s32, s32);
+extern void moby_set_state(struct Moby *, s32, s32);
 extern f32 scalar_cubic(f32, f32, f32, f32, f32);
 
 /* Update of a nanotech holder: it rides its crate, falls once the crate is gone, and when the
    hero is near and can use health sends its eight orbs flying to the hero, then adds the health
    (or fills the Nano-pak). The first holder to appear also animates the orb offsets that all
    holders share. */
-void func_L01_00302118(u8 *self) {
+void nanotech_holder_update(struct Moby *self) {
     NanotechHolderVars *pvars;
     struct { vu0_v4 a, b, c, d, e, f, g;  } L;
-    u8 *crate;
+    struct HeroShadowHERO0063F0C8 *crate;
     u8 *hero_up;
-    u8 *hero5;
-    u8 *start_crate;
+    struct Hero *hero5;
+    struct LaserRecord *start_crate;
     NanotechOrbFlight *motion;
     NanotechOrbFlight *new_motion;
     NanotechOrbParticle **orb_slot;
@@ -178,17 +162,17 @@ void func_L01_00302118(u8 *self) {
     f32 *orb_position;
     s32 life_min;
     s32 life_max;
-    u8 *ratchet;
+    struct Hero *ratchet;
     s16 *frames_left;
     s32 max_health;
     s32 full_health;
     s32 health_cap;
-    u8 * tbl2;
-    u8 * tbl3;
-    u8 * tbl4;
-    u8 * tbl6;
-    u8 * hero2;
-    u8 * hero4;
+    struct PlayerBolt *tbl2;
+    struct PlayerBolt *tbl3;
+    struct PlayerBolt *tbl4;
+    struct PlayerBolt *tbl6;
+    struct Hero *hero2;
+    struct ClassL01_00301f58Hero *hero4;
     s32 life;
     s32 min_frames;
     s32 health;
@@ -196,21 +180,21 @@ void func_L01_00302118(u8 *self) {
     f32 pitch;
     f32 f;
 
-    pvars = *(NanotechHolderVars **)(self + 0x68);
-    switch (self[0x20]) {
+    pvars = self->pvar;
+    switch (self->state) {
     /* State 0: set up, including the shared orb offsets if this is the first holder. */
     case 0:
-        *(u16 *)(self + 0x34) |= 0x41;
-        self[0x20] = 1;
-        *(s32 *)(self + 0x98) = 0;
-        self[0xBC] = 0;
-        start_crate = *(u8 **)(self + 0xB8);
-        *(vu0_q *)(self + 0x10) = *(vu0_q *)(start_crate + 0x10);
-        *(vu0_q *)(self + 0xF0) = *(vu0_q *)(start_crate + 0xF0);
-        vec_set_length(&pvars->anchor, self + 0xE0, 0.5f);
-        vec_add_ab(&pvars->anchor, &pvars->anchor, self + 0x10);
+        self->mode_flags |= 0x41;
+        self->state = 1;
+        self->collision = 0;
+        self->class_byte = 0;
+        start_crate = (struct LaserRecord *)self->parent;
+        self->position = start_crate->position;
+        self->rotation = start_crate->rotation;
+        vec_set_length(&pvars->anchor, &self->matrix[2], 0.5f);
+        vec_add_ab(&pvars->anchor, &pvars->anchor, &self->position);
         pvars->bob_height = 0.0f;
-        pvars->h8 = 0;
+        pvars->unk_08 = 0;
         pvars->bob_angle = rand_range(pvars->bob_height, 3.14159274f);
         pvars->collected = 0;
         pvars->platform = 0;
@@ -226,13 +210,13 @@ void func_L01_00302118(u8 *self) {
         if (nanotech_holder_leader == 0) {
             vu0_v4 *basis;
             vu0_v4 *perpendicular;
-            void *right = self + 0xC0;
-            void *up = self + 0xD0;
-            void *forward = self + 0xE0;
+            void *right = self->matrix;
+            void *up = &self->matrix[1];
+            void *forward = &self->matrix[2];
 
-            mat3_from_euler_vu0(right, self + 0xF0);
+            mat3_from_euler_vu0(right, &self->rotation);
             nanotech_holder_leader = self;
-            self[0x30] = 0xFF;
+            self->update_dist = 0xFF;
             pvars->holders_collecting = 0;
 
             basis = nanotech_orbit_offsets;
@@ -269,58 +253,58 @@ void func_L01_00302118(u8 *self) {
         /* fall through */
     /* State 1: follow the crate until it is destroyed. */
     case 1:
-        crate = *(u8 **)(self + 0xB8);
-        if ((s8)crate[0x20] < 0 || crate_is_deactivated(crate) != 0 || crate == self) {
-            self[0x20] = 2;
-            pvars->w50 = 0;
+        crate = (struct HeroShadowHERO0063F0C8 *)self->parent;
+        if ((s8)(crate)->unk_20 < 0 || crate_is_deactivated(crate) != 0 || crate == self) {
+            self->state = 2;
+            pvars->unk_50 = 0;
         } else {
-            *(vu0_q *)(self + 0x10) = *(vu0_q *)(crate + 0x10);
-            *(vu0_q *)&pvars->anchor = *(vu0_q *)(crate + 0x10);
-            offset_down_gravity(self + 0x10, &pvars->anchor, &pvars->anchor, -0.5f);
+            self->position = crate->position;
+            pvars->anchor = crate->position;
+            offset_down_gravity(&self->position, &pvars->anchor, &pvars->anchor, -0.5f);
         }
         /* fall through */
     /* States 0-2 share this: fall, start collection when the hero qualifies, and keep the orb
        sparkles going. */
     case 2:
-        if (self[0x20] == 2) {
-            *(vu0_q *)&pvars->anchor = *(vu0_q *)(self + 0x10);
-            offset_down_gravity(self + 0x10, &pvars->anchor, &pvars->anchor, -0.5f);
+        if (self->state == 2) {
+            pvars->anchor = self->position;
+            offset_down_gravity(&self->position, &pvars->anchor, &pvars->anchor, -0.5f);
             nanotech_holder_fall(self);
             for (i3 = 0; i3 < 8; i3++) {
                 motion = (NanotechOrbFlight *)pvars->orbs[i3];
                 if (motion != 0) {
                     motion = (NanotechOrbFlight *)((u8 *)motion + 0x20);
-                    f = fast_sin(motion->zC);
+                    f = fast_sin(motion->angle);
                     motion->y8 = nanotech_radius_pulse * f + nanotech_orbit_radius;
-                    motion->zC = angle_add(motion->zC, nanotech_pulse_speeds[i3]);
+                    motion->angle = angle_add(motion->angle, nanotech_pulse_speeds[i3]);
                 }
             }
         }
-        hero2 = hero;
+        hero2 = &hero;
         tbl2 = player_bolts;
-        max_health = *(s32 *)(tbl2 + 8);
-        if (hero2[0x25E4] == 1) max_health = 4;
-        if (self[0x20] != 1 && nanotech_holder_leader != 0 && *(u8 **)(nanotech_holder_leader + 0x68) != 0 &&
-            *(s32 *)(hero2 + 0x2850) != 0 &&
-            (*(s32 *)(hero2 + 0x2850) + (*(u8 **)(nanotech_holder_leader + 0x68))[0xB] < max_health ||
-             (*(s32 *)(hero2 + 0x2850) == *(s32 *)(tbl2 + 8) && hero_has_nanopak[0] != 0 &&
+        max_health = tbl2->unk_08;
+        if (hero2->body_kind == 1) max_health = 4;
+        if (self->state != 1 && nanotech_holder_leader != 0 && nanotech_holder_leader->pvar != 0 &&
+            hero2->health != 0 &&
+            (hero2->health + (*(u8 **)&nanotech_holder_leader->pvar)[0xB] < max_health ||
+             (hero2->health == tbl2->unk_08 && hero_has_nanopak[0] != 0 &&
               story_flags[0xD3] < story_flags[0xD4]) ||
-             (mirror_mode_enabled[1] != 0 && (hero5 = hero, *(s16 *)(hero5 + 0x1DC) == 0))) &&
+             (mirror_mode_enabled[1] != 0 && (hero5 = &hero, hero5->invulnerable_frames == 0))) &&
             (pvars->orbs[0] != 0 || pvars->orbs[1] != 0 || pvars->orbs[2] != 0 ||
              pvars->orbs[3] != 0 || pvars->orbs[4] != 0 || pvars->orbs[5] != 0 ||
              pvars->orbs[6] != 0 || pvars->orbs[7] != 0) &&
-            vec_distance(self + 0x10, hero + 0x80) < 10.0f && nanotech_hero_line_clear(self) != 0) {
-            self[0x20] = 3;
-            (*(u8 **)(nanotech_holder_leader + 0x68))[0xB] += 1;
-            crate = hero + 0x80;
-            if (mirror_mode_enabled[1] != 0) *(s16 *)(crate + 0x15C) = 500;
+            vec_distance(&self->position, &hero.pos) < 10.0f && nanotech_hero_line_clear(self) != 0) {
+            self->state = 3;
+            (*(u8 **)&nanotech_holder_leader->pvar)[0xB] += 1;
+            crate = (struct HeroShadowHERO0063F0C8 *)&hero.pos;
+            if (mirror_mode_enabled[1] != 0) crate->unk_15C = 500;
             pvars->frames_left = (nanotech_collect_frames * 5 + 2) / 6;
-            crate += 0x260;
+            crate = (struct HeroShadowHERO0063F0C8 *)((u8 *)crate + 0x260);
             vec_scale(&L.d, crate, -nanotech_target_height);
-            vec_add_ba(&L.d, hero + 0x80, &L.d);
+            vec_add_ba(&L.d, &hero.pos, &L.d);
             vec_scale(&L.a, crate, -nanotech_arc_size);
-            vec_sub_ab(&L.c, &L.d, self + 0x10);
-            offset_down_gravity(self + 0x10, &L.c, &L.c, 0.5f);
+            vec_sub_ab(&L.c, &L.d, &self->position);
+            offset_down_gravity(&self->position, &L.c, &L.c, 0.5f);
             vec3_cross(&L.e, &L.c, &L.a);
             vec3_cross(&L.a, &L.e, &L.c);
             vec_rotate_axis(&L.a, &L.a, &L.c, -1.57079637f);
@@ -335,104 +319,104 @@ void func_L01_00302118(u8 *self) {
                     vec_add_ab(&L.g, &L.f, &L.b);
                     life_min = nanotech_flight_frames_min;
                     life_max = nanotech_flight_frames_max;
-                    d3 = &motion->x4;
-                    d4 = &motion->x10;
+                    d3 = &motion->unk_04;
+                    d4 = &motion->orb_position_x;
                     d3[0] = L.g.x;
                     d3[1] = L.g.y;
                     d3[2] = L.g.z;
-                    s3 = &pvars->orbs[i4]->x10;
+                    s3 = &pvars->orbs[i4]->unk_10;
                     d4[0] = s3[0];
                     d4[1] = s3[1];
                     d4[2] = s3[2];
                     life = (rand_int(life_min, life_max) * 5 + 2) / 6;
-                    motion->h1C = life;
-                    motion->h1E = life;
+                    motion->life = life;
+                    motion->life2 = life;
                 }
             }
         }
         pvars->bob_height = nanotech_bob_height * fast_sin(pvars->bob_angle);
         pvars->bob_angle = angle_add(pvars->bob_angle, nanotech_bob_speed);
-        if (nanotech_holder_leader == self) func_L01_00302048();
-        *(vu0_q *)&L.a = *(vu0_q *)(self + 0x10);
-        offset_down_gravity(self + 0x10, &L.a, &L.a, -0.5f);
+        if (nanotech_holder_leader == self) update_nanotech_ball_slot_offsets();
+        L.a = self->position;
+        offset_down_gravity(&self->position, &L.a, &L.a, -0.5f);
         L.a.w = 1.0f;
         if (sphere_frustum_classify(&L.a, 64.0f) >= 0) {
             draw_callback2_add(nanotech_holder_draw, self);
             sparkle_kind = 0x21;
-            if (10.0f < vec_distance_xy(self + 0x10, camera_transform)) sparkle_kind = 4;
+            if (10.0f < vec_distance_xy(&self->position, camera_transform)) sparkle_kind = 4;
             for (i5 = 0; i5 < 8; i5++) {
                 nanotech_orb_position(self, &L.b, i5);
                 sparkle = particle_spawn_follow_sparkle(&L.b, sparkle_kind, 2, 0);
                 if (sparkle != 0) {
-                    NanotechOrbParticle *pt = (NanotechOrbParticle *)sparkle;
+                    NanotechOrbParticle *pt = sparkle;
                     NanotechOrbFlight *pq = &pt->s;
-                    *(vu0_q *)&L.c = *(vu0_q *)(self + 0x10);
+                    L.c = self->position;
                     qzero(&L.d);
-                    if (self[0x20] == 1) {
-                        moby_carry_delta(self, *(u8 **)(self + 0xB8), self + 0x10, &L.d);
+                    if (self->state == 1) {
+                        moby_carry_delta(self, (u8 *)self->parent, &self->position, &L.d);
                     } else if (pvars->platform != 0) {
-                        moby_carry_delta(self, (u8 *)pvars->platform, self + 0x10, &L.d);
+                        moby_carry_delta(self, (u8 *)pvars->platform, &self->position, &L.d);
                         vec_sub_ab(&L.c, &L.c, &L.d);
                     }
                     vec_add_ab(&L.b, &L.b, &L.d);
-                    pq->x10 = pt->x10 - L.c.x;
+                    pq->orb_position_x = pt->unk_10 - L.c.x;
                     pq->y14 = pt->y14 - L.c.y;
-                    pq->z18 = pt->z18 - L.c.z;
-                    if (self[0x20] == 2) {
-                        *(u8 **)&pq->x4 = self;
+                    pq->unk_18 = pt->unk_18 - L.c.z;
+                    if (self->state == 2) {
+                        *(u8 **)&pq->unk_04 = self;
                     } else {
-                        *(u8 **)&pq->x4 = *(u8 **)(self + 0xB8);
+                        *(u8 **)&pq->unk_04 = (u8 *)self->parent;
                     }
                     if (pvars->variant) {
-                        pt->w4 = nanotech_alt_color;
+                        pt->unk_04 = nanotech_alt_color;
                     } else {
-                        pt->w4 = nanotech_color;
+                        pt->unk_04 = nanotech_color;
                     }
-                    pt->fC = nanotech_glow_size[0];
+                    pt->unk_0C = nanotech_glow_size[0];
                 }
                 if (pvars->orbs[i5] == 0) {
                     pvars->orbs[i5] = (NanotechOrbParticle *)particle_spawn_follow_sparkle(&L.b, 0, 1, 0);
                     if (pvars->orbs[i5] != 0) {
                         new_motion = &pvars->orbs[i5]->s;
-                        new_motion->zC = 0.0f;
+                        new_motion->angle = 0.0f;
                         new_motion->y8 = nanotech_orbit_radius;
-                        pvars->orbs[i5]->fC = nanotech_orb_size;
+                        pvars->orbs[i5]->unk_0C = nanotech_orb_size;
                         if (pvars->variant) {
-                            pvars->orbs[i5]->w4 = nanotech_alt_color;
+                            pvars->orbs[i5]->unk_04 = nanotech_alt_color;
                         } else {
-                            pvars->orbs[i5]->w4 = nanotech_color;
+                            pvars->orbs[i5]->unk_04 = nanotech_color;
                         }
                     }
                 } else {
-                    *(vu0_q *)&pvars->orbs[i5]->x10 = *(vu0_q *)&L.b;
-                    pvars->orbs[i5]->b8 += nanotech_orb_spin;
+                    *(vu0_q *)&pvars->orbs[i5]->unk_10 = *(vu0_q *)&L.b;
+                    pvars->orbs[i5]->unk_08 += nanotech_orb_spin;
                 }
             }
         } else if (carry_platform != 0 || pvars->platform != 0) {
             orb_slot = pvars->orbs;
             for (i6 = 7; i6 >= 0; i6--, orb_slot++) {
-                if (*orb_slot != 0) *(vu0_q *)&(*orb_slot)->x10 = *(vu0_q *)(self + 0x10);
+                if (*orb_slot != 0) *(vu0_q *)&(*orb_slot)->unk_10 = *(vu0_q *)&self->position;
             }
         }
         break;
     /* State 3: the orbs fly to the hero along curves; the first one to arrive gives the health. */
     case 3:
-        if (nanotech_holder_leader == self) func_L01_00302048();
+        if (nanotech_holder_leader == self) update_nanotech_ball_slot_offsets();
         if (pvars->collected != 0) {
-            hero_up = hero + 0x2E0;
-            vec_scale(self + 0x10, hero_up, -nanotech_target_height);
-            vec_add_ab(self + 0x10, hero_up - 0x260, self + 0x10);
-            *(f32 *)(self + 0xFC) = 0.52359879f;
+            hero_up = &hero.down;
+            vec_scale(&self->position, hero_up, -nanotech_target_height);
+            vec_add_ab(&self->position, hero_up - 0x260, &self->position);
+            self->rotation.w = 0.52359879f;
             if (nanotech_collect_glows(self) != 0) {
                 if (rand_below(5) == 0) nanotech_sparkle_spawn(self);
             }
         }
-        ratchet = hero;
+        ratchet = &hero;
         tbl3 = player_bolts;
         frames_left = &pvars->frames_left;
-        full_health = *(s32 *)(tbl3 + 8);
-        if (ratchet[0x25E4] == 1) full_health = 4;
-        if (*(s32 *)(ratchet + 0x2850) == full_health && *(s16 *)(ratchet + 0x1DC) != 0 && mirror_mode_enabled[1] != 0) {
+        full_health = tbl3->unk_08;
+        if (ratchet->body_kind == 1) full_health = 4;
+        if (ratchet->health == full_health && ratchet->invulnerable_frames != 0 && mirror_mode_enabled[1] != 0) {
             min_frames = (nanotech_hold_frames * 5 + 2) / 6;
             if (pvars->frames_left < min_frames) {
                 pvars->frames_left = min_frames;
@@ -448,7 +432,7 @@ void func_L01_00302118(u8 *self) {
                 }
             }
             if (nanotech_holder_leader == self) {
-                self[0x20] = 4;
+                self->state = 4;
             } else {
                 moby_remove(self);
             }
@@ -462,21 +446,21 @@ void func_L01_00302118(u8 *self) {
                 orb = *flight_slot;
                 if (orb != 0) {
                     motion = &orb->s;
-                    if (timer_tick_short(&motion->h1E) != 0) {
+                    if (timer_tick_short(&motion->life2) != 0) {
                         if (pvars->collected == 0) {
                             f32 sc;
                             f32 amt;
                             tbl4 = player_bolts;
-                            health_cap = *(s32 *)(tbl4 + 8);
-                            if (hero4[0x25E4] == 1) health_cap = 4;
-                            health = *(s32 *)(hero4 + 0x2850);
+                            health_cap = tbl4->unk_08;
+                            if (hero4->body_kind == 1) health_cap = 4;
+                            health = hero4->health;
                             if (health != 0) {
                                 s32 n;
                                 s32 r;
                                 s32 k;
-                                if (tbl4[0x32] != 0) sc = nanotech_level_health_scales[level_current];
+                                if (tbl4->unk_32 != 0) sc = nanotech_level_health_scales[level_current];
                                 else sc = 2.0f;
-                                k = nanotech_amount_pick(hero4[0x25F7] & 0xF);
+                                k = nanotech_amount_pick(hero4->area & 0xF);
                                 r = 0;
                                 if (k == 3) r = pvars->amount_3;
                                 else if (k == 2) r = pvars->amount_2;
@@ -486,25 +470,25 @@ void func_L01_00302118(u8 *self) {
                                 amt = (f32)r;
                                 if (hero_has_nanopak[0] != 0) {
                                     tbl6 = player_bolts;
-                                    if (*(s32 *)(hero4 + 0x2850) == *(s32 *)(tbl6 + 8)) {
-                                        u8 *ir = story_flags;
-                                        if (ir[0xD3] < ir[0xD4]) {
+                                    if (hero4->health == tbl6->unk_08) {
+                                        struct VarsRecord *ir = story_flags;
+                                        if (ir->unk_D3 < ir->unk_D4) {
                                             func_L01_0047B470_00302118(0);
-                                            ir[0xD3] += (s32)(amt * sc);
-                                            if (ir[0xD4] < ir[0xD3]) ir[0xD3] = ir[0xD4];
+                                            ir->unk_D3 += (s32)(amt * sc);
+                                            if (ir->unk_D4 < ir->unk_D3) ir->unk_D3 = ir->unk_D4;
                                         }
                                     }
                                 }
-                                n = *(s32 *)(hero4 + 0x2850) + (s32)(amt * sc);
+                                n = hero4->health + (s32)(amt * sc);
                                 if (health_cap < n) n = health_cap;
-                                *(s32 *)(hero4 + 0x2850) = n;
+                                hero4->health = n;
                                 if (health != n) hud_health_show(300);
                             }
                             {
-                                u8 *ir = *(u8 **)(nanotech_holder_leader + 0x68);
-                                s32 d5 = ir[0xB] - 1;
-                                ir[0xB] = d5;
-                                if ((s32)(d5 << 24) < 0) ir[0xB] = 0;
+                                struct VarsRecord *ir = nanotech_holder_leader->pvar;
+                                s32 d5 = ir->in_flight - 1;
+                                ir->in_flight = d5;
+                                if ((s32)(d5 << 24) < 0) ir->in_flight = 0;
                             }
                             if (pvars->variant) {
                                 class_sound_play(1, 0x20, self, 0x200);
@@ -517,39 +501,39 @@ void func_L01_00302118(u8 *self) {
                         *flight_slot = 0;
                     } else {
                         NanotechOrbParticle *n2;
-                        *(vu0_q *)&L.e = *(vu0_q *)&orb->x10;
-                        f = 1.0f - (f32)motion->h1E / (f32)motion->h1C;
-                        orb_position = &orb->s.x10;
+                        *(vu0_q *)&L.e = *(vu0_q *)&orb->unk_10;
+                        f = 1.0f - (f32)motion->life2 / (f32)motion->life;
+                        orb_position = &orb->s.orb_position_x;
                         L.b.x = orb_position[0];
                         L.b.y = orb_position[1];
                         L.b.z = orb_position[2];
                         L.b.w = 0.0f;
-                        L.a.x = L.b.x - motion->x4;
+                        L.a.x = L.b.x - motion->unk_04;
                         L.a.y = L.b.y - motion->y8;
-                        L.a.z = L.b.z - motion->zC;
-                        L.d.x = L.c.x - motion->x4;
+                        L.a.z = L.b.z - motion->angle;
+                        L.d.x = L.c.x - motion->unk_04;
                         L.d.y = L.c.y - motion->y8;
-                        L.d.z = L.c.z - motion->zC;
-                        orb->x10 = scalar_cubic(L.a.x, L.b.x, L.c.x, L.d.x, f);
+                        L.d.z = L.c.z - motion->angle;
+                        orb->unk_10 = scalar_cubic(L.a.x, L.b.x, L.c.x, L.d.x, f);
                         orb->y14 = scalar_cubic(L.a.y, L.b.y, L.c.y, L.d.y, f);
-                        orb->z18 = scalar_cubic(L.a.z, L.b.z, L.c.z, L.d.z, f);
-                        L.f.x = rand_range_signed(0.0f, 0.00999999978f) + orb->x10;
+                        orb->unk_18 = scalar_cubic(L.a.z, L.b.z, L.c.z, L.d.z, f);
+                        L.f.x = rand_range_signed(0.0f, 0.00999999978f) + orb->unk_10;
                         L.f.y = rand_range_signed(0.0f, 0.00999999978f) + orb->y14;
-                        L.f.z = rand_range_signed(0.0f, 0.00999999978f) + orb->z18;
-                        n2 = (NanotechOrbParticle *)particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
+                        L.f.z = rand_range_signed(0.0f, 0.00999999978f) + orb->unk_18;
+                        n2 = particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
                         if (n2 != 0) {
-                            n2->w4 = pvars->variant ? nanotech_alt_color : nanotech_color;
-                            n2->fC = nanotech_glow_size[0];
+                            n2->unk_04 = pvars->variant ? nanotech_alt_color : nanotech_color;
+                            n2->unk_0C = nanotech_glow_size[0];
                         }
-                        vec_add_ba(&L.e, &orb->x10, &L.e);
+                        vec_add_ba(&L.e, &orb->unk_10, &L.e);
                         vec_scale(&L.e, &L.e, 0.5f);
                         L.f.x = rand_range_signed(0.0f, 0.00999999978f) + L.e.x;
                         L.f.y = rand_range_signed(0.0f, 0.00999999978f) + L.e.y;
                         L.f.z = rand_range_signed(0.0f, 0.00999999978f) + L.e.z;
-                        n2 = (NanotechOrbParticle *)particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
+                        n2 = particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
                         if (n2 != 0) {
-                            n2->w4 = pvars->variant ? nanotech_alt_color : nanotech_color;
-                            n2->fC = nanotech_glow_size[0];
+                            n2->unk_04 = pvars->variant ? nanotech_alt_color : nanotech_color;
+                            n2->unk_0C = nanotech_glow_size[0];
                         }
                     }
                 }
@@ -558,11 +542,11 @@ void func_L01_00302118(u8 *self) {
         break;
     /* State 4: a finished first holder stays only to animate the shared offsets. */
     case 4:
-        if (nanotech_holder_leader == self) func_L01_00302048();
+        if (nanotech_holder_leader == self) update_nanotech_ball_slot_offsets();
         break;
     /* State 5: outside the current level chunk; checked every other frame. */
     case 5:
-        if ((frame_counter & 1) != 0 && level_chunk_is_current_at(self + 0x10) != 0) moby_set_state(self, 2, -1);
+        if ((frame_counter & 1) != 0 && level_chunk_is_current_at(&self->position) != 0) moby_set_state(self, 2, -1);
         break;
     }
 }

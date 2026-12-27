@@ -21,8 +21,10 @@ typedef struct {
 extern u32 evp_cipher_ctx_block_size(void *);
 extern void method_call_finish_b(void *, u8 *, u8 *, s32);
 
-/* ssl2_enc: Transform the current SSL 2 record in place if a cipher is active. Use the write
- * state for send and the read state otherwise. */
+/*
+ * Transform the current SSL 2 record in place if a cipher is active. Use the write state for send
+ * and the read state otherwise.
+ */
 void ssl2_enc(SslConnection_004EAD18 *ssl, s32 send) {
     void *ctx;
     unsigned long length;
@@ -75,8 +77,10 @@ extern s32 evp_cipher_ctx_key_length(void *);
 extern void evp_digest_update(void *, void *, s32);
 extern void evp_digest_final(void *, void *, void *);
 
-/* ssl2_mac: Hash the selected secret, record data and four-byte sequence number into md. Use the
- * write side of ssl for send. */
+/*
+ * Hash the selected secret, record data and four-byte sequence number into md. Use the write side
+ * of ssl for send.
+ */
 void ssl2_mac(Ssl2MacConnection *ssl, u8 *md, s32 send) {
     void *digest;
     u8 sequence[4], *cursor, *secret, *data;

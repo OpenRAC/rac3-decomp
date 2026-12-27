@@ -13,6 +13,8 @@ extern s32 func_U_L35_00418340(s32);
 extern u8 *func_U_L35_004410B0(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 *particle_type_53_textures_vidcomic_l35_us[];
 
+/* Emits the rocket's glow: a small drifting particle and a large still one at the rocket's
+   position. */
 void vidcomic_rocket_glow_us(u8 *o) {
     f32 a[4] __attribute__((aligned(16)));
     f32 b[4] __attribute__((aligned(16)));

@@ -12,7 +12,7 @@ extern LobbyNode *peer_lookup_member(LobbyNode *, u32);
 extern void peer_free_member(LobbyNode *);
 
 /* localdecomp:start peer_unlink_member */
-/* peer_unlink_member: Remove and free id in the member ring, advancing head if necessary. */
+/* Remove and free id in the member ring, advancing head if necessary. */
 void peer_unlink_member(LobbyNode **head, u32 id) {
     LobbyNode *node = peer_lookup_member(*head, id);
 
@@ -30,11 +30,11 @@ void peer_unlink_member(LobbyNode **head, u32 id) {
 /* localdecomp:end peer_unlink_member */
 
 /* localdecomp:start peer_lookup_member */
-/* peer_lookup_member: Walk from first and return the member with id or null after one circuit. */
+/* Walk from first and return the member with id or null after one circuit. */
 LobbyNode * peer_lookup_member(LobbyNode *first, u32 id) {
     LobbyNode *node = first;
 
-    while (node && node->payload.params.id != id) {
+    while (node && node->payload.params.member_id != id) {
         node = node->next;
         if (node == first) {
             node = 0;
@@ -50,12 +50,17 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0017B6A0);
 extern ChannelLink *peer_find_member_link(ChannelChain *, s32);
 extern ChannelLink *peer_allocate_member_link(LobbyNode *);
 
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+} UnlinkMemberChain;
+
+
 /* localdecomp:start peer_append_member */
-/* peer_append_member: Link item at the tail of list unless the member is already present. */
+/* Link item at the tail of list unless the member is already present. */
 void peer_append_member(ChannelChain *list, LobbyNode *item) {
     ChannelLink *node;
 
-    if (peer_find_member_link(list, item->payload.params.id)) {
+    if (peer_find_member_link(list, item->payload.params.member_id)) {
         return;
     }
 
@@ -72,12 +77,12 @@ void peer_append_member(ChannelChain *list, LobbyNode *item) {
 /* localdecomp:end peer_append_member */
 
 /* localdecomp:start peer_find_member_link */
-/* peer_find_member_link: Return the link for id in chain or null. */
+/* Return the link for id in chain or null. */
 ChannelLink *peer_find_member_link(ChannelChain *chain, s32 id) {
     ChannelLink *link = chain->head;
 
     while (link) {
-        if (link->info->payload.params.id == id) {
+        if (link->info->payload.params.member_id == id) {
             return link;
         }
         link = link->next;
@@ -90,8 +95,8 @@ ChannelLink *peer_find_member_link(ChannelChain *chain, s32 id) {
 /* localdecomp:end peer_find_member_link */
 
 /* localdecomp:start peer_chain_count */
-/* peer_chain_count: Return the number of member links in chain. */
+/* Return the number of member links in chain. */
 s32 peer_chain_count(void *chain) {
-    return *(s32 *)((u8 *)chain + 0x0);
+    return ((UnlinkMemberChain *)chain)->unk_00;
 }
 /* localdecomp:end peer_chain_count */

@@ -5,8 +5,6 @@ extern void dme_install_stream_api(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start dme_install_stream_api */
-/* StreamApi (structs/mp_dme.h) with every slot named and one more at 0x40; the entries are
-   unprototyped so each function keeps the prototype of its own file. */
 typedef struct {
     s32 (*initialize)();
     s32 (*shutdown)();
@@ -47,8 +45,10 @@ extern s32 dme_stop_peer_stream();
 extern s32 dme_get_peer_enabled();
 extern s32 dme_set_peer_enabled();
 
-/* dme_install_stream_api: Publish the peer connection, polling, channel and client callbacks in
- * the DME stream API table at D_001A1B68. */
+/*
+ * Publish the peer connection, polling, channel and client callbacks in the DME stream API table
+ * at D_001A1B68.
+ */
 void dme_install_stream_api(void) {
     DmeStreamApiTable *api = &dme_stream_operations;
 

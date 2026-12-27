@@ -1,168 +1,173 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_camera.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_camera_records.h"
+#include "structs/globals_camera.h"
+#include "structs/globals_gameplay.h"
+#include "structs/camera_types.h"
 
 /* localdecomp:start func_L39_00571780 */
 #include "vu0.h"
-typedef int Q_00571780 __attribute__((mode(TI)));
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_00571780;
-typedef struct {
-    u8 pad0[0x20];
-    u8 *target[4];
-    u8 pad30[0x30];
-    f32 f60[4], f70[4], f80[4], f90[4], fA0[4], fB0[4], fC0[4], fD0[4], fE0[4], fF0[4];
-    s32 i100[4];
-} VehicleCameraVarsMp;
-typedef struct { u8 pad0[0x1C]; VehicleCameraVarsMp *cam; } LevelCameraRecordMp;
-typedef struct { u8 pad0[0x18]; u8 *obj; u8 pad1C[4]; V_00571780 v20,v30,v40; } Hit_00571780;
-extern LevelCameraRecordMp *level_cameras_mp_us;
+extern struct LevelCamerasMp *level_cameras_mp_us;
 __asm__(".extern D_L39_0024B950, 16");
-extern V_00571780 vehicle_camera_offsets_mp_us[];
+extern vu0_v4 vehicle_camera_offsets_mp_us[];
 __asm__(".extern D_001DFFE0_sda, 4");
 extern f32 D_001DFFE0_sda;
-extern Hit_00571780 coll_result_mp_us;
-extern u8 *hero_local_get(s32);
-extern u8 *vehicle_find_by_moby(u8 *);
+extern struct CollResult coll_result_mp_us;
+extern struct MpHero *hero_local_get_us(s32);
+extern struct CameraVehicleVehicleInfo *vehicle_find_by_moby(struct Moby *);
 extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_00388978(f32);
-extern f32 func_00388960(f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_00388758(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_003888F0(void *, void *, void *);
-extern void func_003886C0(void *, void *, void *, f32);
-extern u8 *func_0037E0B8(void *);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern f32 fast_sin_us(f32);
+extern f32 fast_cos_us(f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec3_cross_us(void *, void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec4_transform_us(void *, void *, void *);
+extern void vec3_lerp_us(void *, void *, void *, f32);
+extern u8 *moby_damage_record_us(void *);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
+
 
 /* Positions the camera behind the player's target object (a vehicle or other class by id), working
  * out an offset, up vector and angle, and pushing the result out of collisions with
  * coll_sphere_push and game_spring smoothing. */
-void camera_vehicle_move_mp(u8 *a0)
+void camera_vehicle_move_mp_us(struct CameraVehicleCameraObject *a0)
 {
-    V_00571780 off, pos, up, targetPos, oldPos, temp, axis, side, basis[2], delta, last;
+    vu0_v4 off, pos, up, targetPos, oldPos, temp, axis, side, basis[2], delta, last;
     s32 p, smooth, hit;
-    VehicleCameraVarsMp *cam;
-    u8 *pl, *obj, *state, *vehicle, *move, *tgt, *m, *data;
+    struct LevelCamerasMpInfo *cam;
+    struct MpHero *pl;
+    struct Moby *obj;
+    struct CameraVehicleVehicleInfo *state;
+    struct CameraVehicleMoveVehicleVars *vehicle;
+    u8 *move;
+    u8 *tgt;
+    struct CameraVehicleVars *m;
+    struct Moby *data;
     f32 *h;
     f32 angle, height, extra, sn, cs, x, z;
-    p = *(s32 *)(a0 + 0x94);
+    p = a0->player;
     smooth = 0;
-    cam = level_cameras_mp_us[*(s16 *)(a0 + 0x84)].cam;
+    cam = level_cameras_mp_us[a0->level_cameras_index].info;
     angle = 0.0f;
     extra = 0.0f;
     height = 0.0f;
-    *(Q_00571780 *)&up = 0;
+    *(vu0_q *)&up = 0;
     up.z = 1.0f;
     up.w = 1.0f;
-    pl = hero_local_get(p);
+    pl = hero_local_get_us(p);
     qzero(&off);
-    tgt = cam->target[p];
+    tgt = cam->state[p];
     if (tgt != 0) {
         obj = tgt;
         state = vehicle_find_by_moby(obj);
-        off = vehicle_camera_offsets_mp_us[*(s16 *)(state + 0x2FC)];
-        if (*(s16 *)(obj + 0xAA) == 0x107E) {
-            m = *(u8 **)(obj + 0x68);
-            angle = *(f32 *)(m + 0x350);
-            up = *(V_00571780 *)(m + 0x3C0);
-        } else if (*(s16 *)(obj + 0xAA) == 0x107C || *(s16 *)(obj + 0xAA) == 0x1A17) {
-            vehicle = *(u8 **)(*(u8 **)(state + 0x2D0) + 0x68);
+        off = vehicle_camera_offsets_mp_us[state->unk_2FC];
+        if (obj->oclass == 0x107E) {
+            m = obj->pvar;
+            angle = m->offset_pitch;
+            up = *(vu0_v4 *)&m->unk_3C0;
+        } else if (obj->oclass == 0x107C || obj->oclass == 0x1A17) {
+            vehicle = ((struct Moby *)state->unk_2D0)->pvar;
             x = 0.0f;
             height = 0.0f;
             smooth = 1;
-            if (*(s16 *)(obj + 0xAA) == 0x1A17) {
+            if (obj->oclass == 0x1A17) {
                 off.x = 7.0f;
                 off.y = 0.0f;
                 off.z = 2.5f;
                 off.w = 1.0f;
             } else {
-                off = vehicle_camera_offsets_mp_us[*(s16 *)(state + 0x2FC)];
+                off = vehicle_camera_offsets_mp_us[state->unk_2FC];
             }
-            if (*(u8 *)(state + 0x300)) {
+            if (state->unk_300) {
                 x = 15.0f;
                 height = 1.5f;
             }
-            game_spring(&cam->f60[p], &cam->f70[p], x, 0.0014544411096721888f, 0.019392548f, 0.0f);
-            game_spring(&cam->f80[p], &cam->f90[p], height, 0.0035f, 0.1f, 0.0f);
-            extra = cam->f80[p];
-            angle = cam->f60[p] * 0.017453292f;
-            cam->i100[p]++;
-            if (*(u8 *)(vehicle + 0x713) == 0 &&
-                *(f32 *)(*(u8 **)(vehicle + 0x720) + 0xC) * 0.0166666675f < *(f32 *)(state + 0x310) &&
-                cam->i100[p] < 50) {
-                if (*(u8 *)(state + 0x300))
-                    cam->fC0[p] = -1.25f;
+            game_spring(&cam->unk_60[p], &cam->unk_70[p], x, 0.0014544411096721888f, 0.019392548f, 0.0f);
+            game_spring(&cam->unk_80[p], &cam->unk_90[p], height, 0.0035f, 0.1f, 0.0f);
+            extra = cam->unk_80[p];
+            angle = cam->unk_60[p] * 0.017453292f;
+            cam->unk_100[p]++;
+            if (vehicle->unk_713 == 0 &&
+                ((CameraVehicleMoveVehicleVarsUnk720 *)vehicle->unk_720)->unk_0C * 0.0166666675f < state->unk_310 &&
+                cam->unk_100[p] < 50) {
+                if (state->unk_300)
+                    cam->unk_C0[p] = -1.25f;
                 else
-                    cam->fC0[p] = -0.5f;
+                    cam->unk_C0[p] = -0.5f;
             } else {
-                cam->fC0[p] = -1.5f;
+                cam->unk_C0[p] = -1.5f;
             }
-            if (cam->fA0[p] == D_001DFFE0_sda)
-                cam->i100[p] = 0;
-            height = cam->fC0[p];
+            if (cam->fov_degrees[p] == D_001DFFE0_sda)
+                cam->unk_100[p] = 0;
+            height = cam->unk_C0[p];
         }
     } else {
-        obj = *(u8 **)(pl + 0x2524);
+        obj = pl->body_moby;
     }
-    targetPos = *(V_00571780 *)(obj + 0x10);
+    targetPos = *(vu0_v4 *)&obj->position;
     if (smooth) {
-        game_spring(&cam->fE0[*(s32 *)(a0 + 0x94)], &cam->fF0[*(s32 *)(a0 + 0x94)], targetPos.z, 0.11111111f, 0.041666668f, 0.0f);
-        targetPos.z = cam->fE0[*(s32 *)(a0 + 0x94)];
+        game_spring(&cam->target_z[a0->player], &cam->unk_F0[a0->player], targetPos.z, 0.11111111f, 0.041666668f, 0.0f);
+        targetPos.z = cam->target_z[a0->player];
     } else {
-        cam->fE0[*(s32 *)(a0 + 0x94)] = targetPos.z;
+        cam->target_z[a0->player] = targetPos.z;
     }
     off.x += extra + height;
-    move = *(u8 **)(a0 + 0x70);
-    h = (f32 *)(move + 0x70);
-    oldPos = *(V_00571780 *)(a0 + 0x30);
+    move = a0->camera_data;
+    h = (move + 0x70);
+    oldPos = *(vu0_v4 *)&a0->prev_position;
     if (angle != 0.0f) {
-        sn = func_00388978(angle);
-        cs = func_00388960(angle);
+        sn = fast_sin_us(angle);
+        cs = fast_cos_us(angle);
         temp = off;
         off.x = cs * temp.x - sn * temp.z;
         off.y = temp.y;
         off.z = sn * temp.x + cs * temp.z;
     }
-    func_003886E8(&axis, obj + 0xC0, -1.0f);
+    vec_scale_us(&axis, obj->matrix, -1.0f);
     basis[1] = targetPos;
     basis[0] = up;
-    func_00388758(&side, &axis, &up);
-    func_00388830(&side, &side, 1.0f);
-    func_00388758(&axis, basis, &side);
-    func_003888F0(&temp, &off, &axis);
+    vec3_cross_us(&side, &axis, &up);
+    vec_set_length_us(&side, &side, 1.0f);
+    vec3_cross_us(&axis, basis, &side);
+    vec4_transform_us(&temp, &off, &axis);
     vec_sub_ab(&delta, &temp, &targetPos);
-    func_003886C0(h, h, &delta, 0.045f);
-    up = *(V_00571780 *)(move + 0x70);
-    vec_add_ab(a0 + 0x30, &targetPos, &up);
+    vec3_lerp_us(h, h, &delta, 0.045f);
+    up = ((CameraVehicleMoveMpCameraData *)move)->unk_70;
+    vec_add_ab(&a0->prev_position, &targetPos, &up);
     qzero(&pos);
-    data = func_0037E0B8(obj);
+    data = moby_damage_record_us(obj);
     if (data)
-        func_003886E8(&pos, obj + 0xE0, *(f32 *)(data + 0x10));
+        vec_scale_us(&pos, &obj->matrix[2], data->position.x);
     vec_add_ab(&pos, &pos, &targetPos);
     hit = 0;
-    if (func_003CE740(&pos, a0 + 0x30, 4, obj, 0)) {
-        if (!coll_result_mp_us.obj || *(s16 *)(coll_result_mp_us.obj + 0xAA) == 0x1AD6) {
-            vec_sub_ab(&temp, &pos, &coll_result_mp_us.v20);
-            func_00388830(&up, &temp, 0.02f);
+    if (coll_line_us(&pos, &a0->prev_position, 4, obj, 0)) {
+        if (!coll_result_mp_us.moby || coll_result_mp_us.moby->oclass == 0x1AD6) {
+            vec_sub_ab(&temp, &pos, &coll_result_mp_us.pos);
+            vec_set_length_us(&up, &temp, 0.02f);
             hit = 1;
-            vec_add_ab(a0 + 0x30, &coll_result_mp_us.v20, &up);
+            vec_add_ab(&a0->prev_position, &coll_result_mp_us.pos, &up);
         }
     }
-    if (!hit && func_003CE740(&oldPos, a0 + 0x30, 4, 0, 0)) {
-        if (!coll_result_mp_us.obj || *(s16 *)(coll_result_mp_us.obj + 0xAA) == 0x1AD6) {
-            vec_sub_ab(&temp, &oldPos, &coll_result_mp_us.v20);
-            func_00388830(&up, &temp, 0.02f);
-            vec_add_ab(a0 + 0x30, &coll_result_mp_us.v20, &up);
+    if (!hit && coll_line_us(&oldPos, &a0->prev_position, 4, 0, 0)) {
+        if (!coll_result_mp_us.moby || ((struct Moby *)coll_result_mp_us.moby)->oclass == 0x1AD6) {
+            vec_sub_ab(&temp, &oldPos, &coll_result_mp_us.pos);
+            vec_set_length_us(&up, &temp, 0.02f);
+            vec_add_ab(&a0->prev_position, &coll_result_mp_us.pos, &up);
         }
     }
-    if (coll_sphere_push(a0 + 0x30, 4, 0, 0.25f)) {
-        if (!coll_result_mp_us.obj)
-            *(V_00571780 *)(a0 + 0x30) = coll_result_mp_us.v30;
-        if (coll_result_mp_us.obj && *(s16 *)(coll_result_mp_us.obj + 0xAA) == 0x1AD6) {
-            func_00388830(&last, &coll_result_mp_us.v40, 1.0f);
-            func_003886E8(&last, &last, 0.25f);
-            vec_add_ab(a0 + 0x30, a0 + 0x30, &last);
+    if (coll_sphere_push(&a0->prev_position, 4, 0, 0.25f)) {
+        if (!(u8 *)coll_result_mp_us.moby)
+            *(vu0_v4 *)&a0->prev_position = coll_result_mp_us.corrected;
+        if ((u8 *)coll_result_mp_us.moby && ((struct Moby *)coll_result_mp_us.moby)->oclass == 0x1AD6) {
+            vec_set_length_us(&last, &coll_result_mp_us.normal, 1.0f);
+            vec_scale_us(&last, &last, 0.25f);
+            vec_add_ab(&a0->prev_position, &a0->prev_position, &last);
         }
     }
 }

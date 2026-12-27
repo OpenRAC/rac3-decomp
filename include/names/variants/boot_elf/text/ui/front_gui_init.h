@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_FRONT_GUI_INIT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_FRONT_GUI_INIT_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef widget3d_set_aspect_correction
 #define widget3d_set_aspect_correction func_003AA060_003B3208
 

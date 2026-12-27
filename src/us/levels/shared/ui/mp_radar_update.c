@@ -1,8 +1,14 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_camera_records.h"
+#include "structs/shared_hero_records.h"
+#include "structs/ui_types.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L39_005E16D8 (src/levels/shared/L39_005E16D8.c) */
 /* localdecomp:start func_L39_005DF130 */
 #include "vu0.h"
 
@@ -14,13 +20,12 @@ extern f32 mp_radar_y_scale_by_player_count_us[];
 extern u8 hero_value_decode_table_us[];
 __asm__(".extern D_L39_0024CF20, 32");
 extern u8 *mp_player_objects_us[1];
-typedef struct { u8 v[1]; } MpTeamColourByte;
 __asm__(".extern D_L39_00246428, 16");
 __asm__(".extern D_L39_00246429, 16");
 __asm__(".extern D_L39_0024642A, 16");
-extern MpTeamColourByte team_colour_table_mp_us;
-extern MpTeamColourByte team_colour_table_green_mp_us;
-extern MpTeamColourByte team_colour_table_blue_mp_us;
+extern TeamColourByte team_colour_table_mp_us;
+extern TeamColourByte team_colour_table_green_mp_us;
+extern TeamColourByte team_colour_table_blue_mp_us;
 __asm__(".extern D_001D81F8_sda, 4");
 __asm__(".extern D_001D81FC_sda, 4");
 __asm__(".extern D_L39_0024C5F8, 4");
@@ -33,35 +38,34 @@ extern u8 D_001D8210_sda[4] __attribute__((section(".sdata")));
 extern f32 mp_radar_center_x_us;
 
 extern s32 gui_context_index(void);
-extern void mp_l39_match_hud_update(void);
+extern void mp_l39_match_hud_update_us(void);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_model_set_frame(s32, f32);
 extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 gui_screen_get_state_mp(s32);
 extern s32 mp_radar_screen_get(s32);
-extern u8 *hero_local_get(s32);
-extern f32 func_00389380(f32, f32);
-extern void func_00388BD0(void *, void *);
-extern void func_00388758(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388EB8(void *, void *, void *);
+extern struct MpHero *hero_local_get_us(s32);
+extern f32 angle_add_us(f32, f32);
+extern void mat3_from_euler_vu0_us(void *, void *);
+extern void vec3_cross_us(void *, void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void matrix_multiply_us(void *, void *, void *);
 extern void matrix_invert_rotation(void *, void *);
 extern f32 lensq_cc2e8(void *);
-extern f32 func_00388730(void *, void *);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00388770(void *);
-extern void func_003888C8(void *, void *, void *);
+extern f32 vec3_dot_us(void *, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern f32 vec_length_us(void *);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern s32 gui_element_set_colour(s32, s32);
 extern f32 mp_radar_blip_heading(void *);
-extern f32 func_003893C8(f32, f32);
+extern f32 angle_sub_us(f32, f32);
 extern s32 gui_element_set_rotation(s32, f32);
 
-typedef union __attribute__((aligned(16))) {
-    u8 b[8];
-    u32 w[2];
-} MpRadarDecodeBuffer;
 
+/* Update callback of the multiplayer radar: runs its visibility timer and places a blip for each
+   nearby hero (within 35 units), colored by team, faded with distance and turned to the hero's
+   heading. */
 void mp_radar_update_us(void) {
     vu0_v4 pos0;
     vu0_v4 ang;
@@ -72,8 +76,8 @@ void mp_radar_update_us(void) {
     s32 me;
     s32 i;
     s32 label;
-    u8 *p;
-    u8 *e;
+    struct MpHero *p;
+    struct MpHero *e;
     f32 yaw;
     f32 dist;
     f32 len;
@@ -83,7 +87,7 @@ void mp_radar_update_us(void) {
     s32 alpha;
 
     me = gui_context_index();
-    mp_l39_match_hud_update();
+    mp_l39_match_hud_update_us();
     D_001D81F8_sda = mp_radar_aspect_by_player_count_us[*mp_local_player_count_us - 1];
     D_001D81FC_sda = mp_radar_y_scale_by_player_count_us[*mp_local_player_count_us - 1];
     gui_element_set_position(0x3000F, 0.925f, 0.095f);
@@ -127,17 +131,17 @@ void mp_radar_update_us(void) {
         gui_element_set_size(i, 0.03f, D_001D81F8_sda * 0.03f);
         gui_element_set_flags(i, 1, 0);
     }
-    p = hero_local_get(me);
-    yaw = func_00389380(*(f32 *)(*(u8 **)(p + 0x2530) + 0x18), -1.5707964f);
+    p = hero_local_get_us(me);
+    yaw = angle_add_us(((struct HeroCameraRecord *)p->own_camera)->unk_10.z, -1.5707964f);
     qzero(&ang);
     ang.z = -1.5707964f;
-    func_00388BD0(m, &ang);
-    pos0 = *(vu0_v4 *)(*(u8 **)(p + 0x2524) + 0xE0);
+    mat3_from_euler_vu0_us(m, &ang);
+    pos0 = p->body_moby->matrix[2];
     pos = pos0;
-    cam = *(vu0_v4 *)(*(u8 **)(p + 0x2530) + 0x390);
-    func_00388758(&fwd, &cam, &pos);
-    func_00388830(&fwd, &fwd, 1.0f);
-    func_00388EB8(&fwd, &fwd, m);
+    cam = ((struct HeroCameraRecord *)p->own_camera)->cam;
+    vec3_cross_us(&fwd, &cam, &pos);
+    vec_set_length_us(&fwd, &fwd, 1.0f);
+    matrix_multiply_us(&fwd, &fwd, m);
     matrix_invert_rotation(&fwd, &fwd);
     label = 0x30004;
     for (i = 0; i < 8; i++) {
@@ -145,10 +149,10 @@ void mp_radar_update_us(void) {
         if (e == 0) {
             continue;
         }
-        if (*(s32 *)(e + 0x2548) != *(s32 *)(p + 0x2548)) {
+        if (e->team != p->team) {
             MpRadarDecodeBuffer buf;
             u32 r;
-            u8 *q = e + 0x19E6;
+            u8 *q = e->state_type;
             if (*q == 0) {
                 r = 0;
             } else {
@@ -174,7 +178,7 @@ void mp_radar_update_us(void) {
         vu0_v4 dir;
         vu0_v4 proj;
         vu0_v4 ofs;
-        vec_sub_ab(&dir, e + 0xA0, p + 0xA0);
+        vec_sub_ab(&dir, &e->position, &p->position);
         len = lensq_cc2e8(&dir);
         if (1225.0f < len) {
             continue;
@@ -182,21 +186,21 @@ void mp_radar_update_us(void) {
         len = sqrt_asm(len);
         dist = len * 0.028571429f;
         alpha = (u8)((s32)((1.0f - dist) * 96.0f) + 32);
-        dot = func_00388730(&dir, &pos0);
-        func_003886E8(&proj, &pos0, dot);
+        dot = vec3_dot_us(&dir, &pos0);
+        vec_scale_us(&proj, &pos0, dot);
         vec_sub_ab(&dir, &dir, &proj);
-        len = func_00388770(&dir);
+        len = vec_length_us(&dir);
         if (35.0f < len) {
             len = 35.0f;
         } else if (len < 4.5f) {
             len = 4.5f;
         }
         dist = len * 0.028571429f;
-        func_003888C8(&dir, &dir, &fwd);
-        func_00388830(&ofs, &dir, dist * 0.085f);
+        vec_rotate_by_matrix_us(&dir, &dir, &fwd);
+        vec_set_length_us(&ofs, &dir, dist * 0.085f);
         ofs.y *= D_001D81F8_sda;
         {
-            u8 *q = e + 0x19E6;
+            u8 *q = e->state_type;
             s32 t;
             s32 s;
             MpRadarDecodeBuffer buf2;
@@ -219,16 +223,16 @@ void mp_radar_update_us(void) {
                 r = buf2.w[1];
             }
             s = (r == 0x14);
-            t = *(s32 *)(e + 0x2548) * 3;
+            t = e->team * 3;
             gui_element_set_colour(label, (alpha << 24) | ((team_colour_table_blue_mp_us.v[t] >> s) << 16) |
                                          ((team_colour_table_green_mp_us.v[t] >> s) << 8) | (team_colour_table_mp_us.v[t] >> s));
         }
-        if (*(u8 **)(e + 0x2528) == 0) {
-            rot = mp_radar_blip_heading(*(void **)(e + 0x2524));
+        if (e->vehicle == 0) {
+            rot = mp_radar_blip_heading(e->body_moby);
         } else {
-            rot = mp_radar_blip_heading(*(void **)(*(u8 **)(e + 0x2528) + 0x2D0));
+            rot = mp_radar_blip_heading(((struct CameraVehicle *)e->vehicle)->moby);
         }
-        rot = func_003893C8(rot, yaw);
+        rot = angle_sub_us(rot, yaw);
         sc = 0.83f;
         if (*mp_local_player_count_us >= 3) {
             sc = 0.93f;

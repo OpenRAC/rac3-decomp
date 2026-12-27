@@ -4,8 +4,6 @@
 
 #undef overlay_message_flags
 #define overlay_message_flags D_001D4CEC_0039EC28
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef memory_card_state
 #define memory_card_state D_142430_0039EC28
 #undef old_save_bonus_record

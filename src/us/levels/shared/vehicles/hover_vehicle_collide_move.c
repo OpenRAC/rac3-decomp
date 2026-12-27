@@ -1,59 +1,51 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/shared_vehicles_records.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/mp_match.h"
 
-/* NTSC-U counterpart of func_L39_00543AA8 (src/levels/shared/L39_00543AA8.c) */
 extern s32 current_level_mp_us;
 
 /* localdecomp:start func_L39_00543220 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0x24];
-    u8 *p24;
-    u8 pad28[0x70];
-    s32 f98;
-    u8 pad9C[0xE];
-    s16 fAA;
-    u8 padAC[0x54];
-} MpHoverMobyInstance;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 *m18;
-    u8 pad1C[0x14];
-    vu0_v4 v30;
-    vu0_v4 v40;
-} MpHoverCollResult;
 
 extern u8 *mp_hover_vehicle_mobys_us[2] __attribute__((section(".sdata")));
 extern f32 D_L39_0024AFEC_00543220 __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024AFEC_00543220, 4");
-extern u8 *mp_match_settings_ptr_us;
+extern struct MpMatchSettings *mp_match_settings_ptr_us;
 extern u8 *coll_query_moby_list_us[];
-extern MpHoverMobyInstance *mp_moby_instances_us;
+extern struct Moby *mp_moby_instances_us;
 __asm__(".extern D_L39_0024C05C, 16");
 extern u8 *level_cuboids_mp_us;
 extern u8 *mp_level_paths_us;
-extern MpHoverCollResult coll_result_mp_us;
+extern struct CollResult coll_result_mp_us;
 
 extern void vehicle_restore_position(void *);
-extern s32 func_003CF790(void *, s32, void *, s32, f32);
+extern s32 ball_damage_us(void *, s32, void *, s32, f32);
 extern u8 *moby_get_guber(void *);
-extern s32 func_0037E0F0(void *, s32, s32);
+extern s32 point_in_cuboid_us(void *, s32, s32);
 extern s32 point_in_shape_group(void *, s32);
 extern f32 dist2_xy(void *, void *);
 extern void segment_closest_point_xy(void *, void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388770(void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 vec_length_us(void *);
 extern f32 coll_sphere_cast(void *, void *, s32, void *, f32);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00388730(void *, void *);
-extern void func_00388758(void *, void *, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern f32 vec3_dot_us(void *, void *);
+extern void vec3_cross_us(void *, void *, void *);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 extern s32 func_L01_003FBAF8(void *, s32, f32);
 
-s32 hover_vehicle_collide_move(void *arg) {
+/* Moves a vehicle by its velocity with collision: pushes it back toward its allowed area, keeps
+   it between its height limits and away from the other vehicle of the pair, slides and bounces it
+   off what it hits, and clamps it to the level bounds. Returns 1 if it hit something. */
+s32 hover_vehicle_collide_move_us(void *arg) {
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -67,10 +59,10 @@ s32 hover_vehicle_collide_move(void *arg) {
     s32 tries;
     s32 all;
     s32 n;
-    u8 *a;
-    u8 *s;
+    struct Moby *a;
+    struct HoverVehicleVars *s;
     u8 *opp;
-    MpHoverMobyInstance *tbl;
+    struct Moby *tbl;
     s32 *slots;
     s32 cnt;
     s32 i;
@@ -80,25 +72,25 @@ s32 hover_vehicle_collide_move(void *arg) {
     a = arg;
     ret = 0;
     opp = 0;
-    s = *(u8 **)(a + 0x68);
+    s = a->pvar;
     vehicle_restore_position(a);
     flag = 0;
     qzero(&v20);
     tries = 0;
     all = 1;
     if (mp_match_settings_ptr_us != 0) {
-        if (((s8 *)mp_match_settings_ptr_us)[0x18F] == 0) {
+        if (mp_match_settings_ptr_us->options.nodes == 0) {
             all = 0;
         }
     }
     {
-        u8 *q = *(u8 **)(s + 0x384);
+        struct HoverVehicleCollideMoveRecord *q = s->unk_384;
         if (q != 0) {
-            u8 *r = *(u8 **)(q + 0x2D8);
-            if (r != 0 && r[0x1A14] != 0) {
-                if (mp_hover_vehicle_mobys_us[0] == a && mp_hover_vehicle_mobys_us[1] != 0) {
+            struct VehicleRecord *r = q->unk_2D8;
+            if (r != 0 && r->unk_1A14 != 0) {
+                if (mp_hover_vehicle_mobys_us[0] == (u8 *)a && mp_hover_vehicle_mobys_us[1] != 0) {
                     opp = mp_hover_vehicle_mobys_us[1];
-                } else if (mp_hover_vehicle_mobys_us[1] == a && mp_hover_vehicle_mobys_us[0] != 0) {
+                } else if (mp_hover_vehicle_mobys_us[1] == (u8 *)a && mp_hover_vehicle_mobys_us[0] != 0) {
                     opp = mp_hover_vehicle_mobys_us[0];
                 }
             }
@@ -106,45 +98,45 @@ s32 hover_vehicle_collide_move(void *arg) {
     }
 
     n = 0;
-    cnt = func_003CF790(a + 0x10, 0, a, 0, 4.5f);
-    slots = (s32 *)(s + 0x308);
+    cnt = ball_damage_us(&a->position, 0, a, 0, 4.5f);
+    slots = (s32 *)s->part_slots;
     for (i = 0; i < cnt; i++) {
         u8 *m = moby_get_guber(coll_query_moby_list_us[i]);
         if (m != 0) {
             u32 k = (*(u32 *)m & 0x0F000000) >> 24;
             if (k == 0 || k == 2) {
-                *(s32 *)(coll_query_moby_list_us[i] + 0x98) = 0;
+                ((struct Moby *)coll_query_moby_list_us[i])->collision = 0;
                 list[n++] = coll_query_moby_list_us[i];
             }
         }
     }
     {
-        MpHoverMobyInstance *t = mp_moby_instances_us;
+        struct Moby *t = mp_moby_instances_us;
         s32 *p = slots;
         for (i = 0; i < 18; i++, p++) {
             if (*p != -1) {
-                MpHoverMobyInstance *e = &t[*p];
-                if (all != 0 || e->fAA != 0x10C6) {
-                    e->f98 = *(s32 *)(e->p24 + 0x10);
+                struct Moby *e = &t[*p];
+                if (all != 0 || e->oclass != 0x10C6) {
+                    e->collision = e->pclass->collision;
                 }
             }
         }
     }
-    if (*(s32 *)(s + 0x3BC) != 0) {
-        if (*(s32 *)(s + 0x3EC) != -1 && func_0037E0F0(a + 0x10, *(s32 *)(s + 0x3EC), 0) == 0) {
-            vec_sub_ba(&v20, level_cuboids_mp_us + *(s32 *)(s + 0x3EC) * 128 + 0x30, a + 0x10);
+    if (s->unk_3BC != 0) {
+        if (s->cuboid_index != -1 && point_in_cuboid_us(&a->position, s->cuboid_index, 0) == 0) {
+            vec_sub_ba(&v20, level_cuboids_mp_us + s->cuboid_index * 128 + 0x30, &a->position);
             v20.z = 0.0f;
-            func_00388830(&v20, &v20, 0.00025f);
-            vec_add_ab(s + 0x3F0, s + 0x3F0, &v20);
-        } else if (*(s32 *)(s + 0x43C) != -1 && point_in_shape_group(a + 0x10, *(s32 *)(s + 0x43C)) == 0) {
-            u8 *grp = mp_level_paths_us + (*(s32 *)(s + 0x43C) * 0x30 + 0x20);
+            vec_set_length_us(&v20, &v20, 0.00025f);
+            vec_add_ab(&s->unk_3F0, &s->unk_3F0, &v20);
+        } else if (s->zone != -1 && point_in_shape_group(&a->position, s->zone) == 0) {
+            struct HoverVehicleCollideMoveGrp *grp = (struct HoverVehicleCollideMoveGrp *)(mp_level_paths_us + (s->zone * 0x30 + 0x20));
             s32 j;
             s32 best = -1;
             s32 second = -1;
             f32 bestd = 999999.0f;
             f32 secondd = 999999.0f;
-            for (j = 0; j < *(s16 *)(grp + 0x12); j++) {
-                f32 d = dist2_xy(level_cuboids_mp_us + (*(s32 **)(grp + 0x20))[j] * 128 + 0x30, a + 0x10);
+            for (j = 0; j < grp->unk_12; j++) {
+                f32 d = dist2_xy(level_cuboids_mp_us + (grp->unk_20)[j] * 128 + 0x30, &a->position);
                 if (d < bestd) {
                     second = best;
                     secondd = bestd;
@@ -155,128 +147,128 @@ s32 hover_vehicle_collide_move(void *arg) {
                     second = j;
                 }
             }
-            segment_closest_point_xy(&v90, level_cuboids_mp_us + best * 128 + 0x30, level_cuboids_mp_us + second * 128 + 0x30, a + 0x10);
-            vec_sub_ba(&v20, &v90, a + 0x10);
+            segment_closest_point_xy(&v90, level_cuboids_mp_us + best * 128 + 0x30, level_cuboids_mp_us + second * 128 + 0x30, &a->position);
+            vec_sub_ba(&v20, &v90, &a->position);
             v20.z = 0.0f;
-            func_00388830(&v20, &v20, 0.00025f);
-            vec_add_ab(s + 0x3F0, s + 0x3F0, &v20);
+            vec_set_length_us(&v20, &v20, 0.00025f);
+            vec_add_ab(&s->unk_3F0, &s->unk_3F0, &v20);
         } else {
-            *(f32 *)(s + 0x3F0) -= *(f32 *)(s + 0x3F0) * 0.075f;
-            if (fabs_asm(*(f32 *)(s + 0x3F0)) < 0.01f) {
-                *(f32 *)(s + 0x3F0) = 0.0f;
+            s->unk_3F0.x -= s->unk_3F0.x * 0.075f;
+            if (fabs_asm(s->unk_3F0.x) < 0.01f) {
+                s->unk_3F0.x = 0.0f;
             }
-            *(f32 *)(s + 0x3F4) -= *(f32 *)(s + 0x3F4) * 0.075f;
-            if (fabs_asm(*(f32 *)(s + 0x3F4)) < 0.01f) {
-                *(f32 *)(s + 0x3F4) = 0.0f;
+            s->unk_3F0.y -= s->unk_3F0.y * 0.075f;
+            if (fabs_asm(s->unk_3F0.y) < 0.01f) {
+                s->unk_3F0.y = 0.0f;
             }
-            *(f32 *)(s + 0x3F8) -= *(f32 *)(s + 0x3F8) * 0.075f;
-            if (fabs_asm(*(f32 *)(s + 0x3F8)) < 0.01f) {
-                *(f32 *)(s + 0x3F8) = 0.0f;
+            s->unk_3F0.z -= s->unk_3F0.z * 0.075f;
+            if (fabs_asm(s->unk_3F0.z) < 0.01f) {
+                s->unk_3F0.z = 0.0f;
             }
         }
-        vec_add_ab(s + 0x290, s + 0x290, s + 0x3F0);
-        if (*(f32 *)(a + 0x18) > *(f32 *)(s + 0x300)) {
-            *(f32 *)(a + 0x18) = *(f32 *)(s + 0x300);
-            if (0.0f < *(f32 *)(s + 0x298)) {
-                *(f32 *)(s + 0x298) = 0.0f;
+        vec_add_ab(&s->unk_290, &s->unk_290, &s->unk_3F0);
+        if (a->position.z > s->position_z) {
+            a->position.z = s->position_z;
+            if (0.0f < s->unk_290.z) {
+                s->unk_290.z = 0.0f;
             }
-        } else if (*(f32 *)(a + 0x18) < *(f32 *)(s + 0x304)) {
-            *(f32 *)(s + 0x298) += 0.0097222226f;
+        } else if (a->position.z < s->unk_304) {
+            s->unk_290.z += 0.0097222226f;
         }
-        if (*(s32 *)(s + 0x3BC) != 0) {
-            *(vu0_q *)&v20 = *(vu0_q *)(s + 0x290);
+        if (s->unk_3BC != 0) {
+            v20 = s->unk_290;
         }
-        if (*(s32 *)(s + 0x3BC) != 0) {
-            *(f32 *)(a + 0x18) += 0.5f;
+        if (s->unk_3BC != 0) {
+            a->position.z += 0.5f;
         }
     }
-    vec_add_ba(&v0, a + 0x10, &v20);
+    vec_add_ba(&v0, &a->position, &v20);
     if (opp != 0 && opp[0xBC] != 7 && opp[0xBC] != 9 && opp[0xBC] != 10) {
         vec_sub_ab(&v20, &v0, opp + 0x10);
-        if (func_00388770(&v20) < 5.0f) {
-            func_00388830(&v20, &v20, 5.0f);
+        if (vec_length_us(&v20) < 5.0f) {
+            vec_set_length_us(&v20, &v20, 5.0f);
             vec_add_ba(&v0, &v20, opp + 0x10);
         }
     }
-    vec_sub_ab(&v40, &v0, a + 0x10);
+    vec_sub_ab(&v40, &v0, &a->position);
 again:
-    f = coll_sphere_cast(a + 0x10, &v0, 0x84, a, 2.5f);
+    f = coll_sphere_cast(&a->position, &v0, 0x84, a, 2.5f);
     if (0.0f <= f && f < 1.0f) {
 hit:
-        func_00388830(&v30, &coll_result_mp_us.v40, 1.0f);
-        func_003886E8(&v90, &v30, 0.008f);
-        vec_add_ab(a + 0x10, a + 0x10, &v90);
+        vec_set_length_us(&v30, &coll_result_mp_us.normal, 1.0f);
+        vec_scale_us(&v90, &v30, 0.008f);
+        vec_add_ab(&a->position, &a->position, &v90);
         if (f == 0.0f) {
-            if (tries == 0 || (tries < 3 && 0.0f < func_00388730(&v50, &v30))) {
+            if (tries == 0 || (tries < 3 && 0.0f < vec3_dot_us(&v50, &v30))) {
                 v50 = v30;
                 flag = 0;
                 tries++;
                 goto again;
             }
         }
-        f2 = func_00388730(&v40, &v30);
+        f2 = vec3_dot_us(&v40, &v30);
         ret = 1;
-        func_003886E8(&v20, &v30, f2 * -1.01f);
-        vec_add_ba(s + 0x290, s + 0x290, &v20);
-        func_003886E8(&v10, &v40, f);
-        vec_add_ab(a + 0x10, a + 0x10, &v10);
+        vec_scale_us(&v20, &v30, f2 * -1.01f);
+        vec_add_ba(&s->unk_290, &s->unk_290, &v20);
+        vec_scale_us(&v10, &v40, f);
+        vec_add_ab(&a->position, &a->position, &v10);
         if (current_level_mp_us == 0x2B || current_level_mp_us == 0x35) {
-            if (coll_result_mp_us.m18 != 0 && *(s16 *)(coll_result_mp_us.m18 + 0xAA) == 0x1B23) {
-                *(f32 *)(s + 0x298) += D_L39_0024AFEC_00543220 * 0.00027777778f;
-                if (*(f32 *)(a + 0x18) < *(f32 *)(coll_result_mp_us.m18 + 0x18)) {
-                    *(f32 *)(a + 0x18) = *(f32 *)(coll_result_mp_us.m18 + 0x18) + 0.15f;
+            if ((u8 *)coll_result_mp_us.moby != 0 && ((struct HoverVehicleCollideMoveRecord2 *)coll_result_mp_us.moby)->unk_AA == 0x1B23) {
+                s->unk_290.z += D_L39_0024AFEC_00543220 * 0.00027777778f;
+                if (a->position.z < ((struct HoverVehicleCollideMoveRecord2 *)coll_result_mp_us.moby)->unk_18) {
+                    a->position.z = ((struct HoverVehicleCollideMoveRecord2 *)coll_result_mp_us.moby)->unk_18 + 0.15f;
                 }
             }
         }
         {
-            u8 *q = *(u8 **)(s + 0x384);
+            struct HoverVehicleCollideMoveRecord *q = (struct HoverVehicleCollideMoveRecord *)s->unk_384;
             if (q != 0) {
-                u8 *m = coll_result_mp_us.m18;
-                if (m != 0 && *(s32 *)(q + 0x2D8) == 0 && *(s32 *)(q + 0x2DC) == 0
-                    && (*(s16 *)(m + 0xAA) == 0x10C6 || *(s16 *)(m + 0xAA) == 0x1A47)) {
-                    func_00388758(&v90, &coll_result_mp_us.v40, a + 0xC0);
+                struct Moby *m = (struct Moby *)(u8 *)coll_result_mp_us.moby;
+                if (m != 0 && q->unk_2D8 == 0 && q->unk_2DC == 0
+                    && (m->oclass == 0x10C6 || m->oclass == 0x1A47)) {
+                    vec3_cross_us(&v90, &coll_result_mp_us.normal, &a->matrix[0]);
                     if (0.0f < v90.z) {
-                        func_003886E8(&v90, &v90, -0.027222223f);
+                        vec_scale_us(&v90, &v90, -0.027222223f);
                     } else {
-                        func_003886E8(&v90, &v90, 0.027222223f);
+                        vec_scale_us(&v90, &v90, 0.027222223f);
                     }
-                    vec_add_ab(s + 0x290, s + 0x290, &v90);
-                    *(f32 *)(s + 0x298) -= 0.008166667f;
+                    vec_add_ab(&s->unk_290, &s->unk_290, &v90);
+                    s->unk_290.z -= 0.008166667f;
                 }
             }
         }
-        if (*(f32 *)(s + 0x298) < 0.0f) {
-            u8 *m = coll_result_mp_us.m18;
-            if (m == 0 || *(s16 *)(m + 0xAA) == 0x10C6 || *(s16 *)(m + 0xAA) == 0x1A47) {
-                *(f32 *)(s + 0x298) = 0.0f;
+        if (s->unk_290.z < 0.0f) {
+            struct Moby *m = (struct Moby *)(u8 *)coll_result_mp_us.moby;
+            if (m == 0 || m->oclass == 0x10C6 || m->oclass == 0x1A47) {
+                s->unk_290.z = 0.0f;
             }
         }
         if (flag == 0) {
-            func_003886E8(&v40, s + 0x290, 1.0f - f);
-            vec_add_ba(&v90, a + 0x10, &v40);
-            f = coll_sphere_cast(a + 0x10, &v90, 0x84, a, 2.5f);
+            vec_scale_us(&v40, &s->unk_290, 1.0f - f);
+            vec_add_ba(&v90, &a->position, &v40);
+            f = coll_sphere_cast(&a->position, &v90, 0x84, a, 2.5f);
             if (f < 1.0f) {
                 if (0.0f <= f) {
                     flag = 1;
                     goto hit;
                 }
             } else {
-                vec_add_ab(a + 0x10, a + 0x10, &v40);
+                vec_add_ab(&a->position, &a->position, &v40);
             }
         }
     } else {
-        vec_add_ab(a + 0x10, a + 0x10, &v40);
+        vec_add_ab(&a->position, &a->position, &v40);
     }
     {
         s32 k;
         for (k = 0; k < 4; k++) {
             s32 moved = 0;
-            if (coll_sphere_push(a + 0x10, 4, a, 2.5f) != 0) {
-                *(vu0_q *)(a + 0x10) = *(vu0_q *)&coll_result_mp_us.v30;
+            if (coll_sphere_push(&a->position, 4, (u8 *)a, 2.5f) != 0) {
+                *(vu0_q *)&a->position = *(vu0_q *)&coll_result_mp_us.corrected;
                 moved = 1;
             }
-            if (func_L01_003FBAF8(a + 0x10, 0, 2.5f) != 0) {
-                *(vu0_q *)(a + 0x10) = *(vu0_q *)&coll_result_mp_us.v30;
+            if (func_L01_003FBAF8(&a->position, 0, 2.5f) != 0) {
+                *(vu0_q *)&a->position = *(vu0_q *)&coll_result_mp_us.corrected;
                 moved = 1;
             }
             if (moved == 0) {
@@ -284,34 +276,34 @@ hit:
             }
         }
     }
-    if (*(s32 *)(s + 0x3BC) != 0) {
-        *(f32 *)(a + 0x18) -= 0.5f;
+    if (s->unk_3BC != 0) {
+        a->position.z -= 0.5f;
     }
-    if (*(f32 *)(a + 0x10) < 10.0f) *(f32 *)(a + 0x10) = 10.0f;
-    if (1013.0f < *(f32 *)(a + 0x10)) *(f32 *)(a + 0x10) = 1013.0f;
-    if (*(f32 *)(a + 0x14) < 10.0f) *(f32 *)(a + 0x14) = 10.0f;
-    if (1013.0f < *(f32 *)(a + 0x14)) *(f32 *)(a + 0x14) = 1013.0f;
-    if (*(f32 *)(a + 0x18) < 10.0f) *(f32 *)(a + 0x18) = 10.0f;
-    if (1013.0f < *(f32 *)(a + 0x18)) *(f32 *)(a + 0x18) = 1013.0f;
+    if (a->position.x < 10.0f) a->position.x = 10.0f;
+    if (1013.0f < a->position.x) a->position.x = 1013.0f;
+    if (a->position.y < 10.0f) a->position.y = 10.0f;
+    if (1013.0f < a->position.y) a->position.y = 1013.0f;
+    if (a->position.z < 10.0f) a->position.z = 10.0f;
+    if (1013.0f < a->position.z) a->position.z = 1013.0f;
     tbl = mp_moby_instances_us;
     for (i = 0; i < 18; i++) {
         s32 idx = slots[i];
         if (idx != -1) {
-            MpHoverMobyInstance *e = &tbl[idx];
-            if (all != 0 || e->fAA != 0x10C6) {
-                e->f98 = 0;
+            struct Moby *e = &tbl[idx];
+            if (all != 0 || e->oclass != 0x10C6) {
+                e->collision = 0;
             }
         }
     }
     if (n > 0) {
         u8 **p = list;
         for (i = n; i != 0; i--) {
-            u8 *m = *p++;
-            *(s32 *)(m + 0x98) = *(s32 *)(*(u8 **)(m + 0x24) + 0x10);
+            struct Moby *m = (struct Moby *)*p++;
+            m->collision = m->pclass->collision;
         }
     }
-    *(f32 *)(s + 0x368) = *(f32 *)(a + 0x18);
-    *(vu0_q *)(s + 0x420) = *(vu0_q *)(a + 0x10);
+    s->position2_z = a->position.z;
+    s->unk_420 = a->position;
     return ret;
 }
 /* localdecomp:end func_L39_00543220 */

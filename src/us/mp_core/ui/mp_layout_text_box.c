@@ -1,29 +1,13 @@
 #include "common.h"
 #include "names/us/mp_core.h"
+#include "structs/text_types.h"
+#include "structs/mp_ui_types.h"
 
 /* NTSC-U version of func_00282470 (src/mp_core/ui/text_box.c): `fitted` starts at 0 where PAL reads `mp_fit_text_box` (NTSC-U's `mp_draw_loading_tip_us` no longer sets that flag) */
 
-extern void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6);
+extern void mp_layout_text_box_us(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6);
 
 /* localdecomp:start func_U_002824B0 */
-typedef struct {
-    s16 top;    /* 0x00 */
-    s16 bottom; /* 0x02 */
-    s16 left;   /* 0x04 */
-    s16 right;  /* 0x06 */
-    s16 x;      /* 0x08 */
-    s16 y;      /* 0x0A */
-    s16 maxw;   /* 0x0C */
-    s16 height; /* 0x0E */
-    s16 lineh;  /* 0x10 */
-    u16 flags;  /* 0x12 */
-    s16 dx;     /* 0x14 */
-    s16 dy;     /* 0x16 */
-    s16 f18;    /* 0x18 */
-    s16 f1A;    /* 0x1A */
-} FontPrintWindow;
-typedef struct { u32 w0; u32 w4; } FontGlyph;
-typedef struct { s16 ch; s8 adj; u8 end; } FontKerningPair;
 
 extern s32 func_U_00280D30(u8 *p, s32 off, s32 *out);
 extern s32 func_U_00280FE0(u8 *, s32, f32);
@@ -60,9 +44,11 @@ __asm__(".extern D_U_00241E78, 4");
 extern s32 D_U_00241E98;
 __asm__(".extern D_U_00241E98, 4");
 
-void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6) {
-    FontPrintWindow *s = (FontPrintWindow *)arg;
-    u8 *str = (u8 *)text;
+/* Record the fitted size and draw visible lines with the text and shadow colours unless measuring
+   only. */
+void mp_layout_text_box_us(void *text_box, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6) {
+    FontPrintWindow *s = text_box;
+    u8 *str = text;
     s16 starts[504];
     s16 ends[504];
     s16 colors[504];
@@ -146,10 +132,10 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
                         s32 nx;
                         i += func_U_00280D30(str, i, &idx);
                         e = (FontGlyph *)(idx * 8 + D_U_002415CC);
-                        if (e->w4 & 0x1F800000) {
-                            f32 b = (f32)(s32)(((e->w0 >> 25) + 2) & 0xFC) * q;
-                            f32 adv = (kern + (f32)(((e->w4 >> 29) + 2) & 0xFC)) * q + (f32)((e->w4 >> 23) & 0x3F) * sx;
-                            f32 w = (f32)((e->w4 >> 23) & 0x3F) * sx;
+                        if (e->unk_04 & 0x1F800000) {
+                            f32 b = (f32)(s32)(((e->unk_00 >> 25) + 2) & 0xFC) * q;
+                            f32 adv = (kern + (f32)(((e->unk_04 >> 29) + 2) & 0xFC)) * q + (f32)((e->unk_04 >> 23) & 0x3F) * sx;
+                            f32 w = (f32)((e->unk_04 >> 23) & 0x3F) * sx;
                             if (first) {
                                 first = 0;
                             } else {
@@ -160,8 +146,8 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
                                 nx = idx2;
                                 if (nx != 0) {
                                     x += adv + kern;
-                                    if (e->w0 & 0xFFF0) {
-                                        FontKerningPair *kp = (FontKerningPair *)(D_U_002415D0 + ((e->w0 >> 2) & 0x3FFC));
+                                    if (e->unk_00 & 0xFFF0) {
+                                        FontKerningPair *kp = (FontKerningPair *)(D_U_002415D0 + ((e->unk_00 >> 2) & 0x3FFC));
                                         s32 r;
                                         if (kp != 0) {
                                             s32 j2;
@@ -284,7 +270,7 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
                 D_U_00241E70 = 0;
             }
             func_U_00281280(fx, fy, D_U_00241E78[colors[k]], (s32)(str + starts[k]), n, sx, sy, 0, (s->flags >> 5) & 1,
-                          (f32)s->f18, (f32)s->f1A, arg6);
+                          (f32)s->unk_18, (f32)s->unk_1A, arg6);
             D_U_00241E70 = saved;
         }
         if (len > 0) {

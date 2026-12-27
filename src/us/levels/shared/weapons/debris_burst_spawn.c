@@ -1,26 +1,28 @@
+#include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00392A90 (src/levels/shared/L01_00391F98.c). */
-#include "common.h"
 #include "vu0.h"
-extern void func_00388830(void *dst, void *src, f32 scale);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388830(void *out, void *in, f32 length);
+extern void vec_set_length_us(void *dst, void *src, f32 scale);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec_set_length_us(void *out, void *in, f32 length);
 
 /* localdecomp:start func_L01_00391648 */
 #include "vu0.h"
 extern vu0_v4 camera_transform_us;
-void func_L01_00391648(u8 *obj, vu0_v4 *position) {
-    extern f32 func_00388770(void *);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388830(void *, void *, f32);
+/* Throws one large piece of debris from position toward the camera and seven small ones in random
+   upward directions, turned by the blast's matrix. */
+void debris_burst_spawn_us(u8 *obj, vu0_v4 *position) {
+    extern f32 vec_length_us(void *);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_set_length_us(void *, void *, f32);
     extern void clamp_vector_length(void *, void *, f32);
-    extern s32 func_0037E208(s32, s32);
+    extern s32 rand_int_us(s32, s32);
     extern void debris_spawn_us(void *, void *, s32, s32, s32, u32, s32, s32, s32, s32, f32, f32);
-    extern f32 func_0037E2A8(void);
-    extern void func_0037E4B8(void *, f32, f32, f32);
-    extern s32 func_0013D3E0(void);
-    extern void func_003888C8(void *, void *, void *);
+    extern f32 rand_angle_us(void);
+    extern void dir_from_angles_us(void *, f32, f32, f32);
+    extern s32 random_next_us(void);
+    extern void vec_rotate_by_matrix_us(void *, void *, void *);
     vu0_v4 direction, velocity, random;
     f32 distance;
     s32 i;
@@ -28,30 +30,30 @@ void func_L01_00391648(u8 *obj, vu0_v4 *position) {
     f32 a, b;
     vu0_v4 *d = &direction;
     vec_sub_ab(&direction, &camera_transform_us, position);
-    distance = func_00388770(d);
+    distance = vec_length_us(d);
     *(vu0_q *)&random = 0;
-    random.x = func_0037E250(-1.0f, 1.0f);
-    random.y = func_0037E250(-1.0f, 1.0f);
-    random.z = func_0037E250(-1.0f, 1.0f);
+    random.x = rand_range_us(-1.0f, 1.0f);
+    random.y = rand_range_us(-1.0f, 1.0f);
+    random.z = rand_range_us(-1.0f, 1.0f);
     direction.z += distance * 0.5f;
     velocity = random;
-    func_00388830(&velocity, &velocity, distance / 5.0f * 0.01666666753590107f);
-    func_00388830(d, d, distance * 2.0f * 0.01666666753590107f);
+    vec_set_length_us(&velocity, &velocity, distance / 5.0f * 0.01666666753590107f);
+    vec_set_length_us(d, d, distance * 2.0f * 0.01666666753590107f);
     vec_add_ab(&velocity, &velocity, &direction);
     clamp_vector_length(&velocity, &velocity, 0.1666666716337204f);
-    debris_spawn_us(position, &velocity, func_0037E208(60,90), 3, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
+    debris_spawn_us(position, &velocity, rand_int_us(60,90), 3, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
     for (i = 6; i >= 0; --i) {
-        a = func_0037E250(0.2617993950843811f, 1.3089969158172607f);
-        b = func_0037E2A8();
-        func_0037E4B8(&random, func_0037E250(8.0f, 12.0f) * 0.01666666753590107f, b, a);
+        a = rand_range_us(0.2617993950843811f, 1.3089969158172607f);
+        b = rand_angle_us();
+        dir_from_angles_us(&random, rand_range_us(8.0f, 12.0f) * 0.01666666753590107f, b, a);
         random.z += 0.05000000447034836f;
-        if (func_0013D3E0() % 3 == 0) {
+        if (random_next_us() % 3 == 0) {
             kind = 1;
         } else {
             kind = 0;
         }
-        func_003888C8(&random, &random, obj + 0xC0);
-        debris_spawn_us(position, &random, func_0037E208(60,90), kind, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
+        vec_rotate_by_matrix_us(&random, &random, obj + 0xC0);
+        debris_spawn_us(position, &random, rand_int_us(60,90), kind, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
     }
 }
 /* localdecomp:end func_L01_00391648 */

@@ -4,6 +4,8 @@
 
 #undef enemy_infection_update
 #define enemy_infection_update func_L01_00452860_003C6080
+#undef enemy_take_hit
+#define enemy_take_hit func_L01_00452FB0_003C6080
 #undef moby_bangles_break_by_health
 #define moby_bangles_break_by_health func_L01_00455E18_003C6080
 #undef enemy_roster_add

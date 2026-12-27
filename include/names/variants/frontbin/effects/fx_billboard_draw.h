@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_EFFECTS_FX_BILLBOARD_DRAW_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_EFFECTS_FX_BILLBOARD_DRAW_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_published_camera
 #define front_published_camera D_00222400_003C5458
 #undef vec_scale

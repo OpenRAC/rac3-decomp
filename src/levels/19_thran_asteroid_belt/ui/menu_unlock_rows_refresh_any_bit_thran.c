@@ -2,10 +2,10 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L19_00491668 */
-typedef struct { s32 key; s32 p4; s32 p8; union { u32 bit; u32 *list; } bits; s32 mode; u8 unlocked; u8 pad[3]; } E_00491668;
-extern E_00491668 menu_unlock_rows_any_bit_thran[];
+extern MenuUnlockRowsRefreshOverrideThranView menu_unlock_rows_any_bit_thran[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 int challenge_mode_active(void);

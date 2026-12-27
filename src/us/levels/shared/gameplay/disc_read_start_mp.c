@@ -1,24 +1,25 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_audio_records.h"
 
 /* localdecomp:start func_L39_005C0958 */
-extern s32 func_00194A60(s32, s32, s32, void *);
+extern s32 sound_disc_read_us(s32, s32, s32, void *);
 extern u8 mp_stream_state_level_us[];
 
 /* Starts a transfer when the slot at `mp_stream_state_level_us` is idle and count is non-zero: calls
- * func_00194A60 and, on success, records first, second and count in the slot and returns count
+ * `sound_disc_read_us` and, on success, records first, second and count in the slot and returns count
  * times 0x800, else 0. */
 s32 disc_read_start_mp_us(s32 first, s32 second, s32 count) {
-    u8 *state = mp_stream_state_level_us;
-    if (*(s16 *)(state + 4) == 0 && count != 0) {
-        *(s32 *)(state + 0x18) = 0;
-        *(s32 *)(state + 0x1C) = 0;
-        if (func_00194A60(second, count, first, state + 0x40)) {
-            *(s32 *)(state + 0x14) = first;
-            *(s16 *)(state + 4) = 1;
-            *(s32 *)(state + 8) = second;
-            *(s32 *)(state + 0x10) = count;
+    struct MpStreamStateRecord *state = mp_stream_state_level_us;
+    if (state->unk_04 == 0 && count != 0) {
+        state->unk_18 = 0;
+        state->unk_1C = 0;
+        if (sound_disc_read_us(second, count, first, (u8 *)state + 0x40)) {
+            state->buffer = first;
+            state->unk_04 = 1;
+            state->second = second;
+            state->sectors = count;
             return count << 11;
         }
     }

@@ -1,11 +1,6 @@
 #include "common.h"
 #include "names/us/levels/level_23.h"
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec4;
-typedef struct {
-    Vec4 m[4];
-} Mtx4;
+#include "structs/effects_types.h"
 
 extern s32 cutscene_scene_frame_holostar_us[];
 extern u8 cutscene_joint_trail_points_holostar_us[];

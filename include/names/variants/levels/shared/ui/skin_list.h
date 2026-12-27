@@ -2,7 +2,19 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_SKIN_LIST_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_SKIN_LIST_H
 
+#undef list_widget_get
+#define list_widget_get func_L01_00498610
+#undef list_widget_setup
+#define list_widget_setup func_L01_00498720
+#undef list_widget_release
+#define list_widget_release func_L01_004989C0
+#undef list_widget_set_highlight
+#define list_widget_set_highlight func_L01_00499780
+#undef list_widget_set_rect
+#define list_widget_set_rect func_L01_004997A0
 #undef skin_unlock_forward
 #define skin_unlock_forward func_L01_004BB120_004BB140
+#undef skin_get
+#define skin_get func_L01_005147D8
 
 #endif

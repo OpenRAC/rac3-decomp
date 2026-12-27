@@ -1,31 +1,27 @@
 #include "common.h"
+#include "structs/mp_gs_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_sce_gs_put_disp_env */
-typedef struct {
-    u64 pmode;
-    u64 smode2;
-    u64 dispfb;
-    u64 display;
-    u64 backgroundColor;
-} GsDisplayEnv;
 
 typedef struct {
     s16 interlace;
     s16 outputMode;
     s16 frameMode;
     s16 version;
-} GsParameters;
+} GsPutDispEnvGsParameters;
 
 extern void *gs_parameters(void);
 
-/* mp_sce_gs_put_disp_env: Write the display environment to the GS. Select the display
- * register addresses according to the saved hardware revision. */
+/*
+ * Write the display environment to the GS. Select the display register addresses according to the
+ * saved hardware revision.
+ */
 void mp_sce_gs_put_disp_env(GsDisplayEnv *display)
 {
-    GsParameters *graphics = gs_parameters();
+    GsPutDispEnvGsParameters *graphics = gs_parameters();
 
     if (graphics->version == 1) {
         *(volatile u64 *)0x12000000 = display->pmode;

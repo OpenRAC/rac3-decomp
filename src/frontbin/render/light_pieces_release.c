@@ -1,14 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/render/light_pieces_release.h"
+#include "structs/frontbin_records.h"
+#include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void light_pieces_release();
 /* --- end of declarations from other files --- */
 
@@ -24,53 +20,51 @@ void light_pieces_release(s32 light_index) {
     s32 first_list;
     s32 second_list;
     s32 third_list;
-    void *lists;
+    struct LightPiecesReleaseLists *lists;
 
     lists = (light_index * 0x30) + point_light_piece_lists;
-    buffer = (*(s32 *)((u8 *)lists + 0xC));
+    buffer = (lists->buffer);
     if (buffer != 0) {
-        first_list = buffer + ((*(s16 *)((u8 *)lists + 0)) * 2);
-        light_pieces_release_ties(first_list, first_list + ((*(s16 *)((u8 *)lists + 2)) * 2), light_index);
-        second_list = (*(s32 *)((u8 *)lists + 0xC)) + ((*(s16 *)((u8 *)lists + 4)) * 2);
-        (*(s16 *)((u8 *)lists + 0)) = 0;
-        (*(s16 *)((u8 *)lists + 2)) = 0;
-        light_pieces_release_shrubs(second_list, second_list + ((*(s16 *)((u8 *)lists + 6)) * 2), light_index);
-        third_list = (*(s32 *)((u8 *)lists + 0xC)) + ((*(s16 *)((u8 *)lists + 8)) * 2);
-        (*(s16 *)((u8 *)lists + 4)) = 0;
-        (*(s16 *)((u8 *)lists + 6)) = 0;
-        light_pieces_release_tfrags(third_list, third_list + ((*(s16 *)((u8 *)lists + 0xA)) * 2), light_index);
-        (*(s16 *)((u8 *)lists + 8)) = 0;
-        (*(s16 *)((u8 *)lists + 0xA)) = 0;
+        first_list = buffer + ((lists->unk_00) * 2);
+        light_pieces_release_ties(first_list, first_list + ((lists->unk_02) * 2), light_index);
+        second_list = (lists->buffer) + ((lists->unk_04) * 2);
+        (lists->unk_00) = 0;
+        (lists->unk_02) = 0;
+        light_pieces_release_shrubs(second_list, second_list + ((lists->unk_06) * 2), light_index);
+        third_list = (lists->buffer) + ((lists->unk_08) * 2);
+        (lists->unk_04) = 0;
+        (lists->unk_06) = 0;
+        light_pieces_release_tfrags(third_list, third_list + ((lists->unk_0A) * 2), light_index);
+        (lists->unk_08) = 0;
+        (lists->unk_0A) = 0;
     }
 }
 /* localdecomp:end func_003D0E00 */
 
-typedef int u128_3CB958 __attribute__((mode(TI)));
 extern u8 shadow_light_dir[8];
 extern f32 shadow_light_side;
 extern f32 shadow_light_side_y;
 extern volatile f32 shadow_light_side_z;
-extern u8 shadow_light_extrude[];
 extern void vec4_abs(void *, void *);
 extern void vec_scale(f32 *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(s32, s32, f32);
 /* localdecomp:start func_003D0EC8 */
-/* from boot_elf's twin func_003D1280 (names through config/frontend_pairs.tsv) */
+/* from boot_elf's twin `shadow_set_light_direction` (names through config/frontend_pairs.tsv) */
 __asm__(".extern D_001DA6B0, 16");
 __asm__(".extern D_001DA6C0, 16");
 __asm__(".extern D_001DA6C4, 16");
 __asm__(".extern D_001DA6C8, 16");
 extern f32 shadow_light_side_003D0EC8;
 __asm__(".extern D_001DA6C0_003D0EC8, 4");
-extern u8 shadow_light_extrude_003D0EC8[] __attribute__((section(".sdata")));
+extern u8 shadow_light_extrude[] __attribute__((section(".sdata")));
 /* Stores direction and direction times length, and builds a unit vector at right angles to it in
    `shadow_light_side` by reordering components so the smallest comes first and taking a cross product. */
 void shadow_set_light_direction(void *direction, f32 length) {
     f32 v[4];
-    *(u128_3CB958 *)shadow_light_dir = *(u128_3CB958 *)direction;
+    *(vu0_q *)shadow_light_dir = *(vu0_q *)direction;
     vec4_abs(v, direction);
-    vec_scale((f32 *)shadow_light_extrude_003D0EC8, shadow_light_dir, length);
+    vec_scale((f32 *)shadow_light_extrude, shadow_light_dir, length);
     if (v[0] < v[1]) {
         if (v[0] < v[2]) {
             shadow_light_side = v[0];

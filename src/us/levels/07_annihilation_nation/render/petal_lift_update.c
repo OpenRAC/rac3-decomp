@@ -1,25 +1,34 @@
 #include "common.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L07_003D4DB8 (src/levels/07_annihilation_nation/L07_003D48D0.c): 0.012 -> 0.01 */
+/*
+ * NTSC-U version of `petal_lift_update` in
+ * src/levels/07_annihilation_nation/render/mortar_shell_draw_marker.c. Constants changed from PAL
+ * to NTSC-U: 0.012 -> 0.01.
+ */
 #include "vu0.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L07_003D3260 */
-typedef struct { s32 id; u8 pad4[4]; u8 stage; u8 pad9[0x24 - 9]; s32 index; f32 progress; } PetalLiftVars;
 extern u8 *D_L07_001DF41C_003D3260[] __attribute__((section(".sdata")));
-extern void petal_lift_init(u8 *);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 moby_state_entered(u8 *);
+extern void petal_lift_init(struct Moby *);
+extern void moby_set_state(struct Moby *, s32, s32);
+extern s32 moby_state_entered(struct Moby *);
 extern void moby_set_triggered(u8 *, s32);
 extern s32 arena_challenge_result(s32);
-extern void petal_lift_pose(u8 *);
+extern void petal_lift_pose(struct Moby *);
 
-void petal_lift_update_us(u8 *moby) {
-    PetalLiftVars *vars;
+/* Update for a five-segment mechanism that opens and then raises a linked moby. vars->stage is
+   the requested position (1, 2 or 3); states 4 to 7 move progress between the positions 0, 1 and
+   2. */
+void petal_lift_update_us(struct Moby *moby) {
+    struct PetalLiftVars *vars;
     petal_lift_init(moby);
-    vars = *(PetalLiftVars **)(moby + 0x68);
-    switch (moby[0x20]) {
+    vars = moby->pvar;
+    switch (moby->state) {
     case 1:
         if (vars->stage >= 2) moby_set_state(moby, 4, -1);
         break;
@@ -29,7 +38,7 @@ void petal_lift_update_us(u8 *moby) {
         break;
     case 3:
         if (moby_state_entered(moby)) moby_set_triggered(D_L07_001DF41C_003D3260[0] + (vars->index << 8), 1);
-        if (arena_challenge_result(vars->id) != 4) moby_set_triggered(D_L07_001DF41C_003D3260[0] + (vars->index << 8), 0);
+        if (arena_challenge_result(vars->controller) != 4) moby_set_triggered(D_L07_001DF41C_003D3260[0] + (vars->index << 8), 0);
         if (vars->stage < 3) {
             moby_set_triggered(D_L07_001DF41C_003D3260[0] + (vars->index << 8), 0);
             moby_set_state(moby, 7, -1);

@@ -6,7 +6,5 @@
 #define gui_model_type_id_003ED220 D_001D97F0_003ED220
 #undef gui_model_type_id_g
 #define gui_model_type_id_g D_001D97F0_g
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

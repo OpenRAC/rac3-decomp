@@ -2,7 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_GAMEPLAY_SHOCKWAVE_UPDATE_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_GAMEPLAY_SHOCKWAVE_UPDATE_H
 
-#undef mp_match_settings_l40
-#define mp_match_settings_l40 D_001D5F30_sda
+#undef moby_empty_update_17
+#define moby_empty_update_17 func_L40_00432170
 
 #endif

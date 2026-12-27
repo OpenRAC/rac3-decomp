@@ -5,7 +5,7 @@
 /* localdecomp:start func_L39_00677510 */
 typedef struct {
     u8 pad0[12];
-    s32 f0C;
+    s32 label_index;
     u8 pad10[0x30];
     char labels[32][32];
 } MenuText;
@@ -24,6 +24,8 @@ extern f32 mp_preview_text_scale_us;
 __asm__(".extern D_L39_00246860, 4");
 extern s32 D_L39_00240480;
 extern s32 D_L39_00240484;
+/* Draws the rows of the match preview that are not hidden. The first four have a label and a
+   right-hand value; the rest are single lines. */
 void draw_loading_rules_mp_us(void) {
     extern void font_print_scaled_no_shadow(unsigned long, char *, s32, f32, f32, f32);
     extern void font_print_right_mp(s32, s32, unsigned long, s32, s32);
@@ -37,7 +39,7 @@ void draw_loading_rules_mp_us(void) {
     if (D_L39_00352DE0.pad0[0] == 0) {
         y = (s32)((top + mp_preview_row_spacing_us * (f32)i) * h);
         font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352DE0.labels[21], -1, (f32)x, (f32)y, mp_preview_text_scale_us);
-        font_print_right_mp(w, y, 0x8066CCFFUL, (s32)D_L39_00352DE0.labels[D_L39_00352DE0.f0C], -1);
+        font_print_right_mp(w, y, 0x8066CCFFUL, (s32)D_L39_00352DE0.labels[D_L39_00352DE0.label_index], -1);
     }
     i = 1;
     if (D_L39_00352DE0.pad0[1] == 0) {

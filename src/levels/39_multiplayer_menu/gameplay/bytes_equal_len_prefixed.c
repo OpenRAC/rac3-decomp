@@ -2,10 +2,15 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00509078 */
-typedef struct LengthPrefixedBytes { void *data; s32 len; } LengthPrefixedBytes;
+typedef struct LengthPrefixedBytes {
+    /* 0x00 */ void *data;
+    /* 0x04 */ s32 len;
+} LengthPrefixedBytes;
 extern s32 mem_compare_checked(void *, void *, long);
-/* bytes_equal_len_prefixed: Compares two (length, data) records: true when the lengths match and the bytes are equal.
- * Parameters: a, b the records. */
+/*
+ * Compares two (length, data) records: true when the lengths match and the bytes are equal.
+ * Parameters: a, b the records.
+ */
 s32 bytes_equal_len_prefixed(LengthPrefixedBytes *x, LengthPrefixedBytes *y) {
     s32 r = 0;
     s32 len_x = x->len;

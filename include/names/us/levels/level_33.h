@@ -80,10 +80,10 @@
 #define unlock_menu_entries_vidcomic_us D_L33_002EBBE8
 #define menu_1c3_rows_vidcomic_us D_L33_002EC078
 #define menu_1c4_rows_vidcomic_us D_L33_002EC468
-#define vidcomic_spitter_splatter func_L33_0034C5D0
-#define vidcomic_spitter_update func_L33_0034CC38
+#define vidcomic_spitter_splatter_us func_L33_0034C5D0
+#define vidcomic_spitter_update_us func_L33_0034CC38
 #define vidcomic_spitter_take_hits func_L33_0034DCC0
-#define vidcomic_spitter_init func_L33_0034DE80
+#define vidcomic_spitter_init_us func_L33_0034DE80
 #define vidcomic_spitter_set_state func_L33_0034E008
 #define vidcomic_spitter_spray_particle_update func_L33_0034E1E0
 #define vidcomic_spitter_charge_particle_update func_L33_0034E630
@@ -91,7 +91,7 @@
 #define vidcomic_glob_set_split func_L33_0034EDB8
 #define vidcomic_glob_trail_particle_update func_L33_0034EFE0
 #define vidcomic_glob_spawn_us func_L33_0034F2C8
-#define vidcomic_blob_update func_L33_0034FBF8
+#define vidcomic_blob_update_us func_L33_0034FBF8
 #define vidcomic_blob_budget_change func_L33_00351B28
 #define vidcomic_blob_goal_x func_L33_00351B88
 #define vidcomic_blob_pick_wander_target func_L33_00351CD0
@@ -102,7 +102,7 @@
 #define vidcomic_faces_left func_L33_003527C8
 #define vidcomic_blob_spawn func_L33_00352AE8
 #define vidcomic_breakable_update_us func_L33_003A1080
-#define vidcomic_camera_update_l33 func_L33_003AA940
+#define vidcomic_camera_update_l33_us func_L33_003AA940
 #define vendor_item_available_vidcomic_us func_L33_003F02A8
 #define unlock_menu_refresh_entries_vidcomic_us func_L33_00467468
 #define menu_1c3_refresh_rows_vidcomic_us func_L33_00468598

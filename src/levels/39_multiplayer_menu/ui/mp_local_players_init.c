@@ -51,7 +51,6 @@ typedef struct LocalPlayersWidget {
 extern void *mp_menu_init(void *);
 extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
 extern void mp_menu_build_items(void *, void *);
-extern s32 text_get(s32);
 extern u8 mp_local_players_methods[];
 extern char mp_local_players_blank_text[];
 extern f32 mp_local_players_team_column_x;
@@ -105,14 +104,13 @@ __asm__(".extern D_001DD46C_sda, 4");
 __asm__(".extern D_001DD470_sda, 4");
 
 
-
-/* lab_006ACEA8: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void lab_006ACEA8(LocalPlayersLabel *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     item->base.type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
     item->base.type = 1;
 }
-/* chk_006ACEA8: (item, x, y, width, height) Prepare the item description. */
+/* Prepare the item description. */
 static __inline__ void chk_006ACEA8(LocalPlayersChoice *item, f32 x, f32 y, f32 width, f32 height) {
     item->base.type = 0;
     mp_menu_item_init((u8 *)item, (s32)mp_local_players_blank_text, x, y, width, height);
@@ -124,7 +122,7 @@ static __inline__ void chk_006ACEA8(LocalPlayersChoice *item, f32 x, f32 y, f32 
     item->v1 = 1.0f;
     item->color = 0x706EC8FF;
 }
-/* sld_006ACEA8: (item, text, x, y, width, height, max) Prepare the image panel description. */
+/* Prepare the image panel description. */
 static __inline__ void sld_006ACEA8(LocalPlayersLabel3 *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 max) {
     item->base.type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
@@ -132,7 +130,7 @@ static __inline__ void sld_006ACEA8(LocalPlayersLabel3 *item, s32 text, f32 x, f
     item->imageIndex = max;
     item->textMode = 0;
 }
-/* list_006ACEA8: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void list_006ACEA8(LocalPlayersPage *page) {
     page->base.type = 0;
     mp_menu_item_init((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -144,8 +142,10 @@ static __inline__ void list_006ACEA8(LocalPlayersPage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_local_players_init: (screen) Screen 23 (local staging). Build the match summary and four
- * rows of local player controls. Return the initialized screen. */
+/*
+ * Screen 23 (local staging). Build the match summary and four rows of local player controls.
+ * Return the initialized screen.
+ */
 void *mp_local_players_init(LocalPlayersWidget *const screen) {
     LocalPlayersLabel mapLabel;
     LocalPlayersLabel modeLabel;

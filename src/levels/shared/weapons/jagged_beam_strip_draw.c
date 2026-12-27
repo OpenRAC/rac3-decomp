@@ -17,9 +17,7 @@ typedef struct {
     unsigned long prim, tex, mode, flags;
 } JaggedBeamQuad;
 extern vu0_v4 jagged_beam_view_position;
-extern f32 jagged_beam_core_width;
 __asm__(".extern D_L17_001DE5AC, 4");
-extern f32 jagged_beam_scroll;
 __asm__(".extern D_L17_001DE59C, 4");
 extern s32 jagged_beam_core_colour;
 __asm__(".extern D_L17_001DE5A4, 4");
@@ -82,8 +80,8 @@ void jagged_beam_strip_draw(void *arg0, s32 alpha, s32 haloAlpha, s32 count, f32
         else if (i == count - 2) { core.c[3] = jagged_beam_core_colour; core.c[2] = jagged_beam_core_colour; }
         else if (i == 2) { core.c[1] = coreColor; core.c[0] = coreColor; }
         fx_quad_draw(&core, 0, 0);
-        *(vu0_q *)&core.v[0] = *(vu0_q *)&core.v[2];
-        *(vu0_q *)&core.v[1] = *(vu0_q *)&core.v[3];
+        core.v[0] = core.v[2];
+        core.v[1] = core.v[3];
     }
     for (i = 0; i < count - 2; i++) {
         vec_sub_ab(&firstRay, points + i, &jagged_beam_view_position);
@@ -91,9 +89,9 @@ void jagged_beam_strip_draw(void *arg0, s32 alpha, s32 haloAlpha, s32 count, f32
         firstLength = vec_length(&firstRay);
         lastLength = vec_length(&lastRay);
         if (lastLength < firstLength) {
-            if (lastLength == 0) { *(vu0_q *)&lastRay = *(vu0_q *)&firstRay; }
+            if (lastLength == 0) { lastRay = firstRay; }
             else vec_scale(&lastRay, &lastRay, firstLength / lastLength);
-        } else if (firstLength == 0) { *(vu0_q *)&firstRay = *(vu0_q *)&lastRay; }
+        } else if (firstLength == 0) { firstRay = lastRay; }
         else vec_scale(&firstRay, &firstRay, lastLength / firstLength);
         vec_add_ba(&first, &jagged_beam_view_position, &firstRay);
         vec_add_ab(&last, &jagged_beam_view_position, &lastRay);

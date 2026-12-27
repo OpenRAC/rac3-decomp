@@ -5,8 +5,7 @@
 /* localdecomp:start func_L39_006CB8D8 */
 extern void mp_menu_elements_create(void *, void *, void *, void *, void *, void *, f32, f32, f32, f32, f32);
 
-/* mp_team_skin_frame: (screen) Create the shared frame and highlight elements for team and skin
- * picker. */
+/* Create the shared frame and highlight elements for team and skin picker. */
 void mp_team_skin_frame(void *screen)
 {
     u8 scratch[16];
@@ -30,8 +29,13 @@ typedef struct TeamSkinWidgetMethods {
     u8 pad5[0x88 - 0x70];
     void (*setSelection)(void *, s32);
 } TeamSkinWidgetMethods;
-typedef struct TeamSkinWidget { u8 pad[0x60]; TeamSkinWidgetMethods *methods; } TeamSkinWidget;
-typedef struct TeamSkinLabelsRef { s32 labels[8]; } TeamSkinLabelsRef;
+typedef struct TeamSkinWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ TeamSkinWidgetMethods *methods;
+} TeamSkinWidget;
+typedef struct TeamSkinLabelsRef {
+    /* 0x00 */ s32 labels[8];
+} TeamSkinLabelsRef;
 typedef struct TeamSkinScreen {
     u8 pad[0x110];
     TeamSkinWidget *items[2];
@@ -54,8 +58,10 @@ extern void mp_profile_editor_set_preview_position(void *);
 extern s32 D_001DE380_sda;
 __asm__(".extern D_001DE380_sda, 4");
 
-/* mp_team_skin_open: (screen) Screen 34 (team and skin picker). Load up to eight teams, apply
- * the caller's permissions and restore the current team and skin. */
+/*
+ * Screen 34 (team and skin picker). Load up to eight teams, apply the caller's permissions and
+ * restore the current team and skin.
+ */
 void mp_team_skin_open(TeamSkinScreen *screen)
 {
     TeamSkinLabelsRef colors;

@@ -6,8 +6,10 @@ extern s32 ssl_method_ranges_pending __attribute__((section(".data")));
 extern char ssl_method_ranges[];
 s32 range_table_register_all(void *);
 
-/* ssl_register_method_ranges_once: Register the table of method factories, size ranges and flags
- * on the first SSL startup. Return zero. */
+/*
+ * Register the table of method factories, size ranges and flags on the first SSL startup. Return
+ * zero.
+ */
 s32 ssl_register_method_ranges_once(void) {
     if (ssl_method_ranges_pending != 0) {
         ssl_method_ranges_pending = 0;
@@ -27,9 +29,9 @@ typedef struct {
 } BufMem;
 
 /* from rac4-decomp's func_L00_00516F10, renamed */
-/* buf_mem_new: Return an empty growable SSL buffer or null with an allocation error. */
+/* Return an empty growable SSL buffer or null with an allocation error. */
 void *buf_mem_new(void) {
-    BufMem *buffer = (BufMem *)CRYPTO_malloc(0xC);
+    BufMem *buffer = CRYPTO_malloc(0xC);
     if (buffer != 0) {
         buffer->length = 0;
         buffer->capacity = 0;

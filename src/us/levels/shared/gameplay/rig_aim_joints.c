@@ -1,77 +1,38 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L01_003AD010 (src/levels/shared/L01_003AC8C0.c): 0.0432 -> 0.03; 0.432 -> 0.3 */
+/*
+ * NTSC-U version of `rig_aim_joints` in src/levels/shared/gameplay/rig_update_lean_and_jets.c.
+ * Constants changed from PAL to NTSC-U: 0.0432 -> 0.03; 0.432 -> 0.3.
+ */
 #include "vu0.h"
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00389380(f32, f32);
+#include "structs/gameplay_types.h"
+extern void vec_scale_us(void *, void *, f32);
+extern f32 angle_add_us(f32, f32);
 
 /* localdecomp:start func_L01_003AB888 */
-typedef struct {
-    s32 w0;
-    s32 w4;
-    u8 p8[0x10];
-} RigAimJoint;
-typedef struct {
-    u8 p0[8];
-    s32 n;
-    RigAimJoint *e;
-    u8 p10[0xC];
-    f32 f1C;
-    f32 f20;
-    s32 w24;
-    f32 f28;
-    f32 f2C;
-} RigAimSettings;
-typedef struct {
-    u8 p0[0x10];
-    vu0_v4 v10;
-    u8 b20;
-    u8 p21[0x95 - 0x21];
-    u8 b95;
-    u8 p96[0xC0 - 0x96];
-    vu0_v4 mC0[3];
-    u8 pF0[8];
-    f32 fF8;
-} RigAimBody;
-typedef struct {
-    u8 p0[0x44];
-    s16 h44;
-    u8 p46[0x64 - 0x46];
-    void *w64;
-    RigAimSettings *cfg;
-    u8 p6C[4];
-    vu0_v4 v70;
-    u8 p80[0x20];
-    u8 ent[0xC60 - 0xA0];
-    s32 wC60;
-    u8 pC64[0xCE0 - 0xC64];
-    s32 wCE0;
-    u8 pCE4[8];
-    s32 wCEC;
-    u8 pCF0[0xD90 - 0xCF0];
-    vu0_v4 mD90[3];
-} RigAimVars;
 
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern void func_003888C8(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_00388398(void *);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 timer_tick_us(void *);
 extern void func_L01_0044B5C8_003AB888(void *, void *, s32, f32, f32);
 extern void func_L01_00442038_003AB888(void *, s32);
-extern f32 func_003887A0(void *);
-extern void func_003886E8(void *, void *, f32);
+extern f32 vec_length_xy_us(void *);
 extern void func_L01_0040C920_003AB888(void *, void *);
-extern void func_003BDA38(void *, void *, void *);
-extern f32 func_00388A28(f32, f32);
-extern void func_00388BD0(u8 *a0, u8 *a1);
-extern void func_00388EB8(void *, void *, void *);
-extern void func_003BF360(void *, void *);
+extern void moby_point_position_us(void *, void *, void *);
+extern f32 fast_atan2_us(f32, f32);
+extern void mat3_from_euler_vu0_us(u8 *a0, u8 *a1);
+extern void matrix_multiply_us(void *, void *, void *);
+extern void matrix_to_angles_us(void *, void *);
 extern void func_L01_003AB820_003AB888(s32 arg0, s32 arg1, void *arg2, void *arg3);
 
-void rig_aim_joints(RigAimBody *o, RigAimVars *m) {
+/* Turns the rig's listed joints toward the aim point, pulling the point back while a recoil is
+   running. When there is no target, or it is outside the allowed facing, it restarts the aim
+   delay and lets the joints relax. */
+void rig_aim_joints_us(RigAimBody *o, RigAimVars *m) {
     vu0_v4 dir;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -96,67 +57,67 @@ void rig_aim_joints(RigAimBody *o, RigAimVars *m) {
     if (cfg->n == 0) {
         return;
     }
-    a = func_00389380(o->fF8, cfg->f1C);
-    dir.x = func_00388960(a);
-    dir.y = func_00388978(a);
+    a = angle_add_us(o->angle, cfg->angle);
+    dir.x = fast_cos_us(a);
+    dir.y = fast_sin_us(a);
     *(s32 *)&dir.z = 0;
-    func_003888C8(&v10, m->mD90, o->mC0);
-    vec_add_ba(&v10, &v10, &o->v10);
-    vec_sub_ab(&v40, &m->v70, &v10);
+    vec_rotate_by_matrix_us(&v10, m->unk_D90, o->unk_C0);
+    vec_add_ba(&v10, &v10, &o->unk_10);
+    vec_sub_ab(&v40, &m->unk_70, &v10);
     v50 = v40;
     *(s32 *)&v50.z = 0;
-    func_00388830(&v50, &v50, 1.0f);
-    if (o->b20 < 2 || m->wCE0 == 0
-        || (m->wCEC <= 0 && (o->b95 == 3 || m->h44 != 1 || v50.x * dir.x + v50.y * dir.y < cfg->f20))) {
-        func_00388398(&m->wC60);
-        if (m->wC60 < cfg->w24) {
-            m->wC60 = cfg->w24;
+    vec_set_length_us(&v50, &v50, 1.0f);
+    if (o->unk_20 < 2 || m->unk_CE0 == 0
+        || (m->unk_CEC <= 0 && (o->unk_95 == 3 || m->unk_44 != 1 || v50.x * dir.x + v50.y * dir.y < cfg->unk_20))) {
+        timer_tick_us(&m->unk_C60);
+        if (m->unk_C60 < cfg->unk_24) {
+            m->unk_C60 = cfg->unk_24;
         }
         e = cfg->e;
         for (i = 0; i < cfg->n; i++) {
-            ent = &m->ent[e->w4 * 128];
+            ent = &m->ent[e->unk_04 * 128];
             qzero(ent + 0x60);
-            func_L01_0044B5C8_003AB888(m->w64, ent, e->w0, 0.0299999993f, 0.300000012f);
+            func_L01_0044B5C8_003AB888(m->moby, ent, e->joint, 0.0299999993f, 0.300000012f);
             e++;
         }
         return;
     }
-    if (o->b95 == 3) {
-        func_00388398(&m->wC60);
-        if (m->wC60 < cfg->w24) {
-            m->wC60 = cfg->w24;
+    if (o->unk_95 == 3) {
+        timer_tick_us(&m->unk_C60);
+        if (m->unk_C60 < cfg->unk_24) {
+            m->unk_C60 = cfg->unk_24;
         }
-    } else if (func_00388398(&m->wC60) != 0 && o->b95 != 2) {
+    } else if (timer_tick_us(&m->unk_C60) != 0 && o->unk_95 != 2) {
         func_L01_00442038_003AB888(o, 2);
     }
-    len = func_003887A0(&v40);
-    if (len < cfg->f28 * 0.5f + cfg->f2C) {
-        s = cfg->f2C - len;
+    len = vec_length_xy_us(&v40);
+    if (len < cfg->unk_28 * 0.5f + cfg->unk_2C) {
+        s = cfg->unk_2C - len;
     } else {
-        s = cfg->f28 * -0.5f;
+        s = cfg->unk_28 * -0.5f;
     }
-    if (m->wCEC > 0) {
-        t = (f32)m->wCEC / (f32)m->wCE0;
-        t = s + cfg->f28 * (1.0f - t);
+    if (m->unk_CEC > 0) {
+        t = (f32)m->unk_CEC / (f32)m->unk_CE0;
+        t = s + cfg->unk_28 * (1.0f - t);
     } else {
         t = s;
     }
-    func_003886E8(&v100, &v50, t);
-    vec_add_ab(&v60, &v100, &m->v70);
-    func_L01_0040C920_003AB888(mD0, o->mC0);
+    vec_scale_us(&v100, &v50, t);
+    vec_add_ab(&v60, &v100, &m->unk_70);
+    func_L01_0040C920_003AB888(mD0, o->unk_C0);
     qzero(&rot);
     e = cfg->e;
     for (i = 0; i < cfg->n; i++) {
-        ent = &m->ent[e->w4 * 128];
-        func_003BDA38(m->w64, e->w0, &v10);
+        ent = &m->ent[e->unk_04 * 128];
+        moby_point_position_us(m->moby, e->joint, &v10);
         vec_sub_ab(&v20, &v60, &v10);
-        rot.y = -func_00388A28(func_003887A0(&v20), v20.z);
-        rot.z = func_00388A28(v20.x, v20.y);
-        func_00388BD0(m70, &rot);
-        func_00388EB8(mA0, mD0, m70);
-        func_003BF360(mA0, ent + 0x60);
+        rot.y = -fast_atan2_us(vec_length_xy_us(&v20), v20.z);
+        rot.z = fast_atan2_us(v20.x, v20.y);
+        mat3_from_euler_vu0_us(m70, &rot);
+        matrix_multiply_us(mA0, mD0, m70);
+        matrix_to_angles_us(mA0, ent + 0x60);
         func_L01_003AB820_003AB888((s32)o, (s32)m, e, ent + 0x60);
-        func_L01_0044B5C8_003AB888(m->w64, ent, e->w0, 0.0299999993f, 0.300000012f);
+        func_L01_0044B5C8_003AB888(m->moby, ent, e->joint, 0.0299999993f, 0.300000012f);
         e++;
     }
 }

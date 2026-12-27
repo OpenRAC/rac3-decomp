@@ -62,7 +62,7 @@ Boston, MA 02111-1307, USA.  */
 
 /* localdecomp:start func_00128AC0 */
 /* pack_d (__pack_d) */
-FLO_type func_00128AC0 ( fp_number_type *  src)
+FLO_type pack_d_boot ( fp_number_type *  src)
 {
   FLO_union_type dst;
   fractype fraction = src->fraction.ll;	/* wasn't unsigned before? */
@@ -174,7 +174,7 @@ FLO_type func_00128AC0 ( fp_number_type *  src)
 extern void unpack_d (FLO_union_type *, fp_number_type *);
 
 /* unpack_d (__unpack_d) */
-void func_00128BF0 (FLO_union_type * src, fp_number_type * dst)
+void unpack_d_boot (FLO_union_type * src, fp_number_type * dst)
 {
   /* We previously used bitfields to store the number, but this doesn't
      handle little/big endian systems conveniently, so use shifts and
@@ -270,7 +270,7 @@ void func_00128BF0 (FLO_union_type * src, fp_number_type * dst)
 
 /* localdecomp:start func_00128C90 */
 /* _fpadd_parts */
-static fp_number_type * func_00128C90 (fp_number_type * a,
+static fp_number_type * fpadd_parts (fp_number_type * a,
 	      fp_number_type * b,
 	      fp_number_type * tmp)
 {
@@ -412,7 +412,7 @@ static fp_number_type * func_00128C90 (fp_number_type * a,
 
 /* localdecomp:start func_00128ED0 */
 /* add (dpadd) */
-FLO_type func_00128ED0 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpadd_boot (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -430,7 +430,7 @@ FLO_type func_00128ED0 (FLO_type arg_a, FLO_type arg_b)
 
 /* localdecomp:start func_00128F28 */
 /* sub (dpsub) */
-FLO_type func_00128F28 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpsub_boot (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -623,7 +623,7 @@ _fpmul_parts ( fp_number_type *  lhs,
 }
 
 /* multiply (dpmul) */
-FLO_type func_00128F90 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpmul_boot (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -733,7 +733,7 @@ _fpdiv_parts (fp_number_type * dividend,
 }
 
 /* divide (dpdiv) */
-FLO_type func_00129238 (FLO_type arg_a, FLO_type arg_b)
+FLO_type dpdiv_boot (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -837,7 +837,7 @@ int __fpcmp_parts_d (fp_number_type * a, fp_number_type * b)
 
 /* localdecomp:start func_001294B8 */
 /* compare (dpcmp) */
-CMPtype func_001294B8 (FLO_type arg_a, FLO_type arg_b)
+CMPtype dpcmp_boot (FLO_type arg_a, FLO_type arg_b)
 {
   fp_number_type a;
   fp_number_type b;
@@ -851,7 +851,7 @@ CMPtype func_001294B8 (FLO_type arg_a, FLO_type arg_b)
 
 /* localdecomp:start func_00129508 */
 /* si_to_float (litodp) */
-FLO_type func_00129508 (SItype arg_a)
+FLO_type litodp_boot (SItype arg_a)
 {
   fp_number_type in;
 
@@ -889,7 +889,7 @@ FLO_type func_00129508 (SItype arg_a)
 
 /* localdecomp:start func_001295C0 */
 /* float_to_si (dptoli) */
-SItype func_001295C0 (FLO_type arg_a)
+SItype dptoli_boot (FLO_type arg_a)
 {
   fp_number_type a;
   SItype tmp;
@@ -965,7 +965,7 @@ DFtype libgcc_pack_double (fp_class_type class, unsigned int sign, int exp, UDIt
 extern SFtype __make_fp (fp_class_type, unsigned int, int, USItype);
 
 /* df_to_sf (dptofp) */
-SFtype func_00129728 (DFtype arg_a)
+SFtype dptofp_boot (DFtype arg_a)
 {
   fp_number_type in;
   USItype sffrac;

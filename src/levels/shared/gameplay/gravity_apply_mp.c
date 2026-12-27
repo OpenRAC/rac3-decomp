@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_005FF060 */
 #include "vu0.h"
@@ -10,7 +11,7 @@ extern void vec_scale(f32 *, void *, f32);
 
 /* Applies one step of gravity to a velocity: finds up at the point for the hero and subtracts t
    times it from v. */
-void gravity_apply_mp(void *ratchet, void *point, f32 *velocity, f32 gravity) {
+void gravity_apply_mp(struct MpHero *ratchet, void *point, f32 *velocity, f32 gravity) {
     f32 up[4];
 
     gravity_up_mp(ratchet, point, up);

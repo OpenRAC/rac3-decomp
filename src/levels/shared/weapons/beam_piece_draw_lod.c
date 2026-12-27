@@ -5,11 +5,8 @@
 #include "names/levels/single/d_l01_001dfb40.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/variants/levels/shared/weapons/beam_piece_draw_lod.h"
+#include "structs/weapons_types.h"
 
-typedef struct {
-    f32 value;
-    s32 pad;
-} BeamPieceCorner;
 
 /* declared by functions of L01_0040A8B8.c, which this file was cut from */
 extern s32 colour_lerp(u32 a, u32 b, f32 f);
@@ -17,36 +14,12 @@ extern s32 colour_lerp(u32 a, u32 b, f32 f);
 /* localdecomp:start func_L01_0040B3C0 */
 #include "vu0.h"
 
-typedef struct {
-    f32 *p0;
-    f32 *p1;
-    f32 *dir;
-    f32 scale;
-    f32 lo;
-    f32 hi;
-    f32 *a18;
-    f32 *a1c;
-    f32 *a20;
-    f32 *a24;
-    u32 c28;
-    u32 c2c;
-} BeamPieceSegment;
-
-typedef struct {
-    u8 pad[0x38];
-    f32 r0;
-    f32 r1;
-    s32 x40;
-    s32 x44;
-    s32 x48;
-} BeamPieceParams;
 
 typedef void (*Fan_0040B3C0)(f32 *dir, f32 *a, f32 *b, f32 lo, f32 hi, f32 *p);
 typedef void (*Draw_0040B3C0)(s32 a0, f32 *a1, f32 *a2, f32 f12, s32 a3, s32 t0, s32 t1);
 
 extern u8 camera_position[];
 extern f32 vec_distance_squared(void *, void *);
-extern s32 colour_lerp(u32 a, u32 b, f32 f);
 extern void beam_piece_colours(u32 a, u32 b, BeamPieceCorner *items);
 extern void beam_piece_corners(f32 *dir, f32 *a, f32 *b, f32 *p, f32 lo, f32 hi);
 extern void beam_piece_draw_two_pass(s32 a0, f32 *a1, f32 *a2, f32 f12, s32 a3, s32 t0, s32 t1);
@@ -58,7 +31,7 @@ extern void beam_piece_draw(s32 a0, f32 *a1, f32 *a2, s32 a3, s32 t0, s32 t1, f3
 void beam_piece_draw_lod(BeamPieceParams *params, BeamPieceSegment *segment) {
     BeamPieceSegment segment_copy = *segment;
     BeamPieceSegment *seg = &segment_copy;
-    f32 start_dist_sq = vec_distance_squared(camera_position, seg->p0);
+    f32 start_dist_sq = vec_distance_squared(camera_position, seg->unk_00);
     f32 end_dist_sq = vec_distance_squared(camera_position, seg->p1);
     f32 start_far;
     f32 end_far;
@@ -66,20 +39,20 @@ void beam_piece_draw_lod(BeamPieceParams *params, BeamPieceSegment *segment) {
     s32 c1;
 
     if (start_dist_sq < params->r0 * params->r0 && end_dist_sq < params->r0 * params->r0) {
-        beam_piece_colours(seg->c28, seg->c28, (BeamPieceCorner *)params->x40);
-        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, seg->lo, seg->hi, (f32 *)params->x40);
-        beam_piece_draw_two_pass((s32)params, seg->a18, seg->a1c, seg->scale, 1, params->x48, params->x40);
-        beam_piece_colours(seg->c2c, seg->c2c, (BeamPieceCorner *)params->x44);
-        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, seg->lo, seg->hi, (f32 *)params->x44);
-        beam_piece_draw_two_pass((s32)params, seg->a20, seg->a24, seg->scale, 0, params->x48, params->x44);
-        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, -seg->lo, -seg->hi, (f32 *)params->x44);
-        beam_piece_draw_two_pass((s32)params, seg->a20, seg->a24, seg->scale, 1, params->x48, params->x44);
+        beam_piece_colours(seg->unk_28, seg->unk_28, (BeamPieceCorner *)params->unk_40);
+        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, seg->lo, seg->hi, (f32 *)params->unk_40);
+        beam_piece_draw_two_pass((s32)params, seg->scroll_a, seg->scroll_b, seg->scale, 1, params->corners_a, params->unk_40);
+        beam_piece_colours(seg->c2c, seg->c2c, (BeamPieceCorner *)params->corners_b);
+        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, seg->lo, seg->hi, (f32 *)params->corners_b);
+        beam_piece_draw_two_pass((s32)params, seg->scroll_a2, seg->scroll_b2, seg->scale, 0, params->corners_a, params->corners_b);
+        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, -seg->lo, -seg->hi, (f32 *)params->corners_b);
+        beam_piece_draw_two_pass((s32)params, seg->scroll_a2, seg->scroll_b2, seg->scale, 1, params->corners_a, params->corners_b);
         return;
     }
     if (params->r1 * params->r1 < start_dist_sq && params->r1 * params->r1 < end_dist_sq) {
-        beam_piece_colours(seg->c28, seg->c28, (BeamPieceCorner *)params->x48);
-        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, seg->lo, seg->hi, (f32 *)params->x48);
-        ((Draw_0040B3C0)beam_piece_draw)((s32)params, seg->a18, seg->a1c, seg->scale, 1, params->x48, params->x48);
+        beam_piece_colours(seg->unk_28, seg->unk_28, (BeamPieceCorner *)params->corners_a);
+        ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, seg->lo, seg->hi, (f32 *)params->corners_a);
+        ((Draw_0040B3C0)beam_piece_draw)((s32)params, seg->scroll_a, seg->scroll_b, seg->scale, 1, params->corners_a, params->corners_a);
         return;
     }
     start_far = (sqrt_asm(start_dist_sq) - params->r0) * (1.0f / (params->r1 - params->r0));
@@ -94,41 +67,27 @@ void beam_piece_draw_lod(BeamPieceParams *params, BeamPieceSegment *segment) {
     } else if (end_far < 0.0f) {
         end_far = 0.0f;
     }
-    c0 = colour_lerp(0, seg->c28, start_far);
-    c1 = colour_lerp(0, seg->c28, end_far);
-    beam_piece_colours(c0, c1, (BeamPieceCorner *)params->x48);
-    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, seg->lo, seg->hi, (f32 *)params->x48);
-    ((Draw_0040B3C0)beam_piece_draw)((s32)params, seg->a18, seg->a1c, seg->scale, 1, params->x48, params->x48);
-    c0 = colour_lerp(seg->c28, 0, start_far);
-    c1 = colour_lerp(seg->c28, 0, end_far);
-    beam_piece_colours(c0, c1, (BeamPieceCorner *)params->x40);
-    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, seg->lo, seg->hi, (f32 *)params->x40);
-    beam_piece_draw_two_pass((s32)params, seg->a18, seg->a1c, seg->scale, 1, params->x48, params->x40);
+    c0 = colour_lerp(0, seg->unk_28, start_far);
+    c1 = colour_lerp(0, seg->unk_28, end_far);
+    beam_piece_colours(c0, c1, (BeamPieceCorner *)params->corners_a);
+    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, seg->lo, seg->hi, (f32 *)params->corners_a);
+    ((Draw_0040B3C0)beam_piece_draw)((s32)params, seg->scroll_a, seg->scroll_b, seg->scale, 1, params->corners_a, params->corners_a);
+    c0 = colour_lerp(seg->unk_28, 0, start_far);
+    c1 = colour_lerp(seg->unk_28, 0, end_far);
+    beam_piece_colours(c0, c1, (BeamPieceCorner *)params->unk_40);
+    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, seg->lo, seg->hi, (f32 *)params->unk_40);
+    beam_piece_draw_two_pass((s32)params, seg->scroll_a, seg->scroll_b, seg->scale, 1, params->corners_a, params->unk_40);
     c0 = colour_lerp(seg->c2c, 0, start_far);
     c1 = colour_lerp(seg->c2c, 0, end_far);
-    beam_piece_colours(c0, c1, (BeamPieceCorner *)params->x44);
-    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, seg->lo, seg->hi, (f32 *)params->x44);
-    beam_piece_draw_two_pass((s32)params, seg->a20, seg->a24, seg->scale, 0, params->x48, params->x44);
-    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->p0, seg->p1, -seg->lo, -seg->hi, (f32 *)params->x44);
-    beam_piece_draw_two_pass((s32)params, seg->a20, seg->a24, seg->scale, 1, params->x48, params->x44);
+    beam_piece_colours(c0, c1, (BeamPieceCorner *)params->corners_b);
+    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, seg->lo, seg->hi, (f32 *)params->corners_b);
+    beam_piece_draw_two_pass((s32)params, seg->scroll_a2, seg->scroll_b2, seg->scale, 0, params->corners_a, params->corners_b);
+    ((Fan_0040B3C0)beam_piece_corners)(seg->dir, seg->unk_00, seg->p1, -seg->lo, -seg->hi, (f32 *)params->corners_b);
+    beam_piece_draw_two_pass((s32)params, seg->scroll_a2, seg->scroll_b2, seg->scale, 1, params->corners_a, params->corners_b);
 }
 /* localdecomp:end func_L01_0040B3C0 */
 
 /* localdecomp:start func_L01_0040B858 */
-typedef struct {vu0_v4 from,to; s32 state,time;} W16Line;
-typedef struct {
-    s32 fadein, fadeout;
-    f32 fade;
-    s32 a, b;
-    f32 width, widthScale, first;
-    f32 p0, p1, p2, p3, step;
-    s32 count;
-    u8 pad[8];
-    void *a40, *a44, *a48;
-    s32 texture;
-} W16Params;
-typedef struct {f32 v[4];} W16Vals;
-typedef struct {void *a, *b, *cross; f32 length, width, other; f32 *f0, *f1, *f2, *f3; s32 a28, b2c;} W16Draw;
 extern W16Params beam_default_params;
 extern s32 frame_counter_0040B858;
 __asm__(".extern D_L01_001DFB40_0040B858, 16");
@@ -182,9 +141,9 @@ void fx_beam_rings(W16Line *beam, W16Params *params) {
     vec_sub_ba(&cam, camera_position, &beam->from);
     vec3_cross(&side, &cam, &dir);
     vec_set_length(&side, &side, 1.0f);
-    if (!params->a40) params->a40 = &D_001D6430_sda;
-    if (!params->a44) params->a44 = &D_001D6450_sda;
-    if (!params->a48) params->a48 = &D_001D6410_sda;
+    if (!params->unk_40) params->unk_40 = &D_001D6430_sda;
+    if (!params->unk_44) params->unk_44 = &D_001D6450_sda;
+    if (!params->unk_48) params->unk_48 = &D_001D6410_sda;
     r = fast_fmod((f32)frame_counter_0040B858, g16(1.0f / params->p0));
     t = g16(1.0f / params->p1);
     vals.v[1] = r / g16(1.0f / params->p0) - 8.0f;
@@ -199,7 +158,7 @@ void fx_beam_rings(W16Line *beam, W16Params *params) {
     draw.a = &from; draw.b = &to; draw.cross = &side;
     draw.width = width; draw.other = width;
     draw.f0 = &vals.v[0]; draw.f1 = &vals.v[1]; draw.f2 = &vals.v[2]; draw.f3 = &vals.v[3];
-    draw.a28 = params->a; draw.b2c = params->b;
+    draw.unk_28 = params->a; draw.b2c = params->b;
     vals.v[2] = t;
     packet_set_gs_register(8, 0);
     packet_set_gs_register(20, 0xff9000000260UL);

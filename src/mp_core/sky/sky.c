@@ -1,15 +1,29 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_draw_sky_batches */
-typedef struct { u16 pad; u16 flags; } SkyLayerHeader;
-typedef struct { u8 pad[0x10]; u8 *base; s16 vertexCount; s16 drawCount; s16 vertexOffset; s16 indexOffset; s16 drawDataOffset; s16 unused1E; } SkyBatch;
-typedef struct { s16 batchCount; u16 flags; u8 pad[0xC]; SkyBatch items[1]; } SkyLayer;
+typedef struct {
+    /* 0x00 */ u16 pad;
+    /* 0x02 */ u16 flags;
+} SkyLayerHeader;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ u8 *base;
+    /* 0x14 */ s16 vertexCount;
+    /* 0x16 */ s16 drawCount;
+    /* 0x18 */ s16 vertexOffset;
+    /* 0x1A */ s16 indexOffset;
+    /* 0x1C */ s16 drawDataOffset;
+    /* 0x1E */ s16 unused1E;
+} SkyBatch;
+typedef struct {
+    /* 0x00 */ s16 batchCount;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ u8 pad[0xC];
+    /* 0x10 */ SkyBatch items[1];
+} SkyLayer;
 extern u32 *mp_packet_cursor_00293170;
 extern s32 mp_glow_requests;
 extern u8 mp_alternate_sky_packet[];
@@ -19,8 +33,10 @@ extern void func_002934B0(void);
 extern s32 func_00293558(u8 *, u8 *, s32);
 extern s32 func_00293750(s32, u8 *, u8 *, u8 *, s32);
 /* from rac3-uya-decomp's func_003CE690 */
-/* mp_draw_sky_batches: Cull the supplied sky layer's batches and transform visible vertices in
-   scratchpad. Request the glow pass if an alternate batch drew. */
+/*
+ * Cull the supplied sky layer's batches and transform visible vertices in scratchpad. Request the
+ * glow pass if an alternate batch drew.
+ */
 void mp_draw_sky_batches(SkyLayerHeader *header) {
     SkyLayer *layer = (SkyLayer *)header;
     SkyBatch *batch;
@@ -62,15 +78,22 @@ void mp_draw_sky_batches(SkyLayerHeader *header) {
 
 /* localdecomp:start mp_draw_sky_overlay */
 typedef SkyBatch SkyOverlayBatch;
-typedef struct { s16 batchCount; u16 flags; u8 pad[0xC]; SkyOverlayBatch items[1]; } SkyOverlay;
+typedef struct {
+    /* 0x00 */ s16 batchCount;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ u8 pad[0xC];
+    /* 0x10 */ SkyOverlayBatch items[1];
+} SkyOverlay;
 extern u32 *mp_packet_cursor_00293318;
 extern u8 mp_overlay_sky_packet[];
 extern s32 mp_vram_layout[];
 extern void func_00293A38(SkyOverlayBatch *, s32, u8 *);
 extern void func_00293650(s32, u8 *, u8 *, u8 *);
 extern void mp_queue_gs_register(s32, unsigned long);
-/* mp_draw_sky_overlay: Draw the visible batches of the supplied overlay layer with its own
-   setup packet, then restore test and depth state. */
+/*
+ * Draw the visible batches of the supplied overlay layer with its own setup packet, then restore
+ * test and depth state.
+ */
 void mp_draw_sky_overlay(SkyLayerHeader *header) {
     SkyOverlay *layer = (SkyOverlay *)header;
     SkyOverlayBatch *batch;

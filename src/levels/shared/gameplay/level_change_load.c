@@ -4,31 +4,20 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005F3E38);
 
 /* localdecomp:start func_L39_005F3E58 */
-typedef struct ViewFogSettings {
-    u8 pad0[0x228];
-    f32 f228;
-    f32 f22C;
-    u8 pad230[8];
-    f32 f238;
-    f32 f23C;
-    u8 pad240[0x10];
-    s32 w250;
-    s32 w254;
-    s32 w258;
-} ViewFogSettings;
 
-typedef struct { u8 pad[0x90]; s32 slots[6]; } SoundStateBankHandles;
 extern s32 requested_level_mp;
 extern s32 level_load_state_mp;
 extern s32 current_level_mp;
 extern s32 mp_level_sound_defs;
 extern u8 mp_stream_state[];
 extern u8 mp_sound_state[];
-extern ViewFogSettings mp_view_context;
+extern struct MpViewContext mp_view_context;
 extern u8 fog_red;
 extern u8 fog_green;
 extern u8 fog_blue;
@@ -54,10 +43,10 @@ extern void mp_sce_gs_sync_v(s32);
 extern void memcard_l39_update(void);
 extern void save_l39_screen_update(void);
 extern void net_update(void);
-extern s32 func_L39_005A4058(void);
+extern s32 service_level_archive_load(void);
 extern s32 sound_set_disc_callback(s32);
 extern s32 sound_disc_sync(s32);
-extern void func_L39_005FD6F8(void);
+extern void dmac_vif1_disable(void);
 
 /* Leaves the current level: fades to black, stops the sound and unloads its banks, resets the
    view context, then loads the requested level's archive, drawing frames until it is done. */
@@ -87,17 +76,17 @@ void level_change_load(void) {
             ((SoundStateBankHandles *)mp_sound_state)->slots[i] = 0;
         }
     }
-    mp_view_context.w258 = 0x10;
-    mp_view_context.w250 = 0;
-    mp_view_context.w254 = 0;
-    mp_view_context.f228 = 0;
-    mp_view_context.f22C = 524288.0f;
-    mp_view_context.f238 = 255.0f;
-    mp_view_context.f23C = 128.0f;
-    fog_red = mp_view_context.w250;
-    fog_green = mp_view_context.w254;
-    fog_blue = mp_view_context.w258;
-    fog_near_distance_mp = mp_view_context.f228;
+    mp_view_context.unk_258 = 0x10;
+    mp_view_context.unk_250 = 0;
+    mp_view_context.unk_254 = 0;
+    mp_view_context.unk_228 = 0;
+    mp_view_context.unk_22C = 524288.0f;
+    mp_view_context.unk_238 = 255.0f;
+    mp_view_context.unk_23C = 128.0f;
+    fog_red = mp_view_context.unk_250;
+    fog_green = mp_view_context.unk_254;
+    fog_blue = mp_view_context.unk_258;
+    fog_near_distance_mp = mp_view_context.unk_228;
     fog_far_distance_mp = 524288.0f;
     fog_near_intensity_mp = 255.0f;
     fog_far_intensity_mp = 128.0f;
@@ -110,7 +99,7 @@ void level_change_load(void) {
         memcard_l39_update();
         save_l39_screen_update();
         net_update();
-    } while (func_L39_005A4058() == 0);
+    } while (service_level_archive_load() == 0);
     mp_flush_cache(0);
     mp_sce_gs_sync_v(0);
     memcard_l39_update();
@@ -123,6 +112,6 @@ void level_change_load(void) {
     sound_disc_sync(0);
     sound_disc_sync(0);
     mp_stream_state[7] = 0;
-    func_L39_005FD6F8();
+    dmac_vif1_disable();
 }
 /* localdecomp:end func_L39_005F3E58 */

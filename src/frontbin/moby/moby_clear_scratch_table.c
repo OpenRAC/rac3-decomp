@@ -3,16 +3,10 @@
 #include "names/variants/frontbin/moby/moby_clear_scratch_table.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern void moby_draw_setup(void);
 extern void moby_clear_scratch_table(void);
 extern void moby_save_scratch_table(void);
 extern void moby_restore_scratch_table(void);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003C3638 */
@@ -30,17 +24,16 @@ extern u8 moby_scratch_table_backup[];
  
 /* Saves the 0x3C0-byte scratchpad table at 0x70003A00 to `moby_scratch_table_backup`. */
 void moby_save_scratch_table(void) {
-    copy_qwords((s32)moby_scratch_table_backup, 0x70003A00, 0x3C0);
+    copy_qwords(moby_scratch_table_backup, 0x70003A00, 0x3C0);
 }
 /* localdecomp:end func_003C3660 */
 
 /* localdecomp:start func_003C3690 */
-extern void copy_qwords();
  extern u8 moby_scratch_table_backup[];
 
 /* Restores the 0x3C0-byte scratchpad table at 0x70003A00 from `moby_scratch_table_backup`. */
 void moby_restore_scratch_table(void) {
-    copy_qwords(0x70003A00, (s32)moby_scratch_table_backup, 0x3C0);
+    copy_qwords(0x70003A00, moby_scratch_table_backup, 0x3C0);
 }
 /* localdecomp:end func_003C3690 */
 

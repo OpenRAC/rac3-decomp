@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_RENDER_SKY_DRAW_SHELL_TEXTURED_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_RENDER_SKY_DRAW_SHELL_TEXTURED_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_dma_cursor_003CE440
 #define front_dma_cursor_003CE440 D_001DA050_003CE440
 #undef front_dma_cursor_003CE5E8

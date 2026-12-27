@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels/shared.h"
 #include "names/variants/levels/shared/audio/reload_sound_bank.h"
 
 typedef struct SoundBankHandles {
@@ -23,7 +24,7 @@ extern s32 func_13B918(s32, s32);
 
 /* Unloads the three sound banks in slots 1 to 3, then loads the bank listed for index, if there
    is one, into its slot, waiting for the loader each time. */
-void func_L01_0045E798(int bank_index)
+void reload_sound_bank(int bank_index)
 {
     int slot;
     int sector;

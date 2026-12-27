@@ -4,6 +4,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e001c.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_0045E420 */
 typedef struct {
@@ -42,9 +43,9 @@ typedef struct UpdateChainMoby {
     void (*update)(struct UpdateChainMoby *);
     u8 pad68[0x100 - 0x68];
 } UpdateChainMoby;
-extern UpdateChainMoby *moby_array;
+extern struct Moby *moby_array;
 extern UpdateChainMoby *moby_list_head;
-extern UpdateChainMoby *target_mobys[];
+extern struct Moby *target_mobys[];
 extern void moby_anim_advance(UpdateChainMoby *);
 extern void moby_update_bounds(UpdateChainMoby *);
 /* Links the active mobys into a list through their next pointer, then for each advances its

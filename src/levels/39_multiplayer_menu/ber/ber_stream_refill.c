@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
 /* localdecomp:start func_L39_00510CA0 */
 typedef struct S_00510CA0_Src S_00510CA0_Src;
@@ -11,12 +12,12 @@ struct S_00510CA0_Src {
     S_00510CA0_Vt *vt;
 };
 typedef struct {
-    s32 unk0;
+    s32 unk_00;
     u8 *buf;
     s32 eof;
     u32 cap;
     u32 fill;
-    s32 unk14;
+    s32 unk_14;
     S_00510CA0_Src *src;
 } BerStream;
 extern u8 *lib_malloc(s32);
@@ -37,12 +38,12 @@ s32 ber_stream_refill(BerStream *stream, u8 **pos, s32 *len) {
         }
         *pos = stream->buf + 0x7D00;
         stream->cap = stream->fill = 0x7D00;
-        stream->unk14 = 0;
+        stream->unk_14 = 0;
     }
     if (*pos != stream->buf) {
         stream->fill -= *pos - stream->buf;
         mem_move_checked(stream->buf, *pos, stream->fill);
-        stream->unk14 = 0;
+        stream->unk_14 = 0;
         if (stream->eof == 0) {
             status = stream->src->vt->read(stream->src, stream->buf + stream->fill, &bytes_read, stream->cap - stream->fill);
             if (status != 0) {
@@ -61,8 +62,6 @@ s32 ber_stream_refill(BerStream *stream, u8 **pos, s32 *len) {
 /* localdecomp:end func_L39_00510CA0 */
 
 /* localdecomp:start func_L39_00510DB8 */
-/* best 28 diff: tail matches; retail computes grow+0x32 in the prologue (before beqz grow), sets v0=0x803
-   before beqz p, loads buf/len args in other order. Tried size temp (58), nested if (54), ret var (42). */
 typedef struct S_00510DB8_Src S_00510DB8_Src;
 typedef struct {
     s32 fn0;
@@ -72,7 +71,7 @@ struct S_00510DB8_Src {
     S_00510DB8_Vt *vt;
 };
 typedef struct {
-    s32 unk0;
+    s32 unk_00;
     u8 *buf;
     s32 eof;
     s32 cap;
@@ -111,7 +110,7 @@ s32 ber_stream_grow(S_00510DB8 *stream, u8 **outBuf, s32 *outLen, s32 grow) {
             return status;
         }
         stream->len += bytes_read;
-        if ((u32)stream->len < (u32)stream->cap) {
+        if (stream->len < (u32)stream->cap) {
             stream->eof = 1;
         }
     }
@@ -123,7 +122,6 @@ s32 ber_stream_grow(S_00510DB8 *stream, u8 **outBuf, s32 *outLen, s32 grow) {
 /* localdecomp:end func_L39_00510DB8 */
 
 /* localdecomp:start func_L39_00510EB0 */
-typedef struct BigNum { s32 cap; s32 n; long *d; } BigNum;
 /* Swaps the contents (data pointer, capacity and length) of two big number records. Always
    returns 0. Parameters: a and b the two records. */
 s32 bn_swap_words(BigNum *a, BigNum *b) {
@@ -133,11 +131,11 @@ s32 bn_swap_words(BigNum *a, BigNum *b) {
     a->d = b->d;
     tmp.cap = a->cap;
     a->cap = b->cap;
-    tmp.n = a->n;
-    a->n = b->n;
+    tmp.timer = a->timer;
+    a->timer = b->timer;
     b->d = tmp.d;
     b->cap = tmp.cap;
-    b->n = tmp.n;
+    b->timer = tmp.timer;
     return 0;
 }
 /* localdecomp:end func_L39_00510EB0 */

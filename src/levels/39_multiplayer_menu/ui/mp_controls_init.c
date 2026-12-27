@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_camera.h"
 
 /* localdecomp:start func_L39_0069D2D8 */
 typedef struct ControlsItem {
@@ -61,14 +63,13 @@ void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg
 s32 text_get(s32);
 void mp_menu_build_items(void *, void *);
 
-/* lab_0069D2D8: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void lab_0069D2D8(ControlsItem *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* S_init_0069D2D8: (item, text, x, y, width, height, count, values) Prepare the choice list
- * description. */
+/* Prepare the choice list description. */
 static __inline__ void S_init_0069D2D8(ControlsChoice *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 count, s32 *values) {
     lab_0069D2D8(&item->base, text, x, y, width, height);
     item->base.type = 3;
@@ -77,20 +78,19 @@ static __inline__ void S_init_0069D2D8(ControlsChoice *item, s32 text, f32 x, f3
     item->selection = 0;
 }
 
-/* A_init_0069D2D8: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void A_init_0069D2D8(ControlsLabel *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     lab_0069D2D8(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* C_init_0069D2D8: (item, text, x, y, width, height) Prepare the check box description. */
+/* Prepare the check box description. */
 static __inline__ void C_init_0069D2D8(ControlsLabel *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     lab_0069D2D8(&item->base, text, x, y, width, height);
     item->base.type = 2;
 }
 
-/* B_init_0069D2D8: (item, text, x, y, width, height, limit) Prepare the image panel
- * description. */
+/* Prepare the image panel description. */
 static __inline__ void B_init_0069D2D8(ControlsLabel4 *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 limit) {
     lab_0069D2D8(&item->base, text, x, y, width, height);
     item->base.type = 4;
@@ -98,8 +98,7 @@ static __inline__ void B_init_0069D2D8(ControlsLabel4 *item, s32 text, f32 x, f3
     item->textMode = 0;
 }
 
-/* N_init_0069D2D8: (item, text, x, y, width, height, value, minimum, maximum) Prepare the
- * slider description. */
+/* Prepare the slider description. */
 static __inline__ void N_init_0069D2D8(ControlsSlider *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 value, s32 minimum, s32 maximum) {
     lab_0069D2D8(&item->base, text, x, y, width, height);
     item->base.type = 10;
@@ -109,14 +108,14 @@ static __inline__ void N_init_0069D2D8(ControlsSlider *item, s32 text, f32 x, f3
     item->increment = maximum;
 }
 
-/* I_init_0069D2D8: (item, x, y, value) Prepare the controller label description. */
+/* Prepare the controller label description. */
 static __inline__ void I_init_0069D2D8(ControlsLabel *item, f32 x, f32 y, s32 value) {
     lab_0069D2D8(&item->base, (s32)mp_controls_empty_text, x, y, 1.0f, 1.0f);
     item->base.type = 0xB;
     item->textMode = value;
 }
 
-/* D_init_0069D2D8: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void D_init_0069D2D8(ControlsPage *page) {
     lab_0069D2D8(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -127,13 +126,15 @@ static __inline__ void D_init_0069D2D8(ControlsPage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_controls_init: (screen) Screen 42 (Controls and Camera). Build the control scheme
- * selector, camera options and twelve controller labels. Return the initialized screen. */
+/*
+ * Screen 42 (Controls and struct CameraTransform). Build the control scheme selector, camera options and twelve
+ * controller labels. Return the initialized screen.
+ */
 void *mp_controls_init(u8 *const screen)
 {
     mp_menu_init(screen);
-    *(void **)(screen + 0x60) = mp_controls_methods;
-    *(void **)(screen + 0x2A4) = screen + 0x2CC;
+    ((struct MpStatsScreen *)screen)->unk_60 = mp_controls_methods;
+    ((struct MpStatsScreen *)screen)->unk_2A4 = screen + 0x2CC;
     {
         s32 layouts[3] = { text_get(0xF2A), text_get(0xF2B), text_get(0xF29) };
         s32 secondAxisChoices[2] = { text_get(0xF2D), text_get(0xF2C) };

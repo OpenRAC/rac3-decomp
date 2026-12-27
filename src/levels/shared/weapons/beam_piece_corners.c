@@ -4,11 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d6694.h"
 #include "names/variants/levels/shared/weapons/beam_piece_corners.h"
-
-typedef struct {
-    f32 value;
-    s32 pad;
-} BeamPieceCorner;
+#include "structs/weapons_types.h"
 
 
 /* localdecomp:start func_L01_0040AF60 */
@@ -50,13 +46,19 @@ void beam_piece_corners(f32 *dir, f32 *a, f32 *b, f32 *corners, f32 lo, f32 hi) 
 extern u8 beam_corner_u[];
 extern u8 beam_corner_v[];
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+} BeamPieceCornersData;
+
+
 /* Writes the texture coordinates of a beam piece length long, starting at *u_start and repeating
    every params +0x30 units, and returns the fractional part of the end coordinate so the next
    piece can continue. */
 f32 beam_piece_uvs(s32 params, f32 length, f32 *u_start, s32 corners) {
-    u8 *o = (u8 *)params;
+    BeamPieceCornersData *o = (u8 *)params;
     f32 *corner = (f32 *)corners;
-    f32 u_end = *u_start - length * (1.0f / *(f32 *)(o + 0x30));
+    f32 u_end = *u_start - length * (1.0f / o->unk_30);
     f32 *v_out = (f32 *)beam_corner_v;
     f32 *u_out = (f32 *)beam_corner_u;
     s32 i;
@@ -123,12 +125,6 @@ void beam_piece_draw_two_pass(s32 params, f32 *scroll_a, f32 *scroll_b, f32 leng
 /* localdecomp:end func_L01_0040B1F0 */
 
 /* localdecomp:start func_L01_0040B300 */
-extern s32 beam_corner_colours[];
-extern f32 beam_corner_x[];
-extern u8 beam_corner_u[];
-extern f32 beam_piece_uvs(s32 a0, f32 f12, f32 *a1, s32 a2);
-extern void packet_set_gs_register(s32 a0, long a1);
-extern void fx_strip(s32 a0, u8 *a1, u8 *a2, u8 *a3, s32 t0);
 /* Draws the current beam piece once with blend 0x8000000048, using the second coordinate set;
    both scroll values are advanced and, when keep_scroll is not 0, stored. */
 void beam_piece_draw(s32 params, f32 *scroll_a, f32 *scroll_b, s32 keep_scroll, s32 corners_a, s32 corners_b, f32 length) {

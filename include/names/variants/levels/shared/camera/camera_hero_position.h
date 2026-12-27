@@ -2,6 +2,10 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_CAMERA_CAMERA_HERO_POSITION_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_CAMERA_CAMERA_HERO_POSITION_H
 
+#undef vec_scale_front
+#define vec_scale_front fe_func_0038CE20
+#undef coll_line
+#define coll_line fe_func_003D3CB0
 #undef moby_remove
 #define moby_remove func_003C2880_003E4008
 #undef draw_callback_add

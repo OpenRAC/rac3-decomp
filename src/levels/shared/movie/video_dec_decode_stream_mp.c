@@ -9,15 +9,15 @@
 typedef struct {
     s32 frames;
     u8 *tags;
-    s32 f8;
-    s32 fC;
+    s32 unk_08;
+    s32 unk_0C;
     s32 capacity;
 } VideoOutputQueueMp;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 width;
+    s32 height;
+    s32 unk_08;
 } MpegPictureInfoMp;
 
 extern VideoOutputQueueMp *movie_video_output_queue_mp;
@@ -56,9 +56,9 @@ s32 video_dec_decode_stream_mp(MpegPictureInfoMp *mpeg) {
         if (mpeg_decode_rgb(mpeg, frame, 0x340) < 0) {
             vendor_skin_step_empty(movie_picture_error_message_mp);
         }
-        if (mpeg->f8 == 0) {
-            s32 width = mpeg->f0;
-            s32 height = mpeg->f4;
+        if (mpeg->unk_08 == 0) {
+            s32 width = mpeg->width;
+            s32 height = mpeg->height;
             for (i = 0; i < movie_video_output_queue_mp->capacity; i++) {
                 movie_build_frame_upload_mp(movie_video_output_queue_mp->tags + i * 0x27E40 + 0x40, movie_video_output_queue_mp->frames + i * 0xD0000, 0, width, height);
                 movie_build_frame_upload_mp(movie_video_output_queue_mp->tags + i * 0x27E40 + 0x13F40, movie_video_output_queue_mp->frames + i * 0xD0000, 1, width, height);

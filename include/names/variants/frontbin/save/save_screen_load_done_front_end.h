@@ -6,19 +6,11 @@
 #define level_current_003B66F0 D_001D545C_003B66F0
 #undef level_current_003B67A8
 #define level_current_003B67A8 D_001D545C_003B67A8
-#undef level_current_gp_003B66F0
-#define level_current_gp_003B66F0 D_001D545C_gp_003B66F0
-#undef level_1_visited
-#define level_1_visited D_001D5571_003B66F0
-#undef save_load_just_completed_003B67A8
-#define save_load_just_completed_003B67A8 D_001D5638_003B67A8
 #undef save_load_just_completed_003B67A8_lui
 #define save_load_just_completed_003B67A8_lui D_001D5638_003B67A8_lui
 #undef save_card_next_step_003B66F0
 #define save_card_next_step_003B66F0 D_001D8A40_003B66F0
 #undef save_card_next_step_003B67A8
 #define save_card_next_step_003B67A8 D_001D8A40_003B67A8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

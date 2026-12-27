@@ -4,13 +4,28 @@
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/02_florana/gameplay/rail_find_near_point.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L02_004BE7A8 */
-typedef struct RailSearchPoint { f32 x, y, z, w; } __attribute__((aligned(16))) RailSearchPoint;
-typedef struct RailNode { f32 x, y, z, w; } RailNode;
-typedef struct RailSpline { s32 n; s32 p4, p8, pc; RailNode q[1]; } RailSpline;
-typedef struct LevelRailEntry { s32 f0, f4, f8; f32 radius; RailSpline *spline; s32 flags; s32 f18, f1C; } LevelRailEntry;
-typedef struct RailSearchHeroView { u8 pad[0x25E4]; u8 mode; } RailSearchHeroView;
+typedef struct RailSpline {
+    /* 0x00 */ s32 n;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 pc;
+    /* 0x10 */ Vec4f q[1];
+} RailSpline;
+typedef struct LevelRailEntry {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ f32 radius;
+    /* 0x10 */ RailSpline *spline;
+    /* 0x14 */ s32 flags;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+} LevelRailEntry;
 
 extern LevelRailEntry *level_rails;
 __asm__(".extern D_L02_001DE610, 16");
@@ -20,7 +35,7 @@ extern LevelRailEntry *level_rails_sda;
 __asm__(".extern D_001DE610_sda, 4");
 extern s32 level_rail_count_sda;
 __asm__(".extern D_001DE614_sda, 4");
-extern RailSearchHeroView hero;
+extern struct Hero hero;
 extern f32 vec_distance(void *, void *);
 extern f32 vec_distance_xy(void *, void *);
 extern s32 spline_nearest(s32, void *, void *, s32 *, f32 *, s32, f32, f32, f32);
@@ -29,17 +44,17 @@ extern s32 spline_nearest(s32, void *, void *, s32 *, f32 *, s32, f32, f32, f32)
    position: within 1.7 units across and 1.5 in height. Returns 1 and gives the spline, the
    nearest point, segment, offset and the entry's flags; skip_rail is ignored and only_rail, if
    set, is the sole one tried. */
-s32 rail_find_near_point(RailSearchPoint *position, s32 *out_rail, RailSearchPoint *out_point, s32 *out_segment, f32 *out_offset, s32 *out_flags, s32 skip_rail, s32 only_rail)
+s32 rail_find_near_point(vu0_v4 *position, s32 *out_rail, vu0_v4 *out_point, s32 *out_segment, f32 *out_offset, s32 *out_flags, s32 skip_rail, s32 only_rail)
 {
-    RailSearchPoint probe = *position;
-    RailSearchPoint *probe_ptr = &probe;
+    vu0_v4 probe = *position;
+    vu0_v4 *probe_ptr = &probe;
     s32 segment;
     f32 offset;
     s32 i;
     for (i = 0; i < level_rail_count; i++) {
         RailSpline *rail;
         if (skip_rail == 0 || level_rails[i].spline != (RailSpline *)skip_rail) {
-            if (hero.mode == 5 && (rail = level_rails[i].spline) != 0) {
+            if (hero.body_kind == 5 && (rail = level_rails[i].spline) != 0) {
                 /* With hero +0x25E4 at 5, splines whose ends meet in x (probably loops) are
                    skipped. */
                 if (__builtin_fabsf(rail->q[0].x - rail->q[rail->n - 1].x) < 0.1f) continue;

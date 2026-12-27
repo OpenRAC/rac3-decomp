@@ -1,18 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_11.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_ui.h"
 
-/* NTSC-U counterpart of func_L11_00472AD8 (src/levels/11_hoven/L11_00472AD8.c) */
 /* localdecomp:start func_L11_0046F138 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
-extern UnlockListEntry popup_unlock_list_any_obani_moons_us[];
+extern struct PopupUnlockListAny popup_unlock_list_any_obani_moons_us[];
 __asm__(".extern D_L11_002EF238, 16");
 extern unsigned popup_seen_bits_us[];
 __asm__(".extern D_00142BA0, 16");
@@ -28,24 +20,24 @@ void popup_unlock_list_refresh_any_obani_moons_us(void) {
     int j;
     int n;
     i = 0;
-    while (popup_unlock_list_any_obani_moons_us[i].a0) {
+    while (popup_unlock_list_any_obani_moons_us[i].key) {
         switch (popup_unlock_list_any_obani_moons_us[i].kind) {
         case 0:
-            popup_unlock_list_any_obani_moons_us[i].flag = (popup_seen_bits_us[popup_unlock_list_any_obani_moons_us[i].c >> 2] & (1 << (popup_unlock_list_any_obani_moons_us[i].c & 0x1F))) || challenge_mode_active();
+            popup_unlock_list_any_obani_moons_us[i].flag = (popup_seen_bits_us[(u32)popup_unlock_list_any_obani_moons_us[i].bit >> 2] & (1 << ((u32)popup_unlock_list_any_obani_moons_us[i].bit & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 1:
             popup_unlock_list_any_obani_moons_us[i].flag = 0;
             n = i + 1;
-            for (j = 0; ((unsigned *)popup_unlock_list_any_obani_moons_us[i].c)[j]; j++) {
+            for (j = 0; ((unsigned *)popup_unlock_list_any_obani_moons_us[i].bit)[j]; j++) {
                 popup_unlock_list_any_obani_moons_us[i].flag = popup_unlock_list_any_obani_moons_us[i].flag ||
-                    (popup_seen_bits_us[((unsigned *)popup_unlock_list_any_obani_moons_us[i].c)[j] >> 2] & (1 << (((unsigned *)popup_unlock_list_any_obani_moons_us[i].c)[j] & 0x1F))) ||
+                    (popup_seen_bits_us[((unsigned *)popup_unlock_list_any_obani_moons_us[i].bit)[j] >> 2] & (1 << (((unsigned *)popup_unlock_list_any_obani_moons_us[i].bit)[j] & 0x1F))) ||
                     challenge_mode_active();
             }
             i = n;
             continue;
         case 2:
-            popup_unlock_list_any_obani_moons_us[i].flag = (popup_seen_bits_us[popup_unlock_list_any_obani_moons_us[i].c >> 2] & (1 << (popup_unlock_list_any_obani_moons_us[i].c & 0x1F))) || challenge_mode_active();
+            popup_unlock_list_any_obani_moons_us[i].flag = (popup_seen_bits_us[(u32)popup_unlock_list_any_obani_moons_us[i].bit >> 2] & (1 << ((u32)popup_unlock_list_any_obani_moons_us[i].bit & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 3:

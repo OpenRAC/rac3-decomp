@@ -5,7 +5,7 @@ extern void net_pump_rings(void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start net_pump_rings */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 49 diffs: (with @ee296 @newas -O2 -G0, the profile of the code; the
  * file's row is the SN default). Retail keeps the record pointer in $a1 through each iteration;
  * here gcse copies it into $a0 at the null test and the stores reload it, and the out-of-range
@@ -45,8 +45,7 @@ extern s32 net_apply_open_reply();
 extern s32 net_enqueue_receive();
 extern s32 net_apply_control_reply();
 
-/* net_pump_rings: Flush sends and drain incoming records by command. Return the final ring read
- * result. */
+/* Flush sends and drain incoming records by command. Return the final ring read result. */
 s32 net_pump_rings(void *unusedClient) {
     NetRecordHeader *data;
     s32 length;
@@ -91,7 +90,7 @@ s32 net_pump_rings(void *unusedClient) {
             net_apply_control_reply(data);
             continue;
         }
-        net_ring_release(net_receive_ring, data, (s32)wrap);
+        net_ring_release(net_receive_ring, data, wrap);
     }
 }
 #endif
@@ -198,7 +197,7 @@ __asm__(
 /* localdecomp:end net_pump_rings */
 
 /* localdecomp:start net_connect_rings */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 98 diffs: (94 with @ee296 @newas -O2 -G0, its neighbours' line).
  * Retail keeps exchange in $s4 and computes exchange + 4 and exchange + 0x14 into one register
  * before each record read, copying it to another after the call (one register more than this C,
@@ -222,16 +221,16 @@ typedef struct {
 
 extern u8 net_receive_cursors[];
 extern u8 net_send_cursors[];
-extern void *net_receive_ring;
-extern void *net_send_ring;
 extern void *func_0011D534(void *, s32, u32);
 extern s32 net_ring_create(NetRingSetup *, void **);
 extern s32 net_ring_get_descriptor(void *, RingDescriptor *);
 extern s32 net_ring_set_descriptor(void *, RingDescriptor *);
 extern s32 net_rpc_call(void *, s32, void *, s32, s32);
 
-/* net_connect_rings: Create two 8 KiB rings and exchange their DMA descriptors with handle
- * using RPC 0x37. Return zero or a negative error. */
+/*
+ * Create two 8 KiB rings and exchange their DMA descriptors with handle using RPC 0x37. Return
+ * zero or a negative error.
+ */
 s32 net_connect_rings(void *handle, RingExchange *exchange) {
     RingDescriptor descriptor;
     NetRingSetup config;

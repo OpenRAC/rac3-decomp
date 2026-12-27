@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_enemies_records.h"
 
-/* NTSC-U counterpart of func_L02_003A5030 (src/levels/shared/L02_003A5030.c) */
 /* localdecomp:start func_L02_003A3110 */
-extern s32 func_00388398(void *);
-extern s32 func_003883C8(void *);
+extern s32 timer_tick_us(void *);
+extern s32 timer_tick_short_us(void *);
 extern void joint_layer_target_scale_by_flag_us(void *, void *, s32, s32, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
@@ -13,28 +14,37 @@ extern void moby_bob(void *, void *, void *, f32, f32, f32);
 extern void moby_bank_to_velocity_us(void *, void *, f32);
 extern u8 camera_transform_florana_us[];
 extern f32 flying_enemy_bob_amplitude_us, flying_enemy_bob_step_degrees_us;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x124];
+    /* 0x124 */ f32 unk_124;
+} FlyingEnemyEndFrameData;
+
 __asm__(".extern D_L02_001DDD64, 4");
 __asm__(".extern D_L02_001DDD68, 4");
 
-void flying_enemy_end_frame_us(u8 *a0)
+/* End-of-frame upkeep for the flying enemy: ticks its two timers and state frame counter, updates
+   a joint layer, probes the ground when it is drawn and within 24 units of
+   `camera_transform_florana`, bobs it and banks it into its motion. */
+void flying_enemy_end_frame_us(struct FlyingEnemyEndRecord *a0)
 {
-    u8 *p = *(u8 **)(a0 + 0x68);
+    u8 *p = a0->unk_68;
     u16 value;
 
-    func_00388398(p + 0x2D0);
-    func_003883C8(p + 0x2D4);
-    value = *(u16 *)(a0 + 0x96);
+    timer_tick_us(p + 0x2D0);
+    timer_tick_short_us(p + 0x2D4);
+    value = a0->unk_96;
     if (value <= 0xFFFEu) {
-        *(u16 *)(a0 + 0x96) = value + 1;
+        a0->unk_96 = value + 1;
     }
     joint_layer_target_scale_by_flag_us(a0, p + 0x240, 1, 1, 2.5f);
-    if (a0[0x31] != 0) {
-        if (vec_distance_squared(camera_transform_florana_us, a0 + 0x10) < 576.0f) {
+    if (a0->unk_31 != 0) {
+        if (vec_distance_squared(camera_transform_florana_us, &a0->unk_10) < 576.0f) {
             moby_ground_probe(a0);
-            a0[0x6F] = 0x16;
+            a0->unk_6F = 0x16;
         }
     }
     moby_bob(a0, p + 0x308, p + 0x30C, flying_enemy_bob_amplitude_us, flying_enemy_bob_step_degrees_us * 0.017453292f * 0.0166666675f, -1.0f);
-    moby_bank_to_velocity_us(a0, p + 0x110, *(f32 *)(p + 0x124));
+    moby_bank_to_velocity_us(a0, p + 0x110, ((FlyingEnemyEndFrameData *)p)->unk_124);
 }
 /* localdecomp:end func_L02_003A3110 */

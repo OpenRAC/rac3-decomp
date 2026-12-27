@@ -12,8 +12,6 @@
 #define front_end_active_003B78D8 D_001D5BDC_003B78D8
 #undef save_slot_action_handlers
 #define save_slot_action_handlers D_001D8A4C_003B78D8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_empty_screen_get
 #define gui_empty_screen_get func_00381CC0_003B78D8
 #undef main_menu_screen

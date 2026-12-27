@@ -3,28 +3,10 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_manager_draw.h"
+#include "structs/multiplayer_menu_records.h"
 
 typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 
-typedef struct {
-    u8 pad0[0x60];
-    void *f60;
-    s32 f64;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    s32 f74;
-} MpButtonWidget;
-typedef struct {
-    u8 pad0[0x48];
-    s32 f48;
-} T_00683550;
-
-typedef struct Vt_00685D48 {
-    u8 pad_00[0x30];
-    s32 (*f30)(void *, void *, void *);
-    s32 (*f34)(void *, void *, void *);
-} Vt_00685D48;
 
 typedef void (*Fn_00686768)(void *);
 typedef struct S_00686768 {
@@ -32,30 +14,41 @@ typedef struct S_00686768 {
     u8 *screens[1];
 } S_00686768;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ u8 *unk_60;
+} MpMenuManagerDrawScreen;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ void *draw;
+} MpMenuManagerDrawData;
+
+
+
 /* declared by functions of L39_00681758.c, which this file was cut from */
 s32 level_sound_play_now(s32, s32, s32);
 
 /* localdecomp:start func_L39_00686768 */
 /*
- * mp_menu_manager_draw: Draws the lobby's screens: first the current screen (+0x270) through
- * its draw method (vtable +0x18), then every screen above it, up to the topmost popup (+0x274).
- * The port hooks this function.
+ * Draws the lobby's screens: first the current screen through its draw method (vtable +0x18), then
+ * every screen above it, up to the topmost popup. The port hooks this function.
  */
 void mp_menu_manager_draw(void *self_ptr) {
     S_00686768 *manager = self_ptr;
-    u8 *manager_bytes = self_ptr;
+    struct MpMenuManagerManagerBytes *manager_bytes = self_ptr;
     s32 i;
-    s32 current = *(s32 *)(manager_bytes + 0x270);
+    s32 current = manager_bytes->unk_270;
     if (current >= 0) {
         u8 *screen = manager->screens[current];
-        u8 *vt = *(u8 **)(screen + 0x60);
-        Fn_00686768 draw = *(Fn_00686768 *)(vt + 0x18);
+        u8 *vt = ((MpMenuManagerDrawScreen *)screen)->unk_60;
+        Fn_00686768 draw = ((MpMenuManagerDrawData *)vt)->draw;
         draw(screen);
     }
-    for (i = *(s32 *)(manager_bytes + 0x270) + 1; i <= *(s32 *)(manager_bytes + 0x274); i++) {
-        u8 *screen = ((u8 **)(manager_bytes + 0x110))[i];
-        u8 *vt = *(u8 **)(screen + 0x60);
-        Fn_00686768 draw = *(Fn_00686768 *)(vt + 0x18);
+    for (i = manager_bytes->unk_270 + 1; i <= manager_bytes->unk_274; i++) {
+        u8 *screen = ((u8 **)(&manager_bytes->unk_00[272]))[i];
+        u8 *vt = ((MpMenuManagerDrawScreen *)screen)->unk_60;
+        Fn_00686768 draw = ((MpMenuManagerDrawData *)vt)->draw;
         draw(screen);
     }
 }
@@ -63,11 +56,9 @@ void mp_menu_manager_draw(void *self_ptr) {
 
 /* localdecomp:start func_L39_00686810 */
 /*
- * mp_menu_screen_create: Builds the screen object for a screen id (0 to 42) out of the arena
- * (D_001DC208_sda): allocates its size with `placement_new`, runs the screen's constructor
- * (the table in docs/port/MULTIPLAYER_UI.md lists them) and records the id in the object
- * (+0x108). The arena then moves on to the end of the object (+0x294) and shrinks by its size
- * (+0x298). Returns the object, or 0 for an unknown id.
+ * Builds the screen object for a screen id (0 to 42) out of the arena (D_001DC208_sda): allocates
+ * its size with `placement_new`, runs the screen's constructor (the table in
+ * docs/port/MULTIPLAYER_UI.md lists them) and records the id in the object.
  */
 typedef struct S_00686810 {
     u8 pad0[0x108];
@@ -113,7 +104,7 @@ extern S_00686810 *mp_private_message_init(s32);
 extern S_00686810 *mp_profile_editor_init(s32);
 extern S_00686810 *mp_recent_init(s32);
 extern S_00686810 *mp_city_init(s32);
-extern S_00686810 *func_L39_006BE7E0(s32);
+extern S_00686810 *mp_staging_init(s32);
 extern S_00686810 *mp_stats_init(s32);
 extern S_00686810 *mp_city_select_init(s32);
 extern S_00686810 *mp_clan_invites_init(s32);
@@ -125,6 +116,10 @@ extern s32 D_001DC208_sda;
 __asm__(".extern D_001DC20C_sda, 4");
 extern s32 D_001DC20C_sda;
 
+/*
+ * Makes the screen with the given number, if it is not there yet. The arena then moves on to the
+ * end of the object and shrinks by its size. Returns the object, or 0 for an unknown id.
+ */
 s32 mp_menu_screen_create(void *manager, s32 id) {
     S_00686810 *screen = 0;
 
@@ -199,7 +194,7 @@ s32 mp_menu_screen_create(void *manager, s32 id) {
     } else if (id == 31) {
         screen = mp_city_init(placement_new(0x8768, D_001DC208_sda));
     } else if (id == 33) {
-        screen = func_L39_006BE7E0(placement_new(0x304, D_001DC208_sda));
+        screen = mp_staging_init(placement_new(0x304, D_001DC208_sda));
     } else if (id == 34) {
         screen = mp_team_skin_init(placement_new(0x2C4, D_001DC208_sda));
     } else if (id == 39) {
@@ -224,16 +219,6 @@ s32 mp_menu_screen_create(void *manager, s32 id) {
 /* localdecomp:end func_L39_00686810 */
 
 /* localdecomp:start func_L39_00686E40 */
-/*
- * mp_menu_apply_requests: Applies the screen change requests the screens wrote into the
- * manager. +0x284 asks for a screen (0x2C means back one screen, 0x2D nothing): the current
- * screen is closed (vtable +0xF0) and the new one opened (+0xEC); when the table `mp_menu_screen_parent_table`
- * gives it a fixed parent it restarts the stack at depth 0, otherwise it is pushed, or the
- * stack is cut back to an earlier occurrence of the same id. +0x288 replaces the current
- * screen. +0x28C opens a popup above the current screen (the top index +0x274 grows; the popup
- * flag +0x29C is set). Back on a popup removes it. All three requests are cleared afterwards,
- * and a change resets +0x278.
- */
 typedef struct MpMenuScreenVtable {
     u8 pad0[0xEC];
     void (*open)(void *);
@@ -263,6 +248,10 @@ typedef struct MpMenuManager {
 
 extern s32 mp_menu_screen_parent_table[];
 
+/*
+ * Changes to the screen that was asked for: leaves the old one and enters the new one. Back on a
+ * popup removes it.
+ */
 void mp_menu_apply_requests(void *self_ptr) {
     MpMenuManager *manager = self_ptr;
     s32 i;
@@ -344,53 +333,49 @@ void mp_menu_apply_requests(void *self_ptr) {
 /* localdecomp:end func_L39_00686E40 */
 
 /* localdecomp:start func_L39_00687268 */
-/*
- * mp_menu_run_overlay: Opens the screen menu_id as a popup above the current one (request
- * +0x28C) and runs the menus by itself until it closes: it plays sound 0x15, then each round
- * waits a frame (`mp_net_pump`), runs the manager's update method (vtable +0xE8) and applies
- * the requests (mp_menu_apply_requests), until the popup level (+0x274) is what it was before.
- * It then plays sound 0x14. Callers use it to ask a question and wait for the answer.
- */
 extern void mp_menu_apply_requests(void *);
 extern s32 level_sound_play_now(s32, s32, s32);
 extern void mp_net_pump(void);
 
-void mp_menu_run_overlay(void *manager, s32 menu_id) {
+/*
+ * Runs a menu above the current one until it closes. It then plays sound 0x14. Callers use it to
+ * ask a question and wait for the answer.
+ */
+void mp_menu_run_overlay(struct MpMenuRunOverlayManager *manager, s32 menu_id) {
     s32 saved_popup;
 
-    *(s32 *)((u8 *)manager + 0x28C) = menu_id;
-    saved_popup = *(s32 *)((u8 *)manager + 0x274);
+    manager->menu_id = menu_id;
+    saved_popup = manager->saved_popup;
     mp_menu_apply_requests(manager);
     level_sound_play_now(0x15, 0, 0);
     do {
         mp_net_pump();
-        (*(void (**)(void *))(*(u8 **)((u8 *)manager + 0x60) + 0xE8))(manager);
+        (*(void (**)(void *))(((u8 *)manager->unk_60) + 0xE8))(manager);
         mp_menu_apply_requests(manager);
-    } while (*(s32 *)((u8 *)manager + 0x274) != saved_popup);
+    } while (manager->saved_popup != saved_popup);
     level_sound_play_now(0x14, 0, 0);
 }
 /* localdecomp:end func_L39_00687268 */
 
 /* localdecomp:start func_L39_006872E8 */
-/*
- * mp_menu_message_box: Shows the lobby's message box (screen 11, the object at +0x90) and waits
- * for the player. text1 and text2 are joined with the format `mp_menu_message_box_join_format` when both are not
- * empty, otherwise the one given is used; if both are empty it returns 0. The buttons (Yes, No,
- * OK, Cancel, Retry, Disconnect) come from the bits of the mask arg3, and arg4 and arg5 set the
- * box's two other settings (a byte and a float, for example 1.6 and 0.6 for the box size). It
- * runs the box with mp_menu_run_overlay (screen 11) and returns the button the player chose
- * (`mp_message_box_result`). The port uses it for all its messages.
- */
 extern u8 mp_menu_message_box_join_format[];
 extern s32 mp_sprintf(u8 *, u8 *, ...);
-extern void mp_menu_run_overlay(void *, s32);
+extern void mp_menu_run_overlay(struct MpMenuRunOverlayManager *, s32);
 extern void mp_message_box_set_text(void *, u8 *);
 extern void mp_message_box_configure(void *, s32, f32, s32);
 extern s32 mp_message_box_result(void *);
 
-s32 mp_menu_message_box(void *manager, u8 *text1, u8 *text2, s32 buttons, f32 box_size, s32 is_tall) {
+/*
+ * Opens the message box with one or two texts and waits for its button. Shows the lobby's message
+ * box (screen 11, the object) and waits for the player. text1 and text2 are joined with the format
+ * `mp_menu_message_box_join_format` when both are not empty, otherwise the one given is used; if
+ * both are empty it returns 0. The buttons (Yes, No, OK, Cancel, Retry, Disconnect) come from the
+ * bits of the mask arg3, and arg4 and arg5 set the box's two other settings (a byte and a float,
+ * for example 1.6 and 0.6 for the box size).
+ */
+s32 mp_menu_message_box(struct MpMenuManager2 *manager, u8 *text1, u8 *text2, s32 buttons, f32 box_size, s32 is_tall) {
     u8 text[0xD0];
-    void *box = *(void **)((u8 *)manager + 0x90);
+    void *box = manager->box;
 
     if (box != 0) {
         if (text1 != 0 && *text1 != 0) {

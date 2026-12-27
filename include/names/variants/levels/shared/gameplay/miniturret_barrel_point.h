@@ -28,8 +28,8 @@
 #define coll_hit_point_l01 D_L01_001EAA20_0032CB38
 #undef miniturret_shots_0032CB38
 #define miniturret_shots_0032CB38 D_L01_00277090_0032CB38
-#undef megaturret_list_0032E2D0
-#define megaturret_list_0032E2D0 D_L01_00278990_0032E2D0
+#undef megaturret_list
+#define megaturret_list D_L01_00278990_0032E2D0
 #undef weapon_table_l01_0032C7A0
 #define weapon_table_l01_0032C7A0 D_L01_002C5600_0032C7A0
 #undef weapon_table_l01_0032CB38

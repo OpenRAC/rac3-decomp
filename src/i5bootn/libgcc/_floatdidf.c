@@ -1,3 +1,4 @@
+#include "names/i5bootn.h"
 /* i5bootn: libgcc, L_floatdidf module (__floatdidf).
    From GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt
    libgcc.a was: with Sony's ee-gcc 2.9-ee-991111 (@ee29 in
@@ -46,7 +47,7 @@ Boston, MA 02111-1307, USA.  */
 #define HIGH_WORD_COEFF (((UDItype) 1) << WORD_SIZE)
 
 /* __floatdidf */
-DFtype func_00802EF0 (DItype u)
+DFtype floatdidf_i5bootn (DItype u)
 {
   DFtype d;
 

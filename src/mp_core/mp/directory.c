@@ -8,8 +8,7 @@
 ASM_FUNC("asm/mp_core/handwritten", func_00194E50);
 
 /* localdecomp:start mp_copy_directory_bytes */
-/* mp_copy_directory_bytes: Copy length bytes from source to destination for the disc directory
- * cache. */
+/* Copy length bytes from source to destination for the disc directory cache. */
 void mp_copy_directory_bytes(u8 *destination, u8 *source, s32 length) {
     s32 byteIndex;
     for (byteIndex = 0; byteIndex < length; byteIndex++) {
@@ -24,8 +23,10 @@ extern s32 sound_pump(void);
 extern s32 sound_disc_read(s32, s32, void *, u8 *);
 extern u8 mp_disc_read_mode_00194ED8;
 __asm__(".extern mp_disc_read_mode_00194ED8, 16");
-/* mp_read_sectors: Read sectors at lba into buffer through the sound service. Pump pending work
- * and return the blocking disc sync result. */
+/*
+ * Read sectors at lba into buffer through the sound service. Pump pending work and return the
+ * blocking disc sync result.
+ */
 s32 mp_read_sectors(s32 lba, s32 sectors, void *buffer) {
     u8 mode[4];
     mode[0] = 0x20;
@@ -42,8 +43,10 @@ s32 mp_read_sectors(s32 lba, s32 sectors, void *buffer) {
 /* localdecomp:start mp_read_directory */
 extern s32 mp_read_sectors(s32, s32, void *);
 extern u8 mp_disc_directory[];
-/* mp_read_directory: Read the 16-sector directory at sector 1001 for multiplayer startup. Return
- * the disc sync result. */
+/*
+ * Read the 16-sector directory at sector 1001 for multiplayer startup. Return the disc sync
+ * result.
+ */
 s32 mp_read_directory(void) {
     return mp_read_sectors(0x3E9, 0x10, mp_disc_directory);
 }
@@ -70,11 +73,11 @@ typedef struct {
 extern DiscDirectory mp_disc_directory_00194F58;
 extern u8 mp_disc_entry_payload[];
 extern void mp_copy_directory_bytes(u8 *, u8 *, s32);
-extern s32 mp_read_sectors(s32, s32, void *);
 
 /* localdecomp:start mp_load_directory_entry */
-/* mp_load_directory_entry: Load the header and payload for index through buffer. Also cache the
- * shared index from entry 38. */
+/*
+ * Load the header and payload for index through buffer. Also cache the shared index from entry 38.
+ */
 void mp_load_directory_entry(s32 index, void *buffer)
 {
     mp_read_sectors(mp_disc_directory_00194F58.entries[index].header, 1, buffer);

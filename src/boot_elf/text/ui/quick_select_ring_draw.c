@@ -1,52 +1,30 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/quick_select_ring_draw.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
+#include "structs/globals_ui.h"
+#include "structs/weapon.h"
+#include "structs/ui_types.h"
+#include "structs/shared_ui_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00394A00 */
-/* the copy of func_00394620 */
-typedef struct { u8 pad[0x58]; s32 w; s32 h; union { s32 flags; u8 c; } u; } S_38EDE8_00394A00;
 typedef struct {
-    u8 pad0[0x50];
-    s32 x;
-    s32 y;
-    s32 f58;
-    u8 pad5C[0x70 - 0x5C];
-    u8 st[2];
-    u8 pad72[2];
-    s32 sel;
-} QuickSelectRing;
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 id;
-} QuickSelectSlot;
-typedef struct {
-    u8 b0;
-    u8 b1;
+    u8 unk_00;
+    u8 state;
     u8 pad2[0x44 - 2];
     s16 msg;
     u8 pad46[0x68 - 0x46];
-    s32 f68;
+    s32 unk_68;
     u8 pad6C[0x84 - 0x6C];
-    u16 f84;
+    u16 unk_84;
     u8 pad86[0xF0 - 0x86];
 } __attribute__((aligned(16))) T_00394A00;
-extern s32 ring_slot_count[];
-extern s32 ring_slot_count_00394A00;
-extern QuickSelectSlot **ring_slot_tables_00394A00;
+extern s32 ring_slot_count;
+extern struct RingSlotTables **ring_slot_tables_00394A00;
 extern s32 quick_select_page;
 extern s32 hud_gui;
 extern s32 font_current_index;
@@ -54,7 +32,7 @@ extern s32 D_0031D050[];
 extern u8 item_weapon_rows[];
 extern s32 item_ammo[];
 extern s32 item_xp[];
-extern T_00394A00 weapon_table_00394A00[];
+extern T_00394A00 weapon_table[];
 extern char quick_select_ammo_format[];
 extern s32 quick_select_xp_bar_left;
 extern s32 quick_select_xp_bar_top;
@@ -85,9 +63,11 @@ extern void font_color_codes_off(void);
 extern void font_color_codes_on(void);
 extern void font_draw_centered_fitted(s32, s32, unsigned long, u8 *, s32, s32, f32);
 
-/* Draws the quick-select ring: the slots and, for the selected weapon, its ammo, XP bar, name
-   (split over two lines at a hyphen or space) and level. Returns the widget's value at +0x58. */
-s32 quick_select_ring_draw(QuickSelectRing *ring) {
+/*
+ * Draws the quick-select ring: the slots and, for the selected weapon, its ammo, XP bar, name
+ * (split over two lines at a hyphen or space) and level. Returns the widget's value.
+ */
+s32 quick_select_ring_draw(QuickSelectRingDrawQuickSelectRing *ring) {
     s32 text_color;
     char buf[0x50];
     u8 *fade;
@@ -118,7 +98,7 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
     s32 name_y;
     s32 level_text;
 
-    fade = ring->st;
+    fade = ring->fade;
     open_fraction = fade[0] * 0.125f;
     if (open_fraction > 1.0f) {
         open_fraction = 1.0f;
@@ -134,9 +114,9 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
     x = ring->x;
     y = ring->y;
     ring_alpha = open_fraction * 128.0f;
-    hud_apply_anchor((S_38EDE8_00394A00 *)ring, &x, &y);
-    for (i = 0; i < ring_slot_count_00394A00; i++) {
-        if (ring->sel == i && ring_slot_tables_00394A00[quick_select_page][i].f0 != 0 && hud_gui != 0) {
+    hud_apply_anchor(ring, &x, &y);
+    for (i = 0; i < ring_slot_count; i++) {
+        if (ring->sel == i && ring_slot_tables_00394A00[quick_select_page][i].icon_id != 0 && hud_gui != 0) {
             f32 f = i;
             if (f > 7.0f) {
                 f -= 8.0f;
@@ -146,16 +126,16 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
                 weapon_panel_set_highlight(h + 0x18A0, 1, f);
             }
         }
-        if (ring_slot_tables_00394A00[quick_select_page][i].f0 != 0 && hud_gui != 0) {
-            *(s32 *)(hud_gui + 0x24DD4) = quick_select_request_is_done_front() ? (s32)(ring_alpha * 0.5f) : 0;
+        if (ring_slot_tables_00394A00[quick_select_page][i].icon_id != 0 && hud_gui != 0) {
+            ((struct HudRecord *)hud_gui)->unk_24DD4 = quick_select_request_is_done_front() ? (s32)(ring_alpha * 0.5f) : 0;
         }
     }
     sel = ring->sel;
-    if (sel >= 0 && ring_slot_tables_00394A00[quick_select_page][sel].f0 != 0 && D_0031D050[0] == 0) {
-        id = ring_slot_tables_00394A00[0][sel].id;
+    if (sel >= 0 && ring_slot_tables_00394A00[quick_select_page][sel].icon_id != 0 && D_0031D050[0] == 0) {
+        id = ring_slot_tables_00394A00[0][sel].item_weapon_row_index;
         text_fade = open_fraction * name_fraction;
-        if (weapon_table_00394A00[item_weapon_rows[id]].b0 != 0) {
-            if (weapon_table_00394A00[item_weapon_rows[id]].f84 != 0) {
+        if (weapon_table[item_weapon_rows[id]].unk_00 != 0) {
+            if (weapon_table[item_weapon_rows[id]].unk_84 != 0) {
                 n = item_ammo[id];
                 libc_sprintf(buf, quick_select_ammo_format, n);
                 {
@@ -174,8 +154,8 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
                     font_draw_centered(x + 0x69, y + 0x77, c, buf, -1);
                 }
             }
-            n = weapon_table_00394A00[item_weapon_rows[id]].b1;
-            xp_needed = weapon_table_00394A00[item_weapon_rows[id]].f68;
+            n = weapon_table[item_weapon_rows[id]].state;
+            xp_needed = weapon_table[item_weapon_rows[id]].unk_68;
             has_level = n != 0;
             if (xp_needed != 0 || has_level) {
                 xp_needed_f = xp_needed;
@@ -186,7 +166,7 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
                         level_start_xp = 0;
                         if (n != 0) {
                             func_00381C90_00394A00(id, n - 1);
-                            level_start_xp = weapon_table_00394A00[item_weapon_rows[id]].f68;
+                            level_start_xp = weapon_table[item_weapon_rows[id]].unk_68;
                             func_00381C90_00394A00(id, n);
                         }
                         xp_fraction = (xp - level_start_xp) / (xp_needed_f - level_start_xp);
@@ -205,7 +185,7 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
         }
         split = 0;
         text_color = colour_lerp(0x8066CCFF, 0x8066CCFF, text_fade);
-        weapon = weapon_table_00394A00[item_weapon_rows[ring_slot_tables_00394A00[quick_select_page][sel].id]];
+        weapon = weapon_table[item_weapon_rows[ring_slot_tables_00394A00[quick_select_page][sel].item_weapon_row_index]];
         name = (u8 *)text_get(weapon.msg);
         name_length = libc_strlen(name);
         if (name != 0 && name_length != 0) {
@@ -240,8 +220,8 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
             saved_font = font_current_index;
             font_select(1);
             level_text = -1;
-            if (weapon.b0 != 0) {
-                switch (weapon.b1) {
+            if (weapon.unk_00 != 0) {
+                switch (weapon.state) {
                 case 0: level_text = 0x18B8; break;
                 case 1: level_text = 0x18B9; break;
                 case 2: level_text = 0x18BA; break;
@@ -282,98 +262,18 @@ s32 quick_select_ring_draw(QuickSelectRing *ring) {
             font_select(saved_font);
         }
     }
-    return ring->f58;
+    return ring->unk_58;
 }
 /* localdecomp:end func_00394A00 */
 
 typedef struct {
-    u8 pad0[0x64];
-    s32 f64;
-    u8 pad68[4];
-    s32 f6C;
-    u8 st[4];
-    s32 f74;
-    s32 f78;
-    s32 f7C;
-} O_38F3F8;
-typedef struct {
-    u8 pad0[0x148];
-    f32 f148;
-    f32 f14C;
-    u8 pad150[0x1C0 - 0x150];
-    s32 f1C0;
-    volatile s32 f1C4;
-    u8 pad1C8[4];
-    s32 f1CC;
-    u8 pad1D0[8];
-    s32 f1D8;
-} QuickSelectPad;
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
 } E_38F3F8;
-typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-    u8 pad14[0x84 - 0x14];
-    u16 f84;
-    u8 pad86[4];
-    u16 f8A;
-    u8 pad8C[0xF0 - 0x8C];
-} QuickSelectWeaponRow;
-typedef struct { u8 pad[0xB6]; u8 b; } B6_38F3F8;
-typedef struct { u8 pad0[0x1228]; s32 f1228; u8 pad122C[0x25F8 - 0x122C]; s32 f25F8; } QuickSelectHeroView;
-typedef struct { u8 pad0[0xF0]; u16 fF0; u8 padF2[2]; u32 fF4; s32 fF8; } X_38F3F8;
-extern s32 D_0031D050[];
-extern u8 display_is_50hz[];
-extern s32 D_001D5C98;
-extern s32 quick_select_second_ring_timer;
-extern u8 quick_select_committed;
-extern f32 quick_select_stick_slot_offset;
-extern s32 quick_select_page;
-extern QuickSelectPad *hero_pad;
-extern u8 quick_select_input_delay[];
-extern s32 ring_slot_count_00393F50;
 extern s32 ring_slot_tables_00393F50;
-extern volatile s32 quick_select_start_slot_left;
-extern volatile s32 quick_select_start_slot_right;
-extern volatile s32 quick_select_start_slot_up;
-extern volatile s32 quick_select_start_slot_down;
-extern u8 item_weapon_rows_short[];
-extern QuickSelectWeaponRow weapon_table_00393F50[];
-extern s16 disc_read_state[];
-extern u8 hero[];
-extern u8 usage_records[];
-extern s32 item_ammo_short[];
-extern u32 play_time_ticks;
-extern s32 ring_closed_timer;
-extern s32 ring_closed_selection;
-extern s32 ring_closed_frame;
-extern s32 frame_counter_total;
-extern s32 quick_select_pause_active(void);
-extern void quick_select_pause_start_countdown_front(void);
-extern void quick_select_pause_close(void);
-extern void quick_select_request_start_front(void);
-extern s32 quick_select_request_is_done_front(void);
-extern void quick_select_request_reset_front(void);
-extern void func_00398060(void);
-extern void weapon_panel_reset_wheel_front(void *, s32);
-extern s32 pad_button_for(s32, s32);
-extern s32 level_sound_play(s32, s32, s32);
-extern s32 timer_tick_short(void *);
-extern f32 fast_atan2(f32, f32);
-extern f32 angle_sub(f32, f32);
-extern f32 angle_between(f32, f32);
-extern f32 angle_wrap_front(f32);
-extern void disc_read_cancel(void);
-extern s32 gadget_is_ready(s32);
-extern void gadget_prefetch(s32);
-extern void func_00381BB8(s32);
-extern void func_00381C80(s32);
-extern s32 remove_hud_item(s32);
 #define ROW_38F3F8 ((E_38F3F8 *)((s32 *)D_001D9EF0_00393F50)[D_001D5CAC])

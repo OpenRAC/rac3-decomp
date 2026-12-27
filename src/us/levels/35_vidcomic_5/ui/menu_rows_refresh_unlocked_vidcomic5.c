@@ -2,12 +2,11 @@
 #include "names/us/levels/level_35.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L35_0046B230 (src/levels/35_vidcomic_5/L35_0046B230.c) */
 /* localdecomp:start func_L35_00467D98 */
 typedef struct MenuUnlockRow {
-    int a0;
-    int a4;
-    int a8;
+    int unk_00;
+    int unk_04;
+    int unk_08;
     unsigned c;
     int kind;
     unsigned char flag;
@@ -27,7 +26,7 @@ void menu_rows_refresh_unlocked_vidcomic5_us(void) {
     int j;
     int n;
     i = 0;
-    while (menu_rows_vidcomic5_us[i].a0) {
+    while (menu_rows_vidcomic5_us[i].unk_00) {
         switch (menu_rows_vidcomic5_us[i].kind) {
         case 0:
             menu_rows_vidcomic5_us[i].flag = (popup_seen_bits_us[menu_rows_vidcomic5_us[i].c >> 2] & (1 << (menu_rows_vidcomic5_us[i].c & 0x1F))) || challenge_mode_active();

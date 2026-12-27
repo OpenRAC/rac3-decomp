@@ -1,24 +1,25 @@
 #include "common.h"
 #include "names/levels/data_11.h"
 #include "names/levels/level_11.h"
+#include "pvars/obani_moons.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/cuboid.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { char prefix[0x10]; u128_t q; char rest[0xE0]; } Rec11_100;
-typedef struct { char prefix[0x30]; u128_t q; char rest[0x40]; } Rec11_80;
-typedef struct { int a; int b; } Choice11;
 
 /* localdecomp:start func_L11_00348EA0 */
-extern Rec11_100 *moby_array;
-extern Rec11_80 *cuboids;
+extern struct Moby *moby_array;
+extern Cuboid *cuboids;
 __asm__(".extern D_L11_001DEF00, 16");
 /* Writes the launch pad's destination point into dst: the position of its linked moby, or of its
    destination cuboid when it has no moby. */
-void launch_pad_target_position(u8 *pad, u128_t *dst) {
-    Choice11 *choice = *(Choice11 **)(pad + 0x68);
-    int moby_index = choice->b;
+void launch_pad_target_position(struct Moby *pad, vu0_q *dst) {
+    struct LaunchPadVars *choice = pad->pvar;
+    int moby_index = choice->moby_index;
     if (moby_index == -1)
-        *dst = cuboids[choice->a].q;
+        *dst = *(vu0_q *)&cuboids[choice->cuboid_index].position;
     else
-        *dst = moby_array[moby_index].q;
+        *dst = *(vu0_q *)&moby_array[moby_index].position;
 }
 /* localdecomp:end func_L11_00348EA0 */

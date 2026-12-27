@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L03_003B2470 */
 void moby_change_state(s32, s32, s32);
@@ -35,29 +37,20 @@ void crew_member4_gesture2(s32 moby) {
 /* localdecomp:end func_L03_003B24D0 */
 
 /* localdecomp:start func_L03_003B24F0 */
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     char pad0[0x100];
-    u128_t vec;
+    vu0_q vec;
     char pad1[0x18];
     int flag;
 } CrewMember4LookVars;
-typedef struct {
-    char pad0[0x68];
-    CrewMember4LookVars *p;
-} CrewMember4LookMoby;
-typedef struct {
-    char pad0[0x10];
-    u128_t vec;
-} CrewLookTargetView;
 /* Sets the moby's look target to the position of 'src', or clears it when 'src' is 0. */
-void crew_member4_set_look_target(CrewMember4LookMoby *moby, CrewLookTargetView *target) {
-    CrewMember4LookVars *pvars = moby->p;
+void crew_member4_set_look_target(struct Moby *moby, struct Moby *target) {
+    CrewMember4LookVars *pvars = *(CrewMember4LookVars **)&moby->pvar;
     if (target == 0) {
         pvars->flag = 0;
     } else {
         pvars->flag = 1;
-        pvars->vec = target->vec;
+        pvars->vec = *(vu0_q *)&target->position;
     }
 }
 /* localdecomp:end func_L03_003B24F0 */

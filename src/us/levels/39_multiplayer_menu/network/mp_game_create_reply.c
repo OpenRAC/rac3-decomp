@@ -1,64 +1,52 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_006D4030 (src/levels/39_multiplayer_menu/L39_006CCE90.c) */
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
 extern void *mp_lobby_context_us;
 
 /* localdecomp:start func_L39_006D18A8 */
 __asm__(".extern D_L39_0024D860, 16");
 typedef struct {
-    char _p0[0x10];
-    s32 f10;
-    s32 f14;
-    char _p18[0x24];
-    s8 *f3C;
-} CreateReplyLobby;
-typedef struct {
     char _p0[0x18];
-    s32 f18;
-    s32 f1C;
+    s32 unk_18;
+    s32 unk_1C;
 } CreateReply;
-void func_0019B6F8(s32);
-void func_0019B8D8(s32);
+void net_set_world_id_us(s32);
+void net_set_world_reporting_us(s32);
 
 /* Sets an error code in the global menu block from a result value: -0x3CF gives 0x2B, -0x3C7 gives
- * 3, other nonzero gives 0x2A (only if no code is already set); zero calls func_0019B6F8 and
- * func_0019B8D8(1). Then clears a byte flag. */
+ * 3, other nonzero gives 0x2A (only if no code is already set); zero calls `net_set_world_id_us` and
+ * `net_set_world_reporting_us`(1). Then clears a byte flag. */
 void mp_game_create_reply_us(CreateReply *arg) {
-    CreateReplyLobby *g = (CreateReplyLobby *)mp_lobby_context_us;
-    s8 *p = g->f3C;
-    s32 k = arg->f18;
+    struct MpLobbyContext *g = mp_lobby_context_us;
+    s8 *p = g->games;
+    s32 k = arg->unk_18;
 
     if (k != 0) {
         switch (k) {
         case -0x3CF:
-            g->f10 = 0x2B;
-            if (g->f14 == 0) {
-                g->f14 = 0x2B;
+            g->error = 0x2B;
+            if (g->first_error == 0) {
+                g->first_error = 0x2B;
             }
             break;
         case -0x3C7:
-            g->f10 = 3;
-            if (g->f14 == 0) {
-                g->f14 = 3;
+            g->error = 3;
+            if (g->first_error == 0) {
+                g->first_error = 3;
             }
             break;
         default:
-            g->f10 = 0x2A;
-            if (g->f14 == 0) {
-                g->f14 = 0x2A;
+            g->error = 0x2A;
+            if (g->first_error == 0) {
+                g->first_error = 0x2A;
             }
             break;
         }
     } else {
-        func_0019B6F8(arg->f1C);
-        func_0019B8D8(1);
+        net_set_world_id_us(arg->unk_1C);
+        net_set_world_reporting_us(1);
     }
     p[1] = 0;
 }

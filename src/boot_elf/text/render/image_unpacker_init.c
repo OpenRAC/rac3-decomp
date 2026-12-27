@@ -6,7 +6,7 @@ extern void **image_unpacker_init(void **);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003B4A10 */
-/* the copy of func_003B4658 */
+/* the copy of `image_unpacker_init` */
 extern u8 image_unpacker_vtable[];
 
 /* Constructor of an unpack job object: type 1, its vtable and three zeroed words. Returns the
@@ -21,4 +21,3 @@ void **image_unpacker_init(void **job) {
 }
 /* localdecomp:end func_003B4A10 */
 
-extern u8 image_unpacker_vtable[];

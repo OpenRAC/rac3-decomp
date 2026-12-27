@@ -1,20 +1,24 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_21.h"
 #include "names/us/levels/shared.h"
+#include "pvars/obani_draco.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L21_003A3BA0 (src/levels/21_obani_draco/L21_003A3BA0.c) */
 /* localdecomp:start func_L21_003A2248 */
 #include "vu0.h"
-extern f32 func_0037E2A8(void);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E208(s32, s32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
+extern f32 rand_angle_us(void);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_int_us(s32, s32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
 extern void moby_particle_spray_us(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
 
-void obani_breakable_emit_sparks_us(u8 *a0)
+/* Emits two sprays of particles from a random point on a small ring in front of the moby, then
+   uses up one of the remaining bursts and sets a random delay until the next. */
+void obani_breakable_emit_sparks_us(struct Moby *a0)
 {
     vu0_v4 v;
     vu0_v4 a;
@@ -22,27 +26,27 @@ void obani_breakable_emit_sparks_us(u8 *a0)
     f32 inv;
     f32 s;
     f32 r;
-    u8 *q;
+    struct ObaniBreakableEmitSparksVars *q;
     s32 i;
 
-    inv = 1.0f / *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
-    q = *(u8 **)(a0 + 0x68);
-    s = inv * *(f32 *)(a0 + 0x2C);
-    r = func_0037E2A8();
+    inv = 1.0f / a0->pclass->scale;
+    q = a0->pvar;
+    s = inv * a0->scale;
+    r = rand_angle_us();
     qzero(&v);
-    v.x = func_00388960(r) * 1.1f;
-    v.y = func_00388978(r) * 1.1f + 1.1f;
-    func_003886E8(&v, &v, inv);
+    v.x = fast_cos_us(r) * 1.1f;
+    v.y = fast_sin_us(r) * 1.1f + 1.1f;
+    vec_scale_us(&v, &v, inv);
     for (i = 0; i < 2; i++) {
-        func_003886E8(&a, a0 + 0xE0, func_0037E250(0.0f, 2.0f));
-        func_003886E8(&b, a0 + 0xC0, func_0037E250(-1.0f, 1.0f));
+        vec_scale_us(&a, &a0->matrix[2], rand_range_us(0.0f, 2.0f));
+        vec_scale_us(&b, a0->matrix, rand_range_us(-1.0f, 1.0f));
         vec_add_ab(&a, &b, &a);
-        func_003886E8(&b, a0 + 0xD0, func_0037E250(-1.0f, 1.0f));
+        vec_scale_us(&b, &a0->matrix[1], rand_range_us(-1.0f, 1.0f));
         vec_add_ab(&a, &b, &a);
-        func_00388830(&a, &a, func_0037E250(1.5f, 3.0f) * 0.0166666675f);
-        ((void (*)(void *, void *, f32, void *, s32, s32, f32, f32, f32, f32, s32))moby_particle_spray_us)(a0, &v, 0.0f, &a, func_0037E208(3, 6), i & 1, 0.0333333351f, s, 15.0f, 1.0f, 0);
+        vec_set_length_us(&a, &a, rand_range_us(1.5f, 3.0f) * 0.0166666675f);
+        ((void (*)(void *, void *, f32, void *, s32, s32, f32, f32, f32, f32, s32))moby_particle_spray_us)(a0, &v, 0.0f, &a, rand_int_us(3, 6), i & 1, 0.0333333351f, s, 15.0f, 1.0f, 0);
     }
-    *(s32 *)(q + 4) -= 1;
-    *(s32 *)q = func_0037E208(0x5A, 0xB4);
+    q->timer2 -= 1;
+    q->timer = rand_int_us(0x5A, 0xB4);
 }
 /* localdecomp:end func_L21_003A2248 */

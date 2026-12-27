@@ -4,15 +4,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/mp_core_records.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/shared_hero_records.h"
 
-typedef struct GuberEvent { u32 w0; s32 w4; s32 w8; u8 p0[0x49]; u8 b55; u8 p1x; struct GuberEvent *next; } GuberEvent;
-typedef struct N_65FE10 { u8 pad[0x58]; struct N_65FE10 *next; } N_65FE10;
 typedef void (*Fn_6600D8)(void *, void *);
-typedef struct {
-    u32 pad0 : 4;
-    u32 cap : 6;
-    u32 pad1 : 22;
-} GuberEventHeader;
 
 /* localdecomp:start func_L39_00663950 */
 #include "vu0.h"
@@ -22,37 +19,48 @@ extern void unpack_angles_mp(void *, void *);
 extern void mat3_from_euler_vu0(f32 *, f32 *);
 extern void vec_set_length(void *, void *, f32);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ u32 unk_14;
+} HeroRemoteCameraMpPacket;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} MpHeroUnk2530;
+
+
 /* Updates a remote player's camera from his current network packet: takes the frame's packed aim
    when the packet carries one, then places the pivot above the hero, at a height that depends on
    his state and state type, and behind him along the aim in some states. */
-void hero_remote_camera_mp(u8 *ratchet) {
-    u8 *net_data = *(u8 **)(ratchet + 0x2558);
-    u8 *q = *(u8 **)(net_data + 0xC44);
-    u8 *packet = 0;
+void hero_remote_camera_mp(struct MpHero *ratchet) {
+    struct NetRecord *net_data = ratchet->net_data;
+    u8 *q = net_data->unk_C44;
+    HeroRemoteCameraMpPacket *packet = 0;
     s32 x1, x2, x3;
     f32 height, back_offset;
 
-    if (q != 0 && (net_data[0xC42] == 0 || D_001D5A1C_sda - *(s32 *)(net_data + 0xC3C) >= *(s8 *)(net_data + 0xC41))) {
+    if (q != 0 && (net_data->unk_C42 == 0 || D_001D5A1C_sda - net_data->unk_C3C >= net_data->unk_C41)) {
         packet = q;
     }
     if (packet == 0) {
         return;
     }
     {
-        u8 frame = (*(u8 **)(ratchet + 0x2558))[0xC31];
-        if ((*(u32 *)(packet + 0x14) & 0xC000000) != 0x4000000) {
-            unpack_angles_mp(ratchet + 0x23B0, (s32 *)packet + frame);
+        u8 frame = (ratchet->net_data)[0xC31];
+        if ((packet->unk_14 & 0xC000000) != 0x4000000) {
+            unpack_angles_mp(&ratchet->look_angles, (s32 *)packet + frame);
         }
     }
-    *(s32 *)(ratchet + 0x23BC) = 0;
-    mat3_from_euler_vu0((f32 *)(ratchet + 0x23C0), (f32 *)(ratchet + 0x23B0));
-    if (*(u32 *)(ratchet + 0x1310) < 2) {
+    *(s32 *)&ratchet->look_angles.w = 0;
+    mat3_from_euler_vu0(&ratchet->forward_23C0.x, &ratchet->look_angles.x);
+    if ((u32)ratchet->look_cam_mode < 2) {
         height = 2.0f;
         back_offset = -3.0f;
     } else {
         {
             u32 buf[4];
-            u8 *p = ratchet + 0x19E4;
+            u8 *p = &ratchet->state;
             u8 *b;
             s32 m;
             s32 k;
@@ -79,7 +87,7 @@ void hero_remote_camera_mp(u8 *ratchet) {
         }
         {
             u32 buf[4];
-            u8 *p = ratchet + 0x19E4;
+            u8 *p = &ratchet->state;
             u8 *b;
             s32 m;
             s32 k;
@@ -103,11 +111,11 @@ void hero_remote_camera_mp(u8 *ratchet) {
         }
         if ((x2 ^ 0x15) == 0) {
 chk:
-            if (*(s32 *)(ratchet + 0x1310) == 2) {
+            if (ratchet->look_cam_mode == 2) {
                 goto small;
             }
         }
-        if (ratchet[0x24FD] != 0) {
+        if (ratchet->unk_24FD != 0) {
 small:
             height = 0.6f;
         } else {
@@ -115,7 +123,7 @@ small:
         }
         {
             u32 buf[4];
-            u8 *p = ratchet + 0x19E6;
+            u8 *p = ratchet->state_type;
             u8 *b;
             s32 m;
             s32 k;
@@ -142,15 +150,15 @@ small:
         }
         back_offset = 0.0f;
     }
-    vec_set_length(ratchet + 0x23A0, ratchet + 0x40, height);
-    vec_add_ab(ratchet + 0x23A0, ratchet + 0x23A0, ratchet + 0xA0);
+    vec_set_length(&ratchet->camera_pos, &ratchet->matrix_z, height);
+    vec_add_ab(&ratchet->camera_pos, &ratchet->camera_pos, &ratchet->position);
     if (back_offset != 0.0f) {
         vu0_v4 v;
-        vec_set_length(&v, ratchet + 0x23C0, back_offset);
-        vec_add_ab(ratchet + 0x23A0, ratchet + 0x23A0, &v);
+        vec_set_length(&v, &ratchet->forward_23C0, back_offset);
+        vec_add_ab(&ratchet->camera_pos, &ratchet->camera_pos, &v);
     }
-    *(vu0_q *)(*(u8 **)(ratchet + 0x2530) + 0x10) = *(vu0_q *)(ratchet + 0x23B0);
-    *(vu0_q *)(*(u8 **)(ratchet + 0x2530)) = *(vu0_q *)(ratchet + 0x23A0);
+    ((MpHeroUnk2530 *)ratchet->own_camera)->unk_10 = *(vu0_q *)&ratchet->look_angles;
+    *(vu0_q *)((u8 *)ratchet->own_camera) = *(vu0_q *)&ratchet->camera_pos;
 }
 /* localdecomp:end func_L39_00663950 */
 
@@ -162,16 +170,16 @@ typedef union HeroRemoteStateDecodeBuf {
     u32 w[2];
 } HeroRemoteStateDecodeBuf;
 
-extern u8 hero_value_decode_table[];
 extern void hero_update_state_mp(void *);
 extern f32 vec_length(void *);
 extern f32 vec3_dot(void *, void *);
 extern void vec_scale(void *, void *, f32);
 
-/* Runs a method of the hero, adds the pending correction vector at +0x4D90 to the vector at
-   +0x120 and clears it. In state type 14, halves the vector at +0x15A0 when it points strongly
-   against the one at +0x120. */
-void hero_remote_update_state_mp(u8 *ratchet) {
+/*
+ * Runs a method of the hero, adds the pending correction vector to the vector and clears it. In
+ * state type 14, halves the vector when it points strongly against the one.
+ */
+void hero_remote_update_state_mp(struct MpHero *ratchet) {
     HeroRemoteStateDecodeBuf work;
     u8 *scrambled;
     u32 state_type;
@@ -184,9 +192,9 @@ void hero_remote_update_state_mp(u8 *ratchet) {
     f32 length;
 
     hero_update_state_mp(ratchet);
-    vec_add_ab(ratchet + 0x120, ratchet + 0x120, ratchet + 0x4D90);
-    scrambled = ratchet + 0x19E6;
-    qzero(ratchet + 0x4D90);
+    vec_add_ab(&ratchet->velocity, &ratchet->velocity, &ratchet->unk_4D90);
+    scrambled = ratchet->state_type;
+    qzero(&ratchet->unk_4D90);
     if (*scrambled == 0) {
         state_type = 0;
     } else {
@@ -203,9 +211,9 @@ void hero_remote_update_state_mp(u8 *ratchet) {
         work.w[1] = state_type;
     }
     if ((state_type ^ 14) == 0) {
-        length = vec_length(ratchet + 0x120);
-        if (vec3_dot(ratchet + 0x15A0, ratchet + 0x120) < length * length * -0.6f) {
-            vec_scale(ratchet + 0x15A0, ratchet + 0x15A0, 0.5f);
+        length = vec_length(&ratchet->velocity);
+        if (vec3_dot(&ratchet->unk_15A0, &ratchet->velocity) < length * length * -0.6f) {
+            vec_scale(&ratchet->unk_15A0, &ratchet->unk_15A0, 0.5f);
         }
     }
 }
@@ -214,19 +222,19 @@ void hero_remote_update_state_mp(u8 *ratchet) {
 /* localdecomp:start func_L39_00663DA8 */
 typedef struct HeroRemoteMethods {
     u8 pad0[0x28];
-    void (*f28)(void *);
+    void (*unk_28)(void *);
     u8 pad2C[8];
-    void (*f34)(void *, s32, s32, s32, s32);
+    void (*unk_34)(void *, s32, s32, s32, s32);
 } HeroRemoteMethods;
 
 typedef struct Cam_00663DA8 {
     u8 pad0[0x44];
-    f32 f44;
+    f32 unk_44;
 } Cam_00663DA8;
 
 typedef struct Lnk_00663DA8 {
     u8 pad0[4];
-    Cam_00663DA8 *p4;
+    Cam_00663DA8 *unk_04;
 } Lnk_00663DA8;
 
 typedef union HeroRemoteUpdateDecodeBuf {
@@ -238,39 +246,45 @@ typedef union HeroRemoteUpdateDecodeBuf {
 extern u8 hero_value_spare_handle[];
 extern u32 mp_menu_frame_count;
 extern void moby_hit_flash_start_front(void *, void *);
-extern void hero_remote_apply_weapons_mp(u8 *);
-extern void hero_remote_camera_mp(u8 *);
-extern void hero_anim_advance_mp(u8 *);
-extern void hero_update_mp(u8 *);
-extern void hero_surface_update_mp(u8 *);
-extern void hero_ledge_search_mp(u8 *, void *, void *, void *);
-extern void hero_find_aim_target_mp(u8 *, s32);
-extern void hero_l39_update_state_mp(u8 *);
-extern void func_L39_0063EE68_00663DA8(u8 *);
-extern void hero_queued_sounds_update_mp(u8 *);
-extern void hero_offset_joint_targets_mp(u8 *);
+extern void hero_remote_apply_weapons_mp(struct MpHero *);
+extern void hero_remote_camera_mp(struct MpHero *);
+extern void hero_anim_advance_mp(struct MpHero *);
+extern void hero_update_mp(struct MpHero *);
+extern void hero_surface_update_mp(struct MpHero *);
+extern void hero_ledge_search_mp(struct MpHero *, void *, void *, void *);
+extern void hero_find_aim_target_mp(struct MpHero *, s32);
+extern void hero_l39_update_state_mp(struct MpHero *);
+extern void func_L39_0063EE68_00663DA8(struct MpHero *);
+extern void hero_queued_sounds_update_mp(struct MpHero *);
+extern void hero_offset_joint_targets_mp(struct MpHero *);
 extern s32 hero_camera_option_active_mp(void *);
-extern void hero_aim_pitch_update_mp(u8 *);
-extern void hero_idle_look_mp(u8 *);
-extern void hero_look_at_target_mp(u8 *);
-extern void func_L39_0063EE70_00663DA8(u8 *);
-extern void hero_joint_springs_update_mp(u8 *);
-extern void hero_joint_springs_reset_mp(u8 *);
+extern void hero_aim_pitch_update_mp(struct MpHero *);
+extern void hero_idle_look_mp(struct MpHero *);
+extern void hero_look_at_target_mp(struct MpHero *);
+extern void func_L39_0063EE70_00663DA8(struct MpHero *);
+extern void hero_joint_springs_update_mp(struct MpHero *);
+extern void hero_joint_springs_reset_mp(struct MpHero *);
 extern void vidcomic_rocket_trail_effects(s32);
-extern void hero_moby_sync_mp(u8 *);
-extern void hero_update_joints_mp(u8 *, s32);
-extern void hero_items_update_mp(u8 *);
-extern void hero_mobys_hide_mp(u8 *);
-extern void hero_mobys_show_mp(u8 *);
-extern void hero_squash_stretch_mp(u8 *);
-extern void hero_footsteps_update_mp(u8 *);
-extern void hero_camera_update_mp(u8 *);
+extern void hero_moby_sync_mp(struct MpHero *);
+extern void hero_update_joints_mp(struct MpHero *, s32);
+extern void hero_items_update_mp(struct MpHero *);
+extern void hero_mobys_hide_mp(struct MpHero *);
+extern void hero_mobys_show_mp(struct MpHero *);
+extern void hero_squash_stretch_mp(struct MpHero *);
+extern void hero_footsteps_update_mp(struct MpHero *);
+extern void hero_camera_update_mp(struct MpHero *);
 extern void moby_colour_pulse_update(void *, void *);
 extern void moby_env_transition_apply(void *);
-extern void hero_shadow_update_mp(u8 *);
-extern void hero_camera_publish_mp(u8 *);
-extern s32 hero_recent_state_mp(u8 *, s32, s32);
-extern void hero_remote_sync_mp(u8 *);
+extern void hero_shadow_update_mp(struct MpHero *);
+extern void hero_camera_publish_mp(struct MpHero *);
+extern s32 hero_recent_state_mp(struct MpHero *, s32, s32);
+extern void hero_remote_sync_mp(struct MpHero *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} HeroRemoteVehicleUnk2D0;
+
 
 /* Decodes the scrambled 32-bit value kept at scrambled: the byte there and its address select
    eight table bytes, gathered into work and unmasked with XOR. Returns 0 when the byte is 0. */
@@ -300,13 +314,13 @@ static __inline__ u32 Dec_00663DA8(u8 *scrambled) {
     return r;
 }
 
-/* Returns 1 when the hero has a camera whose byte at +0x27B is set and his state is st. */
-static __inline__ s32 IsState_00663DA8(u8 *ratchet, u32 state) {
+/* Returns 1 when the hero has a camera whose byte is set and his state is st. */
+static __inline__ s32 IsState_00663DA8(struct MpHero *ratchet, u32 state) {
     u8 matches;
 
-    if (*(u8 **)(ratchet + 0x2530) != 0) {
+    if ((u8 *)ratchet->own_camera != 0) {
         matches = 0;
-        if ((*(u8 **)(ratchet + 0x2530))[0x27B] != 0 && (Dec_00663DA8(ratchet + 0x19E4) ^ state) == 0) {
+        if (((u8 *)ratchet->own_camera)[0x27B] != 0 && (Dec_00663DA8(&ratchet->state) ^ state) == 0) {
             matches |= 1;
         }
     } else {
@@ -357,27 +371,27 @@ static __inline__ void SetF_00663DA8(u8 *scrambled, f32 value) {
    his packet's weapons and camera, runs movement, collision, weapons and animation, rolls him
    back to an earlier position if he leaves the world bounds, and applies the received position
    and health. */
-void hero_update_remote_mp(u8 *ratchet) {
-    u8 *q;
+void hero_update_remote_mp(struct MpHero *ratchet) {
+    struct HeroRemoteVehicle *q;
     s32 airborne;
 
-    if (ratchet[0x24FC] != 0) {
-        if (ratchet[0x24FA] & 0x40) {
-            (*(HeroRemoteMethods **)(ratchet + 0x14))->f34(ratchet, 0x8E, 1, 0, 1);
-            ratchet[0x24FC] = 0;
+    if (ratchet->unk_24FC != 0) {
+        if (ratchet->unk_24FA & 0x40) {
+            ((struct HeroRemoteMethods *)ratchet->vtable)->unk_34(ratchet, 0x8E, 1, 0, 1);
+            ratchet->unk_24FC = 0;
         } else {
-            s8 b = *(s8 *)(ratchet + 0x24F9);
+            s8 b = ratchet->unk_24F9;
 
             if (b & 0xF0) {
-                if (*(s32 *)(ratchet + 0x24D0) == 4 || *(s8 *)(ratchet + 0x2502) == (b >> 4) - 1) {
+                if (ratchet->unk_24D0 == 4 || ratchet->team_2502 == (b >> 4) - 1) {
                     f32 *impulse;
                     u8 found;
 
                     found = IsState_00663DA8(ratchet, 0x31);
-                    impulse = (f32 *)(ratchet + 0x24EC);
+                    impulse = &ratchet->unk_24EC;
                     if (!found) {
-                        moby_hit_flash_start_front(*(void **)(ratchet + 0x2524), ratchet + 0x2504);
-                        (*(HeroRemoteMethods **)(ratchet + 0x14))->f34(ratchet, 0x16, 1, 0, 1);
+                        moby_hit_flash_start_front((void *)ratchet->body_moby, &ratchet->unk_2504);
+                        ((struct HeroRemoteMethods *)ratchet->vtable)->unk_34(ratchet, 0x16, 1, 0, 1);
                     }
                     {
                         vu0_v4 push;
@@ -386,22 +400,22 @@ void hero_update_remote_mp(u8 *ratchet) {
                         push.y = impulse[1];
                         push.z = impulse[2];
                         push.w = 0.0f;
-                        vec_add_ba(ratchet + 0x120, ratchet + 0x120, &push);
-                        vec_add_ab(ratchet + 0x140, ratchet + 0x140, &push);
+                        vec_add_ba(&ratchet->velocity, &ratchet->velocity, &push);
+                        vec_add_ab(&ratchet->outside_push, &ratchet->outside_push, &push);
                     }
-                    *(s8 *)(ratchet + 0x2502) = -1;
-                    ratchet[0x24FC] = 0;
+                    ratchet->team_2502 = -1;
+                    ratchet->unk_24FC = 0;
                 }
-            } else if (ratchet[0x24FA] & 0x20) {
-                ratchet[0x24FC] = 0;
+            } else if (ratchet->unk_24FA & 0x20) {
+                ratchet->unk_24FC = 0;
             } else {
                 f32 *impulse;
                 u8 found;
 
                 found = IsState_00663DA8(ratchet, 0x31);
-                impulse = (f32 *)(ratchet + 0x24EC);
+                impulse = &ratchet->unk_24EC;
                 if (!found) {
-                    (*(HeroRemoteMethods **)(ratchet + 0x14))->f34(ratchet, 0x16, 1, 0, 1);
+                    ((struct HeroRemoteMethods *)ratchet->vtable)->unk_34(ratchet, 0x16, 1, 0, 1);
                 }
                 {
                     vu0_v4 push;
@@ -410,60 +424,60 @@ void hero_update_remote_mp(u8 *ratchet) {
                     push.y = impulse[1];
                     push.z = impulse[2];
                     push.w = 0.0f;
-                    vec_add_ba(ratchet + 0x120, ratchet + 0x120, &push);
-                    vec_add_ab(ratchet + 0x140, ratchet + 0x140, &push);
+                    vec_add_ba(&ratchet->velocity, &ratchet->velocity, &push);
+                    vec_add_ab(&ratchet->outside_push, &ratchet->outside_push, &push);
                 }
-                ratchet[0x24FC] = 0;
+                ratchet->unk_24FC = 0;
             }
         }
     }
-    *(s16 *)(ratchet + 0x19E2) = 0;
-    *(s16 *)(ratchet + 0x19E0) = 0;
+    ratchet->unk_19E2 = 0;
+    ratchet->unk_19E0 = 0;
     hero_remote_apply_weapons_mp(ratchet);
     hero_remote_camera_mp(ratchet);
     hero_anim_advance_mp(ratchet);
-    (*(HeroRemoteMethods **)(ratchet + 0x14))->f28(ratchet);
+    ((struct HeroRemoteMethods *)ratchet->vtable)->unk_28(ratchet);
     hero_update_mp(ratchet);
-    if (*(f32 *)(ratchet + 0xA0) < 2.0f || 1021.0f < *(f32 *)(ratchet + 0xA0) ||
-        *(f32 *)(ratchet + 0xA4) < 2.0f || 1021.0f < *(f32 *)(ratchet + 0xA4) ||
-        *(f32 *)(ratchet + 0xA8) < 2.0f || 1021.0f < *(f32 *)(ratchet + 0xA8)) {
-        if (*(s32 *)(ratchet + 0x234C) >= 2) {
-            *(s32 *)(ratchet + 0x234C) -= 1;
-            *(s32 *)(ratchet + 0x2348) = (*(s32 *)(ratchet + 0x2348) + 31) % 32;
+    if (ratchet->position.x < 2.0f || 1021.0f < ratchet->position.x ||
+        ratchet->position.y < 2.0f || 1021.0f < ratchet->position.y ||
+        ratchet->position.z < 2.0f || 1021.0f < ratchet->position.z) {
+        if (ratchet->unk_234C >= 2) {
+            ratchet->unk_234C -= 1;
+            ratchet->pos_history_next = (ratchet->pos_history_next + 31) % 32;
         }
-        *(vu0_q *)(ratchet + 0xA0) = *(vu0_q *)(ratchet + 0x1DC0 + *(s32 *)(ratchet + 0x2348) * 16);
+        *(vu0_q *)&ratchet->position = ((vu0_q *)(&ratchet->unk_1DB4[12]))[ratchet->pos_history_next];
     }
     hero_surface_update_mp(ratchet);
     airborne = 0;
-    hero_ledge_search_mp(ratchet, ratchet + 0xA0, ratchet + 0xB0, ratchet + 0x1540);
-    if (*(f32 *)(ratchet + 0x2A8) == 0.0f || *(s16 *)(ratchet + 0x370) != -1 || 10.0f < *(f32 *)(ratchet + 0x2AC)) {
+    hero_ledge_search_mp(ratchet, &ratchet->position, &ratchet->rotation, &ratchet->ledge_hang);
+    if (ratchet->ground_z == 0.0f || ratchet->ground_type != -1 || 10.0f < ratchet->ground_distance) {
         airborne = 1;
     }
-    if (*(s32 *)(ratchet + 0x478) == 0xB || airborne) {
+    if (ratchet->item_in_hand == 0xB || airborne) {
         hero_find_aim_target_mp(ratchet, airborne);
-        if (airborne && (ratchet[0x1A0E] == 0 || *(s32 *)(ratchet + 0x251C) != 0) && ratchet[0x1A0B] == 0 && ratchet[0x15EE] != 0) {
-            ratchet[0x1A13] = 1;
+        if (airborne && (ratchet->no_hold == 0 || ratchet->unk_251C != 0) && ratchet->no_firing == 0 && ratchet->swing_target_in_sight != 0) {
+            ratchet->unk_1A13 = 1;
         }
     }
     hero_l39_update_state_mp(ratchet);
     func_L39_0063EE68_00663DA8(ratchet);
     hero_queued_sounds_update_mp(ratchet);
-    if (*(u8 **)(ratchet + 0x2524) != 0 && (*(u8 **)(ratchet + 0x2524))[0x31] != 0 && *(s32 *)(ratchet + 0x2544) == (D_001D5A1C_sda & 7)) {
+    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0 && ratchet->player_index == (D_001D5A1C_sda & 7)) {
         hero_offset_joint_targets_mp(ratchet);
-    } else if (*(s32 *)(ratchet + 0x4A0) != 0) {
-        *(f32 *)(ratchet + 0xACC) = 0.01f;
-        *(f32 *)(ratchet + 0xB7C) = 0.01f;
+    } else if (ratchet->item_moby_4A0 != 0) {
+        ratchet->unk_ACC = 0.01f;
+        ratchet->unk_B7C = 0.01f;
     }
-    if (ratchet[0x1A08] != 0 || hero_camera_option_active_mp(ratchet) != 0 || (Dec_00663DA8(ratchet + 0x19E4) ^ 1) == 0 ||
-        (Dec_00663DA8(ratchet + 0x19E4) ^ 0x1D) == 0 || *(s32 *)(ratchet + 0x2544) == (D_001D5A1C_sda & 7)) {
+    if (ratchet->wading != 0 || hero_camera_option_active_mp(ratchet) != 0 || (Dec_00663DA8(&ratchet->state) ^ 1) == 0 ||
+        (Dec_00663DA8(&ratchet->state) ^ 0x1D) == 0 || ratchet->player_index == (D_001D5A1C_sda & 7)) {
         hero_aim_pitch_update_mp(ratchet);
     }
-    if (*(u8 **)(ratchet + 0x2524) != 0 && ((*(u8 **)(ratchet + 0x2524))[0x31] != 0 || *(s32 *)(ratchet + 0x1078) != 0)) {
+    if ((u8 *)ratchet->body_moby != 0 && (((u8 *)ratchet->body_moby)[0x31] != 0 || ratchet->hand_gun_target != 0)) {
         hero_idle_look_mp(ratchet);
         hero_look_at_target_mp(ratchet);
     }
     func_L39_0063EE70_00663DA8(ratchet);
-    if (*(u8 **)(ratchet + 0x2524) != 0 && ((*(u8 **)(ratchet + 0x2524))[0x31] != 0 || *(s32 *)(ratchet + 0x1078) != 0)) {
+    if ((u8 *)ratchet->body_moby != 0 && (((u8 *)ratchet->body_moby)[0x31] != 0 || ratchet->hand_gun_target != 0)) {
         hero_joint_springs_update_mp(ratchet);
     } else {
         hero_joint_springs_reset_mp(ratchet);
@@ -472,37 +486,37 @@ void hero_update_remote_mp(u8 *ratchet) {
     hero_moby_sync_mp(ratchet);
     hero_update_joints_mp(ratchet, 0);
     hero_items_update_mp(ratchet);
-    if (ratchet[0x1A0A] != 0) {
+    if (ratchet->can_look != 0) {
         hero_mobys_hide_mp(ratchet);
     } else {
         hero_mobys_show_mp(ratchet);
     }
-    if (*(u8 **)(ratchet + 0x2524) != 0 && (*(u8 **)(ratchet + 0x2524))[0x31] != 0) {
+    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
         hero_squash_stretch_mp(ratchet);
     }
     hero_footsteps_update_mp(ratchet);
     hero_camera_update_mp(ratchet);
-    if (*(s16 *)(ratchet + 0x2504) != 0) {
-        moby_colour_pulse_update(*(void **)(ratchet + 0x2524), ratchet + 0x2504);
+    if (ratchet->unk_2504 != 0) {
+        moby_colour_pulse_update((void *)ratchet->body_moby, &ratchet->unk_2504);
     }
-    if (*(u8 **)(ratchet + 0x2524) != 0 && (*(u8 **)(ratchet + 0x2524))[0x31] != 0) {
-        moby_env_transition_apply(*(void **)(ratchet + 0x2524));
+    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
+        moby_env_transition_apply((void *)ratchet->body_moby);
     }
-    if (*(u8 **)(ratchet + 0x2524) != 0 && (*(u8 **)(ratchet + 0x2524))[0x31] != 0) {
+    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
         hero_shadow_update_mp(ratchet);
     }
     if (hero_camera_option_active_mp(ratchet) != 0) {
-        *(s32 *)(ratchet + 0x2450) = 0x20;
+        ratchet->camera_request = 0x20;
     }
     hero_camera_publish_mp(ratchet);
-    q = *(u8 **)(ratchet + 0x2528);
-    if (q != 0 && (*(u8 **)(q + 0x2D8) == ratchet || *(u8 **)(q + 0x2DC) == ratchet)) {
-        *(vu0_q *)(ratchet + 0xA0) = *(vu0_q *)(*(u8 **)(q + 0x2D0) + 0x10);
+    q = ratchet->vehicle;
+    if (q != 0 && ((u8 *)q->unk_2D8 == ratchet || (u8 *)q->unk_2DC == ratchet)) {
+        *(vu0_q *)&ratchet->position = ((HeroRemoteVehicleUnk2D0 *)q->unk_2D0)->unk_10;
     }
-    if ((Dec_00663DA8(ratchet + 0x19E4) ^ 0x90) != 0 && hero_recent_state_mp(ratchet, 0x90, 10) == 0) {
-        Lnk_00663DA8 *link = *(Lnk_00663DA8 **)(ratchet + 0x2558);
-        if (link != 0 && link->p4 != 0) {
-            SetF_00663DA8(ratchet + 0x2476, link->p4->f44);
+    if ((Dec_00663DA8(&ratchet->state) ^ 0x90) != 0 && hero_recent_state_mp(ratchet, 0x90, 10) == 0) {
+        Lnk_00663DA8 *link = (struct Lnk_00663DA8 *)ratchet->net_data;
+        if (link != 0 && link->unk_04 != 0) {
+            SetF_00663DA8(ratchet->health, link->unk_04->unk_44);
         }
     }
     hero_remote_sync_mp(ratchet);
@@ -512,27 +526,24 @@ void hero_update_remote_mp(u8 *ratchet) {
 /* localdecomp:start func_L39_00664760 */
 #include "vu0.h"
 
-typedef union HeroRemoteSyncDecodeBuf {
-    u8 b[8];
-    u32 w[2];
-} HeroRemoteSyncDecodeBuf;
 
-extern s32 D_001D5A1C_sda;
-extern u8 hero_value_decode_table[];
 extern void copy_memory_aligned(void *, void *, s32);
-extern void unpack_angles_mp(void *, void *);
-extern s32 hero_recent_state_mp(u8 *, s32, s32);
 extern f32 angle_between(f32, f32);
-extern void mat3_from_euler_vu0(f32 *, f32 *);
 extern void hero_turn_towards_mp(void *, s32, f32, f32, f32);
 extern s32 points_within_radius(f32, void *, void *);
 extern void hero_place_mp(void *, void *, void *, s32, s32, s32, s32);
 extern void net_advance_player_state(void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x98];
+    /* 0x98 */ u8 *next_packet;
+} HeroRemoteCameraMpData;
+
+
 /* Decodes the scrambled 32-bit value kept at scrambled: the byte there and its address select
    eight table bytes, gathered into work and unmasked with XOR. Returns 0 when the byte is 0. */
 static __inline__ u32 decode_00664760(u8 *scrambled) {
-    HeroRemoteSyncDecodeBuf work;
+    HeroRemoteStateDecodeBuf work;
     s32 index;
     s32 k;
     s32 m;
@@ -562,13 +573,13 @@ static __inline__ void set_00664760(vu0_v4 *dest, f32 *source) {
     ((s32 *)dest)[3] = 0;
 }
 
-/* Returns 1 when the hero has a camera whose byte at +0x27B is set and his state is st. */
-static __inline__ s32 flag_00664760(u8 *ratchet, u32 state) {
+/* Returns 1 when the hero has a camera whose byte is set and his state is st. */
+static __inline__ s32 flag_00664760(struct MpHero *ratchet, u32 state) {
     u8 matches;
 
-    if (*(u8 **)(ratchet + 0x2530) != 0) {
+    if ((u8 *)ratchet->own_camera != 0) {
         matches = 0;
-        if ((*(u8 **)(ratchet + 0x2530))[0x27B] != 0 && (decode_00664760(ratchet + 0x19E4) ^ state) == 0) {
+        if (((u8 *)ratchet->own_camera)[0x27B] != 0 && (decode_00664760(&ratchet->state) ^ state) == 0) {
             matches |= 1;
         }
     } else {
@@ -580,14 +591,14 @@ static __inline__ s32 flag_00664760(u8 *ratchet, u32 state) {
 /* Keeps a remote player in step with his network packets: notes where he was, reads the next
    packet's position and state, changes his state or facing to match, sets up the position
    correction, fires any queued placement event and advances the packet frame. */
-void hero_remote_sync_mp(u8 *ratchet) {
-    u8 *net_data = *(u8 **)(ratchet + 0x2558);
-    u8 *q = *(u8 **)(net_data + 0xC44);
+void hero_remote_sync_mp(struct MpHero *ratchet) {
+    struct NetRecord *net_data = ratchet->net_data;
+    u8 *q = net_data->unk_C44;
     u8 *packet;
-    u8 *next_packet;
+    struct HeroRemoteSyncNextPacket *next_packet;
     s32 frame;
 
-    if (q != 0 && (net_data[0xC42] == 0 || D_001D5A1C_sda - *(s32 *)(net_data + 0xC3C) >= *(s8 *)(net_data + 0xC41))) {
+    if (q != 0 && (net_data->unk_C42 == 0 || D_001D5A1C_sda - net_data->unk_C3C >= net_data->unk_C41)) {
         packet = q;
     } else {
         packet = 0;
@@ -595,24 +606,24 @@ void hero_remote_sync_mp(u8 *ratchet) {
     if (packet == 0) {
         return;
     }
-    frame = (*(u8 **)(ratchet + 0x2558))[0xC31];
+    frame = (ratchet->net_data)[0xC31];
     if (frame == 2) {
-        *(vu0_q *)(ratchet + 0x4D40) = *(vu0_q *)(ratchet + 0xA0);
-        *(vu0_q *)(ratchet + 0x4D70) = *(vu0_q *)(ratchet + 0xB0);
-        ratchet[0x4D24] = decode_00664760(ratchet + 0x19E4);
-        *(s32 *)(ratchet + 0x4D88) = packet[0x16];
+        *(vu0_q *)&ratchet->unk_4D40 = *(vu0_q *)&ratchet->position;
+        *(vu0_q *)&ratchet->unk_4D70 = *(vu0_q *)&ratchet->rotation;
+        ratchet->recorded_state = decode_00664760(&ratchet->state);
+        ratchet->unk_4D88 = packet[0x16];
         {
-            u8 *c = *(u8 **)(*(u8 **)(ratchet + 0x2558) + 0xC44);
+            HeroRemoteCameraMpData *c = ((struct NetRecord *)ratchet->net_data)->unk_C44;
 
             next_packet = 0;
             if (c != 0) {
-                next_packet = *(u8 **)(c + 0x98);
+                next_packet = c->next_packet;
             }
         }
         if (next_packet == 0) {
             goto end;
         }
-        if (next_packet[0x16] != (packet[0x16] + 1) % 256) {
+        if (((u8 *)next_packet)[0x16] != (packet[0x16] + 1) % 256) {
             goto end;
         }
         {
@@ -620,28 +631,28 @@ void hero_remote_sync_mp(u8 *ratchet) {
             f32 correction_range;
 
             ((s32 *)&next_position)[3] = 0;
-            if (*(u32 *)(next_packet + 0x14) & 0x1000000) {
-                u8 next_state = next_packet[0x6C];
+            if (next_packet->unk_14 & 0x1000000) {
+                u8 next_state = next_packet->next_state;
 
-                copy_memory_aligned(&next_position, next_packet + 0x6D, 12);
-                if (decode_00664760(ratchet + 0x19E4) == next_state) {
+                copy_memory_aligned(&next_position, (u8 *)next_packet + 0x6D, 12);
+                if (decode_00664760(&ratchet->state) == next_state) {
                     goto copy;
                 }
                 if (next_state != 0) {
-                    if ((decode_00664760(ratchet + 0x19E6) ^ 0x14) != 0) {
+                    if ((decode_00664760(ratchet->state_type) ^ 0x14) != 0) {
                         goto copy;
                     }
                     if (next_state == 0x76) {
                         goto copy;
                     }
                 }
-                if ((decode_00664760(ratchet + 0x19E4) ^ 0x37) == 0) {
+                if ((decode_00664760(&ratchet->state) ^ 0x37) == 0) {
                     goto copy;
                 }
                 if (next_state == 0x37) {
                     goto copy;
                 }
-                if ((decode_00664760(ratchet + 0x19E4) ^ 0x66) == 0) {
+                if ((decode_00664760(&ratchet->state) ^ 0x66) == 0) {
                     goto copy;
                 }
                 if (next_state == 0x16) {
@@ -650,16 +661,16 @@ void hero_remote_sync_mp(u8 *ratchet) {
                 if (next_state == 0x2B) {
                     goto copy;
                 }
-                if ((decode_00664760(ratchet + 0x19E4) ^ 0x8F) == 0) {
+                if ((decode_00664760(&ratchet->state) ^ 0x8F) == 0) {
                     goto copy;
                 }
-                if ((decode_00664760(ratchet + 0x19E4) ^ 0x8E) == 0) {
+                if ((decode_00664760(&ratchet->state) ^ 0x8E) == 0) {
                     goto copy;
                 }
-                if ((decode_00664760(ratchet + 0x19E4) ^ 0x22) == 0) {
+                if ((decode_00664760(&ratchet->state) ^ 0x22) == 0) {
                     goto copy;
                 }
-                if ((decode_00664760(ratchet + 0x19E4) ^ 0x31) == 0 && *(s32 *)(ratchet + 0x2F0) < 501) {
+                if ((decode_00664760(&ratchet->state) ^ 0x31) == 0 && ratchet->state_timer < 501) {
                     goto copy;
                 }
                 {
@@ -671,77 +682,77 @@ void hero_remote_sync_mp(u8 *ratchet) {
                 if (hero_recent_state_mp(ratchet, 0x8F, 10)) {
                     goto copy;
                 }
-                if ((decode_00664760(ratchet + 0x19E4) ^ 0x16) == 0 && *(s32 *)(ratchet + 0x2F0) < 33) {
+                if ((decode_00664760(&ratchet->state) ^ 0x16) == 0 && ratchet->state_timer < 33) {
                     goto copy;
                 }
-                if ((decode_00664760(ratchet + 0x19E6) ^ 0x14) == 0 && *(s32 *)(ratchet + 0x2F0) < 176) {
+                if ((decode_00664760(ratchet->state_type) ^ 0x14) == 0 && ratchet->state_timer < 176) {
                     goto copy;
                 }
-                (*(void (**)(void *, s32, s32, s32, s32))(*(u8 **)(ratchet + 0x14) + 0x34))(ratchet, next_state, 1, 1, 1);
+                (*(void (**)(void *, s32, s32, s32, s32))((u8 *)ratchet->vtable + 0x34))(ratchet, next_state, 1, 1, 1);
 copy:
                 {
                 vu0_v4 next_rotation __attribute__((aligned(16)));
                 s32 b4;
 
-                copy_memory_aligned(&b4, next_packet + 0x68, 4);
+                copy_memory_aligned(&b4, next_packet->unk_68, 4);
                 unpack_angles_mp(&next_rotation, &b4);
                 ((s32 *)&next_rotation)[3] = 0;
-                if ((decode_00664760(ratchet + 0x19E6) ^ 0xE) != 0 &&
-                    angle_between(*(f32 *)(ratchet + 0xB8), ((f32 *)&next_rotation)[2]) > 229.18311f) {
+                if ((decode_00664760(ratchet->state_type) ^ 0xE) != 0 &&
+                    angle_between(ratchet->rotation.z, ((f32 *)&next_rotation)[2]) > 229.18311f) {
                     vu0_v4 n[3];
 
-                    *(f32 *)(ratchet + 0xFD0) = ((f32 *)&next_rotation)[2];
+                    ratchet->move_yaw = ((f32 *)&next_rotation)[2];
                     mat3_from_euler_vu0((f32 *)n, (f32 *)&next_rotation);
-                    *(vu0_q *)(ratchet + 0xFC0) = *(vu0_q *)&n[0];
+                    *(vu0_q *)&ratchet->move_dir = *(vu0_q *)&n[0];
                     hero_turn_towards_mp(ratchet, 0, 0.288000017f, 0.648f, 0.488692194f);
                 }
                 }
             } else {
-                ((f32 *)&next_position)[0] = *(u16 *)(next_packet + 0x10) * 0.015625f;
-                ((f32 *)&next_position)[1] = *(u16 *)(next_packet + 0x12) * 0.015625f;
-                ((f32 *)&next_position)[2] = *(u16 *)(next_packet + 0x14) * 0.015625f;
+                ((f32 *)&next_position)[0] = next_packet->unk_10 * 0.015625f;
+                ((f32 *)&next_position)[1] = next_packet->unk_12 * 0.015625f;
+                ((f32 *)&next_position)[2] = (u16)next_packet->unk_14 * 0.015625f;
             }
             correction_range = 0.3f;
-            if (*(u32 *)(next_packet + 0x14) & 0x1000000) {
+            if (next_packet->unk_14 & 0x1000000) {
                 correction_range = 0.2f;
             }
-            vec_sub_ab(ratchet + 0x4D50, ratchet + 0x4D30, &next_position);
-            if ((decode_00664760(ratchet + 0x19E6) ^ 0xE) != 0) {
-                if (points_within_radius(correction_range, ratchet + 0xA0, &next_position) == 0) {
-                    ratchet[0x4D23] = 4;
-                    vec_sub_ab(ratchet + 0x4D50, ratchet + 0x4D30, ratchet + 0x4D40);
+            vec_sub_ab(&ratchet->unk_4D50, &ratchet->received_position, &next_position);
+            if ((decode_00664760(ratchet->state_type) ^ 0xE) != 0) {
+                if (points_within_radius(correction_range, &ratchet->position, &next_position) == 0) {
+                    ratchet->unk_4D23 = 4;
+                    vec_sub_ab(&ratchet->unk_4D50, &ratchet->received_position, &ratchet->unk_4D40);
                     goto end;
                 }
             }
-            if ((decode_00664760(ratchet + 0x19E6) ^ 0xE) != 0) {
-                ratchet[0x4D23] = 0;
+            if ((decode_00664760(ratchet->state_type) ^ 0xE) != 0) {
+                ratchet->unk_4D23 = 0;
             }
         }
     }
 end:
-    if (frame >= ratchet[0x255F] && ratchet[0x255E] == packet[0x16]) {
-        if (decode_00664760(ratchet + 0x19E4) != ratchet[0x255D]) {
+    if (frame >= ratchet->unk_255F && ratchet->unk_255E == packet[0x16]) {
+        if (decode_00664760(&ratchet->state) != ratchet->unk_255D) {
             vu0_v4 v0 __attribute__((aligned(16)));
             vu0_v4 v1 __attribute__((aligned(16)));
 
-            set_00664760(&v0, (f32 *)(ratchet + 0x2560));
-            set_00664760(&v1, (f32 *)(ratchet + 0x256C));
-            if (ratchet[0x255D] != 0x76) {
-                if (ratchet[0x255D] != 0x39 ||
-                    ((decode_00664760(ratchet + 0x19E4) ^ 0x8F) != 0 && (decode_00664760(ratchet + 0x19E4) ^ 0x39) != 0 &&
-                     (decode_00664760(ratchet + 0x19E7) ^ 0x8F) != 0)) {
-                    hero_place_mp(ratchet, &v0, &v1, ratchet[0x255D], 0, 0, 0);
+            set_00664760(&v0, (f32 *)ratchet->unk_2560);
+            set_00664760(&v1, (f32 *)ratchet->unk_256C);
+            if (ratchet->unk_255D != 0x76) {
+                if (ratchet->unk_255D != 0x39 ||
+                    ((decode_00664760(&ratchet->state) ^ 0x8F) != 0 && (decode_00664760(&ratchet->state) ^ 0x39) != 0 &&
+                     (decode_00664760(ratchet->prev_state) ^ 0x8F) != 0)) {
+                    hero_place_mp(ratchet, &v0, &v1, ratchet->unk_255D, 0, 0, 0);
                 }
             }
         }
-        ratchet[0x255D] = 0;
-        ratchet[0x255F] = 0xFF;
+        ratchet->unk_255D = 0;
+        ratchet->unk_255F = 0xFF;
     }
-    (*(u8 **)(ratchet + 0x2558))[0xC31]++;
-    if ((*(u8 **)(ratchet + 0x2558))[0xC31] == 4) {
-        net_advance_player_state(*(u8 **)(ratchet + 0x2558));
-        if (++ratchet[0x4D22] >= 11) {
-            ratchet[0x4D20] = 1;
+    (ratchet->net_data)[0xC31]++;
+    if ((ratchet->net_data)[0xC31] == 4) {
+        net_advance_player_state(ratchet->net_data);
+        if (++ratchet->unk_4D22 >= 11) {
+            ratchet->unk_4D20 = 1;
         }
     }
 }
@@ -756,26 +767,26 @@ typedef union HeroRemoteWeaponDecodeBuf {
 
 typedef struct HeroRemotePlayerData {
     u8 pad0[0x48];
-    u32 w48;
+    u32 unk_48;
     u8 pad4C[0x80 - 0x4C];
-    u16 h80;
-    u16 h82;
-    u16 h84;
+    u16 unk_80;
+    u16 unk_82;
+    u16 unk_84;
 } HeroRemotePlayerData;
 
 typedef struct HeroRemoteNetData {
     u32 pad0;
-    HeroRemotePlayerData *p4;
+    HeroRemotePlayerData *unk_04;
 } HeroRemoteNetData;
 
 typedef struct HeroRemoteWeaponView {
     u8 pad0[0x478];
-    u32 w478;
+    u32 unk_478;
     u8 pad47C[0x1A19 - 0x47C];
-    u8 b1A19;
+    u8 unk_1A19;
     u8 pad1A1A[0x1A40 - 0x1A1A];
     u8 owned_weapons;
-    u8 b1A41;
+    u8 unk_1A41;
     u8 pad1A42[0x1A52 - 0x1A42];
     u8 weapon_ammo[16];
     u8 pad1A62[0x2558 - 0x1A62];
@@ -786,7 +797,6 @@ extern u8 hero_weapon_bits_decode_table[];
 extern u8 hero_weapon_bits_spare_handle[];
 extern u8 hero_value16_decode_table[];
 extern u8 hero_value16_spare_handle[];
-extern u32 mp_menu_frame_count;
 extern void mp_weapon_give(void *, s32, s32);
 
 /* Picks the table slot for a new write of the scrambled value at scrambled: a first write takes
@@ -896,16 +906,18 @@ static __inline__ void Set32E_00665568(u8 *scrambled, u32 value) {
     }
 }
 
-/* Applies the weapon data in a remote player's packet: selects weapons newly added to the owned
-   mask, stores both weapon masks, updates the per-weapon ammo flags and stores the received
-   value at +0x478 when it differs. */
-void hero_remote_apply_weapons_mp(u8 *ratchet) {
+/*
+ * Applies the weapon data in a remote player's packet: selects weapons newly added to the owned
+ * mask, stores both weapon masks, updates the per-weapon ammo flags and stores the received value
+ * when it differs.
+ */
+void hero_remote_apply_weapons_mp(struct MpHero *ratchet) {
     HeroRemoteWeaponView *self = (HeroRemoteWeaponView *)ratchet;
     s32 weapon;
     s32 added;
     s32 i;
 
-    added = self->net_data->p4->h80 & (((s16)Dec16C_00665568(&self->owned_weapons) ^ self->net_data->p4->h80));
+    added = self->net_data->unk_04->unk_80 & (((s16)Dec16C_00665568(&self->owned_weapons) ^ self->net_data->unk_04->unk_80));
     if (added != 0) {
         for (i = 0; i < 16; i++) {
             if ((added >> i) & 1) {
@@ -913,23 +925,23 @@ void hero_remote_apply_weapons_mp(u8 *ratchet) {
             }
         }
     }
-    Set16C_00665568(&self->owned_weapons, self->net_data->p4->h80);
-    Set16C_00665568(&self->b1A41, self->net_data->p4->h82);
+    Set16C_00665568(&self->owned_weapons, self->net_data->unk_04->unk_80);
+    Set16C_00665568(&self->unk_1A41, self->net_data->unk_04->unk_82);
     for (weapon = 0; weapon < 16; weapon++) {
         if ((u16)Dec16C_00665568(&self->weapon_ammo[weapon]) != 0) {
             if ((1 << weapon) == 0) {
-                if (self->net_data->p4->h84 & 1) {
+                if (self->net_data->unk_04->unk_84 & 1) {
                     Set16C_00665568(&self->weapon_ammo[weapon], 0);
                 }
             }
         } else {
-            if ((self->net_data->p4->h84 >> weapon) & 1) {
+            if ((self->net_data->unk_04->unk_84 >> weapon) & 1) {
                 Set16C_00665568(&self->weapon_ammo[weapon], 1);
             }
         }
     }
-    if (self->net_data->p4->w48 != self->w478) {
-        Set32E_00665568(&self->b1A19, self->net_data->p4->w48);
+    if (self->net_data->unk_04->unk_48 != self->unk_478) {
+        Set32E_00665568(&self->unk_1A19, self->net_data->unk_04->unk_48);
     }
 }
 /* localdecomp:end func_L39_00665568 */

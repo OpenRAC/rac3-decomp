@@ -32,16 +32,16 @@ void rain_drop_spawn(vu0_v4 *pos) {
     vu0_v4 *point = &start;
     f32 have_ray = 0.0f;
     s32 material;
-    *(vu0_q *)&start = *(vu0_q *)pos;
+    start = *pos;
     if (rain_uses_height_map != 0) {
         start.z = height_map_at(&start) + rain_ray_height_margin;
         if (start.z < camera_position[2] + 5.0f) {
-            *(vu0_q *)&end = *(vu0_q *)&start;
+            end = start;
             have_ray = 1.0f;
             end.z = end.z - (rain_ray_height_margin + rain_ray_height_margin) - 2.0f;
         }
     } else if (0.0f < start.x && 0.0f < start.y && start.x < 1024.0f && start.y < 1024.0f) {
-        *(vu0_q *)&end = *(vu0_q *)pos;
+        end = *pos;
         end.z = camera_position[2] - 20.0f;
         have_ray = 1.0f;
     }
@@ -54,7 +54,7 @@ void rain_drop_spawn(vu0_v4 *pos) {
         particle_spawn_ripple(point, rain_ripple_height, -1, rand_range(0.4f, 0.6f), 5250.0f);
     } else {
         vec_sub_ab(&to_hit, &coll_hit_point_thran, camera_position);
-        *(vu0_q *)&to_hit_copy = *(vu0_q *)&to_hit;
+        to_hit_copy = to_hit;
         particle_spawn_fading_anim(&coll_hit_point_thran, (u8)(s32)(vec_length_xy(&to_hit_copy) / 60.0f * 191.0f + 64.0f), 0);
     }
 }

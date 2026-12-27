@@ -1,91 +1,96 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_moby_records.h"
 #include "vu0.h"
 #include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L03_0043BE98 (src/levels/shared/L03_0043BE98.c) */
 /* localdecomp:start func_L03_00438870 */
 extern u8 D_L03_001D66B0[] __attribute__((section(".sdata")));
 extern struct Hero hero_us;
 extern u8 cheat_big_clank_us;
 extern s32 mem_equal(void *, void *, s32);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003893C8(f32, f32);
-extern f32 func_00389468(f32, f32);
-extern f32 func_003887A0(void *);
-extern f32 func_00388800(void *, void *);
-extern f32 func_00388770(void *);
-extern s32 func_00388398(void *);
-extern f32 func_0037E250(f32, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_sub_us(f32, f32);
+extern f32 angle_between_us(f32, f32);
+extern f32 vec_length_xy_us(void *);
+extern f32 vec_distance_xy_us(void *, void *);
+extern f32 vec_length_us(void *);
+extern s32 timer_tick_us(void *);
+extern f32 rand_range_us(f32, f32);
 extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
-void moby_look_at_update(u8 *m, u8 *s, s32 a2, s32 a3, s32 a4) {
+/* Turns two joint layers so a moby looks somewhere: at the point in the look block when one is
+   set, otherwise at the hero when he is close and in view, or in a random direction changed at
+   random intervals. Yaw and pitch are clamped to the block's limits, and the point is cleared for
+   the next frame. */
+void moby_look_at_update_us(struct MobyLookRecord *m, struct AquatosActorLookRecord *s, s32 a2, s32 a3, s32 a4) {
     vu0_v4 delta, target, pos;
     f32 yaw, pitch;
-    f32 rate1 = *(f32 *)(s + 0x120);
-    f32 rate2 = *(f32 *)(s + 0x124);
-    *(s32 *)(s + 0x12C) = a4;
+    f32 rate1 = s->gain;
+    f32 rate2 = s->damping;
+    s->split_to_layers = a4;
     if (!mem_equal(D_L03_001D66B0, s, 16)) {
         __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "=m"(delta) : "m"(*(vu0_v4 *)s), "m"(*(vu0_v4 *)(m + 0x10)) : "vf1", "vf2");
-        yaw = func_003893C8(func_00388A28(delta.x, delta.y), *(f32 *)(m + 0xF8));
-        pitch = -func_00388A28(func_003887A0(&delta), delta.z);
+            : "=m"(delta) : "m"(s->look), "m"(m->pos) : "vf1", "vf2");
+        yaw = angle_sub_us(fast_atan2_us(delta.x, delta.y), m->angle);
+        pitch = -fast_atan2_us(vec_length_xy_us(&delta), delta.z);
     } else {
-        if (((*(u8 *)(s + 0x14C) ^ 1) & 1) &&
-            func_00388800(m + 0x10, &hero_us.pos) < *(f32 *)(s + 0x144) &&
-            func_00389468(*(f32 *)(m + 0xF8), func_00388A28(hero_us.pickup_point.x - *(f32 *)(m + 0x10), hero_us.pickup_point.y - *(f32 *)(m + 0x14))) < *(f32 *)(s + 0x140)) {
-            if (func_00388770(&hero_us.vel) > 0.01f)
-                *(s32 *)(s + 0x15C) = *(s32 *)(s + 0x148);
+        if (((s->unk_14C ^ 1) & 1) &&
+            vec_distance_xy_us(&m->pos, &hero_us.pos) < s->unk_144 &&
+            angle_between_us(m->angle, fast_atan2_us(hero_us.pickup_point.x - m->pos.x, hero_us.pickup_point.y - m->pos.y)) < s->unk_140) {
+            if (vec_length_us(&hero_us.vel) > 0.01f)
+                s->timer_15C = s->timer_15_c;
             else
-                func_00388398(s + 0x15C);
-        } else if (*(s32 *)(s + 0x15C)) {
-            *(s32 *)(s + 0x15C) = 0;
+                timer_tick_us(&s->timer_15C);
+        } else if (s->timer_15C) {
+            s->timer_15C = 0;
             target = *(vu0_v4 *)&hero_us.pickup_point;
         }
-        if (func_00388398(s + 0x158)) {
-            *(s32 *)(s + 0x158) = (s32)func_0037E250((f32)*(s32 *)(s + 0x150), (f32)*(s32 *)(s + 0x154));
-            *(f32 *)(s + 0x164) = func_0037E250(*(f32 *)(s + 0x118), *(f32 *)(s + 0x11C));
-            *(f32 *)(s + 0x160) = func_0037E250(*(f32 *)(s + 0x110), *(f32 *)(s + 0x114));
+        if (timer_tick_us(&s->timer_158)) {
+            s->timer_158 = (s32)rand_range_us((f32)s->unk_150, (f32)s->unk_154);
+            s->yaw_164 = rand_range_us(s->yaw_118, s->yaw_11C);
+            s->pitch = rand_range_us(s->unk_110, s->unk_114);
         }
-        if (*(s32 *)(s + 0x15C) && ((*(u8 *)(s + 0x14C) ^ 1) & 1)) {
+        if (s->timer_15C && ((s->unk_14C ^ 1) & 1)) {
             target = *(vu0_v4 *)&hero_us.pickup_point;
-            pos = *(vu0_v4 *)(m + 0x10);
+            pos = m->pos;
             target.z += hero_us.pickup_point.z - hero_us.pos.z;
-            pos.z += *(f32 *)(s + 0x128);
+            pos.z += s->unk_128;
             __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
                 : "=m"(delta) : "m"(target), "m"(pos) : "vf1", "vf2");
-            yaw = func_003893C8(func_00388A28(delta.x, delta.y), *(f32 *)(m + 0xF8));
-            pitch = -func_00388A28(func_003887A0(&delta), delta.z);
-            *(f32 *)(s + 0x164) = yaw;
-            *(f32 *)(s + 0x160) = pitch;
+            yaw = angle_sub_us(fast_atan2_us(delta.x, delta.y), m->angle);
+            pitch = -fast_atan2_us(vec_length_xy_us(&delta), delta.z);
+            s->yaw_164 = yaw;
+            s->pitch = pitch;
             rate1 *= 3.0f;
             rate2 *= 3.0f;
         } else {
-            yaw = *(f32 *)(s + 0x164);
-            pitch = *(f32 *)(s + 0x160);
-            if ((*(s32 *)(s + 0x14C) & 2) == 0) yaw = pitch = 0.0f;
+            yaw = s->yaw_164;
+            pitch = s->pitch;
+            if ((*(s32 *)&s->unk_14C & 2) == 0) yaw = pitch = 0.0f;
         }
     }
-    if (yaw > *(f32 *)(s + 0x11C)) yaw = *(f32 *)(s + 0x11C);
-    else if (yaw < *(f32 *)(s + 0x118)) yaw = *(f32 *)(s + 0x118);
-    if (pitch > -*(f32 *)(s + 0x110)) pitch = -*(f32 *)(s + 0x110);
-    else if (pitch < -*(f32 *)(s + 0x114)) pitch = -*(f32 *)(s + 0x114);
-    if (*(s32 *)(s + 0x12C)) {
-        f32 x1 = yaw * *(f32 *)(s + 0x138);
+    if (yaw > s->yaw_11C) yaw = s->yaw_11C;
+    else if (yaw < s->yaw_118) yaw = s->yaw_118;
+    if (pitch > -s->unk_110) pitch = -s->unk_110;
+    else if (pitch < -s->unk_114) pitch = -s->unk_114;
+    if (s->split_to_layers) {
+        f32 x1 = yaw * s->unk_138;
         f32 x2;
-        if (*(u16 *)(m + 0x34) & 0x8000) x1 = -x1;
-        *(f32 *)(s + 0x78) = x1;
-        x2 = yaw * *(f32 *)(s + 0x13C);
-        if (*(u16 *)(m + 0x34) & 0x8000) x2 = -x2;
-        *(f32 *)(s + 0xF8) = x2;
-        x1 = pitch * *(f32 *)(s + 0x13C);
-        x2 = pitch * *(f32 *)(s + 0x138);
-        *(f32 *)(s + 0xF4) = x1;
-        *(f32 *)(s + 0x74) = x2;
+        if (m->unk_34 & 0x8000) x1 = -x1;
+        s->unk_78 = x1;
+        x2 = yaw * s->unk_13C;
+        if (m->unk_34 & 0x8000) x2 = -x2;
+        s->unk_F8 = x2;
+        x1 = pitch * s->unk_13C;
+        x2 = pitch * s->unk_138;
+        s->unk_F4 = x1;
+        s->unk_74 = x2;
     }
-    if ((&cheat_big_clank_us)[1]) *(f32 *)(s + 0x80) = 2.75f;
-    joint_layer_drive(m, s + 0x10, a2, rate1, rate2);
-    joint_layer_drive(m, s + 0x90, a3, rate1, rate2);
+    if ((&cheat_big_clank_us)[1]) s->unk_80 = 2.75f;
+    joint_layer_drive(m, s->layer, a2, rate1, rate2);
+    joint_layer_drive(m, s->layer2, a3, rate1, rate2);
     qzero(s);
 }
 /* localdecomp:end func_L03_00438870 */

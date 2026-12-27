@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L01_003B2DE8 (src/levels/shared/L01_003B2DE8.c) */
 /* localdecomp:start func_L01_003B1618 */
 extern s32 level_current_us;
 extern u8 D_00142738[];
@@ -17,6 +16,8 @@ extern s32 hero_camera_allowed(void);
 extern s32 mission_controller_area_get(void);
 extern void help_show(s32, s32);
 
+/* On levels 4 and 12, shows a one-time help message when the terminal qualifies, enough play time
+   has passed and the hero camera check returns 0. */
 void challenge_terminal_show_help_us(void *unused, s32 *event) {
     if (level_current_us == 4) {
         if (*event == 100 && !D_00142738[0] && !camera_setting_us[0] && play_time_ticks_us - help_last_shown_time_us[0] > 216000u &&

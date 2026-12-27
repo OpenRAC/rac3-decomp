@@ -1,47 +1,27 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
 
-/* NTSC-U counterpart of func_L01_005075D8 (src/levels/shared/L01_005063E8.c) */
-typedef struct {
-    u8 pad0[0x1A0];
-    u32 held;                       
-    s32 pressed;                    
-    u8 pad1A8[0x1B8 - 0x1A8];
-    s32 released;                   
-} HeroPad;
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern HeroPad *hero_pad_us;
-extern u8 hero_us[];
+extern struct Hero hero_us;
+extern struct Pad *hero_pad_us;
 
 /* localdecomp:start func_L01_00503668 */
-typedef struct {
-    u8 pad0[0x25C4];
-    s32 state;
-    u8 pad25C8[0x25ED - 0x25C8];
-    u8 no_firing;
-    u8 pad25EE[0x2880 - 0x25EE];
-    s16 quick_switch_tap[2];
-    u8 pad2884[0x28C0 - 0x2884];
-    u8 quick_switch_request; /* taken by hero_quick_switch */
-} HeroQuickSwitchButton;
-extern u8 hero_us[];
-extern HeroPad *hero_pad_us;
 extern s32 message_slots_us[];
 extern s32 help_state_us[];
-extern void func_003883C8(void *a0);
+extern void timer_tick_short_us(void *a0);
 extern void quick_select_tap_set(void);
 
-/* hero_quick_switch_button: Triangle pressed opens a 20-frame window; released inside it, asks for a quick switch */
+/* Triangle pressed opens a 20-frame window; released inside it, asks for a quick switch. */
 void hero_quick_switch_button_us(void) {
-    s16 *tap = ((HeroQuickSwitchButton *)hero_us)->quick_switch_tap;
-    HeroQuickSwitchButton *hero = (HeroQuickSwitchButton *)hero_us;
+    s16 *tap = (u8 *)&((struct Hero *)(&hero_us))->quick_switch_tap;
+    struct Hero *hero = (struct Hero *)(&hero_us);
     s32 state;
 
-    func_003883C8(&tap[0]);
-    func_003883C8(&tap[1]);
+    timer_tick_short_us(&tap[0]);
+    timer_tick_short_us(&tap[1]);
     state = hero->state;
     if (state == 0x37 || state == 0x13 || state == 0x15 || state == 0x88 || state == 0x14) {
         return;
@@ -56,13 +36,13 @@ void hero_quick_switch_button_us(void) {
         return;
     }
     if (hero_pad_us->pressed & 0x10) {
-        hero->quick_switch_tap[0] = 20; /* frames */
+        hero->quick_switch_tap = 20; /* frames */
     }
-    if (hero->quick_switch_tap[0] != 0 && (hero_pad_us->released & 0x10)) {
-        hero->quick_switch_request = 1;
+    if (hero->quick_switch_tap != 0 && (hero_pad_us->raw_released & 0x10)) {
+        hero->quick_switch_pending = 1;
         quick_select_tap_set();
-        if (hero->quick_switch_tap[1] == 0) {
-            hero->quick_switch_tap[1] = 20;
+        if (hero->quick_switch_tapped == 0) {
+            hero->quick_switch_tapped = 20;
         }
     }
 }

@@ -8,10 +8,26 @@
 #define camera_tilted_up_frames_mp D_L39_0024B680_0056F368
 #undef mp_game_cameras
 #define mp_game_cameras D_L39_0024DE80_0056F368
+#undef camera_platform_ride
+#define camera_platform_ride func_L39_00569510_0056F368
 #undef camera_follow_update_mp
 #define camera_follow_update_mp func_L39_0056A7B8_0056F368
+#undef camera_end_of_frame
+#define camera_end_of_frame func_L39_0056ADB0_0056F368
 #undef camera_follow_settings_mp
 #define camera_follow_settings_mp func_L39_0056B080_0056F368
+#undef camera_follow_arm_update
+#define camera_follow_arm_update func_L39_0056F300_0056F368
+#undef copy_matrix_rows3
+#define copy_matrix_rows3 func_L39_00590F60_0056F368
+#undef quat_nlerp_shortest
+#define quat_nlerp_shortest func_L39_005910D8_0056F368
+#undef mat4_from_quat_frontbin
+#define mat4_from_quat_frontbin func_L39_00591240_0056F368
+#undef angle_add
+#define angle_add func_L39_005914C8_0056F368
+#undef matrix_rotation_to_quaternion
+#define matrix_rotation_to_quaternion func_L39_005B8170_0056F368
 #undef hero_local_get
 #define hero_local_get func_L39_0061BF38_0056F368
 

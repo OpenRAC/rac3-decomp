@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_dme_item.h"
 #include "structs/mp_dme.h"
 #include "structs/mp_dme_transport.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 func_00125F40();
@@ -13,8 +15,10 @@ extern SessionApi dme_session_state;
 extern void *dme_alloc_zeroed(u32 size);
 
 /* localdecomp:start dme_get_stream_slot */
-/* dme_get_stream_slot: Return the indexed stream slot, allocating the 2048-entry table on first
- * use. Return null on allocation failure or an invalid index. */
+/*
+ * Return the indexed stream slot, allocating the 2048-entry table on first use. Return null on
+ * allocation failure or an invalid index.
+ */
 ObjectSlot *dme_get_stream_slot(u32 index)
 {
     u32 slotIndex;
@@ -36,8 +40,10 @@ ObjectSlot *dme_get_stream_slot(u32 index)
 /* localdecomp:end dme_get_stream_slot */
 
 /* localdecomp:start dme_read_host_index */
-/* dme_read_host_index: Copy the connection's host index into the output, initially 256 for no
- * host. Return zero or 23 for a null argument. */
+/*
+ * Copy the connection's host index into the output, initially 256 for no host. Return zero or 23
+ * for a null argument.
+ */
 s32 dme_read_host_index(s32 *hostIndex, DmeConnection *connection) {
     if (!hostIndex) {
         return 23;
@@ -59,8 +65,10 @@ extern ObjectUpdate dme_object_update_callbacks[16];
 extern ObjectEvent dme_object_destroy_callbacks[16];
 
 /* localdecomp:start dme_notify_object_created */
-/* dme_notify_object_created: Invoke the create callback for this object ID and creator if both
- * are valid and the type has a handler. */
+/*
+ * Invoke the create callback for this object ID and creator if both are valid and the type has a
+ * handler.
+ */
 void dme_notify_object_created(u32 creator, s32 id) {
     NetObject *object;
     ObjectEvent handler;
@@ -79,8 +87,10 @@ void dme_notify_object_created(u32 creator, s32 id) {
 /* localdecomp:end dme_notify_object_created */
 
 /* localdecomp:start dme_notify_object_update */
-/* dme_notify_object_update: Notify the object's type handler with the client, object ID and
- * changed field index. Index -1 denotes a full update and -2 an ownership change. */
+/*
+ * Notify the object's type handler with the client, object ID and changed field index. Index -1
+ * denotes a full update and -2 an ownership change.
+ */
 void dme_notify_object_update(s32 clientId, s32 id, s32 fieldIndex) {
     NetObject *object;
     ObjectUpdate handler;
@@ -101,8 +111,9 @@ void dme_notify_object_update(s32 clientId, s32 id, s32 fieldIndex) {
 /* localdecomp:end dme_notify_object_update */
 
 /* localdecomp:start dme_notify_object_destroyed */
-/* dme_notify_object_destroyed: Notify the type's destroy callback of the creator and object ID
- * before its storage is released. */
+/*
+ * Notify the type's destroy callback of the creator and object ID before its storage is released.
+ */
 void dme_notify_object_destroyed(u32 creator, s32 id) {
     NetObject *object;
     ObjectEvent handler;
@@ -127,8 +138,10 @@ extern s32 dme_destroy_object(s32);
 extern s32 dme_send_control(DmeConnection *, s32, s32, s32, void *);
 
 /* localdecomp:start dme_destroy_object */
-/* dme_destroy_object: Notify the destroy handler, free the object ID's buffers and return its
- * slot to the creator's range. Return 8 if missing or zero. */
+/*
+ * Notify the destroy handler, free the object ID's buffers and return its slot to the creator's
+ * range. Return 8 if missing or zero.
+ */
 s32 dme_destroy_object(s32 objectId) {
     DmeConnection *connection;
     NetObject *object;
@@ -149,7 +162,7 @@ s32 dme_destroy_object(s32 objectId) {
         dme_session_state.objectState.states[objectId] = 1;
         range = dme_get_client_info(connection, object->creator);
         if (range) {
-            if (objectId < (s32)range->objectBase || objectId >= (s32)((u32)range->objectBase + (u32)range->objectCount))
+            if (objectId < (s32)range->objectBase || objectId >= (s32)(range->objectBase + range->objectCount))
                 dme_session_state.objectState.states[objectId] = 0;
         }
         dme_free_slot(&object->resource20);
@@ -164,8 +177,10 @@ s32 dme_destroy_object(s32 objectId) {
 /* localdecomp:end dme_destroy_object */
 
 /* localdecomp:start dme_destroy_and_announce */
-/* dme_destroy_and_announce: Free the given object ID locally and broadcast its 16-bit ID in
- * message 10. Return zero or an ID or session error. */
+/*
+ * Free the given object ID locally and broadcast its 16-bit ID in message 10. Return zero or an ID
+ * or session error.
+ */
 s32 dme_destroy_and_announce(u32 id) {
     u16 message;
 
@@ -177,7 +192,7 @@ s32 dme_destroy_and_announce(u32 id) {
     }
 
     dme_destroy_object(id);
-    message = (u16)id;
+    message = id;
     dme_send_control(dme_session_state.connection, -1, 10, sizeof(message), &message);
     return 0;
 }
@@ -186,8 +201,10 @@ s32 dme_destroy_and_announce(u32 id) {
 extern DmeConnection *dme_session_connection;
 
 /* localdecomp:start dme_remove_object */
-/* dme_remove_object: Remove an object by ID. Announce its destruction only if the local client
- * created it. Return 8 if missing or zero. */
+/*
+ * Remove an object by ID. Announce its destruction only if the local client created it. Return 8
+ * if missing or zero.
+ */
 s32 dme_remove_object(s32 objectId) {
     DmeConnection *connection = dme_session_connection;
     NetObject *object;
@@ -211,8 +228,10 @@ s32 dme_remove_object(s32 objectId) {
 extern s32 func_001205B0(const char *, const char *);
 
 /* localdecomp:start dme_find_named_object */
-/* dme_find_named_object: Search the creator's active slots on the connection for a matching
- * object name. Return its ID or -1. */
+/*
+ * Search the creator's active slots on the connection for a matching object name. Return its ID or
+ * -1.
+ */
 s32 dme_find_named_object(const char *name, DmeConnection *connection, s32 creator) {
     ClientInfo *range;
     s32 index;
@@ -224,7 +243,7 @@ s32 dme_find_named_object(const char *name, DmeConnection *connection, s32 creat
         if (range) {
             offset = 0;
             while (offset < (s32)range->objectCount) {
-                index = offset++ + (s32)range->objectBase;
+                index = offset++ + range->objectBase;
                 if (dme_session_state.objectState.states[index] != 2)
                     continue;
                 object = dme_object_at(index);
@@ -241,8 +260,9 @@ s32 dme_find_named_object(const char *name, DmeConnection *connection, s32 creat
 /* localdecomp:end dme_find_named_object */
 
 /* localdecomp:start dme_find_free_object_slot */
-/* dme_find_free_object_slot: Return the first unused object ID assigned to this session's local
- * client, or -1 if unavailable. */
+/*
+ * Return the first unused object ID assigned to this session's local client, or -1 if unavailable.
+ */
 s32 dme_find_free_object_slot(void) {
     SessionApi *state = &dme_session_state;
     DmeConnection *connection = state->connection;
@@ -256,8 +276,8 @@ s32 dme_find_free_object_slot(void) {
         return -1;
     }
     for (offset = 0; offset < (s32)range->objectCount; offset++) {
-        if (state->objectState.states[offset + (s32)range->objectBase] != 2) {
-            return offset + (s32)range->objectBase;
+        if (state->objectState.states[offset + range->objectBase] != 2) {
+            return offset + range->objectBase;
         }
     }
     return -1;
@@ -267,8 +287,7 @@ s32 dme_find_free_object_slot(void) {
 extern s32 dme_start_session_join(ObjectRequest *request);
 
 /* localdecomp:start dme_clear_objects */
-/* dme_clear_objects: Destroy live session objects and reset all 4096 reservation states. Return
- * zero. */
+/* Destroy live session objects and reset all 4096 reservation states. Return zero. */
 s32 dme_clear_objects(void) {
     s32 objectId;
 
@@ -283,8 +302,10 @@ s32 dme_clear_objects(void) {
 /* localdecomp:end dme_clear_objects */
 
 /* localdecomp:start dme_session_join_request */
-/* dme_session_join_request: Initialize the response and start a session join from the supplied
- * request. Return the join status or an argument error. */
+/*
+ * Initialize the response and start a session join from the supplied request. Return the join
+ * status or an argument error.
+ */
 s32 dme_session_join_request(ObjectRequest *request, ObjectResponse *response) {
     if (response == 0) {
         return 23;
@@ -303,15 +324,11 @@ s32 dme_session_join_request(ObjectRequest *request, ObjectResponse *response) {
 }
 /* localdecomp:end dme_session_join_request */
 
-typedef struct ObjectTime {
-    u8 pad00[0x50];
-    u32 now;
-} ObjectTime;
-extern ObjectTime *dme_runtime;
+extern DmeRuntime *dme_runtime;
 extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start dme_start_session_join */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 16 diffs: only the block that copies the request's callbacks into D_001A1B70
  * and the connection's words at 0x450 to 0x45C differs: retail loads field40 second and holds
  * leaving's store to the end, this C stores leaving right after its load, and &D_001D86A0 lands in
@@ -362,14 +379,15 @@ extern void dme_send_client_status(DmeConnection *connection, s32 target);
 extern char *func_00120D28(char *dst, const char *src, u32 n);
 extern s32 dme_client_byte(s32 client);
 
-/* dme_start_session_join: Set up the requested session callbacks and object and stream ranges.
- * Notify connected clients and wait up to 30 seconds when no leave callback was supplied.
- * Return the join status. */
+/*
+ * Set up the requested session callbacks and object and stream ranges. Notify connected clients
+ * and wait up to 30 seconds when no leave callback was supplied. Return the join status.
+ */
 s32 dme_start_session_join(ObjectRequest *request) {
     extern s32 dme_set_session_host(DmeConnection *connection, u32 client);
     extern void dme_activate_client(DmeConnection *context, s32 key);
     extern s32 dme_leave_session(DmeConnection *connection);
-    SessionJoinRequest *options = (SessionJoinRequest *)request;
+    SessionJoinRequest *options = request;
     SessionConnection *session;
     ClientInfo *info;
     DmeClient *client;
@@ -386,7 +404,7 @@ s32 dme_start_session_join(ObjectRequest *request) {
     if (options->data == 0) {
         return 0x26;
     }
-    session = (SessionConnection *)options->connection;
+    session = options->connection;
     if (session == 0) {
         return 0x17;
     }
@@ -440,17 +458,17 @@ s32 dme_start_session_join(ObjectRequest *request) {
     }
     /* One past each table marks a range that has yet to be assigned. */
     info->objectBase = 0x1000;
-    info->objectCount = (u16)options->objectCount;
+    info->objectCount = options->objectCount;
     info->streamBase = 0x800;
-    info->streamCount = (u16)options->streamCount;
+    info->streamCount = options->streamCount;
     func_00120D28(info->name, options->name, 11);
     info->name[11] = 0;
     client = session->base.local;
     if (client == 0) {
         return 0x17;
     }
-    client->field0c = options->objectCount;
-    client->field10 = options->streamCount;
+    client->object_count = options->objectCount;
+    client->stream_count = options->streamCount;
     message[0] = 3;
     message[1] = dme_client_byte(session->base.index);
     message[2] = options->objectCount;
@@ -761,7 +779,6 @@ __asm__(
 #endif
 /* localdecomp:end dme_start_session_join */
 /* localdecomp:start dme_request_object */
-/* The object types inside D_001D86A0 (at 0xD2D0, which is D_001E5970). */
 typedef struct {
     u8 pad00[4];
     u32 size;
@@ -800,11 +817,12 @@ typedef struct {
 
 extern u8 dme_object_request_buffer[];
 extern char *func_001206F4(char *dst, const char *src);
-extern s32 dme_client_byte(s32 client);
 
-/* dme_request_object: Find the creator's named object or send its type, initial data, state,
- * delay, filter, lifetime and mode in a create request. Write the known ID or -1. The second
- * argument is unused. Return zero or a validation error. */
+/*
+ * Find the creator's named object or send its type, initial data, state, delay, filter, lifetime
+ * and mode in a create request. Write the known ID or -1. The second argument is unused. Return
+ * zero or a validation error.
+ */
 s32 dme_request_object(s32 *outId, s32 unused, s32 initialState, s32 delay, s32 filterIndex, u32 lifetime, s32 sendMode,
                   u8 *data, const char *name, u32 type, u32 creator) {
     ObjectCreateHeader header;
@@ -846,7 +864,7 @@ s32 dme_request_object(s32 *outId, s32 unused, s32 initialState, s32 delay, s32 
     header.initialState = initialState;
     header.sendMode = sendMode;
     header.objectId = 0;
-    header.time = dme_runtime->now + delay;
+    header.time = dme_runtime->time + delay;
     header.lifetime = lifetime;
     func_0011D380(dme_object_request_buffer, &header, 0x24);
     offset = 0x24;
@@ -880,12 +898,13 @@ typedef struct {
     u8 pad40[4];
 } LocalNetObject;
 
-extern char *func_00120D28(char *dst, const char *src, u32 n);
 extern void *func_0011D534(void *, s32, u32);
 
-/* dme_create_local_object: Allocate a named object of the requested type and copy optional
- * data. Set its ownership, state, delay, filter, lifetime and mode. Write its ID and return
- * zero or an allocation or session error. */
+/*
+ * Allocate a named object of the requested type and copy optional data. Set its ownership, state,
+ * delay, filter, lifetime and mode. Write its ID and return zero or an allocation or session
+ * error.
+ */
 s32 dme_create_local_object(s32 *objectId, s32 ownership, s32 state, s32 delay, s32 filterIndex, s32 lifetime, s32 sendMode, void *data,
                   const char *name, u32 type) {
     LocalNetObject *object;
@@ -956,7 +975,7 @@ s32 dme_create_local_object(s32 *objectId, s32 ownership, s32 state, s32 delay, 
         object->state = state;
         object->mode = sendMode;
         object->flags = filterIndex;
-        object->time = dme_runtime->now + delay;
+        object->time = dme_runtime->time + delay;
         object->data = dme_alloc_zeroed(size);
         object->shadow = dme_alloc_zeroed(size);
         object->clientSendTimes = dme_alloc_zeroed(connection->capacity * 4);
@@ -990,7 +1009,6 @@ s32 dme_create_local_object(s32 *objectId, s32 ownership, s32 state, s32 delay, 
 /* localdecomp:end dme_create_local_object */
 
 /* localdecomp:start dme_create_local_stream */
-/* ObjectSlot (structs/mp_dme_item.h) as the stream opener fills it. */
 typedef struct {
     u8 state;
     u8 flags;
@@ -1014,9 +1032,10 @@ typedef struct {
 
 extern s32 dme_ring_init(DmeRing *ring, u32 capacity, u8 *scratch);
 
-/* dme_create_local_stream: Allocate a local stream and ring of the requested size. Store owner,
- * type, mode, target, flags, channel and priority. Write the stream ID and return a setup
- * status. */
+/*
+ * Allocate a local stream and ring of the requested size. Store owner, type, mode, target, flags,
+ * channel and priority. Write the stream ID and return a setup status.
+ */
 s32 dme_create_local_stream(s32 *streamId, s32 size, s32 owner, u32 type, u32 mode, s32 target, u32 flags,
                   u32 channel, u32 priority) {
     DmeConnection *connection;
@@ -1103,8 +1122,7 @@ s32 dme_create_local_stream(s32 *streamId, s32 size, s32 owner, u32 type, u32 mo
 extern ObjectSlot *dme_stream_at(u32);
 
 /* localdecomp:start dme_activate_stream */
-/* dme_activate_stream: Enable a stream by ID if it belongs to this client. Return zero or an ID
- * or ownership error. */
+/* Enable a stream by ID if it belongs to this client. Return zero or an ID or ownership error. */
 s32 dme_activate_stream(u32 streamId) {
     DmeConnection *connection;
     ObjectSlot *stream;
@@ -1130,8 +1148,6 @@ s32 dme_activate_stream(u32 streamId) {
 
 /* localdecomp:start dme_claim_object */
 extern void dme_notify_object_update(s32, s32, s32);
-extern void *func_0011D534(void *, s32, u32);
-extern s32 dme_client_byte(s32 client);
 
 /* The owner announcement sent to every client: the new owner's client number and the object. */
 typedef struct {
@@ -1141,9 +1157,10 @@ typedef struct {
     u8 pad04[2];
 } OwnerAnnouncement;
 
-/* dme_claim_object: Claim an unowned object by ID. Ask a remote creator via message 11 or
- * assign ownership locally and announce it with message 12. Return zero, 8 if missing or 11 if
- * busy. */
+/*
+ * Claim an unowned object by ID. Ask a remote creator via message 11 or assign ownership locally
+ * and announce it with message 12. Return zero, 8 if missing or 11 if busy.
+ */
 s32 dme_claim_object(s32 id) {
     OwnerSession *session = (OwnerSession *)dme_session_state.connection;
     NetObject *object;
@@ -1177,7 +1194,7 @@ s32 dme_claim_object(s32 id) {
             func_0011D534(&event, 0, sizeof(event));
             event.session = dme_session_state.connection;
             event.owner = object->owner;
-            event.id = id;
+            event.object_id = id;
             event.type = 1;
             event.context = session->ownerContext;
             (*session->onOwnerChange)(&event);
@@ -1196,8 +1213,10 @@ busy:
 extern s32 dme_send_object_changes_ex(s32, s32, s32);
 
 /* localdecomp:start dme_release_object_owner */
-/* dme_release_object_owner: Clear local ownership of the object ID, send a final update and
- * announce release with message 13. Return zero or 8 if not locally owned. */
+/*
+ * Clear local ownership of the object ID, send a final update and announce release with message
+ * 13. Return zero or 8 if not locally owned.
+ */
 s32 dme_release_object_owner(s32 id) {
     OwnerSession *session = (OwnerSession *)dme_session_state.connection;
     NetObject *object;
@@ -1221,7 +1240,7 @@ s32 dme_release_object_owner(s32 id) {
             func_0011D534(&event, 0, sizeof(event));
             event.session = dme_session_state.connection;
             event.owner = object->owner;
-            event.id = id;
+            event.object_id = id;
             event.type = 4;
             event.context = session->ownerContext;
             (*session->onOwnerChange)(&event);
@@ -1251,8 +1270,10 @@ typedef struct {
 } RecipientConnection;
 extern void dme_include_recipient(DmeRecipients *, s32);
 
-/* dme_object_recipients: Build the recipient mask for an object ID by testing its filter
- * against session clients other than the local one. */
+/*
+ * Build the recipient mask for an object ID by testing its filter against session clients other
+ * than the local one.
+ */
 void dme_object_recipients(DmeRecipients *recipients, s32 id) {
     FilteredSession *session = (FilteredSession *)&dme_session_state;
     RecipientConnection *connection = (RecipientConnection *)session->api.connection;
@@ -1268,7 +1289,7 @@ void dme_object_recipients(DmeRecipients *recipients, s32 id) {
     if (object == 0) {
         return;
     }
-    filter = session->filters[object->pad01];
+    filter = session->filters[object->filter_index];
     recipients->first = connection->clientCount;
     recipients->last = -1;
     for (byteIndex = 0; byteIndex < 32; byteIndex++) {
@@ -1320,12 +1341,12 @@ typedef struct SerializedObject {
 } SerializedObject;
 extern ObjectTypeLayout dme_object_type_layouts[16];
 extern s32 dme_object_field_changed(SerializedObject *, s32, u8);
-extern void *func_0011D380(void *, const void *, u32);
 
 /* localdecomp:start dme_pack_object_changes */
-/* dme_pack_object_changes: Pack changed fields of the object into the destination, combining
- * flags and updating bytes used. Force bypasses field delays. Pass the ID to custom checks.
- * Return the number of fields written. */
+/*
+ * Pack changed fields of the object into the destination, combining flags and updating bytes used.
+ * Force bypasses field delays. Pass the ID to custom checks. Return the number of fields written.
+ */
 u8 dme_pack_object_changes(SerializedObject *object, s32 objectId, u8 force, u8 *flags, u8 *destination, u32 *used) {
     ObjectTypeLayout *typeLayout;
     ObjectField *field;
@@ -1373,7 +1394,7 @@ u8 dme_pack_object_changes(SerializedObject *object, s32 objectId, u8 force, u8 
             } else {
                 if (!field->comparisonMode)
                     continue;
-                if (!force && object->lastUpdate[index] + field->delay >= dme_runtime->now)
+                if (!force && object->lastUpdate[index] + field->delay >= dme_runtime->time)
                     continue;
                 source = object->data + typeLayout->layout.offsets[index];
                 shadow = object->shadow + typeLayout->layout.offsets[index];
@@ -1391,7 +1412,7 @@ u8 dme_pack_object_changes(SerializedObject *object, s32 objectId, u8 force, u8 
                 destination += size;
                 *flags |= field->flags;
                 func_0011D380(shadow, source, field->size * field->count);
-                object->lastUpdate[index] = dme_runtime->now;
+                object->lastUpdate[index] = dme_runtime->time;
             }
         }
     }
@@ -1429,9 +1450,10 @@ extern s32 dme_send_to_recipients(s8 channel, DmeConnection *session, u32 type, 
 extern s32 dme_route_message(s8 kind, DmeConnection *connection, s32 target, s32 group, s32 id, s32 size, void *data);
 
 /* localdecomp:start dme_send_object_changes_ex */
-/* dme_send_object_changes_ex: Send changed fields for this object ID to eligible clients,
- * combining the supplied flags and optionally forcing checks. Clear both change masks. Return
- * 23 if missing or zero. */
+/*
+ * Send changed fields for this object ID to eligible clients, combining the supplied flags and
+ * optionally forcing checks. Clear both change masks. Return 23 if missing or zero.
+ */
 s32 dme_send_object_changes_ex(s32 id, s32 sendFlags, s32 force)
 {
     ObjectUpdateHeader header;
@@ -1472,8 +1494,6 @@ s32 dme_send_object_changes_ex(s32 id, s32 sendFlags, s32 force)
 }
 /* localdecomp:end dme_send_object_changes_ex */
 /* localdecomp:start dme_send_full_object */
-/* The header in front of a full object (00170AE0): who created it, its
- * type, filter and state, its owner and id, and its name. */
 typedef struct {
     u8 creator;
     u8 type;
@@ -1508,9 +1528,10 @@ typedef struct {
 } NetObjectCreate;
 
 extern u8 D_1D82A0[];
-/* dme_send_full_object: Send the object ID's full record to one client or broadcast for -1,
- * applying its recipient filter. Update the send times and broadcast shadow. Return zero or a
- * lookup or ownership error. */
+/*
+ * Send the object ID's full record to one client or broadcast for -1, applying its recipient
+ * filter. Update the send times and broadcast shadow. Return zero or a lookup or ownership error.
+ */
 s32 dme_send_full_object(s32 client, s32 id)
 {
     FilteredSession *session;
@@ -1573,7 +1594,7 @@ s32 dme_send_full_object(s32 client, s32 id)
         }
         func_0011D380(D_1D82A0 + used, object->data + typeLayout->layout.offsets[fieldIndex], size);
         used += size;
-        object->lastUpdate[fieldIndex] = dme_runtime->now;
+        object->lastUpdate[fieldIndex] = dme_runtime->time;
     }
     if (object->filter && client == -1) {
         result = dme_send_to_recipients(0x50, connection, 0, 4, used, D_1D82A0, &recipients);
@@ -1581,12 +1602,12 @@ s32 dme_send_full_object(s32 client, s32 id)
         result = dme_send_control(connection, client, 4, used, D_1D82A0);
     }
     if (client == -1) {
-        object->sent = dme_runtime->now;
+        object->sent = dme_runtime->time;
         func_0011D380(object->shadow, object->data, typeLayout->recordSize);
         return 0;
     }
     if (result == 0) {
-        object->clientSent[client] = dme_runtime->now;
+        object->clientSent[client] = dme_runtime->time;
     }
     return 0;
 }
@@ -1598,8 +1619,10 @@ extern s32 dme_ring_append(DmeRing *, u8 *, u32);
 extern s32 dme_ring_normalize(DmeRing *, s32);
 
 /* localdecomp:start dme_write_stream */
-/* dme_write_stream: Append the given data and length to a locally owned stream ID and refresh
- * its contiguous copy. Return zero or a space, ownership or argument error. */
+/*
+ * Append the given data and length to a locally owned stream ID and refresh its contiguous copy.
+ * Return zero or a space, ownership or argument error.
+ */
 s32 dme_write_stream(s32 id, u8 *data, s32 length) {
     s32 result = 0x17;
     s32 available = 0;
@@ -1653,11 +1676,9 @@ typedef struct {
     u8 *shadow;
 } ObjectFieldCall;
 
-s32 dme_field_value_changed(ObjectField *field, u8 *data, u8 *shadow);
+s32 dme_field_value_changed(ObjectField *field, struct DmeShadow *data, struct DmeShadow *shadow);
 
 /* localdecomp:start dme_field_value_changed */
-/* What 00170EE8 reads of a field: its type, its compare mode (1: any change)
- * and the tolerance a change has to exceed. */
 typedef struct {
     u32 offset;
     u32 size;
@@ -1668,9 +1689,11 @@ typedef struct {
     f32 tolerance;
 } ObjectFieldCompare;
 
-/* dme_field_value_changed: Compare a field's current data with its shadow using the declared
- * numeric type, mode and tolerance. Return one for a qualifying change or zero otherwise. */
-s32 dme_field_value_changed(ObjectField *field, u8 *data, u8 *shadow)
+/*
+ * Compare a field's current data with its shadow using the declared numeric type, mode and
+ * tolerance. Return one for a qualifying change or zero otherwise.
+ */
+s32 dme_field_value_changed(ObjectField *field, struct DmeShadow *data, struct DmeShadow *shadow)
 {
     ObjectFieldCompare *comparison = (ObjectFieldCompare *)field;
 
@@ -1749,7 +1772,7 @@ s32 dme_field_value_changed(ObjectField *field, u8 *data, u8 *shadow)
         return (u32)comparison->tolerance < difference;
     }
     case 6: {
-        f32 difference = *(f32 *)data - *(f32 *)shadow;
+        f32 difference = data->unk_00 - shadow->unk_00;
 
         if (difference < 0.0f) {
             difference = -difference;
@@ -1780,33 +1803,33 @@ s32 dme_field_value_changed(ObjectField *field, u8 *data, u8 *shadow)
     case 9: {
         s32 dx = ((s16 *)data)[0] - ((s16 *)shadow)[0];
         s32 dy = ((s16 *)data)[1] - ((s16 *)shadow)[1];
-        s32 dz = ((s16 *)data)[2] - ((s16 *)shadow)[2];
+        s32 dz = (s16)data->unk_04 - (s16)shadow->unk_04;
 
         return !((f32)(dx * dx + dy * dy + dz * dz) <= comparison->tolerance * comparison->tolerance);
     }
     case 10: {
         s32 dx = ((s32 *)data)[0] - ((s32 *)shadow)[0];
-        s32 dy = ((s32 *)data)[1] - ((s32 *)shadow)[1];
+        s32 dy = data->unk_04 - shadow->unk_04;
 
         return !((f32)(dx * dx + dy * dy) <= comparison->tolerance * comparison->tolerance);
     }
     case 11: {
         s32 dx = ((s32 *)data)[0] - ((s32 *)shadow)[0];
-        s32 dy = ((s32 *)data)[1] - ((s32 *)shadow)[1];
+        s32 dy = data->unk_04 - shadow->unk_04;
         s32 dz = ((s32 *)data)[2] - ((s32 *)shadow)[2];
 
         return !((f32)(dx * dx + dy * dy + dz * dz) <= comparison->tolerance * comparison->tolerance);
     }
     case 12: {
-        f32 dx = ((f32 *)data)[0] - ((f32 *)shadow)[0];
+        f32 dx = data->unk_00 - shadow->unk_00;
         f32 dy = ((f32 *)data)[1] - ((f32 *)shadow)[1];
 
         return !(dx * dx + dy * dy <= comparison->tolerance * comparison->tolerance);
     }
     case 13: {
-        f32 dx = ((f32 *)data)[0] - ((f32 *)shadow)[0];
+        f32 dx = data->unk_00 - shadow->unk_00;
         f32 dy = ((f32 *)data)[1] - ((f32 *)shadow)[1];
-        f32 dz = ((f32 *)data)[2] - ((f32 *)shadow)[2];
+        f32 dz = data->unk_08 - shadow->unk_08;
 
         return !(dx * dx + dy * dy + dz * dz <= comparison->tolerance * comparison->tolerance);
     }
@@ -1824,8 +1847,10 @@ s32 dme_field_value_changed(ObjectField *field, u8 *data, u8 *shadow)
 }
 /* localdecomp:end dme_field_value_changed */
 /* localdecomp:start dme_object_field_changed */
-/* dme_object_field_changed: Check the indexed object field against its shadow. Pass the object
- * ID to a mode 5 callback or compare each element. Return the callback result or a change flag. */
+/*
+ * Check the indexed object field against its shadow. Pass the object ID to a mode 5 callback or
+ * compare each element. Return the callback result or a change flag.
+ */
 s32 dme_object_field_changed(SerializedObject *object, s32 objectId, u8 index)
 {
     ObjectTypeLayout *typeLayout;
@@ -1881,8 +1906,6 @@ s32 dme_object_field_changed(SerializedObject *object, s32 objectId, u8 index)
 }
 /* localdecomp:end dme_object_field_changed */
 /* localdecomp:start dme_pack_stream_chunk */
-/* What 001715E8 reads of the slot 0016F130 returns: the object's base address,
- * two positions inside it, and its incoming ring. */
 typedef struct {
     u8 state;
     u8 streamFlags;
@@ -1911,14 +1934,15 @@ typedef struct {
     u16 size;
 } StreamHeader;
 
-extern ObjectSlot *dme_get_stream_slot(u32 index);
-extern void *func_0011D380(void *, const void *, u32);
 extern s32 dme_ring_is_wrapped(DmeRing *, s32 *);
-extern s32 dme_ring_normalize(DmeRing *, s32);
 extern s32 dme_ring_read_pointer(DmeRing *, u8 **);
 
-/* dme_pack_stream_chunk: Write the stream ID, relative offsets and size to the destination,
- * then copy that many queued bytes. Return the header plus payload length or zero on failure. */
+/*
+ * What 001715E8 reads of the slot 0016F130 returns: the object's base address, two positions
+ * inside it, and its incoming ring. Write the stream ID, relative offsets and size to the
+ * destination, then copy that many queued bytes. Return the header plus payload length or zero on
+ * failure.
+ */
 s32 dme_pack_stream_chunk(u8 *destination, s32 id, s32 size) {
     StreamHeader header;
     s32 wrapped;

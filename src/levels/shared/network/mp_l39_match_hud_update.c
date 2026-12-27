@@ -2,24 +2,24 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_network_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_005E0FC8 */
-typedef struct H_005E0FC8 {
-    s16 a;
-    s16 b;
-} H_005E0FC8;
 
 typedef struct MpL39ScoreTable {
-    s32 w0;
-    s32 w4;
+    s32 unk_00;
+    s32 unk_04;
     u8 pad8[0x10];
-    H_005E0FC8 x18[96];
-    s16 h198[58];
-    u8 *p20C;
-    s32 *p210;
+    struct MpScoreTableUnk18 unk_18[96];
+    s16 unk_198[58];
+    u8 *unk_20C;
+    s32 *unk_210;
 } MpL39ScoreTable;
 
-extern u8 *net_game_settings;
+extern struct MpMatchSettings *net_game_settings;
 __asm__(".extern D_00241640, 16");
 extern s32 *local_player_count_ptr;
 extern MpL39ScoreTable mp_score_table;
@@ -67,7 +67,7 @@ void mp_l39_match_hud_update(void)
     f32 fraction_team1;
     f32 fraction_team0;
 
-    mode = *(s32 *)(net_game_settings + 0x180);
+    mode = net_game_settings->mode;
     if (mode == 1) {
         MpL39ScoreTable *match = &mp_score_table;
 
@@ -88,23 +88,23 @@ void mp_l39_match_hud_update(void)
         gui_element_set_flags(0x30014, 1, 1);
         gui_element_set_flags(0x30015, 1, 1);
         gui_element_set_flags(0x30017, 1, 0);
-        mp_sprintf(mp_radar_red_score_text, mp_hud_team_score_format, match->p210[3]);
-        mp_sprintf(mp_radar_blue_score_text, mp_hud_team_score_format, match->p210[2]);
+        mp_sprintf(mp_radar_red_score_text, mp_hud_team_score_format, match->unk_210[3]);
+        mp_sprintf(mp_radar_blue_score_text, mp_hud_team_score_format, match->unk_210[2]);
     } else if (mode == 0) {
         MpL39ScoreTable *match;
 
         gui_element_set_sprite(0x3000F, 0xED33);
         match = &mp_score_table;
-        if (*(f32 *)(match->p20C + 0x128) != *(f32 *)(match->p20C + 0x148)) {
+        if (((struct MpL39MatchHudRecord *)match->unk_20C)->unk_128 != ((struct MpL39MatchHudRecord *)match->unk_20C)->unk_148) {
             mp_hud_flash_frames[0] = 0x3C;
         }
-        if (*(f32 *)(match->p20C + 0x12C) != *(f32 *)(match->p20C + 0x14C)) {
+        if (((struct MpL39MatchHudRecord *)match->unk_20C)->unk_12C != ((struct MpL39MatchHudRecord *)match->unk_20C)->unk_14C) {
             mp_hud_flash_frames[1] = 0x3C;
         }
         mp_hud_flash_colour(0, 0x60FF0000);
         mp_hud_flash_colour(1, 0x600000FF);
-        fraction_team1 = *(f32 *)(match->p20C + 0x14C) / *(f32 *)(match->p20C + 0x10C);
-        fraction_team0 = *(f32 *)(match->p20C + 0x148) / *(f32 *)(match->p20C + 0x108);
+        fraction_team1 = ((struct MpL39MatchHudRecord *)match->unk_20C)->unk_14C / ((struct MpL39MatchHudRecord *)match->unk_20C)->unk_10C;
+        fraction_team0 = ((struct MpL39MatchHudRecord *)match->unk_20C)->unk_148 / ((struct MpL39MatchHudRecord *)match->unk_20C)->unk_108;
         gui_element_set_size(0x30011, fraction_team1 * 0.18f, 0.02f);
         gui_element_set_size(0x30010, fraction_team0 * 0.18f, 0.02f);
         gui_element_set_colour(0x30010, mp_hud_flash_colours[0]);
@@ -131,9 +131,9 @@ void mp_l39_match_hud_update(void)
         gui_element_set_flags(0x30017, 1, 1);
         context_index = gui_context_index();
         match = &mp_score_table;
-        score = match->x18[context_index].a - match->h198[context_index];
+        score = match->unk_18[context_index].unk_00 - match->unk_198[context_index];
         score_text = mp_hud_score_text + context_index * 16;
-        score_limit = *(s8 *)(net_game_settings + 0x197);
+        score_limit = net_game_settings->options.frag_limit;
         mp_sprintf(score_text, mp_hud_score_limit_format, score, score_limit);
         gui_element_set_position(0x30017, 0.78f, 0.06f);
         gui_element_set_size(0x30017, 0.6f, 0.7f);
@@ -142,8 +142,8 @@ void mp_l39_match_hud_update(void)
     if (*local_player_count_ptr < 3) {
         gui_element_set_flags(0x3000C, 1, 0);
     }
-    elapsed = net_time[0] - mp_score_table.w4;
-    time_left = mp_score_table.w0 - elapsed;
+    elapsed = net_time[0] - mp_score_table.unk_04;
+    time_left = mp_score_table.unk_00 - elapsed;
     if (time_left < 0) {
         time_left = 0;
     }
@@ -154,7 +154,7 @@ void mp_l39_match_hud_update(void)
     gui_element_set_position(0x30016, 0.77f, 0.12f);
     gui_element_set_size(0x30016, 0.55f, 0.7f);
     if (*local_player_count_ptr >= 3) {
-        if (mp_score_table.w0 != -1) {
+        if (mp_score_table.unk_00 != -1) {
             gui_element_set_flags(0x30016, 1, 1);
         } else {
             gui_element_set_flags(0x30016, 1, 0);

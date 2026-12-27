@@ -2,7 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_0037E2E8 */
 #include "vu0.h"
@@ -23,7 +25,7 @@ extern s32 flux_scope_ring_texture_1 __attribute__((section(".sdata")));
 extern s32 flux_scope_ring_texture_2 __attribute__((section(".sdata")));
 /* Draw callback for the Flux Rifle beam from V4: draws scrolling rings from the beam's start
    point, turned towards where the beam is now, with their alpha taken from the ring timer. */
-void flux_scope_beam_rings(u8 *beam) {
+void flux_scope_beam_rings(struct Moby *beam) {
     extern void vec_set_length(void *, void *, f32);
     extern f32 vec_length_xy(void *);
     extern f32 fast_atan2(f32, f32);
@@ -36,20 +38,20 @@ void flux_scope_beam_rings(u8 *beam) {
     vu0_v4 direction;
     vu0_v4 angles;
     vu0_v4 offset;
-    u8 *pvars = *(u8 **)(beam + 0x68);
+    struct FluxScopeBeamVars *pvars = beam->pvar;
     u32 ring_color, outer_color, dim_color;
-    *(vu0_q *)&base = *(vu0_q *)(pvars + 0x20);
-    vec_sub_ab(&direction, beam + 0x10, pvars + 0x20);
+    base = pvars->unk_20;
+    vec_sub_ab(&direction, &beam->position, &pvars->unk_20);
     vec_set_length(&direction, &direction, 1.0f);
     angles.x = 0.0f;
     angles.y = -fast_atan2(vec_length_xy(&direction), direction.z) + -1.5707963705f;
     angles.z = fast_atan2(direction.x, direction.y);
     angles.w = 1.0f;
     matrix_from_angles(frame, &angles);
-    *(vu0_q *)&offset = *(vu0_q *)&direction;
+    offset = direction;
     vec_scale(&offset, &offset, flux_scope_ring_length);
     vec_add_ab(&base, &base, &offset);
-    *(vu0_q *)&frame[3] = *(vu0_q *)&base;
+    frame[3] = base;
     vec_scale(&frame[0], &frame[0], flux_scope_ring_scale_x);
     vec_scale(&frame[1], &frame[1], flux_scope_ring_scale_y);
     vec_scale(&frame[2], &frame[2], flux_scope_ring_length);

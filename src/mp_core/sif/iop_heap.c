@@ -4,11 +4,16 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_sce_sif_init_iop_heap */
-typedef struct { u8 pad[0x24]; s32 server; } SifRpcClient;
+typedef struct {
+    /* 0x00 */ u8 pad[0x24];
+    /* 0x24 */ s32 server;
+} SifRpcClient;
 extern SifRpcClient mp_iop_heap_client;
 extern s32 mp_iop_heap_status;
-/* mp_sce_sif_init_iop_heap: Bind IOP heap service 0x80000003, retrying until the server
- * appears. Return zero once bound or -1 on RPC failure. */
+/*
+ * Bind IOP heap service 0x80000003, retrying until the server appears. Return zero once bound or
+ * -1 on RPC failure.
+ */
 s32 mp_sce_sif_init_iop_heap(void) {
     extern s32 sce_sif_bind_rpc(SifRpcClient *, s32, s32);
     s32 delay;
@@ -29,15 +34,15 @@ s32 mp_sce_sif_init_iop_heap(void) {
 }
 /* localdecomp:end mp_sce_sif_init_iop_heap */
 
-extern s32 mp_iop_heap_status;
 extern u8 mp_iop_heap_client_0012B940[64];
 extern s32 mp_iop_heap_reply;
 extern s32 mp_iop_heap_request;
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start iop_alloc_bytes */
-/* iop_alloc_bytes: Request bytes from the IOP heap with operation 1. Return the remote
- * address or zero on failure. */
+/*
+ * Request bytes from the IOP heap with operation 1. Return the remote address or zero on failure.
+ */
 s32 iop_alloc_bytes(s32 bytes) {
     if (mp_iop_heap_status < 0) {
         return 0;
@@ -59,8 +64,10 @@ extern s32 mp_iop_heap_client_0012B9B0[];
 extern s32 mp_iop_heap_reply_0012B9B0[];
 extern s32 sce_sif_call_rpc();
 
-/* sce_sif_alloc_iop_heap: Ask heap operation 4 for bytes with mode and option. Callers
- * loading modules pass zero for both. Return the IOP address or zero on failure. */
+/*
+ * Ask heap operation 4 for bytes with mode and option. Callers loading modules pass zero for both.
+ * Return the IOP address or zero on failure.
+ */
 s32 sce_sif_alloc_iop_heap(s32 mode, s32 bytes, s32 option) {
     s32 status;
     if (mp_iop_heap_status_0012B9B0[0] < 0) {
@@ -77,15 +84,12 @@ s32 sce_sif_alloc_iop_heap(s32 mode, s32 bytes, s32 option) {
 }
 /* localdecomp:end sce_sif_alloc_iop_heap */
 
-extern s32 mp_iop_heap_status;
-extern u8 mp_iop_heap_client_0012B940[64];
-extern s32 mp_iop_heap_reply;
-extern s32 mp_iop_heap_request;
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start iop_free */
-/* iop_free: Free address through IOP heap operation 2. Return the reply, -1 on RPC failure or
- * zero when unbound. */
+/*
+ * Free address through IOP heap operation 2. Return the reply, -1 on RPC failure or zero when
+ * unbound.
+ */
 s32 iop_free(s32 address) {
     if (mp_iop_heap_status < 0) {
         return 0;

@@ -5,16 +5,20 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/delayed_blast_prop_update.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/moby.h"
+#include "structs/weapons_types.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L41_00414548 */
 #include "vu0.h"
-typedef struct { u8 p0[0x20]; u8 b20; u8 p21[0xF]; u8 b30; u8 p31[3]; u16 h34; u8 p36[0x32]; s32 *vars; u8 p6C[0x3C]; u8 bA8; } BlastPropMoby;
-typedef struct { s32 explode_time; u8 p4[4]; s32 parts[4]; s32 part_count; } BlastPropVars;
-typedef struct { s32 w0; s32 w4; u8 p8[2]; u8 bA; u8 bB; } BlastPuffData;
-typedef struct { u8 p0[0xA]; u16 hA; u8 p0C[0x14]; BlastPuffData s20; } BlastPuff;
-typedef struct { u8 b[8]; } BlastDebrisRange;
-typedef struct { u32 q[8]; } __attribute__((aligned(16))) Q_414548;
-extern const Q_414548 blast_prop_debris_speed_range;
+typedef struct {
+    /* 0x00 */ s32 explode_time;
+    /* 0x04 */ u8 unk_04[4];
+    /* 0x08 */ s32 parts[4];
+    /* 0x18 */ s32 part_count;
+} BlastPropVars;
+extern const DelayedBlastPropUpdateView blast_prop_debris_speed_range;
 extern BlastDebrisRange blast_prop_debris_life_range[];
 extern BlastDebrisRange blast_prop_debris_size_range[];
 extern u8 *moby_array;
@@ -50,21 +54,26 @@ extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s3
 extern void moby_burst_debris(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_remove(void *);
 
-/* delayed_blast_prop_update: update of a prop that blows up after being hit: state 0 counts its linked parts (pVar +0x8, four entries); a first hit sets a timer (pVar +0x0 = net time + `blast_prop_fuse_ticks`) and sends it to the other consoles with dme_send_app (channel 0x40 | id).
- * When the timer runs out it plays the level's explosion sounds, throws puffs of smoke from its parts and debris (`moby_burst_debris`), and removes itself.
- * @param moby the prop */
-void delayed_blast_prop_update(BlastPropMoby *moby) {
-    BlastPropVars *prop_vars = (BlastPropVars *)moby->vars;
+/*
+ * Update of a prop that blows up after being hit: state 0 counts its linked parts (pVar +0x8, four
+ * entries); a first hit sets a timer (pVar +0x0 = net time + `blast_prop_fuse_ticks`) and sends it
+ * to the other consoles with dme_send_app (channel 0x40 | id). When the timer runs out it plays
+ * the level's explosion sounds, throws puffs of smoke from its parts and debris
+ * (`moby_burst_debris`), and removes itself.
+ * @param moby the prop.
+ */
+void delayed_blast_prop_update(struct Moby *moby) {
+    BlastPropVars *prop_vars = moby->pvar;
     BlastDebrisRange life_range = blast_prop_debris_life_range[0];
     BlastDebrisRange size_range = blast_prop_debris_size_range[0];
-    Q_414548 speed_range = blast_prop_debris_speed_range;
+    DelayedBlastPropUpdateView speed_range = blast_prop_debris_speed_range;
     s32 i;
     s32 part_slot;
-    if (moby->b20 == 0) {
+    if (moby->state == 0) {
         prop_vars->explode_time = -1;
-        moby->b20 = 1;
-        moby->b30 = 0xFF;
-        moby->h34 |= 0x4000;
+        moby->state = 1;
+        moby->update_dist = 0xFF;
+        moby->mode_flags |= 0x4000;
         prop_vars->part_count = 0;
         for (i = 0; i < 4; i++) {
             if (prop_vars->parts[i] > 0) {
@@ -74,15 +83,15 @@ void delayed_blast_prop_update(BlastPropMoby *moby) {
     }
     if (prop_vars->explode_time == -1) {
         if (damage_queue_get(moby, -1, 0)) {
-            u8 *net_state = mp_network_state;
+            struct MpNetworkState *net_state = mp_network_state;
             s32 payload[2];
-            prop_vars->explode_time = *(s32 *)(net_state + 0x128) + blast_prop_fuse_ticks;
+            prop_vars->explode_time = net_state->time + blast_prop_fuse_ticks;
             payload[0] = ((u8 *)moby - moby_array) >> 8 & 0xFF;
             payload[1] = prop_vars->explode_time;
-            if (*(s32 *)(net_state + 0x170) == 0) {
-                dme_send_app(net_state[0x7D4] | 0x40, *(s32 *)(net_state + 4), -1, net_app_channel_11, 8, payload);
+            if (net_state->offline == 0) {
+                dme_send_app(net_state->reliable | 0x40, net_state->connection, -1, net_app_channel_11, 8, payload);
             }
-            moby->bA8 = 0xFF;
+            moby->hit = 0xFF;
         }
     }
     if (prop_vars->explode_time >= 0 && prop_vars->explode_time < net_time[0]) {
@@ -108,11 +117,11 @@ void delayed_blast_prop_update(BlastPropMoby *moby) {
                 vec_add_ba(&spawn_pos, &spawn_pos, part_matrix + 0x30);
                 puff = (BlastPuff *)particle_spawn_smoke(&spawn_pos, D_L41_00247554, D_L41_00247558, D_L41_0024755C, blast_prop_smoke_size * 210000.0f, r, &smoke_velocity, blast_prop_smoke_colour, 0);
                 if (puff) {
-                    BlastPuffData *puff_data = &puff->s20;
-                    puff->hA = 0x4B;
-                    puff_data->w4 = 2;
-                    puff_data->bA = 0x80;
-                    puff_data->bB = puff->hA;
+                    BlastPuffData *puff_data = &puff->puff_data;
+                    puff->unk_0A = 0x4B;
+                    puff_data->unk_04 = 2;
+                    puff_data->unk_0A = 0x80;
+                    puff_data->unk_0B = puff->unk_0A;
                 }
                 i++;
                 part_slot++;

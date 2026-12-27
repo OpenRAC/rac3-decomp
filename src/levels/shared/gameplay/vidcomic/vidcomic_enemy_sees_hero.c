@@ -2,6 +2,7 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L31_003A53F8 */
@@ -19,12 +20,8 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-typedef struct {
-    char pad0[0x80];
-    float pos[4];
-} Player;
 
-extern Player hero;
+extern struct Hero hero;
 extern float vidcomic_enemy_idle_sight_range;
 extern float vidcomic_enemy_sight_range;
 extern int vidcomic_enemy_is_facing(void *, float *);
@@ -39,9 +36,9 @@ int vidcomic_enemy_sees_hero(Moby *moby) {
     } else {
         range = vidcomic_enemy_sight_range;
     }
-    if (fabs_asm(moby->x - hero.pos[0]) < range &&
-        fabs_asm(moby->z - hero.pos[2]) < range &&
-        vidcomic_enemy_is_facing(moby, hero.pos) != 0) {
+    if (fabs_asm(moby->x - hero.pos.x) < range &&
+        fabs_asm(moby->z - hero.pos.z) < range &&
+        vidcomic_enemy_is_facing(moby, &hero.pos.x) != 0) {
         return 1;
     }
     return 0;

@@ -16,8 +16,6 @@
 #define game_mode_pending_003E2258 D_001D5B90_003E2258
 #undef front_end_active_003E2258
 #define front_end_active_003E2258 D_001D5BDC_003E2258
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef visibility_fallback_mode
 #define visibility_fallback_mode D_001D9D50_003E2258
 #undef occlusion_update_mode
@@ -44,5 +42,7 @@
 #define libc_sprintf func_11B2E8
 #undef libc_strlen
 #define libc_strlen func_11B868
+#undef str_copy_n
+#define str_copy_n func_11BB58
 
 #endif

@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_GUI_ELEMENT_TABLE_FIND_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_GUI_ELEMENT_TABLE_FIND_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_static_pools_003E6920
 #define gui_static_pools_003E6920 D_001DA8F8_003E6920
 #undef gui_static_pools_constructed_003E6920

@@ -1,4 +1,5 @@
 #include "structs/mp_dme_item.h"
+#include "structs/mp_dme_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void dme_peer_local_state(DmeService *, s32 *, s32 *);
@@ -20,8 +21,10 @@ typedef struct {
 extern s32 dme_peer_get_endpoint(DmeService *, u32, s32, u32 *, u32 *);
 
 /* localdecomp:start dme_peer_find_endpoint */
-/* dme_peer_find_endpoint: Write the service index matching the key's address and port or -2 if
- * absent. Return zero or 2 for a null service. */
+/*
+ * Write the service index matching the key's address and port or -2 if absent. Return zero or 2
+ * for a null service.
+ */
 s32 dme_peer_find_endpoint(DmeService *service, const PeerEndpointKey *key, s32 *index) {
     u32 address, port;
     u32 peerIndex;
@@ -50,8 +53,7 @@ s32 dme_peer_find_endpoint(DmeService *service, const PeerEndpointKey *key, s32 
 /* localdecomp:end dme_peer_find_endpoint */
 
 /* localdecomp:start dme_peer_find_remote */
-/* dme_peer_find_remote: Return the service index whose primary or secondary route owns the
- * remote, or -2 if absent. */
+/* Return the service index whose primary or secondary route owns the remote, or -2 if absent. */
 s32 dme_peer_find_remote(DmeService *service, DmeRemote *remote)
 {
     u32 index;
@@ -71,8 +73,10 @@ s32 dme_peer_find_remote(DmeService *service, DmeRemote *remote)
 /* localdecomp:end dme_peer_find_remote */
 
 /* localdecomp:start dme_peer_local_state */
-/* dme_peer_local_state: Scan the service backwards for a local slot in states 5 through 7.
- * Write its type and index or the defaults 0 and -2. */
+/*
+ * Scan the service backwards for a local slot in states 5 through 7. Write its type and index or
+ * the defaults 0 and -2.
+ */
 void dme_peer_local_state(DmeService *service, s32 *outType, s32 *outIndex) {
     s32 index;
     s32 type;
@@ -83,7 +87,7 @@ void dme_peer_local_state(DmeService *service, s32 *outType, s32 *outIndex) {
     index = service->count;
     while (index-- > 0) {
         type = service->entries[index].type;
-        if ((u32)type - 5U < 3U)
+        if (type - 5U < 3U)
             break;
     }
     if (index >= 0) {
@@ -96,8 +100,9 @@ void dme_peer_local_state(DmeService *service, s32 *outType, s32 *outIndex) {
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start dme_peer_take_slot */
-/* dme_peer_take_slot: Clear the first unused entry in the service and return its index, or -2
- * if no slot is available. */
+/*
+ * Clear the first unused entry in the service and return its index, or -2 if no slot is available.
+ */
 s32 dme_peer_take_slot(DmeService *service) {
     DmePeerRef *entry;
     u32 index;
@@ -194,14 +199,13 @@ typedef struct {
 } DmeHelloApi;
 
 extern DmeHelloApi *dme_client_api;
-extern void dme_peer_local_state(DmeService *, s32 *, s32 *);
-extern void *func_0011D534(void *, s32, u32);
 extern s32 dme_peer_get_address(DmeService *, s32, u32 *, s32 *);
-extern s32 dme_peer_get_endpoint(DmeService *, u32, s32, u32 *, u32 *);
 
-/* dme_peer_build_hello: Fill a type 0 hello for peer with both routes and client data from the
- * service. Return zero or the address lookup error. Retail retains a final status check even
- * though both branches have already returned on error. */
+/*
+ * Fill a type 0 hello for peer with both routes and client data from the service. Return zero or
+ * the address lookup error. Retail retains a final status check even though both branches have
+ * already returned on error.
+ */
 s32 dme_peer_build_hello(DmeService *service, s32 peer, DmeHelloMessage *hello) {
     s32 localType = 0;
     s32 localIndex = -2;
@@ -249,8 +253,10 @@ s32 dme_peer_build_hello(DmeService *service, s32 peer, DmeHelloMessage *hello) 
 }
 /* localdecomp:end dme_peer_build_hello */
 /* localdecomp:start dme_peer_drain_messages */
-/* dme_peer_drain_messages: Drain ready peers and unassociated packets for the service. Deliver
- * payloads to callbacks and dispatch control messages. Return zero or the first error. */
+/*
+ * Drain ready peers and unassociated packets for the service. Deliver payloads to callbacks and
+ * dispatch control messages. Return zero or the first error.
+ */
 s32 dme_peer_drain_messages(DmeService *service)
 {
     DmeServiceReceive *rx = (DmeServiceReceive *)service;
@@ -310,8 +316,6 @@ s32 dme_peer_drain_messages(DmeService *service)
 /* localdecomp:end dme_peer_drain_messages */
 /* localdecomp:start dme_peer_handle_control */
 
-/* A DmeService message: the hello (type 0, see func_00164808) or a single value (types 2
-   and 3). */
 typedef struct {
     u32 magic;
     u32 type;
@@ -378,8 +382,10 @@ extern s32 dme_endpoint_add_peer();
 extern void dme_remote_set_peer_index();
 extern s32 dme_peer_remove(DmeService *, DmeRemote *, s32);
 
-/* dme_peer_handle_control: Handle a control message of the supplied type in the service receive
- * buffer. Use the sender index for notifications. Return zero or a slot or transport error. */
+/*
+ * Handle a control message of the supplied type in the service receive buffer. Use the sender
+ * index for notifications. Return zero or a slot or transport error.
+ */
 s32 dme_peer_handle_control(DmeService *service, u32 sender, u32 messageType) {
     register DmeService *activeService __asm__("$18") = service; /* FAKEMATCH: register pin */
     PeerControlEntry *entry;
@@ -520,9 +526,10 @@ s32 dme_peer_handle_control(DmeService *service, u32 sender, u32 messageType) {
 }
 /* localdecomp:end dme_peer_handle_control */
 /* localdecomp:start dme_peer_finish_join */
-/* dme_peer_finish_join: Move the local slot from joining to active when all service routes
- * settle. Announce readiness and deliver deferred notifications. Return zero or a callback or
- * send error. */
+/*
+ * Move the local slot from joining to active when all service routes settle. Announce readiness
+ * and deliver deferred notifications. Return zero or a callback or send error.
+ */
 s32 dme_peer_finish_join(DmeService *service)
 {
     DmeKeepAliveMessage message;
@@ -585,8 +592,10 @@ s32 dme_peer_finish_join(DmeService *service)
 }
 /* localdecomp:end dme_peer_finish_join */
 /* localdecomp:start dme_peer_send_keep_alive */
-/* dme_peer_send_keep_alive: Queue a type 4 keep-alive for the service after each 500 ms
- * interval, up to ten times when enabled. Return zero. */
+/*
+ * Queue a type 4 keep-alive for the service after each 500 ms interval, up to ten times when
+ * enabled. Return zero.
+ */
 s32 dme_peer_send_keep_alive(DmeService *service)
 {
     DmeServiceKeepAlive *alive = (DmeServiceKeepAlive *)service;
@@ -610,8 +619,10 @@ s32 dme_peer_send_keep_alive(DmeService *service)
 extern s32 dme_endpoint_send(DmeEndpointState *, DmeRemote *, u8, s32, s32);
 
 /* localdecomp:start dme_peer_send_route */
-/* dme_peer_send_route: Send the payload address, size and flags via the peer's enabled primary
- * route or its secondary route. Return zero, 6 for no route or 7 for a send error. */
+/*
+ * Send the payload address, size and flags via the peer's enabled primary route or its secondary
+ * route. Return zero, 6 for no route or 7 for a send error.
+ */
 s32 dme_peer_send_route(DmeService *service, DmePeerRef *peer, u8 flags, s32 dataAddress, s32 size) {
     if (peer->first && peer->primaryEnabled) {
         if (dme_endpoint_send(service->context, peer->first, flags, dataAddress, size)) {
@@ -628,23 +639,12 @@ s32 dme_peer_send_route(DmeService *service, DmePeerRef *peer, u8 flags, s32 dat
 }
 /* localdecomp:end dme_peer_send_route */
 
-/* The word at 0x1A4 of a DmeService (inside its padding): this player's id. */
-typedef struct {
-    u8 pad000[0x1A4];
-    u32 playerId;
-} DmeServiceId;
-
-typedef struct {
-    u32 magic;
-    u32 type;
-    u32 playerId;
-} DmePlayerIdMessage;
-
-extern s32 dme_peer_send_route(DmeService *, DmePeerRef *, u8, s32, s32);
 
 /* localdecomp:start dme_peer_send_player_id */
-/* dme_peer_send_player_id: Send the service's current player ID to the indexed peer as control
- * type 2. Return 8 for a bad index or the route status. */
+/*
+ * Send the service's current player ID to the indexed peer as control type 2. Return 8 for a bad
+ * index or the route status.
+ */
 s32 dme_peer_send_player_id(DmeService *service, u32 index)
 {
     DmePlayerIdMessage message;
@@ -667,15 +667,14 @@ typedef struct {
     void (*onLeave)(s32, s32);
 } PeerDepartureCallbacks;
 
-extern s32 dme_peer_find_remote(DmeService *, DmeRemote *);
 extern void dme_endpoint_close_remote(DmeEndpointState *, DmeRemote *);
-extern void dme_peer_local_state(DmeService *, s32 *, s32 *);
 extern void dme_peer_disconnect_all(DmeService *);
 extern s32 dme_peer_select_host(DmeService *, s32 *);
 extern s32 dme_peer_announce_departure(DmeService *, u32, u32);
-extern void *func_0011D534(void *, s32, u32);
-/* dme_peer_remove: Drop the remote's routes and notify the service of the departure and any
- * host change. Return 6 if joining failed or zero otherwise. The reason is unused. */
+/*
+ * Drop the remote's routes and notify the service of the departure and any host change. Return 6
+ * if joining failed or zero otherwise. The reason is unused.
+ */
 s32 dme_peer_remove(DmeService *service, DmeRemote *remote, s32 unused)
 {
     s32 index = -2;
@@ -732,8 +731,10 @@ s32 dme_peer_remove(DmeService *service, DmeRemote *remote, s32 unused)
 /* localdecomp:end dme_peer_remove */
 
 /* localdecomp:start dme_peer_select_host */
-/* dme_peer_select_host: Promote the first connected remote or active local slot to host on this
- * service. Write its index or -2. Return 2 for a missing output or zero. */
+/*
+ * Promote the first connected remote or active local slot to host on this service. Write its index
+ * or -2. Return 2 for a missing output or zero.
+ */
 s32 dme_peer_select_host(DmeService *service, s32 *hostIndex) {
     DmePeerRef *entry;
     u32 index;
@@ -770,11 +771,12 @@ typedef struct {
     u32 departed;
 } PeerDepartureMessage;
 
-extern s32 dme_peer_send_route(DmeService *, DmePeerRef *, u8, s32, s32);
 
 /* localdecomp:start dme_peer_announce_departure */
-/* dme_peer_announce_departure: Send type 3 with the departed peer index if no connected peer
- * falls in the intervening range before the local index. Return zero. */
+/*
+ * Send type 3 with the departed peer index if no connected peer falls in the intervening range
+ * before the local index. Return zero.
+ */
 s32 dme_peer_announce_departure(DmeService *service, u32 localIndex, u32 departed)
 {
     PeerDepartureMessage message;
@@ -817,7 +819,7 @@ typedef struct {
     u32 addressB;
     u16 portA;
     u16 portB;
-    u16 id;
+    u16 peer_index;
 } PeerJoinAddresses;
 
 typedef struct {
@@ -828,13 +830,13 @@ typedef struct {
 } PeerJoinKeys;
 
 extern PeerJoinKeys *dme_client_api_00165600;
-extern s32 dme_endpoint_remote_address(DmeEndpointState *, DmeRemote *, u32 *, u32 *);
-extern void dme_remote_set_peer_index();
 extern s32 dme_endpoint_accept(DmeEndpointState *ctx, DmeRemote *conn);
 
 /* localdecomp:start dme_peer_match_pending */
-/* dme_peer_match_pending: Match the hello's addresses against pending remotes on the service.
- * Attach and accept the matching route for this peer. Return one on a match or zero. */
+/*
+ * Match the hello's addresses against pending remotes on the service. Attach and accept the
+ * matching route for this peer. Return one on a match or zero.
+ */
 s32 dme_peer_match_pending(DmeService *service, PeerJoinAddresses *hello, DmePeerRef *peer)
 {
     u32 endpoint[2];
@@ -855,7 +857,7 @@ s32 dme_peer_match_pending(DmeService *service, PeerJoinAddresses *hello, DmePee
     index = 0;
     addressA = hello->addressA;
     addressB = hello->addressB;
-    peerIndex = hello->id;
+    peerIndex = hello->peer_index;
     slot = service->slots;
     for (; index < 32; index++, slot++) {
         remote = slot->handle;

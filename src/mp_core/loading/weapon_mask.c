@@ -1,14 +1,10 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_weapon_mask_index */
-/* mp_weapon_mask_index: Map a weapon ID to its bit index in the room's weapon list. Return -1
-   for an unrecognized ID. */
+/* Map a weapon ID to its bit index in the room's weapon list. Return -1 for an unrecognized ID. */
 s32 mp_weapon_mask_index(s32 weaponId)
 {
     s32 bitIndex = -1;

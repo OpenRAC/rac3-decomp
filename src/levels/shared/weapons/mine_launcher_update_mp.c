@@ -2,18 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_00536EB0 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0x26];
-    u8 f26;
-    u8 pad27[7];
-    u16 f2E;
-    f32 f30;
-    u8 pad34[0x1C];
-} MineLauncherAnimEvent;
 
 extern u8 hero_value_decode_table[];
 extern f32 coll_hit_point_mp[4];
@@ -25,7 +22,7 @@ extern u8 mine_held_offset_throwing;
 __asm__(".extern D_L39_0024AD80, 4");
 extern s16 player_mine_lists_mp[][64];
 
-extern void mp_player_find_by_moby(u8 *, u8 **);
+extern void mp_player_find_by_moby(struct Moby *, u8 **);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void vec4_transform(void *, void *, void *);
 extern s32 gadget_event_take(void *, s32, s32, void *);
@@ -40,19 +37,15 @@ extern void vec_set_length(void *, void *, f32);
 extern void hero_ammo_use_mp(void *, s32, s32);
 extern void mine_throw(void *, void *, void *);
 extern void moby_remove(void *);
-extern void func_L01_0044BE50(void *, short *, short);
+extern void append_unique_moby_index(void *, short *, short);
 extern s32 hero_ammo_mp(void *, s32);
 extern u8 *mine_spawn_held(void *, void *, void *, void *, u32);
 
-typedef union {
-    u8 b[8];
-    u32 w[2];
-} Buf_00536EB0;
 
 /* Reads a scrambled value of the player: returns 0 when the byte at p is 0, otherwise rebuilds a
    32-bit word from the table `hero_value_decode_table` using the byte and its address. */
 static __inline__ u32 decode_00536EB0(u8 *p) {
-    Buf_00536EB0 buf;
+    MineLauncherUpdateView buf;
     s32 n;
     s32 k;
     s32 m;
@@ -87,151 +80,151 @@ static __inline__ void approach_00536EB0(void *pos, void *target) {
 /* Per-tick update of the held weapon of item 6 (class 0x1098): keeps a shot in the player's
    hand, throws it when the player fires, follows the player's state and animation events, and
    removes the held shot when the weapon is put away. The shot is probably a mine. */
-void mine_launcher_update_mp(u8 *moby) {
-    u8 *pvars;
-    u8 *player;
+void mine_launcher_update_mp(struct Moby *moby) {
+    struct MineLauncherVars *pvars;
+    struct MpHero *player;
     s32 anim_event;
     f32 offset[4] __attribute__((aligned(16)));
     MineLauncherAnimEvent anim __attribute__((aligned(16)));
 
     if (moby == 0) return;
-    pvars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
-        mp_player_find_by_moby(moby, (u8 **)(pvars + 0x2C));
+    pvars = moby->pvar;
+    if (moby->state == 0) {
+        mp_player_find_by_moby(moby, (u8 **)&pvars->player);
     }
-    player = *(u8 **)(pvars + 0x2C);
+    player = pvars->player;
     if (player == 0) return;
-    *(vu0_q *)(pvars + 0x10) = *(vu0_q *)(player + 0x730);
-    if (moby[0x20] == 3) {
-        vec_rotate_by_matrix(offset, &mine_held_offset_throwing, moby + 0xC0);
+    pvars->pos = player->unk_730;
+    if (moby->state == 3) {
+        vec_rotate_by_matrix(offset, &mine_held_offset_throwing, moby->matrix);
     } else {
-        vec_rotate_by_matrix(offset, &mine_held_offset, moby + 0xC0);
+        vec_rotate_by_matrix(offset, &mine_held_offset, moby->matrix);
     }
-    vec_add_ba(pvars + 0x10, pvars + 0x10, offset);
-    vec4_transform(pvars, &mine_throw_local_velocity, player + 0x20);
-    vec_add_ab(pvars, pvars, player + 0xA0);
-    if (*(u8 **)(pvars + 0x20) != 0) {
-        if (moby[0x20] == 3) {
-            *(f32 *)(*(u8 **)(pvars + 0x20) + 0x2C) += *(f32 *)(*(u8 **)(*(u8 **)(pvars + 0x20) + 0x24) + 0x24) * 0.05f;
+    vec_add_ba(&pvars->pos, &pvars->pos, offset);
+    vec4_transform(pvars, &mine_throw_local_velocity, &player->matrix_x);
+    vec_add_ab(pvars, pvars, &player->position);
+    if (&pvars->unk_20->bsphere != 0) {
+        if (moby->state == 3) {
+            pvars->unk_20->scale += pvars->unk_20->pclass->scale * 0.05f;
         } else {
-            *(f32 *)(*(u8 **)(pvars + 0x20) + 0x2C) = *(f32 *)(*(u8 **)(*(u8 **)(pvars + 0x20) + 0x24) + 0x24) * 0.3f;
+            pvars->unk_20->scale = pvars->unk_20->pclass->scale * 0.3f;
         }
-        *(s32 *)(*(u8 **)(pvars + 0x20) + 0x9C) = 0;
+        pvars->unk_20->ray_coll = 0;
     }
-    if (*(u8 **)(pvars + 0x20) == 0 || (*(u8 **)(pvars + 0x20))[0x20] == 0xFE || (*(u8 **)(pvars + 0x20))[0x20] == 0xFD) {
-        *(s32 *)(pvars + 0x20) = 0;
+    if (&pvars->unk_20->bsphere == 0 || pvars->unk_20->state == 0xFE || pvars->unk_20->state == 0xFD) {
+        pvars->unk_20 = 0;
     }
-    anim_event = gadget_event_take(player + 0x1A40, 0, 1, &anim);
+    anim_event = gadget_event_take(player->owned_items, 0, 1, &anim);
     if (anim_event == 8) {
-        pvars[0x27] = 0x11;
-        *(s32 *)(pvars + 0x28) = anim.f2E;
-        if (0.0f <= anim.f30) {
-            u8 *m = player_shot_find(anim.f26, (s32)anim.f30);
+        pvars->unk_27 = 0x11;
+        pvars->unk_28 = anim.unk_2E;
+        if (0.0f <= anim.shot_id) {
+            struct Moby *m = player_shot_find(anim.player_index, (s32)anim.shot_id);
             if (m != 0) {
-                *(s32 *)(*(u8 **)(m + 0x68) + 0x5C) = -1;
-                m[0x30] = 0xFF;
+                ((struct MineFireMessageFillVars2 *)m->pvar)->unk_5C = -1;
+                m->update_dist = 0xFF;
             }
         }
     }
-    fast_subtract_rotations_cf(pvars + 0x26);
-    if (fast_subtract_rotations_cf(pvars + 0x27) != 0) {
-        player[0x1A0D] = 0;
+    fast_subtract_rotations_cf(&pvars->unk_26);
+    if (fast_subtract_rotations_cf(&pvars->unk_27) != 0) {
+        player->unk_1A0D = 0;
     }
-    if ((decode_00536EB0(player + 0x19E4) ^ 1) == 0) {
-        (*(void (**)(void *, s32, s32, s32, s32))(*(u8 **)(player + 0x14) + 0x34))(player, 0x1D, 1, 0, 1);
+    if ((decode_00536EB0(&player->state) ^ 1) == 0) {
+        (*(void (**)(void *, s32, s32, s32, s32))((u8 *)player->vtable + 0x34))(player, 0x1D, 1, 0, 1);
     }
-    if ((decode_00536EB0(player + 0x19E4) ^ 0x1D) == 0 && anim_event == 8) {
+    if ((decode_00536EB0(&player->state) ^ 0x1D) == 0 && anim_event == 8) {
         hero_fire_anim_start_mp(player, -1);
-        player[0x1A0D] = 1;
+        player->unk_1A0D = 1;
     }
-    if ((player[0x1A07] != 0 && *(s32 *)(player + 0x30C) == 4) || ((decode_00536EB0(player + 0x19E4) ^ 0x22) == 0 && *(s32 *)(player + 0x2F0) == 4)) {
-        moby[0x20] = 3;
+    if ((player->firing != 0 && player->unk_30C == 4) || ((decode_00536EB0(&player->state) ^ 0x22) == 0 && player->state_timer == 4)) {
+        moby->state = 3;
     }
-    if (pvars[0x26] == 0) {
-        if (((decode_00536EB0(player + 0x19E4) ^ 0x22) != 0 && player[0x1A07] != 0 && *(s32 *)(player + 0x30C) == 0xE) ||
-            ((decode_00536EB0(player + 0x19E4) ^ 0x22) == 0 && *(s32 *)(player + 0x2F0) == 0xD) ||
-            (moby[0x20] == 3 && player[0x24FF] == 0 && player[0x1A07] == 0 && (decode_00536EB0(player + 0x19E4) ^ 0x22) != 0)) {
+    if (pvars->unk_26 == 0) {
+        if (((decode_00536EB0(&player->state) ^ 0x22) != 0 && player->firing != 0 && player->unk_30C == 0xE) ||
+            ((decode_00536EB0(&player->state) ^ 0x22) == 0 && player->state_timer == 0xD) ||
+            (moby->state == 3 && player->unk_24FF == 0 && player->firing == 0 && (decode_00536EB0(&player->state) ^ 0x22) != 0)) {
             ((s32 (*)(void *, s32, s32))hero_play_sound_mp)(player, 0x10, 0);
-            moby[0x20] = 4;
+            moby->state = 4;
         }
     }
-    if (*(u8 **)(pvars + 0x20) != 0 && player[0x1A0C] == 0) {
-        throw_velocity_solve_mp(player, *(u8 **)(*(u8 **)(pvars + 0x20) + 0x68), pvars, 0, 1.5f, 7.0f, 0.120000005f, 0.00472f, 0);
+    if (&pvars->unk_20->bsphere != 0 && player->tilt_disabled == 0) {
+        throw_velocity_solve_mp(player, pvars->unk_20->pvar, pvars, 0, 1.5f, 7.0f, 0.120000005f, 0.00472f, 0);
     }
-    if (player != 0 && *(s32 *)(player + 0x474) == 3) {
-        moby[0x20] = 7;
+    if (player != 0 && player->unk_474 == 3) {
+        moby->state = 7;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(s32 *)(pvars + 0x20) = 0;
-        *(s16 *)(pvars + 0x24) = 6;
-        if (moby[0x60] & 2) {
-            moby[0x20] = 2;
+        pvars->unk_20 = 0;
+        pvars->timer = 6;
+        if (moby->anim_flags & 2) {
+            moby->state = 2;
         } else {
-            moby[0x20] = 1;
+            moby->state = 1;
         }
     case 1:
-        if (moby[0x60] & 2) {
-            moby[0x20] = 2;
+        if (moby->anim_flags & 2) {
+            moby->state = 2;
         }
         break;
     case 3:
-        if (player[0x24FF] == 0) {
+        if (player->unk_24FF == 0) {
             break;
         }
-        player[0x24FF] = 0;
-        if (*(f32 *)(player + 0x18F0) != 0.0f) {
-            *(vu0_q *)(pvars + 0x10) = *(vu0_q *)(player + 0x18F0);
+        player->unk_24FF = 0;
+        if (player->unk_18F0.x != 0.0f) {
+            pvars->pos = player->unk_18F0;
         }
-        if (coll_line(player + 0xE0, pvars + 0x10, 2, 0, 0) != 0) {
-            approach_00536EB0(pvars + 0x10, player + 0xE0);
+        if (coll_line(&player->body_center, &pvars->pos, 2, 0, 0) != 0) {
+            approach_00536EB0(&pvars->pos, &player->body_center);
         }
-        if (*(u8 **)(pvars + 0x20) != 0) {
-            *(vu0_q *)(*(u8 **)(pvars + 0x20) + 0x10) = *(vu0_q *)(pvars + 0x10);
+        if (&pvars->unk_20->bsphere != 0) {
+            pvars->unk_20->position = pvars->pos;
         }
-        moby[0x20] = 4;
+        moby->state = 4;
     case 4:
-        if (*(u8 **)(pvars + 0x20) != 0) {
+        if (&pvars->unk_20->bsphere != 0) {
             hero_ammo_use_mp(player, 6, 1);
             {
-                u8 *e = *(u8 **)(*(u8 **)(pvars + 0x20) + 0x68);
-                *(u16 *)(e + 0x7E) = *(u16 *)(pvars + 0x28);
-                mine_throw(pvars + 0x10, *(u8 **)(pvars + 0x20), e);
+                MineLauncherUpdateMpData *e = pvars->unk_20->pvar;
+                e->unk_7E = pvars->unk_28;
+                mine_throw(&pvars->pos, &pvars->unk_20->bsphere, e);
             }
-            *(f32 *)(*(u8 **)(pvars + 0x20) + 0x2C) = *(f32 *)(*(u8 **)(*(u8 **)(pvars + 0x20) + 0x24) + 0x24);
-            *(s32 *)(*(u8 **)(pvars + 0x20) + 0x9C) = 1;
-            pvars[0x26] = 6;
-            func_L01_0044BE50(*(u8 **)(pvars + 0x20), player_mine_lists_mp[*(s32 *)(player + 0x2544)], 0x3F);
-            *(s32 *)(pvars + 0x20) = 0;
-            *(s16 *)(pvars + 0x24) = 8;
-            moby[0x20] = 5;
+            pvars->unk_20->scale = pvars->unk_20->pclass->scale;
+            pvars->unk_20->ray_coll = 1;
+            pvars->unk_26 = 6;
+            append_unique_moby_index(&pvars->unk_20->bsphere, player_mine_lists_mp[player->player_index], 0x3F);
+            pvars->unk_20 = 0;
+            pvars->timer = 8;
+            moby->state = 5;
         }
         break;
     case 5:
-        if (pvars[0x27] == 0) {
-            player[0x1A0D] = 0;
-            moby[0x20] = 2;
+        if (pvars->unk_27 == 0) {
+            player->unk_1A0D = 0;
+            moby->state = 2;
         }
         break;
     case 6:
-        moby[0x20] = 7;
+        moby->state = 7;
         break;
     case 7:
-        if (*(u8 **)(pvars + 0x20) != 0) {
-            moby_remove(*(u8 **)(pvars + 0x20));
-            *(s32 *)(pvars + 0x20) = 0;
+        if (&pvars->unk_20->bsphere != 0) {
+            moby_remove(&pvars->unk_20->bsphere);
+            pvars->unk_20 = 0;
         }
         break;
     }
-    timer_tick_short(pvars + 0x24);
-    if (*(u8 **)(pvars + 0x20) != 0) {
-        *(vu0_q *)(*(u8 **)(pvars + 0x20) + 0x10) = *(vu0_q *)(pvars + 0x10);
-    } else if (*(s16 *)(pvars + 0x24) == 0) {
+    timer_tick_short(&pvars->timer);
+    if (&pvars->unk_20->bsphere != 0) {
+        pvars->unk_20->position = pvars->pos;
+    } else if (pvars->timer == 0) {
         if (hero_ammo_mp(player, -1) != 0) {
             f32 v[4] __attribute__((aligned(16)));
 
             qzero(v);
-            *(u8 **)(pvars + 0x20) = mine_spawn_held(moby, player, pvars + 0x10, v, 0xFFFFFFFF);
+            pvars->unk_20 = mine_spawn_held(moby, player, &pvars->pos, v, 0xFFFFFFFF);
         }
     }
 }
@@ -241,31 +234,33 @@ void mine_launcher_update_mp(u8 *moby) {
 __asm__(".extern D_L39_0024BF5C, 16");
 extern u8 *mp_moby_instances;
 
-/* Fills the fire message of the held weapon moby (only when its byte +3 is 8): packs the
-   player's next shot number with two sequence bytes, and at +0xC writes the shot id of the
-   player's oldest deployed shot if 8 or more are out, else -1. */
-void mine_fire_message_fill(u8 *moby, u8 *message) {
-    u8 *player;
-    u8 *oldest;
+/*
+ * Fills the fire message of the held weapon moby (only when its byte +3 is 8): packs the player's
+ * next shot number with two sequence bytes, and writes the shot id of the player's oldest deployed
+ * shot if 8 or more are out, else -1.
+ */
+void mine_fire_message_fill(struct Moby *moby, struct MineFireMessageRecord *message) {
+    struct MpHero *player;
+    struct Moby *oldest;
     s32 oldest_tick;
     s32 count;
     s32 i;
     s32 b0;
     s32 b1;
-    u8 *shot;
-    u8 *shot_vars;
-    u8 *owner;
+    struct Moby *shot;
+    struct MineFireMessageFillVars *shot_vars;
+    struct MpHero *owner;
 
-    player = *(u8 **)(*(u8 **)(moby + 0x68) + 0x2C);
+    player = ((struct MineFireMessageFillVars2 *)moby->pvar)->player;
     owner = player;
     if (player == 0) {
         return;
     }
-    if (player[0x1A14] == 0) {
+    if (player->is_local == 0) {
         return;
     }
-    b1 = player[0x44EE];
-    b0 = player[0x44ED];
+    b1 = player->unk_44EE;
+    b0 = player->unk_44ED;
     if (b1 == 3) {
         b0 += 2;
     } else {
@@ -273,31 +268,31 @@ void mine_fire_message_fill(u8 *moby, u8 *message) {
     }
     b1 = (b1 + 1) % 4;
     b0 = b0 % 256;
-    if (message[3] != 8) {
+    if (message->unk_03 != 8) {
         return;
     }
-    *(s32 *)(message + 8) = (*(s16 *)(player + 0x44F2) << 16) | (b0 << 8) | b1;
+    message->unk_08 = (player->unk_44F2 << 16) | (b0 << 8) | b1;
     count = 0;
     oldest = 0;
     oldest_tick = 0;
-    *(s16 *)(player + 0x44F2) = (s16)(*(u16 *)(player + 0x44F2) + 1) % 0x2000;
-    for (i = 1; i <= player_mine_lists_mp[*(s32 *)(player + 0x2544)][0]; i++) {
-        shot = mp_moby_instances + player_mine_lists_mp[*(s32 *)(player + 0x2544)][i] * 256;
-        if (shot != 0 && shot[0x20] != 0xFE && shot[0x20] != 0xFD) {
-            shot_vars = *(u8 **)(shot + 0x68);
-            if (shot_vars != 0 && *(s16 *)(shot_vars + 0x7C) == *(s32 *)(owner + 0x2544)) {
-                if (oldest == 0 || *(s32 *)(shot_vars + 0x5C) < oldest_tick) {
+    player->unk_44F2 = (s16)(player->unk_44F2 + 1) % 0x2000;
+    for (i = 1; i <= player_mine_lists_mp[player->player_index][0]; i++) {
+        shot = mp_moby_instances + player_mine_lists_mp[player->player_index][i] * 256;
+        if (shot != 0 && shot->state != 0xFE && shot->state != 0xFD) {
+            shot_vars = shot->pvar;
+            if (shot_vars != 0 && shot_vars->unk_7C == owner->player_index) {
+                if (oldest == 0 || shot_vars->oldest_tick < oldest_tick) {
                     oldest = shot;
-                    oldest_tick = *(s32 *)(shot_vars + 0x5C);
+                    oldest_tick = shot_vars->oldest_tick;
                 }
                 count++;
             }
         }
     }
     if (count >= 8) {
-        *(f32 *)(message + 0xC) = (f32) * (s16 *)(*(u8 **)(oldest + 0x68) + 0x7E);
+        message->unk_0C = (f32)((struct MineFireMessageFillVars *)oldest->pvar)->unk_7E;
     } else {
-        *(f32 *)(message + 0xC) = -1.0f;
+        message->unk_0C = -1.0f;
     }
 }
 /* localdecomp:end func_L39_00537738 */

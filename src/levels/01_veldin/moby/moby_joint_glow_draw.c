@@ -1,12 +1,14 @@
 #include "common.h"
 #include "names/levels/level_01.h"
 #include "names/levels/single/d_l01_001e29c0.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003BE3D0 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BE3D0;
-typedef struct { V4_3BE3D0 r[4]; } JointGlowMatrix;
-extern V4_3BE3D0 camera_position;
+typedef struct {
+    /* 0x00 */ vu0_v4 r[4];
+} JointGlowMatrix;
+extern vu0_v4 camera_position;
 extern u8 D_001DEB00_sda[8];
 __asm__(".extern D_001DEB00_sda, 8");
 extern f32 D_001DEB10_sda;
@@ -30,12 +32,12 @@ extern void func_004518A0(void *, s32, f32, f32);
 /* Draws a glow at the moby's point 11 when the joint's forward axis faces the camera closely
    enough: the more directly it points at the camera, the further the color is blended towards
    the bright one. */
-void moby_joint_glow_draw(void *moby) {
-    V4_3BE3D0 glow_position;
+void moby_joint_glow_draw(struct Moby *moby) {
+    vu0_v4 glow_position;
     JointGlowMatrix joint_matrix;
-    V4_3BE3D0 offset;
-    V4_3BE3D0 to_camera;
-    V4_3BE3D0 joint_forward;
+    vu0_v4 offset;
+    vu0_v4 to_camera;
+    vu0_v4 joint_forward;
     f32 facing;
     func_0043A778(moby, 11, &glow_position);
     func_0043A6E0(moby, 11, &joint_matrix);
@@ -53,8 +55,6 @@ void moby_joint_glow_draw(void *moby) {
 /* localdecomp:end func_L01_003BE3D0 */
 
 /* localdecomp:start func_L01_003BE4B0 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BE4B0;
-typedef struct { V4_3BE4B0 r[4]; } JointSpriteMatrix;
 extern u8 D_001DEB40_sda[8];
 __asm__(".extern D_001DEB40_sda, 8");
 extern u8 D_001DEB70_sda[8];
@@ -63,22 +63,18 @@ extern u8 D_001DEB30_sda[8];
 __asm__(".extern D_001DEB30_sda, 8");
 extern u8 D_001DEB20_sda[8];
 __asm__(".extern D_001DEB20_sda, 8");
-extern void func_0043A778(void *, s32, void *);
-extern void func_0043A6E0(void *, s32, void *);
-extern void func_0040E828(void *, void *, void *);
-extern void func_004518A0(void *, s32, f32, f32);
 
 /* Draws three glow sprites at the moby's point 8, each with its own offset in the joint's space,
    color and two sizes. */
-void moby_joint_sprites_draw(void *moby) {
-    V4_3BE4B0 sprite_position;
-    JointSpriteMatrix joint_matrix;
-    V4_3BE4B0 offset;
+void moby_joint_sprites_draw(struct Moby *moby) {
+    vu0_v4 sprite_position;
+    JointGlowMatrix joint_matrix;
+    vu0_v4 offset;
     s32 i;
     for (i = 0; i < 3; i++) {
         func_0043A778(moby, 8, &sprite_position);
         func_0043A6E0(moby, 8, &joint_matrix);
-        func_0040E828(&offset, (V4_3BE4B0 *)D_001DEB40_sda + i, &joint_matrix);
+        func_0040E828(&offset, (vu0_v4 *)D_001DEB40_sda + i, &joint_matrix);
         vec_add_ab(&sprite_position, &sprite_position, &offset);
         func_004518A0(&sprite_position, ((s32 *)D_001DEB70_sda)[i], ((f32 *)D_001DEB30_sda)[i], ((f32 *)D_001DEB20_sda)[i]);
     }

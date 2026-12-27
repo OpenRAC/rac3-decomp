@@ -2,25 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_13.h"
 #include "names/levels/shared.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L13_004429F0 */
 #include "vu0.h"
-typedef struct {
-    u8 type;        /* 0x00 */
-    s8 flags;       /* 0x01 */
-    u8 texture;     /* 0x02 */
-    u8 render;      /* 0x03 */
-    u32 rgba;       /* 0x04 */
-    u8 spin;        /* 0x08 */
-    u8 render2;     /* 0x09 */
-    s16 life;       /* 0x0A */
-    u32 end_rgba;   /* 0x0C */
-    vu0_v4 pos;     /* 0x10 */
-    vu0_v4 end;     /* 0x20 */
-    vu0_v4 vel;     /* 0x30 */
-} RainStreakParticle;
 extern u8 *particle_texture_lists_holostar_ratchet[];
-extern RainStreakParticle *particle_alloc(s32);
+extern Particle *particle_alloc(s32);
 extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 /* Spawns one particle of system 0 at pos, heading along vel. type 0, 1 or 2 picks how far it
@@ -31,7 +18,7 @@ void particle_spawn_rain_streak(vu0_v4 *pos, s32 type, vu0_v4 *vel, f32 scale) {
     vu0_v4 offset;
     vu0_v4 end_pos;
     vu0_v4 end_tmp;
-    RainStreakParticle *particle;
+    Particle *particle;
     s32 alpha;
     s32 texture_index;
     f32 start_size;
@@ -66,20 +53,20 @@ void particle_spawn_rain_streak(vu0_v4 *pos, s32 type, vu0_v4 *vel, f32 scale) {
     }
     offset = *direction_ptr;
     vec_set_length(&offset, &offset, travel);
-    particle->life = type;
-    particle->rgba = ((alpha >> 2) << 24) | 0x606060;
-    particle->end_rgba = (alpha << 24) | 0x907070;
-    particle->render2 = 100;
-    particle->render = 0x44;
-    particle->flags = 3;
+    particle->timer = type;
+    particle->color = ((alpha >> 2) << 24) | 0x606060;
+    particle->tail_color = (alpha << 24) | 0x907070;
+    particle->draw_range = 100;
+    particle->blend = 0x44;
+    particle->shape = 3;
     particle->texture = particle_texture_lists_holostar_ratchet[0][texture_index];
-    particle->pos = *pos;
+    particle->position = *pos;
     vec_add_ab(&end_tmp, pos, &offset);
     end_pos = end_tmp;
-    particle->end = end_pos;
-    particle->pos.w = start_size;
-    particle->end.w = 1.0f;
-    particle->vel = *direction_ptr;
-    particle->vel.w = scale;
+    particle->data.falling_streak.tail = end_pos;
+    particle->position.w = start_size;
+    particle->data.falling_streak.tail.w = 1.0f;
+    particle->data.falling_streak.velocity = *direction_ptr;
+    particle->data.falling_streak.velocity.w = scale;
 }
 /* localdecomp:end func_L13_004429F0 */

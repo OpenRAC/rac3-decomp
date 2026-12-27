@@ -4,15 +4,19 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/movie/mp_movie_start.h"
+#include "structs/shared_audio_records.h"
+#include "structs/pad.h"
+#include "structs/globals_save.h"
+#include "structs/globals_ui.h"
+#include "structs/movie_types.h"
 
 /* localdecomp:start func_L39_005FB708 */
-typedef struct { s32 sector; s32 size; } MovieTocEntry;
 typedef struct {
     s32 header;
     s32 base;
-    MovieTocEntry files[1];
-} MovieToc;
-extern MovieToc mp_disc_directory;
+    struct MpDiscDirectoryFiles files[1];
+} MpMovieStartMovieToc;
+extern MpMovieStartMovieToc mp_disc_directory;
 extern u32 mp_seen_movies[];
 extern u8 mp_menu_language_index[];
 extern s32 movie_queue_mp[];
@@ -54,7 +58,6 @@ void mp_movie_start(s32 movie_id)
 /* localdecomp:start func_L39_005FB7D0 */
 extern s32  movie_sector_mp;
 extern s32  movie_saved_music_track_mp;
-extern s32  movie_sector_size_mp;
 extern s32  movie_toc_entry_mp;
 extern s32  movie_audio_channel_mp;
 extern s32 D_L39_0024CAC0 __attribute__((section(".sdata")));
@@ -73,15 +76,15 @@ extern void sound_stop_all_mp(void);
    fades to black and resets the help messages. */
 void mp_movie_mode_enter(s32 start_sector, s32 size, s32 disc_entry, s32 audio_channel, s32 flag)
 {
-    u8 *sound_state;
+    struct MpSoundStateRecord *sound_state;
     sound_state = mp_sound_state;
-    sound_state[0x43] = sound_state[0x43] | 8;
+    sound_state->unk_43 = sound_state->unk_43 | 8;
     sound_set_reverb(2, 0, 0, 0, 0);
     mp_flush_cache(0);
     sound_stop_all_mp();
     stream_reset_mp();
     movie_sector_mp = start_sector;
-    movie_saved_music_track_mp = (s32) mp_playing_track[0];
+    movie_saved_music_track_mp = mp_playing_track[0];
     movie_sector_size_mp = size;
     movie_toc_entry_mp = disc_entry;
     movie_audio_channel_mp = audio_channel;
@@ -93,7 +96,6 @@ void mp_movie_mode_enter(s32 start_sector, s32 size, s32 disc_entry, s32 audio_c
 
 /* localdecomp:start func_L39_005FB8A8 */
 extern s32 movie_playback_flags_mp;
-extern s32 movie_saved_music_track_mp;
 extern s32 movie_queue_count_mp[];
 extern s32 mp_pending_game_mode;
 extern s32 D_L39_002429A8;
@@ -136,31 +138,17 @@ done:
 /* localdecomp:end func_L39_005FB8A8 */
 
 /* localdecomp:start func_L39_005FB960 */
-typedef struct S_005FB960_Slot {
-    u8 pad00[0x34];
-    s32 w34;
-    u8 pad38[0x14];
-    s32 w4C;
-} S_005FB960_Slot;
 
-typedef struct S_005FB960_Sav {
-    u8 pad00[0x15C];
-    s32 a15C;
-    u8 pad160[4];
-    s32 a164;
-} S_005FB960_Sav;
 
 extern u8 mp_player_settings[];
-extern s32 movie_queue_mp[];
 extern s32 memory_slots_mp[];
 extern s32 texture_allocation_base_mp;
 extern s32 vram_alloc_next_mp;
 __asm__(".extern D_001D4BE0_sda, 4");
-extern S_005FB960_Sav mp_memcard_block;
-extern S_005FB960_Slot scene_player_mp;
+extern struct MpMemcardBlock mp_memcard_block;
+extern MpMovieModeUpdateView scene_player_mp;
 extern s32 display_list_size_limit_mp;
 extern u8 disc_read_mode_mp;
-extern s32 movie_playback_flags_mp;
 extern long texture_table_mp[];
 extern u8 mp_game_vsync_callback[];
 
@@ -169,20 +157,16 @@ extern void packet_wait_flags(s32);
 extern void hud_gauges_start(void);
 extern void display_list_send(void);
 extern void mp_flush_cache(s32);
-extern void sound_stop_all_mp(void);
-extern void stream_reset_mp(void);
 extern s32 sound_disc_sync(s32);
 extern void memcard_l39_update(void);
 extern s32 sound_disc_read(s32, s32, s32, u8 *);
 extern void init_movie_buffers(s32, s32, s32, s32);
 extern s32 movie_buffer_alloc(s32, s32);
 extern s32 movie_play(s32, s32, s32 (*)(s32, s32), s32, s32);
-extern s32 movie_table_index(s32);
 extern void popup_queue_pop(u8 *, s32 *, s32 *);
 extern void sce_gs_sync_v_callback(u8 *);
 extern void sce_gs_sync_path(s32, s32);
 extern void instance_draw_state_reset(void);
-extern void packet_buffers_reset(void);
 extern void game_mode_push_mp(s32, s32, s32, s32, s32);
 extern void game_mode_pop_mp(s32, s32);
 
@@ -218,7 +202,7 @@ void mp_movie_mode_update(void) {
     sound_stop_all_mp();
     stream_reset_mp();
     sound_disc_sync(0);
-    while (mp_memcard_block.a15C >= 3 || mp_memcard_block.a164 >= 0) {
+    while (mp_memcard_block.state >= 3 || mp_memcard_block.request >= 0) {
         memcard_l39_update();
     }
     next_kind = -1;
@@ -231,11 +215,11 @@ void mp_movie_mode_update(void) {
             sound_disc_sync(0);
             sound_disc_read(*(s32 *)movie_toc_entry_mp + mp_disc_directory.base, 0x10, subtitle_buffer, read_mode);
             sound_disc_sync(0);
-            scene_player_mp.w4C = subtitle_buffer;
+            scene_player_mp.subtitle_buffer = subtitle_buffer;
         } else {
-            scene_player_mp.w4C = 0;
+            scene_player_mp.subtitle_buffer = 0;
         }
-        scene_player_mp.w34 = 0;
+        scene_player_mp.unk_34 = 0;
         init_movie_buffers(buffer_a, display_list_size_limit_mp << 1, buffer_b, 0xF8000);
         play_result = movie_play(movie_sector_mp, movie_sector_size_mp, movie_buffer_alloc, movie_audio_channel_mp, D_L39_0024CAC0);
         queue = movie_queue_mp;
@@ -340,17 +324,8 @@ void draw_requests_clear_mp(void) {
 /* localdecomp:end func_L39_005FBDD8 */
 
 /* localdecomp:start func_L39_005FBE08 */
-typedef struct FrameCounterPad {
-    u8 pad00[0x100];
-    f32 f100;
-    f32 f104;
-    f32 f108;
-    f32 f10C;
-    u8 pad110[0x90];
-    s32 i1A0;
-} FrameCounterPad;
 
-extern FrameCounterPad *mp_active_pad;
+extern struct Pad *mp_active_pad;
 extern s32 D_001D9718_sda;
 __asm__(".extern D_001D9718_sda, 4");
 extern s32 frame_count_mp;
@@ -367,9 +342,9 @@ extern s32 D_L39_00243260;
 /* Per-frame counters: counts frames with no pad input, advances the frame counter and adds to
    the current play-time slot while the pad has not been idle for 750 frames. */
 void mp_frame_counters_update(void) {
-    FrameCounterPad *pad = mp_active_pad;
+    struct Pad *pad = mp_active_pad;
 
-    if (pad->i1A0 != 0 || pad->f108 != 0.0f || pad->f10C != 0.0f || pad->f100 != 0.0f || pad->f104 != 0.0f) {
+    if (pad->held != 0 || pad->lx != 0.0f || pad->ly != 0.0f || pad->rx != 0.0f || pad->ry != 0.0f) {
         D_001D9718_sda = 0;
     } else {
         D_001D9718_sda = D_001D9718_sda + 1;

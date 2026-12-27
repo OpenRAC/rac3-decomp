@@ -2,13 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-typedef struct { f32 f0; s16 h4; } EnemyDamageRecord;
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x294];
+    /* 0x294 */ s32 unk_294;
+} ArenaHoverEnemyEngageVars;
 
-typedef struct ArenaAnnouncerVars {
-    u8 pad[0xA4];
-    u16 flags;
-} ArenaAnnouncerVars;
 
 
 /* localdecomp:start func_L07_003BCC30 */
@@ -18,11 +20,11 @@ void arena_hover_enemy_start_patrol(void *);
 
 /* Leaves the attack queue, then follows the path at pvars +0x294 (state 6) or goes back to
    patrolling. */
-void arena_hover_enemy_disengage(void *moby) {
-    void *vars = *(void **)((u8 *)moby + 0x68);
+void arena_hover_enemy_disengage(struct Moby *moby) {
+    struct ArenaHoverEnemyVars *vars = moby->pvar;
 
     arena_enemy_queue_leave((s32)moby);
-    if (*(s32 *)((u8 *)vars + 0x294) != -1) {
+    if (vars->unk_294 != -1) {
         arena_l07_hover_enemy_set_state(moby, 6);
     } else {
         arena_hover_enemy_start_patrol(moby);
@@ -35,8 +37,8 @@ void arena_l07_hover_enemy_set_state(void *, s32);
 
 /* Starts engaging: state 9 if there is a path at pvars +0x294, else state 10, which moves toward
    the target point. */
-void arena_hover_enemy_engage(void *moby) {
-    if ((*(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x294)) != -1) {
+void arena_hover_enemy_engage(struct Moby *moby) {
+    if ((((ArenaHoverEnemyEngageVars *)moby->pvar)->unk_294) != -1) {
         arena_l07_hover_enemy_set_state(moby, 9);
         return;
     }
@@ -45,7 +47,6 @@ void arena_hover_enemy_engage(void *moby) {
 /* localdecomp:end func_L07_003BCC88 */
 
 /* localdecomp:start func_L07_003BCCD0 */
-typedef int Quad_003BCCD0 __attribute__((mode(TI)));
 
 extern void arena_l07_enemy_activate(u8 *);
 extern void arena_l07_hover_enemy_set_state(void *, s32);
@@ -54,20 +55,20 @@ extern f32 rand_angle(void);
 
 /* Brings the enemy into play if it is flagged for this challenge: restores its spawn transform,
    then waits to be emitted by its spawner moby or appears at once. */
-void arena_hover_enemy_start(u8 *moby, s32 challenge) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void arena_hover_enemy_start(struct Moby *moby, s32 challenge) {
+    struct ArenaL07Vars *vars = moby->pvar;
 
-    if ((vars + challenge)[0x270] != 0) {
+    if (((u8 *)vars + challenge)[0x270] != 0) {
         arena_l07_enemy_activate(moby);
-        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-        *(Quad_003BCCD0 *)(moby + 0x10) = *(Quad_003BCCD0 *)(vars + 0x240);
-        *(Quad_003BCCD0 *)(moby + 0xF0) = *(Quad_003BCCD0 *)(vars + 0x250);
-        *(f32 *)(vars + 0x2A8) = rand_angle();
-        if (*(s32 *)(vars + 0x298) != -1) {
+        moby->scale = moby->pclass->scale;
+        moby->position = vars->unk_240;
+        moby->rotation = vars->unk_250;
+        vars->angle = rand_angle();
+        if (vars->unk_298 != -1) {
             arena_l07_hover_enemy_set_state(moby, 2);
         } else {
-            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
-            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+            moby->mode_flags = (moby->mode_flags & 0xFFBE) | 0x1000;
+            moby->collision = moby->pclass->collision;
             arena_hover_enemy_start_patrol(moby);
         }
     }
@@ -79,7 +80,7 @@ void moby_set_state(s32, s32, s32);
 void arena_enemy_queue_leave(s32);
 /* Puts the enemy away, leaves the attack queue and returns it to state 1. */
 void arena_l07_hover_enemy_reset(s32 moby) {
-    arena_l07_enemy_deactivate((u8 *)moby);
+    arena_l07_enemy_deactivate(moby);
     arena_enemy_queue_leave(moby);
     moby_set_state(moby, 1, -1);
 }

@@ -1,57 +1,59 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_network.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L40_003F52E0 (src/levels/shared/L40_003F52E0.c) */
 /* localdecomp:start func_L40_003F4E20 */
 #include "vu0.h"
-extern f32 func_00388770(void *v);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388978(f32);
-extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern f32 vec_length_us(void *v);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_sin_us(f32);
+extern s32 coll_sphere_push(void *, s32, struct Moby *, f32);
 extern s32 vec3_within_ten(f32 *v);
 extern vu0_v4 coll_probe_result_point_l40_us;
 
 /* Moves a moby along its velocity with a speed that is damped and capped, bobs its height with a
  * sine of an angle, clamps the vertical step, and pushes it out of the hero with coll_sphere_push. */
-void shock_droid_hover_step(u8 *m) {
-    u8 *v = *(u8 **)(m + 0x68);
+void shock_droid_hover_step_us(struct Moby *m) {
+    struct ShockDroidNetVars *v = m->pvar;
     vu0_v4 tmp;
     f32 len;
     f32 z;
 
-    len = func_00388770(v + 0x2B0) - 0.00166666671f;
+    len = vec_length_us(&v->unk_2B0) - 0.00166666671f;
     if (len > 0.1333333403f) {
         len = 0.1333333403f;
     } else if (len < 0.0f) {
         len = 0.0f;
     }
-    func_00388830(v + 0x2B0, v + 0x2B0, len);
-    vec_add_ba(m + 0x10, m + 0x10, v + 0x2B0);
-    *(f32 *)(v + 0x234) = func_00389380(*(f32 *)(v + 0x234), *(f32 *)(v + 0x23C));
-    z = *(f32 *)(v + 0x1F8) + *(f32 *)(v + 0x238) * func_00388978(*(f32 *)(v + 0x234));
-    if (*(s16 *)(v + 0x246) != 0) {
-        z += *(f32 *)(v + 0x230);
+    vec_set_length_us(&v->unk_2B0, &v->unk_2B0, len);
+    vec_add_ba(&m->position, &m->position, &v->unk_2B0);
+    v->angle = angle_add_us(v->angle, v->angle2);
+    z = v->unk_1F0.z + v->unk_238 * fast_sin_us(v->angle);
+    if (v->unk_246 != 0) {
+        z += v->unk_230;
     }
-    z -= *(f32 *)(m + 0x18);
+    z -= m->position.z;
     if (z > 0.05000000447f) {
         z = 0.05000000447f;
     } else if (z < -0.05000000447f) {
         z = -0.05000000447f;
     }
-    *(f32 *)(v + 0x2B8) = z;
-    tmp = *(vu0_v4 *)(m + 0x10);
+    v->unk_2B0.z = z;
+    tmp = m->position;
     tmp.z += 0.8f;
     if (coll_sphere_push(&tmp, 0, m, 0.8f) != 0) {
-        vec_sub_ba(&tmp, &coll_probe_result_point_l40_us, m + 0x10);
+        vec_sub_ba(&tmp, &coll_probe_result_point_l40_us, &m->position);
         if (vec3_within_ten(&tmp.x) != 0) {
             if (tmp.z > 0.05000000447f) {
                 tmp.z = 0.05000000447f;
             } else if (tmp.z < -0.05000000447f) {
                 tmp.z = -0.05000000447f;
             }
-            vec_add_ab(m + 0x10, m + 0x10, &tmp);
+            vec_add_ab(&m->position, &m->position, &tmp);
         }
     }
 }

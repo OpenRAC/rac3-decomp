@@ -1,57 +1,62 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_08.h"
 #include "names/us/levels/shared.h"
+#include "pvars/aquatos.h"
+#include "structs/moby.h"
+#include "structs/aquatos_records.h"
+#include "structs/sound.h"
 
-/* NTSC-U counterpart of func_L08_003C7660 (src/levels/08_aquatos/L08_003C7660.c) */
 /* localdecomp:start func_L08_003C5360 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3C7660;
 extern u8 sound_slots_base_us[];
-extern void func_003886E8(void *, void *, f32);
-extern s32 func_0037E208(s32, s32);
+extern void vec_scale_us(void *, void *, f32);
+extern s32 rand_int_us(s32, s32);
 extern void moby_set_state(void *, s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
+extern s32 moby_play_sound_us(s32, s32, void *);
 extern void sprite_jet_emit_us(void *, void *, void *);
-extern s32 func_00388398(void *);
-extern void func_0039FB08(s32);
+extern s32 timer_tick_us(void *);
+extern void sound_stop_us(s32);
 
-void sprite_jet_timed_update_us(u8 *m) {
-    u8 *v = *(u8 **)(m + 0x68);
-    V4_3C7660 a;
+/* Updates a timed emitter: in state 1 it throws spinning sprites along the reverse of its +0xD0
+   axis until its timer of 90 to 170 sixtieths of a second runs out. */
+void sprite_jet_timed_update_us(struct Moby *m) {
+    struct SpriteJetTimedVars *v = m->pvar;
+    vu0_v4 a;
     s32 idx;
-    u8 *e;
+    struct SoundSlot *e;
 
-    switch (m[0x20]) {
+    switch (m->state) {
     case 0:
-        *(f32 *)(v + 0x14) = *(f32 *)(m + 0x2C) / *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
-        func_003886E8(v, m + 0xD0, -1.0f);
-        *(s32 *)(v + 0x10) = func_0037E208(0x5A, 0xAA);
+        v->unk_14 = m->scale / m->pclass->scale;
+        vec_scale_us(v, &m->matrix[1], -1.0f);
+        v->timer = rand_int_us(0x5A, 0xAA);
         moby_set_state(m, 1, -1);
         break;
     case 1: {
-        s32 i = *(s32 *)(v + 0x18);
-        if (i == -1 || (e = sound_slots_base_us + (i << 7), *(void **)(e + 0xDC) != m) || e[0xD0] == 0) {
-            *(s32 *)(v + 0x18) = func_0039FE80(0, 4, m);
+        s32 i = v->sound;
+        if (i == -1 || (e = sound_slots_base_us + (i << 7), e->owner != m) || e->state == 0) {
+            v->sound = moby_play_sound_us(0, 4, m);
         }
-        func_003886E8(&a, m + 0xD0, *(f32 *)(v + 0x14) * -0.75199997f);
-        vec_add_ba(&a, m + 0x10, &a);
+        vec_scale_us(&a, &m->matrix[1], v->unk_14 * -0.75199997f);
+        vec_add_ba(&a, &m->position, &a);
         sprite_jet_emit_us(m, &a, v);
-        if (func_00388398(v + 0x10) != 0) {
+        if (timer_tick_us(&v->timer) != 0) {
             moby_set_state(m, 2, -1);
         }
     }
     case 2:
-        idx = *(s32 *)(v + 0x18);
+        idx = v->sound;
         if (idx != -1) {
             e = sound_slots_base_us + (idx << 7);
-            if (*(void **)(e + 0xDC) == m && e[0xD0] != 0) {
-                func_0039FB08(idx);
+            if (e->owner == m && e->state != 0) {
+                sound_stop_us(idx);
             }
         }
-        *(s32 *)(v + 0x18) = -1;
+        v->sound = -1;
         break;
     }
-    m[0xA8] = 0xFF;
+    m->hit = 0xFF;
 }
 /* localdecomp:end func_L08_003C5360 */

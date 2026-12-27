@@ -1,36 +1,24 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/hud_anim_find.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern s32 func_0011A264(s32, s32, s32);
-extern s32 popup_queue_push();
-extern s32 popup_queue_show_next();
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-
 
 
 /* localdecomp:start func_00392F68 */
-typedef struct HudAnimKeyEntry {
-    u16 key;
-    u8 reserved[6];
-} HudAnimKeyEntry;
-extern HudAnimKeyEntry *hud_anim_defs[];
+extern struct HudAnimDefs *hud_anim_defs[];
 /* Finds key in the 0xFFFF-terminated HUD animation table and returns its index; a missing key
    gives the terminator's index. Returns -1 past entry 0x3FF. */
 s32 hud_anim_find(s32 key) {
-    HudAnimKeyEntry *first = *hud_anim_defs;
+    struct HudAnimDefs *first = *hud_anim_defs;
     s32 index = 0;
     if (first->key != 0xFFFF && first->key != key) {
-        HudAnimKeyEntry *cursor = first;
+        struct HudAnimDefs *cursor = first;
         s32 current;
         for (;;) {
             cursor++;
@@ -46,11 +34,9 @@ s32 hud_anim_find(s32 key) {
 LINKER_REMNANT("asm/remnants", func_00392FC0);
 
 /* localdecomp:start func_00392FD0 */
-typedef struct { u8 p0[0x14]; s32 a[8]; s32 b[16]; s32 c[1]; } HudBankTable;
-typedef struct { u32 w; u32 x; } HudTexDataOffset;
 extern HudBankTable *D_001D9EA0_00392FD0[];
-extern HudTexDataOffset *hud_image_pages[];
-extern HudTexDataOffset *hud_palette_pages[];
+extern struct HudImagePages *hud_image_pages[];
+extern struct HudImagePages *hud_palette_pages[];
 /* Links HUD texture bank to its data at address base, unless already linked: rounds base up to
    16 bytes and adds it to the data offset of every palette and image in the bank. */
 void hud_link_bank(s32 bank, s32 base) {
@@ -63,13 +49,13 @@ void hud_link_bank(s32 bank, s32 base) {
         first = (bank != 0) ? D_001D9EA0_00392FD0[0]->a[bank - 1] : 0;
         end = D_001D9EA0_00392FD0[0]->a[bank];
         for (j = first; j < end; j++) {
-            hud_palette_pages[0][j].w &= 0x7FFFFFFF;
+            *(u32 *)&hud_palette_pages[0][j].w &= 0x7FFFFFFF;
             hud_palette_pages[0][j].w += base;
         }
         first = (bank != 0) ? D_001D9EA0_00392FD0[0]->b[bank - 1] : 0;
         end = D_001D9EA0_00392FD0[0]->b[bank];
         for (j = first; j < end; j++) {
-            hud_image_pages[0][j].w &= 0x7FFFFFFF;
+            *(u32 *)&hud_image_pages[0][j].w &= 0x7FFFFFFF;
             hud_image_pages[0][j].w += base;
         }
     }

@@ -1,15 +1,17 @@
 #include "structs/mp_net.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_network.h"
+#include "structs/mp_match.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern s32 net_handle_join_request(void *connection, s32 index, s32 client, void *payload);
 extern s32 net_handle_slot_update(void *connection, s32 index, s32 client, void *payload);
 extern s32 net_handle_join_reply(void *connection, s32 index, s32 client, void *payload);
 extern s32 net_handle_talking(void *connection, s32 index, s32 client, void *payload);
 /* --- end of declarations from other files --- */
 
-extern MpNetworkState mp_network_state;
-extern MpGameSettings *net_game_settings;
+extern struct MpNetworkState mp_network_state;
+extern struct MpMatchSettings *net_game_settings;
 
 enum SlotState {
     SLOT_LEAVE = 1,
@@ -41,11 +43,6 @@ typedef struct {
     char clanTag[8];
 } JoinRequest;
 
-typedef struct {
-    u8 pad00[0xdc];
-    f32 guestRatingB;
-    f32 maxGuestRatingA;
-} RatingSettings;
 
 enum JoinResult {
     JOIN_OK = 0,
@@ -57,7 +54,7 @@ enum JoinResult {
 };
 
 extern char *func_00120D28(char *, const char *, u32);
-extern RatingSettings net_rating_settings;
+extern struct NetRatingSettings net_rating_settings;
 extern const char net_player_text_format[3];
 
 /* SN loads the mode selector and reply channel with adjacent lui/lw pairs. */
@@ -73,8 +70,10 @@ extern void net_request_world_report(void);
 extern void dme_send_app(s32 kind, s32 connection, s32 target, s32 channel, s32 size, void *data);
 
 /* localdecomp:start net_handle_talking */
-/* net_handle_talking: As host, use the word in payload to set or clear the talking bit for a
- * known client. Return the four bytes consumed. connection and index are unused. */
+/*
+ * As host, use the word in payload to set or clear the talking bit for a known client. Return the
+ * four bytes consumed. connection and index are unused.
+ */
 s32 net_handle_talking(void *connection, s32 index, s32 client, void *payload) {
     s32 slot;
     s32 clientBit;
@@ -97,8 +96,10 @@ s32 net_handle_talking(void *connection, s32 index, s32 client, void *payload) {
 /* localdecomp:end net_handle_talking */
 
 /* localdecomp:start net_handle_slot_update */
-/* net_handle_slot_update: Apply the slot change in payload for client on the host or queue the
- * host's update locally. Return the size consumed on channel 17. connection and index are unused. */
+/*
+ * Apply the slot change in payload for client on the host or queue the host's update locally.
+ * Return the size consumed on channel 17. connection and index are unused.
+ */
 s32 net_handle_slot_update(void *connection, s32 index, s32 client, void *payload) {
     const SlotUpdate *update = payload;
     s32 slot;
@@ -115,13 +116,13 @@ s32 net_handle_slot_update(void *connection, s32 index, s32 client, void *payloa
                     }
 
                     if (localIndex == update->localIndex) {
-                        if (net_game_settings->states[0] >= SLOT_START) {
-                            mp_network_state.requestState[slot] = SLOT_RELEASED_AFTER_START;
-                            mp_network_state.requestClient[slot] = client;
+                        if (net_game_settings->slot_states[0] >= SLOT_START) {
+                            mp_network_state.request_states[slot] = SLOT_RELEASED_AFTER_START;
+                            mp_network_state.request_clients[slot] = client;
                         } else {
-                            mp_network_state.requestClient[slot] = client;
-                            mp_network_state.requestState[slot] = SLOT_RELEASED;
-                            net_game_settings->states[slot] = 0;
+                            mp_network_state.request_clients[slot] = client;
+                            mp_network_state.request_states[slot] = SLOT_RELEASED;
+                            net_game_settings->slot_states[slot] = 0;
                         }
                         break;
                     }
@@ -135,19 +136,19 @@ s32 net_handle_slot_update(void *connection, s32 index, s32 client, void *payloa
                     }
 
                     if (localIndex == update->localIndex) {
-                        if (net_game_settings->states[0] >= SLOT_START) {
+                        if (net_game_settings->slot_states[0] >= SLOT_START) {
                             if (update->state >= SLOT_START) {
-                                net_game_settings->states[slot] = update->state;
+                                net_game_settings->slot_states[slot] = update->state;
                             }
                         } else {
                             func_00120D28(net_game_settings->names[slot], update->name, 16);
                             net_game_settings->names[slot][15] = 0;
-                            func_00120D28(net_game_settings->clanTags[slot], update->clanTag, 4);
-                            net_game_settings->clanTags[slot][4] = 0;
-                            net_game_settings->teams[slot] = net_choose_team(net_game_settings->gameType,
-                                net_game_settings->teamsEnabled != 0, update->team, slot);
+                            func_00120D28(net_game_settings->clan_tags[slot], update->clanTag, 4);
+                            net_game_settings->clan_tags[slot][4] = 0;
+                            net_game_settings->teams[slot] = net_choose_team(net_game_settings->mode,
+                                net_game_settings->options.team_play != 0, update->team, slot);
                             net_game_settings->skins[slot] = update->skin;
-                            net_game_settings->states[slot] = update->state;
+                            net_game_settings->slot_states[slot] = update->state;
                         }
                         break;
                     }
@@ -156,18 +157,20 @@ s32 net_handle_slot_update(void *connection, s32 index, s32 client, void *payloa
             }
         }
     } else {
-        mp_network_state.updatePending = 1;
-        mp_network_state.updateState = update->state;
-        mp_network_state.updateIndex = update->localIndex;
+        mp_network_state.update_pending = 1;
+        mp_network_state.update_state = update->state;
+        mp_network_state.update_index = update->localIndex;
     }
     return sizeof(SlotUpdate);
 }
 /* localdecomp:end net_handle_slot_update */
 
 /* localdecomp:start net_handle_join_request */
-/* net_handle_join_request: On channel 16 the host checks the account, reservations, team capacity
- * and client in payload. Fill free slots on success and send the result on channel 18. Return the
- * request size on all peers. connection and index are unused. */
+/*
+ * On channel 16 the host checks the account, reservations, team capacity and client in payload.
+ * Fill free slots on success and send the result on channel 18. Return the request size on all
+ * peers. connection and index are unused.
+ */
 s32 net_handle_join_request(void *connection, s32 index, s32 client, void *payload) {
     const JoinRequest *request = payload;
     s32 result;
@@ -185,15 +188,15 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
     if (mp_network_state.host && net_game_settings) {
         knownClient = 0;
         result = JOIN_OK;
-        if (net_game_settings->states[0] >= 7) {
+        if (net_game_settings->slot_states[0] >= 7) {
             result = JOIN_STARTED;
             goto reply;
         }
 
         reservation = net_account_reservation(request->account);
         if (result == JOIN_OK) {
-            for (accountSlot = 0; accountSlot < mp_network_state.maxPlayers; accountSlot++) {
-                if (net_game_settings->accounts[accountSlot] == request->account) {
+            for (accountSlot = 0; accountSlot < mp_network_state.max_players; accountSlot++) {
+                if (net_game_settings->account_ids[accountSlot] == request->account) {
                     result = JOIN_REFUSED;
                     goto reply;
                 }
@@ -201,7 +204,7 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
         }
 
         if (result == JOIN_OK) {
-            s32 freeSlots = mp_network_state.maxPlayers - net_game_settings->playerCount;
+            s32 freeSlots = mp_network_state.max_players - net_game_settings->player_count;
 
             if (freeSlots < request->count) {
                 result = JOIN_ROOM_FULL;
@@ -211,62 +214,62 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
             /* Unreserved players need public slots. A reservation for one
              * group can reclaim slots from the other group. */
             if (reservation == 0) {
-                freeSlots = freeSlots - mp_network_state.reservedA - mp_network_state.reservedB;
+                freeSlots = freeSlots - mp_network_state.reserved_a - mp_network_state.reserved_b;
                 if (freeSlots < request->count) {
                     result = JOIN_NO_RESERVED_SLOT;
                     goto reply;
                 }
             } else if (reservation == 1) {
-                for (reservationSlot = 0; reservationSlot < mp_network_state.maxPlayers && mp_network_state.reservedB > 0 &&
-                            mp_network_state.reservedA < request->count; reservationSlot++) {
+                for (reservationSlot = 0; reservationSlot < mp_network_state.max_players && mp_network_state.reserved_b > 0 &&
+                            mp_network_state.reserved_a < request->count; reservationSlot++) {
                     if (net_game_settings->reservations[reservationSlot] == 7) {
                         net_game_settings->reservations[reservationSlot] = 8;
-                        mp_network_state.reservedA++;
-                        mp_network_state.reservedB--;
+                        mp_network_state.reserved_a++;
+                        mp_network_state.reserved_b--;
                     } else if (net_game_settings->reservations[reservationSlot] == 5) {
                         net_game_settings->reservations[reservationSlot] = 2;
-                        mp_network_state.reservedB--;
+                        mp_network_state.reserved_b--;
                     } else if (net_game_settings->reservations[reservationSlot] == 6) {
                         net_game_settings->reservations[reservationSlot] = 8;
-                        mp_network_state.reservedB--;
+                        mp_network_state.reserved_b--;
                     }
                 }
-                if (request->count > mp_network_state.reservedA &&
-                    mp_network_state.maxPlayers - mp_network_state.reservedA - mp_network_state.reservedB -
-                        mp_network_state.playerCount < request->count - mp_network_state.reservedA) {
+                if (request->count > mp_network_state.reserved_a &&
+                    mp_network_state.max_players - mp_network_state.reserved_a - mp_network_state.reserved_b -
+                        mp_network_state.player_count < request->count - mp_network_state.reserved_a) {
                     result = JOIN_NO_RESERVED_SLOT;
                     goto reply;
                 }
             } else if (reservation == 2) {
-                for (reservationSlot = 0; reservationSlot < mp_network_state.maxPlayers && mp_network_state.reservedA > 0 &&
-                            mp_network_state.reservedB < request->count; reservationSlot++) {
+                for (reservationSlot = 0; reservationSlot < mp_network_state.max_players && mp_network_state.reserved_a > 0 &&
+                            mp_network_state.reserved_b < request->count; reservationSlot++) {
                     if (net_game_settings->reservations[reservationSlot] == 8) {
                         net_game_settings->reservations[reservationSlot] = 7;
-                        mp_network_state.reservedB++;
-                        mp_network_state.reservedA--;
+                        mp_network_state.reserved_b++;
+                        mp_network_state.reserved_a--;
                     } else if (net_game_settings->reservations[reservationSlot] == 4) {
                         net_game_settings->reservations[reservationSlot] = 1;
-                        mp_network_state.reservedA--;
+                        mp_network_state.reserved_a--;
                     } else if (net_game_settings->reservations[reservationSlot] == 6) {
                         net_game_settings->reservations[reservationSlot] = 7;
-                        mp_network_state.reservedA--;
+                        mp_network_state.reserved_a--;
                     }
                 }
-                if (request->count > mp_network_state.reservedB &&
-                    mp_network_state.maxPlayers - mp_network_state.reservedB - mp_network_state.reservedA -
-                        mp_network_state.playerCount < request->count - mp_network_state.reservedB) {
+                if (request->count > mp_network_state.reserved_b &&
+                    mp_network_state.max_players - mp_network_state.reserved_b - mp_network_state.reserved_a -
+                        mp_network_state.player_count < request->count - mp_network_state.reserved_b) {
                     result = JOIN_NO_RESERVED_SLOT;
                     goto reply;
                 }
             }
         }
 
-        teamGame = mp_network_state.mode == 1 || mp_network_state.mode == 3;
+        teamGame = mp_network_state.unk_5F8 == 1 || mp_network_state.unk_5F8 == 3;
         if (result == JOIN_OK && teamGame) {
             const s16 *picks;
 
             teamB = teamA = 0;
-            for (teamSlot = 0; teamSlot < mp_network_state.maxPlayers; teamSlot++) {
+            for (teamSlot = 0; teamSlot < mp_network_state.max_players; teamSlot++) {
                 if (net_game_settings->clients[teamSlot] != -1) {
                     if (net_game_settings->teams[teamSlot] == 0) {
                         teamA++;
@@ -277,7 +280,7 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
             }
 
             /* PAL tests the address of the team array against zero here. */
-            teamLimit = mp_network_state.maxPlayers / 2;
+            teamLimit = mp_network_state.max_players / 2;
             picks = request->teams;
             /* The comparison tests the array pointer itself. It does not inspect the first team number. */
             teamSize = picks == 0 ? teamA + request->count : teamB + request->count;
@@ -287,7 +290,7 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
             }
         }
 
-        for (clientIndex = 0; clientIndex < mp_network_state.clientCount; clientIndex++) {
+        for (clientIndex = 0; clientIndex < mp_network_state.client_count; clientIndex++) {
             if (mp_network_state.clients[clientIndex] == client) {
                 knownClient = 1;
             }
@@ -299,20 +302,20 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
 
         if (result == JOIN_OK) {
             ratingIndex = net_rating_index(net_game_type[0]);
-            net_game_settings->playerCount += request->count;
-            mp_network_state.playerCount = net_game_settings->playerCount;
+            net_game_settings->player_count += request->count;
+            mp_network_state.player_count = net_game_settings->player_count;
 
             localPlayer = 0;
-            for (slot = 0; slot < mp_network_state.maxPlayers; slot++) {
+            for (slot = 0; slot < mp_network_state.max_players; slot++) {
                 if (net_game_settings->clients[slot] == -1) {
                     net_game_settings->clients[slot] = client;
                     func_00120048(net_game_settings->names[slot], net_player_text_format, request->names[localPlayer]);
-                    func_00120048(net_game_settings->clanTags[slot], net_player_text_format, request->clanTag);
-                    net_game_settings->states[slot] = 0;
-                    net_game_settings->teams[slot] = net_choose_team(net_game_settings->gameType,
-                            net_game_settings->teamsEnabled != 0, request->teams[localPlayer], slot);
+                    func_00120048(net_game_settings->clan_tags[slot], net_player_text_format, request->clanTag);
+                    net_game_settings->slot_states[slot] = 0;
+                    net_game_settings->teams[slot] = net_choose_team(net_game_settings->mode,
+                            net_game_settings->options.team_play != 0, request->teams[localPlayer], slot);
                     net_game_settings->skins[slot] = request->skins[localPlayer];
-                    net_game_settings->accounts[slot] = request->account;
+                    net_game_settings->account_ids[slot] = request->account;
 
                     /* Guests share the account but use capped ratings. */
                     if (localPlayer == 0) {
@@ -320,26 +323,26 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
                         const u8 *ratingsB = (const u8 *)&request->ratingB;
                         const u8 *ratingsA = (const u8 *)&request->ratingA;
 
-                        net_game_settings->ratingA[slot] = *(const f32 *)(ratingsA + offset);
-                        net_game_settings->ratingB[slot] = *(const f32 *)(ratingsB + offset);
+                        net_game_settings->ratings[slot] = *(const f32 *)(ratingsA + offset);
+                        net_game_settings->deviations[slot] = *(const f32 *)(ratingsB + offset);
                     } else {
-                        net_game_settings->ratingA[slot] =
-                            request->ratingA[ratingIndex] > net_rating_settings.maxGuestRatingA ?
-                            net_rating_settings.maxGuestRatingA : request->ratingA[ratingIndex];
-                        net_game_settings->ratingB[slot] = net_rating_settings.guestRatingB;
+                        net_game_settings->ratings[slot] =
+                            request->ratingA[ratingIndex] > net_rating_settings.max_guest_rating_a ?
+                            net_rating_settings.max_guest_rating_a : request->ratingA[ratingIndex];
+                        net_game_settings->deviations[slot] = net_rating_settings.max_deviation;
                     }
 
-                    if (mp_network_state.reservedA > 0 && reservation == 1) {
-                        mp_network_state.reservedA--;
+                    if (mp_network_state.reserved_a > 0 && reservation == 1) {
+                        mp_network_state.reserved_a--;
                         net_game_settings->reservations[slot] = 1;
-                    } else if (mp_network_state.reservedA > 0 && reservation == 3) {
-                        mp_network_state.reservedA--;
+                    } else if (mp_network_state.reserved_a > 0 && reservation == 3) {
+                        mp_network_state.reserved_a--;
                         net_game_settings->reservations[slot] = 7;
-                    } else if (mp_network_state.reservedB > 0 && reservation == 2) {
-                        mp_network_state.reservedB--;
+                    } else if (mp_network_state.reserved_b > 0 && reservation == 2) {
+                        mp_network_state.reserved_b--;
                         net_game_settings->reservations[slot] = 2;
-                    } else if (mp_network_state.reservedB > 0 && reservation == 3) {
-                        mp_network_state.reservedB--;
+                    } else if (mp_network_state.reserved_b > 0 && reservation == 3) {
+                        mp_network_state.reserved_b--;
                         net_game_settings->reservations[slot] = 8;
                     } else if (reservation == 1) {
                         net_game_settings->reservations[slot] = 4;
@@ -356,7 +359,7 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
                 }
             }
 
-            dme_send_object_to(-1, net_game_settings->objectId);
+            dme_send_object_to(-1, net_game_settings->object_id);
             net_request_world_report();
         }
 
@@ -369,11 +372,13 @@ s32 net_handle_join_request(void *connection, s32 index, s32 client, void *paylo
 /* localdecomp:end net_handle_join_request */
 
 /* localdecomp:start net_handle_join_reply */
-/* net_handle_join_reply: Save the result word from payload and clear the waiting flag on channel
- * 18. Return the four bytes consumed. connection, index and client are unused. */
+/*
+ * Save the result word from payload and clear the waiting flag on channel 18. Return the four
+ * bytes consumed. connection, index and client are unused.
+ */
 s32 net_handle_join_reply(void *connection, s32 index, s32 client, void *payload) {
-    mp_network_state.joinResult = *(s32 *)payload;
-    mp_network_state.waitingForAnswer = 0;
+    mp_network_state.join_error = *(s32 *)payload;
+    mp_network_state.waiting_for_answer = 0;
     return 4;
 }
 /* localdecomp:end net_handle_join_reply */

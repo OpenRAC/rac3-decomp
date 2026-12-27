@@ -4,6 +4,10 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_game_info_input.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_006A3AB0 */
 typedef struct GameInfoWidget GameInfoWidget;
@@ -27,8 +31,14 @@ typedef struct GameInfoWidgetMethods {
     void (*setNumber)(GameInfoWidget *, s32);
     s32 (*getNumber)(GameInfoWidget *);
 } GameInfoWidgetMethods;
-struct GameInfoWidget { u8 pad[0x60]; GameInfoWidgetMethods *methods; };
-typedef struct GameInfoValidData { u8 pad[0x30]; s32 valid; } GameInfoValidData;
+struct GameInfoWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ GameInfoWidgetMethods *methods;
+};
+typedef struct GameInfoValidData {
+    /* 0x00 */ u8 pad[0x30];
+    /* 0x30 */ s32 valid;
+} GameInfoValidData;
 typedef struct GameInfoScreen {
     u8 pad0[0x110];
     GameInfoWidget *items[21];
@@ -58,25 +68,24 @@ typedef struct GameInfoScreen {
     u8 pad331[3];
     s32 style;
     s32 teams;
-    u8 option26;
-    u8 option27;
-    u8 option25;
-    u8 option28;
+    u8 chargeBoots;
+    u8 spawnWithWeapons;
+    u8 baseDefenses;
+    u8 unlimitedAmmo;
 } GameInfoScreen;
-typedef struct GameInfoMenuStack { u8 pad[0xD0]; void *playerDetails; u8 padD4[0x284 - 0xD4]; s32 nextScreen; } GameInfoMenuStack;
-typedef struct GameInfoIdRef { s32 id; } GameInfoIdRef;
-typedef struct GameInfoSCtx { u8 data[0x1E0]; } GameInfoSCtx;
-typedef struct GameInfoClanData { u8 pad[0x38]; GameInfoIdRef *clan; void *games; u8 pad40[0xC]; GameInfoIdRef *channels; } GameInfoClanData;
+typedef struct GameInfoIdRef {
+    /* 0x00 */ s32 id;
+} GameInfoIdRef;
 
 extern void *text_get(s32);
 extern void *mp_game_settings_create(void *);
 extern s32 mp_game_settings_get(GameInfoSCtx *, s32);
 extern void mp_game_settings_dispose(GameInfoSCtx *, s32);
 __asm__(".extern D_L39_0024D760, 16");
-extern GameInfoClanData *mp_lobby_context;
-extern GameInfoMenuStack *mp_menu_manager_sda;
+extern struct MpLobbyContext *mp_lobby_context;
+extern struct MpMenuManager *mp_menu_manager_sda;
 __asm__(".extern D_L39_00247914, 16");
-extern GameInfoMenuStack *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 extern u8 mp_network_state[];
 extern u8 mp_game_info_empty_text[];
 extern u8 mp_game_info_message_empty_line[];
@@ -97,15 +106,15 @@ extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 extern s32 mp_active_player_count(void);
 extern void mp_game_info_update_focus(GameInfoScreen *);
 
-/* isPlayer_006A3AB0: (ply, id) Return success if already in the channel, otherwise return the
- * join result. */
+/* Return success if already in the channel, otherwise return the join result. */
 static __inline__ s32 isPlayer_006A3AB0(GameInfoIdRef *ply, s32 id) {
     return ply->id == id ? 1 : mp_channel_join(ply, id, 0);
 }
 
-/* mp_game_info_input: (screen, event) Browse players and rules or join the selected world. Ask
- * for a password when required and enter staging on success. Return 1 for a handled event, 0
- * otherwise. */
+/*
+ * Browse players and rules or join the selected world. Ask for a password when required and enter
+ * staging on success. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
     u8 password[16];
     u8 prompt[16];
@@ -119,11 +128,11 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
     }
     mp_game_info_refresh(screen, forceRefresh);
     if (screen->listing == 0 || screen->listing->valid == 0) {
-        if (*(s32 *)(mp_network_state + 0x2E0) < 10) {
-            GameInfoMenuStack *menuStack = mp_menu_manager_sda;
+        if (((struct MpNetworkState *)mp_network_state)->errors < 10) {
+            struct MpMenuManager *menuStack = mp_menu_manager_sda;
             mp_menu_message_box(menuStack, text_get(0x131F), mp_game_info_empty_text, 4, 0, 0.6f);
         }
-        mp_menu_manager->nextScreen = 0x2C;
+        mp_menu_manager->goto_id = 0x2C;
         return 1;
     }
     if (mp_menu_input(screen, event) == 1) {
@@ -176,12 +185,12 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
             return 1;
         }
         if (focus == 0x17) {
-            GameInfoClanData *lobby = mp_lobby_context;
-            void *game = lobby->games;
-            GameInfoIdRef *channels = lobby->channels;
+            struct MpLobbyContext *lobby = mp_lobby_context;
+            struct MpGameRecord *game = lobby->games;
+            GameInfoIdRef *channels = (struct GameInfoIdRef *)lobby->channels;
             s32 localPlayers;
             s32 otherClan;
-            GameInfoMenuStack *manager;
+            struct MpMenuManager *manager;
 
             screen->item23->methods->setText(screen->item23, text_get(0x1184));
             screen->item23->methods->setFont(screen->item23, 1);
@@ -194,7 +203,7 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
                 mp_game_settings_create(&settings);
                 mp_game_settings_unpack(&settings, screen->listing);
                 if (mp_game_settings_get(&settings, 0xC) == 2) {
-                    otherClan = lobby->clan->id != mp_game_settings_get(&settings, 0xD);
+                    otherClan = ((struct GameInfoIdRef *)lobby->clan)->id != mp_game_settings_get(&settings, 0xD);
                 }
                 mp_game_settings_dispose(&settings, 2);
             }
@@ -204,12 +213,12 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
             }
             mp_network_state[0xAA] = localPlayers >= 2;
             if (mp_game_join(game, screen->worldId, password, localPlayers, otherClan, screen->joinOption)) {
-                mp_menu_manager_sda->nextScreen = 0x21;
+                mp_menu_manager_sda->goto_id = 0x21;
             } else {
-            if (*(s32 *)(mp_network_state + 0x634) == 1 || screen->playerCount == screen->capacity) {
-                manager = *(s32 *)(mp_network_state + 0x634) == 1 ? mp_menu_manager_sda : mp_menu_manager;
+            if (((struct MpNetworkState *)mp_network_state)->join_error == 1 || screen->playerCount == screen->capacity) {
+                manager = ((struct MpNetworkState *)mp_network_state)->join_error == 1 ? mp_menu_manager_sda : mp_menu_manager;
                 mp_menu_message_box(manager, text_get(0x12F5), mp_game_info_empty_text, 4, 0, 0.6f);
-            } else if (*(s32 *)(mp_network_state + 0x634) == 3) {
+            } else if (((struct MpNetworkState *)mp_network_state)->join_error == 3) {
                 manager = mp_menu_manager;
                 mp_menu_message_box(manager, text_get(0x12F6), mp_game_info_empty_text, 4, 0, 0.6f);
             } else if (screen->needsPassword == 1) {
@@ -231,15 +240,15 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
             return 1;
         } else if (focus == 0x15) {
             u32 selection = screen->roster->methods->getSelection(screen->roster);
-            if (selection < 8 && mp_menu_manager_sda->playerDetails != 0) {
-                mp_player_details_select(mp_menu_manager_sda->playerDetails, screen->accounts[selection], 0);
-                mp_menu_manager->nextScreen = 0x1B;
+            if (selection < 8 && mp_menu_manager_sda->screens[27] != 0) {
+                mp_player_details_select(mp_menu_manager_sda->screens[27], screen->accounts[selection], 0);
+                mp_menu_manager->goto_id = 0x1B;
             }
             return 1;
         } else if (focus == 0x13) {
             mp_menu_run_ctf_options(mp_menu_manager, screen->mode, screen->minutes, screen->killLimit, screen->vehicles,
-                              screen->captures, screen->style, screen->weapons, screen->option26, screen->option27,
-                              screen->option25, screen->option28, screen->teams != 0);
+                              screen->captures, screen->style, screen->weapons, screen->chargeBoots, screen->spawnWithWeapons,
+                              screen->baseDefenses, screen->unlimitedAmmo, screen->teams != 0);
             return 1;
         }
     }

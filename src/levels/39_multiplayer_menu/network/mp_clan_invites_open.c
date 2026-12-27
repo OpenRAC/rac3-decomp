@@ -55,8 +55,10 @@ void mp_menu_row_text_set(void *, s32, f32, f32, f32, f32, u32);
 void mp_menu_enter(void *);
 s32 mp_menu_select_item(void *, s32, s32);
 
-/* mp_clan_invites_open: (screen) Screen 10 (Clan Invitations). Prepare the two disabled lists,
- * mark both for refresh and focus the name prompt. */
+/*
+ * Screen 10 (Clan Invitations). Prepare the two disabled lists, mark both for refresh and focus
+ * the name prompt.
+ */
 void mp_clan_invites_open(ClanInvitesScreen *screen)
 {
     ClanInvitesLabelsRef choices;

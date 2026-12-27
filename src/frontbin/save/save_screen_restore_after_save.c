@@ -1,14 +1,11 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_restore_after_save.h"
+#include "structs/globals_save.h"
+#include "structs/save_types.h"
+#include "structs/gameplay_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003B6548 */
@@ -21,23 +18,18 @@ void save_screen_restore_after_save(void) {
 }
 /* localdecomp:end func_003B6548 */
 
-extern s32 save_card_next_step[];
 /* localdecomp:start func_003B6578 */
-extern s32 save_card_next_step_003B6578;
+extern s32 save_card_next_step;
 /* Sets the save screen to state 4, which starts it over; called when creating the save data has
    finished. */
 void save_screen_restart(void) {
-    save_card_next_step_003B6578 = 4;
+    save_card_next_step = 4;
 }
 /* localdecomp:end func_003B6578 */
 
-typedef struct { u8 b[8]; } SaveClockStamp;
-typedef struct { s32 f0, f4, f8, fC; SaveClockStamp f10; s32 f18; } SaveSlotSummary;
-typedef struct { u8 p0[0x30]; SaveSlotSummary e[11]; u8 p1[0x17C - 0x30 - 11 * 0x1C]; s32 f17C; } SaveCardSummaryView;
-typedef struct { s32 f0; u8 p[0x2E]; u8 f32; } SaveSummaryBoltsView;
 extern SaveCardSummaryView memory_card_state;
-extern SaveSummaryBoltsView old_save_bonus_record;
-extern SaveClockStamp rtc_clock_now;
+extern struct OldSaveBonusRecord old_save_bonus_record;
+extern ChallengeClockStamp rtc_clock_now;
 extern s32 level_current_003B6588;
 extern s32 D_001D5528;
 extern s32 save_data_buffer;
@@ -55,12 +47,12 @@ void save_screen_write_game(void) {
     s32 slot;
     if (buffer != 0) {
         slot = save_slot_selected;
-        memory_card_state.f17C = 1;
-        memory_card_state.e[slot].f4 = old_save_bonus_record.f0;
-        memory_card_state.e[slot].f0 = level_current_003B6588;
-        memory_card_state.e[slot].fC = D_001D5528;
-        { SaveClockStamp *clock = &memory_card_state.e[slot].f10; *clock = rtc_clock_now; }
-        memory_card_state.e[slot].f8 = old_save_bonus_record.f32;
+        memory_card_state.unk_17C = 1;
+        memory_card_state.e[slot].bolts = old_save_bonus_record.score;
+        memory_card_state.e[slot].unk_00 = level_current_003B6588;
+        memory_card_state.e[slot].unk_0C = D_001D5528;
+        { ChallengeClockStamp *clock = &memory_card_state.e[slot].unk_10; *clock = rtc_clock_now; }
+        memory_card_state.e[slot].count = old_save_bonus_record.count;
         save_card_write_game(buffer, -1);
         save_write_started = 1;
     }
@@ -68,9 +60,6 @@ void save_screen_write_game(void) {
 /* localdecomp:end func_003B6588 */
 
 /* localdecomp:start func_003B6638 */
-extern s32 save_data_buffer;
-extern u8 save_write_started;
-extern void save_card_write_game(s32, s32);
 extern void game_reset_to_new(void);
 /* Save start callback for a new game: resets the game to a fresh state and builds its save image
    at level 1. */
@@ -84,9 +73,6 @@ void save_screen_write_new_game(void) {
 /* localdecomp:end func_003B6638 */
 
 /* localdecomp:start func_003B6670 */
-extern s32 save_data_buffer;
-extern u8 save_write_started;
-extern void save_card_write_game(s32, s32);
 /* Save start callback: builds a save image with the level set to 1. */
 void save_screen_write_level_1(void) {
     if (save_data_buffer != 0) {
@@ -96,20 +82,12 @@ void save_screen_write_level_1(void) {
 }
 /* localdecomp:end func_003B6670 */
 
-/* Candidate for `save_screen_load_start` (frontbin, PAL).
-   Retail reads `level_current` / `level_1_visited` with lui + lw in the same register (the
-   assembler's expansion), so they are read through an alias declared sized with an `.extern X, 16` hint (docs/wiki/Matching-Patterns.md: gcc leaves the access to the assembler as one macro, which the hint makes it expand with lui, as SN's single-pass Ps2EeAs did); the US draft
-   needed -mno-split-addresses for the symbol form, this wording does not.
-   The flag byte comes from a 64-bit value in retail (the daddu copies), and the
-   comparison is done against that 64-bit value, so it stays 64-bit too. */
 
 /* localdecomp:start func_003B66A0 */
 extern s32 level_current_003B66A0;
 extern u8 level_1_visited;
 __asm__(".extern D_001D545C_003B66A0, 16");
 __asm__(".extern D_001D5571_003B66A0, 16");
-extern s32 save_data_buffer;
-extern s32 save_slot_selected;
 extern u8 save_load_from_new_game;
 extern void save_data_build(s32);
 extern void save_card_read_game(s16);

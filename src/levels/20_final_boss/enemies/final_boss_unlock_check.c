@@ -2,12 +2,10 @@
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/20_final_boss/enemies/final_boss_unlock_check.h"
+#include "structs/enemies_types.h"
 
-typedef struct { int key; int off; } UnlockLevelRow;
 
 /* localdecomp:start func_L20_00438598 */
-/* PAL port of the NTSC-U match src/us/levels/func_L20_00435998.c */
-
 extern UnlockLevelRow final_boss_unlock_level_table[];
 __asm__(".extern D_L20_002DB240, 16");
 extern unsigned char level_visited[8];

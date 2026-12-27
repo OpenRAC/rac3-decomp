@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00285820 */
@@ -12,8 +9,10 @@ extern s32 mp_current_level;
 __asm__(".extern mp_current_level, 16");
 extern s32 mp_has_moby_class_entry(s32 a0);
 
-/* mp_use_zero_far_value: Return the cached choice of zero as the far attenuation value. Special
-   levels and class 0x106A select it. */
+/*
+ * Return the cached choice of zero as the far attenuation value. Special levels and class 0x106A
+ * select it.
+ */
 s32 func_00285820(void) {
     if (mp_zero_far_value_cache == 0) {
         s32 level = mp_current_level;

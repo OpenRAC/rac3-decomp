@@ -1,16 +1,16 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/results_screen_init.h"
+#include "structs/system_types.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/cutscene.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void screen_mobys_remove();
-extern void func_003BDF40();
+extern void level_load_words_reset();
 extern void message_screen_particle_pool_init();
 /* --- end of declarations from other files --- */
 
@@ -18,10 +18,12 @@ extern void message_screen_particle_pool_init();
 extern void emit_thruster_flame_pair(void *);
 extern void draw_ship_glass(void *);
 extern void draw_particles();
-/* Once the byte at +0x95 of the moby (probably its opacity) reaches 11, runs `emit_thruster_flame_pair` and
-   `draw_ship_glass` on it and then `draw_particles`. */
-void func_003C1490(u8 *moby) {
-    if (moby[0x95] < 11) return;
+/*
+ * Once the byte of the moby (probably its opacity) reaches 11, runs `emit_thruster_flame_pair` and
+ * `draw_ship_glass` on it and then `draw_particles`.
+ */
+void results_ship_draw(struct Moby *moby) {
+    if (moby->behavior < 11) return;
     emit_thruster_flame_pair(moby);
     draw_ship_glass(moby);
     draw_particles();
@@ -29,9 +31,8 @@ void func_003C1490(u8 *moby) {
 /* localdecomp:end func_003C1490 */
 
 /* localdecomp:start func_003C14D8 */
-typedef struct { u8 p0[0x34]; s32 f34; u8 p38[8]; s16 h40; } SceneFrameState;
 extern u8 message_screen_state[];
-extern SceneFrameState moby_display_holder;
+extern CutscenePlayback cutscene_playback;
 extern void screen_render_default();
 extern void font_select(s32);
 extern void begin_dma_section();
@@ -42,14 +43,14 @@ extern void font_draw_string(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsig
 void message_screen_text_draw(void) {
     s32 alpha;
     u8 *screen;
-    SceneFrameState *scene;
+    struct Moby *scene;
     screen_render_default();
     screen = message_screen_state;
     if (screen[0x51] != 0) {
         font_select(1);
         begin_dma_section(1);
-        scene = &moby_display_holder;
-        alpha = 0xE0 - (scene->h40 - scene->f34) * 3;
+        scene = &cutscene_playback;
+        alpha = 0xE0 - (*(s16 *)&scene->prev_key - *(s32 *)&scene->mode_flags) * 3;
         if (alpha < 0) alpha = 0;
         if (alpha > 0xC0) alpha = 0xC0;
         if (alpha > 0) {
@@ -63,10 +64,10 @@ void message_screen_text_draw(void) {
 /* localdecomp:start func_003C15C8 */
 extern s16 D_0016C5AC[];
  
-/* Finish callback of the message screen: resets the state cleared by func_003BDF40, removes the
+/* Finish callback of the message screen: resets the state cleared by `level_load_words_reset`, removes the
    scene's mobys, reinitializes the particle pool and sets D_0016C5AC to 1. */
 void message_screen_finish(void) {
-    func_003BDF40();
+    level_load_words_reset();
     screen_mobys_remove();
     message_screen_particle_pool_init();
     D_0016C5AC[0] = 1;
@@ -79,10 +80,8 @@ extern void screen_sound_banks_load(s32, s32);
 extern s32 libc_strcpy(void *, s32);
 extern u8 results_sound_banks;
 extern volatile s32 transition_load_started;
-typedef struct { u8 n0[0x10]; u8 n1[0x10]; u8 n2[0x10]; s32 f30, f34, f38, f3C, f40, f44, f48, f4C, f50; u8 p54[0xC]; s8 f60; } ResultsScreenPanel;
-extern ResultsScreenPanel results_screen_state[];
-typedef struct { u8 pad[0x1AF8]; s32 f1AF8; u8 p2[0x1B14-0x1AFC]; s32 f1B14, f1B18, f1B1C; } ResultsHeroTotals;
-extern ResultsHeroTotals hero[];
+extern struct ResultsScreenState results_screen_state[];
+extern struct Hero hero;
 /* localdecomp:start func_003C1600 */
 __asm__(".extern D_001D4B4C, 16");
 /* Sets up the panel state at `results_screen_state`, probably an end-of-challenge results screen: loads its
@@ -90,31 +89,31 @@ __asm__(".extern D_001D4B4C, 16");
    image index; show_tally selects the full results panel rather than the emblem animation.
    Returns 1. */
 s32 results_screen_init(s32 title, s32 show_tally) {
-    ResultsScreenPanel *screen = results_screen_state;
-    ResultsHeroTotals *hero_data;
-    libc_strcpy(screen->n0, text_get(0x1645));
-    libc_strcpy(screen->n1, text_get(0x1646));
-    libc_strcpy(screen->n2, text_get(0xF07));
-    screen->f30 = 0;
-    hero_data = hero;
-    screen->f34 = hero_data->f1B14;
-    screen->f38 = hero_data->f1B1C;
-    screen->f3C = hero_data->f1B18;
-    screen->f40 = show_tally;
-    if (show_tally != 0 && hero_data->f1AF8 != 0) {
-        screen->f40 = 0;
+    struct ResultsScreenState *screen = results_screen_state;
+    struct Hero *hero_data;
+    libc_strcpy(screen->text0, text_get(0x1645));
+    libc_strcpy(screen->text1, text_get(0x1646));
+    libc_strcpy(screen->text2, text_get(0xF07));
+    *(s32 *)&screen->state = 0;
+    hero_data = (&hero);
+    screen->value34 = hero_data->unk_1B14;
+    screen->value38 = hero_data->unk_1B1C;
+    screen->value3_c = hero_data->unk_1B18;
+    screen->enabled = show_tally;
+    if (show_tally != 0 && hero_data->unk_1AF8 != 0) {
+        screen->enabled = 0;
     }
-    results_screen_state->f44 = title;
-    results_screen_state->f60 = 0;
+    results_screen_state->argument = title;
+    results_screen_state->flag = 0;
     screen_chunk_load(0, 0);
-    if (results_screen_state->f40 == 0) {
-        results_screen_state->f48 = 0;
-        results_screen_state->f4C = 0x32;
-        results_screen_state->f50 = 0;
+    if (results_screen_state->enabled == 0) {
+        results_screen_state->timer = 0;
+        results_screen_state->duration = 0x32;
+        *(s32 *)&results_screen_state->value50 = 0;
         transition_load_started = 0;
     } else {
-        results_screen_state->f48 = 0;
-        results_screen_state->f4C = 0x32;
+        results_screen_state->timer = 0;
+        results_screen_state->duration = 0x32;
         screen_sound_banks_load(3, (s32)&results_sound_banks);
     }
     return 1;
@@ -122,11 +121,9 @@ s32 results_screen_init(s32 title, s32 show_tally) {
 /* localdecomp:end func_003C1600 */
 
 /* localdecomp:start func_003C1728 */
-/* `results_screen_state` (S_BC0F0, above) seen with its float fields as floats: f30 and f50 are written with swc1. */
-typedef struct { u8 n[0x30]; f32 f30; s32 f34, f38, f3C, f40, f44, f48, f4C; f32 f50; u8 p54[0xC]; u8 f60; } T_3C1728;
 extern s32 results_count_sound_interval;
 extern f32 results_emblem_spin_step;
-extern u8 *pad_player;
+extern struct PadPlayer *pad_player;
 __asm__(".extern D_001D52FC, 16");
 extern void screen_sound_play(s32);
 extern s32 timer_tick(void *);
@@ -135,50 +132,56 @@ extern void screen_sound_banks_unload();
 extern s32 level_load_is_done(void);
 extern void screen_sound_set_volume(s32, f32);
 extern f32 angle_add(f32, f32);
-/* Advances the panel at `results_screen_state` by one tick through its fade-in, hold, counting and fade-out
-   phases (the phase is at +0x48, its countdown at +0x4C). Returns 1 when the panel has finished. */
+
+
+/*
+ * Advances the panel at `results_screen_state` by one tick through its fade-in, hold, counting and
+ * fade-out phases (the phase is, its countdown). Returns 1 when the panel has finished.
+ * `results_screen_state` (`struct ResultsScreenState`) seen with its float fields as floats: f30 and f50 are
+ * written with swc1.
+ */
 s32 results_screen_update(void) {
     s32 done = 0;
 
-    if (((T_3C1728 *)results_screen_state)->f60 == 0) {
+    if (((ResultsPanelFloatView *)results_screen_state)->unk_60 == 0) {
         screen_sound_play(2);
-        ((T_3C1728 *)results_screen_state)->f60 = 1;
+        ((ResultsPanelFloatView *)results_screen_state)->unk_60 = 1;
     }
-    if (((T_3C1728 *)results_screen_state)->f40) {
-        switch (((T_3C1728 *)results_screen_state)->f48) {
+    if (((ResultsPanelFloatView *)results_screen_state)->unk_40) {
+        switch (((ResultsPanelFloatView *)results_screen_state)->state) {
         case 0:
-            ((T_3C1728 *)results_screen_state)->f30 = 1.0f - (f32)((T_3C1728 *)results_screen_state)->f4C / 50.0f;
-            if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C)) {
-                ((T_3C1728 *)results_screen_state)->f48 = 1;
-                ((T_3C1728 *)results_screen_state)->f4C = 75;
+            ((ResultsPanelFloatView *)results_screen_state)->unk_30 = 1.0f - (f32)((ResultsPanelFloatView *)results_screen_state)->unk_4C / 50.0f;
+            if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C)) {
+                ((ResultsPanelFloatView *)results_screen_state)->state = 1;
+                ((ResultsPanelFloatView *)results_screen_state)->unk_4C = 75;
             }
             break;
         case 1:
-            if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C)) {
-                ((T_3C1728 *)results_screen_state)->f48 = 2;
-                ((T_3C1728 *)results_screen_state)->f4C = ((T_3C1728 *)results_screen_state)->f34 * 3;
+            if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C)) {
+                ((ResultsPanelFloatView *)results_screen_state)->state = 2;
+                ((ResultsPanelFloatView *)results_screen_state)->unk_4C = ((ResultsPanelFloatView *)results_screen_state)->unk_34 * 3;
             }
             break;
         case 2:
-            ((T_3C1728 *)results_screen_state)->f30 = 1.0f;
-            if ((((T_3C1728 *)results_screen_state)->f34 * 3 - ((T_3C1728 *)results_screen_state)->f4C) % results_count_sound_interval == 0) {
+            ((ResultsPanelFloatView *)results_screen_state)->unk_30 = 1.0f;
+            if ((((ResultsPanelFloatView *)results_screen_state)->unk_34 * 3 - ((ResultsPanelFloatView *)results_screen_state)->unk_4C) % results_count_sound_interval == 0) {
                 screen_sound_play(0);
             }
-            if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C)) {
-                ((T_3C1728 *)results_screen_state)->f48 = 3;
-                ((T_3C1728 *)results_screen_state)->f4C = 75;
+            if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C)) {
+                ((ResultsPanelFloatView *)results_screen_state)->state = 3;
+                ((ResultsPanelFloatView *)results_screen_state)->unk_4C = 75;
                 screen_sound_play(1);
             }
             break;
         case 3:
-            ((T_3C1728 *)results_screen_state)->f30 = 1.0f;
-            if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C)) {
-                ((T_3C1728 *)results_screen_state)->f48 = 4;
-                ((T_3C1728 *)results_screen_state)->f4C = 100;
+            ((ResultsPanelFloatView *)results_screen_state)->unk_30 = 1.0f;
+            if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C)) {
+                ((ResultsPanelFloatView *)results_screen_state)->state = 4;
+                ((ResultsPanelFloatView *)results_screen_state)->unk_4C = 100;
             }
             /* Probably a button press that cuts the wait short. */
-            if (*(u32 *)(pad_player + 0x1C4) & 0x40) {
-                ((T_3C1728 *)results_screen_state)->f4C = 0;
+            if (pad_player->held & 0x40) {
+                ((ResultsPanelFloatView *)results_screen_state)->unk_4C = 0;
             }
             break;
         case 4:
@@ -186,44 +189,44 @@ s32 results_screen_update(void) {
                 screen_sound_banks_unload();
             }
             if (level_load_is_done()) {
-                if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C)) {
-                    ((T_3C1728 *)results_screen_state)->f48 = 5;
-                    ((T_3C1728 *)results_screen_state)->f4C = 50;
+                if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C)) {
+                    ((ResultsPanelFloatView *)results_screen_state)->state = 5;
+                    ((ResultsPanelFloatView *)results_screen_state)->unk_4C = 50;
                 }
             }
             break;
         case 5:
-            done = (timer_tick(&((T_3C1728 *)results_screen_state)->f4C) == 1);
-            ((T_3C1728 *)results_screen_state)->f30 = (f32)((T_3C1728 *)results_screen_state)->f4C / 50.0f;
-            screen_sound_set_volume(2, ((T_3C1728 *)results_screen_state)->f30);
+            done = (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C) == 1);
+            ((ResultsPanelFloatView *)results_screen_state)->unk_30 = (f32)((ResultsPanelFloatView *)results_screen_state)->unk_4C / 50.0f;
+            screen_sound_set_volume(2, ((ResultsPanelFloatView *)results_screen_state)->unk_30);
             break;
         }
     } else {
-        switch (((T_3C1728 *)results_screen_state)->f48) {
+        switch (((ResultsPanelFloatView *)results_screen_state)->state) {
         case 0:
-            ((T_3C1728 *)results_screen_state)->f30 = 1.0f - (f32)((T_3C1728 *)results_screen_state)->f4C / 50.0f;
-            if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C)) {
-                ((T_3C1728 *)results_screen_state)->f48 = 1;
-                ((T_3C1728 *)results_screen_state)->f4C = 100;
+            ((ResultsPanelFloatView *)results_screen_state)->unk_30 = 1.0f - (f32)((ResultsPanelFloatView *)results_screen_state)->unk_4C / 50.0f;
+            if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C)) {
+                ((ResultsPanelFloatView *)results_screen_state)->state = 1;
+                ((ResultsPanelFloatView *)results_screen_state)->unk_4C = 100;
             }
             break;
         case 1:
-            ((T_3C1728 *)results_screen_state)->f30 = 1.0f;
+            ((ResultsPanelFloatView *)results_screen_state)->unk_30 = 1.0f;
             if (level_load_is_done()) {
-                if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C)) {
-                    ((T_3C1728 *)results_screen_state)->f48 = 2;
-                    ((T_3C1728 *)results_screen_state)->f4C = 50;
+                if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C)) {
+                    ((ResultsPanelFloatView *)results_screen_state)->state = 2;
+                    ((ResultsPanelFloatView *)results_screen_state)->unk_4C = 50;
                 }
             }
             break;
         case 2:
-            if (timer_tick(&((T_3C1728 *)results_screen_state)->f4C) == 1) {
+            if (timer_tick(&((ResultsPanelFloatView *)results_screen_state)->unk_4C) == 1) {
                 done = 1;
             }
-            ((T_3C1728 *)results_screen_state)->f30 = (f32)((T_3C1728 *)results_screen_state)->f4C / 50.0f;
+            ((ResultsPanelFloatView *)results_screen_state)->unk_30 = (f32)((ResultsPanelFloatView *)results_screen_state)->unk_4C / 50.0f;
             break;
         }
-        ((T_3C1728 *)results_screen_state)->f50 = angle_add(((T_3C1728 *)results_screen_state)->f50, results_emblem_spin_step);
+        ((ResultsPanelFloatView *)results_screen_state)->angle = angle_add(((ResultsPanelFloatView *)results_screen_state)->angle, results_emblem_spin_step);
     }
     return done;
 }

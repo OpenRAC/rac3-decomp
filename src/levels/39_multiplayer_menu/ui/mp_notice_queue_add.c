@@ -4,25 +4,23 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_notice_queue_add.h"
 
-typedef struct S_0067EF00 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-} S_0067EF00;
 
 /* localdecomp:start func_L39_0067F648 */
 /*
- * mp_notice_queue_add: Appends the text arg1 (up to 0x6F characters) with the owner arg0 to the
- * notice queue `mp_notice_queue` (12 entries of 0x70 bytes, owners in `mp_notice_queue_owners`) if it is not
+ * Appends the text arg1 (up to 0x6F characters) with the owner arg0 to the notice queue
+ * `mp_notice_queue` (12 entries of 0x70 bytes, owners in `mp_notice_queue_owners`) if it is not
  * full, and counts it in `mp_notice_queue_count` (entries) and `mp_notice_queue_new_count`.
  */
-typedef struct MpNoticeText { char b[0x70]; } MpNoticeText;
+typedef struct MpNoticeText {
+    /* 0x00 */ char b[0x70];
+} MpNoticeText;
 extern s32 mp_notice_queue_count;
 extern s32 mp_notice_queue_new_count;
 extern void *mp_notice_queue_owners;
 extern MpNoticeText mp_notice_queue[12];
 char *mp_strncpy(char *, const char *, s32);
 
+/* Adds a notice to the queue, if fewer than 12 are waiting. */
 void mp_notice_queue_add(void *owner, const char *text) {
     if (mp_notice_queue_count < 12) {
         (&mp_notice_queue_owners)[mp_notice_queue_count] = owner;
@@ -35,17 +33,15 @@ void mp_notice_queue_add(void *owner, const char *text) {
 /* localdecomp:end func_L39_0067F648 */
 
 /* localdecomp:start func_L39_0067F6E8 */
-/*
- * mp_notice_queue_take: Takes the oldest notice off the queue: copies its text to arg1, stores
- * its owner in *arg0 if arg0 is not 0, shifts the others down and resets the counter
- * `mp_notice_queue_new_count` and `mp_city_chat_new_lines`. Does nothing when the queue is empty.
- */
 /* reuses the file's E_0067F648 / `mp_notice_queue` / `mp_strncpy` declarations */
-extern s32 mp_notice_queue_count;
-extern void *mp_notice_queue_owners;
-extern s32 mp_notice_queue_new_count;
 extern s32 mp_city_chat_pending;
 
+/*
+ * Takes the first notice out of the queue, with its owner. Takes the oldest notice off the queue:
+ * copies its text to arg1, stores its owner in *arg0 if arg0 is not 0, shifts the others down and
+ * resets the counter `mp_notice_queue_new_count` and `mp_city_chat_new_lines`. Does nothing when
+ * the queue is empty.
+ */
 void mp_notice_queue_take(void **owner_out, MpNoticeText *text_out) {
     s32 i;
 
@@ -67,15 +63,14 @@ void mp_notice_queue_take(void **owner_out, MpNoticeText *text_out) {
 /* localdecomp:end func_L39_0067F6E8 */
 
 /* localdecomp:start func_L39_0067F7B0 */
-/*
- * mp_notice_queue_drop_v: Removes every queued notice whose text starts with 'V' (0x56) from
- * the notice queue, shifting the later ones down (the last one gets the character
- * `mp_notice_empty_char` as its first byte).
- */
 /* reuses the file's E_0067F648 / `mp_notice_queue` / `mp_strncpy` declarations */
-extern s32 mp_notice_queue_count;
 extern u8 mp_notice_empty_char __attribute__((section(".data")));
 
+/*
+ * Removes the notices that start with "V" from the queue. Removes every queued notice whose text
+ * starts with 'V' (0x56) from the notice queue, shifting the later ones down (the last one gets
+ * the character `mp_notice_empty_char` as its first byte).
+ */
 void mp_notice_queue_drop_v(void) {
     s32 i;
 

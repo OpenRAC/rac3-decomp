@@ -2,10 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_NETWORK_MESSAGE_SCREEN_MOBY_DRAW_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_NETWORK_MESSAGE_SCREEN_MOBY_DRAW_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003C12A8
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003C12A8
 #undef message_screen_state
 #define message_screen_state D_002D2008_003C12A8
 #undef copy_qwords

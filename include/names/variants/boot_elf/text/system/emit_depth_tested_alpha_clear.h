@@ -4,7 +4,5 @@
 
 #undef gs_buffer_addresses
 #define gs_buffer_addresses D_001A1ED0_003D90A8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

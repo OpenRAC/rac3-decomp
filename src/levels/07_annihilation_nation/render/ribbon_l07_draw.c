@@ -5,13 +5,20 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/render/ribbon_l07_draw.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/render_types.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3DCFF8;
-extern V_3DCFF8 annihilation_camera_position;
+extern vu0_v4 annihilation_camera_position;
 
 /* localdecomp:start func_L07_003DCB60 */
-typedef union { vu0_q q; f32 f[4]; } RopeRibbonVector;
+typedef union {
+    vu0_q q;
+    f32 f[4];
+} RopeRibbonVector;
 typedef struct {
     RopeRibbonVector points[4];
     s32 colors[4];
@@ -143,8 +150,14 @@ void ribbon_l07_draw(RopeRibbonVector *points, s32 pointCount, s32 blend, s32 pr
 
 /* localdecomp:start func_L07_003DCFF8 */
 #include "vu0.h"
-typedef struct { f32 u, v; } RopeSegmentUv;
-typedef struct { V_3DCFF8 p[4]; s32 c[4]; RopeSegmentUv uv[4]; } RopeSegmentQuad;
+typedef struct {
+    /* 0x00 */ f32 u, v;
+} RopeSegmentUv;
+typedef struct {
+    /* 0x00 */ vu0_v4 p[4];
+    /* 0x40 */ s32 c[4];
+    /* 0x50 */ RopeSegmentUv uv[4];
+} RopeSegmentQuad;
 __asm__(".extern D_L07_001DE958, 4");
 __asm__(".extern D_L07_001DE948, 4");
 __asm__(".extern D_L07_001DE94C, 4");
@@ -158,32 +171,32 @@ extern f32 rope_segment_end_width;
 extern void fx_quad_setup(void *, s32, s32, s32);
 
 /* Returns the vector a minus b. */
-static __inline__ V_3DCFF8 vsub_3DCFF8(V_3DCFF8 *a, V_3DCFF8 *b) {
-    V_3DCFF8 result;
+static __inline__ vu0_v4 vsub_3DCFF8(vu0_v4 *a, vu0_v4 *b) {
+    vu0_v4 result;
     vec_sub_ba(&result, a, b);
     return result;
 }
 
 /* Returns the sum of vectors a and b. */
-static __inline__ V_3DCFF8 vadd_3DCFF8(V_3DCFF8 *a, V_3DCFF8 *b) {
-    V_3DCFF8 result;
+static __inline__ vu0_v4 vadd_3DCFF8(vu0_v4 *a, vu0_v4 *b) {
+    vu0_v4 result;
     vec_add_ba(&result, a, b);
     return result;
 }
 
 /* Draws one glowing segment from pa to pb as two camera-facing quads, one over the other at half
    the width, with the texture scrolled by the rope's pvars. */
-void rope_segment_draw(void *rope, void *start, void *end) {
-    V_3DCFF8 a = *(V_3DCFF8 *)start;
-    V_3DCFF8 b = *(V_3DCFF8 *)end;
+void rope_segment_draw(struct Moby *rope, void *start, void *end) {
+    vu0_v4 a = *(vu0_v4 *)start;
+    vu0_v4 b = *(vu0_v4 *)end;
     RopeSegmentQuad q;
     char buf[32];
-    V_3DCFF8 e;
-    V_3DCFF8 f;
-    V_3DCFF8 d;
-    V_3DCFF8 *ap = &a;
-    V_3DCFF8 *bp = &b;
-    u8 *pvars = *(u8 **)((u8 *)rope + 0x68);
+    vu0_v4 e;
+    vu0_v4 f;
+    vu0_v4 d;
+    vu0_v4 *ap = &a;
+    vu0_v4 *bp = &b;
+    struct Rope2Vars *pvars = rope->pvar;
     s32 c;
     s32 i;
 
@@ -202,7 +215,7 @@ void rope_segment_draw(void *rope, void *start, void *end) {
     q.uv[3].u = 1.0f;
     q.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= *(f32 *)(pvars + 0x120);
+        q.uv[i].u -= pvars->unk_120;
         if (q.uv[i].u <= 7.0f) {
             q.uv[i].u += 7.0f;
         }
@@ -244,7 +257,7 @@ void rope_segment_draw(void *rope, void *start, void *end) {
     q.uv[3].u = 1.0f;
     q.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= *(f32 *)(pvars + 0x120);
+        q.uv[i].u -= pvars->unk_120;
         if (q.uv[i].u <= 7.0f) {
             q.uv[i].u += 7.0f;
         }
@@ -279,8 +292,8 @@ typedef struct {
     u8 pad0[8];
     u8 state;
     u8 pad9[0x17];
-    u8 f20[0x30];
-    u8 f50[0x10];
+    u8 unk_20[0x30];
+    u8 unk_50[0x10];
     O_3DD3C8 *child;
     f32 progress;
 } SpinningTrapVars;
@@ -322,7 +335,7 @@ void spinning_trap_update(void *moby_ptr)
         break;
     case 2:
         if (moby_state_entered(moby)) moby_play_sound(1, 4, moby);
-        quat_multiply(pvars->f20, pvars->f20, pvars->f50);
+        quat_multiply(pvars->unk_20, pvars->unk_20, pvars->unk_50);
         spinning_trap_hurt_hero(moby);
         if (pvars->state == 1) {
             class_sounds_stop(1, moby);
@@ -363,40 +376,9 @@ void spinning_trap_update(void *moby_ptr)
 
 /* localdecomp:start func_L07_003DD5D8 */
 #include "vu0.h"
-typedef struct {
-    u8 pad[0x24];
-    f32 scale;
-} SpinningTrapClass;
 
-typedef struct SpinningTrapMoby {
-    u8 p0[0x10];
-    vu0_q pos;
-    u8 state;
-    u8 p21[3];
-    SpinningTrapClass *cls;
-    u8 p28[4];
-    f32 scale;
-    u8 b30, b31;
-    u16 h32;
-    u8 p34[4];
-    unsigned long flags38;
-    u8 p40[0x28];
-    void *vars;
-    u8 p6C[0x84];
-    vu0_q rot;
-} SpinningTrapMoby;
-
-typedef struct {
-    void *f0;
-    void (*cb)(void *);
-    u8 p8[8];
-    u8 f10[0x40];
-    u8 f50[0x10];
-    SpinningTrapMoby *child;
-} Vars_3DD5D8;
 
 extern SpinningTrapMoby *moby_spawn(s32, s32);
-extern void moby_update_bounds(void *);
 extern void quat_from_axis_rotation(void *, s32, f32);
 extern void fill_words(void *, s32, s32);
 extern void joint_layer_hook(void *, s32, void *);
@@ -406,16 +388,16 @@ extern void spinning_trap_reset();
    and resets the trap. */
 void spinning_trap_init(SpinningTrapMoby *moby)
 {
-    Vars_3DD5D8 *pvars;
+    SpinningTrapInitVars *pvars;
     SpinningTrapMoby *child;
 
     if (moby->state != 0) return;
     pvars = moby->vars;
     child = moby_spawn(0x1D2D, 0x80);
     if (child) {
-        child->b31 = 1;
-        child->h32 = moby->h32;
-        child->b30 = moby->b30;
+        child->unk_31 = 1;
+        child->unk_32 = moby->unk_32;
+        child->unk_30 = moby->unk_30;
         child->flags38 = moby->flags38;
         child->scale = child->cls->scale * 1.1f;
         child->pos = moby->pos;
@@ -423,9 +405,9 @@ void spinning_trap_init(SpinningTrapMoby *moby)
         moby_update_bounds(child);
     }
     pvars->child = child;
-    quat_from_axis_rotation(pvars->f50, 2, -0.1466076672f);
-    fill_words(pvars->f10, 0, 0x40);
-    joint_layer_hook(moby, 0, pvars->f10);
+    quat_from_axis_rotation(pvars->unk_50, 2, -0.1466076672f);
+    fill_words(pvars->layer, 0, 0x40);
+    joint_layer_hook(moby, 0, pvars->layer);
     pvars->cb = spinning_trap_reset;
     spinning_trap_reset(moby);
 }
@@ -434,63 +416,45 @@ void spinning_trap_init(SpinningTrapMoby *moby)
 /* localdecomp:start func_L07_003DD6D8 */
 typedef struct {
     u8 pad_0[8];
-    u8 x8;              /* 0x8 */
+    u8 unk_08;              /* 0x8 */
     u8 pad_9[0x60 - 0x9];
-    void *x60;          /* 0x60 */
-    f32 x64;            /* 0x64 */
+    void *unk_60;          /* 0x60 */
+    f32 unk_64;            /* 0x64 */
 } S_3DD6D8_OBJ;
 
-typedef struct {
-    u8 pad_0[0x68];
-    S_3DD6D8_OBJ *obj;  /* 0x68 */
-    u8 pad_6C[0xF0 - 0x6C];
-    f32 xF0;            /* 0xF0 */
-} S_3DD6D8;
 
 typedef struct {
     u8 pad_0[0xF0];
-    f32 xF0;            /* 0xF0 */
+    f32 angle;            /* 0xF0 */
 } S_3DD6D8_XF0;
 
-extern f32 cosine_ease(f32, f32, f32);
-extern void moby_update_bounds(void *);
-extern void moby_set_state(void *, s32, s32);
 
 /* Resets the trap: flip progress 0 (angle pi on both halves), requested stage 1 and state 1. */
-void spinning_trap_reset(S_3DD6D8 *moby)
+void spinning_trap_reset(struct Moby *moby)
 {
-    S_3DD6D8_OBJ *pvars = moby->obj;
+    S_3DD6D8_OBJ *pvars = moby->pvar;
     f32 angle;
 
-    pvars->x64 = 0;
-    angle = cosine_ease(3.1415927f, pvars->x64, pvars->x64);
-    moby->xF0 = angle;
-    ((S_3DD6D8_XF0 *)pvars->x60)->xF0 = angle;
-    moby_update_bounds(pvars->x60);
-    pvars->x8 = 1;
+    pvars->unk_64 = 0;
+    angle = cosine_ease(3.1415927f, pvars->unk_64, pvars->unk_64);
+    moby->rotation.x = angle;
+    ((S_3DD6D8_XF0 *)pvars->unk_60)->angle = angle;
+    moby_update_bounds(pvars->unk_60);
+    pvars->unk_08 = 1;
     moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L07_003DD6D8 */
 
 /* localdecomp:start func_L07_003DD750 */
 /* Vec4f, declared locally: the owning source file includes only common.h. */
-typedef struct {
-    f32 x, y, z, w;
-} V4_3DD750;
 
 typedef struct {
     u8 pad_0[0x10];
-    V4_3DD750 v10;      /* 0x10 */
+    Vec4f unk_10;      /* 0x10 */
 } S_3DD750;
 
-typedef struct {
-    u8 pad_0[0x80];
-    V4_3DD750 pos;      /* 0x80 */
-    u8 pad_90[0x25C0 - 0x90];
-    void *moby;         /* 0x25C0 */
-} S_3DD750_HERO;
 
-extern S_3DD750_HERO hero;
+extern struct Hero hero;
 extern s32 level_current;
 extern u8 annihilation_alt_scale_flag[];
 extern f32 spinning_trap_alt_damage;
@@ -505,10 +469,10 @@ extern void damage_queue_add(void *a, void *b, s32 c, void *d, void *e, f32 f);
    height; in challenge mode the amount depends on the level. */
 void spinning_trap_hurt_hero(S_3DD750 *moby)
 {
-    S_3DD750_HERO *ratchet = &hero;
+    struct Hero *ratchet = &hero;
 
-    if (fabsf(moby->v10.z - ratchet->pos.z) < 0.5f) {
-        if (dist2_xy(&moby->v10, &ratchet->pos) <= 4.0f) {
+    if (fabsf(moby->unk_10.z - ratchet->pos.z) < 0.5f) {
+        if (dist2_xy(&moby->unk_10, &ratchet->pos) <= 4.0f) {
             f32 damage;
             if (challenge_mode_active()) {
                 s32 level = level_current;
@@ -517,7 +481,7 @@ void spinning_trap_hurt_hero(S_3DD750 *moby)
             } else {
                 damage = 1.0f;
             }
-            damage_queue_add(ratchet->moby, moby, 1, zero_vector,
+            damage_queue_add(ratchet->body_moby, moby, 1, zero_vector,
                           zero_vector, damage);
         }
     }
@@ -530,6 +494,12 @@ extern f32 selector_wheel_pulse_speed;
 extern void *kerwan_boss_joint_damping;
 extern s32 selector_wheel_pulse_color;
 extern u8 *annihilation_moby_base;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+} RibbonL07DrawUnk1C;
+
 __asm__(".extern D_L07_001DE960, 4");
 __asm__(".extern D_L07_001DE970, 4");
 __asm__(".extern D_001DE968_sda, 4");
@@ -537,7 +507,7 @@ __asm__(".extern D_L07_001DE96C, 4");
 __asm__(".extern D_L07_001DF41C, 16");
 /* Update for a selector wheel, probably part of a puzzle or game. Once triggered it spins to the
    angle set for it, sets a flag on one of two linked mobys and then pulses its color. */
-void selector_wheel_update(u8 *moby) {
+void selector_wheel_update(struct Moby *moby) {
     extern void moby_set_state(void *, s32, s32);
     extern s32 moby_state_entered(void *);
     extern void class_sound_play(s32, s32, void *, s32);
@@ -545,32 +515,32 @@ void selector_wheel_update(u8 *moby) {
     extern f32 cosine_ease(f32, f32, f32);
     extern f32 angle_wrap_front(f32);
     extern void *colour_lerp(void *, s32, f32);
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
-        *(void **)(moby + 0x78) = kerwan_boss_joint_damping;
-        *(u16 *)(moby + 0x34) |= 0x10;
+    struct SelectorWheelVars *pvars = moby->pvar;
+    if (moby->state == 0) {
+        *(void * *)&moby->glow_color = kerwan_boss_joint_damping;
+        moby->mode_flags |= 0x10;
         moby_set_state(moby, 1, -1);
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 2:
-        if (moby[0xBE] & 4) moby_set_state(moby, 3, -1);
+        if (moby->pending_flags & 4) moby_set_state(moby, 3, -1);
         break;
     case 3:
         if (moby_state_entered(moby)) class_sound_play(0, 0x114, moby, 0x1D6B);
-        *(f32 *)(pvars + 0x10) += selector_wheel_spin_speed * 1.2f;
-        if (*(f32 *)(pvars + 0x10) >= 1.0f) {
-            *(f32 *)(pvars + 0x10) = 1.0f;
+        pvars->unk_10 += selector_wheel_spin_speed * 1.2f;
+        if (pvars->unk_10 >= 1.0f) {
+            pvars->unk_10 = 1.0f;
             class_sounds_stop(0, moby);
             moby_set_state(moby, 4, -1);
         }
-        *(f32 *)(moby + 0xF0) = angle_wrap_front(cosine_ease(0.0f, *(f32 *)(pvars + 0x18), *(f32 *)(pvars + 0x10)));
+        moby->rotation.x = angle_wrap_front(cosine_ease(0.0f, pvars->unk_18, pvars->unk_10));
         break;
     case 4: {
         s32 unused_index;
         u8 *linked_moby;
-        linked_moby = annihilation_moby_base + ((*(u8 *)((s32)pvars + pvars[0x1C] + 8) == 1 ? *(s32 *)pvars : *(s32 *)(pvars + 4)) << 8);
+        linked_moby = annihilation_moby_base + ((((RibbonL07DrawUnk1C *)((s32)pvars + pvars->unk_1C))->unk_08 == 1 ? pvars->unk_00 : pvars->unk_04) << 8);
         linked_moby[0xBE] |= 4;
-        *(f32 *)(pvars + 0x14) = 0.0f;
+        pvars->phase = 0.0f;
         moby_set_state(moby, 5, -1);
         break;
     }
@@ -578,11 +548,11 @@ void selector_wheel_update(u8 *moby) {
         break;
     case 5: {
         f32 phase;
-        *(f32 *)(pvars + 0x14) += selector_wheel_pulse_speed * 1.2f;
-        if (*(f32 *)(pvars + 0x14) >= 2.0f) *(f32 *)(pvars + 0x14) -= 2.0f;
-        if (*(f32 *)(pvars + 0x14) > 1.0f) phase = 2.0f - *(f32 *)(pvars + 0x14);
-        else phase = *(f32 *)(pvars + 0x14);
-        *(void **)(moby + 0x78) = colour_lerp(kerwan_boss_joint_damping, selector_wheel_pulse_color, phase);
+        pvars->phase += selector_wheel_pulse_speed * 1.2f;
+        if (pvars->phase >= 2.0f) pvars->phase -= 2.0f;
+        if (pvars->phase > 1.0f) phase = 2.0f - pvars->phase;
+        else phase = pvars->phase;
+        *(void * *)&moby->glow_color = colour_lerp(kerwan_boss_joint_damping, selector_wheel_pulse_color, phase);
         break;
     }
     }
@@ -594,55 +564,51 @@ typedef struct {
     u8 pad_0[0x68];
     u8 *obj;            /* 0x68 */
     u8 pad_6C[0x78 - 0x6C];
-    void *x78;          /* 0x78 */
+    void *unk_78;          /* 0x78 */
     u8 pad_7C[0xF0 - 0x7C];
-    s32 xF0;            /* 0xF0 */
+    s32 unk_F0;            /* 0xF0 */
 } SelectorWheelMoby;
 
 typedef struct {
-    s32 x0;             /* 0x0 */
-    s32 x4;             /* 0x4 */
-    u8 x8[0x8];         /* 0x8 */
-    s32 x10;            /* 0x10 */
+    s32 unk_00;             /* 0x0 */
+    s32 unk_04;             /* 0x4 */
+    u8 unk_08[0x8];         /* 0x8 */
+    s32 unk_10;            /* 0x10 */
     u8 pad_14[4];
-    f32 x18;            /* 0x18 */
-    u8 x1C;             /* 0x1C */
+    f32 unk_18;            /* 0x18 */
+    u8 unk_1C;             /* 0x1C */
 } SelectorWheelVars;
 
-extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
 extern s32 kerwan_boss_joint_gain;
 __asm__(".extern D_001DE964_sda, 4");
-extern void *kerwan_boss_joint_damping;
 __asm__(".extern D_001DE968_sda, 4");
 
-extern void class_sounds_stop(s32, void *);
 extern void extending_platform_reset(u8 *);
-extern void moby_set_state(void *, s32, s32);
 
 /* Restarts the selector wheel on entry arg1: clears both linked mobys and picks a target angle
    of whole turns plus 240 degrees for value 1 or 120 for value 2. Values other than 1 and 2
    leave it in state 1. */
-void selector_wheel_start(void *moby, u8 entry)
+void selector_wheel_start(struct Moby *moby, u8 entry)
 {
     SelectorWheelMoby *wheel = moby;
     SelectorWheelVars *pvars = (SelectorWheelVars *)wheel->obj;
     s32 value;
 
-    pvars->x1C = entry;
-    pvars->x10 = 0;
-    wheel->x78 = kerwan_boss_joint_damping;
-    wheel->xF0 = 0;
+    pvars->unk_1C = entry;
+    pvars->unk_10 = 0;
+    wheel->unk_78 = kerwan_boss_joint_damping;
+    wheel->unk_F0 = 0;
     class_sounds_stop(0, moby);
-    extending_platform_reset(annihilation_moby_base + (pvars->x0 << 8));
-    extending_platform_reset(annihilation_moby_base + (pvars->x4 << 8));
-    pvars->x18 = (f32)kerwan_boss_joint_gain * 3.1415927f * 2.0f;
-    value = pvars->x8[entry];
+    extending_platform_reset(annihilation_moby_base + (pvars->unk_00 << 8));
+    extending_platform_reset(annihilation_moby_base + (pvars->unk_04 << 8));
+    pvars->unk_18 = (f32)kerwan_boss_joint_gain * 3.1415927f * 2.0f;
+    value = pvars->unk_08[entry];
     if (value == 1) {
-        pvars->x18 = pvars->x18 + 4.1887903f;
+        pvars->unk_18 = pvars->unk_18 + 4.1887903f;
         moby_set_state(moby, 2, -1);
     } else if (value == 2) {
-        pvars->x18 = pvars->x18 + 2.0943952f;
+        pvars->unk_18 = pvars->unk_18 + 2.0943952f;
         moby_set_state(moby, 2, -1);
     } else {
         moby_set_state(moby, 1, -1);

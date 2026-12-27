@@ -3,8 +3,13 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005DC338 */
-typedef struct { f32 f[4]; } V_005DC338 __attribute__((aligned(16)));
-typedef struct { V_005DC338 lo, hi; } MpMapLevelBounds;
+typedef struct {
+    /* 0x00 */ f32 f[4];
+} V_005DC338 __attribute__((aligned(16)));
+typedef struct {
+    /* 0x00 */ V_005DC338 lo;
+    /* 0x10 */ V_005DC338 hi;
+} MpMapLevelBounds;
 extern MpMapLevelBounds mp_map_level_bounds[];
 extern s32 current_level_mp;
 

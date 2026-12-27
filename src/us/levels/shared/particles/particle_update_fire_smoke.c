@@ -1,65 +1,73 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00472C98 (src/levels/shared/L01_00472C98.c). */
+#include "structs/particle.h"
 #include "common.h"
+#include "structs/shared_particles_records.h"
+#include "structs/particles_types.h"
 /* localdecomp:start func_L01_0046F548 */
 #include "vu0.h"
-void particle_update_fire_smoke(u8 *p) {
+
+
+/* Update of particle type 0x6C: moves it by its acceleration direction and its eased velocity,
+   spins it and blends color and size. In mode 0 it goes from color 0x103080 to its own color;
+   when that life ends it runs 20 more frames in mode 1, fading out, and is then freed. */
+void particle_update_fire_smoke_us(Particle *particle) {
     extern void func_L01_004C6EC8_0046F548(void *, void *);
-    extern s32 func_003894A0(s32, s32, f32);
+    extern s32 colour_lerp_us(s32, s32, f32);
     extern f32 float_squared(f32);
-    extern void func_003886E8(void *, void *, f32);
-    extern void func_00388830(void *, void *, f32);
-    extern s32 func_003883C8(void *);
-    extern void func_003C7CE0(u8 *);
+    extern void vec_scale_us(void *, void *, f32);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern s32 timer_tick_short_us(void *);
+    extern void particle_free_us(Particle *);
     vu0_v4 movement, accel, velocity, impulse;
-    u8 *d = p + 0x20;
-    s32 extra = (s32)p + 0x30;
+    FireSmokeData *data = &particle->data.fire_smoke;
+    s32 extra = (s32)particle + 0x30;
     s32 rgb, alpha, mode, spin;
     f32 scale0, scale1, base0, base1, size0, size1, speed, t, applied;
     accel.w = 0.0f;
-    accel.x = *(f32 *)(p + 0x20);
-    accel.y = *(f32 *)(d + 4);
-    accel.z = *(f32 *)(d + 8);
-    velocity.x = *(f32 *)(extra + 0);
-    velocity.y = *(f32 *)(extra + 4);
-    velocity.z = *(f32 *)(extra + 8);
+    accel.x = particle->data.fire_smoke.drift[0];
+    accel.y = data->drift[1];
+    accel.z = data->drift[2];
+    velocity.x = *(f32 *)&((ParticleUpdateFireSmokeVelocityDataView *)extra)->unk_00;
+    velocity.y = ((struct ParticleUpdateFireSmokeExtra *)extra)->unk_04;
+    velocity.z = ((struct ParticleUpdateFireSmokeExtra *)extra)->unk_08;
     velocity.w = 0.0f;
-    base0 = (f32)d[0x1E] * 0.0078125f;
-    base1 = (f32)d[0x1F] * 0.0078125f;
-    scale0 = (f32)d[0x1C] * 0.0078125f;
-    scale1 = (f32)d[0x1D] * 0.0078125f;
-    rgb = d[0xC] & 15;
+    base0 = (f32)data->start_size * 0.0078125f;
+    base1 = (f32)data->end_size * 0.0078125f;
+    scale0 = (f32)data->start_speed * 0.0078125f;
+    scale1 = (f32)data->end_speed * 0.0078125f;
+    rgb = data->gray_and_alpha & 15;
     rgb = rgb | ((rgb << 16) | (rgb << 8));
-    alpha = (d[0xC] >> 4) | 0x70;
-    spin = d[0xD] >> 4;
-    mode = d[0xD] & 15;
-    speed = (f32)d[0xF] * 0.0078125f;
+    alpha = (data->gray_and_alpha >> 4) | 0x70;
+    spin = data->state_and_spin >> 4;
+    mode = data->state_and_spin & 15;
+    speed = (f32)data->drift_scale * 0.0078125f;
     size0 = base0 * 210000.0f;
     size1 = base1 * 210000.0f;
 
-    func_L01_004C6EC8_0046F548(p + 0x10, p + 0x10);
-    t = 1.0f - (f32)*(s16 *)(p + 0xA) / (f32)d[0xE];
+    func_L01_004C6EC8_0046F548(&particle->position, &particle->position);
+    t = 1.0f - (f32)particle->timer / (f32)data->total_life;
     if (mode == 0) {
-        *(s32 *)(p + 4) = func_003894A0(0x103080, rgb, t) | (alpha << 24);
-        *(f32 *)(p + 0xC) = size0 + (size1 - size0) * t;
+        particle->color = colour_lerp_us(0x103080, rgb, t) | (alpha << 24);
+        particle->size = size0 + (size1 - size0) * t;
         applied = scale0 + (scale1 - scale0) * t;
-        func_003886E8(&movement, &velocity, speed * float_squared(t));
+        vec_scale_us(&movement, &velocity, speed * float_squared(t));
     } else {
         f32 fade = float_squared(t);
         applied = scale1;
-        *(s32 *)(p + 4) = rgb | ((s32)((f32)alpha - (f32)alpha * fade) << 24);
-        func_003886E8(&movement, &velocity, speed);
+        particle->color = rgb | ((s32)((f32)alpha - (f32)alpha * fade) << 24);
+        vec_scale_us(&movement, &velocity, speed);
     }
-    func_00388830(&impulse, &accel, applied);
-    vec_add_ba(p + 0x10, p + 0x10, &impulse);
-    vec_add_ab(p + 0x10, &movement, p + 0x10);
-    p[8] += spin;
-    if (func_003883C8(p + 0xA)) {
+    vec_set_length_us(&impulse, &accel, applied);
+    vec_add_ba(&particle->position, &particle->position, &impulse);
+    vec_add_ab(&particle->position, &movement, &particle->position);
+    particle->spin += spin;
+    if (timer_tick_short_us(&particle->timer)) {
         if (mode == 0) {
-            d[0xE] = 20;
-            d[0xD] |= 1;
-            *(s16 *)(p + 0xA) = 20;
-        } else func_003C7CE0(p);
+            data->total_life = 20;
+            data->state_and_spin |= 1;
+            particle->timer = 20;
+        } else particle_free_us(particle);
     }
 }
 /* localdecomp:end func_L01_0046F548 */

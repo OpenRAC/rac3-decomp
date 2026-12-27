@@ -5,8 +5,10 @@
 
 /* localdecomp:start close_r */
 extern s32 mp_system_errno;
-/* close_r: Close descriptor and return the system result. On failure copy a nonzero system
- * error into the caller's error slot. */
+/*
+ * Close descriptor and return the system result. On failure copy a nonzero system error into the
+ * caller's error slot.
+ */
 s32 close_r(s32 *errorSlot, s32 descriptor) {
     extern s32 console_close_stub(s32);
     s32 result;

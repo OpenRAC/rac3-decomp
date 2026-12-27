@@ -4,10 +4,11 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/hero/mp_skill_update_player.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* declared by functions of L39_006DC228.c, which this file was cut from */
 extern f32 net_rating_settings[];
-extern void mp_skill_paired_ratio(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void mp_skill_paired_ratio(struct MpSkillStats *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* localdecomp:start func_L39_006DF760 */
 typedef struct {
@@ -38,16 +39,17 @@ typedef struct {
 /* `mp_results_block` is declared later in this file as S_006E0150; this alias needs
    ``mp_results_block` = 0x1FD7E8;` in symbol_addrs_resolved.txt. */
 extern UpdatePlayerMatch mp_results_block;
-extern f32 net_rating_settings[];
 s32 mp_source_to_stat_slot(s32);
 void mp_skill_update_clan_result(s32);
-void mp_skill_ratio(s32 *, s32, s32, s32);
-void mp_skill_paired_ratio(s32 *, s32, s32, s32);
+void mp_skill_ratio(struct MpSkillStats *, s32, s32, s32);
+void mp_skill_paired_ratio(struct MpSkillStats *, s32, s32, s32);
 f32 lerp(f32, f32, f32);
 
-/* mp_skill_update_player: (stats, slot, rating) Fold this match into lifetime, weapon and mode
- * totals. Recompute ratios and phase in the rating as the number of games increases. */
-void mp_skill_update_player(s32 *stats, s32 slot, f32 rating) {
+/*
+ * Fold this match into lifetime, weapon and mode totals. Recompute ratios and phase in the rating
+ * as the number of games increases.
+ */
+void mp_skill_update_player(struct MpSkillStats *stats, s32 slot, f32 rating) {
     s32 win;
     s32 lose;
     s32 team;
@@ -70,25 +72,25 @@ void mp_skill_update_player(s32 *stats, s32 slot, f32 rating) {
             lose = 1;
         }
     }
-    stats[2] += win;
-    stats[3] += lose;
+    stats->unk_08 += win;
+    stats->unk_0C += lose;
     mp_skill_paired_ratio(stats, 4, 2, 3);
-    stats[5] += mp_results_block.combat[slot][0];
-    stats[6] += mp_results_block.combat[slot][1];
+    stats->unk_14 += mp_results_block.combat[slot][0];
+    stats->unk_18 += mp_results_block.combat[slot][1];
     mp_skill_paired_ratio(stats, 8, 5, 6);
     if (mp_results_block.mode != 2) {
         teamContribution = mp_results_block.teamContribution[team];
         if (0.0f < teamContribution) {
-            stats[9] += (s32)(mp_results_block.contribution[slot] * 100.0f / teamContribution);
+            stats->unk_24 += (s32)(mp_results_block.contribution[slot] * 100.0f / teamContribution);
         }
-        stats[10] += mp_results_block.objectives[slot];
+        stats->unk_28 += mp_results_block.objectives[slot];
     }
-    stats[7] += mp_results_block.suicides[slot];
+    stats->unk_1C += mp_results_block.suicides[slot];
     /* Stat 11 counts all matches and gates the derived averages. */
-    stats[11] += 1;
-    stats[0x59] += mp_results_block.extraTotalA;
-    stats[0x5C] += mp_results_block.extraTotalB;
-    stats[0x5F] += mp_results_block.extraTotalC;
+    stats->divisor += 1;
+    stats->unk_164 += mp_results_block.extraTotalA;
+    stats->unk_170 += mp_results_block.extraTotalB;
+    stats->unk_17C += mp_results_block.extraTotalC;
     mp_skill_ratio(stats, 0x5A, 0x59, 0xB);
     mp_skill_ratio(stats, 0x5D, 0x5C, 0xB);
     mp_skill_ratio(stats, 0x60, 0x5F, 0xB);
@@ -101,36 +103,36 @@ void mp_skill_update_player(s32 *stats, s32 slot, f32 rating) {
     mp_skill_ratio(stats, 0x49, 9, 0xB);
     if (mp_results_block.rulesSet == 2) {
         mp_skill_update_clan_result(slot);
-        stats[0xD] += win;
-        stats[0xE] += lose;
+        stats->unk_34 += win;
+        stats->unk_38 += lose;
     }
     weapon = mp_source_to_stat_slot(1);
-    stats[20] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[21] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_50 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_54 += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(2);
-    stats[32] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[33] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_80 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_84 += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(7);
-    stats[22] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[23] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_58 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_5C += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(5);
-    stats[24] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[25] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_60 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_64 += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(3);
-    stats[26] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[27] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_68 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_6C += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(6);
-    stats[28] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[29] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_70 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_74 += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(9);
-    stats[30] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[31] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_78 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_7C += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(4);
-    stats[34] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[35] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_88 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_8C += mp_results_block.weaponStats[slot][weapon].deaths;
     weapon = mp_source_to_stat_slot(10);
-    stats[36] += mp_results_block.weaponStats[slot][weapon].kills;
-    stats[37] += mp_results_block.weaponStats[slot][weapon].deaths;
+    stats->unk_90 += mp_results_block.weaponStats[slot][weapon].kills;
+    stats->unk_94 += mp_results_block.weaponStats[slot][weapon].deaths;
 
     ratingIndex = 0;
     killsIndex = 0;
@@ -149,9 +151,9 @@ void mp_skill_update_player(s32 *stats, s32 slot, f32 rating) {
     case 0:
         teamContribution = mp_results_block.teamContribution[team];
         if (0.0f < teamContribution) {
-            stats[44] += (s32)(mp_results_block.contribution[slot] * 100.0f / teamContribution);
+            stats->unk_B0 += (s32)(mp_results_block.contribution[slot] * 100.0f / teamContribution);
         }
-        stats[45] += mp_results_block.objectives[slot];
+        stats->unk_B4 += mp_results_block.objectives[slot];
         gamesIndex = 0x2E;
         mp_skill_ratio(stats, 0x4D, 0x2C, gamesIndex);
         killsIndex = 0x29;
@@ -184,11 +186,11 @@ void mp_skill_update_player(s32 *stats, s32 slot, f32 rating) {
     case 1:
         teamContribution = mp_results_block.teamContribution[team];
         if (0.0f < teamContribution) {
-            stats[60] += (s32)(mp_results_block.contribution[slot] * 100.0f / teamContribution);
+            stats->unk_F0 += (s32)(mp_results_block.contribution[slot] * 100.0f / teamContribution);
         }
-        stats[61] += mp_results_block.objectives[slot];
-        stats[62] += mp_results_block.captures[slot];
-        stats[63] += mp_results_block.returns[slot];
+        stats->unk_F4 += mp_results_block.objectives[slot];
+        stats->unk_F8 += mp_results_block.captures[slot];
+        stats->unk_FC += mp_results_block.returns[slot];
         killsIndex = 0x39;
         gamesIndex = 0x40;
         deathsIndex = 0x3A;
@@ -207,33 +209,33 @@ void mp_skill_update_player(s32 *stats, s32 slot, f32 rating) {
         winRatioIndex = 0x38;
         break;
     }
-    stats[winsIndex] += win;
-    stats[lossesIndex] += lose;
+    ((s32 *)stats)[winsIndex] += win;
+    ((s32 *)stats)[lossesIndex] += lose;
     mp_skill_paired_ratio(stats, winRatioIndex, winsIndex, lossesIndex);
-    stats[killsIndex] += mp_results_block.combat[slot][0];
-    stats[deathsIndex] += mp_results_block.combat[slot][1];
+    ((s32 *)stats)[killsIndex] += mp_results_block.combat[slot][0];
+    ((s32 *)stats)[deathsIndex] += mp_results_block.combat[slot][1];
     mp_skill_paired_ratio(stats, killRatioIndex, killsIndex, deathsIndex);
-    stats[suicidesIndex] += mp_results_block.suicides[slot];
+    ((s32 *)stats)[suicidesIndex] += mp_results_block.suicides[slot];
     mp_skill_ratio(stats, killsAverage, killsIndex, gamesIndex);
     mp_skill_ratio(stats, deathsAverage, deathsIndex, gamesIndex);
     mp_skill_ratio(stats, suicidesAverage, suicidesIndex, gamesIndex);
-    stats[gamesIndex]++;
-    gamesPlayed = (f32)stats[gamesIndex];
+    ((s32 *)stats)[gamesIndex]++;
+    gamesPlayed = (f32)((s32 *)stats)[gamesIndex];
     if (gamesPlayed < net_rating_settings[0xEC / 4]) {
         if (net_rating_settings[0xF0 / 4] < gamesPlayed) {
-            stats[ratingIndex] = (s32)lerp(0.0f, rating * 100.0f,
+            ((s32 *)stats)[ratingIndex] = (s32)lerp(0.0f, rating * 100.0f,
                                       (gamesPlayed - net_rating_settings[0xF0 / 4]) / (net_rating_settings[0xEC / 4] - net_rating_settings[0xF0 / 4]));
         } else {
-            stats[ratingIndex] = 0;
+            ((s32 *)stats)[ratingIndex] = 0;
         }
     } else {
-        stats[ratingIndex] = (s32)(rating * 100.0f);
+        ((s32 *)stats)[ratingIndex] = (s32)(rating * 100.0f);
     }
-    stats[1] = (s32)((f32)(stats[17] + stats[19] + stats[18]) / 3.0f);
+    stats->unk_04 = (s32)((f32)(stats->unk_44 + stats->unk_4C + stats->unk_48) / 3.0f);
     for (i = 0; i < 100; i++) {
         /* These three slots can retain signed values. */
-        if (i != 0 && i != 12 && i != 65 && stats[i] < 0) {
-            stats[i] = 0;
+        if (i != 0 && i != 12 && i != 65 && ((s32 *)stats)[i] < 0) {
+            ((s32 *)stats)[i] = 0;
         }
     }
 }

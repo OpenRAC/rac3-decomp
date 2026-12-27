@@ -4,8 +4,6 @@
 
 #undef font_headers
 #define font_headers D_001D55D0_0038DED0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef frame_counter
 #define frame_counter D_001D9BC8_0038DED0
 #undef font_page_handles

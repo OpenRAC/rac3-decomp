@@ -5,11 +5,12 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
+#include "structs/globals_render.h"
+#include "structs/render_types.h"
+#include "structs/camera.h"
 
 /* localdecomp:start func_L39_00588CE0 */
-typedef struct { u8 pad[4]; s16 h4; } SkyHeader;
-typedef struct { u8 pad[0x450]; s32 f450; u8 pad2[0xC]; } ViewCameraFill;
-extern SkyHeader *sky_data_mp;
+extern struct SkyData *sky_data_mp;
 __asm__(".extern D_L39_0024C920, 16");
 extern s32 render_part_mask_mp;
 __asm__(".extern D_L39_0024B9C4, 16");
@@ -37,11 +38,10 @@ extern s32 depth_blur_pending_mp;
 __asm__(".extern D_L39_00245BCC, 16");
 extern s32 depth_blur_previous_mp;
 __asm__(".extern D_L39_00245BD0, 16");
-typedef struct { void *f0; void *f4; void *f8; u8 padC[0xC]; s32 f18; } S2_00588CE0;
-extern S2_00588CE0 hud_frame_refs_mp __attribute__((section(".sdata")));
+extern RenderFrameView hud_frame_refs_mp __attribute__((section(".sdata")));
 extern s32 split_screen_view_index;
 __asm__(".extern D_L39_00241118, 16");
-extern ViewCameraFill mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern u8 screen_fill_red_mp;
 __asm__(".extern D_L39_00244EC0, 16");
 extern u8 screen_fill_green_mp;
@@ -77,15 +77,15 @@ extern void anim_pose_slots_update(void);
 extern void occlusion_update(void);
 extern void draw_environment_emit_mp(void);
 extern void sky_draw_mp(void);
-extern void func_L39_005F4690(void);
+extern void gfx_begin_render_frame(void);
 extern void packet_add_irq_tag(s32);
 extern void gfx_frame_vif0_chains_run_mp(void);
 extern void gs_alpha_blend_state_add(void);
 extern void texture_paging_begin_mp(s32);
 extern void draw_callbacks3_run(void);
 extern void dma_close_draw_section(void);
-extern void func_L01_004C5DC8(void);
-extern void func_L39_005EDE28(void);
+extern void gs_state_packet_add_1d9d80(void);
+extern void gfx_begin_render_setup(void);
 extern void screen_overlay_draw_mp(u8 *);
 extern void draw_callbacks4_run(void);
 extern void cutscene_screen_draw_mp(void);
@@ -136,7 +136,7 @@ void render_frame_mp(s32 view) {
     s32 saved_value;
     f32 load;
 
-    if (sky_data_mp == 0 || sky_data_mp->h4 != 0 || flagOff_00588CE0(render_part_mask_mp)) {
+    if (sky_data_mp == 0 || sky_data_mp->unk_04 != 0 || flagOff_00588CE0(render_part_mask_mp)) {
         queue_clear_packet(0);
     }
     view_matrices_update();
@@ -150,7 +150,7 @@ void render_frame_mp(s32 view) {
         sky_draw_mp();
     }
     if ((render_part_mask_mp & 2)) {
-        func_L39_005F4690();
+        gfx_begin_render_frame();
     }
     packet_add_irq_tag(0x2010000);
     if ((render_part_mask_mp & 4)) {
@@ -162,10 +162,10 @@ void render_frame_mp(s32 view) {
         texture_paging_begin_mp(1);
         draw_callbacks3_run();
         dma_close_draw_section();
-        func_L01_004C5DC8();
+        gs_state_packet_add_1d9d80();
     }
     if ((render_part_mask_mp & 8)) {
-        func_L39_005EDE28();
+        gfx_begin_render_setup();
     }
     packet_add_irq_tag(0x2040000);
     if (screen_overlay_mp) {
@@ -176,7 +176,7 @@ void render_frame_mp(s32 view) {
         texture_paging_begin_mp(1);
         draw_callbacks4_run();
         dma_close_draw_section();
-        func_L01_004C5DC8();
+        gs_state_packet_add_1d9d80();
     }
     if ((render_part_mask_mp & 0x10)) {
         if (mp_current_mode == 2) {
@@ -237,9 +237,9 @@ void render_frame_mp(s32 view) {
         if ((render_part_mask_mp & 0x80)) {
             map_reveal_set_disabled(0);
             gui_object_draw_mp();
-            saved_value = hud_frame_refs_mp.f18;
+            saved_value = hud_frame_refs_mp.saved;
             hud_widgets_draw();
-            hud_frame_refs_mp.f18 = saved_value;
+            hud_frame_refs_mp.saved = saved_value;
             mp_screen_fade_update();
             gui_run_callbacks_before_draw();
             front_gui_draw_context(split_screen_view_index);
@@ -253,7 +253,7 @@ void render_frame_mp(s32 view) {
     dma_close_draw_section();
     if ((render_part_mask_mp & 0x40)) {
         packet_set_gs_register(0x42, 0x8000000044UL);
-        if ((mp_game_cameras + view)->f450) {
+        if ((mp_game_cameras + view)->unk_450) {
             screen_fill_rgba_mp(screen_fill_red_mp, screen_fill_green_mp, screen_fill_blue_mp, screen_fill_alpha_mp);
         }
         if (screen_fade_mp > 0.0f && mp_last_local_player_index == 0) {

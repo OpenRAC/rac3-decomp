@@ -2,17 +2,22 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 /* localdecomp:start func_L39_0051A230 */
-/*
- * gethostbyname: gethostbyname-style lookup: resolves the name arg through the resolver RPC
- * (`net_rpc_resolve`, command 0x41) and, on success, fills the static host record `gethostbyname_hostent`
- * (alias list `gethostbyname_aliases`, family 2, length 4, one address in `gethostbyname_address` listed in
- * `gethostbyname_address_list`) and returns it. On failure it returns 0 and sets the thread's resolver error
- * word (+0x10, h_errno): 1 for -0x1F4 or -0x203 (host not found), 2 for -0x204, 3 for -0x205, 4
- * for -0x206, -1 otherwise (with errno from net_error_to_errno).
- */
-typedef struct NetContext { char p0[0x14]; char f14[0x40]; s32 f54; } NetContext;
-typedef struct { void *h_name; void *h_aliases; s32 h_addrtype; s32 h_length; void *h_addr_list; } NetHostEnt;
-typedef struct { u8 pad0[0x10]; s32 h_addr_list; } NetContextHostError;
+typedef struct NetContext {
+    /* 0x00 */ char unk_00[0x14];
+    /* 0x14 */ char unk_14[0x40];
+    /* 0x54 */ s32 request;
+} NetContext;
+typedef struct {
+    /* 0x00 */ void *h_name;
+    /* 0x04 */ void *h_aliases;
+    /* 0x08 */ s32 h_addrtype;
+    /* 0x0C */ s32 h_length;
+    /* 0x10 */ void *h_addr_list;
+} NetHostEnt;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 h_addr_list;
+} NetContextHostError;
 extern NetHostEnt gethostbyname_hostent;
 extern u8 gethostbyname_address[];
 extern u8 gethostbyname_aliases[];
@@ -25,6 +30,13 @@ extern s32 net_error_to_errno(s32);
 extern void net_ip_from_sockaddr(void *, void *);
 extern s32 net_rpc_resolve(void *, s32, s32, void *, s32, s32, s32);
 
+/*
+ * Looks up the address of a host. Returns 0 and sets the error if there is none.
+ * Gethostbyname-style lookup: resolves the name arg through the resolver RPC (`net_rpc_resolve`,
+ * command 0x41) and, on success, fills the static host record `gethostbyname_hostent` (alias list
+ * `gethostbyname_aliases`, family 2, length 4, one address in `gethostbyname_address` listed in
+ * `gethostbyname_address_list`) and returns it.
+ */
 NetHostEnt *gethostbyname(s32 name) {
     u8 addr_bytes[16];
     NetContext *ctx;
@@ -38,7 +50,7 @@ NetHostEnt *gethostbyname(s32 name) {
     }
     ((NetContextHostError *)ctx)->h_addr_list = 0;
     net_unlock();
-    rpc_result = net_rpc_resolve(ctx->f14, ctx->f54, 0x41, addr_bytes, name, 0, 0);
+    rpc_result = net_rpc_resolve(ctx->unk_14, ctx->request, 0x41, addr_bytes, name, 0, 0);
     if (net_lock() < 0) {
         ((NetContextHostError *)ctx)->h_addr_list = -1;
         net_return(ctx, -1);

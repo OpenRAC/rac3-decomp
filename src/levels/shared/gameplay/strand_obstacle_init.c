@@ -1,42 +1,44 @@
 #include "common.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L19_003361E0 */
-typedef int u128_003361E0 __attribute__((mode(TI)));
 
 extern s32 random_vector_table_frame;
 __asm__(".extern D_L19_001DCD20, 4");
 
 /* Fills the strand obstacle's pvars with defaults and colors, and converts its phase times from
    60 to 50 frames a second. */
-void strand_obstacle_init(u8 *moby)
+void strand_obstacle_init(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct StrandObstacleVars *pvars = moby->pvar;
 
-    *(s32 *)(pvars + 0x94) = 0;
-    if (*(s32 *)(pvars + 0x9C) < 0) {
-        *(s32 *)(pvars + 0x9C) = 0xE;
+    pvars->unk_94 = 0;
+    if (pvars->ray_coll < 0) {
+        pvars->ray_coll = 0xE;
     }
-    if (*(s32 *)(pvars + 0x80) < 0) {
-        *(s32 *)(pvars + 0x80) = 0x10;
+    if (pvars->unk_80 < 0) {
+        pvars->unk_80 = 0x10;
     }
-    *(s32 *)(pvars + 0xA8) = 0;
-    *(f32 *)(pvars + 0xA4) = 1.0f;
-    *(f32 *)(pvars + 0xA0) = 0.25f;
-    *(s32 *)(pvars + 0x60) = 0x807F0000;
-    *(s32 *)(pvars + 0xBC) = 0x80402080;
-    *(s32 *)(pvars + 0xC0) = 0x80004880;
-    *(s32 *)(pvars + 0x64) = 0x8000007F;
-    *(s32 *)(pvars + 0x6C) = 0x8000007F;
-    *(s32 *)(pvars + 0x68) = 0x807F0000;
-    *(u128_003361E0 *)(pvars + 0xE0) = *(u128_003361E0 *)(moby + 0x10);
-    *(s32 *)(pvars + 0xD8) = -1;
-    *(s32 *)(pvars + 0xDC) = *(s32 *)(pvars + 0xDC) << 3;
-    *(f32 *)(pvars + 0xE8) = *(f32 *)(pvars + 0xE8) + 1.1f;
-    *(s32 *)(pvars + 0x18) = (*(s32 *)(pvars + 0x18) * 5 + 2) / 6;
-    *(s32 *)(pvars + 0x1C) = (*(s32 *)(pvars + 0x1C) * 5 + 2) / 6;
-    *(s32 *)(pvars + 0x20) = (*(s32 *)(pvars + 0x20) * 5 + 2) / 6;
+    pvars->unk_A8 = 0;
+    pvars->unk_A4 = 1.0f;
+    pvars->unk_A0 = 0.25f;
+    pvars->unk_60 = 0x807F0000;
+    pvars->unk_BC = 0x80402080;
+    pvars->unk_C0 = 0x80004880;
+    pvars->update = 0x8000007F;
+    pvars->unk_6C = 0x8000007F;
+    pvars->pvar = 0x807F0000;
+    pvars->matrix = moby->position;
+    pvars->sound_slot = -1;
+    pvars->unk_DC = pvars->unk_DC << 3;
+    pvars->matrix.z = pvars->matrix.z + 1.1f;
+    pvars->timer2 = (pvars->timer2 * 5 + 2) / 6;
+    pvars->timer22 = (pvars->timer22 * 5 + 2) / 6;
+    pvars->timer3 = (pvars->timer3 * 5 + 2) / 6;
     random_vector_table_frame = 0;
 }
 /* localdecomp:end func_L19_003361E0 */

@@ -1,30 +1,15 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/camera.h"
 
 /* localdecomp:start func_L39_00578AA8 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x420];
-    f32 spring[1];
-    f32 target_fov;
-    f32 fov;
-    f32 f42C;
-    f32 f430;
-    f32 f434;
-    u8 ease_mode;
-    u8 active;
-    s16 frames_left;
-    f32 progress_rate;
-    f32 start_fov;
-    u8 pad444[0x460 - 0x444];
-} MpCameraFovState;
 
 extern s32 *mp_local_player_count;
-extern MpCameraFovState mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern f32 view_half_fov_tangent[];
 extern f32 fast_sin(f32);
 extern f32 fast_cos(f32);
@@ -37,42 +22,42 @@ extern void view_projection_setup_mp(void);
    towards the target) and, with a single player, updates the projection from it. */
 void camera_fov_update_mp(s32 player)
 {
-    MpCameraFovState *camera = &mp_game_cameras[player];
+    struct GameCamera *camera = &mp_game_cameras[player];
     f32 half_fov;
     f32 new_fov;
     f32 remaining;
 
-    if (camera->active == 1) {
-        switch (camera->ease_mode) {
+    if (camera->fov_changing == 1) {
+        switch (camera->fov_change_type) {
         case 0:
             if (*mp_local_player_count == 1) {
-                camera->active = 0;
+                camera->fov_changing = 0;
             }
-            camera->fov = camera->target_fov;
+            camera->live_fov = camera->fov;
             break;
         case 3:
-            new_fov = camera_angle_spring(camera->spring, camera->fov, camera->target_fov, camera->f42C, camera->f430, camera->f434);
-            camera->fov = new_fov;
-            if (fabs_asm(new_fov - camera->target_fov) < 0.0001f && *mp_local_player_count == 1) {
-                camera->active = 0;
+            new_fov = camera_angle_spring(&camera->fov_block, camera->live_fov, camera->fov, camera->fov_spring_a, camera->fov_spring_b, camera->fov_spring_c);
+            camera->live_fov = new_fov;
+            if (fabs_asm(new_fov - camera->fov) < 0.0001f && *mp_local_player_count == 1) {
+                camera->fov_changing = 0;
             }
             break;
         case 1:
-            if (timer_tick_short(&camera->frames_left) != 0) {
-                camera->active = 0;
+            if (timer_tick_short(&camera->fov_timer) != 0) {
+                camera->fov_changing = 0;
             }
-            remaining = (f32)camera->frames_left * camera->progress_rate;
-            camera->fov = camera->target_fov + (camera->start_fov - camera->target_fov) * remaining;
+            remaining = (f32)camera->fov_timer * camera->fov_timer_scale;
+            camera->live_fov = camera->fov + (camera->fov_start - camera->fov) * remaining;
             break;
         case 2:
-            if (timer_tick_short(&camera->frames_left) != 0) {
-                camera->active = 0;
+            if (timer_tick_short(&camera->fov_timer) != 0) {
+                camera->fov_changing = 0;
             }
-            camera->fov = cosine_ease(camera->target_fov, camera->start_fov, (f32)camera->frames_left * camera->progress_rate);
+            camera->live_fov = cosine_ease(camera->fov, camera->fov_start, (f32)camera->fov_timer * camera->fov_timer_scale);
             break;
         }
         if (*mp_local_player_count == 1) {
-            half_fov = camera->fov * 0.5f;
+            half_fov = camera->live_fov * 0.5f;
             view_half_fov_tangent[0] = fast_sin(half_fov) / fast_cos(half_fov);
             view_projection_setup_mp();
         }

@@ -1,28 +1,35 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_003F79D8 (src/levels/shared/L01_003F79D8.c). */
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 /* localdecomp:start func_L01_003F5830 */
-extern void moby_class_bangles(u8 *, s32 *, s32 *);
-extern s32 moby_has_bangle_points(u8 *, s32);
-extern u8 *func_003BCFB0(s32, s32);
-extern u8 *moby_reaction_vars(u8 *);
-extern void moby_follow_parent(u8 *, u8 *);
-extern void moby_set_colour_packed(u8 *, s32);
-extern void func_00388BD0(u8 *, u8 *);
-extern void func_003C2868(u8 *);
-extern f32 func_00388978(f32);
+extern void moby_class_bangles(struct Moby *, s32 *, s32 *);
+extern s32 moby_has_bangle_points(struct Moby *, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern u8 *moby_reaction_vars(struct Moby *);
+extern void moby_follow_parent(struct Moby *, struct Moby *);
+extern void moby_set_colour_packed(struct Moby *, s32);
+extern void mat3_from_euler_vu0_us(u8 *, u8 *);
+extern void refresh_moby_spatial_bounds_from_basis_us(struct Moby *);
+extern f32 fast_sin_us(f32);
 extern void vec_random_direction_length(f32 *, f32, f32);
-extern void func_003BD490(u8 *);
-extern void func_003C1A90(u8 *);
+extern void moby_anim_keys_us(struct Moby *);
+extern void moby_anim_advance_us(struct Moby *);
 extern u8 bangle_debris_update_us[];
-extern void debris_init(u8 *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, f32 f, s32 byte, s32 half);
+extern void debris_init_us(struct Moby *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, f32 f, s32 byte, s32 half);
 
-u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q *rot, vu0_q *vel, u8 fl, f32 sa, f32 sb, s32 life, s32 z, s32 x80) {
+
+/* Spawns a debris moby broken off parent: takes its lights and color, places it at pos and rot,
+   gives it a random spin (spin_degrees per second) and sets its flight variables. For kinds 1 and
+   2 returns 0 when the parent's class lacks that bangle (class 0xCDB excepted). Returns the new
+   moby, or 0. */
+struct Moby *debris_moby_spawn_us(struct Moby *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q *rot, vu0_q *vel, u8 fl, f32 sa, f32 sb, s32 life, s32 z, s32 x80) {
     vu0_v4 q;
     s32 res[2];
-    u8 *obj;
+    struct Moby *obj;
     u8 *a;
     s32 flagsw;
 
@@ -35,7 +42,7 @@ u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q
             return 0;
         }
     }
-    obj = func_003BCFB0(id, x80);
+    obj = moby_spawn_us(id, x80);
     flagsw = 0;
     a = moby_reaction_vars(parent);
     if (a != 0) {
@@ -50,51 +57,51 @@ u8 *func_L01_003F5830(u8 *parent, s32 kind, s32 id, s32 count, vu0_q *pos, vu0_q
         if (flagsw != 0) {
             moby_set_colour_packed(obj, flagsw);
         }
-        *(vu0_q *)(obj + 0x10) = *pos;
-        *(vu0_q *)(obj + 0xF0) = *rot;
-        func_00388BD0(obj + 0xC0, obj + 0xF0);
+        *(vu0_q *)&obj->position = *pos;
+        *(vu0_q *)&obj->rotation = *rot;
+        mat3_from_euler_vu0_us(obj->matrix, &obj->rotation);
         if (parent != 0) {
-            *(f32 *)(obj + 0x2C) = *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * (*(f32 *)(parent + 0x2C) / *(f32 *)(*(u8 **)(parent + 0x24) + 0x24));
+            obj->scale = obj->pclass->scale * (parent->scale / parent->pclass->scale);
         }
-        func_003C2868(obj);
+        refresh_moby_spatial_bounds_from_basis_us(obj);
         {
-            u32 h = *(u16 *)(obj + 0x34) & 0xABDB;
-            *(u16 *)(obj + 0x34) = h | 0x140;
+            u32 h = obj->mode_flags & 0xABDB;
+            obj->mode_flags = h | 0x140;
             if (parent != 0) {
-                if (*(u16 *)(parent + 0x34) & 0x800) {
-                    *(u16 *)(obj + 0x34) = h | 0x940;
+                if (parent->mode_flags & 0x800) {
+                    obj->mode_flags = h | 0x940;
                 }
-                if (parent[0x7E] & 0x80) {
-                    u8 b = (obj[0x7E] | 0x80) & 0x8F;
-                    obj[0x7E] = b;
-                    obj[0x7E] = b | (parent[0x7E] & 0x70);
+                if (parent->armor_tint & 0x80) {
+                    u8 b = (obj->armor_tint | 0x80) & 0x8F;
+                    obj->armor_tint = b;
+                    obj->armor_tint = b | (parent->armor_tint & 0x70);
                 }
             }
         }
-        *(s32 *)(obj + 0x98) = 0;
-        *(u8 **)(*(u8 **)(obj + 0x68) + 0x54) = parent;
-        sa = func_00388978(sa * 0.017453292f * 0.0166666675f * 0.5f);
+        obj->collision = 0;
+        ((DebrisMobySpawnVars *)obj->pvar)->parent = parent;
+        sa = fast_sin_us(sa * 0.017453292f * 0.0166666675f * 0.5f);
         vec_random_direction_length(&q.x, sa, sa);
         sa = sa * sa;
         q.w = sqrt_asm(1.0f - sa);
         if (kind == 1) {
             if (parent != 0) {
-                obj[0x42] = parent[0x43];
-                obj[0x43] = parent[0x43];
+                obj->prev_seq = parent->cur_seq;
+                obj->cur_seq = parent->cur_seq;
             }
-            func_003BD490(obj);
-            *(s32 *)(obj + 0x48) = 0;
-            *(s32 *)(obj + 0x44) = 0;
-            func_003C1A90(obj);
+            moby_anim_keys_us(obj);
+            *(s32 *)&obj->anim_speed = 0;
+            *(s32 *)&obj->anim_time = 0;
+            moby_anim_advance_us(obj);
         }
-        debris_init(obj, kind, count, vel, (vu0_q *)&q, sb, fl, life);
-        if (*(u16 *)(obj + 0x7C) & 0x8000) {
-            if (*(u16 *)(obj + 0x34) & 0x10) {
-                *(u16 *)(obj + 0x34) &= 0xFFEF;
+        debris_init_us(obj, kind, count, vel, (vu0_q *)&q, sb, fl, life);
+        if (obj->bangles & 0x8000) {
+            if (obj->mode_flags & 0x10) {
+                obj->mode_flags &= 0xFFEF;
             }
         }
-        *(u8 **)(obj + 0x64) = bangle_debris_update_us;
-        *(u16 *)(obj + 0x34) &= 0xFFFD;
+        obj->update = bangle_debris_update_us;
+        obj->mode_flags &= 0xFFFD;
     }
     return obj;
 }

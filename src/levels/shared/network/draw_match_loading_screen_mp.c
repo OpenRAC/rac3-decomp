@@ -3,14 +3,13 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* declared by functions of L39_00677D08.c, which this file was cut from */
 extern void texture_paging_begin_mp(s32);
 extern void dma_close_draw_section(void);
 
 /* localdecomp:start func_L39_0067A4E0 */
-/* log: */
-typedef int u128_t __attribute__((mode(TI)));
 __asm__(".extern D_00240300, 16");
 extern s32 mp_screen_width;
 __asm__(".extern D_00240304, 16");
@@ -25,7 +24,6 @@ extern u8 D_L39_00352D10[];
 extern u8 D_L39_0024DE20[];
 extern void mat3_from_euler_vu0(void *, void *);
 extern void view_matrices_update(void);
-extern void texture_paging_begin_mp(s32);
 extern void scroll_map_backdrop_mp(s32);
 extern void screen_fill_rgba_mp(s32, s32, s32, s32);
 extern long texture_tex0_get(s32);
@@ -35,13 +33,12 @@ extern void draw_loading_rules_mp(void);
 extern void draw_match_loading_caption_mp(s32 *, s32 *);
 extern void draw_loading_tip_mp(void);
 extern void draw_loading_weapons_mp(void);
-extern void dma_close_draw_section(void);
 
 /* Draws one frame of the match loading screen: the scrolling map, the four-part map preview, the
    panel lines, rules, caption, tip and weapon icons. */
 void draw_match_loading_screen_mp(void) {
     mat3_from_euler_vu0(D_L39_0024DE20, D_L39_00352D10);
-    *(u128_t *)(D_L39_0024DE20 - 0x20) = *(u128_t *)(D_L39_00352D10 - 0x10);
+    *(vu0_q *)(D_L39_0024DE20 - 0x20) = *(vu0_q *)(D_L39_00352D10 - 0x10);
     view_matrices_update();
     if (mp_match_preview_half_width_ready == 0) {
         mp_match_preview_half_width_ready = 1;

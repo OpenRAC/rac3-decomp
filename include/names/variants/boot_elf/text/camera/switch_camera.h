@@ -6,15 +6,9 @@
 #define hero D_001A4BE0_00383508
 #undef level_cameras_00383508
 #define level_cameras_00383508 D_001D9A84_00383508
-#undef camera_views_00382BF0
-#define camera_views_00382BF0 D_00222480_00382BF0
-#undef camera_views_00382CB8
-#define camera_views_00382CB8 D_00222480_00382CB8
 #undef camera_views_003831F0
 #define camera_views_003831F0 D_00222480_003831F0
 #undef camera_views_00383508
 #define camera_views_00383508 D_00222480_00383508
-#undef vec_rotate_by_matrix
-#define vec_rotate_by_matrix func_0038D3E0_00382760
 
 #endif

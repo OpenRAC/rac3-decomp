@@ -4,13 +4,7 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void screen_change_apply(void);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern s32 screen_is_pending(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/handwritten", func_003A0C00);
@@ -123,35 +117,28 @@ void screen_change_apply(void) {
 LINKER_REMNANT("asm/remnants", func_003A0E90);
 
 /* localdecomp:start func_003A0EA0 */
-extern s32 front_screen_change_delay;
 /* Sets the number of frames to wait before a pending screen change is carried out. */
 void screen_change_set_delay(s32 frames) {
     front_screen_change_delay = frames;
 }
 /* localdecomp:end func_003A0EA0 */
 
-/* PAL candidate for `screen_is_pending` (US draft rac3-uya-decomp `save_card_take_trouble_flag`).
+/*
+ * Retail bytes (frontbin 0x003A0EA8): lui $v0, %hi(`game_mode_pending`) lw $v0,
+ * %lo(`game_mode_pending`)($v0) <- hi half and loaded value share $v0 xor $v0, $v0, $a0 jr $ra
+ * sltiu $v0, $v0, 1
  *
- * Retail bytes (frontbin 0x003A0EA8):
- *   lui  $v0, %hi(`game_mode_pending`)
- *   lw   $v0, %lo(`game_mode_pending`)($v0)   <- hi half and loaded value share $v0
- *   xor  $v0, $v0, $a0
- *   jr   $ra
- *   sltiu $v0, $v0, 1
- *
- * The file's own flags are split-address (no -mno-split-addresses), and with a
- * symbol reference gcc 2.95.3 always splits the address into a separate base
- * register (lui $v1 / lw $v0, lo($v1)); the no-split form retail used is what
- * the assembler expands for `lw $v0, sym`.  So the word is read through
- * an alias declared sized with an `.extern X, 16` hint (docs/wiki/Matching-Patterns.md: gcc leaves the access to the assembler as one macro, which the hint makes it expand with lui, as SN's single-pass Ps2EeAs did),
- * giving retail's lui/lw pair.
+ * The file's own flags are split-address (no -mno-split-addresses), and with a symbol reference
+ * gcc 2.95.3 always splits the address into a separate base register (lui $v1 / lw $v0, lo($v1));
+ * the no-split form retail used is what the assembler expands for `lw $v0, sym`. So the word is
+ * read through an alias declared sized with an `.extern X, 16` hint (docs/wiki/Matching-
+ * Patterns.md: gcc leaves the access to the assembler as one macro, which the hint makes it expand
+ * with lui, as SN's single-pass Ps2EeAs did), giving retail's lui/lw pair.
  */
 
-extern s32 game_mode_pending[];
 /* localdecomp:start func_003A0EA8 */
 extern s32 game_mode_pending_003A0EA8;
 __asm__(".extern D_001D5B90_003A0EA8, 16");
-extern s32 game_mode_pending[];
 
 /* Returns 1 if screen is the screen waiting to be switched to (-2 means none). */
 s32 screen_is_pending(s32 screen) {

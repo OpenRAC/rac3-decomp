@@ -3,6 +3,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L40_0042D4C8 */
 extern u8 shock_bolt_strand_points[];
@@ -14,7 +15,10 @@ extern s32 shock_bolt_main_outer_color;
 extern s32 shock_bolt_side_outer_color;
 extern void lightning_strand_draw(void *, s32, s32, s32, f32, f32, f32, s32, s32);
 
-/* shock_bolt_draw_callback: draw callback for the Shock Droid bolt: draws four glow strips (one of 50 by 50 and three of 15 by 15 samples) from the points table `shock_bolt_strand_points` with `lightning_strand_draw`. */
+/*
+ * Draw callback for the Shock Droid bolt: draws four glow strips (one of 50 by 50 and three of 15
+ * by 15 samples) from the points table `shock_bolt_strand_points` with `lightning_strand_draw`.
+ */
 void shock_bolt_draw_callback(void) {
     lightning_strand_draw(shock_bolt_strand_points, 0x32, 0x32, 10, 0.07f, 0.15f, 0.2f, shock_bolt_inner_color, shock_bolt_main_outer_color);
     lightning_strand_draw(shock_bolt_strand_points + 0xA0, 15, 15, 10, 0.03f, 0.09f, 0.2f, shock_bolt_inner_color, shock_bolt_side_outer_color);
@@ -32,13 +36,22 @@ extern f32 fast_atan2(f32, f32);
 extern f32 rand_range_mp(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern f32 rand_range_signed_mp(f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct ShockBoltImpactRecord *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct ShockBoltImpactRecord *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
-/* shock_bolt_impact_effects: bursts 20 puffs of dark smoke and 20 sparks (orange embers) at position, the sparks thrown towards the camera within 80 degrees (the two extra arguments of the callers are not declared).
- * @param position the impact point */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x184];
+    /* 0x184 */ u8 *unk_184;
+} ShockBoltDrawCallbackParticleTable;
+
+
+/*
+ * Bursts 20 puffs of dark smoke and 20 sparks (orange embers) at position, the sparks thrown
+ * towards the camera within 80 degrees (the two extra arguments of the callers are not declared).
+ * @param position the impact point.
+ */
 void shock_bolt_impact_effects(vu0_v4 *position) {
     vu0_v4 dir;
     vu0_v4 vel;
@@ -51,15 +64,15 @@ void shock_bolt_impact_effects(vu0_v4 *position) {
     f32 yaw;
     s32 n;
     s32 i;
-    u8 *q;
-    u8 *data;
+    struct ShockBoltImpactRecord *q;
+    struct ShockBoltImpactRecord2 *data;
     s32 alpha_value = 0x7F;
     s32 col;
 
     vec_sub_ab(&dir, &camera_position, position);
     heading = fast_atan2(dir.x, dir.y);
     for (i = 0; i < 20; i++) {
-        u8 *particle_table = particle_texture_table;
+        ShockBoltDrawCallbackParticleTable *particle_table = particle_texture_table;
         col = (alpha_value << 24) | 0xFF8040;
         speed = rand_range_mp(0.2f, 3.0f);
         qzero(&at);
@@ -72,14 +85,14 @@ void shock_bolt_impact_effects(vu0_v4 *position) {
         pt.z = position->z + rand_range_signed_mp(0.0f, 0.2f);
         q = particle_spawn_smoke(&pt, 0.0f, 1.0f, 1.01f, size, n, &vel, 0x7F202020, 0);
         if (q != 0) {
-            q[3] = 0x44;
-            *(s16 *)(q + 0xA) = 0x4B;
-            q[9] = 0x44;
-            data = q + 0x20;
-            *(f32 *)(data + 0x1C) = 4.0f;
-            *(s32 *)(data + 4) = 3;
-            data[0xA] = 0x30;
-            data[0xB] = q[0xA];
+            q->unk_03 = 0x44;
+            q->unk_0A = 0x4B;
+            q->unk_09 = 0x44;
+            data = (u8 *)q + 0x20;
+            data->unk_1C = 4.0f;
+            data->unk_04 = 3;
+            data->unk_0A = 0x30;
+            data->unk_0B = q->unk_0A;
         }
         speed = rand_range_mp(1.0f, 2.0f);
         tilt = rand_range_mp(0.0f, 1.3962634f);
@@ -90,7 +103,7 @@ void shock_bolt_impact_effects(vu0_v4 *position) {
         pt.z = position->z + rand_range_signed_mp(0.0f, 0.1f);
         q = particle_spawn_ember(&pt, &vel, 0x19, alpha_value, col, n, rand_range_mp(0.25f, 0.7f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (q != 0) {
-            q[2] = (*(u8 **)(particle_table + 0x184))[6];
+            q->unk_02 = (particle_table->unk_184)[6];
         }
     }
 }

@@ -9,7 +9,7 @@ typedef struct {
     u8 pad10[9];
     u8 flags;
 } SoundDistanceDef;
-extern s32 func_L39_00577818(void);
+extern s32 mp_level_has_class_106a(void);
 
 /* Returns a sound's volume at distance x: the definition's near volume up to near_distance, its
    far volume beyond far_distance, falling off in between quadratically (flag bit 0 or squared)
@@ -17,7 +17,7 @@ extern s32 func_L39_00577818(void);
 s32 sound_volume_at_distance(SoundDistanceDef *def, s32 squared, f32 distance, f32 near_distance, f32 far_distance) {
     s32 far_volume = def->far_volume;
     s32 volume;
-    if (func_L39_00577818()) {
+    if (mp_level_has_class_106a()) {
         far_volume = 0;
     }
     if ((def->flags & 1) || squared) {

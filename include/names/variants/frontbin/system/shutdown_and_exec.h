@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_SHUTDOWN_AND_EXEC_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_SHUTDOWN_AND_EXEC_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef sceSifExitCmd
 #define sceSifExitCmd func_121B38
 #undef load_exec_ps2

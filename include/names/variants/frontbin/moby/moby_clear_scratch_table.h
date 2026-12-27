@@ -6,8 +6,6 @@
 #define front_vram_next_free D_001D4BB0_003C36C0
 #undef front_vram_free_start
 #define front_vram_free_start D_001D4BB4_003C36C0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef loaded_vu1_program
 #define loaded_vu1_program D_001D9D1C_003C36C0
 #undef packet_limit

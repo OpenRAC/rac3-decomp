@@ -191,6 +191,7 @@
 #define timer_ticks_from_time func_0012E188
 #define alarm_schedule func_0012E2B8
 #define alarm_cancel func_0012E4D8
+#define divide_u64 func_00130760
 #define mp_sce_gs_reset_path func_00133100
 #define sce_gs_sync_path func_001331A0
 #define mp_ceilf func_001369D0

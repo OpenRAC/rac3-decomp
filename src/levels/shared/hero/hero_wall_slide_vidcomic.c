@@ -2,25 +2,17 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_30.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L30_004BD6C0 */
 #include "vu0.h"
 #include "structs/hero.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_004BD6C0;
 
 extern struct Hero hero;
-typedef struct {
-    u8 pad0[0x18];
-    struct Moby *moby;
-    s32 count;
-    u8 pad20[0x20];
-    V4_004BD6C0 normal;
-} HeroWallProbeCollResult;
 
-extern HeroWallProbeCollResult coll_result;
+extern struct CollResult coll_result;
 extern f32 hero_frame_length_xy(void *);
 extern void hero_point_local(void *, f32, f32, f32, s32);
 extern f32 vec_length_xy(void *);
@@ -36,10 +28,10 @@ extern f32 vec3_dot(void *, void *);
    degrees or of material 8 or 12, removes the part of the velocity going into it. force probes
    along his facing instead. */
 void hero_wall_slide_vidcomic(s32 force) {
-    V4_004BD6C0 probe_start;
-    V4_004BD6C0 probe_end;
-    V4_004BD6C0 low_start;
-    V4_004BD6C0 low_end;
+    vu0_v4 probe_start;
+    vu0_v4 probe_end;
+    vu0_v4 low_start;
+    vu0_v4 low_end;
     f32 slope;
     f32 height;
     f32 reach;

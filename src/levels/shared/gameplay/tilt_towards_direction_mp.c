@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/boot_elf_records.h"
 
 /* localdecomp:start func_L39_005BC798 */
 extern void vec3_cross(void *, void *, void *);
@@ -17,7 +18,7 @@ extern void matrix_to_angles(void *, void *);
 /* Tilts an orientation by a damped spring: measures the angle between the matrix's up axis and
    the given direction, springs towards it around the matching axis and writes the result to
    angles, keeping its z value. */
-void tilt_towards_direction_mp(void *matrix, void *angles, void *spring_rate, void *up, f32 gain, f32 damping, f32 max_rate) {
+void tilt_towards_direction_mp(void *matrix, struct MatrixToAnglesRecord *angles, void *spring_rate, void *up, f32 gain, f32 damping, f32 max_rate) {
     f32 buf0[16];
     f32 buf1[16];
     f32 mat[16];
@@ -29,7 +30,7 @@ void tilt_towards_direction_mp(void *matrix, void *angles, void *spring_rate, vo
     f32 t;
     f32 heading;
     f32 target_tilt;
-    saved_z = *(f32 *)((u8 *)angles + 8);
+    saved_z = angles->saved_z;
     tilt = 0.0f;
     mat4_from_mat3(mat, matrix);
     t = vec3_dot(up, mat + 8);
@@ -69,6 +70,6 @@ void tilt_towards_direction_mp(void *matrix, void *angles, void *spring_rate, vo
     mat4_from_euler_ee(buf1, vec);
     mat4_multiply(mat, buf1, mat);
     matrix_to_angles(mat, angles);
-    *(f32 *)((u8 *)angles + 8) = saved_z;
+    angles->saved_z = saved_z;
 }
 /* localdecomp:end func_L39_005BC798 */

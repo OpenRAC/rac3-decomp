@@ -6,7 +6,7 @@
 /* localdecomp:start multitap_end */
 extern void multitap_set_buffer();
 
-/* multitap_end: Detach the shared multitap buffer when the game shuts down controller input. */
+/* Detach the shared multitap buffer when the game shuts down controller input. */
 void multitap_end(void) {
     multitap_set_buffer(0);
 }

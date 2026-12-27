@@ -2,15 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006932E8 */
-/*
- * mp_clan_screen_init: Constructor of the CLAN MEMBERS and CLAN STATS screen (screen 6, vtable
- * `mp_clan_screen_vtable`). Runs the menu base constructor, sets the vtable and arena and builds its
- * items (the clan's name heading, the member list and stats rows: texts 0xFC6, 0xF8A, 0x1101,
- * 0x1654, 0x1334, 0x1336, 0x1691, 0x1171, 0x1172, 0x1395 and 0x1010) into widgets through
- * mp_menu_build_items.
- */
 typedef struct {
     /* 0x00 */ s32 type;
     /* 0x04 */ char label[0x34];
@@ -27,7 +21,7 @@ typedef struct {
 
 typedef struct {
     MpClanMembersItem b;
-    s32 f48, f4C, f50, f54, f58, f5C, f60, f64;
+    s32 unk_48, unk_4C, unk_50, visible_rows, unk_58, unk_5C, selected_row, unk_64;
     u8 pad68[8];
 } MpClanMembersListItem;
 
@@ -45,7 +39,7 @@ typedef struct {
 
 typedef struct {
     MpClanMembersItem b;
-    s32 f48;
+    s32 unk_48;
     s32 count;
     MpClanMembersItem *items[12];
     u8 pad80[0x150];
@@ -107,21 +101,21 @@ static __inline__ void list_006932E8(MpClanMembersListItem *item, s32 label, f32
 {
     base_006932E8(&item->b, label, x, y, width, height);
     item->b.type = 5;
-    item->f48 = 0;
-    item->f4C = 0;
-    item->f50 = 0;
-    item->f54 = visible_rows;
-    item->f58 = 0;
-    item->f5C = 0;
-    item->f60 = selected_row;
-    item->f64 = 0;
+    item->unk_48 = 0;
+    item->unk_4C = 0;
+    item->unk_50 = 0;
+    item->visible_rows = visible_rows;
+    item->unk_58 = 0;
+    item->unk_5C = 0;
+    item->selected_row = selected_row;
+    item->unk_64 = 0;
 }
 
 /* Initializes an empty menu page with unit width and height. */
 static __inline__ void page_006932E8(MpClanMembersPageItem *page)
 {
     base_006932E8(&page->b, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    page->f48 = 0x2E;
+    page->unk_48 = 0x2E;
     page->count = 0;
     page->b.x = 0;
     page->b.y = 0;
@@ -129,7 +123,8 @@ static __inline__ void page_006932E8(MpClanMembersPageItem *page)
     page->b.h = 1.0f;
 }
 
-void *mp_clan_screen_init(u8 *menu)
+/* Builds the clan screen. */
+void *mp_clan_screen_init(struct MpStatsScreen *menu)
 {
     MpClanMembersLabelItem title;
     MpClanMembersListItem member_list;
@@ -146,8 +141,8 @@ void *mp_clan_screen_init(u8 *menu)
     MpClanMembersPageItem page;
 
     mp_menu_init(menu);
-    *(u8 **)(menu + 0x2A4) = menu + 0x3D8;
-    *(u8 **)(menu + 0x60) = mp_clan_screen_vtable;
+    menu->unk_2A4 = menu->unk_3D8;
+    menu->unk_60 = mp_clan_screen_vtable;
 
     plain_006932E8(&title, text_get(0xFC6), 0.274f, 0.17499998f, 0.32500002f, 0.05f);
 

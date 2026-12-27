@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/boot_elf.h"
+#include "structs/libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -17,10 +18,6 @@ void libc_abort(void) {
 /* localdecomp:end func_00116F80 */
 
 /* localdecomp:start func_00116F98 */
-typedef struct AssertReent {
-    u8 pad0[0xC];
-    void *err;
-} AssertReent;
 extern void *libc_impure_ptr[];
 extern char libc_assert_format[];
 extern s32 libc_fprintf(void *, char *, ...);

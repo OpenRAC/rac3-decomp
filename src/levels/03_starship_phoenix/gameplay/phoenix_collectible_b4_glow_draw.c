@@ -6,11 +6,15 @@
 #include "names/levels/qualified.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l03_001dfa80.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
+#include "structs/cuboid.h"
 
-typedef struct { u8 pad0[0x24]; u8 *p24; u8 pad28[4]; f32 f2C; } GlowDrawMoby;
-
-typedef struct { f32 x, y, z, w; } SparkleBurstVector;
 
 /* localdecomp:start func_L03_003C30C0 */
 extern u8 camera_position_starship_phoenix[];
@@ -26,8 +30,8 @@ extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 
    ways. Each round also moves the caller's point randomly by up to 0.15 on every axis. */
 void phoenix_collectible_b3_sparkle_burst(f32 *center, s32 count) {
     f32 velocity[4], origin[4];
-    SparkleBurstVector to_camera;
-    SparkleBurstVector up_axis;
+    Vec4f to_camera;
+    Vec4f up_axis;
     f32 camera_offset[4];
     f32 size, zero, angle, speed_scale;
     s32 spin;
@@ -67,7 +71,6 @@ void phoenix_collectible_b3_sparkle_burst(f32 *center, s32 count) {
 
 /* localdecomp:start func_L03_003C3368 */
 extern s32 level_frame_count;
-extern u8 camera_position_starship_phoenix[];
 extern f32 phoenix_collectible_b4_spark_speed_min;
 __asm__(".extern D_L03_001DED14, 4");
 extern f32 phoenix_collectible_b4_spark_speed_max;
@@ -101,10 +104,8 @@ __asm__(".extern D_L03_001DED4C, 4");
 extern s32 phoenix_collectible_b4_glow_offset;
 __asm__(".extern D_L03_001DED50, 4");
 extern void vec_rotate_by_matrix(void *, void *, void *);
-extern s32 rand_below(s32);
 extern void vec_random_direction_length(void *, f32, f32);
 extern void particle_spawn_drift(void *, void *, s32, f32, s32, s32, s32, s32, s32);
-extern void vec_set_length(void *, void *, f32);
 extern s32 colour_lerp(s32, s32, f32);
 extern void particle_spawn_still(void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
@@ -128,10 +129,10 @@ static inline f32 pulse(s32 ring) {
 }
 /* Returns ring j's sprite size: a base plus a step per ring, scaled by the moby's scale over its
    class's scale. */
-static inline f32 ring_scale(GlowDrawMoby *moby, s32 ring) {
+static inline f32 ring_scale(struct Moby *moby, s32 ring) {
     f32 base = phoenix_collectible_b4_ring_size_base + (f32)ring * phoenix_collectible_b4_ring_size_step;
     {
-        f32 scale_ratio = moby->f2C / *(f32 *)(moby->p24 + 0x24);
+        f32 scale_ratio = moby->scale / *(f32 *)&((struct Moby *)*(u8 **)&moby->pclass)->pclass;
         return base * scale_ratio;
     }
 }
@@ -151,7 +152,7 @@ static inline s32 ring_alpha(s32 ring) {
 /* Draws the collectible's glow: now and then a burst of four drifting sparkles at a point fixed
    in the moby's frame, and every frame four pulsing ring sprites stacked behind that point as
    seen from the camera, scaled with the moby. */
-void phoenix_collectible_b4_glow_draw(GlowDrawMoby *moby) {
+void phoenix_collectible_b4_glow_draw(struct Moby *moby) {
     vu0_v4 pos;
     vu0_v4 vel;
     vu0_v4 velocity_jitter;
@@ -160,8 +161,8 @@ void phoenix_collectible_b4_glow_draw(GlowDrawMoby *moby) {
     s32 i;
     s32 j;
 
-    vec_rotate_by_matrix(&pos, &phoenix_collectible_b4_glow_offset, (u8 *)moby + 0xC0);
-    vec_add_ab(&pos, &pos, (u8 *)moby + 0x10);
+    vec_rotate_by_matrix(&pos, &phoenix_collectible_b4_glow_offset, moby->matrix);
+    vec_add_ab(&pos, &pos, &moby->position);
     if (rand_below(4) == 0) {
         vec_random_direction_length(&vel, phoenix_collectible_b4_spark_speed_min * 0.020000001f, phoenix_collectible_b4_spark_speed_max * 0.020000001f);
         particle_spawn_drift(&pos, &vel, phoenix_collectible_b4_spark_color, phoenix_collectible_b4_spark_size, phoenix_collectible_b4_spark_life, rand_below(0xFF) & 0xFF, 0, 0x40, 0);
@@ -184,8 +185,7 @@ void phoenix_collectible_b4_glow_draw(GlowDrawMoby *moby) {
 /* localdecomp:end func_L03_003C3368 */
 
 /* localdecomp:start func_L03_003C3638 */
-typedef int u128_t __attribute__((mode(TI)));
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 mirror_mode_enabled;
 extern s32 phoenix_collectible_pickup_active;
 #include "structs/phoenix_class.h"
@@ -209,111 +209,106 @@ extern void stream_voice_play_preloaded(void);
    facing it, in hero state 0x74, sets a scripted camera off to one side, puts the moby on the
    hero and switches it to state 2 with a 50-tick timer. If no message is up it probably also
    starts a speech line. */
-void phoenix_collectible_b4_pickup_start(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void phoenix_collectible_b4_pickup_start(struct Moby *moby) {
+    struct PhoenixCollectibleVars *pvars = moby->pvar;
     f32 ratchet_position[4];
     f32 hero_angles[4];
     f32 camera_position[4];
     f32 camera_angles[4];
-    u8 *ratchet;
-    *(s32 *)(moby + 0x98) = 0;
+    struct Hero *ratchet;
+    moby->collision = 0;
     moby_update_bounds(moby);
-    ratchet_position[0] = fast_cos(*(f32 *)(pvars + 0x2C)) * 2.5f;
-    ratchet_position[1] = fast_sin(*(f32 *)(pvars + 0x2C)) * 2.5f;
+    ratchet_position[0] = fast_cos(pvars->position.w) * 2.5f;
+    ratchet_position[1] = fast_sin(pvars->position.w) * 2.5f;
     ratchet_position[2] = 0.0f;
-    vec_add_ab(ratchet_position, ratchet_position, pvars + 0x20);
+    vec_add_ab(ratchet_position, ratchet_position, &pvars->position);
     qzero(hero_angles);
-    hero_angles[2] = angle_add(*(f32 *)(pvars + 0x2C), 3.1415927f);
+    hero_angles[2] = angle_add(pvars->position.w, 3.1415927f);
     fade_to_black(8);
-    ratchet = hero;
-    if (ratchet[0x25E4] == 3) {
+    ratchet = &hero;
+    if (ratchet->body_kind == 3) {
         hero_restore_character(0);
     }
     hero_teleport(ratchet_position, hero_angles, 0x74, 0);
     moby_play_sound(0, 0, moby);
-    camera_position[0] = fast_cos(*(f32 *)(pvars + 0x2C)) * 1.25f;
-    camera_position[1] = fast_sin(*(f32 *)(pvars + 0x2C)) * 1.25f;
+    camera_position[0] = fast_cos(pvars->position.w) * 1.25f;
+    camera_position[1] = fast_sin(pvars->position.w) * 1.25f;
     camera_position[2] = 0.0f;
-    camera_position[0] = camera_position[0] + fast_cos(angle_add(*(f32 *)(pvars + 0x2C), 1.5707964f)) * 4.0f;
-    camera_position[1] = camera_position[1] + fast_sin(angle_add(*(f32 *)(pvars + 0x2C), 1.5707964f)) * 4.0f;
-    vec_add_ab(camera_position, camera_position, pvars + 0x20);
+    camera_position[0] = camera_position[0] + fast_cos(angle_add(pvars->position.w, 1.5707964f)) * 4.0f;
+    camera_position[1] = camera_position[1] + fast_sin(angle_add(pvars->position.w, 1.5707964f)) * 4.0f;
+    vec_add_ab(camera_position, camera_position, &pvars->position);
     camera_position[2] = camera_position[2] + 1.0f;
     qzero(camera_angles);
-    camera_angles[2] = angle_sub(*(f32 *)(pvars + 0x2C), 1.5707964f);
+    camera_angles[2] = angle_sub(pvars->position.w, 1.5707964f);
     camera_scripted_set(0, camera_position, camera_angles, 1, 0, 0);
     camera_scripted_set_position(0, camera_position);
     camera_scripted_set_angles(0, camera_angles);
-    *(u128_t *)(moby + 0x10) = *(u128_t *)(ratchet + 0x80);
-    *(u128_t *)(moby + 0xF0) = *(u128_t *)(ratchet + 0x90);
-    if (moby[0x43] != 1) {
+    moby->position = ratchet->pos;
+    moby->rotation = ratchet->rot;
+    if (moby->cur_seq != 1) {
         moby_anim_blend(moby, 1, 0, 0);
     }
     hero_anim_set(0x66, 0, 0.0f);
     if (mirror_mode_enabled != 0) {
-        *(u16 *)(moby + 0x34) |= 0x8000;
+        moby->mode_flags |= 0x8000;
     }
-    ratchet[0x25F0] = 1;
+    ratchet->no_hold = 1;
     phoenix_collectible_pickup_active = 1;
-    moby[0x20] = 2;
-    *(s32 *)(pvars + 0x7C) = 0x32;
-    if (sound_stream_state.i6C == 0) {
-        if (sound_stream_state.i24 == -1 && sound_stream_state.i94 == 0) {
+    moby->state = 2;
+    pvars->timer = 0x32;
+    if (sound_stream_state.unk_6C == 0) {
+        if (sound_stream_state.unk_24 == -1 && sound_stream_state.unk_94 == 0) {
             stream_voice_request(0xEB8, 0);
         }
     }
-    if (sound_stream_state.h76 == 0 && sound_stream_state.h9E == 3 && sound_stream_state.h98 < 0x1B58) {
+    if (sound_stream_state.unk_76 == 0 && sound_stream_state.unk_9E == 3 && sound_stream_state.unk_98 < 0x1B58) {
         stream_voice_play_preloaded();
     }
 }
 /* localdecomp:end func_L03_003C3638 */
 
 /* localdecomp:start func_L03_003C3930 */
-typedef struct { s32 pad[0x14 / 4]; s32 start_cuboid; s32 end_cuboid; } PhoenixCollectibleB4CameraPvars;
-typedef struct { u8 pad[0x42]; u8 f42; u8 pad43[0x25]; PhoenixCollectibleB4CameraPvars *p68; } PhoenixCollectibleB4CameraMoby;
-typedef struct { u8 pad[0x70]; u128_t v70; } PhoenixCollectibleB4Cuboid;
-extern u8 hero[];
-extern PhoenixCollectibleB4Cuboid *cuboids;
+typedef struct {
+    /* 0x00 */ s32 pad[0x14 / 4];
+    /* 0x14 */ s32 start_cuboid;
+    /* 0x18 */ s32 end_cuboid;
+} PhoenixCollectibleB4CameraPvars;
+extern Cuboid *cuboids;
 extern f32 moby_anim_frame_number(void *);
-extern f32 angle_add(f32, f32);
-extern f32 angle_sub(f32, f32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern void vec3_lerp(f32 *, f32 *, f32 *, f32);
-extern void camera_scripted_set_position(s32, void *);
-extern void camera_scripted_set_angles(s32, void *);
 /* Moves the scripted camera during the pickup, driven by the moby's animation frame out of 170
    (the end position when it is not playing sequence 1). With two cuboids named at pvars+0x14 and
    +0x18 it blends position and angles from one to the other; without them it swings 40 degrees
    around the hero at 5 units, 1 unit up. */
-void phoenix_collectible_b4_camera_move(PhoenixCollectibleB4CameraMoby *moby) {
-    PhoenixCollectibleB4CameraPvars *pvars = moby->p68;
+void phoenix_collectible_b4_camera_move(struct Moby *moby) {
+    PhoenixCollectibleB4CameraPvars *pvars = moby->pvar;
     f32 camera_position[4];
     f32 camera_angles[4];
     f32 start_angles[4];
     f32 end_angles[4];
     f32 progress;
     f32 frame;
-    if (moby->f42 == 1) {
+    if (moby->prev_seq == 1) {
         frame = moby_anim_frame_number(moby);
     } else {
         frame = 170.0f;
     }
     progress = frame / 170.0f;
     if (pvars->start_cuboid == -1 || pvars->end_cuboid == -1) {
-        u8 *ratchet = hero;
-        f32 orbit_yaw = angle_add(progress * 0.6981317f - 0.34906584f, *(f32 *)(ratchet + 0x98));
+        struct Hero *ratchet = &hero;
+        f32 orbit_yaw = angle_add(progress * 0.6981317f - 0.34906584f, ratchet->rot.z);
         camera_position[0] = fast_cos(orbit_yaw) * 5.0f;
         camera_position[1] = fast_sin(orbit_yaw) * 5.0f;
         camera_position[2] = 0.0f;
-        vec_add_ba(camera_position, camera_position, ratchet + 0x80);
+        vec_add_ba(camera_position, camera_position, &ratchet->pos);
         camera_position[2] = camera_position[2] + 1.0f;
         qzero(camera_angles);
         camera_angles[2] = angle_add(orbit_yaw, 3.14159f);
         camera_angles[1] = progress * -0.17f;
     } else {
         vec3_lerp(camera_position, (f32 *)((u8 *)cuboids + (pvars->start_cuboid << 7) + 0x30), (f32 *)((u8 *)cuboids + (pvars->end_cuboid << 7) + 0x30), progress);
-        *(u128_t *)start_angles = cuboids[pvars->start_cuboid].v70;
-        *(u128_t *)end_angles = cuboids[pvars->end_cuboid].v70;
+        *(vu0_q *)start_angles = *(vu0_q *)&cuboids[pvars->start_cuboid].angles;
+        *(vu0_q *)end_angles = *(vu0_q *)&cuboids[pvars->end_cuboid].angles;
         camera_angles[2] = angle_add(angle_sub(end_angles[2], start_angles[2]) * progress, start_angles[2]);
         camera_angles[1] = angle_add(angle_sub(end_angles[1], start_angles[1]) * progress, start_angles[1]);
         camera_angles[0] = angle_add(angle_sub(end_angles[0], start_angles[0]) * progress, start_angles[0]);

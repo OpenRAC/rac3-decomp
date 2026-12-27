@@ -23,7 +23,7 @@ void gfx_put_draw_env_mp(void) {
         draw_chain_next_mp[3] = 0x50000009;
         draw_chain_next_mp_b = draw_chain_next_mp + 4;
     } else {
-        sce_gs_put_draw_env((void *)((u32)draw_env_block_mp + 0x30));
+        sce_gs_put_draw_env((draw_env_block_mp + 0x30));
     }
 }
 /* localdecomp:end func_L39_00597E70 */

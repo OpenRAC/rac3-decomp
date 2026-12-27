@@ -2,13 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef struct SquadOffsetVars {
-    u8 pad0[0x10];
-    u8 *ptr[5];
-    u8 pad1[0xE0 - 0x24];
-    u8 item[5][0x10];
-} SquadOffsetVars;
 
 /* declared by functions of L39_00557E48.c, which this file was cut from */
 extern f32 fast_atan2(f32, f32);
@@ -41,7 +37,6 @@ f32 heading_circle_turn_angle(void *from, void *to, f32 radius) {
 
 /* localdecomp:start func_L39_005585B0 */
 #include "vu0.h"
-extern f32 vec_distance_xy(void *, void *);
 extern void vec_set_length(void *, void *, f32);
 /* Returns 1 if a heading from one point would run into a circle of the given radius at another:
    up close, when it is within 90 degrees of it; farther off, when it lies between the two
@@ -92,11 +87,8 @@ s32 heading_hits_circle(void *from, void *to, f32 radius, f32 heading) {
 
 /* localdecomp:start func_L39_005587D0 */
 #include "vu0.h"
-typedef struct { u8 p0[0x270]; f32 vx; f32 vy; } DodgeMotionVars;
-typedef struct { u8 p0[0xC]; f32 r; vu0_v4 pos; } DodgeMoby;
 extern DodgeMotionVars *vehicle_find_by_moby(s32);
 extern f32 vec_length(void *);
-extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_sub(f32, f32);
 extern f32 vec3_dot();
 extern f32 moby_dodge_distance;
@@ -105,8 +97,8 @@ __asm__(".extern D_L39_0024B304, 4");
    (within `moby_dodge_distance` and a cone that narrows with distance). Returns the heading, or 0 when
    there is nothing to dodge. */
 f32 moby_dodge_heading(void *self_moby, void *other_moby, f32 heading) {
-    DodgeMoby *self = self_moby;
-    DodgeMoby *other = other_moby;
+    struct Moby *self = self_moby;
+    struct Moby *other = other_moby;
     DodgeMotionVars *motion;
     f32 other_heading;
     f32 to_self;
@@ -120,11 +112,11 @@ f32 moby_dodge_heading(void *self_moby, void *other_moby, f32 heading) {
     if (motion == 0) return 0.0f;
     if (vec_length(&motion->vx) < 0.010000001f) return 0.0f;
     other_heading = fast_atan2(motion->vx, motion->vy);
-    to_self = fast_atan2(self->pos.x - other->pos.x, self->pos.y - other->pos.y);
-    dist = vec_distance_xy(&other->pos, &self->pos);
-    if (other->r * 3.0f < dist) {
+    to_self = fast_atan2(self->position.x - other->position.x, self->position.y - other->position.y);
+    dist = vec_distance_xy(&other->position, &self->position);
+    if (other->bsphere.w * 3.0f < dist) {
         cone_degrees = 30.0f;
-    } else if (other->r + other->r < dist) {
+    } else if (other->bsphere.w + other->bsphere.w < dist) {
         cone_degrees = 60.0f;
     } else {
         cone_degrees = 90.0f;
@@ -133,7 +125,7 @@ f32 moby_dodge_heading(void *self_moby, void *other_moby, f32 heading) {
         perp.x = -motion->vy;
         perp.y = motion->vx;
         perp.z = 0.0f;
-        vec_sub_ab(&tmp, &self->pos, &other->pos);
+        vec_sub_ab(&tmp, &self->position, &other->position);
         diff = tmp;
         if (vec3_dot(&motion->vx, &perp) > 0.0f) {
             to_self = angle_sub(angle_add(to_self, 1.5707964f), heading);

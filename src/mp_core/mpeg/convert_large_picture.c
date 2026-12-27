@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/kernel_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 void mpeg_convert_picture();
@@ -28,8 +29,10 @@ extern s32 func_00125F80();
 extern void func_001448A8();
 extern char mpeg_conversion_error[];
 
-/* mpeg_convert_large_picture: Convert macroblocks to destination in chunks of up to 1023. Wait
- * for channel 3 interrupts to finish the output and report errors to decoder. */
+/*
+ * Convert macroblocks to destination in chunks of up to 1023. Wait for channel 3 interrupts to
+ * finish the output and report errors to decoder.
+ */
 void mpeg_convert_large_picture(MpegHandle *decoder, u32 destination, s32 macroblocks)
 {
     s32 event[8];
@@ -77,17 +80,12 @@ void mpeg_convert_large_picture(MpegHandle *decoder, u32 destination, s32 macrob
 /* localdecomp:start mpeg_convert_picture */
 extern void func_001264E0(s32);
 
-extern s32 func_00125F80();
 typedef struct {
     s32 type;
     s32 pad4;
     long pts;
     long dts;
 } MpegDmaEvent;
-typedef struct {
-    u32 size;
-    u32 addr;
-} IpuInputTransfer;
 typedef struct {
     u32 addr;
     u8 pad4[0xC - 4];
@@ -104,7 +102,7 @@ typedef struct {
     s32 handle;
 } MpegConversion;
 
-/* cmd_136D50: Issue command and save its class and lookahead state in ctx. */
+/* Issue command and save its class and lookahead state in ctx. */
 static inline void cmd_136D50(MpegConversion *ctx, u32 command)
 {
     u32 type;
@@ -118,13 +116,12 @@ static inline void cmd_136D50(MpegConversion *ctx, u32 command)
         ctx->needBits = 1;
     }
 }
-/* csc_136D50: Start one color conversion of macroblocks into destination and notify ctx through
- * event 4. */
+/* Start one color conversion of macroblocks into destination and notify ctx through event 4. */
 static inline void csc_136D50(MpegConversion *ctx, u32 destination, s32 macroblocks)
 {
     s32 restoreInterrupts;
     s32 event[8];
-    u32 quadwords = (u32)macroblocks << 6;
+    u32 quadwords = macroblocks << 6;
 
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
@@ -144,8 +141,10 @@ static inline void csc_136D50(MpegConversion *ctx, u32 destination, s32 macroblo
     }
 }
 
-/* mpeg_convert_picture: Feed src to the IPU and convert to the output on ctx. Use a DMA
- * interrupt for input over 65535 quadwords and split large output commands. */
+/*
+ * Feed src to the IPU and convert to the output on ctx. Use a DMA interrupt for input over 65535
+ * quadwords and split large output commands.
+ */
 void mpeg_convert_picture(MpegConversion *ctx, MpegSource *src)
 {
     extern void func_001264E0(s32);

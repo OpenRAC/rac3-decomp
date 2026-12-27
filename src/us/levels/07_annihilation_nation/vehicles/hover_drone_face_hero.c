@@ -1,42 +1,40 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
 /* NTSC-U-only function (flags of its neighbours: @ps2as) */
 /* localdecomp:start func_L07_003E1158 */
-typedef struct {
-    u8 pad_00[0x80];
-    f32 f80;
-    f32 f84;
-    f32 f88;
-} HeroPositionView;
 
-extern HeroPositionView hero_us;
+extern struct Hero hero_us;
 __asm__(".extern D_001A4BE0, 16");
 extern void walker_step(f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388978(f32);
-extern f32 func_00388A28(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_sin_us(f32);
+extern f32 fast_atan2_us(f32, f32);
 extern void angle_approach(void *, void *, s32, f32, f32, f32, f32);
-extern f32 func_00388800(void *, void *);
+extern f32 vec_distance_xy_us(void *, void *);
 
 /* Per-step hover and aim update of a moby: bobs its height with a sine of a spinning angle, then
  * turns toward the hero by atan2 (angle_approach) and stores the pitch to the hero in vars at
  * 0x184. */
-void hover_drone_face_hero_us(u8 *obj) {
-    u8 *sub = *(u8 **)(obj + 0x68);
-    u8 *ang = obj + 0xF8;
+void hover_drone_face_hero_us(struct Moby *obj) {
+    struct HoverDroneVars *sub = obj->pvar;
+    u8 *ang = &obj->rotation.z;
     f32 r;
 
-    *(f32 *)(obj + 0x18) = *(f32 *)(obj + 0x18) - *(f32 *)(sub + 0x274);
-    walker_step(*(f32 *)(obj + 0xF8));
-    r = func_00389380(*(f32 *)(sub + 0x270), *(f32 *)(sub + 0x278));
-    *(f32 *)(sub + 0x270) = r;
-    *(f32 *)(sub + 0x274) = func_00388978(r) * *(f32 *)(sub + 0x27C);
-    *(f32 *)(obj + 0x18) = *(f32 *)(obj + 0x18) + *(f32 *)(sub + 0x274);
-    r = func_00388A28(hero_us.f80 - *(f32 *)(obj + 0x10), hero_us.f84 - *(f32 *)(obj + 0x14));
-    angle_approach(ang, sub + 0xE4, 0, r, 3.1415927f / 1800.0f, 3.1415927f / 1800.0f, 3.1415927f * 0.033333335f);
-    r = func_00388800(obj + 0x10, &hero_us.f80);
-    *(f32 *)(sub + 0x184) = -func_00388A28(r, hero_us.f88 - *(f32 *)(obj + 0x18));
+    obj->position.z = obj->position.z - sub->unk_274;
+    walker_step(obj->rotation.z);
+    r = angle_add_us(sub->phase, sub->angle);
+    sub->phase = r;
+    sub->unk_274 = fast_sin_us(r) * sub->unk_27C;
+    obj->position.z = obj->position.z + sub->unk_274;
+    r = fast_atan2_us(hero_us.pos.x - obj->position.x, hero_us.pos.y - obj->position.y);
+    angle_approach(ang, &sub->turn_rate, 0, r, 3.1415927f / 1800.0f, 3.1415927f / 1800.0f, 3.1415927f * 0.033333335f);
+    r = vec_distance_xy_us(&obj->position, &hero_us.pos.x);
+    sub->layer_120.target.y = -fast_atan2_us(r, hero_us.pos.z - obj->position.z);
 }
 /* localdecomp:end func_L07_003E1158 */

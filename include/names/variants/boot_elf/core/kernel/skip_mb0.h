@@ -2,31 +2,11 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_SKIP_MB0_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_KERNEL_SKIP_MB0_H
 
-#undef _doMC_00131398
-#define _doMC_00131398 func_00131178_00131398
+#undef _doMC
+#define _doMC func_00131178_00131398
 #undef mpeg_decode_slice_boot
 #define mpeg_decode_slice_boot func_001315D8_00131398
-#undef mpeg_ipu_wait_result_00131908
-#define mpeg_ipu_wait_result_00131908 func_00132708_00131908
-#undef mpeg_ipu_wait_result_00132428
-#define mpeg_ipu_wait_result_00132428 func_00132708_00132428
-#undef mpeg_get_bits_00131908
-#define mpeg_get_bits_00131908 func_00132888_00131908
-#undef mpeg_get_bits_00131D30
-#define mpeg_get_bits_00131D30 func_00132888_00131D30
-#undef mpeg_get_bits_00131ED0
-#define mpeg_get_bits_00131ED0 func_00132888_00131ED0
-#undef mpeg_ipu_sync_00131398
-#define mpeg_ipu_sync_00131398 func_00132A98_00131398
-#undef mpeg_ipu_sync_00131908
-#define mpeg_ipu_sync_00131908 func_00132A98_00131908
-#undef mpeg_ipu_sync_00132428
-#define mpeg_ipu_sync_00132428 func_00132A98_00132428
-#undef mpeg_dispatch_nodata_callback_001315D8
-#define mpeg_dispatch_nodata_callback_001315D8 func_00135DC8_001315D8
-#undef mpeg_dispatch_nodata_callback_00132708
-#define mpeg_dispatch_nodata_callback_00132708 func_00135DC8_00132708
-#undef mpeg_error_format_00132428
-#define mpeg_error_format_00132428 func_0013A150_00132428
+#undef mpeg_ipu_sync
+#define mpeg_ipu_sync func_00132A98_00131398
 
 #endif

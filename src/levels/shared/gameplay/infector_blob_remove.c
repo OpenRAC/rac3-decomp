@@ -2,17 +2,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003E1550 */
 extern void projectile_curve_release(int);
 extern void moby_remove(void *);
 /* Frees the blob's projectile curve slot, if it has pvars, and removes the moby. */
-void infector_blob_remove(char *moby)
+void infector_blob_remove(struct Moby *moby)
 {
-    char *vars = *(char **)(moby + 104);
+    struct N90BulletVars *vars = moby->pvar;
     if (vars != 0) {
-        projectile_curve_release(*(int *)(vars + 40));
+        projectile_curve_release(vars->unk_28);
     }
     moby_remove(moby);
 }
@@ -40,6 +42,8 @@ void infector_blob_particles(u8 *blob) {
         vec_scale((f32 *)&offset, (f32 *)&velocity, 10.0f);
         vec_add_ab(&position, &offset, blob + 0x10);
         life = (rand_int(10, 30) * 5 + 2) / 6;
+        /* BUG: the limits are the wrong way round, so this is always -1; 3 times in this
+           function. */
         spin = rand_int(-1, -3);
         p = particle_spawn_sprite(&position, &velocity, life, 0x5A182, spin, 64, 0, 126000.0078125f, 231000.0f, 0.009600000455975533f, 0);
         if (p) {
@@ -88,11 +92,8 @@ void infector_blob_particles(u8 *blob) {
 
 /* localdecomp:start func_L01_003E1990 */
 extern f32 rand_angle(void);
-extern f32 rand_range(f32, f32);
-extern s32 rand_int(s32, s32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern s32 rand_below(s32);
 extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
 
 /* Puffs one gas cloud at a random point within 0.6 units of point. */

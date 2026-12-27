@@ -7,8 +7,7 @@
 extern void *(*voice_allocate)(s32, s32);
 
 /* localdecomp:start voice_create_filter */
-/* voice_create_filter: Allocate a filter with factor and zero memory in out. Return 0 or 1 on
- * failure. */
+/* Allocate a filter with factor and zero memory in out. Return 0 or 1 on failure. */
 s32 voice_create_filter(FilterMemory **out, f32 factor)
 {
     *out = voice_allocate(1, sizeof(**out));
@@ -25,7 +24,7 @@ s32 voice_create_filter(FilterMemory **out, f32 factor)
 extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_free_filter */
-/* voice_free_filter: Release the filter at data and clear the pointer. */
+/* Release the filter at data and clear the pointer. */
 void voice_free_filter(void **data) {
     if (*data) {
         voice_release(*data);

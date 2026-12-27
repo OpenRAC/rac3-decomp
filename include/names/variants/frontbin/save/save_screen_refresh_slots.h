@@ -4,8 +4,6 @@
 
 #undef memory_card_state
 #define memory_card_state D_00142430_003B7390
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef message_screen_text_ids
 #define message_screen_text_ids D_0037FA58_003B7390
 

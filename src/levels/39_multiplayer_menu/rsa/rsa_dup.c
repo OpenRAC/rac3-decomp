@@ -2,7 +2,6 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004EAB38 */
-/* log: v1 natural OpenSSL-like dup */
 typedef struct {
     s32 a;
     s32 b;
@@ -10,7 +9,7 @@ typedef struct {
 } RsaExtraData;
 
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     s32 attrs;
     void *method;
     s32 ctx;
@@ -24,8 +23,7 @@ s32 crypto_attrs_copy(s32, s32, s32);
 extern void *CRYPTO_malloc(s32);
 extern void rsa_free(void *);
 
-/* rsa_dup: Copy the method, attributes and optional extra data of rsa. Return a new wrapper or
- * null. */
+/* Copy the method, attributes and optional extra data of rsa. Return a new wrapper or null. */
 RsaWrapper *rsa_dup(RsaWrapper *rsa) {
     RsaWrapper *copy;
 
@@ -59,7 +57,7 @@ typedef struct RsaGetFlagsView_004EABF0 {
     s32 flags;
 } RsaGetFlagsView_004EABF0;
 
-/* rsa_get_flags: Return the flags of rsa or zero if absent. */
+/* Return the flags of rsa or zero if absent. */
 s32 rsa_get_flags(RsaGetFlagsView_004EABF0 *rsa) {
     s32 flags = 0;
     if (rsa != 0) {
@@ -71,7 +69,7 @@ s32 rsa_get_flags(RsaGetFlagsView_004EABF0 *rsa) {
 
 /* localdecomp:start func_L39_004EAC08 */
 typedef struct RsaGetMethodCtxView_004EAC08 {
-    /* 0x00 */ s32 f0;
+    /* 0x00 */ s32 unk_00;
     /* 0x04 */ s32 attrs;
     /* 0x08 */ s32 method;
     /* 0x0C */ void *ctx;
@@ -83,8 +81,10 @@ extern s32 crypto_method_init(void *, s32, s32, s32, s32);
 extern void crypto_method_ctx_free(void *);
 extern char rsa_context_lock_source[];
 
-/* rsa_get_method_ctx: Return the cached context of rsa, initializing it under the RSA lock if
- * needed. Return null on failure. */
+/*
+ * Return the cached context of rsa, initializing it under the RSA lock if needed. Return null on
+ * failure.
+ */
 void *rsa_get_method_ctx(RsaGetMethodCtxView_004EAC08 *rsa) {
     void *ctx;
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 mpeg_read_slice();
@@ -9,8 +10,7 @@ extern void mpeg_start_ipu_output();
 /* libmpeg/libipu: IPU command word from the sync value; 2.9-ee-991111 */
 extern s32 func_0012CD60(void);
 extern void func_0012CDB0_00141238(void);
-/* mpeg_start_ipu_output: Start DMA from the IPU to destination for bytes divided by 16
- * quadwords. */
+/* Start DMA from the IPU to destination for bytes divided by 16 quadwords. */
 void mpeg_start_ipu_output(s32 destination, s32 bytes) {
     u32 dmaAddress;
     s32 restoreInterrupts;
@@ -56,10 +56,11 @@ extern s32 mpeg_report_error();
 extern char mpeg_bad_slice_code_format[];
 extern char mpeg_bad_increment_message[];
 
-/* mpeg_read_slice: Locate a slice in the decoder, set macroblock and increment and clear motion
- * predictors. unusedCount is ignored. Return 2 for a bad start code, 1 for a bad increment or 0
- * on success. */
-int mpeg_read_slice(MpegSlice *decoder, int unusedCount, int *macroblock, int *increment, int *predictors)
+/*
+ * Locate a slice in the decoder, set macroblock and increment and clear motion predictors.
+ * unusedCount is ignored. Return 2 for a bad start code, 1 for a bad increment or 0 on success.
+ */
+int mpeg_read_slice(MpegSlice *decoder, int unusedCount, int *macroblock, int *increment, struct MpegReadSlicePredictors *predictors)
 {
     int code;
     int advance;
@@ -93,14 +94,14 @@ int mpeg_read_slice(MpegSlice *decoder, int unusedCount, int *macroblock, int *i
     *macroblock = ((code & 0xFF) - 1) * decoder->columns + advance - 1;
     *increment = 1;
     decoder->resetPrediction = 1;
-    predictors[5] = 0;
-    predictors[4] = 0;
-    predictors[1] = 0;
-    predictors[0] = 0;
-    predictors[7] = 0;
-    predictors[6] = 0;
-    predictors[3] = 0;
-    predictors[2] = 0;
+    predictors->unk_14 = 0;
+    predictors->unk_10 = 0;
+    predictors->unk_04 = 0;
+    predictors->unk_00 = 0;
+    predictors->unk_1C = 0;
+    predictors->unk_18 = 0;
+    predictors->unk_0C = 0;
+    predictors->unk_08 = 0;
     return 0;
 }
 /* localdecomp:end mpeg_read_slice */
@@ -155,7 +156,7 @@ typedef struct {
 extern void mpeg_rewind_arena();
 extern u32 mpeg_alloc_aligned();
 
-/* setfb_133DF8: Store the view dimensions in pixels and in 16 by 16 macroblocks. */
+/* Store the view dimensions in pixels and in 16 by 16 macroblocks. */
 static __inline__ void setfb_133DF8(MpegFrameView *view, s32 width, s32 height)
 {
     view->width = width;
@@ -164,8 +165,10 @@ static __inline__ void setfb_133DF8(MpegFrameView *view, s32 width, s32 height)
     view->rows = height >> 4;
 }
 
-/* mpeg_resize_frames: Round the coded dimensions to whole macroblocks. When the size changes,
- * rebuild the handle's three frame buffers and both field views of each. */
+/*
+ * Round the coded dimensions to whole macroblocks. When the size changes, rebuild the handle's
+ * three frame buffers and both field views of each.
+ */
 void mpeg_resize_frames(MpegHandle *handle)
 {
     MpegSequence *sequence;

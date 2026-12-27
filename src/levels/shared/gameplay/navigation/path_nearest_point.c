@@ -3,7 +3,11 @@
 #include "names/levels/shared.h"
 
 typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
-typedef struct { int count; int pad[3]; Vector v[1]; } VList;
+typedef struct {
+    /* 0x00 */ int count;
+    /* 0x04 */ int pad[3];
+    /* 0x10 */ Vector v[1];
+} VList;
 
 LINKER_REMNANT("asm/levels", func_L06_004591D0);
 

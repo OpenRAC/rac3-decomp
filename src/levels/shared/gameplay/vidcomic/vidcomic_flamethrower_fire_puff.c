@@ -4,6 +4,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* declared by functions of L30_0034EB98.c, which this file was cut from */
 extern s32 frame_counter;
@@ -13,7 +16,6 @@ extern s32 frame_counter;
 __asm__(".extern D_L30_001DF2C0, 16");
 __asm__(".extern D_L30_001DDA18, 4");
 __asm__(".extern D_L30_001DDA1C, 4");
-extern s32 frame_counter;
 extern f32 vidcomic_flame_fire_puff_size;
 extern f32 vidcomic_flame_fire_puff_offset;
 extern u8 D_L30_001E2120[];
@@ -56,19 +58,13 @@ void vidcomic_flamethrower_fire_puff(s32 moby, void *position, void *velocity) {
 /* localdecomp:start func_L30_00352208 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00352208;
-typedef struct { u8 pad[0x18]; f32 aim_angle; s32 frames_active; } VidcomicFlameEmitVars;
-typedef struct { u8 pad[0x10]; V4_00352208 pos; u8 pad20[0x68 - 0x20]; VidcomicFlameEmitVars *x68; } O_00352208;
-typedef struct { u8 pad[0xAA]; s16 xAA; } M_00352208;
-typedef struct { u8 pad[0xE0]; V4_00352208 xE0; } H_00352208;
 typedef struct {
-    u8 pad[0x88]; f32 x88;
-    u8 pad8C[0x110 - 0x8C]; V4_00352208 x110;
-    u8 pad120[0x1B24 - 0x120]; M_00352208 *x1B24;
-    u8 pad1B28[0x25C0 - 0x1B28]; H_00352208 *x25C0;
-} VidcomicEmitHeroView;
+    /* 0x00 */ u8 pad[0x18];
+    /* 0x18 */ f32 aim_angle;
+    /* 0x1C */ s32 frames_active;
+} VidcomicFlameEmitVars;
 
-extern VidcomicEmitHeroView hero;
+extern struct Hero hero;
 __asm__(".extern D_L30_001DD868, 4");
 __asm__(".extern D_L30_001DD864, 4");
 __asm__(".extern D_L30_001DD860, 4");
@@ -166,14 +162,13 @@ extern s32 vidcomic_flame_stream4_alpha;
 extern s32 vidcomic_flame_stream4_texture_type;
 extern s32 vidcomic_flame_stream4_texture_frame;
 extern f32 camera_position[];
-extern V4_00352208 D_L30_001E2110;
-extern V4_00352208 crawler_coll_hit_point[];
+extern vu0_v4 D_L30_001E2110;
+extern vu0_v4 crawler_coll_hit_point[];
 extern u8 zero_vector[] __attribute__((section(".sdata")));
 extern u8 *crawler_particle_texture_table[];
 
 extern f32 vidcomic_aim_angle(void);
 extern void moby_point_position(void *, s32, void *);
-extern f32 rand_range(f32, f32);
 extern f32 angle_wrap_front(f32);
 extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
@@ -182,8 +177,6 @@ extern void vec_set_length(void *, void *, f32);
 extern void vidcomic_projectile_spawn(void *, void *);
 extern void vidcomic_ball_damage(u8 *, void *, s32, s32, s32, s32, f32, f32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
-extern void vec_scale(void *, void *, f32);
-extern s32 rand_int(s32, s32);
 extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 rand_below(s32);
@@ -194,8 +187,8 @@ extern void vidcomic_flamethrower_nozzle_effects(void *, void *, void *);
 /* Per-frame output of the vid-comic flamethrower while the hero holds its gadget: finds the
    nozzle and aim angle, launches flame particles and damage on a fixed interval, and spawns the
    streams of fire, glow and smoke. */
-void vidcomic_flamethrower_emit(O_00352208 *moby) {
-    VidcomicFlameEmitVars *vars = moby->x68;
+void vidcomic_flamethrower_emit(struct Moby *moby) {
+    VidcomicFlameEmitVars *vars = moby->pvar;
     f32 warmup;
     f32 angle;
     f32 speed;
@@ -204,55 +197,55 @@ void vidcomic_flamethrower_emit(O_00352208 *moby) {
     s32 j;
     s32 k;
     s32 m;
-    V4_00352208 aim_velocity;
-    V4_00352208 pos;
-    V4_00352208 v30;
-    V4_00352208 v40;
-    V4_00352208 v50;
-    V4_00352208 v60;
-    V4_00352208 v70;
-    V4_00352208 v80;
-    V4_00352208 v90;
-    V4_00352208 vA0;
-    V4_00352208 vB0;
-    V4_00352208 vC0;
-    V4_00352208 vD0;
-    V4_00352208 vE0;
-    V4_00352208 vF0;
-    V4_00352208 v100;
-    V4_00352208 v110;
+    vu0_v4 aim_velocity;
+    vu0_v4 pos;
+    vu0_v4 v30;
+    vu0_v4 v40;
+    vu0_v4 v50;
+    vu0_v4 v60;
+    vu0_v4 v70;
+    vu0_v4 v80;
+    vu0_v4 v90;
+    vu0_v4 vA0;
+    vu0_v4 vB0;
+    vu0_v4 vC0;
+    vu0_v4 vD0;
+    vu0_v4 vE0;
+    vu0_v4 vF0;
+    vu0_v4 v100;
+    vu0_v4 v110;
 
     warmup = (f32)vars->frames_active / (f32)vidcomic_flame_warmup_time;
     if (warmup > 1.0f) {
         warmup = 1.0f;
     }
-    if (hero.x1B24 == 0 || hero.x1B24->xAA != 0x1C7E) {
+    if (hero.vidcomic_weapon_moby == 0 || ((VidcomicFlamethrowerEmitView *)hero.vidcomic_weapon_moby)->unk_AA != 0x1C7E) {
         return;
     }
     vars->aim_angle = vidcomic_aim_angle();
-    moby_point_position(hero.x1B24, 1, &moby->pos);
+    moby_point_position(hero.vidcomic_weapon_moby, 1, &moby->position);
     angle = angle_add(angle_wrap_front(rand_range(-vidcomic_flame_aim_spread, vidcomic_flame_aim_spread)), vars->aim_angle);
     speed = rand_range(vidcomic_flame_speed_min, vidcomic_flame_speed_max);
     aim_velocity.x = fast_cos(angle) * speed;
     aim_velocity.z = fast_sin(angle) * speed;
-    pos = moby->pos;
+    pos = moby->position;
     pos.y = 100.0f;
     aim_velocity.y = 0.0f;
-    if (hero.x88 < camera_position[2] - 1.0f) {
+    if (hero.pos.z < camera_position[2] - 1.0f) {
         pos.z += D_L30_001DDA34;
     }
     vec_set_length(&v30, &aim_velocity, warmup * 7.0f);
     v40 = pos;
     v40.z -= vidcomic_flame_damage_drop;
     vec_set_length(&v50, &aim_velocity, rand_range(vidcomic_flame_stream_speed_min, vidcomic_flame_stream_speed_max) * 0.0200000014f);
-    v60 = hero.x110;
+    v60 = *(vu0_v4 *)&hero.vel;
     v60.z = 0.0f;
     vec_add_ab(&v50, &v50, &v60);
     if (frame_counter % vidcomic_flame_damage_interval == 0 || vars->frames_active == 1) {
-        vidcomic_projectile_spawn(&moby->pos, &v50);
+        vidcomic_projectile_spawn(&moby->position, &v50);
         vidcomic_ball_damage((u8 *)moby, &aim_velocity, 0, -1, (s32)&v40, 0, vidcomic_flame_trail_damage, 2.0f);
     }
-    if (vidcomic_flame_hit_glow_enabled && coll_sphere_push(&v30, 0, hero.x25C0, 1.25f)) {
+    if (vidcomic_flame_hit_glow_enabled && coll_sphere_push(&v30, 0, hero.body_moby, 1.25f)) {
         u8 *p;
         vec_scale(&v80, &D_L30_001E2110, 0.05f);
         vec_set_length(&v70, &crawler_coll_hit_point[2], 0.05f);
@@ -263,7 +256,7 @@ void vidcomic_flamethrower_emit(O_00352208 *moby) {
             p[2] = crawler_particle_texture_table[91][0];
         }
     }
-    v90 = hero.x25C0->xE0;
+    v90 = ((VidcomicFlamethrowerFirePuffView *)hero.body_moby)->unk_E0;
     vec_scale(&v90, &v90, D_L30_001DD984);
     v70 = pos;
     vec_set_length(&v80, &aim_velocity, rand_range(vidcomic_flame_stream1_speed_min, vidcomic_flame_stream1_speed_max) * 0.0200000014f);

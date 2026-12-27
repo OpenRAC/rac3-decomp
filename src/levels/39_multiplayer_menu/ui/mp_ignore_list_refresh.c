@@ -1,23 +1,18 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0068F810 */
-/*
- * mp_ignore_list_refresh: Refreshes the list widget of the IGNORE LIST screen (screen 3, vtable
- * `mp_ignore_list_screen_vtable`) from the ignore list (the multiplayer state's list at +0x40): when the list
- * is marked dirty and idle it asks it to update (`mp_ignore_request`), and when its change stamp
- * moved it copies up to 64 names into the widget, keeps the highlight on the same player id,
- * and enables the widget only when there is at least one name.
- */
 typedef struct MpIgnoreRefreshWidgetVtable {
     u8 pad0[0x20];
-    void (*f20)(void *, s32, s32);
+    void (*unk_20)(void *, s32, s32);
     u8 pad24[0x6C - 0x24];
-    void (*f6C)(void *, s32, u8 **);
+    void (*unk_6C)(void *, s32, u8 **);
     u8 pad70[0x88 - 0x70];
-    void (*f88)(void *, s32);
-    s32 (*f8C)(void *);
+    void (*unk_88)(void *, s32);
+    s32 (*unk_8C)(void *);
 } MpIgnoreRefreshWidgetVtable;
 
 typedef struct MpIgnoreRefreshWidget {
@@ -66,6 +61,7 @@ extern void text_from_utf8_n(u8 *, u8 *, s32);
 extern s32 mp_strlen(u8 *);
 extern u8 mp_ignore_list_name_buffers[][0x40];
 
+/* Fills the list of ignored players. */
 void mp_ignore_list_refresh(MpIgnoreRefreshScreen *menu)
 {
     u8 *names[64];
@@ -94,7 +90,7 @@ void mp_ignore_list_refresh(MpIgnoreRefreshScreen *menu)
         }
         selected_id = -1;
         new_row = 0;
-        selected_row = menu->list_widget->vt->f8C(menu->list_widget);
+        selected_row = menu->list_widget->vt->unk_8C(menu->list_widget);
         if (selected_row != -1) {
             selected_id = menu->player_ids[selected_row];
         }
@@ -108,12 +104,12 @@ void mp_ignore_list_refresh(MpIgnoreRefreshScreen *menu)
                 new_row = i;
             }
         }
-        menu->list_widget->vt->f6C(menu->list_widget, menu->count, names);
-        menu->list_widget->vt->f88(menu->list_widget, new_row);
+        menu->list_widget->vt->unk_6C(menu->list_widget, menu->count, names);
+        menu->list_widget->vt->unk_88(menu->list_widget, new_row);
         if (menu->count > 0) {
-            menu->list_widget->vt->f20(menu->list_widget, 3, 0);
+            menu->list_widget->vt->unk_20(menu->list_widget, 3, 0);
         } else {
-            menu->list_widget->vt->f20(menu->list_widget, 2, 0);
+            menu->list_widget->vt->unk_20(menu->list_widget, 2, 0);
         }
     }
 }
@@ -121,21 +117,21 @@ void mp_ignore_list_refresh(MpIgnoreRefreshScreen *menu)
 
 /* localdecomp:start func_L39_0068FA28 */
 /*
- * mp_player_panel_clear: Clears the player details panel of the IGNORE LIST screen (the BUDDIES screen has its own copy, `mp_buddies_panel_clear`):
- * sets the shown player index (+0x3B8) to -1 and clears the first six detail widgets
- * (vtable +0xB4, which empties their text).
+ * Clears the player details panel of the IGNORE LIST screen (the BUDDIES screen has its own copy,
+ * `mp_buddies_panel_clear`): sets the shown player index to -1 and clears the first six detail
+ * widgets (vtable +0xB4, which empties their text).
  */
-void mp_player_panel_clear(char *menu) {
-    char **widgets = (char **)(menu + 0x124);
+void mp_player_panel_clear(struct MpMenu *menu) {
+    char **widgets = (char **)&menu->widget_124;
     s32 remaining;
 
-    *(s32 *)(menu + 0x3B8) = -1;
+    menu->unk_3B8 = -1;
     remaining = 5;
     do {
-        char *widget;
+        struct MpWidget *widget;
         remaining--;
-        widget = *widgets;
-        (*(void (**)(char *))((*(char **)(widget + 0x60)) + 0xB4))(widget);
+        widget = (struct MpWidget *)*widgets;
+        (*(void (**)(char *))((*(char **)&widget->vtable) + 0xB4))(widget);
         widgets++;
     } while (remaining >= 0);
 }

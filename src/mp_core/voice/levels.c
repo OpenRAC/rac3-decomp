@@ -16,7 +16,7 @@ ASM_FUNC("asm/mp_core/handwritten", func_00184C60);
 /* voice_expand_pitch: Expand the scaled pitch code to the period used by the decoder. */
 ASM_FUNC("asm/mp_core/handwritten", func_00184C80);
 /* localdecomp:start voice_adjust_spectrum */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 108 diffs:
  * with the file's line retail saves s0-s5 with `sq` and reads D_002407A4 with lui/lw,
  * not through $gp; under `-mvu0-use-vf0-vf2 -O2 -G8 -mno-check-zero-division @ps2as` (a line the
@@ -27,8 +27,10 @@ extern f32 *voice_cosine_table;
 extern f32 func_00184C40(f32);
 extern void voice_find_peak(f32 *data, s32 count, s32 *index, f32 *value);
 
-/* voice_adjust_spectrum: Shape the 64 bins in out using the reflection coefficients and gain.
- * Restore the original peak after limiting corrections. */
+/*
+ * Shape the 64 bins in out using the reflection coefficients and gain. Restore the original peak
+ * after limiting corrections.
+ */
 void voice_adjust_spectrum(f32 *out, f32 *reflection, f32 gain) {
     f32 envelope[5];
     s32 oldPeakBin;
@@ -260,7 +262,7 @@ extern char voice_failure_text[];
 extern s32 func_0011E718(const char *, ...);
 
 /* The unused buffer keeps the original 32-byte frame. */
-/* voice_report_failure: Print the codec diagnostic if failed is set and return 0. */
+/* Print the codec diagnostic if failed is set and return 0. */
 s32 voice_report_failure(s32 failed) {
     char unusedBuffer[16];
 

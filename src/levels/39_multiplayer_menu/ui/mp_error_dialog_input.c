@@ -2,40 +2,14 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* declared by functions of L39_006A0AC0.c, which this file was cut from */
 typedef struct MpDialogWidget MpDialogWidget;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*f1C)(MpDialogWidget *, s32, s32);
-    u8 pad20[4];
-    void (*f24)(MpDialogWidget *, void *);
-} MpDialogWidgetMethods;
-struct MpDialogWidget {
-    u8 pad0[0x60];
-    MpDialogWidgetMethods *vt;
-};
-typedef struct {
-    u8 pad0[4];
-    s32 state;
-} MpDialogElement;
-typedef struct {
-    u8 pad0[0x110];
-    MpDialogWidget *w110;
-    MpDialogWidget *w114;
-    u8 pad118[4];
-    MpDialogElement *t11C;
-    u8 pad120[4];
-    MpDialogElement *t124;
-    MpDialogElement *t128;
-} MpErrorDialogWidgets;
 extern void mp_menu_select_item(MpErrorDialogWidgets *, s32, s32);
 
 /* localdecomp:start func_L39_006A0BF8 */
-typedef struct {
-    u8 pad0[0x284];
-    s32 nextScreen;
-} ErrorDialogMenuStack;
 
 typedef struct {
     u8 pad0[0x290];
@@ -54,11 +28,12 @@ extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 mp_menu_next_selectable(void *, s32);
 extern s32 mp_menu_input(void *, s32);
 extern s32 mp_first_card_type[];
-extern ErrorDialogMenuStack *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 
-/* mp_error_dialog_input: (screen, event) Track the focused button. Store its bit on
- * confirmation or 0x40 if the monitored memory card stops being ready. Return 1 for a handled
- * event, 0 otherwise. */
+/*
+ * Track the focused button. Store its bit on confirmation or 0x40 if the monitored memory card
+ * stops being ready. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_error_dialog_input(ErrorDialogScreen *screen, s32 event)
 {
     s32 accepted;
@@ -93,7 +68,7 @@ s32 mp_error_dialog_input(ErrorDialogScreen *screen, s32 event)
     }
     if (screen->monitorCard != 0 && mp_first_card_type[0] != 2) {
         screen->result = 0x40;
-        mp_menu_manager->nextScreen = 0x2C;
+        mp_menu_manager->goto_id = 0x2C;
         return 1;
     }
     /* Buttons 2 through 7 map to the low six result bits. */
@@ -120,7 +95,7 @@ s32 mp_error_dialog_input(ErrorDialogScreen *screen, s32 event)
             accepted = 1;
         }
         if (accepted == 1) {
-            mp_menu_manager->nextScreen = 0x2C;
+            mp_menu_manager->goto_id = 0x2C;
             return 1;
         }
         return 0;

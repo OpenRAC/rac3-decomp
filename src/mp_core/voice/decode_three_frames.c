@@ -12,10 +12,11 @@ extern void *func_00184FF8(void *, const void *, s32);
 
 /* Each voice supplies a spacing and count pair followed by three reserved slots. */
 /* localdecomp:start voice_decode_three_frames */
-/* voice_decode_three_frames: Unpack 17 codes for each of three decoders. Prepare 80 samples and
- * report the step and count for each harmonic set. Alternate between reusing and consuming the
- * packet. unusedA0, unusedA1, unusedA2, unusedB0, unusedB1, unusedB2, unusedC0, unusedC1 and
- * unusedC2 are unused. */
+/*
+ * Unpack 17 codes for each of three decoders. Prepare 80 samples and report the step and count for
+ * each harmonic set. Alternate between reusing and consuming the packet. unusedA0, unusedA1,
+ * unusedA2, unusedB0, unusedB1, unusedB2, unusedC0, unusedC1 and unusedC2 are unused.
+ */
 void voice_decode_three_frames(DecoderHandle *first, DecoderHandle *second, DecoderHandle *third,
                    f32 *stepA, s32 *countA, s32 unusedA0, s32 unusedA1, s32 unusedA2,
                    f32 *stepB, s32 *countB, s32 unusedB0, s32 unusedB1, s32 unusedB2,
@@ -88,15 +89,15 @@ void voice_decode_three_frames(DecoderHandle *first, DecoderHandle *second, Deco
     pcmA = bufA->samples;
     sizeA = &bufA->sampleCount;
     readA = &bufA->used;
-    bitA = &bufA->field10;
+    bitA = &bufA->unk_10;
     pcmB = bufB->samples;
     sizeB = &bufB->sampleCount;
     readB = &bufB->used;
-    bitB = &bufB->field10;
+    bitB = &bufB->unk_10;
     pcmC = bufC->samples;
     sizeC = &bufC->sampleCount;
     readC = &bufC->used;
-    bitC = &bufC->field10;
+    bitC = &bufC->unk_10;
     dataA = bufA->packet;
     dataB = bufB->packet;
     dataC = bufC->packet;

@@ -1,41 +1,27 @@
 #include "common.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L40_00423E90 (src/levels/shared/L40_00423528.c): 300 -> 360 */
+/* NTSC-U version of `pickup_give_to_player`. Constants changed from PAL to NTSC-U: 300 -> 360. */
 /* localdecomp:start func_L40_004235C0 */
-typedef int Q_00423E90 __attribute__((mode(TI)));
 
-typedef union PickupScrambleBuf {
-    u8 b[8];
-    u32 w[2];
-    u16 h[4];
-    f32 f[4];
-    Q_00423E90 q;
-} PickupScrambleBuf;
 
 typedef struct PickupWeaponRow {
-    s16 h0;
+    s16 text;
     u8 pad2[0x1E - 0x2];
-    s16 h1E;
+    s16 unk_1E;
     u8 pad20;
-    s8 b21;
+    s8 unk_21;
     u8 pad22[0x80 - 0x22];
 } PickupWeaponRow;
 
-typedef struct PickupContentVars {
-    u8 pad0[0x78];
-    s32 w78;
-    s32 w7C;
-    s32 w80;
-} PickupContentVars;
 
-typedef struct G_00423E90 {
-    u8 pad0[8];
-    u32 w8;
-} G_00423E90;
-
-extern G_00423E90 mp_network_state_us;
+extern PickupGiveToPlayerView mp_network_state_us;
 extern u8 scramble_table_us[];
 extern u8 scramble_spare_key_us[];
 extern u8 hero_weapon_bits_decode_table_l40_us[];
@@ -46,21 +32,21 @@ extern PickupWeaponRow D_L40_003C3010[];
 
 extern s32 class_sound_play_mp(s32, s32, void *, s32);
 extern void sound_set_offset_mp(s32, void *);
-extern s32 moby_has_attachment(u8 *a0);
-extern s32 moby_is_class_1f1e(u8 *a0);
-extern s32 moby_is_class_1af2(u8 *);
-extern s32 moby_is_class_1b0b(u8 *a0);
+extern s32 moby_has_attachment(struct Moby *a0);
+extern s32 moby_is_class_1f1e(struct Moby *a0);
+extern s32 moby_is_class_1af2(struct Moby *);
+extern s32 moby_is_class_1b0b(struct Moby *a0);
 extern void mp_weapon_give(void *, s32, s32);
-extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern s32 hero_weapon_upgraded_mp_us(struct MpHero *, s32);
 extern void message_show(s32, s32, s32);
-extern void orb_trail_init(s32, u8 *);
+extern void orb_trail_init_us(s32, struct MpHero *);
 extern s32 mp_profile_flag_test_us(void *, s32);
 extern void help_show_mp_us(void *, s32);
 
 /* Handles an item pickup by the player r: reads obfuscated stored values, shows a message with
  * message_show when the player is active, or sets a 360 timer and the unlock for item 15. */
-s32 pickup_give_to_player(u8 *a0, u8 *r) {
-    PickupContentVars *s = *(PickupContentVars **)(a0 + 0x68);
+s32 pickup_give_to_player_us(struct Moby *a0, struct MpHero *r) {
+    struct PickupVars *s = a0->pvar;
     f32 f;
     f32 g;
     u32 x;
@@ -69,7 +55,7 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
     if (r != 0) {
     f32 zero = 0.0f;
     {
-        u8 *q = r + 0x2476;
+        u8 *q = r->health;
         PickupScrambleBuf buf;
         s32 n, k, m, i;
         u8 *d;
@@ -91,7 +77,7 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
     ok = zero < f;
     if ((u8)ok) {
     {
-        u8 *q = r + 0x19E6;
+        u8 *q = r->state_type;
         PickupScrambleBuf buf;
         s32 n, k, m, i;
         u8 *d;
@@ -111,7 +97,7 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
         }
     }
     if ((x ^ 20) != 0) {
-    if ((*(u32 *)r >> 28) == mp_network_state_us.w8) {
+    if (((u32)r->collector_uid >> 28) == mp_network_state_us.unk_08) {
         s32 h = class_sound_play_mp(1, 0, a0, 0x1ABA);
         {
             PickupScrambleBuf fx;
@@ -123,10 +109,10 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
     if (moby_has_attachment(a0)) {
         PickupWeaponRow *e;
         s32 i;
-        mp_weapon_give(r + 0x1A40, s->w7C, 0);
-        i = s->w7C;
-        if (hero_weapon_upgraded_mp(r, i)) {
-            e = D_L40_003C3010 + D_L40_003C3010[i].b21;
+        mp_weapon_give(r->owned_items, s->weapon_id_7C, 0);
+        i = s->weapon_id_7C;
+        if (hero_weapon_upgraded_mp_us(r, i)) {
+            e = D_L40_003C3010 + D_L40_003C3010[i].unk_21;
         } else {
             e = &D_L40_003C3010[i];
         }
@@ -139,8 +125,8 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
             s32 k, m, j, tt;
             u8 *dp;
 
-            q = (u8 *)(s->w7C + (u32)r); q += 0x1A52;
-            vv = e->h1E;
+            q = (u8 *)(s->weapon_id_7C + (u32)r); q += 0x1A52;
+            vv = e->unk_1E;
             hk = q;
             if (*q == 0) {
                 *q = ++hero_weapon_bits_decode_table_l40_us[0];
@@ -160,23 +146,23 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
                 hero_weapon_bits_decode_table_l40_us[((k + j) & 7) * 209 + m] = *dp++;
             }
         }
-        if (r[0x1A14] != 0) {
+        if (r->is_local != 0) {
             PickupWeaponRow *e2;
-            i = s->w7C;
-            if (hero_weapon_upgraded_mp(r, i)) {
-                e2 = D_L40_003C3010 + D_L40_003C3010[i].b21;
+            i = s->weapon_id_7C;
+            if (hero_weapon_upgraded_mp_us(r, i)) {
+                e2 = D_L40_003C3010 + D_L40_003C3010[i].unk_21;
             } else {
                 e2 = &D_L40_003C3010[i];
             }
-            message_show(e2->h0, -1, r[0x24C9]);
+            message_show(e2->text, -1, r->local_player);
         }
     } else if (moby_is_class_1f1e(a0)) {
         PickupWeaponRow *e;
         s32 i;
-        mp_weapon_give(r + 0x1A40, s->w80, 0);
-        i = s->w80;
-        if (hero_weapon_upgraded_mp(r, i)) {
-            e = D_L40_003C3010 + D_L40_003C3010[i].b21;
+        mp_weapon_give(r->owned_items, s->weapon_id_80, 0);
+        i = s->weapon_id_80;
+        if (hero_weapon_upgraded_mp_us(r, i)) {
+            e = D_L40_003C3010 + D_L40_003C3010[i].unk_21;
         } else {
             e = &D_L40_003C3010[i];
         }
@@ -189,8 +175,8 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
             s32 k, m, j, tt;
             u8 *dp;
 
-            q = (u8 *)(s->w80 + (u32)r); q += 0x1A52;
-            vv = e->h1E;
+            q = (u8 *)(s->weapon_id_80 + (u32)r); q += 0x1A52;
+            vv = e->unk_1E;
             hk = q;
             if (*q == 0) {
                 *q = ++hero_weapon_bits_decode_table_l40_us[0];
@@ -210,23 +196,23 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
                 hero_weapon_bits_decode_table_l40_us[((k + j) & 7) * 209 + m] = *dp++;
             }
         }
-        if (r[0x1A14] != 0) {
+        if (r->is_local != 0) {
             PickupWeaponRow *e2;
-            i = s->w80;
-            if (hero_weapon_upgraded_mp(r, i)) {
-                e2 = D_L40_003C3010 + D_L40_003C3010[i].b21;
+            i = s->weapon_id_80;
+            if (hero_weapon_upgraded_mp_us(r, i)) {
+                e2 = D_L40_003C3010 + D_L40_003C3010[i].unk_21;
             } else {
                 e2 = &D_L40_003C3010[i];
             }
-            message_show(e2->h0, -1, r[0x24C9]);
+            message_show(e2->text, -1, r->local_player);
         }
     } else if (moby_is_class_1af2(a0)) {
-        if (s->w78 != 0) {
-            orb_trail_init(s->w78, r);
-            s->w78 = 0;
+        if ((s32)s->held_model != 0) {
+            orb_trail_init_us((s32)s->held_model, r);
+            s->held_model = 0;
         }
         {
-            u8 *q = r + 0x2554;
+            u8 *q = r->scrambled;
             PickupScrambleBuf buf;
             s32 n, k, m, i;
             u8 *d;
@@ -246,7 +232,7 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
             }
         }
         {
-            u8 *q = r + 0x2476;
+            u8 *q = r->health;
             u8 *hk = q;
             PickupScrambleBuf buf;
             u32 key;
@@ -270,12 +256,12 @@ s32 pickup_give_to_player(u8 *a0, u8 *r) {
                 scramble_table_us[m + ((k + i) & 7) * 255] = *d++;
             }
         }
-        if (r[0x1A14] != 0) {
-            *(s32 *)(r + 0x2514) = 360;
+        if (r->is_local != 0) {
+            r->unk_2514 = 360;
             if (mp_profile_flag_test_us(r, 15) == 0) {
                 help_show_mp_us(r, 15);
             } else {
-                message_show(0x1250, -1, r[0x24C9]);
+                message_show(0x1250, -1, r->local_player);
             }
         }
     } else {

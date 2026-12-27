@@ -1,10 +1,13 @@
 #include "common.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/annihilation_nation_records.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L07_003BC088 */
-typedef int u128_t __attribute__((mode(TI)));
-extern void moby_set_class(u8 *moby, s32 class_id);
+extern void moby_set_class(struct Moby *moby, s32 class_id);
 extern s32 arena_get_mode(void);
 extern f32 annihilation_mode_scale(s32);
 extern void moby_class_change(void *, s32, s32);
@@ -14,32 +17,32 @@ extern void arena_blade_enemy_reset(void *);
 /* Initialises a walker moby: sets its class to 0x19BE (and an extra class for some variants), fills
  * its data block with tuning constants and the starting position, calls walker_set_params and
  * `arena_blade_enemy_reset`. */
-void arena_blade_enemy_init_us(u8 *a0) {
-    u8 *p;
-    u8 *r;
-    u8 *q;
+void arena_blade_enemy_init_us(struct Moby *a0) {
+    struct ArenaBladeEnemyVars *p;
+    struct ArenaBladeEnemyStats *r;
+    struct ArenaBladeEnemyHitConfig *q;
     s32 k;
     f32 s;
 
-    p = *(u8 **)(a0 + 0x68);
+    p = a0->pvar;
     moby_set_class(a0, 0x19BE);
-    r = p + 0x30;
+    r = &p->damage;
     k = arena_get_mode();
     s = annihilation_mode_scale(k);
-    *(s16 *)(r + 4) = (f32)*(s16 *)(p + 0x34) * s;
-    *(f32 *)(p + 0x30) = (f32)*(s16 *)(r + 4);
-    r[0x14] = (f32)p[0x44] * s;
-    r[0x15] = (f32)p[0x45] * s;
-    r[0x16] = (f32)p[0x46] * s;
+    r->health = (f32)p->damage.max_health * s;
+    p->damage.health = (f32)r->health;
+    r->unk_14 = (f32)p->damage.damage * s;
+    r->unk_15 = (f32)p->damage.damage2 * s;
+    r->unk_16 = (f32)p->damage.unk_16 * s;
     if (k == 1 || k == 3) {
         moby_class_change(a0, 0x1D89, 0x19BE);
     }
-    r[0x28] = 0x14; r[0x2A] = 0xE; *(f32 *)(r + 0x10) = 1.0f; r[0xF] = 0; r[9] = 0;
-    q = p + 0x70;
-    q[0x48] = 0xFF; q[0x10] = 8; *(f32 *)(q + 0x3C) = 0.15f; *(f32 *)(q + 0x58) = 0.35f; *(f32 *)(q + 0x30) = 1.0f; *(f32 *)(q + 0x34) = 0.5f; *(f32 *)(q + 0xB0) = 1.0f; *(f32 *)(q + 0x5C) = 0.5f; *(s32 *)(q + 0xA8) = 0; q[0x77] = 1;
-    *(f32 *)(p + 0x150) = 1.0f; *(f32 *)(p + 0x154) = 0.3f; *(f32 *)(p + 0x160) = 1.5707964f; *(f32 *)(p + 0x180) = 0.2443461f; *(f32 *)(p + 0x17C) = 0.0027222224f; *(s32 *)(p + 0x23C) = 0; *(f32 *)(p + 0x158) = 0.5f; *(f32 *)(p + 0x15C) = 0.5f; *(f32 *)(p + 0x184) = 0.5f; *(s16 *)(p + 0x4F6) = 0;
-    *(u128_t *)(p + 0x340) = *(u128_t *)(a0 + 0x10);
-    *(u128_t *)(p + 0x350) = *(u128_t *)(a0 + 0xF0);
+    r->unk_28 = 0x14; r->unk_2A = 0xE; r->unk_10 = 1.0f; r->unk_0F = 0; r->unk_09 = 0;
+    q = &p->reaction;
+    q->unk_48 = 0xFF; q->unk_10 = 8; q->unk_3C = 0.15f; q->unk_58 = 0.35f; q->unk_30 = 1.0f; q->unk_34 = 0.5f; q->unk_B0 = 1.0f; q->unk_5C = 0.5f; q->unk_A8 = 0; q->unk_77 = 1;
+    p->unk_150 = 1.0f; p->unk_154 = 0.3f; p->unk_160 = 1.5707964f; p->unk_180 = 0.2443461f; p->unk_17C = 0.0027222224f; p->unk_23C = 0; p->unk_158 = 0.5f; p->unk_15C = 0.5f; p->unk_184 = 0.5f; p->timer_4F6 = 0;
+    p->position = a0->position;
+    p->rotation = a0->rotation;
     walker_set_params(a0, 0.0013888889f, 0.083333336f, 0.0034906587f, 0.104719765f);
     arena_blade_enemy_reset(a0);
 }

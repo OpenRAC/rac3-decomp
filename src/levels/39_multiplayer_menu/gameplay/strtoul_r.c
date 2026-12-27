@@ -3,13 +3,10 @@
 
 /* localdecomp:start func_L39_00518A78 */
 /*
- * strtoul_r: Parses an unsigned number from the string nptr in the given base (0 means detect:
- * 0x for hex, 0 for octal, else decimal), as newlib's _strtoul_r does. Skips white space and
- * takes a sign. Stores the first unparsed character in *endptr when endptr is not 0. On
- * overflow it returns 0xFFFFFFFF and stores 0x22 (ERANGE) in *err. Its caller is inet_aton
- * (`inet_aton`).
+ * Newlib-style _strtoul_r (args: nptr, endptr, base, errno ptr) strtoul_r: Parses an unsigned
+ * number from the string nptr in the given base (0 means detect: 0x for hex, 0 for octal, else
+ * decimal), as newlib's _strtoul_r does. Skips white space and takes a sign.
  */
-/* newlib-style _strtoul_r (args: nptr, endptr, base, errno ptr) */
 u32 dnas_strtoul_r(const char *nptr, char **endptr, s32 base, s32 *err) {
     const char *cur = nptr;
     u32 accum;
@@ -27,14 +24,14 @@ u32 dnas_strtoul_r(const char *nptr, char **endptr, s32 base, s32 *err) {
         ch = (u8)*cur++;
     }
     if ((base == 0 || base == 16) && ch == '0' && (*cur == 'x' || *cur == 'X')) {
-        ch = (u8)cur[1];
+        ch = cur[1];
         cur += 2;
         base = 16;
     }
     if (base == 0)
         base = ch == '0' ? 8 : 10;
-    cutoff_value = (u32)0xFFFFFFFF / (u32)base;
-    cutoff_digit = (u32)0xFFFFFFFF % (u32)base;
+    cutoff_value = (u32)0xFFFFFFFF / base;
+    cutoff_digit = (u32)0xFFFFFFFF % base;
     for (accum = 0, digits_state = 0; (s8)ch >= 0; ch = *cur++) {
         if ((u8)(ch - '0') < 10)
             ch -= '0';

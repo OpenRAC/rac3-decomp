@@ -189,6 +189,8 @@
 #define galactic_ranger_solo_set_flight func_L04_003CFCF8
 #define galactic_ranger_solo_set_home func_L04_003CFDA8
 #define galactic_ranger_solo_copy_settings func_L04_003CFDB8
+#define galactic_ranger_solo_class_value_get func_L04_003CFE28
+#define galactic_ranger_update_l04 func_L04_003DE410
 #define galactic_ranger_ground_smoke_spawn func_L04_003E1B88
 #define galactic_ranger_jet_smoke_update func_L04_003E1D80
 #define item_presentation_pickup_update func_L04_003E3280

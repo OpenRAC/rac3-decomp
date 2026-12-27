@@ -1,5 +1,6 @@
 #include "structs/mp_net.h"
 #include "common.h"
+#include "structs/mp_net_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void net_ready_stub(void);
@@ -60,16 +61,6 @@ typedef struct {
     } event[4];
 } NetworkStatus;
 
-typedef struct {
-    char id[21];
-    char key[17];
-} KeepAlive;
-
-typedef struct {
-    u8 pad0[12];
-    u8 command;
-    u8 rest[0x68 - 13];
-} MatchMessage;
 
 extern Session mp_network_state;
 extern s32 net_pending_removals;
@@ -112,8 +103,10 @@ __asm__(".extern net_pending_join_count, 4");
 __asm__(".extern net_last_probe_time, 4");
 
 /* localdecomp:start net_update */
-/* net_update: Process one network frame. Update the clock, Medius reports, DME errors, peer
- * liveness and voice. Honor a pending reset and return 0. States below 5 skip the update. */
+/*
+ * Process one network frame. Update the clock, Medius reports, DME errors, peer liveness and
+ * voice. Honor a pending reset and return 0. States below 5 skip the update.
+ */
 s32 net_update(void)
 {
     union {
@@ -139,7 +132,7 @@ s32 net_update(void)
     previousTime = mp_network_state.time;
     if (mp_network_state.active) {
         dme_get_time(&mp_network_state.time);
-        mp_network_state.realTime = (s32)func_00130760(timer_ticks(), 0x24000);
+        mp_network_state.realTime = func_00130760(timer_ticks(), 0x24000);
         if (mp_network_state.updateLobby) {
             net_set_request_status(medius_update());
             net_get_request_status();
@@ -287,8 +280,7 @@ s32 net_update(void)
 /* localdecomp:end net_update */
 
 /* localdecomp:start net_ready_stub */
-/* net_ready_stub: Empty ready callback supplied when connecting. The wait loop reads connection
- * status directly. */
+/* Empty ready callback supplied when connecting. The wait loop reads connection status directly. */
 void net_ready_stub(void)
 {
 }

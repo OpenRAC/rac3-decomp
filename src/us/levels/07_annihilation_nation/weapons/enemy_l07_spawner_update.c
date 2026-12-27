@@ -1,48 +1,51 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
+#include "structs/annihilation_nation_records.h"
 
-/* NTSC-U counterpart of func_L07_003B0B08 (src/levels/07_annihilation_nation/L07_003AF398.c) */
 /* localdecomp:start func_L07_003AF268 */
 extern void enemy_l07_spawner_init(void *);
 extern void class_sounds_stop(s32, void *);
-extern void enemy_spawner_release(void *);
+extern void enemy_spawner_release_us(void *);
 extern void enemy_spawner_follow_parts(void *);
 extern void enemy_spawner_set_state(void *, s32);
 extern s32 enemy_spawner_is_clear(void *);
 extern void enemy_spawner_crush(void *);
-extern f32 func_003BE6A8(f32, f32, f32);
-extern void func_003C26C8(void *);
+extern f32 cosine_ease_us(f32, f32, f32);
+extern void moby_update_bounds_us(void *);
 
 /* Per-frame update of a moby with a state switch: opens and closes a linked part by easing it
  * between 0 and -90 degrees, advancing states when the animation ends and stopping class sounds. */
-void enemy_l07_spawner_update(void *arg0) {
-    u8 *obj = (u8 *)arg0;
-    u8 *vars;
+void enemy_l07_spawner_update_us(struct Moby *moby) {
+    struct Moby *obj = moby;
+    struct EnemySpawnerVars *vars;
 
     enemy_l07_spawner_init(obj);
-    vars = *(u8 **)(obj + 0x68);
-    switch (obj[0x20]) {
+    vars = obj->pvar;
+    switch (obj->state) {
     case 1:
         break;
     case 3:
-        if (obj[0x60] & 2) {
+        if (obj->anim_flags & 2) {
             class_sounds_stop(0, obj);
-            enemy_spawner_release(obj);
+            enemy_spawner_release_us(obj);
             enemy_spawner_set_state(obj, 4);
         } else {
             enemy_spawner_follow_parts(obj);
         }
         break;
     case 4:
-        *(f32 *)(vars + 0x48) = *(f32 *)(vars + 0x48) + 0.01f;
-        if (*(f32 *)(vars + 0x48) >= 1.0f) {
-            *(f32 *)(vars + 0x48) = 1.0f;
+        vars->unk_48 = vars->unk_48 + 0.01f;
+        if (vars->unk_48 >= 1.0f) {
+            vars->unk_48 = 1.0f;
             class_sounds_stop(1, obj);
             enemy_spawner_set_state(obj, 2);
         }
-        *(f32 *)(*(u8 **)(vars + 0x44) + 0xF0) = func_003BE6A8(0.0f, -1.5707964f, *(f32 *)(vars + 0x48));
-        func_003C26C8(*(u8 **)(vars + 0x44));
+        ((struct EnemyL07SpawnerRecord *)vars->attached_44)->unk_F0 = cosine_ease_us(0.0f, -1.5707964f, vars->unk_48);
+        moby_update_bounds_us(vars->attached_44);
         break;
     case 2:
         if (enemy_spawner_is_clear(obj) != 0) {
@@ -54,17 +57,17 @@ void enemy_l07_spawner_update(void *arg0) {
             enemy_spawner_set_state(obj, 4);
             break;
         }
-        *(f32 *)(vars + 0x48) = *(f32 *)(vars + 0x48) - 0.01f;
-        if (*(f32 *)(vars + 0x48) <= 0.0f) {
-            *(f32 *)(vars + 0x48) = 0.0f;
+        vars->unk_48 = vars->unk_48 - 0.01f;
+        if (vars->unk_48 <= 0.0f) {
+            vars->unk_48 = 0.0f;
             class_sounds_stop(1, obj);
             enemy_spawner_set_state(obj, 6);
         }
-        *(f32 *)(*(u8 **)(vars + 0x44) + 0xF0) = func_003BE6A8(0.0f, -1.5707964f, *(f32 *)(vars + 0x48));
-        func_003C26C8(*(u8 **)(vars + 0x44));
+        ((struct EnemyL07SpawnerRecord *)vars->attached_44)->unk_F0 = cosine_ease_us(0.0f, -1.5707964f, vars->unk_48);
+        moby_update_bounds_us(vars->attached_44);
         break;
     case 6:
-        if (obj[0x60] & 2) {
+        if (obj->anim_flags & 2) {
             class_sounds_stop(0, obj);
             enemy_spawner_crush(obj);
             enemy_spawner_set_state(obj, 1);

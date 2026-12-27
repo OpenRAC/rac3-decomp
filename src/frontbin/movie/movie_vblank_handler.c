@@ -3,12 +3,6 @@
 #include "names/variants/frontbin/movie/movie_vblank_handler.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void movie_display_start(s32);
 extern void movie_display_stop(void);
 extern void movie_vsync_handler();

@@ -2,12 +2,11 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_keyboard_input.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/ui_types.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_006AAA08 */
-typedef struct {
-    u8 pad[0x110];
-    void *items[0x40];
-} KeyboardData;
 typedef struct {
     u8 pad[0x60];
     struct {
@@ -32,20 +31,22 @@ extern void mp_menu_highlight_set(void *, f32, f32, f32, f32, f32, f32, s32, s32
 extern void *mp_keyboard_trim(void *);
 extern void *mp_strcpy(void *, void *);
 extern s32 mp_first_card_type __attribute__((section(".data")));
-extern u8 *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 
 extern s32 mp_keyboard_event_count;
 extern s32 mp_keyboard_events[] __attribute__((section(".sdata")));
 
 /* the menu manager's next state (`mp_menu_manager`->f284 in L39_006992D8.c) */
-/* setMenuState_006AAA08: (id) Request the next menu screen. */
+/* Request the next menu screen. */
 static __inline__ void setMenuState_006AAA08(s32 id) {
-    *(s32 *)(mp_menu_manager + 0x284) = id;
+    mp_menu_manager->goto_id = id;
 }
 
-/* mp_keyboard_input: (screen, event) Process USB keys and controller commands. Commit trimmed
- * text on Done or dismiss without copying on cancel. Return 1 for a handled event, 0 otherwise. */
-s32 mp_keyboard_input(u8 *screen, s32 event) {
+/*
+ * Process USB keys and controller commands. Commit trimmed text on Done or dismiss without copying
+ * on cancel. Return 1 for a handled event, 0 otherwise.
+ */
+s32 mp_keyboard_input(struct MpKeyboardScreen *screen, s32 event) {
     s32 i;
     s32 keyCode;
     s32 pages;
@@ -62,12 +63,12 @@ s32 mp_keyboard_input(u8 *screen, s32 event) {
     f32 height;
 
     mp_profile_editor_set_preview_clip(1, 0, 0x190, 0, 0x82);
-    (*(s32 *)(screen + 0x398))++;
+    (screen->counter)++;
     if (mp_menu_input(screen, event)) {
         return 1;
     }
     /* Profile entry can be cancelled if the memory card stops being ready. */
-    if (screen[0x3BC] != 0 && mp_first_card_type != 2) {
+    if (screen->unk_3BC != 0 && mp_first_card_type != 2) {
         setMenuState_006AAA08(0x2C);
         return 1;
     }
@@ -76,19 +77,19 @@ s32 mp_keyboard_input(u8 *screen, s32 event) {
             keyCode = mp_keyboard_events[i];
             /* The high bit marks a special USB key. Ordinary keys carry character codes. */
             if (keyCode == (s32)0x80000039) {
-                mp_keyboard_set_modifiers(screen, screen[0x2A9], screen[0x2A8] ^ 1);
+                mp_keyboard_set_modifiers(screen, screen->shift, screen->caps ^ 1);
             } else if (keyCode == (s32)0x800000E1) {
-                mp_keyboard_set_modifiers(screen, screen[0x2A9] ^ 1, screen[0x2A8]);
+                mp_keyboard_set_modifiers(screen, screen->shift ^ 1, screen->caps);
             } else if (keyCode == (s32)0x800000E2) {
-                pages = *(s32 *)(screen + 0x2B4);
+                pages = screen->pages;
                 if (pages >= 3) {
-                    page = *(s32 *)(screen + 0x2B0);
+                    page = screen->page;
                     if (page < 2) {
-                        *(s32 *)(screen + 0x2B0) = 2;
+                        screen->page = 2;
                     } else {
-                        *(s32 *)(screen + 0x2B0) = page + 1;
+                        screen->page = page + 1;
                         if (page + 1 >= pages) {
-                            *(s32 *)(screen + 0x2B0) = 0;
+                            screen->page = 0;
                         }
                     }
                 }
@@ -101,8 +102,8 @@ s32 mp_keyboard_input(u8 *screen, s32 event) {
                 mp_keyboard_append(screen, 0x20);
                 mp_keyboard_append(screen, 0x20);
             } else if (keyCode == 10) {
-                *(s16 *)(screen + 0x2B8) = 1;
-                mp_strcpy(*(void **)(screen + 0x2C4), mp_keyboard_trim(screen));
+                screen->unk_2B8 = 1;
+                mp_strcpy(screen->unk_2C4, mp_keyboard_trim(screen));
                 setMenuState_006AAA08(0x2C);
                 return 1;
             } else if (keyCode >= 0) {
@@ -121,38 +122,38 @@ s32 mp_keyboard_input(u8 *screen, s32 event) {
             }
         }
     }
-    if ((event == 7 && *(s32 *)(screen + 0x290) == 0x2F) || event == 0xB) {
+    if ((event == 7 && screen->focus == 0x2F) || event == 0xB) {
         level_sound_play_now(3, 0, 0);
-        mp_keyboard_set_modifiers(screen, screen[0x2A9] ^ 1, 0);
+        mp_keyboard_set_modifiers(screen, screen->shift ^ 1, 0);
         return 1;
     }
-    if ((event == 7 && *(s32 *)(screen + 0x290) == 0x30) || event == 0xC) {
+    if ((event == 7 && screen->focus == 0x30) || event == 0xC) {
         level_sound_play_now(3, 0, 0);
-        mp_keyboard_set_modifiers(screen, 0, screen[0x2A8] ^ 1);
+        mp_keyboard_set_modifiers(screen, 0, screen->caps ^ 1);
         return 1;
     }
-    if ((event == 7 && *(s32 *)(screen + 0x290) == 0x31) || event == 0xE) {
+    if ((event == 7 && screen->focus == 0x31) || event == 0xE) {
         level_sound_play_now(3, 0, 0);
         mp_keyboard_append(screen, 0x20);
         return 1;
     }
-    if ((event == 7 && *(s32 *)(screen + 0x290) == 0x32) || event == 6) {
+    if ((event == 7 && screen->focus == 0x32) || event == 6) {
         level_sound_play_now(3, 0, 0);
-        *(s16 *)(screen + 0x2B8) = 1;
-        mp_strcpy(*(void **)(screen + 0x2C4), mp_keyboard_trim(screen));
+        screen->unk_2B8 = 1;
+        mp_strcpy(screen->unk_2C4, mp_keyboard_trim(screen));
         setMenuState_006AAA08(0x2C);
         return 1;
     }
-    if ((event == 7 && *(s32 *)(screen + 0x290) == 0x33) || event == 8) {
+    if ((event == 7 && screen->focus == 0x33) || event == 8) {
         level_sound_play_now(5, 0, 0);
         mp_keyboard_delete(screen);
         return 1;
     }
     if (event == 7) {
-        if (*(s32 *)(screen + 0x290) >= 2) {
-            if (*(s32 *)(screen + 0x290) < 0x2F) {
+        if (screen->focus >= 2) {
+            if (screen->focus < 0x2F) {
                 level_sound_play_now(4, 0, 0);
-                keyData = ((KeyboardData *)screen)->items[*(s32 *)(screen + 0x290)];
+                keyData = ((KeyboardData *)screen)->items[screen->focus];
                 {
                     s32 leadByte = keyData[0x14];
                     s32 trailByte = keyData[0x15];
@@ -165,7 +166,7 @@ s32 mp_keyboard_input(u8 *screen, s32 event) {
             }
         }
     }
-    if ((event == 7 && *(s32 *)(screen + 0x290) == 0x34) || event == 5) {
+    if ((event == 7 && screen->focus == 0x34) || event == 5) {
         if (event == 7) {
             level_sound_play_now(4, 0, 0);
         } else {
@@ -174,7 +175,7 @@ s32 mp_keyboard_input(u8 *screen, s32 event) {
         setMenuState_006AAA08(0x2C);
         return 1;
     }
-    if ((event == 7 && *(s32 *)(screen + 0x290) == 0x35) || event == 0xF) {
+    if ((event == 7 && screen->focus == 0x35) || event == 0xF) {
         level_sound_play_now(3, 0, 0);
         return 1;
     }
@@ -199,11 +200,11 @@ s32 mp_keyboard_input(u8 *screen, s32 event) {
         return 1;
     }
     mp_keyboard_refresh_text(screen);
-    focus = *(s32 *)(screen + 0x290);
+    focus = screen->focus;
     if ((u32)(focus - 2) < 0x32) {
         widget = ((KeyboardData *)screen)->items[focus];
         widget->methods->getPosition(widget, &x, &y);
-        widget = ((KeyboardData *)screen)->items[*(s32 *)(screen + 0x290)];
+        widget = ((KeyboardData *)screen)->items[screen->focus];
         widget->methods->getSize(widget, &width, &height);
         mp_menu_highlight_set(screen, x, y, width, height, 0.026f, 0.25f, 0, 3, 3);
     } else {

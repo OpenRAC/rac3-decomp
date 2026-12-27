@@ -2,6 +2,8 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/rsa/rsa_method_private_decrypt.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/rsa_types.h"
 
 /* declared by functions of L39_004DF158.c, which this file was cut from */
 extern void *CRYPTO_malloc(s32);
@@ -17,7 +19,7 @@ typedef struct RsaPaddingMethod {
 } RsaPaddingMethod;
 
 typedef struct RsaKey_004E3B68 {
-    s32 f0;
+    s32 unk_00;
     s32 modulus[21];
     RsaPaddingMethod *padding;
 } RsaKey_004E3B68;
@@ -34,8 +36,10 @@ extern void BN_bin2bn(s32, u32, BigNum *);
 extern s32 rsa_private_transform(BigNum *, BigNum *, RsaKey_004E3B68 *);
 extern s32 BN_bn2bin(BigNum *, s32);
 
-/* rsa_method_private_decrypt: Handle mode 2 on length input bytes. Decode into out within
- * capacity with options, set out_len and return method status. */
+/*
+ * Handle mode 2 on length input bytes. Decode into out within capacity with options, set out_len
+ * and return method status.
+ */
 s32 rsa_method_private_decrypt(RsaContext *ctx, s32 mode, s32 out, u32 *out_len, u32 capacity, s32 input, u32 length, s32 options) {
     BigNum encoded;
     BigNum decoded;
@@ -59,7 +63,7 @@ s32 rsa_method_private_decrypt(RsaContext *ctx, s32 mode, s32 out, u32 *out_len,
             BN_bin2bn(input, length, &encoded);
             if (rsa_private_transform(&decoded, &encoded, key) == 0) {
                 written = BN_bn2bin(&decoded, out);
-                if (key->padding->decode(out, (s32 *)&width, out, written, width, options) == 0) {
+                if (key->padding->decode(out, &width, out, written, width, options) == 0) {
                     status = 0;
                     *out_len = width;
                 }
@@ -73,10 +77,6 @@ s32 rsa_method_private_decrypt(RsaContext *ctx, s32 mode, s32 out, u32 *out_len,
 /* localdecomp:end func_L39_004E3B68 */
 
 /* localdecomp:start func_L39_004E3CB8 */
-typedef struct BnCtx {
-    u8 _p0[0x10C];
-    s32 options;
-} BnCtx;
 
 typedef struct PaddingMethod_004E3CB8 {
     s32 _p0[2];
@@ -84,7 +84,7 @@ typedef struct PaddingMethod_004E3CB8 {
 } PaddingMethod_004E3CB8;
 
 typedef struct RsaKey {
-    s32 f0;
+    s32 unk_00;
     s32 modulus[17];
     s32 rng;
     s32 options;
@@ -102,8 +102,10 @@ extern BnCtx *BN_CTX_new(void);
 extern void BN_CTX_free(BnCtx *);
 extern s32 bn_mod_exp_dispatch(s32, BigNum *, BigNum *, s32, s32, BnCtx *);
 
-/* rsa_method_public_encrypt: Handle mode 3 by encoding length bytes of input with options and
- * writing a full-width result to out within capacity. Set out_len and return method status. */
+/*
+ * Handle mode 3 by encoding length bytes of input with options and writing a full-width result to
+ * out within capacity. Set out_len and return method status.
+ */
 s32 rsa_method_public_encrypt(RsaContext_004E3CB8 *ctx, s32 mode, u8 *out, s32 *out_len, u32 capacity, s32 input, u32 length, s32 options) {
     BigNum encoded;
     BigNum result;
@@ -162,9 +164,10 @@ extern void CRYPTO_free(void *);
 extern s32 rsa_method_public_decrypt(void *, s32, u8 *, u32 *, s32, void *, s32, s32);
 extern s32 mp_memcmp(void *, void *, s32);
 
-/* rsa_method_compare_signature: Apply the public method to len bytes of signature with options
- * and compare the final expected_len bytes with expected. Store the comparison in matches and
- * return method status. */
+/*
+ * Apply the public method to len bytes of signature with options and compare the final
+ * expected_len bytes with expected. Store the comparison in matches and return method status.
+ */
 s32 rsa_method_compare_signature(void *ctx, s32 unused, void *signature, s32 *matches, s32 len, void *expected, u32 expected_len, s32 options) {
     u32 outlen;
     s32 ok;
@@ -197,7 +200,7 @@ typedef struct PaddingMethod_004E3FC0 {
 } PaddingMethod_004E3FC0;
 
 typedef struct RsaKey_004E3FC0 {
-    s32 f0;
+    s32 unk_00;
     s32 modulus[17];
     s32 rng;
     s32 options;
@@ -211,8 +214,10 @@ typedef struct RsaContext_004E3FC0 {
     RsaKey_004E3FC0 *key;
 } RsaContext_004E3FC0;
 
-/* rsa_method_public_decrypt: Handle modes 4 and 9 on length bytes of input. Decode into out
- * within capacity with options, set out_len and return method status. */
+/*
+ * Handle modes 4 and 9 on length bytes of input. Decode into out within capacity with options, set
+ * out_len and return method status.
+ */
 s32 rsa_method_public_decrypt(void *ctx, s32 mode, u8 *out, u32 *out_len, s32 capacity, void *input, s32 length, s32 options) {
     BigNum encoded;
     BigNum result;
@@ -231,11 +236,11 @@ s32 rsa_method_public_decrypt(void *ctx, s32 mode, u8 *out, u32 *out_len, s32 ca
     BN_init(&result);
     key = ((RsaContext_004E3FC0 *)ctx)->key;
     width = (BN_num_bits(key->modulus) + 7) / 8;
-    if ((u32)capacity < (u32)width) {
+    if (capacity < (u32)width) {
         status = 1;
         goto done;
     }
-    if ((u32)width < (u32)length) {
+    if (width < (u32)length) {
         status = 1;
         goto done;
     }
@@ -271,8 +276,10 @@ done:
 /* localdecomp:start func_L39_004E4160 */
 extern void mp_memset(void *, s32, s32);
 
-/* rsa_pad_type_one: Place length bytes from src in a type 1 signature block of capacity bytes at
- * dst. Return zero or 1 if space is insufficient. */
+/*
+ * Place length bytes from src in a type 1 signature block of capacity bytes at dst. Return zero or
+ * 1 if space is insufficient.
+ */
 s32 rsa_pad_type_one(void *unused, u8 *dst, s32 capacity, u8 *src, s32 length) {
     s32 i;
     s32 padding;
@@ -296,8 +303,10 @@ s32 rsa_pad_type_one(void *unused, u8 *dst, s32 capacity, u8 *src, s32 length) {
 /* localdecomp:end func_L39_004E4160 */
 
 /* localdecomp:start func_L39_004E4218 */
-/* rsa_unpad_type_one: Check the type 1 signature block of length bytes at src against width.
- * Return zero with payload in dst and out_len or 2 on format error. */
+/*
+ * Check the type 1 signature block of length bytes at src against width. Return zero with payload
+ * in dst and out_len or 2 on format error.
+ */
 s32 rsa_unpad_type_one(u8 *dst, s32 *out_len, u8 *src, s32 length, s32 width) {
     s32 i;
     u8 *cursor;
@@ -336,8 +345,10 @@ err:
 /* localdecomp:start func_L39_004E42D8 */
 extern s32 crypto_random_bytes(void *, void *, s32);
 
-/* rsa_pad_type_two: Use rng to prepare a type 2 block of capacity bytes in dst from length bytes
- * at src. Return zero or an error for missing space or generator. */
+/*
+ * Use rng to prepare a type 2 block of capacity bytes in dst from length bytes at src. Return zero
+ * or an error for missing space or generator.
+ */
 s32 rsa_pad_type_two(void *rng, u8 *dst, s32 capacity, u8 *src, s32 length) {
     s32 i;
     s32 padding;
@@ -370,8 +381,10 @@ s32 rsa_pad_type_two(void *rng, u8 *dst, s32 capacity, u8 *src, s32 length) {
 /* localdecomp:end func_L39_004E42D8 */
 
 /* localdecomp:start func_L39_004E43F0 */
-/* rsa_unpad_type_two: Check the type 2 block of length bytes at src against width. Return zero
- * with payload in dst and out_len or 2 on format error. */
+/*
+ * Check the type 2 block of length bytes at src against width. Return zero with payload in dst and
+ * out_len or 2 on format error.
+ */
 s32 rsa_unpad_type_two(u8 *dst, s32 *out_len, u8 *src, s32 length, s32 width) {
     s32 i;
     u8 *cursor;
@@ -430,8 +443,10 @@ typedef struct RsaContext_004E44A8 {
     RsaKey_004E44A8 *key;
 } RsaContext_004E44A8;
 
-/* rsa_method_query: Write the indexed method name or RSA modulus width to out for commands 0x102
- * and 0x103. Return zero or 2 for an unknown command. */
+/*
+ * Write the indexed method name or RSA modulus width to out for commands 0x102 and 0x103. Return
+ * zero or 2 for an unknown command.
+ */
 s32 rsa_method_query(RsaContext_004E44A8 *ctx, s32 cmd, s32 index, void *out) {
     RsaKey_004E44A8 *key = ctx->key;
     ModExpEngine *engine;
@@ -470,17 +485,14 @@ s32 rsa_method_query(RsaContext_004E44A8 *ctx, s32 cmd, s32 index, void *out) {
 typedef struct CryptoAttrInitView_004E4568 {
     s32 words[6];
 } CryptoAttrInitView_004E4568;
-extern void mp_memset(void *, s32, s32);
 
-/* crypto_attr_init: Clear all six words of the attribute record before use. */
+/* Clear all six words of the attribute record before use. */
 void crypto_attr_init(CryptoAttrInitView_004E4568 *record) {
     mp_memset(record, 0, sizeof(CryptoAttrInitView_004E4568));
 }
 /* localdecomp:end func_L39_004E4568 */
 
 /* localdecomp:start func_L39_004E4578 */
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
 extern void mp_memcpy(void *, void *, s32);
 
 typedef struct CryptoAttr {
@@ -492,8 +504,10 @@ typedef struct CryptoAttr {
     s32 flags;
 } CryptoAttr;
 
-/* crypto_attr_set: Set group, id and length in record. Flag 2 requests a copy of data. Return
- * zero on success or 1 on allocation failure. */
+/*
+ * Set group, id and length in record. Flag 2 requests a copy of data. Return zero on success or 1
+ * on allocation failure.
+ */
 s32 crypto_attr_set(CryptoAttr *record, s32 group, s32 id, void *data, s32 length, s32 flags) {
     void *copy;
 
@@ -526,7 +540,7 @@ s32 crypto_attr_set(CryptoAttr *record, s32 group, s32 id, void *data, s32 lengt
 
 /* localdecomp:start func_L39_004E4688 */
 typedef struct CryptoAttrsCopyView_004E4688 {
-    u8 f0[4];
+    u8 unk_00[4];
     int count;
     u8 capacity_bytes[4];
     void **items;
@@ -535,14 +549,16 @@ extern void *crypto_attrs_new(void);
 extern void crypto_attrs_free(void *);
 extern int crypto_attrs_insert(void *, void *, int);
 
-/* crypto_attrs_copy: Copy each attribute from src to dst with flags. Allocate dst if absent and
- * return the collection or null on error. */
+/*
+ * Copy each attribute from src to dst with flags. Allocate dst if absent and return the collection
+ * or null on error.
+ */
 void *crypto_attrs_copy(void *dst, CryptoAttrsCopyView_004E4688 *src, int flags)
 {
     void *result;
     int count;
     int index;
-    void *entry;
+    struct CryptoAttrsRecord *entry;
     if (!dst) {
         result = crypto_attrs_new();
         if (!result)
@@ -571,8 +587,7 @@ fail:
 /* localdecomp:end func_L39_004E4688 */
 
 /* localdecomp:start func_L39_004E4748 */
-/* crypto_attr_free: Free owned data in record and release the record itself if its ownership bit
- * is set. */
+/* Free owned data in record and release the record itself if its ownership bit is set. */
 void crypto_attr_free(CryptoAttr *record) {
     if ((record->flags & 2) && record->data != 0) {
         CRYPTO_free(record->data);
@@ -584,26 +599,26 @@ void crypto_attr_free(CryptoAttr *record) {
 /* localdecomp:end func_L39_004E4748 */
 
 /* localdecomp:start func_L39_004E47A8 */
-extern void *CRYPTO_malloc(s32);
-extern void mp_memset(void *, s32, s32);
 
-/* from rac4-decomp's func_L00_005205A8 (by way of the nonmatching/levels draft) */
-/* crypto_attrs_new: Return a zeroed, heap-owned attribute collection for DH or RSA parameters,
- * or null on allocation failure. */
+/* from rac4-decomp's func_L00_005205A8 */
+/*
+ * Return a zeroed, heap-owned attribute collection for DH or RSA parameters, or null on allocation
+ * failure.
+ */
 void *crypto_attrs_new(void) {
-    void *attrs = CRYPTO_malloc(0x18);
+    struct CryptoAttrsNewAttrs *attrs = CRYPTO_malloc(0x18);
     if (attrs == 0) {
         return 0;
     }
     mp_memset(attrs, 0, 0x18);
-    *(s32 *)((u8 *)attrs + 0x14) = 1;
+    attrs->unk_14 = 1;
     return attrs;
 }
 /* localdecomp:end func_L39_004E47A8 */
 
 /* localdecomp:start func_L39_004E47F8 */
 typedef struct CryptoAttrs {
-    s32 f0;
+    s32 unk_00;
     s32 count;
     s32 capacity;
     CryptoAttr **items;
@@ -612,8 +627,7 @@ typedef struct CryptoAttrs {
 } CryptoAttrs;
 extern void crypto_attr_free(CryptoAttr *);
 
-/* crypto_attrs_free: Release each attribute in collection, its backing arrays and the collection
- * itself if owned. */
+/* Release each attribute in collection, its backing arrays and the collection itself if owned. */
 void crypto_attrs_free(void *collection) {
     CryptoAttrs *attrs = collection;
     s32 i;

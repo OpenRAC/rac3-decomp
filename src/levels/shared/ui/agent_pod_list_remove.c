@@ -7,24 +7,16 @@
 #include "names/levels/single/d_l01_001eaa00.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/ui/agent_pod_list_remove.h"
+#include "pvars/shared_render.h"
+#include "pvars/shared_ui.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_ui_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapon.h"
+#include "structs/ui_types.h"
 
-typedef int s128 __attribute__((mode(TI)));
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) S_38C110v;
-
-typedef struct {
-    s32 a[12];
-} AgentPodList;
-
-typedef struct {
-    u8 unk0;
-    u8 type;
-    u8 pad[238];
-} AgentsWeaponRow;
 
 extern void projectile_curve_release(int);
 extern void moby_remove(void *);
@@ -32,7 +24,7 @@ extern void moby_remove(void *);
 
 /* localdecomp:start func_L01_0035E450 */
 /* small for gcc (retail builds its address with one la, which Ps2EeAs expands in place) */
-extern AgentPodList agent_pod_list __attribute__((section(".sdata")));
+extern AgentPodListFullAgentPodList agent_pod_list __attribute__((section(".sdata")));
 
 /* Takes a pod out of the 12-slot list of live agent pods: clears the first slot that holds it. */
 void agent_pod_list_remove(u8 *pod)
@@ -49,7 +41,6 @@ void agent_pod_list_remove(u8 *pod)
 /* localdecomp:end func_L01_0035E450 */
 
 /* localdecomp:start func_L01_0035E488 */
-extern void moby_remove(void *);
 extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void projectile_curve_release(s32);
@@ -57,24 +48,23 @@ extern void agent_pod_list_remove(u8 *);
 
 /* Removes an Agents of Doom pod: unless it landed in a liquid it explodes, then its curve slot
    is freed and it leaves the pod list. */
-void agent_pod_open(u8 *pod) {
-    u8 *vars = *(u8 **)(pod + 0x68);
+void agent_pod_open(struct Moby *pod) {
+    struct AgentPodVars *vars = pod->pvar;
 
-    if (*(s32 *)(vars + 0x24) == 0) {
-        explosion_spawn(pod + 16, 0, 0, 0, 0, 30, 0, 0, 0.75f, 0.0f, 0.0f, 2.0f,
+    if (vars->landed == 0) {
+        explosion_spawn(&pod->position, 0, 0, 0, 0, 30, 0, 0, 0.75f, 0.0f, 0.0f, 2.0f,
                       0, 0, 0, 0, 0, 0, 0x10000, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00, 0xFF6430, 0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
     }
-    projectile_curve_release(*(s32 *)(vars + 0x2C));
-    agent_pod_list_remove(pod);
+    projectile_curve_release(vars->shadow);
+    agent_pod_list_remove((u8 *)pod);
     ((void (*)(u8 *))moby_remove)(pod);
 }
 /* localdecomp:end func_L01_0035E488 */
 
 /* localdecomp:start func_L01_0035E598 */
-extern AgentPodList agent_pod_list __attribute__((section(".sdata")));
 extern s32 agent_pod_list_full(void);
 extern s32 rand_below(s32);
-extern void agent_pod_open(u8 *m);
+extern void agent_pod_open(struct Moby *m);
 
 /* Puts a new pod in the 12-slot list of live agent pods: in its first free slot, or, when the
    list is full, in a random one after removing the pod that was there. */
@@ -93,7 +83,7 @@ void agent_pod_list_add(u8 *pod)
         return;
     }
     slot = &agent_pod_list.a[rand_below(12)];
-    agent_pod_open((u8 *)*slot);
+    agent_pod_open(*slot);
     *slot = (s32)pod;
 }
 /* localdecomp:end func_L01_0035E598 */
@@ -102,45 +92,47 @@ LINKER_REMNANT("asm/levels", func_L01_0035E630);
 
 /* localdecomp:start func_L01_0035E638 */
 typedef struct {
-    s128 velocity; /* u a frame */
+    vu0_q velocity; /* u a frame */
     f32 phase;     /* a random start */
     s32 ticks;
-    s32 x18;
+    s32 unk_18;
     s32 owner;     /* who fired it */
-    s32 x20;
+    s32 unk_20;
     f32 damage;    /* a flat damage */
     s32 flags;     /* its damage flags */
 } EnemyBulletVars;
 
 /* moby_spawn; an alias, because a later block of this file declares it with its own moby type */
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern f32 rand_angle(void);
-extern void moby_sounds_stop(u8 *a0, s32 a1);
+extern void moby_sounds_stop(struct Moby *a0, s32 a1);
 
-/* enemy_bullet_spawn: a small bullet (class 0x1855), the agents' and the Nitro Eruptor's,
-   at pos flying at velocity, owned by owner, doing a flat damage with these flags. */
-u8 *enemy_bullet_spawn(s32 owner, s128 *pos, s128 *velocity, f32 damage, s32 flags)
+/*
+ * A small bullet (class 0x1855), the agents' and the Nitro Eruptor's, at pos flying at velocity,
+ * owned by owner, doing a flat damage with these flags.
+ */
+struct Moby *enemy_bullet_spawn(s32 owner, vu0_q *pos, vu0_q *velocity, f32 damage, s32 flags)
 {
-    u8 *bullet = moby_spawn(0x1855, 0x80);
-    EnemyBulletVars *vars;
+    struct Moby *bullet = moby_spawn(0x1855, 0x80);
+    struct EnemyBulletVars *vars;
 
     if (bullet != 0) {
         s32 opaque = 0xFF;
 
-        bullet[0x20] = 0;
-        *(u16 *)(bullet + 0x32) = opaque;
-        bullet[0x30] = opaque;
-        vars = *(EnemyBulletVars **)(bullet + 0x68);
-        *(s128 *)(bullet + 0x10) = *pos;
-        vars->velocity = *velocity;
+        bullet->state = 0;
+        bullet->draw_dist = opaque;
+        bullet->update_dist = opaque;
+        vars = bullet->pvar;
+        *(vu0_q *)&bullet->position = *pos;
+        *(vu0_q *)&vars->velocity = *velocity;
         vars->flags = flags;
-        vars->owner = owner;
+        *(s32 *)&vars->owner = owner;
         vars->phase = rand_angle();
         vars->damage = damage;
         vars->ticks = 0;
-        vars->x18 = 0;
-        *(void **)(bullet + 0x98) = 0;
-        *(u16 *)(bullet + 0x34) = (*(u16 *)(bullet + 0x34) | 0x41) & ~0x1000;
+        vars->unk_18 = 0;
+        bullet->collision = 0;
+        bullet->mode_flags = (bullet->mode_flags | 0x41) & ~0x1000;
         moby_sounds_stop(bullet, 1);
     }
     return bullet;
@@ -150,117 +142,95 @@ u8 *enemy_bullet_spawn(s32 owner, s128 *pos, s128 *velocity, f32 damage, s32 fla
 /* localdecomp:start func_L01_0035E710 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad_0[0x18];
-    u8 b18;
-    u8 b19;
-    s16 source_class;
-    u8 pad_1C[0x30 - 0x1C];
-} EnemyBulletDamageInfo;
 
-typedef struct EnemyBulletMobyView {
-    u8 pad_0[0x24];
-    u8 *pclass;
-    u8 pad_28[0x68 - 0x28];
-    u8 *vars;
-    u8 pad_6C[0x98 - 0x6C];
-    void *coll_record;
-    u8 pad_9C[0xAA - 0x9C];
-    s16 class_id;
-} EnemyBulletMobyView;
-
-typedef struct {
-    u8 pad_0[0x18];
-    EnemyBulletMobyView *moby;
-} EnemyBulletCollisionResult;
-
-extern u8 hero[];
-extern EnemyBulletCollisionResult coll_result;
+extern struct Hero hero;
+extern struct CollResult coll_result;
 extern u8 agents_weapon_row[];
-extern AgentsWeaponRow weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 
 /* Updates an agent's small bullet: moves it, damages what it hits (never the hero or its owner),
    and removes it after a hit, on leaving the level, after 150 frames or more than 80 u from the
    hero. While in view it queues the bullet and its trail for drawing. */
-void enemy_bullet_update(u8 *bullet) {
+void enemy_bullet_update(struct Moby *bullet) {
     extern s32 hero_ground_carry_check(void);
     extern void vec_copy_unless_flag(void *, void *);
     extern s32 coll_line(void *, void *, s32, void *, s32);
-    extern void vec_scale(s128 *, s128 *, f32);
-    extern void damage_info_fill(EnemyBulletDamageInfo *, u8 *, s32, f32, void *);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
+    extern void damage_info_fill(EnemyBulletDamageInfo *, struct Moby *, s32, f32, void *);
     extern s32 ball_damage(void *, s32, f32, void *, void *);
     extern f32 vec_distance_squared(void *, void *);
-    extern void agent_bullet_hit_embers(S_38C110v *);
+    extern void agent_bullet_hit_embers(vu0_v4 *);
     extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
         s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
     extern void moby_remove(void *);
     extern s32 sphere_frustum_classify(void *, f32);
     extern void draw_callback_add(void *, void *);
-    extern void agent_bullet_draw(u8 *);
-    extern void agent_bullet_trail(u8 *, s128 *, s128 *);
+    extern void agent_bullet_draw(struct Moby *);
+    extern void agent_bullet_trail(struct Moby *, vu0_q *, vu0_q *);
 
-    S_38C110v previous_position;
-    S_38C110v push;
+    vu0_v4 previous_position;
+    vu0_v4 push;
     EnemyBulletDamageInfo damage;
-    u8 *vars = *(u8 **)(bullet + 0x68);
-    u8 *ratchet, *hero_after;
+    struct EnemyBulletVars *vars = bullet->pvar;
+    struct Hero *ratchet;
+    struct Hero *hero_after;
 
-    switch (bullet[0x20]) {
+    switch (bullet->state) {
     case 0:
     {
-        S_38C110v *previous_ptr;
-        previous_position = *(S_38C110v *)(bullet + 0x10);
+        vu0_v4 *previous_ptr;
+        previous_position = *(vu0_v4 *)&bullet->position;
         previous_ptr = &previous_position;
-        vec_add_ba(bullet + 0x10, vars, bullet + 0x10);
+        vec_add_ba(&bullet->position, vars, &bullet->position);
         if (hero_ground_carry_check()) {
-            vec_copy_unless_flag(bullet + 0x10, bullet + 0x10);
+            vec_copy_unless_flag(&bullet->position, &bullet->position);
         }
-        if (*(f32 *)(bullet + 0x10) < 2.0f || *(f32 *)(bullet + 0x10) > 1021.0f ||
-            *(f32 *)(bullet + 0x14) < 2.0f || *(f32 *)(bullet + 0x14) > 1021.0f ||
-            *(f32 *)(bullet + 0x18) < 2.0f || *(f32 *)(bullet + 0x18) > 1021.0f) {
+        if (bullet->position.x < 2.0f || bullet->position.x > 1021.0f ||
+            bullet->position.y < 2.0f || bullet->position.y > 1021.0f ||
+            bullet->position.z < 2.0f || bullet->position.z > 1021.0f) {
             goto destroy;
         }
-        ++*(s32 *)(vars + 0x14);
-        ratchet = hero;
-        *(s32 *)(*(u8 **)(ratchet + 0x25C0) + 0x98) = 0;
-        if (coll_line(previous_ptr, bullet + 0x10, 0x20, bullet, 0)) {
+        ++vars->ticks;
+        ratchet = &hero;
+        ratchet->body_moby->collision = 0;
+        if (coll_line(previous_ptr, &bullet->position, 0x20, bullet, 0)) {
             u8 *hit = (u8 *)coll_result.moby;
-            if (hit == 0 || hit != *(u8 **)(vars + 0x1C)) {
-                *(s128 *)(bullet + 0x10) = *(s128 *)((u8 *)&coll_result + 0x20);
-                bullet[0x20] = 1;
-                push = *(S_38C110v *)vars;
-                vec_scale((s128 *)&push, (s128 *)&push, 3.0f);
+            if (hit == 0 || hit != vars->owner) {
+                *(vu0_q *)&bullet->position = *(vu0_q *)&(&coll_result)->pos.x;
+                bullet->state = 1;
+                push = *(vu0_v4 *)&vars->velocity;
+                vec_scale((vu0_q *)&push, (vu0_q *)&push, 3.0f);
                 push.w = 5627.9248046875f;
-                damage_info_fill(&damage, bullet, *(s32 *)(vars + 0x28), *(f32 *)(vars + 0x24), &push);
-                damage.source_class = *(u16 *)(bullet + 0xAA);
-                damage.b19 = 1;
-                damage.b18 = 0;
+                damage_info_fill(&damage, bullet, vars->flags, vars->damage, &push);
+                damage.source_class = (u16)bullet->oclass;
+                damage.unk_19 = 1;
+                damage.unk_18 = 0;
                 if (coll_result.moby != 0) {
-                    if ((u8 *)coll_result.moby != *(u8 **)(vars + 0x1C)) {
-                        ball_damage((u8 *)&coll_result + 0x20, 0, 1.0f, bullet, &damage);
+                    if ((u8 *)coll_result.moby != (u8 *)(void *)vars->owner) {
+                        ball_damage(&coll_result.pos, 0, 1.0f, bullet, &damage);
                     }
                 } else {
-                    ball_damage((u8 *)&coll_result + 0x20, 0, 0.6f, bullet, &damage);
+                    ball_damage(&coll_result.pos, 0, 0.6f, bullet, &damage);
                 }
             }
         }
-        hero_after = hero;
+        hero_after = &hero;
         {
-            u8 *ratchet_moby = *(u8 **)(hero_after + 0x25C0);
-            *(s32 *)(ratchet_moby + 0x98) = *(s32 *)(*(u8 **)(ratchet_moby + 0x24) + 0x10);
+            struct Moby *ratchet_moby = (struct Moby *)hero_after->body_moby;
+            ratchet_moby->collision = ((struct MobyClass *)ratchet_moby->pclass)->collision;
         }
-        if (*(s32 *)(vars + 0x14) < 151) {
-            if (!(vec_distance_squared(bullet + 0x10, hero_after + 0x80) > 6400.0f)) {
+        if (vars->ticks < 151) {
+            if (!(vec_distance_squared(&bullet->position, &hero_after->pos) > 6400.0f)) {
                 break;
             }
         }
         goto destroy;
     }
     case 1:
-        if (((AgentsWeaponRow *)((s32)weapon_table_l01 + agents_weapon_row[0] * 0xF0))->type >= 2) {
-            agent_bullet_hit_embers((S_38C110v *)(bullet + 0x10));
+        if (((struct WeaponRow *)((s32)weapon_table_l01 + agents_weapon_row[0] * 0xF0))->level >= 2) {
+            agent_bullet_hit_embers(&bullet->position);
         } else {
-            explosion_spawn(bullet + 0x10, 0, 5, 2, 2, 2, 2, 0, 0.2f, 0.0f, 0.0f, 0.0f,
+            explosion_spawn(&bullet->position, 0, 5, 2, 2, 2, 2, 0, 0.2f, 0.0f, 0.0f, 0.0f,
                 0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                 0x7F60A0FF, 0x280000FF, 0xFF6430, 0);
         }
@@ -271,12 +241,12 @@ destroy:
     moby_remove(bullet);
     return;
 draw:
-    push = *(S_38C110v *)(bullet + 0x10);
+    push = *(vu0_v4 *)&bullet->position;
     push.w = 0.5f;
     if (sphere_frustum_classify(&push, 96.0f) > 0) {
         draw_callback_add(agent_bullet_draw, bullet);
-        *(S_38C110v *)&damage = *(S_38C110v *)(bullet + 0x10);
-        agent_bullet_trail(bullet, (s128 *)&damage, (s128 *)&previous_position);
+        *(vu0_v4 *)&damage = *(vu0_v4 *)&bullet->position;
+        agent_bullet_trail(bullet, (vu0_q *)&damage, (vu0_q *)&previous_position);
     }
     return;
 }
@@ -286,18 +256,18 @@ LINKER_REMNANT("asm/levels", func_L01_0035EB18);
 
 /* localdecomp:start func_L01_0035EB20 */
 #include "vu0.h"
-extern S_38C110v camera_position;
-/* agent_bullet_hit_embers: twenty embers thrown from where an agent's bullet hit. */
-void agent_bullet_hit_embers(S_38C110v *origin) {
+extern vu0_v4 camera_position;
+/* Twenty embers thrown from where an agent's bullet hit. */
+void agent_bullet_hit_embers(vu0_v4 *origin) {
     extern f32 fast_atan2(f32, f32);
     extern f32 rand_range(f32, f32);
     extern f32 rand_range_signed(f32, f32);
     extern f32 angle_add(f32, f32);
     extern void dir_from_angles(void *, f32, f32, f32);
     extern void particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-    S_38C110v direction;
-    S_38C110v velocity;
-    S_38C110v position;
+    vu0_v4 direction;
+    vu0_v4 velocity;
+    vu0_v4 position;
     f32 heading;
     f32 factor, elevation, yaw;
     s32 kind;
@@ -324,23 +294,22 @@ void agent_bullet_hit_embers(S_38C110v *origin) {
 
 /* localdecomp:start func_L01_0035ED40 */
 #include "vu0.h"
-extern S_38C110v camera_position;
-/* agent_bullet_tracer: the tracer quad behind an agent's bullet, along its velocity. */
-void agent_bullet_tracer(u8 *moby) {
+/* The tracer quad behind an agent's bullet, along its velocity. */
+void agent_bullet_tracer(struct Moby *moby) {
     extern f32 rand_range(f32, f32);
     extern void vec_set_length(void *, void *, f32);
     extern void vec3_cross(void *, void *, void *);
     extern void fx_quad_setup(void *, s32, s32, s32);
     extern void fx_quad_draw(void *, void *, s32);
-    S_38C110v basis[4];
+    vu0_v4 basis[4];
     u8 packet[0x90] __attribute__((aligned(16)));
-    S_38C110v shifted;
-    void *vars=*(void **)(moby+0x68);
+    vu0_v4 shifted;
+    struct AgentBulletVars *vars=moby->pvar;
     f32 width=rand_range(0.14f,0.22f);
     f32 length=rand_range(1.333f,1.5f);
     s32 i;
     vec_set_length(&basis[0],vars,1.0f);
-    vec_sub_ba(&basis[1], &camera_position, moby+0x10);
+    vec_sub_ba(&basis[1], &camera_position, &moby->position);
     vec3_cross(&basis[2],&basis[1],&basis[0]);
     vec_set_length(&basis[2],&basis[2],width);
     vec_set_length(&basis[0],&basis[0],length);
@@ -348,13 +317,13 @@ void agent_bullet_tracer(u8 *moby) {
     *(s32 *)&basis[1].w=0;
     *(s32 *)&basis[2].w=0;
     fx_quad_setup(packet,63,1,128);
-    *(s32 *)(packet+0x50)=0; *(s32 *)(packet+0x54)=0;
-    *(s32 *)(packet+0x58)=0; *(f32 *)(packet+0x5C)=1.0f;
-    *(f32 *)(packet+0x60)=1.0f; *(s32 *)(packet+0x64)=0;
-    *(f32 *)(packet+0x68)=1.0f; *(f32 *)(packet+0x6C)=1.0f;
+    ((struct AgentBulletTracerPacket *)packet)->unk_50=0; ((struct AgentBulletTracerPacket *)packet)->unk_54=0;
+    ((struct AgentBulletTracerPacket *)packet)->unk_58=0; ((struct AgentBulletTracerPacket *)packet)->unk_5C=1.0f;
+    ((struct AgentBulletTracerPacket *)packet)->unk_60=1.0f; ((struct AgentBulletTracerPacket *)packet)->unk_64=0;
+    ((struct AgentBulletTracerPacket *)packet)->unk_68=1.0f; ((struct AgentBulletTracerPacket *)packet)->unk_6C=1.0f;
     for (i=0;i<4;i++) {
         qzero((vu0_q *)packet+i);
-        { S_38C110v *v=(S_38C110v *)packet+i;
+        { vu0_v4 *v=(vu0_v4 *)packet+i;
         if (i<2) *(s32 *)&v->x=0; else v->x=1.0f;
         *(s32 *)&v->y=0;
         if (i&1) v->z=1.0f; else v->z=-1.0f;
@@ -363,19 +332,13 @@ void agent_bullet_tracer(u8 *moby) {
         }
     }
     vec_set_length(&shifted,vars,-1.25f);
-    vec_add_ba(&basis[3], &shifted, moby+0x10);
+    vec_add_ba(&basis[3], &shifted, &moby->position);
     basis[3].w=1.0f;
     fx_quad_draw(packet,basis,0);
 }
 /* localdecomp:end func_L01_0035ED40 */
 
 /* localdecomp:start func_L01_0035EF20 */
-typedef struct {
-    f32 step[4];  /* 0x00: its move a frame */
-    f32 spin;     /* 0x10: the glows' roll */
-    u8 pad_14[4];
-    f32 flown;    /* 0x18: how far it has gone */
-} AgentBulletDrawVars;
 
 __asm__(".extern D_L01_001DD6EC, 4");
 extern s32 agent_bullet_glow_texture;
@@ -391,16 +354,17 @@ __asm__(".extern D_L01_001DD700, 4");
 extern f32 agent_bullet_tracer_distance;
 extern f32 angle_add(f32, f32);
 extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
-extern f32 rand_angle(void);
 extern f32 vec_length(void *);
-extern void agent_bullet_tracer(u8 *);
+extern void agent_bullet_tracer(struct Moby *);
 
-/* agent_bullet_draw: the agents' small bullet (class 0x1855): two glows (texture 57) turning
- * opposite ways, one of 47 at a random roll, all added; its tracer once it has flown far enough. */
-void agent_bullet_draw(u8 *moby)
+/*
+ * The agents' small bullet (class 0x1855): two glows (texture 57) turning opposite ways, one of 47
+ * at a random roll, all added; its tracer once it has flown far enough.
+ */
+void agent_bullet_draw(struct Moby *moby)
 {
-    AgentBulletDrawVars *vars = *(AgentBulletDrawVars **)(moby + 0x68);
-    u8 *position = moby + 0x10;
+    struct AgentBulletVars *vars = moby->pvar;
+    u8 *position = &moby->position;
     f32 height = 0.08f;
 
     /* `agent_bullet_spin_degrees`: degrees a frame */
@@ -419,24 +383,21 @@ void agent_bullet_draw(u8 *moby)
 
 /* localdecomp:start func_L01_0035F048 */
 #include "vu0.h"
-typedef struct { u8 pad[0x57]; u8 player; } AgentsItemRows;
-typedef struct { u8 pad[0x5C]; u8 *id; } AgentTrailTextureTable;
-extern AgentsItemRows item_weapon_rows;
-extern AgentTrailTextureTable particle_type_textures;
-extern AgentsWeaponRow weapon_table_l01[];
-extern S_38C110v hero_gravity_down;
+extern struct ItemWeaponRows item_weapon_rows;
+extern struct ParticleTypeTextures particle_type_textures;
+extern vu0_v4 hero_gravity_down;
 /* Draws the trail of an agent's bullet: a short-lived ember particle every 0.1 u from its
    previous position towards the current one, colored by the gun's level. */
-void agent_bullet_trail(u8 *bullet,s128 *current_position,s128 *previous_position) {
+void agent_bullet_trail(struct Moby *bullet,vu0_q *current_position,vu0_q *previous_position) {
     extern f32 vec_length(void *);
     extern void vec_set_length(void *out,void *in,f32 length);
     extern f32 rand_range_signed(f32,f32);
     extern f32 rand_range(f32,f32);
-    extern void vec_scale(s128 *,s128 *,f32);
+    extern void vec_scale(vu0_q *,vu0_q *,f32);
     extern s32 rand_int(s32,s32);
-    extern s32 func_0013D3E0(void);
-    extern u8 *particle_spawn_ember_0035F048(S_38C110v *,S_38C110v *,s32,s32,u32,s32,f32,f32,f32,f32,f32);
-    S_38C110v head,tail,velocity,position,step;
+    extern s32 random_next(void);
+    extern u8 *particle_spawn_ember_0035F048(vu0_v4 *,vu0_v4 *,s32,s32,u32,s32,f32,f32,f32,f32,f32);
+    vu0_v4 head,tail,velocity,position,step;
     s32 i;
     s32 count;
     s32 kind,life,mode;
@@ -445,9 +406,9 @@ void agent_bullet_trail(u8 *bullet,s128 *current_position,s128 *previous_positio
     u8 *particle;
     f32 length;
     f32 speed;
-    *(s128 *)&head=*current_position;
-    *(s128 *)&tail=*previous_position;
-    length=vec_length(*(void **)(bullet+0x68));
+    *(vu0_q *)&head=*current_position;
+    *(vu0_q *)&tail=*previous_position;
+    length=vec_length(bullet->pvar);
     position=tail;
     count=(s32)(length/0.1f);
     vec_sub_ab(&step, &head, &tail);
@@ -456,18 +417,18 @@ void agent_bullet_trail(u8 *bullet,s128 *current_position,s128 *previous_positio
     while (i<count-2) {
         kind=(s32)rand_range_signed(1.0f,3.0f);
         speed=rand_range(0.1f,0.2f);
-        vec_scale((s128 *)&velocity,(s128 *)&hero_gravity_down,-(speed*0.0200000014f));
+        vec_scale((vu0_q *)&velocity,(vu0_q *)&hero_gravity_down,-(speed*0.0200000014f));
         life=rand_int(3,6);
-        if (func_0013D3E0()&2) {mode=0x40;color=0x4080FF;} else {mode=0x60;color=0x4080FF;}
-        gun_level=((AgentsWeaponRow *)(item_weapon_rows.player*sizeof(AgentsWeaponRow)+(s32)weapon_table_l01))->type;
+        if (random_next()&2) {mode=0x40;color=0x4080FF;} else {mode=0x60;color=0x4080FF;}
+        gun_level=((struct WeaponRow *)(item_weapon_rows.player_57*sizeof(struct WeaponRow)+(s32)weapon_table_l01))->level;
         if (gun_level>=3) {
-            if (func_0013D3E0()&2) {mode=0x40;color=0x407FFF;}
+            if (random_next()&2) {mode=0x40;color=0x407FFF;}
             else {mode=0x60;color=0x4040FF;}
         } else if (gun_level==2) {
-            if (func_0013D3E0()&2) {mode=0x40;color=0x4080FF;}
+            if (random_next()&2) {mode=0x40;color=0x4080FF;}
             else {mode=0x60;color=0x4080FF;}
         } else if (gun_level==1) {
-            if (func_0013D3E0()&2) {mode=0x40;color=0x407F7F;}
+            if (random_next()&2) {mode=0x40;color=0x407F7F;}
             else {mode=0x60;color=0x40AFAF;}
         }
         particle=particle_spawn_ember_0035F048(&position,&velocity,(life*5+2)/6,mode,color,kind,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);

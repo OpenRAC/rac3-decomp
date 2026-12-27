@@ -16,8 +16,10 @@ extern volatile int mp_cd_special_lock;
 extern volatile int mp_cd_ready_lock;
 extern volatile int mp_cd_command;
 
-/* cd_shutdown_semaphores: Signal the disc worker to exit, delete the command semaphores and
- * unregister SIF command 0x80000012. */
+/*
+ * Signal the disc worker to exit, delete the command semaphores and unregister SIF command
+ * 0x80000012.
+ */
 void cd_shutdown_semaphores(void)
 {
     s32 restoreInterrupts;

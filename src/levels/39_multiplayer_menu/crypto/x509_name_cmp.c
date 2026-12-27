@@ -3,16 +3,33 @@
 #include "names/levels/mp_core.h"
 
 /* localdecomp:start func_L39_004F16C0 */
-typedef struct X509NameValue { s32 len; s32 pad4; void *data; } X509NameValue;
-typedef struct X509NameEntry { s32 pad0; void *object; X509NameValue *value; s32 set_index; } X509NameEntry;
-typedef struct X509NameEntryStack { s32 count; X509NameEntry **items; } X509NameEntryStack;
-typedef struct X509Name { s32 pad0; X509NameEntryStack *list; } X509Name;
+typedef struct X509NameValue {
+    /* 0x00 */ s32 len;
+    /* 0x04 */ s32 pad4;
+    /* 0x08 */ void *data;
+} X509NameValue;
+typedef struct X509NameEntry {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ void *object;
+    /* 0x08 */ X509NameValue *value;
+    /* 0x0C */ s32 set_index;
+} X509NameEntry;
+typedef struct X509NameEntryStack {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ X509NameEntry **items;
+} X509NameEntryStack;
+typedef struct X509Name {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ X509NameEntryStack *list;
+} X509Name;
 
 extern s32 mp_memcmp(void *, void *, s32);
 extern s32 obj_cmp_encoding(void *, void *);
 
-/* x509_name_cmp: Compare the names by entry count, values and set indices, then object
- * identifiers. Return the signed ordering or zero if equal. */
+/*
+ * Compare the names by entry count, values and set indices, then object identifiers. Return the
+ * signed ordering or zero if equal.
+ */
 s32 x509_name_cmp(X509Name *left, X509Name *right) {
     s32 i;
     s32 order;

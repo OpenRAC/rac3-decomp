@@ -8,8 +8,10 @@ extern s32 kill_r(s32 *, s32, s32);
 /* localdecomp:start kill_r */
 extern s32 console_signal(s32, s32);
 extern s32 mp_system_errno[];
-/* kill_r: Send signalNumber to process. Return the system result and update errorSlot if
- * delivery failed with an error. */
+/*
+ * Send signalNumber to process. Return the system result and update errorSlot if delivery failed
+ * with an error.
+ */
 s32 kill_r(s32 *errorSlot, s32 process, s32 signalNumber) {
     s32 result;
     mp_system_errno[0] = 0;
@@ -23,8 +25,7 @@ s32 kill_r(s32 *errorSlot, s32 process, s32 signalNumber) {
 
 /* localdecomp:start getpid_r */
 extern s32 console_process_id(void);
-/* getpid_r: Return the system process identifier for default signal delivery. The context is
- * unused. */
+/* Return the system process identifier for default signal delivery. The context is unused. */
 s32 getpid_r(void *unusedContext)
 {
     return console_process_id();

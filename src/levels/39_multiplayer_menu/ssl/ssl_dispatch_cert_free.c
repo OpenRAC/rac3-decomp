@@ -8,8 +8,7 @@ extern s32 ssl_cert_free_hook[];
 /* method-table call with the "no method" error (siblings: `ssl_dispatch_cert_verify`); sibling call j func_004BC6C8 = ee-gcc 2.9 library code */
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* ssl_dispatch_cert_free: Invoke the registered certificate release method. Report a missing
- * method on the error queue. */
+/* Invoke the registered certificate release method. Report a missing method on the error queue. */
 void ssl_dispatch_cert_free(void) {
     if (ssl_cert_free_hook[0] != 0) {
         ((void (*)(void))ssl_cert_free_hook[0])();

@@ -1,28 +1,28 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_layout_text_box(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_init_text_box */
-/* mp_init_text_box: Store the four bounds, anchor position, line height and flags in box. Clear
-   its measured size and subpixel offsets. */
-void mp_init_text_box(s16 *box, s32 top, s32 bottom, s32 left, s32 right, s32 x, s32 y, s32 lineHeight, s32 flags) {
-    box[0] = top;
-    box[1] = bottom;
-    box[2] = left;
-    box[3] = right;
-    box[4] = x;
-    box[5] = y;
-    box[8] = lineHeight;
-    box[9] = flags;
-    box[6] = 0;
-    box[7] = 0;
-    box[10] = 0;
-    box[11] = 0;
+/*
+ * Store the four bounds, anchor position, line height and flags in box. Clear its measured size
+ * and subpixel offsets.
+ */
+void mp_init_text_box(struct MpBoxRecord *box, s32 top, s32 bottom, s32 left, s32 right, s32 x, s32 y, s32 lineHeight, s32 flags) {
+    box->top = top;
+    box->bottom = bottom;
+    box->left = left;
+    box->right = right;
+    box->unk_08 = x;
+    box->unk_0A = y;
+    box->line_height = lineHeight;
+    box->flags = flags;
+    box->unk_0C = 0;
+    box->unk_0E = 0;
+    box->unk_14 = 0;
+    box->unk_16 = 0;
 }
 /* localdecomp:end mp_init_text_box */
 
@@ -43,8 +43,15 @@ typedef struct {
     s16 shadowX;    /* 0x18 */
     s16 shadowY;    /* 0x1A */
 } TextBox;
-typedef struct { u32 pageAndKerning; u32 metrics; } LayoutGlyph;
-typedef struct { s16 nextGlyph; s8 adjustment; u8 end; } LayoutKernPair;
+typedef struct {
+    /* 0x00 */ u32 pageAndKerning;
+    /* 0x04 */ u32 metrics;
+} LayoutGlyph;
+typedef struct {
+    /* 0x00 */ s16 nextGlyph;
+    /* 0x02 */ s8 adjustment;
+    /* 0x03 */ u8 end;
+} LayoutKernPair;
 
 extern s32 mp_decode_glyph(u8 *p, s32 off, s32 *out);
 extern s32 mp_text_width(u8 *, s32, f32);
@@ -83,12 +90,13 @@ __asm__(".extern mp_text_layout_cache_mode, 4");
 extern u8 mp_fit_text_box;
 __asm__(".extern mp_fit_text_box, 1");
 
-/* mp_layout_text_box: Wrap text up to len bytes within the supplied bounds at the requested
-   scales. Record the fitted size and draw visible lines with the text and shadow colours unless
-   measuring only. */
+/*
+ * Wrap text up to len bytes within the supplied bounds at the requested scales. Record the fitted
+ * size and draw visible lines with the text and shadow colours unless measuring only.
+ */
 void mp_layout_text_box(void *box, f32 scaleX, f32 scaleY, long color, char *text, s32 len, unsigned long shadowColor) {
-    TextBox *layout = (TextBox *)box;
-    u8 *bytes = (u8 *)text;
+    TextBox *layout = box;
+    u8 *bytes = text;
     s16 starts[504];
     s16 ends[504];
     s16 colors[504];

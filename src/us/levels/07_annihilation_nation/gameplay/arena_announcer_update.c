@@ -1,39 +1,31 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L07_003304C0 (src/levels/07_annihilation_nation/L07_0032F598.c) */
 /* localdecomp:start func_L07_0032FD90 */
-typedef struct ArenaAnnouncerHeroView {
-    u8 pad0[0x25C4];
-    s32 w25C4;
-    u8 pad25C8[0x2850 - 0x25C8];
-    union {
-        s32 w;
-        u8 b;
-    } u2850;
-} ArenaAnnouncerHeroView;
 typedef struct Obj_3304C0 {
     u8 pad0[0x20];
-    u8 b20;
+    u8 unk_20;
     u8 pad21[0x68 - 0x21];
     u8 *vars;
 } Obj_3304C0;
 typedef struct Vars_3304C0 {
     u8 pad0[0xC0];
-    f32 fC0;
-    f32 fC4;
-    s32 wC8;
-    f32 fCC;
-    s16 hD0;
-    s16 hD2;
-    s16 hD4;
-    s16 hD6;
-    s16 hD8;
+    f32 unk_C0;
+    f32 unk_C4;
+    s32 unk_C8;
+    f32 unk_CC;
+    s16 unk_D0;
+    s16 unk_D2;
+    s16 unk_D4;
+    s16 unk_D6;
+    s16 unk_D8;
     u8 padDA[5];
-    u8 bDF;
+    u8 health;
 } Vars_3304C0;
-extern ArenaAnnouncerHeroView hero_us;
+extern struct Hero hero_us;
 extern s32 D_001D545C_sda_0032FD90;
 __asm__(".extern D_001D545C_sda_0032FD90, 4");
 extern f32 D_001DA9B0_sda;
@@ -51,8 +43,8 @@ extern void arena_announce_big_total_us(void *);
 extern void arena_announce_hero_hurt_us(void *);
 extern s32 sound_stream_queue_idle_frames(void);
 extern s32 arena_announce_idle_us(void *);
-extern s32 func_0037E1D8(s32);
-extern s32 func_003883C8(void *);
+extern s32 rand_below_us(s32);
+extern s32 timer_tick_short_us(void *);
 
 /* Watches the hero while a moby is in states 4 to 7 and triggers one of five reactions when the
  * hero's recent activity counters pass thresholds, each with a random cooldown; the counters decay
@@ -66,8 +58,8 @@ void arena_announcer_update_us(Obj_3304C0 *obj) {
     s32 lt;
 
     vars = (Vars_3304C0 *)obj->vars;
-    if (obj->b20 >= 4 && obj->b20 <= 7) {
-        if (hero_us.w25C4 != 0x74) {
+    if (obj->unk_20 >= 4 && obj->unk_20 <= 7) {
+        if (hero_us.state != 0x74) {
             scale = annihilation_mode_scale(arena_get_mode());
             if (challenge_mode_active() != 0) {
                 n = D_001D545C_sda_0032FD90;
@@ -78,39 +70,39 @@ void arena_announcer_update_us(Obj_3304C0 *obj) {
                 }
                 scale = scale * f;
             }
-            if (vars->hD4 == 0 && 3.0f < vars->fCC) {
+            if (vars->unk_D4 == 0 && 3.0f < vars->unk_CC) {
                 arena_announce_kill_streak_us(obj);
-                vars->hD4 = func_0037E1D8(0x4B0) + 0x960;
-                vars->fCC = 0.0f;
+                vars->unk_D4 = rand_below_us(0x4B0) + 0x960;
+                vars->unk_CC = 0.0f;
             }
-            if (vars->hD2 == 0 && scale * 20.0f < vars->fC4) {
+            if (vars->unk_D2 == 0 && scale * 20.0f < vars->unk_C4) {
                 arena_announce_heavy_damage_us(obj);
-                vars->hD2 = func_0037E1D8(0x4B0) + 0x960;
-                vars->fC4 = 0.0f;
+                vars->unk_D2 = rand_below_us(0x4B0) + 0x960;
+                vars->unk_C4 = 0.0f;
             }
-            if (vars->hD0 == 0 && (10.0f < (f32)vars->wC8 || scale * 40.0f < vars->fC0)) {
+            if (vars->unk_D0 == 0 && (10.0f < (f32)vars->unk_C8 || scale * 40.0f < vars->unk_C0)) {
                 arena_announce_big_total_us(obj);
-                vars->hD0 = func_0037E1D8(0x4B0) + 0x960;
-                vars->wC8 = 0;
-                vars->fC0 = 0.0f;
+                vars->unk_D0 = rand_below_us(0x4B0) + 0x960;
+                vars->unk_C8 = 0;
+                vars->unk_C0 = 0.0f;
             }
-            prev = vars->bDF;
-            lt = hero_us.u2850.w < prev;
-            vars->bDF = hero_us.u2850.b;
-            if (vars->hD6 == 0 && lt) {
+            prev = vars->health;
+            lt = hero_us.health < prev;
+            vars->health = hero_us.health;
+            if (vars->unk_D6 == 0 && lt) {
                 arena_announce_hero_hurt_us(obj);
-                vars->hD6 = func_0037E1D8(0x4B0) + 0x960;
+                vars->unk_D6 = rand_below_us(0x4B0) + 0x960;
             }
-            if (vars->hD8 == 0 && sound_stream_queue_idle_frames() >= 0x384 && arena_announce_idle_us(obj) != 0) {
-                vars->hD8 = func_0037E1D8(0x4B0) + 0x960;
+            if (vars->unk_D8 == 0 && sound_stream_queue_idle_frames() >= 0x384 && arena_announce_idle_us(obj) != 0) {
+                vars->unk_D8 = rand_below_us(0x4B0) + 0x960;
             }
-            vars->fCC = vars->fCC * 0.9f;
-            vars->fC4 = vars->fC4 * 0.9f;
-            func_003883C8(&vars->hD4);
-            func_003883C8(&vars->hD2);
-            func_003883C8(&vars->hD0);
-            func_003883C8(&vars->hD6);
-            func_003883C8(&vars->hD8);
+            vars->unk_CC = vars->unk_CC * 0.9f;
+            vars->unk_C4 = vars->unk_C4 * 0.9f;
+            timer_tick_short_us(&vars->unk_D4);
+            timer_tick_short_us(&vars->unk_D2);
+            timer_tick_short_us(&vars->unk_D0);
+            timer_tick_short_us(&vars->unk_D6);
+            timer_tick_short_us(&vars->unk_D8);
         }
     }
 }

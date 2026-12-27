@@ -20,8 +20,10 @@ extern s16 voice_gain_correction(VoiceHistogram *, s16);
 extern void voice_age_histogram(VoiceHistogram *);
 
 /* localdecomp:start voice_update_activity */
-/* voice_update_activity: Update activity from energy and confidence. Run the speech gate and
- * collect levels for gain control when eligible. Return 0. */
+/*
+ * Update activity from energy and confidence. Run the speech gate and collect levels for gain
+ * control when eligible. Return 0.
+ */
 s32 voice_update_activity(VoiceActivity *activity, f32 energy, f32 confidence)
 {
     f32 mean;
@@ -62,8 +64,10 @@ s32 voice_update_activity(VoiceActivity *activity, f32 energy, f32 confidence)
 extern f32 func_00136D28(f32, f32);
 
 /* localdecomp:start voice_gain_correction */
-/* voice_gain_correction: Return a bounded gain change from the mean of hist and target,
- * defaulting to 176. Ignore differences within 16. */
+/*
+ * Return a bounded gain change from the mean of hist and target, defaulting to 176. Ignore
+ * differences within 16.
+ */
 s16 voice_gain_correction(VoiceHistogram *hist, s16 target)
 {
     s32 positive = target > 0;
@@ -99,8 +103,9 @@ s16 voice_gain_correction(VoiceHistogram *hist, s16 target)
 /* localdecomp:end voice_gain_correction */
 
 /* localdecomp:start voice_add_level */
-/* voice_add_level: Decay the bins of hist and add level in eight-unit steps. Recompute the mean
- * and reset the age. */
+/*
+ * Decay the bins of hist and add level in eight-unit steps. Recompute the mean and reset the age.
+ */
 void voice_add_level(u8 level, VoiceHistogram *hist)
 {
     s32 bin = level >> 3;
@@ -126,14 +131,14 @@ void voice_add_level(u8 level, VoiceHistogram *hist)
 /* localdecomp:end voice_add_level */
 
 /* localdecomp:start voice_histogram_mean */
-/* voice_histogram_mean: Return the mean level stored in histogram. */
+/* Return the mean level stored in histogram. */
 f32 voice_histogram_mean(f32 *histogram) {
     return histogram[1];
 }
 /* localdecomp:end voice_histogram_mean */
 
 /* localdecomp:start voice_age_histogram */
-/* voice_age_histogram: Decay all 33 bins of hist while the last sample is at most 84 frames old. */
+/* Decay all 33 bins of hist while the last sample is at most 84 frames old. */
 void voice_age_histogram(VoiceHistogram *hist)
 {
     s16 bin;
@@ -152,8 +157,10 @@ void voice_age_histogram(VoiceHistogram *hist)
 extern void *(*voice_allocate)(s32, s32);
 
 /* localdecomp:start voice_create_histogram */
-/* voice_create_histogram: Allocate the level histogram and its 33 bins in out. Return 0 or 1 for
- * invalid output or allocation failure. */
+/*
+ * Allocate the level histogram and its 33 bins in out. Return 0 or 1 for invalid output or
+ * allocation failure.
+ */
 s32 voice_create_histogram(VoiceHistogram **out)
 {
     VoiceHistogram *hist;
@@ -180,7 +187,7 @@ s32 voice_create_histogram(VoiceHistogram **out)
 extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_free_histogram */
-/* voice_free_histogram: Free bins and owner at out and clear it. Return 0 or 1 if already empty. */
+/* Free bins and owner at out and clear it. Return 0 or 1 if already empty. */
 s32 voice_free_histogram(VoiceHistogram **out)
 {
     VoiceHistogram *hist = *out;
@@ -201,8 +208,9 @@ s32 voice_free_histogram(VoiceHistogram **out)
 /* localdecomp:end voice_free_histogram */
 
 /* localdecomp:start voice_gate_threshold */
-/* voice_gate_threshold: Choose a quadratic threshold from the noise estimate and mark whether
- * energy exceeds it in gate. */
+/*
+ * Choose a quadratic threshold from the noise estimate and mark whether energy exceeds it in gate.
+ */
 void voice_gate_threshold(VoiceGate *gate, f32 energy)
 {
     f32 noise = gate->noise;
@@ -219,8 +227,10 @@ void voice_gate_threshold(VoiceGate *gate, f32 energy)
 /* localdecomp:end voice_gate_threshold */
 
 /* localdecomp:start voice_gate_attack */
-/* voice_gate_attack: Compare level with sensitivity and the running mean. Require two qualifying
- * frames before gate reports speech. */
+/*
+ * Compare level with sensitivity and the running mean. Require two qualifying frames before gate
+ * reports speech.
+ */
 void voice_gate_attack(s16 sensitivity, VoiceGate *gate, f32 level, f32 mean)
 {
     if (gate->above) {
@@ -251,8 +261,10 @@ void voice_gate_attack(s16 sensitivity, VoiceGate *gate, f32 level, f32 mean)
 /* localdecomp:end voice_gate_attack */
 
 /* localdecomp:start voice_track_noise */
-/* voice_track_noise: Update the noise floor in gate from energy. Follow quiet frames quickly and
- * limit the rise during speech. */
+/*
+ * Update the noise floor in gate from energy. Follow quiet frames quickly and limit the rise
+ * during speech.
+ */
 void voice_track_noise(VoiceGate *gate, f32 energy)
 {
     f32 old = gate->noise;
@@ -307,8 +319,10 @@ void voice_track_noise(VoiceGate *gate, f32 energy)
 /* localdecomp:end voice_track_noise */
 
 /* localdecomp:start voice_gate_release */
-/* voice_gate_release: Open gate when speech reaches sensitivity and keep it open for hold
- * milliseconds after speech ends. Return the active flag. */
+/*
+ * Open gate when speech reaches sensitivity and keep it open for hold milliseconds after speech
+ * ends. Return the active flag.
+ */
 s32 voice_gate_release(s16 sensitivity, u16 hold, VoiceGate *gate, f32 level)
 {
     s32 belowMaximum = sensitivity < 255;
@@ -336,8 +350,10 @@ s32 voice_gate_release(s16 sensitivity, u16 hold, VoiceGate *gate, f32 level)
 /* localdecomp:end voice_gate_release */
 
 /* localdecomp:start voice_can_measure_gain */
-/* voice_can_measure_gain: Return 1 only for enabled gain measurement during active speech with
- * confidence at least 0.45, otherwise 0. */
+/*
+ * Return 1 only for enabled gain measurement during active speech with confidence at least 0.45,
+ * otherwise 0.
+ */
 s32 voice_can_measure_gain(VoiceGate *gate, s16 enabled, f32 confidence)
 {
     s32 update = 0;
@@ -350,8 +366,10 @@ s32 voice_can_measure_gain(VoiceGate *gate, s16 enabled, f32 confidence)
 /* localdecomp:end voice_can_measure_gain */
 
 /* localdecomp:start voice_create_gate */
-/* voice_create_gate: Allocate a speech gate in out. Derive frames per millisecond from rate and
- * samples per frame. Return 0 or 1 on failure. */
+/*
+ * Allocate a speech gate in out. Derive frames per millisecond from rate and samples per frame.
+ * Return 0 or 1 on failure.
+ */
 s32 voice_create_gate(VoiceGate **out, f32 rate, s16 samples)
 {
     VoiceGate *gate;
@@ -378,10 +396,9 @@ s32 voice_create_gate(VoiceGate **out, f32 rate, s16 samples)
 }
 /* localdecomp:end voice_create_gate */
 
-extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_free_gate */
-/* voice_free_gate: Free the gate at data and clear it. Return 0. */
+/* Free the gate at data and clear it. Return 0. */
 s32 voice_free_gate(void **data) {
     if (*data) {
         voice_release(*data);

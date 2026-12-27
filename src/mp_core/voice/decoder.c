@@ -8,8 +8,10 @@ extern const CodecName voice_codec_name;
 extern f32 func_001369D0(f32);
 
 /* localdecomp:start voice_describe_codec */
-/* voice_describe_codec: Fill info for the 3200 bit/s mono codec. A 160-sample frame at 8 kHz
- * takes 64 bits. Return 0 or 6170 for a null pointer. */
+/*
+ * Fill info for the 3200 bit/s mono codec. A 160-sample frame at 8 kHz takes 64 bits. Return 0 or
+ * 6170 for a null pointer.
+ */
 s32 voice_describe_codec(CodecInfo *info)
 {
     if (!info) {
@@ -23,8 +25,8 @@ s32 voice_describe_codec(CodecInfo *info)
     info->sampleBits = 16;
     info->samples = 160;
     info->bitRate = 3200;
-    info->field50 = 64;
-    info->field58 = 64;
+    info->unk_50 = 64;
+    info->unk_58 = 64;
     info->bits = 64;
     info->frames = (u16)func_001369D0(145.0f / 160.0f);
     info->padding = info->frames * 160 - 145;
@@ -37,8 +39,10 @@ s32 voice_describe_codec(CodecInfo *info)
 extern s32 voice_decode_mix_checked(DecoderHandle *, DecoderHandle *, DecoderHandle *, VoiceBuffer *, VoiceBuffer *, VoiceBuffer *, s32, s32, s32);
 
 /* localdecomp:start voice_decode_mix */
-/* voice_decode_mix: Decode left, center and right with their respective buffers and zero reserved
- * arguments. Return the mixer status. */
+/*
+ * Decode left, center and right with their respective buffers and zero reserved arguments. Return
+ * the mixer status.
+ */
 s32 voice_decode_mix(DecoderHandle *left, DecoderHandle *center, DecoderHandle *right,
                   VoiceBuffer *leftBuffer, VoiceBuffer *centerBuffer, VoiceBuffer *rightBuffer) {
     return voice_decode_mix_checked(left, center, right, leftBuffer, centerBuffer, rightBuffer, 0, 0, 0);
@@ -57,9 +61,10 @@ extern void voice_mix_harmonics(f32, s32, f32, s32, f32, s32, s32, s16 *,
 
 /* 0018DF38 passes the three decoders first, then their buffers and three zero slots. */
 /* localdecomp:start voice_decode_mix_checked */
-/* voice_decode_mix_checked: Check each decoder and its matching packet and sample buffer. Mix 160
- * samples into the left buffer. Return 0 or the first validation error. reservedA, reservedB and
- * reservedC are unused. */
+/*
+ * Check each decoder and its matching packet and sample buffer. Mix 160 samples into the left
+ * buffer. Return 0 or the first validation error. reservedA, reservedB and reservedC are unused.
+ */
 s32 voice_decode_mix_checked(DecoderHandle *leftDecoder, DecoderHandle *centerDecoder, DecoderHandle *rightDecoder,
                   VoiceBuffer *left, VoiceBuffer *center, VoiceBuffer *right,
                   s32 reservedA, s32 reservedB, s32 reservedC)
@@ -102,14 +107,14 @@ s32 voice_decode_mix_checked(DecoderHandle *leftDecoder, DecoderHandle *centerDe
     if (left->used >= left->capacity) {
         return 6145;
     }
-    if (left->field12 >= left->capacity) {
+    if (left->position >= left->capacity) {
         return 6150;
     }
     /* Packet bit offsets must fit in one byte. */
-    if (left->field10 >= 8) {
+    if (left->unk_10 >= 8) {
         return 6135;
     }
-    if (left->field14 >= 8) {
+    if (left->bit >= 8) {
         return 6140;
     }
 
@@ -125,13 +130,13 @@ s32 voice_decode_mix_checked(DecoderHandle *leftDecoder, DecoderHandle *centerDe
     if (center->used >= center->capacity) {
         return 6145;
     }
-    if (center->field12 >= center->capacity) {
+    if (center->position >= center->capacity) {
         return 6150;
     }
-    if (center->field10 >= 8) {
+    if (center->unk_10 >= 8) {
         return 6135;
     }
-    if (center->field14 >= 8) {
+    if (center->bit >= 8) {
         return 6140;
     }
 
@@ -147,13 +152,13 @@ s32 voice_decode_mix_checked(DecoderHandle *leftDecoder, DecoderHandle *centerDe
     if (right->used >= right->capacity) {
         return 6145;
     }
-    if (right->field12 >= right->capacity) {
+    if (right->position >= right->capacity) {
         return 6150;
     }
-    if (right->field10 >= 8) {
+    if (right->unk_10 >= 8) {
         return 6135;
     }
-    if (right->field14 >= 8) {
+    if (right->bit >= 8) {
         return 6140;
     }
 
@@ -186,13 +191,14 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0018E250);
 
 extern void *(*voice_allocate)(s32, s32);
 extern u16 voice_handle_count;
-extern s32 voice_vu_mode;
 extern s32 voice_create_synths(VoiceSynth **, VoiceSynth **, VoiceSynth **);
 extern s32 voice_destroy_decoders(DecoderHandle **, DecoderHandle **, DecoderHandle **);
 
 /* localdecomp:start voice_create_decoders */
-/* voice_create_decoders: Allocate handles in first, second and third for the three-way mixer.
- * Return 0, 6170 for missing outputs or 6000 for allocation failure. */
+/*
+ * Allocate handles in first, second and third for the three-way mixer. Return 0, 6170 for missing
+ * outputs or 6000 for allocation failure.
+ */
 s32 voice_create_decoders(DecoderHandle **first, DecoderHandle **second, DecoderHandle **third)
 {
     DecoderHandle *firstHandle;
@@ -267,8 +273,10 @@ extern void (*voice_release)(void *);
 extern s32 voice_release_synths(VoiceSynth **, VoiceSynth **, VoiceSynth **);
 
 /* localdecomp:start voice_destroy_decoders */
-/* voice_destroy_decoders: Validate first, second and third and release their synthesizers and
- * buffers. Return 0 or a handle error. The slots retain their old addresses. */
+/*
+ * Validate first, second and third and release their synthesizers and buffers. Return 0 or a
+ * handle error. The slots retain their old addresses.
+ */
 s32 voice_destroy_decoders(DecoderHandle **first, DecoderHandle **second, DecoderHandle **third)
 {
     DecoderHandle *firstHandle;
@@ -340,8 +348,7 @@ s32 voice_destroy_decoders(DecoderHandle **first, DecoderHandle **second, Decode
 /* localdecomp:end voice_destroy_decoders */
 
 /* localdecomp:start voice_get_synth_byte */
-/* voice_get_synth_byte: Copy the byte at offset 0x5C in handle's synthesis state to out for the
- * mixer. Return 0. */
+/* Copy the byte at offset 0x5C in handle's synthesis state to out for the mixer. Return 0. */
 s32 voice_get_synth_byte(DecoderHandle *handle, u8 *out) {
     *out = ((u8 *)handle->state)[0x5C];
     return 0;

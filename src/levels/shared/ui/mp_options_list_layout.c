@@ -1,24 +1,23 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_options_list_layout.h"
 
 /* localdecomp:start func_L39_005E5118 */
 typedef struct {
-    s32 f0;
-    void *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 a24[4];
-    f32 a34[4];
-    f32 a44[4];
+    s32 unk_00;
+    void *unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 row_count;
+    s32 column_count;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
+    f32 unk_24[4];
+    f32 unk_34[4];
+    f32 unk_44[4];
 } MpOptionsListParams;
 
 __asm__(".extern D_001D8374_sda, 4");
@@ -111,30 +110,30 @@ void mp_options_list_layout(void) {
             break;
         }
     }
-    desc.f0 = 0x200;
+    desc.unk_00 = 0x200;
     mp_weapon_right_column = 4;
     mp_map_scroll_step = 0.139494f;
     mp_tip_box_height = 0.290759f;
-    desc.f4 = mp_text_buffer_get(context);
-    desc.f1C = mp_tip_box_height;
-    desc.f20 = mp_map_scroll_step;
-    desc.f8 = 0x14;
-    desc.fC = mp_weapon_right_column;
-    desc.f10 = mp_weapon_right_column > 8 ? 8 : mp_weapon_right_column;
-    desc.f14 = 2;
-    desc.f18 = 1.0f;
-    desc.a24[0] = mp_splash_panorama_x;
-    desc.a24[1] = mp_splash_scroll_step;
-    desc.a24[2] = 1.0f;
-    desc.a24[3] = 1.0f;
-    desc.a34[0] = mp_splash_logo_left;
-    desc.a34[1] = mp_splash_scroll_step - mp_splash_panorama_x - mp_splash_logo_left;
-    desc.a34[2] = 0.0f;
-    desc.a34[3] = 0.0f;
-    desc.a44[0] = 0.0f;
-    desc.a44[1] = 0.0f;
-    desc.a44[2] = 0.0f;
-    desc.a44[3] = 0.0f;
+    desc.unk_04 = mp_text_buffer_get(context);
+    desc.unk_1C = mp_tip_box_height;
+    desc.unk_20 = mp_map_scroll_step;
+    desc.unk_08 = 0x14;
+    desc.unk_0C = mp_weapon_right_column;
+    desc.row_count = mp_weapon_right_column > 8 ? 8 : mp_weapon_right_column;
+    desc.column_count = 2;
+    desc.unk_18 = 1.0f;
+    desc.unk_24[0] = mp_splash_panorama_x;
+    desc.unk_24[1] = mp_splash_scroll_step;
+    desc.unk_24[2] = 1.0f;
+    desc.unk_24[3] = 1.0f;
+    desc.unk_34[0] = mp_splash_logo_left;
+    desc.unk_34[1] = mp_splash_scroll_step - mp_splash_panorama_x - mp_splash_logo_left;
+    desc.unk_34[2] = 0.0f;
+    desc.unk_34[3] = 0.0f;
+    desc.unk_44[0] = 0.0f;
+    desc.unk_44[1] = 0.0f;
+    desc.unk_44[2] = 0.0f;
+    desc.unk_44[3] = 0.0f;
     list_widget_init(list_widget_get(list_index), &desc);
     k1 = 0.0425f;
     k2 = 0.35f;
@@ -150,14 +149,14 @@ void mp_options_list_layout(void) {
         text_scale = 1.0f;
         mp_memset(column_widths, 0, 8);
         font_select(1);
-        list_widget_fit_columns(desc.f10, desc.f14, mp_splash_scroll_step - mp_splash_panorama_x, &text_scale, column_widths);
+        list_widget_fit_columns(desc.row_count, desc.column_count, mp_splash_scroll_step - mp_splash_panorama_x, &text_scale, column_widths);
         if (text_scale > 1.0f) {
             text_scale = 1.0f;
         }
         u = text_scale;
-        desc.a34[0] = column_widths[0];
-        desc.a34[1] = column_widths[1];
-        desc.f18 = u;
+        desc.unk_34[0] = column_widths[0];
+        desc.unk_34[1] = column_widths[1];
+        desc.unk_18 = u;
         list_widget_init(list_widget_get(list_index), &desc);
         list_widget_set_highlight(list_widget_get(list_index), 0, 0.5f, r, 0.09f, k1, k2);
         list_widget_set_rect(list_widget_get(list_index), a, c, r, b);
@@ -167,8 +166,8 @@ void mp_options_list_layout(void) {
         if (*mp_local_player_count >= 2) {
             u = u + u;
         }
-        for (i = 0; i < desc.f10; i++) {
-            for (j = 0; j < desc.f14; j++) {
+        for (i = 0; i < desc.row_count; i++) {
+            for (j = 0; j < desc.column_count; j++) {
                 list_widget_set_text_size(list_widget_get(list_index), j, i + 1, text_scale, u);
             }
         }

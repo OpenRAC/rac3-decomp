@@ -4,8 +4,18 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_00617CB8 */
-typedef struct { f32 v[4]; } ContainerWidgetRectMp;
-typedef struct { u8 p0[0x10]; f32 x; f32 y; f32 width; f32 height; f32 shadow_x; f32 shadow_y; } ContainerWidgetBoundsMp;
+typedef struct {
+    /* 0x00 */ f32 v[4];
+} ContainerWidgetRectMp;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ f32 x;
+    /* 0x14 */ f32 y;
+    /* 0x18 */ f32 width;
+    /* 0x1C */ f32 height;
+    /* 0x20 */ f32 shadow_x;
+    /* 0x24 */ f32 shadow_y;
+} ContainerWidgetBoundsMp;
 extern void gui_element_get_alignment_front(void *, s32 *, s32 *);
 extern s32 gui_element_test_flags(void *, s32);
 extern void mp_memset(void *, s32, s32);

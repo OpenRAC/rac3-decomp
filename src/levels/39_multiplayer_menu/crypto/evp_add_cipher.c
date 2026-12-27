@@ -1,14 +1,17 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L39_004DEA00 */
 extern void *evp_get_first_word_b(void *);
 extern void *obj_nid2sn(void *);
 extern void *obj_nid2ln(void *);
 extern s32 OBJ_NAME_add(void *, s32, void *);
-/* evp_add_cipher: Register cipher under its short and long names. Return zero on failure or the
- * final registration result. */
+/*
+ * Register cipher under its short and long names. Return zero on failure or the final registration
+ * result.
+ */
 s32 evp_add_cipher(void *cipher)
 {
     void *nid = evp_get_first_word_b(cipher);
@@ -22,13 +25,12 @@ s32 evp_add_cipher(void *cipher)
 /* localdecomp:start func_L39_004DEA68 */
 extern void *gui_screen_get_state(void *);
 extern void *level_widget_get_size(void *);
-extern void *obj_nid2sn(void *);
-extern void *obj_nid2ln(void *);
-extern s32 OBJ_NAME_add(void *, s32, void *);
 
-/* evp_add_digest: Register both names of digest and any distinct key type aliases. Return zero
- * on failure or the final registration result. */
-s32 evp_add_digest(void *digest) {
+/*
+ * Register both names of digest and any distinct key type aliases. Return zero on failure or the
+ * final registration result.
+ */
+s32 evp_add_digest(struct GuiScreenRecord3 *digest) {
     void *nid;
     void *short_name;
     void *alias_nid;

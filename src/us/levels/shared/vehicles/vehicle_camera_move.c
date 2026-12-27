@@ -1,69 +1,46 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/hero.h"
+#include "structs/shared_vehicles_records.h"
+#include "structs/moby.h"
+#include "structs/globals_vehicles.h"
+#include "structs/vehicles_types.h"
 
-/* NTSC-U counterpart of func_L09_00407670 (src/levels/shared/L09_00407670.c) */
-typedef struct {
-    u8 pad0[0x20];
-    u8 *target[4];
-    u8 pad30[0x10];
-    f32 f40[4];
-    f32 f50[4];
-    u8 pad60[0x40];
-    f32 fA0[4];
-    f32 fB0[4];
-    u8 padC0[0x20];
-    f32 fE0[4];
-} Cam_00407D08;
-typedef struct {
-    u8 pad0[0x1C];
-    Cam_00407D08 *cam;
-} VehicleCameraClassRow;
 
 /* localdecomp:start func_L09_004054C8 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x20];
-    u8 *target[4];
-    u8 pad30[0x30];
-    f32 f60[4];
-    f32 f70[4];
-    f32 f80[4];
-    f32 f90[4];
-    f32 fA0[4];
-    f32 fB0[4];
-    f32 fC0[4];
-    f32 fD0[4];
-    f32 fE0[4];
-    f32 fF0[4];
-    s32 i100[4];
-} VehicleCameraData;
 
 __asm__(".extern D_L09_001DF904, 16");
-extern VehicleCameraClassRow *camera_classes_tyhrranosis_us;
-extern u8 hero_us[];
+extern struct CameraClasses *camera_classes_tyhrranosis_us;
+extern struct Hero hero_us;
 extern vu0_v4 vehicle_camera_offset_class_107e_us[];
 extern vu0_v4 vehicle_camera_offsets_us[];
 extern u8 camera_transform_tyhrranosis_us[];
 extern u8 coll_result_tyhrranosis_us[];
 __asm__(".extern D_L09_001DF7B8, 4");
 extern f32 vehicle_camera_fov_default_us;
-/* func_L01_004482A0 is (value, target, rate, gain, damping, cap); this file's later declaration
+/* `game_spring` is (value, target, rate, gain, damping, cap); this file's later declaration
    has the two pointers first, and retail's argument order needs the real one: an alias */
 extern f32 func_L01_00445168_004054C8(f32 *value, f32 target, f32 *rate, f32 gain, f32 damping, f32 cap);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_00388758(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_003888F0(void *, void *, void *);
-extern void func_003886C0(void *, void *, void *, f32);
-extern u8 *func_0037E0B8(void *);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec3_cross_us(void *, void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec4_transform_us(void *, void *, void *);
+extern void vec3_lerp_us(void *, void *, void *, f32);
+extern u8 *moby_damage_record_us(void *);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, s32, f32);
 
-void vehicle_camera_move(u8 *obj)
+
+/* Moves the vehicle camera each frame: eases it toward the class's follow offset (tilted and
+   pulled by jumping and speed), smooths its height, and keeps it from passing through walls. */
+void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
 {
     vu0_v4 off;
     vu0_v4 eye;
@@ -77,23 +54,23 @@ void vehicle_camera_move(u8 *obj)
     s32 idx;
     s32 special;
     s32 hit;
-    u8 *target;
-    u8 *data;
-    u8 *state;
-    u8 *ctx;
+    struct Moby *target;
+    struct VehicleCamera2Vars *data;
+    struct VehicleCameraMotion *state;
+    struct Moby *ctx;
     u8 *x;
     u8 *m;
     u8 *v;
-    u8 *hero;
-    u8 *r;
-    u8 *g;
+    struct Hero *hero;
+    struct Moby *r;
+    struct VehicleCameraMoveRecord *g;
     f32 angle;
     f32 extra;
     f32 bias;
 
-    table = (VehicleCameraData *)camera_classes_tyhrranosis_us[*(s16 *)(obj + 0x84)].cam;
-    idx = *(s32 *)(obj + 0x94);
-    hero = hero_us;
+    table = camera_classes_tyhrranosis_us[obj->unk_84].cam;
+    idx = obj->player;
+    hero = &hero_us;
     special = 0;
     angle = 0.0f;
     extra = 0.0f;
@@ -101,137 +78,137 @@ void vehicle_camera_move(u8 *obj)
     *(vu0_q *)&dir = 0;
     dir.z = 1.0f;
     dir.w = 1.0f;
-    ctx = *(u8 **)(hero + 0xBF8);
-    *(s32 *)(ctx + 0x98) = 0;
+    ctx = hero->own_moby;
+    ctx->collision = 0;
     qzero(&off);
     x = table->target[idx];
     if (x != 0) {
         target = x;
-        if (*(s16 *)(target + 0xAA) == 0x107E) {
-            u8 *w = *(u8 **)(target + 0x68);
+        if (target->oclass == 0x107E) {
+            struct VehicleCamera2Vars *w = target->pvar;
 
-            angle = *(f32 *)(w + 0x350);
-            dir = *(vu0_v4 *)(w + 0x3C0);
+            angle = w->tilt;
+            dir = w->dir;
             off = vehicle_camera_offset_class_107e_us[0];
-        } else if (*(s16 *)(target + 0xAA) == 0x107C || *(s16 *)(target + 0xAA) == 0x1A17) {
+        } else if (target->oclass == 0x107C || target->oclass == 0x1A17) {
             f32 angleGoal = 0.0f;
             f32 offsetGoal = 0.0f;
 
-            data = *(u8 **)(target + 0x68);
+            data = target->pvar;
             special = 1;
-            state = *(u8 **)(data + 0x6D0);
-            if (*(s16 *)(target + 0xAA) == 0x1A17) {
+            state = data->motion;
+            if (target->oclass == 0x1A17) {
                 off.x = 7.0f;
                 off.y = 0.0f;
                 off.z = 2.5f;
                 off.w = 1.0f;
             } else {
-                off = vehicle_camera_offsets_us[*(s16 *)(state + 0x124)];
+                off = vehicle_camera_offsets_us[state->unk_124];
             }
-            if (*(s16 *)(state + 0x128) != 0) {
+            if (state->unk_128 != 0) {
                 angleGoal = 15.0f;
                 offsetGoal = 1.5f;
             }
             bias = 0.0f;
-            func_L01_00445168_004054C8(&table->f60[idx], angleGoal, &table->f70[idx], 0.0014544411f, 0.019392548f, bias);
-            func_L01_00445168_004054C8(&table->f80[idx], offsetGoal, &table->f90[idx], 0.0035f, 0.1f, bias);
-            extra = table->f80[idx];
-            angle = table->f60[idx] * 0.017453292f;
-            table->i100[idx]++;
-            if (*(u8 *)(data + 0x713) == 0 &&
-                *(f32 *)(*(u8 **)(data + 0x720) + 0xC) * 0.016666668f < *(f32 *)(state + 0x138) &&
-                table->i100[idx] < 50) {
-                if (*(s16 *)(state + 0x128) != 0) {
-                    table->fC0[idx] = -1.25f;
+            func_L01_00445168_004054C8(&table->unk_60[idx], angleGoal, &table->unk_70[idx], 0.0014544411f, 0.019392548f, bias);
+            func_L01_00445168_004054C8(&table->unk_80[idx], offsetGoal, &table->unk_90[idx], 0.0035f, 0.1f, bias);
+            extra = table->unk_80[idx];
+            angle = table->unk_60[idx] * 0.017453292f;
+            table->unk_100[idx]++;
+            if (data->unk_713 == 0 &&
+                ((VehicleCameraAimVarsUnk720 *)((VehicleCameraMoveVars *)(data))->unk_720)->unk_0C * 0.016666668f < state->unk_138 &&
+                table->unk_100[idx] < 50) {
+                if (state->unk_128 != 0) {
+                    table->unk_C0[idx] = -1.25f;
                 } else {
-                    table->fC0[idx] = -0.5f;
+                    table->unk_C0[idx] = -0.5f;
                 }
             } else {
-                table->fC0[idx] = -1.5f;
+                table->unk_C0[idx] = -1.5f;
             }
-            if (table->fA0[idx] == vehicle_camera_fov_default_us) {
-                table->i100[idx] = 0;
+            if (table->unk_A0[idx] == vehicle_camera_fov_default_us) {
+                table->unk_100[idx] = 0;
             }
-            bias = table->fC0[idx];
+            bias = table->unk_C0[idx];
         }
     } else {
-        u8 *e = (u8 *)(*(s32 *)(obj + 0x94) * 0x460 + (s32)camera_transform_tyhrranosis_us);
+        VehicleCameraMoveDataView *e = (obj->player * 0x460 + camera_transform_tyhrranosis_us);
 
-        target = *(u8 **)(e + 0x240);
+        target = e->target;
     }
-    pos = *(vu0_v4 *)(target + 0x10);
+    pos = target->position;
     if (special) {
-        func_L01_00445168_004054C8(&table->fE0[*(s32 *)(obj + 0x94)], pos.z, &table->fF0[*(s32 *)(obj + 0x94)], 0.11111111f, 0.041666668f, 0.0f);
-        pos.z = table->fE0[*(s32 *)(obj + 0x94)];
+        func_L01_00445168_004054C8(&table->unk_E0[obj->player], pos.z, &table->unk_F0[obj->player], 0.11111111f, 0.041666668f, 0.0f);
+        pos.z = table->unk_E0[obj->player];
     } else {
-        table->fE0[*(s32 *)(obj + 0x94)] = pos.z;
+        table->unk_E0[obj->player] = pos.z;
     }
     off.x += extra + bias;
-    m = *(u8 **)(obj + 0x70);
+    m = obj->cam_data;
     v = m + 0x70;
-    old = *(vu0_v4 *)(obj + 0x30);
+    old = obj->prev_pos;
     if (angle != 0.0f) {
-        f32 sn = func_00388978(angle);
-        f32 cs = func_00388960(angle);
+        f32 sn = fast_sin_us(angle);
+        f32 cs = fast_cos_us(angle);
         tmp = off;
         off.x = cs * tmp.x - sn * tmp.z;
         off.y = tmp.y;
         off.z = sn * tmp.x + cs * tmp.z;
     }
-    func_003886E8(&mat[0], target + 0xC0, -1.0f);
+    vec_scale_us(&mat[0], &target->matrix[0], -1.0f);
     mat[3] = pos;
     mat[2] = dir;
-    func_00388758(&mat[1], &mat[0], &dir);
-    func_00388830(&mat[1], &mat[1], 1.0f);
-    func_00388758(&mat[0], &mat[2], &mat[1]);
-    func_003888F0(&tmp, &off, mat);
+    vec3_cross_us(&mat[1], &mat[0], &dir);
+    vec_set_length_us(&mat[1], &mat[1], 1.0f);
+    vec3_cross_us(&mat[0], &mat[2], &mat[1]);
+    vec4_transform_us(&tmp, &off, mat);
     vec_sub_ab(&d, &tmp, &pos);
-    func_003886C0(v, v, &d, 0.045f);
-    dir = *(vu0_v4 *)(m + 0x70);
-    vec_add_ab(obj + 0x30, &pos, &dir);
+    vec3_lerp_us(v, v, &d, 0.045f);
+    dir = ((VehicleCameraMoveDataView2 *)m)->dir;
+    vec_add_ab(&obj->prev_pos, &pos, &dir);
     qzero(&eye);
-    r = func_0037E0B8(target);
+    r = moby_damage_record_us(target);
     if (r != 0) {
-        func_003886E8(&eye, target + 0xE0, *(f32 *)(r + 0x10));
+        vec_scale_us(&eye, &target->matrix[2], r->position.x);
     }
     vec_add_ab(&eye, &eye, &pos);
     hit = 0;
-    if (func_003CE740(&eye, obj + 0x30, 4, target, 0)) {
+    if (coll_line_us(&eye, &obj->prev_pos, 4, target, 0)) {
         g = coll_result_tyhrranosis_us;
-        if (*(u8 **)(g + 0x18) == 0 || *(s16 *)(*(u8 **)(g + 0x18) + 0xAA) == 0x1AD6) {
-            vec_sub_ba(&tmp, &eye, g + 0x20);
-            func_00388830(&dir, &tmp, 0.02f);
+        if (g->unk_18 == 0 || ((struct Moby *)g->unk_18)->oclass == 0x1AD6) {
+            vec_sub_ba(&tmp, &eye, &g->unk_1C[4]);
+            vec_set_length_us(&dir, &tmp, 0.02f);
             hit = 1;
-            vec_add_ab(obj + 0x30, g + 0x20, &dir);
+            vec_add_ab(&obj->prev_pos, &g->unk_1C[4], &dir);
         }
     }
-    if (!hit && func_003CE740(&old, obj + 0x30, 4, 0, 0)) {
+    if (!hit && coll_line_us(&old, &obj->prev_pos, 4, 0, 0)) {
         g = coll_result_tyhrranosis_us;
-        if (*(u8 **)(g + 0x18) == 0 || *(s16 *)(*(u8 **)(g + 0x18) + 0xAA) == 0x1AD6) {
-            vec_sub_ba(&tmp, &old, g + 0x20);
-            func_00388830(&dir, &tmp, 0.02f);
-            vec_add_ab(obj + 0x30, g + 0x20, &dir);
+        if (g->unk_18 == 0 || ((struct Moby *)g->unk_18)->oclass == 0x1AD6) {
+            vec_sub_ba(&tmp, &old, &g->unk_1C[4]);
+            vec_set_length_us(&dir, &tmp, 0.02f);
+            vec_add_ab(&obj->prev_pos, &g->unk_1C[4], &dir);
         }
     }
-    if (coll_sphere_push(obj + 0x30, 4, 0, 0.25f)) {
-        u8 *g2 = coll_result_tyhrranosis_us;
+    if (coll_sphere_push(&obj->prev_pos, 4, 0, 0.25f)) {
+        struct VehicleCameraMoveRecord *g2 = coll_result_tyhrranosis_us;
 
-        if (*(u8 **)(g2 + 0x18) == 0) {
-            *(vu0_v4 *)(obj + 0x30) = *(vu0_v4 *)(g2 + 0x30);
+        if (g2->unk_18 == 0) {
+            obj->prev_pos = g2->prev_pos;
         }
-        if (*(u8 **)(g2 + 0x18) != 0 && *(s16 *)(*(u8 **)(g2 + 0x18) + 0xAA) == 0x1AD6) {
+        if (g2->unk_18 != 0 && ((struct Moby *)g2->unk_18)->oclass == 0x1AD6) {
             vu0_v4 push;
 
-            func_00388830(&push, g2 + 0x40, 1.0f);
-            func_003886E8(&push, &push, 0.25f);
-            vec_add_ab(obj + 0x30, obj + 0x30, &push);
+            vec_set_length_us(&push, (u8 *)g2 + 0x40, 1.0f);
+            vec_scale_us(&push, &push, 0.25f);
+            vec_add_ab(&obj->prev_pos, &obj->prev_pos, &push);
         }
     }
     {
-        u8 *h = hero_us;
-        u8 *moby = *(u8 **)(h + 0xBF8);
+        struct Hero *h = &hero_us;
+        struct Moby *moby = h->own_moby;
 
-        *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+        moby->collision = moby->pclass->collision;
     }
 }
 /* localdecomp:end func_L09_004054C8 */

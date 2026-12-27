@@ -2,11 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L01_0043AB98 */
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec4;
 
 extern s32 hero_moby[];
 extern f32 hero_light_tilt_direction[];
@@ -17,7 +15,7 @@ extern f32 fast_sin(f32);
 
 /* Sets the direction at `hero_light_tilt_direction` to a mostly downward vector tilted toward the horizontal
    direction of the hero moby's light. Probably the shadow direction. */
-void func_L01_0043AB98(void)
+void gfx_compute_light_direction(void)
 {
     Vec4 light_dir;
     f32 angle;

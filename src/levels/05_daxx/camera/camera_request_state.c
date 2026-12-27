@@ -2,45 +2,42 @@
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l05_001e2700.h"
+#include "structs/daxx_records.h"
+#include "vu0.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L05_003E63C0 */
-typedef int u128_t __attribute__((mode(TI)));
 
-typedef struct CameraViewPoint {
-    u8 pad00[0x10];
-    f32 pos[4];
-} CameraViewPoint;
 
-typedef struct CameraViewSlot {
-    u8 pad00[0x50];
-    char *camera;
-    u8 pad54[0x180 - 0x54];
-    CameraViewPoint sub;
-    u8 pad1A0[0x460 - 0x1A0];
-} CameraViewSlot;
 
-extern CameraViewSlot camera_position[];
+extern struct CameraPosition camera_position[];
 extern void position_to_spherical(void *, void *, void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ void *unk_04;
+} CameraRequestStateBlend;
+
 
 /* Requests a new camera state for one view. State 2 just records arg; state 3 also copies the
    view's point and stores its spherical coordinates relative to the view named at camera +0x94. */
 void camera_request_state(int view_index, int state, void *arg)
 {
-    CameraViewSlot *view = &camera_position[view_index];
-    char *camera = view->camera;
-    char *camera_data = *(char **)(camera + 0x70);
-    char *blend = camera_data + 0xE0;
-    *(u8 *)(camera + 0x88) = state;
+    struct CameraPosition *view = &camera_position[view_index];
+    struct CameraRequestRecord *camera = view->camera;
+    struct CameraRequestStateCameraData *camera_data = camera->camera_data;
+    CameraRequestStateBlend *blend = &camera_data->unk_E0;
+    camera->state = state;
     if (state == 2) {
-        *(void **)(blend + 4) = arg;
-        *(void **)(camera_data + 0xE0) = arg;
+        blend->unk_04 = arg;
+        camera_data->unk_E0 = arg;
     } else if (state == 3) {
-        CameraViewPoint *view_sub;
-        *(u128_t *)(camera_data + 0x110) = *(u128_t *)camera_position[view_index].sub.pos;
-        view_sub = &camera_position[view_index].sub;
-        position_to_spherical(camera_data + 0xFC, &camera_position[*(int *)(camera + 0x94)], view_sub->pos);
-        *(void **)(blend + 4) = arg;
-        *(void **)(camera_data + 0xE0) = arg;
+        struct CameraPositionUnk180 *view_sub;
+        *(vu0_q *)&camera_data->unk_110 = *(vu0_q *)camera_position[view_index].view_sub.pos;
+        view_sub = &camera_position[view_index].view_sub;
+        position_to_spherical(&camera_data->unk_E4[24], &camera_position[camera->camera_position_index], view_sub->pos);
+        blend->unk_04 = arg;
+        camera_data->unk_E0 = arg;
     }
 }
 /* localdecomp:end func_L05_003E63C0 */

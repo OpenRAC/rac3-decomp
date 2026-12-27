@@ -5,6 +5,10 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/armor_change.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/globals_save.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L01_00425978 */
 extern s32 moby_class_table[];
@@ -21,8 +25,8 @@ extern void armor_attach(s32, s32);
    moby at D_001A5E80, from the setting at `player_bolts`+0x78 when that is 1 to 3. */
 void armor_change(s32 armor)
 {
-    u8 *moby;
-    u8 *state;
+    struct Moby *moby;
+    struct PlayerBolt *state;
     s32 flags;
 
     armor_load(armor);
@@ -32,24 +36,20 @@ void armor_change(s32 armor)
     moby = D_001A5E80[0];
     if (moby != 0) {
         state = player_bolts;
-        flags = moby[126] & 0x8F;
-        moby[126] = flags;
-        if ((u32)(*(s32 *)(state + 120) - 1) < 3) {
-            moby[126] = flags | ((*(s32 *)(state + 120) << 4) | 0x80);
+        flags = moby->armor_tint & 0x8F;
+        moby->armor_tint = flags;
+        if ((u32)(state->unk_78 - 1) < 3) {
+            moby->armor_tint = flags | ((state->unk_78 << 4) | 0x80);
         }
     }
 }
 /* localdecomp:end func_L01_00425978 */
 
 /* localdecomp:start func_L01_00425A08 */
-extern void armor_attach(s32, s32);
-extern s32 moby_class_table[];
-typedef int s128_422C60 __attribute__((mode(TI)));
 
 extern u8 inferno_hero_class_slot[];
 extern s32 D_L01_00200670[];
-extern s128_422C60 moby_class_slot_texture_indices[];
-extern s32 hero_armor_buffer[];
+extern vu0_q moby_class_slot_texture_indices[];
 extern void fill_words(void *, s32, s32);
 
 /* Switches the hero's look for Inferno Mode. When on, gives the hero class (slot 0) the packet
@@ -64,7 +64,7 @@ void hero_mesh_swap(s32 on) {
         ((u8 * *)&moby_class_table)[0][5] = ((u8 * *)&moby_class_table)[class_slot][5];
         ((u8 * *)&moby_class_table)[0][6] = ((u8 * *)&moby_class_table)[class_slot][6];
         ((u8 * *)&moby_class_table)[0][7] = ((u8 * *)&moby_class_table)[class_slot][7];
-        *(s32 *)(((u8 * *)&moby_class_table)[0] + 32) = *(s32 *)(((u8 * *)&moby_class_table)[class_slot] + 32);
+        *(s32 *)&((struct Moby *)((u8 * *)&moby_class_table)[0])->state = *(s32 *)&((struct Moby *)((u8 * *)&moby_class_table)[class_slot])->state;
         D_L01_00200670[0] = D_L01_00200670[class_slot];
         moby_class_slot_texture_indices[0] = moby_class_slot_texture_indices[class_slot];
     } else {
@@ -79,17 +79,9 @@ void hero_mesh_swap(s32 on) {
 /* localdecomp:start func_L01_00425B18 */
 #include "vu0.h"
 typedef unsigned int U64_00425B18 __attribute__((mode(DI)));
-typedef struct { s32 sector; s32 size; } ArmorWadEntry;
-typedef struct {
-    u8 pad0[0x1EB4];
-    s32 base;
-    u8 pad1EB8[0x1FB8 - 0x1EB8];
-    ArmorWadEntry armor[80];
-} ArmorWadToc;
-typedef struct { u8 pad0[0x60]; } __attribute__((aligned(16))) LoadImage_00425B18;
 extern U64_00425B18 wrench_current_look_00425B18[] __attribute__((section(".sdata")));
 extern void *wrench_model_buffer[];
-extern ArmorWadToc disc_toc;
+extern struct DiscToc disc_toc;
 extern s32 gs_buffer_addresses[];
 extern void packet_wait_flags(s32);
 extern void disc_read_update(s32);
@@ -103,7 +95,7 @@ extern s32 WaitGsPathsIdle(s32, s32);
    the texture register value kept at `wrench_texture_register`, then reads entry 30 (the mesh) into the same
    buffer. */
 void wrench_load(void) {
-    LoadImage_00425B18 load_image;
+    LoadImage load_image;
     u8 *buffer;
     u8 *clut;
     s32 *tex;
@@ -116,7 +108,7 @@ void wrench_load(void) {
     disc_read_update(1);
     clut = buffer + 0x30;
     tex = (s32 *)(buffer + 0x10);
-    disc_read(buffer, disc_toc.armor[31].sector + disc_toc.base, disc_toc.armor[31].size);
+    disc_read(buffer, disc_toc.sector_20B0 + disc_toc.base_1EB4, disc_toc.size_20B4);
     sceGsSetDefLoadImage(&load_image, gs_buffer_addresses[5] >> 8, 1, 0, 0, 0, 16, 16);
     flush_cache_syscall(0);
     sceGsExecLoadImage(&load_image, clut);
@@ -139,7 +131,7 @@ void wrench_load(void) {
     value = (U64_00425B18)(gs_buffer_addresses[5] >> 8) << 37;
     value |= 0x400000000ULL;
     wrench_current_look_00425B18[1] = (term2 | value) | 0x8000000000000000ULL;
-    disc_read(buffer, disc_toc.armor[30].sector + disc_toc.base, disc_toc.armor[30].size);
+    disc_read(buffer, disc_toc.sector + disc_toc.base_1EB4, disc_toc.size);
 }
 /* localdecomp:end func_L01_00425B18 */
 
@@ -152,7 +144,6 @@ typedef struct {
 } WrenchTexturePacket;
 extern U64_00425CD0 wrench_texture_register;
 extern u32 wrench_current_look;
-extern void *wrench_model_buffer[];
 extern WrenchTexturePacket class_texture_gs_regs[];
 extern U64_00425CD0 wrench_texture_remap __attribute__((sda));
 __asm__(".extern D_L01_001D6D20, 8");

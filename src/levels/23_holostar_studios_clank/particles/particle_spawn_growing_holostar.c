@@ -1,18 +1,18 @@
 #include "common.h"
 #include "names/levels/level_23.h"
 #include "names/levels/shared.h"
-typedef int u128_t __attribute__((mode(TI)));
+#include "vu0.h"
 typedef struct {
-    u8 x0;
-    u8 x1;
-    u8 x2;
-    u8 x3;
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+    u8 unk_03;
     u32 color;
-    u8 x8;
-    u8 x9;
+    u8 unk_08;
+    u8 unk_09;
     u8 padA[2];
-    f32 xC;
-    u128_t pos;
+    f32 size;
+    vu0_q pos;
     s32 count;
     f32 step;
 } GrowingParticle;
@@ -24,7 +24,7 @@ extern u8 *growing_particle_texture_holostar[];
 /* Spawns a type 5 particle at `pos` with color (r, g, b) that lasts `count` steps; `total` is
    divided evenly over those steps and `size` is its starting scalar. Does nothing if `count` is
    0. */
-void particle_spawn_growing_holostar(u128_t *pos, u8 r, u8 g, u8 b, s32 count, f32 total, f32 size) {
+void particle_spawn_growing_holostar(vu0_q *pos, u8 r, u8 g, u8 b, s32 count, f32 total, f32 size) {
     GrowingParticle *particle;
 
     if (count == 0) {
@@ -36,12 +36,12 @@ void particle_spawn_growing_holostar(u128_t *pos, u8 r, u8 g, u8 b, s32 count, f
     }
     particle->pos = *pos;
     particle->color = 0x7F000000 | (b << 16) | (g << 8) | r;
-    particle->x9 = 0xA4;
-    particle->x3 = 0x48;
-    particle->xC = size;
-    particle->x1 = 0;
-    particle->x8 = 0;
-    particle->x2 = *growing_particle_texture_holostar[0];
+    particle->unk_09 = 0xA4;
+    particle->unk_03 = 0x48;
+    particle->size = size;
+    particle->unk_01 = 0;
+    particle->unk_08 = 0;
+    particle->unk_02 = *growing_particle_texture_holostar[0];
     particle->count = count;
     particle->step = total / (f32)count;
 }

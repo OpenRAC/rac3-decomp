@@ -3,11 +3,11 @@
 #include "names/levels/data_09.h"
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
-typedef struct { s32 key; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_004B59E8;
 
 /* localdecomp:start func_L09_004B59E8 */
-extern E_004B59E8 unlock_menu_entries[];
+extern struct UnlockMenuEntries unlock_menu_entries[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 extern s32 challenge_mode_active(void);
@@ -18,51 +18,51 @@ extern s32 challenge_mode_active(void);
 void unlock_menu_refresh_entries_tyhrranosis(void) {
     s32 i = 0;
     s32 n;
-    while (unlock_menu_entries[i].key != 0) {
-        switch (unlock_menu_entries[i].mode) {
+    while (unlock_menu_entries[i].title_text != 0) {
+        switch (unlock_menu_entries[i].kind) {
         case 0: {
-            E_004B59E8 *entry = &unlock_menu_entries[i];
+            struct UnlockMenuEntries *entry = &unlock_menu_entries[i];
             u8 unlocked = 0;
-            if (challenge_mode_active() || (popup_seen_bits[unlock_menu_entries[i].c.bit >> 2] & (1 << (unlock_menu_entries[i].c.bit & 31)))) unlocked = 1;
-            entry->flag = unlocked;
+            if (challenge_mode_active() || (popup_seen_bits[unlock_menu_entries[i].data >> 2] & (1 << (unlock_menu_entries[i].data & 31)))) unlocked = 1;
+            entry->unlocked = unlocked;
             n = i + 1;
             break;
         }
         case 1: {
             s32 k;
-            unlock_menu_entries[i].flag = 1;
+            unlock_menu_entries[i].unlocked = 1;
             n = i + 1;
-            for (k = 0; unlock_menu_entries[i].c.list[k] != 0; k++) {
-                E_004B59E8 *entry = &unlock_menu_entries[i];
+            for (k = 0; (*(u32 **)&unlock_menu_entries[i].data)[k] != 0; k++) {
+                struct UnlockMenuEntries *entry = &unlock_menu_entries[i];
                 u8 unlocked = 0;
-                if (challenge_mode_active() || (entry->flag && (popup_seen_bits[unlock_menu_entries[i].c.list[k] >> 2] & (1 << (unlock_menu_entries[i].c.list[k] & 31))))) unlocked = 1;
-                entry->flag = unlocked;
+                if (challenge_mode_active() || (entry->unlocked && (popup_seen_bits[(*(u32 **)&unlock_menu_entries[i].data)[k] >> 2] & (1 << ((*(u32 **)&unlock_menu_entries[i].data)[k] & 31))))) unlocked = 1;
+                entry->unlocked = unlocked;
             }
             break;
         }
         case 2: {
-            E_004B59E8 *entry = &unlock_menu_entries[i];
+            struct UnlockMenuEntries *entry = &unlock_menu_entries[i];
             n = i + 1;
-            entry->flag = (popup_seen_bits[unlock_menu_entries[i].c.bit >> 2] & (1 << (unlock_menu_entries[i].c.bit & 31))) != 0;
+            entry->unlocked = (popup_seen_bits[unlock_menu_entries[i].data >> 2] & (1 << (unlock_menu_entries[i].data & 31))) != 0;
             break;
         }
         case 3: {
-            E_004B59E8 *entry = &unlock_menu_entries[i];
+            struct UnlockMenuEntries *entry = &unlock_menu_entries[i];
             n = i + 1;
-            entry->flag = D_00142693[0] != 0;
-            entry->flag = challenge_mode_active();
+            entry->unlocked = D_00142693[0] != 0;
+            entry->unlocked = challenge_mode_active();
             break;
         }
         case 4:
         default: {
-            E_004B59E8 *entry = &unlock_menu_entries[i];
-            if (entry->key == 0x1C3) {
+            struct UnlockMenuEntries *entry = &unlock_menu_entries[i];
+            if (entry->title_text == 0x1C3) {
                 n = i + 1;
-                entry->flag = 1;
+                entry->unlocked = 1;
             } else {
                 n = i + 1;
-                entry->flag = D_00142693[0] != 0;
-                entry->flag = challenge_mode_active();
+                entry->unlocked = D_00142693[0] != 0;
+                entry->unlocked = challenge_mode_active();
             }
             break;
         }

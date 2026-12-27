@@ -113,7 +113,7 @@ s32 func_0011B570(StdioFile *stream, s32 displacement, s32 whence) {
     if (stream->flags & (8 | 0x10 | 2 | 0x800))
         goto dumb;
     if ((stream->flags & 0x400) == 0) {
-        if ((void *)seek != (void *)stdio_seek_cookie
+        if (seek != (void *)stdio_seek_cookie
             || stream->file < 0
             || fstat_r((s32 *)context, stream->file, &status)
             || (status.mode & 0xF000) != 0x8000) {

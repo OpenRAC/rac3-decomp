@@ -8,8 +8,6 @@
 #define overlay_message_id D_001D4CE8_003B39E0
 #undef front_end_active
 #define front_end_active D_001D5BDC_003B39E0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef save_card_is_load
 #define save_card_is_load D_001D9FA0_003B39E0
 #undef font_draw_string

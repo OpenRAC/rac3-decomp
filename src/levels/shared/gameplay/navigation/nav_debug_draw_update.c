@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L40_004910D0 */
 extern s32 nav_debug_draw_paths_enabled;
@@ -14,7 +15,11 @@ extern void nav_debug_draw_paths(void);
 extern void nav_debug_draw_nodes(void);
 extern void nav_debug_draw_links(void);
 
-/* nav_debug_draw_update: Runs the debug draw hooks of the navigation network that are switched on (`nav_debug_draw_paths_enabled` paths, `nav_debug_draw_nodes_enabled` nodes, `nav_debug_draw_links_enabled` links). */
+/*
+ * Runs the debug draw hooks of the navigation network that are switched on
+ * (`nav_debug_draw_paths_enabled` paths, `nav_debug_draw_nodes_enabled` nodes,
+ * `nav_debug_draw_links_enabled` links).
+ */
 void nav_debug_draw_update(void) {
     if (nav_debug_draw_paths_enabled != 0) {
         annihilator_v5_update(nav_debug_draw_paths, 0);
@@ -29,25 +34,24 @@ void nav_debug_draw_update(void) {
 /* localdecomp:end func_L40_004910D0 */
 
 /* localdecomp:start func_L40_00491130 */
-typedef int u128_00491130 __attribute__((mode(TI)));
 typedef union {
-    u128_00491130 q;
+    vu0_q q;
     f32 f[4];
 } NavDebugPoint;
 
 typedef struct {
-    u128_00491130 pos;
+    vu0_q pos;
     NavDebugPoint *pts;
     s32 n;
-    f32 x18;
-    f32 x1C;
+    f32 unk_18;
+    f32 unk_1C;
 } NavDebugPath;
 
 extern s32 nav_path_count;
 extern NavDebugPath nav_path_table[];
 extern void debug_line_draw(void *, void *, s32, f32);
 
-/* nav_debug_draw_paths: Debug draw: a line quad along every path polyline of the navigation network. */
+/* Debug draw: a line quad along every path polyline of the navigation network. */
 void nav_debug_draw_paths(void) {
     NavDebugPoint from;
     NavDebugPoint to;

@@ -2,10 +2,15 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "pvars/aquatos.h"
+#include "structs/aquatos_records.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L08_00330F68 */
-/* `aquatos_pod_update` (4364 bytes, level 08 only). Drafts by opus-d, finisher3 and r0; finished by b3.
-   Needs "-mvu0-use-vf0-vf2 ... @ps2as" on this file and divs_nops "`aquatos_pod_update` 2 0".
+/* KEPT: forms that the bytes need.
    - Block-scoped hero pointers keep %hi(`hero`) in $fp (GCSE copy of the HIGH).
    - func_00439418 and func_004EBE80 take fewer arguments: retail leaves the compare's -1 / 0x66 in place.
    - D_001DCE48 is a small-data array: D_001DCE48[1..3] are symbol+offset loads that gcc counts as two
@@ -14,7 +19,7 @@
    - The second block re-tests the seat condition inside its then-arm (retail's doubled bc1f). */
 #include "vu0.h"
 
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 sound_slots_base[];
 extern u8 progress_flags[];
 extern s32 level_current;
@@ -56,331 +61,327 @@ extern void func_004DD0C0(s32, s32);
 extern void func_004EBDD8(void *, f32, s32);
 extern s32 func_004EBE80(void);
 
-#define PL(o, t) (*(t *)(D_001A4BE0 + (o)))
-#define M(o, t) (*(t *)(a0 + (o)))
-#define V(o, t) (*(t *)(pv + (o)))
-#define H(o, t) (*(t *)(ratchet + (o)))
-#define SND(i) (D_001A30B0 + ((i) << 7))
 
 /* Handles the hero sitting in the pod: offers the button prompt and, once it is pressed, holds
    the hero's controls. */
-static inline void func_L08_00330F68_prompt(u8 *a0, u8 *pv) {
-    if (V(0x9C, s16) == 0) {
-        u8 *ratchet = hero;
-        if (H(0x25C4, s32) != 0x66) {
-            u8 *pos = a0 + 0x10;
-            func_004EBDD8(pos, func_003F2BB8(M(0xF8, f32), 1.5707964f), 1);
+static inline void aquatos_pod_prompt(struct Moby *a0, struct AquatosPathLiftVars *pv) {
+    if (pv->prompt_done == 0) {
+        struct Hero *ratchet = &hero;
+        if (ratchet->state != 0x66) {
+            u8 *pos = &a0->position;
+            func_004EBDD8(pos, func_003F2BB8(a0->rotation.z, 1.5707964f), 1);
         } else if (func_004EBE80()) {
-            V(0x9C, s16) = 1;
+            pv->prompt_done = 1;
         }
     } else {
-        u8 *ratchet = hero;
-        H(0x212, s16) = 2;
-        H(0x1E0, s16) = 0x19;
-        if (H(0x360, s32) == 0) {
+        struct Hero *ratchet = &hero;
+        ratchet->unk_212 = 2;
+        ratchet->land_lockout = 0x19;
+        if (ratchet->ground_frames == 0) {
             func_004DD0C0(0x74, 1);
         }
     }
 }
 
-/* Starts the pod along its path, forward when below the 425 water height and backward when
-   above; lock_hero also freezes the hero. */
-static inline void func_L08_00330F68_ride(u8 *a0, u8 *pv, s32 lock_hero) {
-    u8 *sound;
-    V(0x74, s32) = 0;
-    V(0x84, f32) = V(0x70, f32) * 0.020000001f;
-    if (V(0x78, s32) != -1 && M(0xB2, s16) != 0xAD && M(0xB2, s16) != 0xAE) {
+/* Starts the pod along its path, backward when it is below height 425 and forward when it is above
+   (pods 0xAD and 0xAE the other way round); lock_hero also freezes the hero. */
+static inline void aquatos_pod_ride(struct Moby *a0, struct AquatosPathLiftVars *pv, s32 lock_hero) {
+    struct SoundSlot *sound;
+    pv->path_point = 0;
+    pv->step = pv->speed * 0.020000001f;
+    if (pv->path != -1 && (s16)a0->uid != 0xAD && (s16)a0->uid != 0xAE) {
         if (lock_hero) {
-            u8 *ratchet = hero;
-            H(0x212, s16) = 2;
+            struct Hero *ratchet = &hero;
+            ratchet->unk_212 = 2;
         }
-        if (V(0x80, s32) == -1 || (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) != a0) || sound[0xD0] == 0) {
-            V(0x80, s32) = func_0048D058(0, 4, a0);
+        if (pv->sound == -1 || (sound = (struct SoundSlot *)(sound_slots_base + (pv->sound << 7)), sound->owner != a0) || sound->state == 0) {
+            pv->sound = func_0048D058(0, 4, a0);
         }
         func_004279B0(a0, 2, -1);
-        if (V(0x88, s32) != -1) {
-            V(0x90, u8 *) = cuboids_aquatos + (V(0x88, s32) << 7);
+        if (pv->forward_cuboid != -1) {
+            pv->target_cuboid = cuboids_aquatos + (pv->forward_cuboid << 7);
         } else {
-            V(0x90, u8 *) = 0;
+            pv->target_cuboid = 0;
         }
-        if (M(0x18, f32) < 425.0f) {
-            V(0x74, s32) = *(s32 *)map_path_table_aquatos[V(0x78, s32)] - 1;
+        if (a0->position.z < 425.0f) {
+            pv->path_point = *(s32 *)map_path_table_aquatos[pv->path] - 1;
             func_004279B0(a0, 3, -1);
-            if (V(0x8C, s32) != -1) {
-                V(0x90, u8 *) = cuboids_aquatos + (V(0x8C, s32) << 7);
+            if (pv->backward_cuboid != -1) {
+                pv->target_cuboid = cuboids_aquatos + (pv->backward_cuboid << 7);
             } else {
-                V(0x90, u8 *) = 0;
+                pv->target_cuboid = 0;
             }
         }
-    } else if (V(0x78, s32) != 0 && (u16)M(0xB2, s16) - 0xAD < 2U) {
+    } else if (pv->path != 0 && (u16)a0->uid - 0xAD < 2U) {
         if (lock_hero) {
-            u8 *ratchet = hero;
-            H(0x212, s16) = 2;
+            struct Hero *ratchet = &hero;
+            ratchet->unk_212 = 2;
         }
-        if (V(0x80, s32) == -1 || (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) != a0) || sound[0xD0] == 0) {
-            V(0x80, s32) = func_0048D058(0, 4, a0);
+        if (pv->sound == -1 || (sound = (struct SoundSlot *)(sound_slots_base + (pv->sound << 7)), sound->owner != a0) || sound->state == 0) {
+            pv->sound = func_0048D058(0, 4, a0);
         }
         func_004279B0(a0, 2, -1);
-        if (V(0x88, s32) != -1) {
-            V(0x90, u8 *) = cuboids_aquatos + (V(0x88, s32) << 7);
+        if (pv->forward_cuboid != -1) {
+            pv->target_cuboid = cuboids_aquatos + (pv->forward_cuboid << 7);
         } else {
-            V(0x90, u8 *) = 0;
+            pv->target_cuboid = 0;
         }
-        if (M(0x18, f32) > 425.0f) {
-            V(0x74, s32) = *(s32 *)map_path_table_aquatos[V(0x78, s32)] - 1;
+        if (a0->position.z > 425.0f) {
+            pv->path_point = *(s32 *)map_path_table_aquatos[pv->path] - 1;
             func_004279B0(a0, 3, -1);
-            if (V(0x8C, s32) != -1) {
-                V(0x90, u8 *) = cuboids_aquatos + (V(0x8C, s32) << 7);
+            if (pv->backward_cuboid != -1) {
+                pv->target_cuboid = cuboids_aquatos + (pv->backward_cuboid << 7);
             } else {
-                V(0x90, u8 *) = 0;
+                pv->target_cuboid = 0;
             }
         }
     }
 }
 
-void aquatos_pod_update(u8 *a0) {
+/* Update of the pod: it offers the ride, takes the hero in and moves along its path. */
+void aquatos_pod_update(struct Moby *a0) {
     vu0_v4 old_position;
     vu0_v4 old_rotation;
     vu0_v4 next_point;
     vu0_v4 step;
-    u8 *pv;
-    u8 *ratchet;
-    u8 *sound;
+    struct AquatosPathLiftVars *pv;
+    struct Hero *ratchet;
+    struct SoundSlot *sound;
     vu0_q *path;
     u8 *t;
-    u8 *o;
+    struct AquatosPodRecord2 *o;
     u8 *t2;
-    u8 *o2;
+    struct AquatosPodRecord *o2;
     s32 moving;
     s32 c;
     s32 a;
     f32 f;
 
-    old_position = M(0x10, vu0_v4);
-    pv = M(0x68, u8 *);
-    old_rotation = M(0xF0, vu0_v4);
-    switch (M(0x20, u8)) {
+    old_position = a0->position;
+    pv = a0->pvar;
+    old_rotation = a0->rotation;
+    switch (a0->state) {
     case 0:
-        if (V(0xA4, s32) != -1) {
-            func_003D0DB8(V(0xA4, s32));
+        if (pv->flythrough != -1) {
+            func_003D0DB8(pv->flythrough);
         }
-        M(0x32, s16) = 0xFF;
-        if (PL(0x88, f32) < 425.0f && V(0x78, s32) != -1 && M(0xB2, s16) != 0xAD && M(0xB2, s16) != 0xAE) {
-            vu0_q *p0 = map_path_table_aquatos[V(0x78, s32)];
-            M(0x10, vu0_q) = p0[*(s32 *)p0];
+        a0->draw_dist = 0xFF;
+        if (hero.pos.z < 425.0f && pv->path != -1 && (s16)a0->uid != 0xAD && (s16)a0->uid != 0xAE) {
+            vu0_q *p0 = map_path_table_aquatos[pv->path];
+            *(vu0_q *)&a0->position = p0[*(s32 *)p0];
         }
-        M(0x30, u8) = 0xFF;
+        a0->update_dist = 0xFF;
         func_004279B0(a0, 1, -1);
-        V(0x7C, u8 *) = func_0041BBF0(0x1A89, 0x80);
-        func_00439348(V(0x7C, u8 *), a0);
-        *(f32 *)(V(0x7C, u8 *) + 0x2C) = *(f32 *)(*(u8 **)(V(0x7C, u8 *) + 0x24) + 0x24) * (M(0x2C, f32) / *(f32 *)(M(0x24, u8 *) + 0x24));
-        *(vu0_q *)(V(0x7C, u8 *) + 0x10) = M(0x10, vu0_q);
-        V(0x70, f32) = 16.0f;
-        V(0xB4, s32) = V(0xAC, s32);
-        if (M(0xB0, u8) != 0xFF && (progress_flags[M(0xB0, u8) + level_current * 16] & 0x80)) {
-            V(0x9E, s16) = 1;
+        pv->child = func_0041BBF0(0x1A89, 0x80);
+        func_00439348(pv->child, a0);
+        pv->child->scale = pv->child->pclass->scale * (a0->scale / a0->pclass->scale);
+        *(vu0_q *)&pv->child->position = *(vu0_q *)&a0->position;
+        pv->speed = 16.0f;
+        pv->target_colour = pv->idle_colour;
+        if (a0->mission != 0xFF && (progress_flags[a0->mission + level_current * 16] & 0x80)) {
+            pv->partner_ready = 1;
         }
         break;
     case 1:
         moving = 0;
         {
-        u8 *ratchet = hero;
-        if (H(0x35C, u8 *) == a0 && (func_003F1C98(a0 + 0x10, ratchet + 0x80) < 0.75f || M(0xBC, u8) != 0) && H(0x360, s32) != 0) {
-            M(0xBC, u8) = 1;
-            V(0xB4, s32) = V(0xA8, s32);
-            if ((V(0x98, s32) != -1 && V(0x9E, s16) == 0) || ((D_00142C34[0] & 0x200000) && V(0x98, s32) != -1)) {
+        struct Hero *ratchet = &hero;
+        if (ratchet->ground_moby == a0 && (func_003F1C98(&a0->position, &ratchet->pos) < 0.75f || a0->class_byte != 0) && ratchet->ground_frames != 0) {
+            a0->class_byte = 1;
+            pv->target_colour = pv->active_colour;
+            if ((pv->partner != -1 && pv->partner_ready == 0) || ((D_00142C34[0] & 0x200000) && pv->partner != -1)) {
                 func_00439418(a0, 1);
-                t = D_001DF21C + (V(0x98, s32) << 8);
+                t = D_001DF21C + (pv->partner << 8);
                 o = func_0043E308(t);
                 if (o == 0) {
                     moving = 1;
                 } else {
-                u8 *gs = popup_seen_bits;
-                if (*(s32 *)(gs + 0x94) & 0x200000) {
+                AquatosPodUpdateData *gs = popup_seen_bits;
+                if (gs->unk_94 & 0x200000) {
                     moving = 1;
-                } else if (aquatos_pod_depart_distance < func_003F1C98(a0 + 0x10, t + 0x10)) {
+                } else if (aquatos_pod_depart_distance < func_003F1C98(&a0->position, t + 0x10)) {
                     moving = 1;
-                } else if (((*(u8 **)(o + 0x88) == a0 && *(s16 *)(o + 0xC0) != 0) || (*(s32 *)(gs + 0x94) & 0x200000)) && *(f32 *)(o + 0xB0) < 0.1f) {
+                } else if (((o->unk_88 == a0 && o->unk_C0 != 0) || (gs->unk_94 & 0x200000)) && o->unk_B0 < 0.1f) {
                     moving = 1;
                 }
                 }
                 if (!moving) {
-                    func_L08_00330F68_prompt(a0, pv);
+                    aquatos_pod_prompt(a0, pv);
                 }
             } else {
                 moving = 1;
             }
             if (moving) {
-                u8 *ratchet = hero;
-                H(0x212, s16) = 2;
-                H(0x1E0, s16) = 0x19;
-                if (fabs_asm(*(f32 *)(V(0x7C, u8 *) + 0x18) - M(0x18, f32)) > 1.0f) {
-                    *(f32 *)(V(0x7C, u8 *) + 0x18) = M(0x18, f32) + 1.0f;
+                struct Hero *ratchet = &hero;
+                ratchet->unk_212 = 2;
+                ratchet->land_lockout = 0x19;
+                if (fabs_asm(pv->child->position.z - a0->position.z) > 1.0f) {
+                    pv->child->position.z = a0->position.z + 1.0f;
                 }
-                *(f32 *)(V(0x7C, u8 *) + 0x18) += 0.120000005f;
-                M(0x96, u16)++;
-                if (H(0x360, s32) == 0) {
+                pv->child->position.z += 0.120000005f;
+                a0->state_time++;
+                if (ratchet->ground_frames == 0) {
                     func_004DD0C0(0x74, 1);
                 }
             }
         }
         }
-        if (M(0x96, u16) >= 9) {
-        u8 *ratchet = hero;
-        if (H(0x35C, u8 *) == a0 && H(0x360, s32) != 0) {
-            if ((V(0x98, s32) != -1 && V(0x9E, s16) == 0) || ((D_00142C34[0] & 0x200000) && V(0x98, s32) != -1)) {
+        if (a0->state_time >= 9) {
+        struct Hero *ratchet = &hero;
+        if (ratchet->ground_moby == a0 && ratchet->ground_frames != 0) {
+            if ((pv->partner != -1 && pv->partner_ready == 0) || ((D_00142C34[0] & 0x200000) && pv->partner != -1)) {
                 func_00439418(a0, 1);
-                t2 = D_001DF21C + (V(0x98, s32) << 8);
+                t2 = D_001DF21C + (pv->partner << 8);
                 o2 = func_0043E308(t2);
-                if (o2 == 0 || (*(u8 **)(o2 + 0x88) == a0 && *(s16 *)(o2 + 0xC0) != 0 && *(f32 *)(o2 + 0xB0) < 0.1f)) {
-                    if (o2 == 0 || *(f32 *)(o2 + 0xB0) < 0.1f) {
+                if (o2 == 0 || (o2->unk_88 == a0 && o2->unk_C0 != 0 && o2->unk_B0 < 0.1f)) {
+                    if (o2 == 0 || o2->unk_B0 < 0.1f) {
                         moving = 1;
-                        V(0x9E, s16) = 1;
+                        pv->partner_ready = 1;
                     }
-                } else if (aquatos_pod_depart_distance < func_003F1C98(a0 + 0x10, t2 + 0x10)) {
+                } else if (aquatos_pod_depart_distance < func_003F1C98(&a0->position, t2 + 0x10)) {
                     moving = 1;
                 }
                 if (!moving) {
-                    func_L08_00330F68_prompt(a0, pv);
+                    aquatos_pod_prompt(a0, pv);
                 }
             } else {
                 moving = 1;
             }
             if (moving) {
-                if (V(0xA4, s32) != -1 && V(0x78, s32) != -1 && M(0xB2, s16) != 0xAD && M(0xB2, s16) != 0xAE && M(0x18, f32) > 425.0f) {
+                if (pv->flythrough != -1 && pv->path != -1 && (s16)a0->uid != 0xAD && (s16)a0->uid != 0xAE && a0->position.z > 425.0f) {
                     func_00413218(D_001DCE48[0], D_001DCE48[1], D_001DCE48[2], D_001DCE48[3]);
-                    func_003D0CE0(V(0xA4, s32));
+                    func_003D0CE0(pv->flythrough);
                 }
-                if (func_003F1C98(a0 + 0x10, hero + 0x80) < 10.0f) {
+                if (func_003F1C98(&a0->position, &hero.pos) < 10.0f) {
                     func_004DD0C0(0, 1);
                 }
-                func_L08_00330F68_ride(a0, pv, 1);
+                aquatos_pod_ride(a0, pv, 1);
             }
         }
         }
         {
-        u8 *ratchet = hero;
-        if (fabs_asm(H(0x88, f32) - M(0x18, f32)) > 50.0f) {
-            func_L08_00330F68_ride(a0, pv, 0);
+        struct Hero *ratchet = &hero;
+        if (fabs_asm(ratchet->pos.z - a0->position.z) > 50.0f) {
+            aquatos_pod_ride(a0, pv, 0);
         }
         }
         break;
     case 2:
-        ratchet = hero;
-        if (H(0x35C, u8 *) == a0) {
-            H(0x1E0, s16) = 2;
-            H(0x212, s16) = 2;
+        ratchet = &hero;
+        if (ratchet->ground_moby == a0) {
+            ratchet->land_lockout = 2;
+            ratchet->unk_212 = 2;
         }
-        path = map_path_table_aquatos[V(0x78, s32)];
-        if (V(0xA4, s32) != -1 && V(0xBC, s32) == 0 && func_003D0D88(V(0xA4, s32))) {
-            M(0x10, vu0_q) = path[*(s32 *)path - 7];
-            V(0x74, s32) = *(s32 *)path - 7;
-            func_004D59A0(a0 + 0x10, ratchet + 0x90, 0, 1);
-            V(0xBC, s32) = 1;
+        path = map_path_table_aquatos[pv->path];
+        if (pv->flythrough != -1 && pv->flythrough_done == 0 && func_003D0D88(pv->flythrough)) {
+            *(vu0_q *)&a0->position = path[*(s32 *)path - 7];
+            pv->path_point = *(s32 *)path - 7;
+            func_004D59A0(&a0->position, &ratchet->rot, 0, 1);
+            pv->flythrough_done = 1;
         }
-        if (V(0x74, s32) >= *(s32 *)path) {
-            V(0xBC, s32) = 0;
-            if (V(0x80, s32) != -1 && (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) == a0) && sound[0xD0] != 0) {
-                func_0048CCE0(V(0x80, s32));
+        if (pv->path_point >= *(s32 *)path) {
+            pv->flythrough_done = 0;
+            if (pv->sound != -1 && (sound = (struct SoundSlot *)(sound_slots_base + (pv->sound << 7)), sound->owner == a0) && sound->state != 0) {
+                func_0048CCE0(pv->sound);
             }
-            V(0x80, s32) = -1;
+            pv->sound = -1;
             func_004279B0(a0, 4, -1);
         } else {
-            if (V(0x90, u8 *) != 0) {
-                func_0042AFF8(*(f32 *)(V(0x90, u8 *) + 0x78), 6.2831859e-05f, 6.981317e-05f, 0.0069813174f, a0 + 0xF8, pv + 0x94, 0);
+            if (pv->target_cuboid != 0) {
+                func_0042AFF8(pv->target_cuboid->angles.z, 6.2831859e-05f, 6.981317e-05f, 0.0069813174f, &a0->rotation.z, pv->turn_speed, 0);
             }
-            *(vu0_q *)(V(0x7C, u8 *) + 0xF0) = M(0xF0, vu0_q);
-            next_point = *(vu0_v4 *)&path[V(0x74, s32) + 1];
-            vec_sub_ba(&step, &next_point, a0 + 0x10);
-            func_003F1DE0(V(0x84, f32), &step, &step);
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &step);
-            *(vu0_q *)(V(0x7C, u8 *) + 0x10) = M(0x10, vu0_q);
-            *(f32 *)(V(0x7C, u8 *) + 0x18) += 1.0f;
-            if (func_003F1C98(a0 + 0x10, &next_point) < 0.5f) {
-                V(0x74, s32)++;
+            *(vu0_q *)&pv->child->rotation = *(vu0_q *)&a0->rotation;
+            next_point = *(vu0_v4 *)&path[pv->path_point + 1];
+            vec_sub_ba(&step, &next_point, &a0->position);
+            func_003F1DE0(pv->step, &step, &step);
+            vec_add_ab(&a0->position, &a0->position, &step);
+            *(vu0_q *)&pv->child->position = *(vu0_q *)&a0->position;
+            pv->child->position.z += 1.0f;
+            if (func_003F1C98(&a0->position, &next_point) < 0.5f) {
+                pv->path_point++;
             }
-            if (V(0x74, s32) >= *(s32 *)path - 6 && V(0x84, f32) >= 0.060000002f) {
-                V(0x84, f32) -= 0.0032000002f;
+            if (pv->path_point >= *(s32 *)path - 6 && pv->step >= 0.060000002f) {
+                pv->step -= 0.0032000002f;
             }
             func_00426064(a0);
         }
         break;
     case 3:
         {
-        u8 *ratchet = hero;
-        if (H(0x35C, u8 *) == a0) {
-            H(0x1E0, s16) = 2;
-            H(0x212, s16) = 2;
+        struct Hero *ratchet = &hero;
+        if (ratchet->ground_moby == a0) {
+            ratchet->land_lockout = 2;
+            ratchet->unk_212 = 2;
         }
         }
-        path = map_path_table_aquatos[V(0x78, s32)];
-        if (V(0x74, s32) < 0) {
-            if (V(0x80, s32) != -1 && (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) == a0) && sound[0xD0] != 0) {
-                func_0048CCE0(V(0x80, s32));
+        path = map_path_table_aquatos[pv->path];
+        if (pv->path_point < 0) {
+            if (pv->sound != -1 && (sound = (struct SoundSlot *)(sound_slots_base + (pv->sound << 7)), sound->owner == a0) && sound->state != 0) {
+                func_0048CCE0(pv->sound);
             }
-            V(0x80, s32) = -1;
+            pv->sound = -1;
             func_004279B0(a0, 4, -1);
         } else {
-            if (V(0x90, u8 *) != 0) {
-                func_0042AFF8(*(f32 *)(V(0x90, u8 *) + 0x78), 6.2831859e-05f, 6.981317e-05f, 0.0069813174f, a0 + 0xF8, pv + 0x94, 0);
+            if (pv->target_cuboid != 0) {
+                func_0042AFF8(pv->target_cuboid->angles.z, 6.2831859e-05f, 6.981317e-05f, 0.0069813174f, &a0->rotation.z, pv->turn_speed, 0);
             }
-            *(vu0_q *)(V(0x7C, u8 *) + 0xF0) = M(0xF0, vu0_q);
-            next_point = *(vu0_v4 *)&path[V(0x74, s32) + 1];
-            vec_sub_ba(&step, &next_point, a0 + 0x10);
-            func_003F1DE0(V(0x84, f32), &step, &step);
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &step);
-            *(vu0_q *)(V(0x7C, u8 *) + 0x10) = M(0x10, vu0_q);
-            *(f32 *)(V(0x7C, u8 *) + 0x18) += 1.0f;
-            if (func_003F1C98(a0 + 0x10, &next_point) < 0.5f) {
-                V(0x74, s32)--;
+            *(vu0_q *)&pv->child->rotation = *(vu0_q *)&a0->rotation;
+            next_point = *(vu0_v4 *)&path[pv->path_point + 1];
+            vec_sub_ba(&step, &next_point, &a0->position);
+            func_003F1DE0(pv->step, &step, &step);
+            vec_add_ab(&a0->position, &a0->position, &step);
+            *(vu0_q *)&pv->child->position = *(vu0_q *)&a0->position;
+            pv->child->position.z += 1.0f;
+            if (func_003F1C98(&a0->position, &next_point) < 0.5f) {
+                pv->path_point--;
             }
-            if (V(0x74, s32) < 7 && V(0x84, f32) >= 0.060000002f) {
-                V(0x84, f32) -= 0.0032000002f;
+            if (pv->path_point < 7 && pv->step >= 0.060000002f) {
+                pv->step -= 0.0032000002f;
             }
             func_00426064(a0);
         }
         break;
     case 4:
-        V(0xB4, s32) = V(0xAC, s32);
-        *(f32 *)(V(0x7C, u8 *) + 0x18) -= 0.120000005f;
-        if (++M(0x96, u16) >= 9) {
-            if (func_003F1C98(a0 + 0x10, hero + 0x80) < 10.0f) {
+        pv->target_colour = pv->idle_colour;
+        pv->child->position.z -= 0.120000005f;
+        if (++a0->state_time >= 9) {
+            if (func_003F1C98(&a0->position, &hero.pos) < 10.0f) {
                 func_004DD0C0(0, 1);
             }
             func_004279B0(a0, 5, -1);
         }
         break;
     case 5:
-        if (PL(0x35C, u8 *) != a0) {
-            if (V(0xA4, s32) != -1) {
-                func_003D0DB8(V(0xA4, s32));
+        if (hero.ground_moby != a0) {
+            if (pv->flythrough != -1) {
+                func_003D0DB8(pv->flythrough);
             }
-            M(0xBC, u8) = 0;
-            V(0x9C, s16) = 0;
+            a0->class_byte = 0;
+            pv->prompt_done = 0;
             func_004279B0(a0, 1, -1);
         }
         break;
     }
-    func_0041F080(V(0x7C, u8 *));
-    vec_sub_ba(&next_point, a0 + 0x10, &old_position);
-    func_0042FD50(pv + 0x30, &next_point, &old_rotation, a0 + 0xF0);
-    if (V(0xB4, s32) == V(0xA8, s32)) {
-        V(0xB8, f32) += 0.03f;
-        if (V(0xB8, f32) > 1.0f) {
-            V(0xB8, f32) = 1.0f;
+    func_0041F080(pv->child);
+    vec_sub_ba(&next_point, &a0->position, &old_position);
+    func_0042FD50(pv->motion, &next_point, &old_rotation, &a0->rotation);
+    if (pv->target_colour == pv->active_colour) {
+        pv->colour_blend += 0.03f;
+        if (pv->colour_blend > 1.0f) {
+            pv->colour_blend = 1.0f;
         }
     } else {
-        V(0xB8, f32) -= 0.03f;
-        if (V(0xB8, f32) < 0.0f) {
-            V(0xB8, f32) = 0.0f;
+        pv->colour_blend -= 0.03f;
+        if (pv->colour_blend < 0.0f) {
+            pv->colour_blend = 0.0f;
         }
     }
-    c = func_003F2D10(V(0xAC, s32), V(0xA8, s32), V(0xB8, f32));
-    if (func_003F1710(pv + 0xB0)) {
-        V(0xB0, s32) = 50;
+    c = func_003F2D10(pv->idle_colour, pv->active_colour, pv->colour_blend);
+    if (func_003F1710(&pv->pulse_timer)) {
+        pv->pulse_timer = 50;
     }
-    f = func_003F20D0((f32)V(0xB0, s32) * 6.2831855f / 50.0f) * 0.5f + 0.5f;
+    f = func_003F20D0((f32)pv->pulse_timer * 6.2831855f / 50.0f) * 0.5f + 0.5f;
     a = func_003F2D58(c, 0x80B0B0B0);
-    M(0x78, s32) = func_003F2D10(a, func_003F2D58(c, 0x80505050), f);
+    a0->glow_color = func_003F2D10(a, func_003F2D58(c, 0x80505050), f);
 }
 /* localdecomp:end func_L08_00330F68 */

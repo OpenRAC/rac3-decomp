@@ -3,7 +3,9 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_005D72E8 */
-typedef struct { u8 p0[17664]; } MpHeroStride;
+typedef struct {
+    /* 0x0000 */ u8 unk_00[17664];
+} MpHeroStride;
 
 extern MpHeroStride mp_local_heroes[];
 extern u8 mp_health_readout_enabled[2];

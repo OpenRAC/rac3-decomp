@@ -1,16 +1,22 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/system_types.h"
 
-/* NTSC-U counterpart of func_003A9FC8 (frontbin). */
+/* NTSC-U version of `widget3d_measure`: (frontbin). */
 extern u8 widget3d_aspect_correction_on_us;
 
 /* localdecomp:start func_U_003A4A78 */
-/* from the NTSC decomp's (OpenRAC games/rac3/ntsc) func_003A4A78 */
-typedef struct { s16 n; u8 p2[4]; s16 bone; u8 p8[8]; } Widget3dVertex;
-typedef struct { s16 n; u8 p2[6]; s16 h8; u8 pA[2]; f32 fC; void *e10; u8 p14[0x10]; s32 f24; } Widget3dModelMeasure;
-typedef struct { u8 p0[0xB0]; f32 fB0; f32 fB4; } WidgetCameraExtents;
+typedef struct {
+    /* 0x00 */ s16 n;
+    /* 0x02 */ u8 unk_02[6];
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ u8 unk_0A[2];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ u8 unk_14[0x10];
+    /* 0x24 */ s32 unk_24;
+} Widget3dModelMeasure;
 __asm__(".extern D_U_001D8060, 1");
-extern u8 widget3d_aspect_correction_on_us;
 extern s32 screen_width_us;
 extern s32 screen_height_us;
 extern WidgetCameraExtents D_U_00225980_003A4A78;
@@ -22,6 +28,9 @@ extern void func_U_003888F0_003A4A78(void *, void *, void *);
 extern void func_U_00388698_003A4A78(void *, void *, void *);
 extern void func_U_00388680_003A4A78(void *, void *, void *);
 
+/* Measures how large a widget model appears on screen: projects every vertex, posed at animation
+   time `time` with scale (`scale_x`, `scale_y`), and returns the width and height of the bounding
+   box. */
 void widget3d_measure_us(Widget3dModelMeasure *a, f32 *ow, f32 *oh, f32 sx, f32 sy, f32 t) {
     f32 m[16];
     f32 mn[4];
@@ -31,26 +40,26 @@ void widget3d_measure_us(Widget3dModelMeasure *a, f32 *ow, f32 *oh, f32 sx, f32 
     u8 *spr;
 
     if (widget3d_aspect_correction_on_us != 0) {
-        sx *= a->fC * 1.18f;
-        sy *= a->fC * 1.126f;
+        sx *= a->unk_0C * 1.18f;
+        sy *= a->unk_0C * 1.126f;
     } else {
-        sx *= a->fC;
-        sy *= a->fC;
+        sx *= a->unk_0C;
+        sy *= a->unk_0C;
     }
     zero_qwords(m, 0x40);
     spr = (u8 *)0x70002000;
-    m[0] = ((f32)(screen_width_us >> 1) / D_U_00225980_003A4A78.fB0) * sx;
-    m[9] = -((f32)(screen_height_us >> 1) / D_U_00225980_003A4A78.fB4) * sy;
+    m[0] = ((f32)(screen_width_us >> 1) / D_U_00225980_003A4A78.unk_B0) * sx;
+    m[9] = -((f32)(screen_height_us >> 1) / D_U_00225980_003A4A78.unk_B4) * sy;
     mat4_identity((void *)0x70001FC0);
-    if (a->h8 != 0) {
+    if (a->unk_08 != 0) {
         widget3d_pose_bones(a, (void *)0x70002000, t);
     }
     mn[0] = 100000.0f;
     mn[1] = 1000000.0f;
     mx[0] = -100000.0f;
     mx[1] = -1000000.0f;
-    if (a->f24 == 0) {
-        Widget3dVertex *p = a->e10;
+    if (a->unk_24 == 0) {
+        Widget3dVertex *p = a->unk_10;
         s32 i;
         for (i = 0; i < a->n; i++) {
             func_U_00388948_003A4A78(v, *(long *)p);
@@ -62,7 +71,7 @@ void widget3d_measure_us(Widget3dModelMeasure *a, f32 *ow, f32 *oh, f32 sx, f32 
             p++;
         }
     } else {
-        s32 *p = a->e10;
+        s32 *p = a->unk_10;
         s32 i;
         for (i = 0; i < a->n; i++) {
             s32 j;

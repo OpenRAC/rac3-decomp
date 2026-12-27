@@ -22,8 +22,12 @@
 #define vec_set_length_0033E0C8 func_0038CF68_0033E0C8
 #undef vec_set_length_0033EF90
 #define vec_set_length_0033EF90 func_0038CF68_0033EF90
+#undef moby_empty_update_2
+#define moby_empty_update_2 func_L01_002F8F10_0033EE50
 #undef quad_packet_init
 #define quad_packet_init func_L01_0033E040_0033E2D0
+#undef electric_arc_ribbon_draw_l01_0033E0C8
+#define electric_arc_ribbon_draw_l01_0033E0C8 func_L01_0033E2D0_0033E0C8
 #undef vec_cubic
 #define vec_cubic func_L01_00445208_0033E0C8
 

@@ -1,37 +1,30 @@
 #include "common.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e001c.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/hero_types.h"
+#include "structs/render_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
-typedef int s128 __attribute__((mode(TI)));
 
 /* declared by functions of L01_003002A8.c, which this file was cut from */
-extern u8 *moby_spawn(s32, s32);
-extern f32 rand_angle(void);
-extern void moby_update_bounds(u8 *);
-extern void moby_set_colour(u8 *, s32, s32, s32);
 extern void moby_remove(u8 *);
 
 /* localdecomp:start func_L01_00300890 */
 typedef struct {
-    f32 f0, f4, f8;
+    f32 unk_00, unk_04, unk_08;
     union {
         s32 w;
         f32 f;
     } c;
-    u8 p10[0xC];
+    u8 unk_10[0xC];
     u8 start_delay;
-    u8 p1D[3];
+    u8 unk_1D[3];
     u8 *parent;
-    u8 b24, b25, b26, b27, b28, b29, b2A, b2B, b2C, b2D, b2E, b2F, b30, b31, b32, b33;
+    u8 unk_24, unk_25, unk_26, red2, unk_28, unk_29, unk_2A, unk_2B, green2, unk_2D, unk_2E, unk_2F, unk_30, blue2, unk_32, unk_33;
     f32 start_radius, max_radius, min_radius, radius_rise, radius_fall;
     union {
         unsigned long q;
@@ -47,70 +40,56 @@ typedef struct {
     u16 red_period, green_period, blue_period, radius_period, red_timer, green_timer, blue_timer, radius_timer;
     u8 red_pause_timer, green_pause_timer, blue_pause_timer, radius_pause_timer;
 } E00300890;
-typedef struct {
-    u8 p00[0x20];
-    u8 state;
-    u8 p21[0xF];
-    u8 b30;
-    u8 p31[0x37];
-    E00300890 *pvars;
-    u8 p6C[0x50];
-    u8 bBC;
-} LightMoby;
-typedef struct {
-    f32 red, green, blue, fC;
-    u8 p10[0xC];
-    f32 radius;
-} PointLight;
 
 extern u8 *moby_array;
-extern PointLight light_slots[];
+extern struct LightSlots light_slots[];
 extern s32 timer_tick(s32 *);
 extern s32 timer_tick_short(void *);
 extern s32 fast_subtract_rotations_cf(void *);
 extern f32 rand_range(f32, f32);
-extern s32 sphere_frustum_classify(Vec4 *, f32);
+extern s32 sphere_frustum_classify(GatlingVec4 *, f32);
 extern void vec_scale(void *, void *, f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void light_remove(s32);
 extern s32 light_add_floats(void *, f32, f32, f32, f32, f32);
 
+
 /* Update of a light moby: after its start delay it places itself (on its parent, or offset from
    it), animates radius, red, green and blue between their limits (ramping, pausing, jumping or
    flickering as the flag bits say) and keeps a light in a light slot. The light is released
    while out of view and when the moby's lifetime ends. */
-void light_moby_update(LightMoby *self) {
+void light_moby_update(struct Moby *self) {
     E00300890 *pvars;
     s32 radius_jumped;
     s32 red_jumped = 0;
     s32 green_jumped = 0;
     s32 blue_jumped = 0;
     s32 visibility;
-    Vec4 sphere;
-    Vec4 base_position;
-    u8 *parent;
+    GatlingVec4 sphere;
+    GatlingVec4 base_position;
+    struct Moby *parent;
 
     if (self == 0) {
         return;
     }
-    pvars = self->pvars;
+    pvars = self->pvar;
     radius_jumped = 0;
     if (pvars == 0) {
         return;
     }
     if (self->state == 0) {
-        self->b30 = 0xFF;
-        self->bBC = pvars->start_delay;
-        *(s128 *)((u8 *)pvars + 0x10) = *(s128 *)((u8 *)self + 0x10);
-        pvars->start_delay = self->bBC;
+        self->update_dist = 0xFF;
+        self->class_byte = pvars->start_delay;
+        *(vu0_q *)pvars->unk_10 = *(vu0_q *)&self->position;
+        pvars->start_delay = self->class_byte;
         pvars->c.w = pvars->u.s.w4C;
         pvars->red_timer = pvars->red_period;
         pvars->green_timer = pvars->green_period;
         pvars->blue_timer = pvars->blue_period;
         pvars->radius_timer = pvars->radius_period;
-        pvars->red = (f32)pvars->b25 / 100.0f;
-        pvars->green = (f32)pvars->b2A / 100.0f;
-        pvars->blue = (f32)pvars->b2F / 100.0f;
+        pvars->red = (f32)pvars->unk_25 / 100.0f;
+        pvars->green = (f32)pvars->unk_2A / 100.0f;
+        pvars->blue = (f32)pvars->unk_2F / 100.0f;
         pvars->radius = pvars->start_radius;
         pvars->light_slot = -1;
         if (pvars->parent_index != -1) {
@@ -124,8 +103,8 @@ void light_moby_update(LightMoby *self) {
         }
         self->state = 1;
     }
-    if (self->bBC != 0) {
-        self->bBC--;
+    if (self->class_byte != 0) {
+        self->class_byte--;
         return;
     }
     if (pvars->u.s.w48 != -1 && timer_tick(&pvars->u.s.w48)) {
@@ -136,26 +115,26 @@ void light_moby_update(LightMoby *self) {
         moby_remove((u8 *)self);
         return;
     }
-    sphere.q = *(s128 *)((u8 *)self + 0x10);
+    sphere.q = *(vu0_q *)&self->position;
     sphere.f[3] = pvars->radius;
     visibility = sphere_frustum_classify(&sphere, 255.0f);
     if (visibility != -1) {
     parent = pvars->parent;
     if (parent != 0) {
-        base_position.q = *(s128 *)(parent + 0x10);
+        base_position.q = *(vu0_q *)&parent->position;
     } else {
-        base_position.q = *(s128 *)((u8 *)pvars + 0x10);
+        base_position.q = *(vu0_q *)pvars->unk_10;
     }
     if (!(pvars->u.s.w4C & 0x800000)) {
-        Vec4 offset;
+        GatlingVec4 offset;
         if (pvars->u.s.w4C & 0x100000) {
             if (pvars->u.s.w4C & 0x200000) {
-                offset.f[0] = rand_range(-pvars->f0, pvars->f0);
-                offset.f[1] = rand_range(-pvars->f4, pvars->f4);
-                offset.f[2] = rand_range(-pvars->f8, pvars->f8);
+                offset.f[0] = rand_range(-pvars->unk_00, pvars->unk_00);
+                offset.f[1] = rand_range(-pvars->unk_04, pvars->unk_04);
+                offset.f[2] = rand_range(-pvars->unk_08, pvars->unk_08);
             } else {
                 s32 w = pvars->c.w;
-                Vec4 *pv = &offset;
+                GatlingVec4 *pv = &offset;
                 f32 r;
                 pvars->c.w = 0;
                 r = rand_range(pvars->c.f, 1.0f);
@@ -165,15 +144,15 @@ void light_moby_update(LightMoby *self) {
         } else {
             s32 w = pvars->c.w;
             pvars->c.w = 0;
-            offset.q = *(s128 *)pvars;
+            offset.q = *(vu0_q *)pvars;
             pvars->c.w = w;
         }
         if ((pvars->u.s.w4C & 0x400000) && pvars->parent != 0) {
             vec_rotate_by_matrix(&offset, &offset, pvars->parent + 0xC0);
         }
-        vec_add_ab((u8 *)self + 0x10, &base_position, &offset);
+        vec_add_ab(&self->position, &base_position, &offset);
     } else {
-        *(s128 *)((u8 *)self + 0x10) = base_position.q;
+        *(vu0_q *)&self->position = base_position.q;
     }
 
     /* channel f60 */
@@ -230,7 +209,7 @@ void light_moby_update(LightMoby *self) {
        0x1000. */
     if (pvars->red_period != 0) {
         if (timer_tick_short(&pvars->red_timer)) {
-            pvars->red = (f32)pvars->b27;
+            pvars->red = (f32)pvars->red2;
             pvars->u.s.w4C &= ~0x80U;
             pvars->red_timer = (pvars->red_period * 5 + 2) / 6;
         }
@@ -241,9 +220,9 @@ void light_moby_update(LightMoby *self) {
         }
         if (!(pvars->u.s.w4C & 0x20)) {
             if (pvars->u.s.w4C & 0x80) {
-                pvars->red = pvars->red - ((f32)pvars->b29 / 100.0f) * 1.2f;
-                if (pvars->red <= (f32)pvars->b27 / 100.0f) {
-                    pvars->red = (f32)pvars->b27 / 100.0f;
+                pvars->red = pvars->red - ((f32)pvars->unk_29 / 100.0f) * 1.2f;
+                if (pvars->red <= (f32)pvars->red2 / 100.0f) {
+                    pvars->red = (f32)pvars->red2 / 100.0f;
                     if (pvars->u.s.w4C & 0x40) {
                         if (pvars->red_period == 0) {
                             pvars->u.s.w4C ^= 0x80;
@@ -251,9 +230,9 @@ void light_moby_update(LightMoby *self) {
                     }
                 }
             } else {
-                pvars->red = pvars->red + ((f32)pvars->b28 / 100.0f) * 1.2f;
-                if ((f32)pvars->b26 / 100.0f <= pvars->red) {
-                    pvars->red = (f32)pvars->b26 / 100.0f;
+                pvars->red = pvars->red + ((f32)pvars->unk_28 / 100.0f) * 1.2f;
+                if ((f32)pvars->unk_26 / 100.0f <= pvars->red) {
+                    pvars->red = (f32)pvars->unk_26 / 100.0f;
                     if (!(pvars->u.s.w4C & 0x10)) {
                         pvars->u.s.w4C ^= 0x80;
                     } else {
@@ -268,13 +247,13 @@ void light_moby_update(LightMoby *self) {
             }
         }
     } else if (pvars->red_period == 0 || red_jumped == 1) {
-        pvars->red = rand_range((f32)pvars->b27 / 100.0f, (f32)pvars->b26 / 100.0f);
+        pvars->red = rand_range((f32)pvars->red2 / 100.0f, (f32)pvars->unk_26 / 100.0f);
     }
 
     /* channel f58 */
     if (pvars->green_period != 0) {
         if (timer_tick_short(&pvars->green_timer)) {
-            pvars->green = (f32)pvars->b2C;
+            pvars->green = (f32)pvars->green2;
             pvars->u.s.w4C &= ~0x800U;
             pvars->green_timer = (pvars->green_period * 5 + 2) / 6;
         }
@@ -285,9 +264,9 @@ void light_moby_update(LightMoby *self) {
         }
         if (!(pvars->u.s.w4C & 0x200)) {
             if (pvars->u.s.w4C & 0x800) {
-                pvars->green = pvars->green - ((f32)pvars->b2E / 100.0f) * 1.2f;
-                if (pvars->green <= (f32)pvars->b2C / 100.0f) {
-                    pvars->green = (f32)pvars->b2C / 100.0f;
+                pvars->green = pvars->green - ((f32)pvars->unk_2E / 100.0f) * 1.2f;
+                if (pvars->green <= (f32)pvars->green2 / 100.0f) {
+                    pvars->green = (f32)pvars->green2 / 100.0f;
                     if (pvars->u.s.w4C & 0x400) {
                         if (pvars->green_period == 0) {
                             pvars->u.s.w4C ^= 0x800;
@@ -295,9 +274,9 @@ void light_moby_update(LightMoby *self) {
                     }
                 }
             } else {
-                pvars->green = pvars->green + ((f32)pvars->b2D / 100.0f) * 1.2f;
-                if ((f32)pvars->b2B / 100.0f <= pvars->green) {
-                    pvars->green = (f32)pvars->b2B / 100.0f;
+                pvars->green = pvars->green + ((f32)pvars->unk_2D / 100.0f) * 1.2f;
+                if ((f32)pvars->unk_2B / 100.0f <= pvars->green) {
+                    pvars->green = (f32)pvars->unk_2B / 100.0f;
                     if (!(pvars->u.s.w4C & 0x100)) {
                         pvars->u.s.w4C ^= 0x800;
                     } else {
@@ -312,13 +291,13 @@ void light_moby_update(LightMoby *self) {
             }
         }
     } else if (pvars->green_period == 0 || green_jumped == 1) {
-        pvars->green = rand_range((f32)pvars->b2C / 100.0f, (f32)pvars->b2B / 100.0f);
+        pvars->green = rand_range((f32)pvars->green2 / 100.0f, (f32)pvars->unk_2B / 100.0f);
     }
 
     /* channel f5C */
     if (pvars->blue_period != 0) {
         if (timer_tick_short(&pvars->blue_timer)) {
-            pvars->blue = (f32)pvars->b31;
+            pvars->blue = (f32)pvars->blue2;
             pvars->u.s.w4C &= ~0x8000U;
             pvars->blue_timer = (pvars->blue_period * 5 + 2) / 6;
         }
@@ -329,9 +308,9 @@ void light_moby_update(LightMoby *self) {
         }
         if (!(pvars->u.s.w4C & 0x2000)) {
             if (pvars->u.s.w4C & 0x8000) {
-                pvars->blue = pvars->blue - ((f32)pvars->b33 / 100.0f) * 1.2f;
-                if (pvars->blue <= (f32)pvars->b31 / 100.0f) {
-                    pvars->blue = (f32)pvars->b31 / 100.0f;
+                pvars->blue = pvars->blue - ((f32)pvars->unk_33 / 100.0f) * 1.2f;
+                if (pvars->blue <= (f32)pvars->blue2 / 100.0f) {
+                    pvars->blue = (f32)pvars->blue2 / 100.0f;
                     if (pvars->u.s.w4C & 0x4000) {
                         if (pvars->blue_period == 0) {
                             pvars->u.s.w4C ^= 0x8000;
@@ -339,9 +318,9 @@ void light_moby_update(LightMoby *self) {
                     }
                 }
             } else {
-                pvars->blue = pvars->blue + ((f32)pvars->b32 / 100.0f) * 1.2f;
-                if ((f32)pvars->b30 / 100.0f <= pvars->blue) {
-                    pvars->blue = (f32)pvars->b30 / 100.0f;
+                pvars->blue = pvars->blue + ((f32)pvars->unk_32 / 100.0f) * 1.2f;
+                if ((f32)pvars->unk_30 / 100.0f <= pvars->blue) {
+                    pvars->blue = (f32)pvars->unk_30 / 100.0f;
                     if (!(pvars->u.s.w4C & 0x1000)) {
                         pvars->u.s.w4C ^= 0x8000;
                     } else {
@@ -356,19 +335,19 @@ void light_moby_update(LightMoby *self) {
             }
         }
     } else if (pvars->blue_period == 0 || blue_jumped == 1) {
-        pvars->blue = rand_range((f32)pvars->b31 / 100.0f, (f32)pvars->b30 / 100.0f);
+        pvars->blue = rand_range((f32)pvars->blue2 / 100.0f, (f32)pvars->unk_30 / 100.0f);
     }
 
     if (pvars->light_slot == -1) {
-        pvars->light_slot = light_add_floats((u8 *)self + 0x10, pvars->radius * 0.8f, (f32)pvars->b24 / 100.0f, pvars->red, pvars->green, pvars->blue);
+        pvars->light_slot = light_add_floats(&self->position, pvars->radius * 0.8f, (f32)pvars->unk_24 / 100.0f, pvars->red, pvars->green, pvars->blue);
     } else {
-        PointLight *light = &light_slots[pvars->light_slot];
-        *(s128 *)((u8 *)light + 0x10) = *(s128 *)((u8 *)self + 0x10);
-        light->radius = pvars->radius * 0.8f;
+        struct LightSlots *light = &light_slots[pvars->light_slot];
+        *(vu0_q *)&light->pos = *(vu0_q *)&self->position;
+        light->w = pvars->radius * 0.8f;
         light->red = pvars->red;
         light->green = pvars->green;
         light->blue = pvars->blue;
-        light->fC = (f32)pvars->b24 / 100.0f;
+        *(f32 *)&light->x = (f32)pvars->unk_24 / 100.0f;
     }
     } else if (pvars->light_slot != -1) {
         light_remove(pvars->light_slot);

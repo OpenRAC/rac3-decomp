@@ -1,12 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/globals_camera.h"
 
 /* localdecomp:start func_L39_0069DE00 */
 extern void mp_menu_close(void *);
 extern void mp_controls_close(void *);
 
 extern void mp_menu_slot_pop();
-/* mp_controls_close: (screen) Pop the GUI slot and close the Controls and Camera widgets. */
+/* Pop the GUI slot and close the Controls and struct CameraTransform widgets. */
 void mp_controls_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);
@@ -41,13 +42,8 @@ typedef struct {
     s32 sensitivity;
 } ControlsPreset;
 typedef struct {
-    u8 axisTwo;
-    u8 axisOne;
-    s32 sensitivity;
-} ControlsSavedPreset;
-typedef struct {
     u8 pad0[4];
-    ControlsSavedPreset presets[3];
+    ControlsPreset presets[3];
     u8 layout;
     u8 pad1D[0x171 - 0x1D];
     u8 toggle;
@@ -75,8 +71,10 @@ s32 mp_menu_input(void *, s32);
 void mp_controls_refresh_diagram(void *);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-/* mp_controls_input: (screen, event) Switch layouts and edit the axes and sensitivity. Back
- * writes the three presets to the bound profile. Return 1 for a handled event, 0 otherwise. */
+/*
+ * Switch layouts and edit the axes and sensitivity. Back writes the three presets to the bound
+ * profile. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_controls_input(ControlsScreen *screen, s32 event) {
     screen->item6->methods->setColor(screen->item6, D_001DCC24_sda);
     /* Back commits all three layouts before popping the overlay. */

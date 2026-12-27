@@ -1,56 +1,38 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/render/draw_rotated_quad.h"
+#include "structs/vector.h"
+#include "structs/render_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void quick_select_request_reset_front(void);
-extern void func_00397C80(void);
+extern void rotated_quad_flag_clear(void);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3972A0.c's earlier functions */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void gs_upload_image(s32, s32, s32, s32, s32, s32);
 extern void hud_ammo_widget_update();
-extern u32 *front_dma_cursor;
-extern s32 front_screen_offset_x;
-extern s32 front_screen_offset_y;
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 
-typedef int Q_392DD8 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } V4_392DD8;
-extern u32 *front_dma_cursor;
+/* localdecomp:start func_00397638 */
+#include "vu0.h"
+extern u32 *front_dma_cursor_00397638;
 extern s32 front_screen_offset_x;
 extern s32 front_screen_offset_y;
 extern s32 front_hud_draw_depth;
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-/* localdecomp:start func_00397638 */
-#include "vu0.h"
-typedef struct { f32 x, y, z, w; } QuadVec4;
-extern u32 *front_dma_cursor_00397638;
-extern s32 front_screen_offset_x_00397638;
-extern s32 front_screen_offset_y_00397638;
-extern s32 front_hud_draw_depth_00397638;
-extern f32 fast_cos_00397638(f32);
-extern f32 fast_sin_00397638(f32);
 /* Draws the texture given by the TEX0 value tex, texels 0 to (tw, th), as a blended quad
    centered on (x, y) and rotated by ang radians. h is the half-size along the direction of the
    angle and w the half-size across it. */
 void draw_rotated_quad(f32 x, f32 y, f32 w, f32 h, f32 angle, s32 tex_width, s32 tex_height, unsigned long tex0) {
-    QuadVec4 half_along, half_across, center, corner0, corner1, corner2, corner3;
+    Vec4f half_along, half_across, center, corner0, corner1, corner2, corner3;
     unsigned long *packet;
     center.x = x;
     center.y = y;
-    half_along.x = h * fast_sin_00397638(angle);
-    half_along.y = h * fast_cos_00397638(angle);
-    half_across.x = -w * fast_cos_00397638(angle);
-    half_across.y = w * fast_sin_00397638(angle);
+    half_along.x = h * fast_sin(angle);
+    half_along.y = h * fast_cos(angle);
+    half_across.x = -w * fast_cos(angle);
+    half_across.y = w * fast_sin(angle);
     vec_add_ba(&corner0, &center, &half_along);
     vec_sub_ba(&corner0, &corner0, &half_across);
     vec_add_ba(&corner1, &center, &half_along);
@@ -71,23 +53,24 @@ void draw_rotated_quad(f32 x, f32 y, f32 w, f32 h, f32 angle, s32 tex_width, s32
     packet[3] = 0x154;
     packet[4] = 0x807F7F7F;
     packet[5] = tex_width << 4;
-    packet[6] = (unsigned long)(((s32)corner0.x + front_screen_offset_x_00397638 - 8) | ((long)((s32)corner0.y + front_screen_offset_y_00397638 - 8) << 16)) | ((long)front_hud_draw_depth_00397638 << 32);
+    packet[6] = (unsigned long)(((s32)corner0.x + front_screen_offset_x - 8) | ((long)((s32)corner0.y + front_screen_offset_y - 8) << 16)) | ((long)front_hud_draw_depth << 32);
     packet[7] = (tex_height << 20) + (tex_width << 4);
-    packet[8] = (unsigned long)(((s32)corner1.x + front_screen_offset_x_00397638 - 8) | ((long)((s32)corner1.y + front_screen_offset_y_00397638 - 8) << 16)) | ((long)front_hud_draw_depth_00397638 << 32);
+    packet[8] = (unsigned long)(((s32)corner1.x + front_screen_offset_x - 8) | ((long)((s32)corner1.y + front_screen_offset_y - 8) << 16)) | ((long)front_hud_draw_depth << 32);
     packet[9] = 0;
-    packet[10] = (unsigned long)(((s32)corner2.x + front_screen_offset_x_00397638 - 8) | ((long)((s32)corner2.y + front_screen_offset_y_00397638 - 8) << 16)) | ((long)front_hud_draw_depth_00397638 << 32);
+    packet[10] = (unsigned long)(((s32)corner2.x + front_screen_offset_x - 8) | ((long)((s32)corner2.y + front_screen_offset_y - 8) << 16)) | ((long)front_hud_draw_depth << 32);
     packet[11] = tex_height << 20;
-    packet[12] = (unsigned long)(((s32)corner3.x + front_screen_offset_x_00397638 - 8) | ((long)((s32)corner3.y + front_screen_offset_y_00397638 - 8) << 16)) | ((long)front_hud_draw_depth_00397638 << 32);
+    packet[12] = (unsigned long)(((s32)corner3.x + front_screen_offset_x - 8) | ((long)((s32)corner3.y + front_screen_offset_y - 8) << 16)) | ((long)front_hud_draw_depth << 32);
     packet[13] = 0;
     front_dma_cursor_00397638 += 0x1C;
 }
 /* localdecomp:end func_00397638 */
 
-/* PAL candidate for `gs_upload_image` (US draft: rac3-uya-decomp func_00393120, commit 13cf5c5).
-   The US matched it with `@ps2as`; here the file's own flags (-mno-split-addresses, default
-   assembler) must do it, so the global is reached the way retail reaches it: the reads of the
-   pointer at 0x001DA050 go through an unsized alias (never small data, so `lui`/`lw`), while the
-   writes of the pointer itself stay on the sized declaration ($gp). */
+/*
+ * The US matched it with `@ps2as`; here the file's own flags (-mno-split-addresses, default
+ * assembler) must do it, so the global is reached the way retail reaches it: the reads of the
+ * pointer at 0x001DA050 go through an unsized alias (never small data, so `lui`/`lw`), while the
+ * writes of the pointer itself stay on the sized declaration ($gp).
+ */
 
 /* localdecomp:start func_00397980 */
 extern u32 *front_dma_cursor_00397980;
@@ -130,45 +113,36 @@ void gs_upload_image(s32 pixels, s32 vram_block, s32 psm, s32 log2_width, s32 lo
 
 LINKER_REMNANT("asm/remnants", func_00397AF0);
 
-typedef struct {
-    u8 pad0[8]; s32 f8; s32 *fC; u8 pad10[0x5C]; s32 f6C; u8 b[2]; u8 pad72[2]; s32 f74; u8 pad78[4]; s32 f7C;
-} S_3932B0;
-/* US draft of `hud_ammo_widget_update` (rac3-uya-decomp func_003932B0, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
-
 
 /* localdecomp:start func_00397B10 */
-typedef struct {
-    u8 pad0[8]; s32 f8; s32 *fC; u8 pad10[0x5C]; s32 f6C; u8 b[2]; u8 pad72[2]; s32 f74; u8 pad78[4]; s32 f7C;
-} HudAmmoCounter;
 /* Update callback of the ammo counter widget: copies the value, clamped to 0..max, into the
    shown field. While the hold timer is at least 4 (which it caps at 4) it advances two opening
    steps (each up to 8); otherwise it winds them back and then lets the widget hide. */
 void hud_ammo_widget_update(HudAmmoCounter *widget) {
     u8 *open_steps = widget->b;
-    s32 value = *widget->fC;
-    s32 max_value = widget->f8;
-    widget->f74 = value;
+    s32 value = *widget->unk_0C;
+    s32 max_value = widget->max;
+    widget->max2 = value;
     if (max_value < value) {
-        widget->f74 = max_value;
+        widget->max2 = max_value;
     } else if (value < 0) {
-        widget->f74 = 0;
+        widget->max2 = 0;
     }
-    if (widget->f7C >= 4) {
-        widget->f7C = 4;
+    if (widget->unk_7C >= 4) {
+        widget->unk_7C = 4;
         if (open_steps[0] < 8) {
             open_steps[0]++;
         } else if (open_steps[1] < 8) {
             open_steps[1]++;
         }
     } else {
-        widget->f6C = 1;
+        widget->unk_6C = 1;
         if (open_steps[1] != 0) {
             open_steps[1]--;
         } else if (open_steps[0] != 0) {
             open_steps[0]--;
         } else {
-            widget->f6C = -6;
+            widget->unk_6C = -6;
         }
     }
 }
@@ -185,7 +159,6 @@ void screen_dim_request(void) { front_screen_dim_requested = 1; }
 /* localdecomp:start func_00397BE0 */
 __asm__(".extern D_001D5EDC, 1");
 __asm__(".extern D_001D5ED8, 4");
-extern u8 front_screen_dim_requested;
 extern s32 front_screen_dim_level;
 extern void fill_screen_rgba();
 /* Moves the screen dimming one step up if it was requested since the last call, else one step
@@ -215,7 +188,7 @@ LINKER_REMNANT("asm/remnants", func_00397C78);
 /* localdecomp:start func_00397C80 */
 extern u8 D_001D5EDD;
 /* Clears the byte flag D_001D5EDD. */
-void func_00397C80(void) {
+void rotated_quad_flag_clear(void) {
     D_001D5EDD = 0;
 }
 /* localdecomp:end func_00397C80 */

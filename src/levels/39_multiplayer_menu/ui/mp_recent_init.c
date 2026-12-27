@@ -1,13 +1,46 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006B9008 */
-typedef struct { s32 type; u8 name[0x34]; f32 x; f32 y; f32 width; f32 height; } RecentItem;
-typedef struct { RecentItem base; u8 pad48[8]; } RecentRow;
-typedef struct { RecentItem base; u8 initialText; u8 pad49[0xC7]; s32 maxLength; u8 entryMode; u8 editFlag; u8 inputFlag; u8 pad117[9]; } RecentLabel;
-typedef struct { RecentItem base; f32 u0; f32 u1; f32 v0; f32 v1; s32 imageId; s32 color; } RecentChoice;
-typedef struct { RecentItem base; s32 pageId; s32 itemCount; void *items[96]; } RecentPage;
+typedef struct {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ u8 name[0x34];
+    /* 0x38 */ f32 x;
+    /* 0x3C */ f32 y;
+    /* 0x40 */ f32 width;
+    /* 0x44 */ f32 height;
+} RecentItem;
+typedef struct {
+    /* 0x00 */ RecentItem base;
+    /* 0x48 */ u8 pad48[8];
+} RecentRow;
+typedef struct {
+    /* 0x000 */ RecentItem base;
+    /* 0x048 */ u8 initialText;
+    /* 0x049 */ u8 pad49[0xC7];
+    /* 0x110 */ s32 maxLength;
+    /* 0x114 */ u8 entryMode;
+    /* 0x115 */ u8 editFlag;
+    /* 0x116 */ u8 inputFlag;
+    /* 0x117 */ u8 pad117[9];
+} RecentLabel;
+typedef struct {
+    /* 0x00 */ RecentItem base;
+    /* 0x48 */ f32 u0;
+    /* 0x4C */ f32 u1;
+    /* 0x50 */ f32 v0;
+    /* 0x54 */ f32 v1;
+    /* 0x58 */ s32 imageId;
+    /* 0x5C */ s32 color;
+} RecentChoice;
+typedef struct {
+    /* 0x000 */ RecentItem base;
+    /* 0x048 */ s32 pageId;
+    /* 0x04C */ s32 itemCount;
+    /* 0x050 */ void *items[96];
+} RecentPage;
 
 extern u8 mp_recent_methods[];
 __asm__(".extern D_001DDC54_sda, 4");
@@ -36,20 +69,19 @@ __asm__(".extern D_001DDC90_sda, 4");
 extern u8 D_001DDC90_sda[] __attribute__((section(".sdata")));
 extern void mp_menu_item_init(void *, u8 *, f32, f32, f32, f32);
 
-/* base_006B9008: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void base_006B9008(RecentItem *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init(item, text, x, y, width, height);
 }
 
-/* row_006B9008: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void row_006B9008(RecentRow *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     base_006B9008(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* big_006B9008: (item, text, x, y, width, height, mode, editFlag, maxLength) Prepare the edit
- * field description. */
+/* Prepare the edit field description. */
 static __inline__ void big_006B9008(RecentLabel *item, u8 *text, f32 x, f32 y, f32 width, f32 height, s32 mode, s32 editFlag, s32 maxLength) {
     base_006B9008(&item->base, text, x, y, width, height);
     item->base.type = 8;
@@ -60,7 +92,7 @@ static __inline__ void big_006B9008(RecentLabel *item, u8 *text, f32 x, f32 y, f
     item->inputFlag = 0;
 }
 
-/* quad_006B9008: (item, x, y, width, height) Prepare the item description. */
+/* Prepare the item description. */
 static __inline__ void quad_006B9008(RecentChoice *item, f32 x, f32 y, f32 width, f32 height) {
     base_006B9008(&item->base, D_001DDC90_sda, x, y, width, height);
     item->base.type = 0xC;
@@ -72,7 +104,7 @@ static __inline__ void quad_006B9008(RecentChoice *item, f32 x, f32 y, f32 width
     item->color = 0x706EC8FF;
 }
 
-/* root_006B9008: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void root_006B9008(RecentPage *page) {
     base_006B9008(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -83,10 +115,12 @@ static __inline__ void root_006B9008(RecentPage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_recent_init: (storage) Screen 30 (Recent Players). Build eleven player rows, the details
- * panel and four skill markers. Return the initialized screen. */
+/*
+ * Screen 30 (Recent Players). Build eleven player rows, the details panel and four skill markers.
+ * Return the initialized screen.
+ */
 void *mp_recent_init(const s32 storage) {
-    u8 *screen = (u8 *)storage;
+    struct MpStatsScreen *screen = storage;
     extern void mp_menu_init(void *);
     extern u8 *text_get(s32);
     extern void mp_menu_build_items(void *, void *);
@@ -98,8 +132,8 @@ void *mp_recent_init(const s32 storage) {
     u8 *emptyText; /* FAKEMATCH: second name for D_001DDC90_sda (rows 1, 2, 5, 7, 10); frees a callee-saved reg so big[7] is local-allocated (30 -> 11) */
 
     mp_menu_init(screen);
-    *(void **)(screen + 0x60) = mp_recent_methods;
-    *(u8 **)(screen + 0x2A4) = screen + 0x2B4;
+    screen->unk_60 = mp_recent_methods;
+    screen->unk_2A4 = &screen->unk_2B4;
     emptyText = D_001DDC90_sda;
     row_006B9008(&names[0], text_get(0x10ED), D_001DDC54_sda,
                  D_001DDC58_sda + (D_001DDC60_sda - D_001DDC74_sda) * -5.5f / 12.0f,

@@ -2,13 +2,11 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_CORE_MPEG_MPEG_SEQUENCE_SCALABLE_EXTENSION_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_CORE_MPEG_MPEG_SEQUENCE_SCALABLE_EXTENSION_H
 
-#undef EIntr
-#define EIntr func_00124970_00133BB8
 #undef mpeg_get_bits_00133C58
 #define mpeg_get_bits_00133C58 func_00132888_00133C58
 #undef mpeg_get_bits_001345A8
 #define mpeg_get_bits_001345A8 func_00132888_001345A8
-#undef mpeg_skip_header_bits_boot_00133C58
-#define mpeg_skip_header_bits_boot_00133C58 func_00134C00_00133C58
+#undef mpeg_skip_header_bits_boot
+#define mpeg_skip_header_bits_boot func_00134C00_00133C58
 
 #endif

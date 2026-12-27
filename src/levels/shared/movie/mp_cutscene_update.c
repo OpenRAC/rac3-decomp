@@ -3,26 +3,27 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
+#include "structs/movie_types.h"
+#include "structs/globals_movie.h"
 
 /* localdecomp:start func_L39_005FC688 */
 #include "vu0.h"
 
-typedef struct { u8 p0[0xC]; f32 fC; u8 p10[0x24]; u16 h34; u8 p36[0xA]; u8 b40; u8 b41; u8 p42[2]; f32 f44; u8 p48[0x19]; u8 b61; u8 p62; u8 b63; u8 p64[4]; u8 *w68; u8 p6C[3]; u8 b6F; u8 p70[0x44]; s16 hB4; } CutsceneActor;
-typedef struct { u8 p0[0x34]; s32 elapsed_frames; s32 chunk_frame; s32 chunk; s16 total_frames; u8 p42[2]; s16 moby_count; u8 p46[2]; s16 h48; u8 p4A[0x16]; s8 finished; u8 p61[0x13F]; CutsceneActor *mobys[1]; } CutscenePlayer;
-typedef struct { u8 p0[0x1A4]; s32 w1A4; } CutscenePad;
 
-extern CutscenePlayer scene_player_mp;
+extern struct ScenePlayerMp scene_player_mp;
 extern u8 movie_queue_mp[];
 extern f32 screen_fade_mp;
 extern s32 movie_playback_flags_mp;
-extern CutscenePad *mp_active_pad;
+extern struct Pad *mp_active_pad;
 extern s32 mp_player_settings[];
 extern s16 disc_read_state_mp[];
 
 extern void popup_queue_flush(void *);
 extern s32 game_mode_pop_mp(s32, s32);
 extern void draw_requests_clear_mp(void);
-extern void func_L04_00433E40(void);
+extern void marcadia_effect_record_setup(void);
 extern void moby_update_all(void);
 extern void sound_update_emitters_mp(void);
 extern void particle_update_all(void);
@@ -44,6 +45,7 @@ extern void sound_update_mp(void);
 extern void lights_update(void);
 extern void shadow_direction_update_mp(void);
 extern void mp_frame_counters_update(void);
+
 
 /* One frame of an in-engine cutscene: handles fading and button skipping, streams the next
    chunk, moves the camera and poses every scene moby between two animation frames, and leaves
@@ -71,7 +73,7 @@ void mp_cutscene_update(void) {
         screen_fade_mp = (f32)(scene_player_mp.elapsed_frames - k) * 0.06666667f;
     }
     draw_requests_clear_mp();
-    func_L04_00433E40();
+    marcadia_effect_record_setup();
     moby_update_all();
     sound_update_emitters_mp();
     particle_update_all();
@@ -83,7 +85,7 @@ void mp_cutscene_update(void) {
             screen_fade_mp = 1.0f;
         }
     }
-    if (scene_player_mp.elapsed_frames >= scene_player_mp.h48) {
+    if (scene_player_mp.elapsed_frames >= scene_player_mp.unk_48) {
         stream_promote_queued_mp();
     }
     skip = 0;
@@ -92,10 +94,10 @@ void mp_cutscene_update(void) {
         if (!(movie_playback_flags_mp & 0x80)) {
             s32 f = movie_playback_flags_mp & ~0xC0;
             if (f != 2) {
-                if (f == 0 && (mp_active_pad->w1A4 & 0x9FF)) {
+                if (f == 0 && (mp_active_pad->pressed & 0x9FF)) {
                     skip = 1;
                 } else {
-                    s32 m = mp_active_pad->w1A4 & 0x800;
+                    s32 m = mp_active_pad->pressed & 0x800;
                     skip = m != 0;
                 }
             }
@@ -127,37 +129,37 @@ void mp_cutscene_update(void) {
             scene_chunk_read_mp(scene_player_mp.chunk + 1);
         }
         camera_cut = cutscene_camera_update_mp();
-        for (i = 0; i < scene_player_mp.moby_count; i++) {
-            CutsceneActor *moby = scene_player_mp.mobys[i];
+        for (i = 0; i < scene_player_mp.count; i++) {
+            struct Moby *moby = scene_player_mp.arr_1A0[i];
             u8 *positions;
             s32 h = scene_player_mp.chunk_frame >> 1;
-            moby->b41 = h + 1;
-            moby->b40 = h;
+            moby->cur_key = h + 1;
+            moby->prev_key = h;
             moby_anim_keys(moby);
-            moby->f44 = (f32)(scene_player_mp.chunk_frame & 1) * 0.5f;
-            if (camera_cut != 0 && (scene_player_mp.chunk_frame & 1) && moby->hB4 == 0) {
-                moby->f44 = 1.0f;
+            moby->anim_time = (f32)(scene_player_mp.chunk_frame & 1) * 0.5f;
+            if (camera_cut != 0 && (scene_player_mp.chunk_frame & 1) && moby->bolts == 0) {
+                moby->anim_time = 1.0f;
             }
-            positions = moby->w68;
-            vec_scale(&a, positions + moby->b40 * 16, 1.0f - moby->f44);
-            vec_scale(&b, positions + moby->b41 * 16, moby->f44);
-            vec_add_ab((u8 *)moby + 0x10, &a, &b);
-            moby->b61 = 0xFF;
+            positions = moby->pvar;
+            vec_scale(&a, positions + moby->prev_key * 16, 1.0f - moby->anim_time);
+            vec_scale(&b, positions + moby->cur_key * 16, moby->anim_time);
+            vec_add_ab((u8 *)&moby->position, &a, &b);
+            moby->bounds_frame = 0xFF;
             moby_update_bounds(moby);
-            if (moby->b63) {
+            if (moby->metal_dist) {
                 if (scene_player_mp.chunk != 0 && scene_player_mp.chunk_frame < 16) {
                     f32 d = vec_distance(moby, (u8 *)moby + 0xF0);
                     if (d < 20.0f) {
                         f32 s = (f32)scene_player_mp.chunk_frame * 0.0625f;
                         vec3_lerp(moby, (u8 *)moby + 0xF0, moby, s);
-                        moby->fC += d * (1.0f - s);
+                        moby->bsphere.w += d * (1.0f - s);
                     }
                 } else {
-                    *(vu0_q *)((u8 *)moby + 0xF0) = *(vu0_q *)moby;
-                    moby->h34 |= 0x100;
+                    *(vu0_q *)&((struct Moby *)moby)->rotation = *(vu0_q *)moby;
+                    moby->mode_flags |= 0x100;
                 }
             }
-            if (moby->b6F) {
+            if (moby->shadow_range) {
                 moby_ground_probe(moby);
             }
         }

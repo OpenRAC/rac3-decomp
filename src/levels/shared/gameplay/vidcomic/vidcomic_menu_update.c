@@ -4,16 +4,10 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_menu_update.h"
+#include "structs/pad.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_00495A98 */
-typedef struct {
-    u8 b[5];
-} VidcomicMenuIssueItems;
-typedef struct {
-    void (*f0)(s32);
-    s32 (*f1)(s32);
-    void (*f2)(s32);
-} VidcomicMenuMethods;
 extern s32 hero_pad;
 extern s32 vidcomic_menu_selection;
 extern s32 vidcomic_menu_popup_state;
@@ -81,7 +75,7 @@ void vidcomic_menu_update(s32 screen) {
         }
         vidcomic_menu_popup_state = 0;
         if (popup_answer_get() == state) {
-            methods->f0(vidcomic_menu_selection);
+            methods->unk_00(vidcomic_menu_selection);
             gui_screen_set_next(pause_menu_exit_screen());
             gui_screen_set_stopped(screen);
             return;
@@ -98,7 +92,7 @@ void vidcomic_menu_update(s32 screen) {
         return;
     case 0:
     default:
-        buttons = *(s32 *)(hero_pad + 0x1C4);
+        buttons = ((struct Pad *)hero_pad)->menu_pressed;
         old_selection = vidcomic_menu_selection;
         if (buttons & 0x1000) {
             level_sound_play(3, 0, 0);
@@ -188,13 +182,13 @@ void vidcomic_menu_update(s32 screen) {
                 gui_element_set_visible(0x11002B, 0);
             }
         }
-        if (*(s32 *)(hero_pad + 0x1C4) & 0x80) {
+        if (((struct Pad *)hero_pad)->menu_pressed & 0x80) {
             D_L01_001D90D4 = 1;
             level_sound_play(4, 0, 0);
             gui_screen_set_next(pause_menu_exit_screen());
             gui_screen_set_stopped(screen);
         }
-        pressed = *(s32 *)(hero_pad + 0x1C4);
+        pressed = ((struct Pad *)hero_pad)->menu_pressed;
         if (pressed & 0x10) {
             level_sound_play(4, 0, 0);
             gui_screen_set_next(pause_menu_exit_screen());
@@ -207,7 +201,7 @@ void vidcomic_menu_update(s32 screen) {
                 vidcomic_menu_popup_state = 1;
                 return;
             }
-            methods->f0(vidcomic_menu_selection);
+            methods->unk_00(vidcomic_menu_selection);
             gui_screen_set_next(pause_menu_exit_screen());
             gui_screen_set_stopped(screen);
             return;

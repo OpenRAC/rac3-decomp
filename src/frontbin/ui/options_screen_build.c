@@ -3,14 +3,7 @@
 #include "names/variants/frontbin/ui/options_screen_build.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void *image_loader_get(s32);
-extern void *image_loader_get(s32 arg0);
 extern void options_screen_build();
 /* --- end of declarations from other files --- */
 

@@ -338,6 +338,7 @@
 #define vidcomic_blob_spawn func_L33_00353800
 #define vidcomic_blob_goo_particle_update func_L33_00353970
 #define vidcomic_blob_trail_update func_L33_00353EF0
+#define infector_splash_gas_l33 func_L33_0036B0A8
 #define aim_l33_cone_target_search func_L33_0037FD50
 #define vidcomic_breakable_update_l33 func_L33_003A2838
 #define vidcomic_triggered_explosion_update func_L33_003A4920

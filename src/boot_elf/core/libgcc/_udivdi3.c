@@ -57,6 +57,6 @@ UDItype libgcc_udivdi3 (UDItype n, UDItype d)
   UDItype pad[2];
 
   (void) &pad;
-  return __udivmoddi4 (n, d, (UDItype *) 0);
+  return __udivmoddi4 (n, d, 0);
 }
 /* localdecomp:end func_00127FB0 */

@@ -1,17 +1,12 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/movie/init_movie_buffers.h"
+#include "structs/frontbin_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void queue_movie();
 
 
@@ -40,8 +35,6 @@ void init_movie_buffers(s32 first_start, s32 first_size, s32 second_start, s32 s
 /* localdecomp:start func_003A8830 */
 extern u32 front_movie_ring_offset_003A8830;
 extern u32 front_movie_ring_first_size_003A8830;
-extern s32 front_movie_ring_first_base;
-extern s32 front_movie_ring_second_base;
 /* Ring allocator over the two movie buffer areas: returns an address for size bytes (rounded up
    to 64) aligned to align. A block that would cross the end of the first area starts in the
    second. */
@@ -88,6 +81,12 @@ extern u8 current_language[];
 extern u8 disc_toc[];
 extern void popup_queue_mark_seen(s32 *);
 extern void set_queued_movie(s32, s32, s32, s32, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+} InitMovieBuffersEntryOffsetView;
+
 /* Queues movie movie_id to be played: marks it as seen and records its disc location, language
    and whether it is movie 0x1F. A negative id clears the queued movie. */
 void queue_movie(s32 movie_id) {
@@ -97,7 +96,7 @@ void queue_movie(s32 movie_id) {
     s32 language;
     s32 entry_offset;
     s32 movie_table;
-    u8 *toc;
+    struct DiscToc2 *toc;
     s32 is_movie_1f;
     if (movie_id < 0) {
         queued_movie_size = 0;
@@ -114,6 +113,6 @@ void queue_movie(s32 movie_id) {
     language = current_language[0];
     if (popup_queue[0]) language = 0;
     is_movie_1f = movie_index == 0x1F;
-    set_queued_movie(movie_sector + *(s32 *)(toc + 4), *(s32 *)(disc_toc + entry_offset + 0xC), (movie_index << 4) + movie_table, language, is_movie_1f);
+    set_queued_movie(movie_sector + toc->unk_04, *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C, (movie_index << 4) + movie_table, language, is_movie_1f);
 }
 /* localdecomp:end func_003A88B8 */

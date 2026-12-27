@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_16.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* localdecomp:start func_L16_00434AE8 */
 extern s32 kerwan_scene_frame[];
@@ -20,20 +22,19 @@ void cutscene_ring_draw(void) {
 
 /* localdecomp:start func_L16_00434B70 */
 __asm__(".extern D_L16_001D6C88, 4");
-typedef struct { f32 x, y, z, w; } V_00434B70;
 extern void moby_joint_matrix(void *, s32, void *);
 extern void vec_set_length(void *, void *, f32);
 
 /* Places the ring effect on joint 0 of the moby and scales its three axes by the number of
    frames since the start, so it grows. */
-void cutscene_ring_place(void *moby) {
+void cutscene_ring_place(struct Moby *moby) {
     s32 age = kerwan_scene_frame[0] - cutscene_ring_start_frame;
-    V_00434B70 *axis;
+    Vec4f *axis;
     s32 i;
 
     if (moby) {
         moby_joint_matrix(moby, 0, cutscene_ring_matrix);
-        axis = (V_00434B70 *)cutscene_ring_matrix;
+        axis = (Vec4f *)cutscene_ring_matrix;
         for (i = 2; i >= 0; i--) {
             vec_set_length(axis, axis, (f32)age * 0.01f);
             axis++;

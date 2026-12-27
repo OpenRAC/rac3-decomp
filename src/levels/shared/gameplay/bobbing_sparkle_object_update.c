@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L31_003A5CB0 */
 extern s32 vidcomic_spawner_frame_counter;
@@ -23,57 +25,40 @@ extern void moby_play_sound(s32, s32, void *);
 extern void sparkle_burst_to_camera(void *, s32);
 extern void moby_sounds_stop(void *, s32);
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_003A5CB0;
-typedef int Q_003A5CB0 __attribute__((mode(TI)));
 
 typedef struct {
     char pad0[0x10];
-    u32 f10;
+    u32 collision;
     char pad14[0x30];
-    u16 f44;
+    u16 unk_44;
 } H_003A5CB0;
 
-typedef struct {
-    char pad0[0x10];
-    V_003A5CB0 pos;
-    u8 state;
-    char pad21[3];
-    H_003A5CB0 *h;
-    char pad28[4];
-    f32 f2C;
-    char pad30[4];
-    u16 f34;
-    char pad36[0x32];
-    V_003A5CB0 *p;
-    char pad6C[0x2C];
-    s32 f98;
-} BobbingSparkleMoby;
 
 /* Update of a bobbing object that waits to be triggered: it floats around its start point and,
    once triggered, plays a sound, bursts into sparkles and hides. */
-void bobbing_sparkle_object_update(BobbingSparkleMoby *moby) {
-    V_003A5CB0 *home = moby->p;
+void bobbing_sparkle_object_update(struct Moby *moby) {
+    vu0_v4 *home = moby->pvar;
     H_003A5CB0 *moby_class;
     f32 wave;
     s32 period;
 
     switch (moby->state) {
     case 0:
-        *(Q_003A5CB0 *)home = *(Q_003A5CB0 *)&moby->pos;
+        *(vu0_q *)home = *(vu0_q *)&moby->position;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_state_entered(moby)) {
-            moby->f34 &= ~0x41;
-            moby_class = moby->h;
-            moby->f34 |= moby_class->f44 & 0x1000;
-            moby->f98 = moby_class->f10;
+            moby->mode_flags &= ~0x41;
+            moby_class = moby->pclass;
+            moby->mode_flags |= moby_class->unk_44 & 0x1000;
+            moby->collision = moby_class->collision;
         }
-        *(Q_003A5CB0 *)&moby->pos = *(Q_003A5CB0 *)home;
+        *(vu0_q *)&moby->position = *(vu0_q *)home;
         period = bobbing_sparkle_bob_period;
         wave = fast_sin(angle_wrap_front(progress_ease_in(vidcomic_spawner_frame_counter % period, period, 0.0f) * 6.2831855f));
-        moby->pos.z += bobbing_sparkle_bob_height * wave;
-        moby->f2C = bobbing_sparkle_scale_factor * *(f32 *)((u8 *)moby->h + 0x24);
+        moby->position.z += bobbing_sparkle_bob_height * wave;
+        moby->scale = bobbing_sparkle_scale_factor * moby->pclass->scale;
         moby_set_colour(moby, 0, 0xFF, 0);
         if (moby_is_triggered(moby)) {
             moby_set_state(moby, 2, -1);
@@ -82,9 +67,9 @@ void bobbing_sparkle_object_update(BobbingSparkleMoby *moby) {
     case 2:
         if (moby_state_entered(moby)) {
             moby_play_sound(0, 0, moby);
-            sparkle_burst_to_camera(&moby->pos, 0x1E);
-            moby->f98 = 0;
-            moby->f34 = (moby->f34 | 0x41) & ~0x1000;
+            sparkle_burst_to_camera(&moby->position, 0x1E);
+            moby->collision = 0;
+            moby->mode_flags = (moby->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(moby, 1);
         }
         break;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L03_0039AFF0 */
 typedef struct {
@@ -8,14 +9,6 @@ typedef struct {
     f32 openness;
 } HingeFlapVars;
 
-typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0x68 - 0x21];
-    HingeFlapVars *pvars;
-    u8 pad6C[0xF4 - 0x6C];
-    f32 xF4;
-} HingeFlapMoby;
 
 extern void hinge_flap_init(void *);
 extern s32 hinge_flap_trigger_occupied(void *);
@@ -26,11 +19,11 @@ extern f32 cosine_ease(f32, f32, f32);
 
 /* Updates a hinged part that swings open to 50 degrees while its trigger area is occupied and
    shut again when it is left, with sounds. pvars +8 is how far open it is, 0 to 1. */
-void hinge_flap_update(HingeFlapMoby *moby) {
+void hinge_flap_update(struct Moby *moby) {
     HingeFlapVars *pvars;
 
     hinge_flap_init(moby);
-    pvars = moby->pvars;
+    pvars = moby->pvar;
     switch (moby->state) {
     case 1:
         pvars->openness += 0.012f;
@@ -39,7 +32,7 @@ void hinge_flap_update(HingeFlapMoby *moby) {
             pvars->openness = 1.0f;
             moby_set_state(moby, 2, -1);
         }
-        moby->xF4 = cosine_ease(0.0f, 0.87266463f, pvars->openness);
+        moby->rotation.y = cosine_ease(0.0f, 0.87266463f, pvars->openness);
         if (hinge_flap_trigger_occupied(moby) == 0) {
             class_sounds_stop(0, moby);
             class_sound_play(1, 4, moby, 0x1910);
@@ -60,7 +53,7 @@ void hinge_flap_update(HingeFlapMoby *moby) {
             pvars->openness = 0.0f;
             moby_set_state(moby, 4, -1);
         }
-        moby->xF4 = cosine_ease(0.0f, 0.87266463f, pvars->openness);
+        moby->rotation.y = cosine_ease(0.0f, 0.87266463f, pvars->openness);
         if (hinge_flap_trigger_occupied(moby) != 0) {
             class_sounds_stop(1, moby);
             class_sound_play(0, 4, moby, 0x1910);
@@ -79,7 +72,7 @@ void hinge_flap_update(HingeFlapMoby *moby) {
             pvars->openness = 0.0f;
             moby_set_state(moby, 6, -1);
         }
-        moby->xF4 = cosine_ease(0.0f, 0.87266463f, pvars->openness);
+        moby->rotation.y = cosine_ease(0.0f, 0.87266463f, pvars->openness);
         break;
     case 6:
         break;

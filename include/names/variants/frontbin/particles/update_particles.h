@@ -10,16 +10,12 @@
 #define iop_upload_cursor_003A8630 D_001D4B30_003A8630
 #undef iop_upload_record_count_003A8630
 #define iop_upload_record_count_003A8630 D_001D4B34_003A8630
-#undef particle_pool_slots_003A8450
-#define particle_pool_slots_003A8450 D_001D6EEC_003A8450
 #undef particle_pool_slots_003A8450_003A8450
 #define particle_pool_slots_003A8450_003A8450 D_001D6EEC_003A8450_003A8450
-#undef screen_particle_alpha_scale_003A8450
-#define screen_particle_alpha_scale_003A8450 D_001D6EF0_003A8450
-#undef movie_id_bases_003A8770
-#define movie_id_bases_003A8770 D_001D7FC0_003A8770
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef screen_particle_alpha_scale
+#define screen_particle_alpha_scale D_001D6EF0_003A8450
+#undef movie_id_bases
+#define movie_id_bases D_001D7FC0_003A8770
 #undef iop_upload_records_3A3128
 #define iop_upload_records_3A3128 D_0022DF20_3A3128
 #undef sif_set_dma_syscall

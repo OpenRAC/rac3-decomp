@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
+#include "names/levels/level_33.h"
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L33_0036B0A8 */
@@ -14,7 +15,7 @@ extern u8 *particle_spawn_gas_cloud(f32, f32, void *, s32, s32, s32);
 
 /* Spawns one gas cloud at a random spot within 0.6 units around pos, with random start size, end
    size and life. */
-void func_L33_0036B0A8(f32 *center) {
+void infector_splash_gas_l33(f32 *center) {
     f32 point[4] __attribute__((aligned(16)));
     s32 i;
 

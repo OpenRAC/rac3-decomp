@@ -3,22 +3,13 @@
 #include "names/variants/boot_elf/text/movie/movie_build_frame_upload.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 extern s32 gs_frame_buffer_address[];
 extern s32 movie_display_list_buffers[2];
 extern void frame_dma_chain_build(s32, s32);
 /* localdecomp:start func_003B0F70 */
-/* from rac3's func_L39_00608C08 (the same function in level 39) */
-extern s32 gs_frame_buffer_address[];
-extern s32 movie_display_list_buffers[2];
-extern void frame_dma_chain_build(s32, s32);
+/* from rac3's `movie_build_frame_upload_mp` (the same function in level 39) */
 /* Builds the DMA packet list that uploads one decoded frame to video memory as 16x16 blocks,
    column by column, links it to drawing list `list_index` and has `frame_dma_chain_build` build that list. */
 void movie_build_frame_upload(unsigned long *packet, s32 pixels, s32 list_index, s32 width, s32 height) {

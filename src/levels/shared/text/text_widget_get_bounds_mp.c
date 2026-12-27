@@ -22,7 +22,7 @@ typedef struct MpTextWidget {
     /* 0x50 */ u8 pad50[8];
     /* 0x58 */ s32 font;
     /* 0x5C */ f32 w;
-    /* 0x60 */ f32 h;
+    /* 0x60 */ f32 base_scale_y2;
 } MpTextWidget;
 
 typedef struct MpTextBounds {
@@ -35,7 +35,7 @@ __asm__(".extern D_L39_00245C38, 16");
 __asm__(".extern D_L39_00245C50, 16");
 extern f32 mp_text_screen_width_sda;
 extern void font_select(s32);
-extern s32 func_L01_00447470_00619D20(s32, s32, f32);
+extern s32 colour_lerp_forward(s32, s32, f32);
 extern f32 font_fit_scale(s32, s32, s32, f32);
 extern void gui_element_get_alignment_front(MpTextWidget *, s32 *, s32 *);
 extern s32 text_widget_test_flag(MpTextWidget *, s32);
@@ -72,7 +72,7 @@ void text_widget_get_bounds_mp(MpTextWidget *widget, f32 *parent_rect, f32 *boun
         break;
     }
     if (widget->string != 0) {
-        text_width = (f32)func_L01_00447470_00619D20(widget->string, -1, 1.0f) / mp_text_screen_width;
+        text_width = (f32)colour_lerp_forward(widget->string, -1, 1.0f) / mp_text_screen_width;
     } else {
         text_width = 0.0f;
     }
@@ -101,7 +101,7 @@ void text_widget_get_bounds_mp(MpTextWidget *widget, f32 *parent_rect, f32 *boun
         }
     }
     widget->w = widget->base_scale_x;
-    widget->h = widget->base_scale_y;
+    widget->base_scale_y2 = widget->base_scale_y;
     if (text_widget_test_flag(widget, 1) != 0) {
         if (widget->string != 0) {
             fit = font_fit_scale(widget->string, -1, (s32)(widget->max_width * mp_text_screen_width_sda), widget->min_scale);
@@ -109,17 +109,17 @@ void text_widget_get_bounds_mp(MpTextWidget *widget, f32 *parent_rect, f32 *boun
             fit = 0.0f;
         }
         widget->w *= fit;
-        widget->h *= fit;
+        widget->base_scale_y2 *= fit;
     }
     if (gui_element_test_flags(widget, 0x2000) != 0) {
         global_scale_x = 0.0f;
         global_scale_y = 0.0f;
         gui_screen_get_scale_front(&global_scale_x, &global_scale_y);
         widget->w *= global_scale_x;
-        widget->h *= global_scale_y;
+        widget->base_scale_y2 *= global_scale_y;
     }
     half_width = widget->w * text_width / divisor_x;
-    half_height = widget->h * mp_text_line_height / divisor_y;
+    half_height = widget->base_scale_y2 * mp_text_line_height / divisor_y;
     bounds[0] = widget->x - half_width + half_width * anchor_x;
     bounds[1] = widget->y - half_height + half_height * anchor_y;
     bounds[2] = widget->x + half_width + half_width * anchor_x;

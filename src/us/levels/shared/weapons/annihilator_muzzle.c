@@ -1,10 +1,13 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0036E120 (src/levels/shared/L01_0036B670.c). */
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
-extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
 extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 #include "vu0.h"
 #include "vu0.h"
@@ -35,21 +38,20 @@ __asm__(".extern D_L01_001DD934, 4");
 extern f32 D_L01_001DD938;
 __asm__(".extern D_L01_001DD938, 4");
 
-extern f32 func_0037E250(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern void func_003888C8(void *, void *, void *);
-extern void func_00389158(void *, void *, void *, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_003886E8(void *, void *, f32);
-extern u8 *func_L01_00462B40(void *, void *);
-extern void func_003BF2F8(void *, void *, f32);
-extern void func_00389118(void *, void *, void *);
-typedef struct { u8 p0[0x110]; u8 v110[0x250]; s32 f360; u8 p364[0x6C0 - 0x364]; u8 v6C0[0x10]; u8 v6D0[0x10]; } AnnihilatorMuzzleHero;
-extern AnnihilatorMuzzleHero hero_us;
+extern f32 rand_range_us(f32, f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern void vec_rotate_axis_us(void *, void *, void *, f32);
+extern f32 angle_add_us(f32, f32);
+extern void vec_scale_us(void *, void *, f32);
+extern struct ClassL01_0036d168Streak *particle_spawn_fire_streak(void *, void *);
+extern void quaternion_from_axis_angle_us(void *, void *, f32);
+extern void quat_rotate_vec_us(void *, void *, void *);
+extern struct Hero hero_us;
 extern u8 *particle_type_textures_us[];
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
-void func_L01_0036D168(u8 *a0) {
+/* One-off effects of an Annihilator shot: starts the 5-frame muzzle smoke and throws 20 fire
+   streaks and 20 embers in a fan around the aim direction. */
+void annihilator_muzzle_us(struct Moby *a0) {
     vu0_v4 q;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -57,7 +59,7 @@ void func_L01_0036D168(u8 *a0) {
     vu0_v4 v40;
     vu0_v4 v50;
     vu0_v4 v60;
-    u8 *p;
+    struct ClassL01_0036d168Streak *p;
     u8 *r;
     s32 i;
     f32 ang;
@@ -72,49 +74,49 @@ void func_L01_0036D168(u8 *a0) {
     v20.y = -1.0f;
     v20.w = 1.0f;
     col = 0x307F7F7F;
-    func_003888C8(&v20, &v20, a0 + 0xC0);
+    vec_rotate_by_matrix_us(&v20, &v20, a0->matrix);
     ang = 0.0f;
-    vec_add_ab(&v30, a0 + 0x10, &v20);
-    a0[0xBC] = 6;
-    func_00389158(&v20, hero_us.v6C0, hero_us.v6D0, 0.34906584f);
+    vec_add_ab(&v30, &a0->position, &v20);
+    a0->class_byte = 6;
+    vec_rotate_axis_us(&v20, hero_us.aim_matrix, &hero_us.aim_matrix[1], 0.34906584f);
     v10 = v20;
     for (i = 19; i >= 0; i--) {
-        ang = func_00389380(ang, func_0037E250(0.0f, 0.62831855f));
-        func_003886E8(&v40, &v10, func_0037E250(0.100000009f, 0.300000012f));
-        p = func_L01_00462B40(&v30, &v40);
+        ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
+        vec_scale_us(&v40, &v10, rand_range_us(0.100000009f, 0.300000012f));
+        p = particle_spawn_fire_streak(&v30, &v40);
         if (p != 0) {
-            c = (vu0_v4 *)(p + 0x30);
-            func_003886E8(&v40, &v10, 0.75f);
-            vec_add_ab(p + 0x10, &v30, &v40);
-            *(vu0_v4 *)(p + 0x20) = v30;
+            c = (vu0_v4 *)((u8 *)p + 0x30);
+            vec_scale_us(&v40, &v10, 0.75f);
+            vec_add_ab(&p->unk_10, &v30, &v40);
+            p->muzzle_pos = v30;
             c->w = 2.0f;
-            *(f32 *)(p + 0x1C) = 0.05f;
-            *(f32 *)(p + 0x2C) = 0.5f;
-            *(s32 *)(p + 0x4) = col;
-            *(s32 *)(p + 0xC) = col;
+            p->unk_10.w = 0.05f;
+            p->muzzle_pos.w = 0.5f;
+            p->color_4 = col;
+            p->color_C = col;
         }
         if (fabs_asm(ang) > 1e-5f) {
-            func_003BF2F8(&q, hero_us.v6C0, ang);
-            func_00389118(&v10, &v20, &q);
+            quaternion_from_axis_angle_us(&q, hero_us.aim_matrix, ang);
+            quat_rotate_vec_us(&v10, &v20, &q);
         }
     }
-    func_00389158(&v20, hero_us.v6C0, hero_us.v6D0, annihilator_ember_cone_degrees_us * 0.017453292f);
+    vec_rotate_axis_us(&v20, hero_us.aim_matrix, &hero_us.aim_matrix[1], annihilator_ember_cone_degrees_us * 0.017453292f);
     ang = 0.0f;
     v10 = v20;
     qzero(&v60);
-    if (hero_us.f360 != 0) {
-        func_003886E8(&v60, hero_us.v110, 1.7f);
+    if (hero_us.ground_frames != 0) {
+        vec_scale_us(&v60, &hero_us.vel, 1.7f);
     }
     for (i = 0; i < 20; i++) {
-        ang = func_00389380(ang, func_0037E250(0.0f, 0.62831855f));
-        func_003886E8(&v40, &v10, func_0037E250(annihilator_ember_speed_min_us * 0.0166666675f, annihilator_ember_speed_max_us * 0.0166666675f));
+        ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
+        vec_scale_us(&v40, &v10, rand_range_us(annihilator_ember_speed_min_us * 0.0166666675f, annihilator_ember_speed_max_us * 0.0166666675f));
         vec_add_ab(&v40, &v40, &v60);
         life = (annihilator_ember_life_us * 6 + 2) / 6;
-        spin = rand_range_signed(1.0f, 2.0f);
-        v50.x = v30.x + rand_range_signed(0.0f, annihilator_ember_jitter_us);
-        v50.y = v30.y + rand_range_signed(0.0f, annihilator_ember_jitter_us);
-        v50.z = v30.z + rand_range_signed(0.0f, annihilator_ember_jitter_us);
-        f = func_0037E250(annihilator_ember_size_min_us, annihilator_ember_size_max_us);
+        spin = rand_range_signed_us(1.0f, 2.0f);
+        v50.x = v30.x + rand_range_signed_us(0.0f, annihilator_ember_jitter_us);
+        v50.y = v30.y + rand_range_signed_us(0.0f, annihilator_ember_jitter_us);
+        v50.z = v30.z + rand_range_signed_us(0.0f, annihilator_ember_jitter_us);
+        f = rand_range_us(annihilator_ember_size_min_us, annihilator_ember_size_max_us);
         vec_sub_ab(&v50, &v50, &v40);
         r = particle_spawn_ember_us(&v50, &v40, life, annihilator_ember_alpha_us, annihilator_ember_colour_us, spin,
                           f * 210000.0f, D_L01_001DD938, D_L01_001DD924, 0.0f, 0.0f);
@@ -122,8 +124,8 @@ void func_L01_0036D168(u8 *a0) {
             r[2] = particle_type_textures_us[0x5B][0];
         }
         if (fabs_asm(ang) > 1e-5f) {
-            func_003BF2F8(&q, hero_us.v6C0, ang);
-            func_00389118(&v10, &v20, &q);
+            quaternion_from_axis_angle_us(&q, hero_us.aim_matrix, ang);
+            quat_rotate_vec_us(&v10, &v20, &q);
         }
     }
 }

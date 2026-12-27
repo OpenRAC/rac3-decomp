@@ -2,11 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_SCREEN_SOUND_BANKS_UNLOAD_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_SCREEN_SOUND_BANKS_UNLOAD_H
 
-#undef transition_load_started_003BB968
-#define transition_load_started_003BB968 D_001D4B4C_003BB968
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef transition_sound_unload_handles_003BB968
-#define transition_sound_unload_handles_003BB968 D_001DA1F4_003BB968
+#undef transition_load_started
+#define transition_load_started D_001D4B4C_003BB968
+#undef transition_sound_unload_handles
+#define transition_sound_unload_handles D_001DA1F4_003BB968
 
 #endif

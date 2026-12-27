@@ -2,14 +2,11 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
-#include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef struct { f32 f0; s16 h4; } EnemyDamageRecord;
-
-typedef struct ArenaAnnouncerVars {
-    u8 pad[0xA4];
-    u16 flags;
-} ArenaAnnouncerVars;
 
 /* localdecomp:start func_L07_003BB768 */
 s32 rand_int(s32, s32);
@@ -26,8 +23,8 @@ s32 rand_below(s32);
 void sound_stream_queue_add(s32, s32, s32, s32);
 
 /* Queues announcer line 0x41 or 0x42 at random, each only once. */
-void arena_announcer_one_off_line(void *moby) {
-    ArenaAnnouncerVars *vars = *(ArenaAnnouncerVars **)((u8 *)moby + 0x68);
+void arena_announcer_one_off_line(struct Moby *moby) {
+    struct ArenaAnnouncerVars *vars = moby->pvar;
 
     if (rand_below(2) != 0) {
         if (vars->flags & 0x10) {
@@ -46,14 +43,7 @@ void arena_announcer_one_off_line(void *moby) {
 /* localdecomp:end func_L07_003BB7A8 */
 
 /* localdecomp:start func_L07_003BB840 */
-/* Adapted from the repository's NTSC-U counterpart func_L07_003B9F50. */
-typedef struct ArenaAnnouncerHurtView {
-    u8 pad0[0x2808];
-    u8 *target;
-    u8 pad280C[0x2850 - 0x280C];
-    s32 health;
-} ArenaAnnouncerHurtView;
-extern ArenaAnnouncerHurtView hero;
+extern struct Hero hero;
 extern s32 player_bolts[];
 __asm__(".extern D_00142660, 16");
 extern s32 rand_below(s32);
@@ -64,23 +54,23 @@ extern s32 sound_stream_queue_add_003BB840(s32, s32, s32, s32) __asm__("func_L07
 /* Comments on the hero being hurt: a low-health line at one eighth or one quarter of maximum
    (each once), else a line that depends on the class of the moby at hero +0x2808, probably the
    attacker. */
-void arena_announcer_damage_line(void *moby_arg) {
-    u8 *moby = (u8 *)moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *attacker;
+void arena_announcer_damage_line(struct Moby *moby_arg) {
+    struct Moby *moby = moby_arg;
+    struct ArenaAnnouncerVars *vars = moby->pvar;
+    struct Moby *attacker;
 
     if ((player_bolts[2] >> 3) >= hero.health) {
         switch (rand_below(3)) {
         case 0:
-            if (!(*(u16 *)(vars + 0xA4) & 0x40)) {
+            if (!(vars->flags & 0x40)) {
                 sound_stream_queue_add_003BB840(0x59, (s32)moby, 0, 0x64);
-                *(u16 *)(vars + 0xA4) |= 0x40;
+                vars->flags |= 0x40;
                 return;
             }
         case 1:
-            if (!(*(u16 *)(vars + 0xA4) & 0x80)) {
+            if (!(vars->flags & 0x80)) {
                 sound_stream_queue_add_003BB840(0x5A, (s32)moby, 0, 0x64);
-                *(u16 *)(vars + 0xA4) |= 0x80;
+                vars->flags |= 0x80;
                 return;
             }
             break;
@@ -89,23 +79,23 @@ void arena_announcer_damage_line(void *moby_arg) {
     if ((player_bolts[2] >> 2) >= hero.health) {
         switch (rand_below(3)) {
         case 0:
-            if (!(*(u16 *)(vars + 0xA4) & 0x100)) {
+            if (!(vars->flags & 0x100)) {
                 sound_stream_queue_add_003BB840(0x57, (s32)moby, 0, 0x64);
-                *(u16 *)(vars + 0xA4) |= 0x100;
+                vars->flags |= 0x100;
                 return;
             }
         case 1:
-            if (!(*(u16 *)(vars + 0xA4) & 0x200)) {
+            if (!(vars->flags & 0x200)) {
                 sound_stream_queue_add_003BB840(0x58, (s32)moby, 0, 0x64);
-                *(u16 *)(vars + 0xA4) |= 0x200;
+                vars->flags |= 0x200;
                 return;
             }
             break;
         }
     }
-    attacker = hero.target;
+    attacker = hero.attacker;
     if (attacker != 0) {
-        switch (*(s16 *)(attacker + 0xAA)) {
+        switch (attacker->oclass) {
         case 0x197E:
             if (rand_below(5) == 0) {
                 sound_stream_queue_add_003BB840(0x5B, (s32)moby, 0, 0x64);

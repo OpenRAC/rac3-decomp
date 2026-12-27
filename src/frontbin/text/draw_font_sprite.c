@@ -1,32 +1,31 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/text/draw_font_sprite.h"
+#include "structs/frontbin_records.h"
+#include "structs/vector.h"
+#include "vu0.h"
+#include "structs/boot_elf_records.h"
+#include "pvars/florana.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern void angle_add(f32, f32);
-typedef int u128_t __attribute__((mode(TI)));
-extern u128_t front_published_camera[];
+extern vu0_q front_published_camera[];
 extern long fx_tex0(s32);
 extern void hud_sprite(f32, f32, f32, f32, f32, s32, s32, long, s32, s32, s32, s32, f32, f32);
-extern void hud_arc(s32, s32, s32, s32, s32 *, s32 *, s32, s32, f32, f32);
 extern void mat4_multiply();
 extern void sky_draw_pass(void);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void fx_screen_rect(s32, s32, s32, s32, unsigned long);
 /* --- end of declarations from other files --- */
+
+extern void hud_arc(s32, s32, s32, s32, struct DrawTexturedQuadColors *, struct DrawTexturedQuadColors *, s32, s32, f32, f32);
 
 LINKER_REMNANT("asm/remnants", func_0038B660);
 
 extern s32 front_screen_offset_x_0038B670, front_screen_offset_y_0038B670;
 extern s32 front_dma_cursor;
 /* localdecomp:start func_0038B670 */
-extern s32 front_screen_offset_x_0038B670, front_screen_offset_y_0038B670;
-extern s32 front_dma_cursor;
 
 /* Queues a textured rectangle at screen position (x, y), fw by fh pixels, showing the w by h
    texel region at (u, v) with texture clamping to that region; tex is the texture register
@@ -62,23 +61,20 @@ s32 draw_font_sprite(s32 u, s32 v, s32 w, s32 h,
                | (long)v << 24 | (long)(v_end - 1) << 34;
     packet[3] = color;
     packet[4] = (v << 20) + u_left;
-    packet[5] = (long)left | (long)top << 16;
+    packet[5] = left | (long)top << 16;
     packet[6] = (v << 20) + u_right;
-    packet[7] = (long)right | (long)top << 16;
+    packet[7] = right | (long)top << 16;
     packet[8] = (v_end << 20) + u_left;
-    packet[9] = (long)left | (long)bottom << 16;
+    packet[9] = left | (long)bottom << 16;
     packet[10] = (v_end << 20) + u_right;
-    packet[11] = (long)right | (long)bottom << 16;
+    packet[11] = right | (long)bottom << 16;
     front_dma_cursor += 0x60;
     return 1;
 }
 /* localdecomp:end func_0038B670 */
 
 extern s32 front_screen_offset_x_0038B850, front_screen_offset_y_0038B850;
-extern s32 front_dma_cursor;
 /* localdecomp:start func_0038B850 */
-extern s32 front_screen_offset_x_0038B850, front_screen_offset_y_0038B850;
-extern s32 front_dma_cursor;
 
 /* Same as `draw_font_sprite` with a separate color for each corner: colors holds four, in the order
    top left, top right, bottom left, bottom right. Culling and snapping are the same. */
@@ -112,16 +108,16 @@ s32 draw_font_sprite_gradient(f32 x, f32 y, f32 fw, f32 fh,
                | (long)v << 24 | (long)(v_end - 1) << 34;
     packet[3] = colors[0];
     packet[4] = (v << 20) + u_left;
-    packet[5] = (long)left | (long)top << 16;
+    packet[5] = left | (long)top << 16;
     packet[6] = colors[1];
     packet[7] = (v << 20) + u_right;
-    packet[8] = (long)right | (long)top << 16;
+    packet[8] = right | (long)top << 16;
     packet[9] = colors[2];
     packet[10] = (v_end << 20) + u_left;
-    packet[11] = (long)left | (long)bottom << 16;
+    packet[11] = left | (long)bottom << 16;
     packet[12] = colors[3];
     packet[13] = (v_end << 20) + u_right;
-    packet[14] = (long)right | (long)bottom << 16;
+    packet[14] = right | (long)bottom << 16;
     packet[15] = 0;
     front_dma_cursor += 0x80;
     return 1;
@@ -131,9 +127,6 @@ s32 draw_font_sprite_gradient(f32 x, f32 y, f32 fw, f32 fh,
 extern s32 front_screen_offset_x_0038BA30;
 extern s32 front_screen_offset_y_0038BA30;
 /* localdecomp:start func_0038BA30 */
-extern s32 front_screen_offset_x_0038BA30;
-extern s32 front_screen_offset_y_0038BA30;
-extern s32 front_dma_cursor;
 /* Queues a textured rectangle with a drop shadow: first a copy moved by (shadow_dx, shadow_dy)
    pixels in shadow_color, then the rectangle itself in color. The source is the tex_width by
    tex_height texel region at (u, v). Culling and snapping work as in `draw_font_sprite` and use the
@@ -185,21 +178,21 @@ s32 draw_font_sprite_shadowed(f32 left, f32 top, f32 width, f32 height, f32 shad
     packet[2] = clamp;
     packet[3] = shadow_color;
     packet[4] = (v << 20) + u_left;
-    packet[5] = (long)shadow_x0 | ((long)shadow_y0 << 16);
+    packet[5] = shadow_x0 | ((long)shadow_y0 << 16);
     packet[6] = (v << 20) + u_right;
-    packet[7] = (long)shadow_x1 | ((long)shadow_y0 << 16);
+    packet[7] = shadow_x1 | ((long)shadow_y0 << 16);
     packet[8] = (v_end << 20) + u_left;
-    packet[9] = (long)shadow_x0 | ((long)shadow_y1 << 16);
+    packet[9] = shadow_x0 | ((long)shadow_y1 << 16);
     packet[10] = (v_end << 20) + u_right;
-    packet[11] = (long)shadow_x1 | ((long)shadow_y1 << 16);
+    packet[11] = shadow_x1 | ((long)shadow_y1 << 16);
     packet[12] = tex;
     packet[13] = 0x154;
     packet[14] = clamp;
     packet[15] = color;
     packet[16] = (v << 20) + u_left;
-    packet[17] = (long)x0 | ((long)y0 << 16);
+    packet[17] = x0 | ((long)y0 << 16);
     packet[18] = (v << 20) + u_right;
-    packet[19] = (long)x1 | ((long)y0 << 16);
+    packet[19] = x1 | ((long)y0 << 16);
     packet[20] = (v_end << 20) + u_left;
     packet[21] = (long)x0 | ((long)y1 << 16);
     packet[22] = (v_end << 20) + u_right;
@@ -209,30 +202,29 @@ s32 draw_font_sprite_shadowed(f32 left, f32 top, f32 width, f32 height, f32 shad
 }
 /* localdecomp:end func_0038BA30 */
 
-typedef int Q_3875A0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3875A0;
 extern s32 front_screen_offset_x_0038BCD8;
 extern s32 front_screen_offset_y_0038BCD8;
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern void vec_scale(f32 *, void *, f32);
 /* localdecomp:start func_0038BCD8 */
-/* from boot_elf's twin func_0038C0B8 (src/boot_elf/text/38BA50.c), renamed through config/frontend_pairs.tsv */
-typedef int Q_0038BCD8 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0038BCD8;
-extern s32 front_screen_offset_x_0038BCD8;
-extern s32 front_screen_offset_y_0038BCD8;
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
-extern void vec_scale(f32 *, void *, f32);
+/* from boot_elf's twin `hud_sprite` (src/boot_elf/text/38BA50.c), renamed through config/frontend_pairs.tsv */
 extern s32 front_dma_cursor_0038BCD8;
+
+typedef struct {
+    /* 0x00 */ u32 unk_00;
+    /* 0x04 */ u32 unk_04;
+    /* 0x08 */ u32 unk_08;
+    /* 0x0C */ u32 unk_0C;
+} FrontDmaCursorDataView;
+
 /* Queues a textured quad of size width by height rotated by angle radians about (pos_x, pos_y).
    anchor_x and anchor_y are the fractions of the width to the right of that point and of the
    height above it. tex_width and tex_height are in texels; a nonzero flip_x or flip_y mirrors
    the texture on that axis. */
 void hud_sprite(f32 pos_x, f32 pos_y, f32 width, f32 height, f32 angle, s32 tex_width, s32 tex_height, long tex, s32 depth, s32 rgba,
                    s32 flip_x, s32 flip_y, f32 anchor_x, f32 anchor_y) {
-    V4_0038BCD8 down_axis, side_axis, center, scaled, corner0, corner1, corner2, corner3;
+    vu0_v4 down_axis, side_axis, center, scaled, corner0, corner1, corner2, corner3;
     s32 u0, u1, v0, v1;
     f32 bx, by, sin_angle;
     long zz;
@@ -263,57 +255,57 @@ void hud_sprite(f32 pos_x, f32 pos_y, f32 width, f32 height, f32 angle, s32 tex_
     side_axis.x = width * fast_cos(angle);
     side_axis.y = -width * fast_sin(angle);
     vec_scale(&scaled.x, &down_axis, by);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
       __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(r1)); }
     vec_scale(&scaled.x, &side_axis, bx);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner0));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
       __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(r1)); }
     vec_scale(&scaled.x, &down_axis, by);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
       __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(r1)); }
     vec_scale(&scaled.x, &side_axis, anchor_x);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner1));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
       __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(r1)); }
     vec_scale(&scaled.x, &down_axis, anchor_y);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
       __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(r1)); }
     vec_scale(&scaled.x, &side_axis, bx);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner2));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
       __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(r1)); }
     vec_scale(&scaled.x, &down_axis, anchor_y);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
       __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(r1)); }
     vec_scale(&scaled.x, &side_axis, anchor_x);
-    { Q_0038BCD8 r1, r2;
+    { vu0_q r1, r2;
       __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(corner3));
       __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(scaled));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r2) : "j"(r2), "j"(r1));
       __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(r2)); }
-    *(u32 *)(front_dma_cursor_0038BCD8 + 0) = 0x10000007;
-    *(u32 *)(front_dma_cursor_0038BCD8 + 4) = 0;
-    *(u32 *)(front_dma_cursor_0038BCD8 + 8) = 0;
-    *(u32 *)(front_dma_cursor_0038BCD8 + 0xC) = 0x50000007;
+    *(u32 *)&((FrontDmaCursorDataView *)front_dma_cursor_0038BCD8)->unk_00 = 0x10000007;
+    *(u32 *)&((FrontDmaCursorDataView *)front_dma_cursor_0038BCD8)->unk_04 = 0;
+    *(u32 *)&((FrontDmaCursorDataView *)front_dma_cursor_0038BCD8)->unk_08 = 0;
+    *(u32 *)&((FrontDmaCursorDataView *)front_dma_cursor_0038BCD8)->unk_0C = 0x50000007;
     zz = (long)depth << 32;
     {
         long *t2 = (long *)(front_dma_cursor_0038BCD8 + 0x10);
@@ -337,125 +329,87 @@ void hud_sprite(f32 pos_x, f32 pos_y, f32 width, f32 height, f32 angle, s32 tex_
 }
 /* localdecomp:end func_0038BCD8 */
 
-typedef int u128_387A00 __attribute__((mode(TI)));
-extern s32 front_dma_cursor;
 extern u8 textured_quad_gif_tag[];
 /* localdecomp:start func_0038C138 */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void (*front_frame_draw_callback_funcs[])(int);
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern u8 textured_quad_gif_tag[];
-extern s32 front_dma_cursor;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} DrawFontSpriteData;
+
 
 /* Queues a textured, shaded quad from four vertex positions, texture coordinates and colors. tex
    is the texture register value; a nonzero clamp clamps the texture coordinates instead of
    repeating. */
-void draw_textured_quad(long *positions, s32 *uvs, s32 *colors, long tex, s32 clamp) {
-    u8 *r;
-    u8 *p;
-    u8 *q;
-    *(s32 *)(front_dma_cursor + 0) = 0x10000009;
-    *(s32 *)(front_dma_cursor + 4) = 0;
-    *(s32 *)(front_dma_cursor + 8) = 0;
-    *(s32 *)(front_dma_cursor + 0xC) = 0x50000009;
+void draw_textured_quad(long *positions, struct DrawTexturedQuadColors *uvs, struct DrawTexturedQuadColors *colors, long tex, s32 clamp) {
+    DrawFontSpriteData *r;
+    struct FrontDmaCursor *p;
+    struct DrawTexturedQuadRecord2 *q;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_00 = 0x10000009;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_04 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_08 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_0C = 0x50000009;
     r = (u8 *)front_dma_cursor;
     front_dma_cursor = (s32)r + 0x10;
-    *(u128_387A00 *)(r + 0x10) = *(u128_387A00 *)textured_quad_gif_tag;
-    p = (u8 *)front_dma_cursor;
-    q = p + 0x10;
+    *(vu0_q *)&r->unk_10 = *(vu0_q *)textured_quad_gif_tag;
+    p = (struct FrontDmaCursor *)front_dma_cursor;
+    q = &p->unk_10;
     front_dma_cursor = (s32)q;
     if (clamp) {
-        *(long *)(p + 0x10) = 5;
+        *(long *)&p->unk_10 = 5;
     } else {
-        *(long *)(p + 0x10) = 0;
+        *(long *)&p->unk_10 = 0;
     }
-    *(long *)(q + 8) = tex;
-    *(long *)(q + 0x10) = 0x154;
-    *(long *)(q + 0x18) = colors[0];
-    *(long *)(q + 0x20) = uvs[0];
-    *(long *)(q + 0x28) = positions[0];
-    *(long *)(q + 0x30) = colors[1];
-    *(long *)(q + 0x38) = uvs[1];
-    *(long *)(q + 0x40) = positions[1];
-    *(long *)(q + 0x48) = colors[2];
-    *(long *)(q + 0x50) = uvs[2];
-    *(long *)(q + 0x58) = positions[2];
-    *(long *)(q + 0x60) = colors[3];
-    *(long *)(q + 0x68) = uvs[3];
-    *(long *)(q + 0x70) = positions[3];
-    *(long *)(q + 0x78) = 0;
+    q->tex = tex;
+    q->unk_10 = 0x154;
+    q->colors = colors->colors;
+    q->colors2 = uvs->colors;
+    q->unk_28 = positions[0];
+    q->unk_30 = colors->unk_04;
+    q->unk_38 = uvs->unk_04;
+    q->unk_40 = positions[1];
+    q->unk_48 = colors->unk_08;
+    q->unk_50 = uvs->unk_08;
+    q->unk_58 = positions[2];
+    q->unk_60 = colors->unk_0C;
+    q->unk_68 = uvs->unk_0C;
+    q->unk_70 = positions[3];
+    *(long *)&q->unk_78 = 0;
     front_dma_cursor = front_dma_cursor + 0x80;
 }
 /* localdecomp:end func_0038C138 */
 
-typedef int u128_387B10 __attribute__((mode(TI)));
-extern s32 front_dma_cursor;
 extern u8 shaded_quad_gif_tag[];
 /* localdecomp:start func_0038C248 */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void (*front_frame_draw_callback_funcs[])(int);
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern s32 front_dma_cursor;
-extern u8 shaded_quad_gif_tag[];
 
 /* Queues an untextured, blended, shaded quad with corners positions[0..3] (top left, top right,
    bottom left, bottom right); colors[0] colors the left edge and colors[1] the right edge. */
 void draw_gradient_quad(long *positions, s32 *colors) {
-    u8 *p;
-    u8 *q;
-    u8 *r;
-    *(s32 *)(front_dma_cursor + 0) = 0x10000005;
-    *(s32 *)(front_dma_cursor + 4) = 0;
-    *(s32 *)(front_dma_cursor + 8) = 0;
-    *(s32 *)(front_dma_cursor + 0xC) = 0x50000005;
-    r = (u8 *)front_dma_cursor;
+    struct FrontDmaCursor *p;
+    struct DrawGradientQuadRecord2 *q;
+    struct DrawGradientQuadDmaTag *r;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_00 = 0x10000005;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_04 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_08 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_0C = 0x50000005;
+    r = (struct DrawGradientQuadDmaTag *)front_dma_cursor;
     front_dma_cursor = (s32)r + 0x10;
-    *(u128_387B10 *)(r + 0x10) = *(u128_387B10 *)shaded_quad_gif_tag;
-    p = (u8 *)front_dma_cursor;
-    q = p + 0x10;
+    *(vu0_q *)&r->unk_10 = *(vu0_q *)shaded_quad_gif_tag;
+    p = (struct FrontDmaCursor *)front_dma_cursor;
+    q = &p->unk_10;
     front_dma_cursor = (s32)q;
-    *(long *)(p + 0x10) = 0x4C;
-    *(long *)(q + 8) = colors[0];
-    *(long *)(q + 0x10) = positions[0];
-    *(long *)(q + 0x18) = positions[2];
-    *(long *)(q + 0x20) = colors[1];
-    *(long *)(q + 0x28) = positions[1];
-    *(long *)(q + 0x30) = positions[3];
-    *(long *)(q + 0x38) = 0;
+    *(long *)&p->unk_10 = 0x4C;
+    q->unk_08 = colors[0];
+    q->unk_10 = positions[0];
+    q->unk_18 = positions[2];
+    q->unk_20 = colors[1];
+    q->unk_28 = positions[1];
+    q->unk_30 = positions[3];
+    *(long *)&q->unk_38 = 0;
     front_dma_cursor = front_dma_cursor + 0x40;
 }
 /* localdecomp:end func_0038C248 */
 
-extern s32 front_screen_offset_x[];
-extern s32 front_screen_offset_y[];
 /* localdecomp:start func_0038C310 */
 extern s32 front_screen_offset_x_0038C310;
 extern s32 front_screen_offset_y_0038C310;
@@ -497,21 +451,18 @@ void draw_rounded_box(s32 top, s32 bottom, s32 left, s32 right, s32 alpha, s32 r
 
 LINKER_REMNANT("asm/remnants", func_0038C4F0);
 
-typedef struct { f32 x, y, z, w; } RingSectorDirection;
-extern void draw_textured_quad(long *, s32 *, s32 *, long, s32);
+extern void draw_textured_quad(long *, struct DrawTexturedQuadColors *, struct DrawTexturedQuadColors *, long, s32);
 /* localdecomp:start func_0038C500 */
-/* `hud_arc` log: US draft (rac3-uya-decomp func_00387DC8) taken as is; 1 compile: the only difference from retail is
-   the 2 nops retail has before its one div.s (PAL and US alike). DIVS: divscheck.sh is levels-only. */
-
-
-/* Draws a ring sector as 16 textured quads between radius_a and radius_b around (center_x,
-   center_y), which are in GS coordinates. The arc is offset by a quarter turn and each quad
-   advances by (end_angle - start_angle) / divisions. colors gives the four corner colors, uvs
-   the texture coordinates and tex_id the effect texture number. */
-void hud_arc(s32 center_x, s32 center_y, s32 radius_a, s32 radius_b, s32 *colors, s32 *uvs, s32 tex_id, s32 divisions, f32 start_angle, f32 end_angle) {
+/*
+ * Draws a ring sector as 16 textured quads between radius_a and radius_b around (center_x,
+ * center_y), which are in GS coordinates. The arc is offset by a quarter turn and each quad
+ * advances by (end_angle - start_angle) / divisions. colors gives the four corner colors, uvs the
+ * texture coordinates and tex_id the effect texture number. DIVS: divscheck.sh is levels-only.
+ */
+void hud_arc(s32 center_x, s32 center_y, s32 radius_a, s32 radius_b, struct DrawTexturedQuadColors *colors, struct DrawTexturedQuadColors *uvs, s32 tex_id, s32 divisions, f32 start_angle, f32 end_angle) {
     long depth = 0xFFFFF000000000;
     long corners[4];
-    RingSectorDirection dir, next_dir;
+    Vec4f dir, next_dir;
     long tex;
     f32 step, angle, next_angle;
     s32 i;
@@ -538,82 +489,71 @@ void hud_arc(s32 center_x, s32 center_y, s32 radius_a, s32 radius_b, s32 *colors
 /* localdecomp:end func_0038C500 */
 TEXT_PADDING(2);
 
-typedef struct { u8 p0[0x190]; u128_t q190; u128_t q1A0; u8 p1B0[0x70]; f32 f220; u8 p224[0x14]; f32 f238; f32 f23C; s32 f240; s32 f244; s32 f248; s32 f24C; } ViewRenderState;
+/* localdecomp:start func_0038C750 */
+__asm__(".extern D_001D5880_0038C750, 4");
 extern f32 fx_strip_depth_bias;
 extern s32 loaded_vu1_program;
-extern ViewRenderState front_render_view_0038C750;
+extern struct FrontRenderView front_render_view;
 extern long scissor_packet[];
 extern u8 vu1_program_8_data[];
-extern void mat4_scale_uniform_0038C750(f32 *, f32);
+extern void mat4_scale_uniform(f32 *, f32);
 extern u16 vu1_program_8_size[];
 extern void packet_add_dma_ref(s32, u32);
 extern void packet_add_draw_environment(void);
-/* localdecomp:start func_0038C750 */
-typedef struct { u8 p0[0x190]; u128_t q190; u128_t q1A0; u8 p1B0[0x70]; f32 f220; u8 p224[0x14]; f32 f238; f32 f23C; s32 f240; s32 f244; s32 f248; s32 f24C; } S_388018_0038C750;
-__asm__(".extern D_001D5880_0038C750, 4");
-extern f32 fx_strip_depth_bias_0038C750;
-extern s32 loaded_vu1_program_0038C750;
-extern S_388018_0038C750 front_render_view_0038C750_0038C750;
-extern long scissor_packet_0038C750[];
-extern u8 vu1_program_8_data_0038C750[];
-extern void mat4_scale_uniform_0038C750_0038C750(f32 *, f32);
-extern u16 vu1_program_8_size_0038C750[];
-extern void packet_add_dma_ref_0038C750(s32, u32);
-extern void packet_add_draw_environment_0038C750(void);
 /* Loads VU1 program 8 if it is not already loaded, then queues its setup data: two matrices
    built from the table below `front_published_camera` and a scale of 1024, a height bias `fx_strip_depth_bias`, and
    constants from `front_render_view`. Also stores a packed four-value word in two slots of `scissor_packet`. */
 void fx_strip_vu1_setup(void) {
     f32 scale_matrix[12];
     f32 offset[4];
-    u8 *packet;
-    u8 *q;
+    struct FxStripVu1Packet2 *packet;
+    struct FloranaEnemyProjectileVars *q;
     u8 *tag;
-    S_388018_0038C750 *params;
-    mat4_scale_uniform_0038C750_0038C750(scale_matrix, 1024.0f);
+    struct FrontRenderView *params;
+    mat4_scale_uniform(scale_matrix, 1024.0f);
     vec_scale(offset, front_published_camera, -1024.0f);
     offset[3] = 1.0f;
-    if (loaded_vu1_program_0038C750 != 8) {
-        packet_add_dma_ref_0038C750((s32)vu1_program_8_data_0038C750, vu1_program_8_size_0038C750[0]);
-        loaded_vu1_program_0038C750 = 8;
+    if (loaded_vu1_program != 8) {
+        packet_add_dma_ref((s32)vu1_program_8_data, vu1_program_8_size[0]);
+        loaded_vu1_program = 8;
     }
-    *(s32 *)(front_dma_cursor + 0) = 0x10000000;
-    *(s32 *)(front_dma_cursor + 4) = 0;
-    *(s32 *)(front_dma_cursor + 8) = 0x11000000;
-    *(s32 *)(front_dma_cursor + 0xC) = 0x1000404;
-    packet = (u8 *)front_dma_cursor;
-    *(s32 *)(packet + 0x10) = 0;
-    *(s32 *)(packet + 0x14) = 0;
-    *(s32 *)(packet + 0x18) = 0;
-    *(s32 *)(packet + 0x1C) = 0x6C0C43A4;
-    q = packet + 0x20;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_00 = 0x10000000;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_04 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_08 = 0x11000000;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_0C = 0x1000404;
+    packet = (struct FxStripVu1Packet2 *)front_dma_cursor;
+    packet->unk_10 = 0;
+    packet->unk_14 = 0;
+    packet->unk_18 = 0;
+    packet->unk_1C = 0x6C0C43A4;
+    q = (struct FloranaEnemyProjectileVars *)packet->unk_20;
     mat4_multiply(q, (u8 *)front_published_camera - 0x100, scale_matrix);
-    *(f32 *)(q + 0x38) += fx_strip_depth_bias_0038C750;
-    q = packet + 0x60;
+    q->position.z += fx_strip_depth_bias;
+    q = (struct FloranaEnemyProjectileVars *)&packet->unk_20[64];
     mat4_multiply(q, (u8 *)front_published_camera - 0x80, scale_matrix);
-    *(f32 *)(q + 0x38) += fx_strip_depth_bias_0038C750;
-    params = &front_render_view_0038C750_0038C750;
-    *(s32 *)(packet + 0xA0) = 0x8000;
-    *(s32 *)(packet + 0xA4) = 0x303EC000;
-    *(s32 *)(packet + 0xA8) = 0x412;
-    *(f32 *)(packet + 0xAC) = params->f220;
-    *(u128_t *)(packet + 0xB0) = params->q190;
-    *(u128_t *)(packet + 0xC0) = params->q1A0;
-    *(f32 *)(packet + 0xD0) = params->f23C;
-    *(f32 *)(packet + 0xD4) = params->f238;
-    *(s32 *)(packet + 0xE0) = 0x3000000;
-    *(s32 *)(packet + 0xE4) = 0x20001D2;
-    *(s32 *)(packet + 0xE8) = 0x15000000;
-    *(s32 *)(packet + 0xD8) = 0;
-    *(s32 *)(packet + 0xDC) = 0;
-    *(s32 *)(packet + 0xEC) = 0;
-    q = packet + 0xF0;
+    q->position.z += fx_strip_depth_bias;
+    params = &front_render_view;
+    packet->unk_A0 = 0x8000;
+    packet->unk_A4 = 0x303EC000;
+    packet->unk_A8 = 0x412;
+    packet->fog_mul = params->fog_mul;
+    *(vu0_q *)&packet->unk_B0 = params->unk_190;
+    *(vu0_q *)&packet->unk_C0 = params->unk_1A0;
+    packet->fog_far_int = params->fog_far_int;
+    *(f32 *)&packet->unk_D4 = params->fog_near_int;
+    *(s32 *)&packet->unk_E0 = 0x3000000;
+    *(s32 *)&packet->unk_E4 = 0x20001D2;
+    *(s32 *)&packet->unk_E8 = 0x15000000;
+    *(s32 *)&packet->unk_D8 = 0;
+    *(s32 *)&packet->unk_DC = 0;
+    packet->unk_EC = 0;
+    q = (struct FloranaEnemyProjectileVars *)((u8 *)packet + 0xF0);
     tag = (u8 *)front_dma_cursor;
-    *(s32 *)tag |= ((q - tag) >> 4) - 1;
+    *(s32 *)tag |= (((u8 *)q - tag) >> 4) - 1;
     front_dma_cursor = (s32)q;
-    scissor_packet_0038C750[2] = (long)params->f240 | ((long)params->f244 << 16) | ((long)params->f248 << 32) | ((long)params->f24C << 48);
-    scissor_packet_0038C750[4] = (long)params->f240 | ((long)params->f244 << 16) | ((long)params->f248 << 32) | ((long)params->f24C << 48);
-    packet_add_draw_environment_0038C750();
+    scissor_packet[2] = (long)params->unk_240 | ((long)params->unk_244 << 16) | ((long)params->unk_248 << 32) | ((long)params->unk_24C << 48);
+    scissor_packet[4] = (long)params->unk_240 | ((long)params->unk_244 << 16) | ((long)params->unk_248 << 32) | ((long)params->unk_24C << 48);
+    packet_add_draw_environment();
 }
 /* localdecomp:end func_0038C750 */
 

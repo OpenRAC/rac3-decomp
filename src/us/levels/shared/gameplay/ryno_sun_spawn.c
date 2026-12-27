@@ -1,81 +1,55 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_003DEFE8 (src/levels/shared/L01_003D9510.c) */
 #include "vu0.h"
-typedef int u128_t __attribute__((mode(TI)));
 #include "vu0.h"
 extern vu0_v4 D_L01_001E2A40_003DD390;
-typedef struct {
-    u128_t direction;
-    f32 life;
-    s32 ticks;
-    s32 flag;
-    s32 state;
-    f32 length;
-    s32 lead;
-    s32 target;
-} Vars_003DC268;
-typedef struct {
-    u8 pad0[16];
-    u128_t position;
-    u8 pad20[4];
-    u8 *cls;
-    u8 pad28[4];
-    f32 scale;
-    u8 opacity;
-    u8 mode;
-    u16 flags;
-    u8 pad34[0x34];
-    Vars_003DC268 *vars;
-    u8 pad6C[0x4C];
-    void *parent;
-    u8 padBC[4];
-    u8 matrix[0x30];
-    f32 rotation[4];
-} HomingShotMoby;
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003DD390 */
-extern vu0_v4 D_L01_001E2A40_003DD390;
 extern s32 ryno_sun_ray_texture_us;
 __asm__(".extern D_L01_001DF590, 4");
-u8 *ryno_sun_spawn_us(u128_t *position) {
-    extern HomingShotMoby *func_003BCFB0(s32,s32);
-    extern void func_00388830(void *,void *,f32);
-    extern void func_003BFC18(void *,void *,s32);
-    extern void func_00388758(void *,void *,void *);
-    extern void func_L01_003DDB38(void *,void *,f32,f32,f32,s32,u32,u32,f32,s32,s32);
+/* Spawns the RY3NO's V5 sun (class 0x1DF6) at position, turned toward the camera, and creates its
+   24 rays. Returns the sun, or 0. */
+struct Moby *ryno_sun_spawn_us(vu0_q *position) {
+    extern struct Moby *moby_spawn_us(s32,s32);
+    extern void vec_set_length_us(void *,void *,f32);
+    extern void gravity_direction_us(void *,void *,s32);
+    extern void vec3_cross_us(void *,void *,void *);
+    extern void ryno_sun_ray_init(void *,void *,f32,f32,f32,s32,u32,u32,f32,s32,s32);
     vu0_v4 direction;
     vu0_v4 normal;
-    u8 *obj=(u8 *)func_003BCFB0(0x1df6,128);
-    u8 *vars;
+    struct Moby *obj=moby_spawn_us(0x1df6,128);
+    struct RynoSunVars *vars;
     s32 i;
     if(obj) {
-        obj[0x30]=255;
-        *(s16 *)(obj+0x32)=255;
-        obj[0x20]=0;
-        *(u128_t *)(obj+0x10)=*position;
-        vars=*(u8 **)(obj+0x68);
-        *(f32 *)(obj+0x1c)=1.0f;
-        vec_sub_ba(&direction,&D_L01_001E2A40_003DD390,obj+0x10);
-        func_00388830(&direction,&direction,1.0f);
-        func_003BFC18(obj+0x10,&normal,1);
-        *(u128_t *)(obj+0xc0)=*(u128_t *)&direction;
-        func_00388758(obj+0xd0,obj+0xc0,&normal);
-        func_00388830(obj+0xd0,obj+0xd0,1.0f);
-        func_00388758(obj+0xe0,obj+0xd0,obj+0xc0);
-        *(f32 *)(obj+0xcc)=*(f32 *)(obj+0xdc)=*(f32 *)(obj+0xec)=0.0f;
-        *(s32 *)(vars+8)=64;
-        *(s32 *)(vars+0x10)=30;
-        *(s32 *)(vars+0xc)=-1;
-        *(s32 *)(vars+0x14)=0;
-        obj[0x20]=1;
-        *(s32 *)(vars+0x18)=-1;
-        *(s32 *)(vars+0x28)=0;
+        obj->update_dist=255;
+        obj->draw_dist=255;
+        obj->state=0;
+        *(vu0_q *)&obj->position=*position;
+        vars=obj->pvar;
+        obj->position.w=1.0f;
+        vec_sub_ba(&direction,&D_L01_001E2A40_003DD390,&obj->position);
+        vec_set_length_us(&direction,&direction,1.0f);
+        gravity_direction_us(&obj->position,&normal,1);
+        obj->matrix[0]=direction;
+        vec3_cross_us(&obj->matrix[1],obj->matrix,&normal);
+        vec_set_length_us(&obj->matrix[1],&obj->matrix[1],1.0f);
+        vec3_cross_us(&obj->matrix[2],&obj->matrix[1],obj->matrix);
+        obj->matrix[0].w=obj->matrix[1].w=obj->matrix[2].w=0.0f;
+        vars->timer_8=64;
+        vars->timer_10=30;
+        vars->unk_0C=-1;
+        vars->unk_14=0;
+        obj->state=1;
+        vars->unk_18=-1;
+        vars->unk_28=0;
         for(i=0;i<24;i++) {
-            func_L01_003DDB38(obj,obj+0x10,0.03490658476948738f,0.3f,1.1f,ryno_sun_ray_texture_us,0x204080ff,0x204080ff,4.0f,255,255);
+            ryno_sun_ray_init(obj,&obj->position,0.03490658476948738f,0.3f,1.1f,ryno_sun_ray_texture_us,0x204080ff,0x204080ff,4.0f,255,255);
         }
     }
     return obj;

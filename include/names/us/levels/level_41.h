@@ -22,5 +22,6 @@
 #define moby_burst_debris_frame_count_us D_L41_00248998
 #define camera_shake_record_l41_us D_L41_0024A280
 #define moby_groups_l41_us D_L41_0028ECE0
+#define spark_burst_emit_us func_U_L41_0041AE28
 
 #endif

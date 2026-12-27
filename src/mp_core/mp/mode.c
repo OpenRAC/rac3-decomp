@@ -1,14 +1,11 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_sync_pipeline */
 #include "cpu.h"
-/* mp_sync_pipeline: Issue the processor synchronization barrier before continuing execution. */
+/* Issue the processor synchronization barrier before continuing execution. */
 void mp_sync_pipeline(void) {
     CpuSyncP();
 }
@@ -19,7 +16,7 @@ ASM_FUNC("asm/mp_core/handwritten", func_0028C148);
 ASM_FUNC("asm/mp_core/handwritten", func_0028C188);
 
 /* localdecomp:start mp_mode_hook_stub */
-/* mp_mode_hook_stub: Return immediately when called during the front-end mode setup. */
+/* Return immediately when called during the front-end mode setup. */
 void mp_mode_hook_stub(void) {
 }
 /* localdecomp:end mp_mode_hook_stub */
@@ -38,8 +35,10 @@ extern void mp_set_camera_fov(s32, s32, s32, f32, f32, f32, f32);
 extern void mp_rebuild_projection(void);
 extern void mp_select_movie(s32);
 extern void mp_start_card_mode(s32);
-/* mp_apply_mode_change: Count down any transition delay, leave the old mode and enter the
-   requested one. Signal completion and clear the pending request. */
+/*
+ * Count down any transition delay, leave the old mode and enter the requested one. Signal
+ * completion and clear the pending request.
+ */
 void mp_apply_mode_change(void) {
     s32 currentMode = mp_current_mode;
     s32 delay;

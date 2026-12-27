@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/crypto_types.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_004FACB0 */
 typedef struct {
@@ -12,9 +14,12 @@ extern s32 ASN1_object_size(s32 constructed, s32 length, s32 tag);
 extern void ASN1_put_object(u8 **pp, s32 constructed, s32 length, s32 tag, s32 xclass);
 
 /* OpenSSL i2d_ASN1_SET */
-/* i2d_ASN1_SET: Encodes a STACK as a DER SET or SEQUENCE: sums the element sizes (walking from the last element), writes the header, then each element in order.
- * Parameters: a the stack, pp the in/out write pointer (0 to only measure), func the element encoder, ex_tag and ex_class the outer tag and class.
- * Returns the total encoded length, or 0 for a null stack. */
+/*
+ * Encodes a STACK as a DER SET or SEQUENCE: sums the element sizes (walking from the last
+ * element), writes the header, then each element in order. Parameters: a the stack, pp the in/out
+ * write pointer (0 to only measure), func the element encoder, ex_tag and ex_class the outer tag
+ * and class. Returns the total encoded length, or 0 for a null stack.
+ */
 s32 i2d_ASN1_SET(CryptoStack *stack, u8 **pp, s32 (*encode_elem)(u8 *, u8 **), s32 ex_tag, s32 ex_class) {
     s32 content_len = 0, total_len;
     s32 i;
@@ -41,18 +46,6 @@ s32 i2d_ASN1_SET(CryptoStack *stack, u8 **pp, s32 (*encode_elem)(u8 *, u8 **), s
 /* localdecomp:end func_L39_004FACB0 */
 
 /* localdecomp:start func_L39_004FADD8 */
-/* OpenSSL d2i_ASN1_SET */
-typedef struct {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    long slen;
-    u8 *max;
-    u8 *q;
-} Asn1DecodeContext;
 
 extern void *sk_new(void *);
 extern s32 ASN1_get_object(u8 **, long *, s32 *, s32 *, long);
@@ -63,11 +56,16 @@ extern s32 sk_push(void *, void *);
 extern void sk_pop_free(void *, void *);
 extern void sk_free(void *);
 
-/* d2i_ASN1_SET: Decodes a DER SET or SEQUENCE of elements into a STACK: checks the outer tag and class, then calls the element decoder until the content is used up. On an element error the already decoded ones are freed.
- * Parameters: a is an optional in/out stack, pp the in/out read pointer, length the bytes available, func the element decoder, free_func its destructor (or 0), ex_tag and ex_class the expected outer tag and class.
- * Returns the stack, or 0 on error (ERR reasons 0x64 bad class, 0x69 bad tag, 0x7D too long, 0x70 element failed). */
+/*
+ * Decodes a DER SET or SEQUENCE of elements into a STACK: checks the outer tag and class, then
+ * calls the element decoder until the content is used up. On an element error the already decoded
+ * ones are freed. Parameters: a is an optional in/out stack, pp the in/out read pointer, length
+ * the bytes available, func the element decoder, free_func its destructor (or 0), ex_tag and
+ * ex_class the expected outer tag and class. Returns the stack, or 0 on error (ERR reasons 0x64
+ * bad class, 0x69 bad tag, 0x7D too long, 0x70 element failed).
+ */
 void *d2i_ASN1_SET(void **out_stack, u8 **pp, long length, void *(*decode_elem)(), void (*free_elem)(void *), s32 ex_tag, s32 ex_class) {
-    Asn1DecodeContext c;
+    ASN1_CTX c;
     void *stack = 0;
     void *elem;
 
@@ -146,18 +144,22 @@ typedef struct {
     s32 length;
     s32 type;
     u8 *data;
-} SetStr_004FB050;
+} SetStr;
 
 extern s32 i2d_ASN1_INTEGER(void *, u8 **);
 extern s32 i2d_ASN1_BIT_STRING(void *, u8 **);
-extern s32 func_L39_004FAC48(void *, u8 **);
+extern s32 i2d_asn1_octet_string(void *, u8 **);
 extern s32 i2d_ASN1_OBJECT(void *, u8 **);
 extern s32 i2d_ASN1_bytes(void *, u8 **, s32, s32);
-extern s32 func_L39_004F9B38(void *, u8 **);
+extern s32 i2d_asn1_utctime(void *, u8 **);
 extern void *mp_memcpy(void *, void *, s32);
 
-/* i2d_ASN1_TYPE: Encodes an ASN1_TYPE (a tagged union) as DER by dispatching on its type: NULL, INTEGER, BIT STRING, OCTET STRING, OBJECT, the string types, UTCTIME, and SET/SEQUENCE, which are copied as already encoded bytes.
- * Parameters: a is the value, pp the in/out write pointer (0 to only measure). Returns the encoded length. */
+/*
+ * Encodes an ASN1_TYPE (a tagged union) as DER by dispatching on its type: NULL, INTEGER, BIT
+ * STRING, OCTET STRING, OBJECT, the string types, UTCTIME, and SET/SEQUENCE, which are copied as
+ * already encoded bytes. Parameters: a is the value, pp the in/out write pointer (0 to only
+ * measure). Returns the encoded length.
+ */
 s32 i2d_ASN1_TYPE(Asn1Type *atype, u8 **pp) {
     s32 len = 0;
 
@@ -179,7 +181,7 @@ s32 i2d_ASN1_TYPE(Asn1Type *atype, u8 **pp) {
         len = i2d_ASN1_BIT_STRING(atype->value, pp);
         break;
     case 4:
-        len = func_L39_004FAC48(atype->value, pp);
+        len = i2d_asn1_octet_string(atype->value, pp);
         break;
     case 6:
         len = i2d_ASN1_OBJECT(atype->value, pp);
@@ -203,14 +205,14 @@ s32 i2d_ASN1_TYPE(Asn1Type *atype, u8 **pp) {
         len = i2d_ASN1_bytes(atype->value, pp, 0x1e, 0);
         break;
     case 0x17:
-        len = func_L39_004F9B38(atype->value, pp);
+        len = i2d_asn1_utctime(atype->value, pp);
         break;
     case 0x10:
     case 0x11:
         if (atype->value == 0) {
             len = 0;
         } else {
-            SetStr_004FB050 *raw = atype->value;
+            SetStr *raw = atype->value;
             len = raw->length;
             if (pp != 0) {
                 mp_memcpy(*pp, raw->data, len);
@@ -224,27 +226,13 @@ s32 i2d_ASN1_TYPE(Asn1Type *atype, u8 **pp) {
 /* localdecomp:end func_L39_004FB050 */
 
 /* localdecomp:start func_L39_004FB2A0 */
-/* LOG `d2i_ASN1_TYPE` (matched):
- * 1. OpenSSL d2i_ASN1_TYPE shape with switch(tag), p/q/max locals: 37 diff -> 11 diff after
- *    ASN1_get_object's last param as long, ASN1_TYPE.value as a union (ptr/boolean/set), p = q before value = 0.
- * 2. Remaining 11 diff were the scheduling of ret->value.set->type = tag (retail keeps it before the stack loads).
- * 3. Wrapping ASN1_STRING in a union (typedef union { struct {...} s; s32 any; }) made the store alias everything: MATCH.
- *    Tried without effect: struct c for the locals, declaration order, types of len/tag/p, temp for the string pointer,
- *    reordering the statements, int/long for flags. */
-/* OpenSSL d2i_ASN1_TYPE */
-typedef struct {
-    s32 length;
-    s32 type;
-    u8 *data;
-    long flags;
-} Asn1String;
 
 typedef struct {
     s32 type;
     union {
         void *ptr;
         s32 boolean;
-        Asn1String *set;
+        DesSetKeyAsn1String *set;
     } value;
 } T_004FB2A0;
 
@@ -252,17 +240,15 @@ typedef struct {
 extern T_004FB2A0 *ASN1_TYPE_new(void);
 extern void ASN1_TYPE_free(T_004FB2A0 *);
 extern void asn1_type_clear(T_004FB2A0 *);
-extern s32 ASN1_get_object(u8 **, long *, s32 *, s32 *, long);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void *d2i_ASN1_INTEGER(void *, u8 **, s32);
 extern void *d2i_ASN1_BIT_STRING(void *, u8 **, s32);
-extern void *func_L39_004FAC68(void *, u8 **, s32);
+extern void *d2i_asn1_octet_string(void *, u8 **, s32);
 extern void *d2i_ASN1_OBJECT(void *, u8 **, s32);
-extern void *func_L39_0050A580(void *, u8 **, s32);
+extern void *d2i_asn1_printablestring(void *, u8 **, s32);
 extern void *d2i_ASN1_type_bytes(void *, u8 **, s32, s32);
-extern void *func_L39_004F9B58(void *, u8 **, s32);
-extern Asn1String *ASN1_OCTET_STRING_new(void);
-extern s32 ASN1_STRING_set(Asn1String *, u8 *, s32);
+extern void *d2i_asn1_utctime(void *, u8 **, s32);
+extern DesSetKeyAsn1String *ASN1_OCTET_STRING_new(void);
+extern s32 ASN1_STRING_set(DesSetKeyAsn1String *, u8 *, s32);
 
 /* d2i_ASN1_TYPE: Decodes a DER ASN1_TYPE: reads the tag and dispatches to the matching primitive decoder (NULL, INTEGER, BIT STRING, OCTET STRING, OBJECT, strings, UTCTIME, SET/SEQUENCE kept as raw bytes). Any previous content is cleared first.
  * Parameters: a is an optional in/out value, pp the in/out read pointer, length the bytes available.
@@ -299,13 +285,13 @@ T_004FB2A0 *d2i_ASN1_TYPE(T_004FB2A0 **out_type, u8 **pp, long length) {
         if ((atype->value.ptr = d2i_ASN1_BIT_STRING(0, &p, max - p)) == 0) goto err;
         break;
     case 4:
-        if ((atype->value.ptr = func_L39_004FAC68(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = d2i_asn1_octet_string(0, &p, max - p)) == 0) goto err;
         break;
     case 6:
         if ((atype->value.ptr = d2i_ASN1_OBJECT(0, &p, max - p)) == 0) goto err;
         break;
     case 0x13:
-        if ((atype->value.ptr = func_L39_0050A580(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = d2i_asn1_printablestring(0, &p, max - p)) == 0) goto err;
         break;
     case 0x14:
         if ((atype->value.ptr = d2i_ASN1_type_bytes(0, &p, max - p, 4)) == 0) goto err;
@@ -323,7 +309,7 @@ T_004FB2A0 *d2i_ASN1_TYPE(T_004FB2A0 **out_type, u8 **pp, long length) {
         if ((atype->value.ptr = d2i_ASN1_type_bytes(0, &p, max - p, 0x800)) == 0) goto err;
         break;
     case 0x17:
-        if ((atype->value.ptr = func_L39_004F9B58(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = d2i_asn1_utctime(0, &p, max - p)) == 0) goto err;
         break;
     case 0x10:
     case 0x11:

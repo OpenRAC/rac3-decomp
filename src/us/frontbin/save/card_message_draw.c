@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/us/frontbin.h"
 
-/* NTSC-U counterpart of func_003B39E0 (frontbin). */
+/* NTSC-U version of `card_message_draw`: (frontbin). */
 extern void card_message_draw_us(void);
 
 /* localdecomp:start func_U_003AE438 */
@@ -19,6 +19,8 @@ extern s32 text_get(s32);
 extern void libc_sprintf();
 extern void func_U_00389FB8_003AE438(f32, f32, f32, unsigned long, u8 *, s32, f32, s32, s32, unsigned long, f32, f32);
 
+/* Draws the memory card prompt for the current state `save_card_step`: the message centered on
+   screen and up to two button hints below it. Text comes from the localized string table. */
 void card_message_draw_us(void) {
     u8 *text;
     s32 left = 0, show = 1, right = 0;

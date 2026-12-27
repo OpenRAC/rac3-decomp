@@ -2,6 +2,12 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_MENU_19E1_SCREEN_UPDATE_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_MENU_19E1_SCREEN_UPDATE_H
 
+#undef list_widget_get
+#define list_widget_get func_L01_00498610
+#undef list_widget_selected_row
+#define list_widget_selected_row func_L01_00498698
+#undef list_widget_update
+#define list_widget_update func_L01_004990A8
 #undef gui_screen_set_stopped
 #define gui_screen_set_stopped func_L01_00516090_00494DC8
 

@@ -19,7 +19,7 @@
  * and NTSC-U for the same code. The macros leave them zero, and the build fills them in from the
  * version's table and encrypts the block (tools/dnas.py, on the object, before linking).
  *
- * The evidence (2026-11-14; both discs' level 39, every one of the 112 blocks decrypted with the
+ * The evidence (both discs' level 39, every one of the 112 blocks decrypted with the
  * level's own routines and encrypted back to the stored bytes):
  * - every block decrypts to ordinary ee-gcc 2.96 `-O2 -G0` code (4,896 words reached, all valid;
  *   no branch leaves its function), and the function around it is one frame: the prologue before
@@ -97,7 +97,7 @@
  * words, the text and its NUL, zero bytes up to the next 8-byte boundary, a `nop` (the `b`'s
  * target), then an adjacent `lui`/`addiu` of the text's address into the register the code uses.
  *
- * The evidence (2026-11-14; both discs' level 39, all 112 blocks decrypted; two independent
+ * The evidence (both discs' level 39, all 112 blocks decrypted; two independent
  * reviews, and the survey counted again for the maintainer's ruling):
  * - all 65 text sites, in the 30 blocks that hold text (15 functions, both libraries), have
  *   exactly this sequence, on PAL and on NTSC-U (the same sites; the texts differ only in
@@ -161,8 +161,8 @@
  *     DNAS_BYTES(t, 0x30, 0x4C, 0x31, 0x0B, ...);
  *     D_L39_004646F8[1].name = t;
  *
- * The evidence (2026-11-28; both discs' level 39, both blocks decrypted with tools/dnas_blocks.py
- * --show; the maintainer allowed the form on 2026-11-28):
+ * The evidence (both discs' level 39, both blocks decrypted with tools/dnas_blocks.py
+ * --show):
  * - the 12 sites are the 77 - 65 of the survey in docs/build/dnas.md ("Text inside a block") that
  *   are not text: a `b` inside a decrypted block over words whose address the adjacent
  *   `lui`/`addiu` after them loads. Each

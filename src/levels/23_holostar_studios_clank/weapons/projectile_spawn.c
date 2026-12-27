@@ -3,58 +3,64 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_23.h"
 #include "names/levels/shared.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
-typedef int u128_t __attribute__((mode(TI)));
+#include "pvars/holostar_studios_clank.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct { u8 pad0[0x18]; u8 *target; } HolostarCollHitMoby;
-typedef struct { u8 pad0[0x18]; u8 kind; u8 b19; s16 source_class; u8 pad1C[0x14]; } ProjectileHitRecord;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ u8 kind;
+    /* 0x19 */ u8 unk_19;
+    /* 0x1A */ s16 source_class;
+    /* 0x1C */ u8 pad1C[0x14];
+} ProjectileHitRecord;
 
 /* localdecomp:start func_L23_0032B060 */
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void gravity_direction(void *, void *, s32);
 extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 
 /* Spawns a projectile moby (class 0xF5D) at pos with velocity dir, the damage read from arg and
    the given scale, oriented along its flight and the local up direction. Returns the moby or 0. */
-u8 *projectile_spawn(V4 *pos, V4 *dir, f32 *damage, f32 scale)
+struct Moby *projectile_spawn(vu0_v4 *pos, vu0_v4 *dir, f32 *damage, f32 scale)
 {
-    V4 up;
-    V4 fwd;
-    u8 *moby;
-    u8 *vars;
+    vu0_v4 up;
+    vu0_v4 fwd;
+    struct Moby *moby;
+    struct ProjectileL23Vars *vars;
 
     gravity_direction(pos, &up, 1);
     moby = moby_spawn(0xF5D, 0x80);
     if (moby != 0) {
-        vars = *(u8 **)(moby + 0x68);
-        *(f32 *)(vars + 0x1C) = *damage;
-        *(s32 *)(vars + 0x10) = 0x43;
-        moby[0x30] = 0xFF;
-        *(s16 *)(moby + 0x32) = 0xFF;
-        moby[0x20] = 0;
-        *(V4 *)(moby + 0x10) = *pos;
-        *(V4 *)vars = *dir;
-        *(s32 *)(vars + 0x18) = 0;
-        *(s32 *)(vars + 0x14) = 0;
+        vars = moby->pvar;
+        vars->unk_1C = *damage;
+        vars->unk_10 = 0x43;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->state = 0;
+        *(vu0_v4 *)&moby->position = *pos;
+        *(vu0_v4 *)&vars->unk_00 = *dir;
+        vars->unk_18 = 0;
+        vars->unk_14 = 0;
         vec_set_length(&fwd, dir, 1.0f);
-        *(f32 *)(moby + 0x2C) = scale;
-        *(V4 *)(moby + 0xC0) = fwd;
-        vec3_cross(moby + 0xD0, moby + 0xC0, &up);
-        vec_set_length(moby + 0xD0, moby + 0xD0, 1.0f);
-        vec3_cross(moby + 0xE0, moby + 0xD0, moby + 0xC0);
-        *(f32 *)(moby + 0xCC) = *(f32 *)(moby + 0xDC) = *(f32 *)(moby + 0xEC) = 0.0f;
+        moby->scale = scale;
+        *(vu0_v4 *)&moby->matrix[0] = fwd;
+        vec3_cross(&moby->matrix[1], moby->matrix, &up);
+        vec_set_length(&moby->matrix[1], &moby->matrix[1], 1.0f);
+        vec3_cross(&moby->matrix[2], &moby->matrix[1], moby->matrix);
+        moby->matrix[0].w = moby->matrix[1].w = moby->matrix[2].w = 0.0f;
     }
     return moby;
 }
 /* localdecomp:end func_L23_0032B060 */
 
 /* localdecomp:start func_L23_0032B190 */
-extern HolostarCollHitMoby coll_hit_result;
+extern struct CollResult coll_hit_result;
 __asm__(".extern D_L23_001E8780, 16");
 extern s32 hero_moby[];
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern void vec_set_length(void *, void *, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void damage_queue(void *, void *);
 void projectile_explode(u8 *a0, s32 a1, s32 a2, f32 scale);
@@ -62,39 +68,39 @@ void projectile_explode(u8 *a0, s32 a1, s32 a2, f32 scale);
 /* Projectile hit test for the segment from the given point to the moby's position, once it has
    travelled at least 1 unit. On hitting a moby (three classes are ignored, and so is the hero
    when the damage is 50 or more) it queues the damage, explodes and moves to state 2. */
-void projectile_hit_test_holostar(u8 *moby, void *from)
+void projectile_hit_test_holostar(struct Moby *moby, void *from)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    V4 dir;
+    struct ProjectileHitTestHolostarVars *vars = moby->pvar;
+    vu0_v4 dir;
     ProjectileHitRecord hit;
-    V4 pos;
-    u8 *target;
+    vu0_v4 pos;
+    struct Moby *target;
 
-    if (*(f32 *)(vars + 0x18) < 1.0f)
+    if (vars->unk_18 < 1.0f)
         return;
-    if (coll_line(from, moby + 0x10, 0, moby, 0) == 0)
+    if (coll_line(from, &moby->position, 0, moby, 0) == 0)
         return;
-    target = coll_hit_result.target;
+    target = coll_hit_result.moby;
     if (target == 0)
         return;
-    if (*(s16 *)(target + 0xAA) == 0x1B6A || *(s16 *)(target + 0xAA) == 0x1BD9 || *(s16 *)(target + 0xAA) == 0x1BC7)
+    if (target->oclass == 0x1B6A || target->oclass == 0x1BD9 || target->oclass == 0x1BC7)
         return;
-    if ((s32)target == hero_moby[0] && 50.0f <= *(f32 *)(vars + 0x1C))
+    if (target == hero_moby[0] && 50.0f <= vars->damage)
         return;
-    if (50.0f <= *(f32 *)(vars + 0x1C))
-        *(f32 *)(vars + 0x1C) = 50.1f;
+    if (50.0f <= vars->damage)
+        vars->damage = 50.1f;
     vec_set_length(&dir, vars, 1.0f);
-    damage_info_fill(&hit, moby, 0x10B0003, *(f32 *)(vars + 0x1C), &dir);
+    damage_info_fill(&hit, moby, 0x10B0003, vars->damage, &dir);
     hit.kind = 5;
-    hit.source_class = *(s16 *)(moby + 0xAA);
-    hit.b19 = 3;
-    damage_queue(coll_hit_result.target, &hit);
-    projectile_explode(moby + 0x10, 10, 1, *(f32 *)(moby + 0x2C));
-    if (coll_hit_result.target == 0) {
-        pos = *(V4 *)(moby + 0x10);
-        projectile_explode((u8 *)&pos, 15, 0, *(f32 *)(moby + 0x2C));
+    hit.source_class = moby->oclass;
+    hit.unk_19 = 3;
+    damage_queue(coll_hit_result.moby, &hit);
+    projectile_explode(&moby->position, 10, 1, moby->scale);
+    if (coll_hit_result.moby == 0) {
+        pos = *(vu0_v4 *)&moby->position;
+        projectile_explode((u8 *)&pos, 15, 0, moby->scale);
     }
-    moby[0x20] = 2;
+    moby->state = 2;
 }
 /* localdecomp:end func_L23_0032B190 */
 
@@ -126,34 +132,34 @@ extern void fx_moby_quad(void *, void *, s32, u32, s32, s32, float, float, float
 
 /* Draw callback for the projectile: advances the trail's scroll phase and the distance
    travelled, draws three glows, and after 1 unit of travel three trail quads. */
-void projectile_draw_holostar(u8 *moby) {
+void projectile_draw_holostar(struct Moby *moby) {
     float zero_vec[4];
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct ProjectileDrawHolostarVars *vars = moby->pvar;
     float scroll;
     float step_length;
     float glow_size;
 
-    *(u128_t *)zero_vec = 0;
+    *(vu0_q *)zero_vec = 0;
     zero_vec[3] = 1.0f;
-    scroll = *(float *)(vars + 0x14) - 0.1f;
-    *(float *)(vars + 0x14) = scroll;
+    scroll = vars->tex - 0.1f;
+    vars->tex = scroll;
     if (scroll <= -8.0f) {
-        *(float *)(vars + 0x14) = scroll + 8.0f;
+        vars->tex = scroll + 8.0f;
     }
     step_length = vec_length(vars);
     glow_size = projectile_draw_size * 0.2f;
-    *(float *)(vars + 0x18) = *(float *)(vars + 0x18) + step_length;
-    glow_size = glow_size * *(float *)(moby + 0x2C);
-    fx_billboard(moby + 0x10, 0x31, projectile_glow_colour_large, 1, glow_size, 0.0f, rand_angle());
-    fx_billboard(moby + 0x10, 0x31, projectile_glow_colour_middle, 1, projectile_draw_size * 0.1f * *(float *)(moby + 0x2C), 0.0f, rand_angle());
-    fx_billboard(moby + 0x10, 0x2F, projectile_glow_colour_core, 1, projectile_draw_size * 0.05f * *(float *)(moby + 0x2C), 0.0f, rand_angle());
-    if (*(float *)(vars + 0x18) > 1.0f) {
-        fx_moby_quad(moby, zero_vec, 1, projectile_trail_wide_colour, projectile_trail_wide_colour_end, 0x17, projectile_draw_size * 0.02f * *(float *)(moby + 0x2C),
-                          projectile_draw_size * 0.4f, *(float *)(vars + 0x14));
-        fx_moby_quad(moby, zero_vec, 1, projectile_trail_second_colour, projectile_trail_second_colour_end, 0x17, projectile_draw_size * 0.07f * *(float *)(moby + 0x2C),
-                          projectile_draw_size * 0.4f, *(float *)(vars + 0x14));
-        fx_moby_quad(moby, zero_vec, 1, projectile_trail_third_colour, projectile_trail_third_colour_end, 0x17, projectile_draw_size * 0.07f * *(float *)(moby + 0x2C),
-                          projectile_draw_size * 0.4f, *(float *)(vars + 0x14));
+    vars->unk_18 = vars->unk_18 + step_length;
+    glow_size = glow_size * moby->scale;
+    fx_billboard(&moby->position, 0x31, projectile_glow_colour_large, 1, glow_size, 0.0f, rand_angle());
+    fx_billboard(&moby->position, 0x31, projectile_glow_colour_middle, 1, projectile_draw_size * 0.1f * moby->scale, 0.0f, rand_angle());
+    fx_billboard(&moby->position, 0x2F, projectile_glow_colour_core, 1, projectile_draw_size * 0.05f * moby->scale, 0.0f, rand_angle());
+    if (vars->unk_18 > 1.0f) {
+        fx_moby_quad(moby, zero_vec, 1, projectile_trail_wide_colour, projectile_trail_wide_colour_end, 0x17, projectile_draw_size * 0.02f * moby->scale,
+                          projectile_draw_size * 0.4f, vars->tex);
+        fx_moby_quad(moby, zero_vec, 1, projectile_trail_second_colour, projectile_trail_second_colour_end, 0x17, projectile_draw_size * 0.07f * moby->scale,
+                          projectile_draw_size * 0.4f, vars->tex);
+        fx_moby_quad(moby, zero_vec, 1, projectile_trail_third_colour, projectile_trail_third_colour_end, 0x17, projectile_draw_size * 0.07f * moby->scale,
+                          projectile_draw_size * 0.4f, vars->tex);
     }
 }
 /* localdecomp:end func_L23_0032B328 */

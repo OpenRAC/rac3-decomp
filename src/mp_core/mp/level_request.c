@@ -1,19 +1,11 @@
 #include "common.h"
+#include "structs/globals_save.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_request_level */
-typedef struct {
-    u8 pad00[0x18];
-    s16 fileStatus;
-    u8 pad1A[0x17C - 0x1A];
-    s32 pending;
-} TransitionCard;
-extern TransitionCard mp_memcard_block;
+extern struct MpMemcardBlock mp_memcard_block;
 extern s32 mp_level_change_requested;
 extern s32 mp_requested_level_002846D8 __attribute__((section(".sdata")));
 extern s32 mp_current_level;
@@ -24,8 +16,10 @@ extern s32 mp_card_dialog_flags;
 __asm__(".extern mp_card_dialog_flags, 16");
 extern void mp_level_request_hook_stub_002846D8(s32 *);
 
-/* mp_request_level: Save the current level and request the destination. A destination of -1
-   also clears card and transition state. */
+/*
+ * Save the current level and request the destination. A destination of -1 also clears card and
+ * transition state.
+ */
 void mp_request_level(s32 destination) {
     s32 request = destination;
     s32 nextLevel;
@@ -38,8 +32,8 @@ void mp_request_level(s32 destination) {
         if (mp_memcard_block.pending != 0) {
             mp_memcard_block.pending = 0;
         }
-        if (mp_memcard_block.fileStatus >= 0) {
-            mp_memcard_block.fileStatus = nextLevel;
+        if (mp_memcard_block.file_status >= 0) {
+            mp_memcard_block.file_status = nextLevel;
         }
         mp_card_dialog_flags &= ~0x200;
     }
@@ -76,14 +70,16 @@ extern s8 mp_first_packet_buffer[];
  * SOFTWARE.
  */
 /* from rac2-decomp's func_00288970, renamed */
-/* mp_card_scratch_buffer: Store a scratch pointer for size bytes at the end of the workspace.
-   Return 0 on success or clear out and return -1 above 256 KiB. */
+/*
+ * Store a scratch pointer for size bytes at the end of the workspace. Return 0 on success or clear
+ * out and return -1 above 256 KiB.
+ */
 s32 mp_card_scratch_buffer(u32 size, s32 *out) {
     if (size > 0x40000U) {
         *out = 0;
         return -1;
     }
-    *out = (*(s32 *)((s32)mp_first_packet_buffer) + mp_packet_buffer_size[0]) - size;
+    *out = (*(s32 *)(mp_first_packet_buffer) + mp_packet_buffer_size[0]) - size;
     return 0;
 }
 /* localdecomp:end mp_card_scratch_buffer */

@@ -1,15 +1,8 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/system/temp_buffer_get.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
-extern void func_003932D0(void);
+extern void temp_buffer_flag_clear(void);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003932A0);
@@ -17,7 +10,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003932A0);
 /* localdecomp:start func_003932D0 */
 extern u8 D_001D551C;
 /* Clears the byte at D_001D551C. */
-void func_003932D0(void) {
+void temp_buffer_flag_clear(void) {
     D_001D551C = 0;
 }
 /* localdecomp:end func_003932D0 */
@@ -26,10 +19,9 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003932D8);
 
 extern u8 front_end_active;
 extern s32 temp_buffer_override;
-extern s32 temp_buffer_base;
 extern s32 packet_buffer_size;
 /* localdecomp:start func_003932E8 */
-/* the copy of func_00392F08 */
+/* the copy of `temp_buffer_get` */
 __asm__(".extern D_001DA058, 16");
 extern s32 temp_buffer_base_003932E8 __asm__("D_0022758C") __attribute__((section(".data")));
 /* Gives the address of a temporary buffer for size bytes through result: the override set by
@@ -50,7 +42,6 @@ s32 temp_buffer_get(u32 size, s32 *address_out) {
 /* localdecomp:end func_003932E8 */
 
 /* localdecomp:start func_00393340 */
-extern s32 temp_buffer_override;
 /* Sets the fixed temporary buffer address (0 removes it). */
 void temp_buffer_set_override(s32 address) {
     temp_buffer_override = address;

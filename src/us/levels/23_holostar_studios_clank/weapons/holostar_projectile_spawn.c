@@ -1,27 +1,33 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_23.h"
+#include "pvars/holostar_studios_clank.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
-/* NTSC-U counterpart of func_L23_003B0978, with a 180-frame lifetime. */
+/* NTSC-U version of `holostar_projectile_spawn`, with a 180-frame lifetime. */
 /* localdecomp:start func_L23_003AF078 */
-extern u8 *func_003BCFB0(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern s32 frame_counter_holostar;
 __asm__(".extern D_L23_001DECC0, 16");
 
-u8 *holostar_projectile_spawn_us(s32 a0, vu0_q *pos, vu0_q *target, s32 a3, s32 a4, s32 a5) {
-    u8 *m = func_003BCFB0(0x1BC8, 0x80);
-    u8 *v;
+/* Spawns a projectile (class 0x1BC8) at pos with the given velocity, set to expire 180 frames
+   from now. A nonzero last argument makes it home in on the hero. Returns the new moby, or 0 if
+   none could be spawned. */
+struct Moby *holostar_projectile_spawn_us(s32 a0, vu0_q *pos, vu0_q *target, s32 a3, s32 a4, s32 a5) {
+    struct Moby *m = moby_spawn_us(0x1BC8, 0x80);
+    struct HolostarProjectileVars *v;
 
     if (m != 0) {
-        m[0x20] = 0;
-        m[0x30] = 0xFF;
-        v = *(u8 **)(m + 0x68);
-        *(vu0_q *)(m + 0x10) = *pos;
-        *(vu0_q *)(v + 0x10) = *target;
-        *(s32 *)(v + 0) = a3;
-        *(s32 *)(v + 4) = a0;
-        *(s32 *)(v + 8) = frame_counter_holostar + 180;
-        *(s32 *)(v + 0xC) = a5;
+        m->state = 0;
+        m->update_dist = 0xFF;
+        v = m->pvar;
+        *(vu0_q *)&m->position = *pos;
+        *(vu0_q *)&v->velocity = *target;
+        v->target_moby = a3;
+        v->owner = a0;
+        v->unk_08 = frame_counter_holostar + 180;
+        v->homing = a5;
     }
     return m;
 }

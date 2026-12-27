@@ -6,7 +6,7 @@ extern void mp_menu_close(void *);
 extern void mp_local_create_close(void *);
 
 extern s32 mp_menu_slot_pop();
-/* mp_local_create_close: (screen) Pop the GUI slot and close the local Create Game widgets. */
+/* Pop the GUI slot and close the local Create Game widgets. */
 void mp_local_create_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);

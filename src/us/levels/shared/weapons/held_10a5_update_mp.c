@@ -1,108 +1,42 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L39_0053C758 (src/levels/shared/L39_0053C300.c) */
-extern void func_00388830(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
 #include "vu0.h"
-extern void func_00388830(void *, void *, f32);
+#include "structs/vector.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_0053BFC0 */
 #include "vu0.h"
 
-typedef int q_0053C758 __attribute__((mode(TI)));
-
-typedef struct Held10A5Vec4 {
-    f32 x, y, z, w;
-} Held10A5Vec4;
-
-typedef struct Held10A5HeroView {
-    u8 pad0[0x20];
-    Held10A5Vec4 v20;
-    u8 pad30[0xA0 - 0x30];
-    Held10A5Vec4 vA0;
-    u8 padB0[0x2F0 - 0xB0];
-    s32 w2F0;
-    u8 pad2F4[0x30C - 0x2F4];
-    s32 w30C;
-    u8 pad310[0x460 - 0x310];
-    s32 w460;
-    u8 pad464[0x730 - 0x464];
-    q_0053C758 q730;
-    u8 pad740[0x18F0 - 0x740];
-    union {
-        q_0053C758 q;
-        f32 f;
-    } u18F0;
-    u8 pad1900[0x19E4 - 0x1900];
-    u8 b19E4;
-    u8 pad19E5[0x1A07 - 0x19E5];
-    u8 b1A07;
-    u8 pad1A08[0x1A0D - 0x1A08];
-    u8 b1A0D;
-    u8 pad1A0E[0x1A14 - 0x1A0E];
-    u8 b1A14;
-    u8 pad1A15[0x1A40 - 0x1A15];
-    u8 b1A40[0x2470 - 0x1A40];
-    s32 w2470;
-    u8 pad2474[0x24FF - 0x2474];
-    u8 b24FF;
-    u8 pad2500[0x2534 - 0x2500];
-    s32 w2534;
-    u8 pad2538[0x2544 - 0x2538];
-    s32 w2544;
-} Held10A5HeroView;
-
-typedef struct Held10A5Pvars {
-    q_0053C758 q0;
-    Held10A5Vec4 v10;
-    Held10A5Vec4 v20;
-    Held10A5Vec4 v30;
-    s32 w40;
-    s32 w44;
-    s32 w48;
-    u8 pad4C[0x50 - 0x4C];
-    Held10A5HeroView *o;
-    u8 pad54[0x58 - 0x54];
-    s32 w58;
-} Held10A5Pvars;
-
-typedef struct Held10A5AnimEventData {
-    u8 pad0[0x3C];
-    f32 x, y, z;
-    u8 pad48[0x50 - 0x48];
-} Held10A5AnimEventData;
-
-typedef union Held10A5ScrambleBuffer {
-    u8 b[8];
-    u32 w[2];
-} Held10A5ScrambleBuffer;
 
 extern u8 hero_value_decode_table_us[];
 extern u8 coll_hit_point_mp_us[];
-extern Held10A5Vec4 D_L39_0024AEE0_0053BFC0 __attribute__((section(".sdata")));
+extern Vec4f D_L39_0024AEE0_0053BFC0 __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024AEE0_0053BFC0, 4");
-extern Held10A5Vec4 held_10a5_launch_offset_us __attribute__((section(".sdata")));
+extern Vec4f held_10a5_launch_offset_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024AEF0, 4");
 
-extern void mp_player_find_by_moby(u8 *, u8 **);
-extern void func_003888F0(void *, void *, void *);
-extern void throw_velocity_solve_mp(Held10A5HeroView *, Held10A5Vec4 *, void *, s32, s32, f32, f32, f32, f32);
-extern s32 func_00388398(void *);
-extern s32 gadget_event_take(void *p, s32 a1, s32 a2, s32 a3);
+extern void mp_player_find_by_moby(struct Moby *, u8 **);
+extern void vec4_transform_us(void *, void *, void *);
+extern void throw_velocity_solve_mp(Held10A5HeroView *, Vec4f *, void *, s32, s32, f32, f32, f32, f32);
+extern s32 timer_tick_us(void *);
+extern s32 gadget_event_take_us(void *p, s32 a1, s32 a2, s32 a3);
 extern s32 player_moby_list_full(s32 arg0);
 extern s32 pad_buttons_latest_mp(s32);
 extern s32 moby_play_sound_mp(s32, s32, void *);
-extern void hero_fire_anim_start_mp(void *, s32);
-extern void func_003888C8(void *, void *, void *);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
-extern void func_00388830(void *, void *, f32);
+extern void hero_fire_anim_start_mp_us(void *, s32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern void vec_reflect(f32 *, f32 *, f32 *);
 extern void hero_ammo_use_mp(void *, s32, s32);
-extern u8 *deployable_10a9_spawn_mp(s32 a0, u8 *a1, u8 *a2, u8 *a3, s32 a4, f32 a5);
+extern u8 *deployable_10a9_spawn_mp_us(s32 a0, u8 *a1, u8 *a2, u8 *a3, s32 a4, f32 a5);
 extern void hero_point_local_mp(u8 *, f32 *, s32, f32, f32, f32);
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern s32 projectile_path_trace_us(u8 *, f32, u8 *, u8 *, u8 *, u8 *, s32, s32, s32, s32, s32);
 extern void draw_callback_add(void *, void *);
 extern void held_10a5_draw(u8 *a0);
@@ -130,128 +64,131 @@ static __inline__ u32 decode_0053C758(u8 *p) {
     return buf.w[1];
 }
 
-void held_10a5_update_mp(u8 *a0) {
-    Held10A5Pvars *m;
+/* Per-tick update of the held weapon of class 0x10A5: computes the throw velocity, plays its
+   sounds from the player's state, launches a shot with `deployable_10a9_spawn_mp` on the fire
+   event or button, and predicts the landing point for the aim marker. */
+void held_10a5_update_mp_us(struct Moby *a0) {
+    struct ProjectilePathTraceVars *m;
     Held10A5HeroView *o;
     s32 res;
     s32 flag;
     s32 r;
-    Held10A5Vec4 pos;
+    Vec4f pos;
     u8 net;
     s32 kind;
 
     kind = 0;
-    m = *(Held10A5Pvars **)(a0 + 0x68);
-    if (a0[0x20] == 0) {
-        mp_player_find_by_moby(a0, (u8 **)&m->o);
+    m = a0->pvar;
+    if (a0->state == 0) {
+        mp_player_find_by_moby(a0, (u8 **)&m->player);
     }
-    o = m->o;
-    func_003888F0(&pos, &D_L39_0024AEE0_0053BFC0, &o->v20);
-    vec_add_ab(&pos, &pos, &o->vA0);
-    throw_velocity_solve_mp(o, &m->v20, &pos, 0, 0, 1.5f,
-                      (decode_0053C758(&o->b19E4) ^ 0x1D) == 0 ? 8.0f : 5.0f, 0.0166666675f * 6.0f, 0.003333333414f);
-    if ((decode_0053C758(&o->b19E4) ^ 0x1D) == 0) {
-        func_00388398(&o->w2470);
+    o = m->player;
+    vec4_transform_us(&pos, &D_L39_0024AEE0_0053BFC0, &o->unk_20);
+    vec_add_ab(&pos, &pos, &o->unk_A0);
+    throw_velocity_solve_mp(o, m->velocity2, &pos, 0, 0, 1.5f,
+                      (decode_0053C758(&o->unk_19E4) ^ 0x1D) == 0 ? 8.0f : 5.0f, 0.0166666675f * 6.0f, 0.003333333414f);
+    if ((decode_0053C758(&o->unk_19E4) ^ 0x1D) == 0) {
+        timer_tick_us(&o->unk_2470);
     } else {
-        o->w2470 = 0x28;
+        o->unk_2470 = 0x28;
     }
-    switch (a0[0x20]) {
+    switch (a0->state) {
     case 0:
-        a0[0x20] = 1;
-        m->w48 = 1;
-        m->w44 = 0;
-        o->b1A0D = 0;
+        a0->state = 1;
+        m->unk_48 = 1;
+        m->found = 0;
+        o->unk_1A0D = 0;
     case 1: {
         Held10A5AnimEventData s;
 
-        res = gadget_event_take(o->b1A40, 0, 1, (s32)&s);
+        res = gadget_event_take_us(o->unk_1A40, 0, 1, (s32)&s);
         if (res == 8) {
-            Held10A5Vec4 *v = &m->v30;
+            Vec4f *v = &m->velocity;
             v->x = s.x;
             v->y = s.y;
             v->z = s.z;
             v->w = 0.0f;
         }
-        if (player_moby_list_full(o->w2544) != 0 || m->w48 == 0) {
-            o->b1A0D = 1;
-        } else if (o->b1A07 == 0) {
-            o->b1A0D = 0;
+        if (player_moby_list_full(o->player) != 0 || m->unk_48 == 0) {
+            o->unk_1A0D = 1;
+        } else if (o->unk_1A07 == 0) {
+            o->unk_1A0D = 0;
         }
-        if (o->b1A14 != 0 && o->b1A0D != 0 && (pad_buttons_latest_mp(o->w2534) & o->w460) != 0 &&
-            m->w58 == 0 && o->b1A07 == 0) {
-            if ((decode_0053C758(&o->b19E4) ^ 0x22) != 0) {
+        if (o->unk_1A14 != 0 && o->unk_1A0D != 0 && (pad_buttons_latest_mp(o->unk_2534) & o->unk_460) != 0 &&
+            m->unk_58 == 0 && o->unk_1A07 == 0) {
+            if ((decode_0053C758(&o->unk_19E4) ^ 0x22) != 0) {
                 moby_play_sound_mp(3, 0, a0);
-                m->w58 = 1;
+                m->unk_58 = 1;
             }
         }
-        if ((pad_buttons_latest_mp(o->w2534) & o->w460) == 0) {
-            m->w58 = 0;
+        if ((pad_buttons_latest_mp(o->unk_2534) & o->unk_460) == 0) {
+            m->unk_58 = 0;
         }
-        if ((decode_0053C758(&o->b19E4) ^ 0x1D) == 0 && res == 8) {
-            hero_fire_anim_start_mp(o, -1);
+        if ((decode_0053C758(&o->unk_19E4) ^ 0x1D) == 0 && res == 8) {
+            hero_fire_anim_start_mp_us(o, -1);
         }
-        if (o->b1A14 != 0 && o->b1A07 != 0 && o->w30C == 1) {
+        if (o->unk_1A14 != 0 && o->unk_1A07 != 0 && o->unk_30C == 1) {
             moby_play_sound_mp(2, 0, a0);
         }
-        net = o->b1A14;
+        net = o->unk_1A14;
         if (net != 0 && kind == 4) {
             moby_play_sound_mp(1, 0, a0);
         }
-        if (player_moby_list_full(o->w2544) == 0 &&
-            (o->b24FF != 0 || (o->b1A07 != 0 && o->w30C == 0x11) ||
-             ((decode_0053C758(&o->b19E4) ^ 0x22) == 0 && o->w2F0 == 0x10))) {
-            Held10A5Vec4 tmp;
+        if (player_moby_list_full(o->player) == 0 &&
+            (o->unk_24FF != 0 || (o->unk_1A07 != 0 && o->unk_30C == 0x11) ||
+             ((decode_0053C758(&o->unk_19E4) ^ 0x22) == 0 && o->unk_2F0 == 0x10))) {
+            Vec4f tmp;
 
-            flag = o->b24FF != 0;
-            if (o->b24FF != 0) {
-                if (o->u18F0.f != 0.0f) {
-                    *(q_0053C758 *)&pos = o->u18F0.q;
+            flag = o->unk_24FF != 0;
+            if (o->unk_24FF != 0) {
+                if (o->unk_18F0.f != 0.0f) {
+                    *(vu0_q *)&pos = o->unk_18F0.q;
                 }
-                o->b24FF = 0;
+                o->unk_24FF = 0;
             } else {
-                Held10A5Vec4 *pp = &pos;
+                Vec4f *pp = &pos;
 
-                *(q_0053C758 *)pp = o->q730;
-                func_003888C8(&tmp, &held_10a5_launch_offset_us, a0 + 0xC0);
+                *(vu0_q *)pp = o->unk_730;
+                vec_rotate_by_matrix_us(&tmp, &held_10a5_launch_offset_us, a0->matrix);
                 vec_add_ab(pp, pp, &tmp);
-                if (o->u18F0.f != 0.0f && func_003CE740(&o->u18F0, pp, 0x22, 0, 0) != 0) {
-                    *(q_0053C758 *)&pos = o->u18F0.q;
+                if (o->unk_18F0.f != 0.0f && coll_line_us(&o->unk_18F0, pp, 0x22, 0, 0) != 0) {
+                    *(vu0_q *)&pos = o->unk_18F0.q;
                     flag = 1;
                 }
             }
             if (flag) {
-                func_00388830(&tmp, &o->v20, -1.0f);
-                vec_reflect((f32 *)&m->v30, (f32 *)&m->v30, (f32 *)&tmp);
-                vec_add_ab(&pos, &pos, &m->v30);
+                vec_set_length_us(&tmp, &o->unk_20, -1.0f);
+                vec_reflect(&m->velocity.x, &m->velocity.x, (f32 *)&tmp);
+                vec_add_ab(&pos, &pos, &m->velocity);
             }
             hero_ammo_use_mp(o, 0xC, 1);
-            deployable_10a9_spawn_mp((s32)a0, (u8 *)o, (u8 *)&pos, (u8 *)&m->v30, flag, 1.0f);
-            a0[0x20] = 3;
-            m->w40 = 0x2D;
+            deployable_10a9_spawn_mp_us((s32)a0, (u8 *)o, (u8 *)&pos, &m->velocity, flag, 1.0f);
+            a0->state = 3;
+            m->timer = 0x2D;
         }
         break;
     }
     case 3:
-        o->b1A0D = 1;
-        if (func_00388398(&m->w40) != 0) {
-            a0[0x20] = 1;
+        o->unk_1A0D = 1;
+        if (timer_tick_us(&m->timer) != 0) {
+            a0->state = 1;
         }
         break;
     }
     r = 0;
-    if (o->b1A14 != 0) {
-        Held10A5Vec4 tmp;
+    if (o->unk_1A14 != 0) {
+        Vec4f tmp;
 
         hero_point_local_mp((u8 *)o, (f32 *)&tmp, 1, 0.0f, 0.0f, 0.37f);
-        if (func_003CE740(&tmp, &pos, 0x32, a0, 0) != 0) {
-            func_003886E8(&m->v10, coll_hit_point_mp_us + 0x20, 0.0009765625f);
-            m->q0 = *(q_0053C758 *)coll_hit_point_mp_us;
+        if (coll_line_us(&tmp, &pos, 0x32, a0, 0) != 0) {
+            vec_scale_us(&m->ignore_moby, coll_hit_point_mp_us + 0x20, 0.0009765625f);
+            *(vu0_q *)&m->normal = *(vu0_q *)coll_hit_point_mp_us;
             r = 1;
         } else {
-            r = projectile_path_trace_us((u8 *)o, 0.003055555746f, (u8 *)&pos, (u8 *)&m->v20, (u8 *)m, (u8 *)&m->v10, 0, 1, 0, 0, 0);
+            r = projectile_path_trace_us((u8 *)o, 0.003055555746f, (u8 *)&pos, m->velocity2, (u8 *)m, &m->ignore_moby, 0, 1, 0, 0, 0);
         }
     }
-    m->w44 = r;
+    m->found = r;
     if (r != 0) {
         draw_callback_add(held_10a5_draw, a0);
     }

@@ -15,16 +15,12 @@ extern s32 libc_glue_write();
 
 /* localdecomp:start func_0011F2A0 */
 extern s32 debug_console_initialized;
-/* Candidate for `libc_glue_tty_reset` (boot_elf, PAL retail).
- *
- * Retail reaches the global through lui/%lo, not through $gp:
- *   lui  $v0, %hi(`debug_console_initialized`)
- *   jr   $ra
- *   sw   $zero, %lo(`debug_console_initialized`)($v0)
- * With -G8 a sized scalar is small data and gcc emits "sw $zero, off($gp)".
- * An unsized array is never small data, so the global is reached through an
- * alias symbol at the same address (the plain name stays a sized scalar for
- * the rest of the file).
+/*
+ * Retail reaches the global through lui/%lo, not through $gp: lui $v0,
+ * %hi(`debug_console_initialized`) jr $ra sw $zero, %lo(`debug_console_initialized`)($v0) With -G8
+ * a sized scalar is small data and gcc emits "sw $zero, off($gp)". An unsized array is never small
+ * data, so the global is reached through an alias symbol at the same address (the plain name stays
+ * a sized scalar for the rest of the file).
  */
 
 extern s32 debug_console_initialized_0011F2A0[];
@@ -64,8 +60,6 @@ void wait_vblank_start(void)
 /* localdecomp:end func_0011F2B0 */
 
 /* localdecomp:start func_0011F340 */
-extern s32 DIntr(void);
-extern s32 EIntr(void);
 extern void set_vsync_flag_syscall(volatile s32 *flag, volatile long *out);
 
 /* Waits for the next vertical blank, polling both the interrupt status bit and a flag set by the
@@ -107,7 +101,7 @@ long wait_vblank_csr(void)
 s32 libc_glue_write(s32 fd, const void *data, s32 length)
 {
     extern s32 sceTtyInit(void);
-    extern s32 func_00120278(s8 *data, s32 len);
+    extern s32 sce_tty_write(s8 *data, s32 len);
 
     if ((u32)(fd - 1) < 2) {
         if (debug_console_initialized == 0) {
@@ -116,7 +110,7 @@ s32 libc_glue_write(s32 fd, const void *data, s32 length)
             }
             debug_console_initialized = 1;
         }
-        return func_00120278((s8 *)data, length);
+        return sce_tty_write((s8 *)data, length);
     }
     return -1;
 }
@@ -138,7 +132,7 @@ s32 libc_glue_read(s32 fd, void *buf, s32 length)
             }
             debug_console_initialized = 1;
         }
-        return sceTtyRead((char *)buf, length);
+        return sceTtyRead(buf, length);
     }
     return -1;
 }
@@ -168,7 +162,7 @@ s32 libc_glue_isatty(void) {
 /* localdecomp:end func_0011F5A0 */
 
 /* localdecomp:start func_0011F5A8 */
-typedef struct { s32 x0; s32 mode; u8 pad[0x40]; long block_size; } StubFileStatus;
+typedef struct { s32 unk_00; s32 mode; u8 pad[0x40]; long block_size; } StubFileStatus;
 /* Low-level file status stub: reports a character device with no preferred block size. Always
    returns 0. */
 s32 libc_glue_fstat(s32 fd, StubFileStatus *status) {

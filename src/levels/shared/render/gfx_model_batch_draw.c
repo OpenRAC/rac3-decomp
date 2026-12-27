@@ -2,24 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L39_005F05E8 */
-typedef struct ModelBatchItem {
-    u8 pad[0x10];
-    u8 *base;
-    s16 h14;
-    s16 h16;
-    s16 h18;
-    s16 h1A;
-    s16 h1C;
-    s16 h1E;
-} ModelBatchItem;
 
 typedef struct ModelBatch {
     s16 count;
     u16 flags;
     u8 pad4[0xC];
-    ModelBatchItem items[1];
+    NoZwriteBatchItem items[1];
 } ModelBatch;
 
 extern u32 *draw_chain_next_mp;
@@ -34,7 +25,7 @@ extern s32 sky_cluster_emit_textured(s32, u8 *, u8 *, u8 *, s32);
 /* Draws a batch of models: culls them all against the view into the scratchpad, then appends
    each visible one to the DMA list, choosing the setup packet from the batch flags. */
 void gfx_model_batch_draw(ModelBatch *batch) {
-    ModelBatchItem *item;
+    NoZwriteBatchItem *item;
     u8 *culled;
     s32 i;
     s32 previous;
@@ -60,13 +51,13 @@ void gfx_model_batch_draw(ModelBatch *batch) {
         for (i = 0, item = batch->items; i < batch->count; i++, item++, culled++) {
             if (*culled == 0) {
                 u8 *base = item->base;
-                u8 *b = base + item->h1C;
-                u8 *a = base + item->h18;
-                u8 *c = base + item->h1A;
+                u8 *b = base + item->unk_1C;
+                u8 *a = base + item->unk_18;
+                u8 *c = base + item->unk_1A;
 
-                if (sky_cluster_project_vertices(a, (u8 *)0x70000000, item->h14) == 0) {
+                if (sky_cluster_project_vertices(a, (u8 *)0x70000000, item->unk_14) == 0) {
                     drew_any = 1;
-                    previous = sky_cluster_emit_textured(item->h16, b, c, (u8 *)0x70000000, previous);
+                    previous = sky_cluster_emit_textured(item->unk_16, b, c, (u8 *)0x70000000, previous);
                 }
             }
         }

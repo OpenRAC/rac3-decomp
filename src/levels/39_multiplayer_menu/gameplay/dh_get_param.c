@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_004DD378 */
 typedef struct DhParameterRecord {
@@ -9,8 +10,8 @@ typedef struct DhParameterRecord {
     u8 *data;
     s32 len;
     s32 flags;
-    s32 f18;
-    s32 f1C;
+    s32 unk_18;
+    s32 unk_1C;
 } DhParameterRecord;
 typedef struct DhParamCache {
     s32 reserved;
@@ -24,9 +25,11 @@ extern s32 crypto_method_get_param(void *, DhParameterRecord *, s32, s32);
 extern void crypto_attr_free(DhParameterRecord *);
 extern s32 crypto_attrs_set(void *, s32, s32, s32, u8 *, s32, s32);
 
-/* dh_get_param: Look up key in the DH store, caching it from the source if needed. Set optional
- * data and len outputs and return zero on success or 1 on failure. */
-s32 dh_get_param(void *dh, s32 key, u8 **data, s32 *len) {
+/*
+ * Look up key in the DH store, caching it from the source if needed. Set optional data and len
+ * outputs and return zero on success or 1 on failure.
+ */
+s32 dh_get_param(struct DhRecord *dh, s32 key, u8 **data, s32 *len) {
     DhParamCache *owner = dh;
     DhParameterRecord *found = 0;
     DhParameterRecord record;
@@ -73,7 +76,7 @@ fail:
 
 /* localdecomp:start func_L39_004DD4C0 */
 typedef struct DhKeyState {
-    s32 f0;
+    s32 unk_00;
     s32 params;
     void *method;
     void *ctx;
@@ -83,9 +86,8 @@ typedef struct DhKeyState {
 extern s32 crypto_method_init(void *, void *, s32, s32, s32);
 extern s32 crypto_method_generate_key(void *, s32);
 
-/* dh_generate_key: Initialize the DH method on first use and return 1 if key generation
- * succeeds. */
-s32 dh_generate_key(void *dh) {
+/* Initialize the DH method on first use and return 1 if key generation succeeds. */
+s32 dh_generate_key(struct DhRecord *dh) {
     DhKeyState *state = dh;
 
     /* Bit 8 records that the method has already been bound. */

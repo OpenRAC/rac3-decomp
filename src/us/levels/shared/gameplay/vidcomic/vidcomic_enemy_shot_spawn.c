@@ -1,16 +1,22 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_L30_00342D98 (src/levels/shared/L30_00342D98.c): 0.02 -> 0.0166667; 333 -> 400 */
-typedef int u128_t __attribute__((mode(TI)));
+/*
+ * NTSC-U version of `vidcomic_enemy_shot_spawn`. Constants changed from PAL to NTSC-U: 0.02 ->
+ * 0.0166667; 333 -> 400.
+ */
 
 /* localdecomp:start func_L30_003420C0 */
-extern u8 *func_003C24B0(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_follow_parent(void *, void *);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038CED8(f32 *);
+extern f32 vec3_scale_in_place_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 vec_length_xy_us(f32 *);
 extern void func_0038CE20(void *, f32 *, f32);
 extern void func_003C7C38(void *);
 extern f32 vidcomic_enemy_shot_speed_us;
@@ -21,26 +27,26 @@ extern f32 vidcomic_enemy_shot_scale_us;
 /* Spawns a moby of class 0x15AD, makes it follow the parent (moby_follow_parent), sets its
  * direction and speed from vector v and its position from b, links it to the parent, sets a 400
  * timer and flags, and returns it. */
-u8 *vidcomic_enemy_shot_spawn_us(u8 *a, u128_t *b, f32 *v) {
-    u8 *o = func_003C24B0(0x15AD, 0x80);
-    u8 *st;
+struct Moby *vidcomic_enemy_shot_spawn_us(struct Moby *a, vu0_q *b, f32 *v) {
+    struct Moby *o = moby_spawn_us(0x15AD, 0x80);
+    struct VidcomicEnemyShotVars *st;
     f32 f, g;
     if (o != 0) {
-        st = *(u8 **)(o + 0x68);
+        st = o->pvar;
         moby_follow_parent(o, a);
-        *(s32 *)(st + 0x18) = -1;
-        *(f32 *)(o + 0xF8) = func_0038DAB8(func_0038D160(v[0], v[1]), 1.5707964f);
-        f = func_0038D160(func_0038CED8(v), v[2]);
+        st->unk_18 = -1;
+        o->rotation.z = angle_add_us(vec3_scale_in_place_us(v[0], v[1]), 1.5707964f);
+        f = vec3_scale_in_place_us(vec_length_xy_us(v), v[2]);
         g = vidcomic_enemy_shot_speed_us * 0.0166666675f;
-        *(f32 *)(o + 0xF0) = -f;
+        o->rotation.x = -f;
         func_0038CE20(st, v, g);
-        *(u128_t *)(o + 0x10) = *b;
-        *(u8 **)(st + 0x10) = a;
-        *(u128_t *)(o + 0xF0) = *(u128_t *)(a + 0xF0);
-        *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) * vidcomic_enemy_shot_scale_us;
-        *(s32 *)(st + 0x14) = 0x190;
-        o[0xBC] = 0;
-        *(u16 *)(o + 0x34) |= 0x41;
+        *(vu0_q *)&o->position = *b;
+        st->owner = a;
+        *(vu0_q *)&o->rotation = *(vu0_q *)&a->rotation;
+        o->scale = o->scale * vidcomic_enemy_shot_scale_us;
+        st->unk_14 = 0x190;
+        o->class_byte = 0;
+        o->mode_flags |= 0x41;
         func_003C7C38(o);
     }
     return o;

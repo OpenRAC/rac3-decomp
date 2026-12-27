@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/guber_owned_pool_init_type0.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_0061E3B8 */
 struct PooledOwnedGuber;
@@ -20,12 +21,8 @@ typedef struct PooledOwnedGuber {
 } PooledOwnedGuber;
 
 /* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    PooledOwnedGuber *used[8];
-    PooledOwnedGuber *free[8];
-} OwnedGuberListTable;
 
-extern OwnedGuberListTable guber_owned_used_lists_0061E3B8 __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061E3B8 __attribute__((section(".sdata")));
 extern u8 *guber_owned_pool_bases[8] __attribute__((section(".sdata")));
 extern const s32 D_L39_00245FB0_0061E3B8[8] __attribute__((section(".sdata")));
 extern s32 guber_owned_record_sizes[8] __attribute__((section(".sdata")));
@@ -38,9 +35,9 @@ void guber_owned_pool_init_type0(s32 type) {
     s32 i;
     PooledOwnedGuber *record;
 
-    guber_owned_used_lists_0061E3B8.used[type] = 0;
+    ((struct PooledOwnedGuber **)&guber_owned_used_lists_0061E3B8.key)[type] = 0;
     guber_owned_pool_bases[type] = (u8 *)guber_owned_pool_type0;
-    guber_owned_used_lists_0061E3B8.free[type] = guber_owned_pool_type0;
+    ((struct PooledOwnedGuber **)&guber_owned_used_lists_0061E3B8.unk_20)[type] = guber_owned_pool_type0;
     for (i = 0; i < D_L39_00245FB0_0061E3B8[type]; i++) {
         record = (PooledOwnedGuber *)(guber_owned_pool_bases[type] + i * guber_owned_record_sizes[type]);
         record->vt = guber_owned_vtable_type0;
@@ -75,12 +72,8 @@ typedef struct S_0061E4D0 {
 } S_0061E4D0;
 
 /* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    S_0061E4D0 *used[8];
-    S_0061E4D0 *free[8];
-} Lists_0061E4D0;
 
-extern Lists_0061E4D0 guber_owned_used_lists_0061E4D0 __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061E4D0 __attribute__((section(".sdata")));
 extern u8 *guber_owned_pool_bases_0061E4D0[8] __attribute__((section(".sdata")));
 extern const s32 D_L39_00245FB0_0061E4D0[8] __attribute__((section(".sdata")));
 extern s32 guber_owned_record_sizes_0061E4D0[8] __attribute__((section(".sdata")));
@@ -93,9 +86,9 @@ void guber_owned_pool_init_type1(s32 type) {
     s32 i;
     S_0061E4D0 *record;
 
-    guber_owned_used_lists_0061E4D0.used[type] = 0;
+    ((struct S_0061E4D0 **)&guber_owned_used_lists_0061E4D0.key)[type] = 0;
     guber_owned_pool_bases_0061E4D0[type] = (u8 *)D_L39_0034DB40_0061E4D0;
-    guber_owned_used_lists_0061E4D0.free[type] = D_L39_0034DB40_0061E4D0;
+    ((struct S_0061E4D0 **)&guber_owned_used_lists_0061E4D0.unk_20)[type] = D_L39_0034DB40_0061E4D0;
     for (i = 0; i < D_L39_00245FB0_0061E4D0[type]; i++) {
         record = (S_0061E4D0 *)(guber_owned_pool_bases_0061E4D0[type] + i * guber_owned_record_sizes_0061E4D0[type]);
         record->vt = D_L39_00245F50_0061E4D0;
@@ -126,12 +119,8 @@ typedef struct S_0061E5E8 {
     struct S_0061E5E8 *prev;
     V_0061E5E8 *vt;
 } S_0061E5E8;
-typedef struct {
-    S_0061E5E8 *used[8];
-    S_0061E5E8 *free[8];
-} Lists_0061E5E8;
 
-extern Lists_0061E5E8 guber_owned_used_lists_0061E5E8 __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061E5E8 __attribute__((section(".sdata")));
 extern u8 *guber_owned_pool_bases_0061E5E8[8] __attribute__((section(".sdata")));
 extern const s32 D_L39_00245FB0_0061E5E8[8] __attribute__((section(".sdata")));
 extern s32 guber_owned_record_sizes_0061E5E8[8] __attribute__((section(".sdata")));
@@ -144,9 +133,9 @@ void guber_owned_pool_init_type2(s32 type) {
     s32 i;
     S_0061E5E8 *record;
 
-    guber_owned_used_lists_0061E5E8.used[type] = 0;
+    ((struct S_0061E5E8 **)&guber_owned_used_lists_0061E5E8.key)[type] = 0;
     guber_owned_pool_bases_0061E5E8[type] = (u8 *)D_L39_0034DB38_0061E5E8;
-    guber_owned_used_lists_0061E5E8.free[type] = D_L39_0034DB38_0061E5E8;
+    ((struct S_0061E5E8 **)&guber_owned_used_lists_0061E5E8.unk_20)[type] = D_L39_0034DB38_0061E5E8;
     for (i = 0; i < D_L39_00245FB0_0061E5E8[type]; i++) {
         record = (S_0061E5E8 *)(guber_owned_pool_bases_0061E5E8[type] + i * guber_owned_record_sizes_0061E5E8[type]);
         record->vt = D_L39_00245F68_0061E5E8;
@@ -182,14 +171,9 @@ typedef struct S_0061E3B8_0061E700 {
 } S_0061E3B8_0061E700;
 
 /* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    S_0061E3B8_0061E700 *used[8];
-    S_0061E3B8_0061E700 *free[8];
-} Lists_0061E3B8_0061E700;
 
-extern Lists_0061E3B8_0061E700 guber_owned_used_lists_0061E700 __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061E700 __attribute__((section(".sdata")));
 extern u8 *guber_owned_pool_bases_0061E700[8] __attribute__((section(".sdata")));
-extern const s32 D_L39_00245FB0_0061E3B8[8] __attribute__((section(".sdata")));
 extern S_0061E3B8_0061E700 D_L39_0034DB30_0061E700[];
 extern V_0061E3B8_0061E700 D_L39_00245F80_0061E700[] __attribute__((section(".sdata")));
 
@@ -199,9 +183,9 @@ void guber_owned_pool_init_type3(s32 type) {
     s32 i;
     S_0061E3B8_0061E700 *record;
 
-    guber_owned_used_lists_0061E700.used[type] = 0;
+    ((struct S_0061E3B8_0061E700 **)&guber_owned_used_lists_0061E700.key)[type] = 0;
     guber_owned_pool_bases_0061E700[type] = (u8 *)D_L39_0034DB30_0061E700;
-    guber_owned_used_lists_0061E700.free[type] = D_L39_0034DB30_0061E700;
+    ((struct S_0061E3B8_0061E700 **)&guber_owned_used_lists_0061E700.unk_20)[type] = D_L39_0034DB30_0061E700;
     for (i = 0; i < D_L39_00245FB0_0061E3B8[type]; i++) {
         record = (S_0061E3B8_0061E700 *)(guber_owned_pool_bases_0061E700[type] + i * guber_owned_record_sizes_0061E700[type]);
         record->vt = D_L39_00245F80_0061E700;
@@ -236,15 +220,9 @@ typedef struct S_0061E818 {
 } S_0061E818;
 
 /* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    S_0061E818 *used[8];
-    S_0061E818 *free[8];
-} Lists_0061E818;
 
-extern Lists_0061E818 guber_owned_used_lists_0061E818 __attribute__((section(".sdata")));
-extern u8 *guber_owned_pool_bases[8] __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061E818 __attribute__((section(".sdata")));
 extern const s32 D_L39_00245FB0_0061E818[8] __attribute__((section(".sdata")));
-extern s32 guber_owned_record_sizes[8] __attribute__((section(".sdata")));
 extern S_0061E818 guber_owned_pool_type4[];
 extern V_0061E818 guber_owned_vtable_type4[] __attribute__((section(".sdata")));
 
@@ -254,9 +232,9 @@ void guber_owned_pool_init_type4(s32 type) {
     s32 i;
     S_0061E818 *record;
 
-    guber_owned_used_lists_0061E818.used[type] = 0;
+    ((struct S_0061E818 **)&guber_owned_used_lists_0061E818.key)[type] = 0;
     guber_owned_pool_bases[type] = (u8 *)guber_owned_pool_type4;
-    guber_owned_used_lists_0061E818.free[type] = guber_owned_pool_type4;
+    ((struct S_0061E818 **)&guber_owned_used_lists_0061E818.unk_20)[type] = guber_owned_pool_type4;
     for (i = 0; i < D_L39_00245FB0_0061E818[type]; i++) {
         record = (S_0061E818 *)(guber_owned_pool_bases[type] + i * guber_owned_record_sizes[type]);
         record->vt = guber_owned_vtable_type4;
@@ -291,15 +269,9 @@ typedef struct S_0061E930 {
 } S_0061E930;
 
 /* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    S_0061E930 *used[8];
-    S_0061E930 *free[8];
-} Lists_0061E930;
 
-extern Lists_0061E930 guber_owned_used_lists_0061E930 __attribute__((section(".sdata")));
-extern u8 *guber_owned_pool_bases[8] __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061E930 __attribute__((section(".sdata")));
 extern const s32 D_L39_00245FB0_0061E930[8] __attribute__((section(".sdata")));
-extern s32 guber_owned_record_sizes[8] __attribute__((section(".sdata")));
 extern S_0061E930 guber_owned_pool_type5[];
 extern V_0061E930 guber_owned_vtable_type5[] __attribute__((section(".sdata")));
 
@@ -309,9 +281,9 @@ void guber_owned_pool_init_type5(s32 type) {
     s32 i;
     S_0061E930 *record;
 
-    guber_owned_used_lists_0061E930.used[type] = 0;
+    ((struct S_0061E930 **)&guber_owned_used_lists_0061E930.key)[type] = 0;
     guber_owned_pool_bases[type] = (u8 *)guber_owned_pool_type5;
-    guber_owned_used_lists_0061E930.free[type] = guber_owned_pool_type5;
+    ((struct S_0061E930 **)&guber_owned_used_lists_0061E930.unk_20)[type] = guber_owned_pool_type5;
     for (i = 0; i < D_L39_00245FB0_0061E930[type]; i++) {
         record = (S_0061E930 *)(guber_owned_pool_bases[type] + i * guber_owned_record_sizes[type]);
         record->vt = guber_owned_vtable_type5;
@@ -346,15 +318,9 @@ typedef struct S_0061EA48 {
 } S_0061EA48;
 
 /* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    S_0061EA48 *used[8];
-    S_0061EA48 *free[8];
-} Lists_0061EA48;
 
-extern Lists_0061EA48 guber_owned_used_lists_0061EA48 __attribute__((section(".sdata")));
-extern u8 *guber_owned_pool_bases[8] __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061EA48 __attribute__((section(".sdata")));
 extern const s32 D_L39_00245FB0_0061EA48[8] __attribute__((section(".sdata")));
-extern s32 guber_owned_record_sizes[8] __attribute__((section(".sdata")));
 extern S_0061EA48 guber_owned_pool_type6[];
 extern V_0061EA48 guber_owned_vtable_type6[] __attribute__((section(".sdata")));
 
@@ -364,9 +330,9 @@ void guber_owned_pool_init_type6(s32 type) {
     s32 i;
     S_0061EA48 *record;
 
-    guber_owned_used_lists_0061EA48.used[type] = 0;
+    ((struct S_0061EA48 **)&guber_owned_used_lists_0061EA48.key)[type] = 0;
     guber_owned_pool_bases[type] = (u8 *)guber_owned_pool_type6;
-    guber_owned_used_lists_0061EA48.free[type] = guber_owned_pool_type6;
+    ((struct S_0061EA48 **)&guber_owned_used_lists_0061EA48.unk_20)[type] = guber_owned_pool_type6;
     for (i = 0; i < D_L39_00245FB0_0061EA48[type]; i++) {
         record = (S_0061EA48 *)(guber_owned_pool_bases[type] + i * guber_owned_record_sizes[type]);
         record->vt = guber_owned_vtable_type6;
@@ -401,15 +367,9 @@ typedef struct S_0061EB60 {
 } S_0061EB60;
 
 /* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    S_0061EB60 *used[8];
-    S_0061EB60 *free[8];
-} Lists_0061EB60;
 
-extern Lists_0061EB60 guber_owned_used_lists_0061EB60 __attribute__((section(".sdata")));
-extern u8 *guber_owned_pool_bases[8] __attribute__((section(".sdata")));
+extern struct GuberOwnedUsedLists guber_owned_used_lists_0061EB60 __attribute__((section(".sdata")));
 extern const s32 D_L39_00245FB0_0061EB60[8] __attribute__((section(".sdata")));
-extern s32 guber_owned_record_sizes[8] __attribute__((section(".sdata")));
 extern S_0061EB60 guber_owned_pool_type7[];
 extern V_0061EB60 guber_owned_vtable_type7[] __attribute__((section(".sdata")));
 
@@ -419,9 +379,9 @@ void guber_owned_pool_init_type7(s32 type) {
     s32 i;
     S_0061EB60 *record;
 
-    guber_owned_used_lists_0061EB60.used[type] = 0;
+    ((struct S_0061EB60 **)&guber_owned_used_lists_0061EB60.key)[type] = 0;
     guber_owned_pool_bases[type] = (u8 *)guber_owned_pool_type7;
-    guber_owned_used_lists_0061EB60.free[type] = guber_owned_pool_type7;
+    ((struct S_0061EB60 **)&guber_owned_used_lists_0061EB60.unk_20)[type] = guber_owned_pool_type7;
     for (i = 0; i < D_L39_00245FB0_0061EB60[type]; i++) {
         record = (S_0061EB60 *)(guber_owned_pool_bases[type] + i * guber_owned_record_sizes[type]);
         record->vt = guber_owned_vtable_type7;

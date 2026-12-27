@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_MOVIE_PLAYER_INIT_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_MOVIE_PLAYER_INIT_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef movie_vo_buf_003AFDD0
 #define movie_vo_buf_003AFDD0 D_001DA088_003AFDD0
 #undef movie_read_buffer_003AFDD0

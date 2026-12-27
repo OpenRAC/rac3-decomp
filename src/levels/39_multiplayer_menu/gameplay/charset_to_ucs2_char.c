@@ -6,16 +6,17 @@
 #include "names/variants/levels/39_multiplayer_menu/gameplay/charset_to_ucs2_char.h"
 
 /* localdecomp:start func_L39_005953D8 */
-/*
- * charset_to_ucs2_char: Converts one character code of the game's code page to its 16-bit
- * Unicode value. Codes below 0x80, or any code when no table is loaded (`charset_table_loaded` == 0), are
- * returned as they are; otherwise the value is looked up at index v - 33 in the table
- * (`charset_table_entries`) and byte swapped when the table is little-endian (`charset_table_byte_swapped`).
- */
 extern u8 charset_table_loaded;
 extern u8 charset_table_byte_swapped;
 extern u8 *charset_table_entries;
 
+/*
+ * Converts one character to UCS-2 with the character table. Converts one character code of the
+ * game's code page to its 16-bit Unicode value. Codes below 0x80, or any code when no table is
+ * loaded (`charset_table_loaded` == 0), are returned as they are; otherwise the value is looked up
+ * at index v - 33 in the table (`charset_table_entries`) and byte swapped when the table is
+ * little-endian (`charset_table_byte_swapped`).
+ */
 s32 charset_to_ucs2_char(s32 code) {
     s32 value = code;
     if (value >= 0x80 && charset_table_loaded != 0) {
@@ -29,21 +30,17 @@ s32 charset_to_ucs2_char(s32 code) {
 /* localdecomp:end func_L39_005953D8 */
 
 /* localdecomp:start func_L39_00595430 */
-/*
- * ucs2_to_charset_char: The reverse of charset_to_ucs2_char: finds the code page code for a
- * 16-bit Unicode character c. Without a table it returns the low byte. It tries the direct
- * range first, then walks the table entries from the limit (the smaller of the table size and
- * `charset_direct_limit`), numbering the entries of 0x80 and above, skipping the numbers 0, 0x25 and 0x5C,
- * and returns the number plus `charset_table_code_base` when the entry matches. Returns 0x20 (space) if there
- * is no match.
- */
-extern u8 charset_table_loaded;
 extern s32 charset_table_entry_count;
 extern s32 charset_direct_limit;
 extern s32 D_001D7154_sda;
 extern s32 charset_table_code_base;
 extern s32 charset_to_ucs2_char(s32 v);
 
+/*
+ * Finds the character of a UCS-2 code in the character table. The reverse of charset_to_ucs2_char:
+ * finds the code page code for a 16-bit Unicode character c. Without a table it returns the low
+ * byte.
+ */
 s32 ucs2_to_charset_char(s16 c) {
     s32 found;
     s32 limit;
@@ -92,15 +89,15 @@ s32 ucs2_to_charset_char(s16 c) {
 /* localdecomp:end func_L39_00595430 */
 
 /* localdecomp:start func_L39_00595570 */
-/*
- * charset_to_ucs2: Converts the 0-terminated code page string src to a 0-terminated string of
- * 16-bit big-endian Unicode characters in dst. Reads each character with `font_decode_char` (which
- * may take more than one byte) and maps it with charset_to_ucs2_char.
- */
 extern void charset_setup(void);
 extern s32 font_decode_char(u8 *p, s32 off, s32 *out);
-extern s32 charset_to_ucs2_char(s32 v);
 
+/*
+ * Converts text from the game's character set to UCS-2, high byte first. Converts the 0-terminated
+ * code page string src to a 0-terminated string of 16-bit big-endian Unicode characters in dst.
+ * Reads each character with `font_decode_char` (which may take more than one byte) and maps it
+ * with charset_to_ucs2_char.
+ */
 void charset_to_ucs2(u8 *src, u8 *dst) {
     s32 code = 0;
     s32 src_pos = 0;
@@ -127,13 +124,16 @@ void charset_to_ucs2(u8 *src, u8 *dst) {
 
 /* localdecomp:start func_L39_00595628 */
 /*
- * ucs2_to_charset: Converts the big-endian 16-bit Unicode string a0 (ended by a 0 code) to code
- * page bytes in a1, with a0's characters mapped by ucs2_to_charset_char. A result with bit
- * 0x8000 set takes two bytes, otherwise one. Ends the output with a 0 byte.
+ * Converts the big-endian 16-bit Unicode string a0 (ended by a 0 code) to code page bytes in a1,
+ * with a0's characters mapped by ucs2_to_charset_char. A result with bit 0x8000 set takes two
+ * bytes, otherwise one.
  */
-extern void charset_setup(void);
 extern s32 ucs2_to_charset_char(s16 ucs2);
 
+/*
+ * Converts UCS-2 text, high byte first, to the game's character set. Ends the output with a 0
+ * byte.
+ */
 void ucs2_to_charset(void *in, void *out) {
     u8 *src = in;
     u8 *dst = out;
@@ -158,13 +158,13 @@ void ucs2_to_charset(void *in, void *out) {
 /* localdecomp:end func_L39_00595628 */
 
 /* localdecomp:start func_L39_005956D0 */
-/*
- * ucs2_to_utf8: Converts a 0-terminated big-endian 16-bit Unicode string to a UTF-8 string in
- * dst, one character at a time with ucs2_to_utf8_char.
- */
 extern void ucs2_to_utf8_char(u8 *, u8 *);
 extern s32 mp_strlen(u8 *);
 
+/*
+ * Converts UCS-2 text to UTF-8. Converts a 0-terminated big-endian 16-bit Unicode string to a
+ * UTF-8 string in dst, one character at a time with ucs2_to_utf8_char.
+ */
 void ucs2_to_utf8(u8 *src, u8 *dst) {
     s32 out_pos = 0;
     u8 *cur;
@@ -182,13 +182,13 @@ void ucs2_to_utf8(u8 *src, u8 *dst) {
 /* localdecomp:end func_L39_005956D0 */
 
 /* localdecomp:start func_L39_00595760 */
-/*
- * utf8_to_ucs2: Converts a UTF-8 string s to a 0-terminated string of big-endian 16-bit
- * characters in d, reading one UTF-8 character at a time with `utf8_next_char` (which advances
- * pos).
- */
 extern s32 utf8_next_char(u8 *utf8, s32 *pos);
 
+/*
+ * Converts UTF-8 text to UCS-2, high byte first. Converts a UTF-8 string s to a 0-terminated
+ * string of big-endian 16-bit characters in d, reading one UTF-8 character at a time with
+ * `utf8_next_char` (which advances pos).
+ */
 void utf8_to_ucs2(u8 *utf8, u8 *ucs2) {
     s32 pos = 0;
     s32 out_pos = 0;
@@ -211,14 +211,14 @@ void utf8_to_ucs2(u8 *utf8, u8 *ucs2) {
 /* localdecomp:end func_L39_00595760 */
 
 /* localdecomp:start func_L39_005957F0 */
-/*
- * charset_to_utf8: Converts the code page string a0 to UTF-8 in a1, through a 0x800-byte
- * scratch buffer of 16-bit characters.
- */
 extern void mp_memset(void *, s32, s32);
 extern void charset_to_ucs2(u8 *, u8 *);
 extern void ucs2_to_utf8(u8 *, u8 *);
 
+/*
+ * Converts text from the game's character set to UTF-8. Converts the code page string a0 to UTF-8
+ * in a1, through a 0x800-byte scratch buffer of 16-bit characters.
+ */
 void charset_to_utf8(void *src, void *dst) {
     u8 ucs2_buf[0x800];
     mp_memset(ucs2_buf, 0, 0x800);
@@ -228,14 +228,13 @@ void charset_to_utf8(void *src, void *dst) {
 /* localdecomp:end func_L39_005957F0 */
 
 /* localdecomp:start func_L39_00595848 */
-/*
- * utf8_to_charset: Converts the UTF-8 string a0 to the code page in a1, through a 0x800-byte
- * scratch buffer of 16-bit characters.
- */
-extern void mp_memset(void *, s32, s32);
 extern void utf8_to_ucs2(u8 *, u8 *);
 extern void ucs2_to_charset(void *, void *);
 
+/*
+ * Converts text from UTF-8 to the game's character set. Converts the UTF-8 string a0 to the code
+ * page in a1, through a 0x800-byte scratch buffer of 16-bit characters.
+ */
 void utf8_to_charset(void *src, void *dst) {
     u8 ucs2_buf[0x800];
     mp_memset(ucs2_buf, 0, 0x800);
@@ -246,13 +245,14 @@ void utf8_to_charset(void *src, void *dst) {
 
 /* localdecomp:start func_L39_005958A0 */
 /*
- * text_to_utf8_n: Converts the first a2 bytes at a1 (code page text) to UTF-8 in a0: copies
- * them to a scratch buffer (`text_to_utf8_scratch`), ends it with a 0 and runs charset_to_utf8.
+ * Converts the first a2 bytes at a1 (code page text) to UTF-8 in a0: copies them to a scratch
+ * buffer (`text_to_utf8_scratch`), ends it with a 0 and runs charset_to_utf8.
  */
 extern u8 text_to_utf8_scratch[];
 extern void mp_strncpy(void *, s32, s32);
 extern void charset_to_utf8(void *, void *);
 
+/* Converts at most `len` bytes of text to UTF-8. */
 void text_to_utf8_n(s32 dst, s32 src, s32 len) {
     s32 len_copy;
     len_copy = len;
@@ -264,13 +264,13 @@ void text_to_utf8_n(s32 dst, s32 src, s32 len) {
 
 /* localdecomp:start func_L39_005958F8 */
 /*
- * text_from_utf8_n: The reverse: converts the first a2 bytes of the UTF-8 text at a1 to the
- * code page in a0, through a scratch buffer (`text_from_utf8_scratch`) and utf8_to_charset.
+ * The reverse: converts the first a2 bytes of the UTF-8 text at a1 to the code page in a0, through
+ * a scratch buffer (`text_from_utf8_scratch`) and utf8_to_charset.
  */
 extern u8 text_from_utf8_scratch[];
-extern void mp_strncpy(void *, s32, s32);
 extern void utf8_to_charset(void *, void *);
 
+/* Converts at most `len` bytes of UTF-8 to the game's character set. */
 void text_from_utf8_n(s32 dst, s32 src, s32 len) {
     mp_strncpy(text_from_utf8_scratch, src, len);
     text_from_utf8_scratch[len] = 0;

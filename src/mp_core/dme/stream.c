@@ -1,4 +1,5 @@
 #include "structs/mp_dme_item.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 dme_stream_free_space(s32 *, s32);
@@ -8,8 +9,10 @@ extern s32 dme_ring_free(DmeRing *, u32 *);
 extern ObjectSlot *dme_get_stream_slot(u32 index);
 
 /* localdecomp:start dme_stream_free_space */
-/* dme_stream_free_space: Write the writable bytes of streamId to out. Return 0 on success, 23 for
- * a bad argument or 9 if the stream cannot accept data. */
+/*
+ * Write the writable bytes of streamId to out. Return 0 on success, 23 for a bad argument or 9 if
+ * the stream cannot accept data.
+ */
 s32 dme_stream_free_space(s32 *out, s32 streamId)
 {
     u32 freeBytes = 0;
@@ -40,7 +43,6 @@ s32 dme_stream_free_space(s32 *out, s32 streamId)
 }
 /* localdecomp:end dme_stream_free_space */
 /* localdecomp:start dme_flush_streams */
-/* ObjectSlot (structs/mp_dme_item.h) as the stream sender reads it. */
 typedef struct {
     u8 state;
     u8 relayViaHost;
@@ -62,13 +64,9 @@ typedef struct {
     DmeRing buffer;
 } DmeOutgoingStream;
 
-typedef struct {
-    u8 pad[0xF5D0];
-    s32 relayViaHost[256];
-} DmeStreamRouteTable;
 
 extern DmeConnection *dme_session_connection;
-extern DmeStreamRouteTable *dme_session_api;
+extern struct DmeSessionApi *dme_session_api;
 extern DmeRuntime *dme_runtime;
 extern u8 dme_stream_packet_buffer[];
 extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 index);
@@ -83,8 +81,11 @@ extern s32 dme_send_control(DmeConnection *connection, s32 target, s32 id, s32 s
 extern void *func_0011D380(void *dst, const void *src, u32 size);
 extern void dme_send_stream_close(s32 target, s32 id);
 
-/* dme_flush_streams: Send one rate-limited chunk of up to 255 bytes per local stream. When a
- * stream marked for close drains, free its buffer and notify the target. */
+/*
+ * ObjectSlot (structs/mp_dme_item.h) as the stream sender reads it. Send one rate-limited chunk of
+ * up to 255 bytes per local stream. When a stream marked for close drains, free its buffer and
+ * notify the target.
+ */
 void dme_flush_streams(void) {
     DmeConnection *session = dme_session_connection;
     s32 host = 0x100;
@@ -125,7 +126,7 @@ void dme_flush_streams(void) {
             continue;
         }
         target = stream->target;
-        if (dme_session_api->relayViaHost[stream->type] != 0 && session->index != host && stream->broadcast) {
+        if (dme_session_api->relay_via_host[stream->type] != 0 && session->index != host && stream->broadcast) {
             target = host;
         }
         if (&stream->buffer == 0) {

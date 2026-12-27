@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/checksum_queue_step_mp.h"
 #include "cpu.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_0057CEB0 */
 typedef struct {
@@ -16,20 +17,6 @@ typedef struct {
     u32 crc;
 } ChecksumRequest;
 
-typedef struct {
-    s32 start;
-    s32 end;
-} ChecksumRegion;
-
-typedef struct {
-    s32 w0;
-    s16 n1;
-    s16 n2;
-    s32 total1;
-    s32 total2;
-    ChecksumRegion r1[50];
-    ChecksumRegion r2[50];
-} ChecksumRegionLists;
 
 extern ChecksumRequest checksum_request_queue_mp[];
 extern ChecksumRequest checksum_request_queue_second_mp[];

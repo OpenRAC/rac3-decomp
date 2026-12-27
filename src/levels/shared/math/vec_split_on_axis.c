@@ -19,7 +19,7 @@ void vec_split_on_axis(void *vector, void *axis, void *projected, void *remainde
         qzero(remainder);
     } else {
         dot = vec3_dot(axis, vector);
-        vec_scale((f32 *)projected, axis, dot / vec3_dot(axis, axis));
+        vec_scale(projected, axis, dot / vec3_dot(axis, axis));
         __asm__ __volatile__(
             "lqc2 $vf1, %1\n"
             "lqc2 $vf2, %2\n"

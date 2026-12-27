@@ -4,87 +4,29 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/hero/gadget_page_icon_id.h"
+#include "structs/pad.h"
+#include "structs/weapon.h"
+#include "structs/ui_types.h"
+#include "structs/moby.h"
 
-typedef struct {
-    int f0;
-    char pad[64];
-} WeaponMenuCell;
-typedef struct {
-    s32 idx;
-    u8 pad[0x40];
-} S_482AE0;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    u8 pad0[56];
-    u16 x38;
-    u8 pad3A[182];
-} Entry_00483CD8;
 typedef struct Obj_484598 Obj_484598;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(Obj_484598 *);
-} Vt_484598;
 struct Obj_484598 {
     u8 pad[4];
-    Vt_484598 *vt;
+    QuickSelectPageCursorMoveView *vt;
 };
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } QuickSelectIconRow;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x82];
-    u16 x8A;
-    u8 pad8C[0x64];
-} E_4858E8;
-typedef struct {
-    u8 pad[56];
-    u16 unk38;
-    u8 pad2[182];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[56];
-    u16 f56;
-    u8 pad58[182];
-} Entry_00485FF8;
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
-typedef struct {
-    s32 obj;
-    u8 pad[81];
-    char name[91];
-} Slot_00487740;
 typedef struct ImageLoaderObject ImageLoaderObject;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(ImageLoaderObject *self);
-} ImageLoaderVtable;
-struct ImageLoaderObject {
-    s32 pad;
-    ImageLoaderVtable *vtbl;
-};
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
 extern void gui_screen_set_next(s32);
 extern s32 pause_menu_exit_screen(void);
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern u8 item_weapon_rows[];
-extern Entry_00483CD8 weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern s32 gui_element_set_sprite(s32, s32);
 extern void gui_element_set_position(s32 a0, f32 a1, f32 a2);
 extern u8 item_owned[];
 extern void gui_element_set_flags(s32, s32, s32);
-extern Obj *image_loader_get(s32);
+extern struct Moby *image_loader_get(s32);
 extern void buffer_pool_release(s32);
 extern void gui_slot_release(s32);
 extern void disc_read_update(s32);
@@ -115,11 +57,7 @@ s32 gadget_page_slot_index(s32 column, s32 row) {
 
 /* localdecomp:start func_L01_00487538 */
 
-extern s32 gadget_page_items[2];
-extern u8 item_weapon_rows[];
-extern Entry_00483CD8 weapon_table_l01[];
 extern s32 gadget_page_icon_id(s32);
-extern s32 gui_element_set_sprite(s32, s32);
 
 /* Gives each of the nine gadget page icons the sprite of its item's current weapon table row. */
 void gadget_page_icons_refresh(void)
@@ -127,13 +65,12 @@ void gadget_page_icons_refresh(void)
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        gui_element_set_sprite(gadget_page_icon_id(i), (&weapon_table_l01[item_weapon_rows[gadget_page_items[i]]])->x38);
+        gui_element_set_sprite(gadget_page_icon_id(i), (&weapon_table_l01[item_weapon_rows[gadget_page_items[i]]])->icon);
     }
 }
 /* localdecomp:end func_L01_00487538 */
 
 /* localdecomp:start func_L01_004875C8 */
-extern s32 gadget_page_items[2];
 /* Returns the gadget page slot (0 to 8) that holds the item, or -1. */
 s32 gadget_page_slot_of_item(s32 item) {
     s32 i;
@@ -168,9 +105,9 @@ void gadget_page_cursor_place(void) {
 /* localdecomp:start func_L01_00487670 */
 typedef struct {
     u8 pad0[4];
-    s32 x4;
+    s32 unk_04;
     u8 pad8[0x36];
-    s16 h3E;
+    s16 unk_3E;
     u8 pad40[0xB0];
 } GadgetPageTextRow;
 
@@ -183,8 +120,6 @@ extern char D_L01_001D8780_00487670[];
 extern char D_L01_001D8788_00487670[];
 extern char gadget_page_name_text[];
 extern char gadget_page_description_text[];
-extern u8 item_owned[];
-extern u8 item_weapon_rows[];
 extern GadgetPageTextRow weapon_table_l01_00487670[];
 extern s32 gadget_page_item_at_00487670(s32, s32);
 extern s32 gadget_page_slot_index_00487670(s32, s32);
@@ -199,8 +134,8 @@ extern void gui_textbox_restart(s32);
 void gadget_page_info_update(void) {
     s32 item = gadget_page_item_at_00487670(gadget_page_cursor_column_00487670, gadget_page_cursor_row_00487670);
     if (item_owned[item] != 0) {
-        libc_sprintf(gadget_page_name_text, D_L01_001D8778_00487670, text_get(((GadgetPageTextRow *)(item_weapon_rows[item] * 0xF0 + (u8 *)weapon_table_l01_00487670))->x4));
-        libc_sprintf(gadget_page_description_text, D_L01_001D8778_00487670, text_get(weapon_table_l01_00487670[item_weapon_rows[item]].h3E));
+        libc_sprintf(gadget_page_name_text, D_L01_001D8778_00487670, text_get(((GadgetPageTextRow *)(item_weapon_rows[item] * 0xF0 + (u8 *)weapon_table_l01_00487670))->unk_04));
+        libc_sprintf(gadget_page_description_text, D_L01_001D8778_00487670, text_get(weapon_table_l01_00487670[item_weapon_rows[item]].unk_3E));
         gui_element_set_sprite_00487670(0xF000B, D_L01_001D8718_00487670[gadget_page_slot_index_00487670(gadget_page_cursor_column_00487670, gadget_page_cursor_row_00487670)] + 1);
         gui_element_set_sprite_00487670(0xF000D, D_L01_001D8718_00487670[gadget_page_slot_index_00487670(gadget_page_cursor_column_00487670, gadget_page_cursor_row_00487670)] + 1);
         gui_element_set_visible_00487670(0xF000B, 1);
@@ -219,10 +154,6 @@ void gadget_page_info_update(void) {
 /* localdecomp:end func_L01_00487670 */
 
 /* localdecomp:start func_L01_00487840 */
-extern s32 gadget_page_items[2];
-extern u8 item_owned[];
-extern s32 gadget_page_icon_id(s32);
-extern void gui_element_set_flags(s32, s32, s32);
 
 /* Shows the gadget page icons of the items the player owns and hides the others. */
 void gadget_page_icons_show_owned(void)
@@ -256,31 +187,20 @@ void gadget_page_pack_icons_grey(void) {
 /* localdecomp:end func_L01_004878D0 */
 
 /* localdecomp:start func_L01_00487930 */
-extern void func_L01_0047EC88(void);
+extern void pause_menu_call_empty_hooks(void);
 extern void gadget_page_icons_show_owned(void);
 extern void gui_highlight_step_pulse(void);
 extern void gui_highlight_apply_pulse(s32);
 extern void gadget_page_info_update(void);
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 __asm__(".extern D_001D52FC, 16");
-extern s32 pause_menu_exit_screen(void);
-extern void gui_screen_set_next(s32);
 extern void gui_screen_set_stopped(s32);
 extern s32 level_sound_play(s32, s32, s32);
 extern s32 pause_menu_main_screen(void);
-extern s32 gadget_page_cursor_column;
-extern s32 gadget_page_cursor_row;
-extern s32 gadget_page_items[2];
 extern s32 gui_element_set_colour(s32, u32);
 extern s32 gadget_page_item_at(s32, s32);
 extern s32 gadget_page_slot_index(s32, s32);
-extern u8 item_owned[];
-extern u8 item_weapon_rows[];
-extern s16 D_001A7464[];
-extern Entry_00483CD8 weapon_table_l01[];
-extern int pause_menu_selected_item(int);
 extern void pause_menu_select_item(s32);
-extern s32 weapon_menu_screen(void);
 extern s32 pause_menu_quick_select_screen(void);
 extern void func_L01_0047EDB0_00487930(s32, s32);
 extern void gadget_page_cursor_place(void);
@@ -293,7 +213,7 @@ __asm__(".extern D_L01_001D672C, 16");
 
 typedef struct {
     u8 pad0[8];
-    s32 x8;
+    s32 unk_08;
     u8 padC[0xF0 - 0xC];
 } GadgetPageEquipRow;
 
@@ -305,12 +225,12 @@ void gadget_page_update(s32 screen) {
     s32 gear_slot;
     s32 not_equipped;
 
-    func_L01_0047EC88();
+    pause_menu_call_empty_hooks();
     gadget_page_icons_show_owned();
     gui_highlight_step_pulse();
     gui_highlight_apply_pulse(0xF0002);
     gadget_page_info_update();
-    pressed = *(s32 *)(hero_pad + 0x1C4);
+    pressed = hero_pad->menu_pressed;
     if (pressed & 0x800) {
         gui_screen_set_next(pause_menu_exit_screen());
         gui_screen_set_stopped(screen);
@@ -360,7 +280,7 @@ void gadget_page_update(s32 screen) {
             s32 selected;
             level_sound_play(4, 0, 0);
             selected = gadget_page_item_at(gadget_page_cursor_column, gadget_page_cursor_row);
-            if (((GadgetPageEquipRow *)&weapon_table_l01[item_weapon_rows[selected]])->x8 == 1 && pause_menu_selected_item(1) == selected) {
+            if (((GadgetPageEquipRow *)&weapon_table_l01[item_weapon_rows[selected]])->unk_08 == 1 && pause_menu_selected_item(1) == selected) {
                 pause_menu_select_item(0x1C);
             } else {
                 pause_menu_select_item(selected);
@@ -377,7 +297,7 @@ void gadget_page_update(s32 screen) {
         gui_screen_set_next(pause_menu_quick_select_screen());
         gui_screen_set_stopped(screen);
     }
-    func_L01_0047EDB0_00487930(gadget_page_item_at(gadget_page_cursor_column, gadget_page_cursor_row), *(s32 *)(hero_pad + 0x1C4));
+    func_L01_0047EDB0_00487930(gadget_page_item_at(gadget_page_cursor_column, gadget_page_cursor_row), hero_pad->menu_pressed);
     gadget_page_cursor_place();
     for (i = 0; i < 9; i++) {
         not_equipped = 1;
@@ -406,7 +326,6 @@ void gadget_page_update(s32 screen) {
 /* localdecomp:end func_L01_00487930 */
 
 /* localdecomp:start func_L01_00487DF8 */
-extern Obj *image_loader_get(s32);
 extern s32 D_L01_001D86D8;
 extern s32 D_L01_001D86E0;
 extern void buffer_pool_release(s32 a0);
@@ -431,7 +350,7 @@ void gadget_page_stop(void) {
 /* localdecomp:start func_L01_00487E70 */
 extern void pause_menu_screen_draw_empty();
 
-/* Gadget page screen callback that forwards to the shared handler `pause_menu_screen_draw_empty`. */
+/* Gadget page screen callback that forwards to the shared handler ``pause_menu_screen_draw_empty``. */
 void gadget_page_pre_draw(void) {
     pause_menu_screen_draw_empty();
 }
@@ -449,7 +368,6 @@ void gadget_page_post_draw(void) {
 /* localdecomp:start func_L01_00487EB0 */
 extern s32 pause_menu_gadget_screen(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 gadget_page_record_ready;
 extern s32 gadget_page_record[2];
 extern void gadget_page_build();
@@ -469,7 +387,7 @@ s32 pause_menu_gadget_screen(void) {
 
 /* localdecomp:start func_L01_00487F08 */
 /* Runs two empty loops and does nothing else. */
-void func_L01_00487F08(void) {
+void gadget_page_empty_loops(void) {
     s32 i;
     for (i = 0; i <= 20; i++) {
     }
@@ -510,17 +428,15 @@ s32 quick_select_item_at(s32 grid, s32 column, s32 row) {
 /* localdecomp:end func_L01_00487F78 */
 
 /* localdecomp:start func_L01_00487FC8 */
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } E_4848A8_00487FC8;
 
 extern s32 gui_element_set_colour_00487FC8(s32, u32);
 extern s32 gui_element_set_sprite_00487FC8(s32, s32);
 extern void gui_element_set_flags_00487FC8(s32, s32, s32);
-extern Entry_00483CD8 weapon_table_l01_00487FC8[];
+extern struct WeaponRow weapon_table_l01_00487FC8[];
 extern s32 quick_select_edit_ring_00487FC8;
 extern s32 quick_select_edit_cursor_00487FC8;
 extern s32 quick_select_edit_ring0_items_00487FC8[2];
 extern s32 quick_select_edit_ring1_items_00487FC8[2];
-extern u8 item_weapon_rows[];
 
 /* Updates the eight icons of the quick select ring being edited: the slot under the ring cursor
    is drawn bright, and empty slots are hidden. */
@@ -537,7 +453,7 @@ void quick_l01_select_ring_draw(void) {
         case 0:
             if (quick_select_edit_ring0_items_00487FC8[i] != 0) {
                 gui_element_set_flags_00487FC8(0x19007B + i, 1, 1);
-                ((void (*)(s32, s32))gui_element_set_sprite_00487FC8)(0x19007B + i, ((E_4848A8_00487FC8 *)(item_weapon_rows[quick_select_edit_ring0_items_00487FC8[i]] * 240 + (s32)((E_4848A8_00487FC8 *)&weapon_table_l01_00487FC8)))->h38);
+                ((void (*)(s32, s32))gui_element_set_sprite_00487FC8)(0x19007B + i, ((QuickSelectIconRow *)(item_weapon_rows[quick_select_edit_ring0_items_00487FC8[i]] * 240 + (s32)(&weapon_table_l01_00487FC8)))->unk_38);
             } else {
                 gui_element_set_flags_00487FC8(0x19007B + i, 1, 0);
             }
@@ -545,7 +461,7 @@ void quick_l01_select_ring_draw(void) {
         case 1:
             if (quick_select_edit_ring1_items_00487FC8[i] != 0) {
                 gui_element_set_flags_00487FC8(0x19007B + i, 1, 1);
-                ((void (*)(s32, s32))gui_element_set_sprite_00487FC8)(0x19007B + i, ((E_4848A8_00487FC8 *)(item_weapon_rows[quick_select_edit_ring1_items_00487FC8[i]] * 240 + (s32)((E_4848A8_00487FC8 *)&weapon_table_l01_00487FC8)))->h38);
+                ((void (*)(s32, s32))gui_element_set_sprite_00487FC8)(0x19007B + i, ((QuickSelectIconRow *)(item_weapon_rows[quick_select_edit_ring1_items_00487FC8[i]] * 240 + (s32)(&weapon_table_l01_00487FC8)))->unk_38);
             } else {
                 gui_element_set_flags_00487FC8(0x19007B + i, 1, 0);
             }
@@ -556,14 +472,10 @@ void quick_l01_select_ring_draw(void) {
 /* localdecomp:end func_L01_00487FC8 */
 
 /* localdecomp:start func_L01_00488108 */
-extern s32 gui_element_set_sprite(s32, s32);
-extern Entry_00483CD8 weapon_table_l01[];
 extern s32 quick_select_edit_ring;
 extern s32 quick_select_edit_cursor;
 extern s32 quick_select_edit_ring0_items[2];
 extern s32 quick_select_edit_ring1_items[2];
-extern u8 item_weapon_rows[];
-extern void gui_element_set_flags(s32, s32, s32);
 /* Shows in element 0x190083 the icon of the item under the ring cursor, or hides it for an empty
    slot. */
 void quick_select_cursor_icon_update(void) {
@@ -573,7 +485,7 @@ void quick_select_cursor_icon_update(void) {
         item = quick_select_edit_ring0_items[quick_select_edit_cursor];
         if (item != 0) {
             gui_element_set_flags(0x190083, 1, 1);
-            ((void (*)(s32, s32))gui_element_set_sprite)(0x190083, ((QuickSelectIconRow *)(item_weapon_rows[item] * 240 + (s32)((QuickSelectIconRow *)&weapon_table_l01)))->h38);
+            ((void (*)(s32, s32))gui_element_set_sprite)(0x190083, ((QuickSelectIconRow *)(item_weapon_rows[item] * 240 + (s32)((QuickSelectIconRow *)&weapon_table_l01)))->unk_38);
         } else {
             gui_element_set_flags(0x190083, 1, 0);
         }
@@ -582,7 +494,7 @@ void quick_select_cursor_icon_update(void) {
         item = quick_select_edit_ring1_items[quick_select_edit_cursor];
         if (item != 0) {
             gui_element_set_flags(0x190083, 1, 1);
-            ((void (*)(s32, s32))gui_element_set_sprite)(0x190083, ((QuickSelectIconRow *)(item_weapon_rows[item] * 240 + (s32)((QuickSelectIconRow *)&weapon_table_l01)))->h38);
+            ((void (*)(s32, s32))gui_element_set_sprite)(0x190083, ((QuickSelectIconRow *)(item_weapon_rows[item] * 240 + (s32)((QuickSelectIconRow *)&weapon_table_l01)))->unk_38);
         } else {
             gui_element_set_flags(0x190083, 1, 0);
         }

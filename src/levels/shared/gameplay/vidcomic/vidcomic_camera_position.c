@@ -4,7 +4,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L30_003A8D68.c, which this file was cut from */
 extern s32 vidcomic_hero_view_clamp_enabled;
@@ -40,10 +43,11 @@ typedef struct {
     VidcomicCameraZone rows[32];
 } VidcomicCameraState;
 
+
 /* Computes the vid-comic camera position: blends the positions of the camera zones the hero is
    in by depth and weight, springs towards the result, keeps the hero within the view's margins,
    applies an optional override moby and one-shot x and z limits, and writes it to both vectors. */
-void vidcomic_camera_position(u8 *moby, vu0_v4 *out, vu0_v4 *input, u8 *override_moby) {
+void vidcomic_camera_position(struct Moby *moby, vu0_v4 *out, vu0_v4 *input, struct Moby *override_moby) {
     extern s32 point_in_shape_group(void *, s32);
     extern s32 vidcomic_point_in_view(void *, f32);
     extern void vidcomic_camera_zone_position(void *, void *, void *);
@@ -54,14 +58,14 @@ void vidcomic_camera_position(u8 *moby, vu0_v4 *out, vu0_v4 *input, u8 *override
     extern f32 range_fraction_clamped(s32, f32, f32, f32);
     vu0_v4 original, zone_pos, shift;
     f32 min_x, max_x, min_z, max_z, inner_min_x, inner_max_x, inner_min_z, inner_max_z;
-    u8 *ratchet = hero;
-    VidcomicCameraState *state = *(VidcomicCameraState **)(moby + 0x68);
+    struct Hero *ratchet = hero;
+    VidcomicCameraState *state = moby->pvar;
     s32 i, j, k;
 
     *out = *input;
     state->total_weight = 0;
     original = *input;
-    if (*(s32 *)(ratchet + 0x25c4) == 159 || *(s32 *)(ratchet + 0x25c4) == 161 || *(s32 *)(ratchet + 0x25c4) == 160) return;
+    if (ratchet->state == 159 || ratchet->state == 161 || ratchet->state == 160) return;
     for (i = 0; i < 32; i++) {
         if (state->rows[i].shape_group != -1 && point_in_shape_group(hero_position, state->rows[i].shape_group) && state->rows[i].weight > 0.0f) {
             f32 weight, blend;
@@ -90,30 +94,30 @@ void vidcomic_camera_position(u8 *moby, vu0_v4 *out, vu0_v4 *input, u8 *override
     }
     if (vidcomic_hero_view_clamp_enabled && frame_counter > 20) {
         f32 x, z, scale;
-        u8 *ratchet = hero;
+        struct Hero *ratchet = hero;
         vidcomic_view_bounds(&min_x, &max_x, &min_z, &max_z, vidcomic_camera_outer_bounds_scale);
         vidcomic_view_bounds(&inner_min_x, &inner_max_x, &inner_min_z, &inner_max_z, vidcomic_camera_inner_bounds_scale);
         x = out->x - (inner_min_x + inner_max_x) * 0.5f;
         z = out->z - (inner_min_z + inner_max_z) * 0.5f;
         min_x += x; max_x += x; inner_min_x += x; inner_max_x += x; min_z += z; max_z += z; inner_min_z += z; inner_max_z += z;
         zone_pos = *out;
-        if (*(f32 *)(ratchet + 0x80) < min_x) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(0, *(f32 *)(ratchet + 0x80), inner_min_x, min_x);
-            game_spring(&out->x, &state->vel[0], out->x - (min_x - *(f32 *)(ratchet + 0x80)), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
+        if (ratchet->pos.x < min_x) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(0, ratchet->pos.x, inner_min_x, min_x);
+            game_spring(&out->x, &state->vel[0], out->x - (min_x - ratchet->pos.x), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
         }
-        if (*(f32 *)(ratchet + 0x88) < min_z && *(f32 *)(ratchet + 0x2f8) > 2.0f && *(s32 *)(ratchet + 0x25c4) != 161) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(0, *(f32 *)(ratchet + 0x88), inner_min_z, min_z);
-            game_spring(&out->z, &state->vel[2], out->z - (min_z - *(f32 *)(ratchet + 0x88)), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
+        if (ratchet->pos.z < min_z && ratchet->ground_point.z > 2.0f && ratchet->state != 161) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(0, ratchet->pos.z, inner_min_z, min_z);
+            game_spring(&out->z, &state->vel[2], out->z - (min_z - ratchet->pos.z), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
         }
         {
-        u8 *ratchet = hero;
-        if (max_x < *(f32 *)(ratchet + 0x80)) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(1, *(f32 *)(ratchet + 0x80), max_x, inner_max_x);
-            game_spring(&out->x, &state->vel[0], out->x + (*(f32 *)(ratchet + 0x80) - max_x), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
+        struct Hero *ratchet = hero;
+        if (max_x < ratchet->pos.x) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(1, ratchet->pos.x, max_x, inner_max_x);
+            game_spring(&out->x, &state->vel[0], out->x + (ratchet->pos.x - max_x), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
         }
-        if (*(f32 *)(ratchet + 0x88) > max_z) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(1, *(f32 *)(ratchet + 0x88), max_z, inner_max_z);
-            game_spring(&out->z, &state->vel[2], out->z + (*(f32 *)(ratchet + 0x88) - max_z), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
+        if (ratchet->pos.z > max_z) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost - 1.0f) * range_fraction_clamped(1, ratchet->pos.z, max_z, inner_max_z);
+            game_spring(&out->z, &state->vel[2], out->z + (ratchet->pos.z - max_z), scale * vidcomic_camera_spring_gain, vidcomic_camera_spring_damping, scale * vidcomic_camera_spring_max_speed);
         }
         }
         vec_sub_ba(&shift, out, &zone_pos);
@@ -123,8 +127,8 @@ void vidcomic_camera_position(u8 *moby, vu0_v4 *out, vu0_v4 *input, u8 *override
             }
         }
     }
-    if (vidcomic_camera_override_enabled && override_moby && *(u8 **)(override_moby + 0x68)) {
-        *out = *(vu0_v4 *)(*(u8 **)(override_moby + 0x68) + 0xc0);
+    if (vidcomic_camera_override_enabled && override_moby && (u8 *)override_moby->pvar) {
+        *out = ((VidcomicCameraPositionVarsView *)override_moby->pvar)->unk_C0;
         state->vel[0] = 0; state->vel[1] = 0; state->vel[2] = 0;
     }
     if (vidcomic_camera_min_x_limit > 0.0f) { if (out->x < vidcomic_camera_min_x_limit) out->x = vidcomic_camera_min_x_limit; vidcomic_camera_min_x_limit = 0.0f; }

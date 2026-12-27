@@ -2,95 +2,101 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "pvars/obani_moons.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L11_0033CD20 */
 extern s32 obani_triggered_moby_idle_color;
 extern s32 obani_triggered_moby_blink_color;
-extern u8 *damage_queue_get(u8 *, s32, s32);
+extern u8 *damage_queue_get(struct Moby *, s32, s32);
 extern void alert_group_e81e0(s32, s32);
 extern void moby_group_set_triggered(s32, s32);
-extern void moby_anim_blend(u8 *, s32, s32, s32);
-extern void moby_anim_cut(u8 *, s32, s32);
+extern void moby_anim_blend(struct Moby *, s32, s32, s32);
+extern void moby_anim_cut(struct Moby *, s32, s32);
 extern s32 timer_tick(void *);
 
-/* Update of a triggerable moby. A hit from class 0xD0 or 0x825 alerts its group. Once the byte
-   at +0xBC is set it plays its opening animation, optionally blinks between two colors for a
-   while, and returns to the idle state when that byte is cleared. */
-void obani_triggered_moby_update(u8 *moby)
-{
-    u8 *pvars;
-    u8 *damage;
 
-    pvars = *(u8 **)(moby + 0x68);
+/*
+ * Update of a triggerable moby. A hit from class 0xD0 or 0x825 alerts its group. Once the byte is
+ * set it plays its opening animation, optionally blinks between two colors for a while, and
+ * returns to the idle state when that byte is cleared.
+ */
+void obani_triggered_moby_update(struct Moby *moby)
+{
+    struct ObaniTriggeredMobyVars *pvars;
+    ObaniTriggeredMobyUpdateDamage *damage;
+
+    pvars = moby->pvar;
     damage = damage_queue_get(moby, 0x10000, 0);
-    if (damage != 0 && *(u8 **)(damage + 0x20) != 0) {
-        s32 attacker_class = *(s16 *)(*(u8 **)(damage + 0x20) + 0xAA);
+    if (damage != 0 && damage->unk_20 != 0) {
+        s32 attacker_class = ((struct Moby *)damage->unk_20)->oclass;
         if (attacker_class == 0xD0 || attacker_class == 0x825) {
-            if (moby[0x21] != 0xFF) {
-                if (*(s32 *)(pvars + 0x88) == 0) {
-                    alert_group_e81e0(moby[0x21], 2);
+            if (moby->group != 0xFF) {
+                if (pvars->unk_88 == 0) {
+                    alert_group_e81e0(moby->group, 2);
                 } else {
-                    alert_group_e81e0(moby[0x21], 2);
-                    moby_group_set_triggered(moby[0x21], 1);
+                    alert_group_e81e0(moby->group, 2);
+                    moby_group_set_triggered(moby->group, 1);
                 }
             }
         }
     }
-    moby[0xA8] = 0xFF;
+    moby->hit = 0xFF;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(f32 *)(pvars + 0x78) = *(f32 *)(moby + 0xF0);
-        moby[0x20] = 1;
-        if (moby[0x43] != 0)
+        pvars->rotation_x = moby->rotation.x;
+        moby->state = 1;
+        if (moby->cur_seq != 0)
             moby_anim_blend(moby, 0, 0, 0xA);
-        *(s32 *)(pvars + 0x40) = 0;
-        *(u16 *)(moby + 0x34) |= 0x1000;
+        pvars->unk_40 = 0;
+        moby->mode_flags |= 0x1000;
         break;
     case 1:
-        if ((moby[0x60] & 2) != 0) {
-            if (moby[0x43] != 0)
+        if ((moby->anim_flags & 2) != 0) {
+            if (moby->cur_seq != 0)
                 moby_anim_cut(moby, 0, 0);
         }
-        if (moby[0xBC] == 0)
+        if (moby->class_byte == 0)
             break;
-        *(u16 *)(moby + 0x34) &= 0xEFFF;
+        moby->mode_flags &= 0xEFFF;
         moby_anim_cut(moby, 1, 0);
-        if (*(s32 *)(pvars + 0x70) != 0) {
-            *(s32 *)(pvars + 0x74) = 8;
-            moby[0x20] = 2;
-            *(s32 *)(pvars + 0x84) = (*(s32 *)(pvars + 0x80) * 5 + 2) / 6;
+        if (pvars->unk_70 != 0) {
+            pvars->timer_74 = 8;
+            moby->state = 2;
+            pvars->timer_84 = (pvars->unk_80 * 5 + 2) / 6;
         } else {
-            *(s32 *)(moby + 0x78) = obani_triggered_moby_blink_color;
-            moby[0x20] = 2;
+            moby->glow_color = obani_triggered_moby_blink_color;
+            moby->state = 2;
         }
         break;
     case 2:
-        if (*(s32 *)(pvars + 0x70) != 0) {
-            if (timer_tick(pvars + 0x74) != 0) {
-                if (*(s32 *)(moby + 0x78) == obani_triggered_moby_idle_color)
-                    *(s32 *)(moby + 0x78) = obani_triggered_moby_blink_color;
+        if (pvars->unk_70 != 0) {
+            if (timer_tick(&pvars->timer_74) != 0) {
+                if (moby->glow_color == obani_triggered_moby_idle_color)
+                    moby->glow_color = obani_triggered_moby_blink_color;
                 else
-                    *(s32 *)(moby + 0x78) = obani_triggered_moby_idle_color;
-                *(s32 *)(pvars + 0x74) = 8;
+                    moby->glow_color = obani_triggered_moby_idle_color;
+                pvars->timer_74 = 8;
             }
-            if (timer_tick(pvars + 0x84) != 0)
-                moby[0xBC] = 0;
+            if (timer_tick(&pvars->timer_84) != 0)
+                moby->class_byte = 0;
         }
-        if ((moby[0x60] & 2) != 0) {
-            if (moby[0x43] == 1)
+        if ((moby->anim_flags & 2) != 0) {
+            if (moby->cur_seq == 1)
                 moby_anim_cut(moby, 2, 0);
         }
-        if (moby[0xBC] != 0)
+        if (moby->class_byte != 0)
             break;
-        if ((moby[0x60] & 2) != 0) {
-            *(u16 *)(moby + 0x34) |= 0x1000;
+        if ((moby->anim_flags & 2) != 0) {
+            moby->mode_flags |= 0x1000;
             moby_anim_cut(moby, 3, 0);
-            *(s32 *)(moby + 0x78) = obani_triggered_moby_idle_color;
-            moby[0x20] = 1;
-            if (*(s32 *)(pvars + 0x88) != 0) {
-                if (moby[0x21] != 0xFF)
-                    moby_group_set_triggered(moby[0x21], 0);
+            moby->glow_color = obani_triggered_moby_idle_color;
+            moby->state = 1;
+            if (pvars->unk_88 != 0) {
+                if (moby->group != 0xFF)
+                    moby_group_set_triggered(moby->group, 0);
             }
         }
         break;

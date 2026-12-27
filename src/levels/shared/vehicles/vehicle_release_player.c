@@ -2,9 +2,22 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/vehicles/vehicle_release_player.h"
+#include "vu0.h"
+#include "structs/vehicles_types.h"
 
-typedef struct { u8 pad[0x2D8]; s32 driver; s32 gunner; u8 pad2E0[0x2F8 - 0x2E0]; s32 flags; } X_006683F8;
-typedef struct { u8 pad[0x2528]; X_006683F8 *vehicle; u8 pad2[0x254C - 0x252C]; s32 seat_state; } P_006683F8;
+typedef struct {
+    /* 0x000 */ u8 pad[0x2D8];
+    /* 0x2D8 */ s32 driver;
+    /* 0x2DC */ s32 gunner;
+    /* 0x2E0 */ u8 pad2E0[0x2F8 - 0x2E0];
+    /* 0x2F8 */ s32 flags;
+} X_006683F8;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x2528];
+    /* 0x2528 */ X_006683F8 *vehicle;
+    /* 0x252C */ u8 pad2[0x254C - 0x252C];
+    /* 0x254C */ s32 seat_state;
+} P_006683F8;
 
 /* declared by functions of L39_00666F88.c, which this file was cut from */
 extern s32 mp_vehicle_count;
@@ -41,9 +54,6 @@ void vehicle_release_player(P_006683F8 *player, s32 next_client) {
 /* localdecomp:end func_L39_006683F8 */
 
 /* localdecomp:start func_L39_006684A0 */
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_006684A0;
 
 typedef struct {
     f32 pos[3];
@@ -53,28 +63,24 @@ typedef struct {
     u8 flags;
 } VehicleStateMsg;
 
-typedef struct {
-    u8 pad0[0x10];
-    V4_006684A0 pos;
-} VehicleStateMoby;
 
 typedef struct {
     u8 pad0[0x1F0];
-    V4_006684A0 v1F0;
-    V4_006684A0 v200;
+    vu0_v4 unk_1F0;
+    vu0_v4 unk_200;
     u8 pad210[0x10];
-    V4_006684A0 v220;
+    vu0_v4 unk_220;
     u8 pad230[0x80];
-    V4_006684A0 v2B0;
-    V4_006684A0 v2C0;
+    vu0_v4 pos;
+    vu0_v4 unk_2C0;
     VehicleStateMoby *moby;
     u8 pad2D4[0xC];
-    s32 w2E0;
-    s32 w2E4;
+    s32 time;
+    s32 time2;
     u8 pad2E8[0x10];
     s32 flags;
     u8 pad2FC[5];
-    u8 b301;
+    u8 unk_301;
     u8 pad302[0x16];
     s32 blend_frames;
 } MpVehicle;
@@ -84,7 +90,7 @@ typedef struct {
 extern void *vehicle_find_006684A0(s32);
 
 /* Copies three floats from s into the vector d and sets its w to 0. */
-static __inline__ void Set_006684A0(V4_006684A0 *dst, f32 *src) {
+static __inline__ void Set_006684A0(vu0_v4 *dst, f32 *src) {
     dst->x = src[0];
     dst->y = src[1];
     dst->z = src[2];
@@ -96,7 +102,7 @@ static __inline__ void Set_006684A0(V4_006684A0 *dst, f32 *src) {
    position over 25 frames (flag 2). */
 void vehicle_receive_state(void *packet) {
     VehicleStateMsg *msg = packet;
-    MpVehicle *vehicle = (MpVehicle *)vehicle_find_006684A0(msg->uid);
+    MpVehicle *vehicle = vehicle_find_006684A0(msg->uid);
     u8 msg_flags;
     s32 flags;
 
@@ -105,25 +111,25 @@ void vehicle_receive_state(void *packet) {
     }
     msg_flags = msg->flags;
     if (msg_flags & 4) {
-        Set_006684A0(&vehicle->v220, msg->dir);
-        vehicle->w2E4 = msg->time;
+        Set_006684A0(&vehicle->unk_220, msg->dir);
+        vehicle->time2 = msg->time;
         return;
     }
     if (msg_flags & 8) {
-        vehicle->b301 = 1;
+        vehicle->unk_301 = 1;
     } else {
-        vehicle->b301 = 0;
+        vehicle->unk_301 = 0;
     }
-    Set_006684A0(&vehicle->v1F0, msg->pos);
-    Set_006684A0(&vehicle->v200, msg->dir);
+    Set_006684A0(&vehicle->unk_1F0, msg->pos);
+    Set_006684A0(&vehicle->unk_200, msg->dir);
     flags = vehicle->flags;
-    vehicle->w2E0 = msg->time;
+    vehicle->time = msg->time;
     vehicle->flags = flags | 1;
     if (msg->flags & 1) {
         vehicle->flags = flags | 0x11;
     } else if (msg->flags & 2) {
         vehicle->blend_frames = 0x19;
-        vehicle->v2B0 = vehicle->moby->pos;
+        vehicle->pos = vehicle->moby->pos;
         __asm__ __volatile__(
             "lqc2 $vf2, 0x10(%0)\n"
             "lqc2 $vf1, 0x1F0(%1)\n"
@@ -138,9 +144,12 @@ void vehicle_receive_state(void *packet) {
 /* localdecomp:end func_L39_006684A0 */
 
 /* localdecomp:start func_L39_006685D8 */
-extern char mp_vehicles[];
-typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } MpVehicleEntry;
-extern s32 mp_vehicle_count;
+typedef struct {
+    /* 0x000 */ s32 id;
+    /* 0x004 */ u8 unk_04[0x2CC];
+    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D4 */ u8 unk_2D4[0x340 - 0x2D4];
+} MpVehicleEntry;
 /* Returns the vehicle with the given UID, or 0. */
 MpVehicleEntry *vehicle_find(s32 uid) {
     s32 i;

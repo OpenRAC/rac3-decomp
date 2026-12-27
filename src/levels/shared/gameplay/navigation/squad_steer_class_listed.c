@@ -2,12 +2,6 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 
-typedef struct SquadOffsetVars {
-    u8 pad0[0x10];
-    u8 *ptr[5];
-    u8 pad1[0xE0 - 0x24];
-    u8 item[5][0x10];
-} SquadOffsetVars;
 
 /* localdecomp:start func_L39_00557E18 */
 extern s32 squad_steer_classes;

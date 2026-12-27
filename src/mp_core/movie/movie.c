@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_finish_movie_playback(void);
 extern void mp_prepare_movie_playback(s32, s32, s32, s32, s32);
 /* --- end of declarations from other files --- */
@@ -23,8 +20,10 @@ extern void mp_reset_sounds();
 extern void mp_stop_streams();
 extern void mp_fade_out();
 extern void mp_mode_hook_stub(void);
-/* mp_prepare_movie_playback: Silence the scene and save the music track for later. Store the
-   movie sector, length, directory entry, language and special playback flag, then fade out. */
+/*
+ * Silence the scene and save the music track for later. Store the movie sector, length, directory
+ * entry, language and special playback flag, then fade out.
+ */
 void mp_prepare_movie_playback(s32 sector, s32 sectorCount, s32 record, s32 language, s32 specialMovie) {
     mp_sound_state[0x43] |= 8;
     sound_set_reverb(2, 0, 0, 0, 0);
@@ -45,7 +44,6 @@ void mp_prepare_movie_playback(s32 sector, s32 sectorCount, s32 record, s32 lang
 /* localdecomp:start mp_finish_movie_playback */
 extern s32 D_00240468;
 extern void *mp_pre_movie_music_00298C78;
-extern u8 mp_sound_state[];
 extern void (*mp_after_movie_callback)(s32);
 extern s32 mp_block_movie_callback[];
 extern s32 mp_pending_mode;
@@ -54,8 +52,10 @@ extern void mp_fade_out(s32);
 extern void mp_restart_music_pair(void *, s32, s32);
 extern void mp_begin_stream_fades(void);
 extern void mp_reset_packet_buffers(void);
-/* mp_finish_movie_playback: Fade out, resume the saved music and reset the packet buffers. Run
-   the deferred callback once if no intervening mode blocks it. */
+/*
+ * Fade out, resume the saved music and reset the packet buffers. Run the deferred callback once if
+ * no intervening mode blocks it.
+ */
 void mp_finish_movie_playback(void) {
     if (D_00240468 == 0) { D_00240468 = 1; }
     mp_fade_out(4);

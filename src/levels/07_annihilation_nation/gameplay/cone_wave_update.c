@@ -3,6 +3,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/annihilation_nation_records.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L07_0030FF28 */
 s32 timer_tick(void *);
@@ -15,18 +20,18 @@ extern u8 D_L07_00310558[];
 /* Update of the cone-shaped wave attack (class 0xABE): ages it, damages what it reaches and
    queues its draw callback. After 120 frames it starts a 12-frame fade, then stops its sounds
    and removes itself. */
-void cone_wave_update(void *moby) {
-    void *pvars;
+void cone_wave_update(struct Moby *moby) {
+    struct ConeWaveVars *pvars;
 
-    pvars = *(void **)((u8 *)moby + 0x68);
-    *(f32 *)((u8 *)pvars + 0x78) = (f32) ((*(f32 *)((u8 *)pvars + 0x78)) + 1.0f);
-    if (((*(s32 *)((u8 *)pvars + 0x74)) != 0) && (timer_tick(pvars + 0x74) != 0)) {
+    pvars = moby->pvar;
+    pvars->unk_78 = (f32) ((pvars->unk_78) + 1.0f);
+    if (((pvars->timer) != 0) && (timer_tick(&pvars->timer) != 0)) {
         class_sounds_stop(0x10, moby);
         moby_remove(moby);
         return;
     }
-    if (((*(f32 *)((u8 *)pvars + 0x78)) > 120.0f) && ((*(s32 *)((u8 *)pvars + 0x74)) == 0)) {
-        *(s32 *)((u8 *)pvars + 0x74) = 0xC;
+    if (((pvars->unk_78) > 120.0f) && ((pvars->timer) == 0)) {
+        pvars->timer = 0xC;
     } else {
         cone_wave_damage(moby, pvars);
     }
@@ -37,37 +42,37 @@ void cone_wave_update(void *moby) {
 /* localdecomp:start func_L07_0030FFE8 */
 #include "vu0.h"
 
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern f32 rand_range(f32, f32);
 extern void class_sound_play(s32, s32, void *, s32);
 
 /* Spawns a cone wave (class 0xABE) for parent at pos, raised by 0.5 and heading along the given
    angle, with random jitter values for its draw effect. damage is stored for its hits. Returns
    the moby, or 0. */
-u8 *cone_wave_spawn(u8 *parent, vu0_q *pos, u8 damage, f32 heading) {
+struct Moby *cone_wave_spawn(struct Moby *parent, vu0_q *pos, u8 damage, f32 heading) {
     vu0_v4 position;
-    u8 *moby;
-    u8 *pvars;
+    struct Moby *moby;
+    struct ConeWaveL07Vars *pvars;
     f32 *jitter;
     s32 i;
 
     *(vu0_q *)&position = *pos;
     moby = moby_spawn(0xABE, 0x80);
     if (moby != 0) {
-        moby[0x30] = 0x7F;
-        *(s16 *)(moby + 0x32) = 0x7F;
-        moby[0x31] = 1;
-        *(long *)(moby + 0x38) = *(long *)(parent + 0x38);
-        pvars = *(u8 **)(moby + 0x68);
-        *(vu0_q *)(moby + 0x10) = *(vu0_q *)&position;
-        qzero(moby + 0xF0);
-        *(f32 *)(moby + 0xF8) = heading;
-        *(f32 *)(moby + 0x18) += 0.5f;
-        *(f32 *)(pvars + 0x70) = 0.6f;
-        *(u8 **)(moby + 0xB8) = parent;
-        pvars[0x7C] = damage;
-        *(s32 *)(pvars + 0x74) = 0;
-        *(s32 *)(pvars + 0x78) = 0;
+        moby->update_dist = 0x7F;
+        moby->draw_dist = 0x7F;
+        moby->in_view = 1;
+        moby->light = parent->light;
+        pvars = moby->pvar;
+        moby->position = position;
+        qzero(&moby->rotation);
+        moby->rotation.z = heading;
+        moby->position.z += 0.5f;
+        pvars->unk_70 = 0.6f;
+        moby->parent = parent;
+        pvars->damage = damage;
+        pvars->unk_74 = 0;
+        pvars->unk_78 = 0;
         jitter = (f32 *)pvars;
         for (i = 0; i < 28; i++) {
             jitter[i] = rand_range(-4.0f, 4.0f) * 0.4f / 100.0f;
@@ -85,38 +90,16 @@ u8 *cone_wave_spawn(u8 *parent, vu0_q *pos, u8 damage, f32 heading) {
 /* localdecomp:start func_L07_00310160 */
 #include "vu0.h"
 #include "vu0.h"
-typedef struct {
-    vu0_v4 dir;
-    void *owner;
-    s32 flags;
-    u8 a;
-    u8 b;
-    u16 id;
-    f32 f;
-    s32 g;
-} ConeWaveDamage;
-typedef union {
-    ConeWaveDamage hit;
-    vu0_v4 v[4];
-} ConeWaveWork;
 extern u8 *sphere_hit_mobys_l07[];
-typedef struct {
-    f32 w[0x1C];
-    f32 f70;
-    s32 t74;
-    f32 f78;
-    u8 b7C;
-} ConeWaveVars;
-typedef struct { u8 p0[0x25C0]; u8 *moby; } ConeWaveHeroView;
-extern ConeWaveHeroView hero;
+extern struct Hero hero;
 extern f32 angle_wrap_front(f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern void dir_from_angles(void *, f32, f32, f32);
 
-static inline f32 Angle_00310160(u8 *e, u8 *m) {
+static inline f32 Angle_00310160(struct Angle00310160Record *e, struct Moby *m) {
     extern f32 fast_atan2(f32, f32);
-    return fast_atan2(*(f32 *)(e + 0x10) - *(f32 *)(m + 0x10), *(f32 *)(e + 0x14) - *(f32 *)(m + 0x14));
+    return fast_atan2(e->unk_10 - m->position.x, e->unk_14 - m->position.y);
 }
 
 /* Damages the mobys the wave's front has reached: within 42.5 degrees of its heading, from 2
@@ -132,9 +115,9 @@ void cone_wave_damage(void *moby, void *pvars) {
     extern f32 angle_add(f32, f32);
     extern void moby_set_triggered(void *, s32);
     extern s32 coll_line(void *, void *, s32, void *, s32);
-    ConeWaveWork work;
-    u8 *wave = moby;
-    ConeWaveVars *vars = pvars;
+    ObaniShockwaveScratch work;
+    struct Moby *wave = moby;
+    ConeWaveDamageConeWaveVars *vars = pvars;
     f32 radius;
     f32 height_difference;
     f32 inner_radius;
@@ -147,34 +130,34 @@ void cone_wave_damage(void *moby, void *pvars) {
     s32 k;
     s32 j;
 
-    radius = vars->f70 * vars->f78;
+    radius = vars->unk_70 * vars->unk_78;
     if (radius < 0.75f) radius = 0.75f;
-    count = ball_damage(radius, wave + 0x10, 0x10, *(void **)(wave + 0xB8), 0);
+    count = ball_damage(radius, &wave->position, 0x10, wave->parent, 0);
     for (i = 0; i < count; i++) {
-        if (sphere_hit_mobys_l07[i] == *(u8 **)(wave + 0xB8)) continue;
-        if (vars->f78 > 0.0f) {
+        if (sphere_hit_mobys_l07[i] == wave->parent) continue;
+        if (vars->unk_78 > 0.0f) {
             if (0.7417649f < angle_between(Angle_00310160(sphere_hit_mobys_l07[i], wave),
-                                           *(f32 *)(wave + 0xF8))) continue;
-            height_difference = *(f32 *)(sphere_hit_mobys_l07[i] + 0x18) - *(f32 *)(wave + 0x18);
+                                           wave->rotation.z)) continue;
+            height_difference = ((struct Moby *)sphere_hit_mobys_l07[i])->position.z - wave->position.z;
             if (0.2f < height_difference) continue;
             if (height_difference < -2.0f) continue;
             inner_radius = radius * 0.95f;
-            if (dist2_xy(wave + 0x10, sphere_hit_mobys_l07[i] + 0x10) < inner_radius * inner_radius) continue;
+            if (dist2_xy(&wave->position, sphere_hit_mobys_l07[i] + 0x10) < inner_radius * inner_radius) continue;
         }
-        work.hit.owner = *(void **)(wave + 0xB8);
+        work.hit.owner = wave->parent;
         work.hit.flags = 0x430001;
-        work.hit.f = vars->b7C;
+        work.hit.damage = vars->damage;
         work.hit.g = 0x430000;
         work.hit.a = 2;
         work.hit.b = 3;
-        work.hit.id = *(u16 *)(wave + 0xAA);
+        work.hit.oclass = wave->oclass;
         push_angle = Angle_00310160(sphere_hit_mobys_l07[i], wave);
         work.hit.dir.x = fast_cos(push_angle);
         work.hit.dir.y = fast_sin(push_angle);
         work.hit.dir.z = 1.0f;
         work.hit.dir.w = 5627.9248f;
-        if (sphere_hit_mobys_l07[i] == hero.moby) {
-            moby_set_triggered(*(void **)(wave + 0xB8), 1);
+        if (sphere_hit_mobys_l07[i] == (u8 *)hero.body_moby) {
+            moby_set_triggered(wave->parent, 1);
         }
         damage_queue(sphere_hit_mobys_l07[i], &work.hit);
     }
@@ -185,9 +168,9 @@ void cone_wave_damage(void *moby, void *pvars) {
             vu0_q centre, offset;
             angle0 = angle_wrap_front(j * side * 0.69813168f / 5.0f);
             angle1 = angle_wrap_front((j + 1) * side * 0.69813168f / 5.0f);
-            dir_from_angles(&work.v[0], radius, angle_add(angle0, *(f32 *)(wave + 0xF8)), -*(f32 *)(wave + 0xF4));
-            dir_from_angles(&work.v[1], radius, angle_add(angle1, *(f32 *)(wave + 0xF8)), -*(f32 *)(wave + 0xF4));
-            __asm__("lqc2 %0, %1" : "=j"(centre) : "m"(*(vu0_v4 *)(wave + 0x10)));
+            dir_from_angles(&work.v[0], radius, angle_add(angle0, wave->rotation.z), -wave->rotation.y);
+            dir_from_angles(&work.v[1], radius, angle_add(angle1, wave->rotation.z), -wave->rotation.y);
+            __asm__("lqc2 %0, %1" : "=j"(centre) : "m"(wave->position));
             __asm__("lqc2 %0, %1" : "=j"(offset) : "m"(work.v[0]));
             *(vu0_q *)&work.v[3] = centre;
             __asm__("vadd.xyz %0, %1, %2" : "=j"(offset) : "j"(offset), "j"(centre));
@@ -198,8 +181,8 @@ void cone_wave_damage(void *moby, void *pvars) {
             __asm__("vadd.xyz %0, %1, %2" : "=j"(centre) : "j"(centre), "j"(offset));
             __asm__("sqc2 %1, %0" : "=m"(work.v[1]) : "j"(centre));
             *(vu0_q *)&work.v[2] = centre;
-            if (coll_line(&work.v[0], &work.v[1], 0x12, *(void **)(wave + 0xB8), 0) != 0) {
-                dir_from_angles(&work.v[2], 0.40000004f, *(f32 *)(wave + 0xF8), -*(f32 *)(wave + 0xF4));
+            if (coll_line(&work.v[0], &work.v[1], 0x12, wave->parent, 0) != 0) {
+                dir_from_angles(&work.v[2], 0.40000004f, wave->rotation.z, -wave->rotation.y);
             }
             j++;
         } while (j < 5);
@@ -209,40 +192,22 @@ void cone_wave_damage(void *moby, void *pvars) {
 
 /* localdecomp:start func_L07_00310558 */
 #include "vu0.h"
-typedef struct {
-    f32 w[0x1C];
-    f32 f70;
-    s32 t74;
-    f32 f78;
-    u8 b7C;
-} S_00310558;
-typedef struct {
-    vu0_v4 m[4];
-    s32 col[4];
-    f32 uv[8];
-    long x70, x78, x80, x88;
-} __attribute__((aligned(16))) Q_00310558;
 
 extern s32 annihilation_frame_counter;
 extern f32 fast_fmod(f32, f32);
 extern void matrix_from_angles(void *, void *);
 extern long fx_tex0(s32);
-extern f32 angle_wrap_front(f32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
-extern void dir_from_angles(void *, f32, f32, f32);
 extern void fx_quad_draw(void *, void *, s32);
 extern s32 colour_lerp(s32, s32, f32);
-extern f32 rand_range(f32, f32);
 
 /* Draw callback of the cone wave: draws a curved sheet of 5 by 10 quads at the wave's radius
    with a scrolling texture, fading with the fade timer, then three jittering lines of 28
    segments along the arc. */
-void cone_wave_draw(u8 *moby) {
-    Q_00310558 quad;
+void cone_wave_draw(struct Moby *moby) {
+    ConeWaveDrawView quad;
     vu0_v4 matrix[4];
     vu0_v4 angles;
-    S_00310558 *pvars;
+    struct ConeWaveVars *pvars;
     f32 radius;
     f32 scroll;
     f32 pitch0, pitch1;
@@ -253,20 +218,20 @@ void cone_wave_draw(u8 *moby) {
     s32 alpha0, alpha1;
     s32 i, j, k, m;
 
-    if (moby == 0 || moby[0x20] == 0xFE || moby[0x20] == 0xFD || *(s16 *)(moby + 0xAA) != 0xABE) {
+    if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD || moby->oclass != 0xABE) {
         return;
     }
-    pvars = *(S_00310558 **)(moby + 0x68);
-    radius = pvars->f70 * pvars->f78;
+    pvars = moby->pvar;
+    radius = pvars->unk_70 * pvars->unk_78;
     scroll = fast_fmod((f32)annihilation_frame_counter, 25.333334f) / 25.333334f;
-    angles = *(vu0_v4 *)(moby + 0xF0);
+    angles = moby->rotation;
     angles.x = 0.0f;
     matrix_from_angles(matrix, &angles);
-    matrix[3] = *(vu0_v4 *)(moby + 0x10);
-    quad.x78 = fx_tex0(0x15);
-    quad.x80 = 0xFF9000000260L;
-    quad.x88 = 0x8000000048L;
-    quad.x70 = 0;
+    matrix[3] = moby->position;
+    quad.tex0 = fx_tex0(0x15);
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_88 = 0x8000000048L;
+    quad.unk_70 = 0;
     for (i = 0; i < 5; i++) {
         pitch0 = (f32)i * 0.06981317f / 5.0f - 0.034906585f;
         pitch1 = (f32)(i + 1) * 0.06981317f / 5.0f - 0.034906585f;
@@ -281,8 +246,8 @@ void cone_wave_draw(u8 *moby) {
             quad.uv[3] = (fast_sin(pitch0) + 1.0f) * 0.5f;
             quad.uv[5] = (fast_sin(pitch1) + 1.0f) * 0.5f;
             quad.uv[7] = (fast_sin(pitch1) + 1.0f) * 0.5f;
-            if (pvars->t74 != 0) {
-                alpha = (f32)pvars->t74 / 15.0f * 64.0f;
+            if (pvars->timer != 0) {
+                alpha = (f32)pvars->timer / 15.0f * 64.0f;
             } else {
                 alpha = 64.0f;
             }
@@ -303,7 +268,7 @@ void cone_wave_draw(u8 *moby) {
             fx_quad_draw(&quad, matrix, 0);
         }
     }
-    quad.x78 = fx_tex0(0xE);
+    quad.tex0 = fx_tex0(0xE);
     for (k = 0; k < 3; k++) {
         previous_pitch = previous_yaw = 0.0f;
         for (m = 0; m < 28; m++) {
@@ -323,8 +288,8 @@ void cone_wave_draw(u8 *moby) {
             quad.uv[4] = (f32)m / 28.0f;
             quad.uv[2] = (f32)(m + 1) / 28.0f;
             quad.uv[6] = (f32)(m + 1) / 28.0f;
-            if (pvars->t74 != 0) {
-                faded = quad.uv[5] - (f32)pvars->t74 / 15.0f;
+            if (pvars->timer != 0) {
+                faded = quad.uv[5] - (f32)pvars->timer / 15.0f;
             } else {
                 faded = quad.uv[1];
             }
@@ -332,7 +297,7 @@ void cone_wave_draw(u8 *moby) {
                 faded = 0.0f;
             }
             quad.col[0] = quad.col[1] = quad.col[2] = quad.col[3] = colour_lerp(0x7FC04070, 0xFF0000, faded);
-            pitch = pvars->w[m] * 0.017453292f * rand_range(-1.0f, 1.0f) * pvars->f78 * 3.0f;
+            pitch = ((ConeWaveDamageConeWaveVars *)pvars)->w[m] * 0.017453292f * rand_range(-1.0f, 1.0f) * pvars->unk_78 * 3.0f;
             if (0.027925268f < pitch) {
                 pitch = 0.027925268f;
             }

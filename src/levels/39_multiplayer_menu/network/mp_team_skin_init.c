@@ -2,10 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006CB4D8 */
-typedef struct TeamSkinSkinsRef { s32 skins[8]; } TeamSkinSkinsRef;
-typedef struct TeamSkinColorsRef { s32 colors[22]; } TeamSkinColorsRef;
+typedef struct TeamSkinSkinsRef {
+    /* 0x00 */ s32 skins[8];
+} TeamSkinSkinsRef;
+typedef struct TeamSkinColorsRef {
+    /* 0x00 */ s32 colors[22];
+} TeamSkinColorsRef;
 typedef struct TeamSkinItem {
     s32 type;
     u8 pad4[0x34];
@@ -37,10 +42,9 @@ extern void *mp_menu_init(void *);
 extern s32 text_get(s32);
 extern s32 mp_team_name_get(s32);
 extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
-extern void mp_menu_build_items(u8 *, void *);
+extern void mp_menu_build_items(struct MpTeamSkinScreen *, void *);
 
-/* item_006CB4D8: (item, text, x, y, width, height, count, labels) Prepare the choice list
- * description. */
+/* Prepare the choice list description. */
 static __inline__ void item_006CB4D8(TeamSkinItem *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 count, void *labels)
 {
     item->type = 0;
@@ -51,7 +55,7 @@ static __inline__ void item_006CB4D8(TeamSkinItem *item, s32 text, f32 x, f32 y,
     item->selection = 0;
 }
 
-/* list_006CB4D8: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void list_006CB4D8(TeamSkinPage *page)
 {
     page->type = 0;
@@ -64,16 +68,17 @@ static __inline__ void list_006CB4D8(TeamSkinPage *page)
     page->height = 1.0f;
 }
 
-/* mp_team_skin_init: (storage) Screen 34 (team and skin picker). Build the two selectors from
- * eight colors and 22 skin names. Default to two teams and controller zero. Return the
- * initialized screen. */
-void *mp_team_skin_init(s32 storage)
+/*
+ * Screen 34 (team and skin picker). Build the two selectors from eight colors and 22 skin names.
+ * Default to two teams and controller zero. Return the initialized screen.
+ */
+struct MpTeamSkinScreen *mp_team_skin_init(s32 storage)
 {
-    u8 *screen = (u8 *)storage;
+    struct MpTeamSkinScreen *screen = (struct MpTeamSkinScreen *)storage;
 
     mp_menu_init(screen);
-    *(void **)(screen + 0x60) = mp_team_skin_methods;
-    *(u8 **)(screen + 0x2A4) = screen + 0x2C4;
+    screen->unk_60 = mp_team_skin_methods;
+    screen->unk_2A4 = (u8 *)screen + 0x2C4;
     {
         TeamSkinColorsRef skins = { {
             text_get(0xF22), text_get(0xF23), text_get(0xF24), text_get(0xF25),
@@ -97,10 +102,10 @@ void *mp_team_skin_init(s32 storage)
         page.itemCount = 2;
         mp_menu_build_items(screen, &page);
     }
-    *(s32 *)(screen + 0x2B4) = 2;
-    *(f32 *)(screen + 0x2BC) = 0.5f;
-    *(f32 *)(screen + 0x2C0) = 0.5f;
-    *(s32 *)(screen + 0x2B0) = 0;
+    screen->team_count = 2;
+    screen->unk_2BC = 0.5f;
+    screen->unk_2C0 = 0.5f;
+    screen->unk_2B0 = 0;
     return screen;
 }
 /* localdecomp:end func_L39_006CB4D8 */

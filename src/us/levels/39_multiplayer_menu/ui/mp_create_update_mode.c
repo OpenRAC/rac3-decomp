@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
 
 typedef struct CreateWidgetMethods CreateWidgetMethods;
 typedef struct CreateWidget CreateWidget;
@@ -30,10 +31,10 @@ struct CreateScreen {
 };
 
 /* localdecomp:start func_L39_00699878 */
-extern void func_0019AFD0(s32);
+extern void net_set_mode_defaults_us(s32);
 
 /* Reads a count from its object's vtable (adding 1 unless the mode result is 3), then sets the
- * menu, flag and active fields from that count and the current mode and calls func_0019AFD0 with
+ * menu, flag and active fields from that count and the current mode and calls `net_set_mode_defaults_us` with
  * the count. */
 void mp_create_update_mode_us(CreateScreen *self) {
     CreateWidget *object;
@@ -62,6 +63,6 @@ void mp_create_update_mode_us(CreateScreen *self) {
     } else {
         self->active = 1;
     }
-    func_0019AFD0(self->count);
+    net_set_mode_defaults_us(self->count);
 }
 /* localdecomp:end func_L39_00699878 */

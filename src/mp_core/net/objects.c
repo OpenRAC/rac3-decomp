@@ -2,7 +2,6 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 net_register_objects(void);
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 /* --- end of declarations from other files --- */
 
 typedef struct {
@@ -47,8 +46,6 @@ extern void net_reset_player_slots(void);
 extern s32 dme_begin_object_type(void);
 extern s32 dme_add_object_field(s32 *id, s32 offset, s32 size, s32 type, s32 count, FieldOptions *options);
 extern s32 dme_finish_object_type(s32 *id, const char *name, s32 size);
-extern s32 dme_set_object_callbacks(s32 type, void (*create)(s32, s32), void (*update)(s32, s32, s32),
-                         void (*destroy)(s32, s32));
 extern void net_player_on_create(s32 creator, s32 id);
 extern void net_player_on_change(s32 creator, s32 id, s32 field);
 extern void net_player_on_destroy(s32 creator, s32 id);
@@ -65,11 +62,12 @@ extern s32 net_handle_join_request(void *connection, s32 index, s32 client, void
 extern s32 net_handle_slot_update(void *connection, s32 index, s32 client, void *payload);
 extern s32 net_handle_join_reply(void *connection, s32 index, s32 client, void *payload);
 extern s32 net_handle_talking(void *connection, s32 index, s32 client, void *payload);
-extern s32 dme_register_app_handler(s32 *id, s32 (*receive)(void *connection, s32 index, s32 client, void *payload));
 
 /* localdecomp:start net_register_objects */
-/* net_register_objects: Register the replicated player and game settings fields, their lifecycle
- * callbacks and the four room message handlers. Build the player dirty masks. Return 0. */
+/*
+ * Register the replicated player and game settings fields, their lifecycle callbacks and the four
+ * room message handlers. Build the player dirty masks. Return 0.
+ */
 s32 net_register_objects(void) {
     PlayerData player;
     FieldOptions spawnOptions;

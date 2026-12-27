@@ -5,6 +5,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001dfb40.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_00438D40 */
 typedef struct {
@@ -100,20 +101,20 @@ s32 func_L01_00438E98(void) {
 /* localdecomp:end func_L01_00438E98 */
 
 /* localdecomp:start func_L01_00438EA0 */
-extern unsigned char *moby_array_end;
+extern struct Moby *moby_array_end;
 extern unsigned char *moby_list_last;
 extern unsigned int frame_counter;
 extern unsigned int free_moby_count;
 /* from rac2-decomp's func_L00_00310048 */
-void func_L01_00438EA0(void)
+void count_expired_mobys(void)
 {
-    unsigned char *moby;
+    struct Moby *moby;
     int past_end = 0;
     free_moby_count = 0;
-    for (moby = moby_array_end; moby < moby_list_last; moby += 256) {
-        if ((moby[32] >= 254 && *(unsigned int *)(moby + 160) <= frame_counter) || past_end) {
+    for (moby = moby_array_end; (u8 *)moby < moby_list_last; moby++) {
+        if ((moby->state >= 254 && moby->free_until <= frame_counter) || past_end) {
             free_moby_count++;
-            if (moby[32] == 0xff)
+            if (moby->state == 0xff)
                 past_end = 1;
         }
     }

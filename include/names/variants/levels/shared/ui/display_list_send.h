@@ -4,5 +4,9 @@
 
 #undef display_list_size_max_mp_005FCDF8
 #define display_list_size_max_mp_005FCDF8 D_L39_0024CAE0_005FCDF8
+#undef packet_buffer_swap
+#define packet_buffer_swap func_L39_005FCD78
+#undef packet_wait_flags
+#define packet_wait_flags func_L39_005FCF18
 
 #endif

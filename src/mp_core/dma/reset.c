@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -6,30 +7,34 @@
 /* localdecomp:start sce_dma_reset */
 extern s32 mp_dma_channels[];
 /* libdma: sceDmaReset; 2.9-ee-991111 */
-typedef struct { u8 bytes[0x14]; } DmaDefaults_12D678;
+typedef struct {
+    /* 0x00 */ u8 bytes[0x14];
+} DmaDefaults;
 
 extern void dma_clear_bytes(void *, s32);
 extern s32 dma_set_environment_0013AB78(void *);
 
 extern s32 mp_dma_reset_mask[];
 
-/* sce_dma_reset: Reset the selected DMA channels and apply an empty environment. Enable DMA
- * for mode one. Return the previous enable bit. */
+/*
+ * Reset the selected DMA channels and apply an empty environment. Enable DMA for mode one. Return
+ * the previous enable bit.
+ */
 s32 sce_dma_reset(s32 mode) {
-    DmaDefaults_12D678 defaults;
+    DmaDefaults defaults;
     s32 wasEnabled;
     s32 index;
 
     wasEnabled = *(volatile u32 *)0x1000E000 & 1;
     for (index = 0; index < 10; index++) {
         if (mp_dma_reset_mask[index] != 0) {
-            u32 *channel = (u32 *)mp_dma_channels[index];
-            channel[0x00 / 4] = 0;
-            channel[0x30 / 4] = 0;
-            channel[0x10 / 4] = 0;
-            channel[0x50 / 4] = 0;
-            channel[0x40 / 4] = 0;
-            channel[0x80 / 4] = 0;
+            struct MpDmaChannel *channel = (struct MpDmaChannel *)mp_dma_channels[index];
+            channel->unk_00 = 0;
+            channel->unk_30 = 0;
+            channel->unk_10 = 0;
+            channel->unk_50 = 0;
+            channel->unk_40 = 0;
+            channel->unk_80 = 0;
         }
     }
     *(volatile u32 *)0x1000E010 = 0xFF1F;
@@ -62,8 +67,10 @@ extern u8 mp_dma_stall_destinations[];
 extern u8 mp_dma_fifo_drains[];
 extern DmaEnvironment mp_dma_environment;
 
-/* dma_set_environment: Validate environment and apply the DMA stall, FIFO, release cycle and
- * ring settings. Return zero or a negative error identifying the invalid selector. */
+/*
+ * Validate environment and apply the DMA stall, FIFO, release cycle and ring settings. Return zero
+ * or a negative error identifying the invalid selector.
+ */
 s32 dma_set_environment(DmaEnvironment *environment)
 {
     u32 control;
@@ -115,10 +122,18 @@ s32 dma_set_environment(DmaEnvironment *environment)
 LINKER_REMNANT("asm/mp_core/remnants", func_0013AE30);
 
 /* localdecomp:start mp_sce_dma_send */
-typedef struct { s32 control; u8 pad4[0x1C]; s32 quadwordCount; u8 pad24[0xC]; u32 tagAddress; } DmaChannelRegs;
+typedef struct {
+    /* 0x00 */ s32 control;
+    /* 0x04 */ u8 pad4[0x1C];
+    /* 0x20 */ s32 quadwordCount;
+    /* 0x24 */ u8 pad24[0xC];
+    /* 0x30 */ u32 tagAddress;
+} DmaChannelRegs;
 extern void dma_wait_idle(DmaChannelRegs *);
-/* mp_sce_dma_send: Wait for channel to become idle and start a send from the tag chain,
- * translating scratchpad addresses. */
+/*
+ * Wait for channel to become idle and start a send from the tag chain, translating scratchpad
+ * addresses.
+ */
 void mp_sce_dma_send(DmaChannelRegs *channel, s32 chain) {
     s32 address = dma_encode_address(chain);
     dma_wait_idle(channel);
@@ -137,8 +152,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0013AEA0);
 extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
 extern int func_0012CD60();
-/* dma_stop_channel: Suspend DMA updates while clearing the channel start bit in control.
- * Restore the prior enable and interrupt state and return the old control word. */
+/*
+ * Suspend DMA updates while clearing the channel start bit in control. Restore the prior enable
+ * and interrupt state and return the old control word.
+ */
 u32 dma_stop_channel(volatile u32 *control)
 {
     u32 previous;

@@ -1,21 +1,18 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_12.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
+#include "structs/cutscene.h"
 
-/* NTSC-U counterpart of func_L12_00425A50 (src/levels/12_rilgar/L12_00425A50.c): 0.0733038 -> 0.0610865; 0.0383972 -> 0.0319977; 0.0453786 -> 0.0378155; 0.132645 -> 0.110538; 776 -> 931 */
+/*
+ * NTSC-U version of `rilgar_scene_update`. Constants changed from PAL to NTSC-U: 0.0733038 ->
+ * 0.0610865; 0.0383972 -> 0.0319977; 0.0453786 -> 0.0378155; 0.132645 -> 0.110538; 776 -> 931.
+ */
 /* localdecomp:start func_L12_00422B10 */
-typedef int u128_t_425A50 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_425A50;
-typedef struct {
-    u8 pad0[0x30];
-    s32 mode;
-    s32 timer;
-    u8 pad38[0xC];
-    s16 count;
-    u8 pad46[0x1A0 - 0x46];
-    u8 *mobys[1];
-} PlayingScene;
-extern PlayingScene rilgar_playing_scene_us;
+extern CutscenePlayback rilgar_playing_scene_us;
 extern u8 *D_L12_0023AA30[];
 extern u8 D_L12_001D6AE0_00422B10[4];
 extern u8 D_L12_001D6AE4_00422B10[4];
@@ -24,55 +21,55 @@ extern s32 level_current_us;
 extern u8 rilgar_camera_position_us[];
 __asm__(".extern D_L12_001D6AE0_00422B10, 4");
 extern void cutscene_joint_scale_by_class(void);
-extern void func_003A04A0(void *, s32);
+extern void update_ship_moby_us(void *, s32);
 extern void func_003A26D0(void *);
 extern void draw_callback_add(void *, void *);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 extern void moby_joint2_glow_draw(void *);
 extern void draw_callback2_add(void *, void *);
-extern void func_L01_004210C0(void);
+extern void cutscene_seed_random_on_frame_1(void);
 extern void scene_explosion_spawn(void *, f32, f32, f32);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_0037E1D8(s32);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 rand_below_us(s32);
 extern void rilgar_scene_bolt_fire(u8 *, void *, void *, void *);
 
 /* Runs once over the level's registered mobys (`rilgar_playing_scene_us`) and, by class, sets flag bits, adds
  * draw callbacks and calls `moby_colour_pulse` with per-class colours and sizes. */
 void rilgar_scene_update_us(void) {
     s32 i;
-    u8 *o;
+    struct Moby *o;
     s32 t;
     s32 i2;
     u8 **p;
-    PlayingScene *g;
-    V4_425A50 a;
-    V4_425A50 b;
-    V4_425A50 c;
-    V4_425A50 d;
+    CutscenePlayback *g;
+    vu0_v4 a;
+    vu0_v4 b;
+    vu0_v4 c;
+    vu0_v4 d;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < rilgar_playing_scene_us.count; i++) {
-        o = rilgar_playing_scene_us.mobys[i];
-        if (o != 0 && *(s16 *)(o + 0xAA) == 0xE29) {
-            *(u16 *)(o + 0x34) |= 0x800;
+    for (i = 0; i < rilgar_playing_scene_us.actor_count; i++) {
+        o = rilgar_playing_scene_us.actors[i];
+        if (o != 0 && o->oclass == 0xE29) {
+            o->mode_flags |= 0x800;
         }
-        if (*(s16 *)(o + 0xAA) == 0xD54) {
-            o[0x63] = 0;
+        if (o->oclass == 0xD54) {
+            o->metal_dist = 0;
             for (i2 = 0; D_L12_0023AA30[i2] != 0; i2++) {
                 if (D_L12_0023AA30[i2][0x63] != 0) {
                     D_L12_0023AA30[i2][0x63] = 1;
                 }
             }
-            func_003A04A0(o, 0);
+            update_ship_moby_us(o, 0);
             draw_callback_add(func_003A26D0, o);
         }
         if (o == 0) {
             continue;
         }
-        t = *(s16 *)(o + 0xAA);
+        t = o->oclass;
         if (t == 0xFA0) {
-            if (*(u8 **)(o + 0x68) != 0) {
-                moby_colour_pulse(o, *(u8 **)(o + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+            if (o->pvar != 0) {
+                moby_colour_pulse(o, (u8 *)o->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
             }
         } else if (t == 0x1DEE || t == 0x19BC) {
             moby_colour_pulse(o, D_L12_001D6AE0_00422B10, 0x80505080, 0x80404038, 0.031997703f);
@@ -86,25 +83,25 @@ void rilgar_scene_update_us(void) {
     }
     if (level_current_us == 0xC) {
         g = &rilgar_playing_scene_us;
-        if (g->mode == 2) {
-            for (i = 0; i < rilgar_playing_scene_us.count; i++) {
-                *(s16 *)(rilgar_playing_scene_us.mobys[i] + 0xB4) = 1;
+        if (g->slot == 2) {
+            for (i = 0; i < rilgar_playing_scene_us.actor_count; i++) {
+                ((struct Moby *)rilgar_playing_scene_us.actors[i])->bolts = 1;
             }
-        } else if (g->mode == 3 && g->timer < 0x3A3) {
-            func_L01_004210C0();
-            func_00388830(&a, rilgar_camera_position_us, 10.0f);
-            if (func_0037E1D8(2) == 0) {
-                func_00388830(&b, rilgar_camera_position_us + 0x10, -15.0f);
-                func_00388830(&c, rilgar_camera_position_us + 0x10, -25.0f);
+        } else if (g->slot == 3 && g->frame < 0x3A3) {
+            cutscene_seed_random_on_frame_1();
+            vec_set_length_us(&a, rilgar_camera_position_us, 10.0f);
+            if (rand_below_us(2) == 0) {
+                vec_set_length_us(&b, rilgar_camera_position_us + 0x10, -15.0f);
+                vec_set_length_us(&c, rilgar_camera_position_us + 0x10, -25.0f);
             } else {
-                func_00388830(&b, rilgar_camera_position_us + 0x10, 15.0f);
-                func_00388830(&c, rilgar_camera_position_us + 0x10, 25.0f);
+                vec_set_length_us(&b, rilgar_camera_position_us + 0x10, 15.0f);
+                vec_set_length_us(&c, rilgar_camera_position_us + 0x10, 25.0f);
             }
-            if (func_0037E1D8(5) == 0) {
-                rilgar_scene_bolt_fire(rilgar_playing_scene_us.mobys[0], &a, &b, &c);
+            if (rand_below_us(5) == 0) {
+                rilgar_scene_bolt_fire(rilgar_playing_scene_us.actors[0], &a, &b, &c);
             }
-            if (rilgar_playing_scene_us.timer % 20 == 0 && func_0037E1D8(3) == 0) {
-                *(u128_t_425A50 *)&d = 0;
+            if (rilgar_playing_scene_us.frame % 20 == 0 && rand_below_us(3) == 0) {
+                *(vu0_q *)&d = 0;
                 d.x = 18.0f;
                 d.z = -2.0f;
                 scene_explosion_spawn(&d, 8.0f, 0.5f, 2.0f);

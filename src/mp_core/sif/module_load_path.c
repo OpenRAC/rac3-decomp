@@ -1,20 +1,12 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
+#include "structs/mp_sif_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-typedef struct {
-    s32 lengthOrResult;
-    s32 status;
-    char path[0xFC];
-    char arguments[0xFC];
-} ModulePathPacket;
 
-typedef struct {
-    char bytes[0xFC];
-} ModuleArgumentBlock;
-
-extern ModulePathPacket mp_loader_packet;
+extern struct MpLoaderPacket mp_loader_packet;
 extern u8 mp_loader_client[];
 extern s32 module_loader_bind();
 extern s32 loader_tag_mismatch();
@@ -23,8 +15,10 @@ extern void func_0011D380(void *, void *, s32);
 extern char *func_00120D28(char *, const char *, u32);
 
 /* localdecomp:start module_load_path */
-/* module_load_path: Request loader command for path and up to 252 bytes of arguments from
- * length. Write the start status and return the module ID or error. */
+/*
+ * Request loader command for path and up to 252 bytes of arguments from length. Write the start
+ * status and return the module ID or error.
+ */
 s32 module_load_path(const char *path, s32 length, s32 arguments, s32 *status, s32 command)
 {
     if (module_loader_bind() < 0) {
@@ -34,25 +28,25 @@ s32 module_load_path(const char *path, s32 length, s32 arguments, s32 *status, s
         return 0xFFFEFFFC;
     }
     func_00120D28(mp_loader_packet.path, path, 0xFC);
-    mp_loader_packet.path[0xFB] = 0;
+    mp_loader_packet.unk_103 = 0;
     if (arguments != 0) {
         if (length > 0xFC) {
             *(ModuleArgumentBlock *)mp_loader_packet.arguments = *(ModuleArgumentBlock *)arguments;
-            mp_loader_packet.lengthOrResult = 0xFC;
+            mp_loader_packet.module_id_or_result = 0xFC;
         } else {
             func_0011D380(mp_loader_packet.arguments, (void *)arguments, length);
-            mp_loader_packet.lengthOrResult = length;
+            mp_loader_packet.module_id_or_result = length;
         }
     } else {
         mp_loader_packet.arguments[0] = 0;
-        mp_loader_packet.lengthOrResult = 0;
+        mp_loader_packet.module_id_or_result = 0;
     }
     if (sce_sif_call_rpc(mp_loader_client, command, 0, &mp_loader_packet, 0x200, &mp_loader_packet, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     {
-        s32 result = mp_loader_packet.lengthOrResult;
-        *status = mp_loader_packet.status;
+        s32 result = mp_loader_packet.module_id_or_result;
+        *status = mp_loader_packet.length_or_status;
         return result;
     }
 }
@@ -61,8 +55,10 @@ s32 module_load_path(const char *path, s32 length, s32 arguments, s32 *status, s
 extern s32 module_load_path(const char *, s32, s32, s32 *, s32);
 
 /* localdecomp:start sce_sif_load_module */
-/* sce_sif_load_module: Load path with length bytes of arguments through loader command zero.
- * Return the module ID or error, discarding the start status. */
+/*
+ * Load path with length bytes of arguments through loader command zero. Return the module ID or
+ * error, discarding the start status.
+ */
 s32 sce_sif_load_module(s32 path, s32 length, s32 arguments) {
     u32 status;
 

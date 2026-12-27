@@ -14,6 +14,12 @@
 #define moby_array_003C5F10 D_L01_001E001C_003C5F10
 #undef coll_hit_moby_003C1978
 #define coll_hit_moby_003C1978 D_L01_001EAA18_003C1978
+#undef vec_scale_front
+#define vec_scale_front fe_func_0038CE20
+#undef vec_length_xy_front
+#define vec_length_xy_front fe_func_0038CED8
+#undef fast_atan2_front
+#define fast_atan2_front fe_func_0038D160
 #undef moby_play_sound_003C1978
 #define moby_play_sound_003C1978 func_003A52A0_003C1978
 #undef level_custom_gravity_get_003BEAE0

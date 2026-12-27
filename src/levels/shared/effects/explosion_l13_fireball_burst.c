@@ -2,25 +2,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_13.h"
 #include "names/levels/shared.h"
+#include "structs/globals_effects.h"
+#include "structs/effects_types.h"
 
-typedef struct { float f[4]; } BurstVector __attribute__((aligned(16)));
-typedef struct { int values[6]; } BurstPalette;
-typedef struct {
-    float offset[4];
-    unsigned char colors[16];
-    float radius[3], intensity, falloff;
-    int value34, value38;
-    unsigned char options[4];
-    unsigned short timers[4];
-    unsigned char flags48, flags49;
-} BurstFlashTemplate;
 
 /* localdecomp:start func_L13_0042C630 */
 #include "vu0.h"
 
 extern BurstPalette fireball_burst_first_colours[], fireball_burst_second_colours[];
-extern BurstFlashTemplate fireball_burst_light_template[] __attribute__((aligned(16)));
-extern void func_00282C88(void *);
+extern struct FireballBurstLightTemplate fireball_burst_light_template[] __attribute__((aligned(16)));
 extern float rand_range(float, float);
 extern int rand_below(int);
 extern int colour_swap_channels(unsigned int, int);
@@ -71,13 +61,13 @@ void explosion_l13_fireball_burst(char *parent, char *position, float scale, flo
     }
     if (flash != 0.0f) {
         if (flash > 0.0f) {
-            fireball_burst_light_template[0].radius[1] = flash;
-            fireball_burst_light_template[0].radius[2] = flash;
-            fireball_burst_light_template[0].radius[0] = flash;
+            fireball_burst_light_template[0].unk_24 = flash;
+            fireball_burst_light_template[0].unk_28 = flash;
+            fireball_burst_light_template[0].unk_20 = flash;
         } else {
-            fireball_burst_light_template[0].radius[1] = 13.0f;
-            fireball_burst_light_template[0].radius[2] = 13.0f;
-            fireball_burst_light_template[0].radius[0] = 13.0f;
+            fireball_burst_light_template[0].unk_24 = 13.0f;
+            fireball_burst_light_template[0].unk_28 = 13.0f;
+            fireball_burst_light_template[0].unk_20 = 13.0f;
         }
         light_moby_spawn((char *)fireball_burst_light_template, position, 0, 0);
     }

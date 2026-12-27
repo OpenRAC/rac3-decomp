@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d66b0.h"
 #include "names/variants/levels/shared/weapons/fire_burst_spark_spawn.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_003D8DA0 */
 #include "vu0.h"
@@ -47,10 +48,7 @@ extern s32 D_L01_001DF4F0_003D8E60;
 __asm__(".extern D_L01_001DF4F0_003D8E60, 4");
 extern u8 *particle_type_textures[];
 extern s32 sphere_in_view(void *, s32, f32);
-extern void rand_direction(void *, f32, f32);
 extern s32 rand_below(s32);
-extern s32 rand_int(s32, s32);
-extern f32 rand_range(f32, f32);
 extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void fire_burst_spark_spawn_003D8E60(void *);
@@ -130,24 +128,16 @@ void fire_burst_spawn(void *centre, void *velocity, s32 life, s32 spark_odds, s3
 /* localdecomp:end func_L01_003D8E60 */
 
 /* localdecomp:start func_L01_003D9240 */
-typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0x34 - 0x21];
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    void *pvars;
-} BurnControllerMoby;
 
 typedef struct {
-    BurnControllerMoby *mobys[15];
+    struct Moby *mobys[15];
     s16 count;
     s16 timer;
     f32 radius;
     f32 floor_z;
     u8 pad48[2];
-    u8 b4A;
-    u8 b4B;
+    u8 unk_4A;
+    u8 unk_4B;
 } BurnControllerVars;
 
 extern u16 burn_controller_duration;
@@ -163,9 +153,9 @@ extern void moby_remove(void *);
 /* Updates the burning controller: emits a fire burst on each listed moby that still exists, and
    removes itself when they are all gone or the timer runs out, unless +0x4A asks it to wait for
    +0x4B. */
-void burning_mobys_update(BurnControllerMoby *moby) {
-    BurnControllerVars *vars = moby->pvars;
-    BurnControllerMoby *target;
+void burning_mobys_update(struct Moby *moby) {
+    BurnControllerVars *vars = moby->pvar;
+    struct Moby *target;
     s32 i;
     s32 gone;
     u8 point[0x10];
@@ -175,7 +165,7 @@ void burning_mobys_update(BurnControllerMoby *moby) {
         moby_set_state(moby, 1, -1);
         vars->timer = burn_controller_duration;
         if (vars->floor_z == -100000.0f) {
-            vars->floor_z = raycast_down_height_front((u8 *)moby + 0x10, 0, 0, 0.5f) + 0.1f;
+            vars->floor_z = raycast_down_height_front(&moby->position, 0, 0, 0.5f) + 0.1f;
         }
         break;
     case 1:
@@ -183,14 +173,14 @@ void burning_mobys_update(BurnControllerMoby *moby) {
 
         for (i = 0; vars != 0 && i < vars->count; i++) {
             target = vars->mobys[i];
-            if (target == 0 || target->state == 0xFE || target->state == 0xFD || (target->flags & 2) || target->pvars == 0) {
+            if (target == 0 || target->state == 0xFE || target->state == 0xFD || (target->mode_flags & 2) || target->pvar == 0) {
                 gone++;
             } else {
                 moby_pvar_point_position(target, point);
                 fire_burst_spawn(point, &zero_vector, 30, 7, 6, 2, 0x40, 2, vars->floor_z, vars->radius, -11.0f);
             }
         }
-        if ((!vars->b4A && (gone == vars->count || timer_tick_short(&vars->timer))) || (vars->b4A && vars->b4B)) {
+        if ((!vars->unk_4A && (gone == vars->count || timer_tick_short(&vars->timer))) || (vars->unk_4A && vars->unk_4B)) {
             moby_remove(moby);
         }
         break;

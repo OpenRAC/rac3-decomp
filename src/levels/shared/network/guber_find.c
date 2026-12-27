@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/guber_find.h"
+#include "structs/moby.h"
 
 /* The guber pools (multiplayer network objects). Each of the 8 types has its used and free lists,
    its pool's base, entry count and entry size; the tables are small data in the multiplayer
@@ -230,11 +231,13 @@ void guber_update_all(void) {
 typedef struct {
     Guber base;
     u8 pad18[0x14];
-    u8 f2C;
+    u8 unk_2C;
 } GuberType7;
 
-/* When this console is the host, adds every guber that has no owner to the owned records, except
-   type 7 gubers with their flag at +0x2C set. */
+/*
+ * When this console is the host, adds every guber that has no owner to the owned records, except
+ * type 7 gubers with their flag set.
+ */
 void guber_claim_unowned(void) {
     s32 i;
     Guber *guber;
@@ -246,7 +249,7 @@ void guber_claim_unowned(void) {
             while (guber != 0) {
                 unowned = guber->owner == -1;
                 if (unowned) {
-                    if (((guber->uid & 0xF000000) >> 24) == 7 && ((GuberType7 *)guber)->f2C) {
+                    if (((guber->uid & 0xF000000) >> 24) == 7 && ((GuberType7 *)guber)->unk_2C) {
                         unowned = 0;
                     }
                     if (unowned) {
@@ -287,8 +290,8 @@ s32 moby_get_guber(void *moby) {
 
 /* localdecomp:start func_L39_0061D7F8 */
 /* Stores a guber in the moby's +0x90. */
-void moby_set_guber(s32 guber, void *moby) {
-    *(s32 *)((u8 *)moby + 0x90) = guber;
+void moby_set_guber(s32 guber, struct Moby *moby) {
+    *(s32 *)&moby->guber = guber;
 }
 /* localdecomp:end func_L39_0061D7F8 */
 
@@ -311,8 +314,8 @@ u32 guber_make_uid(s32 type, s32 creator, s32 index) {
 
 /* localdecomp:start func_L39_0061D8B8 */
 /* Returns the guber stored in the moby's +0x90. */
-s32 moby_guber_pointer(void *moby) {
-    return (*(s32 *)((u8 *)moby + 0x90));
+s32 moby_guber_pointer(struct Moby *moby) {
+    return ((s32)moby->guber);
 }
 /* localdecomp:end func_L39_0061D8B8 */
 
@@ -322,8 +325,8 @@ extern GuberVtbl guber_vtable_type1 __attribute__((section(".sdata")));
 typedef struct {
     Guber *used[8];
     Guber *free[8];
-} P_0061D8C0;
-extern P_0061D8C0 guber_used_lists_0061D8C0 __attribute__((section(".sdata")));
+} GuberTypeLists;
+extern GuberTypeLists guber_used_lists_0061D8C0 __attribute__((section(".sdata")));
 
 extern const s32 guber_pool_counts_0061D8C0[8] __attribute__((section(".sdata")));
 
@@ -356,11 +359,7 @@ void guber_pool_init_type1(s32 type) {
 /* localdecomp:start func_L39_0061D9D8 */
 extern u8 guber_pool_type2[];
 extern GuberVtbl guber_vtable_type2 __attribute__((section(".sdata")));
-typedef struct {
-    Guber *used[8];
-    Guber *free[8];
-} P_0061D9D8;
-extern P_0061D9D8 guber_used_lists_0061D9D8 __attribute__((section(".sdata")));
+extern GuberTypeLists guber_used_lists_0061D9D8 __attribute__((section(".sdata")));
 
 extern const s32 guber_pool_counts_0061D9D8[8] __attribute__((section(".sdata")));
 
@@ -393,8 +392,7 @@ void guber_pool_init_type2(s32 type) {
 /* localdecomp:start func_L39_0061DAF0 */
 extern Guber *guber_pool_type3[];
 extern GuberVtbl guber_vtable_type3[] __attribute__((section(".sdata")));
-typedef struct { Guber *used[8]; Guber *free[8]; } T_0061DAF0;
-extern T_0061DAF0 guber_used_lists_0061DAF0 __attribute__((section(".sdata")));
+extern GuberTypeLists guber_used_lists_0061DAF0 __attribute__((section(".sdata")));
 extern const s32 guber_pool_counts_0061DAF0[8] __attribute__((section(".sdata")));
 
 /* Initializes the guber pool of a type (called with 3): sets the pool base, empties the used
@@ -425,8 +423,7 @@ void guber_pool_init_type3(s32 type) {
 /* localdecomp:start func_L39_0061DC08 */
 extern Guber *guber_pool_type4[];
 extern GuberVtbl guber_vtable_type4[] __attribute__((section(".sdata")));
-typedef struct { Guber *used[8]; Guber *free[8]; } T_0061DC08;
-extern T_0061DC08 guber_used_lists_0061DC08 __attribute__((section(".sdata")));
+extern GuberTypeLists guber_used_lists_0061DC08 __attribute__((section(".sdata")));
 extern const s32 guber_pool_counts_0061DC08[8] __attribute__((section(".sdata")));
 
 /* Initializes the guber pool of a type (called with 4): sets the pool base, empties the used
@@ -517,12 +514,6 @@ void guber_pool_init_type6(s32 type) {
 /* localdecomp:end func_L39_0061DE38 */
 
 /* localdecomp:start func_L39_0061DF50 */
-/* The used and free list heads of the 8 guber types, as one table. */
-typedef struct {
-    Guber *used[8];
-    Guber *free[8];
-} GuberTypeLists;
-
 extern GuberTypeLists guber_used_lists_0061DF50 __attribute__((section(".sdata")));
 extern const s32 guber_pool_counts_0061DF50[8] __attribute__((section(".sdata")));
 extern Guber guber_pool_type7[];

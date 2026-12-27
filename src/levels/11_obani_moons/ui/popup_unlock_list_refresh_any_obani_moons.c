@@ -3,10 +3,10 @@
 #include "names/levels/data_11.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L11_00472AD8 */
-typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_472AD8;
-extern E_472AD8 popup_unlock_list_any[];
+extern struct PopupUnlockListAny popup_unlock_list_any[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 extern s32 challenge_mode_active();
@@ -17,20 +17,20 @@ void popup_unlock_list_refresh_any_obani_moons(void) {
     s32 i;
 
     i = 0;
-    while (popup_unlock_list_any[i].f0 != 0) {
-        switch (popup_unlock_list_any[i].mode) {
+    while (popup_unlock_list_any[i].key != 0) {
+        switch (popup_unlock_list_any[i].kind) {
         case 0:
-            popup_unlock_list_any[i].flag = (popup_seen_bits[popup_unlock_list_any[i].c.bit >> 2] & (1 << (popup_unlock_list_any[i].c.bit & 31))) || challenge_mode_active();
+            popup_unlock_list_any[i].flag = (popup_seen_bits[(u32)popup_unlock_list_any[i].bit >> 2] & (1 << ((u32)popup_unlock_list_any[i].bit & 31))) || challenge_mode_active();
             break;
         case 1: {
             s32 k;
             popup_unlock_list_any[i].flag = 0;
-            for (k = 0; popup_unlock_list_any[i].c.list[k] != 0; k++)
-                popup_unlock_list_any[i].flag = popup_unlock_list_any[i].flag || (popup_seen_bits[popup_unlock_list_any[i].c.list[k] >> 2] & (1 << (popup_unlock_list_any[i].c.list[k] & 31))) || challenge_mode_active();
+            for (k = 0; ((u32 *)popup_unlock_list_any[i].bit)[k] != 0; k++)
+                popup_unlock_list_any[i].flag = popup_unlock_list_any[i].flag || (popup_seen_bits[((u32 *)popup_unlock_list_any[i].bit)[k] >> 2] & (1 << (((u32 *)popup_unlock_list_any[i].bit)[k] & 31))) || challenge_mode_active();
             break;
         }
         case 2:
-            popup_unlock_list_any[i].flag = (popup_seen_bits[popup_unlock_list_any[i].c.bit >> 2] & (1 << (popup_unlock_list_any[i].c.bit & 31))) || challenge_mode_active();
+            popup_unlock_list_any[i].flag = (popup_seen_bits[(u32)popup_unlock_list_any[i].bit >> 2] & (1 << ((u32)popup_unlock_list_any[i].bit & 31))) || challenge_mode_active();
             /* The two wraps give gcse's `i + 1` temporary 12 references, so it outranks the inner loop's flag temporary. */
             do { do { goto next; } while (0); } while (0);
         case 3:

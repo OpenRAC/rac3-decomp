@@ -31,7 +31,7 @@ char *func_0011A9B8(char *buffer, s32 size, StdioFile *stream) {
             length = stream->available;
         }
         input = stream->current;
-        if (length > (u32)size)
+        if (length > size)
             length = size;
         newline = func_0011D20C(input, 10, length);
         if (newline != 0) {

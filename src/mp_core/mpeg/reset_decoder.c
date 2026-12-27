@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/boot_elf_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 int mpeg_request_input(int x);
@@ -11,28 +12,34 @@ typedef struct {
     s32 ended;
     s32 pendingCount;
     s32 outputState;
-    u8 pC[0x98 - 0xC];
+    u8 unk_0C[0x98 - 0xC];
     s32 lastPts;
-    u8 p9C[0xC0 - 0x9C];
+    u8 unk_9C[0xC0 - 0x9C];
     s32 firstOutput;
-    u8 pC4[0x128 - 0xC4];
+    u8 unk_C4[0x128 - 0xC4];
     s32 pictureIndex;
-    u8 p12C[0x858 - 0x12C];
+    u8 unk_12C[0x858 - 0x12C];
     s32 mpeg2;
-    u8 p85C[0x878 - 0x85C];
+    u8 unk_85C[0x878 - 0x85C];
     s32 aborted;
 } MpegPlayback;
 
 typedef struct {
-    u8 p0[8];
+    u8 unk_00[8];
     s32 frameIndex;
-    u8 pC[0x40 - 0xC];
+    u8 unk_0C[0x40 - 0xC];
     MpegPlayback *decoder;
 } MpegHandle;
 
 extern void mpeg_reset_ipu(MpegPlayback *);
 
-/* mpeg_reset_decoder: Reset playback counters and the IPU for a new stream on handle. Return 1. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} ResetDecoderDecoder;
+
+
+/* Reset playback counters and the IPU for a new stream on handle. Return 1. */
 s32 mpeg_reset_decoder(MpegHandle *handle) {
     MpegPlayback *decoder = handle->decoder;
     u32 control;
@@ -54,17 +61,17 @@ s32 mpeg_reset_decoder(MpegHandle *handle) {
 /* localdecomp:end mpeg_reset_decoder */
 
 /* localdecomp:start mpeg_sequence_ended */
-/* mpeg_sequence_ended: Return the end flag from the decoder attached to handle. */
-s32 mpeg_sequence_ended(u8 *handle) {
-    return *(s32 *)(*(u8 **)(handle + 0x40));
+/* Return the end flag from the decoder attached to handle. */
+s32 mpeg_sequence_ended(struct VideoDecMpeg *handle) {
+    return *(s32 *)(handle->work);
 }
 /* localdecomp:end mpeg_sequence_ended */
 
 /* localdecomp:start mpeg_no_pending_pictures */
-/* mpeg_no_pending_pictures: Return whether handle has no pending pictures to drain. */
-s32 mpeg_no_pending_pictures(void *handle) {
-    u8 *decoder = *(u8 **)((u8 *)handle + 0x40);
-    return *(s32 *)(decoder + 4) == 0;
+/* Return whether handle has no pending pictures to drain. */
+s32 mpeg_no_pending_pictures(struct VideoDecMpeg *handle) {
+    ResetDecoderDecoder *decoder = handle->work;
+    return decoder->unk_04 == 0;
 }
 /* localdecomp:end mpeg_no_pending_pictures */
 
@@ -87,8 +94,10 @@ typedef struct {
     MpegCallbackTable *table;
 } MpegCallbackOwner;
 
-/* mpeg_set_callback: Install callback and user data at index in the owner's handler table. Save
- * the caller's global pointer and return the previous function. */
+/*
+ * Install callback and user data at index in the owner's handler table. Save the caller's global
+ * pointer and return the previous function.
+ */
 void *mpeg_set_callback(MpegCallbackOwner *owner, s32 index, void *callback, void *user) {
     MpegCallbackTable *table = owner->table;
     void *previous = table->handlers[index].func;
@@ -108,7 +117,7 @@ LINKER_REMNANT("asm/mp_core/remnants", func_001433C0);
 #include "cpu.h"
 #include "cpu.h"
 typedef struct {
-    s32 (*fn)();
+    s32 (*callback)();
     s32 arg;
     void *gp;
 } MpegHandler;
@@ -121,8 +130,10 @@ typedef struct {
     MpegCallbacks *callbacks;
 } MpegCallbackHandle;
 
-/* mpeg_dispatch_callback: Select a callback on handle by the first word of event and restore
- * its global pointer for the call. Return its result or zero if absent. */
+/*
+ * Select a callback on handle by the first word of event and restore its global pointer for the
+ * call. Return its result or zero if absent.
+ */
 s32 mpeg_dispatch_callback(s32 handle, s32 *event)
 {
     MpegCallbackHandle *owner = (MpegCallbackHandle *)handle;
@@ -134,7 +145,7 @@ s32 mpeg_dispatch_callback(s32 handle, s32 *event)
     if (owner != 0) {
         table = owner->callbacks;
         if (table != 0) {
-            callback = table->entries[*event].fn;
+            callback = table->entries[*event].callback;
             if (callback != 0) {
                 savedGp = CpuSwapGp(table->entries[*event].gp);
                 result = callback(handle, event, table->entries[*event].arg);
@@ -155,13 +166,21 @@ typedef struct {
     s32 gp;
 } MpegInputCallback;
 
-/* mpeg_request_input: Issue event 1 to request more stream data from handle's input callback.
- * Return 1 even when no callback is installed. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+} ResetDecoderTable;
+
+
+/*
+ * Issue event 1 to request more stream data from handle's input callback. Return 1 even when no
+ * callback is installed.
+ */
 int mpeg_request_input(int handle) {
     s32 event[8];
     event[0] = 1;
     if (handle != 0) {
-        MpegInputCallback *table = *(MpegInputCallback **)(handle + 0x40);
+        MpegInputCallback *table = ((struct VideoDecMpeg *)handle)->work;
         if (table != 0) {
             s32 (*callback)(int, s32 *, s32) = table->fn;
             if (callback != 0) {
@@ -169,7 +188,7 @@ int mpeg_request_input(int handle) {
                 s32 callbackResult;
                 void *callbackGp;
                 savedGp = CpuSwapGp((void *)table->gp);
-                callbackResult = callback(handle, event, *(s32 *)((u8 *)table + event[0] * 12 + 0x10));
+                callbackResult = callback(handle, event, ((ResetDecoderTable *)((u8 *)table + event[0] * 12))->unk_10);
                 callbackGp = CpuSwapGp(savedGp);
             }
         }

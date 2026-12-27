@@ -4,21 +4,13 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L39_0057D548 */
-/*
- * config_value_set: One handler of the menu's name/value command chain (`mp_news_apply_setting` tries
- * the handlers in turn). Reads the integer in text (`mp_atoi`). If the command name matches
- * the first string (`config_key_enable_cs`) it stores the value in `consistency_check_config`.unk0; if it matches the
- * second (`config_key_enable_csdc`), in unk4; if it begins with the five characters at `config_key_csblk_prefix` it
- * reads an index from the rest of the name and stores the value in the 0xC0-entry table unkC
- * when the index is below 0xC0. Always returns 0.
- */
 extern u8 config_key_enable_cs[];
 extern u8 config_key_enable_csdc[];
 extern u8 config_key_csblk_prefix[];
 typedef struct {
     s32 first;
     s32 second;
-    s32 unk8;
+    s32 unk_08;
     s32 indexed[0xC0];
 } ConsistencyCheckConfig;
 
@@ -27,6 +19,11 @@ extern s32 mp_atoi(s32);
 extern s32 mp_strcmp(s32, s32);
 extern s32 mp_strncmp(u8 *, u8 *, s32);
 
+/*
+ * Sets one value of the consistency check from a name and a text. One handler of the menu's
+ * name/value command chain (`mp_news_apply_setting` tries the handlers in turn). Reads the integer
+ * in text (`mp_atoi`).
+ */
 s32 config_value_set(s32 name, s32 text) {
     s32 value = mp_atoi(text);
     u32 index;

@@ -5,17 +5,22 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/render/mp_kill_feed_draw.h"
+#include "structs/globals_network.h"
+#include "structs/mp_match.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L39_0066FC08 */
-typedef struct { s32 a, b, c, d, e; } S_0066FC08_E;
-typedef struct { char pad[0x1AC]; S_0066FC08_E e[3]; } S_0066FC08_G;
+typedef struct {
+    /* 0x000 */ char pad[0x1AC];
+    /* 0x1AC */ struct MpScoreTableUnk1AC e[3];
+} S_0066FC08_G;
 
 extern s32 hud_gui_update_blocked_mp;
 extern s32 *mp_local_player_count;
 extern s32 font_index_mp;
 extern S_0066FC08_G mp_score_table;
 extern s32 mp_kill_feed_kinds[];
-extern u8 *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 extern u8 mp_kill_message_format[];
 __asm__(".extern D_L39_002463C8, 8");
 __asm__(".extern D_L39_00246408, 8");
@@ -49,14 +54,14 @@ s32 mp_kill_feed_draw(void) {
         saved_context = font_index_mp;
         if (*mp_local_player_count >= 2) font_select(1);
         for (i = 0; i < (*mp_local_player_count >= 3 ? 2 : 3); i++) {
-            if (mp_score_table.e[i].e > 0) continue;
-            if (mp_score_table.e[i].d == 0) continue;
-            victim = mp_score_table.e[i].b;
-            killer = mp_score_table.e[i].a;
+            if (mp_score_table.e[i].unk_10 > 0) continue;
+            if (mp_score_table.e[i].unk_0C == 0) continue;
+            victim = mp_score_table.e[i].victim;
+            killer = mp_score_table.e[i].killer;
             if (victim >= 0 && killer >= 0) {
                 fy = (f32)y;
                 y += line_height;
-                mp_sprintf(text, mp_kill_message_format, mp_match_settings_ptr + killer * 16, text_get(mp_kill_verb_text_ids[mp_kill_feed_kinds[i * 5]]), mp_match_settings_ptr + victim * 16);
+                mp_sprintf(text, mp_kill_message_format, mp_match_settings_ptr->names[killer], text_get(mp_kill_verb_text_ids[mp_kill_feed_kinds[i * 5]]), mp_match_settings_ptr->names[victim]);
                 font_print_scaled_no_shadow((s32)0x90FFFFFF, text, 15.0f, fy, mp_strlen(text), scale);
             } else if (killer < -1) {
                 u8 *source_name;
@@ -65,7 +70,7 @@ s32 mp_kill_feed_draw(void) {
                 fy = (f32)y;
                 y += line_height;
                 source_name = text_get(mp_kill_source_name_text_ids[source_index]);
-                mp_sprintf(text, mp_kill_message_format, source_name, text_get(mp_kill_verb_text_ids[mp_kill_feed_kinds[i * 5]]), mp_match_settings_ptr + victim * 16);
+                mp_sprintf(text, mp_kill_message_format, source_name, text_get(mp_kill_verb_text_ids[mp_kill_feed_kinds[i * 5]]), mp_match_settings_ptr->names[victim]);
                 font_print_scaled_no_shadow((s32)0x90FFFFFF, text, 15.0f, fy, mp_strlen(text), scale);
             }
         }
@@ -78,21 +83,17 @@ s32 mp_kill_feed_draw(void) {
 /* localdecomp:end func_L39_0066FC08 */
 
 /* localdecomp:start func_L39_0066FF08 */
-typedef struct { char pad[0x1A8]; s32 f1A8; } MpMatchResultView;
+typedef struct {
+    /* 0x000 */ char pad[0x1A8];
+    /* 0x1A8 */ s32 team;
+} MpMatchResultView;
 
-extern s32 hud_gui_update_blocked_mp;
 extern MpMatchResultView mp_match_result;
 extern s32 D_L39_00352B2C[];
 extern u8 D_L39_00246428_0066FF08[];
-extern s32 *mp_local_player_count;
-extern s32 font_index_mp;
 extern s32 mp_last_local_player_index;
-typedef struct { s32 w; s32 h; } MpScreenSize;
-extern MpScreenSize screen_width_l39;
-extern void font_select(s32);
-extern u8 *text_get(s32);
+extern ScreenExtent screen_width_l39;
 extern char *mp_team_name_get(s32);
-extern s32 mp_sprintf(u8 *, u8 *, ...);
 extern void font_string_width_unscaled(void);
 extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
 extern void hud_box_frame_draw(s32, s32, f32, f32, f32, f32);
@@ -113,10 +114,10 @@ s32 mp_match_result_banner_draw(void) {
         return 0;
     }
     color = 0x8066CCFF;
-    if (mp_match_result.f1A8 != -1 && D_L39_00352B2C[0] != 1) {
-        mp_sprintf((u8 *)text, text_get(0x1B9F), mp_team_name_get(mp_match_result.f1A8));
+    if (mp_match_result.team != -1 && D_L39_00352B2C[0] != 1) {
+        mp_sprintf(text, text_get(0x1B9F), mp_team_name_get(mp_match_result.team));
     } else {
-        mp_sprintf((u8 *)text, D_L39_00246428_0066FF08, text_get(0x185E));
+        mp_sprintf(text, D_L39_00246428_0066FF08, text_get(0x185E));
     }
     saved_context = font_index_mp;
     if (*mp_local_player_count >= 2) font_select(1);

@@ -1,15 +1,18 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_0066CB78 */
 typedef union {
     u8 b[8];
     u32 w[2];
 } ElectDecodeBuf;
-typedef struct { s32 f0; s32 f4; } ElectClientLink;
-typedef struct { u8 p0[0x19E4]; u8 b19E4; u8 p19E5[0x2558 - 0x19E5]; ElectClientLink *f2558; } ElectPlayer;
-extern ElectPlayer *mp_player_objects[] __attribute__((section(".sdata")));
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+} ElectClientLink;
+extern struct MpHero *mp_player_objects[] __attribute__((section(".sdata")));
 extern u8 hero_value_decode_table[];
 
 /* Reads the encrypted 32-bit value whose index byte is at q: gathers 8 table bytes chosen by the
@@ -64,18 +67,18 @@ s32 guber_type7_elect_client(void *guber) {
         pick += uid >> 28;
     }
     for (i = 0; i < 8; i++) {
-        ElectPlayer *p = mp_player_objects[i];
+        struct MpHero *p = mp_player_objects[i];
         if (p != 0) {
-            if ((eligible = !DecEq_0066CB78(&p->b19E4, 0x92) && p->f2558 != 0 && p->f2558->f4 != 0)) {
+            if ((eligible = !DecEq_0066CB78(&p->state, 0x92) && p->net_data != 0 && ((ElectClientLink *)p->net_data)->unk_04 != 0)) {
                 count++;
             }
         }
     }
     pick = pick % count;
     for (i = 0; i < 8; i++) {
-        ElectPlayer *p = mp_player_objects[i];
+        struct MpHero *p = mp_player_objects[i];
         if (p != 0) {
-            if ((eligible = !DecEq_0066CB78(&p->b19E4, 0x92) && p->f2558 != 0 && p->f2558->f4 != 0)) {
+            if ((eligible = !DecEq_0066CB78(&p->state, 0x92) && p->net_data != 0 && ((ElectClientLink *)p->net_data)->unk_04 != 0)) {
                 seen++;
                 if (seen == pick) {
                     break;
@@ -83,6 +86,6 @@ s32 guber_type7_elect_client(void *guber) {
             }
         }
     }
-    return mp_player_objects[i]->f2558->f0;
+    return ((ElectClientLink *)mp_player_objects[i]->net_data)->unk_00;
 }
 /* localdecomp:end func_L39_0066CB78 */

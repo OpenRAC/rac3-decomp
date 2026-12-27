@@ -1,33 +1,19 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_004EB978 (src/levels/shared/L01_004E8EE0.c). */
+#include "structs/hero.h"
 #include "common.h"
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern u8 hero_us[];
+extern struct Hero hero_us;
 #include "vu0.h"
 #include "vu0.h"
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern u8 hero_us[];
-extern u8 hero_us[];
 #include "vu0.h"
-extern u8 hero_us[];
-extern u8 hero_us[];
 #include "vu0.h"
-extern u8 hero_us[];
-extern u8 hero_us[];
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L01_004E7BA8 */
 #include "vu0.h"
-typedef struct { Vec4 row[3]; } HeroHandMatrix;
+typedef struct {
+    /* 0x00 */ GatlingVec4 row[3];
+} HeroHandMatrix;
 typedef struct {
     u8 pad0[0x1D8];
     s32 state_timer;
@@ -42,52 +28,53 @@ typedef struct {
     s32 history_count;
     s32 smoothing;
 } HeroHandSmoothing;
-extern u8 hero_us[];
 /* level data read through $gp: 0x1DBD34 in level 01, elsewhere in some levels (0x1DBC74 in 19) */
 __asm__(".extern D_L01_001DBD74, 4");
 extern s32 D_L01_001DBD74;
-extern void func_00388E58(void *, void *);
+extern void copy_matrix_rows3_us(void *, void *);
 extern void mat3_normalize_columns(void *);
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern f32 mat3_abs_difference(f32 a[][4], f32 b[][4]);
-extern void func_003BF360(Vec4 *, Vec4 *);
-/* hero_hand_smooth: keeps the last 16 hand matrices (history_next, history_count) and, when enabled,
- * sets the held object's matrix (self + 0xF0) to the average of the last n (2 to 7, 3 while firing
- * early): each scored by its summed difference from the others, the outliers left out when only one
- * or two stand out. */
-void func_L01_004E7BA8(u8 *self, void *matrix, s32 enabled) {
-    Vec4 sum[4];
+extern void matrix_to_angles_us(GatlingVec4 *, GatlingVec4 *);
+/*
+ * Keeps the last 16 hand matrices (history_next, history_count) and, when enabled, sets the held
+ * object's matrix (self + 0xF0) to the average of the last n (2 to 7, 3 while firing early): each
+ * scored by its summed difference from the others, the outliers left out when only one or two
+ * stand out.
+ */
+void hero_hand_smooth_us(u8 *self, void *matrix, s32 enabled) {
+    GatlingVec4 sum[4];
     f32 scores[16]; /* never cleared, as in retail */
     s32 i, j, k, n;
     s32 good, used;
     f32 best;
 
-    func_00388E58(&((HeroHandSmoothing *)hero_us)->history[((HeroHandSmoothing *)hero_us)->history_next], matrix);
-    mat3_normalize_columns(&((HeroHandSmoothing *)hero_us)->history[((HeroHandSmoothing *)hero_us)->history_next]);
-    ((HeroHandSmoothing *)hero_us)->history_next = (((HeroHandSmoothing *)hero_us)->history_next + 1) % 16;
-    ((HeroHandSmoothing *)hero_us)->history_count++;
-    if (((HeroHandSmoothing *)hero_us)->history_count > 16) {
-        ((HeroHandSmoothing *)hero_us)->history_count = 16;
+    copy_matrix_rows3_us(&((HeroHandSmoothing *)(&hero_us))->history[((HeroHandSmoothing *)(&hero_us))->history_next], matrix);
+    mat3_normalize_columns(&((HeroHandSmoothing *)(&hero_us))->history[((HeroHandSmoothing *)(&hero_us))->history_next]);
+    hero_us.item_history_next = (hero_us.item_history_next + 1) % 16;
+    hero_us.item_history_count++;
+    if (hero_us.item_history_count > 16) {
+        hero_us.item_history_count = 16;
     }
     if (!enabled) return;
     for (k = 2; k >= 0; k--) qzero(&sum[k]);
-    if (((HeroHandSmoothing *)hero_us)->state == 2) D_L01_001DBD74 = 5;
+    if (hero_us.state == 2) D_L01_001DBD74 = 5;
     else D_L01_001DBD74 = 7;
-    if (((HeroHandSmoothing *)hero_us)->smoothing < D_L01_001DBD74) ((HeroHandSmoothing *)hero_us)->smoothing++;
-    else if (((HeroHandSmoothing *)hero_us)->smoothing > D_L01_001DBD74) ((HeroHandSmoothing *)hero_us)->smoothing--;
-    n = ((HeroHandSmoothing *)hero_us)->smoothing;
+    if (hero_us.item_history_delay < D_L01_001DBD74) hero_us.item_history_delay++;
+    else if (hero_us.item_history_delay > D_L01_001DBD74) hero_us.item_history_delay--;
+    n = hero_us.item_history_delay;
     if (n < 2) n = 2;
-    if (((HeroHandSmoothing *)hero_us)->firing && ((HeroHandSmoothing *)hero_us)->state_timer < 10 && n > 3) n = 3;
-    if (((HeroHandSmoothing *)hero_us)->history_count < n) return;
+    if (hero_us.firing && ((HeroHandSmoothing *)(&hero_us))->state_timer < 10 && n > 3) n = 3;
+    if (hero_us.item_history_count < n) return;
     good = 0;
     for (i = 0; i < n; i++) {
         s32 back = i - 15;
-        s32 row = (((HeroHandSmoothing *)hero_us)->history_next - back) % 16;
+        s32 row = (hero_us.item_history_next - back) % 16;
         for (j = 0; j < n; j++) {
             if (i != j) {
                 s32 back2 = j - 15;
-                s32 other = (((HeroHandSmoothing *)hero_us)->history_next - back2) % 16;
-                scores[i] += mat3_abs_difference((f32 (*)[4])&((HeroHandSmoothing *)hero_us)->history[row], (f32 (*)[4])&((HeroHandSmoothing *)hero_us)->history[other]);
+                s32 other = (hero_us.item_history_next - back2) % 16;
+                scores[i] += mat3_abs_difference((f32 (*)[4])&((HeroHandSmoothing *)(&hero_us))->history[row], (f32 (*)[4])&((HeroHandSmoothing *)(&hero_us))->history[other]);
             }
         }
     }
@@ -98,14 +85,14 @@ void func_L01_004E7BA8(u8 *self, void *matrix, s32 enabled) {
     for (i = 0; i < n; i++) {
         if (!(scores[i] > best * 0.2f && good > 0 && good < 3)) {
             s32 back = i - 15;
-            s32 row = (((HeroHandSmoothing *)hero_us)->history_next - back) % 16;
+            s32 row = (hero_us.item_history_next - back) % 16;
             used++;
             for (k = 0; k < 3; k++) {
-                vec_add_ab(&sum[k], &sum[k], &((HeroHandSmoothing *)hero_us)->history[row].row[k]);
+                vec_add_ab(&sum[k], &sum[k], &((HeroHandSmoothing *)(&hero_us))->history[row].row[k]);
             }
         }
     }
-    for (k = 0; k < 3; k++) func_003886E8(&sum[k], &sum[k], 1.0f / (f32)used);
-    func_003BF360(sum, (Vec4 *)(self + 0xF0));
+    for (k = 0; k < 3; k++) vec_scale_us(&sum[k], &sum[k], 1.0f / (f32)used);
+    matrix_to_angles_us(sum, (GatlingVec4 *)(self + 0xF0));
 }
 /* localdecomp:end func_L01_004E7BA8 */

@@ -1,10 +1,11 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
+#include "structs/moby.h"
 
 /* declared by functions of L20_003368E0.c, which this file was cut from */
 extern s32 lightning_l20_bolt_fade_end_frames;
-extern void lightning_l20_bolt_step(void *);
+extern void lightning_l20_bolt_step(struct Moby *);
 
 /* localdecomp:start func_L20_00337140 */
 #include "vu0.h"
@@ -37,8 +38,8 @@ extern s32 colour_lerp(s32, s32, f32);
 /* Advances the lightning bolt by one frame: counts its timer down, drifts the middle points and
    the fork points, keeps each fork attached to its starting point, and fades the color through
    three stages (0 once nearly expired). */
-void lightning_l20_bolt_step(void *moby) {
-    LightningL20BoltStepVars *pvars = *(LightningL20BoltStepVars **)((u8 *)moby + 0x68);
+void lightning_l20_bolt_step(struct Moby *moby) {
+    LightningL20BoltStepVars *pvars = moby->pvar;
     s32 i;
     s32 segment;
     s32 fork;
@@ -76,7 +77,7 @@ typedef struct {
     vu0_v4 v[4];
     u32 color[4];
     f32 uv[4][2];
-    unsigned long u70, texture, u80, mode;
+    unsigned long unk_70, texture, unk_80, mode;
 } LightningL20BoltQuad;
 typedef struct {
     u8 pad0[0x14];
@@ -119,7 +120,7 @@ static __inline__ void copy_3372C8(void *dest, void *src) {
 
 /* Draw callback for the lightning bolt: renders the main path and its four forks as textured
    quads that turn to face the camera, 0.1 units to each side of the points. */
-void lightning_l20_bolt_draw(void *moby) {
+void lightning_l20_bolt_draw(struct Moby *moby) {
     LightningL20BoltQuad quads[3];
     vu0_v4 matrix[3];
     vu0_v4 position;
@@ -140,12 +141,12 @@ void lightning_l20_bolt_draw(void *moby) {
     unsigned long alpha;
     u8 *fork_start;
 
-    pvars = *(LightningL20BoltDrawVars **)((u8 *)moby + 0x68);
+    pvars = moby->pvar;
     D_L20_001DBCA0 |= 1;
     matrix_from_angles(matrix, &pvars->rotation);
     matrix_transpose_rotation(inverse, matrix);
-    position = *(vu0_v4 *)((u8 *)moby + 0x10);
-    vec_sub_ba(&camera_local, &final_boss_camera_position, (u8 *)moby + 0x10);
+    position = moby->position;
+    vec_sub_ba(&camera_local, &final_boss_camera_position, &moby->position);
     vec_rotate_by_matrix(&camera_local, &camera_local, inverse);
     texture = fx_tex0(lightning_l20_bolt_texture);
     alpha = (unsigned long)lightning_l20_bolt_blend_a
@@ -153,9 +154,9 @@ void lightning_l20_bolt_draw(void *moby) {
         | ((unsigned long)lightning_l20_bolt_blend_c << 4)
         | ((unsigned long)lightning_l20_bolt_blend_d << 6)
         | (0x8000L << 24);
-    quads[0].u80 = quads[1].u80 = quads[2].u80 = 0xFF9000000260UL;
+    quads[0].unk_80 = quads[1].unk_80 = quads[2].unk_80 = 0xFF9000000260UL;
     quads[0].texture = quads[1].texture = quads[2].texture = texture;
-    quads[0].u70 = quads[1].u70 = quads[2].u70 = 0;
+    quads[0].unk_70 = quads[1].unk_70 = quads[2].unk_70 = 0;
     quads[0].mode = quads[1].mode = quads[2].mode = alpha;
     for (vertex = 0; vertex < 4; vertex++) {
         quads[0].uv[vertex][1] = quads[1].uv[vertex][1] = quads[2].uv[vertex][1] = D_L20_001DCAF0_003372C8[vertex][1];

@@ -6,11 +6,13 @@
 
 /* localdecomp:start func_L39_004B9160 */
 extern s32 ssl_read(void *, u8 *, s32);
-extern s32 *func_L01_003E4008(void);
+extern s32 *moby_remove_forward(void);
 extern s32 dnas_socket_error(s32);
 
-/* dnas_ssl_read: Read up to len bytes into buf through ssl, stopping at EOF. Return bytes read
- * or a negative DNAS error. */
+/*
+ * Read up to len bytes into buf through ssl, stopping at EOF. Return bytes read or a negative DNAS
+ * error.
+ */
 s32 dnas_ssl_read(void *ssl, u8 *buf, s32 len) {
     s32 remaining;
     s32 received;
@@ -18,8 +20,8 @@ s32 dnas_ssl_read(void *ssl, u8 *buf, s32 len) {
     for (remaining = len; remaining > 0; remaining -= received, buf += received) {
         received = ssl_read(ssl, buf, remaining);
         if (received < 0) {
-            if (*func_L01_003E4008() == 0x71) {
-                return dnas_socket_error(*func_L01_003E4008());
+            if (*moby_remove_forward() == 0x71) {
+                return dnas_socket_error(*moby_remove_forward());
             }
             return -0x262;
         }
@@ -34,8 +36,10 @@ s32 dnas_ssl_read(void *ssl, u8 *buf, s32 len) {
 /* localdecomp:start func_L39_004B9218 */
 extern s64 font_fit_scale_thunk(s32, void *, s32, s32);
 
-/* dnas_socket_read: Receive up to len bytes from fd into buf, stopping at EOF. Return the count
- * or a negative DNAS error. */
+/*
+ * Receive up to len bytes from fd into buf, stopping at EOF. Return the count or a negative DNAS
+ * error.
+ */
 s32 dnas_socket_read(s32 fd, u8 *buf, s32 len) {
     s32 remaining;
     s32 received;
@@ -43,7 +47,7 @@ s32 dnas_socket_read(s32 fd, u8 *buf, s32 len) {
     for (remaining = len; remaining > 0; remaining -= received, buf += received) {
         received = font_fit_scale_thunk(fd, buf, remaining, 0);
         if (received < 0) {
-            return dnas_socket_error(*func_L01_003E4008());
+            return dnas_socket_error(*moby_remove_forward());
         }
         if (received == 0) {
             break;
@@ -61,8 +65,10 @@ extern s32 dnas_ssl_enabled;
 extern void *dnas_ssl_connection;
 extern s32 dnas_socket;
 
-/* dnas_transport_read: Read len bytes into buf using the configured transport and timeout.
- * Return bytes read or a negative error. */
+/*
+ * Read len bytes into buf using the configured transport and timeout. Return bytes read or a
+ * negative error.
+ */
 s32 dnas_transport_read(u8 *buf, s32 len) {
     s32 alarm_id;
     s32 received;
@@ -83,11 +89,13 @@ s32 dnas_transport_read(u8 *buf, s32 len) {
 /* localdecomp:start func_L39_004B9350 */
 extern s32 SSL_shutdown(void *);
 extern void ssl_connection_free(void *);
-extern s32 func_L01_00422FE0(s32, s32);
+extern s32 text_screen_enter_callback(s32, s32);
 extern s32 dnas_connected;
 
-/* dnas_transport_close: Shut down SSL and close the active socket under the timeout. Clear the
- * connected flag and return zero. */
+/*
+ * Shut down SSL and close the active socket under the timeout. Clear the connected flag and return
+ * zero.
+ */
 s32 dnas_transport_close(void) {
     s32 alarm_id;
 
@@ -100,7 +108,7 @@ s32 dnas_transport_close(void) {
         }
     }
     if (dnas_socket >= 0) {
-        func_L01_00422FE0(dnas_socket, 0);
+        text_screen_enter_callback(dnas_socket, 0);
         dnas_socket = -1;
     }
     dnas_connected = 0;
@@ -117,7 +125,6 @@ typedef struct DnasTransportCleanupView {
     /* 0x10 */ void *decoded_name;
 } DnasTransportCleanupView;
 
-extern s32 dnas_ssl_enabled;
 extern DnasTransportCleanupView dnas_trust_anchors[];
 extern void *dnas_ssl_context;
 extern s32 dnas_network_thread;
@@ -130,8 +137,9 @@ extern void moby_ground_probe_thunk(s32);
 extern void mp_delete_sema(s32);
 extern s32 dnas_random(void);
 
-/* dnas_transport_cleanup: Release trusted names, SSL context and worker network resources. Clear
- * the host and return zero. */
+/*
+ * Release trusted names, SSL context and worker network resources. Clear the host and return zero.
+ */
 s32 dnas_transport_cleanup(void) {
     u32 i;
     u32 j;
@@ -163,15 +171,14 @@ s32 dnas_transport_cleanup(void) {
 /* localdecomp:end func_L39_004B93F8 */
 
 /* localdecomp:start func_L39_004B9570 */
-extern s32 dnas_socket;
-extern s32 dnas_network_thread;
-extern s32 dnas_resolver_gate;
 extern s32 mp_poll_sema(s32);
 extern void crate_remove_with_holder(void *);
 extern s32 level_hook_clear(void);
 
-/* dnas_transport_interrupt: Request cancellation using the socket or saved thread ID according
- * to the resolver semaphore. Return the selected callback result. */
+/*
+ * Request cancellation using the socket or saved thread ID according to the resolver semaphore.
+ * Return the selected callback result.
+ */
 s32 dnas_transport_interrupt(void) {
     s32 ret;
 
@@ -185,8 +192,7 @@ s32 dnas_transport_interrupt(void) {
 /* localdecomp:end func_L39_004B9570 */
 
 /* localdecomp:start func_L39_004B95C0 */
-/* dnas_socket_error: Map a socket error number to the negative DNAS status reported to the
- * worker. */
+/* Map a socket error number to the negative DNAS status reported to the worker. */
 s32 dnas_socket_error(s32 error) {
     switch (error) {
     case 116: return -0x269;
@@ -209,16 +215,14 @@ s32 dnas_socket_error(s32 error) {
 /* localdecomp:end func_L39_004B95C0 */
 
 /* localdecomp:start func_L39_004B9640 */
-extern s32 *func_L01_003E4008(void);
-extern s32 dnas_socket_error(s32);
 
-/* dnas_resolver_error: Return the DNAS status for the host lookup failure err. */
+/* Return the DNAS status for the host lookup failure err. */
 s32 dnas_resolver_error(s32 err) {
     s32 ret;
 
     switch (err) {
     case -1:
-        ret = dnas_socket_error(*func_L01_003E4008());
+        ret = dnas_socket_error(*moby_remove_forward());
         if (ret == -0x271) {
             ret = -0x267;
         }
@@ -245,11 +249,10 @@ s32 dnas_resolver_error(s32 err) {
 
 /* localdecomp:start func_L39_004B96D0 */
 extern s32 dnas_endpoint_set;
-extern char dnas_remote_host[];
 extern u16 dnas_remote_port;
 extern void *mp_strcpy(void *, void *);
 
-/* dnas_set_endpoint: Remember the server name and port for the next connection and return zero. */
+/* Remember the server name and port for the next connection and return zero. */
 s32 dnas_set_endpoint(char *name, u16 port) {
     dnas_endpoint_set = 1;
     mp_strcpy(dnas_remote_host, name);
@@ -263,15 +266,13 @@ s32 dnas_set_endpoint(char *name, u16 port) {
 
 /* the first library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
 extern void dnas_block_driver(s32, s32, s32, u32);
-extern s64 font_fit_scale_thunk(s32, void *, s32, s32);
-extern s32 *func_L01_003E4008(void);
-extern s32 dnas_socket_error(s32);
 extern void mp_strncpy(void *, void *, s32);
-extern s32 dnas_random(void);
 extern u8 ctype_flags[];
 
-/* dnas_read_proxy_response: Read the HTTP status and consume headers through the blank line on
- * fd. Return the status code or a negative error. */
+/*
+ * Read the HTTP status and consume headers through the blank line on fd. Return the status code or
+ * a negative error.
+ */
 s32 dnas_read_proxy_response(s32 fd) {
     char status_line[5];
     char current;
@@ -287,7 +288,7 @@ s32 dnas_read_proxy_response(s32 fd) {
     DNAS_END(func_L39_004B9720, 0, func_L39_004BD350);
     for (i = 0; i < 5 && ret >= 0; i++) {
         if (font_fit_scale_thunk(fd, byte, 1, 0) < 0) {
-            ret = dnas_socket_error(*func_L01_003E4008());
+            ret = dnas_socket_error(*moby_remove_forward());
         } else if (current != status_line[i]) {
             ret = -0x25A;
         }
@@ -295,12 +296,12 @@ s32 dnas_read_proxy_response(s32 fd) {
     if (ret >= 0) {
         while (!(*(ctype_flags + current) & 8) && ret >= 0) {
             if (font_fit_scale_thunk(fd, byte, 1, 0) < 0) {
-                ret = dnas_socket_error(*func_L01_003E4008());
+                ret = dnas_socket_error(*moby_remove_forward());
             }
         }
         for (i = 0; i < 3 && ret >= 0; i++) {
             if (font_fit_scale_thunk(fd, byte, 1, 0) < 0) {
-                ret = dnas_socket_error(*func_L01_003E4008());
+                ret = dnas_socket_error(*moby_remove_forward());
             } else if (*(ctype_flags + current) & 4) {
                 ret = ret * 10 + current - '0';
             } else {
@@ -312,7 +313,7 @@ s32 dnas_read_proxy_response(s32 fd) {
             while (ret > 0) {
                 previous = current;
                 if (font_fit_scale_thunk(fd, byte, 1, 0) < 0) {
-                    ret = dnas_socket_error(*func_L01_003E4008());
+                    ret = dnas_socket_error(*moby_remove_forward());
                 } else {
                     if (current == 0) {
                         ret = -0x25A;
@@ -366,8 +367,7 @@ s32 dnas_read_proxy_response(s32 fd) {
 /* localdecomp:end func_L39_004B9720 */
 
 /* localdecomp:start func_L39_004B9C78 */
-extern s32 dnas_ssl_enabled;
-/* dnas_set_ssl_enabled: Select SSL or plain socket I/O for the next connection and return zero. */
+/* Select SSL or plain socket I/O for the next connection and return zero. */
 s32 dnas_set_ssl_enabled(s32 enabled) {
     dnas_ssl_enabled = enabled;
     return 0;

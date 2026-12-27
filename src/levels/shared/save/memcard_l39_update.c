@@ -4,34 +4,29 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/save/memcard_l39_update.h"
+#include "structs/shared_save_records.h"
+#include "structs/globals_save.h"
+#include "structs/save_types.h"
 
 /* localdecomp:start func_L39_005A61D8 */
-/* The memory-card state machine (the frontbin's `memcard_update` with four more states, 32 to 35,
-   and rac2's func_00298F00). Needs @ps2as: retail builds `mp_current_level`'s address with lui/addiu although
-   gcc treats the sized word as small data (Ps2EeAs learns the size only at the end of the file),
-   which keeps it one insn until reload and gives the 0x258 chain $v0 in state 23. In a run of
-   independent zero stores sched1 emits the last first, so the source order is state, cur, busy
-   (and sub before index in states 32 and 34). */
+/*
+ * Needs @ps2as: retail builds `mp_current_level`'s address with lui/addiu although gcc treats the
+ * sized word as small data (Ps2EeAs learns the size only at the end of the file), which keeps it
+ * one insn until reload and gives the 0x258 chain $v0 in state 23. In a run of independent zero
+ * stores sched1 emits the last first, so the source order is state, cur, busy (and sub before
+ * index in states 32 and 34).
+ */
 extern struct { u8 pad[0x64C]; s32 f64C; s32 pad650[4]; s32 f660; s32 f664; } D_1F0A00;
 extern s32 display_list_tail_reserve_mp();
-extern void func_L39_005A8CC8(void);
+extern void mp_transition_words_reset(void);
 extern u8 mp_save_global_sections[], mp_save_level_sections[];
 typedef struct {
-    s32 port;  s32 slot;  s32 type;  s32 free;
-    s32 info_result;   s32 format;   s16 save_index;   s16 header_index;   s32 bonus_count;
-    s32 used_kb;   s32 load_errors;   s32 main_size;   s32 level_size;   s32 f30;
-    u8 p34[0x18]; s32 f4C; u8 p50[0x18]; s32 f68; u8 p6C[0x18]; s32 f84; u8 p88[0x18];
-} MemcardPortState;
-typedef struct {
-    MemcardPortState c[2];
-    s32 command, result, f148, port, level_index, busy, fd, state, step, queued_state, queued_port, error_code, error_port, buffer, size, f17C, poll_port, idle_frames, used_kb;
+    struct MpMemcardBlockCards c[2];
+    s32 command, result, unk_148, port, level_index, busy, descriptor, state, step, queued_state, queued_port, error_code, error_port, buffer, size, unk_17C, poll_port, idle_frames, used_kb;
 } MemcardState;
-typedef struct { u8 p0[0x10]; s32 size; u8 p14[0xC]; u8 name[0x20]; } MemcardDirEntry;
-typedef struct { s32 type; s32 size; u8 d[0x40]; } MemcardRecord;
-typedef struct { u8 p0[0x48]; s32 f48; } MemcardUnlockState;
 extern MemcardState mp_memcard_block;
-extern MemcardUnlockState mp_card_unlock_state;
-extern MemcardDirEntry mp_card_dir_entries[];
+extern struct MpCardUnlockState mp_card_unlock_state;
+extern struct MpCardDirEntries mp_card_dir_entries[];
 extern u8 mp_card_dir_entry_name[];
 extern char mp_card_directory[], mp_card_search_path[], mp_card_icon_info_path[], mp_icon_metadata_filename[], mp_card_icon_path[], mp_icon_image_filename[], mp_card_padding_path[];
 extern char mp_padding_filename[], mp_card_settings_path[], mp_settings_filename[], mp_card_slot_path_format[];
@@ -62,9 +57,11 @@ extern s32 sce_mc_seek(s32, s32, s32);
 extern s32 disc_read_start_mp(s32, s32, s32);
 extern s32 save_section_pack();
 extern s32 save_checksum_ok();
-extern void func_L39_005A88B0();
-extern s32 func_L39_005A8968();
+extern void fill_save_slot_info();
+extern s32 memcard_restore_data();
 
+/* Runs the current step of the memory card: checks, formats, loads, saves and shows what
+   happened. */
 void memcard_l39_update(void) {
     s32 found[4];
     char path[0x40];
@@ -78,25 +75,25 @@ void memcard_l39_update(void) {
     switch (mp_memcard_block.state) {
     case 0:
         if ((u32)mp_memcard_block.poll_port >= 2) mp_memcard_block.poll_port = 0;
-        if (mp_sce_mc_get_info(mp_memcard_block.c[mp_memcard_block.poll_port].port, mp_memcard_block.c[mp_memcard_block.poll_port].slot, &mp_memcard_block.c[mp_memcard_block.poll_port].type, &mp_memcard_block.c[mp_memcard_block.poll_port].free, &mp_memcard_block.c[mp_memcard_block.poll_port].format) == 0) mp_memcard_block.state = 1;
+        if (mp_sce_mc_get_info(mp_memcard_block.c[mp_memcard_block.poll_port].port, mp_memcard_block.c[mp_memcard_block.poll_port].slot, &mp_memcard_block.c[mp_memcard_block.poll_port].type, &mp_memcard_block.c[mp_memcard_block.poll_port].free_clusters_out, &mp_memcard_block.c[mp_memcard_block.poll_port].format) == 0) mp_memcard_block.state = 1;
         break;
     case 1:
         if (mp_memcard_block.result != 0) {
             mp_memcard_block.c[mp_memcard_block.poll_port].save_index = -4;
-            mp_memcard_block.c[mp_memcard_block.poll_port].info_result = mp_memcard_block.result;
-            mp_memcard_block.c[mp_memcard_block.poll_port].load_errors = -1;
+            mp_memcard_block.c[mp_memcard_block.poll_port].result = mp_memcard_block.result;
+            mp_memcard_block.c[mp_memcard_block.poll_port].record_errors = -1;
             mp_memcard_block.c[mp_memcard_block.poll_port].used_kb = 0;
-            mp_memcard_block.c[mp_memcard_block.poll_port].f30 = -1;
-            mp_memcard_block.c[mp_memcard_block.poll_port].f4C = -1;
-            mp_memcard_block.c[mp_memcard_block.poll_port].f68 = -1;
-            mp_memcard_block.c[mp_memcard_block.poll_port].f84 = -1;
+            mp_memcard_block.c[mp_memcard_block.poll_port].unk_30 = -1;
+            mp_memcard_block.c[mp_memcard_block.poll_port].unk_4C = -1;
+            mp_memcard_block.c[mp_memcard_block.poll_port].unk_68 = -1;
+            mp_memcard_block.c[mp_memcard_block.poll_port].unk_84 = -1;
             mp_memcard_block.c[mp_memcard_block.poll_port].bonus_count = 0;
         }
         mp_memcard_block.poll_port++;
         if (mp_memcard_block.queued_port < mp_memcard_block.poll_port && mp_memcard_block.queued_state >= 0) {
             mp_memcard_block.state = 2;
             if (mp_memcard_block.queued_port >= 0) {
-                if (mp_memcard_block.c[mp_memcard_block.queued_port].info_result == 0 || mp_memcard_block.queued_state == 0x18) {
+                if (mp_memcard_block.c[mp_memcard_block.queued_port].result == 0 || mp_memcard_block.queued_state == 0x18) {
                     mp_memcard_block.port = mp_memcard_block.queued_port;
                     mp_memcard_block.state = mp_memcard_block.queued_state;
                     mp_memcard_block.error_code = 0;
@@ -183,14 +180,14 @@ void memcard_l39_update(void) {
                 i = 0;
                 total = 0;
                 for (; i < mp_memcard_block.result; i++) {
-                    MemcardDirEntry *entry = &mp_card_dir_entries[i];
+                    struct MpCardDirEntries *entry = &mp_card_dir_entries[i];
                     total += (u32)(entry->size + 0x3FF) >> 10;
                     if (mp_strcmp(mp_card_dir_entries[i].name, mp_icon_metadata_filename) == 0) has_file1 = 1;
                     if (mp_strcmp(mp_card_dir_entries[i].name, mp_icon_image_filename) == 0) has_file2 = 1;
                     if (mp_strcmp(mp_card_dir_entries[i].name, mp_padding_filename) == 0) has_file3 = 1;
                     if (mp_strcmp(mp_card_dir_entries[i].name, mp_settings_filename) == 0) has_file4 = 1;
                     if (mp_strncmp(mp_card_dir_entries[i].name, mp_card_save_name_prefix, 4) == 0 && mp_strncmp(mp_card_dir_entries[i].name + 5, mp_card_save_name_suffix, 4) == 0) {
-                        n = entry->name[4] - '0';
+                        n = entry->unk_24 - '0';
                         if (n >= 0) {
                             if (n < 4) found[n] = 1;
                         }
@@ -230,7 +227,7 @@ void memcard_l39_update(void) {
             break;
         case 2:
             if (mp_memcard_block.result >= 0) {
-                mp_memcard_block.fd = mp_memcard_block.result;
+                mp_memcard_block.descriptor = mp_memcard_block.result;
                 mp_memcard_block.step = 3;
             } else {
                 mp_memcard_block.c[mp_memcard_block.port].save_index = -2;
@@ -248,13 +245,13 @@ void memcard_l39_update(void) {
             break;
         case 3:
             mp_memcard_block.size = 8;
-            if (sce_mc_read(mp_memcard_block.fd, &mp_memcard_block.c[mp_memcard_block.port].main_size, 8) == 0) mp_memcard_block.step = 4;
+            if (sce_mc_read(mp_memcard_block.descriptor, &mp_memcard_block.c[mp_memcard_block.port].main_size, 8) == 0) mp_memcard_block.step = 4;
             break;
         case 4:
             if (mp_memcard_block.result == mp_memcard_block.size) {
-                mp_memcard_block.c[mp_memcard_block.port].load_errors = 0;
-                if (mp_memcard_block.c[mp_memcard_block.port].main_size != savegame_block_size(mp_save_global_sections)) mp_memcard_block.c[mp_memcard_block.port].load_errors++;
-                if (mp_memcard_block.c[mp_memcard_block.port].level_size != savegame_block_size(mp_save_level_sections)) mp_memcard_block.c[mp_memcard_block.port].load_errors++;
+                mp_memcard_block.c[mp_memcard_block.port].record_errors = 0;
+                if (mp_memcard_block.c[mp_memcard_block.port].main_size != savegame_block_size(mp_save_global_sections)) mp_memcard_block.c[mp_memcard_block.port].record_errors++;
+                if (mp_memcard_block.c[mp_memcard_block.port].level_size != savegame_block_size(mp_save_level_sections)) mp_memcard_block.c[mp_memcard_block.port].record_errors++;
                 mp_memcard_block.busy = 0;
                 mp_memcard_block.step = 5;
             } else {
@@ -262,7 +259,7 @@ void memcard_l39_update(void) {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0x2716;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -280,7 +277,7 @@ void memcard_l39_update(void) {
             }
             break;
         case 5:
-            if (sce_mc_close(mp_memcard_block.fd) == 0) {
+            if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                 mp_memcard_block.busy = 0;
                 mp_memcard_block.state = 0x15;
             }
@@ -295,7 +292,7 @@ void memcard_l39_update(void) {
     case 10:
         switch (mp_memcard_block.step) {
         case 0:
-            if (mp_memcard_block.c[mp_memcard_block.port].free + mp_memcard_block.c[mp_memcard_block.port].used_kb >= 0x258) {
+            if (mp_memcard_block.c[mp_memcard_block.port].free_clusters_out + mp_memcard_block.c[mp_memcard_block.port].used_kb >= 0x258) {
                 mp_memcard_block.step = 1;
             } else {
                 mp_memcard_block.error_code = 7;
@@ -322,7 +319,7 @@ void memcard_l39_update(void) {
             }
             break;
         case 3: {
-            s32 *ptr;
+            struct MemcardRecord2 *ptr;
             ((s32 (*)())display_list_tail_reserve_mp)(D_1F0A00.f664 << 11, &ptr);
             ((void (*)(s32, s32, s32))disc_read_start_mp)((s32)ptr, D_1F0A00.f660 + D_1F0A00.f64C, D_1F0A00.f664);
             mp_memcard_block.step = 4;
@@ -342,24 +339,24 @@ void memcard_l39_update(void) {
             case 17: mp_sprintf(found, mp_card_slot_path_format, mp_memcard_block.c[mp_memcard_block.port].save_index); break;
             }
             if (sce_mc_open(mp_memcard_block.c[mp_memcard_block.port].port, mp_memcard_block.c[mp_memcard_block.port].slot, (char *)found, 0x203) == 0) {
-                mp_memcard_block.fd = -1;
+                mp_memcard_block.descriptor = -1;
                 mp_memcard_block.step++;
             }
             break;
         case 6: case 10: case 14: case 18: case 23:
             if (mp_memcard_block.result >= 0) {
-                s32 *ptr;
-                if (mp_memcard_block.fd < 0) mp_memcard_block.fd = mp_memcard_block.result;
+                struct MemcardRecord2 *ptr;
+                if (mp_memcard_block.descriptor < 0) mp_memcard_block.descriptor = mp_memcard_block.result;
                 ((s32 (*)())display_list_tail_reserve_mp)(D_1F0A00.f664 << 11, &ptr);
                 switch (mp_memcard_block.step) {
                 case 6:
                     mp_memcard_block.size = 0x3C4;
-                    mp_memcard_block.buffer = (s32)ptr + ptr[0];
+                    mp_memcard_block.buffer = (s32)ptr + ptr->unk_00;
                     mp_memcard_block.used_kb++;
                     break;
                 case 10:
-                    mp_memcard_block.size = ptr[3];
-                    mp_memcard_block.buffer = (s32)ptr + ptr[2];
+                    mp_memcard_block.size = ptr->size;
+                    mp_memcard_block.buffer = (s32)ptr + ptr->unk_08;
                     mp_memcard_block.used_kb += (mp_memcard_block.size + 0x3FF) >> 10;
                     break;
                 case 23:
@@ -377,12 +374,12 @@ void memcard_l39_update(void) {
                     s32 n = savegame_block_size(mp_save_global_sections);
                     n += savegame_block_size(mp_save_level_sections) * 0x25;
                     mp_memcard_block.size = n + 8;
-                    mp_memcard_block.buffer = (s32)ptr + ptr[4];
+                    mp_memcard_block.buffer = (s32)ptr + ptr->unk_10;
                     mp_memcard_block.used_kb += (mp_memcard_block.size + 0x3FF) >> 10;
                     break;
                 }
                 }
-                if (sce_mc_write(mp_memcard_block.fd, (void *)mp_memcard_block.buffer, mp_memcard_block.size) == 0) mp_memcard_block.step++;
+                if (sce_mc_write(mp_memcard_block.descriptor, (void *)mp_memcard_block.buffer, mp_memcard_block.size) == 0) mp_memcard_block.step++;
             } else {
                 mp_memcard_block.error_code = 0xA;
                 mp_memcard_block.error_port = mp_memcard_block.port;
@@ -393,12 +390,12 @@ void memcard_l39_update(void) {
             break;
         case 7: case 11: case 15: case 19: case 24:
             if (mp_memcard_block.result == mp_memcard_block.size) {
-                if (sce_mc_close(mp_memcard_block.fd) == 0) mp_memcard_block.step++;
+                if (sce_mc_close(mp_memcard_block.descriptor) == 0) mp_memcard_block.step++;
             } else {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0xB;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -434,7 +431,7 @@ void memcard_l39_update(void) {
             mp_memcard_block.c[mp_memcard_block.port].main_size = savegame_block_size(mp_save_global_sections);
             mp_memcard_block.c[mp_memcard_block.port].level_size = savegame_block_size(mp_save_level_sections);
             mp_memcard_block.c[mp_memcard_block.port].save_index = -1;
-            mp_memcard_block.c[mp_memcard_block.port].load_errors = 0;
+            mp_memcard_block.c[mp_memcard_block.port].record_errors = 0;
             mp_memcard_block.state = 0;
             mp_memcard_block.port = 0;
             break;
@@ -491,12 +488,12 @@ void memcard_l39_update(void) {
         break;
     case 21:
         mp_memcard_block.state = 0x16;
-        mp_memcard_block.c[mp_memcard_block.port].header_index = -1;
+        mp_memcard_block.c[mp_memcard_block.port].scan_slot = -1;
         mp_memcard_block.level_index = 0;
         break;
     case 22:
-        mp_memcard_block.c[mp_memcard_block.port].header_index++;
-        if (mp_memcard_block.c[mp_memcard_block.port].header_index < 4) {
+        mp_memcard_block.c[mp_memcard_block.port].scan_slot++;
+        if (mp_memcard_block.c[mp_memcard_block.port].scan_slot < 4) {
             mp_memcard_block.step = 0;
             mp_memcard_block.state = 0x17;
         } else {
@@ -520,13 +517,13 @@ void memcard_l39_update(void) {
     case 23:
         switch (mp_memcard_block.step) {
         case 0:
-            if (mp_memcard_block.state == 0x17) mp_sprintf(found, mp_card_slot_path_format, mp_memcard_block.c[mp_memcard_block.port].header_index);
+            if (mp_memcard_block.state == 0x17) mp_sprintf(found, mp_card_slot_path_format, mp_memcard_block.c[mp_memcard_block.port].scan_slot);
             else mp_sprintf(found, mp_card_slot_path_format, mp_memcard_block.c[mp_memcard_block.port].save_index);
             if (sce_mc_open(mp_memcard_block.c[mp_memcard_block.port].port, mp_memcard_block.c[mp_memcard_block.port].slot, (char *)found, 1) == 0) mp_memcard_block.step++;
             break;
         case 1:
             if (mp_memcard_block.result >= 0) {
-                mp_memcard_block.fd = mp_memcard_block.result;
+                mp_memcard_block.descriptor = mp_memcard_block.result;
                 mp_memcard_block.step = 2;
             } else {
                 mp_memcard_block.error_port = mp_memcard_block.port;
@@ -543,7 +540,7 @@ void memcard_l39_update(void) {
             break;
         case 2:
             mp_memcard_block.size = 8;
-            if (sce_mc_read(mp_memcard_block.fd, &mp_memcard_block.c[mp_memcard_block.port].main_size, 8) == 0) mp_memcard_block.step = 3;
+            if (sce_mc_read(mp_memcard_block.descriptor, &mp_memcard_block.c[mp_memcard_block.port].main_size, 8) == 0) mp_memcard_block.step = 3;
             break;
         case 3:
             if (mp_memcard_block.result == mp_memcard_block.size) {
@@ -553,7 +550,7 @@ void memcard_l39_update(void) {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0x1B;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -572,15 +569,15 @@ void memcard_l39_update(void) {
             break;
         case 4:
             mp_memcard_block.size = mp_memcard_block.c[mp_memcard_block.port].main_size;
-            if (sce_mc_read(mp_memcard_block.fd, mp_card_io_buffer, mp_memcard_block.size) == 0) mp_memcard_block.step = 5;
+            if (sce_mc_read(mp_memcard_block.descriptor, mp_card_io_buffer, mp_memcard_block.size) == 0) mp_memcard_block.step = 5;
             break;
         case 5:
             if (mp_memcard_block.result == mp_memcard_block.size) {
                 if (mp_memcard_block.state == 0x17) {
-                    func_L39_005A88B0(mp_card_io_buffer, mp_memcard_block.port, mp_memcard_block.c[mp_memcard_block.port].header_index);
+                    fill_save_slot_info(mp_card_io_buffer, mp_memcard_block.port, mp_memcard_block.c[mp_memcard_block.port].scan_slot);
                     mp_memcard_block.step = 8;
                 } else {
-                    mp_memcard_block.c[mp_memcard_block.port].load_errors = ((s32 (*)())func_L39_005A8968)(mp_card_io_buffer, mp_card_io_buffer + mp_memcard_block.result, 0, mp_save_global_sections);
+                    mp_memcard_block.c[mp_memcard_block.port].record_errors = ((s32 (*)())memcard_restore_data)(mp_card_io_buffer, mp_card_io_buffer + mp_memcard_block.result, 0, mp_save_global_sections);
                     mp_memcard_block.step = 6;
                 }
                 mp_memcard_block.busy = 0;
@@ -588,7 +585,7 @@ void memcard_l39_update(void) {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0x1B;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -607,11 +604,11 @@ void memcard_l39_update(void) {
             break;
         case 6:
             mp_memcard_block.size = mp_memcard_block.c[mp_memcard_block.port].level_size;
-            if (sce_mc_read(mp_memcard_block.fd, mp_card_record_buffer, mp_memcard_block.size) == 0) mp_memcard_block.step = 7;
+            if (sce_mc_read(mp_memcard_block.descriptor, mp_card_record_buffer, mp_memcard_block.size) == 0) mp_memcard_block.step = 7;
             break;
         case 7:
             if (mp_memcard_block.result == mp_memcard_block.size) {
-                mp_memcard_block.c[mp_memcard_block.port].load_errors += ((s32 (*)())func_L39_005A8968)(mp_card_record_buffer, mp_card_record_buffer + mp_memcard_block.result, mp_memcard_block.level_index, mp_save_level_sections);
+                mp_memcard_block.c[mp_memcard_block.port].record_errors += ((s32 (*)())memcard_restore_data)(mp_card_record_buffer, mp_card_record_buffer + mp_memcard_block.result, mp_memcard_block.level_index, mp_save_level_sections);
                 mp_memcard_block.level_index++;
                 if (mp_memcard_block.level_index < 0x25) mp_memcard_block.step = 6;
                 else mp_memcard_block.step = 8;
@@ -620,7 +617,7 @@ void memcard_l39_update(void) {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0x1B;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -638,13 +635,13 @@ void memcard_l39_update(void) {
             }
             break;
         case 8:
-            if (sce_mc_close(mp_memcard_block.fd) == 0) {
+            if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                 if (mp_memcard_block.state == 0x17) {
                     mp_memcard_block.busy = 0;
                     mp_memcard_block.state = 0x16;
                 } else {
-                    func_L39_005A8CC8();
-                    if (mp_memcard_block.c[mp_memcard_block.port].load_errors != 0) mp_memcard_block.error_code = 0x1C;
+                    mp_transition_words_reset();
+                    if (mp_memcard_block.c[mp_memcard_block.port].record_errors != 0) mp_memcard_block.error_code = 0x1C;
                     mp_memcard_block.state = 0;
                     mp_memcard_block.port = 0;
                 }
@@ -653,7 +650,7 @@ void memcard_l39_update(void) {
         }
         break;
     case 15:
-        if (mp_memcard_block.c[mp_memcard_block.port].load_errors != 0) {
+        if (mp_memcard_block.c[mp_memcard_block.port].record_errors != 0) {
             mp_memcard_block.error_code = 0x2717;
             mp_memcard_block.state = 0;
             mp_memcard_block.port = 0;
@@ -677,7 +674,7 @@ void memcard_l39_update(void) {
             break;
         case 1:
             if (mp_memcard_block.result >= 0) {
-                mp_memcard_block.fd = mp_memcard_block.result;
+                mp_memcard_block.descriptor = mp_memcard_block.result;
                 mp_memcard_block.step = 2;
             } else {
                 mp_memcard_block.error_port = mp_memcard_block.port;
@@ -693,12 +690,12 @@ void memcard_l39_update(void) {
             mp_memcard_block.busy = 0;
             break;
         case 2:
-            if (sce_mc_seek(mp_memcard_block.fd, 8, 0) == 0) mp_memcard_block.step = 3;
+            if (sce_mc_seek(mp_memcard_block.descriptor, 8, 0) == 0) mp_memcard_block.step = 3;
             break;
         case 3:
             if (mp_memcard_block.result >= 0) {
                 mp_memcard_block.step = 4;
-            } else if (sce_mc_close(mp_memcard_block.fd) == 0) {
+            } else if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                 mp_memcard_block.error_code = 0x26;
                 mp_memcard_block.state = 0;
                 mp_memcard_block.port = 0;
@@ -706,7 +703,7 @@ void memcard_l39_update(void) {
             }
             break;
         case 4:
-            if (sce_mc_write(mp_memcard_block.fd, mp_card_io_buffer, savegame_block_size(mp_save_global_sections)) == 0) mp_memcard_block.step = 5;
+            if (sce_mc_write(mp_memcard_block.descriptor, mp_card_io_buffer, savegame_block_size(mp_save_global_sections)) == 0) mp_memcard_block.step = 5;
             break;
         case 5:
             if (mp_memcard_block.result == savegame_block_size(mp_save_global_sections)) {
@@ -715,7 +712,7 @@ void memcard_l39_update(void) {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0x25;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -733,19 +730,19 @@ void memcard_l39_update(void) {
             }
             break;
         case 6:
-            if (sce_mc_seek(mp_memcard_block.fd, mp_memcard_block.c[0].main_size + 8 + mp_memcard_block.level_index * mp_memcard_block.c[0].level_size, 0) == 0) mp_memcard_block.step = 7;
+            if (sce_mc_seek(mp_memcard_block.descriptor, mp_memcard_block.c[0].main_size + 8 + mp_memcard_block.level_index * mp_memcard_block.c[0].level_size, 0) == 0) mp_memcard_block.step = 7;
             break;
         case 7:
             if (mp_memcard_block.result == mp_memcard_block.c[0].main_size + 8 + mp_memcard_block.level_index * mp_memcard_block.c[0].level_size) {
                 mp_memcard_block.step = 8;
-            } else if (sce_mc_close(mp_memcard_block.fd) == 0) {
+            } else if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                 mp_memcard_block.state = 0;
                 mp_memcard_block.port = 0;
                 mp_memcard_block.busy = 0;
             }
             break;
         case 8:
-            if (sce_mc_write(mp_memcard_block.fd, mp_card_record_buffer, savegame_block_size(mp_save_level_sections)) == 0) mp_memcard_block.step = 9;
+            if (sce_mc_write(mp_memcard_block.descriptor, mp_card_record_buffer, savegame_block_size(mp_save_level_sections)) == 0) mp_memcard_block.step = 9;
             break;
         case 9:
             if (mp_memcard_block.result == savegame_block_size(mp_save_level_sections)) {
@@ -754,7 +751,7 @@ void memcard_l39_update(void) {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0x25;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -772,7 +769,7 @@ void memcard_l39_update(void) {
             }
             break;
         case 10:
-            if (sce_mc_close(mp_memcard_block.fd) == 0) {
+            if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                 mp_memcard_block.state = 0;
                 mp_memcard_block.port = 0;
             }
@@ -780,7 +777,7 @@ void memcard_l39_update(void) {
         }
         break;
     case 17: {
-        s32 *ptr;
+        struct MemcardRecord2 *ptr;
         ((s32 (*)())display_list_tail_reserve_mp)(D_1F0A00.f664 << 11, &ptr);
         ((void (*)(s32, s32, s32))disc_read_start_mp)((s32)ptr, D_1F0A00.f660 + D_1F0A00.f64C, D_1F0A00.f664);
         mp_memcard_block.step = 0x12;
@@ -789,15 +786,15 @@ void memcard_l39_update(void) {
     }
     case 18:
         if (mp_disc_read_state[0] == 0) {
-            s32 *ptr;
+            struct MemcardRecord2 *ptr;
             ((s32 (*)())display_list_tail_reserve_mp)(D_1F0A00.f664 << 11, &ptr);
             mp_memcard_block.step = 0x13;
-            mp_memcard_block.buffer = (s32)ptr + ptr[4];
+            mp_memcard_block.buffer = (s32)ptr + ptr->unk_10;
         }
         mp_memcard_block.busy = 0;
         break;
     case 19:
-        if (mp_memcard_block.c[mp_memcard_block.port].load_errors != 0) {
+        if (mp_memcard_block.c[mp_memcard_block.port].record_errors != 0) {
             mp_memcard_block.error_code = 0x2718;
             mp_memcard_block.state = 0;
             mp_memcard_block.port = 0;
@@ -822,11 +819,11 @@ void memcard_l39_update(void) {
             break;
         case 1:
             if (mp_memcard_block.result >= 0) {
-                mp_memcard_block.fd = mp_memcard_block.result;
+                mp_memcard_block.descriptor = mp_memcard_block.result;
                 t = savegame_block_size(mp_save_global_sections);
                 t += savegame_block_size(mp_save_level_sections) * 0x25;
                 mp_memcard_block.size = t + 8;
-                if (sce_mc_write(mp_memcard_block.fd, (void *)mp_memcard_block.buffer, mp_memcard_block.size) == 0) mp_memcard_block.step = 2;
+                if (sce_mc_write(mp_memcard_block.descriptor, (void *)mp_memcard_block.buffer, mp_memcard_block.size) == 0) mp_memcard_block.step = 2;
             } else {
                 mp_memcard_block.error_code = 0x2B;
                 mp_memcard_block.error_port = mp_memcard_block.port;
@@ -837,12 +834,12 @@ void memcard_l39_update(void) {
             break;
         case 2:
             if (mp_memcard_block.result == mp_memcard_block.size) {
-                if (sce_mc_close(mp_memcard_block.fd) == 0) mp_memcard_block.step = 3;
+                if (sce_mc_close(mp_memcard_block.descriptor) == 0) mp_memcard_block.step = 3;
             } else {
                 mp_memcard_block.error_port = mp_memcard_block.port;
                 if (mp_memcard_block.result >= 0) {
                     mp_memcard_block.error_code = 0xB;
-                    if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                    if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                         mp_memcard_block.state = 0;
                         mp_memcard_block.port = 0;
                         mp_memcard_block.busy = 0;
@@ -884,11 +881,11 @@ void memcard_l39_update(void) {
             if (mp_memcard_block.result >= 0) {
                 s32 n;
 
-                mp_memcard_block.fd = mp_memcard_block.result;
+                mp_memcard_block.descriptor = mp_memcard_block.result;
                 mp_memcard_block.buffer = (s32)mp_card_io_buffer;
                 n = savegame_block_size(&D_001D79B8_sda);
                 mp_memcard_block.size = n;
-                if (sce_mc_read(mp_memcard_block.fd, (void *)mp_memcard_block.buffer, n) == 0) {
+                if (sce_mc_read(mp_memcard_block.descriptor, (void *)mp_memcard_block.buffer, n) == 0) {
                     mp_memcard_block.step = 2;
                 }
                 break;
@@ -901,7 +898,7 @@ void memcard_l39_update(void) {
             break;
         case 2:
             if (mp_memcard_block.result == mp_memcard_block.size) {
-                if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                     mp_memcard_block.step = 3;
                 }
                 break;
@@ -909,7 +906,7 @@ void memcard_l39_update(void) {
             mp_memcard_block.error_port = mp_memcard_block.port;
             if (mp_memcard_block.result >= 0) {
                 mp_memcard_block.error_code = 0x2F;
-                if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                     mp_memcard_block.state = 0;
                     mp_memcard_block.port = 0;
                     mp_memcard_block.busy = 0;
@@ -936,7 +933,7 @@ void memcard_l39_update(void) {
                 mp_memcard_block.error_code = 0x35;
                 mp_memcard_block.error_port = mp_memcard_block.port;
             } else {
-                mp_memcard_block.c[mp_memcard_block.port].load_errors = func_L39_005A8968(mp_card_io_buffer, mp_card_io_buffer + mp_memcard_block.size, 0, &D_001D79B8_sda);
+                mp_memcard_block.c[mp_memcard_block.port].record_errors = memcard_restore_data(mp_card_io_buffer, mp_card_io_buffer + mp_memcard_block.size, 0, &D_001D79B8_sda);
             }
             mp_memcard_block.state = 0;
             mp_memcard_block.port = 0;
@@ -960,10 +957,10 @@ void memcard_l39_update(void) {
             if (mp_memcard_block.result >= 0) {
                 s32 n;
 
-                mp_memcard_block.fd = mp_memcard_block.result;
+                mp_memcard_block.descriptor = mp_memcard_block.result;
                 n = savegame_block_size(&D_001D79B8_sda) + 8;
                 mp_memcard_block.size = n;
-                if (sce_mc_write(mp_memcard_block.fd, (void *)mp_memcard_block.buffer, n) == 0) {
+                if (sce_mc_write(mp_memcard_block.descriptor, (void *)mp_memcard_block.buffer, n) == 0) {
                     mp_memcard_block.step = 2;
                 }
                 break;
@@ -976,7 +973,7 @@ void memcard_l39_update(void) {
             break;
         case 2:
             if (mp_memcard_block.result == mp_memcard_block.size) {
-                if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                     mp_memcard_block.step = 3;
                 }
                 break;
@@ -984,7 +981,7 @@ void memcard_l39_update(void) {
             mp_memcard_block.error_port = mp_memcard_block.port;
             if (mp_memcard_block.result >= 0) {
                 mp_memcard_block.error_code = 0x37;
-                if (sce_mc_close(mp_memcard_block.fd) == 0) {
+                if (sce_mc_close(mp_memcard_block.descriptor) == 0) {
                     mp_memcard_block.state = 0;
                     mp_memcard_block.port = 0;
                     mp_memcard_block.busy = 0;
@@ -1038,8 +1035,8 @@ void memcard_l39_update(void) {
     }
     case 26:
         if (mp_memcard_block.result >= 0) {
-            mp_memcard_block.fd = mp_memcard_block.result;
-            if (sce_mc_read(mp_memcard_block.fd, mp_card_io_buffer, 0x2800) == 0) mp_memcard_block.state = 0x1B;
+            mp_memcard_block.descriptor = mp_memcard_block.result;
+            if (sce_mc_read(mp_memcard_block.descriptor, mp_card_io_buffer, 0x2800) == 0) mp_memcard_block.state = 0x1B;
         } else {
             mp_memcard_block.busy = 0;
             mp_memcard_block.state = 0x19;
@@ -1048,20 +1045,20 @@ void memcard_l39_update(void) {
         break;
     case 27:
         if (mp_memcard_block.result >= 0x2800) {
-            MemcardRecord *ent;
-            if (sce_mc_close(mp_memcard_block.fd) != 0) return;
+            MemcardL39UpdateMemcardRecord *ent;
+            if (sce_mc_close(mp_memcard_block.descriptor) != 0) return;
             if (save_checksum_ok(mp_unlock_record_buffer) != 0) {
-                ent = (MemcardRecord *)(mp_unlock_record_buffer + 8);
+                ent = (MemcardL39UpdateMemcardRecord *)(mp_unlock_record_buffer + 8);
                 while (ent->type != -1) {
                     if (ent->type == 10) {
-                        mp_card_unlock_state.f48 |= 0x40;
+                        mp_card_unlock_state.unlock_bits |= 0x40;
                         if (ent->d[0x1F] != 0) {
-                            mp_card_unlock_state.f48 |= 1;
+                            mp_card_unlock_state.unlock_bits |= 1;
                             mp_memcard_block.c[mp_memcard_block.port].bonus_count++;
                         }
                         break;
                     }
-                    ent = (MemcardRecord *)((u8 *)ent + ((ent->size + 3) / 4 * 4 + 8));
+                    ent = (MemcardL39UpdateMemcardRecord *)((u8 *)ent + ((ent->size + 3) / 4 * 4 + 8));
                 }
             }
             mp_memcard_block.step++;
@@ -1093,8 +1090,8 @@ void memcard_l39_update(void) {
         break;
     case 30:
         if (mp_memcard_block.result >= 0) {
-            mp_memcard_block.fd = mp_memcard_block.result;
-            if (sce_mc_read(mp_memcard_block.fd, mp_card_io_buffer, 0x2800) == 0) mp_memcard_block.state = 0x1F;
+            mp_memcard_block.descriptor = mp_memcard_block.result;
+            if (sce_mc_read(mp_memcard_block.descriptor, mp_card_io_buffer, 0x2800) == 0) mp_memcard_block.state = 0x1F;
         } else {
             mp_memcard_block.busy = 0;
             mp_memcard_block.state = 0x1D;
@@ -1103,22 +1100,22 @@ void memcard_l39_update(void) {
         break;
     case 31:
         if (mp_memcard_block.result >= 0x2800) {
-            MemcardRecord *ent;
-            if (sce_mc_close(mp_memcard_block.fd) != 0) return;
+            MemcardL39UpdateMemcardRecord *ent;
+            if (sce_mc_close(mp_memcard_block.descriptor) != 0) return;
             if (save_checksum_ok(mp_unlock_record_buffer) != 0) {
-                ent = (MemcardRecord *)(mp_unlock_record_buffer + 8);
+                ent = (MemcardL39UpdateMemcardRecord *)(mp_unlock_record_buffer + 8);
                 while (ent->type != -1) {
                     if (ent->type == 10) {
-                        u8 *d = ent->d;
-                        mp_card_unlock_state.f48 |= 0x80;
-                        if (d[0x29] != 0) { mp_card_unlock_state.f48 |= 2; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
-                        if (d[0x1D] != 0) { mp_card_unlock_state.f48 |= 4; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
-                        if (d[0x25] != 0) { mp_card_unlock_state.f48 |= 8; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
-                        if (d[0x2D] != 0) { mp_card_unlock_state.f48 |= 0x10; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
-                        if (d[0x1C] != 0) { mp_card_unlock_state.f48 |= 0x20; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
+                        struct MemcardRecord *d = ent->d;
+                        mp_card_unlock_state.unlock_bits |= 0x80;
+                        if (d->unk_29 != 0) { mp_card_unlock_state.unlock_bits |= 2; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
+                        if (d->unk_1D != 0) { mp_card_unlock_state.unlock_bits |= 4; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
+                        if (d->unk_25 != 0) { mp_card_unlock_state.unlock_bits |= 8; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
+                        if (d->unk_2D != 0) { mp_card_unlock_state.unlock_bits |= 0x10; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
+                        if (d->unk_1C != 0) { mp_card_unlock_state.unlock_bits |= 0x20; mp_memcard_block.c[mp_memcard_block.port].bonus_count++; }
                         break;
                     }
-                    ent = (MemcardRecord *)((u8 *)ent + ((ent->size + 3) / 4 * 4 + 8));
+                    ent = (MemcardL39UpdateMemcardRecord *)((u8 *)ent + ((ent->size + 3) / 4 * 4 + 8));
                 }
             }
             mp_memcard_block.step++;

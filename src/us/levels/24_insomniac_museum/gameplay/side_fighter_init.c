@@ -1,8 +1,16 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L24_00357638 (src/levels/24_insomniac_museum/L24_00356100.c): 0.00392 -> 0.00272222; 0.004 -> 0.00277778; 0.16 -> 0.133333; 0.0100531 -> 0.00698132; 0.251327 -> 0.20944 */
+/*
+ * NTSC-U version of `side_fighter_init` in
+ * src/levels/24_insomniac_museum/gameplay/side_fighter_face_attack_dir.c. Constants changed from
+ * PAL to NTSC-U: 0.00392 -> 0.00272222; 0.004 -> 0.00277778; 0.16 -> 0.133333; 0.0100531 ->
+ * 0.00698132; 0.251327 -> 0.20944.
+ */
 #include "vu0.h"
 
 /* localdecomp:start func_L24_00356600 */
@@ -12,46 +20,46 @@ extern s32 D_L24_001E0FF4_00356600;
 extern s32 D_L24_001E0FF8_00356600;
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void side_fighter_set_trail_colors(u8 *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern void side_fighter_set_trail_colors(struct Moby *);
 
 /* Initialises a walker moby: scales it by 0.9, clears three globals, saves its position, fills its
  * vars with speeds and limits and a health of 100 when unset, calls walker_set_params, sets state 1
  * and returns 0. */
-s32 side_fighter_init_us(u8 *obj) {
-    u8 *s = *(u8 **)(obj + 0x68);
+s32 side_fighter_init_us(struct Moby *obj) {
+    struct SideFighterVars *s = obj->pvar;
 
-    *(f32 *)(obj + 0x2C) = *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * 0.9f;
+    obj->scale = obj->pclass->scale * 0.9f;
     D_L24_001E0FF0_00356600 = 0;
     D_L24_001E0FF4_00356600 = 0;
     D_L24_001E0FF8_00356600 = 0;
-    *(vu0_q *)(s + 0x8A0) = *(vu0_q *)(obj + 0x10);
-    *(u8 *)(s + 0x170) = 9;
-    *(u8 *)(s + 0x1A8) = 3;
-    *(f32 *)(s + 0x1BC) = 0.5f;
-    *(f32 *)(s + 0x74) = 0.5f;
-    *(f32 *)(s + 0x1B8) = 0.01f;
-    *(u8 *)(s + 0x171) = 8;
-    *(u8 *)(s + 0x176) = 9;
-    *(s32 *)(s + 0x20C) = 0;
-    *(f32 *)(s + 0x70) = 0.7f;
-    *(f32 *)(s + 0x78) = 0.5f;
-    *(f32 *)(s + 0x7C) = 1.0f;
-    *(f32 *)(s + 0x80) = 0.7853982f;
-    *(f32 *)(s + 0xA0) = 0.34906584f;
-    *(f32 *)(s + 0x9C) = 0.00272222236f;
+    *(vu0_q *)&s->unk_8A0 = *(vu0_q *)&obj->position;
+    s->reaction.state = 9;
+    s->reaction.behavior = 3;
+    s->reaction.heavy_hit_share = 0.5f;
+    s->unk_74 = 0.5f;
+    s->reaction.light_hit_share = 0.01f;
+    s->reaction.start_animation = 8;
+    s->reaction.unk_16 = 9;
+    *(s32 *)&s->reaction.special_scale = 0;
+    s->unk_70 = 0.7f;
+    s->unk_78 = 0.5f;
+    s->unk_7C = 1.0f;
+    s->unk_80 = 0.7853982f;
+    s->unk_A0 = 0.34906584f;
+    s->unk_9C = 0.00272222236f;
     walker_set_params(obj, 0.00277777785f, 0.13333334f, 0.00698131742f, 0.209439531f);
-    if (*(s16 *)(s + 0x34) == 0) {
-        *(s16 *)(s + 0x34) = 100;
-        *(f32 *)(s + 0x30) = 100.0f;
+    if (s->damage.max_health == 0) {
+        s->damage.max_health = 100;
+        s->damage.health = 100.0f;
     }
-    *(u8 *)(s + 0x39) = 0;
-    *(f32 *)(s + 0x40) = 2.0f;
+    s->damage.unk_09 = 0;
+    s->damage.aim_height = 2.0f;
     side_fighter_set_trail_colors(obj);
-    *(s32 *)(s + 0x8E4) = -1;
+    s->unk_8E4 = -1;
     moby_set_state(obj, 1, 0);
-    if (*(u8 *)(obj + 0x43) != 0) {
-        func_003BE4F0(obj, 0, 0, 0);
+    if (obj->cur_seq != 0) {
+        moby_anim_blend_us(obj, 0, 0, 0);
     }
     return 0;
 }

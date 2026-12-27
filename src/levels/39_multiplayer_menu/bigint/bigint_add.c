@@ -1,16 +1,23 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
 /* declared by functions of L39_00510EF0.c, which this file was cut from */
-typedef struct { s32 cap; s32 n; long *d; } BigNum;
 extern s32 bigint_grow_discard(s32, BigNum *);
 
 /* localdecomp:start func_L39_00510FF0 */
-typedef struct { s32 cap; s32 n; unsigned long *d; } S_00510FF0;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ unsigned long *d;
+} S_00510FF0;
 extern s32 bigint_grow_keep(s32, void *);
 
-/* bigint_add: Adds two big numbers: r = a + b, with carry propagation over 64 bit words and one more word when the carry runs out.
- * Parameters: a, b the operands, r the result (grown when needed). Returns 0 or the grow error. */
+/*
+ * Adds two big numbers: r = a + b, with carry propagation over 64 bit words and one more word when
+ * the carry runs out. Parameters: a, b the operands, r the result (grown when needed). Returns 0
+ * or the grow error.
+ */
 s32 bigint_add(S_00510FF0 *a, S_00510FF0 *b, S_00510FF0 *r) {
     unsigned long *longer;
     unsigned long *shorter;

@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/effects/shield_trail_strip.h"
 #include "vu0.h"
+#include "structs/effects_types.h"
 
 /* Shared counterpart using the existing C for `fx_l20_ribbon_trail_draw`. */
 extern void vec_set_length(void *, void *, f32);
@@ -16,12 +17,6 @@ extern f32 camera_position[];
 
 /* localdecomp:start func_L01_003430E8 */
 
-typedef struct {
-    vu0_v4 v[4];
-    s32 col[4];
-    f32 uv[4][2];
-    u8 p70[0x20];
-} TrailQuad;
 
 /* Draws a trail through a ring buffer of points as two camera-facing strips: a narrow core whose
    color fades from c1 to c0 along it, then a wider glow, a quad per piece with its ends

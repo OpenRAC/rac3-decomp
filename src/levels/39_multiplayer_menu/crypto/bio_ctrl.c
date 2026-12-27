@@ -2,8 +2,7 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_004DAE48 */
-/* functional: high. BIO_ctrl-style dispatch; retail structure identical, diff is only frame/scheduling. Caller context declares it with s32 args, so the real signature (long ret, long larg) needs the callers' externs changed when ported. */
-/* BIO_ctrl: method->ctrl (at +0x18) does the work; optional bio callback (at +4) runs before (cmd 6) and after (0x86) */
+/* BIO_ctrl-style dispatch; retail structure identical, diff is only frame/scheduling. */
 typedef struct BioCtrlMethod {
     s32 pad[6];
     long (*ctrl)(void *, s32, long, void *);
@@ -16,8 +15,10 @@ typedef struct BioCtrlBio {
 
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* bio_ctrl: Dispatch cmd with larg and parg on bio between callback notifications. Return the
- * method or callback result, zero for null or -2 without a method. */
+/*
+ * Dispatch cmd with larg and parg on bio between callback notifications. Return the method or
+ * callback result, zero for null or -2 without a method. Functional: high.
+ */
 long bio_ctrl(BioCtrlBio *bio, s32 cmd, long larg, void *parg) {
     long ret;
     long (*cb)(void *, s32, void *, s32, long, long);

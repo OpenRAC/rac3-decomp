@@ -58,14 +58,13 @@ typedef struct {
     u8 buf[4];
 } WeaponsWidget;
 
-/* lab_0069EB18: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void lab_0069EB18(WeaponsItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* I_init_0069EB18: (item, text, x, y, width, height, tex, color) Prepare the image cell
- * description. */
+/* Prepare the image cell description. */
 static __inline__ void I_init_0069EB18(WeaponsChoice *item, void *text, f32 x, f32 y, f32 width, f32 height, s32 tex, u32 color) {
     lab_0069EB18(&item->base, text, x, y, width, height);
     item->base.type = 12;
@@ -77,13 +76,13 @@ static __inline__ void I_init_0069EB18(WeaponsChoice *item, void *text, f32 x, f
     item->color = color;
 }
 
-/* A_init_0069EB18: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void A_init_0069EB18(WeaponsData *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_0069EB18(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* D_init_0069EB18: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void D_init_0069EB18(WeaponsPage *page) {
     lab_0069EB18(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -94,8 +93,10 @@ static __inline__ void D_init_0069EB18(WeaponsPage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_weapons_init: (storage) Screen 40 (weapon picker). Arrange the eight weapon images in two
- * rows and add the selected weapon's name. Return the initialized screen. */
+/*
+ * Screen 40 (weapon picker). Arrange the eight weapon images in two rows and add the selected
+ * weapon's name. Return the initialized screen.
+ */
 void *mp_weapons_init(const s32 storage) {
     WeaponsWidget *screen = (WeaponsWidget *)storage;
     WeaponsChoice item0, item1, item2, item3, item4, item5, item6, item7;

@@ -1,28 +1,22 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
-/* declared by functions of L39_0066C808.c, which this file was cut from */
-typedef struct {
-    u8 pad0[52];
-    u16 unk34;
-} GuberSourceMoby;
 typedef struct {
     u8 pad0[24];
-    GuberSourceMoby *unk18;
-    u16 unk1C;
+    struct Moby *unk_18;
+    u16 unk_1C;
     u8 pad1E[2];
-    s32 unk20;
+    s32 unk_20;
     u8 pad24[8];
-    u8 unk2C;
+    u8 unk_2C;
 } Type7ChannelGuber;
 extern Type7ChannelGuber *guber_alloc(s32, s32, s32);
 extern u8 *guber_type7_channel;
 
 /* localdecomp:start func_L39_0066CDA0 */
-extern Type7ChannelGuber *guber_alloc(s32, s32, s32);
 extern s32 guber_client_index[];
-extern u8 *guber_type7_channel;
 /* Creates the special type-7 guber kept in `guber_type7_channel`, which carries the type-7 control
    events; it takes no part in elections. */
 void guber_type7_channel_create(void) {

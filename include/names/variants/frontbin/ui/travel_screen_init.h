@@ -6,13 +6,7 @@
 #define travel_screen_exit_scene_first D_001D8D28_003BE448
 #undef travel_screen_exit_scene_second
 #define travel_screen_exit_scene_second D_001D8D40_003BE448
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef travel_screen_exit_choice_003BE448
-#define travel_screen_exit_choice_003BE448 D_001DA2D0_003BE448
-#undef travel_screen_exit_choice_003BE448g
-#define travel_screen_exit_choice_003BE448g D_001DA2D0_003BE448g
-#undef transition_scene_finished
-#define transition_scene_finished D_001DA2D4_003BE448
+#undef travel_screen_exit_choice
+#define travel_screen_exit_choice D_001DA2D0_003BE448g
 
 #endif

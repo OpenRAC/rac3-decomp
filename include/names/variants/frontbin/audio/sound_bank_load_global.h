@@ -30,20 +30,18 @@
 #define stream_state_003A2AE8 D_001CCFD0_003A2AE8
 #undef stream_state_003A2B68
 #define stream_state_003A2B68 D_001CCFD0_003A2B68
-#undef disc_read_mode_003A2680
-#define disc_read_mode_003A2680 D_001CD010_003A2680
-#undef archive_load_stall_frames_003A2680
-#define archive_load_stall_frames_003A2680 D_001D4D00_003A2680
-#undef archive_load_spindle_fallback_003A2680
-#define archive_load_spindle_fallback_003A2680 D_001D4D04_003A2680
-#undef disc_read_spindle_mode_003A2680
-#define disc_read_spindle_mode_003A2680 D_001D52E0_003A2680
+#undef disc_read_mode
+#define disc_read_mode D_001CD010_003A2680
+#undef archive_load_stall_frames
+#define archive_load_stall_frames D_001D4D00_003A2680
+#undef archive_load_spindle_fallback
+#define archive_load_spindle_fallback D_001D4D04_003A2680
+#undef disc_read_spindle_mode
+#define disc_read_spindle_mode D_001D52E0_003A2680
 #undef stream_stopping_003A1C28
 #define stream_stopping_003A1C28 D_001D6DB8_003A1C28
-#undef stream_voice_requests_blocked_003A2B68
-#define stream_voice_requests_blocked_003A2B68 D_001D6DE8_003A2B68
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef stream_voice_requests_blocked
+#define stream_voice_requests_blocked D_001D6DE8_003A2B68
 #undef stream_stop_wait_frames_003A1C28
 #define stream_stop_wait_frames_003A1C28 D_001D9FF0_003A1C28
 #undef stream_stop_wait_frames_003A1C28_lui
@@ -54,8 +52,8 @@
 #define disc_toc_003A1838 D_160C40_003A1838
 #undef disc_toc_003A1A28
 #define disc_toc_003A1A28 D_160C40_003A1A28
-#undef stream_state_short
-#define stream_state_short D_1CCFD0
+#undef stream_state
+#define stream_state D_1CCFD0
 #undef stream_state_003A16D0
 #define stream_state_003A16D0 D_1CCFD0_003A16D0
 #undef stream_state_003A1838
@@ -90,10 +88,6 @@
 #define snd_queue_command_15 func_13C118
 #undef snd_queue_command_19
 #define snd_queue_command_19 func_13C200
-#undef snd_queue_command_21_no_callback_short
-#define snd_queue_command_21_no_callback_short func_13C2A0
-#undef snd_queue_command_21_short
-#define snd_queue_command_21_short func_13C2C0
 #undef snd_queue_command_34
 #define snd_queue_command_34 func_13CAE8
 #undef snd_queue_command_2c_short
@@ -112,8 +106,6 @@
 #define snd_send_sync_command_36 func_13CD00
 #undef cd_start_read_short
 #define cd_start_read_short func_13CD28
-#undef snd_CheckLoadInProgress_short
-#define snd_CheckLoadInProgress_short func_13CDF0
 #undef CdStopRead
 #define CdStopRead func_13CEB0
 #undef CdGetLoadStatus

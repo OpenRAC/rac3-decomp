@@ -1,20 +1,15 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/pad.h"
 
-/* NTSC-U version of func_L39_005FBE08 (src/levels/shared/L39_005FB708.c): 0x2EE -> 0x384 (15 s at 60 Hz) */
+/*
+ * NTSC-U version of `mp_frame_counters_update` in src/levels/shared/movie/mp_movie_start.c: 0x2EE
+ * -> 0x384 (15 s at 60 Hz).
+ */
 /* localdecomp:start func_L39_005F9670 */
-typedef struct FrameCounterPad {
-    u8 pad00[0x100];
-    f32 f100;
-    f32 f104;
-    f32 f108;
-    f32 f10C;
-    u8 pad110[0x90];
-    s32 i1A0;
-} FrameCounterPad;
 
-extern FrameCounterPad *mp_active_pad_us;
+extern struct Pad *mp_active_pad_us;
 extern s32 D_001D9718_sda_005F9670;
 __asm__(".extern D_001D9718_sda_005F9670, 4");
 extern s32 frame_count_mp_us;
@@ -32,9 +27,9 @@ extern s32 D_L39_002433A0;
  * increments it, advances a frame counter, and counts per-slot usage while the idle count is under
  * 900. */
 void mp_frame_counters_update_us(void) {
-    FrameCounterPad *p = mp_active_pad_us;
+    struct Pad *p = mp_active_pad_us;
 
-    if (p->i1A0 != 0 || p->f108 != 0.0f || p->f10C != 0.0f || p->f100 != 0.0f || p->f104 != 0.0f) {
+    if (p->held != 0 || p->lx != 0.0f || p->ly != 0.0f || p->rx != 0.0f || p->ry != 0.0f) {
         D_001D9718_sda_005F9670 = 0;
     } else {
         D_001D9718_sda_005F9670 = D_001D9718_sda_005F9670 + 1;

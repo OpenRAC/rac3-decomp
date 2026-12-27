@@ -9,12 +9,9 @@ extern void gui_highlight_step_pulse();
 extern f32 highlight_pulse_value;
 
 extern f32 highlight_pulse_speed;
-extern f32 highlight_pulse_value;
 /* localdecomp:start func_003BB988 */
 __asm__(".extern D_001D8C30, 4");
 __asm__(".extern D_001D8C2C, 4");
-extern f32 highlight_pulse_speed;
-extern f32 highlight_pulse_value;
 /* Advances the highlight pulse: moves `highlight_pulse_value` between 0 and 1 by 0.05 times `highlight_pulse_speed` each
    call, reversing direction at either end. */
 void gui_highlight_step_pulse(void) {

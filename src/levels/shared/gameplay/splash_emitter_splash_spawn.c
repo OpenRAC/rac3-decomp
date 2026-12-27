@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
 typedef struct EmitterSplash {
     f32 x;
@@ -11,10 +13,6 @@ typedef struct EmitterSplash {
     f32 time;
     f32 time_step;
 } EmitterSplash;
-typedef struct SplashStage {
-    f32 duration;
-    f32 pad[6];
-} SplashStage;
 typedef struct O_L02_003532F0 {
     u8 pad00[0x20];
     s32 splash_max;
@@ -27,43 +25,45 @@ typedef struct SplashEmitterVars {
     s32 id;
     u8 pad04[0x1C];
     s32 cnt20;
-    s32 a24;
-    s32 a28;
-    s32 r2C;
-    u8 pad30[0x10];
+    s32 unk_24;
+    s32 unk_28;
+    s32 unk_2C;
+    u8 pad_30[0x8];
+    f32 unk_38;
+    f32 unk_3C;
     s32 cnt40;
-    s32 a44;
-    s32 a48;
-    s32 r4C;
+    s32 unk_44;
+    s32 unk_48;
+    s32 unk_4C;
     s32 flag50;
-    f32 f54;
-    f32 f58;
+    f32 unk_54;
+    f32 unk_58;
 } SplashEmitterVars;
-typedef struct SplashEmitterMoby {
-    u8 pad00[0x20];
-    u8 b20;
-    u8 pad21[0x47];
-    SplashEmitterVars *sub;
-} SplashEmitterMoby;
 
 /* declared by functions of L02_00352C80.c, which this file was cut from */
-extern s32 splash_emitter_splash_spawn(SplashEmitterMoby *, SplashEmitterVars *);
+extern s32 splash_emitter_splash_spawn(struct Moby *, SplashEmitterVars *);
 extern void splash_emitter_splashes_update();
 
 /* localdecomp:start func_L02_00353208 */
 typedef struct {
     u8 b[16];
-} __attribute__((aligned(16))) V16_00353208;
+} __attribute__((aligned(16))) V16;
 
-extern s32 splash_emitter_random_point(SplashEmitterMoby *, SplashEmitterVars *, V16_00353208 *, f32);
+extern s32 splash_emitter_random_point(struct Moby *, SplashEmitterVars *, V16 *, f32);
 extern f32 rand_range(f32, f32);
 extern const f32 splash_emitter_anim_step_min;
 extern const f32 splash_emitter_anim_step_max;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+} EmitterSplashPad08;
+
+
 /* Starts a splash in a free slot of the emitter's pool, with a random size and animation speed.
    Returns 1 if it did, or if the chosen point was out of view, and 0 otherwise. */
-s32 splash_emitter_splash_spawn(SplashEmitterMoby *moby, SplashEmitterVars *pvars) {
-    V16_00353208 point;
+s32 splash_emitter_splash_spawn(struct Moby *moby, SplashEmitterVars *pvars) {
+    V16 point;
     EmitterSplash *splash;
     s32 r;
     s32 i;
@@ -80,8 +80,8 @@ s32 splash_emitter_splash_spawn(SplashEmitterMoby *moby, SplashEmitterVars *pvar
         }
         if (i < pvars->cnt20) {
             splash = &((EmitterSplash *)((u8 *)pvars + 0x60))[i];
-            *(V16_00353208 *)splash = point;
-            *(f32 *)(splash->pad08 + 8) = rand_range(*(f32 *)((u8 *)pvars + 0x38), *(f32 *)((u8 *)pvars + 0x3C));
+            *(V16 *)splash = point;
+            ((EmitterSplashPad08 *)splash->pad08)->unk_08 = rand_range(pvars->unk_38, pvars->unk_3C);
             {
                 f32 lo = splash_emitter_anim_step_min;
                 f32 hi = splash_emitter_anim_step_max;
@@ -97,7 +97,7 @@ s32 splash_emitter_splash_spawn(SplashEmitterMoby *moby, SplashEmitterVars *pvar
 /* localdecomp:end func_L02_00353208 */
 
 /* localdecomp:start func_L02_003532F0 */
-extern SplashStage splash_emitter_stages[];
+extern struct SplashEmitterStages splash_emitter_stages[];
 
 /* Advances every live splash of the emitter: moves it by the drift, steps through the five
    animation stages and frees it after the last. */

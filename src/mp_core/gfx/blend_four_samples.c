@@ -1,17 +1,15 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_00291318);
 /* localdecomp:start mp_blend_four_samples */
-/* Port of frontbin's func_003D78E0 (GIF packet at *pp; four func_00290530 blocks). */
 extern void mp_emit_textured_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
-/* mp_blend_four_samples: Append four UV rectangles from source over one target rectangle. Use
-   the specified strides, texture exponents and target size. Source pixel dimensions are unused. */
+/*
+ * Append four UV rectangles from source over one target rectangle. Use the specified strides,
+ * texture exponents and target size. Source pixel dimensions are unused.
+ */
 void mp_blend_four_samples(long **packet, s32 source, s32 sourceWidth, s32 sourceHeight, s32 textureStride, s32 widthLog2, s32 heightLog2, s32 target, s32 targetWidth, s32 targetHeight, s32 frameWidth, s32 x0, s32 y0, s32 x1, s32 y1, s32 u0, s32 v0, s32 u1, s32 v1, s32 u2, s32 v2, s32 u3, s32 v3, s32 u4, s32 v4, s32 u5, s32 v5, s32 u6, s32 v6, s32 u7, s32 v7) {
     *(*packet)++ = 0x3000000000000001UL;
     *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;

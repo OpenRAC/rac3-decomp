@@ -1,48 +1,47 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/moby.h"
+#include "structs/shared_hero_records.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_00624658 (src/levels/shared/L39_00624658.c): 0.1 -> 0.0833333; 0.2 -> 0.166667; 0.08 -> 0.0666667; 9 -> 11; 0.34 -> 0.283333; 0.002 -> 0.00166667; 0.02 -> 0.0166667 */
-extern u8 hero_value_decode_table_us[];
+/*
+ * NTSC-U version of `hero_update_timers_mp`. Constants changed from PAL to NTSC-U: 0.1 ->
+ * 0.0833333; 0.2 -> 0.166667; 0.08 -> 0.0666667; 9 -> 11; 0.34 -> 0.283333; 0.002 -> 0.00166667;
+ * 0.02 -> 0.0166667.
+ */
 extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00621E80 */
 #include "vu0.h"
 
-typedef union HeroValueDecodeBuffer {
-    u8 b[8];
-    u32 w[2];
-    u16 h[4];
-    s16 s[4];
-    f32 f[2];
-} HeroValueDecodeBuffer;
 
-typedef int Q_00624658 __attribute__((mode(TI)));
-
-extern u8 hero_value_decode_table_us[];
 extern u8 hero_value_spare_handle_us[];
 extern u32 mp_menu_frame_count_us;
 
-extern void hero_orientation_update_mp(u8 *);
-extern s32 func_003883C8(void *);
+extern void hero_orientation_update_mp_us(struct MpHero *);
+extern s32 timer_tick_short_us(void *);
 extern s32 timer_tick_seconds(void *);
-extern s32 func_00388398(void *);
-extern void hero_nametags_queue_mp(u8 *);
+extern s32 timer_tick_us(void *);
+extern void hero_nametags_queue_mp(struct MpHero *);
 extern u8 *moby_get_guber(void *);
-extern void func_003BFAF8(void *, void *, void *, void *);
-extern void func_003888C8(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
+extern void vec_to_moby_space_us(void *, void *, void *, void *);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
 extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
 extern s32 mp_profile_flag_test_us(void *, s32);
 extern void help_show_mp_us(void *, s32);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 hero_held_item_mp(void *);
-extern f32 hero_up_component_mp(u8 *, f32 *);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00388770(void *);
-extern void hero_push_off_point_mp_us(u8 *);
-extern void hero_point_local_mp(u8 *, f32 *, s32, f32, f32, f32);
-extern void hero_die_mp(void *, s32);
+extern f32 hero_up_component_mp(struct MpHero *, f32 *);
+extern void vec_scale_us(void *, void *, f32);
+extern f32 vec_length_us(void *);
+extern void hero_push_off_point_mp_us(struct MpHero *);
+extern void hero_point_local_mp(struct MpHero *, f32 *, s32, f32, f32, f32);
+extern void hero_die_mp_us(void *, s32);
+
 
 static inline void Prep_00624658(u8 *q) {
     if (*q == 0) {
@@ -56,7 +55,7 @@ static inline void Prep_00624658(u8 *q) {
 
 static inline void Set16_00624658(u8 *q, s16 v) {
     u8 *hk = q;
-    HeroValueDecodeBuffer buf;
+    HeroUpdateTimersHeroValueDecodeBuffer buf;
     u32 key = 0;
     s32 k = 0;
     s32 m = 0;
@@ -77,7 +76,7 @@ static inline void Set16_00624658(u8 *q, s16 v) {
 }
 
 static inline u16 Dec16_00624658(u8 *q) {
-    HeroValueDecodeBuffer buf;
+    HeroUpdateTimersHeroValueDecodeBuffer buf;
     u32 a = 0;
     u32 b = 0;
     s32 n = 0;
@@ -104,7 +103,7 @@ static inline u16 Dec16_00624658(u8 *q) {
 }
 
 static inline u8 DecB_00624658(u8 *q) {
-    HeroValueDecodeBuffer buf;
+    HeroUpdateTimersHeroValueDecodeBuffer buf;
     u32 a = 0;
     u32 b = 0;
     s32 n = 0;
@@ -131,7 +130,7 @@ static inline u8 DecB_00624658(u8 *q) {
 }
 
 static inline u32 Dec32_00624658(u8 *q) {
-    HeroValueDecodeBuffer buf;
+    HeroUpdateTimersHeroValueDecodeBuffer buf;
     u32 a = 0;
     s32 n = 0;
     s32 k = 0;
@@ -165,139 +164,142 @@ static inline void Sub16_00624658(u8 *q, s32 d) {
 }
 
 
-void hero_update_timers_mp(void *arg0) {
-    u8 *g = arg0;
+/* Per-tick upkeep of a multiplayer hero: advances his counters and timers, hurts him when a fast
+   class 0x107C moby (probably a vehicle) runs into him, counts how long a falling hero has barely
+   moved, and kills him below height 1. */
+void hero_update_timers_mp_us(void *ratchet) {
+    struct MpHero *g = ratchet;
 
-    if (DecB_00624658(g + 0x1A18) == 0) {
-        hero_orientation_update_mp(g);
+    if (DecB_00624658(g->unk_1A18) == 0) {
+        hero_orientation_update_mp_us(g);
     }
-    (*(s32 *)(g + 0x2F0))++;
-    (*(s32 *)(g + 0x2F4))++;
-    (*(s32 *)(g + 0x2F8))++;
-    (*(s32 *)(g + 0x2FC))++;
-    (*(u16 *)(g + 0x31E))++;
-    func_003883C8(g + 0x320);
-    if (Get16_00624658(g + 0x311) > 0) {
-        Sub16_00624658(g + 0x311, 1);
+    (g->state_timer)++;
+    (g->state_type_frames)++;
+    (g->substate_frames)++;
+    (g->anim_frames_played)++;
+    (g->unk_31E)++;
+    timer_tick_short_us(&g->timer_320);
+    if (Get16_00624658(g->unk_311) > 0) {
+        Sub16_00624658(g->unk_311, 1);
     } else {
-        Set16_00624658(g + 0x311, 0);
+        Set16_00624658(g->unk_311, 0);
     }
-    func_003883C8(g + 0x30A);
-    if (Get16_00624658(g + 0x31B) > 0) {
-        Sub16_00624658(g + 0x31B, 1);
+    timer_tick_short_us(&g->timer_30A);
+    if (Get16_00624658(g->unk_31B) > 0) {
+        Sub16_00624658(g->unk_31B, 1);
     } else {
-        Set16_00624658(g + 0x31B, 0);
+        Set16_00624658(g->unk_31B, 0);
     }
-    func_003883C8(g + 0x308);
-    func_003883C8(g + 0x332);
-    if (Get16_00624658(g + 0x313) > 0) {
-        Sub16_00624658(g + 0x313, 1);
+    timer_tick_short_us(&g->timer_308);
+    timer_tick_short_us(&g->timer_332);
+    if (Get16_00624658(g->unk_313) > 0) {
+        Sub16_00624658(g->unk_313, 1);
     } else {
-        Set16_00624658(g + 0x313, 0);
+        Set16_00624658(g->unk_313, 0);
     }
-    timer_tick_seconds(g + 0x328);
-    func_003883C8(g + 0x32C);
-    func_003883C8(g + 0x334);
-    if (Get16_00624658(g + 0x316) > 0) {
-        Sub16_00624658(g + 0x316, 1);
+    timer_tick_seconds(&g->timer_328);
+    timer_tick_short_us(&g->timer_32C);
+    timer_tick_short_us(&g->timer_334);
+    if (Get16_00624658(g->unk_316) > 0) {
+        Sub16_00624658(g->unk_316, 1);
     } else {
-        Set16_00624658(g + 0x316, 0);
+        Set16_00624658(g->unk_316, 0);
     }
-    func_003883C8(g + 0x336);
-    if (Get16_00624658(g + 0x318) > 0) {
-        Sub16_00624658(g + 0x318, 1);
+    timer_tick_short_us(&g->timer_336);
+    if (Get16_00624658(g->unk_318) > 0) {
+        Sub16_00624658(g->unk_318, 1);
     } else {
-        Set16_00624658(g + 0x318, 0);
+        Set16_00624658(g->unk_318, 0);
     }
-    if (Get16_00624658(g + 0x314) > 0) {
-        Sub16_00624658(g + 0x314, 1);
+    if (Get16_00624658(g->unk_314) > 0) {
+        Sub16_00624658(g->unk_314, 1);
     } else {
-        Set16_00624658(g + 0x314, 0);
+        Set16_00624658(g->unk_314, 0);
     }
-    func_003883C8(g + 0x32E);
-    func_003883C8(g + 0x33E);
-    func_003883C8(g + 0x340);
-    func_003883C8(g + 0x342);
-    if (Get16_00624658(g + 0x31A) > 0) {
-        Sub16_00624658(g + 0x31A, 1);
+    timer_tick_short_us(&g->timer_32E);
+    timer_tick_short_us(&g->timer_33E);
+    timer_tick_short_us(&g->timer_340);
+    timer_tick_short_us(&g->timer_342);
+    if (Get16_00624658(g->unk_31A) > 0) {
+        Sub16_00624658(g->unk_31A, 1);
     } else {
-        Set16_00624658(g + 0x31A, 0);
+        Set16_00624658(g->unk_31A, 0);
     }
-    if (Get16_00624658(g + 0x312) > 0) {
-        Sub16_00624658(g + 0x312, 1);
+    if (Get16_00624658(g->unk_312) > 0) {
+        Sub16_00624658(g->unk_312, 1);
     } else {
-        Set16_00624658(g + 0x312, 0);
+        Set16_00624658(g->unk_312, 0);
     }
-    func_003883C8(g + 0x348);
-    func_003883C8(g + 0x34A);
-    func_00388398(g + 0x35C);
-    func_00388398(g + 0x360);
-    if ((Dec32_00624658(g + 0x19E6) ^ 0x14) != 0 && (Dec32_00624658(g + 0x19E4) ^ 0x7A) != 0) {
-        (*(s32 *)(g + 0x350))++;
+    timer_tick_short_us(&g->timer_348);
+    timer_tick_short_us(g->unk_34A);
+    timer_tick_us(&g->timer_35C);
+    timer_tick_us(&g->timer_360);
+    if ((Dec32_00624658(g->state_type) ^ 0x14) != 0 && (Dec32_00624658(&g->state) ^ 0x7A) != 0) {
+        (g->unk_350)++;
     } else {
-        *(s32 *)(g + 0x350) = 0;
+        g->unk_350 = 0;
     }
     hero_nametags_queue_mp(g);
-    if (g[0x1A07] != 0) {
-        (*(s32 *)(g + 0x30C))++;
+    if (g->firing != 0) {
+        (g->unk_30C)++;
     } else {
-        *(s32 *)(g + 0x30C) = 0;
+        g->unk_30C = 0;
     }
     {
-        u8 *p = *(u8 **)(g + 0x1FC);
-        if (p != 0 && *(s16 *)(p + 0xAA) == 0x107C &&
-            (*(s32 *)(g + 0x360) == 0 || *(u8 **)(g + 0x2578) != p)) {
-            u8 *o = moby_get_guber(p);
-            f32 a = fabs_asm(*(f32 *)(o + 0x310));
+        struct Moby *p = (u8 *)g->ground_moby;
+        if (p != 0 && p->oclass == 0x107C &&
+            (g->timer_360 == 0 || (u8 *)g->unk_2578 != p)) {
+            struct HeroUpdateTimersGroundGuber *o = moby_get_guber(p);
+            f32 a = fabs_asm(o->unk_310);
             if (0.0833333358f < a) {
                 f32 v[4] __attribute__((aligned(16)));
                 void *t;
                 f32 s;
-                vec_sub_ba(v, g + 0xA0, p + 0x10);
-                func_003BFAF8(p, v, v, 0);
+                vec_sub_ba(v, &g->position, &p->position);
+                vec_to_moby_space_us(p, v, v, 0);
                 *(s32 *)&v[0] = 0;
                 s = (v[1] < v[0]) ? -1.0f : 1.0f;
                 v[1] = s;
                 v[2] = v[0];
-                func_003888C8(v, v, p + 0xC0);
-                func_00388830(v, v, 0.166666672f);
+                vec_rotate_by_matrix_us(v, v, &p->matrix[0]);
+                vec_set_length_us(v, v, 0.166666672f);
                 v[2] = 0.0666666701f;
                 t = 0;
-                if (*(u8 **)(o + 0x2D8) != 0) {
-                    t = *(void **)(*(u8 **)(o + 0x2D8) + 0x2524);
+                if (o->unk_2D8 != 0) {
+                    t = ((HeroUpdateTimersGroundGuberUnk2D8 *)o->unk_2D8)->unk_2524;
                 }
-                if (*(s32 *)(g + 0x2D0) >= 11 &&
-                    (*(u8 **)(g + 0x2CC) == 0 || *(s16 *)(*(u8 **)(g + 0x2CC) + 0xAA) != 0x107C) &&
-                    0.283333361f < *(f32 *)(o + 0x310)) {
-                    Set16_00624658(g + 0x313, 1000);
-                    damage_queue_add(*(void **)(g + 0x2524), t, 8, g + 0x1D0, v, 20.0f);
+                if (g->unk_2D0 >= 11 &&
+                    ((u8 *)g->unk_2CC == 0 || ((struct Moby *)g->unk_2CC)->oclass != 0x107C) &&
+                    0.283333361f < o->unk_310) {
+                    Set16_00624658(g->unk_313, 1000);
+                    damage_queue_add((void *)g->body_moby, t, 8, &g->wall_contact_point, v, 20.0f);
                 } else {
                     s = a / 0.283333361f;
                     if (1.0f < s) {
                         s = 1.0f;
                     }
-                    damage_queue_add(*(void **)(g + 0x2524), t, 1, g + 0x1D0, v, s * 4.0f + 2.0f);
+                    damage_queue_add((void *)g->body_moby, t, 1, &g->wall_contact_point, v, s * 4.0f + 2.0f);
                 }
             }
         }
     }
-    if (g[0x1A06] == 1 && mp_profile_flag_test_us(g, 0xB) == 0) {
+    if (g->gravity_mode == 1 && mp_profile_flag_test_us(g, 0xB) == 0) {
         help_show_mp_us(g, 0xB);
     }
-    if (g[0x1A06] != 0 && Dec32_00624658(g + 0x19E6) == 0 && *(s32 *)(g + 0x2D0) != 0 &&
-        *(f32 *)(g + 0x1A0) < 0.00166666682f && *(f32 *)(g + 0x1B4) < 0.00166666682f) {
-        *(Q_00624658 *)(g + 0xA0) = *(Q_00624658 *)(g + 0x100);
+    if (g->gravity_mode != 0 && Dec32_00624658(g->state_type) == 0 && g->unk_2D0 != 0 &&
+        g->full_speed < 0.00166666682f && g->unk_1B4 < 0.00166666682f) {
+        g->position = g->unk_100;
     }
-    if ((*(s16 *)(g + 0x3E4) != 0 ||
-         (*(s32 *)(g + 0x1310) == 1 && pad_pressed_within(0x28, 2, 0, *(s32 *)(g + 0x2534)) != 0 &&
+    if ((g->lockon_strafing != 0 ||
+         (g->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, (s32)g->pad) != 0 &&
           hero_held_item_mp(g) != 10)) &&
-        (Dec32_00624658(g + 0x19E4) ^ 0x10) != 0) {
-        *(s32 *)(g + 0x324) = 0;
+        (Dec32_00624658(&g->state) ^ 0x10) != 0) {
+        g->unk_324 = 0;
     } else {
-        (*(s32 *)(g + 0x324))++;
+        (g->unk_324)++;
     }
-    if (*(s16 *)(g + 0x2DE) != 0 && hero_up_component_mp(g, (f32 *)(g + 0x120)) < 0.0f) {
-        if (*(s32 *)(g + 0x234C) == 0x20) {
+    if (g->air_frames != 0 && hero_up_component_mp(g, &g->velocity.x) < 0.0f) {
+        if (g->unk_234C == 0x20) {
             f32 sum[4] __attribute__((aligned(16)));
             s32 i;
             s32 n = 8;
@@ -305,26 +307,26 @@ void hero_update_timers_mp(void *arg0) {
 
             for (i = 0; i < n; i++) {
                 f32 d[4] __attribute__((aligned(16)));
-                s32 j0 = (*(s32 *)(g + 0x2348) - i + 31) % 32;
-                s32 j1 = (*(s32 *)(g + 0x2348) - i + 30) % 32;
-                vec_sub_ab(d, g + 0x1DC0 + j0 * 16, g + 0x1DC0 + j1 * 16);
+                s32 j0 = (g->pos_history_next - i + 31) % 32;
+                s32 j1 = (g->pos_history_next - i + 30) % 32;
+                vec_sub_ab(d, (u8 *)&g->unk_1DB4[12] + j0 * 16, (u8 *)&g->unk_1DB4[12] + j1 * 16);
                 vec_add_ab(sum, sum, d);
             }
-            func_003886E8(sum, sum, 1.0f / n);
-            if (func_00388770(sum) < 0.0166666675f) {
-                (*(u16 *)(g + 0x330))++;
+            vec_scale_us(sum, sum, 1.0f / n);
+            if (vec_length_us(sum) < 0.0166666675f) {
+                (g->unk_330)++;
             } else {
-                *(u16 *)(g + 0x330) = 0;
+                g->unk_330 = 0;
             }
         }
     } else {
-        *(u16 *)(g + 0x330) = 0;
+        g->unk_330 = 0;
     }
     hero_push_off_point_mp_us(g);
-    hero_point_local_mp(g, (f32 *)(g + 0xE0), 1, 0.0f, 0.0f, 0.7f);
-    if (*(f32 *)(g + 0xA8) < 1.0f) {
-        (*(void (**)(void *, s32, s32, s32, s32))(*(u8 **)(g + 0x14) + 0x34))(g, 0x76, 1, 0, 1);
-        hero_die_mp(g, 0);
+    hero_point_local_mp(g, &g->body_center.x, 1, 0.0f, 0.0f, 0.7f);
+    if (g->position.z < 1.0f) {
+        (*(void (**)(void *, s32, s32, s32, s32))((u8 *)g->vtable + 0x34))(g, 0x76, 1, 0, 1);
+        hero_die_mp_us(g, 0);
     }
 }
 /* localdecomp:end func_L39_00621E80 */

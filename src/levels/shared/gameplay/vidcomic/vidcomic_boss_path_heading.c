@@ -2,29 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-} Vec_00349D18;
-typedef struct {
-    u8 pad[0x68];
-    Vec_00349D18 *w68;
-} Obj_00349D18;
-
-extern f32 vidcomic_target_height_margin;
-extern float vidcomic_hazard_damage;
-extern float vidcomic_hazard_radius;
-extern u8 zero_vector_vidcomic_boss[8];
-extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
 
 /* localdecomp:start func_L31_0034B688 */
 #include "vu0.h"
@@ -66,7 +45,7 @@ __asm__(".extern D_L31_001E12B4, 16");
    behind the one before it. It starts from the path fraction base minus distance / path length
    and refines it over a few shrinking steps, writing the fraction to *out_t and the point to
    out. */
-void vidcomic_boss_path_point_at_distance(void *moby, void *out, float *out_t, void *from, float from_t, float distance) {
+void vidcomic_boss_path_point_at_distance(struct Moby *moby, void *out, float *out_t, void *from, float from_t, float distance) {
     float gain;
     s32 i;
     *out_t = from_t - distance / vidcomic_boss_path_length;

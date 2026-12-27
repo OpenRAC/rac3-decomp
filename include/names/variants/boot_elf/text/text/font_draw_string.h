@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_TEXT_FONT_DRAW_STRING_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_TEXT_FONT_DRAW_STRING_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef packet_write_ptr_0038EBC8
 #define packet_write_ptr_0038EBC8 D_001DA050_0038EBC8
 #undef packet_write_ptr_0038F458

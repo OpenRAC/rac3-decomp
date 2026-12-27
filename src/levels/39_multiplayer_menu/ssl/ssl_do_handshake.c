@@ -17,8 +17,10 @@ struct SslHandshakeConnection {
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 SSL_state(SslHandshakeConnection *);
 
-/* ssl_do_handshake: Check for renegotiation on ssl and run its handshake if needed. Return 1
- * when ready or the handshake status. */
+/*
+ * Check for renegotiation on ssl and run its handshake if needed. Return 1 when ready or the
+ * handshake status.
+ */
 s32 ssl_do_handshake(SslHandshakeConnection *ssl) {
     s32 ret = 1;
 
@@ -47,7 +49,7 @@ typedef struct SslConnectState {
 extern void SSL_connect(void);
 extern s32 SSL_clear(SslConnectState *, s32);
 
-/* ssl_set_connect_state: Reset ssl for an outgoing client handshake. */
+/* Reset ssl for an outgoing client handshake. */
 void ssl_set_connect_state(SslConnectState *ssl) {
     ssl->state = 0x5000;
     ssl->handshake = SSL_connect;
@@ -58,9 +60,8 @@ void ssl_set_connect_state(SslConnectState *ssl) {
 /* localdecomp:end func_L39_004C4BD0 */
 
 /* localdecomp:start func_L39_004C4BF8 */
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* ssl_undefined_function: Report an unsupported SSL operation and return zero. */
+/* Report an unsupported SSL operation and return zero. */
 s32 ssl_undefined_function() {
     ERR_put_error(0x14, 0xC6, 0x22, 0, 0);
     return 0;
@@ -68,10 +69,8 @@ s32 ssl_undefined_function() {
 /* localdecomp:end func_L39_004C4BF8 */
 
 /* localdecomp:start func_L39_004C4C28 */
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* ssl_unimplemented_method: Queue the method error at the second SSL fallback entry and return
- * zero. */
+/* Queue the method error at the second SSL fallback entry and return zero. */
 s32 ssl_unimplemented_method(void) {
     ERR_put_error(0x14, 0xA1, 0x22, 0, 0);
     return 0;
@@ -84,7 +83,7 @@ extern char ssl_ssl3_label[];
 extern char ssl_ssl2_label[];
 extern char ssl_unknown_version_label[];
 
-/* ssl_version_string: Return the protocol label for ssl or the unknown-version string. */
+/* Return the protocol label for ssl or the unknown-version string. */
 char *ssl_version_string(s32 *ssl) {
     s32 version = *ssl;
 
@@ -117,7 +116,7 @@ typedef struct {
 
 extern void evp_cipher_ctx_free(void *);
 
-/* ssl_clear_cipher_contexts: Release the read and write cipher and digest contexts of ssl. */
+/* Release the read and write cipher and digest contexts of ssl. */
 void ssl_clear_cipher_contexts(SslCipherContexts *ssl) {
     SslCipherContextSet *directions[2];
     s32 i;
@@ -145,7 +144,6 @@ typedef struct {
     void *buffer_bio;
 } SslBufferedTransport;
 
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void *bio_buffer_method(void);
 extern void *bio_new(s32);
 extern void *bio_pop(void *);
@@ -153,8 +151,10 @@ extern void *bio_push(void *, void *);
 extern s32 bio_ctrl(void *, s32, s32, s32);
 extern s32 bio_int_ctrl(void *, s32, s32, s32);
 
-/* ssl_init_buffering: Prepare the write buffer BIO for ssl and push it when attach is set.
- * Return 1 on success or zero. */
+/*
+ * Prepare the write buffer BIO for ssl and push it when attach is set. Return 1 on success or
+ * zero.
+ */
 s32 ssl_init_buffering(SslBufferedTransport *ssl, s32 attach) {
     void *buffer;
 
@@ -187,19 +187,12 @@ s32 ssl_init_buffering(SslBufferedTransport *ssl, s32 attach) {
 /* localdecomp:end func_L39_004C4D48 */
 
 /* localdecomp:start func_L39_004C4E68 */
-typedef struct {
-    char _p0[0x10];
-    void *write_bio;
-    void *buffer_bio;
-} SslFreeBufferingView_004C4E68;
 
-extern void *bio_pop(void *);
 extern void bio_free(void *);
 
-/* ssl_free_buffering: Detach and free the buffering BIO of connection while retaining its
- * underlying transport. */
+/* Detach and free the buffering BIO of connection while retaining its underlying transport. */
 void ssl_free_buffering(void *connection) {
-    SslFreeBufferingView_004C4E68 *ssl = connection;
+    SslBufferedTransport *ssl = connection;
     void *buffer;
 
     if (ssl->buffer_bio != 0) {

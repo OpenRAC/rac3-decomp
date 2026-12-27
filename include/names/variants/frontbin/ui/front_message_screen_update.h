@@ -2,19 +2,15 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_FRONT_MESSAGE_SCREEN_UPDATE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_FRONT_MESSAGE_SCREEN_UPDATE_H
 
-#undef front_screen_width_003C0C40
-#define front_screen_width_003C0C40 D_001D4BC0_003C0C40
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef timed_message_screen_003C0C40
-#define timed_message_screen_003C0C40 D_002D1FC0_003C0C40
+#undef front_screen_width
+#define front_screen_width D_001D4BC0_003C0C40
 #undef timed_message_screen_003C0C40_003C0C40
 #define timed_message_screen_003C0C40_003C0C40 D_002D1FC0_003C0C40_003C0C40
-#undef begin_dma_section_003C0C40
-#define begin_dma_section_003C0C40 func_00389240_003C0C40
-#undef dma_close_draw_section_003C0C40
-#define dma_close_draw_section_003C0C40 func_00389370_003C0C40
-#undef font_draw_centered_scaled_003C0C40
-#define font_draw_centered_scaled_003C0C40 func_00390F50_003C0C40
+#undef begin_dma_section
+#define begin_dma_section func_00389240_003C0C40
+#undef dma_close_draw_section
+#define dma_close_draw_section func_00389370_003C0C40
+#undef font_draw_centered_scaled
+#define font_draw_centered_scaled func_00390F50_003C0C40
 
 #endif

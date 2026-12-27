@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_TFRAG_BUILD_TEXTURE_DMA_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_TFRAG_BUILD_TEXTURE_DMA_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
 

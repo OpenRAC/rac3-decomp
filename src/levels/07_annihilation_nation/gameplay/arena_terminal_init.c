@@ -4,16 +4,13 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/gameplay/arena_terminal_init.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
+#include "structs/globals_ui.h"
 
-typedef struct { u8 pad0[0x68]; struct { u8 pad[4]; s32 idx; } *p68; } O_B;
+typedef struct { u8 pad0[0x68]; struct { u8 pad[4]; s32 idx; } *unk_68; } O_B;
 
 /* localdecomp:start func_L07_003C0BE8 */
-typedef struct {
-    u8 pad0[8];
-    s32 f8;
-    u8 padC[0x10];
-    s32 f1C;
-} ArenaTerminalInitVars;
 
 extern u8 *arena_terminal_moby;
 __asm__(".extern D_001DE550_sda, 4");
@@ -34,17 +31,17 @@ extern void arena_reward_trigger_b(char *);
 /* Initializes the arena terminal. On the first visit it sends the terminal straight to the
    introductory path (state 10); otherwise it fires a pending reward trigger if one is owed and
    picks the starting state. */
-void arena_terminal_init(u8 *moby) {
-    ArenaTerminalInitVars *vars;
+void arena_terminal_init(struct Moby *moby) {
+    struct Arena2Vars *vars;
     char *linked;
 
     level_chunk_load(1, 0);
-    vars = *(ArenaTerminalInitVars **)(moby + 0x68);
+    vars = moby->pvar;
     arena_terminal_moby = moby;
-    music_request_track(vars->f1C, -1);
+    music_request_track(vars->track, -1);
 
     if ((D_00142C30[0] & 0x10000) == 0) {
-        linked = annihilation_moby_base + (vars->f8 << 8);
+        linked = annihilation_moby_base + (vars->unk_08 << 8);
         moby_set_triggered(linked, 1);
         (*(void (**)(char *))(linked + 0x64))(linked);
         moby_set_state((s32)moby, 0xA, -1);
@@ -79,7 +76,6 @@ void arena_menu_close(s32 moby) {
 /* localdecomp:end func_L07_003C0D00 */
 
 /* localdecomp:start func_L07_003C0D48 */
-extern u8 *arena_terminal_moby;
 __asm__(".extern D_001DE550_sda, 4");
 extern u8 arena_menu_prize_text_003C0D48 __asm__("D_L07_001E1710");
 __asm__(".extern D_L07_001E1710, 16");
@@ -90,19 +86,18 @@ extern s32 text_get(s32);
 extern void arena_challenge_masks(void *, void *, void *, void *);
 extern void arena_menu_refresh(void *);
 extern void hero_change_state(s32, s32);
-extern void moby_set_state(s32, s32, s32);
 
 /* Opens the arena challenge menu: fills in the labels, works out which challenges are completed
    and which are open, draws the list and freezes the hero. */
 void arena_menu_open(void) {
-    u8 *moby = arena_terminal_moby;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct Moby *moby = arena_terminal_moby;
+    struct ArenaMenuVars *vars = moby->pvar;
 
     gui_element_set_text(0x47001E, &arena_menu_prize_text_003C0D48);
     gui_element_set_text(0x470019, (void *)text_get(0xC45));
     gui_element_set_text(0x47001A, &arena_menu_win_count_text_003C0D48);
     gui_element_set_text(0x470007, (void *)text_get(0xC44));
-    arena_challenge_masks(vars + 0x20, vars + 0x24, vars + 0x39, vars + 0x3A);
+    arena_challenge_masks(&vars->done_mask_out, &vars->open_mask_out, &vars->done_count_out, &vars->open_count_out);
     arena_menu_refresh(moby);
     hero_change_state(0x74, 1);
     moby_set_state((s32)moby, 4, -1);
@@ -110,7 +105,6 @@ void arena_menu_open(void) {
 /* localdecomp:end func_L07_003C0D48 */
 
 /* localdecomp:start func_L07_003C0E08 */
-extern char *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
 
 extern void arena_challenge_start(s32 a);
@@ -118,21 +112,20 @@ void moby_set_state(s32, s32, s32);
 /* Starts a challenge of the first kind by calling `arena_challenge_start` on the terminal's second
    linked moby, then sets state 6. kind is not used. */
 void arena_start_wave_challenge(O_B *moby, s32 kind) {
-    arena_challenge_start((s32)(annihilation_moby_base + (moby->p68->idx << 8)));
+    arena_challenge_start((s32)(annihilation_moby_base + (moby->unk_68->idx << 8)));
     moby_set_state((s32)moby, 6, -1);
 }
 /* localdecomp:end func_L07_003C0E08 */
 
 /* localdecomp:start func_L07_003C0E58 */
-extern char *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
 extern void hero_teleport(void *a, void *b, s32 c, s32 d);
 extern void arena_l07_challenge_start(void *p, s32 flag);
 
 /* Starts a challenge of the second kind: moves the hero to the terminal's first linked moby,
    starts it with the given variant and sets state 5. */
-void arena_start_course_challenge(char *moby, s32 variant) {
-    char *controller = annihilation_moby_base + (**(s32 **)(moby + 0x68) << 8);
+void arena_start_course_challenge(struct Moby *moby, s32 variant) {
+    char *controller = annihilation_moby_base + (*(s32 *)moby->pvar << 8);
     hero_teleport(controller + 0x10, controller + 0xF0, 0x74, 1);
     arena_l07_challenge_start(controller, variant & 0xFF);
     moby_set_state(moby, 5, -1);
@@ -140,18 +133,17 @@ void arena_start_course_challenge(char *moby, s32 variant) {
 /* localdecomp:end func_L07_003C0E58 */
 
 /* localdecomp:start func_L07_003C0ED8 */
-typedef struct { u8 pad0[4]; s16 h4; u8 pad6[0x1E]; } ArenaNextRoundRow;
-extern ArenaNextRoundRow arena_challenge_menu_table[];
-extern void arena_start_selected_challenge(u8 *);
+extern struct ArenaChallengeMenuTable arena_challenge_menu_table[];
+extern void arena_start_selected_challenge(struct Moby *);
 /* Moves on from a won challenge: starts its follow-on round if the table names one, otherwise
    sets state 8 to fade out. */
-void arena_next_round(u8 *moby, s32 challenge) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    ArenaNextRoundRow *entry = &arena_challenge_menu_table[challenge];
-    if (entry->h4 == -1) {
+void arena_next_round(struct Moby *moby, s32 challenge) {
+    struct Arena2Vars *vars = moby->pvar;
+    struct ArenaChallengeMenuTable *entry = &arena_challenge_menu_table[challenge];
+    if (entry->challenge2 == -1) {
         moby_set_state(moby, 8, -1);
     } else {
-        vars[0x38] = entry->h4;
+        vars->challenge = entry->challenge2;
         arena_start_selected_challenge(moby);
     }
 }
@@ -160,56 +152,47 @@ void arena_next_round(u8 *moby, s32 challenge) {
 /* localdecomp:start func_L07_003C0F40 */
 typedef struct {
     u8 pad0[0x30];
-    s32 f30;
+    s32 prize;
     u8 pad34[4];
-    u8 b38;
+    u8 unk_38;
     u8 pad39[2];
-    u8 b3B;
+    u8 unk_3B;
 } ArenaStartVars;
 
-typedef struct {
-    u8 b0;
-    u8 pad1;
-    s16 h2;
-    u8 pad4[0x20];
-} ArenaChallengeKindRow;
 
-extern ArenaChallengeKindRow arena_challenge_menu_table_003C0F40[];
+extern struct ArenaChallengeMenuTable arena_challenge_menu_table_003C0F40[];
 extern void arena_start_wave_challenge(O_B *, s32);
-extern void arena_start_course_challenge(char *, s32);
+extern void arena_start_course_challenge(struct Moby *, s32);
 extern void weapon_objects_end(s32, s32);
 extern void items_refill_ammo(void);
-extern void hero_change_state(s32, s32);
 
 /* Starts the currently selected challenge with the routine for its kind, clears the previous
    result and returns the hero to idle. */
-void arena_start_selected_challenge(u8 *moby) {
-    ArenaStartVars *vars = *(ArenaStartVars **)(moby + 0x68);
-    ArenaChallengeKindRow *entry = &arena_challenge_menu_table_003C0F40[vars->b38];
+void arena_start_selected_challenge(struct Moby *moby) {
+    struct Arena3Vars *vars = moby->pvar;
+    struct ArenaChallengeMenuTable *entry = &arena_challenge_menu_table_003C0F40[vars->unk_38];
 
-    if (entry->b0 == 0) {
-        arena_start_wave_challenge((O_B *)moby, entry->h2);
+    if (entry->kind == 0) {
+        arena_start_wave_challenge(moby, entry->challenge);
     } else {
-        arena_start_course_challenge((char *)moby, entry->h2);
+        arena_start_course_challenge(moby, entry->challenge);
     }
     weapon_objects_end(0, 0);
     items_refill_ammo();
-    vars->f30 = 0;
-    vars->b3B = 0;
+    vars->unk_30 = 0;
+    vars->unk_3B = 0;
     hero_change_state(0, 1);
 }
 /* localdecomp:end func_L07_003C0F40 */
 
 /* localdecomp:start func_L07_003C0FC8 */
-extern u8 story_flags[];
 
 typedef struct {
     u8 pad0[0x1C];
-    s32 f1C;
-    s32 f20;
+    s32 requirement;
+    s32 unk_20;
 } ArenaUnlockRow;
 
-extern ArenaNextRoundRow arena_challenge_menu_table[];
 extern s32 arena_requirement_met(s32);
 
 /* Builds the bit masks of completed and open challenges (31 in all) and their counts. A
@@ -236,12 +219,12 @@ void arena_challenge_masks(void *done_mask_out, void *open_mask_out, void *done_
     for (j = 0; j < 0x1F; j++) {
         ArenaUnlockRow *entry = &((ArenaUnlockRow *)arena_challenge_menu_table)[j];
 
-        if (entry->f1C != -1) {
-            if (arena_requirement_met(entry->f1C) == 0) {
+        if (entry->requirement != -1) {
+            if (arena_requirement_met(entry->requirement) == 0) {
                 continue;
             }
         }
-        if ((entry->f20 & *done_mask) != entry->f20) {
+        if ((entry->unk_20 & *done_mask) != entry->unk_20) {
             continue;
         }
         *open_mask |= 1 << j;
@@ -265,27 +248,9 @@ s32 arena_requirement_met(s32 requirement) {
 /* localdecomp:end func_L07_003C1120 */
 
 /* localdecomp:start func_L07_003C1138 */
-typedef struct { u8 pad0[0x68]; u8 *p68; } ArenaWinMoby;
 
-typedef struct {
-    u8 pad0[0xC];
-    u8 bC;
-    u8 padD[3];
-    s32 f10;
-    u8 pad14[0x10];
-} ArenaRewardRow;
 
-typedef struct {
-    u8 pad0[0x30];
-    s32 f30;
-    u8 pad34[4];
-    u8 b38;
-    u8 pad39[2];
-    u8 b3B;
-} ArenaResultVars;
-
-extern ArenaRewardRow arena_challenge_menu_table_003C1138[];
-extern u8 story_flags[];
+extern struct ArenaChallengeMenuTable arena_challenge_menu_table_003C1138[];
 extern s32 player_bolts[];
 extern u8 D_001D54B9_003C1138;
 __asm__(".extern D_001D54B9_003C1138, 16");
@@ -296,23 +261,22 @@ extern s32 arena_grant_reward();
 extern s32 arena_prize_bolts(s32);
 extern void skill_point_award(s32);
 extern void autosave_request(s32, s32);
-extern void moby_set_state(s32, s32, s32);
 
 /* Records a won challenge: grants its one-off reward or else pays the bolt prize, counts the
    win, awards a skill point and notes when all 31 are done, then shows the result screen. */
-void arena_challenge_won(ArenaWinMoby *moby, s32 challenge) {
-    ArenaRewardRow *entry = &arena_challenge_menu_table_003C1138[challenge];
-    ArenaResultVars *vars = (ArenaResultVars *)moby->p68;
+void arena_challenge_won(struct Moby *moby, s32 challenge) {
+    struct ArenaChallengeMenuTable *entry = &arena_challenge_menu_table_003C1138[challenge];
+    ArenaStartVars *vars = (ArenaStartVars *)*(u8 **)&moby->pvar;
     s32 prize;
     s32 i;
     s32 all_done;
 
-    if (arena_grant_reward(moby, entry->f10) == 0 || entry->bC != 0) {
+    if (arena_grant_reward(moby, entry->reward) == 0 || entry->unk_0C != 0) {
         prize = arena_prize_bolts(challenge);
-        vars->f30 = prize;
+        vars->prize = prize;
         player_bolts[0] += prize;
     } else {
-        vars->f30 = -1;
+        vars->prize = -1;
     }
 
     if (story_flags[challenge + 0x8E] < 0xFF) {
@@ -339,7 +303,7 @@ void arena_challenge_won(ArenaWinMoby *moby, s32 challenge) {
             i++;
         }
         if (all_done) {
-            vars->b3B = 1;
+            vars->unk_3B = 1;
             story_flags[0xBC] = 1;
         }
     }
@@ -352,23 +316,19 @@ void arena_challenge_won(ArenaWinMoby *moby, s32 challenge) {
 /* localdecomp:end func_L07_003C1138 */
 
 /* localdecomp:start func_L07_003C12A8 */
-typedef struct { u8 pad0[0x68]; u8 *p68; } ArenaRewardMoby;
 
-extern u8 item_owned_1e_us[];
 extern u8 D_001426F5[];
 extern u8 D_001D553D_003C12A8;
 extern u8 vidcomic_issue_3_available;
 __asm__(".extern D_001D553D_003C12A8, 16");
 __asm__(".extern D_001D5551_003C12A8, 16");
 extern void objectives_refresh_all(void);
-extern void arena_reward_trigger_a(char *);
-extern void arena_reward_trigger_b(char *);
 
 /* Grants the one-off reward of the given type if the player does not have it yet, queuing the
    trigger to run when the terminal returns. Returns 1 if the reward counts as new (no bolts are
    paid then). */
-s32 arena_grant_reward(ArenaRewardMoby *moby, s32 reward) {
-    u8 *vars = moby->p68;
+s32 arena_grant_reward(struct Moby *moby, s32 reward) {
+    struct Arena2Vars *vars = (struct Arena2Vars *)*(u8 **)&moby->pvar;
     s32 granted = 0;
 
     switch (reward) {
@@ -377,14 +337,14 @@ s32 arena_grant_reward(ArenaRewardMoby *moby, s32 reward) {
         return 1;
     case 0:
         if (item_owned_1e_us[0] != 0) break;
-        *(void **)(vars + 0x2C) = arena_reward_trigger_a;
+        vars->unk_2C = arena_reward_trigger_a;
         D_001426F5[0] = 1;
         objectives_refresh_all();
         granted = 1;
         break;
     case 1:
         if (D_001D553D_003C12A8 != 0) break;
-        *(void **)(vars + 0x2C) = arena_reward_trigger_b;
+        vars->unk_2C = arena_reward_trigger_b;
         granted = 1;
         break;
     }

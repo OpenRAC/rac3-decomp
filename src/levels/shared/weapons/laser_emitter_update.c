@@ -6,7 +6,15 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l04_001dfd9c.h"
 #include "names/variants/levels/shared/weapons/laser_emitter_update.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/shared_audio_records.h"
+#include "structs/shared_effects_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/shared_weapons_records.h"
 #include "vu0.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/weapons_types.h"
 
 
 /* localdecomp:start func_L04_0035A050 */
@@ -26,8 +34,8 @@ extern void laser_emitter_draw(void);
 extern void draw_callback_add(void *, void *);
 /* Update of a laser emitter: sets the draw distance tunables for levels 11 and 19, and while its
    chunk is current runs the state 0 setup or the state 1 beam update and queues the beam draw. */
-void laser_emitter_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void laser_emitter_update(struct Moby *moby) {
+    struct LaserEmitterVars *pvars = moby->pvar;
     if (level_current == 11 && laser_emitter_update_dist_margin != 255.0f) {
         laser_emitter_update_dist_margin = 255.0f;
         laser_emitter_draw_dist = 255.0f;
@@ -39,9 +47,9 @@ void laser_emitter_update(u8 *moby) {
         laser_emitter_update_dist_max = 64;
         laser_emitter_draw_dist_max = 64;
     }
-    if (level_chunk_is_current_at(moby + 0x10)) {
-        if (moby[0x20] == 0) laser_emitter_init(moby, pvars);
-        if (moby[0x20] == 1) {
+    if (level_chunk_is_current_at(&moby->position)) {
+        if (moby->state == 0) laser_emitter_init(moby, pvars);
+        if (moby->state == 1) {
             laser_emitter_trace(moby, pvars);
             draw_callback_add(laser_emitter_draw, moby);
         }
@@ -51,54 +59,40 @@ void laser_emitter_update(u8 *moby) {
 
 /* localdecomp:start func_L04_0035A158 */
 /* PROVISIONAL, VU0 j-constraint form (docs/wiki/Matching-Patterns.md, "VU0 j-form") */
-typedef struct {
-    vu0_v4 p0;
-    vu0_v4 p1;
-    s32 st;
-    s32 t;
-    u8 pad28[8];
-} LaserBeamSegment;
+
 
 typedef struct {
-    s32 st;
-    s32 t;
-    u8 *moby;
-    s32 time;
-} LaserBeamHitState;
-
-typedef struct {
-    s32 w0;
+    s32 unk_00;
     u8 *moby;
     u8 *target;
-    s32 wC;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 w20;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;
     u8 pad24[4];
-    s32 w28;
-    s32 w2C;
-    s32 w30;
-    s32 w34;
-    s32 w38;
+    s32 unk_28;
+    s32 unk_2C;
+    s32 unk_30;
+    s32 unk_34;
+    s32 unk_38;
     u8 pad3C[4];
-    u32 w40;
-    u32 w44;
-    s32 w48;
-    s32 w4C;
+    u32 unk_40;
+    u32 unk_44;
+    s32 unk_48;
+    s32 unk_4C;
     LaserBeamSegment seg[4];
     LaserBeamHitState slot[4];
-    vu0_v4 v150;
+    vu0_v4 unk_150;
 } LaserEmitterVars;
 
 __asm__(".extern D_L04_001DFE80, 4");
 extern u8 *cuboid_table;
-extern s32 level_current;
 extern u8 progress_flags[][16];
 extern u8 D_001BBB18[][8];
-extern u8 *laser_emitter_second_model_spawn(u8 *);
-extern u8 *laser_emitter_model_spawn(u8 *);
+extern u8 *laser_emitter_second_model_spawn(struct Moby *);
+extern u8 *laser_emitter_model_spawn(struct Moby *);
 extern void moby_sounds_stop(void *, s32);
 extern void vec_set_length(void *, void *, f32);
 extern void gravity_direction(void *, void *, s32);
@@ -106,38 +100,44 @@ extern void vec3_cross(void *, void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern void laser_relay_shut_off(u8 *);
 extern u8 *laser_relay_spawn(void *);
-extern s32 moby_set_state(u8 *, s32, s32);
+extern s32 moby_set_state(struct Moby *, s32, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ vu0_v4 unk_30;
+} LaserEmitterUpdateData;
+
 
 /* Sets up a laser emitter: clears its beams and state, creates the emitter model, aims it at its
    target cuboid and, when its saved progress flag is set, starts it already switched with a
    redirect point. Then enters state 1. */
 void laser_emitter_init(void *moby_ptr, void *pvars_ptr) {
-    u8 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     LaserEmitterVars *pvars = pvars_ptr;
     vu0_v4 forward;
     vu0_v4 up;
     vu0_v4 side;
-    u8 *spawned;
+    struct Moby *spawned;
     s32 i;
     s32 k;
 
-    moby[0x30] = 0x20;
-    *(s16 *)(moby + 0x32) = 0x20;
-    pvars->w0 = 0;
+    moby->update_dist = 0x20;
+    moby->draw_dist = 0x20;
+    pvars->unk_00 = 0;
     pvars->moby = 0;
     pvars->target = 0;
-    pvars->w30 = 0;
-    if (pvars->w14 >= 2) {
-        pvars->w14 = 1;
-    } else if (pvars->w14 < 0) {
-        pvars->w14 = 0;
+    pvars->unk_30 = 0;
+    if (pvars->unk_14 >= 2) {
+        pvars->unk_14 = 1;
+    } else if (pvars->unk_14 < 0) {
+        pvars->unk_14 = 0;
     }
-    if (pvars->wC != -1 || pvars->w10 != -1) {
-        pvars->w18 = pvars->w14;
+    if (pvars->unk_0C != -1 || pvars->unk_10 != -1) {
+        pvars->unk_18 = pvars->unk_14;
     } else {
-        pvars->w18 = 1;
+        pvars->unk_18 = 1;
     }
-    pvars->w2C = 0;
+    pvars->unk_2C = 0;
     for (i = 0; i < 4; i++) {
         pvars->seg[i].t = 0;
         pvars->seg[i].st = 0;
@@ -146,58 +146,58 @@ void laser_emitter_init(void *moby_ptr, void *pvars_ptr) {
         pvars->slot[i].moby = 0;
         pvars->slot[i].time = 0;
     }
-    pvars->w40 = 0xFFFFFFFF;
-    pvars->w44 = 0xFFFFFFFF;
+    pvars->unk_40 = 0xFFFFFFFF;
+    pvars->unk_44 = 0xFFFFFFFF;
     spawned = 0;
-    if (pvars->w20 != -1) {
-        if (pvars->w20 != 0) {
+    if (pvars->unk_20 != -1) {
+        if (pvars->unk_20 != 0) {
             spawned = laser_emitter_second_model_spawn(moby);
         } else {
             spawned = laser_emitter_model_spawn(moby);
         }
     }
-    moby[0x30] = 0xFE;
+    moby->update_dist = 0xFE;
     if (level_current == 11) {
-        moby[0x30] = 0xFF;
-        *(s16 *)(moby + 0x32) = 0xFF;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
     }
-    if (pvars->w48 != 0 && spawned != 0) {
-        *(s32 *)(spawned + 0x98) = 0;
-        *(u16 *)(spawned + 0x34) = (*(u16 *)(spawned + 0x34) | 0x41) & 0xEFFF;
+    if (pvars->unk_48 != 0 && spawned != 0) {
+        spawned->collision = 0;
+        spawned->mode_flags = (spawned->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(spawned, 1);
     }
-    k = pvars->w4C;
+    k = pvars->unk_4C;
     if (k != -1) {
-        u8 *p = cuboid_table + (k << 7);
-        *(u16 *)(moby + 0x34) |= 0x100;
+        LaserEmitterUpdateData *p = cuboid_table + (k << 7);
+        moby->mode_flags |= 0x100;
         {
             vu0_q qa, qb, qr;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(p + 0x30)));
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(moby + 0x10)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p->unk_30));
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(moby->position));
             __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
             __asm__("sqc2 %1, %0" : "=m"(forward) : "j"(qr));
         }
         vec_set_length(&forward, &forward, 1.0f);
-        gravity_direction(moby + 0x10, &up, 1);
+        gravity_direction(&moby->position, &up, 1);
         vec_set_length(&up, &up, 1.0f);
         vec3_cross(&side, &forward, &up);
         vec_set_length(&side, &side, 1.0f);
-        *(vu0_q *)(moby + 0xC0) = *(vu0_q *)&forward;
-        *(vu0_q *)(moby + 0xD0) = *(vu0_q *)&side;
-        *(vu0_q *)(moby + 0xE0) = *(vu0_q *)&up;
+        moby->matrix[0] = forward;
+        moby->matrix[1] = side;
+        moby->matrix[2] = up;
     }
-    if (pvars->w1C != 0) {
-        if ((moby[0xB0] != 0xFF && (progress_flags[level_current][moby[0xB0]] & 0x80)) ||
-            (pvars->w34 != -1 && D_001BBB18[level_current][pvars->w34])) {
-            pvars->w18 = pvars->w14 ^ 1;
-            pvars->w2C = 0;
-            if (pvars->w1C != 0) {
-                pvars->wC = -1;
-                pvars->w10 = -1;
+    if (pvars->unk_1C != 0) {
+        if ((moby->mission != 0xFF && (progress_flags[level_current][moby->mission] & 0x80)) ||
+            (pvars->unk_34 != -1 && D_001BBB18[level_current][pvars->unk_34])) {
+            pvars->unk_18 = pvars->unk_14 ^ 1;
+            pvars->unk_2C = 0;
+            if (pvars->unk_1C != 0) {
+                pvars->unk_0C = -1;
+                pvars->unk_10 = -1;
             }
-            if (pvars->w38 != -1) {
-                u8 *v = cuboid_table + (pvars->w38 << 7);
-                *(vu0_q *)&forward = *(vu0_q *)(v + 0x30);
+            if (pvars->unk_38 != -1) {
+                struct MiniturretVars *v = cuboid_table + (pvars->unk_38 << 7);
+                forward = v->forward;
                 vec_scale(&up, v, level_current == 11 ? 80.0f : 40.0f);
                 vec_add_ba(&up, &up, &forward);
                 vec_sub_ab(&side, &up, &forward);
@@ -207,7 +207,7 @@ void laser_emitter_init(void *moby_ptr, void *pvars_ptr) {
                 }
                 spawned = laser_relay_spawn(&forward);
                 pvars->moby = spawned;
-                *(vu0_q *)&pvars->v150 = *(vu0_q *)&side;
+                pvars->unk_150 = side;
                 pvars->slot[0].st = 4;
             }
         }
@@ -222,14 +222,14 @@ extern s32 frame_counter_0035A4F8;
 
 /* Turns off a beam that was on: its state becomes 2 (fading), stamped with the current frame,
    and the matching hit record is cleared. */
-void laser_beam_switch_off(s32 *beam, s32 *hit) {
-    if (beam[8] == 1) {
+void laser_beam_switch_off(struct LaserBeam *beam, struct LaserHit *hit) {
+    if (beam->unk_20 == 1) {
         s32 frame = frame_counter_0035A4F8;
-        beam[8] = 2;
-        beam[9] = frame;
-        hit[0] = 0;
-        hit[2] = 0;
-        hit[3] = 0;
+        beam->unk_20 = 2;
+        beam->frame = frame;
+        hit->hit = 0;
+        hit->unk_08 = 0;
+        hit->unk_0C = 0;
     }
 }
 /* localdecomp:end func_L04_0035A4F8 */
@@ -256,10 +256,10 @@ void laser_beam_switch_on(s32 *beam, s32 *hit) {
 extern u8 *moby_array;
 /* Returns a1 when it is one of the two mobys whose indices are at pvar +0x24 and +0x28 of a0,
    else 0. */
-u8 *laser_emitter_linked_receiver(u8 *moby, u8 *other) {
-    u8 *pvars = *(u8 **)(moby + 104);
-    if ((*(s32 *)(pvars + 36) != -1 && other == moby_array + (*(s32 *)(pvars + 36) << 8)) ||
-        (*(s32 *)(pvars + 40) != -1 && other == moby_array + (*(s32 *)(pvars + 40) << 8))) {
+u8 *laser_emitter_linked_receiver(struct Moby *moby, u8 *other) {
+    struct LaserEmitterVars *pvars = moby->pvar;
+    if ((pvars->unk_24 != -1 && other == moby_array + (pvars->unk_24 << 8)) ||
+        (pvars->cuboid_index2 != -1 && other == moby_array + (pvars->cuboid_index2 << 8))) {
         return other;
     }
     return 0;
@@ -267,17 +267,14 @@ u8 *laser_emitter_linked_receiver(u8 *moby, u8 *other) {
 /* localdecomp:end func_L04_0035A568 */
 
 /* localdecomp:start func_L04_0035A5B8 */
-typedef struct {
-    float x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
 extern u8 coll_hit_position[];
-extern s32 coll_line(void *, Vec4 *, s32, s32, s32);
-extern void segment_closest_point(Vec4 *, void *, void *, void *);
-extern float vec_distance_squared(void *, Vec4 *);
+extern s32 coll_line(void *, vu0_v4 *, s32, s32, s32);
+extern void segment_closest_point(vu0_v4 *, void *, void *, void *);
+extern float vec_distance_squared(void *, vu0_v4 *);
 /* Returns 1 when point b is within 0.4 units of the segment from a to pos, with the segment cut
    short where a collision line between them hits. */
-s32 laser_path_reaches(void *from, Vec4 *to, void *target) {
-    Vec4 closest;
+s32 laser_path_reaches(void *from, vu0_v4 *to, void *target) {
+    vu0_v4 closest;
     if (coll_line(from, to, 2, 0, 0)) {
         segment_closest_point(&closest, from, coll_hit_position, target);
     } else {
@@ -291,13 +288,13 @@ s32 laser_path_reaches(void *from, Vec4 *to, void *target) {
 /* localdecomp:start func_L04_0035A660 */
 /* Appends a moby to a list of at most 15 and turns its collision off; returns 0 when the list is
    full. */
-s32 coll_ignore_list_add(u8 **list, s32 *count, u8 *moby) {
+s32 coll_ignore_list_add(u8 **list, s32 *count, struct Moby *moby) {
     if (*count >= 15) {
         return 0;
     }
     list[*count] = moby;
     (*count)++;
-    *(s32 *)(moby + 152) = 0;
+    moby->collision = 0;
     return 1;
 }
 /* localdecomp:end func_L04_0035A660 */
@@ -307,8 +304,8 @@ s32 coll_ignore_list_add(u8 **list, s32 *count, u8 *moby) {
 void coll_ignore_list_restore(u8 **list, s32 *count) {
     s32 i;
     for (i = 0; i < *count; i++) {
-        u8 *moby = list[i];
-        *(s32 *)(moby + 152) = *(s32 *)(*(u8 **)(moby + 36) + 16);
+        struct Moby *moby = list[i];
+        moby->collision = moby->pclass->collision;
     }
     *count = 0;
 }

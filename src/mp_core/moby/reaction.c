@@ -1,9 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 extern s32 mp_alternate_reaction_basis;
@@ -11,9 +9,10 @@ __asm__(".extern mp_alternate_reaction_basis, 16");
 extern void mp_scale_vector_xyz(f32 *, void *, f32);
 
 /* localdecomp:start mp_orient_reaction_axis */
-/* mp_orient_reaction_axis: Set the output axis to the default vertical direction when the
-   alternate basis is disabled. Negate the axis when the sign flag is zero. The position
-   argument is unused. */
+/*
+ * Set the output axis to the default vertical direction when the alternate basis is disabled.
+ * Negate the axis when the sign flag is zero. The position argument is unused.
+ */
 void mp_orient_reaction_axis(void *unusedPosition, f32 *axis, s32 keepSign) {
     if (mp_alternate_reaction_basis == 0) {
         __asm__ __volatile__(
@@ -31,16 +30,58 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0029B2C0);
 #include "vu0.h"
 extern f32 mp_moby_direction_z(void *, void *, s32);
 typedef struct {
-    u8 p0[7]; u8 pendingSequence; u8 p8[9]; u8 lightSequence; u8 heavySequence; u8 p13; u8 progress; u8 p15; u8 mode4Sequence; u8 mode5Sequence; u8 p18[4];
-    f32 horizontalSpeed; f32 verticalSpeed; f32 horizontalAccel; f32 verticalAccel; f32 extraAccel; f32 initialFactor; f32 currentFactor; u16 reactionFlags; u8 p3A[0x12];
-    f32 activeHorizontalAccel; f32 activeVerticalAccel; f32 firstLimit; u8 p58[8]; f32 secondLimit; f32 directionCode; u8 p68[4]; s8 lightLimitA; s8 lightLimitB; s8 heavyLimitA; s8 heavyLimitB;
-    u8 p70[2]; s8 alternateLimitA; s8 alternateLimitB; u8 p74[2]; u8 suppressLimits; u8 p77; u8 lightFrame; u8 heavyFrame; u8 mode4Frame; u8 p7B[5];
-    f32 velocityX; f32 velocityY; f32 velocityZ; u8 p8C[4]; f32 mode5AngleStep; f32 mode5AngleLimit;
+    /* 0x00 */ u8 unk_00[7];
+    /* 0x07 */ u8 pendingSequence;
+    /* 0x08 */ u8 unk_08[9];
+    /* 0x11 */ u8 lightSequence;
+    /* 0x12 */ u8 heavySequence;
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ u8 progress;
+    /* 0x15 */ u8 unk_15;
+    /* 0x16 */ u8 mode4Sequence;
+    /* 0x17 */ u8 mode5Sequence;
+    /* 0x18 */ u8 unk_18[4];
+    /* 0x1C */ f32 horizontalSpeed;
+    /* 0x20 */ f32 verticalSpeed;
+    /* 0x24 */ f32 horizontalAccel;
+    /* 0x28 */ f32 verticalAccel;
+    /* 0x2C */ f32 extraAccel;
+    /* 0x30 */ f32 initialFactor;
+    /* 0x34 */ f32 currentFactor;
+    /* 0x38 */ u16 reactionFlags;
+    /* 0x3A */ u8 unk_3A[0x12];
+    /* 0x4C */ f32 activeHorizontalAccel;
+    /* 0x50 */ f32 activeVerticalAccel;
+    /* 0x54 */ f32 firstLimit;
+    /* 0x58 */ u8 unk_58[8];
+    /* 0x60 */ f32 secondLimit;
+    /* 0x64 */ f32 directionCode;
+    /* 0x68 */ u8 unk_68[4];
+    /* 0x6C */ s8 lightLimitA;
+    /* 0x6D */ s8 lightLimitB;
+    /* 0x6E */ s8 heavyLimitA;
+    /* 0x6F */ s8 heavyLimitB;
+    /* 0x70 */ u8 unk_70[2];
+    /* 0x72 */ s8 alternateLimitA;
+    /* 0x73 */ s8 alternateLimitB;
+    /* 0x74 */ u8 unk_74[2];
+    /* 0x76 */ u8 suppressLimits;
+    /* 0x77 */ u8 unk_77;
+    /* 0x78 */ u8 lightFrame;
+    /* 0x79 */ u8 heavyFrame;
+    /* 0x7A */ u8 mode4Frame;
+    /* 0x7B */ u8 unk_7B[5];
+    /* 0x80 */ f32 velocityX;
+    /* 0x84 */ f32 velocityY;
+    /* 0x88 */ f32 velocityZ;
+    /* 0x8C */ u8 unk_8C[4];
+    /* 0x90 */ f32 mode5AngleStep;
+    /* 0x94 */ f32 mode5AngleLimit;
 } MobyReaction;
-typedef struct { u8 p0[0x1C]; f32 *factor; } ReactionSource;
 typedef struct {
-    u8 p0[0x34]; u16 flags; u8 p36[0xE]; f32 blend; u8 p48[4]; f32 blendStep; u8 p50[0x18]; ReactionSource *reactionSource; u8 p6C[0x2C]; s32 modeData;
-} ReactingMoby;
+    /* 0x00 */ u8 unk_00[0x1C];
+    /* 0x1C */ f32 *factor;
+} ReactionSource;
 extern s32 mp_alternate_reaction_basis_0029B3A0;
 extern void mp_pack_scaled_vector(void *, void *);
 extern f32 func_002802B0(void *, void *);
@@ -50,22 +91,20 @@ extern s32 mp_pick_reaction_sequence();
 extern void mp_read_reaction_sequence();
 extern f32 func_002804C8(f32, f32);
 extern void func_00280400(void);
-typedef struct { f32 x, y, z, w; } ReactionVector;
-typedef int Q_3C0188 __attribute__((mode(TI)));
 extern void mp_blend_moby_animation(void *, s32, s32, s32);
 extern f32 func_00280980(f32, f32);
 extern void mp_start_moby_colour_timer(void *, void *);
 extern void func_002803B0(void *, void *, f32);
 extern f32 func_002802F0(void *);
-extern void mp_scale_vector_xyz(f32 *, void *, f32);
 extern void mp_orient_reaction_axis(void *, f32 *, s32);
 
 
-
-/* mp_start_moby_reaction: Select a reaction by mode and optional sequence index, then update
-   the moby's animation, colour timer and motion state. The direction is adjusted in place.
-   Return 1 on selection or 0 if unavailable. */
-s32 mp_start_moby_reaction(ReactingMoby *moby, MobyReaction *reaction, f32 *direction, s32 mode, s32 sequence) {
+/*
+ * Select a reaction by mode and optional sequence index, then update the moby's animation, colour
+ * timer and motion state. The direction is adjusted in place. Return 1 on selection or 0 if
+ * unavailable.
+ */
+s32 mp_start_moby_reaction(struct Moby *moby, MobyReaction *reaction, f32 *direction, s32 mode, s32 sequence) {
     u8 startFrames[2];
     f32 axis[4] __attribute__((aligned(16)));
     f32 projected[4] __attribute__((aligned(16)));
@@ -81,7 +120,7 @@ s32 mp_start_moby_reaction(ReactingMoby *moby, MobyReaction *reaction, f32 *dire
     s32 selected;
     f32 *factor;
 
-    factor = moby->reactionSource->factor;
+    factor = ((ReactionSource *)moby->pvar)->factor;
     /* An explicit sequence bypasses the search by reaction type. */
     if (sequence != -1) {
         chosenSequence = sequence;
@@ -109,18 +148,18 @@ s32 mp_start_moby_reaction(ReactingMoby *moby, MobyReaction *reaction, f32 *dire
         if (sequence != -1) {
             mp_read_reaction_sequence(moby, sequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->lightFrame);
             mp_blend_moby_animation(moby, sequence, reaction->lightFrame, 2);
-            moby->blend = moby->blendStep;
-        } else if (mp_pick_reaction_sequence((void *)moby, 0, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->lightFrame)) {
+            moby->anim_time = moby->anim_step;
+        } else if (mp_pick_reaction_sequence(moby, 0, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->lightFrame)) {
             mp_blend_moby_animation(moby, chosenSequence, reaction->lightFrame, 2);
-            moby->blend = moby->blendStep;
-        } else if (!mp_pick_reaction_sequence((void *)moby, 1, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->lightFrame)) {
+            moby->anim_time = moby->anim_step;
+        } else if (!mp_pick_reaction_sequence(moby, 1, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->lightFrame)) {
             if (reaction->lightSequence != 0xFF) {
                 horizontalSpeed *= 0.5f;
                 verticalSpeed *= 0.5f;
                 firstLimit = reaction->lightLimitA;
                 secondLimit = reaction->lightLimitB;
                 mp_blend_moby_animation(moby, reaction->lightSequence, reaction->lightFrame, 2);
-                moby->blend = moby->blendStep;
+                moby->anim_time = moby->anim_step;
             } else {
                 selected = 0;
             }
@@ -132,20 +171,20 @@ s32 mp_start_moby_reaction(ReactingMoby *moby, MobyReaction *reaction, f32 *dire
         if (sequence != -1) {
             mp_read_reaction_sequence(moby, sequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->heavyFrame);
             mp_blend_moby_animation(moby, sequence, reaction->heavyFrame, 2);
-            moby->blend = moby->blendStep;
-        } else if (mp_pick_reaction_sequence((void *)moby, 1, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->heavyFrame)) {
+            moby->anim_time = moby->anim_step;
+        } else if (mp_pick_reaction_sequence(moby, 1, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->heavyFrame)) {
             mp_blend_moby_animation(moby, chosenSequence, reaction->heavyFrame, 2);
-            moby->blend = moby->blendStep;
-        } else if (mp_pick_reaction_sequence((void *)moby, 0, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->heavyFrame)) {
+            moby->anim_time = moby->anim_step;
+        } else if (mp_pick_reaction_sequence(moby, 0, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->heavyFrame)) {
             mp_blend_moby_animation(moby, chosenSequence, reaction->heavyFrame, 2);
-            moby->blend = moby->blendStep;
+            moby->anim_time = moby->anim_step;
         } else if (reaction->heavySequence != 0xFF) {
             horizontalSpeed *= 0.75f;
             verticalSpeed *= 0.75f;
             firstLimit = reaction->heavyLimitA;
             secondLimit = reaction->heavyLimitB;
             mp_blend_moby_animation(moby, reaction->heavySequence, reaction->heavyFrame, 2);
-            moby->blend = moby->blendStep;
+            moby->anim_time = moby->anim_step;
         } else {
             selected = 0;
         }
@@ -155,10 +194,10 @@ s32 mp_start_moby_reaction(ReactingMoby *moby, MobyReaction *reaction, f32 *dire
         if (sequence != -1) {
             mp_read_reaction_sequence(moby, sequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &startFrames[0]);
             mp_blend_moby_animation(moby, chosenSequence, 0, 2);
-            moby->blend = moby->blendStep;
-        } else if (mp_pick_reaction_sequence((void *)moby, 5, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &startFrames[0])) {
+            moby->anim_time = moby->anim_step;
+        } else if (mp_pick_reaction_sequence(moby, 5, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &startFrames[0])) {
             mp_blend_moby_animation(moby, chosenSequence, 0, 2);
-            moby->blend = moby->blendStep;
+            moby->anim_time = moby->anim_step;
         } else {
             selected = 0;
         }
@@ -166,20 +205,20 @@ s32 mp_start_moby_reaction(ReactingMoby *moby, MobyReaction *reaction, f32 *dire
     case 4:
         reaction->pendingSequence = 0xFF;
         reaction->reactionFlags |= 1;
-        moby->modeData = 0;
-        moby->flags &= 0xEFFF;
+        moby->collision = 0;
+        moby->mode_flags &= 0xEFFF;
         if (sequence != -1) {
             mp_read_reaction_sequence(moby, sequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->mode4Frame);
             mp_blend_moby_animation(moby, chosenSequence, reaction->mode4Frame, 2);
-            moby->blend = moby->blendStep;
-        } else if (mp_pick_reaction_sequence((void *)moby, 3, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->mode4Frame)) {
+            moby->anim_time = moby->anim_step;
+        } else if (mp_pick_reaction_sequence(moby, 3, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &reaction->mode4Frame)) {
             mp_blend_moby_animation(moby, chosenSequence, reaction->mode4Frame, 2);
-            moby->blend = moby->blendStep;
+            moby->anim_time = moby->anim_step;
         } else if (reaction->mode4Sequence != 0xFF) {
             firstLimit = reaction->alternateLimitA;
             secondLimit = reaction->alternateLimitB;
             mp_blend_moby_animation(moby, reaction->mode4Sequence, reaction->mode4Frame, 2);
-            moby->blend = moby->blendStep;
+            moby->anim_time = moby->anim_step;
         } else {
             selected = 0;
         }
@@ -187,22 +226,22 @@ s32 mp_start_moby_reaction(ReactingMoby *moby, MobyReaction *reaction, f32 *dire
     case 5:
         reaction->pendingSequence = 0xFF;
         reaction->reactionFlags |= 2;
-        moby->modeData = 0;
-        moby->flags &= 0xEFFF;
+        moby->collision = 0;
+        moby->mode_flags &= 0xEFFF;
         if (sequence != -1) {
             mp_read_reaction_sequence(moby, sequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &startFrames[1]);
             mp_blend_moby_animation(moby, chosenSequence, 0, 2);
-            moby->blend = moby->blendStep;
-        } else if (mp_pick_reaction_sequence((void *)moby, 4, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &startFrames[1])) {
+            moby->anim_time = moby->anim_step;
+        } else if (mp_pick_reaction_sequence(moby, 4, &chosenSequence, &horizontalSpeed, &verticalSpeed, &horizontalAccel, &verticalAccel, &firstLimit, &secondLimit, &extraAccel, &startFrames[1])) {
             mp_blend_moby_animation(moby, chosenSequence, 0, 2);
-            moby->blend = moby->blendStep;
+            moby->anim_time = moby->anim_step;
         } else if (reaction->mode5Sequence != 0xFF) {
             horizontalSpeed *= 1.5f;
             verticalSpeed *= 1.5f;
             firstLimit = reaction->alternateLimitA;
             secondLimit = reaction->alternateLimitB;
             mp_blend_moby_animation(moby, reaction->mode5Sequence, 0, 2);
-            moby->blend = moby->blendStep;
+            moby->anim_time = moby->anim_step;
         } else {
             selected = 0;
         }

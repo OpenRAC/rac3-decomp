@@ -2,19 +2,13 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_00679AE0 (src/levels/shared/L39_00677F28.c) */
 extern void font_print_centered_mp(s32, s32, s32, s32, s32, f32);
 extern s32 D_L39_00246780_006770E8[] __attribute__((section(".sdata")));
 extern s32 D_L39_00240484;
 extern u8 mp_menu_language_index_us[];
-extern s32 D_L39_00240484;
 
 /* localdecomp:start func_L39_006770E8 */
-extern void font_print_centered_mp(s32, s32, s32, s32, s32, f32);
-extern s32 D_L39_00246780_006770E8[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00246780_006770E8, 4");
-extern s32 D_L39_00240484;
-extern u8 mp_menu_language_index_us[];
 extern s32 mp_match_loading_caption_alpha_us;
 __asm__(".extern D_L39_00246820, 4");
 extern s32 mp_match_loading_caption_pulse_dir_us;

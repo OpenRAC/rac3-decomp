@@ -10,8 +10,10 @@ extern SslPrivateKey *ssl_dispatch_public_key(void *);
 extern s32 ssl_dispatch_signature_type(void *);
 
 /* OpenSSL's ssl_cert_type(X509 *x, EVP_PKEY *pkey) */
-/* ssl_cert_type: Return the SSL certificate slot for pkey or the key in certificate. Use the
- * signing algorithm to distinguish DH slots. Return -1 if unsupported. */
+/*
+ * Return the SSL certificate slot for pkey or the key in certificate. Use the signing algorithm to
+ * distinguish DH slots. Return -1 if unsupported.
+ */
 s32 ssl_cert_type(void *certificate, SslPrivateKey *pkey) {
     SslPrivateKey *key;
     s32 slot = -1;

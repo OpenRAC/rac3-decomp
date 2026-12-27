@@ -1,5 +1,4 @@
 #include "common.h"
-#include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/effects/fx_frame_reset_thunk.h"
 

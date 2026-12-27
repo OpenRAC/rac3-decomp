@@ -3,63 +3,23 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapons_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u128_t v0, v1, v2;
-    u128_t matrix[3];
-} DomeBlastOrientation;
-
-typedef struct __attribute__((packed)) { s32 values[2]; } Pair;
 
 /* localdecomp:start func_L39_0051F740 */
 #include "vu0.h"
-typedef struct {
-    u8 pad[0x10];
-    f32 f10;
-    s32 i14;
-    f32 f18;
-    s32 i1C;
-    s32 i20;
-    s32 i24;
-    s32 i28;
-    s32 i2C;
-    u8 *p30;
-} MpDomeBlastVars;
-typedef struct {
-    vu0_v4 v;
-    s32 x10, x14;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    s32 x1C;
-    s32 w20;
-    s32 x24;
-    s32 w28;
-    s32 x2C;
-} MpDomeBlastDamage;
-typedef struct {
-    u8 pad[0x20];
-    f32 f20;
-    s32 x24;
-    s32 w28;
-    s32 w2C;
-    u8 pad2[0x460 - 0x30];
-} MpDomeBlastCameraShake;
-typedef struct {
-    u8 pad[0x21];
-    s8 x21;
-    u8 pad22[0x34 - 0x22];
-    f32 f34;
-    u8 pad2[0x80 - 0x38];
-} MpDomeBlastWeaponRow;
 extern MpDomeBlastCameraShake mp_game_cameras[];
 extern u8 *mp_player_objects[8] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CE20, 32");
 extern u8 *coll_query_moby_list[];
-extern MpDomeBlastWeaponRow mp_weapon_table[];
+extern struct MpWeaponTable mp_weapon_table[];
 extern s32 entity_slot_is_held(s32, s32);
-extern void moby_remove(char *);
+extern void moby_remove(struct Moby *);
 extern s32 AcquireEntitySlot(void *, s32, void *);
 extern char *entity_slot_data(s32, s32);
 extern void mp_dome_blast_effects(void *, void *);
@@ -78,13 +38,13 @@ extern void mp_dome_blast_draw(char *);
 
 /* Update of the second kind of multiplayer explosion (class 0x1091): as `mp_blast_update`, but
    with half the damage radius and no line-of-sight test, and it draws its shock dome. */
-void mp_dome_blast_update(char *moby)
+void mp_dome_blast_update(struct Moby *moby)
 {
     vu0_v4 center;
     vu0_v4 tmp;
     MpDomeBlastDamage damage;
     u8 local[16];
-    MpDomeBlastVars *pvars = *(MpDomeBlastVars **)(moby + 0x68);
+    struct MpDomeBlastVars *pvars = moby->pvar;
     f32 fade;
     f32 radius;
     f32 time_left;
@@ -92,100 +52,100 @@ void mp_dome_blast_update(char *moby)
     s32 player_id;
     s32 i;
     char *position;
-    u8 *player;
-    MpDomeBlastWeaponRow *weapon;
+    struct MpHero *player;
+    struct MpWeaponTable *weapon;
 
-    if (*(u8 *)(moby + 0x20) != 0 &&
-        entity_slot_is_held(*(s16 *)(moby + 0xAA), pvars->i28) == 0) {
+    if (moby->state != 0 &&
+        entity_slot_is_held(moby->oclass, pvars->slot) == 0) {
         moby_remove(moby);
         return;
     }
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u8 *)(moby + 0x20) = 1;
-        pvars->f10 = 0.0f;
-        pvars->i14 = 0x11;
-        pvars->f18 = 0.80000007f;
-        pvars->i1C = 0x7F;
-        pvars->i24 = 0x6F;
-        pvars->i28 = AcquireEntitySlot(moby, 0, local);
-        entity_slot_data(*(s16 *)(moby + 0xAA), pvars->i28);
-        center = *(vu0_v4 *)(moby + 0x10);
+        moby->state = 1;
+        pvars->unk_10 = 0.0f;
+        pvars->timer = 0x11;
+        pvars->unk_18 = 0.80000007f;
+        pvars->timer2 = 0x7F;
+        pvars->unk_24 = 0x6F;
+        pvars->slot = AcquireEntitySlot(moby, 0, local);
+        entity_slot_data(moby->oclass, pvars->slot);
+        center = moby->position;
         center.z += 1.0f;
-        mp_dome_blast_effects(moby, moby + 0x10);
-        if (pvars->p30 != 0) {
+        mp_dome_blast_effects(moby, &moby->position);
+        if (pvars->owner != 0) {
             tmp = center;
             tmp.w = 2.0f;
             if (sphere_in_view_mp(&tmp, 0, 100.0f) != -1) {
-                (mp_game_cameras + (pvars->p30)[0x24C9])->f20 = 0.45f;
-                (mp_game_cameras + (pvars->p30)[0x24C9])->w28 = 0x21;
-                (mp_game_cameras + (pvars->p30)[0x24C9])->w2C = 0;
+                (mp_game_cameras + ((u8 *)pvars->owner)[0x24C9])->unk_20 = 0.45f;
+                (mp_game_cameras + ((u8 *)pvars->owner)[0x24C9])->unk_28 = 0x21;
+                (mp_game_cameras + ((u8 *)pvars->owner)[0x24C9])->unk_2C = 0;
             }
         }
     case 1:
-        pvars->i24 -= 5;
-        if (pvars->i24 < 0)
-            pvars->i24 = 0;
-        position = moby + 0x10;
-        time_left = (f32)pvars->i14 / 17.0f;
-        pvars->f10 += pvars->f18;
+        pvars->unk_24 -= 5;
+        if (pvars->unk_24 < 0)
+            pvars->unk_24 = 0;
+        position = &moby->position;
+        time_left = (f32)pvars->timer / 17.0f;
+        pvars->unk_10 += pvars->unk_18;
         radius = (1.0f - time_left) * 6.0f + 0.001f;
-        player_id = *(s32 *)(pvars->p30 + 0x2544);
+        player_id = ((struct MpDomeBlastOwner *)pvars->owner)->unk_2544;
         player = mp_player_objects[player_id];
-        player_id = player != 0 ? *(s32 *)(player + 0x2548) : -1;
+        player_id = player != 0 ? player->team : -1;
         player_moby_lists_coll_on(player_id);
         count = ball_damage(position, 0, moby, 0, radius);
         player_moby_lists_coll_off();
         for (i = 0; i < count; i++) {
-            MpDomeBlastWeaponRow *tab = mp_weapon_table;
-            MpDomeBlastWeaponRow *def = &mp_weapon_table[5];
+            struct MpWeaponTable *tab = mp_weapon_table;
+            struct MpWeaponTable *def = &mp_weapon_table[5];
 
-            if (moby_damage_record(coll_query_moby_list[i]) == 0 && (*(u16 *)(coll_query_moby_list[i] + 0x34) & 0x4000) == 0)
+            if (moby_damage_record(coll_query_moby_list[i]) == 0 && (((struct Moby *)coll_query_moby_list[i])->mode_flags & 0x4000) == 0)
                 continue;
-            if (pvars->p30 == 0 || coll_query_moby_list[i] == *(u8 **)(pvars->p30 + 0x2524)) {
-                if (*(s16 *)(coll_query_moby_list[i] + 0xAA) != 0x1068)
+            if ((u8 *)(void *)pvars->owner == 0 || coll_query_moby_list[i] == ((struct MpDomeBlastOwner *)pvars->owner)->unk_2524) {
+                if (((struct Moby *)coll_query_moby_list[i])->oclass != 0x1068)
                     continue;
             }
-            if (*(s16 *)(coll_query_moby_list[i] + 0xAA) == 0xA5A)
+            if (((struct Moby *)coll_query_moby_list[i])->oclass == 0xA5A)
                 continue;
-            vec_sub_ba(&tmp, coll_query_moby_list[i] + 0x10, moby + 0x10);
+            vec_sub_ba(&tmp, coll_query_moby_list[i] + 0x10, &moby->position);
             vec_set_length(&tmp, &tmp, 1.0f);
             vec_set_length(&damage, &damage, 1.0f);
-            if (hero_weapon_upgraded_mp(pvars->p30, 5) != 0)
-                weapon = &mp_weapon_table[def->x21];
+            if (hero_weapon_upgraded_mp(pvars->owner, 5) != 0)
+                weapon = &mp_weapon_table[def->mp_weapon_index2];
             else
                 weapon = &tab[5];
-            damage_info_fill(&damage, moby, 0x1030001, weapon->f34, &tmp);
+            damage_info_fill(&damage, moby, 0x1030001, weapon->damage2, &tmp);
             damage.v = tmp;
-            damage.w20 = 1;
+            damage.unk_20 = 1;
             damage.v.w = 5627.925f;
-            damage.b18 = 5;
-            damage.b19 = 3;
-            damage.h1A = *(u16 *)(coll_query_moby_list[i] + 0xAA);
-            damage.w28 = pvars->i2C;
+            damage.unk_18 = 5;
+            damage.unk_19 = 3;
+            damage.oclass = ((struct Moby *)coll_query_moby_list[i])->oclass;
+            damage.damage = pvars->damage_value;
             damage_queue(coll_query_moby_list[i], &damage);
         }
-        if (timer_tick(&pvars->i14) != 0) {
-            *(u8 *)(moby + 0x20) = 2;
-            pvars->i14 = 0x21;
+        if (timer_tick(&pvars->timer) != 0) {
+            moby->state = 2;
+            pvars->timer = 0x21;
         }
         break;
     case 2:
-        pvars->f10 += pvars->f18;
-        fade = (f32)pvars->i14 / 40.0f;
-        if (timer_tick(&pvars->i14) != 0) {
-            if (pvars->i1C != 0) {
-                pvars->i1C -= 1;
+        pvars->unk_10 += pvars->unk_18;
+        fade = (f32)pvars->timer / 40.0f;
+        if (timer_tick(&pvars->timer) != 0) {
+            if (pvars->timer2 != 0) {
+                pvars->timer2 -= 1;
             } else {
-                pvars->i1C = 0;
-                *(u8 *)(moby + 0x20) = 6;
+                pvars->timer2 = 0;
+                moby->state = 6;
             }
         } else {
-            pvars->i1C = (s32)(fade * 127.0f);
+            pvars->timer2 = (s32)(fade * 127.0f);
         }
         break;
     case 6:
-        pvars->f10 += pvars->f18;
+        pvars->unk_10 += pvars->unk_18;
         moby_remove(moby);
         return;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern double func_00136998(double);
@@ -11,8 +12,10 @@ typedef union {
 
 
 /* localdecomp:start sine_kernel_f */
-/* sine_kernel_f: Return the sine polynomial for a reduced angle. Include the small tail
- * correction when hasTail is set. */
+/*
+ * Return the sine polynomial for a reduced angle. Include the small tail correction when hasTail
+ * is set.
+ */
 f32 sine_kernel_f(f32 angle, f32 tail, s32 hasTail) {
     f32 square, polynomial, cube;
     s32 magnitude;
@@ -37,24 +40,17 @@ f32 sine_kernel_f(f32 angle, f32 tail, s32 hasTail) {
 /* localdecomp:end sine_kernel_f */
 TEXT_FILL(1);
 /* localdecomp:start func_00136998 */
-typedef union {
-    double value;
-    struct {
-        u32 low;
-        u32 high;
-    } parts;
-} DoubleBits_136998;
 
 /* fabs: Return the absolute value of a double by clearing its sign bit. */
 double func_00136998(double value) {
     u32 high;
     do {
-        DoubleBits_136998 input;
+        DoubleBits input;
         input.value = value;
         high = input.parts.high;
     } while (0);
     do {
-        DoubleBits_136998 output;
+        DoubleBits output;
         output.value = value;
         output.parts.high = high & 0x7fffffff;
         value = output.value;

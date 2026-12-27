@@ -3,101 +3,108 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L40_003ED980.c, which this file was cut from */
 extern s32 net_time[];
-extern void *net_msg_alloc(void);
+extern struct MsgRecord *net_msg_alloc(void);
 extern s32 net_msg_header(s32, void *, s32, void *, void *);
 
 /* localdecomp:start func_L40_003EE130 */
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_003EE130;
 
-typedef struct {
-    u8 b[16];
-} UnalignedBlock16;
 
-typedef struct {
-    s32 f0;
-    u8 *ent;
-    u8 pad[0xC68];
-} NetPlayer;
-
-extern NetPlayer net_player_slots[];
+extern struct NetPlayerSlots net_player_slots[];
 extern u8 *coll_hit_moby[];
 extern s32 frame_counter;
 extern s32 *map_path_table[];
 extern u8 scramble_table[];
 
-extern u8 *guber_find_player(u32);
+extern struct RangerBotNetPlayer *guber_find_player(u32);
 extern f32 dist2_xy(void *, void *);
 extern f32 vec_distance_xy(void *, void *);
-extern s32 func_L40_0053E1A8(void *, s32, s32, s32, f32, f32, f32);
-extern u8 *func_L40_0053E760(s32, void *, s32, s32);
+extern s32 target_find(void *, s32, s32, s32, f32, f32, f32);
+extern u8 *target_resolve(s32, void *, s32, s32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern int segment_clear_of_walls_mp(void *, void *, void *);
 extern s32 rand_below_mp(s32);
 extern s32 rand_int_mp(s32, s32);
-extern void squad_bot_pick_aim_point(u8 *);
-extern void vec4_copy_discard(V_003EE130 *);
+extern void squad_bot_pick_aim_point(struct Moby *);
+extern void vec4_copy_discard(vu0_v4 *);
 
-/* ranger_bot_net_think: the think step of a computer-controlled unit (class 0x109D family): a small state machine in pVar +0x300 that decides, then sends type-1 messages (kind in the header word).
- * Bot mode (+0x33D set): 1 picks the nearest player (kind 0) within 400, 2 follows a given UID, 0x17 scans for an enemy with target_find (range 43) and sends kind 1 (set target) and goes to 0xC,
- * 0xC re-checks the target every 26 frames and keeps line of sight, 0x1B (kind 5) is a random walk spot near the player, 7 and 0x18 return to 0x17. Non-bot mode: 1 looks for a target (kind 1) or random wander (kind 7);
- * 0xC follows the path table `map_path_table` towards the target and sends kind 3 with the path index. Several fields are scrambled values read through the same decode as the pickups.
- * @param moby the unit moby */
-void ranger_bot_net_think(u8 *moby) {
-    u8 *pvars;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ s32 unk_38;
+} RangerBotNetThinkPlayerGuber;
+
+
+/*
+ * The think step of a computer-controlled unit (class 0x109D family): a small state machine in
+ * pVar +0x300 that decides, then sends type-1 messages (kind in the header word). Bot mode (+0x33D
+ * set): 1 picks the nearest player (kind 0) within 400, 2 follows a given UID, 0x17 scans for an
+ * enemy with target_find (range 43) and sends kind 1 (set target) and goes to 0xC, 0xC re-checks
+ * the target every 26 frames and keeps line of sight, 0x1B (kind 5) is a random walk spot near the
+ * player, 7 and 0x18 return to 0x17. Non-bot mode: 1 looks for a target (kind 1) or random wander
+ * (kind 7); 0xC follows the path table `map_path_table` towards the target and sends kind 3 with
+ * the path index. Several fields are scrambled values read through the same decode as the pickups.
+ * @param moby the unit moby.
+ */
+void ranger_bot_net_think(struct Moby *moby) {
+    struct SquadBotVars *pvars;
     s32 uid;
     f32 best_distance;
     s32 best_index;
     s32 target_uid;
     s32 has_sight;
     s32 i;
-    V_003EE130 scratch_pos;
-    V_003EE130 eye_pos;
+    vu0_v4 scratch_pos;
+    vu0_v4 eye_pos;
 
     if (moby == 0) {
         return;
     }
-    pvars = *(u8 **)(moby + 0x68);
-    uid = **(s32 **)(moby + 0x90);
-    if (pvars[0x33D] == 0) {
+    pvars = moby->pvar;
+    uid = *(s32 *)moby->guber;
+    if (pvars->unk_33D == 0) {
         best_distance = 99999.0f;
         best_index = -1;
-        if (*(s32 *)(pvars + 0x300) == 0) {
-            *(s32 *)(pvars + 0x304) = -1;
-            *(s32 *)(pvars + 0x300) = 1;
-            *(s32 *)(pvars + 0x308) = -1;
+        if (pvars->state == 0) {
+            pvars->unk_304 = -1;
+            pvars->state = 1;
+            pvars->unk_308 = -1;
         }
-        switch (*(s32 *)(pvars + 0x300)) {
+        switch (pvars->state) {
         case 1: {
-            NetPlayer *entry;
-            u8 *msg;
+            struct NetPlayerSlots *entry;
+            struct MsgRecord *msg;
             u8 *cursor;
             for (i = 0; i < 8; i++) {
-                u8 *player_guber = net_player_slots[i].ent;
-                u8 *player;
+                RangerBotNetThinkPlayerGuber *player_guber = net_player_slots[i].ent;
+                struct RangerBotNetPlayer *player;
                 u8 *m;
                 f32 distance;
                 if (player_guber == 0) {
                     continue;
                 }
-                player = guber_find_player(*(s32 *)(player_guber + 0x38));
+                player = guber_find_player(player_guber->unk_38);
                 if (player == 0) {
                     continue;
                 }
-                m = *(u8 **)(player + 0x2558);
+                m = player->unk_2558;
                 if (m != 0) {
-                    scratch_pos = *(V_003EE130 *)(m + 0x180);
+                    scratch_pos = ((RangerBotNetThinkDataView *)m)->scratch_pos;
                 } else {
-                    scratch_pos = *(V_003EE130 *)(*(u8 **)(player + 0x2524) + 0x10);
+                    scratch_pos = ((struct Moby *)player->ratchet_moby)->position;
                 }
-                distance = dist2_xy(moby + 0x10, &scratch_pos);
+                distance = dist2_xy(&moby->position, &scratch_pos);
                 if (distance <= best_distance) {
-                    if (*(s32 *)(pvars + 0x2C0) == -1 ||
-                        *(s32 *)(net_player_slots[i].ent + 0x40) == *(s32 *)(pvars + 0x2C0)) {
+                    if (pvars->team == -1 ||
+                        ((struct RangerBotNetThinkEnt *)net_player_slots[i].ent)->unk_40 == pvars->team) {
                         best_distance = distance;
                         best_index = i;
                     }
@@ -110,52 +117,52 @@ void ranger_bot_net_think(u8 *moby) {
             if (msg == 0) {
                 return;
             }
-            cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, 0, msg);
+            cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, 0, msg);
             entry = &net_player_slots[best_index];
-            *(s32 *)cursor = *(s32 *)(entry->ent + 0x38);
+            *(s32 *)cursor = ((struct RangerBotNetThinkEnt *)entry->ent)->unk_38;
             cursor += 4;
-            *(s32 *)(pvars + 0x304) = *(s32 *)(entry->ent + 0x38);
-            *(s32 *)msg = cursor - msg;
-            *(s32 *)(pvars + 0x300) = 0x17;
+            pvars->unk_304 = ((struct RangerBotNetThinkEnt *)entry->ent)->unk_38;
+            msg->msg = cursor - (u8 *)msg;
+            pvars->state = 0x17;
             break;
         }
         case 2: {
-            u8 *msg;
+            struct MsgRecord *msg;
             u8 *cursor;
             msg = net_msg_alloc();
             if (msg == 0) {
                 return;
             }
-            cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, 0, msg);
-            *(s32 *)cursor = *(s32 *)(pvars + 0x26C);
+            cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, 0, msg);
+            *(s32 *)cursor = pvars->unk_26C;
             cursor += 4;
-            *(s32 *)(pvars + 0x304) = *(s32 *)(pvars + 0x26C);
-            *(s32 *)msg = cursor - msg;
-            *(s32 *)(pvars + 0x300) = 0x17;
+            pvars->unk_304 = pvars->unk_26C;
+            msg->msg = cursor - (u8 *)msg;
+            pvars->state = 0x17;
             break;
         }
         case 23: {
-            u8 *player;
+            struct RangerBotNetPlayer *player;
             u8 *m;
-            u8 *msg;
+            struct MsgRecord *msg;
             u8 *cursor;
-            if (moby[0x20] == 0x18) {
-                *(s32 *)(pvars + 0x300) = 0x18;
+            if (moby->state == 0x18) {
+                pvars->state = 0x18;
             }
             target_uid = -1;
-            player = guber_find_player(*(s32 *)(pvars + 0x304));
-            if (player != 0 && *(u8 **)(player + 0x2558) != 0) {
-                target_uid = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x40), 1, 0,
+            player = guber_find_player(pvars->unk_304);
+            if (player != 0 && player->unk_2558 != 0) {
+                target_uid = target_find(moby, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)player->unk_2558)->unk_04)->team, 1, 0,
                                            43.0f, -1.0f, 30.0f);
             }
-            if (++*(s32 *)(pvars + 0x2F8) >= 61) {
-                *(s32 *)(pvars + 0x2F8) = 0;
+            if (++pvars->counter2 >= 61) {
+                pvars->counter2 = 0;
             }
             has_sight = 0;
             if (target_uid != -1) {
-                m = func_L40_0053E760(target_uid, &scratch_pos, -1, 1);
+                m = target_resolve(target_uid, &scratch_pos, -1, 1);
                 if (m != 0) {
-                    eye_pos = *(V_003EE130 *)(moby + 0x10);
+                    eye_pos = *(vu0_v4 *)&moby->position;
                     eye_pos.z += 0.5f;
                     scratch_pos.z += 0.1f;
                     if (coll_line(&eye_pos, &scratch_pos, 0x10, moby, 0) == 0 ||
@@ -171,24 +178,24 @@ void ranger_bot_net_think(u8 *moby) {
                 if (msg == 0) {
                     return;
                 }
-                cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
+                cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
                 *(s32 *)cursor = target_uid;
                 cursor += 4;
-                *(s32 *)msg = cursor - msg;
-                *(s32 *)(pvars + 0x2A4) = target_uid;
-                *(s32 *)(pvars + 0x300) = 0xC;
+                msg->msg = cursor - (u8 *)msg;
+                pvars->unk_2A4 = target_uid;
+                pvars->state = 0xC;
                 return;
             }
-            player = guber_find_player(*(s32 *)(pvars + 0x304));
+            player = guber_find_player(pvars->unk_304);
             if (player == 0) {
                 return;
             }
             {
-                u8 *ride = *(u8 **)(player + 0x2528);
+                u8 *ride = player->ride;
                 if (ride == 0) {
                     return;
                 }
-                if (*(s16 *)(ride + 0x2FC) == 2) {
+                if (((RangerBotNetThinkRide *)ride)->unk_2FC == 2) {
                     return;
                 }
             }
@@ -196,32 +203,32 @@ void ranger_bot_net_think(u8 *moby) {
             if (msg == 0) {
                 return;
             }
-            *(s32 *)msg = net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)4, msg);
-            *(s32 *)(pvars + 0x300) = 0x1B;
+            msg->msg = net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)4, msg);
+            pvars->state = 0x1B;
             break;
         }
         case 12: {
-            u8 *player;
+            struct RangerBotNetPlayer *player;
             u8 *m;
-            u8 *msg;
+            struct MsgRecord *msg;
             u8 *cursor;
-            if (++*(s32 *)(pvars + 0x2F0) >= 26) {
-                *(s32 *)(pvars + 0x2F0) = 0;
+            if (++pvars->counter >= 26) {
+                pvars->counter = 0;
                 target_uid = -1;
-                player = guber_find_player(*(s32 *)(pvars + 0x304));
-                if (player != 0 && *(u8 **)(player + 0x2558) != 0) {
-                    target_uid = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x40), 1, 0,
+                player = guber_find_player(pvars->unk_304);
+                if (player != 0 && player->unk_2558 != 0) {
+                    target_uid = target_find(moby, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)player->unk_2558)->unk_04)->team, 1, 0,
                                                48.0f, -1.0f, 30.0f);
                 }
-                if (++*(s32 *)(pvars + 0x2F8) >= 61) {
-                    *(s32 *)(pvars + 0x2F8) = 0;
+                if (++pvars->counter2 >= 61) {
+                    pvars->counter2 = 0;
                 }
-                if (*(s32 *)(pvars + 0x2A4) != target_uid) {
+                if (pvars->unk_2A4 != target_uid) {
                     has_sight = 0;
                     if (target_uid != -1) {
-                        m = func_L40_0053E760(target_uid, &scratch_pos, -1, 1);
+                        m = target_resolve(target_uid, &scratch_pos, -1, 1);
                         if (m != 0) {
-                            eye_pos = *(V_003EE130 *)(moby + 0x10);
+                            eye_pos = *(vu0_v4 *)&moby->position;
                             eye_pos.z += 0.5f;
                             scratch_pos.z += 0.1f;
                             if (coll_line(&eye_pos, &scratch_pos, 0x10, moby, 0) == 0 ||
@@ -237,44 +244,44 @@ void ranger_bot_net_think(u8 *moby) {
                         if (msg == 0) {
                             return;
                         }
-                        cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
+                        cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
                         *(s32 *)cursor = target_uid;
                         cursor += 4;
-                        *(s32 *)msg = cursor - msg;
-                        *(s32 *)(pvars + 0x300) = 0xC;
-                        *(s32 *)(pvars + 0x2A4) = target_uid;
+                        msg->msg = cursor - (u8 *)msg;
+                        pvars->state = 0xC;
+                        pvars->unk_2A4 = target_uid;
                     }
                 } else {
                     if ((frame_counter & 0x3F) == (((s32)moby >> 8) & 0x3F) &&
-                        func_L40_0053E760(target_uid, &scratch_pos, -1, 1) != 0 &&
-                        segment_clear_of_walls_mp(moby + 0x10, &scratch_pos, 0) == 0) {
+                        target_resolve(target_uid, &scratch_pos, -1, 1) != 0 &&
+                        segment_clear_of_walls_mp(&moby->position, &scratch_pos, 0) == 0) {
                         target_uid = -1;
                         msg = net_msg_alloc();
                         if (msg == 0) {
                             return;
                         }
-                        cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
+                        cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
                         *(s32 *)cursor = target_uid;
                         cursor += 4;
-                        *(s32 *)msg = cursor - msg;
-                        *(s32 *)(pvars + 0x300) = 0xC;
-                        *(s32 *)(pvars + 0x2A4) = target_uid;
+                        msg->msg = cursor - (u8 *)msg;
+                        pvars->state = 0xC;
+                        pvars->unk_2A4 = target_uid;
                     }
                 }
                 if (target_uid == -1) {
-                    *(s32 *)(pvars + 0x300) = 0x17;
+                    pvars->state = 0x17;
                 }
             }
-            player = guber_find_player(*(s32 *)(pvars + 0x304));
+            player = guber_find_player(pvars->unk_304);
             if (player == 0) {
                 return;
             }
             {
-                u8 *ride = *(u8 **)(player + 0x2528);
+                u8 *ride = player->ride;
                 if (ride == 0) {
                     return;
                 }
-                if (*(s16 *)(ride + 0x2FC) == 2) {
+                if (((RangerBotNetThinkRide *)ride)->unk_2FC == 2) {
                     return;
                 }
             }
@@ -282,13 +289,13 @@ void ranger_bot_net_think(u8 *moby) {
             if (msg == 0) {
                 return;
             }
-            *(s32 *)msg = net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)4, msg);
-            *(s32 *)(pvars + 0x300) = 0x1B;
+            msg->msg = net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)4, msg);
+            pvars->state = 0x1B;
             break;
         }
         case 27: {
-            u8 *player;
-            u8 *msg;
+            struct RangerBotNetPlayer *player;
+            struct MsgRecord *msg;
             u8 *cursor;
             s32 decoded;
             f32 health;
@@ -296,20 +303,20 @@ void ranger_bot_net_think(u8 *moby) {
             s32 alive;
             s32 offset_y;
             f32 offset_x;
-            u8 *ratchet_moby;
+            struct Moby *ratchet_moby;
 
-            player = guber_find_player(*(s32 *)(pvars + 0x304));
+            player = guber_find_player(pvars->unk_304);
             if (player == 0) {
                 return;
             }
-            if (*(u8 **)(player + 0x2528) != 0) {
+            if (player->ride != 0) {
                 return;
             }
             {
                 u8 *b;
                 /* The game keeps this player byte scrambled; this is the inline decode through
                    the table `scramble_table`. */
-                u8 *scrambled = player + 0x19E4;
+                u8 *scrambled = &player->unk_00[6628];
                 long t;
                 decoded = 0;
                 t = *scrambled;
@@ -332,7 +339,7 @@ void ranger_bot_net_think(u8 *moby) {
             }
             {
                 u8 *b;
-                u8 *scrambled = player + 0x2476;
+                u8 *scrambled = &player->unk_00[9334];
                 long t;
                 t = *scrambled;
                 zero = 0.0f;
@@ -360,14 +367,14 @@ void ranger_bot_net_think(u8 *moby) {
             if (msg == 0) {
                 return;
             }
-            cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)5, msg);
+            cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)5, msg);
             offset_x = rand_int_mp(3, 7);
             offset_y = rand_int_mp(3, 7);
-            ratchet_moby = *(u8 **)(player + 0x2524);
+            ratchet_moby = player->ratchet_moby;
             {
-                f32 px = offset_x + *(f32 *)(ratchet_moby + 0x10);
-                f32 py = (f32)offset_y + *(f32 *)(ratchet_moby + 0x14);
-                f32 pz = *(f32 *)(ratchet_moby + 0x18);
+                f32 px = offset_x + ratchet_moby->position.x;
+                f32 py = (f32)offset_y + ratchet_moby->position.y;
+                f32 pz = ratchet_moby->position.z;
                 *(f32 *)cursor = px;
                 cursor += 4;
                 *(f32 *)cursor = py;
@@ -375,31 +382,31 @@ void ranger_bot_net_think(u8 *moby) {
                 *(f32 *)cursor = pz;
                 cursor += 4;
             }
-            *(s32 *)msg = cursor - msg;
-            *(s32 *)(pvars + 0x300) = 7;
+            msg->msg = cursor - (u8 *)msg;
+            pvars->state = 7;
             break;
         }
         case 24:
-            if (moby[0x20] == 0x18) {
+            if (moby->state == 0x18) {
                 return;
             }
             /* fallthrough */
         case 7:
-            *(s32 *)(pvars + 0x300) = 0x17;
+            pvars->state = 0x17;
             break;
         }
     } else {
         s32 step;
-        if (*(s32 *)(pvars + 0x300) == 0) {
-            *(s32 *)(pvars + 0x300) = 1;
+        if (pvars->state == 0) {
+            pvars->state = 1;
         }
-        step = *(s32 *)(pvars + 0x300);
+        step = pvars->state;
         switch (step) {
         case 1:
-            if (*(s32 *)(pvars + 0x2C0) != -1) {
-                u8 *msg;
+            if (pvars->team != -1) {
+                struct MsgRecord *msg;
                 u8 *cursor;
-                target_uid = func_L40_0053E1A8(moby, *(s32 *)(pvars + 0x2C0), 1, 0, 35.0f, -1.0f, 30.0f);
+                target_uid = target_find(moby, pvars->team, 1, 0, 35.0f, -1.0f, 30.0f);
                 if (target_uid == -1) {
                     return;
                 }
@@ -407,68 +414,68 @@ void ranger_bot_net_think(u8 *moby) {
                 if (msg == 0) {
                     return;
                 }
-                cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
+                cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
                 *(s32 *)cursor = target_uid;
                 cursor += 4;
-                *(s32 *)msg = cursor - msg;
-                *(s32 *)(pvars + 0x2A4) = target_uid;
-                *(s32 *)(pvars + 0x300) = 0xC;
+                msg->msg = cursor - (u8 *)msg;
+                pvars->unk_2A4 = target_uid;
+                pvars->state = 0xC;
             } else {
-                u8 *msg;
+                struct MsgRecord *msg;
                 u8 *cursor;
                 if (rand_below_mp(2500000 - 1) == 0) {
                     squad_bot_pick_aim_point(moby);
                 }
-                if (*(s32 *)(pvars + 0x2B0) == 0) {
+                if (pvars->unk_2B0 == 0) {
                     return;
                 }
-                *(s32 *)(pvars + 0x2B0) = 0;
+                pvars->unk_2B0 = 0;
                 msg = net_msg_alloc();
                 if (msg == 0) {
                     return;
                 }
-                cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)7, msg);
-                *(UnalignedBlock16 *)cursor = *(UnalignedBlock16 *)(pvars + 0x390);
+                cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)7, msg);
+                *(UnalignedBlock16 *)cursor = *(UnalignedBlock16 *)&pvars->scratch_pos;
                 cursor += 0x10;
-                *(s32 *)msg = cursor - msg;
-                scratch_pos = *(V_003EE130 *)(pvars + 0x390);
+                msg->msg = cursor - (u8 *)msg;
+                scratch_pos = *(vu0_v4 *)&pvars->scratch_pos;
                 vec4_copy_discard(&scratch_pos);
             }
             break;
         case 12: {
             s32 *path;
-            u8 *msg;
+            struct MsgRecord *msg;
             u8 *cursor;
             s32 new_target;
             path = 0;
-            if (*(s32 *)(pvars + 0x2B8) != -1) {
-                path = map_path_table[*(s32 *)(pvars + 0x2B8)];
+            if (pvars->map_path_index != -1) {
+                path = map_path_table[pvars->map_path_index];
             }
-            new_target = func_L40_0053E1A8(moby, *(s32 *)(pvars + 0x2C0), 1, 0, 42.0f, -1.0f, 30.0f);
-            if (*(s32 *)(pvars + 0x2A4) != new_target) {
+            new_target = target_find(moby, pvars->team, 1, 0, 42.0f, -1.0f, 30.0f);
+            if (pvars->unk_2A4 != new_target) {
                 msg = net_msg_alloc();
                 if (msg == 0) {
                     return;
                 }
-                cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
+                cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)1, msg);
                 *(s32 *)cursor = new_target;
                 cursor += 4;
-                *(s32 *)msg = cursor - msg;
-                *(s32 *)(pvars + 0x300) = step;
-                *(s32 *)(pvars + 0x2A4) = new_target;
+                msg->msg = cursor - (u8 *)msg;
+                pvars->state = step;
+                pvars->unk_2A4 = new_target;
             }
             if (new_target == -1) {
-                *(s32 *)(pvars + 0x300) = 1;
+                pvars->state = 1;
                 return;
             }
-            best_index = *(s32 *)(pvars + 0x30C);
-            if (*(s32 *)(pvars + 0x2B8) == -1) {
+            best_index = pvars->best_index;
+            if (pvars->map_path_index == -1) {
                 return;
             }
-            if (vec_distance_xy(moby + 0x10, (u8 *)path + (best_index * 16 + 16)) < 0.5f) {
+            if (vec_distance_xy(&moby->position, (u8 *)path + (best_index * 16 + 16)) < 0.5f) {
                 s32 j;
                 best_distance = 99999.0f;
-                if (func_L40_0053E760(*(s32 *)(pvars + 0x2A4), &scratch_pos, -1, 1) == 0) {
+                if (target_resolve(pvars->unk_2A4, &scratch_pos, -1, 1) == 0) {
                     return;
                 }
                 for (j = 0; j < path[0]; j++) {
@@ -479,21 +486,21 @@ void ranger_bot_net_think(u8 *moby) {
                     }
                 }
             }
-            if (*(s32 *)(pvars + 0x2B8) == -1) {
+            if (pvars->map_path_index == -1) {
                 return;
             }
-            if (best_index == *(s32 *)(pvars + 0x30C)) {
+            if (best_index == pvars->best_index) {
                 return;
             }
-            *(s32 *)(pvars + 0x30C) = best_index;
+            pvars->best_index = best_index;
             msg = net_msg_alloc();
             if (msg == 0) {
                 return;
             }
-            cursor = msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)3, msg);
+            cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)3, msg);
             *(s32 *)cursor = best_index;
             cursor += 4;
-            *(s32 *)msg = cursor - msg;
+            msg->msg = cursor - (u8 *)msg;
             break;
         }
         }

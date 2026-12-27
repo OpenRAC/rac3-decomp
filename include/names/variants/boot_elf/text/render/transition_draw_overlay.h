@@ -4,56 +4,18 @@
 
 #undef gs_buffer_addresses
 #define gs_buffer_addresses D_001A1ED0_3BCDD8
-#undef transition_load_started_003BD3E8
-#define transition_load_started_003BD3E8 D_001D4B4C_003BD3E8
-#undef transition_sound_bank_count_003BBC00
-#define transition_sound_bank_count_003BBC00 D_001D8CE0_003BBC00
-#undef transition_sound_bank_count_003BBCA8
-#define transition_sound_bank_count_003BBCA8 D_001D8CE0_003BBCA8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef buffer_pool_slots_003BB5A8
-#define buffer_pool_slots_003BB5A8 D_001DA1B0_003BB5A8
-#undef buffer_pool_slots_003BB820
-#define buffer_pool_slots_003BB820 D_001DA1B0_003BB820
-#undef buffer_pool_slots_003BB8E8
-#define buffer_pool_slots_003BB8E8 D_001DA1B0_003BB8E8
-#undef buffer_pool_slot_flags_003B5F88b
-#define buffer_pool_slot_flags_003B5F88b D_001DA1B4_003B5F88b
-#undef buffer_pool_slot_flags_003BB820
-#define buffer_pool_slot_flags_003BB820 D_001DA1B4_003BB820
-#undef buffer_pool_slot_flags_003BB8E8
-#define buffer_pool_slot_flags_003BB8E8 D_001DA1B4_003BB8E8
-#undef transition_sound_bank_003BBC00
-#define transition_sound_bank_003BBC00 D_001DA1F0_003BBC00
-#undef transition_sound_bank_003BC7C0
-#define transition_sound_bank_003BC7C0 D_001DA1F0_003BC7C0
-#undef transition_bank_slot_map_003BBC00
-#define transition_bank_slot_map_003BBC00 D_001DA218_003BBC00
-#undef transition_bank_slot_map_003BC7C0
-#define transition_bank_slot_map_003BC7C0 D_001DA218_003BC7C0
-#undef transition_bank_handles_003BBC00
-#define transition_bank_handles_003BBC00 D_001DA240_003BBC00
-#undef transition_bank_handles_003BC7C0
-#define transition_bank_handles_003BC7C0 D_001DA240_003BC7C0
-#undef moby_display_holder_003BCA50
-#define moby_display_holder_003BCA50 D_00225700_003BCA50
-#undef transition_data_header_003BC7C0
-#define transition_data_header_003BC7C0 D_00227598_003BC7C0
-#undef save_screen_request_block_003BB538
-#define save_screen_request_block_003BB538 D_0037F9D0_003BB538
+#undef transition_load_started
+#define transition_load_started D_001D4B4C_003BD3E8
 #undef memory_card_state
 #define memory_card_state D_142430
 #undef memory_card_state_003BCC10
 #define memory_card_state_003BCC10 D_142430_003BCC10
 #undef memory_card_state_003BD748
 #define memory_card_state_003BD748 D_142430_003BD748
-#undef sound_slots_base_short
-#define sound_slots_base_short D_1A30B0
+#undef sound_slots_base
+#define sound_slots_base D_1A30B0
 #undef sound_stream_state_short
 #define sound_stream_state_short D_1CCFD0
-#undef sound_stream_state_003BB820
-#define sound_stream_state_003BB820 D_1CCFD0_003BB820
 #undef sound_stream_state_003BD748
 #define sound_stream_state_003BD748 D_1CCFD0_003BD748
 #undef play_movie
@@ -64,29 +26,23 @@
 #define glow_draw_blur func_003D8978_003BCEB0
 #undef depth_blur_draw
 #define depth_blur_draw func_003D9618_003BCEB0
-#undef libc_sprintf
-#define libc_sprintf func_11B2E8
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
 #undef sce_gs_sync_v
 #define sce_gs_sync_v func_12C908
-#undef snd_Pump_short
-#define snd_Pump_short func_13B620
-#undef snd_Pump_003BBC00
-#define snd_Pump_003BBC00 func_13B620_003BBC00
-#undef snd_queue_command_08_short
-#define snd_queue_command_08_short func_13BED0
-#undef snd_queue_command_06_short
-#define snd_queue_command_06_short func_13BF00
-#undef snd_queue_command_11
-#define snd_queue_command_11 func_13C0B8
-#undef snd_queue_command_1b
-#define snd_queue_command_1b func_13C230
+#undef snd_Pump
+#define snd_Pump func_13B620
+#undef snd_queue_command_08
+#define snd_queue_command_08 func_13BED0
+#undef snd_queue_command_06
+#define snd_queue_command_06 func_13BF00
 #undef snd_CheckLoadInProgress
 #define snd_CheckLoadInProgress func_13CDF0
 #undef CdSetReadCallback
 #define CdSetReadCallback func_13CF40
 #undef snd_queue_command_50
 #define snd_queue_command_50 func_13CF80
+#undef load_level_toc
+#define load_level_toc func_13D310
 
 #endif

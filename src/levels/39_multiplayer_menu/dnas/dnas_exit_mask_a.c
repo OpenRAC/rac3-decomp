@@ -1,23 +1,17 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "dnas.h"
+#include "structs/dnas_types.h"
 
 /* declared by functions of L39_004BCDE0.c, which this file was cut from */
-typedef struct LhashRetrieveView {
-    u8 _00[0x88];
-    long f88;
-    long f90;
-    u8 _98[8];
-    s32 fA0;
-} LhashRetrieveView;
-extern s32 **lh_find_slot(LhashRetrieveView *, s32, s32 *);
 
 /* localdecomp:start func_L39_004BD5B8 */
-/* log: 1) loop over words, xor where the callee says so */
 extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_exit_mask_a: Apply the first mask to words before end except the listed offsets relative
- * to base. Return zero. */
+/*
+ * Apply the first mask to words before end except the listed offsets relative to base. Return
+ * zero.
+ */
 s32 dnas_exit_mask_a(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     while (word < end) {
@@ -31,8 +25,7 @@ s32 dnas_exit_mask_a(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BD5B8 */
 
 /* localdecomp:start func_L39_004BD658 */
-/* dnas_exit_mask_b: Apply the second mask to words before end outside the skip list. Return
- * zero. */
+/* Apply the second mask to words before end outside the skip list. Return zero. */
 s32 dnas_exit_mask_b(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     while (word < end) {
@@ -46,8 +39,7 @@ s32 dnas_exit_mask_b(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BD658 */
 
 /* localdecomp:start func_L39_004BD6F8 */
-/* dnas_exit_rotate_bits: Rotate eligible words left by 13 before end. Skip listed offsets from
- * base and return zero. */
+/* Rotate eligible words left by 13 before end. Skip listed offsets from base and return zero. */
 s32 dnas_exit_rotate_bits(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     while (word < end) {
@@ -61,8 +53,9 @@ s32 dnas_exit_rotate_bits(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BD6F8 */
 
 /* localdecomp:start func_L39_004BD7A8 */
-/* dnas_exit_rotate_byte: Cycle eligible words left by one byte up to end using the base-relative
- * skip list. Return zero. */
+/*
+ * Cycle eligible words left by one byte up to end using the base-relative skip list. Return zero.
+ */
 s32 dnas_exit_rotate_byte(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     while (word < end) {
@@ -76,10 +69,8 @@ s32 dnas_exit_rotate_byte(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BD7A8 */
 
 /* localdecomp:start func_L39_004BD858 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_exit_shuffle: Reorder bytes in each eligible word before end. Skip listed offsets from
- * base and return zero. */
+/* Reorder bytes in each eligible word before end. Skip listed offsets from base and return zero. */
 s32 dnas_exit_shuffle(s32 word, s32 end, s32 base, s32 count, s32 skip) {
     s32 value;
 
@@ -94,10 +85,8 @@ s32 dnas_exit_shuffle(s32 word, s32 end, s32 base, s32 count, s32 skip) {
 /* localdecomp:end func_L39_004BD858 */
 
 /* localdecomp:start func_L39_004BD930 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_exit_rotate_mask: Rotate and mask eligible words before end, honoring the base-relative
- * skip list. Return zero. */
+/* Rotate and mask eligible words before end, honoring the base-relative skip list. Return zero. */
 s32 dnas_exit_rotate_mask(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     for (; word < end; word += 4) {
@@ -110,10 +99,10 @@ s32 dnas_exit_rotate_mask(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BD930 */
 
 /* localdecomp:start func_L39_004BD9F0 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_exit_byte_mix: Cycle, mask and shuffle eligible words up to end using the base-relative
- * skip list. Return zero. */
+/*
+ * Cycle, mask and shuffle eligible words up to end using the base-relative skip list. Return zero.
+ */
 s32 dnas_exit_byte_mix(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     u32 value;
@@ -132,11 +121,8 @@ s32 dnas_exit_byte_mix(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BD9F0 */
 
 /* localdecomp:start func_L39_004BDAF0 */
-/* log: candidate C, with the file's prototype of `crypto_id_not_listed` (s32, s32, s32): last parameter now s32 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_exit_word_mix: Shuffle, rotate and mask words before end outside the base-relative skip
- * list. Return zero. */
+/* Shuffle, rotate and mask words before end outside the base-relative skip list. Return zero. */
 s32 dnas_exit_word_mix(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     s32 value;
@@ -156,12 +142,13 @@ s32 dnas_exit_word_mix(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BDAF0 */
 
 /* localdecomp:start func_L39_004BDC08 */
-/* log: 1) loop over the nibbles of `crypto_normalize_id`'s result, calling the table entry each names */
 extern s32 crypto_normalize_id(s32);
 extern s32 (*dnas_entry_operations[])(s32, s32, s32, s32, s32);
 
-/* dnas_block_entry: Run the selected entry operations over start through end using the counted
- * offset list relative to base. Return zero. */
+/*
+ * Run the selected entry operations over start through end using the counted offset list relative
+ * to base. Return zero.
+ */
 s32 dnas_block_entry(s32 start, s32 end, s32 base, s32 selector, s32 count, s32 offsets)
 {
     u32 steps;
@@ -178,8 +165,7 @@ s32 dnas_block_entry(s32 start, s32 end, s32 base, s32 selector, s32 count, s32 
 /* localdecomp:end func_L39_004BDC08 */
 
 /* localdecomp:start func_L39_004BDCE0 */
-/* dnas_entry_mask_a: Apply the first mask before end except at listed offsets from base. Return
- * zero. */
+/* Apply the first mask before end except at listed offsets from base. Return zero. */
 s32 dnas_entry_mask_a(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     while (word < end) {
@@ -193,8 +179,7 @@ s32 dnas_entry_mask_a(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BDCE0 */
 
 /* localdecomp:start func_L39_004BDD80 */
-/* dnas_entry_mask_b: Apply the second mask before end except at listed offsets from base. Return
- * zero. */
+/* Apply the second mask before end except at listed offsets from base. Return zero. */
 s32 dnas_entry_mask_b(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     while (word < end) {
@@ -208,10 +193,8 @@ s32 dnas_entry_mask_b(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BDD80 */
 
 /* localdecomp:start func_L39_004BDE20 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_entry_rotate_bits: Rotate eligible words right by 13 up to end using the base-relative
- * skip list. Return zero. */
+/* Rotate eligible words right by 13 up to end using the base-relative skip list. Return zero. */
 s32 dnas_entry_rotate_bits(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     for (; word < end; word += 4) {
@@ -224,10 +207,8 @@ s32 dnas_entry_rotate_bits(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BDE20 */
 
 /* localdecomp:start func_L39_004BDEE0 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_entry_rotate_byte: Cycle words right by one byte before end except at listed offsets from
- * base. Return zero. */
+/* Cycle words right by one byte before end except at listed offsets from base. Return zero. */
 s32 dnas_entry_rotate_byte(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     for (; word < end; word += 4) {
@@ -240,10 +221,8 @@ s32 dnas_entry_rotate_byte(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BDEE0 */
 
 /* localdecomp:start func_L39_004BDFA0 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_entry_shuffle: Undo the byte permutation before end except at listed offsets from base.
- * Return zero. */
+/* Undo the byte permutation before end except at listed offsets from base. Return zero. */
 s32 dnas_entry_shuffle(s32 word, s32 end, s32 base, s32 count, s32 skip) {
     s32 value;
 
@@ -258,10 +237,8 @@ s32 dnas_entry_shuffle(s32 word, s32 end, s32 base, s32 count, s32 skip) {
 /* localdecomp:end func_L39_004BDFA0 */
 
 /* localdecomp:start func_L39_004BE078 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_entry_unmask_rotate: Unmask and rotate eligible words before end using the base-relative
- * skip list. Return zero. */
+/* Unmask and rotate eligible words before end using the base-relative skip list. Return zero. */
 s32 dnas_entry_unmask_rotate(s32 word, s32 end, s32 base, s32 count, s32 skip) {
     s32 value;
 
@@ -276,8 +253,10 @@ s32 dnas_entry_unmask_rotate(s32 word, s32 end, s32 base, s32 count, s32 skip) {
 /* localdecomp:end func_L39_004BE078 */
 
 /* localdecomp:start func_L39_004BE150 */
-/* dnas_entry_byte_mix: Restore byte order, unmask and cycle words before end outside the
- * base-relative skip list. Return zero. */
+/*
+ * Restore byte order, unmask and cycle words before end outside the base-relative skip list.
+ * Return zero.
+ */
 s32 dnas_entry_byte_mix(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     s32 value;
@@ -296,11 +275,11 @@ s32 dnas_entry_byte_mix(s32 word, s32 end, s32 base, s32 count, s32 skip)
 /* localdecomp:end func_L39_004BE150 */
 
 /* localdecomp:start func_L39_004BE260 */
-/* log: candidate C, with the file's prototype of `crypto_id_not_listed` (s32, s32, s32): last parameter now s32 */
-extern s32 crypto_id_not_listed(s32, s32, s32);
 
-/* dnas_entry_word_mix: Unmask, rotate and restore byte order before end except at listed offsets
- * from base. Return zero. */
+/*
+ * Unmask, rotate and restore byte order before end except at listed offsets from base. Return
+ * zero.
+ */
 s32 dnas_entry_word_mix(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
     s32 value;

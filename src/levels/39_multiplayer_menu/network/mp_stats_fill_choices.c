@@ -4,12 +4,14 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_stats_fill_choices.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/globals_network.h"
 
 typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
 /* localdecomp:start func_L39_006C69C0 */
-typedef struct { s32 statId, textId, flags, type; } StatsStatIdData;
-extern StatsStatIdData mp_stats_definitions_006C69C0[][25];
+extern struct MpStatsDefinitions mp_stats_definitions_006C69C0[][25];
 extern char mp_stats_missing_label[];
 extern f32 D_001DDFFC_sda;
 extern f32 D_001DE000_sda;
@@ -31,33 +33,38 @@ typedef struct {
     u8 pad2[0x94 - 0x70];
     void (*setScale)(StatsWidget *, f32);
 } StatsWidgetMethods;
-struct StatsWidget { u8 pad[0x60]; StatsWidgetMethods *methods; };
+struct StatsWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ StatsWidgetMethods *methods;
+};
 
-/* mp_stats_fill_choices: (screen, tab) List up to 25 stat labels and fit the bars to 13 visible
- * rows. A tab of -1 reuses the current category. */
-void mp_stats_fill_choices(u8 *screen, s32 tab) {
+/*
+ * List up to 25 stat labels and fit the bars to 13 visible rows. A tab of -1 reuses the current
+ * category.
+ */
+void mp_stats_fill_choices(struct MpMainMenuInputItem *screen, s32 tab) {
     char *names[25];
     s32 count;
     s32 i;
     s32 lastRow;
 
     if (tab == -1) {
-        tab = *(s32 *)(screen + 0xD4C);
+        tab = screen->unk_D4C;
     }
     count = 0;
-    for (i = 0; i < 25 && mp_stats_definitions_006C69C0[tab][i].statId != 0; i++) {
-        if (mp_stats_definitions_006C69C0[tab][i].textId != 0) {
-            names[i] = (char *)text_get(mp_stats_definitions_006C69C0[tab][i].textId);
+    for (i = 0; i < 25 && mp_stats_definitions_006C69C0[tab][i].stat_id != 0; i++) {
+        if (mp_stats_definitions_006C69C0[tab][i].text_id != 0) {
+            names[i] = (char *)text_get(mp_stats_definitions_006C69C0[tab][i].text_id);
         } else {
             names[i] = mp_stats_missing_label;
         }
         count++;
     }
-    (*(StatsWidget **)(screen + 0x12C))->methods->setChoices(*(StatsWidget **)(screen + 0x12C), count, names);
+    (*(StatsWidget **)&screen->unk_12C)->methods->setChoices(screen->unk_12C, count, names);
     if (tab == 6) {
-        (*(StatsWidget **)(screen + 0x12C))->methods->setScale(*(StatsWidget **)(screen + 0x12C), D_001DDFFC_sda);
+        (*(StatsWidget **)&screen->unk_12C)->methods->setScale(screen->unk_12C, D_001DDFFC_sda);
     } else {
-        (*(StatsWidget **)(screen + 0x12C))->methods->setScale(*(StatsWidget **)(screen + 0x12C), D_001DE000_sda);
+        (*(StatsWidget **)&screen->unk_12C)->methods->setScale(screen->unk_12C, D_001DE000_sda);
     }
     lastRow = count - 1;
     if (lastRow >= 13) {
@@ -68,11 +75,6 @@ void mp_stats_fill_choices(u8 *screen, s32 tab) {
 /* localdecomp:end func_L39_006C69C0 */
 
 /* localdecomp:start func_L39_006C6B30 */
-/* best: 72 diff, all register allocation. Control flow, calls, args, float/$gp loads all line up.
- * Left: self in $s2 and i in $s1 (retail swaps them); in both item loops the vt/fn loads use
- * $v0/$v1 swapped vs retail. Tried: items pointer walk, items[i] index, it/vt/fn temps, i
- * scoped per branch, void *arg0 + local struct, `count >= i`. ee29: no match.
- * $gp floats need `.extern X, 4` hints; `mp_stats_tab_labels` array uses a size-8 hint (real size unknown). */
 typedef struct StatsWidget5 StatsWidget5;
 typedef struct {
     u8 pad0[0x1C];
@@ -96,11 +98,9 @@ extern f32 D_001DDF4C_sda;
 __asm__(".extern D_001DDF54_sda, 4");
 extern f32 D_001DDF54_sda;
 __asm__(".extern D_001DDF58_sda, 4");
-extern f32 D_001DDF58_sda;
 __asm__(".extern D_001DDF5C_sda, 4");
 extern f32 D_001DDF5C_sda;
 __asm__(".extern D_001DDF60_sda, 4");
-extern f32 D_001DDF60_sda;
 __asm__(".extern D_001DDF64_sda, 4");
 extern f32 D_001DDF64_sda;
 __asm__(".extern D_001DDF68_sda, 4");
@@ -159,8 +159,10 @@ typedef struct {
 } StatsScreen;
 
 
-/* mp_stats_set_layout: (screen, mode, showRanks) Use mode 0 for category buttons and mode 1 for
- * the stat list. Show the results panel only when requested. */
+/*
+ * Use mode 0 for category buttons and mode 1 for the stat list. Show the results panel only when
+ * requested. Control flow, calls, args, float/$gp loads all line up.
+ */
 void mp_stats_set_layout(StatsScreen *screen, s32 mode, s32 showRanks) {
     s32 i;
 
@@ -223,7 +225,7 @@ void mp_stats_set_layout(StatsScreen *screen, s32 mode, s32 showRanks) {
             mp_menu_row_bars_set(screen, 3, 0, 0x332299DE, D_001DE054_sda, D_001DE058_sda, D_001DE05C_sda, D_001DE060_sda);
         }
         mp_menu_row_text_set(screen, 1, 0x331465B7, D_001DDF58_sda, D_001DDFE0_sda, D_001DDFE4_sda, D_001DDF60_sda - 0.02f);
-        mp_stats_fill_choices((u8 *)screen, -1);
+        mp_stats_fill_choices(screen, -1);
         screen->statList->methods->setSelection(screen->statList, screen->statIndex);
     }
 }
@@ -232,14 +234,28 @@ void mp_stats_set_layout(StatsScreen *screen, s32 mode, s32 showRanks) {
 /* localdecomp:start func_L39_006C7128 */
 typedef void (*FnP_006C7128)(void *, void *);
 typedef void (*FnI_006C7128)(void *, s32);
-typedef struct { s32 words[0x23]; } StatsWordsRef;
-typedef struct { char *text; s32 count; } StatsTextData;
+typedef struct {
+    /* 0x00 */ s32 words[0x23];
+} StatsWordsRef;
+typedef struct {
+    /* 0x00 */ char *text;
+    /* 0x04 */ s32 count;
+} StatsTextData;
 typedef struct StatsWidget10 StatsWidget10;
-typedef struct { u8 pad[0x50]; void (*setColor)(StatsWidget10 *, s32); } StatsWidgetMethods9;
-struct StatsWidget10 { u8 pad[0x60]; StatsWidgetMethods9 *methods; };
-typedef struct { u8 pad[0x110]; StatsWidget10 *items[0x296]; } StatsTable;
+typedef struct {
+    /* 0x00 */ u8 pad[0x50];
+    /* 0x50 */ void (*setColor)(StatsWidget10 *, s32);
+} StatsWidgetMethods9;
+struct StatsWidget10 {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ StatsWidgetMethods9 *methods;
+};
+typedef struct {
+    /* 0x000 */ u8 pad[0x110];
+    /* 0x110 */ StatsWidget10 *items[0x296];
+} StatsTable;
 extern void *mp_lobby_services[] __attribute__((section(".sdata")));
-extern u8 mp_network_state[];
+extern struct MpNetworkState mp_network_state[];
 extern char mp_stats_score_text[];
 extern char mp_stats_own_score_text[0x28] __attribute__((section(".sdata")));
 extern char mp_stats_own_rank_text[0x28] __attribute__((section(".sdata")));
@@ -250,6 +266,25 @@ extern char mp_stats_range_first_format[];
 extern char mp_stats_range_format[];
 extern s32 D_001DDF0C_sda;
 extern StatsTextData D_001E1C50_sda;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} MpStatsFillChoicesUnk08;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x148];
+    /* 0x148 */ s32 unk_148;
+} MpStatsFillChoicesRecord;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x2BC];
+    /* 0x2BC */ s32 account_id;
+    /* 0x2C0 */ u8 pad_2C0[0x38];
+    /* 0x2F8 */ s32 unk_2F8;
+} MpStatsFillChoicesScreen;
+
+
 __asm__(".extern D_001E1C50_sda, 8");
 s32 text_get(s32);
 s32 mp_strlen(s32);
@@ -263,147 +298,149 @@ void mp_stats_clear_column(u8 *, s32);
 void mp_stats_set_row_state(u8 *, s32);
 s32 mp_stats_current_row(u8 *);
 void mp_stats_select_row(u8 *, s32);
-void mp_stats_format_value(u8 *, char *, s32, s32);
+void mp_stats_format_value(struct MpStatsScreen *, char *, s32, s32);
 
-/* mp_stats_refresh_players: (screen) Request a page and the local rank once, then wait for a
- * new revision. Display up to ten players and highlight the local account and buddies. */
-void mp_stats_refresh_players(u8 *screen) {
+/*
+ * Request a page and the local rank once, then wait for a new revision. Display up to ten players
+ * and highlight the local account and buddies.
+ */
+void mp_stats_refresh_players(struct MpStatsScreen *screen) {
     char score[0x20];
     char *names[12];
     char *scores[12];
     char *emptyLabel;
-    u8 *stats = *(u8 **)((u8 *)mp_lobby_services[0] + 0x44);
-    u8 *page;
-    u8 *buddies;
-    u8 *rank;
+    struct MpStatsRefreshPlayersStats *stats = ((struct MpClanInvitesInputMpLobbyServices *)mp_lobby_services[0])->stats;
+    struct MpStatsRefreshPlayersBuddies *page;
+    struct MpStatsRefreshPlayersBuddies *buddies;
+    struct MpStatsRefreshPlayersRank *rank;
     s32 row;
     s32 i;
     s32 scoreIndex;
     s32 *values;
-    u8 *session;
+    struct MpNetworkState *session;
 
-    if (screen[0x2AC] == 1) {
-        if (stats[8]) {
+    if (screen->unk_2AC == 1) {
+        if (stats->unk_08) {
             return;
         }
-        if (!screen[0x2B4]) {
+        if (!screen->unk_2B4) {
             /* Keep the query outstanding until the list revision changes. */
-            screen[0x2B4] = 1;
-            mp_ladder_request_page(stats, *(s32 *)(screen + 0xBA4), 1, *(s32 *)(screen + 0xBA8));
-            session = mp_network_state;
-            *(s32 *)(screen + 0x2B0) = *(s32 *)(stats + 0x10);
-            rank = mp_ladder_get_position(stats, *(s32 *)(session + 0x34), *(s32 *)(screen + 0xBA4), 1);
+            screen->unk_2B4 = 1;
+            mp_ladder_request_page((u8 *)stats, screen->stat_id, 1, screen->first_rank);
+            session = (struct MpNetworkState *)mp_network_state;
+            screen->unk_2B0 = stats->unk_10;
+            rank = (struct MpStatsRefreshPlayersRank *)mp_ladder_get_position((u8 *)stats, session->account, screen->stat_id, 1);
             if (rank) {
-                *(s32 *)(screen + 0xBAC) = *(s32 *)(rank + 0x20);
-                *(s32 *)(screen + 0xD48) = *(s32 *)(rank + 0x1C);
+                screen->unk_BAC = rank->unk_20;
+                screen->rank = rank->rank;
             }
-            screen[0x2AC] = 0;
+            screen->unk_2AC = 0;
         }
     }
-    if (stats[8] || !screen[0x2B4] || *(s32 *)(stats + 0x10) == *(s32 *)(screen + 0x2B0)) {
+    if (stats->unk_08 || !screen->unk_2B4 || stats->unk_10 == screen->unk_2B0) {
         return;
     }
     page = 0;
-    if (stats[0] && *(s32 *)(stats + 4) >= 0) {
-        page = stats + (*(s32 *)(stats + 4) * 12 + 0x68);
+    if (stats->unk_00 && stats->unk_04 >= 0) {
+        page = (struct MpStatsRefreshPlayersBuddies *)((u8 *)stats + (stats->unk_04 * 12 + 0x68));
     }
-    screen[0x2B4] = 0;
-    values = (s32 *)(screen + 0xBB8);
-    if (*(s32 *)(screen + 0xBB4) == 0) {
-        if (mp_ladder_read_stats(stats, *(s32 *)(mp_network_state + 0x34), 0, values)) {
-            *(s32 *)(screen + 0xBB4) = 1;
+    screen->unk_2B4 = 0;
+    values = (s32 *)(screen->unk_BB8);
+    if (screen->unk_BB4 == 0) {
+        if (mp_ladder_read_stats((u8 *)stats, mp_network_state->account, 0, values)) {
+            screen->unk_BB4 = 1;
         }
     }
-    if (*(s32 *)(screen + 0xBB4)) {
-        mp_stats_format_value(screen, score, *(s32 *)((u8 *)values + (*(s32 *)(screen + 0xBA4) << 2)), *(s32 *)(screen + 0xD48));
+    if (screen->unk_BB4) {
+        mp_stats_format_value(screen, score, *(s32 *)((u8 *)values + (screen->stat_id << 2)), screen->rank);
         mp_sprintf(mp_stats_own_score_text, mp_stats_own_score_format, text_get(0x1940), score);
-        mp_sprintf(mp_stats_own_rank_text, mp_stats_own_rank_format, text_get(0x1941), *(s32 *)(screen + 0xD48));
-        ((FnP_006C7128)((void **)(*(StatsWidget10 **)(screen + 0x144))->methods)[0xB8 / 4])(*(void **)(screen + 0x144), mp_stats_own_score_text);
-        ((FnP_006C7128)((void **)(*(StatsWidget10 **)(screen + 0x148))->methods)[0xB8 / 4])(*(void **)(screen + 0x148), mp_stats_own_rank_text);
+        mp_sprintf(mp_stats_own_rank_text, mp_stats_own_rank_format, text_get(0x1941), screen->rank);
+        ((FnP_006C7128)((void **)(*(StatsWidget10 **)&screen->unk_144)->methods)[0xB8 / 4])(screen->unk_144, mp_stats_own_score_text);
+        ((FnP_006C7128)((void **)(*(StatsWidget10 **)&screen->unk_148)->methods)[0xB8 / 4])(screen->unk_148, mp_stats_own_rank_text);
     }
-    if (!page || *(s32 *)(stats + 0x10) == *(s32 *)(screen + 0x2B0)) {
+    if (!page || stats->unk_10 == screen->unk_2B0) {
         return;
     }
-    *(s32 *)(screen + 0x2B0) = *(s32 *)(stats + 0x10);
-    if ((*(s32 *)(screen + 0x2B8) = *(s32 *)(page + 4)) == 0 && *(s32 *)(screen + 0xBA8) == 1) {
+    screen->unk_2B0 = stats->unk_10;
+    if ((screen->count = page->count) == 0 && screen->first_rank == 1) {
         s32 emptyText;
-        screen[0xB60] = 0;
+        screen->unk_B60 = 0;
         emptyLabel = (char *)text_get(0x1328);
         emptyText = text_get(0x1328);
         text_to_utf8_n(&D_001E1C50_sda, emptyText, mp_strlen(text_get(0x1328)));
         emptyLabel = (char *)&D_001E1C50_sda;
-        mp_stats_fill_column(screen, 0, 1, &emptyLabel);
-        mp_stats_clear_column(screen, 1);
-        mp_stats_set_row_state(screen, 2);
+        mp_stats_fill_column((u8 *)screen, 0, 1, &emptyLabel);
+        mp_stats_clear_column((u8 *)screen, 1);
+        mp_stats_set_row_state((u8 *)screen, 2);
         return;
     }
-    screen[0xB60] = 1;
-    if (*(s32 *)(screen + 0x2B8) > 10) {
-        *(s32 *)(screen + 0x2B8) = 10;
+    screen->unk_B60 = 1;
+    if (screen->count > 10) {
+        screen->count = 10;
     }
-    row = mp_stats_current_row(screen);
-    buddies = *(u8 **)((u8 *)mp_lobby_services[0] + 0x34);
-    if (*(s32 *)(screen + 0x2B8) - 1 < row) {
+    row = mp_stats_current_row((u8 *)screen);
+    buddies = ((struct MpClanInvitesInputMpLobbyServices *)mp_lobby_services[0])->buddies;
+    if (screen->count - 1 < row) {
         row = 0;
     }
-    for (i = 0; i < *(s32 *)(screen + 0x2B8); i++) {
-        u8 *record = ((u8 **)*(u8 **)(page + 8))[i];
+    for (i = 0; i < screen->count; i++) {
+        struct MpStatsRefreshPlayersRecord *record = (struct MpStatsRefreshPlayersRecord *)((u8 **)page->unk_08)[i];
         s32 accountId;
         s32 found;
         s32 highlight;
-        u8 *network;
-        names[i] = (char *)(record + 0x28);
-        *(s32 *)((screen + (i << 2)) + 0x2BC) = *(s32 *)(record + 0x24);
-        *(StatsWordsRef *)(screen + i * 0x8C + 0x2F8) = *(StatsWordsRef *)(record + 0x148);
-        mp_stats_format_value(screen, mp_stats_score_text + i * 30, *(s32 *)(record + 0x20), *(s32 *)(screen + 0xBA8) + i);
+        struct MpNetworkState *network;
+        names[i] = ((u8 *)record + 0x28);
+        ((MpStatsFillChoicesScreen *)((u8 *)screen + (i << 2)))->account_id = record->account_id;
+        *(StatsWordsRef *)&((MpStatsFillChoicesScreen *)((u8 *)screen + i * 0x8C))->unk_2F8 = *(StatsWordsRef *)&((MpStatsFillChoicesRecord *)record)->unk_148;
+        mp_stats_format_value(screen, mp_stats_score_text + i * 30, record->unk_20, screen->first_rank + i);
         ((StatsTable *)screen)->items[i + 15]->methods->setColor(((StatsTable *)screen)->items[i + 15], 0x8066CCFF);
         ((StatsTable *)screen)->items[i + 25]->methods->setColor(((StatsTable *)screen)->items[i + 25], 0x8066CCFF);
-        network = mp_network_state;
-        accountId = *(s32 *)(record + 0x24);
-        highlight = accountId == *(s32 *)(network + 0x34);
+        network = (struct MpNetworkState *)mp_network_state;
+        accountId = record->account_id;
+        highlight = accountId == network->account;
         if (!highlight) {
-            u8 *buddyPage;
+            struct MpStatsRefreshPlayersBuddies *buddyPage;
             found = 0;
             buddyPage = 0;
-            if (buddies[0] && *(s32 *)(buddies + 4) >= 0) {
-                buddyPage = buddies + (*(s32 *)(buddies + 4) * 12 + 0x28);
+            if (buddies->unk_00 && buddies->count >= 0) {
+                buddyPage = (struct MpStatsRefreshPlayersBuddies *)((u8 *)buddies + (buddies->count * 12 + 0x28));
             }
             if (buddyPage) {
                 s32 j;
-                for (j = 0; j < *(s32 *)(buddyPage + 4); j++) {
-                    if (*(s32 *)(((u8 **)*(u8 **)(buddyPage + 8))[j] + 0x1C) == accountId) {
+                for (j = 0; j < buddyPage->count; j++) {
+                    if (((MpStatsFillChoicesUnk08 *)((u8 **)buddyPage->unk_08)[j])->unk_1C == accountId) {
                         found = 1;
                         break;
                     }
                 }
             }
             highlight = found;
-            if (!highlight || screen[0xBB0]) {
+            if (!highlight || screen->unk_BB0) {
                 continue;
             }
         }
         ((StatsTable *)screen)->items[i + 15]->methods->setColor(((StatsTable *)screen)->items[i + 15], D_001DDF0C_sda);
         ((StatsTable *)screen)->items[i + 25]->methods->setColor(((StatsTable *)screen)->items[i + 25], D_001DDF0C_sda);
     }
-    mp_stats_fill_column(screen, 0, *(s32 *)(screen + 0x2B8), names);
-    mp_stats_select_row(screen, row);
-    if (*(s32 *)(screen + 0x2B8) < 10) {
-        *(s32 *)(screen + 0xBAC) = *(s32 *)(screen + 0xBA8) + *(s32 *)(screen + 0x2B8);
+    mp_stats_fill_column((u8 *)screen, 0, screen->count, names);
+    mp_stats_select_row((u8 *)screen, row);
+    if (screen->count < 10) {
+        screen->unk_BAC = screen->first_rank + screen->count;
     }
-    for (scoreIndex = 0; scoreIndex < *(s32 *)(screen + 0x2B8); scoreIndex++) {
+    for (scoreIndex = 0; scoreIndex < screen->count; scoreIndex++) {
         scores[scoreIndex] = mp_stats_score_text + scoreIndex * 30;
     }
-    mp_stats_fill_column(screen, 1, *(s32 *)(screen + 0x2B8), scores);
-    mp_stats_select_row(screen, row);
-    if (!screen[0xB61]) {
-        mp_stats_clear_column(screen, 1);
+    mp_stats_fill_column((u8 *)screen, 1, screen->count, scores);
+    mp_stats_select_row((u8 *)screen, row);
+    if (!screen->unk_B61) {
+        mp_stats_clear_column((u8 *)screen, 1);
     }
-    if (*(s32 *)(screen + 0xBA8) == 1) {
+    if (screen->first_rank == 1) {
         mp_sprintf(mp_stats_range_label_text, mp_stats_range_first_format, text_get(0x190A));
     } else {
-        mp_sprintf(mp_stats_range_label_text, mp_stats_range_format, text_get(0x190B), *(s32 *)(screen + 0xBA8), *(s32 *)(screen + 0xBA8) + *(s32 *)(screen + 0x2B8) - 1);
+        mp_sprintf(mp_stats_range_label_text, mp_stats_range_format, text_get(0x190B), screen->first_rank, screen->first_rank + screen->count - 1);
     }
-    ((FnP_006C7128)((void **)(*(StatsWidget10 **)(screen + 0x140))->methods)[0xB8 / 4])(*(void **)(screen + 0x140), mp_stats_range_label_text);
+    ((FnP_006C7128)((void **)(*(StatsWidget10 **)&screen->unk_140)->methods)[0xB8 / 4])(screen->unk_140, mp_stats_range_label_text);
 }
 /* localdecomp:end func_L39_006C7128 */
 
@@ -466,8 +503,10 @@ extern char mp_stats_integer_format[];
 extern StatsTextData D_001E1C90_sda;
 __asm__(".extern D_001E1C90_sda, 8");
 
-/* mp_stats_refresh_clans: (screen) Request clan standings and update names, scores and ids on a
- * new revision. Show a disabled placeholder for an empty result. */
+/*
+ * Request clan standings and update names, scores and ids on a new revision. Show a disabled
+ * placeholder for an empty result.
+ */
 void mp_stats_refresh_clans(StatsRangeLabelData *screen) {
     char *names[10];
     char *scores[10];
@@ -495,7 +534,7 @@ void mp_stats_refresh_clans(StatsRangeLabelData *screen) {
             emptyText = text_get(0x1328);
             text_to_utf8_n(&D_001E1C90_sda, emptyText, mp_strlen(text_get(0x1328)));
             message[0] = (char *)&D_001E1C90_sda;
-            mp_stats_fill_column((u8 *)screen, 0, 1, (s32 *)message);
+            mp_stats_fill_column((u8 *)screen, 0, 1, message);
             mp_stats_clear_column((u8 *)screen, 1);
             mp_stats_set_row_state((u8 *)screen, 2);
         } else {
@@ -547,19 +586,18 @@ void mp_stats_refresh_clans(StatsRangeLabelData *screen) {
 /* localdecomp:end func_L39_006C7800 */
 
 /* localdecomp:start func_L39_006C7B40 */
-typedef struct { s32 statId, textId, flags, type; } StatsStatIdData19;
-extern StatsStatIdData19 mp_stats_definitions[][25];
+extern struct MpStatsDefinitions mp_stats_definitions[][25];
 extern f32 mp_stats_value_divisor __attribute__((section(".data")));
-extern char mp_stats_integer_format[];
 extern char mp_stats_decimal_format[];
 extern char mp_stats_thousands_format[];
 s32 func_001321C8(f32);
 s32 mp_sprintf(char *, const char *, ...);
 
-/* mp_stats_format_value: (screen, text, value, rank) Format the selected stat as a scaled
- * number, rank or integer. Round large integers to thousands. */
-void mp_stats_format_value(u8 *screen, char *text, s32 value, s32 rank) {
-    s32 format = mp_stats_definitions[*(s32 *)(screen + 0xD4C)][*(s32 *)(screen + 0xB64)].type;
+/*
+ * Format the selected stat as a scaled number, rank or integer. Round large integers to thousands.
+ */
+void mp_stats_format_value(struct MpStatsScreen *screen, char *text, s32 value, s32 rank) {
+    s32 format = mp_stats_definitions[screen->unk_D4C][screen->unk_B64].type;
 
     if (format == 1) {
         mp_sprintf(text, mp_stats_decimal_format, func_001321C8(value / mp_stats_value_divisor));

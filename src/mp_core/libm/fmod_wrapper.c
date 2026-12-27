@@ -5,8 +5,10 @@
 
 /* localdecomp:start fmod_wrapper */
 extern s32 func_00133228(void);
-/* fmod_wrapper: Forward to the double remainder routine and return its result. The matched
- * declaration leaves the pointer unused and omits the floating operands. */
+/*
+ * Forward to the double remainder routine and return its result. The matched declaration leaves
+ * the pointer unused and omits the floating operands.
+ */
 s32 fmod_wrapper(void *unused)
 {
     return func_00133228();

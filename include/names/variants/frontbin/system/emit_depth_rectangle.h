@@ -4,7 +4,5 @@
 
 #undef front_vram_layout
 #define front_vram_layout D_001A1ED0_003D8CF0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

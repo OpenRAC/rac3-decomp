@@ -1,10 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L30_003ED6D0 (src/levels/30_vidcomic_unnamed/L30_003ED6D0.c) */
 /* localdecomp:start func_L30_003EB030 */
-typedef struct { int key; int off; } VendorItemLevel;
 extern VendorItemLevel vendor_item_levels_vidcomic_unnamed_us[];
 __asm__(".extern D_L30_002CFD80, 16");
 extern unsigned char level_visited_us[8];

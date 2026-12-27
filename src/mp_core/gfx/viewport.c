@@ -1,24 +1,41 @@
 #include "common.h"
+#include "vu0.h"
+#include "structs/globals_movie.h"
+#include "structs/globals_weapons.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_rebuild_projection();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_init_viewport */
-typedef struct {
-    u8 p0[0x150];
-    u16 width, height;
-} DisplaySize;
-
-extern DisplaySize mp_video_state_0027D190;
+extern struct MpVideoState mp_video_state_0027D190;
 
 typedef struct {
-    u8 p0[0xA0]; f32 nearClip; f32 farClip; u8 pA8[8]; f32 horizontalFov;
-    u8 pB4[0x1A0 - 0xB4]; f32 centerX; f32 centerY;
-    u8 p1A8[0x210 - 0x1A8]; f32 halfWidth; f32 halfHeight; f32 screenX; f32 screenY;
-    u8 p220[8]; f32 fogNear; f32 fogFar; u8 p230[8]; f32 nearIntensity; f32 farIntensity;
-    s32 left; s32 right; s32 top; s32 bottom; u8 p250[0x18]; s32 wideSplit;
+    /* 0x000 */ u8 unk_00[0xA0];
+    /* 0x0A0 */ f32 nearClip;
+    /* 0x0A4 */ f32 farClip;
+    /* 0x0A8 */ u8 unk_A8[8];
+    /* 0x0B0 */ f32 horizontalFov;
+    /* 0x0B4 */ u8 unk_B4[0x1A0 - 0xB4];
+    /* 0x1A0 */ f32 centerX;
+    /* 0x1A4 */ f32 centerY;
+    /* 0x1A8 */ u8 unk_1A8[0x210 - 0x1A8];
+    /* 0x210 */ f32 halfWidth;
+    /* 0x214 */ f32 halfHeight;
+    /* 0x218 */ f32 screenX;
+    /* 0x21C */ f32 screenY;
+    /* 0x220 */ u8 unk_220[8];
+    /* 0x228 */ f32 fogNear;
+    /* 0x22C */ f32 fogFar;
+    /* 0x230 */ u8 unk_230[8];
+    /* 0x238 */ f32 nearIntensity;
+    /* 0x23C */ f32 farIntensity;
+    /* 0x240 */ s32 left;
+    /* 0x244 */ s32 right;
+    /* 0x248 */ s32 top;
+    /* 0x24C */ s32 bottom;
+    /* 0x250 */ u8 unk_250[0x18];
+    /* 0x268 */ s32 wideSplit;
 } ViewportDefaults;
 
 extern ViewportDefaults mp_view_parameters_0027D190;
@@ -27,8 +44,10 @@ extern s32 mp_half_screen_width_0027D190, mp_half_screen_height_0027D190;
 extern s32 mp_screen_left_fixed_0027D190, mp_screen_top_fixed_0027D190;
 extern s32 mp_viewport_fixed_right, mp_viewport_fixed_bottom;
 
-/* mp_init_viewport: Derive the viewport edges from the display size. Set the default clipping
-   planes, field of view, fog and full-screen scissor. */
+/*
+ * Derive the viewport edges from the display size. Set the default clipping planes, field of view,
+ * fog and full-screen scissor.
+ */
 void mp_init_viewport(void) {
     mp_screen_width_0027D190 = (s16)mp_video_state_0027D190.width;
     mp_screen_height_0027D190 = (s16)mp_video_state_0027D190.height;
@@ -63,8 +82,11 @@ void mp_init_viewport(void) {
 /* localdecomp:start mp_rebuild_projection */
 /* Port of frontbin's func_003873C0 (itself from rac2-decomp's func_0027AB40): the view's
    projection, clip and fog constants. */
-typedef int Q_0027D2E8 __attribute__((mode(TI)));
-typedef union { Q_0027D2E8 q; f32 f[4]; s32 i[4]; } ProjectionWord;
+typedef union {
+    vu0_q q;
+    f32 f[4];
+    s32 i[4];
+} ProjectionWord;
 typedef struct {
     s32 fog_color; s32 tagControl; s32 tagRegisters; s32 tagHigh;     /* 0x00 */
     ProjectionWord regs[5];                               /* 0x10 */
@@ -89,12 +111,29 @@ typedef struct {
     u8 pad240[0x28];
     s32 wideSplit;                                         /* 0x268 */
 } ProjectionState;
-typedef struct { s32 pal; u8 pad4[0xA9]; u8 widescreen; } ProjectionOptions;
-typedef struct { u8 pad[0x28]; s32 mul, max, far_int, near_int; u8 pad38[8]; ProjectionWord scale, bias; } FogPacket;
-typedef struct { u8 pad[0x10]; s32 mul, far_int, near_int; u8 pad1c[0x44]; ProjectionWord constants[3]; u8 pad90[0x10]; s32 x, y; } ProjectionPacket;
+typedef struct {
+    /* 0x00 */ u8 pad[0x28];
+    /* 0x28 */ s32 mul;
+    /* 0x2C */ s32 max;
+    /* 0x30 */ s32 far_int;
+    /* 0x34 */ s32 near_int;
+    /* 0x38 */ u8 pad38[8];
+    /* 0x40 */ ProjectionWord scale;
+    /* 0x50 */ ProjectionWord bias;
+} FogPacket;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 mul;
+    /* 0x14 */ s32 far_int;
+    /* 0x18 */ s32 near_int;
+    /* 0x1C */ u8 pad1c[0x44];
+    /* 0x60 */ ProjectionWord constants[3];
+    /* 0x90 */ u8 pad90[0x10];
+    /* 0xA0 */ s32 x, y;
+} ProjectionPacket;
 
 extern ProjectionState mp_view_parameters;
-extern ProjectionOptions mp_player_settings;
+extern struct MpPlayerSettings mp_player_settings;
 extern s32 mp_last_local_view;
 extern s32 mp_current_mode;
 extern ProjectionWord mp_view_clip_vectors[4];
@@ -111,8 +150,10 @@ extern f32 func_00280498(f32);
 extern void mp_update_geometry_projection(void);
 extern void func_00280180();
 
-/* mp_rebuild_projection: Compute projection, clipping and fog coefficients for the active
-   viewport. Copy the resulting constants into the packets used by the vector programs. */
+/*
+ * Compute projection, clipping and fog coefficients for the active viewport. Copy the resulting
+ * constants into the packets used by the vector programs.
+ */
 void mp_rebuild_projection(void) {
     ProjectionState *view;
     ProjectionState *clip_view;

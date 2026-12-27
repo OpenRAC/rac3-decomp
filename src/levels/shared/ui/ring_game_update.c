@@ -5,7 +5,19 @@
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/ring_game_update.h"
+#include "pvars/shared_ui.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/shared_ui_records.h"
 #include "vu0.h"
+#include "structs/pad.h"
+#include "structs/sound.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_ui.h"
+#include "structs/weapon.h"
+#include "structs/ui_types.h"
+#include "structs/stream.h"
 
 /* localdecomp:start func_L03_003AAD60 */
 typedef struct RingGameRound {
@@ -26,126 +38,46 @@ typedef struct RingGameRound {
 } RingGameRound;
 
 
-typedef struct RingGameMoby {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 x20;
-    u8 pad21[0x30 - 0x21];
-    u8 x30;
-    u8 x31;
-    u8 pad32[0x34 - 0x32];
-    u16 x34;
-    u8 pad36[0x68 - 0x36];
-    void *x68;
-    u8 pad6C[0x78 - 0x6C];
-    s32 x78;
-    u8 pad7C[0x96 - 0x7C];
-    u16 x96;
-    u8 pad98[0xAA - 0x98];
-    s16 xAA;
-    u8 padAC[0xB2 - 0xAC];
-    u16 xB2;
-    u8 padB4[0xC0 - 0xB4];
-    u8 xC0[0x30];
-    u8 padF0[0xF8 - 0xF0];
-    f32 xF8;
-} RingGameMoby;
-
-typedef struct W_003AAD60 {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-} W_003AAD60;
-
-typedef struct RingGameHeroView {
-    u8 pad0[0x40];
-    u8 x40[0x40];
-    vu0_v4 pos;
-    u8 pad90[0x98 - 0x90];
-    u8 x98[0x100 - 0x98];
-    vu0_v4 x100;
-    u8 pad110[0x222 - 0x110];
-    u16 x222;
-    u8 pad224[0x238 - 0x224];
-    s32 x238;
-    u8 pad23C[0xC08 - 0x23C];
-    s32 xC08;
-    u8 padC0C[0x1228 - 0xC0C];
-    s32 x1228;
-    u8 pad122C[0x25C0 - 0x122C];
-    u8 *x25C0;
-    s32 x25C4;
-    u8 pad25C8[0x25F8 - 0x25C8];
-    s32 x25F8;
-} RingGameHeroView;
-
-typedef struct G_003AAD60 {
-    u8 pad0[0x14];
-    u8 x14;
-} G_003AAD60;
-
-typedef struct T_003AAD60 {
-    u8 pad0[0x10];
-    s32 x10;
-    u8 pad14[0xF0 - 0x14];
-} T_003AAD60;
-
-typedef struct C_003AAD60 {
-    u8 pad0[0x3C];
-    s16 x3C;
-    u8 pad3E[0x48 - 0x3E];
-    s16 x48;
-    u8 pad4A[0x76 - 0x4A];
-    u16 x76;
-    u8 pad78[0x9E - 0x78];
-    u16 x9E;
-} C_003AAD60;
-
 typedef struct K_003AAD60 {
     u8 pad0[0xE04];
-    u16 xE04;
+    u16 unk_E04;
     u8 padE06[0x10608 - 0xE06];
-    u16 x10608;
+    u16 unk_10608;
 } K_003AAD60;
 
-typedef struct E_003AAD60 {
-    s32 x0;
-    u8 pad4[0x24 - 0x4];
-    s32 x24;
-} E_003AAD60;
 
-typedef struct RingGameVars {
-    RingGameMoby *ring;
+typedef struct RingGameVarsLocal {
+    struct Moby *ring;
     s32 aim_joint;
     u8 pad8[0x14 - 0x8];
     f32 dim;
     s32 sound_slot;
-    RingGameMoby *pointer;
+    struct Moby *pointer;
     u8 pad20[4];
     s32 seed;
     s32 round_count;
     s32 round_index;
-    RingGameMoby *cover;
-    RingGameMoby *tuning_panel;
-    RingGameMoby *next_ring;
-    RingGameMoby *next_pointer;
-    RingGameMoby *next_cover;
-    s32 x44;
-    s32 x48;
-    s32 x4C;
+    struct Moby *cover;
+    struct Moby *tuning_panel;
+    struct Moby *next_ring;
+    struct Moby *next_pointer;
+    struct Moby *next_cover;
+    s32 unk_44;
+    s32 unk_48;
+    s32 hand_item_request_;
     s32 hits;
     s32 round_frames;
-    f32 x58;
-    f32 x5C;
-    u8 x60;
-    u8 x61;
-    u8 x62;
+    f32 unk_58;
+    f32 unk_5C;
+    u8 unk_60;
+    u8 unk_61;
+    u8 unk_62;
     u8 pad63;
-    s32 x64;
-    s32 x68;
+    s32 unk_64;
+    s32 unk_68;
     u8 pad6C[0x70 - 0x6C];
-    u8 x70[0xD0 - 0x70];
-    f32 xD0;
+    u8 unk_70[0xD0 - 0x70];
+    f32 unk_D0;
     u8 padD4[0x1F0 - 0xD4];
     RingGameRound rec[4];
     u8 pad270[0x830 - 0x270];
@@ -153,25 +85,28 @@ typedef struct RingGameVars {
     s32 assist_percent;
     s32 assist_on;
     u8 pad83C[4];
-    s32 x840;
-    s32 x844;
-    s32 x848;
+    s32 unk_840;
+    s32 unk_844;
+    s32 unk_848;
 } RingGameVars;
 
-typedef struct { u8 pad[0x464]; u8 spent[1]; } S_003AAD60;
+typedef struct {
+    /* 0x000 */ u8 pad[0x464];
+    /* 0x464 */ u8 spent[1];
+} S_003AAD60;
 extern S_003AAD60 D_L03_00235A00;
 extern u8 moby_kill_counts[];
 extern s32 level_current;
-extern u8 *hero_pad;
-extern RingGameHeroView hero;
-extern G_003AAD60 item_weapon_rows;
+extern struct Pad *hero_pad;
+extern struct Hero hero;
+extern struct ItemWeaponRows item_weapon_rows;
 extern u8 D_00142CB4[];
 extern u16 D_00143954[];
 extern u8 sound_slots_base[];
-extern C_003AAD60 sound_stream_state;
+extern StreamState sound_stream_state;
 extern K_003AAD60 help_slots;
-extern T_003AAD60 weapon_table_l03[];
-extern E_003AAD60 help_state;
+extern struct WeaponRow weapon_table_l03[];
+extern struct HelpState help_state;
 extern f32 coll_hit_point_starship_phoenix[];
 extern f32 D_L03_001E28E4[];
 extern u8 game_camera_position[];
@@ -248,7 +183,7 @@ extern void draw_callback2_add(void *, void *);
 extern void draw_callback3_add(void *, void *);
 extern s32 help_show(s32, s32);
 extern void help_reset(void);
-extern void moby_set_state(u8 *, s32, s32);
+extern void moby_set_state(struct Moby *, s32, s32);
 extern void StepAngleTowardTarget(void *, void *, f32, f32);
 extern void joint_layer_drive(void *, void *, s32, f32, f32);
 extern s32 message_slot_show(s32, s32, s32, s32, s32, s32, s32);
@@ -269,10 +204,10 @@ extern void hero_move_to(void *, s32, f32);
 extern s32 hero_move_to_status(void);
 extern u8 *tweak_menu_create(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, s32, s32, s32);
-extern u8 *ring_game_spawn_ring(u8 *, f32);
-extern u8 *ring_game_spawn_pointer(u8 *, void *, s32);
-extern u8 *ring_game_spawn_cover(u8 *, u8 *);
-extern void ring_game_handle_input(u8 *);
+extern struct Moby *ring_game_spawn_ring(struct Moby *, f32);
+extern struct RingGameSpawnRecord *ring_game_spawn_pointer(struct Moby *, void *, s32);
+extern struct RingGameSpawnRecord *ring_game_spawn_cover(u8 *, struct RingGameSpawnRecord3 *);
+extern void ring_game_handle_input(struct Moby *);
 extern s32 ring_game_step_turn_003AAD60(u8 *);
 extern void ring_game_update_mobys(void);
 extern void ring_game_remove_mobys(s32);
@@ -300,8 +235,8 @@ extern s32 PulseColor(s32, s32, f32);
 /* Update of the controller of the ring minigame: waits for the hero, runs the intro, plays each
    round (spawning hazards and pickups around the ring), and handles round changes, pausing,
    winning, failing and teardown. */
-void ring_game_update(RingGameMoby *moby) {
-    RingGameVars *vars = moby->x68;
+void ring_game_update(struct Moby *moby) {
+    RingGameVars *vars = moby->pvar;
     vu0_v4 b;
     vu0_v4 a;
     vu0_v4 c;
@@ -311,23 +246,23 @@ void ring_game_update(RingGameMoby *moby) {
     s32 i;
     s32 k;
 
-    switch (moby->x20) {
+    switch (moby->state) {
     case 0: {
         s32 id; s32 bits;
-        vars->x48 = 0;
+        vars->unk_48 = 0;
         ring_game_reset(moby);
-        id = moby->xB2;
+        id = moby->uid;
         if (D_L03_00235A00.spent[(s16)id] != 0
             || (bits = moby_kill_counts[((s16)id >> 1) + (level_current << 10)],
                 (id & 1) ? (bits >> 4) & 7 : bits & 7)) {
             ring_game_signal_won((u8 *)moby);
         }
         ring_game_init_beam_params((u8 *)moby);
-        *(vu0_q *)&a = *(vu0_q *)&b = *(vu0_q *)&moby->pos;
+        *(vu0_q *)&a = *(vu0_q *)&b = *(vu0_q *)&moby->position;
         a.z += 1.0f;
         b.z -= 1.0f;
         if (coll_line(&a, &b, 2, moby, 0) != 0) {
-            moby->pos.z = coll_hit_point_starship_phoenix[2];
+            moby->position.z = coll_hit_point_starship_phoenix[2];
         }
         vars->round_index = 0;
         vars->sound_slot = -1;
@@ -339,45 +274,45 @@ void ring_game_update(RingGameMoby *moby) {
         break;
     }
     case 1: {
-        s32 bits; T_003AAD60 *tab;
-        if (vec_distance_xy(&hero.pos, &moby->pos) <= 2.5f
-            && angle_between(moby->xF8, fast_atan2(hero.pos.x - moby->pos.x, hero.pos.y - moby->pos.y)) < 1.5707964f
+        s32 bits; struct WeaponRow *tab;
+        if (vec_distance_xy(&hero.pos, &moby->position) <= 2.5f
+            && angle_between(moby->rotation.z, fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y)) < 1.5707964f
             && D_00142CB4[0] != 0) {
-            if (!(D_L03_00235A00.spent[(s16)moby->xB2] != 0
-                  || (bits = moby_kill_counts[((s16)moby->xB2 >> 1) + (level_current << 10)],
-                      (moby->xB2 & 1) ? (bits >> 4) & 7 : bits & 7))
-                || ((D_L03_00235A00.spent[(s16)moby->xB2] != 0
-                     || (bits = moby_kill_counts[((s16)moby->xB2 >> 1) + (level_current << 10)],
-                         (moby->xB2 & 1) ? (bits >> 4) & 7 : bits & 7))
-                    && (*(s32 *)(hero_pad + 0x1A0) & 8))
-                || (level_current == 0x18 && vars->x68 == 1)) {
+            if (!(D_L03_00235A00.spent[(s16)moby->uid] != 0
+                  || (bits = moby_kill_counts[((s16)moby->uid >> 1) + (level_current << 10)],
+                      (moby->uid & 1) ? (bits >> 4) & 7 : bits & 7))
+                || ((D_L03_00235A00.spent[(s16)moby->uid] != 0
+                     || (bits = moby_kill_counts[((s16)moby->uid >> 1) + (level_current << 10)],
+                         (moby->uid & 1) ? (bits >> 4) & 7 : bits & 7))
+                    && (hero_pad->held & 8))
+                || (level_current == 0x18 && vars->unk_68 == 1)) {
                 message_slot_show(0, 0xD, 0x87A, 1, 0, 0, 0);
-                if (level_current == 0x18 && vars->x64 == 1) {
+                if (level_current == 0x18 && vars->unk_64 == 1) {
                     draw_callback3_add(ring_game_draw_prompt, moby);
                 }
                 tab = weapon_table_l03;
-                if (gadget_is_ready(tab[item_weapon_rows.x14].x10) == 0) {
-                    gadget_prefetch(tab[item_weapon_rows.x14].x10);
+                if (gadget_is_ready(tab[item_weapon_rows.unk_11[3]].moby_class[0]) == 0) {
+                    gadget_prefetch(tab[item_weapon_rows.unk_11[3]].moby_class[0]);
                     hud_weapon_dismiss();
                     break;
                 }
-                if (*(s32 *)(hero_pad + 0x1A4) & 0x10) {
-                    if (level_current == 0x18 || (*(s32 *)(hero_pad + 0x1A0) & 8)) {
+                if (hero_pad->pressed & 0x10) {
+                    if (level_current == 0x18 || (hero_pad->held & 8)) {
                         vars->assist_on = 0;
                     } else {
                         vars->assist_on = 1;
                     }
-                    vars->x4C = hero.x1228;
-                    hero.x25F8 = 0x14;
+                    vars->hand_item_request_ = hero.item_slots[0].item;
+                    hero.pending_item_0 = 0x14;
                     hud_weapon_dismiss();
-                    hero.x238 = 0x25;
+                    hero.look_lockout = 0x25;
                     moby_set_state((u8 *)moby, 0xD, -1);
                     break;
                 }
                 if (level_current == 0x18) {
-                    if (*(s32 *)(hero_pad + 0x1A0) & 1) {
-                        if (*(s32 *)(hero_pad + 0x1A0) & 2) {
-                            if (vars->x64 == 1) {
+                    if (hero_pad->held & 1) {
+                        if (hero_pad->held & 2) {
+                            if (vars->unk_64 == 1) {
                                 moby_set_state((u8 *)moby, 0xA, -1);
                             }
                         }
@@ -395,7 +330,7 @@ void ring_game_update(RingGameMoby *moby) {
             round->interval_now = round->interval;
             round->speed_now = round->speed;
         }
-        if (*(s32 *)(hero_pad + 0x1A4) & 0x800) {
+        if (hero_pad->pressed & 0x800) {
             ring_game_pause((u8 *)moby);
             break;
         }
@@ -404,8 +339,8 @@ void ring_game_update(RingGameMoby *moby) {
             n += round->seed_offset;
         }
         rand_seed_set(n);
-        vars->ring->x34 &= 0xFF7F;
-        if (*(s32 *)(hero_pad + 0x1A4) & 0x10) {
+        vars->ring->mode_flags &= 0xFF7F;
+        if (hero_pad->pressed & 0x10) {
             moby_set_state((u8 *)moby, 9, -1);
             break;
         }
@@ -434,7 +369,7 @@ void ring_game_update(RingGameMoby *moby) {
             }
             break;
         }
-        if (((W_003AAD60 *)vars->ring->x68)->x8 == 4 || ring_game_step_turn_003AAD60((u8 *)moby)) {
+        if (((RingGameUpdateView *)vars->ring->pvar)->unk_08 == 4 || ring_game_step_turn_003AAD60((u8 *)moby)) {
             ring_game_handle_input((u8 *)moby);
         }
         ring_game_tint_round(vars->pointer, vars->round_index);
@@ -450,16 +385,16 @@ void ring_game_update(RingGameMoby *moby) {
     case 16: {
         if (moby_state_entered(moby)) {
             ring_game_hud_show(0);
-            vars->next_ring = (RingGameMoby *)ring_game_spawn_ring((u8 *)moby, ring_game_spawn_distance * 2);
-            vars->next_cover = (RingGameMoby *)ring_game_spawn_cover((u8 *)moby, (u8 *)vars->next_ring);
-            vars->next_pointer = (RingGameMoby *)ring_game_spawn_pointer((u8 *)moby, vars->next_ring, vars->aim_joint);
-            vars->x44 = 0x55200000;
+            vars->next_ring = (struct Moby *)ring_game_spawn_ring((u8 *)moby, ring_game_spawn_distance * 2);
+            vars->next_cover = (struct Moby *)ring_game_spawn_cover((u8 *)moby, (u8 *)vars->next_ring);
+            vars->next_pointer = (struct Moby *)ring_game_spawn_pointer((u8 *)moby, vars->next_ring, vars->aim_joint);
+            vars->unk_44 = 0x55200000;
             vars->aim_joint = 0x20;
             ring_game_remove_mobys(0);
         }
         moby_point_position(vars->next_ring, 0x42, &a);
         *(vu0_q *)&b = *(vu0_q *)game_camera_position;
-        vec_set_length(&c, vars->next_ring->xC0, ring_game_spawn_distance);
+        vec_set_length(&c, vars->next_ring->matrix, ring_game_spawn_distance);
         vec_add_ab(&b, &c, &b);
         if (vec_distance(&a, &b) <= 0.5f) {
             moby_remove(vars->ring);
@@ -481,12 +416,12 @@ void ring_game_update(RingGameMoby *moby) {
         vec_sub_ab(&d, &b, &a);
         vec_set_length(&d, &d, ring_game_ring_speed * (1.0f / 60.0f * 1.2f));
         vec_set_length(&e, &d, (ring_game_ring_speed + 2.0f) * (1.0f / 60.0f * 1.2f));
-        vec_add_ab(&vars->ring->pos, &vars->ring->pos, &e);
-        vec_add_ab(&vars->next_ring->pos, &vars->next_ring->pos, &d);
-        vec_add_ab(&vars->cover->pos, &vars->cover->pos, &e);
-        vec_add_ab(&vars->next_cover->pos, &vars->next_cover->pos, &d);
-        vec_add_ab(&vars->pointer->pos, &vars->pointer->pos, &e);
-        vec_add_ab(&vars->next_pointer->pos, &vars->next_pointer->pos, &d);
+        vec_add_ab(&vars->ring->position, &vars->ring->position, &e);
+        vec_add_ab(&vars->next_ring->position, &vars->next_ring->position, &d);
+        vec_add_ab(&vars->cover->position, &vars->cover->position, &e);
+        vec_add_ab(&vars->next_cover->position, &vars->next_cover->position, &d);
+        vec_add_ab(&vars->pointer->position, &vars->pointer->position, &e);
+        vec_add_ab(&vars->next_pointer->position, &vars->next_pointer->position, &d);
         ring_game_tint_round(vars->pointer, vars->round_index - 1);
         ring_game_tint_round(vars->next_pointer, vars->round_index);
         ring_game_update_mobys();
@@ -501,7 +436,7 @@ void ring_game_update(RingGameMoby *moby) {
             vars->round_index++;
             ring_game_update_round_text(moby);
             if (vars->round_index >= vars->round_count) {
-                id = moby->xB2;
+                id = moby->uid;
                 if (id & 1) {
                     if (((moby_kill_counts[((s16)id >> 1) + (level_current << 10)] >> 4) & 7) != 7)
                         moby_kill_counts[((s16)id >> 1) + (level_current << 10)] += 0x10;
@@ -519,7 +454,7 @@ void ring_game_update(RingGameMoby *moby) {
             }
             return;
         }
-        if (*(s32 *)(hero_pad + 0x1A4) & 0x10) {
+        if (hero_pad->pressed & 0x10) {
             moby_set_state((u8 *)moby, 9, -1);
             break;
         }
@@ -540,9 +475,9 @@ void ring_game_update(RingGameMoby *moby) {
         } else {
             vec_sub_ab(&c, &b, &a);
             vec_set_length(&c, &c, (ring_game_ring_speed + ring_game_ring_speed) * (1.0f / 60.0f * 1.2f));
-            vec_add_ab(&vars->ring->pos, &vars->ring->pos, &c);
-            vec_add_ab(&vars->cover->pos, &vars->cover->pos, &c);
-            vec_add_ab(&vars->pointer->pos, &vars->pointer->pos, &c);
+            vec_add_ab(&vars->ring->position, &vars->ring->position, &c);
+            vec_add_ab(&vars->cover->position, &vars->cover->position, &c);
+            vec_add_ab(&vars->pointer->position, &vars->pointer->position, &c);
             ring_game_update_mobys();
         }
         ring_game_pulse_ring((u8 *)moby, 0x406040, 0x304030);
@@ -582,20 +517,20 @@ void ring_game_update(RingGameMoby *moby) {
                 }
             }
         }
-        if (*(s32 *)(hero_pad + 0x1A4) & 0x10) {
+        if (hero_pad->pressed & 0x10) {
             help_reset();
             moby_set_state((u8 *)moby, 9, -1);
             break;
         }
-        if (*(s32 *)(hero_pad + 0x1A4) & 0x40) {
-            W_003AAD60 *w;
+        if (hero_pad->pressed & 0x40) {
+            RingGameUpdateView *w;
             help_reset();
             ring_game_hud_swap_prompt(0);
             screen_dim_level_l03[0] = 0.0f;
             ring_game_remove_mobys(0);
             ring_game_reset_aim((u8 *)moby);
-            w = vars->ring->x68;
-            w->x8 = rand_below(2);
+            w = vars->ring->pvar;
+            w->unk_08 = rand_below(2);
             pad_history_clear(hero_pad);
             ring_game_hud_show_fail_prompt(0);
             moby_set_state((u8 *)moby, 8, -1);
@@ -624,12 +559,12 @@ void ring_game_update(RingGameMoby *moby) {
     case 9: {
         s32 t;
         ring_game_reset(moby);
-        moby->x30 = 0x40;
-        phoenix_saved_fog_near_intensity = vars->x58;
-        phoenix_saved_fog_far_intensity = vars->x5C;
-        phoenix_saved_fog_red = vars->x60;
-        phoenix_saved_fog_green = vars->x61;
-        phoenix_saved_fog_blue = vars->x62;
+        moby->update_dist = 0x40;
+        phoenix_saved_fog_near_intensity = vars->unk_58;
+        phoenix_saved_fog_far_intensity = vars->unk_5C;
+        phoenix_saved_fog_red = vars->unk_60;
+        phoenix_saved_fog_green = vars->unk_61;
+        phoenix_saved_fog_blue = vars->unk_62;
         vars->round_index = 0;
         ring_game_update_round_text(moby);
         ring_game_remove_mobys(1);
@@ -640,8 +575,8 @@ void ring_game_update(RingGameMoby *moby) {
         }
         t = vars->sound_slot;
         if (t != -1) {
-            u8 *s = sound_slots_base + t * 0x80;
-            if (*(RingGameMoby **)(s + 0xDC) == moby && s[0xD0] != 0) {
+            struct SoundSlot *s = sound_slots_base + t * 0x80;
+            if (s->owner == moby && s->state != 0) {
                 sound_stop(t);
             }
         }
@@ -650,10 +585,10 @@ void ring_game_update(RingGameMoby *moby) {
         moby_remove(vars->pointer);
         moby_remove(vars->cover);
         ring_game_pickup_shot_count = 0;
-        hero.x25F8 = vars->x4C;
+        hero.pending_item_0 = vars->hand_item_request_;
         ring_game_blocker_shot_count = 0;
         split_screen_setup_view0(moby);
-        music_request_track(vars->x848, vars->x844);
+        music_request_track(vars->unk_848, vars->unk_844);
         snd_queue_command_17(0x4D);
         moby_set_state((u8 *)moby, 0xB, -1);
         break;
@@ -668,38 +603,38 @@ void ring_game_update(RingGameMoby *moby) {
     }
     case 13: {
         s32 r;
-        hero.x238 = 0x25;
+        hero.look_lockout = 0x25;
         if (moby_state_entered(moby)) {
-            vec_rotate_by_matrix(&b, &ring_game_hero_offset, moby->xC0);
-            vec_add_ab(&b, &b, &moby->pos);
-            hero_move_to(&b, 0, angle_add(moby->xF8, 3.1415927f));
+            vec_rotate_by_matrix(&b, &ring_game_hero_offset, moby->matrix);
+            vec_add_ab(&b, &b, &moby->position);
+            hero_move_to(&b, 0, angle_add(moby->rotation.z, 3.1415927f));
         }
         r = hero_move_to_status();
-        if (r == 2 && hero.x25C0[0x42] == hero.x25C0[0x43]) {
-            T_003AAD60 *tab = weapon_table_l03;
+        if (r == 2 && hero.body_moby->prev_seq == hero.body_moby->cur_seq) {
+            struct WeaponRow *tab = weapon_table_l03;
 
-            if (gadget_is_ready(tab[item_weapon_rows.x14].x10) == 0) {
-                gadget_prefetch(tab[item_weapon_rows.x14].x10);
+            if (gadget_is_ready(tab[item_weapon_rows.unk_11[3]].moby_class[0]) == 0) {
+                gadget_prefetch(tab[item_weapon_rows.unk_11[3]].moby_class[0]);
             }
-            hero.x25F8 = 0x14;
+            hero.pending_item_0 = 0x14;
             hud_weapon_dismiss();
             moby_set_state((u8 *)moby, 0xE, -1);
             break;
         }
-        if (moby->x96++ >= 0xFB) {
+        if (moby->state_time++ >= 0xFB) {
             hero_change_to_idle(0);
-            hero.x25F8 = vars->x4C;
+            hero.pending_item_0 = vars->hand_item_request_;
             moby_set_state((u8 *)moby, 1, -1);
             break;
         }
         if (r == 0) {
-            hero.x25F8 = vars->x4C;
+            hero.pending_item_0 = vars->hand_item_request_;
             moby_set_state((u8 *)moby, 1, -1);
         }
         break;
     }
     case 14: {
-        hero.x238 = 0x25;
+        hero.look_lockout = 0x25;
         if (moby_state_entered(moby)) {
             hud_bolts_dismiss();
             hud_weapon_dismiss();
@@ -707,24 +642,24 @@ void ring_game_update(RingGameMoby *moby) {
             hero_change_state(0x74, 1);
             hero_anim_set(0x4B, 0, 0.0f);
             vec_sub_ab(&b, game_camera_position, &hero.pos);
-            vec_rotate_by_matrix(&b, &b, hero.x40);
+            vec_rotate_by_matrix(&b, &b, &hero.unk_10[48]);
             camera_scripted_set(0, game_camera_position, game_camera_position, 3, 100, 0);
             moby_play_sound(0xC, 0, moby);
             vars->dim = 0.0f;
         }
-        vec_rotate_by_matrix(&b, &ring_game_hero_offset, moby->xC0);
-        vec_add_ab(&b, &b, &moby->pos);
-        vec_sub_ab(&hero.x100, &b, &hero.pos);
-        hero.x100.z = 0.0f;
-        vec_clamp_length(&hero.x100, 0.0125f * 1.2f);
-        StepAngleTowardTarget(hero.x98, 0, angle_add(moby->xF8, 3.1415927f), 0.020943953f);
-        hero.x222 = 3;
-        if (hero.xC08 & 2) {
+        vec_rotate_by_matrix(&b, &ring_game_hero_offset, moby->matrix);
+        vec_add_ab(&b, &b, &moby->position);
+        vec_sub_ab(&hero.carry_accum, &b, &hero.pos);
+        hero.carry_accum.z = 0.0f;
+        vec_clamp_length(&hero.carry_accum, 0.0125f * 1.2f);
+        StepAngleTowardTarget(&hero.rot.z, 0, angle_add(moby->rotation.z, 3.1415927f), 0.020943953f);
+        hero.unk_222 = 3;
+        if (hero.anim_flags & 2) {
             hero_anim_set(0x4C, 0, 6.0f);
         }
-        if (hero.x25C4 != 0x74) {
+        if (hero.state != 0x74) {
             camera_end_current(0, 3);
-            hero.x25F8 = vars->x4C;
+            hero.pending_item_0 = vars->hand_item_request_;
             moby_set_state((u8 *)moby, 1, -1);
         }
         vec_rotate_by_matrix(&a, &ring_game_camera_offset, &hero);
@@ -735,26 +670,26 @@ void ring_game_update(RingGameMoby *moby) {
         c.y = -fast_atan2(vec_distance_xy(&a, &d), d.z - a.z);
         camera_scripted_set_position(0, &a);
         camera_scripted_set_angles(0, &c);
-        if (moby->x96++ >= 0x33) {
+        if (moby->state_time++ >= 0x33) {
             moby_set_state((u8 *)moby, 0xF, -1);
         }
         break;
     }
     case 15: {
-        hero.x238 = 0x25;
+        hero.look_lockout = 0x25;
         moby_point_position(moby, 0, &b);
-        if (hero.xC08 & 2) {
+        if (hero.anim_flags & 2) {
             hero_anim_set(0x4C, 0, 0.0f);
         }
         if (moby_state_entered(moby)) {
             D_L03_001E28E4[0] = 0.017453292f;
             camera_fov_set(0, 0x21, 1, 0.017453292f, 0.005f, 0.2f, 0.0f);
         }
-        hero.x222 = 3;
-        if (moby->x96++ < 0x12) break;
+        hero.unk_222 = 3;
+        if (moby->state_time++ < 0x12) break;
         approach_float(&vars->dim, 1.0f, 0.14000001f);
         screen_dim_level_l03[0] = vars->dim;
-        if (moby->x96 < 0x22) break;
+        if (moby->state_time < 0x22) break;
         D_L03_001E28E4[0] = 1.1100293f;
         camera_fov_set(0, 1, 0, 1.1100293f, 0.005f, 0.2f, 0.0f);
         camera_end_current(0, 3);
@@ -764,26 +699,26 @@ void ring_game_update(RingGameMoby *moby) {
     case 3: {
         if (moby_state_entered(moby)) {
             vars->help_wait_frames = 0;
-            if (sound_stream_state.x76 != 6 && sound_stream_state.x76 != 7) {
-                sound_stream_state.x76 = 5;
+            if (sound_stream_state.channels[1].state != 6 && sound_stream_state.channels[1].state != 7) {
+                sound_stream_state.channels[1].state = 5;
             }
-            if (sound_stream_state.x9E != 6 && sound_stream_state.x9E != 7) {
-                sound_stream_state.x9E = 5;
+            if (sound_stream_state.channels[2].state != 6 && sound_stream_state.channels[2].state != 7) {
+                sound_stream_state.channels[2].state = 5;
             }
             help_reset();
         }
-        vars->ring->x34 &= 0xFF7F;
-        vars->pointer->x34 &= 0xFF7F;
+        vars->ring->mode_flags &= 0xFF7F;
+        vars->pointer->mode_flags &= 0xFF7F;
         ring_game_pulse_ring((u8 *)moby, 0x604040, 0x403030);
         ring_game_tint_round(vars->pointer, vars->round_index);
         ring_game_update_mobys();
         approach_float(&vars->dim, 0.0f, ring_game_dim_rate * (1.0f / 60.0f * 1.2f));
         screen_dim_level_l03[0] = vars->dim;
         if (vars->dim == 0.0f) {
-            if (level_current == 3 && help_slots.xE04 == 0 && D_00143954[0] != 0) {
+            if (level_current == 3 && help_slots.unk_E04 == 0 && D_00143954[0] != 0) {
                 if (help_show(0x15D6, 0x12B)) {
-                    if (help_slots.x10608 == 0) {
-                        help_slots.x10608 = 1;
+                    if (help_slots.unk_10608 == 0) {
+                        help_slots.unk_10608 = 1;
                     }
                     ring_game_hud_swap_prompt(1);
                     moby_set_state((u8 *)moby, 0x11, -1);
@@ -797,8 +732,8 @@ void ring_game_update(RingGameMoby *moby) {
         break;
     }
     case 17: {
-        if ((help_state.x0 == 0 && help_state.x24 == -1)
-            || (*(unsigned long *)(hero_pad + 0x1A0) & 0xF000000000)) {
+        if ((help_state.state == 0 && help_state.request == -1)
+            || (*(unsigned long *)&hero_pad->held & 0xF000000000)) {
             help_reset();
             pad_history_clear(hero_pad);
             ring_game_hud_swap_prompt(0);
@@ -809,25 +744,25 @@ void ring_game_update(RingGameMoby *moby) {
     }
     case 2: {
         if (game_mode_push(7, 1, moby, 4, 0) == 0) {
-            moby->x30 = 0xFF;
-            moby->x34 &= 0xFF7F;
-            vars->ring = (RingGameMoby *)ring_game_spawn_ring((u8 *)moby, ring_game_spawn_distance);
-            vars->cover = (RingGameMoby *)ring_game_spawn_cover((u8 *)moby, (u8 *)vars->ring);
+            moby->update_dist = 0xFF;
+            moby->mode_flags &= 0xFF7F;
+            vars->ring = (struct Moby *)ring_game_spawn_ring((u8 *)moby, ring_game_spawn_distance);
+            vars->cover = (struct Moby *)ring_game_spawn_cover((u8 *)moby, (u8 *)vars->ring);
             vars->aim_joint = 0x20;
-            vars->pointer = (RingGameMoby *)ring_game_spawn_pointer((u8 *)moby, vars->ring, 0x20);
-            vars->x58 = phoenix_saved_fog_near_intensity;
-            vars->x5C = phoenix_saved_fog_far_intensity;
+            vars->pointer = (struct Moby *)ring_game_spawn_pointer((u8 *)moby, vars->ring, 0x20);
+            vars->unk_58 = phoenix_saved_fog_near_intensity;
+            vars->unk_5C = phoenix_saved_fog_far_intensity;
             phoenix_saved_fog_near_intensity = 100.0f;
             phoenix_saved_fog_far_intensity = 255.0f;
-            vars->x60 = phoenix_saved_fog_red;
-            vars->x61 = phoenix_saved_fog_green;
-            vars->x62 = phoenix_saved_fog_blue;
+            vars->unk_60 = phoenix_saved_fog_red;
+            vars->unk_61 = phoenix_saved_fog_green;
+            vars->unk_62 = phoenix_saved_fog_blue;
             phoenix_saved_fog_red = 0x3C;
             phoenix_saved_fog_green = 0x3F;
             phoenix_saved_fog_blue = 0x41;
             ring_game_hud_create((u8 *)moby);
-            vars->x848 = sound_stream_state.x3C == -1 ? sound_stream_state.x48 : sound_stream_state.x3C;
-            music_request_track(vars->x840, vars->x844);
+            vars->unk_848 = sound_stream_state.queued_track == -1 ? sound_stream_state.channels[0].track : sound_stream_state.queued_track;
+            music_request_track(vars->unk_840, vars->unk_844);
             snd_queue_command_16(0x4D);
             moby_set_state((u8 *)moby, 3, -1);
         } else {
@@ -837,15 +772,15 @@ void ring_game_update(RingGameMoby *moby) {
         break;
     }
     case 18: {
-        if (*(s32 *)(hero_pad + 0x1A4) & 0x800) {
+        if (hero_pad->pressed & 0x800) {
             ring_game_resume((u8 *)moby);
         }
         break;
     }
     case 10: {
-        RingGameMoby *m;
+        struct Moby *m;
         if (moby_state_entered(moby)) {
-            vars->tuning_panel = (RingGameMoby *)tweak_menu_create(moby);
+            vars->tuning_panel = (struct Moby *)tweak_menu_create(moby);
             MuseumTweakMenuAddItem(vars->tuning_panel, &vars->seed, ring_game_label_seed, 0, 1, 1000000);
             MuseumTweakMenuAddItem(vars->tuning_panel, &vars->round_count, ring_game_label_round_count, 0, 1, 4);
             for (i = 0; i < 4; i++) {
@@ -866,65 +801,74 @@ void ring_game_update(RingGameMoby *moby) {
         }
         message_slot_show(0, 1, 0, 1, 0, 0, 0);
         m = vars->tuning_panel;
-        if (m == 0 || m->xAA != 0x118A || m->x20 == 0xFE || m->x20 == 0xFD) {
+        if (m == 0 || m->oclass != 0x118A || m->state == 0xFE || m->state == 0xFD) {
             moby_set_state((u8 *)moby, 1, -1);
         }
         break;
     }
     }
-    vars->xD0 = (level_frame_count % 359) * 0.017453292f;
-    joint_layer_drive(moby, vars->x70, 3, 0.036f * 1.2f, 0.36f * 1.2f);
-    if (moby->x31 != 0) {
+    vars->unk_D0 = (level_frame_count % 359) * 0.017453292f;
+    joint_layer_drive(moby, vars->unk_70, 3, 0.036f * 1.2f, 0.36f * 1.2f);
+    if (moby->in_view != 0) {
         s32 period = 100;
         k = level_frame_count % period;
-        moby->x78 = PulseColor(0x404040, 0x202020, k * 6.2831855f / period - 3.1415927f);
+        moby->glow_color = PulseColor(0x404040, 0x202020, k * 6.2831855f / period - 3.1415927f);
     }
-    moby->x96++;
+    moby->state_time++;
 }
 /* localdecomp:end func_L03_003AAD60 */
 
 /* localdecomp:start func_L03_003AC868 */
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void mat3_from_euler_vu0(void *, void *);
-extern void vec_set_length(void *, void *, f32);
 extern void moby_pack_render_fields(void *, s32, s32, s32, s32);
 extern void moby_update_bounds(void *);
-extern u8 game_camera_position[];
 __asm__(".extern D_L03_001DE5E0, 8");
 extern u8 D_L03_001DE5E0[8];
 __asm__(".extern D_L03_001DE5F0, 8");
 extern u8 D_L03_001DE5F0[8];
 extern u8 D_L03_001F02C0[];
 
+typedef struct {
+    /* 0x00 */ vu0_q unk_00;
+    /* 0x10 */ vu0_q unk_10;
+} DataView2View;
+
+typedef struct {
+    /* 0x00 */ vu0_q unk_00;
+    /* 0x10 */ vu0_q unk_10;
+} GameCameraPositionData;
+
+
 /* Spawns the minigame's ring (class 0x1C01) at the fixed point `game_camera_position`, moved along its
    own axis by the given distance, sets up its turn state and two light records, and returns it
    (0 if no moby is free). */
-u8 *ring_game_spawn_ring(u8 *owner, f32 distance) {
-    u8 *ring = moby_spawn(0x1C01, 0x80);
-    u8 *ring_vars;
+struct Moby *ring_game_spawn_ring(struct Moby *owner, f32 distance) {
+    struct Moby *ring = moby_spawn(0x1C01, 0x80);
+    struct RingGameSpawnRingVars *ring_vars;
     vu0_v4 offset;
     u8 *matrix;
     if (ring != 0) {
-        ring[0x30] = 0xFF;
-        *(s16 *)(ring + 0x32) = 0xFF;
-        ring[0x31] = 1;
-        ring_vars = *(u8 **)(ring + 0x68);
-        matrix = ring + 0xC0;
-        *(long *)(ring + 0x38) = *(long *)(owner + 0x38);
-        *(vu0_q *)(ring + 0x10) = *(vu0_q *)(game_camera_position + 0x00);
-        *(vu0_q *)(ring + 0xF0) = *(vu0_q *)(game_camera_position + 0x10);
-        *(s32 *)(ring + 0xF0) = 0;
-        *(f32 *)(ring_vars + 4) = *(f32 *)(ring_vars + 0) = *(f32 *)(ring + 0xF0);
-        *(s32 *)(ring_vars + 8) = 4;
-        mat3_from_euler_vu0(matrix, ring + 0xF0);
+        ring->update_dist = 0xFF;
+        ring->draw_dist = 0xFF;
+        ring->in_view = 1;
+        ring_vars = ring->pvar;
+        matrix = ring->matrix;
+        ring->light = owner->light;
+        *(vu0_q *)&ring->position = ((GameCameraPositionData *)game_camera_position)->unk_00;
+        *(vu0_q *)&ring->rotation = ((GameCameraPositionData *)game_camera_position)->unk_10;
+        *(s32 *)&ring->rotation.x = 0;
+        ring_vars->unk_04 = ring_vars->rotation_x = ring->rotation.x;
+        ring_vars->unk_08 = 4;
+        mat3_from_euler_vu0(matrix, &ring->rotation);
         vec_set_length(&offset, matrix, distance);
-        vec_add_ba(ring + 0x10, &offset, ring + 0x10);
-        *(vu0_q *)(D_L03_001F02C0 + 0x10) = *(vu0_q *)D_L03_001DE5E0;
+        vec_add_ba(&ring->position, &offset, &ring->position);
+        *(vu0_q *)&((DataView2View *)D_L03_001F02C0)->unk_10 = *(vu0_q *)D_L03_001DE5E0;
         qzero(D_L03_001F02C0 + 0x30);
-        *(vu0_q *)(D_L03_001F02C0 + 0x00) = *(vu0_q *)D_L03_001DE5F0;
+        ((DataView2View *)D_L03_001F02C0)->unk_00 = *(vu0_q *)D_L03_001DE5F0;
         qzero(D_L03_001F02C0 + 0x20);
         moby_pack_render_fields(ring, 0x604040, 0xE, 0xE, 0xE);
-        *(u16 *)(ring + 0x34) &= 0xFF7F;
+        ring->mode_flags &= 0xFF7F;
         moby_update_bounds(ring);
     }
     return ring;
@@ -932,39 +876,32 @@ u8 *ring_game_spawn_ring(u8 *owner, f32 distance) {
 /* localdecomp:end func_L03_003AC868 */
 
 /* localdecomp:start func_L03_003AC998 */
-extern u8 *moby_spawn(s32, s32);
-extern void mat3_from_euler_vu0(void *, void *);
-extern void vec_set_length(void *, void *, f32);
-extern void moby_point_position(void *, s32, void *);
-extern void moby_pack_render_fields(void *, s32, s32, s32, s32);
-extern void moby_update_bounds(void *);
-extern u8 game_camera_position[];
 
 /* Spawns the ring's pointer moby (class 0x1C40), places it three quarters of the way from the
    ring joint 32 below the given one to the given joint, and returns it. */
-u8 *ring_game_spawn_pointer(u8 *owner, void *ring, s32 joint) {
-    u8 *pointer = moby_spawn(0x1C40, 0x80);
+struct RingGameSpawnRecord *ring_game_spawn_pointer(struct Moby *owner, void *ring, s32 joint) {
+    struct RingGameSpawnRecord *pointer = moby_spawn(0x1C40, 0x80);
     vu0_v4 inner;
     vu0_v4 outer;
     vu0_v4 offset;
     if (pointer != 0) {
         if (ring != 0) {
-            moby_point_position(ring, 0x20, pointer + 0x10);
+            moby_point_position(ring, 0x20, &pointer->unk_10);
         }
-        *(vu0_q *)(pointer + 0xF0) = *(vu0_q *)(game_camera_position + 0x10);
-        mat3_from_euler_vu0(pointer + 0xC0, pointer + 0xF0);
-        pointer[0x30] = 0xFF;
-        *(s16 *)(pointer + 0x32) = 0xFF;
-        pointer[0x31] = 1;
-        *(u8 **)(pointer + 0xB8) = owner;
-        *(long *)(pointer + 0x38) = *(long *)(owner + 0x38);
-        *(u16 *)(pointer + 0x34) &= 0xFF7F;
+        *(vu0_q *)&pointer->unk_F0 = *(vu0_q *)&((GameCameraPositionData *)game_camera_position)->unk_10;
+        mat3_from_euler_vu0(pointer->unk_C0, &pointer->unk_F0);
+        pointer->unk_30 = 0xFF;
+        pointer->unk_32 = 0xFF;
+        pointer->unk_31 = 1;
+        pointer->owner = owner;
+        pointer->light = owner->light;
+        pointer->unk_34 &= 0xFF7F;
         moby_pack_render_fields(pointer, 0x505050, 0xE, 0xE, 0xE);
         moby_point_position(ring, joint - 0x20, &inner);
         moby_point_position(ring, joint, &outer);
         vec_sub_ba(&offset, &outer, &inner);
         vec_set_length(&offset, &offset, 0.75f);
-        vec_add_ab(pointer + 0x10, pointer + 0x10, &offset);
+        vec_add_ab(&pointer->unk_10, &pointer->unk_10, &offset);
         moby_update_bounds(pointer);
     }
     return pointer;
@@ -972,25 +909,28 @@ u8 *ring_game_spawn_pointer(u8 *owner, void *ring, s32 joint) {
 /* localdecomp:end func_L03_003AC998 */
 
 /* localdecomp:start func_L03_003ACAD0 */
-typedef int u128_t __attribute__((mode(TI)));
-extern u8 *moby_spawn(s32, s32);
-extern void mat3_from_euler_vu0(void *, void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ u8 *ring;
+} RingGameSpawnRecordUnk68;
+
 
 /* Spawns the cover moby (class 0x1C4F) on top of the ring, with the ring's position and
    rotation, and remembers the ring in its pvars. */
-u8 *ring_game_spawn_cover(u8 *owner, u8 *ring) {
-    u8 *cover = moby_spawn(0x1C4F, 0x80);
+struct RingGameSpawnRecord *ring_game_spawn_cover(u8 *owner, struct RingGameSpawnRecord3 *ring) {
+    struct RingGameSpawnRecord *cover = moby_spawn(0x1C4F, 0x80);
     if (cover != 0) {
-        *(u8 **)(cover + 0xB8) = owner;
-        cover[0x30] = 0xFF;
-        *(s16 *)(cover + 0x32) = 0xFF;
-        cover[0x31] = 1;
-        cover[0x20] = 0;
-        *(long *)(cover + 0x38) = *(long *)(ring + 0x38);
-        *(u8 **)(*(u8 **)(cover + 0x68) + 0x20) = ring;
-        *(u128_t *)(cover + 0x10) = *(u128_t *)(ring + 0x10);
-        *(u128_t *)(cover + 0xF0) = *(u128_t *)(ring + 0xF0);
-        mat3_from_euler_vu0(cover + 0xC0, cover + 0xF0);
+        cover->owner = owner;
+        cover->unk_30 = 0xFF;
+        cover->unk_32 = 0xFF;
+        cover->unk_31 = 1;
+        cover->unk_20 = 0;
+        cover->light = ring->light;
+        ((RingGameSpawnRecordUnk68 *)cover->unk_68)->ring = ring;
+        *(vu0_q *)&cover->unk_10 = *(vu0_q *)&ring->unk_10;
+        *(vu0_q *)&cover->unk_F0 = *(vu0_q *)&ring->unk_F0;
+        mat3_from_euler_vu0(cover->unk_C0, &cover->unk_F0);
     }
     return cover;
 }
@@ -999,101 +939,98 @@ u8 *ring_game_spawn_cover(u8 *owner, u8 *ring) {
 /* localdecomp:start func_L03_003ACB68 */
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern void class_sound_play(s32, s32, s32, s32);
-extern void ring_shot_spawn(u8 *, s32, f32);
-extern void ring_grabber_spawn(u8 *, s32, f32);
+extern void ring_shot_spawn(struct Moby *, s32, f32);
+extern void ring_grabber_spawn(struct Moby *, s32, f32);
 extern void pad_history_clear_003ACB68(s32);
-extern s32 moby_play_sound(s32, s32, void *);
-extern void sound_stop(s32);
 extern u8 sound_slots_base_short[];
-extern u8 *hero_pad;
 __asm__(".extern D_L03_001DE608_003ACB68, 4");
 extern f32 D_L03_001DE608_003ACB68;
 __asm__(".extern D_L03_001DE60C_003ACB68, 4");
 extern f32 D_L03_001DE60C_003ACB68;
 
-static inline void sel_sound(s32 *s, u8 *a0, s32 dir) {
-    s32 h = s[6];
-    u8 *e;
-    if (h == -1 || (e = sound_slots_base_short + h * 0x80, *(u8 **)(e + 0xDC) != a0) || e[0xD0] == 0) {
-        s[6] = moby_play_sound(dir, 4, a0);
+static inline void sel_sound(struct RingVars *s, u8 *a0, s32 dir) {
+    s32 h = s->unk_18;
+    struct SoundSlot *e;
+    if (h == -1 || (e = sound_slots_base_short + h * 0x80, e->owner != a0) || e->state == 0) {
+        s->unk_18 = moby_play_sound(dir, 4, a0);
     }
 }
 
 /* Reads the pad during a round: fires a shot (circle or cross) or the grabber (square) down the
    aimed lane, and turns the ring by one, two or four lanes from the stick or the d-pad and
    shoulder buttons, keeping the turning sound playing. */
-void ring_game_handle_input(u8 *moby) {
-    s32 *vars = *(s32 **)(moby + 0x68);
-    u8 *pad;
+void ring_game_handle_input(struct Moby *moby) {
+    struct RingVars *vars = moby->pvar;
+    struct Pad *pad;
     s32 *ring_vars;
     f32 stick_x;
     s32 flags;
     s32 slot;
 
     if (pad_pressed_within(0x60, 0x3C, 0, 0)) {
-        class_sound_play(3, 0, vars[0], 0x1AE0);
-        ring_shot_spawn(moby, vars[1], D_L03_001DE608_003ACB68);
+        class_sound_play(3, 0, vars->owner, 0x1AE0);
+        ring_shot_spawn(moby, vars->joint, D_L03_001DE608_003ACB68);
         pad_history_clear_003ACB68((s32)hero_pad);
     } else if (pad_pressed_within(0x80, 0x3C, 0, 0)) {
-        class_sound_play(5, 0, vars[0], 0x1AE0);
-        ring_grabber_spawn(moby, vars[1], D_L03_001DE60C_003ACB68);
+        class_sound_play(5, 0, vars->owner, 0x1AE0);
+        ring_grabber_spawn(moby, vars->joint, D_L03_001DE60C_003ACB68);
         pad_history_clear_003ACB68((s32)hero_pad);
     }
     pad = hero_pad;
-    ring_vars = *(s32 **)(vars[0] + 0x68);
-    stick_x = *(f32 *)(pad + 0x148);
-    if (*(s32 *)(pad + 0x1D8) != 0) {
+    ring_vars = ((struct Moby *)vars->owner)->pvar;
+    stick_x = pad->analog_unblocked[2];
+    if (pad->stick_moved != 0) {
         /* vars[1] is the aimed lane's joint, 0x20 to 0x3C in steps of 4; each lane is 45
            degrees. */
         if (stick_x < -0.699999988f) {
             sel_sound(vars, moby, 0);
-            vars[1] += 4;
-            if (vars[1] >= 0x40) vars[1] -= 0x20;
-            *(f32 *)ring_vars = ((vars[1] - 0x20) / 4) * 0x2D;
+            vars->joint += 4;
+            if (vars->joint >= 0x40) vars->joint -= 0x20;
+            *(f32 *)ring_vars = ((vars->joint - 0x20) / 4) * 0x2D;
             ring_vars[2] = 1;
         } else if (0.699999988f < stick_x) {
             sel_sound(vars, moby, 1);
-            vars[1] -= 4;
-            if (vars[1] < 0x20) vars[1] += 0x20;
-            *(f32 *)ring_vars = ((vars[1] - 0x20) / 4) * 0x2D;
+            vars->joint -= 4;
+            if (vars->joint < 0x20) vars->joint += 0x20;
+            *(f32 *)ring_vars = ((vars->joint - 0x20) / 4) * 0x2D;
             ring_vars[2] = 0;
         }
     } else {
-        flags = *(s32 *)(pad + 0x1A0);
+        flags = pad->held;
         if (flags & 0x2000) {
             sel_sound(vars, moby, 1);
-            vars[1] -= 4;
-            if (vars[1] < 0x20) vars[1] += 0x20;
-            *(f32 *)ring_vars = ((vars[1] - 0x20) / 4) * 0x2D;
+            vars->joint -= 4;
+            if (vars->joint < 0x20) vars->joint += 0x20;
+            *(f32 *)ring_vars = ((vars->joint - 0x20) / 4) * 0x2D;
             ring_vars[2] = 0;
         } else if (flags & 0x8000) {
             sel_sound(vars, moby, 0);
-            vars[1] += 4;
-            if (vars[1] >= 0x40) vars[1] -= 0x20;
-            *(f32 *)ring_vars = ((vars[1] - 0x20) / 4) * 0x2D;
+            vars->joint += 4;
+            if (vars->joint >= 0x40) vars->joint -= 0x20;
+            *(f32 *)ring_vars = ((vars->joint - 0x20) / 4) * 0x2D;
             ring_vars[2] = 1;
         } else if (flags & 8) {
             sel_sound(vars, moby, 1);
-            vars[1] -= 0x10;
-            if (vars[1] < 0x20) vars[1] += 0x20;
-            *(f32 *)ring_vars = ((vars[1] - 0x20) / 4) * 0x2D;
+            vars->joint -= 0x10;
+            if (vars->joint < 0x20) vars->joint += 0x20;
+            *(f32 *)ring_vars = ((vars->joint - 0x20) / 4) * 0x2D;
             ring_vars[2] = 2;
         } else if (flags & 4) {
             sel_sound(vars, moby, 0);
-            vars[1] += 0x10;
-            if (vars[1] >= 0x40) vars[1] -= 0x20;
-            *(f32 *)ring_vars = ((vars[1] - 0x20) / 4) * 0x2D;
+            vars->joint += 0x10;
+            if (vars->joint >= 0x40) vars->joint -= 0x20;
+            *(f32 *)ring_vars = ((vars->joint - 0x20) / 4) * 0x2D;
             ring_vars[2] = 3;
         } else {
-            if (vars[6] >= 0x34) vars[6] = -1;
-            slot = vars[6];
+            if (vars->unk_18 >= 0x34) vars->unk_18 = -1;
+            slot = vars->unk_18;
             if (slot != -1) {
-                u8 *e = sound_slots_base_short + slot * 0x80;
-                if (*(u8 **)(e + 0xDC) == moby && e[0xD0] != 0) {
+                struct SoundSlot *e = sound_slots_base_short + slot * 0x80;
+                if (e->owner == moby && e->state != 0) {
                     sound_stop(slot);
                 }
             }
-            vars[6] = -1;
+            vars->unk_18 = -1;
         }
     }
 }
@@ -1113,111 +1050,86 @@ f32 angle_add_degrees(f32 angle, f32 step) {
 /* localdecomp:end func_L03_003AD030 */
 
 /* localdecomp:start func_L03_003AD098 */
-typedef struct RingGameRingMoby {
-    u8 pad0[0xC0];
-    u8 xC0[0x30];
-    f32 fF0;
-} RingGameRingMoby;
 
 typedef struct A_003AD098 {
-    RingGameRingMoby *x0;
+    struct Moby *unk_00;
     u8 pad4[0x14];
-    s32 x18;
-    void *x1C;
+    s32 sound;
+    void *unk_1C;
     u8 pad20[0x48 - 0x20];
-    f32 f48;
+    f32 angle;
     u8 pad4C[0x150 - 0x4C];
-    f32 f150;
+    f32 angle2;
     u8 pad154[0x1D0 - 0x154];
-    f32 f1D0;
+    f32 angle3;
 } A_003AD098;
 
-typedef struct RingTurnState {
-    f32 f0;
-    f32 f4;
-    s32 x8;
-} RingTurnState;
 
-typedef struct RingGameSoundSlot {
-    u8 pad0[0xD0];
-    u8 bD0;
-    u8 padD1[0xDC - 0xD1];
-    void *xDC;
-} RingGameSoundSlot;
 
-typedef struct O_003AD098 {
-    u8 pad0[0x68];
-    A_003AD098 *x68;
-} O_003AD098;
-
-extern u8 sound_slots_base_short[];
 extern f32 D_L03_001DE5C8_003AD098;
 __asm__(".extern D_L03_001DE5C8_003AD098, 4");
 extern f32 angle_add_degrees_003AD098(f32, f32);
-extern f32 angle_add(f32, f32);
 extern void joint_layer_drive_003AD098(void *, void *, s32, f32, f32);
-extern void mat3_from_euler_vu0(void *, void *);
-extern s32 moby_play_sound(s32, s32, void *);
 
 /* Steps the ring's turn toward its target angle (the mode picks direction and single or double
    speed), spinning the pointer's two joint layers with it. Returns 1 and plays a sound on
    arrival. */
-s32 ring_game_step_turn(O_003AD098 *moby) {
-    A_003AD098 *vars = moby->x68;
-    RingTurnState *ring_vars = *(RingTurnState **)((u8 *)vars->x0 + 0x68);
+s32 ring_game_step_turn(struct Moby *moby) {
+    A_003AD098 *vars = moby->pvar;
+    RingTurnState *ring_vars = vars->unk_00->pvar;
 
-    switch (ring_vars->x8) {
+    switch (ring_vars->state) {
     case 0:
-        if (vars->x18 == -1 || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->xDC != moby || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->bD0 == 0) {
-            vars->x18 = moby_play_sound(1, 4, moby);
+        if (vars->sound == -1 || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->owner != moby || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->state == 0) {
+            vars->sound = moby_play_sound(1, 4, moby);
         }
-        vars->f48 = angle_add_degrees_003AD098(vars->f48, 10.0f) ;
-        vars->f150 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
-        vars->f1D0 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
-        ring_vars->f4 = angle_add_degrees_003AD098(ring_vars->f4, -D_L03_001DE5C8_003AD098);
+        vars->angle = angle_add_degrees_003AD098(vars->angle, 10.0f) ;
+        vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, -D_L03_001DE5C8_003AD098);
         break;
     case 1:
-        if (vars->x18 == -1 || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->xDC != moby || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->bD0 == 0) {
-            vars->x18 = moby_play_sound(0, 4, moby);
+        if (vars->sound == -1 || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->owner != moby || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->state == 0) {
+            vars->sound = moby_play_sound(0, 4, moby);
         }
-        vars->f48 = angle_add_degrees_003AD098(vars->f48, -10.0f) ;
-        vars->f150 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
-        vars->f1D0 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
-        ring_vars->f4 = angle_add_degrees_003AD098(ring_vars->f4, D_L03_001DE5C8_003AD098);
+        vars->angle = angle_add_degrees_003AD098(vars->angle, -10.0f) ;
+        vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, D_L03_001DE5C8_003AD098);
         break;
     case 2:
-        if (vars->x18 == -1 || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->xDC != moby || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->bD0 == 0) {
-            vars->x18 = moby_play_sound(1, 4, moby);
+        if (vars->sound == -1 || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->owner != moby || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->state == 0) {
+            vars->sound = moby_play_sound(1, 4, moby);
         }
-        vars->f48 = angle_add_degrees_003AD098(vars->f48, 20.0f) ;
-        vars->f150 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
-        vars->f1D0 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
-        ring_vars->f4 = angle_add_degrees_003AD098(ring_vars->f4, -D_L03_001DE5C8_003AD098 * 2.0f);
+        vars->angle = angle_add_degrees_003AD098(vars->angle, 20.0f) ;
+        vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, -D_L03_001DE5C8_003AD098 * 2.0f);
         break;
     case 3:
-        if (vars->x18 == -1 || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->xDC != moby || ((RingGameSoundSlot *)(sound_slots_base_short + (vars->x18 << 7)))->bD0 == 0) {
-            vars->x18 = moby_play_sound(0, 4, moby);
+        if (vars->sound == -1 || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->owner != moby || ((struct SoundSlot *)(sound_slots_base_short + (vars->sound << 7)))->state == 0) {
+            vars->sound = moby_play_sound(0, 4, moby);
         }
-        vars->f48 = angle_add_degrees_003AD098(vars->f48, -20.0f) ;
-        vars->f150 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
-        vars->f1D0 = angle_add(0.0f, vars->f48 * 0.017453292f);
-        joint_layer_drive_003AD098(vars->x1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
-        ring_vars->f4 = angle_add_degrees_003AD098(ring_vars->f4, D_L03_001DE5C8_003AD098 * 2.0f);
+        vars->angle = angle_add_degrees_003AD098(vars->angle, -20.0f) ;
+        vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
+        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, D_L03_001DE5C8_003AD098 * 2.0f);
         break;
     default:
         break;
     }
-    vars->x0->fF0 = angle_add(0.0f, ring_vars->f4 * 0.017453292f);
-    mat3_from_euler_vu0((u8 *)vars->x0 + 0xC0, (u8 *)vars->x0 + 0xF0);
-    if (ring_vars->f4 == ring_vars->f0) {
-        ring_vars->x8 = 4;
+    vars->unk_00->rotation.x = angle_add(0.0f, ring_vars->angle * 0.017453292f);
+    mat3_from_euler_vu0((u8 *)vars->unk_00 + 0xC0, (u8 *)vars->unk_00 + 0xF0);
+    if (ring_vars->angle == ring_vars->unk_00) {
+        ring_vars->state = 4;
         moby_play_sound(2, 0, moby);
         return 1;
     }
@@ -1226,18 +1138,17 @@ s32 ring_game_step_turn(O_003AD098 *moby) {
 /* localdecomp:end func_L03_003AD098 */
 
 /* localdecomp:start func_L03_003AD510 */
-extern void ring_game_freeze_projectiles(void);
-extern void moby_set_state(u8 *o, s32 a, s32 b);
+extern void moby_set_state(struct Moby *o, s32 a, s32 b);
 
 /* Fails the round: unless the hit target is already met, stops all projectiles and puts the
    controller (class 0x1AE0) into state 7. Returns 1 if it did. */
-s32 ring_game_fail(u8 *moby) {
-    u8 *vars;
-    if (*(s16 *)(moby + 170) != 6880) {
+s32 ring_game_fail(struct Moby *moby) {
+    struct RingGameVars *vars;
+    if (moby->oclass != 6880) {
         return 0;
     }
-    vars = *(u8 **)(moby + 104);
-    if (*(s32 *)(vars + 80) >= vars[*(s32 *)(vars + 44) * 32 + 522]) {
+    vars = moby->pvar;
+    if (vars->hits >= ((u8 *)vars)[vars->unk_2C * 32 + 522]) {
         return 0;
     }
     ring_game_freeze_projectiles();
@@ -1247,25 +1158,32 @@ s32 ring_game_fail(u8 *moby) {
 /* localdecomp:end func_L03_003AD510 */
 
 /* localdecomp:start func_L03_003AD580 */
-extern void moby_update_bounds(void *);
 extern u8 *D_L03_001DF9A0;
 extern u8 *D_L03_001DF9A4;
-typedef struct { void (*a)(void); void (*b)(void); } MinigameCallbackPair;
-typedef struct { u8 pad[0x24E10]; MinigameCallbackPair cb[3]; } MinigameCallbackTable;
+typedef struct {
+    /* 0x00 */ void (*a)(void);
+    /* 0x04 */ void (*b)(void);
+} MinigameCallbackPair;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24E10];
+    /* 0x24E10 */ MinigameCallbackPair cb[3];
+} MinigameCallbackTable;
 extern MinigameCallbackTable *D_001D67C8;
 
-/* Calls the update function of every live minigame moby, followed by `moby_update_bounds` when the moby
-   has a class, then calls the three callback pairs held at +0x24E10 of D_001D67C8. */
+/*
+ * Calls the update function of every live minigame moby, followed by `moby_update_bounds` when the
+ * moby has a class, then calls the three callback pairs held of D_001D67C8.
+ */
 void ring_game_update_mobys(void) {
-    u8 *moby;
+    struct Moby *moby;
     s32 i;
     u16 class_id;
-    for (moby = D_L03_001DF9A0; moby <= D_L03_001DF9A4; moby += 0x100) {
-        if (moby != 0 && moby[0x20] != 0xFE && moby[0x20] != 0xFF) {
-            class_id = *(u16 *)(moby + 0xAA);
+    for (moby = D_L03_001DF9A0; moby <= D_L03_001DF9A4; moby++) {
+        if (moby != 0 && moby->state != 0xFE && moby->state != 0xFF) {
+            class_id = (u16)moby->oclass;
             if ((u32)(class_id - 0x1C04) < 3 || (s16)class_id == 0x1C16 || (s16)class_id == 0x1C19 || (s16)class_id == 0x1C01 || (s16)class_id == 0x1C40 || (s16)class_id == 0x1C3F || (s16)class_id == 0x1C3E || (s16)class_id == 0x1C4F) {
-                (*(void (**)(u8 *))(moby + 0x64))(moby);
-                if (*(s32 *)(moby + 0x24) != 0) {
+                (*(void (**)(u8 *))(&moby->update))(moby);
+                if (moby->pclass != 0) {
                     moby_update_bounds(moby);
                 }
             }
@@ -1285,18 +1203,17 @@ void ring_game_update_mobys(void) {
 /* localdecomp:start func_L03_003AD740 */
 extern u8 *D_L03_001DF9A0_003AD740;
 extern u8 *D_L03_001DF9A4_003AD740;
-extern void moby_remove(void *);
 
 /* Clears the minigame's mobys: removes the projectiles and shots, sets grabbers to state 1 and
    keeps the ring, pointer and cover pieces; class 0x1C3E is removed only when the argument is 1. */
 void ring_game_remove_mobys(s32 remove_segments) {
-    u8 *moby;
-    for (moby = D_L03_001DF9A0_003AD740; moby <= D_L03_001DF9A4_003AD740; moby += 0x100) {
-        if (moby != 0 && moby[0x20] != 0xFE && moby[0x20] != 0xFF) {
-            if (*(s16 *)(moby + 0xAA) == 0x1C04 || *(s16 *)(moby + 0xAA) == 0x1C05 || *(s16 *)(moby + 0xAA) == 0x1C06 || *(s16 *)(moby + 0xAA) == 0x1C16 || *(s16 *)(moby + 0xAA) == 0x1C19 || *(s16 *)(moby + 0xAA) == 0x1C01 || *(s16 *)(moby + 0xAA) == 0x1C40 || *(s16 *)(moby + 0xAA) == 0x1C3F || *(s16 *)(moby + 0xAA) == 0x1C3E || *(s16 *)(moby + 0xAA) == 0x1C4F) {
-                if (*(s16 *)(moby + 0xAA) == 0x1C19) {
-                    moby[0x20] = 1;
-                } else if (*(s16 *)(moby + 0xAA) != 0x1C01 && *(s16 *)(moby + 0xAA) != 0x1C40 && *(s16 *)(moby + 0xAA) != 0x1C3F && *(s16 *)(moby + 0xAA) != 0x1C4F && (*(s16 *)(moby + 0xAA) != 0x1C3E || remove_segments == 1)) {
+    struct Moby *moby;
+    for (moby = D_L03_001DF9A0_003AD740; moby <= D_L03_001DF9A4_003AD740; moby++) {
+        if (moby != 0 && moby->state != 0xFE && moby->state != 0xFF) {
+            if (moby->oclass == 0x1C04 || moby->oclass == 0x1C05 || moby->oclass == 0x1C06 || moby->oclass == 0x1C16 || moby->oclass == 0x1C19 || moby->oclass == 0x1C01 || moby->oclass == 0x1C40 || moby->oclass == 0x1C3F || moby->oclass == 0x1C3E || moby->oclass == 0x1C4F) {
+                if (moby->oclass == 0x1C19) {
+                    moby->state = 1;
+                } else if (moby->oclass != 0x1C01 && moby->oclass != 0x1C40 && moby->oclass != 0x1C3F && moby->oclass != 0x1C4F && (moby->oclass != 0x1C3E || remove_segments == 1)) {
                     moby_remove(moby);
                 }
             }

@@ -2,13 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/moby_volume_spray_textured.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/moby_types.h"
 
-typedef struct {
-    vu0_v4 a;
-    vu0_v4 b;
-} TexturedSprayVolume;
-extern s32 func_003C2B88(void *, s32);
+extern s32 moby_shadow_shapes_build_to(void *, s32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern void rand_direction(void *, f32, f32);
@@ -25,7 +23,7 @@ extern u8 *particle_type_textures[];
 /* Sprays sprite particles from a moby's volumes like `moby_volume_spray`, with the texture picked
    by index and offset, the random speed scaled by strength, and type as the blend mode (0 picks
    one at random). */
-void moby_volume_spray_textured(void *moby, vu0_v4 *drift, void *mask, s32 colour, s32 min_life, s32 max_life, s32 texture_list, s32 texture_slot, f32 strength, s32 type) {
+void moby_volume_spray_textured(struct Moby *moby, vu0_v4 *drift, void *mask, s32 colour, s32 min_life, s32 max_life, s32 texture_list, s32 texture_slot, f32 strength, s32 type) {
     vu0_v4 a, b, c, d;
     vu0_v4 points[8];
     s32 count;
@@ -34,12 +32,12 @@ void moby_volume_spray_textured(void *moby, vu0_v4 *drift, void *mask, s32 colou
     u8 *particle;
     TexturedSprayVolume *volume;
 
-    count = func_003C2B88(moby, 0);
+    count = moby_shadow_shapes_build_to(moby, 0);
     if (count) {
         volume = (TexturedSprayVolume *)0x70000000;
         for (n = 0; n < count; n++, volume++) {
             if (volume->b.w == 0.0f) {
-                *(vu0_q *)&a = *(vu0_q *)&volume->a;
+                a = volume->a;
                 a.w = 1.0f;
                 rand_direction(&b, 0.0f, volume->a.w);
                 vec_add_ba(&a, &a, &b);
@@ -54,8 +52,8 @@ void moby_volume_spray_textured(void *moby, vu0_v4 *drift, void *mask, s32 colou
                     particle[2] = particle_type_textures[texture_list][texture_slot];
                 }
             } else {
-                *(vu0_q *)&a = *(vu0_q *)&volume->a;
-                *(vu0_q *)&b = *(vu0_q *)&volume->b;
+                a = volume->a;
+                b = volume->b;
                 a.w = 1.0f;
                 b.w = 1.0f;
                 vec3_lerp(&c, &a, &b, rand_range(0.0f, 1.0f));

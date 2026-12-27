@@ -70,6 +70,7 @@
 #define unlock_menu_entries_rilgar_us D_L12_002EBF08
 #define menu_1c3_rows_rilgar_us D_L12_002EC398
 #define menu_1c4_rows_rilgar_us D_L12_002EC788
+#define rilgar_aim_assist_find_target_us func_L12_00380250
 #define vendor_offers_item_rilgar_us func_L12_00418E50
 #define rilgar_scene_bolt_fire func_L12_00422968
 #define rilgar_scene_update_us func_L12_00422B10

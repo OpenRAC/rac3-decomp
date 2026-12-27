@@ -38,7 +38,7 @@ u32 rt_transform_blocks(const void *, const void *, const u8 *, u8 *, u32);
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0015BB50);
 /* localdecomp:start rt_integer_truncate */
-/* rt_integer_truncate: Retain only the bits of words below bit and clear higher words. */
+/* Retain only the bits of words below bit and clear higher words. */
 void rt_integer_truncate(u32 *words, u32 bit)
 {
     u32 i = bit >> 5;
@@ -50,7 +50,7 @@ void rt_integer_truncate(u32 *words, u32 bit)
 }
 /* localdecomp:end rt_integer_truncate */
 /* localdecomp:start rt_montgomery_power */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 7 diffs: order and branch kind only: in both assert calls the two
  * string lui come out the other way round, the two || tests on the product's top bit use bnel
  * where retail has bnez (func_0015B8F0 is in another file), and exp + n * 4 is added the other
@@ -77,9 +77,10 @@ extern void func_0015C568(u32 *, const u32 *);
 extern void func_0015C5EC(u32 *, const u32 *, u32);
 extern void func_0015CAB4(u32 *, const u32 *, const u32 *);
 
-/* rt_montgomery_power: Write base raised to exp modulo mod to out. The wrapper extends each
- * 64-byte input to 32 words. Process exp from the low bit using Montgomery products for odd
- * moduli. Copy a zero modulus to out and use func_0015BA00 for an even nonzero modulus. */
+/*
+ * Write base raised to exp modulo mod to out. The wrapper extends each 64-byte input to 32 words.
+ * Process exp from the low bit using Montgomery products for odd moduli.
+ */
 void rt_montgomery_power(u32 *out, const u32 *base, const u32 *exp, const u32 *mod) {
     u32 product[32];
     u32 power[32];
@@ -124,10 +125,10 @@ void rt_montgomery_power(u32 *out, const u32 *base, const u32 *exp, const u32 *m
     func_0015C2FC(power, modulusBits);
     wordOffset = 0;
     mask = 1;
-    func_0015C688(power, (u32)mod);
+    func_0015C688(power, mod);
     rt_integer_init(result, 1);
     func_0015C2FC(result, modulusBits);
-    func_0015C688(result, (u32)mod);
+    func_0015C688(result, mod);
     for (i = 0; i < expBits; i++) {
         if (i != 0) {
             func_0015CAB4(product, power, power);
@@ -586,8 +587,10 @@ ASM_FUNC("asm/mp_core/handwritten", func_0015CAB4);
  * output array. */
 ASM_FUNC("asm/mp_core/handwritten", func_0015CC7C);
 /* localdecomp:start rt_cipher_init */
-/* rt_cipher_init: Initialize ctx with a reversed byte permutation and a 64-byte key. Reset the
- * stream indices and count. */
+/*
+ * Initialize ctx with a reversed byte permutation and a 64-byte key. Reset the stream indices and
+ * count.
+ */
 void rt_cipher_init(Rc4State *ctx, const u8 *key)
 {
     u8 *permutation = ctx->permutation;
@@ -616,8 +619,7 @@ void rt_cipher_init(Rc4State *ctx, const u8 *key)
 }
 /* localdecomp:end rt_cipher_init */
 /* localdecomp:start rt_cipher_init_packet */
-/* rt_cipher_init_packet: Initialize ctx from the packet seed followed by the 64-byte key and
- * reset the stream position. */
+/* Initialize ctx from the packet seed followed by the 64-byte key and reset the stream position. */
 void rt_cipher_init_packet(Rc4State *ctx, const u8 *key, u32 seed)
 {
     u8 *permutation = ctx->permutation;
@@ -656,8 +658,7 @@ void rt_cipher_init_packet(Rc4State *ctx, const u8 *key, u32 seed)
 }
 /* localdecomp:end rt_cipher_init_packet */
 /* localdecomp:start rt_cipher_encode */
-/* rt_cipher_encode: Encode len bytes of data in place with ctx, updating the permutation
- * indices and byte count. */
+/* Encode len bytes of data in place with ctx, updating the permutation indices and byte count. */
 void rt_cipher_encode(Rc4State *ctx, u8 *data, u32 len)
 {
     u8 x = ctx->x;
@@ -684,8 +685,7 @@ void rt_cipher_encode(Rc4State *ctx, u8 *data, u32 len)
 }
 /* localdecomp:end rt_cipher_encode */
 /* localdecomp:start rt_cipher_decode */
-/* rt_cipher_decode: Decode len bytes of data in place and advance ctx using the recovered
- * bytes. */
+/* Decode len bytes of data in place and advance ctx using the recovered bytes. */
 void rt_cipher_decode(Rc4State *ctx, u8 *data, u32 len)
 {
     u8 x = ctx->x;
@@ -713,8 +713,10 @@ void rt_cipher_decode(Rc4State *ctx, u8 *data, u32 len)
 /* localdecomp:end rt_cipher_decode */
 LINKER_REMNANT("asm/mp_core/remnants", func_0015D120);
 /* localdecomp:start rt_transform_block */
-/* rt_transform_block: Extend mod, exp and the 64-byte block at src to the integer workspace.
- * Write the low 64 result bytes to dst. */
+/*
+ * Extend mod, exp and the 64-byte block at src to the integer workspace. Write the low 64 result
+ * bytes to dst.
+ */
 void rt_transform_block(const void *mod, const void *exp, const void *src, void *dst)
 {
     u32 exponent[32];
@@ -733,8 +735,10 @@ void rt_transform_block(const void *mod, const void *exp, const void *src, void 
 }
 /* localdecomp:end rt_transform_block */
 /* localdecomp:start rt_public_transform */
-/* rt_public_transform: Transform complete blocks of size bytes from src to dst with mod and the
- * fixed public exponent 17. */
+/*
+ * Transform complete blocks of size bytes from src to dst with mod and the fixed public exponent
+ * 17.
+ */
 void rt_public_transform(const void *mod, const void *src, void *dst, u32 size)
 {
     u32 exponent[16];
@@ -745,8 +749,10 @@ void rt_public_transform(const void *mod, const void *src, void *dst, u32 size)
 }
 /* localdecomp:end rt_public_transform */
 /* localdecomp:start rt_transform_blocks */
-/* rt_transform_blocks: Apply mod and exp to each complete 64-byte block from src to dst within
- * size. Return bytes processed. */
+/*
+ * Apply mod and exp to each complete 64-byte block from src to dst within size. Return bytes
+ * processed.
+ */
 u32 rt_transform_blocks(const void *mod, const void *exp, const u8 *src, u8 *dst, u32 size)
 {
     u32 done = 0;
@@ -763,7 +769,7 @@ u32 rt_transform_blocks(const void *mod, const void *exp, const u8 *src, u8 *dst
 /* localdecomp:end rt_transform_blocks */
 TEXT_FILL(1);
 /* localdecomp:start rt_sha1_init */
-/* rt_sha1_init: Initialize ctx from the SHA-1 state template and select its byte order mode. */
+/* Initialize ctx from the SHA-1 state template and select its byte order mode. */
 void rt_sha1_init(Sha1State *ctx)
 {
     *ctx = D_1A29A8;
@@ -771,7 +777,7 @@ void rt_sha1_init(Sha1State *ctx)
 }
 /* localdecomp:end rt_sha1_init */
 /* localdecomp:start rt_sha1_update */
-/* rt_sha1_update: Add len bytes of data to ctx, count bits and process complete 64-byte blocks. */
+/* Add len bytes of data to ctx, count bits and process complete 64-byte blocks. */
 void rt_sha1_update(Sha1State *ctx, const u8 *data, u32 len)
 {
     u32 lowCount;
@@ -808,8 +814,10 @@ void rt_sha1_update(Sha1State *ctx, const u8 *data, u32 len)
 }
 /* localdecomp:end rt_sha1_update */
 /* localdecomp:start rt_sha1_final */
-/* rt_sha1_final: Finish ctx with padding and the bit count. Write outLen bytes to out, zero
- * filling beyond the 20-byte digest. */
+/*
+ * Finish ctx with padding and the bit count. Write outLen bytes to out, zero filling beyond the
+ * 20-byte digest.
+ */
 void rt_sha1_final(Sha1State *ctx, u8 *out, u32 outLen)
 {
     s32 remaining;

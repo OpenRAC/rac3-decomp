@@ -12,79 +12,77 @@
 #include "names/levels/single/d_l01_001eaa00.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/gameplay/qwack_update.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/shared_effects_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/hero.h"
+#include "pvars/shared_effects.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/sound.h"
+#include "structs/globals_enemies.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_render.h"
 
 typedef struct {
     u8 pad0[8];
-    s32 w8;
+    s32 unk_08;
 } GsBufferAddresses;
-typedef struct {
-    u8 pad0[0x150];
-    s16 h150;
-    s16 h152;
-} ScreenSizeRecord;
-
 /* localdecomp:start func_L01_0037EFC8 */
 #include "vu0.h"
 #include "structs/weapon.h"
-typedef int Q_0037EFC8 __attribute__((mode(TI)));
 typedef vu0_v4 V_0037EFC8;
 typedef struct {
     V_0037EFC8 pos;            /* 0x00 */
     struct { u8 pad[0x20]; u8 state; } *target; /* 0x10 */
     f32 max;                   /* 0x14 */
     f32 left;                  /* 0x18 */
-    s16 h1C;                   /* 0x1C */
-    s16 h1E;                   /* 0x1E */
+    s16 unk_1C;                   /* 0x1C */
+    s16 unk_1E;                   /* 0x1E */
     u8 pad_20[0x44 - 0x20];
     s32 timer;                 /* 0x44 */
     f32 yaw;                   /* 0x48 */
     f32 pitch;                 /* 0x4C */
-    u8 f50[4];                 /* 0x50 */
+    u8 phase[4];                 /* 0x50 */
     f32 spin;                  /* 0x54 */
-} Vars_0037EFC8;
+} Vars;
 typedef struct {
     u8 pad_0[0x10];
     V_0037EFC8 pos;            /* 0x10 */
     u8 state;                  /* 0x20 */
     u8 pad_21[0x68 - 0x21];
-    Vars_0037EFC8 *vars;       /* 0x68 */
+    Vars *vars;       /* 0x68 */
     u8 pad_6C[0x7C - 0x6C];
-    s16 h7C;                   /* 0x7C */
+    s16 unk_7C;                   /* 0x7C */
     u8 pad_7E[0xC0 - 0x7E];
-    V_0037EFC8 vC0;            /* 0xC0 */
+    V_0037EFC8 unk_C0;            /* 0xC0 */
     V_0037EFC8 dir;            /* 0xD0 */
 } QwackMoby;
 typedef struct {
     u8 pad_0[0x6C0];
-    V_0037EFC8 v6C0;
+    V_0037EFC8 unk_6C0;
     u8 pad_6D0[0x1210 - 0x6D0];
     u32 buttons;               /* 0x1210 */
     u8 pad_1214[0x1224 - 0x1214];
-    s32 w1224;                 /* 0x1224 */
+    s32 unk_1224;                 /* 0x1224 */
     u8 pad_1228[0x16B0 - 0x1228];
     s32 mode;                  /* 0x16B0 */
     u8 pad_16B4[0x25C0 - 0x16B4];
     struct { u8 pad[0x34]; u16 flags; } *camera; /* 0x25C0 */
     s32 state;                 /* 0x25C4 */
     u8 pad_25C8[4];
-    u32 w25CC;                 /* 0x25CC */
+    u32 unk_25CC;                 /* 0x25CC */
     u8 pad_25D0[0x25E9 - 0x25D0];
-    u8 b25E9;                  /* 0x25E9 */
+    u8 unk_25E9;                  /* 0x25E9 */
     u8 pad_25EA[0x2874 - 0x25EA];
-    s16 h2874;                 /* 0x2874 */
+    s16 unk_2874;                 /* 0x2874 */
     u8 pad_2876[0x28BC - 0x2876];
     s32 wait;                  /* 0x28BC */
 } Hero_0037EFC8;
 typedef struct {
-    f32 f0, f4, f8, fC;
+    f32 fade, fade2, unk_08, unk_0C;
     V_0037EFC8 pos;
 } QwackBeamLight;
-typedef struct {
-    u8 pad_0[0xD0];
-    u8 bD0;
-    u8 pad_D1[0xDC - 0xD1];
-    QwackMoby *owner;
-} Snd_0037EFC8;
 extern Hero_0037EFC8 hero_0037EFC8;
 extern struct WeaponRow weapon_table_l01[];
 extern u8 item_weapon_rows[];
@@ -142,7 +140,7 @@ void qwack_update(QwackMoby *weapon) {
     V_0037EFC8 aim;
     V_0037EFC8 tmp[3];
     f32 mat[16] __attribute__((aligned(16)));
-    Vars_0037EFC8 *vars;
+    Vars *vars;
     s32 holding;
     s32 can_fire;
     s32 target;
@@ -152,7 +150,7 @@ void qwack_update(QwackMoby *weapon) {
     f32 *record;
 
     holding = 0;
-    if (hero_0037EFC8.w1224 == 3) {
+    if (hero_0037EFC8.unk_1224 == 3) {
         holding = 1;
     }
     vars = weapon->vars;
@@ -163,14 +161,14 @@ void qwack_update(QwackMoby *weapon) {
     }
     level = (weapon_table_l01 + item_weapon_rows[0x8F])->level;
     if (level == 3) {
-        weapon->h7C = 7;
+        weapon->unk_7C = 7;
     }
     if (level == 2) {
-        weapon->h7C = 3;
+        weapon->unk_7C = 3;
     } else if (level == 1) {
-        weapon->h7C = 1;
+        weapon->unk_7C = 1;
     }
-    timer_tick_short(&vars->h1C);
+    timer_tick_short(&vars->unk_1C);
     can_fire = 1;
     if (hero_0037EFC8.state == 0x1D) {
         if (timer_tick(&hero_0037EFC8.wait) == 0) {
@@ -179,26 +177,26 @@ void qwack_update(QwackMoby *weapon) {
     } else {
         hero_0037EFC8.wait = 0x21;
     }
-    vec_rotate_by_matrix(vars, &qwack_muzzle_offset, &weapon->vC0);
+    vec_rotate_by_matrix(vars, &qwack_muzzle_offset, &weapon->unk_C0);
     vec_add_ab(&vars->pos, &vars->pos, &weapon->pos);
     if (hero_0037EFC8.state == 1) {
         hero_change_state(0x1D, 1);
     }
-    *(Q_0037EFC8 *)&aim = 0;
+    *(vu0_q *)&aim = 0;
     if (hero_0037EFC8.state == 0x1D && (hero_0037EFC8.camera->flags & 1)) {
         copy_matrix_rows3(&tmp[0], game_camera);
         matrix_transpose_rotation(mat, &tmp[0]);
         aim.z = 1.0f;
         vec4_transform(&aim, &aim, mat);
-    } else if (hero_0037EFC8.h2874 == 1) {
+    } else if (hero_0037EFC8.unk_2874 == 1) {
         vec_scale(&aim, &weapon->dir, -1.0f);
     } else {
         aim.x = 1.0f;
-        vec_rotate_by_matrix(&aim, &aim, &hero_0037EFC8.v6C0);
+        vec_rotate_by_matrix(&aim, &aim, &hero_0037EFC8.unk_6C0);
     }
     vars->yaw = fast_atan2(aim.x, aim.y);
     vars->pitch = fast_atan2(vec_length_xy(&aim), aim.z);
-    *(Q_0037EFC8 *)&tmp[0] = *(Q_0037EFC8 *)&vars->pos;
+    *(vu0_q *)&tmp[0] = *(vu0_q *)&vars->pos;
     target = qwack_beam_target(weapon, &tmp[0], &vars->yaw, &vars->pitch);
     if (target != 0) {
         target_mark_draw(&tmp[0], target, 0);
@@ -210,15 +208,15 @@ void qwack_update(QwackMoby *weapon) {
             reticle_marker_add(0, weapon, 0xFF0FFF0F, &tmp[0], 0x26, -1, 4, fabs_asm(0.9f - dist), -ang, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
     }
-    if (hero_0037EFC8.w25CC < 2 && (D_001D52FC_sda->mask & hero_0037EFC8.buttons) != 0 && can_fire != 0) {
-        if (hero_0037EFC8.b25E9 == 0) {
+    if (hero_0037EFC8.unk_25CC < 2 && (D_001D52FC_sda->mask & hero_0037EFC8.buttons) != 0 && can_fire != 0) {
+        if (hero_0037EFC8.unk_25E9 == 0) {
             hero_fire_anim(-1);
         }
-        if (vars->h1E == 0) {
-            vars->h1E = 1;
+        if (vars->unk_1E == 0) {
+            vars->unk_1E = 1;
         }
-        if (vars->h1C == 0) {
-            vars->h1C = 12;
+        if (vars->unk_1C == 0) {
+            vars->unk_1C = 12;
         }
         timer_tick(&vars->timer);
         if (vars->target != 0) {
@@ -253,7 +251,7 @@ void qwack_update(QwackMoby *weapon) {
             qwack_target_health_fraction = 1.0f;
         }
         ang = lerp(qwack_lock_pulse_rate_min_health, qwack_lock_pulse_rate_full_health, qwack_target_health_fraction);
-        screen_gauge_show(1, colour_pulse_step(vars->f50, qwack_lock_pulse_color_a, qwack_lock_pulse_color_b, ang * 0.017453292f * 0.020000001f), 0, 0, qwack_target_health_fraction);
+        screen_gauge_show(1, colour_pulse_step(vars->phase, qwack_lock_pulse_color_a, qwack_lock_pulse_color_b, ang * 0.017453292f * 0.020000001f), 0, 0, qwack_target_health_fraction);
         if (vars->target != 0 && vars->left <= 0.0f) {
             moby_play_sound(1, 0, weapon);
             kill_level = (weapon_table_l01 + item_weapon_rows[0x8F])->level;
@@ -289,7 +287,7 @@ void qwack_update(QwackMoby *weapon) {
         }
     } else {
         vars->target = 0;
-        vars->h1E = 0;
+        vars->unk_1E = 0;
         vars->timer = 0;
         qwack_beam_needs_reset = 1;
         if (qwack_beam_light_slot >= 0) {
@@ -299,13 +297,13 @@ void qwack_update(QwackMoby *weapon) {
             x = tmp[1].x;
             y = tmp[1].y;
             z = tmp[1].z;
-            light_slots[qwack_beam_light_slot].f4 = fade;
+            light_slots[qwack_beam_light_slot].fade2 = fade;
             light_slots[qwack_beam_light_slot].pos.x = x;
             light_slots[qwack_beam_light_slot].pos.y = y;
             light_slots[qwack_beam_light_slot].pos.z = z;
             light_slots[qwack_beam_light_slot].pos.w = 7.5f;
-            light_slots[qwack_beam_light_slot].f8 = fade * 0.25f;
-            light_slots[qwack_beam_light_slot].f0 = fade;
+            light_slots[qwack_beam_light_slot].unk_08 = fade * 0.25f;
+            light_slots[qwack_beam_light_slot].fade = fade;
             if (timer_tick(&qwack_beam_light_fade_frames) != 0) {
                 light_remove(qwack_beam_light_slot);
                 qwack_beam_light_slot = -1;
@@ -316,7 +314,7 @@ void qwack_update(QwackMoby *weapon) {
             }
         }
         if (qwack_beam_sound_slot >= 0) {
-            if (qwack_beam_sound_slot != -1 && ((Snd_0037EFC8 *)(sound_slots_base_0037EFC8 + qwack_beam_sound_slot * 128))->owner == weapon && ((Snd_0037EFC8 *)(sound_slots_base_0037EFC8 + qwack_beam_sound_slot * 128))->bD0 != 0) {
+            if (qwack_beam_sound_slot != -1 && ((struct SoundSlot *)(sound_slots_base_0037EFC8 + qwack_beam_sound_slot * 128))->owner == weapon && ((struct SoundSlot *)(sound_slots_base_0037EFC8 + qwack_beam_sound_slot * 128))->state != 0) {
                 sound_stop(qwack_beam_sound_slot);
             }
             qwack_beam_sound_slot = -1;
@@ -331,18 +329,16 @@ void qwack_update(QwackMoby *weapon) {
 /* localdecomp:end func_L01_0037EFC8 */
 
 /* localdecomp:start func_L01_0037F860 */
-typedef int Q_0037F860 __attribute__((mode(TI)));
-typedef struct {f32 x,y,z,w;} __attribute__((aligned(16))) V_0037F860;
 extern s32 qwack_beam_needs_reset;
 extern f32 qwack_beam_range;
 extern f32 qwack_beam_segment_length;
-extern Q_0037F860 qwack_beam_points[];
+extern vu0_q qwack_beam_points[];
 extern s32 qwack_beam_tex_length_scroll,qwack_beam_tex_around_scroll_a,qwack_beam_tex_around_scroll_b;
 extern s32 qwack_beam_spiral_phase;
 extern s32 qwack_pulse_spawn_timer;
 extern u8 qwack_pulse_active[3] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E80, 16");
-extern Q_0037F860 qwack_pulse_directions[3] __attribute__((section(".sdata")));
+extern vu0_q qwack_pulse_directions[3] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E10, 48");
 __asm__(".extern D_L01_001DDB84, 4");
 __asm__(".extern D_L01_001E1DD0, 4");
@@ -355,16 +351,16 @@ __asm__(".extern D_L01_001E1E84, 16");
 /* Lays the Qwack-O-Ray beam out afresh, if `qwack_beam_needs_reset` asks for it: 12 points in a straight
    line from the muzzle, one twelfth of the range apart, with the texture scrolls and the three
    pulses cleared. */
-void qwack_beam_reset(u8 *weapon) {
- extern void vec_scale(Q_0037F860 *,Q_0037F860 *,f32);
- V_0037F860 segment;
- Q_0037F860 *vars=*(Q_0037F860 **)(weapon+0x68);
+void qwack_beam_reset(struct QwackBeamWeapon *weapon) {
+ extern void vec_scale(vu0_q *,vu0_q *,f32);
+ vu0_v4 segment;
+ vu0_q *vars=weapon->unk_68;
  s32 i,j;
- Q_0037F860 *point;
+ vu0_q *point;
  if(qwack_beam_needs_reset) {
   qwack_beam_needs_reset=0;
   qwack_beam_segment_length=qwack_beam_range/12.0f;
-  vec_scale((Q_0037F860 *)&segment,(Q_0037F860 *)(weapon+0xC0),-qwack_beam_segment_length);
+  vec_scale((vu0_q *)&segment,&weapon->unk_C0,-qwack_beam_segment_length);
   qwack_beam_points[0]=vars[0];
   point=qwack_beam_points+1;
   i=10;
@@ -377,7 +373,7 @@ void qwack_beam_reset(u8 *weapon) {
   qwack_beam_tex_length_scroll=0;qwack_beam_tex_around_scroll_a=0;qwack_beam_tex_around_scroll_b=0;
   qwack_beam_spiral_phase=0;qwack_pulse_spawn_timer=0;
   for(j=0;j<3;j++) {
-   qwack_pulse_directions[j]=*(Q_0037F860 *)&segment;
+   qwack_pulse_directions[j]=*(vu0_q *)&segment;
    qwack_pulse_active[j]=0;
   }
  }
@@ -388,30 +384,15 @@ void qwack_beam_reset(u8 *weapon) {
 #include "vu0.h"
 #include "structs/weapon.h"
 typedef struct {
-    Q_0037F860 pos;     /* 0x00 */
+    vu0_q pos;     /* 0x00 */
     u8 *target;         /* 0x10 */
     u8 pad_14[0x48 - 0x14];
     f32 yaw;            /* 0x48 */
     f32 pitch;          /* 0x4C */
 } Vars_0037F948;
-typedef struct {
-    u8 pad_0[0x18];
-    u8 *moby;           /* 0x18 */
-    u8 pad_1C[4];
-    Q_0037F860 pos;     /* 0x20 */
-} Hit_0037F948;
-typedef struct {
-    u8 pad_0[0x25C0];
-    u8 *moby;           /* 0x25C0 */
-} Hero_0037F948;
-extern f32 qwack_beam_range;
 extern f32 qwack_beam_segment_length_0037F948;
 __asm__(".extern D_L01_001E1DD0_0037F948, 16");
-extern Q_0037F860 qwack_beam_points[];
-extern s32 qwack_pulse_spawn_timer;
-extern u8 qwack_pulse_active[3] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E80, 16");
-extern Q_0037F860 qwack_pulse_directions[3] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E10, 48");
 __asm__(".extern D_L01_001DDB84, 4");
 __asm__(".extern D_L01_001E1E84, 16");
@@ -419,7 +400,7 @@ extern f32 qwack_pulse_sizes[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E70, 12");
 extern f32 qwack_pulse_alphas[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E50, 12");
-extern Q_0037F860 qwack_pulse_positions[] __attribute__((section(".sdata")));
+extern vu0_q qwack_pulse_positions[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1DE0, 48");
 extern s32 qwack_pulse_timers[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E40, 12");
@@ -429,13 +410,11 @@ extern f32 qwack_beam_spiral_phase_0037F948;
 __asm__(".extern D_L01_001E1DD4_0037F948, 16");
 extern s8 qwack_pulse_start_alpha;
 __asm__(".extern D_L01_001DDC33, 16");
-extern Q_0037F860 qwack_beam_spiral_path_a[];
-extern Q_0037F860 qwack_beam_spiral_path_b[];
-extern Q_0037F860 qwack_beam_tube_rings[][20];
-extern Hit_0037F948 coll_result_0037F948;
-extern Hero_0037F948 hero_0037F948;
-extern struct WeaponRow weapon_table_l01[];
-extern u8 item_weapon_rows[];
+extern vu0_q qwack_beam_spiral_path_a[];
+extern vu0_q qwack_beam_spiral_path_b[];
+extern vu0_q qwack_beam_tube_rings[][20];
+extern struct CollResult coll_result_0037F948;
+extern struct Hero hero_0037F948;
 extern u8 hero_gravity_down[];
 extern u8 *particle_type_textures[];
 extern u8 zero_vector[8];
@@ -443,6 +422,15 @@ extern f32 qwack_beam_segment_fraction, qwack_beam_spiral_turn_speed, qwack_beam
 extern f32 qwack_beam_spiral_start_radius, qwack_beam_spiral_end_radius, qwack_spark_speed, qwack_spark_spread_angle, qwack_spark_start_offset, qwack_pulse_speed;
 extern f32 qwack_pulse_end_size, qwack_pulse_start_size, qwack_pulse_alpha_fade;
 extern s32 qwack_beam_bend_start_point, qwack_pulse_interval, qwack_pulse_lifetime, qwack_pulse_fade_time;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x98];
+    /* 0x98 */ s32 collision;
+    /* 0x9C */ u8 pad_9C[0xE];
+    /* 0xAA */ s16 oclass;
+} QwackUpdateHitMoby;
+
+
 __asm__(".extern D_L01_001DDBC0, 4");
 __asm__(".extern D_L01_001DDBC4, 4");
 __asm__(".extern D_L01_001DDBC8, 4");
@@ -516,7 +504,7 @@ static __inline__ u8 level_0037F948(void) {
    first thing in the way), bends its 12 points towards that end, builds the three spiral paths
    round them, spawns sparks and runs the pulses traveling along it. */
 void qwack_beam_update(void *obj) {
-    extern void qwack_beam_reset(u8 *);
+    extern void qwack_beam_reset(struct QwackBeamWeapon *);
     extern void qwack_beam_draw(u8 *);
     extern f32 angle_wrap(f32);
     extern void vec_set_length(void *, void *, f32);
@@ -540,16 +528,16 @@ void qwack_beam_update(void *obj) {
     extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
     extern u8 *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
     extern s32 timer_tick(void *);
-    V_0037F860 bend;
-    V_0037F860 seg;
-    V_0037F860 up;
-    V_0037F860 end_point;
-    V_0037F860 tmp;
+    vu0_v4 bend;
+    vu0_v4 seg;
+    vu0_v4 up;
+    vu0_v4 end_point;
+    vu0_v4 tmp;
     u8 *hits[128];
-    V_0037F860 dir;
-    V_0037F860 a;
-    u8 *weapon = obj;
-    Vars_0037F948 *vars = *(Vars_0037F948 **)(weapon + 0x68);
+    vu0_v4 dir;
+    vu0_v4 a;
+    struct QwackBeamWeapon *weapon = obj;
+    Vars_0037F948 *vars = weapon->unk_68;
     f32 *record;
     f32 reach;
     f32 size;
@@ -568,7 +556,7 @@ void qwack_beam_update(void *obj) {
     up.w = 1.0f;
     qwack_beam_reset(weapon);
     qwack_beam_spiral_phase_0037F948 = angle_wrap(qwack_beam_spiral_phase_0037F948 + qwack_beam_spiral_turn_speed);
-    vec_set_length(&bend, weapon + 0xD0, -qwack_beam_segment_length_0037F948);
+    vec_set_length(&bend, &weapon->unk_D0, -qwack_beam_segment_length_0037F948);
     if (vars->target != 0 && (record = moby_damage_record(vars->target)) != 0) {
         vec_scale(&tmp, vars->target + 0xE0, record[4]);
         vadd_ba_0037F948(&end_point, vars->target + 0x10, &tmp);
@@ -580,25 +568,25 @@ void qwack_beam_update(void *obj) {
     reach = qwack_beam_range;
     tries = 0;
     if (vars->target == 0) {
-        *(Q_0037F860 *)&tmp = *(Q_0037F860 *)vars;
+        *(vu0_q *)&tmp = *(vu0_q *)vars;
         /* Mobys of classes 0x1BC3 and 0x189B do not stop the beam: each has its word at +0x98
            cleared and the line is traced again; the words are restored afterwards. */
-        while (coll_line(&tmp, &end_point, 20, hero_0037F948.moby, 0) != 0 && ++tries < 7) {
-            u8 *hit_moby = coll_result_0037F948.moby;
-            V_0037F860 b;
+        while (coll_line(&tmp, &end_point, 20, (u8 *)hero_0037F948.body_moby, 0) != 0 && ++tries < 7) {
+            QwackUpdateHitMoby *hit_moby = (u8 *)coll_result_0037F948.moby;
+            vu0_v4 b;
             f32 d;
 
-            if (hit_moby != 0 && (*(s16 *)(hit_moby + 0xAA) == 0x1BC3 || *(s16 *)(hit_moby + 0xAA) == 0x189B)) {
+            if (hit_moby != 0 && (hit_moby->oclass == 0x1BC3 || hit_moby->oclass == 0x189B)) {
                 hits[pass_count++] = hit_moby;
-                *(s32 *)(hit_moby + 0x98) = 0;
+                hit_moby->collision = 0;
                 if (pass_count < 128) {
-                    *(Q_0037F860 *)&tmp = coll_result_0037F948.pos;
+                    *(vu0_q *)&tmp = *(vu0_q *)&coll_result_0037F948.pos;
                     continue;
                 }
             }
-            vec_sub_ba(&dir, vars, &coll_result_0037F948.pos);
-            d = vec3_dot(hero_0037F948.moby + 0xE0, &dir);
-            vec_scale(&a, hero_0037F948.moby + 0xE0, d);
+            vec_sub_ba(&dir, vars, &*(vu0_q *)&coll_result_0037F948.pos);
+            d = vec3_dot((u8 *)hero_0037F948.body_moby + 0xE0, &dir);
+            vec_scale(&a, (u8 *)hero_0037F948.body_moby + 0xE0, d);
             vec_sub_ab(&b, &dir, &a);
             reach = vec_length(&b);
             break;
@@ -607,26 +595,26 @@ void qwack_beam_update(void *obj) {
             s32 h;
 
             for (h = 0; h < pass_count; h++) {
-                *(s32 *)(hits[h] + 0x98) = *(s32 *)(*(u8 **)(hits[h] + 0x24) + 0x10);
+                ((struct QwackBeamHits *)hits[h])->unk_98 = ((QwackBeamHitsUnk24 *)((struct QwackBeamHits *)hits[h])->unk_24)->unk_10;
             }
         }
     } else {
         f32 d;
 
         vec_sub_ba(&tmp, vars, vars->target + 0x10);
-        d = vec3_dot(hero_0037F948.moby + 0xE0, &tmp);
-        vec_scale(&dir, hero_0037F948.moby + 0xE0, d);
+        d = vec3_dot((u8 *)hero_0037F948.body_moby + 0xE0, &tmp);
+        vec_scale(&dir, (u8 *)hero_0037F948.body_moby + 0xE0, d);
         vec_sub_ab(&a, &tmp, &dir);
         reach = vec_length(&a);
     }
     qwack_beam_segment_length_0037F948 = reach * qwack_beam_segment_fraction;
-    qwack_beam_points[0] = *(Q_0037F860 *)vars;
-    qwack_beam_spiral_path_a[0] = *(Q_0037F860 *)vars;
-    qwack_beam_spiral_path_b[0] = *(Q_0037F860 *)vars;
+    qwack_beam_points[0] = *(vu0_q *)vars;
+    qwack_beam_spiral_path_a[0] = *(vu0_q *)vars;
+    qwack_beam_spiral_path_b[0] = *(vu0_q *)vars;
     for (i = 1; i < 12; i++) {
         {
-        V_0037F860 b;
-        V_0037F860 mat[4];
+        vu0_v4 b;
+        vu0_v4 mat[4];
         f32 t;
         f32 s;
         f32 len;
@@ -657,7 +645,7 @@ void qwack_beam_update(void *obj) {
             vec_rotate_axis(&b, &a, &dir, (f32)j * qwack_beam_tube_side_angle);
             vec_add_ab(&qwack_beam_tube_rings[i][j], &b, &qwack_beam_points[i]);
         }
-        *(Q_0037F860 *)&mat[3] = qwack_beam_points[i];
+        *(vu0_q *)&mat[3] = qwack_beam_points[i];
         vec_set_length(&mat[0], &dir, 1.0f);
         vec_set_length(&mat[1], &a, 1.0f);
         vec3_cross(&mat[2], &mat[1], &mat[0]);
@@ -683,7 +671,7 @@ void qwack_beam_update(void *obj) {
         color_b = 0x7F104FFF;
     }
     if (rand_below(2) == 0) {
-        *(Q_0037F860 *)&tmp = *(qwack_beam_spiral_path_a + 11);
+        *(vu0_q *)&tmp = *(qwack_beam_spiral_path_a + 11);
         particle = particle_spawn_sparkle(&tmp, 25, size * 0.1f, size, color_a, 0, spin_dir, zero_vector, 0.003f, 1);
         if (particle != 0) {
             particle[2] = particle_type_textures[97][7];
@@ -695,7 +683,7 @@ void qwack_beam_update(void *obj) {
         }
     }
     if (rand_below(2) == 0) {
-        *(Q_0037F860 *)&tmp = *(qwack_beam_spiral_path_b + 11);
+        *(vu0_q *)&tmp = *(qwack_beam_spiral_path_b + 11);
         particle = particle_spawn_sparkle(&tmp, 25, size * 0.1f, size, color_b, 0, spin_dir, zero_vector, 0.003f, 1);
         if (particle != 0) {
             particle[2] = particle_type_textures[97][7];
@@ -718,7 +706,7 @@ void qwack_beam_update(void *obj) {
         s32 cnt;
         f32 r1;
 
-        vec_set_length(&a, weapon + 0xD0, qwack_spark_start_offset);
+        vec_set_length(&a, &weapon->unk_D0, qwack_spark_start_offset);
         vec_add_ab(&tmp, &qwack_beam_points[0], &a);
         k0 = 0x7FFF7F30;
         k1 = 0x7FFF6400;
@@ -734,8 +722,8 @@ void qwack_beam_update(void *obj) {
         }
         {
             s32 cols[5] = {k0, k1, k2, k3, k4};
-            V_0037F860 d;
-            V_0037F860 e;
+            vu0_v4 d;
+            vu0_v4 e;
 
             sel = cols[rand_below(5)];
             r1 = rand_range_signed(0.0f, qwack_spark_spread_angle);
@@ -765,7 +753,7 @@ void qwack_beam_update(void *obj) {
                 qwack_pulse_distances[k] = 0.0f;
                 qwack_pulse_sizes[k] = qwack_pulse_start_size;
                 qwack_pulse_alphas[k] = (f32)qwack_pulse_start_alpha;
-                qwack_pulse_positions[k] = *(Q_0037F860 *)vars;
+                qwack_pulse_positions[k] = *(vu0_q *)vars;
                 vec_sub_ba(&a, &qwack_beam_points[1], &qwack_beam_points[0]);
                 vec_set_length(&qwack_pulse_directions[k], &a, 1.0f);
                 break;
@@ -777,7 +765,7 @@ void qwack_beam_update(void *obj) {
             if (timer_tick(&qwack_pulse_timers[q]) != 0) {
                 qwack_pulse_active[q] = 0;
             } else {
-                V_0037F860 b;
+                vu0_v4 b;
                 f32 step;
                 f32 frac;
                 f32 rem;
@@ -823,34 +811,16 @@ void qwack_beam_update(void *obj) {
 /* localdecomp:end func_L01_0037F948 */
 
 /* localdecomp:start func_L01_00380880 */
-/* the level copy of `morph_beam_draw` (src/levels/shared/L39_00524E00.c), with its constants in $gp globals */
+/* the level copy of `morph_beam_draw` (src/levels/shared/network/mp_is_valid_target.c), with its constants in $gp globals */
 #include "vu0.h"
-typedef struct {
-    vu0_v4 pos[4];
-    u32 col[4];
-    f32 uv[4][2];
-    long a;
-    long tex;
-    long c;
-    long d;
-} QwackTubeQuad;
-typedef struct QwackWeaponRow {
-    u8 pad0;
-    u8 b1;
-    u8 pad2[0xF0 - 2];
-} QwackWeaponRow;
-typedef struct I_00380880 {
-    u8 pad0[0x8F];
-    u8 b8F;
-} I_00380880;
-extern I_00380880 item_weapon_rows_00380880;
-extern QwackWeaponRow weapon_table_l01_00380880[];
+extern struct ItemWeaponRows item_weapon_rows_00380880;
+extern struct WeaponRow weapon_table_l01_00380880[];
 extern vu0_v4 qwack_beam_spiral_path_a_00380880[];
 extern vu0_v4 qwack_beam_spiral_path_b_00380880[];
 extern vu0_v4 D_L01_0028F6A0_00380880[][20];
 extern vu0_v4 camera_position_00380880;
 extern void qwack_beam_spiral_draw(vu0_v4 *, s32, s32, s32, s32, f32, f32, f32);
-extern void qwack_beam_pulses_draw(u8 *);
+extern void qwack_beam_pulses_draw(struct Moby *);
 extern void qwack_muzzle_glow_draw(u8 *);
 extern long fx_tex0(s32);
 extern void vec3_cross(void *, void *, void *);
@@ -916,7 +886,7 @@ void qwack_beam_draw(u8 *weapon) {
     if (qwack_spiral_tex_scroll <= -8.0f) qwack_spiral_tex_scroll += 8.0f;
     color_a = 0xFF3F10;
     color_b = 0x7F1010;
-    if ((weapon_table_l01_00380880 + item_weapon_rows_00380880.b8F)->b1 >= 4) {
+    if ((weapon_table_l01_00380880 + item_weapon_rows_00380880.unk_8F)->level >= 4) {
         color_a = 0x103FFF;
         color_b = 0x4080FF;
     }
@@ -924,7 +894,7 @@ void qwack_beam_draw(u8 *weapon) {
     qwack_beam_spiral_draw(qwack_beam_spiral_path_b_00380880, qwack_spiral_ribbon_alpha, qwack_spiral_core_alpha, 0xC, color_b, qwack_spiral_ribbon_half_width, qwack_spiral_core_half_width, qwack_spiral_core_end_stretch);
     qwack_beam_pulses_draw(weapon);
     qwack_muzzle_glow_draw(weapon);
-    color = (weapon_table_l01_00380880 + item_weapon_rows_00380880.b8F)->b1 >= 4 ? qwack_tube_color_upgraded : qwack_tube_color;
+    color = (weapon_table_l01_00380880 + item_weapon_rows_00380880.unk_8F)->level >= 4 ? qwack_tube_color_upgraded : qwack_tube_color;
     quad.tex = fx_tex0(qwack_tube_texture);
     quad.c = 0xFF9000000260;
     quad.d = 0x8000000048;
@@ -992,15 +962,6 @@ void qwack_beam_draw(u8 *weapon) {
 
 /* localdecomp:start func_L01_00380CE0 */
 #include "vu0.h"
-typedef struct {
-    vu0_v4 pos[4];
-    u32 col[4];
-    f32 uv[4][2];
-    long a;
-    long tex;
-    long c;
-    long d;
-} QwackSpiralQuad;
 __asm__(".extern D_L01_001DDC6C, 4");
 __asm__(".extern D_L01_001DDC70, 4");
 __asm__(".extern D_L01_001DDC50, 4");
@@ -1018,11 +979,11 @@ void qwack_beam_spiral_draw(vu0_v4 *points, s32 ribbon_alpha, s32 core_alpha, s3
     extern long fx_tex0(s32);
     extern void vec3_cross(void *, void *, void *);
     extern f32 vec_length(void *);
-    extern void vec_scale(Q_0037F860 *, Q_0037F860 *, f32);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void fx_quad_draw(void *, s32, s32);
     extern void packet_set_gs_register(s32 reg, long value);
-    QwackSpiralQuad ribbon_quad;
-    QwackSpiralQuad core_quad;
+    QwackTubeQuad ribbon_quad;
+    QwackTubeQuad core_quad;
     vu0_v4 side;
     vu0_v4 h;
     vu0_v4 d0;
@@ -1079,7 +1040,7 @@ void qwack_beam_spiral_draw(vu0_v4 *points, s32 ribbon_alpha, s32 core_alpha, s3
     if (l0 != 0.0f) {
         l0 = 1.0f / l0;
     }
-    vec_scale((Q_0037F860 *)&side, (Q_0037F860 *)&side, qwack_spiral_ribbon_half_width * l0);
+    vec_scale((vu0_q *)&side, (vu0_q *)&side, qwack_spiral_ribbon_half_width * l0);
     vec_add_ba(&ribbon_quad.pos[0], &points[0], &side);
     vec_sub_ab(&ribbon_quad.pos[1], &points[0], &side);
 
@@ -1092,7 +1053,7 @@ void qwack_beam_spiral_draw(vu0_v4 *points, s32 ribbon_alpha, s32 core_alpha, s3
         if (l1 != 0.0f) {
             l1 = 1.0f / l1;
         }
-        vec_scale((Q_0037F860 *)&side, (Q_0037F860 *)&side, qwack_spiral_ribbon_half_width * l1);
+        vec_scale((vu0_q *)&side, (vu0_q *)&side, qwack_spiral_ribbon_half_width * l1);
         vec_add_ba(&ribbon_quad.pos[2], p, &side);
         vec_sub_ab(&ribbon_quad.pos[3], p, &side);
         if (i == 1) {
@@ -1117,19 +1078,19 @@ void qwack_beam_spiral_draw(vu0_v4 *points, s32 ribbon_alpha, s32 core_alpha, s3
             if (lb == 0.0f) {
                 b = a;
             } else {
-                vec_scale((Q_0037F860 *)&b, (Q_0037F860 *)&b, la / lb);
+                vec_scale((vu0_q *)&b, (vu0_q *)&b, la / lb);
             }
         } else {
             if (la == 0.0f) {
                 a = b;
             } else {
-                vec_scale((Q_0037F860 *)&a, (Q_0037F860 *)&a, lb / la);
+                vec_scale((vu0_q *)&a, (vu0_q *)&a, lb / la);
             }
         }
         vec_add_ba(&e, &camera_position_00380CE0, &a);
         vec_add_ab(&f, &camera_position_00380CE0, &b);
         vec_sub_ba(&d1, &f, &e);
-        vec_scale((Q_0037F860 *)&g, (Q_0037F860 *)&d1, width);
+        vec_scale((vu0_q *)&g, (vu0_q *)&d1, width);
         vec_sub_ab(&e, &e, &g);
         vec_add_ab(&f, &f, &g);
         vec_sub_ba(&d2, &camera_position_00380CE0, &e);
@@ -1142,7 +1103,7 @@ void qwack_beam_spiral_draw(vu0_v4 *points, s32 ribbon_alpha, s32 core_alpha, s3
            alloc gives height $f22 before width, as retail; rac2 precedent for the same effect:
            src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs count deeper) */
         do {
-            vec_scale((Q_0037F860 *)&h, (Q_0037F860 *)&side, height * len);
+            vec_scale((vu0_q *)&h, (vu0_q *)&side, height * len);
         } while (0);
         vec_add_ba(&core_quad.pos[0], &e, &h);
         vec_sub_ab(&core_quad.pos[1], &e, &h);
@@ -1164,47 +1125,42 @@ void qwack_beam_spiral_draw(vu0_v4 *points, s32 ribbon_alpha, s32 core_alpha, s3
 /* localdecomp:start func_L01_003812B0 */
 #include "structs/weapon.h"
 typedef struct {
-    Q_0037F860 v[4];
+    vu0_q v[4];
     s32 c[4];
     f32 uv[8];
-    long t70, tex0, t80, t88;
+    long unk_70, tex0, unk_80, unk_88;
 } QwackPulseQuad;
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
 __asm__(".extern D_L01_001DDC30, 4");
 __asm__(".extern D_L01_001DDC34, 4");
 extern s32 qwack_pulse_color;
 extern s32 qwack_pulse_color_upgraded;
-extern Q_0037F860 qwack_quad_corners[] __attribute__((section(".sdata")));
+extern vu0_q qwack_quad_corners[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DDC80, 4");
-extern f32 qwack_pulse_sizes[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E70, 12");
-extern f32 qwack_pulse_alphas[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E50, 12");
-extern Q_0037F860 qwack_pulse_positions[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1DE0, 48");
-extern Q_0037F860 hero_gravity_down_3812B0;
+extern vu0_q hero_gravity_down_3812B0;
 /* Draws the beam's pulses that are active (up to three), each a textured square turned along its
    direction of travel, with its own size and alpha. */
-void qwack_beam_pulses_draw(u8 *moby) {
+void qwack_beam_pulses_draw(struct Moby *moby) {
     extern long fx_tex0(s32);
-    extern void vec_scale(Q_0037F860 *, Q_0037F860 *, f32);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void vec_set_length(void *, void *, f32);
     extern void vec3_cross(void *, void *, void *);
     extern void vec4_transform(void *, void *, void *);
     extern void fx_quad_draw(void *, s32, s32);
     QwackPulseQuad quad;
-    Q_0037F860 matrix[4];
-    Q_0037F860 scaled;
+    vu0_q matrix[4];
+    vu0_q scaled;
     s32 base_color;
     s32 i;
     s32 corner;
     s32 alpha;
 
     quad.tex0 = fx_tex0(8);
-    quad.t88 = 0x8000000048L;
-    quad.t80 = 0xFF9000000260L;
-    quad.t70 = 0;
+    quad.unk_88 = 0x8000000048L;
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_70 = 0;
     quad.uv[0] = 0.0f;
     quad.uv[1] = 0.0f;
     quad.uv[2] = 0.0f;
@@ -1235,10 +1191,7 @@ void qwack_beam_pulses_draw(u8 *moby) {
 
 /* localdecomp:start func_L01_00381500 */
 #include "vu0.h"
-typedef int Q_00381500 __attribute__((mode(TI)));
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_00381500;
-typedef struct { Q_00381500 pos[4]; s32 color[4]; f32 uv[8]; long zero, texture, tex1, alpha; } QwackGlowQuad;
-extern Q_00381500 qwack_quad_corners[] __attribute__((section(".sdata")));
+typedef struct { vu0_q pos[4]; s32 color[4]; f32 uv[8]; long zero, texture, tex1, alpha; } QwackGlowQuad;
 __asm__(".extern D_L01_001DDC80, 4");
 extern f32 qwack_muzzle_glow_size;
 extern f32 qwack_muzzle_glow_white_size;
@@ -1248,21 +1201,21 @@ __asm__(".extern D_L01_001DDCC0, 4");
 __asm__(".extern D_L01_001DDCC4, 4");
 __asm__(".extern D_L01_001DDCC8, 4");
 __asm__(".extern D_L01_001DDCCC, 4");
-extern V_00381500 qwack_beam_points_00381500;
-extern V_00381500 camera_position_00381500;
-extern Q_00381500 hero_gravity_down_00381500;
+extern vu0_v4 qwack_beam_points_00381500;
+extern vu0_v4 camera_position_00381500;
+extern vu0_q hero_gravity_down_00381500;
 /* Draws the Qwack-O-Ray's muzzle glow: two textured squares of different sizes facing the
    camera, just off the beam's first point, the first tinted and the second white. */
 void qwack_muzzle_glow_draw(u8 *moby) {
     extern long fx_tex0(s32);
-    extern void vec_scale_00381500(Q_00381500 *, Q_00381500 *, f32);
+    extern void vec_scale_00381500(vu0_q *, vu0_q *, f32);
     extern void vec_set_length(void *, void *, f32);
     extern void vec3_cross(void *, void *, void *);
     extern void vec4_transform(void *, void *, void *);
     extern void fx_quad_draw(void *, s32, s32);
     QwackGlowQuad quad;
-    Q_00381500 matrix[4];
-    struct { Q_00381500 temp, dir; } v;
+    vu0_q matrix[4];
+    struct { vu0_q temp, dir; } v;
     s32 i;
     quad.texture = fx_tex0(11);
     quad.alpha = 0x8000000048L;
@@ -1298,71 +1251,36 @@ void qwack_muzzle_glow_draw(u8 *moby) {
 /* localdecomp:start func_L01_00381720 */
 #include "vu0.h"
 #include "structs/weapon.h"
-typedef int Q_00381720 __attribute__((mode(TI)));
-typedef struct {
-    f32 rate;                  /* 0x00 */
-    u8 pad_04[0x10 - 0x04];
-    u8 *target;                /* 0x10 */
-    u8 pad_14[0x1C - 0x14];
-    s16 light;                 /* 0x1C */
-    s16 glow;                  /* 0x1E */
-    s32 w20;                   /* 0x20 */
-    s32 sound;                 /* 0x24 */
-    f32 spin;                  /* 0x28 */
-} RynoVars;
-typedef struct {
-    f32 f0, f4, f8, fC;
-    vu0_v4 pos;
-} Slot_00381720;
-typedef struct {
-    u8 pad_0[0x80];
-    vu0_v4 v80;                /* 0x80 */
-    u8 pad_90[0xE0 - 0x90];
-    vu0_v4 vE0;                /* 0xE0 */
-    u8 pad_F0[0x6F0 - 0xF0];
-    vu0_v4 v6F0;               /* 0x6F0 */
-    u8 pad_700[0xBD8 - 0x700];
-    u8 *wBD8;                  /* 0xBD8 */
-    u8 pad_BDC[0x1210 - 0xBDC];
-    u32 buttons;               /* 0x1210 */
-    u8 pad_1214[0x1220 - 0x1214];
-    s32 w1220;                 /* 0x1220 */
-    u8 pad_1224[0x1430 - 0x1224];
-    u8 *w1430;                 /* 0x1430 */
-    u8 pad_1434[0x16B0 - 0x1434];
-    s32 mode;                  /* 0x16B0 */
-    u8 pad_16B4[0x25C0 - 0x16B4];
-    u8 *moby;                  /* 0x25C0 */
-    s32 state;                 /* 0x25C4 */
-    u8 pad_25C8[0x25E9 - 0x25C8];
-    u8 b25E9;                  /* 0x25E9 */
-    u8 pad_25EA[0x25ED - 0x25EA];
-    u8 b25ED;                  /* 0x25ED */
-    u8 pad_25EE[0x2874 - 0x25EE];
-    s16 h2874;                 /* 0x2874 */
-    u8 pad_2876[0x28BC - 0x2876];
-    s32 wait;                  /* 0x28BC */
-} Hero_00381720;
-extern Hero_00381720 hero_00381720;
-extern struct WeaponRow weapon_table_l01[];
-extern u8 item_weapon_rows[];
+extern RynoUpdateHero hero_00381720;
 extern vu0_v4 camera_forward;
 extern vu0_v4 camera_position_00381720;
 extern u8 *ball_touched_mobys_00381720[];
 extern u8 ryno_fire_rumble_pattern[];
-/* Small data as retail addresses them (docs/build/globals.md), as the sibling declares `qwack_muzzle_offset`:
-   without .sdata on `zero_vector` 321 diff, on `ryno_muzzle_offset` 203, without the size hint 201. */
 extern vu0_v4 zero_vector_00381720 __attribute__((section(".sdata")));
-extern Slot_00381720 light_slots_00381720[];
+extern struct LightSlots light_slots_00381720[];
 extern u8 ryno_muzzle_offset_00381720[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DDCE0_00381720, 8");
 extern s32 level_custom_gravity;
 extern s32 game_mode_current;
 extern s32 ryno_volley_fired;
 extern s32 ryno_warp_timer;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ void *unk_68;
+    /* 0x6C */ u8 pad_6C[0x10];
+    /* 0x7C */ s16 unk_7C;
+} QwackUpdateWeapon;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xB8];
+    /* 0xB8 */ u8 *weapon;
+} QwackUpdateMissile;
+
+
 extern struct { u8 pad[0x18]; u8 *moby; } D_L01_001EAA00_00381720;
 /* The pad block behind $gp slot `hero_pad` (the file's D_001D52FC_sda names only the 0x1A0 mask):
-   one alias for all three reads, as src/levels/03_starship_phoenix/L03_00397698.c does. */
+   one alias for all three reads, as src/levels/03_starship_phoenix/gameplay/vidcomic/vidcomic_console_update.c does. */
 extern struct { u8 pad[0x1A0]; u32 mask; u32 w1A4; } *D_001D52FC_sda_00381720;
 
 /* Returns the current weapon table row of item 0x97, the RY3NO. */
@@ -1422,13 +1340,13 @@ void ryno_update(u8 *weapon) {
     s32 best;
     s32 claimed;
     s32 missile_count;
-    RynoVars *vars;
+    struct RynoVars *vars;
     u8 *target;
-    u8 *other;
-    u8 *missile;
+    struct BallTouchedMoby *other;
+    QwackUpdateMissile *missile;
     f32 *rec;
     f32 *damage_record;
-    Slot_00381720 *light_slot;
+    struct LightSlots *light_slot;
     s32 can_fire;
     s32 max_targets;
     s32 near_count;
@@ -1442,12 +1360,12 @@ void ryno_update(u8 *weapon) {
     f32 aim_height;
     f32 c0, c1, c2;
 
-    vars = *(RynoVars **)(weapon + 0x68);
+    vars = ((RynoUpdateRynoVars *)((QwackUpdateWeapon *)weapon)->unk_68);
     if (weapon[0x20] == 0) {
         vars->glow = 0;
         vars->light = -1;
         vars->target = 0;
-        vars->w20 = 0;
+        vars->unk_20 = 0;
         weapon[0x20] = 1;
         vars->sound = -1;
     }
@@ -1463,31 +1381,31 @@ void ryno_update(u8 *weapon) {
     } else {
         hero_00381720.wait = 0x21;
     }
-    if (hero_00381720.w1430 != 0) {
-        hero_00381720.wBD8 = hero_00381720.w1430;
+    if (hero_00381720.unk_1430 != 0) {
+        hero_00381720.unk_BD8 = hero_00381720.unk_1430;
     }
     level = row_00381720()->level;
     if (level == 3) {
-        *(s16 *)(weapon + 0x7C) = 7;
+        ((QwackUpdateWeapon *)weapon)->unk_7C = 7;
     }
     if (level == 2) {
-        *(s16 *)(weapon + 0x7C) = 6;
+        ((QwackUpdateWeapon *)weapon)->unk_7C = 6;
     } else if (level == 1) {
-        *(s16 *)(weapon + 0x7C) = 4;
+        ((QwackUpdateWeapon *)weapon)->unk_7C = 4;
     }
     if (weapon[0x42] == weapon[0x43] && (weapon[0x60] & 2)) {
         moby_anim_blend_flags(weapon, 1, 0, 2, 0);
     }
-    vars->w20 = 0;
-    if (hero_00381720.h2874 != 0) {
+    vars->unk_20 = 0;
+    if (hero_00381720.unk_2874 != 0) {
         vec_scale(&aim, weapon + 0xD0, -1.0f);
     } else if (hero_00381720.mode == 1) {
-        *(Q_00381720 *)&aim = *(Q_00381720 *)&camera_forward;
+        *(vu0_q *)&aim = *(vu0_q *)&camera_forward;
     } else {
-        *(Q_00381720 *)&aim = *(Q_00381720 *)&hero_00381720.v6F0;
+        *(vu0_q *)&aim = *(vu0_q *)&hero_00381720.unk_6F0;
     }
     vec_scale(&from, hero_00381720.moby + 0xE0, 0.75f);
-    vec_add_ba(&from, &hero_00381720.v80, &from);
+    vec_add_ba(&from, &hero_00381720.position, &from);
     target_count = 0;
     zero_qwords(targets, 0x80);
     ReleaseDeadOrExpiredSlots(weapon);
@@ -1522,7 +1440,7 @@ void ryno_update(u8 *weapon) {
                update_equiv_regs doubles i's live length (docs/contributing/LESSONS.md, "Doubled live
                lengths"); global then allocates the list pointer giv before i: $s1 and $s3 as retail. */
             do {
-                if (hero_00381720.w1430 == 0) {
+                if (hero_00381720.unk_1430 == 0) {
                     distance = vec_distance(&camera_position_00381720, targets[i] + 0x10) / 150.0f;
                     target_mark_draw(&marker_pos, targets[i], 0);
                     if (i == 0) {
@@ -1539,7 +1457,7 @@ void ryno_update(u8 *weapon) {
         if (vars->rate != 0.0f && ammo_get(-1) != 0) {
             goto tail;
         }
-        if (hero_00381720.b25ED != 0) {
+        if (hero_00381720.unk_25ED != 0) {
             goto tail;
         }
         if (weapon[0x42] >= 2) {
@@ -1548,14 +1466,14 @@ void ryno_update(u8 *weapon) {
         if ((D_001D52FC_sda_00381720->mask & hero_00381720.buttons) == 0) {
             goto tail;
         }
-        if (hero_00381720.w1220 < 0x13) {
+        if (hero_00381720.unk_1220 < 0x13) {
             goto tail;
         }
         if (can_fire == 0) {
             goto tail;
         }
-        if (hero_00381720.w1430 != 0) {
-            hero_00381720.wBD8 = hero_00381720.w1430;
+        if (hero_00381720.unk_1430 != 0) {
+            hero_00381720.unk_BD8 = hero_00381720.unk_1430;
         }
         if (ammo_get(-1) != 0) {
             vu0_v4 pos, dir, muzzle, off, side;
@@ -1570,13 +1488,13 @@ void ryno_update(u8 *weapon) {
                 for (j = 0; j < near_count; j++) {
                     other = ball_touched_mobys_00381720[j];
                     rec = moby_damage_record(other);
-                    if (other[0x31] == 0 || *(s16 *)(other + 0x32) <= 0 || other == 0 || other[0x20] == 0xFE || other[0x20] == 0xFD || rec == 0) {
+                    if (other->unk_31 == 0 || other->unk_32 <= 0 || other == 0 || other->unk_20 == 0xFE || other->unk_20 == 0xFD || rec == 0) {
                         continue;
                     }
                     if (!(0.0f < rec[0]) && moby_is_class_500_to_540(other) == 0) {
                         continue;
                     }
-                    if (*(u8 **)(other + 0x24) == 0 || (*(u8 **)(other + 0x24))[0x46] != 5) {
+                    if ((u8 *)other->cls == 0 || ((u8 *)other->cls)[0x46] != 5) {
                         target = D_L01_001EAA00_00381720.moby;
                         vars->target = target;
                         break;
@@ -1594,12 +1512,12 @@ void ryno_update(u8 *weapon) {
             if (row_00381720()->level != 0) {
                 missile_count = 0x10;
             }
-            *(Q_00381720 *)&off = *(Q_00381720 *)&zero_vector_00381720;
+            *(vu0_q *)&off = *(vu0_q *)&zero_vector_00381720;
             if (row_00381720()->level >= 4) {
                 vec_scale(&off, hero_00381720.moby + 0xC0, 10.0f);
-                gravity_up(&hero_00381720.v80, &side);
+                gravity_up(&hero_00381720.position, &side);
                 vec_scale(&side, &side, 3.0f);
-                vec_add_ba(&off, &hero_00381720.vE0, &off);
+                vec_add_ba(&off, &hero_00381720.unk_E0, &off);
                 vec_add_ab(&off, &off, &side);
             }
             if (row_00381720()->level != 0) {
@@ -1630,14 +1548,14 @@ void ryno_update(u8 *weapon) {
                     }
                 }
                 if (row_00381720()->level >= 4) {
-                    hero_00381720.wBD8 = 0;
+                    hero_00381720.unk_BD8 = 0;
                     target = 0;
                 }
-                if (hero_00381720.wBD8 != 0) {
+                if (hero_00381720.unk_BD8 != 0) {
                     if (row_00381720()->level != 0) {
-                        missile = ryno_missile_v2_spawn(weapon, &muzzle, aim_height, 2.0f, 5.0f, 0.6f, hero_00381720.wBD8, &zero_vector_00381720, &off, first);
+                        missile = ryno_missile_v2_spawn(weapon, &muzzle, aim_height, 2.0f, 5.0f, 0.6f, hero_00381720.unk_BD8, &zero_vector_00381720, &off, first);
                     } else {
-                        missile = ryno_missile_spawn_00381720(weapon, &muzzle, hero_00381720.wBD8, &zero_vector_00381720, aim_height, 2.0f, 5.0f, 0.6f);
+                        missile = ryno_missile_spawn_00381720(weapon, &muzzle, hero_00381720.unk_BD8, &zero_vector_00381720, aim_height, 2.0f, 5.0f, 0.6f);
                     }
                 } else if (row_00381720()->level != 0) {
                     missile = ryno_missile_v2_spawn(weapon, &muzzle, aim_height, 2.0f, 5.0f, 0.6f, target, &zero_vector_00381720, &off, first);
@@ -1645,7 +1563,7 @@ void ryno_update(u8 *weapon) {
                     missile = ryno_missile_spawn_00381720(weapon, &muzzle, target, &zero_vector_00381720, aim_height, 2.0f, 5.0f, 0.6f);
                 }
                 if (missile != 0) {
-                    *(u8 **)(missile + 0xB8) = weapon;
+                    missile->weapon = weapon;
                 }
                 target = 0;
             }
@@ -1655,6 +1573,7 @@ void ryno_update(u8 *weapon) {
                src/pal/levels/shared/L00_002B2230-own.c). Only the store is in the arms: the call and the
                flag follow unconditionally, as in the rac2 twin (weapon_spend_ammo(-1, 1); fire_held = 1),
                so sched2 schedules them in the join block, after the store as retail. */
+            /* BUG: both branches do the same. */
             if (row_00381720()->level != 0) {
                 ryno_warp_timer = 8;
             } else {
@@ -1666,7 +1585,7 @@ void ryno_update(u8 *weapon) {
             moby_play_sound(2, 0, weapon);
             ryno_volley_fired = 0;
         }
-        if (((D_001D52FC_sda_00381720->mask & hero_00381720.buttons) == 0 || hero_00381720.b25E9 == 0) && vars->sound >= 0) {
+        if (((D_001D52FC_sda_00381720->mask & hero_00381720.buttons) == 0 || hero_00381720.unk_25E9 == 0) && vars->sound >= 0) {
             rumble_stop(vars->sound, 0);
             vars->sound = -1;
             hero_fire_stop();
@@ -1698,16 +1617,16 @@ tail:
         /* The muzzle point in each arm, as the rac2 twin writes it (UpdateLockOnWeapon, rac2's
            src/levels/shared/L00_003C6298-charge-g8.c): jump2 cross-jumps the three tails after sched2,
            so retail calls `vec_rotate_by_matrix` once here; written once after the if/else it gives 111 diff. */
-        if (hero_00381720.h2874 != 0) {
+        if (hero_00381720.unk_2874 != 0) {
             vec_scale(&flash, weapon + 0xD0, -1.0f);
             vec_rotate_by_matrix(&spot, ryno_muzzle_offset_00381720, weapon + 0xC0);
             vec_add_ba(&spot, weapon + 0x10, &spot);
         } else if (hero_00381720.mode == 1) {
-            *(Q_00381720 *)&flash = *(Q_00381720 *)&camera_forward;
+            *(vu0_q *)&flash = *(vu0_q *)&camera_forward;
             vec_rotate_by_matrix(&spot, ryno_muzzle_offset_00381720, weapon + 0xC0);
             vec_add_ba(&spot, weapon + 0x10, &spot);
         } else {
-            *(Q_00381720 *)&flash = *(Q_00381720 *)&hero_00381720.v6F0;
+            *(vu0_q *)&flash = *(vu0_q *)&hero_00381720.unk_6F0;
             vec_rotate_by_matrix(&spot, ryno_muzzle_offset_00381720, weapon + 0xC0);
             vec_add_ba(&spot, weapon + 0x10, &spot);
         }
@@ -1718,11 +1637,11 @@ tail:
             vars->light = light_add_floats(&spot, 8.0f, 0.0f, c0, c2, c1);
         } else {
             light_slot = &light_slots_00381720[vars->light];
-            *(Q_00381720 *)&light_slot->pos = *(Q_00381720 *)&spot;
-            light_slot->pos.w = 8.0f;
-            light_slot->f0 = c0;
-            light_slot->f4 = c2;
-            light_slot->f8 = c1;
+            *(vu0_q *)&light_slot->pos = *(vu0_q *)&spot;
+            light_slot->w = 8.0f;
+            light_slot->red = c0;
+            light_slot->green = c2;
+            light_slot->blue = c1;
         }
         timer_tick_short(&vars->glow);
     } else if (vars->light != -1) {
@@ -1742,7 +1661,6 @@ extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void ryno_warp_draw(s32 a0, s32 a1, s32 alpha);
 extern u8 ryno_muzzle_offset[8];
 __asm__(".extern D_L01_001DDCE0, 8");
-extern s32 ryno_warp_timer;
 
 /* Draw callback that puts the RY3NO's warp effect at the muzzle, fading out as the firing timer
    `ryno_warp_timer` runs down. */
@@ -1773,7 +1691,7 @@ __asm__(".extern D_L01_001DDD20, 4");
 __asm__(".extern D_L01_001DDD24, 4");
 __asm__(".extern D_L01_001DDD28, 4");
 extern GsBufferAddresses gs_buffer_addresses[];
-extern ScreenSizeRecord screen_state[];
+extern struct ScreenState screen_state[];
 extern s32 ryno_warp_texture;
 extern s32 ryno_warp_screen_color;
 extern s32 ryno_warp_quad_blend_a;
@@ -1792,7 +1710,6 @@ extern s32 ryno_warp_screen_v1;
 extern void gs_alpha_blend_state_add(void);
 extern void packet_set_gs_register(s32 reg, long value);
 extern void append_fullscreen_setup_strips(void);
-extern long fx_tex0(s32);
 extern void fx_screen_rect_textured(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, long c, long d);
 
 /* Draws the RY3NO's full-screen warp: four mirrored quads of one texture with the given alpha,
@@ -1800,29 +1717,29 @@ extern void fx_screen_rect_textured(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 
    first two arguments are not used. */
 void ryno_warp_draw(s32 a0, s32 a1, s32 alpha) {
     GsBufferAddresses *depth_info;
-    ScreenSizeRecord *screen;
+    struct ScreenState *screen;
     s32 color;
     long texture;
 
     gs_alpha_blend_state_add();
     depth_info = gs_buffer_addresses;
-    packet_set_gs_register(0x4E, (long)(depth_info->w8 >> 13) | 0x1000000 | 0x100000000L);
+    packet_set_gs_register(0x4E, (long)(depth_info->unk_08 >> 13) | 0x1000000 | 0x100000000L);
     packet_set_gs_register(0x42, (long)ryno_warp_quad_blend_a | ((long)ryno_warp_quad_blend_b << 2) | ((long)ryno_warp_quad_blend_c << 4)
                   | ((long)ryno_warp_quad_blend_d << 6) | (0x80L << 32));
     append_fullscreen_setup_strips();
     texture = fx_tex0(ryno_warp_texture);
     screen = screen_state;
     color = (alpha << 24) | 0x7F7F7F;
-    fx_screen_rect_textured(0, 0, (s32)(screen->h150 * 0.5f), (s32)(screen->h152 * 0.5f), 0, 0, 255, 255, color, texture);
-    fx_screen_rect_textured(screen->h150, 0, -(s32)(screen->h150 * 0.5f), (s32)(screen->h152 * 0.5f), 0, 0, 255, 255, color, texture);
-    fx_screen_rect_textured(0, screen->h152, (s32)(screen->h150 * 0.5f), -(s32)(screen->h152 * 0.5f), 0, 0, 255, 255, color, texture);
-    fx_screen_rect_textured(screen->h150, screen->h152, -(s32)(screen->h150 * 0.5f), -(s32)(screen->h152 * 0.5f), 0, 0, 255, 255, color, texture);
+    fx_screen_rect_textured(0, 0, (s32)(screen->width * 0.5f), (s32)(screen->height * 0.5f), 0, 0, 255, 255, color, texture);
+    fx_screen_rect_textured(screen->width, 0, -(s32)(screen->width * 0.5f), (s32)(screen->height * 0.5f), 0, 0, 255, 255, color, texture);
+    fx_screen_rect_textured(0, screen->height, (s32)(screen->width * 0.5f), -(s32)(screen->height * 0.5f), 0, 0, 255, 255, color, texture);
+    fx_screen_rect_textured(screen->width, screen->height, -(s32)(screen->width * 0.5f), -(s32)(screen->height * 0.5f), 0, 0, 255, 255, color, texture);
     packet_set_gs_register(0x42, (long)ryno_warp_quad_blend_a | ((long)ryno_warp_quad_blend_b << 2) | ((long)ryno_warp_quad_blend_c << 4)
                   | ((long)ryno_warp_quad_blend_d << 6) | (0x80L << 32));
     packet_set_gs_register(0x42, (long)ryno_warp_screen_blend_a | ((long)ryno_warp_screen_blend_b << 2) | ((long)ryno_warp_screen_blend_c << 4)
                   | ((long)ryno_warp_screen_blend_d << 6) | (0x80L << 32));
-    fx_screen_rect_textured(0, 0, screen->h150, screen->h152, ryno_warp_screen_u0, ryno_warp_screen_v0, ryno_warp_screen_u1, ryno_warp_screen_v1, ryno_warp_screen_color, fx_tex0(-7));
-    packet_set_gs_register(0x4E, 0x1000000 | (long)(depth_info->w8 >> 13));
+    fx_screen_rect_textured(0, 0, screen->width, screen->height, ryno_warp_screen_u0, ryno_warp_screen_v0, ryno_warp_screen_u1, ryno_warp_screen_v1, ryno_warp_screen_color, fx_tex0(-7));
+    packet_set_gs_register(0x4E, 0x1000000 | (long)(depth_info->unk_08 >> 13));
 }
 /* localdecomp:end func_L01_00382578 */
 
@@ -1836,10 +1753,7 @@ extern f32 ryno_smoke_position_jitter;
 __asm__(".extern D_L01_001DDD50, 4");
 extern s32 ryno_smoke_alpha;
 __asm__(".extern D_L01_001DDD54, 4");
-extern u8 ryno_muzzle_offset[8];
 __asm__(".extern D_L01_001DDCE0, 8");
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
 extern f32 ryno_smoke_velocity_keep;
 __asm__(".extern D_L01_001DDD60, 4");
 extern f32 ryno_smoke_speed_min;
@@ -1855,19 +1769,15 @@ __asm__(".extern D_L01_001DDD74, 4");
 
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern void vec_rotate_by_matrix(void *, void *, void *);
-typedef int u128_00382890 __attribute__((mode(TI)));
-typedef struct { u8 p0[0x110]; u8 v110[0x250]; s32 f360; u8 p364[0x6C0 - 0x364]; u8 v6C0[0x10]; u8 v6D0[0x10]; } H_00382890;
-extern H_00382890 hero_00382890;
-extern u8 *particle_type_textures[];
+extern struct Hero hero_00382890;
 
 /* Spawns the RY3NO's firing effects at the muzzle: ten fire streaks fanned around the hero's
    aim, then ten smoke embers that also carry some of the hero's velocity. */
 void ryno_muzzle_smoke(u8 *weapon) {
     extern void vec_rotate_axis(void *, void *, void *, f32);
     extern f32 angle_add(f32, f32);
-    extern void vec_scale(u128_00382890 *, u128_00382890 *, f32);
-    extern u8 *func_L01_004660F8(void *, void *);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
+    extern struct RynoMuzzleSmokeStreak *particle_spawn_fire_streak(void *, void *);
     extern void quaternion_from_axis_angle(void *, void *, f32);
     extern void quat_rotate_vec(void *, void *, void *);
     extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
@@ -1878,7 +1788,7 @@ void ryno_muzzle_smoke(u8 *weapon) {
     vu0_v4 velocity;
     vu0_v4 spawn_pos;
     vu0_v4 carry_velocity;
-    u8 *streak;
+    struct RynoMuzzleSmokeStreak *streak;
     u8 *ember;
     s32 i;
     f32 spread;
@@ -1897,38 +1807,38 @@ void ryno_muzzle_smoke(u8 *weapon) {
     spread = 0.0f;
     vec_add_ab(&muzzle, weapon + 0x10, &muzzle);
     weapon[0xBC] = 5;
-    vec_rotate_axis(&base_dir, hero_00382890.v6C0, hero_00382890.v6D0, 0.34906584f);
+    vec_rotate_axis(&base_dir, ((u8 *)&hero_00382890.aim_matrix), ((u8 *)&hero_00382890.aim_matrix[1]), 0.34906584f);
     dir = base_dir;
     for (i = 0; i < 10; i++) {
         spread = angle_add(spread, rand_range(0.0f, 0.62831855f));
-        vec_scale((u128_00382890 *)&velocity, (u128_00382890 *)&dir, rand_range(0.120000005f, 0.36f));
-        streak = func_L01_004660F8(&muzzle, &velocity);
+        vec_scale((vu0_q *)&velocity, (vu0_q *)&dir, rand_range(0.120000005f, 0.36f));
+        streak = particle_spawn_fire_streak(&muzzle, &velocity);
         if (streak != 0) {
-            c = (vu0_v4 *)(streak + 0x30);
-            vec_scale((u128_00382890 *)&velocity, (u128_00382890 *)&dir, 0.75f);
-            vec_add_ab(streak + 0x10, &muzzle, &velocity);
-            *(vu0_v4 *)(streak + 0x20) = muzzle;
+            c = (vu0_v4 *)((u8 *)streak + 0x30);
+            vec_scale((vu0_q *)&velocity, (vu0_q *)&dir, 0.75f);
+            vec_add_ab(&streak->unk_10, &muzzle, &velocity);
+            streak->muzzle = muzzle;
             c->w = 2.0f;
-            *(f32 *)(streak + 0x1C) = 0.05f;
-            *(f32 *)(streak + 0x2C) = 0.5f;
-            *(s32 *)(streak + 0x4) = j;
-            *(s32 *)(streak + 0xC) = j;
+            streak->unk_10.w = 0.05f;
+            streak->muzzle.w = 0.5f;
+            streak->unk_04 = j;
+            streak->unk_0C = j;
         }
         if (fabs_asm(spread) > 1e-5f) {
-            quaternion_from_axis_angle(&rotation, hero_00382890.v6C0, spread);
+            quaternion_from_axis_angle(&rotation, ((u8 *)&hero_00382890.aim_matrix), spread);
             quat_rotate_vec(&dir, &base_dir, &rotation);
         }
     }
-    vec_rotate_axis(&base_dir, hero_00382890.v6C0, hero_00382890.v6D0, ryno_smoke_fan_angle * 0.017453292f);
+    vec_rotate_axis(&base_dir, ((u8 *)&hero_00382890.aim_matrix), ((u8 *)&hero_00382890.aim_matrix[1]), ryno_smoke_fan_angle * 0.017453292f);
     spread = 0.0f;
     dir = base_dir;
     qzero(&carry_velocity);
-    if (hero_00382890.f360 != 0) {
-        vec_scale((u128_00382890 *)&carry_velocity, (u128_00382890 *)hero_00382890.v110, 1.7f);
+    if (hero_00382890.ground_frames != 0) {
+        vec_scale((vu0_q *)&carry_velocity, (vu0_q *)((u8 *)&hero_00382890.vel), 1.7f);
     }
     for (j = 0; j < 10; j++) {
         spread = angle_add(spread, rand_range(0.0f, 0.62831855f));
-        vec_scale((u128_00382890 *)&velocity, (u128_00382890 *)&dir, rand_range(ryno_smoke_speed_min * 0.020000001f, ryno_smoke_speed_max * 0.020000001f));
+        vec_scale((vu0_q *)&velocity, (vu0_q *)&dir, rand_range(ryno_smoke_speed_min * 0.020000001f, ryno_smoke_speed_max * 0.020000001f));
         vec_add_ab(&velocity, &velocity, &carry_velocity);
         spin = rand_range_signed(1.0f, 2.0f);
         spawn_pos.x = muzzle.x + rand_range_signed(0.0f, ryno_smoke_position_jitter);
@@ -1942,7 +1852,7 @@ void ryno_muzzle_smoke(u8 *weapon) {
             { s32 none = (weapon_table_l01 + item_weapon_rows[0x97])->level == 0; ember[2] = none ? particle_type_textures[0x5B][1] : particle_type_textures[0x5B][0]; }
         }
         if (fabs_asm(spread) > 1e-5f) {
-            quaternion_from_axis_angle(&rotation, hero_00382890.v6C0, spread);
+            quaternion_from_axis_angle(&rotation, ((u8 *)&hero_00382890.aim_matrix), spread);
             quat_rotate_vec(&dir, &base_dir, &rotation);
         }
     }
@@ -1953,7 +1863,6 @@ void ryno_muzzle_smoke(u8 *weapon) {
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/moby.h"
-typedef int Q_00382CF8 __attribute__((mode(TI)));
 typedef vu0_v4 V_00382CF8;
 typedef struct {
     V_00382CF8 vel;         /* 0x00 */
@@ -1968,40 +1877,17 @@ typedef struct {
     s32 shadow;             /* 0x38 */
     s32 kind;               /* 0x3C */
 } SuckShotVars;
-typedef struct SuckShotMoby {
-    u8 pad_0[0x10];
-    V_00382CF8 pos;
-    u8 state;
-    u8 pad_21[3];
-    struct MobyClass *pclass;
-    u8 pad_28[4];
-    f32 scale;
-    u8 pad_30[0x68 - 0x30];
-    SuckShotVars *pvar;
-    u8 pad_6C[0xAA - 0x6C];
-    s16 oclass;
-} SuckShotMoby;
 typedef struct {
     V_00382CF8 v;
     s32 moby;
     u8 pad_14[4];
-    u8 b18;
-    u8 b19;
+    u8 unk_18;
+    u8 unk_19;
     s16 oclass;
     u8 pad_1C[0x30 - 0x1C];
 } SuckShotDamage;
-typedef struct {
-    u8 pad_0[0x18];
-    SuckShotMoby *moby;
-    u8 pad_1C[4];
-    V_00382CF8 pos;
-    u8 pad_30[0x10];
-    V_00382CF8 normal;
-} Hit_00382CF8;
-extern Hit_00382CF8 coll_result;
+extern struct CollResult coll_result;
 extern V_00382CF8 coll_hit_point_l01;
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
 extern void ball_damage_pushed(void *, void *, s32, s32, s32, s32, f32, f32, f32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_rotate_about_point(void *, void *, f32, f32, f32);
@@ -2010,15 +1896,15 @@ extern void target_mark_draw(void *, void *, s32);
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec_length(void *);
 extern void vec_copy_unless_flag(void *, void *);
-extern void suck_shot_trail(void *, void *, void *);
+extern void suck_shot_trail(struct Moby *, void *, void *);
 extern void damage_info_fill(void *, s32, s32, f32, void *);
 extern s32 coll_line(void *, void *, s32, void *, void *);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void suck_shot_ricochet(f32 *);
 extern void vec_reflect(void *, void *, void *);
 extern s32 rand_below(s32);
-extern void func_L01_00451E78(void *, s32, f32);
-extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void bolts_drop_level(void *, s32, f32);
+extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern s32 ammo_crate_pick(void *, s32 *);
 extern void ammo_pickup_spawn(void *, s32, s32, s32);
 extern s32 moby_play_sound(s32, s32, void *);
@@ -2026,7 +1912,6 @@ extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, 
 extern void blast_pieces_spawn(void *, void *, s32, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
 extern void vec_jitter(void *, f32);
 extern f32 rand_angle(void);
-extern f32 rand_range(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 colour_lerp(s32, s32, f32);
@@ -2036,7 +1921,7 @@ extern void moby_remove(void *);
 
 /* Copies one quadword. */
 static __inline__ void qcopy_00382CF8(void *d, void *s) {
-    *(Q_00382CF8 *)d = *(Q_00382CF8 *)s;
+    *(vu0_q *)d = *(vu0_q *)s;
 }
 
 /* Returns the current weapon table row of item 0x87, the Suck Cannon. */
@@ -2047,7 +1932,7 @@ static __inline__ struct WeaponRow *row_00382CF8(void) {
 /* Update for the Suck Cannon's shot: grows it to full size, flies it (bending towards its homing
    target) and damages what it hits, ricocheting off walls in some cases. Once in state 1 it
    bursts according to the class it carries and removes itself. */
-void func_L01_00382CF8(SuckShotMoby *shot) {
+void suck_cannon_shot_update(struct Moby *shot) {
     extern s32 ball_damage(void *, s32, void *, void *, f32);
     extern void vec_scale(void *, void *, f32);
     V_00382CF8 a, b, c;
@@ -2070,7 +1955,7 @@ void func_L01_00382CF8(SuckShotMoby *shot) {
     vars = shot->pvar;
     /* A shot that has flown for 151 frames gives up. */
     if (++vars->age >= 0x97) {
-        ball_damage_pushed(shot, &shot->pos, vars->flags, 0, 1, 0, 0.6f, vars->damage, 0.0f);
+        ball_damage_pushed(shot, &shot->position, vars->flags, 0, 1, 0, 0.6f, vars->damage, 0.0f);
         moby_set_state(shot, 1, -1);
     }
     shot->scale += shot->pclass->scale * 0.025f;
@@ -2083,9 +1968,9 @@ void func_L01_00382CF8(SuckShotMoby *shot) {
         a.y = 0.0f;
         a.z = 0.5f;
         moby_rotate_about_point(shot, &a, 0.17453294f, 0.20943952f, 0.25132743f);
-        qcopy_00382CF8(&b, &shot->pos);
+        qcopy_00382CF8(&b, &shot->position);
         projectile_curve_update(vars->shadow, vars, 0);
-        vec_add_ab(&c, &shot->pos, &vars->vel);
+        vec_add_ab(&c, &shot->position, &vars->vel);
         if (vars->homing != 0) {
             target_mark_draw(&u.h.aim, vars->homing, 0);
             vec_sub_ab(&u.h.dir, &u.h.aim, &c);
@@ -2093,15 +1978,15 @@ void func_L01_00382CF8(SuckShotMoby *shot) {
             vec_add_ab(&c, &c, &u.h.step);
             vec_set_length(vars, vars, vec_length(vars));
         }
-        vec_copy_unless_flag(&shot->pos, &shot->pos);
+        vec_copy_unless_flag(&shot->position, &shot->position);
         suck_shot_trail(shot, &c, &b);
         {
             u.dmg.moby = vars->owner;
             damage_info_fill(&u.dmg, vars->owner, vars->flags, vars->damage, vars);
             u.dmg.oclass = 0x1872;
-            if (coll_line(&shot->pos, &c, 0, shot, &u.dmg) != 0 || coll_sphere_push(&shot->pos, 0, shot, 0.2f) != 0) {
-                Hit_00382CF8 *h = &coll_result;
-                SuckShotMoby *hit = h->moby;
+            if (coll_line(&shot->position, &c, 0, shot, &u.dmg) != 0 || coll_sphere_push(&shot->position, 0, shot, 0.2f) != 0) {
+                struct CollResult *h = &coll_result;
+                struct Moby *hit = h->moby;
                 if (hit != 0) {
                     if ((s32)hit != vars->owner && hit->oclass != 0) {
                         qcopy_00382CF8(&v, &vars->vel);
@@ -2109,9 +1994,9 @@ void func_L01_00382CF8(SuckShotMoby *shot) {
                         v.w = 5627.925f;
                         d2.moby = vars->owner;
                         damage_info_fill(&d2, vars->owner, vars->flags, vars->damage, &v);
-                        d2.b19 = 1;
+                        d2.unk_19 = 1;
                         d2.oclass = 0x1872;
-                        d2.b18 = 0;
+                        d2.unk_18 = 0;
                         ball_damage(&h->pos, 0, shot, &d2, 1.0f);
                         moby_set_state(shot, 1, -1);
                         return;
@@ -2122,52 +2007,53 @@ void func_L01_00382CF8(SuckShotMoby *shot) {
                     v.w = 5627.925f;
                     d2.moby = vars->owner;
                     damage_info_fill(&d2, vars->owner, vars->flags, vars->damage, &v);
-                    d2.b19 = 1;
+                    d2.unk_19 = 1;
                     d2.oclass = 0x1872;
-                    d2.b18 = 0;
+                    d2.unk_18 = 0;
                     ball_damage(&coll_hit_point_l01, 0, shot, &d2, 1.0f);
                     moby_set_state(shot, 1, -1);
                     return;
                 } else {
-                    suck_shot_ricochet((f32 *)&shot->pos);
+                    suck_shot_ricochet((f32 *)&shot->position);
                     vec_reflect(vars, vars, &h->normal);
                 }
             }
         }
-        qcopy_00382CF8(&shot->pos, &c);
+        qcopy_00382CF8(&shot->position, &c);
         break;
     }
     case 1:
         if (vars->kind == 500 || vars->kind == 0x1872) {
             vec_set_length(&a, vars, -0.20000002f);
-            func_L01_00451E78(shot, rand_below(3), 0.0f);
-            func_L01_00451FE0(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            bolts_drop_level(shot, rand_below(3), 0.0f);
+            crate_debris_spawn(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             vec_set_length(&a, vars, 0.20000002f);
-            func_L01_00451FE0(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            crate_debris_spawn(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             moby_play_sound(0, 0, shot);
         } else if (vars->kind == 0x1FF) {
             vec_set_length(&a, vars, -0.20000002f);
             ammo_crate_pick(shot, &crate_class);
             crate_count = ammo_crate_pick(shot, &crate_class);
             for (i = 0; i < crate_count; i++) {
-                ammo_pickup_spawn(&shot->pos, crate_class, -1, 0);
+                ammo_pickup_spawn(&shot->position, crate_class, -1, 0);
             }
-            func_L01_00451FE0(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            crate_debris_spawn(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             vec_set_length(&a, vars, 0.20000002f);
-            func_L01_00451FE0(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            crate_debris_spawn(shot, 0x25, &a, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             moby_play_sound(0, 0, shot);
         } else {
             if (row_00382CF8()->level >= 2) {
-                explosion_spawn(&shot->pos, 0, 10, 10, 10, 10, 10, 1, 0.7f, 0.0f, 0.0f, 0.0f, 1, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
+                explosion_spawn(&shot->position, 0, 10, 10, 10, 10, 10, 1, 0.7f, 0.0f, 0.0f, 0.0f, 1, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             } else if (rand_below(2)) {
                 blast_pieces_spawn(shot, vars, 0, 0.0f, 0.0f, 4, 0, 0, 2.0f, 1.0f, 9.0f, 1.0f, 0.0f, -1, 0, 0, -1, 1, 0x1010001);
                 for (i = 0; i < 20; i++) {
-                    qcopy_00382CF8(&a, &shot->pos);
+                    qcopy_00382CF8(&a, &shot->position);
                     vec_jitter(&a, 0.25f);
                     a.z += 0.25f;
                     angle = rand_angle();
                     out_speed = rand_range(1.0f, 8.0f);
                     h = rand_range(2.0f, 6.0f);
+                    /* BUG: both limits are the same, so this is always 0.0. */
                     vec_scale(&b, vars, rand_range(0.0f, 0.0f) * 0.020000001f);
                     b.x += fast_cos(angle) * (out_speed * 0.020000001f);
                     b.y += fast_sin(angle) * (out_speed * 0.020000001f);
@@ -2187,7 +2073,7 @@ void func_L01_00382CF8(SuckShotMoby *shot) {
                     }
                 }
             } else {
-                explosion_spawn(&shot->pos, 0, 10, 10, 10, 10, 10, 1, 0.7f, 0.0f, 0.0f, 0.0f, 1, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0xFF6340, 0xFF7F40, 0xFF2040, 0xFF8F40, 0x7F6440, 0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
+                explosion_spawn(&shot->position, 0, 10, 10, 10, 10, 10, 1, 0.7f, 0.0f, 0.0f, 0.0f, 1, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0xFF6340, 0xFF7F40, 0xFF2040, 0xFF8F40, 0x7F6440, 0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
             }
         }
         projectile_curve_release(vars->shadow);
@@ -2199,15 +2085,14 @@ void func_L01_00382CF8(SuckShotMoby *shot) {
 
 /* localdecomp:start func_L01_003837A8 */
 /* Puts a Suck Cannon shot into state 1, so that it bursts on its next update. */
-void suck_shot_burst(u8 *shot) {
-    shot[0x20] = 1;
+void suck_shot_burst(struct Moby *shot) {
+    shot->state = 1;
 }
 /* localdecomp:end func_L01_003837A8 */
 
 /* localdecomp:start func_L01_003837B8 */
 #include "vu0.h"
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) Vec_003837B8;
-extern Vec_003837B8 camera_position_003837B8;
+extern vu0_v4 camera_position_003837B8;
 /* Throws twenty grey sparks from the point where a Suck Cannon shot ricochets, sprayed to the
    side facing the camera. */
 void suck_shot_ricochet(f32 *position) {
@@ -2217,10 +2102,10 @@ void suck_shot_ricochet(f32 *position) {
     extern f32 angle_add(f32,f32);
     extern void dir_from_angles_003837B8(void *,f32,f32,f32);
     extern void particle_spawn_ember_003837B8(void *,void *,s32,s32,s32,s32,f32,f32,f32,f32,f32);
-    Vec_003837B8 to_camera,velocity,spawn;
+    vu0_v4 to_camera,velocity,spawn;
     f32 view_yaw;
     s32 i;
-    vec_sub_ab(&to_camera, &camera_position_003837B8, (Vec_003837B8 *)position);
+    vec_sub_ab(&to_camera, &camera_position_003837B8, (vu0_v4 *)position);
     view_yaw=fast_atan2(to_camera.x,to_camera.y);
     for(i=19;i>=0;i--) {
         f32 speed=rand_range(0.5f,1.0f);
@@ -2244,9 +2129,8 @@ void suck_shot_ricochet(f32 *position) {
 #include "structs/weapon.h"
 #include "structs/moby.h"
 
-typedef int u128_3839C8 __attribute__((mode(TI)));
 typedef struct {
-    u128_3839C8 start;      /* 0x00 */
+    vu0_q start;      /* 0x00 */
     void *owner;            /* 0x10 */
     f32 speed;              /* 0x14 */
     u8 pad_18[8];
@@ -2258,59 +2142,53 @@ typedef struct {
     s32 kind;               /* 0x34 */
     s32 shadow;             /* 0x38 */
     s32 target;             /* 0x3C */
-} SuckShot_3839C8;
+} SuckShot;
 typedef struct {
     u8 pad_0[0x10];
-    u128_3839C8 position;
+    vu0_q position;
     u8 state;
     u8 pad_21[3];
     struct MobyClass *pclass;
     u8 pad_28[4];
     f32 scale;
-    u8 b30;
-    u8 b31;
+    u8 update_dist;
+    u8 in_view;
     s16 draw_dist;
-    long d38;
+    long light;
     u8 pad_40[0x68 - 0x40];
-    SuckShot_3839C8 *pvar;
+    SuckShot *pvar;
     u8 pad_6C[0x98 - 0x6C];
     void *coll_record;
     u8 pad_9C[0xAA - 0x9C];
     s16 oclass;
     u8 pad_AC[0xF0 - 0xAC];
-    u128_3839C8 rotation;
-} MobyQ_3839C8;
-typedef struct {
-    u8 pad_0[0x25C0];
-    MobyQ_3839C8 *body_moby;
-} H_3839C8;
+    vu0_q rotation;
+} MobyQ;
 
-typedef struct {
-    s32 w[0x2900 / 4];
-} Hw_3839C8;
-extern Hw_3839C8 hero;
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
-extern MobyQ_3839C8 *moby_spawn(s32 oclass, s32 a1);
+extern struct Hero hero;
+extern MobyQ *moby_spawn(s32 oclass, s32 a1);
 extern s32 moby_set_class(void *moby, s32 target);
 extern f32 vec_length(void *pvar);
 extern void aim_bend_to_point(void *out, void *from, f32 speed, f32 range, f32 max_angle);
 extern s32 projectile_curve_acquire(void *moby, s32 a1, f32 x, f32 y, f32 z);
 extern void moby_update_bounds(void *moby);
 
-/* suck_shot_spawn: spawns the Suck Cannon's shot, class 0x1872 given the model of what it took in at 0.7 of its class's scale */
-MobyQ_3839C8 *suck_shot_spawn(f32 speed, void *owner, u128_3839C8 *start, u128_3839C8 *position, u128_3839C8 *rotation, s32 target, s32 kind) {
-    MobyQ_3839C8 *m;
-    SuckShot_3839C8 *shot;
+/*
+ * Spawns the Suck Cannon's shot, class 0x1872 given the model of what it took in at 0.7 of its
+ * class's scale.
+ */
+MobyQ *suck_shot_spawn(f32 speed, void *owner, vu0_q *start, vu0_q *position, vu0_q *rotation, s32 target, s32 kind) {
+    MobyQ *m;
+    SuckShot *shot;
 
     m = moby_spawn(0x1872, 0x80);
     if (m != 0) {
-        m->b30 = 0xFF;
+        m->update_dist = 0xFF;
         m->draw_dist = 0xFF;
-        m->b31 = 1;
+        m->in_view = 1;
         m->state = 0;
         shot = m->pvar;
-        m->d38 = ((MobyQ_3839C8 *)hero.w[0x25C0 / 4])->d38;
+        m->light = ((MobyQ *)(s32)hero.body_moby)->light;
         m->position = *position;
         m->rotation = *rotation;
         moby_set_class(m, target);
@@ -2327,7 +2205,7 @@ MobyQ_3839C8 *suck_shot_spawn(f32 speed, void *owner, u128_3839C8 *start, u128_3
         } else {
             shot->flags = 0x10000;
         }
-        if (hero.w[0x16B0 / 4] != 0) {
+        if (hero.look_cam_mode != 0) {
             aim_bend_to_point(shot, position, vec_length(shot), 30.0f, 0.34906584f);
         }
         shot->shadow = projectile_curve_acquire(m, 0, 1.0f, 1.0f, 1.0f);
@@ -2340,37 +2218,27 @@ MobyQ_3839C8 *suck_shot_spawn(f32 speed, void *owner, u128_3839C8 *start, u128_3
 /* localdecomp:end func_L01_003839C8 */
 
 /* localdecomp:start func_L01_00383BA0 */
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
-extern u8 hero_gravity_down[];
 extern u8 zero_vector[] __attribute__((section(".sdata")));
-extern u8 *particle_type_textures[];
 extern u8 *sparkle_textures[];
-extern f32 rand_range(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 vec_length(void *);
-extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(vu0_q *, vu0_q *, f32);
 extern s32 rand_int(s32, s32);
-extern s32 rand_below(s32);
-extern s32 func_0013D3E0(void);
-extern void vec_jitter(void *, f32);
+extern s32 random_next(void);
 extern u8 *particle_spawn_ember_00383BA0(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Leaves the Suck Cannon shot's trail between its old and new positions: a line of puffs (fewer
    and smaller from V2) and now and then a fiery one. */
-void suck_shot_trail(void *shot, void *new_pos, void *old_pos) {
+void suck_shot_trail(struct Moby *shot, void *new_pos, void *old_pos) {
     vu0_v4 head, tail, velocity, point, step, smoke;
-    u8 *vars;
+    struct Deployable10a9Vars *vars;
     u8 *particle;
-    u8 *fire_puff;
+    struct DiscBladeSmokeParticle *fire_puff;
     s32 tint, count, i, level, life, spin, color, alpha;
     f32 size, distance, speed;
 
     *(vu0_q *)&head = *(vu0_q *)new_pos;
     *(vu0_q *)&tail = *(vu0_q *)old_pos;
-    vars = *(u8 **)((u8 *)shot + 0x68);
+    vars = shot->pvar;
     size = rand_range(0.75f, 1.0f) * 210000.0f;
     distance = vec_length(vars);
     count = (s32)(distance / 0.1f);
@@ -2390,7 +2258,7 @@ void suck_shot_trail(void *shot, void *new_pos, void *old_pos) {
         speed = rand_range(0.1f, 0.2f) * 0.020000001f;
         vec_scale((vu0_q *)&velocity, (vu0_q *)hero_gravity_down, -speed);
         life = rand_int(12, 15);
-        if (func_0013D3E0() & 2) {
+        if (random_next() & 2) {
             alpha = 95;
             color = 0x404040;
         } else {
@@ -2409,7 +2277,7 @@ void suck_shot_trail(void *shot, void *new_pos, void *old_pos) {
             }
         }
     }
-    if (*(s32 *)(vars + 0x30) < 50 && rand_below(2)) {
+    if (vars->timer < 50 && rand_below(2)) {
         vec_scale((vu0_q *)&smoke, (vu0_q *)vars, -0.04000000283122063f);
         vec_jitter(&smoke, 0.12000000476837158f);
         smoke.z += 0.06000000238418579f;
@@ -2417,46 +2285,25 @@ void suck_shot_trail(void *shot, void *new_pos, void *old_pos) {
         if (rand_below(2)) {
             tint = 0x7F407FFF;
         }
-        fire_puff = particle_spawn_fire_puff((u8 *)shot + 0x10, &smoke, tint, 255, rand_int(8, 17), 0, -1, -1, 0, 94500.0f);
+        fire_puff = particle_spawn_fire_puff(&shot->position, &smoke, tint, 255, rand_int(8, 17), 0, -1, -1, 0, 94500.0f);
         if (fire_puff) {
-            *(f32 *)(fire_puff + 0x2C) = 0.0024f;
-            fire_puff[2] = *sparkle_textures[0];
+            fire_puff->unk_2C = 0.0024f;
+            fire_puff->unk_02 = *sparkle_textures[0];
         }
     }
 }
 /* localdecomp:end func_L01_00383BA0 */
 
 /* localdecomp:start func_L01_00383FB8 */
-typedef struct {
-    u8 pad0[0x6E0];
-    vu0_v4 v6E0;
-    vu0_v4 v6F0;
-    u8 pad700[0x16B0 - 0x700];
-    s32 w16B0;
-    u8 pad16B4[0x25C0 - 0x16B4];
-    u8 *body;
-    s32 state;
-    u8 pad25C8[0x2874 - 0x25C8];
-    s16 h2874;
-} Hero_00383FB8;
-typedef struct {
-    vu0_v4 pos;
-    vu0_v4 v10;
-    vu0_v4 right;
-    vu0_v4 up;
-    vu0_v4 fwd;
-} RynoCameraAxes;
-extern Hero_00383FB8 hero_00383FB8;
-extern RynoCameraAxes camera_position_00383FB8;
+extern struct Hero hero_00383FB8;
+extern struct CameraPosition camera_position_00383FB8;
 extern vu0_v4 coll_hit_point_l01;
 extern s16 projectile_moby_list[] __attribute__((section(".sdata")));
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
 
 /* Spawns a RY3NO missile (class 0x1873) at position, oriented from the camera, the weapon or the
    line to its target, and fills in its flight data. Returns the missile, or 0 if none could be
    spawned. */
-u8 *ryno_missile_spawn(u8 *weapon, vu0_q *position, u8 *target, vu0_q *data) {
+struct Moby *ryno_missile_spawn(struct RynoMissileWeapon *weapon, vu0_q *position, u8 *target, vu0_q *data) {
     extern void target_mark_draw(void *, void *, s32);
     extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void vec_set_length(void *, void *, f32);
@@ -2466,109 +2313,109 @@ u8 *ryno_missile_spawn(u8 *weapon, vu0_q *position, u8 *target, vu0_q *data) {
     extern f32 rand_range_signed(f32, f32);
     extern f32 rand_angle(void);
     extern void moby_update_bounds(void *);
-    extern void func_L01_0044BE50(void *, short *, short);
+    extern void append_unique_moby_index(void *, short *, short);
     extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
     vu0_v4 target_point, start, off1, off2, aim_point, to_aim;
-    u8 *missile;
-    u8 *vars;
+    struct Moby *missile;
+    struct RynoMissileVars *vars;
     f32 *target_pos;
     u8 *axis_x, *axis_y, *axis_z;
 
-    missile = (u8 *)moby_spawn(0x1873, 0x80);
+    missile = (struct Moby *)moby_spawn(0x1873, 0x80);
     if (missile) {
-        *(vu0_q *)(missile + 0x10) = *position;
-        vars = *(u8 **)(missile + 0x68);
-        missile[0x30] = 0xFF;
-        *(u16 *)(missile + 0x32) = 0xFF;
-        missile[0x31] = 1;
-        *(u16 *)(missile + 0x34) |= 0x100;
-        missile[0x20] = 0;
-        *(s32 *)(vars + 0x50) = -1;
+        *(vu0_q *)&missile->position = *position;
+        vars = missile->pvar;
+        missile->update_dist = 0xFF;
+        missile->draw_dist = 0xFF;
+        missile->in_view = 1;
+        missile->mode_flags |= 0x100;
+        missile->state = 0;
+        vars->unk_50 = -1;
         if (target) {
             target_mark_draw(&target_point, target, 0);
-            *(u8 **)(vars + 0x10) = target;
+            vars->target = target;
         } else {
             qzero(&target_point);
         }
         if (hero_00383FB8.state == 0x1D) {
-            axis_x = missile + 0xC0;
-            axis_y = missile + 0xD0;
-            axis_z = missile + 0xE0;
+            axis_x = missile->matrix;
+            axis_y = &missile->matrix[1];
+            axis_z = &missile->matrix[2];
             *(vu0_q *)axis_x = *(vu0_q *)&camera_position_00383FB8.right;
-            *(vu0_q *)axis_y = *(vu0_q *)&camera_position_00383FB8.up;
-            *(vu0_q *)axis_z = *(vu0_q *)&camera_position_00383FB8.fwd;
-            *(vu0_q *)(missile + 0x10) = *(vu0_q *)&camera_position_00383FB8.pos;
-            vec_scale((vu0_q *)&start, (vu0_q *)&camera_position_00383FB8.fwd, -0.2f);
-            vec_add_ba(missile + 0x10, missile + 0x10, &start);
-            vec_scale((vu0_q *)&off1, (vu0_q *)&camera_position_00383FB8.up, -0.25f);
-            vec_add_ba(missile + 0x10, missile + 0x10, &off1);
+            *(vu0_q *)axis_y = *(vu0_q *)&camera_position_00383FB8.unk_30;
+            *(vu0_q *)axis_z = *(vu0_q *)&camera_position_00383FB8.forward;
+            *(vu0_q *)&missile->position = *(vu0_q *)&camera_position_00383FB8.pos;
+            vec_scale((vu0_q *)&start, (vu0_q *)&camera_position_00383FB8.forward, -0.2f);
+            vec_add_ba(&missile->position, &missile->position, &start);
+            vec_scale((vu0_q *)&off1, (vu0_q *)&camera_position_00383FB8.unk_30, -0.25f);
+            vec_add_ba(&missile->position, &missile->position, &off1);
             vec_scale((vu0_q *)&off2, (vu0_q *)&camera_position_00383FB8.right, 0.0f);
-            vec_add_ab(missile + 0x10, missile + 0x10, &off2);
+            vec_add_ab(&missile->position, &missile->position, &off2);
             if (target) {
-                vec_sub_ab(axis_x, &target_point, missile + 0x10);
+                vec_sub_ab(axis_x, &target_point, &missile->position);
                 vec_set_length(axis_x, axis_x, 1.0f);
-                vec3_cross(axis_y, axis_x, hero_00383FB8.body + 0xE0);
+                vec3_cross(axis_y, axis_x, &hero_00383FB8.body_moby->matrix[2]);
                 vec_set_length(axis_y, axis_y, 1.0f);
                 vec3_cross(axis_z, axis_y, axis_x);
             } else {
                 vec_scale((vu0_q *)&aim_point, (vu0_q *)&camera_position_00383FB8.right, 30.0f);
                 vec_add_ab(&aim_point, &camera_position_00383FB8.pos, &aim_point);
-                if (coll_line(&camera_position_00383FB8.pos, &aim_point, 0, hero_00383FB8.body, 0)) {
+                if (coll_line(&camera_position_00383FB8.pos, &aim_point, 0, (u8 *)hero_00383FB8.body_moby, 0)) {
                     aim_point = coll_hit_point_l01;
                 }
-                vec_sub_ab(&to_aim, &aim_point, missile + 0x10);
+                vec_sub_ab(&to_aim, &aim_point, &missile->position);
                 vec_set_length(axis_x, &to_aim, 1.0f);
-                vec3_cross(axis_y, axis_x, hero_00383FB8.body + 0xE0);
+                vec3_cross(axis_y, axis_x, &hero_00383FB8.body_moby->matrix[2]);
                 vec_set_length(axis_y, axis_y, 1.0f);
                 vec3_cross(axis_z, axis_y, axis_x);
             }
-        } else if (hero_00383FB8.h2874 == 1) {
-            vec_set_length(missile + 0xC0, weapon + 0xD0, -1.0f);
-            vec_scale((vu0_q *)(missile + 0xD0), (vu0_q *)(weapon + 0xC0), -1.0f);
-            *(vu0_q *)(missile + 0xE0) = *(vu0_q *)(weapon + 0xE0);
-        } else if (hero_00383FB8.w16B0 == 1 && !target) {
-            *(vu0_q *)(missile + 0xC0) = *(vu0_q *)&camera_position_00383FB8.right;
-            *(vu0_q *)(missile + 0xD0) = *(vu0_q *)&camera_position_00383FB8.up;
-            *(vu0_q *)(missile + 0xE0) = *(vu0_q *)&camera_position_00383FB8.fwd;
+        } else if (hero_00383FB8.gun_points_up == 1) {
+            vec_set_length(missile->matrix, &weapon->unk_D0, -1.0f);
+            vec_scale(&missile->matrix[1], &weapon->unk_C0, -1.0f);
+            *(vu0_q *)&missile->matrix[2] = *(vu0_q *)&weapon->unk_E0;
+        } else if (hero_00383FB8.look_cam_mode == 1 && !target) {
+            *(vu0_q *)&missile->matrix[0] = *(vu0_q *)&camera_position_00383FB8.right;
+            *(vu0_q *)&missile->matrix[1] = *(vu0_q *)&camera_position_00383FB8.unk_30;
+            *(vu0_q *)&missile->matrix[2] = *(vu0_q *)&camera_position_00383FB8.forward;
         } else if (target) {
-            vec_sub_ab(missile + 0xC0, &target_point, missile + 0x10);
-            vec_set_length(missile + 0xC0, missile + 0xC0, 1.0f);
-            vec3_cross(missile + 0xD0, missile + 0xC0, hero_00383FB8.body + 0xE0);
-            vec_set_length(missile + 0xD0, missile + 0xD0, 1.0f);
-            vec3_cross(missile + 0xE0, missile + 0xD0, missile + 0xC0);
+            vec_sub_ab(missile->matrix, &target_point, &missile->position);
+            vec_set_length(missile->matrix, missile->matrix, 1.0f);
+            vec3_cross(&missile->matrix[1], missile->matrix, &hero_00383FB8.body_moby->matrix[2]);
+            vec_set_length(&missile->matrix[1], &missile->matrix[1], 1.0f);
+            vec3_cross(&missile->matrix[2], &missile->matrix[1], missile->matrix);
         } else {
-            *(vu0_q *)(missile + 0xC0) = *(vu0_q *)&hero_00383FB8.v6F0;
-            vec3_cross(missile + 0xD0, missile + 0xC0, &hero_00383FB8.v6E0);
-            vec_set_length(missile + 0xD0, missile + 0xD0, 1.0f);
-            vec3_cross(missile + 0xE0, missile + 0xD0, missile + 0xC0);
+            *(vu0_q *)&missile->matrix[0] = *(vu0_q *)&hero_00383FB8.aim_matrix[3];
+            vec3_cross(&missile->matrix[1], missile->matrix, &hero_00383FB8.aim_matrix[2]);
+            vec_set_length(&missile->matrix[1], &missile->matrix[1], 1.0f);
+            vec3_cross(&missile->matrix[2], &missile->matrix[1], missile->matrix);
         }
-        *(f32 *)(missile + 0xCC) = *(f32 *)(missile + 0xDC) = *(f32 *)(missile + 0xEC) = 0.0f;
-        *(u8 **)(vars + 0xC) = weapon;
-        *(f32 *)(vars + 0x1C) = rand_range(4.0f, 10.0f);
-        *(f32 *)(vars + 0x20) = rand_range_signed(6.0f, 10.0f);
-        *(f32 *)(vars + 0x18) = (weapon_table_l01 + item_weapon_rows[0x97])->shot_speed * 0.020000001f;
-        *(f32 *)(vars + 0x28) = rand_angle();
-        vars[0x27] = 1;
-        vars[0x26] = 1;
-        *(vu0_q *)(vars + 0x30) = *(vu0_q *)(missile + 0xC0);
-        *(vu0_q *)(vars + 0x40) = *data;
-        *(s16 *)(vars + 0x24) = 250;
+        missile->matrix[0].w = missile->matrix[1].w = missile->matrix[2].w = 0.0f;
+        vars->weapon = weapon;
+        vars->unk_1C = rand_range(4.0f, 10.0f);
+        vars->unk_20 = rand_range_signed(6.0f, 10.0f);
+        vars->unk_18 = (weapon_table_l01 + item_weapon_rows[0x97])->shot_speed * 0.020000001f;
+        vars->angle = rand_angle();
+        vars->unk_27 = 1;
+        vars->unk_26 = 1;
+        *(vu0_q *)&vars->unk_30 = *(vu0_q *)&missile->matrix[0];
+        *(vu0_q *)&vars->unk_40 = *data;
+        vars->unk_24 = 250;
         if (target) {
             target_pos = (f32 *)(target + 0x10);
-            *(f32 *)vars = target_pos[0];
-            *(f32 *)(vars + 4) = target_pos[1];
-            *(f32 *)(vars + 8) = target_pos[2];
+            vars->unk_00 = target_pos[0];
+            vars->unk_04 = target_pos[1];
+            vars->unk_08 = target_pos[2];
         }
-        *(vu0_q *)&start = *(vu0_q *)(weapon + 0x10);
+        *(vu0_q *)&start = *(vu0_q *)&weapon->unk_10;
         start.z = ((f32 *)position)[2];
-        if (coll_line(&start, position, 0, hero_00383FB8.body, 0)) {
-            missile[0xBC] = 1;
-            *(vu0_v4 *)(missile + 0x10) = coll_hit_point_l01;
+        if (coll_line(&start, position, 0, (u8 *)hero_00383FB8.body_moby, 0)) {
+            missile->class_byte = 1;
+            missile->position = coll_hit_point_l01;
         }
         moby_update_bounds(missile);
-        func_L01_0044BE50(missile, projectile_moby_list, 31);
-        *(s32 *)(vars + 0x54) = projectile_curve_acquire(missile, 0, 0.6f, 1.0f, 1.0f);
-        *(f32 *)(missile + 0x2C) *= 2.5f;
+        append_unique_moby_index(missile, projectile_moby_list, 31);
+        vars->curve = projectile_curve_acquire(missile, 0, 0.6f, 1.0f, 1.0f);
+        missile->scale *= 2.5f;
     }
     return missile;
 }
@@ -2580,20 +2427,10 @@ LINKER_REMNANT("asm/levels", func_L01_00384510);
 #include "vu0.h"
 #include "structs/weapon.h"
 typedef vu0_v4 V_00384518;
-typedef int Q_00384518 __attribute__((mode(TI)));
-typedef struct RynoMissileTarget {
-    u8 pad_0[0x10];
-    V_00384518 pos;
-    u8 state;
-    u8 pad_21[0x31 - 0x21];
-    u8 b31;
-    u8 pad_32[0x34 - 0x32];
-    u16 flags;
-} RynoMissileTarget;
 typedef struct {
     f32 aim_x, aim_y, aim_z;
     void *owner;             /* 0x0C */
-    RynoMissileTarget *target;     /* 0x10 */
+    struct Moby *target;     /* 0x10 */
     u8 pad_14[4];
     f32 speed;               /* 0x18 */
     f32 turn;                /* 0x1C */
@@ -2603,56 +2440,25 @@ typedef struct {
     u8 trail;                /* 0x27 */
     f32 spin;                /* 0x28 */
     u8 pad_2C[4];
-    Q_00384518 dir;         /* 0x30 */
+    vu0_q dir;         /* 0x30 */
     u8 pad_40[0x50 - 0x40];
     s32 sound;               /* 0x50 */
     s32 shadow;              /* 0x54 */
 } RynoMissileVars;
 typedef struct {
-    u8 pad_0[0x10];
-    Q_00384518 pos;
-    u8 pad_20[0x34 - 0x20];
-    u16 flags;
-    u8 pad_36[0x68 - 0x36];
-    RynoMissileVars *pvar;
-    u8 pad_6C[0xAA - 0x6C];
-    s16 oclass;
-    u8 pad_AC[0xBC - 0xAC];
-    u8 hit;
-    u8 pad_BD[0xC0 - 0xBD];
-    V_00384518 right;        /* 0xC0 */
-    V_00384518 fwd;          /* 0xD0 */
-    V_00384518 up;           /* 0xE0 */
-    u8 pad_F0[8];
-    f32 yaw;                 /* 0xF8 */
-} RynoMissileMoby;
-typedef struct {
     V_00384518 v;
     s32 moby;
     s32 flags;
-    u8 b18;
-    u8 b19;
+    u8 unk_18;
+    u8 unk_19;
     s16 oclass;
     f32 damage;
-    s32 w20;
+    s32 unk_20;
     u8 pad_24[0xC];
 } RynoMissileDamage;
-typedef struct {
-    u8 pad_0[0x18];
-    void *moby;
-    s32 w1C;
-    Q_00384518 pos;
-    u8 pad_30[0x10];
-    V_00384518 normal;
-} Hit_00384518;
-typedef struct {
-    u8 pad_0[0x25C0];
-    void *body;
-} Hero_00384518;
-extern Hit_00384518 coll_result_00384518;
-extern V_00384518 coll_hit_point_l01_00384518;
+extern struct CollResult coll_result_00384518;
 extern V_00384518 camera_position_00384518;
-extern Hero_00384518 hero_00384518;
+extern struct Hero hero_00384518;
 extern u8 hero_position_00384518[];
 typedef struct {
     u8 pad_0[0x20];
@@ -2661,27 +2467,20 @@ typedef struct {
     void *owner;
     u8 pad_30[0x80 - 0x30];
 } Snd_00384518;
-typedef struct {
-    u8 pad_0[0xB0];
-    Snd_00384518 snd[1];
-} Sound_00384518;
-extern Sound_00384518 sound_slots_base;
-typedef struct { u8 b[0x80]; } Snd80_00384518;
-extern Snd80_00384518 sound_slots_base_00384518[];
-extern s16 projectile_moby_list[] __attribute__((section(".sdata")));
+extern Snd80 sound_slots_base_00384518[];
 extern s32 carry_platform;
 
 /* Copies one quadword. */
 static __inline__ void qcopy_00384518(void *d, void *s) {
-    *(Q_00384518 *)d = *(Q_00384518 *)s;
+    *(vu0_q *)d = *(vu0_q *)s;
 }
 
 /* Update for a RY3NO missile: turns it towards its target, flies it, leaves its trail and checks
    for hits. It explodes on impact and is removed when it leaves the level, times out or gets too
    far away. */
-void ryno_missile_update(RynoMissileMoby *missile) {
+void ryno_missile_update(struct Moby *missile) {
     extern void gravity_direction(void *, void *, s32);
-    extern void vec_scale(Q_00384518 *, Q_00384518 *, f32);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
     extern void ryno_missile_blast();
     extern void ryno_missile_v1_puffs();
     extern void ryno_missile_tail_point();
@@ -2723,69 +2522,69 @@ void ryno_missile_update(RynoMissileMoby *missile) {
     V_00384518 impact_dir;
     void *direct_hit;
     RynoMissileVars *vars;
-    RynoMissileTarget *target;
+    struct Moby *target;
     f32 *record;
     s32 scorch;
     Snd_00384518 *sn;
 
-    vars = missile->pvar;
+    vars = *(RynoMissileVars **)&missile->pvar;
     target = vars->target;
-    *(Q_00384518 *)&previous_pos = missile->pos;
+    *(vu0_q *)&previous_pos = *(vu0_q *)&missile->position;
     direct_hit = 0;
-    gravity_direction(&missile->pos, out, 1);
+    gravity_direction(&*(vu0_q *)&missile->position, out, 1);
     if (hero_ground_carry_check() != 0) {
-        vec_copy_unless_flag(&missile->pos, &missile->pos);
+        vec_copy_unless_flag(&*(vu0_q *)&missile->position, &*(vu0_q *)&missile->position);
     }
     if (target != 0) {
         record = moby_damage_record(target);
-        if (target->state == 0xFE || (target->state == 0xFD || (record != 0 && *record <= 0.0f) || (target->flags & 2) || target->b31 == 0)) {
+        if (target->state == 0xFE || (target->state == 0xFD || (record != 0 && *record <= 0.0f) || (target->mode_flags & 2) || target->in_view == 0)) {
             vars->target = 0;
             target = 0;
         }
     }
     projectile_curve_update(vars->shadow, &vars->dir, 0);
-    *(Q_00384518 *)&missile->right = vars->dir;
-    vec3_cross(&missile->fwd, &missile->right, out);
-    vec_set_length(&missile->fwd, &missile->fwd, 1.0f);
-    vec3_cross(&missile->up, &missile->fwd, &missile->right);
+    *(vu0_q *)&missile->matrix[0] = vars->dir;
+    vec3_cross(&missile->matrix[1], &missile->matrix[0], out);
+    vec_set_length(&missile->matrix[1], &missile->matrix[1], 1.0f);
+    vec3_cross(&missile->matrix[2], &missile->matrix[1], &missile->matrix[0]);
     if (target != 0) {
         vars->aim_x = out[1].x;
         vars->aim_y = out[1].y;
         vars->aim_z = out[1].z;
     }
     if (fabs_asm(vars->turn) > 0.0031f) {
-        *(Q_00384518 *)&q = *(Q_00384518 *)&missile->right;
-        quaternion_from_axis_angle(&d, &missile->fwd, vars->turn * 0.017453292f);
-        quat_rotate_vec(&missile->right, &missile->right, &d);
-        quat_rotate_vec(&missile->up, &missile->up, &d);
+        *(vu0_q *)&q = *(vu0_q *)&missile->matrix[0];
+        quaternion_from_axis_angle(&d, &missile->matrix[1], vars->turn * 0.017453292f);
+        quat_rotate_vec(&missile->matrix[0], &missile->matrix[0], &d);
+        quat_rotate_vec(&missile->matrix[2], &missile->matrix[2], &d);
         quaternion_from_axis_angle(&d, &q, vars->spin);
-        quat_rotate_vec(&missile->right, &missile->right, &d);
-        quat_rotate_vec(&missile->fwd, &missile->fwd, &d);
-        quat_rotate_vec(&missile->up, &missile->up, &d);
-        quaternion_from_axis_angle(&d, &missile->right, vars->spin);
-        quat_rotate_vec(&missile->fwd, &missile->fwd, &d);
-        quat_rotate_vec(&missile->up, &missile->up, &d);
+        quat_rotate_vec(&missile->matrix[0], &missile->matrix[0], &d);
+        quat_rotate_vec(&missile->matrix[1], &missile->matrix[1], &d);
+        quat_rotate_vec(&missile->matrix[2], &missile->matrix[2], &d);
+        quaternion_from_axis_angle(&d, &missile->matrix[0], vars->spin);
+        quat_rotate_vec(&missile->matrix[1], &missile->matrix[1], &d);
+        quat_rotate_vec(&missile->matrix[2], &missile->matrix[2], &d);
         vars->spin = angle_add(vars->spin, vars->spin_rate * 0.017453292f);
     }
-    missile->right.w = missile->fwd.w = missile->up.w = 0.0f;
+    missile->matrix[0].w = missile->matrix[1].w = missile->matrix[2].w = 0.0f;
     if (target != 0) {
-        vec_scale((Q_00384518 *)&q, (Q_00384518 *)&missile->right, vars->speed);
-        vec_add_ab(&missile->pos, &missile->pos, &q);
-        if (vec_distance(&target->pos, &missile->pos) < 5.0f) {
+        vec_scale((vu0_q *)&q, (vu0_q *)&missile->matrix[0], vars->speed);
+        vec_add_ab(&*(vu0_q *)&missile->position, &*(vu0_q *)&missile->position, &q);
+        if (vec_distance(&target->position, &*(vu0_q *)&missile->position) < 5.0f) {
             target_mark_draw(&e, target, 0);
-            vec_sub_ab(&d, &e, &missile->pos);
+            vec_sub_ab(&d, &e, &*(vu0_q *)&missile->position);
             vec_set_length(&q, &d, vars->speed);
-            vec_add_ab(&missile->pos, &missile->pos, &q);
-            vec_copy_unless_flag(&missile->pos, &missile->pos);
+            vec_add_ab(&*(vu0_q *)&missile->position, &*(vu0_q *)&missile->position, &q);
+            vec_copy_unless_flag(&*(vu0_q *)&missile->position, &*(vu0_q *)&missile->position);
         }
     } else {
-        vec_scale((Q_00384518 *)&q, (Q_00384518 *)&missile->right, vars->speed);
-        vec_add_ab(&missile->pos, &missile->pos, &q);
+        vec_scale((vu0_q *)&q, (vu0_q *)&missile->matrix[0], vars->speed);
+        vec_add_ab(&*(vu0_q *)&missile->position, &*(vu0_q *)&missile->position, &q);
     }
-    if (((f32 *)&missile->pos)[0] < 2.0f || ((f32 *)&missile->pos)[0] > 1021.0f || ((f32 *)&missile->pos)[1] < 2.0f
-        || ((f32 *)&missile->pos)[1] > 1021.0f || ((f32 *)&missile->pos)[2] < 2.0f || ((f32 *)&missile->pos)[2] > 1021.0f) {
+    if (((f32 *)&*(vu0_q *)&missile->position)[0] < 2.0f || ((f32 *)&*(vu0_q *)&missile->position)[0] > 1021.0f || ((f32 *)&*(vu0_q *)&missile->position)[1] < 2.0f
+        || ((f32 *)&*(vu0_q *)&missile->position)[1] > 1021.0f || ((f32 *)&*(vu0_q *)&missile->position)[2] < 2.0f || ((f32 *)&*(vu0_q *)&missile->position)[2] > 1021.0f) {
         RemoveMobyFromIndexList(missile, projectile_moby_list);
-        explosion_spawn(&missile->pos, 0, 7, 0, 0, 3, 3, 0, 0.2f, 0.0f, 0.0f, 0.0f,
+        explosion_spawn(&*(vu0_q *)&missile->position, 0, 7, 0, 0, 3, 3, 0, 0.2f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0, carry_platform, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00,
                           0xFF6430, 0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
         moby_remove(missile);
@@ -2795,51 +2594,51 @@ void ryno_missile_update(RynoMissileMoby *missile) {
     if (++vars->trail >= 4) {
         draw_callback_add(ryno_missile_glow_draw, missile);
     }
-    ryno_missile_v1_puffs((u8 *)missile, (Q_00384518 *)&previous_pos);
-    *(Q_00384518 *)&e = missile->pos;
-    vec_scale((Q_00384518 *)&f, (Q_00384518 *)out, -0.3f);
-    vec_add_ab(&f, &missile->pos, &f);
+    ryno_missile_v1_puffs((u8 *)missile, (vu0_q *)&previous_pos);
+    *(vu0_q *)&e = *(vu0_q *)&missile->position;
+    vec_scale((vu0_q *)&f, (vu0_q *)out, -0.3f);
+    vec_add_ab(&f, &*(vu0_q *)&missile->position, &f);
     if (coll_line(&e, &f, 2, 0, 0) != 0) {
-        vec_scale((Q_00384518 *)&e, (Q_00384518 *)out, 0.3f);
-        vec_add_ab(&missile->pos, &coll_result_00384518.pos, &e);
+        vec_scale((vu0_q *)&e, (vu0_q *)out, 0.3f);
+        vec_add_ab(&*(vu0_q *)&missile->position, &*(vu0_q *)&coll_result_00384518.pos, &e);
     }
     damage_info.moby = (s32)missile;
     damage_info.flags = 0x1030000;
-    damage_info.w20 = 1;
+    damage_info.unk_20 = 1;
     damage_info.damage = (weapon_table_l01 + item_weapon_rows[0x97])->damage;
-    if (missile->flags & 0x100) {
-        *(Q_00384518 *)&knock = *(Q_00384518 *)&q;
+    if (missile->mode_flags & 0x100) {
+        *(vu0_q *)&knock = *(vu0_q *)&q;
     } else {
-        knock.x = fast_cos(missile->yaw);
-        knock.y = fast_sin(missile->yaw);
+        knock.x = fast_cos(missile->rotation.z);
+        knock.y = fast_sin(missile->rotation.z);
         knock.z = 0.0f;
     }
     knock.w = 5627.925f;
     knock.z = 1.5f;
-    *(Q_00384518 *)&damage_info.v = *(Q_00384518 *)&knock;
+    *(vu0_q *)&damage_info.v = *(vu0_q *)&knock;
     vec_set_length(&damage_info.v, &damage_info.v, 1.0f);
     damage_info.v.w = 5627.925f;
-    damage_info.b18 = 3;
+    damage_info.unk_18 = 3;
     damage_info.oclass = missile->oclass;
-    damage_info.b19 = 1;
-    if (coll_line(&previous_pos, &missile->pos, 0, hero_00384518.body, &damage_info) != 0) {
-        if (coll_result_00384518.moby != 0) {
-            if (coll_result_00384518.moby != hero_00384518.body && coll_result_00384518.moby != vars->owner) {
+    damage_info.unk_19 = 1;
+    if (coll_line(&previous_pos, &*(vu0_q *)&missile->position, 0, hero_00384518.body_moby, &damage_info) != 0) {
+        if ((void *)coll_result_00384518.moby != 0) {
+            if ((void *)coll_result_00384518.moby != hero_00384518.body_moby && (void *)coll_result_00384518.moby != vars->owner) {
                 direct_hit = missile;
-                missile->hit = 2;
-                missile->pos = coll_result_00384518.pos;
+                missile->class_byte = 2;
+                *(vu0_q *)&missile->position = *(vu0_q *)&coll_result_00384518.pos;
             }
-        } else if (coll_result_00384518.w1C > 0) {
-            missile->hit = 1;
-            missile->pos = coll_result_00384518.pos;
+        } else if (coll_result_00384518.count > 0) {
+            missile->class_byte = 1;
+            *(vu0_q *)&missile->position = *(vu0_q *)&coll_result_00384518.pos;
         }
     }
-    if (missile->hit != 0) {
+    if (missile->class_byte != 0) {
         scorch = 1;
-        qcopy_00384518(&missile->pos, &coll_result_00384518.pos);
-        gravity_direction(&missile->pos, &level_up, 1);
-        if (coll_result_00384518.moby != 0 && coll_result_00384518.w1C <= 0) {
-            vec_sub_ab(&impact_dir, &camera_position_00384518, &missile->pos);
+        qcopy_00384518(&*(vu0_q *)&missile->position, &*(vu0_q *)&coll_result_00384518.pos);
+        gravity_direction(&*(vu0_q *)&missile->position, &level_up, 1);
+        if ((void *)coll_result_00384518.moby != 0 && coll_result_00384518.count <= 0) {
+            vec_sub_ab(&impact_dir, &camera_position_00384518, &*(vu0_q *)&missile->position);
             vec_set_length(&impact_dir, &impact_dir, 1.0f);
         } else {
             vec_set_length(&impact_dir, &coll_result_00384518.normal, 1.0f);
@@ -2848,23 +2647,23 @@ void ryno_missile_update(RynoMissileMoby *missile) {
             }
         }
         if (scorch) {
-            raycast_down_height_front(&missile->pos, 0, 0, 0.5f);
+            raycast_down_height_front(&*(vu0_q *)&missile->position, 0, 0, 0.5f);
         }
-        explosion_spawn(&missile->pos, 0, 7, 0, 0, 3, 3, 0, 0.2f, 0.0f, 0.0f, 0.0f,
+        explosion_spawn(&*(vu0_q *)&missile->position, 0, 7, 0, 0, 3, 3, 0, 0.2f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0, carry_platform, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00,
                           0xFF6430, 0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
         moby_play_sound(0, 0, missile);
-        ryno_missile_blast((void *)missile, (Q_00384518 *)&level_up, direct_hit);
+        ryno_missile_blast((void *)missile, (vu0_q *)&level_up, direct_hit);
         RemoveMobyFromIndexList(missile, projectile_moby_list);
         projectile_curve_release(vars->shadow);
         moby_remove(missile);
         return;
     }
-    if (timer_tick_short(&vars->timer) == 0 && !(vec_distance_xy(&missile->pos, hero_position_00384518) > 60.0f)) {
+    if (timer_tick_short(&vars->timer) == 0 && !(vec_distance_xy(&*(vu0_q *)&missile->position, hero_position_00384518) > 60.0f)) {
         return;
     }
     if (vars->sound != -1) {
-        Snd80_00384518 *e = &sound_slots_base_00384518[vars->sound];
+        Snd80 *e = &sound_slots_base_00384518[vars->sound];
         if (*(void **)&e->b[0xDC] == missile && e->b[0xD0] != 0) {
             sound_stop(vars->sound);
         }
@@ -2879,25 +2678,24 @@ void ryno_missile_update(RynoMissileMoby *missile) {
 /* localdecomp:start func_L01_00384E68 */
 #include "structs/weapon.h"
 
-typedef int u128_384E68 __attribute__((mode(TI)));
 typedef struct {
     u8 pad_0[0x10];
-    u128_384E68 position;
+    vu0_q position;
 } Moby_384E68;
 
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
 extern u8 ball_touched_mobys[];
-extern void vec_scale(u128_384E68 *out, u128_384E68 *in, f32 scale);
+extern void vec_scale(vu0_q *out, vu0_q *in, f32 scale);
 extern s32 ball_damage(void *centre, f32 radius, s32 kinds, void *skip, s32 extra);
 extern void blast_damage_apply(void *source, void *centre, void *mobys, s32 count, void *skip,
                               s32 flags, s32 a6, s32 a7, s32 a8, f32 damage, f32 push_out, f32 push_up);
 
-/* ryno_missile_blast: the RY3NO V1 missile's blast: every moby within 4 u but the one it hit
-   takes the row's splash damage (+0x70), pushed 4 out and 6 up */
-void ryno_missile_blast(Moby_384E68 *missile, u128_384E68 *dir, void *hit) {
-    u128_384E68 back;
-    u128_384E68 centre;
+/*
+ * The RY3NO V1 missile's blast: every moby within 4 u but the one it hit takes the row's splash
+ * damage, pushed 4 out and 6 up.
+ */
+void ryno_missile_blast(Moby_384E68 *missile, vu0_q *dir, void *hit) {
+    vu0_q back;
+    vu0_q centre;
     f32 splash;
     s32 count;
 
@@ -2914,41 +2712,34 @@ LINKER_REMNANT("asm/levels", func_L01_00384F40);
 
 /* localdecomp:start func_L01_00384F48 */
 #include "vu0.h"
-extern u8 *particle_type_textures[];
-extern u8 hero_gravity_down[];
 extern s32 ryno_missile_puff_texture_type;
 extern s32 ryno_missile_puff_texture_frame;
 __asm__(".extern D_L01_001DDD80, 4");
 __asm__(".extern D_L01_001DDD84, 4");
-extern void vec_set_length(void *, void *, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 rand_range(f32, f32);
-extern s32 rand_int(s32, s32);
-extern s32 func_0013D3E0(void);
 extern u8 *particle_spawn_ember_00384F48(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Spawns the RY3NO missile's smoke puffs, spaced evenly from its previous position to its
    present one. */
-void ryno_missile_v1_puffs(u8 *missile, u128_384E68 *previous_pos) {
-    u128_384E68 v[4];
+void ryno_missile_v1_puffs(struct Moby *missile, vu0_q *previous_pos) {
+    vu0_q v[4];
     f32 flight_speed;
     s32 count, i, spin, life, color, alpha;
     f32 size, speed;
     u8 *particle;
 
     v[0] = *previous_pos;
-    flight_speed = *(f32 *)(*(u8 **)(missile + 0x68) + 0x18);
+    flight_speed = ((struct N90BulletSpawnVars *)missile->pvar)->flight_speed;
     v[2] = v[0];
     count = (s32)(flight_speed / 0.1f) / 4;
-    vec_sub_ab(&v[3], missile + 0x10, &v[0]);
+    vec_sub_ab(&v[3], &missile->position, &v[0]);
     vec_set_length(&v[3], &v[3], flight_speed / count);
     for (i = 0; i < count; i++) {
         spin = rand_range_signed(1.0f, 3.0f);
         speed = rand_range(0.2f, 1.0f) * 0.020000001f;
-        vec_scale(&v[1], (u128_384E68 *)hero_gravity_down, -speed);
+        vec_scale(&v[1], (vu0_q *)hero_gravity_down, -speed);
         life = rand_int(30, 50);
         size = rand_range(200.0f, 1000.0f);
-        if (func_0013D3E0() & 2) {
+        if (random_next() & 2) {
             alpha = 0x50;
             color = 0x404040;
         } else {
@@ -2967,7 +2758,6 @@ void ryno_missile_v1_puffs(u8 *missile, u128_384E68 *previous_pos) {
 
 /* localdecomp:start func_L01_00385188 */
 #include "vu0.h"
-extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 ryno_missile_tail_offset;
 __asm__(".extern D_L01_001DDD88, 4");
 
@@ -3003,13 +2793,12 @@ void ryno_missile_glow_draw(s32 moby) {
 /* localdecomp:start func_L01_00385228 */
 #include "vu0.h"
 #include "structs/weapon.h"
-typedef int Q_00385228 __attribute__((mode(TI)));
 typedef struct {
     s32 index;          /* 0x00 */
     u8 pad_4[0xC];
     s32 unk_10;
-    s32 a14;
-    s32 a18;
+    s32 slot;
+    s32 oclass;
     void *target;       /* 0x1C */
     f32 vel[3];         /* 0x20 */
     f32 speed;          /* 0x2C */
@@ -3019,101 +2808,79 @@ typedef struct {
     s32 unk_3C;
     f32 unk_40;
 } Vars_00385228;
-typedef struct {
-    u8 pad_0[0x10];
-    Q_00385228 position;
-    u8 state;
-    u8 pad_21[3];
-    u8 *pclass;
-    u8 pad_28[4];
-    f32 scale;
-    u8 b30;
-    u8 b31;
-    s16 draw_dist;
-    u16 h34;
-    u8 pad_36[0x68 - 0x36];
-    u8 *pvar;
-    u8 pad_6C[0xAA - 0x6C];
-    s16 oclass;
-    u8 pad_AC[0xB8 - 0xAC];
-    void *owner;
-    u8 pad_BC[0xD0 - 0xBC];
-    Q_00385228 d0;
-} Moby_00385228;
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
-extern Q_00385228 hero_position;
+extern vu0_q hero_position;
 extern f32 n90_bullet_scale;
 extern s32 n90_tail_next_slot, n90_tail_tex_scroll_00385228;
 __asm__(".extern D_L01_001DDD90, 4");
 __asm__(".extern D_L01_001DDD94_00385228, 4");
 __asm__(".extern D_L01_001DDD98, 4");
-extern void vec_set_length(void *, void *, f32);
-extern void vec_set_length(void *, void *, f32);
-extern void vec_set_length(void *, void *, f32);
-extern void target_mark_draw(void *, void *, s32);
 extern void aim_bend_to_point(void *, void *, f32, f32, f32);
 extern u8 *moby_damage_record_00385228(void *);
 extern s32 entity_slot_is_held(s32, s32);
-extern void moby_remove(void *);
 extern s32 projectile_curve_acquire_00385228(void *, f32, f32, f32, s32);
 extern void n90_bullet_tail_record_00385228(void *);
 extern void draw_callback_add(void *, void *);
 extern void moby_update_bounds(void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+} QwackUpdateRecord;
+
 /* Spawns an N90 bullet (class 0x1881) from position, aimed along the owner, at the target or
    along the hero's aim, and gives it a slot for its tail. Returns the bullet, or 0 if none could
    be spawned or the owner's entity slot is not held. */
-Moby_00385228 *n90_bullet_spawn(Q_00385228 *position, Moby_00385228 *owner, Moby_00385228 *target)
+struct Moby *n90_bullet_spawn(vu0_q *position, struct Moby *owner, struct Moby *target)
 {
-    Q_00385228 point;
-    Moby_00385228 *bullet = (Moby_00385228 *)moby_spawn(0x1881, 0x80);
+    vu0_q point;
+    struct Moby *bullet = (struct Moby *)moby_spawn(0x1881, 0x80);
     Vars_00385228 *vars;
     f32 speed;
     s32 ticks;
-    Hw_3839C8 *ratchet;
-    u8 *record;
+    struct Hero *ratchet;
+    QwackUpdateRecord *record;
     if (bullet) {
-        vars = (Vars_00385228 *)bullet->pvar;
-        bullet->b30 = 255;
-        bullet->h34 = 0x100;
+        vars = (Vars_00385228 *)*(u8 **)&bullet->pvar;
+        bullet->update_dist = 255;
+        bullet->mode_flags = 0x100;
         bullet->draw_dist = 255;
-        bullet->b31 = 1;
-        bullet->owner = owner;
+        bullet->in_view = 1;
+        *(void **)&bullet->parent = owner;
         bullet->state = 0;
         vars->unk_3C = 0;
         ratchet = &hero;
         speed = (weapon_table_l01 + item_weapon_rows[0x2F])->shot_speed * 0.020000001f;
-        if (((s16 *)ratchet->w)[0x2874 / 2] == 1) {
-            vec_set_length(vars->vel, &owner->d0, -speed);
-            bullet->position = *position;
+        if (((s16 *)((s32 *)&ratchet->facing_dir))[0x2874 / 2] == 1) {
+            vec_set_length(vars->vel, &*(vu0_q *)&owner->matrix[1], -speed);
+            *(vu0_q *)&bullet->position = *position;
         } else if (target) {
             target_mark_draw(&point, target, 0);
             vec_sub_ab(vars->vel, &point, position);
             vec_set_length(vars->vel, vars->vel, speed);
-            bullet->position = *position;
+            *(vu0_q *)&bullet->position = *position;
         } else {
-            if (ratchet->w[0x16B0 / 4]) {
+            if (ratchet->look_cam_mode) {
                 aim_bend_to_point(vars->vel, position, speed, 35.0f, 1.3962634f);
             } else {
-                vec_set_length(vars->vel, &ratchet->w[0x6F0 / 4], speed);
+                vec_set_length(vars->vel, &*(s32 *)&ratchet->aim_matrix[3].x, speed);
             }
-            bullet->position = *position;
+            *(vu0_q *)&bullet->position = *position;
         }
         ticks = (s32)(30.0f / speed) + 30;
         vars->speed = speed;
         vars->ticks = ticks;
         vars->inv_ticks = 1.0f / ticks;
-        bullet->scale = *(f32 *)(bullet->pclass + 0x24) * n90_bullet_scale;
+        bullet->scale = ((struct MobyClass *)*(u8 **)&bullet->pclass)->scale * n90_bullet_scale;
         bullet->state = 0;
         vars->target = target;
         if (target) {
             record = moby_damage_record_00385228(target);
-            if (record) *(u16 *)(record + 0x1E) |= 0x80;
+            if (record) record->unk_1E |= 0x80;
         }
         vars->unk_40 = 1.0f;
-        vars->a14 = *(s16 *)(owner->pvar + 0x5A);
-        vars->a18 = owner->oclass;
-        if (!entity_slot_is_held(vars->a18, vars->a14)) {
+        vars->slot = ((struct N90BulletSpawnVars *)*(u8 **)&owner->pvar)->slot;
+        vars->oclass = owner->oclass;
+        if (!entity_slot_is_held(vars->oclass, vars->slot)) {
             moby_remove(bullet);
             return 0;
         }
@@ -3123,10 +2890,10 @@ Moby_00385228 *n90_bullet_spawn(Q_00385228 *position, Moby_00385228 *owner, Moby
         vars->index = n90_tail_next_slot;
         n90_tail_next_slot = n90_tail_next_slot + 1;
         if (n90_tail_next_slot >= 16) n90_tail_next_slot = 0;
-        point = bullet->position;
-        bullet->position = hero_position;
+        point = *(vu0_q *)&bullet->position;
+        *(vu0_q *)&bullet->position = hero_position;
         vars->shadow = projectile_curve_acquire_00385228(bullet, 1.0f, 1.0f, 1.0f, 0);
-        bullet->position = point;
+        *(vu0_q *)&bullet->position = point;
         draw_callback_add(n90_bullet_tail_record_00385228, bullet);
         moby_update_bounds(bullet);
     }
@@ -3138,71 +2905,16 @@ Moby_00385228 *n90_bullet_spawn(Q_00385228 *position, Moby_00385228 *owner, Moby
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/moby.h"
-typedef struct {
-    s32 index;
-    u8 pad4[0xC];
-    s32 unk10;
-    s32 a14;
-    s32 a18;
-    u8 *target;
-    vu0_v4 vel;
-    s32 shadow;
-    s32 ticks;
-    f32 inv_ticks;
-    s32 hits;
-    f32 unk40;
-} N90BulletVars;
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 position;
-    u8 state;
-    u8 pad21[3];
-    u8 *pclass;
-    u8 pad28[0x34 - 0x28];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    N90BulletVars *pvar;
-    u8 pad6C[0xAA - 0x6C];
-    s16 oclass;
-    u8 padAC[0xB8 - 0xAC];
-    void *owner;
-} N90BulletMoby;
-typedef struct {
-    vu0_q dir;
-    void *owner;
-    s32 flags;
-    u8 b18;
-    u8 b19;
-    u16 oclass;
-    f32 damage;
-    s32 w20;
-} N90BulletDamage;
-typedef struct {
-    u8 pad0[0x18];
-    N90BulletMoby *moby;
-    u8 pad1C[4];
-    vu0_v4 position;
-    vu0_v4 v30;
-    vu0_v4 normal;
-} Hit_003854F8;
-typedef struct {
-    u8 pad0[0x25C0];
-    void *moby;
-} Hero_003854F8;
-extern u8 item_weapon_rows[];
-extern struct WeaponRow weapon_table_l01[];
-extern Hit_003854F8 coll_result_003854F8;
+extern struct CollResult coll_result_003854F8;
 extern vu0_v4 camera_position_003854F8;
-extern Hero_003854F8 hero_003854F8;
+extern struct Hero hero_003854F8;
 extern u8 zero_vector_003854F8[8];
 __asm__(".extern D_L01_001D66B0_003854F8, 16");
-extern u8 *sparkle_textures[];
-extern u8 *particle_type_textures[];
 
 /* Update for an N90 bullet: homes on its target, damages what it hits and bounces off otherwise,
    and draws its glow and sparks. It is removed after 8 bounces or on leaving the level, and ends
    early on some mobys or when its timer runs out. */
-void n90_bullet_update(N90BulletMoby *bullet) {
+void n90_bullet_update(struct Moby *bullet) {
     extern s32 entity_slot_is_held(s32, s32);
     extern void moby_remove(void *);
     extern void projectile_curve_release(s32);
@@ -3217,8 +2929,8 @@ void n90_bullet_update(N90BulletMoby *bullet) {
     extern void vec_set_length(void *, void *, f32);
     extern s32 coll_line(void *, void *, s32, void *, void *);
     extern void vec_reflect(void *, void *, void *);
-    extern void n90_bullet_impact(void *, void *, s32, s32);
-    extern void func_L01_0034C9F0(void *, s32, void *);
+    extern void n90_bullet_impact(struct Moby *, void *, s32, s32);
+    extern void weapon_shock_mod(void *, s32, void *);
     extern s32 ball_damage(void *, f32, s32, void *, s32);
     extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32,
                                  s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -3231,16 +2943,16 @@ void n90_bullet_update(N90BulletMoby *bullet) {
     extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 rand_range_signed(f32, f32);
     extern void draw_callback_add(void *, void *);
-    extern void n90_bullet_remove(char *);
+    extern void n90_bullet_remove(struct Moby *);
     extern void n90_bullet_tail_record(struct Moby *);
     vu0_v4 previous_pos;
     vu0_v4 normal;
-    N90BulletVars *vars = bullet->pvar;
+    N90BulletUpdateN90BulletVars *vars = bullet->pvar;
     vu0_v4 *pos;
     f32 len;
     f32 speed;
 
-    if (!entity_slot_is_held(vars->a18, vars->a14)) {
+    if (!entity_slot_is_held(vars->class_id, vars->slot)) {
         moby_remove(bullet);
         projectile_curve_release(vars->shadow);
         return;
@@ -3265,7 +2977,7 @@ void n90_bullet_update(N90BulletMoby *bullet) {
             record = moby_damage_record((s32)vars->target);
             if (record != 0) {
                 vec_scale((vu0_q *)&centre_offset, (vu0_q *)(vars->target + 0xE0), record[4]);
-                if (*(s16 *)(vars->target + 0xAA) == 0x1AB8) {
+                if (((struct Moby *)vars->target)->oclass == 0x1AB8) {
                     moby_point_position(vars->target, 4, &point);
                     vec_sub_ab(&centre_offset, &point, vars->target + 0x10);
                 }
@@ -3275,9 +2987,9 @@ void n90_bullet_update(N90BulletMoby *bullet) {
                 len = vec_length(&dir);
             }
             if (len != 0.0f) {
-                speed = *(f32 *)((u8 *)vars + 0x2C);
+                speed = vars->vel.w;
                 vec_scale((vu0_q *)&vars->vel, (vu0_q *)&dir, speed / len);
-                *(f32 *)((u8 *)vars + 0x2C) = speed;
+                vars->vel.w = speed;
             } else {
                 vars->target = 0;
             }
@@ -3286,11 +2998,11 @@ void n90_bullet_update(N90BulletMoby *bullet) {
     pos = &bullet->position;
     switch (bullet->state) {
     case 0: {
-        N90BulletDamage damage_query;
+        HydraDirectDamage damage_query;
         vu0_v4 spark_dir;
         vu0_v4 trail_point;
         vu0_v4 spawn;
-        Hero_003854F8 *ratchet;
+        struct Hero *ratchet;
         u8 *flame;
         s32 n;
         s32 i;
@@ -3300,50 +3012,50 @@ void n90_bullet_update(N90BulletMoby *bullet) {
 
         projectile_curve_update(vars->shadow, &vars->vel, 0);
         vec_add_ba(&bullet->position, &bullet->position, &vars->vel);
-        damage_query.owner = bullet->owner;
+        damage_query.owner = bullet->parent;
         damage_query.flags = 0x10000;
-        damage_query.w20 = 1;
+        damage_query.unk_20 = 1;
         damage_query.damage = (weapon_table_l01 + item_weapon_rows[0x2F])->damage;
         damage_query.dir = *(vu0_q *)&vars->vel;
         vec_set_length(&damage_query, &damage_query, 1.0f);
         ((f32 *)&damage_query.dir)[3] = 5627.9248046875f;
         damage_query.oclass = bullet->oclass;
-        damage_query.b18 = 1;
-        damage_query.b19 = 1;
-        if (coll_line(&previous_pos, pos, 0, hero_003854F8.moby, &damage_query)) {
+        damage_query.unk_18 = 1;
+        damage_query.unk_19 = 1;
+        if (coll_line(&previous_pos, pos, 0, hero_003854F8.body_moby, &damage_query)) {
             if (coll_result_003854F8.moby == 0) {
                 vars->hits++;
                 vec_reflect(&vars->vel, &vars->vel, &coll_result_003854F8.normal);
-                n90_bullet_impact(bullet, &coll_result_003854F8.position, 0xF, 0);
+                n90_bullet_impact(bullet, &coll_result_003854F8.pos, 0xF, 0);
             } else if (coll_result_003854F8.moby->oclass == 0x1F6) {
                 bullet->state = 1;
                 vars->target = 0;
-                bullet->h34 |= 0x41;
+                bullet->mode_flags |= 0x41;
                 vars->ticks = 5;
-                n90_bullet_impact(bullet, &coll_result_003854F8.position, 0xA, 1);
-                func_L01_0034C9F0(coll_result_003854F8.moby, 0x30, bullet->owner);
-                ball_damage(&coll_result_003854F8.position, 1.0f, 0, bullet, (s32)&damage_query);
-            } else if (coll_result_003854F8.moby->pclass != 0 && coll_result_003854F8.moby->pclass[0x46] == 5) {
+                n90_bullet_impact(bullet, &coll_result_003854F8.pos, 0xA, 1);
+                weapon_shock_mod(coll_result_003854F8.moby, 0x30, bullet->parent);
+                ball_damage(&coll_result_003854F8.pos, 1.0f, 0, bullet, (s32)&damage_query);
+            } else if (coll_result_003854F8.moby->pclass != 0 && coll_result_003854F8.moby->pclass->kind == 5) {
                 bullet->state = 1;
                 vars->target = 0;
-                bullet->h34 |= 0x41;
+                bullet->mode_flags |= 0x41;
                 vars->ticks = 5;
-                n90_bullet_impact(bullet, &coll_result_003854F8.position, 0xA, 1);
-                func_L01_0034C9F0(coll_result_003854F8.moby, 0x30, bullet->owner);
-                ball_damage(&coll_result_003854F8.position, 1.0f, 0, bullet, (s32)&damage_query);
+                n90_bullet_impact(bullet, &coll_result_003854F8.pos, 0xA, 1);
+                weapon_shock_mod(coll_result_003854F8.moby, 0x30, bullet->parent);
+                ball_damage(&coll_result_003854F8.pos, 1.0f, 0, bullet, (s32)&damage_query);
             } else {
                 vars->hits++;
                 vec_reflect(&vars->vel, &vars->vel, &coll_result_003854F8.normal);
-                n90_bullet_impact(bullet, &coll_result_003854F8.position, 0xF, 0);
-                ball_damage(&coll_result_003854F8.position, 1.0f, 0, bullet, (s32)&damage_query);
+                n90_bullet_impact(bullet, &coll_result_003854F8.pos, 0xF, 0);
+                ball_damage(&coll_result_003854F8.pos, 1.0f, 0, bullet, (s32)&damage_query);
             }
             if (vars->hits < 2) {
-                explosion_spawn(&coll_result_003854F8.position, 0, 1, 1, 1, 1, 1, 0, 0.17f, 0.0f, 0.0f, 0.0f,
+                explosion_spawn(&coll_result_003854F8.pos, 0, 1, 1, 1, 1, 1, 0, 0.17f, 0.0f, 0.0f, 0.0f,
                                   0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x2040FF, 0x63FF, 0x307FFF, 0x20FF, 0x8FFF,
                                   0x2064FF, 0x7F3030FF, 0x280000FF, 0x1010FF, 0);
             }
-            if (coll_result_003854F8.moby != hero_003854F8.moby) {
-                vec_sub_ba(&spark_dir, &camera_position_003854F8, &coll_result_003854F8.position);
+            if (coll_result_003854F8.moby != hero_003854F8.body_moby) {
+                vec_sub_ba(&spark_dir, &camera_position_003854F8, &coll_result_003854F8.pos);
                 vec_set_length(&spark_dir, &spark_dir, rand_range(0.1f, 0.2f));
                 n = (vars->hits <= 1) ? 10 : 2;
                 for (i = 0; i < n; i++) {
@@ -3351,14 +3063,14 @@ void n90_bullet_update(N90BulletMoby *bullet) {
                     spark_dir.y += rand_range(-0.05f, 0.05f);
                     spark_dir.z += rand_range(-0.05f, 0.05f);
                     spin = rand_int(0x19, 0x28);
-                    particle_spawn_glare(&coll_result_003854F8.position, &spark_dir, (spin * 5 + 2) / 6, 0.00584f);
+                    particle_spawn_glare(&coll_result_003854F8.pos, &spark_dir, (spin * 5 + 2) / 6, 0.00584f);
                 }
             }
         } else if (timer_tick(&vars->ticks)) {
             n90_bullet_fizzle(bullet, pos);
             bullet->state = 1;
             vars->target = 0;
-            bullet->h34 |= 0x41;
+            bullet->mode_flags |= 0x41;
             vars->ticks = 5;
         }
         size = 210000.0f;
@@ -3413,13 +3125,12 @@ void n90_bullet_update(N90BulletMoby *bullet) {
 
 /* localdecomp:start func_L01_00385EA0 */
 extern void projectile_curve_release(int);
-extern void moby_remove(void *);
 /* Removes an N90 bullet, releasing its projectile curve first. */
-void n90_bullet_remove(char *bullet)
+void n90_bullet_remove(struct Moby *bullet)
 {
-    char *vars = *(char **)(bullet + 104);
+    struct N90BulletVars *vars = bullet->pvar;
     if (vars != 0) {
-        projectile_curve_release(*(int *)(vars + 48));
+        projectile_curve_release(vars->glow);
     }
     moby_remove(bullet);
 }
@@ -3428,32 +3139,17 @@ void n90_bullet_remove(char *bullet)
 /* localdecomp:start func_L01_00385EE0 */
 #include "structs/moby.h"
 
-typedef int u128_385EE0 __attribute__((mode(TI)));
-/* an N90 bullet's pvars: what its tail keeps */
-typedef struct {
-    s32 slot;                      /* 0x00: the bullet's row in the tail table */
-    u8 pad_04[0x10 - 0x4];
-    s32 points;                    /* 0x10: points kept, up to 40 */
-    s32 key_b;                     /* 0x14 */
-    s32 key_a;                     /* 0x18 */
-    u8 pad_1C[0x30 - 0x1C];
-    s32 glow;                      /* 0x30 */
-    s32 fade;                      /* 0x34: frames left of the fade once the bullet ends */
-} N90BulletTailVars;
 
 __asm__(".extern D_L01_001DDD94, 4");
 extern f32 n90_tail_tex_scroll;
-extern u128_385EE0 **entity_slot_data(s32 a, s32 b);
-extern void projectile_curve_release(s32);
-extern void moby_remove(void *);
-extern void vec_copy_unless_flag(void *, void *);
+extern vu0_q **entity_slot_data(s32 a, s32 b);
 extern void n90_bullet_tail_draw(void *points, s32 a1, s32 a2, s32 count, s32 colour_end, s32 colour_start, f32 f0, f32 f1, f32 scroll);
 
-/* n90_bullet_tail_record: keeps where the N90 bullet was over its last 20 frames, for its tail */
+/* Keeps where the N90 bullet was over its last 20 frames, for its tail. */
 void n90_bullet_tail_record(struct Moby *bullet) {
-    N90BulletTailVars *vars;
-    u128_385EE0 **table;
-    u128_385EE0 *row;
+    struct N90BulletVars *vars;
+    vu0_q **table;
+    vu0_q *row;
     s32 slot;
     s32 i;
     s32 j;
@@ -3485,7 +3181,7 @@ void n90_bullet_tail_record(struct Moby *bullet) {
         for (j = vars->points - 1; j > 0; j--) {
             table[slot][j] = table[slot][j - 1];
         }
-        table[slot][0] = *(u128_385EE0 *)&bullet->position;
+        table[slot][0] = *(vu0_q *)&bullet->position;
         ((f32 *)table[slot])[3] = 0.05f;
     }
     scroll = n90_tail_tex_scroll - 0.1f;
@@ -3502,7 +3198,7 @@ void n90_bullet_tail_record(struct Moby *bullet) {
     tail_alpha = 0x40;
     head_alpha = 0xFF;
     if ((u8)bullet->state == 1) {
-        fade = (f32)vars->fade / 5.0f;
+        fade = (f32)vars->unk_34 / 5.0f;
         head_alpha = (s32)(head_alpha * fade);
         tail_alpha = (s32)(tail_alpha * fade);
     }
@@ -3511,10 +3207,6 @@ void n90_bullet_tail_record(struct Moby *bullet) {
 /* localdecomp:end func_L01_00385EE0 */
 
 /* localdecomp:start func_L01_00386148 */
-/* Fading ribbon: the second strip of rac2's DrawFadingDualRibbon. The loop keeps
- * 1.0f and the 0x2F2FAF mask inside it only because loop.c's pass-2 insn count
- * reaches its move threshold (66 here); the colour packing below is written the
- * way that count requires. */
 typedef struct {
     vu0_q pos[4];
     s32 color[4];
@@ -3522,9 +3214,12 @@ typedef struct {
     u8 data[32];
 } N90TailQuad;
 extern vu0_v4 camera_position_00386148;
-/* Draws the N90 bullet's tail: a camera-facing ribbon through the points, each point's w its
-   half width, fading in alpha and shifting from color towards 0x2020FF along its length. The
-   texture, color2 and unused arguments are not read. */
+/*
+ * Draws the N90 bullet's tail: a camera-facing ribbon through the points, each point's w its half
+ * width, fading in alpha and shifting from color towards 0x2020FF along its length. The texture,
+ * color2 and unused arguments are not read. Fading ribbon: the second strip of rac2's
+ * DrawFadingDualRibbon.
+ */
 void n90_bullet_tail_draw(void *history, s32 texture, s32 texture2, s32 count, s32 color2, s32 color,
     f32 unused, f32 scale, f32 scroll) {
     extern void fx_quad_setup(void *, s32, s32, s32);
@@ -3555,7 +3250,7 @@ void n90_bullet_tail_draw(void *history, s32 texture, s32 texture2, s32 count, s
     vec_sub_ab(&direction, &points[1], &points[0]);
     vec3_cross(&side, &direction, &from_camera);
     vec_set_length(&offset, &side, points[0].w);
-    vec_scale((u128_384E68 *)&offset, (u128_384E68 *)&offset, scale);
+    vec_scale((vu0_q *)&offset, (vu0_q *)&offset, scale);
     vec_add_ba(&quad.pos[0], &points[0], &offset);
     vec_sub_ab(&quad.pos[1], &points[0], &offset);
     for (i = 1; i < count; i++) {
@@ -3564,7 +3259,7 @@ void n90_bullet_tail_draw(void *history, s32 texture, s32 texture2, s32 count, s
         vec3_cross(&side, &direction, &from_camera);
         len = points[i].w;
         vec_set_length(&offset, &side, len);
-        vec_scale((u128_384E68 *)&offset, (u128_384E68 *)&offset, scale);
+        vec_scale((vu0_q *)&offset, (vu0_q *)&offset, scale);
         fade = 1.0f;
         fade -= (f32)i / (f32)count;
         faded_alpha = (s32)((f32)(alpha & 0xFF) * fade);
@@ -3586,10 +3281,9 @@ void n90_bullet_tail_draw(void *history, s32 texture, s32 texture2, s32 count, s
 /* localdecomp:start func_L01_00386410 */
 extern vu0_v4 camera_position_00386410;
 extern u8 *glow_particle_textures[];
-extern u8 zero_vector[8];
 /* Effects where an N90 bullet strikes: layered flashes, plus a glow and dark puffs while the
    bullet has bounced fewer than twice. small gives the glow a shorter life. */
-void n90_bullet_impact(u8 *bullet, vu0_v4 *position, void *unused, s32 small) {
+void n90_bullet_impact(struct Moby *bullet, vu0_v4 *position, void *unused, s32 small) {
     extern f32 rand_range(f32, f32);
     extern f32 rand_angle(void);
     extern void dir_from_angles(void *, f32, f32, f32);
@@ -3600,12 +3294,12 @@ void n90_bullet_impact(u8 *bullet, vu0_v4 *position, void *unused, s32 small) {
     extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                                  void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
     vu0_v4 velocity, to_camera, spawn;
-    u8 *vars = *(u8 **)(bullet + 0x68);
+    struct Deployable10a9Vars *vars = (struct Deployable10a9Vars *)bullet->pvar;
     u8 *glow;
     u8 *smoke;
     f32 angle, random, size, speed;
     s32 life;
-    if (*(s32 *)(vars + 0x3C) < 2) {
+    if (vars->unk_3C < 2) {
         angle = rand_range(-0.9599310755729675f, -1.3962633609771729f);
         random = rand_angle();
         speed = rand_range(0.0f, 0.5f) * 0.020000001415610313f;
@@ -3629,7 +3323,7 @@ void n90_bullet_impact(u8 *bullet, vu0_v4 *position, void *unused, s32 small) {
     particle_spawn_burst((u8 *)position, 33, 0.15f, 1.65f, 0x323882F7, 0, 2, zero_vector, 0, 4, 6, 1);
     particle_spawn_burst((u8 *)position, 22, 0.5f, 2.35f, 0x3C0045F7, 2, 0, zero_vector, 3, 0, 6, 1);
     particle_spawn_burst((u8 *)position, 22, 0.3f, 1.75f, 0x1E0045F7, 1, -2, zero_vector, 3, 4, 6, 1);
-    if (*(s32 *)(vars + 0x3C) < 2) {
+    if (vars->unk_3C < 2) {
         smoke = particle_spawn_burst((u8 *)position, 8, 0.9f, 0.7f, 0x80141414, 2, 2, zero_vector, 0, 2, 6, 1);
         if (smoke) smoke[3] = 0x44;
         smoke = particle_spawn_burst((u8 *)position, 8, 1.7f, 0.7f, 0x80141414, 2, -1, zero_vector, 1, 2, 6, 1);
@@ -3642,27 +3336,26 @@ void n90_bullet_impact(u8 *bullet, vu0_v4 *position, void *unused, s32 small) {
 
 /* localdecomp:start func_L01_003868A0 */
 #include "vu0.h"
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) Vec_003868A0;
-extern Vec_003868A0 camera_position;
+extern vu0_v4 camera_position;
 /* Sprays embers towards the camera side where an N90 bullet fizzles out: five, or two once it
    has bounced twice or more. */
-void n90_bullet_fizzle(u8 *bullet, Vec_003868A0 *pos) {
+void n90_bullet_fizzle(struct Moby *bullet, vu0_v4 *pos) {
     extern f32 fast_atan2(f32, f32);
     extern f32 rand_range(f32, f32);
     extern f32 rand_range_signed(f32, f32);
     extern f32 angle_add(f32, f32);
-    extern void dir_from_angles(Vec_003868A0 *, f32, f32, f32);
-    extern void particle_spawn_ember(Vec_003868A0 *, Vec_003868A0 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-    Vec_003868A0 to_camera, velocity, origin;
-    u8 *vars;
+    extern void dir_from_angles(vu0_v4 *, f32, f32, f32);
+    extern void particle_spawn_ember(vu0_v4 *, vu0_v4 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    vu0_v4 to_camera, velocity, origin;
+    struct Deployable10a9Vars *vars;
     f32 view_yaw;
     s32 count;
     s32 i;
-    vars = *(u8 **)(bullet + 0x68);
+    vars = bullet->pvar;
     vec_sub_ab(&to_camera, &camera_position, pos);
     view_yaw = fast_atan2(to_camera.x, to_camera.y);
     count = 2;
-    if (*(s32 *)(vars + 0x3C) <= 1) count = 5;
+    if (vars->unk_3C <= 1) count = 5;
     for (i = 0; i < count; i++) {
         f32 speed = rand_range(0.5f, 1.0f);
         s32 type = (s32)rand_range_signed(1.0f, 2.0f);

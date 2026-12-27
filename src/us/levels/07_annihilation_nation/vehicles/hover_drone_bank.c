@@ -1,32 +1,37 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L07_003E1260 */
-extern f32 func_00388730(void *, void *);
+extern f32 vec3_dot_us(void *, void *);
 
-/* Eases the angles at +0xF0 and +0xF4 of the object toward targets of -20 and +20 degrees, scaled
- * by the distance of point q from two offsets in the object, and stores 1.5 times the second target
- * in the object's state. */
-void hover_drone_bank_us(u8 *p, u8 *q, f32 t) {
+/*
+ * Eases the angles of the object toward targets of -20 and +20 degrees, scaled by the distance of
+ * point q from two offsets in the object, and stores 1.5 times the second target in the object's
+ * state.
+ */
+void hover_drone_bank_us(struct Moby *p, u8 *q, f32 t) {
     f32 g;
     f32 h;
-    u8 *st;
+    struct HoverDroneVars *st;
 
     t = t * 6.0f * 0.029999971f;
-    st = *(u8 **)(p + 0x68);
-    *(f32 *)(p + 0xF0) = *(f32 *)(p + 0xF0) - t;
-    if (func_00388730(q, p + 0xD0) / 0.16666667f < 1.0f) {
-        g = (func_00388730(q, p + 0xD0) / 0.16666667f) * -0.34906584f;
+    st = p->pvar;
+    p->rotation.x = p->rotation.x - t;
+    if (vec3_dot_us(q, &p->matrix[1]) / 0.16666667f < 1.0f) {
+        g = (vec3_dot_us(q, &p->matrix[1]) / 0.16666667f) * -0.34906584f;
     } else {
         g = -0.34906584f;
     }
-    *(f32 *)(p + 0xF0) = *(f32 *)(p + 0xF0) * 0.97f + g * 0.029999971f;
-    if (func_00388730(q, p + 0xC0) / 0.16666667f < 1.0f) {
-        h = (func_00388730(q, p + 0xC0) / 0.16666667f) * 0.34906584f;
+    p->rotation.x = p->rotation.x * 0.97f + g * 0.029999971f;
+    if (vec3_dot_us(q, p->matrix) / 0.16666667f < 1.0f) {
+        h = (vec3_dot_us(q, p->matrix) / 0.16666667f) * 0.34906584f;
     } else {
         h = 0.34906584f;
     }
-    *(f32 *)(p + 0xF4) = *(f32 *)(p + 0xF4) * 0.97f + h * 0.029999971f;
-    *(f32 *)(st + 0x204) = h * 1.5f;
+    p->rotation.y = p->rotation.y * 0.97f + h * 0.029999971f;
+    st->layer_1A0.target.y = h * 1.5f;
 }
 /* localdecomp:end func_L07_003E1260 */

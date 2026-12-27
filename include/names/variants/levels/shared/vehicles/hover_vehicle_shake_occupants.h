@@ -2,9 +2,11 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_VEHICLES_HOVER_VEHICLE_SHAKE_OCCUPANTS_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_VEHICLES_HOVER_VEHICLE_SHAKE_OCCUPANTS_H
 
-#undef mp_staging_match_roster
-#define mp_staging_match_roster D_001D5F30_sda
+#undef mp_staging_match_settings
+#define mp_staging_match_settings D_001D5F30_sda
 #undef mp_hover_vehicle_mobys_00546B38
 #define mp_hover_vehicle_mobys_00546B38 D_L39_0024AEC0_00546B38
+#undef text_screen_update_callback
+#define text_screen_update_callback func_L01_00423020_00546B38
 
 #endif

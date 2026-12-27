@@ -12,7 +12,7 @@ typedef struct CryptoRandomGenerator {
     s32 flags;
 } CryptoRandomGenerator;
 
-/* crypto_random_cleanup: Send cleanup command 2 to generator and free an owned wrapper. */
+/* Send cleanup command 2 to generator and free an owned wrapper. */
 void crypto_random_cleanup(CryptoRandomGenerator *generator) {
     if (generator == 0) {
         return;

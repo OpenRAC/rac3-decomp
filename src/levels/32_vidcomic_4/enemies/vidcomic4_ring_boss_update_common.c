@@ -4,10 +4,13 @@
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/32_vidcomic_4/enemies/vidcomic4_ring_boss_update_common.h"
+#include "pvars/vidcomic_4.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L32_003A0E20 */
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 *moby_array;
 extern s32 vidcomic4_ring_boss_hit_cooldown_frames;
 extern f32 vidcomic4_ring_boss_knockback_speed;
@@ -28,12 +31,13 @@ extern void moby_hit_flash_start_front(void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern s32 moby_play_sound(s32, s32, void *);
 
+
 /* Per-frame update shared by the ring boss's states: keeps the orbiters tinted like the boss,
    and, while the camera weight is full, keeps the hero inside the view (resetting the fight if
    he drops out of the bottom). Hits on any orbiter damage the boss, knock it back and, at zero
    health, put it in moby state 0x42. */
-void vidcomic4_ring_boss_update_common(void *moby) {
-    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+void vidcomic4_ring_boss_update_common(struct Moby *moby) {
+    struct Vidcomic4RingBossVars *pvars = moby->pvar;
     vu0_v4 knockback;
     s32 red, green, blue;
     f32 left, right, top, bottom;
@@ -41,16 +45,16 @@ void vidcomic4_ring_boss_update_common(void *moby) {
     u8 **orbiters;
     s32 *p;
     s32 i;
-    u8 *hit;
+    struct Moby *hit;
     f32 damage;
-    u8 *h;
+    struct Hero *h;
 
-    timer_tick(pvars + 0x74);
-    if (vidcomic_point_in_view((u8 *)moby + 0x10, 1.0f) != 0) {
+    timer_tick(&pvars->unk_74);
+    if (vidcomic_point_in_view(&moby->position, 1.0f) != 0) {
         bomb_target_note(moby);
     }
-    moby_colour_pulse_update(moby, pvars + 0x40);
-    orbiters = (u8 **)(pvars + 0x200);
+    moby_colour_pulse_update(moby, &pvars->pulse);
+    orbiters = (u8 **)&pvars->unk_1FC[4];
     /* Copy the boss's color to the orbiters. */
     get_moby_color(moby, &red, &green, &blue);
     for (i = 0; i < 6; i++) {
@@ -58,27 +62,27 @@ void vidcomic4_ring_boss_update_common(void *moby) {
             moby_set_colour(orbiters[i], red, green, blue);
         }
     }
-    if (*(f32 *)(*(u8 **)(*(u8 **)(pvars + 0x218) + 0x68) + (*(s32 *)(pvars + 0xE8) << 5) + 0x4C) >= 1.0f) {
+    if (((struct Moby *)(((struct Moby *)pvars->camera)->pvar + (pvars->unk_E8 << 5)))->anim_step >= 1.0f) {
         vidcomic_view_bounds(&left, &right, 0, &top, 0.93f);
         vidcomic_view_bounds(0, 0, &bottom, 0, 1.0f);
         {
-            u8 *h = hero;
-            if ((left >= *(f32 *)(h + 0x80) && *(f32 *)(h + 0xF0) < 0.0f) ||
-                (right <= *(f32 *)(h + 0x80) && *(f32 *)(h + 0xF0) > 0.0f)) {
-                u8 *g = hero;
-                *(f32 *)(g + 0x100) -= *(f32 *)(g + 0xF0);
+            struct Hero *h = &hero;
+            if ((left >= h->pos.x && h->intended_vel.x < 0.0f) ||
+                (right <= h->pos.x && h->intended_vel.x > 0.0f)) {
+                struct Hero *g = &hero;
+                g->carry_accum.x -= g->intended_vel.x;
             }
         }
         {
-            u8 *h = hero;
-            if (top <= *(f32 *)(h + 0x88) && *(f32 *)(h + 0xF8) > 0.0f) {
-                *(f32 *)(h + 0x108) -= *(f32 *)(h + 0xF8);
+            struct Hero *h = &hero;
+            if (top <= h->pos.z && h->intended_vel.z > 0.0f) {
+                h->carry_accum.z -= h->intended_vel.z;
             }
         }
-        h = hero;
-        if (bottom >= *(f32 *)(h + 0x88) && *(f32 *)(h + 0xF8) < 0.0f) {
+        h = &hero;
+        if (bottom >= h->pos.z && h->intended_vel.z < 0.0f) {
             vidcomic4_ring_boss_set_camera_weights(moby, 0);
-            p = (s32 *)(pvars + 0xE0);
+            p = (s32 *)&pvars->unk_C4[28];
             for (i = 0; i < 2; i++) {
                 if (p[i] != -1) {
                     moby_set_triggered(moby_array + (p[i] << 8), 0);
@@ -93,28 +97,28 @@ void vidcomic4_ring_boss_update_common(void *moby) {
             hit = damage_queue_get(*q, 0x10000, 0);
             if (hit != 0) {
                 (*q)[0xA8] = 0xFF;
-                damage = *(f32 *)(hit + 0x2C);
-                if (damage > 0.0f && *(u8 *)((u8 *)moby + 0x20) != 0x42 &&
-                    *(s32 *)(pvars + 0x74) <= 0) {
-                    *(s32 *)(pvars + 0x74) = vidcomic4_ring_boss_hit_cooldown_frames;
-                    *(f32 *)pvars -= damage;
-                    moby_hit_flash_start_front(moby, pvars + 0x40);
-                    vec_set_length(&knockback, hit + 0x10, vidcomic4_ring_boss_knockback_speed);
-                    vec_add_ab(pvars + 0x60, pvars + 0x60, &knockback);
-                    if (*(f32 *)pvars <= 0.0f) {
+                damage = hit->scale;
+                if (damage > 0.0f && moby->state != 0x42 &&
+                    pvars->unk_74 <= 0) {
+                    pvars->unk_74 = vidcomic4_ring_boss_hit_cooldown_frames;
+                    pvars->unk_00 -= damage;
+                    moby_hit_flash_start_front(moby, &pvars->pulse);
+                    vec_set_length(&knockback, &hit->position, vidcomic4_ring_boss_knockback_speed);
+                    vec_add_ab(&pvars->velocity, &pvars->velocity, &knockback);
+                    if (pvars->unk_00 <= 0.0f) {
                         vidcomic4_ring_boss_set_state(moby, 0x42);
                         moby_play_sound(5, 0, moby);
                     } else {
                         moby_play_sound(4, 0, moby);
-                        *(s16 *)(pvars + 0x22A) = *(s32 *)(pvars + 0xF0);
+                        pvars->unk_22A = pvars->unk_F0;
                     }
                 }
             }
         }
     }
-    h = hero;
-    *(f32 *)((u8 *)moby + 0x14) = *(f32 *)(h + 0x84);
-    *(s32 *)(pvars + 0x64) = 0;
+    h = &hero;
+    moby->position.y = h->pos.y;
+    *(s32 *)&pvars->velocity.y = 0;
 }
 /* localdecomp:end func_L32_003A0E20 */
 
@@ -158,67 +162,67 @@ extern vu0_v4 D_L32_001E2230 __attribute__((section(".sdata")));
 /* Sets up the ring boss: fills its health from pvars +4, removes it if any linked point is
    missing (-1), clears the beam point tables, spawns the six orbiters, finds the moby of class
    0x1B55 and registers its three particle emitters once per level. */
-void vidcomic4_ring_boss_init(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void vidcomic4_ring_boss_init(struct Moby *moby) {
+    struct Vidcomic4RingBossVars *pvars = moby->pvar;
     s32 i;
     s32 j;
     s32 *orbiters;
     u8 *position;
-    u8 *other;
+    struct Moby *other;
 
-    pvars[0x49] = 0;
-    pvars[0x48] = 0;
-    *(s16 *)(pvars + 0x4C) = 4;
-    *(s16 *)(pvars + 0x4E) = 0xF;
-    *(f32 *)pvars = *(s16 *)(pvars + 4);
-    pvars[0x47] = 0xFF;
-    vidcomic_motion_reset(moby, pvars + 0x50);
-    if (*(s32 *)(pvars + 0x80) == -1 || *(s32 *)(pvars + 0x90) == -1 || *(s32 *)(pvars + 0xA0) == -1 ||
-        *(s32 *)(pvars + 0xC0) == -1 || *(s32 *)(pvars + 0xE8) == -1 || *(s32 *)(pvars + 0xEC) == -1 ||
-        *(s32 *)(pvars + 0xF0) == -1) {
+    pvars->pulse.to[2] = 0;
+    pvars->pulse.to[1] = 0;
+    pvars->pulse.fade_in_frames = 4;
+    pvars->pulse.fade_out_frames = 0xF;
+    pvars->unk_00 = pvars->unk_04;
+    pvars->pulse.to[0] = 0xFF;
+    vidcomic_motion_reset(moby, pvars->motion);
+    if (pvars->unk_80 == -1 || pvars->ids == -1 || pvars->points == -1 ||
+        pvars->unk_C0 == -1 || pvars->unk_E8 == -1 || pvars->cuboid_index == -1 ||
+        pvars->unk_F0 == -1) {
         moby_remove(moby);
         return;
     }
-    position = moby + 0x10;
-    orbiters = (s32 *)(pvars + 0x200);
+    position = &moby->position;
+    orbiters = (s32 *)&pvars->unk_1FC[4];
     {
-        f32 *p100 = (f32 *)(pvars + 0x100);
-        f32 *p110 = (f32 *)(pvars + 0x110);
-        f32 *p120 = (f32 *)(pvars + 0x120);
-        f32 *p130 = (f32 *)(pvars + 0x130);
-        f32 *p140 = (f32 *)(pvars + 0x140);
-        f32 *p150 = (f32 *)(pvars + 0x150);
-        f32 *p160 = (f32 *)(pvars + 0x160);
-        f32 *p170 = (f32 *)(pvars + 0x170);
-        f32 *p180 = (f32 *)(pvars + 0x180);
-        f32 *p190 = (f32 *)(pvars + 0x190);
-        f32 *p1A0 = (f32 *)(pvars + 0x1A0);
-        f32 *p1B0 = (f32 *)(pvars + 0x1B0);
+        f32 *p100 = (f32 *)&pvars->unk_F4[12];
+        f32 *p110 = (f32 *)&pvars->unk_F4[28];
+        f32 *p120 = (f32 *)&pvars->unk_F4[44];
+        f32 *p130 = (f32 *)&pvars->unk_F4[60];
+        f32 *p140 = (f32 *)&pvars->unk_F4[76];
+        f32 *p150 = (f32 *)&pvars->unk_F4[92];
+        f32 *p160 = (f32 *)&pvars->unk_F4[108];
+        f32 *p170 = (f32 *)&pvars->unk_F4[124];
+        f32 *p180 = (f32 *)&pvars->unk_F4[140];
+        f32 *p190 = (f32 *)&pvars->unk_F4[156];
+        f32 *p1A0 = (f32 *)&pvars->unk_F4[172];
+        f32 *p1B0 = &pvars->unk_F4[188];
         for (i = 0; i < 4; i++) {
             p100[i] = p110[i] = p120[i] = p130[i] = p140[i] = p150[i] = p160[i] = p170[i] = p180[i] = p190[i] = p1A0[i] = p1B0[i] = 0.0f;
         }
     }
-    *(s32 *)(pvars + 0x1F4) = -1;
-    qzero(pvars + 0x1C0);
-    *(f32 *)(pvars + 0x1F0) = *(f32 *)(pvars + 0x1E4) = *(f32 *)(pvars + 0x1E0) = *(f32 *)(pvars + 0x1DC) = *(f32 *)(pvars + 0x1D0) = *(f32 *)(pvars + 0x1D4) = *(f32 *)(pvars + 0x1D8) = 0.0f;
-    pvars[0x1F8] = 0;
-    pvars[0x1F9] = 0;
-    *(s16 *)(pvars + 0x1FA) = 0;
+    pvars->sound_slot = -1;
+    qzero(&pvars->target);
+    pvars->beam_length = pvars->unk_1E4 = pvars->unk_1E0 = pvars->unk_1DC = pvars->ribbon_angles = pvars->unk_1D4 = pvars->unk_1D8 = 0.0f;
+    pvars->steps = 0;
+    pvars->sides = 0;
+    pvars->timer_1FA = 0;
     for (j = 0; j < 6; j++) {
         orbiters[j] = vidcomic_enemy_1946_spawn(position, 0, 0x10, 0, 0);
     }
-    for (other = moby_list_head; other != 0; other = *(u8 **)(other + 0x28)) {
-        if (*(s16 *)(other + 0xAA) == 0x1B55) {
-            *(u8 **)(pvars + 0x218) = other;
+    for (other = moby_list_head; other != 0; other = other->next) {
+        if (other->oclass == 0x1B55) {
+            pvars->camera = other;
         }
     }
-    *(s32 *)(pvars + 0x21C) = 4;
-    pvars[0x229] = 1;
-    *(s32 *)(pvars + 0x224) = 0;
-    pvars[0x228] = 0;
-    *(s16 *)(pvars + 0x22A) = 0;
-    *(s32 *)(moby + 0x98) = 0;
-    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+    pvars->ring_state = 4;
+    pvars->ring_at_rest = 1;
+    pvars->unk_224 = 0;
+    pvars->unk_228 = 0;
+    pvars->unk_22A = 0;
+    moby->collision = 0;
+    moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
     moby_sounds_stop(moby, 1);
     if (vidcomic4_ring_boss_emitters_registered == 0) {
         vidcomic4_ring_boss_emitters_registered = 1;

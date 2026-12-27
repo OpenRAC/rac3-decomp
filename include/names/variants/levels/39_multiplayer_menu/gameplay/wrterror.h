@@ -12,5 +12,7 @@
 #define malloc_bytes_004B5F68 func_L39_004B5BE8_004B5F68
 #undef imalloc_004B5BE8
 #define imalloc_004B5BE8 func_L39_004B5F68_004B5BE8
+#undef camera_swing_cond
+#define camera_swing_cond func_L39_00518860
 
 #endif

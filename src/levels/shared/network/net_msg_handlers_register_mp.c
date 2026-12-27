@@ -4,6 +4,12 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/net_msg_handlers_register_mp.h"
+#include "pvars/shared_network.h"
+#include "structs/moby.h"
+#include "structs/mp_core_records.h"
+#include "structs/mp_hero.h"
+#include "structs/boot_elf_records.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L39_006774F0 */
 extern void *net_msg_handlers_mp;
@@ -34,7 +40,7 @@ extern s32 net_msg_vehicle_state_mp(s32, s32, s32, s32);
 extern s32 net_msg_kill_mp(s32, s32, s32, void *);
 extern s32 net_msg_match_state_mp(s32, s32, s32, void *);
 extern s32 net_msg_receive(s32, s32, s32, s32 *);
-extern s32 net_msg_player_state_mp(s32, s32, void *, u8 *);
+extern s32 net_msg_player_state_mp(s32, s32, void *, struct SoundGroupVolumesRecord *);
 extern s32 net_msg_hero_force_state_mp(s32, s32, s32, void *);
 extern s32 net_msg_moby_pvar_set_mp(s32, s32, s32, void *);
 extern s32 net_msg_weapon_event_mp(s32, s32, s32, void *);
@@ -73,13 +79,15 @@ void net_msg_handlers_clear_mp(void) {
 /* localdecomp:start func_L39_006775E8 */
 /* shaped after `wrench_sync_anim_mp` in L39_005598D8.c (same 0x19E4 check-byte scramble) */
 extern u8 hero_value_decode_table[];
-extern u8 *mp_player_get(s32);
+extern struct MpHero *mp_player_get(s32);
 extern void copy_memory_aligned(void *, void *, s32);
 
-/* Network message handler (28 bytes, byte 0 is the player index): if that player is a live
-   remote player, copies the message to the hero at +0x255C. */
+/*
+ * Network message handler (28 bytes, byte 0 is the player index): if that player is a live remote
+ * player, copies the message to the hero.
+ */
 s32 net_msg_remote_hero_state_mp(s32 a0, s32 a1, s32 a2, u8 *msg) {
-    u8 *ratchet;
+    struct MpHero *ratchet;
     u8 *p;
     s32 life_state;
     s16 is_remote;
@@ -91,7 +99,7 @@ s32 net_msg_remote_hero_state_mp(s32 a0, s32 a1, s32 a2, u8 *msg) {
     if (ratchet != 0) {
         u32 buf[2];
         u8 *b;
-        p = ratchet + 0x19E4;
+        p = &ratchet->state;
         life_state = 0;
         t = *p;
         if (t != 0) {
@@ -109,16 +117,16 @@ s32 net_msg_remote_hero_state_mp(s32 a0, s32 a1, s32 a2, u8 *msg) {
             life_state = buf[1];
         }
         if ((life_state ^ 0x92) != 0) {
-            s32 *q = *(s32 **)(ratchet + 0x2558);
+            struct NetRecord *q = (struct NetRecord *)ratchet->net_data;
             if (q != 0) {
-                if (q[1] != 0) {
+                if (q->unk_04 != 0) {
                     is_remote++;
                 }
             }
         }
     }
     if ((u8)is_remote) {
-        copy_memory_aligned(ratchet + 0x255C, msg, 28);
+        copy_memory_aligned(ratchet->unk_255C, msg, 28);
     }
     return 28;
 }
@@ -126,17 +134,16 @@ s32 net_msg_remote_hero_state_mp(s32 a0, s32 a1, s32 a2, u8 *msg) {
 
 /* localdecomp:start func_L39_006776D8 */
 typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 w12;
-    s32 w16;
-    s32 w20;
-    s32 w24;
-    u8 b28;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 remote_time;
+    s32 shooter_id;
+    s32 target_id;
+    s32 remote_id;
+    u8 kind;
     u8 pad[3];
 } NetShotEventMsg;
-extern void copy_memory_aligned(void *, void *, s32);
 extern void mine_event_apply(void *);
 extern void shot_event_add(s32, s32, s32, s32, s32, s32, s32, void *);
 /* Network message handler (32 bytes) for something fired or spawned: type 13 is passed on as a
@@ -144,10 +151,10 @@ extern void shot_event_add(s32, s32, s32, s32, s32, s32, s32, void *);
 s32 net_msg_shot_event_mp(s32 a0, s32 a1, s32 a2, void *msg) {
     NetShotEventMsg event;
     copy_memory_aligned(&event, msg, 32);
-    if (event.b28 == 13) {
+    if (event.kind == 13) {
         mine_event_apply(&event);
     } else {
-        shot_event_add(event.w16, event.w20, event.b28, 0, event.w24, event.w12, 0, &event);
+        shot_event_add(event.shooter_id, event.target_id, event.kind, 0, event.remote_id, event.remote_time, 0, &event);
     }
     return 32;
 }
@@ -155,18 +162,16 @@ s32 net_msg_shot_event_mp(s32 a0, s32 a1, s32 a2, void *msg) {
 
 /* localdecomp:start func_L39_00677740 */
 /* same check-byte scramble as `net_msg_remote_hero_state_mp` */
-extern u8 hero_value_decode_table[];
-extern void copy_memory_aligned(void *, void *, s32);
-extern u8 *mp_player_find_by_client(void *, s32);
+extern struct MpHero *mp_player_find_by_client(void *, s32);
 extern s32 pad_history_unpack(s32, void *);
 extern void net_queue_player_state(void *, void *);
 
 /* Network message handler for a remote player's state update. Copies the message first if it is
    unaligned, finds the player, decodes the variable part and queues it on the player's network
    record. Returns the message length, which depends on the payload and one flag bit. */
-s32 net_msg_player_state_mp(s32 a0, s32 a1, void *a2, u8 *msg) {
+s32 net_msg_player_state_mp(s32 a0, s32 a1, void *a2, struct SoundGroupVolumesRecord *msg) {
     u8 buf[0x98];
-    u8 *ratchet;
+    struct MpHero *ratchet;
     u8 *p;
     s32 life_state;
     s16 is_remote;
@@ -176,14 +181,14 @@ s32 net_msg_player_state_mp(s32 a0, s32 a1, void *a2, u8 *msg) {
 
     if ((u32)msg & 3) {
         copy_memory_aligned(buf, msg, 0x98);
-        msg = buf;
+        msg = (struct SoundGroupVolumesRecord *)buf;
     }
-    ratchet = mp_player_find_by_client(a2, (*(u32 *)(msg + 0x14) >> 25) & 1);
+    ratchet = mp_player_find_by_client(a2, ((u32)(msg)->unk_14 >> 25) & 1);
     is_remote = 0;
     if (ratchet != 0) {
         u32 sb[2];
         u8 *b;
-        p = ratchet + 0x19E4;
+        p = &ratchet->state;
         life_state = 0;
         t = *p;
         if (t != 0) {
@@ -201,7 +206,7 @@ s32 net_msg_player_state_mp(s32 a0, s32 a1, void *a2, u8 *msg) {
             life_state = sb[1];
         }
         if ((life_state ^ 0x92) != 0) {
-            s32 *q = *(s32 **)(ratchet + 0x2558);
+            s32 *q = (s32 *)ratchet->net_data;
             if (q != 0) {
                 if (q[1] != 0) {
                     is_remote++;
@@ -210,10 +215,10 @@ s32 net_msg_player_state_mp(s32 a0, s32 a1, void *a2, u8 *msg) {
         }
     }
     if ((u8)is_remote) {
-        void *q = *(void **)(ratchet + 0x2558);
-        s32 r = pad_history_unpack(*(u32 *)(msg + 0x14) >> 28, msg + 0x18);
+        void *q = (void *)ratchet->net_data;
+        s32 r = pad_history_unpack((u32)(msg)->unk_14 >> 28, (u8 *)msg + 0x18);
         length = r + 0x18;
-        if (*(u32 *)(msg + 0x14) & 0x1000000) {
+        if (msg->unk_14 & 0x1000000) {
             length = r + 0x29;
         }
         net_queue_player_state(q, msg);
@@ -224,14 +229,15 @@ s32 net_msg_player_state_mp(s32 a0, s32 a1, void *a2, u8 *msg) {
 
 /* localdecomp:start func_L39_006778A0 */
 /* same check-byte scramble as `net_msg_remote_hero_state_mp` */
-extern u8 hero_value_decode_table[];
 extern u8 *mp_player_objects[];
-extern void copy_memory_aligned(void *, void *, s32);
 
-/* Network message handler (32 bytes, byte 0 is the player index): for a live remote player,
-   stores the message in the network record at +0x1D0 and sets flag 2 at +0x1AC. */
+
+/*
+ * Network message handler (32 bytes, byte 0 is the player index): for a live remote player, stores
+ * the message in the network record and sets flag 2.
+ */
 s32 net_msg_hero_force_state_mp(s32 a0, s32 a1, s32 a2, void *msg) {
-    u8 *ratchet;
+    struct MpHero *ratchet;
     u8 *p;
     s32 life_state;
     s16 is_remote;
@@ -243,7 +249,7 @@ s32 net_msg_hero_force_state_mp(s32 a0, s32 a1, s32 a2, void *msg) {
     if (ratchet != 0) {
         u32 sb[2];
         u8 *b;
-        p = ratchet + 0x19E4;
+        p = &ratchet->state;
         life_state = 0;
         t = *p;
         if (t != 0) {
@@ -261,17 +267,17 @@ s32 net_msg_hero_force_state_mp(s32 a0, s32 a1, s32 a2, void *msg) {
             life_state = sb[1];
         }
         if ((life_state ^ 0x92) != 0) {
-            s32 *q = *(s32 **)(ratchet + 0x2558);
+            struct NetRecord *q = (struct NetRecord *)ratchet->net_data;
             if (q != 0) {
-                if (q[1] != 0) {
+                if (q->unk_04 != 0) {
                     is_remote++;
                 }
             }
         }
     }
     if ((u8)is_remote) {
-        *(s32 *)(*(u8 **)(ratchet + 0x2558) + 0x1AC) |= 2;
-        copy_memory_aligned(*(u8 **)(ratchet + 0x2558) + 0x1D0, msg, 0x20);
+        ((MpHeroNetData *)ratchet->net_data)->unk_1AC |= 2;
+        copy_memory_aligned(ratchet->net_data + 0x1D0, msg, 0x20);
     }
     return 32;
 }
@@ -284,15 +290,15 @@ extern void copy_memory_aligned(void *dst, void *src, s32 n);
    that moby's pvars if it still holds -1 and the moby is not deleted. */
 s32 net_msg_moby_pvar_set_mp(s32 a0, s32 a1, s32 a2, void *msg) {
     s32 buf[2];
-    u8 *moby;
-    s32 *pvars;
+    struct Moby *moby;
+    struct NetMsgMobyPvarVars *pvars;
     copy_memory_aligned(buf, msg, 8);
     if (buf[0] >= 0) {
         moby = mp_moby_instances + (buf[0] << 8);
-        if (moby != 0 && moby[32] != 254 && moby[32] != 253) {
-            pvars = *(s32 **)(moby + 104);
-            if (pvars != 0 && *pvars == -1) {
-                *pvars = buf[1];
+        if (moby != 0 && moby->state != 254 && moby->state != 253) {
+            pvars = moby->pvar;
+            if (pvars != 0 && pvars->unk_00 == -1) {
+                pvars->unk_00 = buf[1];
             }
         }
     }
@@ -303,23 +309,21 @@ s32 net_msg_moby_pvar_set_mp(s32 a0, s32 a1, s32 a2, void *msg) {
 /* localdecomp:start func_L39_00677A20 */
 /* same check-byte scramble as `net_msg_remote_hero_state_mp` */
 typedef struct {
-    s16 h0;
-    u8 b2;
-    u8 b3;
-    s32 w4;
+    s16 gadget_id;
+    u8 unk_02;
+    u8 type;
+    s32 time;
     u8 pad[28];
 } NetWeaponEventMsg;
-extern u8 hero_value_decode_table[];
 extern u8 *mp_player_objects_00677A20[16] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CE20_00677A20, 64");
-extern void copy_memory_aligned(void *, void *, s32);
 extern void gadget_event_add(u8 *, s32, s32, s32, s32, void *);
 
 /* Network message handler (36 bytes) for a remote player's weapon action: queues it on that
    player's weapon state. */
 s32 net_msg_weapon_event_mp(s32 a0, s32 a1, s32 a2, void *msg) {
     NetWeaponEventMsg event;
-    u8 *ratchet;
+    struct MpHero *ratchet;
     u8 *p;
     s32 life_state;
     s16 is_remote;
@@ -328,13 +332,13 @@ s32 net_msg_weapon_event_mp(s32 a0, s32 a1, s32 a2, void *msg) {
     s32 player_index;
 
     ((void *(*)(void *, void *, s32))copy_memory_aligned)(&event, msg, 36);
-    player_index = event.b2 & 0xF;
+    player_index = event.unk_02 & 0xF;
     ratchet = mp_player_objects_00677A20[player_index];
     is_remote = 0;
     if (ratchet != 0) {
         u32 sb[2];
         u8 *b;
-        p = ratchet + 0x19E4;
+        p = &ratchet->state;
         life_state = 0;
         t = *p;
         if (t != 0) {
@@ -352,23 +356,22 @@ s32 net_msg_weapon_event_mp(s32 a0, s32 a1, s32 a2, void *msg) {
             life_state = sb[1];
         }
         if ((life_state ^ 0x92) != 0) {
-            s32 *q = *(s32 **)(ratchet + 0x2558);
+            struct NetRecord *q = (struct NetRecord *)ratchet->net_data;
             if (q != 0) {
-                if (q[1] != 0) {
+                if (q->unk_04 != 0) {
                     is_remote++;
                 }
             }
         }
     }
     if ((u8)is_remote) {
-        gadget_event_add(mp_player_objects_00677A20[player_index] + 0x1A40, event.b3, event.w4, event.h0, 0, &event);
+        gadget_event_add(mp_player_objects_00677A20[player_index] + 0x1A40, event.type, event.time, event.gadget_id, 0, &event);
     }
     return 36;
 }
 /* localdecomp:end func_L39_00677A20 */
 
 /* localdecomp:start func_L39_00677B40 */
-extern void copy_memory_aligned(void *dst, void *src, s32 n);
 extern void vehicle_receive_state(void *a0);
 /* Network message handler (36 bytes): when the low nibble of byte 31 is 3, passes the message to
    `vehicle_receive_state`. */
@@ -383,7 +386,6 @@ s32 net_msg_vehicle_state_mp(s32 a0, s32 a1, s32 a2, s32 msg) {
 /* localdecomp:end func_L39_00677B40 */
 
 /* localdecomp:start func_L39_00677B88 */
-extern void copy_memory_aligned(void *, void *, s32);
 extern void mp_kill_record(void *);
 /* Network message handler (12 bytes): passes the message to `mp_kill_record`, which updates the
    per-player match counters. */
@@ -397,16 +399,13 @@ s32 net_msg_kill_mp(s32 a0, s32 a1, s32 a2, void *msg) {
 
 /* localdecomp:start func_L39_00677BB8 */
 /* same check-byte scramble as `net_msg_remote_hero_state_mp` */
-extern u8 hero_value_decode_table[];
-extern u8 *mp_player_objects[];
-extern void copy_memory_aligned(void *, void *, s32);
 extern void hero_push_receive_mp(void *, void *);
 
 /* Network message handler (16 bytes, byte 13 holds the player index): for a live remote player,
    adds the message's vector to the player's pending push (`hero_push_receive_mp`). */
 s32 net_msg_hero_push_mp(s32 a0, s32 a1, s32 a2, void *msg) {
     u8 event[16];
-    u8 *ratchet;
+    struct MpHero *ratchet;
     u8 *p;
     s32 life_state;
     s16 is_remote;
@@ -419,7 +418,7 @@ s32 net_msg_hero_push_mp(s32 a0, s32 a1, s32 a2, void *msg) {
     if (ratchet != 0) {
         u32 sb[2];
         u8 *b;
-        p = ratchet + 0x19E4;
+        p = &ratchet->state;
         life_state = 0;
         t = *p;
         if (t != 0) {
@@ -437,9 +436,9 @@ s32 net_msg_hero_push_mp(s32 a0, s32 a1, s32 a2, void *msg) {
             life_state = sb[1];
         }
         if ((life_state ^ 0x92) != 0) {
-            s32 *q = *(s32 **)(ratchet + 0x2558);
+            struct NetRecord *q = (struct NetRecord *)ratchet->net_data;
             if (q != 0) {
-                if (q[1] != 0) {
+                if (q->unk_04 != 0) {
                     is_remote++;
                 }
             }
@@ -453,7 +452,6 @@ s32 net_msg_hero_push_mp(s32 a0, s32 a1, s32 a2, void *msg) {
 /* localdecomp:end func_L39_00677BB8 */
 
 /* localdecomp:start func_L39_00677CB8 */
-extern void copy_memory_aligned(void *, void *, s32);
 extern void mp_match_state_receive(void *);
 /* Network message handler (104 bytes): passes the match state packet to `mp_match_state_receive`. */
 s32 net_msg_match_state_mp(s32 a0, s32 a1, s32 a2, void *msg) {

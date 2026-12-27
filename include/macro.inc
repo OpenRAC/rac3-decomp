@@ -3,7 +3,7 @@
 #
 # PATCHED for this project's SN Systems ee-as.exe (circa ee-gcc 2.95.3 /
 # late-1990s binutils-era MIPS toolchain). Two incompatibilities found and
-# fixed here, confirmed against real assembler output on 2026-09-22:
+# fixed here, confirmed against real assembler output:
 #
 # 1. `.internal` (modern-binutils-only symbol-visibility pseudo-op) is
 #    unsupported ("Unknown pseudo-op: `.internal'") -- removed; it was

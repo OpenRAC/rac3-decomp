@@ -1,46 +1,48 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/moby.h"
+#include "structs/shared_vehicles_records.h"
 
-/* NTSC-U counterpart of func_L39_00530490 (src/levels/shared/L39_0052DF20.c) */
 /* localdecomp:start func_L39_0052FE70 */
 #include "vu0.h"
 
-typedef int Q_00530490 __attribute__((mode(TI)));
 
-extern f32 func_00388770(void *);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00389468(f32, f32);
+extern f32 vec_length_us(void *);
+extern void vec_scale_us(void *, void *, f32);
+extern f32 angle_between_us(f32, f32);
 extern void StepAngleTowardTarget(void *, s32, f32, f32);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
-extern void vehicle_type0_drive_us(u8 *);
+extern void vehicle_type0_drive_us(struct Moby *);
 
 /* Moves and turns a moby toward a target held in its vars: steps its position toward the target's
  * or a fixed point by a speed set by distance, and eases its heading toward the target's angle. */
-void vehicle_type0_drive_remote_us(u8 *a0) {
+void vehicle_type0_drive_remote_us(struct Moby *a0) {
     vu0_v4 v;
-    u8 *g;
-    u8 *s;
-    u8 *c;
-    u8 *t;
+    struct VehicleType0Vars *g;
+    struct VehicleType0DriveHandling *s;
+    struct VehicleType0Record2 *c;
+    struct VehicleRecord *t;
     f32 len;
     f32 sc;
     f32 k;
     f32 ang;
 
-    g = *(u8 **)(a0 + 0x68);
-    s = *(u8 **)(g + 0x720);
-    c = *(u8 **)(g + 0x6D0);
+    g = a0->pvar;
+    s = g->unk_720;
+    c = g->vehicle;
     if (s == 0) {
         return;
     }
-    if (a0[0xBC] == 0xB && (*(u16 *)(g + 0x710) & 8)) {
+    if (a0->class_byte == 0xB && (g->unk_710 & 8)) {
         return;
     }
-    if (!(*(s32 *)(c + 0x2F8) & 2)) {
-        t = *(u8 **)(c + 0x2D8);
-        if (t != 0 && t[0x1A14] == 0 && (*(s32 *)(*(u8 **)(t + 0x2558) + 0x1AC) & 4)) {
-            vec_sub_ab(&v, t + 0x4D30, a0 + 0x10);
-            len = func_00388770(&v);
+    if (!(c->unk_2F8 & 2)) {
+        t = c->driver;
+        if (t != 0 && t->unk_1A14 == 0 && (((struct VehicleType0DriveRemoteRecord *)t->unk_2558)->unk_1AC & 4)) {
+            vec_sub_ab(&v, &t->unk_4D30, &a0->position);
+            len = vec_length_us(&v);
             sc = 0.0f;
             if (len < 1.5f) {
                 sc = 1.0f;
@@ -50,32 +52,32 @@ void vehicle_type0_drive_remote_us(u8 *a0) {
                 sc = 2.5f;
             }
             if (0.0f < sc) {
-                func_003886E8(&v, &v, sc / 10.0f);
+                vec_scale_us(&v, &v, sc / 10.0f);
             }
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &v);
-            ang = func_00389468(*(f32 *)(a0 + 0xF8), *(f32 *)(c + 0x208));
+            vec_add_ab(&a0->position, &a0->position, &v);
+            ang = angle_between_us(a0->rotation.z, c->target);
             k = 10.0f;
             if (0.7853982f < ang) {
                 k = 120.0f;
             }
-            StepAngleTowardTarget(a0 + 0xF8, 0, *(f32 *)(t + 0x4D68), k * 0.017453292f * 0.0166666675f);
+            StepAngleTowardTarget(&a0->rotation.z, 0, t->target, k * 0.017453292f * 0.0166666675f);
         } else {
-            vec_sub_ba(&v, c + 0x1F0, a0 + 0x10);
-            func_003886E8(&v, &v, 0.1f);
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &v);
-            ang = func_00389468(*(f32 *)(a0 + 0xF8), *(f32 *)(c + 0x208));
+            vec_sub_ba(&v, &c->unk_1F0, &a0->position);
+            vec_scale_us(&v, &v, 0.1f);
+            vec_add_ab(&a0->position, &a0->position, &v);
+            ang = angle_between_us(a0->rotation.z, c->target);
             k = 10.0f;
             if (0.7853982f < ang) {
                 k = 120.0f;
             }
-            StepAngleTowardTarget(a0 + 0xF8, 0, *(f32 *)(c + 0x208), k * 0.017453292f * 0.0166666675f);
+            StepAngleTowardTarget(&a0->rotation.z, 0, c->target, k * 0.017453292f * 0.0166666675f);
         }
     }
-    if (*(s32 *)(c + 0x2F8) & 2) {
-        *(Q_00530490 *)(a0 + 0x10) = *(Q_00530490 *)(c + 0xB0);
-        angle_spring(a0 + 0xF0, *(f32 *)(c + 0x200), g + 0x650, *(f32 *)(s + 0x1C), *(f32 *)(s + 0x20), *(f32 *)(s + 0x4) * 0.0166666675f, 0);
-        angle_spring(a0 + 0xF4, *(f32 *)(c + 0x204), g + 0x654, *(f32 *)(s + 0x1C), *(f32 *)(s + 0x20), *(f32 *)(s + 0x4) * 0.0166666675f, 0);
-        angle_spring(a0 + 0xF8, *(f32 *)(c + 0x208), g + 0x658, *(f32 *)(s + 0x1C), *(f32 *)(s + 0x20), *(f32 *)(s + 0x4) * 0.0166666675f, 0);
+    if (c->unk_2F8 & 2) {
+        a0->position = c->position;
+        angle_spring(&a0->rotation, c->rate_200, g->unk_650, s->target, s->unk_20, s->unk_04 * 0.0166666675f, 0);
+        angle_spring(&a0->rotation.y, c->rate_204, g->unk_654, s->target, s->unk_20, s->unk_04 * 0.0166666675f, 0);
+        angle_spring(&a0->rotation.z, c->target, g->unk_658, s->target, s->unk_20, s->unk_04 * 0.0166666675f, 0);
     } else {
         vehicle_type0_drive_us(a0);
     }

@@ -4,7 +4,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/moby.h"
+#include "structs/shared_vehicles_records.h"
 #include "vu0.h"
+#include "structs/shared_enemies_records.h"
+#include "structs/weapon.h"
+#include "structs/globals_gameplay.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -22,54 +28,40 @@ typedef struct {
     vu0_v4 p[4];
     s32 c[4];
     VehicleBulletTracerUv uv[4];
-    unsigned long u70;
-    unsigned long u78;
-    unsigned long u80;
+    unsigned long unk_70;
+    unsigned long unk_78;
+    unsigned long unk_80;
     unsigned long gif;
 } VehicleBulletTracerQuad;
 
-typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x48]; vu0_v4 *vel; } VehicleBulletTrailMoby;
-typedef struct { u8 p0[1]; u8 b1; u8 p2[0xEE]; } TrailWeaponRow;
-
-typedef int s128 __attribute__((mode(TI)));
-typedef struct {
-    s128 velocity;
-    f32 phase;
-    s32 ticks;
-    s32 owner;
-    f32 damage;
-    s32 flags;
-    s32 x24;
-    s32 x28;
-} VehicleBulletSpawnVars;
 
 /* localdecomp:start func_L09_003DF890 */
-extern u8 *moby_spawn(s32, s32);
-extern void moby_sounds_stop(u8 *a0, s32 a1);
+extern struct Moby *moby_spawn(s32, s32);
+extern void moby_sounds_stop(struct Moby *a0, s32 a1);
 extern f32 rand_angle(void);
 
 /* Spawns a vehicle bullet (class 0x1B4E) at pos with the given velocity, damage and damage flags
    on behalf of owner, hidden from normal drawing. Returns it, or 0 if no moby is free. */
-u8 *vehicle_bullet_spawn(s32 owner, s128 *pos, s128 *velocity, f32 damage, s32 flags)
+struct Moby *vehicle_bullet_spawn(s32 owner, vu0_q *pos, vu0_q *velocity, f32 damage, s32 flags)
 {
-    u8 *bullet = moby_spawn(0x1B4E, 0x80);
-    VehicleBulletSpawnVars *vars;
+    struct Moby *bullet = moby_spawn(0x1B4E, 0x80);
+    struct VehicleBulletVars *vars;
     if (bullet != 0) {
         s32 opaque = 0xFF;
-        bullet[0x20] = 0;
-        *(u16 *)(bullet + 0x32) = opaque;
-        bullet[0x30] = opaque;
-        vars = *(VehicleBulletSpawnVars **)(bullet + 0x68);
-        *(s128 *)(bullet + 0x10) = *pos;
-        vars->velocity = *velocity;
+        bullet->state = 0;
+        bullet->draw_dist = opaque;
+        bullet->update_dist = opaque;
+        vars = bullet->pvar;
+        *(vu0_q *)&bullet->position = *pos;
+        *(vu0_q *)&vars->velocity = *velocity;
         vars->flags = flags;
         vars->owner = owner;
         vars->phase = rand_angle();
         vars->damage = damage;
         vars->ticks = 0;
-        vars->x28 = 0;
-        *(void **)(bullet + 0x98) = 0;
-        *(u16 *)(bullet + 0x34) = (*(u16 *)(bullet + 0x34) | 0x41) & ~0x1000;
+        vars->unk_28 = 0;
+        bullet->collision = 0;
+        bullet->mode_flags = (bullet->mode_flags | 0x41) & ~0x1000;
         moby_sounds_stop(bullet, 1);
     }
     return bullet;
@@ -82,7 +74,7 @@ typedef struct {
     vu0_v4 dir;
     s32 owner;
     u8 pad14[4];
-    u8 b18, b19;
+    u8 unk_18, unk_19;
     s16 classid;
     s32 flags;
     u8 pad24[0xC];
@@ -97,15 +89,6 @@ typedef struct {
     s32 tracer;
     f32 flown;
 } VehicleBulletVars;
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 pad21[0x68-0x21];
-    VehicleBulletVars *vars;
-    u8 pad6C[0xAA-0x6C];
-    u16 classid;
-} VehicleBulletMoby;
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern void ball_damage(void *, s32, void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
@@ -116,11 +99,17 @@ extern void vehicle_bullet_impact_sparks(f32 *);
 extern void moby_remove(void *);
 extern s32 sphere_frustum_classify(void *, f32);
 extern void draw_callback_add(void *, void *);
-extern void vehicle_bullet_draw(u8 *);
-extern void vehicle_bullet_trail(VehicleBulletTrailMoby *, vu0_v4 *, vu0_v4 *);
+extern void vehicle_bullet_draw(struct Moby *);
+extern void vehicle_bullet_trail(struct Moby *, vu0_v4 *, vu0_v4 *);
 extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 coll_result[];
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x78E];
+    /* 0x78E */ u16 unk_78E;
+} VehicleBulletSpawnOwnerVars;
+
 
 /* a vector assignment: one 16-byte lq/sq copy */
 static __inline__ void copy_003DF968(vu0_v4 *d, vu0_v4 *s) {
@@ -130,79 +119,79 @@ static __inline__ void copy_003DF968(vu0_v4 *d, vu0_v4 *s) {
 /* Update of the vehicle bullet: moves it, removes it outside the level, and on hitting something
    damages the area, throws sparks and removes it, counting a kill for the owning vehicle so its
    gunner can react. */
-void vehicle_bullet_update(u8 *moby) {
-    VehicleBulletMoby *bullet = (VehicleBulletMoby *)moby;
+void vehicle_bullet_update(struct Moby *moby) {
+    struct Moby *bullet = (struct Moby *)moby;
     vu0_v4 prev_pos;
     vu0_v4 pos;
     VehicleBulletDamage hit;
-    VehicleBulletVars *vars = bullet->vars;
-    u8 *victim;
-    u8 *owner;
+    VehicleBulletVars *vars = *(VehicleBulletVars **)&bullet->pvar;
+    struct Moby *victim;
+    struct Moby *owner;
     f32 *record;
     switch (bullet->state) {
     case 0:
-        copy_003DF968(&prev_pos, &bullet->pos);
-        vec_add_ba(&bullet->pos, &vars->velocity, &bullet->pos);
-        if (bullet->pos.x < 2.0f || bullet->pos.x > 1021.0f ||
-            bullet->pos.y < 2.0f || bullet->pos.y > 1021.0f ||
-            bullet->pos.z < 2.0f || bullet->pos.z > 1021.0f) {
+        copy_003DF968(&prev_pos, &bullet->position);
+        vec_add_ba(&bullet->position, &vars->velocity, &bullet->position);
+        if (bullet->position.x < 2.0f || bullet->position.x > 1021.0f ||
+            bullet->position.y < 2.0f || bullet->position.y > 1021.0f ||
+            bullet->position.z < 2.0f || bullet->position.z > 1021.0f) {
             moby_remove(moby);
             return;
         }
         vars->ticks += 1;
-        if (coll_line(&prev_pos, moby+0x10, 0, moby, 0)) {
-            copy_003DF968(&bullet->pos, (vu0_v4 *)(coll_result + 0x20));
+        if (coll_line(&prev_pos, &moby->position, 0, moby, 0)) {
+            copy_003DF968(&bullet->position, (vu0_v4 *)(coll_result + 0x20));
             bullet->state = 1;
             copy_003DF968(&pos, &vars->velocity);
             vec_scale(&pos, &pos, 0.5f);
             pos.w = 5627.925f;
             damage_info_fill(&hit, moby, vars->flags, vars->damage, &pos);
             hit.owner = (s32)vars->owner;
-            hit.b19 = 1;
-            hit.classid = bullet->classid;
-            hit.b18 = 0;
-            victim = *(u8 **)(coll_result + 0x18);
+            hit.unk_19 = 1;
+            hit.classid = *(u16 *)&bullet->oclass;
+            hit.unk_18 = 0;
+            victim = ((struct CollResult *)coll_result)->moby;
             if (victim != 0) {
-                if (*(s16 *)(victim+0xAA) == 0x18BE || *(s16 *)(victim+0xAA) == 0x1ADE ||
-                    *(s16 *)(victim+0xAA) == 0 || victim == vars->owner) {
-                    vec_add_ab(&bullet->pos, &vars->velocity, &bullet->pos);
+                if (victim->oclass == 0x18BE || victim->oclass == 0x1ADE ||
+                    victim->oclass == 0 || (u8 *)victim == vars->owner) {
+                    vec_add_ab(&bullet->position, &vars->velocity, &bullet->position);
                     bullet->state = 0;
                     break;
                 }
             }
             if (victim != 0) {
                 owner = vars->owner;
-                if (owner != 0 && *(s16 *)(owner+0xAA) == 0x1A17) {
+                if (owner != 0 && owner->oclass == 0x1A17) {
                     record = moby_damage_record(victim);
                     if (record != 0 && record[0] <= vars->damage) {
-                        u8 *owner_vars = *(u8 **)(vars->owner + 0x68);
-                        *(u16 *)(owner_vars+0x78E) += 1;
+                        VehicleBulletSpawnOwnerVars *owner_vars = ((struct Moby *)vars->owner)->pvar;
+                        owner_vars->unk_78E += 1;
                     }
                 }
                 ball_damage(coll_result + 0x20, 0, moby, &hit, 1.0f);
             } else {
                 ball_damage(coll_result + 0x20, 0, moby, &hit, 0.6f);
             }
-            vehicle_bullet_impact_sparks((f32 *)(moby + 0x10));
+            vehicle_bullet_impact_sparks(&moby->position.x);
             moby_remove(moby);
             return;
         }
         break;
     case 1:
         vec_set_length(vars, vars, -0.1f);
-        vec_add_ba(&pos, moby+0x10, vars);
+        vec_add_ba(&pos, &moby->position, vars);
         explosion_spawn(&pos, 0, 5, 2, 2, 2, 2, 0, 0.14f, 0.0f, 0.0f, 0.0f,
             0, 1, 0, 0, 1, 0, 0x01010000, 0, 0x399EF7, 0x93F7, 0x409FFF, 0x90FF,
             0x9FFF, 0x3094FF, 0x7F205F7F, 0x28005F7F, 0x30DFFF, 0);
         moby_remove(moby);
         return;
     }
-    copy_003DF968(&pos, &bullet->pos);
+    copy_003DF968(&pos, &bullet->position);
     pos.w = 0.5f;
     if (sphere_frustum_classify(&pos, 96.0f) > 0) {
         draw_callback_add(vehicle_bullet_draw, moby);
-        copy_003DF968(&hit.dir, &bullet->pos);
-        vehicle_bullet_trail((VehicleBulletTrailMoby *)moby, &hit.dir, &prev_pos);
+        copy_003DF968(&hit.dir, &bullet->position);
+        vehicle_bullet_trail(moby, &hit.dir, &prev_pos);
     }
 }
 /* localdecomp:end func_L09_003DF968 */
@@ -213,18 +202,17 @@ void vehicle_bullet_update(u8 *moby) {
 
 extern u8 camera_position[];
 extern f32 rand_range(f32, f32);
-extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void fx_quad_setup(void *, s32, s32, s32);
 extern void fx_quad_draw(void *, void *, s32);
 
 /* Draws the bullet's tracer: a textured quad stretched back along its velocity and turned toward
    the camera, with a random width and length each frame. */
-void vehicle_bullet_draw_tracer(u8 *bullet) {
+void vehicle_bullet_draw_tracer(struct Moby *bullet) {
     vu0_v4 matrix[4];
     VehicleBulletTracerQuad quad;
     vu0_v4 back;
-    u8 *velocity = *(u8 **)(bullet + 0x68);
+    u8 *velocity = bullet->pvar;
     f32 half_width;
     f32 length;
     s32 i;
@@ -232,7 +220,7 @@ void vehicle_bullet_draw_tracer(u8 *bullet) {
     half_width = rand_range(0.45f, 0.7f);
     length = rand_range(4.0f, 4.5f);
     vec_set_length(&matrix[0], velocity, 1.0f);
-    vec_sub_ba(&matrix[1], &camera_position[0], bullet + 0x10);
+    vec_sub_ba(&matrix[1], &camera_position[0], &bullet->position);
     vec3_cross(&matrix[2], &matrix[1], &matrix[0]);
     vec_set_length(&matrix[2], &matrix[2], half_width);
     vec_set_length(&matrix[0], &matrix[0], length);
@@ -257,31 +245,30 @@ void vehicle_bullet_draw_tracer(u8 *bullet) {
         quad.c[i] = 0x7FFFFFFF;
     }
     vec_set_length(&back, velocity, -3.7f);
-    vec_add_ba(&matrix[3], &back, bullet + 0x10);
+    vec_add_ba(&matrix[3], &back, &bullet->position);
     matrix[3].w = 1.0f;
     fx_quad_draw(&quad, matrix, 0);
 }
 /* localdecomp:end func_L09_003DFD68 */
 
 /* localdecomp:start func_L09_003DFF48 */
-/* rac3 src/levels/shared/L01_0035BF48.c: `n60_bullet_draw`, matched on master */
+/* rac3 src/levels/shared/gameplay/n60_bullet_spawn.c: `n60_bullet_draw`, matched on master */
 
 
 extern f32 angle_add(f32 a, f32 b);
 extern void fx_billboard(u8 *pos, s32 texture, u32 colour, s32 blend, f32 half, f32 push, f32 roll);
-extern f32 rand_angle(void);
 extern f32 vec_length(void *);
-extern void vehicle_bullet_draw_tracer(u8 *bullet);
+extern void vehicle_bullet_draw_tracer(struct Moby *bullet);
 
 /* n60_bullet_draw: an N60 Storm bullet in flight, additive: three stars (57) rolling at -1.5,
    0.5 and 2.5 times its roll, two yellow flames (49) at +-0.5 times it, a glow (47) at a new
    roll each frame; with the tracer, it starts once the bullet has flown 2 u. */
-void vehicle_bullet_draw(u8 *bullet)
+void vehicle_bullet_draw(struct Moby *bullet)
 {
-    VehicleBulletDrawVars *vars = *(VehicleBulletDrawVars **)(bullet + 0x68);
+    VehicleBulletDrawVars *vars = bullet->pvar;
     u8 *pos;
 
-    pos = bullet + 0x10;
+    pos = &bullet->position;
     /* 1 degree a frame */
     vars->roll = angle_add(vars->roll, 0.017453292f);
     /* grey 0x7F at alpha 0x20 */
@@ -306,12 +293,10 @@ void vehicle_bullet_draw(u8 *bullet)
 #include "vu0.h"
 
 extern f32 fast_atan2(f32, f32);
-extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 camera_position[];
 
 /* Throws eight sparks from the point, fanned toward the camera's side. */
 void vehicle_bullet_impact_sparks(f32 *hit_pos) {
@@ -349,24 +334,19 @@ void vehicle_bullet_impact_sparks(f32 *hit_pos) {
 extern f32 vehicle_bullet_trail_size;
 __asm__(".extern D_L09_001DF074, 4");
 extern u8 item_weapon_rows[];
-extern TrailWeaponRow weapon_table_tyhrranosis[];
+extern struct WeaponRow weapon_table_tyhrranosis[];
 extern u8 *particle_texture_lists_tyhrranosis[];
 extern u8 *D_L09_002200EC[];
 extern u8 hero_gravity_down[];
-extern f32 vec_length(void *);
-extern void vec_set_length(void *, void *, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 rand_range(f32, f32);
-extern void vec_scale(void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern s32 func_0013D3E0(void);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 random_next(void);
+extern struct VehicleBulletTrailRecord *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below(s32);
 extern void vec_jitter(f32 *, f32);
-extern u8 *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct VehicleBulletTrailRecord *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 /* Leaves a trail behind the bullet: ten glowing sprites spaced along this frame's path, blue or
    orange at random, and one fire puff. */
-void vehicle_bullet_trail(VehicleBulletTrailMoby *bullet, vu0_v4 *head, vu0_v4 *tail) {
+void vehicle_bullet_trail(struct Moby *bullet, vu0_v4 *head, vu0_v4 *tail) {
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 drift;
@@ -380,7 +360,7 @@ void vehicle_bullet_trail(VehicleBulletTrailMoby *bullet, vu0_v4 *head, vu0_v4 *
     s32 i;
     spark_size = vehicle_bullet_trail_size * 210000.0f;
     a = *head;
-    vel = bullet->vel;
+    vel = bullet->pvar;
     b = *tail;
     distance = vec_length(vel);
     n = (s32)(distance / 0.1f);
@@ -392,48 +372,48 @@ void vehicle_bullet_trail(VehicleBulletTrailMoby *bullet, vu0_v4 *head, vu0_v4 *
         s32 r;
         s32 size;
         s32 color;
-        u8 *p;
+        struct VehicleBulletTrailRecord *p;
         u8 v;
-        TrailWeaponRow *e;
-        TrailWeaponRow *e2;
+        struct WeaponRow *e;
+        struct WeaponRow *e2;
         f32 s = rand_range(0.1f, 0.3f) * 0.020000001f;
         vec_scale(&drift, hero_gravity_down, -s);
         r = rand_int(6, 0xC);
-        if (func_0013D3E0() & 2) {
+        if (random_next() & 2) {
             size = 0x40;
             color = 0x306FFF;
             e = &weapon_table_tyhrranosis[item_weapon_rows[0x2F]];
-            if (e->b1 == 0) color = 0xFFFF;
+            if (e->level == 0) color = 0xFFFF;
         } else {
             size = 0x60;
             color = 0x2020FF;
             e2 = &weapon_table_tyhrranosis[item_weapon_rows[0x2F]];
-            if (e2->b1 == 0) color = 0x207F7F;
+            if (e2->level == 0) color = 0x207F7F;
         }
         p = particle_spawn_sprite(&trail_pos, &drift, (r * 5 + 2) / 6, color, life, size, 0, spark_size, spark_size * 0.05f, 0.0f, 0);
         vec_add_ab(&trail_pos, &trail_pos, &step);
         if (p != 0) {
             if (rand_below(2))
-                p[2] = particle_texture_lists_tyhrranosis[0x184 / 4][4];
+                p->unk_02 = particle_texture_lists_tyhrranosis[0x184 / 4][4];
             else
-                p[2] = particle_texture_lists_tyhrranosis[0x184 / 4][5];
-            p[3] = (size == 0x40) ? 0x48 : 0x44;
+                p->unk_02 = particle_texture_lists_tyhrranosis[0x184 / 4][5];
+            p->unk_03 = (size == 0x40) ? 0x48 : 0x44;
         }
     }
     {
         s32 color;
         s32 x;
-        u8 *p;
+        struct VehicleBulletTrailRecord *p;
         vec_scale(&v60, vel, -0.040000003f);
         color = 0x7F80DFFF;
         vec_jitter(&v60.x, 0.120000005f);
         v60.z += 0.060000002f;
         if (rand_below(2)) color = 0x7F407FFF;
         x = rand_int(8, 0x11);
-        p = particle_spawn_fire_puff(&bullet->pos, &v60, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
+        p = particle_spawn_fire_puff(&bullet->position, &v60, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
-            *(f32 *)(p + 0x2C) = 0.0024f;
-            p[2] = *D_L09_002200EC[0];
+            p->unk_2C = 0.0024f;
+            p->unk_02 = *D_L09_002200EC[0];
         }
     }
 }

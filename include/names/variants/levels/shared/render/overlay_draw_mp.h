@@ -6,5 +6,7 @@
 #define mp_pending_game_mode D_001D7200_sda
 #undef memcard_load_requested_mp_005988B0
 #define memcard_load_requested_mp_005988B0 D_L39_0024BE70_005988B0
+#undef moby_empty_update_12
+#define moby_empty_update_12 func_L01_003B84E8_005988B0
 
 #endif

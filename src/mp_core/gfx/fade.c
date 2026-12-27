@@ -1,15 +1,10 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_fade_out(s32);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_fade_out */
-/* Port of frontbin's func_0038A238: fades the screen out over arg0 frames, drawing a
- * darkening rectangle (the GIF packet at D_001A3940) each frame. */
 extern s32 mp_frame_number;
 extern u32 *mp_packet_cursor;
 extern u8 mp_fade_packet[];
@@ -23,8 +18,10 @@ extern void mp_queue_clear(s32);
 extern void mp_queue_copy_environment(void);
 extern void mp_queue_gs_register(s32, unsigned long);
 
-/* mp_fade_out: Darken the display over the requested number of frames. Wait for each submission
-   before building the next frame. */
+/*
+ * Darken the display over the requested number of frames. Wait for each submission before building
+ * the next frame.
+ */
 void mp_fade_out(s32 frames) {
     s32 remaining;
     s32 brightness;

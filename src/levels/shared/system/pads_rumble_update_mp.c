@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_00577148 */
 extern s32 split_screen_alternate_mp[];
@@ -16,15 +17,15 @@ extern void pad_rumble_update_mp(void);
 void pads_rumble_update_mp(void)
 {
     s32 i;
-    u8 *player_data;
+    struct MpHero *player_data;
 
     if (split_screen_alternate_mp[0] != 0) {
         pads_update_all();
     } else {
         for (i = 0; i < 8; i++) {
             player_data = mp_player_objects[i];
-            if (player_data != 0 && *(s32 *)(player_data + 9524) != 0) {
-                pad_reprocess_report_mp(*(s32 *)(player_data + 9524));
+            if (player_data != 0 && player_data->pad != 0) {
+                pad_reprocess_report_mp((s32)player_data->pad);
             }
         }
     }

@@ -1,38 +1,44 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "vu0.h"
 /* localdecomp:start func_L05_0032AF58 */
-typedef int u128_0032B880 __attribute__((mode(TI)));
 
-extern u8 *func_003BCFB0(s32, s32);
-extern f32 func_0037E250(f32, f32);
-extern void func_003C26C8(void *);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern f32 rand_range_us(f32, f32);
+extern void moby_update_bounds_us(void *);
 
-u8 *spawn_lobbed_projectile(void *pos, void *vel, s32 col, f32 f) {
-    u8 *obj;
-    u8 *p;
+/* Spawns a class 0x184D projectile at pos with velocity vel and a random orientation and returns
+   it (0 if no moby slot is free). owner, if nonzero, goes to moby +0xB8; the float goes to pvars
+   +0x20 (probably the damage). */
+struct Moby *spawn_lobbed_projectile_us(void *pos, void *vel, s32 col, f32 f) {
+    struct Moby *obj;
+    struct SpawnLobbedProjectileVars *p;
 
-    obj = func_003BCFB0(0x184D, 0x80);
+    obj = moby_spawn_us(0x184D, 0x80);
     if (obj != 0) {
-        obj[0x30] = 0xFF;
-        *(s16 *)(obj + 0x32) = 0x1FF;
-        obj[0x23] = 0x60;
-        obj[0x31] = 1;
-        p = *(u8 **)(obj + 0x68);
-        obj[0x20] = 0;
+        obj->update_dist = 0xFF;
+        obj->draw_dist = 0x1FF;
+        obj->opacity = 0x60;
+        obj->in_view = 1;
+        p = obj->pvar;
+        obj->state = 0;
         if (col != 0) {
-            *(s32 *)(obj + 0xB8) = col;
+            *(s32 *)&obj->parent = col;
         }
-        *(u128_0032B880 *)(obj + 0x10) = *(u128_0032B880 *)pos;
-        *(u128_0032B880 *)p = *(u128_0032B880 *)vel;
-        *(f32 *)(p + 0x20) = f;
-        *(s32 *)(p + 0x10) = 30;
-        *(s32 *)(p + 0x18) = 300;
-        *(s32 *)(p + 0x14) = 0;
-        *(f32 *)(obj + 0xF0) = func_0037E250(-3.1415927f, 3.1415927f);
-        *(f32 *)(obj + 0xF4) = func_0037E250(-3.1415927f, 3.1415927f);
-        *(f32 *)(obj + 0xF8) = func_0037E250(-3.1415927f, 3.1415927f);
-        *(s32 *)(obj + 0xFC) = 0;
-        func_003C26C8(obj);
+        *(vu0_q *)&obj->position = *(vu0_q *)pos;
+        *(vu0_q *)&p->unk_00 = *(vu0_q *)vel;
+        p->damage = f;
+        p->unk_10 = 30;
+        p->unk_18 = 300;
+        p->unk_14 = 0;
+        obj->rotation.x = rand_range_us(-3.1415927f, 3.1415927f);
+        obj->rotation.y = rand_range_us(-3.1415927f, 3.1415927f);
+        obj->rotation.z = rand_range_us(-3.1415927f, 3.1415927f);
+        *(s32 *)&obj->rotation.w = 0;
+        moby_update_bounds_us(obj);
     }
     return obj;
 }

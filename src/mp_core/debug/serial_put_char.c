@@ -5,8 +5,7 @@
 
 /* localdecomp:start serial_put_char */
 extern s32 serial_write_byte(s32);
-/* serial_put_char: Send character through the serial port, adding a carriage return before a
- * newline. */
+/* Send character through the serial port, adding a carriage return before a newline. */
 void serial_put_char(s32 character) {
     if (character == '\n') {
         serial_write_byte('\r');
@@ -18,8 +17,10 @@ void serial_put_char(s32 character) {
 /* localdecomp:end serial_put_char */
 
 /* localdecomp:start debug_round_mantissa */
-/* debug_round_mantissa: Convert the raw double bits of a scaled positive mantissa to integer
- * digits. Return zero for small exponents and 9999 for an oversized exponent. */
+/*
+ * Convert the raw double bits of a scaled positive mantissa to integer digits. Return zero for
+ * small exponents and 9999 for an oversized exponent.
+ */
 int debug_round_mantissa(long rawBits) {
     unsigned long significand = rawBits;
     long exponent = (long)((significand << 1) >> 53);
@@ -34,7 +35,7 @@ int debug_round_mantissa(long rawBits) {
         if ((significand & 3) == 3) significand = (significand >> 2) + 1;
         else significand >>= 2;
     } else {
-        significand <<= (int)exponent;
+        significand <<= exponent;
     }
     { int result = significand; return result; }
 }
@@ -42,17 +43,16 @@ int debug_round_mantissa(long rawBits) {
 
 /* localdecomp:start debug_format_float */
 typedef s32 (*Out_127BC0)(s32, s32 *, s32);
-extern double D_001B40F8;
-extern double D_001B4100;
-extern double D_001B4108;
 extern char mp_debug_mantissa_format[];
 extern char mp_debug_positive_exponent_format[];
 extern char mp_debug_negative_exponent_format[];
 extern s32 debug_round_mantissa(long);
 extern s32 debug_format_part(Out_127BC0, s32, s32 *, char *, ...);
 
-/* debug_format_float: Normalize a nonzero value and print its sign, six scaled digits and
- * decimal exponent through emit with cookie. Update remaining and return the output count. */
+/*
+ * Normalize a nonzero value and print its sign, six scaled digits and decimal exponent through
+ * emit with cookie. Update remaining and return the output count.
+ */
 s32 debug_format_float(Out_127BC0 emit, s32 cookie, s32 *remaining, double value) {
     s32 exponent = 0;
     s32 count = 0;

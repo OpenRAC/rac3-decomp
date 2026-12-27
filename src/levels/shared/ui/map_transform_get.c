@@ -2,6 +2,7 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/shared_ui_records.h"
 
 /* localdecomp:start func_L01_00431608 */
 extern f32 *map_calibration_for_level(s32, s32);
@@ -9,17 +10,17 @@ extern f32 *map_calibration_for_level(s32, s32);
 /* Computes level `level`'s world-to-map transform from two matching pairs of corner points: out
    gets the x offset, x scale, y offset and y scale. Returns 0 if the level has no corner data. */
 s32 map_transform_get(s32 level, f32 *out, s32 chunk) {
-    f32 *points = map_calibration_for_level(level, chunk);
+    struct MapTransformPoints *points = map_calibration_for_level(level, chunk);
 
     if (points != 0) {
-        f32 world_x0 = points[0];
-        f32 world_y0 = points[1];
-        f32 world_x1 = points[2];
-        f32 world_y1 = points[3];
-        f32 map_x0 = points[4];
-        f32 map_y0 = points[5];
-        f32 map_x1 = points[6];
-        f32 map_y1 = points[7];
+        f32 world_x0 = points->world_x0;
+        f32 world_y0 = points->world_y0;
+        f32 world_x1 = points->world_x1;
+        f32 world_y1 = points->world_y1;
+        f32 map_x0 = points->map_x0;
+        f32 map_y0 = points->map_y0;
+        f32 map_x1 = points->map_x1;
+        f32 map_y1 = points->map_y1;
         f32 scale_y = (map_y0 - map_y1) / (world_y0 - world_y1);
         f32 scale_x = (map_x0 - map_x1) / (world_x0 - world_x1);
 

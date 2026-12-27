@@ -1,12 +1,17 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
 LINKER_REMNANT("asm/levels", func_L01_003107A8);
 
 /* localdecomp:start func_L01_003107C8 */
-typedef int u128_3107C8 __attribute__((mode(TI)));
-typedef union { u128_3107C8 q; f32 f[4]; } LobbedShotVec;
+typedef union {
+    vu0_q q;
+    f32 f[4];
+} LobbedShotVec;
 typedef struct {
     u8 pad0[0x10];
     LobbedShotVec pos;
@@ -25,30 +30,30 @@ extern f32 rand_angle(void);
    facing the camera; after impact it draws the fading ribbon and, unless it hit a moby, two
    glows lying flat on the surface. */
 void lobbed_item11_shot_draw(LobbedShotMoby *moby) {
-    u8 *pvars = moby->pvars;
+    struct LobbedItem11ShotVars *pvars = moby->pvars;
     LobbedShotVec head;
     switch (moby->state) {
     case 1: {
         f32 glow_size;
         s32 glow_alpha;
         head = moby->pos;
-        fx_ribbon_trail_draw(0.0f, 0.85f, 0.25f, &head, pvars + 0x10, 0x103080, 4);
+        fx_ribbon_trail_draw(0.0f, 0.85f, 0.25f, &head, &pvars->phase, 0x103080, 4);
         glow_size = moby->scale * 95.0f;
         glow_alpha = rand_int(0x5F, 0x6F) >> 2;
         fx_sprite_draw_facing_camera(&moby->pos, glow_size, 0x103080, glow_alpha, rand_angle(), -1.0f, 0xB, 2);
         break;
     }
     case 2: {
-        s32 t = *(s32 *)(pvars + 0x6C) - 1;
-        *(s32 *)(pvars + 0x6C) = t;
+        s32 t = *(s32 *)pvars->unk_6C - 1;
+        *(s32 *)pvars->unk_6C = t;
         if (t <= 0) {
-            *(s32 *)(pvars + 0x6C) = 0;
+            *(s32 *)pvars->unk_6C = 0;
         }
         head = moby->pos;
-        fx_ribbon_trail_draw(0.0f, 0.85f, 0.25f, &head, pvars + 0x10, 0x103080, 4);
-        if (*(s32 *)(pvars + 0x7C) == 0) {
-            fx_sprite_draw_on_surface(&moby->pos, moby->scale * 45.0f, 0x103080, *(s32 *)(pvars + 0x6C), 0.0f, 0xB, 2, pvars + 0x50);
-            fx_sprite_draw_on_surface(&moby->pos, moby->scale * 45.0f * 0.75f, 0x3F3F3F, *(s32 *)(pvars + 0x6C), 0.0f, 0xB, 2, pvars + 0x50);
+        fx_ribbon_trail_draw(0.0f, 0.85f, 0.25f, &head, &pvars->phase, 0x103080, 4);
+        if (pvars->unk_7C == 0) {
+            fx_sprite_draw_on_surface(&moby->pos, moby->scale * 45.0f, 0x103080, *(s32 *)pvars->unk_6C, 0.0f, 0xB, 2, &pvars->roll2);
+            fx_sprite_draw_on_surface(&moby->pos, moby->scale * 45.0f * 0.75f, 0x3F3F3F, *(s32 *)pvars->unk_6C, 0.0f, 0xB, 2, &pvars->roll2);
         }
         break;
     }

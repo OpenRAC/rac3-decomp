@@ -3,9 +3,10 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_options_handle_buttons.h"
+#include "structs/ui_types.h"
+#include "structs/globals_movie.h"
 
 /* localdecomp:start func_L39_005E5678 */
-typedef struct { s32 f0; void (*f4)(s32); s32 f8; } MpOptionRow;
 extern s32 mp_weapon_icon_uv_size;
 __asm__(".extern D_001D8378_sda, 4");
 extern MpOptionRow mp_splash_logo_height[] __attribute__((section(".sdata")));
@@ -15,7 +16,7 @@ extern s32 gui_context_index(void);
 extern void mp_screen_fade_set(s32, s32);
 extern void mp_player_menu_open_set(s32, s32);
 extern void level_sound_play_mp(s32, s32, s32);
-extern void func_L01_00353C80(void *);
+extern void tyhrranoid_one_eyed_remove_quiet(void *);
 extern s32 pause_options_menu_get(s32);
 extern void gui_screen_set_next(s32);
 
@@ -24,33 +25,23 @@ extern void gui_screen_set_next(s32);
 void mp_options_handle_buttons(void *screen, u32 buttons) {
     if (buttons & 0xA040) {
         s32 row = mp_weapon_icon_uv_size;
-        if ((D_L39_00243ABC + row)->f0 != 0) {
-            (mp_splash_logo_height + row)->f4(buttons);
+        if ((D_L39_00243ABC + row)->state != 0) {
+            (mp_splash_logo_height + row)->unk_04(buttons);
         }
     } else if (buttons & 0x900) {
         mp_screen_fade_set(gui_context_index(), 0);
         mp_player_menu_open_set(gui_context_index(), 0);
         level_sound_play_mp(4, 0, 0);
-        func_L01_00353C80(screen);
+        tyhrranoid_one_eyed_remove_quiet(screen);
     } else if (buttons & 0x10) {
         level_sound_play_mp(4, 0, 0);
         gui_screen_set_next(pause_options_menu_get(gui_context_index()));
-        func_L01_00353C80(screen);
+        tyhrranoid_one_eyed_remove_quiet(screen);
     }
 }
 /* localdecomp:end func_L39_005E5678 */
 
 /* localdecomp:start func_L39_005E5768 */
-typedef struct MpOptionSettings {
-    u8 pad0[4];
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 pad7;
-    s32 f8;
-    u8 padC[0xAD - 0xC];
-    u8 fAD;
-} MpOptionSettings;
 
 
 extern s32 mp_player_settings[];
@@ -62,7 +53,6 @@ extern char D_L39_00243B10[];
 extern char D_L39_00243B18[];
 extern char D_L39_00243B20[];
 extern char D_L39_00243B28[];
-extern s32 gui_context_index(void);
 extern void *list_widget_get(s32);
 extern char *gui_text_table_cell(void *, s32, s32);
 extern char *text_get(s32);
@@ -93,7 +83,7 @@ void mp_options_refresh_texts(void) {
         break;
     }
     for (i = 0; i < mp_weapon_right_column; i++) {
-        switch (mp_splash_logo_height[i].f0) {
+        switch (mp_splash_logo_height[i].state) {
         case 0x146: {
             char *a;
             char *b;
@@ -101,7 +91,7 @@ void mp_options_refresh_texts(void) {
             mp_sprintf(a, D_L39_00243B10, text_get(0x146));
             format = D_L39_00243B18;
             b = gui_text_table_cell(list_widget_get(list_index), 1, i);
-            if (((MpOptionSettings *)mp_player_settings)->f8 != 0) {
+            if (((struct MpPlayerSettings *)mp_player_settings)->audio_mode != 0) {
                 value_text = text_get(0x237);
             } else {
                 value_text = text_get(0x236);
@@ -116,7 +106,7 @@ void mp_options_refresh_texts(void) {
             mp_sprintf(a, D_L39_00243B10, text_get(0x148));
             format = D_L39_00243B18;
             b = gui_text_table_cell(list_widget_get(list_index), 1, i);
-            if (((MpOptionSettings *)mp_player_settings)->f6 != 0) {
+            if (((struct MpPlayerSettings *)mp_player_settings)->unk_06[0] != 0) {
                 value_text = text_get(0x175);
             } else {
                 value_text = text_get(0x176);
@@ -145,7 +135,7 @@ void mp_options_refresh_texts(void) {
             mp_sprintf(a, D_L39_00243B10, text_get(0x508));
             format = D_L39_00243B18;
             b = gui_text_table_cell(list_widget_get(list_index), 1, i);
-            if (((MpOptionSettings *)mp_player_settings)->fAD != 0) {
+            if (((struct MpPlayerSettings *)mp_player_settings)->widescreen != 0) {
                 value_text = text_get(0x175);
             } else {
                 value_text = text_get(0x176);
@@ -175,7 +165,7 @@ void mp_options_refresh_texts(void) {
             mp_sprintf(a, D_L39_00243B28, text_get(0x142), text_get(0x18E));
             format2 = D_L39_00243B18;
             b = gui_text_table_cell(list_widget_get(list_index), 1, i);
-            if (((MpOptionSettings *)mp_player_settings)->f5 != 0) {
+            if (((struct MpPlayerSettings *)mp_player_settings)->flag != 0) {
                 value_text = text_get(0x175);
             } else {
                 value_text = text_get(0x176);
@@ -190,7 +180,7 @@ void mp_options_refresh_texts(void) {
             mp_sprintf(a, D_L39_00243B28, text_get(0x142), text_get(0x18D));
             format2 = D_L39_00243B18;
             b = gui_text_table_cell(list_widget_get(list_index), 1, i);
-            if (((MpOptionSettings *)mp_player_settings)->f4 != 0) {
+            if (((struct MpPlayerSettings *)mp_player_settings)->unk_04[0] != 0) {
                 value_text = text_get(0x175);
             } else {
                 value_text = text_get(0x176);
@@ -204,7 +194,6 @@ void mp_options_refresh_texts(void) {
 /* localdecomp:end func_L39_005E5768 */
 
 /* localdecomp:start func_L39_005E5CD8 */
-extern s32 mp_player_settings[];
 extern f32 mp_splash_panorama_x;
 extern f32 mp_splash_scroll_step;
 extern f32 mp_splash_logo_left;

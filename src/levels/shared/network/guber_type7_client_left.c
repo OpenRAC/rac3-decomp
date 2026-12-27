@@ -2,38 +2,30 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_network.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_0066D3A8 */
 typedef struct {
-    u8 pad0[0x2558];
-    s32 *f2558;
-} ClientLeftPlayer;
-typedef struct {
     u8 pad0[4];
-    s32 w4;
+    s32 unk_04;
     u8 pad8[0x2C - 8];
     u8 elect;
     u8 pad2D[3];
-    s32 w30;
+    s32 unk_30;
     s32 held_by;
     u8 pad38[0x44 - 0x38];
     s32 decider;
     s32 controller;
     s32 previous_controller;
-    u8 b50;
+    u8 unk_50;
     u8 sequence;
     u8 pad52[2];
 } Type7GuberRecord;
-typedef struct {
-    u8 pad0[8];
-    s32 w8;
-    u8 pad0C[0x128 - 0xC];
-    s32 w128;
-} ClientLeftNetState;
 
-extern ClientLeftNetState mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern s32 guber_type7_client_left_time;
-extern ClientLeftPlayer *mp_player_objects[] __attribute__((section(".sdata")));
+extern struct MpHero *mp_player_objects[] __attribute__((section(".sdata")));
 extern Type7GuberRecord guber_pool_type7[];
 extern void guber_owned_remove(void *);
 extern void guber_type7_send_grant(s32 *, s32, u8, u8);
@@ -46,11 +38,11 @@ void guber_type7_client_left(s32 player_index, s32 client)
     s32 i;
     Type7GuberRecord *guber;
 
-    guber_type7_client_left_time = mp_network_state.w128;
+    guber_type7_client_left_time = mp_network_state.time;
     heir = -1;
     for (i = player_index + 1; i < 8; i++) {
         if (mp_player_objects[i] != 0) {
-            s32 other = *mp_player_objects[i]->f2558;
+            s32 other = *(s32 *)mp_player_objects[i]->net_data;
             if (other != client) {
                 heir = other;
             }
@@ -59,7 +51,7 @@ void guber_type7_client_left(s32 player_index, s32 client)
     if (heir == -1) {
         for (i = 0; i < player_index; i++) {
             if (mp_player_objects[i] != 0) {
-                s32 other = *mp_player_objects[i]->f2558;
+                s32 other = *(s32 *)mp_player_objects[i]->net_data;
                 if (other != client) {
                     heir = other;
                 }
@@ -72,23 +64,23 @@ void guber_type7_client_left(s32 player_index, s32 client)
             continue;
         }
         if (guber->decider == client) {
-            if (guber->held_by == mp_network_state.w8) {
+            if (guber->held_by == mp_network_state.client) {
                 guber_owned_remove(guber);
             }
-            guber->w4 = -1;
+            guber->unk_04 = -1;
             guber->held_by = -1;
             guber->controller = -1;
             guber->previous_controller = -1;
-            guber->b50 = 0;
+            guber->unk_50 = 0;
             guber->sequence = 1;
             guber->decider = heir;
-        } else if (guber->decider == mp_network_state.w8) {
+        } else if (guber->decider == mp_network_state.client) {
             if (guber->previous_controller == client) {
-                guber_type7_send_grant((s32 *)guber, guber->controller, guber->sequence, *(u8 *)&mp_network_state.w8);
+                guber_type7_send_grant((s32 *)guber, guber->controller, guber->sequence, *(u8 *)&mp_network_state.client);
                 guber->previous_controller = -1;
                 guber->sequence++;
             } else if (guber->controller == client) {
-                guber->w4 = -1;
+                guber->unk_04 = -1;
                 guber->held_by = -1;
                 guber->controller = -1;
                 guber->previous_controller = -1;
@@ -99,8 +91,18 @@ void guber_type7_client_left(s32 player_index, s32 client)
 /* localdecomp:end func_L39_0066D3A8 */
 
 /* localdecomp:start func_L39_0066D580 */
-typedef struct { u8 p0[0x14]; void **vt; u8 p18[0x2C]; s32 w44; } SpawnedType7Guber;
-typedef struct { u8 p0[3]; u8 b3; u8 p4[4]; s32 w8; } ControlEventTarget;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void **vt;
+    /* 0x18 */ u8 unk_18[0x2C];
+    /* 0x44 */ s32 unk_44;
+} SpawnedType7Guber;
+typedef struct {
+    /* 0x00 */ u8 unk_00[3];
+    /* 0x03 */ u8 unk_03;
+    /* 0x04 */ u8 unk_04[4];
+    /* 0x08 */ s32 unk_08;
+} ControlEventTarget;
 extern void guber_event_read(void *, void *, s32);
 extern SpawnedType7Guber *guber_type7_spawn(s32, s32, s32, s32);
 extern SpawnedType7Guber *guber_find(s32);
@@ -137,7 +139,7 @@ void guber_type7_handle_control_event(s32 unused, u32 *event) {
         read32_0066D580(event, &w1);
         read32_0066D580(event, &w2);
         guber = guber_type7_spawn(w1, w0, 0, 1);
-        guber->w44 = (event[0] >> 10) & 7;
+        guber->unk_44 = (event[0] >> 10) & 7;
         ((void (*)(SpawnedType7Guber *, u32 *))((void **)guber->vt)[5])(guber, event);
         parent = guber_find(w2);
         if (parent != 0) {
@@ -149,7 +151,7 @@ void guber_type7_handle_control_event(s32 unused, u32 *event) {
         read8_0066D580(event, &b0);
         read8_0066D580(event, &b1);
         target = (ControlEventTarget *)guber_find(w3);
-        if (target != 0 && (target->b3 & 0xF) == 7 && target->w8 != 2) {
+        if (target != 0 && (target->unk_03 & 0xF) == 7 && target->unk_08 != 2) {
             guber_type7_gain_control(target, b0, b1);
         }
         break;
@@ -158,7 +160,7 @@ void guber_type7_handle_control_event(s32 unused, u32 *event) {
         read8_0066D580(event, &b2);
         read8_0066D580(event, &b3);
         target = (ControlEventTarget *)guber_find(w4);
-        if (target != 0 && (target->b3 & 0xF) == 7 && target->w8 != 2) {
+        if (target != 0 && (target->unk_03 & 0xF) == 7 && target->unk_08 != 2) {
             guber_type7_lose_control(target, b2, b3);
         }
         break;
@@ -168,7 +170,7 @@ void guber_type7_handle_control_event(s32 unused, u32 *event) {
         read8_0066D580(event, &b5);
         read8_0066D580(event, &b6);
         target = (ControlEventTarget *)guber_find(w5);
-        if (target != 0 && (target->b3 & 0xF) == 7 && target->w8 != 2) {
+        if (target != 0 && (target->unk_03 & 0xF) == 7 && target->unk_08 != 2) {
             guber_type7_hand_over(target, b4, b5, b6);
         }
         break;
@@ -179,14 +181,14 @@ void guber_type7_handle_control_event(s32 unused, u32 *event) {
             e = &guber_pool_type7[i];
             if (e->elect != 0) {
                 if (e->decider == b7) {
-                    e->w4 = -1;
+                    e->unk_04 = -1;
                     e->held_by = -1;
                     e->controller = -1;
-                    e->b50 = 0;
+                    e->unk_50 = 0;
                     e->sequence = 1;
                     e->decider = b8;
                 } else if (e->controller == b7) {
-                    e->w4 = -1;
+                    e->unk_04 = -1;
                     e->held_by = -1;
                     e->controller = -1;
                 }

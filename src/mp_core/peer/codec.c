@@ -1,13 +1,15 @@
 #include "structs/mp_dme_item.h"
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void peer_probe_route(PeerState *ctx, u32 id);
-extern s32 peer_codec_type(void *p);
 extern s32 peer_decode_frames(void *binding, u8 *src, s32 srcLen, u8 *dst, s32 dstLen);
-extern s32 peer_coded_frame_size(void *p);
 extern s32 peer_encode_audio(void *stream, u8 *in, s32 inLen, u8 *out, s32 outLen);
 /* --- end of declarations from other files --- */
+
+extern s32 peer_codec_type(struct PeerCodecModeCodec *p);
+extern s32 peer_coded_frame_size(struct PeerCodecModeCodec *p);
 
 typedef struct {
     u8 type;
@@ -21,7 +23,7 @@ extern u32 peer_next_packet_sequence(u32 *state);
 extern s32 peer_send_packet(PeerState *, u32, const void *, const void *, u32);
 
 /* localdecomp:start peer_probe_route */
-/* peer_probe_route: Send id the current channel of peer as a two-byte discovery message. */
+/* Send id the current channel of peer as a two-byte discovery message. */
 void peer_probe_route(PeerState *peer, u32 id) {
     PeerProbeHeader header;
     u16 current;
@@ -73,8 +75,10 @@ extern PeerCodecOps *dme_stream_type_22_api;
 extern PeerCodecOps *dme_stream_type_24_api;
 extern PeerCodecOps *dme_stream_type_23_api;
 
-/* peer_create_codec: Allocate a codec for type in encode or decode mode and attach base for
- * statistics. Return null for an unsupported mode or failed setup. */
+/*
+ * Allocate a codec for type in encode or decode mode and attach base for statistics. Return null
+ * for an unsupported mode or failed setup.
+ */
 void *peer_create_codec(void *base, s32 type, s32 mode) {
     PeerCodec *codec;
 
@@ -232,7 +236,7 @@ typedef struct {
 } ReleaseNode;
 
 /* localdecomp:start peer_free_codec */
-/* peer_free_codec: Run the release hook for node and free the codec allocation. */
+/* Run the release hook for node and free the codec allocation. */
 void peer_free_codec(ReleaseNode *node) {
     if (node) {
         if (node->release) {
@@ -254,8 +258,7 @@ typedef struct {
 } PeerEndpoint;
 
 /* localdecomp:start peer_reset_codec */
-/* peer_reset_codec: Reset the codec context and both fill counts. Return 0 or -1 for a missing
- * codec or handle. */
+/* Reset the codec context and both fill counts. Return 0 or -1 for a missing codec or handle. */
 s32 peer_reset_codec(PeerEndpoint *codec) {
     if (!codec || !codec->handle) {
         return -1;
@@ -270,23 +273,23 @@ s32 peer_reset_codec(PeerEndpoint *codec) {
 /* localdecomp:end peer_reset_codec */
 
 /* localdecomp:start peer_codec_type */
-/* peer_codec_type: Return the stream type of codec. */
-s32 peer_codec_type(void *codec) {
-    return *(s32 *)((u8 *)codec + 0x0);
+/* Return the stream type of codec. */
+s32 peer_codec_type(struct PeerCodecModeCodec *codec) {
+    return codec->unk_00;
 }
 /* localdecomp:end peer_codec_type */
 
 /* localdecomp:start peer_codec_mode */
-/* peer_codec_mode: Return the direction of codec for pool selection. */
-s32 peer_codec_mode(void *codec) {
-    return *(s32 *)((u8 *)codec + 0x4);
+/* Return the direction of codec for pool selection. */
+s32 peer_codec_mode(struct PeerCodecModeCodec *codec) {
+    return codec->unk_04;
 }
 /* localdecomp:end peer_codec_mode */
 
 /* localdecomp:start peer_coded_frame_size */
-/* peer_coded_frame_size: Return the encoded frame size of codec in bytes. */
-s32 peer_coded_frame_size(void *codec) {
-    return *(s32 *)((u8 *)codec + 0xC);
+/* Return the encoded frame size of codec in bytes. */
+s32 peer_coded_frame_size(struct PeerCodecModeCodec *codec) {
+    return codec->unk_0C;
 }
 /* localdecomp:end peer_coded_frame_size */
 
@@ -312,8 +315,10 @@ extern void peer_start_codec_timer(void);
 extern u32 peer_codec_elapsed(void);
 extern void peer_count_encode(u32 *stats, u32 count, u32 bytes);
 
-/* peer_encode_audio: Buffer inLen bytes from in on stream. Encode full frames into out up to
- * outLen and retain leftover input and output for the next call. Return bytes written. */
+/*
+ * Buffer inLen bytes from in on stream. Encode full frames into out up to outLen and retain
+ * leftover input and output for the next call. Return bytes written.
+ */
 s32 peer_encode_audio(void *stream, u8 *in, s32 inLen, u8 *out, s32 outLen) {
     PeerEncoderState *codec = stream;
     s32 total = 0;
@@ -432,8 +437,10 @@ typedef struct {
 
 extern void peer_count_decode(u32 *stats, u32 count, u32 bytes);
 
-/* peer_decode_frames: Decode srcLen bytes of src through binding into dst up to dstLen. Return
- * output bytes and retain surplus frames. */
+/*
+ * Decode srcLen bytes of src through binding into dst up to dstLen. Return output bytes and retain
+ * surplus frames.
+ */
 s32 peer_decode_frames(void *binding, u8 *src, s32 srcLen, u8 *dst, s32 dstLen) {
     PeerDecoderState *codec = binding;
     s32 total = 0;
@@ -564,34 +571,34 @@ s32 peer_decode_frames(void *binding, u8 *src, s32 srcLen, u8 *dst, s32 dstLen) 
 extern u32 peer_raw_handle_counter;
 
 /* localdecomp:start peer_next_raw_handle */
-/* peer_next_raw_handle: Return a new counter value as the context for a pass-through codec. */
+/* Return a new counter value as the context for a pass-through codec. */
 u32 peer_next_raw_handle(void) {
     return ++peer_raw_handle_counter;
 }
 /* localdecomp:end peer_next_raw_handle */
 
 /* localdecomp:start peer_release_raw */
-/* peer_release_raw: No cleanup is needed for a pass-through handle. */
+/* No cleanup is needed for a pass-through handle. */
 void peer_release_raw(void) {
 }
 /* localdecomp:end peer_release_raw */
 
 
 /* localdecomp:start peer_reset_raw */
-/* peer_reset_raw: No codec history needs resetting for a pass-through stream. */
+/* No codec history needs resetting for a pass-through stream. */
 void peer_reset_raw(void) {
 }
 /* localdecomp:end peer_reset_raw */
 
 /* localdecomp:start peer_encode_raw_stub */
-/* peer_encode_raw_stub: Return 0 because unframed sends copy input outside the encoder. */
+/* Return 0 because unframed sends copy input outside the encoder. */
 s32 peer_encode_raw_stub(void) {
     return 0;
 }
 /* localdecomp:end peer_encode_raw_stub */
 
 /* localdecomp:start peer_decode_raw_stub */
-/* peer_decode_raw_stub: Return 0 because unframed receives bypass the decoder. */
+/* Return 0 because unframed receives bypass the decoder. */
 s32 peer_decode_raw_stub(void) {
     return 0;
 }

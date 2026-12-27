@@ -1,127 +1,83 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L39_006D4D48 (src/levels/39_multiplayer_menu/L39_006D08E8.c) */
 extern u8 mp_network_state_us[];
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-long func_0012DCB0(void);
-long func_00130760(long, long);
-s32 func_001962E8(void);
-void func_00195500(void);
-s32 func_001962E8(void);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern void func_00195500(void);
-extern u8 mp_network_state_us[];
-extern u8 mp_network_state_us[];
-extern void func_00195500(void);
-extern s32 func_001962E8(void);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern u8 mp_network_state_us[];
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern void func_00195500(void);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern void func_00195500(void);
-typedef struct { u8 pad[0x10]; s32 f10; s32 f14; } G_006D4B98;
-extern G_006D4B98 *D_001E1FD0_sda;
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
+extern long timer_ticks_us(void);
+extern long divide_u64_us(long, long);
+extern s32 net_get_request_status_us(void);
+long timer_ticks_us(void);
+long divide_u64_us(long, long);
+s32 net_get_request_status_us(void);
+void mp_net_pump_us(void);
+s32 net_get_request_status_us(void);
+extern void mp_net_pump_us(void);
+extern struct MpLobbyContext *D_001E1FD0_sda;
 
 /* localdecomp:start func_L39_006D25C0 */
 typedef struct {
     u8 pad0[3];
-    u8 f3;
+    u8 unk_03;
     u8 pad4[8];
-    s32 fC;
+    s32 unk_0C;
     u8 pad10[2];
-    u8 f12;
+    u8 unk_12;
     u8 pad13[5];
-    s32 f18;
+    s32 unk_18;
 } DrainQueriesState;
-typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-    s32 f14;
-    u8 pad18[4];
-    u8 f1C;
-} DrainQueriesLobby;
-typedef struct {
-    u8 pad0[0x2DC];
-    s32 f2DC;
-} DrainQueriesNetwork;
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001962E8(void);
-extern void func_00195500(void);
 
-/* Waits in two loops (one per pending flag) for func_001962E8 to report done, giving up with error
+/* Waits in two loops (one per pending flag) for `net_get_request_status_us` to report done, giving up with error
  * code 0x2E on error or after 0x3A99 ticks; returns 1 only when both waits finished cleanly. */
 s32 mp_game_drain_queries_us(DrainQueriesState *a0) {
     s32 r1 = 1;
     s32 r2;
-    DrainQueriesLobby *g = (DrainQueriesLobby *)D_001E1FD0_sda;
+    struct MpLobbyContext *g = D_001E1FD0_sda;
 
-    if (a0->f3) {
-        DrainQueriesNetwork *p = (DrainQueriesNetwork *)mp_network_state_us;
+    if (a0->unk_03) {
+        struct MpNetworkState *p = (struct MpNetworkState *)mp_network_state_us;
 
         do {
-        if (func_001962E8() != 0 || p->f2DC != 0) {
-            g->f10 = 0x2E;
-            if (g->f14 == 0) {
-                g->f14 = 0x2E;
+        if (net_get_request_status_us() != 0 || p->error != 0) {
+            g->error = 0x2E;
+            if (g->first_error == 0) {
+                g->first_error = 0x2E;
             }
             r1 = 0;
         }
-        g->f1C = 1;
-        func_00195500();
-        g->f1C = 0;
-        if ((s32) func_00130760(func_0012DCB0(), 0x24000) - a0->fC >= 0x3A99) {
+        g->pumping = 1;
+        mp_net_pump_us();
+        g->pumping = 0;
+        if ((s32) divide_u64_us(timer_ticks_us(), 0x24000) - a0->unk_0C >= 0x3A99) {
             r1 = 0;
             break;
         }
-        } while (a0->f3);
+        } while (a0->unk_03);
     }
-    a0->f3 = 0;
+    a0->unk_03 = 0;
     r2 = 1;
-    if (a0->f12) {
-        DrainQueriesNetwork *p = (DrainQueriesNetwork *)mp_network_state_us;
+    if (a0->unk_12) {
+        struct MpNetworkState *p = (struct MpNetworkState *)mp_network_state_us;
 
         do {
-        if (func_001962E8() != 0 || p->f2DC != 0) {
-            g->f10 = 0x2E;
-            if (g->f14 == 0) {
-                g->f14 = 0x2E;
+        if (net_get_request_status_us() != 0 || p->error != 0) {
+            g->error = 0x2E;
+            if (g->first_error == 0) {
+                g->first_error = 0x2E;
             }
             r2 = 0;
         }
-        g->f1C = 1;
-        func_00195500();
-        g->f1C = 0;
-        if ((s32) func_00130760(func_0012DCB0(), 0x24000) - a0->f18 >= 0x3A99) {
+        g->pumping = 1;
+        mp_net_pump_us();
+        g->pumping = 0;
+        if ((s32) divide_u64_us(timer_ticks_us(), 0x24000) - a0->unk_18 >= 0x3A99) {
             r2 = 0;
             break;
         }
-        } while (a0->f12);
+        } while (a0->unk_12);
     }
-    a0->f12 = 0;
+    a0->unk_12 = 0;
     return r1 || r2;
 }
 /* localdecomp:end func_L39_006D25C0 */

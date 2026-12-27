@@ -4,7 +4,5 @@
 
 #undef save_card_step
 #define save_card_step D_001D4CE8_0039BD20
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

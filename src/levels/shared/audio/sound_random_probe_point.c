@@ -7,9 +7,8 @@
 /* localdecomp:start func_L39_005F0FA0 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_005F0FA0;
-extern V4_005F0FA0 view_camera_mp;
-extern V4_005F0FA0 coll_hit_point_mp;
+extern vu0_v4 view_camera_mp;
+extern vu0_v4 coll_hit_point_mp;
 extern s32 mp_sound_state[];
 extern void rand_direction(void *, f32, f32);
 extern s32 coll_line(void *, void *, s32, s32, s32);
@@ -35,6 +34,12 @@ void sound_random_probe_point(void *point_out, void *origin) {
 extern void clamp_vector_length(void *, void *, f32);
 extern f32 vec_distance_squared(void *, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} SoundRandomProbePointSound;
+
+
 /* Tests whether a sound is occluded: traces from the given point towards the sound (pulled in
    toward the listener and capped at 64 units), ignoring the sound's own moby. Returns 0 if the
    two are more than 30 units apart or nothing is hit. */
@@ -51,6 +56,6 @@ s32 sound_occlusion_test(u8 *sound, void *from, void *listener) {
     if (900.0f < vec_distance_squared(from, &target)) {
         return 0;
     }
-    return coll_line(from, &target, 0x82, *(s32 *)(sound + 0x1C), 0);
+    return coll_line(from, &target, 0x82, ((SoundRandomProbePointSound *)sound)->unk_1C, 0);
 }
 /* localdecomp:end func_L39_005F1058 */

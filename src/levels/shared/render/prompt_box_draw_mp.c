@@ -8,16 +8,16 @@
 typedef struct {
     s16 top;
     s16 bottom;
-    s16 f4;
-    s16 f6;
+    s16 unk_04;
+    s16 unk_06;
     s16 center_x;
     s16 center_y;
     s16 width;
     s16 height;
-    s16 f10;
+    s16 unk_10;
     s16 flags;
-    s16 f14;
-    s16 f16;
+    s16 unk_14;
+    s16 unk_16;
     s16 shadow_x;
     s16 shadow_y;
 } PromptTextBox;

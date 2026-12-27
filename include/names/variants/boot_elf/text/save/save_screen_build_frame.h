@@ -2,17 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_SCREEN_BUILD_FRAME_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_SCREEN_BUILD_FRAME_H
 
-#undef front_end_active_003B6DB0
-#define front_end_active_003B6DB0 D_001D5BDC_003B6DB0
-#undef save_screen_mode_003B6E78
-#define save_screen_mode_003B6E78 D_001D8A18_003B6E78
-#undef save_screen_mode_003B7640
-#define save_screen_mode_003B7640 D_001D8A18_003B7640
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef memory_card_state
-#define memory_card_state D_142430
-#undef gui_sprite_create
-#define gui_sprite_create func_003E94F0_003B6F48
+#undef save_screen_mode
+#define save_screen_mode D_001D8A18_003B7640
 
 #endif

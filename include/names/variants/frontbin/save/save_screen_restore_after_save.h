@@ -14,9 +14,7 @@
 #define level_current_003B66A0 D_001D545C_003B66A0
 #undef level_1_visited
 #define level_1_visited D_001D5571_003B66A0
-#undef save_card_next_step_003B6578
-#define save_card_next_step_003B6578 D_001D8A40_003B6578
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef save_card_next_step
+#define save_card_next_step D_001D8A40_003B6578
 
 #endif

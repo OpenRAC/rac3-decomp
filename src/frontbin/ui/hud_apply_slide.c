@@ -1,23 +1,13 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/hud_apply_slide.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 392F68.c's earlier functions */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void hud_widget_set_anim();
-typedef struct { s32 pad0; s32 f4; s32 pad8[7]; s32 f24; s32 pad28[15]; s32 id; s32 f68; s32 pad6C[9]; } HudWidgetSlot;
-extern HudWidgetSlot front_hud_widget_slots[];
-extern s32 hud_anim_find(s32 key);
 
-typedef struct { u8 p0[0x58]; s32 f58; s32 f5C; u32 f60; u8 p64[0x18]; s32 f7C; } HudWidgetSlide;
 extern f32 front_hud_slide_curve_held[];
 extern f32 front_hud_slide_curve_released[];
 /* localdecomp:start func_00393690 */
@@ -33,7 +23,7 @@ void hud_apply_slide(HudWidgetSlide *widget, s32 *x, s32 *y, s32 frame, s32 dela
     f32 amount;
     f32 *curve;
 
-    if (widget->f7C) {
+    if (widget->unk_7C) {
         frame -= delay;
     } else {
         frame += delay;
@@ -41,19 +31,19 @@ void hud_apply_slide(HudWidgetSlide *widget, s32 *x, s32 *y, s32 frame, s32 dela
     i = lo0_00393690(frame);
     if (i > 23) i = 23;
 
-    if (widget->f7C) {
+    if (widget->unk_7C) {
         amount = front_hud_slide_curve_held[i];
     } else {
         amount = front_hud_slide_curve_released[i];
     }
-    if (widget->f60 & 1) {
-        offset_y = -(s32)(amount * (widget->f5C + 52.0f) + 0.5f);
-    } else if (widget->f60 & 2) {
-        offset_y = amount * (widget->f5C + 52.0f) + 0.5f;
-    } else if (widget->f60 & 4) {
-        offset_x = -(s32)(amount * (widget->f58 + 20.0f) + 0.5f);
-    } else if (widget->f60 & 8) {
-        offset_x = amount * (widget->f58 + 20.0f) + 0.5f;
+    if (widget->unk_60 & 1) {
+        offset_y = -(s32)(amount * (widget->unk_5C + 52.0f) + 0.5f);
+    } else if (widget->unk_60 & 2) {
+        offset_y = amount * (widget->unk_5C + 52.0f) + 0.5f;
+    } else if (widget->unk_60 & 4) {
+        offset_x = -(s32)(amount * (widget->unk_58 + 20.0f) + 0.5f);
+    } else if (widget->unk_60 & 8) {
+        offset_x = amount * (widget->unk_58 + 20.0f) + 0.5f;
     }
     *x += offset_x;
     *y += offset_y;

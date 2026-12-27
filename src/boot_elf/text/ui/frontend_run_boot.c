@@ -1,37 +1,27 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/frontend_run_boot.h"
+#include "structs/boot_elf_records.h"
+#include "structs/globals_save.h"
+#include "structs/globals_ui.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
+#include "structs/stream.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00381250 */
-typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; u8 p10[0x14]; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; } VramLayout;
-typedef struct { u8 p0[0x18]; u8 *f18; u8 p1C[0x5C]; s32 f78; } FrontEndBuffers;
-typedef struct { u8 p0[7]; u8 f7; u8 p8[0x1C]; s32 f24; u8 p28[0x14]; s16 f3C; u8 p3E[2]; u8 f40; u8 f41; u8 f42; u8 f43; s32 f44; u8 p48[6]; s16 f4E; u8 p50[0x1C]; s32 f6C; u8 p70[6]; s16 f76; u8 p78[0x44]; s32 fBC; u8 pC0[6]; s16 fC6; } S_1CCFD0_00381250;
-typedef struct { u8 p0[0x18]; s32 f18; u8 p1C[0x14]; s32 f30; } S_16C580_00381250;
-typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x38]; s32 f688; s32 f68C; } DiscToc;
-typedef struct { s32 f0; u8 p4[0xB3]; u8 fB7; } GameSettings;
-typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; } S_142430_00381250;
-typedef struct { u8 p0[0x2C]; s32 f2C; } TextTableHeader;
-typedef struct { u8 p0[0x1A0]; s32 f1A0; s32 f1A4; } FrontEndPad;
-typedef struct { s32 a; s32 b; } LevelSelectEntry;
-
 extern VramLayout gs_buffer_addresses;
 extern FrontEndBuffers packet_buffer_info;
-extern S_1CCFD0_00381250 sound_stream_state;
-extern S_16C580_00381250 D_0016C580_00381250;
-extern DiscToc disc_toc;
-extern GameSettings display_is_50hz;
-extern S_142430_00381250 memory_card_state;
-extern TextTableHeader text_table_info;
+extern StreamState sound_stream_state;
+extern struct DiscToc disc_toc;
+extern struct DisplayIs50hz display_is_50hz;
+extern struct MemoryCardState memory_card_state;
+extern struct TextTableInfo text_table_info;
 extern u8 front_end_active;
-extern s32 vram_alloc_base;
 extern s32 vram_alloc_ptr;
-extern s32 armor_buffer;
-extern s32 D_001D4B60;
-extern s32 wrench_current_look;
-extern s32 clank_texture_state;
 extern s32 transition_load_started;
 extern s32 hero_health[];
 extern s32 game_mode_pending;
@@ -48,8 +38,8 @@ extern unsigned long frame_timer_total;
 extern s32 boot_level_select_row;
 extern s32 boot_level_select_code_step;
 extern s32 boot_level_select_code[2];
-extern LevelSelectEntry boot_level_select_entries[1];
-extern FrontEndPad *hero_pad;
+extern struct BootLevelSelectEntries boot_level_select_entries[1];
+extern struct Pad *hero_pad;
 extern s32 boot_demo_combo_cooldown;
 extern s32 boot_gui_screen;
 extern s32 boot_idle_frames;
@@ -74,14 +64,7 @@ __asm__(".extern D_001D5688, 4");
 __asm__(".extern D_001D568C, 4");
 __asm__(".extern D_001D5690, 4");
 
-extern void func_003A8630(void);
-extern void func_003A1330(void);
-extern void func_003A9050(void);
 extern void boot_init(void);
-extern void func_00387268(void);
-extern void func_003A9108(void);
-extern void func_003A9A40(void);
-extern void func_0039A6E0(void);
 extern s32 disc_read_start(s32, s32, s32);
 extern void gfx_set_fill_color(s32, long, long);
 extern void gfx_put_draw_env(void);
@@ -137,11 +120,12 @@ extern void packet_wait_flags(s32);
 extern void set_display_registers(void);
 extern void level_change(void);
 
+
 /* Runs the boot front end: loads its data and the text for the selected language, then draws
    frames until `boot_front_end_done` is set. A button sequence opens a hidden list, probably a level
    select, whose choice is stored on exit. */
 void frontend_run_boot(void) {
-    u8 *data;
+    struct FrontendRunBootImg *data;
     u8 *dst;
     u8 *section;
     u8 *texts;
@@ -156,15 +140,15 @@ void frontend_run_boot(void) {
     front_end_active = 1;
     boot_init();
 
-    data = packet_buffer_info.f18 + 0x400000;
-    disc_read_start((s32)data, disc_toc.f688 + disc_toc.f64C, disc_toc.f68C);
-    dst = data + 0x200000;
+    data = packet_buffer_info.texts + 0x400000;
+    disc_read_start((s32)data, disc_toc.unk_688 + disc_toc.base_64C, disc_toc.unk_68C);
+    dst = (u8 *)data + 0x200000;
     gfx_set_fill_color(0, 0, 0);
     gfx_put_draw_env();
     queue_clear_packet(0);
     queue_frame_setup();
     hero_health[0] = 1;
-    sound_stream_state.f7 = 0;
+    sound_stream_state.suspended = 0;
     game_mode_pending = -2;
     game_mode = 0;
     game_mode_previous = 0;
@@ -176,48 +160,48 @@ void frontend_run_boot(void) {
     sce_gs_sync_v(0);
     display_env_apply();
     disc_read_update(1);
-    wad_decompress(data + *(s32 *)(data + 0x60), (u32)dst);
+    wad_decompress((u8 *)data + data->unk_60, (u32)dst);
     load_level_sound_bank((s32)dst, 0);
-    section = data + *(s32 *)(data + 0x58);
+    section = (u8 *)data + data->unk_58;
     sound_def_count = 0x13;
     sound_def_table = (s32)boot_sound_defs;
     dst += 0x32000;
     wad_decompress(section, (u32)dst);
-    word = (s32 *)(data + 0x28);
+    word = (s32 *)&data->unk_24[4];
     for (i = 5; i >= 0; i--) {
         *word -= 0x10;
         word += 2;
     }
     /* `hud_archive`, as the word after `transition_load_started`: a declared scalar goes into the jal's delay slot */
-    (&transition_load_started)[1] = (s32)(data + 0x10);
+    (&transition_load_started)[1] = (s32)(&data->unk_10);
     hud_load();
 
     section = 0;
-    switch (display_is_50hz.fB7) {
+    switch (display_is_50hz.language) {
     case 0:
     case 1:
-        section = data + *(s32 *)(data + 0x00);
+        section = (u8 *)data + data->buffer;
         break;
     case 2:
-        section = data + *(s32 *)(data + 0x08);
+        section = (u8 *)data + data->unk_08;
         break;
     case 3:
-        section = data + *(s32 *)(data + 0x10);
+        section = (u8 *)data + data->unk_10;
         break;
     case 4:
-        section = data + *(s32 *)(data + 0x18);
+        section = (u8 *)data + data->unk_18;
         break;
     case 5:
-        section = data + *(s32 *)(data + 0x20);
+        section = (u8 *)data + data->unk_20;
         break;
     }
-    wad_decompress(section, (u32)packet_buffer_info.f18);
+    wad_decompress(section, (u32)packet_buffer_info.texts);
 
-    texts = packet_buffer_info.f18;
-    text_table_info.f2C = *(u32 *)texts >> 4;
+    texts = packet_buffer_info.texts;
+    text_table_info.unk_2C = *(u32 *)texts >> 4;
     text_table = texts;
-    for (i = 0; i < text_table_info.f2C; i++) {
-        *(s32 *)(texts + i * 16) += (s32)texts;
+    for (i = 0; i < text_table_info.unk_2C; i++) {
+        ((FrontendRunBootTextEntry *)texts)[i].unk_00 += (s32)texts;
     }
     screen_change_apply();
     front_end_gui_memory_init();
@@ -235,26 +219,26 @@ void frontend_run_boot(void) {
         queue_clear_packet(0);
         state = game_mode;
         handle = 0;
-        vram_alloc_ptr = gs_buffer_addresses.fC;
+        vram_alloc_ptr = gs_buffer_addresses.vram_alloc;
         switch (state + 1) {
         case 0:
         case 1:
             update_all_pads();
             /* `boot_level_select_row` is the highlighted row of the hidden list, negative while it is closed. */
             if (boot_level_select_row >= 0) {
-                if (boot_level_select_row > 0 && (hero_pad->f1A4 & 4)) {
+                if (boot_level_select_row > 0 && (hero_pad->pressed & 4)) {
                     boot_level_select_row--;
                 } else {
                     idx = boot_level_select_row + 1;
-                    if (boot_level_select_entries[idx].a > 0 && (hero_pad->f1A4 & 8)) {
+                    if (boot_level_select_entries[idx].unk_00 > 0 && (hero_pad->pressed & 8)) {
                         boot_level_select_row = idx;
                     }
                 }
             } else {
-                if ((hero_pad->f1A0 & 0x600) != 0x600) {
+                if ((hero_pad->held & 0x600) != 0x600) {
                     boot_level_select_code_step = 0;
-                } else if (hero_pad->f1A4 != 0) {
-                    if ((hero_pad->f1A4 & boot_level_select_code[boot_level_select_code_step]) == boot_level_select_code[boot_level_select_code_step]) {
+                } else if (hero_pad->pressed != 0) {
+                    if ((hero_pad->pressed & boot_level_select_code[boot_level_select_code_step]) == boot_level_select_code[boot_level_select_code_step]) {
                         boot_level_select_code_step++;
                         if (boot_level_select_code[boot_level_select_code_step] == -1) {
                             boot_level_select_row = 0;
@@ -264,7 +248,7 @@ void frontend_run_boot(void) {
                     }
                 }
             }
-            if (hero_pad->f1A0 != 0 || memory_card_state.f15C >= 3 || memory_card_state.f164 >= 0) {
+            if (hero_pad->held != 0 || memory_card_state.state >= 3 || memory_card_state.timer >= 0) {
                 boot_idle_frames = 0;
             }
             if (boot_prompt_active != 0) {
@@ -275,7 +259,7 @@ void frontend_run_boot(void) {
                     cooldown = 0;
                 }
                 boot_demo_combo_cooldown = --cooldown;
-                if (cooldown <= 0 && (hero_pad->f1A0 & 0xF) == 0xF) {
+                if (cooldown <= 0 && (hero_pad->held & 0xF) == 0xF) {
                     boot_prompt_active = 1;
                     boot_prompt_step = 9;
                     boot_demo_combo_cooldown = 0;
@@ -300,7 +284,7 @@ void frontend_run_boot(void) {
                     front_gui_update_context(0);
                     switch (step) {
                     case 0:
-                        packet_upload_texture((s32)(dst + 0x10), gs_buffer_addresses.f4, 0x200, 0x1A0);
+                        packet_upload_texture((s32)(dst + 0x10), gs_buffer_addresses.unk_04, 0x200, 0x1A0);
                         fill_screen_rgba(0, 0, 0, 0x60);
                         break;
                     case 1:
@@ -325,7 +309,7 @@ void frontend_run_boot(void) {
                         boot_screen_step_set(6);
                         break;
                     case 6:
-                        packet_upload_texture((s32)(dst + 0x10), gs_buffer_addresses.f4, 0x200, 0x1A0);
+                        packet_upload_texture((s32)(dst + 0x10), gs_buffer_addresses.unk_04, 0x200, 0x1A0);
                         fill_screen_rgba(0, 0, 0, 0x60);
                         gui_screen_get(boot_gui_screen, &handle);
                         if (handle == 0 || gui_screen_state(handle) == 0) {
@@ -367,7 +351,7 @@ void frontend_run_boot(void) {
                 gui_run_deferred_calls_2();
                 if (boot_level_select_row >= 0) {
                     f32 size = 32.0f;
-                    s32 text = text_get(boot_level_select_entries[boot_level_select_row].b);
+                    s32 text = text_get(boot_level_select_entries[boot_level_select_row].unk_04);
                     font_draw_string(size, size, 1.0f, 0x80808080, text, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
                 }
                 dma_close_draw_section();
@@ -391,7 +375,7 @@ void frontend_run_boot(void) {
         memcard_update();
         save_card_run_state();
         packet_wait_flags(1);
-        frame_load_ratio = (f32)*(volatile u32 *)0x10000800 / (display_is_50hz.f0 != 0 ? 11520.0f : 9600.0f);
+        frame_load_ratio = (f32)*(volatile u32 *)0x10000800 / (display_is_50hz.state != 0 ? 11520.0f : 9600.0f);
         set_display_registers();
         screen_change_apply();
         if (game_mode != state) {
@@ -402,7 +386,7 @@ void frontend_run_boot(void) {
     }
 
     if (boot_level_select_row >= 0) {
-        s32 n = boot_level_select_entries[boot_level_select_row].a;
+        s32 n = boot_level_select_entries[boot_level_select_row].unk_00;
         if (level_visited[n] != 0) {
             level_pending = n;
         }

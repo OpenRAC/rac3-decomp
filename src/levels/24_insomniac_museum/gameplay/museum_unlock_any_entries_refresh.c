@@ -7,9 +7,9 @@
 
 /* localdecomp:start func_L24_00481EE0 */
 typedef struct MuseumUnlockAnyEntry {
-    s32 a0;
-    s32 a4;
-    s32 a8;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
     u32 c;
     s32 kind;
     u8 flag;
@@ -23,7 +23,7 @@ s32 challenge_mode_active(void);
 void museum_unlock_any_entries_refresh(void) {
     s32 i;
     s32 j;
-    for (i = 0; museum_unlock_any_entries[i].a0 != 0; i++) {
+    for (i = 0; museum_unlock_any_entries[i].unk_00 != 0; i++) {
         switch (museum_unlock_any_entries[i].kind) {
         case 0:
             museum_unlock_any_entries[i].flag = (popup_seen_bits[museum_unlock_any_entries[i].c >> 2] & (1 << (museum_unlock_any_entries[i].c & 0x1F))) || challenge_mode_active();

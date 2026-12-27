@@ -1,22 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/system/fill_buffer_rect.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3D6C70.c's earlier functions (tools/port_from_us.py) */
 extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 screen_effect_width;
-extern s32 screen_effect_height;
-extern s32 screen_offset_x;
-extern s32 screen_offset_y;
 
 /* localdecomp:start func_003D72A0 */
 /* Draws a flat rectangle of color (r, g, b, a) into the frame buffer at address dest: sets the
@@ -45,7 +34,6 @@ void clear_effect_rectangle(long **packet, s32 dest, s32 width, s32 height, s32 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003D7430);
 
 /* localdecomp:start func_003D7438 */
-extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
 /* Draws a texture rectangle into another buffer: sets the scissor, texture and frame registers
    for the given source and destination, then draws columns of textured sprites and flushes the
    texture cache. */

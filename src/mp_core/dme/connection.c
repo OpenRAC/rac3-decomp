@@ -35,15 +35,14 @@ void func_0014BCF8(void) {
 /* localdecomp:end func_0014BCF8 */
 
 /* localdecomp:start dme_application_id */
-/* dme_application_id: Return the configured application identifier for transport handshakes. */
+/* Return the configured application identifier for transport handshakes. */
 s32 dme_application_id(void) {
     return dme_runtime->application;
 }
 /* localdecomp:end dme_application_id */
 
 /* localdecomp:start dme_local_address */
-/* dme_local_address: Return the cached local IP address. Query the socket interface on a cache
- * miss. */
+/* Return the cached local IP address. Query the socket interface on a cache miss. */
 u32 dme_local_address(void) {
     u32 address = dme_local_endpoints[1].address;
 
@@ -60,8 +59,7 @@ u32 dme_local_address(void) {
 /* localdecomp:end dme_local_address */
 
 /* localdecomp:start dme_default_address */
-/* dme_default_address: Return the first endpoint address, seeding it with the local address
- * when empty. */
+/* Return the first endpoint address, seeding it with the local address when empty. */
 u32 dme_default_address(void) {
     if (!dme_local_endpoints[0].address) {
         dme_local_endpoints[0].address = dme_local_address();
@@ -70,9 +68,7 @@ u32 dme_default_address(void) {
 }
 /* localdecomp:end dme_default_address */
 
-extern DmeRuntime *dme_runtime;
 extern DmeTiming *dme_client_timing(s32 client);
-extern Endpoint dme_local_endpoints[2];
 extern SessionApi *dme_session_api;
 extern s32 dme_send_buffer_size;
 extern s32 dme_receive_buffer_size;
@@ -206,8 +202,10 @@ extern s32 dme_open_peer(ConnectInfo *info, const ConnectTarget *target, Connect
 
 
 /* localdecomp:start dme_send_client_status */
-/* dme_send_client_status: Send local state and join order on connection as record 22 to target.
- * A target of -1 selects all connected peers except the sender. */
+/*
+ * Send local state and join order on connection as record 22 to target. A target of -1 selects all
+ * connected peers except the sender.
+ */
 void dme_send_client_status(DmeConnection *connection, s32 target) {
     ClientStatus message;
     s32 result = 0;
@@ -223,10 +221,10 @@ void dme_send_client_status(DmeConnection *connection, s32 target) {
     }
     message.client = dme_client_byte(index);
     message.state = client->state;
-    message.field02 = client->field0c;
-    message.field03 = client->field10;
+    message.object_count = client->object_count;
+    message.stream_count = client->stream_count;
     message.joinOrder = client->joinOrder;
-    message.field0c = connection->field440;
+    message.field0c = connection->unk_440;
     if (dme_session_api) {
         result = dme_session_api->getStatus(&message.status);
     } else {
@@ -249,8 +247,10 @@ void dme_send_client_status(DmeConnection *connection, s32 target) {
 /* localdecomp:end dme_send_client_status */
 
 /* localdecomp:start dme_server_slot */
-/* dme_server_slot: Return handle plus one for server handles 0 through 4, reserving slot zero
- * for peers. Pass other values through. */
+/*
+ * Return handle plus one for server handles 0 through 4, reserving slot zero for peers. Pass other
+ * values through.
+ */
 s32 dme_server_slot(s32 handle) {
     if ((u32)handle < 5) {
         handle++;
@@ -260,7 +260,7 @@ s32 dme_server_slot(s32 handle) {
 /* localdecomp:end dme_server_slot */
 
 /* localdecomp:start dme_set_buffer_sizes */
-/* dme_set_buffer_sizes: Save sendSize and receiveSize for new transports. Return zero. */
+/* Save sendSize and receiveSize for new transports. Return zero. */
 s32 dme_set_buffer_sizes(s32 sendSize, s32 receiveSize) {
     dme_send_buffer_size = sendSize;
     dme_receive_buffer_size = receiveSize;
@@ -269,8 +269,10 @@ s32 dme_set_buffer_sizes(s32 sendSize, s32 receiveSize) {
 /* localdecomp:end dme_set_buffer_sizes */
 
 /* localdecomp:start dme_median_delay */
-/* dme_median_delay: Sort all 100 delay samples for client, including unused slots. Store
- * element 50 in out and return zero or an argument or allocation error. */
+/*
+ * Sort all 100 delay samples for client, including unused slots. Store element 50 in out and
+ * return zero or an argument or allocation error.
+ */
 s32 dme_median_delay(u32 *out, s32 client) {
     DmeTiming *timing;
     u32 values[100];
@@ -302,8 +304,10 @@ s32 dme_median_delay(u32 *out, s32 client) {
 /* localdecomp:end dme_median_delay */
 
 /* localdecomp:start dme_clock_delay_limit */
-/* dme_clock_delay_limit: Sort the recorded delays for client. Write the sample at index count /
- * 20 to out, using index 1 if the quotient is zero. Return zero or an error. */
+/*
+ * Sort the recorded delays for client. Write the sample at index count / 20 to out, using index 1
+ * if the quotient is zero. Return zero or an error.
+ */
 s32 dme_clock_delay_limit(u32 *out, s32 client) {
     DmeTiming *timing;
     u32 values[100];
@@ -342,8 +346,10 @@ s32 dme_clock_delay_limit(u32 *out, s32 client) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0014C0C8);
 
 /* localdecomp:start dme_apply_timeouts */
-/* dme_apply_timeouts: Apply sendTimeout and receiveTimeout to the server connection. Peer mode
- * uses only sendTimeout. Return the mapped transport status. */
+/*
+ * Apply sendTimeout and receiveTimeout to the server connection. Peer mode uses only sendTimeout.
+ * Return the mapped transport status.
+ */
 s32 dme_apply_timeouts(DmeConnection *connection, s32 sendTimeout, s32 receiveTimeout) {
     s32 result;
 
@@ -368,8 +374,10 @@ s32 dme_apply_timeouts(DmeConnection *connection, s32 sendTimeout, s32 receiveTi
 LINKER_REMNANT("asm/mp_core/remnants", func_0014C190);
 
 /* localdecomp:start dme_read_local_index */
-/* dme_read_local_index: Store the client index from connection in out. Return 23 on invalid
- * input, leaving 256 for a missing connection, or zero. */
+/*
+ * Store the client index from connection in out. Return 23 on invalid input, leaving 256 for a
+ * missing connection, or zero.
+ */
 s32 dme_read_local_index(s32 *out, DmeConnection *connection) {
     if (!out) {
         return 23;
@@ -384,7 +392,7 @@ s32 dme_read_local_index(s32 *out, DmeConnection *connection) {
 /* localdecomp:end dme_read_local_index */
 
 /* localdecomp:start dme_set_status_callback */
-/* dme_set_status_callback: Save callback and user data for peer status events. Return zero. */
+/* Save callback and user data for peer status events. Return zero. */
 s32 dme_set_status_callback(StatusCallback callback, void *user) {
     dme_status_callback = callback;
     dme_status_user = user;
@@ -393,16 +401,14 @@ s32 dme_set_status_callback(StatusCallback callback, void *user) {
 /* localdecomp:end dme_set_status_callback */
 
 /* localdecomp:start dme_set_room_time */
-/* dme_set_room_time: Replace the room clock with time after initialization or a host timing
- * sample. */
+/* Replace the room clock with time after initialization or a host timing sample. */
 void dme_set_room_time(u32 time) {
     dme_runtime->time = time;
 }
 /* localdecomp:end dme_set_room_time */
 
 /* localdecomp:start dme_alloc_zeroed */
-/* dme_alloc_zeroed: Request size cleared bytes. Log allocation failure and return the block
- * pointer. */
+/* Request size cleared bytes. Log allocation failure and return the block pointer. */
 void *dme_alloc_zeroed(u32 size) {
     void *block = 0;
 
@@ -414,7 +420,7 @@ void *dme_alloc_zeroed(u32 size) {
 /* localdecomp:end dme_alloc_zeroed */
 
 /* localdecomp:start dme_free_slot */
-/* dme_free_slot: Release the block referenced by slotAddress if the slot is populated. */
+/* Release the block referenced by slotAddress if the slot is populated. */
 void dme_free_slot(void *slotAddress) {
     void **slot = slotAddress;
 
@@ -425,8 +431,7 @@ void dme_free_slot(void *slotAddress) {
 /* localdecomp:end dme_free_slot */
 
 /* localdecomp:start dme_install_allocator */
-/* dme_install_allocator: Register allocate and release with the shared heap. Return zero or 22
- * on failure. */
+/* Register allocate and release with the shared heap. Return zero or 22 on failure. */
 s32 dme_install_allocator(DmeAllocate allocate, DmeFree release) {
     if (dme_heap_set_hooks(allocate, release)) {
         return 22;
@@ -436,8 +441,10 @@ s32 dme_install_allocator(DmeAllocate allocate, DmeFree release) {
 /* localdecomp:end dme_install_allocator */
 
 /* localdecomp:start dme_parse_ipv4 */
-/* dme_parse_ipv4: Split text at three dots and convert the four parts into address bytes.
- * Return zero, 23 for empty text or 10 for missing inputs or separators. */
+/*
+ * Split text at three dots and convert the four parts into address bytes. Return zero, 23 for
+ * empty text or 10 for missing inputs or separators.
+ */
 s32 dme_parse_ipv4(u8 *address, const char *text) {
     char buffer[16];
     char *part = buffer;
@@ -466,8 +473,7 @@ s32 dme_parse_ipv4(u8 *address, const char *text) {
 /* localdecomp:end dme_parse_ipv4 */
 
 /* localdecomp:start dme_format_ipv4 */
-/* dme_format_ipv4: Format four address bytes into dst. Return zero or 10 for a missing
- * argument. */
+/* Format four address bytes into dst. Return zero or 10 for a missing argument. */
 s32 dme_format_ipv4(char *dst, const u8 *address) {
     if (dst && address) {
         func_00120048(dst, dme_ipv4_format, address[0], address[1], address[2], address[3]);
@@ -480,8 +486,10 @@ s32 dme_format_ipv4(char *dst, const u8 *address) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0014C388);
 
 /* localdecomp:start dme_peer_connected */
-/* dme_peer_connected: Record address and port for client on connection. Open voice if active,
- * then notify the game or exchange hello and status records. */
+/*
+ * Record address and port for client on connection. Open voice if active, then notify the game or
+ * exchange hello and status records.
+ */
 void dme_peer_connected(DmeConnection *connection, s32 client, u32 address, s32 port) {
     PeerHello hello;
     char text[16];
@@ -528,8 +536,8 @@ void dme_peer_connected(DmeConnection *connection, s32 client, u32 address, s32 
                 return;
             }
             peer->state = 2;
-            peer->field0c = 0;
-            peer->field10 = 0;
+            peer->object_count = 0;
+            peer->stream_count = 0;
             peer->joinOrder = 0;
             dme_print_ipv4(text, peer->address);
             func_0011D534(&event, 0, sizeof(event));
@@ -537,7 +545,7 @@ void dme_peer_connected(DmeConnection *connection, s32 client, u32 address, s32 
             event.address = text;
             event.state = peer->state;
             event.client = client;
-            event.field10 = 0;
+            event.connect_data = 0;
             event.user = connection->connectUser;
             connection->onConnect(&event);
             peer->notified = 1;
@@ -570,8 +578,7 @@ void dme_peer_connected(DmeConnection *connection, s32 client, u32 address, s32 
 /* localdecomp:end dme_peer_connected */
 
 /* localdecomp:start dme_reset_client */
-/* dme_reset_client: Clear the record of client on connection. Return that record or null if
- * absent. */
+/* Clear the record of client on connection. Return that record or null if absent. */
 DmeClient *dme_reset_client(DmeConnection *connection, s32 client) {
     DmeClient *peer = dme_client_at(connection, client);
 
@@ -583,8 +590,7 @@ DmeClient *dme_reset_client(DmeConnection *connection, s32 client) {
 /* localdecomp:end dme_reset_client */
 
 /* localdecomp:start dme_local_milliseconds */
-/* dme_local_milliseconds: Read and return the local millisecond clock used for transport
- * deadlines. */
+/* Read and return the local millisecond clock used for transport deadlines. */
 u32 dme_local_milliseconds(void) {
     u32 time;
 
@@ -594,16 +600,17 @@ u32 dme_local_milliseconds(void) {
 /* localdecomp:end dme_local_milliseconds */
 
 /* localdecomp:start dme_room_milliseconds */
-/* dme_room_milliseconds: Return the current room clock advanced by updates and adjusted from
- * host pings. */
+/* Return the current room clock advanced by updates and adjusted from host pings. */
 u32 dme_room_milliseconds(void) {
     return dme_runtime->time;
 }
 /* localdecomp:end dme_room_milliseconds */
 
 /* localdecomp:start dme_read_link_state */
-/* dme_read_link_state: Find connection in the four slots and set out to its link state. Return
- * zero or 23 on invalid input. */
+/*
+ * Find connection in the four slots and set out to its link state. Return zero or 23 on invalid
+ * input.
+ */
 s32 dme_read_link_state(s32 *out, DmeConnection *connection) {
     u32 i;
 
@@ -624,8 +631,7 @@ s32 dme_read_link_state(s32 *out, DmeConnection *connection) {
 /* localdecomp:end dme_read_link_state */
 
 /* localdecomp:start dme_count_clients */
-/* dme_count_clients: Count connected client slots on connection into out. Return zero or 23 on
- * invalid input. */
+/* Count connected client slots on connection into out. Return zero or 23 on invalid input. */
 s32 dme_count_clients(s32 *out, DmeConnection *connection) {
     u32 i = 0;
 
@@ -648,8 +654,7 @@ s32 dme_count_clients(s32 *out, DmeConnection *connection) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0014C780);
 
 /* localdecomp:start dme_include_recipient */
-/* dme_include_recipient: Set the bit for client in targets and extend the first and last
- * recipient indices if needed. */
+/* Set the bit for client in targets and extend the first and last recipient indices if needed. */
 void dme_include_recipient(DmeRecipients *targets, s32 client) {
     if ((u32)client < 256) {
         if (client < targets->first) {
@@ -664,7 +669,7 @@ void dme_include_recipient(DmeRecipients *targets, s32 client) {
 /* localdecomp:end dme_include_recipient */
 
 /* localdecomp:start dme_server_send_raw */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 25 diffs: retail copies target and data to other registers and tests
  * target against -1 held in a register (addiu -1; xor; movz); this C gives nor + movn into a
  * 0xFFFE register, a shorter sequence. Ternaries, a switch, u16/u32 forms and local copies
@@ -676,15 +681,17 @@ typedef struct {
     s32 (*send)(void *, s32, s32, void *, u16);
 } ServerSendApi;
 extern const char dme_server_send_error_format[];
-/* dme_server_send_raw: Send size bytes of data with delivery kind through connection. Map
- * target -1 to 0xFFFE for broadcast. Return zero or 13 on failure. */
+/*
+ * Send size bytes of data with delivery kind through connection. Map target -1 to 0xFFFE for
+ * broadcast. Return zero or 13 on failure.
+ */
 s32 dme_server_send_raw(s8 kind, DmeConnection *connection, s32 target, s32 size, void *data) {
     s32 result;
 
     if (target == -1) {
         target = 0xFFFE;
     }
-    result = ((ServerSendApi *)dme_server_api)->send(connection->handle, target, kind, data, (u16)size);
+    result = ((ServerSendApi *)dme_server_api)->send(connection->handle, target, kind, data, size);
     if (result) {
         func_0011E718(dme_server_send_error_format, result);
         return 13;
@@ -738,8 +745,10 @@ __asm__(
 /* localdecomp:end dme_server_send_raw */
 
 /* localdecomp:start dme_send_address_record */
-/* dme_send_address_record: Send size bytes of data as one datagram with group and id to address
- * at the configured port. The kind is unused. Return zero or a validation or transport error. */
+/*
+ * Send size bytes of data as one datagram with group and id to address at the configured port. The
+ * kind is unused. Return zero or a validation or transport error.
+ */
 s32 dme_send_address_record(s8 unusedKind, u32 address, s32 group, s32 id, s32 size, void *data) {
     s32 result;
 
@@ -780,8 +789,10 @@ s32 dme_send_address_record(s8 unusedKind, u32 address, s32 group, s32 id, s32 s
 /* localdecomp:end dme_send_address_record */
 
 /* localdecomp:start dme_send_peer */
-/* dme_send_peer: Wrap size bytes of data with group and id for target on connection. Map kind
- * to peer flags and suppress self sends. Return send status. */
+/*
+ * Wrap size bytes of data with group and id for target on connection. Map kind to peer flags and
+ * suppress self sends. Return send status.
+ */
 s32 dme_send_peer(s8 kind, DmeConnection *connection, s32 target, s32 group, s32 id, s32 size, void *data) {
     u8 flags = 0;
     s32 status;
@@ -830,9 +841,10 @@ s32 dme_send_peer(s8 kind, DmeConnection *connection, s32 target, s32 group, s32
 /* localdecomp:end dme_send_peer */
 
 /* localdecomp:start dme_send_server */
-/* dme_send_server: Relay size bytes of data with group and id through the server on connection
- * using kind. Target one client or the rest of the room. Return zero for a self send or the
- * send status. */
+/*
+ * Relay size bytes of data with group and id through the server on connection using kind. Target
+ * one client or the rest of the room. Return zero for a self send or the send status.
+ */
 s32 dme_send_server(s8 kind, DmeConnection *connection, s32 target, s32 group, s32 id, s32 size, void *data) {
     if ((u32)group >= 6) {
         return 23;
@@ -861,9 +873,10 @@ s32 dme_send_server(s8 kind, DmeConnection *connection, s32 target, s32 group, s
 /* localdecomp:end dme_send_server */
 
 /* localdecomp:start dme_route_message */
-/* dme_route_message: Route size bytes of data by connection transport and target using kind,
- * group and id. Each fragment has a 20-byte header and up to 490 payload bytes. Return the
- * first error or zero. */
+/*
+ * Route size bytes of data by connection transport and target using kind, group and id. Each
+ * fragment has a 20-byte header and up to 490 payload bytes. Return the first error or zero.
+ */
 s32 dme_route_message(s8 kind, DmeConnection *connection, s32 target, s32 group, s32 id, s32 size, void *data) {
     Fragment fragment;
     u8 buffer[512];
@@ -951,24 +964,30 @@ s32 dme_route_message(s8 kind, DmeConnection *connection, s32 target, s32 group,
 /* localdecomp:end dme_route_message */
 
 /* localdecomp:start dme_send_app_record */
-/* dme_send_app_record: Send size bytes of data as application class 2 with id and kind to
- * target on connection. Return routing status. */
+/*
+ * Send size bytes of data as application class 2 with id and kind to target on connection. Return
+ * routing status.
+ */
 s32 dme_send_app_record(s8 kind, DmeConnection *connection, s32 target, s32 id, s32 size, void *data) {
     return dme_route_message(kind, connection, target, 2, id, size, data);
 }
 /* localdecomp:end dme_send_app_record */
 
 /* localdecomp:start dme_send_control */
-/* dme_send_control: Send size bytes of data as class zero with id and delivery flags 0x50 to
- * target on connection. Return routing status. */
+/*
+ * Send size bytes of data as class zero with id and delivery flags 0x50 to target on connection.
+ * Return routing status.
+ */
 s32 dme_send_control(DmeConnection *connection, s32 target, s32 id, s32 size, void *data) {
     return dme_route_message(0x50, connection, target, 0, id, size, data);
 }
 /* localdecomp:end dme_send_control */
 
 /* localdecomp:start dme_receive */
-/* dme_receive: Dispatch size bytes of data from client at index on connection. Save the
- * dispatcher result by transport for the next poll report. */
+/*
+ * Dispatch size bytes of data from client at index on connection. Save the dispatcher result by
+ * transport for the next poll report.
+ */
 void dme_receive(s32 index, DmeConnection *connection, s32 client, void *data, s32 size) {
     s32 result = dme_dispatch(connection, index, client, data, size, 0);
 
@@ -981,8 +1000,10 @@ void dme_receive(s32 index, DmeConnection *connection, s32 client, void *data, s
 /* localdecomp:end dme_receive */
 
 /* localdecomp:start dme_peer_disconnected */
-/* dme_peer_disconnected: Retire client on connection, close voice and notify the game. Adjust
- * the pending count for incomplete joins. Return zero or 23 for invalid state. */
+/*
+ * Retire client on connection, close voice and notify the game. Adjust the pending count for
+ * incomplete joins. Return zero or 23 for invalid state.
+ */
 s32 dme_peer_disconnected(DmeConnection *connection, s32 client) {
     char address[16];
     DmeClientEvent event;
@@ -1054,8 +1075,10 @@ s32 dme_peer_disconnected(DmeConnection *connection, s32 client) {
 /* localdecomp:end dme_peer_disconnected */
 
 /* localdecomp:start dme_on_client_event */
-/* dme_on_client_event: Use connected to add or remove client on connection when address is
- * known. Prefer the source port over the configured port. */
+/*
+ * Use connected to add or remove client on connection when address is known. Prefer the source
+ * port over the configured port.
+ */
 void dme_on_client_event(DmeConnection *connection, s32 client, u32 address, s32 connected) {
     if (!address) {
         return;
@@ -1071,8 +1094,10 @@ void dme_on_client_event(DmeConnection *connection, s32 client, u32 address, s32
 /* localdecomp:end dme_on_client_event */
 
 /* localdecomp:start dme_start_runtime */
-/* dme_start_runtime: Initialize handlers, transports, client records and address caches from
- * config. Fill result with version and startup state and return status. */
+/*
+ * Initialize handlers, transports, client records and address caches from config. Fill result with
+ * version and startup state and return status.
+ */
 s32 dme_start_runtime(DmeConfig *config, DmeInitResult *result) {
     DmeTime timer;
     s32 status;
@@ -1168,8 +1193,8 @@ s32 dme_start_runtime(DmeConfig *config, DmeInitResult *result) {
     }
     dme_message_callback = config->callback;
     dme_message_user = config->user;
-    dme_runtime->field60 = config->field60;
-    dme_peer_broadcast_enabled = config->field64;
+    dme_runtime->socket_options = config->socket_options;
+    dme_peer_broadcast_enabled = config->unk_64;
     return 0;
 }
 /* localdecomp:end dme_start_runtime */
@@ -1177,8 +1202,10 @@ s32 dme_start_runtime(DmeConfig *config, DmeInitResult *result) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0014D570);
 
 /* localdecomp:start dme_start_peer_transport */
-/* dme_start_peer_transport: Start the shared eight-channel peer transport on first use.
- * Register event callbacks and return zero or 37 on failure. */
+/*
+ * Start the shared eight-channel peer transport on first use. Register event callbacks and return
+ * zero or 37 on failure.
+ */
 s32 dme_start_peer_transport(void) {
     PeerParams params;
 
@@ -1189,8 +1216,8 @@ s32 dme_start_peer_transport(void) {
         params.first = dme_send_buffer_size;
         params.second = dme_receive_buffer_size;
         params.timeout = 30;
-        params.field18 = dme_runtime->field60;
-        params.field1c = dme_peer_broadcast_enabled;
+        params.discovery_config = dme_runtime->socket_options;
+        params.use_queue = dme_peer_broadcast_enabled;
         params.onClose = dme_on_peer_close;
         params.onStatus = dme_on_peer_status;
         params.onClient = dme_on_peer_event;
@@ -1214,8 +1241,10 @@ s32 dme_start_peer_transport(void) {
 /* localdecomp:end dme_start_peer_transport */
 
 /* localdecomp:start dme_on_server_message */
-/* dme_on_server_message: Clear direct sender information and dispatch size bytes of data from
- * client through the server connection. */
+/*
+ * Clear direct sender information and dispatch size bytes of data from client through the server
+ * connection.
+ */
 void dme_on_server_message(DmeConnection *connection, s32 client, void *data, s32 size) {
     if (size) {
         dme_runtime->address = 0;
@@ -1226,8 +1255,7 @@ void dme_on_server_message(DmeConnection *connection, s32 client, void *data, s3
 /* localdecomp:end dme_on_server_message */
 
 /* localdecomp:start dme_decode_reason */
-/* dme_decode_reason: Translate server code into reason. Return 23 for null or unknown codes and
- * zero otherwise. */
+/* Translate server code into reason. Return 23 for null or unknown codes and zero otherwise. */
 s32 dme_decode_reason(DmeReason *reason, s32 code) {
     if (!reason) {
         return 23;
@@ -1250,8 +1278,10 @@ s32 dme_decode_reason(DmeReason *reason, s32 code) {
 /* localdecomp:end dme_decode_reason */
 
 /* localdecomp:start dme_complete_peer_connect */
-/* dme_complete_peer_connect: Apply connected and reason to connection. On success install local
- * client, address and clientCount minus one pending peers. Deliver the ready callback once. */
+/*
+ * Apply connected and reason to connection. On success install local client, address and
+ * clientCount minus one pending peers. Deliver the ready callback once.
+ */
 void dme_complete_peer_connect(DmeConnection *connection, s32 client, s32 connected, s32 clientCount, s32 reason) {
     ConnectEvent reply;
     DmeClient *peer = 0;
@@ -1275,8 +1305,8 @@ void dme_complete_peer_connect(DmeConnection *connection, s32 client, s32 connec
         connection->active = DME_LINK_READY;
         connection->local = local;
         local->state = DME_CLIENT_CONNECTED;
-        local->field0c = 0;
-        local->field10 = 0;
+        local->object_count = 0;
+        local->stream_count = 0;
         local->connected = 1;
         if (dme_client_api) {
             dme_client_api->setClient(-1, client);
@@ -1314,8 +1344,10 @@ void dme_complete_peer_connect(DmeConnection *connection, s32 client, s32 connec
 /* localdecomp:end dme_complete_peer_connect */
 
 /* localdecomp:start dme_on_server_ready */
-/* dme_on_server_ready: Finish connection setup from connected, client, count and code. Set
- * local state or map the failure reason, then deliver the pending ready callback. */
+/*
+ * Finish connection setup from connected, client, count and code. Set local state or map the
+ * failure reason, then deliver the pending ready callback.
+ */
 void dme_on_server_ready(DmeConnection *connection, s32 connected, s32 client, s32 count, s32 code) {
     ConnectEvent reply;
     DmeReason reason = DME_REASON_SUCCESS;
@@ -1340,8 +1372,8 @@ void dme_on_server_ready(DmeConnection *connection, s32 connected, s32 client, s
             connection->active = DME_LINK_READY;
             connection->local = peer;
             peer->state = DME_CLIENT_CONNECTED;
-            peer->field0c = 0;
-            peer->field10 = 0;
+            peer->object_count = 0;
+            peer->stream_count = 0;
             status = 0;
             if (dme_default_address() == dme_local_address()) {
                 dme_server_api->getAddress(connection->handle, &dme_local_endpoints[0].address);
@@ -1395,8 +1427,10 @@ void dme_on_server_ready(DmeConnection *connection, s32 connected, s32 client, s
 /* localdecomp:end dme_on_server_ready */
 
 /* localdecomp:start dme_on_disconnect */
-/* dme_on_disconnect: Notify the registered close handler with the current state of connection,
- * reason 1 and saved user data. */
+/*
+ * Notify the registered close handler with the current state of connection, reason 1 and saved
+ * user data.
+ */
 void dme_on_disconnect(DmeConnection *connection) {
     DisconnectEvent event;
     s32 reason = 1;
@@ -1404,8 +1438,8 @@ void dme_on_disconnect(DmeConnection *connection) {
     if (dme_close_callback) {
         func_0011D534(&event, 0, sizeof(event));
         event.connection = connection;
-        event.field04 = connection->active;
-        event.field08 = reason;
+        event.active = connection->active;
+        event.reason = reason;
         event.field0c = 0;
         event.user = dme_close_user;
         dme_close_callback(&event);
@@ -1414,8 +1448,10 @@ void dme_on_disconnect(DmeConnection *connection) {
 /* localdecomp:end dme_on_disconnect */
 
 /* localdecomp:start dme_default_connect_info */
-/* dme_default_connect_info: Initialize info for 256 clients, the next port and default voice
- * settings. Return zero or 23 for null. */
+/*
+ * Initialize info for 256 clients, the next port and default voice settings. Return zero or 23 for
+ * null.
+ */
 s32 dme_default_connect_info(ConnectInfo *info) {
     if (!info) {
         return 23;
@@ -1437,8 +1473,10 @@ s32 dme_default_connect_info(ConnectInfo *info) {
 /* localdecomp:end dme_default_connect_info */
 
 /* localdecomp:start dme_begin_connect */
-/* dme_begin_connect: Validate request and select peer or server setup by target type. Fill
- * response and return connection status. */
+/*
+ * Validate request and select peer or server setup by target type. Fill response and return
+ * connection status.
+ */
 s32 dme_begin_connect(void *request, void *response) {
     ConnectInfo *info = request;
     ConnectResult *result = response;
@@ -1470,9 +1508,10 @@ s32 dme_begin_connect(void *request, void *response) {
 /* localdecomp:end dme_begin_connect */
 
 /* localdecomp:start dme_open_server */
-/* dme_open_server: Open target using info, reserve the server slot and configure callbacks and
- * optional voice. Set result and return status. Without a ready callback, poll for up to 30
- * seconds. */
+/*
+ * Open target using info, reserve the server slot and configure callbacks and optional voice. Set
+ * result and return status. Without a ready callback, poll for up to 30 seconds.
+ */
 s32 dme_open_server(ConnectInfo *info, ConnectTarget *target, ConnectResult *result) {
     ServerParams params;
     DmeTime timer;
@@ -1611,7 +1650,7 @@ s32 dme_open_server(ConnectInfo *info, ConnectTarget *target, ConnectResult *res
     connection->capacity = info->capacity;
     connection->onDisconnect = info->onDisconnect;
     connection->disconnectUser = info->disconnectUser;
-    connection->field440 = info->field120;
+    connection->unk_440 = info->unk_120;
     connection->state = target->type;
     connection->local = 0;
     connection->active = DME_LINK_PENDING;
@@ -1651,8 +1690,10 @@ s32 dme_open_server(ConnectInfo *info, ConnectTarget *target, ConnectResult *res
 /* localdecomp:end dme_open_server */
 
 /* localdecomp:start dme_open_peer */
-/* dme_open_peer: Configure slot zero from info and target and start the peer connection. Set
- * result and return status. Wait up to 30 seconds when no ready callback is supplied. */
+/*
+ * Configure slot zero from info and target and start the peer connection. Set result and return
+ * status. Wait up to 30 seconds when no ready callback is supplied.
+ */
 s32 dme_open_peer(ConnectInfo *info, const ConnectTarget *target, ConnectResult *result) {
     PeerRequest request;
     DmeConnection *connection = 0;
@@ -1689,7 +1730,7 @@ s32 dme_open_peer(ConnectInfo *info, const ConnectTarget *target, ConnectResult 
     connection->capacity = info->capacity;
     connection->index = 256;
     connection->local = 0;
-    connection->field440 = info->field120;
+    connection->unk_440 = info->unk_120;
     connection->state = target->type;
     dme_ready_callback = info->onReady;
     dme_ready_user = info->readyUser;
@@ -1780,8 +1821,7 @@ s32 dme_open_peer(ConnectInfo *info, const ConnectTarget *target, ConnectResult 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014E8D8);
 
 /* localdecomp:start dme_save_resolver */
-/* dme_save_resolver: Cache the server address for endpoint resolution. Return zero or 23 for
- * null. */
+/* Cache the server address for endpoint resolution. Return zero or 23 for null. */
 s32 dme_save_resolver(ServerAddress *address) {
     if (!address) {
         return 23;
@@ -1792,8 +1832,7 @@ s32 dme_save_resolver(ServerAddress *address) {
 /* localdecomp:end dme_save_resolver */
 
 /* localdecomp:start dme_init_address_options */
-/* dme_init_address_options: Clear the address lookup request and set version 1. Return zero or
- * 23 for null. */
+/* Clear the address lookup request and set version 1. Return zero or 23 for null. */
 s32 dme_init_address_options(void *request) {
     AddressOptions *options = request;
 
@@ -1807,8 +1846,10 @@ s32 dme_init_address_options(void *request) {
 /* localdecomp:end dme_init_address_options */
 
 /* localdecomp:start dme_begin_address_lookup */
-/* dme_begin_address_lookup: Use the cached endpoint result or start resolution with the
- * callback in request. Store startup status in out and return it. */
+/*
+ * Use the cached endpoint result or start resolution with the callback in request. Store startup
+ * status in out and return it.
+ */
 s32 dme_begin_address_lookup(void *request, void *out) {
     AddressOptions *options = request;
     AddressResult *result = out;
@@ -1866,8 +1907,10 @@ done:
 LINKER_REMNANT("asm/mp_core/remnants", func_0014EAC8);
 
 /* localdecomp:start dme_set_transport_value */
-/* dme_set_transport_value: Pass value to the server handle on connection or to the shared peer
- * service. Return zero or the mapped transport error. */
+/*
+ * Pass value to the server handle on connection or to the shared peer service. Return zero or the
+ * mapped transport error.
+ */
 s32 dme_set_transport_value(DmeConnection *connection, s32 value) {
     s32 status;
 
@@ -1886,8 +1929,7 @@ s32 dme_set_transport_value(DmeConnection *connection, s32 value) {
 /* localdecomp:end dme_set_transport_value */
 
 /* localdecomp:start dme_free_ping_slot */
-/* dme_free_ping_slot: Return the first ping slot with no callback or 127 if all slots are
- * occupied. */
+/* Return the first ping slot with no callback or 127 if all slots are occupied. */
 s32 dme_free_ping_slot(void) {
     s32 i;
 
@@ -1901,8 +1943,10 @@ s32 dme_free_ping_slot(void) {
 /* localdecomp:end dme_free_ping_slot */
 
 /* localdecomp:start dme_record_ping */
-/* dme_record_ping: On successful status record half of roundTrip for client on the session
- * connection. Adjust the clock from hostTime only for low delay samples. */
+/*
+ * On successful status record half of roundTrip for client on the session connection. Adjust the
+ * clock from hostTime only for low delay samples.
+ */
 void dme_record_ping(s32 status, char *unusedAddress, u32 roundTrip, u32 hostTime,
                    DmeConnection *connection, s32 client) {
     u32 delay;
@@ -1946,8 +1990,7 @@ void dme_record_ping(s32 status, char *unusedAddress, u32 roundTrip, u32 hostTim
 /* localdecomp:end dme_record_ping */
 
 /* localdecomp:start dme_ping_client */
-/* dme_ping_client: Send a timed class zero ping to client and save the endpoint and callback in
- * a free slot. */
+/* Send a timed class zero ping to client and save the endpoint and callback in a free slot. */
 void dme_ping_client(s32 client) {
     PingMessage ping;
     DmeConnection *connection;
@@ -1958,12 +2001,12 @@ void dme_ping_client(s32 client) {
         return;
     }
     ping.request = 1;
-    ping.id = dme_free_ping_slot();
-    if (ping.id == 127 || !dme_session_api) {
+    ping.dme_pending_ping_index = dme_free_ping_slot();
+    if (ping.dme_pending_ping_index == 127 || !dme_session_api) {
         return;
     }
     connection = dme_session_api->connection;
-    slot = &dme_pending_pings[(u8)ping.id];
+    slot = &dme_pending_pings[(u8)ping.dme_pending_ping_index];
     if (!connection) {
         return;
     }
@@ -1986,7 +2029,7 @@ void dme_ping_client(s32 client) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0014EDF8);
 
 /* localdecomp:start dme_poll_transports */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 28 diffs: D_001A1BBC is tested with beqz from $a0 (retail: beql from
  * $v0, the return of result in the annulled slot), and retail sets `move $v0, $s4` plus
  * `movz $v0, $s4, $s4` before the null test of func_0014F738(0)'s result, a word this C does
@@ -2000,19 +2043,11 @@ typedef struct {
 } SocketUpdateApi;
 
 extern SocketUpdateApi *dme_socket_api_0014BDB0;
-extern ServerApi *dme_server_api;
-extern StreamApi *dme_stream_api;
-extern PeerApi *dme_peer_api;
-extern void *dme_peer_handle;
-extern s32 dme_peer_started;
-extern s32 dme_dispatch_results[4];
-extern DmePoll dme_poll_report;
-extern void *func_0011D534(void *dst, s32 fill, u32 size);
-extern s32 dme_map_transport_error(s32 result, s32 fallback);
-extern DmeConnection *dme_connection_at(u32 slot);
 
-/* dme_poll_transports: Poll server and voice slots in mode, update sockets and service peers.
- * Record per-slot results. Return zero or the last transport or dispatch error. */
+/*
+ * Poll server and voice slots in mode, update sockets and service peers. Record per-slot results.
+ * Return zero or the last transport or dispatch error.
+ */
 s32 dme_poll_transports(s32 mode) {
     DmeConnection *connection;
     s32 result = 0;
@@ -2279,8 +2314,10 @@ __asm__(
 LINKER_REMNANT("asm/mp_core/remnants", func_0014F0A0);
 
 /* localdecomp:start dme_update_runtime */
-/* dme_update_runtime: Advance the room clock, ping peers every three seconds and update
- * objects, streams, probes and session state. Return the first error or zero. */
+/*
+ * Advance the room clock, ping peers every three seconds and update objects, streams, probes and
+ * session state. Return the first error or zero.
+ */
 s32 dme_update_runtime(void) {
     u32 start;
     u32 now;
@@ -2348,8 +2385,7 @@ s32 dme_update_runtime(void) {
 /* localdecomp:end dme_update_runtime */
 
 /* localdecomp:start dme_copy_poll_status */
-/* dme_copy_poll_status: Copy the most recent transport poll report to out. Return zero or 10
- * for null. */
+/* Copy the most recent transport poll report to out. Return zero or 10 for null. */
 s32 dme_copy_poll_status(void *out) {
     if (!out) {
         return 10;
@@ -2360,8 +2396,10 @@ s32 dme_copy_poll_status(void *out) {
 /* localdecomp:end dme_copy_poll_status */
 
 /* localdecomp:start dme_close_connection */
-/* dme_close_connection: Close voice and transport on handle, clear clients and free the slot.
- * Return zero or 23 for null. */
+/*
+ * Close voice and transport on handle, clear clients and free the slot. Return zero or 23 for
+ * null.
+ */
 s32 dme_close_connection(void *handle) {
     DmeConnection *connection = handle;
     DisconnectEvent event;
@@ -2373,8 +2411,8 @@ s32 dme_close_connection(void *handle) {
     }
     func_0011D534(&event, 0, sizeof(event));
     event.connection = connection;
-    event.field04 = 0;
-    event.field08 = 0;
+    event.active = 0;
+    event.reason = 0;
     event.field0c = 0;
     event.user = dme_close_user;
 
@@ -2427,8 +2465,10 @@ s32 dme_close_connection(void *handle) {
 /* localdecomp:end dme_close_connection */
 
 /* localdecomp:start dme_stop_runtime */
-/* dme_stop_runtime: Stop discovery and the session, close all four slots and release timing
- * records and transports. Return zero. */
+/*
+ * Stop discovery and the session, close all four slots and release timing records and transports.
+ * Return zero.
+ */
 s32 dme_stop_runtime(void) {
     s32 i;
 
@@ -2461,8 +2501,7 @@ s32 dme_stop_runtime(void) {
 /* localdecomp:end dme_stop_runtime */
 
 /* localdecomp:start dme_map_transport_error */
-/* dme_map_transport_error: Translate result to a DME error. Return fallback for an unrecognized
- * result. */
+/* Translate result to a DME error. Return fallback for an unrecognized result. */
 s32 dme_map_transport_error(s32 result, s32 fallback) {
     switch (result) {
     case 0: fallback = 0; break;
@@ -2494,8 +2533,10 @@ s32 dme_map_transport_error(s32 result, s32 fallback) {
 /* localdecomp:end dme_map_transport_error */
 
 /* localdecomp:start dme_client_timing */
-/* dme_client_timing: Return the timing history for client, allocating on first use. Return null
- * for an invalid index or allocation failure. */
+/*
+ * Return the timing history for client, allocating on first use. Return null for an invalid index
+ * or allocation failure.
+ */
 DmeTiming *dme_client_timing(s32 client) {
     if ((u32)client < 256) {
         if (!dme_timing_records[client]) {
@@ -2508,7 +2549,7 @@ DmeTiming *dme_client_timing(s32 client) {
 /* localdecomp:end dme_client_timing */
 
 /* localdecomp:start dme_free_timing */
-/* dme_free_timing: Release all 256 client timing slots and return zero. */
+/* Release all 256 client timing slots and return zero. */
 s32 dme_free_timing(void) {
     s32 i;
 
@@ -2520,8 +2561,7 @@ s32 dme_free_timing(void) {
 /* localdecomp:end dme_free_timing */
 
 /* localdecomp:start dme_connection_at */
-/* dme_connection_at: Return the connection at slot or null for an index outside the four
- * transports. */
+/* Return the connection at slot or null for an index outside the four transports. */
 DmeConnection *dme_connection_at(u32 slot) {
     if (slot < 4) {
         return dme_connections[slot];
@@ -2531,15 +2571,14 @@ DmeConnection *dme_connection_at(u32 slot) {
 /* localdecomp:end dme_connection_at */
 
 /* localdecomp:start dme_alloc_connection */
-/* dme_alloc_connection: Allocate and return a cleared 0x460-byte connection record. */
+/* Allocate and return a cleared 0x460-byte connection record. */
 void * dme_alloc_connection(void) {
     return dme_alloc_zeroed(0x460);
 }
 /* localdecomp:end dme_alloc_connection */
 
 /* localdecomp:start dme_install_connection */
-/* dme_install_connection: Store connection in an empty slot. Return 23 if occupied or zero on
- * success. */
+/* Store connection in an empty slot. Return 23 if occupied or zero on success. */
 s32 dme_install_connection(s32 slot, DmeConnection *connection) {
     if (!dme_connections[slot]) {
         dme_connections[slot] = connection;
@@ -2550,8 +2589,10 @@ s32 dme_install_connection(s32 slot, DmeConnection *connection) {
 /* localdecomp:end dme_install_connection */
 
 /* localdecomp:start dme_ensure_connection */
-/* dme_ensure_connection: Get or allocate the connection for slot into out. Return 23 on invalid
- * input, 22 on allocation failure or zero. */
+/*
+ * Get or allocate the connection for slot into out. Return 23 on invalid input, 22 on allocation
+ * failure or zero.
+ */
 s32 dme_ensure_connection(u32 slot, DmeConnection **out) {
     if (!out) {
         return 23;
@@ -2573,15 +2614,14 @@ s32 dme_ensure_connection(u32 slot, DmeConnection **out) {
 /* localdecomp:end dme_ensure_connection */
 
 /* localdecomp:start dme_free_unlinked_connection */
-/* dme_free_unlinked_connection: Release connection after failure to install it in a transport
- * slot. */
+/* Release connection after failure to install it in a transport slot. */
 void dme_free_unlinked_connection(void *connection) {
     dme_free_slot(&connection);
 }
 /* localdecomp:end dme_free_unlinked_connection */
 
 /* localdecomp:start dme_destroy_connection */
-/* dme_destroy_connection: Free all client records on connection and release its transport slot. */
+/* Free all client records on connection and release its transport slot. */
 void dme_destroy_connection(DmeConnection *connection) {
     s32 i;
 
@@ -2595,8 +2635,9 @@ void dme_destroy_connection(DmeConnection *connection) {
 /* localdecomp:end dme_destroy_connection */
 
 /* localdecomp:start dme_client_at */
-/* dme_client_at: Return the client record on connection or null for a missing connection or
- * invalid client index. */
+/*
+ * Return the client record on connection or null for a missing connection or invalid client index.
+ */
 DmeClient *dme_client_at(DmeConnection *connection, s32 client) {
     if (connection && (u32)client < 256) {
         return connection->clients[client];
@@ -2606,8 +2647,10 @@ DmeClient *dme_client_at(DmeConnection *connection, s32 client) {
 /* localdecomp:end dme_client_at */
 
 /* localdecomp:start dme_ensure_client */
-/* dme_ensure_client: Look up or allocate client on connection and set out. Return zero or an
- * argument or allocation error. */
+/*
+ * Look up or allocate client on connection and set out. Return zero or an argument or allocation
+ * error.
+ */
 s32 dme_ensure_client(DmeConnection *connection, s32 client, DmeClient **out) {
     if (!out) {
         return 23;
@@ -2631,7 +2674,7 @@ s32 dme_ensure_client(DmeConnection *connection, s32 client, DmeClient **out) {
 /* localdecomp:end dme_ensure_client */
 
 /* localdecomp:start dme_free_client */
-/* dme_free_client: Free the client slot on connection when a connection is present. */
+/* Free the client slot on connection when a connection is present. */
 void dme_free_client(DmeConnection *connection, s32 client) {
     if (connection) {
         dme_free_slot(&connection->clients[client]);
@@ -2640,15 +2683,17 @@ void dme_free_client(DmeConnection *connection, s32 client) {
 /* localdecomp:end dme_free_client */
 
 /* localdecomp:start dme_get_target_address */
-/* dme_get_target_address: Return the special send address on record, or zero for null. */
+/* Return the special send address on record, or zero for null. */
 u32 dme_get_target_address(DmeConnection *record) {
     return record ? record->field40c : 0;
 }
 /* localdecomp:end dme_get_target_address */
 
 /* localdecomp:start dme_set_target_address */
-/* dme_set_target_address: Parse address into the connection's special send destination. Return
- * zero or 23 for a missing argument. */
+/*
+ * Parse address into the connection's special send destination. Return zero or 23 for a missing
+ * argument.
+ */
 s32 dme_set_target_address(DmeConnection *connection, const char *address) {
     if (!address) {
         return 23;
@@ -2662,8 +2707,10 @@ s32 dme_set_target_address(DmeConnection *connection, const char *address) {
 /* localdecomp:end dme_set_target_address */
 
 /* localdecomp:start dme_expire_pings */
-/* dme_expire_pings: Notify internal and external callbacks with error 14 after 30 seconds and
- * release the expired slots. Return zero. */
+/*
+ * Notify internal and external callbacks with error 14 after 30 seconds and release the expired
+ * slots. Return zero.
+ */
 s32 dme_expire_pings(void) {
     char text[16];
     u32 now;
@@ -2690,8 +2737,10 @@ s32 dme_expire_pings(void) {
 /* localdecomp:end dme_expire_pings */
 
 /* localdecomp:start dme_check_lan_responder */
-/* dme_check_lan_responder: Set enabled if the peer service reports the local client index of
- * slot zero. Return zero or an argument or peer error. */
+/*
+ * Set enabled if the peer service reports the local client index of slot zero. Return zero or an
+ * argument or peer error.
+ */
 s32 dme_check_lan_responder(s32 *enabled) {
     s32 client = -2;
     DmeConnection *connection;
@@ -2715,8 +2764,10 @@ s32 dme_check_lan_responder(s32 *enabled) {
 /* localdecomp:end dme_check_lan_responder */
 
 /* localdecomp:start dme_poll_probes */
-/* dme_poll_probes: Poll discovery and start queued probes. If notify is set, deliver successes
- * and ten-second timeouts. Return poll status. */
+/*
+ * Poll discovery and start queued probes. If notify is set, deliver successes and ten-second
+ * timeouts. Return poll status.
+ */
 s32 dme_poll_probes(s32 notify) {
     char address[16];
     s32 accepted;
@@ -2784,8 +2835,10 @@ s32 dme_poll_probes(s32 notify) {
 /* localdecomp:end dme_poll_probes */
 
 /* localdecomp:start dme_stop_probes */
-/* dme_stop_probes: Fail outstanding discovery probes with error 14, stop discovery and clear
- * the table. Return zero or the mapped shutdown error. */
+/*
+ * Fail outstanding discovery probes with error 14, stop discovery and clear the table. Return zero
+ * or the mapped shutdown error.
+ */
 s32 dme_stop_probes(void) {
     char address[16];
     u32 i;
@@ -2819,8 +2872,9 @@ s32 dme_stop_probes(void) {
 /* localdecomp:end dme_stop_probes */
 
 /* localdecomp:start dme_finish_delayed_close */
-/* dme_finish_delayed_close: Fire the deferred peer close event after half a second and clear
- * the pending flag. Return zero. */
+/*
+ * Fire the deferred peer close event after half a second and clear the pending flag. Return zero.
+ */
 s32 dme_finish_delayed_close(void) {
     DisconnectEvent event;
     u32 elapsed;
@@ -2830,8 +2884,8 @@ s32 dme_finish_delayed_close(void) {
         if (elapsed > 500) {
             func_0011D534(&event, 0, sizeof(event));
             event.connection = dme_connection_at(0);
-            event.field04 = 0;
-            event.field08 = 0;
+            event.active = 0;
+            event.reason = 0;
             event.field0c = 0;
             event.user = dme_close_user;
             dme_close_callback(&event);
@@ -2843,14 +2897,14 @@ s32 dme_finish_delayed_close(void) {
 /* localdecomp:end dme_finish_delayed_close */
 
 /* localdecomp:start dme_client_byte */
-/* dme_client_byte: Return the low eight bits of client for the wire record. */
+/* Return the low eight bits of client for the wire record. */
 s32 dme_client_byte(s32 client) {
     return client & 0xFF;
 }
 /* localdecomp:end dme_client_byte */
 
 /* localdecomp:start dme_get_resolver */
-/* dme_get_resolver: Set out to the cached resolver address and return zero or 23 for null. */
+/* Set out to the cached resolver address and return zero or 23 for null. */
 s32 dme_get_resolver(void **out) {
     if (!out) {
         return 23;
@@ -2861,8 +2915,7 @@ s32 dme_get_resolver(void **out) {
 /* localdecomp:end dme_get_resolver */
 
 /* localdecomp:start dme_peer_flags */
-/* dme_peer_flags: Map kind bits 0x10, 0x40 and 0x80 to peer flags 2, 4 and 1. Return zero or 23
- * for null. */
+/* Map kind bits 0x10, 0x40 and 0x80 to peer flags 2, 4 and 1. Return zero or 23 for null. */
 s32 dme_peer_flags(s8 kind, u8 *flags) {
     if (!flags) {
         return 23;
@@ -2882,8 +2935,10 @@ s32 dme_peer_flags(s8 kind, u8 *flags) {
 /* localdecomp:end dme_peer_flags */
 
 /* localdecomp:start dme_on_peer_ready */
-/* dme_on_peer_ready: Complete the slot zero connection using client and clientCount. Treat an
- * error or client -2 as failure. */
+/*
+ * Complete the slot zero connection using client and clientCount. Treat an error or client -2 as
+ * failure.
+ */
 void dme_on_peer_ready(s32 client, s32 clientCount, s32 error) {
     DmeConnection *connection = dme_connection_at(0);
 
@@ -2899,8 +2954,10 @@ void dme_on_peer_ready(s32 client, s32 clientCount, s32 error) {
 /* localdecomp:end dme_on_peer_ready */
 
 /* localdecomp:start dme_on_peer_close */
-/* dme_on_peer_close: Report a slot zero disconnect. Translate status 11 to timeout 14 and all
- * other values to error 37. */
+/*
+ * Report a slot zero disconnect. Translate status 11 to timeout 14 and all other values to error
+ * 37.
+ */
 void dme_on_peer_close(s32 status) {
     DmeConnection *connection = dme_connection_at(0);
     DisconnectEvent event;
@@ -2908,8 +2965,8 @@ void dme_on_peer_close(s32 status) {
     if (connection && dme_close_callback) {
         func_0011D534(&event, 0, sizeof(event));
         event.connection = connection;
-        event.field04 = connection->active;
-        event.field08 = 1;
+        event.active = connection->active;
+        event.reason = 1;
         if (status == 11) {
             event.field0c = 14;
         } else {
@@ -2922,8 +2979,7 @@ void dme_on_peer_close(s32 status) {
 /* localdecomp:end dme_on_peer_close */
 
 /* localdecomp:start dme_on_peer_status */
-/* dme_on_peer_status: Forward status with the slot zero connection and saved user data to the
- * status callback. */
+/* Forward status with the slot zero connection and saved user data to the status callback. */
 void dme_on_peer_status(s32 status) {
     DmeConnection *connection = dme_connection_at(0);
     StatusEvent event;
@@ -2939,8 +2995,10 @@ void dme_on_peer_status(s32 status) {
 /* localdecomp:end dme_on_peer_status */
 
 /* localdecomp:start dme_on_address_resolved */
-/* dme_on_address_resolved: On successful status cache address and port on the local peer.
- * Format both endpoints and return the address callback result. */
+/*
+ * On successful status cache address and port on the local peer. Format both endpoints and return
+ * the address callback result.
+ */
 s32 dme_on_address_resolved(u32 address, s32 port, s32 status) {
     DmeConnection *connection;
     u32 i;
@@ -2970,8 +3028,7 @@ s32 dme_on_address_resolved(u32 address, s32 port, s32 status) {
 /* localdecomp:end dme_on_address_resolved */
 
 /* localdecomp:start dme_on_peer_event */
-/* dme_on_peer_event: Resolve the route and connect client for state zero. Remove it for states
- * 1 and 2. */
+/* Resolve the route and connect client for state zero. Remove it for states 1 and 2. */
 void dme_on_peer_event(s32 client, s32 state) {
     DmeConnection *connection = dme_connection_at(0);
     s32 route;
@@ -3001,8 +3058,7 @@ void dme_on_peer_event(s32 client, s32 state) {
 /* localdecomp:end dme_on_peer_event */
 
 /* localdecomp:start dme_on_peer_message */
-/* dme_on_peer_message: Look up the source endpoint of client before dispatching size bytes of
- * data on slot zero. */
+/* Look up the source endpoint of client before dispatching size bytes of data on slot zero. */
 void dme_on_peer_message(s32 client, void *data, s32 size) {
     DmeConnection *connection;
     s32 route = -1;

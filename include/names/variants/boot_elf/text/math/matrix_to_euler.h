@@ -2,43 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MATH_MATRIX_TO_EULER_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MATH_MATRIX_TO_EULER_H
 
-#undef vram_alloc_ptr
-#define vram_alloc_ptr D_001D4BB0_003C3478
-#undef packet_hard_reserve
-#define packet_hard_reserve D_001D5BA8_003C3640
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef vu1_loaded_program
-#define vu1_loaded_program D_001D9D1C_003C3A78
-#undef packet_soft_limit_003C3A78
-#define packet_soft_limit_003C3A78 D_001D9D30_003C3A78
-#undef packet_hard_limit
-#define packet_hard_limit D_001D9D34_003C3640
-#undef packet_early_limit_003C3A78
-#define packet_early_limit_003C3A78 D_001D9D38_003C3A78
-#undef packet_write_ptr_003C3478
-#define packet_write_ptr_003C3478 D_001DA050_003C3478
-#undef packet_write_ptr_003C3A78
-#define packet_write_ptr_003C3A78 D_001DA050_003C3A78
-#undef moby_dma_reserved_tag_003C3478
-#define moby_dma_reserved_tag_003C3478 D_001DA490_003C3478
-#undef moby_dma_reserved_tag_003C3A78
-#define moby_dma_reserved_tag_003C3A78 D_001DA490_003C3A78
-#undef moby_packet_write_ptr_003C3A78
-#define moby_packet_write_ptr_003C3A78 D_001DA498_003C3A78
-#undef moby_packet_write_ptr_003C3B38
-#define moby_packet_write_ptr_003C3B38 D_001DA498_003C3B38
-#undef moby_dma_setup_slot_003C3640
-#define moby_dma_setup_slot_003C3640 D_001DA4E4_003C3640
-#undef moby_dma_setup_slot_003C3A78
-#define moby_dma_setup_slot_003C3A78 D_001DA4E4_003C3A78
-#undef anim_texture_queue_end_003C3A78
-#define anim_texture_queue_end_003C3A78 D_001DA530_003C3A78
-#undef gravity_direction
-#define gravity_direction func_003C5538_003C4158
-#undef moby_draw_submit_003C3C18
-#define moby_draw_submit_003C3C18 func_003CB798_003C3C18
-#undef flush_cache_syscall
-#define flush_cache_syscall func_11F0A0
+#undef moby_draw_submit
+#define moby_draw_submit func_003CB798_003C3C18
 
 #endif

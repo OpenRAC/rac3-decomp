@@ -26,14 +26,10 @@
 #define memory_card_state_0039B7A8 D_00142430_0039B7A8
 #undef overlay_message_id_00396122
 #define overlay_message_id_00396122 D_001D4CE8_00396122
-#undef overlay_message_id_0039ADE0
-#define overlay_message_id_0039ADE0 D_001D4CE8_0039ADE0
 #undef overlay_message_id_0039AF10
 #define overlay_message_id_0039AF10 D_001D4CE8_0039AF10
 #undef overlay_message_id_0039B038
 #define overlay_message_id_0039B038 D_001D4CE8_0039B038
-#undef overlay_message_id_0039B088
-#define overlay_message_id_0039B088 D_001D4CE8_0039B088
 #undef overlay_message_id_0039B0B0
 #define overlay_message_id_0039B0B0 D_001D4CE8_0039B0B0
 #undef overlay_message_id_0039B0D8
@@ -68,12 +64,8 @@
 #define overlay_message_id_0039B5B0_lui D_001D4CE8_0039B5B0_lui
 #undef overlay_message_id_0039B620
 #define overlay_message_id_0039B620 D_001D4CE8_0039B620
-#undef overlay_message_id_0039B680
-#define overlay_message_id_0039B680 D_001D4CE8_0039B680
 #undef overlay_message_id_0039B680_lui
 #define overlay_message_id_0039B680_lui D_001D4CE8_0039B680_lui
-#undef overlay_message_id_0039B6E8
-#define overlay_message_id_0039B6E8 D_001D4CE8_0039B6E8
 #undef overlay_message_id_0039B6E8_lui
 #define overlay_message_id_0039B6E8_lui D_001D4CE8_0039B6E8_lui
 #undef overlay_message_id_0039B7A8
@@ -98,12 +90,8 @@
 #define overlay_message_flags_00396122 D_001D4CEC_00396122
 #undef overlay_message_flags_00396682
 #define overlay_message_flags_00396682 D_001D4CEC_00396682
-#undef overlay_message_flags_0039ADE0
-#define overlay_message_flags_0039ADE0 D_001D4CEC_0039ADE0
 #undef overlay_message_flags_0039AF10
 #define overlay_message_flags_0039AF10 D_001D4CEC_0039AF10
-#undef overlay_message_flags_0039B088
-#define overlay_message_flags_0039B088 D_001D4CEC_0039B088
 #undef overlay_message_flags_0039B100
 #define overlay_message_flags_0039B100 D_001D4CEC_0039B100
 #undef overlay_message_flags_0039B168
@@ -154,12 +142,10 @@
 #define save_card_chosen_slot D_001D62F0_0039B470
 #undef save_card_save_start_callback
 #define save_card_save_start_callback D_001D62F4_0039B6E8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef save_card_trouble
 #define save_card_trouble D_001D9FA8_0039ADE0
-#undef memory_card_state_short
-#define memory_card_state_short D_142430
+#undef memory_card_state
+#define memory_card_state D_142430
 #undef memory_card_state_0039AF10
 #define memory_card_state_0039AF10 D_142430_0039AF10
 #undef memory_card_state_0039B470

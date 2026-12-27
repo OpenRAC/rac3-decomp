@@ -10,10 +10,8 @@
 #define hero_carried D_001A4D30_002FEA20
 #undef hero_pad
 #define hero_pad D_001D52FC_002FEA20
-#undef hook_gadget_tip_position_002FEA20
-#define hook_gadget_tip_position_002FEA20 D_L01_001E16C0_002FEA20
-#undef hook_gadget_tip_position_u
-#define hook_gadget_tip_position_u D_L01_001E16C0_u
+#undef hook_gadget_tip_position
+#define hook_gadget_tip_position D_L01_001E16C0_u
 #undef camera_position
 #define camera_position D_L01_001E29C0_002FEA20
 #undef draw_callback_add

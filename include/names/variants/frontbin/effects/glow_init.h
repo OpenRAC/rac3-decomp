@@ -22,8 +22,6 @@
 #define front_bloom_blur_buffer_003D7DE8 D_001D561C_003D7DE8
 #undef front_bloom_blur_buffer_003D8500
 #define front_bloom_blur_buffer_003D8500 D_001D561C_003D8500
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_dma_cursor_003D85C0
 #define front_dma_cursor_003D85C0 D_001DA050_003D85C0
 #undef vram_reserve

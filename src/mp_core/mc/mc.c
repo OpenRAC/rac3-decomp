@@ -1,18 +1,13 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_mc.h"
+#include "structs/globals_gameplay.h"
+#include "structs/mp_cdvd_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start sce_mc_init */
-typedef struct {
-    int count;
-    int maximum;
-    int initial;
-    int waitingThreads;
-    u32 attributes;
-    u32 option;
-} CardSemaphoreParams;
 extern int mp_card_lock;
 extern int mp_card_completion;
 extern char mp_card_lock_option[];
@@ -20,7 +15,7 @@ extern char mp_card_completion_option[];
 extern char mp_card_bind_message[];
 extern char mp_card_first_version_message[];
 extern char mp_card_second_version_message[];
-extern CardClient_12DA60 mp_card_client;
+extern struct MpCardClient mp_card_client;
 extern u8 mp_card_request[];
 extern int mp_card_reply_0013AF60[];
 extern int func_00126260();
@@ -33,11 +28,13 @@ extern s32 sce_sif_bind_rpc(void *, s32, s32);
 extern s32 sce_sif_call_rpc();
 extern int func_00128BF0();
 
-/* sce_mc_init: Create the command lock and completion event, then bind to the memory card
- * server. Return its status or a negative setup, transport or version error. */
+/*
+ * Create the command lock and completion event, then bind to the memory card server. Return its
+ * status or a negative setup, transport or version error.
+ */
 int sce_mc_init(void)
 {
-    CardSemaphoreParams semaphore;
+    CdSemaphoreParams semaphore;
     int attempts;
     int delay;
     int status;
@@ -110,8 +107,10 @@ extern s32 sce_mc_sync(s32 mode, s32 *cmd, s32 *result);
 extern s32 func_00126270(s32);
 
 /* localdecomp:start sce_mc_end */
-/* sce_mc_end: Drain the pending card request before deleting both semaphores. Return one even
- * if the client was already down. */
+/*
+ * Drain the pending card request before deleting both semaphores. Return one even if the client
+ * was already down.
+ */
 s32 sce_mc_end(void) {
     if (mp_card_lock >= 0) {
         sce_mc_sync(0, 0, 0);
@@ -124,11 +123,12 @@ s32 sce_mc_end(void) {
 /* localdecomp:end sce_mc_end */
 
 extern s32 func_00126290(s32);
-extern s32 mp_card_completion;
 
 /* localdecomp:start card_signal_completion */
-/* card_signal_completion: Post the completion semaphore from the RPC callback so the waiting
- * card sync can read the result. */
+/*
+ * Post the completion semaphore from the RPC callback so the waiting card sync can read the
+ * result.
+ */
 void card_signal_completion(void) {
     func_00126290(mp_card_completion);
 }
@@ -137,32 +137,21 @@ void card_signal_completion(void) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0013B1F0);
 
 /* localdecomp:start sce_mc_open */
-typedef struct {
-    u8 pad0[0x24];
-    s32 server;
-} CardClient_12DCA0;
 
-typedef struct {
-    s32 port;
-    s32 slot;
-    s32 mode;
-    u8 padC[0x14 - 0xC];
-    char path[0x400];
-} CardPathRequest;
 
-extern CardClient_12DCA0 mp_card_client_0013B1F8;
-extern CardPathRequest mp_card_path_request;
+extern struct MpCardClient mp_card_client_0013B1F8;
+extern struct MpCardPathRequest mp_card_path_request;
 extern u8 mp_card_reply[];
-extern s32 mp_card_lock;
 extern s32 mp_card_pending_command[];
 extern s32 func_001262B0(s32);
 extern s32 func_00126280(s32);
 extern char *func_00120D28(char *, char *, s32);
-extern s32 sce_sif_call_rpc();
 extern void card_signal_completion();
 
-/* sce_mc_open: Queue an open of path on port and slot with the requested mode. Return zero on
- * submission or a negative error. Sync returns the descriptor through its result pointer. */
+/*
+ * Queue an open of path on port and slot with the requested mode. Return zero on submission or a
+ * negative error. Sync returns the descriptor through its result pointer.
+ */
 s32 sce_mc_open(s32 port, s32 slot, char *path, s32 mode)
 {
     if (mp_card_client_0013B1F8.server == 0) {
@@ -180,7 +169,7 @@ s32 sce_mc_open(s32 port, s32 slot, char *path, s32 mode)
     mp_card_path_request.port = port;
     mp_card_path_request.mode = mode;
     mp_card_path_request.slot = slot;
-    mp_card_path_request.path[0x3FF] = 0;
+    mp_card_path_request.unk_413 = 0;
     if (sce_sif_call_rpc(&mp_card_client_0013B1F8, 2, 1, &mp_card_path_request, 0x414, mp_card_reply, 4, card_signal_completion, 0) != 0) {
         func_00126280(mp_card_lock);
         return -91;
@@ -192,9 +181,10 @@ s32 sce_mc_open(s32 port, s32 slot, char *path, s32 mode)
 
 /* localdecomp:start mp_sce_mc_mkdir */
 extern s32 sce_mc_open();
-extern s32 mp_card_pending_command[];
-/* mp_sce_mc_mkdir: Open path on port and slot with directory creation mode 0x40. Report
- * command 11 to sync. Return zero if queued or the open error. */
+/*
+ * Open path on port and slot with directory creation mode 0x40. Report command 11 to sync. Return
+ * zero if queued or the open error.
+ */
 s32 mp_sce_mc_mkdir(s32 port, s32 slot, s32 path) {
     s32 status = sce_mc_open(port, slot, path, 0x40);
     if (status == 0) {
@@ -204,21 +194,20 @@ s32 mp_sce_mc_mkdir(s32 port, s32 slot, s32 path) {
 }
 /* localdecomp:end mp_sce_mc_mkdir */
 
-extern CardClient mp_card_client_0013B358;
-extern CardRequest mp_card_request_0013B358;
+extern struct MpCardClient mp_card_client_0013B358;
+extern struct MpCardRequest mp_card_request_0013B358;
 extern s32 mp_card_reply_0013B358;
-extern s32 mp_card_lock;
 extern s32 mp_card_pending_command_0013B358;
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
 extern void card_signal_completion(void);
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start sce_mc_close */
-/* sce_mc_close: Submit a close for the card file descriptor. Return zero if queued or a
- * negative client, lock or RPC error. */
+/*
+ * Submit a close for the card file descriptor. Return zero if queued or a negative client, lock or
+ * RPC error.
+ */
 s32 sce_mc_close(s32 descriptor) {
-    CardClient *client = &mp_card_client_0013B358;
+    struct MpCardClient *client = &mp_card_client_0013B358;
 
     if (!client->server) {
         return -100;
@@ -240,32 +229,15 @@ s32 sce_mc_close(s32 descriptor) {
 /* localdecomp:end sce_mc_close */
 
 /* localdecomp:start sce_mc_seek */
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
-typedef struct {
-    u8 pad[0x24];
-    s32 server;
-} CardClient_12B1A8;
-extern int func_00126280();
 extern int func_001262B0();
-extern s32 mp_card_pending_command[];
-typedef struct {
-    s32 descriptor;
-    u8 pad4[0xC];
-    s32 offset;
-    s32 origin;
-    u8 pad18[0x18];
-} CardSeekRequest;
 
-extern CardClient_12B1A8 mp_card_client_0013B418;
-extern CardSeekRequest mp_card_request_0013B418;
-extern s32 mp_card_lock;
-extern u8 mp_card_reply[];
-extern void card_signal_completion(void);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
+extern struct MpCardClient mp_card_client_0013B418;
+extern struct MpCardRequest mp_card_request_0013B418;
 
-/* sce_mc_seek: Queue a seek by offset from origin on the card file descriptor. Return zero if
- * queued or a negative error. Sync supplies the resulting position. */
+/*
+ * Queue a seek by offset from origin on the card file descriptor. Return zero if queued or a
+ * negative error. Sync supplies the resulting position.
+ */
 s32 sce_mc_seek(s32 descriptor, s32 offset, s32 origin) {
     if (mp_card_client_0013B418.server == 0) {
         return -100;
@@ -274,8 +246,8 @@ s32 sce_mc_seek(s32 descriptor, s32 offset, s32 origin) {
         return -200;
     }
     mp_card_request_0013B418.descriptor = descriptor;
-    mp_card_request_0013B418.offset = offset;
-    mp_card_request_0013B418.origin = origin;
+    mp_card_request_0013B418.want_free_clusters = offset;
+    mp_card_request_0013B418.inline_size = origin;
     if (sce_sif_call_rpc(&mp_card_client_0013B418, 4, 1, &mp_card_request_0013B418, 0x30, mp_card_reply, 4, card_signal_completion, 0) != 0) {
         func_00126280(mp_card_lock);
         return -91;
@@ -286,7 +258,6 @@ s32 sce_mc_seek(s32 descriptor, s32 offset, s32 origin) {
 /* localdecomp:end sce_mc_seek */
 
 /* localdecomp:start card_finish_read */
-extern s32 func_00126290(s32);
 typedef struct CardReadEdges {
     s32 leadingSize;
     s32 trailingSize;
@@ -295,10 +266,11 @@ typedef struct CardReadEdges {
     u8 leadingBytes[0x40];
     u8 trailingBytes[0x40];
 } CardReadEdges;
-extern s32 mp_card_completion;
 
-/* card_finish_read: Copy both partial cache lines from the uncached reply at replyAddress to
- * the cached and uncached destinations. Signal completion once the read buffer is whole. */
+/*
+ * Copy both partial cache lines from the uncached reply at replyAddress to the cached and uncached
+ * destinations. Signal completion once the read buffer is whole.
+ */
 void card_finish_read(u32 replyAddress) {
     extern s32 func_00126290(s32);
     CardReadEdges *reply = (CardReadEdges *)(replyAddress | 0x20000000);
@@ -328,21 +300,15 @@ void card_finish_read(u32 replyAddress) {
 }
 /* localdecomp:end card_finish_read */
 
-extern CardClient mp_card_client_0013B358;
-extern CardRequest mp_card_request_0013B358;
 extern u8 mp_card_reply_buffer[0xC0];
-extern s32 mp_card_reply_0013B358;
-extern s32 mp_card_pending_command_0013B358;
-extern s32 mp_card_lock;
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
 extern void func_001293E0(void *, s32);
 extern void card_finish_read(u32);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start sce_mc_read */
-/* sce_mc_read: Queue a read of size bytes from descriptor into buffer. Return zero if queued
- * or a negative error. The callback restores the two edges of the DMA transfer. */
+/*
+ * Queue a read of size bytes from descriptor into buffer. Return zero if queued or a negative
+ * error. The callback restores the two edges of the DMA transfer.
+ */
 s32 sce_mc_read(s32 descriptor, void *buffer, s32 size) {
     if (!mp_card_client_0013B358.server) {
         return -100;
@@ -351,9 +317,9 @@ s32 sce_mc_read(s32 descriptor, void *buffer, s32 size) {
         return -200;
     }
     mp_card_request_0013B358.descriptor = descriptor;
-    mp_card_request_0013B358.buffer = buffer;
-    mp_card_request_0013B358.size = size;
-    mp_card_request_0013B358.replyBuffer = mp_card_reply_buffer;
+    mp_card_request_0013B358.transfer_buffer = buffer;
+    mp_card_request_0013B358.want_format = size;
+    mp_card_request_0013B358.reply_buffer = mp_card_reply_buffer;
     func_001293E0(buffer, size);
     func_001293E0(mp_card_reply_buffer, 0xC0);
     if (sce_sif_call_rpc(&mp_card_client_0013B358, 5, 1, &mp_card_request_0013B358, 0x30, &mp_card_reply_0013B358, 4, card_finish_read, mp_card_reply_buffer) != 0) {
@@ -366,10 +332,6 @@ s32 sce_mc_read(s32 descriptor, void *buffer, s32 size) {
 /* localdecomp:end sce_mc_read */
 
 /* localdecomp:start sce_mc_write */
-typedef struct {
-    u8 pad0[0x24];
-    s32 server;
-} CardClient_12E168;
 
 typedef struct {
     s32 descriptor;
@@ -382,25 +344,20 @@ typedef struct {
     u8 inlineData[16];
 } CardWriteRequest;
 
-extern CardClient_12E168 mp_card_client_0013B6C0;
+extern struct MpCardClient mp_card_client_0013B6C0;
 extern CardWriteRequest mp_card_request_0013B6C0;
-extern u8 mp_card_reply[];
-extern s32 mp_card_lock;
-extern s32 mp_card_pending_command[];
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
 extern void func_001264E0(s32);
-extern s32 sce_sif_call_rpc();
-extern void card_signal_completion();
 
-/* sce_mc_write: Queue size bytes from buffer for the card file descriptor. Return zero if
- * queued or a negative error. Sync supplies the write result. */
+/*
+ * Queue size bytes from buffer for the card file descriptor. Return zero if queued or a negative
+ * error. Sync supplies the write result.
+ */
 s32 sce_mc_write(s32 descriptor, u8 *buffer, s32 size)
 {
     u32 index;
     s32 inlineBytes;
 
-    if (mp_card_client_0013B6C0.server == 0) {
+    if ((s32)mp_card_client_0013B6C0.server == 0) {
         return -100;
     }
     if (func_001262B0(mp_card_lock) < 0) {
@@ -436,20 +393,13 @@ s32 sce_mc_write(s32 descriptor, u8 *buffer, s32 size)
 /* localdecomp:end sce_mc_write */
 
 /* localdecomp:start sce_mc_sync */
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
-extern int func_00126280();
-extern int func_001262B0();
-extern int mp_card_lock;
-extern u8 mp_card_reply[];
-extern s32 mp_card_lock;
-extern s32 mp_card_pending_command[];
 /* libmc: wait for or poll the pending memory card command (sceMcSync-style); 2.9-ee-991111 */
 extern void func_001262A0_0013B838(s32);
-extern s32 mp_card_completion;
 
-/* sce_mc_sync: Wait in mode zero or poll otherwise. Return -1 if idle, zero if pending and
- * one if complete. Optionally store the command and, on completion, its result. */
+/*
+ * Wait in mode zero or poll otherwise. Return -1 if idle, zero if pending and one if complete.
+ * Optionally store the command and, on completion, its result.
+ */
 s32 sce_mc_sync(s32 mode, s32 *commandOut, s32 *resultOut) {
     s32 pending;
 
@@ -481,59 +431,37 @@ s32 sce_mc_sync(s32 mode, s32 *commandOut, s32 *resultOut) {
 /* localdecomp:end sce_mc_sync */
 
 /* localdecomp:start card_finish_info */
-extern s32 func_00126290(s32);
 extern s32 *mp_card_type_output;
 extern s32 *mp_card_free_output;
 extern s32 *mp_card_format_output;
-extern s32 mp_card_completion;
-/* card_finish_info: Read the uncached reply at replyAddress and fill the requested type, free
- * cluster count and format flag before waking sync. */
+/*
+ * Read the uncached reply at replyAddress and fill the requested type, free cluster count and
+ * format flag before waking sync.
+ */
 void card_finish_info(u32 replyAddress) {
-    s32 *reply = (s32 *)(replyAddress | 0x20000000);
-    if (mp_card_type_output) *mp_card_type_output = reply[0];
-    if (mp_card_free_output) *mp_card_free_output = reply[1];
-    if (mp_card_format_output) *mp_card_format_output = reply[0x24];
+    struct CardFinishInfoReply *reply = (struct CardFinishInfoReply *)(replyAddress | 0x20000000);
+    if (mp_card_type_output) *mp_card_type_output = reply->unk_00;
+    if (mp_card_free_output) *mp_card_free_output = reply->unk_04;
+    if (mp_card_format_output) *mp_card_format_output = reply->unk_90;
     func_00126290(mp_card_completion);
 }
 /* localdecomp:end card_finish_info */
 
 /* localdecomp:start mp_sce_mc_get_info */
-typedef struct {
-    u8 pad0[0x24];
-    s32 server;
-} CardClient_12E400;
 
-typedef struct {
-    s32 descriptor;
-    s32 port;
-    s32 slot;
-    s32 wantFormat;
-    s32 wantFreeClusters;
-    s32 wantType;
-    s32 bufferAddress;
-    void *replyBuffer;
-} CardInfoRequest;
 
-extern CardClient_12E400 mp_card_client_0013B958;
-extern CardInfoRequest mp_card_request_0013B958;
+extern struct MpCardClient mp_card_client_0013B958;
+extern struct MpCardRequest mp_card_request_0013B958;
 extern u8 mp_card_reply_buffer_0013B958[];
-extern u8 mp_card_reply[];
-extern s32 *mp_card_type_output;
-extern s32 *mp_card_free_output;
-extern s32 *mp_card_format_output;
-extern s32 mp_card_lock;
-extern s32 mp_card_pending_command[];
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
-extern void func_001293E0(void *, s32);
-extern s32 sce_sif_call_rpc();
 extern void card_finish_info();
 
-/* mp_sce_mc_get_info: Query the card in port and slot. Each nonnull output requests that
- * value from the server. Return zero if queued or a negative error. */
+/*
+ * Query the card in port and slot. Each nonnull output requests that value from the server. Return
+ * zero if queued or a negative error.
+ */
 s32 mp_sce_mc_get_info(s32 port, s32 slot, s32 *typeOut, s32 *freeClustersOut, s32 *formattedOut)
 {
-    if (mp_card_client_0013B958.server == 0) {
+    if ((s32)mp_card_client_0013B958.server == 0) {
         return -100;
     }
     if (func_001262B0(mp_card_lock) < 0) {
@@ -541,21 +469,21 @@ s32 mp_sce_mc_get_info(s32 port, s32 slot, s32 *typeOut, s32 *freeClustersOut, s
     }
     mp_card_request_0013B958.port = port;
     mp_card_request_0013B958.slot = slot;
-    mp_card_request_0013B958.replyBuffer = mp_card_reply_buffer_0013B958;
+    mp_card_request_0013B958.reply_buffer = mp_card_reply_buffer_0013B958;
     if (typeOut != 0) {
-        mp_card_request_0013B958.wantType = 1;
+        mp_card_request_0013B958.inline_size = 1;
     } else {
-        mp_card_request_0013B958.wantType = 0;
+        mp_card_request_0013B958.inline_size = 0;
     }
     if (freeClustersOut != 0) {
-        mp_card_request_0013B958.wantFreeClusters = 1;
+        mp_card_request_0013B958.want_free_clusters = 1;
     } else {
-        mp_card_request_0013B958.wantFreeClusters = 0;
+        mp_card_request_0013B958.want_free_clusters = 0;
     }
     if (formattedOut != 0) {
-        mp_card_request_0013B958.wantFormat = 1;
+        mp_card_request_0013B958.want_format = 1;
     } else {
-        mp_card_request_0013B958.wantFormat = 0;
+        mp_card_request_0013B958.want_format = 0;
     }
     mp_card_type_output = typeOut;
     mp_card_free_output = freeClustersOut;
@@ -571,34 +499,17 @@ s32 mp_sce_mc_get_info(s32 port, s32 slot, s32 *typeOut, s32 *freeClustersOut, s
 /* localdecomp:end mp_sce_mc_get_info */
 
 /* localdecomp:start sce_mc_get_dir */
-extern s32 func_00126280(s32);
-extern s32 sce_sif_call_rpc();
-extern int func_00126280();
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
-extern int mp_card_lock;
-extern CardClient_12DA60 mp_card_client;
-extern u8 mp_card_reply[];
-extern s32 mp_card_lock;
-extern s32 mp_card_pending_command[];
-typedef struct {
-    int port;
-    int slot;
-    int mode;
-    int maxEntries;
-    void *entries;
-    char pattern[0x400];
-} CardDirectoryRequest;
-extern CardDirectoryRequest mp_card_path_request_0013BAD8;
-extern int func_001262B0();
+extern struct MpCardPathRequest mp_card_path_request_0013BAD8;
 extern int func_00120D28_0013BAD8();
 extern void func_001293E0();
-extern void card_signal_completion();
 
-/* sce_mc_get_dir: Queue a directory search by pattern and mode on port and slot. Allow up to
- * maxEntries records in entries. Return zero if queued or a negative error. */
+/*
+ * Queue a directory search by pattern and mode on port and slot. Allow up to maxEntries records in
+ * entries. Return zero if queued or a negative error.
+ */
 int sce_mc_get_dir(int port, int slot, char *pattern, int mode, int maxEntries, void *entries)
 {
-    if (mp_card_client.server == 0) {
+    if ((s32)mp_card_client.server == 0) {
         return -100;
     }
     if (func_001262B0(mp_card_lock) < 0) {
@@ -611,10 +522,10 @@ int sce_mc_get_dir(int port, int slot, char *pattern, int mode, int maxEntries, 
     mp_card_path_request_0013BAD8.port = port;
     mp_card_path_request_0013BAD8.slot = slot;
     mp_card_path_request_0013BAD8.mode = mode;
-    mp_card_path_request_0013BAD8.maxEntries = maxEntries;
+    mp_card_path_request_0013BAD8.max_entries = maxEntries;
     mp_card_path_request_0013BAD8.entries = entries;
-    func_00120D28_0013BAD8(mp_card_path_request_0013BAD8.pattern, pattern, 0x3FF);
-    mp_card_path_request_0013BAD8.pattern[0x3FF] = 0;
+    func_00120D28_0013BAD8(mp_card_path_request_0013BAD8.path, pattern, 0x3FF);
+    mp_card_path_request_0013BAD8.unk_413 = 0;
     /* Each directory record occupies 64 bytes. A negative limit skips buffer preparation. */
     if (maxEntries >= 0) {
         func_001293E0(entries, maxEntries << 6);
@@ -630,19 +541,12 @@ int sce_mc_get_dir(int port, int slot, char *pattern, int mode, int maxEntries, 
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0013BC28);
 
-extern CardClient mp_card_client_0013B358;
-extern CardRequest mp_card_request_0013B358;
-extern s32 mp_card_reply_0013B358;
-extern s32 mp_card_lock;
-extern s32 mp_card_pending_command_0013B358;
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
-extern void card_signal_completion(void);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start sce_mc_format */
-/* sce_mc_format: Request formatting of the card in port and slot. Return zero if queued or a
- * negative error. Command 16 completes through sync. */
+/*
+ * Request formatting of the card in port and slot. Return zero if queued or a negative error.
+ * Command 16 completes through sync.
+ */
 s32 sce_mc_format(s32 port, s32 slot) {
     if (!mp_card_client_0013B358.server) {
         return -100;
@@ -662,35 +566,18 @@ s32 sce_mc_format(s32 port, s32 slot) {
 /* localdecomp:end sce_mc_format */
 
 /* localdecomp:start sce_mc_delete */
-typedef struct {
-    u8 pad0[0x24];
-    s32 server;
-} CardClient_12E7A8;
 
-typedef struct {
-    s32 port;
-    s32 slot;
-    s32 mode;
-    u8 padC[0x14 - 0xC];
-    char path[0x400];
-} CardPathRequest_12E7A8;
 
-extern CardClient_12E7A8 mp_card_client_0013BD00;
-extern CardPathRequest_12E7A8 mp_card_path_request_0013BD00;
-extern u8 mp_card_reply[];
-extern s32 mp_card_lock;
-extern s32 mp_card_pending_command[];
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
-extern char *func_00120D28(char *, char *, s32);
-extern s32 sce_sif_call_rpc();
-extern void card_signal_completion();
+extern struct MpCardClient mp_card_client_0013BD00;
+extern struct MpCardPathRequest mp_card_path_request_0013BD00;
 
-/* sce_mc_delete: Queue removal of path from the card in port and slot. Return zero if queued
- * or a negative error for an invalid path, unavailable client or failed RPC. */
+/*
+ * Queue removal of path from the card in port and slot. Return zero if queued or a negative error
+ * for an invalid path, unavailable client or failed RPC.
+ */
 s32 sce_mc_delete(s32 port, s32 slot, char *path)
 {
-    if (mp_card_client_0013BD00.server == 0) {
+    if ((s32)mp_card_client_0013BD00.server == 0) {
         return -100;
     }
     if (func_001262B0(mp_card_lock) < 0) {
@@ -703,7 +590,7 @@ s32 sce_mc_delete(s32 port, s32 slot, char *path)
     func_00120D28(mp_card_path_request_0013BD00.path, path, 0x3FF);
     mp_card_path_request_0013BD00.port = port;
     mp_card_path_request_0013BD00.slot = slot;
-    mp_card_path_request_0013BD00.path[0x3FF] = 0;
+    mp_card_path_request_0013BD00.unk_413 = 0;
     mp_card_path_request_0013BD00.mode = 0;
     if (sce_sif_call_rpc(&mp_card_client_0013BD00, 0xF, 1, &mp_card_path_request_0013BD00, 0x414, mp_card_reply, 4, card_signal_completion, 0) != 0) {
         func_00126280(mp_card_lock);
@@ -717,32 +604,18 @@ s32 sce_mc_delete(s32 port, s32 slot, char *path)
 LINKER_REMNANT("asm/mp_core/remnants", func_0013BE20);
 
 /* localdecomp:start sce_mc_unformat */
-typedef struct {
-    u8 pad0[0x24];
-    s32 server;
-} CardClient_12E8D8;
 
-typedef struct {
-    s32 descriptor;
-    s32 port;
-    s32 slot;
-} CardSlotRequest;
 
-extern CardClient_12E8D8 mp_card_client_0013BE30;
-extern CardSlotRequest mp_card_request_0013BE30;
-extern u8 mp_card_reply[];
-extern s32 mp_card_lock;
-extern s32 mp_card_pending_command[];
-extern s32 func_001262B0(s32);
-extern s32 func_00126280(s32);
-extern s32 sce_sif_call_rpc();
-extern void card_signal_completion();
+extern struct MpCardClient mp_card_client_0013BE30;
+extern struct MpCardRequest mp_card_request_0013BE30;
 
-/* sce_mc_unformat: Queue command 17 to remove the format from the card in port and slot.
- * Return zero if queued or a negative error. */
+/*
+ * Queue command 17 to remove the format from the card in port and slot. Return zero if queued or a
+ * negative error.
+ */
 s32 sce_mc_unformat(s32 port, s32 slot)
 {
-    if (mp_card_client_0013BE30.server == 0) {
+    if ((s32)mp_card_client_0013BE30.server == 0) {
         return -100;
     }
     if (func_001262B0(mp_card_lock) < 0) {

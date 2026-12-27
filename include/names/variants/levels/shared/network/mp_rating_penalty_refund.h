@@ -2,7 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_NETWORK_MP_RATING_PENALTY_REFUND_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_NETWORK_MP_RATING_PENALTY_REFUND_H
 
-#undef mp_staging_match_roster
-#define mp_staging_match_roster D_001D5F30_sda
+#undef mp_staging_match_settings
+#define mp_staging_match_settings D_001D5F30_sda
 
 #endif

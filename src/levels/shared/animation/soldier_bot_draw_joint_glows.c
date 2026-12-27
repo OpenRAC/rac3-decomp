@@ -3,7 +3,10 @@
 #include "names/levels/level_05.h"
 #include "names/levels/qualified.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_animation.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "pvars/soldier_bot.h"
 /* localdecomp:start func_L05_0035B1A0 */
 /* VU0 helper: stores a + b (x, y, z) in d and copies the vector at cs to cd. */
 static __inline__ void vec_add_copy_0035B1A0(void *sum, void *a, void *b, void *copy_dest, void *copy_source) {
@@ -48,9 +51,9 @@ extern s32 soldier_bot_joint_glow_front_color;
 
 /* Draws callback for two glows on the torso, each only while it faces the viewpoint
    (`view_position_daxx`); color and strength follow the square of the facing dot product. */
-void soldier_bot_draw_joint_glows(u8 *moby)
+void soldier_bot_draw_joint_glows(struct Moby *moby)
 {
-    u8 *pvars;
+    struct SoldierBotVars *pvars;
     s32 i;
     vu0_v4 position;
     vu0_v4 joint_matrix[4];
@@ -61,11 +64,11 @@ void soldier_bot_draw_joint_glows(u8 *moby)
     f32 facing_dot;
     vu0_v4 *dp;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     dp = &to_view;
     for (i = 0; i < 2; i++) {
-        moby_point_position(*(s32 *)(pvars + 0x3EC), soldier_bot_joint_glow_points[i], &position);
-        moby_joint_matrix(*(void **)(pvars + 0x3EC), soldier_bot_joint_glow_points[i], joint_matrix);
+        moby_point_position(*(s32 *)&pvars->torso, soldier_bot_joint_glow_points[i], &position);
+        moby_joint_matrix((void *)*(s32 *)&pvars->torso, soldier_bot_joint_glow_points[i], joint_matrix);
         vec4_transform(&offset, soldier_bot_joint_glow_offsets + i * 0x10, joint_matrix);
         vec_add_copy_0035B1A0(&position, &position, &offset, &view_position, &view_position_daxx);
         vec_sub_l_0035B1A0(&to_view, &view_position, &position);

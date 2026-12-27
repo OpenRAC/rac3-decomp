@@ -4,6 +4,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/aquatos_records.h"
+#include "structs/sound.h"
 
 /* localdecomp:start func_L08_003B4200 */
 #include "vu0.h"
@@ -17,22 +21,9 @@ typedef struct {
     s32 sound_slot;
 } HomingBombVars;
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 b20;
-    u8 pad21[0x38 - 0x21];
-    long d38;
-    u8 pad40[0x68 - 0x40];
-    HomingBombVars *p68;
-    u8 pad6C[0xA8 - 0x6C];
-    u8 bA8;
-    u8 padA9[0xBC - 0xA9];
-    u8 bBC;
-} HomingBombMoby;
 
 extern u8 sound_slots_base[];
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 hero_position[];
 extern s32 coll_hit_moby __attribute__((section(".data")));
 extern f32 homing_bomb_bob_amplitude __attribute__((section(".sdata")));
@@ -56,21 +47,21 @@ extern void moby_bob(void *, void *, void *, f32, f32, f32);
    fuse that blinks red and beeps, and explodes when the fuse runs out. Touching the hero cuts
    the fuse short. */
 void homing_bomb_update(void *arg) {
-    HomingBombMoby *moby = arg;
-    HomingBombVars *pvars = moby->p68;
+    struct Moby *moby = arg;
+    HomingBombVars *pvars = moby->pvar;
 
-    switch (moby->b20) {
+    switch (moby->state) {
     case 0:
         pvars->bob_phase = rand_angle();
         moby_set_state(moby, 1, -1);
         break;
     case 1: {
         s32 slot = pvars->sound_slot;
-        u8 *sound;
-        if (slot == -1 || (sound = sound_slots_base + (slot << 7), *(void **)(sound + 0xDC) != moby) || sound[0xD0] == 0) {
+        struct SoundSlot *sound;
+        if (slot == -1 || (sound = sound_slots_base + (slot << 7), sound->owner != moby) || sound->state == 0) {
             pvars->sound_slot = moby_play_sound(2, 4, moby);
         }
-        if (vec_distance(&moby->pos, hero_position) <= pvars->trigger_range) {
+        if (vec_distance(&moby->position, hero_position) <= pvars->trigger_range) {
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -78,40 +69,40 @@ void homing_bomb_update(void *arg) {
     case 2: {
         vu0_v4 step __attribute__((aligned(16)));
         s32 hit_hero;
-        vec_sub_ba(&step, hero + 0xD0, &moby->pos);
+        vec_sub_ba(&step, &hero.body_center, &moby->position);
         vec_set_length(&step, &step, pvars->speed * 0.020000001f);
-        vec_add_ba(&moby->pos, &step, &moby->pos);
+        vec_add_ba(&moby->position, &step, &moby->position);
         hit_hero = 0;
-        if (coll_sphere_push(&moby->pos, 1, (u8 *)moby, 1.5f) != 0 && coll_hit_moby == *(s32 *)(hero + 0x25C0)) {
+        if (coll_sphere_push(&moby->position, 1, (u8 *)moby, 1.5f) != 0 && coll_hit_moby == (s32)hero.body_moby) {
             hit_hero = 1;
         }
-        if (moby->bBC == 0) {
-            moby->bBC = 0x95;
-            pvars->saved_color = moby->d38;
-            *(s32 *)&pvars->saved_color = *(s32 *)&moby->d38;
-        } else if (moby->bBC > 0xC && hit_hero) {
+        if (moby->class_byte == 0) {
+            moby->class_byte = 0x95;
+            pvars->saved_color = moby->light;
+            *(s32 *)&pvars->saved_color = *(s32 *)&moby->light;
+        } else if (moby->class_byte > 0xC && hit_hero) {
             f32 r = 5.0f;
-            moby->bBC = (rand_range(r, 15.0f) * r + 2.0f) / 6.0f;
+            moby->class_byte = (rand_range(r, 15.0f) * r + 2.0f) / 6.0f;
         }
-        if (moby->bBC % 50 == 0x2F || moby->bBC == 0xB) {
+        if (moby->class_byte % 50 == 0x2F || moby->class_byte == 0xB) {
             moby_play_sound(0, 0x20, moby);
         }
-        if (moby->bBC % 50 >= 0x22 || moby->bBC < 0xC) {
+        if (moby->class_byte % 50 >= 0x22 || moby->class_byte < 0xC) {
             moby_set_colour(moby, 0xC8, 0x40, 0x40);
         } else {
-            moby->d38 = pvars->saved_color;
+            moby->light = pvars->saved_color;
         }
-        if (moby->bBC == 1) {
-            moby->d38 = pvars->saved_color;
+        if (moby->class_byte == 1) {
+            moby->light = pvars->saved_color;
             moby_set_state(moby, 3, -1);
         }
-        moby->bA8 = 0xFF;
-        moby->bBC--;
+        moby->hit = 0xFF;
+        moby->class_byte--;
         break;
     }
     case 3:
         moby_play_sound(1, 0x20, moby);
-        explosion_spawn((u8 *)&moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 2, 1.0f, 0.0f, 4.0f, 2.0f,
+        explosion_spawn((u8 *)&moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 2, 1.0f, 0.0f, 4.0f, 2.0f,
             0, 1, 0, 0, 0, 1, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
             0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         moby_remove(moby);

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L30_00467440 */
-typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_47C860;
-extern E_47C860 popup_unlock_list_any_vidcomic_unnamed_us[];
+extern MenuRowsRefreshUnlockedVidcomic4ForceableView popup_unlock_list_any_vidcomic_unnamed_us[];
 extern u32 popup_seen_bits_us[];
 extern u8 D_00142693[];
 extern s32 challenge_mode_active();
@@ -15,10 +15,10 @@ extern s32 challenge_mode_active();
 void popup_unlock_list_refresh_any_vidcomic_unnamed_us(void) {
     s32 i = 0;
     s32 n;
-    while (popup_unlock_list_any_vidcomic_unnamed_us[i].f0 != 0) {
+    while (popup_unlock_list_any_vidcomic_unnamed_us[i].unk_00 != 0) {
         switch (popup_unlock_list_any_vidcomic_unnamed_us[i].mode) {
         case 0: {
-            E_47C860 *e = &popup_unlock_list_any_vidcomic_unnamed_us[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *e = &popup_unlock_list_any_vidcomic_unnamed_us[i];
             u8 v = 0;
             if ((popup_seen_bits_us[popup_unlock_list_any_vidcomic_unnamed_us[i].c.bit >> 2] & (1 << (popup_unlock_list_any_vidcomic_unnamed_us[i].c.bit & 31))) || challenge_mode_active()) v = 1;
             e->flag = v;
@@ -37,7 +37,7 @@ void popup_unlock_list_refresh_any_vidcomic_unnamed_us(void) {
             break;
         }
         case 2: {
-            E_47C860 *e = &popup_unlock_list_any_vidcomic_unnamed_us[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *e = &popup_unlock_list_any_vidcomic_unnamed_us[i];
             u8 v = 0;
             if ((popup_seen_bits_us[popup_unlock_list_any_vidcomic_unnamed_us[i].c.bit >> 2] & (1 << (popup_unlock_list_any_vidcomic_unnamed_us[i].c.bit & 31))) || challenge_mode_active()) v = 1;
             e->flag = v;
@@ -47,7 +47,7 @@ void popup_unlock_list_refresh_any_vidcomic_unnamed_us(void) {
         case 3:
         case 4:
         default: {
-            E_47C860 *e = &popup_unlock_list_any_vidcomic_unnamed_us[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *e = &popup_unlock_list_any_vidcomic_unnamed_us[i];
             u8 v = 0;
             if (D_00142693[0] || challenge_mode_active()) v = 1;
             e->flag = v;

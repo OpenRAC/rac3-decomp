@@ -8,7 +8,6 @@ extern s32 morph_creature_count;
 /* localdecomp:start func_L39_00528B38 */
 extern s32 morph_creature_list[16] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024D4A0_00528B38, 64");
-extern s32 morph_creature_count;
 extern s32 morph_creature_list_is_full(void);
 extern void morph_creature_list_remove(s32 a0);
 extern s32 rand_below_mp(s32);

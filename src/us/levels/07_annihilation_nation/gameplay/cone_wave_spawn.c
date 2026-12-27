@@ -1,48 +1,53 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
-/* NTSC-U counterpart of PAL func_L07_0030FFE8. */
 /* localdecomp:start func_L07_0030FC78 */
-extern u8 *func_003BCFB0(s32, s32);
-extern f32 func_0037E250(f32, f32);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern f32 rand_range_us(f32, f32);
 extern void class_sound_play(s32, s32, void *, s32);
 
-extern void cone_wave_damage(void *, void *);
+extern void cone_wave_damage_us(void *, void *);
 
-u8 *cone_wave_spawn(u8 *parent, vu0_q *pos, u8 b, f32 x) {
+/* Spawns a cone wave (class 0xABE) for parent at pos, raised by 0.5 and heading along the given
+   angle, with random jitter values for its draw effect. damage is stored for its hits. Returns
+   the moby, or 0. */
+struct Moby *cone_wave_spawn_us(struct Moby *parent, vu0_q *pos, u8 b, f32 x) {
     vu0_v4 tmp;
-    u8 *m;
-    u8 *v;
+    struct Moby *m;
+    struct ConeWaveL07Vars *v;
     f32 *p;
     s32 i;
 
     *(vu0_q *)&tmp = *pos;
-    m = func_003BCFB0(0xABE, 0x80);
+    m = moby_spawn_us(0xABE, 0x80);
     if (m != 0) {
-        m[0x30] = 0x7F;
-        *(s16 *)(m + 0x32) = 0x7F;
-        m[0x31] = 1;
-        *(long *)(m + 0x38) = *(long *)(parent + 0x38);
-        v = *(u8 **)(m + 0x68);
-        *(vu0_q *)(m + 0x10) = *(vu0_q *)&tmp;
-        qzero(m + 0xF0);
-        *(f32 *)(m + 0xF8) = x;
-        *(f32 *)(m + 0x18) += 0.5f;
-        *(f32 *)(v + 0x70) = 0.5f;
-        *(u8 **)(m + 0xB8) = parent;
-        v[0x7C] = b;
-        *(s32 *)(v + 0x74) = 0;
-        *(s32 *)(v + 0x78) = 0;
+        m->update_dist = 0x7F;
+        m->draw_dist = 0x7F;
+        m->in_view = 1;
+        m->light = parent->light;
+        v = m->pvar;
+        m->position = tmp;
+        qzero(&m->rotation);
+        m->rotation.z = x;
+        m->position.z += 0.5f;
+        v->unk_70 = 0.5f;
+        m->parent = parent;
+        v->damage = b;
+        v->unk_74 = 0;
+        v->unk_78 = 0;
         p = (f32 *)v;
         for (i = 0; i < 28; i++) {
-            p[i] = func_0037E250(-4.0f, 4.0f) * 0.4f / 120.0f;
+            p[i] = rand_range_us(-4.0f, 4.0f) * 0.4f / 120.0f;
             if (i == 0 || i == 27) {
                 p[i] = 0.0f;
             }
         }
         class_sound_play(0x10, 4, m, 0x1A1F);
-        cone_wave_damage(m, v);
+        cone_wave_damage_us(m, v);
     }
     return m;
 }

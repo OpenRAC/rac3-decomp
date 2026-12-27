@@ -1,33 +1,12 @@
 #include "common.h"
 #include "names/us/levels/level_07.h"
+#include "pvars/annihilation_nation.h"
 #include "vu0.h"
 #include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L07_003DC0C8. */
 /* localdecomp:start func_U_L07_003DA448 */
-typedef struct {
-    f32 link_length;
-    f32 accel_z;
-    f32 velocity_scale;
-    f32 floor_offset;
-    f32 anchor_radius;
-    u8 constraint_passes;
-    u8 fixed_count;
-    u8 anchor_start;
-    u8 max_span;
-    u8 pad18[8];
-} RopeParams;
 
-typedef struct {
-    vu0_v4 link[8];
-    vu0_v4 prev[8];
-    vu0_v4 anchor;
-    RopeParams *params_from;
-    RopeParams *params_to;
-    s32 joint;
-    u8 pad11C[12];
-    f32 floor_z;
-} RopeState;
 
 extern void func_U_003DA918(RopeParams *, RopeParams *, RopeParams *, f32);
 extern void func_U_0040CA00(void *, void *, f32);
@@ -37,11 +16,14 @@ extern void func_U_003DA848(void *, void *, s32, s32, f32);
 extern void func_U_0040CBE0(void *, void *, void *);
 extern f32 func_U_0040C8A0(void *);
 
-void rope_simulate_us(void *moby) {
+/* Advances the rope simulation by one frame: verlet motion with gravity, several passes of length
+   constraints, then keeps the points above the floor and pushes them out of a sphere around the
+   parent's anchor. */
+void rope_simulate_us(struct Moby *moby) {
     struct Moby *obj = moby;
     RopeParams params;
     vu0_v4 gravity, step, saved, delta, scaled;
-    RopeState *state;
+    struct RopeSimulateVars *state;
     f32 radius_sq, correction;
     s32 i, index, pass, span, next_index;
     vu0_v4 *link, *previous, *first, *next_first;
@@ -49,32 +31,32 @@ void rope_simulate_us(void *moby) {
 
     state = obj->pvar;
     func_U_003DA918(&params, state->params_from, state->params_to,
-                      (f32)*(u16 *)((u8 *)obj + 0x96) / 20.0f);
-    if (*(u16 *)((u8 *)obj + 0x96) < 20) {
+                      (f32)obj->state_time / 20.0f);
+    if (obj->state_time < 20) {
         params.velocity_scale = 1.0f;
     }
 
     *(vu0_q *)&step = 0;
     step.z = params.accel_z;
-    anchor = &state->anchor;
+    anchor = &state->unk_90[112];
     gravity = step;
     func_U_0044D078(obj->parent, obj, state->joint, 0);
     obj->mode_flags &= 0xFFFD;
-    *(vu0_q *)&state->link[0] = *(vu0_q *)&obj->position;
-    *(vu0_q *)&state->prev[0] = *(vu0_q *)&obj->position;
+    state->link = obj->position;
+    state->prev = obj->position;
     func_U_0040CA00(&step, obj->matrix, params.link_length);
     i = 1;
     anchor_pos = &saved;
 
     for (; i < params.fixed_count; i++) {
-        vec_add_ab(&state->link[i], &state->link[i - 1], &step);
-        *(vu0_q *)&state->prev[i] = *(vu0_q *)&state->link[i];
+        vec_add_ab(&((RopeState *)state)->link[i], &((RopeState *)state)->link[i - 1], &step);
+        (&state->prev)[i] = ((RopeState *)state)->link[i];
     }
-    link = &state->link[params.fixed_count];
-    previous = &state->prev[params.fixed_count];
+    link = &((RopeState *)state)->link[params.fixed_count];
+    previous = &(&state->prev)[params.fixed_count];
     index = params.fixed_count;
     for (; index < 8; link++, previous++, index++) {
-        *(vu0_q *)&saved = *(vu0_q *)link;
+        saved = *link;
         vec_sub_ba(&delta, link, previous);
         func_U_0040C7A0(&delta, &delta, params.velocity_scale);
         vec_add_ab(link, link, &delta);
@@ -83,7 +65,7 @@ void rope_simulate_us(void *moby) {
     }
 
     for (pass = 0; pass < params.constraint_passes; pass++) {
-        first = &state->link[0];
+        first = &((RopeState *)state)->link[0];
         for (index = 0; index < 7; index = next_index) {
             span = 1;
             next_index = index + 1;
@@ -107,7 +89,7 @@ void rope_simulate_us(void *moby) {
     func_U_0040CBE0(anchor_pos, anchor, obj->parent->matrix);
     vec_add_ab(&saved, &saved, &obj->parent->position);
 
-    link = state->link;
+    link = ((RopeState *)state)->link;
     for (index = 0; index < 8; index++, link++) {
         f32 lower = params.floor_offset + state->floor_z;
         if (link->z < lower) {

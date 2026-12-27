@@ -94,9 +94,11 @@
 #define moby_l22_flame_jet_update func_L22_003EA3F0
 #define breakable_wreck_1edb_update func_L22_003EA600
 #define item_available_on_level_mylon func_L22_0041F3B8
+#define mylon_screen_effect_setup func_L22_004291C8
 #define mylon_scene_update func_L22_00429B20
 #define mylon_unlock_list_refresh_forced_entry func_L22_004A21A0
 #define mylon_unlock_list_refresh func_L22_004A32D0
 #define mylon_unlock_list_refresh_override func_L22_004A43D8
+#define mylon_begin_dma_section func_L22_0051CFC8
 
 #endif

@@ -4,7 +4,5 @@
 
 #undef item_owned
 #define item_owned D_00142CA0_003E4D70
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

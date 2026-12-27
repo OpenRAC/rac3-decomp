@@ -3,6 +3,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/particles/particle_types_init.h"
+#include "structs/particle.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00462978 */
@@ -79,7 +80,7 @@ extern void particle_drifting_puff_update();
 extern void particle_orbit_trail_update();
 extern void particle_moby_joint_strip_update();
 extern void particle_moby_follow_update();
-extern void func_L01_0046DBE8();
+extern void particle_update_slow_fade();
 extern void particle_three_phase_blend_update();
 extern void particle_roll_until_empty_update();
 extern void particle_sinking_drift_update();
@@ -137,7 +138,7 @@ extern void particle_update_spinning_sprite();
 extern void particle_update_tinted_debris();
 extern void D_L01_00474070();
 
-/* particle_types_init: fills particle_update_table, the update routine of each particle type. */
+/* Fills particle_update_table, the update routine of each particle type. */
 void particle_types_init(void) {
     particle_update_table_l01[0x0] = particle_update_falling_streak;
     particle_update_table_l01[0x1] = particle_update_fading_anim;
@@ -209,7 +210,7 @@ void particle_types_init(void) {
     particle_update_table_l01[0x43] = particle_orbit_trail_update;
     particle_update_table_l01[0x44] = particle_moby_joint_strip_update;
     particle_update_table_l01[0x45] = particle_moby_follow_update;
-    particle_update_table_l01[0x46] = func_L01_0046DBE8;
+    particle_update_table_l01[0x46] = particle_update_slow_fade;
     particle_update_table_l01[0x47] = particle_three_phase_blend_update;
     particle_update_table_l01[0x48] = particle_roll_until_empty_update;
     particle_update_table_l01[0x49] = particle_sinking_drift_update;
@@ -274,7 +275,6 @@ void particle_types_init(void) {
 LINKER_REMNANT("asm/levels", func_L01_00463030);
 
 /* localdecomp:start func_L01_00463038 */
-#include "vu0.h"
 extern s32 level_current_veldin;
 __asm__(".extern D_L01_001D545C, 16");
 extern f32 sinking_particle_drift;
@@ -285,80 +285,78 @@ extern f32 sinking_particle_floor_step;
 __asm__(".extern D_L01_001E02A8_00463038, 16");
 /* Update for particle type 0, a two-ended particle (probably a falling streak): moves both ends
    by its velocity, applies gravity, and frees it below the ground or outside the level. */
-void particle_update_falling_streak(u8 *particle) {
-    extern void particle_free(u8 *);
+void particle_update_falling_streak(Particle *particle) {
+    extern void particle_free(Particle *);
     extern f32 height_map_at(void *);
-    u8 *motion=particle+0x30;
+    vu0_v4 *motion=&particle->data.falling_streak.velocity;
     vu0_v4 step;
     s32 old_cell_x,old_cell_y;
     f32 oldx,oldy;
-    f32 floor_z=*(f32 *)(motion+12);
+    f32 floor_z=motion->w;
     if(level_current_veldin==15) {
-        if(*(f32 *)(particle+24)<floor_z) {particle_free(particle);return;}
-    } else if(*(f32 *)(particle+24)<floor_z || *(f32 *)(particle+16)<0.0f || *(f32 *)(particle+20)<0.0f || *(f32 *)(particle+16)>1024.0f || *(f32 *)(particle+20)>1024.0f) goto kill;
+        if(particle->position.z<floor_z) {particle_free(particle);return;}
+    } else if(particle->position.z<floor_z || particle->position.x<0.0f || particle->position.y<0.0f || particle->position.x>1024.0f || particle->position.y>1024.0f) goto kill;
     vec_add_ab(&step, motion, &sinking_particle_drift);
-    oldx=*(f32 *)(particle+32);
-    oldy=*(f32 *)(particle+36);
+    oldx=particle->data.falling_streak.tail.x;
+    oldy=particle->data.falling_streak.tail.y;
     old_cell_x=(s32)oldx;
     old_cell_y=(s32)oldy;
-    vec_add_ab(particle+32, particle+32, &step);
-    vec_add_ab(particle+16, particle+16, &step);
-    if(*(s16 *)(particle+10)!=2 && (old_cell_x!=(s32)*(f32 *)(particle+32) || old_cell_y!=(s32)*(f32 *)(particle+36))) {
+    vec_add_ab(&particle->data.falling_streak.tail, &particle->data.falling_streak.tail, &step);
+    vec_add_ab(&particle->position, &particle->position, &step);
+    if(particle->timer!=2 && (old_cell_x!=(s32)particle->data.falling_streak.tail.x || old_cell_y!=(s32)particle->data.falling_streak.tail.y)) {
         vu0_v4 first,second;
-        first=*(vu0_v4 *)(particle+32);
+        first=particle->data.falling_streak.tail;
         if(height_map_at(&first)<D_L01_001E02B0_00463038) floor_z=D_L01_001E02B0_00463038;
-        else {second=*(vu0_v4 *)(particle+32);floor_z=height_map_at(&second);}
-        if(*(f32 *)(particle+40)<floor_z) {
+        else {second=particle->data.falling_streak.tail;floor_z=height_map_at(&second);}
+        if(particle->data.falling_streak.tail.z<floor_z) {
 kill:
             particle_free(particle);
             return;
         }
     }
-    *(f32 *)(motion+8)-=0.003920000046491623f;
-    *(f32 *)(motion+12)=floor_z+sinking_particle_floor_step;
+    ((f32 *)motion)[2]-=0.003920000046491623f;
+    ((f32 *)motion)[3]=floor_z+sinking_particle_floor_step;
     return;
 }
 /* localdecomp:end func_L01_00463038 */
 
 /* localdecomp:start func_L01_00463218 */
-typedef int Q_463218 __attribute__((mode(TI)));
 extern u8 *particle_fading_anim_textures[];
-extern u8 *particle_alloc(s32);
+extern Particle *particle_alloc(s32);
 
 /* Spawns a type 1 particle just above position with the given starting alpha; it lives 22
    frames. a2 is unused. */
-void particle_spawn_fading_anim(void *position, s32 alpha, s32 a2) {
-    u8 *particle = particle_alloc(1);
+void particle_spawn_fading_anim(vu0_v4 *position, s32 alpha, s32 a2) {
+    Particle *particle = particle_alloc(1);
     if (particle != 0) {
         ((f32 *)position)[2] += 0.2f;
-        *(Q_463218 *)(particle + 0x10) = *(Q_463218 *)position;
-        *(u32 *)(particle + 4) = (alpha << 24) | 0x907070;
-        particle[9] = 0x42;
-        particle[3] = 0x44;
-        particle[1] = 0;
-        particle[2] = *particle_fading_anim_textures[0];
-        *(f32 *)(particle + 0xC) = 63000.004f;
-        particle[8] = 0xA0;
-        *(s16 *)(particle + 0xA) = 0x16;
-        *(s32 *)(particle + 0x20) = alpha;
+        particle->position = *position;
+        particle->color = (alpha << 24) | 0x907070;
+        particle->draw_range = 0x42;
+        particle->blend = 0x44;
+        particle->shape = 0;
+        particle->texture = *particle_fading_anim_textures[0];
+        particle->size = 63000.004f;
+        particle->spin = 0xA0;
+        particle->timer = 0x16;
+        particle->data.fading_anim.start_alpha = alpha;
     }
 }
 /* localdecomp:end func_L01_00463218 */
 
 /* localdecomp:start func_L01_004632D0 */
-extern s32 timer_tick_short(u8 *);
-extern void particle_free(u8 *);
-extern u8 *particle_fading_anim_textures[];
+extern s32 timer_tick_short(s16 *);
+extern void particle_free(Particle *);
 
 /* Update for particle type 1: fades alpha and steps through the texture animation over 22
    frames, then frees it. */
-void particle_update_fading_anim(u8 *particle) {
-    s32 alpha = *(s16 *)(particle + 0xA) * *(s32 *)(particle + 0x20) / 22;
-    *(u32 *)(particle + 4) = (*(u32 *)(particle + 4) & 0xFFFFFFu) | (alpha << 24);
-    if (timer_tick_short(particle + 0xA)) {
+void particle_update_fading_anim(Particle *particle) {
+    s32 alpha = particle->timer * particle->data.fading_anim.start_alpha / 22;
+    particle->color = (particle->color & 0xFFFFFFu) | (alpha << 24);
+    if (timer_tick_short(&particle->timer)) {
         particle_free(particle);
     } else {
-        particle[2] = particle_fading_anim_textures[0][(22 - *(s16 *)(particle + 0xA)) * 9 / 22];
+        particle->texture = particle_fading_anim_textures[0][(22 - particle->timer) * 9 / 22];
     }
 }
 /* localdecomp:end func_L01_004632D0 */

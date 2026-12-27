@@ -4,7 +4,7 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_identity_basis */
-/* mp_identity_basis: Write the three unit axes to matrix, leaving its translation row alone. */
+/* Write the three unit axes to matrix, leaving its translation row alone. */
 void mp_identity_basis(void *matrix) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"
@@ -20,8 +20,7 @@ void mp_identity_basis(void *matrix) {
 /* localdecomp:end mp_identity_basis */
 
 /* localdecomp:start mp_identity_matrix */
-/* mp_identity_matrix: Initialise matrix to a four-row identity transform, including the
-   homogeneous row. */
+/* Initialise matrix to a four-row identity transform, including the homogeneous row. */
 void mp_identity_matrix(void *matrix) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"

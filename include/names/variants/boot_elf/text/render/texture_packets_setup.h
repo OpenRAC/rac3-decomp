@@ -4,54 +4,18 @@
 
 #undef transition_load_started_0039A5C0
 #define transition_load_started_0039A5C0 D_001D4B4C_0039A5C0
-#undef hud_archive_00399230
-#define hud_archive_00399230 D_001D4B50_00399230
-#undef hud_archive_0039A530
-#define hud_archive_0039A530 D_001D4B50_0039A530
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef hud_header_00399230
-#define hud_header_00399230 D_001D9EA0_00399230
-#undef packet_buffer_info_00398288
-#define packet_buffer_info_00398288 D_00227580_00398288
-#undef packet_buffer_info_00399D08
-#define packet_buffer_info_00399D08 D_00227580_00399D08
-#undef moby_class_defs_00399D68
-#define moby_class_defs_00399D68 D_002DA740_00399D68
-#undef disc_toc_short
-#define disc_toc_short D_160C40
-#undef disc_toc_00398BE8
-#define disc_toc_00398BE8 D_160C40_00398BE8
-#undef disc_toc_00399060
-#define disc_toc_00399060 D_160C40_00399060
+#undef hud_archive
+#define hud_archive D_001D4B50_0039A530
+#undef packet_buffer_info
+#define packet_buffer_info D_00227580_00399D08
+#undef moby_class_defs
+#define moby_class_defs D_002DA740_00399D68
 #undef disc_toc_0039A5C0
 #define disc_toc_0039A5C0 D_160C40_0039A5C0
-#undef gs_buffer_addresses_00398BE8
-#define gs_buffer_addresses_00398BE8 D_1A1ED0_00398BE8
-#undef gs_buffer_addresses_00399060
-#define gs_buffer_addresses_00399060 D_1A1ED0_00399060
-#undef gs_buffer_addresses_00399980
-#define gs_buffer_addresses_00399980 D_1A1ED0_00399980
-#undef gs_buffer_addresses_00399E28
-#define gs_buffer_addresses_00399E28 D_1A1ED0_00399E28
-#undef armor_texture_registers_short
-#define armor_texture_registers_short D_1D4B70
-#undef flush_cache_syscall
-#define flush_cache_syscall func_11F0A0
-#undef sif_dma_status_syscall
-#define sif_dma_status_syscall func_11F1C0
-#undef sif_set_dma_syscall
-#define sif_set_dma_syscall func_11F1E0
-#undef WaitGsPathsIdle
-#define WaitGsPathsIdle func_12A9F0
+#undef gs_buffer_addresses
+#define gs_buffer_addresses D_1A1ED0_00399E28
 #undef sce_cd_get_error
 #define sce_cd_get_error func_12BC00
-#undef sceGsSetDefLoadImage
-#define sceGsSetDefLoadImage func_12C9A0
-#undef sceGsExecLoadImage
-#define sceGsExecLoadImage func_12CCC8
-#undef encode_boot_options
-#define encode_boot_options func_13B0C8
 #undef snd_Pump
 #define snd_Pump func_13B620
 #undef snd_queue_command_08

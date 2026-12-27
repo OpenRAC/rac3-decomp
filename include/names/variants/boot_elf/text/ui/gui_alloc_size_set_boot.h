@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_GUI_ALLOC_SIZE_SET_BOOT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_GUI_ALLOC_SIZE_SET_BOOT_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_manager_003E7860
 #define gui_manager_003E7860 D_001DA938_003E7860
 #undef gui_manager_003E7948

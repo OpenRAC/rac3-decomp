@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/quick_select_pause_close.h"
+#include "structs/globals_ui.h"
+#include "structs/render_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 quick_select_pause_active(void);
 extern void quick_select_pause_start_countdown_front(void);
 extern void quick_select_pause_close(void);
@@ -16,14 +11,13 @@ extern void overlay_answer_clear(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003E3DC0 */
-typedef struct { u8 pad[0x40]; s32 f40; u8 pad2[0x14]; s32 f58; } OverlayDialog;
-extern OverlayDialog overlay_state;
+extern OverlayDrawMpDialogOverlay overlay_state;
  
 /* When the overlay is in state 7 (the quick-select pause) at step 1, moves it on to step 2. */
 void quick_select_pause_close(void) {
-    OverlayDialog *overlay = &overlay_state;
-    if (overlay->f40 == 7 && overlay->f58 == 1) {
-        overlay->f58 = 2;
+    OverlayDrawMpDialogOverlay *overlay = &overlay_state;
+    if (overlay->state == 7 && overlay->step == 1) {
+        overlay->step = 2;
     }
 }
 /* localdecomp:end func_003E3DC0 */

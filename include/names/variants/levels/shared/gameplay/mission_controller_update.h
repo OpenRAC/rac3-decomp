@@ -26,6 +26,8 @@
 #define mission_request_consume_003241A0 func_L01_00326898_003241A0
 #undef mission_linked_value_set_003241A0
 #define mission_linked_value_set_003241A0 func_L01_00327678_003241A0
+#undef mission_link_call_10_003241A0
+#define mission_link_call_10_003241A0 func_L01_00327728_003241A0
 #undef mission_hud_elements_create_003241A0
 #define mission_hud_elements_create_003241A0 func_L01_00328280_003241A0
 #undef mission_hud_update_003241A0
@@ -48,9 +50,13 @@
 #define frame_draw_callback_add func_L01_00404AD8_003241A0
 #undef class_vtable_get_kind0
 #define class_vtable_get_kind0 func_L01_0043B548_003241A0
+#undef game_mode_push
+#define game_mode_push func_L01_0045A590_003241A0
 #undef hero_teleport
 #define hero_teleport func_L01_004F50C8_003241A0
 #undef hero_change_state_003241A0
 #define hero_change_state_003241A0 func_L01_005003D0_003241A0
+#undef moby_empty_update_20
+#define moby_empty_update_20 func_L01_00516468_00328280
 
 #endif

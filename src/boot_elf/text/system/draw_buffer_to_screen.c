@@ -4,12 +4,6 @@
 #include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003D6F78 */
@@ -48,7 +42,7 @@ void draw_buffer_to_screen(u8 **packet_ptr, s32 tex_address, s32 width, s32 heig
     }
     *(*packet)++ = 0x4000000000000001UL;
     *(*packet)++ = 0xEEEE;
-    *(*packet)++ = ((long)blend_b << 2) | ((long)blend_c << 4) | ((long)blend_d << 6) | ((long)alpha << 32);
+    *(*packet)++ = (blend_b << 2) | ((long)blend_c << 4) | (blend_d << 6) | ((long)alpha << 32);
     *(*packet)++ = 0x42;
     *(*packet)++ = 5;
     *(*packet)++ = 8;

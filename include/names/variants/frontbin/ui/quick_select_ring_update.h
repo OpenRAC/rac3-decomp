@@ -16,8 +16,6 @@
 #define pad_player D_001D52FC_00393C40
 #undef gui_memory_map
 #define gui_memory_map D_001D5C78_00393C40
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef frame_counter
 #define frame_counter D_001D9BC8_00393C40
 #undef front_ring_slot_count

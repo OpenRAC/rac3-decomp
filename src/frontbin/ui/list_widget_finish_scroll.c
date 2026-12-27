@@ -1,18 +1,14 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/list_widget_finish_scroll.h"
+#include "structs/frontbin_records.h"
+#include "structs/boot_elf_records.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern void list_widget_set_highlight(s32 *arg0, float float1, float float2, float float3, float float4, float float5);
-extern void list_widget_set_rect(void *, f32, f32, f32, f32);
-extern void title_fit_by_text_id();
 /* --- end of declarations from other files --- */
+
+extern void list_widget_set_highlight(struct ListWidgetRecord5 *arg0, float float1, float float2, float float3, float float4, float float5);
+extern void list_widget_set_rect(struct ListWidgetRecord3 *, f32, f32, f32, f32);
 
 /* declarations of 3B9BD0.c's earlier functions */
 extern s32 list_widget_text_id(void *, s32, s32);
@@ -72,7 +68,7 @@ void list_widget_finish_scroll(void *list)
 /* localdecomp:end func_003BA6D0 */
 
 /* localdecomp:start func_003BA770 */
-/* Keeps the first visible row (+4) below the row count (+0xC). */
+/* Keeps the first visible row (+4) below the row count. */
 void list_widget_clamp_top_row(s32 *list) {
     s32 row_count = list[3];
     if (list[1] >= row_count) {
@@ -83,8 +79,21 @@ void list_widget_clamp_top_row(s32 *list) {
 
 /* localdecomp:start func_003BA790 */
 typedef struct {
-    u8 p0[0x10]; s32 f10; s32 f14; u8 p18[8]; f32 f20[12];
-    f32 f50; f32 f54; f32 f58; f32 f5C; u8 p60[0x10]; f32 f70; u8 p74[4]; f32 f78; u8 p7C[0x20]; u32 f9C;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 unk_18[8];
+    /* 0x20 */ f32 unk_20[12];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ u8 unk_60[0x10];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 unk_74[4];
+    /* 0x78 */ f32 unk_78;
+    /* 0x7C */ u8 unk_7C[0x20];
+    /* 0x9C */ u32 unk_9C;
 } ListWidgetTextLayout;
 /* Positions every text element from the column positions, top, row height and scroll offset, and
    the row panels along with the first column. */
@@ -94,14 +103,14 @@ void list_widget_position_rows(void *list) {
     s32 row;
     u32 k;
     f32 y;
-    for (column = 0; column < o->f14; column++) {
-        y = o->f50 + o->f58 - o->f54;
-        for (row = 0; row < o->f10 + 2; row++) {
-            gui_element_set_position_by_id(list_widget_text_id(o, column, row), o->f20[column], y + o->f54 * row - o->f78);
+    for (column = 0; column < o->unk_14; column++) {
+        y = o->unk_50 + o->unk_58 - o->unk_54;
+        for (row = 0; row < o->unk_10 + 2; row++) {
+            gui_element_set_position_by_id(list_widget_text_id(o, column, row), o->unk_20[column], y + o->unk_54 * row - o->unk_78);
         }
         if (column == 0) {
-            for (k = 0; k < o->f9C; k++) {
-                gui_element_set_position_by_id(list_widget_row_panel_id((s32)o, k), o->f5C, y + (f32)(k - 1) * o->f54 + o->f70);
+            for (k = 0; k < o->unk_9C; k++) {
+                gui_element_set_position_by_id(list_widget_row_panel_id((s32)o, k), o->unk_5C, y + (f32)(k - 1) * o->unk_54 + o->unk_70);
             }
         }
     }
@@ -112,69 +121,86 @@ void list_widget_position_rows(void *list) {
 extern void level_sound_play(s32, s32, s32);
 extern void gui_highlight_apply_pulse(s32);
 typedef struct {
-    u8 p0[4]; s32 f4; s32 f8; s32 fC; s32 f10; u8 p14[8]; s32 f1C; u8 p20[0x30];
-    f32 f50; f32 f54; u8 p58[4]; f32 f5C; u8 p60[8]; f32 f68; u8 p6C[0xC]; f32 f78;
+    /* 0x00 */ u8 unk_00[4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14[8];
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ u8 unk_20[0x30];
+    /* 0x50 */ f32 top_y;
+    /* 0x54 */ f32 row_height;
+    /* 0x58 */ u8 unk_58[4];
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ u8 unk_60[8];
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 unk_6C[0xC];
+    /* 0x78 */ f32 unk_78;
 } ListWidgetCursorView;
-typedef struct { u8 p[0x40]; s32 f40; } ListCellStateView;
+typedef struct {
+    /* 0x00 */ u8 p[0x40];
+    /* 0x40 */ s32 unk_40;
+} ListCellStateView;
 /* Moves the list cursor on up (0x1000) or down (0x4000), skipping rows whose cell state is 4 and
    scrolling when the cursor leaves the visible rows, then places the highlight on the cursor. */
 void list_widget_handle_input(void *list, s32 pressed) {
     ListWidgetCursorView *o = list;
-    f32 top_y = o->f50;
-    f32 row_height = o->f54;
+    f32 top_y = o->top_y;
+    f32 row_height = o->row_height;
     f32 y;
     if (pressed & 0x1000) {
         s32 n, j, d;
-        n = o->f4 + o->f8;
+        n = o->unk_04 + o->unk_08;
         j = n - 1;
         if (n > 0) {
-            while (j > 0 && ((ListCellStateView *)list_widget_cell(o, 0, j))->f40 == 4) j--;
-            if (((ListCellStateView *)list_widget_cell(o, 0, j))->f40 != 4) {
+            while (j > 0 && ((ListCellStateView *)list_widget_cell(o, 0, j))->unk_40 == 4) j--;
+            if (((ListCellStateView *)list_widget_cell(o, 0, j))->unk_40 != 4) {
                 d = n - j;
-                if (d <= o->f8 + 1) {
-                    o->f8 = j - o->f4;
+                if (d <= o->unk_08 + 1) {
+                    o->unk_08 = j - o->unk_04;
                 } else {
                     s32 t;
-                    t = o->f4 + 1;
-                    o->f4 = t - (d - o->f8);
-                    o->f8 = -1;
+                    t = o->unk_04 + 1;
+                    o->unk_04 = t - (d - o->unk_08);
+                    o->unk_08 = -1;
                 }
             }
         }
         ((s32 (*)(s32, s32, s32))level_sound_play)(3, 0, 0);
-        if (o->f8 < 0) {
-            o->f8 = 0;
-            if (o->f4 - 1 >= 0) o->f1C = 2;
+        if (o->unk_08 < 0) {
+            o->unk_08 = 0;
+            if (o->unk_04 - 1 >= 0) o->unk_1C = 2;
         }
     } else if (pressed & 0x4000) {
         s32 n, j, d;
-        n = o->f4 + o->f8;
+        n = o->unk_04 + o->unk_08;
         j = n + 1;
-        if (n < o->fC - 1) {
-            while (j < o->fC - 1 && ((ListCellStateView *)list_widget_cell(o, 0, j))->f40 == 4) j++;
-            if (((ListCellStateView *)list_widget_cell(o, 0, j))->f40 != 4) {
+        if (n < o->unk_0C - 1) {
+            while (j < o->unk_0C - 1 && ((ListCellStateView *)list_widget_cell(o, 0, j))->unk_40 == 4) j++;
+            if (((ListCellStateView *)list_widget_cell(o, 0, j))->unk_40 != 4) {
                 d = j - n;
-                if (d <= o->f10 - o->f8) {
-                    o->f8 = j - o->f4;
+                if (d <= o->unk_10 - o->unk_08) {
+                    o->unk_08 = j - o->unk_04;
                 } else {
-                    o->f8 = o->f10;
-                    o->f4 = j - o->f10;
+                    o->unk_08 = o->unk_10;
+                    o->unk_04 = j - o->unk_10;
                 }
             }
         }
         ((s32 (*)(s32, s32, s32))level_sound_play)(3, 0, 0);
-        if (o->f10 - 1 < o->f8) {
-            o->f8 = o->f10 - 1;
+        if (o->unk_10 - 1 < o->unk_08) {
+            o->unk_08 = o->unk_10 - 1;
             {
-                s32 t = o->f4 + 1;
-                if (!(o->fC - o->f10 < t)) o->f1C = 1;
+                s32 t = o->unk_04 + 1;
+                if (!(o->unk_0C - o->unk_10 < t)) o->unk_1C = 1;
             }
         }
     }
-    y = top_y + (f32)o->f8 * row_height;
-    gui_element_set_position_by_id(0x4F00B0, o->f5C, y - o->f68);
-    gui_element_set_position_by_id(0x4F00AF, o->f5C, y - o->f78);
-    gui_element_set_position_by_id(0x4F00B1, o->f5C, y + o->f68);
+    y = top_y + (f32)o->unk_08 * row_height;
+    gui_element_set_position_by_id(0x4F00B0, o->unk_5C, y - o->unk_68);
+    gui_element_set_position_by_id(0x4F00AF, o->unk_5C, y - o->unk_78);
+    gui_element_set_position_by_id(0x4F00B1, o->unk_5C, y + o->unk_68);
     gui_highlight_apply_pulse(0x4F00AF);
 }
 /* localdecomp:end func_003BA920 */
@@ -184,34 +210,32 @@ LINKER_REMNANT("asm/remnants", func_003BABA8);
 /* localdecomp:start func_003BABB0 */
 /* Stores the highlight's layout: center x, width, height, end image offset and end image angle,
    and resets its vertical offset to 0. */
-void list_widget_set_highlight(s32 *list, float x, float width, float height, float end_offset, float end_angle) {
-    float *values = (float *)list;
+void list_widget_set_highlight(struct ListWidgetRecord5 *list, float x, float width, float height, float end_offset, float end_angle) {
+    struct ListWidgetSetValues *values = list;
     
-    values[24] = width; // $f13 -> 0x60
-    values[25] = height; // $f14 -> 0x64
-    values[26] = end_offset; // $f15 -> 0x68
-    values[27] = end_angle; // $f16 -> 0x6c
-    values[23] = x; // $f12 -> 0x5c
+    values->width = width; // $f13 -> 0x60
+    values->height = height; // $f14 -> 0x64
+    values->end_offset = end_offset; // $f15 -> 0x68
+    values->end_angle = end_angle; // $f16 -> 0x6c
+    values->unk_5C = x; // $f12 -> 0x5c
     
-    list[30] = 0;          // $zero -> 0x78
+    list->unk_78 = 0;          // $zero -> 0x78
 }
 /* localdecomp:end func_003BABB0 */
 
 /* localdecomp:start func_003BABD0 */
-/* Stores the list rectangle: position (+0x7C, +0x80) and size (+0x84, +0x88). */
-void list_widget_set_rect(void *list, f32 x, f32 y, f32 width, f32 height) {
+/* Stores the list rectangle: position and size. */
+void list_widget_set_rect(struct ListWidgetRecord3 *list, f32 x, f32 y, f32 width, f32 height) {
     __asm__ volatile (
         "swc1 $15, 0x88($4)\n"
         "swc1 $12, 0x7c($4)\n"
         "swc1 $13, 0x80($4)\n"
         :: "r"(list)
     );
-    *(f32 *)((u8 *)list + 0x84) = width;
+    list->width = width;
 }
 /* localdecomp:end func_003BABD0 */
 
-typedef struct { u8 p0[0x40]; s32 f40; } ListCellColorState;
-typedef struct { u8 p0[0x8C]; s32 f8C; s32 f90; s32 f94; s32 f98; } ListWidgetColors;
 extern s32 gui_element_set_colour_by_id();
 /* localdecomp:start func_003BABE8 */
 extern s32 list_widget_text_id();
@@ -219,51 +243,50 @@ extern s32 list_widget_text_id();
    uses color 1. */
 void list_widget_color_cell(ListWidgetColors *list, s32 column, s32 visible_row, s32 row) {
     s32 element;
-    switch (((ListCellColorState *)list_widget_cell(list, column, row))->f40) {
+    switch (((ListCellColorState *)list_widget_cell(list, column, row))->state) {
     case 0:
         element = list_widget_text_id(list, column, visible_row);
-        gui_element_set_colour_by_id(element, list->f8C);
+        gui_element_set_colour_by_id(element, list->unk_8C);
         break;
     case 1:
         element = list_widget_text_id(list, column, visible_row);
-        gui_element_set_colour_by_id(element, list->f90);
+        gui_element_set_colour_by_id(element, list->unk_90);
         break;
     case 2:
         element = list_widget_text_id(list, column, visible_row);
-        gui_element_set_colour_by_id(element, list->f94);
+        gui_element_set_colour_by_id(element, list->unk_94);
         break;
     case 3:
         element = list_widget_text_id(list, column, visible_row);
-        gui_element_set_colour_by_id(element, list->f98);
+        gui_element_set_colour_by_id(element, list->unk_98);
         break;
     case 4:
         element = list_widget_text_id(list, column, visible_row);
-        gui_element_set_colour_by_id(element, list->f90);
+        gui_element_set_colour_by_id(element, list->unk_90);
         break;
     }
 }
 /* localdecomp:end func_003BABE8 */
 
 /* localdecomp:start func_003BACD8 */
-typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; s32 f10; s32 f14; } ListWidgetRefreshView;
 extern s32 gui_element_set_flags_by_id();
 extern s32 gui_element_set_text_by_id();
 extern void list_widget_clamp_top_row(s32 *);
 /* Refreshes the text and color of each column's elements from the cells, starting one row above
    the first visible row so scrolling has something to show. Elements with no row are hidden. */
 void list_widget_refresh_cells(void *list) {
-    ListWidgetRefreshView *w = (ListWidgetRefreshView *)list;
+    ListWidgetRefreshView *w = list;
     s32 i;
     s32 row;
     s32 rows_left;
     s32 element;
     s32 value;
     list_widget_clamp_top_row((s32 *)w);
-    for (i = 0; i < w->f14; i++) {
+    for (i = 0; i < w->unk_14; i++) {
         {
-            row = w->f4;
+            row = w->row;
             value = row - 1;
-            rows_left = w->f10;
+            rows_left = w->rows_left;
             if (value <= -1) value = 0;
             element = list_widget_text_id(w, i, 0);
             gui_element_set_text_by_id(element, list_widget_cell(w, i, value));
@@ -276,7 +299,7 @@ void list_widget_refresh_cells(void *list) {
             element = 1;
             if (rows_left > 0) {
                 do {
-                    if (row >= 0 && row < w->fC) {
+                    if (row >= 0 && row < w->unk_0C) {
                         gui_element_set_flags_by_id(list_widget_text_id(w, i, element), 1, 1);
                         value = list_widget_text_id(w, i, element);
                         gui_element_set_text_by_id(value, list_widget_cell(w, i, row));
@@ -289,9 +312,9 @@ void list_widget_refresh_cells(void *list) {
                     row++;
                 } while (rows_left > 0);
             }
-            if (row != w->fC) {
+            if (row != w->unk_0C) {
                 gui_element_set_flags_by_id(list_widget_text_id(w, i, element), 1, 1);
-                if (row >= w->fC) row--;
+                if (row >= w->unk_0C) row--;
                 value = list_widget_text_id(w, i, element);
                 gui_element_set_text_by_id(value, list_widget_cell(w, i, row));
                 list_widget_color_cell(w, i, element, row);

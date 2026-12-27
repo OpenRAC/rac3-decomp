@@ -3,13 +3,11 @@
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/03_starship_phoenix/gameplay/phoenix_unlock_id_check.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct { int id; int required; } UnlockIdRequirement;
 
 /* localdecomp:start func_L03_004070C8 */
-/* PAL port of the NTSC-U match src/us/levels/func_L03_00404848.c */
-
-extern UnlockIdRequirement unlock_id_requirements[];
+extern struct UnlockIdRequirements unlock_id_requirements[];
 __asm__(".extern D_L03_002D0900, 16");
 extern unsigned char level_visited[8];
 __asm__(".extern D_1D5570, 16");

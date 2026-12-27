@@ -4,27 +4,25 @@
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/moby_guber_release.h"
+#include "structs/moby.h"
+#include "structs/shared_collision_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/guber.h"
+#include "structs/moby_types.h"
 
 /* localdecomp:start func_L40_0053F508 */
-typedef struct {
-    s32 uid;
-    u8 pad4[24];
-    s32 moby;
-    u8 pad32[17];
-    u8 active;
-    u8 pad50[18];
-} E_0053CC58;
-extern E_0053CC58 unit_table[];
+extern struct GuberUnit unit_table[];
 extern void net_msg_send_destroy(s32);
-/* moby_guber_release: switches off the active unit-table entry (of 50) that belongs to the moby
-   at this address and sends its destroy message. Returns the unit's UID, or -1 when there is
-   none. */
+/*
+ * Switches off the active unit-table entry (of 50) that belongs to the moby at this address and
+ * sends its destroy message. Returns the unit's UID, or -1 when there is none.
+ */
 s32 moby_guber_release(s32 moby) {
-    E_0053CC58 *entry;
+    struct GuberUnit *entry;
     s32 i;
     for (i = 0; i < 50; i++) {
         entry = &unit_table[i];
-        if (entry->active == 1 && entry->moby == moby) {
+        if (entry->active == 1 && (s32)entry->moby == moby) {
             entry->active = 0;
             net_msg_send_destroy(entry->uid);
             return entry->uid;
@@ -36,34 +34,11 @@ s32 moby_guber_release(s32 moby) {
 
 /* localdecomp:start func_L40_0053F570 */
 extern s32 moby_guber_release(s32 a0);
-typedef struct {
-    s32 value;
-    u8 pad04[0x10];
-    u8 *callback;
-    s32 unk18;
-    u8 *moby;
-    s32 time;
-    s32 unk24;
-    s32 a;
-    s32 b;
-    u8 kind;
-    u8 state;
-    u8 pad32[6];
-    s32 zero;
-    s32 value2;
-    s32 time2;
-} GuberUnit;
 
-typedef struct {
-    s32 id;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-} NetClassEntry;
 
 extern s32 guber_unit_find_free_slot(void);
 extern s32 net_class_find(s32);
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void func_L39_0067FAA8_0053F570(void);
 /* the moby array base, read through $gp (an alias with the size hint) and with lui/lw */
 extern u8 *moby_array_0053F570;
@@ -75,20 +50,22 @@ extern u8 guber_unit_default_callbacks[] __attribute__((section(".sdata")));
    gcc builds the address of a field of a real array element as (base + field) + index, which
    combine and the post-reload cse turn into retail's three base sums and register copies; a
    cast pointer gives one shared base instead */
-extern GuberUnit unit_table_0053F570[];
-extern NetClassEntry net_class_table[];
+extern struct GuberUnit unit_table_0053F570[];
+extern struct NetClassRow net_class_table[];
 extern s32 net_time[];
 
 /* Sets a new unit-table entry's callback table to the default, `guber_unit_default_callbacks`. */
-static __inline__ void init_0053F570(GuberUnit *entry) {
-    entry->callback = guber_unit_default_callbacks;
+static __inline__ void init_0053F570(struct GuberUnit *entry) {
+    entry->vtable = guber_unit_default_callbacks;
 }
 
-/* moby_guber_attach: the network create step of a class. Reserves a unit-table entry, takes the
-   moby slot at index moby (or spawns the class when it is -1), releases any older entry for that
-   slot and fills in the new one (callbacks, kind, time, values). value is the UID and value2 the
-   sender of the create message. Returns the moby, or 0. */
-u8 *moby_guber_attach(s32 class_id, s32 value, s32 value2, s32 kind, u8 *moby) {
+/*
+ * The network create step of a class. Reserves a unit-table entry, takes the moby slot at index
+ * moby (or spawns the class when it is -1), releases any older entry for that slot and fills in
+ * the new one (callbacks, kind, time, values). value is the UID and value2 the sender of the
+ * create message. Returns the moby, or 0.
+ */
+struct Moby *moby_guber_attach(s32 class_id, s32 value, s32 value2, s32 kind, struct Moby *moby) {
     s32 entry_index;
     s32 param_index;
 
@@ -106,61 +83,62 @@ u8 *moby_guber_attach(s32 class_id, s32 value, s32 value2, s32 kind, u8 *moby) {
             return 0;
         }
     } else {
-        moby = (u8 *)((s32)moby << 8);
+        moby = (struct Moby *)((s32)moby << 8);
         moby_guber_release((s32)(moby_array_0053F570 + (s32)moby));
-        moby = moby + (s32)moby_array;
-        moby[0x20] = 0;
+        moby = (u8 *)moby + (s32)moby_array;
+        moby->state = 0;
     }
     init_0053F570(&unit_table_0053F570[entry_index]);
     unit_table_0053F570[entry_index].kind = kind;
     unit_table_0053F570[entry_index].moby = moby;
-    unit_table_0053F570[entry_index].state = 1;
+    unit_table_0053F570[entry_index].active = 1;
     unit_table_0053F570[entry_index].time = net_time[0];
-    unit_table_0053F570[entry_index].value = value;
-    unit_table_0053F570[entry_index].a = net_class_table[param_index].x4;
-    unit_table_0053F570[entry_index].b = net_class_table[param_index].x8;
-    unit_table_0053F570[entry_index].value2 = value2;
+    *(s32 *)&unit_table_0053F570[entry_index].uid = value;
+    *(s32 *)&unit_table_0053F570[entry_index].update = (s32)net_class_table[param_index].update;
+    *(s32 *)&unit_table_0053F570[entry_index].think = (s32)net_class_table[param_index].think;
+    unit_table_0053F570[entry_index].sender = value2;
     unit_table_0053F570[entry_index].time2 = net_time[0];
     unit_table_0053F570[entry_index].zero = 0;
-    *(GuberUnit **)(moby + 0x90) = &unit_table_0053F570[entry_index];
+    moby->guber = &unit_table_0053F570[entry_index];
     func_L39_0067FAA8_0053F570();
     return moby;
 }
 /* localdecomp:end func_L40_0053F570 */
 
 /* localdecomp:start func_L40_0053F6E0 */
-extern u32 moby_guber_kind(u8 *p);
-extern void *net_msg_alloc(void);
+extern u32 moby_guber_kind(struct Moby *p);
+extern struct MsgRecord *net_msg_alloc(void);
 extern s32 net_msg_header(s32, s32, s32, s32, void *);
-extern void *net_msg_recv_free(void *, void **);
+extern struct MsgRecord2 *net_msg_recv_free(void *, void **);
 extern s32 target_registry_remove(s32 id);
 /* the empty stub at caller+0x250 (level 40 0x53F490): the catalogue names it differently per level
    (func_L39_0067FAA8, 0067FAB0, 0067FA98, 0067FA90, 0067F9E8), so an alias (docs/build/levels.md) */
 extern void func_L39_0067FAA8_0053F6E0(void);
-extern s32 net_time[];
 
-/* moby_guber_destroy: ends the network unit of a moby. When this console owns it, queues a
-   destroy message (type 2); then frees the entry's queued messages, clears its active byte
-   (+0x31) and removes its UID from the target registry. */
-void moby_guber_destroy(u8 *moby) {
-    u8 *entry = *(u8 **)(moby + 0x90);
-    s32 uid = *(s32 *)entry;
-    void *message;
-    void *queued;
+/*
+ * Ends the network unit of a moby. When this console owns it, queues a destroy message (type 2);
+ * then frees the entry's queued messages, clears its active byte and removes its UID from the
+ * target registry.
+ */
+void moby_guber_destroy(struct Moby *moby) {
+    struct GuberRecord *entry = moby->guber;
+    s32 uid = entry->guber_uid;
+    struct MsgRecord *message;
+    struct MsgRecord2 *queued;
 
     if (moby_guber_kind(moby) != 0) {
         message = net_msg_alloc();
         if (message == 0) {
             return;
         }
-        *(s32 *)message = net_msg_header(2, uid, net_time[0], uid, message);
+        message->msg = net_msg_header(2, uid, net_time[0], uid, message);
     }
     if (entry != 0) {
-        queued = *(void **)(entry + 0x38);
+        queued = entry->msg;
         while (queued != 0) {
-            queued = net_msg_recv_free(queued, (void **)(entry + 0x38));
+            queued = net_msg_recv_free(queued, &entry->msg);
         }
-        entry[0x31] = 0;
+        entry->unk_31 = 0;
     }
     target_registry_remove(uid);
     func_L39_0067FAA8_0053F6E0();

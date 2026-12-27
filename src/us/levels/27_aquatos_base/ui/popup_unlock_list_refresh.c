@@ -2,12 +2,11 @@
 #include "names/us/levels/level_27.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L27_00472100 (src/levels/27_aquatos_base/L27_00472100.c) */
 /* localdecomp:start func_L27_0046EB18 */
 typedef struct PopupUnlockEntry {
-    int a0;
-    int a4;
-    int a8;
+    int unk_00;
+    int unk_04;
+    int unk_08;
     unsigned c;
     int kind;
     unsigned char flag;
@@ -26,7 +25,7 @@ int challenge_mode_active();
 void popup_unlock_list_refresh_us(void) {
     int i;
     int j;
-    for (i = 0; popup_unlock_list_aquatos_base_us[i].a0; i++) {
+    for (i = 0; popup_unlock_list_aquatos_base_us[i].unk_00; i++) {
         switch (popup_unlock_list_aquatos_base_us[i].kind) {
         case 0:
             popup_unlock_list_aquatos_base_us[i].flag = challenge_mode_active() ||
@@ -44,12 +43,13 @@ void popup_unlock_list_refresh_us(void) {
             popup_unlock_list_aquatos_base_us[i].flag = (popup_seen_bits_us[popup_unlock_list_aquatos_base_us[i].c >> 2] & (1 << (popup_unlock_list_aquatos_base_us[i].c & 0x1F))) != 0;
             break;
         case 3:
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
             popup_unlock_list_aquatos_base_us[i].flag = D_00142693[0] != 0;
             popup_unlock_list_aquatos_base_us[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (popup_unlock_list_aquatos_base_us[i].a0 == 0x1C3) popup_unlock_list_aquatos_base_us[i].flag = 1;
+            if (popup_unlock_list_aquatos_base_us[i].unk_00 == 0x1C3) popup_unlock_list_aquatos_base_us[i].flag = 1;
             else {
                 popup_unlock_list_aquatos_base_us[i].flag = D_00142693[0] != 0;
                 popup_unlock_list_aquatos_base_us[i].flag = challenge_mode_active();

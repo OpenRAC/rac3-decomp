@@ -4,8 +4,8 @@
 
 #undef weapon_table_l01
 #define weapon_table_l01 D_L01_002C5600_004863D8
-#undef weapon_menu_grid_004863D8
-#define weapon_menu_grid_004863D8 D_L01_002EA2D8_004863D8
+#undef weapon_menu_grid
+#define weapon_menu_grid D_L01_002EA2D8_004863D8
 #undef gui_screen_set_stopped
 #define gui_screen_set_stopped func_L01_00516090_004863D8
 

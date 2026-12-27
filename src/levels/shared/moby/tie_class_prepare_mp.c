@@ -4,75 +4,18 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/shared_moby_records.h"
+#include "structs/moby_types.h"
 
 /* localdecomp:start func_L39_005A0440 */
 #include "vu0.h"
 
-typedef int u128_005A0440 __attribute__((mode(TI)));
 
 typedef struct {
-    u8 pad0[4];
-    u16 w;
-    s16 h;
-    s16 nmip;
-    s16 cbp;
-    s16 tbp2;
-    s16 tbp3;
-} TieTextureEntry;
-
-typedef union {
-    struct {
-        unsigned long d0;
-        unsigned long r8;
-        unsigned long d10;
-        unsigned long r18;
-        unsigned long d20;
-        unsigned long r28;
-        unsigned long d30;
-        unsigned long r38;
-        unsigned long d40;
-        unsigned long r48;
-    } q;
-    struct {
-        s32 f0;
-        s32 f4;
-        s32 f8;
-        s32 fC;
-        s32 f10;
-        s32 f14;
-        s32 f18;
-        s32 f1C;
-        s32 f20;
-        s32 f24;
-        s32 f28;
-        s32 f2C;
-        s32 f30;
-        s32 f34;
-    } w;
-} Rec_005A0440;
-
-typedef struct {
-    s32 f0;
+    s32 unk_00;
     s32 pad4[3];
 } TieLodEntry;
 
-typedef struct {
-    s32 f[3];
-    u8 b[4];
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    s32 f1C;
-    s32 f20;
-    u8 pad24[0xC];
-    s32 f30;
-    s32 f34;
-    u8 pad38[6];
-    s16 f3E;
-    u8 pad40[6];
-    s16 f46;
-    f32 f48;
-} TieClassData;
 
 extern s32 tie_class_count;
 __asm__(".extern D_L39_0024C9E0, 16");
@@ -87,43 +30,43 @@ extern s32 mp_vram_layout[];
 /* Registers and prepares a loaded scenery class, probably a tie class with three levels of
    detail: records its scale in the class tables, turns its offsets into pointers and writes each
    texture's GS registers, using the texture entries if given and the preset table otherwise. */
-void tie_class_prepare_mp(TieClassData *tie_class, TieTextureEntry *tex, u128_005A0440 *remap, s32 class_index) {
+void tie_class_prepare_mp(TieClassData *tie_class, TieTextureEntry *tex, vu0_q *remap, s32 class_index) {
     s32 i;
     s32 j;
     s32 k;
     u8 *class_remap;
-    Rec_005A0440 *block;
+    TieClassRegisterView *block;
 
     tie_class_slot_table[class_index] = tie_class_count;
     tie_class_ids_mp[tie_class_count] = class_index;
     tie_classes_mp[tie_class_count] = (u8 *)tie_class;
-    tie_class->f46 = tie_class_count;
-    tie_class_scales_mp[tie_class_count++] = tie_class->f48 * 1024.0f;
-    tie_class->f20 = -1;
-    tie_class->f3E = 0;
+    tie_class->unk_46 = tie_class_count;
+    tie_class_scales_mp[tie_class_count++] = tie_class->unk_48 * 1024.0f;
+    tie_class->unk_20 = -1;
+    tie_class->unk_3E = 0;
 
     for (i = 0; i < 3; i++) {
         if (tie_class->f[i] != 0) {
             tie_class->f[i] += (s32)tie_class;
             for (j = 0; j < tie_class->b[i]; j++) {
-                ((TieLodEntry *)tie_class->f[i])[j].f0 += tie_class->f[i];
+                ((TieLodEntry *)tie_class->f[i])[j].unk_00 += tie_class->f[i];
             }
         }
     }
     if (tie_class->b[1] == 0) {
-        tie_class->f14 = 8190.0f;
+        tie_class->unk_14 = 8190.0f;
     }
     if (tie_class->b[2] == 0) {
-        tie_class->f18 = 8192.0f;
+        tie_class->unk_18 = 8192.0f;
     }
-    tie_class->f30 = 0;
-    tie_class->f34 += (s32)tie_class;
-    tie_class->f1C += (s32)tie_class;
+    tie_class->unk_30 = 0;
+    tie_class->unk_34 += (s32)tie_class;
+    tie_class->packet += (s32)tie_class;
 
     class_remap = tie_class_remaps_mp + (tie_class_slot_table[class_index] << 4);
-    *(u128_005A0440 *)class_remap = *remap;
+    *(vu0_q *)class_remap = *remap;
 
-    block = (Rec_005A0440 *)tie_class->f1C;
+    block = (TieClassRegisterView *)tie_class->packet;
     for (k = 0; k < tie_class->b[3]; k++) {
         s32 t = class_remap[k];
         s32 lod_k = block->w.f10;
@@ -172,66 +115,25 @@ void tie_class_prepare_mp(TieClassData *tie_class, TieTextureEntry *tex, u128_00
 /* localdecomp:end func_L39_005A0440 */
 
 /* localdecomp:start func_L39_005A0818 */
-typedef int u128_005A0818 __attribute__((mode(TI)));
+
 
 typedef struct {
-    u8 pad0[4];
-    u16 w;
-    s16 h;
-    s16 nmip;
-    s16 cbp;
-    s16 tbp2;
-    s16 tbp3;
-} ShrubTextureEntry;
-
-typedef union {
-    struct {
-        unsigned long d0;
-        unsigned long r8;
-        unsigned long d10;
-        unsigned long r18;
-        unsigned long d20;
-        unsigned long r28;
-        unsigned long d30;
-        unsigned long r38;
-    } q;
-    struct {
-        s32 f0;
-        s32 f4;
-        s32 f8;
-        s32 fC;
-        s32 f10;
-        s32 f14;
-        s32 f18;
-        s32 f1C;
-        s32 f20;
-        s32 f24;
-        s32 f28;
-        s32 f2C;
-        s32 f30;
-        s32 f34;
-        s32 f38;
-        s32 f3C;
-    } w;
-} Rec_005A0818;
-
-typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 unk_00;
+    s32 unk_04;
 } ShrubPacketEntry;
 
 typedef struct {
     u8 pad0[0x10];
-    f32 f10;
+    f32 unk_10;
     u8 pad14[2];
-    s16 f16;
-    s32 f18;
-    s32 f1C;
+    s16 unk_16;
+    s32 unk_18;
+    s32 unk_1C;
     u8 pad20[6];
-    u16 f26;
-    s16 f28;
+    u16 unk_26;
+    s16 unk_28;
     u8 pad2A[2];
-    s32 f2C;
+    s32 unk_2C;
     u8 pad30[0x10];
     ShrubPacketEntry list[1];
 } ShrubClassData;
@@ -246,35 +148,35 @@ extern u8 shrub_class_remaps_mp[];
 /* Registers and prepares a loaded scenery class, probably a shrub class: records its scale in
    the class tables, turns its offsets into pointers, builds the GS registers of its own
    billboard texture (from ti, or the last preset entry) and of every packet in its lists. */
-void shrub_class_prepare_mp(ShrubClassData *shrub_class, ShrubTextureEntry *tex, u128_005A0818 *remap, s16 *ti, s32 class_index) {
+void shrub_class_prepare_mp(ShrubClassData *shrub_class, TieTextureEntry *tex, vu0_q *remap, struct ShrubClassPrepareRecord *ti, s32 class_index) {
     s32 i;
     s32 j;
     u8 *class_remap;
-    Rec_005A0818 *r;
+    TieClassPrepareView *r;
 
     shrub_class_slot_table[class_index] = shrub_class_count;
     shrub_class_ids[shrub_class_count] = class_index;
     shrub_classes[shrub_class_count] = (u8 *)shrub_class;
-    shrub_class->f26 = shrub_class_count;
-    shrub_class_scales_mp[shrub_class_count++] = shrub_class->f10 * 1024.0f;
-    shrub_class->f18 = 0;
-    shrub_class->f16 = 0;
-    if (shrub_class->f2C != 0) {
-        shrub_class->f2C += (s32)shrub_class;
+    shrub_class->unk_26 = shrub_class_count;
+    shrub_class_scales_mp[shrub_class_count++] = shrub_class->unk_10 * 1024.0f;
+    shrub_class->unk_18 = 0;
+    shrub_class->unk_16 = 0;
+    if (shrub_class->unk_2C != 0) {
+        shrub_class->unk_2C += (s32)shrub_class;
     }
     {
         s32 n;
 
-        for (n = 0; n < shrub_class->f28; n++) {
-            shrub_class->list[n].f0 += (s32)shrub_class;
+        for (n = 0; n < shrub_class->unk_28; n++) {
+            shrub_class->list[n].unk_00 += (s32)shrub_class;
         }
     }
-    if (shrub_class->f1C != 0) {
+    if (shrub_class->unk_1C != 0) {
         s32 wrap_s;
         s32 wrap_t;
 
-        shrub_class->f1C += (s32)shrub_class;
-        r = (Rec_005A0818 *)shrub_class->f1C;
+        shrub_class->unk_1C += (s32)shrub_class;
+        r = (TieClassPrepareView *)shrub_class->unk_1C;
         wrap_s = r->w.f10;
         wrap_t = r->w.f14;
         if (ti != 0) {
@@ -282,19 +184,19 @@ void shrub_class_prepare_mp(ShrubClassData *shrub_class, ShrubTextureEntry *tex,
             s32 b;
 
             for (b = 0; b < 4; b++) {
-                buf[b] = ti[0] >> (b + 6);
+                buf[b] = ti->unk_00 >> (b + 6);
                 if (buf[b] <= 0) buf[b] = 1;
             }
             {
                 s32 base = mp_vram_layout[8] >> 8;
-                s32 tw = 30 - plzcw_asm(ti[0]);
-                s32 th = 30 - plzcw_asm(ti[1]);
-                s32 mxl = ti[2] - 1;
-                s32 cbp = ti[3] + base;
-                s32 tbp0 = ti[4] + base;
-                s32 tbp1 = ti[5] + base;
-                s32 tbp2 = ti[6] + base;
-                s32 tbp3 = ti[7] + base;
+                s32 tw = 30 - plzcw_asm(ti->unk_00);
+                s32 th = 30 - plzcw_asm(ti->unk_02);
+                s32 mxl = ti->unk_04 - 1;
+                s32 cbp = ti->unk_06 + base;
+                s32 tbp0 = ti->unk_08 + base;
+                s32 tbp1 = ti->unk_0A + base;
+                s32 tbp2 = ti->unk_0C + base;
+                s32 tbp3 = ti->unk_0E + base;
 
                 r->q.d10 = ((unsigned long)mxl << 2) | ((unsigned long)1 << 5) | ((unsigned long)wrap_t << 6) |
                            ((unsigned long)wrap_s << 32);
@@ -321,12 +223,12 @@ void shrub_class_prepare_mp(ShrubClassData *shrub_class, ShrubTextureEntry *tex,
     }
 
     class_remap = shrub_class_remaps_mp + (shrub_class_slot_table[class_index] << 4);
-    *(u128_005A0818 *)class_remap = *remap;
+    *(vu0_q *)class_remap = *remap;
 
-    for (i = 0; i < shrub_class->f28; i++) {
-        u8 *sub = (u8 *)shrub_class->list[i].f0;
+    for (i = 0; i < shrub_class->unk_28; i++) {
+        u8 *sub = (u8 *)shrub_class->list[i].unk_00;
         s32 *g = (s32 *)(sub + 0x10);
-        Rec_005A0818 *block = (Rec_005A0818 *)((u8 *)g + (g[1] << 4) + 0x10);
+        TieClassPrepareView *block = (TieClassPrepareView *)((u8 *)g + (g[1] << 4) + 0x10);
 
         for (j = 0; j < g[0]; j++) {
             s32 t = class_remap[block->w.f20];
@@ -336,7 +238,7 @@ void shrub_class_prepare_mp(ShrubClassData *shrub_class, ShrubTextureEntry *tex,
             s32 wrap_t = block->w.f14;
 
             if (tex != 0) {
-                ShrubTextureEntry *e = &tex[t];
+                TieTextureEntry *e = &tex[t];
                 s32 base = mp_vram_layout[8] >> 8;
                 s32 w = (s16)e->w;
                 s32 tbw = w >> 6;
@@ -376,7 +278,15 @@ void shrub_class_prepare_mp(ShrubClassData *shrub_class, ShrubTextureEntry *tex,
 
 /* localdecomp:start func_L39_005A0DB0 */
 #include "vu0.h"
-typedef struct { s32 pixels; s16 width, height, storage, base, first, second; } TfragTextureEntry;
+typedef struct {
+    /* 0x00 */ s32 pixels;
+    /* 0x04 */ s16 width;
+    /* 0x06 */ s16 height;
+    /* 0x08 */ s16 storage;
+    /* 0x0A */ s16 base;
+    /* 0x0C */ s16 first;
+    /* 0x0E */ s16 second;
+} TfragTextureEntry;
 typedef struct {
     u8 pad0[0x10];
     u8 *packets;
@@ -399,20 +309,20 @@ extern void tfrag_build_distance_blend_table(void);
 /* Loads a table of records that trails the header: stores the count, a scale with its 6x, 4x and
    2x multiples and one more word, turns each record's offset into a pointer, then builds the GS
    texture registers of every 0x50-byte packet the records own. */
-void tfrag_data_prepare_mp(u8 *header, TfragTextureEntry *textures) {
+void tfrag_data_prepare_mp(struct TfragDataPrepareHeader2 *header, TfragTextureEntry *textures) {
     TfragRecord *records;
     s32 i, j, m;
     f32 scale;
 
-    tfrag_record_count_mp = *(s32 *)(header + 4);
-    scale = *(f32 *)(header + 8);
+    tfrag_record_count_mp = header->unk_04;
+    scale = *(f32 *)&header->unk_08;
     tfrag_base_distance_mp = scale;
-    D_L39_00268BD8 = *(s32 *)(header + 0xC);
+    D_L39_00268BD8 = *(s32 *)&header->unk_0C;
     tfrag_lod_distances_mp[0] = scale * 6.0f;
     tfrag_lod_distances_mp[1] = scale * 4.0f;
     tfrag_lod_distances_mp[2] = scale + scale;
     tfrag_build_distance_blend_table();
-    records = (TfragRecord *)(header + *(s32 *)header);
+    records = (TfragRecord *)((u8 *)header + *(s32 *)header);
     tfrag_records_mp = records;
     for (m = 0; m < tfrag_record_count_mp; m++) {
         records[m].packets = (u8 *)records + (s32)records[m].packets;

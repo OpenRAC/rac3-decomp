@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L07_003AA9C0 */
@@ -10,11 +12,11 @@ void arena_beam_enemy_set_state(void *, s32);
 
 /* Reset callback of the beam enemy: clears its turning flag and wheel angle, resets the shared
    enemy data and returns it to state 1. */
-void arena_beam_enemy_reset(void *moby) {
-    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+void arena_beam_enemy_reset(struct Moby *moby) {
+    struct ArenaBeamEnemyL07Vars *pvars = moby->pvar;
 
-    *(s32 *)(pvars + 0x188) &= -0x11;
-    *(s32 *)(pvars + 0x53C) = 0;
+    pvars->walk_flags &= -0x11;
+    pvars->unk_53C = 0;
     arena_enemy_deactivate(moby);
     arena_beam_enemy_set_state(moby, 1);
 }
@@ -26,8 +28,8 @@ void arena_beam_enemy_set_state(void *, s32);
 
 /* Activate callback of the beam enemy: sets its scale to three quarters of its class's, switches
    it on and puts it in state 2. */
-void arena_beam_enemy_activate(void *moby) {
-    *(f32 *)((u8 *)moby + 0x2C) = (f32) ((*(f32 *)((u8 *)((*(void **)((u8 *)moby + 0x24))) + 0x24)) * 0.75f);
+void arena_beam_enemy_activate(struct Moby *moby) {
+    moby->scale = (f32) ((moby->pclass->scale) * 0.75f);
     arena_enemy_activate();
     arena_beam_enemy_set_state(moby, 2);
 }
@@ -55,31 +57,31 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
     extern void moby_anim_blend(void *, s32, s32, s32);
     extern s32 rand_below(s32);
     extern void class_sound_play(s32, s32, void *, s32);
-    extern void arena_beam_enemy_pick_aim(u8 *);
+    extern void arena_beam_enemy_pick_aim(struct Moby *);
     extern void moby_set_state(void *, s32, s32);
-    u8 *moby = moby_ptr;
-    ArenaBeamEnemyVars *pvars = *(ArenaBeamEnemyVars **)(moby + 0x68);
+    struct Moby *moby = moby_ptr;
+    struct ArenaBeamEnemyL07Vars *pvars = moby->pvar;
 
     switch (state) {
     case 1:
         break;
     case 2:
-        if (moby[0x43] != 0) {
+        if (moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, 0);
         }
         break;
     case 4:
-        if (moby[0x43] != 4) {
+        if (moby->cur_seq != 4) {
             moby_anim_blend(moby, 4, 0, 4);
         }
         pvars->accel = 6.5f * 0.016666668f * 1.2f * 0.02f;
         pvars->top_speed = 6.5f * 0.016666668f * 1.2f;
         pvars->decel = 6.5f * 0.016666668f * 1.2f * 0.02f;
-        *(u16 *)(moby + 0x34) |= 0x5000;
+        moby->mode_flags |= 0x5000;
         break;
     case 6:
         pvars->walk_flags &= ~0x10;
-        if (moby[0x43] != 3) {
+        if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 4);
         }
         break;
@@ -88,7 +90,7 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         pvars->accel = 6.5f * 0.016666668f * 1.2f * 0.02f;
         pvars->decel = 6.5f * 0.016666668f * 1.2f * 0.02f;
         pvars->top_speed = 6.5f * 0.016666668f * 1.2f;
-        if (moby[0x43] != 4) {
+        if (moby->cur_seq != 4) {
             moby_anim_blend(moby, 4, 0, 4);
         }
         break;
@@ -97,7 +99,7 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         pvars->accel = 3.5f * 0.016666668f * 1.2f * 0.02f;
         pvars->decel = 3.5f * 0.016666668f * 1.2f * 0.02f;
         pvars->top_speed = 3.5f * 0.016666668f * 1.2f;
-        if (moby[0x43] != 3) {
+        if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 4);
         }
         break;
@@ -107,12 +109,12 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         pvars->beam_scroll = 0;
         if (rand_below(2) != 0) {
             pvars->firing_arm = 0;
-            if (moby[0x43] != 5) {
+            if (moby->cur_seq != 5) {
                 moby_anim_blend(moby, 5, 0, 2);
             }
         } else {
             pvars->firing_arm = 1;
-            if (moby[0x43] != 9) {
+            if (moby->cur_seq != 9) {
                 moby_anim_blend(moby, 9, 0, 2);
             }
         }
@@ -121,11 +123,11 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         class_sound_play(2, 0, moby, 0x19BD);
         pvars->attack_timer = 0x25;
         if (pvars->firing_arm == 0) {
-            if (moby[0x43] != 6) {
+            if (moby->cur_seq != 6) {
                 moby_anim_blend(moby, 6, 0, 2);
             }
         } else {
-            if (moby[0x43] != 0xA) {
+            if (moby->cur_seq != 0xA) {
                 moby_anim_blend(moby, 0xA, 0, 2);
             }
         }
@@ -134,11 +136,11 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         arena_beam_enemy_pick_aim(moby);
         pvars->attack_timer = 0x25;
         if (pvars->firing_arm == 0) {
-            if (moby[0x43] != 7) {
+            if (moby->cur_seq != 7) {
                 moby_anim_blend(moby, 7, 0, 2);
             }
         } else {
-            if (moby[0x43] != 0xB) {
+            if (moby->cur_seq != 0xB) {
                 moby_anim_blend(moby, 0xB, 0, 2);
             }
         }
@@ -146,17 +148,17 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
     case 12:
         pvars->walk_flags |= 0x10;
         if (pvars->firing_arm == 0) {
-            if (moby[0x43] != 8) {
+            if (moby->cur_seq != 8) {
                 moby_anim_blend(moby, 8, 0, 2);
             }
         } else {
-            if (moby[0x43] != 0xC) {
+            if (moby->cur_seq != 0xC) {
                 moby_anim_blend(moby, 0xC, 0, 2);
             }
         }
         break;
     case 13:
-        if (moby[0x43] != 0xE) {
+        if (moby->cur_seq != 0xE) {
             moby_anim_blend(moby, 0xE, 0, 2);
         }
         break;
@@ -165,7 +167,7 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         pvars->accel = 3.5f * 0.016666668f * 1.2f * 0.02f;
         pvars->decel = 3.5f * 0.016666668f * 1.2f * 0.02f;
         pvars->top_speed = 3.5f * 0.016666668f * 1.2f;
-        if (moby[0x43] != 3) {
+        if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 4);
         }
         break;
@@ -176,10 +178,16 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
 
 /* localdecomp:start func_L07_003AADB0 */
 extern s32 annihilation_frame_counter;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} ArenaBeamEnemy2VarsUnk240;
+
 /* Walks the beam enemy towards the point the given radius from its target at its assigned
    bearing, steering round obstacles (refreshed every eighth frame), and turns it to face the way
    it moves or the reverse, whichever keeps it towards the target. */
-void arena_beam_enemy_approach(u8 *moby, f32 radius) {
+void arena_beam_enemy_approach(struct Moby *moby, f32 radius) {
     extern void vec_offset_by_angle_xy(void *, void *, f32, f32);
     extern void arena_group_spread_angle(s32, void *, s32, s32, f32);
     extern f32 angle_sub(f32, f32);
@@ -194,28 +202,28 @@ void arena_beam_enemy_approach(u8 *moby, f32 radius) {
     vu0_v4 goal;
     vu0_v4 old_position;
     vu0_v4 movement;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct ArenaBeamEnemyVars *pvars = moby->pvar;
     u8 *position;
     f32 angle;
 
-    vec_offset_by_angle_xy(&goal, pvars + 0x130, *(f32 *)(pvars + 0x254), radius);
+    vec_offset_by_angle_xy(&goal, &pvars->unk_130, pvars->unk_254, radius);
     if ((annihilation_frame_counter & 7) == (((s32)moby >> 8) & 7)) {
-        arena_group_spread_angle(*(s32 *)(pvars + 0x240), moby, 0, 0, radius);
-        *(f32 *)(pvars + 0x258) = arena_steer_turn(*(s32 *)(pvars + 0x240), moby, &goal,
-            angle_sub(*(f32 *)(pvars + 0x250), *(f32 *)(pvars + 0x254)) * 0.15f);
+        arena_group_spread_angle((s32)pvars->controller, moby, 0, 0, radius);
+        pvars->yaw = arena_steer_turn((s32)pvars->controller, moby, &goal,
+            angle_sub(pvars->unk_250, pvars->unk_254) * 0.15f);
     }
-    position = moby + 0x10;
-    *(vu0_q *)&old_position = *(vu0_q *)(moby + 0x10);
-    walker_step_weaving(moby, &goal, *(f32 *)(pvars + 0x258));
-    vec_sub_ba(&movement, moby + 0x10, &old_position);
-    *(f32 *)(pvars + 0x53C) = angle_add(*(f32 *)(pvars + 0x53C), vec3_dot(&movement, moby + 0xC0) / 0.3f);
-    if ((*(s32 *)(pvars + 0x188) & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
-        angle = fast_atan2(*(f32 *)(moby + 0x10) - old_position.x, *(f32 *)(moby + 0x14) - old_position.y);
-        if (angle_between(fast_atan2(*(f32 *)(pvars + 0x130) - *(f32 *)(moby + 0x10),
-                                        *(f32 *)(pvars + 0x134) - *(f32 *)(moby + 0x14)), angle) > 1.5707964f) {
+    position = &moby->position;
+    old_position = moby->position;
+    walker_step_weaving(moby, &goal, pvars->yaw);
+    vec_sub_ba(&movement, &moby->position, &old_position);
+    pvars->target_y = angle_add(pvars->target_y, vec3_dot(&movement, moby->matrix) / 0.3f);
+    if ((pvars->unk_188 & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
+        angle = fast_atan2(moby->position.x - old_position.x, moby->position.y - old_position.y);
+        if (angle_between(fast_atan2(pvars->unk_130.x - moby->position.x,
+                                        pvars->unk_130.y - moby->position.y), angle) > 1.5707964f) {
             angle = angle_add(angle, 3.1415927f);
         }
-        angle_approach(moby + 0xF8, pvars + 0x204, 0, angle, *(f32 *)(pvars + 0x164), *(f32 *)(pvars + 0x168), *(f32 *)(pvars + 0x16C));
+        angle_approach(&moby->rotation.z, pvars->unk_204, 0, angle, pvars->accel, pvars->top, pvars->unk_16C);
     }
 }
 /* localdecomp:end func_L07_003AADB0 */
@@ -224,8 +232,8 @@ void arena_beam_enemy_approach(u8 *moby, f32 radius) {
 /* Chooses where the beam will end: 4 to 12 units from the firing arm towards the target, within
    15 degrees of the torso's facing, pulled back inside 24.8 units of the controller and dropped
    to ground height. Stores it at pvars +0x520. */
-void arena_beam_enemy_pick_aim(u8 *moby) {
-    extern void moby_joint_matrix(u8 *, s32, void *);
+void arena_beam_enemy_pick_aim(struct Moby *moby) {
+    extern void moby_joint_matrix(struct Moby *, s32, void *);
     extern f32 vec_distance_xy(void *a, void *b);
     extern f32 fast_atan2(f32 x, f32 y);
     extern f32 angle_wrap_front(f32 a);
@@ -241,32 +249,32 @@ void arena_beam_enemy_pick_aim(u8 *moby) {
     f32 crossing_t[4];
     vu0_v4 crossings[2];
     vu0_v4 center;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct ArenaBeamEnemy2Vars *pvars = moby->pvar;
     f32 distance, angle;
     s32 i, best;
 
-    moby_joint_matrix(moby, pvars[0x533] + 3, joint);
-    *(vu0_q *)&muzzle = *(vu0_q *)&joint[3];
-    distance = vec_distance_xy(&muzzle, pvars + 0x130);
+    moby_joint_matrix(moby, pvars->unk_533 + 3, joint);
+    muzzle = joint[3];
+    distance = vec_distance_xy(&muzzle, &pvars->unk_130);
     if (distance > 12.0f) {
         distance = 12.0f;
     } else if (distance < 4.0f) {
         distance = 4.0f;
     }
-    angle = fast_atan2(*(f32 *)(pvars + 0x130) - muzzle.x, *(f32 *)(pvars + 0x134) - muzzle.y);
-    angle = angle_wrap_front(angle - *(f32 *)(pvars + 0x2A8) - *(f32 *)(moby + 0xF8));
+    angle = fast_atan2(pvars->unk_130.x - muzzle.x, pvars->unk_130.y - muzzle.y);
+    angle = angle_wrap_front(angle - pvars->unk_2A8 - moby->rotation.z);
     if (angle > 0.2617994f) {
         angle = 0.2617994f;
     } else if (angle < -0.2617994f) {
         angle = -0.2617994f;
     }
-    angle = angle_wrap_front(angle + *(f32 *)(pvars + 0x2A8) + *(f32 *)(moby + 0xF8));
+    angle = angle_wrap_front(angle + pvars->unk_2A8 + moby->rotation.z);
     offset.x = fast_cos(angle) * (distance + 1.0f);
     offset.y = fast_sin(angle) * (distance + 1.0f);
     offset.z = 0.0f;
     vec_add_ab(&aim_point, &muzzle, &offset);
-    if (dist2_xy(*(u8 **)(pvars + 0x240) + 0x10, &aim_point) > 615.04f) {
-        *(vu0_q *)&center = *(vu0_q *)(*(u8 **)(pvars + 0x240) + 0x10);
+    if (dist2_xy(pvars->unk_240 + 0x10, &aim_point) > 615.04f) {
+        *(vu0_q *)&center = ((ArenaBeamEnemy2VarsUnk240 *)pvars->unk_240)->unk_10;
         segment_clip_vertical_cylinder(&crossings[0], &crossings[1], &crossing_t[0], &crossing_t[1], &muzzle, &aim_point, &center, 24.8f);
         best = -1;
         for (i = 0; i < 2; i++) {
@@ -279,33 +287,39 @@ void arena_beam_enemy_pick_aim(u8 *moby) {
         }
     }
     aim_point.z = raycast_down_height_front(&aim_point, 0, 0, 0.5f);
-    *(vu0_q *)(pvars + 0x520) = *(vu0_q *)&aim_point;
+    pvars->unk_520 = aim_point;
 }
 /* localdecomp:end func_L07_003AAF98 */
 
 /* localdecomp:start func_L07_003AB200 */
-extern void moby_point_position(u8 *a, s32 b, f32 *out);
+extern void moby_point_position(struct Moby *a, s32 b, f32 *out);
 extern f32 vec_distance_xy(void *a, void *b);
 extern f32 fast_atan2(f32 x, f32 y);
 extern f32 angle_wrap_front(f32 a);
 
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x3C8];
+    /* 0x3C8 */ f32 unk_3C8;
+} ArenaBeamEnemyResetArmLayer;
+
+
 /* Points the firing arm's joint layer at the beam's end point, setting its yaw relative to the
    torso and its pitch. */
-void arena_beam_enemy_aim_arm(u8 *moby) {
-    u8 *pvars;
-    u8 *arm_layer;
+void arena_beam_enemy_aim_arm(struct Moby *moby) {
+    struct ArenaBeamEnemyVars *pvars;
+    ArenaBeamEnemyResetArmLayer *arm_layer;
     f32 muzzle[3];
     f32 d;
 
-    pvars = *(u8 **)(moby + 0x68);
-    moby_point_position(moby, pvars[0x533] + 3, muzzle);
-    d = fast_atan2(*(f32 *)(pvars + 0x520) - muzzle[0], *(f32 *)(pvars + 0x524) - muzzle[1]);
-    d = angle_wrap_front((d - *(f32 *)(pvars + 0x2A8)) - *(f32 *)(moby + 0xF8));
-    arm_layer = pvars + pvars[0x533] * 128;
-    *(f32 *)(arm_layer + 0x3C8) = d;
-    d = vec_distance_xy(muzzle, pvars + 0x520);
-    d = fast_atan2(d, *(f32 *)(pvars + 0x528) - muzzle[2]);
-    pvars = pvars + pvars[0x533] * 128;
-    *(f32 *)(pvars + 0x3C4) = -d;
+    pvars = moby->pvar;
+    moby_point_position(moby, pvars->unk_533 + 3, muzzle);
+    d = fast_atan2(pvars->unk_520.x - muzzle[0], pvars->unk_520.y - muzzle[1]);
+    d = angle_wrap_front((d - pvars->layer_260.rotation.z) - moby->rotation.z);
+    arm_layer = (u8 *)pvars + pvars->unk_533 * 128;
+    arm_layer->unk_3C8 = d;
+    d = vec_distance_xy(muzzle, &pvars->unk_520);
+    d = fast_atan2(d, pvars->unk_520.z - muzzle[2]);
+    pvars = (u8 *)pvars + pvars->unk_533 * 128;
+    pvars->layer_360.target.y = -d;
 }
 /* localdecomp:end func_L07_003AB200 */

@@ -1,6 +1,10 @@
-#include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L05_00359C78 (src/levels/shared/L05_00355DD8.c). */
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
+#include "pvars/soldier_bot.h"
+#include "structs/moby.h"
 
 typedef union Mo_60C8_ Mo_60C8;
 extern u8 *D_L05_001DF84C_00358B60;
@@ -9,232 +13,133 @@ extern void moby_sounds_stop(Mo_60C8 *, s32);
 extern void soldier_bot_pick_move_mode(Mo_60C8 *);
 extern void moby_set_state(void *, s32, s32);
 extern void soldier_bot_anim_blend(void *, s32, s32, s32);
-extern void func_003BD360(void *);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void moby_remove_us(void *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 
 /* localdecomp:start func_L05_00358B60 */
-typedef struct { float x,y,z,w; } __attribute__((aligned(16))) V4_359C78;
 typedef int Pair_359C78 __attribute__((mode(DI)));
-typedef struct SoldierBotMoby SoldierBotMoby;
-typedef struct SoldierBotPvars SoldierBotPvars;
-typedef struct { char pad[0x24]; float scale; } SoldierBotMobyClass;
-struct SoldierBotPvars {
- char pad0[48];
- float f30;
- short f34;
- char pad36[3];
- unsigned char f39;
- char pad3A[4];
- unsigned char f3E;
- unsigned char f3F;
- float f40;
- char pad44[20];
- unsigned char f58;
- char pad59[1];
- unsigned char f5A;
- char pad5B[21];
- float f70;
- float f74;
- float f78;
- float f7C;
- float f80;
- char pad84[24];
- float f9C;
- float fA0;
- char padA4[4];
- int fA8;
- int fAC;
- char padB0[192];
- unsigned char f170;
- unsigned char f171;
- unsigned char f172;
- char pad173[9];
- float f17C;
- float f180;
- float f184;
- float f188;
- float f18C;
- float f190;
- float f194;
- short f198;
- char pad19A[2];
- float f19C;
- char pad1A0[8];
- unsigned char f1A8;
- unsigned char f1A9;
- char pad1AA[14];
- float f1B8;
- float f1BC;
- char pad1C0[12];
- unsigned char f1CC;
- unsigned char f1CD;
- unsigned char f1CE;
- unsigned char f1CF;
- char pad1D0[7];
- unsigned char f1D7;
- unsigned char f1D8;
- unsigned char f1D9;
- char pad1DA[1];
- unsigned char f1DB;
- int f1DC;
- char pad1E0[96];
- SoldierBotMoby * f240;
- char pad244[284];
- V4_359C78 f360;
- char pad370[24];
- int f388;
- int f38C;
- char pad390[4];
- int f394;
- char pad398[4];
- int f39C;
- int f3A0;
- int f3A4;
- int f3A8;
- int f3AC;
- char pad3B0[4];
- float f3B4;
- short f3B8;
- char pad3BA[6];
- int f3C0;
- char pad3C4[4];
- int f3C8;
- char pad3CC[14];
- short f3DA;
- char pad3DC[16];
- SoldierBotMoby * f3EC;
- char pad3F0[6];
- short f3F6;
- char pad3F8[4];
- int f3FC;
- char pad400[4];
- int f404;
- char pad408[6];
- short f40E;
-};
-struct SoldierBotMoby {
- char pad0[0x10]; V4_359C78 position;
- char pad20[4]; SoldierBotMobyClass *model;
- char pad28[4]; float scale;
- unsigned char type,active; unsigned short classid,flags;
- char pad36[2]; Pair_359C78 packed;
- char pad40[0x28]; SoldierBotPvars *state;
- char pad6c[0x10]; short anim;
- char pad7e[0x1a]; int update;
- char pad9c[0x1c]; SoldierBotMoby *parent;
- char padbc[0x34]; V4_359C78 rotation;
-};
-extern SoldierBotMoby *func_003BCFB0(int,int);
-extern void func_003C26C8(void*);
-extern void func_00388BD0(void*,void*);
-static inline void show_359C78(SoldierBotMoby *m, SoldierBotPvars *s) {
- m->update=0;
- m->flags=(m->flags|0x41)&0xefff;
- moby_sounds_stop((Mo_60C8 *)m,1);
- s->f3EC->flags|=0x41;
- s->f3EC->flags&=0xefff;
- s->f3EC->update=0;
- moby_sounds_stop((Mo_60C8 *)s->f3EC,1);
- s->f3EC->flags|=2;
- s->f3EC->flags|=4;
-}
-s32 soldier_bot_init_us(u8 *a0) {
- SoldierBotMoby *m=(SoldierBotMoby *)a0;
- SoldierBotPvars *s=m->state;
- SoldierBotMoby *child;
- s->f1A8=3;
- s->f170=6;
- s->f171=16;
- s->f172=17;
- s->f190=0.6875f;
- s->f194=0.9375f;
- s->f19C=0.150000006f;
- s->f17C=0.25f;
- s->f180=0.01666666754f;
- s->f184=0.004166666884f;
- s->f188=0.01805555634f;
- s->f18C=0.000555555569f;
- s->f1CC=6;
- s->f1CD=12;
- s->fAC=s->f404;
- s->f1DB=27;
- s->f1CE=6;
- s->f1CF=12;
- s->f1BC=0.5f;
- s->f1B8=0.200000003f;
- s->f1DC=s->f404;
- s->f70=0.6875f;
- s->f74=0.3125f;
- s->f1D7=1;
- s->f1D8=0;
- s->f1D9=0;
- s->f198=0;
- s->f1A9=1;
- s->f78=1.25f;
- s->f7C=2.1875f;
- s->f80=1.658062816f;
- s->fA0=0.8726646304f;
- s->f9C=0.002722222358f;
+extern struct Moby *moby_spawn_us(int,int);
+extern void moby_update_bounds_us(void*);
+extern void mat3_from_euler_vu0_us(void*,void*);
 
- walker_set_params((Mo_60C8 *)m,0.008333333768f,0.125f,0.01454441063f,0.14544411f);
- s->f58=20;
- s->f5A=14;
- if(!s->f34) {s->f34=10;s->f30=10.0f;}
- s->f3E=1;
- s->f39=0;
- s->f3F=0;
- s->f40=1.6f;
- child=func_003BCFB0(0x1610,0x80);
- s->f3EC=child;
- if(!child) {func_003BD360(a0);return 1;}
- if(s->f40E)child->flags &=0xfbff;
- s->f3EC->parent=m;
- s->f3EC->position=m->position;
- s->f3EC->rotation=m->rotation;
- s->f3EC->packed=m->packed;
- func_003C26C8(s->f3EC);
- s->f3EC->classid=m->classid;
- s->f3EC->type=m->type;
- s->f3EC->flags|=0x100;
- s->f3EC->position=m->position;
- s->f3EC->rotation=m->rotation;
- func_00388BD0((char *)s->f3EC+0xc0,&s->f3EC->rotation);
- s->f240=s->f3EC;
- s->f3EC->anim=7;
- s->f3F6=1;
- m->scale=m->model->scale*1.25f;
- s->f3EC->scale=s->f3EC->model->scale*1.25f;
- if(s->f38C!=-1) {
-  u8 *p=D_L05_001DF84C_00358B60+s->f38C*0x30;
-  if(*(short *)(p+0x32)==1) {
-   int value=**(int **)(p+0x40);
-   s->f38C=-1;
-   s->f388=value;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x32];
+    /* 0x32 */ short unk_32;
+    /* 0x34 */ u8 pad_34[0xC];
+    /* 0x40 */ int *unk_40;
+} SoldierBotInitData;
+
+static inline void show_359C78(struct Moby *m, struct SoldierBotVars *s) {
+ m->collision=0;
+ m->mode_flags=(m->mode_flags|0x41)&0xefff;
+ moby_sounds_stop((Mo_60C8 *)m,1);
+ s->torso->mode_flags|=0x41;
+ s->torso->mode_flags&=0xefff;
+ s->torso->collision=0;
+ moby_sounds_stop((Mo_60C8 *)s->torso,1);
+ s->torso->mode_flags|=2;
+ s->torso->mode_flags|=4;
+}
+/* First-frame setup of the Soldier Bot: fills its pvars, spawns and attaches the torso moby
+   (class 0x1610) and picks the starting state from the pvars. Returns 1 if no torso could be
+   spawned and the bot was removed. */
+s32 soldier_bot_init_us(u8 *a0) {
+ struct Moby *m=(struct Moby *)a0;
+ struct SoldierBotVars *s=m->pvar;
+ struct Moby *child;
+ s->reaction.behavior=3;
+ s->reaction.state=6;
+ s->reaction.start_animation=16;
+ s->reaction.unk_12=17;
+ s->reaction.probe_range=0.6875f;
+ s->reaction.probe_offset=0.9375f;
+ s->reaction.repel=0.150000006f;
+ s->reaction.unk_1C=0.25f;
+ s->reaction.unk_20=0.01666666754f;
+ s->reaction.unk_24=0.004166666884f;
+ s->reaction.unk_28=0.01805555634f;
+ s->reaction.damping=0.000555555569f;
+ s->reaction.unk_6C[0]=6;
+ s->reaction.unk_6C[1]=12;
+ s->unk_AC=s->unk_404;
+ s->reaction.finish_frame=27;
+ s->reaction.unk_6C[2]=6;
+ s->reaction.unk_6C[3]=12;
+ s->reaction.heavy_hit_share=0.5f;
+ s->reaction.light_hit_share=0.200000003f;
+ s->reaction.collision_id=s->unk_404;
+ s->unk_70=0.6875f;
+ s->unk_74=0.3125f;
+ s->reaction.unk_77=1;
+ s->reaction.unk_78=0;
+ s->reaction.unk_79=0;
+ *(s16 *)&s->reaction.flags=0;
+ s->reaction.checks_ground=1;
+ s->unk_78=1.25f;
+ s->unk_7C=2.1875f;
+ s->unk_80=1.658062816f;
+ s->turn_limit=0.8726646304f;
+ s->unk_9C=0.002722222358f;
+
+ walker_set_params(m,0.008333333768f,0.125f,0.01454441063f,0.14544411f);
+ s->damage.unk_28=20;
+ s->damage.unk_2A=14;
+ if(!s->damage.max_health) {s->damage.max_health=10;s->damage.health=10.0f;}
+ s->damage.life_state=1;
+ s->damage.unk_09=0;
+ s->damage.unk_0F=0;
+ s->damage.aim_height=1.6f;
+ child=moby_spawn_us(0x1610,0x80);
+ s->torso=child;
+ if(!child) {moby_remove_us(a0);return 1;}
+ if(s->unk_40E)child->mode_flags &=0xfbff;
+ s->torso->parent=m;
+ s->torso->position=m->position;
+ s->torso->rotation=m->rotation;
+ s->torso->light=m->light;
+ moby_update_bounds_us(s->torso);
+ *(u16 *)&s->torso->draw_dist=*(u16 *)&m->draw_dist;
+ s->torso->update_dist=m->update_dist;
+ s->torso->mode_flags|=0x100;
+ s->torso->position=m->position;
+ s->torso->rotation=m->rotation;
+ mat3_from_euler_vu0_us((char *)s->torso+0xc0,&s->torso->rotation);
+ s->unk_240=s->torso;
+ *(s16 *)&s->torso->bangles=7;
+ s->mode_done=1;
+ m->scale=m->pclass->scale*1.25f;
+ s->torso->scale=s->torso->pclass->scale*1.25f;
+ if(s->area!=-1) {
+  SoldierBotInitData *p=D_L05_001DF84C_00358B60+s->area*0x30;
+  if(p->unk_32==1) {
+   int value=*p->unk_40;
+   s->area=-1;
+   s->unk_388=value;
   }
  }
  soldier_bot_pick_move_mode((Mo_60C8 *)m);
- if(s->f3B8) {
-  s->f360=m->position;
-  s->f3B4=m->rotation.z;
+ if(s->unk_3B8) {
+  s->start_point=m->position;
+  s->start_yaw=m->rotation.z;
   moby_set_state(m,7,4);
   show_359C78(m,s);
   goto configured;
- } else if(s->f3A4!=-1) {
+ } else if(s->wait_moby!=-1) {
   moby_set_state(m,3,4);
   show_359C78(m,s);
   goto configured;
- } else if(s->f3A8!=-1) {
-  if(s->f3AC) {
+ } else if(s->wait_group!=-1) {
+  if(s->unk_3AC) {
    moby_set_state(m,4,4);
-   s->f3EC->flags|=2;
-   s->f3EC->flags|=4;
+   s->torso->mode_flags|=2;
+   s->torso->mode_flags|=4;
   } else {
    moby_set_state(m,5,4);
-   s->f39C=0;
+   s->group_left=0;
   }
   show_359C78(m,s);
   goto configured;
- } else if(s->f3A0) {
+ } else if(s->waiting) {
   moby_set_state(m,7,0);
   soldier_bot_anim_blend(m,2,0,0);
   show_359C78(m,s);
@@ -244,35 +149,35 @@ s32 soldier_bot_init_us(u8 *a0) {
  moby_set_state(m,1,0);
  soldier_bot_anim_blend(m,0,0,0);
 configured:
- if(s->f3C8) {
-  m->update=0;
-  m->flags=(m->flags|0x41)&0xefff;
+ if(s->unk_3C8) {
+  m->collision=0;
+  m->mode_flags=(m->mode_flags|0x41)&0xefff;
   moby_sounds_stop((Mo_60C8 *)m,1);
-  s->f3EC->flags|=0x41;
-  s->f3EC->flags&=0xefff;
-  s->f3EC->update=0;
-  moby_sounds_stop((Mo_60C8 *)s->f3EC,1);
-  m->flags|=6;
-  s->f3EC->flags|=2;
-  s->f3EC->flags|=4;
+  s->torso->mode_flags|=0x41;
+  s->torso->mode_flags&=0xefff;
+  s->torso->collision=0;
+  moby_sounds_stop((Mo_60C8 *)s->torso,1);
+  m->mode_flags|=6;
+  s->torso->mode_flags|=2;
+  s->torso->mode_flags|=4;
  }
- if(s->f3DA) {
-  s->fA8|=4;
-  s->f78=0.7f;
-  s->f7C=0.7f;
-  m->flags|=0x100;
-  s->f80=12.566371f;
-  s->fA8|=1;
+ if(s->delayed) {
+  s->walk_flags|=4;
+  s->unk_78=0.7f;
+  s->unk_7C=0.7f;
+  m->mode_flags|=0x100;
+  s->unk_80=12.566371f;
+  s->walk_flags|=1;
  }
- if(s->f3FC) {
-  s->f394=1;
-  s->f1BC=1.0f;
-  s->f1B8=0.2f;
-  func_003BE4F0(m,19,0,0);
-  func_003BE4F0(s->f3EC,2,0,0);
-  func_003BE4F0(m,19,0,1);
-  func_003BE4F0(s->f3EC,2,0,1);
-  s->fA8|=0x414;
+ if(s->flying) {
+  s->fires_on_the_move=1;
+  s->reaction.heavy_hit_share=1.0f;
+  s->reaction.light_hit_share=0.2f;
+  moby_anim_blend_us(m,19,0,0);
+  moby_anim_blend_us(s->torso,2,0,0);
+  moby_anim_blend_us(m,19,0,1);
+  moby_anim_blend_us(s->torso,2,0,1);
+  s->walk_flags|=0x414;
  }
  return 0;
 }

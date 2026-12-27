@@ -24,7 +24,7 @@
 #define vendor_item_levels_vidcomic_us_l36 D_L36_002D1C80
 #define unlock_menu_entries_vidcomic_us_l36 D_L36_002EC568
 #define unlock_list_entries_vidcomic_us D_L36_002EC9F8
-#define vidcomic_l36_bomb_update func_L36_0031D0A0
+#define vidcomic_l36_bomb_update_us func_L36_0031D0A0
 #define vidcomic_bomb_fly func_L36_0031D218
 #define vidcomic_bomb_explode func_L36_0031D328
 #define vidcomic_l36_boss_update_us func_L36_0034DBD0
@@ -40,13 +40,13 @@
 #define vidcomic_holo_shield_wall_animate func_L36_0037B480
 #define vidcomic_holo_shield_flight_draw func_L36_0037B5C0
 #define vidcomic_holo_shield_particles_us func_L36_0037B780
-#define vidcomic_destructible_emitter_update func_L36_003A70B0
+#define vidcomic_destructible_emitter_update_us func_L36_003A70B0
 #define vidcomic_destructible_emitter_particle_update func_L36_003A7240
 #define vidcomic_destructible_emitter_take_damage func_L36_003A7488
 #define vendor_item_available_vidcomic_us_l36 func_L36_003F6330
 #define unlock_menu_refresh_flags_vidcomic_us func_L36_0046C7C8
 #define unlock_list_refresh_flags_vidcomic_us func_L36_0046D8F8
-#define menu_1c4_refresh_rows_vidcomic_l36 func_L36_0046EA00
+#define menu_1c4_refresh_rows_vidcomic_l36_us func_L36_0046EA00
 #define vidcomic_bomb_fly_us func_U_L36_0031D218
 
 #endif

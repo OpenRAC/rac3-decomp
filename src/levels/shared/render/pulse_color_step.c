@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005FFD10);
 
@@ -33,24 +35,27 @@ s32 pulse_color_step(f32 degrees_per_second, f32 *phase, s32 *frames, s32 flag) 
 /* localdecomp:end func_L39_005FFD20 */
 
 /* localdecomp:start func_L39_005FFDF8 */
-typedef struct S_005FFDF8_b { u8 pad00[0x10]; s32 f10; } S_005FFDF8_b;
-typedef struct S_005FFDF8_a { u8 pad00[0x24]; S_005FFDF8_b *f24; u8 pad28[0x98 - 0x28]; s32 f98; } S_005FFDF8_a;
-typedef struct S_005FFDF8_c { u8 pad00[0x2548]; s32 f2548; } S_005FFDF8_c;
-extern S_005FFDF8_c *mp_player_objects[8] __attribute__((section(".sdata")));
-extern S_005FFDF8_a *player_moby_lists_mp[8][4];
+typedef struct S_005FFDF8_b {
+    /* 0x00 */ u8 pad00[0x10];
+    /* 0x10 */ s32 collision;
+} S_005FFDF8_b;
+extern struct MpHero *mp_player_objects[8] __attribute__((section(".sdata")));
+extern struct Moby *player_moby_lists_mp[8][4];
 
-/* Restores the class collision of the mobys listed for each player, skipping players whose value
-   at +0x2548 is a0. */
+/*
+ * Restores the class collision of the mobys listed for each player, skipping players whose value
+ * is a0.
+ */
 void player_moby_lists_coll_on(s32 team) {
     s32 i, j;
     for (i = 0; i < 8; i++) {
-        if (mp_player_objects[i] != 0 && mp_player_objects[i]->f2548 == team) {
+        if (mp_player_objects[i] != 0 && mp_player_objects[i]->team == team) {
             continue;
         }
         for (j = 0; j < 4; j++) {
-            S_005FFDF8_a *moby = player_moby_lists_mp[i][j];
+            struct Moby *moby = player_moby_lists_mp[i][j];
             if (moby != 0) {
-                moby->f98 = moby->f24->f10;
+                moby->collision = ((struct S_005FFDF8_b *)moby->pclass)->collision;
             }
         }
     }

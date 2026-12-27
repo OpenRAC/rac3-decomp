@@ -1,14 +1,7 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/system/vram_reserve.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003D6A20 */
@@ -28,20 +21,20 @@ void emit_rect_strips(long **packet, s32 x0, s32 y0, s32 x1, s32 y1, s32 z) {
     x = x0;
     strips = width >> 9;
     strip_width = width / strips;
-    p = (unsigned long *)*packet;
+    p = *packet;
     *p = (unsigned long)(strips | 0x8000) | 0x2400000000000000UL;
     p += 1;
-    *packet = (long *)p;
+    *packet = p;
     *p = 0x55;
-    *packet = (long *)(p + 1);
+    *packet = (p + 1);
     for (i = 0; i < strips; i++) {
-        q = (unsigned long *)*packet;
+        q = *packet;
         *q = (unsigned long)x | ((long)y0 << 16) | ((long)z << 32);
         q += 1;
-        *packet = (long *)q;
+        *packet = q;
         x += strip_width;
         *q = (unsigned long)x | ((long)y1 << 16) | ((long)z << 32);
-        *packet = (long *)(q + 1);
+        *packet = (q + 1);
     }
 }
 /* localdecomp:end func_003D6A40 */
@@ -60,25 +53,25 @@ void emit_textured_rect_strips(long **packet, s32 x0, s32 y0, s32 u0, s32 v0, s3
     strips = strip_width >> 9;
     strip_width = strip_width / strips;
     strip_u_width = strip_u_width / strips;
-    p = (unsigned long *)*packet;
+    p = *packet;
     *p = (unsigned long)(strips | 0x8000) | 0x4400000000000000UL;
     p += 1;
-    *packet = (long *)p;
+    *packet = p;
     *p = 0x5353;
-    *packet = (long *)(p + 1);
+    *packet = (p + 1);
     for (i = 0; i < strips; i++) {
-        q = (unsigned long *)*packet;
+        q = *packet;
         *q = (unsigned long)u | ((long)v0 << 16);
         q += 1;
-        *packet = (long *)q;
+        *packet = q;
         *q = (unsigned long)x | ((long)y0 << 16);
-        *packet = (long *)(q + 1);
+        *packet = (q + 1);
         nu = u + strip_u_width;
         *(q + 1) = (unsigned long)nu | ((long)v1 << 16);
-        *packet = (long *)(q + 2);
+        *packet = (q + 2);
         nx = x + strip_width;
         *(q + 2) = (unsigned long)nx | ((long)y1 << 16);
-        *packet = (long *)(q + 3);
+        *packet = (q + 3);
         u = nu;
         x = nx;
     }

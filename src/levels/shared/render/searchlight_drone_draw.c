@@ -3,53 +3,46 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L19_003ABAE8 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0x68];
-    u8 *p68;
-    u8 pad6C[0x78 - 0x6C];
-    s32 colour;
-    u8 pad7C[0x96 - 0x7C];
-    u16 frame;
-} SearchlightColourMoby;
 extern s32 timer_tick(void *);
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x240];
+    /* 0x240 */ s32 unk_240;
+} SearchlightDroneDrawPvars;
+
 
 /* Advances the moby's frame counter and cooldown timer and sets its color: a pulsing red glow
    while its lights are on, otherwise a dim fixed tint. */
-void searchlight_drone_colour_update(SearchlightColourMoby *moby) {
-    u8 *pvars = moby->p68;
+void searchlight_drone_colour_update(struct Moby *moby) {
+    u8 *pvars = moby->pvar;
     f32 red_level;
     f32 green_level;
     s32 red;
     s32 green;
 
-    if (moby->frame < 0xFFFF) {
-        moby->frame++;
+    if (moby->state_time < 0xFFFF) {
+        moby->state_time++;
     }
     timer_tick(pvars + 0x27C);
-    if (*(s32 *)(pvars + 0x240) != 0) {
-        red_level = fabs_asm(0.75f - (f32)(s32)(moby->frame % 60) / 40.0f) + 0.25f;
+    if (((SearchlightDroneDrawPvars *)pvars)->unk_240 != 0) {
+        red_level = fabs_asm(0.75f - (f32)(s32)(moby->state_time % 60) / 40.0f) + 0.25f;
         green_level = red_level - 0.25f;
         red = red_level * 127.0f;
         green = green_level * 32.0f;
-        moby->colour = 0x7F000000 | (green << 16) | (green << 8) | red;
+        moby->glow_color = 0x7F000000 | (green << 16) | (green << 8) | red;
     } else {
-        moby->colour = 0x7F000020;
+        moby->glow_color = 0x7F000020;
     }
 }
 /* localdecomp:end func_L19_003ABAE8 */
 
 /* localdecomp:start func_L19_003ABBD8 */
 #include "vu0.h"
-typedef int Q_003ABBD8 __attribute__((mode(TI)));
-typedef struct {
-    vu0_v4 v[4];
-    s32 col[4];
-    f32 uv[4][2];
-    long zero, tex, prim, mode;
-} SearchlightQuadPacket;
 extern s32 frame_counter;
 extern f32 searchlight_cone_ray_offsets[][4];
 extern f32 searchlight_cone_jitter_table[] __attribute__((section(".sdata")));
@@ -64,17 +57,11 @@ typedef struct {
     u8 pad278[0x27C - 0x278];
     s32 cooldown;
 } SearchlightDrawVars;
-typedef struct {
-    u8 pad0[0x68];
-    SearchlightDrawVars *pv;
-    u8 pad6C[0x95 - 0x6C];
-    u8 b95;
-} SearchlightDrawMoby;
 
 /* Draw callback for the searchlight enemy: three glow sprites while deployed, the light cone
    below it (faded back in after the cooldown), and thruster flames at joints 1 and 2 with dust
    where they meet the ground. */
-void searchlight_drone_draw(SearchlightDrawMoby *moby) {
+void searchlight_drone_draw(struct Moby *moby) {
     extern long fx_tex0(s32);
     extern void moby_point_position(void *, s32, void *);
     extern void moby_joint_matrix(void *, s32, void *);
@@ -88,7 +75,7 @@ void searchlight_drone_draw(SearchlightDrawMoby *moby) {
     extern f32 raycast_down_height_front(void *, s32, s32, f32);
     extern void fx_quad_draw(void *, void *, s32);
     extern void particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-    SearchlightDrawVars *pvars = moby->pv;
+    SearchlightDrawVars *pvars = moby->pvar;
     SearchlightQuadPacket glow_quad;
     vu0_v4 mtx[4];
     vu0_v4 pos;
@@ -118,7 +105,7 @@ void searchlight_drone_draw(SearchlightDrawMoby *moby) {
         }
     }
     beam_strength = 1.0f;
-    if (moby->b95 != 2) {
+    if (moby->behavior != 2) {
         beam_strength = 1.0f - (f32)pvars->cooldown / 50.333332f;
     }
     if (1.0f < beam_strength) {
@@ -179,8 +166,8 @@ void searchlight_drone_draw(SearchlightDrawMoby *moby) {
             cone_quad.v[3].y = searchlight_cone_jitter_table[(m + 12) % 16] * h;
             cone_quad.v[3].z = searchlight_cone_jitter_table[m] * h;
             fx_quad_draw(&cone_quad, &mtx[0], 0);
-            *(Q_003ABBD8 *)&cone_quad.v[0] = *(Q_003ABBD8 *)&cone_quad.v[1];
-            *(Q_003ABBD8 *)&cone_quad.v[2] = *(Q_003ABBD8 *)&cone_quad.v[3];
+            cone_quad.v[0] = cone_quad.v[1];
+            cone_quad.v[2] = cone_quad.v[3];
         }
         {
             f32 a, b, c, u, v, d, e, f, g, s, w, *T;
@@ -243,10 +230,10 @@ void searchlight_drone_draw(SearchlightDrawMoby *moby) {
             h = 0.5f - ff * 0.3f;
             pos.z = -ff + 0.4f;
             col = ((s32)((1.0f - ff) * 128.0f) << 24) | 0x804000;
-            *(Q_003ABBD8 *)&glow_quad.v[3] = *(Q_003ABBD8 *)&pos;
-            *(Q_003ABBD8 *)&glow_quad.v[2] = *(Q_003ABBD8 *)&pos;
-            *(Q_003ABBD8 *)&glow_quad.v[1] = *(Q_003ABBD8 *)&pos;
-            *(Q_003ABBD8 *)&glow_quad.v[0] = *(Q_003ABBD8 *)&pos;
+            glow_quad.v[3] = pos;
+            glow_quad.v[2] = pos;
+            glow_quad.v[1] = pos;
+            glow_quad.v[0] = pos;
             glow_quad.v[0].x -= h;
             glow_quad.v[1].y -= h;
             glow_quad.v[2].y += h;

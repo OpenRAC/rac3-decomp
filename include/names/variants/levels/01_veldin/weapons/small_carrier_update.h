@@ -14,5 +14,7 @@
 #define moby_array_b D_L01_001E001C_b
 #undef map_path_table_003BCDF8
 #define map_path_table_003BCDF8 D_L01_0021F6C0_003BCDF8
+#undef moby_remove
+#define moby_remove func_L01_00439300
 
 #endif

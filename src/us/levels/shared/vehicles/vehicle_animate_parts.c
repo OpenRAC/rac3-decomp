@@ -1,38 +1,39 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_vehicles.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 
-/* NTSC-U counterpart of func_L18_00352D30 (src/levels/shared/L18_00352AF8.c): 0.0523599 -> 0.0436332; 0.00349066 -> 0.00242407; 0.0349066 -> 0.0290888; 0.0288 -> 0.02; 0.216 -> 0.15; 0.01152 -> 0.008; 0.288 -> 0.2 */
+/*
+ * NTSC-U version of `vehicle_animate_parts` in
+ * src/levels/shared/vehicles/vehicle_exhaust_update.c. Constants changed from PAL to NTSC-U:
+ * 0.0523599 -> 0.0436332; 0.00349066 -> 0.00242407; 0.0349066 -> 0.0290888; 0.0288 -> 0.02; 0.216
+ * -> 0.15; 0.01152 -> 0.008; 0.288 -> 0.2.
+ */
 #include "vu0.h"
-typedef int u128_t __attribute__((mode(TI)));
-extern f32 func_003893C8(f32, f32);
+#include "structs/hero.h"
+#include "structs/vehicles_types.h"
+#include "structs/pad.h"
+extern f32 angle_sub_us(f32, f32);
 
 /* localdecomp:start func_L18_00352128 */
-typedef struct {
-    u32 flag;
-    u8 pad[0x1C];
-} VehicleAnimInvertOption;
-typedef struct {
-    u8 p0[0x2260];
-    f32 x2260;
-    f32 x2264;
-    u8 p2268[0x25C4 - 0x2268];
-    s32 x25C4;
-} VehicleAnimHeroView;
-extern VehicleAnimHeroView D_001A4BE0_00352128;
+extern struct Hero D_001A4BE0_00352128;
 extern u8 *hero_pad_us;
 extern u8 camera_setting_us[];
-extern VehicleAnimInvertOption camera_invert_h_options_us[];
-extern f32 func_003BEBF8(f32 *, f32, f32);
-extern void vehicle_exhaust_update(u8 *);
-extern f32 func_003893C8(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_00389018(void *, s32, f32);
+extern VehicleCameraMoveView camera_invert_h_options_us[];
+extern f32 approach_float_us(f32 *, f32, f32);
+extern void vehicle_exhaust_update_us(struct Moby *);
+extern f32 angle_add_us(f32, f32);
+extern void quat_from_axis_rotation_us(void *, s32, f32);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
-extern void func_003BEA80(void *, void *);
+extern void matrix_from_angles_xyz_us(void *, void *);
 
-void vehicle_animate_parts(u8 *o) {
-    u8 *p;
-    u8 *cam;
+/* Animates the vehicle's moving parts from the pad sticks while the hero rides it (and settles
+   them otherwise), then emits the exhaust. */
+void vehicle_animate_parts_us(struct Moby *o) {
+    struct VehicleVars *p;
+    struct Pad *cam;
     f32 a;
     f32 b;
     f32 c;
@@ -43,15 +44,15 @@ void vehicle_animate_parts(u8 *o) {
     f32 t;
     s32 sel;
 
-    p = *(u8 **)(o + 0x68);
+    p = o->pvar;
     a = 0.0f;
     b = 0.0f;
     c = 0.0f;
     cam = hero_pad_us;
-    if (D_001A4BE0_00352128.x25C4 != 0x31) {
-        func_003BEBF8((f32 *)(p + 0x390), 0.0436332338f, 0.00242406852f);
+    if (D_001A4BE0_00352128.state != 0x31) {
+        approach_float_us(&p->unk_390, 0.0436332338f, 0.00242406852f);
     } else {
-        x = D_001A4BE0_00352128.x2260;
+        x = D_001A4BE0_00352128.stick_x;
         ax = fabs_asm(x);
         if (x > 0.0f) {
             b = ax * -0.6f;
@@ -59,7 +60,7 @@ void vehicle_animate_parts(u8 *o) {
             a = ax * -0.6f;
         }
         c = x * 0.3f;
-        x = D_001A4BE0_00352128.x2264;
+        x = D_001A4BE0_00352128.stick_y;
         ax = fabs_asm(x);
         if (x > 0.0f) {
             z = ax * 0.5f;
@@ -72,13 +73,13 @@ void vehicle_animate_parts(u8 *o) {
         }
         sel = camera_setting_us[0];
         s = 1.0f;
-        if (camera_invert_h_options_us[sel].flag != 0) {
+        if (*(u32 *)&camera_invert_h_options_us[sel].v != 0) {
             s = -1.0f;
         }
         if (sel == 0) {
             s = 1.0f;
         }
-        x = *(f32 *)(cam + 0x100) * s;
+        x = cam->analog[0] * s;
         ax = fabs_asm(x);
         if (x > 0.0f) {
             b += ax * -0.6f;
@@ -106,25 +107,25 @@ void vehicle_animate_parts(u8 *o) {
         if (c < -0.3f) {
             c = -0.3f;
         }
-        if (*(s32 *)(p + 0x3BC) == 0) {
+        if (p->unk_3BC == 0) {
             t = b;
             b = a;
             a = t;
         }
     }
-    vehicle_exhaust_update(o);
-    *(f32 *)(p + 0x388) = func_003893C8(*(f32 *)(p + 0x388), *(f32 *)(p + 0x390));
-    *(f32 *)(p + 0x38C) = func_00389380(*(f32 *)(p + 0x38C), *(f32 *)(p + 0x390));
-    func_00389018(p + 0xA0, 2, *(f32 *)(p + 0x388));
-    func_00389018(p + 0xE0, 2, *(f32 *)(p + 0x38C));
-    func_003BEBF8((f32 *)(p + 0x394), b, 0.0290888231f);
-    func_003BEBF8((f32 *)(p + 0x39C), a, 0.0290888231f);
-    func_00389018(p + 0x120, 1, *(f32 *)(p + 0x394));
-    func_00389018(p + 0x160, 1, *(f32 *)(p + 0x39C));
-    t = func_00389380(*(f32 *)(p + 0x350), *(f32 *)(p + 0x2B4));
-    angle_spring(p + 0x2C4, -t, p + 0x3A4, 0.0199999996f, 0.150000006f, 0.0290888231f, 0);
-    angle_spring(p + 0x2C8, *(s32 *)(p + 0x3BC) != 0 ? -c : c, p + 0x3A8, 0.00800000038f, 0.200000003f, 0.0290888231f, 0);
-    func_003BEA80(p + 0x1A0, p + 0x2C0);
-    *(u128_t *)(p + 0x1E0) = *(u128_t *)(p + 0x1A0);
+    vehicle_exhaust_update_us(o);
+    p->unk_388 = angle_sub_us(p->unk_388, p->unk_390);
+    p->unk_38C = angle_add_us(p->unk_38C, p->unk_390);
+    quat_from_axis_rotation_us(p->unk_A0, 2, p->unk_388);
+    quat_from_axis_rotation_us(p->unk_E0, 2, p->unk_38C);
+    approach_float_us(&p->unk_394, b, 0.0290888231f);
+    approach_float_us(&p->unk_39C, a, 0.0290888231f);
+    quat_from_axis_rotation_us(p->unk_120, 1, p->unk_394);
+    quat_from_axis_rotation_us(p->unk_160, 1, p->unk_39C);
+    t = angle_add_us(p->unk_350, p->unk_2B0.y);
+    angle_spring(&p->angles.y, -t, &p->direction_3A4, 0.0199999996f, 0.150000006f, 0.0290888231f, 0);
+    angle_spring(&p->angles.z, p->unk_3BC != 0 ? -c : c, &p->direction_3A8, 0.00800000038f, 0.200000003f, 0.0290888231f, 0);
+    matrix_from_angles_xyz_us(&p->quat, &p->angles);
+    p->quat2 = p->quat;
 }
 /* localdecomp:end func_L18_00352128 */

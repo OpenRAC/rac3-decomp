@@ -2,44 +2,48 @@
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/check_cache_lookup_a.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L40_00449788 */
 typedef struct {
-    u8 x0;
-    u8 x1;
+    u8 unk_00;
+    u8 unk_01;
     u16 id;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
 } CheckRangeEntry;
 extern CheckRangeEntry check_cache_table_00449788[];
 extern CheckRangeEntry check_cache_table_second[];
 
-/* check_cache_lookup_a: looks a request id up in one of the two cache tables, by its low six
-   bits (`check_cache_table` below 16, `check_cache_table_second` above). When the entry holds that id and has its
-   answer, writes the answer to the output and returns 1. */
-s32 check_cache_lookup_a(s32 id, u8 *out) {
+/*
+ * Looks a request id up in one of the two cache tables, by its low six bits (`check_cache_table`
+ * below 16, `check_cache_table_second` above). When the entry holds that id and has its answer,
+ * writes the answer to the output and returns 1.
+ */
+s32 check_cache_lookup_a(s32 id, struct CheckCacheLookupRecord *out) {
     s32 slot = id & 0x3F;
 
     if (slot >= 16) {
         slot -= 16;
         if (check_cache_table_second[slot].id == id) {
-            if (check_cache_table_second[slot].x4 == check_cache_table_second[slot].xC) {
-                *(s32 *)out = check_cache_table_second[slot].x10;
+            if (check_cache_table_second[slot].unk_04 == check_cache_table_second[slot].unk_0C) {
+                out->unk_00 = check_cache_table_second[slot].unk_10;
                 return 1;
             }
         }
     } else {
         if (check_cache_table_00449788[slot].id == id) {
-            if (check_cache_table_00449788[slot].x1 != 0) {
-                if (check_cache_table_00449788[slot].x4 == check_cache_table_00449788[slot].x8) {
-                    *(s32 *)out = check_cache_table_00449788[slot].x10;
+            if (check_cache_table_00449788[slot].unk_01 != 0) {
+                if (check_cache_table_00449788[slot].unk_04 == check_cache_table_00449788[slot].unk_08) {
+                    out->unk_00 = check_cache_table_00449788[slot].unk_10;
                     return 1;
                 }
             } else {
-                if (check_cache_table_00449788[slot].x4 == check_cache_table_00449788[slot].xC) {
-                    *(s32 *)out = check_cache_table_00449788[slot].x10;
+                if (check_cache_table_00449788[slot].unk_04 == check_cache_table_00449788[slot].unk_0C) {
+                    out->unk_00 = check_cache_table_00449788[slot].unk_10;
                     return 1;
                 }
             }
@@ -61,7 +65,7 @@ typedef struct {
     u8 pad0[6];
     s16 count;
     u8 pad8[4];
-    s32 xC;
+    s32 unk_0C;
     u8 pad10[0x190];
     CheckSegment arr[1];
 } CheckSegmentTable;
@@ -84,10 +88,12 @@ static __inline__ s32 adv_00449828(CheckSegmentTable *table, s32 position, s32 *
     return position;
 }
 
-/* check_decode_range: turns a request code into a range of the game data. An odd code gives the
-   start and length directly; an even one is looked up in the segment table `check_segment_table`,
-   stepping through its segments. Fills in the range's start and end and the segment index
-   (0xFFFF for a direct range). Returns 1 when a direct range wraps past 0x2000000. */
+/*
+ * Turns a request code into a range of the game data. An odd code gives the start and length
+ * directly; an even one is looked up in the segment table `check_segment_table`, stepping through
+ * its segments. Fills in the range's start and end and the segment index (0xFFFF for a direct
+ * range). Returns 1 when a direct range wraps past 0x2000000.
+ */
 u8 check_decode_range(void *code, s32 *start_out, s32 *end_out, u16 *segment_out) {
     s32 wrapped = 0;
     s32 start_offset;
@@ -115,14 +121,14 @@ u8 check_decode_range(void *code, s32 *start_out, s32 *end_out, u16 *segment_out
         idx = -1;
         *segment_out = idx;
     } else {
-        start = (s32)(func_001306F8(check_segment_table.xC, ((u32)code >> 4) & 0xFFFF) >> 16) & ~7;
+        start = (s32)(func_001306F8(check_segment_table.unk_0C, ((u32)code >> 4) & 0xFFFF) >> 16) & ~7;
         start += check_segment_table.arr[0].a;
         start_segment = &segments[0];
         segments[0] = 0;
         start = adv_00449828(&check_segment_table, start, start_segment);
         segments[1] = segments[0];
         end_segment = &segments[1];
-        end = ((check_segment_table.xC >> 11) << 3) + ((((check_segment_table.xC >> 11) << 3) + ((u32)code >> 20)) << 8) + start;
+        end = ((check_segment_table.unk_0C >> 11) << 3) + ((((check_segment_table.unk_0C >> 11) << 3) + ((u32)code >> 20)) << 8) + start;
         end = adv_00449828(&check_segment_table, end, end_segment);
         *start_out = start;
         *end_out = end;
@@ -133,23 +139,16 @@ u8 check_decode_range(void *code, s32 *start_out, s32 *end_out, u16 *segment_out
 /* localdecomp:end func_L40_00449828 */
 
 /* localdecomp:start func_L40_00449A38 */
-typedef struct {
-    u8 b0;
-    u8 b1;
-    s16 id;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
-} E_00449A38;
 extern s32 check_value_id_base;
 extern s32 D_001D6D10_sda;
-extern E_00449A38 check_cache_table[];
+extern struct CheckCacheTable check_cache_table[];
 extern u8 check_decode_range(void *, s32 *, s32 *, u16 *);
 
-/* check_range_is_new: decodes a request code (check_decode_range) and checks that the range is
-   not already in the 16-entry cache, filling the outputs when start_out is given. Also returns 0
-   when the cache ring is full. Returns 1 when the range is new. */
+/*
+ * Decodes a request code (check_decode_range) and checks that the range is not already in the
+ * 16-entry cache, filling the outputs when start_out is given. Also returns 0 when the cache ring
+ * is full. Returns 1 when the range is new.
+ */
 s32 check_range_is_new(void *code, s32 *start_out, s32 *end_out, u16 *segment_out, u8 *wrapped_out) {
     u16 segment;
     s32 start;
@@ -162,7 +161,7 @@ s32 check_range_is_new(void *code, s32 *start_out, s32 *end_out, u16 *segment_ou
     }
     wrapped = check_decode_range(code, &start, &end, &segment);
     for (i = 0; i < 16; i++) {
-        if (start == check_cache_table[i].w8 && end == check_cache_table[i].wC) {
+        if (start == check_cache_table[i].unk_08 && end == check_cache_table[i].unk_0C) {
             return 0;
         }
     }

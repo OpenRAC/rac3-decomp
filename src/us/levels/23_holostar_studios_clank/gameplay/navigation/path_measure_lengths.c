@@ -1,16 +1,33 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_23.h"
 #include "names/us/levels/shared.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L23_003B7530 (src/levels/23_holostar_studios_clank/L23_003B7530.c) */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
 typedef struct {
-    u8 pad0[0x30]; u8 a30[0x3C]; s32 w6C; f32 f70; s32 w74; s32 w78; u8 pad7C[4]; V4 pos80;
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ u8 unk_30[0x3C];
+    /* 0x6C */ s32 unk_6C;
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ u8 pad7C[4];
+    /* 0x80 */ PathMeasureLengthsView pos80;
 } BobbingPlatformVars;
-typedef struct { u8 pad0[0x10]; s32 w10; u8 pad14[0x44 - 0x14]; u16 h44; } BobbingPlatformClass;
 typedef struct {
-    u8 pad0[0x10]; V4 pos; u8 b20; u8 pad21[3]; BobbingPlatformClass *p24; u8 pad28[0xC]; u16 h34;
-    u8 pad36[0x68 - 0x36]; BobbingPlatformVars *vars; u8 pad6C[0x98 - 0x6C]; s32 w98; u8 pad9C[0xF0 - 0x9C]; u8 aF0[0x10];
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ PathMeasureLengthsView pos;
+    /* 0x20 */ u8 state;
+    /* 0x21 */ u8 pad21[3];
+    /* 0x24 */ BobbingPlatformClass *pclass;
+    /* 0x28 */ u8 pad28[0xC];
+    /* 0x34 */ u16 mode_flags;
+    /* 0x36 */ u8 pad36[0x68 - 0x36];
+    /* 0x68 */ BobbingPlatformVars *vars;
+    /* 0x6C */ u8 pad6C[0x98 - 0x6C];
+    /* 0x98 */ s32 collision;
+    /* 0x9C */ u8 pad9C[0xF0 - 0x9C];
+    /* 0xF0 */ u8 rotation[0x10];
 } BobbingPlatformMoby;
 
 /* localdecomp:start func_L23_003B5BB8 */
@@ -19,9 +36,9 @@ extern s32 D_L23_001D6694_003B5BB8;
 __asm__(".extern D_L23_001D6694_003B5BB8, 16");
 extern s32 frame_counter_holostar;
 extern void moby_sounds_stop(void *, s32);
-extern f32 func_00389410(f32);
-extern f32 func_00388978(f32);
-extern void func_003BF838(void *, void *, void *, void *);
+extern f32 angle_wrap_us(f32);
+extern f32 fast_sin_us(f32);
+extern void moby_record_motion_us(void *, void *, void *, void *);
 
 /* Updates a bobbing moby: syncs its flags with its parent, on first call stores its base position,
  * then moves it up and down along a sine with its stored period and amplitude and applies the delta
@@ -29,35 +46,35 @@ extern void func_003BF838(void *, void *, void *, void *);
 void bobbing_platform_update_holostar_us(BobbingPlatformMoby *m)
 {
     BobbingPlatformVars *v = m->vars;
-    V4 a;
-    V4 b;
-    V4 c;
+    PathMeasureLengthsView a;
+    PathMeasureLengthsView b;
+    PathMeasureLengthsView c;
 
     if (D_L23_001D6694_003B5BB8 == 2) {
-        m->w98 = 0;
-        m->h34 = (m->h34 | 0x41) & ~0x1000;
+        m->collision = 0;
+        m->mode_flags = (m->mode_flags | 0x41) & ~0x1000;
         moby_sounds_stop(m, 1);
     } else {
-        m->h34 &= ~0x41;
-        m->h34 |= m->p24->h44 & 0x1000;
-        m->w98 = m->p24->w10;
+        m->mode_flags &= ~0x41;
+        m->mode_flags |= m->pclass->unk_44 & 0x1000;
+        m->collision = m->pclass->collision;
     }
-    if (m->b20 == 0) {
-        if (v->w74 < 10) {
-            v->w74 = v->w74 * 60.0f;
+    if (m->state == 0) {
+        if (v->unk_74 < 10) {
+            v->unk_74 = v->unk_74 * 60.0f;
         }
-        if (v->w78 < 10) {
-            v->w78 = v->w78 * 60.0f;
+        if (v->unk_78 < 10) {
+            v->unk_78 = v->unk_78 * 60.0f;
         }
         v->pos80 = m->pos;
-        v->w6C |= 1;
-        m->b20 = 1;
+        v->unk_6C |= 1;
+        m->state = 1;
     }
     a = m->pos;
     b = v->pos80;
-    b.z += func_00388978(func_00389410((f32)((frame_counter_holostar + v->w78) % v->w74) / (f32)v->w74 * 6.2831855f)) * v->f70;
+    b.z += fast_sin_us(angle_wrap_us((f32)((frame_counter_holostar + v->unk_78) % v->unk_74) / (f32)v->unk_74 * 6.2831855f)) * v->unk_70;
     m->pos = b;
     vec_sub_ab(&c, &b, &a);
-    func_003BF838(v->a30, &c, m->aF0, m->aF0);
+    moby_record_motion_us(v->unk_30, &c, m->rotation, m->rotation);
 }
 /* localdecomp:end func_L23_003B5BB8 */

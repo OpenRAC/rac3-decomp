@@ -10,7 +10,5 @@
 #define gui_sprite_class_id_g D_001D9760_g
 #undef gui_text_box_class_id_g
 #define gui_text_box_class_id_g D_001D97C0_g
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

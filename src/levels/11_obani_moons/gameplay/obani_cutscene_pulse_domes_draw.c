@@ -1,19 +1,18 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L11_003FCBD0 */
-typedef int q_3FCBD0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3FCBD0;
 /* No size hint for the three level tables: gcc treats them as small data (one-insn `la`),
    Ps2EeAs does not know their size and expands each `la` to lui/addiu. */
-extern V4_3FCBD0 obani_cutscene_dome_matrix[] __attribute__((section(".sdata")));
-extern q_3FCBD0 obani_cutscene_dome_position[] __attribute__((section(".sdata")));
+extern vu0_v4 obani_cutscene_dome_matrix[] __attribute__((section(".sdata")));
+extern vu0_q obani_cutscene_dome_position[] __attribute__((section(".sdata")));
 extern s32 obani_cutscene_dome_tints[] __attribute__((section(".sdata")));
 extern u8 obani_dome_rotation_matrix[];
 extern s32 obani_cutscene_dome_frame;
 extern s32 obani_scene_frame[];
-extern q_3FCBD0 D_001D6B20_sda[] __attribute__((section(".sdata")));
+extern vu0_q D_001D6B20_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D6B20_sda, 4");
 extern void mat4_from_mat3(void *, void *);
 extern s32 rand_below(s32);

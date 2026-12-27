@@ -3,12 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/camera.h"
+#include "structs/camera_types.h"
 
 /* declared by functions of L39_00569868.c, which this file was cut from */
 typedef int q128_00569868 __attribute__((mode(TI)));
-typedef struct { u8 pad[1120]; } Entry_00569868;
-extern Entry_00569868 mp_game_cameras[];
-extern void camera_rise_target(Entry_00569868 *entry, q128_00569868 *target, f32 height, s32 from_ground);
+extern struct GameCamera mp_game_cameras[];
+extern void camera_rise_target(struct GameCamera *entry, q128_00569868 *target, f32 height, s32 from_ground);
 extern s32 timer_tick_short(u8 *);
 
 /* localdecomp:start func_L39_00569EB0 */
@@ -23,9 +24,9 @@ typedef struct {
     q_00569EB0 height_start;    /* +0x20 */
     q_00569EB0 rise_target;     /* +0x30 */
     u8 pad40[0x60 - 0x40];
-    q_00569EB0 x60;             /* +0x60 */
+    q_00569EB0 unk_60;             /* +0x60 */
     u8 pad70[0xD0 - 0x70];
-    f32 fD0;
+    f32 look_height;
     u8 padD4[0xE4 - 0xD4];
     u8 mode;                    /* +0xE4 */
     u8 old_mode;
@@ -37,9 +38,9 @@ typedef struct {
     u8 padF6;
     u8 rise_tick;               /* +0xF7 */
     u8 padF8[0x10E - 0xF8];
-    u8 b10E;
-    s8 c10F;
-} CameraVerticalState;
+    u8 unk_10E;
+    s8 unk_10F;
+} CameraFollowVerticalCameraVerticalState;
 
 typedef struct {
     u8 pad0[0x20];
@@ -47,38 +48,25 @@ typedef struct {
     u8 pad22[0x44 - 0x22];
     f32 view_ease_rate;
     u8 pad48[0x60 - 0x48];
-    CameraVerticalState v;
-} MpFollowData;
+    CameraFollowVerticalCameraVerticalState v;
+} CameraFollowVerticalMpFollowData;
 
 typedef struct {
     q_00569EB0 position;
     u8 pad10[0x30 - 0x10];
-    u8 x30[0x10];
+    u8 unk_30[0x10];
     q_00569EB0 view_from;
     u8 pad50[0x70 - 0x50];
-    MpFollowData *follow;
+    CameraFollowVerticalMpFollowData *follow;
     u8 pad74[0x94 - 0x74];
     s32 player;
 } MpVerticalCamera;
 
-typedef struct {
-    u8 pad0[0x100];
-    s32 state;
-    u8 pad104[0x114 - 0x104];
-    f32 f114;
-    u8 pad118[0x120 - 0x118];
-    s16 h120;
-    s16 h122;
-    s16 h124;
-    u8 pad126[0x128 - 0x126];
-    s16 h128;
-    u8 b12A;
-} MpCameraHeroState;
 
 typedef struct {
-    q_00569EB0 x00;
-    q_00569EB0 x10;
-    q_00569EB0 x20;
+    q_00569EB0 unk_00;
+    q_00569EB0 unk_10;
+    q_00569EB0 unk_20;
     q_00569EB0 up;
 } CameraHeroBasis;
 
@@ -86,8 +74,8 @@ typedef struct {
     u8 pad0[0x60];
     CameraHeroBasis m;
     u8 padA0[0x150 - 0xA0];
-    MpCameraHeroState ratchet;
-    u8 pad[0x460 - 0x150 - sizeof(MpCameraHeroState)];
+    CameraFollowVerticalMpCameraHeroState ratchet;
+    u8 pad[0x460 - 0x150 - sizeof(CameraFollowVerticalMpCameraHeroState)];
 } MpCameraEntry;
 
 __asm__(".extern D_L39_002429BC, 16");
@@ -105,50 +93,51 @@ extern f32 camera_head_angle(void *, f32);
 extern s32 camera_ground_below(void *, void *, s32);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 
+/* Moves the camera up or down after the hero, more softly while the hero jumps. */
 void camera_follow_vertical_mp(MpVerticalCamera *cam, q_00569EB0 *out) {
-    MpFollowData *follow = cam->follow;
-    CameraVerticalState *v = &follow->v;
+    CameraFollowVerticalMpFollowData *follow = cam->follow;
+    CameraFollowVerticalCameraVerticalState *v = &follow->v;
     MpCameraEntry *entry = &((MpCameraEntry *)mp_game_cameras)[cam->player];
-    MpCameraHeroState *ratchet = &entry->ratchet;
+    CameraFollowVerticalMpCameraHeroState *ratchet = &entry->ratchet;
     CameraHeroBasis *m = &entry->m;
     vu0_v4 target[2];   /* the follow point, then the hero's point */
     s32 flag;
     f32 dot;
     f32 angle;
 
-    if (vec3_dot(&m->x20, &m->up) < 0.999f || non_flat_gravity_mp != 0) {
-        v->b10E = 1;
+    if (vec3_dot(&m->unk_20, &m->up) < 0.999f || non_flat_gravity_mp != 0) {
+        v->unk_10E = 1;
         if (non_flat_gravity_mp != 0) {
-            v->c10F = (camera_custom_gravity_frames_mp * 5 + 2) / 6;
-        } else if (v->c10F <= 0) {
-            v->c10F = (camera_tilted_up_frames_mp * 5 + 2) / 6;
+            v->unk_10F = (camera_custom_gravity_frames_mp * 5 + 2) / 6;
+        } else if (v->unk_10F <= 0) {
+            v->unk_10F = (camera_tilted_up_frames_mp * 5 + 2) / 6;
         } else {
-            v->c10F += 2;
-            if (v->c10F > (camera_tilted_up_frames_mp * 5 + 2) / 6) {
-                v->c10F = (camera_tilted_up_frames_mp * 5 + 2) / 6;
+            v->unk_10F += 2;
+            if (v->unk_10F > (camera_tilted_up_frames_mp * 5 + 2) / 6) {
+                v->unk_10F = (camera_tilted_up_frames_mp * 5 + 2) / 6;
             }
         }
     }
-    if (ratchet->h124 != 0 || non_flat_gravity_mp != 0 || (v->b10E != 0 && ratchet->h122 != 0)) {
+    if (ratchet->unk_124 != 0 || non_flat_gravity_mp != 0 || (v->unk_10E != 0 && ratchet->unk_122 != 0)) {
         dot = vec3_dot(v, &m->up);
         vec_scale(&v->height, &m->up, dot);
         v->height_start = v->height;
         *out = v->height;
         if (v->mode == 5 || v->mode == 6 || v->mode == 7 || v->mode == 3) {
-            camera_rise_target((Entry_00569868 *)entry, &v->rise_target, 1.5f, 1);
+            camera_rise_target((struct GameCamera *)entry, &v->rise_target, 1.5f, 1);
         }
     }
     camera_hero_position(cam, &target[0]);
     if (ratchet->state == 0x76) {
         vec_scale(out, &m->up, vec3_dot(v, &m->up));
         vec_sub_ab(v, v, out);
-        vec_scale(out, &m->up, vec3_dot(&m->up, &v->x60));
+        vec_scale(out, &m->up, vec3_dot(&m->up, &v->unk_60));
         v->height = *out;
         if (v->mode != 11) {
             v->mode = 11;
             cam->view_from = cam->position;
             {
-                MpFollowData *f = cam->follow;
+                CameraFollowVerticalMpFollowData *f = cam->follow;
                 f->view_ease_frames = 75;
                 f->view_ease_rate = 1.0f / f->view_ease_frames;
             }
@@ -158,14 +147,14 @@ void camera_follow_vertical_mp(MpVerticalCamera *cam, q_00569EB0 *out) {
     switch (v->mode) {
     case 2:
         if (ratchet->state == 0x11 ||
-            (ratchet->b12A != 0 && ratchet->f114 > 0.2f &&
-             ((angle = camera_head_angle(cam, v->fD0)) < -0.01f || angle > 1.5707964f))) {
+            (ratchet->unk_12A != 0 && ratchet->unk_114 > 0.2f &&
+             ((angle = camera_head_angle(cam, v->look_height)) < -0.01f || angle > 1.5707964f))) {
             v->mode = 1;
             v->blend_frames = 10;
             v->blend_rate = 1.0f / v->blend_frames;
         }
         flag = 0;
-        if (ratchet->h120 != 0 && (ratchet->b12A == 0 || ratchet->h128 >= 16)) {
+        if (ratchet->unk_120 != 0 && (ratchet->unk_12A == 0 || ratchet->unk_128 >= 16)) {
             flag = 1;
         } else if (camera_ground_below(entry, &target[1], 1) != 1) {
             flag = 1;
@@ -188,7 +177,7 @@ void camera_follow_vertical_mp(MpVerticalCamera *cam, q_00569EB0 *out) {
     case 6:
     case 7:
         vec3_lerp(&v->height, &v->rise_target, &v->height_start, v->rise_frames * v->rise_rate);
-        if (v->rise_tick == 0 && coll_sphere_push(cam->x30, 0x12, 0, 0.2f)) {
+        if (v->rise_tick == 0 && coll_sphere_push(cam->unk_30, 0x12, 0, 0.2f)) {
             v->rise_tick = 1;
             v->rise_target = v->height;
         }

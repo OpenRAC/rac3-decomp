@@ -11,18 +11,17 @@
 #include "names/levels/single/d_l01_0021de20.h"
 #include "names/levels/single/d_l01_0021f6c0.h"
 #include "names/variants/levels/shared/gameplay/controller_update_target.h"
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/hero.h"
+#include "structs/cuboid.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u8 pad[148];
-    u8 *(*fn)(u8 *);
-} ActorClassTable;
 typedef void (*Fn_335C70)(u8 *);
-typedef struct {
-    u8 pad[0x1E];
-    u16 flags;
-} HitDamageRecord;
 
 /* declared by earlier blocks of L01_003326A8.c, which this file was cut from */
 extern u8 *moby_array;
@@ -43,14 +42,14 @@ void controller_scale_health_damage(u8 *orders, u8 *actor_data) {
     s32 scaled;
     s32 level = level_current;
 
-    if (*(s8 *)(orders + 0x8e) != -1) {
-        scaled = (s32)((f32)*(s8 *)(orders + 0x8e) *
+    if (((struct ControllerOrders *)orders)->unk_8E != -1) {
+        scaled = (s32)((f32)((struct ControllerOrders *)orders)->unk_8E *
                   (level == 7 && annihilation_alt_scale_flag[0] ? challenge_health_scale_alt : challenge_health_scales[level]));
-        *(s16 *)(actor_data + 0x34) = scaled;
-        *(f32 *)(actor_data + 0x30) = *(s8 *)(orders + 0x8e);
+        ((struct ControllerActorData *)actor_data)->scaled = scaled;
+        ((struct ControllerActorData *)actor_data)->unk_30 = ((struct ControllerOrders *)orders)->unk_8E;
     }
     level = level_current;
-    scaled_byte = (s32)(*(f32 *)(orders + 0x80) *
+    scaled_byte = (s32)(((struct ControllerOrders *)orders)->unk_80 *
               (level == 7 && annihilation_alt_scale_flag[0] ? challenge_damage_scale_alt : challenge_damage_scales[level]));
     if (scaled_byte > 255)
         scaled_byte = 255;
@@ -64,20 +63,31 @@ extern void enemy_find_target(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
 extern s32 timer_tick(u8 *);
 extern s32 rand_int(s32, s32);
 
+typedef struct {
+    /* 0x000 */ u8 pad_00[0xB0];
+    /* 0x0B0 */ vu0_q unk_B0;
+    /* 0x0C0 */ u8 pad_C0[0x340];
+    /* 0x400 */ vu0_q unk_400;
+    /* 0x410 */ vu0_q unk_410;
+    /* 0x420 */ u8 pad_420[0x80];
+    /* 0x4A0 */ vu0_q unk_4A0;
+} ControllerUpdateTargetActorData;
+
+
 /* Updates the actor's target search, with the orders' first area and radius while the alert
    timer (vars +0x64) is zero and the second pair otherwise. Returns 1 when a target is found
    (restarting the timer), 2 while the timer still runs without one, else 0. */
-s32 controller_update_target(u8 *controller, u8 *vars, u8 *actor, u8 *actor_data, s32 orders_moby, u8 *orders) {
-    if (*(s32 *)(vars + 100) == 0) {
-        enemy_find_target(actor, *(s32 *)(orders + 80), 0, 0, 1, 1, 3, 0, orders[156] != 0, 0, *(f32 *)(orders + 84), 10.0f, 1.0f);
+s32 controller_update_target(u8 *controller, u8 *vars, u8 *actor, ControllerUpdateTargetActorData *actor_data, s32 orders_moby, u8 *orders) {
+    if (((struct OrderVars *)vars)->timer_64 == 0) {
+        enemy_find_target(actor, ((struct OrderOrders *)orders)->zone_50, 0, 0, 1, 1, 3, 0, orders[156] != 0, 0, ((struct OrderOrders *)orders)->range_54, 10.0f, 1.0f);
     } else {
-        enemy_find_target(actor, *(s32 *)(orders + 88), 0, 0, 1, 1, 3, 0, orders[156] != 0, 0, *(f32 *)(orders + 92), 10.0f, 1.0f);
+        enemy_find_target(actor, ((struct OrderOrders *)orders)->zone_58, 0, 0, 1, 1, 3, 0, orders[156] != 0, 0, ((struct OrderOrders *)orders)->range_5C, 10.0f, 1.0f);
     }
-    if (*(s16 *)(actor_data + 196) != 1) {
+    if (((struct OrderActorData *)actor_data)->unk_C4 != 1) {
         return timer_tick(vars + 100) ? 0 : 2;
     }
-    *(s32 *)(vars + 100) = rand_int(300, 480);
-    *(s128 *)(actor_data + 1184) = *(s128 *)(actor_data + 176);
+    ((struct OrderVars *)vars)->timer_64 = rand_int(300, 480);
+    actor_data->unk_4A0 = actor_data->unk_B0;
     return 1;
 }
 /* localdecomp:end func_L01_00334250 */
@@ -86,20 +96,33 @@ s32 controller_update_target(u8 *controller, u8 *vars, u8 *actor, u8 *actor_data
 #include "vu0.h"
 /* PROVISIONAL, VU0 j-constraint form: the two hitdelta sequences interleave an addiu with the VU0 ops. */
 typedef struct {
-    u8 p0[0x198]; f32 height; u8 p19c[0x3f0-0x19c];
-    vu0_v4 waypoint, goal, spare, best;
-    u8 p1c0[4]; f32 best_distance; u8 p1c8[8]; s32 goal_moby;
+    /* 0x000 */ u8 unk_00[0x198];
+    /* 0x198 */ f32 height;
+    /* 0x19C */ u8 p19c[0x3f0-0x19c];
+    /* 0x3F0 */ vu0_v4 waypoint;
+    /* 0x400 */ vu0_v4 goal;
+    /* 0x410 */ vu0_v4 spare;
+    /* 0x420 */ vu0_v4 best;
+    /* 0x430 */ u8 p1c0[4];
+    /* 0x434 */ f32 best_distance;
+    /* 0x438 */ u8 p1c8[8];
+    /* 0x440 */ s32 goal_moby;
 } ControllerWaypointActorData;
-typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x48]; ControllerWaypointActorData *state; } ControllerWaypointActor;
-typedef struct { u8 p0[0x18]; s32 handle; u8 p1c[4]; vu0_v4 pos; } ControllerWaypointCollResult;
-extern ControllerWaypointCollResult coll_result;
-typedef struct { u8 p0[0xD0]; vu0_v4 pos; u8 pE0[0x25C0-0xE0]; s32 handle; } ControllerWaypointHeroView;
-extern ControllerWaypointHeroView hero;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ vu0_v4 pos;
+    /* 0x20 */ u8 unk_20[0x48];
+    /* 0x68 */ ControllerWaypointActorData *state;
+} ControllerWaypointActor;
+extern struct CollResult coll_result;
+extern struct Hero hero;
 extern vu0_v4 coll_hit_point_l01;
-/* Picks the point the actor should walk to (data +0x3F0) to reach its goal (+0x400). If the line
-   to the goal is blocked by something else, it sweeps 10 to 100 degrees to both sides and takes
-   the first clear point at the goal's distance, at least min_length away; meanwhile it remembers
-   in +0x420 the far hit point of a blocked line. */
+/*
+ * Picks the point the actor should walk to (data +0x3F0) to reach its goal. If the line to the
+ * goal is blocked by something else, it sweeps 10 to 100 degrees to both sides and takes the first
+ * clear point at the goal's distance, at least min_length away; meanwhile it remembers in +0x420
+ * the far hit point of a blocked line.
+ */
 void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActorData *actor_data, f32 min_length) {
     extern void *moby_damage_record(s32);
     extern s32 coll_line(void *, void *, s32, void *, void *);
@@ -111,21 +134,21 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
     extern f32 vec_distance_xy(void *, void *);
 
     vu0_v4 from, to, test, delta, hitdelta;
-    u8 *goal_record;
+    struct Moby *goal_record;
     f32 swing_deg, heading, length, swing_rad, distance, hit_to_goal;
-    *(vu0_q *)&actor_data->waypoint = *(vu0_q *)&actor_data->goal;
-    *(vu0_q *)&from = *(vu0_q *)&actor->pos;
-    *(vu0_q *)&to = *(vu0_q *)&actor_data->goal;
+    actor_data->waypoint = actor_data->goal;
+    from = actor->pos;
+    to = actor_data->goal;
     from.z += actor_data->height;
     to.z += actor_data->height;
     goal_record = moby_damage_record(actor_data->goal_moby);
-    if (actor_data->goal_moby == hero.handle) {
-        *(vu0_q *)&to = *(vu0_q *)&hero.pos;
+    if (actor_data->goal_moby == (s32)hero.body_moby) {
+        to = hero.body_center;
     } else if (goal_record) {
-        to.z += *(f32 *)(goal_record + 0x10);
+        to.z += goal_record->position.x;
     }
     if (!coll_line(&from, &to, 0x10, actor, 0)) return;
-    if (coll_result.handle && coll_result.handle == actor_data->goal_moby) return;
+    if (coll_result.moby && (s32)coll_result.moby == actor_data->goal_moby) return;
     for (swing_deg = 10.0f; swing_deg <= 100.0f; swing_deg += 10.0f) {
         __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(delta) : "m"(to), "m"(from) : "vf1", "vf2");
         heading = fast_atan2(delta.x, delta.y);
@@ -140,11 +163,11 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
         if (test.y < 0.0f) test.y = 0.5f;
         if (test.z < 0.0f) test.z = 0.5f;
         if (!coll_line(&from, &test, 0x10, actor, 0)) {
-            *(vu0_q *)&actor_data->waypoint = *(vu0_q *)&test;
+            actor_data->waypoint = test;
             return;
         }
-        if (coll_result.handle && coll_result.handle == actor_data->goal_moby)
-            *(vu0_q *)&actor_data->waypoint = *(vu0_q *)&test;
+        if (coll_result.moby && (s32)coll_result.moby == actor_data->goal_moby)
+            actor_data->waypoint = test;
         {
             vu0_q hq1, hq2, hqr;
             __asm__("lqc2 %0, %1" : "=j"(hq1) : "m"(actor->pos));
@@ -157,7 +180,7 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
             hit_to_goal = vec_distance_xy(&coll_hit_point_l01, &actor_data->goal);
             if (hit_to_goal < vec_distance_xy(&actor_data->best, &actor_data->goal)) {
                 actor_data->best_distance = distance;
-                *(vu0_q *)&actor_data->best = *(vu0_q *)&coll_hit_point_l01;
+                actor_data->best = coll_hit_point_l01;
             }
         }
         swing_rad = -(swing_deg * 0.017453292f);
@@ -169,11 +192,11 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
         if (test.y < 0.0f) test.y = 0.5f;
         if (test.z < 0.0f) test.z = 0.5f;
         if (!coll_line(&from, &test, 0x10, actor, 0)) {
-            *(vu0_q *)&actor_data->waypoint = *(vu0_q *)&test;
+            actor_data->waypoint = test;
             return;
         }
-        if (coll_result.handle && coll_result.handle == actor_data->goal_moby)
-            *(vu0_q *)&actor_data->waypoint = *(vu0_q *)&test;
+        if (coll_result.moby && (s32)coll_result.moby == actor_data->goal_moby)
+            actor_data->waypoint = test;
         {
             vu0_q hq1, hq2, hqr;
             __asm__("lqc2 %0, %1" : "=j"(hq1) : "m"(actor->pos));
@@ -184,7 +207,7 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
         distance = vec_length_xy(&hitdelta);
         if (actor_data->best_distance < distance && swing_deg < 60.0f) {
             actor_data->best_distance = distance;
-            *(vu0_q *)&actor_data->best = *(vu0_q *)&coll_hit_point_l01;
+            actor_data->best = coll_hit_point_l01;
         }
     }
 }
@@ -198,22 +221,24 @@ typedef struct {
 extern s32 coll_line(void *from, void *to, s32 mask, void *skip, s32 t0);
 extern void *coll_hit_moby[];
 
-/* Checks the direct way to the goal (data +0x400) from just above the actor's position, both
-   raised by data +0x198. When nothing is in the way, or only the goal moby (+0x440), the
-   waypoint (+0x3F0) and +0x410 take the goal. */
-void actor_try_direct_waypoint(u8 *actor, u8 *actor_data)
+/*
+ * Checks the direct way to the goal (data +0x400) from just above the actor's position, both
+ * raised by data +0x198. When nothing is in the way, or only the goal moby, the waypoint and
+ * +0x410 take the goal.
+ */
+void actor_try_direct_waypoint(struct Moby *actor, u8 *actor_data)
 {
     Vec_3347C0 from;
     Vec_3347C0 to;
 
-    from = *(Vec_3347C0 *)(actor + 0x10);
-    to = *(Vec_3347C0 *)(actor_data + 0x400);
-    from.z = from.z + 0.1f + *(f32 *)(actor_data + 0x198);
-    to.z = to.z + *(f32 *)(actor_data + 0x198);
+    from = *(Vec_3347C0 *)&actor->position;
+    to = *(Vec_3347C0 *)&((ControllerUpdateTargetActorData *)actor_data)->unk_400;
+    from.z = from.z + 0.1f + ((struct OrderActorData *)actor_data)->unk_198;
+    to.z = to.z + ((struct OrderActorData *)actor_data)->unk_198;
     if (coll_line(&from, &to, 16, actor, 0) == 0 ||
-        (coll_hit_moby[0] != 0 && coll_hit_moby[0] == *(void **)(actor_data + 0x440))) {
-        *(u128_t *)(actor_data + 0x3F0) = *(u128_t *)(actor_data + 0x400);
-        *(u128_t *)(actor_data + 0x410) = *(u128_t *)(actor_data + 0x400);
+        (coll_hit_moby[0] != 0 && coll_hit_moby[0] == ((struct OrderActorData *)actor_data)->target)) {
+        *(u128_t *)&((struct OrderActorData *)actor_data)->goal = ((ControllerUpdateTargetActorData *)actor_data)->unk_400;
+        ((ControllerUpdateTargetActorData *)actor_data)->unk_410 = ((ControllerUpdateTargetActorData *)actor_data)->unk_400;
     }
 }
 /* localdecomp:end func_L01_003347C0 */
@@ -242,6 +267,12 @@ extern s32 moby_is_triggered(u8 *);
 extern s32 moby_state_entered(u8 *);
 extern void controller_apply_pending_order(u8 *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s8 unk_5C;
+} ControllerUpdateTargetVars;
+
+
 /* Evaluates the orders' conditions (bytes at orders +0x30 to +0x3B) and signals the linked mobys
    for each as met or not met: reference point reached, targets in an area or radius, class
    predicate, arrival, group wiped out, action finished, trigger, flags and visibility. Then
@@ -253,37 +284,37 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
     u8 *reference;
     u8 *target;
 
-    if (*(s8 *)(vars + 0x5C) != -1) {
+    if (((ControllerUpdateTargetVars *)vars)->unk_5C != -1) {
         return 1;
     }
-    conds = (s8 *)(orders + 0x30);
+    conds = (orders + 0x30);
     if (conds[0] != 0) {
         hit = 0;
-        if (*(s32 *)(orders + 0x4C) == -1) {
-            if (*(s32 *)(orders + 0x48) != -1) {
-                reference = moby_array + (*(s32 *)(orders + 0x48) << 8);
+        if (((struct OrderOrders *)orders)->moby_group_index == -1) {
+            if (((struct OrderOrders *)orders)->unk_48 != -1) {
+                reference = moby_array + (((struct OrderOrders *)orders)->unk_48 << 8);
             } else {
                 reference = hero_moby[0];
             }
-            if (*(s32 *)(orders + 0x40) != -1) {
-                hit = point_in_shape_group(reference + 0x10, *(s32 *)(orders + 0x40)) != 0;
-            } else if (0.0f < *(f32 *)(orders + 0x44)) {
-                if (vec_distance_xy(actor + 0x10, reference + 0x10) < *(f32 *)(orders + 0x44)) {
+            if (((struct OrderOrders *)orders)->zone_40 != -1) {
+                hit = point_in_shape_group(reference + 0x10, ((struct OrderOrders *)orders)->zone_40) != 0;
+            } else if (0.0f < ((struct OrderOrders *)orders)->unk_44) {
+                if (vec_distance_xy(actor + 0x10, reference + 0x10) < ((struct OrderOrders *)orders)->unk_44) {
                     hit = 1;
                 }
             }
         } else {
-            u16 *p = moby_groups[*(s32 *)(orders + 0x4C)];
-            while ((*(s32 *)(orders + 0x4C) & 0xFF) != 0xFF && *(s32 *)(orders + 0x4C) <= moby_group_total && p != 0 &&
-                   ((s16)p[-1] >= 0 || p == moby_groups[*(s32 *)(orders + 0x4C)])) {
+            u16 *p = moby_groups[((struct OrderOrders *)orders)->moby_group_index];
+            while ((((struct OrderOrders *)orders)->moby_group_index & 0xFF) != 0xFF && ((struct OrderOrders *)orders)->moby_group_index <= moby_group_total && p != 0 &&
+                   ((s16)p[-1] >= 0 || p == moby_groups[((struct OrderOrders *)orders)->moby_group_index])) {
                 reference = moby_array + ((p[0] & 0x7FFF) << 8);
                 if (reference == 0) {
                     break;
                 }
-                if (*(s32 *)(orders + 0x40) != -1 && point_in_shape_group(reference + 0x10, *(s32 *)(orders + 0x40)) != 0) {
+                if (((struct OrderOrders *)orders)->zone_40 != -1 && point_in_shape_group(reference + 0x10, ((struct OrderOrders *)orders)->zone_40) != 0) {
                     break;
                 }
-                if (0.0f < *(f32 *)(orders + 0x44) && vec_distance_xy(actor + 0x10, reference + 0x10) < *(f32 *)(orders + 0x44)) {
+                if (0.0f < ((struct OrderOrders *)orders)->unk_44 && vec_distance_xy(actor + 0x10, reference + 0x10) < ((struct OrderOrders *)orders)->unk_44) {
                     break;
                 }
                 p++;
@@ -297,12 +328,12 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
     }
     if (conds[1] != 0) {
         target = 0;
-        if (*(s32 *)(orders + 0x50) != -1) {
+        if (((struct OrderOrders *)orders)->zone_50 != -1) {
             u8 *e;
             s32 n;
             s32 j;
-            enemy_zone_targets_refresh(*(s32 *)(orders + 0x50));
-            e = zone_target_lists + *(s32 *)(orders + 0x50) * 0xE0;
+            enemy_zone_targets_refresh(((struct OrderOrders *)orders)->zone_50);
+            e = zone_target_lists + ((struct OrderOrders *)orders)->zone_50 * 0xE0;
             n = e[4];
             for (j = 0; j < n; j++, e += 8) {
                 if (e[5] == 3 && *(u8 **)e != 0 && (*(u8 **)e)[0x20] != 0xFE && (*(u8 **)e)[0x20] != 0xFD) {
@@ -310,11 +341,11 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
                     break;
                 }
             }
-        } else if (0.0f < *(f32 *)(orders + 0x54)) {
+        } else if (0.0f < ((struct OrderOrders *)orders)->range_54) {
             s32 i;
             for (i = 0; i < enemy_roster_count; i++) {
                 target = enemy_roster_mobys[i];
-                if (enemy_roster_teams[i] == 3 && enemy_target_in_range(target, actor + 0x10, *(f32 *)(orders + 0x54), 10.0f) &&
+                if (enemy_roster_teams[i] == 3 && enemy_target_in_range(target, actor + 0x10, ((struct OrderOrders *)orders)->range_54, 10.0f) &&
                     target != 0 && target[0x20] != 0xFE && target[0x20] != 0xFD) {
                     break;
                 }
@@ -329,12 +360,12 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
     }
     if (conds[2] != 0) {
         target = 0;
-        if (*(s32 *)(orders + 0x58) != -1) {
+        if (((struct OrderOrders *)orders)->zone_58 != -1) {
             u8 *e;
             s32 n;
             s32 j;
-            enemy_zone_targets_refresh(*(s32 *)(orders + 0x58));
-            e = zone_target_lists + *(s32 *)(orders + 0x58) * 0xE0;
+            enemy_zone_targets_refresh(((struct OrderOrders *)orders)->zone_58);
+            e = zone_target_lists + ((struct OrderOrders *)orders)->zone_58 * 0xE0;
             n = e[4];
             for (j = 0; j < n; j++, e += 8) {
                 if (e[5] == 3 && *(u8 **)e != 0 && (*(u8 **)e)[0x20] != 0xFE && (*(u8 **)e)[0x20] != 0xFD) {
@@ -342,11 +373,11 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
                     break;
                 }
             }
-        } else if (0.0f < *(f32 *)(orders + 0x5C)) {
+        } else if (0.0f < ((struct OrderOrders *)orders)->range_5C) {
             s32 i;
             for (i = 0; i < enemy_roster_count; i++) {
                 target = enemy_roster_mobys[i];
-                if (enemy_roster_teams[i] == 3 && enemy_target_in_range(target, actor + 0x10, *(f32 *)(orders + 0x5C), 10.0f) &&
+                if (enemy_roster_teams[i] == 3 && enemy_target_in_range(target, actor + 0x10, ((struct OrderOrders *)orders)->range_5C, 10.0f) &&
                     target != 0 && target[0x20] != 0xFE && target[0x20] != 0xFD) {
                     break;
                 }
@@ -369,15 +400,15 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
     }
     if (conds[4] != 0) {
         s32 arrived = 0;
-        if (*(s32 *)(orders + 0x64) != -1 && orders[0x10] != 2 && orders[0x11] != 2) {
-            if (vec_distance_xy(actor + 0x10, level_cuboids_l01 + (*(s32 *)(orders + 0x64) << 7) + 0x30) < 2.0f) {
+        if (((struct OrderOrders *)orders)->unk_64 != -1 && orders[0x10] != 2 && orders[0x11] != 2) {
+            if (vec_distance_xy(actor + 0x10, level_cuboids_l01 + (((struct OrderOrders *)orders)->unk_64 << 7) + 0x30) < 2.0f) {
                 arrived = 1;
             }
-        } else if (*(s32 *)(orders + 0x60) != -1 && orders[0x10] != 2 && orders[0x11] != 2) {
-            if (vec_distance_xy(actor + 0x10, moby_array + (*(s32 *)(orders + 0x60) << 8) + 0x10) < 5.0f) {
+        } else if (((struct OrderOrders *)orders)->moby_index != -1 && orders[0x10] != 2 && orders[0x11] != 2) {
+            if (vec_distance_xy(actor + 0x10, moby_array + (((struct OrderOrders *)orders)->moby_index << 8) + 0x10) < 5.0f) {
                 arrived = 1;
             }
-        } else if (*(s32 *)(orders + 0x6C) != -1 && orders[0x99] == 0) {
+        } else if (((struct OrderOrders *)orders)->path_index != -1 && orders[0x99] == 0) {
             arrived = vars[0x5E] != 0;
         }
         if (arrived) {
@@ -387,7 +418,7 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
         }
     }
     if (conds[5] != 0) {
-        if (*(s32 *)(orders + 0x68) != -1 && moby_group_count(*(s32 *)(orders + 0x68), -1, 0) == 0) {
+        if (((struct OrderOrders *)orders)->group != -1 && moby_group_count(((struct OrderOrders *)orders)->group, -1, 0) == 0) {
             script_node_run_met_link(orders_moby, controller, 5);
         } else {
             script_node_run_unmet_link(orders_moby, controller, 5);
@@ -402,10 +433,10 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
     }
     if (conds[8] != 0) {
         s32 triggered = 0;
-        if (*(s32 *)(orders + 0x60) != -1) {
-            triggered = moby_is_triggered(moby_array + (*(s32 *)(orders + 0x60) << 8)) != 0;
-        } else if (*(s32 *)(orders + 0x48) != -1) {
-            triggered = moby_is_triggered(moby_array + (*(s32 *)(orders + 0x48) << 8)) != 0;
+        if (((struct OrderOrders *)orders)->moby_index != -1) {
+            triggered = moby_is_triggered(moby_array + (((struct OrderOrders *)orders)->moby_index << 8)) != 0;
+        } else if (((struct OrderOrders *)orders)->unk_48 != -1) {
+            triggered = moby_is_triggered(moby_array + (((struct OrderOrders *)orders)->unk_48 << 8)) != 0;
         }
         if (triggered) {
             script_node_run_met_link(orders_moby, controller, 8);
@@ -413,18 +444,18 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
             script_node_run_unmet_link(orders_moby, controller, 8);
         }
     }
-    if (conds[9] != 0 && *(s32 *)(orders + 0x60) != -1) {
+    if (conds[9] != 0 && ((struct OrderOrders *)orders)->moby_index != -1) {
         s32 (**v)(u8 *) = (s32 (**)(u8 *))class_vtable_get(0xF6E, 0, 4);
         u32 id;
-        if (v != 0 && (id = (*v)(moby_array + (*(s32 *)(orders + 0x60) << 8)),
+        if (v != 0 && (id = (*v)(moby_array + (((struct OrderOrders *)orders)->moby_index << 8)),
                        popup_seen_bits[id >> 2] & (1 << (id & 0x1F)))) {
             script_node_run_met_link(orders_moby, controller, 9);
         } else {
             script_node_run_unmet_link(orders_moby, controller, 9);
         }
     }
-    if (conds[10] != 0 && *(s32 *)(orders + 0x74) != -1) {
-        if (progress_flags[level_current][*(s32 *)(orders + 0x74)] & 0x80) {
+    if (conds[10] != 0 && ((struct OrderOrders *)orders)->unk_74 != -1) {
+        if (progress_flags[level_current][((struct OrderOrders *)orders)->unk_74] & 0x80) {
             script_node_run_met_link(orders_moby, controller, 10);
         } else {
             script_node_run_unmet_link(orders_moby, controller, 10);
@@ -443,7 +474,7 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
         } else {
             script_node_run_unmet_link(orders_moby, controller, 7);
         }
-        if (*(s8 *)(vars + 0x5C) != -1) {
+        if (((ControllerUpdateTargetVars *)vars)->unk_5C != -1) {
             controller_apply_pending_order(controller);
         }
     }
@@ -454,24 +485,24 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
 /* localdecomp:start func_L01_00335150 */
 
 extern s32 *map_path_table[];
-extern u8 *level_cuboids_l01;
-extern u8 *moby_array;
-extern f32 vec_distance_xy(void *, void *);
 extern void walker_set_path(void *, void *, s32, s32);
 extern void nav_goal_set_point(void *, void *, void *);
 extern void nav_goal_set_moby(void *, void *, void *);
 
-/* Starts the orders' movement: points the actor's walker along the path at orders +0x6C towards
-   whichever end is farther, and unless orders +0x10/+0x11 is 2 sets the navigation goal to the
-   orders' cuboid (+0x64) or moby (+0x60). Clears the controller's sub-state and returns 0. */
+
+/*
+ * Starts the orders' movement: points the actor's walker along the path at orders +0x6C towards
+ * whichever end is farther, and unless orders +0x10/+0x11 is 2 sets the navigation goal to the
+ * orders' cuboid or moby. Clears the controller's sub-state and returns 0.
+ */
 s32 order_start_move(u8 *controller, s32 vars, u8 *actor, u8 *actor_data, s32 orders_moby, u8 *orders)
 {
     s32 *path;
     f32 first_dist;
     u128_t point;
 
-    if (*(s32 *)(orders + 108) != -1 && orders[153] == 0) {
-        path = map_path_table[*(s32 *)(orders + 108)];
+    if (((struct OrderOrders *)orders)->path_index != -1 && orders[153] == 0) {
+        path = map_path_table[((struct OrderOrders *)orders)->path_index];
         first_dist = vec_distance_xy(actor + 16, path + 4);
         if (vec_distance_xy(actor + 16, path + path[0] * 4) < first_dist) {
             walker_set_path(actor, path, 0, 0);
@@ -480,11 +511,11 @@ s32 order_start_move(u8 *controller, s32 vars, u8 *actor, u8 *actor_data, s32 or
         }
     }
     if (orders[16] != 2 && orders[17] != 2) {
-        if (*(s32 *)(orders + 100) != -1) {
-            point = *(u128_t *)(&level_cuboids_l01[*(s32 *)(orders + 100) << 7] + 48);
+        if (((struct OrderOrders *)orders)->unk_64 != -1) {
+            point = *(vu0_q *)&((Cuboid *)(&level_cuboids_l01[((struct OrderOrders *)orders)->unk_64 << 7]))->position;
             nav_goal_set_point(actor, &point, actor_data + 1008);
-        } else if (*(s32 *)(orders + 96) != -1) {
-            nav_goal_set_moby(actor, moby_array + *(s32 *)(orders + 96) * 256, actor_data + 1008);
+        } else if (((struct OrderOrders *)orders)->moby_index != -1) {
+            nav_goal_set_moby(actor, moby_array + ((struct OrderOrders *)orders)->moby_index * 256, actor_data + 1008);
         }
     }
     controller[188] = 0;
@@ -494,35 +525,38 @@ s32 order_start_move(u8 *controller, s32 vars, u8 *actor, u8 *actor_data, s32 or
 
 /* localdecomp:start func_L01_003352B8 */
 
-extern void actor_pick_waypoint(void *, void *, f32);
+extern void actor_pick_waypoint(ControllerWaypointActor *, ControllerWaypointActorData *, f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x80];
+    /* 0x80 */ vu0_q unk_80;
+} ControllerUpdateTargetVarsView;
+
 
 /* Starts chasing the actor's current target (data +0xC0): makes it the goal moby, copies its
    position to the goal and waypoint fields, picks a waypoint and remembers where the actor
    started. */
-s32 order_start_chase_target(void *controller, u8 *vars, u8 *actor, u8 *actor_data) {
-    u8 *target = *(u8 **)(actor_data + 0xC0);
+s32 order_start_chase_target(void *controller, ControllerUpdateTargetVarsView *vars, struct Moby *actor, u8 *actor_data) {
+    struct Moby *target = (u8 *)((struct OrderActorData *)actor_data)->tobj;
 
-    *(u8 **)(actor_data + 0x440) = target;
-    *(u128_t *)(actor_data + 0x400) = *(u128_t *)(target + 0x10);
-    *(u128_t *)(actor_data + 0x3F0) = *(u128_t *)(target + 0x10);
-    *(u128_t *)(actor_data + 0x410) = *(u128_t *)(target + 0x10);
+    ((struct OrderActorData *)actor_data)->target = target;
+    ((ControllerUpdateTargetActorData *)actor_data)->unk_400 = *(vu0_q *)&target->position;
+    *(u128_t *)&((struct OrderActorData *)actor_data)->goal = *(vu0_q *)&target->position;
+    ((ControllerUpdateTargetActorData *)actor_data)->unk_410 = *(vu0_q *)&target->position;
     actor_pick_waypoint(actor, actor_data, 12.0f);
-    *(u128_t *)(vars + 0x80) = *(u128_t *)(actor + 0x10);
-    *(u128_t *)(actor_data + 0x4A0) = *(u128_t *)(actor_data + 0x400);
+    vars->unk_80 = *(u128_t *)&actor->position;
+    ((ControllerUpdateTargetActorData *)actor_data)->unk_4A0 = ((ControllerUpdateTargetActorData *)actor_data)->unk_400;
     return 0;
 }
 /* localdecomp:end func_L01_003352B8 */
 
 /* localdecomp:start func_L01_00335338 */
-extern s32 *map_path_table[];
-extern f32 vec_distance_xy(void *, void *);
-extern void walker_set_path(void *, void *, s32, s32);
 
 /* Starts a patrol: points the actor's walker along the orders' path (if any) towards whichever
    end is farther, and clears the controller's sub-state and the path-done flag (vars +0x5E).
    Returns 0. */
-s32 order_start_patrol(u8 *controller, u8 *vars, u8 *actor, s32 actor_data, s32 orders_moby, u8 *orders) {
-    s32 path_index = *(s32 *)(orders + 108);
+s32 order_start_patrol(u8 *controller, u8 *vars, u8 *actor, s32 actor_data, s32 orders_moby, struct OrderOrders *orders) {
+    s32 path_index = orders->path_index;
     if (path_index != -1) {
         s32 *path = map_path_table[path_index];
         f32 first_dist = vec_distance_xy(actor + 16, path + 4);

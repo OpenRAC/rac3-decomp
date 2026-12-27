@@ -2,10 +2,11 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "structs/enemies_types.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L07_0041A4B8 */
-typedef struct { int key; int off; } UnlockLevelRow;
-extern UnlockLevelRow unlock_level_table_annihilation[];
+extern struct UnlockLevelTable unlock_level_table_annihilation[];
 __asm__(".extern D_L07_002D3200, 16");
 extern unsigned char level_visited[8];
 __asm__(".extern D_001D5570, 16");
@@ -22,7 +23,7 @@ int unlock_by_level_visited_annihilation(int id, int index) {
     if (id == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
     for (i = 0; unlock_level_table_annihilation[i].key != 0; i++) {
         if (id == unlock_level_table_annihilation[i].key) {
-            if (unlock_level_table_annihilation[i].off == index || level_visited[unlock_level_table_annihilation[i].off] != 0) return 1;
+            if (unlock_level_table_annihilation[i].flag_index == index || level_visited[unlock_level_table_annihilation[i].flag_index] != 0) return 1;
             return 0;
         }
     }

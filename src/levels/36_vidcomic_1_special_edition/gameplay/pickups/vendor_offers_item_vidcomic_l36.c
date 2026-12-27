@@ -3,10 +3,11 @@
 #include "names/levels/data_36.h"
 #include "names/levels/level_36.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L36_003F8850 */
-typedef struct { int key; int off; } VendorItemLevelVidcomic;
-extern VendorItemLevelVidcomic vendor_item_levels[];
+extern struct VendorItemLevels vendor_item_levels[];
 __asm__(".extern D_L36_002D1CC0, 16");
 extern unsigned char level_visited[8];
 extern unsigned char tyhrranosis_boss_defeated_flag[];
@@ -22,7 +23,7 @@ int vendor_offers_item_vidcomic_l36(int id, int index) {
     if (id == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
     for (i = 0; vendor_item_levels[i].key != 0; i++) {
         if (id == vendor_item_levels[i].key) {
-            if (vendor_item_levels[i].off == index || level_visited[vendor_item_levels[i].off] != 0) return 1;
+            if (vendor_item_levels[i].level == index || level_visited[vendor_item_levels[i].level] != 0) return 1;
             return 0;
         }
     }

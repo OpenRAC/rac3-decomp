@@ -1,41 +1,41 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "vu0.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_0062FE58 (src/levels/shared/L39_0062D7C8.c): 0.0216 -> 0.015; 0.432 -> 0.3; 0.10472 -> 0.0872665 */
-typedef int u128_t __attribute__((mode(TI)));
+/*
+ * NTSC-U version of `hero_orientation_update_mp`. Constants changed from PAL to NTSC-U: 0.0216 ->
+ * 0.015; 0.432 -> 0.3; 0.10472 -> 0.0872665.
+ */
 extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_0062D610 */
-typedef union Buf_0062FE58 {
-    u8 b[8];
-    u32 w[2];
-    u128_t q;
-    f32 f[4];
-} Buf_0062FE58;
 
-extern u8 hero_value_decode_table_us[];
 extern f32 angle_spring(s32, f32, s32, f32, f32, f32, s32);
-extern void hero_rotate_mp(u8 *m, f32 x, f32 y, f32 z);
-extern void hero_align_to_gravity_mp(u8 *s);
+extern void hero_rotate_mp(struct MpHero *m, f32 x, f32 y, f32 z);
+extern void hero_align_to_gravity_mp_us(struct MpHero *s);
 
-/* Eases the hero's two angle offsets (at +0xC0 and +0xC4) toward 0 with angle_spring and applies
- * them via `hero_rotate_mp`, unless the hero's current state is one of seven listed ones; modes 1
- * and 2 call `hero_align_to_gravity_mp`. */
-void hero_orientation_update_mp(u8 *s) {
-    Buf_0062FE58 buf;
+/*
+ * Eases the hero's two angle offsets toward 0 with angle_spring and applies them via
+ * `hero_rotate_mp`, unless the hero's current state is one of seven listed ones; modes 1 and 2
+ * call `hero_align_to_gravity_mp_us`.
+ */
+void hero_orientation_update_mp_us(struct MpHero *s) {
+    HeroOrientationUpdateView buf;
     u32 dec;
     s32 eq;
     s32 mode;
 
-    mode = s[0x1A06];
-    if (*(s16 *)(s + 0x33E) != 0) {
+    mode = s->gravity_mode;
+    if (s->timer_33E != 0) {
         mode = 1;
     }
     switch (mode) {
     case 0:
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = &s->state;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -66,7 +66,7 @@ void hero_orientation_update_mp(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = &s->state;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -97,7 +97,7 @@ void hero_orientation_update_mp(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E6;
+            u8 *q = s->state_type;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -128,7 +128,7 @@ void hero_orientation_update_mp(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = &s->state;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -159,7 +159,7 @@ void hero_orientation_update_mp(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = &s->state;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -190,7 +190,7 @@ void hero_orientation_update_mp(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = &s->state;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -221,7 +221,7 @@ void hero_orientation_update_mp(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = &s->state;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -251,14 +251,14 @@ void hero_orientation_update_mp(u8 *s) {
         if (eq) {
             return;
         }
-        buf.q = *(u128_t *)(s + 0xB0);
-        angle_spring((s32)&buf.f[0], 0.0f, (s32)(s + 0xC0), 0.0149999997f, 0.300000012f, 0.0872664675f, 0);
-        angle_spring((s32)&buf.f[1], 0.0f, (s32)(s + 0xC4), 0.0149999997f, 0.300000012f, 0.0872664675f, 0);
-        hero_rotate_mp(s, *(f32 *)(s + 0xC0), *(f32 *)(s + 0xC4), 0.0f);
+        buf.q = *(vu0_q *)&s->rotation;
+        angle_spring((s32)&buf.f[0], 0.0f, (s32)(&s->direction_C0), 0.0149999997f, 0.300000012f, 0.0872664675f, 0);
+        angle_spring((s32)&buf.f[1], 0.0f, (s32)(&s->direction_C0.y), 0.0149999997f, 0.300000012f, 0.0872664675f, 0);
+        hero_rotate_mp(s, s->direction_C0.x, s->direction_C0.y, 0.0f);
         break;
     case 1:
     case 2:
-        hero_align_to_gravity_mp(s);
+        hero_align_to_gravity_mp_us(s);
         break;
     }
 }

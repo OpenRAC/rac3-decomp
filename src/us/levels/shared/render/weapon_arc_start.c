@@ -1,12 +1,16 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L01_0033D940 (src/levels/shared/L01_0033D2B8.c): 12 -> 15 */
+/*
+ * NTSC-U version of `weapon_arc_start` in src/levels/shared/render/lock_on_draw_sprites_pal.c.
+ * Constants changed from PAL to NTSC-U: 12 -> 15.
+ */
 #include "vu0.h"
+#include "structs/moby.h"
 extern u8 arc_weapon_muzzle_position_us;
-extern void weapon_arc_start(void *, void *, s32);
-extern u8 arc_weapon_muzzle_position_us;
+extern void weapon_arc_start_us(void *, struct Moby *, s32);
 
 /* localdecomp:start func_L01_0033D248 */
 #include "vu0.h"
@@ -31,14 +35,16 @@ typedef struct {
 } WeaponArc;
 
 extern WeaponArc D_L01_00278C40_0033D248[];
-extern u8 arc_weapon_muzzle_position_us;
-extern f32 func_0037E250(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 *func_0037E0B8(void *);
+extern f32 rand_range_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
+extern f32 *moby_damage_record_us(void *);
 extern void moby_gravity_up(void *, void *, s32);
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 
-void weapon_arc_start(void *key, void *parent, s32 time) {
+/* Starts an energy arc in the first of three free slots, from the weapon (key) to the target
+   (parent), reaching it after the given number of frames. Orbit angles, spin speeds and radii are
+   random; the end point is the target's position, raised when it has a damage record. */
+void weapon_arc_start_us(void *key, struct Moby *parent, s32 time) {
     s32 i;
     vu0_v4 v;
     WeaponArc *list = D_L01_00278C40_0033D248;
@@ -53,24 +59,24 @@ void weapon_arc_start(void *key, void *parent, s32 time) {
         }
         e->key = key;
         e->start = *zero;
-        e->ang0[0] = func_0037E250(-3.1415927f, 3.1415927f);
-        e->ang0[1] = func_0037E250(-3.1415927f, 3.1415927f);
-        e->ang0[2] = func_0037E250(-3.1415927f, 3.1415927f);
-        e->ang1[0] = func_0037E250(-3.1415927f, 3.1415927f);
-        e->ang1[1] = func_0037E250(-3.1415927f, 3.1415927f);
-        e->ang1[2] = func_0037E250(-3.1415927f, 3.1415927f);
-        e->tgt0[0] = rand_range_signed(0.001f, 0.005f);
-        e->tgt0[1] = rand_range_signed(0.001f, 0.005f);
-        e->tgt0[2] = rand_range_signed(0.001f, 0.005f);
-        e->tgt1[0] = rand_range_signed(0.001f, 0.005f);
-        e->tgt1[1] = rand_range_signed(0.001f, 0.005f);
-        e->tgt1[2] = rand_range_signed(0.001f, 0.005f);
-        e->scale0[0] = func_0037E250(3.25f, 4.75f) * 0.5f;
-        e->scale0[1] = func_0037E250(3.25f, 4.75f) * 0.5f;
-        e->scale0[2] = func_0037E250(3.25f, 4.75f) * 0.5f;
-        e->scale1[0] = func_0037E250(3.25f, 4.75f) * 0.5f;
-        e->scale1[1] = func_0037E250(3.25f, 4.75f) * 0.5f;
-        e->scale1[2] = func_0037E250(3.25f, 4.75f) * 0.5f;
+        e->ang0[0] = rand_range_us(-3.1415927f, 3.1415927f);
+        e->ang0[1] = rand_range_us(-3.1415927f, 3.1415927f);
+        e->ang0[2] = rand_range_us(-3.1415927f, 3.1415927f);
+        e->ang1[0] = rand_range_us(-3.1415927f, 3.1415927f);
+        e->ang1[1] = rand_range_us(-3.1415927f, 3.1415927f);
+        e->ang1[2] = rand_range_us(-3.1415927f, 3.1415927f);
+        e->tgt0[0] = rand_range_signed_us(0.001f, 0.005f);
+        e->tgt0[1] = rand_range_signed_us(0.001f, 0.005f);
+        e->tgt0[2] = rand_range_signed_us(0.001f, 0.005f);
+        e->tgt1[0] = rand_range_signed_us(0.001f, 0.005f);
+        e->tgt1[1] = rand_range_signed_us(0.001f, 0.005f);
+        e->tgt1[2] = rand_range_signed_us(0.001f, 0.005f);
+        e->scale0[0] = rand_range_us(3.25f, 4.75f) * 0.5f;
+        e->scale0[1] = rand_range_us(3.25f, 4.75f) * 0.5f;
+        e->scale0[2] = rand_range_us(3.25f, 4.75f) * 0.5f;
+        e->scale1[0] = rand_range_us(3.25f, 4.75f) * 0.5f;
+        e->scale1[1] = rand_range_us(3.25f, 4.75f) * 0.5f;
+        e->scale1[2] = rand_range_us(3.25f, 4.75f) * 0.5f;
         e->timer = time;
         qzero(e->a);
         e->duration = time;
@@ -78,14 +84,14 @@ void weapon_arc_start(void *key, void *parent, s32 time) {
         e->life = 0xF;
         e->parent = parent;
         e->started = 0;
-        m = func_0037E0B8(parent);
+        m = moby_damage_record_us(parent);
         if (m != 0) {
             moby_gravity_up(parent, &v, 1);
-            func_003886E8(&v, &v, m[4]);
+            vec_scale_us(&v, &v, m[4]);
             __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                    : "=m"(e->pos) : "m"(v), "m"(*(vu0_v4 *)((u8 *)parent + 0x10)) : "vf1", "vf2");
+                    : "=m"(e->pos) : "m"(v), "m"(parent->position) : "vf1", "vf2");
         } else {
-            e->pos = *(vu0_v4 *)((u8 *)parent + 0x10);
+            e->pos = parent->position;
         }
         return;
     }

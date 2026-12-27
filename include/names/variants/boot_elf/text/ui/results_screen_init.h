@@ -4,10 +4,8 @@
 
 #undef transition_load_progress
 #define transition_load_progress D_001D4B48_003C19B8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003C1890
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003C1890
 #undef font_draw_string
 #define font_draw_string func_0038EBC8_003C1890
 #undef emit_thruster_flame_pair

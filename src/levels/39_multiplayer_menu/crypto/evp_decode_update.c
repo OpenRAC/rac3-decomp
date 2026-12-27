@@ -1,16 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 
-typedef struct S_00504410 {
-    u8 pad[0x20];
-    u8 *f20;
-    void (*f24)(void);
-    s32 f28;
-    s32 f2C;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-} S_00504410;
 
 /* localdecomp:start func_L39_005045C0 */
 typedef struct EvpEncodeCtx {
@@ -25,9 +15,13 @@ extern u8 base64_decode_table[];
 extern s32 EVP_DecodeBlock(u8 *t, u8 *f, s32 n);
 
 /* OpenSSL's EVP_DecodeUpdate */
-/* EVP_DecodeUpdate: Decodes base64 text incrementally: it collects characters (ignoring whitespace and noting "=" padding) and decodes each full group of four with EVP_DecodeBlock, keeping the leftover in the context.
- * Parameters: ctx the context, out the output buffer, outl receives the byte count, in the input, inl its length.
- * Returns 1 when more input is expected, 0 at the end of the data, -1 on a bad character or line. */
+/*
+ * Decodes base64 text incrementally: it collects characters (ignoring whitespace and noting "="
+ * padding) and decodes each full group of four with EVP_DecodeBlock, keeping the leftover in the
+ * context. Parameters: ctx the context, out the output buffer, outl receives the byte count, in
+ * the input, inl its length. Returns 1 when more input is expected, 0 at the end of the data, -1
+ * on a bad character or line.
+ */
 s32 EVP_DecodeUpdate(EvpEncodeCtx *ctx, u8 *out, s32 *outl, u8 *in, s32 inl) {
     s32 seof = -1, eof = 0, rv = -1, ret = 0, i, v, tmp, n, ln, exp_nl;
     u8 *d;

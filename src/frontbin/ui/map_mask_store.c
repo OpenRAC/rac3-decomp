@@ -1,14 +1,8 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/map_mask_store.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void map_mask_store();
 /* --- end of declarations from other files --- */
 
@@ -17,9 +11,15 @@ extern void fill_words(void *, s32, s32);
 extern u32 level_current;
 extern s32 game_bit_set(s32 bit);
 
-typedef struct { u8 p0[0xC]; s32 fC; s32 f10; s32 f14; u8 p1[0x10]; s32 f28; } MapRecordState;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 p1[0x10];
+    /* 0x28 */ s32 unk_28;
+} MapRecordState;
 extern MapRecordState D_0022CF80_0039FA88;
-extern u32 level_current;
 extern s32 map_record_max_sizes[];
 extern void map_coverage_downsample();
 /* localdecomp:start func_0039FA88 */
@@ -30,13 +30,13 @@ extern s32 compress_map_coverage(void *, s32, s32, s32);
 void map_mask_store(void *out) {
     MapRecordState *map = &D_0022CF80_0039FA88;
     s32 packed_size;
-    if (map->f10 != 0) {
-        if (map->f28 == 0) {
+    if (map->unk_10 != 0) {
+        if (map->unk_28 == 0) {
             fill_words(out, 0, 0x800);
             return;
         }
         game_bit_set(level_current);
-        packed_size = compress_map_coverage(out, 0x800, map->f14, map->fC);
+        packed_size = compress_map_coverage(out, 0x800, map->unk_14, map->unk_0C);
         if (packed_size == -1) map_coverage_downsample(out);
         if (map_record_max_sizes[level_current] < packed_size) map_record_max_sizes[level_current] = packed_size;
     }
@@ -45,15 +45,14 @@ void map_mask_store(void *out) {
 
 LINKER_REMNANT("asm/remnants", func_0039FB38);
 
-/* PAL candidate for `map_coverage_downsample` (US draft rac3-uya-decomp func_0039ABB0).
-   The packing loop builds the byte with each new element on the LEFT of the
-   OR, like retail: acc[m] | acc[m+1], then acc[m+2] | that, acc[m+3] | that,
-   ...  Written as a right-nested expression so gcc keeps the accumulator in
-   the right-hand operand (retail: "or $2, $2, $5"). */
+/*
+ * The packing loop builds the byte with each new element on the LEFT of the OR, like retail:
+ * acc[m] | acc[m+1], then acc[m+2] | that, acc[m+3] | that, ... Written as a right-nested
+ * expression so gcc keeps the accumulator in the right-hand operand (retail: "or $2, $2, $5").
+ */
 
 
 /* localdecomp:start func_0039FB48 */
-typedef struct { u8 b[0x40]; } NibbleWeightTable;
 extern NibbleWeightTable map_nibble_weights;
 extern u8 *map_coverage_image[];
 /* Builds a 128x128 one-bit image in out from a 128x512 four-bit source: each group of four rows
@@ -81,7 +80,7 @@ void map_coverage_downsample(u8 *out) {
                 else column_sums[j] = 1 << (j % 8);
             }
             for (m = 0; m < 0x80; m += 8) {
-                *dest++ = (u8)((u8)column_sums[m + 7] | ((u8)column_sums[m + 6] | ((u8)column_sums[m + 5] | ((u8)column_sums[m + 4] | ((u8)column_sums[m + 3] | ((u8)column_sums[m + 2] | ((u8)column_sums[m] | (u8)column_sums[m + 1])))))));
+                *dest++ = (u8)(column_sums[m + 7] | (column_sums[m + 6] | (column_sums[m + 5] | (column_sums[m + 4] | (column_sums[m + 3] | (column_sums[m + 2] | (column_sums[m] | column_sums[m + 1])))))));
             }
         }
     }

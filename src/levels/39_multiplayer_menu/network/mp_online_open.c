@@ -56,8 +56,10 @@ void mp_menu_row_bars_set(void *, s32, s32, s32, f32, f32, f32, f32);
 void mp_menu_enter(void *);
 s32 mp_menu_select_item(void *, s32, s32);
 
-/* mp_online_open: (screen) Screen 25 (Online Play). Set up the action list and buddy panel,
- * focus Quick Play and request a buddy refresh. */
+/*
+ * Screen 25 (Online Play). Set up the action list and buddy panel, focus Quick Play and request a
+ * buddy refresh.
+ */
 void mp_online_open(OnlineScreen *screen)
 {
     OnlineWidget **items;

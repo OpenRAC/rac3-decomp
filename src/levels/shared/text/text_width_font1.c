@@ -14,20 +14,20 @@ void font_get_line_metrics_forward_level(void) {
 /* localdecomp:end func_L01_004126A8 */
 
 /* localdecomp:start func_L01_004126C8 */
-extern void func_L01_0040FDE0_004126C8(s32);
+extern void font_colour_codes_enable_004126C8(s32);
 
 /* from rac2-decomp's func_0034F3B8, renamed */
 void font_color_codes_on_level(void) {
-    func_L01_0040FDE0_004126C8(1);
+    font_colour_codes_enable_004126C8(1);
 }
 /* localdecomp:end func_L01_004126C8 */
 
 /* localdecomp:start func_L01_004126E8 */
-extern void func_L01_0040FDE0_004126E8();
+extern void font_colour_codes_enable_004126E8();
 
 /* Sets the byte flag `font_colour_codes_enabled_level` to 0. */
 void font_color_codes_off_level(void) {
-    func_L01_0040FDE0_004126E8(0);
+    font_colour_codes_enable_004126E8(0);
 }
 /* localdecomp:end func_L01_004126E8 */
 
@@ -67,7 +67,7 @@ LINKER_REMNANT("asm/levels", func_L01_004127B8);
 extern void font_string_width_004127C0();
 
 /* Forwards its arguments unchanged to `font_string_width`, the text width routine. */
-void func_L01_004127C0(void) {
+void text_width_font1_forward(void) {
     font_string_width_004127C0();
 }
 /* localdecomp:end func_L01_004127C0 */
@@ -78,7 +78,7 @@ LINKER_REMNANT("asm/levels", func_L01_004127E0);
 extern void font_string_width_004127E8();
 
 /* Forwards its arguments unchanged to `font_string_width`, the text width routine. */
-void func_L01_004127E8(void) {
+void text_width_font2_forward(void) {
     font_string_width_004127E8();
 }
 /* localdecomp:end func_L01_004127E8 */
@@ -89,7 +89,7 @@ LINKER_REMNANT("asm/levels", func_L01_00412808);
 extern void font_string_width_00412810();
 
 /* Forwards its arguments unchanged to `font_string_width`, the text width routine. */
-void func_L01_00412810(void) {
+void text_width_font3_forward(void) {
     font_string_width_00412810();
 }
 /* localdecomp:end func_L01_00412810 */

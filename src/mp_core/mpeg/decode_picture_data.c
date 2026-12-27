@@ -27,8 +27,10 @@ extern char mpeg_picture_structure_error[];
 extern s32 mpeg_report_error();
 extern s32 mpeg_decode_picture(MpegDecoder *);
 
-/* mpeg_decode_picture_data: Decode the selected frame or field on decoder. Mark it valid on
- * success and return the decode result. */
+/*
+ * Decode the selected frame or field on decoder. Mark it valid on success and return the decode
+ * result.
+ */
 s32 mpeg_decode_picture_data(MpegDecoder *decoder) {
     MpegPicture *picture;
     s32 result;

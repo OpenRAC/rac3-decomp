@@ -4,58 +4,49 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_ui.h"
+#include "structs/weapon.h"
 
-typedef struct {
-    u8 b0;
-    u8 pad1[0x45];
-    s16 next_row;
-    s16 prev_row;
-    u8 pad4A[0x1E];
-    s32 level_xp;
-    u8 pad6C[0x1E];
-    u16 max_ammo;
-    u8 pad8C[0xF0 - 0x8C];
-} WeaponUpgradeRow;
 typedef struct {
     s32 v[12];
 } QuickSelectExclusions;
 typedef struct {
     u8 pad[6];
-    s16 f6;
+    s16 unk_06;
     u8 pad8[2];
 } QuickSelectListEntry;
 typedef struct {
-    u8 b0;
+    u8 unk_00;
     u8 pad[239];
 } E_00416968;
 typedef struct {
     u8 pad0[8];
-    s32 w8;
+    s32 unk_08;
     u8 padC[0xF0 - 0xC];
 } S_416A10;
 typedef struct {
     u8 pad0[0x84];
-    u16 field_84;
+    u16 unk_84;
     u8 pad86[8];
     u16 start_ammo;
     u8 pad90[0x60];
 } Entry;
 typedef struct {
-    u8 b0;
-    u8 b1;
+    u8 unk_00;
+    u8 unk_01;
     u8 pad[122];
     s32 f124;
     u8 pad2[4];
     u16 h132;
     u8 pad3[106];
-} Ent_00416BF8;
+} Ent;
 typedef struct {
-    s32 item;
-    s32 level;
-} VendorItemLevel;
-typedef struct { s32 a[5]; } S5_004176B0;
+    /* 0x00 */ s32 a[5];
+} S5_004176B0;
 typedef struct {
-    u8 b0;
+    u8 unk_00;
     u8 pad1[71];
     s16 prev_row;
     u8 pad2[58];
@@ -64,10 +55,9 @@ typedef struct {
     u16 max_ammo;
     u8 pad4[100];
 } S_004176F8;
-typedef int s128_417810 __attribute__((mode(TI)));
 typedef struct {
     union {
-        s128_417810 q[15];
+        vu0_q q[15];
         struct {
             u8 b0;
             u8 depth;
@@ -77,21 +67,25 @@ typedef struct {
         } f;
     } u;
 } S_417810;
-typedef struct { unsigned char a; unsigned char b; char pad[238]; } S_00417920;
+typedef struct {
+    /* 0x00 */ unsigned char a;
+    /* 0x01 */ unsigned char b;
+    /* 0x02 */ char pad[238];
+} S_00417920;
 
 /* localdecomp:start func_L01_00418C80 */
-extern void func_L01_00418C80(void);
+extern void weapon_level_up_halfword_clear(void);
 
 extern s16 D_L01_001EA744[];
  
 /* Clears the halfword D_L01_001EA744 (+0x84 of the screen state). */
-void func_L01_00418C80(void) {
+void weapon_level_up_halfword_clear(void) {
     D_L01_001EA744[0] = 0;
 }
 /* localdecomp:end func_L01_00418C80 */
 
 /* localdecomp:start func_L01_00418C90 */
-extern WeaponUpgradeRow weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern u8 item_weapon_rows[];
 extern s32 item_xp[];
 extern s32 item_ammo[];
@@ -99,13 +93,13 @@ extern s32 item_ammo[];
 /* Moves an item to its weapon row's next level, if it has one: raises the item's XP to at least
    the old row's threshold and, for a weapon, refills its ammo to the new row's maximum. */
 void weapon_level_up(s32 item) {
-    WeaponUpgradeRow *row = &weapon_table_l01[item_weapon_rows[item]];
+    struct WeaponRow *row = &weapon_table_l01[item_weapon_rows[item]];
     s16 next_row = row->next_row;
     if (next_row == 0) {
         return;
     }
     {
-        s32 level_xp = row->level_xp;
+        s32 level_xp = row->xp_next;
         if (level_xp >= 0) {
             level_xp <<= 5;
             if (item_xp[item] < level_xp) {
@@ -114,7 +108,7 @@ void weapon_level_up(s32 item) {
         }
     }
     item_weapon_rows[item] = next_row;
-    if (weapon_table_l01[item_weapon_rows[item]].b0 != 0) {
+    if (weapon_table_l01[item_weapon_rows[item]].is_weapon != 0) {
         item_ammo[item] = weapon_table_l01[item_weapon_rows[item]].max_ammo;
     }
 }
@@ -123,29 +117,26 @@ void weapon_level_up(s32 item) {
 LINKER_REMNANT("asm/levels", func_L01_00418D40);
 
 /* localdecomp:start func_L01_00418D48 */
-extern WeaponUpgradeRow weapon_table_l01[];
 
 /* Returns how many levels above its first one the weapon row chain containing this row has. */
 s32 weapon_max_level(s32 row) {
     s32 count = 0;
     s32 cur_row = row;
 
-    while (((WeaponUpgradeRow *)(cur_row * 240 + (s32)weapon_table_l01))->prev_row != 0) {
-        cur_row = ((WeaponUpgradeRow *)(cur_row * 240 + (s32)weapon_table_l01))->prev_row;
+    while (((struct WeaponRow *)(cur_row * 240 + (s32)weapon_table_l01))->prev_row != 0) {
+        cur_row = ((struct WeaponRow *)(cur_row * 240 + (s32)weapon_table_l01))->prev_row;
     }
-    if (((WeaponUpgradeRow *)(cur_row * 240 + (s32)weapon_table_l01))->next_row != 0) {
+    if (((struct WeaponRow *)(cur_row * 240 + (s32)weapon_table_l01))->next_row != 0) {
         do {
-            cur_row = ((WeaponUpgradeRow *)(cur_row * 240 + (s32)weapon_table_l01))->next_row;
+            cur_row = ((struct WeaponRow *)(cur_row * 240 + (s32)weapon_table_l01))->next_row;
             count++;
-        } while (((WeaponUpgradeRow *)(cur_row * 240 + (s32)weapon_table_l01))->next_row != 0);
+        } while (((struct WeaponRow *)(cur_row * 240 + (s32)weapon_table_l01))->next_row != 0);
     }
     return count;
 }
 /* localdecomp:end func_L01_00418D48 */
 
 /* localdecomp:start func_L01_00418DE0 */
-extern WeaponUpgradeRow weapon_table_l01[];
-extern u8 item_weapon_rows[];
 extern s32 weapon_max_level(s32);
 /* Sets an item to the given level of its weapon row chain. Returns 1, or 0 if the chain does not
    go that high. */
@@ -154,12 +145,12 @@ s32 weapon_set_level(s32 item, s32 level) {
     s32 ok = 0;
     s32 i;
     if (weapon_max_level(row) >= level) {
-        while (((WeaponUpgradeRow *)(row * 240 + (s32)weapon_table_l01))->prev_row != 0) {
-            row = ((WeaponUpgradeRow *)(row * 240 + (s32)weapon_table_l01))->prev_row;
+        while (((struct WeaponRow *)(row * 240 + (s32)weapon_table_l01))->prev_row != 0) {
+            row = ((struct WeaponRow *)(row * 240 + (s32)weapon_table_l01))->prev_row;
             item = row;
         }
         for (i = 0; i < level; i++) {
-            row = ((WeaponUpgradeRow *)(row * 240 + (s32)weapon_table_l01))->next_row;
+            row = ((struct WeaponRow *)(row * 240 + (s32)weapon_table_l01))->next_row;
         }
         item_weapon_rows[item] = row;
         ok = 1;
@@ -197,8 +188,8 @@ extern QuickSelectListEntry quick_select_listed_items[];
    available on quick select. */
 s32 item_quick_select_listed(s32 item) {
     s32 i;
-    for (i = 0; quick_select_listed_items[i].f6 != -1; i++) {
-        if (item == quick_select_listed_items[i].f6) {
+    for (i = 0; quick_select_listed_items[i].unk_06 != -1; i++) {
+        if (item == quick_select_listed_items[i].unk_06) {
             return 1;
         }
     }
@@ -207,8 +198,6 @@ s32 item_quick_select_listed(s32 item) {
 /* localdecomp:end func_L01_00418F70 */
 
 /* localdecomp:start func_L01_00418FB8 */
-extern WeaponUpgradeRow weapon_table_l01[];
-extern u8 item_weapon_rows[];
 extern s32 item_quick_select_excluded(s32);
 extern s32 item_quick_select_listed(s32);
 /* Returns whether an item may be put on quick select: not items 2, 3, 9 or those in the
@@ -229,7 +218,7 @@ s32 item_can_quick_select(s32 item) {
     if (item_quick_select_excluded(item)) {
         return 0;
     }
-    if (((E_00416968 *)&weapon_table_l01)[item_weapon_rows[item]].b0) {
+    if (((E_00416968 *)&weapon_table_l01)[item_weapon_rows[item]].unk_00) {
         return 1;
     }
     return item_quick_select_listed(item) != 0;
@@ -237,10 +226,8 @@ s32 item_can_quick_select(s32 item) {
 /* localdecomp:end func_L01_00418FB8 */
 
 /* localdecomp:start func_L01_00419060 */
-extern WeaponUpgradeRow weapon_table_l01[];
 
 extern s32 item_can_quick_select(s32);
-extern u8 item_weapon_rows[];
 extern s32 quick_select_rings;
 extern s32 front_quick_select_items_second;
 
@@ -252,7 +239,7 @@ void quick_select_add(s32 item) {
     if (item_can_quick_select(item) == 0) {
         return;
     }
-    if ((((S_416A10 *)&weapon_table_l01) + item_weapon_rows[item])->w8 != 0 && item != 30) {
+    if ((((S_416A10 *)&weapon_table_l01) + item_weapon_rows[item])->unk_08 != 0 && item != 30) {
         return;
     }
     for (slot = 0; slot < 8 && (&quick_select_rings)[slot] != 0; slot++) {
@@ -274,12 +261,9 @@ void quick_select_add(s32 item) {
 
 /* localdecomp:start func_L01_00419188 */
 extern s32 vendor_stock_add(s32 idx);
-extern WeaponUpgradeRow weapon_table_l01[];
 
 extern u8 item_owned[];
-extern u8 item_weapon_rows[];
 extern u8 item_new[];
-extern s32 item_ammo[];
 extern s32 objectives_refresh_all(void);
 extern void quick_select_add(s32);
 
@@ -293,7 +277,7 @@ void item_give(s32 item) {
         item_new[item] = 1;
         row = &((Entry *)&weapon_table_l01)[item_weapon_rows[item]];
         objectives_refresh_all();
-        if (row->field_84 != 0 && item_ammo[item] == 0) {
+        if (row->unk_84 != 0 && item_ammo[item] == 0) {
             item_ammo[item] = row->start_ammo;
         }
         ((void (*)(s32))vendor_stock_add)(item);
@@ -303,10 +287,7 @@ void item_give(s32 item) {
 /* localdecomp:end func_L01_00419188 */
 
 /* localdecomp:start func_L01_00419248 */
-extern WeaponUpgradeRow weapon_table_l01[];
 
-extern u8 item_weapon_rows[];
-extern u8 item_owned[];
 /* Real table holds 32 slots; declared small so the address is one la. */
 extern u16 vendor_stock[4];
 
@@ -314,13 +295,13 @@ extern u16 vendor_stock[4];
    item's existing for-sale slot or the first empty one, with bit 15 set if owned. Returns 1 if
    stored. */
 s32 vendor_stock_add(s32 item) {
-    Ent_00416BF8 *row = &((Ent_00416BF8 *)&weapon_table_l01)[item_weapon_rows[item]];
+    Ent *row = &((Ent *)&weapon_table_l01)[item_weapon_rows[item]];
     s32 stored = 0;
     s32 i;
     u16 entry;
     s32 owned_bit;
 
-    if (row->b0 != 0 && row->b1 == 0 && (row->f124 != 0 || row->h132 != 0)) {
+    if (row->unk_00 != 0 && row->unk_01 == 0 && (row->f124 != 0 || row->h132 != 0)) {
         for (i = 0; i < 32; i++) {
             entry = vendor_stock[i];
             if (((entry & 0x3FFF) == item && !(entry & 0x4000)) || entry == 0xFFFF) {
@@ -347,26 +328,19 @@ typedef struct {
     u8 padD4[0xF0 - 0xD4];
 } WeaponMessageRow;
 
-typedef struct {
-    u16 seen;           /* times this help was shown */
-    u8 pad2[10];
-} HelpSeenCount;
 
-typedef struct {
-    u8 pad0[0xBE];
-    u8 first_message;
-} State_419318;
-
-extern HelpSeenCount help_slots[];
-extern State_419318 story_flags;
+extern struct HelpSlots help_slots[];
+extern struct StoryFlags story_flags;
 extern s32 weapons_all_max_level(void);
 extern void message_show(s32 msg, s32 a, s32 b);
 extern void help_queue_add(s32 msg, s32 help);
 extern s32 hero_camera_allowed(void);
 
-/* weapon_level_message: shows the item's level-up message (its row's +0xD0), then the help
-   that goes with the item and its new level (`help_queue_add`: a message and its help
-   entry, shown while the entry has never been shown). */
+/*
+ * Shows the item's level-up message (its row's +0xD0), then the help that goes with the item and
+ * its new level (`help_queue_add`: a message and its help entry, shown while the entry has never
+ * been shown).
+ */
 void weapon_level_message(s32 item) {
     s32 msg = ((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[item]].level_msg;
 
@@ -379,106 +353,106 @@ void weapon_level_message(s32 item) {
     } else {
         message_show(msg, -1, 0);
     }
-    if (help_slots[1].seen == 0) {
+    if (help_slots[1].count == 0) {
         help_queue_add(0x7B0, 1);
     }
-    if (help_slots[91].seen == 0 && item == 0x27 && ((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x27]].level == 1) {
+    if (help_slots[91].count == 0 && item == 0x27 && ((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x27]].level == 1) {
         help_queue_add(0xC98, 91);
     }
     /* reaching V5 */
     switch (item) {
     case 0x27:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x27]].level == 4 && help_slots[321].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x27]].level == 4 && help_slots[321].count == 0) {
             help_queue_add(0x173B, 321);
         }
         break;
     case 0x77:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x77]].level == 4 && help_slots[322].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x77]].level == 4 && help_slots[322].count == 0) {
             help_queue_add(0x173C, 322);
         }
         break;
     case 0x7F:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x7F]].level == 4 && help_slots[323].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x7F]].level == 4 && help_slots[323].count == 0) {
             help_queue_add(0x173D, 323);
         }
         break;
     case 0x37:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x37]].level == 4 && help_slots[324].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x37]].level == 4 && help_slots[324].count == 0) {
             help_queue_add(0x173E, 324);
         }
         break;
     case 0x87:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x87]].level == 4 && help_slots[325].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x87]].level == 4 && help_slots[325].count == 0) {
             help_queue_add(0x173F, 325);
         }
         break;
     case 0x47:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x47]].level == 4 && help_slots[326].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x47]].level == 4 && help_slots[326].count == 0) {
             help_queue_add(0x1740, 326);
         }
         break;
     case 0x57:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x57]].level == 4 && help_slots[327].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x57]].level == 4 && help_slots[327].count == 0) {
             help_queue_add(0x1741, 327);
         }
         break;
     case 0x6F:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x6F]].level == 4 && help_slots[328].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x6F]].level == 4 && help_slots[328].count == 0) {
             help_queue_add(0x1742, 328);
         }
         break;
     case 0x3F:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x3F]].level == 4 && help_slots[329].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x3F]].level == 4 && help_slots[329].count == 0) {
             help_queue_add(0x1743, 329);
         }
         break;
     case 0x67:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x67]].level == 4 && help_slots[330].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x67]].level == 4 && help_slots[330].count == 0) {
             help_queue_add(0x1744, 330);
         }
         break;
     case 0x4F:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x4F]].level == 4 && help_slots[331].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x4F]].level == 4 && help_slots[331].count == 0) {
             help_queue_add(0x1745, 331);
         }
         break;
     case 0x5F:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x5F]].level == 4 && help_slots[332].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x5F]].level == 4 && help_slots[332].count == 0) {
             help_queue_add(0x1746, 332);
         }
         break;
     case 0x8F:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x8F]].level == 4 && help_slots[333].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x8F]].level == 4 && help_slots[333].count == 0) {
             help_queue_add(0x1747, 333);
         }
         break;
     case 0x97:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x97]].level == 4 && help_slots[334].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x97]].level == 4 && help_slots[334].count == 0) {
             help_queue_add(0x1748, 334);
         }
         break;
     case 0x15:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x15]].level == 4 && help_slots[335].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x15]].level == 4 && help_slots[335].count == 0) {
             help_queue_add(0x1749, 335);
         }
         break;
     case 0x11:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x11]].level == 4 && help_slots[336].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x11]].level == 4 && help_slots[336].count == 0) {
             help_queue_add(0x174A, 336);
         }
         break;
     case 0x16:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x16]].level == 4 && help_slots[337].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x16]].level == 4 && help_slots[337].count == 0) {
             help_queue_add(0x174B, 337);
         }
         break;
     case 0x13:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x13]].level == 4 && help_slots[338].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x13]].level == 4 && help_slots[338].count == 0) {
             help_queue_add(0x174C, 338);
         }
         break;
     case 0x10:
-        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x10]].level == 4 && help_slots[339].seen == 0) {
+        if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x10]].level == 4 && help_slots[339].count == 0) {
             help_queue_add(0x174D, 339);
         }
         break;
@@ -486,7 +460,7 @@ void weapon_level_message(s32 item) {
     if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x97]].level == 4 && item == 0x97) {
         help_queue_add(0x174E, 340);
     }
-    if (help_slots[5898].seen == 0) {
+    if (help_slots[5898].count == 0) {
         if ((((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x27]].level == 2 && item == 0x27) ||
             (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x3F]].level == 3 && item == 0x3F) ||
             (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[0x77]].level == 2 && item == 0x77) ||
@@ -501,14 +475,14 @@ void weapon_level_message(s32 item) {
         }
     }
     /* reaching Omega */
-    if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[item]].level == 7 && help_slots[341].seen == 0) {
+    if (((WeaponMessageRow *)weapon_table_l01)[item_weapon_rows[item]].level == 7 && help_slots[341].count == 0) {
         help_queue_add(0x174F, 341);
     }
 }
 /* localdecomp:end func_L01_00419318 */
 
 /* localdecomp:start func_L01_00419C18 */
-extern VendorItemLevel vendor_item_levels[];
+extern struct VendorItemLevels vendor_item_levels[];
 extern unsigned char tyhrranosis_boss_defeated_flag[];
 __asm__(".extern D_0014271D, 16");
 extern unsigned char level_visited[8];
@@ -525,8 +499,8 @@ s32 vendor_item_available(s32 item, s32 level) {
     if (item == 0x67) {
         return tyhrranosis_boss_defeated_flag[0] != 0;
     }
-    for (i = 0; vendor_item_levels[i].item != 0; i++) {
-        if (item == vendor_item_levels[i].item) {
+    for (i = 0; vendor_item_levels[i].key != 0; i++) {
+        if (item == vendor_item_levels[i].key) {
             if (vendor_item_levels[i].level == level || level_visited[vendor_item_levels[i].level] != 0) {
                 return 1;
             }
@@ -538,12 +512,11 @@ s32 vendor_item_available(s32 item, s32 level) {
 /* localdecomp:end func_L01_00419C18 */
 
 /* localdecomp:start func_L01_00419CC0 */
-extern VendorItemLevel vendor_item_levels[];
 /* Returns 1 if the item is in the vendor's item table `vendor_item_levels`. */
 s32 vendor_item_listed(s32 item) {
     s32 i;
-    for (i = 0; vendor_item_levels[i].item != 0; i++) {
-        if (item == vendor_item_levels[i].item) {
+    for (i = 0; vendor_item_levels[i].key != 0; i++) {
+        if (item == vendor_item_levels[i].key) {
             return 1;
         }
     }
@@ -561,10 +534,6 @@ s32 armor_name_text_id(s32 index) {
 /* localdecomp:end func_L01_00419D00 */
 
 /* localdecomp:start func_L01_00419D48 */
-extern WeaponUpgradeRow weapon_table_l01[];
-extern u8 item_weapon_rows[];
-extern s32 item_ammo[];
-extern s32 item_xp[];
 extern s32 weapon_set_level(s32, s32);
 extern s32 hero_item_request(s32);
 /* Buys the Mega upgrade for an item: sets its chain to level 5, gives a gun full ammo, requests
@@ -573,7 +542,7 @@ extern s32 hero_item_request(s32);
 s32 weapon_buy_mega(s32 item) {
     s32 ok = 0;
     S_004176F8 *row;
-    if ((((S_004176F8 *)&weapon_table_l01) + item_weapon_rows[item])->b0 != 0) {
+    if ((((S_004176F8 *)&weapon_table_l01) + item_weapon_rows[item])->unk_00 != 0) {
         while ((((S_004176F8 *)&weapon_table_l01) + item)->prev_row != 0) {
             item = (((S_004176F8 *)&weapon_table_l01) + item)->prev_row;
         }
@@ -592,8 +561,6 @@ s32 weapon_buy_mega(s32 item) {
 /* localdecomp:end func_L01_00419D48 */
 
 /* localdecomp:start func_L01_00419E60 */
-extern WeaponUpgradeRow weapon_table_l01[];
-
 
 
 /* Copies the weapon row for the given level of an item's chain into out (the vendor's preview).
@@ -621,7 +588,6 @@ s32 weapon_row_at_level(S_417810 *out, s32 item, s32 level) {
 LINKER_REMNANT("asm/levels", func_L01_00419F68);
 
 /* localdecomp:start func_L01_00419F70 */
-extern WeaponUpgradeRow weapon_table_l01[];
 extern unsigned char D_001425C9[];
 /* Returns a tier from 0 to 2 for item 9 (probably the wrench) from its row's level byte: 2 from
    level 4, 1 above level 1, else 0. */

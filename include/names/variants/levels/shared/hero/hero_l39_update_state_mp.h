@@ -2,7 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_HERO_HERO_L39_UPDATE_STATE_MP_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_HERO_HERO_L39_UPDATE_STATE_MP_H
 
-#undef mp_staging_match_roster
-#define mp_staging_match_roster D_001D5F30_sda
+#undef mp_staging_match_settings
+#define mp_staging_match_settings D_001D5F30_sda
 
 #endif

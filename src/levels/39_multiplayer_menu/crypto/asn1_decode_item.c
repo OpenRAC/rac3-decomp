@@ -1,38 +1,10 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/crypto_types.h"
+#include "structs/ber_types.h"
 
 /* localdecomp:start func_L39_0050F5B8 */
-typedef struct {
-    u8 *a;
-    u32 b;
-} BerContent;
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    BerContent pr;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-} Asn1HandlerArgs;
-
-typedef struct {
-    s32 flags;
-    s32 (*handler)(Asn1HandlerArgs *, void *);
-    s32 f8;
-    s32 tag;
-    char *name;
-} Asn1DecodeItem;
-
-typedef struct Asn1InputStream {
-    s32 (**vt)(struct Asn1InputStream *, s32 *, s32 *);
-    u8 *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-} Asn1InputStream;
 
 extern s32 asn1_item_is_streamed(Asn1DecodeItem *);
 extern s32 ber_read_header(s32 *, s32 *, s32 *, BerContent *, s32, s32);
@@ -47,15 +19,17 @@ extern void *lib_malloc(s32);
 extern void lib_strcpy(void *, char *);
 extern u8 asn1_skip_slot_marker[];
 
-/* asn1_decode_item: Core of the template driven BER decoder: decodes the item (and, for a
-   constructed item, the items after it up to the closing 0x103 marker) from the input, checks
-   tags, lengths and optional or missing parts, and stores each decoded value in the slot table
-   or hands it to the item handler. Indefinite lengths, tagged and optional items and streamed
-   input (through an object with a refill method) are all handled. Failures are reported through
-   asn1_path_append_index so the error text names the item and index. Parameters: item the
-   template item array, user passed to handlers, input the start of the data, in_len its size,
-   stream an optional input stream, used_len receives the bytes used, slots the output slots per
-   tag, err_name receives the failing item name. Returns 0 or an error code (0x800 and up). */
+/*
+ * Core of the template driven BER decoder: decodes the item (and, for a constructed item, the
+ * items after it up to the closing 0x103 marker) from the input, checks tags, lengths and optional
+ * or missing parts, and stores each decoded value in the slot table or hands it to the item
+ * handler. Indefinite lengths, tagged and optional items and streamed input (through an object
+ * with a refill method) are all handled. Failures are reported through asn1_path_append_index so
+ * the error text names the item and index. Parameters: item the template item array, user passed
+ * to handlers, input the start of the data, in_len its size, stream an optional input stream,
+ * used_len receives the bytes used, slots the output slots per tag, err_name receives the failing
+ * item name. Returns 0 or an error code (0x800 and up).
+ */
 s32 asn1_decode_item(Asn1DecodeItem *item, s32 user, s32 input, s32 in_len, Asn1InputStream *stream, s32 *used_len, void **slots, s32 *err_name)
 {
     s32 flags;
@@ -135,22 +109,22 @@ s32 asn1_decode_item(Asn1DecodeItem *item, s32 user, s32 input, s32 in_len, Asn1
                     content.b = in_len - overhead_len;
                 single_child = (flags & 0xC0) && !(flags & 0x1000);
                 if (stream) {
-                    content.a = stream->f4;
-                    stream->f14 += header_len;
-                    i = stream->f14;
+                    content.a = stream->unk_04;
+                    stream->unk_14 += header_len;
+                    i = stream->unk_14;
                 } else
                     i = 0;
                 consumed = 0;
                 child = 1;
                 while (single_child || (((flags & 0x400) ? (element_index++, 1) : item[child].flags != 0x103) && (*used_len == 0 ? (content.a[i] != 0 || content.a[i + 1] != 0) : consumed < content.b))) {
-                    s32 rem = stream ? stream->f10 - stream->f14 : content.b - i;
+                    s32 rem = stream ? stream->unk_10 - stream->unk_14 : content.b - i;
                     status = asn1_decode_item(&item[child], user, (s32)content.a + i, rem, stream, &child_len, slots, &inner_err_name);
                     if (status != 0)
                         return asn1_path_append_index(status, item, inner_err_name, element_index, err_name);
                     len = child_len;
                     if (stream) {
-                        content.a = stream->f4;
-                        i = stream->f14;
+                        content.a = stream->unk_04;
+                        i = stream->unk_14;
                     } else
                         i += len;
                     consumed += len;
@@ -164,7 +138,7 @@ s32 asn1_decode_item(Asn1DecodeItem *item, s32 user, s32 input, s32 in_len, Asn1
                 if (*used_len == 0) {
                     if (stream) {
                         overhead_len = 2;
-                        stream->f14 += overhead_len;
+                        stream->unk_14 += overhead_len;
                     }
                     content.b = i;
                     *used_len = i + overhead_len;
@@ -194,29 +168,29 @@ s32 asn1_decode_item(Asn1DecodeItem *item, s32 user, s32 input, s32 in_len, Asn1
             content.b = *used_len - overhead_len;
         }
     }
-    slot = (s32 *)slots[item->tag];
+    slot = slots[item->tag];
     if (slot != 0) {
         if (item->handler != 0) {
             Asn1HandlerArgs args;
-            args.f0 = tag_byte;
-            args.f4 = input + 1;
-            args.f8 = user;
-            args.f14 = input;
-            args.f18 = *used_len;
-            args.pr = content;
-            args.f1C = 0;
+            args.unk_00 = tag_byte;
+            args.unk_04 = input + 1;
+            args.user = user;
+            args.pos = input;
+            args.unk_18 = *used_len;
+            args.content = content;
+            args.inner_err_name = 0;
             status = item->handler(&args, slot);
-            inner_err_name = args.f1C;
+            inner_err_name = args.inner_err_name;
             path_drop_first_component(&inner_err_name);
             if (status != 0)
                 return asn1_path_append_index(status, item, inner_err_name, element_index, err_name);
             if (stream && (!(item->flags & 0x20) || item[1].flags == 0x103))
-                stream->f14 += *used_len;
+                stream->unk_14 += *used_len;
         } else {
             *slot = input;
             ((s32 *)slots[item->tag])[1] = *used_len;
             if (stream)
-                stream->f14 += *used_len;
+                stream->unk_14 += *used_len;
         }
     }
     if (item->flags & 0x8000) {

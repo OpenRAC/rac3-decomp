@@ -4,7 +4,5 @@
 
 #undef font_current_glyphs
 #define font_current_glyphs D_001D55C4_0038E5C8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

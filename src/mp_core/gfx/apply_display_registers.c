@@ -6,8 +6,7 @@ extern void mp_apply_display_registers(void);
 
 /* localdecomp:start mp_apply_display_registers */
 extern unsigned long mp_display_circuit_settings[];
-/* mp_apply_display_registers: Program both GS display circuits from the saved video mode at the
-   end of a loading frame. */
+/* Program both GS display circuits from the saved video mode at the end of a loading frame. */
 void mp_apply_display_registers(void) {
     *(volatile unsigned long *)0x120000E0 = 0;
     *(volatile unsigned long *)0x12000000 = 0xFFA1;

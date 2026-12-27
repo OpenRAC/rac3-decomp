@@ -1,14 +1,12 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/render/tfrag_build_texture_dma.h"
+#include "structs/boot_elf_records.h"
+#include "structs/system_types.h"
+#include "structs/network_types.h"
+#include "structs/globals_render.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void mat4_identity();
 extern void tfrag_build_distance_blend_table(void);
 extern void tfrag_draw(void);
@@ -66,7 +64,7 @@ extern void packet_add_texflush_tex0(void);
    tags, so that they run from the slot reserved at `tfrag_upload_dma_slot`, ahead of the terrain geometry.
    Keeps the largest upload size seen in `tfrag_max_upload_size`. */
 void tfrag_upload_textures(void) {
-    u32 *end_slot = packet_write_ptr;
+    DmaTag *end_slot = packet_write_ptr;
     s32 upload_size;
     packet_write_ptr += 4;
     tfrag_upload_dma_slot[0] = 0x20000000;
@@ -82,29 +80,25 @@ void tfrag_upload_textures(void) {
     packet_write_ptr[2] = 0;
     packet_write_ptr[3] = 0;
     packet_write_ptr += 4;
-    end_slot[0] = 0x20000000;
-    end_slot[1] = (u32)packet_write_ptr;
-    end_slot[2] = 0;
-    end_slot[3] = 0;
+    ((u32 *)end_slot)[0] = 0x20000000;
+    end_slot->b = (u32)packet_write_ptr;
+    end_slot->c = 0;
+    end_slot->d = 0;
 }
 /* localdecomp:end func_003CF2F8 */
 
 typedef struct {
-    u32 word0;
+    u32 unk_00;
     u8 pad4[0x1F];
     u8 texture_index;
     u8 pad24[0xC];
-    u32 word30;
+    u32 unk_30;
     u8 pad34[0x1C];
 } TfragGifPacket;
 typedef struct {
     TfragGifPacket *items;
     s32 count;
 } TfragGifGroup;
-typedef struct {
-    s16 first;
-    s16 second;
-} TfragTexturePair;
 extern TfragGifGroup tfrag_gif_groups[];
 extern TfragTexturePair D_002FD500[];
 /* localdecomp:start func_003CF408 */
@@ -126,13 +120,13 @@ void patch_tfrag_gifs(void) {
                     s16 tex_address = tex_addresses->first;
 
                     if (tex_address != 0) {
-                        item->word0 = (item->word0 & 0xFFFFC000) | tex_address;
+                        item->unk_00 = (item->unk_00 & 0xFFFFC000) | tex_address;
                     }
 
                     tex_address = tex_addresses->second;
                     items_left--;
                     if (tex_address != 0) {
-                        item->word30 = (item->word30 & 0xFFFFC000) | tex_address;
+                        item->unk_30 = (item->unk_30 & 0xFFFFC000) | tex_address;
                     }
                     item++;
                 } while (items_left != 0);
@@ -142,9 +136,6 @@ void patch_tfrag_gifs(void) {
     }
 }
 /* localdecomp:end func_003CF408 */
-
-/* US draft of `tfrag_draw` (rac3-uya-decomp func_003CF340, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: unmapped symbols: func_003CF418. */
 
 
 /* localdecomp:start func_003CF4A8 */
@@ -169,10 +160,10 @@ void tfrag_draw(void) {
     packet_write_ptr = dma_cursor;
     mat4_identity(matrix);
     vec_scale((f32 *)(matrix + 0x30), camera_eye_position, -1024.0f);
-    *(f32 *)(matrix + 0x3C) = 1.0f;
+    ((struct ViewMatrices *)matrix)->unk_3C = 1.0f;
     mat4_multiply(matrix, camera_eye_position - 0x100, matrix);
-    packet_add_vu_unpack(5, (s32)matrix, 4);
-    packet_add_vu_unpack(0x14D, (s32)matrix, 4);
+    packet_add_vu_unpack(5, matrix, 4);
+    packet_add_vu_unpack(0x14D, matrix, 4);
     flush_cache_syscall(0);
     tfrag_proc();
     tfrag_upload_textures();

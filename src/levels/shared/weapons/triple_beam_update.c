@@ -5,13 +5,14 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l05_001e2680.h"
 #include "names/variants/levels/shared/weapons/triple_beam_update.h"
+#include "pvars/shared_render.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
 #include "vu0.h"
+#include "structs/shared_enemies_records.h"
+#include "structs/hero_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
 
 /* localdecomp:start func_L05_0035D560 */
 extern void triple_beam_joint_glows_draw(s32);
@@ -37,7 +38,7 @@ extern f32 angle_between(f32, f32);
 extern f32 fast_sin(f32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_angle(void);
-extern s32 coll_line(Vec4 *a0, Vec4 *a1, s32 a2, u8 *a3, s32 t0);
+extern s32 coll_line(GatlingVec4 *a0, GatlingVec4 *a1, s32 a2, struct Moby *a3, s32 t0);
 extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 extern void triple_beam_ribbon_draw(vu0_v4 *, s32, u32, u32, f32, f32);
 extern u8 triple_beam_aim_offset_from[8];
@@ -64,8 +65,8 @@ extern f32 triple_beam_outer_width_scale;
 /* While the moby plays animation 5, casts and draws three beams from its joints 1 to 3, aiming
    at the target point when it faces its target within 10 degrees. pvars+0x3DC gets the moby all
    hitting beams agree on, or 0. */
-void triple_beam_update(u8 *moby) {
-    u8 *pvars;
+void triple_beam_update(struct Moby *moby) {
+    struct TripleBeamVars *pvars;
     s32 i;
     s32 hit_moby;
     f32 blend;
@@ -81,33 +82,33 @@ void triple_beam_update(u8 *moby) {
     vu0_v4 eased_offset;
     vu0_v4 start_offset;
 
-    pvars = *(u8 **)(moby + 0x68);
-    *(u32 *)(pvars + 0x3DC) = 0xFFFFFFFF;
+    pvars = moby->pvar;
+    pvars->hit_moby = 0xFFFFFFFF;
     for (i = 0; i < 3; i++) {
         moby_joint_matrix(moby, i + 1, joint_mtx);
         beam_start = joint_mtx[3];
         vec4_transform(&muzzle_offset, &triple_beam_joint_offsets[i], joint_mtx);
         vec_add_ab(&beam_start, &beam_start, &muzzle_offset);
         /* Both animation bytes (+0x42 and +0x43) must be 5. */
-        if ((*(long *)(moby + 0x40) & 0xFFFF0000) != 0x05050000) {
+        if ((*(long *)&moby->prev_key & 0xFFFF0000) != 0x05050000) {
             return;
         }
         {
-            u8 *o2 = *(u8 **)(pvars + 0x230);
-            angle = angle_between(*(f32 *)(moby + 0xF8),
-                              fast_atan2(*(f32 *)(o2 + 0x10) - *(f32 *)(moby + 0x10),
-                                            *(f32 *)(o2 + 0x14) - *(f32 *)(moby + 0x14)));
+            struct TripleBeamRecord *o2 = pvars->unk_230;
+            angle = angle_between(moby->rotation.z,
+                              fast_atan2(o2->unk_10 - moby->position.x,
+                                            o2->unk_14 - moby->position.y));
         }
         /* 10 degrees, in radians. */
         if (angle < 0.17453292f) {
-            blend = ((f32)*(s32 *)(pvars + 0x2E0) - (triple_beam_aim_delay_frames * 5.0f + 2.0f) / 6.0f)
+            blend = ((f32)pvars->unk_2E0 - (triple_beam_aim_delay_frames * 5.0f + 2.0f) / 6.0f)
                 / ((triple_beam_aim_ramp_frames * 5.0f + 2.0f) / 6.0f);
             if (blend < 0.0f) {
                 blend = 0.0f;
             }
-            start_offset = *(vu0_v4 *)(pvars + 0x330);
+            start_offset = pvars->start_offset;
             math_lerp_vec4(&eased_offset, triple_beam_aim_offset_from, &start_offset, blend);
-            vec_sub_ba(&beam_dir, pvars + 0x220, &beam_start);
+            vec_sub_ba(&beam_dir, &pvars->unk_220, &beam_start);
             vec_set_length(&beam_dir, &beam_dir, 35.0f);
             vec_add_ba(&beam_dir, &beam_dir, &eased_offset);
             vec_add_ab(&beam_end, &beam_dir, &beam_start);
@@ -116,21 +117,21 @@ void triple_beam_update(u8 *moby) {
             vec_set_length(&beam_dir, &joint_mtx[1], -35.0f);
             vec_add_ab(&beam_end, &beam_dir, &beam_start);
         }
-        if (coll_line((Vec4 *)&beam_start, (Vec4 *)&beam_end, 0x10, moby, 0) != 0) {
-            beam_end = *(vu0_v4 *)(coll_hit_moby + 2);
+        if (coll_line((GatlingVec4 *)&beam_start, (GatlingVec4 *)&beam_end, 0x10, moby, 0) != 0) {
+            beam_end = *(vu0_v4 *)&coll_hit_moby[2];
             hit_moby = coll_hit_moby[0];
             if (hit_moby != 0) {
-                if (*(u32 *)(pvars + 0x3DC) == 0xFFFFFFFF) {
-                    *(s32 *)(pvars + 0x3DC) = hit_moby;
-                } else if (hit_moby == *(s32 *)(pvars + 0x3DC)) {
-                    *(s32 *)(pvars + 0x3DC) = hit_moby;
+                if (pvars->hit_moby == 0xFFFFFFFF) {
+                    pvars->hit_moby = hit_moby;
+                } else if (hit_moby == pvars->hit_moby) {
+                    pvars->hit_moby = hit_moby;
                 } else {
-                    *(s32 *)(pvars + 0x3DC) = 0;
+                    pvars->hit_moby = 0;
                 }
                 fx_billboard(coll_hit_moby + 2, 0x39, 0x4F2020FF, 1, 0.5f, 0.24f, rand_angle());
                 fx_billboard(coll_hit_moby + 2, 0x31, 0x6F808080, 1, 0.25f, 0.24f, rand_angle());
             } else {
-                *(s32 *)(pvars + 0x3DC) = 0;
+                pvars->hit_moby = 0;
                 fx_billboard(coll_hit_moby + 2, 0x39, 0x3F2020FF, 1, 0.3f, 0.24f, rand_angle());
                 fx_billboard(coll_hit_moby + 2, 0x31, 0x4F808080, 1, 0.2f, 0.24f, rand_angle());
             }
@@ -149,8 +150,8 @@ void triple_beam_update(u8 *moby) {
         triple_beam_points[4] = beam_end;
         triple_beam_ribbon_draw(triple_beam_points, 4, triple_beam_inner_color, triple_beam_outer_color, triple_beam_half_width, triple_beam_outer_width_scale);
     }
-    if (*(u32 *)(pvars + 0x3DC) == 0xFFFFFFFF) {
-        *(s32 *)(pvars + 0x3DC) = 0;
+    if (pvars->hit_moby == 0xFFFFFFFF) {
+        pvars->hit_moby = 0;
     }
 }
 /* localdecomp:end func_L05_0035D590 */
@@ -158,17 +159,14 @@ void triple_beam_update(u8 *moby) {
 /* localdecomp:start func_L05_0035DA38 */
 /* The two first-segment colours are named locals of the loop body, declared after a's first call
  * there: loop.c then hoists both and reload spills them above &a.v[3] (0x184/0x188/0x18C($sp)). */
-typedef struct { vu0_v4 v[4]; s32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } TripleBeamQuad;
+typedef struct { vu0_v4 v[4]; s32 c[4]; f32 uv[8]; long unk_70, unk_78, unk_80, unk_88; } TripleBeamQuad;
 extern void fx_quad_setup(void *, s32, s32, long);
 extern void fx_quad_draw(void *, s32, s32);
-extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_scale(void *, void *, f32);
-extern void vec4_transform(void *, void *, void *);
 extern vu0_v4 view_position;
 extern u8 hero_gravity_down[];
 __asm__(".extern D_L05_001DD754, 4");
-extern u32 triple_beam_inner_color;
 
 /* Draws a beam as two textured ribbons, turned toward the camera, through the points p[0] to
    p[n]. col_a and col_b color the two layers, s is the half width of the first and t scales it
@@ -298,13 +296,9 @@ void triple_beam_ribbon_draw(vu0_v4 *points, s32 segments, u32 col_a, u32 col_b,
 /* localdecomp:end func_L05_0035DA38 */
 
 /* localdecomp:start func_L05_0035DF68 */
-extern void moby_joint_matrix(void *, s32, void *);
-extern void vec4_transform(void *, void *, void *);
-extern void vec_set_length(void *, void *, f32);
 extern f32 vec3_dot(void *, void *);
-extern s32 func_L01_00447470_0035DF68(s32, s32, f32);
+extern s32 colour_lerp_forward(s32, s32, f32);
 extern void fx_billboard_draw(void *, s32, f32, f32);
-extern vu0_v4 view_position;
 __asm__(".extern D_L05_001DD7E0, 8");
 extern u8 triple_beam_facing_glow_offset[8];
 __asm__(".extern D_L05_001DD7F0, 4");
@@ -334,16 +328,13 @@ void triple_beam_facing_glow_draw(s32 moby)
     vec_set_length(&facing, joint_mtx + 0x10, -1.0f);
     dot = vec3_dot(&to_camera, &facing);
     if (triple_beam_facing_glow_min_dot < dot) {
-        fx_billboard_draw(&pos, func_L01_00447470_0035DF68(triple_beam_facing_glow_color & 0xFFFFFF, triple_beam_facing_glow_color, dot * dot), D_L05_001DD7D8, D_L05_001DD7D4);
+        fx_billboard_draw(&pos, colour_lerp_forward(triple_beam_facing_glow_color & 0xFFFFFF, triple_beam_facing_glow_color, dot * dot), D_L05_001DD7D8, D_L05_001DD7D4);
     }
 }
 /* localdecomp:end func_L05_0035DF68 */
 
 /* localdecomp:start func_L05_0035E050 */
-extern void moby_point_position(u8 *a0, s32 a1, u8 *a2);
-extern void moby_joint_matrix(void *, s32, void *);
-extern void vec4_transform(void *, void *, void *);
-extern void fx_billboard_draw(void *, s32, f32, f32);
+extern void moby_point_position(struct Moby *a0, s32 a1, u8 *a2);
 __asm__(".extern D_L05_001DD838, 8");
 extern s32 triple_beam_joint_glow_joints[2];
 __asm__(".extern D_L05_001DD810, 8");
@@ -364,7 +355,7 @@ void triple_beam_joint_glows_draw(s32 moby)
     vu0_v4 offset;
 
     for (i = 0; i < 2; i++) {
-        moby_point_position((u8 *)moby, triple_beam_joint_glow_joints[i], (u8 *)&pos);
+        moby_point_position(moby, triple_beam_joint_glow_joints[i], (u8 *)&pos);
         moby_joint_matrix((void *)moby, triple_beam_joint_glow_joints[i], joint_mtx);
         vec4_transform(&offset, triple_beam_joint_glow_offsets + i * 0x10, joint_mtx);
         vec_add_ab(&pos, &pos, &offset);
@@ -375,41 +366,37 @@ void triple_beam_joint_glows_draw(s32 moby)
 
 /* localdecomp:start func_L05_0035E148 */
 extern s32 coll_result[];
-extern Vec4 collision_hit_point;
-extern s32 coll_line(Vec4 *a0, Vec4 *a1, s32 a2, u8 *a3, s32 t0);
-extern f32 fast_atan2(f32, f32);
+extern GatlingVec4 collision_hit_point;
 extern f32 vec_length_xy(void *);
-extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern f32 vec_distance_xy(void *, void *);
 
 /* Picks a movement point in pvars+0x2F0: the goal (pvars+0x300) if the line to it is clear,
    otherwise a clear point found by swinging the line left and right in 10 degree steps, at least
    minLen long. Meanwhile remembers in pvars+0x320 a far hit point as a fallback. */
-void find_open_move_point(u8 *moby, f32 min_length) {
-    Vec4 from;
-    Vec4 goal;
-    Vec4 probe;
-    Vec4 dir;
-    Vec4 to_hit;
-    u8 *pvars;
+void find_open_move_point(struct Moby *moby, f32 min_length) {
+    GatlingVec4 from;
+    GatlingVec4 goal;
+    GatlingVec4 probe;
+    GatlingVec4 dir;
+    GatlingVec4 to_hit;
+    struct SharpshooterVars *pvars;
     f32 sweep_deg;
     f32 yaw;
     f32 length;
     f32 sweep_rad;
     f32 hit_distance;
 
-    pvars = *(u8 **)(moby + 0x68);
-    *(u128_t *)(pvars + 0x2F0) = *(u128_t *)(pvars + 0x300);
-    from.q = *(u128_t *)(moby + 0x10);
-    goal.q = *(u128_t *)(pvars + 0x300);
-    from.f[2] += *(f32 *)(pvars + 0x78);
-    goal.f[2] += *(f32 *)(pvars + 0x78);
+    pvars = moby->pvar;
+    pvars->target_pos2 = pvars->target_pos3;
+    from.q = *(vu0_q *)&moby->position;
+    goal.q = *(vu0_q *)&pvars->target_pos3;
+    from.f[2] += pvars->unk_78;
+    goal.f[2] += pvars->unk_78;
     if (!coll_line(&from, &goal, 16, moby, 0)) {
         return;
     }
-    if (coll_result[6] != 0 && coll_result[6] == *(s32 *)(pvars + 0x230)) {
+    if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->unk_230) {
         return;
     }
     for (sweep_deg = 10.0f; sweep_deg <= 100.0f; sweep_deg += 10.0f) {
@@ -434,21 +421,21 @@ void find_open_move_point(u8 *moby, f32 min_length) {
             probe.f[2] = 0.5f;
         }
         if (!coll_line(&from, &probe, 16, moby, 0)) {
-            *(u128_t *)(pvars + 0x2F0) = probe.q;
+            *(vu0_q *)&pvars->target_pos2 = probe.q;
             return;
         }
-        if (coll_result[6] != 0 && coll_result[6] == *(s32 *)(pvars + 0x230)) {
-            *(u128_t *)(pvars + 0x2F0) = probe.q;
-        } else if (coll_result[6] != 0 && *(s16 *)(coll_result[6] + 0xAA) == *(s16 *)(moby + 0xAA)) {
-            *(u128_t *)(pvars + 0x2F0) = *(u128_t *)(pvars + 0x220);
+        if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->unk_230) {
+            *(vu0_q *)&pvars->target_pos2 = probe.q;
+        } else if (coll_result[6] != 0 && ((struct Trace003A9978CollResult *)coll_result[6])->unk_AA == moby->oclass) {
+            pvars->target_pos2 = pvars->target_pos;
             return;
         }
-        vec_sub_ab(&to_hit, moby + 0x10, &collision_hit_point);
+        vec_sub_ab(&to_hit, &moby->position, &collision_hit_point);
         hit_distance = vec_length_xy(&to_hit);
-        if (*(f32 *)(pvars + 0x2E8) < hit_distance && sweep_deg < 60.0f) {
-            if (vec_distance_xy(&collision_hit_point, pvars + 0x300) < vec_distance_xy(pvars + 0x320, pvars + 0x300)) {
-                *(f32 *)(pvars + 0x2E8) = hit_distance;
-                *(u128_t *)(pvars + 0x320) = collision_hit_point.q;
+        if (pvars->hit_distance < hit_distance && sweep_deg < 60.0f) {
+            if (vec_distance_xy(&collision_hit_point, &pvars->target_pos3) < vec_distance_xy(&pvars->unk_320, &pvars->target_pos3)) {
+                pvars->hit_distance = hit_distance;
+                *(vu0_q *)&pvars->unk_320 = collision_hit_point.q;
             }
         }
         sweep_rad = -(sweep_deg * 0.017453292f);
@@ -466,65 +453,60 @@ void find_open_move_point(u8 *moby, f32 min_length) {
             probe.f[2] = 0.5f;
         }
         if (!coll_line(&from, &probe, 16, moby, 0)) {
-            *(u128_t *)(pvars + 0x2F0) = probe.q;
+            *(vu0_q *)&pvars->target_pos2 = probe.q;
             return;
         }
-        if (coll_result[6] != 0 && coll_result[6] == *(s32 *)(pvars + 0x230)) {
-            *(u128_t *)(pvars + 0x2F0) = probe.q;
-        } else if (coll_result[6] != 0 && *(s16 *)(coll_result[6] + 0xAA) == *(s16 *)(moby + 0xAA)) {
-            *(u128_t *)(pvars + 0x2F0) = *(u128_t *)(pvars + 0x220);
+        if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->unk_230) {
+            *(vu0_q *)&pvars->target_pos2 = probe.q;
+        } else if (coll_result[6] != 0 && ((struct Trace003A9978CollResult *)coll_result[6])->unk_AA == moby->oclass) {
+            pvars->target_pos2 = pvars->target_pos;
             return;
         }
-        vec_sub_ab(&to_hit, moby + 0x10, &collision_hit_point);
+        vec_sub_ab(&to_hit, &moby->position, &collision_hit_point);
         hit_distance = vec_length_xy(&to_hit);
-        if (*(f32 *)(pvars + 0x2E8) < hit_distance && sweep_deg < 60.0f) {
-            *(f32 *)(pvars + 0x2E8) = hit_distance;
-            *(u128_t *)(pvars + 0x320) = collision_hit_point.q;
+        if (pvars->hit_distance < hit_distance && sweep_deg < 60.0f) {
+            pvars->hit_distance = hit_distance;
+            *(vu0_q *)&pvars->unk_320 = collision_hit_point.q;
         }
     }
 }
 /* localdecomp:end func_L05_0035E148 */
 
 /* localdecomp:start func_L05_0035E5A8 */
-extern s32 coll_hit_moby[];
-extern s32 coll_line(Vec4 *a0, Vec4 *a1, s32 a2, u8 *a3, s32 t0);
 /* If the line from the moby to its goal (pvars+0x300) is clear, or only hits the moby at
    pvars+0x230, copies the goal into pvars+0x2F0 and +0x310. */
-void triple_beam_accept_clear_goal(u8 *moby) {
-    Vec4 from;
-    Vec4 goal;
-    u8 *pvars;
-    from.q = *(u128_t *)(moby + 16);
-    pvars = *(u8 **)(moby + 104);
-    goal.q = *(u128_t *)(pvars + 768);
-    from.f[2] += *(f32 *)(pvars + 120);
-    goal.f[2] += *(f32 *)(pvars + 120);
-    if (!coll_line(&from, &goal, 16, moby, 0) || (coll_hit_moby[0] != 0 && coll_hit_moby[0] == *(s32 *)(pvars + 560))) {
-        *(u128_t *)(pvars + 784) = *(u128_t *)(pvars + 752) = *(u128_t *)(pvars + 768);
+void triple_beam_accept_clear_goal(struct Moby *moby) {
+    GatlingVec4 from;
+    GatlingVec4 goal;
+    struct SharpshooterVars *pvars;
+    from.q = *(vu0_q *)&moby->position;
+    pvars = moby->pvar;
+    goal.q = *(vu0_q *)&pvars->target_pos3;
+    from.f[2] += pvars->unk_78;
+    goal.f[2] += pvars->unk_78;
+    if (!coll_line(&from, &goal, 16, moby, 0) || (coll_hit_moby[0] != 0 && coll_hit_moby[0] == (s32)pvars->unk_230)) {
+        *(vu0_q *)&pvars->unk_310 = *(vu0_q *)&pvars->target_pos2 = *(vu0_q *)&pvars->target_pos3;
     }
 }
 /* localdecomp:end func_L05_0035E5A8 */
 
 /* localdecomp:start func_L05_0035E640 */
-extern s32 coll_line(Vec4 *a0, Vec4 *a1, s32 a2, u8 *a3, s32 t0);
-extern s32 coll_hit_moby[];
-extern void moby_point_position(u8 *a0, s32 a1, u8 *a2);
 /* Returns 1 if the line from joint point 6 to the point at pvars+0x220 is clear or only hits the
    moby at pvars+0x230, else 0. */
-s32 triple_beam_target_visible(u8 *moby) {
+s32 triple_beam_target_visible(struct Moby *moby) {
     u8 joint_pos[16];
-    u128_t target_pos;
-    u8 *pvars;
+    vu0_q target_pos;
+    struct SharpshooterVars *pvars;
     s32 hit_moby;
-    pvars = *(u8 **)(moby + 104);
+    pvars = moby->pvar;
     moby_point_position(moby, 6, joint_pos);
-    target_pos = *(u128_t *)(pvars + 544);
-    if (((s32 (*)(u8 *moby, u128_t *a1, s32 a2, u8 *a3, s32 t0))coll_line)(joint_pos, &target_pos, 16, moby, 0) == 0) {
+    target_pos = *(vu0_q *)&pvars->target_pos;
+    if (((s32 (*)(struct Moby *moby, vu0_q *a1, s32 a2, u8 *a3, s32 t0))coll_line)(joint_pos, &target_pos, 16, moby, 0) == 0) {
         return 1;
     }
     hit_moby = coll_hit_moby[0];
     if (hit_moby != 0) {
-        if (hit_moby == *(s32 *)(pvars + 560)) {
+        if (hit_moby == (s32)pvars->unk_230) {
             return 1;
         }
     }
@@ -533,34 +515,32 @@ s32 triple_beam_target_visible(u8 *moby) {
 /* localdecomp:end func_L05_0035E640 */
 
 /* localdecomp:start func_L05_0035E6C8 */
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern f32 raycast_down_height_front(void *, s32, s32, f32);
 
 /* Checks the ground just ahead of the moby. Returns 0 if there is no big drop, 1 if the ground 3
    units ahead is high enough to cross to (its height goes to pvars+0x3AC), and 2 if it is not. */
-s32 probe_ledge_ahead(u8 *moby) {
-    u8 *pvars;
+s32 probe_ledge_ahead(struct Moby *moby) {
+    struct SharpshooterVars *pvars;
     vu0_v4 pos;
     vu0_v4 ahead;
     f32 ground_z;
 
-    pos = *(vu0_v4 *)(moby + 0x10);
-    pvars = *(u8 **)(moby + 0x68);
-    ahead.x = fast_cos(*(f32 *)(moby + 0xF8)) * 0.1f;
-    ahead.y = fast_sin(*(f32 *)(moby + 0xF8)) * 0.1f;
+    pos = moby->position;
+    pvars = moby->pvar;
+    ahead.x = fast_cos(moby->rotation.z) * 0.1f;
+    ahead.y = fast_sin(moby->rotation.z) * 0.1f;
     ahead.z = 0.0f;
     vec_add_ab(&pos, &pos, &ahead);
     ground_z = raycast_down_height_front(&pos, 0, 0, 0.5f);
-    if (ground_z < *(f32 *)(moby + 0x18)) {
-        if (fabs_asm(ground_z - *(f32 *)(moby + 0x18)) > *(f32 *)(pvars + 0x7C)) {
-            ahead.x = fast_cos(*(f32 *)(moby + 0xF8)) * 3.0f;
-            ahead.y = fast_sin(*(f32 *)(moby + 0xF8)) * 3.0f;
+    if (ground_z < moby->position.z) {
+        if (fabs_asm(ground_z - moby->position.z) > pvars->unk_7C) {
+            ahead.x = fast_cos(moby->rotation.z) * 3.0f;
+            ahead.y = fast_sin(moby->rotation.z) * 3.0f;
             ahead.z = 0.0f;
-            vec_add_ab(&pos, moby + 0x10, &ahead);
+            vec_add_ab(&pos, &moby->position, &ahead);
             ground_z = raycast_down_height_front(&pos, 0, 0, 1.0f);
-            if (*(f32 *)(moby + 0x18) - 5.0f < ground_z) {
-                *(f32 *)(pvars + 0x3AC) = ground_z;
+            if (moby->position.z - 5.0f < ground_z) {
+                pvars->ground_z = ground_z;
                 return 1;
             }
             return 2;
@@ -572,23 +552,22 @@ s32 probe_ledge_ahead(u8 *moby) {
 
 /* localdecomp:start func_L05_0035E820 */
 extern u8 *cuboids;
-extern f32 vec_distance_xy(void *, void *);
 
 /* Chooses among the four cuboids listed at pvars+0x3C0: any one farther from the point at
    pvars+0x220 than the current one (pvars+0x3D4) becomes current, the last such winning. */
-void triple_beam_pick_far_cuboid(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    s32 *cuboid_list = (s32 *)(pvars + 0x3C0);
+void triple_beam_pick_far_cuboid(struct Moby *moby) {
+    struct SharpshooterVars *pvars = moby->pvar;
+    s32 *cuboid_list = &pvars->ids;
     s32 *cursor;
     f32 current_distance;
     s32 i;
-    s32 *current = cuboid_list + *(s32 *)(pvars + 0x3D4);
-    current_distance = vec_distance_xy(cuboids + (*current << 7) + 0x30, pvars + 0x220);
+    s32 *current = cuboid_list + pvars->unk_3D4;
+    current_distance = vec_distance_xy(cuboids + (*current << 7) + 0x30, &pvars->target_pos);
     for (i = 0, cursor = cuboid_list; i < 4; i++) {
         s32 cuboid = *cursor++;
         if (cuboid != -1) {
-            if (current_distance < vec_distance_xy(cuboids + (cuboid << 7) + 0x30, pvars + 0x220)) {
-                *(s32 *)(pvars + 0x3D4) = i;
+            if (current_distance < vec_distance_xy(cuboids + (cuboid << 7) + 0x30, &pvars->target_pos)) {
+                pvars->unk_3D4 = i;
             }
         }
     }
@@ -596,18 +575,25 @@ void triple_beam_pick_far_cuboid(u8 *moby) {
 /* localdecomp:end func_L05_0035E820 */
 
 /* localdecomp:start func_L05_0035E8F0 */
-typedef struct { s32 sphere_mask; s32 bits; s32 shield_mask; f32 health; } BreakablePart;
-typedef struct { s32 pad[0x90 / 4]; BreakablePart e[8]; } BreakablePartsVars;
+typedef struct {
+    /* 0x00 */ s32 sphere_mask;
+    /* 0x04 */ s32 bits;
+    /* 0x08 */ s32 shield_mask;
+    /* 0x0C */ f32 health;
+} BreakablePart;
+typedef struct {
+    /* 0x000 */ s32 pad[0x90 / 4];
+    /* 0x090 */ BreakablePart e[8];
+} BreakablePartsVars;
 extern void moby_set_state(void *, s32, s32);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct SmallBlastPos *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage(void *, void *);
 extern s32 coll_sphere_push(void *, f32, s32, void *);
 extern s32 func_L05_003F88B0(void);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void small_blast_spawn(void *, void *, s32, f32, f32);
 extern s32 moby_play_sound(s32, s32, void *);
-extern void vec_set_length(void *, void *, f32);
-extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void explosion_l04_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern void moby_remove(void *);
 extern void moby_colour_pulse_update(void *, void *);
@@ -615,11 +601,11 @@ extern void moby_colour_pulse_update(void *, void *);
 /* Update for a moby made of breakable parts. Damage on a part's collision spheres lowers its
    health once the parts shielding it are gone; a broken part sets its bits and throws debris.
    The moby explodes when no parts remain, if pvars+0x83 is set. */
-void breakable_parts_update(u8 *moby)
+void breakable_parts_update(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct BreakablePartsVars *pvars = moby->pvar;
     BreakablePartsVars *parts = (BreakablePartsVars *)pvars;
-    u8 *damage;
+    struct SmallBlastPos *damage;
     f32 damage_amount;
     s32 sphere;
     s32 i;
@@ -627,16 +613,16 @@ void breakable_parts_update(u8 *moby)
     s32 bit;
     vu0_v4 debris_vel;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(s32 *)(moby + 0x9C) = 0;
-        *(u16 *)(moby + 0x7C) = 0;
-        for (i = 0; i < pvars[0x80]; i++) {
+        moby->ray_coll = 0;
+        moby->bangles = 0;
+        for (i = 0; i < pvars->reaction.state; i++) {
             if (parts->e[i].sphere_mask != 0 && 0.0f < parts->e[i].health)
-                *(u16 *)(moby + 0x7C) |= 1 << i;
+                moby->bangles |= 1 << i;
         }
-        if (pvars[0x84] != 0)
-            *(u16 *)(moby + 0x34) |= 0x8000;
+        if (pvars->reaction.idle_ticks != 0)
+            moby->mode_flags |= 0x8000;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -644,37 +630,37 @@ void breakable_parts_update(u8 *moby)
         damage_amount = moby_hit_damage(moby, damage);
         if (damage != 0 && damage_amount != 0.0f) {
             sphere = -1;
-            if (coll_sphere_push(damage, 0.1f, 1, *(void **)(damage + 0x20)))
+            if (coll_sphere_push(damage, 0.1f, 1, damage->moby))
                 sphere = func_L05_003F88B0();
-            for (j = 0; j < pvars[0x80]; j++) {
+            for (j = 0; j < pvars->reaction.state; j++) {
                 if (!((parts->e[j].sphere_mask >> sphere) & 1))
                     continue;
-                if (parts->e[j].shield_mask & *(u16 *)(moby + 0x7C))
+                if (parts->e[j].shield_mask & moby->bangles)
                     continue;
-                moby_hit_flash_start_front(moby, pvars + 0x70);
-                parts->e[j].health -= *(f32 *)(damage + 0x2C);
+                moby_hit_flash_start_front(moby, &pvars->reaction);
+                parts->e[j].health -= damage->hit_damage;
                 if (parts->e[j].health <= 0.0f) {
                     parts->e[j].health = 0.0f;
-                    *(s32 *)(moby + 0x9C) |= parts->e[j].bits;
+                    moby->ray_coll |= parts->e[j].bits;
                     small_blast_spawn(moby, damage, -1, 0.5f, 13.0f);
-                    if ((s8)pvars[0x82] != -1)
-                        moby_play_sound((s8)pvars[0x82], 0, moby);
-                    vec_set_length(&debris_vel, damage + 0x10, 0.080000006f);
+                    if ((s8)pvars->reaction.unk_12 != -1)
+                        moby_play_sound((s8)pvars->reaction.unk_12, 0, moby);
+                    vec_set_length(&debris_vel, &damage->unk_10, 0.080000006f);
                     bit = 1 << j;
-                    func_L01_00451FE0(moby, bit, &debris_vel, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-                    *(u16 *)(moby + 0x7C) &= ~bit;
-                    while (pvars[0x80] != 0 && parts->e[pvars[0x80] - 1].health == 0.0f)
-                        pvars[0x80]--;
+                    crate_debris_spawn(moby, bit, &debris_vel, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+                    moby->bangles &= ~bit;
+                    while (pvars->reaction.state != 0 && parts->e[pvars->reaction.state - 1].health == 0.0f)
+                        pvars->reaction.state--;
                 }
-                moby[0xA8] = 0xFF;
+                moby->hit = 0xFF;
                 break;
             }
         }
-        moby[0xA8] = 0xFF;
-        if (pvars[0x80] == 0 && pvars[0x83] != 0) {
-            if ((s8)pvars[0x81] != -1)
-                moby_play_sound((s8)pvars[0x81], 0, moby);
-            explosion_l04_spawn(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        moby->hit = 0xFF;
+        if (pvars->reaction.state == 0 && pvars->reaction.unk_13 != 0) {
+            if ((s8)pvars->reaction.start_animation != -1)
+                moby_play_sound((s8)pvars->reaction.start_animation, 0, moby);
+            explosion_l04_spawn(&moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
             moby_remove(moby);
             return;
         }
@@ -682,6 +668,6 @@ void breakable_parts_update(u8 *moby)
     case 2:
         break;
     }
-    moby_colour_pulse_update(moby, pvars + 0x70);
+    moby_colour_pulse_update(moby, &pvars->reaction);
 }
 /* localdecomp:end func_L05_0035E8F0 */

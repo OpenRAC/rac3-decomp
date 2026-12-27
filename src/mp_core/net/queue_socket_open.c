@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_net_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -21,8 +22,10 @@ extern s32 net_queue_record(void *, u32, void *);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start net_queue_socket_open */
-/* net_queue_socket_open: Queue command 2 with the socket ID from result. Return the enqueue
- * status without waiting for a reply. */
+/*
+ * Queue command 2 with the socket ID from result. Return the enqueue status without waiting for a
+ * reply.
+ */
 s32 net_queue_socket_open(s32 unusedClient, s32 unusedPacket, SocketRecord *result, s32 unusedTimeout) {
     SocketOpenRequest request;
     OpenSegments reply;
@@ -47,30 +50,16 @@ typedef struct SocketNode {
     struct SocketNode *next;
 } SocketNode;
 
-typedef struct {
-    s32 kind;
-    s32 id;
-    s32 value;
-} CloseSocketRequest;
-
-typedef struct {
-    u8 pad00[0x40];
-    s32 count;
-    s32 status;
-} CloseSegments;
 
 extern SocketNode *net_socket_list;
 extern SocketNode *net_socket_tail;
-extern void *func_0011D534(void *, s32, u32);
-extern s32 net_queue_record(void *, u32, void *);
 extern s32 net_ring_free(void *);
 
 /* localdecomp:start net_queue_socket_close */
-/* net_queue_socket_close: Queue command 4 for node, unlink the socket and free it. Return the
- * enqueue status. */
+/* Queue command 4 for node, unlink the socket and free it. Return the enqueue status. */
 s32 net_queue_socket_close(s32 unusedClient, s32 unusedPacket, SocketNode *node) {
-    CloseSocketRequest request;
-    CloseSegments reply;
+    SocketOpenRequest request;
+    OpenSegments reply;
     SocketNode *cur;
     SocketNode *next;
     s32 status;
@@ -124,8 +113,10 @@ extern void *net_receive_ring;
 extern void *func_0011D380(void *, const void *, u32);
 extern s32 net_ring_release(void *, void *, s32);
 
-/* net_read_stream: Copy up to len bytes from sock into buf across ring boundaries. Set flags
- * from the last packet. Return bytes copied or zero for flag 4. */
+/*
+ * Copy up to len bytes from sock into buf across ring boundaries. Set flags from the last packet.
+ * Return bytes copied or zero for flag 4.
+ */
 s32 net_read_stream(s32 unusedClient, s32 unusedPacket, StreamSocket *sock, u8 *buf, s32 len, u32 *flags, s32 unusedMode) {
     StreamPacket *pkt;
     u8 *src1;
@@ -195,7 +186,7 @@ s32 net_read_stream(s32 unusedClient, s32 unusedPacket, StreamSocket *sock, u8 *
 }
 /* localdecomp:end net_read_stream */
 /* localdecomp:start net_read_datagram */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 80 diffs: with this file's flags; 4 diffs if compiled alone with
  * -fno-strict-aliasing -fno-gcse added (a file cut at 0x00149590; those flags give func_00149270
  * 46 diffs). What stays: the second min, where retail copies len2 into n (move $s0, $a2) and
@@ -203,9 +194,12 @@ s32 net_read_stream(s32 unusedClient, s32 unusedPacket, StreamSocket *sock, u8 *
  * Every if, ternary and order form of the min, and a barrier, give the same 4.
  * Retail's instructions, with symbol names. */
 #if 0 /* C version (80 diffs) */
-typedef struct { u8 bytes[4]; } SourceAddress;
-typedef struct { s8 firstByte; s8 secondByte; } SourcePort;
-typedef struct { u8 pad[0x30]; SourceAddress value; SourcePort port; u8 payload[1]; } DatagramHeader;
+typedef struct {
+    /* 0x00 */ u8 pad[0x30];
+    /* 0x30 */ SourceAddress value;
+    /* 0x34 */ SourcePort port;
+    /* 0x36 */ u8 payload[1];
+} DatagramHeader;
 typedef struct QueuedDatagram {
     u8 pad00[0x18];
     DatagramHeader *data1;
@@ -219,15 +213,17 @@ typedef struct {
     u8 pad00[0x2C];
     QueuedDatagram *head;
 } DatagramSocket;
-typedef struct { u8 pad0[4]; SourceAddress value; u8 pad1[8]; } SourceInfo;
+typedef struct {
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ SourceAddress value;
+    /* 0x08 */ u8 pad1[8];
+} SourceInfo;
 
-extern void *net_receive_ring;
-extern void *func_0011D534(void *, s32, u32);
-extern void *func_0011D380(void *, const void *, u32);
-extern s32 net_ring_release(void *, void *, s32);
 
-/* net_read_datagram: Pop one datagram from sock into buf up to len. Clear flags, fill source
- * and sourcePort, and return bytes copied. */
+/*
+ * Pop one datagram from sock into buf up to len. Clear flags, fill source and sourcePort, and
+ * return bytes copied.
+ */
 s32 net_read_datagram(s32 unusedClient, s32 unusedPacket, DatagramSocket *sock, u8 *buf, s32 len, s32 *flags, SourceInfo *source, s32 *sourcePort, s32 unusedMode) {
     QueuedDatagram *pkt;
     s32 total;
@@ -257,7 +253,7 @@ s32 net_read_datagram(s32 unusedClient, s32 unusedPacket, DatagramSocket *sock, 
             func_0011D380(buf, pkt->data2, copyBytes);
             total += copyBytes;
         }
-        net_ring_release(net_receive_ring, pkt->data1, (s32)pkt->data2);
+        net_ring_release(net_receive_ring, pkt->data1, pkt->data2);
         sock->head = sock->head->next;
     }
     return total;

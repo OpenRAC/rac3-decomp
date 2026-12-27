@@ -1,17 +1,32 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_hero_records.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_0063A540 (src/levels/shared/L39_0063A030.c): timer thresholds 12 -> 15 and 18 -> 22 */
+/*
+ * NTSC-U version of `hero_footsteps_update_mp` in src/levels/shared/hero/hero_play_sound_mp.c:
+ * timer thresholds 12 -> 15 and 18 -> 22.
+ */
 /* localdecomp:start func_L39_00637CF8 */
-typedef union ProtectedValueBuf {
-    u8 b[8];
-    u32 w[2];
-} ProtectedValueBuf;
 
 extern u8 hero_value_decode_table_us[];
 extern s32 hero_anim_passed_frame_mp(void *, f32);
-extern void hero_footstep_sound_mp(u8 *p, s32 a, s32 b, s32 en, s32 t);
+extern void hero_footstep_sound_mp(struct HeroFootstepsRecord *p, s32 a, s32 b, s32 en, s32 t);
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x43];
+    /* 0x0043 */ u8 unk_43;
+    /* 0x0044 */ u8 pad_44[0x24E0];
+    /* 0x2524 */ u8 *unk_2524;
+} HeroFootstepsUpdateMpData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x43];
+    /* 0x43 */ u8 state;
+} HeroFootstepsUpdateMpDataUnk2524;
+
+
 
 /* reads an obfuscated 32-bit state stored as an index byte at q */
 static __inline__ s32 get_state_00637CF8(u8 *q) {
@@ -39,22 +54,24 @@ static __inline__ s32 get_state_00637CF8(u8 *q) {
     return buf.w[1];
 }
 
-void hero_footsteps_update_mp(u8 *o) {
+/* Plays the multiplayer hero's footsteps: in state type 1, fires a footstep on each foot's frame
+   of the walking animations (sequences 3, 4 and 20), plus one at frame 22 of state 2. */
+void hero_footsteps_update_mp_us(struct HeroFootstepsRecord *o) {
     s32 id;
 
-    if ((get_state_00637CF8(o + 0x19E6) ^ 1) != 0) {
+    if ((get_state_00637CF8((u8 *)o + 0x19E6) ^ 1) != 0) {
         return;
     }
-    if ((get_state_00637CF8(o + 0x19E4) ^ 2) == 0 && *(s32 *)(o + 0x2F0) < 15) {
+    if ((get_state_00637CF8((u8 *)o + 0x19E4) ^ 2) == 0 && o->unk_2F0 < 15) {
         return;
     }
-    id = o[0x37B];
-    if ((get_state_00637CF8(o + 0x19E4) ^ 2) == 0 && *(s32 *)(o + 0x2F0) == 22) {
+    id = o->unk_37B;
+    if ((get_state_00637CF8((u8 *)o + 0x19E4) ^ 2) == 0 && o->unk_2F0 == 22) {
         hero_footstep_sound_mp(o, id, 0, 1, 30);
     }
-    switch (*(u8 *)(*(u8 **)(o + 0x2524) + 0x43)) {
+    switch (((HeroFootstepsUpdateMpDataUnk2524 *)((HeroFootstepsUpdateMpData *)o)->unk_2524)->state) {
     case 3:
-        if (*(s32 *)(o + 0x61C) != 0) {
+        if (o->unk_61C != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(o, 49.5f)) {
@@ -65,7 +82,7 @@ void hero_footsteps_update_mp(u8 *o) {
         }
         break;
     case 4:
-        if (*(s32 *)(o + 0x61C) != 0) {
+        if (o->unk_61C != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(o, 12.5f)) {
@@ -76,7 +93,7 @@ void hero_footsteps_update_mp(u8 *o) {
         }
         break;
     case 20:
-        if (*(s32 *)(o + 0x61C) != 0) {
+        if (o->unk_61C != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(o, 8.0f)) {

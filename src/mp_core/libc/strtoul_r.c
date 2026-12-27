@@ -6,9 +6,11 @@
 extern const u8 mp_character_classes[]; /* _ctype_ */
 
 /* localdecomp:start strtoul_r */
-/* strtoul_r: Read an unsigned long from text in base, detecting prefixes for base zero. Store
- * the first unused position if end is supplied. Return the value or the unsigned maximum with
- * error 34 in errorSlot on overflow. */
+/*
+ * Read an unsigned long from text in base, detecting prefixes for base zero. Store the first
+ * unused position if end is supplied. Return the value or the unsigned maximum with error 34 in
+ * errorSlot on overflow.
+ */
 unsigned long strtoul_r(s32 *errorSlot, const char *text, char **end, s32 base) {
     const char *cursor = text;
     unsigned long magnitude;

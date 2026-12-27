@@ -12,7 +12,6 @@ void quick_select_tap_set(void) {
 /* localdecomp:end func_L01_00422430 */
 
 /* localdecomp:start func_L01_00422440 */
-extern u8 quick_select_tap_flag;
 
 /* Returns the quick-select tap flag. */
 u8 quick_select_tap_get(void) {
@@ -21,7 +20,6 @@ u8 quick_select_tap_get(void) {
 /* localdecomp:end func_L01_00422440 */
 
 /* localdecomp:start func_L01_00422448 */
-extern u8 quick_select_tap_flag;
 
 /* Clears the quick-select tap flag. */
 void quick_select_tap_clear(void) { quick_select_tap_flag = 0; }

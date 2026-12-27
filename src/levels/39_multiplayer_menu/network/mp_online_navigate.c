@@ -2,8 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_online_navigate.h"
+#include "structs/multiplayer_menu_records.h"
 #include "vu0.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_006B2120 */
 typedef struct OnlineWidget OnlineWidget;
@@ -29,8 +33,10 @@ typedef struct {
 } OnlineScreen;
 void mp_menu_select_item();
 
-/* mp_online_navigate: (screen, event) Switch focus between the actions and buddy list and wrap
- * at their ends. Return 1 for handled movement or 0 to delegate. */
+/*
+ * Switch focus between the actions and buddy list and wrap at their ends. Return 1 for handled
+ * movement or 0 to delegate.
+ */
 s32 mp_online_navigate(OnlineScreen *screen, s32 event) {
     if (event == 3 || event == 4) {
         if (screen->focus == 10) {
@@ -66,54 +72,48 @@ s32 mp_online_navigate(OnlineScreen *screen, s32 event) {
 /* localdecomp:end func_L39_006B2120 */
 
 /* localdecomp:start func_L39_006B22B0 */
-typedef struct {
-    u8 pad0[0x199];
-    u8 pending;
-} OnlinePendingData;
-typedef struct {
-    u8 pad0[0x4C];
-    OnlinePendingData *channels;
-} OnlineChannelsData;
 
 __asm__(".extern D_L39_0024D760_006B22B0, 16");
-extern OnlineChannelsData *mp_lobby_context_006B22B0;
+extern struct MpLobbyContext *mp_lobby_context_006B22B0;
 extern long timer_ticks(void);
-extern long func_00130760(long, long);
+extern long divide_u64(long, long);
 void mp_net_pump(void);
 void mp_channel_filter_city(s32, s32);
-s32 mp_channel_request_list(OnlinePendingData *);
-s32 mp_channel_auto_pick(OnlinePendingData *, s32, s32, s32, s32);
-void func_L04_00523E58(OnlinePendingData *);
+s32 mp_channel_request_list(struct MpLobbyContextChannels *);
+s32 mp_channel_auto_pick(struct MpLobbyContextChannels *, s32, s32, s32, s32);
+void gui_set_screen_size_forward_marcadia(struct MpLobbyContextChannels *);
 
-/* mp_online_choose_channel: (screen, unused, channelOut, cityId) Wait up to 15 seconds for a
- * pending list, then try twice to find an available channel in the city. Return success. */
+/*
+ * Wait up to 15 seconds for a pending list, then try twice to find an available channel in the
+ * city. Return success.
+ */
 s32 mp_online_choose_channel(s32 screen, s32 unused, s32 channelOut, s32 cityId) {
     s32 ok = 1;
-    OnlinePendingData *channels = mp_lobby_context_006B22B0->channels;
+    struct MpLobbyContextChannels *channels = mp_lobby_context_006B22B0->channels;
     s32 i;
 
     {
-        s32 startTime = (s32)func_00130760(timer_ticks(), 0x24000);
+        s32 startTime = divide_u64(timer_ticks(), 0x24000);
         while (channels->pending != 0) {
             mp_net_pump();
-            if ((s32)func_00130760(timer_ticks(), 0x24000) - startTime > 15000) {
+            if ((s32)divide_u64(timer_ticks(), 0x24000) - startTime > 15000) {
                 ok = 0;
                 break;
             }
         }
     }
     if (ok) {
-        ok = ((s32 (*)(OnlinePendingData *, s32))mp_channel_filter_city)(channels, cityId);
+        ok = ((s32 (*)(struct MpLobbyContextChannels *, s32))mp_channel_filter_city)(channels, cityId);
     }
     /* Retry the channel list once if the first pass finds no room. */
     for (i = 2; i != 0; i--) {
         if (ok) {
             ok = mp_channel_request_list(channels);
             if (ok) {
-                s32 startTime = (s32)func_00130760(timer_ticks(), 0x24000);
+                s32 startTime = divide_u64(timer_ticks(), 0x24000);
                 while (channels->pending != 0) {
                     mp_net_pump();
-                    if ((s32)func_00130760(timer_ticks(), 0x24000) - startTime > 15000) {
+                    if ((s32)divide_u64(timer_ticks(), 0x24000) - startTime > 15000) {
                         ok = 0;
                         break;
                     }
@@ -127,7 +127,7 @@ s32 mp_online_choose_channel(s32 screen, s32 unused, s32 channelOut, s32 cityId)
             }
         }
     }
-    func_L04_00523E58(channels);
+    gui_set_screen_size_forward_marcadia(channels);
     return ok;
 }
 /* localdecomp:end func_L39_006B22B0 */
@@ -138,12 +138,11 @@ extern s32 *mp_menu_manager;
 extern char *mp_menu_manager_sda;
 void mp_city_set_channel(s32);
 
-/* mp_online_prepare_city: (screen, channel, openNow) Prepare the city screen and optionally
- * request it as the next page. Return 1. */
+/* Prepare the city screen and optionally request it as the next page. Return 1. */
 s32 mp_online_prepare_city(s32 screen, s32 channel, s32 openNow) {
     mp_city_set_channel(mp_menu_manager[0xE0 / 4]);
     if (openNow != 0) {
-        *(s32 *)(mp_menu_manager_sda + 0x284) = 0x1F;
+        ((struct MpMenuManager *)mp_menu_manager_sda)->goto_id = 0x1F;
     }
     return 1;
 }
@@ -188,31 +187,17 @@ typedef struct {
     OnlineGroup groups[1];
 } OnlineBrowser;
 
-typedef struct {
-    u8 pad0[0x70];
-    OnlineBrowser *browser;
-} OnlineHub;
 
-typedef struct {
-    u8 pad0[0xC];
-    s32 clients;
-    u8 pad10[0x78];
-    f32 first[4];
-    f32 second[4];
-} OnlineGame;
-
-extern OnlineHub *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 __asm__(".extern D_L39_0024D760, 16");
-extern OnlineGame mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern u8 mp_online_empty_text[];
 __asm__(".extern D_L39_00247914, 16");
-extern s32 *mp_menu_manager;
-extern char *mp_menu_manager_sda;
-extern long timer_ticks(void);
-extern long func_00130760(long, long);
 
-/* mp_online_quick_play: (screen) Ask for a mode and search for a suitable game by skill. Return
- * nonzero while busy or when the picker is canceled. */
+/*
+ * Ask for a mode and search for a suitable game by skill. Return nonzero while busy or when the
+ * picker is canceled.
+ */
 s32 mp_online_quick_play(OnlineScreen6 *screen) {
     extern char *text_get(s32);
     extern s32 mp_menu_titled_list(void *, char *, char **, s32, s32);
@@ -233,7 +218,7 @@ s32 mp_online_quick_play(OnlineScreen6 *screen) {
     if (screen->searchState == 1) {
         if (browser->busy == 0) {
             char *choices[4] = { text_get(0xFBF), text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
-            char *menu = mp_menu_manager_sda;
+            struct MpMenuManager *menu = mp_menu_manager_sda;
             char *title = text_get(0xFEA);
             s32 choice = mp_menu_titled_list(menu, title, choices, 4, 0);
 
@@ -254,13 +239,13 @@ s32 mp_online_quick_play(OnlineScreen6 *screen) {
                 mp_game_settings_set_filter(screen->query, 17, 2, 2);
                 screen->mode = 1;
             }
-            mp_game_settings_set_filter(screen->query, 3, 0, mp_skill_icon_count(mp_network_state.first[screen->mode], mp_network_state.second[screen->mode]) + 2);
+            mp_game_settings_set_filter(screen->query, 3, 0, mp_skill_icon_count(mp_network_state.rating_a[screen->mode], ((f32 *)&mp_network_state.rating_a[4])[screen->mode]) + 2);
             mp_game_settings_apply_filters(screen->query);
             mp_game_list_refresh(browser);
-            screen->searchTime = (s32)func_00130760(timer_ticks(), 0x24000);
+            screen->searchTime = divide_u64(timer_ticks(), 0x24000);
             screen->searchState = 2;
         } else {
-            if ((s32)func_00130760(timer_ticks(), 0x24000) - screen->searchTime > 15000) {
+            if ((s32)divide_u64(timer_ticks(), 0x24000) - screen->searchTime > 15000) {
                 screen->searchState = 0;
             }
         }
@@ -286,7 +271,7 @@ s32 mp_online_quick_play(OnlineScreen6 *screen) {
                 s32 skill;
 
                 screen->searchState = 0;
-                skill = mp_skill_icon_count(mp_network_state.first[screen->mode], mp_network_state.second[screen->mode]);
+                skill = mp_skill_icon_count(mp_network_state.rating_a[screen->mode], ((f32 *)&mp_network_state.rating_a[4])[screen->mode]);
                 for (; i < group->count; i++) {
                     OnlineData *entry = group->entries[i];
                     s32 id = entry->id;
@@ -295,7 +280,7 @@ s32 mp_online_quick_play(OnlineScreen6 *screen) {
                     u16 max = entry->max;
                     s32 type = entry->type;
 
-                    if (id >= 0 && flags == 0 && max >= min + mp_network_state.clients && type == 1 &&
+                    if (id >= 0 && flags == 0 && max >= min + mp_network_state.local_count && type == 1 &&
                         mp_game_settings_matches(screen->query, entry, 0)) {
                         s32 delta = abs_asm(mp_game_settings_extract_option(3, entry->version) - skill);
 
@@ -314,37 +299,37 @@ s32 mp_online_quick_play(OnlineScreen6 *screen) {
                     s32 flags = selected->flags;
                     s32 value;
                     s32 mode;
-                    u8 *screenValue;
-                    s32 *menu;
+                    struct MpOnlineQuickScreenValue *screenValue;
+                    struct MpMenuManager *menu;
 
                     mp_game_settings_create(query);
                     mp_game_settings_unpack_listing(query, selected);
-                    screenValue = (u8 *)mp_menu_manager[0xA4 / 4];
+                    screenValue = (struct MpOnlineQuickScreenValue *)mp_menu_manager[0xA4 / 4];
                     value = mp_game_settings_get(query, 2);
                     mode = selected->mode;
                     menu = mp_menu_manager;
-                    *(s32 *)(screenValue + 0x2A8) = id;
-                    *(s32 *)(screenValue + 0x2AC) = flags;
-                    *(s32 *)(screenValue + 0x2B0) = value;
-                    *(s32 *)(screenValue + 0x2B4) = mode;
-                    menu[0x284 / 4] = 16;
+                    screenValue->unk_2A8 = id;
+                    screenValue->flags = flags;
+                    screenValue->unk_2B0 = value;
+                    screenValue->mode = mode;
+                    menu->goto_id = 16;
                     screen->searchState = 2;
                     mp_game_settings_dispose(query, 2);
                 } else {
-                    s32 *menu = mp_menu_manager;
+                    struct MpMenuManager *menu = mp_menu_manager;
                     char *message = text_get(0x1766);
 
                     mp_menu_message_box(menu, message, mp_online_empty_text, 4, 0, 0.6f);
                 }
             } else {
-                s32 *menu = mp_menu_manager;
+                struct MpMenuManager *menu = mp_menu_manager;
                 char *message = text_get(0x1766);
 
                 mp_menu_message_box(menu, message, mp_online_empty_text, 4, 0, 0.6f);
                 screen->searchState = 0;
             }
         } else {
-            if ((s32)func_00130760(timer_ticks(), 0x24000) - screen->searchTime > 15000) {
+            if ((s32)divide_u64(timer_ticks(), 0x24000) - screen->searchTime > 15000) {
                 screen->searchState = 0;
             }
         }

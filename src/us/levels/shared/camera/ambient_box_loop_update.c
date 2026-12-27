@@ -1,57 +1,62 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_camera_records.h"
+#include "structs/sound.h"
 
-/* NTSC-U counterpart of func_L01_003F0140 (src/levels/shared/L01_003EB9C8.c) */
 #include "vu0.h"
-typedef int s128_003ED620 __attribute__((mode(TI)));
-extern s128_003ED620 D_L01_001E2A40_003EE200[];
+extern vu0_q D_L01_001E2A40_003EE200[];
 extern u8 *D_L01_001DFBEC;
-extern s32 func_00388398(void *);
-extern s32 func_0037E1D8(s32);
-extern s32 func_L01_004A74A0(s32, s32, void *, s32);
-extern void func_0039FB08(s32);
-extern void func_003888C8(void *, void *, void *);
-extern s32 func_L01_004A74A0(s32, s32, void *, s32);
-extern void func_0039FB08(s32);
-extern void func_003888C8(void *, void *, void *);
+extern s32 timer_tick_us(void *);
+extern s32 rand_below_us(s32);
+extern s32 level_sound_play_at_object(s32, s32, void *, s32);
+extern void sound_stop_us(s32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
 
 /* localdecomp:start func_L01_003EE200 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003EE200;
 extern u8 D_001A30B0_003EE200[];
-extern void func_0039FB08(s32);
 
-void ambient_box_loop_update(u8 *self) {
-    s32 *sub = *(s32 **)(self + 8);
-    V4_003EE200 d;
-    V4_003EE200 l;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ u8 unk_18;
+    /* 0x19 */ u8 pad_19[0x7];
+} AmbientBoxLoopUpdateDataEntry;
+
+
+/* Update of a box-shaped looping sound: plays it while the listener is inside, retrying after a
+   random delay, and stops it outside. */
+void ambient_box_loop_update_us(struct AmbientBoxLoopRecord2 *self) {
+    struct AmbientBoxLoopVars *sub = self->pvars;
+    vu0_v4 d;
+    vu0_v4 l;
     s32 flags = 0x19;
-    u8 *slot;
+    struct AmbientBoxLoopRecord *slot;
 
-    vec_sub_ab(&d, D_L01_001E2A40_003EE200, self + 0x40);
+    vec_sub_ab(&d, D_L01_001E2A40_003EE200, &self->unk_40);
     d.w = 0.0f;
-    func_003888C8(&l, &d, self + 0x50);
+    vec_rotate_by_matrix_us(&l, &d, &self->unk_50);
     if (fabs_asm(l.x) <= 1.0f && fabs_asm(l.y) <= 1.0f && fabs_asm(l.z) <= 1.0f) {
-        if (*(u8 *)(D_L01_001DFBEC + sub[0] * 32 + 0x18)) flags |= 4;
-        slot = D_001A30B0_003EE200 + (sub[4] << 7);
-        if (*(u8 **)(slot + 0x100) != self || !slot[0xD0]) {
-            if (func_00388398(sub + 3)) {
-                sub[4] = func_L01_004A74A0(sub[0], flags, self, 0x400);
-                if (sub[2] > 0) {
-                    sub[3] = (s32)((sub[1] + func_0037E1D8(sub[2] - sub[1])) * 60.0f);
+        if (((AmbientBoxLoopUpdateDataEntry *)D_L01_001DFBEC)[sub->sound_index].unk_18) flags |= 4;
+        slot = D_001A30B0_003EE200 + (sub->sound << 7);
+        if (slot->unk_100 != self || !slot->unk_D0) {
+            if (timer_tick_us(&sub->timer)) {
+                sub->sound = level_sound_play_at_object(sub->sound_index, flags, self, 0x400);
+                if (sub->unk_08 > 0) {
+                    sub->timer = (s32)((sub->unk_04 + rand_below_us(sub->unk_08 - sub->unk_04)) * 60.0f);
                 }
             } else {
-                sub[4] = -1;
+                sub->sound = -1;
             }
         } else {
-            *(s32 *)(slot + 0x118) = flags;
+            slot->flags = flags;
         }
     } else {
-        s32 index = sub[4];
+        s32 index = sub->sound;
         if (index != -1) {
-            u8 *slot2 = D_001A30B0_003EE200 + (index << 7);
-            if (*(u8 **)(slot2 + 0x100) == self && slot2[0xD0]) func_0039FB08(index);
+            struct SoundSlot *slot2 = D_001A30B0_003EE200 + (index << 7);
+            if (slot2->unk_100 == self && slot2->state) sound_stop_us(index);
         }
-        sub[4] = -1;
+        sub->sound = -1;
     }
 }
 /* localdecomp:end func_L01_003EE200 */

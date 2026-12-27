@@ -2,9 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_TEMP_BUFFER_GET_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_TEMP_BUFFER_GET_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef temp_buffer_base_00392F08
-#define temp_buffer_base_00392F08 D_0022758C_00392F08
+#undef temp_buffer_base
+#define temp_buffer_base D_0022758C_00392F08
 
 #endif

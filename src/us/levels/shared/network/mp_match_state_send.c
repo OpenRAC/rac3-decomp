@@ -1,11 +1,12 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
+#include "structs/network_types.h"
 
-/* NTSC-U counterpart of func_L39_0066F948 (src/levels/shared/L39_0066F948.c) */
 /* localdecomp:start func_L39_0066CFF8 */
-typedef struct { u8 b[8]; } T8_0066F948;
-typedef struct { u8 b[16]; } T16_0066F948;
-typedef struct { u8 b[32]; } T32_0066F948;
+typedef struct {
+    /* 0x00 */ u8 b[8];
+} T8_0066F948;
 
 typedef struct {
     u8 b;
@@ -14,84 +15,74 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x88];
-    MpMatchSlotEntry f88[8];
+    MpMatchSlotEntry unk_88[8];
 } MpMatchSlotSource;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 b8;
+    s32 unk_00;
+    s32 unk_04;
+    u8 unk_08;
     u8 pad9[3];
-    u8 bC;
+    u8 unk_0C;
     u8 pad_D[3];
-    s32 f10;
+    s32 unk_10;
     u8 pad14[4];
-    T32_0066F948 f18;
-    T8_0066F948 f38;
+    MpMatchEndBroadcastView unk_18;
+    T8_0066F948 unk_38;
     u8 pad40[8];
-    T8_0066F948 f48;
-    T8_0066F948 f50;
+    T8_0066F948 unk_48;
+    T8_0066F948 unk_50;
     u8 pad58[0x198 - 0x58];
-    T16_0066F948 f198;
+    MpMatchStateSendView unk_198;
     u8 pad1A8[0x20C - 0x1A8];
-    MpMatchSlotSource *f20C;
+    MpMatchSlotSource *unk_20C;
 } MpMatchStateSource;
 
 typedef struct {
-    u8 b0;
+    u8 unk_00;
     u8 pad1[3];
-    s32 f4;
-    s32 f8;
-    u8 bC;
-    u8 bD;
+    s32 unk_04;
+    s32 unk_08;
+    u8 unk_0C;
+    u8 unk_0D;
     u8 pad_E[4];
-    u8 b12[8];
+    u8 unk_12[8];
     u8 pad1A[2];
-    s32 f1C;
-    T32_0066F948 f20;
-    T16_0066F948 f40;
-    T8_0066F948 f50;
-    T8_0066F948 f58;
-    T8_0066F948 f60;
+    s32 unk_1C;
+    MpMatchEndBroadcastView unk_20;
+    MpMatchStateSendView unk_40;
+    T8_0066F948 unk_50;
+    T8_0066F948 unk_58;
+    T8_0066F948 unk_60;
 } MpMatchStateOutMsg;
 
-typedef struct {
-    u8 pad0[4];
-    s32 w4;
-    u8 pad8[0xBC - 8];
-    u8 bBC;
-    u8 padBD[0x170 - 0xBD];
-    s32 w170;
-    u8 pad174[0x7D4 - 0x174];
-    u8 b7D4;
-} MpSendNetState;
 
-extern MpSendNetState mp_network_state_us;
+extern struct MpNetworkState mp_network_state_us;
 extern MpMatchStateSource D_L39_00352A40;
 extern s32 D_L39_0024073C;
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern void dme_send_app_us(s32, s32, s32, s32, s32, void *);
 
 /* Fills a 0x68-byte record from fields of the global settings (D_L39_00352A40) and the 8 bytes of
- * its table, and sends it with func_0014AD08 when the global at w170 is 0. */
+ * its table, and sends it with `dme_send_app_us` when the global at w170 is 0. */
 void mp_match_state_send_us(s32 arg0) {
     MpMatchStateOutMsg s;
     s32 i;
-    s.bC = D_L39_00352A40.b8;
-    s.bD = D_L39_00352A40.bC;
-    s.f4 = D_L39_00352A40.f0;
-    s.f8 = D_L39_00352A40.f4;
-    s.f1C = -1;
-    s.f20 = D_L39_00352A40.f18;
-    s.f40 = D_L39_00352A40.f198;
-    s.f50 = D_L39_00352A40.f38;
-    s.f58 = D_L39_00352A40.f48;
-    s.f60 = D_L39_00352A40.f50;
-    mp_network_state_us.bBC = 0;
+    s.unk_0C = D_L39_00352A40.unk_08;
+    s.unk_0D = D_L39_00352A40.unk_0C;
+    s.unk_04 = D_L39_00352A40.unk_00;
+    s.unk_08 = D_L39_00352A40.unk_04;
+    s.unk_1C = -1;
+    s.unk_20 = D_L39_00352A40.unk_18;
+    s.unk_40 = D_L39_00352A40.unk_198;
+    s.unk_50 = D_L39_00352A40.unk_38;
+    s.unk_58 = D_L39_00352A40.unk_48;
+    s.unk_60 = D_L39_00352A40.unk_50;
+    mp_network_state_us.unk_BC = 0;
     for (i = 0; i < 8; i++) {
-        s.b12[i] = D_L39_00352A40.f20C->f88[i].b;
+        s.unk_12[i] = D_L39_00352A40.unk_20C->unk_88[i].b;
     }
-    if (mp_network_state_us.w170 == 0) {
-        func_0014AD08(mp_network_state_us.b7D4 | 0x40, mp_network_state_us.w4, arg0, D_L39_0024073C, 0x68, &s);
+    if (mp_network_state_us.offline == 0) {
+        dme_send_app_us(mp_network_state_us.reliable | 0x40, mp_network_state_us.connection, arg0, D_L39_0024073C, 0x68, &s);
     }
 }
 /* localdecomp:end func_L39_0066CFF8 */

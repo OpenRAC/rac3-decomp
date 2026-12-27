@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_GUI_ELEMENT_TABLE_FIND_BOOT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_GUI_ELEMENT_TABLE_FIND_BOOT_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_static_heaps_003E6CD8
 #define gui_static_heaps_003E6CD8 D_001DA8F8_003E6CD8
 #undef gui_static_heaps_built_003E6CD8

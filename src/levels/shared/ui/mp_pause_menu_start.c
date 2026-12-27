@@ -1,28 +1,22 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_pause_menu_start.h"
+#include "structs/globals_ui.h"
 
 /* declared by functions of L39_005E31D8.c, which this file was cut from */
 extern s32 gui_context_index(void);
 extern s32 *mp_local_player_count;
 
 /* localdecomp:start func_L39_005E3C18 */
-extern s32 gui_context_index(void);
 extern s32 mp_loading_strings[] __attribute__((section(".sdata")));
 extern f32 D_001D832C_sda;
 extern f32 mp_splash_text_alpha;
 __asm__(".extern D_001D832C_sda, 4");
 __asm__(".extern D_001D8330_sda, 4");
 __asm__(".extern D_001D8318_sda, 4");
-typedef struct {
-    s32 id;
-    s32 text;
-    u8 pad[8];
-} MpPauseMenuItem;
-extern MpPauseMenuItem mp_pause_menu_items[];
+extern struct MpPauseMenuItems mp_pause_menu_items[];
 extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 gui_sprite_create(s32, s32, s32, f32, f32, f32, f32);
 extern s32 gui_container_create(s32);
@@ -52,19 +46,19 @@ void mp_pause_menu_start(void) {
     gui_slot_assign(0x10, 0xD000B);
     gui_container_create(0xD0025);
     for (i = 0; i < 6; i++) {
-        gui_text_create(mp_pause_menu_items[i].id, text_get(mp_pause_menu_items[i].text), 0x8066CCFF, 0.0f, 0.0f, 1.0f, 1.0f);
-        gui_element_set_flags(mp_pause_menu_items[i].id, 0x2040, 1);
-        gui_container_add(0xD0025, mp_pause_menu_items[i].id);
+        gui_text_create(mp_pause_menu_items[i].element_id, text_get(mp_pause_menu_items[i].text), 0x8066CCFF, 0.0f, 0.0f, 1.0f, 1.0f);
+        gui_element_set_flags(mp_pause_menu_items[i].element_id, 0x2040, 1);
+        gui_container_add(0xD0025, mp_pause_menu_items[i].element_id);
     }
     gui_slot_assign(0x11, 0xD0025);
     row_y = D_001D832C_sda;
     for (j = 0; j < 3; j++) {
-        gui_element_set_position(mp_pause_menu_items[j].id, 0.5f, row_y);
+        gui_element_set_position(mp_pause_menu_items[j].element_id, 0.5f, row_y);
         row_y += mp_splash_text_alpha;
     }
-    gui_element_set_position(mp_pause_menu_items[3].id, 0.5f, D_001D832C_sda);
-    gui_element_set_position(mp_pause_menu_items[4].id, 0.35f, D_001D832C_sda + mp_splash_text_alpha * 2);
-    gui_element_set_position(mp_pause_menu_items[5].id, 0.65f, D_001D832C_sda + mp_splash_text_alpha * 2);
+    gui_element_set_position(mp_pause_menu_items[3].element_id, 0.5f, D_001D832C_sda);
+    gui_element_set_position(mp_pause_menu_items[4].element_id, 0.35f, D_001D832C_sda + mp_splash_text_alpha * 2);
+    gui_element_set_position(mp_pause_menu_items[5].element_id, 0.65f, D_001D832C_sda + mp_splash_text_alpha * 2);
     mp_pause_menu_place_highlight();
     mp_pause_menu_show_main();
 }
@@ -83,7 +77,6 @@ __asm__(".extern D_001D8354_sda, 4");
 __asm__(".extern D_001D8358_sda, 4");
 __asm__(".extern D_001D8308_sda, 4");
 __asm__(".extern D_L39_00241120, 16");
-extern s32 *mp_local_player_count;
 extern f32 mp_splash_pulse_direction;
 extern f32 mp_splash_caption_y;
 extern f32 D_001D833C_sda;
@@ -96,8 +89,6 @@ extern f32 D_001D8354_sda;
 extern f32 mp_match_option_22_format;
 extern s32 D_001D8308_sda;
 extern void gui_element_set_size(s32, f32, f32);
-extern s32 gui_context_index(void);
-extern s32 gui_element_set_position(s32, f32, f32);
 
 /* Places the pause menu highlight bar on the current player's selected item, with sizes chosen
    by the number of players. */

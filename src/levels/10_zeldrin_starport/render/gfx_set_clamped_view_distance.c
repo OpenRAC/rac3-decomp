@@ -10,7 +10,7 @@ extern float view_distance_margin_scaled_starport __attribute__((section(".sdata
 extern void view_projection_setup(void);
 
 /* from rac2-decomp's func_L00_002E54E0, renamed */
-void func_L10_003E5E68(float value)
+void gfx_set_clamped_view_distance(float value)
 {
     int quantized;
     if (value < 1024.0f)

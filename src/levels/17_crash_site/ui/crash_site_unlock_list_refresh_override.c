@@ -2,11 +2,10 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_17.h"
 #include "names/levels/level_17.h"
-#include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L17_004771A8 */
-typedef struct { s32 id; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 available; u8 pad[3]; } E_4771A8;
-extern E_4771A8 unlock_list_entries_override[];
+extern struct UnlockListEntriesOverride unlock_list_entries_override[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 extern s32 unlock_override;
@@ -20,38 +19,38 @@ void crash_site_unlock_list_refresh_override(void) {
     s32 index = 0;
     s32 next_index;
     while (unlock_list_entries_override[index].id != 0) {
-        switch (unlock_list_entries_override[index].mode) {
+        switch (unlock_list_entries_override[index].type) {
         case 1: {
             s32 k;
-            unlock_list_entries_override[index].available = 1;
+            unlock_list_entries_override[index].flag = 1;
             next_index = index + 1;
-            for (k = 0; unlock_list_entries_override[index].c.list[k] != 0; k++) {
+            for (k = 0; ((u32 *)unlock_list_entries_override[index].list)[k] != 0; k++) {
                 u8 available = 0;
-                if ((unlock_list_entries_override[index].available && (popup_seen_bits[unlock_list_entries_override[index].c.list[k] >> 2] & (1 << (unlock_list_entries_override[index].c.list[k] & 31)))) || unlock_override) available = 1;
-                unlock_list_entries_override[index].available = available;
+                if ((unlock_list_entries_override[index].flag && (popup_seen_bits[((u32 *)unlock_list_entries_override[index].list)[k] >> 2] & (1 << (((u32 *)unlock_list_entries_override[index].list)[k] & 31)))) || unlock_override) available = 1;
+                unlock_list_entries_override[index].flag = available;
             }
             break;
         }
         case 0:
         case 2: {
-            E_4771A8 *entry = &unlock_list_entries_override[index];
+            struct UnlockListEntriesOverride *entry = &unlock_list_entries_override[index];
             u8 available = 0;
-            if ((popup_seen_bits[unlock_list_entries_override[index].c.bit >> 2] & (1 << (unlock_list_entries_override[index].c.bit & 31))) || unlock_override) available = 1;
-            entry->available = available;
+            if ((popup_seen_bits[(u32)unlock_list_entries_override[index].list >> 2] & (1 << ((u32)unlock_list_entries_override[index].list & 31))) || unlock_override) available = 1;
+            entry->flag = available;
             next_index = index + 1;
             break;
         }
         case 3: {
-            E_4771A8 *entry = &unlock_list_entries_override[index];
+            struct UnlockListEntriesOverride *entry = &unlock_list_entries_override[index];
             u8 available = 0;
             if (D_00142693[0] || unlock_override) available = 1;
-            entry->available = available;
+            entry->flag = available;
             next_index = index + 1;
             break;
         }
         case 4:
         default:
-            unlock_list_entries_override[index].available = 1;
+            unlock_list_entries_override[index].flag = 1;
             next_index = index + 1;
             break;
         }

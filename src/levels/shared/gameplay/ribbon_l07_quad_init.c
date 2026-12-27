@@ -1,36 +1,37 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L07_003DCAD8 */
 /* Fills the fixed parts of a ribbon quad packet: the four corner positions, their texture
    coordinates and two GS register words. */
-void ribbon_l07_quad_init(u8 *packet)
+void ribbon_l07_quad_init(struct RibbonQuadPacket *packet)
 {
-    *(unsigned long *)(packet + 128) = 0xFF9000000260;
-    *(unsigned long *)(packet + 112) = 0;
-    *(f32 *)(packet + 80) = 0.0f;
-    *(f32 *)(packet + 84) = 0.0f;
-    *(f32 *)(packet + 88) = 1.0f;
-    *(f32 *)(packet + 92) = 0.0f;
-    *(f32 *)(packet + 96) = 0.0f;
-    *(f32 *)(packet + 100) = 1.0f;
-    *(f32 *)(packet + 104) = 1.0f;
-    *(f32 *)(packet + 108) = 1.0f;
-    *(f32 *)(packet + 8) = -1.0f;
-    *(f32 *)(packet + 24) = 1.0f;
-    *(f32 *)(packet + 40) = -1.0f;
-    *(f32 *)(packet + 56) = 1.0f;
-    *(f32 *)(packet + 4) = -1.0f;
-    *(f32 *)(packet + 36) = 1.0f;
-    *(f32 *)(packet + 52) = 1.0f;
-    *(f32 *)(packet + 0) = 0.0f;
-    *(f32 *)(packet + 16) = 0.0f;
-    *(f32 *)(packet + 32) = 0.0f;
-    *(f32 *)(packet + 48) = 0.0f;
-    *(f32 *)(packet + 12) = 1.0f;
-    *(f32 *)(packet + 28) = 1.0f;
-    *(f32 *)(packet + 20) = -1.0f;
-    *(f32 *)(packet + 44) = 1.0f;
-    *(f32 *)(packet + 60) = 1.0f;
+    packet->unk_80 = 0xFF9000000260;
+    packet->unk_70 = 0;
+    packet->unk_50 = 0.0f;
+    packet->unk_54 = 0.0f;
+    packet->unk_58 = 1.0f;
+    packet->unk_5C = 0.0f;
+    packet->unk_60 = 0.0f;
+    packet->unk_64 = 1.0f;
+    packet->unk_68 = 1.0f;
+    packet->unk_6C = 1.0f;
+    packet->unk_08 = -1.0f;
+    packet->unk_18 = 1.0f;
+    packet->unk_28 = -1.0f;
+    packet->unk_38 = 1.0f;
+    packet->unk_04 = -1.0f;
+    packet->unk_24 = 1.0f;
+    packet->unk_34 = 1.0f;
+    packet->unk_00 = 0.0f;
+    packet->unk_10 = 0.0f;
+    packet->unk_20 = 0.0f;
+    packet->unk_30 = 0.0f;
+    packet->unk_0C = 1.0f;
+    packet->unk_1C = 1.0f;
+    packet->unk_14 = -1.0f;
+    packet->unk_2C = 1.0f;
+    packet->unk_3C = 1.0f;
 }
 /* localdecomp:end func_L07_003DCAD8 */

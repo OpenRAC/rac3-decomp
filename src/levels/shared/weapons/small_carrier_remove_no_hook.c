@@ -4,7 +4,7 @@
 
 /* localdecomp:start func_L01_003BE190 */
 /* Returns the constant 0.7. */
-float func_L01_003BE190(void) {
+float small_carrier_class_value_get(void) {
     return 0.7f;
 }
 /* localdecomp:end func_L01_003BE190 */

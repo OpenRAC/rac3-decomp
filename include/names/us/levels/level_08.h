@@ -147,7 +147,7 @@
 #define splitter_large_visuals_us func_L08_0039AD30
 #define splitter_large_burst_us func_L08_0039B108
 #define splitter_large_death_puff func_L08_0039B4A8
-#define splitter_medium_update func_L08_0039B6B8
+#define splitter_medium_update_us func_L08_0039B6B8
 #define splitter_medium_upkeep func_L08_0039C930
 #define splitter_medium_init_us func_L08_0039CB58
 #define splitter_medium_split_us func_L08_0039CDC8
@@ -155,11 +155,11 @@
 #define splitter_medium_trail_us func_L08_0039D270
 #define splitter_medium_burst_us func_L08_0039D488
 #define splitter_medium_death_puff func_L08_0039D828
-#define splitter_small_update func_L08_0039DA40
+#define splitter_small_update_us func_L08_0039DA40
 #define splitter_small_init_us func_L08_0039EEF0
 #define splitter_small_visuals_us func_L08_0039F1C0
-#define splitter_small_trail func_L08_0039F378
-#define splitter_small_burst func_L08_0039F590
+#define splitter_small_trail_us func_L08_0039F378
+#define splitter_small_burst_us func_L08_0039F590
 #define splitter_small_death_puff func_L08_0039F928
 #define amoeboid_update_us func_L08_003A3118
 #define amoeboid_destroy_group_minions func_L08_003A5188
@@ -174,13 +174,13 @@
 #define aquatos_teleport_switch_update_us func_L08_003C17D8
 #define moby_is_in_state_3_aquatos func_L08_003C1A00
 #define sprite_jet_timed_update_us func_L08_003C5360
-#define aquatos_help_terminal_update func_L08_003C5510
+#define aquatos_help_terminal_update_us func_L08_003C5510
 #define sliding_door_update_us func_L08_003C57A8
 #define level_gated_id_is_available_us func_L08_003FA8D8
 #define aquatos_scene_update_us func_L08_00404140
 #define map_marked_tiles_decode func_L08_0040FEF0
-#define launch_start func_L08_004295F0
-#define launch_step func_L08_00429728
+#define launch_start_us func_L08_004295F0
+#define launch_step_us func_L08_00429728
 #define aquatos_actor_look_at_update func_L08_0042E4E0
 #define unlock_menu_refresh_entries_aquatos_us func_L08_0047A318
 #define menu_rows_refresh_unlocked_aquatos_us func_L08_0047B448
@@ -189,8 +189,9 @@
 #define hero_ground_probe_aquatos func_L08_004CC898
 #define hero_update_state_aquatos_us func_L08_004D22A8
 #define hero_change_state_aquatos_us func_L08_004D8D78
-#define hero_transitions_aquatos func_L08_004DF298
+#define hero_transitions_aquatos_us func_L08_004DF298
 #define particle_emitter_emit_us func_U_L08_0037B8B8
 #define splitter_large_trail_us func_U_L08_0039AF00
+#define hero_apply_movement_us func_U_L08_004CDA88
 
 #endif

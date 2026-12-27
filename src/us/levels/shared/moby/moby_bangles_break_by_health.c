@@ -1,27 +1,28 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/moby_types.h"
 
-/* NTSC-U counterpart of func_L01_00455E18 (src/levels/shared/L01_00454728.c) */
 /* localdecomp:start func_L01_00452B20 */
-typedef struct { u8 thresholds[16]; f32 previous; } MobyBangleBreakState;
-typedef struct { f32 value; s16 maximum; } MobyHealth;
-typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) Vec_00455E18;
-typedef struct { u8 pad[0x158]; f32 yaw; } CameraYawView;
 extern CameraYawView game_camera_us;
 extern u8 bangle_debris_update_us[];
 extern f32 D_L01_001D7CB0_00452B20;
 __asm__(".extern D_L01_001D7CB0_00452B20, 4");
-s32 moby_bangles_break_by_health_us(u8 *obj, MobyBangleBreakState *state, MobyHealth *health) {
-    extern void moby_class_bangles(u8 *, s32 *, s32 *);
-    extern f32 rand_range_signed(f32, f32);
-    extern f32 func_00389380(f32, f32);
-    extern f32 func_0037E250(f32, f32);
-    extern f32 func_00388960(f32);
-    extern f32 func_00388978(f32);
-    extern u8 *func_L01_003F5830(u8 *, s32, s32, s32, void *, void *, Vec_00455E18 *, s32, f32, f32, s32, s32, s32);
-    extern void func_0039FF28(s32, s32, s32);
-    Vec_00455E18 velocity;
+/* Breaks bangles off a moby as its health falls, throwing each as a piece. On first use it marks
+   which bangles can break from the health thresholds. Returns 1 if any broke. */
+s32 moby_bangles_break_by_health_us(struct Moby *obj, MobyBangleBreakState *state, MobyHealth *health) {
+    extern void moby_class_bangles(struct Moby *, s32 *, s32 *);
+    extern f32 rand_range_signed_us(f32, f32);
+    extern f32 angle_add_us(f32, f32);
+    extern f32 rand_range_us(f32, f32);
+    extern f32 fast_cos_us(f32);
+    extern f32 fast_sin_us(f32);
+    extern u8 *debris_moby_spawn_us(struct Moby *, s32, s32, s32, void *, void *, vu0_v4 *, s32, f32, f32, s32, s32, s32);
+    extern void level_sound_play_us(s32, s32, s32);
+    vu0_v4 velocity;
     s32 mask, unused;
     s32 result = 0;
     if (state->previous == 0.0f && health->value != 0.0f) {
@@ -35,7 +36,7 @@ s32 moby_bangles_break_by_health_us(u8 *obj, MobyBangleBreakState *state, MobyHe
         for (i = 0; i < 15; i++) {
             s32 bit = 1 << i;
             if ((bit & mask) && state->thresholds[i] && state->thresholds[i] < threshold) {
-                *(u16 *)(obj + 0x7C) |= bit;
+                obj->bangles |= bit;
             }
         }
     }
@@ -47,19 +48,19 @@ s32 moby_bangles_break_by_health_us(u8 *obj, MobyBangleBreakState *state, MobyHe
         if (v < 0.0f) v = 0.0f;
         threshold = (s32)(v / health->maximum * 255.0f);
         for (bit = 1, i = 0; i < 15; i++, bit <<= 1) {
-            if ((*(u16 *)(obj + 0x7C) & bit) && threshold < state->thresholds[i]) {
+            if ((obj->bangles & bit) && threshold < state->thresholds[i]) {
                 f32 angle, speed;
-                u8 *piece;
-                angle = func_00389380(rand_range_signed(90.0f, 120.0f) * 0.0174532924f, game_camera_us.yaw);
-                speed = func_0037E250(2.0f, 4.0f) * 0.01666666753590107f;
-                velocity.x = func_00388960(angle) * speed;
-                velocity.y = func_00388978(angle) * speed;
+                struct Moby *piece;
+                angle = angle_add_us(rand_range_signed_us(90.0f, 120.0f) * 0.0174532924f, game_camera_us.yaw);
+                speed = rand_range_us(2.0f, 4.0f) * 0.01666666753590107f;
+                velocity.x = fast_cos_us(angle) * speed;
+                velocity.y = fast_sin_us(angle) * speed;
                 velocity.z = 0.0f;
-                velocity.z = func_0037E250(5.0f, 8.0f) * 0.01666666753590107f;
-                piece = func_L01_003F5830(obj, 1, *(s16 *)(obj + 0xAA), i, obj + 0x10, obj + 0xF0, &velocity, 255, D_L01_001D7CB0_00452B20, 15.0f, 180, 0, 128);
-                if (piece) *(u8 **)(piece + 0x64) = bangle_debris_update_us;
-                *(u16 *)(obj + 0x7C) &= ~bit;
-                if (!result) func_0039FF28(7, 0, 0);
+                velocity.z = rand_range_us(5.0f, 8.0f) * 0.01666666753590107f;
+                piece = debris_moby_spawn_us(obj, 1, obj->oclass, i, &obj->position, &obj->rotation, &velocity, 255, D_L01_001D7CB0_00452B20, 15.0f, 180, 0, 128);
+                if (piece) piece->update = bangle_debris_update_us;
+                obj->bangles &= ~bit;
+                if (!result) level_sound_play_us(7, 0, 0);
                 result = 1;
             }
         }

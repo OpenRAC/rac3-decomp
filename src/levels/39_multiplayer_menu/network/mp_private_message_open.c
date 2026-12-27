@@ -30,8 +30,7 @@ void mp_menu_enter(void *);
 void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
 s32 mp_menu_select_item(void *, s32, s32);
 
-/* mp_private_message_open: (screen) Screen 28 (Private Message). Lay out the actions and select
- * an enabled default. */
+/* Screen 28 (Private Message). Lay out the actions and select an enabled default. */
 void mp_private_message_open(PrivateMessageHeadingData *screen) {
     s32 i;
     f32 x;

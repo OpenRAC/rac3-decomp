@@ -1,17 +1,11 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/rsa_types.h"
 
 /* declared by functions of L39_004E2DD0.c, which this file was cut from */
 extern s32 rsa_method_private_encrypt(void *, s32, u8 *, u32 *, u32, s32, s32, s32);
 
 /* localdecomp:start func_L39_004E3748 */
-typedef struct BigNumber_004E3748 {
-    u32 *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} BigNumber_004E3748;
 
 typedef struct RsaEncodeMethod {
     s32 (*encode)(s32, u8 *, s32, s32, s32, s32);
@@ -19,7 +13,7 @@ typedef struct RsaEncodeMethod {
 
 typedef struct RsaKey {
     s32 _p0;
-    BigNumber_004E3748 n;
+    BigNumber n;
     u8 _p18[0x30];
     s32 rng;
     u8 _p4C[0xC];
@@ -32,19 +26,21 @@ typedef struct RsaContext {
 } RsaContext;
 
 extern void BN_init();
-extern s32 BN_num_bits(BigNumber_004E3748 *);
-extern void BN_bin2bn(u8 *, s32, BigNumber_004E3748 *);
+extern s32 BN_num_bits(BigNumber *);
+extern void BN_bin2bn(u8 *, s32, BigNumber *);
 extern s32 rsa_private_transform();
-extern s32 BN_bn2bin(BigNumber_004E3748 *, u8 *);
-extern void BN_free(BigNumber_004E3748 *);
+extern s32 BN_bn2bin(BigNumber *, u8 *);
+extern void BN_free(BigNumber *);
 
-/* rsa_method_private_encrypt: Apply the selected encoding and private operation to length bytes
- * at input with options. For modes 1 and 10 write a full-width block within capacity to out and
- * out_len. Return method status. */
+/*
+ * Apply the selected encoding and private operation to length bytes at input with options. For
+ * modes 1 and 10 write a full-width block within capacity to out and out_len. Return method
+ * status.
+ */
 s32 rsa_method_private_encrypt(void *ctx, s32 mode, u8 *out, u32 *out_len, u32 capacity, s32 input, s32 length, s32 options)
 {
-    BigNumber_004E3748 encoded;
-    BigNumber_004E3748 result;
+    BigNumber encoded;
+    BigNumber result;
     RsaKey *key;
     s32 width;
     s32 padding;
@@ -95,10 +91,6 @@ typedef struct BigNum {
     s32 flags;
 } BigNum;
 
-typedef struct BnCtx {
-    u8 _p0[0x10C];
-    s32 options;
-} BnCtx;
 
 typedef struct RsaKey_004E38F0 {
     s32 _p0[16];
@@ -120,8 +112,10 @@ extern s32 BN_sub(BigNum *, BigNum *, BigNum *);
 extern s32 BN_add(BigNum *, BigNum *, BigNum *);
 extern s32 BN_mod(BigNum *, BigNum *, BigNum *, BnCtx *);
 
-/* rsa_private_transform: Combine the private operation results for key into result for the
- * supplied input. Return zero on success or 1 on failure. */
+/*
+ * Combine the private operation results for key into result for the supplied input. Return zero on
+ * success or 1 on failure.
+ */
 s32 rsa_private_transform(BigNum *result, BigNum *input, RsaKey_004E38F0 *key) {
     BigNum product;
     BigNum modulus;

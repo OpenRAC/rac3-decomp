@@ -254,7 +254,7 @@ float func_00135190(float value) {
         return (value - value) / 0.0f;
     }
     exponent += (bits >> 23) - 127;
-    sign = ((u32)exponent & 0x80000000) >> 31;
+    sign = (exponent & 0x80000000) >> 31;
     bits = (bits & 0x007FFFFF) | ((0x7F - sign) << 23);
     scale = (float)(exponent + sign);
     do {
@@ -442,7 +442,7 @@ float func_00135278(float base, float power)
         result  = 1.0f-(correction-result);
         do { union { float value; u32 bits; } input; input.value = result; highWord = input.bits; } while (0);
         highWord += (scale<<23);
-        if((highWord>>23)<=0) result = func_0011FCE8(result,(int)scale);     /* subnormal output */
+        if((highWord>>23)<=0) result = func_0011FCE8(result,scale);     /* subnormal output */
         else do { union { float value; u32 bits; } output; output.bits = highWord; result = output.value; } while (0);
         return signOrRatio*result;
 }
@@ -459,8 +459,10 @@ extern f32 func_00136B80(f32);
 extern s32 reduce_large_half_pi_f(f32 *, f32 *, s32, s32, s32, const s32 *);
 
 /* localdecomp:start reduce_half_pi_f */
-/* reduce_half_pi_f: Reduce value by multiples of pi over two. Store a two part remainder and
- * return the signed multiple, retaining only its low bits for very large inputs. */
+/*
+ * Reduce value by multiples of pi over two. Store a two part remainder and return the signed
+ * multiple, retaining only its low bits for very large inputs.
+ */
 s32 reduce_half_pi_f(f32 value, f32 *remainder) {
     f32 leading, tail, correction, reduced, multiple;
     f32 chunks[3];
@@ -639,8 +641,10 @@ f32 func_00135E08(f32 value) {
 /* localdecomp:end func_00135E08 */
 TEXT_FILL(1);
 /* localdecomp:start cosine_kernel_f */
-/* cosine_kernel_f: Approximate the cosine of the reduced angle plus its small tail. Return
- * the corrected single precision result. */
+/*
+ * Approximate the cosine of the reduced angle plus its small tail. Return the corrected single
+ * precision result.
+ */
 f32 cosine_kernel_f(f32 angle, f32 tail) {
     f32 base, halfSquare, square, polynomial, offset;
     s32 magnitude;
@@ -681,9 +685,10 @@ extern f32 func_0011FCE8(f32, s32);
 extern f32 func_00136BA8(f32);
 
 /* localdecomp:start reduce_large_half_pi_f */
-/* reduce_large_half_pi_f: Reduce count input chunks at exponent using the twoOverPi table.
- * Write the requested precision of remainder and return the multiple of pi over two modulo
- * eight. */
+/*
+ * Reduce count input chunks at exponent using the twoOverPi table. Write the requested precision
+ * of remainder and return the multiple of pi over two modulo eight.
+ */
 s32 reduce_large_half_pi_f(f32 *chunks, f32 *remainder, s32 exponent, s32 count, s32 precision, const s32 *twoOverPi) {
     s32 last, inputEnd, tableStart, terms, piTerms, carry, multiple, digits[20], index, position, extra, limit, scale, roundUp;
     f32 fraction, sum, factors[20], products[20], convolution[20];

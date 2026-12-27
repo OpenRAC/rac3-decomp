@@ -1,41 +1,63 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_hero_records.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_L39_00637E10 (src/levels/shared/L39_00637E10.c) */
 /* localdecomp:start func_L39_006355C8 */
-typedef int u128_t __attribute__((mode(TI)));
 extern void hero_turn_towards_mp_us(void *, s32, f32, f32, f32);
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x50];
+    /* 0x0050 */ u8 *unk_50;
+    /* 0x0054 */ u8 pad_54[0x32];
+    /* 0x0086 */ s16 unk_86;
+    /* 0x0088 */ u8 pad_88[0x24A8];
+    /* 0x2530 */ u8 *own_camera;
+} HeroFaceCameraMpData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ u8 *unk_50;
+} HeroFaceCameraMpDataUnk2530;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x86];
+    /* 0x86 */ s16 unk_86;
+} HeroFaceCameraMpDataUnk2530Unk50;
+
+
+
 
 /* Runs camera angle smoothing for a view: copies the current angle and a vector into its work
  * fields, calls `hero_turn_towards_mp_us` with 0.09, 0.25 and 0.378, stores the result back and counts
  * frames while it is zero. */
-void hero_face_camera_mp(u8 *a) {
+void hero_face_camera_mp_us(struct HeroFaceCameraHeroPtr *a) {
     f32 f1;
     f32 f0;
     f32 f2;
     f32 g1;
-    u128_t q;
+    vu0_q q;
 
-    if (a[0x1A14] != 0) {
-        if (*(s16 *)(*(u8 **)(*(u8 **)(a + 0x2530) + 0x50) + 0x86) == 0x21) {
+    if (a->unk_1A14 != 0) {
+        if (((HeroFaceCameraMpDataUnk2530Unk50 *)((HeroFaceCameraMpDataUnk2530 *)((HeroFaceCameraMpData *)a)->own_camera)->unk_50)->unk_86 == 0x21) {
             return;
         }
     }
-    f1 = *(f32 *)(a + 0x23B8);
-    f0 = *(f32 *)(a + 0x3EC);
-    q = *(u128_t *)(a + 0x23C0);
-    *(f32 *)(a + 0xFD0) = f1;
-    *(f32 *)(a + 0xFD4) = f0;
-    *(u128_t *)(a + 0xFC0) = q;
+    f1 = a->unk_23B8;
+    f0 = a->unk_3EC;
+    q = *(vu0_q *)&a->unk_23C0;
+    a->unk_FD0 = f1;
+    a->unk_FD4 = f0;
+    *(vu0_q *)&a->unk_FC0 = q;
     hero_turn_towards_mp_us(a, 0, 0.09f, 0.25f, 0.3781546652317047f);
-    g1 = *(f32 *)(a + 0xFD8);
-    f2 = *(f32 *)(a + 0xFD4);
-    *(f32 *)(a + 0x41C) = g1;
-    *(f32 *)(a + 0x3EC) = f2;
+    g1 = a->unk_FD8;
+    f2 = a->unk_FD4;
+    a->unk_41C = g1;
+    a->unk_3EC = f2;
     if (g1 == 0.0f) {
-        *(s32 *)(a + 0x3FC) = *(s32 *)(a + 0x3FC) + 1;
+        a->unk_3FC = a->unk_3FC + 1;
     } else {
-        *(s32 *)(a + 0x3FC) = 0;
+        a->unk_3FC = 0;
     }
 }
 /* localdecomp:end func_L39_006355C8 */

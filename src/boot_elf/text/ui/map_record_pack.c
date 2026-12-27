@@ -1,14 +1,9 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/map_record_pack.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 39F890.c's earlier functions */
@@ -17,9 +12,7 @@ extern void map_mask_store();
 extern u32 level_current;
 extern s32 game_bit_set(s32 bit);
 
-typedef struct { u8 p0[0xC]; s32 fC; s32 f10; s32 f14; u8 p1[0x10]; s32 f28; } MapRecordState;
-extern MapRecordState map_screen_state;
-extern u32 level_current;
+extern struct MapScreenState map_screen_state;
 extern s32 map_record_max_sizes[];
 extern s32 compress_map_coverage();
 extern void map_coverage_downsample();
@@ -29,15 +22,15 @@ extern void map_coverage_downsample();
    if compressing returns -1. Also marks the level visited and keeps the largest compressed size
    per level in `map_record_max_sizes`. */
 void map_mask_store(void *out) {
-    MapRecordState *map = &map_screen_state;
+    struct MapScreenState *map = &map_screen_state;
     s32 size;
-    if (map->f10 != 0) {
-        if (map->f28 == 0) {
+    if (map->unk_10 != 0) {
+        if (map->unk_28 == 0) {
             fill_words(out, 0, 0x800);
             return;
         }
         game_bit_set(level_current);
-        size = compress_map_coverage(out, 0x800, map->f14, map->fC);
+        size = compress_map_coverage(out, 0x800, map->unk_14, map->unk_0C);
         if (size == -1) {
             map_coverage_downsample(out);
         }

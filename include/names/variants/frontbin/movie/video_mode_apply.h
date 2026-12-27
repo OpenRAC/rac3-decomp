@@ -2,15 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_VIDEO_MODE_APPLY_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_VIDEO_MODE_APPLY_H
 
-#undef display_wide_buffer_enabled_003E1370
-#define display_wide_buffer_enabled_003E1370 D_001D5520_003E1370
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef overlay_state
-#define overlay_state D_00306D00_003E1418
-#undef libc_sprintf
-#define libc_sprintf func_11B2E8
-#undef libc_strlen
-#define libc_strlen func_11B868
+#undef display_wide_buffer_enabled
+#define display_wide_buffer_enabled D_001D5520_003E1370
 
 #endif

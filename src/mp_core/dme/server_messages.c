@@ -1,5 +1,6 @@
 #include "structs/mp_dme.h"
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 dme_expire_assemblies(void);
@@ -10,8 +11,10 @@ extern char *func_00120D28(char *, const char *, u32);
 extern SessionApi *dme_session_api;
 
 /* localdecomp:start dme_handle_name */
-/* dme_handle_name: Copy name into the connection's 16-byte name field. Return 16 consumed bytes
- * or -1 for no connection. */
+/*
+ * Copy name into the connection's 16-byte name field. Return 16 consumed bytes or -1 for no
+ * connection.
+ */
 s32 dme_handle_name(DmeConnection *connection, s32 unusedIndex, s32 unusedClient, char *name) {
     if (!connection) {
         return -1;
@@ -22,8 +25,7 @@ s32 dme_handle_name(DmeConnection *connection, s32 unusedIndex, s32 unusedClient
 /* localdecomp:end dme_handle_name */
 
 /* localdecomp:start dme_handle_client_leave */
-/* dme_handle_client_leave: Remove client from the session on connection when available. Return
- * one byte consumed. */
+/* Remove client from the session on connection when available. Return one byte consumed. */
 s32 dme_handle_client_leave(void *connection, s32 unusedIndex, s32 client) {
     if (dme_session_api) {
         dme_session_api->removeClient(connection, client);
@@ -44,13 +46,14 @@ typedef struct {
     char name[14];
 } ClientUpdate;
 
-extern SessionApi *dme_session_api;
 extern char *func_001206F4(char *dst, const char *src);
 extern ClientInfo *dme_alloc_client_info(DmeConnection *connection, s32 client);
 
 /* localdecomp:start dme_handle_client_info */
-/* dme_handle_client_info: Read client name and object and stream ranges from payload on link.
- * Notify the session when a new record appears. Return the record size. */
+/*
+ * Read client name and object and stream ranges from payload on link. Notify the session when a
+ * new record appears. Return the record size.
+ */
 s32 dme_handle_client_info(void *link, s32 unusedIndex, s32 unusedClient, void *payload) {
     DmeConnection *connection = link;
     ClientUpdate *message = payload;
@@ -83,7 +86,7 @@ s32 dme_handle_client_info(void *link, s32 unusedIndex, s32 unusedClient, void *
         info->streamBase = message->streamBase;
         info->streamCount = message->streamCount;
         func_001206F4(info->name, message->name);
-        if (!info->field00) {
+        if (!info->time) {
             dme_session_api->updateClient(connection, target);
         }
     }
@@ -92,14 +95,14 @@ s32 dme_handle_client_info(void *link, s32 unusedIndex, s32 unusedClient, void *
 /* localdecomp:end dme_handle_client_info */
 
 /* localdecomp:start dme_skip_control_19 */
-/* dme_skip_control_19: Return four bytes consumed for class zero record 19. */
+/* Return four bytes consumed for class zero record 19. */
 s32 dme_skip_control_19(void) {
     return 4;
 }
 /* localdecomp:end dme_skip_control_19 */
 
 /* localdecomp:start dme_skip_control_20 */
-/* dme_skip_control_20: Return eight bytes consumed for class zero record 20. */
+/* Return eight bytes consumed for class zero record 20. */
 s32 dme_skip_control_20(void) {
     return 8;
 }
@@ -113,7 +116,7 @@ typedef struct {
 
 typedef struct {
     u32 time;
-    u8 id;
+    u8 dme_pending_ping_index;
     s8 request;
     u8 pad06[2];
 } PingMessage;
@@ -179,7 +182,6 @@ typedef struct {
 } ClientReply;
 
 extern DmeRuntime *dme_runtime;
-extern SessionApi *dme_session_api;
 extern PingSlot dme_pending_pings[127];
 extern Assembly dme_assemblies[256];
 extern void *func_0011D534(void *dst, s32 fill, u32 size);
@@ -212,8 +214,10 @@ extern s32 dme_skip_control_20(void);
 extern Assembly *dme_find_assembly(DmeConnection *connection, s32 client, Fragment *fragment);
 
 /* localdecomp:start dme_handle_session_start */
-/* dme_handle_session_start: Apply the host client's start payload to link. Set time and object
- * ranges or complete a pending leave. Return the record size or -1 for missing state. */
+/*
+ * Apply the host client's start payload to link. Set time and object ranges or complete a pending
+ * leave. Return the record size or -1 for missing state.
+ */
 s32 dme_handle_session_start(void *link, s32 unusedIndex, s32 client, void *payload) {
     DmeConnection *connection = link;
     StartMessage *message = payload;
@@ -260,7 +264,7 @@ s32 dme_handle_session_start(void *link, s32 unusedIndex, s32 client, void *payl
             dme_session_api->running = 1;
         }
         dme_set_room_time(message->time);
-        info->field00 = dme_runtime->time;
+        info->time = dme_runtime->time;
         info->objectBase = message->objectBase;
         info->streamBase = message->streamBase;
         dme_send_client_info(connection, -1);
@@ -274,8 +278,10 @@ s32 dme_handle_session_start(void *link, s32 unusedIndex, s32 client, void *payl
 /* localdecomp:end dme_handle_session_start */
 
 /* localdecomp:start dme_handle_ping */
-/* dme_handle_ping: Answer a ping from client on link or deliver the elapsed time to the
- * callback selected by the payload ID. Return the record size. */
+/*
+ * Answer a ping from client on link or deliver the elapsed time to the callback selected by the
+ * payload ID. Return the record size.
+ */
 s32 dme_handle_ping(void *link, s32 unusedIndex, s32 client, void *payload) {
     DmeConnection *connection = link;
     PingMessage *message = payload;
@@ -295,25 +301,25 @@ s32 dme_handle_ping(void *link, s32 unusedIndex, s32 client, void *payload) {
         }
         if (peer->connected) {
             reply.time = dme_room_milliseconds();
-            reply.id = message->id;
+            reply.dme_pending_ping_index = message->dme_pending_ping_index;
             reply.request = 0;
             dme_route_message(-128, connection, client, 0, 1, sizeof(reply), &reply);
         }
     } else {
         dme_local_milliseconds();
-        callback = dme_pending_pings[message->id].callback;
+        callback = dme_pending_pings[message->dme_pending_ping_index].callback;
         if (callback) {
-            elapsed = dme_local_milliseconds() - dme_pending_pings[message->id].sent;
-            dme_format_ipv4(address, (u8 *)&dme_pending_pings[message->id].address);
-            dme_runtime->address = dme_pending_pings[message->id].address;
-            dme_runtime->peerPort = dme_pending_pings[message->id].port;
-            if (dme_pending_pings[message->id].internal == 1) {
+            elapsed = dme_local_milliseconds() - dme_pending_pings[message->dme_pending_ping_index].sent;
+            dme_format_ipv4(address, (u8 *)&dme_pending_pings[message->dme_pending_ping_index].address);
+            dme_runtime->address = dme_pending_pings[message->dme_pending_ping_index].address;
+            dme_runtime->peerPort = dme_pending_pings[message->dme_pending_ping_index].port;
+            if (dme_pending_pings[message->dme_pending_ping_index].internal == 1) {
                 callback(0, address, elapsed, message->time,
-                         dme_pending_pings[message->id].connection, dme_pending_pings[message->id].client);
+                         dme_pending_pings[message->dme_pending_ping_index].connection, dme_pending_pings[message->dme_pending_ping_index].client);
             } else {
                 ((ExternalPingCallback)callback)(0, address, elapsed);
             }
-            dme_pending_pings[message->id].callback = 0;
+            dme_pending_pings[message->dme_pending_ping_index].callback = 0;
         }
     }
     return sizeof(*message);
@@ -321,8 +327,10 @@ s32 dme_handle_ping(void *link, s32 unusedIndex, s32 client, void *payload) {
 /* localdecomp:end dme_handle_ping */
 
 /* localdecomp:start dme_handle_fragment */
-/* dme_handle_fragment: Copy payload into the assembly for link and client. Dispatch with index
- * once all parts arrive. Return header plus fragment length or -1 for no link. */
+/*
+ * Copy payload into the assembly for link and client. Dispatch with index once all parts arrive.
+ * Return header plus fragment length or -1 for no link.
+ */
 s32 dme_handle_fragment(void *link, s32 index, s32 client, void *payload) {
     DmeConnection *connection = link;
     Fragment *fragment = payload;
@@ -363,8 +371,10 @@ s32 dme_handle_fragment(void *link, s32 index, s32 client, void *payload) {
 /* localdecomp:end dme_handle_fragment */
 
 /* localdecomp:start dme_handle_client_status */
-/* dme_handle_client_status: Update the peer named in the status payload sent by client on link.
- * Notify once and advance the join exchange. Return record size or -1 if the peer is missing. */
+/*
+ * Update the peer named in the status payload sent by client on link. Notify once and advance the
+ * join exchange. Return record size or -1 if the peer is missing.
+ */
 s32 dme_handle_client_status(void *link, s32 unusedIndex, s32 client, void *payload) {
     DmeConnection *connection = link;
     ClientStatus *message = payload;
@@ -393,9 +403,9 @@ s32 dme_handle_client_status(void *link, s32 unusedIndex, s32 client, void *payl
         return sizeof(*message);
     }
     peer->state = message->state;
-    peer->field0c = message->joinParam1;
-    peer->field10 = message->joinParam2;
-    peer->field14 = message->status;
+    peer->object_count = message->joinParam1;
+    peer->stream_count = message->joinParam2;
+    peer->status = message->status;
     if (peer->state == 5) {
         dme_session_api->setClient(connection, message->client);
     }
@@ -407,7 +417,7 @@ s32 dme_handle_client_status(void *link, s32 unusedIndex, s32 client, void *payl
         event.state = peer->state;
         event.address = address;
         event.user = connection->connectUser;
-        event.field10 = message->connectData;
+        event.connect_data = message->connectData;
         connection->onConnect(&event);
         peer->notified = 1;
         state = local->state;
@@ -415,8 +425,8 @@ s32 dme_handle_client_status(void *link, s32 unusedIndex, s32 client, void *payl
             peer->state = 0;
             reply.state = state;
             reply.client = dme_client_byte(connection->index);
-            reply.first = local->field0c;
-            reply.second = local->field10;
+            reply.first = local->object_count;
+            reply.second = local->stream_count;
             dme_send_control(connection, message->client, 21, sizeof(reply), &reply);
             return sizeof(*message);
         }
@@ -444,8 +454,10 @@ s32 dme_handle_client_status(void *link, s32 unusedIndex, s32 client, void *payl
 /* localdecomp:end dme_handle_client_status */
 
 /* localdecomp:start dme_register_control_handlers */
-/* dme_register_control_handlers: Install the fixed class zero handlers for pings, fragments,
- * clients and LAN discovery. Fill session IDs from the optional session interface. */
+/*
+ * Install the fixed class zero handlers for pings, fragments, clients and LAN discovery. Fill
+ * session IDs from the optional session interface.
+ */
 void dme_register_control_handlers(void) {
     dme_bind_handler(0, 0, (ReceiveHandler)dme_handle_name);
     dme_bind_handler(1, 0, dme_handle_ping);
@@ -476,8 +488,10 @@ void dme_register_control_handlers(void) {
 /* localdecomp:end dme_register_control_handlers */
 
 /* localdecomp:start dme_find_assembly */
-/* dme_find_assembly: Return the matching assembly for connection, client and fragment or
- * allocate a free slot. Return null on failure. */
+/*
+ * Return the matching assembly for connection, client and fragment or allocate a free slot. Return
+ * null on failure.
+ */
 Assembly *dme_find_assembly(DmeConnection *connection, s32 client, Fragment *fragment) {
     Assembly *entry = 0;
     s32 available = -1;
@@ -539,8 +553,7 @@ Assembly *dme_find_assembly(DmeConnection *connection, s32 client, Fragment *fra
 /* localdecomp:end dme_find_assembly */
 
 /* localdecomp:start dme_expire_assemblies */
-/* dme_expire_assemblies: Free payload and presence buffers after 30 seconds without another
- * fragment. Return zero. */
+/* Free payload and presence buffers after 30 seconds without another fragment. Return zero. */
 s32 dme_expire_assemblies(void) {
     u32 now;
     u32 i;

@@ -1,104 +1,91 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00475910 (src/levels/shared/L01_00472C98.c). */
+#include "structs/particle.h"
 #include "common.h"
 #include "vu0.h"
-extern u8 func_0037E208(s32, s32);
-extern s32 func_0037E1D8(s32);
-extern s32 func_003894A0(s32, s32, f32);
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-extern s32 func_003883C8(void *);
-extern void func_003C7CE0(u8 *);
+extern u8 rand_int_us(s32, s32);
+extern s32 rand_below_us(s32);
+extern s32 colour_lerp_us(s32, s32, f32);
+extern s32 timer_tick_short_us(void *);
+extern void particle_free_us(Particle *);
 extern void vec_copy_unless_flag(void *, void *);
-#include "vu0.h"
-extern u8 func_0037E208(s32, s32);
-#include "vu0.h"
-extern s32 func_003883C8(void *p);
-extern void func_003C7CE0(u8 *a0);
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-extern s32 func_003883C8(void *p);
-extern void func_003C7CE0(u8 *a0);
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
+extern s32 timer_tick_short_us(void *p);
+extern void particle_free_us(Particle *a0);
 #include "structs/hero.h"
+#include "structs/particles_types.h"
+#include "structs/globals_network.h"
 extern struct Hero hero_us;
-extern s32 func_003883C8(void *p);
-extern void func_003C7CE0(u8 *);
-extern s32 func_003894A0(s32, s32, f32);
 extern u8 *D_L01_00221174_00472100[];
-
 
 /* localdecomp:start func_L01_00472100 */
-#include "vu0.h"
 #include "structs/hero.h"
-extern struct Hero hero_us;
-typedef struct { u8 pad[0x140]; f32 x, y; } DebrisCameraView;
 extern u8 game_camera_us[];
-extern u8 *D_L01_00221174_00472100[];
-void particle_update_debris(u8 *p) {
+/* Update of particle type 0x7E: it changes color for its first life, then falls until it reaches
+   its floor height (making one sprite puff there if flagged) for 300 frames, then fades for 150
+   and is freed. */
+void particle_update_debris_us(Particle *particle) {
     extern void vec_copy_unless_flag(void *, void *);
-    extern s32 func_003894A0(s32, s32, f32);
-    extern f32 func_00388A28(f32, f32);
-    extern f32 rand_range_signed(f32, f32);
-    extern f32 func_00389380(f32, f32);
-    extern f32 func_00388960(f32);
-    extern f32 func_00388978(f32);
-    extern u8 func_0037E208(s32, s32);
-    extern s32 func_0037E1D8(s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern s32 func_003883C8(void *);
-    extern void func_003C7CE0(u8 *);
+    extern s32 colour_lerp_us(s32, s32, f32);
+    extern f32 fast_atan2_us(f32, f32);
+    extern f32 rand_range_signed_us(f32, f32);
+    extern f32 angle_add_us(f32, f32);
+    extern f32 fast_cos_us(f32);
+    extern f32 fast_sin_us(f32);
+    extern u8 rand_int_us(s32, s32);
+    extern s32 rand_below_us(s32);
+    extern Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern s32 timer_tick_short_us(void *);
+    extern void particle_free_us(Particle *);
     f32 pos[4], vel[4];
     f32 *velocity;
-    u8 *s = p + 0x20;
-    u8 *created;
+    DebrisData *data = &particle->data.debris;
+    Particle *created;
     f32 angle, random;
     s32 life, spin;
-    vec_copy_unless_flag(p + 0x10, p + 0x10);
-    if (s[0x1C] == 0) {
-        *(s32 *)(p + 4) = func_003894A0(0x7F232323, 0x7F373737, (f32)*(s16 *)(p + 0xA) * *(f32 *)(s + 0x10));
-    } else if (s[0x1C] == 1) {
-        if (*(f32 *)(p + 0x18) > *(f32 *)(s + 0x14)) {
+    vec_copy_unless_flag(&particle->position, &particle->position);
+    if (data->state == 0) {
+        particle->color = colour_lerp_us(0x7F232323, 0x7F373737, (f32)particle->timer * data->inverse_life);
+    } else if (data->state == 1) {
+        if (particle->position.z > data->floor_z) {
             __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                : "+m"(*(vu0_v4 *)(p + 0x10)) : "m"(*(vu0_v4 *)(p + 0x20)) : "vf1", "vf2");
-            *(f32 *)(s + 8) -= *(f32 *)(s + 0xC);
-        } else if (s[0x1D]) {
-            angle = func_00388A28(hero_us.pos.x - ((DebrisCameraView *)game_camera_us)->x, hero_us.pos.y - ((DebrisCameraView *)game_camera_us)->y);
-            rand_range_signed(1.0f, 2.0f);
-            pos[0] = *(f32 *)(p + 0x10) + rand_range_signed(0.0f, 0.15f);
-            pos[1] = *(f32 *)(p + 0x14) + rand_range_signed(0.0f, 0.15f);
-            pos[2] = *(f32 *)(p + 0x18) + 0.1f;
-            random = func_00389380(angle, rand_range_signed(0.0f, -6.2831855f));
-            vel[0] = func_00388960(random) * 0.0333333351f;
-            vel[1] = func_00388978(random) * 0.0333333351f;
+                : "+m"(particle->position) : "m"(particle->data.debris.velocity) : "vf1", "vf2");
+            data->velocity.z -= data->velocity.w;
+        } else if (data->landing_puff) {
+            angle = fast_atan2_us(hero_us.pos.x - ((struct GameCameraMp *)game_camera_us)->x, hero_us.pos.y - ((struct GameCameraMp *)game_camera_us)->y);
+            /* BUG: the result is not used. */
+            rand_range_signed_us(1.0f, 2.0f);
+            pos[0] = particle->position.x + rand_range_signed_us(0.0f, 0.15f);
+            pos[1] = particle->position.y + rand_range_signed_us(0.0f, 0.15f);
+            pos[2] = particle->position.z + 0.1f;
+            random = angle_add_us(angle, rand_range_signed_us(0.0f, -6.2831855f));
+            vel[0] = fast_cos_us(random) * 0.0333333351f;
+            vel[1] = fast_sin_us(random) * 0.0333333351f;
             velocity = vel;
             vel[2] = 0.0f;
-            life = (func_0037E208(10, 30));
-            spin = func_0037E208(-2, -4);
-            created = particle_spawn_sprite(pos, velocity, life, 0x202020, spin, 127, 0, 189000.0f, 84000.0f, 0.0f, 0);
+            life = (rand_int_us(10, 30));
+            /* BUG: the limits are the wrong way round, so this is always -2. */
+            spin = rand_int_us(-2, -4);
+            created = particle_spawn_sprite_us(pos, velocity, life, 0x202020, spin, 127, 0, 189000.0f, 84000.0f, 0.0f, 0);
             if (created) {
-                created[2] = D_L01_00221174_00472100[0][0];
-                created[3] = func_0037E1D8(6) ? 72 : 68;
+                created->texture = D_L01_00221174_00472100[0][0];
+                created->blend = rand_below_us(6) ? 72 : 68;
             }
-            s[0x1D] = 0;
+            data->landing_puff = 0;
         }
-    } else if (s[0x1C] == 2) {
-        *(s32 *)(p + 4) = func_003894A0(0x00232323, 0x7F232323, (f32)*(s16 *)(p + 0xA) * *(f32 *)(s + 0x10));
+    } else if (data->state == 2) {
+        particle->color = colour_lerp_us(0x00232323, 0x7F232323, (f32)particle->timer * data->inverse_life);
     }
-    if (func_003883C8(p + 0xA) && s[0x1C] == 0) {
-        s[0x1C] = 1;
-        *(s16 *)(p + 0xA) = 300;
-    } else if (func_003883C8(p + 0xA) && s[0x1C] == 1) {
-        s[0x1C] = 2;
-        *(s16 *)(p + 0xA) = 150;
-        *(f32 *)(s + 0x10) = 0.00666666683f;
-    } else if (func_003883C8(p + 0xA) && s[0x1C] == 2) {
-        func_003C7CE0(p);
+    /* BUG: each test ticks the timer again, so it runs down up to three times a frame. */
+    if (timer_tick_short_us(&particle->timer) && data->state == 0) {
+        data->state = 1;
+        particle->timer = 300;
+    } else if (timer_tick_short_us(&particle->timer) && data->state == 1) {
+        data->state = 2;
+        particle->timer = 150;
+        data->inverse_life = 0.00666666683f;
+    } else if (timer_tick_short_us(&particle->timer) && data->state == 2) {
+        particle_free_us(particle);
     }
 }
 /* localdecomp:end func_L01_00472100 */

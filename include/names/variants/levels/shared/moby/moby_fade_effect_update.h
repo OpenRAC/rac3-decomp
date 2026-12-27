@@ -42,6 +42,8 @@
 #define tyhrranoid_one_eyed_leap_00350750 func_L01_00353A88_00350750
 #undef tyhrranoid_sees_guise_00350750
 #define tyhrranoid_sees_guise_00350750 func_L01_00353DC8_00350750
+#undef moby_remove_forward
+#define moby_remove_forward func_L01_003E4008_003506B8
 #undef teleport_fade_start_00353CA0
 #define teleport_fade_start_00353CA0 func_L01_00409598_00353CA0
 #undef moby_set_state_00350750

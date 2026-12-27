@@ -39,7 +39,8 @@
 #define aridia_unlock_list_override_us D_L18_002ECFE8
 #define challenge_damage_scale_by_level_l18_us D_L18_002F1D90
 #define vehicle_health_scale_by_level_us D_L18_002F1F70
-#define cutscene_update_aridia func_L18_00433BC8
+#define aridia_aim_assist_find_target_us func_L18_0038B980
+#define cutscene_update_aridia_us func_L18_00433BC8
 #define aridia_unlock_list_refresh_forced_entry_us func_L18_004AA970
 #define aridia_unlock_list_refresh_us func_L18_004ABAA0
 #define aridia_unlock_list_refresh_override_us func_L18_004ACBA8

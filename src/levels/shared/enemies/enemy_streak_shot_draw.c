@@ -3,31 +3,26 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* localdecomp:start func_L09_00350CB0 */
 #include "vu0.h"
-typedef struct { f32 x, y; } StreakShotUv;
 typedef struct {
     vu0_v4 pos[4];
     u32 col[4];
-    StreakShotUv uv[4];
-    long f70;
+    Vec2f uv[4];
+    long unk_70;
     u8 pad78[8];
     unsigned long tag;
 } StreakShotQuad;
 typedef struct {
     vu0_v4 velocity;
-    f32 p10[3];
+    f32 unk_10[3];
     f32 roll;
-    u8 p20[8];
+    u8 unk_20[8];
     f32 scroll;
 } StreakShotVars;
-typedef struct {
-    u8 p00[0x10];
-    vu0_v4 pos;
-    u8 p20[0x48];
-    StreakShotVars *vars;
-} StreakShotMoby;
 extern vu0_v4 camera_position;
 extern f32 enemy_streak_shot_head_offset __attribute__((section(".data")));
 extern void fx_quad_set_unit(void *);
@@ -43,12 +38,12 @@ extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 
 /* Draws the shot: textured streaks trailing behind it along its velocity, a spinning quad, and
    two camera-facing glows. Only the moby argument is used. */
-void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 a6, s32 a7, u8 *moby)
+void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 a6, s32 a7, struct Moby *moby)
 {
     StreakShotQuad quad;
     vu0_v4 view_dir, trail, tail, side, head;
-    StreakShotMoby *shot = (StreakShotMoby *)moby;
-    StreakShotVars *pvars = shot->vars;
+    struct Moby *shot = moby;
+    StreakShotVars *pvars = shot->pvar;
     f32 roll, cos_roll, sin_roll;
     s32 i;
     s32 j;
@@ -71,13 +66,13 @@ void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 
     if (4.0f <= pvars->scroll) {
         pvars->scroll -= 4.0f;
     }
-    vec_sub_ab(&view_dir, &shot->pos, &camera_position);
+    vec_sub_ab(&view_dir, &shot->position, &camera_position);
     vec_set_length(&trail, pvars, -2.0f);
-    vec_add_ba(&tail, &shot->pos, &trail);
+    vec_add_ba(&tail, &shot->position, &trail);
     vec3_cross(&side, &view_dir, &trail);
     vec_set_length(&side, &side, 0.2f);
     vec_set_length(&head, pvars, enemy_streak_shot_head_offset);
-    vec_add_ba(&head, &shot->pos, &head);
+    vec_add_ba(&head, &shot->position, &head);
     vec_add_ab(&quad.pos[0], &head, &side);
     vec_sub_ab(&quad.pos[1], &head, &side);
     vec_add_ab(&quad.pos[2], &tail, &side);
@@ -110,12 +105,12 @@ void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 
     }
     pvars->roll = angle_add(pvars->roll, 0.17453292f);
     fx_quad_setup(&quad, 8, 1, 0x80);
-    quad.f70 = 5;
+    quad.unk_70 = 5;
     quad.col[0] = quad.col[1] = 0x5A141480;
     quad.col[2] = quad.col[3] = 0x808080;
     vec_set_length(&side, &side, 0.2f);
     vec_set_length(&head, pvars, enemy_streak_shot_head_offset);
-    vec_add_ba(&head, &shot->pos, &head);
+    vec_add_ba(&head, &shot->position, &head);
     vec_add_ab(&quad.pos[0], &head, &side);
     vec_sub_ab(&quad.pos[1], &head, &side);
     vec_add_ab(&tail, &head, &trail);
@@ -127,7 +122,7 @@ void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 
     quad.col[2] = quad.col[3] = 0x808080;
     vec_set_length(&side, &side, 0.1f);
     vec_set_length(&head, pvars, 0.75f);
-    vec_add_ba(&head, &shot->pos, &head);
+    vec_add_ba(&head, &shot->position, &head);
     vec_add_ab(&quad.pos[0], &head, &side);
     vec_sub_ab(&quad.pos[1], &head, &side);
     vec_add_ab(&tail, &head, &trail);
@@ -139,7 +134,7 @@ void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 
     quad.col[2] = quad.col[3] = 0x808080;
     vec_set_length(&side, &side, 0.4f);
     vec_set_length(&head, pvars, 0.75f);
-    vec_add_ba(&head, &shot->pos, &head);
+    vec_add_ba(&head, &shot->position, &head);
     vec_add_ab(&quad.pos[0], &head, &side);
     vec_sub_ab(&quad.pos[1], &head, &side);
     vec_add_ab(&tail, &head, &trail);
@@ -151,7 +146,7 @@ void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 
     quad.col[2] = quad.col[3] = 0x808080;
     vec_set_length(&side, &side, 0.2f);
     vec_set_length(&head, pvars, 0.0f);
-    vec_add_ba(&head, &shot->pos, &head);
+    vec_add_ba(&head, &shot->position, &head);
     vec_add_ab(&quad.pos[0], &head, &side);
     vec_sub_ab(&quad.pos[1], &head, &side);
     vec_set_length(&trail, pvars, -0.6f);
@@ -160,7 +155,7 @@ void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 
     vec_add_ab(&quad.pos[2], &tail, &side);
     vec_sub_ab(&quad.pos[3], &tail, &side);
     fx_quad_draw(&quad, 0, 0);
-    fx_billboard(&shot->pos, 0x10, 0x202020B0, 1, 1.0f, 0.08f, rand_angle());
-    fx_billboard(&shot->pos, 0x10, 0x80808080, 1, 0.4f, 0.08f, rand_angle());
+    fx_billboard(&shot->position, 0x10, 0x202020B0, 1, 1.0f, 0.08f, rand_angle());
+    fx_billboard(&shot->position, 0x10, 0x80808080, 1, 0.4f, 0.08f, rand_angle());
 }
 /* localdecomp:end func_L09_00350CB0 */

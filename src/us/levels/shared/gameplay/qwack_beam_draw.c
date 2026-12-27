@@ -1,27 +1,19 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_0037F738 */
-/* NTSC-U Qwack-O-Ray beam draw. Texture scroll uses the native per-frame steps. */
-typedef struct {
-    vu0_v4 pos[4];
-    u32 col[4];
-    f32 uv[4][2];
-    long a;
-    long tex;
-    long c;
-    long d;
-} QwackTubeQuad;
 typedef struct QwackWeaponRow {
     u8 pad0;
-    u8 b1;
+    u8 unk_01;
     u8 pad2[0xF0 - 2];
 } QwackWeaponRow;
 typedef struct I_00380880 {
     u8 pad0[0x8F];
-    u8 b8F;
+    u8 unk_8F;
 } I_00380880;
 extern I_00380880 D_001425C0_00380880;
 extern QwackWeaponRow D_L01_002C5640_00380880[];
@@ -32,10 +24,10 @@ extern vu0_v4 D_L01_001E2A40_00380880;
 extern void qwack_beam_spiral_draw(vu0_v4 *, s32, s32, s32, s32, f32, f32, f32);
 extern void qwack_beam_pulses_draw(u8 *);
 extern void qwack_muzzle_glow_draw(u8 *);
-extern long func_00384EC0(s32);
-extern void func_00388758(void *, void *, void *);
-extern f32 func_00388730(void *, void *);
-extern void func_003CD830(void *, s32, s32);
+extern long fx_tex0_us(s32);
+extern void vec3_cross_us(void *, void *, void *);
+extern f32 vec3_dot_us(void *, void *);
+extern void fx_quad_draw_us(void *, s32, s32);
 __asm__(".extern D_L01_001DDC98, 4");
 __asm__(".extern D_L01_001DDC94, 4");
 __asm__(".extern D_L01_001DDC7C, 4");
@@ -74,8 +66,15 @@ __asm__(".extern D_L01_001DDC28_00380880, 4");
 __asm__(".extern D_L01_001DDC30_00380880, 4");
 __asm__(".extern D_L01_001DDC34_00380880, 4");
 
+/*
+ * Copies one quadword vector. NTSC-U Qwack-O-Ray beam draw. Texture scroll uses the native
+ * per-frame steps.
+ */
 static __inline__ void qcopy_00380880(vu0_v4 *d, vu0_v4 *s) { *d = *s; }
 
+/* Draw callback for the Qwack-O-Ray beam: draws the two spiral ribbons, the pulses and the muzzle
+   glow, then the textured tube of 20 sides round the beam, skipping faces turned away from the
+   camera and scrolling the texture in two layers. */
 void qwack_beam_draw_us(u8 *m) {
     QwackTubeQuad s;
     vu0_v4 d0;
@@ -92,7 +91,7 @@ void qwack_beam_draw_us(u8 *m) {
     if (qwack_spiral_tex_scroll_us <= -8.0f) qwack_spiral_tex_scroll_us += 8.0f;
     c1 = 0xFF3F10;
     c2 = 0x7F1010;
-    if ((D_L01_002C5640_00380880 + D_001425C0_00380880.b8F)->b1 >= 4) {
+    if ((D_L01_002C5640_00380880 + D_001425C0_00380880.unk_8F)->unk_01 >= 4) {
         c1 = 0x103FFF;
         c2 = 0x4080FF;
     }
@@ -100,8 +99,8 @@ void qwack_beam_draw_us(u8 *m) {
     qwack_beam_spiral_draw(D_L01_0028F7A0_00380880, qwack_spiral_ribbon_alpha_us, D_L01_001DDC80_0037F738, 0xC, c2, qwack_spiral_ribbon_half_width_us, qwack_spiral_core_half_width_us, qwack_spiral_core_end_stretch_us);
     qwack_beam_pulses_draw(m);
     qwack_muzzle_glow_draw(m);
-    col = (D_L01_002C5640_00380880 + D_001425C0_00380880.b8F)->b1 >= 4 ? qwack_tube_color_upgraded_us : qwack_tube_color_us;
-    s.tex = func_00384EC0(qwack_tube_texture_us);
+    col = (D_L01_002C5640_00380880 + D_001425C0_00380880.unk_8F)->unk_01 >= 4 ? qwack_tube_color_upgraded_us : qwack_tube_color_us;
+    s.tex = fx_tex0_us(qwack_tube_texture_us);
     s.c = 0xFF9000000260;
     s.d = 0x8000000048;
     s.a = 0;
@@ -129,9 +128,9 @@ void qwack_beam_draw_us(u8 *m) {
             qcopy_00380880(&s.pos[3], D_L01_0028F720_00380880[i] + k);
             vec_sub_ba(&d0, &s.pos[0], &s.pos[1]);
             vec_sub_ab(&d1, &s.pos[2], &s.pos[1]);
-            func_00388758(&n, &d1, &d0);
+            vec3_cross_us(&n, &d1, &d0);
             vec_sub_ab(&e, &s.pos[1], &D_L01_001E2A40_00380880);
-            if (func_00388730(&n, &e) >= 0.0f) {
+            if (vec3_dot_us(&n, &e) >= 0.0f) {
                 u0 += qwack_beam_tex_side_step_us;
                 u1 += qwack_beam_tex_side_step_us;
             } else {
@@ -148,7 +147,7 @@ void qwack_beam_draw_us(u8 *m) {
                 s.uv[3][0] = y - qwack_beam_tex_length_step_us;
                 s.uv[3][1] = u0 + qwack_beam_tex_side_step_us;
                 u0 += qwack_beam_tex_side_step_us;
-                func_003CD830(&s, 0, 0);
+                fx_quad_draw_us(&s, 0, 0);
                 s.uv[0][0] = y;
                 s.uv[0][1] = u1;
                 s.uv[1][0] = y;
@@ -158,7 +157,7 @@ void qwack_beam_draw_us(u8 *m) {
                 s.uv[3][0] = y - qwack_beam_tex_length_step_us;
                 s.uv[3][1] = u1 + qwack_beam_tex_side_step_us;
                 u1 += qwack_beam_tex_side_step_us;
-                func_003CD830(&s, 0, 0);
+                fx_quad_draw_us(&s, 0, 0);
             }
         }
         y += qwack_beam_tex_length_step_us;

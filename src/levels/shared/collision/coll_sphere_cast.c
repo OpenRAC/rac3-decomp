@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/collision/coll_sphere_cast.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_00446E38 */
 #include "vu0.h"
@@ -22,8 +23,7 @@ extern s32 dma_packet_buffers_veldin[];
 extern s32 dma_packet_cursor;
 extern s32 dma_packet_buffer_size_veldin;
 extern s32 dma_packet_buffer_index_veldin;
-typedef struct { s32 w0; u8 p4[0x14]; s32 w18; u8 p1C[4]; vu0_v4 v20; vu0_v4 v30; vu0_v4 v40; } CollSphereCastResult;
-extern CollSphereCastResult coll_result;
+extern struct CollResult coll_result;
 
 /* Sweeps a sphere from one point to another and returns the fraction of the way to the first
    contact, 1 if there is none. On contact the collision globals receive the sphere's center
@@ -66,28 +66,28 @@ f32 coll_sphere_cast(void *from, void *to, f32 radius, s32 flags, void *skip_mob
         coll_temp_buffer -= k2 << 6;
     }
     if (count) {
-        qzero(&coll_result.v40);
+        qzero(&coll_result.normal);
         if (func_L01_003FE378_00446E38(from, to, radius, count)) {
-            fraction = vec_distance(&coll_result.v20, from) / length;
-            vec_set_length(&coll_result.v40, &coll_result.v40, 1.0f);
+            fraction = vec_distance(&coll_result.pos, from) / length;
+            vec_set_length(&coll_result.normal, &coll_result.normal, 1.0f);
         }
         piece = coll_temp_buffer;
         for (i = 0; i < count; i++) {
             if (func_L01_003FE540_00446E38(from, to, radius, fraction, piece)) {
-                fraction = vec_distance(&coll_result.v20, from) / length;
-                vec_set_length(&coll_result.v40, &coll_result.v40, 1.0f);
+                fraction = vec_distance(&coll_result.pos, from) / length;
+                vec_set_length(&coll_result.normal, &coll_result.normal, 1.0f);
             }
             piece += 0x40;
         }
     }
     if (fraction < 1.0f) {
-        vu0_v4 *q = &coll_result.v30;
-        vu0_v4 *p20 = &coll_result.v20;
+        vu0_v4 *q = &coll_result.corrected;
+        vu0_v4 *p20 = &coll_result.pos;
         *q = *p20;
-        vec_scale(p20, &coll_result.v40, -radius);
+        vec_scale(p20, &coll_result.normal, -radius);
         vec_add_ba(p20, p20, q);
-        if (coll_result.w18 == coll_result.w0) {
-            coll_result.w18 = 0;
+        if ((s32)coll_result.moby == coll_result.unk_00) {
+            coll_result.moby = 0;
         }
     }
     return fraction;

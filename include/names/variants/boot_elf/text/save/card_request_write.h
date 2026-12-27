@@ -4,11 +4,5 @@
 
 #undef memcard_save_clock_b_003ADCB0
 #define memcard_save_clock_b_003ADCB0 D_001D4BE0_b_003ADCB0
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef gui_manager_003B3510
-#define gui_manager_003B3510 D_001DA938_003B3510
-#undef gui_manager_select_page
-#define gui_manager_select_page func_003E71C8_003B3510
 
 #endif

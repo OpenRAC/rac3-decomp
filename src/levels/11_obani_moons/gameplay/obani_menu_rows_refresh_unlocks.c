@@ -2,17 +2,10 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L11_004719A8 */
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    u32 *fC;
-    s32 f10;
-    u8 f14;
-} ObaniMenuUnlockRow;
-extern ObaniMenuUnlockRow obani_menu_unlock_rows[];
+extern struct ObaniMenuUnlockRows obani_menu_unlock_rows[];
 extern s32 popup_seen_bits[];
 extern u8 D_00142693[];
 extern s32 challenge_mode_active(void);
@@ -34,37 +27,37 @@ void obani_menu_rows_refresh_unlocks(void)
     s32 next;
 
     i = 0;
-    while (obani_menu_unlock_rows[i].f0 != 0) {
-        switch (obani_menu_unlock_rows[i].f10) {
+    while (obani_menu_unlock_rows[i].unk_00 != 0) {
+        switch (obani_menu_unlock_rows[i].state) {
         case 0:
-            obani_menu_unlock_rows[i].f14 = challenge_mode_active() || bit_4719A8((u32)obani_menu_unlock_rows[i].fC);
+            obani_menu_unlock_rows[i].unk_14 = challenge_mode_active() || bit_4719A8((u32)obani_menu_unlock_rows[i].unk_0C);
             next = i + 1;
             break;
         case 1:
             next = i + 1;
-            obani_menu_unlock_rows[i].f14 = 1;
-            for (j = 0; obani_menu_unlock_rows[i].fC[j] != 0; j++) {
-                obani_menu_unlock_rows[i].f14 = challenge_mode_active() || (obani_menu_unlock_rows[i].f14 != 0 && bit_4719A8(obani_menu_unlock_rows[i].fC[j]));
+            obani_menu_unlock_rows[i].unk_14 = 1;
+            for (j = 0; ((u32 *)obani_menu_unlock_rows[i].unk_0C)[j] != 0; j++) {
+                obani_menu_unlock_rows[i].unk_14 = challenge_mode_active() || (obani_menu_unlock_rows[i].unk_14 != 0 && bit_4719A8(((u32 *)obani_menu_unlock_rows[i].unk_0C)[j]));
             }
             break;
         case 2:
             next = i + 1;
-            obani_menu_unlock_rows[i].f14 = bit_4719A8((u32)obani_menu_unlock_rows[i].fC) != 0;
+            obani_menu_unlock_rows[i].unk_14 = bit_4719A8((u32)obani_menu_unlock_rows[i].unk_0C) != 0;
             break;
         case 3:
             next = i + 1;
-            obani_menu_unlock_rows[i].f14 = D_00142693[0] != 0;
-            obani_menu_unlock_rows[i].f14 = challenge_mode_active();
+            obani_menu_unlock_rows[i].unk_14 = D_00142693[0] != 0;
+            obani_menu_unlock_rows[i].unk_14 = challenge_mode_active();
             break;
         case 4:
         default:
-            if (obani_menu_unlock_rows[i].f0 == 0x1C3) {
+            if (obani_menu_unlock_rows[i].unk_00 == 0x1C3) {
                 next = i + 1;
-                obani_menu_unlock_rows[i].f14 = 1;
+                obani_menu_unlock_rows[i].unk_14 = 1;
             } else {
                 next = i + 1;
-                obani_menu_unlock_rows[i].f14 = D_00142693[0] != 0;
-                obani_menu_unlock_rows[i].f14 = challenge_mode_active();
+                obani_menu_unlock_rows[i].unk_14 = D_00142693[0] != 0;
+                obani_menu_unlock_rows[i].unk_14 = challenge_mode_active();
             }
             break;
         }

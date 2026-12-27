@@ -3,11 +3,8 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
+#include "structs/vector.h"
 
-typedef struct {
-    f32 value;
-    s32 pad;
-} Item_408D28;
 
 LINKER_REMNANT("asm/levels", func_L01_0040A8B8);
 
@@ -20,7 +17,7 @@ typedef struct {
     u8 data[32];
 } BeamQuadPacket;
 typedef struct {
-    vu0_v4 p0;
+    vu0_v4 unk_00;
     vu0_v4 p1;
     BeamQuadPacket pkt;
     vu0_v4 dir;
@@ -38,17 +35,17 @@ void fx_beam(vu0_v4 *from, vu0_v4 *to, s32 tex, s32 blend, f32 width, f32 ratio,
     BeamQuadFrame f;
     f32 end_width, one, zero, u0, u1;
     one = 1.0f;
-    f.p0 = *from;
+    f.unk_00 = *from;
     f.p1 = *to;
     fx_quad_setup(&f.pkt, tex, blend, 128);
-    vec_sub_ba(&f.dir, &f.p1, &f.p0);
-    vec_sub_ab(&f.view, &camera_position, &f.p0);
+    vec_sub_ba(&f.dir, &f.p1, &f.unk_00);
+    vec_sub_ab(&f.view, &camera_position, &f.unk_00);
     vec_set_length(&f.view, &f.view, one);
     vec3_cross(&f.side, &f.dir, &f.view);
     vec_set_length(&f.side, &f.side, width);
-    vec_add_ba(&f.pkt.pos[0], &f.side, &f.p0);
+    vec_add_ba(&f.pkt.pos[0], &f.side, &f.unk_00);
     vec_set_length(&f.side, &f.side, -width);
-    vec_add_ba(&f.pkt.pos[1], &f.side, &f.p0);
+    vec_add_ba(&f.pkt.pos[1], &f.side, &f.unk_00);
     vec3_cross(&f.side, &f.dir, &f.view);
     end_width = width * ratio;
     vec_set_length(&f.side, &f.side, end_width);
@@ -91,17 +88,13 @@ typedef struct {
     vu0_v4 roll;     /* 0x70 */
     vu0_v4 rollm[4]; /* 0x80: `mat4_from_quat_frontbin` writes a 3-row matrix here */
 } MaskedDiscFrame;
-extern vu0_v4 camera_position;
-typedef struct { f32 x, y, z; } MaskedDiscVertex;
-extern MaskedDiscVertex masked_disc_vertices[];
+extern Vec3f masked_disc_vertices[];
 /* the colour table: retail passes and walks it through an la (adjacent lui/addiu), small data to the compiler (docs/build/globals.md) */
 extern u32 masked_disc_vertex_colors[16] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DFA20, 64");
 extern f32 masked_disc_uvs[];
 extern f32 masked_disc_circle_z[];
 extern f32 masked_disc_circle_y[];
-extern void vec_set_length(void *, void *, f32);
-extern void vec3_cross(void *, void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern void vec4_transform(void *, void *, void *);
 extern void matrix_multiply(void *, void *, void *);

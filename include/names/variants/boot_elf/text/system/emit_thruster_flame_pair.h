@@ -2,21 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_EMIT_THRUSTER_FLAME_PAIR_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_EMIT_THRUSTER_FLAME_PAIR_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003A6C08
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003A6C08
 #undef disc_toc
 #define disc_toc D_160C40
-#undef update_particles
-#define update_particles func_003A8708_003A6590
-#undef moby_spawn
-#define moby_spawn func_003C2868_003A5AF8
-#undef sce_gs_sync_v
-#define sce_gs_sync_v func_12C908
-#undef snd_Pump
-#define snd_Pump func_13B620
-#undef snd_queue_command_18
-#define snd_queue_command_18 func_13C170
 
 #endif

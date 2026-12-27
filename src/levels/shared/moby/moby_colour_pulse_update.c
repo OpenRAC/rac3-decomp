@@ -1,36 +1,38 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_moby.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_0044ABD0 */
-extern s32 timer_tick_short(u8 *);
+extern s32 timer_tick_short(struct MobyColourPulseVars *);
 extern void moby_set_colour(void *, s32, s32, s32);
 /* Steps a moby's color pulse: fades from the first color to the second, then back, then stops
    with the first color. A second-color channel of 0 leaves that channel unchanged. */
-void moby_colour_pulse_update(void *moby, u8 *pulse) {
+void moby_colour_pulse_update(struct Moby *moby, struct MobyColourPulseVars *pulse) {
     s32 r, g, b;
     f32 duration, progress;
-    if (*(s16 *)pulse == 0) return;
+    if (pulse->pulse.timer == 0) return;
     if (timer_tick_short(pulse) != 0) {
-        if (*(s16 *)(pulse + 2) != 0) {
-            moby_set_colour(moby, pulse[4], pulse[5], pulse[6]);
+        if (pulse->pulse.fading_back != 0) {
+            moby_set_colour(moby, pulse->pulse.from[0], pulse->pulse.from[1], pulse->pulse.from[2]);
             return;
         }
-        *(s16 *)(pulse + 2) = 1;
-        *(s16 *)pulse = (*(s16 *)(pulse + 0xE) * 5 + 2) / 6;
+        pulse->pulse.fading_back = 1;
+        pulse->pulse.timer = (pulse->pulse.fade_out_frames * 5 + 2) / 6;
     }
-    if (*(s16 *)(pulse + 2) == 0) {
-        duration = (f32)((*(s16 *)(pulse + 0xC) * 5 + 2) / 6);
-        progress = (duration - (f32)*(s16 *)pulse) / duration;
-        r = pulse[7] ? (s32)((f32)pulse[4] + (f32)(pulse[7] - pulse[4]) * progress) : pulse[4];
-        g = pulse[8] ? (s32)((f32)pulse[5] + (f32)(pulse[8] - pulse[5]) * progress) : pulse[5];
-        b = pulse[9] ? (s32)((f32)pulse[6] + (f32)(pulse[9] - pulse[6]) * progress) : pulse[6];
+    if (pulse->pulse.fading_back == 0) {
+        duration = (f32)((pulse->pulse.fade_in_frames * 5 + 2) / 6);
+        progress = (duration - (f32)pulse->pulse.timer) / duration;
+        r = pulse->pulse.to[0] ? (s32)((f32)pulse->pulse.from[0] + (f32)(pulse->pulse.to[0] - pulse->pulse.from[0]) * progress) : pulse->pulse.from[0];
+        g = pulse->pulse.to[1] ? (s32)((f32)pulse->pulse.from[1] + (f32)(pulse->pulse.to[1] - pulse->pulse.from[1]) * progress) : pulse->pulse.from[1];
+        b = pulse->pulse.to[2] ? (s32)((f32)pulse->pulse.from[2] + (f32)(pulse->pulse.to[2] - pulse->pulse.from[2]) * progress) : pulse->pulse.from[2];
     } else {
-        duration = (f32)((*(s16 *)(pulse + 0xE) * 5 + 2) / 6);
-        progress = (duration - (f32)*(s16 *)pulse) / duration;
-        r = pulse[7] ? (s32)((f32)pulse[7] + (f32)(pulse[4] - pulse[7]) * progress) : pulse[4];
-        g = pulse[8] ? (s32)((f32)pulse[8] + (f32)(pulse[5] - pulse[8]) * progress) : pulse[5];
-        b = pulse[9] ? (s32)((f32)pulse[9] + (f32)(pulse[6] - pulse[9]) * progress) : pulse[6];
+        duration = (f32)((pulse->pulse.fade_out_frames * 5 + 2) / 6);
+        progress = (duration - (f32)pulse->pulse.timer) / duration;
+        r = pulse->pulse.to[0] ? (s32)((f32)pulse->pulse.to[0] + (f32)(pulse->pulse.from[0] - pulse->pulse.to[0]) * progress) : pulse->pulse.from[0];
+        g = pulse->pulse.to[1] ? (s32)((f32)pulse->pulse.to[1] + (f32)(pulse->pulse.from[1] - pulse->pulse.to[1]) * progress) : pulse->pulse.from[1];
+        b = pulse->pulse.to[2] ? (s32)((f32)pulse->pulse.to[2] + (f32)(pulse->pulse.from[2] - pulse->pulse.to[2]) * progress) : pulse->pulse.from[2];
     }
     moby_set_colour(moby, r, g, b);
 }
@@ -51,11 +53,11 @@ f32 angle_wrap(f32 angle) {
 /* localdecomp:end func_L01_0044AE78 */
 
 /* localdecomp:start func_L01_0044AEB8 */
-extern s32 moby_is_class_500_to_540(u8 *a0);
+extern s32 moby_is_class_500_to_540(struct Moby *a0);
 /* Returns 0 for no moby and 1 if `moby_is_class_500_to_540` rejects it; otherwise whether its class is 0x1F6. */
-s32 func_L01_0044AEB8(u8 *moby) {
+s32 moby_is_class_1f6(struct Moby *moby) {
     if (moby == 0) return 0;
-    if (moby_is_class_500_to_540(moby) != 0) return *(s16 *)(moby + 0xAA) == 0x1F6;
+    if (moby_is_class_500_to_540(moby) != 0) return moby->oclass == 0x1F6;
     return 1;
 }
 /* localdecomp:end func_L01_0044AEB8 */

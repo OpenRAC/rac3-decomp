@@ -39,8 +39,10 @@ extern void ssl2_return_error(Ssl2WriteConnection *);
 extern s32 *libc_context_slot_short(void);
 extern s32 do_ssl_write(Ssl2WriteConnection *, s32, s32);
 
-/* ssl2_write: Write len bytes from buf through ssl after completing pending handshake and error
- * output. Return the byte count or I/O status. */
+/*
+ * Write len bytes from buf through ssl after completing pending handshake and error output. Return
+ * the byte count or I/O status.
+ */
 s32 ssl2_write(Ssl2WriteConnection *ssl, s32 buf, s32 len)
 {
     Cb_004C59D8 cb = 0;
@@ -128,8 +130,10 @@ extern void ERR_put_error(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s32 *libc_context_slot(void);
 extern s32 BIO_write(s32, s32, s32);
 
-/* ssl2_write_pending: Flush pending SSLv2 bytes on ssl. Check buf and length against the
- * previous call. Return its saved count or an I/O error. */
+/*
+ * Flush pending SSLv2 bytes on ssl. Check buf and length against the previous call. Return its
+ * saved count or an I/O error.
+ */
 s32 ssl2_write_pending(Ssl2WritePendingView2_004C5B80 *ssl, s32 buf, s32 length) {
     s32 written;
     if (length < ssl->ssl2->pending_len || ssl->ssl2->pending_buf != buf) {
@@ -201,8 +205,10 @@ extern void ssl2_mac(SSL_004C5C88 *, u8 *, s32);
 extern void ssl2_enc(SSL_004C5C88 *, s32);
 
 /* OpenSSL's do_ssl_write (s2_pkt.c) */
-/* do_ssl_write: Frame and protect the next SSLv2 record from input and length on connection.
- * Return bytes accepted or an I/O error. */
+/*
+ * Frame and protect the next SSLv2 record from input and length on connection. Return bytes
+ * accepted or an I/O error.
+ */
 s32 do_ssl_write(Ssl2WriteConnection *connection, s32 input, s32 length) {
     SSL_004C5C88 *ssl = (SSL_004C5C88 *)connection;
     const u8 *buf = (const u8 *)input;

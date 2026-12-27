@@ -1,284 +1,305 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_004EF840 (src/levels/shared/L01_004EF3A8.c). */
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/shared_camera_records.h"
 #include "common.h"
 
 #include "vu0.h"
-typedef struct { f32 v[4]; } Vec4_3A8;
-typedef struct { u8 p0[0x1C]; s32 count; u8 p20[0x20]; vu0_v4 normal; } Hit_3A8;
-extern Hit_3A8 D_L01_001EAA00_3A8[] __asm__("D_L01_001EAA80");
-extern u8 hero_intended_velocity_us[];
-extern s32 D_L01_001EAA1C[];
 typedef struct {
-    u8 p0[0xF0]; vu0_v4 velocity;
-    u8 p100[0x290 - 0x100]; s32 ground;
-    u8 p294[0x25C0 - 0x294]; void *moby;
-} Hero_004EF3A8;
-extern Hero_004EF3A8 hero_us;
+    /* 0x00 */ f32 v[4];
+} HeroGroundProbeVec4_3A8;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x1C];
+    /* 0x1C */ s32 count;
+    /* 0x20 */ u8 unk_20[0x20];
+    /* 0x40 */ vu0_v4 normal;
+} HeroGroundProbeHit_3A8;
+extern HeroGroundProbeHit_3A8 D_L01_001EAA00_3A8[] __asm__("D_L01_001EAA80");
+extern struct HeroGroundProbeHero hero_us;
 #include "vu0.h"
+#include "structs/shared_hero_records.h"
+#include "structs/moby.h"
+#include "structs/hero_types.h"
 extern s32 level_custom_gravity_us;
-extern vu0_q hero_position_us[];
-extern u8 hero_gravity_down_us[];
-extern s32 hero_moby[];
-extern void func_00388830(void *, void *, f32);
-extern void func_L01_0044A850(void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
 
 
 /* localdecomp:start func_L01_004EBA68 */
 typedef struct {
-    u8 p0[0x18]; u8 *moby;
-    s32 count;
-    vu0_v4 pos;
-    u8 p30[0x10];
-    vu0_v4 normal;
-} CollisionHit;
-typedef struct {
-    u8 p0[0x80]; vu0_v4 v80;
-    u8 p90[0xB0 - 0x90]; vu0_v4 vB0;
-    u8 pC0[0x284 - 0xC0]; f32 f284;
-    u8 p288[0x2C0 - 0x288]; vu0_v4 v2C0;
-    vu0_v4 v2D0;
-    vu0_v4 v2E0;
-    vu0_v4 v2F0;
-    vu0_v4 v300;
-    vu0_v4 v310;
-    f32 f320[2];
-    f32 f328[2];
-    f32 f330[2];
-    f32 f338, f33C, f340, f344, f348, f34C, f350, f354;
-    s32 f358;
-    u8 *f35C;
-    s32 f360;
-    u8 p364[0x36A - 0x364]; s16 h36A, h36C, h36E;
-    u8 p370[0x46C - 0x370]; u8 b46C;
-    u8 p46D[0xBF0 - 0x46D]; u8 *fBF0;
-    u8 pBF4[0x1470 - 0xBF4]; s16 h1470;
-    u8 p1472[0x147F - 0x1472]; u8 b147F;
-    u8 p1480[0x1B70 - 0x1480]; s32 f1B70;
-    u8 p1B74[0x25C0 - 0x1B74]; void *moby;
-    s32 state;
-    u8 p25C8[4]; s32 stype;
-    u8 p25D0[0x25F4 - 0x25D0]; u8 b25F4;
-} Hero;
+    /* 0x0000 */ u8 unk_00[0x80];
+    /* 0x0080 */ vu0_v4 unk_80;
+    /* 0x0090 */ u8 unk_90[0xB0 - 0x90];
+    /* 0x00B0 */ vu0_v4 unk_B0;
+    /* 0x00C0 */ u8 unk_C0[0x284 - 0xC0];
+    /* 0x0284 */ f32 unk_284;
+    /* 0x0288 */ u8 unk_288[0x2C0 - 0x288];
+    /* 0x02C0 */ vu0_v4 unk_2C0;
+    /* 0x02D0 */ vu0_v4 unk_2D0;
+    /* 0x02E0 */ vu0_v4 unk_2E0;
+    /* 0x02F0 */ vu0_v4 unk_2F0;
+    /* 0x0300 */ vu0_v4 unk_300;
+    /* 0x0310 */ vu0_v4 unk_310;
+    /* 0x0320 */ f32 unk_320[2];
+    /* 0x0328 */ f32 unk_328[2];
+    /* 0x0330 */ f32 unk_330[2];
+    /* 0x0338 */ f32 unk_338;
+    /* 0x033C */ f32 unk_33C;
+    /* 0x0340 */ f32 unk_340;
+    /* 0x0344 */ f32 unk_344;
+    /* 0x0348 */ f32 unk_348;
+    /* 0x034C */ f32 unk_34C;
+    /* 0x0350 */ f32 unk_350;
+    /* 0x0354 */ f32 unk_354;
+    /* 0x0358 */ s32 unk_358;
+    /* 0x035C */ u8 *unk_35C;
+    /* 0x0360 */ s32 unk_360;
+    /* 0x0364 */ u8 unk_364[0x36A - 0x364];
+    /* 0x036A */ s16 unk_36A;
+    /* 0x036C */ s16 unk_36C;
+    /* 0x036E */ s16 unk_36E;
+    /* 0x0370 */ u8 unk_370[0x46C - 0x370];
+    /* 0x046C */ u8 unk_46C;
+    /* 0x046D */ u8 unk_46D[0xBF0 - 0x46D];
+    /* 0x0BF0 */ u8 *unk_BF0;
+    /* 0x0BF4 */ u8 unk_BF4[0x1470 - 0xBF4];
+    /* 0x1470 */ s16 unk_1470;
+    /* 0x1472 */ u8 unk_1472[0x147F - 0x1472];
+    /* 0x147F */ u8 unk_147F;
+    /* 0x1480 */ u8 unk_1480[0x1B70 - 0x1480];
+    /* 0x1B70 */ s32 unk_1B70;
+    /* 0x1B74 */ u8 unk_1B74[0x25C0 - 0x1B74];
+    /* 0x25C0 */ void *moby;
+    /* 0x25C4 */ s32 state;
+    /* 0x25C8 */ u8 unk_25C8[4];
+    /* 0x25CC */ s32 stype;
+    /* 0x25D0 */ u8 unk_25D0[0x25F4 - 0x25D0];
+    /* 0x25F4 */ u8 unk_25F4;
+} HeroGroundProbeHero;
 extern s32 level_current_us;
-static __inline__ void vec_sub_ba_004EF840(void *d, void *a, void *b) {
+static __inline__ void vec_sub_ba_004EF840(struct CameraVehicleAimRecord *d, struct StormVars *a, void *b) {
     vu0_q qa, qb;
     __asm__("lqc2 %1, %3\n\tlqc2 %0, %2\n\tvsub.xyz %0, %0, %1"
             : "=&j"(qa), "=&j"(qb)
-            : "m"(*(vu0_v4 *)a), "m"(*(vu0_v4 *)b));
-    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qa));
+            : "m"(a->velocity), "m"(*(vu0_v4 *)b));
+    __asm__("sqc2 %1, %0" : "=m"(d->unk_00) : "j"(qa));
 }
+/* Casts down for the ground under the hero and records what it finds: the ground point, height
+   above it, normal and slope, material, the moby stood on and the footstep sound set. Then
+   updates the gravity-down vector and, when close to the ground, probes either side to get each
+   foot's height and tilt. */
 void hero_ground_probe_us(void) {
     extern s32 hero_hand_blocks_firing(void);
     extern void func_L01_004EB918_004EBA68(vu0_v4 *, vu0_v4 *, s32, f32, f32);
-    extern s32 func_003CE740(void *, void *, s32, void *, void *);
+    extern s32 coll_line_us(void *, void *, s32, void *, void *);
     extern s32 coll_hit_footstep_set(void);
-    extern s32 func_003D00C0(void);
-    extern f32 func_003BE988(void *, void *);
-    extern s32 func_003BF5E0(void *);
-    extern void *func_0037E0B8(void *);
-    extern void *func_003BF7E8(void *);
+    extern s32 collision_hit_material_us(void);
+    extern f32 surface_height_at_us(void *, void *);
+    extern s32 moby_is_class_500_to_540_us(void *);
+    extern void *moby_damage_record_us(void *);
+    extern void *moby_moving_collision_us(void *);
     extern f32 gravity_height_at(void *);
-    extern f32 func_003887C8(void *, void *);
+    extern f32 vec_distance_us(void *, void *);
     extern void func_0012FE98(void *, void *);
     extern f32 hero_frame_angle_from_up(void *);
-    extern f32 func_00388A28(f32, f32);
-    extern f32 func_00388730(void *, void *);
+    extern f32 fast_atan2_us(f32, f32);
+    extern f32 vec3_dot_us(void *, void *);
     extern s32 hero_was_in_state_within(s32, s32);
-    extern void func_003BEBF8(f32 *, f32, f32);
-    extern void func_003886E8(Vec4_3A8 *, Vec4_3A8 *, f32);
+    extern void approach_float_us(f32 *, f32, f32);
+    extern void vec_scale_us(HeroGroundProbeVec4_3A8 *, HeroGroundProbeVec4_3A8 *, f32);
     extern void hero_local_tilt_angles(vu0_v4 *, f32 *);
     extern void hero_point_in_front(void *, f32, f32, f32, s32);
     vu0_v4 low, high, tmp20, probeA, probeB, ang50, norm60;
     f32 height;
-    ((Hero *)&hero_us)->h36E++;
-    ((Hero *)&hero_us)->h36C++;
-    qzero(&((Hero *)&hero_us)->v2F0);
-    ((Hero *)&hero_us)->v2C0.x = 0.0f;
-    ((Hero *)&hero_us)->v2C0.y = 0.0f;
-    ((Hero *)&hero_us)->v2C0.z = 1.0f;
-    ((Hero *)&hero_us)->f340 = 0.0f;
-    ((Hero *)&hero_us)->f338 = 0.0f;
-    ((Hero *)&hero_us)->f33C = 32.0f;
-    ((Hero *)&hero_us)->h36A = 0;
-    ((Hero *)&hero_us)->f35C = 0;
-    if (((Hero *)&hero_us)->f358 != 0)
-        ((Hero *)&hero_us)->f358++;
-    height = ((Hero *)&hero_us)->f284 * 2.2f;
-    if (((Hero *)&hero_us)->stype == 2)
-        height = ((Hero *)&hero_us)->f284 * 2.9f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36E++;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36C++;
+    qzero(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2F0);
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0.x = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0.y = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0.z = 1.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_340 = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_338 = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_33C = 32.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36A = 0;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_35C = 0;
+    if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_358 != 0)
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_358++;
+    height = ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_284 * 2.2f;
+    if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->stype == 2)
+        height = ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_284 * 2.9f;
     if (hero_hand_blocks_firing()) height = 0.0f;
     func_L01_004EB918_004EBA68(&high, &low, 1, height, -48.0f);
-    if (func_003CE740(&high, &low, 2, ((Hero *)&hero_us)->moby, 0)) {
-        ((Hero *)&hero_us)->b147F = coll_hit_footstep_set();
+    if (coll_line_us(&high, &low, 2, ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->moby, 0)) {
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = coll_hit_footstep_set();
         if (((CollisionHit *)D_L01_001EAA00_3A8)->moby != 0) {
-            ((Hero *)&hero_us)->b147F = 0;
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 0;
             if (level_current_us == 2) {
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x18C6)
-                    ((Hero *)&hero_us)->b147F = 2;
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x18AF)
-                    ((Hero *)&hero_us)->b147F = 2;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x18C6)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 2;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x18AF)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 2;
             }
             if (level_current_us == 5) {
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x1607)
-                    ((Hero *)&hero_us)->b147F = 2;
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x1681)
-                    ((Hero *)&hero_us)->b147F = 2;
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x15F7)
-                    ((Hero *)&hero_us)->b147F = 2;
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x16BB)
-                    ((Hero *)&hero_us)->b147F = 3;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x1607)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 2;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x1681)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 2;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x15F7)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 2;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x16BB)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 3;
             }
             if (level_current_us == 8) {
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x1A44)
-                    ((Hero *)&hero_us)->b147F = 2;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x1A44)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 2;
             }
             if (level_current_us == 10) {
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x1645)
-                    ((Hero *)&hero_us)->b147F = 3;
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x162E)
-                    ((Hero *)&hero_us)->b147F = 1;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x1645)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 3;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x162E)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 1;
             }
             if (level_current_us == 21) {
-                if (*(s16 *)(((CollisionHit *)D_L01_001EAA00_3A8)->moby + 0xAA) == 0x1BA9)
-                    ((Hero *)&hero_us)->b147F = 3;
+                if (((struct Moby *)((CollisionHit *)D_L01_001EAA00_3A8)->moby)->oclass == 0x1BA9)
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = 3;
             }
         }
-        ((Hero *)&hero_us)->h1470 = func_003D00C0();
-        if (((Hero *)&hero_us)->h1470 == 0) {
-            ((Hero *)&hero_us)->f350 = func_003BE988(&((CollisionHit *)D_L01_001EAA00_3A8)->pos, &((Hero *)&hero_us)->v2D0);
-            if (((Hero *)&hero_us)->v80.z < ((Hero *)&hero_us)->f350 && ((Hero *)&hero_us)->f358 <= 0)
-                ((Hero *)&hero_us)->f358 = 1;
-            if (!func_003CE740(&high, &low, 0x24, ((Hero *)&hero_us)->moby, 0))
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_1470 = collision_hit_material_us();
+        if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_1470 == 0) {
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_350 = surface_height_at_us(&((CollisionHit *)D_L01_001EAA00_3A8)->pos, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2D0);
+            if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_80.z < ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_350 && ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_358 <= 0)
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_358 = 1;
+            if (!coll_line_us(&high, &low, 0x24, ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->moby, 0))
                 goto after_hit;
-            ((Hero *)&hero_us)->b147F = coll_hit_footstep_set();
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_147F = coll_hit_footstep_set();
         }
-        if (((Hero *)&hero_us)->h1470 == 13) {
-            ((Hero *)&hero_us)->f350 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
+        if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_1470 == 13) {
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_350 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
             high.z = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z - 0.01f;
-            if (!func_003CE740(&high, &low, 4, ((Hero *)&hero_us)->moby, 0))
+            if (!coll_line_us(&high, &low, 4, ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->moby, 0))
                 goto after_hit;
         }
-        if (((Hero *)&hero_us)->h1470 == 3) {
-            ((Hero *)&hero_us)->f354 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
+        if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_1470 == 3) {
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_354 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
             high.z = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z - 0.01f;
-            if (!func_003CE740(&high, &low, 4, ((Hero *)&hero_us)->moby, 0))
+            if (!coll_line_us(&high, &low, 4, ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->moby, 0))
                 goto after_hit;
         }
-        if (((Hero *)&hero_us)->h1470 == 11) {
-            ((Hero *)&hero_us)->f354 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
+        if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_1470 == 11) {
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_354 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
             goto after_hit;
         }
-        if (((Hero *)&hero_us)->h1470 == 1) {
-            if (((Hero *)&hero_us)->state == 126 || ((Hero *)&hero_us)->state == 127)
+        if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_1470 == 1) {
+            if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->state == 126 || ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->state == 127)
                 goto after_hit;
         }
         if (((CollisionHit *)D_L01_001EAA00_3A8)->moby != 0) {
-            void *p;
-            if (func_003BF5E0(((CollisionHit *)D_L01_001EAA00_3A8)->moby))
-                ((Hero *)&hero_us)->h36A = 1;
-            p = func_0037E0B8(((CollisionHit *)D_L01_001EAA00_3A8)->moby);
-            if (p != 0 && (*(u16 *)((u8 *)p + 0x1E) & 8))
-                ((Hero *)&hero_us)->h36A = 1;
-            p = func_003BF7E8(((CollisionHit *)D_L01_001EAA00_3A8)->moby);
-            if (p != 0 && (*(u32 *)((u8 *)p + 0x3C) & 8))
-                ((Hero *)&hero_us)->h36A = 1;
+            struct HeroGroundProbeRecord *p;
+            if (moby_is_class_500_to_540_us(((CollisionHit *)D_L01_001EAA00_3A8)->moby))
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36A = 1;
+            p = moby_damage_record_us(((CollisionHit *)D_L01_001EAA00_3A8)->moby);
+            if (p != 0 && (p->unk_1E & 8))
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36A = 1;
+            p = moby_moving_collision_us(((CollisionHit *)D_L01_001EAA00_3A8)->moby);
+            if (p != 0 && (p->unk_3C & 8))
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36A = 1;
         }
         if (((CollisionHit *)D_L01_001EAA00_3A8)->count > 0) {
-            *(vu0_q *)&((Hero *)&hero_us)->v2F0 = *(vu0_q *)&((CollisionHit *)D_L01_001EAA00_3A8)->pos;
-            ((Hero *)&hero_us)->f338 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
+            *(vu0_q *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2F0 = *(vu0_q *)&((CollisionHit *)D_L01_001EAA00_3A8)->pos;
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_338 = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z;
             if (level_custom_gravity_us)
-                ((Hero *)&hero_us)->f338 = gravity_height_at(&((CollisionHit *)D_L01_001EAA00_3A8)->pos);
-            ((Hero *)&hero_us)->f33C = func_003887C8(&((Hero *)&hero_us)->v80, &((Hero *)&hero_us)->v2F0);
-            ((Hero *)&hero_us)->f35C = ((CollisionHit *)D_L01_001EAA00_3A8)->moby;
-            func_0012FE98(&((Hero *)&hero_us)->v2C0, &((CollisionHit *)D_L01_001EAA00_3A8)->normal);
-            ((Hero *)&hero_us)->f340 = hero_frame_angle_from_up(&((CollisionHit *)D_L01_001EAA00_3A8)->normal);
-            ((Hero *)&hero_us)->f34C = func_00388A28(((CollisionHit *)D_L01_001EAA00_3A8)->normal.x, ((CollisionHit *)D_L01_001EAA00_3A8)->normal.y);
-            vec_sub_ba(&tmp20, &((Hero *)&hero_us)->v2F0, &((Hero *)&hero_us)->v80);
-            if (func_00388730(&tmp20, &((Hero *)&hero_us)->v2C0) > 0.0f)
-                ((Hero *)&hero_us)->f33C = -((Hero *)&hero_us)->f33C;
-            if (((Hero *)&hero_us)->f33C < 0.02f) {
-                ((Hero *)&hero_us)->h36C = 0;
-                if (((Hero *)&hero_us)->f340 <= 0.87266463f || ((Hero *)&hero_us)->b25F4 != 0) {
-                    ((Hero *)&hero_us)->h36E = 0;
-                    ((Hero *)&hero_us)->fBF0 = ((CollisionHit *)D_L01_001EAA00_3A8)->moby;
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_338 = gravity_height_at(&((CollisionHit *)D_L01_001EAA00_3A8)->pos);
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_33C = vec_distance_us(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_80, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2F0);
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_35C = ((CollisionHit *)D_L01_001EAA00_3A8)->moby;
+            func_0012FE98(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0, &((CollisionHit *)D_L01_001EAA00_3A8)->normal);
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_340 = hero_frame_angle_from_up(&((CollisionHit *)D_L01_001EAA00_3A8)->normal);
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_34C = fast_atan2_us(((CollisionHit *)D_L01_001EAA00_3A8)->normal.x, ((CollisionHit *)D_L01_001EAA00_3A8)->normal.y);
+            vec_sub_ba(&tmp20, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2F0, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_80);
+            if (vec3_dot_us(&tmp20, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0) > 0.0f)
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_33C = -((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_33C;
+            if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_33C < 0.02f) {
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36C = 0;
+                if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_340 <= 0.87266463f || ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_25F4 != 0) {
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36E = 0;
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_BF0 = ((CollisionHit *)D_L01_001EAA00_3A8)->moby;
                 }
             }
         }
     }
 after_hit:
-    if (((Hero *)&hero_us)->v80.z > ((Hero *)&hero_us)->f350)
-        ((Hero *)&hero_us)->f358 = 0;
-    if (((Hero *)&hero_us)->h36E != 0) {
-        ((Hero *)&hero_us)->f360 = 0;
+    if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_80.z > ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_350)
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_358 = 0;
+    if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_36E != 0) {
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_360 = 0;
     } else {
-        ((Hero *)&hero_us)->f360++;
-        *(vu0_q *)&((Hero *)&hero_us)->v300 = *(vu0_q *)&((Hero *)&hero_us)->v2F0;
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_360++;
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_300 = ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2F0;
         if (!hero_was_in_state_within(0x38, 120))
-            ((Hero *)&hero_us)->f1B70 = 0;
+            ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_1B70 = 0;
     }
-    qzero(&((Hero *)&hero_us)->v2E0);
-    switch (((Hero *)&hero_us)->b25F4) {
+    qzero(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0);
+    switch (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_25F4) {
     case 0:
-        ((Hero *)&hero_us)->v2E0.z = -1.0f;
+        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0.z = -1.0f;
         break;
     case 1:
-        if (((Hero *)&hero_us)->v310.w != 0.0f) {
-            func_003BEBF8(&((Hero *)&hero_us)->v310.w, 0.0f, 1.0f);
-            *(vu0_q *)&((Hero *)&hero_us)->v2E0 = *(vu0_q *)&((Hero *)&hero_us)->v310;
-            func_003886E8((Vec4_3A8 *)&((Hero *)&hero_us)->v2C0, (Vec4_3A8 *)&((Hero *)&hero_us)->v2E0, -1.0f);
+        if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_310.w != 0.0f) {
+            approach_float_us(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_310.w, 0.0f, 1.0f);
+            *(vu0_q *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0 = *(vu0_q *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_310;
+            vec_scale_us((HeroGroundProbeVec4_3A8 *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0, (HeroGroundProbeVec4_3A8 *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0, -1.0f);
         } else {
-            *(vu0_q *)&((Hero *)&hero_us)->v2E0 = *(vu0_q *)&((Hero *)&hero_us)->v2C0;
-            func_003886E8((Vec4_3A8 *)&((Hero *)&hero_us)->v2E0, (Vec4_3A8 *)&((Hero *)&hero_us)->v2E0, -1.0f);
+            *(vu0_q *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0 = *(vu0_q *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0;
+            vec_scale_us((HeroGroundProbeVec4_3A8 *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0, (HeroGroundProbeVec4_3A8 *)&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0, -1.0f);
         }
         break;
     case 2:
         {
-            f32 s = (((Hero *)&hero_us)->vB0.w > 0.0f) ? 1.0f : -1.0f;
-            vec_sub_ba_004EF840(&((Hero *)&hero_us)->v2E0, &((Hero *)&hero_us)->vB0, &((Hero *)&hero_us)->v80);
-            func_00388830(&((Hero *)&hero_us)->v2E0, &((Hero *)&hero_us)->v2E0, s);
+            f32 s = (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_B0.w > 0.0f) ? 1.0f : -1.0f;
+            vec_sub_ba_004EF840(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_B0, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_80);
+            vec_set_length_us(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0, &((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2E0, s);
         }
         break;
     }
-    ((Hero *)&hero_us)->f344 = 0.0f;
-    ((Hero *)&hero_us)->f348 = 0.0f;
-    ((Hero *)&hero_us)->f330[0] = 0.0f;
-    ((Hero *)&hero_us)->f330[1] = 0.0f;
-    ((Hero *)&hero_us)->f328[0] = 0.0f;
-    ((Hero *)&hero_us)->f328[1] = 0.0f;
-    ((Hero *)&hero_us)->f320[0] = 0.0f;
-    ((Hero *)&hero_us)->f320[1] = 0.0f;
-    if (((Hero *)&hero_us)->f33C < 0.25f) {
-        s32 stype = ((Hero *)&hero_us)->stype;
-        if (stype == 0 || stype == 12 || stype == 9 || stype == 7 || (stype == 4 && ((Hero *)&hero_us)->b46C != 0) || stype == 1) {
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_344 = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_348 = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_330[0] = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_330[1] = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_328[0] = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_328[1] = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[0] = 0.0f;
+    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[1] = 0.0f;
+    if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_33C < 0.25f) {
+        s32 stype = ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->stype;
+        if (stype == 0 || stype == 12 || stype == 9 || stype == 7 || (stype == 4 && ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_46C != 0) || stype == 1) {
             s32 i;
-            hero_local_tilt_angles(&((Hero *)&hero_us)->v2C0, (f32 *)&tmp20);
+            hero_local_tilt_angles(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2C0, (f32 *)&tmp20);
             if (tmp20.y > -0.7853981852531433f && tmp20.y < 0.7853981852531433f)
-                ((Hero *)&hero_us)->f344 = tmp20.y;
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_344 = tmp20.y;
             if (tmp20.x > -0.7853981852531433f && tmp20.x < 0.7853981852531433f)
-                ((Hero *)&hero_us)->f348 = tmp20.x;
+                ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_348 = tmp20.x;
             for (i = 0; i < 2; i++) {
                 f32 yaw = 1.5707963705062866f;
                 if (i == 1) yaw = -yaw;
                 hero_point_in_front(&probeA, 0.2f, yaw, 0.45f, 1);
                 hero_point_in_front(&probeB, 0.2f, yaw, -0.45f, 1);
-                if (func_003CE740(&probeA, &probeB, 0x22, ((Hero *)&hero_us)->moby, 0)) {
+                if (coll_line_us(&probeA, &probeB, 0x22, ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->moby, 0)) {
                     if (level_custom_gravity_us)
-                        ((Hero *)&hero_us)->f320[i] = gravity_height_at(&((CollisionHit *)D_L01_001EAA00_3A8)->pos) - gravity_height_at(&((Hero *)&hero_us)->v2F0);
+                        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[i] = gravity_height_at(&((CollisionHit *)D_L01_001EAA00_3A8)->pos) - gravity_height_at(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_2F0);
                     else
-                        ((Hero *)&hero_us)->f320[i] = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z - ((Hero *)&hero_us)->f338;
-                    if (fabs_asm(((Hero *)&hero_us)->f320[i]) > 0.4f)
-                        ((Hero *)&hero_us)->f320[i] = 0.0f;
+                        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[i] = ((CollisionHit *)D_L01_001EAA00_3A8)->pos.z - ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_338;
+                    if (fabs_asm(((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[i]) > 0.4f)
+                        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[i] = 0.0f;
                     func_0012FE98(&norm60, &((CollisionHit *)D_L01_001EAA00_3A8)->normal);
                     hero_local_tilt_angles(&norm60, (f32 *)&ang50);
                     if (ang50.y > -0.7853981852531433f && ang50.y < 0.7853981852531433f)
-                        ((Hero *)&hero_us)->f328[i] = ang50.y;
+                        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_328[i] = ang50.y;
                     if (ang50.x > -0.7853981852531433f && ang50.x < 0.7853981852531433f)
-                        ((Hero *)&hero_us)->f330[i] = ang50.x;
+                        ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_330[i] = ang50.x;
                 } else {
-                    ((Hero *)&hero_us)->f320[i] = 0.0f;
-                    ((Hero *)&hero_us)->f328[i] = ((Hero *)&hero_us)->f344;
-                    ((Hero *)&hero_us)->f330[i] = ((Hero *)&hero_us)->f348;
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[i] = 0.0f;
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_328[i] = ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_344;
+                    ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_330[i] = ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_348;
                 }
             }
         }

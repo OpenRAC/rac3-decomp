@@ -2,6 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_27.h"
 #include "names/levels/shared.h"
+#include "pvars/aquatos_base.h"
+#include "structs/moby.h"
+#include "structs/moby_types.h"
 
 /* localdecomp:start func_L27_0039F6A8 */
 void guise_talk_set_active(s32, s32);
@@ -10,11 +13,11 @@ void moby_set_triggered(void *, s32);
 
 /* When pvars+0x48C is set and the sub-state is not 6, clears the moby's triggered bit and
    switches it to state 0x20. */
-void enter_state_32_if_flagged(void *moby) {
-    void *pvars;
+void enter_state_32_if_flagged(struct Moby *moby) {
+    struct EnterState32IfFlaggedVars *pvars;
 
-    pvars = *(void **)((u8 *)moby + 0x68);
-    if ((moby != 0) && (pvars != 0) && ((*(s32 *)((u8 *)pvars + 0x48C)) != 0) && ((*(u8 *)((u8 *)moby + 0x95)) != 6)) {
+    pvars = moby->pvar;
+    if ((moby != 0) && (pvars != 0) && ((pvars->unk_48C) != 0) && ((moby->behavior) != 6)) {
         guise_talk_set_active((s32) moby, 0);
         moby_set_triggered(moby, 0);
         moby_set_state(moby, 0x20, 6);
@@ -23,39 +26,37 @@ void enter_state_32_if_flagged(void *moby) {
 /* localdecomp:end func_L27_0039F6A8 */
 
 /* localdecomp:start func_L27_0039F718 */
-typedef struct { u8 p0[0x47C]; void *f47C; u8 p480[0x14]; s32 f494; s32 f498; s32 f49C; u8 p4A0[0x88]; f32 f528; } S_F718_D;
-typedef struct S_F718_O { u8 p0[0x10]; f32 f10; f32 f14; u8 p18[8]; u8 b20; u8 p21[0x47]; S_F718_D *f68; u8 p6C[0x29]; u8 b95; u16 h96; } S_F718_O;
 extern f32 fast_atan2(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void moby_set_state(void *, s32, s32);
 
-extern void start_bump_reaction(S_F718_O *, S_F718_O *);
+extern void start_bump_reaction(EnterStateIfFlaggedView *, EnterStateIfFlaggedView *);
 /* Pairs two mobys that bumped into each other: the one with the larger +0x96 goes to state 6,
    facing the other and recording it, with a random speed. Does nothing if either is dead or
    already in state 6, or their sub-states differ or are not 1. */
-void start_bump_reaction(S_F718_O *moby, S_F718_O *other) {
-    S_F718_D *pvars = moby->f68;
+void start_bump_reaction(EnterStateIfFlaggedView *moby, EnterStateIfFlaggedView *other) {
+    StartBumpReactionView *pvars = moby->pvars;
     if (moby == 0) return;
-    if (moby->b20 == 0xFE) return;
-    if (moby->b20 == 0xFD) return;
+    if (moby->unk_20 == 0xFE) return;
+    if (moby->unk_20 == 0xFD) return;
     if (other == 0) return;
-    if (other->b20 == 0xFE) return;
-    if (other->b20 == 0xFD) return;
-    if (moby->b20 == 6) return;
-    if (moby->b95 != 1) return;
-    if (other->b20 == 6) return;
-    if (other->b95 != moby->b95) return;
-    if (moby->h96 < other->h96) {
+    if (other->unk_20 == 0xFE) return;
+    if (other->unk_20 == 0xFD) return;
+    if (moby->unk_20 == 6) return;
+    if (moby->unk_95 != 1) return;
+    if (other->unk_20 == 6) return;
+    if (other->unk_95 != moby->unk_95) return;
+    if (moby->unk_96 < other->unk_96) {
         start_bump_reaction(other, moby);
         return;
     }
-    pvars->f528 = fast_atan2(other->f10 - moby->f10, other->f14 - moby->f14);
+    pvars->unk_528 = fast_atan2(other->unk_10 - moby->unk_10, other->unk_14 - moby->unk_14);
     {
         s32 speed = rand_int(0x15, 0x18);
-        pvars->f47C = other;
-        pvars->f494 = 0;
-        pvars->f49C = -0x18;
-        pvars->f498 = speed;
+        pvars->unk_47C = other;
+        pvars->unk_494 = 0;
+        pvars->unk_49C = -0x18;
+        pvars->unk_498 = speed;
     }
     moby_set_state(moby, 6, -1);
 }

@@ -2,12 +2,6 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_006AB300 */
-/* best: 79 diff with --mode N --as ps2as (file flags differ in float-literal mode only, like
- * `mp_local_create_open` in the same file). Control flow and instruction sequence match; what is left
- * is register allocation only: retail has best=$s1, i=$s2 (mine swapped) and ddx=$f2, ddy=$f3
- * (mine swapped). Tried: declaration order, ddx/ddy statement order, block-scoped ddx/ddy (worse),
- * an items pointer local (worse). The dy<0 / dy>0 / else-continue shape of pass 2 was what fixed
- * the branch layout. */
 typedef struct KeyboardWidgetMethods {
     char _p0[0x30];
     void (*getPosition)(void *, f32 *, f32 *);
@@ -24,8 +18,7 @@ typedef struct KeyboardScreen {
 } KeyboardScreen;
 extern s32 mp_menu_select_item(void *, s32, s32);
 
-/* mp_keyboard_move: (screen, dx, dy) Find the nearest key in the requested direction and move
- * the focus there. */
+/* Find the nearest key in the requested direction and move the focus there. */
 void mp_keyboard_move(KeyboardScreen *screen, s32 dx, s32 dy)
 {
     f32 focus_x, focus_y, x, y, x2, y2;

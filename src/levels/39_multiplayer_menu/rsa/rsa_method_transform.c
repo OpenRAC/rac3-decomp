@@ -8,8 +8,10 @@ extern s32 rsa_method_public_encrypt(void *, s32, s32, u32 *, u32, s32, u32, s32
 extern s32 rsa_method_compare_signature(void *, s32, s32, u32 *, u32, s32, u32, s32);
 extern s32 rsa_method_public_decrypt(void *, s32, s32, u32 *, u32, s32, u32, s32);
 
-/* rsa_method_transform: Dispatch mode to the RSA method for length bytes of input with options
- * and output arguments out, out_len and capacity. Return method status or 2 for an unknown mode. */
+/*
+ * Dispatch mode to the RSA method for length bytes of input with options and output arguments out,
+ * out_len and capacity. Return method status or 2 for an unknown mode.
+ */
 s32 rsa_method_transform(void *ctx, s32 mode, s32 out, u32 *out_len, u32 capacity, s32 input, u32 length, s32 options) {
     switch (mode) {
     case 1:

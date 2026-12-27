@@ -6,12 +6,6 @@
 #define game_settings_b D_00143950_b
 #undef game_settings_b_003A40D0
 #define game_settings_b_003A40D0 D_00143950_b_003A40D0
-#undef pad_player
-#define pad_player D_001D52FC_003A3740
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef front_published_camera_0039E9A0
-#define front_published_camera_0039E9A0 D_00222400_0039E9A0
 #undef front_published_camera_003A4288
 #define front_published_camera_003A4288 D_00222400_003A4288
 #undef game_settings
@@ -32,8 +26,6 @@
 #define hero_carried D_1A4D30
 #undef camera_water_height
 #define camera_water_height D_1A4F30
-#undef vec_scale_0039E9A0
-#define vec_scale_0039E9A0 func_0038CE20_0039E9A0
 #undef vec4_transform
 #define vec4_transform func_0038D028_003A3E28
 #undef angle_add
@@ -44,28 +36,6 @@
 #define sound_pan_003A4288 func_003A3E28_003A4288
 #undef sound_group_volumes_rebuild_f
 #define sound_group_volumes_rebuild_f func_003A3FE0_f
-#undef mtap_get_connection
-#define mtap_get_connection func_12EBB8
-#undef sce_pad_read
-#define sce_pad_read func_12F3F8
-#undef sce_pad_get_state
-#define sce_pad_get_state func_12F470
-#undef sce_pad_get_req_state
-#define sce_pad_get_req_state func_12F5A8
-#undef sce_pad_info_act
-#define sce_pad_info_act func_12F608
-#undef sce_pad_info_mode
-#define sce_pad_info_mode func_12F728
-#undef sce_pad_set_main_mode
-#define sce_pad_set_main_mode func_12F860
-#undef sce_pad_set_actuators
-#define sce_pad_set_actuators func_12F918
-#undef sce_pad_set_actuator_align
-#define sce_pad_set_actuator_align func_12F9E0
-#undef sce_pad_has_full_button_mask
-#define sce_pad_has_full_button_mask func_12FC18
-#undef sce_pad_enter_press_mode
-#define sce_pad_enter_press_mode func_12FC78
 #undef snd_Pump
 #define snd_Pump func_13B620
 #undef snd_queue_command_09

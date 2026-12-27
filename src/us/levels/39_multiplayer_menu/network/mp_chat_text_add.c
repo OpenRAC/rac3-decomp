@@ -2,11 +2,10 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_0067F3B8 (src/levels/39_multiplayer_menu/L39_0067F3B8.c) */
-extern s32 func_00120884(char *);
-extern void func_0011D534(void *, s32, s32);
-extern char *func_001206F4(void *, void *);
-extern void mp_chat_text_add(s32, char *);
+extern s32 mp_strlen_us(char *);
+extern void mp_memset_us(void *, s32, s32);
+extern char *mp_strcpy_us(void *, void *);
+extern void mp_chat_text_add_us(s32, char *);
 
 /* localdecomp:start func_L39_0067C898 */
 extern s32 font_index_mp_us;
@@ -17,11 +16,11 @@ extern char mp_chat_log_lines_us[128][0x70];
 extern s32 mp_city_chat_line_owners_us[128];
 extern void func_00389920(s32);
 extern s32 galaxy_map_screen_pre_draw(char *, s32, f32);
-extern void func_00120D28(char *, char *, s32);
+extern void mp_strncpy_us(char *, char *, s32);
 
 /* Word-wraps `text` into lines of at most 0.38 of a width value (measured with `galaxy_map_screen_pre_draw`)
  * and appends them to a 128-line log with the given owner, dropping the oldest lines when full. */
-void mp_chat_text_add(s32 owner, char *text) {
+void mp_chat_text_add_us(s32 owner, char *text) {
     char buf[10][0x70];
     s32 i;
     char *line;
@@ -38,7 +37,7 @@ void mp_chat_text_add(s32 owner, char *text) {
         return;
     }
     n = 1;
-    len = func_00120884(text);
+    len = mp_strlen_us(text);
     total = 0;
     saved = font_index_mp_us;
     k = 1;
@@ -53,16 +52,16 @@ void mp_chat_text_add(s32 owner, char *text) {
             if (((u8 *)text)[k - 1] == ' ') {
                 space = k;
             }
-            func_0011D534(line, 0, 0x70);
-            func_00120D28(line, text, k);
+            mp_memset_us(line, 0, 0x70);
+            mp_strncpy_us(line, text, k);
             if (galaxy_map_screen_pre_draw(line, len, 1.0f) >= maxw) {
                 if (space != -1) {
                     k = space;
                 }
-                func_0011D534(line, 0, 0x70);
+                mp_memset_us(line, 0, 0x70);
                 total += k;
                 space = -1;
-                func_00120D28(line, text, k);
+                mp_strncpy_us(line, text, k);
                 text += k;
                 line += 0x70;
                 lines++;
@@ -76,14 +75,14 @@ void mp_chat_text_add(s32 owner, char *text) {
     func_00389920(saved);
     if (mp_city_chat_count_us + n >= 0x80) {
         for (i = 0; i < 0x80 - n; i++) {
-            func_00120D28(mp_chat_log_lines_us[i], mp_chat_log_lines_us[i + n], 0x6F);
+            mp_strncpy_us(mp_chat_log_lines_us[i], mp_chat_log_lines_us[i + n], 0x6F);
             mp_chat_log_lines_us[i][0x6F] = 0;
         }
         mp_city_chat_count_us -= n;
     }
     for (k = 0; k < n; k++) {
         mp_city_chat_line_owners_us[mp_city_chat_count_us] = owner;
-        func_001206F4(mp_chat_log_lines_us[mp_city_chat_count_us], buf[k]);
+        mp_strcpy_us(mp_chat_log_lines_us[mp_city_chat_count_us], buf[k]);
         mp_chat_log_lines_us[mp_city_chat_count_us][0x6F] = 0;
         mp_city_chat_count_us++;
         mp_city_chat_pending_us++;

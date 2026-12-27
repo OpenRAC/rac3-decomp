@@ -3,21 +3,33 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/mp_find_game_city_name.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006A29D0 */
-typedef struct FindGameCity { u8 pad[0x18]; s32 id; u8 name[1]; } FindGameCity;
-typedef struct FindGameSList { s32 pad0; s32 count; FindGameCity **items; } FindGameSList;
-typedef struct FindGameSObj { u8 pad[0xD]; u8 has_list; u8 pad2[6]; FindGameSList list; } FindGameSObj;
-typedef struct FindGameLocationsData { u8 pad[0x78]; FindGameSObj *locations; } FindGameLocationsData;
+typedef struct FindGameCity {
+    /* 0x00 */ u8 pad[0x18];
+    /* 0x18 */ s32 id;
+    /* 0x1C */ u8 name[1];
+} FindGameCity;
+typedef struct FindGameSList {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ FindGameCity **items;
+} FindGameSList;
+typedef struct FindGameSObj {
+    /* 0x00 */ u8 pad[0xD];
+    /* 0x0D */ u8 has_list;
+    /* 0x0E */ u8 pad2[6];
+    /* 0x14 */ FindGameSList list;
+} FindGameSObj;
 __asm__(".extern D_L39_0024D760, 16");
-extern FindGameLocationsData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern u8 mp_find_game_unknown_city_text[];
 extern void *text_get(s32);
 
-/* mp_find_game_city_name: (unused, cityId) Return the city label, the Any text for zero or an
- * empty string for an unknown id. */
+/* Return the city label, the Any text for zero or an empty string for an unknown id. */
 void *mp_find_game_city_name(s32 unused, s32 cityId) {
-    FindGameSList *list = mp_lobby_context->locations->has_list ? &mp_lobby_context->locations->list : 0;
+    FindGameSList *list = ((struct FindGameSObj *)mp_lobby_context->cities)->has_list ? &((struct FindGameSObj *)mp_lobby_context->cities)->list : 0;
     s32 i;
     s32 count;
 
@@ -46,7 +58,11 @@ typedef struct FindGameGameEntry {
     u8 name[0x12];
     u8 nameEnd;
 } FindGameGameEntry;
-typedef struct FindGameSGroup { s32 pad0; s32 count; FindGameGameEntry **items; } FindGameSGroup;
+typedef struct FindGameSGroup {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ FindGameGameEntry **items;
+} FindGameSGroup;
 typedef struct FindGamePendingData {
     u8 pad0[0x18];
     s32 idx;
@@ -56,7 +72,6 @@ typedef struct FindGamePendingData {
     u8 pad28[4];
     FindGameSGroup groups[1];
 } FindGamePendingData;
-typedef struct FindGameGameListData { u8 pad[0x70]; FindGamePendingData *gameList; } FindGameGameListData;
 typedef struct FindGameWidgetMethods {
     u8 pad0[0x20];
     void (*changeState)(void *, s32, s32);
@@ -66,7 +81,10 @@ typedef struct FindGameWidgetMethods {
     void (*setSelection)(void *, s32);
     s32 (*getSelection)(void *);
 } FindGameWidgetMethods;
-typedef struct FindGameWidget { u8 pad[0x60]; FindGameWidgetMethods *methods; } FindGameWidget;
+typedef struct FindGameWidget {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ FindGameWidgetMethods *methods;
+} FindGameWidget;
 typedef struct FindGameScreen {
     u8 pad0[0x130];
     FindGameWidget *gameList;
@@ -87,7 +105,9 @@ typedef struct FindGameScreen {
     u8 pad10C4[0x1640 - 0x10C4];
     void *filters;
 } FindGameScreen;
-typedef struct FindGameSCtx { u8 data[0x1E0]; } FindGameSCtx;
+typedef struct FindGameSCtx {
+    /* 0x000 */ u8 data[0x1E0];
+} FindGameSCtx;
 
 __asm__(".extern D_L39_0024D760, 16");
 extern u8 mp_find_game_row_buffers[][0x45];
@@ -110,13 +130,15 @@ extern void text_from_utf8_n(u8 *, u8 *, s32);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
 extern s32 mp_strlen(u8 *);
 
-/* mp_find_game_refresh: (screen) Poll for a new list, filter up to 224 games and restore
- * selection by world id after converting the names. */
+/*
+ * Poll for a new list, filter up to 224 games and restore selection by world id after converting
+ * the names.
+ */
 void mp_find_game_refresh(FindGameScreen *screen) {
     u8 *rows[0xE0];
     FindGameSCtx settings;
     FindGameSGroup *group = 0;
-    FindGamePendingData *gameList = ((FindGameGameListData *)mp_lobby_context)->gameList;
+    FindGamePendingData *gameList = ((struct MpLobbyContext *)mp_lobby_context)->browser;
     FindGameGameEntry *record;
     s32 i;
     s32 remaining;

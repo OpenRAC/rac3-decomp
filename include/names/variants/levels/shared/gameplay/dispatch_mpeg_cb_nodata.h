@@ -4,5 +4,7 @@
 
 #undef draw_layer_mask_00403BE8
 #define draw_layer_mask_00403BE8 D_L01_001DF944_00403BE8
+#undef quick_select_ring_shown_set
+#define quick_select_ring_shown_set func_L01_004CB540_00403C88
 
 #endif

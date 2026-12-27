@@ -3,7 +3,6 @@
 #include "names/variants/levels/39_multiplayer_menu/gameplay/lh_new.h"
 
 /* localdecomp:start func_L39_004BCA88 */
-/* OpenSSL lh_new, natural form. */
 typedef struct {
     void **b;
     s32 (*comp)(void *, void *);
@@ -37,8 +36,10 @@ extern void CRYPTO_free(void *);
 extern s32 mp_strcmp(void *, void *);
 extern unsigned long lh_string_hash(void *);
 
-/* lh_new: Create a linear hash table using the supplied callbacks or string defaults. Return
- * null on allocation failure. */
+/*
+ * Create a linear hash table using the supplied callbacks or string defaults. Return null on
+ * allocation failure. OpenSSL lh_new, natural form.
+ */
 Lhash *lh_new(unsigned long (*hash_fn)(void *), s32 (*compare_fn)(void *, void *)) {
     Lhash *table;
     int i;
@@ -86,14 +87,16 @@ err0:
 /* localdecomp:end func_L39_004BCA88 */
 
 /* localdecomp:start func_L39_004BCBB0 */
-/* OpenSSL lh_free, natural form (LH_004BCA88 is the file's LHASH). */
 typedef struct LN_004BCBB0 {
     void *data;
     struct LN_004BCBB0 *next;
     unsigned long hash;
 } LN_004BCBB0;
 
-/* lh_free: Release all nodes, buckets and the table lh. The caller owns the values. */
+/*
+ * Release all nodes, buckets and the table lh. The caller owns the values. OpenSSL lh_free,
+ * natural form (LH_004BCA88 is the file's LHASH).
+ */
 void lh_free(Lhash *lh) {
     unsigned int i;
     LN_004BCBB0 *node, *next;
@@ -112,7 +115,6 @@ void lh_free(Lhash *lh) {
 /* localdecomp:end func_L39_004BCBB0 */
 
 /* localdecomp:start func_L39_004BCC38 */
-/* OpenSSL lh_insert, natural form (LH_004BCA88 is the file's LHASH). */
 typedef struct LhashNode {
     void *data;
     struct LhashNode *next;
@@ -122,8 +124,10 @@ typedef struct LhashNode {
 extern void lh_expand(Lhash *);
 extern LhashNode **lh_find_slot(Lhash *, void *, unsigned long *);
 
-/* lh_insert: Insert data into lh. Return the displaced value or null. The table error flag
- * distinguishes allocation failure. */
+/*
+ * Insert data into lh. Return the displaced value or null. The table error flag distinguishes
+ * allocation failure.
+ */
 void *lh_insert(Lhash *lh, void *data) {
     unsigned long hash;
     LhashNode *node, **slot;
@@ -135,7 +139,7 @@ void *lh_insert(Lhash *lh, void *data) {
     }
     slot = lh_find_slot(lh, data, &hash);
     if (*slot == 0) {
-        if ((node = (LhashNode *)CRYPTO_malloc(sizeof(LhashNode))) == 0) {
+        if ((node = CRYPTO_malloc(sizeof(LhashNode))) == 0) {
             lh->error++;
             return 0;
         }

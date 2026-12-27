@@ -5,11 +5,17 @@
 /* localdecomp:start func_L03_004641C8 */
 extern f32 vec_distance(void *, void *);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 length;
+} PathMeasureSegmentsPoint;
+
+
 /* For a closed path (a point count, then 16-byte points from +0x10), writes the length of each
    segment into its start point's w and returns the total length; returns -1 for a null path. */
 f32 path_measure_segments(unsigned char *path) {
     unsigned char *points;
-    unsigned char *point;
+    PathMeasureSegmentsPoint *point;
     s32 i, next, count;
     f32 total;
     f32 length;
@@ -28,7 +34,7 @@ f32 path_measure_segments(unsigned char *path) {
         next = i + 1;
         length = vec_distance(points + 0x10 + (i << 4), points + 0x10 + ((next % count) << 4));
         point = points + (i << 4);
-        *(f32 *)(point + 0x1C) = length;
+        point->length = length;
         total += length;
         i = next;
         count = *(s32 *)points;

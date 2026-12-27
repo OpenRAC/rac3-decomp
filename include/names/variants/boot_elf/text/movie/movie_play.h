@@ -2,12 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_MOVIE_PLAY_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_MOVIE_PLAY_H
 
-#undef hud_gui_003AF850
-#define hud_gui_003AF850 D_001D5C78_003AF850
-#undef hud_gui_003AFA18
-#define hud_gui_003AFA18 D_001D5C78_003AFA18
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef movie_vo_buf
 #define movie_vo_buf D_001DA088_003AFC48
 #undef movie_read_buffer_003AFC48

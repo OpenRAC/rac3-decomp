@@ -1,20 +1,58 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_23.h"
 #include "names/us/levels/shared.h"
+#include "pvars/holostar_studios_clank.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/veldin_records.h"
+#include "structs/ui_types.h"
+#include "structs/cuboid.h"
+#include "structs/stream.h"
+#include "structs/globals_gameplay.h"
 
-/* NTSC-U counterpart of func_L23_003A2068 (src/levels/23_holostar_studios_clank/L23_003A2068.c): 60 Hz timers (600, 360) and other float args (20.0f, 15.0f) */
+/*
+ * NTSC-U version of `holostar_fight_update`: 60 Hz timers (600, 360) and other float args (20.0f,
+ * 15.0f).
+ */
 /* localdecomp:start func_L23_003A08B0 */
-typedef struct { u8 pad[0x24]; s32 i24; u8 pad28[0x6C - 0x28]; s32 i6C; u8 pad70[6]; s16 h76; u8 pad78[0x94 - 0x78]; s32 i94; s16 h98; u8 pad9A[4]; s16 h9E; } HolostarFightStreamView;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
-typedef struct { u8 pad0[0x30]; V4 pos; u8 pad40[0x40]; } HolostarFightCuboid;
-typedef struct { u8 pad0[0x34]; u16 h34; u8 pad36[0x98 - 0x36]; s32 i98; } HolostarFightLinkedMoby;
 typedef struct {
-    u8 pad0[8]; s32 i8; s32 iC; HolostarFightLinkedMoby *p10; s32 i14; s32 i18; u8 pad1C[4]; f32 f20; f32 f24;
-    u8 pad28[0x30 - 0x28]; s32 i30; u8 pad34[0x3C - 0x34]; s32 i3C; u8 pad40[0x64 - 0x40]; s32 i64;
-    u8 pad68[0x80 - 0x68]; s32 i80; s32 i84; s32 i88; s32 i8C; s32 i90; u8 pad94[0xB4 - 0x94];
-    s32 iB4; s32 iB8; u8 padBC[4]; s32 iC0; s32 iC4; s32 iC8; s32 iCC; u8 padD0[0x160 - 0xD0];
-    s32 i160; s32 i164; s32 i168; u8 pad16C[0x17C - 0x16C]; s32 i17C;
+    /* 0x000 */ u8 pad0[8];
+    /* 0x008 */ s32 unk_08;
+    /* 0x00C */ s32 unk_0C;
+    /* 0x010 */ struct Moby *unk_10;
+    /* 0x014 */ s32 unk_14;
+    /* 0x018 */ s32 unk_18;
+    /* 0x01C */ u8 pad1C[4];
+    /* 0x020 */ f32 unk_20;
+    /* 0x024 */ f32 unk_24;
+    /* 0x028 */ u8 pad28[0x30 - 0x28];
+    /* 0x030 */ s32 unk_30;
+    /* 0x034 */ u8 pad34[0x3C - 0x34];
+    /* 0x03C */ s32 unk_3C;
+    /* 0x040 */ u8 pad40[0x64 - 0x40];
+    /* 0x064 */ s32 unk_64;
+    /* 0x068 */ u8 pad68[0x80 - 0x68];
+    /* 0x080 */ s32 unk_80;
+    /* 0x084 */ s32 unk_84;
+    /* 0x088 */ s32 unk_88;
+    /* 0x08C */ s32 unk_8C;
+    /* 0x090 */ s32 unk_90;
+    /* 0x094 */ u8 pad94[0xB4 - 0x94];
+    /* 0x0B4 */ s32 unk_B4;
+    /* 0x0B8 */ s32 unk_B8;
+    /* 0x0BC */ u8 padBC[4];
+    /* 0x0C0 */ s32 unk_C0;
+    /* 0x0C4 */ s32 unk_C4;
+    /* 0x0C8 */ s32 unk_C8;
+    /* 0x0CC */ s32 unk_CC;
+    /* 0x0D0 */ u8 padD0[0x160 - 0xD0];
+    /* 0x160 */ s32 unk_160;
+    /* 0x164 */ s32 unk_164;
+    /* 0x168 */ s32 unk_168;
+    /* 0x16C */ u8 pad16C[0x17C - 0x16C];
+    /* 0x17C */ s32 unk_17C;
 } HolostarFightVars;
 extern s32 game_mode_current_holostar_us;
 __asm__(".extern D_L23_001D6694, 16");
@@ -38,30 +76,30 @@ extern s32 D_L23_001DDFDC_003A08B0;
 __asm__(".extern D_L23_001DDFDC_003A08B0, 4");
 extern s32 D_L23_001DDFE0_003A08B0;
 __asm__(".extern D_L23_001DDFE0_003A08B0, 4");
-extern HolostarFightCuboid *cuboid_array_holostar_us;
+extern Cuboid *cuboid_array_holostar_us;
 __asm__(".extern D_L23_001DF2C0, 16");
 
 extern s32 moby_substate_entered(void *);
 extern s32 moby_state_entered(void *);
 extern s32 moby_is_triggered(void *);
 extern s32 point_in_shape_group(void *, s32);
-extern void holostar_fight_setup(u8 *);
-extern void fight_hud_update_us(u8 *);
-extern void fight_moby_set_destination(u8 *, V4);
+extern void holostar_fight_setup(struct Moby *);
+extern void fight_hud_update_us(struct Moby *);
+extern void fight_moby_set_destination(u8 *, vu0_v4);
 extern void fx_frame_reset_thunk(void *);
 extern void holostar_boss_reset_stage(void *);
 extern void enemy_1be3_group_release(s32);
 extern void screen_fade_in_start(s32, f32);
 extern void camera_timed_blend_start(s32, s32, f32);
-extern s32 func_0038E2E8(void *, s32);
-extern s32 func_0038E440(void *);
-extern void func_0038E5B8(s32, s32);
-extern void func_00399C90(s32, s32);
-extern s32 func_00399F90(void);
+extern s32 popup_queue_push_us(void *, s32);
+extern s32 popup_queue_show_next_us(void *);
+extern void request_level_change_us(s32, s32);
+extern void autosave_request_us(s32, s32);
+extern s32 objectives_refresh_all_us(void);
 extern void progress_flag_set(s32);
-extern u8 *func_0037E0B8(void *);
+extern u8 *moby_damage_record_us(void *);
 extern void moby_group_set_triggered(s32, s32);
-extern f32 func_003BEBF8(f32 *, f32, f32);
+extern f32 approach_float_us(f32 *, f32, f32);
 extern void music_request_track(s32, s32);
 extern s32 hud_health_resume(void);
 extern void checkpoint_save(u8 *, u8 *);
@@ -70,42 +108,52 @@ extern s32 game_mode_in_cutscene(void);
 extern void hero_death_done_us(void);
 extern void moby_set_state(void *, s32, s32);
 void holostar_fight_timer_update(void *);
-void holostar_fight_enter_body1(u8 *);
-void holostar_fight_enter_body2(u8 *);
+void holostar_fight_enter_body1(struct Moby *);
+void holostar_fight_enter_body2(struct Moby *);
 void holostar_fight_hold_hero(void *, s32);
 void holostar_fight_release_hero(void *);
-void holostar_fight_camera_update(u8 *, u8 *);
-void holostar_fight_voice_update_us(u8 *);
-void fight_hud_show(u8 *, s32);
+void holostar_fight_camera_update(struct Moby *, u8 *);
+void holostar_fight_voice_update_us(struct Moby *);
+void fight_hud_show(struct Moby *, s32);
 extern u8 *moby_array_holostar_us;
 __asm__(".extern D_L23_001DF1DC, 16");
 extern u8 hero_position_us[];
-extern HolostarFightStreamView sound_stream_state_us;
-extern s32 func_0037E0F0(void *, s32, s32);
-extern s32 func_0037E208(s32, s32);
+extern StreamState sound_stream_state_us;
+extern s32 point_in_cuboid_us(void *, s32, s32);
+extern s32 rand_int_us(s32, s32);
 
-void holostar_fight_update_us(u8 *o)
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+} FightHudCreateMobyArrayHolostar;
+
+
+/* Update of the fight controller moby (probably a boss fight): runs the intro, the two phases
+   with their voice lines, health bars and arena events, and the ending that sets the progress
+   flags and changes level. */
+void holostar_fight_update_us(struct Moby *o)
 {
-    HolostarFightVars *v = *(HolostarFightVars **)(o + 0x68);
+    struct HolostarFightVars *v = o->pvar;
     s32 r;
     u8 *p;
     f32 f;
     unsigned long t;
-    V4 pos;
+    vu0_v4 pos;
 
     if (game_mode_current_holostar_us == 1 || game_mode_current_holostar_us == 2 || game_mode_requested_holostar_us == 1 || game_mode_requested_holostar_us == 2)
         return;
-    if (o[0x95] == 0 && moby_substate_entered(o)) {
+    if (o->behavior == 0 && moby_substate_entered(o)) {
         holostar_fight_setup(o);
         fight_hud_show(o, 0);
     }
-    if (o[0x20] == 0) {
-        if (progress_flags_us[level_current_us][v->i14] & 0x80)
+    if (o->state == 0) {
+        if (progress_flags_us[level_current_us][v->flag] & 0x80)
             moby_set_state(o, 5, 2);
         else
             moby_set_state(o, 1, 1);
     }
-    switch (o[0x95]) {
+    switch (o->behavior) {
     case 2:
         if (moby_substate_entered(o)) {
             holostar_fight_enter_body2(o);
@@ -120,13 +168,13 @@ void holostar_fight_update_us(u8 *o)
         }
         break;
     }
-    switch (o[0x20]) {
+    switch (o->state) {
     case 1:
         t = D_00142C60[0];
-        if (!((t >> 2) & 1) && func_0038E2E8(popup_queue_holostar_us, 0xC2)) {
-            func_0038E440(popup_queue_holostar_us);
+        if (!((t >> 2) & 1) && popup_queue_push_us(popup_queue_holostar_us, 0xC2)) {
+            popup_queue_show_next_us(popup_queue_holostar_us);
             scene_start_fade_level_holostar_us = 2.0f;
-            v->i30 = 1;
+            v->unk_30 = 1;
             break;
         }
         holostar_fight_hold_hero(o, 600);
@@ -136,62 +184,62 @@ void holostar_fight_update_us(u8 *o)
         if (moby_state_entered(o)) {
             r = D_L23_001DDFDC_003A08B0++;
             switch (r) {
-            case 0: if (0x12 != v->i168 && 0x12 != v->i164) v->i160 = 0x12; break;
-            case 2: if (0x1F != v->i168 && 0x1F != v->i164) v->i160 = 0x1F; break;
-            case 4: if (0x20 != v->i168 && 0x20 != v->i164) v->i160 = 0x20; break;
-            case 6: if (0x21 != v->i168 && 0x21 != v->i164) v->i160 = 0x21; break;
-            case 11: if (0x1E != v->i168 && 0x1E != v->i164) v->i160 = 0x1E; break;
-            default: if (0x1D != v->i168 && 0x1D != v->i164) v->i160 = 0x1D; break;
+            case 0: if (0x12 != v->current_line && 0x12 != v->finished_line) v->queued_line = 0x12; break;
+            case 2: if (0x1F != v->current_line && 0x1F != v->finished_line) v->queued_line = 0x1F; break;
+            case 4: if (0x20 != v->current_line && 0x20 != v->finished_line) v->queued_line = 0x20; break;
+            case 6: if (0x21 != v->current_line && 0x21 != v->finished_line) v->queued_line = 0x21; break;
+            case 11: if (0x1E != v->current_line && 0x1E != v->finished_line) v->queued_line = 0x1E; break;
+            default: if (0x1D != v->current_line && 0x1D != v->finished_line) v->queued_line = 0x1D; break;
             }
         }
-        if (func_0037E0F0(hero_position_us, v->iB8, 0))
-            *(f32 *)(hero_position_us + 0x19DC) = 0.61086524f;
+        if (point_in_cuboid_us(hero_position_us, v->cuboid_index2, 0))
+            ((struct HeroPosition *)hero_position_us)->unk_19DC = 0.61086524f;
         else
-            *(f32 *)(hero_position_us + 0x19DC) = 0.0f;
-        *(s32 *)(*(u8 **)(moby_array_holostar_us + v->i80 * 0x100 + 0x68) + 0xC) =
-            moby_is_triggered(moby_array_holostar_us + v->i84 * 0x100);
-        if (v->i164 == 0 || v->i164 == 1 || (v->i64 >= 2 && v->i64 < 10)) {
+            ((struct HeroPosition *)hero_position_us)->unk_19DC = 0.0f;
+        ((FightHudCreateMobyArrayHolostar *)(((struct Moby *)moby_array_holostar_us)[v->moby_index2].pvar))->unk_0C =
+            moby_is_triggered(moby_array_holostar_us + v->unk_84 * 0x100);
+        if (v->finished_line == 0 || v->finished_line == 1 || (v->hold_timer >= 2 && v->hold_timer < 10)) {
             holostar_fight_release_hero(o);
-            enemy_1be3_group_release(v->i90);
-            v->i164 = -1;
-            v->i168 = -1;
+            enemy_1be3_group_release(v->group_90);
+            v->finished_line = -1;
+            v->current_line = -1;
         }
-        if (__builtin_fabsf(hero_us.pos.z - cuboid_array_holostar_us[v->iC8].pos.z) < 1.0f &&
-            __builtin_fabsf(*(f32 *)(moby_array_holostar_us + v->i8 * 0x100 + 0x18) - cuboid_array_holostar_us[v->iC4].pos.z) < 1.0f) {
-            if (func_0037E0F0(&hero_us.pos, v->iC0, 0)) {
-                p = moby_array_holostar_us + (v->i8 << 8);
-                pos = cuboid_array_holostar_us[v->iC4].pos;
+        if (__builtin_fabsf(hero_us.pos.z - cuboid_array_holostar_us[v->unk_C8].position.z) < 1.0f &&
+            __builtin_fabsf(((struct Moby *)moby_array_holostar_us)[v->moby_index].position.z - cuboid_array_holostar_us[v->unk_C4].position.z) < 1.0f) {
+            if (point_in_cuboid_us(&hero_us.pos, v->cuboid_index3, 0)) {
+                p = moby_array_holostar_us + (v->moby_index << 8);
+                pos = cuboid_array_holostar_us[v->unk_C4].position;
                 fight_moby_set_destination(p, pos);
             } else {
-                p = moby_array_holostar_us + (v->i8 << 8);
-                pos = cuboid_array_holostar_us[v->iCC].pos;
+                p = moby_array_holostar_us + (v->moby_index << 8);
+                pos = cuboid_array_holostar_us[v->unk_CC].position;
                 fight_moby_set_destination(p, pos);
             }
         }
-        if (v->i8C >= 0 && func_0037E0F0(hero_position_us, v->i8C, 0)) {
-            moby_group_set_triggered(v->i88, 1);
-            v->i8C = -1;
+        if (v->cuboid_index >= 0 && point_in_cuboid_us(hero_position_us, v->cuboid_index, 0)) {
+            moby_group_set_triggered(v->group_88, 1);
+            v->cuboid_index = -1;
         }
-        if (v->i164 == 0x17)
+        if (v->finished_line == 0x17)
             moby_set_state(o, 4, -1);
-        if (point_in_shape_group(hero_position_us, v->iB4))
+        if (point_in_shape_group(hero_position_us, v->zone))
             moby_set_state(o, 3, -1);
         break;
     case 3:
         holostar_fight_hold_hero(o, 2);
         if (fight_fade_out_level_holostar_us < 1.0f) {
-            func_003BEBF8(&fight_fade_out_level_holostar_us, 1.0f, 0.05f);
+            approach_float_us(&fight_fade_out_level_holostar_us, 1.0f, 0.05f);
         } else {
-            *(s16 *)((u8 *)&hero_us + 0x22A) = 0;
+            hero_us.unk_22A = 0;
             if (moby_state_entered(o)) {
                 s32 k;
 
-                if (sound_stream_state_us.h76 != 6 && sound_stream_state_us.h76 != 7) sound_stream_state_us.h76 = 5;
-                if (sound_stream_state_us.h9E != 6 && sound_stream_state_us.h9E != 7) sound_stream_state_us.h9E = 5;
-                k = func_0037E208(8, 0xC);
-                if (k != v->i168 && k != v->i164) v->i160 = k;
+                if (sound_stream_state_us.channels[1].state != 6 && sound_stream_state_us.channels[1].state != 7) sound_stream_state_us.channels[1].state = 5;
+                if (sound_stream_state_us.channels[2].state != 6 && sound_stream_state_us.channels[2].state != 7) sound_stream_state_us.channels[2].state = 5;
+                k = rand_int_us(8, 0xC);
+                if (k != v->current_line && k != v->finished_line) v->queued_line = k;
             }
-            if (v->i160 == -1 && v->i168 == -1)
+            if (v->queued_line == -1 && v->current_line == -1)
                 hero_death_done_us();
         }
         break;
@@ -199,94 +247,94 @@ void holostar_fight_update_us(u8 *o)
         if (moby_state_entered(o))
             camera_timed_blend_start(0, 1, 20.0f);
         if (1.0f <= fight_fade_out_level_holostar_us) {
-            progress_flag_set(v->i14);
+            progress_flag_set(v->flag);
             moby_set_state(o, 5, 2);
             story_flags_us[0xC2] = 1;
             checkpoint_save(hero_position_us, hero_position_us + 0x10);
-            func_00399C90(0, -1);
+            autosave_request_us(0, -1);
         }
         break;
     case 5:
         if (moby_state_entered(o)) {
             screen_fade_in_start(0, 15.0f);
-            music_request_track(v->i17C, -1);
-            v->p10->h34 |= 0x41;
-            v->p10->h34 &= ~0x1000;
-            v->p10->i98 = 0;
-            moby_sounds_stop(v->p10, 1);
+            music_request_track(v->track, -1);
+            v->owner->mode_flags |= 0x41;
+            v->owner->mode_flags &= ~0x1000;
+            v->owner->collision = 0;
+            moby_sounds_stop(&v->owner->bsphere, 1);
             holostar_fight_hold_hero(o, 600);
         }
         moby_set_state(o, 6, -1);
         break;
     case 6:
-        p = func_0037E0B8(moby_array_holostar_us + (v->iC << 8));
-        if (p != 0 && *(s16 *)(p + 4) != 0) {
-            f = *(f32 *)p / (f32)*(s16 *)(p + 4);
+        p = moby_damage_record_us(moby_array_holostar_us + (v->unk_0C << 8));
+        if (p != 0 && ((FightHudCreateData *)p)->unk_04 != 0) {
+            f = *(f32 *)p / (f32)((FightHudCreateData *)p)->unk_04;
             if (f < 0.0f) f = 0.0f;
         } else {
             f = 1.0f;
         }
-        v->f24 = f;
-        f = (f32)*(s32 *)((u8 *)&hero_us + 0x1A84) / 1500.0f;
+        v->opponent_health_ratio = f;
+        f = (f32)hero_us.vehicle_health / 1500.0f;
         if (f < 0.0f) f = 0.0f;
-        v->f20 = f;
+        v->hero_health_ratio = f;
         if (moby_state_entered(o)) {
             r = D_L23_001DDFE0_003A08B0++;
             switch (r) {
-            case 0: if (0x10 != v->i168 && 0x10 != v->i164) v->i160 = 0x10; break;
-            case 2: if (0x1F != v->i168 && 0x1F != v->i164) v->i160 = 0x1F; break;
-            case 4: if (0x20 != v->i168 && 0x20 != v->i164) v->i160 = 0x20; break;
-            case 6: if (0x21 != v->i168 && 0x21 != v->i164) v->i160 = 0x21; break;
-            case 11: if (0x1E != v->i168 && 0x1E != v->i164) v->i160 = 0x1E; break;
-            default: if (0x1D != v->i168 && 0x1D != v->i164) v->i160 = 0x1D; break;
+            case 0: if (0x10 != v->current_line && 0x10 != v->finished_line) v->queued_line = 0x10; break;
+            case 2: if (0x1F != v->current_line && 0x1F != v->finished_line) v->queued_line = 0x1F; break;
+            case 4: if (0x20 != v->current_line && 0x20 != v->finished_line) v->queued_line = 0x20; break;
+            case 6: if (0x21 != v->current_line && 0x21 != v->finished_line) v->queued_line = 0x21; break;
+            case 11: if (0x1E != v->current_line && 0x1E != v->finished_line) v->queued_line = 0x1E; break;
+            default: if (0x1D != v->current_line && 0x1D != v->finished_line) v->queued_line = 0x1D; break;
             }
         }
-        if (v->i164 == 0 || v->i164 == 1 || (v->i64 >= 2 && v->i64 < 10)) {
+        if (v->finished_line == 0 || v->finished_line == 1 || (v->hold_timer >= 2 && v->hold_timer < 10)) {
             holostar_fight_release_hero(o);
-            holostar_boss_reset_stage(moby_array_holostar_us + (v->iC << 8));
-            v->i164 = -1;
-            v->i168 = -1;
+            holostar_boss_reset_stage(moby_array_holostar_us + (v->unk_0C << 8));
+            v->finished_line = -1;
+            v->current_line = -1;
         }
-        if (v->f20 < 0.0f)
+        if (v->hero_health_ratio < 0.0f)
             moby_set_state(o, 7, -1);
-        if (v->i164 == 0x1B)
+        if (v->finished_line == 0x1B)
             moby_set_state(o, 8, -1);
-        holostar_fight_camera_update(o, moby_array_holostar_us + (v->iC << 8));
+        holostar_fight_camera_update(o, moby_array_holostar_us + (v->unk_0C << 8));
         break;
     case 7:
         holostar_fight_hold_hero(o, 2);
         if (fight_fade_out_level_holostar_us < 1.0f) {
-            func_003BEBF8(&fight_fade_out_level_holostar_us, 1.0f, 0.05f);
+            approach_float_us(&fight_fade_out_level_holostar_us, 1.0f, 0.05f);
         } else {
-            *(s16 *)((u8 *)&hero_us + 0x22A) = 0;
+            hero_us.unk_22A = 0;
             if (moby_state_entered(o)) {
                 s32 k;
 
-                if (sound_stream_state_us.h76 != 6 && sound_stream_state_us.h76 != 7) sound_stream_state_us.h76 = 5;
-                if (sound_stream_state_us.h9E != 6 && sound_stream_state_us.h9E != 7) sound_stream_state_us.h9E = 5;
-                k = func_0037E208(8, 0xC);
-                if (k != v->i168 && k != v->i164) v->i160 = k;
+                if (sound_stream_state_us.channels[1].state != 6 && sound_stream_state_us.channels[1].state != 7) sound_stream_state_us.channels[1].state = 5;
+                if (sound_stream_state_us.channels[2].state != 6 && sound_stream_state_us.channels[2].state != 7) sound_stream_state_us.channels[2].state = 5;
+                k = rand_int_us(8, 0xC);
+                if (k != v->current_line && k != v->finished_line) v->queued_line = k;
             }
-            if (v->i160 == -1 && v->i168 == -1)
+            if (v->queued_line == -1 && v->current_line == -1)
                 hero_death_done_us();
         }
         break;
     case 8:
         if (moby_state_entered(o))
             fx_frame_reset_thunk(o);
-        if (*(u16 *)(o + 0x96) > 360) {
-            if (!(D_00142C60[0] & 1) && func_0038E2E8(popup_queue_holostar_us, 0xC0)) {
-                func_0038E2E8(popup_queue_holostar_us, 0xC1);
-                func_0038E440(popup_queue_holostar_us);
+        if (o->state_time > 360) {
+            if (!(D_00142C60[0] & 1) && popup_queue_push_us(popup_queue_holostar_us, 0xC0)) {
+                popup_queue_push_us(popup_queue_holostar_us, 0xC1);
+                popup_queue_show_next_us(popup_queue_holostar_us);
                 D_L23_001DED14 = 0;
-                v->i3C = 1;
+                v->unk_3C = 1;
             } else if (!game_mode_in_cutscene()) {
                 D_L23_001DED14 = 2;
                 story_flags_us[0x32] = 1;
-                func_00399F90();
-                progress_flag_set(v->i18);
+                objectives_refresh_all_us();
+                progress_flag_set(v->flag2);
                 hud_health_resume();
-                func_0038E5B8(0xD, 1);
+                request_level_change_us(0xD, 1);
                 moby_set_state(o, 9, -1);
             }
         }

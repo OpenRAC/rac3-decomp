@@ -2,17 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_CARD_LOAD_DONE_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_CARD_LOAD_DONE_H
 
-#undef memcard_save_clock_b_003ADCB0
-#define memcard_save_clock_b_003ADCB0 D_001D4BE0_b_003ADCB0
 #undef level_current_gp_003AE098
 #define level_current_gp_003AE098 D_001D545C_gp_003AE098
 #undef level_current_gp_003AE120
 #define level_current_gp_003AE120 D_001D545C_gp_003AE120
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef gui_manager_003B3510
-#define gui_manager_003B3510 D_001DA938_003B3510
-#undef gui_manager_select_page
-#define gui_manager_select_page func_003E71C8_003B3510
 
 #endif

@@ -195,16 +195,17 @@ init_object_mutex_once (void)
 #endif /* __GTHREADS */
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void abort (void) __attribute__ ((__noreturn__));
 extern void *memcpy(void *, const void *, unsigned int);
 /* --- end of declarations from other files --- */
+
+extern void abort (void) __attribute__ ((__noreturn__));
 
 /* localdecomp:start func_00129A58 */
 /* Decode the unsigned LEB128 constant at BUF into the variable pointed to
    by R, and return the new value of BUF.  */
 
 /* decode_uleb128 */
-static void * func_00129A58 (unsigned char *buf, unsigned *r)
+static void * decode_uleb128_boot (unsigned char *buf, unsigned *r)
 {
   unsigned shift = 0;
   unsigned result = 0;
@@ -227,7 +228,7 @@ static void * func_00129A58 (unsigned char *buf, unsigned *r)
    by R, and return the new value of BUF.  */
 
 /* decode_sleb128 */
-static void * func_00129AA0 (unsigned char *buf, int *r)
+static void * decode_sleb128_boot (unsigned char *buf, int *r)
 {
   unsigned shift = 0;
   unsigned result = 0;
@@ -415,7 +416,7 @@ frame_heapsort (fde_vector *erratic)
 
 /* Merges the sorted FDE vector source into the sorted vector dest, working from the end so that
    it can be done in place. dest's array must have room for both. */
-static void func_00129AF0 (fde_vector *dest, const fde_vector *source)
+static void fde_merge_boot (fde_vector *dest, const fde_vector *source)
 {
   size_t dest_left, source_left;
   fde * source_fde;
@@ -441,7 +442,7 @@ static void func_00129AF0 (fde_vector *dest, const fde_vector *source)
 
 /* localdecomp:start func_00129BF0 */
 /* end_fde_sort */
-static fde ** func_00129BF0 (fde_accumulator *accu, size_t count)
+static fde ** end_fde_sort_boot (fde_accumulator *accu, size_t count)
 {
   if (accu->linear.count != count)
     abort ();
@@ -457,7 +458,7 @@ static fde ** func_00129BF0 (fde_accumulator *accu, size_t count)
 
 /* localdecomp:start func_00129E58 */
 /* count_fdes */
-static size_t func_00129E58 (fde *this_fde)
+static size_t count_fdes_boot (fde *this_fde)
 {
   size_t count;
 
@@ -476,7 +477,7 @@ static size_t func_00129E58 (fde *this_fde)
 
 /* localdecomp:start func_00129EA0 */
 /* add_fdes */
-static void func_00129EA0 (fde *this_fde, fde_accumulator *accu, void **beg_ptr, void **end_ptr)
+static void add_fdes_boot (fde *this_fde, fde_accumulator *accu, void **beg_ptr, void **end_ptr)
 {
   void *pc_begin = *beg_ptr;
   void *pc_end = *end_ptr;
@@ -506,7 +507,7 @@ static void func_00129EA0 (fde *this_fde, fde_accumulator *accu, void **beg_ptr,
    be faster.  */
 
 /* frame_init */
-static void func_00129F28 (struct object* ob)
+static void frame_init_boot (struct object* ob)
 {
   size_t count;
   fde_accumulator accu;
@@ -546,7 +547,7 @@ static void func_00129F28 (struct object* ob)
 /* Return a pointer to the FDE for the function containing PC.  */
 
 /* find_fde */
-static fde * func_0012A068 (void *pc)
+static fde * find_fde_boot (void *pc)
 {
   struct object *ob;
   size_t lo, hi;
@@ -605,7 +606,7 @@ get_cie (fde *this_fde)
 /* Reads the CIE of an FDE into info: augmentation string, exception table pointer, code and data
    alignment factors and return address register. Returns the address of the CIE's first
    instruction, or 0 if the augmentation is not empty, "eh" or one starting with 'z'. */
-static void * func_0012A150 (fde *f, struct cie_info *info)
+static void * extract_cie_info_boot (fde *f, struct cie_info *info)
 {
   void *cursor;
   int augmentation_length;
@@ -647,7 +648,7 @@ static void * func_0012A150 (fde *f, struct cie_info *info)
 /* Execute a single CFA instruction at P and return the address of the next. */
 
 /* execute_cfa_insn */
-static void * func_0012A258 (void *p, struct frame_state_internal *state,
+static void * execute_cfa_insn_boot (void *p, struct frame_state_internal *state,
 		  struct cie_info *info, void **pc)
 {
   extern void *malloc (unsigned int);
@@ -736,7 +737,6 @@ static void * func_0012A258 (void *p, struct frame_state_internal *state,
     case DW_CFA_remember_state:
       {
 	struct frame_state_internal *save =
-	  (struct frame_state_internal *)
 	  malloc (sizeof (struct frame_state_internal));
 	memcpy (save, state, sizeof (struct frame_state_internal));
 	state->saved_state = save;
@@ -782,7 +782,7 @@ static void * func_0012A258 (void *p, struct frame_state_internal *state,
    frame_state' (declared in frame.h) and pass its address to STATE_IN.  */
 
 /* __frame_state_for */
-struct frame_state * func_0012A5F0 (void *pc_target, struct frame_state *state_in)
+struct frame_state * frame_state_for (void *pc_target, struct frame_state *state_in)
 {
   fde *f;
   void *insn, *end, *pc;
@@ -831,7 +831,7 @@ struct frame_state * func_0012A5F0 (void *pc_target, struct frame_state *state_i
    sequence with high values, put the linear one (of longest possible
    length) into LINEAR and the erratic one into ERRATIC. This is O(N).  */
 /* fde_split */
-static void func_0012A7C8 (fde_vector *linear, fde_vector *erratic)
+static void fde_split_boot (fde_vector *linear, fde_vector *erratic)
 {
   size_t count = linear->count;
   size_t linear_max = (size_t) -1;
@@ -846,14 +846,14 @@ static void func_0012A7C8 (fde_vector *linear, fde_vector *erratic)
            j = previous_max[j])
         {
           erratic->array[erratic->count++] = linear->array[j];
-          linear->array[j] = (fde *) NULL;
+          linear->array[j] = NULL;
         }
       previous_max[i] = j;
       linear_max = i;
     }
 
   for (i = 0, j = 0; i < count; i++)
-    if (linear->array[i] != (fde *) NULL)
+    if (linear->array[i] != NULL)
       linear->array[j++] = linear->array[i];
   linear->count = j;
 }

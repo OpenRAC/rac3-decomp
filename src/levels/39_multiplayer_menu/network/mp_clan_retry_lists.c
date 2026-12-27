@@ -2,19 +2,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 
-typedef struct BuddyListFetch {
-    u8 f0;
-    u8 pad1[7];
-    u8 f8;
-    u8 pad9[3];
-    s32 fC;
-} BuddyListFetch;
 
 /* declared by functions of L39_006CCE90.c, which this file was cut from */
 extern long timer_ticks(void);
-extern long func_00130760(long, long);
+extern long divide_u64(long, long);
 long timer_ticks(void);
-long func_00130760(long, long);
+long divide_u64(long, long);
 
 /* localdecomp:start func_L39_006D05A0 */
 typedef struct {
@@ -77,7 +70,7 @@ typedef struct {
 } RetryListsState;
 
 long timer_ticks(void);
-long func_00130760(long, long);
+long divide_u64(long, long);
 s32 mp_clan_request_members(u8 *);
 s32 mp_clan_request_messages(u8 *);
 s32 mp_clan_request_sent_invites(u8 *);
@@ -90,51 +83,53 @@ extern u8 mp_clan_skill_update_gate;
 extern s32 mp_menu_frame_depth __attribute__((section(".data")));
 extern s32 mp_menu_frame_simple_depth __attribute__((section(".data")));
 
-/* mp_clan_retry_lists: (clan) Retry clan lists pending for more than 15 seconds and service
- * deferred member notifications. Return 0 if any request expired, otherwise 1. */
+/*
+ * Retry clan lists pending for more than 15 seconds and service deferred member notifications.
+ * Return 0 if any request expired, otherwise 1.
+ */
 s32 mp_clan_retry_lists(RetryListsState *clan) {
     s32 result = 1;
     RetryListsPage *members;
 
     if (clan->membersActive != 0 && clan->membersPending != 0
-        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->membersStartedAt >= 15001) {
+        && (s32)divide_u64(timer_ticks(), 0x24000) - clan->membersStartedAt >= 15001) {
         clan->membersPending = 0;
         result = 0;
         mp_clan_request_members((u8 *)clan);
     }
     if (clan->messagesActive != 0 && clan->messagesPending != 0
-        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->messagesStartedAt >= 15001) {
+        && (s32)divide_u64(timer_ticks(), 0x24000) - clan->messagesStartedAt >= 15001) {
         clan->messagesPending = 0;
         result = 0;
         mp_clan_request_messages((u8 *)clan);
     }
     if (clan->sentActive != 0 && clan->sentPending != 0
-        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->sentStartedAt >= 15001) {
+        && (s32)divide_u64(timer_ticks(), 0x24000) - clan->sentStartedAt >= 15001) {
         clan->sentPending = 0;
         result = 0;
         mp_clan_request_sent_invites((u8 *)clan);
     }
     if (clan->invitesActive != 0 && clan->invitesPending != 0
-        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->invitesStartedAt >= 15001) {
+        && (s32)divide_u64(timer_ticks(), 0x24000) - clan->invitesStartedAt >= 15001) {
         clan->invitesPending = 0;
         result = 0;
         mp_clan_request_invitations((u8 *)clan);
     }
     /* Retry the ladder from rank one with the saved stat and type. */
     if (clan->ladderActive != 0 && clan->ladderPending != 0
-        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->ladderStartedAt >= 15001) {
+        && (s32)divide_u64(timer_ticks(), 0x24000) - clan->ladderStartedAt >= 15001) {
         clan->ladderPending = 0;
         result = 0;
         mp_clan_request_ranks(clan, clan->statId, clan->ladderType, 1);
     }
     if (clan->challengesActive != 0 && clan->challengesPending != 0
-        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->challengesStartedAt >= 15001) {
+        && (s32)divide_u64(timer_ticks(), 0x24000) - clan->challengesStartedAt >= 15001) {
         clan->challengesPending = 0;
         result = 0;
         mp_clan_request_challenges(clan, clan->challengeFilter, clan->challengeStatus);
     }
     if (clan->historyActive != 0 && clan->historyPending != 0
-        && (s32)func_00130760(timer_ticks(), 0x24000) - clan->historyStartedAt >= 15001) {
+        && (s32)divide_u64(timer_ticks(), 0x24000) - clan->historyStartedAt >= 15001) {
         clan->historyPending = 0;
         result = 0;
         mp_clan_request_history(clan, clan->historyFilter);

@@ -1,38 +1,40 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/shared_weapons_records.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u128_t v0, v1, v2;
-    u128_t matrix[3];
-} DomeBlastOrientation;
-
-typedef struct __attribute__((packed)) { s32 values[2]; } Pair;
 
 /* localdecomp:start func_L39_00520350 */
 extern s32 entity_slot_is_held(s32, s32);
-extern void moby_remove(char *);
+extern void moby_remove(struct Moby *);
 extern s32 sphere_frustum_classify(char *, f32);
-extern void mp_blast_dome_outer_draw(char *);
-extern void mp_blast_dome_inner_draw(char *);
+extern void mp_blast_dome_outer_draw(struct Moby *);
+extern void mp_blast_dome_inner_draw(struct Moby *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x28];
+    /* 0x28 */ s32 slot;
+} MpDomeBlastDrawVars;
+
 
 /* Draw callback of the dome explosion: removes it if its entity slot is no longer held,
    otherwise draws the two shock domes when the moby is in view. */
-void mp_dome_blast_draw(char *moby)
+void mp_dome_blast_draw(struct Moby *moby)
 {
     char local[16];
     s32 result;
 
-    if (*(s32 *)(moby + 0x68) == 0)
+    if (moby->pvar == 0)
         return;
-    result = entity_slot_is_held(*(s16 *)(moby + 0xAA), *(s32 *)(*(s32 *)(moby + 0x68) + 0x28));
+    result = entity_slot_is_held(moby->oclass, ((MpDomeBlastDrawVars *)moby->pvar)->slot);
     if (result == 0) {
         moby_remove(moby);
         return;
     }
-    *(u128_t *)local = *(u128_t *)(moby + 0x10);
-    *(f32 *)(local + 0xC) = 2.0f;
+    *(vu0_q *)local = *(vu0_q *)&moby->position;
+    ((struct SniperBeamRecord *)local)->unk_00.w = 2.0f;
     result = sphere_frustum_classify(local, 100.0f);
     if (result == -1)
         return;

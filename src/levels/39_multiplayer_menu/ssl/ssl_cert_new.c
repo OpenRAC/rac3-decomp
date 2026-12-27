@@ -1,24 +1,28 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_004C3428 */
 s32 mp_memset();
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 void *CRYPTO_malloc(s32);
 
-/* ssl_cert_new: Allocate a zeroed certificate container with its first key slot active and one
- * reference. Return null on failure. */
+/*
+ * Allocate a zeroed certificate container with its first key slot active and one reference. Return
+ * null on failure.
+ */
 void *ssl_cert_new(void) {
-    void *cert;
+    struct CryptoAttrsNewAttrs *cert;
     cert = CRYPTO_malloc(0x70);
     if (cert == 0) {
         ERR_put_error(0x14, 0xA3, 0x21, 0, 0);
         return 0;
     }
     mp_memset(cert, 0, 0x70);
-    *(void **)((u8 *)cert + 4) = (u8 *)cert + 0x40;
-    *(s32 *)((u8 *)cert + 0x6C) = 1;
+    cert->unk_04 = cert->unk_40;
+    cert->unk_6C = 1;
     return cert;
 }
 /* localdecomp:end func_L39_004C3428 */
@@ -51,8 +55,10 @@ extern void ssl_dispatch_key_free(void *);
 extern void sk_pop_free(void *, void (*)(void *));
 extern void CRYPTO_free(void *);
 
-/* ssl_cert_free: Drop a reference to container. Free its temporary keys, certificates and
- * private keys on the last release. */
+/*
+ * struct CheckpointLiveRecord a reference to container. Free its temporary keys, certificates and private keys on the
+ * last release.
+ */
 void ssl_cert_free(void *container) {
     SslCertContainer *cert = container;
     s32 refs;
@@ -92,7 +98,7 @@ void ssl_cert_free(void *container) {
 /* localdecomp:end func_L39_004C3498 */
 
 /* localdecomp:start func_L39_004C35C8 */
-/* ssl_set_peer_cert_type: Store the negotiated certificate type in type_slot and return 1. */
+/* Store the negotiated certificate type in type_slot and return 1. */
 s32 ssl_set_peer_cert_type(s32 *type_slot, s32 cert_type) {
     *type_slot = cert_type;
     return 1;
@@ -123,11 +129,12 @@ typedef struct SslVerifyConnection {
 
 extern s32 ssl_dispatch_custom_verify(void *, void *, s32, s32, void *);
 extern s32 ssl_dispatch_chain_verify(void *, void *, s32, s32, s32, void *);
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void err_clear_error(void);
 
-/* ssl_verify_peer_chain: Check chain using the application verifier or certificate store of ssl.
- * Save the verification status and return the verifier result. */
+/*
+ * Check chain using the application verifier or certificate store of ssl. Save the verification
+ * status and return the verifier result.
+ */
 s32 ssl_verify_peer_chain(SslVerifyConnection *ssl, SslPeerCertChain *chain) {
     SslVerifySettings *ctx;
     s32 result;

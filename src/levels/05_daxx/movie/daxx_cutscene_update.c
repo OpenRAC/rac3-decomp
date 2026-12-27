@@ -3,10 +3,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_movie.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L05_0041DF08 */
-typedef struct { u8 pad0[0x30]; s32 f30; u8 pad34[0x44 - 0x34]; s16 count; u8 pad46[0x1A0 - 0x46]; u8 *mobys[1]; } PlayingSceneViewUs;
-extern PlayingSceneViewUs daxx_playing_scene;
+extern CutscenePlayback daxx_playing_scene;
 extern u8 *ship_part_mobys_daxx[];
 extern s32 level_current;
 __asm__(".extern D_L05_001D6A90, 4");
@@ -27,18 +29,18 @@ extern void moby_group_share_lighting(void);
 void daxx_cutscene_update(void)
 {
     s32 i;
-    u8 *moby;
+    struct Moby *moby;
     s16 class_id;
     s32 j;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < daxx_playing_scene.count; i++) {
-        moby = daxx_playing_scene.mobys[i];
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
-            *(u16 *)(moby + 0x34) |= 0x800;
+    for (i = 0; i < daxx_playing_scene.actor_count; i++) {
+        moby = daxx_playing_scene.actors[i];
+        if (moby != 0 && moby->oclass == 0xE29) {
+            moby->mode_flags |= 0x800;
         }
-        if (*(s16 *)(moby + 0xAA) == 0xD54) {
-            moby[0x63] = 0;
+        if (moby->oclass == 0xD54) {
+            moby->metal_dist = 0;
             for (j = 0; ship_part_mobys_daxx[j] != 0; j++) {
                 if (ship_part_mobys_daxx[j][0x63] != 0) {
                     ship_part_mobys_daxx[j][0x63] = 1;
@@ -48,10 +50,10 @@ void daxx_cutscene_update(void)
             draw_callback_add(draw_ship_glass, moby);
         }
         if (moby != 0) {
-            class_id = *(s16 *)(moby + 0xAA);
+            class_id = moby->oclass;
             if (class_id == 0xFA0) {
-                if (*(u8 **)(moby + 0x68) != 0) {
-                    moby_colour_pulse(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
+                if (moby->pvar != 0) {
+                    moby_colour_pulse(moby, (u8 *)moby->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
                 }
             } else if (class_id == 0x1DEE || class_id == 0x19BC) {
                 moby_colour_pulse(moby, &daxx_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.038397245f);
@@ -64,7 +66,7 @@ void daxx_cutscene_update(void)
             }
         }
     }
-    if (level_current == 5 && daxx_playing_scene.f30 == 4) {
+    if (level_current == 5 && daxx_playing_scene.slot == 4) {
         moby_group_share_lighting();
     }
 }

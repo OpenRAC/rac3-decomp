@@ -2,9 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_AUDIO_TRANSITION_SOUND_BANKS_UNLOAD_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_AUDIO_TRANSITION_SOUND_BANKS_UNLOAD_H
 
-#undef transition_load_started_003BBD20
-#define transition_load_started_003BBD20 D_001D4B4C_003BBD20
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
+#undef transition_load_started
+#define transition_load_started D_001D4B4C_003BBD20
 
 #endif

@@ -1,14 +1,17 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 /* localdecomp:start func_L39_004BD350 */
 extern void dnas_block_info(u32, s32 *, s32 *, s32 *);
 extern void dnas_block_exit(s32, s32, s32, s32, s32, s32);
 extern void dnas_block_entry(s32, s32, s32, s32, s32, s32);
 extern void mp_flush_cache(s32);
 
-/* dnas_block_driver: Handle entry or exit at a protected block boundary. The tags describe the
- * range and flags identify the block and direction. */
+/*
+ * Handle entry or exit at a protected block boundary. The tags describe the range and flags
+ * identify the block and direction.
+ */
 void dnas_block_driver(s32 boundary, s32 length_tag, s32 selector, u32 flags) {
     s32 record[3];
     s32 length = length_tag ^ selector;
@@ -31,18 +34,23 @@ void dnas_block_driver(s32 boundary, s32 length_tag, s32 selector, u32 flags) {
 /* localdecomp:end func_L39_004BD350 */
 
 /* localdecomp:start func_L39_004BD428 */
-typedef struct { u32 key; s32 offset; } DnasBlockIndexEntry;
-typedef struct { s32 count; DnasBlockIndexEntry entries[1]; } DnasBlockIndex;
+typedef struct {
+    /* 0x00 */ u32 key;
+    /* 0x04 */ s32 offset;
+} DnasBlockIndexEntry;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ DnasBlockIndexEntry entries[1];
+} DnasBlockIndex;
 extern DnasBlockIndex dnas_block_key_table __attribute__((section(".sdata")));
 
-/* dnas_block_info: Look up the block ID and fill the offset, count and entries outputs. Clear
- * them when absent. */
+/* Look up the block ID and fill the offset, count and entries outputs. Clear them when absent. */
 void dnas_block_info(u32 id, s32 *offset, s32 *count, s32 *entries) {
     DnasBlockIndex *table;
     u32 zero = 0;
     s32 record_offset;
     s32 i;
-    s32 *record = 0;
+    struct DnasBlockInfoRecord *record = 0;
     DnasBlockIndex *header;
     if (id > zero) {
         table = &dnas_block_key_table;
@@ -56,12 +64,12 @@ void dnas_block_info(u32 id, s32 *offset, s32 *count, s32 *entries) {
             }
         }
         if (record_offset >= 0) {
-            record = (s32 *)header;
-            record = (s32 *)&((DnasBlockIndex *)record)->entries[((DnasBlockIndex *)record)->count];
-            record = (s32 *)((u8 *)record + record_offset);
-            *offset = record[0];
-            *count = record[1];
-            *entries = (s32)&record[2];
+            record = (struct DnasBlockInfoRecord *)header;
+            record = (struct DnasBlockInfoRecord *)&((DnasBlockIndex *)record)->entries[record->unk_00];
+            record = (struct DnasBlockInfoRecord *)((u8 *)record + record_offset);
+            *offset = record->unk_00;
+            *count = record->unk_04;
+            *entries = (s32)&record->unk_08;
             return;
         }
     }

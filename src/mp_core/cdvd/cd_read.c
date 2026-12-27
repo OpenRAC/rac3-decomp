@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -7,11 +8,10 @@
 extern volatile int mp_cd_normal_lock;
 extern volatile int mp_cd_busy;
 extern volatile int mp_cd_command;
-typedef struct { u8 pad[0x24]; s32 server; } CdNormalRpcClient;
 extern s32 func_00126280(s32);
 extern volatile s32 mp_cd_normal_lock;
 extern s32 mp_cd_debug;
-extern CdNormalRpcClient mp_cd_normal_client;
+extern struct MpCdNormalClient mp_cd_normal_client;
 extern void func_001293E0();
 extern s32 sce_sif_call_rpc();
 extern int mp_cd_debug;
@@ -33,9 +33,10 @@ extern s32 mp_cd_read_result;
 extern char mp_cd_read_start_message[];
 extern char mp_cd_read_sent_message[];
 
-/* mp_sce_cd_read: Start an asynchronous read of sectors from firstSector into buffer using
- * mode. Return one when submitted or zero on failure. The callback repairs partial cache
- * lines. */
+/*
+ * Start an asynchronous read of sectors from firstSector into buffer using mode. Return one when
+ * submitted or zero on failure. The callback repairs partial cache lines.
+ */
 s32 mp_sce_cd_read(s32 firstSector, s32 sectors, s32 buffer, u8 *mode)
 {
     extern s32 cd_check_read_ready();

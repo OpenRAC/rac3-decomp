@@ -18,8 +18,10 @@ extern void free_r(void *, void *);
 extern void heap_unlock(void *);
 
 /* localdecomp:start memalign_r */
-/* memalign_r: Allocate bytes from heap with the requested alignment. Carve the aligned region
- * from a larger chunk and free the excess on both sides. Return the new pointer or null. */
+/*
+ * Allocate bytes from heap with the requested alignment. Carve the aligned region from a larger
+ * chunk and free the excess on both sides. Return the new pointer or null.
+ */
 void *memalign_r(void *heap, u32 alignment, u32 bytes) {
     extern u64 func_00130D30(u64, u64);
     void *memory;
@@ -74,12 +76,12 @@ void *memalign_r(void *heap, u32 alignment, u32 bytes) {
 /* localdecomp:end memalign_r */
 
 extern HeapInfo mp_heap_info;
-extern void heap_lock(void *);
-extern void heap_unlock(void *);
 
 /* localdecomp:start heap_update_info */
-/* heap_update_info: Walk the free bins and the top chunk to refresh the block counts and
- * available, allocated and releasable byte totals. */
+/*
+ * Walk the free bins and the top chunk to refresh the block counts and available, allocated and
+ * releasable byte totals.
+ */
 void heap_update_info(void) {
     HeapChunk_001189B0 *bin;
     HeapChunk_001189B0 *chunk;
@@ -104,7 +106,7 @@ void heap_update_info(void) {
 /* localdecomp:end heap_update_info */
 
 /* localdecomp:start mallinfo_r */
-/* mallinfo_r: Update heap statistics under the lock for context and return a copy. */
+/* Update heap statistics under the lock for context and return a copy. */
 HeapInfo mallinfo_r(void *context) {
     HeapInfo snapshot;
 
@@ -118,9 +120,6 @@ HeapInfo mallinfo_r(void *context) {
 
 /* localdecomp:start func_0011C7B8 */
 extern void *mp_libc_context[];
-extern void heap_lock(void *);
-extern void *malloc_r(void *, u32);
-extern void heap_unlock(void *);
 /* malloc: Allocate bytes under the current heap lock. Return a pointer to the payload or null
  * on failure. */
 void *func_0011C7B8(u32 bytes) {
@@ -133,7 +132,6 @@ void *func_0011C7B8(u32 bytes) {
 /* localdecomp:end func_0011C7B8 */
 
 /* localdecomp:start func_0011C810 */
-extern void *mp_libc_context[];
 extern void heap_lock();
 extern void free_r();
 extern void heap_unlock();
@@ -148,17 +146,15 @@ void func_0011C810(void *memory)
 /* localdecomp:end func_0011C810 */
 
 /* localdecomp:start heap_extend_top */
-extern HeapChunk_001189B0 *mp_heap_bins[];
 extern unsigned long mp_heap_top_padding;
-extern void free_r();
 extern char *mp_heap_initial_break;
 extern unsigned long mp_heap_peak_arena;
 extern unsigned long mp_heap_peak_total;
 
-extern HeapInfo mp_heap_info;
-/* heap_extend_top: Ask the system for enough space to satisfy required bytes in context.
- * Extend the top chunk or start a new one after a gap. Leave the allocation decision to the
- * caller. */
+/*
+ * Ask the system for enough space to satisfy required bytes in context. Extend the top chunk or
+ * start a new one after a gap. Leave the allocation decision to the caller.
+ */
 void heap_extend_top(void *context, u32 required)
 {
     extern s32 sbrk_r(s32 *p, s32 a);
@@ -236,12 +232,10 @@ void heap_extend_top(void *context, u32 required)
 /* localdecomp:end heap_extend_top */
 
 /* localdecomp:start malloc_r */
-extern void heap_lock(void *);
-extern void heap_unlock(void *);
-extern void heap_lock();
-extern void heap_unlock();
-/* malloc_r: Find space for bytes in context. Try the free lists and the most recent split
- * before growing the heap. Return the payload after the header or null. */
+/*
+ * Find space for bytes in context. Try the free lists and the most recent split before growing the
+ * heap. Return the payload after the header or null.
+ */
 void *malloc_r(void *context, u32 bytes)
 {
     extern void heap_lock();

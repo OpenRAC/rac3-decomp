@@ -9,7 +9,6 @@ extern void **image_unpacker_init(void **);
 
 extern u8 image_unpacker_vtable[];
 /* localdecomp:start func_003B4658 */
-extern u8 image_unpacker_vtable[];
 
 /* Constructs an image unpacker: state 1 (idle), its vtable and no buffers. Returns it. */
 void **image_unpacker_init(void **unpacker) {

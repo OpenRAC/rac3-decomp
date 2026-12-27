@@ -2,7 +2,6 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_0058A750 (src/levels/shared/L39_0058A5D0.c) */
 /* localdecomp:start func_L39_005895E0 */
 extern s32 D_L39_002405E8_005895E0;
 extern s32 cutscene_scene_time_mp_us[];

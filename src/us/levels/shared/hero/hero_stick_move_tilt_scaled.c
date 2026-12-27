@@ -1,24 +1,27 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L04_004FDD98 (src/levels/shared/L04_004FDD98.c) */
 /* localdecomp:start func_L04_004F9C78 */
-typedef struct { f32 a; f32 b; } F2_004FDD98;
 extern void hero_stick_move(s32, f32);
-extern u8 hero_us[];
+extern struct Hero hero_us;
 extern s32 level_current_us;
-extern F2_004FDD98 D_L04_001DBCD4_004F9C78;
+extern HeroStickMoveTiltScaledView D_L04_001DBCD4_004F9C78;
 __asm__(".extern D_L04_001DBCD4_004F9C78, 16");
 
+/* Applies stick movement and, when the resulting speed is positive, replaces it with a tuned
+   speed scaled by the value at hero +0x2838 (probably stick tilt). Slower by 15% on level 21 in
+   one condition. */
 void hero_stick_move_tilt_scaled_us(void) {
-    u8 *h;
+    struct Hero *h;
     hero_stick_move(0, 1.0f);
-    h = hero_us;
-    if (*(f32 *)(h + 0x1B0) > 0.0f) {
-        *(f32 *)(h + 0x1B0) = D_L04_001DBCD4_004F9C78.b * 0.01666666754f * *(f32 *)(h + 0x2838);
+    h = &hero_us;
+    if (h->speed_target > 0.0f) {
+        h->speed_target = D_L04_001DBCD4_004F9C78.b * 0.01666666754f * h->stick_mag;
     }
-    if (level_current_us == 0x15 && h[0x1479] != 0) {
-        *(f32 *)(h + 0x1B0) *= 0.85f;
+    if (level_current_us == 0x15 && h->walk_slow_flag != 0) {
+        h->speed_target *= 0.85f;
     }
 }
 /* localdecomp:end func_L04_004F9C78 */

@@ -1,9 +1,15 @@
 #include "common.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L30_003A8E10 (src/levels/shared/L30_003A8E10.c): the four edge clamps also scale their second rate (`vidcomic_camera_spring_damping_us`) */
+/*
+ * NTSC-U version of `vidcomic_camera_position`: the four edge clamps also scale their second rate
+ * (`vidcomic_camera_spring_damping_us`).
+ */
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L30_003A8D68.c, which this file was cut from */
 extern s32 vidcomic_hero_view_clamp_enabled_us;
@@ -26,7 +32,7 @@ extern s32 frame_counter_vidcomic_us;
 extern f32 vidcomic_camera_snap_view_margin_us, vidcomic_camera_spring_gain_us, vidcomic_camera_spring_damping_us, vidcomic_camera_spring_max_speed_us, vidcomic_camera_outer_bounds_scale_us, vidcomic_camera_inner_bounds_scale_us, vidcomic_camera_edge_spring_boost_us;
 extern f32 D_L30_001E1BC4_003A7318, D_L30_001E1BC0_003A7318, D_L30_001E1BCC_003A7318, D_L30_001E1BC8_003A7318;
 typedef struct {
-    s32 id;
+    s32 zone;
     u8 pad[0x18];
     f32 weight;
 } VidcomicCameraZone;
@@ -39,7 +45,12 @@ typedef struct {
     VidcomicCameraZone rows[32];
 } VidcomicCameraState;
 
-void vidcomic_camera_position(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
+
+/* Computes the vid-comic camera position: blends the positions of the camera zones the hero is in
+   by depth and weight, springs towards the result, keeps the hero within the view's margins,
+   applies an optional override moby and one-shot x and z limits, and writes it to both vectors.
+   */
+void vidcomic_camera_position_us(struct Moby *m, vu0_v4 *out, vu0_v4 *input, struct Moby *other) {
     extern s32 point_in_shape_group(void *, s32);
     extern s32 func_U_L30_0034C9F8(void *, f32);
     extern void vidcomic_camera_zone_position(void *, void *, void *);
@@ -50,19 +61,19 @@ void vidcomic_camera_position(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
     extern f32 range_fraction_clamped(s32, f32, f32, f32);
     vu0_v4 original, tmp, delta;
     f32 a, b, c, d, e, f, g, h;
-    u8 *hero = hero_us;
-    VidcomicCameraState *v = *(VidcomicCameraState **)(m + 0x68);
+    struct Hero *hero = hero_us;
+    VidcomicCameraState *v = m->pvar;
     s32 i, j, k;
 
     *out = *input;
     v->total_weight = 0;
     original = *input;
-    if (*(s32 *)(hero + 0x25c4) == 159 || *(s32 *)(hero + 0x25c4) == 161 || *(s32 *)(hero + 0x25c4) == 160) return;
+    if (hero->state == 159 || hero->state == 161 || hero->state == 160) return;
     for (i = 0; i < 32; i++) {
-        if (v->rows[i].id != -1 && point_in_shape_group(hero_position_us, v->rows[i].id) && v->rows[i].weight > 0.0f) {
+        if (v->rows[i].zone != -1 && point_in_shape_group(hero_position_us, v->rows[i].zone) && v->rows[i].weight > 0.0f) {
             f32 weight, blend;
             vidcomic_camera_zone_position(&v->rows[i], &tmp, &vidcomic_camera_zone_positions_us[i]);
-            weight = v->rows[i].weight * shape_group_depth_xz(v->rows[i].id, hero_position_us);
+            weight = v->rows[i].weight * shape_group_depth_xz(v->rows[i].zone, hero_position_us);
             blend = weight / (weight + v->total_weight);
             fe_func_0038CE20(&tmp, &tmp, blend);
             fe_func_0038CE20(&v->acc, &v->acc, 1.0f - blend);
@@ -71,7 +82,7 @@ void vidcomic_camera_position(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
         }
     }
     for (i = 0; i < 32; i++) {
-        if (v->rows[i].id != -1 && !point_in_shape_group(hero_position_us, v->rows[i].id)) {
+        if (v->rows[i].zone != -1 && !point_in_shape_group(hero_position_us, v->rows[i].zone)) {
             vidcomic_camera_zone_positions_us[i] = *(vu0_q *)&v->acc;
         }
     }
@@ -85,41 +96,41 @@ void vidcomic_camera_position(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
     }
     if (vidcomic_hero_view_clamp_enabled_us && frame_counter_vidcomic_us > 20) {
         f32 x, z, scale;
-        u8 *hero = hero_us;
+        struct Hero *hero = hero_us;
         vidcomic_view_bounds(&a, &b, &c, &d, vidcomic_camera_outer_bounds_scale_us);
         vidcomic_view_bounds(&e, &f, &g, &h, vidcomic_camera_inner_bounds_scale_us);
         x = out->x - (e + f) * 0.5f;
         z = out->z - (g + h) * 0.5f;
         a += x; b += x; e += x; f += x; c += z; d += z; g += z; h += z;
         tmp = *out;
-        if (*(f32 *)(hero + 0x80) < a) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, *(f32 *)(hero + 0x80), e, a);
-            game_spring(&out->x, &v->vel[0], out->x - (a - *(f32 *)(hero + 0x80)), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+        if (hero->pos.x < a) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, hero->pos.x, e, a);
+            game_spring(&out->x, &v->vel[0], out->x - (a - hero->pos.x), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
-        if (*(f32 *)(hero + 0x88) < c && *(f32 *)(hero + 0x2f8) > 2.0f && *(s32 *)(hero + 0x25c4) != 161) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, *(f32 *)(hero + 0x88), g, c);
-            game_spring(&out->z, &v->vel[2], out->z - (c - *(f32 *)(hero + 0x88)), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+        if (hero->pos.z < c && hero->ground_point.z > 2.0f && hero->state != 161) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, hero->pos.z, g, c);
+            game_spring(&out->z, &v->vel[2], out->z - (c - hero->pos.z), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
         {
-        u8 *hero = hero_us;
-        if (b < *(f32 *)(hero + 0x80)) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, *(f32 *)(hero + 0x80), b, f);
-            game_spring(&out->x, &v->vel[0], out->x + (*(f32 *)(hero + 0x80) - b), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+        struct Hero *hero = hero_us;
+        if (b < hero->pos.x) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, hero->pos.x, b, f);
+            game_spring(&out->x, &v->vel[0], out->x + (hero->pos.x - b), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
-        if (*(f32 *)(hero + 0x88) > d) {
-            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, *(f32 *)(hero + 0x88), d, h);
-            game_spring(&out->z, &v->vel[2], out->z + (*(f32 *)(hero + 0x88) - d), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+        if (hero->pos.z > d) {
+            scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, hero->pos.z, d, h);
+            game_spring(&out->z, &v->vel[2], out->z + (hero->pos.z - d), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
         }
         }
         vec_sub_ba(&delta, out, &tmp);
         for (k = 0; k < 32; k++) {
-            if (v->rows[k].id != -1 && point_in_shape_group(hero_position_us, v->rows[k].id)) {
+            if (v->rows[k].zone != -1 && point_in_shape_group(hero_position_us, v->rows[k].zone)) {
                 vec_add_ab(&vidcomic_camera_zone_positions_us[k], &vidcomic_camera_zone_positions_us[k], &delta);
             }
         }
     }
-    if (vidcomic_camera_override_enabled_us && other && *(u8 **)(other + 0x68)) {
-        *out = *(vu0_v4 *)(*(u8 **)(other + 0x68) + 0xc0);
+    if (vidcomic_camera_override_enabled_us && other && (u8 *)other->pvar) {
+        *out = ((VidcomicCameraPositionVarsView *)other->pvar)->unk_C0;
         v->vel[0] = 0; v->vel[1] = 0; v->vel[2] = 0;
     }
     if (D_L30_001E1BC4_003A7318 > 0.0f) { if (out->x < D_L30_001E1BC4_003A7318) out->x = D_L30_001E1BC4_003A7318; D_L30_001E1BC4_003A7318 = 0.0f; }

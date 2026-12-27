@@ -5,6 +5,9 @@
 
 /* PAL mp_core layouts from the matched accesses in src/mp_core/hud/hud.c. */
 
-typedef struct { s16 palette; s16 image; } HudFrame;
+typedef struct {
+    /* 0x00 */ s16 palette;
+    /* 0x02 */ s16 image;
+} HudFrame;
 
 #endif

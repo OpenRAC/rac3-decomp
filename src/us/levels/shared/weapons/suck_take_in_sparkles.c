@@ -1,21 +1,26 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L01_00363468 (src/levels/shared/L01_0035E450.c): 17 -> 20 */
+/*
+ * NTSC-U version of `suck_take_in_sparkles` in src/levels/shared/weapons/nitro_blast_update.c.
+ * Constants changed from PAL to NTSC-U: 17 -> 20.
+ */
 extern u8 D_L01_001D66B0_003626E0[8];
 
 /* localdecomp:start func_L01_003626E0 */
-extern u8 D_L01_001D66B0_003626E0[8];
 extern u8 *particle_spawn_sparkle(u8 *position, s32 life, s32 colour, s32 roll_kind, s32 spin, void *velocity,
                              s32 delay, f32 size, f32 start_size, f32 unk);
 extern u8 *particle_spawn_burst(u8 *position, s32 life, s32 colour, s32 a3, s32 spin, void *velocity, s32 t2,
                              s32 t3, s16 arg8, s32 arg9, f32 size, f32 start_size);
 
-/* suck_take_in_sparkles: the Suck Cannon taking something in: at the muzzle four orange 0x35
- * sparkles (the Flux's muzzle sparkles) and three 0x5C bursts; D_L01_001D66B0_003626E0 is a zero vector. */
-void suck_take_in_sparkles_us(u8 *moby)
+/*
+ * The Suck Cannon taking something in: at the muzzle four orange 0x35 sparkles (the Flux's muzzle
+ * sparkles) and three 0x5C bursts; D_L01_001D66B0_003626E0 is a zero vector.
+ */
+void suck_take_in_sparkles_us(struct Moby *moby)
 {
-    u8 *muzzle = *(u8 **)(moby + 0x68) + 0x10;
+    u8 *muzzle = (u8 *)moby->pvar + 0x10;
 
     particle_spawn_sparkle(muzzle, 14, 0xBF204080, 2, 4, D_L01_001D66B0_003626E0, 1, 5.25f, 0.1f, 0.0f);
     particle_spawn_sparkle(muzzle, 14, 0xBF2040A0, 2, -4, D_L01_001D66B0_003626E0, 1, 3.75f, 0.1f, 0.0f);

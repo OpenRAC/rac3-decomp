@@ -32,8 +32,10 @@ extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32
 extern void mp_menu_enter(void *);
 extern void mp_local_create_update_map(void *);
 
-/* mp_local_create_open: (screen) Screen 21 (local Create Game). Lay out the five actions and
- * synchronize the map previews and mode choices. */
+/*
+ * Screen 21 (local Create Game). Lay out the five actions and synchronize the map previews and
+ * mode choices.
+ */
 void mp_local_create_open(LocalCreateItemsData *screen)
 {
     s32 i;

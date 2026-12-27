@@ -1,51 +1,48 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero_types.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L01_004F4410 (src/levels/shared/L01_004EF3A8.c): spring gains 0.035f/0.3f/0.001f for PAL's 0.0504f/0.432f/0.00144f, state timer limit 10 for 8 */
+/*
+ * NTSC-U version of `hero_align_to_ground` in src/levels/shared/hero/hero_wall_slide.c: spring
+ * gains 0.035f/0.3f/0.001f for PAL's 0.0504f/0.432f/0.00144f, state timer limit 10 for 8.
+ */
 /* localdecomp:start func_L01_004F0608 */
 #include "vu0.h"
-typedef int s128_004F0608 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad[128];
-    s128_004F0608 out;
-    u8 pad2[9972 - 144];
-    s32 idx;
-    s32 count;
-} St_004F0608;
-extern St_004F0608 hero_us;
-typedef struct {
-    f32 v[4];
-} Vec4f;
-typedef struct { u8 pad[0x218]; s16 h218; u8 pad21A[0x2C0 - 0x21A]; vu0_v4 direction; u8 pad2D0[0x33C - 0x2D0]; f32 f33C; u8 pad340[0x36E - 0x340]; s16 h36E; u8 pad370[0x25F4 - 0x370]; u8 mode; } Hero_004F0608;
-extern void func_003888F0(f32 *, void *, void *);
-extern void func_003886E8(Vec4f *, Vec4f *, f32);
-extern void func_003888C8(void *, void *, void *);
+extern struct Hero hero_us;
+extern void vec4_transform_us(f32 *, void *, void *);
+extern void vec_scale_us(HeroGroundMoveVec4f *, HeroGroundMoveVec4f *, f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern void hero_tilt_toward_up(void *, vu0_q *, void *, f32, f32, f32);
+/* Aligns the hero to the ground normal (or against gravity in gravity mode 2), sprung over
+   several frames. In mode 1, while airborne, it also shifts him so that a point 0.8 units above
+   his feet stays put through the turn. */
 void hero_align_to_ground_us(void) {
     vu0_q matrix[4];
     vu0_v4 dir, before, after, copy;
-    Hero_004F0608 *h = (Hero_004F0608 *)&hero_us;
+    struct Hero *h = (struct Hero *)&hero_us;
     f32 a, b;
     *(vu0_q *)&dir = 0;
     *(vu0_q *)&before = 0;
     *(vu0_q *)&after = 0;
     dir.z = 1.0f;
     after.z = before.z = 0.8f;
-    func_003888F0(&before.x, &before, h);
+    vec4_transform_us(&before.x, &before, h);
     a = 0.035f;
     b = 0.3f;
-    { s32 mode = h->mode;
-    dir = h->direction;
-    if (mode == 2) func_003886E8((Vec4f *)&dir, (Vec4f *)((u8 *)h + 0x2E0), -1.0f); }
-    if (h->mode == 1 && (*(s16 *)((u8 *)h + 0x36E) < 10 || h->f33C < 1.0f))
-        dir = h->direction;
-    if (((Hero_004F0608 *)&hero_us)->h36E != 0 && ((Hero_004F0608 *)&hero_us)->h218 != 0) a = b = 0.001f;
-    h = (Hero_004F0608 *)&hero_us;
-    if (*(s32 *)((u8 *)h + 0x16B0)) func_003888C8((u8 *)h + 0x1630, (u8 *)h + 0x1630, (u8 *)h + 0x40);
+    { s32 mode = h->gravity_mode;
+    dir = h->ground_normal;
+    if (mode == 2) vec_scale_us((HeroGroundMoveVec4f *)&dir, (HeroGroundMoveVec4f *)&h->down, -1.0f); }
+    if (h->gravity_mode == 1 && (h->air_frames < 10 || h->ground_clearance < 1.0f))
+        dir = h->ground_normal;
+    if (hero_us.air_frames != 0 && hero_us.unk_218 != 0) a = b = 0.001f;
+    h = (struct Hero *)&hero_us;
+    if (h->look_cam_mode) vec_rotate_by_matrix_us(&h->look_cam_facing, &h->look_cam_facing, &h->unk_40);
     hero_tilt_toward_up(&dir, matrix, 0, a, b, 0.0f);
-    if (*(s32 *)((u8 *)h + 0x16B0)) func_003888C8((u8 *)h + 0x1630, (u8 *)h + 0x1630, matrix);
-    if (h->mode == 1 && *(s16 *)((u8 *)h + 0x36E) != 0) {
-        func_003888F0(&after.x, &after, matrix);
+    if (h->look_cam_mode) vec_rotate_by_matrix_us(&h->look_cam_facing, &h->look_cam_facing, matrix);
+    if (h->gravity_mode == 1 && h->air_frames != 0) {
+        vec4_transform_us(&after.x, &after, matrix);
         __asm__(
             "lqc2 $vf1, %2\n\t"
             "lqc2 $vf2, %0\n\t"
@@ -57,7 +54,7 @@ void hero_align_to_ground_us(void) {
             "lqc2 $vf2, %1\n\t"
             "vadd.xyz $vf1, $vf1, $vf2\n\t"
             "sqc2 $vf1, %0"
-            : "+m"(*(vu0_v4 *)((u8 *)h + 0x80)), "=m"(copy)
+            : "+m"(h->pos), "=m"(copy)
             : "m"(after), "m"(before)
             : "vf1", "vf2");
     }

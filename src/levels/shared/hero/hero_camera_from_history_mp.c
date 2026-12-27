@@ -3,24 +3,6 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    u8 b0C;
-    u8 b0D;
-    u8 b0E;
-} HeroPositionMessage;
-typedef struct {
-    u8 pad0[4];
-    s32 w4;
-    u8 pad8[0x128 - 8];
-    s32 w128;
-    u8 pad12C[0x170 - 0x12C];
-    s32 w170;
-    u8 pad174[0x7D4 - 0x174];
-    u8 b7D4;
-} HeroPositionNetState;
 
 /* declared by functions of L39_0065D0A0.c, which this file was cut from */
 extern u8 hero_value_decode_table[];
@@ -36,36 +18,35 @@ typedef union CameraPivotBuf {
 
 typedef struct CameraPivotModeView {
     u8 pad0[0x50];
-    struct { u8 pad0[0x86]; s16 h86; } *p50;
+    struct { u8 pad0[0x86]; s16 h86; } *unk_50;
 } CameraPivotModeView;
 
 typedef struct CameraPivotHeroView {
     u8 pad0[0x40];
-    u8 v40[0x10];
+    u8 matrix_z[0x10];
     u8 pad50[0xA0 - 0x50];
-    u8 vA0[0x10];
+    u8 position[0x10];
     u8 padB0[0x1310 - 0xB0];
-    u32 s1310;
+    u32 look_cam_mode;
     u8 pad1314[0x19E4 - 0x1314];
-    u8 b19E4;
+    u8 state;
     u8 pad19E5;
-    u8 b19E6;
+    u8 unk_19E6;
     u8 pad19E7[0x2378 - 0x19E7];
-    s32 a2378[8];
-    s32 s2398;
-    s32 s239C;
-    u8 v23A0[0x10];
-    u8 v23B0[0xC];
-    f32 f23BC;
-    u8 v23C0[0x10];
+    s32 unk_2378[8];
+    s32 unk_2398;
+    s32 unk_239C;
+    u8 camera_pos[0x10];
+    u8 look_angles[0xC];
+    f32 unk_23BC;
+    u8 forward_23C0[0x10];
     u8 pad23D0[0x24FD - 0x23D0];
-    u8 b24FD;
+    u8 unk_24FD;
     u8 pad24FE[0x2530 - 0x24FE];
-    CameraPivotModeView *p2530;
-    struct { u8 pad0[0x568]; s32 s568; } *p2534;
+    CameraPivotModeView *own_camera;
+    struct { u8 pad0[0x568]; s32 s568; } *unk_2534;
 } CameraPivotHeroView;
 
-extern u8 hero_value_decode_table[];
 extern void vec_set_length(s32 a, s32 b, f32 x);
 extern void unpack_angles_mp(void *, void *);
 extern void mat3_from_euler_vu0(void *, void *);
@@ -82,20 +63,20 @@ void hero_camera_from_history_mp(CameraPivotHeroView *ratchet) {
     f32 back_offset;
     f32 z;
 
-    if (ratchet->p2530->p50->h86 != 0x21) {
-        delay_base = ratchet->p2534->s568 - 7;
-        lag_index = ratchet->s2398 - delay_base;
+    if (ratchet->own_camera->unk_50->h86 != 0x21) {
+        delay_base = ratchet->unk_2534->s568 - 7;
+        lag_index = ratchet->unk_2398 - delay_base;
         history_index = lag_index % 8;
-        if (history_index > ratchet->s239C - 1) {
+        if (history_index > ratchet->unk_239C - 1) {
             history_index = 0;
         }
-        if (ratchet->s1310 < 2) {
+        if (ratchet->look_cam_mode < 2) {
             height = 2.0f;
             back_offset = -3.0f;
         } else {
             if (((({
                     u32 r;
-                    u8 *q = &ratchet->b19E4;
+                    u8 *q = &ratchet->state;
                     if (*q == 0) {
                         r = 0;
                     } else {
@@ -118,7 +99,7 @@ void hero_camera_from_history_mp(CameraPivotHeroView *ratchet) {
                 }) ||
                   ({
                     u32 r;
-                    u8 *q = &ratchet->b19E4;
+                    u8 *q = &ratchet->state;
                     if (*q == 0) {
                         r = 0;
                     } else {
@@ -139,15 +120,15 @@ void hero_camera_from_history_mp(CameraPivotHeroView *ratchet) {
                     }
                     r == 0x15;
                 })) &&
-                 ratchet->s1310 == 2) ||
-                ratchet->b24FD != 0) {
+                 ratchet->look_cam_mode == 2) ||
+                ratchet->unk_24FD != 0) {
                 height = 0.6f;
             } else {
                 height = 1.15f;
             }
             if (({
                     u32 r;
-                    u8 *q = &ratchet->b19E6;
+                    u8 *q = &ratchet->unk_19E6;
                     if (*q == 0) {
                         r = 0;
                     } else {
@@ -173,15 +154,15 @@ void hero_camera_from_history_mp(CameraPivotHeroView *ratchet) {
             back_offset = 0.0f;
         }
         z = 0.0f;
-        vec_set_length((s32)ratchet->v23A0, (s32)ratchet->v40, height);
-        vec_add_ab(ratchet->v23A0, ratchet->v23A0, ratchet->vA0);
+        vec_set_length((s32)ratchet->camera_pos, (s32)ratchet->matrix_z, height);
+        vec_add_ab(ratchet->camera_pos, ratchet->camera_pos, ratchet->position);
         if (back_offset != z) {
-            vec_set_length((s32)&work, (s32)ratchet->v23C0, back_offset);
-            vec_add_ab(ratchet->v23A0, ratchet->v23A0, &work);
+            vec_set_length((s32)&work, (s32)ratchet->forward_23C0, back_offset);
+            vec_add_ab(ratchet->camera_pos, ratchet->camera_pos, &work);
         }
-        unpack_angles_mp(ratchet->v23B0, &ratchet->a2378[history_index]);
-        ratchet->f23BC = z;
-        mat3_from_euler_vu0(ratchet->v23C0, ratchet->v23B0);
+        unpack_angles_mp(ratchet->look_angles, &ratchet->unk_2378[history_index]);
+        ratchet->unk_23BC = z;
+        mat3_from_euler_vu0(ratchet->forward_23C0, ratchet->look_angles);
     }
 }
 /* localdecomp:end func_L39_00661488 */

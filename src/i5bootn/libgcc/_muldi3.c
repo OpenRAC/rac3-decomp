@@ -1,3 +1,4 @@
+#include "names/i5bootn.h"
 /* i5bootn: libgcc, L_muldi3 module (__muldi3).
    From GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt
    libgcc.a was: with Sony's ee-gcc 2.9-ee-991111 (@ee29 in
@@ -42,7 +43,7 @@ Boston, MA 02111-1307, USA.  */
 
 /* localdecomp:start func_00804F70 */
 /* __muldi3 */
-DItype func_00804F70 (DItype u, DItype v)
+DItype muldi3_i5bootn (DItype u, DItype v)
 {
   DIunion w;
   DIunion uu, vv;

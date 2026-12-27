@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_004DB660 */
 extern void ssl_clear_cert_methods(void);
@@ -8,7 +9,7 @@ extern s32 ssl_set_cert_option(s32, s32);
 extern void ssl_set_cert_method(s32, void *);
 extern void X509_new(void);
 extern void X509_free(void);
-extern void func_L39_004F20E0(void);
+extern void x509_verify(void);
 extern char D_L39_004F2178[];
 extern char D_L39_004F4460[];
 extern char d2i_x509_decoder[];
@@ -62,15 +63,14 @@ extern char D_L39_004DB5D0[];
 extern char D_L39_004CC078[];
 extern char D_L39_004F18F8[];
 
-/* ssl_register_x509_methods: Enable certificate support and install the numbered X.509 and key
- * callbacks. Return 1. */
+/* Enable certificate support and install the numbered X.509 and key callbacks. Return 1. */
 s32 ssl_register_x509_methods(void) {
     ssl_clear_cert_methods();
     ssl_set_cert_option(0, 1);
     ssl_set_cert_option(1, 1);
     ssl_set_cert_method(0x1, X509_new);
     ssl_set_cert_method(0x2, X509_free);
-    ssl_set_cert_method(0x3, func_L39_004F20E0);
+    ssl_set_cert_method(0x3, x509_verify);
     ssl_set_cert_method(0x4, D_L39_004F2178);
     ssl_set_cert_method(0x5, D_L39_004F4460);
     ssl_set_cert_method(0x6, d2i_x509_decoder);
@@ -130,8 +130,7 @@ s32 ssl_register_x509_methods(void) {
 /* localdecomp:start func_L39_004DBA08 */
 extern char crypto_library_globals[];
 
-/* crypto_get_globals: Return the common library state used for error tables and extension
- * indices. */
+/* Return the common library state used for error tables and extension indices. */
 void *crypto_get_globals(void) {
     return crypto_library_globals;
 }
@@ -155,8 +154,10 @@ typedef struct {
 extern s32 evp_digest_init(void *, s32);
 extern s32 HMAC_Init(void *, u8 *, s32, s32);
 
-/* crypto_digest_begin: Start a digest or HMAC with the optional key. Return zero on success or a
- * library error for setup or key length. */
+/*
+ * Start a digest or HMAC with the optional key. Return zero on success or a library error for
+ * setup or key length.
+ */
 s32 crypto_digest_begin(CryptoDigestOperation *operation, CryptoKeyBytes *key) {
     s32 status = 0;
     u8 *key_data;
@@ -197,8 +198,7 @@ typedef struct {
 extern void HMAC_Update(void *, void *, s32);
 extern void evp_digest_update(void *, void *, u32);
 
-/* crypto_digest_append: Feed length bytes of data to the selected digest or HMAC and return
- * zero. */
+/* Feed length bytes of data to the selected digest or HMAC and return zero. */
 s32 crypto_digest_append(CryptoDigestAppendView_004DBAC0 *operation, void *data, s32 length) {
     if (operation->mode == 3) {
         HMAC_Update(operation->ctx, data, length);
@@ -225,8 +225,10 @@ typedef struct {
 extern s32 HMAC_Final(void *, void *, s32 *);
 extern void evp_digest_final(void *, void *, s32 *);
 
-/* crypto_digest_finish: Write the digest and its length. Return zero on success or a library
- * error if HMAC finalization fails. */
+/*
+ * Write the digest and its length. Return zero on success or a library error if HMAC finalization
+ * fails.
+ */
 s32 crypto_digest_finish(DigestOperation_004DBB00 *operation, void *digest, s32 *length) {
     s32 status = 0;
     if (operation->mode == 3) {
@@ -246,18 +248,28 @@ extern s32 crypto_attrs_set(s32, s32, s32, s32, s32, s32, s32);
 extern void *dh_builtin_method(void);
 extern s32 crypto_method_init(void *, s32, s32, s32, s32);
 
-/* crypto_dh_begin: Bind the random generator and DH method to params. Return zero or an error
- * for missing parameters or context. */
-s32 crypto_dh_begin(void *operation, s32 params) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ void *ctx;
+    /* 0x20 */ u8 pad_20[0x60];
+    /* 0x80 */ s32 unk_80;
+} SslRegisterX509MethodsOperation;
+
+
+/*
+ * Bind the random generator and DH method to params. Return zero or an error for missing
+ * parameters or context.
+ */
+s32 crypto_dh_begin(SslRegisterX509MethodsOperation *operation, s32 params) {
     s32 status = 0;
 
     if (params == 0) {
         status = 0x2721;
-    } else if (*(void **)((char *)operation + 0x1C) == 0) {
+    } else if (operation->ctx == 0) {
         status = 0x2722;
     } else {
         crypto_attrs_set(params, 1, 2, 0, crypto_get_random_method(), 0, 0);
-        crypto_method_init(*(void **)((char *)operation + 0x1C), (s32)dh_builtin_method(), params, 0, 0);
+        crypto_method_init(operation->ctx, (s32)dh_builtin_method(), params, 0, 0);
     }
     return status;
 }
@@ -268,23 +280,25 @@ extern s32 crypto_method_generate_key(void *, s32);
 extern s32 crypto_method_query(void *, s32, s32, s32);
 extern s32 crypto_method_export_public(void *, u8 *, u32 *, u32, s32);
 
-/* crypto_dh_public_value: Generate the public value in out and report its full width in length.
- * Return zero or the library error. */
-s32 crypto_dh_public_value(void *operation, u8 *out, u32 *length) {
+/*
+ * Generate the public value in out and report its full width in length. Return zero or the library
+ * error.
+ */
+s32 crypto_dh_public_value(SslRegisterX509MethodsOperation *operation, u8 *out, u32 *length) {
     u32 width;
     s32 status;
     s32 dst;
     s32 src;
     s32 padding;
 
-    if (*(void **)((char *)operation + 0x1C) == 0) {
+    if (operation->ctx == 0) {
         status = 0x2722;
     } else {
-        status = crypto_method_generate_key(*(void **)((char *)operation + 0x1C), 0);
+        status = crypto_method_generate_key(operation->ctx, 0);
         if (status == 0) {
-            status = crypto_method_query(*(void **)((char *)operation + 0x1C), 0x103, 0, (s32)&width);
+            status = crypto_method_query(operation->ctx, 0x103, 0, (s32)&width);
             if (status == 0) {
-                status = crypto_method_export_public(*(void **)((char *)operation + 0x1C), out, length, width, 0);
+                status = crypto_method_export_public(operation->ctx, out, length, width, 0);
                 if (status == 0) {
                     if (*length < width) {
                         padding = width - *length;
@@ -312,11 +326,12 @@ typedef struct {
     u8 pad[0x1C];
     void *ctx;
 } CryptoDhOperation;
-extern s32 crypto_method_query(void *, s32, s32, s32);
 extern s32 crypto_method_agree(void *, u8 *, u32 *, u32, s32, u32, s32);
 
-/* crypto_dh_agree: Write the shared value and out_len for a full-width peer value. Return zero
- * on success or a library error. */
+/*
+ * Write the shared value and out_len for a full-width peer value. Return zero on success or a
+ * library error.
+ */
 s32 crypto_dh_agree(CryptoDhOperation *operation, s32 peer, u32 peer_len, u8 *out, u32 *out_len) {
     u32 width;
     s32 status;
@@ -354,7 +369,7 @@ s32 crypto_dh_agree(CryptoDhOperation *operation, s32 peer, u32 peer_len, u8 *ou
 /* localdecomp:end func_L39_004DBD20 */
 
 /* localdecomp:start func_L39_004DBE60 */
-/* crypto_null_dh_begin: Stub for a method without initialization. Return zero. */
+/* Stub for a method without initialization. Return zero. */
 s32 crypto_null_dh_begin(void) {
     return 0;
 }
@@ -363,8 +378,7 @@ s32 crypto_null_dh_begin(void) {
 /* localdecomp:start func_L39_004DBE68 */
 extern void *mp_memset(void *, s32, s32);
 
-/* crypto_null_dh_public: Fill out with 128 zero bytes and set length. Return zero or a buffer
- * error. */
+/* Fill out with 128 zero bytes and set length. Return zero or a buffer error. */
 s32 crypto_null_dh_public(void *unused, void *out, s32 *length) {
     if (mp_memset(out, 0, 0x80) == 0) {
         return 0x2711;
@@ -375,10 +389,8 @@ s32 crypto_null_dh_public(void *unused, void *out, s32 *length) {
 /* localdecomp:end func_L39_004DBE68 */
 
 /* localdecomp:start func_L39_004DBEB0 */
-extern void *mp_memset(void *, s32, s32);
 
-/* crypto_null_dh_agree: Ignore the input and supply 256 zero bytes in out with length. Return
- * zero or a buffer error. */
+/* Ignore the input and supply 256 zero bytes in out with length. Return zero or a buffer error. */
 s32 crypto_null_dh_agree(void *unused, void *input, void *input_len, void *out, s32 *length) {
     if (mp_memset(out, 0, 0x100) == 0) {
         return 0x2711;
@@ -396,17 +408,19 @@ typedef struct {
     s32 key_len;
 } CryptoEncryptBeginView_004DBEF8;
 
-/* crypto_encrypt_begin: Start encryption using the key and IV records. Return zero on success or
- * an error for mismatched length or initialization failure. */
-s32 crypto_encrypt_begin(void *operation, s32 *key, s32 *iv) {
+/*
+ * Start encryption using the key and IV records. Return zero on success or an error for mismatched
+ * length or initialization failure.
+ */
+s32 crypto_encrypt_begin(SslRegisterX509MethodsOperation *operation, s32 *key, s32 *iv) {
     s32 key_data = 0;
     if (key != 0) {
         key_data = key[1];
-        if (key_data != 0 && key[0] != (*(CryptoEncryptBeginView_004DBEF8 **)((char *)operation + 0x1C))->key_len) {
+        if (key_data != 0 && key[0] != (((CryptoEncryptBeginView_004DBEF8 *)operation->ctx))->key_len) {
             return 0x2727;
         }
     }
-    if (EVP_EncryptInit(*(void **)((char *)operation + 0x1C), 0, key_data, iv[1]) != 0) {
+    if (EVP_EncryptInit(operation->ctx, 0, key_data, iv[1]) != 0) {
         return 0;
     }
     return 0x2711;
@@ -416,10 +430,9 @@ s32 crypto_encrypt_begin(void *operation, s32 *key, s32 *iv) {
 /* localdecomp:start func_L39_004DBF58 */
 void evp_cipher_update(void *, s32, s32, s32, s32);
 
-/* crypto_encrypt_update: Encrypt complete blocks from length input bytes, set out_len and return
- * zero. */
-s32 crypto_encrypt_update(void *operation, s32 input, s32 length, s32 out, s32 out_len) {
-    evp_cipher_update(*(void **)((u8 *)operation + 0x1C), out, out_len, input, length);
+/* Encrypt complete blocks from length input bytes, set out_len and return zero. */
+s32 crypto_encrypt_update(SslRegisterX509MethodsOperation *operation, s32 input, s32 length, s32 out, s32 out_len) {
+    evp_cipher_update(operation->ctx, out, out_len, input, length);
     return 0;
 }
 /* localdecomp:end func_L39_004DBF58 */
@@ -432,17 +445,19 @@ typedef struct {
     s32 key_len;
 } CryptoDecryptBeginView_004DBF90;
 
-/* crypto_decrypt_begin: Start decryption using the key and IV records. Return zero on success or
- * an error for mismatched length or initialization failure. */
-s32 crypto_decrypt_begin(void *operation, s32 *key, s32 *iv) {
+/*
+ * Start decryption using the key and IV records. Return zero on success or an error for mismatched
+ * length or initialization failure.
+ */
+s32 crypto_decrypt_begin(SslRegisterX509MethodsOperation *operation, s32 *key, s32 *iv) {
     s32 key_data = 0;
     if (key != 0) {
         key_data = key[1];
-        if (key_data != 0 && key[0] != (*(CryptoDecryptBeginView_004DBF90 **)((char *)operation + 0x1C))->key_len) {
+        if (key_data != 0 && key[0] != (((CryptoDecryptBeginView_004DBF90 *)operation->ctx))->key_len) {
             return 0x2727;
         }
     }
-    if (EVP_DecryptInit(*(void **)((char *)operation + 0x1C), 0, key_data, iv[1]) != 0) {
+    if (EVP_DecryptInit(operation->ctx, 0, key_data, iv[1]) != 0) {
         return 0;
     }
     return 0x2711;
@@ -452,16 +467,15 @@ s32 crypto_decrypt_begin(void *operation, s32 *key, s32 *iv) {
 /* localdecomp:start func_L39_004DBFF0 */
 void evp_cipher_update(void *, s32, s32, s32, s32);
 
-/* crypto_decrypt_update: Decrypt complete blocks from length input bytes, set out_len and return
- * zero. */
-s32 crypto_decrypt_update(void *operation, s32 input, s32 length, s32 out, s32 out_len) {
-    evp_cipher_update(*(void **)((u8 *)operation + 0x1C), out, out_len, input, length);
+/* Decrypt complete blocks from length input bytes, set out_len and return zero. */
+s32 crypto_decrypt_update(SslRegisterX509MethodsOperation *operation, s32 input, s32 length, s32 out, s32 out_len) {
+    evp_cipher_update(operation->ctx, out, out_len, input, length);
     return 0;
 }
 /* localdecomp:end func_L39_004DBFF0 */
 
 /* localdecomp:start func_L39_004DC028 */
-/* crypto_null_encrypt_begin: Return success without preparing any cipher state. */
+/* Return success without preparing any cipher state. */
 s32 crypto_null_encrypt_begin(void) {
     return 0;
 }
@@ -470,8 +484,7 @@ s32 crypto_null_encrypt_begin(void) {
 /* localdecomp:start func_L39_004DC030 */
 extern void *mp_memcpy(void *, void *, s32);
 
-/* crypto_null_encrypt_update: Copy len bytes from src to dst unchanged and set out_len. Return
- * zero or a buffer error. */
+/* Copy len bytes from src to dst unchanged and set out_len. Return zero or a buffer error. */
 s32 crypto_null_encrypt_update(void *unused, void *src, s32 len, void *dst, s32 *out_len) {
     if (mp_memcpy(dst, src, len) != 0) {
         *out_len = len;
@@ -482,17 +495,15 @@ s32 crypto_null_encrypt_update(void *unused, void *src, s32 len, void *dst, s32 
 /* localdecomp:end func_L39_004DC030 */
 
 /* localdecomp:start func_L39_004DC078 */
-/* crypto_null_decrypt_begin: Return success without preparing any decryption state. */
+/* Return success without preparing any decryption state. */
 s32 crypto_null_decrypt_begin(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DC078 */
 
 /* localdecomp:start func_L39_004DC080 */
-extern void *mp_memcpy(void *, void *, s32);
 
-/* crypto_null_decrypt_update: Copy len bytes from src to dst unchanged and set out_len. Return
- * zero or a buffer error. */
+/* Copy len bytes from src to dst unchanged and set out_len. Return zero or a buffer error. */
 s32 crypto_null_decrypt_update(void *unused, void *src, s32 len, void *dst, s32 *out_len) {
     if (mp_memcpy(dst, src, len) != 0) {
         *out_len = len;
@@ -503,18 +514,15 @@ s32 crypto_null_decrypt_update(void *unused, void *src, s32 len, void *dst, s32 
 /* localdecomp:end func_L39_004DC080 */
 
 /* localdecomp:start func_L39_004DC0C8 */
-/* crypto_zero_result_begin: Return zero for the initializer paired with the fixed-size zero
- * outputs. */
+/* Return zero for the initializer paired with the fixed-size zero outputs. */
 s32 crypto_zero_result_begin(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DC0C8 */
 
 /* localdecomp:start func_L39_004DC0D0 */
-extern void *mp_memset(void *, s32, s32);
 
-/* crypto_zero_result_128: Write 128 zero bytes to buf and set length. Return zero or a buffer
- * error. */
+/* Write 128 zero bytes to buf and set length. Return zero or a buffer error. */
 s32 crypto_zero_result_128(void *unused, void *buf, s32 *length) {
     if (mp_memset(buf, 0, 0x80) == 0) {
         return 0x2711;
@@ -525,10 +533,8 @@ s32 crypto_zero_result_128(void *unused, void *buf, s32 *length) {
 /* localdecomp:end func_L39_004DC0D0 */
 
 /* localdecomp:start func_L39_004DC118 */
-extern void *mp_memset(void *, s32, s32);
 
-/* crypto_zero_result_256: Ignore the input and write 256 zero bytes to buf with length. Return
- * zero or a buffer error. */
+/* Ignore the input and write 256 zero bytes to buf with length. Return zero or a buffer error. */
 s32 crypto_zero_result_256(void *unused, void *input, void *input_len, void *buf, s32 *length) {
     if (mp_memset(buf, 0, 0x100) == 0) {
         return 0x2711;
@@ -542,8 +548,7 @@ s32 crypto_zero_result_256(void *unused, void *input, void *input_len, void *buf
 s32 crypto_get_random_method(void);
 void crypto_random_mix(s32, s32, s32);
 
-/* crypto_random_seed: Pass the length and bytes in seed to the shared random generator and
- * return zero. */
+/* Pass the length and bytes in seed to the shared random generator and return zero. */
 s32 crypto_random_seed(void *unused, s32 *seed) {
     crypto_random_mix(crypto_get_random_method(), seed[1], seed[0]);
     return 0;
@@ -553,8 +558,10 @@ s32 crypto_random_seed(void *unused, s32 *seed) {
 /* localdecomp:start func_L39_004DC198 */
 extern s32 crypto_random_bytes(s32, s32, s32);
 
-/* crypto_random_fill: Request length bytes in out from the shared generator. Store its result
- * separately and return zero. */
+/*
+ * Request length bytes in out from the shared generator. Store its result separately and return
+ * zero.
+ */
 s32 crypto_random_fill(void *unused, s32 length, s32 out, s32 *result) {
     *result = crypto_random_bytes(crypto_get_random_method(), out, length);
     return 0;
@@ -562,15 +569,14 @@ s32 crypto_random_fill(void *unused, s32 length, s32 out, s32 *result) {
 /* localdecomp:end func_L39_004DC198 */
 
 /* localdecomp:start func_L39_004DC1F0 */
-extern s32 crypto_get_random_method(void);
-extern s32 crypto_attrs_set(s32, s32, s32, s32, s32, s32, s32);
 extern s32 crypto_attrs_find(s32, s32, s32, s32 *, s32 **, s32);
 extern s32 rsa_builtin_method(void);
-extern s32 crypto_method_init(void *, s32, s32, s32, s32);
 
-/* crypto_rsa_public_encrypt_init: Prepare the RSA public encrypt operation with params and the
- * shared random generator. Return setup status or an error for missing or unsupported key data. */
-s32 crypto_rsa_public_encrypt_init(void *operation, s32 params) {
+/*
+ * Prepare the RSA public encrypt operation with params and the shared random generator. Return
+ * setup status or an error for missing or unsupported key data.
+ */
+s32 crypto_rsa_public_encrypt_init(SslRegisterX509MethodsOperation *operation, s32 params) {
     s32 kind;
     s32 *info;
     s32 status;
@@ -579,7 +585,7 @@ s32 crypto_rsa_public_encrypt_init(void *operation, s32 params) {
     if (params == 0) {
         return 0x2721;
     }
-    if (*(void **)((char *)operation + 0x1C) == 0) {
+    if (operation->ctx == 0) {
         return 0x2722;
     }
     status = crypto_attrs_set(params, 1, 2, 0, crypto_get_random_method(), 0, 0);
@@ -594,7 +600,7 @@ s32 crypto_rsa_public_encrypt_init(void *operation, s32 params) {
         return 0x2718;
     }
     if (info[4] == 1) {
-        return crypto_method_init(*(void **)((char *)operation + 0x1C), rsa_builtin_method(), params, 0, 0);
+        return crypto_method_init(operation->ctx, rsa_builtin_method(), params, 0, 0);
     }
     return 0x271B;
 }
@@ -603,23 +609,22 @@ s32 crypto_rsa_public_encrypt_init(void *operation, s32 params) {
 /* localdecomp:start func_L39_004DC2D0 */
 extern s32 crypto_method_public_encrypt(void *, s32, s32, u32, s32, s32, s32);
 
-/* crypto_rsa_public_encrypt: Pass length bytes of input to RSA mode 3 for public encrypt. Return
- * method status with the result in out and out_len. */
-s32 crypto_rsa_public_encrypt(void *operation, s32 input, s32 length, s32 out, s32 out_len) {
-    return crypto_method_public_encrypt(*(void **)((char *)operation + 0x1C), out, out_len, 0xFFFFFFFF, input, length, 0);
+/*
+ * Pass length bytes of input to RSA mode 3 for public encrypt. Return method status with the
+ * result in out and out_len.
+ */
+s32 crypto_rsa_public_encrypt(SslRegisterX509MethodsOperation *operation, s32 input, s32 length, s32 out, s32 out_len) {
+    return crypto_method_public_encrypt(operation->ctx, out, out_len, 0xFFFFFFFF, input, length, 0);
 }
 /* localdecomp:end func_L39_004DC2D0 */
 
 /* localdecomp:start func_L39_004DC310 */
-extern s32 crypto_get_random_method(void);
-extern s32 crypto_attrs_set(s32, s32, s32, s32, s32, s32, s32);
-extern s32 crypto_attrs_find(s32, s32, s32, s32 *, s32 **, s32);
-extern s32 rsa_builtin_method(void);
-extern s32 crypto_method_init(void *, s32, s32, s32, s32);
 
-/* crypto_rsa_public_decrypt_init: Prepare the RSA public decrypt operation with params and the
- * shared random generator. Return setup status or an error for missing or unsupported key data. */
-s32 crypto_rsa_public_decrypt_init(void *operation, s32 params) {
+/*
+ * Prepare the RSA public decrypt operation with params and the shared random generator. Return
+ * setup status or an error for missing or unsupported key data.
+ */
+s32 crypto_rsa_public_decrypt_init(SslRegisterX509MethodsOperation *operation, s32 params) {
     s32 kind;
     s32 *info;
     s32 status;
@@ -628,7 +633,7 @@ s32 crypto_rsa_public_decrypt_init(void *operation, s32 params) {
     if (params == 0) {
         return 0x2721;
     }
-    if (*(void **)((char *)operation + 0x1C) == 0) {
+    if (operation->ctx == 0) {
         return 0x2722;
     }
     status = crypto_attrs_set(params, 1, 2, 0, crypto_get_random_method(), 0, 0);
@@ -643,7 +648,7 @@ s32 crypto_rsa_public_decrypt_init(void *operation, s32 params) {
         return 0x2718;
     }
     if (info[4] == 1) {
-        return crypto_method_init(*(void **)((char *)operation + 0x1C), rsa_builtin_method(), params, 0, 0);
+        return crypto_method_init(operation->ctx, rsa_builtin_method(), params, 0, 0);
     }
     return 0x271B;
 }
@@ -652,23 +657,22 @@ s32 crypto_rsa_public_decrypt_init(void *operation, s32 params) {
 /* localdecomp:start func_L39_004DC3F0 */
 extern s32 crypto_method_public_decrypt(void *, s32, s32, u32, s32, s32, s32);
 
-/* crypto_rsa_public_decrypt: Pass length bytes of input to RSA mode 4 for public decrypt. Return
- * method status with the result in out and out_len. */
-s32 crypto_rsa_public_decrypt(void *operation, s32 input, s32 length, s32 out, s32 out_len) {
-    return crypto_method_public_decrypt(*(void **)((char *)operation + 0x1C), out, out_len, 0xFFFFFFFF, input, length, 0);
+/*
+ * Pass length bytes of input to RSA mode 4 for public decrypt. Return method status with the
+ * result in out and out_len.
+ */
+s32 crypto_rsa_public_decrypt(SslRegisterX509MethodsOperation *operation, s32 input, s32 length, s32 out, s32 out_len) {
+    return crypto_method_public_decrypt(operation->ctx, out, out_len, 0xFFFFFFFF, input, length, 0);
 }
 /* localdecomp:end func_L39_004DC3F0 */
 
 /* localdecomp:start func_L39_004DC430 */
-extern s32 crypto_get_random_method(void);
-extern s32 crypto_attrs_set(s32, s32, s32, s32, s32, s32, s32);
-extern s32 crypto_attrs_find(s32, s32, s32, s32 *, s32 **, s32);
-extern s32 rsa_builtin_method(void);
-extern s32 crypto_method_init(void *, s32, s32, s32, s32);
 
-/* crypto_rsa_private_encrypt_init: Prepare the RSA private encrypt operation with params and the
- * shared random generator. Return setup status or an error for missing or unsupported key data. */
-s32 crypto_rsa_private_encrypt_init(void *operation, s32 params) {
+/*
+ * Prepare the RSA private encrypt operation with params and the shared random generator. Return
+ * setup status or an error for missing or unsupported key data.
+ */
+s32 crypto_rsa_private_encrypt_init(SslRegisterX509MethodsOperation *operation, s32 params) {
     s32 kind;
     s32 *info;
     s32 status;
@@ -677,7 +681,7 @@ s32 crypto_rsa_private_encrypt_init(void *operation, s32 params) {
     if (params == 0) {
         return 0x2721;
     }
-    if (*(void **)((char *)operation + 0x1C) == 0) {
+    if (operation->ctx == 0) {
         return 0x2722;
     }
     status = crypto_attrs_set(params, 1, 2, 0, crypto_get_random_method(), 0, 0);
@@ -692,7 +696,7 @@ s32 crypto_rsa_private_encrypt_init(void *operation, s32 params) {
         return 0x2718;
     }
     if (info[4] == 1) {
-        return crypto_method_init(*(void **)((char *)operation + 0x1C), rsa_builtin_method(), params, 0, 0);
+        return crypto_method_init(operation->ctx, rsa_builtin_method(), params, 0, 0);
     }
     return 0x271B;
 }
@@ -701,23 +705,22 @@ s32 crypto_rsa_private_encrypt_init(void *operation, s32 params) {
 /* localdecomp:start func_L39_004DC510 */
 extern s32 crypto_method_private_encrypt(void *, s32, s32, u32, s32, s32, s32);
 
-/* crypto_rsa_private_encrypt: Pass length bytes of input to RSA mode 1 for private encrypt.
- * Return method status with the result in out and out_len. */
-s32 crypto_rsa_private_encrypt(void *operation, s32 input, s32 length, s32 out, s32 out_len) {
-    return crypto_method_private_encrypt(*(void **)((char *)operation + 0x1C), out, out_len, 0xFFFFFFFF, input, length, 0);
+/*
+ * Pass length bytes of input to RSA mode 1 for private encrypt. Return method status with the
+ * result in out and out_len.
+ */
+s32 crypto_rsa_private_encrypt(SslRegisterX509MethodsOperation *operation, s32 input, s32 length, s32 out, s32 out_len) {
+    return crypto_method_private_encrypt(operation->ctx, out, out_len, 0xFFFFFFFF, input, length, 0);
 }
 /* localdecomp:end func_L39_004DC510 */
 
 /* localdecomp:start func_L39_004DC550 */
-extern s32 crypto_get_random_method(void);
-extern s32 crypto_attrs_set(s32, s32, s32, s32, s32, s32, s32);
-extern s32 crypto_attrs_find(s32, s32, s32, s32 *, s32 **, s32);
-extern s32 rsa_builtin_method(void);
-extern s32 crypto_method_init(void *, s32, s32, s32, s32);
 
-/* crypto_rsa_private_decrypt_init: Prepare the RSA private decrypt operation with params and the
- * shared random generator. Return setup status or an error for missing or unsupported key data. */
-s32 crypto_rsa_private_decrypt_init(void *operation, s32 params) {
+/*
+ * Prepare the RSA private decrypt operation with params and the shared random generator. Return
+ * setup status or an error for missing or unsupported key data.
+ */
+s32 crypto_rsa_private_decrypt_init(SslRegisterX509MethodsOperation *operation, s32 params) {
     s32 kind;
     s32 *info;
     s32 status;
@@ -726,7 +729,7 @@ s32 crypto_rsa_private_decrypt_init(void *operation, s32 params) {
     if (params == 0) {
         return 0x2721;
     }
-    if (*(void **)((char *)operation + 0x1C) == 0) {
+    if (operation->ctx == 0) {
         return 0x2722;
     }
     status = crypto_attrs_set(params, 1, 2, 0, crypto_get_random_method(), 0, 0);
@@ -741,7 +744,7 @@ s32 crypto_rsa_private_decrypt_init(void *operation, s32 params) {
         return 0x2718;
     }
     if (info[4] == 1) {
-        return crypto_method_init(*(void **)((char *)operation + 0x1C), rsa_builtin_method(), params, 0, 0);
+        return crypto_method_init(operation->ctx, rsa_builtin_method(), params, 0, 0);
     }
     return 0x271B;
 }
@@ -750,10 +753,12 @@ s32 crypto_rsa_private_decrypt_init(void *operation, s32 params) {
 /* localdecomp:start func_L39_004DC630 */
 extern s32 crypto_method_private_decrypt(void *, s32, s32, u32, s32, s32, s32);
 
-/* crypto_rsa_private_decrypt: Pass length bytes of input to RSA mode 2 for private decrypt.
- * Return method status with the result in out and out_len. */
-s32 crypto_rsa_private_decrypt(void *operation, s32 input, s32 length, s32 out, s32 out_len) {
-    return crypto_method_private_decrypt(*(void **)((char *)operation + 0x1C), out, out_len, 0xFFFFFFFF, input, length, 0);
+/*
+ * Pass length bytes of input to RSA mode 2 for private decrypt. Return method status with the
+ * result in out and out_len.
+ */
+s32 crypto_rsa_private_decrypt(SslRegisterX509MethodsOperation *operation, s32 input, s32 length, s32 out, s32 out_len) {
+    return crypto_method_private_decrypt(operation->ctx, out, out_len, 0xFFFFFFFF, input, length, 0);
 }
 /* localdecomp:end func_L39_004DC630 */
 
@@ -772,14 +777,15 @@ typedef struct {
     s32 key_override;
 } CipherContext_004DC670;
 
-/* crypto_create_triple_des: Allocate cipher state for operation, set a 24-byte key and an 8-byte
- * IV and return setup status. */
-s32 crypto_create_triple_des(void *operation) {
+/*
+ * Allocate cipher state for operation, set a 24-byte key and an 8-byte IV and return setup status.
+ */
+s32 crypto_create_triple_des(SslRegisterX509MethodsOperation *operation) {
     s32 status = crypto_create_cipher(operation);
     if (status == 0) {
-        (*(CipherContext_004DC670 **)((char *)operation + 0x1C))->method->key_len = 0x18;
-        (*(CipherContext_004DC670 **)((char *)operation + 0x1C))->key_override = 0x18;
-        (*(CipherContext_004DC670 **)((char *)operation + 0x1C))->method->iv_len = 8;
+        (((CipherContext_004DC670 *)operation->ctx))->method->key_len = 0x18;
+        (((CipherContext_004DC670 *)operation->ctx))->key_override = 0x18;
+        (((CipherContext_004DC670 *)operation->ctx))->method->iv_len = 8;
     }
     return status;
 }
@@ -802,10 +808,12 @@ typedef struct {
     void **ctx;
 } CryptoCipherOperation;
 
-/* crypto_create_cipher: Replace the cipher context of operation and bind its method. Return zero
- * or an allocation or setup error. */
+/*
+ * Replace the cipher context of operation and bind its method. Return zero or an allocation or
+ * setup error.
+ */
 s32 crypto_create_cipher(void *operation) {
-    CryptoCipherOperation *owner = (CryptoCipherOperation *)operation;
+    CryptoCipherOperation *owner = operation;
     void *method;
 
     if (owner->ctx != 0) {
@@ -829,10 +837,8 @@ s32 crypto_create_cipher(void *operation) {
 /* localdecomp:end func_L39_004DC6C8 */
 
 /* localdecomp:start func_L39_004DC750 */
-extern void evp_cipher_ctx_free(void *);
 
-/* crypto_release_cipher: Free the cipher context held by operation and clear its slot. Return
- * zero. */
+/* Free the cipher context held by operation and clear its slot. Return zero. */
 s32 crypto_release_cipher(void *operation) {
     void **slot = (void **)((char *)operation + 0x1C);
     if (*slot != 0) {
@@ -866,8 +872,10 @@ typedef struct {
     EvpCipherCtxSizes *ctx;
 } CipherOperation_004DC790;
 
-/* crypto_get_cipher_attribute: Write the selected key, IV or block size or effective bit count
- * to out. Return zero or an unknown attribute error. */
+/*
+ * Write the selected key, IV or block size or effective bit count to out. Return zero or an
+ * unknown attribute error.
+ */
 s32 crypto_get_cipher_attribute(CipherOperation_004DC790 *operation, s32 which, void *out) {
     s32 status = 0;
 
@@ -893,20 +901,30 @@ typedef struct {
     u8 b[8];
 } CryptoSetCipherAttributeView_004DC838;
 
-/* crypto_set_cipher_attribute: Set the key, IV or block size or effective bit count from value.
- * Return zero or an unknown attribute error. */
-s32 crypto_set_cipher_attribute(void *operation, s32 which, s32 *value) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x80];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ u8 pad_84[0x4];
+    /* 0x88 */ s64 unk_88;
+} SslRegisterX509MethodsOperationUnk1C;
+
+
+/*
+ * Set the key, IV or block size or effective bit count from value. Return zero or an unknown
+ * attribute error.
+ */
+s32 crypto_set_cipher_attribute(SslRegisterX509MethodsOperation *operation, s32 which, s32 *value) {
     s32 status = 0;
     if (which == 1) {
-        (**(s32 ***)((char *)operation + 0x1C))[2] = *value;
+        (*((s32 **)operation->ctx))[2] = *value;
     } else if (which == 5) {
-        *(s32 *)(*(char **)((char *)operation + 0x1C) + 0x80) = *value;
+        ((SslRegisterX509MethodsOperationUnk1C *)operation->ctx)->unk_80 = *value;
     } else if (which == 6) {
-        (**(s32 ***)((char *)operation + 0x1C))[3] = *value;
+        (*((s32 **)operation->ctx))[3] = *value;
     } else if (which == 10) {
-        (**(s32 ***)((char *)operation + 0x1C))[1] = *value;
+        (*((s32 **)operation->ctx))[1] = *value;
     } else if (which == 8) {
-        *(CryptoSetCipherAttributeView_004DC838 *)(*(char **)((char *)operation + 0x1C) + 0x88) = *(CryptoSetCipherAttributeView_004DC838 *)value;
+        *(CryptoSetCipherAttributeView_004DC838 *)&((SslRegisterX509MethodsOperationUnk1C *)operation->ctx)->unk_88 = *(CryptoSetCipherAttributeView_004DC838 *)value;
     } else {
         status = 0x2722;
     }
@@ -915,7 +933,6 @@ s32 crypto_set_cipher_attribute(void *operation, s32 which, s32 *value) {
 /* localdecomp:end func_L39_004DC838 */
 
 /* localdecomp:start func_L39_004DC8E0 */
-extern s32 crypto_create_cipher(void *);
 
 typedef struct {
     s32 pad0[2];
@@ -929,14 +946,13 @@ typedef struct {
     s32 key_override;
 } CipherContext_004DC8E0;
 
-/* crypto_create_des: Allocate cipher state for operation with 8-byte key and IV lengths and
- * return setup status. */
-s32 crypto_create_des(void *operation) {
+/* Allocate cipher state for operation with 8-byte key and IV lengths and return setup status. */
+s32 crypto_create_des(SslRegisterX509MethodsOperation *operation) {
     s32 status = crypto_create_cipher(operation);
     if (status == 0) {
-        (*(CipherContext_004DC8E0 **)((char *)operation + 0x1C))->method->key_len = 8;
-        (*(CipherContext_004DC8E0 **)((char *)operation + 0x1C))->key_override = 8;
-        (*(CipherContext_004DC8E0 **)((char *)operation + 0x1C))->method->iv_len = 8;
+        (((CipherContext_004DC8E0 *)operation->ctx))->method->key_len = 8;
+        (((CipherContext_004DC8E0 *)operation->ctx))->key_override = 8;
+        (((CipherContext_004DC8E0 *)operation->ctx))->method->iv_len = 8;
     }
     return status;
 }
@@ -958,10 +974,12 @@ typedef struct {
     s32 *ctx;
 } DigestOperation_004DC938;
 
-/* crypto_create_digest: Replace the digest context of operation and select its method. Return
- * zero or an allocation or method error. */
+/*
+ * Replace the digest context of operation and select its method. Return zero or an allocation or
+ * method error.
+ */
 s32 crypto_create_digest(void *operation) {
-    DigestOperation_004DC938 *owner = (DigestOperation_004DC938 *)operation;
+    DigestOperation_004DC938 *owner = operation;
     s32 status;
     s32 method;
     if (owner->ctx != 0) {
@@ -989,10 +1007,8 @@ typedef struct {
     s32 *ctx;
 } CryptoReleaseDigestView_004DC9B0;
 
-extern void hmac_ctx_free(void *);
 
-/* crypto_release_digest: Clear the method and release the digest context of operation. Return
- * zero. */
+/* Clear the method and release the digest context of operation. Return zero. */
 s32 crypto_release_digest(CryptoReleaseDigestView_004DC9B0 *operation) {
     if (operation->ctx != 0) {
         if (*operation->ctx != 0) {
@@ -1006,8 +1022,10 @@ s32 crypto_release_digest(CryptoReleaseDigestView_004DC9B0 *operation) {
 /* localdecomp:end func_L39_004DC9B0 */
 
 /* localdecomp:start func_L39_004DC9F8 */
-/* crypto_get_digest_attribute: Write the selected context value or digest size to out. Return
- * zero or an unknown attribute error. */
+/*
+ * Write the selected context value or digest size to out. Return zero or an unknown attribute
+ * error.
+ */
 s32 crypto_get_digest_attribute(s32 *operation, s32 which, s32 *out) {
     s32 status = 0;
     if (which == 1) {
@@ -1022,8 +1040,10 @@ s32 crypto_get_digest_attribute(s32 *operation, s32 which, s32 *out) {
 /* localdecomp:end func_L39_004DC9F8 */
 
 /* localdecomp:start func_L39_004DCA38 */
-/* crypto_set_digest_attribute: Set the selected context value or digest size from value. Return
- * zero or an unknown attribute error. */
+/*
+ * Set the selected context value or digest size from value. Return zero or an unknown attribute
+ * error.
+ */
 s32 crypto_set_digest_attribute(s32 *operation, s32 which, s32 *value) {
     s32 status = 0;
     if (which == 1) {
@@ -1040,11 +1060,10 @@ s32 crypto_set_digest_attribute(s32 *operation, s32 which, s32 *value) {
 /* localdecomp:start func_L39_004DCA78 */
 extern void *crypto_method_ctx_new(void);
 
-/* crypto_create_key_operation: Allocate the public key context for operation. Return zero or the
- * allocation error. */
-s32 crypto_create_key_operation(void *operation) {
+/* Allocate the public key context for operation. Return zero or the allocation error. */
+s32 crypto_create_key_operation(SslRegisterX509MethodsOperation *operation) {
     void *ctx = crypto_method_ctx_new();
-    *(void **)((char *)operation + 0x1C) = ctx;
+    operation->ctx = ctx;
     if (ctx == 0) {
         return 0x2715;
     }
@@ -1055,10 +1074,9 @@ s32 crypto_create_key_operation(void *operation) {
 /* localdecomp:start func_L39_004DCAB0 */
 extern void crypto_method_ctx_free(void *);
 
-/* crypto_release_key_operation: Release the public key context of operation if allocated and
- * return zero. */
-s32 crypto_release_key_operation(void *operation) {
-    void *ctx = *(void **)((char *)operation + 0x1C);
+/* Release the public key context of operation if allocated and return zero. */
+s32 crypto_release_key_operation(SslRegisterX509MethodsOperation *operation) {
+    void *ctx = operation->ctx;
     if (ctx != 0) {
         crypto_method_ctx_free(ctx);
     }
@@ -1071,10 +1089,10 @@ typedef struct CryptoKeyOperation {
     char _p0[0x1C];
     void *ctx;
 } CryptoKeyOperation;
-extern s32 crypto_method_query(void *, s32, s32, s32);
 
-/* crypto_get_key_size: Query the method size into out for attribute 1. Return its status or an
- * unknown attribute error. */
+/*
+ * Query the method size into out for attribute 1. Return its status or an unknown attribute error.
+ */
 s32 crypto_get_key_size(CryptoKeyOperation *operation, s32 which, s32 out) {
     if (which == 1) {
         return crypto_method_query(operation->ctx, 0x103, 0, out);
@@ -1084,8 +1102,7 @@ s32 crypto_get_key_size(CryptoKeyOperation *operation, s32 which, s32 out) {
 /* localdecomp:end func_L39_004DCAE0 */
 
 /* localdecomp:start func_L39_004DCB20 */
-/* crypto_accept_key_size: Accept attribute 1 without storing it. Return zero for this selector
- * or an error. */
+/* Accept attribute 1 without storing it. Return zero for this selector or an error. */
 s32 crypto_accept_key_size(void *unused, s32 which) {
     if (which == 1) {
         return 0;
@@ -1095,50 +1112,49 @@ s32 crypto_accept_key_size(void *unused, s32 which) {
 /* localdecomp:end func_L39_004DCB20 */
 
 /* localdecomp:start func_L39_004DCB30 */
-/* crypto_no_state_create: Return zero for a method requiring no context allocation. */
+/* Return zero for a method requiring no context allocation. */
 s32 crypto_no_state_create(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DCB30 */
 
 /* localdecomp:start func_L39_004DCB38 */
-/* crypto_no_state_release: Return zero for a method requiring no context cleanup. */
+/* Return zero for a method requiring no context cleanup. */
 s32 crypto_no_state_release(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DCB38 */
 
 /* localdecomp:start func_L39_004DCB40 */
-/* crypto_no_state_get: Report an unsupported attribute with code 0x2722. */
+/* Report an unsupported attribute with code 0x2722. */
 s32 crypto_no_state_get(void) {
     return 0x2722;
 }
 /* localdecomp:end func_L39_004DCB40 */
 
 /* localdecomp:start func_L39_004DCB48 */
-/* crypto_no_state_set: Reject attribute changes with code 0x2722. */
+/* Reject attribute changes with code 0x2722. */
 s32 crypto_no_state_set(void) {
     return 0x2722;
 }
 /* localdecomp:end func_L39_004DCB48 */
 
 /* localdecomp:start func_L39_004DCB50 */
-/* crypto_null_cipher_create: Return zero without allocating state for the zero-size cipher. */
+/* Return zero without allocating state for the zero-size cipher. */
 s32 crypto_null_cipher_create(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DCB50 */
 
 /* localdecomp:start func_L39_004DCB58 */
-/* crypto_null_cipher_release: Return zero without releasing cipher state. */
+/* Return zero without releasing cipher state. */
 s32 crypto_null_cipher_release(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DCB58 */
 
 /* localdecomp:start func_L39_004DCB60 */
-/* crypto_null_cipher_get: Set out to zero for the supported size selectors. Return zero or an
- * unknown attribute error. */
+/* Set out to zero for the supported size selectors. Return zero or an unknown attribute error. */
 s32 crypto_null_cipher_get(void *unused, s32 which, s32 *out) {
     s32 status = 0;
     if (which == 1 || which == 5 || which == 6 || which == 8 || which == 7) {
@@ -1151,8 +1167,7 @@ s32 crypto_null_cipher_get(void *unused, s32 which, s32 *out) {
 /* localdecomp:end func_L39_004DCB60 */
 
 /* localdecomp:start func_L39_004DCBA0 */
-/* crypto_null_cipher_set: Check the size selector without storing a value. Return zero or an
- * unknown attribute error. */
+/* Check the size selector without storing a value. Return zero or an unknown attribute error. */
 s32 crypto_null_cipher_set(void *unused, s32 which) {
     s32 status = 0;
     if (which != 1 && which != 5 && which != 6 && which != 8 && which != 7) {
@@ -1163,22 +1178,21 @@ s32 crypto_null_cipher_set(void *unused, s32 which) {
 /* localdecomp:end func_L39_004DCBA0 */
 
 /* localdecomp:start func_L39_004DCBD8 */
-/* crypto_null_key_create: Return zero without allocating state for the zero-size key method. */
+/* Return zero without allocating state for the zero-size key method. */
 s32 crypto_null_key_create(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DCBD8 */
 
 /* localdecomp:start func_L39_004DCBE0 */
-/* crypto_null_key_release: Return zero without releasing key state. */
+/* Return zero without releasing key state. */
 s32 crypto_null_key_release(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004DCBE0 */
 
 /* localdecomp:start func_L39_004DCBE8 */
-/* crypto_null_key_get: Report zero in out for size selector 1. Return zero or an unknown
- * attribute error. */
+/* Report zero in out for size selector 1. Return zero or an unknown attribute error. */
 s32 crypto_null_key_get(void *unused, s32 which, s32 *out) {
     s32 status = 0;
     if (which == 1) {
@@ -1191,7 +1205,7 @@ s32 crypto_null_key_get(void *unused, s32 which, s32 *out) {
 /* localdecomp:end func_L39_004DCBE8 */
 
 /* localdecomp:start func_L39_004DCC08 */
-/* crypto_null_key_set: Accept size selector 1 and return zero. Reject all others. */
+/* Accept size selector 1 and return zero. Reject all others. */
 s32 crypto_null_key_set(void *unused, s32 which) {
     if (which == 1) {
         return 0;
@@ -1201,15 +1215,14 @@ s32 crypto_null_key_set(void *unused, s32 which) {
 /* localdecomp:end func_L39_004DCC08 */
 
 /* localdecomp:start func_L39_004DCC18 */
-/* crypto_random_create: Return zero without allocating a separate random generator. */
+/* Return zero without allocating a separate random generator. */
 s32 crypto_random_create(void) { return 0; }
 /* localdecomp:end func_L39_004DCC18 */
 
 /* localdecomp:start func_L39_004DCC20 */
-extern s32 crypto_get_random_method(void);
 extern void crypto_random_cleanup(s32);
 
-/* crypto_random_release: Run cleanup on the shared random generator and return zero. */
+/* Run cleanup on the shared random generator and return zero. */
 s32 crypto_random_release(void) {
     crypto_random_cleanup(crypto_get_random_method());
     return 0;
@@ -1217,8 +1230,7 @@ s32 crypto_random_release(void) {
 /* localdecomp:end func_L39_004DCC20 */
 
 /* localdecomp:start func_L39_004DCC48 */
-/* crypto_random_get_attribute: Read generator attribute 12 into out. Return zero or an unknown
- * attribute error. */
+/* Read generator attribute 12 into out. Return zero or an unknown attribute error. */
 s32 crypto_random_get_attribute(s32 **generator, s32 which, s32 *out) {
     s32 status = 0;
     if (which == 12) {
@@ -1231,8 +1243,7 @@ s32 crypto_random_get_attribute(s32 **generator, s32 which, s32 *out) {
 /* localdecomp:end func_L39_004DCC48 */
 
 /* localdecomp:start func_L39_004DCC70 */
-/* crypto_random_set_attribute: Set generator attribute 12 from value. Return zero or an unknown
- * attribute error. */
+/* Set generator attribute 12 from value. Return zero or an unknown attribute error. */
 s32 crypto_random_set_attribute(s32 **generator, s32 which, s32 *value) {
     s32 status = 0;
     if (which == 12) {
@@ -1250,8 +1261,7 @@ typedef struct CryptoAllocateMethodContextView_004DCC98 {
     s32 ctx;
 } CryptoAllocateMethodContextView_004DCC98;
 
-/* crypto_allocate_method_context: Attach a new method context to operation. Return zero or an
- * allocation error. */
+/* Attach a new method context to operation. Return zero or an allocation error. */
 s32 crypto_allocate_method_context(CryptoAllocateMethodContextView_004DCC98 *operation) {
     s32 ctx;
 
@@ -1262,12 +1272,10 @@ s32 crypto_allocate_method_context(CryptoAllocateMethodContextView_004DCC98 *ope
 /* localdecomp:end func_L39_004DCC98 */
 
 /* localdecomp:start func_L39_004DCCD0 */
-extern void crypto_method_ctx_free(void *);
 
-/* crypto_free_method_context: Release the method context of operation if present and return
- * zero. */
-s32 crypto_free_method_context(void *operation) {
-    void *ctx = *(void **)((char *)operation + 0x1C);
+/* Release the method context of operation if present and return zero. */
+s32 crypto_free_method_context(SslRegisterX509MethodsOperation *operation) {
+    void *ctx = operation->ctx;
     if (ctx != 0) {
         crypto_method_ctx_free(ctx);
     }
@@ -1276,8 +1284,7 @@ s32 crypto_free_method_context(void *operation) {
 /* localdecomp:end func_L39_004DCCD0 */
 
 /* localdecomp:start func_L39_004DCD00 */
-/* crypto_method_size_query: Return zero only for selector 1 and an unsupported attribute code
- * otherwise. */
+/* Return zero only for selector 1 and an unsupported attribute code otherwise. */
 s32 crypto_method_size_query(void *unused, s32 which) {
     if (which == 1) {
         return 0;
@@ -1287,8 +1294,7 @@ s32 crypto_method_size_query(void *unused, s32 which) {
 /* localdecomp:end func_L39_004DCD00 */
 
 /* localdecomp:start func_L39_004DCD10 */
-/* crypto_method_size_update: Accept selector 1 without changing state. Return zero or an unknown
- * attribute error. */
+/* Accept selector 1 without changing state. Return zero or an unknown attribute error. */
 s32 crypto_method_size_update(void *unused, s32 which) {
     if (which == 1) {
         return 0;
@@ -1312,8 +1318,10 @@ extern void *d2i_DSAPrivateKey(void *, void *, s32);
 extern void evp_pkey_free(EvpPkey *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* d2i_private_key: Decode the requested RSA or DSA private key from cursor within length bytes.
- * Reuse out if supplied and return the key or null on error. */
+/*
+ * Decode the requested RSA or DSA private key from cursor within length bytes. Reuse out if
+ * supplied and return the key or null on error.
+ */
 EvpPkey *d2i_private_key(s32 type, EvpPkey **out, void *cursor, s32 length) {
     EvpPkey *key;
     s32 base_type;
@@ -1361,25 +1369,7 @@ err:
 /* localdecomp:end func_L39_004DCD20 */
 
 /* localdecomp:start func_L39_004DCE68 */
-typedef struct Asn1Ctx {
-    u8 *p;
-    s32 eos;
-    s32 error;
-    s32 inf;
-    s32 tag;
-    s32 xclass;
-    s64 slen;
-    u8 *max;
-    u8 *q;
-    u8 **pp;
-    s32 line;
-} Asn1Ctx;
 
-typedef struct Asn1String {
-    s32 length;
-    s32 type;
-    u8 *data;
-} Asn1String;
 
 typedef struct DsaKey {
     s32 pad0;
@@ -1398,12 +1388,13 @@ extern void *d2i_ASN1_INTEGER(Asn1String **, u8 **, s64);
 extern void *BN_bin2bn(u8 *, s32, void *);
 extern void ASN1_STRING_free(Asn1String *);
 extern s32 asn1_Finish(Asn1Ctx *);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void dsa_free(DsaKey *);
 
 /* OpenSSL's d2i_DSAPrivateKey; follows `d2i_DSAparams` (d2i_DSAparams) */
-/* d2i_DSAPrivateKey: Decode a DSA private key sequence from up to len bytes at cursor. Update
- * out if present and return the key or null. */
+/*
+ * Decode a DSA private key sequence from up to len bytes at cursor. Update out if present and
+ * return the key or null.
+ */
 void *d2i_DSAPrivateKey(void *out, void *cursor, s32 len) {
     s64 length = len;
     s32 i = 0x82;
@@ -1411,7 +1402,7 @@ void *d2i_DSAPrivateKey(void *out, void *cursor, s32 len) {
     DsaKey *key = 0;
     Asn1Ctx reader;
 
-    reader.pp = (u8 **)cursor;
+    reader.cursor = cursor;
     reader.q = *(u8 **)cursor;
     reader.error = 4;
     if (out == 0 || *(DsaKey **)out == 0) {

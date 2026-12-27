@@ -2,22 +2,14 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_SKY_SHELL_ROTATE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_SKY_SHELL_ROTATE_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef level_frame_counter_003CE1B0
-#define level_frame_counter_003CE1B0 D_001D9D00_003CE1B0
+#undef level_frame_counter
+#define level_frame_counter D_001D9D00_003CE1B0
 #undef sky_data_003CE098
 #define sky_data_003CE098 D_001DA5F0_003CE098
-#undef sky_data_003CE098_003CE1B0
-#define sky_data_003CE098_003CE1B0 D_001DA5F0_003CE098_003CE1B0
-#undef sky_data_003CE1B0
-#define sky_data_003CE1B0 D_001DA5F0_003CE1B0
 #undef sky_data_003CE1B0_003CE1B0
 #define sky_data_003CE1B0_003CE1B0 D_001DA5F0_003CE1B0_003CE1B0
-#undef sky_shell_matrix_003CE1B0
-#define sky_shell_matrix_003CE1B0 D_001DA610_003CE1B0
-#undef sky_last_draw_frame_003CE1B0
-#define sky_last_draw_frame_003CE1B0 D_001DA650_003CE1B0
+#undef sky_last_draw_frame
+#define sky_last_draw_frame D_001DA650_003CE1B0
 #undef sky_shell_rotate_003CE1B0
 #define sky_shell_rotate_003CE1B0 func_003CE098_003CE1B0
 #undef sky_draw_shell

@@ -4,6 +4,10 @@
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/20_final_boss/enemies/final_boss_draw_charge_flare.h"
+#include "pvars/final_boss.h"
+#include "structs/moby.h"
+#include "structs/globals_enemies.h"
+#include "structs/globals_render.h"
 
 /* localdecomp:start func_L20_003D6F30 */
 #include "vu0.h"
@@ -13,14 +17,8 @@ typedef struct {
     s32 c[4];
     u8 pad50[0x40];
 } FinalBossChargeQuad;
-typedef struct {
-    u8 pad0[0x150];
-    s16 h150;
-    s16 h152;
-} S_1CFEC0_003D6F30;
-
 extern vu0_v4 final_boss_game_camera;
-extern S_1CFEC0_003D6F30 screen_state_003D6F30[];
+extern struct ScreenState screen_state_003D6F30[];
 
 extern void moby_point_position(void *, s32, void *);
 extern void screen_flare_draw(void *, s32, s32, f32, f32, f32, f32);
@@ -36,7 +34,7 @@ extern void fx_screen_rect(s32, s32, s32, s32, s32);
 /* Draw callback for the boss's shot charge: draws the flare overlay at point 3 of the moby and,
    while the pvars +0x2F0 timer runs, a camera-facing quad and a faint full-screen tint in the
    shot's color. */
-void final_boss_draw_charge_flare(u8 *moby) {
+void final_boss_draw_charge_flare(struct Moby *moby) {
     vu0_v4 muzzle;
     FinalBossChargeQuad quad;
     vu0_v4 origin;
@@ -47,25 +45,25 @@ void final_boss_draw_charge_flare(u8 *moby) {
     vu0_v4 f;
     vu0_v4 quad_base;
     vu0_v4 t;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct FinalBossDrawChargeFlareVars *pvars = moby->pvar;
     s32 color;
 
     moby_point_position(moby, 3, &muzzle);
-    screen_flare_draw(&muzzle, 0x42, *(s32 *)(pvars + 0x2EC) * 5, 1.0f, 0.0f, 0.0f, 0.9f);
+    screen_flare_draw(&muzzle, 0x42, pvars->unk_2EC * 5, 1.0f, 0.0f, 0.0f, 0.9f);
     origin = muzzle;
     gravity_direction(&origin, &direction, 1);
     vec_sub_ba(&to_camera, &final_boss_game_camera, &origin);
     vec_set_length(&to_camera, &to_camera, 1.0f);
     vec_scale(&d, &direction, 6.0f);
     vec_add_ab(&e, &origin, &d);
-    if (*(s32 *)(pvars + 0x2F0) != 0) {
+    if (pvars->unk_2F0 != 0) {
         quad_base = origin;
         color = -1;
-        if (*(s32 *)(pvars + 0x5E0) == 0) {
+        if (pvars->unk_5E0 == 0) {
             color = 0xFF7C0030;
-        } else if (*(s32 *)(pvars + 0x5E0) == 1) {
+        } else if (pvars->unk_5E0 == 1) {
             color = 0xFF06065C;
-        } else if (*(s32 *)(pvars + 0x5E0) == 2) {
+        } else if (pvars->unk_5E0 == 2) {
             color = 0xFF007C30;
         }
         fx_quad_setup(&quad, 0xB, 0, 0x80);
@@ -86,11 +84,11 @@ void final_boss_draw_charge_flare(u8 *moby) {
         vec_add_ab(&quad.v[2], &e, &f);
         vec_sub_ab(&quad.v[3], &e, &f);
         fx_quad_draw(&quad, 0, 0);
-        if (*(s32 *)(pvars + 0x5E0) == 0) {
+        if (pvars->unk_5E0 == 0) {
             color = 0x207C0030;
-        } else if (*(s32 *)(pvars + 0x5E0) == 1) {
+        } else if (pvars->unk_5E0 == 1) {
             color = 0x2006065C;
-        } else if (*(s32 *)(pvars + 0x5E0) == 2) {
+        } else if (pvars->unk_5E0 == 2) {
             color = 0x20007C30;
         }
         quad.c[3] = color;
@@ -98,16 +96,14 @@ void final_boss_draw_charge_flare(u8 *moby) {
         quad.c[1] = color;
         quad.c[0] = color;
         packet_set_gs_register(0x42, 0x48);
-        fx_screen_rect(0, screen_state_003D6F30->h152, 0, screen_state_003D6F30->h150, quad.c[0]);
+        fx_screen_rect(0, screen_state_003D6F30->height, 0, screen_state_003D6F30->width, quad.c[0]);
     }
 }
 /* localdecomp:end func_L20_003D6F30 */
 
 /* localdecomp:start func_L20_003D7220 */
-typedef struct { u8 pad[0x150]; s16 width,height; } Screen_0036DB78;
-extern Screen_0036DB78 screen_state;
-typedef struct { s32 a,b,buffer; } Buffer_0036DB78;
-extern Buffer_0036DB78 gs_buffer_addresses[1];
+extern struct ScreenState screen_state;
+extern struct GsBufferAddresses gs_buffer_addresses[1];
 extern s32 video_wide_buffer;
 extern s32 final_boss_overlay_rect_texture;
 __asm__(".extern D_L20_001DEC48, 4");
@@ -156,7 +152,7 @@ void screen_flare_draw(void *pos, s32 texture_id, s32 alpha, f32 a, f32 b, f32 c
         final_boss_overlay_rect_v1=0xF0;
     }
     packet_set_gs_register(0x4E, (gs_buffer_addresses[0].buffer >> 13) | 0x01000000UL | 0x100000000UL);
-    packet_set_gs_register(0x42, (long)final_boss_overlay_blend_a | ((long)final_boss_overlay_blend_b<<2) | ((long)final_boss_overlay_blend_c<<4) | ((long)final_boss_overlay_blend_d<<6) | 0x8000000000UL);
+    packet_set_gs_register(0x42, final_boss_overlay_blend_a | ((long)final_boss_overlay_blend_b<<2) | ((long)final_boss_overlay_blend_c<<4) | ((long)final_boss_overlay_blend_d<<6) | 0x8000000000UL);
     append_fullscreen_setup_strips();
     texture=fx_tex0(final_boss_overlay_texture);
     color=(alpha<<24)|0x7F7F7F;
@@ -164,8 +160,8 @@ void screen_flare_draw(void *pos, s32 texture_id, s32 alpha, f32 a, f32 b, f32 c
     fx_screen_rect_textured(screen_state.width,0,-(s32)(screen_state.width*0.5f),(s32)(screen_state.height*0.5f),0,0,255,255,color,texture);
     fx_screen_rect_textured(0,screen_state.height,(s32)(screen_state.width*0.5f),-(s32)(screen_state.height*0.5f),0,0,255,255,color,texture);
     fx_screen_rect_textured(screen_state.width,screen_state.height,-(s32)(screen_state.width*0.5f),-(s32)(screen_state.height*0.5f),0,0,255,255,color,texture);
-    packet_set_gs_register(0x42, (long)final_boss_overlay_blend_a | ((long)final_boss_overlay_blend_b<<2) | ((long)final_boss_overlay_blend_c<<4) | ((long)final_boss_overlay_blend_d<<6) | 0x8000000000UL);
-    packet_set_gs_register(0x42, (long)final_boss_overlay_rect_blend_a | ((long)D_L20_001DEC2C_003D7220<<2) | ((long)D_L20_001DEC30_003D7220<<4) | ((long)D_L20_001DEC34_003D7220<<6) | 0x8000000000UL);
+    packet_set_gs_register(0x42, final_boss_overlay_blend_a | ((long)final_boss_overlay_blend_b<<2) | ((long)final_boss_overlay_blend_c<<4) | ((long)final_boss_overlay_blend_d<<6) | 0x8000000000UL);
+    packet_set_gs_register(0x42, final_boss_overlay_rect_blend_a | ((long)D_L20_001DEC2C_003D7220<<2) | ((long)D_L20_001DEC30_003D7220<<4) | ((long)D_L20_001DEC34_003D7220<<6) | 0x8000000000UL);
     fx_screen_rect_textured(0,0,screen_state.width,screen_state.height,final_boss_overlay_rect_u0,final_boss_overlay_rect_v0,final_boss_overlay_rect_u1,final_boss_overlay_rect_v1,final_boss_overlay_rect_color,fx_tex0(final_boss_overlay_rect_texture));
     packet_set_gs_register(0x4E, 0x01000000UL | (gs_buffer_addresses[0].buffer >> 13));
 }
@@ -212,7 +208,7 @@ extern void fx_strip(s32, void *, void *, void *, s32);
 
 /* Draw callback for the boss's shield (probably): draws a tinted 290-vertex shell around the
    moby, turned toward the camera, then 32 additive quads around it. */
-void final_boss_draw_shield(u8 *moby) {
+void final_boss_draw_shield(struct Moby *moby) {
     FinalBossShieldQuad quad;
     FinalBossShieldBasis basis;
     vu0_v4 to_camera;
@@ -230,7 +226,7 @@ void final_boss_draw_shield(u8 *moby) {
     quad.q[3] = 0x8000000044;
     quad.q[0] = 0;
     packet_set_gs_register(0x47, 0x53001);
-    basis.r[3] = *(vu0_v4 *)(moby + 0x10);
+    basis.r[3] = moby->position;
     basis.r[3].w = 1.0f;
     basis.r[3].z += 2.0f;
     vec_sub_ab(&to_camera, final_boss_camera_position, &basis.r[3]);
@@ -294,8 +290,7 @@ void final_boss_draw_shield(u8 *moby) {
 /* localdecomp:end func_L20_003D7558 */
 
 /* localdecomp:start func_L20_003D7950 */
-typedef struct { u8 pad[0xF8]; u8 *fF8; } S_220258_7950;
-extern S_220258_7950 final_boss_particle_texture_lists;
+extern struct FinalBossParticleTextureLists final_boss_particle_texture_lists;
 extern s32 final_boss_trail_point_counts[] __attribute__((section(".sdata")));
 extern vu0_v4 final_boss_trail_axes[] __attribute__((section(".sdata")));
 extern vu0_v4 final_boss_trail_points[][20];
@@ -317,7 +312,7 @@ extern void vec_jitter(void *, f32);
 extern f32 vec_length(void *);
 typedef struct {
     u8 pad0[2];
-    u8 b2;
+    u8 unk_02;
     u8 pad3;
     s32 color;
     u8 pad8[4];
@@ -329,7 +324,7 @@ extern void fx_l20_ribbon_trail_draw(void *, s32, s32, s32, s32, s32, s32, s32, 
 /* Draw callback for four spark trails circling the boss: rotates each trail head about its axis,
    keeps its length within 10% of the set radius, records up to 20 past positions, adds sparkles
    at the tail end and draws the ribbon. */
-void final_boss_draw_orbit_trails(u8 *moby) {
+void final_boss_draw_orbit_trails(struct Moby *moby) {
     vu0_v4 trail[20];
     vu0_v4 position;
     vu0_v4 delta;
@@ -341,7 +336,7 @@ void final_boss_draw_orbit_trails(u8 *moby) {
     f32 limit;
     FinalBossSparkleParticle *particle;
     vu0_v4 *end;
-    position = *(vu0_v4 *)(moby + 0x10);
+    position = moby->position;
     position.z += 2.0f;
     for (i = 0; i < 4; i++) {
         final_boss_trail_point_counts[i]++;
@@ -375,7 +370,7 @@ void final_boss_draw_orbit_trails(u8 *moby) {
         if (particle != 0) {
             particle->color = final_boss_trail_spark_color | 0xA06565;
             particle->scale = final_boss_trail_spark_scale * 210000.0f;
-            particle->b2 = final_boss_particle_texture_lists.fF8[1];
+            particle->unk_02 = final_boss_particle_texture_lists.unk_F8[1];
         }
         particle = particle_spawn_follow_sparkle(end, 2, 0, 1);
         if (particle != 0) {

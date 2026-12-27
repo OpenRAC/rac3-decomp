@@ -3,12 +3,11 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L39_0058E888 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0058E888;
-typedef struct { V_0058E888 v[4]; u32 c[4]; f32 uv[8]; long t70, t78, t80, t88; } RibbonTrailQuadMp;
-extern V_0058E888 view_camera_mp;
+extern vu0_v4 view_camera_mp;
 extern void fx_quad_setup(void *, s32, s32, long);
 extern f32 rand_range_mp(f32, f32);
 extern s32 mp_rand();
@@ -21,14 +20,14 @@ extern void fx_quad_draw(void *, s32, s32);
 /* Draws a ribbon along a path of points, turned to face the camera, in two layers: a bright core
    and a fainter one 1.5 times as wide. It narrows by a quarter per segment and fades out at the
    last point. The texture runs from u_base in steps of u_step, flipped at random. */
-void ribbon_l39_trail_draw_mp(V_0058E888 *start, V_0058E888 *points, u32 color, s32 point_count, f32 u_base, f32 u_step) {
-    V_0058E888 previous_storage;
-    V_0058E888 *previous = &previous_storage;
+void ribbon_l39_trail_draw_mp(vu0_v4 *start, vu0_v4 *points, u32 color, s32 point_count, f32 u_base, f32 u_step) {
+    vu0_v4 previous_storage;
+    vu0_v4 *previous = &previous_storage;
     RibbonTrailQuadMp core;
     RibbonTrailQuadMp glow;
-    V_0058E888 basis[4];
-    V_0058E888 core_edge;
-    V_0058E888 glow_edge;
+    vu0_v4 basis[4];
+    vu0_v4 core_edge;
+    vu0_v4 glow_edge;
     s32 i;
     f32 lo, hi;
     f32 ua, ub;

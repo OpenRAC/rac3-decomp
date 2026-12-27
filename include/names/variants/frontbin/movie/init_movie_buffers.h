@@ -8,7 +8,5 @@
 #define front_movie_ring_first_size_003A8830 D_001D8004_003A8830
 #undef front_movie_ring_offset_003A8830
 #define front_movie_ring_offset_003A8830 D_001D8010_003A8830
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

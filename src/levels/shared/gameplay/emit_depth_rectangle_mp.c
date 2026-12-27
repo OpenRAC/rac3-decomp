@@ -6,7 +6,6 @@
 extern s32 vram_layout_mp[];
 
 /* localdecomp:start func_L39_0060E6F8 */
-extern s32 vram_layout_mp[];
 
 /* Appends a rectangle at depth z that writes only the alpha channel of the frame, under a depth
    test, to the packet at pp. */

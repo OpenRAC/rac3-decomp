@@ -69,8 +69,10 @@ extern s32 ssl_digest_methods[];
 extern CipherListEntry ssl_cipher_aliases[];
 
 /* from OpenSSL 0.9.4's ssl_create_cipher_list (ssl/ssl_ciph.c), with this build's changes */
-/* ssl_create_cipher_list: Apply the rules in str to the ciphers of ssl_method. Populate
- * preference and ID lists. Return the preference list or null. */
+/*
+ * Apply the rules in str to the ciphers of ssl_method. Populate preference and ID lists. Return
+ * the preference list or null.
+ */
 CipherListStack *ssl_create_cipher_list(CipherListMethod *ssl_method, CipherListStack **cipher_list,
                                CipherListStack **cipher_list_by_id, char *str) {
     CipherListEntry *cipher;

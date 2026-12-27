@@ -1,129 +1,136 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L19_0033ECB8 (src/levels/19_thran_asteroid_belt/L19_0033ECB8.c). */
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
-typedef struct { u8 pad[0x30]; vu0_v4 v; u8 pad2[0x40]; } SliderCuboid;
+#include "structs/thran_asteroid_belt_records.h"
+#include "structs/sound.h"
+#include "structs/cuboid.h"
 typedef struct {
     u8 pad0[0x70];
-    vu0_v4 x70;
-    vu0_v4 x80;
-    s32 x90;
-    s32 x94;
-    s32 x98;
-    s32 x9C;
-    s32 xA0;
-    s32 xA4;
+    vu0_v4 unk_70;
+    vu0_v4 unk_80;
+    s32 unk_90;
+    s32 unk_94;
+    s32 unk_98;
+    s32 unk_9C;
+    s32 unk_A0;
+    s32 unk_A4;
 } TriggeredSliderVars;
 /* localdecomp:start func_L19_0033E0D0 */
 __asm__(".extern D_L19_001DD244, 4");
 extern f32 triggered_slider_ground_offset_thran_us;
-extern SliderCuboid *cuboid_array_thran_us;
+extern Cuboid *cuboid_array_thran_us;
 extern u8 sound_slots_base_us[];
-extern s32 moby_is_triggered(u8 *);
-extern f32 func_003BE7F0(void *, s32, void *, f32);
+extern s32 moby_is_triggered(struct Moby *);
+extern f32 raycast_down_height_us(void *, s32, void *, f32);
 extern void moby_set_state(void *, s32, s32);
-extern s32 func_0039FE80(s32, s32, u8 *);
-extern void func_0039FB08(s32);
-extern void func_003886E8(void *, void *, f32);
-extern s32 func_00388398(void *);
-extern void func_003BF838(u8 *, void *, void *, void *);
+extern s32 moby_play_sound_us(s32, s32, struct Moby *);
+extern void sound_stop_us(s32);
+extern void vec_scale_us(void *, void *, f32);
+extern s32 timer_tick_us(void *);
+extern void moby_record_motion_us(u8 *, void *, void *, void *);
 
-void triggered_slider_update_us(u8 *obj) {
-    TriggeredSliderVars *v = *(TriggeredSliderVars **)(obj + 0x68);
-    u8 *p = obj + 0x10;
+/* Update of a moby that slides between its placed position and a second one (a cuboid's, or a
+   point below derived from the ground height) as it is triggered, over a set number of seconds,
+   with a looping sound while moving and a motion record for whatever rides it. */
+void triggered_slider_update_us(struct Moby *obj) {
+    struct TriggeredSliderVars *v = obj->pvar;
+    u8 *p = &obj->position;
     vu0_v4 save;
     vu0_v4 d;
     f32 r;
 
-    save = *(vu0_v4 *)(obj + 0x10);
-    if (obj[0x21] != 0xFF)
-        v->x98 = moby_is_triggered(obj);
-    switch (obj[0x20]) {
+    save = obj->position;
+    if (obj->group != 0xFF)
+        v->wanted = moby_is_triggered(obj);
+    switch (obj->state) {
     case 0:
-        v->x9C = -1;
-        v->x70 = *(vu0_v4 *)(obj + 0x10);
-        v->x80 = *(vu0_v4 *)(obj + 0x10);
-        if (v->xA4 != -1)
-            v->x80 = cuboid_array_thran_us[v->xA4].v;
+        v->sound_slot = -1;
+        v->home = obj->position;
+        v->away = obj->position;
+        if (v->away_cuboid != -1)
+            v->away = cuboid_array_thran_us[v->away_cuboid].position;
         else
-            v->x80.z = func_003BE7F0(p, 0, 0, 0.5f)
-                + triggered_slider_ground_offset_thran_us * *(f32 *)(obj + 0x2C) / *(f32 *)(*(u8 **)(obj + 0x24) + 0x24);
-        v->x94 = (f32)v->x94 * 60.0f;
-        v->x98 = v->x90;
-        if (v->x98 != 0) {
-            *(vu0_v4 *)(obj + 0x10) = v->x70;
-            v->xA0 = v->x94;
+            v->away.z = raycast_down_height_us(p, 0, 0, 0.5f)
+                + triggered_slider_ground_offset_thran_us * obj->scale / obj->pclass->scale;
+        v->move_ticks = (f32)v->move_ticks * 60.0f;
+        v->wanted = v->start_on;
+        if (v->wanted != 0) {
+            obj->position = v->home;
+            v->progress = v->move_ticks;
         } else {
-            *(vu0_v4 *)(obj + 0x10) = v->x80;
-            v->xA0 = 0;
+            obj->position = v->away;
+            v->progress = 0;
         }
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (v->x98 != 0 && v->xA0 < v->x94)
+        if (v->wanted != 0 && v->progress < v->move_ticks)
             moby_set_state(obj, 2, -1);
-        else if (v->x98 == 0 && v->xA0 > 0)
+        else if (v->wanted == 0 && v->progress > 0)
             moby_set_state(obj, 3, -1);
         break;
     case 2: {
         s32 id;
         s32 n;
-        u8 *s;
+        struct SoundSlot *s;
 
-        if (v->x9C == -1 || (s = sound_slots_base_us + (v->x9C << 7), *(u8 **)(s + 0xDC) != obj) || s[0xD0] == 0)
-            v->x9C = func_0039FE80(0, 4, obj);
-        n = v->xA0 + 1;
-        v->xA0 = n;
-        r = (f32)n / (f32)v->x94;
-        vec_sub_ab(&d, &v->x70, &v->x80);
-        func_003886E8(&d, &d, r);
-        vec_add_ba(obj + 0x10, &d, &v->x80);
-        if (v->x98 == 0) {
-            id = v->x9C;
-            if (id != -1 && (s = sound_slots_base_us + (id << 7), *(u8 **)(s + 0xDC) == obj) && s[0xD0] != 0)
-                func_0039FB08(id);
-            v->x9C = -1;
+        if (v->sound_slot == -1 || (s = (struct SoundSlot *)(sound_slots_base_us + (v->sound_slot << 7)), s->owner != obj) || s->state == 0)
+            v->sound_slot = moby_play_sound_us(0, 4, obj);
+        n = v->progress + 1;
+        v->progress = n;
+        r = (f32)n / (f32)v->move_ticks;
+        vec_sub_ab(&d, &v->home, &v->away);
+        vec_scale_us(&d, &d, r);
+        vec_add_ba(&obj->position, &d, &v->away);
+        if (v->wanted == 0) {
+            id = v->sound_slot;
+            if (id != -1 && (s = (struct SoundSlot *)(sound_slots_base_us + (id << 7)), s->owner == obj) && s->state != 0)
+                sound_stop_us(id);
+            v->sound_slot = -1;
             moby_set_state(obj, 3, -1);
-        } else if (v->xA0 > v->x94) {
-            v->xA0 = v->x94;
-            id = v->x9C;
-            if (id != -1 && (s = sound_slots_base_us + (id << 7), *(u8 **)(s + 0xDC) == obj) && s[0xD0] != 0)
-                func_0039FB08(id);
-            v->x9C = -1;
+        } else if (v->progress > v->move_ticks) {
+            v->progress = v->move_ticks;
+            id = v->sound_slot;
+            if (id != -1 && (s = (struct SoundSlot *)(sound_slots_base_us + (id << 7)), s->owner == obj) && s->state != 0)
+                sound_stop_us(id);
+            v->sound_slot = -1;
             moby_set_state(obj, 1, -1);
         }
         break;
     }
     case 3: {
         s32 id;
-        u8 *s;
+        struct SoundSlot *s;
 
-        if (*(u16 *)(obj + 0x96) >= 0x3d) {
-            if (v->x9C == -1 || (s = sound_slots_base_us + (v->x9C << 7), *(u8 **)(s + 0xDC) != obj) || s[0xD0] == 0)
-                v->x9C = func_0039FE80(0, 4, obj);
-            func_00388398(&v->xA0);
-            r = (f32)v->xA0 / (f32)v->x94;
-            vec_sub_ab(&d, &v->x70, &v->x80);
-            func_003886E8(&d, &d, r);
-            vec_add_ba(obj + 0x10, &d, &v->x80);
+        if (obj->state_time >= 0x3d) {
+            if (v->sound_slot == -1 || (s = (struct SoundSlot *)(sound_slots_base_us + (v->sound_slot << 7)), s->owner != obj) || s->state == 0)
+                v->sound_slot = moby_play_sound_us(0, 4, obj);
+            timer_tick_us(&v->progress);
+            r = (f32)v->progress / (f32)v->move_ticks;
+            vec_sub_ab(&d, &v->home, &v->away);
+            vec_scale_us(&d, &d, r);
+            vec_add_ba(&obj->position, &d, &v->away);
         }
-        if (v->x98 != 0) {
+        if (v->wanted != 0) {
             moby_set_state(obj, 2, -1);
-        } else if (v->xA0 <= 0) {
-            v->xA0 = 0;
-            id = v->x9C;
-            if (id != -1 && (s = sound_slots_base_us + (id << 7), *(u8 **)(s + 0xDC) == obj) && s[0xD0] != 0)
-                func_0039FB08(id);
-            v->x9C = -1;
+        } else if (v->progress <= 0) {
+            v->progress = 0;
+            id = v->sound_slot;
+            if (id != -1 && (s = (struct SoundSlot *)(sound_slots_base_us + (id << 7)), s->owner == obj) && s->state != 0)
+                sound_stop_us(id);
+            v->sound_slot = -1;
             moby_set_state(obj, 1, -1);
         }
         break;
     }
     }
-    if (*(u16 *)(obj + 0x96) < 0xFFFF)
-        *(u16 *)(obj + 0x96) = *(u16 *)(obj + 0x96) + 1;
-    vec_sub_ba(&d, obj + 0x10, &save);
-    func_003BF838((u8 *)v + 0x30, &d, obj + 0xF0, obj + 0xF0);
+    if (obj->state_time < 0xFFFF)
+        obj->state_time = obj->state_time + 1;
+    vec_sub_ba(&d, &obj->position, &save);
+    moby_record_motion_us(v->unk_30, &d, &obj->rotation, &obj->rotation);
 }
 /* localdecomp:end func_L19_0033E0D0 */

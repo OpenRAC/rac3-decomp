@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_MOVIE_VBLANK_HANDLER_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_MOVIE_VBLANK_HANDLER_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef movie_display_enabled_003B0F90
 #define movie_display_enabled_003B0F90 D_001DA0D0_003B0F90
 #undef sce_gs_sync_v

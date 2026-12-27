@@ -1,11 +1,13 @@
 #include "structs/mp_dme.h"
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 net_reset_voice_settings(s32 *);
 extern s32 net_start_dme(void);
 extern s32 net_register_handlers(void);
 /* --- end of declarations from other files --- */
+
+extern s32 net_reset_voice_settings(struct NetResetVoiceRecord *);
 
 typedef struct {
     u8 status;
@@ -41,9 +43,10 @@ extern s32 dme_initialize(DmeConfig *config, DmeInitResult *status);
 extern void dme_set_buffer_sizes(s32 sendSize, s32 receiveSize);
 
 /* localdecomp:start net_start_dme */
-/* net_start_dme: Initialize transport and stream services, install the allocator hooks and
- * configure the server and receive callback. Return 1 on startup failure or 0 after setting both
- * buffer sizes. */
+/*
+ * Initialize transport and stream services, install the allocator hooks and configure the server
+ * and receive callback. Return 1 on startup failure or 0 after setting both buffer sizes.
+ */
 s32 net_start_dme(void) {
     DmeConfig config;
     DmeInitResult initResult;
@@ -67,8 +70,8 @@ s32 net_start_dme(void) {
     medius_copy_server_names(serverName, domain);
     sce_cd_read_clock(&clock);
     /* Mix the EE timer 1 count with the calendar clock. */
-    func_0019D500(((u32)clock.second << 24 | (u32)clock.minute << 16 |
-                  (u32)clock.hour << 8 | clock.day) ^ *(volatile u32 *)0x10000800);
+    func_0019D500((clock.second << 24 | clock.minute << 16 |
+                  clock.hour << 8 | clock.day) ^ *(volatile u32 *)0x10000800);
     /* Use a different range from the later connection attempt. */
     port = 6000 + func_0019D510() % 500;
     config.address = medius_get_application_id();
@@ -87,8 +90,10 @@ extern s32 net_register_app_channels(void);
 extern s32 net_register_objects(void);
 
 /* localdecomp:start net_register_handlers */
-/* net_register_handlers: Register the application channels before the replicated object types.
- * Return the first failure status or 0. */
+/*
+ * Register the application channels before the replicated object types. Return the first failure
+ * status or 0.
+ */
 s32 net_register_handlers(void) {
     s32 status = net_register_app_channels();
 
@@ -100,22 +105,24 @@ s32 net_register_handlers(void) {
 /* localdecomp:end net_register_handlers */
 
 /* localdecomp:start net_reset_voice_settings */
-/* net_reset_voice_settings: Initialize the ten words in settings. Set word 2 to one and the rest
- * to zero. Return 1 for null or 0 on success. */
-s32 net_reset_voice_settings(s32 *settings) {
+/*
+ * Initialize the ten words in settings. Set word 2 to one and the rest to zero. Return 1 for null
+ * or 0 on success.
+ */
+s32 net_reset_voice_settings(struct NetResetVoiceRecord *settings) {
     if (settings == 0) {
         return 1;
     }
-    settings[2] = 1;
-    settings[0] = 0;
-    settings[1] = 0;
-    settings[3] = 0;
-    settings[4] = 0;
-    settings[5] = 0;
-    settings[7] = 0;
-    settings[8] = 0;
-    settings[9] = 0;
-    settings[6] = 0;
+    settings->unk_08 = 1;
+    settings->unk_00 = 0;
+    settings->unk_04 = 0;
+    settings->unk_0C = 0;
+    settings->unk_10 = 0;
+    settings->unk_14 = 0;
+    settings->unk_1C = 0;
+    settings->unk_20 = 0;
+    settings->unk_24 = 0;
+    settings->unk_18 = 0;
     return 0;
 }
 /* localdecomp:end net_reset_voice_settings */
@@ -155,11 +162,12 @@ extern s32 net_channel_recv_12(void *connection, s32 index, s32 client, void *pa
 extern s32 net_channel_recv_13(void *connection, s32 index, s32 client, void *payload);
 extern s32 net_channel_recv_14(void *connection, s32 index, s32 client, void *payload);
 extern s32 net_channel_recv_15(void *connection, s32 index, s32 client, void *payload);
-extern s32 dme_register_app_handler(s32 *id, s32 (*receive)(void *connection, s32 index, s32 client, void *payload));
 
 /* localdecomp:start net_register_app_channels */
-/* net_register_app_channels: Register the receive wrappers in order for channels 0 through 15.
- * Return 1 on the first error or 0 when all succeed. */
+/*
+ * Register the receive wrappers in order for channels 0 through 15. Return 1 on the first error or
+ * 0 when all succeed.
+ */
 s32 net_register_app_channels(void) {
     s32 result;
 

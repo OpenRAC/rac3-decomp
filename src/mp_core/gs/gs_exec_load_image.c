@@ -7,8 +7,10 @@
 extern int func_00128BF0();
 extern char mp_gs_upload_timeout[];
 
-/* sce_gs_exec_load_image: Send the six quadword upload packet through GIF DMA, then start the
- * pixels transfer. Return zero on submission or -1 on timeout. */
+/*
+ * Send the six quadword upload packet through GIF DMA, then start the pixels transfer. Return zero
+ * on submission or -1 on timeout.
+ */
 int sce_gs_exec_load_image(u64 *packet, u64 *pixels)
 {
     u32 polls;

@@ -20,7 +20,7 @@ extern s32 mp_previous_level_mp;
 __asm__(".extern D_L39_00240400, 16");
 extern s32 card_dialog_flags_mp;
 __asm__(".extern D_L39_002403FC, 16");
-extern void func_L01_003D4C00_0059A578(s32 *);
+extern void moby_empty_update_13(s32 *);
 
 /* Records a level change request for the given level and saves the current level as the previous
    one. For level -1 it also drops a pending autosave, resets a non-negative saved level to -1
@@ -28,7 +28,7 @@ extern void func_L01_003D4C00_0059A578(s32 *);
 void level_request_mp(s32 level) {
     s32 level_copy = level;
     s32 new_level;
-    func_L01_003D4C00_0059A578(&level_copy);
+    moby_empty_update_13(&level_copy);
     new_level = level_copy;
     level_exit_requested = 1;
     mp_previous_level_mp = current_level_mp;

@@ -4,42 +4,45 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L30_003A3070 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Q_003A3070;
 typedef struct {
-    f32 x0;
+    f32 unk_00;
     u8 pad4[0xC];
-    Q_003A3070 x10;
-    u8 x20[0x10];
-    Q_003A3070 x30;
-    u8 x40[4];
-    u8 x44[8];
-    u32 x4C;
+    vu0_v4 unk_10;
+    u8 unk_20[0x10];
+    vu0_v4 unk_30;
+    u8 goal[4];
+    u8 goal2[8];
+    u32 unk_4C;
     u8 pad50[0xC];
-    f32 x5C;
+    f32 unk_5C;
     u8 pad60[0xC];
-    f32 x6C;
-    f32 x70;
+    f32 unk_6C;
+    f32 unk_70;
     u8 pad74[8];
-    s32 x7C;
+    s32 unk_7C;
 } VidcomicEnemyWaitVars;
-typedef struct { u8 pad[0x24]; f32 x24; } VidcomicEnemyMobyClass;
+typedef struct {
+    /* 0x00 */ u8 pad[0x24];
+    /* 0x24 */ f32 unk_24;
+} VidcomicEnemyMobyClass;
 typedef struct {
     u8 pad[0x24];
-    VidcomicEnemyMobyClass *x24;
+    VidcomicEnemyMobyClass *unk_24;
     u8 pad28[4];
-    f32 x2C;
+    f32 unk_2C;
     u8 pad30[0x10];
-    u8 x40;
-    u8 x41;
-    u8 x42;
-    u8 x43;
+    u8 unk_40;
+    u8 unk_41;
+    u8 unk_42;
+    u8 unk_43;
     u8 pad44[0x24];
-    VidcomicEnemyWaitVars *x68;
+    VidcomicEnemyWaitVars *pvars;
     u8 pad6C[0xF4 - 0x6C];
-    u8 xF4[4];
-    u8 xF8[4];
+    u8 angle[4];
+    u8 angle2[4];
 } VidcomicEnemyWaitMoby;
 __asm__(".extern D_L30_001DE8A0, 4");
 __asm__(".extern D_L30_001DE8A4, 4");
@@ -72,41 +75,41 @@ extern void vidcomic_enemy_set_state(void *, s32);
    then turns it to face according to the word at pvars+0x4C (0 by velocity, 1 by the hero's
    side, 2 along its heading) and switches to state 0x42 when triggered. */
 void vidcomic_enemy_wait_update(VidcomicEnemyWaitMoby *moby) {
-    VidcomicEnemyWaitVars *pvars = moby->x68;
+    VidcomicEnemyWaitVars *pvars = moby->pvars;
     f32 rate;
     f32 angle;
 
     if (moby_state_entered(moby)) {
         moby_set_class(moby, 0x1C1A);
         refresh_moby_spatial_bounds_from_basis(moby);
-        moby->x40 = 0;
-        moby->x41 = 0;
-        pvars->x6C = vidcomic_enemy_radius_per_scale * pvars->x70;
-        moby->x2C = pvars->x70 * moby->x24->x24;
+        moby->unk_40 = 0;
+        moby->unk_41 = 0;
+        pvars->unk_6C = vidcomic_enemy_radius_per_scale * pvars->unk_70;
+        moby->unk_2C = pvars->unk_70 * moby->unk_24->unk_24;
     }
-    pvars->x7C = frame_counter;
-    pvars->x30 = pvars->x10;
-    if (pvars->x4C < 2) {
-        angle_approach(moby->xF4, 0.0f, pvars->x40, 0, vidcomic_enemy_tilt_accel, vidcomic_enemy_tilt_decel, vidcomic_enemy_tilt_max_speed);
-        if (moby->x43 != 3) {
+    pvars->unk_7C = frame_counter;
+    pvars->unk_30 = pvars->unk_10;
+    if (pvars->unk_4C < 2) {
+        angle_approach(moby->angle, 0.0f, pvars->goal, 0, vidcomic_enemy_tilt_accel, vidcomic_enemy_tilt_decel, vidcomic_enemy_tilt_max_speed);
+        if (moby->unk_43 != 3) {
             moby_anim_blend(moby, 3, 0, (vidcomic_enemy_wait_anim_blend_ticks * 5 + 2) / 6);
         }
-    } else if (pvars->x4C == 2) {
-        rate = vidcomic_enemy_heading_turn_scale * (pvars->x5C - 0.25f);
-        angle = angle_add(-vec_angle_xz(pvars->x20), -1.5707964f);
-        angle_approach(moby->xF4, angle, pvars->x40, 0,
+    } else if (pvars->unk_4C == 2) {
+        rate = vidcomic_enemy_heading_turn_scale * (pvars->unk_5C - 0.25f);
+        angle = angle_add(-vec_angle_xz(pvars->unk_20), -1.5707964f);
+        angle_approach(moby->angle, angle, pvars->goal, 0,
                           rate * vidcomic_enemy_tilt_accel, rate * vidcomic_enemy_tilt_decel, rate * vidcomic_enemy_tilt_max_speed);
-        angle_approach(moby->xF8, vidcomic_enemy_yaw_facing_plus_x, pvars->x44, 0,
+        angle_approach(moby->angle2, vidcomic_enemy_yaw_facing_plus_x, pvars->goal2, 0,
                           rate * vidcomic_enemy_tilt_accel, rate * vidcomic_enemy_tilt_decel, rate * vidcomic_enemy_tilt_max_speed);
-        if (moby->x43 != 0) {
+        if (moby->unk_43 != 0) {
             moby_anim_blend(moby, 0, 0, (vidcomic_enemy_wait_anim_blend_ticks * 5 + 2) / 6);
         }
     }
-    if (pvars->x4C == 0) {
-        angle_approach(moby->xF8, pvars->x0 < 0.0f ? vidcomic_enemy_yaw_facing_minus_x : vidcomic_enemy_yaw_facing_plus_x, pvars->x44, 0,
+    if (pvars->unk_4C == 0) {
+        angle_approach(moby->angle2, pvars->unk_00 < 0.0f ? vidcomic_enemy_yaw_facing_minus_x : vidcomic_enemy_yaw_facing_plus_x, pvars->goal2, 0,
                           vidcomic_enemy_tilt_accel, vidcomic_enemy_tilt_decel, vidcomic_enemy_tilt_max_speed);
-    } else if (pvars->x4C == 1) {
-        angle_approach(moby->xF8, hero_position < pvars->x30.x ? vidcomic_enemy_yaw_facing_minus_x : vidcomic_enemy_yaw_facing_plus_x, pvars->x44, 0,
+    } else if (pvars->unk_4C == 1) {
+        angle_approach(moby->angle2, hero_position < pvars->unk_30.x ? vidcomic_enemy_yaw_facing_minus_x : vidcomic_enemy_yaw_facing_plus_x, pvars->goal2, 0,
                           vidcomic_enemy_tilt_accel, vidcomic_enemy_tilt_decel, vidcomic_enemy_tilt_max_speed);
     }
     if (moby_is_triggered(moby)) {

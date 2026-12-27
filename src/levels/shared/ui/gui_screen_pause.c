@@ -16,7 +16,6 @@ s32 gui_screen_pause(s32 screen) {
 
 /* localdecomp:start func_L01_00516050 */
 extern s32 gui_screen_get_state_00516050(s32);
-extern void gui_screen_set_state(s32, s32);
 /* If the screen is in state 2 (probably paused), sets it running again (state 1). Returns 1 when
    it did. */
 s32 gui_screen_resume(s32 screen) {

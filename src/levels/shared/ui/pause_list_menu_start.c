@@ -2,38 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    s32 pad[3];
-    s32 val;
-} MusicVolumeSettings;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6EC0 - 0x4958];
-    u8 fX[1];
-} PauseImageToc;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} E_002EB338;
-typedef struct {
-    s32 w0;
-    u8 b4;
-    u8 pad5[3];
-    void (*fn)(void);
-    s32 wC;
-} PauseMenuRow;
-typedef struct {
-    u8 pad0[0x1C4];
-    s32 w1C4;
-} MenuPadButtons;
 
 /* declared by functions of L01_00491A30.c, which this file was cut from */
 extern void *image_loader_get(s32);
@@ -49,7 +19,6 @@ extern f32 gui_screen_width_l01;
 extern u8 pause_list_menu_elements[];
 extern void pause_list_menu_images_load(void);
 extern void font_select(s32);
-extern s32 text_get(s32);
 extern s32 font_string_width(s32, s32, f32);
 extern f32 lerp(f32, f32, f32);
 extern void gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
@@ -60,7 +29,6 @@ extern s32 gui_element_set_size(s32, f32, f32);
 extern void pause_menu_create_elements(void *);
 extern void gui_slot_assign(s32, s32);
 extern void gui_sprite_set_image_loader_by_id(s32, void *);
-extern s32 gui_element_set_visible(s32, s32);
 extern void gui_sprite_set_fade_frames_by_id(s32, s32, s32);
 extern void pause_list_menu_list_create(void);
 

@@ -7,7 +7,28 @@ extern u8 *gui_text_table_cell(u8 *a0, s32 a1, s32 a2);
 extern s32 level_sound_play_mp(s32, s32, s32);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern void gui_highlight_apply_pulse(s32);
-typedef struct { u8 p0[4]; s32 first_row; s32 cursor; s32 row_count; s32 visible_rows; u8 p14[8]; s32 scroll_state; u8 p20[0x30]; f32 top_y; f32 row_height; u8 p58[4]; f32 highlight_x; u8 p60[0x18]; f32 highlight_y_offset; } ListWidgetMp;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+} ListWidgetHandleInputMpData;
+
+typedef struct {
+    /* 0x00 */ u8 unk_00[4];
+    /* 0x04 */ s32 first_row;
+    /* 0x08 */ s32 cursor;
+    /* 0x0C */ s32 row_count;
+    /* 0x10 */ s32 visible_rows;
+    /* 0x14 */ u8 unk_14[8];
+    /* 0x1C */ s32 scroll_state;
+    /* 0x20 */ u8 unk_20[0x30];
+    /* 0x50 */ f32 top_y;
+    /* 0x54 */ f32 row_height;
+    /* 0x58 */ u8 unk_58[4];
+    /* 0x5C */ f32 highlight_x;
+    /* 0x60 */ u8 unk_60[0x18];
+    /* 0x78 */ f32 highlight_y_offset;
+} ListWidgetMp;
 /* Moves the list cursor on Up or Down, skipping rows whose first cell has state 4 and scrolling
    when the cursor would leave the visible rows, then places the highlight on the cursor. */
 void list_widget_handle_input_mp(ListWidgetMp *list, s32 buttons) {
@@ -17,8 +38,8 @@ void list_widget_handle_input_mp(ListWidgetMp *list, s32 buttons) {
         s32 a = list->first_row + list->cursor;
         if (a > 0) {
             s32 b = a - 1;
-            while (b > 0 && *(s32 *)(gui_text_table_cell((u8 *)list, 0, b) + 0x20) == 4) b--;
-            if (*(s32 *)(gui_text_table_cell((u8 *)list, 0, b) + 0x20) != 4) {
+            while (b > 0 && ((ListWidgetHandleInputMpData *)gui_text_table_cell((u8 *)list, 0, b))->unk_20 == 4) b--;
+            if (((ListWidgetHandleInputMpData *)gui_text_table_cell((u8 *)list, 0, b))->unk_20 != 4) {
                 if (list->cursor + 1 >= a - b) {
                     list->cursor = b - list->first_row;
                 } else {
@@ -36,8 +57,8 @@ void list_widget_handle_input_mp(ListWidgetMp *list, s32 buttons) {
         s32 c = list->first_row + list->cursor;
         if (c < list->row_count - 1) {
             s32 b = c + 1;
-            while (b < list->row_count - 1 && *(s32 *)(gui_text_table_cell((u8 *)list, 0, b) + 0x20) == 4) b++;
-            if (*(s32 *)(gui_text_table_cell((u8 *)list, 0, b) + 0x20) != 4) {
+            while (b < list->row_count - 1 && ((ListWidgetHandleInputMpData *)gui_text_table_cell((u8 *)list, 0, b))->unk_20 == 4) b++;
+            if (((ListWidgetHandleInputMpData *)gui_text_table_cell((u8 *)list, 0, b))->unk_20 != 4) {
                 if (list->visible_rows - list->cursor >= b - c) {
                     list->cursor = b - list->first_row;
                 } else {

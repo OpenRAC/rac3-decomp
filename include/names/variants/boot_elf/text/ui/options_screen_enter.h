@@ -4,7 +4,5 @@
 
 #undef gui_screen_width
 #define gui_screen_width D_001D9698_003B55D8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

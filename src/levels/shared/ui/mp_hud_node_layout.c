@@ -2,14 +2,11 @@
 #include "names/levels/data_39.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_005D7C18 */
-typedef struct {
-    char pad0[0x20C];
-    s32 *tbl;
-} MpNodeOwnerTable;
 extern s32 mp_node_count[];
-extern MpNodeOwnerTable mp_score_table;
+extern struct MpScoreTable mp_score_table;
 
 /* Returns the match HUD's node-marker layout: the marker count, the first y position, marker
    height and spacing for that count, and how many of the eight entries of the match table belong
@@ -18,7 +15,7 @@ void mp_hud_node_layout(s32 *node_count, f32 *first_y, f32 *height, f32 *spacing
     s32 i;
     s32 owner;
     s32 count;
-    MpNodeOwnerTable *match;
+    struct MpScoreTable *match;
     s32 *owners;
 
     count = mp_node_count[0];
@@ -49,7 +46,7 @@ void mp_hud_node_layout(s32 *node_count, f32 *first_y, f32 *height, f32 *spacing
     *team1_count = 0;
     match = &mp_score_table;
     for (i = 0; i < 8; i++) {
-        owners = match->tbl + 42;
+        owners = match->tbl->unk_A8;
         owner = owners[i];
         if (owner == 0) {
             *team0_count += 1;
@@ -73,7 +70,10 @@ extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, s32);
 
-typedef struct { u8 pad[0x1F4]; s32 w1F4; } MpNodeCountView;
+typedef struct {
+    /* 0x000 */ u8 pad[0x1F4];
+    /* 0x1F4 */ s32 unk_1F4;
+} MpNodeCountView;
 
 /* Draws the row of up to seven node markers: team 0's from the left, team 1's from the right and
    the unowned ones between, spaced to fit the node count. */
@@ -89,7 +89,7 @@ void mp_hud_node_markers_draw(void) {
     s32 id;
 
     for (j = 0; j < 8; j++) {
-        v = mp_score_table.tbl[42 + j];
+        v = ((s32 *)mp_score_table.tbl)[42 + j];
         if (v == 0) {
             team0_count++;
         } else if (v == 1) {
@@ -98,7 +98,7 @@ void mp_hud_node_markers_draw(void) {
     }
     if (mp_hud_node_count_cached == 0) {
         mp_hud_node_count_cached = 1;
-        D_L39_0024C280_005D7D80 = ((MpNodeCountView *)&mp_score_table)->w1F4;
+        D_L39_0024C280_005D7D80 = ((MpNodeCountView *)&mp_score_table)->unk_1F4;
     }
     width = 0.5f / (f32)(D_L39_0024C280_005D7D80 + (D_L39_0024C280_005D7D80 + 1));
     first_x = width * 1.5f + 0.25f;

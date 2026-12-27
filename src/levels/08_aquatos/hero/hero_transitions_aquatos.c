@@ -4,29 +4,30 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l08_001d6740.h"
-#include "names/levels/single/d_l08_001dbcb0.h"
-#include "names/levels/single/d_l08_001e1d40.h"
 #include "vu0.h"
+#include "structs/weapon.h"
+#include "structs/globals_camera.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
+#include "structs/aquatos_records.h"
+#include "structs/globals_hero.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L08_004E36C0 */
-/* `hero_transitions_aquatos`: the hero's state decider (Aquatos), a 178-way switch on the state at `hero`+0x25C4
-   (Opus family B, 2026-11-08; built from retail and the rac2 decider twins, case bodies in retail's order).
-   The file needs @ps2as and its div.s padding row (config/levels/divs_nops.txt). The tuning floats at
-   0x1DBxxx are read as a small-data array (docs/GLOBALS.md); abs.s is fabs_asm() at every site (vu0.h). */
-typedef int u128_t __attribute__((mode(TI)));
-typedef u128_t s128;
+/*
+ * The file needs @ps2as and its div.s padding row (config/levels/divs_nops.txt). The tuning floats
+ * at 0x1DBxxx are read as a small-data array (docs/GLOBALS.md); abs.s is fabs_asm() at every site
+ * (vu0.h).
+ */
+typedef vu0_q s128;
 #define NULL ((void *)0)
-#define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 __asm__(".extern D_001D52FC, 16");
 extern u8 item_weapon_rows[];
-extern char D_00188660[];
-extern char hero[];
-extern char D_00189F10[];
+extern struct Hero hero;
 extern u8 quick_select_pause[];
 extern u8 heli_pack_owned[];
-extern s32 D_001A79F0;
 extern f32 hero_walk_tunables[] __attribute__((section(".sdata")));
 extern f32 hero_disguise_anim_rate_scale;
 __asm__(".extern D_L08_001DBBD0, 4");
@@ -49,11 +50,10 @@ __asm__(".extern D_L08_001DBB60, 8");
 extern s32 hero_walk_start_keyframes[2];
 __asm__(".extern D_L08_001DBCB0, 8");
 extern char hero_fidget_table[];
-extern char hero_joint_springs[];
-typedef struct { s32 w[11]; } Rec2C;
-extern Rec2C hero_attack_anim_table_aquatos[];
+extern struct HeroJointSpring hero_joint_springs[];
+extern struct HeroAttackAnimTable hero_attack_anim_table_aquatos[];
 extern char weapon_table_aquatos[];
-extern char camera_position[];
+extern struct CameraPosition camera_position[];
 s32 func_002761F8(void *, void *, s32, void *, s32);
 s32 func_00277258(void *, s32, void *, f32);
 s32 timer_tick(void *);
@@ -121,7 +121,7 @@ s32 hero_fidget_pick(s32 *selected);
 void hero_stand_transitions(void);
 s32 hero_crouch_jump(void);
 s32 hero_ground_ahead(void);
-s32 func_L01_00507268(void);
+s32 hero_skid_exit(void);
 void hero_lock_on(void);
 void hero_quick_switch_button(void);
 void hero_quick_switch(void);
@@ -151,6 +151,8 @@ s32 hero_hit_check(s32);
 s32 func_L00_002AD868(s8 *, void **, s128 *, void *, void *, s32 *, void *, s32, s32);
 
 void func_L18_002C4000(void);
+/* This level's copy of `hero_transitions`: decides from input, ground and hits which state the
+   hero goes to. */
 void hero_transitions_aquatos(void) {
     f32 point[4] __attribute__((aligned(16)));
     f32 point2[4] __attribute__((aligned(16)));
@@ -160,23 +162,23 @@ void hero_transitions_aquatos(void) {
     s32 press_age;
     s32 apex_ticks_45;
     s32 apex_ticks_54;
-    u8 *ratchet;
+    struct Moby *ratchet;
     s32 mode_before;
     s32 substate_before;
     s32 anim;
     s32 prev_state;
 
-    ratchet = FLD(hero, u8 *, 0x25C0);
-    mode_before = FLD(hero, s32, 0x25CC);
-    substate_before = FLD(hero, s32, 0x25C8);
-    anim = FLD(ratchet, u8, 0x43);
-    if (FLD(hero, s32, 0x234) != 0) {
+    ratchet = hero.body_moby;
+    mode_before = hero.state_type;
+    substate_before = hero.substate;
+    anim = ratchet->cur_seq;
+    if (hero.giant_clank != 0) {
         hero_hit_check(0);
     } else if (hero_hit_check(1) != 0) {
         goto end;
     }
     hero_lock_on();
-    if ((FLD(hero, s32, 0x2850) <= 0) && ((FLD(hero, s32, 0x25C4) == 0) || (FLD(hero, s32, 0x25C4) == 2))) {
+    if ((hero.health <= 0) && ((hero.state == 0) || (hero.state == 2))) {
         hero_change_state_aquatos(0x39, 1);
         goto end;
     }
@@ -186,18 +188,18 @@ void hero_transitions_aquatos(void) {
     if ((hero_enter_water() != 0) || (hero_leave_water() != 0) || (hero_glove_throw_check() != 0)) {
         goto end;
     }
-    if (((FLD(hero_pad, s32, 0x1A4) & 0x10) || (FLD(hero_pad, s32, 0x1C4) & 0x10)) && (FLD(hero, u8, 0x121C) != 2)
-        && (message_slots[0] == 0) && (quick_select_pause[0] == 0) && (game_mode_frames >= 8) && (FLD(hero, s32, 0x25C4) != 0x58)) {
-        if (((FLD(hero, u8, 0x25ED) == 0) || (FLD(hero, u8, 0x25E4) == 1) || (FLD(hero, s16, 0x1D2) != 0))
-            && ((FLD(hero, u8, 0x25E8) == 0) || (FLD(hero, u8, 0x25E4) == 1) || (FLD(hero, s16, 0x1D2) != 0))
+    if (((hero_pad->pressed & 0x10) || (hero_pad->menu_pressed & 0x10)) && (hero.item_slots[0].unk_3C != 2)
+        && (message_slots[0] == 0) && (quick_select_pause[0] == 0) && (game_mode_frames >= 8) && (hero.state != 0x58)) {
+        if (((hero.no_firing == 0) || (hero.body_kind == 1) || (hero.item_unlock_timer != 0))
+            && ((hero.item_select_blocked == 0) || (hero.body_kind == 1) || (*(s16 *)&hero.item_unlock_timer != 0))
             ) {
-            switch (FLD(hero, u8, 0x25E4)) {
+            switch (hero.body_kind) {
             case 0:
             case 3:
-                if (FLD(hero, s16, 0x2882) != 0) {
-                    FLD(hero, s16, 0x287E) = 0x16;
+                if (hero.quick_switch_tapped != 0) {
+                    hero.quick_select_delay = 0x16;
                 } else {
-                    FLD(hero, s16, 0x287E) = 0xC;
+                    hero.quick_select_delay = 0xC;
                 }
                 front_hud_widget_set(0x23, 0, quick_select_ring_init, quick_select_ring_update, quick_select_ring_draw, 0, 0);
                 hud_health_show(0x12C);
@@ -211,72 +213,72 @@ void hero_transitions_aquatos(void) {
     }
     hero_quick_switch_button();
     hero_quick_switch();
-    if ((FLD(hero, f32, 0x88) < level_death_height) && (FLD(hero, f32, 0x33C) > 2.0f) && (FLD(hero, u8, 0x25E4) != 2)
-        && (FLD(hero, s32, 0x25C4) != 0x79)) {
+    if ((hero.pos.z < level_death_height) && (hero.ground_clearance > 2.0f) && (hero.body_kind != 2)
+        && (hero.state != 0x79)) {
         hero_change_state_aquatos(0x79, 1);
         goto end;
     }
-    switch (FLD(hero, u32, 0x25C4)) {
+    switch (hero.state) {
     case 0x0:
     {
         s32 cur;
-        u8 *pack_moby;
-        if ((FLD(hero_pad, s32, 0x1A0) & hero_pad_button_for(pad_button_for(4, 0)))
-            && ((FLD(hero, u8, 0x25E4) != 0) || (camera_setting[0] != 2) || (FLD(hero, s32, 0x1228) == 0x6F))
+        struct Moby *pack_moby;
+        if ((hero_pad->held & hero_pad_button_for(pad_button_for(4, 0)))
+            && ((hero.body_kind != 0) || (camera_setting[0] != 2) || (hero.item_slots[0].item == 0x6F))
             && (camera_look_blocked(0) == 0)) {
             hero_change_state_aquatos(1, 1);
             goto end;
         }
         hero_clear_queued_sequence();
-        if (FLD(hero, u8, 0x2877) != 0) {
+        if (hero.unk_2877 != 0) {
             hero_change_state_aquatos(0x87, 1);
             goto end;
         }
         {
         s32 one = 1;
-        FLD(hero, s8, 0x1436) = 0;
-        if (FLD(hero, s32, 0x1314) == 2) {
-            pack_moby = FLD(hero, u8 *, 0x12F0);
-            if ((pack_moby != NULL) && (FLD(pack_moby, u8, 0x60) & 2) && (FLD(pack_moby, u8, 0x43) != one)) {
-                moby_anim_blend(pack_moby, one, 0, 6);
+        hero.lockon_strafe_back = 0;
+        if (hero.item_slots[3].state == 2) {
+            pack_moby = hero.item_slots[3].moby;
+            if ((pack_moby != NULL) && (pack_moby->anim_flags & 2) && (pack_moby->cur_seq != one)) {
+                moby_anim_blend((u8 *)pack_moby, one, 0, 6);
             }
-            pack_moby = FLD(hero, u8 *, 0x12F4);
-            if ((pack_moby != NULL) && (FLD(pack_moby, u8, 0x60) & 2) && (FLD(pack_moby, u8, 0x43) != 1)) {
-                moby_anim_blend(pack_moby, 1, 0, 6);
-            }
-        }
-        }
-        if ((FLD(hero_joint_springs, f32, 0x258) > 0.61086524f) || (FLD(hero_joint_springs, f32, 0x254) > 0.43633232f)) {
-            pack_moby = FLD(hero, u8 *, 0x12F0);
-            if ((pack_moby != NULL) && (FLD(pack_moby, u8, 0x43) != 1)) {
-                moby_anim_blend(pack_moby, 1, 0, 0xA);
-            }
-            pack_moby = FLD(hero, u8 *, 0x12F4);
-            if ((pack_moby != NULL) && (FLD(pack_moby, u8, 0x43) != 1)) {
-                moby_anim_blend(pack_moby, 1, 0, 0xA);
+            pack_moby = hero.item_slots[3].moby2;
+            if ((pack_moby != NULL) && (pack_moby->anim_flags & 2) && (pack_moby->cur_seq != 1)) {
+                moby_anim_blend((u8 *)pack_moby, 1, 0, 6);
             }
         }
-        cur = hero_sequence_passthrough(FLD(ratchet, u8, 0x43));
-        if ((cur == hero_idle_anim(0)) && (FLD(hero, s32, 0x1228) != 0x12)) {
+        }
+        if ((hero_joint_springs[3].angles.z > 0.61086524f) || (hero_joint_springs[3].angles.y > 0.43633232f)) {
+            pack_moby = hero.item_slots[3].moby;
+            if ((pack_moby != NULL) && (pack_moby->cur_seq != 1)) {
+                moby_anim_blend((u8 *)pack_moby, 1, 0, 0xA);
+            }
+            pack_moby = hero.item_slots[3].moby2;
+            if ((pack_moby != NULL) && (pack_moby->cur_seq != 1)) {
+                moby_anim_blend((u8 *)pack_moby, 1, 0, 0xA);
+            }
+        }
+        cur = hero_sequence_passthrough(ratchet->cur_seq);
+        if ((cur == hero_idle_anim(0)) && (hero.item_slots[0].item != 0x12)) {
             if (hero_fidget_pick(&fidget) != 0) {
-                u8 *rec;
-                FLD(hero, s16, 0x208) = 0x64;
-                FLD(hero, s32, 0x27F8) = fidget;
-                rec = hero_fidget_table + fidget * 0x70;
-                FLD(rec, s32, 0x60) = FLD(rec, f32, 0x5C) * 50.0f;
-                if (FLD(rec, s32, 0x44) != 0) {
+                struct HeroTransitionsAquatosRec *rec;
+                hero.fidget_cooldown = 0x64;
+                hero.unk_27F8 = fidget;
+                rec = (struct HeroTransitionsAquatosRec *)(hero_fidget_table + fidget * 0x70);
+                rec->unk_60 = rec->unk_5C * 50.0f;
+                if (rec->unk_44 != 0) {
                     hero_change_state_aquatos(0x3C, 1);
                 } else {
-                    hero_anim_set(FLD(rec, s32, 0x48), 0, 10.0f);
+                    hero_anim_set(rec->sequence, 0, 10.0f);
                 }
             }
-        } else if (FLD(hero, s32, 0xC08) & 2) {
+        } else if (hero.anim_flags & 2) {
             s32 keep = 0;
-            if ((FLD(hero, u8, 0x25E9) != 0) && (FLD(hero, u8, 0x25EB) != 0) && ((FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) == FLD(hero, s32, 0x2830)) || (FLD(hero, s32, 0xE78) != 0))) {
+            if ((hero.firing != 0) && (hero.firing_held != 0) && ((hero.body_moby->cur_seq == hero.rest_sequence) || (hero.fire_layers != 0))) {
                 keep = 1;
             }
             if (keep == 0) {
-                FLD(hero, s8, 0x25E9) = 0;
+                hero.firing = 0;
                 if (hero_idle_anim(0) == 0x4A) {
                     hero_anim_set(hero_idle_anim(0), 0, 15.0f);
                 } else {
@@ -284,63 +286,63 @@ void hero_transitions_aquatos(void) {
                 }
             }
         }
-        if (FLD(hero, s32, 0x1B8) >= 9) {
-            u8 *second_pack_moby = FLD(hero, u8 *, 0x12F4);
-            if ((second_pack_moby != NULL) && (FLD(second_pack_moby, u8, 0x43) == 1) && (timer_tick(hero + 0x2870) != 0) && (FLD(hero_joint_springs, f32, 0x258) < 0.55850536f) && (FLD(hero_joint_springs, f32, 0x254) < 0.34906584f) && (FLD(hero, s32, 0x1314) == 2)) {
-                FLD(hero, s32, 0x2870) = rand_int(0x5C, 0xE1);
+        if (hero.state_timer >= 9) {
+            struct Moby *second_pack_moby = hero.item_slots[3].moby2;
+            if ((second_pack_moby != NULL) && (second_pack_moby->cur_seq == 1) && (timer_tick(&hero.clank_fidget_delay) != 0) && (hero_joint_springs[3].angles.z < 0.55850536f) && (hero_joint_springs[3].angles.y < 0.34906584f) && (hero.item_slots[3].state == 2)) {
+                hero.clank_fidget_delay = rand_int(0x5C, 0xE1);
                 clank_fidget();
             }
         }
-        if ((FLD(hero, u8, 0x25E9) != 0) && (FLD(hero, s32, 0xC0C) == 0) && (FLD(hero, u8, 0x25EB) != 0) && (FLD(hero, s16, 0x2874) == 0)
-            && ((camera_setting[0] != 1) || (fabs_asm(FLD(hero, f32, 0x15A0)) < 0.17453292f))) {
+        if ((hero.firing != 0) && (hero.anim_changing == 0) && (hero.firing_held != 0) && (hero.gun_points_up == 0)
+            && ((camera_setting[0] != 1) || (fabs_asm(hero.look_cam_pitch) < 0.17453292f))) {
             s32 idx = hero_item_in_slot(0);
-            if (idx != FLD(hero, s32, 0x2834)) {
+            if (idx != hero.unk_2834) {
                 hero_fire_stop();
             } else {
-                s32 a = FLD(weapon_table_aquatos + item_weapon_rows[idx] * 0xF0, s32, 0x24);
-                if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != a) {
-                    if (FLD(hero, s32, 0xE78) != 0) {
-                        FLD(hero, s32, 0xE84) = 1;
+                s32 a = ((struct WeaponRow *)weapon_table_aquatos)[item_weapon_rows[idx]].fire_anim;
+                if (hero.body_moby->cur_seq != a) {
+                    if (hero.fire_layers != 0) {
+                        hero.fire_layers_fade = 1;
                     }
-                    FLD(hero, s32, 0x2830) = a;
+                    hero.rest_sequence = a;
                     hero_anim_set(a, 0, -4.0f);
                 }
             }
         }
         hero_stick_move(0, 1.0f);
-        if ((FLD(hero, u8, 0x147C) != 0) && (FLD(hero, s16, 0x36C) == 0)) {
+        if ((hero.on_no_jump_ground != 0) && (hero.frames_off_any == 0)) {
             hero_change_state_aquatos(0x7B, 1);
             goto end;
         }
-        if ((FLD(hero, s16, 0x36E) >= 4) && (FLD(hero, f32, 0x33C) > 0.4f)) {
-            if ((FLD(hero, s32, 0x25D0) != 8) || (FLD(hero, s32, 0x1B8) >= 0xC)) {
+        if ((hero.air_frames >= 4) && (hero.ground_clearance > 0.4f)) {
+            if ((hero.prev_state != 8) || (hero.state_timer >= 0xC)) {
                 hero_change_state_aquatos(6, 1);
                 goto end;
             }
             break;
         }
-        if (FLD(hero, s16, 0x1E0) != 0) {
+        if (hero.land_lockout != 0) {
             break;
         }
         {
             s32 ok = 1;
-            if ((FLD(hero, s32, 0x25D0) == 1) || (FLD(hero, s32, 0x25D0) == 0x1D)) {
-                if (FLD(hero, s32, 0x1B8) <= 3) {
+            if ((hero.prev_state == 1) || (hero.prev_state == 0x1D)) {
+                if (hero.state_timer <= 3) {
                     ok = 0;
                 }
             }
-            if (ok && (FLD(hero, s16, 0x368) != 1)) {
-                if (hero_walk_jump((FLD(hero, s16, 0x1EE) != 0) ? 1 : 6, 0) != 0) {
+            if (ok && (hero.gravity_boots_on != 1)) {
+                if (hero_walk_jump((hero.walk_jump_window != 0) ? 1 : 6, 0) != 0) {
                     break;
                 }
             }
         }
-        if ((FLD(hero, s16, 0x368) == 1) && (gravity_cylinder_mode == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 6, 0, 0) != 0)) {
+        if ((hero.gravity_boots_on == 1) && (gravity_cylinder_mode == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 6, 0, 0) != 0)) {
             hero_change_state_aquatos(0x73, 1);
             goto end;
         }
-        if ((FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) && (FLD(hero, s32, 0x360) != 0)) {
-            if ((FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != 0x1A) || !(FLD(hero, f32, 0xC18) < 108.0f)) {
+        if ((hero_pad->held & pad_button_for(8, 0)) && (hero.ground_frames != 0)) {
+            if ((hero.body_moby->cur_seq != 0x1A) || !(hero.anim_frame < 108.0f)) {
                 hero_change_state_aquatos(4, 1);
                 goto end;
             }
@@ -348,9 +350,9 @@ void hero_transitions_aquatos(void) {
         {
             s32 go = 1;
             s32 turned;
-            if (((FLD(hero, s32, 0x25D0) == 1) || (FLD(hero, s32, 0x25D0) == 0x1D)) && (FLD(hero, s32, 0x1B8) < 0x14) && (FLD(hero, s16, 0x368) != 1)) {
+            if (((hero.prev_state == 1) || (hero.prev_state == 0x1D)) && (hero.state_timer < 0x14) && (hero.gravity_boots_on != 1)) {
                 hero_stick_move(0, 1.0f);
-                if ((angle_between(FLD(hero, f32, 0x1A0), FLD(camera_position, f32, 0x18)) > 1.2217305f) && (vec_distance(hero + 0x80, camera_position) < 2.5f)) {
+                if ((angle_between(hero.move_angle, camera_position->move_angle) > 1.2217305f) && (vec_distance(&hero.pos, camera_position) < 2.5f)) {
                     go = 0;
                 }
             }
@@ -358,8 +360,8 @@ void hero_transitions_aquatos(void) {
             if (go == 0) {
                 break;
             }
-            if ((turned != 0) || (FLD(hero, f32, 0x2838) > 0.22f)) {
-                s32 side = FLD(hero, u8, 0x147F);
+            if ((turned != 0) || (hero.stick_mag > 0.22f)) {
+                s32 side = hero.ground_sound_class;
                 hero_footstep_sound(side, 0, 0, 0x1E);
                 hero_footstep_sound(side, 1, 0, 0x1E);
                 hero_change_state_aquatos(2, 1);
@@ -369,43 +371,43 @@ void hero_transitions_aquatos(void) {
         break;
     }
     case 0x3C:
-        if ((FLD(hero_pad, s32, 0x1A0) & hero_pad_button_for(pad_button_for(4, 0))) && ((FLD(hero, u8, 0x25E4) != 0) || (camera_setting[0] != 2) || (FLD(hero, s32, 0x1228) == 0x6F)) && (camera_look_blocked(0) == 0)) {
+        if ((hero_pad->held & hero_pad_button_for(pad_button_for(4, 0))) && ((hero.body_kind != 0) || (camera_setting[0] != 2) || (hero.item_slots[0].item == 0x6F)) && (camera_look_blocked(0) == 0)) {
             hero_change_state_aquatos(1, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) != 0) || (FLD(hero_pad, s32, 0x1A0) & pad_button_for(0x40, 0)) || (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+        if ((hero.air_frames != 0) || (hero_pad->held & pad_button_for(0x40, 0)) || (hero_pad->held & pad_button_for(8, 0))) {
             hero_change_state_aquatos(0x3D, 1);
             break;
         }
         hero_walk_target();
-        if (FLD(hero, f32, 0x1B0) > 0.0f) {
+        if (hero.speed_target > 0.0f) {
             hero_change_state_aquatos(0x3D, 1);
             break;
         }
-        if (FLD(hero, s32, 0xC08) & 2) {
+        if (hero.anim_flags & 2) {
             hero_show_back_mobys();
             hero_change_state_aquatos(0, 1);
         }
         break;
 
     case 0x3D:
-        if (FLD(hero, s32, 0x1B8) < 8) {
+        if (hero.state_timer < 8) {
             break;
         }
         hero_show_back_mobys();
-        if (FLD(hero, s16, 0x36E) != 0) {
+        if (hero.air_frames != 0) {
             hero_change_state_aquatos(6, 1);
             break;
         }
         if (hero_walk_jump(6, 0) != 0) {
             break;
         }
-        if (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) {
+        if (hero_pad->held & pad_button_for(8, 0)) {
             hero_change_state_aquatos(4, 1);
             break;
         }
         hero_walk_target();
-        if (FLD(hero, f32, 0x1B0) > 0.0f) {
+        if (hero.speed_target > 0.0f) {
             hero_change_state_aquatos(2, 1);
             break;
         }
@@ -421,55 +423,55 @@ void hero_transitions_aquatos(void) {
     case 0x84:
     case 0x9F:
     case 0xA0:
-        if ((FLD(hero, s32, 0xC08) & 2) || (FLD(hero, u8, 0x25F1) != 0)) {
-            if (FLD(hero, s16, 0x21E) != 0) {
-                FLD(hero, u8, 0x25F1) = 1;
-                FLD(hero, s32, 0xC00) = 0;
-                timer_tick_short(hero + 0x21E);
+        if ((hero.anim_flags & 2) || (hero.anim_done != 0)) {
+            if (hero.death_timer != 0) {
+                hero.anim_done = 1;
+                *(s32 *)&hero.anim_rate = 0;
+                timer_tick_short(&hero.death_timer);
                 return;
             }
-            if ((FLD(hero, s32, 0x25C4) == 0xA0) && (FLD(hero, s32, 0x1B8) < 0x44)) {
+            if ((hero.state == 0xA0) && (hero.state_timer < 0x44)) {
                 return;
             }
             hero_death_done();
             return;
         }
-        if (timer_tick(hero + 0x23C) == 2) {
+        if (timer_tick(hero.unk_23C) == 2) {
             hero_death_done();
         }
         break;
     case 0x32:
     case 0x34:
     {
-        u32 st = FLD(hero, u32, 0x25C4);
+        u32 st = hero.state;
         if (st == 0x32) {
             f32 h;
-            FLD(hero, f32, 0xC00) = FLD(hero, f32, 0x1B4) * 12.5f;
-            if (FLD(hero, f32, 0xC00) < 0.25f) {
-                FLD(hero, f32, 0xC00) = 0.25f;
+            hero.anim_rate = hero.speed * 12.5f;
+            if (hero.anim_rate < 0.25f) {
+                hero.anim_rate = 0.25f;
             }
-            if (FLD(hero, f32, 0xC00) > 0.75f) {
-                FLD(hero, f32, 0xC00) = 0.75f;
+            if (hero.anim_rate > 0.75f) {
+                hero.anim_rate = 0.75f;
             }
-            if ((FLD(hero, u32, 0x25C4) == st) && !(FLD(hero_pad, s32, 0x1A0) & 0xC0) && ((h = FLD(hero, f32, 0xC18)) > 9.0f) && (h < 19.0f) && (FLD(hero, s32, 0x25C8) != 1) && (FLD(hero, f32, 0x2838) < 0.1f) && (FLD(hero, f32, 0x1B4) < 0.040000003f)) {
+            if ((hero.state == st) && !(hero_pad->held & 0xC0) && ((h = hero.anim_frame) > 9.0f) && (h < 19.0f) && (hero.substate != 1) && (hero.stick_mag < 0.1f) && (hero.speed < 0.040000003f)) {
                 hero_change_state_aquatos(0x33, 1);
                 break;
             }
         }
-        if ((FLD(hero, s16, 0x2884) == 0) && (FLD(hero_pad, s32, 0x1A0) & 0xA)) {
-            if ((FLD(hero, u32, 0x25C4) == 0x32) && (FLD(hero, s32, 0x1B8) >= 0x12)) {
+        if ((hero.pack_moves_locked == 0) && (hero_pad->held & 0xA)) {
+            if ((hero.state == 0x32) && (hero.state_timer >= 0x12)) {
                 hero_change_state_aquatos(0x34, 1);
                 break;
             }
-        } else if (FLD(hero, u32, 0x25C4) == 0x34) {
-            if (FLD(hero, f32, 0x2838) > 0.5f) {
+        } else if (hero.state == 0x34) {
+            if (hero.stick_mag > 0.5f) {
                 hero_change_state_aquatos(0x32, 1);
                 break;
             }
         }
-        if (FLD(hero, u32, 0x25C4) == 0x34) {
-            s32 pad = FLD(hero_pad, s32, 0x1A0);
-            if (!(pad & 0xC0) && (FLD(hero, s32, 0x25C8) != 1) && (FLD(hero, f32, 0x2838) < 0.7f) && !(pad & 0xA)) {
+        if (hero.state == 0x34) {
+            s32 pad = hero_pad->held;
+            if (!(pad & 0xC0) && (hero.substate != 1) && (hero.stick_mag < 0.7f) && !(pad & 0xA)) {
                 hero_change_state_aquatos(0x33, 1);
             }
         }
@@ -479,13 +481,13 @@ void hero_transitions_aquatos(void) {
     case 0x33:
     {
         s32 pad;
-        if ((FLD(hero, s32, 0xC08) & 2) && (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != 0x37)) {
+        if ((hero.anim_flags & 2) && (hero.body_moby->cur_seq != 0x37)) {
             hero_anim_set(0x37, 0, 9.0f);
         }
-        if ((FLD(hero, f32, 0x2838) > 0.2f) || ((pad = FLD(hero_pad, s32, 0x1A0)) & 0xC0) || ((FLD(hero, s16, 0x2884) == 0) && (pad & 0xA))) {
-            if (FLD(hero, s16, 0x2884) != 0) {
+        if ((hero.stick_mag > 0.2f) || ((pad = hero_pad->held) & 0xC0) || ((hero.pack_moves_locked == 0) && (pad & 0xA))) {
+            if (hero.pack_moves_locked != 0) {
                 hero_change_state_aquatos(0x32, 1);
-            } else if (FLD(hero_pad, s32, 0x1A0) & 0xA) {
+            } else if (hero_pad->held & 0xA) {
                 hero_change_state_aquatos(0x34, 1);
             } else {
                 hero_change_state_aquatos(0x32, 1);
@@ -495,16 +497,16 @@ void hero_transitions_aquatos(void) {
     }
 
     case 0x36:
-        if ((FLD(hero, s16, 0x1F8) == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (FLD(hero, s32, 0x1B8) >= 9)) {
+        if ((hero.jump_lockout_timer == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (hero.state_timer >= 9)) {
             hero_change_state_aquatos(0x12, 1);
             break;
         }
-        FLD(hero, u8, 0x25E8) = 1;
-        if ((FLD(hero, s16, 0x1FE) == 0) && (FLD(FLD(FLD(hero, u8 *, 0x25C0), u8 *, 0x24), s32, 0x120) != 0)) {
-            if ((pad_pressed_within(0x80, 6, 0, 0) != 0) || ((FLD(hero, s16, 0x2884) == 0) && (pad_pressed_within(0xA, 6, 0, 0) != 0))) {
-                if (FLD(hero, s16, 0x2884) != 0) {
+        hero.item_select_blocked = 1;
+        if ((hero.no_dive_timer == 0) && (hero.body_moby->pclass->sequences[54] != 0)) {
+            if ((pad_pressed_within(0x80, 6, 0, 0) != 0) || ((hero.pack_moves_locked == 0) && (pad_pressed_within(0xA, 6, 0, 0) != 0))) {
+                if (hero.pack_moves_locked != 0) {
                     hero_change_state_aquatos(0x32, 1);
-                } else if (FLD(hero_pad, s32, 0x1A0) & 0xA) {
+                } else if (hero_pad->held & 0xA) {
                     hero_change_state_aquatos(0x34, 1);
                 } else {
                     hero_change_state_aquatos(0x32, 1);
@@ -512,94 +514,94 @@ void hero_transitions_aquatos(void) {
                 break;
             }
         }
-        if ((FLD(hero, u8, 0x25EA) != 0) && (FLD(hero, f32, 0x2848) < 0.4f) && (hero_change_state_aquatos(0, 0) != 0)) {
+        if ((hero.wading != 0) && (hero.water_depth < 0.4f) && (hero_change_state_aquatos(0, 0) != 0)) {
             hero_anim_set(hero_idle_anim(0), 0, 15.0f);
         }
-        if ((FLD(hero, f32, 0x2838) > 0.2f) && (FLD(hero, s32, 0x1B8) >= 9)) {
+        if ((hero.stick_mag > 0.2f) && (hero.state_timer >= 9)) {
             hero_change_state_aquatos(0x35, 1);
         }
         break;
 
     case 0x35:
-        if ((FLD(hero, s16, 0x1F8) == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0)) {
+        if ((hero.jump_lockout_timer == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0)) {
             hero_change_state_aquatos(0x12, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x1FE) == 0) && (FLD(FLD(FLD(hero, u8 *, 0x25C0), u8 *, 0x24), s32, 0x120) != 0) && (pad_pressed_within(0x80, 6, 0, 0) != 0)) {
-            if (FLD(hero, s16, 0x2884) != 0) {
+        if ((hero.no_dive_timer == 0) && (hero.body_moby->pclass->sequences[54] != 0) && (pad_pressed_within(0x80, 6, 0, 0) != 0)) {
+            if (hero.pack_moves_locked != 0) {
                 hero_change_state_aquatos(0x32, 1);
-            } else if (FLD(hero_pad, s32, 0x1A0) & 0xA) {
+            } else if (hero_pad->held & 0xA) {
                 hero_change_state_aquatos(0x34, 1);
             } else {
                 hero_change_state_aquatos(0x32, 1);
             }
             break;
         }
-        if ((FLD(hero, u8, 0x25EA) != 0) && (FLD(hero, f32, 0x2848) < 0.7f)) {
+        if ((hero.wading != 0) && (hero.water_depth < 0.7f)) {
             hero_change_state_aquatos(0x75, 0);
-            hero_anim_set((FLD(FLD(FLD(hero, u8 *, 0x25C0), u8 *, 0x24), s32, 0x188) == 0) ? 3 : 0x50, 0, 14.0f);
-            FLD(hero, s32, 0xF8) = 0;
-            FLD(hero, s32, 0x118) = 0;
+            hero_anim_set((*(s32 *)&hero.body_moby->pclass->sequences[80] == 0) ? 3 : 0x50, 0, 14.0f);
+            hero.intended_vel.z = 0;
+            hero.vel.z = 0;
         }
-        if ((FLD(hero, f32, 0x2838) < 0.1f) && (FLD(hero, f32, 0x1B4) == 0.0f) && (FLD(hero, s32, 0x728) == 0)) {
+        if ((hero.stick_mag < 0.1f) && (hero.speed == 0.0f) && (hero.surface_still_timer == 0)) {
             hero_change_state_aquatos(0x36, 1);
         }
         break;
 
     case 0x78:
-        if (FLD(hero, s32, 0x2850) <= 0) {
+        if (hero.health <= 0) {
             hero_change_state_aquatos(0x6C, 1);
             hero_anim_set(0x4F, 0x28, 15.0f);
-        } else if (FLD(hero, s32, 0xC08) & 2) {
+        } else if (hero.anim_flags & 2) {
             hero_change_state_aquatos(0x33, 1);
-        } else if (FLD(hero, s32, 0x1B8) >= 0x2B) {
+        } else if (hero.state_timer >= 0x2B) {
             hero_change_state_aquatos(0x33, 0);
         }
         break;
     case 0x77:
-        if (FLD(hero, s32, 0x2850) <= 0) {
+        if (hero.health <= 0) {
             hero_change_state_aquatos(0x6C, 1);
             hero_anim_set(0x4F, 0x25, 15.0f);
-        } else if (FLD(hero, s32, 0x1B8) >= 0x2B) {
+        } else if (hero.state_timer >= 0x2B) {
             hero_change_state_aquatos(0x36, 0);
         }
         break;
     case 0x1:
     {
-        u8 *item_moby;
+        struct Moby *item_moby;
         s32 ok;
         s32 late;
         s32 anim;
-        if ((FLD(hero, u8, 0x25E4) == 0) && ((FLD(hero, u8, 0x25EB) == 0) || (FLD(hero, u8, 0x25E5) != 0))) {
-            if (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) {
+        if ((hero.body_kind == 0) && ((hero.firing_held == 0) || (hero.look_cam_ready != 0))) {
+            if (hero_pad->held & pad_button_for(8, 0)) {
                 hero_anim_set(0xD, 0, 7.0f);
             } else {
                 s32 a = hero_idle_anim(1);
-                if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != a) {
+                if (hero.body_moby->cur_seq != a) {
                     hero_anim_set(a, 0, 7.0f);
                 }
             }
         }
-        item_moby = FLD(hero, u8 *, 0x1200);
+        item_moby = hero.item_slots[0].moby;
         ok = 1;
-        if ((item_moby != NULL) && (moby_is_wrench(item_moby) != 0)) {
-            if ((FLD(item_moby, u8, 0x20) != 0) && (hero_camera_allowed() == 0)) {
+        if ((item_moby != NULL) && (moby_is_wrench((u8 *)item_moby) != 0)) {
+            if ((item_moby->state != 0) && (hero_camera_allowed() == 0)) {
                 ok = 0;
             }
         }
         late = 0;
-        if (FLD(hero, u8, 0x25E5) == 0) {
-            late = FLD(hero, s32, 0x1B8) >= 0x1A;
+        if (hero.look_cam_ready == 0) {
+            late = hero.state_timer >= 0x1A;
         }
-        if ((!(FLD(hero_pad, s32, 0x1A0) & pad_button_for(4, 0)) && ok) || late) {
-            if (FLD(hero, u8, 0x25E4) != 0) {
+        if ((!(hero_pad->held & pad_button_for(4, 0)) && ok) || late) {
+            if (hero.body_kind != 0) {
                 hero_change_to_idle(0);
-            } else if (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) {
+            } else if (hero_pad->held & pad_button_for(8, 0)) {
                 hero_change_state_aquatos(4, 1);
             } else {
                 hero_change_state_aquatos(0, 0);
                 anim = hero_idle_anim(1);
-                if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != anim) {
+                if (hero.body_moby->cur_seq != anim) {
                     hero_anim_set(anim, 0, 7.0f);
                 }
             }
@@ -608,8 +610,8 @@ void hero_transitions_aquatos(void) {
     }
 
     case 0x2F:
-        if (!(FLD(hero_pad, s32, 0x1A0) & FLD(hero, s32, 0x1210)) && (FLD(hero, s16, 0x1EC) == 0)) {
-            if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) == 0x31) {
+        if (!(hero_pad->held & hero.item_slots[0].fire_button) && (hero.idle_anim_delay == 0)) {
+            if (hero.body_moby->cur_seq == 0x31) {
                 hero_change_state_aquatos(0, 0);
             } else {
                 hero_change_state_aquatos(0, 1);
@@ -619,33 +621,33 @@ void hero_transitions_aquatos(void) {
 
     case 0x14:
     {
-        u8 *rec;
+        struct HeroTransitionsAquatosRec *rec;
         s32 frames;
-        if (FLD(hero, u32, 0x25C4) == 0x14) {
+        if (hero.state == 0x14) {
             s32 n = (s32)(hero_ticks_to_land(60.0f, 0.052f, -1.0f));
-            f32 c00 = FLD(hero, f32, 0xBE0);
+            f32 c00 = hero.unk_BE0;
             s32 top = 0x1A;
             if (c00 == 0.0f) {
-                FLD(hero, f32, 0xC00) = 0.33f;
-            } else if ((c00 != 0.0f) && (FLD(hero, s16, 0x36E) != 0) && (n != 0) && (((f32)top - FLD(hero, f32, 0xC18)) > 1.0f)) {
+                hero.anim_rate = 0.33f;
+            } else if ((c00 != 0.0f) && (hero.air_frames != 0) && (n != 0) && (((f32)top - hero.anim_frame) > 1.0f)) {
                 hero_anim_rate_to_frame((f32)top, (f32)n, 0.5f, -1.0f);
-                if ((FLD(hero, f32, 0x33C) < 0.7f) && (FLD(hero, f32, 0xC00) < 0.75f)) {
-                    FLD(hero, f32, 0xC00) = 0.75f;
+                if ((hero.ground_clearance < 0.7f) && (hero.anim_rate < 0.75f)) {
+                    hero.anim_rate = 0.75f;
                 }
-            } else if ((FLD(hero, s16, 0x36E) == 0) && (FLD(hero, f32, 0xC18) < (f32)top)) {
-                FLD(hero, f32, 0xC00) = 2.0f;
+            } else if ((hero.air_frames == 0) && (hero.anim_frame < (f32)top)) {
+                hero.anim_rate = 2.0f;
             } else {
-                FLD(hero, f32, 0xC00) = 1.0f;
+                hero.anim_rate = 1.0f;
             }
         }
-        rec = (u8 *)&hero_attack_anim_table_aquatos[FLD(hero, s16, 0xBDC)];
-        frames = ((s32)(FLD(hero, f32, 0xC18)) - FLD(rec, s32, 0xC)) * 2;
-        if ((f32)FLD(rec, s32, 0x14) < FLD(hero, f32, 0xC18)) {
-            if (FLD(hero, s32, 0xC0C) != 0) {
+        rec = (struct HeroTransitionsAquatosRec *)&hero_attack_anim_table_aquatos[hero.attack_record];
+        frames = ((s32)(hero.anim_frame) - rec->unk_0C) * 2;
+        if ((f32)(rec)->unk_14 < hero.anim_frame) {
+            if (hero.anim_changing != 0) {
                 break;
             }
             if (pad_pressed_within(pad_button_for(0x40, 0), frames, 0, 0) != 0) {
-                if (!(FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+                if (!(hero_pad->held & pad_button_for(8, 0))) {
                     hero_change_state_aquatos(7, 1);
                     break;
                 }
@@ -654,7 +656,7 @@ void hero_transitions_aquatos(void) {
                 }
             }
         }
-        if ((FLD(hero, s32, 0xC0C) == 0) && ((f32)FLD(rec, s32, 0x18) < FLD(hero, f32, 0xC18))) {
+        if ((hero.anim_changing == 0) && ((f32)(rec)->unk_18 < hero.anim_frame)) {
             hero_change_state_aquatos(0, 0);
         }
         break;
@@ -663,21 +665,21 @@ void hero_transitions_aquatos(void) {
     case 0x13:
     case 0x15:
     {
-        u8 *rec = (u8 *)&hero_attack_anim_table_aquatos[FLD(hero, s16, 0xBDC)];
-        s32 frames = ((s32)(FLD(hero, f32, 0xC18)) - FLD(rec, s32, 0xC)) * 2;
-        u32 st = FLD(hero, u32, 0x25C4);
+        struct HeroTransitionsAquatosRec *rec = (struct HeroTransitionsAquatosRec *)&hero_attack_anim_table_aquatos[hero.attack_record];
+        s32 frames = ((s32)(hero.anim_frame) - rec->unk_0C) * 2;
+        u32 st = hero.state;
         s32 lim;
         f32 h;
         if (st == 0x15) {
             frames = 7;
         }
-        if ((f32)FLD(rec, s32, 0x14) < FLD(hero, f32, 0xC18)) {
-            if (FLD(hero, s32, 0xC0C) != 0) {
+        if ((f32)(rec)->unk_14 < hero.anim_frame) {
+            if (hero.anim_changing != 0) {
                 goto tail13;
             }
-            if ((st != 0x15) || (FLD(hero, s16, 0x368) != 1)) {
+            if ((st != 0x15) || (hero.gravity_boots_on != 1)) {
                 if (pad_pressed_within(pad_button_for(0x40, 0), frames, 0, 0) != 0) {
-                    if (!(FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+                    if (!(hero_pad->held & pad_button_for(8, 0))) {
                         hero_change_state_aquatos(7, 1);
                         break;
                     }
@@ -687,54 +689,54 @@ void hero_transitions_aquatos(void) {
                 }
             }
         }
-        if (FLD(hero, s32, 0xC0C) != 0) {
+        if (hero.anim_changing != 0) {
             goto tail13;
         }
-        if (FLD(hero, f32, 0xC18) > 34.0f) {
-            if (FLD(hero, f32, 0x2838) > 0.9f) {
+        if (hero.anim_frame > 34.0f) {
+            if (hero.stick_mag > 0.9f) {
                 hero_change_state_aquatos(2, 0);
-                if (FLD(hero, u32, 0x25C4) == 2) {
-                    hero_anim_set(3, hero_walk_start_keyframes[FLD(hero, s32, 0x25C8)], 11.0f);
+                if (hero.state == 2) {
+                    hero_anim_set(3, hero_walk_start_keyframes[hero.substate], 11.0f);
                 }
                 break;
             }
         }
-        if (FLD(hero, s32, 0xC0C) != 0) {
+        if (hero.anim_changing != 0) {
             goto tail13;
         }
-        lim = FLD(rec, s32, 0x18);
-        h = FLD(hero, f32, 0xC18);
+        lim = rec->unk_18;
+        h = hero.anim_frame;
         if ((f32)lim < h) {
-            if (FLD(hero, f32, 0x2838) > 0.8f) {
+            if (hero.stick_mag > 0.8f) {
                 hero_change_state_aquatos(2, 1);
                 break;
             }
-            if (((f32)(lim + 5) < h) || (FLD(hero, s32, 0xC08) & 2)) {
+            if (((f32)(lim + 5) < h) || (hero.anim_flags & 2)) {
                 hero_change_state_aquatos(0, 0);
             }
             break;
         }
     tail13:
-        if (FLD(hero, u32, 0x25C4) == 0x15) {
-            if ((FLD(hero, s32, 0x1228) != 9) && (FLD(hero, s32, 0x1228) != 0x7F)) {
+        if (hero.state == 0x15) {
+            if ((hero.item_slots[0].item != 9) && (hero.item_slots[0].item != 0x7F)) {
                 hero_change_state_aquatos(0, 1);
                 break;
             }
-            if ((FLD(hero, u32, 0x25C4) == 0x15) && (FLD(hero, s32, 0x1B8) >= 0x54) && (FLD(hero, s32, 0xC24) < 0x1A)) {
+            if ((hero.state == 0x15) && (hero.state_timer >= 0x54) && (hero.queued_anim_frame < 0x1A)) {
                 hero_anim_jump_next_step(2);
-                FLD(hero, s32, 0xC24) = 0x1A;
+                hero.queued_anim_frame = 0x1A;
             }
         }
         break;
     }
 
     case 0x88:
-        if (FLD(hero, f32, 0xC18) > 37.0f) {
-            if (FLD(hero, s32, 0xC0C) != 0) {
+        if (hero.anim_frame > 37.0f) {
+            if (hero.anim_changing != 0) {
                 goto tail88;
             }
             if (pad_pressed_within(pad_button_for(0x40, 0), 6, 0, 0) != 0) {
-                if (!(FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+                if (!(hero_pad->held & pad_button_for(8, 0))) {
                     hero_change_state_aquatos(7, 1);
                     break;
                 }
@@ -743,22 +745,22 @@ void hero_transitions_aquatos(void) {
                 }
             }
         }
-        if (FLD(hero, s32, 0xC0C) != 0) {
+        if (hero.anim_changing != 0) {
             goto tail88;
         }
-        if (FLD(hero, f32, 0xC18) > 37.0f) {
+        if (hero.anim_frame > 37.0f) {
             hero_change_state_aquatos(0, 0);
             hero_anim_set(hero_idle_anim(0), 0, 12.0f);
             break;
         }
     tail88:
-        if ((FLD(hero, u32, 0x25C4) == 0x15) && (FLD(hero, s32, 0x1B8) >= 0x54) && (FLD(hero, s32, 0xC24) < 0x1A)) {
+        if ((hero.state == 0x15) && (hero.state_timer >= 0x54) && (hero.queued_anim_frame < 0x1A)) {
             hero_anim_jump_next_step(2);
-            FLD(hero, s32, 0xC24) = 0x1A;
+            hero.queued_anim_frame = 0x1A;
         }
         break;
     case 0x7C:
-        if (FLD(hero, s32, 0xC08) & 2) {
+        if (hero.anim_flags & 2) {
             hero_change_state_aquatos(0, 1);
         }
         break;
@@ -769,66 +771,66 @@ void hero_transitions_aquatos(void) {
         s32 n;
         s32 turned;
         u32 st;
-        if ((FLD(hero, u8, 0x3EE) != 0) && ((FLD(ratchet, f32, 0x44) > 0.9f) || (FLD(ratchet, u8, 0x42) != 0xFF))) {
-            FLD(hero, u8, 0x3EE) = 0;
+        if ((hero.run_start_blending != 0) && ((ratchet->anim_time > 0.9f) || (ratchet->prev_seq != 0xFF))) {
+            hero.run_start_blending = 0;
         }
-        if ((FLD(hero, u8, 0x147C) != 0) && (FLD(hero, s16, 0x36C) == 0)) {
+        if ((hero.on_no_jump_ground != 0) && (hero.frames_off_any == 0)) {
             hero_change_state_aquatos(0x7B, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) >= 6) && ((FLD(hero, s32, 0x25D4) != 0x12) || (FLD(hero, u8, 0x25EA) == 0)) && (FLD(hero, f32, 0x33C) > 1.35f) && (hero_ground_ahead() == 0)) {
+        if ((hero.air_frames >= 6) && ((hero.prev_state_type != 0x12) || (hero.wading == 0)) && (hero.ground_clearance > 1.35f) && (hero_ground_ahead() == 0)) {
             hero_change_state_aquatos(6, 1);
             break;
         }
         n = 7;
-        if (FLD(hero, s16, 0x1EE) != 0) {
+        if (hero.walk_jump_window != 0) {
             n = 1;
         }
-        if ((pad_pressed_within(pad_button_for(0x40, 0), n, 0, 0) != 0) && ((FLD(hero, s16, 0x36E) < 7) || (FLD(hero, f32, 0x33C) < 0.5f) || (FLD(hero, s16, 0x202) != 0))) {
+        if ((pad_pressed_within(pad_button_for(0x40, 0), n, 0, 0) != 0) && ((hero.air_frames < 7) || (hero.ground_clearance < 0.5f) || (hero.stuck_frames != 0))) {
             hero_stick_move(0, 1.0f);
             if (hero_walk_jump(n, 1) != 0) {
                 break;
             }
-            if ((FLD(hero, f32, 0x2838) > 0.85f) && (FLD(hero, s16, 0x1434) == 0) && ((FLD(hero, s32, 0x16B0) != 1) || (pad_pressed_within(0x28, 2, 0, 0) == 0))) {
+            if ((hero.stick_mag > 0.85f) && (hero.lockon_strafing == 0) && ((hero.look_cam_mode != 1) || (pad_pressed_within(0x28, 2, 0, 0) == 0))) {
                 hero_change_state_aquatos(9, 1);
             } else {
                 hero_change_state_aquatos(7, 1);
             }
             break;
         }
-        if (FLD(hero, s16, 0x36E) != 0) {
+        if (hero.air_frames != 0) {
             break;
         }
-        if (((FLD(hero, u8, 0x1474) == 0) || ((FLD(hero, f32, 0x174) < 0.040000003f) && (FLD(hero, f32, 0x340) < 0.08726646f))) && (FLD(hero_pad, s32, 0x1A0) & hero_pad_button_for(pad_button_for(4, 0))) && ((FLD(hero, u8, 0x25E4) != 0) || (camera_setting[0] != 2) || (FLD(hero, s32, 0x1228) == 0x6F)) && (camera_look_blocked(0) == 0)) {
+        if (((hero.strafe_flag_wade == 0) || ((hero.speed_own_b < 0.040000003f) && (hero.ground_slope < 0.08726646f))) && (hero_pad->held & hero_pad_button_for(pad_button_for(4, 0))) && ((hero.body_kind != 0) || (camera_setting[0] != 2) || (hero.item_slots[0].item == 0x6F)) && (camera_look_blocked(0) == 0)) {
             hero_change_state_aquatos(1, 1);
             break;
         }
-        if (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) {
+        if (hero_pad->held & pad_button_for(8, 0)) {
             hero_change_state_aquatos(4, 1);
             break;
         }
-        st = FLD(hero, u32, 0x25C4);
+        st = hero.state;
         if (st == 2) {
-            if (FLD(hero, u8, 0x25EA) != 0) {
+            if (hero.wading != 0) {
                 hero_change_state_aquatos(0x75, 1);
             }
         } else if (st == 0x75) {
-            if (FLD(hero, u8, 0x25EA) == 0) {
+            if (hero.wading == 0) {
                 hero_change_state_aquatos(2, 1);
             }
         }
         turned = hero_strafe_off_camera(0.034906585f);
-        st = FLD(hero, u32, 0x25C4);
+        st = hero.state;
         if (st == 2) {
-            if (((FLD(hero, f32, 0x2838) < 0.17f) || (FLD(hero, s16, 0x1E0) != 0)) && (turned == 0) && ((FLD(hero, s32, 0x3F0) == 0) || (fabs_asm(FLD(hero, f32, 0x1A8)) < 0.017453292f))) {
+            if (((hero.stick_mag < 0.17f) || (hero.land_lockout != 0)) && (turned == 0) && ((hero.release_flag == 0) || (fabs_asm(hero.turn_left) < 0.017453292f))) {
                 s32 anim;
-                if (func_L01_00507268() != 0) {
+                if (hero_skid_exit() != 0) {
                     break;
                 }
                 if (hero_change_state_aquatos(0, 0) != 0) {
-                    vec_clamp_length(hero + 0x160, 0.030000001f);
-                    if (FLD(hero, f32, 0x1B4) > 0.030000001f) {
-                        FLD(hero, f32, 0x1B4) = 0.030000001f;
+                    vec_clamp_length(&hero.momentum, 0.030000001f);
+                    if (hero.speed > 0.030000001f) {
+                        hero.speed = 0.030000001f;
                     }
                     anim = hero_idle_anim(1);
                     if (anim == 0x4A) {
@@ -841,19 +843,19 @@ void hero_transitions_aquatos(void) {
                 hero_walk_anim();
             }
         } else if (st == 0x75) {
-            if ((FLD(hero_pad, s32, 0x1D4) != 0) && (vec_length_xy(hero + 0xF0) < 0.064f) && (hero_change_state_aquatos(0, 0) != 0)) {
+            if ((hero_pad->hands_off_stick != 0) && (vec_length_xy(&hero.intended_vel) < 0.064f) && (hero_change_state_aquatos(0, 0) != 0)) {
                 hero_anim_set(hero_idle_anim(0), 0, 14.0f);
             }
-            FLD(hero, f32, 0xC00) = FLD(hero, f32, 0x170) * 29.166666f;
-            if (FLD(hero, f32, 0xC00) < 0.6f) {
-                FLD(hero, f32, 0xC00) = 0.6f;
+            hero.anim_rate = hero.speed_own_a * 29.166666f;
+            if (hero.anim_rate < 0.6f) {
+                hero.anim_rate = 0.6f;
             }
-            if (FLD(hero, f32, 0xC00) > 1.05f) {
-                FLD(hero, f32, 0xC00) = 1.05f;
+            if (hero.anim_rate > 1.05f) {
+                hero.anim_rate = 1.05f;
             }
         }
-        if ((FLD(hero, s16, 0x368) == 0) && (FLD(hero, s32, 0x1278) == 0xD) && (FLD(hero, s32, 0x2634) != 0)) {
-            FLD(hero, s32, 0x2650) = 1;
+        if ((hero.gravity_boots_on == 0) && (hero.item_slots[1].item == 0xD) && (hero.saved_item_1 != 0)) {
+            hero.restore_item_1 = 1;
         }
         break;
     }
@@ -861,32 +863,32 @@ void hero_transitions_aquatos(void) {
     {
         s32 one = 1;
         s32 flag = 0;
-        if (FLD(hero, s16, 0x368) != 0) {
+        if (hero.gravity_boots_on != 0) {
             flag = 1;
         }
-        if (!(FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
-            if (FLD(hero, s32, 0x1B8) >= 0x33) {
+        if (!(hero_pad->held & pad_button_for(8, 0))) {
+            if (hero.state_timer >= 0x33) {
                 flag = one;
             }
         }
-        if (FLD(hero, u8, 0x25E9) != 0) {
+        if (hero.firing != 0) {
             flag = one;
         }
         if (flag != 0) {
-            if (FLD(hero, s32, 0x2634) != 0) {
-                FLD(hero, s32, 0x2650) = one;
+            if (hero.saved_item_1 != 0) {
+                hero.restore_item_1 = one;
             }
             hero_play_sound(9, 0);
-            FLD(hero, s16, 0x1E0) = 0x19;
+            hero.land_lockout = 0x19;
             hero_change_state_aquatos(3, 0);
             hero_anim_set(6, 4, 9.0f);
-        } else if (FLD(hero, s32, 0x984) != 0) {
+        } else if (hero.unk_984 != 0) {
             hero_change_state_aquatos(0, 0);
             hero_anim_set(hero_idle_anim(0), 0, -2.0f);
         } else {
-            if (FLD(hero, u8, 0x2A7) != 0) {
-                f32 a = vec_length(hero + 0x110);
-                if (a < vec_length(hero + 0xF0) * 0.75f) {
+            if (hero.wall_hit != 0) {
+                f32 a = vec_length(&hero.vel);
+                if (a < vec_length(&hero.intended_vel) * 0.75f) {
                     hero_change_state_aquatos(0x7C, 1);
                     break;
                 }
@@ -897,29 +899,29 @@ void hero_transitions_aquatos(void) {
             }
             *(s128 *)velocity = 0;
             velocity[0] = -0.10000001f;
-            moby_point_position(FLD(hero, s8 *, 0x25C0), 0x16, (s8 *)point);
-            moby_point_position(FLD(hero, s8 *, 0x25C0), 0x17, (s8 *)point2);
-            particle_spawn_jet(FLD(hero, s8 *, 0x25C0), point, velocity, (s32 *)D_L08_001DBB50, 1);
-            particle_spawn_jet(FLD(hero, s8 *, 0x25C0), point, velocity, (s32 *)D_L08_001DBB60, 1);
-            particle_spawn_jet(FLD(hero, s8 *, 0x25C0), point2, velocity, (s32 *)D_L08_001DBB50, 1);
-            particle_spawn_jet(FLD(hero, s8 *, 0x25C0), point2, velocity, (s32 *)D_L08_001DBB60, 1);
+            moby_point_position(hero.body_moby, 0x16, (s8 *)point);
+            moby_point_position(hero.body_moby, 0x17, (s8 *)point2);
+            particle_spawn_jet(hero.body_moby, point, velocity, D_L08_001DBB50, 1);
+            particle_spawn_jet(hero.body_moby, point, velocity, D_L08_001DBB60, 1);
+            particle_spawn_jet(hero.body_moby, point2, velocity, D_L08_001DBB50, 1);
+            particle_spawn_jet(hero.body_moby, point2, velocity, D_L08_001DBB60, 1);
         }
         break;
     }
     case 0x66:
         if (level_custom_gravity != 0) {
-            if (vec_distance(hero + 0x80, hero + 0x80 + 0x1AC0) < 0.4f) {
-                if (FLD(hero, f32, 0x170) < 0.054000005f) {
+            if (vec_distance(&hero.pos, hero.vidcomic_goal) < 0.4f) {
+                if (hero.speed_own_a < 0.054000005f) {
                     hero_change_state_aquatos(0x68, 1);
-                } else if ((FLD(hero, u8, 0x25E4) != 0) && (FLD(hero, f32, 0x170) >= 0.054000005f)) {
+                } else if ((hero.body_kind != 0) && (hero.speed_own_a >= 0.054000005f)) {
                     hero_change_state_aquatos(0x67, 1);
                 }
                 break;
             }
-        } else if (vec_distance_xy(hero + 0x80, hero + 0x80 + 0x1AC0) < 0.3f) {
-            if ((FLD(hero, f32, 0x170) < 0.054000005f) && (angle_between(FLD(hero, f32, 0x98), FLD(hero, f32, 0x1B4C)) < 0.034906585f)) {
+        } else if (vec_distance_xy(&hero.pos, hero.vidcomic_goal) < 0.3f) {
+            if ((hero.speed_own_a < 0.054000005f) && (angle_between(hero.rot.z, hero.pose_target_yaw) < 0.034906585f)) {
                 hero_change_state_aquatos(0x68, 1);
-            } else if ((FLD(hero, u8, 0x25E4) != 0) && (FLD(hero, f32, 0x170) >= 0.054000005f)) {
+            } else if ((hero.body_kind != 0) && (hero.speed_own_a >= 0.054000005f)) {
                 hero_change_state_aquatos(0x67, 1);
             }
             break;
@@ -927,132 +929,132 @@ void hero_transitions_aquatos(void) {
         hero_walk_anim();
         break;
     case 0x67:
-        if (FLD(hero, s32, 0xC08) & 2) {
+        if (hero.anim_flags & 2) {
             hero_change_state_aquatos(0x66, 1);
         }
         break;
     case 0x68:
     {
-        if ((FLD(hero, s32, 0xC08) & 2) || (FLD(hero, s32, 0x1B50) != 0)) {
+        if ((hero.anim_flags & 2) || (hero.pose_target_quick != 0)) {
             hero_change_state_aquatos(0, 1);
         }
         if (level_custom_gravity != 0) {
-            if (vec_distance(hero + 0x80, hero + 0x80 + 0x1AC0) > 0.4f) {
+            if (vec_distance(&hero.pos, hero.vidcomic_goal) > 0.4f) {
                 hero_change_state_aquatos(0x66, 1);
             }
-        } else if (vec_distance_xy(hero + 0x80, hero + 0x80 + 0x1AC0) > 0.3f) {
+        } else if (vec_distance_xy(&hero.pos, hero.vidcomic_goal) > 0.3f) {
             hero_change_state_aquatos(0x66, 1);
         }
         break;
     }
     case 0x3:
-        if ((FLD(hero_pad, s32, 0x1A0) & hero_pad_button_for(pad_button_for(4, 0))) && ((FLD(hero, u8, 0x25E4) != 0) || (camera_setting[0] != 2) || (FLD(hero, s32, 0x1228) == 0x6F)) && (camera_look_blocked(0) == 0)) {
+        if ((hero_pad->held & hero_pad_button_for(pad_button_for(4, 0))) && ((hero.body_kind != 0) || (camera_setting[0] != 2) || (hero.item_slots[0].item == 0x6F)) && (camera_look_blocked(0) == 0)) {
             hero_change_state_aquatos(1, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x1E0) == 0) && (FLD(hero_pad, s32, 0x1A4) & pad_button_for(0x40, 0))) {
+        if ((hero.land_lockout == 0) && (hero_pad->pressed & pad_button_for(0x40, 0))) {
             hero_change_state_aquatos(7, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x1E0) == 0) && (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+        if ((hero.land_lockout == 0) && (hero_pad->held & pad_button_for(8, 0))) {
             hero_change_state_aquatos(4, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) >= 8) && (FLD(hero, f32, 0x33C) > 0.3f)) {
+        if ((hero.air_frames >= 8) && (hero.ground_clearance > 0.3f)) {
             hero_change_state_aquatos(6, 1);
             break;
         }
-        if (FLD(hero, s32, 0xC08) & 2) {
+        if (hero.anim_flags & 2) {
             hero_change_state_aquatos(0, 1);
             break;
         }
-        if (!(FLD(hero, f32, 0x2838) > 0.2f) || (FLD(hero, s16, 0x1E0) != 0)) {
+        if (!(hero.stick_mag > 0.2f) || (hero.land_lockout != 0)) {
             break;
         }
         if (hero_idle_anim(0) != 0x4A) {
-            if (FLD(hero, f32, 0x1B4) == 0.0f) {
+            if (hero.speed == 0.0f) {
                 hero_change_state_aquatos(0, 0);
                 break;
             }
-        } else if ((FLD(hero, f32, 0xC18) > 10.0f) && (hero_change_state_aquatos(0, 0) != 0)) {
+        } else if ((hero.anim_frame > 10.0f) && (hero_change_state_aquatos(0, 0) != 0)) {
             hero_anim_set(hero_idle_anim(0), 0, 14.0f);
         }
-        if (FLD(hero, f32, 0x2838) > 0.5f) {
+        if (hero.stick_mag > 0.5f) {
             hero_change_state_aquatos(2, 1);
         }
         break;
 
     case 0x4:
-        if ((FLD(hero_pad, s32, 0x1A0) & hero_pad_button_for(pad_button_for(4, 0))) && ((FLD(hero, u8, 0x25E4) != 0) || (camera_setting[0] != 2) || (FLD(hero, s32, 0x1228) == 0x6F)) && (camera_look_blocked(0) == 0)) {
+        if ((hero_pad->held & hero_pad_button_for(pad_button_for(4, 0))) && ((hero.body_kind != 0) || (camera_setting[0] != 2) || (hero.item_slots[0].item == 0x6F)) && (camera_look_blocked(0) == 0)) {
             hero_change_state_aquatos(1, 1);
             break;
         }
-        if ((FLD(hero, s32, 0x1B8) >= 0xA) && !(FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+        if ((hero.state_timer >= 0xA) && !(hero_pad->held & pad_button_for(8, 0))) {
             hero_change_state_aquatos(0, 0);
             hero_anim_set(hero_idle_anim(0), 0, -2.0f);
             break;
         }
-        if (FLD(hero, u8, 0x147C) != 0) {
-            if (FLD(hero, s16, 0x36C) == 0) {
+        if (hero.on_no_jump_ground != 0) {
+            if (hero.frames_off_any == 0) {
                 hero_change_state_aquatos(0x7B, 1);
                 break;
             }
         } else if (hero_crouch_jump() != 0) {
             break;
         }
-        if ((pad_pressed_within(0x80, 0xC, 0, 0) != 0) && (FLD(hero, u8, 0x121A) == 0) && (FLD(hero, s32, 0x1228) == 9)) {
+        if ((pad_pressed_within(0x80, 0xC, 0, 0) != 0) && (hero.item_slots[0].thrown == 0) && (hero.item_slots[0].item == 9)) {
             hero_change_state_aquatos(0x15, 1);
         }
-        if (FLD(hero, s16, 0x36E) >= 8) {
-            if ((FLD(hero, s32, 0x25D0) != 8) || (FLD(hero, s32, 0x1B8) >= 0xC)) {
+        if (hero.air_frames >= 8) {
+            if ((hero.prev_state != 8) || (hero.state_timer >= 0xC)) {
                 hero_change_state_aquatos(6, 1);
             }
         }
         break;
 
     case 0x17:
-        if (FLD(hero, f32, 0xC18) > 12.0f) {
+        if (hero.anim_frame > 12.0f) {
             hero_change_state_aquatos(0x18, 0);
         }
         break;
 
     case 0x18:
-        if ((FLD(hero, s32, 0xC08) & 2) && (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) == 0x20)) {
+        if ((hero.anim_flags & 2) && (hero.body_moby->cur_seq == 0x20)) {
             hero_anim_set(0x21, 0, 4.0f);
         }
         hero_stick_move(0, 1.0f);
-        if (hero_detect_ledge((s8 *)(hero + 0x80), (s8 *)(hero + 0x90), NULL) == 0) {
+        if (hero_detect_ledge((s8 *)&hero.pos, (s8 *)&hero.rot, NULL) == 0) {
             hero_change_state_aquatos(6, 1);
-            FLD(hero, s16, 0x1D0) = 8;
+            hero.no_grab_timer = 8;
             break;
         }
-        if (((FLD(hero, f32, 0x2838) > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) > 2.3561945f)) || (FLD(hero_pad, s32, 0x1A4) & pad_button_for(8, 0))) {
+        if (((hero.stick_mag > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(hero.move_angle, hero.rot.z) > 2.3561945f)) || (hero_pad->pressed & pad_button_for(8, 0))) {
             hero_change_state_aquatos(6, 1);
-            FLD(hero, s8, 0x25F0) = 1;
-            FLD(hero, s16, 0x1D0) = 8;
+            hero.no_hold = 1;
+            hero.no_grab_timer = 8;
             break;
         }
         if (pad_pressed_within(pad_button_for(0x40, 0), 0xE, 0, 0) != 0) {
             hero_change_state_aquatos(0x1B, 1);
             break;
         }
-        if (FLD(hero, f32, 0x2838) > 0.5f) {
-            if (angle_between(FLD(hero, f32, 0x1A0), angle_add(FLD(hero, f32, 0x98), 1.57079637f)) < 0.785398185f) {
-                *(s128 *)point = *(s128 *)(hero + 0x80);
-                point[0] += fast_cos(angle_add(FLD(hero, f32, 0x98), 1.57079637f)) * 0.3f;
-                point[1] += fast_sin(angle_add(FLD(hero, f32, 0x98), 1.57079637f)) * 0.3f;
-                if (hero_detect_ledge((s8 *)point, (s8 *)(hero + 0x90), NULL) != 0) {
+        if (hero.stick_mag > 0.5f) {
+            if (angle_between(hero.move_angle, angle_add(hero.rot.z, 1.57079637f)) < 0.785398185f) {
+                *(s128 *)point = *(vu0_q *)&hero.pos;
+                point[0] += fast_cos(angle_add(hero.rot.z, 1.57079637f)) * 0.3f;
+                point[1] += fast_sin(angle_add(hero.rot.z, 1.57079637f)) * 0.3f;
+                if (hero_detect_ledge((s8 *)point, (s8 *)&hero.rot, NULL) != 0) {
                     hero_change_state_aquatos(0x19, 1);
                 }
                 break;
             }
         }
-        if (FLD(hero, f32, 0x2838) > 0.5f) {
-            if (angle_between(FLD(hero, f32, 0x1A0), angle_add(FLD(hero, f32, 0x98), -1.57079637f)) < 0.785398185f) {
-                *(s128 *)point = *(s128 *)(hero + 0x80);
-                point[0] += fast_cos(angle_add(FLD(hero, f32, 0x98), -1.57079637f)) * 0.3f;
-                point[1] += fast_sin(angle_add(FLD(hero, f32, 0x98), -1.57079637f)) * 0.3f;
-                if (hero_detect_ledge((s8 *)point, (s8 *)(hero + 0x90), NULL) != 0) {
+        if (hero.stick_mag > 0.5f) {
+            if (angle_between(hero.move_angle, angle_add(hero.rot.z, -1.57079637f)) < 0.785398185f) {
+                *(s128 *)point = *(vu0_q *)&hero.pos;
+                point[0] += fast_cos(angle_add(hero.rot.z, -1.57079637f)) * 0.3f;
+                point[1] += fast_sin(angle_add(hero.rot.z, -1.57079637f)) * 0.3f;
+                if (hero_detect_ledge((s8 *)point, (s8 *)&hero.rot, NULL) != 0) {
                     hero_change_state_aquatos(0x1A, 1);
                 }
             }
@@ -1063,24 +1065,24 @@ void hero_transitions_aquatos(void) {
     case 0x1A:
     {
         f32 side;
-        *(s128 *)point = FLD(hero + 0x80, s128, 0);
+        *(s128 *)point = *(vu0_q *)&hero.pos;
         side = 1.57079637f;
-        if (FLD(hero, u32, 0x25C4) == 0x1A) {
+        if (hero.state == 0x1A) {
             side = -1.57079637f;
         }
-        point[0] += fast_cos(angle_add(FLD(hero, f32, 0x98), side)) * 0.3f;
-        point[1] += fast_sin(angle_add(FLD(hero, f32, 0x98), side)) * 0.3f;
+        point[0] += fast_cos(angle_add(hero.rot.z, side)) * 0.3f;
+        point[1] += fast_sin(angle_add(hero.rot.z, side)) * 0.3f;
         hero_stick_move(0, 1.0f);
-        if ((FLD(hero, f32, 0x2838) < 0.5f) || (angle_between(FLD(hero, f32, 0x1A0), angle_add(FLD(hero, f32, 0x98), side)) > 0.785398185f) || (hero_detect_ledge((s8 *)point, (s8 *)(hero + 0x90), NULL) == 0)) {
-            if (FLD(hero, s32, 0xC08) & 2) {
+        if ((hero.stick_mag < 0.5f) || (angle_between(hero.move_angle, angle_add(hero.rot.z, side)) > 0.785398185f) || (hero_detect_ledge((s8 *)point, (s8 *)&hero.rot, NULL) == 0)) {
+            if (hero.anim_flags & 2) {
                 hero_change_state_aquatos(0x18, 1);
                 break;
             }
         }
-        if ((FLD(hero, f32, 0x2838) > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) > 2.3561945f)) {
+        if ((hero.stick_mag > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(hero.move_angle, hero.rot.z) > 2.3561945f)) {
             hero_change_state_aquatos(6, 1);
-            FLD(hero, s8, 0x25F0) = 1;
-            FLD(hero, s16, 0x1D0) = 0x21;
+            hero.no_hold = 1;
+            hero.no_grab_timer = 0x21;
             break;
         }
         if (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) {
@@ -1090,11 +1092,11 @@ void hero_transitions_aquatos(void) {
     }
 
     case 0x7B:
-        if (FLD(hero, s32, 0x1B8) >= 0xFB) {
+        if (hero.state_timer >= 0xFB) {
             hero_death_done();
         }
-        if (FLD(hero, u8, 0x147C) == 0) {
-            if (FLD(hero, s16, 0x36E) != 0) {
+        if (hero.on_no_jump_ground == 0) {
+            if (hero.air_frames != 0) {
                 hero_change_state_aquatos(6, 1);
             } else {
                 hero_change_state_aquatos(0, 1);
@@ -1103,72 +1105,72 @@ void hero_transitions_aquatos(void) {
         break;
     case 0x6:
     case 0x2C:
-        if ((FLD(hero, s32, 0x25C8) == 0) && ((FLD(hero, s32, 0x1B8) >= 0xF) || (FLD(hero, f32, 0x33C) > 1.75f))) {
+        if ((hero.substate == 0) && ((hero.state_timer >= 0xF) || (hero.ground_clearance > 1.75f))) {
             hero_anim_set(0xB, 0, 13.0f);
-            FLD(hero, s32, 0x25C8) = 1;
-            if (FLD(hero, u32, 0x25C4) == 0x2C) {
-                FLD(hero, s32, 0x280C) = 7;
+            hero.substate = 1;
+            if (hero.state == 0x2C) {
+                hero.camera_request = 7;
             } else {
-                FLD(hero, s32, 0x280C) = 0;
+                hero.camera_request = 0;
             }
         }
-        if (FLD(hero, s16, 0x36E) == 0) {
+        if (hero.air_frames == 0) {
             hero_footstep_with_delayed_entry();
-            if (FLD(hero, f32, 0x118) < -0.180000007f) {
-                FLD(hero, f32, 0x118) = -0.180000007f;
+            if (hero.vel.z < -0.180000007f) {
+                hero.vel.z = -0.180000007f;
             }
-            if (FLD(hero, f32, 0xF8) < -0.180000007f) {
-                FLD(hero, f32, 0xF8) = -0.180000007f;
+            if (hero.intended_vel.z < -0.180000007f) {
+                hero.intended_vel.z = -0.180000007f;
             }
-            if (FLD(hero, s32, 0x2850) <= 0) {
+            if (hero.health <= 0) {
                 hero_change_state_aquatos(0x39, 1);
             } else {
                 s32 one = 1;
-                s32 low = FLD(hero, s32, 0x35C) == 0;
-                if (FLD(hero, s32, 0x1B8) >= 0x4B) {
+                s32 low = hero.ground_moby == 0;
+                if (hero.state_timer >= 0x4B) {
                     if (hero_change_state_aquatos(0, 0) != 0) {
                         hero_anim_set(0xC, 4, 5.0f);
                     }
                     if (low != 0) {
-                        FLD(hero, s16, 0x1E0) = 0x12;
+                        hero.land_lockout = 0x12;
                     }
                     configure_hero_point_effect_emission(0xA, 4, 0, 1, 0.022f, 0.004f);
-                } else if (FLD(hero, s32, 0x25C8) == one) {
+                } else if (hero.substate == one) {
                     if (hero_change_state_aquatos(0, 0) != 0) {
                         hero_anim_set(0xC, 9, -1.0f);
                     }
-                    hero_set_up_component(hero + 0x160, hero + 0x160, 0.0f);
-                    vec_clamp_length((f32 *)(hero + 0x160), 0.140000015f);
-                    FLD(hero, s16, 0x1E0) = 6;
-                    if (FLD(hero, s32, 0x25D0) == 0x2C) {
-                        FLD(hero, s16, 0x1E0) = 8;
+                    hero_set_up_component(&hero.momentum, &hero.momentum, 0.0f);
+                    vec_clamp_length((f32 *)&hero.momentum, 0.140000015f);
+                    hero.land_lockout = 6;
+                    if (hero.prev_state == 0x2C) {
+                        hero.land_lockout = 8;
                     }
-                    if ((low != 0) && (FLD(hero, s32, 0x1B8) >= 0x2B)) {
-                        FLD(hero, s16, 0x1E0) = 0xF;
+                    if ((low != 0) && (hero.state_timer >= 0x2B)) {
+                        hero.land_lockout = 0xF;
                     }
                     configure_hero_point_effect_emission(0xA, 2, 0, 1, 0.019f, 0.002f);
-                } else if ((FLD(hero, f32, 0x2838) > 0.5f) && (FLD(hero, s16, 0x1E0) == 0)) {
+                } else if ((hero.stick_mag > 0.5f) && (hero.land_lockout == 0)) {
                     hero_change_state_aquatos(2, 1);
                     configure_hero_point_effect_emission(7, 2, 0, 1, 0.016f, 0.002f);
-                } else if (FLD(hero, f32, 0x174) > 0.0600000024f) {
+                } else if (hero.speed_own_b > 0.0600000024f) {
                     if (hero_change_state_aquatos(3, 0) != 0) {
                         hero_anim_set(6, 0, 10.0f);
-                        vec_clamp_length((f32 *)(hero + 0x160), 0.154000014f);
+                        vec_clamp_length((f32 *)&hero.momentum, 0.154000014f);
                     }
                 } else {
                     hero_change_state_aquatos(0, 1);
                     configure_hero_point_effect_emission(5, 2, 0, 1, 0.016f, 0.002f);
                 }
             }
-        } else if (FLD(hero, s32, 0x2850) > 0) {
-            if ((FLD(hero_pad, s32, 0x1A0) & pad_button_for(0x40, 0)) && (heli_pack_owned[0] != 0) && (hero_item_in_slot(3) != 4) && (FLD(hero, s16, 0x2884) == 0) && (FLD(hero, s16, 0x1E0) == 0) && (FLD(hero, f32, 0x33C) > 0.6f)) {
+        } else if (hero.health > 0) {
+            if ((hero_pad->held & pad_button_for(0x40, 0)) && (heli_pack_owned[0] != 0) && (hero_item_in_slot(3) != 4) && (hero.pack_moves_locked == 0) && (hero.land_lockout == 0) && (hero.ground_clearance > 0.6f)) {
                 hero_change_state_aquatos(8, 1);
                 break;
             }
-            if ((FLD(hero, s16, 0x202) >= 0x22) && (hero_walk_jump((FLD(hero, s16, 0x1EE) != 0) ? 1 : 5, 0) != 0)) {
+            if ((hero.stuck_frames >= 0x22) && (hero_walk_jump((hero.walk_jump_window != 0) ? 1 : 5, 0) != 0)) {
                 break;
             }
-            if (FLD(hero, s32, 0x528) != 0) {
+            if (hero.ledge_found != 0) {
                 hero_change_state_aquatos(0x17, 1);
                 break;
             }
@@ -1176,14 +1178,14 @@ void hero_transitions_aquatos(void) {
         break;
 
     case 0x79:
-        if (FLD(hero, s32, 0x1B8) < 0x65) {
+        if (hero.state_timer < 0x65) {
             break;
         }
         hero_death_done();
         return;
     case 0x8:
-        if ((FLD(hero, s32, 0x1D4) != 0) && (FLD(hero, s32, 0x1B8) < 7)) {
-            s32 prev = FLD(hero, s32, 0x25D0);
+        if ((hero.wall_window != 0) && (hero.state_timer < 7)) {
+            s32 prev = hero.prev_state;
             s32 ok = 0;
             if ((prev == 7) || (prev == 9) || (prev == 0xE) || (prev == 0x11)) {
                 ok = 1;
@@ -1193,57 +1195,57 @@ void hero_transitions_aquatos(void) {
             }
             break;
         }
-        if ((FLD(hero, s32, 0x1B8) >= 0x1A) && (FLD(hero, s16, 0x22C) == 0) && !(FLD(hero_pad, s32, 0x1A0) & pad_button_for(0x40, 0)) && !(FLD(hero_pad, s32, 0x1C0) & pad_button_for(0x40, 0))) {
+        if ((hero.state_timer >= 0x1A) && (hero.unk_22C == 0) && !(hero_pad->held & pad_button_for(0x40, 0)) && !(hero_pad->menu_held & pad_button_for(0x40, 0))) {
             hero_change_state_aquatos(6, 1);
             break;
         }
-        if (FLD(hero, s32, 0x528) != 0) {
+        if (hero.ledge_found != 0) {
             hero_change_state_aquatos(0x17, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) != 0) && !(FLD(hero, f32, 0x33C) < 0.4f)) {
+        if ((hero.air_frames != 0) && !(hero.ground_clearance < 0.4f)) {
             break;
         }
-        if (FLD(hero, s32, 0x1B8) < 8) {
-            FLD(hero, s16, 0x1EE) = 0xA - FLD(hero, u16, 0x1B8);
+        if (hero.state_timer < 8) {
+            hero.walk_jump_window = 0xA - hero.state_timer;
         }
         hero_stick_move(0, 1.0f);
-        if ((FLD(hero, s32, 0x25D0) == 0x10) && (FLD(hero, s32, 0x1B8) < 3)) {
+        if ((hero.prev_state == 0x10) && (hero.state_timer < 3)) {
             if (hero_change_state_aquatos(3, 0) != 0) {
                 hero_anim_set(5, 0, -1.0f);
-                FLD(hero, s16, 0x1E0) = 0x1C;
+                hero.land_lockout = 0x1C;
             }
             break;
         }
-        if (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) {
+        if (hero_pad->held & pad_button_for(8, 0)) {
             hero_change_state_aquatos(4, 1);
             configure_hero_point_effect_emission(5, 2, 0, 1, 0.016f, 0.002f);
             break;
         }
-        if ((hero_walk_tunables[2] < FLD(hero, f32, 0x1B0)) && (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) < 1.5707964f)) {
-            if ((FLD(hero, u8, 0x1474) != 0) || (FLD(hero, u8, 0x25EA) != 0)) {
+        if ((hero_walk_tunables[2] < hero.speed_target) && (angle_between(hero.move_angle, hero.rot.z) < 1.5707964f)) {
+            if ((hero.strafe_flag_wade != 0) || (hero.wading != 0)) {
                 hero_change_state_aquatos(2, 1);
                 break;
             }
             hero_change_state_aquatos(2, 0);
-            if (FLD(hero, u32, 0x25C4) == 2) {
-                FLD(hero, s32, 0x25C8) = 1;
+            if (hero.state == 2) {
+                hero.substate = 1;
                 hero_anim_set(4, 2, 7.0f);
-                FLD(hero, s8, 0x3EE) = 1;
+                hero.run_start_blending = 1;
             }
             configure_hero_point_effect_emission(5, 2, 1, 0, 0.016f, 0.002f);
-        } else if (hero_walk_tunables[2] < FLD(hero, f32, 0x1B0)) {
-            if ((FLD(hero, u8, 0x1474) != 0) || (FLD(hero, u8, 0x25EA) != 0)) {
+        } else if (hero_walk_tunables[2] < hero.speed_target) {
+            if ((hero.strafe_flag_wade != 0) || (hero.wading != 0)) {
                 hero_change_state_aquatos(2, 1);
                 break;
             }
             hero_change_state_aquatos(2, 0);
-            if (FLD(hero, u32, 0x25C4) == 2) {
-                FLD(hero, s32, 0x25C8) = 1;
+            if (hero.state == 2) {
+                hero.substate = 1;
                 hero_anim_set(4, hero_land_run_start_keyframe, 10.0f);
             }
             configure_hero_point_effect_emission(5, 2, 1, 0, 0.016f, 0.002f);
-        } else if (FLD(hero, s16, 0x36E) == 0) {
+        } else if (hero.air_frames == 0) {
             if (hero_change_state_aquatos(0, 0) != 0) {
                 hero_anim_set(hero_idle_anim(0), 0, -2.0f);
                 configure_hero_point_effect_emission(5, 2, 0, 1, 0.016f, 0.002f);
@@ -1278,164 +1280,164 @@ void hero_transitions_aquatos(void) {
         u32 sc;
         s32 lim;
         s32 frames;
-        if (FLD(hero, u8, 0x4FE) != 0) {
+        if (hero.can_chain_flip != 0) {
             s32 n = hero_flip_window();
-            if ((n > 0) && ((FLD(hero, s32, 0x1B8) < n) || (FLD(hero, u8, 0x46C) != 0)) && (FLD(hero, s32, 0x360) != 0)) {
-                if ((FLD(hero, u32, 0x25C4) != 0xB) || (pad_pressed_within(pad_button_for(0x40, 0), 6, 0, 0) != 0)) {
+            if ((n > 0) && ((hero.state_timer < n) || (hero.landed_frames != 0)) && (hero.ground_frames != 0)) {
+                if ((hero.state != 0xB) || (pad_pressed_within(pad_button_for(0x40, 0), 6, 0, 0) != 0)) {
                     s32 go = 1;
-                    if ((FLD(hero, u32, 0x25C4) == 0x1B) || (FLD(hero, u8, 0x46C) != 0)) {
+                    if ((hero.state == 0x1B) || (hero.landed_frames != 0)) {
                         if (pad_pressed_within(pad_button_for(0x40, 0), 6, 0, 0) == 0) {
                             go = 0;
                         }
                     }
-                    if (FLD(hero, u32, 0x25C4) == 0xB) {
-                        if (FLD(hero, u8, 0x46C) == 0) {
+                    if (hero.state == 0xB) {
+                        if (hero.landed_frames == 0) {
                             go = 0;
                         }
                     }
-                    if ((go != 0) && (pad_pressed_within(0x1F000, 4, 0, 0) != 0) && (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+                    if ((go != 0) && (pad_pressed_within(0x1F000, 4, 0, 0) != 0) && (hero_pad->held & pad_button_for(8, 0))) {
                         hero_change_state_aquatos(0xB, 1);
                         break;
                     }
                 }
             }
         }
-        if ((FLD(hero, u32, 0x25C4) == 0x1B) && (FLD(hero, s32, 0x1B8) >= 0xC) && (FLD(hero, f32, 0x298) > 1.3f)) {
-            FLD(hero, s8, 0x25F0) = 0;
-            FLD(hero, s8, 0x25ED) = 0;
+        if ((hero.state == 0x1B) && (hero.state_timer >= 0xC) && (hero.wall_height > 1.3f)) {
+            hero.no_hold = 0;
+            hero.no_firing = 0;
         }
-        if ((FLD(hero, s32, 0x1B8) < 2) && (pad_pressed_within(pad_button_for(8, 0), 2, 0, 0) != 0) && ((sa = FLD(hero, u32, 0x25C4)) != 0x10) && (sa != 0xA) && (sa != 0x12) && (sa != 0x38) && (sa != 0x11) && (sa != 0xE) && (sa != 0x6B)) {
-            if ((hero_item_in_slot(3) == 2) && (heli_pack_owned[0] != 0) && (FLD(hero, s16, 0x2884) == 0) && (FLD(hero, f32, 0x178) > 0.0180000011f)) {
+        if ((hero.state_timer < 2) && (pad_pressed_within(pad_button_for(8, 0), 2, 0, 0) != 0) && ((sa = hero.state) != 0x10) && (sa != 0xA) && (sa != 0x12) && (sa != 0x38) && (sa != 0x11) && (sa != 0xE) && (sa != 0x6B)) {
+            if ((hero_item_in_slot(3) == 2) && (heli_pack_owned[0] != 0) && (hero.pack_moves_locked == 0) && (hero.forward_speed > 0.0180000011f)) {
                 hero_change_state_aquatos(0xA, 1);
-            } else if ((hero_item_in_slot(3) == 3) && (FLD(hero, s16, 0x2884) == 0) && (FLD(hero, f32, 0x178) > 0.0180000011f) && (FLD(hero, s16, 0x1E4) == 0)) {
+            } else if ((hero_item_in_slot(3) == 3) && (hero.pack_moves_locked == 0) && (hero.forward_speed > 0.0180000011f) && (hero.thruster_wait == 0)) {
                 hero_change_state_aquatos(0x10, 1);
             }
         }
-        if (FLD(hero, s16, 0x4EA) < FLD(hero, s32, 0x1B8)) {
-            if (FLD(hero, u8, 0x46C) == 0) {
+        if (hero.jump_max_frames < hero.state_timer) {
+            if (hero.landed_frames == 0) {
                 hero_change_state_aquatos(6, 1);
                 break;
             }
-        } else if ((FLD(hero, u8, 0x46C) == 0) && ((FLD(hero, u32, 0x25C4) == 0xA) || (FLD(hero, u32, 0x25C4) == 0x10)) && (FLD(hero, f32, 0x298) < 0.9f) && (FLD(hero, u8, 0x2A7) != 0) && (vec_length(hero + 0xF0) > 0.140000015f)) {
-            f32 a = vec_length(hero + 0x110);
-            if ((a < vec_length(hero + 0xF0) * 0.5f) && (FLD(hero, s32, 0x528) == 0) && (FLD(hero, f32, 0x33C) < 2.0f)) {
+        } else if ((hero.landed_frames == 0) && ((hero.state == 0xA) || (hero.state == 0x10)) && (hero.wall_height < 0.9f) && (hero.wall_hit != 0) && (vec_length(&hero.intended_vel) > 0.140000015f)) {
+            f32 a = vec_length(&hero.vel);
+            if ((a < vec_length(&hero.intended_vel) * 0.5f) && (hero.ledge_found == 0) && (hero.ground_clearance < 2.0f)) {
                 hero_sound_stop(0x19);
                 hero_change_state_aquatos(0x7C, 1);
                 break;
             }
         }
         near = 0;
-        if ((FLD(hero, u32, 0x25C4) == 0xE) && (FLD(hero, f32, 0xC18) < 35.0f)) {
+        if ((hero.state == 0xE) && (hero.anim_frame < 35.0f)) {
             near = 1;
         }
-        launch_tick = FLD(hero, s16, 0x47C);
-        state_ticks = FLD(hero, s32, 0x1B8);
+        launch_tick = hero.jump_push_frames;
+        state_ticks = hero.state_timer;
         if (!(launch_tick < state_ticks)) {
             break;
         }
         if (state_ticks == launch_tick + 1) {
-            if (FLD(hero, u8, 0x46D) != 0) {
-                f32 left = (f32)(FLD(hero, s32, 0x400) - state_ticks);
+            if (hero.velocity_keys_active != 0) {
+                f32 left = (f32)(hero.velocity_keys_start_frame - state_ticks);
                 if (left > 0.0f) {
-                    hero_anim_rate_to_frame(FLD(hero, f32, 0x408), left, FLD(hero, f32, 0x4E4), -1.0f);
+                    hero_anim_rate_to_frame(hero.keyed_move_target_frame, left, hero.jump_anim_retime_scale, -1.0f);
                 }
-            } else if (FLD(hero, u32, 0x25C4) != 0xE) {
-                hero_ticks_to_apex((f32 *)(hero + 0x80), (f32 *)(hero + 0xF0), &apex_ticks, FLD(hero, f32, 0x4F0));
-                hero_anim_rate_to_frame(FLD(hero, f32, 0x498), (f32)apex_ticks, FLD(hero, f32, 0x4E4), -1.0f);
-                if (FLD(hero, f32, 0xC00) > 1.5f) {
-                    FLD(hero, f32, 0xC00) = 1.5f;
+            } else if (hero.state != 0xE) {
+                hero_ticks_to_apex((f32 *)&hero.pos, (f32 *)&hero.intended_vel, &apex_ticks, hero.air_gravity);
+                hero_anim_rate_to_frame(hero.jump_peak_frame, (f32)apex_ticks, hero.jump_anim_retime_scale, -1.0f);
+                if (hero.anim_rate > 1.5f) {
+                    hero.anim_rate = 1.5f;
                 }
             }
             break;
         }
-        if ((FLD(hero, u8, 0x46D) != 0) && (state_ticks >= FLD(hero, s32, 0x400)) && (state_ticks < FLD(hero, s32, 0x404))) {
-            f32 left = (f32)(FLD(hero, s32, 0x410) - FLD(hero, s32, 0x400));
+        if ((hero.velocity_keys_active != 0) && (state_ticks >= hero.velocity_keys_start_frame) && (state_ticks < hero.velocity_keys_end_frame)) {
+            f32 left = (f32)(hero.keyed_anim_target_frame - hero.velocity_keys_start_frame);
             if (left > 0.0f) {
-                hero_anim_rate_to_frame(FLD(hero, f32, 0x498), left, FLD(hero, f32, 0x4E4), -1.0f);
+                hero_anim_rate_to_frame(hero.jump_peak_frame, left, hero.jump_anim_retime_scale, -1.0f);
             }
             break;
         }
-        if (FLD(hero, s32, 0x358) == 1) {
+        if (hero.in_water_frames == 1) {
             hero_play_sound(0xC, 0);
             hero_water_splash(3, 0x18, 1);
         }
         {
-            u8 c = FLD(hero, u8, 0x46C);
+            u8 c = hero.landed_frames;
             if (c != 0) {
-                FLD(hero, u8, 0x46C) = c + 1;
-            } else if ((FLD(hero, s16, 0x36E) == 0) && (FLD(hero, u8, 0x46E) != 0) && (near == 0)) {
+                hero.landed_frames = c + 1;
+            } else if ((hero.air_frames == 0) && (hero.past_jump_apex != 0) && (near == 0)) {
                 hero_footstep_with_delayed_entry();
-                FLD(hero, u8, 0x46C) = 1;
-                FLD(hero, s8, 0x285F) = 0;
-                if ((FLD(hero, f32, 0x2838) < 0.2f) && (FLD(hero, f32, 0x1B4) > 0.050000004f)) {
-                    FLD(hero, f32, 0x1B4) = 0.050000004f;
+                hero.landed_frames = 1;
+                hero.unk_285F = 0;
+                if ((hero.stick_mag < 0.2f) && (hero.speed > 0.050000004f)) {
+                    hero.speed = 0.050000004f;
                 }
                 configure_hero_point_effect_emission(5, 2, 0, 1, 0.016f, 0.002f);
                 if (near == 0) {
-                    s32 k = (s32)(FLD(hero, f32, 0x4A0)) + 2;
-                    if (FLD(hero, f32, 0xC18) < FLD(hero, f32, 0x49C) - 1.5f) {
-                        hero_anim_set(hero_sequence_passthrough(FLD(ratchet, u8, 0x43)), k, 6.0f);
+                    s32 k = (s32)(hero.jump_land_key) + 2;
+                    if (hero.anim_frame < hero.jump_land_frame - 1.5f) {
+                        hero_anim_set(hero_sequence_passthrough(ratchet->cur_seq), k, 6.0f);
                     }
                 }
             }
         }
-        if (FLD(hero, u8, 0x46C) != 0) {
-            FLD(hero, f32, 0xC00) = 1.0f;
-        } else if (FLD(hero, u8, 0x46E) != 0) {
+        if (hero.landed_frames != 0) {
+            hero.anim_rate = 1.0f;
+        } else if (hero.past_jump_apex != 0) {
             s32 cur;
-            if ((s32)FLD(ratchet, u8, 0x41) < (s32)(FLD(hero, f32, 0x4A0))) {
-                if ((FLD(hero, u32, 0x25C4) == 0xE) && (FLD(hero, f32, 0xC18) < 37.0f)) {
-                    approach_float((f32 *)(hero + 0xC00), 1.0f, 0.216000021f);
+            if ((s32)(ratchet)->cur_key < (s32)(hero.jump_land_key)) {
+                if ((hero.state == 0xE) && (hero.anim_frame < 37.0f)) {
+                    approach_float((&hero.anim_rate), 1.0f, 0.216000021f);
                 } else {
-                    FLD(hero, s16, 0x47E) = (s32)(hero_ticks_to_land(60.0f, FLD(hero, f32, 0x4F0), -1.0f));
-                    hero_anim_rate_to_frame(FLD(hero, f32, 0x49C), (f32)FLD(hero, s16, 0x47E), FLD(hero, f32, 0x4E4), 0.288000017f);
+                    hero.frames_to_land = (s32)(hero_ticks_to_land(60.0f, hero.air_gravity, -1.0f));
+                    hero_anim_rate_to_frame(hero.jump_land_frame, (f32)hero.frames_to_land, hero.jump_anim_retime_scale, 0.288000017f);
                 }
                 if (near == 0) {
-                    s32 k = (s32)(FLD(hero, f32, 0x4A0)) + 2;
-                    if (FLD(hero, f32, 0xC00) > 1.8f) {
-                        hero_anim_set(hero_sequence_passthrough(FLD(ratchet, u8, 0x43)), k, (f32)(FLD(hero, s16, 0x47E) + 3));
+                    s32 k = (s32)(hero.jump_land_key) + 2;
+                    if (hero.anim_rate > 1.8f) {
+                        hero_anim_set(hero_sequence_passthrough(ratchet->cur_seq), k, (f32)(hero.frames_to_land + 3));
                     }
                 }
-                if (FLD(hero, f32, 0xC00) < 0.2f) {
-                    FLD(hero, f32, 0xC00) = 0.2f;
+                if (hero.anim_rate < 0.2f) {
+                    hero.anim_rate = 0.2f;
                 }
-                if (FLD(hero, f32, 0xC00) > 2.7f) {
-                    FLD(hero, f32, 0xC00) = 2.7f;
+                if (hero.anim_rate > 2.7f) {
+                    hero.anim_rate = 2.7f;
                 }
             }
-            cur = FLD(hero, u32, 0x25C4);
-            if ((cur == 9) && ((FLD(hero, f32, 0x49C) - FLD(hero, f32, 0xC18)) > 6.0f) && ((hero_sequence_passthrough(FLD(ratchet, u8, 0x42)) == 8) || (hero_sequence_passthrough(FLD(ratchet, u8, 0x42)) == cur)) && (FLD(ratchet, u8, 0x42) == FLD(ratchet, u8, 0x43)) && (FLD(hero, f32, 0x1B0) < hero_walk_tunables[5] * 0.0200000014f * 0.1f) && (FLD(hero, f32, 0x174) < 0.050000004f)) {
-                f32 rate = 7.0f / FLD(hero, f32, 0xC00);
+            cur = hero.state;
+            if ((cur == 9) && ((hero.jump_land_frame - hero.anim_frame) > 6.0f) && ((hero_sequence_passthrough(ratchet->prev_seq) == 8) || (hero_sequence_passthrough(ratchet->prev_seq) == cur)) && (ratchet->prev_seq == ratchet->cur_seq) && (hero.speed_target < hero_walk_tunables[5] * 0.0200000014f * 0.1f) && (hero.speed_own_b < 0.050000004f)) {
+                f32 rate = 7.0f / hero.anim_rate;
                 s32 at;
                 if (rate > 8.0f) {
                     rate = 8.0f;
                 }
-                at = (s32)(FLD(hero, f32, 0xC18)) + 4;
+                at = (s32)(hero.anim_frame) + 4;
                 hero_anim_set(7, at / 2, rate);
-                FLD(hero, s32, 0x25C4) = 7;
+                hero.state = 7;
             }
             {
-                s32 a = (s32)(FLD(hero, f32, 0xC18));
-                if (a == (s32)(FLD(hero, f32, 0x49C))) {
-                    FLD(hero, s32, 0xC00) = 0;
+                s32 a = (s32)(hero.anim_frame);
+                if (a == (s32)(hero.jump_land_frame)) {
+                    *(s32 *)&hero.anim_rate = 0;
                 }
             }
         }
-        if (FLD(hero, u8, 0x46C) != 0) {
-            if (FLD(hero, u32, 0x25C4) == 0xA) {
+        if (hero.landed_frames != 0) {
+            if (hero.state == 0xA) {
                 if (hero_change_state_aquatos(3, 0) != 0) {
                     hero_anim_set(5, 0, -2.0f);
-                    vec_scale(hero + 0x160, hero + 0x160, 0.8f);
+                    vec_scale(&hero.momentum, &hero.momentum, 0.8f);
                 }
                 break;
             }
-            if ((FLD(hero, u8, 0x147C) == 0) && (FLD(hero, s16, 0x1E0) == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (FLD(hero, s16, 0x36E) < 7)) {
-                if (((FLD(hero, s16, 0x1434) != 0) || ((FLD(hero, s32, 0x16B0) == 1) && (pad_pressed_within(0x28, 2, 0, 0) != 0))) && (FLD(hero, f32, 0x2838) > 0.9f) && (hero_strafe_side() != 2)) {
+            if ((hero.on_no_jump_ground == 0) && (hero.land_lockout == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (hero.air_frames < 7)) {
+                if (((hero.lockon_strafing != 0) || ((hero.look_cam_mode == 1) && (pad_pressed_within(0x28, 2, 0, 0) != 0))) && (hero.stick_mag > 0.9f) && (hero_strafe_side() != 2)) {
                     hero_change_state_aquatos(0xB, 1);
-                } else if (!(FLD(hero, f32, 0x1B0) > hero_walk_tunables[2])) {
+                } else if (!(hero.speed_target > hero_walk_tunables[2])) {
                     hero_change_state_aquatos(7, 1);
-                } else if (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) < 1.04719758f) {
-                    if (hero_walk_tunables[5] * 0.0200000014f * 0.85f < FLD(hero, f32, 0x174)) {
+                } else if (angle_between(hero.move_angle, hero.rot.z) < 1.04719758f) {
+                    if (hero_walk_tunables[5] * 0.0200000014f * 0.85f < hero.speed_own_b) {
                         hero_change_state_aquatos(9, 1);
                     } else {
                         hero_change_state_aquatos(7, 1);
@@ -1446,74 +1448,74 @@ void hero_transitions_aquatos(void) {
                 break;
             }
         }
-        if ((FLD(hero, u8, 0x46C) >= 2) && (FLD(hero, u32, 0x25C4) != 0xA)) {
+        if ((hero.landed_frames >= 2) && (hero.state != 0xA)) {
             hero_stand_transitions();
-        } else if ((FLD(hero, u8, 0x46E) != 0) && (FLD(hero, s32, 0x1B8) >= FLD(hero, s16, 0x4FA)) && (FLD(hero, f32, 0x33C) > FLD(hero, f32, 0x4E0))) {
+        } else if ((hero.past_jump_apex != 0) && (hero.state_timer >= hero.fall_delay_frames) && (hero.ground_clearance > hero.fall_start_distance)) {
             hero_change_state_aquatos(6, 1);
         }
-        if ((FLD(hero, u32, 0x25C4) == 0x10) && (FLD(hero, s32, 0x1B8) >= 0x33) && (FLD(hero, f32, 0x33C) > 1.5f)) {
+        if ((hero.state == 0x10) && (hero.state_timer >= 0x33) && (hero.ground_clearance > 1.5f)) {
             hero_change_state_aquatos(6, 1);
             break;
         }
         {
-            u32 s = FLD(hero, u32, 0x25C4);
+            u32 s = hero.state;
             s32 ok = 0;
             if ((s == 7) || (s == 9) || (s == 0x11)) {
                 ok = 1;
             }
-            if ((FLD(hero, s32, 0x1D4) != 0) && (FLD(hero, u8, 0x46C) == 0) && (ok != 0) && ((FLD(hero, u32, 0x25C4) != 0x11) || (FLD(hero, s32, 0x1B8) >= 0x16)) && (pad_pressed_within(pad_button_for(0x40, 0), 6, &press_age, 0) != 0) && (press_age < FLD(hero, s32, 0x1B8))) {
+            if ((hero.wall_window != 0) && (hero.landed_frames == 0) && (ok != 0) && ((hero.state != 0x11) || (hero.state_timer >= 0x16)) && (pad_pressed_within(pad_button_for(0x40, 0), 6, &press_age, 0) != 0) && (press_age < hero.state_timer)) {
                 hero_change_state_aquatos(0x11, 1);
                 break;
             }
         }
-        if (((FLD(hero, u32, 0x25C4) == 0xA) || (FLD(hero, u32, 0x25C4) == 0x10)) && (FLD(hero, s32, 0x1B8) >= 0x16) && (FLD(hero, s16, 0x36A) != 0)) {
-            FLD(hero, s16, 0x4F6) = 0x11;
+        if (((hero.state == 0xA) || (hero.state == 0x10)) && (hero.state_timer >= 0x16) && (hero.on_no_walk_moby != 0)) {
+            hero.glide_min_frames = 0x11;
         }
-        sc = FLD(hero, u32, 0x25C4);
+        sc = hero.state;
         lim = 0x11;
         if (sc == 0x10) {
             lim = 7;
         }
-        if ((sc == 0xE) && (FLD(hero, f32, 0x33C) > 4.0f)) {
-            if ((FLD(hero, u8, 0x46E) == 0) && (FLD(hero, f32, 0xC00) < 1.3f)) {
-                approach_float((f32 *)(hero + 0xC00), 1.3f, 0.120000005f);
+        if ((sc == 0xE) && (hero.ground_clearance > 4.0f)) {
+            if ((hero.past_jump_apex == 0) && (hero.anim_rate < 1.3f)) {
+                approach_float((&hero.anim_rate), 1.3f, 0.120000005f);
             }
             lim = 0xE;
-            FLD(hero, s16, 0x4F6) = lim;
+            hero.glide_min_frames = lim;
         }
-        frames = FLD(hero, s32, 0x1B8) - 4;
+        frames = hero.state_timer - 4;
         if (frames <= 1) {
             frames = 2;
         }
         if (frames >= 0x1A) {
             frames = 0x19;
         }
-        if (!(FLD(hero, long, 0x468) & 0xFF0000FF00000000L)) {
-            if ((pad_pressed_within(pad_button_for(0x40, 0), frames, 0, 0) != 0) || (FLD(hero, u32, 0x25C4) == 0xE) || (FLD(hero, u32, 0x25C4) == 0xF) || (FLD(hero, u32, 0x25C4) == 0xD)) {
-                if ((FLD(hero, u32, 0x25C4) != 0xE) && (FLD(hero, u8, 0x25E9) == 0) && ((FLD(hero, u8, 0x147C) == 0) || !(FLD(hero, f32, 0x33C) < 0.4f)) && (FLD(hero, u8, 0x4FF) != 0) && (FLD(hero, s32, 0x1B8) >= 0xD) && ((FLD(hero, u8, 0x46E) == 0) || ((FLD(hero, f32, 0x33C) > 0.7f) && (fabs_asm(hero_up_component((s8 *)(hero + 0xF0))) < 0.116000012f)))) {
+        if (!(*(long *)&hero.boost_jump_speed & 0xFF0000FF00000000L)) {
+            if ((pad_pressed_within(pad_button_for(0x40, 0), frames, 0, 0) != 0) || (hero.state == 0xE) || (hero.state == 0xF) || (hero.state == 0xD)) {
+                if ((hero.state != 0xE) && (hero.firing == 0) && ((hero.on_no_jump_ground == 0) || !(hero.ground_clearance < 0.4f)) && (hero.can_double_jump != 0) && (hero.state_timer >= 0xD) && ((hero.past_jump_apex == 0) || ((hero.ground_clearance > 0.7f) && (fabs_asm(hero_up_component((s8 *)&hero.intended_vel)) < 0.116000012f)))) {
                     hero_change_state_aquatos(0xE, 1);
-                } else if ((heli_pack_owned[0] != 0) && (hero_item_in_slot(3) != 4) && (FLD(hero, s16, 0x2884) == 0) && (FLD(hero_pad, s32, 0x1A0) & pad_button_for(0x40, 0)) && (lim < FLD(hero, s32, 0x1B8)) && (FLD(hero, s16, 0x4F6) < FLD(hero, s32, 0x1B8))) {
+                } else if ((heli_pack_owned[0] != 0) && (hero_item_in_slot(3) != 4) && (hero.pack_moves_locked == 0) && (hero_pad->held & pad_button_for(0x40, 0)) && (lim < hero.state_timer) && (hero.glide_min_frames < hero.state_timer)) {
                     f32 need = 0.6f;
-                    if ((FLD(hero, u32, 0x25C4) == 9) || (FLD(hero, u32, 0x25C4) == 7)) {
+                    if ((hero.state == 9) || (hero.state == 7)) {
                         need = 1.0f;
                     }
-                    if (FLD(hero, u32, 0x25C4) == 0xE) {
+                    if (hero.state == 0xE) {
                         need = 1.5f;
                     }
-                    if (need < FLD(hero, f32, 0x33C)) {
+                    if (need < hero.ground_clearance) {
                         hero_change_state_aquatos(8, 1);
                     }
                 }
             }
         }
-        if ((FLD(hero, s32, 0x528) != 0) && (FLD(hero, u32, 0x25C4) != 0xB)) {
+        if ((hero.ledge_found != 0) && (hero.state != 0xB)) {
             hero_change_state_aquatos(0x17, 1);
         }
         break;
     }
     case 0xB1:
-        if (FLD(hero, s32, 0x1B8) >= 0x22) {
-            if (FLD(hero, s32, 0x2850) <= 0) {
+        if (hero.state_timer >= 0x22) {
+            if (hero.health <= 0) {
                 hero_change_state_aquatos(0x39, 1);
             } else {
                 hero_change_state_aquatos(0, 1);
@@ -1521,9 +1523,9 @@ void hero_transitions_aquatos(void) {
         }
         break;
     case 0x16:
-        if ((FLD(hero, f32, 0xC18) > 12.5f) && (FLD(hero, u8, 0x2877) == 0) && (FLD(hero, s16, 0x36E) != 0) && (FLD(hero, f32, 0x33C) > 1.0f)) {
-            if (FLD(hero, s32, 0x25D0) == 0xB0) {
-                if (FLD(hero, s32, 0x2850) <= 0) {
+        if ((hero.anim_frame > 12.5f) && (hero.unk_2877 == 0) && (hero.air_frames != 0) && (hero.ground_clearance > 1.0f)) {
+            if (hero.prev_state == 0xB0) {
+                if (hero.health <= 0) {
                     hero_change_state_aquatos(0x79, 1);
                 } else {
                     hero_change_state_aquatos(0xB0, 0);
@@ -1534,16 +1536,16 @@ void hero_transitions_aquatos(void) {
             }
             break;
         }
-        if (FLD(hero, s32, 0x1B8) >= 0x17) {
-            if (FLD(hero, s32, 0x2850) <= 0) {
-                if (FLD(hero, s32, 0x25D0) == 0xB0) {
+        if (hero.state_timer >= 0x17) {
+            if (hero.health <= 0) {
+                if (hero.prev_state == 0xB0) {
                     hero_change_state_aquatos(0x79, 1);
                 } else {
                     hero_change_state_aquatos(0x39, 1);
                 }
-            } else if (FLD(hero, u8, 0x2877) != 0) {
+            } else if (hero.unk_2877 != 0) {
                 hero_change_state_aquatos(0x87, 1);
-            } else if (FLD(hero, s32, 0x25D0) == 0xB0) {
+            } else if (hero.prev_state == 0xB0) {
                 hero_change_state_aquatos(0xB0, 1);
             } else {
                 hero_change_state_aquatos(0, 0);
@@ -1551,11 +1553,11 @@ void hero_transitions_aquatos(void) {
         }
         break;
     case 0x91:
-        if (FLD(hero, s32, 0xC08) & 2) {
+        if (hero.anim_flags & 2) {
             hero_anim_set(0x75, 0, 2.0f);
         }
-        if ((FLD(hero, s32, 0x1B8) >= 0x2B) && (FLD(hero, s16, 0x1E0) == 0)) {
-            if (FLD(hero, s32, 0x2850) <= 0) {
+        if ((hero.state_timer >= 0x2B) && (hero.land_lockout == 0)) {
+            if (hero.health <= 0) {
                 hero_change_state_aquatos(0x39, 1);
             } else if (hero_change_state_aquatos(0, 0) != 0) {
                 hero_anim_set(hero_idle_anim(0), 0, 11.0f);
@@ -1564,27 +1566,27 @@ void hero_transitions_aquatos(void) {
         break;
     case 0x3F:
     {
-        s16 s = FLD(hero, s16, 0x28A8);
+        s16 s = hero.unk_28A8;
         if (s >= 0x24) {
             hero_anim_set(0x12, 0, 8.0f);
             break;
         }
-        if ((s == 0) && (FLD(hero, s32, 0xC08) & 2)) {
-            if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != hero_idle_anim(0)) {
+        if ((s == 0) && (hero.anim_flags & 2)) {
+            if (hero.body_moby->cur_seq != hero_idle_anim(0)) {
                 hero_anim_set(hero_idle_anim(0), 0, 10.0f);
             } else if (rand_range(0.0f, 1.0f) < 0.15f) {
                 hero_anim_set(0x15, 0, 7.0f);
             }
         }
-        if (FLD(hero, u8, 0x147C) != 0) {
+        if (hero.on_no_jump_ground != 0) {
             hero_change_state_aquatos(0x4E, 1);
             break;
         }
-        if ((FLD(hero_pad, s32, 0x1A0) & hero_pad_button_for(pad_button_for(4, 0))) && ((FLD(hero, u8, 0x25E4) != 0) || (camera_setting[0] != 2) || (FLD(hero, s32, 0x1228) == 0x6F)) && (camera_look_blocked(0) == 0)) {
+        if ((hero_pad->held & hero_pad_button_for(pad_button_for(4, 0))) && ((hero.body_kind != 0) || (camera_setting[0] != 2) || (hero.item_slots[0].item == 0x6F)) && (camera_look_blocked(0) == 0)) {
             hero_change_state_aquatos(1, 1);
             break;
         }
-        if (FLD(hero, s16, 0x36E) != 0) {
+        if (hero.air_frames != 0) {
             hero_change_state_aquatos(0x41, 1);
             break;
         }
@@ -1597,30 +1599,30 @@ void hero_transitions_aquatos(void) {
             break;
         }
         hero_stick_move(0, 1.0f);
-        if ((FLD(hero, f32, 0x2838) > 0.2f) && (FLD(hero, f32, 0x1B0) > 0.0f)) {
+        if ((hero.stick_mag > 0.2f) && (hero.speed_target > 0.0f)) {
             hero_change_state_aquatos(0x40, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x28A8) == 0) && (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) == 0x12)) {
+        if ((hero.unk_28A8 == 0) && (hero.body_moby->cur_seq == 0x12)) {
             hero_anim_set(hero_idle_anim(0), 0, 10.0f);
         }
         break;
     }
     case 0x4D:
     {
-        u8 *rec;
+        struct HeroTransitionsAquatosRec *rec;
         s32 frames;
-        if (FLD(hero, u8, 0x147C) != 0) {
+        if (hero.on_no_jump_ground != 0) {
             hero_change_state_aquatos(0x4E, 1);
             break;
         }
-        rec = (u8 *)&hero_attack_anim_table_aquatos[FLD(hero, s16, 0xBDC)];
-        if (FLD(hero, s32, 0xC0C) == 0) {
-            if ((f32)FLD(rec, s32, 0x18) < FLD(hero, f32, 0xC18)) {
+        rec = (struct HeroTransitionsAquatosRec *)&hero_attack_anim_table_aquatos[hero.attack_record];
+        if (hero.anim_changing == 0) {
+            if ((f32)(rec)->unk_18 < hero.anim_frame) {
                 hero_change_state_aquatos(0x3F, 0);
             }
-            if ((FLD(hero, s32, 0xC0C) == 0) && ((f32)FLD(rec, s32, 0x10) <= FLD(hero, f32, 0xC18))) {
-                s32 n = (s32)FLD(hero, f32, 0xC18) - FLD(rec, s32, 0xC);
+            if ((hero.anim_changing == 0) && ((f32)(rec)->unk_10 <= hero.anim_frame)) {
+                s32 n = (s32)hero.anim_frame - rec->unk_0C;
                 if (n <= 0) {
                     n = 1;
                 }
@@ -1632,8 +1634,8 @@ void hero_transitions_aquatos(void) {
                 }
             }
         }
-        frames = ((s32)FLD(hero, f32, 0xC18) - FLD(rec, s32, 0xC)) * 2;
-        if (((f32)FLD(rec, s32, 0x14) < FLD(hero, f32, 0xC18)) && (FLD(hero, s32, 0xC0C) == 0) && (pad_pressed_within(pad_button_for(0x40, 0), frames, 0, 0) != 0)) {
+        frames = ((s32)hero.anim_frame - rec->unk_0C) * 2;
+        if (((f32)(rec)->unk_14 < hero.anim_frame) && (hero.anim_changing == 0) && (pad_pressed_within(pad_button_for(0x40, 0), frames, 0, 0) != 0)) {
             hero_change_state_aquatos(0x45, 1);
         }
         break;
@@ -1641,162 +1643,162 @@ void hero_transitions_aquatos(void) {
     case 0x45:
     case 0x48:
     {
-        s16 launch_tick = FLD(hero, s16, 0x47C);
-        s32 state_ticks = FLD(hero, s32, 0x1B8);
+        s16 launch_tick = hero.jump_push_frames;
+        s32 state_ticks = hero.state_timer;
         if (!(launch_tick < state_ticks)) {
             break;
         }
         if (state_ticks == launch_tick + 1) {
-            hero_ticks_to_apex((f32 *)(hero + 0x80), (f32 *)(hero + 0xF0), &apex_ticks_45, FLD(hero, f32, 0x4F0));
-            hero_anim_rate_to_frame(FLD(hero, f32, 0x498), (f32)apex_ticks_45, FLD(hero, f32, 0x4E4), 0.36f);
+            hero_ticks_to_apex((f32 *)&hero.pos, (f32 *)&hero.intended_vel, &apex_ticks_45, hero.air_gravity);
+            hero_anim_rate_to_frame(hero.jump_peak_frame, (f32)apex_ticks_45, hero.jump_anim_retime_scale, 0.36f);
             break;
         }
-        if ((FLD(hero, u8, 0x46D) != 0) && (state_ticks >= FLD(hero, s32, 0x400)) && (state_ticks < FLD(hero, s32, 0x404))) {
-            f32 left = (f32)(FLD(hero, s32, 0x410) - FLD(hero, s32, 0x400));
+        if ((hero.velocity_keys_active != 0) && (state_ticks >= hero.velocity_keys_start_frame) && (state_ticks < hero.velocity_keys_end_frame)) {
+            f32 left = (f32)(hero.keyed_anim_target_frame - hero.velocity_keys_start_frame);
             if (left > 0.0f) {
-                hero_anim_rate_to_frame(FLD(hero, f32, 0x498), left, FLD(hero, f32, 0x4E4), -1.0f);
+                hero_anim_rate_to_frame(hero.jump_peak_frame, left, hero.jump_anim_retime_scale, -1.0f);
             }
             break;
         }
         {
-            u8 c = FLD(hero, u8, 0x46C);
+            u8 c = hero.landed_frames;
             if (c != 0) {
-                FLD(hero, u8, 0x46C) = c + 1;
-            } else if ((FLD(hero, s16, 0x36E) == 0) && (FLD(hero, u8, 0x46E) != 0)) {
-                s32 k = (s32)(FLD(hero, f32, 0x4A0)) + 3;
-                FLD(hero, u8, 0x46C) = 1;
-                if (FLD(hero, f32, 0xC18) < FLD(hero, f32, 0x49C)) {
-                    hero_anim_set(FLD(ratchet, u8, 0x43), k, 5.0f);
+                hero.landed_frames = c + 1;
+            } else if ((hero.air_frames == 0) && (hero.past_jump_apex != 0)) {
+                s32 k = (s32)(hero.jump_land_key) + 3;
+                hero.landed_frames = 1;
+                if (hero.anim_frame < hero.jump_land_frame) {
+                    hero_anim_set(ratchet->cur_seq, k, 5.0f);
                 }
             }
         }
-        if (FLD(hero, u8, 0x46C) != 0) {
-            FLD(hero, f32, 0xC00) = 1.0f;
-        } else if (FLD(hero, u8, 0x46E) != 0) {
-            if ((s32)FLD(ratchet, u8, 0x41) < (s32)(FLD(hero, f32, 0x4A0))) {
+        if (hero.landed_frames != 0) {
+            hero.anim_rate = 1.0f;
+        } else if (hero.past_jump_apex != 0) {
+            if ((s32)(ratchet)->cur_key < (s32)(hero.jump_land_key)) {
                 s32 k;
-                FLD(hero, s16, 0x47E) = (s32)(hero_ticks_to_land(60.0f, FLD(hero, f32, 0x4F0), -1.0f));
-                hero_anim_rate_to_frame(FLD(hero, f32, 0x49C), (f32)FLD(hero, s16, 0x47E), FLD(hero, f32, 0x4E4), -1.0f);
-                k = (s32)(FLD(hero, f32, 0x4A0)) + 1;
-                if (FLD(hero, f32, 0xC00) > 1.8f) {
-                    hero_anim_set(FLD(ratchet, u8, 0x43), k, (f32)(FLD(hero, s16, 0x47E) + 2));
+                hero.frames_to_land = (s32)(hero_ticks_to_land(60.0f, hero.air_gravity, -1.0f));
+                hero_anim_rate_to_frame(hero.jump_land_frame, (f32)hero.frames_to_land, hero.jump_anim_retime_scale, -1.0f);
+                k = (s32)(hero.jump_land_key) + 1;
+                if (hero.anim_rate > 1.8f) {
+                    hero_anim_set(ratchet->cur_seq, k, (f32)(hero.frames_to_land + 2));
                 }
-                if (FLD(hero, f32, 0xC00) < 0.2f) {
-                    FLD(hero, f32, 0xC00) = 0.2f;
+                if (hero.anim_rate < 0.2f) {
+                    hero.anim_rate = 0.2f;
                 }
-                if (FLD(hero, f32, 0xC00) > 2.7f) {
-                    FLD(hero, f32, 0xC00) = 2.7f;
+                if (hero.anim_rate > 2.7f) {
+                    hero.anim_rate = 2.7f;
                 }
             }
             {
-                s32 a = (s32)(FLD(hero, f32, 0xC18));
-                if (a == (s32)(FLD(hero, f32, 0x49C))) {
-                    FLD(hero, s32, 0xC00) = 0;
+                s32 a = (s32)(hero.anim_frame);
+                if (a == (s32)(hero.jump_land_frame)) {
+                    *(s32 *)&hero.anim_rate = 0;
                 }
             }
         }
-        if ((FLD(hero, u8, 0x46C) != 0) && (FLD(hero, s16, 0x1E0) == 0) && (FLD(hero, u8, 0x147C) == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 3, 0, 0) != 0) && (FLD(hero, s16, 0x36E) < 3)) {
+        if ((hero.landed_frames != 0) && (hero.land_lockout == 0) && (hero.on_no_jump_ground == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 3, 0, 0) != 0) && (hero.air_frames < 3)) {
             hero_stick_move(0, 1.0f);
             hero_change_state_aquatos(0x45, 1);
             break;
         }
-        if (FLD(hero, u8, 0x46C) >= 2) {
-            FLD(hero, s32, 0x280C) = 0;
+        if (hero.landed_frames >= 2) {
+            hero.camera_request = 0;
             hero_stick_move(0, 1.0f);
-            if ((FLD(hero, f32, 0x1B0) > hero_walk_tunables[2]) && (FLD(hero, f32, 0x2838) > 0.5f) && (FLD(hero, u8, 0x147C) == 0) && (FLD(hero, s16, 0x1E0) == 0) && (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) < 1.57079637f)) {
+            if ((hero.speed_target > hero_walk_tunables[2]) && (hero.stick_mag > 0.5f) && (hero.on_no_jump_ground == 0) && (hero.land_lockout == 0) && (angle_between(hero.move_angle, hero.rot.z) < 1.57079637f)) {
                 hero_change_state_aquatos(0x40, 1);
-            } else if (FLD(hero, u8, 0x46C) >= 0xB) {
+            } else if (hero.landed_frames >= 0xB) {
                 hero_change_state_aquatos(0x3F, 1);
             }
         }
-        if ((FLD(hero, f32, 0x33C) > 2.0f) && (FLD(hero, u8, 0x46E) != 0) && (FLD(hero, s32, 0x1B8) >= 0x22)) {
+        if ((hero.ground_clearance > 2.0f) && (hero.past_jump_apex != 0) && (hero.state_timer >= 0x22)) {
             hero_change_state_aquatos(0x41, 1);
             break;
         }
-        if ((FLD(hero, u8, 0x46E) != 0) && (FLD(hero, f32, 0x33C) < 0.2f) && (pad_pressed_within(0x80, 4, 0, 0) != 0)) {
+        if ((hero.past_jump_apex != 0) && (hero.ground_clearance < 0.2f) && (pad_pressed_within(0x80, 4, 0, 0) != 0)) {
             hero_change_state_aquatos(0x4D, 1);
             break;
         }
-        if (FLD(hero, s32, 0x528) != 0) {
+        if (hero.ledge_found != 0) {
             hero_change_state_aquatos(0x46, 1);
             break;
         }
-        if (FLD(hero, u32, 0x25C4) == 0x48) {
+        if (hero.state == 0x48) {
             break;
         }
-        if ((pad_pressed_within(pad_button_for(0x40, 0), 4, 0, 0) != 0) && (FLD(hero, f32, 0x33C) > 0.55f)) {
+        if ((pad_pressed_within(pad_button_for(0x40, 0), 4, 0, 0) != 0) && (hero.ground_clearance > 0.55f)) {
             hero_change_state_aquatos(0x4B, 1);
         }
         break;
     }
     case 0x4B:
-        if ((FLD(hero, s32, 0x1B8) >= 0x1A) && !(FLD(hero_pad, s32, 0x1A0) & pad_button_for(0x40, 0))) {
+        if ((hero.state_timer >= 0x1A) && !(hero_pad->held & pad_button_for(0x40, 0))) {
             hero_change_state_aquatos(0x41, 1);
             break;
         }
-        if (FLD(hero, s32, 0x528) != 0) {
+        if (hero.ledge_found != 0) {
             hero_change_state_aquatos(0x46, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) != 0) && !((FLD(hero, f32, 0x88) - FLD(hero, f32, 0x338)) < 0.0f)) {
+        if ((hero.air_frames != 0) && !((hero.pos.z - hero.ground_z) < 0.0f)) {
             break;
         }
-        if (FLD(hero, s32, 0x1B8) < 8) {
-            FLD(hero, s16, 0x1EE) = 0xA - FLD(hero, u16, 0x1B8);
+        if (hero.state_timer < 8) {
+            hero.walk_jump_window = 0xA - (u16)hero.state_timer;
         }
-        if (FLD(hero, f32, 0x2838) > 0.3f) {
+        if (hero.stick_mag > 0.3f) {
             hero_change_state_aquatos(0x40, 1);
             break;
         }
-        if (FLD(hero, s16, 0x36E) == 0) {
+        if (hero.air_frames == 0) {
             hero_change_state_aquatos(0x3F, 1);
         }
         break;
     case 0x4F:
-        if (FLD(hero, f32, 0xC18) > 23.0f) {
+        if (hero.anim_frame > 23.0f) {
             hero_change_state_aquatos(0x3F, 0);
             hero_anim_set(0x21, 7, 4.0f);
         }
         break;
     case 0x41:
-        if (FLD(hero, s16, 0x36E) == 0) {
-            if (FLD(hero, f32, 0x118) < -0.180000007f) {
-                FLD(hero, f32, 0x118) = -0.180000007f;
+        if (hero.air_frames == 0) {
+            if (hero.vel.z < -0.180000007f) {
+                hero.vel.z = -0.180000007f;
             }
-            if (FLD(hero, f32, 0xF8) < -0.180000007f) {
-                FLD(hero, f32, 0xF8) = -0.180000007f;
+            if (hero.intended_vel.z < -0.180000007f) {
+                hero.intended_vel.z = -0.180000007f;
             }
-            if (FLD(hero, s32, 0x2850) <= 0) {
+            if (hero.health <= 0) {
                 hero_change_state_aquatos(0x43, 1);
-            } else if ((FLD(hero, f32, 0x2838) > 0.5f) && (FLD(hero, s16, 0x1E0) == 0)) {
+            } else if ((hero.stick_mag > 0.5f) && (hero.land_lockout == 0)) {
                 hero_change_state_aquatos(0x40, 1);
             } else {
                 hero_change_state_aquatos(0x3F, 1);
             }
             break;
         }
-        if (FLD(hero, s32, 0x2850) <= 0) {
+        if (hero.health <= 0) {
             break;
         }
-        if (FLD(hero, s32, 0x528) != 0) {
+        if (hero.ledge_found != 0) {
             hero_change_state_aquatos(0x46, 1);
             break;
         }
-        if ((pad_pressed_within(pad_button_for(0x40, 0), 4, 0, 0) != 0) && (FLD(hero, f32, 0x33C) > 0.6f)) {
+        if ((pad_pressed_within(pad_button_for(0x40, 0), 4, 0, 0) != 0) && (hero.ground_clearance > 0.6f)) {
             hero_change_state_aquatos(0x4B, 1);
         }
         break;
     case 0x44:
-        if ((FLD(hero, f32, 0xF8) < 0.0f) && (FLD(hero, s32, 0x360) != 0)) {
+        if ((hero.intended_vel.z < 0.0f) && (hero.ground_frames != 0)) {
             hero_change_state_aquatos(0x3F, 1);
         }
         break;
     case 0x4E:
-        if (FLD(hero, s32, 0x1B8) >= 0xFB) {
+        if (hero.state_timer >= 0xFB) {
             hero_death_done();
         }
-        if (FLD(hero, u8, 0x147C) == 0) {
-            if (FLD(hero, s16, 0x36E) != 0) {
+        if (hero.on_no_jump_ground == 0) {
+            if (hero.air_frames != 0) {
                 hero_change_state_aquatos(0x41, 1);
             } else {
                 hero_change_state_aquatos(0x3F, 1);
@@ -1806,32 +1808,32 @@ void hero_transitions_aquatos(void) {
     case 0x40:
     {
         f32 spd;
-        if (FLD(hero, u8, 0x147C) != 0) {
+        if (hero.on_no_jump_ground != 0) {
             hero_change_state_aquatos(0x4E, 1);
             break;
         }
-        if ((FLD(hero, s32, 0xC0C) == 0) && (FLD(hero, f32, 0x170) < 0.0330000035f) && (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != 0x19)) {
-            u8 *h = FLD(hero, u8 *, 0x25C0);
-            u8 *t = FLD(h, u8 *, 0x24);
-            s32 n = FLD(FLD(t, u8 *, 0xAC), u8, 0x10);
-            hero_anim_set(0x19, (FLD(h, u8, 0x41) * n / FLD(FLD(t, u8 *, 0xB0), u8, 0x10) + 1) % n, 7.0f);
-        } else if ((FLD(hero, s32, 0xC0C) == 0) && (FLD(hero, f32, 0x170) > 0.0396000072f) && (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != 0x1A)) {
-            u8 *h = FLD(hero, u8 *, 0x25C0);
-            u8 *t = FLD(h, u8 *, 0x24);
-            s32 n = FLD(FLD(t, u8 *, 0xB0), u8, 0x10);
-            hero_anim_set(0x1A, (FLD(h, u8, 0x41) * n / FLD(FLD(t, u8 *, 0xAC), u8, 0x10) + 7) % n, 7.0f);
+        if ((hero.anim_changing == 0) && (hero.speed_own_a < 0.0330000035f) && (hero.body_moby->cur_seq != 0x19)) {
+            struct Moby *h = (struct Moby *)hero.body_moby;
+            struct MobyClass *t = (struct MobyClass *)h->pclass;
+            s32 n = t->sequences[25]->frame_count;
+            hero_anim_set(0x19, (h->cur_key * n / ((struct MobySequence *)t->sequences[26])->frame_count + 1) % n, 7.0f);
+        } else if ((hero.anim_changing == 0) && (hero.speed_own_a > 0.0396000072f) && (hero.body_moby->cur_seq != 0x1A)) {
+            struct Moby *h = (struct Moby *)hero.body_moby;
+            struct MobyClass *t = (struct MobyClass *)h->pclass;
+            s32 n = t->sequences[26]->frame_count;
+            hero_anim_set(0x1A, (h->cur_key * n / ((struct MobySequence *)t->sequences[25])->frame_count + 7) % n, 7.0f);
         }
-        spd = FLD(hero, f32, 0x170);
-        if (FLD(hero, u8, 0x3EF) != 0) {
+        spd = hero.speed_own_a;
+        if (hero.skid != 0) {
             spd = 0.0660000071f;
         }
-        if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) == 0x19) {
-            FLD(hero, f32, 0xC00) = spd * 75.0f;
-        } else if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) == 0x1A) {
-            FLD(hero, f32, 0xC00) = spd * 16.666666f;
+        if (hero.body_moby->cur_seq == 0x19) {
+            hero.anim_rate = spd * 75.0f;
+        } else if (hero.body_moby->cur_seq == 0x1A) {
+            hero.anim_rate = spd * 16.666666f;
         }
-        if (FLD(hero, f32, 0xC00) < 0.569999993f) {
-            FLD(hero, f32, 0xC00) = 0.569999993f;
+        if (hero.anim_rate < 0.569999993f) {
+            hero.anim_rate = 0.569999993f;
         }
         if (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) {
             hero_change_state_aquatos(0x45, 1);
@@ -1841,22 +1843,22 @@ void hero_transitions_aquatos(void) {
             hero_change_state_aquatos(0x4D, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) >= 4) && ((FLD(hero, f32, 0x33C) > 0.8f) || (FLD(hero, f32, 0x340) > 0.87266463f))) {
+        if ((hero.air_frames >= 4) && ((hero.ground_clearance > 0.8f) || (hero.ground_slope > 0.87266463f))) {
             hero_change_state_aquatos(0x41, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) == 0) && (FLD(hero, f32, 0x2838) < 0.17f)) {
+        if ((hero.air_frames == 0) && (hero.stick_mag < 0.17f)) {
             hero_change_state_aquatos(0x3F, 1);
         }
         break;
     }
     case 0x42:
-        if ((FLD(hero, s32, 0x1B8) >= 0x1B) && (FLD(hero, s16, 0x36E) != 0) && (FLD(hero, f32, 0x33C) > 1.0f)) {
+        if ((hero.state_timer >= 0x1B) && (hero.air_frames != 0) && (hero.ground_clearance > 1.0f)) {
             hero_change_state_aquatos(0x41, 1);
             break;
         }
-        if (FLD(hero, s32, 0x1B8) >= 0x16) {
-            if (FLD(hero, s32, 0x2850) <= 0) {
+        if (hero.state_timer >= 0x16) {
+            if (hero.health <= 0) {
                 hero_change_state_aquatos(0x43, 1);
             } else {
                 hero_change_state_aquatos(0x3F, 0);
@@ -1864,44 +1866,44 @@ void hero_transitions_aquatos(void) {
         }
         break;
     case 0x46:
-        if (FLD(hero, s32, 0xC08) & 2) {
+        if (hero.anim_flags & 2) {
             hero_change_state_aquatos(0x47, 1);
         }
         break;
     case 0x47:
         hero_stick_move(0, 1.0f);
-        *(s128 *)point = *(s128 *)(hero + 0x80);
-        if (hero_detect_ledge((s8 *)point, (s8 *)(hero + 0x90), NULL) == 0) {
+        *(s128 *)point = *(vu0_q *)&hero.pos;
+        if (hero_detect_ledge((s8 *)point, (s8 *)&hero.rot, NULL) == 0) {
             hero_change_state_aquatos(0x41, 1);
-            FLD(hero, s16, 0x1D0) = 8;
+            hero.no_grab_timer = 8;
             break;
         }
-        if (((FLD(hero, f32, 0x2838) > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) > 2.3561945f)) || (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0))) {
+        if (((hero.stick_mag > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(hero.move_angle, hero.rot.z) > 2.3561945f)) || (hero_pad->held & pad_button_for(8, 0))) {
             hero_change_state_aquatos(0x41, 1);
-            FLD(hero, s16, 0x1D0) = 8;
+            hero.no_grab_timer = 8;
             break;
         }
         if (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) {
             hero_change_state_aquatos(0x48, 1);
             break;
         }
-        if (FLD(hero, f32, 0x2838) > 0.5f) {
-            if (angle_between(FLD(hero, f32, 0x1A0), angle_add(FLD(hero, f32, 0x98), 1.57079637f)) < 0.785398185f) {
-                *(s128 *)point2 = *(s128 *)(hero + 0x80);
-                point2[0] += fast_cos(angle_add(FLD(hero, f32, 0x98), 1.57079637f)) * 0.3f;
-                point2[1] += fast_sin(angle_add(FLD(hero, f32, 0x98), 1.57079637f)) * 0.3f;
-                if (hero_detect_ledge((s8 *)point2, (s8 *)(hero + 0x90), NULL) != 0) {
+        if (hero.stick_mag > 0.5f) {
+            if (angle_between(hero.move_angle, angle_add(hero.rot.z, 1.57079637f)) < 0.785398185f) {
+                *(s128 *)point2 = *(vu0_q *)&hero.pos;
+                point2[0] += fast_cos(angle_add(hero.rot.z, 1.57079637f)) * 0.3f;
+                point2[1] += fast_sin(angle_add(hero.rot.z, 1.57079637f)) * 0.3f;
+                if (hero_detect_ledge((s8 *)point2, (s8 *)&hero.rot, NULL) != 0) {
                     hero_change_state_aquatos(0x49, 1);
                 }
                 break;
             }
         }
-        if (FLD(hero, f32, 0x2838) > 0.5f) {
-            if (angle_between(FLD(hero, f32, 0x1A0), angle_add(FLD(hero, f32, 0x98), -1.57079637f)) < 0.785398185f) {
-                *(s128 *)point2 = *(s128 *)(hero + 0x80);
-                point2[0] += fast_cos(angle_add(FLD(hero, f32, 0x98), -1.57079637f)) * 0.3f;
-                point2[1] += fast_sin(angle_add(FLD(hero, f32, 0x98), -1.57079637f)) * 0.3f;
-                if (hero_detect_ledge((s8 *)point2, (s8 *)(hero + 0x90), NULL) != 0) {
+        if (hero.stick_mag > 0.5f) {
+            if (angle_between(hero.move_angle, angle_add(hero.rot.z, -1.57079637f)) < 0.785398185f) {
+                *(s128 *)point2 = *(vu0_q *)&hero.pos;
+                point2[0] += fast_cos(angle_add(hero.rot.z, -1.57079637f)) * 0.3f;
+                point2[1] += fast_sin(angle_add(hero.rot.z, -1.57079637f)) * 0.3f;
+                if (hero_detect_ledge((s8 *)point2, (s8 *)&hero.rot, NULL) != 0) {
                     hero_change_state_aquatos(0x4A, 1);
                 }
             }
@@ -1911,23 +1913,23 @@ void hero_transitions_aquatos(void) {
     case 0x4A:
     {
         f32 side;
-        *(s128 *)point = FLD(hero + 0x80, s128, 0);
+        *(s128 *)point = *(vu0_q *)&hero.pos;
         side = 1.57079637f;
-        if (FLD(hero, u32, 0x25C4) == 0x4A) {
+        if (hero.state == 0x4A) {
             side = -1.57079637f;
         }
-        point[0] += fast_cos(angle_add(FLD(hero, f32, 0x98), side)) * 0.3f;
-        point[1] += fast_sin(angle_add(FLD(hero, f32, 0x98), side)) * 0.3f;
+        point[0] += fast_cos(angle_add(hero.rot.z, side)) * 0.3f;
+        point[1] += fast_sin(angle_add(hero.rot.z, side)) * 0.3f;
         hero_stick_move(0, 1.0f);
-        if ((FLD(hero, f32, 0x2838) < 0.5f) || (angle_between(FLD(hero, f32, 0x1A0), angle_add(FLD(hero, f32, 0x98), side)) > 0.785398185f) || (hero_detect_ledge((s8 *)point, (s8 *)(hero + 0x90), NULL) == 0)) {
-            if (FLD(hero, s32, 0xC08) & 2) {
+        if ((hero.stick_mag < 0.5f) || (angle_between(hero.move_angle, angle_add(hero.rot.z, side)) > 0.785398185f) || (hero_detect_ledge((s8 *)point, (s8 *)&hero.rot, NULL) == 0)) {
+            if (hero.anim_flags & 2) {
                 hero_change_state_aquatos(0x47, 1);
                 break;
             }
         }
-        if ((FLD(hero, f32, 0x2838) > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) > 2.3561945f)) {
+        if ((hero.stick_mag > 0.5f) && (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) && (angle_between(hero.move_angle, hero.rot.z) > 2.3561945f)) {
             hero_change_state_aquatos(0x41, 1);
-            FLD(hero, s16, 0x1D0) = 0x21;
+            hero.no_grab_timer = 0x21;
             break;
         }
         if (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) {
@@ -1936,52 +1938,52 @@ void hero_transitions_aquatos(void) {
         break;
     }
     case 0x51:
-        if (FLD(hero, s32, 0xC08) & 2) {
-            if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != 1) {
+        if (hero.anim_flags & 2) {
+            if (hero.body_moby->cur_seq != 1) {
                 hero_anim_set(1, 0, 10.0f);
             } else if (rand_range(0.0f, 1.0f) < 0.5f) {
                 hero_anim_set(2, 0, 7.0f);
             }
         }
-        if ((FLD(hero_pad, s32, 0x1A0) & hero_pad_button_for(pad_button_for(4, 0))) && ((FLD(hero, u8, 0x25E4) != 0) || (camera_setting[0] != 2) || (FLD(hero, s32, 0x1228) == 0x6F)) && (camera_look_blocked(0) == 0)) {
+        if ((hero_pad->held & hero_pad_button_for(pad_button_for(4, 0))) && ((hero.body_kind != 0) || (camera_setting[0] != 2) || (hero.item_slots[0].item == 0x6F)) && (camera_look_blocked(0) == 0)) {
             hero_change_state_aquatos(1, 1);
             break;
         }
-        if (FLD(hero, s16, 0x36E) != 0) {
+        if (hero.air_frames != 0) {
             hero_change_state_aquatos(0x53, 1);
             break;
         }
-        if (FLD(hero, s16, 0x1E0) != 0) {
+        if (hero.land_lockout != 0) {
             break;
         }
         if (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) {
             hero_change_state_aquatos(0x54, 1);
             break;
         }
-        if (FLD(hero_pad, s32, 0x1A4) & 0x20) {
+        if (hero_pad->pressed & 0x20) {
             hero_change_state_aquatos(0x59, 1);
             break;
         }
         if (pad_pressed_within(0x80, 6, 0, 0) != 0) {
-            if (FLD(hero, s16, 0x288C) == 0) {
-                FLD(hero, s16, 0x2888) = 1;
-                FLD(hero, s16, 0x288C) = 0x12;
-                FLD(hero, s16, 0x288A) = 1;
+            if (hero.guise_timer == 0) {
+                hero.unk_2888 = 1;
+                hero.guise_timer = 0x12;
+                hero.scale_step = 1;
             }
             hero_item_switch(0);
             break;
         }
         hero_stick_move(0, 1.0f);
-        if ((FLD(hero, f32, 0x2838) > 0.22f) && (FLD(hero, f32, 0x1B0) > 0.0f)) {
+        if ((hero.stick_mag > 0.22f) && (hero.speed_target > 0.0f)) {
             hero_change_state_aquatos(0x52, 1);
         }
         break;
     case 0x57:
-        if (FLD(hero, s32, 0x1B8) >= 0xFB) {
+        if (hero.state_timer >= 0xFB) {
             hero_death_done();
         }
-        if (FLD(hero, u8, 0x147C) == 0) {
-            if (FLD(hero, s16, 0x36E) != 0) {
+        if (hero.on_no_jump_ground == 0) {
+            if (hero.air_frames != 0) {
                 hero_change_state_aquatos(0x53, 1);
             } else {
                 hero_change_state_aquatos(0x51, 1);
@@ -1989,7 +1991,7 @@ void hero_transitions_aquatos(void) {
         }
         break;
     case 0x59:
-        if ((FLD(hero, s32, 0x1B8) >= 0x26) && !(FLD(hero_pad, s32, 0x1A0) & 0x20)) {
+        if ((hero.state_timer >= 0x26) && !(hero_pad->held & 0x20)) {
             hero_change_state_aquatos(0x51, 0);
             hero_anim_set(1, 0, 17.0f);
             break;
@@ -1999,115 +2001,115 @@ void hero_transitions_aquatos(void) {
         }
         break;
     case 0x58:
-        FLD(hero, s8, 0x25ED) = 1;
+        hero.no_firing = 1;
         break;
     case 0x54:
     {
-        s16 launch_tick = FLD(hero, s16, 0x47C);
-        s32 state_ticks = FLD(hero, s32, 0x1B8);
+        s16 launch_tick = hero.jump_push_frames;
+        s32 state_ticks = hero.state_timer;
         if (!(launch_tick < state_ticks)) {
             break;
         }
         if (state_ticks == launch_tick + 1) {
-            hero_ticks_to_apex((f32 *)(hero + 0x80), (f32 *)(hero + 0xF0), &apex_ticks_54, FLD(hero, f32, 0x4F0));
-            hero_anim_rate_to_frame(FLD(hero, f32, 0x498), (f32)apex_ticks_54, FLD(hero, f32, 0x4E4), 0.36f);
+            hero_ticks_to_apex((f32 *)&hero.pos, (f32 *)&hero.intended_vel, &apex_ticks_54, hero.air_gravity);
+            hero_anim_rate_to_frame(hero.jump_peak_frame, (f32)apex_ticks_54, hero.jump_anim_retime_scale, 0.36f);
             break;
         }
-        if ((FLD(hero, u8, 0x46D) != 0) && (state_ticks >= FLD(hero, s32, 0x400)) && (state_ticks < FLD(hero, s32, 0x404))) {
-            f32 left = (f32)(FLD(hero, s32, 0x410) - FLD(hero, s32, 0x400));
+        if ((hero.velocity_keys_active != 0) && (state_ticks >= hero.velocity_keys_start_frame) && (state_ticks < hero.velocity_keys_end_frame)) {
+            f32 left = (f32)(hero.keyed_anim_target_frame - hero.velocity_keys_start_frame);
             if (left > 0.0f) {
-                hero_anim_rate_to_frame(FLD(hero, f32, 0x498), left, FLD(hero, f32, 0x4E4), -1.0f);
+                hero_anim_rate_to_frame(hero.jump_peak_frame, left, hero.jump_anim_retime_scale, -1.0f);
             }
             break;
         }
         {
-            u8 c = FLD(hero, u8, 0x46C);
+            u8 c = hero.landed_frames;
             if (c != 0) {
-                FLD(hero, u8, 0x46C) = c + 1;
-            } else if ((FLD(hero, s16, 0x36E) == 0) && (FLD(hero, u8, 0x46E) != 0)) {
-                s32 k = (s32)(FLD(hero, f32, 0x4A0)) + 3;
-                FLD(hero, u8, 0x46C) = 1;
-                if (FLD(hero, f32, 0xC18) < FLD(hero, f32, 0x49C)) {
-                    hero_anim_set(FLD(ratchet, u8, 0x43), k, 5.0f);
+                hero.landed_frames = c + 1;
+            } else if ((hero.air_frames == 0) && (hero.past_jump_apex != 0)) {
+                s32 k = (s32)(hero.jump_land_key) + 3;
+                hero.landed_frames = 1;
+                if (hero.anim_frame < hero.jump_land_frame) {
+                    hero_anim_set(ratchet->cur_seq, k, 5.0f);
                 }
             }
         }
-        if (FLD(hero, u8, 0x46C) != 0) {
-            FLD(hero, f32, 0xC00) = 1.0f;
-        } else if (FLD(hero, u8, 0x46E) != 0) {
-            if ((s32)FLD(ratchet, u8, 0x41) < (s32)(FLD(hero, f32, 0x4A0))) {
+        if (hero.landed_frames != 0) {
+            hero.anim_rate = 1.0f;
+        } else if (hero.past_jump_apex != 0) {
+            if ((s32)(ratchet)->cur_key < (s32)(hero.jump_land_key)) {
                 s32 k;
-                FLD(hero, s16, 0x47E) = (s32)(hero_ticks_to_land(60.0f, FLD(hero, f32, 0x4F0), -1.0f));
-                hero_anim_rate_to_frame(FLD(hero, f32, 0x49C), (f32)FLD(hero, s16, 0x47E), FLD(hero, f32, 0x4E4), -1.0f);
-                k = (s32)(FLD(hero, f32, 0x4A0)) + 1;
-                if (FLD(hero, f32, 0xC00) > 1.8f) {
-                    hero_anim_set(FLD(ratchet, u8, 0x43), k, (f32)(FLD(hero, s16, 0x47E) + 2));
+                hero.frames_to_land = (s32)(hero_ticks_to_land(60.0f, hero.air_gravity, -1.0f));
+                hero_anim_rate_to_frame(hero.jump_land_frame, (f32)hero.frames_to_land, hero.jump_anim_retime_scale, -1.0f);
+                k = (s32)(hero.jump_land_key) + 1;
+                if (hero.anim_rate > 1.8f) {
+                    hero_anim_set(ratchet->cur_seq, k, (f32)(hero.frames_to_land + 2));
                 }
-                if (FLD(hero, f32, 0xC00) < 0.2f) {
-                    FLD(hero, f32, 0xC00) = 0.2f;
+                if (hero.anim_rate < 0.2f) {
+                    hero.anim_rate = 0.2f;
                 }
-                if (FLD(hero, f32, 0xC00) > 2.7f) {
-                    FLD(hero, f32, 0xC00) = 2.7f;
+                if (hero.anim_rate > 2.7f) {
+                    hero.anim_rate = 2.7f;
                 }
             }
             {
-                s32 a = (s32)(FLD(hero, f32, 0xC18));
-                if (a == (s32)(FLD(hero, f32, 0x49C))) {
-                    FLD(hero, s32, 0xC00) = 0;
+                s32 a = (s32)(hero.anim_frame);
+                if (a == (s32)(hero.jump_land_frame)) {
+                    *(s32 *)&hero.anim_rate = 0;
                 }
             }
         }
-        if ((FLD(hero, u8, 0x46C) != 0) && (FLD(hero, s16, 0x1E0) == 0) && (FLD(hero, u8, 0x147C) == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 3, 0, 0) != 0) && (FLD(hero, s16, 0x36E) < 3)) {
+        if ((hero.landed_frames != 0) && (hero.land_lockout == 0) && (hero.on_no_jump_ground == 0) && (pad_pressed_within(pad_button_for(0x40, 0), 3, 0, 0) != 0) && (hero.air_frames < 3)) {
             hero_stick_move(0, 1.0f);
             hero_change_state_aquatos(0x54, 1);
             break;
         }
-        if (FLD(hero, u8, 0x46C) >= 2) {
-            FLD(hero, s32, 0x280C) = 0;
+        if (hero.landed_frames >= 2) {
+            hero.camera_request = 0;
             hero_stick_move(0, 1.0f);
-            if ((FLD(hero, f32, 0x1B0) > hero_walk_tunables[2]) && (FLD(hero, f32, 0x2838) > 0.5f) && (FLD(hero, u8, 0x147C) == 0) && (FLD(hero, s16, 0x1E0) == 0) && (angle_between(FLD(hero, f32, 0x1A0), FLD(hero, f32, 0x98)) < 1.57079637f)) {
+            if ((hero.speed_target > hero_walk_tunables[2]) && (hero.stick_mag > 0.5f) && (hero.on_no_jump_ground == 0) && (hero.land_lockout == 0) && (angle_between(hero.move_angle, hero.rot.z) < 1.57079637f)) {
                 hero_change_state_aquatos(0x52, 1);
-            } else if (FLD(hero, u8, 0x46C) >= 0xB) {
+            } else if (hero.landed_frames >= 0xB) {
                 hero_change_state_aquatos(0x51, 1);
             }
         }
-        if ((FLD(hero, f32, 0x33C) > 2.0f) && (FLD(hero, u8, 0x46E) != 0) && (FLD(hero, s32, 0x1B8) >= 0x22)) {
+        if ((hero.ground_clearance > 2.0f) && (hero.past_jump_apex != 0) && (hero.state_timer >= 0x22)) {
             hero_change_state_aquatos(0x53, 1);
         }
         break;
     }
     case 0x53:
-        if (FLD(hero, s16, 0x36E) == 0) {
-            if (FLD(hero, f32, 0x118) < -0.180000007f) {
-                FLD(hero, f32, 0x118) = -0.180000007f;
+        if (hero.air_frames == 0) {
+            if (hero.vel.z < -0.180000007f) {
+                hero.vel.z = -0.180000007f;
             }
-            if (FLD(hero, f32, 0xF8) < -0.180000007f) {
-                FLD(hero, f32, 0xF8) = -0.180000007f;
+            if (hero.intended_vel.z < -0.180000007f) {
+                hero.intended_vel.z = -0.180000007f;
             }
-            if (FLD(hero, s32, 0x2850) <= 0) {
+            if (hero.health <= 0) {
                 hero_change_state_aquatos(0x56, 1);
                 break;
             }
-            if ((FLD(hero, f32, 0x2838) > 0.5f) && (FLD(hero, s32, 0x1B8) < 0x21) && (FLD(hero, s16, 0x1E0) == 0)) {
+            if ((hero.stick_mag > 0.5f) && (hero.state_timer < 0x21) && (hero.land_lockout == 0)) {
                 hero_change_state_aquatos(0x52, 1);
                 break;
             }
             hero_change_state_aquatos(0x51, 0);
             hero_anim_set(0x16, 0, -1.0f);
-            FLD(hero, f32, 0xC00) = 0.35f;
-            FLD(hero, s16, 0x1E0) = 0x11;
+            hero.anim_rate = 0.35f;
+            hero.land_lockout = 0x11;
         }
         break;
     case 0x52:
-        FLD(hero, f32, 0xC00) = FLD(hero, f32, 0x170) * hero_disguise_anim_rate_scale;
-        if (FLD(hero, f32, 0xC00) < 1.0f) {
-            FLD(hero, f32, 0xC00) = 1.0f;
+        hero.anim_rate = hero.speed_own_a * hero_disguise_anim_rate_scale;
+        if (hero.anim_rate < 1.0f) {
+            hero.anim_rate = 1.0f;
         }
-        if ((FLD(hero, s16, 0x36E) >= 4) && ((FLD(hero, f32, 0x33C) > 0.8f) || (FLD(hero, f32, 0x340) > 0.87266463f))) {
+        if ((hero.air_frames >= 4) && ((hero.ground_clearance > 0.8f) || (hero.ground_slope > 0.87266463f))) {
             hero_change_state_aquatos(0x53, 1);
             break;
         }
-        if (FLD(hero, s16, 0x1E0) != 0) {
+        if (hero.land_lockout != 0) {
             hero_change_state_aquatos(0x51, 1);
         }
         if (pad_pressed_within(pad_button_for(0x40, 0), 7, 0, 0) != 0) {
@@ -2115,33 +2117,33 @@ void hero_transitions_aquatos(void) {
             break;
         }
         if (pad_pressed_within(0x80, 6, 0, 0) != 0) {
-            if (FLD(hero, s16, 0x288C) == 0) {
-                FLD(hero, s16, 0x2888) = 1;
-                FLD(hero, s16, 0x288C) = 0x12;
-                FLD(hero, s16, 0x288A) = 1;
+            if (hero.guise_timer == 0) {
+                hero.unk_2888 = 1;
+                hero.guise_timer = 0x12;
+                hero.scale_step = 1;
             }
             hero_item_switch(0);
             break;
         }
-        if (FLD(hero_pad, s32, 0x1A4) & 0x20) {
+        if (hero_pad->pressed & 0x20) {
             hero_change_state_aquatos(0x59, 1);
             break;
         }
-        if ((FLD(hero, s16, 0x36E) == 0) && (FLD(hero, f32, 0x2838) < 0.17f)) {
+        if ((hero.air_frames == 0) && (hero.stick_mag < 0.17f)) {
             hero_change_state_aquatos(0x51, 1);
         }
         break;
     case 0x55:
-        if ((FLD(hero, s32, 0x1B8) >= 0x1B) && (FLD(hero, s16, 0x36E) != 0) && (FLD(hero, f32, 0x33C) > 1.0f)) {
+        if ((hero.state_timer >= 0x1B) && (hero.air_frames != 0) && (hero.ground_clearance > 1.0f)) {
             hero_change_state_aquatos(0x53, 1);
             break;
         }
-        if (FLD(hero, s32, 0xC08) & 2) {
+        if (hero.anim_flags & 2) {
             hero_change_state_aquatos(0x51, 1);
             break;
         }
-        if (FLD(hero, s32, 0x1B8) >= 0x26) {
-            if (FLD(hero, s32, 0x2850) <= 0) {
+        if (hero.state_timer >= 0x26) {
+            if (hero.health <= 0) {
                 hero_change_state_aquatos(0x56, 1);
             } else {
                 hero_change_state_aquatos(0x51, 0);
@@ -2149,19 +2151,19 @@ void hero_transitions_aquatos(void) {
         }
         break;
     case 0x1D:
-        if ((FLD(hero, u8, 0x25E4) == 0) && ((FLD(hero, u8, 0x25EB) == 0) || (FLD(hero, u8, 0x25E5) != 0))) {
-            if (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) {
+        if ((hero.body_kind == 0) && ((hero.firing_held == 0) || (hero.look_cam_ready != 0))) {
+            if (hero_pad->held & pad_button_for(8, 0)) {
                 hero_anim_set(0xD, 0, 7.0f);
             } else {
                 hero_anim_set(hero_idle_anim(1), 0, 7.0f);
             }
         }
-        if (!(FLD(hero_pad, s32, 0x1A0) & pad_button_for(4, 0))) {
-            if (FLD(hero, u32, 0x25C4) == 0x1D) {
+        if (!(hero_pad->held & pad_button_for(4, 0))) {
+            if (hero.state == 0x1D) {
                 s32 anim;
                 hero_change_state_aquatos(0, 0);
                 anim = hero_idle_anim(1);
-                if (FLD(FLD(hero, u8 *, 0x25C0), u8, 0x43) != anim) {
+                if (hero.body_moby->cur_seq != anim) {
                     hero_anim_set(anim, 0, 7.0f);
                 }
             }
@@ -2170,9 +2172,9 @@ void hero_transitions_aquatos(void) {
         break;
 
     case 0x22:
-        if (FLD(hero, f32, 0xC18) > 19.0f) {
+        if (hero.anim_frame > 19.0f) {
             if (pad_pressed_within(pad_button_for(0x40, 0), 9, 0, 0) != 0) {
-                if (FLD(hero_pad, s32, 0x1A0) & pad_button_for(8, 0)) {
+                if (hero_pad->held & pad_button_for(8, 0)) {
                     hero_crouch_jump();
                     break;
                 }
@@ -2180,7 +2182,7 @@ void hero_transitions_aquatos(void) {
                 break;
             }
         }
-        if (FLD(hero, f32, 0xC18) >= 21.0f) {
+        if (hero.anim_frame >= 21.0f) {
             hero_change_state_aquatos(0, 0);
         }
         break;
@@ -2189,18 +2191,18 @@ void hero_transitions_aquatos(void) {
         break;
     }
 end:
-    if (mode_before != FLD(hero, s32, 0x25CC)) {
+    if (mode_before != hero.state_type) {
         hero_sounds_stop();
     }
-    prev_state = FLD(hero, s32, 0x25D0);
-    if (((prev_state == 0x3C) && (FLD(hero, s32, 0x25C4) != 0x3D)) || ((prev_state == 0x3D) && (FLD(hero, s32, 0x1A04) != 0))) {
+    prev_state = hero.prev_state;
+    if (((prev_state == 0x3C) && (hero.state != 0x3D)) || ((prev_state == 0x3D) && (hero.prop_moby != 0))) {
         hero_show_back_mobys();
     }
-    if (substate_before != FLD(hero, s32, 0x25C8)) {
-        FLD(hero, s32, 0x1C0) = 0;
+    if (substate_before != hero.substate) {
+        hero.substate_frames = 0;
     }
-    if (anim != FLD(ratchet, u8, 0x43)) {
-        FLD(hero, s32, 0x1C4) = 0;
+    if (anim != ratchet->cur_seq) {
+        hero.anim_frames_played = 0;
     }
 }
 /* localdecomp:end func_L08_004E36C0 */

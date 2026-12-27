@@ -3,18 +3,12 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/charge_orb_arcs_draw.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-} SkillPointCrate;
 typedef void (*Fn_33CA98)(u8 *);
 
 /* localdecomp:start func_L01_003405B8 */
-typedef struct {
-    u8 pad[0x50];
-} ChargeOrbArcSlot;
-extern ChargeOrbArcSlot charge_orb_arcs[];
+extern struct ChargeOrbArcs charge_orb_arcs[];
 extern s16 charge_orb_arc_countdowns[] __attribute__((section(".sdata")));
 extern s16 charge_orb_arc_alphas[] __attribute__((section(".sdata")));
 extern f32 charge_orb_arcs_fade[] __attribute__((section(".sdata")));

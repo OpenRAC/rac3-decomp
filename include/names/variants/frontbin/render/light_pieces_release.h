@@ -2,11 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_RENDER_LIGHT_PIECES_RELEASE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_RENDER_LIGHT_PIECES_RELEASE_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef shadow_light_side_003D0EC8
 #define shadow_light_side_003D0EC8 D_001DA6C0_003D0EC8
-#undef shadow_light_extrude_003D0EC8
-#define shadow_light_extrude_003D0EC8 D_001DA6D0_003D0EC8
+#undef shadow_light_extrude
+#define shadow_light_extrude D_001DA6D0_003D0EC8
 
 #endif

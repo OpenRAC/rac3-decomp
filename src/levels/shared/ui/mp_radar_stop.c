@@ -3,6 +3,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_005E1EA0 */
 extern s32 gui_context_index(void);
@@ -20,7 +21,6 @@ void mp_radar_stop(void) {
 extern s32 mp_radar_screen_get(s32);
 extern void mp_radar_update();
 
-typedef struct { u8 b[16]; } HudWeaponScreens;
 extern void mp_radar_start(s32);
 extern void mp_radar_stop(void);
 extern void mp_radar_update(void);

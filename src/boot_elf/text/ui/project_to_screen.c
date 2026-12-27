@@ -5,17 +5,12 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 screen_width;
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
-typedef int u128_t __attribute__((mode(TI)));
 extern void vec_scale(f32 *, void *, f32);
-extern u128_t camera_eye_position[];
 extern void vec4_transform();
 /* --- end of declarations from other files --- */
+
+typedef int u128_t __attribute__((mode(TI)));
+extern u128_t camera_eye_position[];
 
 /* localdecomp:start func_00389858 */
 #include "vu0.h"

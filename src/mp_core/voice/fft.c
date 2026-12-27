@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/mp_voice_encoder.h"
+#include "structs/mp_voice_vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -7,9 +8,10 @@
 /* localdecomp:start voice_prepare_spectrum */
 extern void voice_window_fft(f32 *real, f32 *imag, s32 size);
 
-/* voice_prepare_spectrum: Split count alternating samples into real and imag. Wrap the leading
- * pairs to the end of the 256 slots and zero the unused bins. Request a transform of length 1
- * shifted by bits. */
+/*
+ * Split count alternating samples into real and imag. Wrap the leading pairs to the end of the 256
+ * slots and zero the unused bins. Request a transform of length 1 shifted by bits.
+ */
 void voice_prepare_spectrum(f32 *samples, s32 count, s32 bits, f32 *real, f32 *imag)
 {
     s32 quarter = count >> 2;
@@ -47,11 +49,12 @@ void voice_prepare_spectrum(f32 *samples, s32 count, s32 bits, f32 *real, f32 *i
 extern void voice_complex_fft_unavailable(f32 *, f32 *, s32);
 extern void voice_unpack_real_spectrum(f32 *, f32 *, s32);
 extern void voice_pack_real_spectrum(f32 *, f32 *, s32);
-extern void voice_complex_fft_unavailable(f32 *, f32 *, s32);
 
 /* localdecomp:start voice_window_fft */
-/* voice_window_fft: Run the software transform stub on the packed real and imaginary halves of a
- * length-point window, then unpack the spectrum. */
+/*
+ * Run the software transform stub on the packed real and imaginary halves of a length-point
+ * window, then unpack the spectrum.
+ */
 void voice_window_fft(f32 *real, f32 *imag, s32 length) {
     s32 half = length / 2;
 
@@ -61,8 +64,10 @@ void voice_window_fft(f32 *real, f32 *imag, s32 length) {
 /* localdecomp:end voice_window_fft */
 
 /* localdecomp:start voice_real_fft */
-/* voice_real_fft: Run the software transform stub and separate the length-point real spectrum in
- * the real and imag arrays. */
+/*
+ * Run the software transform stub and separate the length-point real spectrum in the real and imag
+ * arrays.
+ */
 void voice_real_fft(f32 *real, f32 *imag, s32 length) {
     s32 half = length / 2;
 
@@ -72,8 +77,10 @@ void voice_real_fft(f32 *real, f32 *imag, s32 length) {
 /* localdecomp:end voice_real_fft */
 
 /* localdecomp:start voice_inverse_real_fft */
-/* voice_inverse_real_fft: Repack a length-point spectrum from real and imag and enter the
- * software transform with swapped arrays. */
+/*
+ * Repack a length-point spectrum from real and imag and enter the software transform with swapped
+ * arrays.
+ */
 void voice_inverse_real_fft(f32 *real, f32 *imag, s32 length) {
     s32 half = length / 2;
 
@@ -85,21 +92,22 @@ void voice_inverse_real_fft(f32 *real, f32 *imag, s32 length) {
 #include "assert.h"
 
 /* localdecomp:start voice_complex_fft_unavailable */
-/* voice_complex_fft_unavailable: Assert unconditionally if the software path requests a complex
- * transform of count real and imaginary pairs. imag is unused. */
+/*
+ * Assert unconditionally if the software path requests a complex transform of count real and
+ * imaginary pairs. imag is unused.
+ */
 void voice_complex_fft_unavailable(f32 *real, f32 *imag, s32 count) {
     ASSERT(0);
 }
 /* localdecomp:end voice_complex_fft_unavailable */
 
 #include "cpu.h"
-#include "structs/mp_voice_vu0.h"
 
 extern s32 voice_vu_mode;
 extern void voice_load_vu_program(s32);
 
 /* localdecomp:start voice_unpack_real_spectrum */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 23 diffs:
  * floating-point register choice only: retail loads im[0] into $f3 (ours $f2) and in
  * the loop computes ar - br into $f5, ai + bi into $f0 and ai - bi into $f2 (ours swapped), so the
@@ -109,8 +117,10 @@ extern void voice_load_vu_program(s32);
 extern const f32 voice_fft_twiddles_256[];
 extern const f32 voice_fft_twiddles_short[];
 
-/* voice_unpack_real_spectrum: Split n complex bins in re and im into the spectrum of twice as
- * many real samples. Combine mirrored bins with sine and cosine weights. */
+/*
+ * Split n complex bins in re and im into the spectrum of twice as many real samples. Combine
+ * mirrored bins with sine and cosine weights.
+ */
 void voice_unpack_real_spectrum(f32 *re, f32 *im, s32 n) {
     f32 *highReal;
     f32 *lowImag;
@@ -256,18 +266,15 @@ __asm__(
 #endif
 /* localdecomp:end voice_unpack_real_spectrum */
 /* localdecomp:start voice_pack_real_spectrum */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 36 diffs:
  * the loop body's order: retail computes x's two products before y's and stores re[i]
  * first; with the stores through re and im ordered (they may alias), gcc's first scheduling pass
  * puts y first. The code before the loop matches.
  * Retail's instructions, with symbol names. */
 #if 0 /* C version (36 diffs) */
-extern const f32 voice_fft_twiddles_256[];
-extern const f32 voice_fft_twiddles_short[];
 
-/* voice_pack_real_spectrum: Combine conjugate bins in re and im before an inverse transform of n
- * complex pairs. */
+/* Combine conjugate bins in re and im before an inverse transform of n complex pairs. */
 void voice_pack_real_spectrum(f32 *re, f32 *im, s32 n) {
     f32 *lowReal = re;
     f32 *lowImag = im;
@@ -433,8 +440,10 @@ extern void voice_wait_vif(void);
 extern void *func_00184FF8(void *, const void *, s32);
 extern void func_00185108(void *, const void *, s32);
 
-/* voice_vu_complex_fft: Transfer count real and imag values to VU0, run the matching transform
- * entry and copy the result back. */
+/*
+ * Transfer count real and imag values to VU0, run the matching transform entry and copy the result
+ * back.
+ */
 void voice_vu_complex_fft(f32 *real, f32 *imag, s32 count) {
     s32 entry;
 
@@ -443,9 +452,9 @@ void voice_vu_complex_fft(f32 *real, f32 *imag, s32 count) {
     func_00184FF8((void *)0x11004000, real, count * sizeof(f32));
     func_00184FF8((void *)0x11004400, imag, count * sizeof(f32));
     if (count == 256) {
-        entry = ((s32)D_00000000_b - (s32)D_00000000) >> 3;
+        entry = (D_00000000_b - D_00000000) >> 3;
     } else {
-        entry = ((s32)D_850 - (s32)D_00000000) >> 3;
+        entry = (D_850 - D_00000000) >> 3;
     }
     runVoiceMicroprogram(entry);
     func_00185108(real, (void *)0x11004000, count * sizeof(f32));
@@ -453,17 +462,14 @@ void voice_vu_complex_fft(f32 *real, f32 *imag, s32 count) {
 }
 /* localdecomp:end voice_vu_complex_fft */
 /* localdecomp:start voice_vu_real_fft */
-extern const u8 D_00000000[];
-extern const u8 D_00000000_b[];
-extern const u8 D_850[];
 extern const u8 D_DD8[];
 extern const f32 voice_vu_real_coefficients[];
 extern const f32 voice_vu_default_coefficients[];
-extern void *func_00184FF8(void *, const void *, s32);
-extern void func_00185108(void *, const void *, s32);
 
-/* voice_vu_real_fft: Transform n packed pairs in re and im on VU0. Run the real spectrum pass and
- * restore the special bins and default table. */
+/*
+ * Transform n packed pairs in re and im on VU0. Run the real spectrum pass and restore the special
+ * bins and default table.
+ */
 void voice_vu_real_fft(f32 *re, f32 *im, s32 n) {
     s32 entry;
     f32 dcReal, dcImag, midReal, midImag;
@@ -496,8 +502,10 @@ void voice_vu_real_fft(f32 *re, f32 *im, s32 n) {
 }
 /* localdecomp:end voice_vu_real_fft */
 /* localdecomp:start voice_set_vu_mode */
-/* voice_set_vu_mode: Store mode and load the voice program immediately for mode 2. Return 0 or -1
- * after resetting an invalid mode. */
+/*
+ * Store mode and load the voice program immediately for mode 2. Return 0 or -1 after resetting an
+ * invalid mode.
+ */
 s32 voice_set_vu_mode(u32 mode) {
     s32 result = 0;
 
@@ -520,8 +528,7 @@ s32 voice_set_vu_mode(u32 mode) {
 }
 /* localdecomp:end voice_set_vu_mode */
 /* localdecomp:start voice_prepare_vu */
-/* voice_prepare_vu: Reload the voice program for modes 1 and 3. Return 0 or -1 for an invalid
- * mode. */
+/* Reload the voice program for modes 1 and 3. Return 0 or -1 for an invalid mode. */
 s32 voice_prepare_vu(void) {
     s32 result = 0;
 
@@ -543,8 +550,7 @@ s32 voice_prepare_vu(void) {
 }
 /* localdecomp:end voice_prepare_vu */
 /* localdecomp:start voice_submit_vif_chain */
-/* voice_submit_vif_chain: Wait for VIF0 DMA to finish and launch the chain at packet using its
- * physical address. */
+/* Wait for VIF0 DMA to finish and launch the chain at packet using its physical address. */
 void voice_submit_vif_chain(u32 *packet) {
     CpuSync();
     CpuSyncP();
@@ -559,8 +565,7 @@ void voice_submit_vif_chain(u32 *packet) {
 #include "cpu.h"
 
 /* localdecomp:start voice_wait_vif */
-/* voice_wait_vif: Wait for the VIF0 DMA start bit to clear before accessing voice transform
- * memory. */
+/* Wait for the VIF0 DMA start bit to clear before accessing voice transform memory. */
 void voice_wait_vif(void) {
     CpuSync();
     CpuSyncP();
@@ -583,8 +588,10 @@ extern void func_001264E0(s32);
 extern void voice_submit_vif_chain(u32 *address);
 
 /* localdecomp:start voice_load_vu_program */
-/* voice_load_vu_program: Build the first voice DMA chains once. Send the program alone when
- * codeOnly is set or include the coefficient table. */
+/*
+ * Build the first voice DMA chains once. Send the program alone when codeOnly is set or include
+ * the coefficient table.
+ */
 void voice_load_vu_program(s32 codeOnly) {
     s32 quadwords;
 
@@ -608,8 +615,10 @@ void voice_load_vu_program(s32 codeOnly) {
 }
 /* localdecomp:end voice_load_vu_program */
 /* localdecomp:start voice_load_second_vu_program */
-/* voice_load_second_vu_program: Build the second voice DMA chains once. Send code alone for
- * codeOnly or include the shared coefficients. */
+/*
+ * Build the second voice DMA chains once. Send code alone for codeOnly or include the shared
+ * coefficients.
+ */
 void voice_load_second_vu_program(s32 codeOnly) {
     s32 quadwords;
 
@@ -636,8 +645,10 @@ void voice_load_second_vu_program(s32 codeOnly) {
 extern void voice_vu_real_fft(f32 *, f32 *, s32);
 
 /* localdecomp:start voice_vu_window_fft */
-/* voice_vu_window_fft: Center count samples from src in the real and imag workspace and use VU0
- * for the transform of length two to the power supplied. */
+/*
+ * Center count samples from src in the real and imag workspace and use VU0 for the transform of
+ * length two to the power supplied.
+ */
 void voice_vu_window_fft(f32 *src, s32 count, s32 power, f32 *real, f32 *imag) {
     s32 pair;
     f32 *realWrite;
@@ -672,13 +683,9 @@ void voice_vu_window_fft(f32 *src, s32 count, s32 power, f32 *real, f32 *imag) {
 /* localdecomp:end voice_vu_window_fft */
 
 extern void voice_vu_complex_fft(f32 *, f32 *, s32);
-extern void voice_unpack_real_spectrum(f32 *, f32 *, s32);
-extern void voice_pack_real_spectrum(f32 *, f32 *, s32);
-extern void voice_vu_complex_fft(f32 *, f32 *, s32);
 
 /* localdecomp:start voice_vu_forward_fft */
-/* voice_vu_forward_fft: Transform the packed real and imag arrays on VU0 and unpack the
- * length-point real spectrum. */
+/* Transform the packed real and imag arrays on VU0 and unpack the length-point real spectrum. */
 void voice_vu_forward_fft(f32 *real, f32 *imag, s32 length) {
     s32 half = length / 2;
 
@@ -688,8 +695,7 @@ void voice_vu_forward_fft(f32 *real, f32 *imag, s32 length) {
 /* localdecomp:end voice_vu_forward_fft */
 
 /* localdecomp:start voice_vu_inverse_fft */
-/* voice_vu_inverse_fft: Pack the length-point real spectrum and transform the swapped imag and
- * real arrays on VU0. */
+/* Pack the length-point real spectrum and transform the swapped imag and real arrays on VU0. */
 void voice_vu_inverse_fft(f32 *real, f32 *imag, s32 length) {
     s32 half = length / 2;
 
@@ -701,8 +707,7 @@ void voice_vu_inverse_fft(f32 *real, f32 *imag, s32 length) {
 extern s32 voice_set_vu_mode(u32);
 
 /* localdecomp:start voice_select_vu_mode */
-/* voice_select_vu_mode: Set the codec processing mode. Return 0 or translate an invalid mode to
- * 0x1815. */
+/* Set the codec processing mode. Return 0 or translate an invalid mode to 0x1815. */
 s32 voice_select_vu_mode(s32 codec) {
     return voice_set_vu_mode(codec) ? 0x1815 : 0;
 }
@@ -711,7 +716,7 @@ s32 voice_select_vu_mode(s32 codec) {
 #include "assert.h"
 
 /* localdecomp:start voice_begin_mode_three */
-/* voice_begin_mode_three: Assert at the mode 3 entry hook for handle. The fallback return is 0. */
+/* Assert at the mode 3 entry hook for handle. The fallback return is 0. */
 s32 voice_begin_mode_three(void *handle) {
     ASSERT(0);
     return 0;
@@ -719,7 +724,7 @@ s32 voice_begin_mode_three(void *handle) {
 /* localdecomp:end voice_begin_mode_three */
 
 /* localdecomp:start voice_end_mode_three */
-/* voice_end_mode_three: Assert at the mode 3 exit hook for handle. The fallback return is 0. */
+/* Assert at the mode 3 exit hook for handle. The fallback return is 0. */
 s32 voice_end_mode_three(void *handle) {
     ASSERT(0);
     return 0;

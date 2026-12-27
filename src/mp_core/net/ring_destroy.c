@@ -28,7 +28,7 @@ extern s32 net_ring_free(void *);
 extern s32 net_ring_free_aligned(DmeBuffer *);
 
 /* localdecomp:start net_ring_destroy */
-/* net_ring_destroy: Delete the semaphore and release storage and handle. Return zero. */
+/* Delete the semaphore and release storage and handle. Return zero. */
 s32 net_ring_destroy(NetWriteRing *handle) {
     NetWriteRing *ring = handle;
 
@@ -39,8 +39,10 @@ s32 net_ring_destroy(NetWriteRing *handle) {
 }
 /* localdecomp:end net_ring_destroy */
 /* localdecomp:start net_ring_reserve */
-/* net_ring_reserve: Reserve size payload bytes plus a header in ring. Return spans in out1 and
- * out2 with capacities len1 and len2. Return -1 if full or zero on success. */
+/*
+ * Reserve size payload bytes plus a header in ring. Return spans in out1 and out2 with capacities
+ * len1 and len2. Return -1 if full or zero on success.
+ */
 s32 net_ring_reserve(NetWriteRing *ring, u32 size, u8 **out1, u32 *len1, u8 **out2, u32 *len2) {
     u32 blocks;
     u32 total;

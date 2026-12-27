@@ -1,25 +1,21 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 
-/* declared by functions of L39_005128F8.c, which this file was cut from */
-typedef struct S_005128F8 { s32 n; s32 cap; void *data; } S_005128F8;
-typedef struct {
-    s32 cap;
-    s32 count;
-    unsigned long *words;
-} S_00512A40_Big;
 extern void bigint_init(s32 *);
 extern s32 bigint_mod(void *, void *, void *);
 extern s32 bigint_compare(void *, void *);
 
 /* localdecomp:start func_L39_00513470 */
-typedef struct { s32 cap; s32 n; long *d; } BN_00513470;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} BN_00513470;
 /* defined later in this file, on S_00515030 (the same layout) */
 extern s32 bigint_shift_words_right();
 
 extern void bigint_free(void *);
 extern s32 bigint_shift_bits_left(s32, void *);
-extern s32 bigint_compare(void *, void *);
 extern s32 bigint_copy(void *, void *);
 extern s32 bigint_grow_discard(s32, void *);
 extern s32 bigint_sub_in_place(void *, void *);
@@ -180,7 +176,11 @@ s32 bigint_mod(void *dividend, void *divisor, void *rem) {
 /* localdecomp:end func_L39_00513808 */
 
 /* localdecomp:start func_L39_00513AD8 */
-typedef struct { s32 cap; s32 count; unsigned long *data; } S_00513AD8;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ unsigned long *data;
+} S_00513AD8;
 extern s32 mem_move_checked(void *, void *, s32);
 extern s32 bigint_grow_keep(s32, S_00513AD8 *);
 /* Multiplies a big number by 2^64 and puts low_word in the lowest word (a one-word shift up),
@@ -218,7 +218,7 @@ typedef struct {
     s32 cap;
     s32 count;
     unsigned long *words;
-    s32 fC;
+    s32 unk_0C;
 } BigNum;
 extern void div_128_by_64(unsigned long, unsigned long, unsigned long, unsigned long *, unsigned long *);
 extern s32 bigint_mul(void *, void *, void *, s32);

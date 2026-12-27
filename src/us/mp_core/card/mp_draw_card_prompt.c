@@ -7,7 +7,12 @@ extern void mp_draw_card_prompt_us(void);
 
 /* localdecomp:start func_U_00299C68 */
 extern s32 mp_card_dialog_state_us;
-typedef struct { s32 w; s32 h; s32 x; s32 y; } PromptScreenUs;
+typedef struct {
+    /* 0x00 */ s32 w;
+    /* 0x04 */ s32 h;
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 y;
+} PromptScreenUs;
 extern PromptScreenUs mp_screen_width_us __attribute__((section(".sdata")));
 extern u8 mp_front_end_card_prompts_us;
 extern u8 mp_card_load_mode_us;
@@ -20,6 +25,8 @@ extern u8 mp_card_return_on_cancel_us;
 extern char *func_U_0027B958(s32);
 extern s32 func_U_00120048(char *, char *, ...);
 extern void func_U_00281280(f32, f32, unsigned long, char *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
+/* Choose localized text for the card worker's current state. Center the message and place up to
+   two response labels below it. */
 void mp_draw_card_prompt_us(void) {
     char *a = mp_default_card_message_us;
     char *b = 0;

@@ -4,8 +4,6 @@
 
 #undef game_settings
 #define game_settings D_00143950_b_003AA3C8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_dma_cursor_003AA3C8
 #define front_dma_cursor_003AA3C8 D_001DA050_003AA3C8
 #undef front_dma_cursor_g

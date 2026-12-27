@@ -567,9 +567,10 @@ match_failure:
 }
 /* localdecomp:end func_00124EC8 */
 /* localdecomp:start scan_character_set */
-/* scan_character_set: Build a 256 byte membership table for a bracket conversion in format.
- * Handle negation and ranges. Return the position after the closing bracket or at the
- * terminator. */
+/*
+ * Build a 256 byte membership table for a bracket conversion in format. Handle negation and
+ * ranges. Return the position after the closing bracket or at the terminator.
+ */
 char *scan_character_set(char *table, char *format) {
     s32 character, next, membership;
 

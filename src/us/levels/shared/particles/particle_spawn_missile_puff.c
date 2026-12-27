@@ -1,55 +1,70 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
+#include "structs/particles_types.h"
 
-/* NTSC-U counterpart of func_L01_00473268 (src/levels/shared/L01_004729D8.c) */
 /* localdecomp:start func_L01_0046FB00 */
 #include "vu0.h"
-typedef int Q_00473268 __attribute__((mode(TI)));
-typedef union { Q_00473268 q; f32 f[4]; } RisingSmokeVec;
 extern u8 *rising_smoke_textures_us[];
-u8 *particle_spawn_rising_smoke_us(u8 *obj, u8 *pos, s32 render, s32 minlife, s32 maxlife, f32 scale)
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+} ParticleSpawnMissilePuffPos;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} ParticleSpawnMissilePuffObj;
+
+
+/* Spawns a type 0x6E particle, a small gray puff that drifts along the level's up; returns it or
+   0. A position w of -1 puts it 0.3 behind the object's local x axis instead. Lifetimes are in 60
+   Hz frames, converted to 50 Hz. */
+Particle *particle_spawn_rising_smoke_us(u8 *obj, ParticleSpawnMissilePuffPos *pos, s32 render, s32 minlife, s32 maxlife, f32 scale)
 {
-    extern s32 func_0037E1D8(s32);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_003888C8(void *, void *, void *);
+    extern s32 rand_below_us(s32);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_rotate_by_matrix_us(void *, void *, void *);
     extern void gravity_up(void *, void *);
-    extern void func_003886E8(void *, void *, f32);
+    extern void vec_scale_us(void *, void *, f32);
     RisingSmokeVec v;
-    u8 *p=(u8 *)particle_alloc(110);
-    u8 *s;
+    Particle *particle=particle_alloc(110);
+    RisingSmokeData *data;
     s32 n, c;
-    if (p != 0) {
-        p[3]=render;
-        p[1]=0;
-        p[9]=68;
-        s=p+32;
-        p[8]=func_0037E1D8(255);
-        p[2]=*rising_smoke_textures_us[0];
-        *(s16 *)(p+10)=func_0037E208(minlife,maxlife);
-        *(s32 *)(s+24)=*(s16 *)(p+10);
-        *(f32 *)(p+12)=scale*3.0f*210000.0f;
-        if (*(f32 *)(pos+12)==-1.0f) {
+    if (particle != 0) {
+        particle->blend=render;
+        particle->shape=0;
+        particle->draw_range=68;
+        data=&particle->data.rising_smoke;
+        particle->spin=rand_below_us(255);
+        particle->texture=*rising_smoke_textures_us[0];
+        particle->timer=rand_int_us(minlife,maxlife);
+        data->total_life=particle->timer;
+        particle->size=scale*3.0f*210000.0f;
+        if (pos->unk_0C==-1.0f) {
             qzero(&v);
             v.f[3]=1.0f;
             v.f[0]=-0.3f;
-            func_003888C8(&v,&v,obj+192);
+            vec_rotate_by_matrix_us(&v,&v,obj+192);
             __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                : "=m"(*(RisingSmokeVec *)(p+16)) : "m"(v), "m"(*(RisingSmokeVec *)(obj+16)) : "vf1", "vf2");
+                : "=m"(particle->position) : "m"(v), "m"(*(RisingSmokeVec *)&((ParticleSpawnMissilePuffObj *)obj)->unk_10) : "vf1", "vf2");
         } else {
-            *(Q_00473268 *)(p+16)=*(Q_00473268 *)pos;
+            *(vu0_q *)&particle->position=*(vu0_q *)pos;
         }
-        *(f32 *)(p+16)+=func_0037E250(-0.015f,0.015f);
-        *(f32 *)(p+20)+=func_0037E250(-0.015f,0.015f);
-        *(f32 *)(p+24)+=func_0037E250(-0.015f,0.015f);
+        particle->position.x+=rand_range_us(-0.015f,0.015f);
+        particle->position.y+=rand_range_us(-0.015f,0.015f);
+        particle->position.z+=rand_range_us(-0.015f,0.015f);
         gravity_up(obj+16,&v);
-        func_003886E8(s,&v,func_0037E250(0.01f,0.015f));
-        *(s32 *)(s+16)=func_0037E208(80,200);
-        c=func_0037E208(96,128);
+        vec_scale_us(&data->velocity,&v,rand_range_us(0.01f,0.015f));
+        data->alpha=rand_int_us(80,200);
+        c=rand_int_us(96,128);
         n=c+(c<<8)+(c<<16);
-        *(s32 *)(s+20)=n;
-        *(s32 *)(p+4)=n|(*(s32 *)(s+16)<<24);
+        data->gray=n;
+        particle->color=n|(data->alpha<<24);
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L01_0046FB00 */

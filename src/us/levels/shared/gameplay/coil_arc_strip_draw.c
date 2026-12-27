@@ -1,36 +1,40 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0030DF88 (src/levels/shared/L01_0030D258.c). */
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 
 /* localdecomp:start func_L01_0030DCE0 */
 #include "vu0.h"
-void coil_arc_strip_draw(u8 *owner, u8 *arc) {
+/* Builds 24 points along one coil arc's cubic, moves each 0.075 units in a random direction and
+   draws them as a 25-point strip, with alpha 64 to 128 when arc+0x88 is at least 10, else 0 to
+   64. */
+void coil_arc_strip_draw_us(u8 *owner, struct CoilArc *arc) {
 
-    extern void func_L01_0030D500(f32 *, f32 *, f32 *, f32 *, f32 *, f32);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388830(void *, void *, f32);
-    extern s32 func_0037E208(s32, s32);
-    extern void func_L01_0030DEF0(u8 *, s32, vu0_v4 *, s32);
+    extern void coil_arc_cubic(f32 *, f32 *, f32 *, f32 *, f32 *, f32);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern s32 rand_int_us(s32, s32);
+    extern void coil_arc_draw(u8 *, s32, vu0_v4 *, s32);
     vu0_v4 points[25];
     vu0_v4 first, second, jitter;
     s32 i;
     for (i = 0; i < 24; i++) {
-        *(vu0_q *)&first = *(vu0_q *)arc;
-        *(vu0_q *)&second = *(vu0_q *)(arc + 0x10);
-        vec_add_ba(&first, &first, arc + 0x20);
-        vec_add_ba(&second, &second, arc + 0x30);
-        func_L01_0030D500((f32 *)&points[i], (f32 *)(arc + 0x20), (f32 *)(arc + 0x30), (f32 *)&first, (f32 *)&second, (f32)i / 23.0f);
+        first = arc->arc;
+        second = arc->control;
+        vec_add_ba(&first, &first, &arc->unk_20);
+        vec_add_ba(&second, &second, &arc->position);
+        coil_arc_cubic((f32 *)&points[i], &arc->unk_20.x, &arc->position.x, (f32 *)&first, (f32 *)&second, (f32)i / 23.0f);
         jitter.w = 0.0f;
-        jitter.x = func_0037E250(-0.1f, 0.1f);
-        jitter.y = func_0037E250(-0.1f, 0.1f);
-        jitter.z = func_0037E250(-0.1f, 0.1f);
-        func_00388830(&jitter, &jitter, 0.075f);
+        jitter.x = rand_range_us(-0.1f, 0.1f);
+        jitter.y = rand_range_us(-0.1f, 0.1f);
+        jitter.z = rand_range_us(-0.1f, 0.1f);
+        vec_set_length_us(&jitter, &jitter, 0.075f);
         vec_add_ab(&points[i], &points[i], &jitter);
     }
-    if (*(s32 *)(arc + 0x88) >= 10) {
-        func_L01_0030DEF0(owner, func_0037E208(64, 128), points, 25);
+    if (arc->unk_88 >= 10) {
+        coil_arc_draw(owner, rand_int_us(64, 128), points, 25);
     } else {
-        func_L01_0030DEF0(owner, func_0037E208(0, 64), points, 25);
+        coil_arc_draw(owner, rand_int_us(0, 64), points, 25);
     }
 }
 /* localdecomp:end func_L01_0030DCE0 */

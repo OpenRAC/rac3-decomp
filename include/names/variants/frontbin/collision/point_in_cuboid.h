@@ -6,8 +6,8 @@
 #define game_settings_003873C0 D_00143950_003873C0
 #undef game_settings_0038A518
 #define game_settings_0038A518 D_00143950_0038A518
-#undef option_widescreen_0038A948
-#define option_widescreen_0038A948 D_001439FD_0038A948
+#undef option_widescreen
+#define option_widescreen D_001439FD_0038A948
 #undef front_vram_layout_00389240
 #define front_vram_layout_00389240 D_001A1ED0_00389240
 #undef hero_00383128
@@ -52,12 +52,8 @@
 #define front_screen_offset_x_00385D28 D_001D4BD0_00385D28
 #undef front_screen_offset_x_00387268
 #define front_screen_offset_x_00387268 D_001D4BD0_00387268
-#undef front_screen_offset_x_0038A948
-#define front_screen_offset_x_0038A948 D_001D4BD0_0038A948
 #undef front_screen_offset_x_0038A948_0038A948
 #define front_screen_offset_x_0038A948_0038A948 D_001D4BD0_0038A948_0038A948
-#undef front_screen_offset_x_0038AF30
-#define front_screen_offset_x_0038AF30 D_001D4BD0_0038AF30
 #undef front_screen_offset_x_0038AF30_0038AF30
 #define front_screen_offset_x_0038AF30_0038AF30 D_001D4BD0_0038AF30_0038AF30
 #undef front_screen_offset_y_00385020
@@ -68,12 +64,8 @@
 #define front_screen_offset_y_00385D28 D_001D4BD4_00385D28
 #undef front_screen_offset_y_00387268
 #define front_screen_offset_y_00387268 D_001D4BD4_00387268
-#undef front_screen_offset_y_0038A948
-#define front_screen_offset_y_0038A948 D_001D4BD4_0038A948
 #undef front_screen_offset_y_0038A948_0038A948
 #define front_screen_offset_y_0038A948_0038A948 D_001D4BD4_0038A948_0038A948
-#undef front_screen_offset_y_0038AF30
-#define front_screen_offset_y_0038AF30 D_001D4BD4_0038AF30
 #undef front_screen_offset_y_0038AF30_0038AF30
 #define front_screen_offset_y_0038AF30_0038AF30 D_001D4BD4_0038AF30_0038AF30
 #undef front_screen_gs_right_00387268
@@ -90,16 +82,14 @@
 #define movie_play_flags D_001D4D40_0038A3B8
 #undef scissor_packet_00387F68
 #define scissor_packet_00387F68 D_001D5330_00387F68
-#undef mirror_mode_enabled_003861F0
-#define mirror_mode_enabled_003861F0 D_001D5477_003861F0
-#undef mirror_mode_enabled_003861F0_003861F0
-#define mirror_mode_enabled_003861F0_003861F0 D_001D5477_003861F0_003861F0
+#undef mirror_mode_enabled
+#define mirror_mode_enabled D_001D5477_003861F0_003861F0
 #undef font_current_index
 #define font_current_index D_001D55E8_0038A3B8
 #undef front_banded_overlay_0038ABC0
 #define front_banded_overlay_0038ABC0 D_001D58B8_0038ABC0
-#undef front_flat_decal_corners_0038A058
-#define front_flat_decal_corners_0038A058 D_001D5900_0038A058
+#undef front_flat_decal_corners
+#define front_flat_decal_corners D_001D5900_0038A058
 #undef game_mode_00384778
 #define game_mode_00384778 D_001D5B94_00384778
 #undef front_rect_prim_giftag_0038A948
@@ -110,14 +100,10 @@
 #define front_rect_vertex_giftag_0038A948 D_001D76B0_0038A948
 #undef front_rect_vertex_giftag_0038AF30
 #define front_rect_vertex_giftag_0038AF30 D_001D76B0_0038AF30
-#undef front_pulse_color_counters_0037E368
-#define front_pulse_color_counters_0037E368 D_001D9A28_0037E368
-#undef front_pulse_color_last_frames_0037E368
-#define front_pulse_color_last_frames_0037E368 D_001D9A30_0037E368
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef front_camera_callback_counts_00382B20
-#define front_camera_callback_counts_00382B20 D_001D9A80_00382B20
+#undef front_camera_callbacks
+#define front_camera_callbacks D_001D9A40_00382B20
+#undef front_camera_callback_counts
+#define front_camera_callback_counts D_001D9A80_00382B20
 #undef front_camera_def_table_00383128
 #define front_camera_def_table_00383128 D_001D9A84_00383128
 #undef frame_counter_0038A238
@@ -128,12 +114,8 @@
 #define front_screen_black_fade_00384AC8 D_001D9BD0_00384AC8
 #undef front_screen_white_flash_00384BB8
 #define front_screen_white_flash_00384BB8 D_001D9BD8_00384BB8
-#undef front_letterbox_requested_0038A948
-#define front_letterbox_requested_0038A948 D_001D9BDC_0038A948
 #undef front_letterbox_requested_0038A948_0038A948
 #define front_letterbox_requested_0038A948_0038A948 D_001D9BDC_0038A948_0038A948
-#undef front_letterbox_height_0038A948
-#define front_letterbox_height_0038A948 D_001D9BE0_0038A948
 #undef front_letterbox_height_0038A948_0038A948
 #define front_letterbox_height_0038A948_0038A948 D_001D9BE0_0038A948_0038A948
 #undef texture_upload_count_00389598
@@ -158,26 +140,22 @@
 #define front_pre_moby_draw_callback_count_00388AF8 D_001D9C14_00388AF8
 #undef front_pre_moby_draw_callback_count_00389EA0
 #define front_pre_moby_draw_callback_count_00389EA0 D_001D9C14_00389EA0
-#undef front_frame_draw_callback_funcs_00389FE0
-#define front_frame_draw_callback_funcs_00389FE0 D_001D9C18_00389FE0
-#undef front_frame_draw_callback_args_00389FE0
-#define front_frame_draw_callback_args_00389FE0 D_001D9C28_00389FE0
+#undef front_frame_draw_callback_funcs
+#define front_frame_draw_callback_funcs D_001D9C18_00389FE0
+#undef front_frame_draw_callback_args
+#define front_frame_draw_callback_args D_001D9C28_00389FE0
 #undef front_frame_draw_callback_count_00388AF8
 #define front_frame_draw_callback_count_00388AF8 D_001D9C38_00388AF8
 #undef front_frame_draw_callback_count_00389FE0
 #define front_frame_draw_callback_count_00389FE0 D_001D9C38_00389FE0
-#undef front_flat_decal_count_0038A058
-#define front_flat_decal_count_0038A058 D_001D9C40_0038A058
 #undef front_flat_decal_count_0038A058_0038A058
 #define front_flat_decal_count_0038A058_0038A058 D_001D9C40_0038A058_0038A058
 #undef fog_color_r_003861F0
 #define fog_color_r_003861F0 D_001D9C44_003861F0
 #undef fog_near_distance_003861F0
 #define fog_near_distance_003861F0 D_001D9C48_003861F0
-#undef mode_frame_count_0037E368
-#define mode_frame_count_0037E368 D_001D9D08_0037E368
-#undef front_occlusion_grid_003865A0
-#define front_occlusion_grid_003865A0 D_001D9D40_003865A0
+#undef front_occlusion_grid
+#define front_occlusion_grid D_001D9D40_003865A0
 #undef visibility_fallback_mode_00386730
 #define visibility_fallback_mode_00386730 D_001D9D50_00386730
 #undef visibility_fallback_mode_00388AF8
@@ -204,42 +182,24 @@
 #define moby_array_begin D_001DA49C_003886B0
 #undef front_render_camera_003860A8
 #define front_render_camera_003860A8 D_002222C0_003860A8
-#undef front_render_camera_003861F0
-#define front_render_camera_003861F0 D_002222C0_003861F0
 #undef front_render_camera_003861F0_003861F0
 #define front_render_camera_003861F0_003861F0 D_002222C0_003861F0_003861F0
-#undef front_render_camera_00386488
-#define front_render_camera_00386488 D_002222C0_00386488
-#undef front_published_camera_00384DA0
-#define front_published_camera_00384DA0 D_00222400_00384DA0
-#undef front_camera_views_0037F588
-#define front_camera_views_0037F588 D_00222480_0037F588
-#undef front_camera_views_0037F7A8
-#define front_camera_views_0037F7A8 D_00222480_0037F7A8
-#undef front_camera_views_0037FF90
-#define front_camera_views_0037FF90 D_00222480_0037FF90
 #undef front_camera_views_00382810
 #define front_camera_views_00382810 D_00222480_00382810
 #undef front_camera_views_003828D8
 #define front_camera_views_003828D8 D_00222480_003828D8
-#undef front_camera_views_00382E10
-#define front_camera_views_00382E10 D_00222480_00382E10
 #undef front_camera_views_00383128
 #define front_camera_views_00383128 D_00222480_00383128
 #undef front_camera_views_003836C8
 #define front_camera_views_003836C8 D_00222480_003836C8
 #undef front_camera_views_00383A68
 #define front_camera_views_00383A68 D_00222480_00383A68
-#undef front_camera_views_00383BB0
-#define front_camera_views_00383BB0 D_00222480_00383BB0
 #undef front_camera_views_00383C48
 #define front_camera_views_00383C48 D_00222480_00383C48
 #undef front_camera_views_003841B8
 #define front_camera_views_003841B8 D_00222480_003841B8
 #undef front_camera_views_00384498
 #define front_camera_views_00384498 D_00222480_00384498
-#undef front_camera_views_00384778
-#define front_camera_views_00384778 D_00222480_00384778
 #undef front_camera_views_00384778_00384778
 #define front_camera_views_00384778_00384778 D_00222480_00384778_00384778
 #undef front_camera_views_003848D8
@@ -254,22 +214,16 @@
 #define front_camera_views_00388258 D_00222480_00388258
 #undef front_camera_views_00388AF8
 #define front_camera_views_00388AF8 D_00222480_00388AF8
-#undef moby_display_holder_003886B0
-#define moby_display_holder_003886B0 D_00225700_003886B0
-#undef moby_display_holder_0038A518
-#define moby_display_holder_0038A518 D_00225700_0038A518
+#undef cutscene_playback_003886B0
+#define cutscene_playback_003886B0 D_00225700_003886B0
+#undef cutscene_playback_0038A518
+#define cutscene_playback_0038A518 D_00225700_0038A518
 #undef scene_frame_count
 #define scene_frame_count D_00225734_0038A3B8
-#undef front_render_view_00384DA0
-#define front_render_view_00384DA0 D_00225900_00384DA0
 #undef front_render_view_003860A8
 #define front_render_view_003860A8 D_00225900_003860A8
-#undef front_render_view_003861F0
-#define front_render_view_003861F0 D_00225900_003861F0
 #undef front_render_view_003861F0_003861F0
 #define front_render_view_003861F0_003861F0 D_00225900_003861F0_003861F0
-#undef front_render_view_00386488
-#define front_render_view_00386488 D_00225900_00386488
 #undef front_render_view_00387268
 #define front_render_view_00387268 D_00225900_00387268
 #undef front_render_view_003873C0
@@ -280,16 +234,10 @@
 #define front_render_view_003886B0 D_00225900_003886B0
 #undef texture_cache_entries_00389240
 #define texture_cache_entries_00389240 D_00226000_00389240
-#undef front_draw_callback_funcs_00389D60
-#define front_draw_callback_funcs_00389D60 D_00226800_00389D60
-#undef front_draw_callback2_funcs_00389F18
-#define front_draw_callback2_funcs_00389F18 D_00226A00_00389F18
-#undef front_flat_decal_axes_0038A058
-#define front_flat_decal_axes_0038A058 D_00227010_0038A058
-#undef front_line_hit_point_00384778
-#define front_line_hit_point_00384778 D_00227660_00384778
-#undef front_env_volume_table_003861F0
-#define front_env_volume_table_003861F0 D_002FE200_003861F0
+#undef front_flat_decal_axes
+#define front_flat_decal_axes D_00227010_0038A058
+#undef front_line_hit_point
+#define front_line_hit_point D_00227660_00384778
 #undef screen_copy_256_packet
 #define screen_copy_256_packet D_141AD0
 #undef screen_copy_64_packet
@@ -308,28 +256,16 @@
 #define draw_rounded_box func_0038C3B0_0038A518
 #undef vec_scale_003861F0
 #define vec_scale_003861F0 func_0038CE20_003861F0
-#undef vec4_scale_003861F0
-#define vec4_scale_003861F0 func_0038CE50_003861F0
-#undef vec4_scale_003861F0_003861F0
-#define vec4_scale_003861F0_003861F0 func_0038CE50_003861F0_003861F0
-#undef vec3_cross_00383BB0
-#define vec3_cross_00383BB0 func_0038CE90_00383BB0
+#undef vec4_scale
+#define vec4_scale func_0038CE50_003861F0_003861F0
 #undef vec3_cross_003861F0
 #define vec3_cross_003861F0 func_0038CE90_003861F0
 #undef vec3_cross_00388258
 #define vec3_cross_00388258 func_0038CE90_00388258
 #undef vec_rotate_by_matrix
 #define vec_rotate_by_matrix func_0038D000_00382380
-#undef matrix_multiply_0037FF90
-#define matrix_multiply_0037FF90 func_0038D5F0_0037FF90
 #undef mat4_multiply_003861F0
 #define mat4_multiply_003861F0 func_0038D640_003861F0
-#undef quat_nlerp_shortest_0037F7A8
-#define quat_nlerp_shortest_0037F7A8 func_0038D6C8_0037F7A8
-#undef front_mat3_from_quat_0037FF90
-#define front_mat3_from_quat_0037FF90 func_0038D810_0037FF90
-#undef mat4_from_quat_frontbin_0037F7A8
-#define mat4_from_quat_frontbin_0037F7A8 func_0038D830_0037F7A8
 #undef font_draw_string_0038A3B8
 #define font_draw_string_0038A3B8 func_0038E7E8_0038A3B8
 #undef font1_draw_centered
@@ -348,26 +284,20 @@
 #define packet_add_irq_tag func_003A9C70_00388AF8
 #undef widget3d_set_aspect_correction
 #define widget3d_set_aspect_correction func_003A9CA8_00388AF8
-#undef surface_height_at_00384778
-#define surface_height_at_00384778 func_003C3EC8_00384778
-#undef surface_height_at_00384778_00384778
-#define surface_height_at_00384778_00384778 func_003C3EC8_00384778_00384778
-#undef math_lerp_vec4_00383BB0
-#define math_lerp_vec4_00383BB0 func_003C4098_00383BB0
-#undef math_lerp_vec4_00388258
-#define math_lerp_vec4_00388258 func_003C4098_00388258
-#undef quaternion_from_axis_sine_0037FF90
-#define quaternion_from_axis_sine_0037FF90 func_003C4CE8_0037FF90
+#undef surface_height_at
+#define surface_height_at func_003C3EC8_00384778_00384778
+#undef math_lerp_vec4
+#define math_lerp_vec4 func_003C4098_00388258
 #undef moby_pack_render_fields
 #define moby_pack_render_fields func_003C6F90_003886B0
 #undef find_camera_environment_region
 #define find_camera_environment_region func_003CCE20_00385EF0
 #undef fx_quad_draw_0038A058
 #define fx_quad_draw_0038A058 func_003D2DA0_0038A058
-#undef coll_line_00384778
-#define coll_line_00384778 func_003D3CB0_00384778
-#undef collision_hit_material_00384778
-#define collision_hit_material_00384778 func_003D5630_00384778
+#undef coll_line
+#define coll_line func_003D3CB0_00384778
+#undef collision_hit_material
+#define collision_hit_material func_003D5630_00384778
 #undef glow_draw_blur
 #define glow_draw_blur func_003D85C0_00388AF8
 #undef depth_blur_draw
@@ -378,5 +308,7 @@
 #define flush_cache_syscall_short func_11F0A0
 #undef sce_gs_sync_v
 #define sce_gs_sync_v func_12C908
+#undef random_next_short
+#define random_next_short func_13D3E0
 
 #endif

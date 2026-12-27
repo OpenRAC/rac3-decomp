@@ -1,11 +1,8 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/ber_types.h"
 
 /* declared by functions of L39_0050DE78.c, which this file was cut from */
-typedef struct {
-    u8 *data;
-    u32 remaining;
-} Cursor;
 
 /* declared by functions of L39_0050DFA0.c, which this file was cut from */
 extern s32 days_in_month_by_number[];
@@ -27,8 +24,12 @@ typedef struct {
 
 extern s32 generalized_time_parse_fraction(void *, const u8 *, u32, u32 *, u32);
 
-/* generalized_time_parse: Parses a GeneralizedTime string (YYYYMMDDHH, then optional minutes and seconds, an optional fraction after . or , and a zone of Z or +/-HHMM) into a date record, checking each field. The record is validated at the end with `date_record_normalise_to_utc`.
- * Parameters: out the date record, s the text, len its length. Returns 0 or 0x804. */
+/*
+ * Parses a GeneralizedTime string (YYYYMMDDHH, then optional minutes and seconds, an optional
+ * fraction after . or , and a zone of Z or +/-HHMM) into a date record, checking each field. The
+ * record is validated at the end with `date_record_normalise_to_utc`. Parameters: out the date
+ * record, s the text, len its length. Returns 0 or 0x804.
+ */
 s32 generalized_time_parse(DateRecord *out, const u8 *text, u32 len)
 {
     u32 pos;

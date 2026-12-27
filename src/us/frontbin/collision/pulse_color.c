@@ -1,13 +1,17 @@
 #include "common.h"
 #include "names/us/frontbin.h"
 
-/* NTSC-U counterpart of func_003825F8 (frontbin). */
+/* NTSC-U version of `color_pulse_blend` in src/frontbin/collision/point_in_cuboid.c: (frontbin). */
 /* localdecomp:start func_U_0037E368 */
 extern s32 mode_frame_count_us;
 extern s32 pulse_color_counters_frontbin_us[2];
 extern s32 pulse_color_last_frames_frontbin_us[2];
 __asm__(".extern D_U_001D9D88, 16");
 
+/*
+ * Returns a color that moves between two colors with a period in frames. Each index has its own
+ * counter; mode 0 goes there and back in a line, mode 1 flashes with a sharp cosine.
+ */
 u32 pulse_color_us(u32 a, u32 b, s32 frames, s32 idx, s32 reset, s32 mode) {
     extern f32 fast_cos(f32);
     extern u32 colour_lerp(s32, s32, f32);

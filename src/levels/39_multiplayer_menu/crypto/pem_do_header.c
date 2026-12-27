@@ -16,8 +16,10 @@ extern void *mp_memset(void *, s32, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 /* OpenSSL PEM_do_header, on an EVP_CIPHER_CTX */
-/* PEM_do_header: Use callback or the default password reader to decrypt data in place with ctx.
- * Update plen and return 1 for plain or successfully decrypted data, zero on error. */
+/*
+ * Use callback or the default password reader to decrypt data in place with ctx. Update plen and
+ * return 1 for plain or successfully decrypted data, zero on error.
+ */
 s32 PEM_do_header(void *ctx, u8 *data, long *plen, s32 (*callback)(char *, s32, s32)) {
     s32 written, tail, ok, password_len;
     long len;
@@ -37,11 +39,11 @@ s32 PEM_do_header(void *ctx, u8 *data, long *plen, s32 (*callback)(char *, s32, 
         ERR_put_error(9, 0x6A, 0x68, 0, 0);
         return 0;
     }
-    if (!EVP_BytesToKey(evp_cipher_ctx_cipher(ctx), evp_md5(), ctx_salt_pointer(ctx), (u8 *)password,
+    if (!EVP_BytesToKey(evp_cipher_ctx_cipher(ctx), evp_md5(), ctx_salt_pointer(ctx), password,
                            password_len, 1, key, 0)) {
         return 0;
     }
-    tail = (s32)len;
+    tail = len;
     if (!EVP_DecryptInit(ctx, 0, key, 0)) {
         return 0;
     }

@@ -1,26 +1,32 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "pvars/thran_asteroid_belt.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/thran_asteroid_belt_records.h"
+#include "structs/enemies_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { char p[0x444]; int f444; char q[0x470-0x448]; u128_t v; } B;
-typedef struct { char p[0x10]; u128_t v; char q[0x68-0x20]; B *b; } A;
+typedef struct {
+    /* 0x00 */ char p[0x10];
+    /* 0x10 */ vu0_q v;
+    /* 0x20 */ char q[0x68-0x20];
+    /* 0x68 */ EnemyAwaitsLaunchView *b;
+} A;
 
 /* localdecomp:start func_L19_003BEBB0 */
-typedef struct { f32 x, y, z, w; } V_3C0960 __attribute__((aligned(16)));
 
-/* The movement helpers also use the velocity, rotation and ground snap fields. */
 typedef struct {
     u8 pad0[0x30];
     f32 probeRange;
     f32 probeOffset;
     u8 pad38[0x48];
-    V_3C0960 velocity;
-    V_3C0960 rotation;
+    vu0_v4 velocity;
+    vu0_v4 rotation;
     u8 padA0[0x10];
     f32 groundSnap;
-} MoveState_3C0960;
+} MoveState;
 __asm__(".extern D_L19_001DE87C, 4");
 __asm__(".extern D_L19_001DE884, 4");
 __asm__(".extern D_L19_001DE888, 4");
@@ -47,129 +53,95 @@ extern u8 *map_path_table_thran_us[];
 extern u8 hero_position_us[];
 extern u8 *D_001A73E8[];
 extern s32 level_chunk_is_current_at(void *);
-extern f32 func_00388800(void *, void *);
-extern void func_003BD360(void *);
+extern f32 vec_distance_xy_us(void *, void *);
+extern void moby_remove_us(void *);
 extern void launched_enemy_hits_and_target(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void launched_enemy_wake_group(u8 *);
 extern s32 moby_substate_entered(void *);
-extern u8 *func_0037E0B8(void *);
+extern u8 *moby_damage_record_us(void *);
 extern s32 moby_state_entered(void *);
 extern void moby_sounds_stop(void *, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 func_0037E208(s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern s32 rand_int_us(s32, s32);
 extern f32 moby_anim_frame_number(u8 *);
 extern s32 walker_move_by(void *, void *);
-extern f32 func_0037E2A8(void);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern f32 func_0037E250(f32, f32);
-extern u8 *particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern f32 rand_angle_us(void);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 rand_range_us(f32, f32);
+extern u8 *particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 extern s32 anim_frame_reached_us(void *, f32);
-extern f32 func_00389380(f32, f32);
+extern f32 angle_add_us(f32, f32);
 extern void launched_enemy_fly(char *);
-extern void func_003BF6A8(void *, f32);
-extern s32 func_003894A0(s32, s32, f32);
-extern s32 func_0037E1D8(s32);
-extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern f32 func_00388A28(f32, f32);
+extern void vec_jitter_us(void *, f32);
+extern s32 colour_lerp_us(s32, s32, f32);
+extern s32 rand_below_us(s32);
+extern f32 raycast_down_height_us(void *, s32, s32, f32);
+extern f32 fast_atan2_us(f32, f32);
 /* The PAL actor passes heading in f12 and mode in a2 through separate argument banks. */
 extern void launched_enemy_move_us(void *, void *, f32, s32);
 extern f32 dist2_xy(void *, void *);
-extern s32 func_003CE740(void *, void *, s32, void *, void *);
-extern f32 func_00389410(f32);
+extern s32 coll_line_us(void *, void *, s32, void *, void *);
+extern f32 angle_wrap_us(f32);
 extern void launched_enemy_melee_hit(u8 *);
 extern void launched_enemy_stand(char *);
-extern s32 enemy_knockback_update(void *, MoveState_3C0960 *);
+extern s32 enemy_knockback_update(void *, MoveState *);
 extern void launched_enemy_die(void *);
 extern void launched_enemy_end_frame(void *);
 extern void launched_enemy_remove(A *);
 
-typedef struct {
-    u8 pad0[0x30];
-    f32 f30;
-    u8 pad34[0xA];
-    u8 f3E;
-    u8 pad3F[0x31];
-    f32 f70;
-    f32 f74;
-    u8 pad78[0x7C];
-    u8 *fF4;
-    u8 padF8[0x4];
-    s32 fFC;
-    u8 pad100[0x10];
-    f32 f110;
-    f32 f114;
-    f32 f118;
-    u8 pad11C[0x44];
-    MoveState_3C0960 movement;
-    V_3C0960 f220;
-    u8 *f230;
-    s16 f234;
-    u8 pad236[0x1DE];
-    s16 f414;
-    s16 f416;
-    u8 pad418[0x4];
-    s32 f41C;
-    u8 pad420[0x10];
-    s32 f430;
-    s32 f434;
-    s32 f438;
-    f32 f43C;
-    u8 pad440[0x8];
-    f32 f448;
-    u8 pad44C[0xC];
-    s32 f458;
-    s32 f45C;
-    V_3C0960 f460;
-    V_3C0960 f470;
-} LaunchedEnemyPvars;
-void launched_enemy_update_us(u8 *obj) {
-    LaunchedEnemyPvars *p;
-    V_3C0960 v10;
-    V_3C0960 v20;
-    V_3C0960 v30;
-    V_3C0960 v40;
+/*
+ * Main update of the class 0x1C13 enemy: waits dormant, is launched and lands, idles or patrols,
+ * approaches the target, strikes and leaps, and dies or returns home when its health is gone. The
+ * movement helpers also use the velocity, rotation and ground snap fields.
+ */
+void launched_enemy_update_us(struct Moby *obj) {
+    struct LaunchedEnemyVars *p;
+    vu0_v4 v10;
+    vu0_v4 v20;
+    vu0_v4 v30;
+    vu0_v4 v40;
 
-    if (level_chunk_is_current_at(obj + 0x10) == 0)
+    if (level_chunk_is_current_at(&obj->position) == 0)
         return;
-    p = *(LaunchedEnemyPvars **)(obj + 0x68);
-    if (obj[0x20] == 0 && func_00388800(obj + 0x10, hero_position_us) < 9.0f) {
-        func_003BD360(obj);
+    p = obj->pvar;
+    if (obj->state == 0 && vec_distance_xy_us(&obj->position, hero_position_us) < 9.0f) {
+        moby_remove_us(obj);
         return;
     }
     launched_enemy_hits_and_target(obj);
-    if (obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD)
+    if (obj == 0 || obj->state == 0xFE || obj->state == 0xFD)
         return;
-    if (obj[0x20] != 0x10) {
-        switch (obj[0x95]) {
+    if (obj->state != 0x10) {
+        switch (obj->behavior) {
         case 1:
         case 2:
         case 3:
             break;
         case 4:
-            if (p->f234 == 1) {
+            if (p->has_target == 1) {
                 moby_set_state(obj, 9, 6);
                 launched_enemy_wake_group(obj);
             }
             break;
         case 5:
             if (moby_substate_entered(obj) != 0)
-                p->f416 = 600;
-            if (p->f234 == 1) {
+                p->unk_416 = 600;
+            if (p->has_target == 1) {
                 moby_set_state(obj, 9, 6);
                 launched_enemy_wake_group(obj);
             }
-            if (p->f416 <= 0)
+            if (p->unk_416 <= 0)
                 moby_set_state(obj, 6, 4);
             break;
         case 6:
-            if (p->f234 == 0)
+            if (p->has_target == 0)
                 moby_set_state(obj, 8, 5);
-            if (p->f230 != 0) {
-                u8 *q = func_0037E0B8(p->f230);
+            if (p->target != 0) {
+                struct LaunchedEnemyRecord2 *q = (struct LaunchedEnemyRecord2 *)moby_damage_record_us(p->target);
                 if (q != 0)
-                    q[0x31] = 0xFF;
+                    q->unk_31 = 0xFF;
             }
             break;
         case 7:
@@ -178,23 +150,23 @@ void launched_enemy_update_us(u8 *obj) {
             break;
         }
     }
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 1:
         if (moby_state_entered(obj) != 0) {
-            *(s32 *)(obj + 0x98) = 0;
-            *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
+            obj->collision = 0;
+            obj->mode_flags = (obj->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(obj, 1);
         }
         break;
     case 2:
         if (moby_state_entered(obj) != 0) {
-            *(s32 *)(obj + 0x98) = 0;
-            *(u16 *)(obj + 0x34) &= 0xEFFF;
-            p->f3E = 3;
-            if (obj[0x43] != 2)
-                func_003BE4F0(obj, 2, 0, 0);
+            obj->collision = 0;
+            obj->mode_flags &= 0xEFFF;
+            p->damage.life_state = 3;
+            if (obj->cur_seq != 2)
+                moby_anim_blend_us(obj, 2, 0, 0);
         }
-        if (p->f234 == 1) {
+        if (p->has_target == 1) {
             launched_enemy_wake_group(obj);
             moby_set_state(obj, 3, -1);
         }
@@ -202,8 +174,8 @@ void launched_enemy_update_us(u8 *obj) {
         break;
     case 3:
         if (moby_state_entered(obj) != 0)
-            p->f414 = func_0037E208(0x1E, 0x5A);
-        if (p->f414 <= 0)
+            p->timer = rand_int_us(0x1E, 0x5A);
+        if (p->timer <= 0)
             moby_set_state(obj, 4, -1);
         break;
     case 4: {
@@ -216,56 +188,56 @@ void launched_enemy_update_us(u8 *obj) {
         s32 n;
         s32 k;
         if (moby_state_entered(obj) != 0) {
-            *(s32 *)(obj + 0x98) = *(s32 *)(*(u8 **)(obj + 0x24) + 0x10);
-            *(u16 *)(obj + 0x34) |= 0x1000;
-            if (obj[0x43] != 3)
-                func_003BE4F0(obj, 3, 0, 0);
+            obj->collision = obj->pclass->collision;
+            obj->mode_flags |= 0x1000;
+            if (obj->cur_seq != 3)
+                moby_anim_blend_us(obj, 3, 0, 0);
         }
-        if (obj[0x43] == 3 && obj[0x42] == obj[0x43]) {
+        if (obj->cur_seq == 3 && obj->prev_seq == obj->cur_seq) {
             d = moby_anim_frame_number(obj);
             qzero(&v10);
             t = 1.0f - (d - 0.0f) / 10.0f;
             v10.z = launched_enemy_launch_lift_us * t * t;
             walker_move_by(obj, &v10);
             for (i = 0; i < launched_enemy_launch_particle_count_us; i++) {
-                a = func_0037E2A8();
-                v20.x = func_00388960(a) * p->f70;
-                v20.y = func_00388978(a) * p->f70;
+                a = rand_angle_us();
+                v20.x = fast_cos_us(a) * p->unk_70;
+                v20.y = fast_sin_us(a) * p->unk_70;
                 v20.z = 0.0f;
-                vec_add_ba(&v20, &v20, obj + 0x10);
-                v20.z = v20.z + p->f70;
-                r = func_0037E250(0.5f, 2.0f) * 0.0166666675f;
-                v30.x = func_00388960(a) * r;
-                v30.y = func_00388978(a) * r;
+                vec_add_ba(&v20, &v20, &obj->position);
+                v20.z = v20.z + p->unk_70;
+                r = rand_range_us(0.5f, 2.0f) * 0.0166666675f;
+                v30.x = fast_cos_us(a) * r;
+                v30.y = fast_sin_us(a) * r;
                 v30.z = 0.0f;
-                h = func_0037E250(0.01f, 0.25f);
+                h = rand_range_us(0.01f, 0.25f);
                 qzero(&v40);
                 v30.z = v10.z * h;
                 v30.w = 0.05f;
                 v40.z = -0.0166666675f;
                 v40.w = 0.05f;
-                n = func_0037E208(4, 0xC);
-                k = func_0037E208(0x14, 0x46);
-                particle_spawn_three_phase(&v20, &v30, &v40, -1, -1, n, k, func_0037E208(0x1E, 0x2D), 0x10060);
+                n = rand_int_us(4, 0xC);
+                k = rand_int_us(0x14, 0x46);
+                particle_spawn_three_phase_us(&v20, &v30, &v40, -1, -1, n, k, rand_int_us(0x1E, 0x2D), 0x10060);
             }
             if (10.0f <= d) {
-                p->f448 = 0.0f;
-                p->f3E = 1;
-                if (obj[0x43] != 4)
-                    func_003BE4F0(obj, 4, 0, 0);
+                p->vertical_velocity = 0.0f;
+                p->damage.life_state = 1;
+                if (obj->cur_seq != 4)
+                    moby_anim_blend_us(obj, 4, 0, 0);
             }
-        } else if (obj[0x43] == 4 && obj[0x42] == obj[0x43]) {
+        } else if (obj->cur_seq == 4 && obj->prev_seq == obj->cur_seq) {
             qzero(&v10);
-            p->f448 = p->f448 - 0.001388888923f;
-            v10.z = p->f448;
+            p->vertical_velocity = p->vertical_velocity - 0.001388888923f;
+            v10.z = p->vertical_velocity;
             walker_move_by(obj, &v10);
-            if (*(f32 *)(obj + 0x18) <= p->f470.z + 0.05f) {
-                *(f32 *)(obj + 0x18) = p->f470.z;
-                if (obj[0x43] != 5)
-                    func_003BE4F0(obj, 5, 0, 0);
+            if (obj->position.z <= p->unk_470.z + 0.05f) {
+                obj->position.z = p->unk_470.z;
+                if (obj->cur_seq != 5)
+                    moby_anim_blend_us(obj, 5, 0, 0);
             }
         }
-        if (obj[0x43] == 5 && anim_frame_reached_us(obj, 28.0f) != 0) {
+        if (obj->cur_seq == 5 && anim_frame_reached_us(obj, 28.0f) != 0) {
             moby_set_state(obj, 9, 6);
             launched_enemy_stand((char *)obj);
         }
@@ -276,47 +248,47 @@ void launched_enemy_update_us(u8 *obj) {
         s32 col;
         s32 n;
         if (moby_state_entered(obj) != 0) {
-            if (obj[0x43] != 6)
-                func_003BE4F0(obj, 6, 0, 0);
-            p->fFC = 0;
+            if (obj->cur_seq != 6)
+                moby_anim_blend_us(obj, 6, 0, 0);
+            p->unk_FC = 0;
         }
-        v10 = *(V_3C0960 *)(obj + 0x10);
-        *(f32 *)(obj + 0xF4) = func_00389380(*(f32 *)(obj + 0xF4), 0.209439531f);
+        v10 = obj->position;
+        obj->rotation.y = angle_add_us(obj->rotation.y, 0.209439531f);
         launched_enemy_fly((char *)obj);
         for (i = 0; i < 2; i++) {
             qzero(&v20);
-            func_003BF6A8(&v20, 0.008333333768f);
+            vec_jitter_us(&v20, 0.008333333768f);
             qzero(&v30);
             v20.w = 0.5f;
-            func_003BF6A8(&v30, 0.001666666823f);
+            vec_jitter_us(&v30, 0.001666666823f);
             qzero(&v40);
             v30.w = 0.75f;
-            func_003BF6A8(&v40, 0.25f);
-            vec_add_ab(&v40, &v40, obj + 0x10);
-            col = func_003894A0(0x60202020, 0x60707070, func_0037E250(0.0f, 1.0f));
-            n = func_0037E1D8(0xF) + 0x1E;
-            particle_spawn_three_phase(&v40, &v20, &v30, col, 0x30707070, 10, n, func_0037E1D8(0xF) + 5, -1);
+            vec_jitter_us(&v40, 0.25f);
+            vec_add_ab(&v40, &v40, &obj->position);
+            col = colour_lerp_us(0x60202020, 0x60707070, rand_range_us(0.0f, 1.0f));
+            n = rand_below_us(0xF) + 0x1E;
+            particle_spawn_three_phase_us(&v40, &v20, &v30, col, 0x30707070, 10, n, rand_below_us(0xF) + 5, -1);
         }
-        if (p->f448 < 0.0f && p->fFC != 0) {
-            *(f32 *)(obj + 0x18) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
-            *(f32 *)(obj + 0xF4) = 0.0f;
-            p->f3E = 1;
+        if (p->vertical_velocity < 0.0f && p->unk_FC != 0) {
+            obj->position.z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
+            obj->rotation.y = 0.0f;
+            p->damage.life_state = 1;
             moby_set_state(obj, 6, 4);
         }
         break;
     }
     case 6:
-        if (moby_state_entered(obj) != 0 || (obj[0x43] == 1 && (obj[0x60] & 2) && obj[0x42] == obj[0x43])) {
-            if (obj[0x43] != 0)
-                func_003BE4F0(obj, 0, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x48))[0x10]), 10);
-            p->f414 = func_0037E208(0xB4, 0x168);
+        if (moby_state_entered(obj) != 0 || (obj->cur_seq == 1 && (obj->anim_flags & 2) && obj->prev_seq == obj->cur_seq)) {
+            if (obj->cur_seq != 0)
+                moby_anim_blend_us(obj, 0, rand_below_us((*(u8 **)&obj->pclass->sequences[0])[0x10]), 10);
+            p->timer = rand_int_us(0xB4, 0x168);
         }
-        if (p->f414 == 0) {
-            p->f414 = -1;
-            if (obj[0x43] != 1)
-                func_003BE4F0(obj, 1, 0, 10);
+        if (p->timer == 0) {
+            p->timer = -1;
+            if (obj->cur_seq != 1)
+                moby_anim_blend_us(obj, 1, 0, 10);
         }
-        if (p->f434 != 0)
+        if (p->unk_434 != 0)
             moby_set_state(obj, 7, 4);
         launched_enemy_stand((char *)obj);
         break;
@@ -325,73 +297,73 @@ void launched_enemy_update_us(u8 *obj) {
         u8 *path;
         s32 n;
         if (moby_state_entered(obj) != 0) {
-            if (obj[0x43] != 9)
-                func_003BE4F0(obj, 9, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x6C))[0x10]), 10);
-            p->f414 = func_0037E208(0x168, 0x1E0);
-            p->f460 = *(V_3C0960 *)(obj + 0x10);
+            if (obj->cur_seq != 9)
+                moby_anim_blend_us(obj, 9, rand_below_us((*(u8 **)&obj->pclass->sequences[9])[0x10]), 10);
+            p->timer = rand_int_us(0x168, 0x1E0);
+            *(vu0_v4 *)&p->goal = obj->position;
         }
-        if (p->f414 == 0) {
-            p->f414 = -1;
-            if (obj[0x43] != 1)
-                func_003BE4F0(obj, 1, 0, 10);
+        if (p->timer == 0) {
+            p->timer = -1;
+            if (obj->cur_seq != 1)
+                moby_anim_blend_us(obj, 1, 0, 10);
         }
-        if (obj[0x43] == 1) {
-            if ((obj[0x60] & 2) && obj[0x42] == obj[0x43]) {
-                if (obj[0x42] != 9)
-                    func_003BE4F0(obj, 9, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x6C))[0x10]), 10);
-                p->f414 = func_0037E208(0x168, 0x1E0);
+        if (obj->cur_seq == 1) {
+            if ((obj->anim_flags & 2) && obj->prev_seq == obj->cur_seq) {
+                if (obj->prev_seq != 9)
+                    moby_anim_blend_us(obj, 9, rand_below_us((*(u8 **)&obj->pclass->sequences[9])[0x10]), 10);
+                p->timer = rand_int_us(0x168, 0x1E0);
             }
             launched_enemy_stand((char *)obj);
             break;
         }
-        launched_enemy_move_us(obj, &p->f460,
-                          func_00388A28(p->f460.x - *(f32 *)(obj + 0x10), p->f460.y - *(f32 *)(obj + 0x14)), 1);
-        if (dist2_xy(obj + 0x10, &p->f460) < launched_enemy_arrive_distance_us * launched_enemy_arrive_distance_us) {
-            if (p->f430 >= 0) {
-                path = map_path_table_thran_us[p->f430];
-                n = p->f438;
-                p->f460 = *(V_3C0960 *)(path + n * 16 + 0x10);
-                p->f438 = n + 1;
+        launched_enemy_move_us(obj, &p->goal,
+                          fast_atan2_us(p->goal.x - obj->position.x, p->goal.y - obj->position.y), 1);
+        if (dist2_xy(&obj->position, &p->goal) < launched_enemy_arrive_distance_us * launched_enemy_arrive_distance_us) {
+            if (p->patrol_path >= 0) {
+                path = map_path_table_thran_us[p->patrol_path];
+                n = p->patrol_point;
+                *(vu0_v4 *)&p->goal = ((vu0_v4 *)path)[n + 1];
+                p->patrol_point = n + 1;
                 if (n + 1 >= *(s32 *)path)
-                    p->f438 = 0;
+                    p->patrol_point = 0;
             } else {
-                a = func_0037E2A8();
-                p->f460.x = func_00388960(a) * p->f43C;
-                p->f460.y = func_00388978(a) * p->f43C;
-                p->f460.z = 0.0f;
-                vec_add_ab(&p->f460, &p->f460, &p->f470);
+                a = rand_angle_us();
+                p->goal.x = fast_cos_us(a) * p->wander_radius;
+                p->goal.y = fast_sin_us(a) * p->wander_radius;
+                p->goal.z = 0.0f;
+                vec_add_ab(&p->goal, &p->goal, &p->unk_470);
             }
         }
         break;
     }
     case 8:
-        if (moby_state_entered(obj) != 0 || p->f414 <= 0) {
-            if (obj[0x43] != 1)
-                func_003BE4F0(obj, 1, 0, 6);
+        if (moby_state_entered(obj) != 0 || p->timer <= 0) {
+            if (obj->cur_seq != 1)
+                moby_anim_blend_us(obj, 1, 0, 6);
         }
-        if (obj[0x43] == 1 && (obj[0x60] & 2) && obj[0x42] == obj[0x43]) {
-            if (obj[0x42] != 0)
-                func_003BE4F0(obj, 0, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x48))[0x10]), 6);
-            p->f414 = func_0037E208(0x3C, 0xB4);
+        if (obj->cur_seq == 1 && (obj->anim_flags & 2) && obj->prev_seq == obj->cur_seq) {
+            if (obj->prev_seq != 0)
+                moby_anim_blend_us(obj, 0, rand_below_us((*(u8 **)&obj->pclass->sequences[0])[0x10]), 6);
+            p->timer = rand_int_us(0x3C, 0xB4);
         }
         launched_enemy_stand((char *)obj);
         break;
     case 9: {
         f32 a;
-        u8 *q;
+        struct LaunchedEnemyRecord2 *q;
         if (moby_state_entered(obj) != 0) {
-            if (obj[0x43] != 10)
-                func_003BE4F0(obj, 10, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x70))[0x10]), 6);
+            if (obj->cur_seq != 10)
+                moby_anim_blend_us(obj, 10, rand_below_us((*(u8 **)&obj->pclass->sequences[10])[0x10]), 6);
         }
-        a = func_00388A28(*(f32 *)(obj + 0x10) - p->f220.x, *(f32 *)(obj + 0x14) - p->f220.y);
-        p->f460.x = func_00388960(a) * launched_enemy_standoff_distance_us;
-        p->f460.y = func_00388978(a) * launched_enemy_standoff_distance_us;
-        p->f460.z = 0.0f;
-        vec_add_ab(&p->f460, &p->f460, &p->f220);
-        launched_enemy_move_us(obj, &p->f460, 0.0f, 2);
-        q = p->fF4;
-        if (q != 0 && *(s16 *)(q + 0xAA) == 0x1C13) {
-            switch (func_0037E1D8(3)) {
+        a = fast_atan2_us(obj->position.x - p->unk_220.x, obj->position.y - p->unk_220.y);
+        p->goal.x = fast_cos_us(a) * launched_enemy_standoff_distance_us;
+        p->goal.y = fast_sin_us(a) * launched_enemy_standoff_distance_us;
+        p->goal.z = 0.0f;
+        vec_add_ab(&p->goal, &p->goal, &p->unk_220);
+        launched_enemy_move_us(obj, &p->goal, 0.0f, 2);
+        q = p->unk_F4;
+        if (q != 0 && q->unk_AA == 0x1C13) {
+            switch (rand_below_us(3)) {
             case 0:
                 moby_set_state(obj, 0xB, -1);
                 break;
@@ -403,34 +375,34 @@ void launched_enemy_update_us(u8 *obj) {
                 break;
             }
         }
-        if (dist2_xy(obj + 0x10, &p->f460) < launched_enemy_arrive_distance_us * launched_enemy_arrive_distance_us)
+        if (dist2_xy(&obj->position, &p->goal) < launched_enemy_arrive_distance_us * launched_enemy_arrive_distance_us)
             moby_set_state(obj, 10, -1);
         break;
     }
     case 10:
         if (moby_state_entered(obj) != 0) {
-            p->f41C = 4;
-            p->f458 = launched_enemy_attack_delay_frames_us;
-            p->f45C = 0;
-            if (obj[0x43] != 0)
-                func_003BE4F0(obj, 0, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x48))[0x10]), p->f458 >> 1);
+            p->attack_stage = 4;
+            p->attack_delay = launched_enemy_attack_delay_frames_us;
+            p->unk_45C = 0;
+            if (obj->cur_seq != 0)
+                moby_anim_blend_us(obj, 0, rand_below_us((*(u8 **)&obj->pclass->sequences[0])[0x10]), p->attack_delay >> 1);
         }
-        if (p->f458 <= 0 && p->f41C == 4) {
-            p->f41C = 1;
-            if (obj[0x43] != 0xC)
-                func_003BE4F0(obj, 0xC, 0, 6);
+        if (p->attack_delay <= 0 && p->attack_stage == 4) {
+            p->attack_stage = 1;
+            if (obj->cur_seq != 0xC)
+                moby_anim_blend_us(obj, 0xC, 0, 6);
         }
-        if (p->f45C == 0 && obj[0x43] == 0xC && (obj[0x60] & 2) && obj[0x42] == obj[0x43]) {
-            p->f41C = 2;
-            if (obj[0x43] != 0xD)
-                func_003BE4F0(obj, 0xD, 0, 0);
+        if (p->unk_45C == 0 && obj->cur_seq == 0xC && (obj->anim_flags & 2) && obj->prev_seq == obj->cur_seq) {
+            p->attack_stage = 2;
+            if (obj->cur_seq != 0xD)
+                moby_anim_blend_us(obj, 0xD, 0, 0);
         }
-        if ((obj[0x43] == 0xD && anim_frame_reached_us(obj, 40.0f) != 0) ||
-            (p->f45C != 0 && obj[0x43] == 0xC && (obj[0x60] & 2) && obj[0x42] == obj[0x43])) {
-            if (dist2_xy(obj + 0x10, &p->f220) < launched_enemy_strike_range_squared_us) {
-                p->f41C = 3;
-                if (obj[0x43] != 0xE)
-                    func_003BE4F0(obj, 0xE, 0, 8);
+        if ((obj->cur_seq == 0xD && anim_frame_reached_us(obj, 40.0f) != 0) ||
+            (p->unk_45C != 0 && obj->cur_seq == 0xC && (obj->anim_flags & 2) && obj->prev_seq == obj->cur_seq)) {
+            if (dist2_xy(&obj->position, &p->unk_220) < launched_enemy_strike_range_squared_us) {
+                p->attack_stage = 3;
+                if (obj->cur_seq != 0xE)
+                    moby_anim_blend_us(obj, 0xE, 0, 8);
                 moby_set_state(obj, 0xB, -1);
             } else {
                 moby_set_state(obj, 9, -1);
@@ -443,115 +415,115 @@ void launched_enemy_update_us(u8 *obj) {
         f32 a;
         f32 r;
         if (moby_state_entered(obj) != 0) {
-            if (obj[0x43] != 0xE)
-                func_003BE4F0(obj, 0xE, 0, 6);
-            p->f460 = *(V_3C0960 *)(obj + 0x10);
-            obj[0xBC] = 0;
+            if (obj->cur_seq != 0xE)
+                moby_anim_blend_us(obj, 0xE, 0, 6);
+            *(vu0_v4 *)&p->goal = obj->position;
+            obj->class_byte = 0;
         }
         if (anim_frame_reached_us(obj, 6.0f) != 0) {
-            p->f448 = launched_enemy_hop_back_lift_us;
-            p->f110 = func_00388960(*(f32 *)(obj + 0xF8)) * -launched_enemy_hop_back_speed_us;
-            p->f114 = func_00388978(*(f32 *)(obj + 0xF8)) * -launched_enemy_hop_back_speed_us;
-            p->f118 = 0.0f;
-            obj[0xBC] = 3;
+            p->vertical_velocity = launched_enemy_hop_back_lift_us;
+            p->unk_110 = fast_cos_us(obj->rotation.z) * -launched_enemy_hop_back_speed_us;
+            p->unk_114 = fast_sin_us(obj->rotation.z) * -launched_enemy_hop_back_speed_us;
+            p->unk_118 = 0.0f;
+            obj->class_byte = 3;
         }
         if (anim_frame_reached_us(obj, 20.0f) != 0) {
-            *(f32 *)(obj + 0x18) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
-            p->f448 = 0.0f;
-            p->f460 = *(V_3C0960 *)(obj + 0x10);
-            obj[0xBC] = 0;
+            obj->position.z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
+            p->vertical_velocity = 0.0f;
+            *(vu0_v4 *)&p->goal = obj->position;
+            obj->class_byte = 0;
         }
         if (anim_frame_reached_us(obj, 28.0f) != 0) {
-            a = func_00388A28(*(f32 *)(obj + 0x10) - p->f220.x, *(f32 *)(obj + 0x14) - p->f220.y);
-            r = *(f32 *)(p->f230 + 0xF8);
-            if (launched_enemy_strike_range_squared_us < dist2_xy(obj + 0x10, hero_position_us))
+            a = fast_atan2_us(obj->position.x - p->unk_220.x, obj->position.y - p->unk_220.y);
+            r = p->target->rotation.z;
+            if (launched_enemy_strike_range_squared_us < dist2_xy(&obj->position, hero_position_us))
                 moby_set_state(obj, 9, -1);
-            else if (func_00389410(r - a) < 0.0f)
+            else if (angle_wrap_us(r - a) < 0.0f)
                 moby_set_state(obj, 0xC, -1);
             else
                 moby_set_state(obj, 0xD, -1);
         }
-        launched_enemy_move_us(obj, &p->f460, *(f32 *)(obj + 0xF8), obj[0xBC]);
+        launched_enemy_move_us(obj, &p->goal, obj->rotation.z, obj->class_byte);
         break;
     }
     case 12:
     case 13: {
         f32 a;
-        V_3C0960 *pv;
+        vu0_v4 *pv;
         if (moby_state_entered(obj) != 0) {
-            a = func_00389410(*(f32 *)(obj + 0xF8) + (obj[0x20] == 0xD ? -1.5707964f : 1.5707964f));
+            a = angle_wrap_us(obj->rotation.z + (obj->state == 0xD ? -1.5707964f : 1.5707964f));
             pv = &v10;
-            v10 = *(V_3C0960 *)(obj + 0x10);
+            v10 = obj->position;
             v10.z = v10.z + 0.1f;
-            v20.x = func_00388960(a) * launched_enemy_side_hop_probe_distance_us;
-            v20.y = func_00388978(a) * launched_enemy_side_hop_probe_distance_us;
+            v20.x = fast_cos_us(a) * launched_enemy_side_hop_probe_distance_us;
+            v20.y = fast_sin_us(a) * launched_enemy_side_hop_probe_distance_us;
             v20.z = v10.z;
-            if (func_003CE740(pv, &v20, 0, obj, 0) != 0) {
+            if (coll_line_us(pv, &v20, 0, obj, 0) != 0) {
                 moby_set_state(obj, 9, -1);
             } else {
-                if (obj[0x43] != (obj[0x20] == 0xD ? 7 : 8))
-                    func_003BE4F0(obj, obj[0x20] == 0xD ? 7 : 8, 0, 6);
-                p->f460 = *(V_3C0960 *)(obj + 0x10);
-                obj[0xBC] = 0;
+                if (obj->cur_seq != (obj->state == 0xD ? 7 : 8))
+                    moby_anim_blend_us(obj, obj->state == 0xD ? 7 : 8, 0, 6);
+                *(vu0_v4 *)&p->goal = obj->position;
+                obj->class_byte = 0;
             }
         }
         if (anim_frame_reached_us(obj, 6.0f) != 0) {
-            p->f448 = launched_enemy_side_hop_lift_us;
-            a = func_00389410(*(f32 *)(obj + 0xF8) + (obj[0x20] == 0xD ? -1.5707964f : 1.5707964f));
-            p->f110 = func_00388960(a) * launched_enemy_side_hop_speed_us;
-            p->f114 = func_00388978(a) * launched_enemy_side_hop_speed_us;
-            p->f118 = 0.0f;
-            obj[0xBC] = 3;
+            p->vertical_velocity = launched_enemy_side_hop_lift_us;
+            a = angle_wrap_us(obj->rotation.z + (obj->state == 0xD ? -1.5707964f : 1.5707964f));
+            p->unk_110 = fast_cos_us(a) * launched_enemy_side_hop_speed_us;
+            p->unk_114 = fast_sin_us(a) * launched_enemy_side_hop_speed_us;
+            p->unk_118 = 0.0f;
+            obj->class_byte = 3;
         }
         if (anim_frame_reached_us(obj, 23.0f) != 0) {
-            *(f32 *)(obj + 0x18) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
-            p->f448 = 0.0f;
-            p->f460 = *(V_3C0960 *)(obj + 0x10);
-            obj[0xBC] = 0;
+            obj->position.z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
+            p->vertical_velocity = 0.0f;
+            *(vu0_v4 *)&p->goal = obj->position;
+            obj->class_byte = 0;
         }
         if (anim_frame_reached_us(obj, 42.0f) != 0)
             moby_set_state(obj, 9, -1);
-        launched_enemy_move_us(obj, &p->f460, *(f32 *)(obj + 0xF8), obj[0xBC]);
+        launched_enemy_move_us(obj, &p->goal, obj->rotation.z, obj->class_byte);
         break;
     }
     case 14:
-        if (moby_state_entered(obj) != 0 && obj[0x43] != 0xB)
-            func_003BE4F0(obj, 0xB, 0, 6);
+        if (moby_state_entered(obj) != 0 && obj->cur_seq != 0xB)
+            moby_anim_blend_us(obj, 0xB, 0, 6);
         if (anim_frame_reached_us(obj, 36.0f) != 0)
             moby_set_state(obj, 9, -1);
-        launched_enemy_move_us(obj, obj + 0x10,
-                          func_00388A28(p->f220.x - *(f32 *)(obj + 0x10), p->f220.y - *(f32 *)(obj + 0x14)), 0);
+        launched_enemy_move_us(obj, &obj->position,
+                          fast_atan2_us(p->unk_220.x - obj->position.x, p->unk_220.y - obj->position.y), 0);
         break;
     case 15:
         if (moby_state_entered(obj) != 0) {
             if (D_001A73E8[0] == obj) {
-                if (obj[0x43] != 0xF)
-                    func_003BE4F0(obj, 0xF, 0, 6);
+                if (obj->cur_seq != 0xF)
+                    moby_anim_blend_us(obj, 0xF, 0, 6);
             } else {
-                p->f414 = func_0037E208(0xF, 0x3C);
-                if (obj[0x43] != 0)
-                    func_003BE4F0(obj, 0, func_0037E1D8((*(u8 **)(*(u8 **)(obj + 0x24) + 0x48))[0x10]), 6);
+                p->timer = rand_int_us(0xF, 0x3C);
+                if (obj->cur_seq != 0)
+                    moby_anim_blend_us(obj, 0, rand_below_us((*(u8 **)&obj->pclass->sequences[0])[0x10]), 6);
             }
-            *(f32 *)(obj + 0x48) = 1.0f;
+            obj->anim_speed = 1.0f;
         }
-        if (p->f414 <= 0 && obj[0x43] == 0)
-            func_003BE4F0(obj, 0xF, 0, 6);
+        if (p->timer <= 0 && obj->cur_seq == 0)
+            moby_anim_blend_us(obj, 0xF, 0, 6);
         if (anim_frame_reached_us(obj, 70.0f) != 0)
             moby_set_state(obj, 6, 4);
-        launched_enemy_move_us(obj, obj + 0x10,
-                          func_00388A28(p->f220.x - *(f32 *)(obj + 0x10), p->f220.y - *(f32 *)(obj + 0x14)), 0);
+        launched_enemy_move_us(obj, &obj->position,
+                          fast_atan2_us(p->unk_220.x - obj->position.x, p->unk_220.y - obj->position.y), 0);
         break;
     case 16: {
         s32 n;
-        if (p->f30 <= 0.0f) {
-            p->movement.probeRange = p->f70 * 3.0f;
-            p->movement.probeOffset = p->f74 * 3.0f;
+        if (p->damage.health <= 0.0f) {
+            p->probe_range = p->unk_70 * 3.0f;
+            p->probe_offset = p->unk_74 * 3.0f;
         }
-        n = enemy_knockback_update(obj, &p->movement);
+        n = enemy_knockback_update(obj, p->hit_block);
         if (n & 1) {
             moby_set_state(obj, 0x11, 7);
         } else if (n & 2) {
-            if (obj[0x95] == 6)
+            if (obj->behavior == 6)
                 moby_set_state(obj, 10, -1);
             else
                 moby_set_state(obj, 8, 5);
@@ -564,7 +536,7 @@ void launched_enemy_update_us(u8 *obj) {
         break;
     }
     launched_enemy_end_frame(obj);
-    if (p->f30 <= 0.0f && obj[0x20] != 0x10 && obj[0x20] != 1 && obj[0x20] != 0x11) {
+    if (p->damage.health <= 0.0f && obj->state != 0x10 && obj->state != 1 && obj->state != 0x11) {
         launched_enemy_die(obj);
         launched_enemy_remove((A *)obj);
     }

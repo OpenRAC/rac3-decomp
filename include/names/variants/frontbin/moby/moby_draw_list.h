@@ -2,18 +2,16 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOBY_MOBY_DRAW_LIST_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOBY_MOBY_DRAW_LIST_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef moby_packet_cursor_003C3780
 #define moby_packet_cursor_003C3780 D_001DA498_003C3780
 #undef moby_packet_cursor_003C3780_x
 #define moby_packet_cursor_003C3780_x D_001DA498_003C3780_x
 #undef moby_array_begin_003C3860
 #define moby_array_begin_003C3860 D_001DA49C_003C3860
-#undef moby_draw_flags_request_003C3860
-#define moby_draw_flags_request_003C3860 D_001DA4D4_003C3860
-#undef moby_shadow_tag_slot_003C3800
-#define moby_shadow_tag_slot_003C3800 D_001DA4E4_003C3800
+#undef moby_draw_flags_request
+#define moby_draw_flags_request D_001DA4D4_003C3860
+#undef moby_shadow_tag_slot
+#define moby_shadow_tag_slot D_001DA4E4_003C3800
 #undef moby_palette_queue_end_003C3800
 #define moby_palette_queue_end_003C3800 D_001DA530_003C3800
 #undef moby_draw_submit_003C3860

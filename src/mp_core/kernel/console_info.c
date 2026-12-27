@@ -10,8 +10,10 @@ extern s32 sce_open();
 extern void sce_read();
 extern s32 sce_close();
 
-/* console_read_version: Read up to 14 bytes of version data on first use. Return the cached
- * buffer even if the file could not be opened. */
+/*
+ * Read up to 14 bytes of version data on first use. Return the cached buffer even if the file
+ * could not be opened.
+ */
 s8 *console_read_version(void) {
     s32 file;
     if (console_version_buffer_00191E90[0] == 0) {
@@ -28,14 +30,22 @@ s8 *console_read_version(void) {
 /* localdecomp:start console_has_t_version */
 extern u8 console_version_buffer[];
 extern s8 *console_read_version_00191F00(void);
-/* console_has_t_version: Return whether the fifth byte of the cached version is T. This selects
- * the fallback console settings. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s8 unk_04;
+} ConsoleInfoVersion;
+
+/*
+ * Return whether the fifth byte of the cached version is T. This selects the fallback console
+ * settings.
+ */
 s32 console_has_t_version(void) {
-    s8 *version = (s8 *)console_version_buffer;
+    s8 *version = console_version_buffer;
     if (*version == 0) {
         console_read_version_00191F00();
     }
-    return *(s8 *)(version + 4) == 0x54;
+    return ((ConsoleInfoVersion *)version)->unk_04 == 0x54;
 }
 /* localdecomp:end console_has_t_version */
 
@@ -43,8 +53,10 @@ s32 console_has_t_version(void) {
 extern s32 console_has_t_version(void);
 extern void func_00126310(u32 *);
 extern u8 console_fallback_language[];
-/* console_get_language: Return the console language code for the menu. Use the fallback on T
- * versions or the single language bit on older configurations. */
+/*
+ * Return the console language code for the menu. Use the fallback on T versions or the single
+ * language bit on older configurations.
+ */
 s32 console_get_language(void) {
     u32 settings[4];
     s32 language;

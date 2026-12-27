@@ -401,7 +401,6 @@
 #define museum_info_panel_draw func_L24_003CC248
 #define font_string_width_scale_one func_L24_003FA970
 #define museum_unlock_check func_L24_00401EE0
-#define ground_probe func_L24_0042C1C8
 #define point_in_level_polygon func_L24_00432C00
 #define museum_unlock_entries_refresh func_L24_00480DB0
 #define museum_unlock_any_entries_refresh func_L24_00481EE0

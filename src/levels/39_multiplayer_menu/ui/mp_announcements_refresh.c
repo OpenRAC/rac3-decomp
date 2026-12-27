@@ -2,26 +2,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_0068DDC8 */
-/*
- * mp_announcements_refresh: Per-frame refresh of the ANNOUNCEMENTS screen (screen 2). It
- * rebuilds the text lines of its list widget (+0x114) only when the announcement data has
- * changed (two change counters, at +0x2AC and +0x2B4). The lines are the announcement entries
- * (skipping those whose text matches `mp_announcements_tip_tag`, 5 characters), each followed by a
- * separator, then, if the player is in a clan, the clan's message with the heading text 0x1608
- * and the clan name. Up to 64 announcements and 6 clan lines are used. It also acknowledges new
- * announcements (`mp_news_request`) and clears the clan's news flag (`mp_clan_refresh`,
- * `mp_clan_request_messages`) once the data is idle.
- */
 __asm__(".extern D_L39_0024D760, 16");
 extern s32 *mp_lobby_context;
 extern u8 mp_announcements_separator_line[];
 extern u8 mp_announcements_tip_tag[];
 extern u8 mp_announcements_clan_heading_format[];
-extern s32 mp_news_request(u8 *, s32);
-extern s32 mp_clan_refresh(u8 *, s32);
-extern void mp_clan_request_messages(u8 *);
+extern s32 mp_news_request(struct MpNewsService *, s32);
+extern s32 mp_clan_refresh(struct MpClanRecord *, s32);
+extern void mp_clan_request_messages(struct MpClanRecord *);
 extern s32 mp_strncmp(u8 *, u8 *, s32);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
 extern u8 *text_get(s32);
@@ -46,12 +39,17 @@ typedef struct {
     MpAnnouncementLineList list[1];
 } MpAnnouncementsClanRecord;
 
-void mp_announcements_refresh(u8 *menu) {
+/*
+ * Asks for news and clan messages and fills the list of announcements. Per-frame refresh of the
+ * ANNOUNCEMENTS screen (screen 2). It rebuilds the text lines of its list widget only when the
+ * announcement data has changed (two change counters).
+ */
+void mp_announcements_refresh(struct MpAnnouncementsRefreshMenu *menu) {
     void *lines[140];
     u8 heading[0x50];
-    u8 *news_record = (u8 *)mp_lobby_context[0x54 / 4];
+    struct MpNewsService *news_record = (struct MpNewsService *)mp_lobby_context[0x54 / 4];
     MpAnnouncementLineList *news_lines = 0;
-    u8 *clan;
+    struct MpClanRecord *clan;
     MpAnnouncementLineList *clan_lines;
     s32 line_count;
     s32 i;
@@ -60,49 +58,49 @@ void mp_announcements_refresh(u8 *menu) {
     s32 entry_count;
     u8 *separator = mp_announcements_separator_line;
 
-    if (*(s32 *)(news_record + 0x2F94) >= 0) {
-        news_lines = &((MpAnnouncementsNewsRecord *)news_record)->list[((MpAnnouncementsNewsRecord *)news_record)->sel];
+    if (news_record->unk_2F94 >= 0) {
+        news_lines = &((MpAnnouncementsNewsRecord *)news_record)->list[news_record->unk_2F94];
     }
-    clan = (u8 *)mp_lobby_context[0x38 / 4];
+    clan = (struct MpClanRecord *)mp_lobby_context[0x38 / 4];
     clan_lines = 0;
-    if (clan[0x3EC] != 0 && *(s32 *)(clan + 0x3F0) >= 0) {
-        clan_lines = &((MpAnnouncementsClanRecord *)clan)->list[((MpAnnouncementsClanRecord *)clan)->sel];
+    if (clan->unk_3EC != 0 && clan->list_index >= 0) {
+        clan_lines = &((MpAnnouncementsClanRecord *)clan)->list[clan->list_index];
     }
-    if (menu[0x2A8] != 0 && news_record[0x2F89] == 0 && clan[0x3F4] == 0) {
+    if (menu->unk_2A8 != 0 && news_record->unk_2F89 == 0 && clan->unk_3F4 == 0) {
         mp_news_request(news_record, 1);
-        menu[0x2A8] = 0;
+        menu->unk_2A8 = 0;
     }
-    if (menu[0x2B8] != 0 && clan[0x3F4] == 0 && news_record[0x2F89] == 0) {
+    if (menu->unk_2B8 != 0 && clan->unk_3F4 == 0 && news_record->unk_2F89 == 0) {
         mp_clan_refresh(clan, 0);
-        if (*(s32 *)clan >= 0) {
+        if (clan->clan >= 0) {
             mp_clan_request_messages(clan);
         }
-        menu[0x2B8] = 0;
+        menu->unk_2B8 = 0;
     }
     no_clan = 0;
-    if (*(s32 *)clan < 0) {
+    if (clan->clan < 0) {
         no_clan = 1;
     }
-    if ((no_clan || clan[0x3F4] == 0) && news_record[0x2F89] == 0) {
-        s32 news_serial = *(s32 *)(news_record + 0x2F90);
-        s32 changed = *(s32 *)(menu + 0x2AC) != news_serial;
+    if ((no_clan || clan->unk_3F4 == 0) && news_record->unk_2F89 == 0) {
+        s32 news_serial = news_record->news_serial;
+        s32 changed = menu->news_serial != news_serial;
         s32 clan_changed = 0;
         if (!no_clan) {
-            s32 clan_serial = *(s32 *)(clan + 0x3FC);
-            clan_changed = *(s32 *)(menu + 0x2B4) != clan_serial;
+            s32 clan_serial = clan->change_count;
+            clan_changed = menu->change_count != clan_serial;
         }
         changed |= clan_changed;
         if (changed) {
             line_count = 0;
             if (news_lines != 0) {
-                *(s32 *)(menu + 0x2AC) = news_serial;
+                menu->news_serial = news_serial;
                 entry_count = news_lines->count;
-                *(s32 *)(menu + 0x2B0) = entry_count;
+                menu->entry_count_2B0 = entry_count;
                 if (entry_count > 0x40) {
-                    *(s32 *)(menu + 0x2B0) = 0x40;
+                    menu->entry_count_2B0 = 0x40;
                 }
                 shown_count = 0;
-                for (i = 0; i < *(s32 *)(menu + 0x2B0); i++) {
+                for (i = 0; i < menu->entry_count_2B0; i++) {
                     u8 *name = news_lines->items[i >> 1] + 0x20;
                     if (mp_strncmp(name, mp_announcements_tip_tag, 5) != 0) {
                         lines[line_count++] = name;
@@ -110,19 +108,19 @@ void mp_announcements_refresh(u8 *menu) {
                         shown_count++;
                     }
                 }
-                *(s32 *)(menu + 0x2B0) = shown_count;
+                menu->entry_count_2B0 = shown_count;
             }
-            if (*(s32 *)clan >= 0 && clan_lines != 0) {
-                *(s32 *)(menu + 0x2B4) = *(s32 *)(clan + 0x3FC);
+            if (clan->clan >= 0 && clan_lines != 0) {
+                menu->change_count = clan->change_count;
                 entry_count = clan_lines->count;
-                *(s32 *)(menu + 0x2BC) = entry_count;
+                menu->entry_count_2BC = entry_count;
                 if (entry_count > 6) {
-                    *(s32 *)(menu + 0x2BC) = 6;
+                    menu->entry_count_2BC = 6;
                 }
-                if (*(s32 *)(menu + 0x2BC) > 0) {
+                if (menu->entry_count_2BC > 0) {
                     u8 *name;
                     lines[line_count++] = text_get(0x1608);
-                    name = clan + 4;
+                    name = clan->unk_04;
                     lines[line_count++] = separator;
                     if (name != 0) {
                         mp_sprintf(heading, mp_announcements_clan_heading_format, name);
@@ -132,12 +130,12 @@ void mp_announcements_refresh(u8 *menu) {
                 }
             }
             {
-                u8 *o = *(u8 **)(menu + 0x114);
-                (*(void (**)(void *, s32, void **))(*(u8 **)(o + 0x60) + 0x6C))(o, line_count, lines);
+                struct Moby *o = menu->unk_114;
+                (*(void (**)(void *, s32, void **))(*(u8 **)&o->anim_flags + 0x6C))(o, line_count, lines);
             }
             {
-                u8 *o = *(u8 **)(menu + 0x114);
-                (*(void (**)(void *, s32, s32))(*(u8 **)(o + 0x60) + 0x20))(o, 2, 0);
+                struct Moby *o = menu->unk_114;
+                (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x20))(o, 2, 0);
             }
         }
     }
@@ -145,48 +143,38 @@ void mp_announcements_refresh(u8 *menu) {
 /* localdecomp:end func_L39_0068DDC8 */
 
 /* localdecomp:start func_L39_0068E0E8 */
-/*
- * Tells the account service that the announcements were read (`mp_session_close_session` with 0 on the
- * state block at +0x50 of the multiplayer state).
- */
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 *mp_lobby_context;
 extern void mp_session_close_session(s32, s32);
 
-/* from rac4-decomp's func_L00_00708980 */
+/*
+ * From rac4-decomp's func_L00_00708980 Tells the account service that the announcements were read
+ * (`mp_session_close_session` with 0 on the state block of the multiplayer state).
+ */
 void mp_announcements_mark_read(void) {
     mp_session_close_session(mp_lobby_context[0x50 / 4], 0);
 }
 /* localdecomp:end func_L39_0068E0E8 */
 
 /* localdecomp:start func_L39_0068E110 */
-/*
- * Clears the news record (`mp_news_chat_mode_one`) and releases the lobby connection state
- * (func_L01_003A4720) of the multiplayer state record. Called when leaving the ANNOUNCEMENTS
- * screen.
- */
 __asm__(".extern D_L39_0024D760, 16");
-extern s32 *mp_lobby_context;
 extern s32 mp_news_chat_mode_one(s32);
-extern s32 func_L01_003A4720(s32);
+extern s32 mecha_tyhrranoid_remove_quiet(s32);
 
+/*
+ * Drops the news and the chat mode that the announcements screen used. Clears the news record
+ * (`mp_news_chat_mode_one`) and releases the lobby connection state
+ * (`mecha_tyhrranoid_remove_quiet`) of the multiplayer state record. Called when leaving the
+ * ANNOUNCEMENTS screen.
+ */
 void mp_announcements_news_release(void) {
     mp_news_chat_mode_one(mp_lobby_context[0x54 / 4]);
-    func_L01_003A4720(mp_lobby_context[0x30 / 4]);
+    mecha_tyhrranoid_remove_quiet(mp_lobby_context[0x30 / 4]);
 }
 /* localdecomp:end func_L39_0068E110 */
 
 LINKER_REMNANT("asm/levels", func_L39_0068E148);
 
 /* localdecomp:start func_L39_0068E160 */
-/*
- * mp_ignore_list_screen_init: Constructor of the IGNORE LIST screen (screen 3, vtable
- * `mp_ignore_list_screen_vtable`). Runs the menu base constructor, sets the vtable and arena (after the 0x3BC-
- * byte object) and builds twenty items: the list box of ignored names (11 visible rows, help
- * text 0x1328), four labels (texts 0xF90, 0x10ED, 0xFC1 and 0xFC2), eleven text fields for the
- * selected player's details (texts 0xF8A, 0x10FC, 0x1322, 0x1101, 0x160B, 0x12A4 and 0x1334 to
- * 0x133E) and four image bars. They become widgets through mp_menu_build_items.
- */
 typedef struct {
     s32 type;
     char text[0x34];
@@ -195,14 +183,14 @@ typedef struct {
 
 typedef struct {
     MpIgnoreInitItemHeader h;
-    s32 x48;
-    s32 x4C;
+    s32 unk_48;
+    s32 unk_4C;
     void *help;
-    s32 x54;
-    s32 x58;
-    s32 x5C;
-    s32 x60;
-    s32 x64;
+    s32 visible_rows;
+    s32 unk_58;
+    s32 unk_5C;
+    s32 selected_row;
+    s32 unk_64;
     u8 pad68[8];
 } MpIgnoreInitListBoxItem;
 
@@ -214,27 +202,27 @@ typedef struct {
 typedef struct {
     MpIgnoreInitItemHeader h;
     char str[0xC8];
-    s32 x110;
-    u8 x114;
-    u8 x115;
-    u8 x116;
+    s32 max_chars;
+    u8 flag;
+    u8 flag2;
+    u8 flag3;
     u8 pad117[9];
 } MpIgnoreInitTextFieldItem;
 
 typedef struct {
     MpIgnoreInitItemHeader h;
-    f32 x48;
-    f32 x4C;
-    f32 x50;
-    f32 x54;
-    s32 x58;
-    s32 x5C;
+    f32 unk_48;
+    f32 unk_4C;
+    f32 unk_50;
+    f32 unk_54;
+    s32 image_id;
+    s32 color;
 } MpIgnoreInitImageBarItem;
 
 typedef struct {
     MpIgnoreInitItemHeader h;
-    s32 x48;
-    s32 x4C;
+    s32 unk_48;
+    s32 unk_4C;
     void *items[20];
     u8 pad[0x1D0 - 0xA0];
 } MpIgnoreInitItemTable;
@@ -248,7 +236,10 @@ extern void *mp_menu_init(void *);
 extern void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void mp_menu_build_items(void *, void *);
 
-/* Constructs a menu item of type 0 with its text and rectangle (`mp_menu_item_init`). */
+/*
+ * Constructs a menu item of type 0 with its text and rectangle (`mp_menu_item_init`). They become
+ * widgets through mp_menu_build_items.
+ */
 static __inline__ void lab_0068E160(MpIgnoreInitItemHeader *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
@@ -260,13 +251,13 @@ static __inline__ void B_init_0068E160(MpIgnoreInitListBoxItem *item, s32 text, 
     lab_0068E160(&item->h, text, x, y, width, height);
     item->help = help;
     item->h.type = 5;
-    item->x48 = 0;
-    item->x4C = 0;
-    item->x54 = visible_rows;
-    item->x58 = 0;
-    item->x5C = 0;
-    item->x60 = selected_row;
-    item->x64 = 0;
+    item->unk_48 = 0;
+    item->unk_4C = 0;
+    item->visible_rows = visible_rows;
+    item->unk_58 = 0;
+    item->unk_5C = 0;
+    item->selected_row = selected_row;
+    item->unk_64 = 0;
 }
 
 /* Constructs a plain label item (type 1). */
@@ -280,10 +271,10 @@ static __inline__ void T_init_0068E160(MpIgnoreInitTextFieldItem *item, s32 text
     lab_0068E160(&item->h, text, x, y, width, height);
     item->h.type = 8;
     item->str[0] = 0;
-    item->x114 = flag0;
-    item->x110 = max_chars;
-    item->x115 = flag1;
-    item->x116 = flag2;
+    item->flag = flag0;
+    item->max_chars = max_chars;
+    item->flag2 = flag1;
+    item->flag3 = flag2;
 }
 
 /* Constructs an image bar item (type 0xC) with its image, color and horizontal range (stored
@@ -291,27 +282,28 @@ static __inline__ void T_init_0068E160(MpIgnoreInitTextFieldItem *item, s32 text
 static __inline__ void C_init_0068E160(MpIgnoreInitImageBarItem *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 image_id, s32 color, f32 start, f32 end) {
     lab_0068E160(&item->h, text, x, y, width, height);
     item->h.type = 0xC;
-    item->x58 = image_id;
-    item->x48 = start;
-    item->x50 = start;
-    item->x4C = end;
-    item->x54 = end;
-    item->x5C = color;
+    item->image_id = image_id;
+    item->unk_48 = start;
+    item->unk_50 = start;
+    item->unk_4C = end;
+    item->unk_54 = end;
+    item->color = color;
 }
 
 /* Constructs the item table: an item of type 0 marked 0x2E, with no entries yet. */
 static __inline__ void D_init_0068E160(MpIgnoreInitItemTable *item) {
     lab_0068E160(&item->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    item->x48 = 0x2E;
-    item->x4C = 0;
+    item->unk_48 = 0x2E;
+    item->unk_4C = 0;
     item->h.x = 0;
     item->h.y = 0;
     item->h.w = 1.0f;
     item->h.h = 1.0f;
 }
 
+/* Builds the ignore list. */
 void *mp_ignore_list_screen_init(const s32 menu_address) {
-    u8 *menu = (u8 *)menu_address;
+    struct MpStatsScreen *menu = menu_address;
     MpIgnoreInitListBoxItem list_item;
     MpIgnoreInitLabelItem label0;
     MpIgnoreInitLabelItem label1;
@@ -341,8 +333,8 @@ void *mp_ignore_list_screen_init(const s32 menu_address) {
     f32 zero = 0.0f;
 
     mp_menu_init(menu);
-    *(u8 **)(menu + 0x60) = mp_ignore_list_screen_vtable;
-    *(u8 **)(menu + 0x2A4) = menu + 0x3BC;
+    menu->unk_60 = mp_ignore_list_screen_vtable;
+    menu->unk_2A4 = menu->unk_3BC;
     B_init_0068E160(&list_item, (s32)mp_ignore_list_empty_string, text_get(0x1328), 0.275f, 0.535f, 0.345f, 0.618f, 0xB, -1);
     label_y = mp_ignore_list_label_y;
     A_init_0068E160(&label0, (s32)text_get(0xF90), 0.687f, label_y, 1.0f, 1.0f);
@@ -378,7 +370,7 @@ void *mp_ignore_list_screen_init(const s32 menu_address) {
     field_y += 0.047f;
     T_init_0068E160(&text10, (s32)text_get(0x133E), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
     D_init_0068E160(&item_table);
-    item_table.x4C = 20;
+    item_table.unk_4C = 20;
     item_table.items[0] = &list_item;
     item_table.items[1] = &label0;
     item_table.items[2] = &label1;
@@ -407,17 +399,12 @@ void *mp_ignore_list_screen_init(const s32 menu_address) {
 LINKER_REMNANT("asm/levels", func_L39_0068E9E8);
 
 /* localdecomp:start func_L39_0068E9F0 */
-/*
- * mp_ignore_list_screen_destroy: Destructor of the IGNORE LIST screen (screen 3, vtable
- * `mp_ignore_list_screen_vtable`): sets its vtable and runs the menu base destructor.
- */
-extern u8 mp_ignore_list_screen_vtable[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-void mp_ignore_list_screen_destroy(void *menu, s32 flags)
+void mp_ignore_list_screen_destroy(struct MpErrorDialogScreen2 *menu, s32 flags)
 {
-    *(void **)((u8 *)menu + 96) = mp_ignore_list_screen_vtable;
+    menu->unk_60 = mp_ignore_list_screen_vtable;
     mp_menu_destroy(menu, flags);
 }
 /* localdecomp:end func_L39_0068E9F0 */

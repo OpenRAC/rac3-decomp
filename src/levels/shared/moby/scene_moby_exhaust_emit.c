@@ -5,16 +5,17 @@
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/scene_moby_exhaust_emit.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/vehicles_types.h"
+#include "structs/cutscene.h"
 
-typedef struct { u8 pad[0x34]; s32 frame; } S_Game;
-typedef struct { u8 pad[0xB0]; } S_Rec;
 
 /* localdecomp:start func_L10_00407268 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00407268;
 
-extern V4_00407268 D_L10_001E1B60[];
+extern vu0_v4 D_L10_001E1B60[];
 extern void moby_joint_matrix(void *, s32, void *);
 extern void vec_set_length(void *, void *, f32);
 extern f32 rand_range(f32, f32);
@@ -23,9 +24,9 @@ extern void vec_jitter(void *, f32);
 
 /* Draws two billboards of different size and color at joint 0 of the moby, shifted 2 units
    against the vector at D_L10_001E1B60; probably the glow of an engine nozzle. */
-void scene_moby_exhaust_glow_draw(void *moby) {
-    V4_00407268 joint[4];
-    V4_00407268 pos;
+void scene_moby_exhaust_glow_draw(struct Moby *moby) {
+    vu0_v4 joint[4];
+    vu0_v4 pos;
 
     moby_joint_matrix(moby, 0, joint);
     vec_set_length(&pos, D_L10_001E1B60, -2.0f);
@@ -39,30 +40,14 @@ void scene_moby_exhaust_glow_draw(void *moby) {
 /* localdecomp:start func_L10_00407378 */
 #include "vu0.h"
 
-typedef struct {
-    s16 h30;
-    s16 h32;
-    f32 f34;
-    f32 f38;
-    f32 f3C;
-    f32 f40;
-    s32 i44;
-    s32 i48;
-    s32 n4C;
-} ExhaustPuffParams;
 
 extern vu0_q exhaust_trail_prev_position __attribute__((section(".sdata")));
 __asm__(".extern D_L10_001D6C20, 8");
 extern f32 exhaust_trail_restart_marker;
 extern ExhaustPuffParams exhaust_puff_params;
-typedef struct { u8 pad[0x188]; u8 *p188; } ExhaustTextureLists;
-extern ExhaustTextureLists particle_texture_lists_zeldrin;
-typedef struct { u8 pad[0x1A0]; u8 *a[1]; } ExhaustSceneMobys;
-extern ExhaustSceneMobys cutscene_scene;
-extern void moby_joint_matrix(void *, s32, void *);
+extern struct ParticleTextureLists particle_texture_lists_zeldrin;
+extern CutscenePlayback cutscene_scene;
 extern void vec4_transform(void *, void *, void *);
-extern f32 rand_range(f32, f32);
-extern void vec_set_length(void *, void *, f32);
 extern void math_lerp_vec4(void *, void *, void *, f32);
 extern s32 rand_int(s32, s32);
 extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
@@ -83,16 +68,16 @@ void scene_moby_exhaust_emit(s32 moby_index, f32 scale, s32 draw_glow) {
     vu0_v4 nozzle;
     vu0_v4 world_offset;
     vu0_v4 joint[4];
-    u8 *moby;
+    struct Moby *moby;
     u8 *particle;
     s32 i;
 
-    moby = cutscene_scene.a[moby_index];
+    moby = cutscene_scene.actors[moby_index];
     if (moby == 0) {
         return;
     }
     if (exhaust_trail_restart_marker == 9999.0f) {
-        exhaust_trail_prev_position = *(vu0_q *)(moby + 0x10);
+        exhaust_trail_prev_position = *(vu0_q *)&moby->position;
         exhaust_trail_restart_marker = 0.0f;
     }
     *(vu0_q *)&offset = 0;
@@ -110,12 +95,12 @@ void scene_moby_exhaust_emit(s32 moby_index, f32 scale, s32 draw_glow) {
     vec_set_length(&velocity, &velocity, rand_range(config.f40, config.f3C));
     for (i = 0; i < config.n4C; i++) {
         math_lerp_vec4(&pos, &exhaust_trail_prev_position, &nozzle, (f32)i / (f32)config.n4C);
-        particle = particle_spawn_spinning_sprite(&pos, &velocity, rand_int(config.h32, config.h30), 0, config.i44, config.i48,
+        particle = particle_spawn_spinning_sprite(&pos, &velocity, rand_int(config.h32, config.h30), 0, config.start_color, config.end_color,
                               (s32)(scale * (config.f34 + rand_range(0.0f, 0.1f)) * 210000.0f),
                               (s32)(scale * config.f38 * 210000.0f), 0.0f, 1);
         if (particle != 0) {
             particle[9] = 0xF2;
-            particle[2] = particle_texture_lists_zeldrin.p188[4];
+            particle[2] = particle_texture_lists_zeldrin.unk_188[4];
         }
     }
     exhaust_trail_prev_position = *(vu0_q *)&nozzle;

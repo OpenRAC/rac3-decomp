@@ -1,24 +1,24 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_004D2090 */
-/* rol_004D2090: Return x rotated left by n bits. */
+/* Return x rotated left by n bits. */
 static __inline__ u32 rol_004D2090(u32 x, s32 n) {
     return (x << n) | (x >> (32 - n));
 }
 
-/* dnas_sha1_compress: Compress the block in schedule into state, reusing the sixteen schedule
- * slots. */
-void dnas_sha1_compress(u32 *schedule, u32 *state) {
+/* Compress the block in schedule into state, reusing the sixteen schedule slots. */
+void dnas_sha1_compress(u32 *schedule, struct DnasSha1CompressRecord *state) {
     u32 a, b, c, d, e, next;
     s32 i, slot;
 
     /* a to e are the five SHA-1 working variables. */
-    a = state[0];
-    b = state[1];
-    c = state[2];
-    d = state[3];
-    e = state[4];
+    a = state->unk_00;
+    b = state->unk_04;
+    c = state->unk_08;
+    d = state->unk_0C;
+    e = state->unk_10;
     for (i = 0; i < 20; i++) {
         slot = i & 0xF;
         if (i >= 16) {
@@ -71,19 +71,19 @@ void dnas_sha1_compress(u32 *schedule, u32 *state) {
         b = a;
         a = next;
     }
-    state[0] += a;
-    state[1] += b;
-    state[2] += c;
-    state[3] += d;
-    state[4] += e;
+    state->unk_00 += a;
+    state->unk_04 += b;
+    state->unk_08 += c;
+    state->unk_0C += d;
+    state->unk_10 += e;
 }
 /* localdecomp:end func_L39_004D2090 */
 
 /* localdecomp:start func_L39_004D2468 */
 extern void dnas_sha1_init(unsigned int *p);
-extern void dnas_sha1_compress(u32 *w, u32 *state);
+extern void dnas_sha1_compress(u32 *w, struct DnasSha1CompressRecord *state);
 
-/* dnas_sha1: Digest len bytes of data with the DNAS block routine and write 20 bytes to out. */
+/* Digest len bytes of data with the DNAS block routine and write 20 bytes to out. */
 void dnas_sha1(u8 *data, s32 len, u8 *out) {
     u32 schedule[16];
     u32 state[8];

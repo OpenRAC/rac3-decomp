@@ -4,7 +4,11 @@
 
 /* localdecomp:start func_L06_0045AFF8 */
 #include "vu0.h"
-typedef struct { s32 n; s32 pad[3]; vu0_v4 p[1]; } PathPointList;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 pad[3];
+    /* 0x10 */ vu0_v4 p[1];
+} PathPointList;
 extern s32 path_nearest_point(void *, void *, u8);
 extern f32 vec3_dot(void *, void *);
 extern void segment_l01_closest_point(void *, void *, void *, void *, f32);
@@ -23,7 +27,7 @@ s32 path_project_point(void *out, s32 *path, void *pos) {
     points = (PathPointList *)path;
     tmp = *(vu0_v4 *)pos;
     i = path_nearest_point(&tmp, points, 1);
-    count = points->n;
+    count = points->count;
     if (i == count - 1) {
         vec_sub_ba(&direction, &points->p[i], &points->p[i - 1]);
         pos_along = vec3_dot(pos, &direction);

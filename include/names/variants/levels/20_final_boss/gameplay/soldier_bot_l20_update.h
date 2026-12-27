@@ -6,5 +6,33 @@
 #define moby_array_d D_L20_001E029C_d
 #undef moby_group_total_d
 #define moby_group_total_d D_L20_001E02D8_d
+#undef moby_damage_record
+#define moby_damage_record fe_func_00382348
+#undef rand_below
+#define rand_below fe_func_00382468
+#undef rand_int
+#define rand_int fe_func_00382498
+#undef rand_range
+#define rand_range fe_func_003824E0
+#undef timer_tick
+#define timer_tick fe_func_0038CAD0
+#undef timer_tick_short
+#define timer_tick_short fe_func_0038CB00
+#undef vec_distance
+#define vec_distance fe_func_0038CF00
+#undef vec_distance_xy
+#define vec_distance_xy fe_func_0038CF38
+#undef fast_atan2
+#define fast_atan2 fe_func_0038D160
+#undef angle_between
+#define angle_between fe_func_0038DBA0
+#undef moby_play_sound
+#define moby_play_sound fe_func_003A52A0
+#undef moby_remove_front
+#define moby_remove_front fe_func_003C2880
+#undef moby_point_position_front
+#define moby_point_position_front fe_func_003C2F58
+#undef moby_anim_blend_front
+#define moby_anim_blend_front fe_func_003C3A10
 
 #endif

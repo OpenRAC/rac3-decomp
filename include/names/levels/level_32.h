@@ -624,6 +624,7 @@
 #define homing_orb_chase func_L32_003C50B0
 #define homing_orb_launch func_L32_003C5280
 #define homing_orb_spark_update func_L32_003C53A0
+#define unlock_entry_available_vidcomic_4 func_L32_003FA310
 #define unlock_menu_entries_refresh_unlocked_vidcomic4 func_L32_00472238
 #define menu_rows_refresh_unlocked_vidcomic4 func_L32_00473368
 #define menu_rows_refresh_unlocked_vidcomic4_forceable func_L32_00474470

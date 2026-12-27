@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L39_0058B9F8 */
-typedef int u128_t __attribute__((mode(TI)));
 extern s32 draw_chain_next_mp;
 __asm__(".extern D_L39_0024CAD0, 16");
 extern u8 textured_rect_tag_mp[];
@@ -34,7 +34,7 @@ void draw_textured_rect_mp(s32 u, s32 v, s32 u_width, s32 v_height, unsigned lon
     ((int *)draw_chain_next_mp)[3] = 0x50000007;
     header = (int *)draw_chain_next_mp;
     draw_chain_next_mp += 16;
-    *(u128_t *)(header + 4) = *(u128_t *)textured_rect_tag_mp;
+    *(vu0_q *)&header[4] = *(vu0_q *)textured_rect_tag_mp;
     packet = (long *)(draw_chain_next_mp + 16);
     draw_chain_next_mp = (s32)packet;
     packet[0] = tex;

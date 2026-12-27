@@ -1,97 +1,97 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/globals_camera.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L07_00350DD8 (src/levels/shared/L07_0034FC78.c): 0.0004 -> 0.000277778; 0.02 -> 0.0166667; 0.000628319 -> 0.000436332; 0.0418879 -> 0.0349066 */
-typedef struct {
-    u8 pad00[0x20];
-    f32 f20;
-    u8 pad24[4];
-    s32 i28;
-    s32 i2C;
-    u8 pad30[0x10];
-    f32 f40;
-    u8 pad44[4];
-    s32 i48;
-} FlameEnemyCamera;
+/*
+ * NTSC-U version of `flame_enemy_upkeep` in src/levels/shared/gameplay/flame_enemy_update.c.
+ * Constants changed from PAL to NTSC-U: 0.0004 -> 0.000277778; 0.02 -> 0.0166667; 0.000628319 ->
+ * 0.000436332; 0.0418879 -> 0.0349066.
+ */
 #include "vu0.h"
+#include "structs/hero.h"
 extern s32 level_current_us;
-extern FlameEnemyCamera D_L07_001E1EC0_00350120;
+extern struct CameraTransform D_L07_001E1EC0_00350120;
 extern void flame_enemy_upkeep_us(void *);
 extern void moby_set_state(void *, s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
+extern s32 moby_play_sound_us(s32, s32, void *);
 extern void moby_killed_us(void *, s32, s32);
-extern void func_003BD360(void *);
+extern void moby_remove_us(void *);
 
 /* localdecomp:start func_L07_00350120 */
 /* from rac2-decomp's func_L16_0040CD88 (store order) */
-typedef int u128_00350DD8 __attribute__((mode(TI)));
 
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void enemy_reset_to_start(void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern s32 func_L01_0044FCD0(void *, void *, s32, s32, s32);
+extern s32 enemy_take_hit_us(void *, void *, s32, s32, s32);
 extern void enemy_group_alert(void *);
 extern s32 enemy_find_target(void *, s32, f32, f32, void *, s32, s32, s32, s32, f32, s32, s32, s32);
 
+/* Common per-frame work of this enemy: sets up its pvars on the first frame, probes the ground
+   when near the camera, removes it once killed, alerts its group when hit and searches for
+   targets. */
 void flame_enemy_upkeep_us(void *self) {
-    u8 *a0 = self;
-    u8 *st;
+    struct Moby *a0 = self;
+    struct FlameEnemyUpkeepVars *st;
     f32 f;
 
-    st = *(u8 **)(a0 + 0x68);
-    if (a0[0x20] == 0) {
-        f = *(f32 *)(st + 0x440);
-        *(s32 *)(st + 0x74) = 0;
-        *(s32 *)(st + 0x9C) = 0;
-        st[0x170] = 6;
-        st[0x1A8] = 3;
-        *(f32 *)(st + 0x19C) = 0.15f;
-        *(f32 *)(st + 0x70) = 1.868f;
-        *(f32 *)(st + 0x190) = 0.5f;
-        *(f32 *)(st + 0x194) = 0.5f;
-        *(f32 *)(st + 0x78) = 0.5f;
-        *(f32 *)(st + 0x7C) = 0.5f;
-        *(f32 *)(st + 0x80) = 3.1415927f;
-        *(f32 *)(st + 0xA0) = 0.5235988f;
+    st = a0->pvar;
+    if (a0->state == 0) {
+        f = st->unk_440;
+        st->unk_74 = 0;
+        st->unk_9C = 0;
+        st->reaction.state = 6;
+        st->reaction.behavior = 3;
+        st->reaction.repel = 0.15f;
+        st->unk_70 = 1.868f;
+        st->reaction.probe_range = 0.5f;
+        st->reaction.probe_offset = 0.5f;
+        st->unk_78 = 0.5f;
+        st->unk_7C = 0.5f;
+        st->unk_80 = 3.1415927f;
+        st->unk_A0 = 0.5235988f;
         walker_set_params(a0, (f + f) * 0.000277777785f, f * 0.0166666675f, 0.000436332339f, 0.0349065885f);
-        *(s32 *)(st + 0xA8) |= 2;
-        if (*(s16 *)(st + 0x34) == 0) {
-            *(s16 *)(st + 0x34) = 1;
-            *(f32 *)(st + 0x30) = 1.0f;
+        st->unk_A8 |= 2;
+        if (st->damage.max_health == 0) {
+            st->damage.max_health = 1;
+            st->damage.health = 1.0f;
         }
-        st[0x3F] = 0;
-        st[0x3E] = 1;
-        st[0x64] = 0;
-        *(f32 *)(a0 + 0x2C) = *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24) * 1.3f;
-        st[0x58] = 0x12;
-        st[0x5A] = 0x10;
-        *(f32 *)(st + 0x3B8) = *(f32 *)(a0 + 0x18);
-        *(u128_00350DD8 *)(st + 0x260) = *(u128_00350DD8 *)(a0 + 0x10);
-        *(u128_00350DD8 *)(st + 0x270) = *(u128_00350DD8 *)(a0 + 0xF0);
+        st->damage.unk_0F = 0;
+        st->damage.life_state = 1;
+        st->damage.unk_34 = 0;
+        a0->scale = a0->pclass->scale * 1.3f;
+        st->damage.unk_28 = 0x12;
+        st->damage.unk_2A = 0x10;
+        st->position_z = a0->position.z;
+        st->unk_260 = a0->position;
+        *(vu0_q *)&st->unk_270 = *(vu0_q *)&a0->rotation;
         if (level_current_us != 0x10) {
             enemy_reset_to_start(a0);
         } else {
             moby_set_state(a0, 1, 0);
         }
     }
-    if (a0[0x31] != 0) {
-        if (vec_distance_squared(&D_L07_001E1EC0_00350120, a0 + 0x10) < 1024.0f) {
+    if (a0->in_view != 0) {
+        if (vec_distance_squared(&D_L07_001E1EC0_00350120, &a0->position) < 1024.0f) {
             moby_ground_probe(a0);
-            a0[0x6F] = 0x1E;
+            a0->shadow_range = 0x1E;
         }
     }
-    if (st[0x3E] == 2) {
-        func_0039FE80(4, 0, a0);
+    if (st->damage.life_state == 2) {
+        moby_play_sound_us(4, 0, a0);
         moby_killed_us(a0, 0, 3);
-        func_003BD360(a0);
+        moby_remove_us(a0);
         return;
     }
-    if (func_L01_0044FCD0(a0, st + 0x160, 0, 0, 0) != 0) {
+    if (enemy_take_hit_us(a0, &st->reaction, 0, 0, 0) != 0) {
         enemy_group_alert(a0);
     }
-    *(s32 *)(st + 0x2A0) = enemy_find_target(a0, *(s32 *)(st + 0x290), *(f32 *)(st + 0x294), 10.0f, 0, 0, 0, 0, 1, 1.0f, 0, 0, 0);
-    *(s32 *)(st + 0x3B4) = enemy_find_target(a0, *(s32 *)(st + 0x3B0), 0.0f, 10.0f, 0, 0, 0, 0, 1, 1.0f, 0, 0, 0);
-    *(f32 *)(a0 + 0x18) = *(f32 *)(st + 0x3B8);
+    st->unk_2A0 = enemy_find_target(a0, st->zone_290, st->position, 10.0f, 0, 0, 0, 0, 1, 1.0f, 0, 0, 0);
+    st->unk_3B4 = enemy_find_target(a0, st->zone_3B0, 0.0f, 10.0f, 0, 0, 0, 0, 1, 1.0f, 0, 0, 0);
+    a0->position.z = st->position_z;
 }
 /* localdecomp:end func_L07_00350120 */

@@ -15,8 +15,7 @@ typedef struct {
 extern void crypto_attrs_free(void *);
 extern void CRYPTO_free(void *);
 
-/* crypto_method_ctx_free: Run method cleanup on ctx, free its attributes and release the wrapper
- * if owned. */
+/* Run method cleanup on ctx, free its attributes and release the wrapper if owned. */
 void crypto_method_ctx_free(CryptoMethodContext *ctx) {
     if (ctx->method != 0) {
         ctx->method->cleanup(ctx);

@@ -1,64 +1,66 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_004E1020 (src/levels/shared/L01_004DF428.c). */
+#include "structs/hero.h"
 #include "common.h"
-typedef struct {
-    u8 pad0[4688];
-    s32 f1250;
-    u8 pad1254[36];
-    s32 f1278;
-    u8 pad127C[4932];
-    s32 f25C0;
-} HeroBlock;
-typedef int u128_t __attribute__((mode(TI)));
 #include "vu0.h"
-extern HeroBlock hero_us;
+extern struct Hero hero_us;
 #include "vu0.h"
 #include "vu0.h"
-extern HeroBlock hero_us;
+#include "structs/shared_hero_records.h"
+#include "structs/hero_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_004DD310 */
 #include "vu0.h"
+
+
 typedef struct {
-    u8 pad0[0x80]; u128_t pos; u128_t rot;
-    u8 padA0[0x1A20-0xA0]; u8 *effect;
-    u8 pad1A24[0x25C0-0x1A24]; u8 *moby; s32 state;
-} HeroJoint5AttachmentState;
-extern HeroBlock hero_us;
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+    /* 0x20 */ u8 pad_20[0xD0];
+    /* 0xF0 */ vu0_q unk_F0;
+} HeroJoint5AttachmentStateEffect;
+
+
+/*
+ * Keeps a moby of class 0x47A on joint 5 of the hero's moby, turned by the hero's yaw and lit like
+ * him; it plays sequence 1 in state 75 and sequence 0 otherwise.
+ */
 void hero_joint5_attachment_update_us(void) {
-    extern u8 *func_003BCFB0(s32, s32);
-    extern void func_003C26C8(void *);
-    extern void func_003BD9A0(u8 *, s32, void *);
-    extern void func_00388BF0(void *, void *);
-    extern void func_00388F08(void *, void *, void *);
-    extern void func_00388E58(void *, void *);
-    extern void func_003BE4F0(u8 *, s32, s32, s32);
-    u128_t matrix[4];
-    union { u128_t q; f32 v[4]; } rotation;
-    u128_t rotate_matrix[4];
-    if ((*(HeroJoint5AttachmentState *)&hero_us).effect == 0) {
-        (*(HeroJoint5AttachmentState *)&hero_us).effect = func_003BCFB0(0x47A, 0x80);
-        if ((*(HeroJoint5AttachmentState *)&hero_us).effect == 0) return;
-        *(u128_t *)((*(HeroJoint5AttachmentState *)&hero_us).effect+0x10) = (*(HeroJoint5AttachmentState *)&hero_us).pos;
-        *(u128_t *)((*(HeroJoint5AttachmentState *)&hero_us).effect+0xF0) = (*(HeroJoint5AttachmentState *)&hero_us).rot;
-        *(s16 *)((*(HeroJoint5AttachmentState *)&hero_us).effect+0x32) = 64;
-        (*(HeroJoint5AttachmentState *)&hero_us).effect[0x31] = 1;
-        (*(HeroJoint5AttachmentState *)&hero_us).effect[0x30] = 0;
-        *(s16 *)((*(HeroJoint5AttachmentState *)&hero_us).effect+0x34) = 0;
-        func_003C26C8((*(HeroJoint5AttachmentState *)&hero_us).effect);
+    extern u8 *moby_spawn_us(s32, s32);
+    extern void moby_update_bounds_us(void *);
+    extern void moby_joint_matrix_us(u8 *, s32, void *);
+    extern void matrix_from_angles_us(void *, void *);
+    extern void mat4_multiply_us(void *, void *, void *);
+    extern void copy_matrix_rows3_us(void *, void *);
+    extern void moby_anim_blend_us(u8 *, s32, s32, s32);
+    vu0_q matrix[4];
+    union { vu0_q q; f32 v[4]; } rotation;
+    vu0_q rotate_matrix[4];
+    if ((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect == 0) {
+        (*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect = moby_spawn_us(0x47A, 0x80);
+        if ((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect == 0) return;
+        ((HeroJoint5AttachmentStateEffect *)(*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect)->unk_10 = *(vu0_q *)&hero_us.pos;
+        ((HeroJoint5AttachmentStateEffect *)(*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect)->unk_F0 = *(vu0_q *)&hero_us.rot;
+        ((struct HeroJoint5AttachmentEffect *)(*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect)->unk_32 = 64;
+        (*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect[0x31] = 1;
+        (*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect[0x30] = 0;
+        ((struct HeroJoint5AttachmentEffect *)(*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect)->unk_34 = 0;
+        moby_update_bounds_us((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect);
     }
-    if ((*(HeroJoint5AttachmentState *)&hero_us).effect) {
-        func_003BD9A0((*(HeroJoint5AttachmentState *)&hero_us).moby, 5, matrix);
-        *(u128_t *)((*(HeroJoint5AttachmentState *)&hero_us).effect+0x10) = matrix[3];
-        func_003C26C8((*(HeroJoint5AttachmentState *)&hero_us).effect);
+    if ((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect) {
+        moby_joint_matrix_us((u8 *)hero_us.body_moby, 5, matrix);
+        ((HeroJoint5AttachmentStateEffect *)(*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect)->unk_10 = matrix[3];
+        moby_update_bounds_us((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect);
         qzero(&rotation);
-        rotation.v[2] = -((f32 *)&(*(HeroJoint5AttachmentState *)&hero_us).rot)[2];
-        func_00388BF0(rotate_matrix, &rotation);
-        func_00388F08(matrix, matrix, rotate_matrix);
-        func_00388E58((*(HeroJoint5AttachmentState *)&hero_us).effect+0xC0, matrix);
-        *(unsigned long *)((*(HeroJoint5AttachmentState *)&hero_us).effect+0x38) = *(unsigned long *)((*(HeroJoint5AttachmentState *)&hero_us).moby+0x38);
-        if ((*(HeroJoint5AttachmentState *)&hero_us).state == 75) {
-            if ((*(HeroJoint5AttachmentState *)&hero_us).effect[0x43] != 1) func_003BE4F0((*(HeroJoint5AttachmentState *)&hero_us).effect, 1, 0, 10);
-        } else if ((*(HeroJoint5AttachmentState *)&hero_us).effect[0x43] != 0) func_003BE4F0((*(HeroJoint5AttachmentState *)&hero_us).effect, 0, 0, 17);
+        rotation.v[2] = -hero_us.rot.z;
+        matrix_from_angles_us(rotate_matrix, &rotation);
+        mat4_multiply_us(matrix, matrix, rotate_matrix);
+        copy_matrix_rows3_us((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect+0xC0, matrix);
+        ((struct HeroJoint5AttachmentEffect *)(*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect)->light = *(u64 *)&((struct Moby *)hero_us.body_moby)->light;
+        if (hero_us.state == 75) {
+            if ((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect[0x43] != 1) moby_anim_blend_us((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect, 1, 0, 10);
+        } else if ((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect[0x43] != 0) moby_anim_blend_us((*(HeroJoint5AttachmentState *)&(*(struct Hero *)&hero_us)).effect, 0, 0, 17);
     }
 }
 /* localdecomp:end func_L01_004DD310 */

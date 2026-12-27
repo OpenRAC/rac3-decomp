@@ -37,9 +37,10 @@ extern s32 rt_commit_frame();
 extern void *func_0011D380(void *dst, const void *src, u32 size);
 
 /* localdecomp:start rt_queue_frame */
-/* rt_queue_frame: Stage the typed payload and size for the peer and destination. Combine
- * compatible application messages and optionally track the flush target. Return zero or a
- * staging error. */
+/*
+ * Stage the typed payload and size for the peer and destination. Combine compatible application
+ * messages and optionally track the flush target. Return zero or a staging error.
+ */
 s32 rt_queue_frame(void *peer, s32 type, s32 destination, const void *data, u32 size,
                   s32 trackDestination)
 {
@@ -113,8 +114,10 @@ extern s32 rt_dispatch_frame(TransportConnection *, TransportPeer *, u32, u8 *, 
 extern s32 dme_ring_consume(DmeRing *, u32);
 
 /* localdecomp:start rt_reserve_frame_space */
-/* rt_reserve_frame_space: Flush and compact the peer's outgoing ring if needed to fit the
- * required byte count. Return zero or a flush, ring or capacity error. */
+/*
+ * Flush and compact the peer's outgoing ring if needed to fit the required byte count. Return zero
+ * or a flush, ring or capacity error.
+ */
 s32 rt_reserve_frame_space(TransportPeer *peer, u32 required) {
     u32 available = 0;
     s32 result;
@@ -138,8 +141,10 @@ s32 rt_reserve_frame_space(TransportPeer *peer, u32 required) {
 /* localdecomp:end rt_reserve_frame_space */
 
 /* localdecomp:start rt_parse_frames */
-/* rt_parse_frames: Dispatch complete frames from the peer's receive ring until data runs short
- * or the connection changes state. Return zero or the first parse or handler error. */
+/*
+ * Dispatch complete frames from the peer's receive ring until data runs short or the connection
+ * changes state. Return zero or the first parse or handler error.
+ */
 s32 rt_parse_frames(TransportConnection *connection, TransportPeer *peer) {
     u8 *data = 0;
     u32 available = 0;
@@ -150,7 +155,7 @@ s32 rt_parse_frames(TransportConnection *connection, TransportPeer *peer) {
     u32 packetSize;
     s32 status;
 
-    if (connection->id != peer->id) {
+    if (connection->saved_id != peer->id) {
         return 2;
     }
     incoming = &peer->incoming;
@@ -204,7 +209,6 @@ typedef struct {
 } ConnectReplyState;
 
 extern u32 dme_pack_ipv4(const char *text);
-extern s32 rt_queue_frame(void *, s32, s32, const void *, u32, s32);
 extern s32 rt_check_version(s32, u8, u8, u8);
 
 extern s32 dme_read_le16(u8 *src, u16 *value);
@@ -227,8 +231,10 @@ extern s32 rt_handle_connect_complete(void *, s32, u8 *, u32);
 extern s32 rt_handle_diagnostic_query(void *, s32, u8 *, u32);
 extern s32 rt_handle_memory_update(void *, s32, u8 *, u32);
 
-/* rt_dispatch_frame: Read size bytes of data for connection and peer. Process the optional tag
- * and dispatch by the low seven bits of type. Return the handler or protocol status. */
+/*
+ * Read size bytes of data for connection and peer. Process the optional tag and dispatch by the
+ * low seven bits of type. Return the handler or protocol status.
+ */
 s32 rt_dispatch_frame(TransportConnection *connection, TransportPeer *peer, u32 type, u8 *data, u32 size)
 {
     u32 tag;
@@ -244,7 +250,7 @@ s32 rt_dispatch_frame(TransportConnection *connection, TransportPeer *peer, u32 
     tagged = ((s32)type >> 7) & 1;
     type &= 0x7F;
     tag = 0;
-    if ((u32)connection->id != peer->id) {
+    if (connection->saved_id != peer->id) {
         return 2;
     }
     /* Bit 7 marks a tagged payload. A client index, when present, precedes the encoded data. */
@@ -262,9 +268,9 @@ s32 rt_dispatch_frame(TransportConnection *connection, TransportPeer *peer, u32 
             dme_read_le16(data, &target.low);
             /* Retail reads the port and then passes the wildcard to the client. */
             target.word = 0xFFFF;
-            dme_client_api->onReliable(connection->id & 0x7FFFFFFF, target.word, tag, data + 2, size - 2);
+            dme_client_api->onReliable(connection->saved_id & 0x7FFFFFFF, target.word, tag, data + 2, size - 2);
         } else {
-            dme_client_api->onReliable(connection->id & 0x7FFFFFFF, 0xFFFF, tag, data, size);
+            dme_client_api->onReliable(connection->saved_id & 0x7FFFFFFF, 0xFFFF, tag, data, size);
         }
     }
     frameHandler = 0;
@@ -307,7 +313,7 @@ s32 rt_dispatch_frame(TransportConnection *connection, TransportPeer *peer, u32 
         frameHandler = rt_handle_peer_key;
         break;
     case 20:
-        dme_client_api->onControl(connection->id & 0x7FFFFFFF, connection->id, data);
+        dme_client_api->onControl(connection->saved_id & 0x7FFFFFFF, connection->saved_id, data);
         break;
     case 28:
         frameHandler = rt_handle_server_notice;
@@ -329,11 +335,12 @@ s32 rt_dispatch_frame(TransportConnection *connection, TransportPeer *peer, u32 
 }
 /* localdecomp:end rt_dispatch_frame */
 /* localdecomp:start rt_handle_connect_reply */
-/* rt_handle_connect_reply: Read a refusal (frameType 6) or acceptance (7) from size bytes of
- * data for the connection in context. A version mismatch or refusal enters state 11 and calls
- * back with status 3 or the refusal code. On acceptance save the client index, session value
- * and address. Enter state 7 in mode 0 or state 5 in mode 1. Return zero or a reply or callback
- * error. */
+/*
+ * Read a refusal (frameType 6) or acceptance (7) from size bytes of data for the connection in
+ * context. A version mismatch or refusal enters state 11 and calls back with status 3 or the
+ * refusal code. On acceptance save the client index, session value and address. Enter state 7 in
+ * mode 0 or state 5 in mode 1. Return zero or a reply or callback error.
+ */
 s32 rt_handle_connect_reply(void *context, s32 frameType, u8 *data, u32 size)
 {
     TransportConnection *connection = context;
@@ -356,7 +363,7 @@ s32 rt_handle_connect_reply(void *context, s32 frameType, u8 *data, u32 size)
     if (rt_check_version(connection->mode, major, minor, patch) == 0) {
         connection->state = 11;
         if (connection->callback != 0) {
-            savedId = connection->id;
+            savedId = connection->saved_id;
             connection->callback(connection->context, 0, 0, 0, 3);
             if (rt_connection_slot_active(savedId) == 0) {
                 return 11;
@@ -413,11 +420,11 @@ s32 rt_handle_connect_reply(void *context, s32 frameType, u8 *data, u32 size)
     if (size < consumed + 0x12) {
         return 1;
     }
-    ((ConnectReplyState *)connection)->address = dme_pack_ipv4((const char *)data);
+    ((ConnectReplyState *)connection)->address = dme_pack_ipv4(data);
     if (frameType == 7) {
         ((ConnectReplyState *)connection)->sessionValue = sessionValue;
         if (dme_client_api != 0) {
-            dme_client_api->setClient(connection->id & 0x7FFFFFFF, ((ConnectReplyState *)connection)->clientIndex);
+            dme_client_api->setClient(connection->saved_id & 0x7FFFFFFF, ((ConnectReplyState *)connection)->clientIndex);
         }
         if (connection->mode == 0) {
             connection->state = frameType;
@@ -431,7 +438,7 @@ s32 rt_handle_connect_reply(void *context, s32 frameType, u8 *data, u32 size)
     }
     connection->state = 11;
     if (connection->callback != 0) {
-        savedId = connection->id;
+        savedId = connection->saved_id;
         connection->callback(connection->context, 0, 0, sessionValue, status);
         if (rt_connection_slot_active(savedId) == 0) {
             return 11;
@@ -441,9 +448,10 @@ s32 rt_handle_connect_reply(void *context, s32 frameType, u8 *data, u32 size)
 }
 /* localdecomp:end rt_handle_connect_reply */
 /* localdecomp:start rt_handle_udp_accept */
-/* rt_handle_udp_accept: Validate the sized UDP acceptance against this connection's version and
- * client index. Store the endpoint and queue the ready message. Return zero or an error. The
- * type is implicit. */
+/*
+ * Validate the sized UDP acceptance against this connection's version and client index. Store the
+ * endpoint and queue the ready message. Return zero or an error. The type is implicit.
+ */
 s32 rt_handle_udp_accept(void *context, s32 unusedType, u8 *data, u32 size)
 {
     TransportConnection *connection = context;
@@ -494,7 +502,7 @@ s32 rt_handle_udp_accept(void *context, s32 unusedType, u8 *data, u32 size)
     if (size < 0x17) {
         return 1;
     }
-    ((ConnectReplyState *)connection)->address = dme_pack_ipv4((const char *)data);
+    ((ConnectReplyState *)connection)->address = dme_pack_ipv4(data);
     data += 0x10;
     offsetLimit = 0x18;
     if (size <= offsetLimit) {
@@ -510,9 +518,11 @@ s32 rt_handle_udp_accept(void *context, s32 unusedType, u8 *data, u32 size)
 }
 /* localdecomp:end rt_handle_udp_accept */
 /* localdecomp:start rt_handle_connect_complete */
-/* rt_handle_connect_complete: Read the client count from the reply in data and enter
- * connected state 8. Notify the callback on the connection in context. The frame type
- * is unused. Return 1 for a short reply, 11 if the callback closed the connection or zero. */
+/*
+ * Read the client count from the reply in data and enter connected state 8. Notify the callback on
+ * the connection in context. The frame type is unused. Return 1 for a short reply, 11 if the
+ * callback closed the connection or zero.
+ */
 s32 rt_handle_connect_complete(void *context, s32 unusedType, u8 *data, u32 size)
 {
     TransportConnection *connection = context;
@@ -527,7 +537,7 @@ s32 rt_handle_connect_complete(void *context, s32 unusedType, u8 *data, u32 size
     connection->state = 8;
     ((ConnectReplyState *)connection)->sessionValue = sessionValue;
     if (connection->callback != 0) {
-        savedId = connection->id;
+        savedId = connection->saved_id;
         connection->callback(connection->context, 1, ((ConnectReplyState *)connection)->clientIndex, sessionValue, 0);
         if (rt_connection_slot_active(savedId) == 0) {
             return 11;
@@ -537,7 +547,6 @@ s32 rt_handle_connect_complete(void *context, s32 unusedType, u8 *data, u32 size
 }
 /* localdecomp:end rt_handle_connect_complete */
 /* localdecomp:start rt_handle_client_notice */
-/* A transport connection with its key callback at 0x88. */
 typedef struct {
     u8 pad00[0x88];
     void (*onKey)(void *, u32, u32, s32);
@@ -545,9 +554,10 @@ typedef struct {
 
 extern void *func_0011D380(void *, const void *, u32);
 
-/* rt_handle_client_notice: Handle a client join (type 8) or departure (9) from the sized
- * notice. Update key records and notify this connection. Return zero or a format or callback
- * error. */
+/*
+ * Handle a client join (type 8) or departure (9) from the sized notice. Update key records and
+ * notify this connection. Return zero or a format or callback error.
+ */
 s32 rt_handle_client_notice(void *context, s32 type, u8 *data, u32 size)
 {
     TransportConnection *connection = context;
@@ -577,18 +587,18 @@ s32 rt_handle_client_notice(void *context, s32 type, u8 *data, u32 size)
     } else if ((s32)(size - 2) != 0x10) {
         return 1;
     }
-    address = dme_pack_ipv4((const char *)data);
+    address = dme_pack_ipv4(data);
     data += 0x10;
     if (joined) {
         func_0011D380(key, data, sizeof(key));
         if (dme_client_api != 0) {
-            dme_client_api->setKey(connection->id & 0x7FFFFFFF, client, key);
+            dme_client_api->setKey(connection->saved_id & 0x7FFFFFFF, client, key);
         }
     } else if (dme_client_api != 0) {
-        dme_client_api->clearKey(connection->id & 0x7FFFFFFF, client);
+        dme_client_api->clearKey(connection->saved_id & 0x7FFFFFFF, client);
     }
     if (((TransportKeyHandlers *)connection)->onKey != 0) {
-        savedId = connection->id;
+        savedId = connection->saved_id;
         ((TransportKeyHandlers *)connection)->onKey(connection->context, client, address, joined);
         if (rt_connection_slot_active(savedId) == 0) {
             return 11;
@@ -626,14 +636,13 @@ typedef struct {
 
 extern u32 dme_pack_ipv4(const char *);
 extern s32 rt_send_udp_hello(TransportHandlers *, TransportPeerEndpoint *);
-extern s32 dme_read_le16(u8 *, u16 *);
 extern s32 rt_send_connect_request(TransportHandlers *);
-extern s32 rt_connection_slot_active(u32);
 
 /* localdecomp:start rt_deliver_app */
-/* rt_deliver_app: Deliver a sized application message to this connection's callback. Type 10
- * uses server source 0xFFFF. Other accepted types supply a client index. Return zero or a
- * delivery error. */
+/*
+ * Deliver a sized application message to this connection's callback. Type 10 uses server source
+ * 0xFFFF. Other accepted types supply a client index. Return zero or a delivery error.
+ */
 s32 rt_deliver_app(void *context, s32 type, u8 *data, u32 size)
 {
     TransportHandlers *connection = context;
@@ -657,7 +666,7 @@ s32 rt_deliver_app(void *context, s32 type, u8 *data, u32 size)
         offset = 2;
     }
     if (connection->onData != 0) {
-        savedId = connection->base.id;
+        savedId = connection->base.saved_id;
         connection->onData(connection->base.context, source, data, size - offset);
         if (rt_connection_slot_active(savedId) == 0) {
             return 0xB;
@@ -667,9 +676,10 @@ s32 rt_deliver_app(void *context, s32 type, u8 *data, u32 size)
 }
 /* localdecomp:end rt_deliver_app */
 /* localdecomp:start rt_handle_forced_disconnect */
-/* rt_handle_forced_disconnect: Read a disconnect reason from the sized message and notify the
- * connection's status callback. The type is implicit. Return zero or a reason or callback
- * error. */
+/*
+ * Read a disconnect reason from the sized message and notify the connection's status callback. The
+ * type is implicit. Return zero or a reason or callback error.
+ */
 s32 rt_handle_forced_disconnect(void *context, s32 unusedType, u8 *data, u32 size)
 {
     TransportHandlers *connection = context;
@@ -699,7 +709,7 @@ s32 rt_handle_forced_disconnect(void *context, s32 unusedType, u8 *data, u32 siz
         return 1;
     }
     if (connection->onStatus != 0) {
-        savedId = connection->base.id;
+        savedId = connection->base.saved_id;
         connection->onStatus(connection->base.context, status);
         if (rt_connection_slot_active(savedId) == 0) {
             return 0xB;
@@ -709,8 +719,10 @@ s32 rt_handle_forced_disconnect(void *context, s32 unusedType, u8 *data, u32 siz
 }
 /* localdecomp:end rt_handle_forced_disconnect */
 /* localdecomp:start rt_handle_peer_key */
-/* rt_handle_peer_key: Install the supplied 64-byte key on this connection. Type 27 includes a
- * client prefix. Resume a waiting connect request and return the format or send status. */
+/*
+ * Install the supplied 64-byte key on this connection. Type 27 includes a client prefix. Resume a
+ * waiting connect request and return the format or send status.
+ */
 s32 rt_handle_peer_key(void *context, s32 type, u8 *data, u32 size)
 {
     TransportHandlers *connection = context;
@@ -727,7 +739,7 @@ s32 rt_handle_peer_key(void *context, s32 type, u8 *data, u32 size)
     if (size != 0x40) {
         return 2;
     }
-    dme_client_api_0016D650->setKey(connection->base.id & 0x7FFFFFFF, target, data);
+    dme_client_api_0016D650->setKey(connection->base.saved_id & 0x7FFFFFFF, target, data);
     if (connection->base.state == 3) {
         result = rt_send_connect_request(connection);
         if (result != 0) {
@@ -739,8 +751,10 @@ s32 rt_handle_peer_key(void *context, s32 type, u8 *data, u32 size)
 }
 /* localdecomp:end rt_handle_peer_key */
 /* localdecomp:start rt_handle_udp_address */
-/* rt_handle_udp_address: Read the server address and port from the sized message and start the
- * connection's auxiliary UDP hello. The type is implicit. Return zero or a setup error. */
+/*
+ * Read the server address and port from the sized message and start the connection's auxiliary UDP
+ * hello. The type is implicit. Return zero or a setup error.
+ */
 s32 rt_handle_udp_address(void *context, s32 unusedType, u8 *data, u32 size)
 {
     TransportHandlers *connection = context;
@@ -782,8 +796,10 @@ s32 rt_handle_udp_address(void *context, s32 unusedType, u8 *data, u32 size)
 }
 /* localdecomp:end rt_handle_udp_address */
 /* localdecomp:start rt_handle_server_notice */
-/* rt_handle_server_notice: Pass the notice fields and remaining bytes of the sized message to
- * the connection callback. The type is implicit. Return zero. */
+/*
+ * Pass the notice fields and remaining bytes of the sized message to the connection callback. The
+ * type is implicit. Return zero.
+ */
 s32 rt_handle_server_notice(void *context, s32 unusedType, u8 *data, u32 size)
 {
     TransportHandlers *connection = context;
@@ -795,7 +811,6 @@ s32 rt_handle_server_notice(void *context, s32 unusedType, u8 *data, u32 size)
 }
 /* localdecomp:end rt_handle_server_notice */
 /* localdecomp:start rt_handle_diagnostic_query */
-/* The slots of D_001A1DE0 the debug service calls: two digests and two keyed digests. */
 typedef struct {
     u8 pad00[0x64];
     s32 (*digest)(const void *data, u32 size, u8 *out, u32 outSize);
@@ -807,7 +822,7 @@ typedef struct {
 /* The answer: the request byte, its sequence and address, then the result words. */
 typedef struct {
     u8 pad00[3];
-    u8 op;
+    u8 reply_bytes;
     u32 sequence;
     u32 address;
     u32 data[0x7D];
@@ -821,8 +836,6 @@ typedef struct {
 extern u8 D_001A2AC0[];
 extern s32 func_0016EA98();
 extern s32 dme_write_le32(u8 *dst, u32 value);
-extern s32 dme_read_le32(u8 *src, u32 *value);
-extern void *func_0011D380(void *, const void *, u32);
 extern void *func_0011D534(void *, s32, u32);
 extern s32 rt_count_interrupt_handlers(s32 *count);
 extern s32 rt_count_active_threads(s32 *outCount);
@@ -832,12 +845,12 @@ extern s32 rt_copy_iop_buffer(void *context, s32 index, DiagnosticBuffer *entry)
 extern s32 rt_release_iop_buffer();
 extern s32 rt_run_iop_helper(const char *path, const char *arguments, u32 *result);
 extern s32 rt_normalize_code_words(u32 *code, u32 size);
-extern s32 rt_queue_frame(void *, s32, s32, const void *, u32, s32);
 
-/* rt_handle_diagnostic_query: Process size bytes of diagnostic data on channel 29 for peer.
- * Requests cover memory, digests of the files named by keys "4" and "5", threads and
- * counters. Replies identify the request, sequence and address. The type argument is
- * unused. Return zero even for an incomplete request. */
+/*
+ * Process size bytes of diagnostic data on channel 29 for peer. Requests cover memory, digests of
+ * the files named by keys "4" and "5", threads and counters. Replies identify the request,
+ * sequence and address. The type argument is unused. Return zero even for an incomplete request.
+ */
 s32 rt_handle_diagnostic_query(void *peer, s32 unusedType, u8 *data, u32 size) {
     DiagnosticReply reply;
     DiagnosticBuffer entry;
@@ -867,7 +880,7 @@ s32 rt_handle_diagnostic_query(void *peer, s32 unusedType, u8 *data, u32 size) {
     dme_read_le32(data, &length);
     data += 4;
     replySize = 9;
-    replyBytes = &reply.op;
+    replyBytes = &reply.reply_bytes;
     out = reply.data;
     *replyBytes = operation;
     count = 0;
@@ -1101,11 +1114,11 @@ s32 rt_handle_diagnostic_query(void *peer, s32 unusedType, u8 *data, u32 size) {
 }
 /* localdecomp:end rt_handle_diagnostic_query */
 /* localdecomp:start rt_handle_memory_update */
-extern s32 dme_read_le32(u8 *src, u32 *value);
-extern void *func_0011D380(void *, const void *, u32);
 
-/* rt_handle_memory_update: Apply a diagnostic memory update when the declared payload length
- * matches the message size. Connection and type are unused. Return zero. */
+/*
+ * Apply a diagnostic memory update when the declared payload length matches the message size.
+ * Connection and type are unused. Return zero.
+ */
 s32 rt_handle_memory_update(void *unusedConnection, s32 unusedType, u8 *data, u32 size) {
     u32 address;
     u32 length;
@@ -1128,8 +1141,10 @@ extern s32 dme_timer_elapsed(DmeTime *, u32 *);
 extern s32 rt_send_chunk(void *, u8 *, u32, u32 *);
 
 /* localdecomp:start rt_send_with_timeout */
-/* rt_send_with_timeout: Send the remaining bytes from the buffer through this peer, advancing
- * after partial writes. Return 13 if the timeout expires, otherwise zero or a socket error. */
+/*
+ * Send the remaining bytes from the buffer through this peer, advancing after partial writes.
+ * Return 13 if the timeout expires, otherwise zero or a socket error.
+ */
 s32 rt_send_with_timeout(void *peer, u8 *buffer, u32 remaining, u32 timeout) {
     DmeTime timer;
     u32 sent;
@@ -1169,21 +1184,15 @@ typedef struct {
 
 extern u8 *rt_message_scratch_0016E288;
 extern SocketApi *dme_socket_api;
-extern s32 dme_ring_repack(DmeRing *, s32, u8 *);
-extern s32 dme_ring_read_span(DmeRing *, u32 *);
-extern s32 dme_ring_read_pointer(DmeRing *, u8 **);
-extern s32 dme_ring_is_wrapped(DmeRing *, s32 *);
-extern s32 dme_ring_consume(DmeRing *, u32);
 extern s32 dme_ring_produce(DmeRing *, u32);
-extern s32 dme_ring_write_span(DmeRing *, u32 *);
 extern s32 dme_ring_write_pointer(DmeRing *, u8 **);
 extern s32 rt_socket_status(s32);
-extern s32 dme_timer_start(DmeTime *);
-extern s32 rt_send_chunk(void *, u8 *, u32, u32 *);
 
 /* localdecomp:start rt_flush_outgoing */
-/* rt_flush_outgoing: Drain the peer's outgoing ring, making wrapped datagrams contiguous before
- * sending. Return zero or a ring or socket error. */
+/*
+ * Drain the peer's outgoing ring, making wrapped datagrams contiguous before sending. Return zero
+ * or a ring or socket error.
+ */
 s32 rt_flush_outgoing(TransportPeer *peer)
 {
     DmeRing *ring = &peer->outgoing;
@@ -1233,8 +1242,10 @@ done:
 }
 /* localdecomp:end rt_flush_outgoing */
 /* localdecomp:start rt_fill_incoming */
-/* rt_fill_incoming: Read available stream or datagram bytes into the peer's incoming ring.
- * Accept datagrams only from the configured endpoint. Return zero or a socket or ring error. */
+/*
+ * Read available stream or datagram bytes into the peer's incoming ring. Accept datagrams only
+ * from the configured endpoint. Return zero or a socket or ring error.
+ */
 s32 rt_fill_incoming(TransportPeer *peer)
 {
     TransportPeerSocket *socket = (TransportPeerSocket *)peer;
@@ -1307,21 +1318,21 @@ done:
 /* localdecomp:end rt_fill_incoming */
 
 /* localdecomp:start rt_socket_status */
-/* rt_socket_status: Return zero for platform success or message client error 6 for a nonzero
- * socket status. */
+/* Return zero for platform success or message client error 6 for a nonzero socket status. */
 s32 rt_socket_status(s32 status) {
     return status ? 6 : 0;
 }
 /* localdecomp:end rt_socket_status */
 
-extern void *rt_message_scratch;
 extern u32 rt_message_scratch_size;
 extern s32 dme_heap_calloc(void *, unsigned long);
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start rt_ensure_scratch */
-/* rt_ensure_scratch: Grow the shared staging buffer to at least the requested size. Return 2
- * for size zero, 8 for allocation failure or zero. */
+/*
+ * Grow the shared staging buffer to at least the requested size. Return 2 for size zero, 8 for
+ * allocation failure or zero.
+ */
 s32 rt_ensure_scratch(u32 size) {
     if (!size) {
         return 2;
@@ -1373,7 +1384,7 @@ typedef struct {
  * that follows it. */
 typedef struct {
     u8 pad00[8];
-    u32 id;
+    u32 connection_id;
     s32 mode;
     u8 pad10[0xC];
     u8 timerStorage[0x68 - 0x1C];
@@ -1390,22 +1401,19 @@ typedef struct {
 } ClientCipherApi;
 
 extern ClientCipherApi *dme_client_api_0016E618;
-extern SocketApi *dme_socket_api;
-extern void *func_0011D380(void *dst, const void *src, u32 size);
 extern void *func_0011D534(void *dst, s32 value, u32 size);
 extern s32 dme_ring_produce(DmeRing *ring, u32 length);
 extern s32 dme_ring_write_pointer(DmeRing *ring, u8 **out);
 extern s32 dme_write_le16(u8 *dst, u16 value);
-extern s32 dme_write_le32(u8 *dst, u32 value);
 extern s32 rt_reserve_frame_space(TransportPeer *ctx, u32 required);
 extern s32 rt_server_key_record(u32 address);
-extern s32 dme_read_le16(u8 *src, u16 *value);
 extern s32 rt_socket_status(s32 status);
 
 /* localdecomp:start rt_commit_frame */
-/* rt_commit_frame: Write the sender's pending message to its outgoing ring with the RT type,
- * length and optional tag. Clear the pending record and return zero or an encoding or ring
- * error. */
+/*
+ * Write the sender's pending message to its outgoing ring with the RT type, length and optional
+ * tag. Clear the pending record and return zero or an encoding or ring error.
+ */
 s32 rt_commit_frame(TransportSender *sender)
 {
     u8 *frame = 0;
@@ -1442,7 +1450,7 @@ s32 rt_commit_frame(TransportSender *sender)
     if (rt_reserve_frame_space((TransportPeer *)sender, length + 0x48) != 0) {
         return 8;
     }
-    cipherWord = rt_server_key_record(sender->id);
+    cipherWord = rt_server_key_record(sender->connection_id);
     useCipher = cipherWord != 0;
     if (useCipher && sender->mode != 1) {
         return 0x1C;
@@ -1476,7 +1484,7 @@ s32 rt_commit_frame(TransportSender *sender)
                     length = padded;
                 }
             }
-            cipherWord = dme_client_api_0016E618->encrypt(sender->id & 0x7FFFFFFF, 0xFFFF, cursor, length);
+            cipherWord = dme_client_api_0016E618->encrypt(sender->connection_id & 0x7FFFFFFF, 0xFFFF, cursor, length);
         }
         cursor += length;
         bodyLength += length;
@@ -1502,8 +1510,10 @@ s32 rt_commit_frame(TransportSender *sender)
 }
 /* localdecomp:end rt_commit_frame */
 /* localdecomp:start rt_datagram_size */
-/* rt_datagram_size: Return the byte count of whole frames in the sized data buffer that fit
- * within the datagram limit. */
+/*
+ * Return the byte count of whole frames in the sized data buffer that fit within the datagram
+ * limit.
+ */
 u32 rt_datagram_size(u8 *data, u32 size, u32 limit)
 {
     RecordHeader header;
@@ -1535,14 +1545,16 @@ u32 rt_datagram_size(u8 *data, u32 size, u32 limit)
 }
 /* localdecomp:end rt_datagram_size */
 /* localdecomp:start rt_send_chunk */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 22 diffs: retail keeps the length of both arms in $t2, saves and copies the
  * parameters in order, loads the socket type into $v1, and schedules the socket and API loads
  * before the clamp (the clamp's movn sits in the jalr's delay slot); a switch, a type local and
  * the clamp as an if give 22 to 52. Retail's instructions, with symbol names. */
 #if 0 /* C version (22 diffs) */
-/* rt_send_chunk: Send from the peer's sized data buffer and write the byte count. Limit streams
- * to 4096 bytes and datagrams to 584 bytes of whole frames. Return a status. */
+/*
+ * Send from the peer's sized data buffer and write the byte count. Limit streams to 4096 bytes and
+ * datagrams to 584 bytes of whole frames. Return a status.
+ */
 s32 rt_send_chunk(void *peer, u8 *data, u32 size, u32 *sent)
 {
     TransportSocket *socket = peer;
@@ -1643,11 +1655,9 @@ __asm__(
 #endif
 /* localdecomp:end rt_send_chunk */
 
-extern ClientApi *dme_client_api;
 
 /* localdecomp:start rt_server_key_record */
-/* rt_server_key_record: Return the server key lookup for this connection ID or zero if the
- * client API is unavailable. */
+/* Return the server key lookup for this connection ID or zero if the client API is unavailable. */
 s32 rt_server_key_record(u32 connectionId) {
     if (dme_client_api) {
         return dme_client_api->lookup(connectionId & 0x7FFFFFFF, 0xFFFF, 0, 0);
@@ -1659,15 +1669,17 @@ s32 rt_server_key_record(u32 connectionId) {
 /* localdecomp:start rt_has_server_key */
 extern s32 rt_server_key_record(u32);
 
-/* rt_has_server_key: Return one if the connection ID has a server key record or zero otherwise. */
+/* Return one if the connection ID has a server key record or zero otherwise. */
 s32 rt_has_server_key(u32 connectionId) {
     return rt_server_key_record(connectionId) != 0;
 }
 /* localdecomp:end rt_has_server_key */
 
 /* localdecomp:start rt_check_version */
-/* rt_check_version: Return one for transport modes 0 or 1 with nonzero major version and minor
- * version at least 7. The revision is ignored. */
+/*
+ * Return one for transport modes 0 or 1 with nonzero major version and minor version at least 7.
+ * The revision is ignored.
+ */
 s32 rt_check_version(s32 mode, u8 major, u8 minor, u8 unusedRevision) {
     if (mode >= 2U) return 0;
     if (major != 0) {
@@ -1678,8 +1690,10 @@ s32 rt_check_version(s32 mode, u8 major, u8 minor, u8 unusedRevision) {
 /* localdecomp:end rt_check_version */
 
 /* localdecomp:start rt_write_version */
-/* rt_write_version: Write protocol version 1.8.1 to the major, minor and revision outputs for
- * TCP and UDP handshakes. */
+/*
+ * Write protocol version 1.8.1 to the major, minor and revision outputs for TCP and UDP
+ * handshakes.
+ */
 void rt_write_version(u8 *major, u8 *minor, u8 *revision) {
     *major = 1;
     *minor = 8;

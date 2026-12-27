@@ -8,7 +8,5 @@
 #define font_glyph_tables D_001D55D8_0038E1F8
 #undef font_kerning_tables
 #define font_kerning_tables D_001D55E0_0038E1F8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

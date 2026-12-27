@@ -1,56 +1,49 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_0062A4C0 (src/levels/shared/L39_0062A4C0.c) */
 extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00627CE8 */
 #include "vu0.h"
 
 typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_0062A4C0;
-typedef struct {
     u8 pad0[0xA0];
-    V_0062A4C0 vA0;
+    vu0_v4 position;
     u8 padB0[0x120 - 0xB0];
-    V_0062A4C0 v120;
-    V_0062A4C0 v130;
-    V_0062A4C0 v140;
-    V_0062A4C0 v150;
-    V_0062A4C0 v160;
-    V_0062A4C0 v170;
-    V_0062A4C0 v180;
-    V_0062A4C0 pad190;
-    f32 f1A0;
-    f32 f1A4;
-    f32 f1A8;
-    f32 f1AC;
-    f32 f1B0;
-    f32 f1B4;
+    vu0_v4 dir;
+    vu0_v4 push;
+    vu0_v4 outside_push;
+    vu0_v4 dir2;
+    vu0_v4 dir3;
+    vu0_v4 dir22;
+    vu0_v4 unk_180;
+    vu0_v4 pad190;
+    f32 length;
+    f32 flat_speed;
+    f32 unk_1A8;
+    f32 unk_1AC;
+    f32 unk_1B0;
+    f32 length2;
     u8 pad1B8[0x1F4 - 0x1B8];
-    f32 f1F4;
+    f32 radius;
     u8 pad1F8[4];
-    s32 w1FC;
+    s32 ground_moby;
     u8 pad200[0x216 - 0x200];
-    u8 b216;
+    u8 wall_hit;
     u8 pad217[0x2AC - 0x217];
-    f32 f2AC;
+    f32 ground_distance;
     u8 pad2B0[0x313 - 0x2B0];
-    u8 b313;
+    u8 unk_313;
     u8 pad314[0x15A0 - 0x314];
-    V_0062A4C0 v15A0;
+    vu0_v4 unk_15A0;
     u8 pad15B0[0x19E4 - 0x15B0];
-    u8 b19E4;
+    u8 state;
     u8 pad19E5;
-    u8 b19E6;
-} HeroMp;
-typedef union {
-    u8 b[16];
-    u32 w[4];
-    u16 h[8];
-} HandleDecodeBuf;
+    u8 unk_19E6;
+} HeroMoveHeroMp;
 extern f32 hero_flat_length_mp(void *, void *);
 extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 extern f32 hero_up_component_mp(void *, void *);
@@ -59,11 +52,11 @@ extern void hero_remove_up_component_mp(void *, void *, void *);
 extern f32 hero_forward_component_mp(void *, void *);
 extern void hero_collide_or_rewind_mp(void *);
 extern void hero_l39_ground_probe_mp(void *);
-extern void hero_ground_settle_mp(void *);
-extern f32 func_00388770(void *);
-extern void func_003886E8(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388730(void *, void *);
+extern void hero_ground_settle_mp_us(void *);
+extern f32 vec_length_us(void *);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 vec3_dot_us(void *, void *);
 
 /* the obfuscated-value getters: a byte key at q decodes to a 32-bit or a 16-bit value */
 static __inline__ u32 get32_0062A4C0(u8 *q) {
@@ -85,6 +78,8 @@ static __inline__ u32 get32_0062A4C0(u8 *q) {
     return buf.w[1];
 }
 
+/* Reads a protected 16-bit value from the pool; the value is stored twice and copies that
+   disagree are divided away. An unused handle reads as 0. */
 static __inline__ s16 get16_0062A4C0(u8 *q) {
     HandleDecodeBuf buf;
     s32 n, k, m, j;
@@ -107,23 +102,26 @@ static __inline__ s16 get16_0062A4C0(u8 *q) {
     return buf.h[2];
 }
 
-void hero_move_mp(u8 *arg0) {
-    HeroMp *o = (HeroMp *)arg0;
-    V_0062A4C0 saved;
+/* Moves the hero for one tick: limits his intended velocity, adds it and the carry to his
+   position, resolves collision (again after any extra push) and records the resulting velocity,
+   speeds and slope. */
+void hero_move_mp_us(u8 *ratchet) {
+    HeroMoveHeroMp *o = (HeroMoveHeroMp *)ratchet;
+    vu0_v4 saved;
     f32 lim;
     f32 d;
 
-    lim = o->f1F4 - 0.02f;
-    saved = o->vA0;
-    if ((get32_0062A4C0(&o->b19E4) ^ 0x14) == 0 || (get32_0062A4C0(&o->b19E4) ^ 0x83) == 0) {
-        if (get16_0062A4C0(&o->b313) == 0) {
-            if (lim < hero_flat_length_mp(o, &o->v120)) {
-                hero_set_flat_length_mp(o, &o->v120, &o->v120, lim);
+    lim = o->radius - 0.02f;
+    saved = o->position;
+    if ((get32_0062A4C0(&o->state) ^ 0x14) == 0 || (get32_0062A4C0(&o->state) ^ 0x83) == 0) {
+        if (get16_0062A4C0(&o->unk_313) == 0) {
+            if (lim < hero_flat_length_mp(o, &o->dir)) {
+                hero_set_flat_length_mp(o, &o->dir, &o->dir, lim);
             }
         }
-        d = hero_up_component_mp(o, &o->v120);
+        d = hero_up_component_mp(o, &o->dir);
         if (d < 0.0f) {
-            f32 m = -o->f2AC;
+            f32 m = -o->ground_distance;
             if (d < m) {
                 f32 lo = m - 0.1f;
                 if (d < lo) {
@@ -132,117 +130,117 @@ void hero_move_mp(u8 *arg0) {
                 if (d > 0.0f) {
                     d = 0.0f;
                 }
-                hero_set_up_component_mp(o, &o->v120, &o->v120, d);
+                hero_set_up_component_mp(o, &o->dir, &o->dir, d);
             }
         }
         {
-            f32 len = func_00388770(&o->v120);
+            f32 len = vec_length_us(&o->dir);
             if (lim < len) {
-                func_003886E8(&o->v120, &o->v120, lim / len);
+                vec_scale_us(&o->dir, &o->dir, lim / len);
             }
         }
-    } else if ((get32_0062A4C0(&o->b19E6) ^ 0xD) != 0 && (get32_0062A4C0(&o->b19E6) ^ 0xE) != 0) {
-        if (get16_0062A4C0(&o->b313) == 0) {
-            if (lim < func_00388770(&o->v120)) {
-                func_00388830(&o->v120, &o->v120, lim);
+    } else if ((get32_0062A4C0(&o->unk_19E6) ^ 0xD) != 0 && (get32_0062A4C0(&o->unk_19E6) ^ 0xE) != 0) {
+        if (get16_0062A4C0(&o->unk_313) == 0) {
+            if (lim < vec_length_us(&o->dir)) {
+                vec_set_length_us(&o->dir, &o->dir, lim);
             }
         }
     }
     {
-        V_0062A4C0 a;
-        V_0062A4C0 b;
-        vec_add_ab(&o->vA0, &o->vA0, &o->v120);
-        vec_add_ab(&o->vA0, &o->vA0, &o->v15A0);
-        o->b216 = 0;
-        qzero(&o->v15A0);
-        o->w1FC = 0;
-        if (func_00388770(&o->v130) <= 0.0001f) {
+        vu0_v4 a;
+        vu0_v4 b;
+        vec_add_ab(&o->position, &o->position, &o->dir);
+        vec_add_ab(&o->position, &o->position, &o->unk_15A0);
+        o->wall_hit = 0;
+        qzero(&o->unk_15A0);
+        o->ground_moby = 0;
+        if (vec_length_us(&o->push) <= 0.0001f) {
             hero_collide_or_rewind_mp(o);
             hero_l39_ground_probe_mp(o);
-            vec_sub_ab(&o->v140, &o->vA0, &saved);
-            hero_ground_settle_mp(o);
+            vec_sub_ab(&o->outside_push, &o->position, &saved);
+            hero_ground_settle_mp_us(o);
         } else {
             hero_l39_ground_probe_mp(o);
         }
-        vec_sub_ba(&o->v150, &o->vA0, &saved);
-        o->v170 = o->v150;
-        o->v160 = o->v150;
-        func_00388830(&o->v150, &o->v150, 1.0f);
+        vec_sub_ba(&o->dir2, &o->position, &saved);
+        o->dir22 = o->dir2;
+        o->dir3 = o->dir2;
+        vec_set_length_us(&o->dir2, &o->dir2, 1.0f);
         {
-            f32 t = func_00388730(&o->v150, &o->v120);
+            f32 t = vec3_dot_us(&o->dir2, &o->dir);
             if (t < 0.0f) {
                 t = 0.0f;
             }
-            func_00388830(&o->v150, &o->v120, t);
+            vec_set_length_us(&o->dir2, &o->dir, t);
         }
-        a = o->v120;
+        a = o->dir;
         {
             hero_remove_up_component_mp(o, &a, &a);
-            hero_remove_up_component_mp(o, &o->v170, &o->v170);
-            func_00388830(&o->v170, &o->v170, 1.0f);
+            hero_remove_up_component_mp(o, &o->dir22, &o->dir22);
+            vec_set_length_us(&o->dir22, &o->dir22, 1.0f);
             {
-                f32 t = func_00388730(&o->v170, &a);
+                f32 t = vec3_dot_us(&o->dir22, &a);
                 if (t < 0.0f) {
                     t = 0.0f;
                 }
-                func_00388830(&o->v170, &a, t);
+                vec_set_length_us(&o->dir22, &a, t);
             }
             {
-                V_0062A4C0 *d = &o->v160;
-                b = o->v120;
+                vu0_v4 *d = &o->dir3;
+                b = o->dir;
                 hero_set_flat_length_mp(o, &b, &b, 0.0f);
                 hero_set_flat_length_mp(o, d, d, 0.0f);
-                func_00388830(d, d, 1.0f);
+                vec_set_length_us(d, d, 1.0f);
                 {
-                    f32 t = func_00388730(d, &b);
+                    f32 t = vec3_dot_us(d, &b);
                     if (t < 0.0f) {
                         t = 0.0f;
                     }
-                    func_00388830(d, &b, t);
+                    vec_set_length_us(d, &b, t);
                 }
             }
         }
-        o->f1A0 = func_00388770(&o->v150);
-        o->f1A4 = hero_flat_length_mp(o, &o->v150);
-        a = o->v150;
-        o->f1A8 = hero_forward_component_mp(o, &a);
-        o->f1B0 = hero_up_component_mp(o, &o->v150);
-        if (o->f1A8 < 0.0f) {
-            o->f1A8 = 0.0f;
+        o->length = vec_length_us(&o->dir2);
+        o->flat_speed = hero_flat_length_mp(o, &o->dir2);
+        a = o->dir2;
+        o->unk_1A8 = hero_forward_component_mp(o, &a);
+        o->unk_1B0 = hero_up_component_mp(o, &o->dir2);
+        if (o->unk_1A8 < 0.0f) {
+            o->unk_1A8 = 0.0f;
         }
-        a = o->vA0;
+        a = o->position;
         {
-            if (func_00388770(&o->v130) > 0.0001f) {
-                vec_add_ba(&o->vA0, &o->vA0, &o->v130);
+            if (vec_length_us(&o->push) > 0.0001f) {
+                vec_add_ba(&o->position, &o->position, &o->push);
                 {
-                    f32 w = o->v130.w;
-                    qzero(&o->v130);
-                    o->v130.w = w;
+                    f32 w = o->push.w;
+                    qzero(&o->push);
+                    o->push.w = w;
                 }
                 hero_collide_or_rewind_mp(o);
                 hero_l39_ground_probe_mp(o);
-                vec_sub_ab(&o->v140, &o->vA0, &saved);
-                hero_ground_settle_mp(o);
+                vec_sub_ab(&o->outside_push, &o->position, &saved);
+                hero_ground_settle_mp_us(o);
             }
-            vec_sub_ba(&o->v180, &o->vA0, &a);
+            vec_sub_ba(&o->unk_180, &o->position, &a);
         }
-        o->f1B4 = func_00388770(&o->v180);
-        o->v180.w = o->v130.w;
-        o->v130.w = 0.0f;
-        vec_sub_ba(&o->v140, &o->vA0, &saved);
-        o->f1AC = 0.0f;
-        if (o->f1A4 > 0.004f) {
-            f32 r = o->v140.z / o->f1A4;
-            o->f1AC = r;
+        o->length2 = vec_length_us(&o->unk_180);
+        o->unk_180.w = o->push.w;
+        o->push.w = 0.0f;
+        vec_sub_ba(&o->outside_push, &o->position, &saved);
+        o->unk_1AC = 0.0f;
+        if (o->flat_speed > 0.004f) {
+            f32 r = o->outside_push.z / o->flat_speed;
+            o->unk_1AC = r;
             if (r > 0.5f) {
-                o->f1AC = 0.5f;
+                o->unk_1AC = 0.5f;
             } else if (r < -0.5f) {
-                o->f1AC = -0.5f;
+                o->unk_1AC = -0.5f;
             }
         }
-        if (o->f1A0 > 0.8666667342185974f) {
-            func_003886E8(&o->v140, &o->v140, 0.8666667342185974f / o->f1A0);
-            o->f1A0 = 0.8666667342185974f;
+        if (o->length > 0.8666667342185974f) {
+            vec_scale_us(&o->outside_push, &o->outside_push, 0.8666667342185974f / o->length);
+            o->length = 0.8666667342185974f;
         }
     }
 }

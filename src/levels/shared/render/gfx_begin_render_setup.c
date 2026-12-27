@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
 #include "names/variants/levels/shared/render/gfx_begin_render_setup.h"
 
 /* localdecomp:start func_L39_005EDE28 */
@@ -23,7 +24,7 @@ extern void shrub_build_texture_dma(void);
 
 /* Prepares the frame's draw buffer: reserves 16 bytes at the DMA cursor, rewinds the texture
    cursor to its base, flushes the cache, then copies a buffer and sets up the texture DMA. */
-void func_L39_005EDE28(void)
+void gfx_begin_render_setup(void)
 {
     char *dma_cursor = draw_chain_next_mp;
     int texture_base = mp_texture_allocation_base;

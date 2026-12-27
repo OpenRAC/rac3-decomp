@@ -4,13 +4,13 @@
 
 /* localdecomp:start func_L01_0042D9C0 */
 typedef struct {
-    u32 word0;
-    u16 half4;
-    u16 half6;
-    u32 word8;
-    u8 byteC;
-    u8 byteD;
-    u16 halfE;
+    u32 clut;
+    u16 unk_04;
+    u16 unk_06;
+    u32 pixels;
+    u8 log2_width;
+    u8 log2_height;
+    u16 unk_0E;
 } TextureUploadRecord;
 /* Ps2EeAs only uses $gp for this if it knows it is small before the use. */
 __asm__(".extern D_L01_001DF97C, 16");
@@ -43,13 +43,13 @@ unsigned long register_8bit_texture(int log2_width, int log2_height, u32 clut, u
     result = value | 0x8000000000000000UL;
     count = level_texture_upload_count;
     if (count < 0x40) {
-        texture_uploads[count].word0 = clut;
-        texture_uploads[count].half6 = clut_vram >> 8;
-        texture_uploads[count].half4 = 0;
-        texture_uploads[count].word8 = pixels;
-        texture_uploads[count].byteC = log2_width;
-        texture_uploads[count].byteD = log2_height;
-        texture_uploads[count].halfE = texture_vram >> 8;
+        texture_uploads[count].clut = clut;
+        texture_uploads[count].unk_06 = clut_vram >> 8;
+        texture_uploads[count].unk_04 = 0;
+        texture_uploads[count].pixels = pixels;
+        texture_uploads[count].log2_width = log2_width;
+        texture_uploads[count].log2_height = log2_height;
+        texture_uploads[count].unk_0E = texture_vram >> 8;
         level_texture_upload_count = count + 1;
     }
     return result;

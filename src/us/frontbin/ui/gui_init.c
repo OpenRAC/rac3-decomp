@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_003B2E50 (src/frontbin/3B2E50.c): `gui_screen_metrics_setup` gets 0 where PAL passes 1 */
+/* NTSC-U version of `gui_init`: `gui_screen_metrics_setup` gets 0 where PAL passes 1. */
 /* localdecomp:start func_U_003AD8A8 */
 extern void widget3d_set_aspect_correction();
 extern s32 gui_handlers_register();
@@ -20,18 +21,23 @@ extern u8 gui_manager_us[];
 extern u8 front_gui_heap_0_buffer_us[];
 extern u8 front_gui_heap_1_buffer_us[];
 extern s32 *gui_context_get(s32 idx);
+
+
+/* Sets up the front-end GUI: registers the element methods, sets the screen metrics, registers
+   page 0 and ten static objects in the manager's slots, creates two memory pools and selects page
+   0. Returns nonzero if both pools were created. */
 s32 gui_init(void) {
     s32 ok = 1;
     s32 i;
     s32 r;
     void *x;
-    u8 *p;
+    GuiInitManager *p;
     widget3d_set_aspect_correction(1);
     gui_handlers_register();
     gui_screen_metrics_setup(0);
     gui_manager_init();
     p = gui_manager_us;
-    if (*(s32 *)(p + 0x4) != 0) {
+    if (p->unk_04 != 0) {
         x = p;
     } else {
         x = gui_manager_init();

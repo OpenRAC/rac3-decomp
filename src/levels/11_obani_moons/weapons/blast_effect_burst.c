@@ -3,27 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/obani_moons_records.h"
+#include "structs/shared_collision_records.h"
+#include "structs/vector.h"
+#include "pvars/obani_moons.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L11_0034F5E0 */
-typedef int Q128_34F5E0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_34F5E0;
 
-typedef struct {
-    s16 f0, f2, f4;
-    u8 pad6[2];
-    f32 f8, fC, f10, f14;
-    s32 f18, f1C, f20, f24, f28, f2C, f30, f34, f38;
-} BlastEffectVars;
-
-typedef struct {
-    u8 pad0[0x10];
-    f32 x, y, z;
-    u8 pad1C[0x68 - 0x1C];
-    BlastEffectVars *v;
-    u8 pad6C[0xC0 - 0x6C];
-    V4_34F5E0 q0;
-    V4_34F5E0 q1;
-} BlastEffectMoby;
 
 __asm__(".extern D_L11_001D66B0, 16");
 extern u8 zero_vector;
@@ -45,44 +33,45 @@ extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct BlastEffectBurstRecord *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec_scale(void *, void *, f32);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
-extern u8 *particle_spawn_glare(void *, void *, s32, f32);
+extern struct BlastEffectBurstRecord *particle_spawn_glare(void *, void *, s32, f32);
 extern void explosion_dome_spawn(f32, void *, void *, void *, s32, u8, u8, u8, u8);
 extern void blast_pieces_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct BlastEffectBurstRecord *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern void dir_from_angles(void *, f32, f32, f32);
+
 
 /* Emits the opening burst of a blast effect moby: flame puffs, sprays of sprites and smoke
    thrown towards the camera's side, glares, an optional expanding dome and flying blast pieces,
    with counts, scale and color taken from its pvars. */
-void blast_effect_burst(u8 *moby)
+void blast_effect_burst(struct Moby *moby)
 {
-    BlastEffectMoby *m = (BlastEffectMoby *)moby;
-    BlastEffectVars *pvars = m->v;
-    V4_34F5E0 pos, vel, tmp;
+    struct Moby *m = moby;
+    BlastEffectBurstBlastEffectVars *pvars = m->pvar;
+    vu0_v4 pos, vel, tmp;
     u8 *r0;
     f32 fa, fb, heading, speed;
 
-    fa = blast_flame_start_size_obani * pvars->f14 * 210000.0f;
-    fb = blast_flame_end_size_obani * pvars->f14 * 210000.0f;
-    r0 = particle_spawn_flame(&m->x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
-                           pvars->f38 | 0x7F000000, 0, 0x64, 0, fa, fb, 0, 0.0f);
+    fa = blast_flame_start_size_obani * pvars->unk_14 * 210000.0f;
+    fb = blast_flame_end_size_obani * pvars->unk_14 * 210000.0f;
+    r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
+                           pvars->color | 0x7F000000, 0, 0x64, 0, fa, fb, 0, 0.0f);
     if (r0 != 0) {
         r0[2] = D_L11_0021E6C8[0][0];
     }
-    r0 = particle_spawn_flame(&m->x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
-                           pvars->f38, 0, 0x64, 0, fa, fb, 0, 0.0f);
+    r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
+                           pvars->color, 0, 0x64, 0, fa, fb, 0, 0.0f);
     if (r0 != 0) {
         r0[2] = D_L11_0021E6C8[0][0];
     }
     {
         s32 j;
         for (j = 0; j < 2; j++) {
-            r0 = particle_spawn_flame(&m->x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
-                                   pvars->f38 | 0x7F000000, 0, 0x7F, 0, fa, fb, 0, 0.0f);
+            r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
+                                   pvars->color | 0x7F000000, 0, 0x7F, 0, fa, fb, 0, 0.0f);
             if (r0 != 0) {
                 r0[2] = particle_texture_lists_obani[0x5C][5];
             }
@@ -91,8 +80,8 @@ void blast_effect_burst(u8 *moby)
     {
         s32 j;
         for (j = 0; j < 2; j++) {
-            r0 = particle_spawn_flame(&m->x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
-                                   pvars->f38 | 0x7F000000, 0, 0x7F, 0, fa, fb, 0, 0.0f);
+            r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
+                                   pvars->color | 0x7F000000, 0, 0x7F, 0, fa, fb, 0, 0.0f);
             if (r0 != 0) {
                 r0[2] = particle_texture_lists_obani[0x5C][6];
             }
@@ -101,147 +90,147 @@ void blast_effect_burst(u8 *moby)
     {
         s32 i, n, r;
         f32 head, heading, mag;
-        u8 *rr;
-        for (i = 0; i < pvars->f20; i++) {
-            u8 *hp = camera_state;
-            head = fast_atan2(*(f32 *)(hp + 0x140) - m->x,
-                                 *(f32 *)(hp + 0x144) - m->y);
+        struct BlastEffectBurstRecord *rr;
+        for (i = 0; i < pvars->unk_20; i++) {
+            struct CameraStateRecord *hp = camera_state;
+            head = fast_atan2(hp->unk_140 - m->position.x,
+                                 hp->unk_144 - m->position.y);
             r = (s32)rand_range_signed(2.0f, 5.0f);
             n = rand_int(30, 50);
-            pos.x = m->x + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            pos.y = m->y + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            pos.z = m->z + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            speed = rand_range(0.6f, 1.0f) * pvars->f14;
-            mag = rand_range(9.0f, 12.0f) * pvars->f14;
+            pos.x = m->position.x + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            pos.y = m->position.y + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            pos.z = m->position.z + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            speed = rand_range(0.6f, 1.0f) * pvars->unk_14;
+            mag = rand_range(9.0f, 12.0f) * pvars->unk_14;
             heading = angle_add(head, rand_range_signed(0.0f, 1.3962634f));
             mag = mag * 0.020000001f;
             vel.x = fast_cos(heading) * mag;
             vel.y = fast_sin(heading) * mag;
             vel.z = 0.0f;
-            mag = rand_range(0.0f, 12.0f) * pvars->f14;
+            mag = rand_range(0.0f, 12.0f) * pvars->unk_14;
             vel.z = mag * 0.020000001f;
-            particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->f38,
-                              r, 0x7F, 0x7F, speed * 210000.0f, pvars->f14 * 0.01f * 210000.0f, 0.0058400002f, 1);
+            particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->color,
+                              r, 0x7F, 0x7F, speed * 210000.0f, pvars->unk_14 * 0.01f * 210000.0f, 0.0058400002f, 1);
             speed *= 6.0f;
-            rr = particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->f38 & 0xFFFFFF,
+            rr = particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->color & 0xFFFFFF,
                                    -(r * 2), 0x30, 0x30, speed * 210000.0f,
-                                   pvars->f14 * 0.02f * 210000.0f, 0.0058400002f, 0);
+                                   pvars->unk_14 * 0.02f * 210000.0f, 0.0058400002f, 0);
             if (rr != 0) {
-                rr[2] = particle_texture_lists_obani[0x35][0];
+                rr->unk_02 = particle_texture_lists_obani[0x35][0];
             }
         }
     }
     {
         s32 i, n, r;
         f32 head, heading, mag;
-        for (i = 0; i < pvars->f24; i++) {
-            u8 *hp = camera_state;
-            head = fast_atan2(*(f32 *)(hp + 0x140) - m->x,
-                                 *(f32 *)(hp + 0x144) - m->y);
+        for (i = 0; i < pvars->unk_24; i++) {
+            struct CameraStateRecord *hp = camera_state;
+            head = fast_atan2(hp->unk_140 - m->position.x,
+                                 hp->unk_144 - m->position.y);
             r = (s32)rand_range_signed(2.0f, 5.0f);
             n = rand_int(30, 50);
-            pos.x = m->x + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            pos.y = m->y + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            pos.z = m->z + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            speed = rand_range(0.75f, 1.5f) * pvars->f14;
-            mag = rand_range(9.0f, 12.0f) * pvars->f14;
+            pos.x = m->position.x + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            pos.y = m->position.y + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            pos.z = m->position.z + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            speed = rand_range(0.75f, 1.5f) * pvars->unk_14;
+            mag = rand_range(9.0f, 12.0f) * pvars->unk_14;
             heading = angle_add(head, rand_range_signed(0.0f, 1.3962634f));
             mag = mag * 0.020000001f;
             vel.x = fast_cos(heading) * mag;
             vel.y = fast_sin(heading) * mag;
             vel.z = 0.0f;
-            mag = rand_range(0.0f, 12.0f) * pvars->f14;
+            mag = rand_range(0.0f, 12.0f) * pvars->unk_14;
             vel.z = mag * 0.020000001f;
-            particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->f38 & 0xFFFFFF,
-                              r, 0x7F, 0x7F, speed * 210000.0f, pvars->f14 * 0.01f * 210000.0f, 0.0058400002f, 5);
+            particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->color & 0xFFFFFF,
+                              r, 0x7F, 0x7F, speed * 210000.0f, pvars->unk_14 * 0.01f * 210000.0f, 0.0058400002f, 5);
         }
     }
     {
         s32 i, n, r;
         f32 head, heading, mag;
-        for (i = 0; i < pvars->f28; i++) {
-            u8 *hp = camera_state;
-            head = fast_atan2(*(f32 *)(hp + 0x140) - m->x,
-                                 *(f32 *)(hp + 0x144) - m->y);
+        for (i = 0; i < pvars->unk_28; i++) {
+            struct CameraStateRecord *hp = camera_state;
+            head = fast_atan2(hp->unk_140 - m->position.x,
+                                 hp->unk_144 - m->position.y);
             r = (s32)rand_range_signed(2.0f, 5.0f);
             n = rand_int(30, 50);
-            pos.x = m->x + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            pos.y = m->y + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            pos.z = m->z + rand_range_signed(0.0f, 0.1f) * pvars->f14;
-            speed = rand_range(0.6f, 1.0f) * pvars->f14;
-            mag = rand_range(9.0f, 12.0f) * pvars->f14;
+            pos.x = m->position.x + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            pos.y = m->position.y + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            pos.z = m->position.z + rand_range_signed(0.0f, 0.1f) * pvars->unk_14;
+            speed = rand_range(0.6f, 1.0f) * pvars->unk_14;
+            mag = rand_range(9.0f, 12.0f) * pvars->unk_14;
             heading = angle_add(head, rand_range_signed(0.0f, 1.3962634f));
             mag = mag * 0.020000001f;
             vel.x = fast_cos(heading) * mag;
             vel.y = fast_sin(heading) * mag;
             vel.z = 0.0f;
-            mag = rand_range(0.0f, 12.0f) * pvars->f14;
+            mag = rand_range(0.0f, 12.0f) * pvars->unk_14;
             vel.z = mag * 0.020000001f;
-            particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->f38 & 0xFFFFFF,
-                              r, 0x7F, 0x7F, speed * 210000.0f, pvars->f14 * 2100.0f, 0.0058400002f, 3);
+            particle_spawn_sprite(&pos, &vel, (n * 5 + 2) / 6, pvars->color & 0xFFFFFF,
+                              r, 0x7F, 0x7F, speed * 210000.0f, pvars->unk_14 * 2100.0f, 0.0058400002f, 3);
         }
     }
     {
         s32 i;
         f32 speed, qa, qb;
-        for (i = 0; i < pvars->f30; i++) {
-            u8 *rr;
-            speed = rand_range(15.0f, 20.0f) * pvars->f14;
-            vec_scale(&pos, &m->q0, speed * 0.020000001f);
+        for (i = 0; i < pvars->unk_30; i++) {
+            struct BlastEffectBurstRecord *rr;
+            speed = rand_range(15.0f, 20.0f) * pvars->unk_14;
+            vec_scale(&pos, &m->matrix[0], speed * 0.020000001f);
             qa = rand_range_signed(0.2617994f, 1.3962634f);
             qb = rand_range_signed(0.2617994f, 1.3962634f);
-            quaternion_from_axis_angle(&tmp, &m->q1, qa);
+            quaternion_from_axis_angle(&tmp, &m->matrix[1], qa);
             quat_rotate_vec(&vel, &pos, &tmp);
-            quaternion_from_axis_angle(&tmp, &m->q0, qb);
+            quaternion_from_axis_angle(&tmp, &m->matrix[0], qb);
             quat_rotate_vec(&vel, &vel, &tmp);
-            rr = particle_spawn_glare(&m->x, &vel, (rand_int(20, 35) * 5 + 2) / 6,
+            rr = particle_spawn_glare(&m->position.x, &vel, (rand_int(20, 35) * 5 + 2) / 6,
                                    0.0058400002f);
             if (rr != 0) {
-                s32 flag = pvars->f38 | 0x7F000000;
-                *(s32 *)(rr + 4) = flag;
-                *(s32 *)(rr + 0xC) = flag;
+                s32 flag = pvars->color | 0x7F000000;
+                rr->flag = flag;
+                rr->flag2 = flag;
             }
         }
     }
-    if (pvars->f34 != 0) {
-        *(Q128_34F5E0 *)&vel = 0;
-        vel.z = pvars->f14 * 8.0f * 0.020000001f;
+    if (pvars->unk_34 != 0) {
+        *(vu0_q *)&vel = 0;
+        vel.z = pvars->unk_14 * 8.0f * 0.020000001f;
         pos = vel;
-        explosion_dome_spawn(pvars->f14 * 3.5f, moby, &m->x, &pos, 0xD,
-                          pvars->f38, *(u8 *)((u8 *)pvars + 0x39), *(u8 *)((u8 *)pvars + 0x3A), 0x2D);
+        explosion_dome_spawn(pvars->unk_14 * 3.5f, moby, &m->position.x, &pos, 0xD,
+                          pvars->color, ((BlastEffectBurstPvars *)pvars)->unk_39, ((BlastEffectBurstPvars *)pvars)->unk_3A, 0x2D);
     }
     {
         s32 i, r;
         f32 speed, tilt, angle;
 
         r = 1;
-        blast_pieces_spawn(moby, &zero_vector, &m->x, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f,
-                          -1, 0, 0, -1, 0, 0x1010001, 9.0f, 0.0f, pvars->f14 * 20.0f);
+        blast_pieces_spawn(moby, &zero_vector, &m->position.x, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f,
+                          -1, 0, 0, -1, 0, 0x1010001, 9.0f, 0.0f, pvars->unk_14 * 20.0f);
         {
-            u8 *hp = camera_state;
-            heading = fast_atan2(*(f32 *)(hp + 0x140) - m->x,
-                                    *(f32 *)(hp + 0x144) - m->y);
+            struct CameraStateRecord *hp = camera_state;
+            heading = fast_atan2(hp->unk_140 - m->position.x,
+                                    hp->unk_144 - m->position.y);
         }
-        for (i = 0; i < pvars->f2C; i++) {
-            u8 *rr;
+        for (i = 0; i < pvars->unk_2C; i++) {
+            struct BlastEffectBurstRecord *rr;
             r = -r;
-            pos.x = m->x + rand_range_signed(0.0f, 1.0f) * pvars->f14;
-            pos.y = m->y + rand_range_signed(0.0f, 1.0f) * pvars->f14;
-            pos.z = m->z + rand_range_signed(0.0f, 1.0f) * pvars->f14;
-            speed = rand_range(0.020000001f, 0.040000003f) * pvars->f14;
+            pos.x = m->position.x + rand_range_signed(0.0f, 1.0f) * pvars->unk_14;
+            pos.y = m->position.y + rand_range_signed(0.0f, 1.0f) * pvars->unk_14;
+            pos.z = m->position.z + rand_range_signed(0.0f, 1.0f) * pvars->unk_14;
+            speed = rand_range(0.020000001f, 0.040000003f) * pvars->unk_14;
             tilt = rand_range_signed(0.0f, 1.3962634f);
             angle = angle_add(heading, rand_range_signed(0.0f, 1.5707964f));
             dir_from_angles(&vel, speed, angle, tilt);
-            rr = particle_spawn_smoke(&pos, 0.0f, 1.0f, 1.01f, pvars->f14 * 1.5f * 210000.0f,
-                                   r, &vel, pvars->f38 | 0x7F0000, 0);
+            rr = particle_spawn_smoke(&pos, 0.0f, 1.0f, 1.01f, pvars->unk_14 * 1.5f * 210000.0f,
+                                   r, &vel, pvars->color | 0x7F0000, 0);
             if (rr != 0) {
-                u8 *q = rr + 0x20;
-                *(s16 *)(rr + 0xA) = (rand_int(40, 70) * 5 + 2) / 6;
-                rr[9] = 0x44;
-                *(s32 *)(q + 4) = 3;
-                *(f32 *)(q + 0x1C) = (rand_int(1, 10) * 5 + 2) / 6;
-                q[0xA] = 0x40;
-                q[0xB] = rr[0xA];
+                struct BlastEffectBurstRecord2 *q = rr->unk_20;
+                rr->unk_0A = (rand_int(40, 70) * 5 + 2) / 6;
+                rr->unk_09 = 0x44;
+                q->unk_04 = 3;
+                q->unk_1C = (rand_int(1, 10) * 5 + 2) / 6;
+                q->unk_0A = 0x40;
+                q->unk_0B = rr->unk_0A;
             }
         }
     }
@@ -250,11 +239,10 @@ void blast_effect_burst(u8 *moby)
 
 /* localdecomp:start func_L11_00350360 */
 #include "vu0.h"
-typedef struct { f32 x, y; } DistortionQuadUv;
 typedef struct {
     vu0_v4 pos[4];
     u32 col[4];
-    DistortionQuadUv uv[4];
+    Vec2f uv[4];
     u8 pad70[0x18];
     unsigned long tag;
 } DistortionQuad;
@@ -266,13 +254,11 @@ extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void mat3_from_euler_vu0(void *, void *);
 extern void matrix_multiply(void *, void *, void *);
-extern void vec_scale(void *, void *, f32);
 extern void vec4_transform(void *, void *, void *);
 extern void packet_set_gs_register(long, long);
 extern void fx_quad_draw(void *, s32, s32);
 extern void world_to_screen_uv(void *, f32 *, f32 *);
 extern s32 rand_below(s32);
-extern f32 rand_range(f32, f32);
 
 /* Draws a camera-facing textured quad at position, then draws it a second time sampling screen
    coordinates, which distorts what is behind it. size scales the quad, f13 moves it towards the
@@ -326,6 +312,7 @@ void distortion_l11_quad_draw(vu0_v4 *position, s32 texture, s32 shrink_samples,
             vec_scale(&vF0, &vF0, 0.8f);
             vec_add_ab(&vF0, &vE0, &vF0);
             world_to_screen_uv(&vF0, &quad.uv[k].x, &quad.uv[k].y);
+            /* BUG: a random number below 1 is always 0, here and below. */
             if (rand_below(1) == 0) {
                 f32 n = -jitter;
                 quad.uv[k].x += rand_range(n, jitter);

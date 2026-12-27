@@ -38,7 +38,6 @@ s32 morph_creature_list_is_full(void) {
 
 /* localdecomp:start func_L39_00528AF0 */
 extern s32 morph_creature_count[];
-extern s32 morph_creature_list[];
 extern s32 morph_creature_count_b;
 /* Removes the creature from the creature list, if it is there, and updates the creature count. */
 void morph_creature_list_remove(s32 creature) {

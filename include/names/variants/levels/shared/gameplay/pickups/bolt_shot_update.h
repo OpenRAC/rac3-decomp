@@ -30,6 +30,8 @@
 #define bolt_shot_impact_effect_003CCED8 func_L01_003CD248_003CCED8
 #undef strip_shot_draw_003CE3D0
 #define strip_shot_draw_003CE3D0 func_L01_003CE8A8_003CE3D0
+#undef coll_line_003CCED8
+#define coll_line_003CCED8 func_L01_003FA5F0_003CCED8
 #undef coll_sphere_push
 #define coll_sphere_push func_L01_003FB640_003CE3D0
 #undef draw_callback_add_003CCB58
@@ -42,6 +44,18 @@
 #define fx_trail func_L01_00408C98_003CF5E0
 #undef fx_beam
 #define fx_beam func_L01_0040A8C0_003CF5E0
+#undef vec_set_length_003CCED8
+#define vec_set_length_003CCED8 func_L01_0040E620_003CCED8
+#undef vec_set_length_003CF5E0
+#define vec_set_length_003CF5E0 func_L01_0040E620_003CF5E0
+#undef colour_lerp
+#define colour_lerp func_L01_0040F550
+#undef moby_joint_matrix_003CF5E0
+#define moby_joint_matrix_003CF5E0 func_L01_0043A6E0_003CF5E0
+#undef moby_point_position_l01
+#define moby_point_position_l01 func_L01_0043A778
+#undef moby_point_position_003CF5E0
+#define moby_point_position_003CF5E0 func_L01_0043A778_003CF5E0
 #undef moby_set_state_003CE3D0
 #define moby_set_state_003CE3D0 func_L01_004450F0_003CE3D0
 #undef damage_info_fill_003CE3D0

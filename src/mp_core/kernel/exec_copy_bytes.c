@@ -9,8 +9,7 @@ extern void runtime_exit(s32);
 ASM_FUNC("asm/mp_core/handwritten", func_0012D1A8);
 
 /* localdecomp:start exec_copy_bytes */
-/* exec_copy_bytes: Copy exactly bytes from source to destination for argument storage and
- * return zero. */
+/* Copy exactly bytes from source to destination for argument storage and return zero. */
 s32 exec_copy_bytes(u8 *destination, u8 *source, u32 bytes) {
     u32 index = 0;
     u32 more;
@@ -39,8 +38,10 @@ extern void func_0012D1E8(int a, int b);
 extern void *func_0012D1A8(void *dst, void *src, int n);
 extern int func_00120884();
 
-/* exec_pack_arguments: Copy name and up to 15 entries of argv from the argc supplied. Return
- * the address of the stored program name. */
+/*
+ * Copy name and up to 15 entries of argv from the argc supplied. Return the address of the stored
+ * program name.
+ */
 char *exec_pack_arguments(char *name, int argc, char **argv)
 {
     char *pointerSlot;
@@ -76,8 +77,7 @@ char *exec_pack_arguments(char *name, int argc, char **argv)
 extern s32 runtime_init_tlb(void);
 
 /* localdecomp:start exec_reset_translation */
-/* exec_reset_translation: Reinitialize address translation before exit or loading another
- * program. */
+/* Reinitialize address translation before exit or loading another program. */
 void exec_reset_translation(void) {
     runtime_init_tlb();
 }
@@ -85,12 +85,13 @@ void exec_reset_translation(void) {
 
 /* localdecomp:start load_exec */
 extern char *exec_pack_arguments(char *, s32, char **);
-extern char *mp_exec_arguments;
 extern void func_00125EA0(char *p, s32 argc, char *s);
 extern void exec_reset_translation();
 
-/* load_exec: Pack name and the argc entries of argv, reset address translation and hand the
- * path and argument vector to the kernel. */
+/*
+ * Pack name and the argc entries of argv, reset address translation and hand the path and argument
+ * vector to the kernel.
+ */
 void load_exec(char *name, s32 argc, char **argv) {
     char *path;
     path = exec_pack_arguments(name, argc, argv);
@@ -103,7 +104,7 @@ void load_exec(char *name, s32 argc, char **argv) {
 extern void exec_reset_translation(void);
 extern void func_00125E80(s32);
 
-/* runtime_exit: Reset address translation and pass status to the kernel exit call. */
+/* Reset address translation and pass status to the kernel exit call. */
 void runtime_exit(s32 status) {
     exec_reset_translation();
     func_00125E80(status);

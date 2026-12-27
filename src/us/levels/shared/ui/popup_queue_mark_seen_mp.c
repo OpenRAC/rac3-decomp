@@ -1,16 +1,13 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_00599130 */
-typedef struct {
-    s32 value;
-    s32 extra;
-} PopupQueueEntryUs;
 
 typedef struct {
-    s32 field0;
-    s32 field4;
-    PopupQueueEntryUs slots[10];
+    s32 unk_00;
+    s32 unk_04;
+    PopupQueueEntry slots[10];
     s32 read_index;
     s32 write_index;
 } PopupQueueRingUs;

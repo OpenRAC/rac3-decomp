@@ -7,12 +7,12 @@
 #include "vu0.h"
 typedef struct {
     vu0_v4 pos;
-    f32 f10;
-    f32 f14;
-    f32 f18;
+    f32 distance;
+    f32 unk_14;
+    f32 unk_18;
     u8 pad1C[4];
-    s16 h20[8];
-    f32 f30[8];
+    s16 unk_20[8];
+    f32 unk_30[8];
     u8 pad50[0x10];
 } NavNode;
 
@@ -40,8 +40,11 @@ static __inline__ f32 dist_00490080(NavNode *first, NavNode *second) {
     return vec_distance(first, second);
 }
 
-/* nav_nodes_link_visible: Builds the links of the navigation graph: every pair of nodes closer than 40 on the plane whose line (and two side lines 0.5 to each side) is clear is linked (nav_node_link).
- * Then each node gets its radius (the farthest linked node plus 2) and its height range (the linked nodes' lowest and highest z, 5 below and above).
+/*
+ * Builds the links of the navigation graph: every pair of nodes closer than 40 on the plane whose
+ * line (and two side lines 0.5 to each side) is clear is linked (nav_node_link). Then each node
+ * gets its radius (the farthest linked node plus 2) and its height range (the linked nodes' lowest
+ * and highest z, 5 below and above).
  */
 void nav_nodes_link_visible(void) {
     vu0_v4 up;
@@ -85,10 +88,10 @@ void nav_nodes_link_visible(void) {
     }
     for (node = 0; node < nav_node_count; node++) {
         lowest = highest = nav_node_table[node].pos.z;
-        for (slot = 0; slot < 8 && (neighbour_index = nav_node_table[node].h20[slot]) != -1; slot++) {
+        for (slot = 0; slot < 8 && (neighbour_index = nav_node_table[node].unk_20[slot]) != -1; slot++) {
             distance = dist_00490080(&nav_node_table[node], &nav_node_table[neighbour_index]);
-            if (nav_node_table[node].f10 < distance) {
-                nav_node_table[node].f10 = distance;
+            if (nav_node_table[node].distance < distance) {
+                nav_node_table[node].distance = distance;
             }
             z = nav_node_table[neighbour_index].pos.z;
             if (z < lowest) {
@@ -97,9 +100,9 @@ void nav_nodes_link_visible(void) {
                 highest = z;
             }
         }
-        nav_node_table[node].f14 = lowest - 5.0f;
-        nav_node_table[node].f18 = highest + 5.0f;
-        nav_node_table[node].f10 += 2.0f;
+        nav_node_table[node].unk_14 = lowest - 5.0f;
+        nav_node_table[node].unk_18 = highest + 5.0f;
+        nav_node_table[node].distance += 2.0f;
     }
 }
 /* localdecomp:end func_L40_00490080 */

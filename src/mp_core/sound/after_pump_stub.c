@@ -4,15 +4,13 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start sound_after_pump_stub */
-/* sound_after_pump_stub: Empty hook called after the sound pump in the music and effect update
- * loops. */
+/* Empty hook called after the sound pump in the music and effect update loops. */
 void sound_after_pump_stub(void) {
 }
 /* localdecomp:end sound_after_pump_stub */
 
 /* localdecomp:start sound_before_pump_stub */
-/* sound_before_pump_stub: Empty hook called before the sound pump in playback and disc update
- * loops. */
+/* Empty hook called before the sound pump in playback and disc update loops. */
 void sound_before_pump_stub(void) {
 }
 /* localdecomp:end sound_before_pump_stub */
@@ -23,9 +21,10 @@ extern s32 sound_loader_busy;
 extern s32 sound_pump(void);
 extern s32 sound_disc_sync(s32);
 extern s32 sound_send_command_sync(s32, s32, void *);
-/* sound_init_vag_streaming: Wait for pending loads and disc reads. Configure the stream count,
- * buffer size and two options with command 0x2A. Return the saved result or 0 if already
- * initialized. */
+/*
+ * Wait for pending loads and disc reads. Configure the stream count, buffer size and two options
+ * with command 0x2A. Return the saved result or 0 if already initialized.
+ */
 s32 sound_init_vag_streaming(s32 streamCount, s32 bufferSize, s32 optionA, s32 optionB) {
     s32 request[4];
     if (sound_streaming_active == 1) return 0;
@@ -45,8 +44,7 @@ LINKER_REMNANT("asm/mp_core/remnants", func_00194720);
 
 /* localdecomp:start sound_stop_all_streams */
 extern s32 sound_queue_command(s32, s32, void *, s32, long);
-/* sound_stop_all_streams: Queue command 0x34 to stop every audio stream. Return the submission
- * status. */
+/* Queue command 0x34 to stop every audio stream. Return the submission status. */
 s32 sound_stop_all_streams(void) {
     return sound_queue_command(0x34, 0, 0, 0, 0);
 }

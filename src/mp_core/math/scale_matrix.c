@@ -5,8 +5,7 @@ extern void func_00280920();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_uniform_scale_matrix */
-/* mp_uniform_scale_matrix: Write a matrix with scale on the xyz diagonal and one in the
-   homogeneous component. */
+/* Write a matrix with scale on the xyz diagonal and one in the homogeneous component. */
 void mp_uniform_scale_matrix(void *matrix, f32 scale) {
     __asm__ __volatile__(
         ".set push\n\t.set noat\n\t"
@@ -29,8 +28,10 @@ void mp_uniform_scale_matrix(void *matrix, f32 scale) {
 /* localdecomp:end mp_uniform_scale_matrix */
 
 /* localdecomp:start mp_euler_rows */
-/* mp_euler_rows: Convert angles into three rotation rows at out. VU0 program 0xC80 returns them
-   in vf20 through vf22. */
+/*
+ * Convert angles into three rotation rows at out. VU0 program 0xC80 returns them in vf20 through
+ * vf22.
+ */
 void mp_euler_rows(void *out, void *angles) {
     __asm__ __volatile__(
         ".set push\n\t.set noat\n\t"

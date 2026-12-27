@@ -171,12 +171,12 @@
 #define hero_joint_springs_florana_us D_L02_002F2000
 #define hero_anim_blend_curves_florana_us D_L02_002F3F20
 #define swim_stroke_speed_table_florana_us D_L02_002F40B0
-#define florana_help_trigger_update func_L02_003137E8
-#define florana_enemy_update func_L02_00347610
+#define florana_help_trigger_update_us func_L02_003137E8
+#define florana_enemy_update_us func_L02_00347610
 #define florana_enemy_pre_update func_L02_0034AFD0
-#define florana_enemy_init func_L02_0034B348
+#define florana_enemy_init_us func_L02_0034B348
 #define florana_enemy_die func_L02_0034B7D8
-#define florana_enemy_post_update func_L02_0034B878
+#define florana_enemy_post_update_us func_L02_0034B878
 #define drop_ahead_check func_L02_0034BA10
 #define florana_thrower_update_us func_L02_0034BB78
 #define florana_thrower_pre_update_us func_L02_0034E6B0
@@ -187,9 +187,9 @@
 #define florana_thrower_group_show func_L02_0034EFD0
 #define florana_thrower_head_aim_us func_L02_0034F1A0
 #define moby_random_idle_anim_update_us func_L02_0034F320
-#define swamp_monster_update func_L02_0034F400
+#define swamp_monster_update_us func_L02_0034F400
 #define swamp_monster_upkeep func_L02_003500F8
-#define swamp_monster_init func_L02_003503C0
+#define swamp_monster_init_us func_L02_003503C0
 #define swamp_monster_post_update func_L02_003505B8
 #define florana_thrower_projectile_trail_clear func_L02_003508E0
 #define florana_enemy_projectile_trail_draw func_L02_003510F8
@@ -197,9 +197,9 @@
 #define florana_enemy_projectile_trail_reset func_L02_003512C0
 #define florana_enemy_projectile_update_us func_L02_00351308
 #define florana_aim_assist_find_target_us func_L02_00379220
-#define swamp_monster_spit_update func_L02_0039AB30
+#define swamp_monster_spit_update_us func_L02_0039AB30
 #define swamp_monster_spit func_L02_0039B0D8
-#define tipping_platform_update func_L02_0039B1E0
+#define tipping_platform_update_us func_L02_0039B1E0
 #define tipping_platform_init func_L02_0039B4E0
 #define swinging_structure_update_us func_L02_0039B580
 #define swinging_structure_init_us func_L02_0039BA00
@@ -208,9 +208,9 @@
 #define florana_vent_update_us func_L02_0039D280
 #define florana_vent_init_us func_L02_0039DA50
 #define florana_swaying_platform_update_us func_L02_0039DBE0
-#define florana_flame_hazard_update func_L02_0039F148
-#define florana_flame_hazard_init func_L02_003A0540
-#define florana_flame_hazard_spawn func_L02_003A05E8
+#define florana_flame_hazard_update_us func_L02_0039F148
+#define florana_flame_hazard_init_us func_L02_003A0540
+#define florana_flame_hazard_spawn_us func_L02_003A05E8
 #define moby_group_flag_same_class func_L02_003A3218
 #define breakable_wreck_1c51_update_us func_L02_003AB9B0
 #define florana_breakable_break_us func_L02_003B99F8
@@ -223,6 +223,6 @@
 #define hero_floor_material_florana_us func_L02_004B97B8
 #define hero_update_state_florana_us func_L02_004C6CD0
 #define hero_change_state_florana_us func_L02_004CF3B8
-#define hero_transitions_florana func_L02_004D5DE0
+#define hero_transitions_florana_us func_L02_004D5DE0
 
 #endif

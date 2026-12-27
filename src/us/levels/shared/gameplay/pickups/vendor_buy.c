@@ -1,14 +1,16 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/pad.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_L01_004BC0F8 (src/levels/shared/L01_004BC0F8.c) */
 extern u8 item_weapon_rows_us[];
-extern s32 func_0037DF98(s32);
+extern s32 text_get_us(s32);
 
 /* localdecomp:start func_L01_004B8560 */
 typedef struct {
-    s32 id;
+    s32 item_weapon_row_index;
     u8 ammo;
     u8 pad5[11];
     u8 b16;
@@ -45,24 +47,18 @@ typedef struct {
     u16 max;
     u8 pad8C[0x64];
 } VendorAmmoInfo;
-typedef struct {
-    u8 pad0[0x1C4];
-    u32 buttons;
-} VendorPad;
 extern VendorBuyMenu D_L01_00244740_004B8560;
 extern VendorAmmoInfo D_L01_002C5640_004B8560[];
 extern u8 item_owned_us[];
-extern u8 item_weapon_rows_us[];
 extern s32 item_ammo_us[];
 extern s32 D_00142660_004B8560[];
-extern VendorPad *D_001D52FC_004B8560;
+extern struct Pad *D_001D52FC_004B8560;
 extern s32 D_L01_001E0FF8;
 extern s32 D_L01_001E1008_004B8560;
 extern s32 vendor_right_hold_frames_us;
 extern s32 vendor_prev_pressed_buttons_us;
 extern s32 vendor_round_count_us;
-extern s32 func_0039FE80(s32, s32, void *);
-extern s32 func_0037DF98(s32);
+extern s32 moby_play_sound_us(s32, s32, void *);
 extern void vendor_set_message(s32 a0);
 extern void vendor_weapon_list(s32);
 extern void vendor_preview(void);
@@ -75,6 +71,9 @@ extern void func_L01_00419710_004B8560(s32);
 extern void func_0038ED78(s32, s32);
 extern void hud_weapon_show(s32);
 
+/* Runs the weapons-mode purchase steps: opens the confirm prompt, lets Left and Right choose how
+   many rounds to buy, then charges the bolts and gives the ammo, weapon or Mega upgrade. The last
+   special row instead refills the ammo of every owned weapon. */
 void vendor_buy_us(u8 *confirmed, u8 *quantity) {
     s32 i;
     s32 accepted;
@@ -88,11 +87,11 @@ void vendor_buy_us(u8 *confirmed, u8 *quantity) {
     if (D_L01_00244740_004B8560.state == 1) {
         if (D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].all == 1) {
             if (D_L01_00244740_004B8560.allCost <= 0) {
-                func_0039FE80(2, 17, D_L01_00244740_004B8560.sound);
+                moby_play_sound_us(2, 17, D_L01_00244740_004B8560.sound);
                 return;
             }
             accepted = 0;
-            if (D_001D52FC_004B8560->buttons & 0x40) {
+            if (D_001D52FC_004B8560->menu_pressed & 0x40) {
                 for (i = 0; i < 156; i++) {
                     if (item_owned_us[i]) {
                         VendorAmmoInfo *info = &D_L01_002C5640_004B8560[item_weapon_rows_us[i]];
@@ -109,13 +108,13 @@ void vendor_buy_us(u8 *confirmed, u8 *quantity) {
                 D_00142660_004B8560[0] -= D_L01_00244740_004B8560.allCost;
                 D_L01_001E0FF8 = 120;
                 accepted = 1;
-            } else if (D_001D52FC_004B8560->buttons & 0x10) {
+            } else if (D_001D52FC_004B8560->menu_pressed & 0x10) {
                 accepted = 1;
-                func_0039FE80(0, 17, D_L01_00244740_004B8560.sound);
+                moby_play_sound_us(0, 17, D_L01_00244740_004B8560.sound);
             }
-            vendor_set_message(func_0037DF98(0x17A));
+            vendor_set_message(text_get_us(0x17A));
             vendor_weapon_list(0);
-            func_0039FE80(7, 17, D_L01_00244740_004B8560.sound);
+            moby_play_sound_us(7, 17, D_L01_00244740_004B8560.sound);
             if (accepted) {
                 D_L01_00244740_004B8560.state = 0;
                 vendor_preview();
@@ -124,123 +123,123 @@ void vendor_buy_us(u8 *confirmed, u8 *quantity) {
             VendorAmmoInfo *info;
             s32 n;
 
-            info = &D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]];
+            info = &D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]];
             if (info->cost) {
                 vendor_round_count_us = D_00142660_004B8560[0] / info->cost;
             } else {
                 vendor_round_count_us = 0;
             }
-            n = (D_L01_002C5640_004B8560 + *(item_weapon_rows_us + D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id))->max - item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id];
+            n = (D_L01_002C5640_004B8560 + *(item_weapon_rows_us + D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index))->max - item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index];
             if (n < vendor_round_count_us) {
                 vendor_round_count_us = n;
             }
             *confirmed = 0;
             *quantity = 0;
             if (D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].ammo == 1
-                && item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]
-                    >= D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]].max) {
-                func_0039FE80(2, 17, D_L01_00244740_004B8560.sound);
+                && item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]
+                    >= D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]].max) {
+                moby_play_sound_us(2, 17, D_L01_00244740_004B8560.sound);
             } else if (D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].ammo == 1) {
-                if (D_00142660_004B8560[0] < (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id])->cost) {
-                    func_0039FE80(2, 17, D_L01_00244740_004B8560.sound);
+                if (D_00142660_004B8560[0] < (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index])->cost) {
+                    moby_play_sound_us(2, 17, D_L01_00244740_004B8560.sound);
                 } else {
                     *quantity = 1;
                 }
             } else {
                 price = vendor_price();
                 if (D_00142660_004B8560[0] < price) {
-                    func_0039FE80(2, 0, D_L01_00244740_004B8560.sound);
+                    moby_play_sound_us(2, 0, D_L01_00244740_004B8560.sound);
                 }
             }
             D_L01_00244740_004B8560.state = 2;
         }
     } else if (D_L01_00244740_004B8560.state == 2) {
         if (*quantity == 1) {
-            if ((D_001D52FC_004B8560->buttons & 0x8000) || (D_L01_001E1008_004B8560 >= 16 && !(D_L01_001E1008_004B8560 & 7)) || D_L01_001E1008_004B8560 >= 48) {
+            if ((D_001D52FC_004B8560->menu_pressed & 0x8000) || (D_L01_001E1008_004B8560 >= 16 && !(D_L01_001E1008_004B8560 & 7)) || D_L01_001E1008_004B8560 >= 48) {
                 if (vendor_round_count_us >= 2) {
                     vendor_round_count_us = vendor_round_count_us - 1;
                     if (!(D_L01_001E1008_004B8560 & 3) || D_L01_001E1008_004B8560 < 16) {
-                        func_0039FE80(1, 17, D_L01_00244740_004B8560.sound);
+                        moby_play_sound_us(1, 17, D_L01_00244740_004B8560.sound);
                     }
                 }
             }
-            if ((D_001D52FC_004B8560->buttons & 0x2000) || (vendor_right_hold_frames_us >= 16 && !(vendor_right_hold_frames_us & 7)) || vendor_right_hold_frames_us >= 48) {
+            if ((D_001D52FC_004B8560->menu_pressed & 0x2000) || (vendor_right_hold_frames_us >= 16 && !(vendor_right_hold_frames_us & 7)) || vendor_right_hold_frames_us >= 48) {
                 VendorAmmoInfo *info;
                 u16 cost;
                 s32 limit;
                 s32 n;
 
-                info = &D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]];
+                info = &D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]];
                 if (info->cost) {
                     cost = info->cost;
                     limit = D_00142660_004B8560[0] / cost;
-                    n = info->max - item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id];
+                    n = info->max - item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index];
                     if (n < limit) {
                         limit = n;
                     }
                     if (vendor_round_count_us < limit) {
                         vendor_round_count_us = vendor_round_count_us + 1;
                         if (!(vendor_right_hold_frames_us & 3) || vendor_right_hold_frames_us < 16) {
-                            func_0039FE80(1, 17, D_L01_00244740_004B8560.sound);
+                            moby_play_sound_us(1, 17, D_L01_00244740_004B8560.sound);
                         }
                     }
                 }
             }
         }
-        if ((D_001D52FC_004B8560->buttons & 0x10) && !(vendor_prev_pressed_buttons_us & 0x10)) {
+        if ((D_001D52FC_004B8560->menu_pressed & 0x10) && !(vendor_prev_pressed_buttons_us & 0x10)) {
             *confirmed = 0;
             D_L01_00244740_004B8560.state = 4;
-        } else if ((D_001D52FC_004B8560->buttons & 0x40) && !(vendor_prev_pressed_buttons_us & 0x40)) {
+        } else if ((D_001D52FC_004B8560->menu_pressed & 0x40) && !(vendor_prev_pressed_buttons_us & 0x40)) {
             *confirmed = 1;
             D_L01_00244740_004B8560.state = 4;
         }
     } else if (D_L01_00244740_004B8560.state == 4) {
         if (*confirmed == 1) {
             if (D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].ammo == 1) {
-                VendorAmmoInfo *info = &D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]];
+                VendorAmmoInfo *info = &D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]];
 
                 total = info->cost * vendor_round_count_us;
             } else {
                 total = vendor_price();
             }
             if (D_00142660_004B8560[0] < total
-                && (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id])->max
-                    <= item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]) {
-                func_0039FE80(0, 17, D_L01_00244740_004B8560.sound);
+                && (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index])->max
+                    <= item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]) {
+                moby_play_sound_us(0, 17, D_L01_00244740_004B8560.sound);
             } else if (D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].ammo == 1) {
-                if (item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id] < (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id])->max) {
+                if (item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index] < (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index])->max) {
                     if (!D_L01_00244740_004B8560.mode) {
-                        amount = (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id])->cost * vendor_round_count_us;
+                        amount = (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index])->cost * vendor_round_count_us;
                     } else {
-                        amount = (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id])->altCost * vendor_round_count_us;
+                        amount = (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index])->altCost * vendor_round_count_us;
                     }
                     if (D_00142660_004B8560[0] >= amount) {
-                        if (item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id] > (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id])->max) {
-                            item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]
-                                = (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id])->max;
+                        if (item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index] > (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index])->max) {
+                            item_ammo_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]
+                                = (D_L01_002C5640_004B8560 + item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index])->max;
                         }
                         left = vendor_round_count_us;
-                        left -= ammo_add(D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id, left);
+                        left -= ammo_add(D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index, left);
                         if (!D_L01_00244740_004B8560.mode) {
-                            unit = D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]].cost;
+                            unit = D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]].cost;
                         } else {
-                            unit = D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id]].altCost;
+                            unit = D_L01_002C5640_004B8560[item_weapon_rows_us[D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index]].altCost;
                         }
                         D_00142660_004B8560[0] -= unit * left;
                         vendor_weapon_list(0);
-                        vendor_set_message(func_0037DF98(0x17A));
-                        func_0039FE80(7, 17, D_L01_00244740_004B8560.sound);
+                        vendor_set_message(text_get_us(0x17A));
+                        moby_play_sound_us(7, 17, D_L01_00244740_004B8560.sound);
                     } else {
-                        vendor_set_message(func_0037DF98(0x17B));
-                        func_0039FE80(0, 17, D_L01_00244740_004B8560.sound);
+                        vendor_set_message(text_get_us(0x17B));
+                        moby_play_sound_us(0, 17, D_L01_00244740_004B8560.sound);
                     }
                 } else {
-                    func_0039FE80(0, 17, D_L01_00244740_004B8560.sound);
+                    moby_play_sound_us(0, 17, D_L01_00244740_004B8560.sound);
                 }
             } else {
                 price = vendor_price();
                 if (D_00142660_004B8560[0] >= price) {
-                    id = D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id;
+                    id = D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index;
                     if (!D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].b17) {
                         item_give(id);
                         hero_item_request(id);
@@ -250,7 +249,7 @@ void vendor_buy_us(u8 *confirmed, u8 *quantity) {
                         D_L01_00244740_004B8560.changed = 1;
                     }
                     if (D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].b17) {
-                        weapon_buy_mega(D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].id);
+                        weapon_buy_mega(D_L01_00244740_004B8560.slots[D_L01_00244740_004B8560.selected].item_weapon_row_index);
                     }
                     func_L01_00419710_004B8560(D_L01_00244740_004B8560.equipped);
                     D_00142660_004B8560[0] -= price;
@@ -264,15 +263,15 @@ void vendor_buy_us(u8 *confirmed, u8 *quantity) {
                     } else if (D_L01_00244740_004B8560.count - 1 < D_L01_00244740_004B8560.selected) {
                         D_L01_00244740_004B8560.selected = D_L01_00244740_004B8560.count - 1;
                     }
-                    vendor_set_message(func_0037DF98(0x17A));
-                    func_0039FE80(7, 17, D_L01_00244740_004B8560.sound);
+                    vendor_set_message(text_get_us(0x17A));
+                    moby_play_sound_us(7, 17, D_L01_00244740_004B8560.sound);
                 } else {
-                    vendor_set_message(func_0037DF98(0x17B));
-                    func_0039FE80(0, 17, D_L01_00244740_004B8560.sound);
+                    vendor_set_message(text_get_us(0x17B));
+                    moby_play_sound_us(0, 17, D_L01_00244740_004B8560.sound);
                 }
             }
         } else {
-            func_0039FE80(0, 17, D_L01_00244740_004B8560.sound);
+            moby_play_sound_us(0, 17, D_L01_00244740_004B8560.sound);
         }
         D_L01_00244740_004B8560.state = 0;
     }

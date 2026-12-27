@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_00565860 */
 /* `bolt_draw_mp` log (needs -mvu0-use-vf0-vf2: vu0.h vec_sub/vec_add helpers)
@@ -23,7 +25,7 @@ typedef struct {
     vu0_v4 v[4];
     s32 col[4];
     BoltBeamUv uv[4];
-    unsigned long l70, tag, l80, l88;
+    unsigned long unk_70, tag, unk_80, unk_88;
 } BoltBeamQuad;
 
 extern f32 rand_range_signed_mp(f32, f32);
@@ -39,34 +41,34 @@ __asm__(".extern D_L39_0024B558, 4");
 
 /* Draws the bolt between its two points as two camera-facing quads, a wide colored one and a
    thinner pale one, with random width flicker that fades late in its life. */
-void bolt_draw_mp(u8 *moby, vu0_v4 unused)
+void bolt_draw_mp(struct Moby *moby, vu0_v4 unused)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct BoltVars *pvars = moby->pvar;
     BoltBeamQuad s;
     vu0_v4 a, b, c, t, r;
     f32 fade = 0.65f;
     f32 age;
     s32 i, color;
 
-    age = *(f32 *)(pvars + 0x38);
+    age = pvars->age;
     if (age > 32.0f) {
         fade = (1.0f - (age - 32.0f) / 6.0f) * fade;
         if (fade < 0.001f)
             fade = 0.001f;
     }
 
-    vec_sub_ba(&c, pvars, pvars + 0x10);
+    vec_sub_ba(&c, pvars, &pvars->position);
     vec_sub_ba(&a, pvars, &view_camera_mp);
-    vec_sub_ba(&b, pvars + 0x10, &view_camera_mp);
+    vec_sub_ba(&b, &pvars->position, &view_camera_mp);
     vec3_cross(&a, &a, &c);
-    vec_set_length(&a, &a, *(f32 *)(moby + 0x2C) * (rand_range_signed_mp(0.1f, 0.3f) + 0.65f) * fade);
+    vec_set_length(&a, &a, moby->scale * (rand_range_signed_mp(0.1f, 0.3f) + 0.65f) * fade);
     vec3_cross(&b, &b, &c);
-    vec_set_length(&b, &b, *(f32 *)(moby + 0x2C) * (rand_range_signed_mp(0.1f, 0.3f) + 0.65f) * fade);
+    vec_set_length(&b, &b, moby->scale * (rand_range_signed_mp(0.1f, 0.3f) + 0.65f) * fade);
     s.tag = texture_tex0_get(0x3E);
-    s.l80 = 0xFF9000000260UL;
-    s.l70 = 0;
-    s.l88 = ((unsigned long)bolt_beam_alpha_fix_mp << 32) | 0x48;
-    color = *(s32 *)(pvars + 0x44);
+    s.unk_80 = 0xFF9000000260UL;
+    s.unk_70 = 0;
+    s.unk_88 = ((unsigned long)bolt_beam_alpha_fix_mp << 32) | 0x48;
+    color = pvars->color;
     s.col[3] = color;
     s.col[2] = color;
     s.col[1] = color;
@@ -79,23 +81,23 @@ void bolt_draw_mp(u8 *moby, vu0_v4 unused)
     s.v[0] = t = r;
     vec_add_ba(&r, pvars, &a);
     s.v[1] = t = r;
-    vec_sub_ba(&r, pvars + 0x10, &b);
+    vec_sub_ba(&r, &pvars->position, &b);
     s.v[2] = t = r;
-    vec_add_ba(&r, pvars + 0x10, &b);
+    vec_add_ba(&r, &pvars->position, &b);
     s.v[3] = t = r;
     fx_quad_draw(&s, 0, 0);
 
-    vec_sub_ba(&c, pvars, pvars + 0x10);
+    vec_sub_ba(&c, pvars, &pvars->position);
     vec_sub_ba(&a, pvars, &view_camera_mp);
-    vec_sub_ba(&b, pvars + 0x10, &view_camera_mp);
+    vec_sub_ba(&b, &pvars->position, &view_camera_mp);
     vec3_cross(&a, &a, &c);
-    vec_set_length(&a, &a, *(f32 *)(moby + 0x2C) * (rand_range_signed_mp(0.05f, 0.15f) + 0.325f) * fade);
+    vec_set_length(&a, &a, moby->scale * (rand_range_signed_mp(0.05f, 0.15f) + 0.325f) * fade);
     vec3_cross(&b, &b, &c);
-    vec_set_length(&b, &b, *(f32 *)(moby + 0x2C) * (rand_range_signed_mp(0.05f, 0.15f) + 0.325f) * fade);
+    vec_set_length(&b, &b, moby->scale * (rand_range_signed_mp(0.05f, 0.15f) + 0.325f) * fade);
     s.tag = texture_tex0_get(0x3F);
-    s.l80 = 0xFF9000000260UL;
-    s.l70 = 0;
-    s.l88 = ((unsigned long)bolt_beam_alpha_fix_mp << 32) | 0x48;
+    s.unk_80 = 0xFF9000000260UL;
+    s.unk_70 = 0;
+    s.unk_88 = ((unsigned long)bolt_beam_alpha_fix_mp << 32) | 0x48;
     s.col[3] = 0x60DDDDDD;
     s.col[2] = 0x60DDDDDD;
     s.col[1] = 0x60DDDDDD;
@@ -108,9 +110,9 @@ void bolt_draw_mp(u8 *moby, vu0_v4 unused)
     s.v[0] = t = r;
     vec_add_ba(&r, pvars, &a);
     s.v[1] = t = r;
-    vec_sub_ba(&r, pvars + 0x10, &b);
+    vec_sub_ba(&r, &pvars->position, &b);
     s.v[2] = t = r;
-    vec_add_ab(&r, pvars + 0x10, &b);
+    vec_add_ab(&r, &pvars->position, &b);
     s.v[3] = t = r;
     fx_quad_draw(&s, 0, 0);
 }

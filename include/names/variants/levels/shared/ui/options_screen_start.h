@@ -6,10 +6,30 @@
 #define hero_pad_00490050 D_001D52FC_00490050
 #undef video_wide_buffer_00490050
 #define video_wide_buffer_00490050 D_001D5520_00490050
+#undef text_get_l01
+#define text_get_l01 func_L01_0041A878
+#undef image_loader_get
+#define image_loader_get func_L01_00494160
+#undef gui_frame_build
+#define gui_frame_build func_L01_00497C90
 #undef popup_answer_get
 #define popup_answer_get func_L01_00498110_00490050
 #undef gui_screen_set_stopped
 #define gui_screen_set_stopped func_L01_00516090_00490050
+#undef gui_slot_assign
+#define gui_slot_assign func_L01_005176C8
+#undef gui_sprite_set_image_loader_by_id
+#define gui_sprite_set_image_loader_by_id func_L01_00517A80
+#undef gui_sprite_set_fade_frames_by_id
+#define gui_sprite_set_fade_frames_by_id func_L01_00517B28
+#undef gui_container_add_two
+#define gui_container_add_two func_L01_005180C0
+#undef gui_container_add_six
+#define gui_container_add_six func_L01_005182C0
+#undef gui_sprite_create
+#define gui_sprite_create func_L01_00518A28
+#undef gui_outline_create
+#define gui_outline_create func_L01_00518B60
 #undef gui_l01_container_create
 #define gui_l01_container_create func_L01_00518D40_0048FBF0
 

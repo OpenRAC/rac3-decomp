@@ -1,8 +1,8 @@
 #include "common.h"
+#include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l01_001d6740.h"
 
 /* localdecomp:start func_L01_00451580 */
 extern s32 gravity_cylinder_mode[];

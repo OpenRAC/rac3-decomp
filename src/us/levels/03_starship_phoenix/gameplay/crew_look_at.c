@@ -1,29 +1,31 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L03_003AF848 (src/levels/03_starship_phoenix/L03_003AF848.c) */
 /* localdecomp:start func_L03_003ADEE8 */
 #include "vu0.h"
 #include "structs/hero.h"
 extern struct Hero hero_us;
-typedef struct { u8 pad0[0x64]; f32 f64; f32 f68; u8 pad6C[0x80 - 0x6C]; u8 j80[0xE8 - 0x80]; f32 fE8; u8 padEC[0x100 - 0xEC]; vu0_v4 v100; u8 pad110[4]; s32 f114; s32 f118; u8 pad11C[0x144 - 0x11C]; s32 f144; } CrewHeadPvars;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x42 - 0x20]; u8 f42; u8 pad43[0x68 - 0x43]; CrewHeadPvars *f68; u8 pad6C[0xF8 - 0x6C]; f32 fF8; } CrewHeadMoby;
-f32 func_00388800(void *, void *);
-f32 func_00388A28(f32, f32);
-f32 func_00389468(f32, f32);
-f32 func_00388770(void *);
-void func_00388398();
-f32 func_0037E250(f32, f32);
-f32 func_00389380(f32, f32);
-f32 func_003893C8(f32, f32);
-f32 func_003887A0(void *);
-void func_0037E4B8(void *, f32, f32, f32);
+f32 vec_distance_xy_us(void *, void *);
+f32 fast_atan2_us(f32, f32);
+f32 angle_between_us(f32, f32);
+f32 vec_length_us(void *);
+void timer_tick_us();
+f32 rand_range_us(f32, f32);
+f32 angle_add_us(f32, f32);
+f32 angle_sub_us(f32, f32);
+f32 vec_length_xy_us(void *);
+void dir_from_angles_us(void *, f32, f32, f32);
 void joint_layer_drive(void *, void *, s32, f32, f32);
 
-void crew_look_at(void *self) {
-    CrewHeadMoby *a = (CrewHeadMoby *)self;
-    CrewHeadPvars *p = a->f68;
+/* Turns the character's head and upper body. It looks at a forced point, at the hero when he is
+   close and in front, or at a random point picked every few seconds, within angle limits. */
+void crew_look_at_us(struct Moby *self) {
+    struct Moby *a = self;
+    CrewHeadPvars *p = a->pvar;
     vu0_v4 d;
     vu0_q qa, qb;
     vu0_v4 tgt;
@@ -32,48 +34,48 @@ void crew_look_at(void *self) {
     f32 s1 = 0.02f;
     f32 s2 = 0.3f;
 
-    if (a->f42 == 1) {
+    if (a->prev_seq == 1) {
         pitch = 0.0f;
         yaw = pitch;
     } else {
-        if (p->f144 != 0) {
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(a->pos));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p->v100));
+        if (p->unk_144 != 0) {
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(a->position));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p->unk_100));
         } else {
-            if (func_00388800(&a->pos, &hero_us.pos) < 8.0f &&
-                func_00389468(a->fF8, func_00388A28(hero_us.pickup_point.x - a->pos.x, hero_us.pickup_point.y - a->pos.y)) < 1.5707964f) {
-                if (0.01f < func_00388770(&hero_us.vel)) {
-                    p->f114 = 120;
+            if (vec_distance_xy_us(&a->position, &hero_us.pos) < 8.0f &&
+                angle_between_us(a->rotation.z, fast_atan2_us(hero_us.pickup_point.x - a->position.x, hero_us.pickup_point.y - a->position.y)) < 1.5707964f) {
+                if (0.01f < vec_length_us(&hero_us.vel)) {
+                    p->unk_114 = 120;
                 } else {
-                    func_00388398(&p->f114);
+                    timer_tick_us(&p->unk_114);
                 }
-            } else if (p->f114 != 0) {
-                p->f114 = 0;
-                p->v100 = *(vu0_v4 *)&hero_us.pickup_point;
+            } else if (p->unk_114 != 0) {
+                p->unk_114 = 0;
+                p->unk_100 = *(vu0_v4 *)&hero_us.pickup_point;
             }
-            if (((s32 (*)(s32 *))func_00388398)(&p->f118)) {
-                p->f118 = func_0037E250(180.0f, 300.0f);
-                r = func_00389380(a->fF8, func_0037E250(-90.0f, 90.0f) * 0.017453292f);
-                e = func_0037E250(0.0f, 30.0f) * 0.017453292f;
-                func_0037E4B8(&p->v100, 6.0f, r, e);
-                vec_add_ab(&p->v100, &p->v100, &a->pos);
+            if (((s32 (*)(s32 *))timer_tick_us)(&p->unk_118)) {
+                p->unk_118 = rand_range_us(180.0f, 300.0f);
+                r = angle_add_us(a->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
+                e = rand_range_us(0.0f, 30.0f) * 0.017453292f;
+                dir_from_angles_us(&p->unk_100, 6.0f, r, e);
+                vec_add_ab(&p->unk_100, &p->unk_100, &a->position);
             }
-            if (p->f114 != 0) {
+            if (p->unk_114 != 0) {
                 s1 = 0.04f;
                 s2 = 0.3f;
                 tgt = *(vu0_v4 *)&hero_us.pickup_point;
             } else {
-                tgt = p->v100;
+                tgt = p->unk_100;
             }
-            pos = a->pos;
+            pos = a->position;
             pos.z += 2.0f;
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(tgt));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(pos));
         }
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(d) : "j"(qa));
-        yaw = func_003893C8(func_00388A28(d.x, d.y), a->fF8);
-        pitch = -func_00388A28(func_003887A0(&d), d.z);
+        yaw = angle_sub_us(fast_atan2_us(d.x, d.y), a->rotation.z);
+        pitch = -fast_atan2_us(vec_length_xy_us(&d), d.z);
     }
     if (yaw > 1.2217305f) {
         yaw = 1.2217305f;
@@ -85,10 +87,10 @@ void crew_look_at(void *self) {
     } else if (pitch < -0.5235988f) {
         pitch = -0.5235988f;
     }
-    p->f68 = yaw * 0.8f;
-    p->fE8 = yaw * 0.2f;
-    p->f64 = pitch;
+    p->unk_68 = yaw * 0.8f;
+    p->unk_E8 = yaw * 0.2f;
+    p->pitch = pitch;
     joint_layer_drive(a, p, 0, s1, s2);
-    joint_layer_drive(a, p->j80, 1, s1, s2);
+    joint_layer_drive(a, p->layer, 1, s1, s2);
 }
 /* localdecomp:end func_L03_003ADEE8 */

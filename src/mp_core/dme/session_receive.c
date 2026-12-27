@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 #include "structs/mp_dme.h"
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 func_00125F40();
@@ -10,8 +11,7 @@ extern s32 func_00125F40(s32 cause, s32 (*handler)(void), s32 next);
 extern ObjectSlot *dme_stream_at(u32);
 
 /* localdecomp:start dme_find_stream_range */
-/* dme_find_stream_range: Return the first free run of count stream slots or -1 if the search
- * fails. */
+/* Return the first free run of count stream slots or -1 if the search fails. */
 s32 dme_find_stream_range(s32 count) {
     s32 base, slotId, available;
     ObjectSlot *slot;
@@ -58,7 +58,7 @@ typedef struct {
 typedef struct {
     u8 client;
     u8 pad01;
-    u16 id;
+    u16 object_id;
     u8 status;
 } OwnerReply;
 
@@ -121,9 +121,10 @@ extern s32 dme_client_byte(s32 client);
 extern s32 dme_send_control(DmeConnection *, s32, s32, s32, void *);
 
 /* localdecomp:start dme_receive_owner_request */
-/* dme_receive_owner_request: Let the creator decide whether client can claim the session object
- * named by packet. Return 2 bytes consumed or -1 for an invalid session or object. index is
- * unused. */
+/*
+ * Let the creator decide whether client can claim the session object named by packet. Return 2
+ * bytes consumed or -1 for an invalid session or object. index is unused.
+ */
 s32 dme_receive_owner_request(RequestSession *session, s32 index, s32 client, u16 *packet) {
     OwnerReply reply;
     OwnerRequest request;
@@ -149,7 +150,7 @@ s32 dme_receive_owner_request(RequestSession *session, s32 index, s32 client, u1
             entry->owner = client;
             dme_notify_object_update(client, id, -2);
             reply.client = dme_client_byte(client);
-            reply.id = id;
+            reply.object_id = id;
             reply.status = 1;
             dme_send_control(&session->connection, -1, 12, 6, &reply);
         } else {
@@ -159,7 +160,7 @@ s32 dme_receive_owner_request(RequestSession *session, s32 index, s32 client, u1
             request.id = id;
             request.context = session->requestContext;
             reply.client = dme_client_byte(client);
-            reply.id = id;
+            reply.object_id = id;
             status = session->onOwnerRequest(&request);
             if (status == 1) {
                 entry->owner = client;
@@ -169,7 +170,7 @@ s32 dme_receive_owner_request(RequestSession *session, s32 index, s32 client, u1
                     func_0011D534(&event, 0, sizeof(event));
                     event.session = dme_session_api->connection;
                     event.owner = entry->owner;
-                    event.id = id;
+                    event.object_id = id;
                     event.type = status;
                     event.context = session->ownerContext;
                     session->onOwnerChange(&event);
@@ -184,7 +185,7 @@ s32 dme_receive_owner_request(RequestSession *session, s32 index, s32 client, u1
         }
     } else {
         reply.client = dme_client_byte(client);
-        reply.id = id;
+        reply.object_id = id;
         reply.status = 3;
         dme_send_control(&session->connection, client, 12, 6, &reply);
     }
@@ -193,8 +194,10 @@ s32 dme_receive_owner_request(RequestSession *session, s32 index, s32 client, u1
 }
 /* localdecomp:end dme_receive_owner_request */
 /* localdecomp:start dme_receive_owner_reply */
-/* dme_receive_owner_reply: Apply a successful owner grant from reply and report the session
- * result. Return the six bytes consumed. index and client are unused. */
+/*
+ * Apply a successful owner grant from reply and report the session result. Return the six bytes
+ * consumed. index and client are unused.
+ */
 s32 dme_receive_owner_reply(RequestSession *session, s32 index, s32 client, OwnerReply *reply) {
     ObjectOwnerEvent event;
     NetObject *entry;
@@ -203,15 +206,15 @@ s32 dme_receive_owner_reply(RequestSession *session, s32 index, s32 client, Owne
     if (session->onOwnerChange == 0) {
         if (reply->status == 1) {
             owner = reply->client;
-            entry = dme_object_at(reply->id);
+            entry = dme_object_at(reply->object_id);
             if (entry != 0) {
                 entry->owner = owner;
-                dme_notify_object_update(owner, reply->id, -2);
+                dme_notify_object_update(owner, reply->object_id, -2);
             }
         }
     } else {
         if (reply->status == 1) {
-            entry = dme_object_at(reply->id);
+            entry = dme_object_at(reply->object_id);
             if (entry != 0) {
                 owner = reply->client;
                 entry->owner = owner;
@@ -220,7 +223,7 @@ s32 dme_receive_owner_reply(RequestSession *session, s32 index, s32 client, Owne
         func_0011D534(&event, 0, sizeof(event));
         event.session = dme_session_api->connection;
         event.owner = reply->client;
-        event.id = reply->id;
+        event.object_id = reply->object_id;
         event.type = reply->status;
         event.context = session->ownerContext;
         session->onOwnerChange(&event);
@@ -229,8 +232,10 @@ s32 dme_receive_owner_reply(RequestSession *session, s32 index, s32 client, Owne
 }
 /* localdecomp:end dme_receive_owner_reply */
 /* localdecomp:start dme_receive_owner_release */
-/* dme_receive_owner_release: Clear the owner of the session object named by packet and report
- * event 4. Return 2 for an ID or -1 for a null packet. index and client are unused. */
+/*
+ * Clear the owner of the session object named by packet and report event 4. Return 2 for an ID or
+ * -1 for a null packet. index and client are unused.
+ */
 s32 dme_receive_owner_release(RequestSession *session, s32 index, s32 client, u16 *packet) {
     ObjectOwnerEvent event;
     NetObject *entry;
@@ -249,7 +254,7 @@ s32 dme_receive_owner_release(RequestSession *session, s32 index, s32 client, u1
         func_0011D534(&event, 0, sizeof(event));
         event.session = dme_session_api->connection;
         event.owner = entry->owner;
-        event.id = *packet;
+        event.object_id = *packet;
         event.type = 4;
         event.context = session->ownerContext;
         session->onOwnerChange(&event);
@@ -258,9 +263,10 @@ s32 dme_receive_owner_release(RequestSession *session, s32 index, s32 client, u1
 }
 /* localdecomp:end dme_receive_owner_release */
 /* localdecomp:start dme_receive_stream_chunk */
-/* dme_receive_stream_chunk: Set up the stream on connection, buffer packet data if requested and
- * call its type handler for client. Return 12 plus payload length or -1 without a connection.
- * index is unused. */
+/*
+ * Set up the stream on connection, buffer packet data if requested and call its type handler for
+ * client. Return 12 plus payload length or -1 without a connection. index is unused.
+ */
 s32 dme_receive_stream_chunk(DmeConnection *connection, s32 index, s32 client, StreamPacket *packet) {
     s32 host = 0x100;
     u32 freeBytes;
@@ -341,17 +347,21 @@ s32 dme_receive_stream_chunk(DmeConnection *connection, s32 index, s32 client, S
 /* localdecomp:end dme_receive_stream_chunk */
 
 typedef void (*Handler)(void *, u8);
-typedef struct { u8 pad[0xF590]; Handler onClose[16]; Handler completion[16]; } StreamCloseTable;
+typedef struct {
+    /* 0x0000 */ u8 pad[0xF590];
+    /* 0xF590 */ Handler onClose[16];
+    /* 0xF5D0 */ Handler completion[16];
+} StreamCloseTable;
 extern StreamCloseTable *dme_session_api_00173BF0;
-extern void *dme_get_stream_slot(u32);
 extern s32 dme_read_host_index(s32 *, DmeConnection *);
 extern void dme_free_slot(void *);
 extern s32 dme_ring_destroy(DmeRing *);
 
 /* localdecomp:start dme_receive_stream_close */
-/* dme_receive_stream_close: Run the close hook with context and the byte at id. Defer final
- * cleanup for host completions. Return 1 byte consumed or -1 without a connection. unused is
- * unused. */
+/*
+ * Run the close hook with context and the byte at id. Defer final cleanup for host completions.
+ * Return 1 byte consumed or -1 without a connection. unused is unused.
+ */
 s32 dme_receive_stream_close(DmeConnection *connection, s32 unused, void *context, u8 *id) {
     s32 host = 0x100;
     ObjectSlot *entry;
@@ -390,9 +400,10 @@ extern void dme_send_client_status(DmeConnection *connection, s32 target);
 extern void dme_assign_client_ranges(DmeConnection *connection, u32 client, s32 objectCount, s32 streamCount);
 
 /* localdecomp:start dme_receive_join_state */
-/* dme_receive_join_state: Apply the state in payload to its named peer on connection. The host
- * assigns the requested ranges. Return 4 bytes consumed or -1 for invalid client or connection
- * data. index is unused. */
+/*
+ * Apply the state in payload to its named peer on connection. The host assigns the requested
+ * ranges. Return 4 bytes consumed or -1 for invalid client or connection data. index is unused.
+ */
 s32 dme_receive_join_state(DmeConnection *connection, s32 index, u32 client, u8 *payload) {
     DmeClient *peer;
     s32 localId;
@@ -424,12 +435,13 @@ s32 dme_receive_join_state(DmeConnection *connection, s32 index, u32 client, u8 
 }
 /* localdecomp:end dme_receive_join_state */
 
-extern SessionApi *dme_session_api;
 extern void dme_send_client_status(DmeConnection *, s32);
 
 /* localdecomp:start dme_receive_join_order */
-/* dme_receive_join_order: Store the local join order from data if connection has a host and
- * sender is in range. Report four bytes consumed even for ignored messages. */
+/*
+ * Store the local join order from data if connection has a host and sender is in range. Report
+ * four bytes consumed even for ignored messages.
+ */
 s32 dme_receive_join_order(DmeConnection *connection, s32 unused, u32 sender, const u32 *data) {
     u32 host = 0x100;
     DmeClient *local;
@@ -447,7 +459,7 @@ s32 dme_receive_join_order(DmeConnection *connection, s32 unused, u32 sender, co
     if (local == 0) {
         return 4;
     }
-    if (dme_session_api->getHost((s32 *)&host, connection) != 0) {
+    if (dme_session_api->getHost(&host, connection) != 0) {
         return 4;
     }
     if (host != 0x100) {
@@ -465,8 +477,10 @@ typedef struct {
 } DmePeerConfigApi;
 extern DmePeerConfigApi *dme_stream_api;
 
-/* dme_receive_peer_config: Pass the peer settings in packet to the stream service. Return 28
- * bytes consumed or -1 for a missing connection or invalid sender. messageIndex is unused. */
+/*
+ * Pass the peer settings in packet to the stream service. Return 28 bytes consumed or -1 for a
+ * missing connection or invalid sender. messageIndex is unused.
+ */
 s32 dme_receive_peer_config(s32 connection, s32 messageIndex, u32 sender, s32 packet) {
     if (connection == 0) {
         return -1;
@@ -479,11 +493,12 @@ s32 dme_receive_peer_config(s32 connection, s32 messageIndex, u32 sender, s32 pa
 }
 /* localdecomp:end dme_receive_peer_config */
 
-extern SessionApi *dme_session_api;
 
 /* localdecomp:start dme_reserve_object_range */
-/* dme_reserve_object_range: Mark count consecutive free object slots reserved. Return their base,
- * -1 if none fit or 256 for an invalid count. */
+/*
+ * Mark count consecutive free object slots reserved. Return their base, -1 if none fit or 256 for
+ * an invalid count.
+ */
 s32 dme_reserve_object_range(s32 count) {
     s32 base;
     s32 probe;
@@ -525,10 +540,6 @@ typedef struct {
     u16 streamBase;
 } DmeJoinMessage;
 
-extern DmeRuntime *dme_runtime;
-extern s32 dme_read_host_index(s32 *out, DmeConnection *connection);
-extern DmeClient *dme_client_at(DmeConnection *connection, s32 client);
-extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 client);
 extern ClientInfo *dme_alloc_client_info(DmeConnection *connection, s32 client);
 extern s32 dme_reserve_object_range(s32 count);
 extern s32 dme_find_stream_range(s32 count);
@@ -536,8 +547,10 @@ extern s32 dme_send_control(DmeConnection *connection, s32 target, s32 id, s32 s
 extern void dme_ping_client(s32 client);
 
 /* localdecomp:start dme_assign_client_ranges */
-/* dme_assign_client_ranges: As host of connection, send client base IDs for objectCount and
- * streamCount slots. Assign the next join order and issue three timing probes. */
+/*
+ * As host of connection, send client base IDs for objectCount and streamCount slots. Assign the
+ * next join order and issue three timing probes.
+ */
 void dme_assign_client_ranges(DmeConnection *connection, u32 client, s32 objectCount, s32 streamCount) {
     DmeJoinMessage message;
     s32 host;

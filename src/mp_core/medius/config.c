@@ -11,8 +11,7 @@ typedef struct {
 extern MediusNetworkString medius_server_name;
 extern MediusNetworkString medius_server_domain;
 
-/* medius_copy_server_names: Copy the two 64-byte network strings to name and domain for DME
- * setup. Return 0. */
+/* Copy the two 64-byte network strings to name and domain for DME setup. Return 0. */
 s32 medius_copy_server_names(MediusNetworkString *name, MediusNetworkString *domain) {
     *name = medius_server_name;
     *domain = medius_server_domain;

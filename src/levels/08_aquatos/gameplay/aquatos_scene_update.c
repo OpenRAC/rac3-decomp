@@ -4,20 +4,13 @@
 #include "names/levels/level_08.h"
 #include "names/levels/level_10.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/globals_moby.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L08_00407380 */
-typedef int u128_t_407380 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_407380;
-typedef struct {
-    u8 pad0[0x30];
-    s32 mode;
-    s32 timer;
-    u8 pad38[0xC];
-    s16 count;
-    u8 pad46[0x1A0 - 0x46];
-    u8 *mobys[1];
-} PlayingScene;
-extern PlayingScene aquatos_playing_scene;
+extern CutscenePlayback aquatos_playing_scene;
 extern u8 *D_L08_002386F0[];
 extern u8 aquatos_pulse_phase_class_1dee[4];
 extern u8 aquatos_pulse_phase_class_1977[4];
@@ -37,19 +30,19 @@ extern void scene_moby_burst_spawn(s32, void *, s32, s32, s32, s32, s32, s32, s3
 /* from `zeldrin_scene_update` (the same code in level 10) */
 void aquatos_scene_update(void) {
     s32 i;
-    u8 *moby;
+    struct Moby *moby;
     s32 class_id;
     s32 j;
-    V4_407380 offset;
+    vu0_v4 offset;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < aquatos_playing_scene.count; i++) {
-        moby = aquatos_playing_scene.mobys[i];
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
-            *(u16 *)(moby + 0x34) |= 0x800;
+    for (i = 0; i < aquatos_playing_scene.actor_count; i++) {
+        moby = aquatos_playing_scene.actors[i];
+        if (moby != 0 && moby->oclass == 0xE29) {
+            moby->mode_flags |= 0x800;
         }
-        if (*(s16 *)(moby + 0xAA) == 0xD54) {
-            moby[0x63] = 0;
+        if (moby->oclass == 0xD54) {
+            moby->metal_dist = 0;
             for (j = 0; D_L08_002386F0[j] != 0; j++) {
                 if (D_L08_002386F0[j][0x63] != 0) {
                     D_L08_002386F0[j][0x63] = 1;
@@ -61,10 +54,10 @@ void aquatos_scene_update(void) {
         if (moby == 0) {
             continue;
         }
-        class_id = *(s16 *)(moby + 0xAA);
+        class_id = moby->oclass;
         if (class_id == 0xFA0) {
-            if (*(u8 **)(moby + 0x68) != 0) {
-                moby_colour_pulse(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.073303834f);
+            if (moby->pvar != 0) {
+                moby_colour_pulse(moby, (u8 *)moby->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.073303834f);
             }
         } else if (class_id == 0x1DEE || class_id == 0x19BC) {
             moby_colour_pulse(moby, aquatos_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.038397245f);
@@ -77,8 +70,8 @@ void aquatos_scene_update(void) {
         }
     }
     if (level_current == 8) {
-        if (aquatos_playing_scene.mode == 1 && aquatos_playing_scene.timer == 0x2C2) {
-            *(u128_t_407380 *)&offset = 0;
+        if (aquatos_playing_scene.slot == 1 && aquatos_playing_scene.frame == 0x2C2) {
+            *(vu0_q *)&offset = 0;
             offset.x = -0.6f;
             offset.z = -1.0f;
             scene_moby_burst_spawn(2, &offset, 0xF, 5, 0x64, 0x32, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);

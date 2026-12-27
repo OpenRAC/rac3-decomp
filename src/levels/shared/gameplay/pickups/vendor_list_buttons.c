@@ -1,112 +1,30 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
-#include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "names/variants/levels/shared/gameplay/pickups/vendor_list_buttons.h"
+#include "structs/pad.h"
+#include "structs/globals_gameplay.h"
+#include "structs/weapon.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    s32 id;
-    u8 pad4[12];
-    u8 b16;
-    u8 b17;
-    u8 pad18[2];
-} VendorPriceSlot;
-typedef struct {
-    u8 pad0[128];
-    s32 cur;
-    u8 pad84[188];
-    VendorPriceSlot slots[79];
-    u8 pad76C[16];
-    s32 unk77C;
-} VendorScreenState;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPriceRow;
-typedef struct {
-    u8 active;
-    u8 pad[0xEF];
-} Ent4B6DF8;
-typedef struct {
-    s32 id;
-    s32 val;
-    s32 idx;
-    s32 pad;
-} Item_004B7420;
-typedef struct {
-    u8 pad0[320];
-    Item_004B7420 items[96];
-    s32 count;
-} List_004B7420;
-typedef struct {
-    s32 v[5];
-} Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } VendorSaveFlags;
-typedef struct {
-    s32 type;
-    u8 b4;
-    u8 p5[11];
-    u8 b16;
-    u8 p17[2];
-    u8 b19;
-} VendorFlagRow;
-typedef struct {
-    u8 p0[320];
-    VendorFlagRow e[76];
-    u8 p1[1856 - 320 - 76 * 20];
-    s32 count;
-    u8 p2[44];
-    s32 f1904;
-    u8 p3[4];
-    s32 f1912;
-} VendorFlagScreen;
-typedef struct {
-    char pad[1916];
-    s32 v;
-} VendorDiscountScreen;
-typedef struct {
-    s32 id;
-    s32 f4;
-    s32 kind;
-    s32 color;
-    u8 pad[32];
-} Ent4BD808;
 
 /* declared by functions of L01_004BA278.c, which this file was cut from */
-extern VendorScreenState vendor_screen[];
+extern struct VendorScreen vendor_screen[];
 extern u8 item_weapon_rows[];
-extern VendorPricedRow weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern u8 vendor_purchase_made;
-extern char *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 vendor_prev_pressed_buttons;
 extern s32 vendor_armor_entry_chosen;
-extern s32 moby_play_sound(s32, s32, void *);
 extern void vendor_close(void);
 extern s16 armor_worn[];
 extern s32 vendor_skin_worn;
-extern void disc_read_update(s32);
 extern s32 skin_set(s32);
 extern void vendor_skin_list_fill(void);
 extern void armor_change(s32);
-extern s32 *list_widget_get(s32);
-extern void list_widget_update(void *, s32);
 
 /* localdecomp:start func_L01_004BD618 */
-typedef struct { s32 id; u8 b4; u8 p5[13]; u8 b18; u8 b19; } VendorButtonRow;
-typedef struct { s32 a; s32 b; s32 id; s32 d; } VendorButtonItemRow;
-typedef struct {
-    u8 p0[0x28]; s32 f28; u8 p2C[0x24]; s32 f50; u8 p54[8]; s32 f5C; u8 p60[0xC]; s32 f6C; u8 p70[8];
-    s32 f78; u8 p7C[4]; s32 cur; s32 f84; u8 f88; u8 p89[3]; s32 f8C; u8 p90[0xB0];
-    union { VendorButtonRow e[1]; VendorButtonItemRow i[1]; } u;
-    u8 p154[0x5EC]; s32 count; u8 p744[0x10]; s32 cost; u8 f758; u8 p759[3]; s32 f75C; s32 f760;
-} M_4BD618;
-typedef struct { u8 b0; u8 p1[0x37]; u16 h38; u8 p3A[0x4A]; u16 h84; u8 p86[4]; u16 h8A; u8 p8C[0x64]; } VendorButtonWeaponInfo;
 __asm__(".extern D_L01_001DABA0, 4");
 __asm__(".extern D_L01_001DABDC, 1");
 extern u32 vendor_popup_state;
@@ -120,8 +38,8 @@ extern u8 item_owned[];
 extern s32 vendor_close_argument;
 extern u8 vendor_followup_had_argument;
 extern s32 vendor_price(void);
-extern void func_L01_004AABF0(s32, s32, s32);
-extern void func_L01_0041CB70(s32, s32);
+extern void moby_play_sound(s32, s32, s32);
+extern void set_animation_parameter_copy(s32, s32);
 extern void hud_weapon_icon_set(s32, s32);
 extern void hud_weapon_ammo_text(s32, s32);
 extern void hud_weapon_xp_update(s32);
@@ -138,93 +56,93 @@ void vendor_list_buttons(void) {
     s32 item_id;
     VendorButtonRow *row;
 
-    if (((M_4BD618 *)vendor_screen)->f84 == 0 && vendor_popup_state < 2) {
-        if ((*(s32 *)(hero_pad + 0x1C4) & 0x2000) ||
+    if (((VendorListButtonsView *)vendor_screen)->unk_84 == 0 && vendor_popup_state < 2) {
+        if ((hero_pad->menu_pressed & 0x2000) ||
             ((held_frames = vendor_right_hold_frames) >= 16 && held_frames % 10 == 1)) {
-            if (((M_4BD618 *)vendor_screen)->f6C < 57) {
+            if (((VendorListButtonsView *)vendor_screen)->unk_6C < 57) {
                 changed = 0;
-                if (((M_4BD618 *)vendor_screen)->cur < ((M_4BD618 *)vendor_screen)->count - 1) {
-                    ((M_4BD618 *)vendor_screen)->cur++;
+                if (((VendorListButtonsView *)vendor_screen)->cur < ((VendorListButtonsView *)vendor_screen)->count - 1) {
+                    ((VendorListButtonsView *)vendor_screen)->cur++;
                     changed = 1;
                 }
                 if (changed) {
-                    if (((M_4BD618 *)vendor_screen)->f88) {
-                        ((M_4BD618 *)vendor_screen)->f8C = 1;
+                    if (((VendorListButtonsView *)vendor_screen)->unk_88) {
+                        ((VendorListButtonsView *)vendor_screen)->unk_8C = 1;
                         vendor_preview_delay_frames = 4;
                     }
-                    ((M_4BD618 *)vendor_screen)->f6C += 56;
-                    func_L01_004AABF0(1, 0x11, ((M_4BD618 *)vendor_screen)->f28);
-                    if (((M_4BD618 *)vendor_screen)->f78 != -1 && ((M_4BD618 *)vendor_screen)->f50 == 0) {
-                        func_L01_0041CB70(((M_4BD618 *)vendor_screen)->f78, 0);
+                    ((VendorListButtonsView *)vendor_screen)->unk_6C += 56;
+                    moby_play_sound(1, 0x11, ((VendorListButtonsView *)vendor_screen)->unk_28);
+                    if (((VendorListButtonsView *)vendor_screen)->unk_78 != -1 && ((VendorListButtonsView *)vendor_screen)->unk_50 == 0) {
+                        set_animation_parameter_copy(((VendorListButtonsView *)vendor_screen)->unk_78, 0);
                     }
-                    ((M_4BD618 *)vendor_screen)->f78 = -1;
+                    ((VendorListButtonsView *)vendor_screen)->unk_78 = -1;
                 }
             }
         }
-        if ((*(s32 *)(hero_pad + 0x1C4) & 0x8000) ||
+        if ((hero_pad->menu_pressed & 0x8000) ||
             ((held_frames = vendor_left_hold_frames) >= 16 && held_frames % 10 == 1)) {
-            if (((M_4BD618 *)vendor_screen)->f6C >= -56) {
+            if (((VendorListButtonsView *)vendor_screen)->unk_6C >= -56) {
                 changed2 = 0;
-                if (((M_4BD618 *)vendor_screen)->cur > 0) {
-                    ((M_4BD618 *)vendor_screen)->cur--;
+                if (((VendorListButtonsView *)vendor_screen)->cur > 0) {
+                    ((VendorListButtonsView *)vendor_screen)->cur--;
                     changed2 = 1;
                 }
                 if (changed2) {
-                    if (((M_4BD618 *)vendor_screen)->f88) {
-                        ((M_4BD618 *)vendor_screen)->f8C = 1;
+                    if (((VendorListButtonsView *)vendor_screen)->unk_88) {
+                        ((VendorListButtonsView *)vendor_screen)->unk_8C = 1;
                     }
-                    ((M_4BD618 *)vendor_screen)->f6C -= 56;
-                    func_L01_004AABF0(1, 0x11, ((M_4BD618 *)vendor_screen)->f28);
-                    if (((M_4BD618 *)vendor_screen)->f78 != -1 && ((M_4BD618 *)vendor_screen)->f50 == 0) {
-                        func_L01_0041CB70(((M_4BD618 *)vendor_screen)->f78, 0);
+                    ((VendorListButtonsView *)vendor_screen)->unk_6C -= 56;
+                    moby_play_sound(1, 0x11, ((VendorListButtonsView *)vendor_screen)->unk_28);
+                    if (((VendorListButtonsView *)vendor_screen)->unk_78 != -1 && ((VendorListButtonsView *)vendor_screen)->unk_50 == 0) {
+                        set_animation_parameter_copy(((VendorListButtonsView *)vendor_screen)->unk_78, 0);
                     }
-                    ((M_4BD618 *)vendor_screen)->f78 = -1;
+                    ((VendorListButtonsView *)vendor_screen)->unk_78 = -1;
                 }
             }
         }
-        if (*(s32 *)(hero_pad + 0x1C4) & 0x40) {
-            if ((!(vendor_prev_pressed_buttons & 0x40) && ((M_4BD618 *)vendor_screen)->f50 != 3 && ((M_4BD618 *)vendor_screen)->f50 != 5) ||
-                ((*(s32 *)(hero_pad + 0x1C4) & 0x40) && !(vendor_prev_pressed_buttons & 0x40) &&
-                 (((M_4BD618 *)vendor_screen)->f50 == 3 || ((M_4BD618 *)vendor_screen)->f50 == 5) &&
-                 ((M_4BD618 *)vendor_screen)->u.i[((M_4BD618 *)vendor_screen)->cur].b != 0)) {
-                if (((M_4BD618 *)vendor_screen)->f50 != 0) {
+        if (hero_pad->menu_pressed & 0x40) {
+            if ((!(vendor_prev_pressed_buttons & 0x40) && ((VendorListButtonsView *)vendor_screen)->unk_50 != 3 && ((VendorListButtonsView *)vendor_screen)->unk_50 != 5) ||
+                ((hero_pad->menu_pressed & 0x40) && !(vendor_prev_pressed_buttons & 0x40) &&
+                 (((VendorListButtonsView *)vendor_screen)->unk_50 == 3 || ((VendorListButtonsView *)vendor_screen)->unk_50 == 5) &&
+                 ((VendorListButtonsView *)vendor_screen)->u.i[((VendorListButtonsView *)vendor_screen)->cur].b != 0)) {
+                if (((VendorListButtonsView *)vendor_screen)->unk_50 != 0) {
                     goto accept;
                 }
-                if (!((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].b18) {
-                    if (((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].b4 == 0 &&
+                if (!((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].b18) {
+                    if (((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].unk_04 == 0 &&
                         player_bolts[0] >= vendor_price()) {
                         goto accept;
                     }
-                    if (((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].b4 == 1) {
-                        item_id = ((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].id;
-                        if (item_ammo[item_id] < ((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].h8A &&
-                            player_bolts[0] >= ((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].h84) {
+                    if (((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].unk_04 == 1) {
+                        item_id = ((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].item_id;
+                        if (item_ammo[item_id] < ((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].max_ammo &&
+                            player_bolts[0] >= ((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].unk_84) {
                             goto accept;
                         }
                     }
                 }
-                if (((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].b18 == 1 &&
-                    ((M_4BD618 *)vendor_screen)->cost != 0 &&
-                    player_bolts[0] >= ((M_4BD618 *)vendor_screen)->cost) {
+                if (((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].b18 == 1 &&
+                    ((VendorListButtonsView *)vendor_screen)->cost != 0 &&
+                    player_bolts[0] >= ((VendorListButtonsView *)vendor_screen)->cost) {
                 accept:
-                    ((M_4BD618 *)vendor_screen)->f84 = 1;
-                    if (((M_4BD618 *)vendor_screen)->f50 == 3 || ((M_4BD618 *)vendor_screen)->f50 == 5) {
-                        func_L01_004AABF0(0, 0x11, ((M_4BD618 *)vendor_screen)->f28);
+                    ((VendorListButtonsView *)vendor_screen)->unk_84 = 1;
+                    if (((VendorListButtonsView *)vendor_screen)->unk_50 == 3 || ((VendorListButtonsView *)vendor_screen)->unk_50 == 5) {
+                        moby_play_sound(0, 0x11, ((VendorListButtonsView *)vendor_screen)->unk_28);
                     }
                 } else {
-                    func_L01_004AABF0(2, 0x11, ((M_4BD618 *)vendor_screen)->f28);
+                    moby_play_sound(2, 0x11, ((VendorListButtonsView *)vendor_screen)->unk_28);
                 }
             }
         }
-        if (level_current == 3 && ((M_4BD618 *)vendor_screen)->f5C == 0 &&
-            !((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].b18 &&
-            !((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].b19) {
-            row = &((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur];
-            if (row->id != 0x67 && row->id != 0x16 && ((M_4BD618 *)vendor_screen)->f50 == 0 &&
-                (*(s32 *)(hero_pad + 0x1C4) & 0x80)) {
-                ((M_4BD618 *)vendor_screen)->f758 = 1;
-                ((M_4BD618 *)vendor_screen)->f760 = row->id;
-                ((M_4BD618 *)vendor_screen)->f75C = row->id;
+        if (level_current == 3 && ((VendorListButtonsView *)vendor_screen)->unk_5C == 0 &&
+            !((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].b18 &&
+            !((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].b19) {
+            row = &((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur];
+            if (row->item_id != 0x67 && row->item_id != 0x16 && ((VendorListButtonsView *)vendor_screen)->unk_50 == 0 &&
+                (hero_pad->menu_pressed & 0x80)) {
+                ((VendorListButtonsView *)vendor_screen)->unk_758 = 1;
+                ((VendorListButtonsView *)vendor_screen)->unk_760 = row->item_id;
+                ((VendorListButtonsView *)vendor_screen)->unk_75C = row->item_id;
                 if (vendor_close_argument) {
                     vendor_followup_had_argument = 1;
                 }
@@ -232,15 +150,15 @@ void vendor_list_buttons(void) {
                 vendor_close();
             }
         }
-        if (*(s32 *)(hero_pad + 0x1C4) & 0x10) {
+        if (hero_pad->menu_pressed & 0x10) {
             vendor_close();
         }
     }
-    if (((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].b4 == 1) {
-        id = ((M_4BD618 *)vendor_screen)->u.e[((M_4BD618 *)vendor_screen)->cur].id;
-        if (((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[id]].b0 && item_owned[id]) {
-            hud_weapon_icon_set(((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[id]].h38, 0);
-            hud_weapon_ammo_text(item_ammo[id], ((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[id]].h8A);
+    if (((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].unk_04 == 1) {
+        id = ((VendorListButtonsView *)vendor_screen)->u.e[((VendorListButtonsView *)vendor_screen)->cur].item_id;
+        if (((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[id]].unk_00 && item_owned[id]) {
+            hud_weapon_icon_set(((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[id]].sprite, 0);
+            hud_weapon_ammo_text(item_ammo[id], ((VendorButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[id]].max_ammo);
             hud_weapon_xp_update(id);
         }
     }
@@ -248,35 +166,31 @@ void vendor_list_buttons(void) {
 /* localdecomp:end func_L01_004BD618 */
 
 /* localdecomp:start func_L01_004BDBA0 */
-typedef struct { s32 id; u8 b4; u8 p5[13]; u8 b18; u8 b19; } VendorSkinButtonRow;
-typedef struct { s32 a; s32 b; s32 id; s32 d; } VendorSkinButtonItemRow;
 typedef struct {
-    u8 p0[0x28]; s32 f28; u8 p2C[0x24]; s32 f50; u8 p54[8]; s32 f5C; u8 p60[0x18];
-    s32 f78; u8 p7C[4]; s32 cur; s32 f84; u8 f88; u8 p89[3]; s32 f8C; u8 p90[0xB0];
-    union { VendorSkinButtonRow e[1]; VendorSkinButtonItemRow i[1]; } u;
-    u8 p154[0x604]; u8 f758; u8 p759[3]; s32 f75C; s32 f760;
+    u8 unk_00[0x28]; s32 unk_28; u8 unk_2C[0x24]; s32 unk_50; u8 unk_54[8]; s32 unk_5C; u8 unk_60[0x18];
+    s32 unk_78; u8 unk_7C[4]; s32 cur; s32 unk_84; u8 unk_88; u8 unk_89[3]; s32 unk_8C; u8 unk_90[0xB0];
+    union { VendorButtonRow e[1]; VendorButtonItemRow i[1]; } u;
+    u8 unk_154[0x604]; u8 unk_758; u8 unk_759[3]; s32 unk_75C; s32 unk_760;
 } M_4BDBA0;
-typedef struct { u8 b0; u8 p1[0x37]; u16 h38; u8 p3A[0x50]; u16 h8A; u8 p8C[0x64]; } VendorSkinButtonWeaponInfo;
+typedef struct {
+    /* 0x00 */ u8 unk_00;
+    /* 0x01 */ u8 unk_01[0x37];
+    /* 0x38 */ u16 sprite;
+    /* 0x3A */ u8 unk_3A[0x50];
+    /* 0x8A */ u16 max_ammo;
+    /* 0x8C */ u8 unk_8C[0x64];
+} VendorSkinButtonWeaponInfo;
 __asm__(".extern D_001D52FC, 16");
 __asm__(".extern D_001D545C, 16");
 __asm__(".extern D_L01_001DABC8, 1");
 __asm__(".extern D_L01_001DABCC, 4");
 __asm__(".extern D_L01_001DABD0, 4");
 __asm__(".extern D_L01_001DABD8, 4");
-extern s32 func_L01_00498610(s32);
-extern s32 func_L01_00498698(s32);
-extern void func_L01_004990A8(s32, s32);
-extern void func_L01_0041CB70(s32, s32);
+extern s32 list_widget_get(s32);
+extern s32 list_widget_selected_row(s32);
+extern void list_widget_update(s32, s32);
 extern s32 skin_available(s32);
-extern void func_L01_0045FDF0(s32);
-extern void func_L01_004AABF0(s32, s32, s32);
-extern void hud_weapon_icon_set(s32, s32);
-extern void hud_weapon_ammo_text(s32, s32);
-extern void hud_weapon_xp_update(s32);
-extern s32 level_current;
-extern s32 vendor_close_argument;
-extern u8 item_owned[];
-extern s32 item_ammo[];
+extern void disc_read_update(s32);
 
 /* Handles buttons on the skin list: moves the selection through the list widget, Cross equips an
    unlocked skin or starts buying a locked one, Square is handled as on the other lists, and
@@ -287,25 +201,25 @@ void vendor_skin_buttons(void) {
     s32 new_row;
     s32 item_id;
 
-    if (((M_4BDBA0 *)vendor_screen)->f84 == 0) {
+    if (((M_4BDBA0 *)vendor_screen)->unk_84 == 0) {
         changed = 0;
-        old_row = func_L01_00498698(func_L01_00498610(0));
-        func_L01_004990A8(func_L01_00498610(0), *(s32 *)(hero_pad + 0x1C4));
-        new_row = func_L01_00498698(func_L01_00498610(0));
+        old_row = list_widget_selected_row(list_widget_get(0));
+        list_widget_update(list_widget_get(0), hero_pad->menu_pressed);
+        new_row = list_widget_selected_row(list_widget_get(0));
         if (old_row != new_row) {
             ((M_4BDBA0 *)vendor_screen)->cur = new_row;
             changed = 1;
         }
         if (changed) {
-            if (((M_4BDBA0 *)vendor_screen)->f88) {
-                ((M_4BDBA0 *)vendor_screen)->f8C = (((M_4BDBA0 *)vendor_screen)->f50 != 2) ? 1 : 3;
+            if (((M_4BDBA0 *)vendor_screen)->unk_88) {
+                ((M_4BDBA0 *)vendor_screen)->unk_8C = (((M_4BDBA0 *)vendor_screen)->unk_50 != 2) ? 1 : 3;
             }
-            if (((M_4BDBA0 *)vendor_screen)->f78 != -1 && ((M_4BDBA0 *)vendor_screen)->f50 == 0) {
-                func_L01_0041CB70(((M_4BDBA0 *)vendor_screen)->f78, 0);
+            if (((M_4BDBA0 *)vendor_screen)->unk_78 != -1 && ((M_4BDBA0 *)vendor_screen)->unk_50 == 0) {
+                set_animation_parameter_copy(((M_4BDBA0 *)vendor_screen)->unk_78, 0);
             }
-            ((M_4BDBA0 *)vendor_screen)->f78 = -1;
+            ((M_4BDBA0 *)vendor_screen)->unk_78 = -1;
         }
-        if (*(s32 *)(hero_pad + 0x1C4) & 0x40) {
+        if (hero_pad->menu_pressed & 0x40) {
             if (!(vendor_prev_pressed_buttons & 0x40)) {
                 if (skin_available(((M_4BDBA0 *)vendor_screen)->u.i[((M_4BDBA0 *)vendor_screen)->cur].id)) {
                     vendor_purchase_made = 1;
@@ -319,37 +233,37 @@ void vendor_skin_buttons(void) {
                         skin_set(vendor_skin_worn);
                         armor_change(armor_worn[0]);
                     }
-                    func_L01_0045FDF0(1);
+                    disc_read_update(1);
                 } else {
-                    ((M_4BDBA0 *)vendor_screen)->f84 = 1;
+                    ((M_4BDBA0 *)vendor_screen)->unk_84 = 1;
                 }
-                if (((M_4BDBA0 *)vendor_screen)->f50 == 3 || ((M_4BDBA0 *)vendor_screen)->f50 == 5) {
-                    func_L01_004AABF0(0, 0x11, ((M_4BDBA0 *)vendor_screen)->f28);
+                if (((M_4BDBA0 *)vendor_screen)->unk_50 == 3 || ((M_4BDBA0 *)vendor_screen)->unk_50 == 5) {
+                    moby_play_sound(0, 0x11, ((M_4BDBA0 *)vendor_screen)->unk_28);
                 }
             }
         }
-        if (level_current == 3 && ((M_4BDBA0 *)vendor_screen)->f5C == 0 &&
+        if (level_current == 3 && ((M_4BDBA0 *)vendor_screen)->unk_5C == 0 &&
             !((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur].b18 &&
             !((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur].b19) {
-            VendorSkinButtonRow *row = &((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur];
-            if (row->id != 0x67 && row->id != 0x16 && ((M_4BDBA0 *)vendor_screen)->f50 == 0 &&
-                (*(s32 *)(hero_pad + 0x1C4) & 0x80)) {
+            VendorButtonRow *row = &((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur];
+            if (row->item_id != 0x67 && row->item_id != 0x16 && ((M_4BDBA0 *)vendor_screen)->unk_50 == 0 &&
+                (hero_pad->menu_pressed & 0x80)) {
                 vendor_close_argument = 0;
-                ((M_4BDBA0 *)vendor_screen)->f758 = 1;
-                ((M_4BDBA0 *)vendor_screen)->f760 = row->id;
-                ((M_4BDBA0 *)vendor_screen)->f75C = row->id;
+                ((M_4BDBA0 *)vendor_screen)->unk_758 = 1;
+                ((M_4BDBA0 *)vendor_screen)->unk_760 = row->item_id;
+                ((M_4BDBA0 *)vendor_screen)->unk_75C = row->item_id;
                 vendor_close();
             }
         }
-        if (*(s32 *)(hero_pad + 0x1C4) & 0x10) {
+        if (hero_pad->menu_pressed & 0x10) {
             vendor_close();
         }
     }
-    if (((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur].b4 == 1) {
-        item_id = ((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur].id;
-        if (((VendorSkinButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].b0 && item_owned[item_id]) {
-            hud_weapon_icon_set(((VendorSkinButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].h38, 0);
-            hud_weapon_ammo_text(item_ammo[item_id], ((VendorSkinButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].h8A);
+    if (((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur].unk_04 == 1) {
+        item_id = ((M_4BDBA0 *)vendor_screen)->u.e[((M_4BDBA0 *)vendor_screen)->cur].item_id;
+        if (((VendorSkinButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].unk_00 && item_owned[item_id]) {
+            hud_weapon_icon_set(((VendorSkinButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].sprite, 0);
+            hud_weapon_ammo_text(item_ammo[item_id], ((VendorSkinButtonWeaponInfo *)weapon_table_l01)[item_weapon_rows[item_id]].max_ammo);
             hud_weapon_xp_update(item_id);
         }
     }

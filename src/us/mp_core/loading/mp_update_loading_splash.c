@@ -1,24 +1,19 @@
 #include "common.h"
 #include "names/us/mp_core.h"
+#include "structs/mp_loading_types.h"
 
 /* NTSC-U counterpart of func_002960C0 (src/mp_core/loading/splash.c), which config/us/map.tsv does not pair: 75 -> 90, 25 -> 30 (75.0f -> 90.0f, 25.0f -> 30.0f) */
 
 /* localdecomp:start func_U_002960B0 */
-typedef struct {
-    s32 state;
-    s32 timer;
-    s32 f08;
-    s32 f0C;
-    s32 f10;
-    f32 fade;
-} MpSplashState;
-extern MpSplashState mp_splash_state_us __attribute__((section(".sdata")));
+extern MpUpdateLoadingSplashMpSplashState mp_splash_state_us __attribute__((section(".sdata")));
 extern s32 mp_menu_load_state_us[] __attribute__((section(".sdata")));
 extern s32 mp_match_loading_timer_us[];
 extern s32 func_U_00295BC8(void);
 extern s32 func_U_002800C8(s32 *);
 extern void func_U_00295CA0(f32);
 
+/* Run the opening fade, hold and closing delay. Return the loader readiness flag once the final
+   timer expires, or zero while waiting. */
 s32 mp_update_loading_splash_us(s32 a0)
 {
     s32 r = 0;

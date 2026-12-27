@@ -2,9 +2,11 @@
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L05_00413A00 (src/levels/05_daxx/L05_00413A00.c) */
 /* localdecomp:start func_L05_00410D00 */
-typedef struct { int key; int off; } UnlockFlagLink;
+typedef struct {
+    /* 0x00 */ int key;
+    /* 0x04 */ int off;
+} UnlockFlagLink;
 extern UnlockFlagLink daxx_unlock_flag_links[];
 __asm__(".extern D_L05_002D3F40, 16");
 extern unsigned char level_visited_us[8];

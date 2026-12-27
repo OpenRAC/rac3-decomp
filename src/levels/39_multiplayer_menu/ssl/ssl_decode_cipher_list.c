@@ -19,8 +19,10 @@ extern void sk_zero(void *);
 extern s32 sk_push(void *, void *);
 extern void sk_free(void *);
 
-/* ssl_decode_cipher_list: Decode len bytes at cursor using the ssl method. Reuse the output list
- * if supplied. Return the list or null. */
+/*
+ * Decode len bytes at cursor using the ssl method. Reuse the output list if supplied. Return the
+ * list or null.
+ */
 void *ssl_decode_cipher_list(SslCipherCodecSsl *ssl, u8 *cursor, s32 len, void **output) {
     s32 width, offset;
     void *list;
@@ -60,10 +62,6 @@ fail:
 /* localdecomp:end func_L39_004C4270 */
 
 /* localdecomp:start func_L39_004C43D8 */
-/* Best: ee29check.sh 155 diff, but all of it is one shifted instruction: retail loads arg0->f50
- * (lw $v0,0x50($s1)) after the first stores to p and leaves jalr with a nop delay slot; ours hoists
- * the load above the stores into the jalr delay. Everything else lines up (gotos fail/cleanup
- * are the original error-macro shape). Tried p->f0->f50, an s32 field with a cast (worse). */
 typedef struct {
     char _p0[0x50];
     u64 (*default_timeout)(void);
@@ -128,8 +126,6 @@ extern char ssl_ctx_md5_name[];
 extern char ssl_ctx_sha1_name[];
 extern char ssl_ctx_extra_digest_name[];
 extern SslCryptoGlobals *ssl_global_classes(void);
-extern void ERR_put_error(s32, s32, s32, void *, s32);
-extern void *sk_new(void *);
 extern void *CRYPTO_malloc(s32);
 extern void * mp_memset(void *, s32, s32);
 extern s32 ssl_cert_new(void);
@@ -142,8 +138,10 @@ extern s32 ssl_test_algorithms(s32);
 extern void crypto_new_ex_data(s32, SslContextRecord *, void *);
 extern void SSL_CTX_free(SslContextRecord *);
 
-/* ssl_ctx_new: Create an SSL context for method with a session cache, verification store and
- * default ciphers. Return null on failure. */
+/*
+ * Create an SSL context for method with a session cache, verification store and default ciphers.
+ * Return null on failure.
+ */
 SslContextRecord *ssl_ctx_new(SslContextMethod *method) {
     SslContextRecord *ctx;
     s32 ex_class;
@@ -248,15 +246,16 @@ extern void crypto_free_ex_data(s32, void *, void *);
 extern void ssl_ctx_flush_sessions();
 extern void lh_free(void *);
 extern void ssl_dispatch_store_free(void *);
-extern void sk_free(void *);
 extern void ssl_cert_free(void *);
 extern void sk_pop_free(void *, void *);
 extern void ssl_dispatch_name_free();
 extern void ssl_dispatch_cert_free();
 extern void CRYPTO_free(void *);
 
-/* SSL_CTX_free: Release ctx and free its cache, certificates and auxiliary lists when the
- * reference count reaches zero. */
+/*
+ * Release ctx and free its cache, certificates and auxiliary lists when the reference count
+ * reaches zero.
+ */
 void SSL_CTX_free(SslContextRecord *ctx) {
     s32 references;
     s32 ex_class;
@@ -303,8 +302,7 @@ typedef struct SslCtxCertVerifierFields {
     s32 app_arg;
 } SslCtxCertVerifierFields;
 
-/* ssl_ctx_set_cert_verifier: Install the application chain verification callback and argument on
- * ctx. */
+/* Install the application chain verification callback and argument on ctx. */
 void ssl_ctx_set_cert_verifier(SslCtxCertVerifierFields *ctx, s32 callback, s32 argument) {
     ctx->app_verify = callback;
     ctx->app_arg = argument;
@@ -322,8 +320,7 @@ typedef struct {
 
 extern void ssl_dispatch_store_verify(void *, s32);
 
-/* ssl_ctx_set_verify: Set verification mode and callback on ctx and forward the callback to its
- * certificate store. */
+/* Set verification mode and callback on ctx and forward the callback to its certificate store. */
 void ssl_ctx_set_verify(SslCtxVerifyFields *ctx, s32 mode, s32 callback) {
     ctx->verify_mode = mode;
     ctx->verify_callback = callback;
@@ -362,12 +359,13 @@ typedef struct {
 
 extern char ssl_cache_update_lock_source[];
 extern s32 SSL_CTX_add_session(SslCacheContext *, CachedSslSession *);
-extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern void SSL_SESSION_free();
 extern void ssl_ctx_flush_sessions(SslCacheContext *, s32);
 
-/* ssl_update_cache: Cache a newly negotiated session for mode, notify its owner and periodically
- * flush the cache of ssl. */
+/*
+ * Cache a newly negotiated session for mode, notify its owner and periodically flush the cache of
+ * ssl.
+ */
 void ssl_update_cache(SslCacheSsl *ssl, s32 mode) {
     s32 cache_mode;
 
@@ -403,8 +401,10 @@ typedef struct {
     SslSwitchMethodTable *method;
 } SslSwitchMethodSsl;
 
-/* ssl_switch_method: Switch ssl to method and recreate state if the version changes. Return the
- * initialization result. */
+/*
+ * Switch ssl to method and recreate state if the version changes. Return the initialization
+ * result.
+ */
 s32 ssl_switch_method(SslSwitchMethodSsl *ssl, SslSwitchMethodTable *method) {
     s32 ret = 1;
 
@@ -445,8 +445,10 @@ extern s32 bio_write_flag(void *);
 extern s32 bio_special_flag(void *);
 extern s32 bio_retry_reason(void *);
 
-/* SSL_get_error: Classify result for ssl using the error queue, BIO retry flags and close
- * indication. Return the SSL error code. */
+/*
+ * Classify result for ssl using the error queue, BIO retry flags and close indication. Return the
+ * SSL error code.
+ */
 s32 SSL_get_error(SslGetErrorSsl *ssl, s32 result) {
     s32 reason;
     unsigned long error;

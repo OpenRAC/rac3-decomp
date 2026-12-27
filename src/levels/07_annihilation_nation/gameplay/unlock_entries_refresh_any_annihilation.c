@@ -3,16 +3,8 @@
 #include "names/levels/level_03.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    s32 active;
-    s32 pad4;
-    s32 pad8;
-    u32 *list;
-    u32 type;
-    u8 flag;
-    u8 pad15[3];
-} UnlockEntryAny;
 
 /* localdecomp:start func_L07_0049BB68 */
 /* The code of `unlock_entries_refresh_any_phoenix` (Starship Phoenix) with level 7's table: n = i + 1 in every

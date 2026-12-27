@@ -1,68 +1,57 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_13.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L13_003C4AB0 (src/levels/13_holostar_studios_ratchet/L13_003C4AB0.c) */
 #include "vu0.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L13_003C28E8 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3C4AB0;
-typedef struct {
-    char _p0[0x24];
-    f32 f24;
-} C_3C4AB0;
-typedef struct {
-    char _p0[0x10];
-    V4_3C4AB0 v10;
-    char _p20[4];
-    C_3C4AB0 *f24;
-    char _p28[4];
-    f32 f2C;
-    char _p30[0xC0 - 0x30];
-    V4_3C4AB0 vC0;
-} M_3C4AB0;
 
 extern s32 damage_queue_get(void *, s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_L01_0044ED60(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_003886E8(void *, void *, f32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void crate_debris_spawn_us(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern void moby_particle_spray_us(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
-extern void func_003888C8(void *, void *, void *);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern s32 func_L01_0032FE90_003C28E8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_0044EBF8(void *, s32, f32);
-extern void func_003BD360(void *);
+extern void bolts_drop_level(void *, s32, f32);
+extern void moby_remove_us(void *);
 extern u8 D_L13_001D66B0_003C28E8[8];
 __asm__(".extern D_L13_001DEB84, 4");
 __asm__(".extern D_L13_001DEB80_003C28E8, 4");
 extern f32 holostar_breakable_a_spray_size_us;
 extern f32 D_L13_001DEB80_003C28E8;
 
-void holostar_breakable_update_a_us(M_3C4AB0 *m) {
-    V4_3C4AB0 v;
-    V4_3C4AB0 w;
+/* Update of a breakable object: once hit it plays its first sound, throws pieces (mask 0x3F),
+   sprays particles and sets off an explosion at a point in its own frame, drops the level's bolts
+   and deletes itself. */
+void holostar_breakable_update_a_us(HolostarBreakableUpdateBView *m) {
+    vu0_v4 v;
+    vu0_v4 w;
     f32 inv;
 
     if (damage_queue_get(m, -1, 0) == 0) {
         return;
     }
-    func_0039FE80(0, 0, m);
-    func_L01_0044ED60(m, 0x3F, D_L13_001D66B0_003C28E8, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
-    inv = 1.0f / m->f24->f24;
+    moby_play_sound_us(0, 0, m);
+    crate_debris_spawn_us(m, 0x3F, D_L13_001D66B0_003C28E8, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
+    inv = 1.0f / m->unk_24->unk_24;
     *(vu0_q *)&v = 0;
     v.x = 4.4f;
     v.y = 2.9f;
     v.z = 35.0f;
-    func_003886E8(&v, &v, inv);
+    vec_scale_us(&v, &v, inv);
     *(vu0_q *)&w = 0;
     w.z = -0.116666675f;
-    moby_particle_spray_us(m, &v, 0.1f, &w, 0x14, 0, 0, 0.15f, holostar_breakable_a_spray_size_us * inv * m->f2C, 20.0f, 1.0f);
-    func_003886E8(&v, &v, m->f2C);
-    func_003888C8(&v, &v, &m->vC0);
-    vec_add_ab(&v, &v, &m->v10);
-    func_L01_0032FE90_003C28E8((u8 *)&v, 0, 0, 0, 0, 2, 5, 0, D_L13_001DEB80_003C28E8 * inv * m->f2C, 0.0f, 0.0f, 0.0f,
+    moby_particle_spray_us(m, &v, 0.1f, &w, 0x14, 0, 0, 0.15f, holostar_breakable_a_spray_size_us * inv * m->scale, 20.0f, 1.0f);
+    vec_scale_us(&v, &v, m->scale);
+    vec_rotate_by_matrix_us(&v, &v, &m->unk_C0);
+    vec_add_ab(&v, &v, &m->unk_10);
+    func_L01_0032FE90_003C28E8((u8 *)&v, 0, 0, 0, 0, 2, 5, 0, D_L13_001DEB80_003C28E8 * inv * m->scale, 0.0f, 0.0f, 0.0f,
                       0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x27B2F3, 0xBDFFF, 0, 0, 0, 0, 0x7F27B2F3, 0x280BDFFF, 0, 0);
-    func_L01_0044EBF8(m, 1, 0.0f);
-    func_003BD360(m);
+    bolts_drop_level(m, 1, 0.0f);
+    moby_remove_us(m);
 }
 /* localdecomp:end func_L13_003C28E8 */

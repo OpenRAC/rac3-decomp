@@ -4,23 +4,34 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "names/variants/levels/shared/ui/quick_select_update.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/globals_ui.h"
+#include "structs/weapon.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_004D0E90 */
-typedef union { u32 word; u8 bytes[4]; } WidgetColorWord;
-typedef struct { s32 name; u8 pad4[0x14]; s32 weapon; } QuickSelectSlot;
-typedef struct { QuickSelectSlot *slots; } QuickSelectPage;
+typedef union {
+    u32 word;
+    u8 bytes[4];
+} WidgetColorWord;
 typedef struct {
-    u8 active;
-    u8 level;
-    u8 pad2[0x66];
-    s32 max;
-    u8 pad6C[0x18];
-    u16 x84;
-    u8 pad86[0x6A];
-} QuickSelectWeaponEntry;
-typedef struct { u8 data[0x3C]; } Widget3dBlock;
-typedef struct { u8 data[0x30]; } SpriteWidgetBlock;
-typedef struct { u8 data[0x88]; } TweenBlock;
+    /* 0x00 */ s32 name;
+    /* 0x04 */ u8 pad4[0x14];
+    /* 0x18 */ s32 weapon;
+} QuickSelectSlot;
+typedef struct {
+    /* 0x00 */ QuickSelectSlot *slots;
+} QuickSelectPage;
+typedef struct {
+    /* 0x00 */ u8 data[0x3C];
+} Widget3dBlock;
+typedef struct {
+    /* 0x00 */ u8 data[0x30];
+} SpriteWidgetBlock;
+typedef struct {
+    /* 0x00 */ u8 data[0x88];
+} TweenBlock;
 typedef struct {
     u8 pad0[0x78];
     u8 ammoBar[0x58];
@@ -48,7 +59,7 @@ typedef struct {
 extern QuickSelectPage *quick_select_slot_pages_l01[];
 extern u8 camera_setting[];
 extern u8 *hud_object[];
-extern QuickSelectWeaponEntry weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern u8 item_weapon_rows[];
 extern s32 item_xp[];
 extern s32 item_ammo[];
@@ -58,7 +69,7 @@ __asm__(".extern D_L01_001DB718, 4");
 
 /* FAKEMATCH: asm body: whole function (route 2, user-approved last resort). Loop 1's same-register
  * lui/lw loads, its preheader reload registers and the loop-3 order could not be reached from C (47 diffs
- * at best, see the C version kept under #if 0 below and nonmatching/README). Body = retail instructions with
+ * at best, see the C version kept under #if 0 below). Body = retail instructions with
  * symbol names. */
 #if 0 /* C version (47 diffs) */
 /* Updates player idx's quick select ring: fills the eight slots with their weapons' icons,
@@ -189,10 +200,10 @@ void quick_select_update(QuickSelectPanel *self, s32 idx) {
                 
                 /* FAKEMATCH: the empty asms on o (no code) keep mult + addu instead of combine's mtlo + madd, and the 40 of them
                  * bring max_cuid to retail's (gcse hash table 281 buckets; loop 3 over loop.c's hoist threshold at the rerun) */
-                { QuickSelectWeaponEntry *rec = ({ s32 o = item_weapon_rows[item] * 0xF0;
+                { struct WeaponRow *rec = ({ s32 o = item_weapon_rows[item] * 0xF0;
                     __asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));
-                    (QuickSelectWeaponEntry *)((u8 *)weapon_table_l01 + o); });
-                if (rec->active && !item_ammo[item] && rec->x84) {
+                    ((u8 *)weapon_table_l01 + o); });
+                if (rec->is_weapon && !item_ammo[item] && rec->round_price) {
                     u32 color = 0x70202080;
                     level_widget_get_color(&self->slotColors[previous])->word = color;
                 } else {
@@ -844,13 +855,10 @@ __asm__(
 
 /* localdecomp:start func_L01_004D1700 */
 extern s32 message_slots[];
-typedef struct { u8 pad[0xB0]; f32 fB0; } ViewFovSettings;
 typedef struct QuickSelectIconWidget { u8 pad0[0x24]; void (**vptr)(struct QuickSelectIconWidget *); u8 pad28[8]; } QuickSelectIconWidget;
-extern ViewFovSettings fog_flash_view_settings;
-typedef struct { s32 x0; u8 pad4[0x56]; u8 x5A; } PlayerBoltsView;
-typedef struct { u8 pad0[0xB7]; u8 xB7; } S_143950_004D1700;
-extern PlayerBoltsView player_bolts;
-extern S_143950_004D1700 display_is_50hz;
+extern struct FogFlashViewSettings fog_flash_view_settings;
+extern struct PlayerBolts player_bolts;
+extern struct DisplayIs50hz display_is_50hz;
 extern char bolt_separator_apostrophe[];
 extern char bolt_separator_period[];
 extern char bolt_multiplier_format[];
@@ -873,10 +881,10 @@ extern s32 bolt_multiplier_text_x;
 extern s32 bolt_multiplier_text_y;
 extern u32 bolt_multiplier_text_color;
 extern u32 *level_widget_get_color(u8 *);
-extern f32 *level_widget_get_size(u8 *);
+extern f32 *level_widget_get_size(void *);
 extern f32 *level_widget_get_position(u8 *);
 extern void widget3d_widget_draw(u8 *);
-extern void func_L01_004CB540_004D1700(s32);
+extern void quick_select_ring_shown_set(s32);
 extern void packet_set_gs_register(s32, unsigned long);
 extern void sprite_widget_draw(u8 *);
 extern void widget_set_visible(u8 *, s32);
@@ -893,7 +901,7 @@ void hud_player_panel_draw(u8 *panel) {
     char buf[32];
     char buf2[16];
     f32 scale;
-    u8 *p;
+    struct GuiScreenRecord3 *p;
     u8 *q;
     f32 *s;
     s32 n;
@@ -911,9 +919,9 @@ void hud_player_panel_draw(u8 *panel) {
     long tex;
 
     if (message_slots[0] == 0) {
-        scale = fog_flash_view_settings.fB0;
+        scale = fog_flash_view_settings.unk_B0;
         if (scale != 0.62f) {
-            fog_flash_view_settings.fB0 = 0.62f;
+            fog_flash_view_settings.unk_B0 = 0.62f;
             view_projection_setup();
         }
         *level_widget_get_color(panel + 0x244) = quick_select_back_color;
@@ -923,7 +931,7 @@ void hud_player_panel_draw(u8 *panel) {
         *level_widget_get_color(panel + 0x49C) = quick_select_icon_fields_color;
         *level_widget_get_color(panel + 0x550) = quick_select_back_color;
         *level_widget_get_color(panel + 0x58C) = quick_select_trim_color;
-        func_L01_004CB540_004D1700(1);
+        quick_select_ring_shown_set(1);
         packet_set_gs_register(0x47, 0x513F1);
         widget3d_widget_draw(panel + 0x244);
         widget3d_widget_draw(panel + 0x4D8);
@@ -976,11 +984,11 @@ void hud_player_panel_draw(u8 *panel) {
             widget_set_visible(panel + 0x628, 0);
         }
         if (scale != 0.62f) {
-            fog_flash_view_settings.fB0 = scale;
+            fog_flash_view_settings.unk_B0 = scale;
             view_projection_setup();
         }
     }
-    func_L01_004CB540_004D1700(0);
+    quick_select_ring_shown_set(0);
     widget3d_widget_draw(panel + 0x140);
     widget3d_widget_draw(panel + 0x17C);
     text_widget_draw(panel + 0x1D0);
@@ -991,10 +999,10 @@ void hud_player_panel_draw(u8 *panel) {
     y += -10.0f;
     color = *level_widget_get_color(panel + 0x1D0);
     digit_count = 1;
-    for (n = player_bolts.x0; n >= 10; n /= 10) {
+    for (n = player_bolts.bolts; n >= 10; n /= 10) {
         digit_count++;
     }
-    alt = display_is_50hz.xB7 != 3 && display_is_50hz.xB7 != 5;
+    alt = display_is_50hz.language != 3 && display_is_50hz.language != 5;
     if (alt) {
         fmt = bolt_separator_apostrophe;
     } else {
@@ -1008,10 +1016,10 @@ void hud_player_panel_draw(u8 *panel) {
         fy = y + dy;
         p = panel + 0x1D0;
         s = level_widget_get_size(p);
-        tex = *(long *)(p + 0x30);
-        font_print_scaled_no_shadow(color, buf, -1, fx, fy, *s, fx_tex0(tex), *(s32 *)(p + 0x28));
+        tex = p->tex;
+        font_print_scaled_no_shadow(color, buf, -1, fx, fy, *s, fx_tex0(tex), p->unk_28);
     }
-    bolt_multiplier = player_bolts.x5A + 1;
+    bolt_multiplier = player_bolts.unk_5A + 1;
     if (bolt_multiplier >= 2) {
         libc_sprintf(buf2, bolt_multiplier_format, bolt_multiplier);
         multiplier_color = (bolt_multiplier_text_color & 0xFFFFFF) | (color & 0xFF000000);

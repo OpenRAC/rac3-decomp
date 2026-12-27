@@ -14,8 +14,10 @@ typedef struct {
 extern void mp_memset(void *, s32, s32);
 extern s32 mp_create_sema(void *);
 
-/* dnas_create_semaphore: Create a DNAS semaphore with the given initial count, limit and option
- * word. Return its ID or a kernel error. */
+/*
+ * Create a DNAS semaphore with the given initial count, limit and option word. Return its ID or a
+ * kernel error.
+ */
 s32 dnas_create_semaphore(s32 initial, s32 maximum, s32 option)
 {
     DnasSemaphoreParams params;
@@ -29,26 +31,27 @@ s32 dnas_create_semaphore(s32 initial, s32 maximum, s32 option)
 
 /* localdecomp:start func_L39_004B3160 */
 typedef struct {
-    s32 f0;
+    s32 unk_00;
     s32 entry;
     s32 stack;
     s32 stack_size;
     s32 gp;
     s32 priority;
-    s32 f18;
-    s32 f1C;
+    s32 unk_18;
+    s32 unk_1C;
     s32 option;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
+    s32 unk_24;
+    s32 unk_28;
+    s32 unk_2C;
 } DnasThreadParams;
-extern void mp_memset(void *, s32, s32);
 extern s32 mp_create_thread(void *);
 extern s32 thread_start_clean(s32, s32);
 extern void mp_delete_thread(s32);
 
-/* dnas_start_thread: Create a worker on the supplied stack at priority and start it with
- * argument. Return its ID or the error. Delete it if startup fails. */
+/*
+ * Create a worker on the supplied stack at priority and start it with argument. Return its ID or
+ * the error. Delete it if startup fails.
+ */
 s32 dnas_start_thread(s32 entry, s32 stack, s32 stack_size, s32 priority, s32 argument, s32 option) {
     DnasThreadParams params;
     s32 thread_id, result;

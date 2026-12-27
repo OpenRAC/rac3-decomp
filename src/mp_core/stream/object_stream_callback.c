@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_object_stream_callback(void *, long);
 extern void mp_music_start_callback(void *a0, long a1);
 /* --- end of declarations from other files --- */
@@ -33,8 +30,10 @@ extern u8 mp_sound_state[];
 extern u8 mp_stream_state[];
 extern void mp_start_object_stream(s32 a0, s32 a1, s32 a2, void *a3, s32 a4);
 
-/* mp_object_stream_callback: Install handle in the channel at context and its sound slot. Retry
-   the object stream if no handle arrived. */
+/*
+ * Install handle in the channel at context and its sound slot. Retry the object stream if no
+ * handle arrived.
+ */
 void mp_object_stream_callback(void *handle, long context)
 {
     ObjectStream *channel = (ObjectStream *)(u32)context;
@@ -72,11 +71,12 @@ typedef struct MusicState {
     s16 flags;
 } MusicState;
 extern s32 mp_stopping_streams;
-extern u8 mp_stream_state[];
 extern void mp_start_music_pair(s32 a0, s32 a1, s32 a2);
 
-/* mp_music_start_callback: Install the music handle in the channel at context. Retry a failed
-   start unless stream shutdown is underway. */
+/*
+ * Install the music handle in the channel at context. Retry a failed start unless stream shutdown
+ * is underway.
+ */
 void mp_music_start_callback(void *handle, long context)
 {
     MusicChannel *channel = (MusicChannel *)(u32)context;

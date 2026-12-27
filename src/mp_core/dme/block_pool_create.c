@@ -8,8 +8,10 @@ extern s32 dme_heap_alloc(void *, unsigned long);
 extern s32 dme_block_init_head(DmeWriteCursor *);
 
 /* localdecomp:start dme_block_pool_create */
-/* dme_block_pool_create: Allocate a packet pool of the requested size and install an empty
- * block. Return zero or an argument or allocation error. */
+/*
+ * Allocate a packet pool of the requested size and install an empty block. Return zero or an
+ * argument or allocation error.
+ */
 s32 dme_block_pool_create(DmeWriteCursor *pool, u32 size) {
     u8 **storage;
 

@@ -3,10 +3,10 @@
 #include "names/levels/data_18.h"
 #include "names/levels/level_18.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L18_0042D0F0 */
-typedef struct { s32 id; s32 flag_index; } VendorItemLevel;
-extern VendorItemLevel vendor_item_levels[];
+extern struct VendorItemLevels vendor_item_levels[];
 extern u8 level_visited[] __attribute__((section(".sdata")));
 extern u8 tyhrranosis_boss_defeated_flag[];
 extern s32 challenge_mode_active(s32, s32);
@@ -18,9 +18,9 @@ s32 vendor_offers_item_aridia(s32 id, s32 flag_index) {
     s32 i;
     if (challenge_mode_active(id, flag_index) != 0) return 1;
     if (id == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
-    for (i = 0; vendor_item_levels[i].id != 0; i++) {
-        if (id == vendor_item_levels[i].id) {
-            if (vendor_item_levels[i].flag_index == flag_index || level_visited[vendor_item_levels[i].flag_index] != 0) return 1;
+    for (i = 0; vendor_item_levels[i].key != 0; i++) {
+        if (id == vendor_item_levels[i].key) {
+            if (vendor_item_levels[i].level == flag_index || level_visited[vendor_item_levels[i].level] != 0) return 1;
             return 0;
         }
     }

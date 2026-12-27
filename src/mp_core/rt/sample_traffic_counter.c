@@ -5,8 +5,10 @@ extern void rt_sample_traffic_counter(DmeCounter *, u32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start rt_sample_traffic_counter */
-/* rt_sample_traffic_counter: Convert the counter total to a rate per second over the elapsed
- * milliseconds. Update the peak and clear the total. */
+/*
+ * Convert the counter total to a rate per second over the elapsed milliseconds. Update the peak
+ * and clear the total.
+ */
 void rt_sample_traffic_counter(DmeCounter *counter, u32 elapsedMs) {
     if (elapsedMs != 0) {
         counter->rate = (f32)counter->total / ((f32)elapsedMs / 1000.0f);

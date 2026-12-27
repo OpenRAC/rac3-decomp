@@ -2,29 +2,36 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_00690890 */
-/*
- * mp_buddies_screen_enter: Opens the BUDDIES screen (screen 4, vtable `mp_buddies_screen_vtable`) (vtable
- * +0xEC): sets the title BUDDIES (text 0xFC0), the footers (0x124 and 0xCD5), the panels and
- * separators, opens the menu (mp_menu_enter), places the highlight (`mp_menu_highlight_move`) and
- * clears the details panel (`mp_buddies_panel_clear`).
- */
 typedef struct S_00690890_V S_00690890_V;
-typedef struct S_00690890_O { u8 pad[0x60]; S_00690890_V *vt; } S_00690890_O;
+typedef struct S_00690890_O {
+    /* 0x00 */ u8 pad[0x60];
+    /* 0x60 */ S_00690890_V *vt;
+} S_00690890_O;
 struct S_00690890_V {
-    u8 p0[0x1C]; void (*f1C)(S_00690890_O *, s32, s32);
-    u8 p20[0x18]; void (*f38)(S_00690890_O *, f32, f32);
-    u8 p3C[4]; void (*f40)(S_00690890_O *, s32);
-    u8 p44[8]; void (*f4C)(S_00690890_O *, s32, s32);
-    u8 p50[0x1C]; void (*f6C)(S_00690890_O *, s32, void *);
-    u8 p70[0x14]; void (*f84)(S_00690890_O *, s32);
-    u8 p88[8]; void (*f90)(S_00690890_O *, f32);
-    void (*f94)(S_00690890_O *, f32);
-    u8 p98[0x1C]; void (*fB4)(S_00690890_O *);
-    u8 pB8[0x2C]; void (*fE4)(S_00690890_O *, f32);
+    /* 0x00 */ u8 unk_00[0x1C];
+    /* 0x1C */ void (*unk_1C)(S_00690890_O *, s32, s32);
+    /* 0x20 */ u8 unk_20[0x18];
+    /* 0x38 */ void (*unk_38)(S_00690890_O *, f32, f32);
+    /* 0x3C */ u8 unk_3C[4];
+    /* 0x40 */ void (*unk_40)(S_00690890_O *, s32);
+    /* 0x44 */ u8 unk_44[8];
+    /* 0x4C */ void (*unk_4C)(S_00690890_O *, s32, s32);
+    /* 0x50 */ u8 unk_50[0x1C];
+    /* 0x6C */ void (*unk_6C)(S_00690890_O *, s32, void *);
+    /* 0x70 */ u8 unk_70[0x14];
+    /* 0x84 */ void (*unk_84)(S_00690890_O *, s32);
+    /* 0x88 */ u8 unk_88[8];
+    /* 0x90 */ void (*unk_90)(S_00690890_O *, f32);
+    /* 0x94 */ void (*unk_94)(S_00690890_O *, f32);
+    /* 0x98 */ u8 unk_98[0x1C];
+    /* 0xB4 */ void (*unk_B4)(S_00690890_O *);
+    /* 0xB8 */ u8 unk_B8[0x2C];
+    /* 0xE4 */ void (*unk_E4)(S_00690890_O *, f32);
 };
-typedef struct S_00690890_E { s32 a; u8 pad[0x24]; } S_00690890_E;
 
 extern u8 mp_buddies_empty_string[];
 extern f32 mp_buddies_details_bars_y;
@@ -36,7 +43,7 @@ extern f32 mp_buddies_row_text_width;
 __asm__(".extern D_001DC630_sda, 4");
 __asm__(".extern D_001DC640_sda, 4");
 extern f32 D_001DC630_sda, D_001DC640_sda;
-extern S_00690890_E mp_recent_players[];
+extern struct MpRecentPlayers mp_recent_players[];
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
 extern s32 text_get(s32);
@@ -50,7 +57,8 @@ extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 extern void mp_menu_enter(void *);
 extern void mp_buddies_panel_clear(void *);
 
-void mp_buddies_screen_enter(u8 *menu) {
+/* Enters the buddies screen: title, footers, frame, list and details. */
+void mp_buddies_screen_enter(struct MpMenu *menu) {
     void *help_lines[1];
     S_00690890_O **field_ptr;
     S_00690890_O *widget;
@@ -75,52 +83,52 @@ void mp_buddies_screen_enter(u8 *menu) {
     mp_menu_row_bars_set(menu, 2, 10, 0.687f, 0.203f, 0.047f, 0.4f, 0x332299DE);
     mp_menu_enter(menu);
 
-    widget = *(S_00690890_O **)(menu + 0x120); widget->vt->f1C(widget, 1, 0);
-    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f6C(widget, 1, help_lines);
-    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f1C(widget, 2, 0);
-    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f84(widget, 1);
-    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f90(widget, 0.056f);
-    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f94(widget, 0.8f);
-    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->fE4(widget, 0.34f);
-    widget = *(S_00690890_O **)(menu + 0x124); widget->vt->f1C(widget, 1, 0);
+    widget = menu->widget_120; widget->vt->unk_1C(widget, 1, 0);
+    widget = menu->widget_110; widget->vt->unk_6C(widget, 1, help_lines);
+    widget = menu->widget_110; widget->vt->unk_1C(widget, 2, 0);
+    widget = menu->widget_110; widget->vt->unk_84(widget, 1);
+    widget = menu->widget_110; widget->vt->unk_90(widget, 0.056f);
+    widget = menu->widget_110; widget->vt->unk_94(widget, 0.8f);
+    widget = menu->widget_110; widget->vt->unk_E4(widget, 0.34f);
+    widget = menu->widget_124; widget->vt->unk_1C(widget, 1, 0);
 
-    field_ptr = (S_00690890_O **)(menu + 0x124);
+    field_ptr = (S_00690890_O **)&menu->widget_124;
     i = 10;
     scale = 1.0f;
     do {
         i--;
-        widget = *field_ptr; widget->vt->f38(widget, scale, scale);
-        widget = *field_ptr; widget->vt->f40(widget, 1);
-        widget = *field_ptr; widget->vt->f4C(widget, 0x40, 1);
-        widget = *field_ptr; widget->vt->fB4(widget);
+        widget = *field_ptr; widget->vt->unk_38(widget, scale, scale);
+        widget = *field_ptr; widget->vt->unk_40(widget, 1);
+        widget = *field_ptr; widget->vt->unk_4C(widget, 0x40, 1);
+        widget = *field_ptr; widget->vt->unk_B4(widget);
         field_ptr++;
     } while (i >= 0);
 
-    widget = *(S_00690890_O **)(menu + 0x150); widget->vt->f1C(widget, 0, 0);
-    widget = *(S_00690890_O **)(menu + 0x154); widget->vt->f1C(widget, 0, 0);
-    widget = *(S_00690890_O **)(menu + 0x158); widget->vt->f1C(widget, 0, 0);
-    widget = *(S_00690890_O **)(menu + 0x15C); widget->vt->f1C(widget, 0, 0);
-    widget = *(S_00690890_O **)(menu + 0x114); widget->vt->f4C(widget, 0x40, 1);
-    widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f4C(widget, 0x40, 1);
-    widget = *(S_00690890_O **)(menu + 0x11C); widget->vt->f4C(widget, 0x40, 1);
-    widget = *(S_00690890_O **)(menu + 0x120); widget->vt->f4C(widget, 0x40, 1);
+    widget = menu->widget_150; widget->vt->unk_1C(widget, 0, 0);
+    widget = menu->widget_154; widget->vt->unk_1C(widget, 0, 0);
+    widget = menu->widget_158; widget->vt->unk_1C(widget, 0, 0);
+    widget = menu->widget_15C; widget->vt->unk_1C(widget, 0, 0);
+    widget = menu->list; widget->vt->unk_4C(widget, 0x40, 1);
+    widget = menu->widget_118; widget->vt->unk_4C(widget, 0x40, 1);
+    widget = menu->widget_11C; widget->vt->unk_4C(widget, 0x40, 1);
+    widget = menu->widget_120; widget->vt->unk_4C(widget, 0x40, 1);
 
     has_entry = 0;
     j = 0;
     do {
-        s32 found = has_entry | (mp_recent_players[j].a >= 0);
+        s32 found = has_entry | (mp_recent_players[j].id >= 0);
         has_entry = found != 0;
         if (has_entry) break;
         j++;
     } while (j < 11);
     if (has_entry) {
-        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f1C(widget, 3, 0);
-        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f4C(widget, 0x40, 1);
+        widget = menu->widget_118; widget->vt->unk_1C(widget, 3, 0);
+        widget = menu->widget_118; widget->vt->unk_4C(widget, 0x40, 1);
     } else {
-        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f1C(widget, 2, 0);
-        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f4C(widget, 0x40, 0);
+        widget = menu->widget_118; widget->vt->unk_1C(widget, 2, 0);
+        widget = menu->widget_118; widget->vt->unk_4C(widget, 0x40, 0);
     }
     mp_buddies_panel_clear(menu);
-    menu[0x2A8] = 1;
+    menu->unk_2A8 = 1;
 }
 /* localdecomp:end func_L39_00690890 */

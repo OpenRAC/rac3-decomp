@@ -47,7 +47,7 @@ is 0.77 to the A1 root, so A1 and A2 are one routine with different state sets.
 
 ## B. Decider (rac2: `func_L12_002CF7B0`, `func_L08_002D90C8`)
 
-Root: **`func_L09_0051CD50`**: no VU0 at all, and the smallest. The best first target for Opus
+Root: **`func_L09_0051CD50`**: no VU0 at all, and the smallest. The best first target
 among the families.
 
 | Member | Size | VU0 | Places | Similarity | + / - / ~ | Note |
@@ -110,7 +110,7 @@ Root: **`func_L08_004DD0C0`** (smallest, 4 VU0 words). Every other member is the
 `func_L39_004ECE38` (not one function: 11 functions under one catalogue entry), `func_L23_003B1490`
 and the claimed or cross-game ones in the same size range. Their drafts are in `nonmatching/levels/`.
 
-## Order for Opus
+## Order
 
 1. B `func_L09_0051CD50` (no VU0), then port to L02 (0.986) and L04/L08.
 2. C `func_L08_004DD0C0` (4 VU0 words), then L04 (0.949) and the rest.

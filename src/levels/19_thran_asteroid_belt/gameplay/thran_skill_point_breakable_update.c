@@ -2,8 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef struct { f32 x, y, z, w; } V_336A48 __attribute__((aligned(16)));
 
 /* localdecomp:start func_L19_00336A48 */
 __asm__(".extern D_L19_001DCDA0, 4");
@@ -16,43 +18,44 @@ extern u8 thran_breakable_spin_range[8];
 extern u8 thran_breakable_gravity_range[8];
 extern f32 D_L19_001E1010;
 extern f32 D_L19_001D7EC4;
-extern u8 *damage_queue_get(u8 *, s32, s32);
+extern u8 *damage_queue_get(struct Moby *, s32, s32);
 extern f32 vec_distance(void *, void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern void moby_set_state(void *, s32, s32);
-extern void moby_play_sound(s32, s32, u8 *);
-extern void moby_burst_debris_thran(u8 *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
-extern void thran_breakable_burst_particles(u8 *);
+extern void moby_play_sound(s32, s32, struct Moby *);
+extern void moby_burst_debris_thran(struct Moby *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
+extern void thran_breakable_burst_particles(struct Moby *);
 extern void skill_point_award(s32);
 extern s32 timer_tick(void *);
 extern void moby_remove(void *);
 
+
 /* Update of a destructible moby: once unlocked and hit by a suitable damage, from an attacker
    that is far away, unknown or in clear sight, it bursts into pieces and particles, awards skill
    point 0x16, and after 400 ticks restores the global it changed and is deleted. */
-void thran_skill_point_breakable_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    u8 *hit;
-    V_336A48 target_point;
-    V_336A48 *target_ptr;
-    V_336A48 attacker_point;
+void thran_skill_point_breakable_update(struct Moby *moby) {
+    struct ThranVars *pvars = moby->pvar;
+    struct Moby *hit;
+    vu0_v4 target_point;
+    vu0_v4 *target_ptr;
+    vu0_v4 attacker_point;
     s32 accept;
     s32 blocked;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (*(s32 *)pvars == 0) {
-            hit = damage_queue_get(moby, 0x8010000, 0);
+        if (pvars->unk_00 == 0) {
+            hit = (struct Moby *)damage_queue_get(moby, 0x8010000, 0);
             if (hit != 0) {
                 target_ptr = &target_point;
-                target_point = *(V_336A48 *)(moby + 0x10);
+                target_point = *(vu0_v4 *)&moby->position;
                 target_point.z = target_point.z + 0.5f;
                 accept = 1;
-                if (*(u8 **)(hit + 0x20) != 0) {
-                    attacker_point = *(V_336A48 *)(*(u8 **)(hit + 0x20) + 0x10);
+                if (*(u8 **)&hit->state != 0) {
+                    attacker_point = ((ThranSkillPointBreakableUpdateState *)(*(u8 **)&hit->state))->attacker_point;
                     attacker_point.z = attacker_point.z + 0.5f;
                     if (vec_distance(&attacker_point, target_ptr) < 64.0f) {
                         blocked = coll_line(&attacker_point, target_ptr, 2, moby, 0);
@@ -65,22 +68,22 @@ void thran_skill_point_breakable_update(u8 *moby) {
                     moby_set_state(moby, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit = 0xFF;
         break;
     case 2:
         moby_play_sound(0, 0, moby);
         moby_burst_debris_thran(moby, thran_breakable_velocity_range, thran_breakable_spin_range, thran_breakable_gravity_range, 0xFFF, -1, thran_breakable_kept_bangle, 0x10, 0xFFFF, 0xFF, 0);
         thran_breakable_burst_particles(moby);
-        *(s32 *)(pvars + 4) = 0x190;
+        pvars->timer = 0x190;
         skill_point_award(0x16);
         if (thran_breakable_kept_bangle >= 0)
-            *(u16 *)(moby + 0x7C) = (1 << thran_breakable_kept_bangle) | 0x8000;
+            moby->bangles = (1 << thran_breakable_kept_bangle) | 0x8000;
         else
-            *(u16 *)(moby + 0x34) |= 0x41;
+            moby->mode_flags |= 0x41;
         moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (timer_tick(pvars + 4) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             D_L19_001D7EC4 = D_L19_001E1010;
             moby_remove(moby);
         }
@@ -91,8 +94,6 @@ void thran_skill_point_breakable_update(u8 *moby) {
 
 /* localdecomp:start func_L19_00336C58 */
 #include "vu0.h"
-extern f32 D_L19_001D7EC4;
-extern f32 D_L19_001E1010;
 extern void vec_random_direction_length(f32 *, f32, f32);
 extern f32 rand_range(f32, f32);
 extern void moby_scaled_point_world(void *, f32 *, f32, f32, f32);
@@ -100,7 +101,7 @@ extern void particle_spawn_type_60_thran(f32 *, f32 *, s32);
 
 /* Saves D_L19_001D7EC4, sets it to 0.99, and spawns 200 particles at random points above and
    around the moby, each with a random upward velocity. */
-void thran_breakable_burst_particles(u8 *moby)
+void thran_breakable_burst_particles(struct Moby *moby)
 {
     f32 position[4];
     f32 velocity[4];

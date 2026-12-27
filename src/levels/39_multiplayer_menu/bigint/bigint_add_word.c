@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
 /* localdecomp:start func_L39_00511188 */
 typedef struct {
@@ -10,8 +11,10 @@ typedef struct {
 
 extern s32 bigint_grow_keep(s32, S_00511188_Big *);
 
-/* bigint_add_word: Adds one 64 bit word to a big number in place, carrying upwards and growing the number by one word when the carry runs out.
- * Parameters: w the word, b the number. Returns 0 or the grow error. */
+/*
+ * Adds one 64 bit word to a big number in place, carrying upwards and growing the number by one
+ * word when the carry runs out. Parameters: w the word, b the number. Returns 0 or the grow error.
+ */
 s32 bigint_add_word(unsigned long addend, S_00511188_Big *b) {
     unsigned long *words = b->words;
     s32 i;
@@ -42,19 +45,16 @@ s32 bigint_add_word(unsigned long addend, S_00511188_Big *b) {
 /* localdecomp:end func_L39_00511188 */
 
 /* localdecomp:start func_L39_00511268 */
-typedef struct {
-    s32 cap;
-    s32 n;
-    unsigned long *d;
-} BigNum;
 
-extern s32 bigint_grow_discard(s32, BigNum *);
-extern s32 bigint_trim(s32, BigNum *);
+extern s32 bigint_grow_discard(s32, BigintAddWordBigNum *);
+extern s32 bigint_trim(s32, BigintAddWordBigNum *);
 extern void mem_copy_checked(void *, void *, s32);
 
-/* bigint_sub: Subtracts two big numbers: r = a - b, with borrow propagation. When b is larger than a it returns 0x109. The result length is trimmed.
- * Parameters: a, b the operands, r the result. */
-s32 bigint_sub(BigNum *a, BigNum *b, BigNum *r)
+/*
+ * Subtracts two big numbers: r = a - b, with borrow propagation. When b is larger than a it
+ * returns 0x109. The result length is trimmed. Parameters: a, b the operands, r the result.
+ */
+s32 bigint_sub(BigintAddWordBigNum *a, BigintAddWordBigNum *b, BigintAddWordBigNum *r)
 {
     s32 a_words, b_words, i, j, borrow, status;
     unsigned long *a_digits, *b_digits, *r_digits;
@@ -117,13 +117,16 @@ s32 bigint_sub(BigNum *a, BigNum *b, BigNum *r)
 
 /* localdecomp:start func_L39_00511480 */
 typedef struct {
-    s32 unk0;
+    s32 unk_00;
     s32 count;
     unsigned long *words;
 } S_00511480_Big;
 
-/* bigint_sub_word: Subtracts one 64 bit word from a big number in place, borrowing from higher words and shrinking its length when the top word becomes zero. Underflow gives 0x109.
- * Parameters: arg0 the word, arg1 the number. */
+/*
+ * Subtracts one 64 bit word from a big number in place, borrowing from higher words and shrinking
+ * its length when the top word becomes zero. Underflow gives 0x109. Parameters: arg0 the word,
+ * arg1 the number.
+ */
 s32 bigint_sub_word(unsigned long subtrahend, S_00511480_Big *num) {
     unsigned long *words = num->words;
     s32 i;

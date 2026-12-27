@@ -2,7 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_39_MULTIPLAYER_MENU_GAMEPLAY_DES3_SET_DECRYPT_KEY_H
 #define UYA_NAMES_VARIANTS_LEVELS_39_MULTIPLAYER_MENU_GAMEPLAY_DES3_SET_DECRYPT_KEY_H
 
-#undef des_set_key_decrypt_004F5750
-#define des_set_key_decrypt_004F5750 func_L39_004F63B8_004F5750
+#undef des_set_key_decrypt
+#define des_set_key_decrypt func_L39_004F63B8_004F5750
 
 #endif

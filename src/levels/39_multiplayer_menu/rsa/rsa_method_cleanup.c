@@ -28,8 +28,7 @@ typedef struct RsaContext_004E3060 {
     RsaKey_004E3060 *key;
 } RsaContext_004E3060;
 
-/* rsa_method_cleanup: Release the integers and per-prime arithmetic contexts held by ctx and
- * return zero. */
+/* Release the integers and per-prime arithmetic contexts held by ctx and return zero. */
 s32 rsa_method_cleanup(RsaContext_004E3060 *ctx) {
     RsaKey_004E3060 *key = ctx->key;
     s32 count;
@@ -114,15 +113,23 @@ extern s32 method_select_and_call(void *, RsaBigNum *, s32, s32, void *);
 extern u8 rsa_private_attr_ids[];
 extern u8 rsa_public_attr_ids[];
 
-/* rsa_method_init: Load RSA key records from attrs into ctx and prepare the public and private
- * method state as available. Return zero or a setup error. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x10C];
+    /* 0x10C */ s32 options;
+} RsaMethodCleanupBnctx;
+
+
+/*
+ * Load RSA key records from attrs into ctx and prepare the public and private method state as
+ * available. Return zero or a setup error.
+ */
 s32 rsa_method_init(RsaMethodContext *ctx, void *attrs) {
     s32 i;
     RsaInitAttribute *attr;
     s32 cursor;
     s32 status;
     RsaKeyState *key;
-    void *bnctx;
+    RsaMethodCleanupBnctx *bnctx;
     s32 count;
     RsaBigNum *primes;
     void **monts;
@@ -162,7 +169,7 @@ s32 rsa_method_init(RsaMethodContext *ctx, void *attrs) {
     if (bnctx == 0) {
         goto out;
     }
-    *(s32 *)((u8 *)bnctx + 0x10C) = key->options;
+    bnctx->options = key->options;
     /* The private attribute set supplies three integer slots per prime. */
     if (ctx->flags & 4) {
         i = 0;

@@ -3,7 +3,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 
-typedef struct { u8 pad[0x5C0]; } PadState;
+typedef struct {
+    /* 0x000 */ u8 pad[0x5C0];
+} PadState;
 
 /* localdecomp:start func_L01_00461818 */
 extern PadState pad_states[];

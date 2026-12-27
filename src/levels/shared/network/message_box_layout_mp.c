@@ -4,6 +4,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_006025F0 */
 __asm__(".extern D_L39_00241120, 16");
@@ -11,9 +12,6 @@ extern s32 *mp_local_player_count;
 extern s32 font_index_mp;
 extern f32 mp_split_text_width_table[] __attribute__((section(".sdata")));
 
-typedef struct {
-    u8 *l[30];
-} MpMessageBoxLines;
 
 typedef struct {
     f32 *pos;
@@ -31,9 +29,11 @@ typedef struct {
     MpMessageBoxLines lines;
 } MpMessageBoxLayout;
 
-/* Places a message box at (x, y) and breaks its text into lines at bytes of value 1, recording
-   the line count and widest line width. mode picks how width is measured (split screen scales
-   it); a4 is stored at +0x198, probably a display time. */
+/*
+ * Places a message box at (x, y) and breaks its text into lines at bytes of value 1, recording the
+ * line count and widest line width. mode picks how width is measured (split screen scales it); a4
+ * is stored, probably a display time.
+ */
 void message_box_layout_mp(MpMessageBoxLayout *box, s32 mode, f32 x, f32 y, s32 duration) {
     extern void mp_memset(void *, s32, s32);
     extern void font_select(s32);

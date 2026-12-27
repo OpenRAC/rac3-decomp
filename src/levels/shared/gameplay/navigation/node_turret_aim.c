@@ -2,13 +2,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_0055F8D8 */
 #include "vu0.h"
-typedef struct { f32 x, y, z; s32 w; } __attribute__((aligned(16))) V_0055F8D8;
 typedef struct {
     u8 pad0[0x1F8];
-    f32 f1F8[1];
+    f32 unk_1F8[1];
 } T_0055F8D8;
 __asm__(".extern D_L39_0024B3E0, 4");
 __asm__(".extern D_L39_0024B3FC, 4");
@@ -29,11 +30,11 @@ extern f32 vec_length_xy(void *);
 /* Computes the turret's aim yaw and pitch towards its target, leading a moving hero by his
    velocity scaled by distance over shot speed; turrets with pvars +0x230 set (probably the
    anti-vehicle ones) have their pitch clamped. */
-void node_turret_aim(void *turret, u8 *vars) {
-    V_0055F8D8 muzzle;
-    V_0055F8D8 aim_point;
-    V_0055F8D8 delta;
-    V_0055F8D8 target_pos;
+void node_turret_aim(void *turret, struct NodeTurretAimRecord *vars) {
+    NodeTurretAimView muzzle;
+    NodeTurretAimView aim_point;
+    NodeTurretAimView delta;
+    NodeTurretAimView target_pos;
     u8 *guber;
     u8 *ratchet;
     f32 shot_speed;
@@ -42,13 +43,13 @@ void node_turret_aim(void *turret, u8 *vars) {
     s32 i;
 
     ratchet = 0;
-    target_pos.x = ((f32 *)*(void **)(vars + 0x220))[0] * 0.0009765625f;
-    target_pos.y = ((f32 *)*(void **)(vars + 0x220))[1] * 0.0009765625f;
-    target_pos.z = ((f32 *)*(void **)(vars + 0x220))[2] * 0.0009765625f;
+    target_pos.x = ((f32 *)vars->moby)[0] * 0.0009765625f;
+    target_pos.y = ((f32 *)vars->moby)[1] * 0.0009765625f;
+    target_pos.z = ((f32 *)vars->moby)[2] * 0.0009765625f;
     target_pos.w = 0;
     moby_point_position(turret, 2, &muzzle);
     aim_point = target_pos;
-    guber = moby_get_guber(*(void **)(vars + 0x220));
+    guber = moby_get_guber(vars->moby);
     if (guber != 0 && (guber[3] & 0xF) == 0) {
         ratchet = guber;
     }
@@ -57,10 +58,10 @@ void node_turret_aim(void *turret, u8 *vars) {
         if (vec_distance_squared(&target_pos, &muzzle) < 4.0f) {
             shot_speed = 15.0f;
         }
-        shot_speed = shot_speed + shot_speed * *(f32 *)(vars + 0x218);
-        i = *(s32 *)(vars + 0x22C);
+        shot_speed = shot_speed + shot_speed * vars->unk_218;
+        i = vars->unk_22C;
         if (i >= 0) {
-            team_bonus = mp_score_table.f1F8[i];
+            team_bonus = mp_score_table.unk_1F8[i];
         } else {
             team_bonus = 0.0f;
         }
@@ -70,14 +71,14 @@ void node_turret_aim(void *turret, u8 *vars) {
         vec_add_ab(&aim_point, &aim_point, &delta);
     }
     vec_sub_ab(&delta, &aim_point, &muzzle);
-    *(f32 *)(vars + 0x210) = angle_add(fast_atan2(delta.x, delta.y), node_turret_yaw_offset * 0.017453292f);
-    *(f32 *)(vars + 0x214) = -fast_atan2(vec_length_xy(&delta), delta.z);
-    if (*(s32 *)(vars + 0x230) != 0) {
-        if (node_turret_pitch_max < *(f32 *)(vars + 0x214)) {
-            *(f32 *)(vars + 0x214) = node_turret_pitch_max;
+    vars->angle = angle_add(fast_atan2(delta.x, delta.y), node_turret_yaw_offset * 0.017453292f);
+    vars->unk_214 = -fast_atan2(vec_length_xy(&delta), delta.z);
+    if (vars->unk_230 != 0) {
+        if (node_turret_pitch_max < vars->unk_214) {
+            vars->unk_214 = node_turret_pitch_max;
         }
-        if (*(f32 *)(vars + 0x214) < node_turret_pitch_min) {
-            *(f32 *)(vars + 0x214) = node_turret_pitch_min;
+        if (vars->unk_214 < node_turret_pitch_min) {
+            vars->unk_214 = node_turret_pitch_min;
         }
     }
 }

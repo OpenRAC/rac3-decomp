@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_select_transition_movie(void);
 extern void mp_queue_transition_copy(void);
 /* --- end of declarations from other files --- */
@@ -13,8 +10,10 @@ extern u32 mp_seen_movies[];
 extern s32 mp_transition_movie_id;
 extern s32 mp_transition_source();
 extern s32 mp_transition_destination();
-/* mp_queue_transition_movie: Match source and destination levels, allowing -1 as a wildcard.
-   Return 1 and store the movie ID if the movie is unseen, otherwise return 0. */
+/*
+ * Match source and destination levels, allowing -1 as a wildcard. Return 1 and store the movie ID
+ * if the movie is unseen, otherwise return 0.
+ */
 s32 mp_queue_transition_movie(s32 source, s32 destination, u32 movieId) {
     u32 wordIndex;
     if (source == -1 || mp_transition_source() == source) {
@@ -33,8 +32,10 @@ s32 mp_queue_transition_movie(s32 source, s32 destination, u32 movieId) {
 /* localdecomp:start mp_select_transition_movie */
 extern s32 mp_queue_transition_movie_00295D68(s32, s32, s32);
 extern u8 mp_enable_departure_movie;
-/* mp_select_transition_movie: Test the special routes through level 8 first. Otherwise try
-   movie 17 on entry or, when enabled, movie 18 on departure. */
+/*
+ * Test the special routes through level 8 first. Otherwise try movie 17 on entry or, when enabled,
+ * movie 18 on departure.
+ */
 void mp_select_transition_movie(void) {
     if (mp_queue_transition_movie_00295D68(0x1C, 8, 0)) return;
     if (mp_queue_transition_movie_00295D68(8, 8, 0)) return;
@@ -53,8 +54,10 @@ extern u32 *mp_packet_cursor;
 extern u8 mp_display_copy_packet[];
 extern u8 mp_display_copy_trailer[];
 extern s32 mp_transition_copy_preamble;
-/* mp_queue_transition_copy: Append three DMA references for the alternate transition copy. Each
-   DIRECT command sends its referenced packet to the GS. */
+/*
+ * Append three DMA references for the alternate transition copy. Each DIRECT command sends its
+ * referenced packet to the GS.
+ */
 void mp_queue_transition_copy(void) {
     mp_packet_cursor[0] = 0x30000002;
     mp_packet_cursor[1] = (u32)&mp_transition_copy_preamble;
@@ -80,8 +83,7 @@ LINKER_REMNANT("asm/mp_core/remnants", func_00295F18);
 extern void mp_load_transition_scene(s32, s32);
 extern void mp_fade_out(s32);
 extern s32 mp_timed_transition_frames;
-/* mp_start_timed_transition: Load the scene and start a 250-frame countdown after fading out.
-   Return 1. */
+/* Load the scene and start a 250-frame countdown after fading out. Return 1. */
 s32 mp_start_timed_transition(void) {
     mp_load_transition_scene(0, 0);
     mp_fade_out(5);
@@ -96,8 +98,10 @@ extern s32 func_00280088(s32 *);
 void mp_update_transition_fade(s16, s32, s32, s32);
 extern u8 mp_timed_transition_frames_00295F58;
 
-/* mp_update_timed_transition: Tick the countdown and apply 12-frame fades at each end of the
-   250-frame scene. Return whether the timer has expired. */
+/*
+ * Tick the countdown and apply 12-frame fades at each end of the 250-frame scene. Return whether
+ * the timer has expired.
+ */
 s32 mp_update_timed_transition(void) {
     s32 expired;
 
@@ -108,8 +112,7 @@ s32 mp_update_timed_transition(void) {
 /* localdecomp:end mp_update_timed_transition */
 
 /* localdecomp:start func_00295FA8 */
-/* mp_timed_transition_finish_stub: Empty routine following the timed scene update. It does no
-   cleanup. */
+/* Empty routine following the timed scene update. It does no cleanup. */
 void func_00295FA8(void) {
 }
 /* localdecomp:end func_00295FA8 */

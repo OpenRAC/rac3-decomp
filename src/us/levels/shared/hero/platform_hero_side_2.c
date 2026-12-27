@@ -1,25 +1,22 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L05_003615D8 (src/levels/shared/L05_00360A10.c): 0.02 -> 0.0166667 */
+/*
+ * NTSC-U version of `moving_platform_start_puffs` in src/levels/shared/hero/platform_hero_side.c.
+ * Constants changed from PAL to NTSC-U: 0.02 -> 0.0166667.
+ */
 #include "vu0.h"
-extern void func_003888C8(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_003BF6A8(void *, f32);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E1D8(s32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec_jitter_us(void *, f32);
+extern f32 rand_range_us(f32, f32);
+extern s32 rand_below_us(s32);
 extern u8 *particle_spawn_type_56(void *, void *, void *, s32, s32);
 extern vu0_v4 D_L05_001E2700_00360338;
 
 /* localdecomp:start func_L05_00360338 */
-extern void func_003888C8(void *, void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_003BF6A8(void *, f32);
-extern f32 func_0037E250(f32, f32);
-extern s32 func_0037E1D8(s32);
-extern u8 *particle_spawn_type_56(void *, void *, void *, s32, s32);
-extern vu0_v4 D_L05_001E2700_00360338;
 __asm__(".extern D_L05_001DD950_00360338, 8");
 extern u8 D_L05_001DD950_00360338[8];
 __asm__(".extern D_L05_001DD990, 8");
@@ -48,17 +45,17 @@ void moving_platform_start_puffs_us(u8 *a0) {
     s32 i;
 
     *(vu0_q *)&r = 0;
-    func_003888C8(&p, moving_platform_start_puff_offset_us, a0 + 0xC0);
+    vec_rotate_by_matrix_us(&p, moving_platform_start_puff_offset_us, a0 + 0xC0);
     vec_add_ba(&p, a0 + 0x10, &p);
     vec_sub_ab(&d, &D_L05_001E2700_00360338, &p);
-    func_00388830(&d, &d, D_L05_001DD980_00360338);
+    vec_set_length_us(&d, &d, D_L05_001DD980_00360338);
     vec_add_ab(&p, &p, &d);
     for (i = 0; i < moving_platform_start_puff_count_us; i++) {
-        func_003BF6A8(&p, moving_platform_start_puff_jitter_us);
-        r.x = func_0037E250(D_L05_001DD970_00360338, moving_platform_start_puff_speed_max_us) * 0.0166666675f;
-        r.y = func_0037E250(D_L05_001DD970_00360338, moving_platform_start_puff_speed_max_us) * 0.0166666675f;
-        r.z = func_0037E250(moving_platform_start_puff_rise_min_us, moving_platform_start_puff_rise_max_us) * 0.0166666675f;
-        particle_spawn_type_56(&p, &r, D_L05_001DD950_00360338, func_0037E1D8(2), func_0037E1D8(3) - 1);
+        vec_jitter_us(&p, moving_platform_start_puff_jitter_us);
+        r.x = rand_range_us(D_L05_001DD970_00360338, moving_platform_start_puff_speed_max_us) * 0.0166666675f;
+        r.y = rand_range_us(D_L05_001DD970_00360338, moving_platform_start_puff_speed_max_us) * 0.0166666675f;
+        r.z = rand_range_us(moving_platform_start_puff_rise_min_us, moving_platform_start_puff_rise_max_us) * 0.0166666675f;
+        particle_spawn_type_56(&p, &r, D_L05_001DD950_00360338, rand_below_us(2), rand_below_us(3) - 1);
     }
 }
 /* localdecomp:end func_L05_00360338 */

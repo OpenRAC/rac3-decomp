@@ -9,9 +9,10 @@ extern s32 debug_format_float(Out_127BC0 out, s32 a1, s32 *a2, double value);
 extern char mp_debug_lower_hex[];
 extern char mp_debug_upper_hex[];
 
-/* debug_vformat: Decode format and arguments for the debug console or a bounded buffer. Pass
- * characters to emit with cookie and remaining space. Send a final NUL and return the
- * preceding output count. */
+/*
+ * Decode format and arguments for the debug console or a bounded buffer. Pass characters to emit
+ * with cookie and remaining space. Send a final NUL and return the preceding output count.
+ */
 s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format, char *arguments)
 {
     char buffer[32];
@@ -58,7 +59,7 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
                 format++;
                 flags |= 0x20;
                 if (*format == '*') {
-                    index = (arguments += 8, *(s32 *)(arguments - 8));
+                    index = (arguments += 8, ((s32 *)arguments)[-2]);
                     precision = index >= -1 ? index : -1;
                     goto reswitch;
                 }
@@ -87,11 +88,11 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
                 goto reswitch;
             case 'o':
                 if (flags & 0x40) {
-                    magnitude = (arguments += 8, *(u64 *)(arguments - 8));
+                    magnitude = (arguments += 8, ((u64 *)arguments)[-1]);
                 } else if (flags & 0x80) {
-                    magnitude = (u16)(arguments += 8, *(u32 *)(arguments - 8));
+                    magnitude = (u16)(arguments += 8, ((u32 *)arguments)[-2]);
                 } else {
-                    magnitude = (arguments += 8, *(u32 *)(arguments - 8));
+                    magnitude = (arguments += 8, ((u32 *)arguments)[-2]);
                 }
                 cursor = end;
                 if (magnitude == 0) {
@@ -128,11 +129,11 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
                 }
             hex:
                 if (flags & 0x40) {
-                    magnitude = (arguments += 8, *(u64 *)(arguments - 8));
+                    magnitude = (arguments += 8, ((u64 *)arguments)[-1]);
                 } else if (flags & 0x80) {
-                    magnitude = (u16)(arguments += 8, *(u32 *)(arguments - 8));
+                    magnitude = (u16)(arguments += 8, ((u32 *)arguments)[-2]);
                 } else {
-                    magnitude = (arguments += 8, *(u32 *)(arguments - 8));
+                    magnitude = (arguments += 8, ((u32 *)arguments)[-2]);
                 }
                 cursor = end;
                 if (magnitude == 0) {
@@ -152,11 +153,11 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
             case 'd':
             case 'i':
                 if (flags & 0x40) {
-                    signedValue = (arguments += 8, *(s64 *)(arguments - 8));
+                    signedValue = (arguments += 8, ((s64 *)arguments)[-1]);
                 } else if (flags & 0x80) {
-                    signedValue = (s16)(arguments += 8, *(s32 *)(arguments - 8));
+                    signedValue = (s16)(arguments += 8, ((s32 *)arguments)[-2]);
                 } else {
-                    signedValue = (arguments += 8, *(s32 *)(arguments - 8));
+                    signedValue = (arguments += 8, ((s32 *)arguments)[-2]);
                 }
                 cursor = end;
                 if (signedValue >= 0) {
@@ -189,11 +190,11 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
                 break;
             case 'u':
                 if (flags & 0x40) {
-                    magnitude = (arguments += 8, *(u64 *)(arguments - 8));
+                    magnitude = (arguments += 8, ((u64 *)arguments)[-1]);
                 } else if (flags & 0x80) {
-                    magnitude = (u16)(arguments += 8, *(u32 *)(arguments - 8));
+                    magnitude = (u16)(arguments += 8, ((u32 *)arguments)[-2]);
                 } else {
-                    magnitude = (arguments += 8, *(u32 *)(arguments - 8));
+                    magnitude = (arguments += 8, ((u32 *)arguments)[-2]);
                 }
                 cursor = end;
                 if (magnitude == 0) {
@@ -211,7 +212,7 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
                 break;
             case 'e':
             case 'f':
-                number = (arguments += 8, *(double *)(arguments - 8));
+                number = (arguments += 8, ((double *)arguments)[-1]);
                 if (number == 0.0f) {
                     count += emit(cookie, &remaining, '0');
                 } else {
@@ -219,7 +220,7 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
                 }
                 goto next;
             case 's': {
-                char *string = (arguments += 8, *(char **)(arguments - 8));
+                char *string = (arguments += 8, ((char **)arguments)[-2]);
 
                 if (string == 0) {
                     emit(cookie, &remaining, '(');
@@ -247,7 +248,7 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
             }
             case 'c':
                 cursor = end;
-                magnitude = (char)(arguments += 8, *(s32 *)(arguments - 8));
+                magnitude = (char)(arguments += 8, ((s32 *)arguments)[-2]);
                 flags |= 0x100;
                 precision = 1;
                 *cursor-- = magnitude;
@@ -255,7 +256,7 @@ s32 debug_vformat(Out_127BC0 emit, s32 cookie, s32 remaining, const char *format
                 length = end - cursor;
                 break;
             case 'p':
-                magnitude = (arguments += 8, *(u32 *)(arguments - 8));
+                magnitude = (arguments += 8, ((u32 *)arguments)[-2]);
                 digitTable = mp_debug_lower_hex;
                 cursor = end;
                 if (magnitude == 0) {

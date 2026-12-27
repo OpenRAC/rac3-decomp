@@ -6,8 +6,6 @@
 #define pad_player D_001D52FC_003A3740
 #undef cheat_big_clank
 #define cheat_big_clank D_001D5470_003A2DC8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef mtap_get_connection
 #define mtap_get_connection func_12EBB8
 #undef sce_pad_read

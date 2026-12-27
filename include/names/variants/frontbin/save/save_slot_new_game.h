@@ -2,11 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SAVE_SAVE_SLOT_NEW_GAME_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SAVE_SAVE_SLOT_NEW_GAME_H
 
-#undef front_end_active_003B6910
-#define front_end_active_003B6910 D_001D5BDC_003B6910
+#undef front_end_active
+#define front_end_active D_001D5BDC_003B6910
 #undef save_card_next_step_g
 #define save_card_next_step_g D_001D8A40_g
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

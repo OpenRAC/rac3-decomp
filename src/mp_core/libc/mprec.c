@@ -38,7 +38,7 @@ typedef union {
         u32 low;
         u32 high;
     } word;
-} NormalizedDouble_11E280;
+} NormalizedDouble;
 
 typedef union {
     double value64;
@@ -51,13 +51,15 @@ extern double func_001319E8(double, double);
 extern const s32 mp_small_powers_of_five[];
 
 /* localdecomp:start decimal_alloc */
-/* decimal_alloc: Return a cleared integer header with capacity for two to the power sizeClass
- * words. Reuse a free entry in context or allocate one. Return null on failure. */
+/*
+ * Return a cleared integer header with capacity for two to the power sizeClass words. Reuse a free
+ * entry in context or allocate one. Return null on failure.
+ */
 Bigint *decimal_alloc(BigintContext *context, s32 sizeClass) {
     s32 capacity;
     Bigint *number;
     if (context->freeLists == 0) {
-        context->freeLists = (Bigint **)calloc_r(context, 4, 16);
+        context->freeLists = calloc_r(context, 4, 16);
         if (context->freeLists == 0) {
             return 0;
         }
@@ -66,7 +68,7 @@ Bigint *decimal_alloc(BigintContext *context, s32 sizeClass) {
         context->freeLists[sizeClass] = number->next;
     } else {
         capacity = 1 << sizeClass;
-        number = (Bigint *)calloc_r(context, 1, 0x18 + (capacity - 1) * 4);
+        number = calloc_r(context, 1, 0x18 + (capacity - 1) * 4);
         if (number == 0) {
             return 0;
         }
@@ -79,7 +81,7 @@ Bigint *decimal_alloc(BigintContext *context, s32 sizeClass) {
 /* localdecomp:end decimal_alloc */
 
 /* localdecomp:start decimal_recycle */
-/* decimal_recycle: Push number onto the free list for its size class in context. Ignore null. */
+/* Push number onto the free list for its size class in context. Ignore null. */
 void decimal_recycle(BigintContext *context, Bigint *number) {
     if (number != 0) {
         Bigint **lists = context->freeLists;
@@ -90,8 +92,10 @@ void decimal_recycle(BigintContext *context, Bigint *number) {
 /* localdecomp:end decimal_recycle */
 
 /* localdecomp:start decimal_multiply_add */
-/* decimal_multiply_add: Multiply number by multiplier and add addend in place. Return the
- * result, replacing the original allocation through context if the carry needs another word. */
+/*
+ * Multiply number by multiplier and add addend in place. Return the result, replacing the original
+ * allocation through context if the carry needs another word.
+ */
 Bigint *decimal_multiply_add(BigintContext *context, Bigint *number, s32 multiplier, s32 addend) {
     s32 index, used;
     u32 *cursor, low;
@@ -111,7 +115,7 @@ Bigint *decimal_multiply_add(BigintContext *context, Bigint *number, s32 multipl
     if (addend) {
         if (used >= number->capacity) {
             larger = decimal_alloc(context, number->sizeClass + 1);
-            func_0011D380((char *)&larger->sign, (char *)&number->sign, number->used * sizeof(s32) + 2 * sizeof(s32));
+            func_0011D380(&larger->sign, &number->sign, number->used * sizeof(s32) + 2 * sizeof(s32));
             decimal_recycle(context, number);
             number = larger;
         }
@@ -123,8 +127,10 @@ Bigint *decimal_multiply_add(BigintContext *context, Bigint *number, s32 multipl
 /* localdecomp:end decimal_multiply_add */
 
 /* localdecomp:start decimal_from_digits */
-/* decimal_from_digits: Build an integer in context from digits in text. Start with firstNine
- * and skip the decimal point after beforePoint digits. Return the new integer. */
+/*
+ * Build an integer in context from digits in text. Start with firstNine and skip the decimal point
+ * after beforePoint digits. Return the new integer.
+ */
 Bigint *decimal_from_digits(BigintContext *context, const char *text, s32 beforePoint, s32 digits, u32 firstNine) {
     Bigint *number;
     s32 index, sizeClass;
@@ -184,8 +190,9 @@ s32 func_0011D9D8(u32 word)
 /* localdecomp:end func_0011D9D8 */
 
 /* localdecomp:start strip_trailing_zeros */
-/* strip_trailing_zeros: Shift the word at value right past its low zero bits and return their
- * count. Return 32 for zero. */
+/*
+ * Shift the word at value right past its low zero bits and return their count. Return 32 for zero.
+ */
 s32 strip_trailing_zeros(u32 *value) {
     s32 count;
     u32 word = *value;
@@ -230,7 +237,7 @@ s32 strip_trailing_zeros(u32 *value) {
 /* localdecomp:end strip_trailing_zeros */
 
 /* localdecomp:start decimal_from_word */
-/* decimal_from_word: Allocate and return an integer in context with value as its only word. */
+/* Allocate and return an integer in context with value as its only word. */
 Bigint *decimal_from_word(BigintContext *context, u32 value) {
     Bigint *number = decimal_alloc(context, 1);
 
@@ -241,8 +248,10 @@ Bigint *decimal_from_word(BigintContext *context, u32 value) {
 /* localdecomp:end decimal_from_word */
 
 /* localdecomp:start decimal_multiply */
-/* decimal_multiply: Return a new product of left and right in context. Accumulate half words
- * to keep the partial products in 32 bits. */
+/*
+ * Return a new product of left and right in context. Accumulate half words to keep the partial
+ * products in 32 bits.
+ */
 Bigint *decimal_multiply(BigintContext *context, Bigint *left, Bigint *right) {
     Bigint *product;
     s32 sizeClass, leftSize, rightSize, productSize;
@@ -279,7 +288,7 @@ Bigint *decimal_multiply(BigintContext *context, Bigint *left, Bigint *right) {
                 carry = low >> 16;
                 high = (*cursor++ >> 16) * factor + (*output >> 16) + carry;
                 carry = high >> 16;
-                (((u16 *)output)[1] = (u16)high, ((u16 *)output)[0] = (u16)low, output++);
+                (((u16 *)output)[1] = high, ((u16 *)output)[0] = low, output++);
             } while (cursor < leftEnd);
             *output = carry;
         }
@@ -291,7 +300,7 @@ Bigint *decimal_multiply(BigintContext *context, Bigint *left, Bigint *right) {
             do {
                 low = (*cursor & 0xffff) * factor + (*output >> 16) + carry;
                 carry = low >> 16;
-                (((u16 *)output)[1] = (u16)low, ((u16 *)output)[0] = (u16)high, output++);
+                (((u16 *)output)[1] = low, ((u16 *)output)[0] = high, output++);
                 high = (*cursor++ >> 16) * factor + (*output & 0xffff) + carry;
                 carry = high >> 16;
             } while (cursor < leftEnd);
@@ -305,8 +314,10 @@ Bigint *decimal_multiply(BigintContext *context, Bigint *left, Bigint *right) {
 }
 /* localdecomp:end decimal_multiply */
 /* localdecomp:start decimal_scale_fives */
-/* decimal_scale_fives: Multiply number by five to the given exponent. Cache successive
- * squares in context and return the possibly replaced number. */
+/*
+ * Multiply number by five to the given exponent. Cache successive squares in context and return
+ * the possibly replaced number.
+ */
 Bigint *decimal_scale_fives(BigintContext *context, Bigint *number, s32 exponent) {
     Bigint *product, *factor, *square;
     s32 remainder;
@@ -341,8 +352,9 @@ Bigint *decimal_scale_fives(BigintContext *context, Bigint *number, s32 exponent
 /* localdecomp:end decimal_scale_fives */
 
 /* localdecomp:start decimal_shift_left */
-/* decimal_shift_left: Shift number left by shift bits. Return the new integer and recycle the
- * old storage in context. */
+/*
+ * Shift number left by shift bits. Return the new integer and recycle the old storage in context.
+ */
 Bigint *decimal_shift_left(BigintContext *context, Bigint *number, s32 shift) {
     Bigint *result;
     s32 words, required, sizeClass, count;
@@ -391,8 +403,10 @@ Bigint *decimal_shift_left(BigintContext *context, Bigint *number, s32 shift) {
 /* localdecomp:end decimal_shift_left */
 
 /* localdecomp:start decimal_compare */
-/* decimal_compare: Compare integer magnitudes by length and then from the high word down.
- * Return negative, zero or positive for left below, equal to or above right. */
+/*
+ * Compare integer magnitudes by length and then from the high word down. Return negative, zero or
+ * positive for left below, equal to or above right.
+ */
 s32 decimal_compare(Bigint *left, Bigint *right)
 {
     u32 *leftWord;
@@ -424,8 +438,10 @@ s32 decimal_compare(Bigint *left, Bigint *right)
 /* localdecomp:end decimal_compare */
 
 /* localdecomp:start decimal_subtract */
-/* decimal_subtract: Return left minus right as a new signed magnitude in context. Subtract
- * the smaller magnitude from the larger and record the sign separately. */
+/*
+ * Return left minus right as a new signed magnitude in context. Subtract the smaller magnitude
+ * from the larger and record the sign separately.
+ */
 Bigint *decimal_subtract(BigintContext *context, Bigint *left, Bigint *right)
 {
     s32 order;
@@ -443,7 +459,7 @@ Bigint *decimal_subtract(BigintContext *context, Bigint *left, Bigint *right)
 
     order = decimal_compare(left, right);
     if (!order) {
-        result = (Bigint *)decimal_alloc(context, 0);
+        result = decimal_alloc(context, 0);
         result->used = 1;
         result->words[0] = 0;
         return result;
@@ -456,7 +472,7 @@ Bigint *decimal_subtract(BigintContext *context, Bigint *left, Bigint *right)
     } else {
         order = 0;
     }
-    result = (Bigint *)decimal_alloc(context, left->sizeClass);
+    result = decimal_alloc(context, left->sizeClass);
     result->sign = order;
     leftCount = left->used;
     leftWord = left->words;
@@ -471,8 +487,8 @@ Bigint *decimal_subtract(BigintContext *context, Bigint *left, Bigint *right)
         borrow = low >> 16;
         high = (*leftWord++ >> 16) - (*rightWord++ >> 16) + borrow;
         borrow = high >> 16;
-        ((u16 *)output)[1] = (u16)high;
-        ((u16 *)output)[0] = (u16)low;
+        ((u16 *)output)[1] = high;
+        ((u16 *)output)[0] = low;
         output++;
     } while (rightWord < rightEnd);
     while (leftWord < leftEnd) {
@@ -480,8 +496,8 @@ Bigint *decimal_subtract(BigintContext *context, Bigint *left, Bigint *right)
         borrow = low >> 16;
         high = (*leftWord++ >> 16) + borrow;
         borrow = high >> 16;
-        ((u16 *)output)[1] = (u16)high;
-        ((u16 *)output)[0] = (u16)low;
+        ((u16 *)output)[1] = high;
+        ((u16 *)output)[0] = low;
         output++;
     }
     while (!*--output) {
@@ -493,8 +509,10 @@ Bigint *decimal_subtract(BigintContext *context, Bigint *left, Bigint *right)
 /* localdecomp:end decimal_subtract */
 
 /* localdecomp:start double_ulp */
-/* double_ulp: Return the spacing between adjacent doubles at the magnitude of value. Clamp
- * the spacing to the smallest subnormal. */
+/*
+ * Return the spacing between adjacent doubles at the magnitude of value. Clamp the spacing to the
+ * smallest subnormal.
+ */
 f64 double_ulp(f64 value) {
     DoubleBits source;
     DoubleBits spacing;
@@ -524,10 +542,12 @@ f64 double_ulp(f64 value) {
 /* localdecomp:end double_ulp */
 
 /* localdecomp:start decimal_normalize */
-/* decimal_normalize: Return the leading bits of number as a double in the range from one up
- * to two. Store the bit length of its top word in exponent. */
+/*
+ * Return the leading bits of number as a double in the range from one up to two. Store the bit
+ * length of its top word in exponent.
+ */
 f64 decimal_normalize(Bigint *number, s32 *exponent) {
-    NormalizedDouble_11E280 result;
+    NormalizedDouble result;
     u32 *cursor, *base;
     u32 top, middle, tail;
     s32 shift;
@@ -558,16 +578,17 @@ done:
 /* localdecomp:end decimal_normalize */
 
 /* localdecomp:start decimal_unpack_double */
-/* decimal_unpack_double: Split the magnitude of value into an odd integer and a binary
- * exponent. Return the integer allocated in context and store its significant bit count in
- * bits. */
+/*
+ * Split the magnitude of value into an odd integer and a binary exponent. Return the integer
+ * allocated in context and store its significant bit count in bits.
+ */
 Bigint *decimal_unpack_double(BigintContext *context, double value, s32 *exponent, s32 *bits) {
     UnpackedDoubleWords parts;
     Bigint *number;
     s32 biasedExponent, count, zeros;
     u32 *words, low, high;
     parts.value64 = value;
-    number = (Bigint *)decimal_alloc(context, 1);
+    number = decimal_alloc(context, 1);
     words = number->words;
     high = parts.parts[1] & 0xFFFFF;
     parts.parts[1] &= 0x7FFFFFFF;
@@ -600,8 +621,10 @@ Bigint *decimal_unpack_double(BigintContext *context, double value, s32 *exponen
 }
 /* localdecomp:end decimal_unpack_double */
 /* localdecomp:start decimal_ratio */
-/* decimal_ratio: Return an approximate double quotient of numerator and denominator by
- * scaling their normalized leading words. */
+/*
+ * Return an approximate double quotient of numerator and denominator by scaling their normalized
+ * leading words.
+ */
 double decimal_ratio(Bigint *numerator, Bigint *denominator) {
     UnpackedDoubleWords top, bottom;
     s32 shift, topBits, bottomBits;

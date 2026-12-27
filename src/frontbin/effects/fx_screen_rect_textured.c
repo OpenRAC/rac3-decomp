@@ -1,40 +1,37 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/effects/fx_screen_rect_textured.h"
+#include "structs/frontbin_records.h"
+#include "vu0.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-typedef int u128_t __attribute__((mode(TI)));
 extern void fx_screen_rect_textured(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
-typedef int Q_3869E8 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3869E8;
 extern s32 front_dma_cursor;
-extern Q_3869E8 fx_screen_rect_textured_giftag_0038B120[];
+extern vu0_q fx_screen_rect_textured_giftag_0038B120[];
 extern s32 front_screen_offset_x, front_screen_offset_y;
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
+
+
 /* localdecomp:start func_0038B120 */
-/* Stores a + b in out with the vector unit; x, y and z are added and w comes from a. */
-/* PROVISIONAL, VU0 j-constraint form. */
-/* Needs -mvu0-use-vf0-vf2. Saves $ra and $s0-$s6 with sq (config/frontbin/sq_ra_funcs.txt),
-   so 38B120.c's flag line has no -fopt-stack. */
-static __inline__ void vadd_3869E8(V_3869E8 *out, V_3869E8 *a, V_3869E8 *b) {
-    Q_3869E8 x, y;
+/*
+ * Stores a + b in out with the vector unit; x, y and z are added and w comes from a. Needs
+ * -mvu0-use-vf0-vf2. Saves $ra and $s0-$s6 with sq (config/frontbin/sq_ra_funcs.txt), so
+ * 38B120.c's flag line has no -fopt-stack.
+ */
+static __inline__ void vadd_3869E8(vu0_v4 *out, vu0_v4 *a, vu0_v4 *b) {
+    vu0_q x, y;
     __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*a));
     __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*b));
     __asm__("vadd.xyz %0, %0, %1" : "+j"(x) : "j"(y));
     __asm__("sqc2 %1, %0" : "=m"(*out) : "j"(x));
 }
 /* Stores a - b in out with the vector unit; x, y and z are subtracted and w comes from a. */
-static __inline__ void vsub_3869E8(V_3869E8 *out, V_3869E8 *a, V_3869E8 *b) {
-    Q_3869E8 x, y;
+static __inline__ void vsub_3869E8(vu0_v4 *out, vu0_v4 *a, vu0_v4 *b) {
+    vu0_q x, y;
     __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*a));
     __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*b));
     __asm__("vsub.xyz %0, %0, %1" : "+j"(x) : "j"(y));
@@ -44,7 +41,7 @@ static __inline__ void vsub_3869E8(V_3869E8 *out, V_3869E8 *a, V_3869E8 *b) {
    center of the rectangle at (x, y). The texture rectangle starts at texel (u, v) and is du by
    dv; color is the vertex color and tex the texture register value. */
 void fx_screen_rect_textured_rotated(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 du, s32 dv, f32 angle, long color, long tex) {
-    V_3869E8 down_axis, side_axis, center, corner[4];
+    vu0_v4 down_axis, side_axis, center, corner[4];
     s32 half_width, half_height, u_right, v1, u_left, uw4, v_top, v_bottom;
     long depth;
     long *data;
@@ -70,12 +67,12 @@ void fx_screen_rect_textured_rotated(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s
     vsub_3869E8(&corner[1], &corner[1], &side_axis);
     vsub_3869E8(&corner[0], &center, &down_axis);
     vadd_3869E8(&corner[0], &corner[0], &side_axis);
-    *(s32 *)(front_dma_cursor + 0) = 0x10000007;
-    *(s32 *)(front_dma_cursor + 4) = 0;
-    *(s32 *)(front_dma_cursor + 8) = 0;
-    *(s32 *)(front_dma_cursor + 0xC) = 0x50000007;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_00 = 0x10000007;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_04 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_08 = 0;
+    *(s32 *)&((FrontDmaCursorData *)front_dma_cursor)->unk_0C = 0x50000007;
     front_dma_cursor += 0x10;
-    *(Q_3869E8 *)front_dma_cursor = fx_screen_rect_textured_giftag_0038B120[0];
+    *(vu0_q *)front_dma_cursor = fx_screen_rect_textured_giftag_0038B120[0];
     front_dma_cursor += 0x10;
     data = (long *)front_dma_cursor;
     data[0] = tex;
@@ -102,7 +99,7 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 uw, s
 {
   u8 *tag;
   u8 *p;
-  u8 *q;
+  struct FxScreenRectRecord2 *q;
   s32 offset_x;
   s32 offset_y;
   long left;
@@ -130,23 +127,23 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 uw, s
   v_bottom = (v + vh) << 20;
   u_left = u << 4;
   v_top = v << 20;
-  *((u128_t *) (tag + 0x10)) = *((u128_t *) fx_screen_rect_textured_giftag);
+  *((vu0_q *) (tag + 0x10)) = *((vu0_q *) fx_screen_rect_textured_giftag);
   bottom = ((long) ((((y + h) << 4) + offset_y) - 8)) << 16;
   p = (u8 *) front_dma_cursor;
   q = p + 0x10;
   front_dma_cursor = (s32) q;
   *((long *) (p + 0x10)) = tex;
-  *((long *) (q + 8)) = 0x154;
-  *((long *) (q + 0x18)) = v_top + u_left;
-  *((long *) (q + 0x20)) = (left | top) | depth;
-  *((long *) (q + 0x28)) = v_top + u_right;
-  *((long *) (q + 0x30)) = (right | top) | depth;
-  *((long *) (q + 0x38)) = v_bottom + u_left;
-  *((long *) (q + 0x40)) = (left | bottom) | depth;
-  *((long *) (q + 0x48)) = v_bottom + u_right;
-  *((long *) (q + 0x10)) = color;
-  *((long *) (q + 0x50)) = (right | bottom) | depth;
-  *((long *) (q + 0x58)) = 0;
+  *((long *) (&q->unk_08)) = 0x154;
+  *((long *) (&q->unk_18)) = v_top + u_left;
+  *((long *) (&q->unk_20)) = (left | top) | depth;
+  *((long *) (&q->unk_28)) = v_top + u_right;
+  *((long *) (&q->unk_30)) = (right | top) | depth;
+  *((long *) (&q->unk_38)) = v_bottom + u_left;
+  *((long *) (&q->unk_40)) = (left | bottom) | depth;
+  *((long *) (&q->unk_48)) = v_bottom + u_right;
+  *((long *) (&q->color)) = color;
+  *((long *) (&q->unk_50)) = (right | bottom) | depth;
+  q->unk_58 = 0;
   front_dma_cursor = front_dma_cursor + 0x60;
 }
 /* localdecomp:end func_0038B4D0 */

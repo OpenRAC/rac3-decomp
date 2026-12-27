@@ -1,21 +1,28 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/gui_update_hooks.h"
+#include "structs/movie_types.h"
+#include "structs/globals_render.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void gui_draw_hooks(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003AF850 */
 typedef s32 (*FN_A9EF0)();
-typedef struct { FN_A9EF0 a; s32 b; } HudGuiUpdateHook;
-typedef struct { u8 pad[0x24DD0]; void (*update_callback)(); u8 padA[0x14]; FN_A9EF0 veto_callback; u8 padB[4]; HudGuiUpdateHook hooks_a[4]; HudGuiUpdateHook hooks_b[3]; } HudGuiUpdateView;
+typedef struct {
+    /* 0x00 */ FN_A9EF0 a;
+    /* 0x04 */ s32 b;
+} HudGuiUpdateHook;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24DD0];
+    /* 0x24DD0 */ void (*update_callback)();
+    /* 0x24DD4 */ u8 padA[0x14];
+    /* 0x24DE8 */ FN_A9EF0 veto_callback;
+    /* 0x24DEC */ u8 padB[4];
+    /* 0x24DF0 */ HudGuiUpdateHook hooks_a[4];
+    /* 0x24E10 */ HudGuiUpdateHook hooks_b[3];
+} HudGuiUpdateView;
 extern HudGuiUpdateView *hud_gui_003AF850;
 extern s32 front_gui_hidden;
 extern s32 game_mode;
@@ -63,8 +70,10 @@ void gui_update_hooks(void) {
 /* localdecomp:start func_003AF9E0 */
 extern s32 hud_gui;
 extern s32 current_view_index;
-/* Draws the element at `current_view_index` of the array at +0x1FCA8 in the object at `hud_gui`, if that
-   object exists. */
+/*
+ * Draws the element at `current_view_index` of the array in the object at `hud_gui`, if that
+ * object exists.
+ */
 void gui_draw_current_message_box(void) {
     if (hud_gui != 0) {
         hud_gui_draw_message_box(hud_gui + 0x1FCA8, current_view_index);
@@ -74,15 +83,21 @@ void gui_draw_current_message_box(void) {
 
 /* localdecomp:start func_003AFA18 */
 typedef s32 (*FN_AA0B8)();
-typedef struct { s32 a; FN_AA0B8 f; } HudGuiDrawHook;
-typedef struct { u8 pad[0x24DCC]; void (*draw_callback)(); u8 pad2[0x1C]; FN_AA0B8 cb24DEC; HudGuiDrawHook e1[4]; HudGuiDrawHook e2[3]; } HudGuiDrawView;
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ FN_AA0B8 f;
+} HudGuiDrawHook;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24DCC];
+    /* 0x24DCC */ void (*draw_callback)();
+    /* 0x24DD0 */ u8 pad2[0x1C];
+    /* 0x24DEC */ FN_AA0B8 cb24DEC;
+    /* 0x24DF0 */ HudGuiDrawHook e1[4];
+    /* 0x24E10 */ HudGuiDrawHook e2[3];
+} HudGuiDrawView;
 extern HudGuiDrawView *hud_gui_003AFA18;
-extern s32 front_gui_hidden;
-extern s32 game_mode;
-typedef struct { u8 p0[0xB0]; f32 fB0; } RenderViewTangentField;
-extern RenderViewTangentField render_view_state[];
+extern struct RenderViewState render_view_state[];
 extern void screen_dim_update();
-extern s32 overlay_state_get();
 extern void view_projection_setup();
 extern void gui_draw_current_message_box();
 /* Per-frame draw of the object at `hud_gui`: runs its hooks and, unless one returns nonzero,
@@ -91,7 +106,7 @@ extern void gui_draw_current_message_box();
 void gui_draw_hooks(void) {
     s32 busy, i, state;
     HudGuiDrawHook *e;
-    RenderViewTangentField *view;
+    struct RenderViewState *view;
     f32 saved_view_tangent;
     if (front_gui_hidden == 0) {
         if (hud_gui_003AFA18 != 0) {
@@ -119,11 +134,11 @@ void gui_draw_hooks(void) {
         if (hud_gui_003AFA18 != 0) {
             hud_gui_003AFA18->draw_callback();
             view = render_view_state;
-            saved_view_tangent = view->fB0;
-            view->fB0 = 0.62f;
+            saved_view_tangent = view->fov;
+            view->fov = 0.62f;
             view_projection_setup();
             gui_draw_current_message_box();
-            view->fB0 = saved_view_tangent;
+            view->fov = saved_view_tangent;
             view_projection_setup();
         }
     }
@@ -133,7 +148,6 @@ void gui_draw_hooks(void) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_003AFBD8);
 
 /* localdecomp:start func_003AFBF0 */
-extern s32 hud_gui;
 extern s32 D_0031D050[];
 extern int hud_widgets_update();
 extern void gui_update_hooks();

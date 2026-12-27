@@ -26,10 +26,6 @@ typedef struct {
     u8 mode;
 } S_00344FC8;
 
-typedef struct {
-    u8 pad0[0x68];
-    S_00344FC8 *s;
-} VidcomicSpawnerMoby;
 
 extern struct Hero hero;
 extern f32 vidcomic_spawn_min_hero_distance;
@@ -44,8 +40,8 @@ extern void vidcomic_spawner_point(void *, s32, f32 *);
 /* Returns the index of the spawner entry to use next, by mode: 0 cycles through the entries,
    repeating each by its weight; 1 is a weighted random pick; 2 picks at random among the entries
    on one side of the hero or the other. */
-s32 vidcomic_spawner_choose(VidcomicSpawnerMoby *spawner) {
-    S_00344FC8 *vars = spawner->s;
+s32 vidcomic_spawner_choose(struct Moby *spawner) {
+    S_00344FC8 *vars = spawner->pvar;
     s32 i;
     s32 count;
 

@@ -1,60 +1,34 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L39_00605EF8 (src/levels/shared/L39_00605EF8.c): PAL's C with NTSC-U names (`hero_attach_mats` is at 0x1A5990 on NTSC-U). */
+/*
+ * NTSC-U version of `quick_select_panel_update_mp`: PAL's C with NTSC-U names (`hero_attach_mats`
+ * is at 0x1A5990 on NTSC-U).
+ */
 #include "common.h"
+#include "structs/globals_weapons.h"
+#include "structs/globals_movie.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_006037F8 */
-typedef struct { s32 w0; u8 pad4[0x14]; s32 id; } QuickSelectSlotMp;
-typedef struct { u8 key; } ScrambledValueKeyMp;
-typedef struct { u8 pad[0x478]; s32 w478; u8 pad47C[0x1A41 - 0x47C]; ScrambledValueKeyMp h1A41; u8 pad1A42[0x10]; ScrambledValueKeyMp h1A52[0x10]; ScrambledValueKeyMp h1A62[0x10]; u8 pad1A72[0x2544 - 0x1A72]; s32 idx; } QuickSelectHeroMp;
-/* `mp_weapon_table_us`'s 0x80-byte record: the f32 at 0x34 is the siblings' (Ent_00522328, Tab_0051F740,
- * Ent_0051E370), so the record is 4-aligned; expr.c then keeps the h1E offset in the load
- * (`lh 0x1e(reg)` as retail) instead of folding it into the table address (-0x3752). */
-typedef struct { u8 pad0[8]; u8 b8; u8 pad9[0x15]; s16 h1E; u8 pad20[1]; s8 b21; u8 pad22[0x34 - 0x22]; f32 f34; u8 pad38[0x80 - 0x38]; } MpWeaponTableEntry;
-typedef union { u8 b[8]; u32 w[2]; u16 h[4]; } ScrambleBufferMp;
-typedef struct { u8 d[0x30]; } SpriteWidgetBlockMp;
-typedef struct { u8 d[0x3C]; } Widget3dBlockMp;
-typedef struct { u8 d[0x88]; } TweenBlockMp;
-typedef struct {
-    u8 limit[0xD0];
-    u8 ammoIcon[0x40];
-    u8 selectedIcon[0x134];
-    u8 background[0x3C];
-    u8 alphaSource[0x3C];
-    Widget3dBlockMp slotColors[8];
-    u8 pad49C[0x5C8 - 0x49C];
-    SpriteWidgetBlockMp w5C8;
-    SpriteWidgetBlockMp w5F8;
-    u8 prompt[0x3C];
-    SpriteWidgetBlockMp slots[8];
-    u8 pad7E4[4];
-    TweenBlockMp hide[6];
-    u8 padB18[0xB38 - 0xB18];
-    s32 hideTimer;
-    s32 hidden;
-    u8 selectionMode;
-    u8 padB41[3];
-    s32 selected;
-} QuickSelectPanelMp;
-extern MpWeaponTableEntry mp_weapon_table_us[];
-typedef struct { u8 pad[0xA4]; u8 bA4[4]; } MpPlayerFlagBytes;
-extern MpPlayerFlagBytes mp_player_settings_us;
+extern struct MpWeaponTable mp_weapon_table_us[];
+extern struct MpPlayerSettings mp_player_settings_us;
 extern u8 hero_weapon_kills_decode_table_us[];
 extern u8 hero_weapon_bits_decode_table_us[];
 extern u8 *mp_hud_gui_us;
 __asm__(".extern D_L39_00242BD0, 16");
-extern s32 *widget_get_color_mp(void *);
-extern void item_entry_colors_mp(s32, s32, u32 *, u32 *, u32 *);
-extern s32 hero_weapon_upgraded_mp(QuickSelectHeroMp *, s32);
-extern void func_003A5958(void *, s32);
-extern void func_003A63E0(void *, s32, s32);
-extern void func_003A5F88(void *, s32, s32);
-extern void func_003A6638(void *, s32);
-extern void func_003A6640(void *, s32);
-extern void hud_anim_rewind(void *);
-extern void func_003A7FE8(void *, s32);
-extern void hud_anim_update(void *, s32);
-extern u8 *quick_select_player_block(u8 *, s32);
+extern s32 *widget_get_color_mp_us(void *);
+extern void item_entry_colors_mp_us(s32, s32, u32 *, u32 *, u32 *);
+extern s32 hero_weapon_upgraded_mp_us(QuickSelectHeroMp *, s32);
+extern void widget_set_visible_us(void *, s32);
+extern void sprite_widget_set_sprite_us(void *, s32, s32);
+extern void widget_set_color_pair_us(void *, s32, s32);
+extern void bar_widget_set_max_us(void *, s32);
+extern void front_bar_widget_set_value_us(void *, s32);
+extern void hud_anim_rewind_us(void *);
+extern void tween_play_us(void *, s32);
+extern void hud_anim_update_us(void *, s32);
+extern u8 *quick_select_player_block_us(u8 *, s32);
 
 /* FAKEMATCH: asm body: whole function (coordinator-approved last resort, as `quick_select_update`). The C version
  * under #if 0 is at 18 diffs: the colour constant's hoisted lw/ori/sw before the w5F8 call (retail schedules
@@ -62,7 +36,7 @@ extern u8 *quick_select_player_block(u8 *, s32);
  * 0x1C stride ($v1/$a1 in retail, $a1/$a2 in ours) could not be reached from C. Body = retail instructions
  * with symbol names; the four short-loop branches stay raw .words so ee-as can't pad them. */
 #if 0 /* C version (18 diffs) */
-extern QuickSelectHeroMp *hero_local_get(s32);
+extern QuickSelectHeroMp *hero_local_get_us(s32);
 extern QuickSelectSlotMp **mp_quick_select_slot_pages_us[] __attribute__((section(".sdata")));
 static __inline__ s16 DecB_00605EF8(ScrambledValueKeyMp *e) {
     ScrambleBufferMp buf;
@@ -79,14 +53,14 @@ static __inline__ s16 DecB_00605EF8(ScrambledValueKeyMp *e) {
         return 0;
     }
     n = *q;
-    k = ((u32)q - n) & 7;
+    k = (q - n) & 7;
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
         s32 j = m + ((k + i) & 7) * 129;
         *d++ = hero_weapon_kills_decode_table_us[j];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ q;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
@@ -108,14 +82,14 @@ static __inline__ s16 Dec2_00605EF8(ScrambledValueKeyMp *e) {
         return 0;
     }
     n = *q;
-    k = ((u32)q - n) & 7;
+    k = (q - n) & 7;
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
         s32 j = ((k + i) & 7) * 209 + m;
         *d++ = hero_weapon_bits_decode_table_us[j];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ q;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
@@ -150,13 +124,16 @@ static __inline__ s16 Dec3_00605EF8(ScrambledValueKeyMp *e) {
             i += 3;
         } while (i < 24);
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ q;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
+/* Per-frame update of one player's quick select menu: shows the eight slots with their item
+   sprites and bars, colors each slot and the highlighted item, matches the text and icon
+   transparency to the menu's, and hides the menu parts when the hide timer runs out. */
 void quick_select_panel_update_mp_us(QuickSelectPanelMp *self, s32 pl) {
     QuickSelectHeroMp *p;
     s32 i;
@@ -166,62 +143,62 @@ void quick_select_panel_update_mp_us(QuickSelectPanelMp *self, s32 pl) {
     u32 limit;
     u32 slotAlpha;
     s32 sel;
-    MpWeaponTableEntry *e;
+    struct MpWeaponTable *e;
     Widget3dBlockMp *widget;
 
-    p = hero_local_get(pl);
+    p = hero_local_get_us(pl);
     if (mp_quick_select_slot_pages_us[pl] != 0 && p != 0) {
-        if (mp_player_settings_us.bA4[p->idx] == 0) {
-            func_003A5958(&self->w5C8, 1);
-            func_003A5958(&self->w5F8, 0);
+        if (mp_player_settings_us.time[p->idx] == 0) {
+            widget_set_visible_us(&self->unk_5C8, 1);
+            widget_set_visible_us(&self->unk_5F8, 0);
         } else {
-            func_003A5958(&self->w5C8, 0);
-            func_003A5958(&self->w5F8, 1);
+            widget_set_visible_us(&self->unk_5C8, 0);
+            widget_set_visible_us(&self->unk_5F8, 1);
         }
         for (i = 0; i < 8; i++) {
             if ((*mp_quick_select_slot_pages_us[pl])[i].w0 == 0) {
-                func_003A5958(&self->slots[i], 0);
+                widget_set_visible_us(&self->slots[i], 0);
             } else {
-                func_003A5958(&self->slots[i], 1);
-                func_003A63E0(&self->slots[i], (*mp_quick_select_slot_pages_us[pl])[i].w0, 0);
+                widget_set_visible_us(&self->slots[i], 1);
+                sprite_widget_set_sprite_us(&self->slots[i], (*mp_quick_select_slot_pages_us[pl])[i].w0, 0);
             }
-            func_003A5958((Widget3dBlockMp *)quick_select_player_block(mp_hud_gui_us + 0x1FCA8, pl) + i, 0);
+            widget_set_visible_us((Widget3dBlockMp *)quick_select_player_block_us(mp_hud_gui_us + 0x1FCA8, pl) + i, 0);
             if ((*mp_quick_select_slot_pages_us[pl])[i].id > 0) {
                 u32 x = 0, y = 0, color = 0;
-                item_entry_colors_mp(pl, (*mp_quick_select_slot_pages_us[pl])[i].id, &x, &y, &color);
+                item_entry_colors_mp_us(pl, (*mp_quick_select_slot_pages_us[pl])[i].id, &x, &y, &color);
                 {
-                    s32 *c = widget_get_color_mp(&self->slots[i]);
+                    s32 *c = widget_get_color_mp_us(&self->slots[i]);
                     *c = (*c & 0xFF000000) | (color & 0xFFFFFF);
                 }
-                widget = (Widget3dBlockMp *)quick_select_player_block(mp_hud_gui_us + 0x1FCA8, pl) + i;
-                func_003A5958(widget, 1);
-                func_003A5F88(widget, x, y);
-                func_003A6638(widget, 100);
-                func_003A6640(widget, 100);
+                widget = (Widget3dBlockMp *)quick_select_player_block_us(mp_hud_gui_us + 0x1FCA8, pl) + i;
+                widget_set_visible_us(widget, 1);
+                widget_set_color_pair_us(widget, x, y);
+                bar_widget_set_max_us(widget, 100);
+                front_bar_widget_set_value_us(widget, 100);
                 /* FAKEMATCH: statement-expression pin of the table address to $a0, so local-alloc keeps
                  * the lui in $a2 and the addiu in $a0 as retail. */
-                if (({ register MpWeaponTableEntry *t __asm__("$4") = mp_weapon_table_us; t; })[(*mp_quick_select_slot_pages_us[pl])[i].id].b8 != 0) {
+                if (({ register struct MpWeaponTable *t __asm__("$4") = mp_weapon_table_us; t; })[(*mp_quick_select_slot_pages_us[pl])[i].id].b8 != 0) {
                     s16 v;
-                    func_003A6638(widget, 5);
-                    v = DecB_00605EF8(&p->h1A62[(*mp_quick_select_slot_pages_us[pl])[i].id]);
+                    bar_widget_set_max_us(widget, 5);
+                    v = DecB_00605EF8(&p->unk_1A62[(*mp_quick_select_slot_pages_us[pl])[i].id]);
                     if (v >= 4) {
                         v = 3;
                     }
-                    func_003A6640(widget, v);
+                    front_bar_widget_set_value_us(widget, v);
                 }
             }
         }
     }
-    sel = p->w478;
+    sel = p->item_in_hand;
     /* FAKEMATCH: asm barrier adds two refs to pl, so global allocates pl before loop 2's pd and k's
      * neighbours: pl gets $s7 and pd $fp, as retail. */
     __asm__("" : "+r"(pl));
-    if (hero_weapon_upgraded_mp(p, sel) != 0) {
+    if (hero_weapon_upgraded_mp_us(p, sel) != 0) {
         e = &mp_weapon_table_us[mp_weapon_table_us[sel].b21];
     } else {
         e = &mp_weapon_table_us[sel];
     }
-    if (e->h1E == 0) {
+    if (e->enabled == 0) {
         sel = 0;
     }
     if (self->selectionMode != 0) {
@@ -230,14 +207,14 @@ void quick_select_panel_update_mp_us(QuickSelectPanelMp *self, s32 pl) {
     c0 = 0;
     c1 = 0;
     c2 = 0;
-    item_entry_colors_mp(pl, sel, &c0, &c1, &c2);
-    *widget_get_color_mp(self->selectedIcon) = c2;
-    hud_anim_update(&self->hide[0], 1);
-    hud_anim_update(&self->hide[1], 1);
-    hud_anim_update(&self->hide[2], 1);
-    hud_anim_update(&self->hide[3], 1);
-    hud_anim_update(&self->hide[4], 1);
-    w = *widget_get_color_mp(&self->slots[0]);
+    item_entry_colors_mp_us(pl, sel, &c0, &c1, &c2);
+    *widget_get_color_mp_us(self->selectedIcon) = c2;
+    hud_anim_update_us(&self->hide[0], 1);
+    hud_anim_update_us(&self->hide[1], 1);
+    hud_anim_update_us(&self->hide[2], 1);
+    hud_anim_update_us(&self->hide[3], 1);
+    hud_anim_update_us(&self->hide[4], 1);
+    w = *widget_get_color_mp_us(&self->slots[0]);
     slotAlpha = (w >> 24) << 24;
     {
     s32 j;
@@ -245,7 +222,7 @@ void quick_select_panel_update_mp_us(QuickSelectPanelMp *self, s32 pl) {
     register u32 la __asm__("$20") = slotAlpha;
     for (j = 1; j < 8; j++) {
         {
-            s32 *c = widget_get_color_mp(&self->slots[j]);
+            s32 *c = widget_get_color_mp_us(&self->slots[j]);
             *c = (*c & 0xFFFFFF) | la;
         }
     }
@@ -322,20 +299,20 @@ void quick_select_panel_update_mp_us(QuickSelectPanelMp *self, s32 pl) {
      * k and the 0x5C8 pointer $s6, as retail. */
     __asm__("" : "+r"(slotAlpha));
     {
-        s32 *c = widget_get_color_mp(&self->w5C8);
+        s32 *c = widget_get_color_mp_us(&self->unk_5C8);
         *c = (*c & 0xFFFFFF) | slotAlpha;
     }
     {
-        SpriteWidgetBlockMp *a = &self->w5F8;
+        SpriteWidgetBlockMp *a = &self->unk_5F8;
         s32 *c;
         /* FAKEMATCH: asm barrier on the w5F8 argument; sched1 then orders the 0x5C8 store and the
          * pd address as retail. */
         __asm__("" : "+r"(a));
-        c = widget_get_color_mp(a);
+        c = widget_get_color_mp_us(a);
         *c = (*c & 0xFFFFFF) | slotAlpha;
     }
-    hud_anim_update(&self->hide[5], 1);
-    slotWord = *widget_get_color_mp(&self->slotColors[0]) & 0xFF000000;
+    hud_anim_update_us(&self->hide[5], 1);
+    slotWord = *widget_get_color_mp_us(&self->slotColors[0]) & 0xFF000000;
     {
     s32 k;
     QuickSelectSlotMp ***pd = &mp_quick_select_slot_pages_us[pl];
@@ -349,81 +326,81 @@ void quick_select_panel_update_mp_us(QuickSelectPanelMp *self, s32 pl) {
             /* FAKEMATCH: ref boost on pl and prev, so global alloc gives pl $s7, pd $fp, prev $s1, pp $s2 as retail. */
             __asm__("" : "+r"(pl), "+r"(prev));
         }
-        if (t != 0 && (*t)[k].w0 != 0) {
+        if (t != 0 && (*t)[k].unk_00 != 0) {
             QuickSelectHeroMp *pp;
             s32 id;
             s32 f;
-            pp = hero_local_get(pl);
+            pp = hero_local_get_us(pl);
             f = 0;
-            id = (**pd)[k].id;
+            id = (**pd)[k].mp_weapon_index;
             /* re-reads the slot id at each use instead of the local id, as retail does (permuter, 116 -> 112) */
             /* FAKEMATCH: matching-operand tie builds `mp_weapon_table_us` in $a2 (retail `lui $a2; addiu $a2`). */
-            if (id > 0 && ({ register MpWeaponTableEntry *v __asm__("$6"); __asm__("" : "=r"(v) : "0"(mp_weapon_table_us)); v; })[(**pd)[k].id].b8 != 0) {
+            if (id > 0 && ({ register struct MpWeaponTable *v __asm__("$6"); __asm__("" : "=r"(v) : "0"(mp_weapon_table_us)); v; })[(**pd)[k].mp_weapon_index].b8 != 0) {
                 f = 1;
             }
             if (f) {
-                if (Dec2_00605EF8(&pp->h1A52[(**pd)[k].id]) == 0 && mp_weapon_table_us[(**pd)[k].id].h1E != 0) {
-                    *widget_get_color_mp(&self->slotColors[prev]) = 0x70202080;
+                if (Dec2_00605EF8(&pp->unk_1A52[(**pd)[k].mp_weapon_index]) == 0 && mp_weapon_table_us[(**pd)[k].mp_weapon_index].enabled != 0) {
+                    *widget_get_color_mp_us(&self->slotColors[prev]) = 0x70202080;
                 } else {
-                    *widget_get_color_mp(&self->slotColors[prev]) = 0x331465B7;
+                    *widget_get_color_mp_us(&self->slotColors[prev]) = 0x331465B7;
                 }
-                Dec3_00605EF8(&pp->h1A41);
+                Dec3_00605EF8(&pp->unk_1A41);
             } else {
-                *widget_get_color_mp(&self->slotColors[prev]) = 0x331465B7;
+                *widget_get_color_mp_us(&self->slotColors[prev]) = 0x331465B7;
             }
         }
         {
-            s32 *c = widget_get_color_mp(&self->slotColors[prev]);
+            s32 *c = widget_get_color_mp_us(&self->slotColors[prev]);
             *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
         }
     }
     }
     {
-        s32 *c = widget_get_color_mp(self->background);
+        s32 *c = widget_get_color_mp_us(self->background);
         *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
     }
     {
-        u32 promptAlpha = *widget_get_color_mp(self->alphaSource) & 0xFF000000;
+        u32 promptAlpha = *widget_get_color_mp_us(self->alphaSource) & 0xFF000000;
         {
-            s32 *c = widget_get_color_mp(self->prompt);
+            s32 *c = widget_get_color_mp_us(self->prompt);
             *c = (*c & 0xFFFFFF) | promptAlpha;
         }
     }
     {
         u32 alpha, alpha2;
-        alpha = *widget_get_color_mp(self->ammoIcon) & 0xFF000000;
-        alpha2 = *widget_get_color_mp(self->selectedIcon) & 0xFF000000;
-        limit = *widget_get_color_mp(self) & 0xFF000000;
+        alpha = *widget_get_color_mp_us(self->ammoIcon) & 0xFF000000;
+        alpha2 = *widget_get_color_mp_us(self->selectedIcon) & 0xFF000000;
+        limit = *widget_get_color_mp_us(self) & 0xFF000000;
         if (limit < alpha) {
             alpha = limit;
         }
         {
-            s32 *c = widget_get_color_mp(self->ammoIcon);
+            s32 *c = widget_get_color_mp_us(self->ammoIcon);
             if (limit < alpha2) {
                 alpha2 = limit;
             }
             *c = (*c & 0xFFFFFF) | alpha;
         }
         {
-            s32 *c = widget_get_color_mp(self->selectedIcon);
+            s32 *c = widget_get_color_mp_us(self->selectedIcon);
             *c = (*c & 0xFFFFFF) | alpha2;
         }
     }
     if (self->hideTimer != 0 && --self->hideTimer == 0 && self->hidden != 1) {
         self->hidden = 1;
-        func_003A5958(self->prompt, 0);
-        func_003A7FE8(&self->hide[0], -1);
-        func_003A7FE8(&self->hide[1], -1);
-        func_003A7FE8(&self->hide[2], -1);
-        func_003A7FE8(&self->hide[3], -1);
-        func_003A7FE8(&self->hide[4], -1);
-        func_003A7FE8(&self->hide[5], -1);
-        hud_anim_rewind(&self->hide[0]);
-        hud_anim_rewind(&self->hide[1]);
-        hud_anim_rewind(&self->hide[2]);
-        hud_anim_rewind(&self->hide[3]);
-        hud_anim_rewind(&self->hide[4]);
-        hud_anim_rewind(&self->hide[5]);
+        widget_set_visible_us(self->prompt, 0);
+        tween_play_us(&self->hide[0], -1);
+        tween_play_us(&self->hide[1], -1);
+        tween_play_us(&self->hide[2], -1);
+        tween_play_us(&self->hide[3], -1);
+        tween_play_us(&self->hide[4], -1);
+        tween_play_us(&self->hide[5], -1);
+        hud_anim_rewind_us(&self->hide[0]);
+        hud_anim_rewind_us(&self->hide[1]);
+        hud_anim_rewind_us(&self->hide[2]);
+        hud_anim_rewind_us(&self->hide[3]);
+        hud_anim_rewind_us(&self->hide[4]);
+        hud_anim_rewind_us(&self->hide[5]);
     }
     }
     /* FAKEMATCH: 72 dead sets of $v0 (deleted by flow after gcse). They raise gcse's max_cuid to fit a

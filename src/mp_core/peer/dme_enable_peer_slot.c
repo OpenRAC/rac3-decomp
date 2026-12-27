@@ -10,8 +10,10 @@ extern PeerRecipient *dme_peer_recipient(PeerSlot *, u32);
 extern s32 dme_send_peer_config(PeerSlot *, PeerRecipient *);
 
 /* localdecomp:start dme_enable_peer_slot */
-/* dme_enable_peer_slot: Enable the slot for handle and send configuration to all active recipients
- * still waiting. Return 0 or the first lookup or delivery error. */
+/*
+ * Enable the slot for handle and send configuration to all active recipients still waiting. Return
+ * 0 or the first lookup or delivery error.
+ */
 s32 dme_enable_peer_slot(void *handle) {
     PeerSlot *slot = dme_find_peer_handle(handle);
     s32 client;
@@ -43,7 +45,7 @@ s32 dme_enable_peer_slot(void *handle) {
 /* localdecomp:end dme_enable_peer_slot */
 
 /* localdecomp:start dme_map_peer_error */
-/* dme_map_peer_error: Return errorCode for a nonzero peer result and 0 for success. */
+/* Return errorCode for a nonzero peer result and 0 for success. */
 s32 dme_map_peer_error(s32 result, s32 errorCode) {
     return result ? errorCode : 0;
 }

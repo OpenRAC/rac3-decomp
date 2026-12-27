@@ -1,8 +1,13 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_10.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L10_003B57A8 (src/levels/10_zeldrin_starport/L10_003B4350.c): 50 -> 60 */
+/*
+ * NTSC-U version of `countdown_timer_draw` in
+ * src/levels/10_zeldrin_starport/ui/screen_fade_to_white.c. Constants changed from PAL to NTSC-U:
+ * 50 -> 60.
+ */
 extern s32 video_mode_starport_us;
 extern f32 screen_y_scale_starport_us;
 static __inline__ s32 scale_3B5690(f32 v) {
@@ -14,7 +19,7 @@ static __inline__ s32 scale_3B5690(f32 v) {
 /* localdecomp:start func_L10_003B3798 */
 __asm__(".extern D_L10_001DE778_003B3798, 4");
 extern s32 D_L10_001DE778_003B3798;
-extern void func_00387C78(s32, s32, s32, s32, s32, s32);
+extern void draw_rounded_box_us(s32, s32, s32, s32, s32, s32);
 extern void hud_box_frame_draw(s32, s32, f32, f32, f32, f32);
 extern void countdown_draw_digit(u8 *, s32, f32, f32, f32, f32);
 
@@ -50,12 +55,12 @@ void countdown_timer_draw_us(void) {
     d1 = m / 10 % 10;
     d2 = fr / 10 % 10;
     d3 = fr % 10;
-    func_00387C78(scale_3B5690(71.0f), scale_3B5690(105.0f), 200, 307, 30, 0);
+    draw_rounded_box_us(scale_3B5690(71.0f), scale_3B5690(105.0f), 200, 307, 30, 0);
     hud_box_frame_draw(0x60, 0x462299DE, (f32)scale_3B5690(71.0f), (f32)scale_3B5690(105.0f), 200.0f, 307.0f);
     y0 = 251.0f;
     y1 = 255.0f;
-    countdown_draw_digit((u8 *)0, 0x802020D0, 82.0f, 86.0f, y0, y1);
-    countdown_draw_digit((u8 *)0, 0x802020D0, 92.0f, 96.0f, y0, y1);
+    countdown_draw_digit(0, 0x802020D0, 82.0f, 86.0f, y0, y1);
+    countdown_draw_digit(0, 0x802020D0, 92.0f, 96.0f, y0, y1);
     g = f + f;
     y1 = 250.0f - f;
     x0 = 75.0f - f * 3.0f;

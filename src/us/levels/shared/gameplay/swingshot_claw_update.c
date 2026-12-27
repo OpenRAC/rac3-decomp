@@ -1,129 +1,105 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U version of func_L39_0052B4E0 (src/levels/shared/L39_0052A2B8.c): the last argument of every func_003BE4F0 call is 10 (PAL 8) */
-extern void func_003BE4F0(u8 *, s32, s32, s32);
+/*
+ * NTSC-U version of `swingshot_claw_update` in src/levels/shared/gameplay/swingshot_claw_spawn.c:
+ * the last argument of every `moby_anim_blend_us` call is 10 (PAL 8).
+ */
+extern void moby_anim_blend_us(u8 *, s32, s32, s32);
 
 /* localdecomp:start func_L39_0052AF78 */
-struct SwingshotClawMoby;
-typedef struct {
-    u8 pad0[0x14];
-    struct SwingshotClawMoby *f14;
-    u8 pad18[0xC];
-    s32 f24;
-} SwingshotClawOwnerVars;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 pad21[0x68 - 0x21];
-    SwingshotClawOwnerVars *f68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} SwingshotClawOwner;
-typedef struct {
-    SwingshotClawOwner *f0;
-} SwingshotClawVars;
-typedef struct SwingshotClawMoby {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 pad21[0x43 - 0x21];
-    u8 b43;
-    u8 pad44[4];
-    f32 f48;
-    u8 pad4C[0x60 - 0x4C];
-    u8 b60;
-    u8 pad61[7];
-    SwingshotClawVars *f68;
-} SwingshotClawMoby;
-extern void func_003BD360(void *);
-extern void func_003C2868(void *);
+extern void moby_remove_us(void *);
+extern void refresh_moby_spatial_bounds_from_basis_us(void *);
 
 /* Steps a follower moby tied to a parent of class 0x18DF: removes itself when the parent is gone,
  * otherwise changes state and animation (moby_anim_blend) to follow the parent's state, then
  * refreshes bounds. */
-void swingshot_claw_update(SwingshotClawMoby *p) {
-    SwingshotClawVars *s;
+void swingshot_claw_update_us(struct Moby *p) {
+    SwingshotClawUpdateSwingshotClawVars *s;
 
     if (p != 0) {
-        s = p->f68;
+        s = p->pvar;
         if (s != 0) {
-            if (s->f0 == 0 || s->f0->hAA != 0x18DF || s->f0->b20 == 0xFE || s->f0->b20 == 0xFD ||
-                s->f0->f68->f14 != p) {
-                func_003BD360(p);
-            } else if (s->f0->f68->f24 != 0) {
-                switch (p->b20) {
+            if (s->unk_00 == 0 || s->unk_00->oclass != 0x18DF || s->unk_00->state == 0xFE || s->unk_00->state == 0xFD ||
+                ((SwingshotClawOwnerVars *)s->unk_00->pvar)->unk_14 != p) {
+                moby_remove_us(p);
+            } else if (((SwingshotClawOwnerVars *)s->unk_00->pvar)->unk_24 != 0) {
+                switch (p->state) {
                 case 0:
-                    if (p->b60 & 2) {
-                        if (p->b43 != 1) {
-                            func_003BE4F0((u8 *)p, 1, 0, 10);
+                    if (p->anim_flags & 2) {
+                        if (p->cur_seq != 1) {
+                            moby_anim_blend_us((u8 *)p, 1, 0, 10);
                         }
-                        p->b20 = 1;
-                        p->f48 = 1.0f;
+                        p->state = 1;
+                        p->anim_speed = 1.0f;
                     }
                     break;
                 case 1:
-                    if (s->f0->b20 == 2) {
-                        if (p->b43 != 3) {
-                            func_003BE4F0((u8 *)p, 3, 0, 10);
+                    if (s->unk_00->state == 2) {
+                        if (p->cur_seq != 3) {
+                            moby_anim_blend_us((u8 *)p, 3, 0, 10);
                         }
-                        p->b20 = 3;
-                        p->f48 = 1.0f;
-                    } else if (s->f0->b20 == 8) {
-                        if (p->b43 != 2) {
-                            func_003BE4F0((u8 *)p, 2, 0, 10);
+                        p->state = 3;
+                        p->anim_speed = 1.0f;
+                    } else if (s->unk_00->state == 8) {
+                        if (p->cur_seq != 2) {
+                            moby_anim_blend_us((u8 *)p, 2, 0, 10);
                         }
-                        p->b20 = 2;
-                        p->f48 = 1.0f;
+                        p->state = 2;
+                        p->anim_speed = 1.0f;
                     }
                     break;
                 case 2:
-                    if (p->b60 & 2) {
-                        func_003BD360(p);
+                    if (p->anim_flags & 2) {
+                        moby_remove_us(p);
                         return;
                     }
                     break;
                 case 3:
-                    if (p->b60 & 2) {
-                        if (p->b43 != 4) {
-                            func_003BE4F0((u8 *)p, 4, 0, 10);
+                    if (p->anim_flags & 2) {
+                        if (p->cur_seq != 4) {
+                            moby_anim_blend_us((u8 *)p, 4, 0, 10);
                         }
-                        p->b20 = 4;
+                        p->state = 4;
                     }
                     break;
                 case 4:
-                    if (s->f0->b20 >= 3 && s->f0->b20 <= 5) {
-                        if (p->b43 != 5) {
-                            func_003BE4F0((u8 *)p, 5, 0, 10);
+                    if (s->unk_00->state >= 3 && s->unk_00->state <= 5) {
+                        if (p->cur_seq != 5) {
+                            moby_anim_blend_us((u8 *)p, 5, 0, 10);
                         }
-                        p->b20 = 5;
+                        p->state = 5;
                     }
                     break;
                 case 5:
-                    if (p->b60 & 2) {
-                        p->f48 = 0.0f;
+                    if (p->anim_flags & 2) {
+                        p->anim_speed = 0.0f;
                     }
-                    if (s->f0->b20 >= 6 && s->f0->b20 <= 7) {
-                        p->f48 = 1.0f;
-                        if (p->b43 != 7) {
-                            func_003BE4F0((u8 *)p, 7, 0, 10);
+                    if (s->unk_00->state >= 6 && s->unk_00->state <= 7) {
+                        p->anim_speed = 1.0f;
+                        if (p->cur_seq != 7) {
+                            moby_anim_blend_us((u8 *)p, 7, 0, 10);
                         }
-                        p->b20 = 7;
+                        p->state = 7;
                     }
                     break;
                 case 6:
                     break;
                 case 7:
-                    if (!(p->b60 & 2)) {
+                    if (!(p->anim_flags & 2)) {
                         break;
                     }
                 default:
-                    if (p->b43 != 1) {
-                        func_003BE4F0((u8 *)p, 1, 0, 10);
+                    if (p->cur_seq != 1) {
+                        moby_anim_blend_us((u8 *)p, 1, 0, 10);
                     }
-                    p->b20 = 1;
+                    p->state = 1;
                     break;
                 }
-                func_003C2868(p);
+                refresh_moby_spatial_bounds_from_basis_us(p);
             }
         }
     }

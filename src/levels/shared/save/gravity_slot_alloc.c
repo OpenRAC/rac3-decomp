@@ -1,30 +1,22 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_save.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L39_005FF538 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
 
-typedef struct {
-    u8 pad[16];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 *owner;
-} GravitySlotMp;
 
-extern GravitySlotMp gravity_slots_mp[128];
-extern void gravity_up_at_mp(Vec4 *, GravitySlotMp *, s32);
+extern struct GravitySlotsMp gravity_slots_mp[128];
+extern void gravity_up_at_mp(GatlingVec4 *, struct GravitySlotsMp *, s32);
 
 /* Claims a free one of 128 gravity slots for owner, stores the three factors and the up
    direction at pos (or at the owner's position), and returns its index, or -1 if all are in use. */
-s32 gravity_slot_alloc(u8 *owner, Vec4 *pos, f32 x, f32 y, f32 z) {
-    Vec4 v;
-    GravitySlotMp *slot;
+s32 gravity_slot_alloc(struct Moby *owner, GatlingVec4 *pos, f32 x, f32 y, f32 z) {
+    GatlingVec4 v;
+    struct GravitySlotsMp *slot;
     s32 i;
 
     slot = gravity_slots_mp;
@@ -33,7 +25,7 @@ s32 gravity_slot_alloc(u8 *owner, Vec4 *pos, f32 x, f32 y, f32 z) {
             if (pos != 0) {
                 v.q = pos->q;
             } else {
-                v.q = *(u128_t *)(owner + 16);
+                v.q = *(vu0_q *)&owner->position;
             }
             slot->owner = owner;
             slot->x = x;

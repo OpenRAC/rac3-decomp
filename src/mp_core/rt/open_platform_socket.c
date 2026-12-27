@@ -5,7 +5,7 @@ extern s32 rt_open_platform_socket(s32 *, u32, u32 *, SocketOptions *, s32 *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start rt_open_platform_socket */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 27 diffs: measured with @ee296 @newas -O2 -G0 on 161130.c's line (retail is
  * ee-gcc 2.96 code; the committed -G8 flags give 204). timeout and the high half of D_001A2A68
  * swap $s3/$s4, the mode 0 block's temporaries and store order differ, and the retry loop's
@@ -39,9 +39,10 @@ extern s32 net_queue_socket_open(s32, s32, void *, s32);
 extern s32 net_queue_socket_close(s32, s32, void *, u32);
 extern s32 net_socket_control(void *, void *, void *, s32, void *, s32);
 
-/* rt_open_platform_socket: Create a platform handle for the address, port and mode settings.
- * Write the assigned port for an automatic UDP bind and the initial ready flag. Return a
- * status. */
+/*
+ * Create a platform handle for the address, port and mode settings. Write the assigned port for an
+ * automatic UDP bind and the initial ready flag. Return a status.
+ */
 s32 rt_open_platform_socket(s32 *handle, u32 address, u32 *socketPort, SocketOptions *settings, s32 *ready) {
     s32 timeout;
     SocketOpenParams params;
@@ -77,7 +78,7 @@ s32 rt_open_platform_socket(s32 *handle, u32 address, u32 *socketPort, SocketOpt
         params.remotePort = *socketPort;
         params.port = rt_local_port_seed % 60535 + 5000;
         rt_pack_ipv4(&params.address, address);
-        timeout = settings->field08 == 1 ? 0 : 10000;
+        timeout = settings->unk_08 == 1 ? 0 : 10000;
     } else if (settings->flags == 1) {
         if (settings->capacity <= 0) {
             return 2;
@@ -106,7 +107,7 @@ s32 rt_open_platform_socket(s32 *handle, u32 address, u32 *socketPort, SocketOpt
     } else {
         return 3;
     }
-    if (net_queue_socket_create((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, &node, &params)) {
+    if (net_queue_socket_create(rt_network_rpc_client, rt_network_rpc_packet, &node, &params)) {
         if (settings->flags) {
             return 1;
         }
@@ -116,17 +117,17 @@ s32 rt_open_platform_socket(s32 *handle, u32 address, u32 *socketPort, SocketOpt
             rt_local_port_seed = dme_random_word();
             retry++;
             params.port = rt_local_port_seed % 60535 + 5000;
-            if (!net_queue_socket_create((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, &node, &params)) {
+            if (!net_queue_socket_create(rt_network_rpc_client, rt_network_rpc_packet, &node, &params)) {
                 goto created;
             }
         } while (retry < 5);
         return 1;
     }
 created:
-    openStatus = net_queue_socket_open((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, node, timeout);
+    openStatus = net_queue_socket_open(rt_network_rpc_client, rt_network_rpc_packet, node, timeout);
     /* A listener may still be waiting for its first connection. */
     if (openStatus != 0 && (openStatus != -500 || settings->flags != 2)) {
-        net_queue_socket_close((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, node, 500);
+        net_queue_socket_close(rt_network_rpc_client, rt_network_rpc_packet, node, 500);
         return 1;
     }
     mode = settings->flags;
@@ -145,12 +146,12 @@ created:
         mode = settings->flags;
         *socketPort = info.assignedPort;
     }
-    if (mode == 0 && settings->field08 == 1) {
+    if (mode == 0 && settings->unk_08 == 1) {
         *ready = 0;
     } else {
         *ready = 1;
     }
-    *handle = (s32)node;
+    *handle = node;
     return 0;
 }
 #endif

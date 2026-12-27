@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_GET_FRAME_TEXTURE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_GET_FRAME_TEXTURE_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef hud_frame_refs
 #define hud_frame_refs D_001D9EA8_00396A38
 #undef hud_image_pages

@@ -8,8 +8,6 @@
 #define menu_close_requested_003BB478 D_001D8BE8_003BB478
 #undef menu_close_requested_003BB480
 #define menu_close_requested_003BB480 D_001D8BE8_003BB480
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_container_set_clip
 #define gui_container_set_clip func_003E91D0_003BA280
 #undef gui_sprite_create

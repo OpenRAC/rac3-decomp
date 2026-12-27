@@ -5,8 +5,6 @@
 #include "names/variants/levels/shared/ui/display_list_send.h"
 
 /* localdecomp:start func_L39_005FCDF8 */
-/* The max store goes through $gp to the same word the lui loads read (0x24CAE0 in level 39, 0x248F60 in 45):
- * level data, so it is the per-function alias `display_list_size_max_mp_005FCDF8` (D_001E13D0_sda failed in level 45). */
 __asm__(".extern D_L39_0024CAD0, 16");
 __asm__(".extern D_L39_0024CAD8, 16");
 __asm__(".extern D_L39_0024CADC, 16");
@@ -24,8 +22,8 @@ extern s32 display_list_size_max_mp_005FCDF8;
 extern u32 *mp_sce_dma_get_chan(s32);
 extern void mp_sce_dma_send(u32 *, s32 *);
 extern void mp_flush_cache(s32);
-extern void func_L39_005FCF18(s32);
-extern void func_L39_005FCD78(void);
+extern void packet_wait_flags(s32);
+extern void packet_buffer_swap(void);
 extern void instance_draw_state_reset(void);
 
 /* Ends the frame's display list and sends it to VIF1 by DMA, tracking the largest size used. A
@@ -49,8 +47,8 @@ void display_list_send(void) {
         mp_flush_cache(0);
         mp_sce_dma_send(channel, display_list_buffers_mp[display_list_buffer_index_mp]);
         if (overflowed) {
-            func_L39_005FCF18(1);
-            func_L39_005FCD78();
+            packet_wait_flags(1);
+            packet_buffer_swap();
         }
     } else {
         D_001D9794_sda[1] = 0;

@@ -4,6 +4,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_00602D90 */
 extern u8 func_L01_00437540(void);
@@ -11,8 +12,7 @@ extern void map_reveal_set_disabled(u8);
 extern s32 transport_last_stop(void);
 extern void view_projection_setup_mp(void);
 extern void widget3d_draw_scaled(void *, f32, f32, s32, f32, f32, f32);
-typedef struct { u8 pad[0xB0]; f32 fB0; } BoxFrameViewMp;
-extern BoxFrameViewMp mp_view_context;
+extern struct MpViewContext mp_view_context;
 extern s32 mp_hud_gui;
 extern s32 mp_last_local_player_index;
 extern s32 split_screen_view_index;
@@ -29,8 +29,8 @@ void box_frame_draw_mp(u8 *models, s32 alpha, u32 rgb, f32 top, f32 bottom, f32 
     saved_state = func_L01_00437540();
     map_reveal_set_disabled(0);
     if (mp_hud_gui != 0) {
-        saved_fov = mp_view_context.fB0;
-        mp_view_context.fB0 = 0.62f;
+        saved_fov = mp_view_context.unk_B0;
+        mp_view_context.unk_B0 = 0.62f;
         view_projection_setup_mp();
         k = 1.0f;
         t = (bottom - top - 26.0f) / 112.0f;
@@ -56,7 +56,7 @@ void box_frame_draw_mp(u8 *models, s32 alpha, u32 rgb, f32 top, f32 bottom, f32 
         widget3d_draw_scaled(*(void **)(B + (split_screen_view_index << 2)), y1, top, color, k, k, t);
         widget3d_draw_scaled(*(void **)(B + (split_screen_view_index << 2)), x1, bottom, color, ny, ny, t);
         widget3d_draw_scaled(*(void **)(B + (split_screen_view_index << 2)), y1, bottom, color, k, ny, t);
-        mp_view_context.fB0 = saved_fov;
+        mp_view_context.unk_B0 = saved_fov;
         view_projection_setup_mp();
         map_reveal_set_disabled(saved_state);
     }
@@ -85,7 +85,7 @@ void message_box_show_id_mp(char *hud, s32 box, s32 text_id, s32 value, s32 dura
         duration = 100;
     }
     n = box * 0x230;
-    mp_sprintf((u8 *)(hud + n + 0x4668), (u8 *)text_get(text_id), value);
+    mp_sprintf((hud + n + 0x4668), (u8 *)text_get(text_id), value);
     n = *mp_local_player_count;
     if (n >= 2) {
         s32 i = n - 1;

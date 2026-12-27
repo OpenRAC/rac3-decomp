@@ -17,8 +17,8 @@ typedef struct {
 typedef struct {
     u8 state;
     u8 client;
-    u8 field02;
-    u8 field03;
+    u8 object_count;
+    u8 stream_count;
     u16 status;
     u8 pad06[2];
     s32 joinOrder;
@@ -147,7 +147,7 @@ typedef struct {
 
 typedef struct {
     u32 time;
-    s8 id;
+    s8 dme_pending_ping_index;
     u8 request;
     u8 pad06[2];
 } PingMessage;
@@ -165,8 +165,8 @@ typedef struct {
 
 typedef struct {
     DmeConnection *connection;
-    s32 field04;
-    s32 field08;
+    s32 active;
+    s32 reason;
     s32 field0c;
     void *user;
 } DisconnectEvent;
@@ -186,7 +186,7 @@ typedef struct {
     u32 address;
     s32 port;
     DmeTime timer;
-    s32 field14;
+    s32 unk_14;
     void (*callback)(s32 status, char *address, s32 value);
 } Probe;
 
@@ -265,7 +265,7 @@ typedef struct {
     StatusCallback onStatus;
     void *statusUser;
     VoiceConfig voice;
-    s32 field120;
+    s32 unk_120;
     s32 port;
 } ConnectInfo;
 
@@ -303,8 +303,8 @@ struct PeerParams {
     s32 first;
     s32 second;
     s32 timeout;
-    s32 field18;
-    s32 field1c;
+    s32 discovery_config;
+    s32 use_queue;
     u8 *key;
     void (*onClose)(s32);
     void (*onStatus)(s32);

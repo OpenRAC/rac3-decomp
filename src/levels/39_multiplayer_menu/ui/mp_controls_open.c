@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/globals_camera.h"
 
 /* localdecomp:start func_L39_0069DA60 */
 typedef struct ControlsWidgetMethods ControlsWidgetMethods;
@@ -62,8 +63,10 @@ extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32
 extern void mp_menu_enter(void *);
 extern void mp_controls_refresh_diagram(void *);
 
-/* mp_controls_open: (screen) Screen 42 (Controls and Camera). Load the three controller presets
- * and show the selected scheme on the pad diagram. */
+/*
+ * Screen 42 (Controls and struct CameraTransform). Load the three controller presets and show the selected scheme
+ * on the pad diagram.
+ */
 void mp_controls_open(ControlsScreen *screen)
 {
     s32 i;

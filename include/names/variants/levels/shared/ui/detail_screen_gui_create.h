@@ -2,6 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_DETAIL_SCREEN_GUI_CREATE_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_DETAIL_SCREEN_GUI_CREATE_H
 
+#undef gui_slot_assign
+#define gui_slot_assign func_L01_005176C8
 #undef gui_l01_container_create
 #define gui_l01_container_create func_L01_00518D40_00496B00
 

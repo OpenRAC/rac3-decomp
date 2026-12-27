@@ -4,7 +4,7 @@
 
 #undef display_is_50hz
 #define display_is_50hz D_00143950_004BEA70
-#undef vendor_screen_004BEA70
-#define vendor_screen_004BEA70 D_L01_002446C0_004BEA70
+#undef vendor_screen
+#define vendor_screen D_L01_002446C0_004BEA70
 
 #endif

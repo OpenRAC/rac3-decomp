@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -7,12 +8,8 @@ extern s32 sound_loader_reset_word;
 extern s32 sound_loader_busy;
 extern s32 sound_quiet_mode;
 extern void (*sound_loader_callback)(s32, long);
-typedef struct {
-    void (*function)(s32, long);
-    long argument;
-} RpcCallback;
 
-extern RpcCallback sound_loader_callback_00193888 __attribute__((section(".sdata")));
+extern struct SoundLoaderCallback sound_loader_callback_00193888 __attribute__((section(".sdata")));
 extern u32 sound_loader_result[] __attribute__((section(".sdata")));
 extern u8 sound_loader_result_end[] __attribute__((section(".sdata")));
 extern s32 sound_loader_request[] __attribute__((section(".sdata")));
@@ -29,8 +26,10 @@ extern void func_001264E0(s32);
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start sound_load_bank_async */
-/* sound_load_bank_async: Request a bank at source with count through command 3. Save callback and
- * cookie for the pump. Skip the request if the loader or disc is busy. */
+/*
+ * Request a bank at source with count through command 3. Save callback and cookie for the pump.
+ * Skip the request if the loader or disc is busy.
+ */
 void sound_load_bank_async(void *source, s32 count, void (*callback)(s32, long), long cookie)
 {
     sound_loader_reset_word = 0;
@@ -52,7 +51,7 @@ void sound_load_bank_async(void *source, s32 count, void (*callback)(s32, long),
     sound_loader_request[0] = (s32)source;
     sound_loader_request[1] = count;
     sound_loader_callback = callback;
-    sound_loader_callback_00193888.argument = cookie;
+    sound_loader_callback_00193888.context = cookie;
     while (sce_sif_check_stat_rpc(sound_loader_client)) {
         if (!sound_quiet_mode) {
             func_0011E718(sound_client_busy_text);

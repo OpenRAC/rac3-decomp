@@ -1,58 +1,45 @@
 #include "common.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00195008 */
 extern s32 D_002412D8;
-/* mp_set_menu_value: Store value for the menu transition. Level 39 passes 8 and the startup menu
- * passes 1. */
+/* Store value for the menu transition. Level 39 passes 8 and the startup menu passes 1. */
 void func_00195008(s32 value) {
     D_002412D8 = value;
 }
 /* localdecomp:end func_00195008 */
 
-typedef struct {
-    u8 invertY;
-    u8 invertX;
-    u8 pad02[2];
-    s32 speed;
-} CameraOptions;
 
-typedef struct {
-    u8 pad0[4];
-    CameraOptions camera[3];
-    u8 mode;
-    u8 pad1D[0x50 - 0x1D];
-    u8 enabled;
-    u8 pad51[0x1F0 - 0x51];
-} PlayerOptions;
-
-extern PlayerOptions mp_player_profiles[8];
+extern struct MpPlayerProfiles mp_player_profiles[8];
 extern void *func_0011D534(void *, s32, s32);
 
 /* localdecomp:start mp_reset_profiles */
-/* mp_reset_profiles: Clear all eight player profiles and enable the default mode. Start each
- * camera with both axes inverted and speed 50. */
+/*
+ * Clear all eight player profiles and enable the default mode. Start each camera with both axes
+ * inverted and speed 50.
+ */
 void mp_reset_profiles(void)
 {
     s32 profileIndex;
 
     for (profileIndex = 0; profileIndex < 8; profileIndex++) {
-        PlayerOptions *options = &mp_player_profiles[profileIndex];
+        struct MpPlayerProfiles *options = &mp_player_profiles[profileIndex];
 
         func_0011D534(options, 0, sizeof(*options));
-        options->camera[0].invertY = 1;
-        options->camera[0].invertX = 1;
-        options->camera[0].speed = 50;
-        options->camera[1].invertY = 1;
-        options->camera[1].invertX = 1;
-        options->camera[1].speed = 50;
-        options->camera[2].invertY = 1;
-        options->camera[2].invertX = 1;
-        options->camera[2].speed = 50;
-        options->mode = 1;
-        options->enabled = 1;
+        options->invert_y = 1;
+        options->invert_x = 1;
+        options->unk_08 = 50;
+        options->invert_y_C = 1;
+        options->invert_x_D = 1;
+        options->unk_10 = 50;
+        options->invert_y_14 = 1;
+        options->invert_x_15 = 1;
+        options->unk_18 = 50;
+        options->unk_1C = 1;
+        options->unlocks = 1;
     }
 }
 /* localdecomp:end mp_reset_profiles */
@@ -73,8 +60,10 @@ extern void multitap_end(void);
 extern s32 sce_mc_sync(s32 mode, s32 *cmd, s32 *result);
 extern s32 sce_mc_end(void);
 
-/* mp_shutdown_devices: Stop sound and clear interrupt and input resources before the power thread
- * shuts down the adaptor. Reset the display registers. */
+/*
+ * Stop sound and clear interrupt and input resources before the power thread shuts down the
+ * adaptor. Reset the display registers.
+ */
 void mp_shutdown_devices(void) {
     s32 slot;
 

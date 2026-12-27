@@ -4,11 +4,6 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 
-typedef struct S_0067EF00 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-} S_0067EF00;
 
 /* declared by functions of L39_0067EF00.c, which this file was cut from */
 extern s32 mp_strlen(char *);
@@ -18,14 +13,8 @@ extern void mp_chat_text_add(s32, char *);
 
 /* localdecomp:start func_L39_0067F3B8 */
 /*
- * mp_chat_text_add: Word-wraps text into lines and appends them to the chat log. A line is as
- * long as fits in 0.38 of the screen width `mp_text_screen_width` at the font size of
- * `galaxy_map_screen_pre_draw`; the break goes at the last space seen, else at the character that
- * overflowed. The text is cut into at most 10 lines of 0x70 bytes. When the log
- * (`mp_chat_log_lines`, 0x80 lines of 0x70 bytes) would overflow it first scrolls up by the number
- * of new lines. Each new line gets the owner id in `mp_city_chat_line_owners` and is counted in
- * `mp_city_chat_count` (lines) and `mp_city_chat_pending` (added since the last read). Does nothing for a
- * null text.
+ * The text is cut into at most 10 lines of 0x70 bytes. When the log (`mp_chat_log_lines`, 0x80
+ * lines of 0x70 bytes) would overflow it first scrolls up by the number of new lines.
  */
 extern s32 font_index_mp;
 extern f32 mp_text_screen_width;
@@ -37,6 +26,13 @@ extern void font_select(s32);
 extern s32 galaxy_map_screen_pre_draw(char *, s32, f32);
 extern void mp_strncpy(char *, char *, s32);
 
+/*
+ * Adds a text to the chat, broken into lines that fit the window. A line is as long as fits in
+ * 0.38 of the screen width `mp_text_screen_width` at the font size of
+ * `galaxy_map_screen_pre_draw`; the break goes at the last space seen, else at the character that
+ * overflowed. Each new line gets the owner id in `mp_city_chat_line_owners` and is counted in
+ * `mp_city_chat_count` (lines) and `mp_city_chat_pending` (added since the last read).
+ */
 void mp_chat_text_add(s32 owner, char *text) {
     char lines_buf[10][0x70];
     s32 scroll_row;

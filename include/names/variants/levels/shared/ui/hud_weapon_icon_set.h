@@ -20,6 +20,8 @@
 #define hud_gauges_build_0047C4F8 func_L01_0047C728_0047C4F8
 #undef hud_gauges_release_slot_0047C518
 #define hud_gauges_release_slot_0047C518 func_L01_0047C970_0047C518
+#undef moby_empty_update_20
+#define moby_empty_update_20 func_L01_00516468_0047BBE0
 #undef gui_l01_container_create_0047C728
 #define gui_l01_container_create_0047C728 func_L01_00518D40_0047C728
 #undef gui_l01_container_create_0047C800

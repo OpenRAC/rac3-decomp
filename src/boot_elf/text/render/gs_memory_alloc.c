@@ -1,14 +1,7 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/render/gs_memory_alloc.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003D6DD8 */
@@ -28,20 +21,20 @@ void emit_rect_strips(long **packet, s32 x0, s32 y0, s32 x1, s32 y1, s32 z) {
     x = x0;
     column_count = width >> 9;
     column_width = width / column_count;
-    p = (unsigned long *)*packet;
+    p = *packet;
     *p = (unsigned long)(column_count | 0x8000) | 0x2400000000000000UL;
     p += 1;
-    *packet = (long *)p;
+    *packet = p;
     *p = 0x55;
-    *packet = (long *)(p + 1);
+    *packet = (p + 1);
     for (i = 0; i < column_count; i++) {
-        q = (unsigned long *)*packet;
+        q = *packet;
         *q = (unsigned long)x | ((long)y0 << 16) | ((long)z << 32);
         q += 1;
-        *packet = (long *)q;
+        *packet = q;
         x += column_width;
         *q = (unsigned long)x | ((long)y1 << 16) | ((long)z << 32);
-        *packet = (long *)(q + 1);
+        *packet = (q + 1);
     }
 }
 /* localdecomp:end func_003D6DF8 */
@@ -60,25 +53,25 @@ void emit_textured_rect_strips(long **packet, s32 x0, s32 y0, s32 u0, s32 v0, s3
     column_count = column_width >> 9;
     column_width = column_width / column_count;
     column_texel_width = column_texel_width / column_count;
-    p = (unsigned long *)*packet;
+    p = *packet;
     *p = (unsigned long)(column_count | 0x8000) | 0x4400000000000000UL;
     p += 1;
-    *packet = (long *)p;
+    *packet = p;
     *p = 0x5353;
-    *packet = (long *)(p + 1);
+    *packet = (p + 1);
     for (i = 0; i < column_count; i++) {
-        q = (unsigned long *)*packet;
+        q = *packet;
         *q = (unsigned long)u | ((long)v0 << 16);
         q += 1;
-        *packet = (long *)q;
+        *packet = q;
         *q = (unsigned long)x | ((long)y0 << 16);
-        *packet = (long *)(q + 1);
+        *packet = (q + 1);
         next_u = u + column_texel_width;
         *(q + 1) = (unsigned long)next_u | ((long)v1 << 16);
-        *packet = (long *)(q + 2);
+        *packet = (q + 2);
         next_x = x + column_width;
         *(q + 2) = (unsigned long)next_x | ((long)y1 << 16);
-        *packet = (long *)(q + 3);
+        *packet = (q + 3);
         u = next_u;
         x = next_x;
     }

@@ -11,8 +11,10 @@ extern void voice_quantize_frame(s32 *, QuantizerState *, f32 *);
 extern void voice_pack_frame(s32 *, u8 *, u16 *, u8 *, s32, u16);
 
 /* localdecomp:start voice_encode_frame */
-/* voice_encode_frame: Validate encoder handle and buffer cursors, analyze a frame and pack its
- * codes. Return 0 or a codec argument error. */
+/*
+ * Validate encoder handle and buffer cursors, analyze a frame and pack its codes. Return 0 or a
+ * codec argument error.
+ */
 s32 voice_encode_frame(VoiceHandle *handle, VoiceBuffer *buffer)
 {
     f32 frame[17];
@@ -30,13 +32,13 @@ s32 voice_encode_frame(VoiceHandle *handle, VoiceBuffer *buffer)
     if (buffer->used >= buffer->capacity) {
         return 6145;
     }
-    if (buffer->field12 >= buffer->capacity) {
+    if (buffer->position >= buffer->capacity) {
         return 6150;
     }
-    if (buffer->field10 >= 8) {
+    if (buffer->unk_10 >= 8) {
         return 6135;
     }
-    if (buffer->field14 >= 8) {
+    if (buffer->bit >= 8) {
         return 6140;
     }
     /* All codec handles carry this signature. Type 10 selects the encoder. */
@@ -51,7 +53,7 @@ s32 voice_encode_frame(VoiceHandle *handle, VoiceBuffer *buffer)
     }
     voice_analyze_frame(buffer->samples, handle->channel, frame);
     voice_quantize_frame(codes, (QuantizerState *)handle->channel, frame);
-    voice_pack_frame(codes, buffer->packet, &buffer->field12, &buffer->field14, buffer->capacity, 0);
+    voice_pack_frame(codes, buffer->packet, &buffer->position, &buffer->bit, buffer->capacity, 0);
     if (voice_vu_mode == 3) {
         voice_end_mode_three(handle);
     }
@@ -70,8 +72,10 @@ extern s32 voice_create_analysis(VoiceEncoder **, void *);
 extern s32 voice_close_encoder(VoiceHandle **);
 
 /* localdecomp:start voice_open_encoder */
-/* voice_open_encoder: Allocate the type 10 encoder in out and initialize its analysis channel.
- * Return 0 or an argument, setup or memory error. */
+/*
+ * Allocate the type 10 encoder in out and initialize its analysis channel. Return 0 or an
+ * argument, setup or memory error.
+ */
 s32 voice_open_encoder(VoiceHandle **out)
 {
     VoiceHandle *handle;
@@ -122,8 +126,10 @@ extern void (*voice_release)(void *);
 extern s32 voice_free_analysis(VoiceEncoder **);
 
 /* localdecomp:start voice_close_encoder */
-/* voice_close_encoder: Invalidate and free the handle in out and clear it. Return 0 or an output,
- * signature or type error. */
+/*
+ * Invalidate and free the handle in out and clear it. Return 0 or an output, signature or type
+ * error.
+ */
 s32 voice_close_encoder(VoiceHandle **out)
 {
     VoiceHandle *handle;

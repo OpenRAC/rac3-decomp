@@ -60,6 +60,7 @@
 #define unlock_flag_rows_crash_site D_L17_002D8EC0
 #define crash_site_screen_picture_first D_L17_002EE2B0
 #define crash_site_screen_picture_second D_L17_002EE310
+#define crash_site_marker_setup func_L17_0031D3F8
 #define aim_l17_cone_target_search func_L17_0037CA28
 #define cuboid_break_apart_update func_L17_003B3678
 #define crash_site_break_apart func_L17_003B3790

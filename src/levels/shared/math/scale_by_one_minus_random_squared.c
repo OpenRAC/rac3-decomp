@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00443AC0 */
-extern float func_L01_00443AC0(float scale);
-extern int func_0013D3E0(void);
+extern float scale_by_one_minus_random_squared(float scale);
+extern int random_next(void);
 
 /* from rac2-decomp's func_L02_0031E918, renamed */
-float func_L01_00443AC0(float scale)
+float scale_by_one_minus_random_squared(float scale)
 {
-  float roll = ((float) (0xFFF & (func_0013D3E0() >> 16))) * (1.0f / 4096.0f);
+  float roll = ((float) (0xFFF & (random_next() >> 16))) * (1.0f / 4096.0f);
   float squared;
   squared = roll * roll;
   squared = 1.0f - squared;
@@ -23,11 +24,11 @@ extern f32 rand_angle(void);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 
-/* Writes a random horizontal vector (z = 0): uniform angle, length from func_L01_00443AC0 up to
+/* Writes a random horizontal vector (z = 0): uniform angle, length from `scale_by_one_minus_random_squared` up to
    `max_length`. */
 void random_vector_xy(f32 *out, f32 max_length) {
     f32 angle = rand_angle();
-    f32 length = func_L01_00443AC0(max_length);
+    f32 length = scale_by_one_minus_random_squared(max_length);
     qzero(out);
     out[0] = fast_cos(angle) * length;
     out[1] = fast_sin(angle) * length;
@@ -36,9 +37,6 @@ void random_vector_xy(f32 *out, f32 max_length) {
 
 /* localdecomp:start func_L01_00443B88 */
 extern f32 rand_range(void);
-extern f32 rand_angle(void);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 
 /* Writes a vector of random direction and random length. The length range is whatever the caller
    left in the float argument registers, which go straight to rand_range. */

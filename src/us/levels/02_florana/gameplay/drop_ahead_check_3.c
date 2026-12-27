@@ -1,98 +1,98 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L02_0034F958 (src/levels/02_florana/L02_0034C9F0.c). */
+#include "pvars/florana.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
 extern u8 moby_kill_counts_us[];
 extern void moby_set_state(void *, s32, s32);
 extern void moby_sounds_stop(void *, s32);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void moby_attach_to_joint(void *, s32, s32, s32);
 extern s32 florana_thrower_init_us(void *);
-extern void moby_attach_to_joint(void *, s32, s32, s32);
 
 /* localdecomp:start func_L02_0034E8F8 */
 extern void moby_follow_parent(s32, void *);
-extern void moby_attach_to_joint(void *, s32, s32, s32);
-extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void florana_thrower_groups_hide(void *);
-extern s32 func_003BCFB0(s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void moby_sounds_stop(void *, s32);
-typedef struct { u8 pad[0x464]; u8 spent[1]; } UidSpentTable;
-extern UidSpentTable moby_spent_by_uid_florana_us;
+extern s32 moby_spawn_us(s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern struct MobySpentByUid moby_spent_by_uid_florana_us;
 __asm__(".extern D_L02_002348C0, 16");
 __asm__(".extern D_001BBE90, 16");
 extern s32 level_current_us;
 
+/* Sets up the enemy's pvars (health, hit reaction, walker limits), spawns its class 0x1743
+   projectile on joint 0 and hides it if its pvars ask for a delayed entrance. Returns 1 if it was
+   already defeated, so the caller removes it. */
 s32 florana_thrower_init_us(void *self)
 {
-    u8 *a0 = self;
-    u8 *p;
+    struct Moby *a0 = self;
+    struct FloranaThrowerVars *p;
     s32 v;
     s32 id;
     s32 one;
 
-    p = *(u8 **)(a0 + 0x68);
-    *(vu0_q *)(p + 0x300) = *(vu0_q *)(a0 + 0x10);
-    *(s32 *)(p + 0x920) = 0;
-    a0[0x30] = 0xFF;
-    if (*(s32 *)(p + 0x938) != 0) {
-        moby_follow_parent(*(s32 *)(p + 0x938), a0);
-        *(u16 *)(*(u8 **)(p + 0x938) + 0x32) = *(u16 *)(a0 + 0x32);
+    p = a0->pvar;
+    p->position = a0->position;
+    p->unk_920 = 0;
+    a0->update_dist = 0xFF;
+    if (p->part_938 != 0) {
+        moby_follow_parent(p->part_938, a0);
+        ((struct Moby *)p->part_938)->draw_dist = a0->draw_dist;
     }
-    p[0x1DB] = 0xFF;
-    p[0x1A8] = 3;
-    p[0x176] = 0;
-    p[0x1D8] = 0;
-    p[0x1D9] = 0;
-    p[0x1DA] = 0;
-    p[0x171] = 1;
-    p[0x172] = 1;
-    *(f32 *)(p + 0x19C) = 0.15f;
-    p[0x1D7] = 1;
+    p->reaction.finish_frame = 0xFF;
+    p->reaction.behavior = 3;
+    p->reaction.unk_16 = 0;
+    p->reaction.unk_78 = 0;
+    p->reaction.unk_79 = 0;
+    p->reaction.unk_7A = 0;
+    p->reaction.start_animation = 1;
+    p->reaction.unk_12 = 1;
+    p->reaction.repel = 0.15f;
+    p->reaction.unk_77 = 1;
     one = 1;
-    *(s32 *)(p + 0x218) = one;
-    *(s32 *)(p + 0x74) = 0;
-    *(f32 *)(p + 0x1B8) = 0.01f;
-    *(s32 *)(p + 0x1DC) = *(s32 *)(p + 0x924);
-    *(f32 *)(p + 0x70) = 1.5f;
-    p[0x170] = 0x17;
-    *(f32 *)(p + 0x190) = 0.5f;
-    *(f32 *)(p + 0x194) = 0.5f;
-    *(f32 *)(p + 0x78) = 0.5f;
-    *(f32 *)(p + 0x7C) = 1.0f;
-    *(f32 *)(p + 0x80) = 1.4835298f;
-    *(f32 *)(p + 0xA0) = 0.34906584f;
-    *(f32 *)(p + 0x9C) = 0.00272222236f;
+    p->reaction.unk_B8 = one;
+    p->unk_74 = 0;
+    p->reaction.light_hit_share = 0.01f;
+    p->reaction.collision_id = p->collision_id;
+    p->unk_70 = 1.5f;
+    p->reaction.state = 0x17;
+    p->reaction.probe_range = 0.5f;
+    p->reaction.probe_offset = 0.5f;
+    p->unk_78 = 0.5f;
+    p->unk_7C = 1.0f;
+    p->unk_80 = 1.4835298f;
+    p->unk_A0 = 0.34906584f;
+    p->unk_9C = 0.00272222236f;
     walker_set_params(a0, 0.00222222228f, 0.0500000045f, 0.00698131742f, 0.209439531f);
-    *(s32 *)(p + 0xAC) = *(s32 *)(p + 0x924);
+    p->collision_id2 = p->collision_id;
     florana_thrower_groups_hide(a0);
-    p[0x58] = 0x14;
-    p[0x5A] = 0xE;
-    if (*(s16 *)(p + 0x34) == 0) {
-        *(s16 *)(p + 0x34) = 100;
-        *(f32 *)(p + 0x30) = 100.0f;
+    p->damage.unk_28 = 0x14;
+    p->damage.unk_2A = 0xE;
+    if (p->damage.max_health == 0) {
+        p->damage.max_health = 100;
+        p->damage.health = 100.0f;
     }
-    p[0x39] = one;
-    p[0x3E] = 3;
-    p[0x3F] = 0;
-    *(f32 *)(p + 0x40) = 2.0f;
-    *(s32 *)(p + 0x2EC) = func_003BCFB0(0x1743, 0x80);
-    moby_follow_parent(*(s32 *)(p + 0x2EC), a0);
-    *(u8 **)(*(u8 **)(p + 0x2EC) + 0xB8) = a0;
-    moby_attach_to_joint(a0, *(s32 *)(p + 0x2EC), 0, 0);
+    p->damage.unk_09 = one;
+    p->damage.life_state = 3;
+    p->damage.unk_0F = 0;
+    p->damage.aim_height = 2.0f;
+    p->part_2EC = moby_spawn_us(0x1743, 0x80);
+    moby_follow_parent(p->part_2EC, a0);
+    ((struct Moby *)p->part_2EC)->parent = a0;
+    moby_attach_to_joint(a0, p->part_2EC, 0, 0);
     moby_set_state(a0, 3, 0);
-    if (a0[0x43] != 0xC) func_003BE4F0(a0, 0xC, 0, 0);
-    if (*(s32 *)(p + 0x2C0) != -1) {
+    if (a0->cur_seq != 0xC) moby_anim_blend_us(a0, 0xC, 0, 0);
+    if (p->zone != -1) {
         moby_set_state(a0, 0x16, 7);
-        *(s32 *)(a0 + 0x98) = 0;
-        *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
+        a0->collision = 0;
+        a0->mode_flags = (a0->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(a0, 1);
     }
-    id = *(u16 *)(a0 + 0xB2);
-    if (moby_spent_by_uid_florana_us.spent[(s16)id] == 0) {
+    id = a0->uid;
+    if (moby_spent_by_uid_florana_us.bits[(s16)id] == 0) {
         v = moby_kill_counts_us[((s16)id >> 1) + (level_current_us << 10)];
         if (id & 1) {
             if (((v >> 4) & 7) == 0) return 0;

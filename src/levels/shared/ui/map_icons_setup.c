@@ -3,59 +3,22 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/map_icons_setup.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_ui.h"
 
-typedef struct {
-    s16 id;
-    s16 h2;
-    u16 flags;
-    u8 pad6[4];
-    s16 hA;
-    u8 padC[0x18 - 0xC];
-    f32 x;
-    f32 y;
-    f32 z;
-    s32 w24;
-} MapPlacedIcon;
 
-typedef struct {
-    u8 pad0[0x20];
-    MapPlacedIcon *ents;
-    u8 pad24[0x1A8 - 0x24];
-    s32 a1A8[61];
-    s32 a29C[1];
-} MapViewState;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 flag;
-    u8 pad[3];
-} MapSavedIconPosition;
 
-typedef struct {
-    u8 pad0[0x10];
-    f32 x;
-    f32 y;
-    u8 pad18[0xF8 - 0x18];
-    f32 z;
-} MapIconMoby;
 
-typedef struct {
-    u8 pad0[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-} MapHeroPosition;
-
-extern MapViewState map_state;
+extern struct MapState map_state;
 extern s32 level_current;
 extern u8 level_visited[];
 extern s32 map_level_icon_lists[];
-extern MapHeroPosition hero;
-extern MapSavedIconPosition map_saved_icon_positions[];
+extern struct Hero hero;
+extern struct MapSavedIconPositions map_saved_icon_positions[];
 extern u8 map_saved_icon_flags[];
-extern MapIconMoby *map_icon_mobys[];
+extern struct Moby *map_icon_mobys[];
 typedef struct {
     u8 *p;
 } P_001DFF38;
@@ -226,40 +189,47 @@ __asm__(".extern D_L01_001D8174, 4");
 
 extern void map_world_to_map(f32 *a, f32 *b, s32 idx, s32 m, f32 x, f32 y);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s16 unk_2C;
+    /* 0x2E */ u8 pad_2E[0x2];
+} MapIconsSetupDataEntry;
+
+
 /* localdecomp:start func_L01_00438028 */
 /* Sets up level `level`'s map icons: picks its icon list, centers the view on the hero when
    `center` is set and this is the current level, then places every icon (fixed spots for the
    negative ids, otherwise the matching moby's position) and marks which are shown. */
 void map_icons_setup(s32 level, s32 center) {
-    MapPlacedIcon *icon;
-    MapPlacedIcon *shown_icon;
+    struct MapStateList *icon;
+    struct MapStateList *shown_icon;
     s32 i;
     s32 j;
     f32 hero_pos[2];
     s32 flags;
 
     if (level < 61 && level_visited[level] != 0) {
-        map_state.ents = (MapPlacedIcon *)map_level_icon_lists[level];
+        map_state.list = (struct MapStateList *)map_level_icon_lists[level];
     } else {
-        map_state.ents = 0;
+        map_state.list = 0;
     }
-    if (hero.z != 0.0f && level == level_current && center != 0) {
-        map_world_to_map(&hero_pos[0], &hero_pos[1], level, -1, hero.x, hero.y);
+    if (hero.pos.z != 0.0f && level == level_current && center != 0) {
+        map_world_to_map(&hero_pos[0], &hero_pos[1], level, -1, hero.pos.x, hero.pos.y);
         if (map_hero_override_enabled != 0) {
             hero_pos[0] = map_hero_override_x;
             hero_pos[1] = map_hero_override_y;
         }
-        map_state.a1A8[level] = (s32)(hero_pos[0] * 4096.0f) << 16;
-        map_state.a29C[level] = (s32)(hero_pos[1] * 4096.0f) << 16;
-    } else if (map_state.a1A8[level] == 0) {
-        map_state.a1A8[level] = 0x8000000;
-        map_state.a29C[level] = 0x8000000;
+        map_state.unk_1A8[level] = (s32)(hero_pos[0] * 4096.0f) << 16;
+        map_state.unk_29C[level] = (s32)(hero_pos[1] * 4096.0f) << 16;
+    } else if (map_state.unk_1A8[level] == 0) {
+        map_state.unk_1A8[level] = 0x8000000;
+        map_state.unk_29C[level] = 0x8000000;
     }
-    if (map_state.ents != 0) {
-        if (!(map_state.ents[0].flags & 4)) {
+    if (map_state.list != 0) {
+        if (!(map_state.list[0].flags & 4)) {
             i = 0;
             do {
-                icon = &map_state.ents[i];
+                icon = &map_state.list[i];
                 if (map_icon_override_enabled != 0) {
                     icon->x = map_icon_override_x;
                     icon->y = map_icon_override_y;
@@ -330,37 +300,37 @@ void map_icons_setup(s32 level, s32 center) {
                 else if (icon->id == -945) { icon->x = 0.712f; icon->y = 0.13f; }
                 else {
                         if (level == level_current) {
-                            MapIconMoby *u = map_icon_mobys[icon->id];
+                            struct Moby *u = map_icon_mobys[icon->id];
                             if (u != 0) {
-                                map_world_to_map(&map_state.ents[i].x, &map_state.ents[i].y, level, -1, u->x, u->y);
-                                map_state.ents[i].z = map_icon_mobys[icon->id]->z;
+                                map_world_to_map(&map_state.list[i].x, &map_state.list[i].y, level, -1, u->position.x, u->position.y);
+                                map_state.list[i].z = map_icon_mobys[icon->id]->rotation.z;
                             }
                         } else {
-                            map_world_to_map(&map_state.ents[i].x, &map_state.ents[i].y, level, -1, map_saved_icon_positions[icon->id].x, map_saved_icon_positions[icon->id].y);
-                            map_state.ents[i].z = map_saved_icon_positions[icon->id].z;
+                            map_world_to_map(&map_state.list[i].x, &map_state.list[i].y, level, -1, map_saved_icon_positions[icon->id].x, map_saved_icon_positions[icon->id].y);
+                            map_state.list[i].z = map_saved_icon_positions[icon->id].z;
                         }
                     }
                 i++;
-            } while (!(map_state.ents[i].flags & 4));
+            } while (!(map_state.list[i].flags & 4));
         }
         {
-            for (j = 0; !(map_state.ents[j].flags & 4); j++) {
-                shown_icon = &map_state.ents[j];
-                shown_icon->w24 = 0;
+            for (j = 0; !(map_state.list[j].flags & 4); j++) {
+                shown_icon = &map_state.list[j];
+                shown_icon->unk_24 = 0;
                 flags = shown_icon->flags;
                 shown_icon->flags = flags & ~0x10;
-                if (shown_icon->h2 == -1) {
-                    shown_icon->w24 = 1;
+                if (shown_icon->unk_02 == -1) {
+                    shown_icon->unk_24 = 1;
                 } else {
-                    shown_icon->w24 = *(s16 *)(D_L01_001DFF38.p + shown_icon->h2 * 0x30 + 0x2C) == 1;
+                    shown_icon->unk_24 = ((MapIconsSetupDataEntry *)D_L01_001DFF38.p)[shown_icon->unk_02].unk_2C == 1;
                 }
                 if (shown_icon->flags & 0x1000) {
                     if ((map_saved_icon_flags[shown_icon->id * 16] ^ 1) & 1) {
-                        shown_icon->w24 = 0;
+                        shown_icon->unk_24 = 0;
                     }
                 }
-                if (map_state.ents[j].hA != 0) {
-                    map_state.ents[j].flags |= 0x10;
+                if (map_state.list[j].text_id != 0) {
+                    map_state.list[j].flags |= 0x10;
                 }
             }
         }

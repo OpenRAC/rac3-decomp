@@ -26,8 +26,6 @@
 #define rtc_clock_now_0039BEF0b D_001D4BE0_0039BEF0b
 #undef rtc_clock_now_0039BEF0c
 #define rtc_clock_now_0039BEF0c D_001D4BE0_0039BEF0c
-#undef overlay_message_id_0039BAD8
-#define overlay_message_id_0039BAD8 D_001D4CE8_0039BAD8
 #undef overlay_message_id_0039BAD8_lui
 #define overlay_message_id_0039BAD8_lui D_001D4CE8_0039BAD8_lui
 #undef overlay_message_id_0039BB60
@@ -94,8 +92,6 @@
 #define save_card_request_slot_0039BD08 D_001D6308_0039BD08
 #undef save_card_request_slot_0039BDC0
 #define save_card_request_slot_0039BDC0 D_001D6308_0039BDC0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef save_card_is_load_0039BDC0
 #define save_card_is_load_0039BDC0 D_001D9FA0_0039BDC0
 #undef save_card_trouble_0039BEA8

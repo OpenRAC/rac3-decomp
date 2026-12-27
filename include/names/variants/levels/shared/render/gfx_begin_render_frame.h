@@ -4,5 +4,19 @@
 
 #undef draw_chain_next_mp_b
 #define draw_chain_next_mp_b D_L39_0024CAD0_b
+#undef spr_dma_from_start
+#define spr_dma_from_start func_L39_00590458
+#undef vec_scale
+#define vec_scale func_L39_00590508
+#undef mat4_identity
+#define mat4_identity func_L39_00590C70
+#undef mat4_multiply
+#define mat4_multiply func_L39_00591050
+#undef tfrag_upload_textures
+#define tfrag_upload_textures func_L39_005F44E0
+#undef tfrag_proc
+#define tfrag_proc func_L39_005F4768
+#undef packet_add_vu_unpack
+#define packet_add_vu_unpack func_L39_005FCFB8
 
 #endif

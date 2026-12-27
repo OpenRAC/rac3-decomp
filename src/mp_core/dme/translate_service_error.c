@@ -1,4 +1,5 @@
 #include "structs/mp_dme_transport.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -11,8 +12,7 @@ extern void dme_peer_connected(DmeConnection *connection, s32 client, u32 addres
 LINKER_REMNANT("asm/mp_core/remnants", func_001505B8);
 
 /* localdecomp:start dme_translate_service_error */
-/* dme_translate_service_error: Map a service code to the corresponding DME result. Return 35
- * for unrecognized codes. */
+/* Map a service code to the corresponding DME result. Return 35 for unrecognized codes. */
 s32 dme_translate_service_error(s32 code) {
     switch (code) {
     case 0: return 0;
@@ -34,8 +34,10 @@ s32 dme_translate_service_error(s32 code) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00150648);
 
 /* localdecomp:start dme_handle_hello */
-/* dme_handle_hello: Read endpoint and client ID from the hello payload. Install a remote key
- * and register the peer on link. Return record size or -1 for no link. */
+/*
+ * Read endpoint and client ID from the hello payload. Install a remote key and register the peer
+ * on link. Return record size or -1 for no link.
+ */
 s32 dme_handle_hello(void *link, s32 unusedIndex, s32 unusedClient, void *payload) {
     DmeConnection *connection = link;
     PeerHello *hello = payload;

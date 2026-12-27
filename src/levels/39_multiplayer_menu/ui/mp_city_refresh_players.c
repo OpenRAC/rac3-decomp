@@ -2,27 +2,34 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
+#include "structs/ui_types.h"
+#include "structs/globals_network.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
 void mp_game_settings_dispose(void *, s32);
 
 /* declared by functions of L39_006BBB38.c, which this file was cut from */
-extern u8 *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 
 /* localdecomp:start func_L39_006BDE00 */
-/* best: 80 diff with --as ps2as (file flags lack @ps2as: lui/ori float consts need it).
- * Remaining: (1) retail loads game+0x164 into $v1 after `mp_channel_request_players`, mine $v0;
- * (2) retail copies found ($t1) to $v0 before 'beql' in the 2nd loop, like an inlined
- * helper's return value (list-contains-id search); a scoped temp gets propagated away.
- * Everything else lines up (the rest of the diff is the 2-instruction shift). */
 __asm__(".extern D_L39_0024D760, 16");
-extern u8 *mp_lobby_context;
 extern char mp_city_heading_count_format[];
 extern char mp_city_player_names[][0x40];
-typedef struct { s32 words[0x23]; } CityWordsRef;
-typedef struct { s32 header; s32 count; u8 **items; } CityHeaderData;
-typedef struct { u8 pad[0x178]; CityHeaderData lists[1]; } CityData;
-typedef struct { u8 pad[0x28]; CityHeaderData lists[1]; } CityData4;
+typedef struct {
+    /* 0x00 */ s32 header;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ u8 **items;
+} CityHeaderData;
+typedef struct {
+    /* 0x000 */ u8 pad[0x178];
+    /* 0x178 */ CityHeaderData lists[1];
+} CityData;
+typedef struct {
+    /* 0x00 */ u8 pad[0x28];
+    /* 0x28 */ CityHeaderData lists[1];
+} CityData4;
 s32 mp_channel_request_players(void *);
 s32 text_get(s32);
 s32 mp_sprintf(void *, char *, ...);
@@ -47,14 +54,40 @@ typedef struct {
     CityWordsRef entries[0xE0];
 } CityHeadingData;
 
-/* mp_city_refresh_players: (screen) Fetch channel players, keep names and account records
- * together while sorting and restore the selected account. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} MpCityRefreshPlayersRecord;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 **unk_08;
+    /* 0x0C */ u8 pad_0C[0x10];
+    /* 0x1C */ s32 unk_1C;
+} MpCityRefreshPlayersOtherEntry;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ s32 unk_40;
+} MpCityRefreshPlayersRecordView;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} MpCityRefreshPlayersUnk08;
+
+
+/*
+ * Fetch channel players, keep names and account records together while sorting and restore the
+ * selected account. Everything else lines up (the rest of the diff is the 2-instruction shift).
+ */
 void mp_city_refresh_players(CityHeadingData *screen) {
     char *names[0xE0];
-    u8 *channels = *(u8 **)(mp_lobby_context + 0x4C);
-    u8 *group = 0;
-    u8 *buddies;
-    u8 *widget;
+    struct MpCityRefreshChannels *channels = mp_lobby_context->channels;
+    struct MpCityRefreshPlayersGroup *group = 0;
+    struct MpCityRefreshBuddies *buddies;
+    struct MpWidget *widget;
     s32 selection;
     s32 selectedId;
     s32 selectedRow;
@@ -65,43 +98,43 @@ void mp_city_refresh_players(CityHeadingData *screen) {
     s32 j;
     s32 entryIndex;
 
-    if (*(s32 *)(channels + 0x170) >= 0) {
-        group = (u8 *)&((CityData *)channels)->lists[*(s32 *)(channels + 0x170)];
+    if (channels->list_index >= 0) {
+        group = (struct MpCityRefreshPlayersGroup *)&((CityData *)channels)->lists[channels->list_index];
     }
-    buddies = *(u8 **)(mp_lobby_context + 0x34);
-    if (screen->requestPlayers == 1 && *(u8 *)(channels + 0x15D) == 0 && screen->changingCity == 0) {
+    buddies = mp_lobby_context->buddies;
+    if (screen->requestPlayers == 1 && channels->unk_15D == 0 && screen->changingCity == 0) {
         mp_channel_request_players(channels);
-        selection = (screen->revision = *(s32 *)(channels + 0x164));
+        selection = (screen->revision = channels->revision);
         screen->requestPlayers = 0;
     }
-    widget = screen->playerList;
-    (*(void (**)(void *, f32, f32))(*(u8 **)(widget + 0x60) + 0x28))(widget, 0.725f, 0.685f);
-    widget = screen->playerList;
-    (*(void (**)(void *, f32))(*(u8 **)(widget + 0x60) + 0x90))(widget, 0.049f);
+    widget = (struct MpWidget *)screen->playerList;
+    (*(void (**)(void *, f32, f32))(*(u8 **)&widget->vtable + 0x28))(widget, 0.725f, 0.685f);
+    widget = (struct MpWidget *)screen->playerList;
+    (*(void (**)(void *, f32))(*(u8 **)&widget->vtable + 0x90))(widget, 0.049f);
 
-    if (group == 0 || *(s32 *)(channels + 0x164) == screen->revision) {
+    if (group == 0 || channels->revision == screen->revision) {
         return;
     }
-    mp_sprintf(screen->heading + 0x14, mp_city_heading_count_format, text_get(0x1005), *(s32 *)(group + 4));
-    screen->revision = *(s32 *)(channels + 0x164);
-    total = *(s32 *)(group + 4);
+    mp_sprintf(screen->heading + 0x14, mp_city_heading_count_format, text_get(0x1005), group->total);
+    screen->revision = channels->revision;
+    total = group->total;
     screen->count = total;
     if (total > 0xE0) {
         screen->count = 0xE0;
     }
-    widget = screen->playerList;
-    selection = (*(s32 (**)(void *))(*(u8 **)(widget + 0x60) + 0x8C))(widget);
+    widget = (struct MpWidget *)screen->playerList;
+    selection = (*(s32 (**)(void *))(*(u8 **)&widget->vtable + 0x8C))(widget);
     selectedId = -1;
     if (selection != -1) {
         selectedId = screen->ids[selection];
     }
     selectedRow = 0;
     for (j = 0; j < screen->count; j++) {
-        u8 *record = (*(u8 ***)(group + 8))[j];
-        names[j] = (char *)(record + 0x20);
-        screen->ids[j] = *(s32 *)(record + 0x1C);
-        screen->entries[j] = *(CityWordsRef *)(record + 0x40);
-        if (selectedId == *(s32 *)(record + 0x1C)) {
+        u8 *record = (*(u8 ***)&group->unk_08)[j];
+        names[j] = (record + 0x20);
+        screen->ids[j] = ((MpCityRefreshPlayersRecord *)record)->unk_1C;
+        screen->entries[j] = *(CityWordsRef *)&((MpCityRefreshPlayersRecordView *)record)->unk_40;
+        if (selectedId == ((MpCityRefreshPlayersRecord *)record)->unk_1C) {
             selectedRow = j;
         }
     }
@@ -109,14 +142,14 @@ void mp_city_refresh_players(CityHeadingData *screen) {
     for (i = 0; i < screen->count; i++) {
         s32 id = screen->ids[i];
         s32 found = 0;
-        u8 *otherEntry = 0;
-        if (*buddies != 0 && *(s32 *)(buddies + 4) >= 0) {
-            otherEntry = (u8 *)&((CityData4 *)buddies)->lists[*(s32 *)(buddies + 4)];
+        MpCityRefreshPlayersOtherEntry *otherEntry = 0;
+        if (buddies->unk_00 != 0 && buddies->list_index >= 0) {
+            otherEntry = (u8 *)&((CityData4 *)buddies)->lists[buddies->list_index];
         }
         if (otherEntry != 0) {
             s32 label;
-            for (label = 0; label < *(s32 *)(otherEntry + 4); label++) {
-                if (*(s32 *)((*(u8 ***)(otherEntry + 8))[label] + 0x1C) == id) {
+            for (label = 0; label < otherEntry->unk_04; label++) {
+                if (((MpCityRefreshPlayersUnk08 *)(otherEntry->unk_08)[label])->unk_1C == id) {
                     found = 1;
                     break;
                 }
@@ -134,11 +167,11 @@ void mp_city_refresh_players(CityHeadingData *screen) {
         text_from_utf8_n(mp_city_player_names[entryIndex], names[entryIndex], mp_strlen(names[entryIndex]));
         names[entryIndex] = mp_city_player_names[entryIndex];
     }
-    widget = screen->playerList;
-    (*(void (**)(void *, s32, char **))(*(u8 **)(widget + 0x60) + 0x6C))(widget, screen->count, names);
-    widget = screen->playerList;
-    (*(void (**)(void *, s32))(*(u8 **)(widget + 0x60) + 0x88))(widget, selectedRow);
-    widget = screen->playerList;
-    (*(void (**)(void *, f32))(*(u8 **)(widget + 0x60) + 0xE4))(widget, 0.31f);
+    widget = (struct MpWidget *)screen->playerList;
+    (*(void (**)(void *, s32, char **))(*(u8 **)&widget->vtable + 0x6C))(widget, screen->count, names);
+    widget = (struct MpWidget *)screen->playerList;
+    (*(void (**)(void *, s32))(*(u8 **)&widget->vtable + 0x88))(widget, selectedRow);
+    widget = (struct MpWidget *)screen->playerList;
+    (*(void (**)(void *, f32))(*(u8 **)&widget->vtable + 0xE4))(widget, 0.31f);
 }
 /* localdecomp:end func_L39_006BDE00 */

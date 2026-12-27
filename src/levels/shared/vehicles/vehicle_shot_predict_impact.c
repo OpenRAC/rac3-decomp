@@ -3,26 +3,22 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/vehicles_types.h"
 
 /* localdecomp:start func_L39_00533600 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00533600;
-typedef struct { u8 p0[0x10]; s32 x10; } ShotImpactMobyClass;
 typedef struct {
-    u8 p0[0x24]; ShotImpactMobyClass *x24;
-    u8 p28[0x98 - 0x28]; s32 x98;
-    u8 p9C[0xAA - 0x9C]; s16 hAA;
-} ShotImpactSkippedMoby;
-typedef struct { u8 p0[0x2548]; s32 x2548; } ShotImpactOwner;
-typedef struct {
-    u8 p0[0x28]; ShotImpactOwner *p28;
-    u8 frames_to_impact; u8 recheck_timer; u8 p2E[2];
-    V4_00533600 impact_point;
+    /* 0x00 */ u8 unk_00[0x28];
+    /* 0x28 */ ShotImpactOwner *unk_28;
+    /* 0x2C */ u8 frames_to_impact;
+    /* 0x2D */ u8 recheck_timer;
+    /* 0x2E */ u8 unk_2E[2];
+    /* 0x30 */ vu0_v4 impact_point;
 } ShotImpactPvars;
-typedef struct { u8 p0[0x10]; V4_00533600 pos; u8 p20[0x68 - 0x20]; ShotImpactPvars *vars; } ShotImpactMoby;
 
-extern ShotImpactSkippedMoby *coll_hit_moby __attribute__((section(".data")));
-extern V4_00533600 coll_hit_point_mp;
+extern struct Moby *coll_hit_moby __attribute__((section(".data")));
+extern vu0_v4 coll_hit_point_mp;
 extern f32 vec_length(void *);
 extern void vec_set_length(void *, void *, f32);
 extern void player_moby_lists_coll_on(s32);
@@ -33,11 +29,11 @@ extern void player_moby_lists_coll_off(void);
 /* Predicts where the projectile will hit, every 8 frames: casts a ray about 21 frames ahead,
    skipping up to 4 mobys of classes 0x107C and 0x107E, and stores the hit point and the frames
    left until impact. */
-void vehicle_shot_predict_impact(ShotImpactMoby *moby) {
-    ShotImpactPvars *pvars = moby->vars;
-    ShotImpactSkippedMoby *skipped[4];
-    V4_00533600 ray_end;
-    ShotImpactSkippedMoby *hit_moby;
+void vehicle_shot_predict_impact(struct Moby *moby) {
+    ShotImpactPvars *pvars = moby->pvar;
+    struct Moby *skipped[4];
+    vu0_v4 ray_end;
+    struct Moby *hit_moby;
     f32 speed;
     s32 skipped_count = 0;
     s32 i;
@@ -45,17 +41,17 @@ void vehicle_shot_predict_impact(ShotImpactMoby *moby) {
     if (pvars->recheck_timer == 0) {
         speed = vec_length(pvars);
         vec_set_length(&ray_end, pvars, speed * 150.0f / 7.0f);
-        vec_add_ab(&ray_end, &ray_end, &moby->pos);
-        player_moby_lists_coll_on(pvars->p28->x2548);
+        vec_add_ab(&ray_end, &ray_end, &moby->position);
+        player_moby_lists_coll_on(pvars->unk_28->team);
     again:
-        if (coll_line(&moby->pos, &ray_end, 2, 0, 0)) {
-            if (skipped_count < 4 && (hit_moby = coll_hit_moby) != 0 && (hit_moby->hAA == 0x107C || hit_moby->hAA == 0x107E)) {
+        if (coll_line(&moby->position, &ray_end, 2, 0, 0)) {
+            if (skipped_count < 4 && (hit_moby = coll_hit_moby) != 0 && (hit_moby->oclass == 0x107C || hit_moby->oclass == 0x107E)) {
                 skipped[skipped_count++] = hit_moby;
-                hit_moby->x98 = 0;
+                hit_moby->collision = 0;
                 goto again;
             }
             {
-                f32 distance = vec_distance(&moby->pos, &coll_hit_point_mp);
+                f32 distance = vec_distance(&moby->position, &coll_hit_point_mp);
                 pvars->impact_point = coll_hit_point_mp;
                 pvars->frames_to_impact = distance / speed;
             }
@@ -66,7 +62,7 @@ void vehicle_shot_predict_impact(ShotImpactMoby *moby) {
         pvars->recheck_timer--;
     }
     for (i = 0; i < skipped_count; i++) {
-        skipped[i]->x98 = skipped[i]->x24->x10;
+        skipped[i]->collision = ((ShotImpactMobyClass *)skipped[i]->pclass)->collision;
     }
 }
 /* localdecomp:end func_L39_00533600 */

@@ -1,7 +1,11 @@
 #include "common.h"
 #include "structs/mp_net_voice.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_00125F40();
+extern s32 func_00125F40(s32 cause, s32 (*handler)(void), s32 next);
 extern void net_configure_voice();
 extern void voice_before_network_poll(void);
 extern void voice_after_network_poll(void);
@@ -9,25 +13,12 @@ extern void net_update_voice(void);
 extern void net_stop_voice_timer(void);
 extern s32 net_create_voice_thread(void);
 extern void net_destroy_voice_thread(void);
-extern s32 dme_register_app_handler(s32 *id, s32 (*receive)(void *connection, s32 index, s32 client, void *payload));
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 /* --- end of declarations from other files --- */
 
 #include "cpu.h"
+#include "structs/mp_net_types.h"
+#include "structs/mp_match.h"
 
-/* The interrupt callback receives the thread ID followed by its alarm state.
- * The alarm decrements remaining, which shutdown polls before deleting the thread. */
-typedef struct {
-    s32 remaining;
-    s32 wakeups;
-    s32 alarm;
-    s32 enabled;
-} AlarmState;
-
-typedef struct {
-    s32 thread;
-    AlarmState alarmState;
-} VoiceTimer;
 
 typedef struct {
     s32 status;
@@ -71,7 +62,6 @@ extern s32 voice_mix_frames_left[] __attribute__((section(".sdata")));
 extern u8 mp_global_pointer[] __attribute__((section(".sdata")));
 
 extern void *func_0011D534(void *dst, s32 fill, u32 size);
-extern s32 func_00125F50_0019BEB8(s32 cause, s32 (*handler)(s32, VoiceTimer *), s32 next, void *arg);
 extern s32 func_00125F60(s32 cause, s32 handler);
 extern s32 func_00126060(ThreadParam *thread);
 extern s32 func_00126070(s32 thread);
@@ -84,7 +74,6 @@ extern s32 thread_start_clean(s32 thread, void *arg);
 extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
 extern s32 timer_ticks_from_time(s32 high, s32 low);
-extern s32 alarm_schedule_interrupt(s32 ticks, s32 (*handler)(s32, s32, s32, VoiceTimer *), VoiceTimer *timer);
 extern s32 headset_sync(s32 target, s32 *status);
 extern s32 net_has_headset(void);
 extern s32 net_start_voice_transfer(s32 direction, void *data, s32 size);
@@ -94,8 +83,10 @@ extern void net_service_voice_io(void);
 extern void voice_clear_decoder_queues(void);
 
 /* localdecomp:start net_vblank_handler */
-/* net_vblank_handler: Advance the network frame counter and consume 20 ms of queued audio. Arm
- * the first voice alarm when timer is enabled. Return 0. cause is unused. */
+/*
+ * Advance the network frame counter and consume 20 ms of queued audio. Arm the first voice alarm
+ * when timer is enabled. Return 0. cause is unused.
+ */
 s32 net_vblank_handler(s32 cause, VoiceTimer *timer) {
     /* The PAL vblank advances the playback clock by 20 ms. */
     if ((net_vblanks & 7) == 0) {
@@ -120,8 +111,10 @@ s32 net_vblank_handler(s32 cause, VoiceTimer *timer) {
 /* localdecomp:end net_vblank_handler */
 
 /* localdecomp:start net_voice_thread */
-/* net_voice_thread: Sleep until an alarm wakes the voice worker, then service a headset transfer.
- * Repeat indefinitely. threadArg is unused. */
+/*
+ * Sleep until an alarm wakes the voice worker, then service a headset transfer. Repeat
+ * indefinitely. threadArg is unused.
+ */
 void net_voice_thread(void *threadArg) {
     for (;;) {
         func_00126180();
@@ -131,8 +124,10 @@ void net_voice_thread(void *threadArg) {
 /* localdecomp:end net_voice_thread */
 
 /* localdecomp:start net_voice_alarm_handler */
-/* net_voice_alarm_handler: Wake the worker in timer and schedule the remaining wakeups for this
- * frame. Return 0. The alarm ID and timing arguments are unused. */
+/*
+ * Wake the worker in timer and schedule the remaining wakeups for this frame. Return 0. The alarm
+ * ID and timing arguments are unused.
+ */
 s32 net_voice_alarm_handler(s32 alarm, s32 time, s32 scheduled, VoiceTimer *timer) {
     if (timer->alarmState.enabled) {
         func_00127068(timer->thread);
@@ -151,8 +146,7 @@ s32 net_voice_alarm_handler(s32 alarm, s32 time, s32 scheduled, VoiceTimer *time
 /* localdecomp:end net_voice_alarm_handler */
 
 /* localdecomp:start voice_reserve_playback_block */
-/* voice_reserve_playback_block: Return the next block for six mixed frames and advance the
- * producer in the 16-block ring. */
+/* Return the next block for six mixed frames and advance the producer in the 16-block ring. */
 VoiceBlock *voice_reserve_playback_block(void) {
     VoiceBlock *block = &voice_playback_blocks[voice_playback_write];
     s32 nextWrite = voice_playback_write + 1;
@@ -163,8 +157,10 @@ VoiceBlock *voice_reserve_playback_block(void) {
 /* localdecomp:end voice_reserve_playback_block */
 
 /* localdecomp:start voice_take_capture_frame */
-/* voice_take_capture_frame: Return the next 320-byte microphone frame and advance the reader in
- * the eight-frame ring. Return null when empty. */
+/*
+ * Return the next 320-byte microphone frame and advance the reader in the eight-frame ring. Return
+ * null when empty.
+ */
 VoiceFrame *voice_take_capture_frame(void) {
     VoiceFrame *frame = 0;
 
@@ -179,8 +175,10 @@ VoiceFrame *voice_take_capture_frame(void) {
 /* localdecomp:end voice_take_capture_frame */
 
 /* localdecomp:start voice_reset_stream_buffers */
-/* voice_reset_stream_buffers: Unassign the eight clients, clear decoder queues and reset the
- * capture and playback rings, transfer sizes and mix block. */
+/*
+ * Unassign the eight clients, clear decoder queues and reset the capture and playback rings,
+ * transfer sizes and mix block.
+ */
 void voice_reset_stream_buffers(void) {
     s32 index;
 
@@ -205,8 +203,10 @@ void voice_reset_stream_buffers(void) {
 /* localdecomp:end voice_reset_stream_buffers */
 
 /* localdecomp:start net_start_voice_timer */
-/* net_start_voice_timer: Reset the voice buffers and install the vertical blank handler. A
- * nonzero wakeups count enables that many worker alarms per frame. */
+/*
+ * Reset the voice buffers and install the vertical blank handler. A nonzero wakeups count enables
+ * that many worker alarms per frame.
+ */
 void net_start_voice_timer(s32 wakeups) {
     voice_reset_stream_buffers();
     if (wakeups) {
@@ -220,8 +220,10 @@ void net_start_voice_timer(s32 wakeups) {
 /* localdecomp:end net_start_voice_timer */
 
 /* localdecomp:start net_stop_voice_timer */
-/* net_stop_voice_timer: Remove the vertical blank handler and wait for pending alarms before
- * clearing the timer and handler ID. */
+/*
+ * Remove the vertical blank handler and wait for pending alarms before clearing the timer and
+ * handler ID.
+ */
 void net_stop_voice_timer(void) {
     volatile s32 *remainingAlarms;
 
@@ -251,8 +253,10 @@ void net_stop_voice_timer(void) {
 /* localdecomp:end net_stop_voice_timer */
 
 /* localdecomp:start net_create_voice_thread */
-/* net_create_voice_thread: Start the priority 1 audio worker once and clear all eight mute flags.
- * Return 1 if running or 0 when creation fails. */
+/*
+ * Start the priority 1 audio worker once and clear all eight mute flags. Return 1 if running or 0
+ * when creation fails.
+ */
 s32 net_create_voice_thread(void) {
     ThreadParam threadConfig;
     s32 client;
@@ -280,8 +284,7 @@ s32 net_create_voice_thread(void) {
 /* localdecomp:end net_create_voice_thread */
 
 /* localdecomp:start net_destroy_voice_thread */
-/* net_destroy_voice_thread: Wait for the last alarm, terminate and delete the voice worker and
- * invalidate its ID. */
+/* Wait for the last alarm, terminate and delete the voice worker and invalidate its ID. */
 void net_destroy_voice_thread(void) {
     volatile s32 *remainingAlarms;
 
@@ -302,8 +305,10 @@ void net_destroy_voice_thread(void) {
 /* localdecomp:end net_destroy_voice_thread */
 
 /* localdecomp:start net_service_voice_io */
-/* net_service_voice_io: Poll for completion and start the next microphone or playback transfer.
- * Advance the corresponding ring only when a full frame or block has transferred. */
+/*
+ * Poll for completion and start the next microphone or playback transfer. Advance the
+ * corresponding ring only when a full frame or block has transferred.
+ */
 void net_service_voice_io(void) {
     s32 direction;
     void *data;
@@ -358,23 +363,6 @@ void net_service_voice_io(void) {
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0019C2B8);
 
-typedef struct {
-    u8 pad00[4];
-    void *connection;
-    u8 pad08[0x120 - 8];
-    s32 state;
-    u8 pad124[0x168 - 0x124];
-    u8 host;
-    u8 pad169[3];
-    s32 hostClient;
-    u8 pad170[8];
-    u8 resetPending;
-} VoiceNetwork;
-
-typedef struct {
-    u8 pad00[0x19e];
-    u8 talking;
-} VoiceSettings;
 
 typedef struct {
     s32 codec;
@@ -417,20 +405,17 @@ typedef struct {
     s32 stream;
 } VoiceState;
 
-extern VoiceNetwork mp_network_state;
-extern VoiceBlock voice_mix_block;
+extern struct MpNetworkState mp_network_state;
 extern VoiceState net_voice_state[] __attribute__((section(".sdata")));
 /* The suffixed externs are the gp-relative accesses to the same words. */
 extern s32 net_voice_state_0019C2C0;
 extern s32 net_talking_channel[] __attribute__((section(".sdata")));
-extern s32 voice_decoder_by_client[8];
-extern s32 voice_muted_by_client[8];
 /* Linker symbol for the first byte of the outgoing voice buffer. */
 extern u8 voice_outgoing_packet;
 extern s32 voice_stream_status[] __attribute__((section(".sdata")));
 extern s32 voice_transmit_status[] __attribute__((section(".sdata")));
 extern s32 voice_transmit_status_0019C2C0;
-extern VoiceSettings *net_game_settings;
+extern struct MpMatchSettings *net_game_settings;
 /* Updated by the vblank interrupt in func_0019BC10. */
 extern volatile s32 voice_playback_microseconds_0019C2C0[] __attribute__((section(".sdata")));
 extern volatile s32 net_vblanks_0019C2C0[] __attribute__((section(".sdata")));
@@ -454,13 +439,11 @@ extern s32 dme_get_stream(void *connection, s32 stream, s32 *status);
 extern s32 dme_stop_stream(void *connection, s32 codec);
 extern s32 dme_get_voice_status(void *connection, s32 *status);
 extern s32 net_poll_headset(void);
-extern s32 net_has_headset(void);
 extern s32 net_start_capture(s32 *started);
 extern s32 net_read_voice_pcm(void *data, s32 size);
 extern s32 net_write_voice_pcm(void *data, s32 size);
 extern VoiceBlock *voice_reserve_playback_block(void);
 extern VoiceFrame *voice_take_capture_frame(void);
-extern void net_service_voice_io(void);
 extern s32 voice_encode_capture_frame(s32 encoder, VoiceFrame *frame, u8 *dst, s16 *active);
 extern s32 voice_mix_ready(void);
 extern s32 voice_mix_network_frame(s32 decoder, u8 *frame);
@@ -470,8 +453,10 @@ extern s32 voice_decoder_idle(s32 decoder);
 extern void voice_tick_decoders(void);
 
 /* localdecomp:start net_update_voice */
-/* net_update_voice: Poll the headset and DME, advance capture state, mix remote packets and
- * retire drained decoders. Report headset availability to the host every 60 vertical blanks. */
+/*
+ * Poll the headset and DME, advance capture state, mix remote packets and retire drained decoders.
+ * Report headset availability to the host every 60 vertical blanks.
+ */
 void net_update_voice(void) {
     s32 captureActive;
     s32 client;
@@ -548,7 +533,7 @@ void net_update_voice(void) {
             }
         }
     voiceReady:
-        mp_network_state.resetPending = 1;
+        mp_network_state.reset = 1;
     }
 
     voice_tick_decoders();
@@ -565,7 +550,7 @@ void net_update_voice(void) {
 
         if (mp_network_state.host) {
             if (net_game_settings) {
-                s32 mask = 1 << mp_network_state.hostClient;
+                s32 mask = 1 << mp_network_state.host_client;
 
                 if (talking) {
                     net_game_settings->talking |= mask;
@@ -576,7 +561,7 @@ void net_update_voice(void) {
         } else {
             s32 payload = talking;
 
-            dme_send_app(0x50, mp_network_state.connection, mp_network_state.hostClient,
+            dme_send_app(0x50, mp_network_state.connection, mp_network_state.host_client,
                           net_talking_channel[0], sizeof(payload), &payload);
         }
     }
@@ -584,9 +569,10 @@ void net_update_voice(void) {
 /* localdecomp:end net_update_voice */
 
 /* localdecomp:start net_receive_voice */
-/* net_receive_voice: Consume packet for playback. Assign codec 1 data to one of three decoder
- * queues unless the client is muted. Send other formats directly to the headset. Record bytes
- * consumed. */
+/*
+ * Consume packet for playback. Assign codec 1 data to one of three decoder queues unless the
+ * client is muted. Send other formats directly to the headset. Record bytes consumed.
+ */
 void net_receive_voice(ReceivedVoice *packet) {
     u32 offset;
     u8 *data;
@@ -646,8 +632,10 @@ void net_receive_voice(ReceivedVoice *packet) {
 /* localdecomp:end net_receive_voice */
 
 /* localdecomp:start net_send_voice */
-/* net_send_voice: Fill packet with encoded microphone data or direct PCM once joined. Codec 1
- * accumulates four active eight-byte frames before publishing a payload. */
+/*
+ * Fill packet with encoded microphone data or direct PCM once joined. Codec 1 accumulates four
+ * active eight-byte frames before publishing a payload.
+ */
 void net_send_voice(OutgoingVoice *packet) {
     void *payload;
     VoiceFrame *frame;
@@ -670,12 +658,12 @@ void net_send_voice(OutgoingVoice *packet) {
         }
         /* Keep the partial packet until four active frames have accumulated. */
         if (voice_outgoing_size < 32) {
-            mp_network_state.resetPending = 1;
+            mp_network_state.reset = 1;
             return;
         }
         func_0011D380(payload, &voice_outgoing_packet, voice_outgoing_size);
         packet->size = voice_outgoing_size;
-        mp_network_state.resetPending = 1;
+        mp_network_state.reset = 1;
         voice_outgoing_size = 0;
     } else {
         packet->size = net_read_voice_pcm(packet->data, packet->capacity);
@@ -684,8 +672,10 @@ void net_send_voice(OutgoingVoice *packet) {
 /* localdecomp:end net_send_voice */
 
 /* localdecomp:start net_configure_voice */
-/* net_configure_voice: Initialize config for duplex mono 16-bit audio at 8 kHz and install the
- * send and receive callbacks. */
+/*
+ * Initialize config for duplex mono 16-bit audio at 8 kHz and install the send and receive
+ * callbacks.
+ */
 void net_configure_voice(VoiceConfig *config) {
     dme_default_voice_config(config);
     config->streamOption = 4;
@@ -705,8 +695,7 @@ void net_configure_voice(VoiceConfig *config) {
 
 /* localdecomp:start voice_before_network_poll */
 extern s32 * voice_reset_before_poll_0019C9E8();
-/* voice_before_network_poll: Prepare the voice vector unit state before the network update can
- * run stream callbacks. */
+/* Prepare the voice vector unit state before the network update can run stream callbacks. */
 void voice_before_network_poll(void) {
     voice_reset_before_poll_0019C9E8();
 }
@@ -714,27 +703,15 @@ void voice_before_network_poll(void) {
 
 /* localdecomp:start voice_after_network_poll */
 extern void voice_poll_complete_stub(void);
-/* voice_after_network_poll: Call the empty voice completion hook after polling DME status. */
+/* Call the empty voice completion hook after polling DME status. */
 void voice_after_network_poll(void) {
     voice_poll_complete_stub();
 }
 /* localdecomp:end voice_after_network_poll */
 
-typedef struct {
-    s32 uid;
-    void *connection;
-    s32 client;
-    u8 pad0C[12];
-    s32 team;
-} Session;
 
-extern Session mp_network_state_0019CA28;
+extern struct MpNetworkState mp_network_state_0019CA28;
 
-typedef struct {
-    u8 pad0[0xD0];
-    s16 team[8];
-    s16 client[8];
-} VoiceTeamSettings;
 
 typedef struct {
     s32 state;
@@ -745,44 +722,42 @@ typedef struct {
     s32 channel;
 } VoiceRoute;
 
-extern VoiceTeamSettings *net_game_settings_0019CA28[] __attribute__((section(".sdata")));
+extern struct MpMatchSettings *net_game_settings_0019CA28[] __attribute__((section(".sdata")));
 extern VoiceRoute net_voice_state_0019CA28[] __attribute__((section(".sdata")));
 extern s32 dme_configure_voice(void *, s32);
 
-extern s32 voice_muted_by_client[8];
-extern s32 voice_decoder_by_client[8];
-extern s32 voice_local_activity;
 
 /* localdecomp:start voice_set_team_route */
-/* voice_set_team_route: Look up the local team in game settings. Use channel zero for allTeams or
- * switch from zero to the team number plus one for team chat. */
+/*
+ * Look up the local team in game settings. Use channel zero for allTeams or switch from zero to
+ * the team number plus one for team chat.
+ */
 void voice_set_team_route(s32 allTeams)
 {
     s32 slot;
 
     if (net_game_settings_0019CA28[0]) {
         for (slot = 0; slot < 8; slot++) {
-            if (net_game_settings_0019CA28[0]->client[slot] == mp_network_state_0019CA28.client) {
-                mp_network_state_0019CA28.team = net_game_settings_0019CA28[0]->team[slot];
+            if (net_game_settings_0019CA28[0]->clients[slot] == mp_network_state_0019CA28.client) {
+                mp_network_state_0019CA28.team = net_game_settings_0019CA28[0]->teams[slot];
                 break;
             }
         }
         if (allTeams) {
             if (net_voice_state_0019CA28[0].channel) {
                 net_voice_state_0019CA28[0].channel = 0;
-                dme_configure_voice(mp_network_state_0019CA28.connection, 0);
+                dme_configure_voice(*(void **)&mp_network_state_0019CA28.connection, 0);
             }
         } else if (!net_voice_state_0019CA28[0].channel) {
             net_voice_state_0019CA28[0].channel = mp_network_state_0019CA28.team + 1;
-            dme_configure_voice(mp_network_state_0019CA28.connection, net_voice_state_0019CA28[0].channel);
+            dme_configure_voice(*(void **)&mp_network_state_0019CA28.connection, net_voice_state_0019CA28[0].channel);
         }
     }
 }
 /* localdecomp:end voice_set_team_route */
 
 /* localdecomp:start voice_set_client_muted */
-/* voice_set_client_muted: Set the mute flag for client from muted. Ignore IDs outside the eight
- * client slots. */
+/* Set the mute flag for client from muted. Ignore IDs outside the eight client slots. */
 void voice_set_client_muted(s32 client, s32 muted)
 {
     if ((u32)client < 8) {
@@ -792,8 +767,10 @@ void voice_set_client_muted(s32 client, s32 muted)
 /* localdecomp:end voice_set_client_muted */
 
 /* localdecomp:start voice_client_active */
-/* voice_client_active: Return local speech activity for this client or decoder assignment for a
- * remote client. Return 0 for an invalid ID. */
+/*
+ * Return local speech activity for this client or decoder assignment for a remote client. Return 0
+ * for an invalid ID.
+ */
 s32 voice_client_active(s32 client)
 {
     s32 active = 0;
@@ -811,7 +788,7 @@ s32 voice_client_active(s32 client)
 
 /* localdecomp:start voice_reset_before_poll */
 extern s32 * voice_reset_program_cache();
-/* voice_reset_before_poll: Invalidate the cached voice program before processing network streams. */
+/* Invalidate the cached voice program before processing network streams. */
 void voice_reset_before_poll(void) {
     voice_reset_program_cache();
 }

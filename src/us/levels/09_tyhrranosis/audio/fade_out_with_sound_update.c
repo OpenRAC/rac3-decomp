@@ -1,24 +1,30 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
+#include "pvars/tyhrranosis.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L09_003BFFC0 (src/levels/09_tyhrranosis/L09_003BFFC0.c): 5000 -> 6000 */
+/*
+ * NTSC-U version of `fade_out_with_sound_update`. Constants changed from PAL to NTSC-U: 5000 ->
+ * 6000.
+ */
 /* localdecomp:start func_L09_003BE6C8 */
-extern s32 func_0038CB00(u8 *);
-extern s32 func_003A52A0(s32, s32, u8 *);
+extern s32 timer_tick_short_us(u8 *);
+extern s32 moby_play_sound_us(s32, s32, struct Moby *);
 
 /* Updates a moby from its timers: when the first timer fires it plays sound 9 and resets the timer
  * to 0x1770; when the second fires it fades the alpha byte down by 2 and sets flags 0x41 when it
  * runs out. */
-void fade_out_with_sound_update_us(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    if (func_0038CB00(p + 0xD30)) {
-        func_003A52A0(9, 0, a0);
-        *(s16 *)(p + 0xD30) = 0x1770;
+void fade_out_with_sound_update_us(struct Moby *a0) {
+    struct FadeOutWithSoundVars *p = a0->pvar;
+    if (timer_tick_short_us(&p->timer)) {
+        moby_play_sound_us(9, 0, a0);
+        p->timer = 0x1770;
     }
-    if (func_0038CB00(p + 0xD34)) {
-        a0[0x23] -= 2;
-        if ((u8)(a0[0x23] - 1) >= 0x7F) {
-            *(u16 *)(a0 + 0x34) |= 0x41;
+    if (timer_tick_short_us(p->unk_D34)) {
+        a0->opacity -= 2;
+        if ((u8)(a0->opacity - 1) >= 0x7F) {
+            a0->mode_flags |= 0x41;
         }
     }
 

@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_SCREEN_CHUNK_LOAD_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_SCREEN_CHUNK_LOAD_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef memory_regions
 #define memory_regions D_00227580_003BBA08
 #undef gfx_set_fill_color

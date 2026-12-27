@@ -140,40 +140,122 @@
 #define rumble_clear_all_003F08C8 func_L01_003F2000_003F08C8
 #undef rumble_mix_motors_003F26E0
 #define rumble_mix_motors_003F26E0 func_L01_003F22D8_003F26E0
+#undef pad_rumble_update_mp_l01_003F08C8
+#define pad_rumble_update_mp_l01_003F08C8 func_L01_003F26E0_003F08C8
+#undef camera_spring
+#define camera_spring func_L01_003F3520_003EBA68
+#undef camera_angle_spring_003EBA68
+#define camera_angle_spring_003EBA68 func_L01_003F35B0_003EBA68
+#undef camera_publish_view_l01
+#define camera_publish_view_l01 func_L01_003F5748
+#undef camera_publish_view_003F1760
+#define camera_publish_view_003F1760 func_L01_003F5748_003F1760
+#undef camera_manager_update
+#define camera_manager_update func_L01_003F5808_003F08C8
 #undef spherical_to_position
 #define spherical_to_position func_L01_003F5F10_003EBA68
 #undef position_to_spherical
 #define position_to_spherical func_L01_003F5FC0_003EBA68
 #undef reticle_markers_clear
 #define reticle_markers_clear func_L01_003F6F10_003F19B8
+#undef set_display_registers
+#define set_display_registers func_L01_004027B0_003F08C8
 #undef view_layout_apply_003F1850
 #define view_layout_apply_003F1850 func_L01_00403168_003F1850
 #undef view_layout_apply_003F19B8
 #define view_layout_apply_003F19B8 func_L01_00403168_003F19B8
+#undef draw_frame
+#define draw_frame func_L01_00403440_003F1850
+#undef draw_frame_layers_100ff
+#define draw_frame_layers_100ff func_L01_00403B68_003F08C8
+#undef draw_frame_layers_50
+#define draw_frame_layers_50 func_L01_00403B90_003F08C8
+#undef draw_frame_layers_7f_cleared
+#define draw_frame_layers_7f_cleared func_L01_00403BB8_003F08C8
 #undef overlay_screen_draw_frame
 #define overlay_screen_draw_frame func_L01_00403BE8_003F08C8
 #undef draw_frame_blacked_out
 #define draw_frame_blacked_out func_L01_00403C48_003F08C8
+#undef draw_frame_fixed_chain
+#define draw_frame_fixed_chain func_L01_00403C88_003F08C8
 #undef frame_draw_callback_add_003EBA68
 #define frame_draw_callback_add_003EBA68 func_L01_00404AD8_003EBA68
+#undef fade_to_black
+#define fade_to_black func_L01_00404D80_003F08C8
+#undef update_letterbox
+#define update_letterbox func_L01_004054F0_003F08C8
+#undef pixel_queries_read_back_003F08C8
+#define pixel_queries_read_back_003F08C8 func_L01_00407950_003F08C8
+#undef pixel_queries_read_back_003F19B8
+#define pixel_queries_read_back_003F19B8 func_L01_00407950_003F19B8
+#undef timer_tick_003EBA68
+#define timer_tick_003EBA68 func_L01_0040DFC0_003EBA68
+#undef vec_set_length_003EBF40
+#define vec_set_length_003EBF40 func_L01_0040E620_003EBF40
+#undef fast_cos_003EBF40
+#define fast_cos_003EBF40 func_L01_0040E8F8_003EBF40
+#undef fast_sin_003EBF40
+#define fast_sin_003EBF40 func_L01_0040E910_003EBF40
+#undef fast_atan2_003EBF40
+#define fast_atan2_003EBF40 func_L01_0040E9C0_003EBF40
+#undef matrix_from_angles_003EBA68
+#define matrix_from_angles_003EBA68 func_L01_0040EB88_003EBA68
+#undef copy_matrix_rows3_003EBA68
+#define copy_matrix_rows3_003EBA68 func_L01_0040EDF0_003EBA68
+#undef angle_sub_003EBA68
+#define angle_sub_003EBA68 func_L01_0040F440_003EBA68
+#undef gfx_put_draw_env_003F08C8
+#define gfx_put_draw_env_003F08C8 func_L01_004152F8_003F08C8
+#undef gfx_queue_second_draw_env_003F08C8
+#define gfx_queue_second_draw_env_003F08C8 func_L01_00415410_003F08C8
+#undef gfx_queue_display_copy_003F08C8
+#define gfx_queue_display_copy_003F08C8 func_L01_00415788_003F08C8
+#undef overlay_update
+#define overlay_update func_L01_00416DC8_003F08C8
 #undef item_9_level_tier
 #define item_9_level_tier func_L01_00419F70_003F08C8
 #undef hud_widgets_init_003F08C8
 #define hud_widgets_init_003F08C8 func_L01_0041BFE8_003F08C8
 #undef level_state_reset
 #define level_state_reset func_L01_00422548_003F08C8
+#undef text_screen_update_callback
+#define text_screen_update_callback func_L01_00423020_003F08C8
+#undef text_screen_draw_callback
+#define text_screen_draw_callback func_L01_00423040_003F08C8
+#undef armor_load
+#define armor_load func_L01_004255E0_003F08C8
 #undef wrench_load
 #define wrench_load func_L01_00425B18_003F08C8
+#undef ship_load
+#define ship_load func_L01_00425D48_003F08C8
+#undef texture_slot_load
+#define texture_slot_load func_L01_00425E10_003F08C8
 #undef clank_texture_load
 #define clank_texture_load func_L01_00425FE0_003F08C8
 #undef level_load_core_003F08C8
 #define level_load_core_003F08C8 func_L01_0042B4F8_003F08C8
+#undef gadget_prefetch
+#define gadget_prefetch func_L01_0042CBC0_003F08C8
 #undef map_init
 #define map_init func_L01_0042DB70_003F08C8
+#undef map_mask_store
+#define map_mask_store func_L01_004309D0_003F08C8
+#undef save_card_run_state
+#define save_card_run_state func_L01_00431E88_003F08C8
+#undef memcard_update
+#define memcard_update func_L01_004334D0_003F08C8
+#undef gui_update_hooks
+#define gui_update_hooks func_L01_004361E0_003F08C8
 #undef hud_create
 #define hud_create func_L01_00436740_003F08C8
+#undef objectives_refresh_all
+#define objectives_refresh_all func_L01_00437560_003F08C8
 #undef scalar_cubic
 #define scalar_cubic func_L01_004451D0_003EBA68
+#undef cosine_ease_003EBA68
+#define cosine_ease_003EBA68 func_L01_00445320_003EBA68
+#undef interpolate_wrapped_angle_cosine_eased
+#define interpolate_wrapped_angle_cosine_eased func_L01_004453B8_003EBA68
 #undef vec_lerp_cosine_eased
 #define vec_lerp_cosine_eased func_L01_00445438_003EBA68
 #undef angles_lerp_cosine_eased
@@ -190,20 +272,38 @@
 #define game_mode_cooldown_tick_003F08C8 func_L01_0045A550_003F08C8
 #undef game_mode_cooldown_tick_003F19B8
 #define game_mode_cooldown_tick_003F19B8 func_L01_0045A550_003F19B8
+#undef game_mode_push_003F08C8
+#define game_mode_push_003F08C8 func_L01_0045A590_003F08C8
+#undef music_restart_track_003F08C8
+#define music_restart_track_003F08C8 func_L01_0045EEF0_003F08C8
 #undef music_Pause
 #define music_Pause func_L01_0045F328_003F08C8
+#undef stream_resume
+#define stream_resume func_L01_0045F360_003F08C8
+#undef disc_read_update
+#define disc_read_update func_L01_0045FDF0_003F08C8
 #undef pads_update_all_003F08C8
 #define pads_update_all_003F08C8 func_L01_00461818_003F08C8
 #undef play_time_tick
 #define play_time_tick func_L01_004781D0_003F08C8
 #undef gui_setup_003F08C8
 #define gui_setup_003F08C8 func_L01_00478608_003F08C8
+#undef card_screen_update
+#define card_screen_update func_L01_0047D148_003F08C8
 #undef pause_menu_frame_update
 #define pause_menu_frame_update func_L01_0047E738_003F08C8
 #undef ship_sequence_update
 #define ship_sequence_update func_L01_004AD9A0_003F08C8
 #undef ship_sequence_draw
 #define ship_sequence_draw func_L01_004AF178_003F08C8
+#undef level_change
+#define level_change func_L01_004B0298_003F08C8
+#undef reset_buffer_upload
+#define reset_buffer_upload func_L01_004B1020_003F08C8
+#undef run_movie_session
+#define run_movie_session func_L01_004B88B0_003F08C8
+#undef level_frame_count_update
+#define level_frame_count_update func_L01_004B8DC0_003F08C8
 #undef gameplay_update_003F08C8
 #define gameplay_update_003F08C8 func_L01_004B8ED0_003F08C8
 #undef game_mode_7_update
@@ -214,6 +314,20 @@
 #define vendor_frame func_L01_004BDF78_003F08C8
 #undef vendor_render
 #define vendor_render func_L01_004C0888_003F08C8
+#undef packet_buffers_reset_003F08C8
+#define packet_buffers_reset_003F08C8 func_L01_004C5810_003F08C8
+#undef packet_buffer_swap_003F08C8
+#define packet_buffer_swap_003F08C8 func_L01_004C5858_003F08C8
+#undef packet_buffer_swap_003F1850
+#define packet_buffer_swap_003F1850 func_L01_004C5858_003F1850
+#undef packet_buffer_kick_003F08C8
+#define packet_buffer_kick_003F08C8 func_L01_004C58D8_003F08C8
+#undef packet_buffer_kick_003F1850
+#define packet_buffer_kick_003F1850 func_L01_004C58D8_003F1850
+#undef packet_wait_flags_003F08C8
+#define packet_wait_flags_003F08C8 func_L01_004C59F8_003F08C8
+#undef packet_wait_flags_003F1850
+#define packet_wait_flags_003F1850 func_L01_004C59F8_003F1850
 #undef upgrade_backdrop_draw
 #define upgrade_backdrop_draw func_L01_004CA8C8_003F08C8
 #undef weapon_upgrade_frame

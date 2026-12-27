@@ -27,8 +27,10 @@ extern u8 rt_network_rpc_packet[];
 extern s32 net_queue_stream_send(void *, void *, void *, const void *, u32, u32 *, s32);
 
 /* localdecomp:start rt_send_platform_stream */
-/* rt_send_platform_stream: Queue up to size bytes from the buffer on the stream handle. Store
- * the accepted count and return the platform status. */
+/*
+ * Queue up to size bytes from the buffer on the stream handle. Store the accepted count and return
+ * the platform status.
+ */
 s32 rt_send_platform_stream(s32 handle, const void *buffer, u32 size, u32 *sent) {
     u32 status = 0;
     s32 result;
@@ -48,39 +50,34 @@ s32 rt_send_platform_stream(s32 handle, const void *buffer, u32 size, u32 *sent)
 }
 /* localdecomp:end rt_send_platform_stream */
 
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
 extern void rt_pack_ipv4(AddressRecord *, u32);
 extern s32 net_queue_datagram(void *, void *, s32, const void *, u32, s32 *, AddressRecord *, u32, s32);
 
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
-extern void rt_pack_ipv4(AddressRecord *, u32);
 extern s32 net_queue_endpoint_query(u8 *, u8 *, s32, u16, AddressRecord *);
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
 extern s32 net_read_stream(void *, void *, s32, void *, u32, u32 *, s32);
-typedef struct { u32 words[4]; } NetAddress;
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
+typedef struct {
+    /* 0x00 */ u32 words[4];
+} NetAddress;
 extern s32 net_read_datagram(void *, void *, s32, void *, u32, s32 *, NetAddress *, u32 *, s32);
 extern u32 rt_unpack_ipv4(const u8 *);
-typedef struct { u32 data[4]; } Record;
-typedef struct { u16 id; u8 padding[14]; } RecordInfo;
-typedef struct { Record record; RecordInfo info; } QueryResult;
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
+typedef struct {
+    /* 0x00 */ u32 data[4];
+} Record;
+typedef struct {
+    /* 0x00 */ u16 id;
+    /* 0x02 */ u8 padding[14];
+} RecordInfo;
+typedef struct {
+    /* 0x00 */ Record record;
+    /* 0x10 */ RecordInfo info;
+} QueryResult;
 extern s32 net_pop_endpoint(void *, void *, void *, void *, void *);
-extern u32 rt_unpack_ipv4(const u8 *);
 
 /* localdecomp:start rt_send_platform_datagram */
-/* rt_send_platform_datagram: Queue the given buffer and size on the socket for an IPv4 address
- * and 16-bit port. Write the count sent and return a status. */
+/*
+ * Queue the given buffer and size on the socket for an IPv4 address and 16-bit port. Write the
+ * count sent and return a status.
+ */
 s32 rt_send_platform_datagram(s32 handle, u32 address, u32 port, const void *buffer, u32 size, u32 *sent) {
     AddressRecord info;
     s32 status = 0;
@@ -116,8 +113,10 @@ s32 rt_send_platform_datagram(s32 handle, u32 address, u32 port, const void *buf
 /* localdecomp:end rt_send_platform_datagram */
 
 /* localdecomp:start rt_query_platform_endpoint */
-/* rt_query_platform_endpoint: Submit a target address and port on the endpoint socket. Set
- * matched for a positive result and return the request status. */
+/*
+ * Submit a target address and port on the endpoint socket. Set matched for a positive result and
+ * return the request status.
+ */
 s32 rt_query_platform_endpoint(s32 handle, s32 *matched, u32 target, s32 port) {
     AddressRecord address;
     s32 started;
@@ -136,7 +135,7 @@ s32 rt_query_platform_endpoint(s32 handle, s32 *matched, u32 target, s32 port) {
     }
 
     rt_pack_ipv4(&address, target);
-    result = net_queue_endpoint_query(rt_network_rpc_client, rt_network_rpc_packet, handle, (u16)port, &address);
+    result = net_queue_endpoint_query(rt_network_rpc_client, rt_network_rpc_packet, handle, port, &address);
     if (result < 0) {
         return 1;
     }
@@ -147,8 +146,10 @@ s32 rt_query_platform_endpoint(s32 handle, s32 *matched, u32 target, s32 port) {
 /* localdecomp:end rt_query_platform_endpoint */
 
 /* localdecomp:start rt_read_platform_stream */
-/* rt_read_platform_stream: Read up to the buffer size or 4096 bytes from the stream handle.
- * Write the byte count and return status 13 for flag 4, even with a partial read. */
+/*
+ * Read up to the buffer size or 4096 bytes from the stream handle. Write the byte count and return
+ * status 13 for flag 4, even with a partial read.
+ */
 s32 rt_read_platform_stream(s32 handle, void *buffer, u32 size, u32 *outCount) {
     u32 flags = 0;
     s32 count;
@@ -178,8 +179,10 @@ s32 rt_read_platform_stream(s32 handle, void *buffer, u32 size, u32 *outCount) {
 /* localdecomp:end rt_read_platform_stream */
 
 /* localdecomp:start rt_read_platform_datagram */
-/* rt_read_platform_datagram: Read up to the buffer length or 4096 bytes on the socket. Write
- * the received count and source address and port. Return zero or an error. */
+/*
+ * Read up to the buffer length or 4096 bytes on the socket. Write the received count and source
+ * address and port. Return zero or an error.
+ */
 s32 rt_read_platform_datagram(s32 socket, u32 *address, s32 *port, void *buffer, u32 length, u32 *received) {
     NetAddress source;
     s32 flags = 0;
@@ -215,8 +218,10 @@ s32 rt_read_platform_datagram(s32 socket, u32 *address, s32 *port, void *buffer,
 /* localdecomp:end rt_read_platform_datagram */
 
 /* localdecomp:start rt_read_platform_endpoint */
-/* rt_read_platform_endpoint: Poll the endpoint handle. Set found and write the address and port
- * for a reply. Return zero for an empty queue or success, otherwise an error. */
+/*
+ * Poll the endpoint handle. Set found and write the address and port for a reply. Return zero for
+ * an empty queue or success, otherwise an error.
+ */
 s32 rt_read_platform_endpoint(s32 handle, s32 *found, s32 *address, s32 *port) {
     QueryResult result;
     s32 status;
@@ -245,12 +250,13 @@ s32 rt_read_platform_endpoint(s32 handle, s32 *found, s32 *address, s32 *port) {
 }
 /* localdecomp:end rt_read_platform_endpoint */
 
-extern s32 rt_network_started;
 extern s32 net_peek_socket_result(s32, u32 *);
 
 /* localdecomp:start rt_peek_platform_socket */
-/* rt_peek_platform_socket: Copy the next socket result to the output without consuming it.
- * Return 13 for codes -510 through -508 or flag 4, otherwise a platform status. */
+/*
+ * Copy the next socket result to the output without consuming it. Return 13 for codes -510 through
+ * -508 or flag 4, otherwise a platform status.
+ */
 s32 rt_peek_platform_socket(s32 handle, s32 *pending) {
     u32 flags = 0;
     s32 result;
@@ -265,7 +271,7 @@ s32 rt_peek_platform_socket(s32 handle, s32 *pending) {
     *pending = 0;
     result = net_peek_socket_result(handle, &flags);
     if (result < 0) {
-        if ((u32)result + 510U < 3U) {
+        if (result + 510U < 3U) {
             return 13;
         }
         return 1;
@@ -279,14 +285,14 @@ s32 rt_peek_platform_socket(s32 handle, s32 *pending) {
 }
 /* localdecomp:end rt_peek_platform_socket */
 
-extern s32 rt_network_started;
 extern s32 rt_local_ipv4;
-extern s32 rt_network_started;
 extern s32 rt_interface_ipv4;
 
 /* localdecomp:start rt_get_local_ipv4 */
-/* rt_get_local_ipv4: Copy the cached local IPv4 address to the caller. Return 5 if the network
- * is down or zero on success. */
+/*
+ * Copy the cached local IPv4 address to the caller. Return 5 if the network is down or zero on
+ * success.
+ */
 s32 rt_get_local_ipv4(s32 *address) {
     if (!rt_network_started) {
         return 5;
@@ -297,8 +303,10 @@ s32 rt_get_local_ipv4(s32 *address) {
 /* localdecomp:end rt_get_local_ipv4 */
 
 /* localdecomp:start rt_get_interface_ipv4 */
-/* rt_get_interface_ipv4: Copy the address from interface control 11 to the caller. Return zero
- * if initialized or 5 otherwise. */
+/*
+ * Copy the address from interface control 11 to the caller. Return zero if initialized or 5
+ * otherwise.
+ */
 s32 rt_get_interface_ipv4(s32 *address) {
     if (!rt_network_started) {
         return 5;
@@ -308,24 +316,18 @@ s32 rt_get_interface_ipv4(s32 *address) {
 }
 /* localdecomp:end rt_get_interface_ipv4 */
 
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
 extern s32 net_rpc_resolve(void *, void *, s32, void *, const char *, s32, s32);
-extern u32 rt_unpack_ipv4(const u8 *);
 typedef struct {
     u8 padding[0x24];
     u8 data[0x28];
 } SocketControlRecord;
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
 extern s32 net_socket_control(void *, void *, s32, s32, SocketControlRecord *, u32);
-extern u32 rt_unpack_ipv4(const u8 *);
 
 /* localdecomp:start rt_resolve */
-/* rt_resolve: Resolve a host name through network RPC and write its IPv4 address. Return zero
- * or a network, argument or lookup error. */
+/*
+ * Resolve a host name through network RPC and write its IPv4 address. Return zero or a network,
+ * argument or lookup error.
+ */
 s32 rt_resolve(const char *hostName, u32 *address) {
     u8 record[16];
 
@@ -344,8 +346,10 @@ s32 rt_resolve(const char *hostName, u32 *address) {
 /* localdecomp:end rt_resolve */
 
 /* localdecomp:start rt_read_socket_address */
-/* rt_read_socket_address: Query control 1 on a stream handle and extract the address into the
- * output word. Return zero or a platform error. */
+/*
+ * Query control 1 on a stream handle and extract the address into the output word. Return zero or
+ * a platform error.
+ */
 s32 rt_read_socket_address(s32 handle, s32 *address) {
     SocketControlRecord record;
 
@@ -363,13 +367,10 @@ s32 rt_read_socket_address(s32 handle, s32 *address) {
 }
 /* localdecomp:end rt_read_socket_address */
 
-extern s32 rt_network_started;
-extern u8 rt_network_rpc_client[];
 extern s32 func_00149C78(void *);
 
 /* localdecomp:start rt_network_idle */
-/* rt_network_idle: Call the network idle hook. Return 5 before startup or the hook's failure
- * flag. */
+/* Call the network idle hook. Return 5 before startup or the hook's failure flag. */
 s32 rt_network_idle(void) {
     if (!rt_network_started) {
         return 5;
@@ -378,12 +379,12 @@ s32 rt_network_idle(void) {
 }
 /* localdecomp:end rt_network_idle */
 
-extern s32 rt_network_started;
 extern s32 net_get_socket_status(s32, s32 *);
 
 /* localdecomp:start rt_check_platform_ready */
-/* rt_check_platform_ready: Check the platform handle and write one if its status is nonzero.
- * Return zero or a query error. */
+/*
+ * Check the platform handle and write one if its status is nonzero. Return zero or a query error.
+ */
 s32 rt_check_platform_ready(s32 handle, s32 *ready) {
     s32 status = 0;
     s32 result;
@@ -411,8 +412,6 @@ s32 rt_check_platform_ready(s32 handle, s32 *ready) {
 
 extern s32 rt_interface_id;
 extern s32 rt_interface_ids[];
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
 extern s32 net_rpc_list_interfaces(void *, s32 *, void *, s32);
 extern s32 net_rpc_interface_control(void *, void *, s32, s32, void *, u32);
 extern s32 dme_timer_start(DmeTime *);
@@ -420,9 +419,10 @@ extern s32 dme_timer_elapsed(DmeTime *, u32 *);
 extern s32 dme_busy_wait(u32);
 
 /* localdecomp:start rt_wait_for_interface */
-/* rt_wait_for_interface: Poll up to 32 interfaces two ticks apart until both low status bits
- * are set on one. Save its ID in D_001A2A64 and return zero. Return one on a list or query
- * failure or after 95 seconds. */
+/*
+ * Poll up to 32 interfaces two ticks apart until both low status bits are set on one. Save its ID
+ * in D_001A2A64 and return zero. Return one on a list or query failure or after 95 seconds.
+ */
 s32 rt_wait_for_interface(void) {
     DmeTime timer;
     s32 flags;
@@ -466,15 +466,14 @@ s32 rt_wait_for_interface(void) {
 }
 /* localdecomp:end rt_wait_for_interface */
 
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
 extern void *func_0011D534(void *, s32, u32);
 extern s32 net_select_interface_address(void *, void *, void *, s32, void *, u32);
-extern u32 rt_unpack_ipv4(const u8 *);
 
 /* localdecomp:start rt_read_local_ipv4 */
-/* rt_read_local_ipv4: Select the local address through the network client. Write its IPv4 word
- * and return zero on success or one on failure. */
+/*
+ * Select the local address through the network client. Write its IPv4 word and return zero on
+ * success or one on failure.
+ */
 s32 rt_read_local_ipv4(s32 *address) {
     u8 record[16];
     u8 scratch[16];
@@ -489,16 +488,12 @@ s32 rt_read_local_ipv4(s32 *address) {
 }
 /* localdecomp:end rt_read_local_ipv4 */
 
-extern s32 rt_interface_id;
-extern u8 rt_network_rpc_client[];
-extern u8 rt_network_rpc_packet[];
-extern void *func_0011D534(void *, s32, u32);
-extern s32 net_rpc_interface_control(void *, void *, s32, s32, void *, u32);
-extern u32 rt_unpack_ipv4(const u8 *);
 
 /* localdecomp:start rt_read_interface_ipv4 */
-/* rt_read_interface_ipv4: Read control 11 on the active interface. Write the IPv4 word and
- * return zero on success or one on failure. */
+/*
+ * Read control 11 on the active interface. Write the IPv4 word and return zero on success or one
+ * on failure.
+ */
 s32 rt_read_interface_ipv4(s32 *address) {
     u8 record[16];
 

@@ -4,6 +4,8 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/levels/single/d_l01_00221098.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00301B10 */
@@ -34,24 +36,24 @@ extern void particle_spawn_drift(void *, void *, s32, f32, s32, s32, s32, s32, s
 
 /* Throws two drifting particles from the moby, in a random direction around the line to the
    camera, colored by the holder's variant. */
-void nanotech_sparkle_spawn(u8 *moby) {
+void nanotech_sparkle_spawn(struct Moby *moby) {
     vu0_v4 to_camera;
     vu0_v4 drift;
     vu0_v4 velocity;
-    u8 *pvars;
+    struct NanotechVars *pvars;
     s32 color;
 
-    vec_sub_ab(&to_camera, &camera_position, moby + 0x10);
-    pvars = *(u8 **)(moby + 0x68);
+    vec_sub_ab(&to_camera, &camera_position, &moby->position);
+    pvars = moby->pvar;
     vec_scale(&drift, &hero_gravity_down, rand_range(nanotech_spark_speed_min * 0.020000001f, nanotech_spark_speed_max * 0.020000001f));
     vec_rotate_axis(&velocity, &drift, &to_camera, rand_angle());
-    if (pvars[0x57] != 0) {
+    if (pvars->variant != 0) {
         color = nanotech_spark_alt_color;
     } else {
         color = nanotech_spark_color;
     }
-    particle_spawn_drift(moby + 0x10, &velocity, color, nanotech_spark_size, nanotech_spark_life, rand_below(0xFF) & 0xFF, 1, 0x40, 0);
-    particle_spawn_drift(moby + 0x10, &velocity, nanotech_spark_core_color, nanotech_spark_core_size, nanotech_spark_life, rand_below(0xFF) & 0xFF, 1, 0x40, 0);
+    particle_spawn_drift(&moby->position, &velocity, color, nanotech_spark_size, nanotech_spark_life, rand_below(0xFF) & 0xFF, 1, 0x40, 0);
+    particle_spawn_drift(&moby->position, &velocity, nanotech_spark_core_color, nanotech_spark_core_size, nanotech_spark_life, rand_below(0xFF) & 0xFF, 1, 0x40, 0);
 }
 /* localdecomp:end func_L01_00301B10 */
 
@@ -93,7 +95,7 @@ typedef struct {
 
 /* Draws up to four glows stacked from just behind the moby, each growing and fading as its timer
    in the pvars runs down. Returns 1 while any of them still has 41 or more frames left. */
-s32 nanotech_collect_glows(u8 *moby) {
+s32 nanotech_collect_glows(struct Moby *moby) {
     vu0_v4 glow_position;
     vu0_v4 step;
     s32 still_young;
@@ -110,12 +112,12 @@ s32 nanotech_collect_glows(u8 *moby) {
     f32 blend;
     u8 *particle;
 
-    pvars = *(St **)(moby + 0x68);
-    vec_sub_ab(&glow_position, &camera_position, moby + 0x10);
+    pvars = moby->pvar;
+    vec_sub_ab(&glow_position, &camera_position, &moby->position);
     vec_set_length(&glow_position, &glow_position, -0.3f);
     still_young = 0;
     vec_set_length(&step, &glow_position, 0.1f);
-    vec_add_ba(&glow_position, &glow_position, moby + 0x10);
+    vec_add_ba(&glow_position, &glow_position, &moby->position);
     base_z = glow_position.z;
     for (i = 0; i < 4; i++) {
         if (timer_tick_short(&pvars->h[i]) != 0) {

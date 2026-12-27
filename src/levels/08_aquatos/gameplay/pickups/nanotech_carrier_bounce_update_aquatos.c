@@ -3,12 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "pvars/aquatos.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L08_0034B508 */
 #include "vu0.h"
-typedef int Q_0034B508 __attribute__((mode(TI)));
-typedef struct { u8 pad0[0x20]; vu0_v4 x20; vu0_v4 x30; vu0_v4 x40; } BounceCollResult;
-extern BounceCollResult coll_result;
+extern struct CollResult coll_result;
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 extern void vec_reflect(f32 *, f32 *, f32 *);
@@ -21,46 +22,46 @@ extern void moby_remove(void *);
    the start of its pvars, bounces off the world at 0.75 of the speed, then applies gravity and
    tumbles. It removes itself once it nearly stops after a bounce, when the carried moby (class
    0x326) is gone, or when it leaves the level bounds. */
-void nanotech_carrier_bounce_update_aquatos(u8 *moby)
+void nanotech_carrier_bounce_update_aquatos(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct NanotechCarrierBounceUpdateAquatosVars *pvars = moby->pvar;
     vu0_v4 next_pos;
     s32 hit;
-    u8 *carried_moby;
+    struct Moby *carried_moby;
 
-    vec_add_ab(&next_pos, moby + 0x10, pvars);
-    hit = coll_line(moby + 0x10, &next_pos, 0, *(void **)(pvars + 0x18), 0);
+    vec_add_ab(&next_pos, &moby->position, pvars);
+    hit = coll_line(&moby->position, &next_pos, 0, pvars->unk_18, 0);
     if (hit == 0) {
         next_pos.z += 0.3f;
-        hit = coll_sphere_push(&next_pos, 0, *(u8 **)(pvars + 0x18), 0.3f);
+        hit = coll_sphere_push(&next_pos, 0, pvars->unk_18, 0.3f);
         next_pos.z -= 0.3f;
     } else {
-        *(Q_0034B508 *)&coll_result.x30 = *(Q_0034B508 *)&coll_result.x20;
-        coll_result.x30.z += 0.3f;
+        *(vu0_q *)&coll_result.corrected = *(vu0_q *)&coll_result.pos;
+        coll_result.corrected.z += 0.3f;
     }
     if (hit != 0) {
-        *(Q_0034B508 *)(moby + 0x10) = *(Q_0034B508 *)&coll_result.x30;
-        *(f32 *)(moby + 0x18) -= 0.3f;
-        vec_reflect((f32 *)pvars, (f32 *)pvars, (f32 *)&coll_result.x40);
+        *(vu0_q *)&moby->position = *(vu0_q *)&coll_result.corrected;
+        moby->position.z -= 0.3f;
+        vec_reflect((f32 *)pvars, (f32 *)pvars, (f32 *)&coll_result.normal);
         vec_scale(pvars, pvars, 0.75f);
         if (vec_length(pvars) < 0.01f) {
             moby_remove(moby);
             return;
         }
     } else {
-        *(vu0_v4 *)(moby + 0x10) = next_pos;
+        moby->position = next_pos;
     }
-    *(f32 *)(pvars + 0x8) -= *(f32 *)(pvars + 0x10);
-    *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), *(f32 *)(pvars + 0x14));
-    carried_moby = *(u8 **)(pvars + 0x1C);
-    if (carried_moby == 0 || *(s16 *)(carried_moby + 0xAA) != 0x326 || carried_moby[0x20] == 0xFE || carried_moby[0x20] == 0xFD
-        || *(f32 *)(moby + 0x10) < 2.0f || 1021.0f < *(f32 *)(moby + 0x10)
-        || *(f32 *)(moby + 0x14) < 2.0f || 1021.0f < *(f32 *)(moby + 0x14)
-        || *(f32 *)(moby + 0x18) < 2.0f || 1021.0f < *(f32 *)(moby + 0x18)) {
+    pvars->unk_00.z -= pvars->unk_10;
+    moby->rotation.y = angle_add(moby->rotation.y, pvars->angle);
+    carried_moby = &pvars->carried_moby->bsphere;
+    if (carried_moby == 0 || carried_moby->oclass != 0x326 || carried_moby->state == 0xFE || carried_moby->state == 0xFD
+        || moby->position.x < 2.0f || 1021.0f < moby->position.x
+        || moby->position.y < 2.0f || 1021.0f < moby->position.y
+        || moby->position.z < 2.0f || 1021.0f < moby->position.z) {
         moby_remove(moby);
     } else {
-        *(Q_0034B508 *)(carried_moby + 0x10) = *(Q_0034B508 *)(moby + 0x10);
-        *(Q_0034B508 *)(*(u8 **)(pvars + 0x1C) + 0xF0) = *(Q_0034B508 *)(moby + 0xF0);
+        carried_moby->position = moby->position;
+        pvars->carried_moby->rotation = moby->rotation;
     }
 }
 /* localdecomp:end func_L08_0034B508 */

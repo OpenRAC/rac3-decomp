@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/render_types.h"
 
-/* NTSC-U counterpart of func_L40_00424920. */
 /* localdecomp:start func_L40_00424050 */
 #include "vu0.h"
-extern s32 moby_has_attachment(u8 *);
-extern s32 moby_is_class_1f1e(u8 *);
-extern void func_003886E8(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_003894A0(f32, s32, s32);
+extern s32 moby_has_attachment(struct Moby *);
+extern s32 moby_is_class_1f1e(struct Moby *);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 colour_lerp_us(f32, s32, s32);
 extern u8 *particle_spawn_still_mp(void *, s32, u8, s32, s32, s32, s32, u8 *, f32);
-typedef struct { s32 a, b; } StructureSparkleColours;
-extern StructureSparkleColours structure_sparkle_colours_us[];
+extern StructureDrawSparklesStructureSparkleColours structure_sparkle_colours_us[];
 extern s32 frame_counter_l40_us;
 extern f32 structure_sparkle_size_us;
 extern f32 structure_sparkle_size_step_us;
@@ -23,37 +25,41 @@ __asm__(".extern D_L40_002478C4, 4");
 __asm__(".extern D_L40_002478C8, 4");
 __asm__(".extern D_L40_002478CC, 4");
 
-void structure_draw_sparkles(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
+/* Draw callback for the four rotating sparkles around a structure (a family of classes such as
+   0x1F1E, or one with an attachment, picks the colour row in `structure_sparkle_colours` from
+   pVar +0x7C or +0x80): like ammo_pickup_draw_sparkles, but the centre is the attached glow's
+   position (pVar +0x78) or 0.75 along the moby's up axis. @param moby the structure */
+void structure_draw_sparkles_us(struct Moby *a0) {
+    struct PickupVars *p = a0->pvar;
     vu0_v4 v;
     vu0_v4 w;
     s32 i;
     s32 x;
     s32 a;
     f32 d;
-    StructureSparkleColours *tbl;
+    StructureDrawSparklesStructureSparkleColours *tbl;
 
     if (moby_has_attachment(a0)) {
-        tbl = &structure_sparkle_colours_us[*(s32 *)(p + 0x7C)];
+        tbl = &structure_sparkle_colours_us[p->weapon_id_7C];
     } else {
         if (!moby_is_class_1f1e(a0)) {
             return;
         }
-        tbl = &structure_sparkle_colours_us[*(s32 *)(p + 0x80)];
+        tbl = &structure_sparkle_colours_us[p->weapon_id_80];
     }
-    if (*(void **)(p + 0x78) != 0) {
-        func_003886E8(&v, *(void **)(p + 0x78), 0.0009765625f);
+    if (&p->held_model->bsphere != 0) {
+        vec_scale_us(&v, &p->held_model->bsphere, 0.0009765625f);
     } else {
-        w = *(vu0_v4 *)(a0 + 0xE0);
-        func_00388830(&w, &w, 0.75f);
-        vec_add_ba(&v, a0 + 0x10, &w);
+        w = a0->matrix[2];
+        vec_set_length_us(&w, &w, 0.75f);
+        vec_add_ba(&v, &a0->position, &w);
     }
     for (i = 0; i < 4; i++) {
         s32 col;
         x = (frame_counter_l40_us + i * 0x14) & 0xFF;
         d = 0.5f - (f32)(0xFF - x) / 255.0f;
         d = fabs_asm(d);
-        col = func_003894A0(d, tbl->a, tbl->b);
+        col = colour_lerp_us(d, tbl->a, tbl->b);
         a = (u8)frame_counter_l40_us;
         if (i & 2) {
             a = a << 1;
@@ -62,7 +68,7 @@ void structure_draw_sparkles(u8 *a0) {
             a = 0xFF - a;
         }
         particle_spawn_still_mp(&v, col, a, D_L40_002478CC, D_L40_002478C8, 2, 0, 0,
-                          (structure_sparkle_size_us + (f32)i * structure_sparkle_size_step_us) * (*(f32 *)(a0 + 0x2C) / *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24)));
+                          (structure_sparkle_size_us + (f32)i * structure_sparkle_size_step_us) * (a0->scale / a0->pclass->scale));
     }
 }
 /* localdecomp:end func_L40_00424050 */

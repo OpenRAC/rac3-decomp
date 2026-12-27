@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/ui_types.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
 void mp_menu_destroy(void *, s32);
@@ -8,7 +10,7 @@ s32 mp_menu_slot_pop(void);
 void mp_menu_close(void *);
 
 /* localdecomp:start func_L39_006BE580 */
-/* mp_city_swap_names: (first, second) Swap two name pointers during the player list sort. */
+/* Swap two name pointers during the player list sort. */
 void mp_city_swap_names(s32 *first, s32 *second) {
     s32 saved;
 
@@ -19,7 +21,7 @@ void mp_city_swap_names(s32 *first, s32 *second) {
 /* localdecomp:end func_L39_006BE580 */
 
 /* localdecomp:start func_L39_006BE598 */
-/* mp_city_swap_accounts: (first, second) Swap the account ids paired with two player names. */
+/* Swap the account ids paired with two player names. */
 void mp_city_swap_accounts(s32 *first, s32 *second) {
     s32 saved;
 
@@ -30,12 +32,8 @@ void mp_city_swap_accounts(s32 *first, s32 *second) {
 /* localdecomp:end func_L39_006BE598 */
 
 /* localdecomp:start func_L39_006BE5B0 */
-typedef struct CityWordsRef {
-    s32 words[0x23];
-} CityWordsRef;
 
-/* mp_city_swap_players: (first, second) Exchange the two player records to match the sorted
- * display order. */
+/* Exchange the two player records to match the sorted display order. */
 void mp_city_swap_players(CityWordsRef *first, CityWordsRef *second) {
     CityWordsRef saved;
 
@@ -48,19 +46,19 @@ void mp_city_swap_players(CityWordsRef *first, CityWordsRef *second) {
 LINKER_REMNANT("asm/levels", func_L39_006BE7C8);
 
 /* localdecomp:start func_L39_006BE7E0 */
-/* func_L39_006BE7E0: near miss (k8, 2026-11-26), from the functional C. Same length as retail (2505 words) but
-   2455 word differences, under `-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as`
-   (the file's line has neither): retail's float constants are lui/ori/mtc1 (SN's assembler expanding li.s) and its
-   D_L39_002495xx loads are `lui $at; lwc1 %lo` (no split addresses), so the file needs that line.
-   Found: every item is its own local in creation order (retail's stack offsets 0, 0x50, 0xA0, ... match); the
-   empty label `mp_staging_empty_text` is $gp-relative (size hint); all 96 constructor calls have the right args in order.
-   Left: register allocation and sched1 placement of the shared constants. Retail holds 0x706EC8FF in three
-   pseudos ($s0 spilled to 0x23B4, $a2 spilled to 0x2428, $fp), 1.0f in two ($f20, then $f21 from item 63 on),
-   and keeps `mp_staging_skill_icon_1_x` / `mp_staging_skill_icon_2_x` in $f22/$f23 across calls (so the source had locals for those two
-   columns; frame 0x24A0 with $f20-$f23 saved). Copies of the same constant point at cse.c's hash-table flush
-   every 1000 insns, so the exact RTL count of the source matters. Locals x1/x2 for the two columns, assigned at
-   the first use (inside the (x1 + x2) * 0.5f) gave the f22/f23 shape but a 0x24B0 frame.
-   Tried: constructors returning the item pointer (sibling `mp_rules_screen_init`'s shape): worse (2832). */
+/*
+ * Same length as retail (2505 words) but 2455 word differences, under `-O2 -G8 -fopt-stack
+ * -mno-check-zero-division -mno-split-addresses @ps2as` (the file's line has neither): retail's
+ * float constants are lui/ori/mtc1 (SN's assembler expanding li.s) and its D_L39_002495xx loads
+ * are `lui $at; lwc1 %lo` (no split addresses), so the file needs that line. Found: every item is
+ * its own local in creation order (retail's stack offsets 0, 0x50, 0xA0, ... match); the empty
+ * label `mp_staging_empty_text` is $gp-relative (size hint); all 96 constructor calls have the
+ * right args in order. Left: register allocation and sched1 placement of the shared constants.
+ * Retail holds 0x706EC8FF in three pseudos ($s0 spilled to 0x23B4, $a2 spilled to 0x2428, $fp),
+ * 1.0f in two ($f20, then $f21 from item 63 on), and keeps `mp_staging_skill_icon_1_x` /
+ * `mp_staging_skill_icon_2_x` in $f22/$f23 across calls (so the source had locals for those two
+ * columns; frame 0x24A0 with $f20-$f23 saved).
+ */
 typedef struct {
     /* 0x00 */ s32 type;
     /* 0x04 */ char label[0x34];
@@ -130,19 +128,24 @@ extern void mp_menu_build_items(void *, void *);
  * Body = retail's instructions with symbol names (functions via config/levels/functions.tsv, data as the C names);
  * no branches, so no short-loop .words; no divs_nops row. */
 #if 0 /* C version (1939 diff under --as ps2as) */
-/* item_base_006BE7E0: (item, label, x, y, width, height) Prepare the base item description. */
+/*
+ * Prepare the base item description. Copies of the same constant point at cse.c's hash-table flush
+ * every 1000 insns, so the exact RTL count of the source matters. Locals x1/x2 for the two
+ * columns, assigned at the first use (inside the (x1 + x2) * 0.5f) gave the f22/f23 shape but a
+ * 0x24B0 frame.
+ */
 static __inline__ void item_base_006BE7E0(StagingItem *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
-    mp_menu_item_init((u8 *)item, label, x, y, width, height);
+    mp_menu_item_init(item, label, x, y, width, height);
 }
-/* label_init: (item, label, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void label_init(StagingLabel *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
     item->base.type = 1;
 }
-/* choice_init: (item, label, x, y, width, height, value) Prepare the image panel description. */
+/* Prepare the image panel description. */
 static __inline__ void choice_init(StagingLabel4 *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 value)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
@@ -150,7 +153,7 @@ static __inline__ void choice_init(StagingLabel4 *item, s32 label, f32 x, f32 y,
     item->imageIndex = value;
     item->textMode = 0;
 }
-/* value_init: (item, label, x, y, width, height, id) Prepare the image cell description. */
+/* Prepare the image cell description. */
 static __inline__ void value_init(StagingIcon *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 id)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
@@ -163,8 +166,7 @@ static __inline__ void value_init(StagingIcon *item, s32 label, f32 x, f32 y, f3
     item->u1 = 1.0f;
 }
 /* FAKEMATCH: value_init with the 0x706EC8FF word passed in (from the volatile local iconColor below), for items 9..61 */
-/* value_init_m: (item, label, x, y, width, height, id, iconColor) Prepare the image cell
- * description. */
+/* Prepare the image cell description. */
 static __inline__ void value_init_m(StagingIcon *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 id, s32 iconColor)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
@@ -176,9 +178,11 @@ static __inline__ void value_init_m(StagingIcon *item, s32 label, f32 x, f32 y, 
     item->v1 = 1.0f;
     item->u1 = 1.0f;
 }
-/* mp_staging_init: (screen) Screen 33 (staging room). Build the match summary, commands and ten
- * columns for eight players. The page groups widgets by column. Return the initialized screen. */
-void *func_L39_006BE7E0(u8 *screen)
+/*
+ * Screen 33 (staging room). Build the match summary, commands and ten columns for eight players.
+ * The page groups widgets by column. Return the initialized screen.
+ */
+struct ClassL39_006be7e0Screen *mp_staging_init(struct ClassL39_006be7e0Screen *screen)
 {
     StagingLabel title;
     StagingLabel map;
@@ -282,108 +286,108 @@ void *func_L39_006BE7E0(u8 *screen)
 
     iconColor = 0x706EC8FF; /* FAKEMATCH: see iconColor */
     mp_menu_init(screen);
-    *(u8 **)(screen + 0x60) = mp_staging_methods;
-    *(u8 *)(screen + 0x2B4) = 0;
-    *(u8 *)(screen + 0x2C0) = 0;
-    *(u8 **)(screen + 0x2A4) = screen + 0x304;
-    *(s32 *)(screen + 0x2B0) = -1;
-    *(s32 *)(screen + 0x2AC) = -1;
+    screen->unk_60 = mp_staging_methods;
+    screen->unk_2B4 = 0;
+    screen->unk_2C0 = 0;
+    screen->unk_2A4 = (u8 *)screen + 0x304;
+    screen->unk_2B0 = -1;
+    screen->unk_2AC = -1;
 
-    label_init(&title, (s32)mp_staging_empty_text, 0.5f, 0.163f, 0.825f, 0.05f);
-    label_init(&map, (s32)mp_staging_empty_text, 0.287f, 0.227f, 0.38f, 0.38f);
-    label_init(&mode, (s32)mp_staging_empty_text, 0.287f, 0.269f, 0.38f, 0.38f);
+    label_init(&title, mp_staging_empty_text, 0.5f, 0.163f, 0.825f, 0.05f);
+    label_init(&map, mp_staging_empty_text, 0.287f, 0.227f, 0.38f, 0.38f);
+    label_init(&mode, mp_staging_empty_text, 0.287f, 0.269f, 0.38f, 0.38f);
     label_init(&invite, func_0059A970(0xFD1), 0.287f, 0.34149998f, 0.38f, 0.05f);
     label_init(&start, func_0059A970(0xFF9), 0.287f, 0.3905f, 0.38f, 0.05f);
     label_init(&details, func_0059A970(0x1666), 0.287f, 0.3905f, 0.38f, 0.05f);
-    choice_init(&caption, (s32)mp_staging_empty_text, 0.704f, 0.31f, 0.39999998f, 0.21000001f, 0x25);
+    choice_init(&caption, mp_staging_empty_text, 0.704f, 0.31f, 0.39999998f, 0.21000001f, 0x25);
     label_init(&playerCount, func_0059A970(0x1332), mp_staging_columns, 0.46488887f, mp_staging_name_label_width, 0.05f);
     label_init(&columnHeading, func_0059A970(0x1607), ((mp_staging_skill_icon_1_x + mp_staging_skill_icon_2_x) * 0.5f), 0.46488887f, mp_staging_header_end_width, 0.05f);
-    value_init_m(&headerA, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.46488887f, 0.03f, 0.04f, 0xED3F, iconColor);
+    value_init_m(&headerA, mp_staging_empty_text, mp_staging_voice_column_x, 0.46488887f, 0.03f, 0.04f, 0xED3F, iconColor);
     label_init(&headerB, func_0059A970(0x1631), mp_staging_team_column_x, 0.46488887f, mp_staging_header_left_width, 0.05f);
     label_init(&headerC, func_0059A970(0x1632), mp_staging_skin_column_x, 0.46488887f, mp_staging_header_right_width, 0.05f);
     label_init(&headerD, func_0059A970(0x1633), mp_staging_ready_column_x, 0.46488887f, mp_staging_header_end_width, 0.05f);
-    label_init(&name1, (s32)mp_staging_empty_text, mp_staging_columns, 0.51066667f, mp_staging_name_label_width, 0.05f);
-    value_init_m(&skillA1, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillB1, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillC1, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillD1, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&voice1, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&team1, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.51066667f, 0.021f, 0.027999999f, 0xED3D, iconColor);
-    label_init(&skin1, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.51066667f, mp_staging_skin_label_width, 0.05f);
-    value_init_m(&ready1, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&marker1, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
-    label_init(&name2, (s32)mp_staging_empty_text, mp_staging_columns, 0.55644447f, mp_staging_name_label_width, 0.05f);
-    value_init_m(&skillA2, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillB2, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillC2, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillD2, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&voice2, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&team2, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.55644447f, 0.021f, 0.027999999f, 0xED3D, iconColor);
-    label_init(&skin2, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.55644447f, mp_staging_skin_label_width, 0.05f);
-    value_init_m(&ready2, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&marker2, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
-    label_init(&name3, (s32)mp_staging_empty_text, mp_staging_columns, 0.6022222f, mp_staging_name_label_width, 0.05f);
-    value_init_m(&skillA3, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillB3, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillC3, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillD3, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&voice3, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&team3, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.6022222f, 0.021f, 0.027999999f, 0xED3D, iconColor);
-    label_init(&skin3, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.6022222f, mp_staging_skin_label_width, 0.05f);
-    value_init_m(&ready3, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&marker3, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
-    label_init(&name4, (s32)mp_staging_empty_text, mp_staging_columns, 0.648f, mp_staging_name_label_width, 0.05f);
-    value_init_m(&skillA4, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillB4, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillC4, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillD4, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&voice4, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&team4, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.648f, 0.021f, 0.027999999f, 0xED3D, iconColor);
-    label_init(&skin4, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.648f, mp_staging_skin_label_width, 0.05f);
-    value_init_m(&ready4, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&marker4, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
-    label_init(&name5, (s32)mp_staging_empty_text, mp_staging_columns, 0.6937778f, mp_staging_name_label_width, 0.05f);
-    value_init_m(&skillA5, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillB5, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillC5, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&skillD5, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
-    value_init_m(&voice5, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.6937778f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init_m(&team5, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.6937778f, 0.021f, 0.027999999f, 0xED3D, iconColor);
-    label_init(&skin5, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.6937778f, mp_staging_skin_label_width, 0.05f);
-    value_init_m(&ready5, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.6937778f, 0.03f, 0.04f, 0xED3D, iconColor);
-    value_init(&marker5, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.6937778f, 0.03f, 0.04f, 0xED3D);
-    label_init(&name6, (s32)mp_staging_empty_text, mp_staging_columns, 0.73955554f, mp_staging_name_label_width, 0.05f);
-    value_init(&skillA6, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillB6, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillC6, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillD6, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&voice6, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    value_init(&team6, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.73955554f, 0.021f, 0.027999999f, 0xED3D);
-    label_init(&skin6, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.73955554f, mp_staging_skin_label_width, 0.05f);
-    value_init(&ready6, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    value_init(&marker6, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    label_init(&name7, (s32)mp_staging_empty_text, mp_staging_columns, 0.78533334f, mp_staging_name_label_width, 0.05f);
-    value_init(&skillA7, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillB7, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillC7, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillD7, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&voice7, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    value_init(&team7, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.78533334f, 0.021f, 0.027999999f, 0xED3D);
-    label_init(&skin7, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.78533334f, mp_staging_skin_label_width, 0.05f);
-    value_init(&ready7, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    value_init(&marker7, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    label_init(&name8, (s32)mp_staging_empty_text, mp_staging_columns, 0.83111113f, mp_staging_name_label_width, 0.05f);
-    value_init(&skillA8, (s32)mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillB8, (s32)mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillC8, (s32)mp_staging_empty_text, mp_staging_side_column_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&skillD8, (s32)mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&voice8, (s32)mp_staging_empty_text, mp_staging_voice_column_x, 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    value_init(&team8, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.83111113f, 0.021f, 0.027999999f, 0xED3D);
-    label_init(&skin8, (s32)mp_staging_empty_text, mp_staging_skin_column_x, 0.83111113f, mp_staging_skin_label_width, 0.05f);
-    value_init(&ready8, (s32)mp_staging_empty_text, mp_staging_ready_column_x, 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    value_init(&marker8, (s32)mp_staging_empty_text, mp_staging_team_column_x, 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    value_init(&arrowUp, (s32)mp_staging_empty_text, mp_staging_arrow_column_x, 0.46488887f, 0.03f, 0.04f, 0xED2B);
-    value_init(&arrowDown, (s32)mp_staging_empty_text, mp_staging_arrow_column_x, 0.46488887f, 0.03f, 0.04f, 0xED2B);
+    label_init(&name1, mp_staging_empty_text, mp_staging_columns, 0.51066667f, mp_staging_name_label_width, 0.05f);
+    value_init_m(&skillA1, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB1, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC1, mp_staging_empty_text, mp_staging_side_column_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD1, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice1, mp_staging_empty_text, mp_staging_voice_column_x, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team1, mp_staging_empty_text, mp_staging_team_column_x, 0.51066667f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin1, mp_staging_empty_text, mp_staging_skin_column_x, 0.51066667f, mp_staging_skin_label_width, 0.05f);
+    value_init_m(&ready1, mp_staging_empty_text, mp_staging_ready_column_x, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker1, mp_staging_empty_text, mp_staging_team_column_x, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name2, mp_staging_empty_text, mp_staging_columns, 0.55644447f, mp_staging_name_label_width, 0.05f);
+    value_init_m(&skillA2, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB2, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC2, mp_staging_empty_text, mp_staging_side_column_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD2, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice2, mp_staging_empty_text, mp_staging_voice_column_x, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team2, mp_staging_empty_text, mp_staging_team_column_x, 0.55644447f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin2, mp_staging_empty_text, mp_staging_skin_column_x, 0.55644447f, mp_staging_skin_label_width, 0.05f);
+    value_init_m(&ready2, mp_staging_empty_text, mp_staging_ready_column_x, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker2, mp_staging_empty_text, mp_staging_team_column_x, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name3, mp_staging_empty_text, mp_staging_columns, 0.6022222f, mp_staging_name_label_width, 0.05f);
+    value_init_m(&skillA3, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB3, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC3, mp_staging_empty_text, mp_staging_side_column_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD3, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice3, mp_staging_empty_text, mp_staging_voice_column_x, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team3, mp_staging_empty_text, mp_staging_team_column_x, 0.6022222f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin3, mp_staging_empty_text, mp_staging_skin_column_x, 0.6022222f, mp_staging_skin_label_width, 0.05f);
+    value_init_m(&ready3, mp_staging_empty_text, mp_staging_ready_column_x, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker3, mp_staging_empty_text, mp_staging_team_column_x, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name4, mp_staging_empty_text, mp_staging_columns, 0.648f, mp_staging_name_label_width, 0.05f);
+    value_init_m(&skillA4, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB4, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC4, mp_staging_empty_text, mp_staging_side_column_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD4, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice4, mp_staging_empty_text, mp_staging_voice_column_x, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team4, mp_staging_empty_text, mp_staging_team_column_x, 0.648f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin4, mp_staging_empty_text, mp_staging_skin_column_x, 0.648f, mp_staging_skin_label_width, 0.05f);
+    value_init_m(&ready4, mp_staging_empty_text, mp_staging_ready_column_x, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker4, mp_staging_empty_text, mp_staging_team_column_x, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name5, mp_staging_empty_text, mp_staging_columns, 0.6937778f, mp_staging_name_label_width, 0.05f);
+    value_init_m(&skillA5, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB5, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC5, mp_staging_empty_text, mp_staging_side_column_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD5, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice5, mp_staging_empty_text, mp_staging_voice_column_x, 0.6937778f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team5, mp_staging_empty_text, mp_staging_team_column_x, 0.6937778f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin5, mp_staging_empty_text, mp_staging_skin_column_x, 0.6937778f, mp_staging_skin_label_width, 0.05f);
+    value_init_m(&ready5, mp_staging_empty_text, mp_staging_ready_column_x, 0.6937778f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init(&marker5, mp_staging_empty_text, mp_staging_team_column_x, 0.6937778f, 0.03f, 0.04f, 0xED3D);
+    label_init(&name6, mp_staging_empty_text, mp_staging_columns, 0.73955554f, mp_staging_name_label_width, 0.05f);
+    value_init(&skillA6, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillB6, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillC6, mp_staging_empty_text, mp_staging_side_column_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillD6, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&voice6, mp_staging_empty_text, mp_staging_voice_column_x, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    value_init(&team6, mp_staging_empty_text, mp_staging_team_column_x, 0.73955554f, 0.021f, 0.027999999f, 0xED3D);
+    label_init(&skin6, mp_staging_empty_text, mp_staging_skin_column_x, 0.73955554f, mp_staging_skin_label_width, 0.05f);
+    value_init(&ready6, mp_staging_empty_text, mp_staging_ready_column_x, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    value_init(&marker6, mp_staging_empty_text, mp_staging_team_column_x, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    label_init(&name7, mp_staging_empty_text, mp_staging_columns, 0.78533334f, mp_staging_name_label_width, 0.05f);
+    value_init(&skillA7, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillB7, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillC7, mp_staging_empty_text, mp_staging_side_column_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillD7, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&voice7, mp_staging_empty_text, mp_staging_voice_column_x, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    value_init(&team7, mp_staging_empty_text, mp_staging_team_column_x, 0.78533334f, 0.021f, 0.027999999f, 0xED3D);
+    label_init(&skin7, mp_staging_empty_text, mp_staging_skin_column_x, 0.78533334f, mp_staging_skin_label_width, 0.05f);
+    value_init(&ready7, mp_staging_empty_text, mp_staging_ready_column_x, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    value_init(&marker7, mp_staging_empty_text, mp_staging_team_column_x, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    label_init(&name8, mp_staging_empty_text, mp_staging_columns, 0.83111113f, mp_staging_name_label_width, 0.05f);
+    value_init(&skillA8, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillB8, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillC8, mp_staging_empty_text, mp_staging_side_column_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillD8, mp_staging_empty_text, mp_staging_skill_icon_4_x, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&voice8, mp_staging_empty_text, mp_staging_voice_column_x, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    value_init(&team8, mp_staging_empty_text, mp_staging_team_column_x, 0.83111113f, 0.021f, 0.027999999f, 0xED3D);
+    label_init(&skin8, mp_staging_empty_text, mp_staging_skin_column_x, 0.83111113f, mp_staging_skin_label_width, 0.05f);
+    value_init(&ready8, mp_staging_empty_text, mp_staging_ready_column_x, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    value_init(&marker8, mp_staging_empty_text, mp_staging_team_column_x, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    value_init(&arrowUp, mp_staging_empty_text, mp_staging_arrow_column_x, 0.46488887f, 0.03f, 0.04f, 0xED2B);
+    value_init(&arrowDown, mp_staging_empty_text, mp_staging_arrow_column_x, 0.46488887f, 0.03f, 0.04f, 0xED2B);
     item_base_006BE7E0(&page.base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page.pageId = 0x2E;
     page.itemCount = 0;
@@ -3013,14 +3017,12 @@ __asm__(
 LINKER_REMNANT("asm/levels", func_L39_006C0F08);
 
 /* localdecomp:start func_L39_006C0F10 */
-extern u8 mp_staging_methods[];
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* mp_staging_destroy: (screen, flags) Restore the staging room method table and call the base
- * destructor with the supplied flags. */
-void mp_staging_destroy(void *screen, s32 flags)
+/* Restore the staging room method table and call the base destructor with the supplied flags. */
+void mp_staging_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = mp_staging_methods;
+    screen->unk_60 = mp_staging_methods;
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006C0F10 */

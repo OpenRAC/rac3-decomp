@@ -1,62 +1,16 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_0062DA30 (src/levels/shared/L39_0062DA30.c) */
 extern u8 hero_value_decode_table_us[];
 extern s32 pad_pressed_within(s32, s32, void *, void *);
 extern s32 hero_held_item_mp(void *);
 
 /* localdecomp:start func_L39_0062B258 */
-typedef union {
-    u8 b[8];
-    u32 w[2];
-} HeroGaitDecodeBuffer;
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 b10;
-} HeroAnimSequenceView;
 
-typedef struct {
-    u8 pad0[0x48];
-    HeroAnimSequenceView *e[1];
-} HeroMobyClassView;
-
-typedef struct {
-    u8 pad0[0x24];
-    HeroMobyClassView *p24;
-    u8 pad28[0x41 - 0x28];
-    u8 b41;
-    u8 pad42;
-    u8 b43;
-} HeroMobyAnimView;
-
-typedef struct {
-    u8 pad0[0x2F8];
-    s32 w2F8;
-    u8 pad2FC[0x3E4 - 0x2FC];
-    s16 h3E4;
-    u8 b3E6;
-    u8 pad3E7;
-    u8 pad3E8[0x610 - 0x3E8];
-    f32 f610;
-    u8 pad614[0xFB4 - 0x614];
-    f32 fFB4;
-    u8 padFB8[0x1310 - 0xFB8];
-    s32 w1310;
-    u8 pad1314[0x142E - 0x1314];
-    u8 b142E;
-    u8 pad142F[0x19E4 - 0x142F];
-    u8 b19E4;
-    u8 b19E5;
-    u8 pad19E6[0x2524 - 0x19E6];
-    HeroMobyAnimView *p2524;
-    u8 pad2528[0x2534 - 0x2528];
-    void *p2534;
-} HeroWalkAnimView;
-
-extern u8 hero_value_decode_table_us[];
 extern u8 hero_value_spare_handle_us[];
 extern u32 mp_menu_frame_count_us;
 __asm__(".extern D_001DA8E8_sda_0062B258, 8");
@@ -64,10 +18,9 @@ extern f32 D_001DA8E8_sda_0062B258[][4] __attribute__((section(".sdata")));
 extern f32 hero_gait_speeds_mp_us[][4] __attribute__((section(".sdata")));
 extern s32 D_L39_00246258_0062B258[][2] __attribute__((section(".sdata")));
 
-extern s32 pad_pressed_within(s32, s32, void *, void *);
-extern s32 hero_held_item_mp(void *);
 extern void hero_anim_set_mp(void *, s32, s32, s32, f32);
 
+/* An unused handle reads as 0. */
 static __inline__ s32 Dec_0062DA30(u8 *q) {
     HeroGaitDecodeBuffer buf;
     u32 a;
@@ -95,10 +48,12 @@ static __inline__ s32 Dec_0062DA30(u8 *q) {
     return b;
 }
 
+/* Tests whether a protected 32-bit value equals v. */
 static __inline__ s32 DecEq_0062DA30(u8 *q, s32 v) {
     return Dec_0062DA30(q) == v;
 }
 
+/* Tests whether a protected 32-bit value is above v. */
 static __inline__ s32 DecGt_0062DA30(u8 *q, s32 v) {
     return Dec_0062DA30(q) > v;
 }
@@ -135,80 +90,83 @@ static __inline__ void Set_0062DA30(u8 *q, s32 v) {
     }
 }
 
-void func_L39_0062B258(HeroWalkAnimView *s) {
+/* Updates the hero's walking animation: the backpedal sequence while strafing backwards,
+   otherwise one of two gaits chosen by speed (keeping the stride's phase when switching), and
+   sets the animation speed from his speed. */
+void hero_walk_anim_update_mp_us(HeroWalkAnimView *s) {
     s32 c;
     s32 cur;
     s32 t;
     s32 x;
     u8 *p;
 
-    if (s->h3E4 != 0 ||
-        (s->w1310 == 1 && pad_pressed_within(0x28, 2, 0, s->p2534) != 0 &&
+    if (s->lockon_strafing != 0 ||
+        (s->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, s->unk_2534) != 0 &&
          hero_held_item_mp(s) != 10)) {
-        if (!DecEq_0062DA30(&s->b19E4, 16) && s->b3E6 != 0) {
-            if (s->p2524->b43 != 0x14) {
+        if (!DecEq_0062DA30(&s->state, 16) && s->lockon_strafe_back != 0) {
+            if (s->body_moby->cur_seq != 0x14) {
                 hero_anim_set_mp(s, 0x14, 0, 0, 11.0f);
             }
-            s->f610 = s->fFB4 * 25.0f;
-            if (s->f610 < 0.7f) {
-                s->f610 = 0.7f;
+            s->anim_speed = s->ground_speed * 25.0f;
+            if (s->anim_speed < 0.7f) {
+                s->anim_speed = 0.7f;
             }
-            if (s->f610 > 2.2f) {
-                s->f610 = 2.2f;
+            if (s->anim_speed > 2.2f) {
+                s->anim_speed = 2.2f;
             }
             return;
         }
     }
-    if (s->p2524->b43 == 0x14) {
-        hero_anim_set_mp(s, Dec_0062DA30(p = &s->b19E5) + 3, 0, 0, 7.0f);
-    } else if (s->w2F8 >= 5 && s->b142E == 0) {
-        c = s->fFB4 < D_001DA8E8_sda_0062B258[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f;
-        p = &s->b19E5;
-        if (c || hero_gait_speeds_mp_us[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f < s->fFB4) {
-            if (s->w2F8 >= 5 && s->b142E == 0) {
-                cur = Dec_0062DA30(&s->b19E5);
+    if (s->body_moby->cur_seq == 0x14) {
+        hero_anim_set_mp(s, Dec_0062DA30(p = &s->unk_19E5) + 3, 0, 0, 7.0f);
+    } else if (s->substate_frames >= 5 && s->unk_142E == 0) {
+        c = s->ground_speed < D_001DA8E8_sda_0062B258[Dec_0062DA30(&s->unk_19E5)][0] * 0.01666666753590107f;
+        p = &s->unk_19E5;
+        if (c || hero_gait_speeds_mp_us[Dec_0062DA30(&s->unk_19E5)][0] * 0.01666666753590107f < s->ground_speed) {
+            if (s->substate_frames >= 5 && s->unk_142E == 0) {
+                cur = Dec_0062DA30(&s->unk_19E5);
                 if (c) {
-                    while (s->fFB4 < D_001DA8E8_sda_0062B258[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f) {
-                        Set_0062DA30(p, Dec_0062DA30(&s->b19E5) - 1);
+                    while (s->ground_speed < D_001DA8E8_sda_0062B258[Dec_0062DA30(&s->unk_19E5)][0] * 0.01666666753590107f) {
+                        Set_0062DA30(p, Dec_0062DA30(&s->unk_19E5) - 1);
                     }
                 } else {
-                    while (hero_gait_speeds_mp_us[Dec_0062DA30(&s->b19E5)][0] * 0.01666666753590107f < s->fFB4) {
-                        Set_0062DA30(p, Dec_0062DA30(&s->b19E5) + 1);
+                    while (hero_gait_speeds_mp_us[Dec_0062DA30(&s->unk_19E5)][0] * 0.01666666753590107f < s->ground_speed) {
+                        Set_0062DA30(p, Dec_0062DA30(&s->unk_19E5) + 1);
                     }
                 }
-                if (Dec_0062DA30(&s->b19E5) < 0) {
-                    Set_0062DA30(&s->b19E5, 0);
+                if (Dec_0062DA30(&s->unk_19E5) < 0) {
+                    Set_0062DA30(&s->unk_19E5, 0);
                 }
-                if (DecGt_0062DA30(&s->b19E5, 1)) {
-                    Set_0062DA30(&s->b19E5, 1);
+                if (DecGt_0062DA30(&s->unk_19E5, 1)) {
+                    Set_0062DA30(&s->unk_19E5, 1);
                 }
-                if (cur != Dec_0062DA30(&s->b19E5)) {
-                    t = *(D_L39_00246258_0062B258[cur] + Dec_0062DA30(&s->b19E5));
-                    x = s->p2524->b41 * s->p2524->p24->e[Dec_0062DA30(&s->b19E5) + 3]->b10 /
-                        s->p2524->p24->e[cur + 3]->b10;
-                    hero_anim_set_mp(s, Dec_0062DA30(&s->b19E5) + 3,
-                                      (x + t) % s->p2524->p24->e[Dec_0062DA30(&s->b19E5) + 3]->b10, 0, 8.0f);
+                if (cur != Dec_0062DA30(&s->unk_19E5)) {
+                    t = *(D_L39_00246258_0062B258[cur] + Dec_0062DA30(&s->unk_19E5));
+                    x = s->body_moby->cur_key * ((HeroMobyClassView *)s->body_moby->pclass)->e[Dec_0062DA30(&s->unk_19E5) + 3]->unk_10 /
+                        ((HeroMobyClassView *)s->body_moby->pclass)->e[cur + 3]->unk_10;
+                    hero_anim_set_mp(s, Dec_0062DA30(&s->unk_19E5) + 3,
+                                      (x + t) % ((HeroMobyClassView *)s->body_moby->pclass)->e[Dec_0062DA30(&s->unk_19E5) + 3]->unk_10, 0, 8.0f);
                 }
             }
         }
     }
-    switch (Dec_0062DA30(&s->b19E5)) {
+    switch (Dec_0062DA30(&s->unk_19E5)) {
     case 0:
-        s->f610 = s->fFB4 * 157.0f;
-        if (s->f610 < 0.6f) {
-            s->f610 = 0.6f;
+        s->anim_speed = s->ground_speed * 157.0f;
+        if (s->anim_speed < 0.6f) {
+            s->anim_speed = 0.6f;
         }
-        if (s->f610 > 4.0f) {
-            s->f610 = 4.0f;
+        if (s->anim_speed > 4.0f) {
+            s->anim_speed = 4.0f;
         }
         break;
     case 1:
-        s->f610 = s->fFB4 * 13.0f;
-        if (s->f610 < 0.6f) {
-            s->f610 = 0.6f;
+        s->anim_speed = s->ground_speed * 13.0f;
+        if (s->anim_speed < 0.6f) {
+            s->anim_speed = 0.6f;
         }
-        if (s->f610 > 2.2f) {
-            s->f610 = 2.2f;
+        if (s->anim_speed > 2.2f) {
+            s->anim_speed = 2.2f;
         }
         break;
     }

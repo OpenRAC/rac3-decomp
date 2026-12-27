@@ -1,12 +1,6 @@
 #include "common.h"
 #include "names/levels/shared.h"
-
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
-typedef int s128 __attribute__((mode(TI)));
+#include "vu0.h"
 
 
 /* localdecomp:start func_L01_00304A58 */

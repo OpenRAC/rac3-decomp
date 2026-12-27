@@ -1,20 +1,28 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_23.h"
+#include "pvars/holostar_studios_clank.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L23_003A59A8 (src/levels/23_holostar_studios_clank/L23_003A59A8.c): 0.02 -> 0.0166667 */
+/*
+ * NTSC-U version of `moby_spin_update_holostar`. Constants changed from PAL to NTSC-U: 0.02 ->
+ * 0.0166667.
+ */
 /* localdecomp:start func_L23_003A41F0 */
-extern f32 func_0038DAB8(f32, f32);
-extern f32 func_0038DB48(f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 angle_wrap_us(f32);
 
-/* Steps a spinning moby: on its first run converts a rate to radians per frame and the start angle
- * to a heading, then advances the heading at +0xF8 by that rate with func_0038DAB8 each frame. */
-void moby_spin_update_holostar_us(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    if (a0[0x20] == 0) {
-        *(f32 *)s = *(f32 *)s * 0.017453293f * 0.0166666675f;
-        *(f32 *)(a0 + 0xF8) = func_0038DB48(*(f32 *)(s + 4) * 0.017453293f);
-        a0[0x20] = 1;
+/*
+ * Steps a spinning moby: on its first run converts a rate to radians per frame and the start angle
+ * to a heading, then advances the heading by that rate with angle_add_us each frame.
+ */
+void moby_spin_update_holostar_us(struct Moby *a0) {
+    struct MobySpinUpdateHolostarVars *s = a0->pvar;
+    if (a0->state == 0) {
+        s->angle = s->angle * 0.017453293f * 0.0166666675f;
+        a0->rotation.z = angle_wrap_us(s->unk_04 * 0.017453293f);
+        a0->state = 1;
     }
-    *(f32 *)(a0 + 0xF8) = func_0038DAB8(*(f32 *)(a0 + 0xF8), *(f32 *)s);
+    a0->rotation.z = angle_add_us(a0->rotation.z, s->angle);
 }
 /* localdecomp:end func_L23_003A41F0 */

@@ -1,11 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 
-/* declared by functions of L39_0050DE78.c, which this file was cut from */
-typedef struct {
-    u8 *data;
-    u32 remaining;
-} Cursor;
 
 /* declared by functions of L39_0050DFA0.c, which this file was cut from */
 extern s32 days_in_month_by_number[];
@@ -22,10 +17,14 @@ typedef struct {
     s16 extra;
 } DateRecordUtcView;
 
-extern s32 days_in_month_by_number[];
 
-/* date_record_normalise_to_utc: Applies the zone offset of a date record (in minutes, at +0x12) to its fields so the record is in UTC: minutes and hours are carried into the day, month and year using the month length table `days_in_month_by_number` (29 days for a leap February). A year of 10000 or more gives 0x804. The offset is cleared afterwards. A record with no offset is left alone.
- * Parameter arg is the date record. Returns 0 or 0x804. */
+/*
+ * Applies the zone offset of a date record (in minutes) to its fields so the record is in UTC:
+ * minutes and hours are carried into the day, month and year using the month length table
+ * `days_in_month_by_number` (29 days for a leap February). A year of 10000 or more gives 0x804.
+ * The offset is cleared afterwards. A record with no offset is left alone. Parameter arg is the
+ * date record. Returns 0 or 0x804.
+ */
 s32 date_record_normalise_to_utc(void *date)
 {
     DateRecordUtcView *s = date;
@@ -96,13 +95,18 @@ s32 date_record_normalise_to_utc(void *date)
 /* localdecomp:start func_L39_0050F358 */
 typedef struct DateRecordFractionView {
     char pad0[8];
-    u16 f8;
-    u16 fA;
-    s32 fC;
+    u16 unk_08;
+    u16 unk_0A;
+    s32 unk_0C;
 } DateRecordFractionView;
 
-/* generalized_time_parse_fraction: Parses the digits after the point of a GeneralizedTime into the date record: the fraction is scaled to six digits, then stored as fractional hours (converted to minutes and seconds), fractional minutes (converted to seconds) or microseconds, depending on mode (1, 2 or 3). More than six digits or a stray character gives 0x804.
- * Parameters: out the date record, str the text, len its length, pos the in/out read index, mode which field the fraction belongs to. */
+/*
+ * Parses the digits after the point of a GeneralizedTime into the date record: the fraction is
+ * scaled to six digits, then stored as fractional hours (converted to minutes and seconds),
+ * fractional minutes (converted to seconds) or microseconds, depending on mode (1, 2 or 3). More
+ * than six digits or a stray character gives 0x804. Parameters: out the date record, str the text,
+ * len its length, pos the in/out read index, mode which field the fraction belongs to.
+ */
 s32 generalized_time_parse_fraction(DateRecordFractionView *out, u8 *text, u32 len, u32 *pos, u32 field) {
     u32 i;
     u32 start;
@@ -142,16 +146,16 @@ s32 generalized_time_parse_fraction(DateRecordFractionView *out, u8 *text, u32 l
     switch (field) {
     case 1:
         val = (s32)((u64)(val % 1000000) * 3600);
-        out->f8 = val / 60;
-        out->fA = val % 60;
+        out->unk_08 = val / 60;
+        out->unk_0A = val % 60;
         break;
     case 2:
         val = (s32)((u64)(val % 1000000) * 60);
-        out->fA = val / 60;
-        out->fC = val % 60;
+        out->unk_0A = val / 60;
+        out->unk_0C = val % 60;
         break;
     case 3:
-        out->fC = val;
+        out->unk_0C = val;
         break;
     default:
         ret = 0x804;

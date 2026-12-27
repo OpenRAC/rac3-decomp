@@ -1,46 +1,54 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/variants/levels/shared/effects/fx_warp_disc.h"
+#include "pvars/shared_effects.h"
+#include "structs/shared_effects_records.h"
 #include "vu0.h"
+#include "structs/vector.h"
 
 typedef struct {
-    f32 x, y, z, w;
-} JaggedCurveVec;
-typedef struct {
     u8 pad0[48];
-    JaggedCurveVec out;
-    JaggedCurveVec pad40;
-    JaggedCurveVec ang;
-    JaggedCurveVec pad60;
-    JaggedCurveVec tgt;
-    JaggedCurveVec pad80;
-    JaggedCurveVec scale;
+    Vec4f out;
+    Vec4f pad40;
+    Vec4f ang;
+    Vec4f pad60;
+    Vec4f tgt;
+    Vec4f pad80;
+    Vec4f scale;
 } JaggedCurveHandles;
-typedef int s128 __attribute__((mode(TI)));
 typedef struct {
     s32 n;
-    f32 f4;
+    f32 u_step;
     u8 pad8[16];
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
+    f32 jitter;
+    f32 unk_1C;
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    f32 unk_2C;
+    f32 unk_30;
     u8 data[1];
 } JaggedCurveParams;
 
 /* localdecomp:start func_L01_0040C3C0 */
 #include "vu0.h"
 
-typedef struct { vu0_v4 v[4]; } WarpDiscTransform;
-typedef struct { f32 a[3]; f32 b[3]; } WarpDiscSpoke;
-typedef struct { s32 a, b; } WarpDiscColourPair;
-typedef struct { f32 a[2]; f32 b[2]; } WarpDiscUvPair;
+typedef struct {
+    /* 0x00 */ vu0_v4 v[4];
+} WarpDiscTransform;
+typedef struct {
+    /* 0x00 */ f32 a[3];
+    /* 0x0C */ f32 b[3];
+} WarpDiscSpoke;
+typedef struct {
+    /* 0x00 */ s32 a, b;
+} WarpDiscColourPair;
+typedef struct {
+    /* 0x00 */ f32 a[2];
+    /* 0x08 */ f32 b[2];
+} WarpDiscUvPair;
 extern WarpDiscSpoke D_L01_001E93D0_0040C3C0[];
 extern WarpDiscColourPair D_L01_001E9C10_0040C3C0[];
 extern WarpDiscColourPair D_L01_001E9A00_0040C3C0[];
@@ -161,13 +169,13 @@ s32 vec_random_direction_length(s32, f32, f32);               /* extern */
 
 /* Picks random starting angles, angle speeds (params +8 to +0xC, degrees per second) and
    amplitudes (params +0x10 to +0x14) for the two control handles of a jagged curve. */
-void fx_curve_wobble_init(s32 curve, void *params) {
+void fx_curve_wobble_init(s32 curve, struct FxCurveWobbleParams *params) {
     vec_random_direction_length(curve + 0x50, -3.1415927f, 3.1415927f);
     vec_random_direction_length(curve + 0x60, -3.1415927f, 3.1415927f);
-    vec_random_direction_length(curve + 0x70, (*(f32 *)((u8 *)(params) + 8)) * 0.017453292f * 0.020000001f, (*(f32 *)((u8 *)(params) + 0xC)) * 0.017453292f * 0.020000001f);
-    vec_random_direction_length(curve + 0x80, (*(f32 *)((u8 *)(params) + 8)) * 0.017453292f * 0.020000001f, (*(f32 *)((u8 *)(params) + 0xC)) * 0.017453292f * 0.020000001f);
-    vec_random_direction_length(curve + 0x90, (*(f32 *)((u8 *)(params) + 0x10)), (*(f32 *)((u8 *)(params) + 0x14)));
-    vec_random_direction_length(curve + 0xA0, (*(f32 *)((u8 *)(params) + 0x10)), (*(f32 *)((u8 *)(params) + 0x14)));
+    vec_random_direction_length(curve + 0x70, (params->unk_08) * 0.017453292f * 0.020000001f, (params->unk_0C) * 0.017453292f * 0.020000001f);
+    vec_random_direction_length(curve + 0x80, (params->unk_08) * 0.017453292f * 0.020000001f, (params->unk_0C) * 0.017453292f * 0.020000001f);
+    vec_random_direction_length(curve + 0x90, (params->unk_10), (params->unk_14));
+    vec_random_direction_length(curve + 0xA0, (params->unk_10), (params->unk_14));
 }
 /* localdecomp:end func_L01_0040C7A0 */
 
@@ -205,39 +213,40 @@ extern void ribbon_draw_two_layer(void *, s32, s32 *, s32 *, void *, f32, f32, f
 
 /* Draws a jagged, two-layer curve: generates the points with random jitter, picks a random
    brightness and widths from the params' ranges, and draws them as ribbons. */
-void jagged_curve_draw(s32 *curve, JaggedCurveParams *params)
+void jagged_curve_draw(struct JaggedCurveVars *curve, JaggedCurveParams *params)
 {
-    s128 points[params->n];
+    vu0_q points[params->n];
     s32 core_colours[4];
     s32 halo_colours[4];
     f32 brightness;
     f32 width;
     f32 halo_scale;
 
-    jagged_curve_points(points, params->n, curve, params->f18);
-    brightness = rand_range(params->f2C, params->f30);
-    width = rand_range(params->f1C, params->f20);
-    halo_scale = rand_range(params->f24, params->f28);
-    core_colours[0] = colour_lerp(0, curve[8], brightness);
-    core_colours[1] = colour_lerp(0, curve[9], brightness);
-    halo_colours[0] = colour_lerp(0, curve[10], brightness);
-    halo_colours[1] = colour_lerp(0, curve[11], brightness);
-    ribbon_draw_two_layer(points, params->n, core_colours, halo_colours, params->data, width, halo_scale, params->f4);
+    jagged_curve_points(points, params->n, curve, params->jitter);
+    brightness = rand_range(params->unk_2C, params->unk_30);
+    width = rand_range(params->unk_1C, params->unk_20);
+    halo_scale = rand_range(params->unk_24, params->unk_28);
+    core_colours[0] = colour_lerp(0, curve->unk_20, brightness);
+    core_colours[1] = colour_lerp(0, curve->unk_24, brightness);
+    halo_colours[0] = colour_lerp(0, curve->unk_28, brightness);
+    halo_colours[1] = colour_lerp(0, curve->unk_2C, brightness);
+    ribbon_draw_two_layer(points, params->n, core_colours, halo_colours, params->data, width, halo_scale, params->u_step);
 }
 /* localdecomp:end func_L01_0040C948 */
 
 /* localdecomp:start func_L01_0040CA60 */
-typedef int u128_40CA60 __attribute__((mode(TI)));
 typedef union {
-    u128_40CA60 q;
+    vu0_q q;
     f32 f[4];
 } CurvePoint;
 extern void cubic_interpolate(CurvePoint *, CurvePoint *, CurvePoint *, CurvePoint *, CurvePoint *, f32);
 extern void vec_set_length(CurvePoint *, CurvePoint *, f32);
 
-/* Fills n points along a cubic between the curve's ends, using the handle offsets (+0x30, +0x40)
-   as neighbors; inner points are jittered by up to jitter on each axis, and the last one
-   continues the final segment. */
+/*
+ * Fills n points along a cubic between the curve's ends, using the handle offsets as neighbors;
+ * inner points are jittered by up to jitter on each axis, and the last one continues the final
+ * segment.
+ */
 void jagged_curve_points(void *points, s32 n, void *curve, f32 jitter) {
     CurvePoint *buf = points;
     CurvePoint *ctrl = curve;
@@ -270,20 +279,20 @@ typedef struct {
     CurvePoint m[4];
     u32 col[4];
     f32 uv[8];
-    long l70;
-    long l78;
-    long l80;
-    long l88;
+    long unk_70;
+    long tex0;
+    long unk_80;
+    long unk_88;
 } RibbonQuad;
 
 typedef struct {
-    s32 c0;
+    s32 unk_00;
     s32 c1;
 } RibbonColourPair;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 unk_00;
+    s32 unk_04;
 } RibbonEndFlags;
 
 extern vu0_v4 camera_position;
@@ -312,13 +321,13 @@ void ribbon_draw_two_layer(void *points_, s32 n, s32 *core_colours_, s32 *halo_c
     f32 fn;
     s32 i;
 
-    core_quad.l78 = fx_tex0(0x2B);
-    core_quad.l80 = 0x0000FF9000000260L;
-    core_quad.l70 = 0;
-    core_quad.l88 = 0x000000FF00000068L;
+    core_quad.tex0 = fx_tex0(0x2B);
+    core_quad.unk_80 = 0x0000FF9000000260L;
+    core_quad.unk_70 = 0;
+    core_quad.unk_88 = 0x000000FF00000068L;
     inv = 1.0f / (f32)(n - 1);
-    core_quad.col[0] = core_quad.col[1] = core->c0;
-    core_quad.col[2] = core_quad.col[3] = colour_lerp(core->c0, core->c1, inv);
+    core_quad.col[0] = core_quad.col[1] = core->unk_00;
+    core_quad.col[2] = core_quad.col[3] = colour_lerp(core->unk_00, core->c1, inv);
     fx_quad_set_unit_0040CC30((u8 *)&core_quad);
     core_quad.uv[0] = 0.0f;
     core_quad.uv[1] = 0.0f;
@@ -328,12 +337,12 @@ void ribbon_draw_two_layer(void *points_, s32 n, s32 *core_colours_, s32 *halo_c
     core_quad.uv[5] = 0.0f;
     core_quad.uv[6] = 1.0f;
     core_quad.uv[7] = 1.0f;
-    halo_quad.l78 = fx_tex0(0x2B);
-    halo_quad.col[0] = halo_quad.col[1] = halo->c0;
-    halo_quad.l80 = 0x0000FF9000000260L;
-    halo_quad.l88 = 0x000000FF00000068L;
-    halo_quad.l70 = 0;
-    halo_quad.col[2] = halo_quad.col[3] = colour_lerp(halo->c0, halo->c1, inv);
+    halo_quad.tex0 = fx_tex0(0x2B);
+    halo_quad.col[0] = halo_quad.col[1] = halo->unk_00;
+    halo_quad.unk_80 = 0x0000FF9000000260L;
+    halo_quad.unk_88 = 0x000000FF00000068L;
+    halo_quad.unk_70 = 0;
+    halo_quad.col[2] = halo_quad.col[3] = colour_lerp(halo->unk_00, halo->c1, inv);
     fx_quad_set_unit_0040CC30((u8 *)&halo_quad);
     halo_quad.uv[0] = 0.0f;
     halo_quad.uv[1] = 0.0f;
@@ -343,7 +352,7 @@ void ribbon_draw_two_layer(void *points_, s32 n, s32 *core_colours_, s32 *halo_c
     halo_quad.uv[5] = 0.0f;
     halo_quad.uv[6] = u_step;
     halo_quad.uv[7] = 1.0f;
-    if (flag->f0 != 0) {
+    if (flag->unk_00 != 0) {
         halo_quad.col[0] = halo_quad.col[1] = 0;
         core_quad.col[0] = core_quad.col[1] = 0;
     }
@@ -385,12 +394,12 @@ void ribbon_draw_two_layer(void *points_, s32 n, s32 *core_colours_, s32 *halo_c
         vec4_transform(&core_quad.m[3], &core_quad.m[3], basis);
         vec4_transform(&halo_quad.m[2], &halo_quad.m[2], basis);
         vec4_transform(&halo_quad.m[3], &halo_quad.m[3], basis);
-        core_quad.col[0] = core_quad.col[1] = colour_lerp(core->c0, core->c1, fr);
+        core_quad.col[0] = core_quad.col[1] = colour_lerp(core->unk_00, core->c1, fr);
         fn = (f32)(i + 1) / (f32)(n - 1);
-        core_quad.col[2] = core_quad.col[3] = colour_lerp(core->c0, core->c1, fn);
-        halo_quad.col[0] = halo_quad.col[1] = colour_lerp(halo->c0, halo->c1, fr);
-        halo_quad.col[2] = halo_quad.col[3] = colour_lerp(halo->c0, halo->c1, fn);
-        if (flag->f4 != 0) {
+        core_quad.col[2] = core_quad.col[3] = colour_lerp(core->unk_00, core->c1, fn);
+        halo_quad.col[0] = halo_quad.col[1] = colour_lerp(halo->unk_00, halo->c1, fr);
+        halo_quad.col[2] = halo_quad.col[3] = colour_lerp(halo->unk_00, halo->c1, fn);
+        if (flag->unk_04 != 0) {
             if (i == n - 2) {
                 halo_quad.col[2] = halo_quad.col[3] = 0;
                 core_quad.col[2] = core_quad.col[3] = 0;
@@ -417,36 +426,38 @@ void ribbon_draw_two_layer(void *points_, s32 n, s32 *core_colours_, s32 *halo_c
 /* localdecomp:end func_L01_0040CC30 */
 
 /* localdecomp:start func_L01_0040D198 */
-/* Initializes a quad packet: a unit square in the y-z plane, its texture coordinates, and the
-   register words at +0x70 and +0x80. */
-void fx_quad_set_unit(u8 *packet)
+/*
+ * Initializes a quad packet: a unit square in the y-z plane, its texture coordinates, and the
+ * register words.
+ */
+void fx_quad_set_unit(struct FxQuadSetPacket *packet)
 {
-    *(unsigned long *)(packet + 128) = 0xFF9000000260;
-    *(unsigned long *)(packet + 112) = 0;
-    *(f32 *)(packet + 80) = 0.0f;
-    *(f32 *)(packet + 84) = 0.0f;
-    *(f32 *)(packet + 88) = 1.0f;
-    *(f32 *)(packet + 92) = 0.0f;
-    *(f32 *)(packet + 96) = 0.0f;
-    *(f32 *)(packet + 100) = 1.0f;
-    *(f32 *)(packet + 104) = 1.0f;
-    *(f32 *)(packet + 108) = 1.0f;
-    *(f32 *)(packet + 8) = -1.0f;
-    *(f32 *)(packet + 24) = 1.0f;
-    *(f32 *)(packet + 40) = -1.0f;
-    *(f32 *)(packet + 56) = 1.0f;
-    *(f32 *)(packet + 4) = -1.0f;
-    *(f32 *)(packet + 36) = 1.0f;
-    *(f32 *)(packet + 52) = 1.0f;
-    *(f32 *)(packet + 0) = 0.0f;
-    *(f32 *)(packet + 16) = 0.0f;
-    *(f32 *)(packet + 32) = 0.0f;
-    *(f32 *)(packet + 48) = 0.0f;
-    *(f32 *)(packet + 12) = 1.0f;
-    *(f32 *)(packet + 28) = 1.0f;
-    *(f32 *)(packet + 20) = -1.0f;
-    *(f32 *)(packet + 44) = 1.0f;
-    *(f32 *)(packet + 60) = 1.0f;
+    packet->unk_80 = 0xFF9000000260;
+    packet->unk_70 = 0;
+    packet->unk_50 = 0.0f;
+    packet->unk_54 = 0.0f;
+    packet->unk_58 = 1.0f;
+    packet->unk_5C = 0.0f;
+    packet->unk_60 = 0.0f;
+    packet->unk_64 = 1.0f;
+    packet->unk_68 = 1.0f;
+    packet->unk_6C = 1.0f;
+    packet->unk_08 = -1.0f;
+    packet->unk_18 = 1.0f;
+    packet->unk_28 = -1.0f;
+    packet->unk_38 = 1.0f;
+    packet->unk_04 = -1.0f;
+    packet->unk_24 = 1.0f;
+    packet->unk_34 = 1.0f;
+    packet->unk_00 = 0.0f;
+    packet->unk_10 = 0.0f;
+    packet->unk_20 = 0.0f;
+    packet->unk_30 = 0.0f;
+    packet->unk_0C = 1.0f;
+    packet->unk_1C = 1.0f;
+    packet->unk_14 = -1.0f;
+    packet->unk_2C = 1.0f;
+    packet->unk_3C = 1.0f;
 }
 /* localdecomp:end func_L01_0040D198 */
 

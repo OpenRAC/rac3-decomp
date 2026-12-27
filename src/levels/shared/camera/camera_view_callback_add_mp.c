@@ -24,8 +24,6 @@ void camera_view_callback_add_mp(s32 queue, void (*fn)(s32)) {
 /* localdecomp:end func_L39_00578D30 */
 
 /* localdecomp:start func_L39_00578DB8 */
-extern s32 view_callback_counts[2];
-extern void (*camera_view_callbacks_mp[][16])(s32);
 /* from rac4-decomp's func_0043A470 */
 void camera_view_callbacks_run_mp(s32 queue) {
     s32 i;

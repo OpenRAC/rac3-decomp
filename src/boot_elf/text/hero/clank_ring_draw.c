@@ -1,35 +1,25 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/hero/clank_ring_draw.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00395858 */
 typedef struct {
     u8 pad0[0x58];
-    s32 f58;
+    s32 unk_58;
     u8 pad5C[0x14];
-    u8 f70;
-    u8 f71;
+    u8 fade;
+    u8 unk_71;
     u8 pad72[2];
     s32 selected_slot;
 } ClankRingMenu;
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 pad8[0x14];
-} ClankRingEntry;
 
 typedef struct {
-    s32 c[4];
+    s32 colors[4];
 } ClankRingColours;
 
 extern s16 clank_ring_bot_count;
@@ -38,7 +28,7 @@ extern s32 hud_gui;
 extern s32 gui_aspect_mode;
 extern f32 gui_y_scale;
 extern s32 ring_slot_count;
-extern ClankRingEntry **ring_slot_tables;
+extern struct RingSlotTables **ring_slot_tables;
 extern s32 quick_select_page;
 extern u8 clank_ring_blink_frames;
 extern s32 clank_ring_x;
@@ -101,7 +91,7 @@ s32 clank_ring_draw(ClankRingMenu *self) {
     s32 last_available;
     s32 i;
     s32 selected_slot;
-    u8 *fade = &self->f70;
+    u8 *fade = &self->fade;
 
     panel_fade = fade[0] * 0.125f;
     sum = clank_ring_command_counts[1] + clank_ring_command_counts[3] + clank_ring_command_counts[2];
@@ -148,10 +138,10 @@ s32 clank_ring_draw(ClankRingMenu *self) {
         angle = angle_add(((f32)i + (f32)i) * 3.1415927f / (f32)ring_slot_count - 3.1415927f + 0.0f, 1.5707964f);
         x = clank_ring_x + (s32)((f32)clank_ring_radius_x * fast_cos(angle));
         y = clank_ring_y + (s32)((f32)clank_ring_radius_y * fast_sin(angle));
-        if (ring_slot_tables[quick_select_page][i].f0 == 0) {
+        if (ring_slot_tables[quick_select_page][i].icon_id == 0) {
             continue;
         }
-        type = ring_slot_tables[quick_select_page][i].f4;
+        type = ring_slot_tables[quick_select_page][i].type;
         draw_backdrop = 0;
         if (type == 6 && clank_ring_command_counts[0] == 0) {
             type = 7;
@@ -200,7 +190,7 @@ s32 clank_ring_draw(ClankRingMenu *self) {
             break;
         }
         if (draw_backdrop) {
-            hud_draw_sprite_gradient(hud_get_texture(ring_slot_tables[quick_select_page][i].f0, 10), x + 2, Round_00395858((f32)(y + 2)), Round_00395858(28.0f), 0x1A, colors);
+            hud_draw_sprite_gradient(hud_get_texture(ring_slot_tables[quick_select_page][i].icon_id, 10), x + 2, Round_00395858((f32)(y + 2)), Round_00395858(28.0f), 0x1A, colors);
         }
         if (available) {
             if (self->selected_slot == i) {
@@ -215,8 +205,8 @@ s32 clank_ring_draw(ClankRingMenu *self) {
         }
         colors2[3] = colors2[2] = colors2[1] = colors2[0] = col;
     drawn:
-        hud_draw_sprite_gradient(hud_get_texture(ring_slot_tables[quick_select_page][i].f0, type), x + 2, Round_00395858((f32)(y + 2)), Round_00395858(30.0f), 0x1C, base.c);
-        hud_draw_sprite_gradient(hud_get_texture(ring_slot_tables[quick_select_page][i].f0, type), x, Round_00395858((f32)y), Round_00395858(30.0f), 0x1C, colors2);
+        hud_draw_sprite_gradient(hud_get_texture(ring_slot_tables[quick_select_page][i].icon_id, type), x + 2, Round_00395858((f32)(y + 2)), Round_00395858(30.0f), 0x1C, base.colors);
+        hud_draw_sprite_gradient(hud_get_texture(ring_slot_tables[quick_select_page][i].icon_id, type), x, Round_00395858((f32)y), Round_00395858(30.0f), 0x1C, colors2);
         last_available = available;
     }
     {
@@ -229,16 +219,16 @@ s32 clank_ring_draw(ClankRingMenu *self) {
         } else {
             c = 0x3869C3F0;
         }
-        frame.c[3] = frame.c[2] = frame.c[1] = frame.c[0] = c;
+        frame.colors[3] = frame.colors[2] = frame.colors[1] = frame.colors[0] = c;
     }
-    hud_draw_sprite_gradient(hud_get_texture(0xED47, 0), clank_ring_x + 2, Round_00395858((f32)(clank_ring_y + 2)), Round_00395858(30.0f), 0x1C, base.c);
-    hud_draw_sprite_gradient(hud_get_texture(0xED47, 0), clank_ring_x, Round_00395858((f32)clank_ring_y), Round_00395858(30.0f), 0x1C, frame.c);
+    hud_draw_sprite_gradient(hud_get_texture(0xED47, 0), clank_ring_x + 2, Round_00395858((f32)(clank_ring_y + 2)), Round_00395858(30.0f), 0x1C, base.colors);
+    hud_draw_sprite_gradient(hud_get_texture(0xED47, 0), clank_ring_x, Round_00395858((f32)clank_ring_y), Round_00395858(30.0f), 0x1C, frame.colors);
     selected_slot = self->selected_slot;
     if (selection_available && selected_slot >= 0 && selected_slot < 4) {
         char *label;
 
         frame = clank_ring_label_text_ids;
-        label = (char *)text_get(frame.c[selected_slot]);
+        label = (char *)text_get(frame.colors[selected_slot]);
         if (label != 0 && libc_strlen(label) != 0) {
             s32 c1;
             s32 c2;
@@ -256,7 +246,7 @@ s32 clank_ring_draw(ClankRingMenu *self) {
        has a do-while(0) group too.) A group anywhere else moves code: its LOOP_BEG aligns the next
        label, and only this block's next label (the epilogue's) is already 8-byte aligned. */
     do {
-        return self->f58;
+        return self->unk_58;
     } while (0);
 }
 /* localdecomp:end func_00395858 */

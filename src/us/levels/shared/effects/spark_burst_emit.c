@@ -1,9 +1,8 @@
 #include "common.h"
 #include "names/us/levels/level_41.h"
+#include "vu0.h"
 
 /* localdecomp:start func_U_L41_0041AE28 */
-typedef int u128_41B6F0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_41B6F0;
 
 extern f32 func_U_L41_00480A08(f32, f32);
 extern void func_U_L41_0045E410(void *, void *, f32);
@@ -30,9 +29,11 @@ __asm__(".extern D_L41_002478AC, 4");
 
 extern s32 *local_player_count_ptr_us;
 extern s32 D_L41_0024145C;
-void func_U_L41_0041AE28(void *a0) {
-    V4_41B6F0 out;
-    V4_41B6F0 tmp;
+/* Emits sparks from a moby, as many as the tuning count `spark_burst_count` (a fifth with 3 or
+   more players), each in a random direction and in the map's color pair. */
+void spark_burst_emit_us(void *a0) {
+    vu0_v4 out;
+    vu0_v4 tmp;
     s32 i;
     s32 n;
     s32 flag;
@@ -54,11 +55,11 @@ void func_U_L41_0041AE28(void *a0) {
     }
     for (i = 0; i < n; i++) {
         if (flag == 0 || (i & 1) != 0) {
-            *(u128_41B6F0 *)&tmp = 0;
+            *(vu0_q *)&tmp = 0;
             tmp.x = func_U_L41_00480A08(D_L41_002478B8, D_L41_002478BC);
             tmp.y = func_U_L41_00480A08(D_L41_002478B8, D_L41_002478BC);
             tmp.z = func_U_L41_00480A08(D_L41_002478C0, D_L41_002478C4);
-            *(u128_41B6F0 *)&out = *(u128_41B6F0 *)&tmp;
+            out = tmp;
             func_U_L41_0045E410(&out, &out, D_L41_002478B4 * 0.0166666675f);
             func_L39_005C5FC8(a0, &out, ca, cb, D_L41_002478A4, D_L41_002478A8, D_L41_002478AC, 0);
         }

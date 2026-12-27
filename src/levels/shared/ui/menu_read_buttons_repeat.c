@@ -1,12 +1,14 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/text_types.h"
 
 /* localdecomp:start func_L39_005EBDA0 */
 extern s32 gui_context_index(void);
-typedef struct { u8 pad[0x4500]; } D_002FB100_t;
-extern D_002FB100_t *hero_local_get(s32 i);
-typedef struct { s32 v[4]; } MenuRepeatTimers;
+extern MpQuitToMenuView *hero_local_get(s32 i);
+typedef struct {
+    /* 0x00 */ s32 v[4];
+} MenuRepeatTimers;
 extern s32 menu_repeat_timers_ready;
 extern s32 menu_repeat_timers[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024C868, 4");
@@ -15,13 +17,20 @@ extern s32 D_001D8660_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D8660_sda, 4");
 extern s32 D_001D8658_sda;
 extern s32 D_001D8580_sda;
-typedef struct { u8 pad[0x1C0]; s32 held; s32 pressed; } MenuRepeatPad;
-typedef struct { u8 pad[0x2534]; MenuRepeatPad *pad_; } MenuRepeatHero;
+typedef struct {
+    /* 0x000 */ u8 pad[0x1C0];
+    /* 0x1C0 */ s32 held;
+    /* 0x1C4 */ s32 pressed;
+} MenuRepeatPad;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x2534];
+    /* 0x2534 */ MenuRepeatPad *pad_;
+} MenuRepeatHero;
 
 /* Returns the buttons pressed this frame on the current context's controller, with auto-repeat:
    while the same buttons stay held, those in the repeat mask are reported again after a first
    delay and then every repeat period. */
-s32 func_L39_005EBDA0(void) {
+s32 menu_read_buttons_repeat_mp(void) {
     s32 context;
     MenuRepeatHero *ratchet;
     s32 held, pressed;

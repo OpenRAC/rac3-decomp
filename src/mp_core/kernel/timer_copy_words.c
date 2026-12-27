@@ -11,8 +11,7 @@ ASM_FUNC("asm/mp_core/handwritten", func_0012D390);
 ASM_FUNC("asm/mp_core/handwritten", func_0012D3A0);
 
 /* localdecomp:start timer_copy_words */
-/* timer_copy_words: Copy the whole words of the timer support block from source to
- * destination. Return zero. */
+/* Copy the whole words of the timer support block from source to destination. Return zero. */
 s32 timer_copy_words(s32 *destination, s32 *source, u32 bytes) {
     u32 index = 0;
     bytes >>= 2;
@@ -34,7 +33,10 @@ ASM_FUNC("asm/mp_core/handwritten", func_0012D3E8);
 
 /* localdecomp:start init_timer_support */
 /* libkernl: patch IOP memory from the address/value table when the IOP is not yet up; 2.9-ee-991111 */
-typedef struct { u32 number; u32 handler; } TimerSupportEntry;
+typedef struct {
+    /* 0x00 */ u32 number;
+    /* 0x04 */ u32 handler;
+} TimerSupportEntry;
 
 extern void func_0012D390(u32, u32);
 extern void func_0012D3A0(u32, void *, s32);
@@ -44,8 +46,10 @@ extern TimerSupportEntry mp_timer_service_entries[];
 extern u8 mp_timer_support_block[];
 extern u8 mp_timer_support_data[];
 
-/* init_timer_support: Skip installation if timer 3 already has compare interrupts enabled.
- * Otherwise copy both support blocks, flush caches and register their entries. */
+/*
+ * Skip installation if timer 3 already has compare interrupts enabled. Otherwise copy both support
+ * blocks, flush caches and register their entries.
+ */
 void init_timer_support(void) {
     u32 index;
 

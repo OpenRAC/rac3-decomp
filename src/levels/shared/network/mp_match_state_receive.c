@@ -1,58 +1,54 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/globals_network.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_0066FA90 */
-typedef struct { u8 b[8]; } B8_0066FA90;
-typedef struct { u8 b[16]; } B16_0066FA90;
-typedef struct { u8 b[32]; } B32_0066FA90;
 typedef struct {
-    u8 b0;
-    u8 p1[3];
-    s32 w4;
-    s32 w8;
-    u8 bC;
-    u8 bD;
-    s16 hE;
-    s16 h10;
-    u8 b12[8];
-    u8 p1A[2];
-    s32 w1C;
-    B32_0066FA90 c20;
-    B16_0066FA90 c40;
-    B8_0066FA90 c50;
-    B8_0066FA90 c58;
-    B8_0066FA90 c60;
+    /* 0x00 */ u8 b[8];
+} B8_0066FA90;
+typedef struct {
+    /* 0x00 */ u8 b[32];
+} B32;
+typedef struct {
+    u8 reason;
+    u8 unk_01[3];
+    s32 unk_04;
+    s32 unk_08;
+    u8 unk_0C;
+    u8 unk_0D;
+    s16 unk_0E;
+    s16 unk_10;
+    u8 unk_12[8];
+    u8 unk_1A[2];
+    s32 unk_1C;
+    B32 unk_20;
+    MpMatchStateReceiveView unk_40;
+    B8_0066FA90 unk_50;
+    B8_0066FA90 unk_58;
+    B8_0066FA90 unk_60;
 } MpMatchStateMsg;
 typedef struct {
-    u8 p0[0x88];
-    s32 arr[8];
-} MpMatchTeamSlots;
-typedef struct {
-    u8 p0[8];
-    s32 w8;
-    s32 wC;
-} T210_0066FA90;
-typedef struct {
-    B32_0066FA90 c0;
-    B8_0066FA90 c20;
-    u8 p28[8];
-    B8_0066FA90 c30;
-    B8_0066FA90 c38;
-    u8 p40[0x180 - 0x40];
-    B16_0066FA90 c180;
+    B32 unk_00;
+    B8_0066FA90 unk_20;
+    u8 unk_28[8];
+    B8_0066FA90 unk_30;
+    B8_0066FA90 unk_38;
+    u8 unk_40[0x180 - 0x40];
+    MpMatchStateReceiveView unk_180;
 } MpMatchStats;
 typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
-    u8 p14[4];
-    MpMatchStats q;
-    u8 p1A8[0x20C - 0x1A8 - 0x0];
-    MpMatchTeamSlots *p20C;
-    T210_0066FA90 *p210;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    u8 unk_14[4];
+    MpMatchStats stats;
+    u8 unk_1A8[0x20C - 0x1A8 - 0x0];
+    struct MpScoreTableTbl *unk_20C;
+    struct MpScoreTableUnk210 *unk_210;
 } MpMatchState;
 extern MpMatchState mp_score_table;
 extern u8 D_001A64A4[];
@@ -64,30 +60,30 @@ extern void mp_match_finish(s32);
    state to adopt. */
 void mp_match_state_receive(MpMatchStateMsg *msg) {
     s32 i;
-    if (msg->bC == 0x81) {
+    if (msg->unk_0C == 0x81) {
         return;
     }
-    if (msg->bC == 0x80) {
+    if (msg->unk_0C == 0x80) {
         D_001A64A4[0] = 0x40;
-    } else if (msg->bC == 0x82) {
-        MpMatchStats *stats = &mp_score_table.q;
-        stats->c0 = msg->c20;
-        stats->c180 = msg->c40;
-        stats->c20 = msg->c50;
-        stats->c30 = msg->c58;
-        stats->c38 = msg->c60;
-        mp_score_table.p210->wC = msg->h10;
-        mp_score_table.p210->w8 = msg->hE;
-        mp_score_table.w10 = msg->w1C;
-        mp_match_finish(msg->b0);
+    } else if (msg->unk_0C == 0x82) {
+        MpMatchStats *stats = &mp_score_table.stats;
+        stats->unk_00 = msg->unk_20;
+        stats->unk_180 = msg->unk_40;
+        stats->unk_20 = msg->unk_50;
+        stats->unk_30 = msg->unk_58;
+        stats->unk_38 = msg->unk_60;
+        mp_score_table.unk_210->unk_0C = msg->unk_10;
+        mp_score_table.unk_210->unk_08 = msg->unk_0E;
+        mp_score_table.unk_10 = msg->unk_1C;
+        mp_match_finish(msg->reason);
     } else {
-        mp_score_table.w8 = msg->bC;
-        mp_score_table.wC = msg->bD;
-        mp_score_table.w0 = msg->w4;
-        mp_score_table.w4 = msg->w8;
+        mp_score_table.unk_08 = msg->unk_0C;
+        mp_score_table.unk_0C = msg->unk_0D;
+        mp_score_table.unk_00 = msg->unk_04;
+        mp_score_table.unk_04 = msg->unk_08;
         D_001A5D8C[0] = 0;
         for (i = 0; i < 8; i++) {
-            mp_score_table.p20C->arr[i] = msg->b12[i];
+            mp_score_table.unk_20C->arr[i] = msg->unk_12[i];
         }
     }
 }

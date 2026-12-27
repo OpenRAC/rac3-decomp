@@ -1,3 +1,4 @@
+#include "names/i5bootn.h"
 /* i5bootn: libgcc, L_udivdi3 module (__udivdi3).
    From GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt
    libgcc.a was: with Sony's ee-gcc 2.9-ee-991111 (@ee29 in
@@ -47,7 +48,7 @@ Boston, MA 02111-1307, USA.  */
 /* localdecomp:start func_008035F0 */
 UDItype __udivmoddi4 ();
 /* __udivdi3 */
-UDItype func_008035F0 (UDItype n, UDItype d)
+UDItype udivdi3 (UDItype n, UDItype d)
 {
   /* i5bootn: Sony's prebuilt libgcc.a was compiled by a 2.9-ee build that
      left a 16-byte dead stack slot here (a spilled register of the inlined
@@ -57,6 +58,6 @@ UDItype func_008035F0 (UDItype n, UDItype d)
   UDItype pad[2];
 
   (void) &pad;
-  return __udivmoddi4 (n, d, (UDItype *) 0);
+  return __udivmoddi4 (n, d, 0);
 }
 /* localdecomp:end func_008035F0 */

@@ -11,6 +11,12 @@ extern s32 text_find(s32);
 __asm__(".extern D_001D99A0, 16");
 __asm__(".extern D_001D52FC, 16");
 extern void *hero_pad;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x550];
+    /* 0x550 */ volatile u8 unk_550;
+} TextVariantIdChosen;
+
 /* Returns the text id to use for a given id: the entry's alternate id (the halfword at +0xC)
    when it has one and the byte at `hero_pad`+0x550 is set, otherwise the id itself. */
 s32 text_id_resolve_alternate(id)
@@ -22,7 +28,7 @@ s32 id;
     if (alternate > 0) {
         register u8 flag __asm__("$3");
         chosen = (s32)hero_pad;
-        flag = *(volatile u8 *)(chosen + 0x550);
+        flag = *(volatile u8 *)&((TextVariantIdChosen *)chosen)->unk_550;
         chosen = alternate;
         __asm__ volatile("" : "+r"(chosen));
         if (flag == 0) {
@@ -47,14 +53,10 @@ extern s32 boot_idle_frames;
 void front_end_idle_reset(void) { boot_idle_frames = 0; }
 /* localdecomp:end func_00382490 */
 
-/* US draft of `front_end_combo_cooldown_start` (rac3-uya-decomp func_003824B8, commit 13cf5c5), names moved to PAL addresses
-   where known. Not carried: differs: did not build, or built to other bytes, in PAL. */
-
 
 extern s32 boot_demo_combo_cooldown;
 
 /* localdecomp:start func_00382498 */
-extern s32 boot_demo_combo_cooldown;
 /* Sets an 8-frame cooldown before the boot screen reacts to its four-button combination again. */
 void front_end_combo_cooldown_start(void) { boot_demo_combo_cooldown = 8; }
 /* localdecomp:end func_00382498 */

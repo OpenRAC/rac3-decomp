@@ -1,79 +1,81 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_camera_records.h"
+#include "structs/sound.h"
 
-/* NTSC-U counterpart of func_L01_003EEF30 (src/levels/shared/L01_003EB9C8.c) */
 #include "vu0.h"
-typedef int s128_003ED620 __attribute__((mode(TI)));
-extern s128_003ED620 D_L01_001E2A40_003ECFF0[];
-extern s32 func_00388398(void *);
-extern s32 func_0037E1D8(s32);
-extern s32 func_L01_004A74A0(s32, s32, void *, s32);
+#include "structs/camera_types.h"
+extern vu0_q D_L01_001E2A40_003ECFF0[];
+extern s32 timer_tick_us(void *);
+extern s32 rand_below_us(s32);
+extern s32 level_sound_play_at_object(s32, s32, void *, s32);
 
 /* localdecomp:start func_L01_003ECFF0 */
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
-} AmbientBoxRandomVars;
-typedef struct { f32 x, y, z; s32 w; } __attribute__((aligned(16))) V_003EEF30;
 
 extern u8 D_001A30B0_003ECFF0[];
-extern void func_003888C8(void *, void *, void *);
-extern f32 func_0037E250(f32, f32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
+extern f32 rand_range_us(f32, f32);
 
-void ambient_box_random_update(u8 *self) {
-    V_003EEF30 a;
-    V_003EEF30 b;
-    V_003EEF30 ra;
-    V_003EEF30 rb;
-    V_003EEF30 v;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xE0];
+    /* 0xE0 */ vu0_q unk_E0;
+} AmbientBoxRandomUpdateData;
+
+
+/* Update of a box that plays one-shot sounds: while the listener is inside and the slot is free,
+   each time the timer runs out it plays the sound at a random point of the box. */
+void ambient_box_random_update_us(struct AmbientBoxRandomRecord *self) {
+    CameraScriptedInitView a;
+    CameraScriptedInitView b;
+    CameraScriptedInitView ra;
+    CameraScriptedInitView rb;
+    CameraScriptedInitView v;
     vu0_q qa, qs, qv, qp;
     AmbientBoxRandomVars *sub;
     f32 s;
-    u8 *slot;
+    struct SoundSlot *slot;
     s32 n;
 
     { __asm__("lqc2 %0, %1" : "=j"(qs) : "m"(*(vu0_v4 *)D_L01_001E2A40_003ECFF0)); }
-    sub = *(AmbientBoxRandomVars **)(self + 8);
-    s = *(f32 *)(self + 0xC);
+    sub = self->pvars;
+    s = self->radius;
     b.x = s;
     b.y = s;
     b.z = s;
-    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(self + 0x40)));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(self->unk_40));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(qs) : "j"(qs), "j"(qa));
     __asm__("sqc2 %1, %0" : "=m"(a) : "j"(qs));
     a.w = 0;
-    func_003888C8(&ra, &a, self + 0x50);
-    func_003888C8(&rb, &b, self + 0x50);
+    vec_rotate_by_matrix_us(&ra, &a, &self->unk_50);
+    vec_rotate_by_matrix_us(&rb, &b, &self->unk_50);
     if (fabs_asm(rb.x) + 1.0f >= fabs_asm(ra.x)
         && fabs_asm(rb.y) + 1.0f >= fabs_asm(ra.y)
         && fabs_asm(rb.z) + 1.0f >= fabs_asm(ra.z)) {
-        slot = D_001A30B0_003ECFF0 + (sub->w10 << 7);
-        if (*(u8 **)(slot + 0x100) == self && *(slot + 0xD0) != 0) {
+        slot = (struct SoundSlot *)(D_001A30B0_003ECFF0 + (sub->sound_slot << 7));
+        if (slot->unk_100 == self && *(&slot->state) != 0) {
             return;
         }
-        if (func_00388398(&sub->wC) != 0) {
-            n = func_L01_004A74A0(sub->w0, 0, self, 0x400);
-            sub->w10 = n;
+        if (timer_tick_us(&sub->unk_0C) != 0) {
+            n = level_sound_play_at_object(sub->sound_index, 0, self, 0x400);
+            sub->sound_slot = n;
             if (n != -1) {
-                v.x = func_0037E250(-1.0f, 1.0f);
-                v.y = func_0037E250(-1.0f, 1.0f);
-                v.z = func_0037E250(-1.0f, 1.0f);
-                func_003888C8(&v, &v, self + 0x10);
-                __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(self + 0x40)));
+                v.x = rand_range_us(-1.0f, 1.0f);
+                v.y = rand_range_us(-1.0f, 1.0f);
+                v.z = rand_range_us(-1.0f, 1.0f);
+                vec_rotate_by_matrix_us(&v, &v, &self->unk_10);
+                __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(self->unk_40));
                 __asm__("lqc2 %0, %1" : "=j"(qv) : "m"(v));
                 __asm__("vadd.xyz %0, %1, %2" : "=j"(qv) : "j"(qv), "j"(qp));
                 __asm__("sqc2 %1, %0" : "=m"(v) : "j"(qv));
-                *(vu0_q *)(D_001A30B0_003ECFF0 + (sub->w10 << 7) + 0xE0) = *(vu0_q *)&v;
+                *(vu0_q *)&((AmbientBoxRandomUpdateData *)(D_001A30B0_003ECFF0 + (sub->sound_slot << 7)))->unk_E0 = *(vu0_q *)&v;
             }
-            if (sub->w8 > 0) {
-                sub->wC = (s32)((f32)(sub->w4 + func_0037E1D8(sub->w8 - sub->w4)) * 60.0f);
+            if (sub->unk_08 > 0) {
+                sub->unk_0C = (s32)((f32)(sub->unk_04 + rand_below_us(sub->unk_08 - sub->unk_04)) * 60.0f);
             }
         } else {
-            sub->w10 = -1;
+            sub->sound_slot = -1;
         }
     }
 }

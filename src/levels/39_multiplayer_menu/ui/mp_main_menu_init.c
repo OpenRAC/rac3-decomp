@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 LINKER_REMNANT("asm/levels", func_L39_006B0720);
 
@@ -37,26 +38,26 @@ extern void *text_get(s32);
 extern void mp_menu_item_init(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void mp_menu_build_items(void *, void *);
 
-/* lab_006B0728: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void lab_006B0728(MainMenuItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* A_init_006B0728: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void A_init_006B0728(MainMenuData *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006B0728(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* L_init_006B0728: (item, text, x, y, width, height) Prepare the text panel description. */
+/* Prepare the text panel description. */
 static __inline__ void L_init_006B0728(MainMenuLabel *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006B0728(&item->base, text, x, y, width, height);
     item->textMode = 0;
     item->base.type = 9;
 }
 
-/* D_init_006B0728: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void D_init_006B0728(MainMenuPage *page) {
     lab_006B0728(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -67,17 +68,19 @@ static __inline__ void D_init_006B0728(MainMenuPage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_main_menu_init: (storage) Screen 24 (multiplayer main menu). Build Online Play, Local
- * Play, Edit Profiles and Exit with the description panel. Return the initialized screen. */
-void *mp_main_menu_init(s32 storage) {
-    u8 *screen = (u8 *)storage;
+/*
+ * Screen 24 (multiplayer main menu). Build Online Play, Local Play, Edit Profiles and Exit with
+ * the description panel. Return the initialized screen.
+ */
+struct MpMainMenuScreen *mp_main_menu_init(s32 storage) {
+    struct MpMainMenuScreen *screen = (struct MpMainMenuScreen *)storage;
     MainMenuData online, local, profiles, exit;
     MainMenuLabel list;
     MainMenuPage page;
 
     mp_menu_init(screen);
-    *(u8 **)(screen + 0x2A4) = screen + 0x2B0;
-    *(u8 **)(screen + 0x60) = mp_main_menu_methods;
+    screen->unk_2A4 = (u8 *)screen + 0x2B0;
+    screen->unk_60 = mp_main_menu_methods;
 
     A_init_006B0728(&online, text_get(0xF56), 0.501f, 0.386625f, 0.432f, 0.05f);
     A_init_006B0728(&local, text_get(0xF58), 0.501f, 0.464875f, 0.432f, 0.05f);
@@ -92,7 +95,7 @@ void *mp_main_menu_init(s32 storage) {
     page.items[4] = &list;
     page.itemCount = 5;
     mp_menu_build_items(screen, &page);
-    *(u8 *)(screen + 0x2A8) = 0;
+    screen->unk_2A8 = 0;
     return screen;
 }
 /* localdecomp:end func_L39_006B0728 */

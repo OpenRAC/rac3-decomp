@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_00529E30 */
 #include "vu0.h"
@@ -29,10 +30,6 @@ typedef struct {
     RibbonViewer *cam;
 } RibbonOwnerVars;
 
-typedef struct {
-    u8 pad0[0x68];
-    RibbonOwnerVars *vars;
-} RibbonOwnerMoby;
 
 extern unsigned long texture_tex0_get(int index);
 extern void points_extrapolate_end(f32 (*)[4], s32);
@@ -44,7 +41,7 @@ extern void vec4_transform(void *, void *, void *);
 extern void fx_quad_draw(void *, void *, s32);
 
 /* from rac2-decomp's func_0032BE30 */
-void gfx_draw_beam_ribbon_mp(RibbonOwnerMoby *m, u32 opacity, f32 points[][4], s32 count) {
+void gfx_draw_beam_ribbon_mp(struct Moby *m, u32 opacity, f32 points[][4], s32 count) {
     Quad_003D6FD8 outer;
     Quad_003D6FD8 inner;
     Vec_003D6FD8 frame[4];
@@ -54,10 +51,10 @@ void gfx_draw_beam_ribbon_mp(RibbonOwnerMoby *m, u32 opacity, f32 points[][4], s
     s32 index;
     u32 innerColor;
 
-    if (m == 0 || m->vars == 0) {
+    if (m == 0 || m->pvar == 0) {
         return;
     }
-    cam = m->vars->cam;
+    cam = ((RibbonOwnerVars *)m->pvar)->cam;
     innerColor = 0x8000FF00;
     outer.registers[1] = texture_tex0_get(0x2B);
     outer.registers[3] = ((long)opacity << 32) | 0x68;

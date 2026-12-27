@@ -1,28 +1,28 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_23.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
+#include "vu0.h"
 
 __asm__(".extern D_L23_001DE274, 4");
 extern s32 blade_enemy_trail_points;
 typedef struct {
-    V4 v[4];
-    s32 c40;
-    s32 c44;
-    s32 c48;
-    s32 c4C;
-    s32 x50;
-    s32 x54;
-    s32 x58;
-    f32 x5C;
-    f32 x60;
-    s32 x64;
-    f32 x68;
-    f32 x6C;
-    long x70;
-    long x78;
-    long x80;
-    long x88;
+    vu0_v4 v[4];
+    s32 unk_40;
+    s32 unk_44;
+    s32 unk_48;
+    s32 unk_4C;
+    s32 unk_50;
+    s32 unk_54;
+    s32 unk_58;
+    f32 unk_5C;
+    f32 unk_60;
+    s32 unk_64;
+    f32 unk_68;
+    f32 unk_6C;
+    long unk_70;
+    long tex0;
+    long unk_80;
+    long unk_88;
 } RibbonTrailQuad;
 
 extern long fx_tex0(s32);
@@ -42,25 +42,25 @@ void ribbon_trail_draw(void *first_edge, void *second_edge, s32 point_count, s32
 
     last = point_count - 1;
     i = 1;
-    quad.x78 = fx_tex0(texture);
-    quad.x50 = 0;
-    quad.x54 = 0;
-    quad.x58 = 0;
-    quad.x5C = 1.0f;
-    quad.x60 = 1.0f;
-    quad.x64 = 0;
-    quad.x68 = 1.0f;
-    quad.x80 = 0xFF9000000260L;
-    quad.x70 = 4;
-    quad.x88 = 0x8000000048L;
-    quad.x6C = 1.0f;
+    quad.tex0 = fx_tex0(texture);
+    quad.unk_50 = 0;
+    quad.unk_54 = 0;
+    quad.unk_58 = 0;
+    quad.unk_5C = 1.0f;
+    quad.unk_60 = 1.0f;
+    quad.unk_64 = 0;
+    quad.unk_68 = 1.0f;
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_70 = 4;
+    quad.unk_88 = 0x8000000048L;
+    quad.unk_6C = 1.0f;
     rgb &= rgb_mask;
     x = rgb | (second_alpha << 24);
     y = rgb | (first_alpha << 24);
-    quad.c48 = x;
-    quad.c4C = y;
-    quad.v[2] = ((V4 *)second_edge)[head];
-    quad.v[3] = ((V4 *)first_edge)[head];
+    quad.unk_48 = x;
+    quad.unk_4C = y;
+    quad.v[2] = ((vu0_v4 *)second_edge)[head];
+    quad.v[3] = ((vu0_v4 *)first_edge)[head];
     if (i <= last) {
         head--;
         do {
@@ -70,15 +70,15 @@ void ribbon_trail_draw(void *first_edge, void *second_edge, s32 point_count, s32
             y = first_alpha * (last - i) / last;
             x = second_alpha * (last - i) / last;
             if (i & 1) {
-                quad.c40 = rgb | (x << 24);
-                quad.c44 = rgb | (y << 24);
-                quad.v[0] = ((V4 *)second_edge)[head];
-                quad.v[1] = ((V4 *)first_edge)[head];
+                quad.unk_40 = rgb | (x << 24);
+                quad.unk_44 = rgb | (y << 24);
+                quad.v[0] = ((vu0_v4 *)second_edge)[head];
+                quad.v[1] = ((vu0_v4 *)first_edge)[head];
             } else {
-                quad.c48 = rgb | (x << 24);
-                quad.c4C = rgb | (y << 24);
-                quad.v[2] = ((V4 *)second_edge)[head];
-                quad.v[3] = ((V4 *)first_edge)[head];
+                quad.unk_48 = rgb | (x << 24);
+                quad.unk_4C = rgb | (y << 24);
+                quad.v[2] = ((vu0_v4 *)second_edge)[head];
+                quad.v[3] = ((vu0_v4 *)first_edge)[head];
             }
             fx_quad_draw(&quad, 0, 1);
             head--;

@@ -5,20 +5,20 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/movie/movie_player_init_mp.h"
+#include "structs/globals_movie.h"
 
 /* localdecomp:start func_L39_00607E20 */
-/* from boot_elf's func_003B0188 */
-typedef struct { u8 pad[0xB0]; s32 handle; } MovieVideoDecoderMp;
+/* from boot_elf's `movie_player_init` */
 typedef struct {
-    s32 f0;
-    void (*f4)(void);
-    s32 f8;
-    s32 fC;
-    void *f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
+    s32 unk_00;
+    void (*unk_04)(void);
+    s32 unk_08;
+    s32 unk_0C;
+    void *unk_10;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;
     s32 pad[3];
 } MovieThreadParamMp;
 extern void read_buffer_create(s32);
@@ -29,7 +29,7 @@ extern void video_dec_add_stream_callback_mp(s32, s32, s32, void (*)(void), s32)
 extern void vo_buf_create(s32, s32, s32, s32);
 extern void video_dec_thread(void);
 extern s32 mp_create_thread(MovieThreadParamMp *);
-extern void thread_start_clean(s32, MovieVideoDecoderMp *);
+extern void thread_start_clean(s32, struct MovieVideoDecoder *);
 extern void movie_file_open(s32, s32, s32);
 extern void sce_gs_sync_v_callback(s32 *);
 extern void movie_vblank_handler_mp(void);
@@ -39,7 +39,7 @@ extern void movie_video_callback(void);
 extern void movie_audio_callback(void);
 extern void movie_vblank_handler(void);
 extern s32 movie_video_timestamps_mp, movie_video_dma_tags_mp, movie_mpeg_work_area_mp, movie_audio_decoder, movie_audio_buffer_mp;
-extern MovieVideoDecoderMp *movie_video_decoder_00607E20;
+extern struct MovieVideoDecoder *movie_video_decoder_00607E20;
 extern s32 movie_read_buffer_mp, movie_output_frame_data_mp, movie_output_frame_tags_mp, movie_video_output_queue_mp, movie_decode_thread_stack_mp, movie_file_mp;
 extern u8 mp_global_pointer[1];
 extern s32 movie_video_input_data_mp;
@@ -59,12 +59,12 @@ void movie_player_init_mp(s32 start_sector, s32 size_bytes, s32 audio_channel) {
     video_dec_add_stream_callback_mp((s32)movie_video_decoder_00607E20, 0, 0, movie_video_callback, movie_read_buffer_mp);
     video_dec_add_stream_callback_mp((s32)movie_video_decoder_00607E20, 3, audio_channel, movie_audio_callback, movie_read_buffer_mp);
     vo_buf_create(movie_video_output_queue_mp, (movie_output_frame_data_mp & 0xFFFFFFF) | 0x20000000, movie_output_frame_tags_mp, 2);
-    thread_params.f4 = video_dec_thread;
-    thread_params.fC = 0x4000;
-    thread_params.f14 = 1;
-    thread_params.f10 = mp_global_pointer;
-    thread_params.f20 = 0;
-    thread_params.f8 = movie_decode_thread_stack_mp;
+    thread_params.unk_04 = video_dec_thread;
+    thread_params.unk_0C = 0x4000;
+    thread_params.unk_14 = 1;
+    thread_params.unk_10 = mp_global_pointer;
+    thread_params.unk_20 = 0;
+    thread_params.unk_08 = movie_decode_thread_stack_mp;
     thread_id = mp_create_thread(&thread_params);
     movie_decode_thread_id_mp = thread_id;
     thread_start_clean(thread_id, movie_video_decoder_00607E20);
@@ -76,21 +76,18 @@ void movie_player_init_mp(s32 start_sector, s32 size_bytes, s32 audio_channel) {
 /* localdecomp:end func_L39_00607E20 */
 
 /* localdecomp:start func_L39_00607FF8 */
-typedef struct { u8 pad[0xB0]; s32 handle; } S_00607FF8;
 extern void vendor_special_step_empty(s32);
 extern void func_L01_004CE7E8_00607FF8(s32);
 extern void mp_terminate_thread(s32);
 extern void mp_delete_thread(s32);
 extern s32 mp_mask_dma_interrupt(s32);
 extern void mp_remove_dmac_handler(s32, s32);
-extern void sce_gs_sync_v_callback(s32 *);
 extern void video_dec_delete_mp(s32);
 extern void audio_dec_delete_mp(s32);
 extern void movie_file_close_mp(s32);
 extern s32 movie_read_buffer_mp;
 extern s32 movie_video_output_queue_mp;
-extern s32 movie_decode_thread_id_mp;
-extern S_00607FF8 *movie_video_decoder;
+extern struct MovieVideoDecoder *movie_video_decoder;
 extern s32 movie_audio_decoder;
 extern s32 movie_file_mp;
 extern s32 mp_game_vsync_callback[];

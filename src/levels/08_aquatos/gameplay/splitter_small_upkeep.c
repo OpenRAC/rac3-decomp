@@ -2,6 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "pvars/aquatos.h"
+#include "structs/moby.h"
+#include "structs/aquatos_records.h"
 
 /* localdecomp:start func_L08_003A0888 */
 extern s32 splitter_small_init(void *);
@@ -17,35 +20,35 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
 
 /* Per-frame upkeep of the small splitting enemy: initialization, taking hits (which also alerts
    its group), infection and target search. Returns 1 when it has died. */
-s32 splitter_small_upkeep(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    u8 *hit;
+s32 splitter_small_upkeep(struct Moby *moby) {
+    struct SplitterSmallVars *pvars = moby->pvar;
+    struct SplitterSmallUpkeepHit *hit;
 
-    if (moby[0x20] == 0 && splitter_small_init(moby) != 0) return 1;
-    if (pvars[0x3E] == 2) goto done;
-    hit = (u8 *)damage_queue_get(moby, 0x10000, 0);
-    if (timer_tick_short(pvars + 0x36) == 0) hit = 0;
-    if (hit != 0 && moby[0x95] != 5) {
-        pvars[0x47] = moby_weapon_item(*(void **)(hit + 0x20));
-        *(f32 *)(pvars + 0x30) -= *(f32 *)(hit + 0x2C);
+    if (moby->state == 0 && splitter_small_init(moby) != 0) return 1;
+    if (pvars->damage.life_state == 2) goto done;
+    hit = damage_queue_get(moby, 0x10000, 0);
+    if (timer_tick_short(&pvars->damage.hit_delay) == 0) hit = 0;
+    if (hit != 0 && moby->behavior != 5) {
+        pvars->damage.weapon = moby_weapon_item(hit->moby);
+        pvars->damage.health -= hit->unk_2C;
         moby_set_state(moby, 12, 3);
         moby_group_alert_small(moby);
     }
-    moby[0xA8] = 0xFF;
-    if (moby[0x95] != 5) enemy_infection_update(moby, pvars + 0x30, 0);
-    if (pvars[0x5E] != 0) {
+    moby->hit = 0xFF;
+    if (moby->behavior != 5) enemy_infection_update(moby, &pvars->damage, 0);
+    if (pvars->damage.unk_2E != 0) {
 done:
         splitter_small_die(moby);
         return 1;
     }
-    if (pvars[0x5F] != 0) {
+    if (pvars->damage.infected != 0) {
         enemy_roster_add(moby, 5);
-        if (moby[0x95] == 0) enemy_find_target(moby, *(s32 *)(pvars + 0x180), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x184), 10.0f, 1.0f);
-        else enemy_find_target(moby, *(s32 *)(pvars + 0x188), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x18C), 10.0f, 1.0f);
+        if (moby->behavior == 0) enemy_find_target(moby, pvars->zone_180, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale_184, 10.0f, 1.0f);
+        else enemy_find_target(moby, pvars->zone_188, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale_18C, 10.0f, 1.0f);
     } else {
-        if (moby[0x95] == 2) enemy_roster_add(moby, 3);
-        if (moby[0x95] == 0) enemy_find_target(moby, *(s32 *)(pvars + 0x180), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x184), 10.0f, 1.0f);
-        else enemy_find_target(moby, *(s32 *)(pvars + 0x188), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x18C), 10.0f, 1.0f);
+        if (moby->behavior == 2) enemy_roster_add(moby, 3);
+        if (moby->behavior == 0) enemy_find_target(moby, pvars->zone_180, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale_184, 10.0f, 1.0f);
+        else enemy_find_target(moby, pvars->zone_188, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale_18C, 10.0f, 1.0f);
     }
     return 0;
 }

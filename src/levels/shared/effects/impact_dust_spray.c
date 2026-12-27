@@ -3,6 +3,10 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/effects/impact_dust_spray.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/vector.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L07_003CB9B8 */
 /* from rac3-decomp's `whip_wave_rocks` (same shape) */
@@ -58,41 +62,7 @@ void impact_dust_spray(void *pos) {
 /* localdecomp:end func_L07_003CB9B8 */
 
 /* localdecomp:start func_L07_003CBB88 */
-typedef struct {
-    u8 r, g, b, a;
-} DebrisSourceColor;
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 pos[0x28];
-    s32 count;
-    DebrisSourceColor *cols;
-} LaserBoltImpactVars;
-
-typedef struct {
-    u8 pad0[0x68];
-    LaserBoltImpactVars *src;
-} LaserBoltImpactMoby;
-
-typedef struct {
-    u32 c[4];
-} DebrisSmokeShades;
-
-typedef struct {
-    u8 pad0[0x24];
-    f32 f24;
-} DebrisClassView;
-
-typedef struct {
-    u8 pad0[0x24];
-    DebrisClassView *info;
-    u8 pad28[4];
-    f32 f2C;
-} DebrisMobyView;
-
-typedef struct {
-    f32 x, y, z, w;
-} Vec_003CBB88;
 
 extern f32 impact_debris_speed_scale;
 extern f32 impact_debris_scale_min;
@@ -111,18 +81,15 @@ __asm__(".extern D_L07_001DE6AC, 4");
 __asm__(".extern D_L07_001DE6B0, 4");
 __asm__(".extern D_L07_001DEF50, 4");
 
-extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern s32 rand_below(s32);
-extern s32 rand_int(s32, s32);
-extern DebrisMobyView *debris_spawn(void *, Vec_003CBB88 *, s32, s32, s32, u32, DebrisSmokeShades *, s32, s32, s32, f32, f32);
+extern struct Moby *debris_spawn(void *, Vec4f *, s32, s32, s32, u32, DebrisSmokeShades *, s32, s32, s32, f32, f32);
 
 /* Throws one piece of debris from the bolt's hit point with a random velocity, colored from the
    bolt's color list when it has one. */
-void impact_debris_throw(LaserBoltImpactMoby *moby) {
-    LaserBoltImpactVars *vars = moby->src;
-    Vec_003CBB88 velocity;
+void impact_debris_throw(struct Moby *moby) {
+    LaserBoltImpactVars *vars = moby->pvar;
+    Vec4f velocity;
     DebrisSmokeShades shades;
     DebrisSmokeShades default_shades;
     f32 speed;
@@ -131,7 +98,7 @@ void impact_debris_throw(LaserBoltImpactMoby *moby) {
     s32 b;
     s32 a;
     s32 i;
-    DebrisMobyView *debris;
+    struct Moby *debris;
 
     raw = 0;
     speed = rand_range(10.0f, 20.0f) * 0.020000001f * impact_debris_speed_scale;
@@ -160,7 +127,7 @@ void impact_debris_throw(LaserBoltImpactMoby *moby) {
     }
     debris = debris_spawn(vars->pos, &velocity, rand_int(100, 125), a, b, raw, &shades, 0, 50, 120, 1.0f, 14.6f);
     if (debris != 0) {
-        debris->f2C = debris->info->f24 * rand_range(impact_debris_scale_min, impact_debris_scale_max);
+        debris->scale = ((DebrisClassView *)debris->pclass)->unk_24 * rand_range(impact_debris_scale_min, impact_debris_scale_max);
     }
 }
 /* localdecomp:end func_L07_003CBB88 */
@@ -195,7 +162,6 @@ __asm__(".extern D_L07_001DE6DC, 4");
 __asm__(".extern D_L07_001DE6E0, 4");
 __asm__(".extern D_L07_001DE6E4, 4");
 __asm__(".extern D_L07_001DE6E8, 4");
-extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern u8 *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
 
@@ -224,16 +190,15 @@ void impact_smoke_puffs(void *pos) {
 extern f32 D_L07_001DEF50_003CC1C0;
 extern s32 laser_impact_piece_count;
 __asm__(".extern D_L07_001DE694, 4");
-extern s32 rand_below(s32);
 void impact_dust_spray(void *);
 extern void impact_debris_throw_003CC1C0(void *);
 void impact_smoke_puffs(void *);
 
 /* Impact effects of the bolt: a few dust sprays or debris pieces (fewer when D_L07_001DEF50,
    probably the frame load, is high), then smoke. */
-void laser_bolt_impact_fx(void *moby) {
+void laser_bolt_impact_fx(struct Moby *moby) {
     s32 count = laser_impact_piece_count;
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
+    struct VarsRecord *vars = moby->pvar;
     void *hit_point;
     s32 i;
 
@@ -242,7 +207,7 @@ void laser_bolt_impact_fx(void *moby) {
     } else if (0.85f < D_L07_001DEF50_003CC1C0) {
         count -= 2;
     }
-    hit_point = vars + 0x10;
+    hit_point = vars->unk_10;
     for (i = 0; i < count; i++) {
         if (rand_below(4) != 0) {
             impact_dust_spray(hit_point);

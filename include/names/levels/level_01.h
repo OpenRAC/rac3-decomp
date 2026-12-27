@@ -3108,6 +3108,7 @@
 #define tyhrranoid_two_eyed_forget_launcher func_L01_00356990
 #define tyhrranoid_two_eyed_drop_in func_L01_003569A0
 #define tyhrranoid_two_eyed_copy_spawn_settings func_L01_00356A98
+#define tyhrranoid_two_eyed_class_value_get func_L01_00356B70
 #define tyhrranoid_gun_glow_draw func_L01_00356BA8
 #define campaign_ember_shot_update func_L01_0035B710
 #define campaign_ember_shot_draw func_L01_0035BB00

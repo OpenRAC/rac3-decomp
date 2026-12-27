@@ -2,25 +2,29 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_movie_records.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L39_00596E58 */
-typedef int u128_t __attribute__((mode(TI)));
 extern f32 angle_add(f32, f32);
 extern void camera_scripted_set_position(void *, void *);
 extern void camera_scripted_set_angles(void *, void *);
 
-/* Copies this camera's position and angles, with the pitch and yaw offsets at +0xD4 and +0xD8
-   added, into a player's scripted camera. */
-void fps_cam_apply_to_scripted_mp(u8 *cam, void *player) {
+/*
+ * Copies this camera's position and angles, with the pitch and yaw offsets added, into a player's
+ * scripted camera.
+ */
+void fps_cam_apply_to_scripted_mp(struct FpsCamApplyRecord *cam, struct MpHero *player) {
     f32 angles[4];
     f32 zeroed[4];
-    *(u128_t *)zeroed = 0;
-    zeroed[1] = *(f32 *)(cam + 0x60);
-    zeroed[2] = *(f32 *)(cam + 0x40);
-    *(u128_t *)angles = *(u128_t *)zeroed;
-    angles[1] = angle_add(angles[1], *(f32 *)(cam + 0xD4));
-    angles[2] = angle_add(angles[2], *(f32 *)(cam + 0xD8));
-    camera_scripted_set_position(player, cam + 0x30);
+    *(vu0_q *)zeroed = 0;
+    zeroed[1] = cam->unk_60;
+    zeroed[2] = cam->unk_40;
+    *(vu0_q *)angles = *(vu0_q *)zeroed;
+    angles[1] = angle_add(angles[1], cam->angle);
+    angles[2] = angle_add(angles[2], cam->angle2);
+    camera_scripted_set_position(player, cam->position);
     camera_scripted_set_angles(player, angles);
 }
 /* localdecomp:end func_L39_00596E58 */

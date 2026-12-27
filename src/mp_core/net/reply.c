@@ -17,8 +17,10 @@ extern void *net_receive_ring;
 extern void *net_send_ring;
 
 /* localdecomp:start net_disconnect_rings */
-/* net_disconnect_rings: Drain both rings before and after client shutdown command 0x38 using
- * packet. Free them and return zero or a negative error. */
+/*
+ * Drain both rings before and after client shutdown command 0x38 using packet. Free them and
+ * return zero or a negative error.
+ */
 s32 net_disconnect_rings(void *client, void *packet) {
     s32 i;
     s32 status;
@@ -61,13 +63,14 @@ typedef struct {
     s32 count;
 } RingPayloadList;
 
-extern void *net_send_ring;
 extern s32 net_ring_reserve();
 extern s32 func_001481C0();
 extern void *func_0011D380(void *, const void *, u32);
 
-/* net_queue_record: Reserve space for size bytes of header and the segments in list. Gather
- * across a ring wrap. Return zero or -546 if full. */
+/*
+ * Reserve space for size bytes of header and the segments in list. Gather across a ring wrap.
+ * Return zero or -546 if full.
+ */
 s32 net_queue_record(void *header, u32 size, void *list) {
     RingPayloadList *gather = list;
     u8 *first;
@@ -121,8 +124,7 @@ s32 net_queue_record(void *header, u32 size, void *list) {
 extern SocketNode *net_socket_list;
 
 /* localdecomp:start net_apply_create_reply */
-/* net_apply_create_reply: Copy the socket value and status from update to the matching ID.
- * Return zero even if absent. */
+/* Copy the socket value and status from update to the matching ID. Return zero even if absent. */
 s32 net_apply_create_reply(SocketNode *update) {
     SocketNode *node = net_socket_list;
 
@@ -139,11 +141,9 @@ s32 net_apply_create_reply(SocketNode *update) {
 }
 /* localdecomp:end net_apply_create_reply */
 
-extern SocketNode *net_socket_list;
 
 /* localdecomp:start net_apply_open_reply */
-/* net_apply_open_reply: Match update by request ID, copy status and mark the socket ready on
- * success. Return zero. */
+/* Match update by request ID, copy status and mark the socket ready on success. Return zero. */
 s32 net_apply_open_reply(SocketNode *update) {
     SocketNode *node = net_socket_list;
 
@@ -176,12 +176,13 @@ typedef struct PendingNode {
 } PendingNode;
 
 extern PendingNode *net_socket_list_0014A280;
-extern void *net_receive_ring;
 extern s32 net_ring_release(void *, void *, s32);
 
 /* localdecomp:start net_enqueue_receive */
-/* net_enqueue_receive: Append item to its socket's packet list or release its ring storage if
- * the socket is gone. Return zero. */
+/*
+ * Append item to its socket's packet list or release its ring storage if the socket is gone.
+ * Return zero.
+ */
 s32 net_enqueue_receive(PendingNode *item)
 {
     PendingNode *node = net_socket_list_0014A280;
@@ -240,8 +241,9 @@ typedef struct SocketControlNode {
 extern SocketControlNode *net_socket_list_0014A338;
 
 /* localdecomp:start net_apply_control_reply */
-/* net_apply_control_reply: Copy status and both spans from src into the matching socket's
- * outstanding request. Return zero. */
+/*
+ * Copy status and both spans from src into the matching socket's outstanding request. Return zero.
+ */
 s32 net_apply_control_reply(SocketControlReply *src) {
     SocketControlNode *node;
 

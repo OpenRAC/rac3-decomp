@@ -5,11 +5,13 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
 #include "names/variants/levels/shared/camera/camera_boom_collide_mp.h"
+#include "structs/shared_camera_records.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/camera.h"
 
 /* localdecomp:start func_L39_00596630 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00596630;
-typedef struct { u8 pad0[0x18]; s32 f18; u8 pad1C[4]; V_00596630 v20; V_00596630 v30; } MpBoomCollResult;
 extern f32 vec3_dot(void *, void *);
 extern f32 vec_length(void *);
 extern f32 coll_sphere_cast(void *, void *, s32, f32, void *);
@@ -25,153 +27,152 @@ extern f32 D_001D7168_sda;
 extern f32 D_001D716C_sda;
 __asm__(".extern D_001D7168_sda, 4");
 __asm__(".extern D_001D716C_sda, 4");
-extern MpBoomCollResult coll_result_00596630;
+extern struct CollResult coll_result_00596630;
 
-/* Places the camera behind the pivot: finds where the offset at +0xC0 puts it, pulls in at once
-   when level geometry is in the way, eases back out when clear and sweeps a sphere so it does
-   not clip through a wall. */
-void camera_boom_collide_mp(u8 *cam, V_00596630 *pivot, V_00596630 *anchor) {
-    V_00596630 focus;
-    V_00596630 anchor_point;
-    V_00596630 delta;
-    V_00596630 pivot_point;
-    V_00596630 sweep_start;
-    V_00596630 wanted_eye;
-    V_00596630 hit_pos;
-    V_00596630 basis[3];
+/*
+ * Places the camera behind the pivot: finds where the offset puts it, pulls in at once when level
+ * geometry is in the way, eases back out when clear and sweeps a sphere so it does not clip
+ * through a wall.
+ */
+void camera_boom_collide_mp(struct CameraBoomCollideCam *cam, vu0_v4 *pivot, vu0_v4 *anchor) {
+    vu0_v4 focus;
+    vu0_v4 anchor_point;
+    vu0_v4 delta;
+    vu0_v4 pivot_point;
+    vu0_v4 sweep_start;
+    vu0_v4 wanted_eye;
+    vu0_v4 hit_pos;
+    vu0_v4 basis[3];
     f32 dist_sq;
     f32 boom_length;
     f32 hit_fraction;
-    V_00596630 *pv0 = &focus;
-    V_00596630 *pv10 = &anchor_point;
+    vu0_v4 *pv0 = &focus;
+    vu0_v4 *pv10 = &anchor_point;
 
     focus = *pivot;
     anchor_point = *anchor;
     pivot_point = focus;
     vec_sub_ab(&delta, &focus, &anchor_point);
     dist_sq = vec3_dot(&delta, &delta);
-    boom_length = vec_length(cam + 0xC0);
+    boom_length = vec_length(&cam->unk_C0);
     if (fabs_asm(dist_sq) > 0.01f) {
-        hit_fraction = coll_sphere_cast(pv10, &focus, 0x84, D_001D7168_sda, *(void **)(cam + 0xBC));
+        hit_fraction = coll_sphere_cast(pv10, &focus, 0x84, D_001D7168_sda, cam->skip_moby);
         if (hit_fraction < 1.0f) {
-            if (coll_result_00596630.f18 == 0 || hit_fraction > 0.0f) {
-                focus = coll_result_00596630.v30;
+            if (coll_result_00596630.moby == 0 || hit_fraction > 0.0f) {
+                focus = coll_result_00596630.corrected;
             }
         }
     }
     if (boom_length == 0.0f) {
-        *(V_00596630 *)(cam + 0x30) = *pv0;
+        *(vu0_v4 *)&cam->unk_30 = *pv0;
         return;
     }
-    if (*(u16 *)(cam + 0xE0) & 4) {
-        *(u16 *)(cam + 0xE0) &= ~4;
-        approach_eased((f32 *)(cam + 0x124), cam + 0x128, 0.0f, 0.032f, 0.064f, 1.6000001f);
+    if (cam->unk_E0 & 4) {
+        cam->unk_E0 &= ~4;
+        approach_eased(&cam->boom_length, &cam->vel_x, 0.0f, 0.032f, 0.064f, 1.6000001f);
     } else {
-        vec_rotate_by_matrix(&wanted_eye, cam + 0xC0, cam);
+        vec_rotate_by_matrix(&wanted_eye, &cam->unk_C0, cam);
         vec_set_length(&wanted_eye, &wanted_eye, boom_length + 0.5f);
         vec_add_ab(&wanted_eye, &wanted_eye, &pivot_point);
-        if (coll_line(pv0, &wanted_eye, 4, *(void **)(cam + 0xBC), 0) != 0) {
-            *(vu0_q *)&hit_pos = *(vu0_q *)&coll_result_00596630.v20;
-            if (coll_result_00596630.f18 != 0 && ball_damage(cam + 0x30, 0, 0.51f, *(void **)(cam + 0xBC), 0) != 0) {
+        if (coll_line(pv0, &wanted_eye, 4, cam->skip_moby, 0) != 0) {
+            *(vu0_q *)&hit_pos = *(vu0_q *)&coll_result_00596630.pos;
+            if (coll_result_00596630.moby != 0 && ball_damage(&cam->unk_30, 0, 0.51f, cam->skip_moby, 0) != 0) {
                 boom_length = vec_distance(&pivot_point, &hit_pos) - 0.5f;
-            } else if (coll_line(pv0, &wanted_eye, 2, *(void **)(cam + 0xBC), 0) != 0) {
-                boom_length = vec_distance(&pivot_point, &coll_result_00596630.v20) - 0.5f;
+            } else if (coll_line(pv0, &wanted_eye, 2, cam->skip_moby, 0) != 0) {
+                boom_length = vec_distance(&pivot_point, &coll_result_00596630.pos) - 0.5f;
             }
             if (boom_length < 0.0f) {
-                *(V_00596630 *)(cam + 0x30) = *pv0;
+                *(vu0_v4 *)&cam->unk_30 = *pv0;
                 return;
             }
         }
-        if (boom_length < *(f32 *)(cam + 0x124)) {
-            *(f32 *)(cam + 0x124) = boom_length;
-            *(f32 *)(cam + 0x128) = 0.0f;
-        } else if (boom_length > *(f32 *)(cam + 0x124)) {
-            if (*(f32 *)(cam + 0x128) < 0.0f) {
-                *(f32 *)(cam + 0x128) = 0.0f;
+        if (boom_length < cam->boom_length) {
+            cam->boom_length = boom_length;
+            cam->vel_x = 0.0f;
+        } else if (boom_length > cam->boom_length) {
+            if (cam->vel_x < 0.0f) {
+                cam->vel_x = 0.0f;
             }
-            approach_eased((f32 *)(cam + 0x124), cam + 0x128, boom_length, 0.008f, 0.008f, 0.40000004f);
+            approach_eased(&cam->boom_length, &cam->vel_x, boom_length, 0.008f, 0.008f, 0.40000004f);
         }
     }
-    vec_rotate_by_matrix(cam + 0x30, cam + 0xC0, cam);
-    vec_set_length(&sweep_start, cam + 0x30, *(f32 *)(cam + 0x124) - 1.0f);
-    vec_set_length(cam + 0x30, cam + 0x30, *(f32 *)(cam + 0x124));
-    vec_add_ba(cam + 0x30, cam + 0x30, &pivot_point);
+    vec_rotate_by_matrix(&cam->unk_30, &cam->unk_C0, cam);
+    vec_set_length(&sweep_start, &cam->unk_30, cam->boom_length - 1.0f);
+    vec_set_length(&cam->unk_30, &cam->unk_30, cam->boom_length);
+    vec_add_ba(&cam->unk_30, &cam->unk_30, &pivot_point);
     vec_add_ba(&sweep_start, &sweep_start, pv0);
-    if (coll_sphere_cast(&sweep_start, cam + 0x30, 0x104, D_001D716C_sda, *(void **)(cam + 0xBC)) < 1.0f) {
-        *(vu0_q *)(cam + 0x30) = *(vu0_q *)&coll_result_00596630.v30;
+    if (coll_sphere_cast(&sweep_start, &cam->unk_30, 0x104, D_001D716C_sda, cam->skip_moby) < 1.0f) {
+        *(vu0_q *)&cam->unk_30 = *(vu0_q *)&coll_result_00596630.corrected;
     }
-    mat3_from_euler_vu0(basis, cam + 0xD0);
+    mat3_from_euler_vu0(basis, cam->unk_D0);
     matrix_multiply(cam, cam, basis);
 }
 /* localdecomp:end func_L39_00596630 */
 
 /* localdecomp:start func_L39_00596A08 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00596A08;
-typedef struct { u8 pad0[0x46]; u8 b46; } MpAimAssistMobyClass;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x46];
+    /* 0x46 */ u8 unk_46;
+} MpAimAssistMobyClass;
 typedef struct MpAimAssistMoby {
     u8 pad0[0x10];
-    V_00596A08 pos;
+    vu0_v4 pos;
     u8 pad20[4];
-    MpAimAssistMobyClass *p24;
+    MpAimAssistMobyClass *unk_24;
     u8 pad28[9];
-    u8 b31;
+    u8 unk_31;
     u8 pad32[0x66];
-    void *p98;
+    void *unk_98;
     u8 pad9C[0xE];
-    s16 hAA;
+    s16 unk_AA;
     u8 padAC[0x14];
-    u8 mC0[0x40];
+    u8 unk_C0[0x40];
 } MpAimAssistMoby;
 typedef struct {
-    V_00596A08 forward;
+    vu0_v4 forward;
     u8 pad10[0x20];
-    V_00596A08 pos;
+    vu0_v4 pos;
     u8 pad40[0x3C];
     f32 assist_angle;
     u8 pad80[0xC];
     MpAimAssistMoby *target;
-    V_00596A08 target_last_pos;
-    V_00596A08 target_motion;
+    vu0_v4 target_last_pos;
+    vu0_v4 target_motion;
     f32 target_weight;
     u8 padB4[8];
     MpAimAssistMoby *owner;
     u8 padC0[0x24];
     void (*override_update)(void *);
     u8 padE8[0x28];
-    V_00596A08 aim_point;
+    vu0_v4 aim_point;
     f32 range;
     u8 pad124[8];
     s32 player;
 } MpFpsAimCamera;
-typedef struct { u8 pad0[0x18]; MpAimAssistMoby *f18; u8 pad1C[4]; V_00596A08 v20; } MpAimAssistCollResult;
-typedef struct { u8 pad0[0x424]; f32 f424; u8 pad428[0x38]; } MpAimAssistGameCamera;
-extern void vec_set_length(void *, void *, f32);
-extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 moby_is_class_type_9_mp(void *);
 extern f32 fast_cos(f32);
 extern u8 *moby_damage_record(void *);
-extern void vec_rotate_by_matrix(void *, void *, void *);
-extern f32 vec_length(void *);
 extern void vec_scale(void *, void *, f32);
-extern f32 vec3_dot(void *, void *);
-extern MpAimAssistCollResult coll_result;
-extern MpAimAssistGameCamera mp_game_cameras[];
+extern struct CollResult coll_result;
+extern struct GameCamera mp_game_cameras[];
 extern MpAimAssistMoby *mp_target_mobys[];
 
-/* Picks the aim assist target: an enemy straight ahead, or else the best visible one inside a
-   cone around the view direction and within range. Also keeps the aim point and how far the
-   target moved since last frame. A callback at +0xE4 replaces all of this. */
+/*
+ * Picks the aim assist target: an enemy straight ahead, or else the best visible one inside a cone
+ * around the view direction and within range. Also keeps the aim point and how far the target
+ * moved since last frame. A callback replaces all of this.
+ */
 void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
-    V_00596A08 ray_end;
+    vu0_v4 ray_end;
     MpAimAssistMoby *candidates[16];
-    V_00596A08 aim_points[16];
+    vu0_v4 aim_points[16];
     f32 weights[16];
-    V_00596A08 aim_point;
-    V_00596A08 delta;
+    vu0_v4 aim_point;
+    vu0_v4 delta;
     MpAimAssistMoby *last_target;
     MpAimAssistMoby *moby;
-    u8 *damage_record;
+    struct Moby *damage_record;
     f32 min_dot;
     f32 best;
     f32 dist;
@@ -191,12 +192,12 @@ void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
     vec_set_length(&ray_end, &cam->forward, cam->range);
     vec_add_ab(&ray_end, &ray_end, &cam->pos);
     if (coll_line(&cam->pos, &ray_end, 0, cam->owner, 0) != 0) {
-        MpAimAssistMoby *t = coll_result.f18;
-        if (t != 0 && t->p24 != 0 && t->p24->b46 == 5 && t->hAA != 0x19C0 && t->hAA != 0x1AE6) {
+        MpAimAssistMoby *t = (struct MpAimAssistMoby *)coll_result.moby;
+        if (t != 0 && t->unk_24 != 0 && t->unk_24->unk_46 == 5 && t->unk_AA != 0x19C0 && t->unk_AA != 0x1AE6) {
             cam->target = t;
             cam->target_weight = 1.0f;
         }
-        *(vu0_q *)&cam->aim_point = *(vu0_q *)&coll_result.v20;
+        *(vu0_q *)&cam->aim_point = *(vu0_q *)&coll_result.pos;
     } else {
         cam->aim_point = ray_end;
     }
@@ -207,21 +208,21 @@ void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
     if (cam->target == 0) {
         candidate_count = 0;
         best = 37000000.0f;
-        min_dot = fast_cos(cam->assist_angle * (((MpAimAssistGameCamera *)(cam->player * 0x460 + (s32)mp_game_cameras))->f424 / 1.1100293f));
+        min_dot = fast_cos(cam->assist_angle * (((struct GameCamera *)(cam->player * 0x460 + (s32)mp_game_cameras))->fov / 1.1100293f));
         for (i = 0; (moby = mp_target_mobys[i]) != 0; i++) {
-            if (moby->b31 == 0) continue;
-            if (moby->p24 == 0) continue;
-            if (moby->p24->b46 != 5) continue;
-            if (moby->p98 == 0) continue;
+            if (moby->unk_31 == 0) continue;
+            if (moby->unk_24 == 0) continue;
+            if (moby->unk_24->unk_46 != 5) continue;
+            if (moby->unk_98 == 0) continue;
             if (moby == cam->owner) continue;
-            if (moby->hAA == 0x19C0) continue;
-            if (moby->hAA == 0x1AE6) continue;
+            if (moby->unk_AA == 0x19C0) continue;
+            if (moby->unk_AA == 0x1AE6) continue;
             damage_record = moby_damage_record(moby);
             if (damage_record == 0) continue;
             *(vu0_q *)&delta = 0;
-            delta.z = *(f32 *)(damage_record + 0x10);
+            delta.z = damage_record->position.x;
             aim_point = delta;
-            vec_rotate_by_matrix(&aim_point, &aim_point, moby->mC0);
+            vec_rotate_by_matrix(&aim_point, &aim_point, moby->unk_C0);
             vec_add_ab(&aim_point, &aim_point, &moby->pos);
             vec_sub_ab(&delta, &aim_point, &cam->pos);
             dist = vec_length(&delta);
@@ -247,7 +248,7 @@ void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
             }
         }
         for (i = candidate_count - 1; i >= 0; i--) {
-            if (coll_line(&cam->pos, &aim_points[i], 0, cam->owner, 0) == 0 || coll_result.f18 == candidates[i]) {
+            if (coll_line(&cam->pos, &aim_points[i], 0, cam->owner, 0) == 0 || (struct MpAimAssistMoby *)coll_result.moby == candidates[i]) {
                 cam->target = candidates[i];
                 cam->target_weight = weights[i];
                 break;

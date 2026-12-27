@@ -8,6 +8,8 @@
 #define gui_element_set_position func_L01_00516470_003D3B90
 #undef gui_frame_set_thickness
 #define gui_frame_set_thickness func_L01_00516640_003D3B90
+#undef gui_element_set_flags_level
+#define gui_element_set_flags_level func_L01_00516B90_003D3B90
 #undef gui_element_set_colour
 #define gui_element_set_colour func_L01_005170B8_003D3B90
 #undef gui_element_set_sprite

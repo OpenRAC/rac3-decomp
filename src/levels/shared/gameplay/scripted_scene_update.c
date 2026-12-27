@@ -3,95 +3,20 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l01_001df950.h"
 #include "names/variants/levels/shared/gameplay/scripted_scene_update.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
+#include "structs/cutscene.h"
 
-typedef struct {
-    s32 id;
-    u8 pad4[12];
-    u8 b16;
-    u8 b17;
-    u8 pad18[2];
-} VendorPriceSlot;
-typedef struct {
-    u8 pad0[128];
-    s32 cur;
-    u8 pad84[188];
-    VendorPriceSlot slots[79];
-    u8 pad76C[16];
-    s32 unk77C;
-} VendorScreenState;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPriceRow;
-typedef struct {
-    u8 active;
-    u8 pad[0xEF];
-} Ent4B6DF8;
-typedef struct {
-    s32 id;
-    s32 val;
-    s32 idx;
-    s32 pad;
-} Item_004B7420;
-typedef struct {
-    u8 pad0[320];
-    Item_004B7420 items[96];
-    s32 count;
-} List_004B7420;
-typedef struct {
-    s32 v[5];
-} Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } VendorSaveFlags;
-typedef struct {
-    s32 type;
-    u8 b4;
-    u8 p5[11];
-    u8 b16;
-    u8 p17[2];
-    u8 b19;
-} VendorFlagRow;
-typedef struct {
-    u8 p0[320];
-    VendorFlagRow e[76];
-    u8 p1[1856 - 320 - 76 * 20];
-    s32 count;
-    u8 p2[44];
-    s32 f1904;
-    u8 p3[4];
-    s32 f1912;
-} VendorFlagScreen;
-typedef struct {
-    char pad[1916];
-    s32 v;
-} VendorDiscountScreen;
-typedef struct {
-    s32 id;
-    s32 f4;
-    s32 kind;
-    s32 color;
-    u8 pad[32];
-} Ent4BD808;
 
 /* localdecomp:start func_L01_004BA278 */
 #include "vu0.h"
 
-typedef struct { u8 p0[0xC]; f32 fC; u8 p10[0x24]; u16 h34; u8 p36[0xA]; u8 b40; u8 b41; u8 p42[2]; f32 f44; u8 p48[0x19]; u8 b61; u8 p62; u8 b63; u8 p64[4]; u8 *w68; u8 p6C[3]; u8 b6F; u8 p70[0x3A]; s16 hAA; u8 pAC[8]; s16 hB4; } SceneObjectMoby;
-typedef struct { u8 p0[0x34]; s32 frame; s32 chunk_frame; s32 chunk; s16 length; u8 p42[2]; s16 object_count; u8 p46[2]; s16 h48; u8 p4A[0x16]; s8 ended; u8 p61[0x13F]; SceneObjectMoby *objects[1]; } PlayingSceneState;
-typedef struct { u8 p0[0x1A4]; s32 w1A4; } SceneSkipPad;
-
-extern PlayingSceneState playing_scene;
+extern CutscenePlayback playing_scene;
 extern u8 popup_queue[];
 extern f32 screen_fade_level;
 extern s32 D_L01_001D4D40;
-extern SceneSkipPad *hero_pad_l01;
+extern struct Pad *hero_pad_l01;
 extern s32 display_is_50hz[];
 extern s16 disc_read_state[];
 
@@ -121,7 +46,7 @@ extern void hero_moby_effects(void *);
 extern void veldin_scene_update(void);
 extern void front_sound_update(void);
 extern void lights_update(void);
-extern void func_L01_0043AB98(void);
+extern void gfx_compute_light_direction(void);
 extern void level_frame_count_update(void);
 
 /* Per-frame update of an in-engine scene: handles fading, skipping and the end, loads the next
@@ -135,12 +60,12 @@ void scripted_scene_update(void) {
     s32 i;
     vu0_v4 key_from, key_to;
 
-    if (playing_scene.ended != 0) {
+    if (playing_scene.finished != 0) {
         return;
     }
     if (playing_scene.length == 0) {
         popup_queue_flush(popup_queue);
-        playing_scene.ended = 1;
+        playing_scene.finished = 1;
         game_mode_pop(0, 0);
         return;
     }
@@ -162,7 +87,7 @@ void scripted_scene_update(void) {
             screen_fade_level = 1.0f;
         }
     }
-    if (playing_scene.frame >= playing_scene.h48) {
+    if (playing_scene.frame >= playing_scene.voice_frame) {
         stream_voice_play_preloaded();
     }
     skipped = 0;
@@ -171,10 +96,10 @@ void scripted_scene_update(void) {
         if (!(D_L01_001D4D40 & 0x80)) {
             s32 f = D_L01_001D4D40 & ~0xC0;
             if (f != 2) {
-                if (f == 0 && (hero_pad_l01->w1A4 & 0x9FF)) {
+                if (f == 0 && (hero_pad_l01->pressed & 0x9FF)) {
                     skipped = 1;
                 } else {
-                    s32 m = hero_pad_l01->w1A4 & 0x800;
+                    s32 m = hero_pad_l01->pressed & 0x800;
                     skipped = m != 0;
                 }
             }
@@ -184,11 +109,11 @@ void scripted_scene_update(void) {
         D_L01_001D4D40 &= ~0x80;
         popup_queue[0x64] = 1;
         popup_queue_flush(popup_queue);
-        playing_scene.ended = 1;
+        playing_scene.finished = 1;
         game_mode_pop(0, 0);
     } else if (finished) {
         D_L01_001D4D40 &= ~0x80;
-        playing_scene.ended = 1;
+        playing_scene.finished = 1;
         if (popup_queue_show_next(popup_queue) == 0) {
             game_mode_pop(0, 0);
         }
@@ -206,43 +131,43 @@ void scripted_scene_update(void) {
             cutscene_chunk_read(playing_scene.chunk + 1);
         }
         r = camera_track_apply();
-        for (i = 0; i < playing_scene.object_count; i++) {
-            SceneObjectMoby *object = playing_scene.objects[i];
+        for (i = 0; i < playing_scene.actor_count; i++) {
+            struct Moby *object = playing_scene.actors[i];
             u8 *keys;
             s32 half_frame = playing_scene.chunk_frame >> 1;
-            object->b41 = half_frame + 1;
-            object->b40 = half_frame;
+            object->cur_key = half_frame + 1;
+            object->prev_key = half_frame;
             moby_anim_keys(object);
-            object->f44 = (f32)(playing_scene.chunk_frame & 1) * 0.5f;
-            if (r != 0 && (playing_scene.chunk_frame & 1) && object->hB4 == 0) {
-                object->f44 = 1.0f;
+            object->anim_time = (f32)(playing_scene.chunk_frame & 1) * 0.5f;
+            if (r != 0 && (playing_scene.chunk_frame & 1) && object->bolts == 0) {
+                object->anim_time = 1.0f;
             }
-            keys = object->w68;
-            vec_scale(&key_from, keys + object->b40 * 16, 1.0f - object->f44);
-            vec_scale(&key_to, keys + object->b41 * 16, object->f44);
-            vec_add_ab((u8 *)object + 0x10, &key_from, &key_to);
-            object->b61 = 0xFF;
+            keys = object->pvar;
+            vec_scale(&key_from, keys + object->prev_key * 16, 1.0f - object->anim_time);
+            vec_scale(&key_to, keys + object->cur_key * 16, object->anim_time);
+            vec_add_ab(&object->position, &key_from, &key_to);
+            object->bounds_frame = 0xFF;
             moby_update_bounds(object);
-            if (object->b63) {
+            if (object->metal_dist) {
                 if (playing_scene.chunk != 0 && playing_scene.chunk_frame < 16) {
-                    f32 distance = vec_distance(object, (u8 *)object + 0xF0);
+                    f32 distance = vec_distance(object, &object->rotation);
                     if (distance < 20.0f) {
                         f32 blend = (f32)playing_scene.chunk_frame * 0.0625f;
-                        vec3_lerp(object, (u8 *)object + 0xF0, object, blend);
-                        object->fC += distance * (1.0f - blend);
+                        vec3_lerp(object, &object->rotation, object, blend);
+                        object->bsphere.w += distance * (1.0f - blend);
                     }
                 } else {
-                    *(vu0_q *)((u8 *)object + 0xF0) = *(vu0_q *)object;
-                    object->h34 |= 0x100;
+                    *(vu0_q *)&object->rotation = *(vu0_q *)object;
+                    object->mode_flags |= 0x100;
                 }
             }
-            if (object->b6F) {
+            if (object->shadow_range) {
                 moby_ground_probe(object);
             }
-            if (object->hAA == 0 || object->hAA == 0xF6B) {
+            if (object->oclass == 0 || object->oclass == 0xF6B) {
                 hero_model_setup(object, 0);
             }
-            if (object->hAA == 0xA || object->hAA == 0x19C9 || object->hAA == 0x1159 || object->hAA == 0x1F6B || object->hAA == 0x57 || object->hAA == 0x259 || object->hAA == 0x1F6B) {
+            if (object->oclass == 0xA || object->oclass == 0x19C9 || object->oclass == 0x1159 || object->oclass == 0x1F6B || object->oclass == 0x57 || object->oclass == 0x259 || object->oclass == 0x1F6B) {
                 hero_moby_effects(object);
             }
         }
@@ -250,13 +175,12 @@ void scripted_scene_update(void) {
     veldin_scene_update();
     front_sound_update();
     lights_update();
-    func_L01_0043AB98();
+    gfx_compute_light_direction();
     level_frame_count_update();
 }
 /* localdecomp:end func_L01_004BA278 */
 
 /* localdecomp:start func_L01_004BA7B8 */
-extern f32 screen_fade_level;
 __asm__(".extern D_L01_001DF950, 16");
 extern f32 scene_start_fade_level;
 extern void fade_to_black(s32);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/mp_sound_command.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 sound_send_command_sync(s32, s32, void *);
@@ -33,8 +34,10 @@ extern void func_001264E0(s32);
 extern void func_0011D380(void *, void *, s32);
 extern s32 sound_reply_ready(void);
 extern void sound_submit_batch(void);
-/* sound_send_command_sync: Send command with length bytes of data after pending work completes.
- * Wait for the marked reply and return its result word. Resume queued commands if allowed. */
+/*
+ * Send command with length bytes of data after pending work completes. Wait for the marked reply
+ * and return its result word. Resume queued commands if allowed.
+ */
 s32 sound_send_command_sync(s32 command, s32 length, void *data) {
     s32 byteIndex;
     s32 result;
@@ -73,24 +76,9 @@ s32 sound_send_command_sync(s32 command, s32 length, void *data) {
 /* localdecomp:end sound_send_command_sync */
 
 /* localdecomp:start sound_queue_command */
-extern void func_001264E0(s32);
-typedef struct { s32 callback; s32 pad; long context; } SoundCallback;
-extern s32 sound_quiet_mode;
-extern s32 *sound_command_buffers[2];
 extern s32 sound_bytes_free[2];
-extern SoundCallback *sound_callback_arrays[2];
-extern SoundRpcClient sound_command_client;
-extern void func_0011E718();
-extern s32 *sound_pending_reply;
-extern s32 sound_write_buffer;
-extern s32 sound_batch_hold;
+extern struct SoundCallbackArrays *sound_callback_arrays[2];
 extern s32 sce_sif_check_stat_rpc(void *);
-extern char sound_client_busy_text[];
-extern s32 sce_sif_call_rpc();
-extern s32 sound_pump(void);
-extern s32 sce_sif_check_stat_rpc();
-extern s32 sound_single_reply[2];
-extern void func_0011D380(void *, void *, s32);
 __asm__(".extern sound_batch_hold, 4");
 __asm__(".extern sound_quiet_mode, 4");
 __asm__(".extern sound_write_buffer, 4");
@@ -102,9 +90,10 @@ extern char sound_record_overflow_text[];
 extern char sound_queue_delay_text[];
 extern char sound_queue_full_text[];
 extern s32 sound_commit_command(void);
-/* sound_queue_command: Append command and length bytes of data to the batch. Save callback and
- * context beside the entry. Return the direct RPC result for an idle empty request or the pump
- * status otherwise. */
+/*
+ * Append command and length bytes of data to the batch. Save callback and context beside the
+ * entry. Return the direct RPC result for an idle empty request or the pump status otherwise.
+ */
 s32 sound_queue_command(s32 command, s32 length, void *data, s32 callback, long context) {
     s32 recordBytes, byteIndex, waitCount, restoreHold, bufferIndex;
     u8 *cursor;

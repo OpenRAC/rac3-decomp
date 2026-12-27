@@ -1,14 +1,8 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/system/widget3d_set_aspect_correction.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void widget3d_set_aspect_correction(u8);
 /* --- end of declarations from other files --- */
 
@@ -20,7 +14,6 @@ void widget3d_set_aspect_correction(u8 enabled) { front_widget3d_aspect_correcti
 /* localdecomp:end func_003A9CA8 */
 
 /* localdecomp:start func_003A9CB0 */
-extern u8 front_widget3d_aspect_correction_on;
 /* Returns the 3D widget aspect correction flag. */
 u8 widget3d_get_aspect_correction(void) {
     return front_widget3d_aspect_correction_on;
@@ -31,11 +24,11 @@ u8 widget3d_get_aspect_correction(void) {
 #include "vu0.h"
 
 typedef struct {
-    unsigned long x0;
-    s16 x8;
-    s16 xA;
-    s16 xC;
-    s16 xE;
+    unsigned long unk_00;
+    s16 unk_08;
+    s16 unk_0A;
+    s16 unk_0C;
+    s16 unk_0E;
 } Widget3dTextureEntry;
 
 typedef struct {
@@ -43,15 +36,15 @@ typedef struct {
 } Widget3dTextureSource;
 
 typedef struct {
-    u8 p0[6];
+    u8 unk_00[6];
     s16 texture_count;
-    u8 p8[4];
-    f32 fC;
-    u32 x10;
-    u32 x14;
+    u8 unk_08[4];
+    f32 unk_0C;
+    u32 unk_10;
+    u32 unk_14;
     u32 textures;
-    u32 x1C;
-    u32 x20;
+    u32 unk_1C;
+    u32 unk_20;
 } Widget3dModel;
 
 /* from rac2-decomp's func_00300618 */
@@ -61,26 +54,26 @@ Widget3dModel *widget3d_fix_up(Widget3dModel *model) {
     u32 base = (u32)model;
     Widget3dTextureSource *source;
     s32 i;
-    model->x10 += base;
-    model->x14 += base;
+    model->unk_10 += base;
+    model->unk_14 += base;
     model->textures += base;
-    model->x1C += base;
-    if (model->x20 != 0) model->x20 += base;
+    model->unk_1C += base;
+    if (model->unk_20 != 0) model->unk_20 += base;
     i = 0;
     source = (Widget3dTextureSource *)model->textures;
-    model->fC *= 0.0032116016f;
+    model->unk_0C *= 0.0032116016f;
     if (model->texture_count > 0) {
         do {
             s32 a = source->w[0];
             s32 b = source->w[1];
             s32 c = source->w[2];
             s32 d = source->w[3];
-            ((Widget3dTextureEntry *)model->textures)[i].xA = a >> 4;
+            ((Widget3dTextureEntry *)model->textures)[i].unk_0A = a >> 4;
             source++;
-            ((Widget3dTextureEntry *)model->textures)[i].x8 = b >> 4;
-            ((Widget3dTextureEntry *)model->textures)[i].xC = 30 - plzcw_asm(c);
-            ((Widget3dTextureEntry *)model->textures)[i].xE = 30 - plzcw_asm(d);
-            ((Widget3dTextureEntry *)model->textures)[i].x0 = 0;
+            ((Widget3dTextureEntry *)model->textures)[i].unk_08 = b >> 4;
+            ((Widget3dTextureEntry *)model->textures)[i].unk_0C = 30 - plzcw_asm(c);
+            ((Widget3dTextureEntry *)model->textures)[i].unk_0E = 30 - plzcw_asm(d);
+            ((Widget3dTextureEntry *)model->textures)[i].unk_00 = 0;
             i++;
         } while (i < model->texture_count);
     }
@@ -88,9 +81,6 @@ Widget3dModel *widget3d_fix_up(Widget3dModel *model) {
 }
 /* localdecomp:end func_003A9CB8 */
 
-typedef struct { u8 p0[0x16]; s16 parent; } Widget3dJoint;
-typedef struct { u8 p0[4]; s16 bone_count; u8 p6[2]; s16 frame_count; s16 frame_size; u8 pC[0x14]; u8 *frames; } Widget3dModelPose;
-typedef struct { f32 m[16]; } Widget3dBoneMatrix;
 extern void anim_joint_key_unpack();
 extern void anim_joint_key_blend(void *, void *, void *, f32);
 extern void matrix_from_quat_scale_pos();

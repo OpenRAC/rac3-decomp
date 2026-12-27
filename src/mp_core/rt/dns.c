@@ -43,8 +43,10 @@ extern s32 rt_dns_starts_with_digit(s32);
 s32 rt_dns_build_question(PendingQuery *query, const char *name);
 
 /* localdecomp:start rt_dns_start */
-/* rt_dns_start: Start a single asynchronous lookup using the requested name, server and
- * callback. Return zero on submission, 14 if busy or an error. */
+/*
+ * Start a single asynchronous lookup using the requested name, server and callback. Return zero on
+ * submission, 14 if busy or an error.
+ */
 s32 rt_dns_start(QueryRequest *request)
 {
     SocketOptions options;
@@ -99,8 +101,10 @@ busy:
 }
 /* localdecomp:end rt_dns_start */
 /* localdecomp:start rt_dns_build_question */
-/* rt_dns_build_question: Encode the dotted name as length-prefixed labels in the pending query.
- * Save the packet length and return zero. */
+/*
+ * Encode the dotted name as length-prefixed labels in the pending query. Save the packet length
+ * and return zero.
+ */
 s32 rt_dns_build_question(PendingQuery *query, const char *name)
 {
     u8 *packet = query->payload;
@@ -159,14 +163,12 @@ typedef struct {
 } DnsTimeoutQuery;
 extern QueryResponse rt_dns_timeout_response;
 extern s32 dme_timer_elapsed(DmeTime *, u32 *);
-extern s32 dme_timer_start(DmeTime *);
-extern s32 rt_socket_send_to(DmeItem *, u32, s32, const void *, u32, u32 *);
-extern void rt_socket_close(DmeItem *);
-extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start rt_dns_retry */
-/* rt_dns_retry: Resend the pending query after 500 ms. After 60 retries report a timeout
- * through its callback and free the socket. Return zero. */
+/*
+ * Resend the pending query after 500 ms. After 60 retries report a timeout through its callback
+ * and free the socket. Return zero.
+ */
 s32 rt_dns_retry(void *state) {
     DnsTimeoutQuery *request = state;
     u32 elapsed;
@@ -194,8 +196,14 @@ s32 rt_dns_retry(void *state) {
 }
 /* localdecomp:end rt_dns_retry */
 
-typedef struct { u8 bytes[4]; } QueryAddress;
-typedef struct { QueryAddress addresses[16]; u32 count; s32 status; } DnsAddressResponse;
+typedef struct {
+    /* 0x00 */ u8 bytes[4];
+} QueryAddress;
+typedef struct {
+    /* 0x00 */ QueryAddress addresses[16];
+    /* 0x40 */ u32 count;
+    /* 0x44 */ s32 status;
+} DnsAddressResponse;
 
 /* The pending name query at D_001D3A18 (0x220 bytes, see 00160668). */
 typedef struct {
@@ -215,20 +223,20 @@ extern DnsAddressResponse rt_dns_reply_result;
 s32 rt_dns_read_header(DnsAddressQuery *, u8 *, u32, u32 *, u32 *);
 s32 rt_dns_skip_question(DnsAddressQuery *, u8 *, u32, u32 *);
 s32 rt_dns_read_answer(DnsAddressQuery *, u8 *, u32, u32 *, QueryAddress *, u32 *);
-extern void *func_0011D534(void *, s32, u32);
 extern s32 dme_read_u8(u8 *, u8 *);
 extern s32 dme_read_be16(u8 *, u16 *);
-extern void rt_socket_close(DmeItem *);
 extern s32 rt_socket_receive_from(DmeItem *, u32 *, s32 *, void *, u32, u32 *);
 
 /* localdecomp:start rt_dns_poll_reply */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 63 diffs: query and response sit in $s0/$s1 where retail has $s1/$s0 (the
  * other saved registers shift with them) and the answer loop is not rotated as retail's is (for,
  * goto and do-while forms give 63-105). Retail's instructions, with symbol names. */
 #if 0 /* C version (63 diffs) */
-/* rt_dns_poll_reply: Check the pending query's socket for a reply from its server. Deliver
- * addresses or an error to the callback and close the completed query. Return zero. */
+/*
+ * Check the pending query's socket for a reply from its server. Deliver addresses or an error to
+ * the callback and close the completed query. Return zero.
+ */
 s32 rt_dns_poll_reply(void *state)
 {
     DnsAddressQuery *query = state;
@@ -413,8 +421,10 @@ __asm__(
 #endif
 /* localdecomp:end rt_dns_poll_reply */
 /* localdecomp:start rt_dns_read_header */
-/* rt_dns_read_header: Check the query ID and reply flags in the packet of the given length.
- * Write the answer count and advance the offset past the questions. Return a parse status. */
+/*
+ * Check the query ID and reply flags in the packet of the given length. Write the answer count and
+ * advance the offset past the questions. Return a parse status.
+ */
 s32 rt_dns_read_header(DnsAddressQuery *query, u8 *packet, u32 length, u32 *offset, u32 *answers)
 {
     u16 word = 0;
@@ -458,13 +468,15 @@ s32 rt_dns_read_header(DnsAddressQuery *query, u8 *packet, u32 length, u32 *offs
 }
 /* localdecomp:end rt_dns_read_header */
 /* localdecomp:start rt_dns_skip_question */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 2 diffs: in the tail retail schedules `addiu $v1, $v1, 5` (*pos += 5) before
  * `addiu $v0, $zero, 0x11`; this C gives the reverse order (ternary, result variable, local
  * position and asm barriers do not change it). Retail's instructions, with symbol names. */
 #if 0 /* C version (2 diffs) */
-/* rt_dns_skip_question: Advance the packet offset over one name, type and class. Return 0x11 if
- * it runs past the supplied length, otherwise zero. Query state is unused. */
+/*
+ * Advance the packet offset over one name, type and class. Return 0x11 if it runs past the
+ * supplied length, otherwise zero. Query state is unused.
+ */
 s32 rt_dns_skip_question(DnsAddressQuery *unusedQuery, u8 *packet, u32 length, u32 *offset)
 {
     u8 labelLength = 0;
@@ -542,9 +554,10 @@ __asm__(
 #endif
 /* localdecomp:end rt_dns_skip_question */
 /* localdecomp:start rt_dns_read_answer */
-/* rt_dns_read_answer: Advance past one answer within the packet length. Copy an IN A result to
- * the output slot and increment the count up to 16. Return a parse status. Query state is
- * unused. */
+/*
+ * Advance past one answer within the packet length. Copy an IN A result to the output slot and
+ * increment the count up to 16. Return a parse status. Query state is unused.
+ */
 s32 rt_dns_read_answer(DnsAddressQuery *unusedQuery, u8 *packet, u32 length, u32 *offset, QueryAddress *out, u32 *count)
 {
     u16 type = 0;
@@ -590,8 +603,10 @@ s32 rt_dns_read_answer(DnsAddressQuery *unusedQuery, u8 *packet, u32 length, u32
 /* localdecomp:end rt_dns_read_answer */
 
 /* localdecomp:start rt_dns_starts_with_digit */
-/* rt_dns_starts_with_digit: Return one if the first character is an ASCII digit. The
- * asynchronous resolver rejects these names. */
+/*
+ * Return one if the first character is an ASCII digit. The asynchronous resolver rejects these
+ * names.
+ */
 s32 rt_dns_starts_with_digit(s32 firstChar) {
     if (firstChar < 0x3A) {
         if (firstChar >= 0x30) return 1;
@@ -603,8 +618,7 @@ s32 rt_dns_starts_with_digit(s32 firstChar) {
 extern s32 dme_heap_calloc(void *, unsigned long);
 
 /* localdecomp:start rt_socket_allocate */
-/* rt_socket_allocate: Allocate a 32-byte socket record and mark it allocated. Return the record
- * or null. */
+/* Allocate a 32-byte socket record and mark it allocated. Return the record or null. */
 DmeItem *rt_socket_allocate(void) {
     DmeItem *entry = 0;
 
@@ -612,7 +626,7 @@ DmeItem *rt_socket_allocate(void) {
     if (!entry) {
         return 0;
     }
-    entry->field00 = 1;
+    entry->unk_00 = 1;
     return entry;
 }
 /* localdecomp:end rt_socket_allocate */
@@ -620,17 +634,16 @@ DmeItem *rt_socket_allocate(void) {
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start rt_socket_free */
-/* rt_socket_free: Release the socket record after a failed open or a close. */
+/* Release the socket record after a failed open or a close. */
 void rt_socket_free(void *socket) {
     dme_heap_free(&socket);
 }
 /* localdecomp:end rt_socket_free */
 
 /* localdecomp:start rt_socket_is_valid */
-/* rt_socket_is_valid: Return one for an allocated, open socket with a mode from 0 to 3,
- * otherwise zero. */
+/* Return one for an allocated, open socket with a mode from 0 to 3, otherwise zero. */
 s32 rt_socket_is_valid(DmeItem *socket) {
-    if (socket && socket->field00 && socket->field04 && socket->options.flags < 4) {
+    if (socket && socket->unk_00 && socket->unk_04 && socket->options.flags < 4) {
         return 1;
     }
     return 0;

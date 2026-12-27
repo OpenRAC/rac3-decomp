@@ -5,18 +5,26 @@
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/sparkle_burst_spawn.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
+#include "structs/cuboid.h"
+#include "structs/globals_ui.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
-typedef struct { s32 pad[0x14 / 4]; s32 i14; s32 i18; } GlowSequencePvars;
-typedef struct { u8 pad[0x42]; u8 f42; u8 pad43[0x25]; GlowSequencePvars *p68; } GlowSequenceMoby;
-typedef struct { u8 pad[0x70]; u128_t v70; } GlowSequenceCuboid;
+typedef struct {
+    /* 0x00 */ s32 pad[0x14 / 4];
+    /* 0x14 */ s32 cuboid_index;
+    /* 0x18 */ s32 cuboid_index2;
+} GlowSequencePvars;
 
-typedef struct { f32 x, y, z, w; } SparkleBurstVector;
 
 /* localdecomp:start func_L02_003B4A98 */
-typedef struct { u8 pad0[0x24]; u8 *p24; u8 pad28[4]; f32 f2C; } GlowDrawMoby;
 extern s32 level_frame_count;
 extern u8 camera_position[];
 extern f32 glow_particle_speed_min;
@@ -77,10 +85,10 @@ static inline f32 pulse(s32 j) {
     }
 }
 /* Returns ring j's sprite size, scaled by the moby's scale relative to its class. */
-static inline f32 ring_scale(GlowDrawMoby *moby, s32 j) {
+static inline f32 ring_scale(struct Moby *moby, s32 j) {
     f32 base = glow_ring_base_size + (f32)j * glow_ring_size_step;
     {
-        f32 moby_scale = moby->f2C / *(f32 *)(moby->p24 + 0x24);
+        f32 moby_scale = moby->scale / *(f32 *)&((struct Moby *)*(u8 **)&moby->pclass)->pclass;
         return base * moby_scale;
     }
 }
@@ -99,7 +107,7 @@ static inline s32 ring_alpha(s32 j) {
 
 /* Draws the object's glow: now and then sends out drifting particles from a point in front of
    it, then draws four pulsing ring sprites stepped away from the camera. */
-void glow_collectible_florana_draw(GlowDrawMoby *moby) {
+void glow_collectible_florana_draw(struct Moby *moby) {
     vu0_v4 pos;
     vu0_v4 vel;
     vu0_v4 jitter;
@@ -108,8 +116,8 @@ void glow_collectible_florana_draw(GlowDrawMoby *moby) {
     s32 i;
     s32 j;
 
-    vec_rotate_by_matrix(&pos, &glow_collectible_glow_offset, (u8 *)moby + 0xC0);
-    vec_add_ab(&pos, &pos, (u8 *)moby + 0x10);
+    vec_rotate_by_matrix(&pos, &glow_collectible_glow_offset, moby->matrix);
+    vec_add_ab(&pos, &pos, &moby->position);
     if (rand_below(4) == 0) {
         vec_random_direction_length(&vel, glow_particle_speed_min * 0.020000001f, glow_particle_speed_max * 0.020000001f);
         particle_spawn_drift(&pos, &vel, glow_particle_color, glow_particle_size, glow_particle_life, rand_below(0xFF) & 0xFF, 0, 0x40, 0);
@@ -132,7 +140,7 @@ void glow_collectible_florana_draw(GlowDrawMoby *moby) {
 /* localdecomp:end func_L02_003B4A98 */
 
 /* localdecomp:start func_L02_003B4D68 */
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 mirror_mode_enabled;
 extern s32 titanium_bolt_sequence_active;
 #include "structs/phoenix_class.h"
@@ -155,59 +163,59 @@ extern void stream_voice_play_preloaded(void);
 /* Starts this object's sequence when the hero reaches it: fades to black, teleports him next to
    it, sets up the scripted camera behind him, starts his animation and puts the moby in state 2
    with a 50-frame timer. */
-void glow_collectible_florana_sequence_start(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void glow_collectible_florana_sequence_start(struct Moby *moby) {
+    struct GlowCollectibleFloranaVars *vars = moby->pvar;
     f32 hero_pos[4];
     f32 hero_angles[4];
     f32 camera_pos[4];
     f32 camera_angles[4];
-    u8 *ratchet;
-    *(s32 *)(moby + 0x98) = 0;
+    struct Hero *ratchet;
+    moby->collision = 0;
     moby_update_bounds(moby);
-    hero_pos[0] = fast_cos(*(f32 *)(vars + 0x2C)) * 2.5f;
-    hero_pos[1] = fast_sin(*(f32 *)(vars + 0x2C)) * 2.5f;
+    hero_pos[0] = fast_cos(vars->position.w) * 2.5f;
+    hero_pos[1] = fast_sin(vars->position.w) * 2.5f;
     hero_pos[2] = 0.0f;
-    vec_add_ab(hero_pos, hero_pos, vars + 0x20);
+    vec_add_ab(hero_pos, hero_pos, &vars->position);
     qzero(hero_angles);
-    hero_angles[2] = angle_add(*(f32 *)(vars + 0x2C), 3.1415927f);
+    hero_angles[2] = angle_add(vars->position.w, 3.1415927f);
     fade_to_black(8);
-    ratchet = hero;
-    if (ratchet[0x25E4] == 3) {
+    ratchet = &hero;
+    if (ratchet->body_kind == 3) {
         hero_body_restore(0);
     }
     hero_teleport(hero_pos, hero_angles, 0x74, 0);
     moby_play_sound(0, 0, moby);
-    camera_pos[0] = fast_cos(*(f32 *)(vars + 0x2C)) * 1.25f;
-    camera_pos[1] = fast_sin(*(f32 *)(vars + 0x2C)) * 1.25f;
+    camera_pos[0] = fast_cos(vars->position.w) * 1.25f;
+    camera_pos[1] = fast_sin(vars->position.w) * 1.25f;
     camera_pos[2] = 0.0f;
-    camera_pos[0] = camera_pos[0] + fast_cos(angle_add(*(f32 *)(vars + 0x2C), 1.5707964f)) * 4.0f;
-    camera_pos[1] = camera_pos[1] + fast_sin(angle_add(*(f32 *)(vars + 0x2C), 1.5707964f)) * 4.0f;
-    vec_add_ab(camera_pos, camera_pos, vars + 0x20);
+    camera_pos[0] = camera_pos[0] + fast_cos(angle_add(vars->position.w, 1.5707964f)) * 4.0f;
+    camera_pos[1] = camera_pos[1] + fast_sin(angle_add(vars->position.w, 1.5707964f)) * 4.0f;
+    vec_add_ab(camera_pos, camera_pos, &vars->position);
     camera_pos[2] = camera_pos[2] + 1.0f;
     qzero(camera_angles);
-    camera_angles[2] = angle_sub(*(f32 *)(vars + 0x2C), 1.5707964f);
+    camera_angles[2] = angle_sub(vars->position.w, 1.5707964f);
     camera_scripted_set(0, camera_pos, camera_angles, 1, 0, 0);
     camera_scripted_set_position(0, camera_pos);
     camera_scripted_set_angles(0, camera_angles);
-    *(u128_t *)(moby + 0x10) = *(u128_t *)(ratchet + 0x80);
-    *(u128_t *)(moby + 0xF0) = *(u128_t *)(ratchet + 0x90);
-    if (moby[0x43] != 1) {
+    moby->position = ratchet->pos;
+    moby->rotation = ratchet->rot;
+    if (moby->cur_seq != 1) {
         moby_anim_blend(moby, 1, 0, 0);
     }
     hero_anim_set(0x66, 0, 0.0f);
     if (mirror_mode_enabled != 0) {
-        *(u16 *)(moby + 0x34) |= 0x8000;
+        moby->mode_flags |= 0x8000;
     }
-    ratchet[0x25F0] = 1;
+    ratchet->no_hold = 1;
     titanium_bolt_sequence_active = 1;
-    moby[0x20] = 2;
-    *(s32 *)(vars + 0x7C) = 0x32;
-    if (sound_stream_state.i6C == 0) {
-        if (sound_stream_state.i24 == -1 && sound_stream_state.i94 == 0) {
+    moby->state = 2;
+    vars->timer = 0x32;
+    if (sound_stream_state.unk_6C == 0) {
+        if (sound_stream_state.unk_24 == -1 && sound_stream_state.unk_94 == 0) {
             stream_voice_request(0xEB8, 0);
         }
     }
-    if (sound_stream_state.h76 == 0 && sound_stream_state.h9E == 3 && sound_stream_state.h98 < 0x1B58) {
+    if (sound_stream_state.unk_76 == 0 && sound_stream_state.unk_9E == 3 && sound_stream_state.unk_98 < 0x1B58) {
         stream_voice_play_preloaded();
     }
 }
@@ -216,48 +224,41 @@ void glow_collectible_florana_sequence_start(u8 *moby) {
 /* localdecomp:start func_L02_003B5060 */
 #include "vu0.h"
 
-extern u8 hero[];
-extern GlowSequenceCuboid *cuboids;
+extern Cuboid *cuboids;
 extern f32 moby_anim_frame_number(void *);
-extern f32 angle_add(f32, f32);
-extern f32 angle_sub(f32, f32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern void vec3_lerp(f32 *, f32 *, f32 *, f32);
-extern void camera_scripted_set_position(s32, void *);
-extern void camera_scripted_set_angles(s32, void *);
 /* Moves the scripted camera during the object's sequence, by the animation progress: between the
    two cuboids named in its pvars, or, if either is missing, in a 40-degree arc 5 units from the
    hero. */
-void glow_collectible_florana_sequence_camera(GlowSequenceMoby *moby) {
-    GlowSequencePvars *vars = moby->p68;
+void glow_collectible_florana_sequence_camera(struct Moby *moby) {
+    GlowSequencePvars *vars = moby->pvar;
     f32 camera_pos[4];
     f32 camera_angles[4];
     f32 from_angles[4];
     f32 to_angles[4];
     f32 progress;
     f32 anim_frame;
-    if (moby->f42 == 1) {
+    if (moby->prev_seq == 1) {
         anim_frame = moby_anim_frame_number(moby);
     } else {
         anim_frame = 170.0f;
     }
     progress = anim_frame / 170.0f;
-    if (vars->i14 == -1 || vars->i18 == -1) {
-        u8 *ratchet = hero;
-        f32 bearing = angle_add(progress * 0.6981317f - 0.34906584f, *(f32 *)(ratchet + 0x98));
+    if (vars->cuboid_index == -1 || vars->cuboid_index2 == -1) {
+        struct Hero *ratchet = &hero;
+        f32 bearing = angle_add(progress * 0.6981317f - 0.34906584f, ratchet->rot.z);
         camera_pos[0] = fast_cos(bearing) * 5.0f;
         camera_pos[1] = fast_sin(bearing) * 5.0f;
         camera_pos[2] = 0.0f;
-        vec_add_ba(camera_pos, camera_pos, ratchet + 0x80);
+        vec_add_ba(camera_pos, camera_pos, &ratchet->pos);
         camera_pos[2] = camera_pos[2] + 1.0f;
         qzero(camera_angles);
         camera_angles[2] = angle_add(bearing, 3.14159f);
         camera_angles[1] = progress * -0.17f;
     } else {
-        vec3_lerp(camera_pos, (f32 *)((u8 *)cuboids + (vars->i14 << 7) + 0x30), (f32 *)((u8 *)cuboids + (vars->i18 << 7) + 0x30), progress);
-        *(u128_t *)from_angles = cuboids[vars->i14].v70;
-        *(u128_t *)to_angles = cuboids[vars->i18].v70;
+        vec3_lerp(camera_pos, (f32 *)((u8 *)cuboids + (vars->cuboid_index << 7) + 0x30), (f32 *)((u8 *)cuboids + (vars->cuboid_index2 << 7) + 0x30), progress);
+        *(vu0_q *)from_angles = *(vu0_q *)&cuboids[vars->cuboid_index].angles;
+        *(vu0_q *)to_angles = *(vu0_q *)&cuboids[vars->cuboid_index2].angles;
         camera_angles[2] = angle_add(angle_sub(to_angles[2], from_angles[2]) * progress, from_angles[2]);
         camera_angles[1] = angle_add(angle_sub(to_angles[1], from_angles[1]) * progress, from_angles[1]);
         camera_angles[0] = angle_add(angle_sub(to_angles[0], from_angles[0]) * progress, from_angles[0]);
@@ -268,22 +269,11 @@ void glow_collectible_florana_sequence_camera(GlowSequenceMoby *moby) {
 /* localdecomp:end func_L02_003B5060 */
 
 /* localdecomp:start func_L02_003B5268 */
-typedef struct {
-    u8 pad0[0x80];
-    vu0_v4 f80;
-    vu0_v4 f90;
-    u8 padA0[0x1DC - 0xA0];
-    s16 f1DC;
-    u8 pad1DE[0xC08 - 0x1DE];
-    u32 fC08;
-} GlowSequenceHero;
 
-extern u8 hero[];
 extern s32 level_current_holostar;
 __asm__(".extern D_001D545C_sda, 4");
 extern f32 glow_collectible_trigger_distance;
 __asm__(".extern D_L02_001DDF10, 4");
-extern s32 titanium_bolt_sequence_active;
 __asm__(".extern D_L02_001DE2DC, 4");
 extern u8 glow_collectible_florana_taken[];
 __asm__(".extern D_00142790, 16");
@@ -298,19 +288,12 @@ extern s32 coll_line(void *, void *, s32, void *, void *);
 extern f32 rand_angle(void);
 extern void moby_set_state(void *, s32, s32);
 extern f32 vec_distance(void *, void *);
-extern void glow_collectible_florana_sequence_start(u8 *);
-extern f32 angle_add(f32, f32);
-extern void glow_collectible_florana_draw(GlowDrawMoby *);
+extern void glow_collectible_florana_sequence_start(struct Moby *);
+extern void glow_collectible_florana_draw(struct Moby *);
 extern void moby_bob(void *, void *, void *, f32, f32, f32);
-extern void stream_voice_play_preloaded(void);
-extern void glow_collectible_florana_sequence_camera(GlowSequenceMoby *);
-extern s32 rand_below(s32);
-extern void moby_anim_blend(void *, s32, s32, s32);
-extern void hero_anim_set(s32, s32, f32);
+extern void glow_collectible_florana_sequence_camera(struct Moby *);
 extern s32 timer_tick(void *);
-extern void hero_teleport(void *, void *, s32, s32);
 extern void camera_end_current(s32, s32);
-extern void moby_play_sound(s32, s32, void *);
 extern void sparkle_burst_spawn(f32 *, s32);
 extern void message_show(s32, s32, s32);
 extern void objectives_refresh_all(void);
@@ -319,113 +302,119 @@ extern void help_show(s32, s32);
 extern void moby_sounds_stop(void *, s32);
 extern void moby_remove(void *);
 
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0xC540];
+    /* 0xC540 */ u16 unk_C540;
+} SparkleBurstSpawnSaveData;
+
+
 /* Update of the class 0x1D4D object: on setup drops it to the ground; state 1 spins and glows
    until the hero comes near; state 2 plays the sequence, then hides the object, hands control
    back, shows a message and sets a saved flag. Level 3 uses a simpler path. */
-void glow_collectible_florana_update(u8 *moby) {
-    u8 *vars;
-    u8 *save_data;
+void glow_collectible_florana_update(struct Moby *moby) {
+    struct GlowCollectibleFloranaVars *vars;
+    struct HelpSlots *save_data;
     vu0_v4 probe_low;
     vu0_v4 probe_high;
     s32 i;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvar;
     if (vars != 0) {
         if (level_current_holostar != 3) {
-            if (moby[0x20] == 0) {
+            if (moby->state == 0) {
                 if (glow_collectible_florana_taken[0] != 0) {
                     moby_remove(moby);
                     return;
                 }
-                *(vu0_v4 *)(vars + 0x20) = *(vu0_v4 *)(moby + 0x10);
-                *(f32 *)(vars + 0x2C) = *(f32 *)(moby + 0xF8);
-                probe_low = *(vu0_v4 *)(moby + 0x10);
-                probe_high = *(vu0_v4 *)(moby + 0x10);
+                vars->position = moby->position;
+                vars->position.w = moby->rotation.z;
+                probe_low = moby->position;
+                probe_high = moby->position;
                 probe_high.z += 1.0f;
                 probe_low.z -= 1.0f;
                 if (coll_line(&probe_high, &probe_low, 2, moby, 0) != 0) {
-                    *(f32 *)(moby + 0x18) = coll_hit_point_florana[2] + 0.5f;
+                    moby->position.z = coll_hit_point_florana[2] + 0.5f;
                 }
-                *(f32 *)(moby + 0xF0) = rand_angle();
-                *(f32 *)(moby + 0xF4) = rand_angle();
-                *(f32 *)(moby + 0xF8) = rand_angle();
-                *(f32 *)(moby + 0xFC) = rand_angle();
-                *(f32 *)(vars + 8) = *(f32 *)(moby + 0x18);
+                moby->rotation.x = rand_angle();
+                moby->rotation.y = rand_angle();
+                moby->rotation.z = rand_angle();
+                moby->rotation.w = rand_angle();
+                vars->position_z = moby->position.z;
                 moby_set_state(moby, 1, -1);
-            } else if (moby[0x20] == 1) {
-                if (vec_distance(hero_position, moby + 0x10) <= glow_collectible_trigger_distance) {
+            } else if (moby->state == 1) {
+                if (vec_distance(hero_position, &moby->position) <= glow_collectible_trigger_distance) {
                     glow_collectible_florana_sequence_start(moby);
                 }
             }
-            if (moby[0x20] == 1) {
-                *(f32 *)(moby + 0xF0) = angle_add(*(f32 *)(moby + 0xF0), 0.041887905f);
-                *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), 0.013962635f);
-                *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), 0.0069813174f);
-                *(f32 *)(moby + 0xFC) = angle_add(*(f32 *)(moby + 0xFC), 0.03141593f);
-                glow_collectible_florana_draw((GlowDrawMoby *)moby);
-                moby_bob(moby, vars, vars + 4, 0.25f, 0.02792527f, *(f32 *)(vars + 8));
-                *(u16 *)(moby + 0x96) = 0;
-            } else if (moby[0x20] == 2) {
-                if (sound_stream_state.h76 == 0 && sound_stream_state.h9E == 3 && sound_stream_state.h98 < 0x1B58) {
+            if (moby->state == 1) {
+                moby->rotation.x = angle_add(moby->rotation.x, 0.041887905f);
+                moby->rotation.y = angle_add(moby->rotation.y, 0.013962635f);
+                moby->rotation.z = angle_add(moby->rotation.z, 0.0069813174f);
+                moby->rotation.w = angle_add(moby->rotation.w, 0.03141593f);
+                glow_collectible_florana_draw((struct Moby *)moby);
+                moby_bob(moby, vars, vars->offset, 0.25f, 0.02792527f, vars->position_z);
+                moby->state_time = 0;
+            } else if (moby->state == 2) {
+                if (sound_stream_state.unk_76 == 0 && sound_stream_state.unk_9E == 3 && sound_stream_state.unk_98 < 0x1B58) {
                     stream_voice_play_preloaded();
                 }
                 D_L02_001DE6B8 = 1;
-                ((GlowSequenceHero *)hero)->f1DC = 3;
-                glow_collectible_florana_sequence_camera((GlowSequenceMoby *)moby);
-                *(vu0_v4 *)(moby + 0x10) = ((GlowSequenceHero *)hero)->f80;
-                *(vu0_v4 *)(moby + 0xF0) = ((GlowSequenceHero *)hero)->f90;
-                if (moby[0x42] == 1) {
+                hero.invulnerable_frames = 3;
+                glow_collectible_florana_sequence_camera(moby);
+                moby->position = hero.pos;
+                moby->rotation = hero.rot;
+                if (moby->prev_seq == 1) {
                     if (rand_below(10) == 0) {
-                        glow_collectible_florana_draw((GlowDrawMoby *)moby);
+                        glow_collectible_florana_draw((struct Moby *)moby);
                     }
-                    if (moby[0x60] & 2) {
-                        if (moby[0x43] != 0) {
+                    if (moby->anim_flags & 2) {
+                        if (moby->cur_seq != 0) {
                             moby_anim_blend(moby, 0, 0, 0);
                         }
-                        moby[0x31] = 0;
-                        *(u16 *)(moby + 0x34) |= 1;
+                        moby->in_view = 0;
+                        moby->mode_flags |= 1;
                         for (i = 3; i >= 0; i--) {
-                            glow_collectible_florana_draw((GlowDrawMoby *)moby);
+                            glow_collectible_florana_draw((struct Moby *)moby);
                         }
                     }
                 }
-                if (((GlowSequenceHero *)hero)->fC08 & 2) {
+                if (hero.anim_flags & 2) {
                     hero_anim_set(0, 0, 25.0f);
                 }
-                if (moby[0x42] == 0) {
-                    if (timer_tick(vars + 0x7C) != 0) {
+                if (moby->prev_seq == 0) {
+                    if (timer_tick(&vars->timer) != 0) {
                         titanium_bolt_sequence_active = 0;
-                        hero_teleport(&((GlowSequenceHero *)hero)->f80, &((GlowSequenceHero *)hero)->f90, 0, 0);
+                        hero_teleport(&hero.pos, &hero.rot, 0, 0);
                         camera_end_current(0, 0);
                         moby_play_sound(0, 0, moby);
-                        sparkle_burst_spawn((f32 *)(moby + 0x10), 10);
+                        sparkle_burst_spawn((f32 *)&moby->position, 10);
                         message_show(0x12A7, 417, 0);
                         glow_collectible_florana_taken[0] = 1;
                         objectives_refresh_all();
                         autosave_request(0, -1);
-                        save_data = (u8 *)help_slots;
-                        if (*(u16 *)(save_data + 0xC540) == 0) {
+                        save_data = (struct HelpSlots *)help_slots;
+                        if (((SparkleBurstSpawnSaveData *)save_data)->unk_C540 == 0) {
                             help_show(0x1070, 0xDF);
                         }
-                        *(s32 *)(moby + 0x98) = 0;
-                        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+                        moby->collision = 0;
+                        moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
                         moby_sounds_stop(moby, 1);
                         moby_remove(moby);
                     }
                 }
             }
-        } else if (moby[0x20] == 0) {
-            moby[0x20] = 1;
+        } else if (moby->state == 0) {
+            moby->state = 1;
             if (glow_collectible_florana_taken[0] == 0) {
-                *(s32 *)(moby + 0x98) = 0;
-                *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+                moby->collision = 0;
+                moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(moby, 1);
             } else {
-                *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), 1.5707964f);
-                *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) + 0.35f;
-                *(u16 *)(moby + 0x34) &= 0xFFBE;
-                *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
-                *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+                moby->rotation.y = angle_add(moby->rotation.y, 1.5707964f);
+                moby->position.z = moby->position.z + 0.35f;
+                moby->mode_flags &= 0xFFBE;
+                moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+                moby->collision = moby->pclass->collision;
             }
         }
     }
@@ -434,11 +423,8 @@ void glow_collectible_florana_update(u8 *moby) {
 
 /* localdecomp:start func_L02_003B5710 */
 #include "vu0.h"
-extern u8 camera_position[];
-extern void vec_set_length(void *, void *, f32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
 extern f32 rand_range(f32, f32);
-extern s32 rand_below(s32);
 extern f32 rand_range_signed(f32, f32);
 extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 *, s32);
 
@@ -448,8 +434,8 @@ extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 
    by up to 0.15 units an axis. */
 void sparkle_burst_spawn(f32 *pos, s32 count) {
     f32 velocity[4], origin[4];
-    SparkleBurstVector to_camera;
-    SparkleBurstVector up_axis;
+    Vec4f to_camera;
+    Vec4f up_axis;
     f32 camera_offset[4];
     f32 size, zero, angle, frame_step;
     s32 spin_sign;

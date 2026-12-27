@@ -5,22 +5,27 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l03_001df99c.h"
 #include "names/variants/levels/03_starship_phoenix/gameplay/crew_leader_set_look_target.h"
+#include "pvars/starship_phoenix.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
+#include "structs/stream.h"
 
-typedef struct { u8 pad[4]; s16 f4; u8 pad6[0x76 - 6]; s16 f76; u8 pad78[0x98 - 0x78]; s16 f98; u8 pad9A[4]; s16 f9E; } SpeechStreamState;
 
 /* localdecomp:start func_L03_003AFC08 */
 void moby_change_state(s32, s32, s32);
 /* Gesture command: if pvars+0x140 is set, changes straight to state 6; otherwise queues it at
    pvars+0x13C and goes to the transition state 3. */
-void crew_leader_queue_state6(void *moby) {
-    void *pvars;
+void crew_leader_queue_state6(struct Moby *moby) {
+    struct CrewLeaderQueueVars *pvars;
 
-    pvars = *(void **)((u8 *)moby + 0x68);
-    if ((*(s32 *)((u8 *)pvars + 0x140)) != 0) {
+    pvars = moby->pvar;
+    if ((pvars->unk_140) != 0) {
         moby_change_state((s32) moby, 6, -1);
         return;
     }
-    *(s32 *)((u8 *)pvars + 0x13C) = 6;
+    pvars->queued_state = 6;
     moby_change_state((s32) moby, 3, -1);
 }
 /* localdecomp:end func_L03_003AFC08 */
@@ -29,15 +34,15 @@ void crew_leader_queue_state6(void *moby) {
 void moby_change_state(s32, s32, s32);
 /* Gesture command: if pvars+0x140 is set, changes straight to state 4; otherwise queues it at
    pvars+0x13C and goes to the transition state 3. */
-void crew_leader_queue_state4(void *moby) {
-    void *pvars;
+void crew_leader_queue_state4(struct Moby *moby) {
+    struct CrewLeaderQueueVars *pvars;
 
-    pvars = *(void **)((u8 *)moby + 0x68);
-    if ((*(s32 *)((u8 *)pvars + 0x140)) != 0) {
+    pvars = moby->pvar;
+    if ((pvars->unk_140) != 0) {
         moby_change_state((s32) moby, 4, -1);
         return;
     }
-    *(s32 *)((u8 *)pvars + 0x13C) = 4;
+    pvars->queued_state = 4;
     moby_change_state((s32) moby, 3, -1);
 }
 /* localdecomp:end func_L03_003AFC50 */
@@ -62,34 +67,36 @@ void crew_leader_start_state5(s32 moby) {
 void moby_change_state(s32, s32, s32);
 /* Gesture command: if pvars+0x140 is set, changes straight to state 7; otherwise queues it at
    pvars+0x13C and goes to the transition state 3. */
-void crew_leader_queue_state7(void *moby) {
-    void *pvars;
+void crew_leader_queue_state7(struct Moby *moby) {
+    struct CrewLeaderQueueVars *pvars;
 
-    pvars = *(void **)((u8 *)moby + 0x68);
-    if ((*(s32 *)((u8 *)pvars + 0x140)) != 0) {
+    pvars = moby->pvar;
+    if ((pvars->unk_140) != 0) {
         moby_change_state((s32) moby, 7, -1);
         return;
     }
-    *(s32 *)((u8 *)pvars + 0x13C) = 7;
+    pvars->queued_state = 7;
     moby_change_state((s32) moby, 3, -1);
 }
 /* localdecomp:end func_L03_003AFCD8 */
 
 /* localdecomp:start func_L03_003AFD20 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { char pad100[0x100]; u128_t v100; char pad[0x34]; int f144; } LookTargetPvars;
-typedef struct { void *pad[0x1A]; LookTargetPvars *p68; } LookTargetMoby;
+typedef struct {
+    /* 0x000 */ char pad100[0x100];
+    /* 0x100 */ vu0_q unk_100;
+    /* 0x110 */ char pad[0x34];
+    /* 0x144 */ int unk_144;
+} LookTargetPvars;
 /* Sets the moby's forced look target to the position of 'b', or clears it when 'b' is 0. */
-void crew_leader_set_look_target(LookTargetMoby *moby, u128_t *target) {
-    LookTargetPvars *pvars = moby->p68;
-    if (target == 0) { pvars->f144 = 0; return; }
-    pvars->f144 = 1;
-    pvars->v100 = target[1];
+void crew_leader_set_look_target(struct Moby *moby, vu0_q *target) {
+    LookTargetPvars *pvars = *(LookTargetPvars **)&moby->pvar;
+    if (target == 0) { pvars->unk_144 = 0; return; }
+    pvars->unk_144 = 1;
+    pvars->unk_100 = target[1];
 }
 /* localdecomp:end func_L03_003AFD20 */
 
 /* localdecomp:start func_L03_003AFD48 */
-typedef struct { u8 pad[0x31]; u8 f31; u8 pad32[2]; u16 f34; u8 pad36[0x98 - 0x36]; int f98; } CrewMemberMoby;
 extern u8 story_flags[];
 extern int crew_present_mask;
 __asm__(".extern D_001DE858_sda, 4");
@@ -101,55 +108,54 @@ __asm__(".extern D_L03_001DF99C, 16");
 void crew_set_present(int, int);
 /* On setup, uses progress flags to drop absent characters from the chatter mask and to hide
    their mobys. */
-void crew_hide_absent_members(void *moby) {
-    CrewMemberMoby *self = (CrewMemberMoby *)moby;
-    u8 *flags = story_flags;
-    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
-    CrewMemberMoby *member;
+void crew_hide_absent_members(struct Moby *moby) {
+    struct Moby *self = moby;
+    struct StoryFlag *flags = story_flags;
+    struct CrewHideAbsentMembersVars *pvars = moby->pvar;
+    struct Moby *member;
     unsigned long word;
     crew_present_mask = 0x3F;
-    if (flags[0x20] != 0) {
+    if (flags->unk_20 != 0) {
         crew_set_present(0, 0);
-        self->f31 = 0;
-        self->f34 |= 1;
-        self->f98 = 0;
+        self->in_view = 0;
+        self->mode_flags |= 1;
+        self->collision = 0;
     }
-    if (flags[0x3D] != 0 && flags[0x85] == 0) {
+    if (flags->unk_3D != 0 && flags->unk_85 == 0) {
         crew_set_present(4, 0);
     }
     word = D_00142C40[0];
     if (((word >> 1) & 1) == 1) {
-        member = (CrewMemberMoby *)(moby_array + *(int *)(pvars + 0x16C) * 256);
+        member = (struct Moby *)(moby_array + pvars->unk_16C * 256);
         crew_set_present(3, 0);
-        member->f98 = 0;
-        member->f34 |= 3;
-        member->f31 = 0;
+        member->collision = 0;
+        member->mode_flags |= 3;
+        member->in_view = 0;
     }
     if (item_owned_22[0] != 0) {
-        member = (CrewMemberMoby *)(moby_array + *(int *)(pvars + 0x168) * 256);
+        member = (struct Moby *)(moby_array + pvars->unk_168 * 256);
         crew_set_present(2, 0);
-        member->f31 = 0;
-        member->f34 |= 1;
-        member->f98 = 0;
+        member->in_view = 0;
+        member->mode_flags |= 1;
+        member->collision = 0;
     }
 }
 /* localdecomp:end func_L03_003AFD48 */
 
 /* localdecomp:start func_L03_003AFE60 */
-typedef struct { char p0[0x24]; int f24; char p28[0x44]; int f6C; char p70[0x24]; int f94; } S_003AFE60;
-extern S_003AFE60 sound_stream_state_003AFE60;
+extern StreamState sound_stream_state_003AFE60;
 extern int moby_array_003AFE60;
 __asm__(".extern D_L03_001DF99C_003AFE60, 16");
 int game_mode_in_cutscene(void *);
 void stream_voice_request(int, int);
 /* Plays speech line 'b' (+2000) if no cutscene or other speech is running, from the character
    moby listed at pvars+0x160+4*c (no source when c is -1). Returns 1 if it started. */
-int crew_say_line(void *moby, int line, int speaker) {
-    struct { char pad[0x160]; int arr[1]; } *pvars = *(void **)((char *)moby + 0x68);
-    S_003AFE60 *speech;
+int crew_say_line(struct Moby *moby, int line, int speaker) {
+    struct { char pad[0x160]; int arr[1]; } *pvars = moby->pvar;
+    StreamState *speech;
     if (game_mode_in_cutscene(moby) == 0) {
         speech = &sound_stream_state_003AFE60;
-        if (speech->f6C == 0 && speech->f24 == -1 && speech->f94 == 0) {
+        if (speech->channels[1].handle == 0 && speech->voice_request == -1 && speech->channels[2].handle == 0) {
             if (speaker == -1) {
                 stream_voice_request((line & 0x3FFF) + 0x7D0, 0);
             } else {
@@ -163,24 +169,39 @@ int crew_say_line(void *moby, int line, int speaker) {
 /* localdecomp:end func_L03_003AFE60 */
 
 /* localdecomp:start func_L03_003AFF18 */
-extern SpeechStreamState sound_stream_state;
+extern StreamState sound_stream_state;
 void stream_voice_play_preloaded(void);
 
-/* Calls `stream_voice_play_preloaded` when the speech record is in status 3 with less than 7000 left at +0x98
-   and nothing at +0x76. */
+/*
+ * Calls `stream_voice_play_preloaded` when the speech record is in status 3 with less than 7000
+ * left and nothing.
+ */
 void crew_speech_play_preloaded(void) {
-    if (sound_stream_state.f76 == 0 && sound_stream_state.f9E == 3 && sound_stream_state.f98 < 0x1B58) {
+    if (sound_stream_state.channels[1].state == 0 && sound_stream_state.channels[2].state == 3 && sound_stream_state.channels[2].track < 0x1B58) {
         stream_voice_play_preloaded();
     }
 }
 /* localdecomp:end func_L03_003AFF18 */
 
 /* localdecomp:start func_L03_003AFF68 */
-typedef struct { char pad[4]; int f4; } S_003AFF68_b;
-typedef struct { char pad[0x68]; S_003AFF68_b *f68; } S_003AFF68_c;
-typedef struct { char pad[0x15C]; int f15C; } S_003AFF68_d;
-typedef struct { char pad[0x20]; unsigned char f20; char pad2[0x47]; S_003AFF68_d *f68; } S_003AFF68_a;
-extern char *moby_array;
+typedef struct {
+    /* 0x00 */ char pad[4];
+    /* 0x04 */ int unk_04;
+} S_003AFF68_b;
+typedef struct {
+    /* 0x00 */ char pad[0x68];
+    /* 0x68 */ S_003AFF68_b *unk_68;
+} S_003AFF68_c;
+typedef struct {
+    /* 0x000 */ char pad[0x15C];
+    /* 0x15C */ int unk_15C;
+} S_003AFF68_d;
+typedef struct {
+    /* 0x00 */ char pad[0x20];
+    /* 0x20 */ unsigned char unk_20;
+    /* 0x21 */ char pad2[0x47];
+    /* 0x68 */ S_003AFF68_d *pvars;
+} S_003AFF68_a;
 __asm__(".extern D_L03_001DF99C, 16");
 
 /* Returns whether character 'x' is ready to speak. Always 1 except for character 0, which needs
@@ -188,28 +209,28 @@ __asm__(".extern D_L03_001DF99C, 16");
 int crew_member_ready_to_speak(S_003AFF68_a *moby, int speaker) {
     S_003AFF68_a *self = moby;
     S_003AFF68_c *seat;
-    S_003AFF68_d *pvars = self->f68;
+    S_003AFF68_d *pvars = self->pvars;
     if (speaker != 0) return 1;
-    seat = (S_003AFF68_c *)(moby_array + pvars->f15C * 256);
-    if (seat->f68->f4 == 0) return 0;
-    return (unsigned)(self->f20 - 4) < 4;
+    seat = (S_003AFF68_c *)(moby_array + pvars->unk_15C * 256);
+    if (seat->unk_68->unk_04 == 0) return 0;
+    return (unsigned)(self->unk_20 - 4) < 4;
 }
 /* localdecomp:end func_L03_003AFF68 */
 
 /* localdecomp:start func_L03_003AFFB8 */
-typedef struct { char pad[0x160]; int f160[8]; } CrewGesturePvars;
-typedef struct { void *pad[0x1A]; CrewGesturePvars *p68; } CrewGestureMoby;
-extern int crew_present_mask;
+typedef struct {
+    /* 0x000 */ char pad[0x160];
+    /* 0x160 */ int unk_160[8];
+} CrewGesturePvars;
 __asm__(".extern D_001DE858_sda, 4");
-extern char *moby_array;
 __asm__(".extern D_L03_001DF99C, 16");
 extern void (*crew_gesture_handlers[])(char *, int);
 void crew_leader_start_state5_003AFFB8();
 void crew_leader_queue_state6_003AFFB8();
 /* Runs gesture command 'j' for character 'i', if that character is present, through a table of
    five entries per character; for character 0, commands 4 and 5 call its own two gestures. */
-void crew_gesture(CrewGestureMoby *moby, unsigned int character, unsigned int command) {
-    CrewGesturePvars *pvars = moby->p68;
+void crew_gesture(struct Moby *moby, unsigned int character, unsigned int command) {
+    CrewGesturePvars *pvars = *(CrewGesturePvars **)&moby->pvar;
     int k;
     void (*handler)(char *, int);
     if (character >= 7) return;
@@ -226,23 +247,18 @@ void crew_gesture(CrewGestureMoby *moby, unsigned int character, unsigned int co
     }
     k = 20;
     handler = *(void (**)(char *, int))((char *)crew_gesture_handlers + command * 4 + character * k);
-    if (handler) handler(moby_array + (pvars->f160[character] << 8), 0);
+    if (handler) handler(moby_array + (pvars->unk_160[character] << 8), 0);
 }
 /* localdecomp:end func_L03_003AFFB8 */
 
 /* localdecomp:start func_L03_003B0088 */
-typedef struct { char pad[0x160]; int f160[8]; } CrewGlancePvars;
-typedef struct { void *pad[0x1A]; CrewGlancePvars *p68; } CrewGlanceMoby;
-extern int crew_present_mask;
 __asm__(".extern D_001DE858_sda, 4");
-extern char *moby_array;
 __asm__(".extern D_L03_001DF99C, 16");
-extern void (*crew_gesture_handlers[])(char *, int);
 
 /* Tells character 'i' to look at character 'j' (at nobody when j is negative or absent) through
    entry 4 of its command table. */
-void crew_look_at_member(CrewGlanceMoby *moby, unsigned int character, int other) {
-    CrewGlancePvars *pvars = moby->p68;
+void crew_look_at_member(struct Moby *moby, unsigned int character, int other) {
+    CrewGesturePvars *pvars = *(CrewGesturePvars **)&moby->pvar;
     int k, c;
     char *tbl;
     char *member;
@@ -252,22 +268,24 @@ void crew_look_at_member(CrewGlanceMoby *moby, unsigned int character, int other
     if (other >= 6) return;
     k = 20;
     c = 4;
-    member = moby_array + (pvars->f160[character] << 8);
+    member = moby_array + (pvars->unk_160[character] << 8);
     tbl = (char *)crew_gesture_handlers;
     handler = *(void (**)(char *, int))(tbl + c * 4 + character * k);
     if (other < 0 || (((crew_present_mask >> other) ^ 1) & 1)) {
         handler(member, 0);
     } else {
-        handler(member, (int)(moby_array + (pvars->f160[other] << 8)));
+        handler(member, (int)(moby_array + (pvars->unk_160[other] << 8)));
     }
 }
 /* localdecomp:end func_L03_003B0088 */
 
 /* localdecomp:start func_L03_003B0140 */
-typedef struct { char pad[0x160]; int a160[6]; int a178[7]; } CrewCompanionPvars;
-extern char *moby_array;
+typedef struct {
+    /* 0x000 */ char pad[0x160];
+    /* 0x160 */ int unk_160[6];
+    /* 0x178 */ int unk_178[7];
+} CrewCompanionPvars;
 __asm__(".extern D_L03_001DF99C, 16");
-extern int crew_present_mask;
 __asm__(".extern D_001DE858_sda, 4");
 void moby_reset_heading(void *a);
 void moby_set_heading_target(void *a, void *b);
@@ -276,10 +294,10 @@ void moby_store_facing_point(void *a, void *b);
 
 /* Points the companion object of character 'i' (listed at pvars+0x178) at character 'j', or
    clears its target when j is negative or absent. */
-void crew_companion_look_at(char *moby, int character, int other) {
-    CrewCompanionPvars *pvars = *(CrewCompanionPvars **)(moby + 0x68);
+void crew_companion_look_at(struct Moby *moby, int character, int other) {
+    CrewCompanionPvars *pvars = moby->pvar;
     char *mobys = moby_array;
-    char *companion = mobys + (pvars->a178[character] << 8);
+    char *companion = mobys + (pvars->unk_178[character] << 8);
     char *other_moby;
     if ((unsigned)character < 7) {
         int present_mask = crew_present_mask;
@@ -289,14 +307,14 @@ void crew_companion_look_at(char *moby, int character, int other) {
             if (other < 0 || ((present_mask >> other) ^ 1) & 1) {
                 moby_reset_heading(companion);
             } else {
-                other_moby = mobys + (pvars->a160[other] << 8);
+                other_moby = mobys + (pvars->unk_160[other] << 8);
                 moby_set_heading_target(companion, other_moby + 0x10);
             }
         } else {
             if (other < 0 || ((present_mask >> other) ^ 1) & 1) {
                 moby_set_facing_target(companion);
             } else {
-                other_moby = mobys + (pvars->a160[other] << 8);
+                other_moby = mobys + (pvars->unk_160[other] << 8);
                 moby_store_facing_point(companion, other_moby + 0x10);
             }
         }
@@ -305,7 +323,6 @@ void crew_companion_look_at(char *moby, int character, int other) {
 /* localdecomp:end func_L03_003B0140 */
 
 /* localdecomp:start func_L03_003B0238 */
-extern int crew_present_mask;
 __asm__(".extern D_001DE858_sda, 4");
 
 /* Returns whether chatter is possible: character 0 or 1 is present along with at least two of
@@ -330,11 +347,21 @@ int crew_chatter_possible(void) {
 /* localdecomp:end func_L03_003B0238 */
 
 /* localdecomp:start func_L03_003B0290 */
-typedef struct { u8 pad0[0x128]; int speaker; int listener; int step; int wait_frames; int cuboid; u8 pad13C[0x190-0x13C]; int line0; int line1; int line2; int line3; } CrewChatterPvars;
-typedef struct { u8 pad0[0x24]; int f24; u8 pad28[0x6C-0x28]; int f6C; u8 pad70[0x94-0x70]; int f94; } D_003B0290;
-typedef struct { u8 pad[0x68]; CrewChatterPvars *p; } CrewChatterMoby;
+typedef struct {
+    /* 0x000 */ u8 pad0[0x128];
+    /* 0x128 */ int speaker;
+    /* 0x12C */ int listener;
+    /* 0x130 */ int step;
+    /* 0x134 */ int wait_frames;
+    /* 0x138 */ int cuboid;
+    /* 0x13C */ u8 pad13C[0x190-0x13C];
+    /* 0x190 */ int line0;
+    /* 0x194 */ int line1;
+    /* 0x198 */ int line2;
+    /* 0x19C */ int line3;
+} CrewChatterPvars;
 extern char hero_position[];
-extern D_003B0290 sound_stream_state_003B0290;
+extern StreamState sound_stream_state_003B0290;
 int point_in_cuboid();
 int rand_int();
 void timer_tick();
@@ -351,8 +378,8 @@ void crew_speech_play_preloaded_003B0290();
 /* Runs the idle chatter while the hero is in the trigger cuboid: picks a four-line exchange
    between a speaker and a listener, plays the lines in turn with gestures and glances, then
    waits 300-700 ticks before the next. */
-void crew_chatter_update(CrewChatterMoby *moby) {
-    CrewChatterPvars *pvars = moby->p;
+void crew_chatter_update(struct Moby *moby) {
+    CrewChatterPvars *pvars = *(CrewChatterPvars **)&moby->pvar;
     if (point_in_cuboid(hero_position, pvars->cuboid, 0) == 0) {
         if (pvars->step != 0) {
             pvars->step = 7;
@@ -423,7 +450,7 @@ void crew_chatter_update(CrewChatterMoby *moby) {
         break;
     case 7:
         if (pvars->wait_frames == 0) {
-            if (sound_stream_state_003B0290.f6C == 0 && sound_stream_state_003B0290.f24 == -1 && sound_stream_state_003B0290.f94 == 0) {
+            if (sound_stream_state_003B0290.channels[1].handle == 0 && sound_stream_state_003B0290.voice_request == -1 && sound_stream_state_003B0290.channels[2].handle == 0) {
                 int pause = rand_int(300, 700);
                 pvars->step = 1;
                 pvars->wait_frames = (pause * 5 + 2) / 6;

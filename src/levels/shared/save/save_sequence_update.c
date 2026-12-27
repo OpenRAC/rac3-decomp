@@ -28,10 +28,6 @@ void save_sequence_update(void) {
 /* localdecomp:end func_L01_0047CC48 */
 
 /* localdecomp:start func_L01_0047CCD8 */
-extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
-extern s32 save_sequence_step;
-extern void func_L01_0047D210(void);
-extern void card_save_to_slot_0();
 
 extern void save_card_request_overwrite();
 /* Like `save_sequence_update`, but its save request is the `save_card_request_overwrite` kind, which probably

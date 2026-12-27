@@ -34,11 +34,11 @@ extern void view_projection_setup_mp(void);
 extern void pixel_queries_clear(void);
 extern void packet_buffers_reset(void);
 extern void particle_update_table_init_mp(void);
-extern void func_L39_005FD668(void);
+extern void dmac_vif1_enable(void);
 extern void moby_groups_reset(void);
-extern s32 func_L39_00577818(void);
+extern s32 mp_level_has_class_106a(void);
 extern void vidcomic_level31_update_stub(void);
-extern void func_L39_005B9F40(s32 a);
+extern void mp_flag_set_and_list(s32 a);
 extern void func_L08_004EE6F8_0059DB38(void);
 
 /* from rac2-decomp's func_00290758 */
@@ -66,16 +66,16 @@ void level_state_reset_mp(void) {
     pixel_queries_clear();
     packet_buffers_reset();
     particle_update_table_init_mp();
-    func_L39_005FD668();
+    dmac_vif1_enable();
     moby_groups_reset();
-    if (func_L39_00577818() != 0) {
+    if (mp_level_has_class_106a() != 0) {
         a = D_001D5BCC_sda;
     } else {
         vidcomic_level31_update_stub();
         a = current_level_mp;
     }
     if (a != 0) {
-        func_L39_005B9F40(a % 0x3C);
+        mp_flag_set_and_list(a % 0x3C);
         func_L08_004EE6F8_0059DB38();
     }
     D_L39_002431F0 = 0;

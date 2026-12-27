@@ -2,6 +2,7 @@
 #include "structs/mp_dme_item.h"
 #include "structs/mp_dme.h"
 #include "structs/mp_dme_transport.h"
+#include "structs/globals_network.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -10,18 +11,8 @@
  * set. The caller ignores any result. */
 ASM_FUNC("asm/mp_core/handwritten", func_00195438);
 /* localdecomp:start net_connect_target */
-typedef struct {
-    u8 pad0[4];
-    s32 connection;
-    u8 pad8[0x118];
-    s32 state;
-    u8 pad124[0x4C];
-    s32 offline;
-    u8 pad174[8];
-    s32 localWorld;
-} ConnectSession;
 
-extern ConnectSession mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern s32 net_pending_join_count;
 extern void *func_0011D534(void *, s32, u32);
 extern s32 net_world_reporting_enabled(void);
@@ -38,8 +29,10 @@ extern void mp_net_pump(void);
 extern s32 dme_update(void);
 extern s32 dme_connect_status(s32 *out, DmeConnection *connection);
 
-/* net_connect_target: Open an eight-client DME connection to target and poll for completion.
- * Offline and local host paths can skip the connection. Return 0 on success or 1 on failure. */
+/*
+ * Open an eight-client DME connection to target and poll for completion. Offline and local host
+ * paths can skip the connection. Return 0 on success or 1 on failure.
+ */
 s32 net_connect_target(ConnectTarget *target)
 {
     ConnectInfo info;
@@ -58,7 +51,7 @@ s32 net_connect_target(ConnectTarget *target)
         return 0;
     }
     net_pending_join_count = 0;
-    if (net_world_reporting_enabled() != 0 && mp_network_state.localWorld != 0) {
+    if (net_world_reporting_enabled() != 0 && mp_network_state.game_flag != 0) {
         mp_network_state.state = 7;
         return 0;
     }
@@ -111,35 +104,7 @@ s32 net_connect_target(ConnectTarget *target)
 }
 /* localdecomp:end net_connect_target */
 
-typedef struct {
-    s32 uid;
-    void *connection;
-    s32 client;
-    u8 pad0C[0x5E - 0xC];
-    char name[16];
-    u8 pad6E[0x120 - 0x6E];
-    s32 state;
-    u8 pad124[0x48];
-    s32 hostClient;
-    s32 offline;
-    u8 pad174[8];
-    s32 localWorld;
-    u8 pad180;
-    u8 noTimeout;
-    u8 pad182[0x68C - 0x182];
-    s32 lastReceive[8];
-    u8 hostSilent;
-    u8 pad6AD[0x7B0 - 0x6AD];
-    s32 lastState[8];
-    s32 lastHostMessage;
-    u8 reliable;
-} NetSession;
-
-extern NetSession mp_network_state_00195810;
-extern void net_begin_wait(void);
-extern void mp_net_pump(void);
-extern s32 func_00127108(s32);
-extern s32 dme_update(void);
+extern struct MpNetworkState mp_network_state_00195810;
 
 typedef struct {
     s32 version;
@@ -169,8 +134,10 @@ extern s32 net_stop_session(void);
 extern s32 dme_set_timeouts(void *, s32, s32);
 
 /* localdecomp:start net_join_session */
-/* net_join_session: Clear peer timers and join the current connection. Register client and host
- * callbacks and wait for the assigned client ID. Return 0 on success or 1 on failure. */
+/*
+ * Clear peer timers and join the current connection. Register client and host callbacks and wait
+ * for the assigned client ID. Return 0 on success or 1 on failure.
+ */
 s32 net_join_session(void)
 {
     JoinOptions options;
@@ -181,20 +148,20 @@ s32 net_join_session(void)
     s32 receiveTimeout;
 
     mp_network_state_00195810.reliable = 0;
-    mp_network_state_00195810.hostSilent = 0;
+    mp_network_state_00195810.host_silent = 0;
     for (slot = 0; slot < 8; slot++) {
-        mp_network_state_00195810.lastReceive[slot] = 0;
-        mp_network_state_00195810.lastState[slot] = 0;
+        mp_network_state_00195810.last_message[slot] = 0;
+        mp_network_state_00195810.last_state[slot] = 0;
     }
     net_keep_alive_pending = 0;
-    mp_network_state_00195810.lastHostMessage = 0;
+    mp_network_state_00195810.last_host = 0;
     if (mp_network_state_00195810.state >= 10) {
         return 0;
     }
     if (mp_network_state_00195810.offline == 1) {
         mp_network_state_00195810.client = 0;
         mp_network_state_00195810.state = 10;
-        mp_network_state_00195810.hostClient = 0;
+        mp_network_state_00195810.host_client = 0;
         net_finish_join();
         return 0;
     }
@@ -230,10 +197,10 @@ s32 net_join_session(void)
     }
     net_finish_join();
     /* Use longer timeouts for a local world. Zero disables both limits. */
-    if (mp_network_state_00195810.noTimeout) {
+    if (mp_network_state_00195810.flag) {
         sendTimeout = 0;
         receiveTimeout = 0;
-    } else if (mp_network_state_00195810.localWorld) {
+    } else if (mp_network_state_00195810.game_flag) {
         sendTimeout = 90;
         receiveTimeout = 90;
     } else {

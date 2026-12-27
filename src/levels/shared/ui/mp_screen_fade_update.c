@@ -2,37 +2,33 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_screen_fade_update.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_0061D0B8 */
-typedef struct {
-    u8 pad0[0x24C9];
-    u8 idx;
-    u8 pad24CA[0x4E];
-    u8 on;
-} MpFadeHeroView;
 
 extern s32 split_screen_view_index[];
 extern u8 mp_screen_fade_alpha[8];
-extern MpFadeHeroView *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void screen_fill_rgba_mp(s32, s32, s32, s32);
 
-/* Fades a black screen overlay for the local hero: the alpha rises by 2 per frame up to 96 while
-   his flag at +0x2518 is set, falls back to 0 otherwise, and the overlay is drawn while it is
-   above 0. */
+/*
+ * Fades a black screen overlay for the local hero: the alpha rises by 2 per frame up to 96 while
+ * his flag is set, falls back to 0 otherwise, and the overlay is drawn while it is above 0.
+ */
 void mp_screen_fade_update(void) {
-    MpFadeHeroView *ratchet = hero_local_get(split_screen_view_index[0]);
-    if (ratchet->on) {
-        if (mp_screen_fade_alpha[ratchet->idx] < 96) {
-            mp_screen_fade_alpha[ratchet->idx] += 2;
+    struct MpHero *ratchet = hero_local_get(split_screen_view_index[0]);
+    if (ratchet->unk_2518) {
+        if (mp_screen_fade_alpha[ratchet->local_player] < 96) {
+            mp_screen_fade_alpha[ratchet->local_player] += 2;
         }
     } else {
-        if (mp_screen_fade_alpha[ratchet->idx] == 0) {
+        if (mp_screen_fade_alpha[ratchet->local_player] == 0) {
             return;
         }
-        mp_screen_fade_alpha[ratchet->idx] -= 2;
+        mp_screen_fade_alpha[ratchet->local_player] -= 2;
     }
-    if (mp_screen_fade_alpha[ratchet->idx]) {
-        screen_fill_rgba_mp(0, 0, 0, mp_screen_fade_alpha[ratchet->idx]);
+    if (mp_screen_fade_alpha[ratchet->local_player]) {
+        screen_fill_rgba_mp(0, 0, 0, mp_screen_fade_alpha[ratchet->local_player]);
     }
 }
 /* localdecomp:end func_L39_0061D0B8 */

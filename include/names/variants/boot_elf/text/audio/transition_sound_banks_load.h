@@ -2,26 +2,22 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_AUDIO_TRANSITION_SOUND_BANKS_LOAD_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_AUDIO_TRANSITION_SOUND_BANKS_LOAD_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef packet_buffer_size_003BCA50
-#define packet_buffer_size_003BCA50 D_001DA058_003BCA50
+#undef packet_buffer_size
+#define packet_buffer_size D_001DA058_003BCA50
 #undef transition_sound_bank
 #define transition_sound_bank D_001DA1F0_003BC7C0
 #undef transition_bank_slot_map
 #define transition_bank_slot_map D_001DA218_003BC7C0
 #undef transition_bank_handles
 #define transition_bank_handles D_001DA240_003BC7C0
-#undef moby_display_holder_003BCA50
-#define moby_display_holder_003BCA50 D_00225700_003BCA50
-#undef moby_display_holder_003BCA50_003BCA50
-#define moby_display_holder_003BCA50_003BCA50 D_00225700_003BCA50_003BCA50
-#undef packet_buffer_info_003BCA50
-#define packet_buffer_info_003BCA50 D_00227580_003BCA50
+#undef cutscene_playback_003BCA50_003BCA50
+#define cutscene_playback_003BCA50_003BCA50 D_00225700_003BCA50_003BCA50
+#undef packet_buffer_info
+#define packet_buffer_info D_00227580_003BCA50
 #undef transition_data_header_003BC7C0
 #define transition_data_header_003BC7C0 D_00227598_003BC7C0
-#undef fill_words_003BCA50
-#define fill_words_003BCA50 func_0038CF58_003BCA50
+#undef fill_words
+#define fill_words func_0038CF58_003BCA50
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
 #undef snd_queue_command_08

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
-#include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L20_003CFB08 */
@@ -11,7 +11,7 @@ __asm__(".extern D_L20_001E2E80, 16");
 extern f32 approach_float(f32 *, f32, f32);
 extern f32 orb_warp_size;
 __asm__(".extern D_L20_001DEB80, 4");
-extern void distortion_l20_quad_draw(u8 *, f32);
+extern void distortion_l20_quad_draw(struct Moby *, f32);
 extern f32 red_orb_glow_phase;
 __asm__(".extern D_L20_001DF178, 4");
 extern s32 red_orb_glow_color_a;
@@ -50,12 +50,11 @@ extern f32 green_orb_blast_grow_speed;
 __asm__(".extern D_L20_001DF240, 4");
 extern s32 final_boss_zero_vector;
 __asm__(".extern D_L20_001D66B0, 16");
-extern void draw_callback2_add(void (*)(void *), void *);
 
 /* Eases the distortion quad's size by the camera's horizontal distance (2.0 when far, 0.5
    between 1 and 2 units, 0 within 1) and draws it at the moby. */
-void distortion_quad_draw_by_distance(u8 *moby) {
-    f32 distance = vec_distance_xy((f32 *)(moby + 0x10), final_boss_game_camera);
+void distortion_quad_draw_by_distance(struct Moby *moby) {
+    f32 distance = vec_distance_xy(&moby->position.x, final_boss_game_camera);
     if (distance <= 2.0f && 1.0f < distance) {
         approach_float(&orb_warp_size, 0.5f, 0.2f);
     } else if (distance <= 1.0f) {

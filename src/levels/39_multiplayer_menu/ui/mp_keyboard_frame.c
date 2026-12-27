@@ -3,6 +3,8 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_keyboard_frame.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/vector.h"
 
 /* localdecomp:start func_L39_006A9E90 */
 __asm__(".extern D_001DBC5C_sda, 4");
@@ -46,8 +48,7 @@ typedef struct {
     s32 leftModel, rightModel, shadow, separator, panelId, elementA, elementB, elementC;
 } KeyboardScreen;
 
-/* mp_keyboard_frame: (screen) Create the keyboard background, rules and highlight elements in
- * the active GUI container. */
+/* Create the keyboard background, rules and highlight elements in the active GUI container. */
 void mp_keyboard_frame(void *screen)
 {
     s32 elementIds[4];
@@ -74,7 +75,6 @@ void mp_keyboard_frame(void *screen)
 /* localdecomp:end func_L39_006A9E90 */
 
 /* localdecomp:start func_L39_006AA0F0 */
-typedef struct { f32 x, y, z, w; } KeyboardData;
 typedef struct KeyboardWidgetMethods {
     u8 pad0[0x28];
     void (*setPosition)(void *, f32, f32);
@@ -85,7 +85,10 @@ typedef struct KeyboardWidgetMethods {
     u8 pad48[4];
     void (*setFlags)(void *, s32, s32);
 } KeyboardWidgetMethods;
-typedef struct { u8 pad0[0x60]; KeyboardWidgetMethods *methods; } KeyboardWidget;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x60];
+    /* 0x60 */ KeyboardWidgetMethods *methods;
+} KeyboardWidget;
 typedef struct {
     u8 pad0[0x118];
     KeyboardWidget *items[52];
@@ -112,16 +115,17 @@ extern const f32 mp_keyboard_row0_x, mp_keyboard_row1_x, mp_keyboard_row2_x, mp_
 extern u8 mp_menu_language_index[];
 extern u16 mp_keyboard_chars_restricted[][5], mp_keyboard_chars_default[][5], mp_keyboard_chars_language_2[][5], mp_keyboard_chars_language_3[][5], mp_keyboard_chars_language_4[][5], mp_keyboard_chars_language_5[][5];
 extern void mp_keyboard_init_encoding(void);
-extern void mp_keyboard_copy_layout(u16 (*src)[5], s32 n);
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_enter(void *);
-extern void mp_keyboard_set_modifiers(u8 *p, s32 a1, s32 a2);
+extern void mp_keyboard_set_modifiers(struct MpKeyboardScreen *p, s32 a1, s32 a2);
 extern void mp_keyboard_update_labels(void *);
 extern s32 mp_menu_select_item(void *, s32, s32);
 
-/* mp_keyboard_open: (page) Screen 19 (keyboard). Select the language or restricted character
- * set, place the keys and focus the first entry key. */
-void mp_keyboard_open(void *page)
+/*
+ * Screen 19 (keyboard). Select the language or restricted character set, place the keys and focus
+ * the first entry key.
+ */
+void mp_keyboard_open(struct MpKeyboardScreen *page)
 {
     KeyboardShiftData *screen = page;
     s32 i;
@@ -159,7 +163,7 @@ void mp_keyboard_open(void *page)
     mp_menu_slot_push(0x340000);
     mp_menu_enter(screen);
     {
-    KeyboardData layout[52] = {
+    Vec4f layout[52] = {
         { mp_keyboard_row2_x + mp_keyboard_row2_spacing * 0.0f, mp_keyboard_row2_y, 0.055f, 0.055f },
         { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 4.0f, mp_keyboard_row3_y, 0.055f, 0.055f },
         { mp_keyboard_row3_x + mp_keyboard_row3_spacing * 2.0f, mp_keyboard_row3_y, 0.055f, 0.055f },

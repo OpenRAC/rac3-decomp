@@ -1,12 +1,22 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/globals_ui.h"
+#include "structs/hero.h"
 
-/* NTSC-U counterpart of func_00381D88 (src/frontbin/381140.c): fade timed for 60 Hz (90/15/30/165/181 for 75/12/25/138/151) */
+/*
+ * NTSC-U version of `front_end_message_update` in src/frontbin/system/skin_get.c: fade timed for
+ * 60 Hz (90/15/30/165/181 for 75/12/25/138/151).
+ */
 /* localdecomp:start func_U_0037DD30 */
-typedef struct { u8 p0[0xAD]; u8 bAD; } S_143950_37DD30;
-typedef struct { u8 p0[0x15C]; s32 f15C; u8 p160[4]; s32 f164; s32 f168; } S_142430_37DD30;
-extern S_143950_37DD30 D_00143950;
-extern S_142430_37DD30 D_00142430;
+typedef struct {
+    /* 0x000 */ u8 unk_00[0x15C];
+    /* 0x15C */ s32 unk_15C;
+    /* 0x160 */ u8 unk_160[4];
+    /* 0x164 */ s32 unk_164;
+    /* 0x168 */ s32 unk_168;
+} S_142430;
+extern struct DisplayIs50hz D_00143950;
+extern S_142430 D_00142430;
 extern s32 boot_prompt_active_us;
 extern s32 boot_prompt_step_us;
 extern s32 boot_prompt_frames_us;
@@ -23,6 +33,10 @@ __asm__(".extern D_U_001D5690, 4");
 __asm__(".extern D_U_001D5694, 4");
 extern void front_end_exec_program(void);
 extern void text_box_draw_us(s32, long, s32, s32, unsigned long, s32, f32, f32);
+/* Updates one frame of a message screen, stepped by `front_end_message_step`. In step 9 it draws
+   text 0x1700, fading in and out on a frame counter, and after 150 frames calls
+   `front_end_exec_program`, which probably starts another program; steps 7 and 8 queue a message
+   and then leave the screen. */
 void front_end_message_update_us(void) {
     s16 buf[16];
     s32 x;
@@ -36,7 +50,7 @@ void front_end_message_update_us(void) {
     switch (boot_prompt_step_us) {
     case 7:
         D_001D4D40 = 0;
-        if (D_00143950.bAD != 0) popup_queue_push(boot_movie_queue_us, 0x1D);
+        if (D_00143950.unk_AD != 0) popup_queue_push(boot_movie_queue_us, 0x1D);
         else popup_queue_push(boot_movie_queue_us, 0x1F);
         boot_movie_queue_us[0] = 4;
         popup_queue_show_next(boot_movie_queue_us);
@@ -46,9 +60,9 @@ void front_end_message_update_us(void) {
     case 8:
         boot_prompt_active_us = 0;
         func_13D3C0(10);
-        if (D_00142430.f15C == 2 && D_00142430.f164 < 0) {
-            D_00142430.f168 = 0;
-            D_00142430.f164 = 0x18;
+        if (D_00142430.unk_15C == 2 && D_00142430.unk_164 < 0) {
+            D_00142430.unk_168 = 0;
+            D_00142430.unk_164 = 0x18;
         }
         break;
     case 9:

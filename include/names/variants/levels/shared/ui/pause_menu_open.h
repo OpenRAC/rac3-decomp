@@ -50,6 +50,10 @@
 #define pause_menu_main_screen_0047ECC0 func_L01_0047FE28_0047ECC0
 #undef recent_guns_push
 #define recent_guns_push func_L01_005078C0_0047E7D0
+#undef gui_screen_init_0047EB88
+#define gui_screen_init_0047EB88 func_L01_00515FB8_0047EB88
+#undef gui_screen_init_0047EBE0
+#define gui_screen_init_0047EBE0 func_L01_00515FB8_0047EBE0
 #undef gui_screen_set_stopped_0047E330
 #define gui_screen_set_stopped_0047E330 func_L01_00516090_0047E330
 #undef gui_screen_set_stopped_0047E7D0

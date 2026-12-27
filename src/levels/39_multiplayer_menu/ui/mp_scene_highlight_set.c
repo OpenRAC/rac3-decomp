@@ -4,21 +4,20 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_scene_highlight_set.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
+#include "structs/globals_network.h"
 
-typedef struct { int a, b, c; } T;
+typedef struct {
+    /* 0x00 */ int a;
+    /* 0x04 */ int b;
+    /* 0x08 */ int states;
+} T;
 
 /* declared by functions of L39_0067A788.c, which this file was cut from */
-extern void ucs2_to_charset(u8 *, u8 *);
 
 /* localdecomp:start func_L39_0067D410 */
-/*
- * mp_scene_highlight_set: Places the three bar elements 0x450023 (the main bar at x, y with
- * size w by h) and 0x450024 / 0x450025 (its upper and lower caps at y minus and plus dy, half
- * size, the lower one flipped) of the GUI scene built by `mp_text_list_scene_setup`, shows them, gives
- * them blend, flags 3, 3 and the tint 0x332299DE (the caps a half mix with 0x2299DE). The blend
- * is the width plus `mp_highlight_blend_bias` times `mp_highlight_blend_scale`, limited to 0..1. The top and bottom
- * arguments are not used.
- */
 __asm__(".extern D_L39_00247A80, 16");
 __asm__(".extern D_L39_00247A84, 16");
 __asm__(".extern D_L39_00247A88, 16");
@@ -35,6 +34,11 @@ extern s32 colour_lerp(s32, s32, f32);
 extern s32 gui_element_set_colour(s32, s32);
 extern s32 gui_l01_element_set_alignment(s32, s32, s32);
 
+/*
+ * Places the bar behind the selected line, with a cap above or below it. The blend is the width
+ * plus `mp_highlight_blend_bias` times `mp_highlight_blend_scale`, limited to 0..1. The top and
+ * bottom arguments are not used.
+ */
 void mp_scene_highlight_set(f32 x, f32 y, f32 w, f32 h, f32 dy, s32 top, s32 bottom) {
     s32 cap_colour;
     f32 blend;
@@ -67,13 +71,13 @@ void mp_scene_highlight_set(f32 x, f32 y, f32 w, f32 h, f32 dy, s32 top, s32 bot
 /* localdecomp:end func_L39_0067D410 */
 
 /* localdecomp:start func_L39_0067D658 */
-/*
- * Releases GUI slots 0 and 1 of the menu's GUI manager (`gui_slot_release_mp`) and runs
- * `mp_image_buffers_free`.
- */
 void gui_slot_release_mp(s32);
 void mp_image_buffers_free();
 
+/*
+ * Gives back the GUI slots and the image buffers of the menu. Releases GUI slots 0 and 1 of the
+ * menu's GUI manager (`gui_slot_release_mp`) and runs `mp_image_buffers_free`.
+ */
 void mp_menu_gui_release(void) {
     gui_slot_release_mp(0);
     gui_slot_release_mp(1);
@@ -82,14 +86,7 @@ void mp_menu_gui_release(void) {
 /* localdecomp:end func_L39_0067D658 */
 
 /* localdecomp:start func_L39_0067D688 */
-/*
- * Updates the text element 0x450010 of the scene built by `mp_text_list_scene_setup`. It looks up the
- * entry `mp_net_config_selected` of the table `mp_net_config_list` (`ez_net_cnf_get_combination`); if the entry's first word
- * is not negative its name (at +0x88) is shown in the element, otherwise the element is cleared
- * and hidden.
- */
-typedef struct { s32 f0; u8 pad[0x84]; s32 f88; } S_0067D688;
-extern S_0067D688 *ez_net_cnf_get_combination(void *, s32);
+extern MpNetSetupUpdateView *ez_net_cnf_get_combination(void *, s32);
 extern s32 gui_element_set_text(s32, s32);
 __asm__(".extern D_L39_0024D110, 16");
 extern s32 mp_net_config_selected;
@@ -99,14 +96,19 @@ extern f32 D_001DB1C8_sda;
 __asm__(".extern D_L39_002468DC, 16");
 extern f32 mp_net_config_name_y;
 
+/*
+ * Shows the name of the selected network setting. It looks up the entry `mp_net_config_selected`
+ * of the table `mp_net_config_list` (`ez_net_cnf_get_combination`); if the entry's first word is
+ * not negative its name is shown in the element, otherwise the element is cleared and hidden.
+ */
 void mp_net_config_name_update(void) {
-    S_0067D688 *entry = ez_net_cnf_get_combination(mp_net_config_list, mp_net_config_selected);
+    MpNetSetupUpdateView *entry = ez_net_cnf_get_combination(mp_net_config_list, mp_net_config_selected);
 
     gui_element_set_position(0x450010, D_001DB1C8_sda, mp_net_config_name_y);
     gui_l01_element_set_alignment(0x450010, 3, 3);
     gui_element_set_colour(0x450010, 0x8066CCFF);
-    if (entry->f0 >= 0) {
-        gui_element_set_text(0x450010, (s32)&entry->f88);
+    if (entry->unk_00 >= 0) {
+        gui_element_set_text(0x450010, (s32)&entry->unk_88);
         gui_element_set_flags(0x450010, 1, 1);
     } else {
         gui_element_set_text(0x450010, 0);
@@ -116,20 +118,6 @@ void mp_net_config_name_update(void) {
 /* localdecomp:end func_L39_0067D688 */
 
 /* localdecomp:start func_L39_0067D758 */
-/*
- * mp_net_setup_update: Per-frame update of the network start-up screen, the scene made by
- * `mp_text_list_scene_setup`. First it fades the scene in or out (`mp_menu_transition_time`, tint `mp_menu_fade_colour`)
- * and, when fading out is done, leaves the screen through `game_mode_push_mp` (10 when the state
- * is 12, else 12 with the entry mode `mp_menu_entry_mode` reset to 0). Then it runs a state machine
- * on `mp_net_setup_state`: states 1 to 10 check the memory card (`mp_card_poll`), look for the saved
- * network configurations (`ez_net_cnf_get_combination_list`, `ez_net_cnf_get_properties`, `mp_ez_net_ctl_set_properties` and the entry tables),
- * let the player pick one with the pad and apply it (`ez_net_ctl_get_status`), and time the steps with
- * the clock (`mp_milliseconds`). State 11 shows the message that was copied into the text
- * buffer `mp_net_setup_message` (an error from `text_get`'s text table) and waits for a button,
- * state 12 closes the screen, and 13 is the entry list. The message numbers come from the table
- * `mp_net_setup_strings`.
- */
-typedef struct { s32 f0; s32 f4; u8 f8[0x40]; u8 f48[0x40]; u8 f88[0x40]; } MpNetConfig;
 __asm__(".extern D_001DB154_sda, 4");
 __asm__(".extern D_001DB1F8_sda, 4");
 __asm__(".extern D_001DB158_sda, 4");
@@ -144,18 +132,20 @@ __asm__(".extern D_001DB1D0_sda, 4");
 __asm__(".extern D_001DB1D4_sda, 4");
 __asm__(".extern D_001DB1D8_sda, 4");
 __asm__(".extern D_001DB1DC_sda, 4");
-typedef struct { u8 pad[0x1C4]; s32 f1C4; } MpPad;
 extern s32 mp_pending_game_mode;
 extern f32 mp_menu_transition_time;
 extern u8 mp_menu_transition_pending;
 extern s32 mp_menu_fade_colour;
 extern s32 mp_menu_entry_mode;
-extern MpPad *mp_active_pad;
-extern s32 mp_net_config_selected;
+extern struct Pad *mp_active_pad;
 extern s32 mp_net_config_count;
-typedef struct { char s[8]; s32 id[11]; } MpNetSetupStrings;
 extern MpNetSetupStrings mp_net_setup_strings_0067D758 __attribute__((section(".sdata")));
-typedef struct { u8 message[0x28]; s32 a; s32 error_code; s32 state; } MpNetInterfaceStatus;
+typedef struct {
+    /* 0x00 */ u8 message[0x28];
+    /* 0x28 */ s32 a;
+    /* 0x2C */ s32 error_code;
+    /* 0x30 */ s32 state;
+} MpNetInterfaceStatus;
 extern MpNetInterfaceStatus D_L39_0024D118_0067D758 __attribute__((section(".sdata")));
 extern f32 mp_text_screen_width;
 extern s32 mp_menu_frame_count_l39;
@@ -164,7 +154,6 @@ extern char mp_net_title_format[];
 extern char mp_net_setup_strings[];
 extern char mp_text_list_rows[];
 extern char mp_net_message_box_text[];
-extern u8 mp_net_config_list[];
 extern u8 mp_net_config_properties[];
 extern char mp_net_setup_message[];
 extern char mp_net_config_name[];
@@ -186,7 +175,7 @@ extern s32 D_001DB1DC_sda;
 extern f32 approach_float(f32 *, f32, f32);
 extern s32 gui_element_set_rotation(s32, f32);
 extern s32 gui_text_set_shrink_to_fit(s32, s32);
-extern void func_L01_00518670(s32, s32, s32);
+extern void gui_container_set_flags_l01(s32, s32, s32);
 extern s32 gui_element_set_font(s32, s32);
 extern s32 gui_text_set_fit(s32, f32, f32);
 extern void game_mode_push_mp(s32, s32, s32, s32, s32);
@@ -215,6 +204,14 @@ extern void ez_net_ctl_up_interface(void);
 extern void ez_net_ctl_get_status(void *, void *, s32);
 extern char *text_get(s32);
 
+/*
+ * Per-frame update of the network setup: finds the devices, lists the settings and connects with
+ * the chosen one. Per-frame update of the network start-up screen, the scene made by
+ * `mp_text_list_scene_setup`. First it fades the scene in or out (`mp_menu_transition_time`, tint
+ * `mp_menu_fade_colour`) and, when fading out is done, leaves the screen through
+ * `game_mode_push_mp` (10 when the state is 12, else 12 with the entry mode `mp_menu_entry_mode`
+ * reset to 0).
+ */
 void mp_net_setup_update(void) {
     char message[0x100];
     MpNetConfig *config;
@@ -305,7 +302,7 @@ void mp_net_setup_update(void) {
         if (mp_first_card_type[0] == 2) {
             mp_net_config_selected = -1;
             for (entry_no = 1; entry_no < 5; entry_no++) {
-                if (ez_net_cnf_get_combination(mp_net_config_list, entry_no)->f0 >= 0) {
+                if (ez_net_cnf_get_combination(mp_net_config_list, entry_no)->unk_00 >= 0) {
                     mp_net_config_selected = entry_no;
                     break;
                 }
@@ -333,7 +330,7 @@ void mp_net_setup_update(void) {
             break;
         }
         mp_net_config_name_update();
-        pressed = mp_active_pad->f1C4;
+        pressed = mp_active_pad->menu_pressed;
         if (pressed & 0x4000) {
             level_sound_play_mp(3, 0, 0);
             found = 0;
@@ -342,7 +339,7 @@ void mp_net_setup_update(void) {
                 if (candidate >= 5) {
                     candidate -= 4;
                 }
-                if (ez_net_cnf_get_combination(mp_net_config_list, candidate)->f0 >= 0) {
+                if (ez_net_cnf_get_combination(mp_net_config_list, candidate)->unk_00 >= 0) {
                     mp_net_config_selected = candidate;
                     found = 1;
                     break;
@@ -363,7 +360,7 @@ void mp_net_setup_update(void) {
                 if (candidate <= 0) {
                     candidate += 4;
                 }
-                if (ez_net_cnf_get_combination(mp_net_config_list, candidate)->f0 >= 0) {
+                if (ez_net_cnf_get_combination(mp_net_config_list, candidate)->unk_00 >= 0) {
                     mp_net_config_selected = candidate;
                     found = 1;
                     break;
@@ -392,10 +389,10 @@ void mp_net_setup_update(void) {
     case 5:
         config = (MpNetConfig *)ez_net_cnf_get_combination(mp_net_config_list, mp_net_config_selected);
         if (config != 0) {
-            mp_strncpy(mp_net_config_name, config->f88, 0x31);
+            mp_strncpy(mp_net_config_name, config->unk_88, 0x31);
             mp_net_config_name[0x32] = 0;
         }
-        if (ez_net_cnf_get_properties(name, config->f8, mp_net_config_properties) < 0) {
+        if (ez_net_cnf_get_properties(name, config->options, mp_net_config_properties) < 0) {
             mp_strcpy(mp_net_setup_message, text_get(mp_net_setup_strings_0067D758.id[4]));
             mp_net_setup_state = 11;
             D_001DB15C_sda = 5;
@@ -434,6 +431,7 @@ void mp_net_setup_update(void) {
         if (D_L39_0024D118_0067D758.a == 4) {
             if (D_L39_0024D118_0067D758.error_code == 0) {
                 mp_strcpy(mp_net_setup_message, text_get(0x1285));
+            /* BUG: both branches do the same. */
             } else if (D_L39_0024D118_0067D758.error_code == -302) {
                 mp_strcpy(mp_net_setup_message, text_get(0x1281));
             } else {
@@ -456,7 +454,7 @@ void mp_net_setup_update(void) {
             D_001DB170_sda = 1;
             D_001DB158_sda = 0;
         }
-        if (mp_active_pad->f1C4 & 0x10) {
+        if (mp_active_pad->menu_pressed & 0x10) {
             level_sound_play_mp(0x17, 0, 0);
             mp_net_setup_state = 9;
             D_001DB158_sda = 13;
@@ -475,7 +473,7 @@ void mp_net_setup_update(void) {
         }
         break;
     case 11:
-        if ((D_001DB158_sda != 0 || D_001DB15C_sda != 0) && (mp_active_pad->f1C4 & 0x40)) {
+        if ((D_001DB158_sda != 0 || D_001DB15C_sda != 0) && (mp_active_pad->menu_pressed & 0x40)) {
             if (D_001DB158_sda != 0) {
                 mp_net_setup_state = D_001DB158_sda;
                 mp_net_setup_message[0] = 0;
@@ -489,14 +487,14 @@ void mp_net_setup_update(void) {
                 D_001DB15C_sda = 0;
                 D_001DB160_sda = 0;
             }
-        } else if (D_001DB160_sda != 0 && (mp_active_pad->f1C4 & 0x10)) {
+        } else if (D_001DB160_sda != 0 && (mp_active_pad->menu_pressed & 0x10)) {
             level_sound_play_mp(0x17, 0, 0);
             mp_net_setup_message[0] = 0;
             mp_net_setup_state = D_001DB160_sda;
             D_001DB158_sda = 0;
             D_001DB15C_sda = 0;
             D_001DB160_sda = 0;
-        } else if (mp_active_pad->f1C4 & 0x80) {
+        } else if (mp_active_pad->menu_pressed & 0x80) {
             mp_entry_alt();
         }
         break;
@@ -551,7 +549,7 @@ void mp_net_setup_update(void) {
             y = ((f32)(i - 1) - 1.5f) * (D_001DB1D8_sda - 0.02f) * 0.25f + 0.5f;
             text_id = i + 0x450010;
             config = (MpNetConfig *)ez_net_cnf_get_combination(mp_net_config_list, i);
-            if (config->f0 >= 0) {
+            if (config->unk_00 >= 0) {
                 if (i < 4) {
                     gui_element_set_position(i + 0x45001F, 0.5f,
                                       ((f32)(i - 1) + 0.5f - 1.5f) * (D_001DB1D8_sda - 0.02f) * 0.25f + 0.5f);
@@ -567,7 +565,7 @@ void mp_net_setup_update(void) {
                 gui_element_set_font(text_id, 1);
                 gui_element_set_position(text_id, 0.12f, y);
                 entry_text = &mp_text_list_rows[0x200] + (i << 8);
-                mp_sprintf(entry_text, mp_net_setup_strings, i, config->f48);
+                mp_sprintf(entry_text, mp_net_setup_strings, i, config->unk_48);
                 text_len = mp_strlen(entry_text);
                 if ((f32)font_string_width(entry_text, text_len, 1.0f) * (1.0f / mp_text_screen_width) > 0.76f) {
                     do {
@@ -625,7 +623,7 @@ void mp_net_setup_update(void) {
         gui_element_set_flags(0x45001E, 1, 1);
         gui_element_set_position(0x45001E, 0.5f, 0.3f);
         gui_element_set_size(0x45001E, 0.8f, 0.2f);
-        func_L01_00518670(0x45001E, 1, 1);
+        gui_container_set_flags_l01(0x45001E, 1, 1);
         gui_element_set_font(0x45001E, 1);
         gui_element_set_colour(0x45001E, colour_lerp(0x80000000, 0x8066CCFF, 0.75f));
         gui_element_set_text(0x45000A, (s32)text_get(0x125D));
@@ -652,16 +650,14 @@ void mp_net_setup_update(void) {
 /* localdecomp:end func_L39_0067D758 */
 
 /* localdecomp:start func_L39_0067EB98 */
-/*
- * mp_net_timer_start: Stores the current tick (`mp_milliseconds`) in `mp_net_timer_start_tick`, runs
- * `ez_net_ctl_down_interface`, sets D_001A5DF0[0] to 2 and returns 0. The elapsed time is read with
- * mp_net_timer_elapsed (`mp_net_timer_elapsed`).
- */
 void ez_net_ctl_down_interface();
 s32 mp_milliseconds();
 extern s32 D_001A5DF0[];
-extern s32 mp_net_timer_start_tick;
 
+/*
+ * Brings the network interface down and starts the timer of the network screen. The elapsed time
+ * is read with mp_net_timer_elapsed (`mp_net_timer_elapsed`).
+ */
 s32 mp_net_timer_start(void) {
     mp_net_timer_start_tick = mp_milliseconds();
     ez_net_ctl_down_interface();
@@ -671,14 +667,10 @@ s32 mp_net_timer_start(void) {
 /* localdecomp:end func_L39_0067EB98 */
 
 /* localdecomp:start func_L39_0067EBD0 */
-/*
- * mp_net_timer_elapsed: Returns the ticks since mp_net_timer_start (`mp_net_timer_start`), or 3000
- * if the timer was never started (`mp_net_timer_start_tick` negative).
- */
 extern s32 mp_milliseconds(void);
-extern s32 mp_net_timer_start_tick;
 __asm__(".extern D_001DB168_sda, 4");
 
+/* Returns the milliseconds since `mp_net_timer_start`, or 3000 if it was not started. */
 s32 mp_net_timer_elapsed(void) {
     s32 now = mp_milliseconds();
     s32 started = mp_net_timer_start_tick;
@@ -687,17 +679,17 @@ s32 mp_net_timer_elapsed(void) {
 /* localdecomp:end func_L39_0067EBD0 */
 
 /* localdecomp:start func_L39_0067EC00 */
-/*
- * Sets the calling thread's priority to 0x3C (`mp_change_thread_priority`) and keeps the previous one in
- * `mp_saved_thread_priority`, then runs `input_resume_polling`. `mp_keyboard_polling_stop` undoes it. Same code as rac4-decomp's
- * func_L00_00708228.
- */
+/* Same code as rac4-decomp's func_L00_00708228. */
 extern int mp_get_thread_id(void);
 extern int mp_change_thread_priority(int arg0, int arg1);
 extern void input_resume_polling(void);
 extern int mp_restore_thread_priority_sda;
 
-/* from rac4-decomp's func_L00_00708228 */
+/*
+ * From rac4-decomp's func_L00_00708228 Sets the calling thread's priority to 0x3C
+ * (`mp_change_thread_priority`) and keeps the previous one in `mp_saved_thread_priority`, then
+ * runs `input_resume_polling`. `mp_keyboard_polling_stop` undoes it.
+ */
 void mp_keyboard_polling_start(void) {
     mp_restore_thread_priority_sda = mp_change_thread_priority(mp_get_thread_id(), 0x3C);
     input_resume_polling();
@@ -705,22 +697,8 @@ void mp_keyboard_polling_start(void) {
 /* localdecomp:end func_L39_0067EC00 */
 
 /* localdecomp:start func_L39_0067EC30 */
-/*
- * mp_card_poll: Polls the memory card state for the network configuration load. It clears the
- * 0x18-byte result `mp_keyboard_event_count`. While no card handle is known (`mp_network_state`[4] is -1) it asks
- * the card library for one (`keyboard_assign`, `keyboard_open`). Otherwise it reads the card's
- * information (`keyboard_read_events`); if a file list exists it reads it (`keyboard_translate_events`) and its count,
- * and releases the buffer (`keyboard_get_held`). If the information call fails it closes the handle
- * (`keyboard_close`) and returns the result record. Otherwise it returns D_001E1A48.
- */
-typedef struct MpKeyboardEventBuffer {
-    u8 pad0[2];
-    u16 count;
-    u8 pad4[0xAC];
-} MpKeyboardEventBuffer;
 
 extern int mp_network_state[];
-typedef struct S_0067EC30_D { int a; u8 pad[0x14]; } S_0067EC30_D;
 __asm__(".extern D_L39_0024D158, 16");
 extern int mp_keyboard_event_count;
 extern int mp_keyboard_event_count_sda;
@@ -732,6 +710,11 @@ extern void keyboard_translate_events(int, MpKeyboardEventBuffer *, int *);
 extern void keyboard_get_held(int, void *);
 extern int keyboard_close(int);
 
+/*
+ * Reads the USB keyboard: opens it when it is plugged in and adds its keys to the events. Polls
+ * the memory card state for the network configuration load. It clears the 0x18-byte result
+ * `mp_keyboard_event_count`.
+ */
 int mp_card_poll(void) {
     u8 held_keys[0x20];
     u8 device_info[0x10];
@@ -762,36 +745,35 @@ int mp_card_poll(void) {
 /* localdecomp:end func_L39_0067EC30 */
 
 /* localdecomp:start func_L39_0067ED40 */
-/*
- * The reverse of `mp_keyboard_polling_start`: closes the card handle in `mp_network_state`[4] (`keyboard_close`),
- * sets it to -1, runs `input_suspend_polling` and restores the thread priority saved in `mp_restore_thread_priority`.
- */
-extern int mp_network_state[];
 __asm__(".extern D_L39_0024D170, 16");
 extern int mp_restore_thread_priority;
-extern int keyboard_close(int);
 extern void input_suspend_polling(void);
-extern int mp_get_thread_id(void);
 extern int mp_change_thread_priority(int, int);
 
+/*
+ * Closes the keyboard and gives the thread its priority back. The reverse of
+ * `mp_keyboard_polling_start`: closes the card handle in `mp_network_state`[4] (`keyboard_close`),
+ * sets it to -1, runs `input_suspend_polling` and restores the thread priority saved in
+ * `mp_restore_thread_priority`.
+ */
 void mp_keyboard_polling_stop(void) {
-    int *keyboard_state = mp_network_state;
-    keyboard_close(keyboard_state[4]);
-    keyboard_state[4] = -1;
+    struct MpNetworkState *keyboard_state = mp_network_state;
+    keyboard_close(keyboard_state->handle);
+    keyboard_state->handle = -1;
     input_suspend_polling();
     mp_change_thread_priority(mp_get_thread_id(), mp_restore_thread_priority);
 }
 /* localdecomp:end func_L39_0067ED40 */
 
 /* localdecomp:start func_L39_0067ED90 */
-/*
- * Calls `net_status_set_tables` with the three ints of entry i of the table `mp_net_status_table_sets` when i is
- * below 6.
- */
 extern T mp_net_status_table_sets[];
 extern void net_status_set_tables(int, int, int);
+/*
+ * Picks one of the six sets of tables for the network status texts. Calls `net_status_set_tables`
+ * with the three ints of entry i of the table `mp_net_status_table_sets` when i is below 6.
+ */
 void mp_net_status_tables_set(unsigned int index) {
-    if (index < 6) net_status_set_tables(mp_net_status_table_sets[index].a, mp_net_status_table_sets[index].b, mp_net_status_table_sets[index].c);
+    if (index < 6) net_status_set_tables(mp_net_status_table_sets[index].a, mp_net_status_table_sets[index].b, mp_net_status_table_sets[index].states);
 }
 /* localdecomp:end func_L39_0067ED90 */
 

@@ -1,18 +1,13 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/movie/movie_video_callback.h"
+#include "structs/movie_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003B13A8 */
-typedef struct { u8 p0[8]; s32 data; s32 length; unsigned long pts; unsigned long dts; } DemuxVideoPacket;
+typedef struct { u8 unk_00[8]; s32 data; s32 length; unsigned long pts; unsigned long dts; } DemuxVideoPacket;
 extern s32 movie_video_dec;
 extern u8 movie_pts_overflow_message[];
 extern s32 video_dec_begin_put();
@@ -25,7 +20,7 @@ extern s32 copy_two_spans();
 s32 movie_video_callback(s32 mpeg, DemuxVideoPacket *packet, u8 *read_ring) {
     s32 areas[4];
     s32 ring_size, data, length, first_len, second_len, copied;
-    ring_size = *(s32 *)(read_ring + 0x50008);
+    ring_size = ((MovieReadRing *)read_ring)->control.size;
     data = packet->data;
     length = packet->length;
     first_len = (s32)read_ring + ring_size - data;
@@ -44,9 +39,12 @@ s32 movie_video_callback(s32 mpeg, DemuxVideoPacket *packet, u8 *read_ring) {
 /* localdecomp:end func_003B13A8 */
 
 /* localdecomp:start func_003B14C0 */
-typedef struct { u8 p0[8]; u32 data; s32 length; } DemuxAudioPacket;
+typedef struct {
+    /* 0x00 */ u8 unk_00[8];
+    /* 0x08 */ u32 data;
+    /* 0x0C */ s32 length;
+} DemuxAudioPacket;
 extern s32 movie_audio_dec;
-extern s32 copy_two_spans();
 /* Audio stream callback: copies a demuxed packet, less its 4-byte prefix and possibly wrapping
    round the read ring, into the audio decoder. Returns nonzero if anything was copied. */
 s32 movie_audio_callback(s32 mpeg, DemuxAudioPacket *packet, u8 *read_ring) {
@@ -54,7 +52,7 @@ s32 movie_audio_callback(s32 mpeg, DemuxAudioPacket *packet, u8 *read_ring) {
     s32 dst0, dst0_len, dst1, dst1_len;
     s32 ring_size, length, second_len, first_len, copied;
     u32 data, ring_end;
-    ring_size = *(s32 *)(read_ring + 0x50008);
+    ring_size = ((MovieReadRing *)read_ring)->control.size;
     data = packet->data + 4;
     ring_end = (u32)read_ring + ring_size;
     data = (data >= ring_end) ? data - ring_size : data;

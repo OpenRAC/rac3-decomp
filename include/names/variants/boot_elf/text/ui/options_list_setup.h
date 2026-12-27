@@ -6,23 +6,11 @@
 #define display_is_50hz_b D_00143950_b
 #undef display_is_50hz_xr003B63D0
 #define display_is_50hz_xr003B63D0 D_00143950_xr003B63D0
-#undef video_wide_buffer
-#define video_wide_buffer D_001D5520_003B6430
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef options_list_rows_003B6220
-#define options_list_rows_003B6220 D_0037F830_003B6220
 #undef options_list_rows_xr003B63D0
 #define options_list_rows_xr003B63D0 D_0037F830_xr003B63D0
-#undef options_reload_language_003B65B8
-#define options_reload_language_003B65B8 func_003B6638_003B65B8
+#undef options_reload_language
+#define options_reload_language func_003B6638_003B65B8
 #undef list_widget_cell_003B6128
 #define list_widget_cell_003B6128 func_003BA1E8_003B6128
-#undef list_widget_cell_003B6220
-#define list_widget_cell_003B6220 func_003BA1E8_003B6220
-#undef gui_element_set_text_by_id_003B6220
-#define gui_element_set_text_by_id_003B6220 func_003E8048_003B6220
-#undef libc_sprintf_short
-#define libc_sprintf_short func_11B2E8
 
 #endif

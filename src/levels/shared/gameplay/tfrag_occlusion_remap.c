@@ -4,25 +4,24 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l01_001df950.h"
 #include "names/levels/single/d_l01_001e001c.h"
 #include "names/variants/levels/shared/gameplay/tfrag_occlusion_remap.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/moby.h"
+#include "structs/globals_save.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    s32 sector;
-    s32 size;
-} LevelChunkDiscEntry;
 typedef struct {
     u8 pad0[0x79A4];
     s32 base;
     u8 pad79A8[0x28];
-    LevelChunkDiscEntry entries[1];
+    struct DiscTocEntries entries[1];
 } LevelChunkDiscToc;
 
 /* localdecomp:start func_L01_0042AE30 */
 typedef struct {
     u8 pad0[0x3A];
-    s16 h3A;
+    s16 unk_3A;
     u8 pad3C[4];
 } TfragOcclusionView;
 typedef struct {
@@ -30,25 +29,26 @@ typedef struct {
     u8 pad4[8];
     s32 count;
     u8 pad10[4];
-    u16 *p14;
+    u16 *unk_14;
     u8 pad18[4];
-    s32 w1C;
+    s32 unk_1C;
     u8 entries[1][16];
 } LevelChunkState;
 extern LevelChunkState level_chunk_current;
 extern u8 *tfrags_veldin;
 extern s32 tfrag_total_veldin;
 
-/* Sets each terrain fragment's occlusion index: translates it through the occlusion state's
-   table, or, when the state's flag at +0x1C is clear, sets every fragment to 0x7F80 (probably
-   always visible). */
+/*
+ * Sets each terrain fragment's occlusion index: translates it through the occlusion state's table,
+ * or, when the state's flag is clear, sets every fragment to 0x7F80 (probably always visible).
+ */
 void tfrag_occlusion_remap(void) {
     s32 count;
     s32 i;
     TfragOcclusionView *tfrag;
     s16 *index;
 
-    if (level_chunk_current.w1C == 0) {
+    if (level_chunk_current.unk_1C == 0) {
         count = tfrag_total_veldin;
         if (count > 0) {
             index = (s16 *)(tfrags_veldin + 0x3A);
@@ -61,7 +61,7 @@ void tfrag_occlusion_remap(void) {
         count = tfrag_total_veldin;
         tfrag = (TfragOcclusionView *)tfrags_veldin;
         for (i = 0; i < count; i++) {
-            tfrag->h3A = level_chunk_current.p14[tfrag->h3A];
+            tfrag->unk_3A = level_chunk_current.unk_14[tfrag->unk_3A];
             tfrag++;
         }
     }
@@ -87,11 +87,11 @@ s32 chunk_at_position(s32 position)
 /* localdecomp:end func_L01_0042AEC0 */
 
 /* localdecomp:start func_L01_0042AF50 */
-extern unsigned char *tie_bounds;
+extern struct Moby *tie_bounds;
 extern unsigned char *tie_bounds_end;
-extern unsigned char *shrub_bounds;
+extern struct Moby *shrub_bounds;
 extern unsigned char *shrub_bounds_end;
-extern unsigned char *moby_array;
+extern struct Moby *moby_array;
 extern unsigned char *moby_array_end;
 
 /* from rac2-decomp's func_L00_00303418, renamed */
@@ -99,25 +99,25 @@ extern unsigned char *moby_array_end;
    by setting or clearing a flag on each. */
 void chunk_visibility_apply(int chunk)
 {
-    unsigned char *entry;
-    for (entry = tie_bounds; entry != tie_bounds_end; entry += 0x20) {
+    struct Moby *entry;
+    for (entry = tie_bounds; (u8 *)entry != tie_bounds_end; entry = (struct Moby *)&entry->state) {
         if (chunk_at_position((s32)entry) != chunk)
-            entry[0x1E] |= 4;
+            ((u8 *)entry)[0x1E] |= 4;
         else
-            entry[0x1E] &= 0xFB;
+            ((u8 *)entry)[0x1E] &= 0xFB;
     }
-    for (entry = shrub_bounds; entry != shrub_bounds_end; entry += 0x20) {
+    for (entry = shrub_bounds; (u8 *)entry != shrub_bounds_end; entry = (struct Moby *)&entry->state) {
         if (chunk_at_position((s32)entry) != chunk)
-            entry[0x16] |= 1;
+            ((u8 *)entry)[0x16] |= 1;
         else
-            entry[0x16] &= 0xFE;
+            ((u8 *)entry)[0x16] &= 0xFE;
     }
-    for (entry = moby_array; entry != moby_array_end; entry += 0x100) {
-        if (*(s16 *)(entry + 0xAA) != 0) {
-            if (chunk_at_position((s32)(entry + 0x10)) != chunk)
-                *(u16 *)(entry + 0x34) |= 0x80;
+    for (entry = moby_array; (u8 *)entry != moby_array_end; entry++) {
+        if (entry->oclass != 0) {
+            if (chunk_at_position((s32)&entry->position) != chunk)
+                entry->mode_flags |= 0x80;
             else
-                *(u16 *)(entry + 0x34) &= 0xFF7F;
+                entry->mode_flags &= 0xFF7F;
         }
     }
 }
@@ -130,7 +130,7 @@ extern s32 dma_packet_buffers_veldin[];
 extern s32 dma_packet_cursor;
 extern s32 dma_packet_buffer_index_veldin;
 
-extern void func_L01_004AB188(s32, s32, s32, s32, s32);
+extern void sound_reverb_request_level(s32, s32, s32, s32, s32);
 extern void sound_reset(void);
 extern void stream_stop_all(void);
 extern void fade_to_black(s32);
@@ -144,7 +144,7 @@ extern void collision_load(s32);
 extern void tfrag_lights_apply(void *);
 extern void tie_draw_state_reset(void);
 extern void tfrag_occlusion_remap(void);
-extern void func_L01_0045E798(s32);
+extern void reload_sound_bank(s32);
 extern void chunk_visibility_apply(s32);
 extern void music_restart_track(s32, s32, s32);
 extern s32 screen_is_pending(s32);
@@ -155,14 +155,14 @@ extern void music_Pause(s32);
    which objects are hidden. */
 void level_chunk_load(s32 chunk, s32 argument)
 {
-    s32 *chunk_state;
+    Tutorial *chunk_state;
     s32 *chunk_data, *terrain_data, *collision_data;
     s32 i;
 
     if (level_chunk_current.cur == chunk) {
         return;
     }
-    func_L01_004AB188(0, 0, 0, 0, 0);
+    sound_reverb_request_level(0, 0, 0, 0, 0);
     sound_reset();
     stream_stop_all();
     if (screen_fade_level >= 0.75f) {
@@ -171,7 +171,7 @@ void level_chunk_load(s32 chunk, s32 argument)
         packet_wait_flags(1);
     }
     level_chunk_current.cur = chunk;
-    chunk_state = (s32 *)&level_chunk_current;
+    chunk_state = (Tutorial *)&level_chunk_current;
     chunk_data = (s32 *)dma_packet_buffers_veldin[0];
     dma_packet_cursor = dma_packet_buffers_veldin[dma_packet_buffer_index_veldin];
     light_third_lists_release();
@@ -179,11 +179,11 @@ void level_chunk_load(s32 chunk, s32 argument)
     terrain_data = (s32 *)((u8 *)chunk_data + chunk_data[0]);
     collision_data = (s32 *)((u8 *)chunk_data + chunk_data[1]);
     flush_cache_syscall(0);
-    wad_decompress(terrain_data, chunk_state[2]);
-    wad_decompress(collision_data, chunk_state[1]);
+    wad_decompress(terrain_data, chunk_state->header2);
+    wad_decompress(collision_data, chunk_state->header);
     flush_cache_syscall(0);
-    screen_tex_table_load(chunk_state[2], chunk_state[4]);
-    collision_load(chunk_state[1]);
+    screen_tex_table_load(chunk_state->header2, *(s32 *)&chunk_state->unk_10);
+    collision_load(chunk_state->header);
     {
         s32 count = tfrag_total_veldin;
         if (count > 0) {
@@ -208,7 +208,7 @@ void level_chunk_load(s32 chunk, s32 argument)
     }
     tie_draw_state_reset();
     tfrag_occlusion_remap();
-    func_L01_0045E798(chunk);
+    reload_sound_bank(chunk);
     chunk_visibility_apply(chunk);
     music_restart_track(argument, 1, 1024);
     if (screen_is_pending(2)) {

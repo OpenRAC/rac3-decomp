@@ -1,6 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/moby/draw_moby_display.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/cutscene.h"
+#include "structs/globals_render.h"
+#include "structs/hero.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -8,13 +13,8 @@
 /* declarations of 388618.c's earlier functions */
 extern void view_projection_setup();
 void copy_qwords(void *, void *, s32);
-extern void (*camera_view_callbacks[2])(s32);
-extern f32 vec3_dot(void *, void *);
-extern void vec_set_length(s32 a, s32 b, f32 x);
-typedef int u128_t __attribute__((mode(TI)));
 extern s32 game_mode;
-extern s32 timer_tick(void *);
-extern u128_t camera_eye_position[];
+extern vu0_q camera_eye_position[];
 extern void copy_qwords();
 extern s32 split_screen_mode;
 extern s32 current_view_index;
@@ -22,47 +22,19 @@ extern u8 banded_overlay_enabled, D_001D58C0, queued_screen_fill;
 extern void packet_set_gs_register(s32, unsigned long);
 extern void restore_draw_environment(void);
 
-typedef int Q_383BB0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_383BB0;
-typedef struct { V_383BB0 pos[4]; s32 rgba[4]; f32 uv[4][2]; long a, tex, c, d; } P_383BB0;
-typedef struct { u8 p0[0x24]; f32 f24, f28; u8 p2C[8]; f32 f34, f38; s32 f3C; } O_383BB0;
 extern f32 D_001D59B0_00388610, D_001D59B4_00388610, D_001D59BC_00388610;
-extern s32 D_001D59B8_00388610;
 extern f32 moby_display_corner_u_00388610, D_001D594C_00388610, D_001D5950_00388610, D_001D5954_00388610;
 extern f32 moby_display_corner_v_00388610, D_001D595C_00388610, D_001D5960_00388610, D_001D5964_00388610;
-extern V_383BB0 camera_views_00388610;
-extern s32 timer_tick(void *);
-extern void math_lerp_vec4(V_383BB0 *, V_383BB0, V_383BB0, f32);
-extern void vec3_cross(V_383BB0 *, V_383BB0, V_383BB0);
-extern f32 vec3_dot(void *, void *);
-extern void vec_set_length(s32 a, s32 b, f32 x);
-extern f32 lerp(f32, f32, f32);
 extern void fx_quad_draw();
-extern s32 rand_int(s32, s32);
 /* localdecomp:start func_00388A90 */
-typedef struct { u8 p0[0x34]; u16 flags; u8 p36[0x100 - 0x36]; } DisplayedMoby;
-typedef struct {
-    u128_t pos;
-    f32 rot[4];
-    u128_t *verts;
-    f32 uv_scale_x, uv_scale_y;
-    s32 panel_count;
-    s32 has_glint;
-    u8 p34[0xC];
-    DisplayedMoby *mobys[4];
-} MobyDisplayObject;
-typedef struct { u8 p0[0x50]; MobyDisplayObject *obj; } MobyDisplayHolder;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00388A90;
-typedef struct { u8 p0[0xB0]; f32 fov_x; } G_00388A90;
-typedef struct { u128_t pos[4]; s32 color[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } DisplayPanelPacket;
-extern MobyDisplayHolder moby_display_holder;
-extern G_00388A90 render_view_state;
-extern u128_t camera_eye_position[];
-extern u128_t D_002FF580[];
-extern u128_t D_001D5970 __attribute__((section(".sdata")));
-extern u128_t D_001D5980 __attribute__((section(".sdata")));
-extern u128_t D_001D5990 __attribute__((section(".sdata")));
-extern u128_t D_001D59A0 __attribute__((section(".sdata")));
+typedef struct { vu0_q pos[4]; s32 color[4]; f32 uv[4][2]; long clamp, tex, tex1, alpha; } DisplayPanelPacket;
+extern CutscenePlayback cutscene_playback;
+extern struct RenderViewState render_view_state;
+extern vu0_q D_002FF580[];
+extern vu0_q D_001D5970 __attribute__((section(".sdata")));
+extern vu0_q D_001D5980 __attribute__((section(".sdata")));
+extern vu0_q D_001D5990 __attribute__((section(".sdata")));
+extern vu0_q D_001D59A0 __attribute__((section(".sdata")));
 extern f32 moby_display_corner_u[4] __attribute__((section(".sdata")));
 extern f32 moby_display_corner_v[4] __attribute__((section(".sdata")));
 __asm__(".extern D_001D5970, 4");
@@ -86,37 +58,37 @@ extern void moby_draw_all(void);
 extern unsigned long moby_pack_render_fields(u8 *, unsigned long, unsigned long, unsigned long, unsigned long);
 extern void moby_draw_list(s32, s32);
 extern void begin_texture_render(s32, s32, f32);
-extern void func_0012FF40(f32 *);
+extern void matrix_unit(f32 *);
 extern void func_00130088(f32 *, f32 *, f32);
 extern void func_00130130(f32 *, f32 *, f32);
 extern void func_0012FFE0(f32 *, f32 *, f32);
-extern void draw_screen_glint(MobyDisplayObject *, u128_t *, long);
+extern void draw_screen_glint(CutsceneScreen *, vu0_q *, long);
 extern void view_matrices_update(void);
 extern void packet_add_texflush_tex0();
 
 /* Copies one quadword from s to d. */
-static __inline__ void qcopy_00388A90(u128_t *dst, u128_t *src) {
+static __inline__ void qcopy_00388A90(vu0_q *dst, vu0_q *src) {
     *dst = *src;
 }
 
-/* Draws the mobys, and when `moby_display_holder` holds a display object, renders that object's up to four
+/* Draws the mobys, and when `cutscene_playback` holds a display object, renders that object's up to four
    mobys from its own viewpoint into an offscreen texture and draws the texture on its panels.
    The mobys are flagged while the rest of the scene is drawn, probably to hide them there, and
    the camera is restored afterwards. */
 void draw_moby_display(void) {
-    DisplayedMoby moby_copies[4];
+    struct Moby moby_copies[4];
     f32 saved_camera_matrix[16];
-    V_00388A90 saved_camera_pos;
+    vu0_v4 saved_camera_pos;
     f32 camera_matrix[16];
     DisplayPanelPacket packet;
-    MobyDisplayObject *display;
-    DisplayedMoby *moby;
-    DisplayedMoby *copy;
+    CutsceneScreen *display;
+    struct Moby *moby;
+    struct Moby *copy;
     s32 i, moby_count, first_vertex, panel, corner;
     f32 saved_fov;
 
     func_00381BA8();
-    display = moby_display_holder.obj;
+    display = cutscene_playback.screen;
     if (display != 0) {
         moby_draw_setup();
         moby_count = 0;
@@ -127,7 +99,7 @@ void draw_moby_display(void) {
             if (moby != 0) {
                 ((void (*)(void *, s32, s32, s32, s32))moby_pack_render_fields)(moby, 0x404040, 0xE, 0, 0);
                 moby_count++;
-                moby->flags |= 1;
+                moby->mode_flags |= 1;
             } else {
                 break;
             }
@@ -136,21 +108,21 @@ void draw_moby_display(void) {
         for (i = 0; i < 4; i++) {
             moby = display->mobys[i];
             if (moby != 0) {
-                moby->flags &= ~1;
+                moby->mode_flags &= ~1;
             } else {
                 break;
             }
         }
         copy_qwords(saved_camera_matrix, &camera_eye_position[2], 0x40);
-        saved_camera_pos = *(V_00388A90 *)&camera_eye_position[0];
-        saved_fov = render_view_state.fov_x;
+        saved_camera_pos = *(vu0_v4 *)&camera_eye_position[0];
+        saved_fov = render_view_state.fov;
         begin_texture_render(8, 8, 1.0f);
-        func_0012FF40(camera_matrix);
-        func_00130088(camera_matrix, camera_matrix, display->rot[0]);
-        func_00130130(camera_matrix, camera_matrix, display->rot[1]);
-        func_0012FFE0(camera_matrix, camera_matrix, display->rot[2]);
+        matrix_unit(camera_matrix);
+        func_00130088(camera_matrix, camera_matrix, display->rotation[0]);
+        func_00130130(camera_matrix, camera_matrix, display->rotation[1]);
+        func_0012FFE0(camera_matrix, camera_matrix, display->rotation[2]);
         copy_qwords(&camera_eye_position[2], camera_matrix, 0x40);
-        camera_eye_position[0] = display->pos;
+        camera_eye_position[0] = *(vu0_q *)&display->position;
         view_matrices_update();
         D_002FF580[0] = D_001D5970;
         D_002FF580[2] = D_001D5980;
@@ -170,10 +142,10 @@ void draw_moby_display(void) {
             moby_draw_list((s32)moby_copies, moby_count);
         }
         restore_draw_environment();
-        render_view_state.fov_x = saved_fov;
+        render_view_state.fov = saved_fov;
         view_projection_setup();
         copy_qwords(&camera_eye_position[2], saved_camera_matrix, 0x40);
-        *(V_00388A90 *)&camera_eye_position[0] = saved_camera_pos;
+        *(vu0_v4 *)&camera_eye_position[0] = saved_camera_pos;
         view_matrices_update();
         packet_set_gs_register(0x42, 0x8000000044);
         packet_set_gs_register(8, 5);
@@ -181,7 +153,7 @@ void draw_moby_display(void) {
         moby_restore_scratch_table();
         moby_draw_finish();
         first_vertex = 0;
-        for (panel = 0; panel < moby_display_holder.obj->panel_count; panel++) {
+        for (panel = 0; panel < cutscene_playback.screen->panel_count; panel++) {
             packet.tex = gfx_render_target_tex0;
             packet.tex1 = 0xFF9000000260;
             packet.clamp = 5;
@@ -193,11 +165,11 @@ void draw_moby_display(void) {
             for (corner = 0; corner < 4; corner++) {
                 packet.uv[corner][0] = display->uv_scale_x * moby_display_corner_u[corner] + 0.5f;
                 packet.uv[corner][1] = display->uv_scale_y * moby_display_corner_v[corner] + 0.5f;
-                qcopy_00388A90(&packet.pos[corner], &display->verts[first_vertex + corner]);
+                qcopy_00388A90(&packet.pos[corner], &display->corners[first_vertex + corner]);
             }
             fx_quad_draw(&packet, 0, 0);
             if (display->has_glint != 0) {
-                draw_screen_glint(display, &display->verts[first_vertex], gfx_render_target_tex0);
+                draw_screen_glint(display, &display->corners[first_vertex], gfx_render_target_tex0);
             }
             first_vertex += 4;
         }
@@ -210,11 +182,7 @@ void draw_moby_display(void) {
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00388ED0);
 
-typedef int u128_00384420 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x450]; s32 x450; u8 pad454[0xC]; } P_00384420;
-typedef struct { u8 pad0[4]; s16 x4; } C_00384420;
-typedef struct { u128_00384420 q[4]; } Q_00384420;
-extern C_00384420 *sky_data;
+extern struct SkyData *sky_data;
 extern s32 draw_layer_flags;
 extern s32 vu1_loaded_program;
 extern s32 frame_blur_request_flags;
@@ -222,22 +190,19 @@ extern s32 vram_top_reserved;
 extern s32 draw_callback_early_count;
 extern s32 draw_callback_middle_count;
 extern u8 queued_screen_fill;
-extern s32 game_mode;
 extern s32 moby_draw_callback_count;
 extern s32 moby_effect_callback_count;
 extern s32 depth_blur_requested;
 extern s32 depth_blur_requested_last;
 extern s32 draw_callbacks_late_count;
 extern volatile s32 front_gui_hidden;
-extern s32 current_view_index;
-extern P_00384420 camera_views_00388ED8[];
+extern struct CameraViews camera_views[];
 extern u8 screen_tint_red;
 extern u8 screen_tint_green;
 extern u8 screen_tint_blue;
 extern u8 screen_tint_alpha;
 extern f32 screen_fade_black;
 extern f32 screen_fade_white[2];
-extern s32 split_screen_mode;
 extern u8 banded_overlay_enabled;
 extern s32 banded_overlay_record;
 extern u8 D_100AE0[];
@@ -246,10 +211,9 @@ extern f32 frame_timer_load;
 extern s32 visibility_fallback_mode;
 extern u8 tfrag_visible_list[];
 extern u8 shrub_visible_list[];
-extern Q_00384420 D_00225AA0;
-extern Q_00384420 D_00334EC0;
+extern vu0_q D_00225AA0[];
+extern vu0_q D_00334EC0[];
 extern void queue_clear_packet(s32);
-extern void view_matrices_update(void);
 extern void anim_pose_slots_update(void);
 extern void occlusion_update(void);
 extern void queue_frame_setup(void);
@@ -266,9 +230,7 @@ extern void front_shrubs_draw(void);
 extern void fill_screen(u8 *);
 extern void front_pre_moby_draw_callbacks_run(void);
 extern void draw_moby_display(void);
-extern void moby_draw_all(void);
 extern void front_draw_callbacks_run(void);
-extern void packet_set_gs_register(s32, unsigned long);
 extern void lens_flare_draw(void);
 extern void front_flat_decals_draw(void);
 extern void flush_cache_syscall(s32);
@@ -314,9 +276,9 @@ void draw_frame(s32 view) {
     s32 saved_d9ec0;
     s32 pending;
     f32 d, timer_count;
-    u128_00384420 *src, *dst;
+    vu0_q *src, *dst;
 
-    if (sky_data == 0 || sky_data->x4 != 0 || ((*(u8 *)&draw_layer_flags ^ 1) & 1)) {
+    if (sky_data == 0 || sky_data->unk_04 != 0 || ((*(u8 *)&draw_layer_flags ^ 1) & 1)) {
         queue_clear_packet(0);
     }
     view_matrices_update();
@@ -433,7 +395,7 @@ void draw_frame(s32 view) {
     dma_close_draw_section();
     if (draw_layer_flags & 0x40) {
         packet_set_gs_register(0x42, 0x8000000044);
-        if (((P_00384420 *)((u8 *)camera_views_00388ED8 + view * sizeof(P_00384420)))->x450 != 0) {
+        if (((struct CameraViews *)((u8 *)camera_views + view * sizeof(struct CameraViews)))->unk_450 != 0) {
             fill_screen_rgba(screen_tint_red, screen_tint_green, screen_tint_blue, screen_tint_alpha);
         }
         if (screen_fade_black > 0.0f && split_screen_mode == 0) {
@@ -463,8 +425,8 @@ void draw_frame(s32 view) {
     }
     packet_wait_flags(4);
     if (draw_layer_flags & 4) {
-        src = (u128_00384420 *)&D_00225AA0;
-        dst = (u128_00384420 *)&D_00334EC0;
+        src = D_00225AA0;
+        dst = D_00334EC0;
         dst[0] = src[0];
         dst[1] = src[-1];
         dst[2] = src[2];

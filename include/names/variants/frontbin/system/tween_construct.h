@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_TWEEN_CONSTRUCT_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_TWEEN_CONSTRUCT_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef tween_set_key_003AD428
 #define tween_set_key_003AD428 func_003AD538_003AD428
 #undef tween_set_tangents_003AD428

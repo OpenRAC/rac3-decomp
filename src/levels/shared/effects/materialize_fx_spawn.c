@@ -1,24 +1,25 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L01_003E21C8 */
 typedef int s128_3E0480 __attribute__((mode(TI)));
 
 typedef struct IceAllocMoby {
-    u8 p0[0x10];
+    u8 unk_00[0x10];
     s128_3E0480 position;
-    u8 p20[0x10];
-    u8 x30;
-    u8 x31;
-    u8 p32[2];
+    u8 unk_20[0x10];
+    u8 unk_30;
+    u8 unk_31;
+    u8 unk_32[2];
     u16 mode_flags;
-    u8 p36[0x68 - 0x36];
+    u8 unk_36[0x68 - 0x36];
     void *pvars;
-    u8 p6C[0xB8 - 0x6C];
+    u8 unk_6C[0xB8 - 0x6C];
     struct IceAllocMoby *target;
-    u8 pBC[4];
-    u8 xC0[0x30];
+    u8 unk_BC[4];
+    u8 unk_C0[0x30];
     s128_3E0480 rotation;
 } IceAllocMoby;
 
@@ -27,7 +28,9 @@ typedef struct {
     s32 saved_color;
     s32 progress;
     s32 extra_count;
-    u8 p10[0x10];
+    f32 max_height;
+    f32 unk_14;
+    u8 pad_18[0x8];
     IceAllocMoby *extras[4];
     s32 extra_flags[4];
     s32 extra_colors[4];
@@ -60,17 +63,17 @@ s32 materialize_fx_spawn(IceAllocMoby *target, s128_3E0480 *position, s128_3E048
         vars->progress = 0;
         moby_set_state(effect, 1, -1);
         effect->target = target;
-        effect->x30 = 255;
+        effect->unk_30 = 255;
         effect->position = *position;
         vars->saved_flags = target->mode_flags;
         vars->saved_color = moby_get_colour_packed(target);
         target->position = *position;
         target->rotation = *rotation;
-        mat3_from_euler_vu0(target->xC0, &target->rotation);
+        mat3_from_euler_vu0(target->unk_C0, &target->rotation);
         if (extra_count >= 5) {
             extra_count = 4;
         }
-        target->x31 = 0;
+        target->unk_31 = 0;
         target->mode_flags |= 1;
         vars->extra_count = extra_count;
         for (i = 0; i < extra_count; i++) {
@@ -78,7 +81,7 @@ s32 materialize_fx_spawn(IceAllocMoby *target, s128_3E0480 *position, s128_3E048
             vars->extras[i] = extra;
             vars->extra_flags[i] = extra->mode_flags;
             vars->extra_colors[i] = moby_get_colour_packed(extra);
-            extra->x31 = 0;
+            extra->unk_31 = 0;
             extra->mode_flags |= 1;
         }
         if (vars->extra_count < 4) {
@@ -90,7 +93,7 @@ s32 materialize_fx_spawn(IceAllocMoby *target, s128_3E0480 *position, s128_3E048
                         vars->extras[vars->extra_count] = extra;
                         vars->extra_flags[vars->extra_count] = extra->mode_flags;
                         vars->extra_colors[vars->extra_count] = moby_get_colour_packed(extra);
-                        extra->x31 = 0;
+                        extra->unk_31 = 0;
                         extra->mode_flags |= 1;
                         if (++vars->extra_count == 4) {
                             break;
@@ -104,8 +107,8 @@ s32 materialize_fx_spawn(IceAllocMoby *target, s128_3E0480 *position, s128_3E048
     }
     target->position = *position;
     target->rotation = *rotation;
-    mat3_from_euler_vu0(target->xC0, &target->rotation);
-    target->x31 = 1;
+    mat3_from_euler_vu0(target->unk_C0, &target->rotation);
+    target->unk_31 = 1;
     target->mode_flags &= ~1;
     return 0;
 }
@@ -113,24 +116,23 @@ s32 materialize_fx_spawn(IceAllocMoby *target, s128_3E0480 *position, s128_3E048
 
 /* localdecomp:start func_L01_003E2418 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, radius; f32 x2, y2, z2, kind; } MaterializeShapeBound;
 /* Measures the target moby from its collision spheres and capsules: stores the largest vertical
    distance from its position (including radius) at pvars+0x10 and an approximate horizontal
    radius at pvars+0x14. */
 void materialize_fx_measure_target(IceAllocMoby *effect, MaterializeSpawnVars *vars) {
-    extern s32 func_003C2B88(IceAllocMoby *, s32);
+    extern s32 moby_shadow_shapes_build_to(IceAllocMoby *, s32);
     extern f32 dist2_xy(void *, void *);
     vu0_v4 center;
     MaterializeShapeBound *shape;
     s32 count;
     f32 max_height, max_radius_sq, extent, shape_radius;
     s32 left;
-    *(f32 *)((u8 *)vars + 0x10) = 0.5f;
-    *(f32 *)((u8 *)vars + 0x14) = 0.5f;
-    count = func_003C2B88(effect->target, 0);
+    vars->max_height = 0.5f;
+    vars->unk_14 = 0.5f;
+    count = moby_shadow_shapes_build_to(effect->target, 0);
     if (count == 0) return;
     center = *(vu0_v4 *)&effect->target->position;
-    /* func_003C2B88 left the shapes at the start of the scratchpad; kind 0 is a sphere,
+    /* `moby_shadow_shapes_build_to` left the shapes at the start of the scratchpad; kind 0 is a sphere,
        otherwise a second end point follows. */
     shape = (MaterializeShapeBound *)0x70000000;
     max_radius_sq = 0.010000000707805f;
@@ -139,20 +141,20 @@ void materialize_fx_measure_target(IceAllocMoby *effect, MaterializeSpawnVars *v
     left = count;
     do {
         if (shape->kind == 0.0f) {
-            extent = dist2_xy((void *)shape, &center);
+            extent = dist2_xy(shape, &center);
             shape_radius = shape->radius;
             extent += shape_radius * shape_radius;
             if (max_radius_sq < extent) max_radius_sq = extent;
             extent = fabs_asm(shape->z - center.z) + shape_radius;
             if (max_height < extent) max_height = extent;
         } else {
-            extent = dist2_xy((void *)shape, &center);
+            extent = dist2_xy(shape, &center);
             shape_radius = shape->radius;
             extent += shape_radius * shape_radius;
             if (max_radius_sq < extent) max_radius_sq = extent;
             extent = fabs_asm(shape->z - center.z) + shape_radius;
             if (max_height < extent) max_height = extent;
-            extent = dist2_xy((u8 *)shape + 0x10, &center);
+            extent = dist2_xy(&shape->x2, &center);
             shape_radius = shape->radius;
             extent += shape_radius * shape_radius;
             if (max_radius_sq < extent) max_radius_sq = extent;
@@ -162,7 +164,7 @@ void materialize_fx_measure_target(IceAllocMoby *effect, MaterializeSpawnVars *v
         shape++;
     } while (--left);
     }
-    *(f32 *)((u8 *)vars + 0x10) = max_height;
-    *(f32 *)((u8 *)vars + 0x14) = sqrt_asm(max_radius_sq);
+    vars->max_height = max_height;
+    vars->unk_14 = sqrt_asm(max_radius_sq);
 }
 /* localdecomp:end func_L01_003E2418 */

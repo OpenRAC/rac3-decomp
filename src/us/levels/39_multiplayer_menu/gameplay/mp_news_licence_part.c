@@ -1,36 +1,42 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_006DDF78 (src/levels/39_multiplayer_menu/L39_006DC228.c) */
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-extern void *mp_lobby_context_us;
-s32 func_00120884(void *);
-extern void *mp_lobby_context_us;
+extern struct MpLobbyContext *mp_lobby_context_us;
+s32 mp_strlen_us(void *);
 
 /* localdecomp:start func_L39_006DB418 */
 __asm__(".extern D_L39_0024D860, 16");
-typedef struct { char pad[0x60]; char a; char pad2[3]; s32 v; s32 len; char text[1]; } LicencePartState;
-typedef struct { char pad[0x54]; LicencePartState *p; } LicencePartLobby;
-typedef struct { char pad[0x18]; s32 v; char text[0x100]; u8 end; } LicencePartReply;
-extern void *mp_lobby_context_us;
-s32 func_00120D28(void *, void *, s32);
-s32 func_00120884(void *);
+typedef struct {
+    /* 0x00 */ char pad[0x60];
+    /* 0x60 */ char a;
+    /* 0x61 */ char pad2[3];
+    /* 0x64 */ s32 v;
+    /* 0x68 */ s32 len;
+    /* 0x6C */ char text[1];
+} LicencePartState;
+typedef struct {
+    /* 0x000 */ char pad[0x18];
+    /* 0x018 */ s32 v;
+    /* 0x01C */ char text[0x100];
+    /* 0x11C */ u8 end;
+} LicencePartReply;
+s32 mp_strncpy_us(void *, void *, s32);
+s32 mp_strlen_us(void *);
 
 /* Appends a received text chunk (up to 0x100 bytes) to the global buffer, or clears it when the
  * value field is nonzero; clears the pending byte once the chunk is the last one. */
 void mp_news_licence_part_us(LicencePartReply *arg0) {
     s32 v = arg0->v;
-    LicencePartState *t = ((LicencePartLobby *)mp_lobby_context_us)->p;
+    LicencePartState *t = mp_lobby_context_us->news;
     t->v = v;
     if (v != 0) {
         t->text[0] = 0;
     } else {
-        func_00120D28(&t->text[t->len], arg0->text, 0x100);
+        mp_strncpy_us(&t->text[t->len], arg0->text, 0x100);
         if (arg0->end == 0) {
-            t->len += func_00120884(arg0->text);
+            t->len += mp_strlen_us(arg0->text);
             return;
         }
     }

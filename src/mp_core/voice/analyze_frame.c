@@ -13,8 +13,10 @@ extern s32 voice_update_activity(VoiceActivity *, f32, f32);
 extern void voice_apply_pitch_controls(VoicePostFilter *, f32 *, f32 *);
 
 /* localdecomp:start voice_analyze_frame */
-/* voice_analyze_frame: Analyze 160 input samples into frame using encoder history and update
- * speech activity. Return 1 if disabled or 0 after analysis. */
+/*
+ * Analyze 160 input samples into frame using encoder history and update speech activity. Return 1
+ * if disabled or 0 after analysis.
+ */
 s32 voice_analyze_frame(const s16 *input, VoiceEncoder *encoder, f32 *frame)
 {
     f32 samples[160];
@@ -83,8 +85,10 @@ extern s32 voice_create_pitch_history(PitchHistory **);
 extern s32 voice_create_phase_state(PhaseState **);
 
 /* localdecomp:start voice_create_analysis */
-/* voice_create_analysis: Allocate encoder state in out for context, including the 371-sample ring
- * and pitch trackers. Return 0 or 1 on failure. */
+/*
+ * Allocate encoder state in out for context, including the 371-sample ring and pitch trackers.
+ * Return 0 or 1 on failure.
+ */
 s32 voice_create_analysis(VoiceEncoder **out, void *context)
 {
     VoiceEncoder *encoder;

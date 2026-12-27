@@ -2,35 +2,31 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L39_005000E0.c, which this file was cut from */
 extern s32 mp_strlen(void *);
-typedef struct Type1 {
-    char _p0[0xC];
-    s32 fC;
-    char _p10[0x1C - 0x10];
-    s32 f1C;
-    s32 f20;
-} Type1;
 
 /* localdecomp:start func_L39_005004F8 */
 typedef struct S_005004F8 {
     s32 pad0[3];
-    s32 f0C;
+    s32 unk_0C;
     s32 pad10;
-    s32 f14;
+    s32 unk_14;
     s32 pad18;
-    s32 f1C;
-    s32 f20;
+    s32 unk_1C;
+    s32 unk_20;
 } S_005004F8;
 
-/* fd_new: Creates the state of a file descriptor BIO: clears init, the descriptor and the flags. Returns 1.
- * Parameter p is the BIO. */
+/*
+ * Creates the state of a file descriptor BIO: clears init, the descriptor and the flags. Returns
+ * 1. Parameter p is the BIO.
+ */
 s32 fd_new(S_005004F8 *bio) {
-    bio->f0C = 0;
-    bio->f1C = 0;
-    bio->f20 = 0;
-    bio->f14 = 0;
+    bio->unk_0C = 0;
+    bio->unk_1C = 0;
+    bio->unk_20 = 0;
+    bio->unk_14 = 0;
     return 1;
 }
 /* localdecomp:end func_L39_005004F8 */
@@ -40,29 +36,31 @@ extern s32 sce_close(s32);
 
 typedef struct FdBio {
     s32 pad0[3];
-    s32 f0C;
-    s32 f10;
-    s32 f14;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
     s32 pad18;
-    s32 f1C;
+    s32 descriptor;
 } FdBio;
 
-/* fd_free: Frees a file descriptor BIO: closes the descriptor when the BIO owns it (close flag at +0x10), clears the init flag. Returns 1, or 0 for a null BIO.
- * Parameter p is the BIO. */
+/*
+ * Frees a file descriptor BIO: closes the descriptor when the BIO owns it (close flag), clears the
+ * init flag. Returns 1, or 0 for a null BIO. Parameter p is the BIO.
+ */
 s32 fd_free(FdBio *bio) {
     if (bio == 0) {
         return 0;
     }
-    if (bio->f10 == 0) {
+    if (bio->unk_10 == 0) {
         return 1;
     }
-    if (bio->f0C == 0) {
-        bio->f14 = 0;
+    if (bio->unk_0C == 0) {
+        bio->unk_14 = 0;
     } else {
-        sce_close(bio->f1C);
-        bio->f14 = 0;
+        sce_close(bio->descriptor);
+        bio->unk_14 = 0;
     }
-    bio->f0C = 0;
+    bio->unk_0C = 0;
     return 1;
 }
 /* localdecomp:end func_L39_00500510 */
@@ -72,18 +70,21 @@ s32 *libc_context_slot(void);
 s32 sce_read(s32, void *, s32);
 void bio_reset_retry_flags(void *);
 void bio_mark_read_retry(void *);
-s32 func_L39_00505BC8(s32);
+s32 bio_fd_should_retry(s32);
 
-/* fd_read: Reads up to arg2 bytes from the descriptor into arg1. Returns the byte count; on error or end of file it sets the retry flags according to the error.
- * Parameters: arg0 the BIO, arg1 the buffer, arg2 the size. */
-s32 fd_read(Type1 *bio, void *out, s32 outl) {
+/*
+ * Reads up to arg2 bytes from the descriptor into arg1. Returns the byte count; on error or end of
+ * file it sets the retry flags according to the error. Parameters: arg0 the BIO, arg1 the buffer,
+ * arg2 the size.
+ */
+s32 fd_read(FdNewType1 *bio, void *out, s32 outl) {
     s32 r = 0;
 
     if (out != 0) {
         *libc_context_slot() = 0;
-        r = sce_read(bio->f1C, out, outl);
+        r = sce_read(bio->descriptor, out, outl);
         bio_reset_retry_flags(bio);
-        if (r <= 0 && func_L39_00505BC8(r) != 0) {
+        if (r <= 0 && bio_fd_should_retry(r) != 0) {
             bio_mark_read_retry(bio);
         }
     }
@@ -96,17 +97,19 @@ s32 *libc_context_slot(void);
 s32 sce_write(s32, void *, s32);
 void bio_reset_retry_flags(void *);
 void bio_mark_write_retry(void *);
-s32 func_L39_00505BC8(s32);
+s32 bio_fd_should_retry(s32);
 
-/* fd_write: Writes arg2 bytes of arg1 to the descriptor. Returns the byte count; on error it sets the retry flags according to the error.
- * Parameters: arg0 the BIO, arg1 the data, arg2 the size. */
-s32 fd_write(Type1 *bio, void *in, s32 inl) {
+/*
+ * Writes arg2 bytes of arg1 to the descriptor. Returns the byte count; on error it sets the retry
+ * flags according to the error. Parameters: arg0 the BIO, arg1 the data, arg2 the size.
+ */
+s32 fd_write(FdNewType1 *bio, void *in, s32 inl) {
     s32 r;
 
     *libc_context_slot() = 0;
-    r = sce_write(bio->f1C, in, inl);
+    r = sce_write(bio->descriptor, in, inl);
     bio_reset_retry_flags(bio);
-    if (r <= 0 && func_L39_00505BC8(r) != 0) {
+    if (r <= 0 && bio_fd_should_retry(r) != 0) {
         bio_mark_write_retry(bio);
     }
     return r;
@@ -130,8 +133,12 @@ extern char fd_mode_wronly_text[] __attribute__((aligned(8)));
 extern char fd_mode_create_trunc_wronly_text[] __attribute__((aligned(8)));
 extern char fd_mode_rdonly_text[] __attribute__((aligned(8)));
 
-/* fd_ctrl: Control call of the file descriptor BIO: seek (1, 128), tell (3, 133), open a file by name with a mode chosen from the read/write/append flags (108, 136), set and get the descriptor (104, 105), get and set the close flag (8, 9), flush (11, 12).
- * Parameters: arg0 the BIO, cmd the command, arg the number argument, arg3 the pointer argument. Returns the command result. */
+/*
+ * Control call of the file descriptor BIO: seek (1, 128), tell (3, 133), open a file by name with
+ * a mode chosen from the read/write/append flags (108, 136), set and get the descriptor (104,
+ * 105), get and set the close flag (8, 9), flush (11, 12). Parameters: arg0 the BIO, cmd the
+ * command, arg the number argument, arg3 the pointer argument. Returns the command result.
+ */
 s32 fd_ctrl(void *bio, s32 cmd, s64 num, s32 *ptr) {
     s32 *b = bio;
     s32 ret = 1;
@@ -237,9 +244,10 @@ s32 fd_ctrl(void *bio, s32 cmd, s64 num, s32 *ptr) {
 /* localdecomp:end func_L39_00500680 */
 
 /* localdecomp:start func_L39_00500948 */
-/* Uses the file's declarations of `mp_strlen` and `fd_write`. */
-/* fd_puts: Writes a C string to the descriptor BIO (fd_write with the string length).
- * Parameters: a0 the BIO, a1 the string. */
+/*
+ * Writes a C string to the descriptor BIO (fd_write with the string length). Parameters: a0 the
+ * BIO, a1 the string. Uses the file's declarations of `mp_strlen` and `fd_write`.
+ */
 s32 fd_puts(void *bio, u8 *str) {
     return fd_write(bio, str, mp_strlen(str));
 }
@@ -250,9 +258,18 @@ s32 sce_lseek(s32, s32, s32);
 s32 mp_strcspn(char *, char *);
 extern char fd_gets_newline[];
 
-/* fd_gets: Reads a line from the descriptor: reads up to size - 1 bytes, cuts the buffer after the first newline and seeks the descriptor back to just past that line.
- * Parameters: arg0 the BIO, buf the buffer, size its size. Returns the line length, or 0. */
-s32 fd_gets(void *bio, char *buf, s32 size) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 descriptor;
+} FdNewBio;
+
+
+/*
+ * Reads a line from the descriptor: reads up to size - 1 bytes, cuts the buffer after the first
+ * newline and seeks the descriptor back to just past that line. Parameters: arg0 the BIO, buf the
+ * buffer, size its size. Returns the line length, or 0.
+ */
+s32 fd_gets(FdNewBio *bio, char *buf, s32 size) {
     s32 len;
     s32 pos;
     s32 n;
@@ -262,11 +279,11 @@ s32 fd_gets(void *bio, char *buf, s32 size) {
     if (size <= 0) {
         return 0;
     }
-    pos = sce_lseek(*(s32 *)((u8 *)bio + 0x1C), 0, 1);
+    pos = sce_lseek(bio->descriptor, 0, 1);
     if (pos == -1) {
         return 0;
     }
-    if (sce_read(*(s32 *)((u8 *)bio + 0x1C), buf, size - 1) <= 0) {
+    if (sce_read(bio->descriptor, buf, size - 1) <= 0) {
         return 0;
     }
     n = mp_strcspn(buf, fd_gets_newline);
@@ -277,7 +294,7 @@ s32 fd_gets(void *bio, char *buf, s32 size) {
     if (buf[0] != 0) {
         len = mp_strlen(buf);
     }
-    if (sce_lseek(*(s32 *)((u8 *)bio + 0x1C), pos + n, 0) == -1) {
+    if (sce_lseek(bio->descriptor, pos + n, 0) == -1) {
         len = 0;
     }
     return len;

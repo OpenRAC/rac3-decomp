@@ -12,5 +12,9 @@
 #define font_string_width_004127E8 func_0038E548_004127E8
 #undef font_string_width_00412810
 #define font_string_width_00412810 func_0038E548_00412810
+#undef font_colour_codes_enable_004126C8
+#define font_colour_codes_enable_004126C8 func_L01_0040FDE0_004126C8
+#undef font_colour_codes_enable_004126E8
+#define font_colour_codes_enable_004126E8 func_L01_0040FDE0_004126E8
 
 #endif

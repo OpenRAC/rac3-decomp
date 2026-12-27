@@ -33,8 +33,7 @@ extern void *func_00184FF8(void *, const void *, s32);
 extern void voice_wait_scratch(void);
 
 /* localdecomp:start voice_prepare_encoder_memory */
-/* voice_prepare_encoder_memory: In mode 4, upload the first VU program and stage its scratchpad
- * tables. Return 0. */
+/* In mode 4, upload the first VU program and stage its scratchpad tables. Return 0. */
 s32 voice_prepare_encoder_memory(void) {
     if (voice_vu_mode == 4) {
         voice_load_vu_program(voice_program_cached);
@@ -47,8 +46,10 @@ s32 voice_prepare_encoder_memory(void) {
 }
 /* localdecomp:end voice_prepare_encoder_memory */
 /* localdecomp:start voice_prepare_decoder_memory */
-/* voice_prepare_decoder_memory: Stage the second VU program in mode 4 and copy the saved state
- * into the work area of voice. Return 0. */
+/*
+ * Stage the second VU program in mode 4 and copy the saved state into the work area of voice.
+ * Return 0.
+ */
 s32 voice_prepare_decoder_memory(VoiceDecoderStorageOwner *voice) {
     if (voice_vu_mode == 4) {
         voice_load_second_vu_program(voice_program_cached);
@@ -62,19 +63,19 @@ s32 voice_prepare_decoder_memory(VoiceDecoderStorageOwner *voice) {
 }
 /* localdecomp:end voice_prepare_decoder_memory */
 
-extern void *func_00184FF8(void *, const void *, s32);
 
 /* localdecomp:start voice_save_decoder_state */
-/* voice_save_decoder_state: Save all three decoders after mixing. Copy 0x3210 bytes from the
- * shared work area back to the allocation held by left. center and right are unused. */
+/*
+ * Save all three decoders after mixing. Copy 0x3210 bytes from the shared work area back to the
+ * allocation held by left. center and right are unused.
+ */
 void voice_save_decoder_state(DecoderHandle *left, DecoderHandle *center, DecoderHandle *right) {
     func_00184FF8(left->state->allocation, left->state->base, 0x3210);
 }
 /* localdecomp:end voice_save_decoder_state */
 
 /* localdecomp:start voice_complex_energy */
-/* voice_complex_energy: Write count squared magnitudes to energy from the real and imaginary
- * components. */
+/* Write count squared magnitudes to energy from the real and imaginary components. */
 void voice_complex_energy(const f32 *real, const f32 *imag, s32 count, f32 *energy) {
     while (count > 0) {
         *energy++ = *real * *real + *imag * *imag;
@@ -86,7 +87,7 @@ void voice_complex_energy(const f32 *real, const f32 *imag, s32 count, f32 *ener
 /* localdecomp:end voice_complex_energy */
 
 /* localdecomp:start voice_scale_vector */
-/* voice_scale_vector: Multiply count values from src by scale and write them to dst. */
+/* Multiply count values from src by scale and write them to dst. */
 void voice_scale_vector(const f32 *src, s32 count, f32 scale, f32 *dst) {
     while (count-- > 0) {
         *dst++ = *src++ * scale;
@@ -95,7 +96,7 @@ void voice_scale_vector(const f32 *src, s32 count, f32 scale, f32 *dst) {
 /* localdecomp:end voice_scale_vector */
 
 /* localdecomp:start voice_find_peak */
-/* voice_find_peak: Write the index and value of the first maximum in count samples of data. */
+/* Write the index and value of the first maximum in count samples of data. */
 void voice_find_peak(f32 *data, s32 count, s32 *index, f32 *value) {
     f32 best = *data++;
     s32 position = 0;

@@ -2,62 +2,20 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_SCREEN_DRAW_MESSAGE_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SAVE_SAVE_SCREEN_DRAW_MESSAGE_H
 
-#undef disc_toc
-#define disc_toc D_00160C40_003B7B58
-#undef save_card_step_003B8040
-#define save_card_step_003B8040 D_001D4CE8_003B8040
 #undef save_card_step_003B8390
 #define save_card_step_003B8390 D_001D4CE8_003B8390
 #undef save_card_step_003B87E8
 #define save_card_step_003B87E8 D_001D4CE8_003B87E8
-#undef hero_pad_003B7C90
-#define hero_pad_003B7C90 D_001D52FC_003B7C90
-#undef hero_pad_003B87E8
-#define hero_pad_003B87E8 D_001D52FC_003B87E8
-#undef front_end_active_003B6DB0
-#define front_end_active_003B6DB0 D_001D5BDC_003B6DB0
-#undef front_end_active_003B7B58
-#define front_end_active_003B7B58 D_001D5BDC_003B7B58
-#undef front_end_active_003B7C90
-#define front_end_active_003B7C90 D_001D5BDC_003B7C90
-#undef front_end_active_003B8040
-#define front_end_active_003B8040 D_001D5BDC_003B8040
+#undef hero_pad
+#define hero_pad D_001D52FC_003B87E8
 #undef front_end_active_003B8390
 #define front_end_active_003B8390 D_001D5BDC_003B8390
 #undef front_end_active_003B87E8
 #define front_end_active_003B87E8 D_001D5BDC_003B87E8
-#undef save_screen_mode_003B6E78
-#define save_screen_mode_003B6E78 D_001D8A18_003B6E78
-#undef save_screen_mode_003B7640
-#define save_screen_mode_003B7640 D_001D8A18_003B7640
-#undef save_card_next_step_g
-#define save_card_next_step_g D_001D8A40_g
-#undef save_slot_action_handlers_003B7C90
-#define save_slot_action_handlers_003B7C90 D_001D8A4C_003B7C90
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef save_card_is_load_003B8390
 #define save_card_is_load_003B8390 D_001D9FA0_003B8390
 #undef save_card_is_load_003B87E8
 #define save_card_is_load_003B87E8 D_001D9FA0_003B87E8
-#undef memory_card_state
-#define memory_card_state D_142430
-#undef gui_empty_screen_get_003B7C90
-#define gui_empty_screen_get_003B7C90 func_00381BD0_003B7C90
-#undef gui_empty_screen_ensure_003B8040
-#define gui_empty_screen_ensure_003B8040 func_00381C18_003B8040
-#undef main_menu_screen_003B7C90
-#define main_menu_screen_003B7C90 func_003B5388_003B7C90
-#undef main_menu_screen_get_with_arg_003B8040
-#define main_menu_screen_get_with_arg_003B8040 func_003B53E0_003B8040
-#undef save_screen_start_card_work
-#define save_screen_start_card_work func_003B7ED8_003B8040
-#undef gui_screen_stop_003B7C90
-#define gui_screen_stop_003B7C90 func_003E73B0_003B7C90
-#undef gui_screen_queue_next_003B7C90
-#define gui_screen_queue_next_003B7C90 func_003E8780_003B7C90
-#undef gui_sprite_create
-#define gui_sprite_create func_003E94F0_003B6F48
 #undef libc_sprintf
 #define libc_sprintf func_11B2E8
 

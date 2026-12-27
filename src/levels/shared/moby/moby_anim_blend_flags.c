@@ -2,10 +2,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L01_00444F38 */
-typedef struct { u8 pad0[0x11]; u8 count; } MobyAnimSequence;
-typedef struct { u8 pad0[0x48]; MobyAnimSequence *anims[1]; } MobyAnimClass;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x11];
+    /* 0x11 */ u8 count;
+} MobyAnimSequence;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x48];
+    /* 0x48 */ MobyAnimSequence *anims[1];
+} MobyAnimClass;
 typedef struct {
     u8 pad0[0x24];
     MobyAnimClass *cls;
@@ -17,32 +26,31 @@ typedef struct {
     f32 blend_t;
     f32 blend_scale;
     f32 blend_rate;
-    s32 w50;
-    s32 w54;
+    s32 anim_layer;
+    s32 first_joint_layer;
     u8 pad58[0x60 - 0x58];
-    u8 b60;
+    u8 anim_flags;
     u8 pad61[0x6C - 0x61];
     u8 anim_count;
     u8 pad6D[0x7E - 0x6D];
-    u8 b7E;
+    u8 armor_tint;
     u8 pad7F[0x80 - 0x7F];
     f32 pose[4];
     u8 pad90[0xA9 - 0x90];
-    u8 bA9;
+    u8 anim_prev2;
 } AnimBlendMoby;
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec4_444F38;
 
-extern Vec4_444F38 anim_pose_slot_positions[];
+extern Vec4 anim_pose_slot_positions[];
 extern void moby_anim_cut(AnimBlendMoby *);
 extern void moby_play_triggers_until(AnimBlendMoby *, s32, u16);
 extern s32 anim_pose_slot_claim(AnimBlendMoby *);
 extern void capture_moby_blend_pose(AnimBlendMoby *, s32);
 extern void moby_anim_keys(AnimBlendMoby *);
 
-/* moby_anim_blend_flags: moby_anim_blend with a flags argument (1: bit 8 of the pose slot, 2: bit 9,
- * 4: force a new pose slot, 8: skip `moby_play_triggers_until`, 0x10: set b7E bit 4). */
+/*
+ * moby_anim_blend with a flags argument (1: bit 8 of the pose slot, 2: bit 9, 4: force a new pose
+ * slot, 8: skip `moby_play_triggers_until`, 0x10: set b7E bit 4).
+ */
 void moby_anim_blend_flags(AnimBlendMoby *moby, s32 sequence, s32 key, s32 ticks, s32 flags) {
     s32 pose_slot;
     s32 slot_flags;
@@ -54,7 +62,7 @@ void moby_anim_blend_flags(AnimBlendMoby *moby, s32 sequence, s32 key, s32 ticks
     if ((u32)(key - 1) < 10 && (flags & 8) == 0) {
         moby_play_triggers_until(moby, sequence, (u16)(key - 1));
     }
-    if (moby->blend_t > 0.025f || moby->w50 != 0 || moby->w54 != 0 || (flags & 4) != 0) {
+    if (moby->blend_t > 0.025f || moby->anim_layer != 0 || moby->first_joint_layer != 0 || (flags & 4) != 0) {
         pose_slot = anim_pose_slot_claim(moby);
         if (pose_slot >= 0) {
             slot_flags = pose_slot;
@@ -65,9 +73,9 @@ void moby_anim_blend_flags(AnimBlendMoby *moby, s32 sequence, s32 key, s32 ticks
                 slot_flags |= 0x200;
             }
             capture_moby_blend_pose(moby, slot_flags);
-            anim_pose_slot_positions[pose_slot] = *(Vec4_444F38 *)moby->pose;
+            anim_pose_slot_positions[pose_slot] = *(Vec4 *)moby->pose;
             if (moby->anim_prev != 0xFF) {
-                moby->bA9 = moby->anim_prev;
+                moby->anim_prev2 = moby->anim_prev;
             }
             moby->anim_prev = 0xFF;
             moby->anim_cur = pose_slot;
@@ -76,39 +84,39 @@ void moby_anim_blend_flags(AnimBlendMoby *moby, s32 sequence, s32 key, s32 ticks
     moby->key = key;
     moby->sequence = sequence;
     moby_anim_keys(moby);
-    moby->b60 &= ~2;
+    moby->anim_flags &= ~2;
     moby->blend_scale = 1.0f;
     moby->blend_t = 0.0f;
     moby->blend_rate = 1.0f / (f32)ticks;
-    moby->anim_count = ((MobyAnimSequence *)moby->cls->anims[sequence])->count;
+    moby->anim_count = moby->cls->anims[sequence]->count;
     if (flags & 0x10) {
-        moby->b7E |= 4;
+        moby->armor_tint |= 4;
     } else {
-        moby->b7E &= ~4;
+        moby->armor_tint &= ~4;
     }
 }
 /* localdecomp:end func_L01_00444F38 */
 
 /* localdecomp:start func_L01_004450F0 */
 /* from rac2-decomp's func_002A7750, renamed */
-void moby_set_state(u8 *moby,s32 state,s32 substate) {
- u8 previous=moby[0x20];moby[0x20]=(u8)state;moby[0x94]=previous;*(short *)(moby+0x96)=0;
- moby[0xbe]&=~1;
- if(substate!=-1){moby[0x95]=(u8)substate;moby[0xbe]&=~2;}
+void moby_set_state(struct Moby *moby,s32 state,s32 substate) {
+ u8 previous=moby->state;moby->state=state;moby->prev_state=previous;moby->state_time=0;
+ moby->pending_flags&=~1;
+ if(substate!=-1){moby->behavior=substate;moby->pending_flags&=~2;}
 }
 /* localdecomp:end func_L01_004450F0 */
 
 /* localdecomp:start func_L01_00445130 */
 /* Like moby_set_state, but does nothing if the moby is already in that state. */
-void moby_change_state(u8 *moby, s32 state, s32 substate) {
-    if (moby[0x20] != state) {
-        moby[0x94] = moby[0x20];
-        moby[0x20] = state;
-        *(s16 *)(moby + 0x96) = 0;
-        moby[0xBE] &= 0xFE;
+void moby_change_state(struct Moby *moby, s32 state, s32 substate) {
+    if (moby->state != state) {
+        moby->prev_state = moby->state;
+        moby->state = state;
+        moby->state_time = 0;
+        moby->pending_flags &= 0xFE;
         if (substate != -1) {
-            moby[0x95] = substate;
-            moby[0xBE] &= 0xFD;
+            moby->behavior = substate;
+            moby->pending_flags &= 0xFD;
         }
     }
 }
@@ -116,17 +124,17 @@ void moby_change_state(u8 *moby, s32 state, s32 substate) {
 
 /* localdecomp:start func_L01_00445170 */
 /* Sets the moby's sub-state byte and clears the bit that marks it as entered. */
-void moby_set_substate(u8 *moby, u8 substate) {
-    moby[149] = substate;
-    moby[190] &= ~2;
+void moby_set_substate(struct Moby *moby, u8 substate) {
+    moby->behavior = substate;
+    moby->pending_flags &= ~2;
 }
 /* localdecomp:end func_L01_00445170 */
 
 /* localdecomp:start func_L01_00445188 */
 /* Sets the moby's phase byte and clears the bit that marks it as entered. */
-void moby_set_phase(u8 *moby, u8 phase) {
-    moby[188] = phase;
-    moby[190] &= ~0x20;
+void moby_set_phase(struct Moby *moby, u8 phase) {
+    moby->class_byte = phase;
+    moby->pending_flags &= ~0x20;
 }
 /* localdecomp:end func_L01_00445188 */
 
@@ -159,14 +167,13 @@ f32 scalar_cubic(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
 /* localdecomp:end func_L01_004451D0 */
 
 /* localdecomp:start func_L01_00445208 */
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) Vec_445208;
 
-/* vec_cubic: a point on a cubic curve of vectors, start at t 0 and end at t 1 (bow and far
- * shape it between); the Spitting Hydra lays its arcs' points on it. Per axis as 0x4451D0,
- * with the three coefficients in locals that every axis reuses. */
-void vec_cubic(f32 t, Vec_445208 *out, Vec_445208 *start, Vec_445208 *end, Vec_445208 *bow, Vec_445208 *far) {
+/*
+ * A point on a cubic curve of vectors, start at t 0 and end at t 1 (bow and far shape it between);
+ * the Spitting Hydra lays its arcs' points on it. Per axis as 0x4451D0, with the three
+ * coefficients in locals that every axis reuses.
+ */
+void vec_cubic(f32 t, vu0_v4 *out, vu0_v4 *start, vu0_v4 *end, vu0_v4 *bow, vu0_v4 *far) {
     f32 t2;
     f32 t3;
     f32 a;

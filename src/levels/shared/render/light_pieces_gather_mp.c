@@ -3,35 +3,31 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L39_0059EEB8 */
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
-    u128_t q;
+    vu0_q q;
 } V_0059EEB8;
 typedef struct {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    s16 h6;
-    s16 h8;
-    s16 hA;
+    s16 unk_00;
+    s16 unk_02;
+    s16 unk_04;
+    s16 unk_06;
+    s16 unk_08;
+    s16 unk_0A;
     s16 *buf;
     s32 used;
     char pad14[0x30 - 0x14];
 } PointLightPieceListsMp;
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    V_0059EEB8 v10;
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
+    V_0059EEB8 unk_10;
 } PointLightMp;
-typedef struct {
-    u8 pad0[0x1A];
-    u16 h1A;
-    u8 pad1C[4];
-} LitTieBoundsMp;
 
 extern s32 *local_player_count_ptr;
 __asm__(".extern D_00241120, 16");
@@ -58,32 +54,32 @@ void light_pieces_gather_mp(s32 light_index)
     s32 i;
     s32 j;
 
-    pv = &light->v10;
+    pv = &light->unk_10;
     v[0] = *pv;
     cursor = lists->buf;
     end = cursor + 0x200;
     if (cursor < end) {
-        lists->h0 = 0;
-        cursor = light_pieces_gather_ties(cursor, end, light_index, &light->v10);
-        lists->h2 = (cursor - lists->buf);
+        lists->unk_00 = 0;
+        cursor = light_pieces_gather_ties(cursor, end, light_index, &light->unk_10);
+        lists->unk_02 = (cursor - lists->buf);
         if (*local_player_count_ptr >= 2) {
             for (i = 1; i < *local_player_count_ptr; i++) {
                 LitTieBoundsMp *dst = tie_bounds_views[i];
-                s16 *p = lists->buf + lists->h0;
-                for (j = 0; j < lists->h2; j++) {
+                s16 *p = lists->buf + lists->unk_00;
+                for (j = 0; j < lists->unk_02; j++) {
                     s16 k = *p++;
-                    dst[k].h1A = tie_bounds[k].h1A;
+                    dst[k].unk_1A = tie_bounds[k].unk_1A;
                 }
             }
         }
         if (cursor < end) {
-            lists->h4 = (cursor - lists->buf);
-            cursor = light_pieces_gather_shrubs(cursor, end, light_index, &light->v10);
-            lists->h6 = (cursor - lists->buf) - lists->h4;
+            lists->unk_04 = (cursor - lists->buf);
+            cursor = light_pieces_gather_shrubs(cursor, end, light_index, &light->unk_10);
+            lists->unk_06 = (cursor - lists->buf) - lists->unk_04;
             if (cursor < end) {
-                lists->h8 = (cursor - lists->buf);
-                cursor = light_pieces_gather_tfrags(cursor, end, light_index, &light->v10);
-                lists->hA = (cursor - lists->buf) - lists->h8;
+                lists->unk_08 = (cursor - lists->buf);
+                cursor = light_pieces_gather_tfrags(cursor, end, light_index, &light->unk_10);
+                lists->unk_0A = (cursor - lists->buf) - lists->unk_08;
             }
         }
     }

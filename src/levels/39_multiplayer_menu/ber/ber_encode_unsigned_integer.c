@@ -1,18 +1,19 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/ber_types.h"
 
 /* declared by functions of L39_0050DE78.c, which this file was cut from */
-typedef struct {
-    u8 *data;
-    u32 remaining;
-} Cursor;
 
 /* localdecomp:start func_L39_0050DFA0 */
 extern s32 cert_list_add_checked(void *, u32, u32, u8 *, u32);
 extern u8 ber_zero_byte[];
 
-/* ber_encode_unsigned_integer: Encodes an unsigned INTEGER from its big endian bytes: leading zeros are dropped, and a zero byte is added in front when the top bit would make it negative (or the value is empty).
- * Parameters: a0 the output, a1 and a2 the type and flag, in the bytes (data, count). */
+/*
+ * Encodes an unsigned INTEGER from its big endian bytes: leading zeros are dropped, and a zero
+ * byte is added in front when the top bit would make it negative (or the value is empty).
+ * Parameters: a0 the output, a1 and a2 the type and flag, in the bytes (data, count).
+ */
 s32 ber_encode_unsigned_integer(void *out, u32 type, u32 flag, const Cursor *value)
 {
     Cursor c;
@@ -37,8 +38,12 @@ LINKER_REMNANT("asm/levels", func_L39_0050E080);
 /* localdecomp:start func_L39_0050E0C8 */
 extern s32 days_in_month_from_january[];
 
-/* utc_time_from_seconds: Formats a time in seconds since 1970 as a 13 byte UTCTime string (YYMMDDHHMMSSZ). The year is found by taking 365 or 366 days off in turn, then the month and day. Years of 2070 or later give 0x804.
- * Parameters: out receives the text, outlen its length (13), t the seconds. Returns 0 or 0x804. */
+/*
+ * Formats a time in seconds since 1970 as a 13 byte UTCTime string (YYMMDDHHMMSSZ). The year is
+ * found by taking 365 or 366 days off in turn, then the month and day. Years of 2070 or later give
+ * 0x804. Parameters: out receives the text, outlen its length (13), t the seconds. Returns 0 or
+ * 0x804.
+ */
 s32 utc_time_from_seconds(u8 *out, s32 *outlen, u32 seconds) {
     s32 year;
     s8 leap;
@@ -103,8 +108,11 @@ s32 utc_time_from_seconds(u8 *out, s32 *outlen, u32 seconds) {
 /* localdecomp:start func_L39_0050E330 */
 extern s32 days_in_month_by_number[];
 
-/* utc_time_to_seconds: Parses a UTCTime string (YYMMDDHHMM[SS] then Z or +/-HHMM) into seconds since 1970, checking every field and applying the zone offset. A bad string gives 0x801.
- * Parameters: out receives the seconds, str the text, len its length. */
+/*
+ * Parses a UTCTime string (YYMMDDHHMM[SS] then Z or +/-HHMM) into seconds since 1970, checking
+ * every field and applying the zone offset. A bad string gives 0x801. Parameters: out receives the
+ * seconds, str the text, len its length.
+ */
 s32 utc_time_to_seconds(u32 *out, u8 *str, s32 len)
 {
     s32 tzMin = 0;
@@ -228,9 +236,13 @@ typedef struct {
     s16 zone;
 } DateRecord;
 
-/* generalized_time_format: Formats a date record as a GeneralizedTime string (YYYYMMDDHHMMSS, an optional fraction of up to six digits with trailing zeros removed, then Z) after validating it with `date_record_normalise_to_utc`.
- * Parameters: out the 26 byte buffer, outLen receives the length, in the date record. Returns 0 or the validation error. */
-s32 generalized_time_format(u8 *out, s32 *outLen, DateRecord *in)
+/*
+ * Formats a date record as a GeneralizedTime string (YYYYMMDDHHMMSS, an optional fraction of up to
+ * six digits with trailing zeros removed, then Z) after validating it with
+ * `date_record_normalise_to_utc`. Parameters: out the 26 byte buffer, outLen receives the length,
+ * in the date record. Returns 0 or the validation error.
+ */
+s32 generalized_time_format(struct GeneralizedTimeFormatRecord *out, s32 *outLen, DateRecord *in)
 {
     s32 status;
     s32 len;
@@ -239,35 +251,35 @@ s32 generalized_time_format(u8 *out, s32 *outLen, DateRecord *in)
     status = date_record_normalise_to_utc(in);
     if (status != 0) return status;
 
-    out[0] = in->year / 1000 + '0';
-    out[1] = in->year % 1000 / 100 + '0';
-    out[2] = in->year % 100 / 10 + '0';
-    out[3] = in->year % 10 + '0';
-    out[4] = in->month / 10 + '0';
-    out[5] = in->month % 10 + '0';
-    out[6] = in->day / 10 + '0';
-    out[7] = in->day % 10 + '0';
-    out[8] = in->hour / 10 + '0';
-    out[9] = in->hour % 10 + '0';
-    out[10] = in->minute / 10 + '0';
-    out[11] = in->minute % 10 + '0';
-    out[12] = in->second / 10 + '0';
-    out[13] = in->second % 10 + '0';
+    out->unk_00 = in->year / 1000 + '0';
+    out->unk_01 = in->year % 1000 / 100 + '0';
+    out->unk_02 = in->year % 100 / 10 + '0';
+    out->unk_03 = in->year % 10 + '0';
+    out->unk_04 = in->month / 10 + '0';
+    out->unk_05 = in->month % 10 + '0';
+    out->unk_06 = in->day / 10 + '0';
+    out->unk_07 = in->day % 10 + '0';
+    out->unk_08 = in->hour / 10 + '0';
+    out->unk_09 = in->hour % 10 + '0';
+    out->unk_0A = in->minute / 10 + '0';
+    out->unk_0B = in->minute % 10 + '0';
+    out->unk_0C = in->second / 10 + '0';
+    out->unk_0D = in->second % 10 + '0';
     len = 14;
     if (in->micro != 0) {
-        out[14] = '.';
-        out[15] = in->micro / 100000 + '0';
-        out[16] = in->micro % 100000 / 10000 + '0';
-        out[17] = in->micro % 10000 / 1000 + '0';
-        out[18] = in->micro % 1000 / 100 + '0';
-        out[19] = in->micro % 100 / 10 + '0';
-        out[20] = in->micro % 10 + '0';
+        out->unk_0E = '.';
+        out->unk_0F = in->micro / 100000 + '0';
+        out->unk_10 = in->micro % 100000 / 10000 + '0';
+        out->unk_11 = in->micro % 10000 / 1000 + '0';
+        out->unk_12 = in->micro % 1000 / 100 + '0';
+        out->unk_13 = in->micro % 100 / 10 + '0';
+        out->unk_14 = in->micro % 10 + '0';
         len = 21;
-        while (out[len - 1] == '0') {
+        while (((u8 *)out)[len - 1] == '0') {
             len--;
         }
     }
-    out[len++] = 'Z';
+    ((u8 *)out)[len++] = 'Z';
     *outLen = len;
     return 0;
 }

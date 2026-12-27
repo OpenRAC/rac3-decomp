@@ -1,14 +1,7 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/moby/get_moby_color.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void refresh_moby_spatial_bounds_from_basis(void *);
 extern void moby_update_bounds();
 extern void refresh_moby_spatial_bounds_from_basis();
@@ -21,7 +14,6 @@ extern void upload_used_moby_textures();
 extern void moby_anim_proc();
 extern void *moby_draw_submit(s32, void *, s32, s32);
 extern void capture_moby_blend_pose();
-extern void get_moby_color(s32, s32 *, s32 *, s32 *);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/boot_elf/handwritten", func_003C7368);

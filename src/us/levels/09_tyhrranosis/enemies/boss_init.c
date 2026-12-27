@@ -1,119 +1,119 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
+#include "pvars/tyhrranosis.h"
+#include "structs/shared_gameplay_records.h"
 
-/* NTSC-U counterpart of func_L09_003BBB58 (src/levels/09_tyhrranosis/L09_003B8580.c) */
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/moby.h"
 extern u8 story_flags_us[];
 extern u8 *moby_array_base_tyhrranosis_us;
-extern void func_00399F90(void);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void objectives_refresh_all_us(void);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_set_phase(u8 *, u8);
 
 /* localdecomp:start func_L09_003BA2E0 */
-extern u8 *moby_array_base_tyhrranosis_us;
 __asm__(".extern D_L09_001E011C, 16");
-extern u8 story_flags_us[];
-extern void func_00399F90(void);
-extern void func_00388440(void *, s32, s32);
+extern void fill_words_us(void *, s32, s32);
 extern void joint_layer_hook(void *, s32, void *);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_set_phase(u8 *, u8);
 
-s32 boss_init(u8 *a0) {
-    u8 *p;
+/* One-time set-up of the boss while its state is still 0: fills its enemy data, walker settings
+   and joint layers, scales its health by a percentage (probably chosen by the attempt number) and
+   attaches the weapon. Returns 1 if it ran, 0 if the boss was already set up. */
+s32 boss_init_us(struct Moby *a0) {
+    struct BossVars *p;
     u8 *e;
-    u8 *g;
+    struct StoryFlag *g;
     s32 i;
-    if (a0[0x20] != 0) {
+    if (a0->state != 0) {
         return 0;
     }
-    p = *(u8 **)(a0 + 0x68);
-    *(s16 *)(p + 0x108) = 0;
-    *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
-    *(u16 *)(a0 + 0x34) |= 0x2004;
-    a0[0x30] = *(s16 *)(a0 + 0x32) = 200;
-    *(f32 *)(p + 0x100) = 0.5f;
-    *(f32 *)(p + 0x104) = 0.5f;
-    *(f32 *)(p + 0x10C) = 0.15f;
-    p[0x118] = 0xFF;
-    p[0xE1] = 0xFF;
-    p[0xE2] = 4;
-    p[0xE0] = 0x16;
-    p[0xE6] = 4;
-    p[0x14B] = 0xFF;
-    p[0x142] = 6;
-    p[0x143] = 0x10;
-    p[0x147] = 1;
-    *(f32 *)(p + 0x12C) = 0.05f;
-    *(f32 *)(p + 0x194) = 1.5f;
-    *(s32 *)(p + 0xEC) = 0;
-    *(s32 *)(p + 0xF0) = 0;
-    *(s32 *)(p + 0xF4) = 0;
-    *(s32 *)(p + 0xF8) = 0;
-    *(s32 *)(p + 0xFC) = 0;
-    p[0x148] = 0;
-    p[0x149] = 0;
-    p[0x14A] = 0;
-    *(f32 *)(p + 0x190) = 1.0f;
-    *(f32 *)(p + 0x198) = 1.0f;
-    *(f32 *)(p + 0x19C) = 1.0f;
-    *(f32 *)(p + 0x1A0) = 1.30899692f;
-    *(f32 *)(p + 0x1C0) = 1.04719758f;
-    *(f32 *)(p + 0x1BC) = 0.0027222223579883575f;
-    *(f32 *)(p + 0x1C4) = 1.0f;
-    *(s32 *)(p + 0x1C8) |= 2;
-    *(f32 *)(p + 0x40) = 2.5f;
-    p[0x39] = 1;
-    p[0x3E] = 3;
-    p[0x3F] = 0;
-    p[0x64] = 0;
-    if (*(s16 *)(p + 0x34) == 0 || *(f32 *)(p + 0x30) <= *(f32 *)(p + 0xEC)) {
-        *(s16 *)(p + 0x34) = 500;
-        *(f32 *)(p + 0x30) = 500.0f;
+    p = a0->pvar;
+    p->unk_108 = 0;
+    a0->collision = a0->pclass->collision;
+    a0->mode_flags |= 0x2004;
+    a0->update_dist = a0->draw_dist = 200;
+    p->unk_100 = 0.5f;
+    p->unk_104 = 0.5f;
+    p->unk_10C = 0.15f;
+    p->unk_118 = 0xFF;
+    p->unk_E1 = 0xFF;
+    p->unk_E2 = 4;
+    p->unk_E0 = 0x16;
+    p->unk_E6 = 4;
+    p->unk_14B = 0xFF;
+    p->unk_142 = 6;
+    p->unk_143 = 0x10;
+    p->unk_147 = 1;
+    p->unk_12C = 0.05f;
+    p->unk_194 = 1.5f;
+    p->unk_EC = 0;
+    p->unk_F0 = 0;
+    p->unk_F4 = 0;
+    p->unk_F8 = 0;
+    p->unk_FC = 0;
+    p->unk_148 = 0;
+    p->unk_149 = 0;
+    p->unk_14A = 0;
+    p->unk_190 = 1.0f;
+    p->unk_198 = 1.0f;
+    p->unk_19C = 1.0f;
+    p->unk_1A0 = 1.30899692f;
+    p->unk_1C0 = 1.04719758f;
+    p->unk_1BC = 0.0027222223579883575f;
+    p->unk_1C4 = 1.0f;
+    p->unk_1C8 |= 2;
+    p->damage.aim_height = 2.5f;
+    p->damage.unk_09 = 1;
+    p->damage.life_state = 3;
+    p->damage.unk_0F = 0;
+    p->damage.unk_34 = 0;
+    if (p->damage.max_health == 0 || p->damage.health <= *(f32 *)&p->unk_EC) {
+        p->damage.max_health = 500;
+        p->damage.health = 500.0f;
     }
     g = story_flags_us;
-    if (g[0x3C] == 0) {
-        g[0x3C] |= 1;
-        func_00399F90();
+    if (g->unk_3C == 0) {
+        g->unk_3C |= 1;
+        objectives_refresh_all_us();
     }
     for (i = 0; i < 8; i++) {
         if ((u32)i < 8 && ((story_flags_us[0x3C] >> i) & 1)) {
-            *(f32 *)(p + 0x30) = *(f32 *)(p + 0x30) * ((f32)(p + i)[0xD44] * 0.01f);
-            *(s16 *)(p + 0x34) = *(f32 *)(p + 0x30);
+            p->damage.health = p->damage.health * ((f32)((u8 *)p + i)[0xD44] * 0.01f);
+            p->damage.max_health = p->damage.health;
             break;
         }
     }
-    if (p[0x44] == 0) {
-        p[0x44] = 3;
+    if (p->damage.damage == 0) {
+        p->damage.damage = 3;
     }
-    if (p[0x45] == 0) {
-        p[0x45] = 2;
+    if (p->damage.damage2 == 0) {
+        p->damage.damage2 = 2;
     }
-    if (p[0x46] == 0) {
-        p[0x46] = 5;
+    if (p->damage.unk_16 == 0) {
+        p->damage.unk_16 = 5;
     }
-    p[0x58] = 0x28;
-    p[0x5A] = 0x60;
-    func_00388440(p + 0x280, 0, 0x480);
-    func_00388440(p + 0xB80, 0, 0x80);
-    func_00388440(p + 0xC00, 0, 0x40);
-    joint_layer_hook(a0, 0x33, p + 0xC00);
-    func_00388440(p + 0xC40, 0, 0x40);
-    joint_layer_hook(a0, 0x32, p + 0xC40);
-    e = moby_array_base_tyhrranosis_us + (*(s32 *)(p + 0xCD0) << 8);
+    p->damage.unk_28 = 0x28;
+    p->damage.unk_2A = 0x60;
+    fill_words_us(p->unk_280, 0, 0x480);
+    fill_words_us(&p->layer_B80, 0, 0x80);
+    fill_words_us(&p->layer_C00, 0, 0x40);
+    joint_layer_hook(a0, 0x33, &p->layer_C00);
+    fill_words_us(&p->layer_C00.rotation, 0, 0x40);
+    joint_layer_hook(a0, 0x32, &p->layer_C00.rotation);
+    e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
     if (e != 0) {
-        func_003BE4F0(e, 0, 0, 0);
-        p[0xD2C] = 1;
+        moby_anim_blend_us(e, 0, 0, 0);
+        p->unk_D2C = 1;
     }
-    p[0xD40] = 1;
-    *(s16 *)(p + 0xD32) = 7200;
-    p[0xD41] = 0;
-    p[0xD43] = *(f32 *)(p + 0x30) / 250.0f - 1.0f;
-    func_003BE4F0(a0, 8, 0, 0);
+    p->unk_D40 = 1;
+    p->timer = 7200;
+    p->unk_D41 = 0;
+    p->unk_D43 = p->damage.health / 250.0f - 1.0f;
+    moby_anim_blend_us(a0, 8, 0, 0);
     moby_set_state(a0, 1, 0);
     moby_set_phase(a0, 0);
     return 1;

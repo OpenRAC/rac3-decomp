@@ -1,6 +1,5 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_05.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l05_001e2680.h"
 #include "names/variants/levels/shared/render/arc_l05_ribbon_draw.h"
@@ -11,10 +10,10 @@ typedef struct {
     vu0_v4 p[4];
     s32 c[4];
     f32 uv[4][2];
-    unsigned long t70;
-    unsigned long t78;
-    unsigned long t80;
-    unsigned long t88;
+    unsigned long unk_70;
+    unsigned long tex0;
+    unsigned long unk_80;
+    unsigned long unk_88;
 } ArcRibbonQuad;
 
 extern s32 rand_int(s32, s32);
@@ -44,16 +43,16 @@ void arc_l05_ribbon_draw(s32 a0, s32 blend, vu0_v4 *points, s32 count) {
 
     r = rand_int(0, 0xFF);
     colour = 0x80000000 | (r << 16) | (rand_int(0, 0xFF) << 8);
-    core.t78 = fx_tex0(0x2B);
-    core.t88 = ((unsigned long)blend << 32) | 0x68;
-    core.t80 = 0xFF9000000260;
+    core.tex0 = fx_tex0(0x2B);
+    core.unk_88 = ((unsigned long)blend << 32) | 0x68;
+    core.unk_80 = 0xFF9000000260;
     core.c[1] = 0x7FFFFFFF;
     core.c[0] = 0x7FFFFFFF;
-    core.t70 = 0;
-    glow.t78 = fx_tex0(0x2B);
-    glow.t70 = 0;
-    glow.t80 = 0xFF9000000260;
-    glow.t88 = ((unsigned long)(blend / 3) << 32) | 0x68;
+    core.unk_70 = 0;
+    glow.tex0 = fx_tex0(0x2B);
+    glow.unk_70 = 0;
+    glow.unk_80 = 0xFF9000000260;
+    glow.unk_88 = ((unsigned long)(blend / 3) << 32) | 0x68;
     core.c[1] = colour;
     glow.c[0] = colour;
     *(vu0_q *)&core_half = 0;

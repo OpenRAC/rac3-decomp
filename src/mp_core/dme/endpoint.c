@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_dme_item.h"
 #include "structs/mp_dme.h"
 #include "structs/mp_dme_transport.h"
 #include "structs/mp_socket.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void dme_register_peer_transport(void);
@@ -11,8 +13,7 @@ extern s32 dme_endpoint_accept(DmeEndpointState *ctx, DmeRemote *conn);
 
 /* localdecomp:start dme_register_peer_transport */
 extern void dme_init_transport_api(void);
-/* dme_register_peer_transport: Install the endpoint operations used by peer services at network
- * startup. */
+/* Install the endpoint operations used by peer services at network startup. */
 void dme_register_peer_transport(void)
 {
     dme_init_transport_api();
@@ -20,41 +21,9 @@ void dme_register_peer_transport(void)
 /* localdecomp:end dme_register_peer_transport */
 
 /* localdecomp:start dme_init_transport_api */
-/* PeerTransportApi (structs/mp_dme_item.h) with every slot named; 0x58 is never set here.
-   The slots hold functions of several types, so they are plain pointers; the functions
-   keep the prototypes of their own files (unprototyped here where that is compatible). */
-typedef struct {
-    void *getData;
-    void *create;
-    void *release;
-    void *resizeQueue;
-    void *setXmlBudget;
-    void *getQueueSize;
-    void *getXmlBudget;
-    void *getQueueUsage;
-    void *discover;
-    void *getPublicAddress;
-    void *getLocalAddress;
-    void *getAddress;
-    void *markConnected;
-    void *connect;
-    void *close;
-    void *setPeerIndex;
-    void *sendPeer;
-    void *send;
-    void *broadcast;
-    void *receive;
-    void *peek;
-    void *setAutoAccept;
-    void *unused;
-    void *reject;
-    void *addPeer;
-    void *poll;
-    void *refresh;
-} PeerTransportDispatch;
 
-extern PeerTransportDispatch dme_transport_operations;
-extern PeerTransportDispatch *dme_transport_api;
+extern struct DmeTransportApi dme_transport_operations;
+extern struct DmeTransportApi *dme_transport_api;
 extern u8 *dme_transport_get_data();
 extern s32 dme_endpoint_create();
 extern void dme_endpoint_destroy();
@@ -82,35 +51,38 @@ extern s32 dme_endpoint_add_peer();
 extern s32 dme_endpoint_poll();
 extern s32 dme_endpoint_update();
 
-/* dme_init_transport_api: Publish the endpoint, packet and discovery handlers for peer
- * transport in D_001A1B78. Leave slot 0x58 unassigned. */
+/*
+ * Publish the endpoint, packet and discovery handlers for peer transport in D_001A1B78. Leave slot
+ * 0x58 unassigned. PeerTransportApi (structs/mp_dme_item.h) with every slot named; 0x58 is never
+ * set here.
+ */
 void dme_init_transport_api(void) {
-    PeerTransportDispatch *api = &dme_transport_operations;
+    struct DmeTransportApi *api = &dme_transport_operations;
 
-    api->getData = dme_transport_get_data;
+    api->get_data = dme_transport_get_data;
     api->create = dme_endpoint_create;
     api->release = dme_endpoint_destroy;
-    api->resizeQueue = dme_endpoint_resize_queue;
-    api->setXmlBudget = dme_endpoint_set_xml_budget;
-    api->getQueueSize = dme_endpoint_queue_capacity;
-    api->getXmlBudget = dme_endpoint_get_xml_budget;
-    api->getQueueUsage = dme_endpoint_queue_usage;
+    api->resize_queue = dme_endpoint_resize_queue;
+    api->set_xml_budget = dme_endpoint_set_xml_budget;
+    api->get_queue_size = dme_endpoint_queue_capacity;
+    api->get_xml_budget = dme_endpoint_get_xml_budget;
+    api->get_queue_usage = dme_endpoint_queue_usage;
     api->discover = dme_endpoint_discover;
-    api->getPublicAddress = dme_endpoint_public_address;
-    api->getLocalAddress = dme_endpoint_local_address;
-    api->getAddress = dme_endpoint_remote_address;
-    api->markConnected = dme_endpoint_mark_connected;
+    api->get_public_address = dme_endpoint_public_address;
+    api->get_local_address = dme_endpoint_local_address;
+    api->get_address = dme_endpoint_remote_address;
+    api->mark_connected = dme_endpoint_mark_connected;
     api->connect = dme_endpoint_connect;
     api->close = dme_endpoint_close_remote;
-    api->setPeerIndex = dme_remote_set_peer_index;
-    api->sendPeer = dme_endpoint_send;
+    api->set_peer_index = dme_remote_set_peer_index;
+    api->send_peer = dme_endpoint_send;
     api->send = dme_endpoint_send_to;
     api->broadcast = dme_endpoint_broadcast;
     api->receive = dme_endpoint_receive;
     api->peek = dme_endpoint_peek;
-    api->setAutoAccept = dme_endpoint_set_auto_accept;
+    api->set_auto_accept = dme_endpoint_set_auto_accept;
     api->reject = dme_endpoint_reject;
-    api->addPeer = dme_endpoint_add_peer;
+    api->add_peer = dme_endpoint_add_peer;
     api->poll = dme_endpoint_poll;
     api->refresh = dme_endpoint_update;
     dme_transport_api = api;
@@ -120,14 +92,13 @@ void dme_init_transport_api(void) {
 extern u8 dme_transport_data[];
 
 /* localdecomp:start dme_transport_get_data */
-/* dme_transport_get_data: Return the static byte array exposed by the transport's first slot. */
+/* Return the static byte array exposed by the transport's first slot. */
 u8 * dme_transport_get_data(void) {
     return dme_transport_data;
 }
 /* localdecomp:end dme_transport_get_data */
 
 /* localdecomp:start dme_endpoint_create */
-/* The settings the transport is created from (func_00162B28 passes them). */
 typedef struct {
     u32 port;
     void *slot;
@@ -178,9 +149,11 @@ extern s32 dme_endpoint_open_socket();
 extern s32 dme_timer_reset(DmeTime *);
 extern void dme_endpoint_destroy(void *);
 
-/* dme_endpoint_create: Build an endpoint from settings and write its handle to out. Return zero
- * on success, 1 for missing out or callback, 9 on allocation failure, 10 on buffer setup
- * failure or the socket error from func_001698A8. */
+/*
+ * Build an endpoint from settings and write its handle to out. Return zero on success, 1 for
+ * missing out or callback, 9 on allocation failure, 10 on buffer setup failure or the socket error
+ * from func_001698A8.
+ */
 s32 dme_endpoint_create(EndpointSetup **out, EndpointSettings *settings) {
     EndpointSetup *endpoint = 0;
     s32 result;
@@ -259,8 +232,10 @@ extern void dme_block_pool_destroy(DmeWriteCursor *);
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start dme_endpoint_destroy */
-/* dme_endpoint_destroy: Close the endpoint socket and release all remote and shared queues,
- * including partial setup after an error. */
+/*
+ * Close the endpoint socket and release all remote and shared queues, including partial setup
+ * after an error.
+ */
 void dme_endpoint_destroy(void *context) {
     DmeEndpointState *endpoint = context;
     DmeRemote *remote;
@@ -299,8 +274,10 @@ void dme_endpoint_destroy(void *context) {
 extern s32 dme_block_resize(DmeWriteCursor *, u32);
 
 /* localdecomp:start dme_endpoint_resize_queue */
-/* dme_endpoint_resize_queue: Resize a connected remote's send queue (0) or receive queue (1) to
- * the given capacity. Return zero or an endpoint, state or allocation error. */
+/*
+ * Resize a connected remote's send queue (0) or receive queue (1) to the given capacity. Return
+ * zero or an endpoint, state or allocation error.
+ */
 s32 dme_endpoint_resize_queue(void *endpoint, DmeRemote *remote, s32 queue, u32 capacity) {
     if (endpoint == 0) {
         return 2;
@@ -325,8 +302,7 @@ s32 dme_endpoint_resize_queue(void *endpoint, DmeRemote *remote, s32 queue, u32 
 /* localdecomp:end dme_endpoint_resize_queue */
 
 /* localdecomp:start dme_endpoint_set_xml_budget */
-/* dme_endpoint_set_xml_budget: Set the endpoint's XML budget in bytes for discovery. Return 2
- * for a missing endpoint or zero. */
+/* Set the endpoint's XML budget in bytes for discovery. Return 2 for a missing endpoint or zero. */
 s32 dme_endpoint_set_xml_budget(Field_165E40 *endpoint, u32 bytes) {
     if (!endpoint) {
         return 2;
@@ -337,9 +313,11 @@ s32 dme_endpoint_set_xml_budget(Field_165E40 *endpoint, u32 bytes) {
 /* localdecomp:end dme_endpoint_set_xml_budget */
 
 /* localdecomp:start dme_endpoint_queue_capacity */
-/* dme_endpoint_queue_capacity: Read a connected remote's send or receive buffer size on the
- * endpoint. Write the capacity and return zero or an argument or state error. */
-s32 dme_endpoint_queue_capacity(void *endpoint, s32 *remoteWords, s32 queue, s32 *capacity)
+/*
+ * Read a connected remote's send or receive buffer size on the endpoint. Write the capacity and
+ * return zero or an argument or state error.
+ */
+s32 dme_endpoint_queue_capacity(void *endpoint, struct DmeEndpointQueueRemoteWords *remoteWords, s32 queue, s32 *capacity)
 {
     *capacity = 0;
     if (endpoint == 0) {
@@ -348,15 +326,15 @@ s32 dme_endpoint_queue_capacity(void *endpoint, s32 *remoteWords, s32 queue, s32
     if (remoteWords == 0) {
         return 3;
     }
-    if (remoteWords[0] != 12) {
+    if (remoteWords->unk_00 != 12) {
         return 3;
     }
     if (queue == 0) {
-        *capacity = remoteWords[6];
+        *capacity = remoteWords->unk_18;
         return 0;
     }
     if (queue == 1) {
-        *capacity = remoteWords[12];
+        *capacity = remoteWords->unk_30;
         return 0;
     }
     return 1;
@@ -369,8 +347,7 @@ typedef struct {
 } EndpointDiscoverySettings;
 
 /* localdecomp:start dme_endpoint_get_xml_budget */
-/* dme_endpoint_get_xml_budget: Write the endpoint's discovery XML budget in bytes. Return 2 for
- * a missing endpoint or zero. */
+/* Write the endpoint's discovery XML budget in bytes. Return 2 for a missing endpoint or zero. */
 s32 dme_endpoint_get_xml_budget(EndpointDiscoverySettings *endpoint, u32 *bytes) {
     *bytes = 0;
     if (!endpoint) {
@@ -392,8 +369,10 @@ extern s32 net_get_external_endpoint(DmeRequest *, u32 *, u32 *);
 extern s32 dme_endpoint_local_address(void *, u32 *, s32 *);
 
 /* localdecomp:start dme_endpoint_queue_usage */
-/* dme_endpoint_queue_usage: Report capacity, bytes used and percent full for queue 0 or 1 of a
- * connected remote. Outputs are optional. Return zero or an endpoint, remote or queue error. */
+/*
+ * Report capacity, bytes used and percent full for queue 0 or 1 of a connected remote. Outputs are
+ * optional. Return zero or an endpoint, remote or queue error.
+ */
 s32 dme_endpoint_queue_usage(void *endpoint, DmeRemote *remote, s32 queue, u32 *capacity, u32 *used, u32 *percent) {
     if (!endpoint) {
         return 2;
@@ -433,8 +412,10 @@ s32 dme_endpoint_queue_usage(void *endpoint, DmeRemote *remote, s32 queue, u32 *
 /* localdecomp:end dme_endpoint_queue_usage */
 
 /* localdecomp:start dme_endpoint_discover */
-/* dme_endpoint_discover: Start UPnP discovery with the supplied options and mark the endpoint
- * active. Return zero, 2 for a missing endpoint or 15 if busy or setup fails. */
+/*
+ * Start UPnP discovery with the supplied options and mark the endpoint active. Return zero, 2 for
+ * a missing endpoint or 15 if busy or setup fails.
+ */
 s32 dme_endpoint_discover(DmeEndpointState *endpoint, DmeEndpointOptions *options) {
     s32 shared = 0;
 
@@ -477,14 +458,16 @@ s32 dme_endpoint_discover(DmeEndpointState *endpoint, DmeEndpointOptions *option
 /* localdecomp:end dme_endpoint_discover */
 
 /* localdecomp:start dme_endpoint_public_address */
-/* dme_endpoint_public_address: Write the endpoint's discovered address and port, falling back
- * to the local pair. Return zero or a lookup error. */
+/*
+ * Write the endpoint's discovered address and port, falling back to the local pair. Return zero or
+ * a lookup error.
+ */
 s32 dme_endpoint_public_address(DmeEndpointState *endpoint, u32 *address, s32 *port) {
     if (endpoint == 0) {
         return 2;
     }
     if (endpoint->request != 0) {
-        if (net_get_external_endpoint(endpoint->request, address, (u32 *)port) == 0) {
+        if (net_get_external_endpoint(endpoint->request, address, port) == 0) {
             return 0;
         }
         return dme_endpoint_local_address(endpoint, address, port);
@@ -500,8 +483,10 @@ typedef struct {
 } EndpointPort;
 
 /* localdecomp:start dme_endpoint_local_address */
-/* dme_endpoint_local_address: Read the local socket address and the endpoint's bound port into
- * the supplied outputs. Return zero or an endpoint or socket error. */
+/*
+ * Read the local socket address and the endpoint's bound port into the supplied outputs. Return
+ * zero or an endpoint or socket error.
+ */
 s32 dme_endpoint_local_address(void *endpoint, u32 *address, s32 *port) {
     EndpointPort *socket = endpoint;
 
@@ -524,8 +509,10 @@ extern DmeBlock *dme_block_head(DmeWriteCursor *);
 extern u8 *dme_block_payload(u8 *);
 
 /* localdecomp:start dme_endpoint_remote_address */
-/* dme_endpoint_remote_address: Write the remote's address and port or the source of the first
- * unassociated packet on the endpoint. Return zero or an endpoint or queue error. */
+/*
+ * Write the remote's address and port or the source of the first unassociated packet on the
+ * endpoint. Return zero or an endpoint or queue error.
+ */
 s32 dme_endpoint_remote_address(DmeEndpointState *endpoint, DmeRemote *remote, u32 *address, u32 *port) {
     DmeBlock *node;
     PacketSource *pair;
@@ -553,8 +540,10 @@ s32 dme_endpoint_remote_address(DmeEndpointState *endpoint, DmeRemote *remote, u
 extern s32 net_mark_endpoint_connected(s32 *);
 
 /* localdecomp:start dme_endpoint_mark_connected */
-/* dme_endpoint_mark_connected: Mark the endpoint's discovery request connected. Return 2 for a
- * null endpoint or zero regardless of request status. */
+/*
+ * Mark the endpoint's discovery request connected. Return 2 for a null endpoint or zero regardless
+ * of request status.
+ */
 s32 dme_endpoint_mark_connected(s32 **endpoint) {
     if (!endpoint) {
         return 2;
@@ -565,7 +554,6 @@ s32 dme_endpoint_mark_connected(s32 **endpoint) {
 /* localdecomp:end dme_endpoint_mark_connected */
 
 /* localdecomp:start dme_endpoint_connect */
-/* The remote as this function fills it. */
 typedef struct {
     s32 state;
     u8 pad04[4];
@@ -599,19 +587,17 @@ typedef struct {
 
 extern DmeHandshakeApi *dme_client_api;
 extern s32 dme_endpoint_public_address(DmeEndpointState *, u32 *, s32 *);
-extern s32 dme_endpoint_local_address(void *, u32 *, s32 *);
 extern PoolEntry *dme_find_free_remote(DmePool *);
-extern s32 dme_block_pool_create(DmeWriteCursor *, u32);
-extern s32 dme_peer_random_id(void);
 extern s32 dme_timer_start(DmeTime *);
 extern s32 dme_peer_key_mode(void);
 extern s32 dme_queue_handshake(DmeEndpointState *, DmeRemote *, DmeHandshake *);
 extern void dme_make_packet_header(DmeEndpointState *, DmeRemote *, u8, DmePacketHeader *);
 extern s32 dme_queue_packet(DmeEndpointState *, DmeRemote *, DmePacketHeader *, s32, s32);
 
-/* dme_endpoint_connect: Open a remote for the target address, port and peer index. Write the
- * new remote and begin the handshake. Return 21 for either local address pair or the setup
- * status. */
+/*
+ * Open a remote for the target address, port and peer index. Write the new remote and begin the
+ * handshake. Return 21 for either local address pair or the setup status.
+ */
 s32 dme_endpoint_connect(DmeEndpointState *endpoint, RemoteTarget *target, ConnectingRemote **out) {
     DmeHandshake handshake;
     DmePacketHeader header;
@@ -676,12 +662,12 @@ s32 dme_endpoint_connect(DmeEndpointState *endpoint, RemoteTarget *target, Conne
 }
 /* localdecomp:end dme_endpoint_connect */
 
-extern void dme_make_packet_header(DmeEndpointState *, DmeRemote *, u8, DmePacketHeader *);
-extern s32 dme_queue_packet(DmeEndpointState *, DmeRemote *, DmePacketHeader *, s32, s32);
 
 /* localdecomp:start dme_endpoint_close_remote */
-/* dme_endpoint_close_remote: Close a remote on the endpoint. Send a disconnect on a live route
- * and mark other states for cleanup. */
+/*
+ * Close a remote on the endpoint. Send a disconnect on a live route and mark other states for
+ * cleanup.
+ */
 void dme_endpoint_close_remote(DmeEndpointState *endpoint, DmeRemote *remote) {
     DmePacketHeader header;
 
@@ -707,8 +693,7 @@ typedef struct {
 } RemotePeerIndex;
 
 /* localdecomp:start dme_remote_set_peer_index */
-/* dme_remote_set_peer_index: Associate the remote with the supplied service peer index if the
- * remote exists. */
+/* Associate the remote with the supplied service peer index if the remote exists. */
 void dme_remote_set_peer_index(RemotePeerIndex *remote, u32 peerIndex) {
     if (remote) {
         remote->peerIndex = peerIndex;
@@ -716,12 +701,11 @@ void dme_remote_set_peer_index(RemotePeerIndex *remote, u32 peerIndex) {
 }
 /* localdecomp:end dme_remote_set_peer_index */
 
-extern SocketApi *dme_socket_api;
 extern void *func_0011D380(void *dst, const void *src, u32 size);
 s32 dme_endpoint_send_to(DmeEndpointState *endpoint, u32 address, s32 port, const void *data, u32 size);
 
 /* localdecomp:start dme_endpoint_send */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 132 diffs: control flow, checks and calls are retail's; register allocation
  * differs: this C hoists 0x50020 out of the loop and ranks it above data, where retail gives $s6
  * to data, $s7 to the 0xFFFF00FF mask and $fp to flags & 2. Retail's instructions, with symbol
@@ -746,16 +730,14 @@ typedef struct {
     u32 orderedCount;
 } RemoteSendState;
 
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
 extern s32 dme_read_retry_state(); /* QueuedPacketState * here. The declaration lets 167978.c use its own type. */
 extern s32 dme_read_queued_header(u8 *, PacketAddress *);
 extern s32 dme_extend_queued_packet(DmeEndpointState *, DmeRemote *, u8, DmeBlock *, s32, s32);
-extern void dme_make_packet_header(DmeEndpointState *, DmeRemote *, u8, DmePacketHeader *);
-extern s32 dme_queue_packet(DmeEndpointState *, DmeRemote *, DmePacketHeader *, s32, s32);
 
-/* dme_endpoint_send: Queue the payload at the given address and length for a connected remote.
- * Merge compatible packets within the endpoint limit. Return zero or a queue, argument or state
- * error. */
+/*
+ * Queue the payload at the given address and length for a connected remote. Merge compatible
+ * packets within the endpoint limit. Return zero or a queue, argument or state error.
+ */
 s32 dme_endpoint_send(DmeEndpointState *endpoint, DmeRemote *remote, u8 flags, s32 dataAddress, s32 length)
 {
     QueuedPacketHeader entry;
@@ -1006,8 +988,10 @@ __asm__(
 #endif
 /* localdecomp:end dme_endpoint_send */
 /* localdecomp:start dme_endpoint_send_to */
-/* dme_endpoint_send_to: Send the supplied payload and size to an address and port with an
- * unsequenced header on the endpoint. Return zero or an argument or send error. */
+/*
+ * Send the supplied payload and size to an address and port with an unsequenced header on the
+ * endpoint. Return zero or an argument or send error.
+ */
 s32 dme_endpoint_send_to(DmeEndpointState *endpoint, u32 address, s32 port, const void *data, u32 size)
 {
     DmePacketHeader *header;
@@ -1033,7 +1017,7 @@ s32 dme_endpoint_send_to(DmeEndpointState *endpoint, u32 address, s32 port, cons
     header->flags = 0;
     header->length = size;
     header->channel = endpoint->slot.playerId;
-    header->id = 0;
+    header->connection_id = 0;
     header->sequence = 0;
     func_0011D380(endpoint->buffer + sizeof(DmePacketHeader), data, size);
     result = dme_socket_api->sendTo((DmeItem *)endpoint->handle, address, port, endpoint->buffer,
@@ -1045,18 +1029,16 @@ s32 dme_endpoint_send_to(DmeEndpointState *endpoint, u32 address, s32 port, cons
 }
 /* localdecomp:end dme_endpoint_send_to */
 
-extern s32 dme_peer_key_mode(void);
 extern DmeBlock *dme_block_tail(DmeWriteCursor *);
-extern u8 *dme_block_payload(u8 *);
 extern void *func_0011D380(void *, const void *, u32);
 extern s32 dme_block_insert(DmeWriteCursor *, DmeBlock *, const void *, u32);
 extern s32 dme_block_remove(DmeWriteCursor *, DmeBlock *);
-extern void dme_make_packet_header(DmeEndpointState *, DmeRemote *, u8, DmePacketHeader *);
 
 /* localdecomp:start dme_endpoint_broadcast */
-/* dme_endpoint_broadcast: Queue data of the specified size and flags for a shared send. Merge
- * into the endpoint's last packet when possible. Return zero if queued or disabled, otherwise
- * an error. */
+/*
+ * Queue data of the specified size and flags for a shared send. Merge into the endpoint's last
+ * packet when possible. Return zero if queued or disabled, otherwise an error.
+ */
 s32 dme_endpoint_broadcast(DmeEndpointState *endpoint, u8 flags, const void *data, u32 size) {
     DmeBlock *entry;
     DmePacketHeader *header;
@@ -1110,7 +1092,7 @@ s32 dme_endpoint_broadcast(DmeEndpointState *endpoint, u8 flags, const void *dat
 /* localdecomp:end dme_endpoint_broadcast */
 
 /* localdecomp:start dme_endpoint_receive */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 19 diffs: only the registers of buffer and queue, which swap $s5/$s6 (pins on
  * either make it 47-147). The definition's parameter types differ from 164808.c's declaration,
  * which the extern above keeps. Retail's instructions, with symbol names. */
@@ -1124,14 +1106,11 @@ typedef struct {
     u8 data[1];
 } UnassociatedPacket;
 
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
-extern u8 *dme_block_payload(u8 *);
-extern void *func_0011D380(void *, const void *, u32);
-extern s32 dme_block_remove(DmeWriteCursor *, DmeBlock *);
 
-/* dme_endpoint_receive: Copy up to the buffer size from a remote or the endpoint's unassociated
- * queue. Consume the packet and write the byte count. Return zero or an argument or state
- * error. */
+/*
+ * Copy up to the buffer size from a remote or the endpoint's unassociated queue. Consume the
+ * packet and write the byte count. Return zero or an argument or state error.
+ */
 s32 dme_endpoint_receive(DmeEndpointState *endpoint, DmeRemote *remote, void *buffer, u32 size, u32 *outSize) {
     DmeWriteCursor *queue;
     DmeBlock *node;
@@ -1395,14 +1374,13 @@ typedef struct {
     u8 pad0C[8];
 } DmeLongHeader;
 
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
-extern u8 *dme_block_payload(u8 *);
-extern void *func_0011D380(void *, const void *, u32);
 
-/* dme_endpoint_peek: Copy up to capacity bytes into out and set outLength without removing the
- * packet. Read the endpoint queue for a null source or the next eligible packet from source.
- * Return zero even for an empty queue, 1 for invalid input or 4 for a disconnected source.
- * Retail uses ee-gcc 2.96 (@ee296 on 166A40.c's line). */
+/*
+ * Copy up to capacity bytes into out and set outLength without removing the packet. Read the
+ * endpoint queue for a null source or the next eligible packet from source. Return zero even for
+ * an empty queue, 1 for invalid input or 4 for a disconnected source. Retail uses ee-gcc 2.96
+ * (@ee296 on 166A40.c's line).
+ */
 s32 dme_endpoint_peek(DmeEndpointState *endpoint, DmeRemote *source, u8 *out, u32 capacity, u32 *outLength)
 {
     register DmeRemote *remote __asm__("$18") = source; /* FAKEMATCH: register pin */
@@ -1467,8 +1445,10 @@ typedef struct {
 } EndpointAdmission;
 
 /* localdecomp:start dme_endpoint_set_auto_accept */
-/* dme_endpoint_set_auto_accept: Set the endpoint flag that accepts incoming connections without
- * waiting in state 7. Return one for a missing endpoint or zero. */
+/*
+ * Set the endpoint flag that accepts incoming connections without waiting in state 7. Return one
+ * for a missing endpoint or zero.
+ */
 s32 dme_endpoint_set_auto_accept(EndpointAdmission *endpoint, u32 autoAccept) {
     if (!endpoint) {
         return 1;
@@ -1478,15 +1458,12 @@ s32 dme_endpoint_set_auto_accept(EndpointAdmission *endpoint, u32 autoAccept) {
 }
 /* localdecomp:end dme_endpoint_set_auto_accept */
 
-extern DmeHandshakeApi *dme_client_api;
-extern s32 dme_peer_key_mode(void);
-extern s32 dme_queue_handshake(DmeEndpointState *, DmeRemote *, DmeHandshake *);
-extern void dme_make_packet_header(DmeEndpointState *, DmeRemote *, u8, DmePacketHeader *);
-extern s32 dme_queue_packet(DmeEndpointState *, DmeRemote *, DmePacketHeader *, s32, s32);
 
 /* localdecomp:start dme_endpoint_accept */
-/* dme_endpoint_accept: Accept an incoming remote in state 7 on the endpoint. Move to state 8
- * and queue the handshake reply. Return zero or a state or send error. */
+/*
+ * Accept an incoming remote in state 7 on the endpoint. Move to state 8 and queue the handshake
+ * reply. Return zero or a state or send error.
+ */
 s32 dme_endpoint_accept(DmeEndpointState *endpoint, DmeRemote *remote) {
     DmeHandshake handshake;
     DmePacketHeader packet;
@@ -1523,8 +1500,10 @@ s32 dme_endpoint_accept(DmeEndpointState *endpoint, DmeRemote *remote) {
 extern s32 dme_send_remote_reset(DmeEndpointState *, DmeRemote *);
 
 /* localdecomp:start dme_endpoint_reject */
-/* dme_endpoint_reject: Reject a pending incoming remote on the endpoint. Enter state 4 and send
- * a close. Return zero or a state or argument error. */
+/*
+ * Reject a pending incoming remote on the endpoint. Enter state 4 and send a close. Return zero or
+ * a state or argument error.
+ */
 s32 dme_endpoint_reject(DmeEndpointState *endpoint, DmeRemote *remote) {
     if (!endpoint) {
         return 1;
@@ -1542,13 +1521,13 @@ s32 dme_endpoint_reject(DmeEndpointState *endpoint, DmeRemote *remote) {
 /* localdecomp:end dme_endpoint_reject */
 
 extern s32 dme_endpoint_connect(DmeEndpointState *, RemoteTarget *, ConnectingRemote **);
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
-extern s32 dme_read_queued_header(u8 *, PacketAddress *);
 extern s32 dme_write_queued_header(u8 *, const PacketAddress *);
 
 /* localdecomp:start dme_endpoint_add_peer */
-/* dme_endpoint_add_peer: Connect the endpoint to the supplied target and clear the new remote
- * ID in both the output record and its first queued packet. Return zero or a transport error. */
+/*
+ * Connect the endpoint to the supplied target and clear the new remote ID in both the output
+ * record and its first queued packet. Return zero or a transport error.
+ */
 s32 dme_endpoint_add_peer(void *endpoint, s32 target, DmeRemote **out) {
     DmeRemote *remote;
     DmeBlock *firstBlock;
@@ -1589,8 +1568,7 @@ s32 dme_endpoint_add_peer(void *endpoint, s32 target, DmeRemote **out) {
 /* localdecomp:end dme_endpoint_add_peer */
 
 /* localdecomp:start dme_endpoint_poll */
-/* SocketApi (structs/mp_socket.h) as far as the slot at 0x5C, which 0015F840 fills with
-   0015FAA8. Adding that slot to SocketApi changes the code gcc 2.96 gives 0014E418. */
+/* Adding that slot to SocketApi changes the code gcc 2.96 gives 0014E418. */
 typedef struct {
     u8 pad00[0x20];
     s32 (*sendTo)(DmeItem *socket, u32 address, s32 port, const void *data, u32 length, u32 *sent);
@@ -1607,9 +1585,11 @@ extern void *func_0011D534(void *, s32, u32);
 extern s32 dme_flush_broadcasts(DmeEndpointState *);
 extern s32 dme_receive_datagrams(DmeEndpointState *);
 
-/* dme_endpoint_poll: Send each remote's queued packets and a 12-byte keepalive after five idle
- * seconds in state 12. Flush the endpoint queue at its interval, update sockets and receive
- * datagrams. The time argument is unused. Return the first error or zero. */
+/*
+ * Send each remote's queued packets and a 12-byte keepalive after five idle seconds in state 12.
+ * Flush the endpoint queue at its interval, update sockets and receive datagrams. The time
+ * argument is unused. Return the first error or zero.
+ */
 s32 dme_endpoint_poll(DmeEndpointState *endpoint, u32 unusedTime) {
     DmePacketHeader header;
     u32 elapsed;
@@ -1632,7 +1612,7 @@ s32 dme_endpoint_poll(DmeEndpointState *endpoint, u32 unusedTime) {
             /* Send a header-only keep-alive after five idle seconds. */
             if (elapsed > 5000) {
                 func_0011D534(&header, 0, sizeof(header));
-                header.id = remote->value;
+                header.connection_id = remote->value;
                 header.channel = endpoint->slot.playerId;
                 dme_socket_api_00166FD8->sendTo(endpoint->handle, remote->destination, remote->channel, &header,
                                    sizeof(header), &sent);
@@ -1654,15 +1634,13 @@ s32 dme_endpoint_poll(DmeEndpointState *endpoint, u32 unusedTime) {
 }
 /* localdecomp:end dme_endpoint_poll */
 /* localdecomp:start dme_endpoint_update */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 86 diffs: cases 8 and 9 test the timeout the other way round (`beqz` to the
  * shared store where retail has `bnel` to the loop end) and case 12's shared store lacks retail's
  * reload of ctx->count, so everything after it is one word off. Retail's instructions, with symbol
  * names. */
 #if 0 /* C version (86 diffs) */
 
-extern s32 dme_timer_elapsed(DmeTime *timer, u32 *elapsed);
-extern void *func_0011D534(void *, s32, u32);
 
 /* What 00167150 calls of D_001A1DE0: the slot at 0x50, which lets a remote's handle go. */
 typedef struct {
@@ -1670,16 +1648,14 @@ typedef struct {
     void (*release)(s32 handle, s32 client);
 } EndpointClientRelease;
 
-extern s32 dme_shared_discovery_started;
 extern EndpointClientRelease *dme_client_api_00166FD8;
 extern s32 net_update_discovery(DmeRequest *session);
 extern void dme_block_pool_reset(DmeWriteCursor *);
-extern void dme_block_pool_destroy(DmeWriteCursor *);
-extern DmeBlock *dme_block_head(DmeWriteCursor *);
-extern u8 *dme_block_payload(u8 *);
 
-/* dme_endpoint_update: Advance discovery, pump the endpoint and turn remote state changes into
- * service callbacks. Return zero or a polling error. */
+/*
+ * Advance discovery, pump the endpoint and turn remote state changes into service callbacks.
+ * Return zero or a polling error.
+ */
 s32 dme_endpoint_update(void *context) {
     DmeEndpointState *endpoint = context;
     DmeRemote *remote;

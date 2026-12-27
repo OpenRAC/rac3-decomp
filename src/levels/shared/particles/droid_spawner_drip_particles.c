@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
 
 /* declared by functions of L40_00420998.c, which this file was cut from */
 extern f32 rand_range_mp(void);
@@ -24,18 +26,22 @@ extern vu0_v4 droid_drip_jet_configs[] __attribute__((section(".sdata")));
 extern void moby_point_position(void *, s32, void *);
 extern void random_flat_direction(f32 *out);
 extern s32 rand_below_mp(s32);
-extern s32 func_L39_005CF720(void *, void *, void *, void *, s32);
+extern s32 particle_spawn_jet_mp(void *, void *, void *, void *, s32);
 
-/* droid_spawner_drip_particles: while the spawner is active (+0x31), emits `droid_drips_per_frame` falling particles per frame from its model point `droid_drip_model_point`, jittered sideways by `random_flat_direction` and given a small downward speed (1.5..2.5 x 0.02).
- * @param moby the spawner */
-void droid_spawner_drip_particles(u8 *moby) {
+/*
+ * While the spawner is active, emits `droid_drips_per_frame` falling particles per frame from its
+ * model point `droid_drip_model_point`, jittered sideways by `random_flat_direction` and given a
+ * small downward speed (1.5..2.5 x 0.02).
+ * @param moby the spawner.
+ */
+void droid_spawner_drip_particles(struct Moby *moby) {
     vu0_v4 pos;
     vu0_v4 off;
     vu0_v4 vel;
     vu0_v4 drift;
     s32 i;
 
-    if (moby[0x31] != 0) {
+    if (moby->in_view != 0) {
         for (i = 0; i < droid_drips_per_frame; i++) {
             *(vu0_q *)&drift = 0;
             drift.z = -(((f32 (*)(f32, f32))rand_range_mp)(1.5f, 2.5f) * 0.020000001f);
@@ -44,7 +50,7 @@ void droid_spawner_drip_particles(u8 *moby) {
             pos.z -= droid_drip_start_drop;
             ((void (*)(f32 *, f32, f32))random_flat_direction)(&off.x, droid_drip_jitter_min, droid_drip_jitter_min + droid_drip_jitter_range);
             vec_add_ab(&pos, &pos, &off);
-            func_L39_005CF720(moby, &pos, &vel, &droid_drip_jet_configs[rand_below_mp(3)], 1);
+            particle_spawn_jet_mp(moby, &pos, &vel, &droid_drip_jet_configs[rand_below_mp(3)], 1);
         }
     }
 }

@@ -1,48 +1,17 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/save/save_screen_build_rows.h"
+#include "structs/save_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 text_get(s32);
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void *image_loader_get(s32);
-extern void *image_loader_get();
 extern s32 text_get();
 extern s32 gui_element_set_visible_by_id(s32, s32);
 extern s32 gui_element_set_visible_by_id(s32 arg0, s32 arg1);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B6CD8.c's earlier functions (tools/port_from_us.py) */
-extern void temp_buffer_set_override(s32);
-extern void save_data_build(s32);
-extern void buffer_pool_init(s32);
-extern s32 buffer_pool_take(s32);
-extern s32 save_data_block;
-extern s32 save_data_buffer;
-extern s32 save_temp_block;
-extern s32 save_temp_buffer;
-extern s32 save_backup_block;
-extern s32 save_backup_buffer;
-extern u8 front_end_active[];
-extern u8 front_end_active_003B6DB0[];
-extern s32 level_sound_play(s32, s32, s32);
-typedef struct { u8 on; u8 pad[7]; } F;
-typedef struct { void (*fn)(); s32 pad; } T;
-extern s32 save_screen_mode;
-extern F D_001D8A48_003B6E78[1];
-extern T save_slot_action_handlers[1];
-typedef struct { s32 a[7]; } R;
-extern R memory_card_state[];
-extern void save_slot_new_game();
-extern void save_slot_load();
-extern void save_slot_save();
-extern void save_slot_save_level_1();
-extern void save_slot_action_empty();
 
 /* localdecomp:start func_003B6F48 */
 __asm__(".extern D_001D8A68, 4");

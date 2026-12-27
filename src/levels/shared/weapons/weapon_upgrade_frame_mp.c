@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
 #include "names/variants/levels/shared/weapons/weapon_upgrade_frame_mp.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_005FF958 */
 extern s32 mp_current_mode;
@@ -29,7 +30,7 @@ extern void mp_frame_counters_update(void);
 
 /* from `weapon_upgrade_frame` (src/levels/shared/L01_004C6618.c), the single-player levels' copy */
 void weapon_upgrade_frame_mp(void) {
-    u8 *p;
+    struct Moby *p;
     s32 i;
     gfx_set_fill_color(0, 0, 0);
     if (mp_current_mode == 0 && (card_dialog_flags_mp & 1)) {
@@ -40,18 +41,18 @@ void weapon_upgrade_frame_mp(void) {
     sound_update_mp();
     p = mp_moby_list_head = func_L39_005ACB68(D_L39_0024BF6C);
     while (p != 0) {
-        if (*(s8 *)(p + 0x20) >= 0) {
-            if (*(s16 *)(p + 0xAA) == 0xDC1) {
-                (*(void (**)(void *))(p + 0x64))(p);
-                if (!(*(u16 *)(p + 0x34) & 4)) moby_update_bounds(p);
-            } else if (*(s16 *)(p + 0xAA) == 0xCB2 || *(s16 *)(p + 0xAA) == 0xB02 ||
-                       *(s16 *)(p + 0xAA) == 0x259 || *(s16 *)(p + 0xAA) == 0xA5C ||
-                       *(s16 *)(p + 0xAA) == 0x1192) {
+        if ((s8)p->state >= 0) {
+            if (p->oclass == 0xDC1) {
+                ((*(void (**)(void *))&p->update))(p);
+                if (!(p->mode_flags & 4)) moby_update_bounds(p);
+            } else if (p->oclass == 0xCB2 || p->oclass == 0xB02 ||
+                       p->oclass == 0x259 || p->oclass == 0xA5C ||
+                       p->oclass == 0x1192) {
                 moby_anim_advance(p);
                 moby_update_bounds(p);
             }
         }
-        p = *(u8 **)(p + 0x28);
+        p = p->next;
     }
     if (D_L39_0024CB4D) camera_update_all_mp();
     map_screen_post_draw();

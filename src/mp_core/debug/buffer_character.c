@@ -8,8 +8,10 @@ extern int mp_debug_line_length;
 extern char mp_debug_line[];
 extern s32 deci2_print_line();
 
-/* debug_buffer_character: Append character to the debug line. Submit a terminated line on
- * newline or when the buffer approaches capacity. */
+/*
+ * Append character to the debug line. Submit a terminated line on newline or when the buffer
+ * approaches capacity.
+ */
 void debug_buffer_character(int character)
 {
     int index;

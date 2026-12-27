@@ -20,17 +20,16 @@ void pixel_queries_clear(void) {
 LINKER_REMNANT("asm/levels", func_L01_00407800);
 
 /* localdecomp:start func_L01_00407808 */
-extern char pixel_queries[];
 typedef struct {
     u8 pad0[16];
     s32 w16;
-    s32 w20;
+    s32 threshold;
     u8 pad1[4];
     s32 w28;
     u16 h32;
     u16 h34;
-    u16 h36;
-    u16 h38;
+    u16 width;
+    u16 height;
     u8 pad2[8];
 } PixelQuery;
 
@@ -56,9 +55,9 @@ s32 pixel_query_add(s32 slot, u16 x, u16 y, u16 width, u16 height, s32 threshold
     query = &((PixelQuery *)&pixel_queries)[slot];
     query->h32 = x;
     query->h34 = y;
-    query->h36 = width;
-    query->h38 = height;
-    query->w20 = threshold;
+    query->width = width;
+    query->height = height;
+    query->threshold = threshold;
     query->w28 = 5;
     query->w16 = result;
     return slot;
@@ -68,7 +67,6 @@ s32 pixel_query_add(s32 slot, u16 x, u16 y, u16 width, u16 height, s32 threshold
 LINKER_REMNANT("asm/levels", func_L01_004078A8);
 
 /* localdecomp:start func_L01_004078B0 */
-extern char pixel_queries[];
 typedef struct {
     u8 pad0[16];
     f32 *w16;
@@ -117,7 +115,7 @@ extern void gfx_capture_depth_rect(s32, s32, s32, s32, u8 *);
 extern void WaitGsPathsIdle(s32, s32);
 
 /* from rac2-decomp's func_00280710 */
-void func_L01_00407950(void) {
+void pixel_queries_read_back(void) {
     u8 *buffers[2];
     s32 current;
     s32 next;

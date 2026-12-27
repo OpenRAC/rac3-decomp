@@ -1,161 +1,62 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L39_0054B4B8 (src/levels/shared/L39_0054AC10.c): PAL's C with NTSC-U names and the 60 Hz limit 0x127 (PAL 0x128). */
+/*
+ * NTSC-U version of `rocket_update_mp` in src/levels/shared/weapons/rocket_spawn_mp.c: PAL's C
+ * with NTSC-U names and the 60 Hz limit 0x127 (PAL 0x128).
+ */
 #include "common.h"
 
 /* declared by functions of L39_0054A250.c, which this file was cut from */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[0x28 - 0x22];
-    f32 f28;
-    u8 pad2C[0x80 - 0x2C];
-} BombWeaponRow;
-extern f32 *func_0037E0B8(void *);
-extern s32 hero_weapon_upgraded_mp(void *, s32);
+extern f32 *moby_damage_record_us(void *);
+extern s32 hero_weapon_upgraded_mp_us(void *, s32);
 extern u8 hero_value_decode_table_us[];
-extern BombWeaponRow mp_weapon_table_us[];
-extern s32 rocket_by_id_table_mp_us[][24];
+extern struct MpWeaponTable mp_weapon_table_us[];
 
 #include "vu0.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapons_types.h"
+#include "structs/globals_network.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_0054AC10;
 
-typedef struct {
-    s32 team;
-    s32 w4;
-    u8 pad8[0xC30];
-    s32 wC38;
-} RocketPlayerInfo;
-
-typedef struct {
-    s32 w0;
-    u8 pad4[0x9C];
-    V4_0054AC10 pos;
-    u8 padB0[0x3A0 - 0xB0];
-    V4_0054AC10 v3A0;
-    u8 pad3B0[0x1310 - 0x3B0];
-    s32 w1310;
-    u8 pad1314[0x19E4 - 0x1314];
-    u8 chk;
-    u8 pad19E5[0x1A08 - 0x19E5];
-    u8 b1A08;
-    u8 pad1A09[0x1A14 - 0x1A09];
-    u8 b1A14;
-    u8 pad1A15[0x2524 - 0x1A15];
-    u8 *w2524;
-    u8 pad2528[0x2544 - 0x2528];
-    s32 w2544;
-    s32 w2548;
-    u8 pad254C[0x2558 - 0x254C];
-    RocketPlayerInfo *info;
-} RocketHero;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    struct RocketMoby *w0C;
-    struct RocketMoby *target;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    s16 h24;
-    u8 b26;
-    u8 b27;
-    f32 f28;
-    s32 slot;
-    V4_0054AC10 v30;
-    V4_0054AC10 v40;
-    s32 w50;
-    s32 w54;
-    u8 *owner;
-    f32 f5C;
-    f32 f60;
-    s32 w64;
-    s32 w68;
-    u8 b6C;
-    u8 b6D;
-    u8 b6E;
-    u8 b6F;
-} RocketVars;
-
-typedef struct RocketMoby {
-    u8 pad0[0x10];
-    V4_0054AC10 pos;
-    u8 state;
-    u8 pad21[0xB];
-    f32 scale;
-    u8 b30;
-    u8 b31;
-    s16 h32;
-    u16 h34;
-    u8 pad36[0x32];
-    RocketVars *vars;
-    u8 pad6C[0x24];
-    s32 w90;
-    u8 pad94[0x24];
-    struct RocketMoby *parent;
-    u8 bBC;
-    u8 padBD[3];
-    V4_0054AC10 mat[3];
-} RocketMoby;
-
-extern u8 *func_003BCFB0(s32, s32);
-extern u8 *moby_get_guber(void *);
-extern f32 func_003887C8(void *, void *);
-extern void func_003886E8(u128_t *, u128_t *, f32);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388758(void *, void *, void *);
-extern void direction_clamped_to_cone(u8 *, f32 *, void *, f32, f32, f32);
-extern f32 rand_range_mp_us(f32, f32);
-extern f32 rand_range_signed_mp_us(f32, f32);
-extern f32 rand_angle_mp(void);
+extern f32 vec_distance_us(void *, void *);
+extern void vec_scale_us(vu0_q *, vu0_q *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec3_cross_us(void *, void *, void *);
 extern void gravity_up_at_mp(void *, void *, s32);
-extern f32 func_00388730(void *, void *);
+extern f32 vec3_dot_us(void *, void *);
 extern void player_moby_lists_coll_on(s32);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern void player_moby_lists_coll_off(void);
 extern void annihilator_missile_tail_point(u8 *a0, u8 *a1);
-extern void func_003C26C8(void *);
-extern void func_L01_00448BD8(void *p, short *a, short n);
-extern s32 gravity_slot_alloc(void *, void *, f32, f32, f32);
-extern void func_0014AA48(u32 *, s32);
 
 extern u32 hover_gunner_aim_scale_y_one_view_us __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B078, 4");
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[2];
-    f32 f24;
-    u8 pad28[0x58];
-} MpRocketSpeedRow;
-extern u8 hero_value_decode_table_us[];
 
-static __inline__ MpRocketSpeedRow *Entry_0054AC10(s32 i) {
-    return &((MpRocketSpeedRow *)mp_weapon_table_us)[i];
+/* Returns row weapon_id of the multiplayer weapon table. */
+static __inline__ struct MpWeaponTable *Entry_0054AC10(s32 i) {
+    return &((struct MpWeaponTable *)mp_weapon_table_us)[i];
 }
 extern s32 non_flat_gravity_mp_us;
 __asm__(".extern D_L39_00242B3C, 16");
-extern RocketHero *D_L39_0024CE20_0054AC10[2] __attribute__((section(".sdata")));
+extern struct MpHero *D_L39_0024CE20_0054AC10[2] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CE20_0054AC10, 16");
-extern V4_0054AC10 coll_hit_point_mp_us;
 extern u8 rocket_trail_history_mp_us[];
 extern short rocket_moby_list_mp_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024C140, 16");
 
-static __inline__ s32 Check_0054AC10(RocketHero *g) {
+/* Whether the hero's state is not 0x92 and the word at +4 of his player info is set; decides
+   whether he takes part in rocket ids and lag compensation. */
+static __inline__ s32 Check_0054AC10(struct MpHero *g) {
     s16 flag = 0;
 
     if (g != 0) {
         u32 buf[2];
         u8 *b;
-        u8 *p = &g->chk;
+        u8 *p = &g->state;
         s32 x = 0;
         s32 i;
         long t;
@@ -174,167 +75,133 @@ static __inline__ s32 Check_0054AC10(RocketHero *g) {
             x = buf[1];
         }
         if ((x ^ 0x92) != 0) {
-            RocketPlayerInfo *q = g->info;
+            RocketPlayerInfo *q = g->net_data;
             if (q != 0) {
-                if (q->w4 != 0) {
+                if (q->unk_04 != 0) {
                     flag++;
                 }
             }
         }
     }
-    return (u8)flag;
+    return flag;
 }
 
-static __inline__ s32 Dead_0054AC10(RocketHero *p) {
-    return p->b1A14 != 0;
+/* Whether the hero belongs to this console. */
+static __inline__ s32 Dead_0054AC10(struct MpHero *p) {
+    return p->is_local != 0;
 }
 
 static __inline__ void vcopy_0054AC10(void *d, void *s) {
     *(vu0_q *)d = *(vu0_q *)s;
 }
 
+/* Line test with the collision of the mobys listed for the player index in team turned on. */
 static __inline__ s32 Los_0054AC10(void *from, void *to, u8 *ignore, s32 team) {
     s32 hit;
 
     player_moby_lists_coll_on(team);
-    hit = func_003CE740(from, to, 0, ignore, 0);
+    hit = coll_line_us(from, to, 0, ignore, 0);
     player_moby_lists_coll_off();
     return hit;
 }
 
 /* localdecomp:start func_L39_0054ABA0 */
-extern u8 hero_value_decode_table_us[];
-extern s32 non_flat_gravity_mp_us;
-extern RocketHero *D_L39_0024CE20_0054AC10[2] __attribute__((section(".sdata")));
-extern V4_0054AC10 coll_hit_point_mp_us;
-extern u8 rocket_trail_history_mp_us[];
-extern short rocket_moby_list_mp_us[] __attribute__((section(".sdata")));
 
-/* ---- draft body ---- */
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[0x30 - 0x22];
-    f32 f30;
-    u8 pad34[0x80 - 0x34];
-} MpRocketDamageRow;
 
-typedef struct {
-    u8 pad0[0x18];
-    struct RocketMoby *hit;
-    s32 w1C;
-    V4_0054AC10 v20;
-    V4_0054AC10 v30;
-    V4_0054AC10 v40;
-} RocketCollResult;
-
-typedef struct {
-    V4_0054AC10 dir;
-    struct RocketMoby *m;
-    s32 w14;
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    f32 f1C;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    s32 w2C;
-} RocketDamageRecord;
-
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    u8 padC[0x170 - 0xC];
-    s32 w170;
-    u8 pad174[0x7D4 - 0x174];
-    u8 b7D4;
-} RocketNetState;
-
+/* Returns row weapon_id of the multiplayer weapon table. */
 static __inline__ MpRocketDamageRow *Entry_0054B4B8(s32 i) {
     return &((MpRocketDamageRow *)mp_weapon_table_us)[i];
 }
 
-extern RocketHero *mp_player_objects_us[] __attribute__((section(".sdata")));
+extern struct MpHero *mp_player_objects_us[] __attribute__((section(".sdata")));
+/*
+ * The rocket's line test, with collision turned on for the mobys listed under the index of player
+ * a's record.
+ */
 static __inline__ s32 Los_0054B4B8(void *from, void *to, s32 kind, void *ignore, s32 info, s32 a) {
-    RocketHero *b = mp_player_objects_us[a];
+    struct MpHero *b = mp_player_objects_us[a];
     s32 hit;
 
     a = -1;
     if (b != 0) {
-        a = b->w2548;
+        a = b->team;
     }
     player_moby_lists_coll_on(a);
-    hit = func_003CE740(from, to, kind, ignore, info);
+    hit = coll_line_us(from, to, kind, ignore, info);
     player_moby_lists_coll_off();
     return hit;
 }
 
-extern RocketCollResult coll_result_mp_us;
-extern RocketHero *mp_player_objects_us[];
-extern RocketNetState mp_network_state_us;
+extern struct CollResult coll_result_mp_us;
+extern struct MpHero *mp_player_objects_us[];
+extern struct MpNetworkState mp_network_state_us;
 extern s32 rocket_status_message_id_mp_us;
 __asm__(".extern D_L39_002412AC, 4");
 extern s32 frame_count_mp_us;
 
-extern f32 func_00388770(void *);
-extern void func_00389118(void *, void *, void *);
-extern f32 func_00388990(f32);
-extern f32 func_00388978(f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388800(void *, void *);
-extern s32 func_003883C8(void *);
+extern f32 vec_length_us(void *);
+extern void quat_rotate_vec_us(void *, void *, void *);
+extern f32 fast_asin_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 fast_cos_us(f32);
+extern f32 vec_distance_xy_us(void *, void *);
+extern s32 timer_tick_short_us(void *);
 extern void func_L19_003AFE00(s32, void *, s32);
 extern void damage_queue(void *, void *);
 extern s32 moby_play_sound_mp(s32, s32, void *);
-extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern void big_blast_spawn(void *, void *, void *, s32, f32);
+extern f32 raycast_down_height_us(void *, s32, s32, f32);
+extern void big_blast_spawn_us(void *, void *, void *, s32, f32);
 extern void rocket_explode_mp(void *, void *, void *, s32);
-extern void rocket_trail_fx_mp(void *, void *, s32);
-extern void rocket_incoming_check_mp(void *, void *, void *, f32);
+extern void rocket_trail_fx_mp_us(void *, void *, s32);
+extern void rocket_incoming_check_mp_us(void *, void *, void *, f32);
 extern void annihilator_missile_draw_callback(void *);
 extern s32 sphere_in_view_mp(void *, void *, f32);
 extern void draw_callback_add(void *, void *);
 extern void projectile_curve_release(s32);
 extern void RemoveMobyFromIndexList(void *, void *);
 extern void rocket_id_release_mp(void *);
-extern void func_003BD360(void *);
-extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
+extern void moby_remove_us(void *);
+extern void dme_send_app_us(s32, s32, s32, s32, s32, void *);
 
+/* Loads a quadword vector into a VU0 register. */
 static __inline__ vu0_q vq_load(void *s) {
     vu0_q q;
     __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(vu0_v4 *)s));
     return q;
 }
+/* Stores qa plus the vector at b into out (x, y and z). */
 static __inline__ void vq_add_qb(void *d, vu0_q qa, void *b) {
     vu0_q qb, qr;
     __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)b));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qr));
 }
+/* Stores the vector at a minus qb into out (x, y and z). */
 static __inline__ void vq_sub_aq(void *d, void *a, vu0_q qb) {
     vu0_q qa, qr;
     __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qr));
 }
-void rocket_update_mp(RocketMoby *m) {
-    V4_0054AC10 q0;
-    V4_0054AC10 v10;
-    V4_0054AC10 v20;
-    V4_0054AC10 v30;
-    V4_0054AC10 v40;
-    V4_0054AC10 v50;
-    V4_0054AC10 v60;
-    V4_0054AC10 v70;
+/* Per-frame update of a homing rocket: steers towards the target with a limited turn rate, moves,
+   leaves its trail, tests for hits and explodes. When the target is a local hero, this console
+   reports the outcome to the others. */
+void rocket_update_mp_us(struct Moby *m) {
+    vu0_v4 q0;
+    vu0_v4 v10;
+    vu0_v4 v20;
+    vu0_v4 v30;
+    vu0_v4 v40;
+    vu0_v4 v50;
+    vu0_v4 v60;
+    vu0_v4 v70;
     union {
-        V4_0054AC10 v;
+        vu0_v4 v;
         u8 b[16];
     } u80;
     RocketDamageRecord desc;
     union {
-        V4_0054AC10 v;
+        vu0_v4 v;
         u8 b[16];
     } uC0;
     f32 dist;
@@ -342,10 +209,10 @@ void rocket_update_mp(RocketMoby *m) {
     s32 locked;
     s32 forced;
     RocketVars *vars;
-    RocketMoby *tgt;
-    RocketMoby *hitobj;
+    struct Moby *tgt;
+    struct Moby *hitobj;
     MpRocketDamageRow *cfg;
-    V4_0054AC10 *dirv;
+    vu0_v4 *dirv;
     f32 gain;
     f32 step;
     f32 maxturn;
@@ -369,32 +236,32 @@ void rocket_update_mp(RocketMoby *m) {
      * (src/levels/shared/L01_004E8EE0.c, `u8 v = 1; p->active = v; ... v = 0;`, for loop.c). */
     s32 hitpos = 1; /* FAKEMATCH: extra temporary holding the stored 1, so reload picks retail's spill registers */
 
-    vars = m->vars;
+    vars = *(RocketVars **)&m->pvar;
     tgt = vars->target;
-    q0 = m->pos;
-    gravity_up_at_mp(&m->pos, &v10, 1);
+    q0 = m->position;
+    gravity_up_at_mp(&m->position, &v10, 1);
     track = 1;
     if (tgt != 0) {
-        f32 *hp = func_0037E0B8(tgt);
+        f32 *hp = moby_damage_record_us(tgt);
 
         if (tgt->state == 0xFE || (tgt->state == 0xFD || (hp != 0 && hp[0] <= 0.0f))) {
             vars->target = 0;
             tgt = 0;
         } else {
-            v20 = tgt->pos;
+            v20 = tgt->position;
             if (hp != 0) {
-                func_003886E8((u128_t *)&v30, (u128_t *)&tgt->mat[2], hp[4]);
+                vec_scale_us((vu0_q *)&v30, (vu0_q *)&tgt->matrix[2], hp[4]);
                 vec_add_ab(&v20, &v20, &v30);
             }
         }
     }
     locked = 0;
     forced = 0;
-    if (vars->w64 != -1 && vars->b6D == 0 && vars->b6F == 0 && vars->b6C != 2) {
-        if (vars->b6C != 4) track = 0;
+    if (vars->unk_64 != -1 && vars->unk_6D == 0 && vars->unk_6F == 0 && vars->state != 2) {
+        if (vars->state != 4) track = 0;
     }
-    if (tgt != 0 && ((frame_count_mp_us & 3) != 0 || (vars->b6C == 2 && vars->b6D == 0)) && vars->h24 < 0x127
-        && (s8)tgt->state >= 0 && vars->b26 != 0) {
+    if (tgt != 0 && ((frame_count_mp_us & 3) != 0 || (vars->state == 2 && vars->unk_6D == 0)) && vars->unk_24 < 0x127
+        && (s8)tgt->state >= 0 && vars->unk_26 != 0) {
         vu0_q vE0;
         vu0_q vF0;
 
@@ -407,13 +274,13 @@ void rocket_update_mp(RocketMoby *m) {
         maxturn = 15.0f;
         vec_sub_ba(&v40, &v20, &v30);
         vec_add_ab(&v50, &v20, &v40);
-        len = func_00388770(&v40);
+        len = vec_length_us(&v40);
         vF0 = vq_load(&v50);
-        vE0 = vq_load(&m->pos);
-        vq_add_qb(&v60, vF0, &vars->v40);
+        vE0 = vq_load(&m->position);
+        vq_add_qb(&v60, vF0, &vars->unk_40);
         vq_sub_aq(&v70, &v60, vE0);
-        if (vars->w64 != -1 && vars->b6D == 0) {
-            switch (vars->b6C) {
+        if (vars->unk_64 != -1 && vars->unk_6D == 0) {
+            switch (vars->state) {
             case 2:
                 gain = -7.0f;
                 step = 6.28318548f;
@@ -429,20 +296,20 @@ void rocket_update_mp(RocketMoby *m) {
                 break;
             }
         }
-        dot = func_00388730(&vars->v30, &v70);
-        len2 = func_00388770(&v70);
-        range = func_003887C8(&v20, &m->pos);
+        dot = vec3_dot_us(&vars->unk_30, &v70);
+        len2 = vec_length_us(&v70);
+        range = vec_distance_us(&v20, &m->position);
         if (gain < dot && len2 != 0.0f && len != 0.0f) {
-            f32 z = m->mat[0].z;
+            f32 z = m->matrix[0].z;
             f32 d;
 
-            func_00388758(&u80.v, &v70, &vars->v30);
-            func_00388830(&u80.v, &u80.v, 1.0f);
-            d = func_00388770(&vars->v30) * func_00388770(&v70);
+            vec3_cross_us(&u80.v, &v70, &vars->unk_30);
+            vec_set_length_us(&u80.v, &u80.v, 1.0f);
+            d = vec_length_us(&vars->unk_30) * vec_length_us(&v70);
             if (d == 0.0f) {
-                m->mat[0] = vars->v30;
+                m->matrix[0] = vars->unk_30;
             } else {
-                f32 a = 1.57079637f - func_00388990(dot / d);
+                f32 a = 1.57079637f - fast_asin_us(dot / d);
                 f32 lim = maxturn * 0.0174532924f;
                 f32 h;
 
@@ -451,69 +318,69 @@ void rocket_update_mp(RocketMoby *m) {
                 } else if (a < -lim) {
                     a = -lim;
                 }
-                h = a * 0.5f * vars->f60;
-                func_003886E8((u128_t *)&u80.v, (u128_t *)&u80.v, func_00388978(h));
-                u80.v.w = func_00388960(h);
-                func_00389118(&m->mat[0], &vars->v30, &u80.v);
+                h = a * 0.5f * vars->turn_scale;
+                vec_scale_us((vu0_q *)&u80.v, (vu0_q *)&u80.v, fast_sin_us(h));
+                u80.v.w = fast_cos_us(h);
+                quat_rotate_vec_us(&m->matrix[0], &vars->unk_30, &u80.v);
             }
             {
-                f32 dz = m->mat[0].z - z;
+                f32 dz = m->matrix[0].z - z;
 
                 if (step < fabs_asm(dz)) {
-                    m->mat[0].z = (0.0f < dz) ? z + step : z - step;
+                    m->matrix[0].z = (0.0f < dz) ? z + step : z - step;
                 }
             }
-            func_00388758(&m->mat[1], &m->mat[0], &v10);
-            func_00388830(&m->mat[1], &m->mat[1], 1.0f);
-            func_00388758(&m->mat[2], &m->mat[1], &m->mat[0]);
-            vars->v30 = m->mat[0];
-            if (range <= vars->f18 && track != 0) {
-                if (func_003CE740(&m->pos, &v20, 0x12, ((RocketHero *)vars->owner)->w2524, 0) == 0) {
-                    *(u128_t *)&coll_result_mp_us.v20 = *(u128_t *)&v20;
-                    coll_result_mp_us.w1C = -1;
+            vec3_cross_us(&m->matrix[1], &m->matrix[0], &v10);
+            vec_set_length_us(&m->matrix[1], &m->matrix[1], 1.0f);
+            vec3_cross_us(&m->matrix[2], &m->matrix[1], &m->matrix[0]);
+            vars->unk_30 = m->matrix[0];
+            if (range <= vars->unk_18 && track != 0) {
+                if (coll_line_us(&m->position, &v20, 0x12, ((struct MpHero *)vars->owner)->body_moby, 0) == 0) {
+                    *(vu0_q *)&coll_result_mp_us.pos = *(vu0_q *)&v20;
+                    coll_result_mp_us.count = -1;
                     locked = 1;
-                    coll_result_mp_us.hit = tgt;
+                    coll_result_mp_us.moby = tgt;
                 }
             }
         } else if (dot < 0.0f) {
-            vars->b6E = 1;
-            if (vars->w64 != 0 && vars->b6D != 0 && vars->b6C == 0) {
-                u80.b[2] = vars->w68;
-                u80.b[0] = vars->w64;
+            vars->unk_6E = 1;
+            if (vars->unk_64 != 0 && vars->unk_6D != 0 && vars->state == 0) {
+                u80.b[2] = vars->team;
+                u80.b[0] = vars->unk_64;
                 u80.b[1] = 3;
-                if (mp_network_state_us.w170 == 0) {
-                    func_0014AD08(mp_network_state_us.b7D4 | 0x80, mp_network_state_us.w4, -1, rocket_status_message_id_mp_us, 3, u80.b);
+                if (mp_network_state_us.offline == 0) {
+                    dme_send_app_us(mp_network_state_us.reliable | 0x80, mp_network_state_us.connection, -1, rocket_status_message_id_mp_us, 3, u80.b);
                 }
-                vars->b6C = 3;
+                vars->state = 3;
             }
         }
-        rocket_incoming_check_mp(m, &v20, &v40, range);
+        rocket_incoming_check_mp_us(m, &v20, &v40, range);
     } else {
-        func_L19_003AFE00(vars->w50, &vars->v30, 0);
-        m->mat[0] = vars->v30;
-        func_00388758(&m->mat[1], &m->mat[0], &v10);
-        func_00388830(&m->mat[1], &m->mat[1], 1.0f);
-        func_00388758(&m->mat[2], &m->mat[1], &m->mat[0]);
+        func_L19_003AFE00(vars->gravity, &vars->unk_30, 0);
+        m->matrix[0] = vars->unk_30;
+        vec3_cross_us(&m->matrix[1], &m->matrix[0], &v10);
+        vec_set_length_us(&m->matrix[1], &m->matrix[1], 1.0f);
+        vec3_cross_us(&m->matrix[2], &m->matrix[1], &m->matrix[0]);
     }
     if (tgt != 0) {
         vars->x = v20.x;
         vars->y = v20.y;
         vars->z = v20.z;
     }
-    m->mat[0].w = m->mat[1].w = m->mat[2].w = 0.0f;
-    func_003886E8((u128_t *)&v30, (u128_t *)&m->mat[0], vars->f18);
-    vec_add_ab(&m->pos, &m->pos, &v30);
-    if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y
-        || m->pos.z < 2.0f || 1021.0f < m->pos.z) {
+    m->matrix[0].w = m->matrix[1].w = m->matrix[2].w = 0.0f;
+    vec_scale_us((vu0_q *)&v30, (vu0_q *)&m->matrix[0], vars->unk_18);
+    vec_add_ab(&m->position, &m->position, &v30);
+    if (m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f || 1021.0f < m->position.y
+        || m->position.z < 2.0f || 1021.0f < m->position.z) {
         RemoveMobyFromIndexList(m, rocket_moby_list_mp_us);
-        projectile_curve_release(vars->w50);
+        projectile_curve_release(vars->gravity);
         rocket_id_release_mp(m);
-        func_003BD360(m);
+        moby_remove_us(m);
         return;
     }
     annihilator_missile_tail_point((u8 *)m, (u8 *)&v40);
     {
-        V4_0054AC10 *trail = (V4_0054AC10 *)(rocket_trail_history_mp_us + (vars->slot << 6));
+        vu0_v4 *trail = (vu0_v4 *)(rocket_trail_history_mp_us + (vars->slot << 6));
 
         for (i = 3; i > 0; i--) {
             trail[i] = trail[i - 1];
@@ -521,7 +388,7 @@ void rocket_update_mp(RocketMoby *m) {
         trail[0] = v40;
     }
     lod = 4;
-    v50 = m->pos;
+    v50 = m->position;
     v50.w = 1.0f;
     if (sphere_in_view_mp(&v50, &dist, 96.0f) != -1) {
         if (dist < 1024.0f) {
@@ -532,48 +399,48 @@ void rocket_update_mp(RocketMoby *m) {
             lod = 3;
         }
     }
-    vars->b27++;
+    vars->counter++;
     if (lod < 4) {
-        if (vars->b27 >= 4) {
+        if (vars->counter >= 4) {
             draw_callback_add(annihilator_missile_draw_callback, m);
         }
-        rocket_trail_fx_mp(m, &q0, lod);
+        rocket_trail_fx_mp_us(m, &q0, lod);
     }
-    v60 = m->pos;
-    func_003886E8((u128_t *)&v70, (u128_t *)&v10, -0.25f);
-    vec_add_ba(&v70, &m->pos, &v70);
-    if (func_003CE740(&v60, &v70, 2, 0, 0) != 0) {
-        func_003886E8((u128_t *)&v60, (u128_t *)&v10, 0.25f);
-        vec_add_ba(&m->pos, &coll_result_mp_us.v20, &v60);
+    v60 = m->position;
+    vec_scale_us((vu0_q *)&v70, (vu0_q *)&v10, -0.25f);
+    vec_add_ba(&v70, &m->position, &v70);
+    if (coll_line_us(&v60, &v70, 2, 0, 0) != 0) {
+        vec_scale_us((vu0_q *)&v60, (vu0_q *)&v10, 0.25f);
+        vec_add_ba(&m->position, &coll_result_mp_us.pos, &v60);
     }
-    desc.m = m;
+    desc.rocket = m;
     hitflag = 0;
-    desc.w14 = 0x1030001;
-    if (hero_weapon_upgraded_mp(vars->owner, 4) != 0) {
-        cfg = Entry_0054B4B8(Entry_0054B4B8(4)->b21);
+    desc.unk_14 = 0x1030001;
+    if (hero_weapon_upgraded_mp_us(vars->owner, 4) != 0) {
+        cfg = Entry_0054B4B8(Entry_0054B4B8(4)->weapon_id);
     } else {
         cfg = Entry_0054B4B8(4);
     }
-    desc.f1C = cfg->f30;
-    desc.w20 = 1;
+    desc.unk_1C = cfg->unk_30;
+    desc.unk_20 = 1;
     kind = 0;
     desc.dir = v30;
-    func_00388830(&desc.dir, &desc.dir, 1.5f);
+    vec_set_length_us(&desc.dir, &desc.dir, 1.5f);
     desc.dir.w = 5627.9248f;
-    desc.b18 = 3;
-    desc.b19 = 3;
-    desc.h1A = *(u16 *)((u8 *)m + 0xAA);
-    desc.w28 = vars->w54;
-    hitobj = (RocketMoby *)((RocketHero *)vars->owner)->w2524;
+    desc.unk_18 = 3;
+    desc.unk_19 = 3;
+    desc.oclass = *(u16 *)&m->oclass;
+    desc.unk_28 = vars->unk_54;
+    hitobj = (struct Moby *)((struct MpHero *)vars->owner)->body_moby;
     if (track == 0) {
         kind = 2;
-    } else if (vars->b6C == 3) {
+    } else if (vars->state == 3) {
         hitobj = tgt;
     }
     if (locked == 0) {
         s32 r;
 
-        r = Los_0054B4B8(&q0, &m->pos, kind, hitobj, (s32)&desc, ((RocketHero *)vars->owner)->w2544);
+        r = Los_0054B4B8(&q0, &m->position, kind, hitobj, (s32)&desc, ((struct MpHero *)vars->owner)->player_index);
         if (r == 0) {
             goto checked;
         }
@@ -583,67 +450,67 @@ void rocket_update_mp(RocketMoby *m) {
         hitflag = 1;
         damage_queue(tgt, &desc);
     }
-    if (coll_result_mp_us.hit != 0) {
-        if ((u8 *)coll_result_mp_us.hit != ((RocketHero *)vars->owner)->w2524 && coll_result_mp_us.hit != vars->w0C) {
-            m->bBC = 2;
+    if (coll_result_mp_us.moby != 0) {
+        if ((u8 *)coll_result_mp_us.moby != ((struct MpHero *)vars->owner)->body_moby && coll_result_mp_us.moby != vars->launcher) {
+            m->class_byte = 2;
             hitobj = m;
-            m->pos = coll_result_mp_us.v20;
-            if (coll_result_mp_us.hit == tgt) {
+            m->position = coll_result_mp_us.pos;
+            if (coll_result_mp_us.moby == tgt) {
                 hitflag = 1;
             }
         }
-    } else if (coll_result_mp_us.w1C > 0) {
-        m->bBC = hitpos;
-        m->pos = coll_result_mp_us.v20;
+    } else if (coll_result_mp_us.count > 0) {
+        m->class_byte = hitpos;
+        m->position = coll_result_mp_us.pos;
     }
 checked:
-    if (m->bBC == 0 && vars->b6C == 1) {
+    if (m->class_byte == 0 && vars->state == 1) {
         forced = 1;
-        m->bBC = 1;
-        *(u128_t *)&coll_result_mp_us.v20 = *(u128_t *)&m->pos;
-        coll_result_mp_us.hit = m;
-        coll_result_mp_us.w1C = -1;
+        m->class_byte = 1;
+        *(vu0_q *)&coll_result_mp_us.pos = *(vu0_q *)&m->position;
+        coll_result_mp_us.moby = m;
+        coll_result_mp_us.count = -1;
     }
-    if (vars->b6E != 0 && vars->b6C == 2) {
+    if (vars->unk_6E != 0 && vars->state == 2) {
         /* Dead store (hitpos is 1 already), for sched1: with a set of hitpos in this block sched1 keeps
          * retail's order here (the v20 copy loaded after the lo_sum of &`coll_result_mp_us`.v20), so
          * local-alloc gives v0/v1/a1/a0 as retail; reload deletes the set (reload1.c deletes the insns
          * that made the equivalence of a pseudo without a register). Without it: 23 rows (21 for the
-         * best order of the four statements). Precedents: `shock_blaster_update_us`, `shuttle_fly_path`. */
-        m->bBC = hitpos = 1; /* FAKEMATCH: dead store to hitpos (already 1), keeps sched1's order in this block */
-        *(u128_t *)&coll_result_mp_us.v20 = *(u128_t *)&v20;
-        coll_result_mp_us.hit = tgt;
-        coll_result_mp_us.w1C = -1;
+         * best order of the four statements). Precedents: `shock_blaster_update_us`, `shuttle_fly_path_us`. */
+        m->class_byte = hitpos = 1; /* FAKEMATCH: dead store to hitpos (already 1), keeps sched1's order in this block */
+        *(vu0_q *)&coll_result_mp_us.pos = *(vu0_q *)&v20;
+        coll_result_mp_us.moby = tgt;
+        coll_result_mp_us.count = -1;
     }
-    if (m->bBC != 0) {
+    if (m->class_byte != 0) {
         s32 aim;
 
-        if (vars->w64 != -1) {
-            if (vars->b6D != 0) {
-                u80.b[0] = vars->w64;
-                u80.b[2] = vars->w68;
+        if (vars->unk_64 != -1) {
+            if (vars->unk_6D != 0) {
+                u80.b[0] = vars->unk_64;
+                u80.b[2] = vars->team;
                 u80.b[1] = hitflag ? 2 : 4;
-                if (mp_network_state_us.w170 == 0) {
-                    func_0014AD08(mp_network_state_us.b7D4 | 0xC0, mp_network_state_us.w4, -1, rocket_status_message_id_mp_us, 3, u80.b);
+                if (mp_network_state_us.offline == 0) {
+                    dme_send_app_us(mp_network_state_us.reliable | 0xC0, mp_network_state_us.connection, -1, rocket_status_message_id_mp_us, 3, u80.b);
                 }
-            } else if (vars->w68 == mp_network_state_us.w8) {
-                u80.b[0] = vars->w64;
-                u80.b[2] = vars->w68;
+            } else if (vars->team == mp_network_state_us.client) {
+                u80.b[0] = vars->unk_64;
+                u80.b[2] = vars->team;
                 u80.b[1] = 1;
-                if (mp_network_state_us.w170 == 0) {
-                    func_0014AD08(mp_network_state_us.b7D4 | 0x80, mp_network_state_us.w4, -1, rocket_status_message_id_mp_us, 3, u80.b);
+                if (mp_network_state_us.offline == 0) {
+                    dme_send_app_us(mp_network_state_us.reliable | 0x80, mp_network_state_us.connection, -1, rocket_status_message_id_mp_us, 3, u80.b);
                 }
             }
         }
         moby_play_sound_mp(0, 0, m);
-        gravity_up_at_mp(&m->pos, &u80.v, 1);
+        gravity_up_at_mp(&m->position, &u80.v, 1);
         aim = 1;
-        if (coll_result_mp_us.hit != 0 && coll_result_mp_us.w1C <= 0) {
-            vec_sub_ba(&uC0.v, (u8 *)vars->owner + 0x23A0, &m->pos);
-            func_00388830(&uC0.v, &uC0.v, 1.0f);
+        if (coll_result_mp_us.moby != 0 && coll_result_mp_us.count <= 0) {
+            vec_sub_ba(&uC0.v, (u8 *)vars->owner + 0x23A0, &m->position);
+            vec_set_length_us(&uC0.v, &uC0.v, 1.0f);
         } else {
-            func_00388830(&uC0.v, &coll_result_mp_us.v40, 1.0f);
-            if (0.1f <= fabs_asm(func_00388730(&uC0.v, &u80.v))) {
+            vec_set_length_us(&uC0.v, &coll_result_mp_us.normal, 1.0f);
+            if (0.1f <= fabs_asm(vec3_dot_us(&uC0.v, &u80.v))) {
                 aim = 0;
             }
         }
@@ -651,31 +518,31 @@ checked:
             f32 h = 0.0f;
 
             if (aim != 0) {
-                h = func_003BE7F0(&m->pos, 0, 0, 0.5f);
+                h = raycast_down_height_us(&m->position, 0, 0, 0.5f);
             }
-            big_blast_spawn(m, &m->pos, &uC0.v, lod, h);
+            big_blast_spawn_us(m, &m->position, &uC0.v, lod, h);
         }
         rocket_explode_mp(m, &u80.v, hitobj, forced);
         RemoveMobyFromIndexList(m, rocket_moby_list_mp_us);
-        projectile_curve_release(vars->w50);
+        projectile_curve_release(vars->gravity);
         rocket_id_release_mp(m);
-        func_003BD360(m);
+        moby_remove_us(m);
         return;
     }
-    if (func_003883C8(&vars->h24) == 0 && !(90.0f < func_00388800(&m->pos, &((RocketHero *)vars->owner)->pos))) {
+    if (timer_tick_short_us(&vars->unk_24) == 0 && !(90.0f < vec_distance_xy_us(&m->position, &((struct MpHero *)vars->owner)->position))) {
         return;
     }
-    if (vars->w64 != -1 && vars->b6D != 0) {
-        uC0.b[0] = vars->w64;
-        uC0.b[2] = vars->w68;
+    if (vars->unk_64 != -1 && vars->unk_6D != 0) {
+        uC0.b[0] = vars->unk_64;
+        uC0.b[2] = vars->team;
         uC0.b[1] = 4;
-        if (mp_network_state_us.w170 == 0) {
-            func_0014AD08(mp_network_state_us.b7D4 | 0x80, mp_network_state_us.w4, -1, rocket_status_message_id_mp_us, 3, uC0.b);
+        if (mp_network_state_us.offline == 0) {
+            dme_send_app_us(mp_network_state_us.reliable | 0x80, mp_network_state_us.connection, -1, rocket_status_message_id_mp_us, 3, uC0.b);
         }
     }
     RemoveMobyFromIndexList(m, rocket_moby_list_mp_us);
-    projectile_curve_release(vars->w50);
+    projectile_curve_release(vars->gravity);
     rocket_id_release_mp(m);
-    func_003BD360(m);
+    moby_remove_us(m);
 }
 /* localdecomp:end func_L39_0054ABA0 */

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/network_types.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_00662748 (src/levels/shared/L39_00662678.c) */
-typedef struct GuberEvent { u32 w0; s32 w4; s32 w8; u8 p0[0x49]; u8 b55; u8 p1x; struct GuberEvent *next; } GuberEvent;
 extern GuberEvent *guber_event_active_list_us;
 extern void guber_event_free(u8 *a0);
-extern GuberEvent *guber_event_active_list_us;
 
 /* localdecomp:start func_L39_0065FE70 */
 extern u8 mp_network_state_us[];
@@ -22,8 +22,8 @@ void guber_events_run_due_us(void) {
     GuberEvent *prev = 0;
     GuberEvent *rem = 0;
     while (p) {
-        u8 *g = mp_network_state_us;
-        if (p->b55 == 0 && p->w4 + (s32)(p->w0 >> 13) <= *(s32 *)(g + 0x128)) {
+        struct MpNetworkState *g = mp_network_state_us;
+        if (p->unk_55 == 0 && p->unk_04 + (s32)(p->unk_00 >> 13) <= g->time) {
             GuberEvent *n = p->next;
             if (prev == 0) {
                 guber_event_active_list_us = n;
@@ -40,7 +40,7 @@ void guber_events_run_due_us(void) {
     }
     while (rem) {
         p = rem;
-        if (*(s32 *)((u8 *)rem + 0x50) == -1 || *(s32 *)((u8 *)rem + 0x50) == guber_client_index_us) {
+        if (rem->unk_50 == -1 || rem->unk_50 == guber_client_index_us) {
             guber_event_deliver((u8 *)rem);
         }
         rem = rem->next;

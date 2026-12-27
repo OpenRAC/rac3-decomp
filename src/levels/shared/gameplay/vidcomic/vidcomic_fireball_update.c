@@ -2,13 +2,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_003468C8 */
 __asm__(".extern D_L30_001E1188, 16");
 extern u8 vidcomic_fireball_flight_emitter;
-extern void vidcomic_fireball_trail_tick(u8 *);
-extern int vidcomic_fireball_move(u8 *);
-extern void moby_set_state(u8 *, int, int);
+extern void vidcomic_fireball_trail_tick(struct Moby *);
+extern int vidcomic_fireball_move(struct Moby *);
+extern void moby_set_state(struct Moby *, int, int);
 extern int vidcomic_point_in_view(u8 *, f32);
 extern void draw_callback2_add(void *, void *);
 extern void vidcomic_fireball_trail_draw();
@@ -16,14 +17,14 @@ extern void vidcomic_fireball_trail_draw();
 /* Update of the vid-comic fireball. In flight (state 1) it ages its trail and moves, turning to
    state 2 on impact; while in view it emits particles and queues its trail to be drawn,
    otherwise it is removed. State 2 runs the explosion. */
-void vidcomic_fireball_update(u8 *moby) {
-    switch (*(u8 *)(moby + 0x20)) {
+void vidcomic_fireball_update(struct Moby *moby) {
+    switch (moby->state) {
     case 1:
         vidcomic_fireball_trail_tick(moby);
         if (vidcomic_fireball_move(moby)) {
             moby_set_state(moby, 2, -1);
         }
-        if (vidcomic_point_in_view(moby + 0x10, 3.0f) == 0) {
+        if (vidcomic_point_in_view(&moby->position, 3.0f) == 0) {
             moby_remove(moby);
             return;
         }

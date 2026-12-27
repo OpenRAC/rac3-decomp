@@ -1,38 +1,19 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_movie.h"
+#include "structs/camera_types.h"
+#include "structs/camera.h"
 
-/* NTSC-U counterpart of func_L39_0056F368 (src/levels/shared/L39_0056F368.c). */
 /* localdecomp:start func_L39_0056E670 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_q pos;
-    u8 pad10[0x30];
-    vu0_q pos2;
-    u8 pad50[0x20];
-    u8 *unk70;
-    u8 pad74[0x20];
-    s32 idx;
-    f32 unk98;
-} MpFollowCameraObject;
 
-typedef struct {
-    u8 pad0[0x1C0];
-    vu0_v4 unk1C0;
-    u8 pad1D0[0x410 - 0x1D0];
-    vu0_v4 unk410;
-    u8 pad420[0x460 - 0x420];
-} MpFollowCameraCarryView;
-
-typedef struct {
-    u8 pad0[0xA4];
-    u8 unkA4[1];
-} CameraSpeedSelections;
-
-extern CameraSpeedSelections mp_player_settings_us;
+extern struct MpPlayerSettings mp_player_settings_us;
 extern s32 net_camera_speeds_us[][8];
 extern f32 D_L39_00242518_0056F368[] __attribute__((section(".sdata")));
-extern MpFollowCameraCarryView D_L39_0024DF80_0056F368[];
+extern struct GameCamera D_L39_0024DF80_0056F368[];
 extern s32 D_L39_00242B3C_0056F368;
 __asm__(".extern D_L39_00242B3C_0056F368, 16");
 extern s32 D_L39_0024B790_0056F368;
@@ -42,19 +23,28 @@ __asm__(".extern D_L39_0024B794_0056F368, 4");
 extern f32 D_L39_0024B7FC_0056F368;
 __asm__(".extern D_L39_0024B7FC_0056F368, 4");
 
-extern void func_003BF2A0(void *, MpFollowCameraObject *);
-extern u8 *hero_local_get(s32);
-extern f32 func_00389380(f32, f32);
-extern void camera_platform_ride_us(MpFollowCameraObject *, void *);
-extern void camera_follow_settings_mp(MpFollowCameraObject *);
-extern void camera_follow_update_mp(MpFollowCameraObject *);
-extern void camera_follow_arm_update(MpFollowCameraObject *);
-extern void func_U_L01_003E4008(MpFollowCameraObject *);
-extern void func_00388F90(void *, void *, void *, f32);
-extern void func_003890F8(void *, void *);
-extern void func_00388E58(MpFollowCameraObject *, void *);
+extern void matrix_rotation_to_quaternion_us(void *, CameraL39FollowUpdateFollowCameraObject *);
+extern u8 *hero_local_get_us(s32);
+extern f32 angle_add_us(f32, f32);
+extern void camera_platform_ride_us(CameraL39FollowUpdateFollowCameraObject *, void *);
+extern void camera_follow_settings_mp_us(CameraL39FollowUpdateFollowCameraObject *);
+extern void camera_follow_update_mp(CameraL39FollowUpdateFollowCameraObject *);
+extern void camera_follow_arm_update(CameraL39FollowUpdateFollowCameraObject *);
+extern void camera_end_of_frame_us(CameraL39FollowUpdateFollowCameraObject *);
+extern void quat_nlerp_shortest_us(void *, void *, void *, f32);
+extern void mat4_from_quat_frontbin_us(void *, void *);
+extern void copy_matrix_rows3_us(CameraL39FollowUpdateFollowCameraObject *, void *);
 
-void func_L39_0056E670(MpFollowCameraObject *m)
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x2544];
+    /* 0x2544 */ s32 unk_2544;
+} CameraL39FollowUpdateMpIdx;
+
+
+/* Per-frame update of the follow camera: looks up the player's camera speed setting, moves the
+   camera's platform height towards the carry height by a limited step, runs the follow-camera
+   stages, then eases the orientation from the old one while a blend counter is running. */
+void camera_l39_follow_update_mp_us(CameraL39FollowUpdateFollowCameraObject *m)
 {
     vu0_v4 q0;
     vu0_v4 q1;
@@ -68,14 +58,14 @@ void func_L39_0056E670(MpFollowCameraObject *m)
     f32 d;
     f32 f;
 
-    p = m->unk70 + 0x60;
-    func_003BF2A0(&q0, m);
-    i = *(s32 *)(hero_local_get(m->idx) + 0x2544);
+    p = m->unk_70 + 0x60;
+    matrix_rotation_to_quaternion_us(&q0, m);
+    i = ((CameraL39FollowUpdateMpIdx *)hero_local_get_us(m->idx))->unk_2544;
     D_L39_00242518_0056F368[m->idx] =
-        ((f32)net_camera_speeds_us[mp_player_settings_us.unkA4[i]][i] / 100.0f) * 0.0567232035f + 0.021816615f;
-    src = &D_L39_0024DF80_0056F368[m->idx].unk1C0;
+        ((f32)net_camera_speeds_us[mp_player_settings_us.time[i]][i] / 100.0f) * 0.0567232035f + 0.021816615f;
+    src = &*(vu0_v4 *)&D_L39_0024DF80_0056F368[m->idx].hero_carry.x;
     pos = *src;
-    d = pos.z - m->unk98;
+    d = pos.z - m->unk_98;
     if (d > 0.0f) {
         if (d > D_L39_0024B7FC_0056F368 * 0.016666668f) {
             d = D_L39_0024B7FC_0056F368 * 0.016666668f;
@@ -85,31 +75,31 @@ void func_L39_0056E670(MpFollowCameraObject *m)
             d = -(D_L39_0024B7FC_0056F368 * 0.016666668f);
         }
     }
-    m->unk98 = m->unk98 + d;
+    m->unk_98 = m->unk_98 + d;
     if (pos.z == 0.0f) {
-        if (fabsf(m->unk98) <= D_L39_0024B7FC_0056F368 * 0.016666668f) {
-            m->unk98 = 0.0f;
+        if (fabsf(m->unk_98) <= D_L39_0024B7FC_0056F368 * 0.016666668f) {
+            m->unk_98 = 0.0f;
         }
     }
-    pos.z = m->unk98;
-    vec_add_ab(&v, &pos, &D_L39_0024DF80_0056F368[m->idx].unk410);
-    f = D_L39_0024DF80_0056F368[m->idx].unk1C0.w;
+    pos.z = m->unk_98;
+    vec_add_ab(&v, &pos, &D_L39_0024DF80_0056F368[m->idx].unk_410);
+    f = D_L39_0024DF80_0056F368[m->idx].hero_carry.w;
     if (D_L39_00242B3C_0056F368 != 0) {
         f = 0.0f;
     }
-    v.w = func_00389380(f, D_L39_0024DF80_0056F368[m->idx].unk410.w);
+    v.w = angle_add_us(f, D_L39_0024DF80_0056F368[m->idx].unk_410.w);
     camera_platform_ride_us(m, &v);
-    camera_follow_settings_mp(m);
+    camera_follow_settings_mp_us(m);
     camera_follow_update_mp(m);
     camera_follow_arm_update(m);
-    func_U_L01_003E4008(m);
+    camera_end_of_frame_us(m);
     if ((s8)p[0x10F] > 0) {
         p[0x10F]--;
-        func_003BF2A0(&q2, m);
-        func_00388F90(&q1, &q0, &q2,
+        matrix_rotation_to_quaternion_us(&q2, m);
+        quat_nlerp_shortest_us(&q1, &q0, &q2,
             D_L39_0024B794_0056F368 + (1.0f - D_L39_0024B794_0056F368) * (1.0f - (f32)(s8)p[0x10F] / (f32)D_L39_0024B790_0056F368));
-        func_003890F8(&q1, mat);
-        func_00388E58(m, mat);
+        mat4_from_quat_frontbin_us(&q1, mat);
+        copy_matrix_rows3_us(m, mat);
         m->pos2 = m->pos;
     } else {
         p[0x10E] = 0;

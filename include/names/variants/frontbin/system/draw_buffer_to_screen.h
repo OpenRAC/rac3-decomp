@@ -6,7 +6,5 @@
 #define front_screen_offset_x D_001D4BD0_003D6BC0
 #undef front_screen_offset_y
 #define front_screen_offset_y D_001D4BD4_003D6BC0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

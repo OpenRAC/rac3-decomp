@@ -1,14 +1,29 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L06_0034A0E0 */
-typedef struct { u8 pad0[0x8F0]; u32 colors[4]; u8 pad900[0x938 - 0x900]; s32 red; s32 green; s32 blue; } S;
-typedef struct { u8 pad0[0x68]; S *p; } O;
-/* Sets the moby's four packed colors and an RGB triple at pvars +0x938 from the variant at
-   +0x904: 0 red, 1 green, 2 blue, 3 olive, 4 purple, 5 orange, anything else red. */
+typedef struct {
+    u8 pad0[0x8F0];
+    u32 colors[4];
+    u8 pad_900[0x4];
+    s32 unk_904;
+    u8 pad_908[0x30];
+    s32 red;
+    s32 green;
+    s32 blue;
+} S;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x68];
+    /* 0x68 */ S *pvars;
+} O;
+/*
+ * Sets the moby's four packed colors and an RGB triple at pvars +0x938 from the variant: 0 red, 1
+ * green, 2 blue, 3 olive, 4 purple, 5 orange, anything else red.
+ */
 void moby_set_variant_colors(O *moby) {
-    S *pvars = moby->p;
-    s32 variant = *(s32 *)((u8 *)pvars + 0x904);
+    S *pvars = moby->pvars;
+    s32 variant = pvars->unk_904;
     if (variant == 0) {
         pvars->colors[0] = 0x7F1010FF; pvars->colors[1] = 0x6FFFFFFF; pvars->colors[2] = 0x30101080; pvars->colors[3] = 0x101030;
         pvars->red = 0xFF; pvars->green = 0; pvars->blue = 0;

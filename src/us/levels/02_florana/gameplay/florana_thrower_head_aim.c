@@ -1,40 +1,43 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L02_00350200 (src/levels/02_florana/L02_00350200.c). */
+#include "pvars/florana.h"
+#include "structs/moby.h"
 #include "common.h"
 
 /* localdecomp:start func_L02_0034F1A0 */
 #include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
 extern u8 hero_pickup_point_us[];
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003893C8(f32, f32);
-extern f32 func_003887A0(void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_sub_us(f32, f32);
+extern f32 vec_length_xy_us(void *);
 extern void joint_layer_drive(void *, void *, s32, f32, f32);
 
-void florana_thrower_head_aim_us(u8 *a0, s32 a1)
+/* Turns the enemy's head and torso joints. With `aim` set, the yaw and pitch toward the hero's
+   aim point (clamped to 90 and 30 degrees) are written to pvars first; the joint spring is
+   stepped either way. */
+void florana_thrower_head_aim_us(struct Moby *a0, s32 a1)
 {
-    u8 *v;
-    V4 a;
-    V4 b;
-    V4 d;
+    struct FloranaThrowerHeadAimVars *v;
+    vu0_v4 a;
+    vu0_v4 b;
+    vu0_v4 d;
     f32 ang;
     f32 p;
     f32 rate;
     f32 rate2;
 
-    v = *(u8 **)(a0 + 0x68);
+    v = a0->pvar;
     rate = 0.04f;
     rate2 = 0.3f;
-    *(u128_t *)&a = *(u128_t *)hero_pickup_point_us;
+    *(vu0_q *)&a = *(vu0_q *)hero_pickup_point_us;
     if (a1) {
-        *(u128_t *)&b = *(u128_t *)(a0 + 0x10);
+        b = a0->position;
         b.z += 2.0f;
         vec_sub_ab(&d, &a, &b);
-        ang = func_003893C8(func_00388A28(d.x, d.y), *(f32 *)(a0 + 0xF8));
-        p = -func_00388A28(func_003887A0(&d), d.z);
+        ang = angle_sub_us(fast_atan2_us(d.x, d.y), a0->rotation.z);
+        p = -fast_atan2_us(vec_length_xy_us(&d), d.z);
         if (ang > 1.5707964f) {
             ang = 1.5707964f;
         } else if (ang < -1.5707964f) {
@@ -45,10 +48,10 @@ void florana_thrower_head_aim_us(u8 *a0, s32 a1)
         } else if (p < -0.5235988f) {
             p = -0.5235988f;
         }
-        *(f32 *)(v + 0x2A4) = p;
-        *(f32 *)(v + 0x2A8) = ang * 0.6f;
-        *(f32 *)(v + 0x9A8) = ang * 0.4f;
+        v->pitch = p;
+        v->unk_2A8 = ang * 0.6f;
+        v->layer.target.z = ang * 0.4f;
     }
-    joint_layer_drive(a0, v + 0x940, 3, rate, rate2);
+    joint_layer_drive(a0, &v->layer, 3, rate, rate2);
 }
 /* localdecomp:end func_L02_0034F1A0 */

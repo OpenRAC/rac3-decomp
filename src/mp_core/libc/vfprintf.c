@@ -7,8 +7,10 @@ extern s32 func_00120884();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start format_flush */
-/* format_flush: Write pending vectors in batch to stream. Reset the byte and vector counts
- * and return the write status or zero for an empty batch. */
+/*
+ * Write pending vectors in batch to stream. Reset the byte and vector counts and return the write
+ * status or zero for an empty batch.
+ */
 s32 format_flush(OutputStream_118E78 *stream, OutputBatch_118E78 *batch) {
     s32 status;
     if (batch->remaining == 0) {
@@ -45,8 +47,10 @@ typedef __builtin_va_list BufferedFormatArgs;
 extern s32 func_00123540_00123488(FormatFile_118838 *, const char *, BufferedFormatArgs);
 extern s32 func_00123540_00123488();
 
-/* format_buffered: Buffer an unbuffered stream on the stack while printing format with
- * arguments. Flush the temporary stream and return the count or -1 on error. */
+/*
+ * Buffer an unbuffered stream on the stack while printing format with arguments. Flush the
+ * temporary stream and return the count or -1 on error.
+ */
 s32 format_buffered(FormatStream_0011CDC0 *stream, const char *format, BufferedFormatArgs arguments)
 {
     s32 count;
@@ -95,7 +99,6 @@ s32 func_00123540(FormatFile_118838 *stream, const char *format, VfprintfArgList
 /* localdecomp:end func_00123540 */
 
 typedef __builtin_va_list PrintfArgList;
-extern void *mp_libc_context[];
 extern s32 mp_multibyte_limit[];
 extern s32 stdio_prepare_write(OutputStream_118E78 *);
 extern u8 *func_0011D20C(u8 *, s32, u32);
@@ -114,9 +117,10 @@ extern char mp_format_base_error[];
 extern char mp_format_zero[];
 extern char mp_format_point[];
 
-/* format_r: Write formatString to stream using context and arguments. Batch literal spans,
- * converted values and padding in groups of eight vectors. Return the character count or -1
- * on stream error. */
+/*
+ * Write formatString to stream using context and arguments. Batch literal spans, converted values
+ * and padding in groups of eight vectors. Return the character count or -1 on stream error.
+ */
 s32 format_r(void *context, FormatFile_118838 *stream, const char *formatString, PrintfArgList arguments)
 {
     extern void *func_0011C228(void);
@@ -1002,9 +1006,10 @@ typedef union {
 } DoubleBits_11E560;
 extern char *dtoa_r();
 
-/* format_decimal_digits: Convert value for the requested floating conversion in context. Use
- * precision and flags to restore required trailing zeros. Return the digits and report sign,
- * decimalPoint and length. */
+/*
+ * Convert value for the requested floating conversion in context. Use precision and flags to
+ * restore required trailing zeros. Return the digits and report sign, decimalPoint and length.
+ */
 char *format_decimal_digits(void *context, double value, s32 precision, s32 flags, char *sign, s32 *decimalPoint, s32 conversion, s32 *length)
 {
     DoubleBits_11E560 parts;
@@ -1052,8 +1057,10 @@ char *format_decimal_digits(void *context, double value, s32 precision, s32 flag
 /* localdecomp:end format_decimal_digits */
 
 /* localdecomp:start format_exponent */
-/* format_exponent: Append letter, the sign of exponent and at least two decimal digits to
- * destination. Return the number of bytes written. */
+/*
+ * Append letter, the sign of exponent and at least two decimal digits to destination. Return the
+ * number of bytes written.
+ */
 s32 format_exponent(char *destination, s32 exponent, s32 letter)
 {
     char *cursor;

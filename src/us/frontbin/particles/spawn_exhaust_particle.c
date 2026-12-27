@@ -1,13 +1,27 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_003BF988 (src/frontbin/3BF988.c): 1/60.0f per frame for 0.02f, the random count used as it is (no (r * 5 + 2) / 6) */
+/*
+ * NTSC-U version of `spawn_exhaust_particle`: 1/60.0f per frame for 0.02f, the random count used
+ * as it is (no (r * 5 + 2) / 6).
+ */
 /* localdecomp:start func_U_003BA490 */
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
-    u128_t q0;
-    u128_t q10;
-    f32 f20; f32 f24; f32 f28; s32 w2C; s32 w30; s32 w34; s32 w38; s32 w3C; s32 w40; s32 w44; s32 w48; s32 w4C;
+    /* 0x00 */ vu0_q unk_00;
+    /* 0x10 */ vu0_q unk_10;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 angle;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
 } ExhaustParticleSpawnUs;
 extern void add_pool_particle(s32, u8 *);
 extern void update_particles(s32, s32);
@@ -16,27 +30,29 @@ extern f32 rand_angle(void);
 extern s32 rand_int(s32, s32);
 extern s32 colour_lerp(s32, s32, f32);
 
-void spawn_exhaust_particle_us(s32 a0, u128_t *a1, u128_t *a2) {
+/* Spawns one exhaust particle for a moby from a start and end point, with random color blend,
+   size, spin and lifetime, after first tinting the moby's existing particles toward 0x502020. */
+void spawn_exhaust_particle_us(s32 a0, vu0_q *a1, vu0_q *a2) {
     ExhaustParticleSpawnUs p;
     s32 c, r;
 
     update_particles(a0, 0x502020);
     c = colour_lerp(0x7F2F00, 0x800000, rand_range(0.0f, 1.0f));
-    p.w2C = c;
-    p.w30 = c;
+    p.unk_2C = c;
+    p.unk_30 = c;
     c = rand_int(0x1F, 0x3F);
-    p.w34 = c;
-    p.w38 = c;
-    p.f28 = rand_range(0.1f, 0.8f);
-    p.q0 = *a1;
-    p.q10 = *a2;
-    p.f24 = rand_angle();
-    p.f20 = rand_range(90.0f, 180.0f) * 0.017453292f * 0.016666668f;
+    p.unk_34 = c;
+    p.unk_38 = c;
+    p.unk_28 = rand_range(0.1f, 0.8f);
+    p.unk_00 = *a1;
+    p.unk_10 = *a2;
+    p.angle = rand_angle();
+    p.unk_20 = rand_range(90.0f, 180.0f) * 0.017453292f * 0.016666668f;
     r = rand_int(150, 180);
-    p.w44 = r;
-    p.w40 = r;
-    p.w4C = 5;
-    p.w3C = 1;
+    p.unk_44 = r;
+    p.unk_40 = r;
+    p.unk_4C = 5;
+    p.unk_3C = 1;
     add_pool_particle(a0, (u8 *)&p);
 }
 /* localdecomp:end func_U_003BA490 */

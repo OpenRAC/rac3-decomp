@@ -12,8 +12,10 @@ extern void voice_period_candidates(const u8 **, s32 *);
 extern void voice_search_cosine_peak(f32 *, f32, f32, f32, s32, const f32 *, f32, const s32 *, f32 *);
 
 /* localdecomp:start voice_refine_pitch */
-/* voice_refine_pitch: Search near period twice using count weights and distances. Write total
- * weight, refined period and confidence. Return 0. */
+/*
+ * Search near period twice using count weights and distances. Write total weight, refined period
+ * and confidence. Return 0.
+ */
 s32 voice_refine_pitch(f32 period, f32 *weights, f32 *distances, s32 count,
                   f32 *total, f32 *refined, f32 *confidence)
 {
@@ -96,8 +98,7 @@ s32 voice_refine_pitch(f32 period, f32 *weights, f32 *distances, s32 count,
 /* localdecomp:end voice_refine_pitch */
 
 /* localdecomp:start voice_fourth_root */
-/* voice_fourth_root: Approximate the fourth root of input with a quadratic after rescaling small
- * values by decades. */
+/* Approximate the fourth root of input with a quadratic after rescaling small values by decades. */
 f32 voice_fourth_root(f32 input)
 {
     f32 x = input + 1.0e-7f;
@@ -117,8 +118,10 @@ f32 voice_fourth_root(f32 input)
 extern f32 voice_fourth_root(f32);
 
 /* localdecomp:start voice_compress_spectrum */
-/* voice_compress_spectrum: Scale count values of src by factor and write compressed levels to
- * dst. Reuse the last result for equal neighbors. */
+/*
+ * Scale count values of src by factor and write compressed levels to dst. Reuse the last result
+ * for equal neighbors.
+ */
 void voice_compress_spectrum(f32 *src, s32 count, f32 factor, f32 *dst)
 {
     f32 previous = *src++ * factor;
@@ -150,8 +153,10 @@ extern s32 voice_refine_pitch(f32, f32 *, f32 *, s32, f32 *, f32 *, f32 *);
 extern f32 voice_correlation_strength(f32, f32, f32);
 
 /* localdecomp:start voice_measure_voicing */
-/* voice_measure_voicing: Normalize spectrum and count peaks at bins, using up to limit distances.
- * Refine period and update strength and its history in state. */
+/*
+ * Normalize spectrum and count peaks at bins, using up to limit distances. Refine period and
+ * update strength and its history in state.
+ */
 void voice_measure_voicing(f32 *state, f32 *spectrum, f32 *period, f32 *strength,
                    f32 *peaks, f32 *bins, s32 count, s32 limit)
 {
@@ -242,8 +247,10 @@ void voice_measure_voicing(f32 *state, f32 *spectrum, f32 *period, f32 *strength
 extern f32 func_00136D10(f32);
 
 /* localdecomp:start voice_correlation_strength */
-/* voice_correlation_strength: Convert correlation to a logarithmic level and return its position
- * between low and high, clamped to zero through one. */
+/*
+ * Convert correlation to a logarithmic level and return its position between low and high, clamped
+ * to zero through one.
+ */
 f32 voice_correlation_strength(f32 low, f32 high, f32 correlation)
 {
     f32 level;
@@ -267,8 +274,10 @@ f32 voice_correlation_strength(f32 low, f32 high, f32 correlation)
 /* localdecomp:end voice_correlation_strength */
 
 /* localdecomp:start voice_smooth_strength */
-/* voice_smooth_strength: Adjust strength using score. Blend a drop with previous strength when
- * period is near lastPeriod. Return the adjusted strength. */
+/*
+ * Adjust strength using score. Blend a drop with previous strength when period is near lastPeriod.
+ * Return the adjusted strength.
+ */
 f32 voice_smooth_strength(f32 score, f32 strength, f32 previous, f32 period, f32 lastPeriod)
 {
     if (score <= 0.01f) {
@@ -298,8 +307,10 @@ f32 voice_smooth_strength(f32 score, f32 strength, f32 previous, f32 period, f32
 extern const f32 voice_harmonic_window[];
 
 /* localdecomp:start voice_harmonic_fit */
-/* voice_harmonic_fit: Compare count real and imag bins to windowed harmonics of period. Return
- * one minus the mean normalized residual. */
+/*
+ * Compare count real and imag bins to windowed harmonics of period. Return one minus the mean
+ * normalized residual.
+ */
 f32 voice_harmonic_fit(f32 *real, f32 *imag, s32 count, f32 period)
 {
     /* The centered window spans offsets -111 through 111 in units of 1/32 bin. */
@@ -380,8 +391,7 @@ f32 voice_harmonic_fit(f32 *real, f32 *imag, s32 count, f32 period)
 /* localdecomp:end voice_harmonic_fit */
 
 /* localdecomp:start voice_harmonic_limit */
-/* voice_harmonic_limit: Return the smaller of limit and the bin span of about four harmonics at
- * period. */
+/* Return the smaller of limit and the bin span of about four harmonics at period. */
 s32 voice_harmonic_limit(f32 period, s32 limit)
 {
     s32 length = (s32)(512.0f / period * 3.9f + 0.5f);
@@ -391,8 +401,7 @@ s32 voice_harmonic_limit(f32 period, s32 limit)
 /* localdecomp:end voice_harmonic_limit */
 
 /* localdecomp:start voice_warp_spectrum */
-/* voice_warp_spectrum: Resample 256 bins from src to dst in reverse order so the spectrum can be
- * warped in place. */
+/* Resample 256 bins from src to dst in reverse order so the spectrum can be warped in place. */
 void voice_warp_spectrum(f32 *src, f32 *dst)
 {
     u32 position = 162 * 256 + 128;
@@ -415,7 +424,7 @@ void voice_warp_spectrum(f32 *src, f32 *dst)
 /* localdecomp:end voice_warp_spectrum */
 
 /* localdecomp:start voice_window_length */
-/* voice_window_length: Return an odd analysis length of 161 to 261 samples based on period. */
+/* Return an odd analysis length of 161 to 261 samples based on period. */
 s32 voice_window_length(f32 period)
 {
     s32 length;
@@ -445,7 +454,7 @@ s32 voice_window_length(f32 period)
 /* localdecomp:end voice_window_length */
 
 /* localdecomp:start voice_energy_level */
-/* voice_energy_level: Return a logarithmic level from energy for the speech histogram. */
+/* Return a logarithmic level from energy for the speech histogram. */
 f32 voice_energy_level(f32 energy)
 {
     return func_00136D10(energy + 1.0f) * 28.333334f;
@@ -457,8 +466,10 @@ extern s32 voice_create_gate(VoiceGate **, f32, s16);
 extern s32 voice_create_histogram(VoiceHistogram **);
 
 /* localdecomp:start voice_create_activity */
-/* voice_create_activity: Attach a gate and histogram to handle for 160-sample frames at 8 kHz.
- * Return 0, 6100 for an invalid handle or 6000 for allocation failure. */
+/*
+ * Attach a gate and histogram to handle for 160-sample frames at 8 kHz. Return 0, 6100 for an
+ * invalid handle or 6000 for allocation failure.
+ */
 s32 voice_create_activity(VoiceHandle *handle)
 {
     VoiceEncoder *channel;
@@ -491,8 +502,10 @@ extern s32 voice_free_gate(void **);
 extern s32 voice_free_histogram(VoiceHistogram **);
 
 /* localdecomp:start voice_free_activity */
-/* voice_free_activity: Release the gate, histogram and activity state of handle. Return 0 or a
- * handle, type or release error. */
+/*
+ * Release the gate, histogram and activity state of handle. Return 0 or a handle, type or release
+ * error.
+ */
 s32 voice_free_activity(VoiceHandle *handle)
 {
     VoiceActivity *activity;
@@ -518,8 +531,10 @@ s32 voice_free_activity(VoiceHandle *handle)
 /* localdecomp:end voice_free_activity */
 
 /* localdecomp:start voice_set_hold */
-/* voice_set_hold: Store hold in the detector on encoder handle. Return 0, 6100 for a bad handle
- * or 6110 for a wrong type. */
+/*
+ * Store hold in the detector on encoder handle. Return 0, 6100 for a bad handle or 6110 for a
+ * wrong type.
+ */
 s32 voice_set_hold(VoiceHandle *handle, u16 hold)
 {
     if (!handle || handle->magic != 0xFACE) {
@@ -534,8 +549,9 @@ s32 voice_set_hold(VoiceHandle *handle, u16 hold)
 /* localdecomp:end voice_set_hold */
 
 /* localdecomp:start voice_set_sensitivity */
-/* voice_set_sensitivity: Set the detector sensitivity on handle. Return 0, a handle error or 6504
- * for a value above 255. */
+/*
+ * Set the detector sensitivity on handle. Return 0, a handle error or 6504 for a value above 255.
+ */
 s32 voice_set_sensitivity(VoiceHandle *handle, u16 sensitivity)
 {
     VoiceActivity *activity;
@@ -556,8 +572,7 @@ s32 voice_set_sensitivity(VoiceHandle *handle, u16 sensitivity)
 /* localdecomp:end voice_set_sensitivity */
 
 /* localdecomp:start voice_get_activity */
-/* voice_get_activity: Copy the speech flag of handle to active. Return 0, 6170 without output or
- * a handle error. */
+/* Copy the speech flag of handle to active. Return 0, 6170 without output or a handle error. */
 s32 voice_get_activity(VoiceHandle *handle, s16 *active)
 {
     if (!active) {

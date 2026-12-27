@@ -5,22 +5,10 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/text/mp_text_list_scene_setup.h"
 
-typedef struct { int a, b, c; } T;
 
 /* declared by functions of L39_0067A788.c, which this file was cut from */
-extern void ucs2_to_charset(u8 *, u8 *);
 
 /* localdecomp:start func_L39_0067CF68 */
-/*
- * mp_text_list_scene_setup: Builds the GUI scene 0x450000: its panel elements
- * (`mp_screen_frame_create` with ids 0x450000 to 0x45000B), a container 0x45000D holding 15 text rows
- * 0x45000E to 0x45001C (each given its own 0x100-byte text buffer from `mp_text_list_rows`,
- * cleared), a second container 0x45001D with a text 0x45001E (`mp_net_message_box_text`) and a sprite
- * 0x45000C (0xED5C), and a group 0x450026 of bar elements (0x45001F, 0x450020 to 0x450022,
- * 0x450023 to 0x450025) coloured 0x332299DE. Finishes by clearing `mp_menu_transition_pending` and setting
- * `mp_net_setup_state`.
- */
-/* best: 201 diff with file flags; 25 diff with --mode S --as ps2as. File flags put 0.7f/0.4f etc. in a $gp literal pool where retail builds them inline with lui/ori (li.s), so it looks like a flags question. Under mode S/ps2as the rest differs only in $v0 vs $v1 choice (retail never uses $v0 after the `text_get` call: its result is stored to 0x18($sp) later), the slti/bnez register in loop 2, and sb to `mp_menu_transition_pending` via $at vs $v0 at the end. */
 __asm__(".extern D_001DB174_sda, 4");
 __asm__(".extern D_001DB178_sda, 4");
 __asm__(".extern D_001DB154_sda, 4");
@@ -53,6 +41,10 @@ extern f32 D_001DB174_sda __attribute__((section(".sdata")));
 extern f32 D_001DB178_sda __attribute__((section(".sdata")));
 extern s32 mp_net_setup_state __attribute__((section(".sdata")));
 
+/*
+ * Sets up the network screen: frame, title, list of texts and status line. Finishes by clearing
+ * `mp_menu_transition_pending` and setting `mp_net_setup_state`.
+ */
 void mp_text_list_scene_setup(void) {
     s32 element_id;
     u8 *row_text;

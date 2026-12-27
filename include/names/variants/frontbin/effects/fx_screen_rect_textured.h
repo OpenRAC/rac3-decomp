@@ -4,7 +4,5 @@
 
 #undef fx_screen_rect_textured_giftag_0038B120
 #define fx_screen_rect_textured_giftag_0038B120 D_001D76C0_0038B120
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

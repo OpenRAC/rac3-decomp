@@ -1,46 +1,26 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/crypto_types.h"
 
-/* NTSC-U counterpart of func_L39_004F0A78 (src/levels/39_multiplayer_menu/L39_004ECE38.c) */
 extern void *crypto_get_globals(void);
 
 /* localdecomp:start func_L39_004F0878 */
-typedef struct {
-    s32 val;
-    s32 width;
-    s8 sep;
-} CryptoTimeField;
+
 
 typedef struct {
-    u32 *d;
-    s32 top;
-    s32 dmax;
-    s32 neg;
-    s32 flags;
-} SslBigNum;
-
-typedef struct {
-    u8 pad[0x1C8];
-    s32 days[2][13];
-} CryptoTimeGlobals;
-
-typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 unk_00;
+    s32 unk_04;
     u32 hi;
     u32 lo;
     s32 ns;
 } CryptoParsedTime;
 
-typedef struct {
-    CryptoTimeField f[10];
-} CryptoTimeFieldSet;
 
 extern CryptoTimeFieldSet D_L39_00478D68_004F0878;
 extern u8 ctype_flags_us[];
 
-extern void *crypto_get_globals(void);
 extern SslBigNum *BN_new(void);
 extern s32 crypto_time_parse_fields_us(u8 *, u32, CryptoTimeField *, s32);
 extern s32 BN_set_word(SslBigNum *, unsigned long);
@@ -70,7 +50,7 @@ s32 crypto_time_parse_us(CryptoParsedTime *out, s32 type, u8 *data, u32 len) {
     s32 tzm;
     s32 tzs;
     CryptoTimeGlobals *ctx;
-    u32 *t;
+    struct CryptoTimeParseWords *t;
 
     frac = 0;
     ctx = crypto_get_globals();
@@ -222,16 +202,16 @@ s32 crypto_time_parse_us(CryptoParsedTime *out, s32 type, u8 *data, u32 len) {
         buf[4] = buf[5] = buf[6] = buf[7] = 0;
         BN_bn2bin(&tmp, &buf[8 - (BN_num_bits(&tmp) + 7) / 8]);
         BN_free(&tmp);
-        t[1] = (unsigned long)buf[7] | ((unsigned long)buf[6] << 8) | ((unsigned long)buf[5] << 16) | ((unsigned long)buf[4] << 24);
-        t[0] = (unsigned long)buf[3] | ((unsigned long)buf[2] << 8) | ((unsigned long)buf[1] << 16) | ((unsigned long)buf[0] << 24);
+        t->unk_04 = (unsigned long)buf[7] | ((unsigned long)buf[6] << 8) | ((unsigned long)buf[5] << 16) | ((unsigned long)buf[4] << 24);
+        t->counter = (unsigned long)buf[3] | ((unsigned long)buf[2] << 8) | ((unsigned long)buf[1] << 16) | ((unsigned long)buf[0] << 24);
         if (bn->neg != 0) {
-            t[0] = ~t[0];
-            t[1] = ~t[1] + 1;
-            if (t[1] == 0) {
-                t[0]++;
+            t->counter = ~t->counter;
+            t->unk_04 = ~t->unk_04 + 1;
+            if (t->unk_04 == 0) {
+                t->counter++;
             }
         }
-        t[2] = frac * 100000000;
+        t->unk_08 = frac * 100000000;
         BN_free(bn);
         BN_free(bn2);
         {
@@ -250,11 +230,11 @@ s32 crypto_time_parse_us(CryptoParsedTime *out, s32 type, u8 *data, u32 len) {
             ret = 0x2726;
             goto end;
         }
-        t[2] = 0;
-        t[1] = 0;
-        t[0] = 0;
+        t->unk_08 = 0;
+        t->unk_04 = 0;
+        t->counter = 0;
         p = data + len - 1;
-        q = (u8 *)&t[1];
+        q = (u8 *)&t->unk_04;
         *q++ = *p--;
         i = 0;
         if (p >= data) {

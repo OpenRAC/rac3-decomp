@@ -7,7 +7,7 @@
 
 /* localdecomp:start func_L39_005FD458 */
 #include "vu0.h"
-/* from boot_elf's func_003A9BE8 */
+/* from boot_elf's `packet_upload_texture` */
 __asm__(".extern D_L39_0024CAD0, 16");
 __asm__(".extern D_L39_0024CAD0_b, 4");
 extern u32 *draw_chain_next_mp;
@@ -65,7 +65,7 @@ extern void mp_unmask_dma_interrupt(s32);
 
 /* Installs the DMA interrupt handlers for VIF1 (channel 1) and channel 15 and enables them,
    unless they are already installed. */
-void func_L39_005FD668(void)
+void dmac_vif1_enable(void)
 {
     if (vif1_dma_handler_id_mp == 0 && dma_channel15_handler_id_mp == 0) {
         if ((*(volatile u32 *)0x1000E010 & 0x20000) == 0) { /* D_STAT */

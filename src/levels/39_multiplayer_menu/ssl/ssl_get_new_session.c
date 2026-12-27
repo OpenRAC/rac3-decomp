@@ -2,6 +2,8 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/ssl/ssl_get_new_session.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_004CB730 */
 typedef struct SslGetNewSessionView_004CB730 {
@@ -42,8 +44,9 @@ extern s32 lh_retrieve(void *, SslGetNewSessionView2_004CB730 *);
 extern void mp_memcpy(void *, void *, s32);
 extern char ssl_session_lock_source[];
 
-/* ssl_get_new_session: Replace the session on ssl and generate a unique ID when requested.
- * Return 1 on success or zero. */
+/*
+ * Replace the session on ssl and generate a unique ID when requested. Return 1 on success or zero.
+ */
 s32 ssl_get_new_session(SslConnection *ssl, s32 generate_id)
 {
     SslGetNewSessionView2_004CB730 *session;
@@ -117,17 +120,19 @@ extern void ssl_session_list_add(struct S_004CBE68 *, struct S_004CBE68 *);
 extern s32 SSL_CTX_ctrl(SslCtx *, s32, s32, void *);
 extern s32 ssl_remove_session_locked(void *, void *);
 
-/* SSL_CTX_add_session: Insert session in the cache of ctx and evict old entries over the size
- * limit. Return 1 for a new entry or zero for replacement. */
-s32 SSL_CTX_add_session(SslCtx *ctx, u8 *session) {
+/*
+ * Insert session in the cache of ctx and evict old entries over the size limit. Return 1 for a new
+ * entry or zero for replacement.
+ */
+s32 SSL_CTX_add_session(SslCtx *ctx, struct S_004CBE68 *session) {
     s32 ret = 0;
     void *previous;
 
-    crypto_add_lock(session + 0x98, 1, 0xE, ssl_session_lock_source, 0x119);
+    crypto_add_lock((u8 *)session + 0x98, 1, 0xE, ssl_session_lock_source, 0x119);
     crypto_lock(9, 0xC, ssl_session_lock_source, 0x11B);
     previous = lh_insert(ctx->sessions, session);
     if (previous == 0) {
-        ssl_session_list_add((struct S_004CBE68 *)ctx, (struct S_004CBE68 *)session);
+        ssl_session_list_add((struct S_004CBE68 *)ctx, session);
     }
     if (previous != 0) {
         SSL_SESSION_free(previous);
@@ -157,12 +162,8 @@ typedef struct SslCtxRemoveSessionView_004CBA18 {
     s32 id_length;
 } SslCtxRemoveSessionView_004CBA18;
 
-extern char ssl_session_lock_source[];
-extern s32 crypto_lock(s32, s32, char *, s32);
-extern s32 ssl_remove_session_locked(void *, void *);
 
-/* ssl_ctx_remove_session: Remove entry from the cache of ctx under the session lock. Return 1
- * for removal or zero. */
+/* Remove entry from the cache of ctx under the session lock. Return 1 for removal or zero. */
 s32 ssl_ctx_remove_session(void *ctx, void *entry) {
     SslCtxRemoveSessionView_004CBA18 *session = entry;
     s32 result;
@@ -180,7 +181,10 @@ s32 ssl_ctx_remove_session(void *ctx, void *entry) {
 /* localdecomp:end func_L39_004CBA18 */
 
 /* localdecomp:start func_L39_004CBAA8 */
-typedef struct SslRemoveSessionLockedView_004CBAA8 { u8 pad[0x8C]; s32 not_resumable; } SslRemoveSessionLockedView_004CBAA8;
+typedef struct SslRemoveSessionLockedView_004CBAA8 {
+    /* 0x00 */ u8 pad[0x8C];
+    /* 0x8C */ s32 not_resumable;
+} SslRemoveSessionLockedView_004CBAA8;
 typedef struct SslRemoveSessionLockedView2_004CBAA8 {
     u8 pad[0x1C];
     s32 sessions;
@@ -190,10 +194,11 @@ typedef struct SslRemoveSessionLockedView2_004CBAA8 {
 struct S_004CBE68;
 extern SslRemoveSessionLockedView_004CBAA8 *lh_delete(s32);
 extern void ssl_session_list_remove(struct S_004CBE68 *, struct S_004CBE68 *);
-extern void SSL_SESSION_free();
 
-/* ssl_remove_session_locked: Unlink session from context, mark it nonresumable and notify the
- * removal callback. Return 1 if found or zero. */
+/*
+ * Unlink session from context, mark it nonresumable and notify the removal callback. Return 1 if
+ * found or zero.
+ */
 s32 ssl_remove_session_locked(void *context, void *session) {
     SslRemoveSessionLockedView2_004CBAA8 *ctx = context;
     s32 result = 0;
@@ -235,7 +240,6 @@ typedef struct {
 } SslSession;
 
 extern s32 ssl_session_ex_class __attribute__((section(".data")));
-extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern void crypto_free_ex_data(s32, void *, void *);
 extern void mp_memset(void *, s32, s32);
 extern void ssl_time_free(s32);
@@ -244,8 +248,10 @@ extern void ssl_dispatch_cert_free(void *);
 extern void sk_free(void *);
 extern void CRYPTO_free(void *);
 
-/* SSL_SESSION_free: Drop a reference to session. Clear its secrets and release its certificate
- * and cipher data on the last reference. */
+/*
+ * struct CheckpointLiveRecord a reference to session. Clear its secrets and release its certificate and cipher data on
+ * the last reference.
+ */
 void SSL_SESSION_free(void *session) {
     SslSession *record = session;
     s32 references;
@@ -299,10 +305,8 @@ typedef struct Sess_004CBC38 {
 extern s32 ssl_time_new(void);
 extern void ssl_time_add(s32, s32, s32, s32);
 extern s32 ssl_time_cmp(s32, s32);
-extern void ssl_time_free(s32);
 
-/* ssl_session_timeout: Remove session during a cache sweep if its expiry is at or before the
- * cutoff time. */
+/* Remove session during a cache sweep if its expiry is at or before the cutoff time. */
 void ssl_session_timeout(Sess_004CBC38 *session, SslSessionSweep *sweep)
 {
     s32 expiry;
@@ -325,14 +329,10 @@ void ssl_session_timeout(Sess_004CBC38 *session, SslSessionSweep *sweep)
 /* localdecomp:end func_L39_004CBC38 */
 
 /* localdecomp:start func_L39_004CBCF0 */
-extern s32 ssl_time_new(void);
 extern void ssl_time_parse(s32 *, s32, s32, s32);
 extern void ssl_time_now(s32);
-extern void ssl_time_free(s32);
-extern s32 crypto_lock(s32, s32, char *, s32);
 extern void lh_doall_arg(void *, void *, void *);
 extern s32 ssl_session_sweep_time_text[];
-extern char ssl_session_lock_source[];
 extern s32 D_L39_004CBC38[];
 
 typedef struct SslCtxFlushSessionsView_004CBCF0 {
@@ -346,8 +346,10 @@ typedef struct SslCtxFlushSessionsView2_004CBCF0 {
     s64 *sessions;
 } SslCtxFlushSessionsView2_004CBCF0;
 
-/* ssl_ctx_flush_sessions: Walk the cache of ctx under lock. Flush expired sessions or all
- * sessions when expired_only is zero. */
+/*
+ * Walk the cache of ctx under lock. Flush expired sessions or all sessions when expired_only is
+ * zero.
+ */
 void ssl_ctx_flush_sessions(SslCtxFlushSessionsView_004CBCF0 *ctx, s32 expired_only) {
     SslCtxFlushSessionsView2_004CBCF0 sweep;
     s64 saved;
@@ -377,15 +379,20 @@ void ssl_ctx_flush_sessions(SslCtxFlushSessionsView_004CBCF0 *ctx, s32 expired_o
 extern s32 SSL_state();
 extern s32 ssl_ctx_remove_session(void *, void *);
 
-/* ssl_clear_bad_session: Invalidate a session on ssl closed without a clean shutdown. Return 1
- * when discarded or zero. */
-s32 ssl_clear_bad_session(u8 *ssl) {
-    if (*(s32 *)(ssl + 0xB0) != 0 && !(*(s32 *)(ssl + 0x2C) & 1)
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8C];
+    /* 0x8C */ s32 unk_8C;
+} SslClearBadRecordEntry;
+
+
+/* Invalidate a session on ssl closed without a clean shutdown. Return 1 when discarded or zero. */
+s32 ssl_clear_bad_session(struct SslClearBadRecord *ssl) {
+    if (ssl->entry != 0 && !(ssl->unk_2C & 1)
         && (SSL_state() & 0x3000) != SSL_state(ssl)
         && !(SSL_state(ssl) & 0x4000)
         && SSL_state(ssl) != 3) {
-        *(s32 *)(*(u8 **)(ssl + 0xB0) + 0x8C) = 1;
-        ssl_ctx_remove_session(*(void **)(ssl + 0xDC), *(void **)(ssl + 0xB0));
+        ((SslClearBadRecordEntry *)ssl->entry)->unk_8C = 1;
+        ssl_ctx_remove_session(ssl->ctx, (void *)ssl->entry);
         return 1;
     }
     return 0;

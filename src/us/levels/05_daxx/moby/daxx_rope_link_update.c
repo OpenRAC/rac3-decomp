@@ -1,9 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
+#include "pvars/daxx.h"
+#include "structs/daxx_records.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L05_003624B0 (src/levels/05_daxx/L05_003619F0.c): 0.0004 -> 0.000277778 */
+/*
+ * NTSC-U version of `tether_link_update` in src/levels/05_daxx/weapons/lobbed_l05_shot_update.c.
+ * Constants changed from PAL to NTSC-U: 0.0004 -> 0.000277778.
+ */
 #include "vu0.h"
-extern void func_00388830(void *, void *, f32);
+#include "structs/moby_types.h"
+extern void vec_set_length_us(void *, void *, f32);
 
 /* localdecomp:start func_L05_00361198 */
 __asm__(".extern D_L05_001DDA68, 4");
@@ -15,67 +23,67 @@ extern f32 daxx_rope_gravity_us;
 extern f32 daxx_rope_start_stiffness_us;
 extern f32 daxx_rope_end_stiffness_us;
 void moby_links_init(void *);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388800(void *, void *);
-extern f32 func_00388770(void *);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003893C8(f32, f32);
-extern f32 func_00389380(f32, f32);
+extern f32 vec_distance_xy_us(void *, void *);
+extern f32 vec_length_us(void *);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_sub_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
+
 
 /* Updates a rope-like moby: follows or springs toward two linked mobys, then turns its pitch and
  * yaw toward the end moby using angle_add and angle_sub. */
-void daxx_rope_link_update_us(u8 *o) {
+void daxx_rope_link_update_us(struct Moby *o) {
     vu0_v4 t;
     vu0_v4 u;
     vu0_v4 w;
-    u8 *v;
-    u8 *a;
+    struct DaxxRopeLinkVars *v;
+    struct DaxxRopeLinkLinked *a;
     f32 d;
     f32 ang;
 
     moby_links_init(o);
-    v = *(u8 **)(o + 0x68);
-    if (o[0x20] != 1) {
+    v = o->pvar;
+    if (o->state != 1) {
         return;
     }
-    if (v[0x10] == 0) {
-        a = *(u8 **)(v + 8);
-        if ((*(u8 **)(a + 0x68))[0x10] == 1) {
-            func_00388830(&t, a + 0xC0, daxx_rope_link_length_us);
-            vec_add_ba(o + 0x10, *(u8 **)(v + 8) + 0x10, &t);
-            d = func_00388800(o + 0x10, *(u8 **)(v + 0xC) + 0x10);
-            ang = func_00388A28(d, *(f32 *)(*(u8 **)(v + 0xC) + 0x18) - *(f32 *)(o + 0x18));
-            *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), func_003893C8(-ang, *(f32 *)(o + 0xF4)) * 0.1f);
-            ang = func_00388A28(*(f32 *)(*(u8 **)(v + 0xC) + 0x10) - *(f32 *)(o + 0x10),
-                                *(f32 *)(*(u8 **)(v + 0xC) + 0x14) - *(f32 *)(o + 0x14));
-            *(f32 *)(o + 0xF8) = func_00389380(*(f32 *)(o + 0xF8), func_003893C8(ang, *(f32 *)(o + 0xF8)) * 0.1f);
+    if (v->unk_10 == 0) {
+        a = v->linked_8;
+        if ((*(u8 **)&a->unk_00[104])[0x10] == 1) {
+            vec_set_length_us(&t, &a->unk_C0, daxx_rope_link_length_us);
+            vec_add_ba(&o->position, (u8 *)v->linked_8 + 0x10, &t);
+            d = vec_distance_xy_us(&o->position, (u8 *)v->linked_C + 0x10);
+            ang = fast_atan2_us(d, ((struct Moby *)v->linked_C)->position.z - o->position.z);
+            o->rotation.y = angle_add_us(o->rotation.y, angle_sub_us(-ang, o->rotation.y) * 0.1f);
+            ang = fast_atan2_us(((struct Moby *)v->linked_C)->position.x - o->position.x,
+                                ((struct Moby *)v->linked_C)->position.y - o->position.y);
+            o->rotation.z = angle_add_us(o->rotation.z, angle_sub_us(ang, o->rotation.z) * 0.1f);
         } else {
-            vec_sub_ba(&t, *(u8 **)(v + 0xC) + 0x10, o + 0x10);
-            func_00388830(&t, &t, (func_00388770(&t) - daxx_rope_link_length_us) * daxx_rope_end_stiffness_us);
-            vec_sub_ba(&u, *(u8 **)(v + 8) + 0x10, o + 0x10);
-            func_00388830(&u, &u, (func_00388770(&u) - daxx_rope_link_length_us) * daxx_rope_start_stiffness_us);
+            vec_sub_ba(&t, (u8 *)v->linked_C + 0x10, &o->position);
+            vec_set_length_us(&t, &t, (vec_length_us(&t) - daxx_rope_link_length_us) * daxx_rope_end_stiffness_us);
+            vec_sub_ba(&u, (u8 *)v->linked_8 + 0x10, &o->position);
+            vec_set_length_us(&u, &u, (vec_length_us(&u) - daxx_rope_link_length_us) * daxx_rope_start_stiffness_us);
             vec_add_ba(&w, &t, &u);
             w.z -= daxx_rope_gravity_us * 0.000277777785f;
-            vec_add_ab(o + 0x10, o + 0x10, &w);
-            d = func_00388800(o + 0x10, *(u8 **)(v + 0xC) + 0x10);
-            ang = func_00388A28(d, *(f32 *)(*(u8 **)(v + 0xC) + 0x18) - *(f32 *)(o + 0x18));
-            *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), func_003893C8(-ang, *(f32 *)(o + 0xF4)) * 0.1f);
-            ang = func_00388A28(*(f32 *)(*(u8 **)(v + 0xC) + 0x10) - *(f32 *)(o + 0x10),
-                                *(f32 *)(*(u8 **)(v + 0xC) + 0x14) - *(f32 *)(o + 0x14));
-            *(f32 *)(o + 0xF8) = func_00389380(*(f32 *)(o + 0xF8), func_003893C8(ang, *(f32 *)(o + 0xF8)) * 0.1f);
+            vec_add_ab(&o->position, &o->position, &w);
+            d = vec_distance_xy_us(&o->position, (u8 *)v->linked_C + 0x10);
+            ang = fast_atan2_us(d, ((struct Moby *)v->linked_C)->position.z - o->position.z);
+            o->rotation.y = angle_add_us(o->rotation.y, angle_sub_us(-ang, o->rotation.y) * 0.1f);
+            ang = fast_atan2_us(((struct Moby *)v->linked_C)->position.x - o->position.x,
+                                ((struct Moby *)v->linked_C)->position.y - o->position.y);
+            o->rotation.z = angle_add_us(o->rotation.z, angle_sub_us(ang, o->rotation.z) * 0.1f);
         }
     } else {
-        a = *(u8 **)(v + 0xC);
-        if (*(s16 *)(a + 0xAA) == 0x16C7) {
-            func_00388830(&t, a + 0xD0, daxx_rope_link_length_us);
-            vec_add_ba(o + 0x10, *(u8 **)(v + 0xC) + 0x10, &t);
-            *(vu0_q *)(o + 0xF0) = *(vu0_q *)(*(u8 **)(v + 0xC) + 0xF0);
-            *(f32 *)(o + 0xF4) = func_00389380(*(f32 *)(o + 0xF4), 1.5707964f);
+        a = v->linked_C;
+        if (a->unk_AA == 0x16C7) {
+            vec_set_length_us(&t, &a->unk_D0, daxx_rope_link_length_us);
+            vec_add_ba(&o->position, (u8 *)v->linked_C + 0x10, &t);
+            o->rotation = ((struct Moby *)v->linked_C)->rotation;
+            o->rotation.y = angle_add_us(o->rotation.y, 1.5707964f);
         }
-        if (*(s16 *)(*(u8 **)(v + 8) + 0xAA) == 0x16C7) {
-            *(vu0_q *)(o + 0x10) = *(vu0_q *)(*(u8 **)(v + 8) + 0x10);
-            *(vu0_q *)(o + 0xF0) = *(vu0_q *)(*(u8 **)(v + 8) + 0xF0);
-            *(f32 *)(o + 0xF8) = func_00389380(*(f32 *)(o + 0xF8), 1.5707964f);
+        if (((struct TetherLinkLinked8 *)v->linked_8)->unk_AA == 0x16C7) {
+            *(vu0_q *)&o->position = ((DaxxRopeLinkVarsLinked8 *)v->linked_8)->unk_10;
+            *(vu0_q *)&o->rotation = ((DaxxRopeLinkVarsLinked8 *)v->linked_8)->unk_F0;
+            o->rotation.z = angle_add_us(o->rotation.z, 1.5707964f);
         }
     }
 }

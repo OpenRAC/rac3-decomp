@@ -4,17 +4,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "names/variants/levels/11_obani_moons/gameplay/obani_gravity_camera_apply.h"
+#include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/pad.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_camera.h"
 
 /* localdecomp:start func_L11_003C7B60 */
-typedef struct {
-    u8 pad_0[0x70];
-    u8 *follow;              /* 0x70 */
-    u8 pad_74[0x84 - 0x74];
-    s16 record_index;        /* 0x84 */
-    s16 cls;                 /* 0x86 */
-    u8 pad_88[0x94 - 0x88];
-    s32 player;              /* 0x94 */
-} ObaniGravityCameraObject;
 
 typedef struct {
     u8 pad_0[0x20];
@@ -34,37 +31,15 @@ typedef struct {
     ObaniGravityCameraVars *m;             /* 0x1C */
 } ObaniGravityCameraRecord;
 
-typedef struct {
-    u8 pad_0[0x80];
-    f32 pos[4];              /* 0x80 */
-    u8 pad_90[0xB0 - 0x90];
-    f32 posB0[4];            /* 0xB0 */
-    u8 pad_C0[0x170 - 0xC0];
-    f32 f170;                /* 0x170 */
-    u8 pad_174[0x46E - 0x174];
-    u8 b46E;                 /* 0x46E */
-    u8 pad_46F[0x4F0 - 0x46F];
-    f32 f4F0;                /* 0x4F0 */
-    u8 pad_4F4[0x1434 - 0x4F4];
-    s16 h1434;               /* 0x1434 */
-    u8 pad_1436[0x25C0 - 0x1436];
-    u8 *body;                /* 0x25C0 */
-    s32 state;               /* 0x25C4 */
-    u8 pad_25C8[0x25CC - 0x25C8];
-    s32 f25CC;               /* 0x25CC */
-    u8 pad_25D0[0x25E4 - 0x25D0];
-    u8 vehicle_mode;         /* 0x25E4 */
-} ObaniGravityCameraHeroView;
 
-extern ObaniGravityCameraHeroView hero;
-typedef struct { u8 pad_100[0x100]; f32 right_x; f32 right_y; } CameraRightStickPad;
+extern struct Hero hero;
 
 extern u8 *camera_instances_obani;
 extern u8 game_cameras[];
 extern s32 level_custom_gravity;
 extern s32 level_current;
 extern s32 hero_state[];
-extern CameraRightStickPad *hero_pad;
+extern struct Pad *hero_pad;
 __asm__(".extern D_L11_001DE990, 4");
 extern s32 D_L11_001DE990;
 extern u8 hero_position[];
@@ -107,12 +82,13 @@ extern void camera_look_blend_on(s32);
 extern void camera_look_springs_h(s32, f32, f32);
 extern void camera_steer_at(s32, f32 *, f32, f32);
 extern f32 hero_ticks_to_land(f32, f32, f32);
-extern void func_L11_003C36A8(s32, f32, f32);
-extern void func_L11_003C3650(s32, f32, f32);
+extern void camera_look_springs_v(s32, f32, f32);
+extern void follow_camera_set_lateral_spring(s32, f32, f32);
 extern void camera_set_look_height(s32, s32, f32, f32);
 extern void camera_set_distance(s32, s32, f32, f32);
 extern void camera_set_height(s32, f32, f32);
 extern void camera_set_tilt(s32, f32);
+
 
 /* Applies a camera volume while its conditions hold (the special gravity flag, or hero state
    0x86 on level 16): claims the follow camera and sets its distance, height, spring and tilt
@@ -124,9 +100,9 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
     ObaniGravityCameraRecord *record;
     ObaniGravityCameraVars *vars;
     ObaniGravityCameraObject *follow_camera;
-    u8 *camera_obj;
-    u8 *camera;
-    CameraRightStickPad *pad;
+    struct CameraUpdate *camera_obj;
+    ObaniGravityCameraApplyCamera *camera;
+    struct Pad *pad;
     f32 center[4];
     s32 frames_to_land;
     s32 i;
@@ -148,8 +124,8 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
     }
 
     camera = (u8 *)game_cameras + level_camera->player * 0x460;
-    camera_obj = *(u8 **)(camera + 0x50);
-    if (*(s16 *)(camera_obj + 0x86) != 0 ||
+    camera_obj = camera->camera_obj;
+    if (camera_obj->class != 0 ||
         !(level_custom_gravity ||
           (level_current == 0x10 && hero_state[0] == 0x86))) {
         if (gravity_height_at((u8 *)game_cameras + level_camera->player * 0x460) >
@@ -171,7 +147,7 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
         if (cuboid < 0)
             break;
         if (point_in_cuboid(hero_position, cuboid, 0) != 0) {
-            func_L11_003C36A8(level_camera->player, 0.04f, 0.2f);
+            camera_look_springs_v(level_camera->player, 0.04f, 0.2f);
             camera_set_distance(level_camera->player, 0, vars->near_distance, 0.003f);
             camera_set_height(level_camera->player, vars->near_height, 0.003f);
             return;
@@ -179,10 +155,10 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
         i++;
     } while (i < 6);
 
-    if (hero.vehicle_mode == 2) {
-        if (hero.h1434 != 0 || hero.state == 0x5F ||
-            __builtin_fabsf(hero_pad->right_x) >= 0.3f ||
-            __builtin_fabsf(hero_pad->right_y) >= 0.3f) {
+    if (hero.body_kind == 2) {
+        if (hero.lockon_strafing != 0 || hero.state == 0x5F ||
+            __builtin_fabsf(hero_pad->rx) >= 0.3f ||
+            __builtin_fabsf(hero_pad->ry) >= 0.3f) {
             camera_no_push_back(level_camera->player);
             camera_set_arm_drag(level_camera->player, 0);
         }
@@ -192,30 +168,30 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
     }
     camera_look_blend_on(level_camera->player);
     camera_look_springs_h(level_camera->player, D_001DE4B8_sda, 0.2f);
-    if (timer_tick(&vars->steer_delay) != 0 && !(0.005f < hero.f170)) {
-        camera_steer_at(level_camera->player, (f32 *)((u8 *)hero.body + 0xC0),
+    if (timer_tick(&vars->steer_delay) != 0 && !(0.005f < hero.speed_own_a)) {
+        camera_steer_at(level_camera->player, (f32 *)((u8 *)hero.body_moby + 0xC0),
                           0.0052359877f, 0.0f);
     }
-    if (__builtin_fabsf(hero_pad->right_x) >= 0.3f ||
-        __builtin_fabsf(hero_pad->right_y) >= 0.3f)
+    if (__builtin_fabsf(hero_pad->rx) >= 0.3f ||
+        __builtin_fabsf(hero_pad->ry) >= 0.3f)
         vars->steer_delay = 0xFA;
 
     {
 
-        if (hero.vehicle_mode == 2) {
+        if (hero.body_kind == 2) {
             /* Retail reads the player index through the incoming $s3 before it loads
              * the camera into that register. Florana's `camera_volume_apply` has the same lookup. */
-            u8 *gc2 = (u8 *)game_cameras + follow_camera->player * 0x460;
-            follow_camera = *(ObaniGravityCameraObject **)(gc2 + 0x50);
-            *(s32 *)(follow_camera->follow + 0x270) = 2;
+            ObaniGravityCameraApplyGc2 *gc2 = (u8 *)game_cameras + follow_camera->player * 0x460;
+            follow_camera = (gc2->follow_camera);
+            ((ObaniGravityCameraObjectFollow *)follow_camera->follow)->unk_270 = 2;
             frames_to_land = 0;
-            if (hero.b46E)
-                frames_to_land = (s32)hero_ticks_to_land(90.0f, hero.f4F0, -1.0f);
+            if (hero.past_jump_apex)
+                frames_to_land = (s32)hero_ticks_to_land(90.0f, hero.air_gravity, -1.0f);
             if (hero.state == 0x5F &&
-                (!hero.b46E || frames_to_land >= 0x11)) {
+                (!hero.past_jump_apex || frames_to_land >= 0x11)) {
                 camera_look_springs_h(follow_camera->player, 0.5f, 1.0f);
-                func_L11_003C36A8(follow_camera->player, 0.05f, 0.2f);
-                func_L11_003C3650(follow_camera->player, 0.04f, 0.0f);
+                camera_look_springs_v(follow_camera->player, 0.05f, 0.2f);
+                follow_camera_set_lateral_spring(follow_camera->player, 0.04f, 0.0f);
                 camera_set_look_height(follow_camera->player, 0, D_001DE4D8_sda, 0.005f);
                 camera_set_distance(follow_camera->player, 1, D_001DE4CC_sda, 0.01f);
                 camera_set_height(follow_camera->player, D_001DE4D0_sda, 0.01f);
@@ -229,10 +205,10 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
                 f32 b;
                 f32 t;
                 camera_set_look_height(follow_camera->player, 0, D_001DE4D4_sda, 0.03f);
-                if (hero.f25CC == 2)
-                    func_L11_003C36A8(follow_camera->player, 0.04f, 0.2f);
+                if (hero.state_type == 2)
+                    camera_look_springs_v(follow_camera->player, 0.04f, 0.2f);
                 else
-                    func_L11_003C36A8(follow_camera->player, 0.015f, 0.2f);
+                    camera_look_springs_v(follow_camera->player, 0.015f, 0.2f);
                 f = vec_distance(hero_position, hero_position + 0x30);
                 f = f - vars->start_distance;
                 if (D_001DE4B4_sda < f)
@@ -257,8 +233,8 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
         }
 
         if (hero.state == 0x86) {
-            func_L11_003C36A8(level_camera->player, 0.05f, 0.2f);
-            func_L11_003C3650(level_camera->player, 0.04f, 0.0f);
+            camera_look_springs_v(level_camera->player, 0.05f, 0.2f);
+            follow_camera_set_lateral_spring(level_camera->player, 0.04f, 0.0f);
             if (level_current == 0x10) {
                 camera_set_look_height(level_camera->player, 0, 0.5f, 0.04f);
                 camera_set_distance(level_camera->player, 0, 4.0f, 0.002f);
@@ -271,17 +247,17 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
             return;
         }
 
-        if (hero.f25CC == 2) {
+        if (hero.state_type == 2) {
             if (level_current == 0xB) {
                 camera_set_distance(level_camera->player, 0, 4.0f, 0.003f);
                 camera_set_height(level_camera->player, 7.5f, 0.003f);
             }
-            func_L11_003C36A8(level_camera->player, 0.04f, 0.2f);
+            camera_look_springs_v(level_camera->player, 0.04f, 0.2f);
         } else {
-            func_L11_003C36A8(level_camera->player, 0.015f, 0.2f);
+            camera_look_springs_v(level_camera->player, 0.015f, 0.2f);
         }
 
-        if (hero.f25CC == 5) {
+        if (hero.state_type == 5) {
             camera_set_distance(level_camera->player, 0, 4.0f, 0.003f);
             camera_set_height(level_camera->player, 6.0f, 0.003f);
             if (level_current == 0xB) {
@@ -297,7 +273,7 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
         f32 a;
         f32 b;
         f32 t;
-        f = vec_distance(hero.pos, hero.posB0);
+        f = vec_distance(&hero.pos.x, &hero.gravity_point.x);
         f = f - vars->start_distance;
         if (level_current == 0xB) {
             if (f > 31.0f)
@@ -326,7 +302,7 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
 /* localdecomp:end func_L11_003C7B60 */
 
 /* localdecomp:start func_L11_003C84F0 */
-/* Camera volume update entry: runs `obani_gravity_camera_apply` and returns 0. */
+/* struct CameraTransform volume update entry: runs `obani_gravity_camera_apply` and returns 0. */
 s32 obani_gravity_camera_update(ObaniGravityCameraObject *level_camera) {
     obani_gravity_camera_apply(level_camera);
     return 0;

@@ -3,11 +3,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* declared by functions of L19_003357A0.c, which this file was cut from */
-typedef struct {
-    u8 b[0x100];
-} StrandPointRow;
 extern void beam_ribbon_draw(void *, StrandPointRow *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* localdecomp:start func_L19_00335898 */
@@ -17,29 +16,29 @@ typedef struct {
     vu0_v4 v[4];
     s32 rgba[4];
     f32 uv[4][2];
-    long w70;
+    long unk_70;
     u8 pad78[0x18];
 } BeamRibbonQuad;
 typedef struct {
     vu0_v4 base;
     u8 pad10[8];
-    s32 w18;
-    s32 w1C;
+    s32 unk_18;
+    s32 unk_1C;
     u8 pad20[4];
-    s32 w24;
+    s32 unk_24;
     u8 pad28[0x3C - 0x28];
-    s32 w3C;
+    s32 unk_3C;
     u8 pad40[0x80 - 0x40];
-    s32 w80;
-    f32 f84;
+    s32 unk_80;
+    f32 unk_84;
     u8 pad88[0x9C - 0x88];
-    s32 w9C;
+    s32 unk_9C;
     u8 padA0[0xAC - 0xA0];
-    f32 fAC;
-    f32 fB0;
+    f32 unk_AC;
+    f32 unk_B0;
     u8 padB4[0xCC - 0xB4];
-    f32 fCC;
-    f32 fD0;
+    f32 unk_CC;
+    f32 unk_D0;
 } BeamRibbonVars;
 extern vu0_v4 camera_position;
 extern vu0_v4 random_vector_table_entry_1;
@@ -65,8 +64,8 @@ void beam_ribbon_draw(void *moby_arg, StrandPointRow *points, s32 point_count, s
     vu0_v4 side;
     vu0_v4 pos;
     vu0_v4 d;
-    u8 *moby = moby_arg;
-    BeamRibbonVars *pvars = *(BeamRibbonVars **)(moby + 0x68);
+    struct Moby *moby = moby_arg;
+    struct BeamRibbonVars *pvars = moby->pvar;
     vu0_v4 *point = (vu0_v4 *)points;
     f32 pulse_dist;
     f32 cc;
@@ -88,49 +87,49 @@ void beam_ribbon_draw(void *moby_arg, StrandPointRow *points, s32 point_count, s
     s32 j;
 
     pulse_dist = 0.0f;
-    fx_quad_init_colored((u8 *)&core_quad, pvars->w9C, 1, core_color);
-    core_quad.w70 = 0;
+    fx_quad_init_colored((u8 *)&core_quad, pvars->texture_9C, 1, core_color);
+    core_quad.unk_70 = 0;
     for (j = 0; j < 4; j++) {
-        core_quad.uv[j][0] += pvars->f84;
+        core_quad.uv[j][0] += pvars->unk_84;
     }
-    fx_quad_init_colored((u8 *)&outer_quad, pvars->w80, 1, outer_color);
-    pos = *(vu0_v4 *)(moby + 0x10);
+    fx_quad_init_colored((u8 *)&outer_quad, pvars->texture_80, 1, outer_color);
+    pos = moby->position;
     pos.z += 1.1f;
-    outer_quad.w70 = 0;
-    if (moby[0x20] == 3) {
-        cc = pvars->fCC;
-        pulse_dist = (cc + cc + 1.0f) * (1.0f - (f32)pvars->w24 / (f32)pvars->w1C) - cc;
-        if (1.0f - cc < pulse_dist && (pvars->w3C & 2)) {
-            vec_set_length(&d, &random_vector_table_entry_1, pvars->fD0);
-            vec_add_ab(moby + 0x10, &pvars->base, &d);
+    outer_quad.unk_70 = 0;
+    if (moby->state == 3) {
+        cc = pvars->unk_CC;
+        pulse_dist = (cc + cc + 1.0f) * (1.0f - (f32)pvars->unk_24 / (f32)pvars->unk_1C) - cc;
+        if (1.0f - cc < pulse_dist && (pvars->unk_3C & 2)) {
+            vec_set_length(&d, &random_vector_table_entry_1, pvars->unk_D0);
+            vec_add_ab(&moby->position, &((BeamRibbonVars *)pvars)->base, &d);
         }
     }
     for (i = 0; i < point_count - 1; i++) {
         pulse_b = 0.0f;
         pulse_a = 0.0f;
-        if (moby[0x20] == 3) {
+        if (moby->state == 3) {
             vec_sub_ab(&d, &pos, &point[i]);
             l = vec_length(&d) / 1.1f;
             a = fabs_asm(pulse_dist - l);
-            if (a < pvars->fCC) {
-                pulse_a = 1.0f - a / pvars->fCC;
+            if (a < pvars->unk_CC) {
+                pulse_a = 1.0f - a / pvars->unk_CC;
             }
             vec_sub_ab(&d, &pos, &point[i + 1]);
             l = vec_length(&d) / 1.1f;
             a = fabs_asm(pulse_dist - l);
-            if (a < pvars->fCC) {
-                pulse_b = 1.0f - a / pvars->fCC;
+            if (a < pvars->unk_CC) {
+                pulse_b = 1.0f - a / pvars->unk_CC;
             }
-        } else if (moby[0x20] == 2) {
+        } else if (moby->state == 2) {
             vec_sub_ab(&d, &pos, &point[i]);
             l = vec_length(&d) / 1.1f;
-            if (l < pvars->fCC) {
-                pulse_a = (1.0f - l / pvars->fCC) * (1.0f - (f32)pvars->w24 / (f32)pvars->w18);
+            if (l < pvars->unk_CC) {
+                pulse_a = (1.0f - l / pvars->unk_CC) * (1.0f - (f32)pvars->unk_24 / (f32)pvars->unk_18);
             }
             vec_sub_ab(&d, &pos, &point[i + 1]);
             l = vec_length(&d) / 1.1f;
-            if (l < pvars->fCC) {
-                pulse_b = 1.0f - l / pvars->fCC;
+            if (l < pvars->unk_CC) {
+                pulse_b = 1.0f - l / pvars->unk_CC;
             }
         }
         scale = 1.0f;
@@ -142,12 +141,12 @@ void beam_ribbon_draw(void *moby_arg, StrandPointRow *points, s32 point_count, s
         cb1 = colour_lerp(outer_color, outer_pulse_color, pulse_b);
         wwb0 = lerp(core_width, core_pulse_width, pulse_b);
         wwb1 = lerp(outer_width, outer_pulse_width, pulse_b);
-        if (pvars->w3C & 4) {
+        if (pvars->unk_3C & 4) {
             f32 dist;
             vec_sub_ba(&dir, &point[i], &pos);
             dist = vec_length(&dir);
-            if (dist < pvars->fB0) {
-                scale = pvars->fAC * (1.0f - dist / pvars->fB0) + 1.0f;
+            if (dist < pvars->unk_B0) {
+                scale = pvars->unk_AC * (1.0f - dist / pvars->unk_B0) + 1.0f;
             }
         }
         vec_sub_ab(&to_camera, &point[i], &camera_position);

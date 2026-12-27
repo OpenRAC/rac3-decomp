@@ -2,12 +2,6 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00688400 */
-/*
- * mp_menu_destroy: Destructor of the menu screen base class (vtable `mp_menu_vtable`: up to 96
- * widgets at +0x110, their count at +0x10C, the highlighted widget at +0x290, the widget arena
- * at +0x2A4): resets the widget count and slots and the highlighted widget, then runs the base
- * destructor.
- */
 typedef struct {
     u8 pad0[0x60];
     u8 *vtable;
@@ -18,6 +12,7 @@ typedef struct {
 } MpMenuBase;
 extern void mp_widget_destroy(u8 *, s32);
 extern u8 mp_menu_vtable[];
+/* Clears a menu and destroys it as a widget. */
 void mp_menu_destroy(MpMenuBase *menu, s32 flags) {
     s32 i;
     menu->widget_count = 0;

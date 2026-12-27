@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -7,8 +8,10 @@ extern s32 input_device_state[];
 extern s32 func_001261F0(s32);
 
 /* localdecomp:start input_resume_polling */
-/* input_resume_polling: Resume the input thread when the lobby begins keyboard polling. Return 0
- * if the thread ID matches or the high error bit on failure. */
+/*
+ * Resume the input thread when the lobby begins keyboard polling. Return 0 if the thread ID
+ * matches or the high error bit on failure.
+ */
 s32 input_resume_polling(void) {
     if (!input_device_state[12]) {
         return 0x80000000;
@@ -20,12 +23,13 @@ s32 input_resume_polling(void) {
 }
 /* localdecomp:end input_resume_polling */
 
-extern s32 input_device_state[];
 extern s32 func_001261D0(s32);
 
 /* localdecomp:start input_suspend_polling */
-/* input_suspend_polling: Suspend the input thread and request a close on its next poll. Return 0
- * or the high error bit on failure. */
+/*
+ * Suspend the input thread and request a close on its next poll. Return 0 or the high error bit on
+ * failure.
+ */
 s32 input_suspend_polling(void) {
     if (!input_device_state[12]) {
         return 0x80000000;
@@ -69,8 +73,10 @@ typedef struct {
 extern s32 func_001262A0(s32);
 extern s32 func_00126280(s32);
 
-/* keyboard_assign: Assign id to the first newly attached keyboard and copy its descriptor to out.
- * Return 0 for a new or existing assignment or an error. */
+/*
+ * Assign id to the first newly attached keyboard and copy its descriptor to out. Return 0 for a
+ * new or existing assignment or an error.
+ */
 s32 keyboard_assign(s32 id, KeyboardDescriptor *out) {
     KeyboardAssignment *keyboard;
     s32 slotIndex;
@@ -123,35 +129,25 @@ typedef struct {
     u8 pad100[0x110 - 0x100];
 } KeyboardSlot;
 
-typedef struct {
-    u8 pad00[0x2C];
-    s32 lock;
-    u8 pad30[0x10];
-    s32 keyboardCount;
-    u8 pad44[0x58 - 0x44];
-    s32 openCount;
-    u8 pad5C[0x88 - 0x5C];
-    KeyboardSlot keyboards[4];
-} KeyboardSlots;
 
-extern KeyboardSlots input_device_state_001917B8;
-extern s32 func_001262A0(s32);
-extern s32 func_00126280(s32);
+extern struct InputDeviceState input_device_state_001917B8;
 
 /* localdecomp:start keyboard_close */
-/* keyboard_close: Release the one-based port and return the open keyboard to the unassigned
- * state. Return 0 or a range error. */
+/*
+ * Release the one-based port and return the open keyboard to the unassigned state. Return 0 or a
+ * range error.
+ */
 s32 keyboard_close(s32 port) {
     KeyboardSlot *keyboard;
     s32 index = port - 1;
 
-    if (input_device_state_001917B8.keyboardCount < index || index < 0) {
+    if (input_device_state_001917B8.keyboard_count < index || index < 0) {
         return 0x80000004;
     }
-    keyboard = &input_device_state_001917B8.keyboards[index];
+    keyboard = &((KeyboardSlot *)&input_device_state_001917B8.keyboards)[index];
     func_001262A0(input_device_state_001917B8.lock);
     if (keyboard->openPort != 0 && keyboard->openPort == port) {
-        input_device_state_001917B8.openCount--;
+        input_device_state_001917B8.opened--;
         keyboard->openPort = 0;
     }
     if (keyboard->state == 4) {
@@ -162,17 +158,19 @@ s32 keyboard_close(s32 port) {
 }
 /* localdecomp:end keyboard_close */
 /* localdecomp:start keyboard_get_held */
-/* keyboard_get_held: Copy the held key bitmap for open port to out under the input lock. Return 0
- * or a port or device error. */
+/*
+ * Copy the held key bitmap for open port to out under the input lock. Return 0 or a port or device
+ * error.
+ */
 s32 keyboard_get_held(s32 port, HeldKeys *out) {
     KeyboardSlot *keyboard;
     s32 result;
 
     port--;
-    if (input_device_state_001917B8.keyboardCount < port || port < 0 || out == 0) {
+    if (input_device_state_001917B8.keyboard_count < port || port < 0 || out == 0) {
         return 0x80000004;
     }
-    keyboard = &input_device_state_001917B8.keyboards[port];
+    keyboard = &((KeyboardSlot *)&input_device_state_001917B8.keyboards)[port];
     switch (keyboard->state) {
     case 4:
         result = 1;

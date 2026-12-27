@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_24.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L24_0035AB58 */
 s32 timer_tick_short(void *);
@@ -10,13 +12,13 @@ void hover_enemy_enter_mode(void *, u8);
 
 /* When a different behavior is wanted, the delay timer has run out and the animation allows it,
    ends any charge and switches to the wanted behavior. */
-void hover_enemy_try_change_mode(void *moby) {
-    void *pvars;
+void hover_enemy_try_change_mode(struct Moby *moby) {
+    struct HoverEnemyTryChangeModeVars *pvars;
 
-    pvars = *(void **)((u8 *)moby + 0x68);
-    if (((*(u8 *)((u8 *)moby + 0x95)) != (*(u8 *)((u8 *)pvars + 0x198))) && (timer_tick_short(pvars + 0x194) != 0) && (hover_enemy_can_change_mode(moby) != 0)) {
+    pvars = moby->pvar;
+    if (((moby->behavior) != (pvars->unk_198)) && (timer_tick_short(pvars->unk_194) != 0) && (hover_enemy_can_change_mode(moby) != 0)) {
         hover_enemy_end_charge(moby, 0);
-        hover_enemy_enter_mode(moby, (*(u8 *)((u8 *)pvars + 0x198)));
+        hover_enemy_enter_mode(moby, (pvars->unk_198));
     }
 }
 /* localdecomp:end func_L24_0035AB58 */
@@ -37,7 +39,7 @@ void hover_enemy_enter_mode_0035ABD0(void *moby, s32 mode) {
     state = -1;
     switch (mode) {                                 /* irregular */
     case 1:
-        if ((*(u8 *)((u8 *)(moby) + 0x95)) != mode) {
+        if ((((struct Moby *)moby)->behavior) != mode) {
             hover_enemy_reset_attack_timers(moby);
         }
         state = rand_int(1, 3);
@@ -52,7 +54,7 @@ void hover_enemy_enter_mode_0035ABD0(void *moby, s32 mode) {
         }
         break;
     }
-    if ((*(u8 *)((u8 *)(moby) + 0x95)) != 5) {
+    if ((((struct Moby *)moby)->behavior) != 5) {
         museum_enemy_set_state(moby, state, mode);
     }
 }

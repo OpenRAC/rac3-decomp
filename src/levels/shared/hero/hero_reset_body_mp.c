@@ -2,6 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/shared_hero_records.h"
+#include "vu0.h"
+#include "structs/hero_types.h"
 
 /* declared by functions of L39_0063A030.c, which this file was cut from */
 extern u8 hero_value_decode_table[];
@@ -14,10 +20,9 @@ typedef union HeroResetDecodeBuf {
 
 typedef struct HeroResetMethods {
     u8 pad0[0x34];
-    s32 (*f34)(void *, s32, s32, s32, s32);
+    s32 (*unk_34)(void *, s32, s32, s32, s32);
 } HeroResetMethods;
 
-extern u8 hero_value_decode_table[];
 extern u8 hero_value_spare_handle[];
 extern u32 mp_menu_frame_count;
 extern void hero_anim_clear_loop_mp(void *);
@@ -61,31 +66,27 @@ static inline void ClrSet_0063AC60(u8 *handle) {
 /* Resets the multiplayer hero's body and state: sets his collision heights and radius, clears
    the protected state byte, enters state 0, publishes him to the camera and records his moby's
    color. */
-void hero_reset_body_mp(u8 *ratchet) {
-    *(f32 *)(ratchet + 0x1E0) = 0.8f;
-    *(f32 *)(ratchet + 0x1E4) = 0.7f;
-    *(f32 *)(ratchet + 0x1F4) = 0.45f;
-    *(f32 *)(ratchet + 0x1E8) = *(f32 *)(ratchet + 0x1E0);
-    *(f32 *)(ratchet + 0x1EC) = *(f32 *)(ratchet + 0x1E4);
-    *(s32 *)(ratchet + 0x18D8) = 0;
-    ClrSet_0063AC60(ratchet + 0x19E4);
-    *(f32 *)(ratchet + 0x614) = 1.0f;
+void hero_reset_body_mp(struct MpHero *ratchet) {
+    ratchet->capsule_top = 0.8f;
+    ratchet->capsule_bottom = 0.7f;
+    ratchet->radius = 0.45f;
+    ratchet->capsule_top_target = ratchet->capsule_top;
+    ratchet->capsule_bottom_target = ratchet->capsule_bottom;
+    ratchet->unk_18D8 = 0;
+    ClrSet_0063AC60(&ratchet->state);
+    ratchet->anim_key_rate = 1.0f;
     hero_anim_clear_loop_mp(ratchet);
-    (*(HeroResetMethods **)(ratchet + 0x14))->f34(ratchet, 0, 1, 0, 1);
-    *(f32 *)(ratchet + 0xF0) = 1.0f;
-    *(f32 *)(ratchet + 0xF4) = 1.0f;
-    *(f32 *)(ratchet + 0xF8) = 1.0f;
-    ratchet[0x1A13] = 0;
+    ((struct HeroResetMethods *)ratchet->vtable)->unk_34(ratchet, 0, 1, 0, 1);
+    ratchet->unk_F0.x = 1.0f;
+    ratchet->unk_F0.y = 1.0f;
+    ratchet->unk_F0.z = 1.0f;
+    ratchet->unk_1A13 = 0;
     hero_camera_publish_mp(ratchet);
-    get_moby_color(*(s32 *)(ratchet + 0x2524), ratchet + 0x24DC, ratchet + 0x24E0, ratchet + 0x24E4);
+    get_moby_color((s32)ratchet->body_moby, &ratchet->unk_24DC, &ratchet->unk_24E0, &ratchet->unk_24E4);
 }
 /* localdecomp:end func_L39_0063AC60 */
 
 /* localdecomp:start func_L39_0063AE10 */
-typedef int Q_0063AE10 __attribute__((mode(TI)));
-typedef struct HeroSphereCenter {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) HeroSphereCenter;
 
 typedef union HeroMobySyncDecodeBuf {
     u8 b[8];
@@ -93,9 +94,8 @@ typedef union HeroMobySyncDecodeBuf {
     u32 w[2];
 } HeroMobySyncDecodeBuf;
 
-extern u8 hero_value_decode_table[];
-extern void hero_surface_bob_mp(u8 *);
-extern void hero_surface_wobble_mp(u8 *);
+extern void hero_surface_bob_mp(struct MpHero *);
+extern void hero_surface_wobble_mp(struct MpHero *);
 extern void copy_memory_aligned(void *, void *, s32);
 extern void moby_update_bounds(void *);
 extern void hero_raise_along_up(void *, void *, void *, f32);
@@ -157,75 +157,70 @@ static __inline__ s32 get_state_0063AE10(u8 *handle) {
     return buf.w[1];
 }
 
-/* Copies the hero's position, angles and matrix to his moby, updates its bounds and, while the
-   protected value at +0x313 is 0, adds two collision spheres one above the other (the upper one
-   a bit larger when state type is 4). */
-void hero_moby_sync_mp(u8 *ratchet) {
-    HeroSphereCenter center;
-    u8 *moby;
+/*
+ * Copies the hero's position, angles and matrix to his moby, updates its bounds and, while the
+ * protected value is 0, adds two collision spheres one above the other (the upper one a bit larger
+ * when state type is 4).
+ */
+void hero_moby_sync_mp(struct MpHero *ratchet) {
+    vu0_v4 center;
+    struct Moby *moby;
     f32 upper_z;
     f32 height;
 
-    (*(u8 **)(ratchet + 0x2524))[0xA8] = 0xFF;
-    *(Q_0063AE10 *)(*(u8 **)(ratchet + 0x2524) + 0x10) = *(Q_0063AE10 *)(ratchet + 0xA0);
+    ratchet->body_moby->hit = 0xFF;
+    ratchet->body_moby->position = ratchet->position;
     hero_surface_bob_mp(ratchet);
-    *(Q_0063AE10 *)(*(u8 **)(ratchet + 0x2524) + 0xF0) = *(Q_0063AE10 *)(ratchet + 0xB0);
+    ratchet->body_moby->rotation = ratchet->rotation;
     hero_surface_wobble_mp(ratchet);
-    copy_memory_aligned(*(u8 **)(ratchet + 0x2524) + 0xC0, ratchet + 0x20, 0x30);
-    moby_update_bounds(*(u8 **)(ratchet + 0x2524));
-    moby = *(u8 **)(ratchet + 0x2524);
-    if (*(u8 **)(moby + 0x24) != 0 && (*(u8 **)(moby + 0x24))[6] != 0) {
-        moby[0x63] = 0x10;
+    copy_memory_aligned(ratchet->body_moby->matrix, &ratchet->matrix_x, 0x30);
+    moby_update_bounds((u8 *)ratchet->body_moby);
+    moby = (u8 *)ratchet->body_moby;
+    if ((u8 *)moby->pclass != 0 && moby->pclass->metal_count != 0) {
+        moby->metal_dist = 0x10;
     } else {
-        (*(u8 **)(ratchet + 0x2524))[0x63] = 0x10;
+        ratchet->body_moby->metal_dist = 0x10;
     }
-    if (get_half_0063AE10(ratchet + 0x313) != 0) {
+    if (get_half_0063AE10(ratchet->unk_313) != 0) {
         return;
     }
-    if (*(s32 *)(*(u8 **)(ratchet + 0x2524) + 0x98) == 0) {
+    if (ratchet->body_moby->collision == 0) {
         return;
     }
-    center = *(HeroSphereCenter *)(ratchet + 0xA0);
-    hero_raise_along_up(ratchet, &center, &center, *(f32 *)(ratchet + 0x1E4));
-    height = *(f32 *)(ratchet + 0x1E0) - *(f32 *)(ratchet + 0x1E4);
+    center = *(vu0_v4 *)&ratchet->position;
+    hero_raise_along_up(ratchet, &center, &center, ratchet->capsule_bottom);
+    height = ratchet->capsule_top - ratchet->capsule_bottom;
     if (height < 0.05f) {
         height = 0.05f;
     }
-    moby_set_coll_entry(*(u8 **)(ratchet + 0x2524), 0, &center, *(f32 *)(ratchet + 0x1F4), height);
-    upper_z = *(f32 *)(ratchet + 0x1F4) + 0.05f;
-    if ((get_state_0063AE10(ratchet + 0x19E6) ^ 4) == 0) {
+    moby_set_coll_entry((u8 *)ratchet->body_moby, 0, &center, ratchet->radius, height);
+    upper_z = ratchet->radius + 0.05f;
+    if ((get_state_0063AE10(ratchet->state_type) ^ 4) == 0) {
         upper_z += 0.15f;
     }
-    center = *(HeroSphereCenter *)(ratchet + 0xA0);
+    center = *(vu0_v4 *)&ratchet->position;
     hero_raise_along_up(ratchet, &center, &center, upper_z);
-    height = *(f32 *)(ratchet + 0x1E0) - upper_z;
+    height = ratchet->capsule_top - upper_z;
     if (height < 0.05f) {
         height = 0.05f;
     }
-    moby_set_coll_entry(*(u8 **)(ratchet + 0x2524), 1, &center, *(f32 *)(ratchet + 0x1F4), height);
+    moby_set_coll_entry((u8 *)ratchet->body_moby, 1, &center, ratchet->radius, height);
 }
 /* localdecomp:end func_L39_0063AE10 */
 
 /* localdecomp:start func_L39_0063B0A8 */
-typedef int Q_0063B0A8 __attribute__((mode(TI)));
 
-typedef union HeroPublishDecodeBuf {
-    u8 b[8];
-    u32 w[2];
-} HeroPublishDecodeBuf;
 
 typedef struct HeroPublishMethods {
     u8 pad0[0x40];
-    s32 (*f40)(void *);
+    s32 (*unk_40)(void *);
 } HeroPublishMethods;
 
-extern u8 hero_value_decode_table[];
-extern void copy_memory_aligned(void *, void *, s32);
 extern s32 hero_camera_option_active_mp(void *);
 
 /* Reads the protected state word whose one-byte handle is given (0 for an empty handle). */
 static __inline__ s32 get_state_0063B0A8(u8 *handle) {
-    HeroPublishDecodeBuf buf;
+    HeroResetDecodeBuf buf;
     u8 *dst;
     s32 m;
     s32 k;
@@ -247,81 +242,74 @@ static __inline__ s32 get_state_0063B0A8(u8 *handle) {
     return buf.w[1];
 }
 
-/* Copies the hero's matrix, position, angles, state and input-related fields into the snapshot
-   block at +0x150 of the camera (+0x2530). */
+/*
+ * Copies the hero's matrix, position, angles, state and input-related fields into the snapshot
+ * block of the camera.
+ */
 void hero_camera_publish_mp(void *hero_ptr) {
-    u8 *ratchet = hero_ptr;
-    u8 *camera = *(u8 **)(ratchet + 0x2530);
-    u8 *snapshot = camera + 0x150;
+    struct MpHero *ratchet = hero_ptr;
+    struct PickupRecord *camera = ratchet->own_camera;
+    struct HeroCameraPublishSnapshot *snapshot = &camera->snapshot;
 
-    *(Q_0063B0A8 *)(camera + 0x150) = *(Q_0063B0A8 *)(ratchet + 0x20);
-    *(Q_0063B0A8 *)(camera + 0x160) = *(Q_0063B0A8 *)(ratchet + 0x30);
-    *(Q_0063B0A8 *)(camera + 0x170) = *(Q_0063B0A8 *)(ratchet + 0x40);
-    *(Q_0063B0A8 *)(camera + 0x180) = *(Q_0063B0A8 *)(ratchet + 0x50);
-    *(Q_0063B0A8 *)(camera + 0x190) = *(Q_0063B0A8 *)(ratchet + 0xA0);
-    *(Q_0063B0A8 *)(camera + 0x1A0) = *(Q_0063B0A8 *)(ratchet + 0xB0);
-    *(Q_0063B0A8 *)(camera + 0x1B0) = *(Q_0063B0A8 *)(ratchet + 0xE0);
-    *(Q_0063B0A8 *)(camera + 0x1C0) = *(Q_0063B0A8 *)(ratchet + 0x180);
-    *(Q_0063B0A8 *)(camera + 0x1D0) = *(Q_0063B0A8 *)(ratchet + 0x250);
-    *(Q_0063B0A8 *)(camera + 0x1E0) = *(Q_0063B0A8 *)(ratchet + 0x1530);
-    *(Q_0063B0A8 *)(camera + 0x1F0) = *(Q_0063B0A8 *)(ratchet + 0xD0);
-    *(Q_0063B0A8 *)(camera + 0x230) = *(Q_0063B0A8 *)(ratchet + 0x11D0);
-    copy_memory_aligned(camera + 0x200, ratchet + 0x11A0, 0x30);
-    *(s32 *)(snapshot + 0xF0) = *(s32 *)(ratchet + 0x2524);
-    *(s32 *)(snapshot + 0xF4) = (*(HeroPublishMethods **)(ratchet + 0x14))->f40(ratchet);
-    *(s32 *)(snapshot + 0xF8) = *(s32 *)(ratchet + 0x2CC);
-    *(s32 *)(snapshot + 0xFC) = *(s32 *)(ratchet + 0x2450);
-    if ((get_state_0063B0A8(ratchet + 0x19E4) ^ 0x90) == 0 && (get_state_0063B0A8(ratchet + 0x19E7) ^ 0x76) == 0) {
-        *(s32 *)(snapshot + 0x100) = 0x76;
+    camera->snapshot = ratchet->matrix_x;
+    camera->unk_160 = ratchet->matrix_y;
+    camera->unk_170 = ratchet->matrix_z;
+    camera->unk_180 = ratchet->unk_50;
+    camera->position = ratchet->position;
+    camera->rotation = ratchet->rotation;
+    camera->body_center = ratchet->body_center;
+    camera->unk_1C0 = ratchet->unk_180;
+    camera->gravity_dir = ratchet->gravity_dir;
+    camera->unk_1E0 = ratchet->gravity_1530;
+    camera->unk_1F0 = ratchet->unk_D0;
+    camera->unk_230 = ratchet->unk_11D0;
+    copy_memory_aligned(camera->unk_200, &ratchet->look_cam_matrix, 0x30);
+    snapshot->body_moby = (s32)ratchet->body_moby;
+    snapshot->unk_F4 = ((struct HeroPublishMethods *)ratchet->vtable)->unk_40(ratchet);
+    snapshot->unk_F8 = ratchet->unk_2CC;
+    snapshot->camera_request = ratchet->camera_request;
+    if ((get_state_0063B0A8(&ratchet->state) ^ 0x90) == 0 && (get_state_0063B0A8(ratchet->prev_state) ^ 0x76) == 0) {
+        snapshot->unk_100 = 0x76;
     } else {
-        *(s32 *)(snapshot + 0x100) = get_state_0063B0A8(ratchet + 0x19E4);
+        snapshot->unk_100 = get_state_0063B0A8(&ratchet->state);
     }
-    *(s32 *)(snapshot + 0x104) = get_state_0063B0A8(ratchet + 0x19E6);
-    *(s32 *)(snapshot + 0x108) = get_state_0063B0A8(ratchet + 0x19E7);
-    *(f32 *)(snapshot + 0x10C) = *(f32 *)(ratchet + 0x1A0);
-    *(f32 *)(snapshot + 0x110) = *(f32 *)(ratchet + 0x1A4);
-    *(f32 *)(snapshot + 0x114) = *(f32 *)(ratchet + 0x2AC);
-    *(f32 *)(snapshot + 0x118) = *(f32 *)(ratchet + 0x2C0);
-    *(s32 *)(snapshot + 0x11C) = *(s32 *)(ratchet + 0x2D0);
-    *(s16 *)(snapshot + 0x120) = *(s16 *)(ratchet + 0x2DC);
-    *(s16 *)(snapshot + 0x122) = *(s16 *)(ratchet + 0x2DE);
-    *(s16 *)(snapshot + 0x124) = *(s16 *)(ratchet + 0x2D8);
-    *(s16 *)(snapshot + 0x126) = *(s16 *)(ratchet + 0x3E4);
-    *(s16 *)(snapshot + 0x128) = *(s16 *)(ratchet + 0x14BE);
-    snapshot[0x12A] = ratchet[0x14AE];
-    if ((get_state_0063B0A8(ratchet + 0x19E4) ^ 0x31) != 0) {
-        snapshot[0x12B] = 0;
+    snapshot->unk_104 = get_state_0063B0A8(ratchet->state_type);
+    snapshot->unk_108 = get_state_0063B0A8(ratchet->prev_state);
+    snapshot->full_speed = ratchet->full_speed;
+    snapshot->flat_speed = ratchet->flat_speed;
+    snapshot->ground_distance = ratchet->ground_distance;
+    snapshot->unk_118 = ratchet->ground_z_2C0;
+    snapshot->unk_11C = ratchet->unk_2D0;
+    snapshot->frames_off_ground = ratchet->frames_off_ground;
+    snapshot->air_frames = ratchet->air_frames;
+    snapshot->magnet_mode = ratchet->magnet_mode;
+    snapshot->lockon_strafing = ratchet->lockon_strafing;
+    snapshot->frames_to_land = ratchet->frames_to_land;
+    snapshot->past_jump_apex = ratchet->past_jump_apex;
+    if ((get_state_0063B0A8(&ratchet->state) ^ 0x31) != 0) {
+        snapshot->unk_12B = 0;
     }
-    snapshot[0x12C] = 1;
-    snapshot[0x133] = ratchet[0x1A11];
-    snapshot[0x12D] = hero_camera_option_active_mp(ratchet);
-    snapshot[0x12E] = ratchet[0x375];
-    snapshot[0x12F] = ratchet[0x379];
-    snapshot[0x130] = ratchet[0x376];
-    snapshot[0x131] = ratchet[0x37A];
-    snapshot[0x132] = ratchet[0x374];
-    *(s32 *)(snapshot + 0x134) = *(s32 *)(ratchet + 0x2534);
-    *(s32 *)(snapshot + 0x144) = *(s16 *)(ratchet + 0x340);
-    *(f32 *)(snapshot + 0x148) = *(f32 *)(ratchet + 0x1564);
-    if ((get_state_0063B0A8(ratchet + 0x19E6) ^ 0xE) == 0) {
-        *(s32 *)(snapshot + 0x138) = *(s32 *)(ratchet + 0x15E4);
-        *(f32 *)(snapshot + 0x13C) = *(f32 *)(ratchet + 0x15FC);
-        *(f32 *)(snapshot + 0x140) = *(f32 *)(ratchet + 0x15F0);
+    snapshot->unk_12C = 1;
+    snapshot->pickup_instant = ratchet->pickup_instant;
+    snapshot->unk_12D = hero_camera_option_active_mp(ratchet);
+    snapshot->unk_12E = ratchet->unk_375;
+    snapshot->unk_12F = ratchet->unk_379;
+    snapshot->unk_130 = ratchet->unk_376;
+    snapshot->unk_131 = ratchet->unk_37A;
+    snapshot->unk_132 = ratchet->unk_374;
+    snapshot->unk_134 = (s32)ratchet->pad;
+    snapshot->unk_144 = ratchet->timer_340;
+    snapshot->ledge_wall_yaw = ratchet->ledge_wall_yaw;
+    if ((get_state_0063B0A8(ratchet->state_type) ^ 0xE) == 0) {
+        snapshot->swing_target_moby = (s32)ratchet->swing_target_moby;
+        snapshot->swing_yaw = ratchet->swing_yaw;
+        snapshot->swing_rest_length = ratchet->swing_rest_length;
     }
 }
 /* localdecomp:end func_L39_0063B0A8 */
 
 /* localdecomp:start func_L39_0063B5E0 */
-typedef union HeroHealthDecodeBuf {
-    u8 b[8];
-    u32 w[2];
-    u16 h[4];
-    f32 f[2];
-} HeroHealthDecodeBuf;
 
-extern u8 hero_value_decode_table[];
-extern u8 hero_value_spare_handle[];
-extern u32 mp_menu_frame_count;
 
 /* Before a protected value is rewritten, gives its handle a pool entry: a new one if empty,
    otherwise it swaps with the spare entry. */
@@ -390,30 +378,23 @@ static __inline__ s32 LtF_0063B5E0(u8 *handle, f32 limit) {
     return DecF_0063B5E0(handle) < limit;
 }
 
-typedef struct HeroHealthRecord {
-    u8 pad0[0x44];
-    f32 f44;
-} HeroHealthRecord;
 
-typedef struct HeroHealthLink {
-    u8 pad0[4];
-    HeroHealthRecord *p4;
-} HeroHealthLink;
-
-/* Damages a local multiplayer hero: subtracts damage from the protected health (+0x2476), not
-   below 0, restarts the delay at +0x2514 (300) and copies the health to the linked record. */
-void hero_take_damage_mp(u8 *ratchet, s32 damage) {
-    if (ratchet[0x1A14] != 0 && damage != 0) {
-        u8 *q = ratchet + 0x2476;
+/*
+ * Damages a local multiplayer hero: subtracts damage from the protected health, not below 0,
+ * restarts the delay (300) and copies the health to the linked record.
+ */
+void hero_take_damage_mp(struct MpHero *ratchet, s32 damage) {
+    if (ratchet->is_local != 0 && damage != 0) {
+        u8 *q = ratchet->health;
         f32 amount = damage;
-        *(s32 *)(ratchet + 0x24D4) = damage;
+        ratchet->unk_24D4 = damage;
         SetF_0063B5E0(q, DecF_0063B5E0(q) - amount);
-        if ((u8)LtF_0063B5E0(ratchet + 0x2476, 0.0f)) {
-            SetF_0063B5E0(ratchet + 0x2476, 0.0f);
+        if ((u8)LtF_0063B5E0(ratchet->health, 0.0f)) {
+            SetF_0063B5E0(ratchet->health, 0.0f);
         }
-        *(s32 *)(ratchet + 0x2514) = 300;
-        if (*(HeroHealthLink **)(ratchet + 0x2558) != 0 && (*(HeroHealthLink **)(ratchet + 0x2558))->p4 != 0) {
-            (*(HeroHealthLink **)(ratchet + 0x2558))->p4->f44 = DecF_0063B5E0(ratchet + 0x2476);
+        ratchet->unk_2514 = 300;
+        if ((HeroHealthLink *)ratchet->net_data != 0 && ((HeroHealthLink *)ratchet->net_data)->unk_04 != 0) {
+            ((HeroHealthLink *)ratchet->net_data)->unk_04->unk_44 = DecF_0063B5E0(ratchet->health);
         }
     }
 }

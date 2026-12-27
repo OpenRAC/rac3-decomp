@@ -1,61 +1,20 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/system_types.h"
 
-/* NTSC-U counterpart of func_003A4288 (src/frontbin/3A3B70.c), the sound manager's voice update
- * at 60 Hz: the counter at 0xAE runs over 30 frames where PAL's runs over 25 (its reset and both
- * divisions), and the distance test adds 1.0 to its base where PAL's adds 1.2; boot_elf's copy is
- * src/us/boot_elf/003A4548.c. The notes in the body are PAL's. */
+/*
+ * NTSC-U version of `front_sound_update`, the sound manager's voice update at 60 Hz: the counter
+ * at 0xAE runs over 30 frames where PAL's runs over 25 (its reset and both divisions), and the
+ * distance test adds 1.0 to its base where PAL's adds 1.2; boot_elf's copy is
+ * src/us/boot_elf/003A4548.c. The notes in the body are PAL's.
+ */
 /* localdecomp:start func_U_0039EE68 */
-/* The sound manager's per-frame voice update; the same routine as level 39's func_L39_005F1718
- * (src/levels/shared/L39_005F1718.c) without its occlusion pass, and the frontbin twin of boot_elf's
- * func_003A4688. func_13BF30 is declared void here (it returns s32): retail compiled its calls as void
- * calls (v0 free for the vol[0] >>= 1 load), as src/levels/shared/L01_004A9E58.c declares it. */
+/* The sound manager's per-frame voice update; the same routine as level 39's `sound_update_mp`
+ * (src/levels/shared/audio/sound_update_mp.c) without its occlusion pass, and the frontbin twin of boot_elf's
+ * `front_sound_update`. func_13BF30 is declared void here (it returns s32): retail compiled its calls as void
+ * calls (v0 free for the vol[0] >>= 1 load), as src/levels/shared/audio/sound_update.c declares it. */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A;
-typedef struct { u8 pad0[0x18]; u8 b18; u8 b19; s16 s1A; s32 s1C; } Info_3A;
-typedef struct { u8 pad0[0x10]; V4_3A pos; u8 b20; u8 pad21[0xC0 - 0x21]; u8 mtx[0x40]; } Moby_3A;
-typedef struct {
-    u32 handle;                 /* 0x00 */
-    Info_3A *info;        /* 0x04 */
-    s32 pad08;                  /* 0x08 */
-    s16 vol;                    /* 0x0C */
-    u16 cnt;                    /* 0x0E */
-    u8 state;                   /* 0x10 */
-    u8 pad11[2];
-    u8 b13;                     /* 0x13 */
-    s32 s14;                    /* 0x14 */
-    s32 s18;                    /* 0x18 */
-    Moby_3A *moby;        /* 0x1C */
-    V4_3A pos;            /* 0x20 */
-    V4_3A offs;           /* 0x30 */
-    s32 s40;                    /* 0x40 */
-    u8 pad44[8];
-    s32 s4C;                    /* 0x4C */
-    u8 pad50[4];
-    u8 b54[4];                  /* 0x54 */
-    s32 flags;                  /* 0x58 */
-    u8 b5C[36];                 /* 0x5C */
-} Slot_3A;
-typedef struct {
-    s32 vol[8];                 /* 0x00 */
-    s32 prev[8];                /* 0x20 */
-    u8 b40, b41, b42, b43;      /* 0x40 */
-    s32 s44;                    /* 0x44 */
-    s32 ring_i;                 /* 0x48 */
-    s32 pad4C;
-    V4_3A ring[4];        /* 0x50 */
-    s32 tbl90[6];               /* 0x90 */
-    s32 sA8;                    /* 0xA8 */
-    s16 sAC;                    /* 0xAC */
-    s16 sAE;                    /* 0xAE */
-    s32 padB0;
-    s32 sB4;                    /* 0xB4 */
-    u8 padB8[8];
-    Slot_3A slots[52];    /* 0xC0 */
-    V4_3A vecs[6];        /* 0x1AC0 */
-    s32 f1B20;                  /* 0x1B20 */
-} G_3A;
 
 extern s32 camera_underwater_flag_us[];
 extern f32 D_1A4F30[];
@@ -63,8 +22,8 @@ extern u8 front_end_active_us;
 extern s32 sound_duck_request_us;
 extern s32 game_mode_us;
 extern s16 D_16C5A0 __attribute__((section(".data")));
-extern V4_3A D_1A4D30;
-extern V4_3A D_U_00222480_0039EE68;
+extern vu0_v4 D_1A4D30;
+extern vu0_v4 D_U_00222480_0039EE68;
 extern void func_13B620(void);
 extern void sound_group_volumes_rebuild(void);
 extern void random_point_near(void *, void *);
@@ -91,22 +50,24 @@ extern void vec_scale(void *, void *, f32);
 extern s32 func_U_0039EB38_0039EE68(void *, void *, void *, void *);
 extern s32 func_U_0039EB98_0039EE68(void *, void *);
 extern u8 D_1A30B0_0039EE68[];
-static __inline__ void copy_3A(V4_3A *d, V4_3A *s) {
+static __inline__ void copy_3A(vu0_v4 *d, vu0_v4 *s) {
     *d = *s;
 }
 
+/* Per-frame sound update of the front end: volumes, and the place and pitch of each playing
+   sound. */
 s32 front_sound_update_us(void) {
-    V4_3A pos;
-    V4_3A acc;
-    V4_3A d;
+    vu0_v4 pos;
+    vu0_v4 acc;
+    vu0_v4 d;
     s32 flags[52];
     s32 vols[52];
     f32 dists[52];
-    V4_3A t;
+    vu0_v4 t;
     s32 i;
     s32 snd;
     f32 cut;
-    Slot_3A *sl = ((G_3A *)D_1A30B0_0039EE68)->slots;
+    Slot_3A *sl = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots;
 
     snd = camera_underwater_flag_us[0];
     cut = 0.0f;
@@ -116,17 +77,17 @@ s32 front_sound_update_us(void) {
     func_13B620();
     sound_group_volumes_rebuild();
     {
-        u8 fl = ((G_3A *)D_1A30B0_0039EE68)->b43;
+        u8 fl = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_43;
         if (fl & 8) {
             func_13CF80(2, 0, 0, 0, 0);
         } else if (fl & 0x13) {
-            func_13CF80(2, ((G_3A *)D_1A30B0_0039EE68)->b40, ((G_3A *)D_1A30B0_0039EE68)->sB4,
-                          ((G_3A *)D_1A30B0_0039EE68)->b41, ((G_3A *)D_1A30B0_0039EE68)->b42);
+            func_13CF80(2, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_40, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_B4,
+                          ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_41, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_42);
         } else if (fl & 4) {
-            func_13CFF8(2, ((G_3A *)D_1A30B0_0039EE68)->sB4, 0xC, 3);
+            func_13CFF8(2, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_B4, 0xC, 3);
         }
     }
-    ((G_3A *)D_1A30B0_0039EE68)->b43 = 0;
+    ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_43 = 0;
     if ((game_mode_us == 0 || game_mode_us == 2) && front_end_active_us == 0) {
         random_point_near(&pos, 0);
     }
@@ -135,16 +96,16 @@ s32 front_sound_update_us(void) {
         f32 base;
         n = 0;
         qzero(&acc);
-        h = ((G_3A *)D_1A30B0_0039EE68)->ring_i + 1;
+        h = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->ring_i + 1;
         h %= 4;
-        ((G_3A *)D_1A30B0_0039EE68)->ring_i = h;
-        copy_3A(&((G_3A *)D_1A30B0_0039EE68)->ring[h], &D_U_00222480_0039EE68);
+        ((UpdateAllPadsView *)D_1A30B0_0039EE68)->ring_i = h;
+        copy_3A(&((UpdateAllPadsView *)D_1A30B0_0039EE68)->ring[h], &D_U_00222480_0039EE68);
         base = vec_length(&D_1A4D30);
-        j = ((G_3A *)D_1A30B0_0039EE68)->ring_i;
+        j = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->ring_i;
         k = (j + 3) % 4;
         if (k != j) {
             do {
-                vec_sub_ab(&d, &((G_3A *)D_1A30B0_0039EE68)->ring[j], &((G_3A *)D_1A30B0_0039EE68)->ring[k]);
+                vec_sub_ab(&d, &((UpdateAllPadsView *)D_1A30B0_0039EE68)->ring[j], &((UpdateAllPadsView *)D_1A30B0_0039EE68)->ring[k]);
                 if (!(vec_length(&d) < base + 1.0f)) {
                     break;
                 }
@@ -152,41 +113,41 @@ s32 front_sound_update_us(void) {
                 vec_add_ab(&acc, &acc, &d);
                 k = (j + 3) % 4;
                 n++;
-            } while (k != ((G_3A *)D_1A30B0_0039EE68)->ring_i);
+            } while (k != ((UpdateAllPadsView *)D_1A30B0_0039EE68)->ring_i);
         }
         if (n >= 2) {
             vec_scale(&acc, &acc, 1.0f / n);
         }
     }
-    if (sound_duck_request_us != 0 || ((G_3A *)D_1A30B0_0039EE68)->sAC > 0) {
+    if (sound_duck_request_us != 0 || ((UpdateAllPadsView *)D_1A30B0_0039EE68)->state > 0) {
         f32 div = 1.0f;
-        f32 v = ((G_3A *)D_1A30B0_0039EE68)->vol[0];
+        f32 v = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[0];
         s32 r;
         if (sound_duck_request_us == 0) {
-            if (((G_3A *)D_1A30B0_0039EE68)->sAC == 2) {
-                ((G_3A *)D_1A30B0_0039EE68)->sAC = 3;
-                ((G_3A *)D_1A30B0_0039EE68)->sAE = 30;
+            if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->state == 2) {
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->state = 3;
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->timer = 30;
             }
-        } else if (((G_3A *)D_1A30B0_0039EE68)->sAC == 0) {
+        } else if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->state == 0) {
             if (sound_duck_request_us == 2) {
-                ((G_3A *)D_1A30B0_0039EE68)->sAC = 2;
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->state = 2;
             } else {
-                ((G_3A *)D_1A30B0_0039EE68)->sAC = 1;
-                ((G_3A *)D_1A30B0_0039EE68)->sAE = 30;
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->state = 1;
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->timer = 30;
             }
         }
-        ((G_3A *)D_1A30B0_0039EE68)->sAE--;
-        switch (((G_3A *)D_1A30B0_0039EE68)->sAC) {
+        ((UpdateAllPadsView *)D_1A30B0_0039EE68)->timer--;
+        switch (((UpdateAllPadsView *)D_1A30B0_0039EE68)->state) {
         case 3:
-            div = ((G_3A *)D_1A30B0_0039EE68)->sAE / 30.0f * 3.0f + 1.0f;
-            if (((G_3A *)D_1A30B0_0039EE68)->sAE <= 0) {
-                ((G_3A *)D_1A30B0_0039EE68)->sAC = 0;
+            div = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->timer / 30.0f * 3.0f + 1.0f;
+            if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->timer <= 0) {
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->state = 0;
             }
             break;
         case 1:
-            div = (1.0f - ((G_3A *)D_1A30B0_0039EE68)->sAE / 30.0f) * 3.0f + 1.0f;
-            if (((G_3A *)D_1A30B0_0039EE68)->sAE <= 0) {
-                ((G_3A *)D_1A30B0_0039EE68)->sAC = 2;
+            div = (1.0f - ((UpdateAllPadsView *)D_1A30B0_0039EE68)->timer / 30.0f) * 3.0f + 1.0f;
+            if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->timer <= 0) {
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->state = 2;
             }
             break;
         case 2:
@@ -198,37 +159,37 @@ s32 front_sound_update_us(void) {
         func_13BF30(0, r);
         func_13BF30(3, r);
     } else if (game_mode_us == 2 || (game_mode_us == 6 && (D_16C5A0 == 3 || D_16C5A0 == 0))) {
-        ((G_3A *)D_1A30B0_0039EE68)->vol[1] = 0;
+        ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[1] = 0;
         func_13BF30(1, 0);
-        ((G_3A *)D_1A30B0_0039EE68)->vol[0] >>= 1;
-        func_13BF30(0, ((G_3A *)D_1A30B0_0039EE68)->vol[0]);
-        ((G_3A *)D_1A30B0_0039EE68)->vol[3] >>= 1;
-        func_13BF30(3, ((G_3A *)D_1A30B0_0039EE68)->vol[3]);
+        ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[0] >>= 1;
+        func_13BF30(0, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[0]);
+        ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[3] >>= 1;
+        func_13BF30(3, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[3]);
     } else {
-        if (((G_3A *)D_1A30B0_0039EE68)->f1B20 & 2) {
-            s32 v = ((G_3A *)D_1A30B0_0039EE68)->vol[1];
+        if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_1B20 & 2) {
+            s32 v = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[1];
             if (snd != 0) {
                 v = v * 3 / 5;
             }
-            ((G_3A *)D_1A30B0_0039EE68)->vol[1] = v;
+            ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[1] = v;
             func_13BF30(1, v);
         }
-        if (((G_3A *)D_1A30B0_0039EE68)->f1B20 & 1) {
-            func_13BF30(0, ((G_3A *)D_1A30B0_0039EE68)->vol[0]);
+        if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_1B20 & 1) {
+            func_13BF30(0, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[0]);
         }
-        if (((G_3A *)D_1A30B0_0039EE68)->f1B20 & 8) {
-            func_13BF30(3, ((G_3A *)D_1A30B0_0039EE68)->vol[3]);
+        if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_1B20 & 8) {
+            func_13BF30(3, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[3]);
         }
     }
-    if (((G_3A *)D_1A30B0_0039EE68)->f1B20 & 0x10) {
-        func_13BF30(4, ((G_3A *)D_1A30B0_0039EE68)->vol[4]);
+    if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_1B20 & 0x10) {
+        func_13BF30(4, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[4]);
     }
-    if (((G_3A *)D_1A30B0_0039EE68)->f1B20 & 4) {
-        func_13BF30(2, ((G_3A *)D_1A30B0_0039EE68)->vol[2]);
-        func_13BF30(6, ((G_3A *)D_1A30B0_0039EE68)->vol[2]);
+    if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_1B20 & 4) {
+        func_13BF30(2, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[2]);
+        func_13BF30(6, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[2]);
     }
-    if (((G_3A *)D_1A30B0_0039EE68)->f1B20 & 0x20) {
-        func_13BF30(5, ((G_3A *)D_1A30B0_0039EE68)->vol[5]);
+    if (((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_1B20 & 0x20) {
+        func_13BF30(5, ((UpdateAllPadsView *)D_1A30B0_0039EE68)->vol[5]);
     }
 
     fill_words(flags, 0, 0xD0);
@@ -243,16 +204,16 @@ s32 front_sound_update_us(void) {
         }
         m = sl[i].moby;
         dead = 0;
-        if (m != 0 && (m->b20 == 0xFE || sl[i].moby->b20 == 0xFD)) {
+        if (m != 0 && (m->unk_20 == 0xFE || sl[i].moby->unk_20 == 0xFD)) {
             dead = 1;
         }
         if (dead) {
             sl[i].moby = 0;
         }
-        if (timer_tick(sl[i].b54) == 0) {
+        if (timer_tick(sl[i].unk_54) == 0) {
             continue;
         }
-        if (sl[i].state == 4 || (sl[i].state != 6 && dead && sl[i].info->b18 != 0)) {
+        if (sl[i].state == 4 || (sl[i].state != 6 && dead && sl[i].info->unk_18 != 0)) {
             flags[i] = 0x20;
             continue;
         }
@@ -283,7 +244,7 @@ s32 front_sound_update_us(void) {
             if (!(sl[i].flags & 0x10)) {
                 r = func_U_0039EB38_0039EE68(&sl[i], &sl[i].pos, 0, 0);
                 vols[i] = r * sl[i].vol / 1024;
-                if (!(sl[i].info->b19 & 2)) {
+                if (!(sl[i].info->unk_19 & 2)) {
                     flags[i] |= 8;
                 }
             } else {
@@ -293,7 +254,7 @@ s32 front_sound_update_us(void) {
                     flags[i] |= 8;
                 }
             }
-            if (snd != 0 && !(sl[i].info->b19 & 4) && cut < sl[i].pos.z) {
+            if (snd != 0 && !(sl[i].info->unk_19 & 4) && cut < sl[i].pos.z) {
                 vols[i] /= 2;
             }
             flags[i] |= 1;
@@ -303,7 +264,7 @@ s32 front_sound_update_us(void) {
             }
             if (((u8)sl[i].flags ^ 1) & 1) {
                 flags[i] |= 2;
-                if (!(sl[i].flags & 0x20) && !(sl[i].info->b19 & 0x10)) {
+                if (!(sl[i].flags & 0x20) && !(sl[i].info->unk_19 & 0x10)) {
                     flags[i] |= 4;
                 }
             }
@@ -322,21 +283,21 @@ s32 front_sound_update_us(void) {
         if (flags[i] & 0x20) {
             if (sl[i].state == 7) {
                 sl[i].moby = 0;
-                sl[i].s40 = 0;
+                sl[i].unk_40 = 0;
                 sl[i].state = 0;
                 continue;
             }
             func_13C118(h);
             sl[i].state = 6;
-            func_13C200(h, voice_update_callback, &((G_3A *)D_1A30B0_0039EE68)->slots[i]);
-            ((G_3A *)D_1A30B0_0039EE68)->slots[i].s4C = ((G_3A *)D_1A30B0_0039EE68)->slots[i].b13;
+            func_13C200(h, voice_update_callback, &((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i]);
+            ((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i].unk_4C = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i].unk_13;
         } else if (flags[i] & 0x10) {
-            func_13C200(h, voice_update_callback, &((G_3A *)D_1A30B0_0039EE68)->slots[i]);
-            ((G_3A *)D_1A30B0_0039EE68)->slots[i].s4C = ((G_3A *)D_1A30B0_0039EE68)->slots[i].b13;
+            func_13C200(h, voice_update_callback, &((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i]);
+            ((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i].unk_4C = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i].unk_13;
         } else {
             s32 a7 = 0;
             s32 a8 = 0;
-            s32 a9 = sl[i].s14;
+            s32 a9 = sl[i].unk_14;
             s32 mode = 1;
             if ((flags[i] & 2) && !(sl[i].flags & 0x100)) {
                 a7 = func_U_0039EB98_0039EE68(&sl[i], &sl[i].pos);
@@ -357,28 +318,28 @@ s32 front_sound_update_us(void) {
             if (a9 != 0) {
                 mode |= 0x10;
             }
-            if (sl[i].s18 != 0) {
-                a8 += sl[i].s18;
+            if (sl[i].unk_18 != 0) {
+                a8 += sl[i].unk_18;
                 mode |= 8;
             }
-            if (snd != 0 && !(sl[i].info->b19 & 8)) {
+            if (snd != 0 && !(sl[i].info->unk_19 & 8)) {
                 mode |= 8;
                 a8 -= 0x5F4;
             }
             if (sl[i].state != 7) {
-                func_13C2C0(h, mode, vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, voice_update_callback, &((G_3A *)D_1A30B0_0039EE68)->slots[i]);
-                ((G_3A *)D_1A30B0_0039EE68)->slots[i].s4C = ((G_3A *)D_1A30B0_0039EE68)->slots[i].b13;
+                func_13C2C0(h, mode, vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, voice_update_callback, &((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i]);
+                ((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i].unk_4C = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i].unk_13;
             } else {
                 Info_3A *inf = sl[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((G_3A *)D_1A30B0_0039EE68)->tbl90[inf->s1C]) == -1 || c == 0) {
+                if (inf == 0 || (c = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->tbl90[inf->unk_1C]) == -1 || c == 0) {
                     sl[i].moby = 0;
-                    sl[i].s40 = 0;
+                    sl[i].unk_40 = 0;
                     sl[i].state = 0;
                 } else {
                     sl[i].state = 1;
-                    func_13C0B8(((G_3A *)D_1A30B0_0039EE68)->tbl90[inf->s1C], inf->s1A,
-                                  vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, sound_slot_start_callback, &((G_3A *)D_1A30B0_0039EE68)->slots[i]);
+                    func_13C0B8(((UpdateAllPadsView *)D_1A30B0_0039EE68)->tbl90[inf->unk_1C], inf->unk_1A,
+                                  vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, sound_slot_start_callback, &((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i]);
                 }
             }
         }
@@ -388,8 +349,8 @@ s32 front_sound_update_us(void) {
     func_13CA28();
     func_13B620();
     func_13CA20();
-    ((G_3A *)D_1A30B0_0039EE68)->s44 = 0;
-    ((G_3A *)D_1A30B0_0039EE68)->f1B20 = 0;
+    ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_44 = 0;
+    ((UpdateAllPadsView *)D_1A30B0_0039EE68)->unk_1B20 = 0;
     return 0;
 }
 /* localdecomp:end func_U_0039EE68 */

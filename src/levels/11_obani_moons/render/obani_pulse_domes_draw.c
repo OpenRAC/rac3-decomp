@@ -2,19 +2,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L11_003BDED0 */
-typedef int q_3BDED0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BDED0;
 /* No size hint for the three level tables: gcc treats them as small data (one-insn `la`),
    Ps2EeAs does not know their size and expands each `la` to lui/addiu. */
-extern V4_3BDED0 obani_pulse_dome_axes[] __attribute__((section(".sdata")));
-extern q_3BDED0 D_L11_001E1150[] __attribute__((section(".sdata")));
+extern vu0_v4 obani_pulse_dome_axes[] __attribute__((section(".sdata")));
+extern vu0_q D_L11_001E1150[] __attribute__((section(".sdata")));
 extern s32 obani_pulse_dome_tints[] __attribute__((section(".sdata")));
 extern u8 obani_dome_rotation_matrix[];
 extern s32 obani_pulse_dome_frame;
 extern s32 obani_scene_frame[];
-extern q_3BDED0 D_001DE3C0_sda[] __attribute__((section(".sdata")));
+extern vu0_q D_001DE3C0_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DE3C0_sda, 4");
 extern void mat4_from_mat3(void *, void *);
 extern s32 rand_below(s32);
@@ -73,10 +73,10 @@ extern void draw_callback2_add(void (*)(void *), s32);
 
 /* Moby update: keeps the draw distance at its maximum and queues the dome effect while the first
    two words at `obani_gravity_center` match those at D_L11_001DE3D0. */
-void obani_pulse_domes_update(u8 *moby)
+void obani_pulse_domes_update(struct Moby *moby)
 {
-    if (moby[0x30] != 0xFF) {
-        moby[0x30] = 0xFF;
+    if (moby->update_dist != 0xFF) {
+        moby->update_dist = 0xFF;
     }
     if (obani_gravity_center[0] == D_L11_001DE3D0 && obani_gravity_center[1] == D_L11_001DE3D0_003BE100[1]) {
         draw_callback2_add(obani_pulse_domes_draw, 0);

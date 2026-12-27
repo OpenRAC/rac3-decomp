@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_COPY_TWO_SPANS_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_COPY_TWO_SPANS_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef movie_vo_buf_003B27C8
 #define movie_vo_buf_003B27C8 D_001DA088_003B27C8
 #undef movie_vo_buf_003B2830
@@ -18,6 +16,8 @@
 #define make_dma_tag_003B19A0 func_003B1658_003B19A0
 #undef vi_buf_create_003B2478
 #define vi_buf_create_003B2478 func_003B1680_003B2478
+#undef mem_copy
+#define mem_copy func_11A0B0
 #undef libc_printf
 #define libc_printf func_11AF48
 #undef create_sema_syscall

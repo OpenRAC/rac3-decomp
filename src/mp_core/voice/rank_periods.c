@@ -16,9 +16,10 @@ extern void voice_insert_tracked_period(f32 *, s32, s32 *, s32 *, s32 *);
 extern f32 voice_refine_period_index(s32, s32 *, s32, f32 *, s32, f32, f32 *);
 
 /* localdecomp:start voice_rank_periods */
-/* voice_rank_periods: Score pitch periods from count energy bins and peakCount indices. Bias
- * toward previous using strength and return the number of periods and strengths retained. Write
- * the chosen index. */
+/*
+ * Score pitch periods from count energy bins and peakCount indices. Bias toward previous using
+ * strength and return the number of periods and strengths retained. Write the chosen index.
+ */
 s32 voice_rank_periods(f32 *energy, s32 count, s32 *indices, s32 peakCount, f32 previous, f32 strength,
                   f32 *periods, f32 *strengths, s32 *chosen)
 {
@@ -78,8 +79,10 @@ s32 voice_rank_periods(f32 *energy, s32 count, s32 *indices, s32 peakCount, f32 
 /* localdecomp:end voice_rank_periods */
 
 /* localdecomp:start voice_track_period */
-/* voice_track_period: Find the strongest of scores near period. Return its index and blend the
- * score with prior strength in output. */
+/*
+ * Find the strongest of scores near period. Return its index and blend the score with prior
+ * strength in output.
+ */
 s32 voice_track_period(f32 *scores, f32 period, f32 strength, f32 *output)
 {
     f32 low = period * 0.75f;
@@ -108,8 +111,10 @@ s32 voice_track_period(f32 *scores, f32 period, f32 strength, f32 *output)
 extern void voice_find_peak(f32 *, s32, s32 *, f32 *);
 
 /* localdecomp:start voice_shortlist_periods */
-/* voice_shortlist_periods: Select up to five separated maxima from scores. Write indices and the
- * chosen rank and return the number retained. */
+/*
+ * Select up to five separated maxima from scores. Write indices and the chosen rank and return the
+ * number retained.
+ */
 s32 voice_shortlist_periods(f32 *scores, s32 *indices, s32 *chosen)
 {
     s32 index;
@@ -153,8 +158,10 @@ s32 voice_shortlist_periods(f32 *scores, s32 *indices, s32 *chosen)
 /* localdecomp:end voice_shortlist_periods */
 
 /* localdecomp:start voice_reject_short_period */
-/* voice_reject_short_period: Test the last of size candidate indices against scores at twice and
- * three times its period. Remove or replace a weak candidate and adjust chosen. */
+/*
+ * Test the last of size candidate indices against scores at twice and three times its period.
+ * Remove or replace a weak candidate and adjust chosen.
+ */
 void voice_reject_short_period(f32 *scores, s32 *indices, s32 *size, s32 *chosen)
 {
     s32 best = *chosen;
@@ -201,8 +208,10 @@ void voice_reject_short_period(f32 *scores, s32 *indices, s32 *size, s32 *chosen
 /* localdecomp:end voice_reject_short_period */
 
 /* localdecomp:start voice_insert_tracked_period */
-/* voice_insert_tracked_period: Insert candidate among indices when its relative scores justify
- * keeping it. Update size and chosen. */
+/*
+ * Insert candidate among indices when its relative scores justify keeping it. Update size and
+ * chosen.
+ */
 void voice_insert_tracked_period(f32 *scores, s32 candidate, s32 *indices, s32 *size, s32 *chosen)
 {
     s32 count = *size;
@@ -243,8 +252,10 @@ void voice_insert_tracked_period(f32 *scores, s32 candidate, s32 *indices, s32 *
 /* localdecomp:end voice_insert_tracked_period */
 
 /* localdecomp:start voice_refine_period_index */
-/* voice_refine_period_index: Test midpoints beside index using peakCount indices, count energy
- * bins and scale. Update score and return the best period. */
+/*
+ * Test midpoints beside index using peakCount indices, count energy bins and scale. Update score
+ * and return the best period.
+ */
 f32 voice_refine_period_index(s32 index, s32 *indices, s32 peakCount, f32 *energy, s32 count, f32 scale, f32 *score)
 {
     f32 candidates[2];
@@ -274,8 +285,7 @@ f32 voice_refine_period_index(s32 index, s32 *indices, s32 peakCount, f32 *energ
 extern f32 func_00136CF8(f32);
 
 /* localdecomp:start voice_quantize_period */
-/* voice_quantize_period: Clamp period to 8 through 160 samples and return the rounded log pitch
- * code. */
+/* Clamp period to 8 through 160 samples and return the rounded log pitch code. */
 s32 voice_quantize_period(f32 period)
 {
     f32 code;
@@ -290,7 +300,7 @@ s32 voice_quantize_period(f32 period)
 extern f32 func_00136CE0(f32);
 
 /* localdecomp:start voice_decode_period */
-/* voice_decode_period: Return the pitch period in samples for the logarithmic code. */
+/* Return the pitch period in samples for the logarithmic code. */
 f32 voice_decode_period(s32 code)
 {
     return func_00136CE0(5.075174f - code * 0.01174797f);

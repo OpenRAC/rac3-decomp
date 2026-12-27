@@ -2,12 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L05_003CB090 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003CB090;
-typedef struct { s32 x, y, z, w; } TracerDebrisTints;
-typedef struct { u8 pad[0x24]; f32 f24; } TracerDebrisClass;
-typedef struct { u8 pad[0x24]; TracerDebrisClass *f24; u8 pad28[4]; f32 f2C; } TracerDebrisMoby;
 
 extern f32 D_L05_001DF6D0;
 extern s32 tracer_debris_chunk_count;
@@ -59,16 +59,16 @@ extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern void dir_from_angles(V4_003CB090 *, f32, f32, f32);
+extern void dir_from_angles(vu0_v4 *, f32, f32, f32);
 extern void vec_set_length(void *, void *, f32);
-extern TracerDebrisMoby *debris_spawn(V4_003CB090 *a, V4_003CB090 *b, s32 c, s32 d, s32 e, s32 f, TracerDebrisTints *g, s32 h, s32 i, s32 j, f32 k, f32 l);
+extern struct Moby *debris_spawn(vu0_v4 *a, vu0_v4 *b, s32 c, s32 d, s32 e, s32 f, TracerDebrisTints *g, s32 h, s32 i, s32 j, f32 k, f32 l);
 extern u8 *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Impact effect for the shot: throws chunks of debris in tinted colors (from a palette in the
    pvars when there is one) and a few smoke puffs at the hit point. Fewer chunks are made when
    D_L05_001DF6D0 (probably the frame load) is high. */
-void tracer_impact_debris(u8 *moby) {
-    u8 *pvars;
+void tracer_impact_debris(struct Moby *moby) {
+    struct TracerVars *pvars;
     s32 chunk_count;
     s32 k;
     s32 i;
@@ -84,10 +84,10 @@ void tracer_impact_debris(u8 *moby) {
     f32 speed;
     f32 mid_size;
     f32 c0;
-    V4_003CB090 velocity;
-    V4_003CB090 params;
+    vu0_v4 velocity;
+    vu0_v4 params;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     chunk_count = tracer_debris_chunk_count;
     if (0.7f < D_L05_001DF6D0 && D_L05_001DF6D0 < 0.85f) {
         chunk_count = chunk_count - 1;
@@ -96,7 +96,7 @@ void tracer_impact_debris(u8 *moby) {
     }
     {
         for (k = 0; k < chunk_count; k++) {
-            TracerDebrisMoby *o;
+            struct Moby *o;
             pitch = rand_range(0.43633232f, 0.78539819f);
             s4 = 0;
             yaw = rand_angle();
@@ -110,15 +110,15 @@ void tracer_impact_debris(u8 *moby) {
                 ((s32)((f32)tracer_debris_tint_alpha * 0.5f) << 24) | ((s32)((f32)tracer_debris_tint_blue * 0.5f) << 16) | ((s32)((f32)tracer_debris_tint_green * 0.5f) << 8) | (s32)((f32)tracer_debris_tint_red * 0.5f),
                 ((s32)((f32)tracer_debris_tint_alpha * 0.25f) << 24) | ((s32)((f32)tracer_debris_tint_blue * 0.25f) << 16) | ((s32)((f32)tracer_debris_tint_green * 0.25f) << 8) | (s32)((f32)tracer_debris_tint_red * 0.25f)
             };
-            if (*(u8 **)(pvars + 0x3C) != 0) {
-                idx = rand_below(*(s32 *)(pvars + 0x38)) * 4;
+            if (pvars->unk_3C != 0) {
+                idx = rand_below(pvars->unk_38) * 4;
                 c0 = (f32)tracer_debris_tint_alpha;
-                cx = ((s32)c0 << 24) | ((s32)(f32)(*(u8 **)(pvars + 0x3C))[idx + 2] << 16) | ((s32)(f32)(*(u8 **)(pvars + 0x3C))[idx + 1] << 8) | (s32)(f32)(*(u8 **)(pvars + 0x3C))[idx + 0];
-                s4 = ((*(u8 **)(pvars + 0x3C))[idx + 3] << 24) | ((*(u8 **)(pvars + 0x3C))[idx + 2] << 16) | ((*(u8 **)(pvars + 0x3C))[idx + 1] << 8) | (*(u8 **)(pvars + 0x3C))[idx + 0];
+                cx = ((s32)c0 << 24) | ((s32)(f32)(((u8 *)pvars->unk_3C))[idx + 2] << 16) | ((s32)(f32)(((u8 *)pvars->unk_3C))[idx + 1] << 8) | (s32)(f32)(((u8 *)pvars->unk_3C))[idx + 0];
+                s4 = (((u8 *)pvars->unk_3C)[idx + 3] << 24) | (((u8 *)pvars->unk_3C)[idx + 2] << 16) | (((u8 *)pvars->unk_3C)[idx + 1] << 8) | ((u8 *)pvars->unk_3C)[idx + 0];
                 ((TracerDebrisTints *)&params)->x = cx;
-                ((TracerDebrisTints *)&params)->y = ((s32)(c0 * 0.75f) << 24) | ((s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 2] * 0.75f) << 16) | ((s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 1] * 0.75f) << 8) | (s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 0] * 0.75f);
-                ((TracerDebrisTints *)&params)->z = ((s32)(c0 * 0.5f) << 24) | ((s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 2] * 0.5f) << 16) | ((s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 1] * 0.5f) << 8) | (s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 0] * 0.5f);
-                ((TracerDebrisTints *)&params)->w = ((s32)(c0 * 0.25f) << 24) | ((s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 2] * 0.25f) << 16) | ((s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 1] * 0.25f) << 8) | (s32)((f32)(*(u8 **)(pvars + 0x3C))[idx + 0] * 0.25f);
+                ((TracerDebrisTints *)&params)->y = ((s32)(c0 * 0.75f) << 24) | ((s32)((f32)(((u8 *)pvars->unk_3C))[idx + 2] * 0.75f) << 16) | ((s32)((f32)(((u8 *)pvars->unk_3C))[idx + 1] * 0.75f) << 8) | (s32)((f32)(((u8 *)pvars->unk_3C))[idx + 0] * 0.75f);
+                ((TracerDebrisTints *)&params)->z = ((s32)(c0 * 0.5f) << 24) | ((s32)((f32)(((u8 *)pvars->unk_3C))[idx + 2] * 0.5f) << 16) | ((s32)((f32)(((u8 *)pvars->unk_3C))[idx + 1] * 0.5f) << 8) | (s32)((f32)(((u8 *)pvars->unk_3C))[idx + 0] * 0.5f);
+                ((TracerDebrisTints *)&params)->w = ((s32)(c0 * 0.25f) << 24) | ((s32)((f32)(((u8 *)pvars->unk_3C))[idx + 2] * 0.25f) << 16) | ((s32)((f32)(((u8 *)pvars->unk_3C))[idx + 1] * 0.25f) << 8) | (s32)((f32)(((u8 *)pvars->unk_3C))[idx + 0] * 0.25f);
             }
             s2 = 0;
             size = rand_range(tracer_debris_chunk_size_min, tracer_debris_chunk_size_max);
@@ -132,22 +132,22 @@ void tracer_impact_debris(u8 *moby) {
                     }
                 }
             }
-            o = debris_spawn((V4_003CB090 *)(pvars + 0x10), &velocity, rand_int(0x64, 0x7D), s0, s2, s4, (TracerDebrisTints *)&params, 0, 0x32, 0x78, 1.0f, 14.6f);
+            o = debris_spawn(&pvars->position, &velocity, rand_int(0x64, 0x7D), s0, s2, s4, (TracerDebrisTints *)&params, 0, 0x32, 0x78, 1.0f, 14.6f);
             if (o != 0) {
-                o->f2C = o->f24->f24 * size;
+                o->scale = ((TracerDebrisClass *)o->pclass)->unk_24 * size;
             }
         }
     }
     {
         /* Then the smoke puffs. */
         for (i = 0; i < tracer_debris_smoke_count; i++) {
-            params = (V4_003CB090){0.0f, 0.0f, 0.0f, 0.0f};
+            params = (vu0_v4){0.0f, 0.0f, 0.0f, 0.0f};
             params.x = rand_range(tracer_debris_smoke_side_min, tracer_debris_smoke_side_max);
             params.y = rand_range(tracer_debris_smoke_side_min, tracer_debris_smoke_side_max);
             params.z = rand_range(tracer_debris_smoke_up_min, tracer_debris_smoke_up_max);
             velocity = params;
             vec_set_length(&velocity, &velocity, tracer_debris_smoke_speed * 0.020000001f);
-            particle_spawn_smoke_puff(pvars + 0x10, &velocity,
+            particle_spawn_smoke_puff(&pvars->position, &velocity,
                 (tracer_debris_smoke_alpha << 24) | (tracer_debris_smoke_blue << 16) | (tracer_debris_smoke_green << 8) | tracer_debris_smoke_red,
                 (tracer_debris_smoke_blue << 16) | (tracer_debris_smoke_green << 8) | tracer_debris_smoke_red,
                 D_L05_001DEE4C, D_L05_001DEE50, D_L05_001DEE54, D_L05_001DEE60);

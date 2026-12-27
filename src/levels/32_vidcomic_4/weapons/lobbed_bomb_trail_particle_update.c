@@ -3,9 +3,10 @@
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/32_vidcomic_4/weapons/lobbed_bomb_trail_particle_update.h"
+#include "pvars/vidcomic_4.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* declared by functions of L32_003B41E8.c, which this file was cut from */
 extern s32 lobbed_bomb_trail_blend;
@@ -85,8 +86,8 @@ typedef struct {
 void lobbed_bomb_trail_particle_update(u8 *particle, u8 *info) {
     LobbedBombTrailParticle *s = (LobbedBombTrailParticle *)particle;
     LobbedBombTrailState *state = (LobbedBombTrailState *)info;
-    u8 *moby;
-    u8 *pvars;
+    struct Moby *moby;
+    struct LobbedBombVars *pvars;
     u8 *emitter;
     f32 size;
     f32 t;
@@ -105,17 +106,17 @@ void lobbed_bomb_trail_particle_update(u8 *particle, u8 *info) {
     emitter = lobbed_bomb_trail_emitter;
     if (moby == 0 || emitter == 0)
         return;
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     if (pvars == 0)
         return;
     if (state->flags & 1) {
-        state->t = (*(f32 *)(pvars + 0x34) - *(f32 *)(pvars + 0x3C) * 0.3f < 0.0f) ? 0.0f : *(f32 *)(pvars + 0x34) - *(f32 *)(pvars + 0x3C) * 0.3f;
+        state->t = (pvars->progress - pvars->unk_3C * 0.3f < 0.0f) ? 0.0f : pvars->progress - pvars->unk_3C * 0.3f;
         lobbed_bomb_arc_point(moby, &arc_pos, &state->t, -1.0f, 0.01f);
         rand_direction(&s->x, 0.0f, lobbed_bomb_trail_scatter_radius);
         vec_add_ab(&s->x, &s->x, &arc_pos);
         s->y += lobbed_bomb_trail_offset_y;
         state->u = rand_range(0.0f, 1.0f);
-        s->rgba = colour_lerp(lobbed_bomb_trail_color_base, *(s32 *)(pvars + 0x40) ? lobbed_bomb_trail_color_flagged : lobbed_bomb_trail_color_plain, rand_range(0.0f, 1.0f));
+        s->rgba = colour_lerp(lobbed_bomb_trail_color_base, pvars->unk_40 ? lobbed_bomb_trail_color_flagged : lobbed_bomb_trail_color_plain, rand_range(0.0f, 1.0f));
         size = rand_range(lobbed_bomb_trail_size_min, lobbed_bomb_trail_size_max);
         state->size = size;
         s->size = size;

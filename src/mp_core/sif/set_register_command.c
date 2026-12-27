@@ -1,42 +1,54 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start sif_set_register_command */
-typedef struct { u8 pad[0x10]; s32 index; s32 value; } SifSetRegisterCommand;
-typedef struct { u8 pad[0x1C]; s32 *registers; } RegisterState_121860;
-/* sif_set_register_command: Apply the register index and value from a system command packet
- * to the software register table in state. */
-void sif_set_register_command(SifSetRegisterCommand *packet, RegisterState_121860 *state) {
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 index;
+    /* 0x14 */ s32 value;
+} SifSetRegisterCommand;
+typedef struct {
+    /* 0x00 */ u8 pad[0x1C];
+    /* 0x1C */ s32 *registers;
+} RegisterState;
+/*
+ * Apply the register index and value from a system command packet to the software register table
+ * in state.
+ */
+void sif_set_register_command(SifSetRegisterCommand *packet, RegisterState *state) {
     state->registers[packet->index] = packet->value;
 }
 /* localdecomp:end sif_set_register_command */
 
 /* localdecomp:start sif_set_destination_command */
-typedef struct { u8 pad[0x10]; s32 address; } SifSetDestinationCommand;
-typedef struct { u8 pad[0x8]; s32 destination; } CommandState_121880;
-/* sif_set_destination_command: Save the replacement IOP command destination from packet in
- * the SIF state. */
-void sif_set_destination_command(SifSetDestinationCommand *packet, CommandState_121880 *state) {
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 address;
+} SifSetDestinationCommand;
+typedef struct {
+    /* 0x00 */ u8 pad[0x8];
+    /* 0x08 */ s32 destination;
+} CommandState;
+/* Save the replacement IOP command destination from packet in the SIF state. */
+void sif_set_destination_command(SifSetDestinationCommand *packet, CommandState *state) {
     state->destination = packet->address;
 }
 /* localdecomp:end sif_set_destination_command */
 
 /* localdecomp:start sif_read_soft_register */
 extern s32 mp_sif_soft_registers[];
-/* sif_read_soft_register: Return the local SIF software register at index. RPC initialization
- * waits on register zero. */
+/* Return the local SIF software register at index. RPC initialization waits on register zero. */
 s32 sif_read_soft_register(s32 index) {
     return mp_sif_soft_registers[index];
 }
 /* localdecomp:end sif_read_soft_register */
 
-extern s32 mp_sif_soft_registers[];
 
 /* localdecomp:start sif_write_soft_register */
-/* sif_write_soft_register: Store value in software register index and return the stored
- * value. */
+/* Store value in software register index and return the stored value. */
 s32 sif_write_soft_register(s32 index, s32 value) {
     mp_sif_soft_registers[index] = value;
     return value;
@@ -46,16 +58,6 @@ s32 sif_write_soft_register(s32 index, s32 value) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00128D58);
 
 /* localdecomp:start sif_init_commands */
-typedef struct {
-    void *receiveBuffer;
-    void *workBuffer;
-    s32 destination;
-    void *systemHandlers;
-    s32 systemCount;
-    s32 userHandlers;
-    s32 userCount;
-    s32 *registers;
-} SifCommandState;
 typedef struct {
     void (*callback)(void *, void *);
     void *argument;
@@ -67,11 +69,10 @@ typedef struct {
     void *address;
 } SifAddressPacket;
 extern s32 mp_sif_commands_ready[];
-extern s32 mp_sif_soft_registers[];
 extern s32 mp_sif_dma_handler_id[];
 extern u8 mp_sif_command_buffer[];
 extern u8 mp_sif_command_scratch[];
-extern SifCommandState mp_sif_command_state;
+extern struct MpSifCommandState mp_sif_command_state;
 extern SifCommandHandler mp_sif_system_handlers[];
 extern SifAddressPacket mp_sif_address_packet;
 extern s32 func_0012CD60(void);
@@ -87,8 +88,10 @@ extern void sif_set_destination_command();
 extern void sif_set_register_command();
 extern void func_00129298();
 
-/* sif_init_commands: Initialize SIF command reception once. Install system handlers, arm DMA
- * channel 5 and exchange receive buffer addresses with the IOP. */
+/*
+ * Initialize SIF command reception once. Install system handlers, arm DMA channel 5 and exchange
+ * receive buffer addresses with the IOP.
+ */
 void sif_init_commands(void)
 {
     s32 index;
@@ -100,13 +103,13 @@ void sif_init_commands(void)
         return;
     }
     mp_sif_commands_ready[0] = 1;
-    mp_sif_command_state.receiveBuffer = (void *)((u32)mp_sif_command_buffer | 0x20000000);
-    mp_sif_command_state.workBuffer = (void *)((u32)mp_sif_command_scratch | 0x20000000);
+    mp_sif_command_state.receive_buffer = (void *)((u32)mp_sif_command_buffer | 0x20000000);
+    mp_sif_command_state.work_buffer = (void *)((u32)mp_sif_command_scratch | 0x20000000);
     mp_sif_command_state.destination = 0;
-    mp_sif_command_state.systemHandlers = mp_sif_system_handlers;
-    mp_sif_command_state.systemCount = 0x20;
-    mp_sif_command_state.userHandlers = 0;
-    mp_sif_command_state.userCount = 0;
+    mp_sif_command_state.system_handlers = mp_sif_system_handlers;
+    mp_sif_command_state.system_count = 0x20;
+    mp_sif_command_state.user_handlers = 0;
+    mp_sif_command_state.user_count = 0;
     mp_sif_command_state.registers = mp_sif_soft_registers;
     for (index = 0; index < 0x20; index++) {
         mp_sif_system_handlers[index].callback = 0;

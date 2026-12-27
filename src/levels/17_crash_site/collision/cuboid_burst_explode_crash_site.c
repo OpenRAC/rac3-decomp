@@ -3,10 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_17.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L17_003BE210 */
-typedef struct { s32 cuboid; } S_E210_D;
-typedef struct { u8 p0[0x20]; u8 state; u8 p21[0x47]; S_E210_D *pvars; } S_E210_O;
+typedef struct {
+    /* 0x00 */ s32 cuboid;
+} S_E210_D;
 extern u8 hero_position[];
 extern s32 level_current;
 extern s32 level_death_counts[];
@@ -20,9 +23,9 @@ extern void help_show(s32, s32);
 /* Update of a moby that bursts apart when the hero enters the cuboid in its pvars. Each frame it
    also asks for a help message once the level's entry in `level_death_counts` is at least 5, the armor
    worn is below 3 and the level's bit in `help_record_273_flags` is clear. */
-void cuboid_burst_update_crash_site(S_E210_O *moby) {
+void cuboid_burst_update_crash_site(struct Moby *moby) {
     s32 level;
-    S_E210_D *pvars = moby->pvars;
+    S_E210_D *pvars = moby->pvar;
     switch (moby->state) {
     case 0:
         cuboid_burst_init_crash_site(moby);
@@ -45,19 +48,17 @@ void cuboid_burst_update_crash_site(S_E210_O *moby) {
 /* localdecomp:end func_L17_003BE210 */
 
 /* localdecomp:start func_L17_003BE2F8 */
-typedef struct { u8 p0[0x30]; u8 b30; u8 p31[3]; u16 mode_flags; } S_E2F8_O;
-extern void moby_set_state(S_E2F8_O *, s32, s32);
+extern void moby_set_state(struct Moby *, s32, s32);
 /* Setup for the controller above: enters state 1, sets byte +0x30 to 0xFF and clears the hidden
    flag. */
-void cuboid_burst_init_crash_site(S_E2F8_O *moby) {
+void cuboid_burst_init_crash_site(struct Moby *moby) {
     moby_set_state(moby, 1, -1);
-    moby->b30 = 0xFF;
+    moby->update_dist = 0xFF;
     moby->mode_flags &= ~1;
 }
 /* localdecomp:end func_L17_003BE2F8 */
 
 /* localdecomp:start func_L17_003BE338 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3BE338;
 extern f32 cuboid_burst_half_width_x_crash_site;
 extern f32 cuboid_burst_half_width_y_crash_site;
 extern s32 cuboid_burst_grid_columns_crash_site;
@@ -93,7 +94,7 @@ __asm__(".extern D_L17_001DE660, 4");
 __asm__(".extern D_L17_001DE664, 4");
 __asm__(".extern D_L17_001DE668, 4");
 extern void vec_scale(void *, void *, f32);
-extern void func_L01_00451FE0(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32,
+extern void crate_debris_spawn(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32,
                           f32, f32, f32, f32, f32, f32, f32, f32);
 extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
@@ -102,23 +103,23 @@ extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s3
 /* Bursts the moby: throws its pieces and spawns spinning sprites with random drift over a grid
    around it (size, counts and speeds come from level settings), then hides it, removes its
    collision and enters state 2. */
-void cuboid_burst_explode_crash_site(u8 *moby) {
-    V4_3BE338 piece_velocity, pos, velocity;
+void cuboid_burst_explode_crash_site(struct Moby *moby) {
+    vu0_v4 piece_velocity, pos, velocity;
     f32 step_x, step_y, speed;
     s32 i, j;
 
-    vec_scale(&piece_velocity, moby + 0xE0, 0.08f);
-    func_L01_00451FE0(moby, 0xFFFF, &piece_velocity, 0xFF, 0x32, 0, 0, 0x23, 0, 3,
+    vec_scale(&piece_velocity, &moby->matrix[2], 0.08f);
+    crate_debris_spawn(moby, 0xFFFF, &piece_velocity, 0xFF, 0x32, 0, 0, 0x23, 0, 3,
                       2.0f, 4.0f, D_L17_001DE664, D_L17_001DE668, -1.0f, 0.0f, 1.0f, 1.0f);
     step_y = 1.0f / (f32)cuboid_burst_grid_rows_crash_site;
     step_x = 1.0f / (f32)cuboid_burst_grid_columns_crash_site;
     for (i = 0; i < cuboid_burst_grid_columns_crash_site; i++) {
         for (j = 0; j < cuboid_burst_grid_rows_crash_site; j++) {
             f32 r;
-            pos.x = *(f32 *)(moby + 0x10) + (((f32)i + (f32)i) * step_x - 1.0f) * cuboid_burst_half_width_x_crash_site;
+            pos.x = moby->position.x + (((f32)i + (f32)i) * step_x - 1.0f) * cuboid_burst_half_width_x_crash_site;
             r = rand_range(-cuboid_burst_jitter_y_crash_site, cuboid_burst_jitter_y_crash_site);
-            pos.y = *(f32 *)(moby + 0x14) + (((f32)j + (f32)j) * step_y - 1.0f) * cuboid_burst_half_width_y_crash_site + r;
-            pos.z = *(f32 *)(moby + 0x18);
+            pos.y = moby->position.y + (((f32)j + (f32)j) * step_y - 1.0f) * cuboid_burst_half_width_y_crash_site + r;
+            pos.z = moby->position.z;
             speed = rand_range(cuboid_burst_speed_min_crash_site, cuboid_burst_speed_max_crash_site) * 0.020000001f;
             velocity.x = rand_range(-1.0f, 1.0f);
             velocity.y = rand_range(-1.0f, 1.0f);
@@ -129,9 +130,9 @@ void cuboid_burst_explode_crash_site(u8 *moby) {
                               cuboid_burst_start_size_crash_site * 210000.0f, cuboid_burst_end_size_crash_site * 210000.0f, cuboid_burst_gravity_crash_site);
         }
     }
-    moby[0x31] = 0;
-    *(s32 *)(moby + 0x98) = 0;
-    moby[0x20] = 2;
-    *(u16 *)(moby + 0x34) |= 1;
+    moby->in_view = 0;
+    moby->collision = 0;
+    moby->state = 2;
+    moby->mode_flags |= 1;
 }
 /* localdecomp:end func_L17_003BE338 */

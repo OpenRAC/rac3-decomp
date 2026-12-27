@@ -1,17 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/crypto_types.h"
 
-typedef struct {
-    unsigned long *f0;
-    s32 f4;
-} BigNumTopView;
 
 /* declared by functions of L39_004FCA98.c, which this file was cut from */
 extern void bn_fix_top(void *p);
 
 /* localdecomp:start func_L39_004FCB28 */
-/* BN_lshift */
 typedef struct {
     unsigned long *d;
     s32 top;
@@ -21,8 +17,11 @@ typedef struct {
 extern BigNum *bn_expand(BigNum *, s32);
 extern void *mp_memset(void *, s32, s32);
 
-/* BN_lshift: Shifts a big number left: r = a << n. Whole words are moved first, the rest by shifting each word and carrying into the next.
- * Parameters: r result, a source, n shift in bits. Returns 1, or 0 when r cannot grow. */
+/*
+ * Shifts a big number left: r = a << n. Whole words are moved first, the rest by shifting each
+ * word and carrying into the next. Parameters: r result, a source, n shift in bits. Returns 1, or
+ * 0 when r cannot grow.
+ */
 s32 BN_lshift(BigNum *r, BigNum *a, s32 n) {
     s32 i, word_shift, left_bits, right_bits;
     unsigned long *rp, *ap;
@@ -59,8 +58,13 @@ s32 BN_lshift(BigNum *r, BigNum *a, s32 n) {
 /* localdecomp:start func_L39_004FCCC8 */
 extern void *crypto_get_globals(void);
 
-/* bn_method_call_default: Calls the method at +0x10 of an object, creating the object from the default method table (`crypto_get_globals`, slot +0xC) when none is given, and returns the value it stores through the out pointer when the call succeeds.
- * Parameters: a0 the optional object, a1 an optional out pointer (a local is used when 0). Returns the stored value, or 0 when the method reports an error. */
+/*
+ * Calls the method of an object, creating the object from the default method table
+ * (`crypto_get_globals`, slot +0xC) when none is given, and returns the value it stores through
+ * the out pointer when the call succeeds. Parameters: a0 the optional object, a1 an optional out
+ * pointer (a local is used when 0). Returns the stored value, or 0 when the method reports an
+ * error.
+ */
 s32 bn_method_call_default(void *object_in, s32 *out_in) {
     s32 out_local;
     s32 *out_ptr = out_in;

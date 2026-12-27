@@ -1,48 +1,54 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
 /* localdecomp:start func_L39_005CBBC8 */
 #include "vu0.h"
-extern s32 func_003883C8(void *);
-extern void func_003C7CE0(u8 *);
-extern s32 func_003894A0(s32, s32, f32);
+extern s32 timer_tick_short_us(void *);
+extern void particle_free_us(Particle *);
+extern s32 colour_lerp_us(s32, s32, f32);
 
-void particle_update_drift_follow_mp_us(u8 *p) {
+/* Updates a type 60 particle: moves it by its velocity (relative to its target in follow mode 1),
+   frees it when it leaves the 2 to 1021 world box or its lifetime ends, and fades its alpha out
+   once under 300 frames remain. */
+void particle_update_drift_follow_mp_us(Particle *particle) {
     vu0_v4 v;
     vu0_v4 g;
-    u8 *q = p + 0x20;
+    DriftData *data = &particle->data.drift;
     s32 life;
 
     v.w = 0.0f;
-    v.x = *(f32 *)(p + 0x20);
-    v.y = *(f32 *)(q + 4);
-    v.z = *(f32 *)(q + 8);
-    if (*(s32 *)(q + 0x1C) == 1) {
-        vu0_v4 *src = *(vu0_v4 **)(q + 0xC);
+    v.x = particle->data.drift.velocity[0];
+    v.y = data->velocity[1];
+    v.z = data->velocity[2];
+    if (data->mode == 1) {
+        struct Moby *src = data->target;
 
         qzero(&g);
         if (src != 0) {
-            g = src[1];
+            g = *(vu0_v4 *)&src->position;
         }
-        *(f32 *)(p + 0x10) = g.x + *(f32 *)(q + 0x10);
-        *(f32 *)(p + 0x14) = g.y + *(f32 *)(q + 0x14);
-        *(f32 *)(p + 0x18) = g.z + *(f32 *)(q + 0x18);
-        vec_add_ab(p + 0x10, p + 0x10, &v);
-        *(f32 *)(q + 0x10) = *(f32 *)(p + 0x10) - g.x;
-        *(f32 *)(q + 0x14) = *(f32 *)(p + 0x14) - g.y;
-        *(f32 *)(q + 0x18) = *(f32 *)(p + 0x18) - g.z;
+        particle->position.x = g.x + data->offset[0];
+        particle->position.y = g.y + data->offset[1];
+        particle->position.z = g.z + data->offset[2];
+        vec_add_ab(&particle->position, &particle->position, &v);
+        data->offset[0] = particle->position.x - g.x;
+        data->offset[1] = particle->position.y - g.y;
+        data->offset[2] = particle->position.z - g.z;
     } else {
-        vec_add_ab(p + 0x10, p + 0x10, &v);
+        vec_add_ab(&particle->position, &particle->position, &v);
     }
-    if (*(f32 *)(p + 0x10) < 2.0f || 1021.0f < *(f32 *)(p + 0x10) ||
-        *(f32 *)(p + 0x14) < 2.0f || 1021.0f < *(f32 *)(p + 0x14) ||
-        *(f32 *)(p + 0x18) < 2.0f || 1021.0f < *(f32 *)(p + 0x18) ||
-        func_003883C8(p + 0xA) != 0) {
-        func_003C7CE0(p);
+    if (particle->position.x < 2.0f || 1021.0f < particle->position.x ||
+        particle->position.y < 2.0f || 1021.0f < particle->position.y ||
+        particle->position.z < 2.0f || 1021.0f < particle->position.z ||
+        timer_tick_short_us(&particle->timer) != 0) {
+        particle_free_us(particle);
         return;
     }
-    life = *(s16 *)(p + 0xA);
+    life = particle->timer;
     if (life < 300) {
-        *(s32 *)(p + 4) = func_003894A0(*(s32 *)(p + 4) & 0xFFFFFF, *(s32 *)(p + 4), (f32)(life - 1) / (f32)life);
+        particle->color = colour_lerp_us(particle->color & 0xFFFFFF, particle->color, (f32)(life - 1) / (f32)life);
     }
 }
 /* localdecomp:end func_L39_005CBBC8 */

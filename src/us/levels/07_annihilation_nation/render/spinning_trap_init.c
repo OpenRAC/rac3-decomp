@@ -1,48 +1,22 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L07_003DB958 */
 #include "vu0.h"
-typedef struct {
-    u8 pad[0x24];
-    f32 scale;
-} SpinningTrapClass;
 
-typedef struct SpinningTrapMoby {
-    u8 p0[0x10];
-    vu0_q pos;
-    u8 state;
-    u8 p21[3];
-    SpinningTrapClass *cls;
-    u8 p28[4];
-    f32 scale;
-    u8 b30, b31;
-    u16 h32;
-    u8 p34[4];
-    unsigned long flags38;
-    u8 p40[0x28];
-    void *vars;
-    u8 p6C[0x84];
-    vu0_q rot;
-} SpinningTrapMoby;
 
-typedef struct {
-    void *f0;
-    void (*cb)(void *);
-    u8 p8[8];
-    u8 f10[0x40];
-    u8 f50[0x10];
-    SpinningTrapMoby *child;
-} SpinningTrapInitVars;
-
-extern SpinningTrapMoby *func_003BCFB0(s32, s32);
-extern void func_003C26C8(void *);
-extern void func_00389018(void *, s32, f32);
-extern void func_00388440(void *, s32, s32);
+extern SpinningTrapMoby *moby_spawn_us(s32, s32);
+extern void moby_update_bounds_us(void *);
+extern void quat_from_axis_rotation_us(void *, s32, f32);
+extern void fill_words_us(void *, s32, s32);
 extern void joint_layer_hook(void *, s32, void *);
 extern void spinning_trap_reset(void *);
 
+/* On the first frame spawns the trap's second half (class 0x1D2D), sets up the spinning joint and
+   resets the trap. */
 void spinning_trap_init_us(SpinningTrapMoby *m)
 {
     SpinningTrapInitVars *v;
@@ -50,21 +24,21 @@ void spinning_trap_init_us(SpinningTrapMoby *m)
 
     if (m->state != 0) return;
     v = m->vars;
-    o = func_003BCFB0(0x1D2D, 0x80);
+    o = moby_spawn_us(0x1D2D, 0x80);
     if (o) {
-        o->b31 = 1;
-        o->h32 = m->h32;
-        o->b30 = m->b30;
+        o->unk_31 = 1;
+        o->unk_32 = m->unk_32;
+        o->unk_30 = m->unk_30;
         o->flags38 = m->flags38;
         o->scale = o->cls->scale * 1.1f;
         o->pos = m->pos;
         o->rot = m->rot;
-        func_003C26C8(o);
+        moby_update_bounds_us(o);
     }
     v->child = o;
-    func_00389018(v->f50, 2, -0.122173056f);
-    func_00388440(v->f10, 0, 0x40);
-    joint_layer_hook(m, 0, v->f10);
+    quat_from_axis_rotation_us(v->unk_50, 2, -0.122173056f);
+    fill_words_us(v->layer, 0, 0x40);
+    joint_layer_hook(m, 0, v->layer);
     v->cb = spinning_trap_reset;
     spinning_trap_reset(m);
 }

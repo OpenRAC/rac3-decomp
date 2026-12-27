@@ -1,14 +1,10 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/system/keyframe_track_sample.h"
+#include "structs/boot_elf_records.h"
+#include "structs/frontbin_records.h"
+#include "structs/math_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003AAD90 */
@@ -16,24 +12,13 @@ extern char gui_keyframe_track_vtable[];
 extern void gui_behavior_destroy();
 /* Destructor of a behavior class (vtable `gui_keyframe_track_vtable`): sets its vtable and runs the base
    destructor. */
-void gui_keyframe_behavior_destroy(u8 *behavior) {
-    *(void **)(behavior + 4) = gui_keyframe_track_vtable;
+void gui_keyframe_behavior_destroy(struct GuiBehavior *behavior) {
+    behavior->unk_04 = gui_keyframe_track_vtable;
     gui_behavior_destroy(behavior);
 }
 /* localdecomp:end func_003AAD90 */
 
-typedef struct K_3A54A0 { struct K_3A54A0 *next; u8 p4[4]; f32 t; f32 v[4]; } K_3A54A0;
-typedef struct { u8 p0[0xC]; K_3A54A0 *k; u32 n; s32 mode; } H_3A54A0;
-typedef struct { u8 p0[8]; H_3A54A0 *h; } O_3A54A0;
 /* localdecomp:start func_003AADB8 */
-typedef struct InterpolatorKey {
-    struct InterpolatorKey *next;
-    int unknown;
-    float time;
-    float value[4];
-} InterpolatorKey;
-typedef struct { char pad[12]; InterpolatorKey *first; unsigned int count; int mode; } InterpolatorKeyTrack;
-typedef struct { char pad[8]; InterpolatorKeyTrack *track; } InterpolatorKeyOwner;
 
 /* Samples a keyframe track at `time` into the four floats of `out`, interpolating linearly
    between the neighboring keys (track modes 0 and 1; mode 2 writes nothing). */
@@ -94,7 +79,6 @@ void gui_interpolator_init(void *interpolator) {
 /* localdecomp:end func_003AAF20 */
 
 /* localdecomp:start func_003AAF38 */
-extern u8 gui_interpolator_vtable[];
 extern s32 operator_delete();
 /* Base destructor of an interpolator: restores the base vtable and frees the object when bit 0
    of `flags` is set. */
@@ -116,11 +100,11 @@ void lerp_float4_method(s32 unused, f32 *out, f32 *a, f32 *b, f32 t) {
 extern s32 colour_lerp(f32, s32, s32);
 /* Interpolates four packed colors from `a` to `b` by `t` into `out`, one `colour_lerp` blend per
    color. */
-void lerp_color4_method(f32 t, s32 x, s32 *out, s32 *a, s32 *b) {
-    out[0] = colour_lerp(t, a[0], b[0]);
-    out[1] = colour_lerp(t, a[1], b[1]);
-    out[2] = colour_lerp(t, a[2], b[2]);
-    out[3] = colour_lerp(t, a[3], b[3]);
+void lerp_color4_method(f32 t, s32 x, struct LerpColor4MethodRecord *out, struct LerpColor4MethodRecord *a, struct LerpColor4MethodRecord *b) {
+    out->unk_00 = colour_lerp(t, a->unk_00, b->unk_00);
+    out->unk_04 = colour_lerp(t, a->unk_04, b->unk_04);
+    out->unk_08 = colour_lerp(t, a->unk_08, b->unk_08);
+    out->unk_0C = colour_lerp(t, a->unk_0C, b->unk_0C);
 }
 /* localdecomp:end func_003AAFD8 */
 
@@ -130,8 +114,8 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003AB068);
 extern f32 hermite_interpolate(f32, f32, f32, f32, f32);
 /* Evaluates a Hermite easing curve from 0 to 1 at `t`, using the two tangents stored in the
    object, and writes the result to `out`. */
-void ease_hermite_evaluate(u8 *curve, f32 *out, f32 t) {
-    *out = hermite_interpolate(t, 0.0f, *(f32 *)(curve + 8), *(f32 *)(curve + 0xC), 1.0f);
+void ease_hermite_evaluate(struct EaseHermiteEvaluateCurve *curve, f32 *out, f32 t) {
+    *out = hermite_interpolate(t, 0.0f, curve->unk_08, curve->unk_0C, 1.0f);
 }
 /* localdecomp:end func_003AB078 */
 
@@ -140,12 +124,13 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003AB0B8);
 /* localdecomp:start func_003AB0C8 */
 extern u8 gui_lerp_float4_pairs_vtable[];
 extern void pool_free();
-extern void gui_behavior_destroy();
-/* Destructor of a pooled behavior (vtable `gui_lerp_float4_pairs_vtable`): returns its block at +0x28 to the pool at
-   +0x2C, then runs the base behavior destructor. */
-void gui_pooled_behavior_destroy(u8 *behavior, s32 flags) {
-    *(void **)(behavior + 4) = gui_lerp_float4_pairs_vtable;
-    pool_free(*(void **)(behavior + 0x2C), *(s32 *)(behavior + 0x28));
+/*
+ * Destructor of a pooled behavior (vtable `gui_lerp_float4_pairs_vtable`): returns its block to
+ * the pool, then runs the base behavior destructor.
+ */
+void gui_pooled_behavior_destroy(struct GuiBehavior *behavior, s32 flags) {
+    behavior->unk_04 = gui_lerp_float4_pairs_vtable;
+    pool_free(behavior->pool, behavior->block);
     gui_behavior_destroy(behavior, flags);
 }
 /* localdecomp:end func_003AB0C8 */
@@ -153,27 +138,25 @@ void gui_pooled_behavior_destroy(u8 *behavior, s32 flags) {
 /* localdecomp:start func_003AB118 */
 /* Interpolates four channels by `t` into `out`, each between a pair of values stored in the
    object from offset 8 on. */
-void lerp_float4_pairs_method(f32 *object, f32 *out, f32 t) {
+void lerp_float4_pairs_method(struct LerpFloat4PairsObject *object, f32 *out, f32 t) {
     f32 inv_t = 1.0f - t;
-    out[0] = inv_t * object[2] + t * object[3];
-    out[1] = inv_t * object[4] + t * object[5];
-    out[2] = inv_t * object[6] + t * object[7];
-    out[3] = inv_t * object[8] + t * object[9];
+    out[0] = inv_t * object->unk_08 + t * object->unk_0C;
+    out[1] = inv_t * object->unk_10 + t * object->unk_14;
+    out[2] = inv_t * object->unk_18 + t * object->unk_1C;
+    out[3] = inv_t * object->unk_20 + t * object->unk_24;
 }
 /* localdecomp:end func_003AB118 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003AB188);
 
 /* localdecomp:start func_003AB198 */
-extern void gui_behavior_destroy();
 /* Destructor of a derived behavior: only runs the base behavior destructor. */
-void func_003AB198(void) {
+void keyframe_behavior_destroy(void) {
     gui_behavior_destroy();
 }
 /* localdecomp:end func_003AB198 */
 
 /* localdecomp:start func_003AB1B8 */
-extern void gui_behavior_destroy();
 /* Destructor of a derived behavior: only runs the base behavior destructor. */
 void ease_hermite_destroy(void) {
     gui_behavior_destroy();
@@ -185,7 +168,6 @@ extern void gui_interpolator_destroy();
 
 /* localdecomp:start func_003AB1D8 */
 extern s32 gui_lerp_float4_vtable[2];
-extern void gui_interpolator_destroy();
 /* Destructor of the interpolator with vtable `gui_lerp_float4_vtable` (probably the float one): sets that
    vtable, then runs the base destructor. */
 void lerp_float4_destroy(void **interpolator, s32 flags) {
@@ -195,11 +177,9 @@ void lerp_float4_destroy(void **interpolator, s32 flags) {
 /* localdecomp:end func_003AB1D8 */
 
 extern s32 gui_lerp_color4_vtable[];
-extern void gui_interpolator_destroy();
 
 /* localdecomp:start func_003AB1F8 */
 extern s32 gui_lerp_color4_vtable[2];
-extern void gui_interpolator_destroy();
 /* Destructor of the interpolator with vtable `gui_lerp_color4_vtable` (probably the color one): sets that
    vtable, then runs the base destructor. */
 void lerp_color4_destroy(void **interpolator, s32 flags) {

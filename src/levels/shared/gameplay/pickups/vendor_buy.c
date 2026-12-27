@@ -4,95 +4,17 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/pickups/vendor_buy.h"
+#include "structs/weapon.h"
+#include "structs/globals_gameplay.h"
+#include "structs/pad.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    s32 id;
-    u8 pad4[12];
-    u8 b16;
-    u8 b17;
-    u8 pad18[2];
-} VendorPriceSlot;
-typedef struct {
-    u8 pad0[128];
-    s32 cur;
-    u8 pad84[188];
-    VendorPriceSlot slots[79];
-    u8 pad76C[16];
-    s32 unk77C;
-} VendorScreenState;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[124];
-    s32 value;
-    u8 pad80[112];
-} VendorPriceRow;
-typedef struct {
-    u8 active;
-    u8 pad[0xEF];
-} Ent4B6DF8;
-typedef struct {
-    s32 id;
-    s32 val;
-    s32 idx;
-    s32 pad;
-} Item_004B7420;
-typedef struct {
-    u8 pad0[320];
-    Item_004B7420 items[96];
-    s32 count;
-} List_004B7420;
-typedef struct {
-    s32 v[5];
-} Tbl_004B7420;
-typedef struct { u8 p0[72]; s32 f72; } A_4BBAF0;
-typedef struct {
-    s32 type;
-    u8 b4;
-    u8 p5[11];
-    u8 b16;
-    u8 p17[2];
-    u8 b19;
-} E_4BBAF0;
-typedef struct {
-    u8 p0[320];
-    E_4BBAF0 e[76];
-    u8 p1[1856 - 320 - 76 * 20];
-    s32 count;
-    u8 p2[44];
-    s32 f1904;
-    u8 p3[4];
-    s32 f1912;
-} B_4BBAF0;
-typedef struct {
-    char pad[1916];
-    s32 v;
-} Unk244740;
-typedef struct {
-    s32 id;
-    s32 f4;
-    s32 kind;
-    s32 color;
-    u8 pad[32];
-} Ent4BD808;
 
 /* declared by functions of L01_004BA278.c, which this file was cut from */
 extern u8 item_weapon_rows[];
 extern s32 text_get(s32);
 
 /* localdecomp:start func_L01_004BC0F8 */
-typedef struct {
-    s32 id;
-    u8 ammo;
-    u8 pad5[11];
-    u8 b16;
-    u8 b17;
-    u8 all;
-    u8 pad19;
-} VendorBuySlot;
 typedef struct {
     u8 pad0[0x28];
     void *sound;
@@ -106,7 +28,7 @@ typedef struct {
     s32 selected;
     s32 state;
     u8 pad88[0xB8];
-    VendorBuySlot slots[76];
+    struct VendorScreenSlots slots[76];
     u8 pad730[16];
     s32 count;
     u8 pad744[16];
@@ -114,32 +36,18 @@ typedef struct {
     u8 pad758[28];
     s32 changed;
 } VendorBuyMenu;
-typedef struct {
-    u8 pad0[0x84];
-    u16 cost;
-    u16 altCost;
-    u8 pad88[2];
-    u16 max;
-    u8 pad8C[0x64];
-} VendorAmmoInfo;
-typedef struct {
-    u8 pad0[0x1C4];
-    u32 buttons;
-} VendorPad;
 extern VendorBuyMenu vendor_screen;
-extern VendorAmmoInfo weapon_table_l01[];
+extern struct WeaponRow weapon_table_l01[];
 extern u8 item_owned[];
-extern u8 item_weapon_rows[];
 extern s32 item_ammo[];
 extern s32 player_bolts[];
-extern VendorPad *hero_pad;
+extern struct Pad *hero_pad;
 extern s32 D_L01_001E0F78;
 extern s32 vendor_left_hold_frames;
 extern s32 vendor_right_hold_frames;
 extern s32 vendor_prev_pressed_buttons;
 extern s32 vendor_round_count;
 extern s32 moby_play_sound(s32, s32, void *);
-extern s32 text_get(s32);
 extern void vendor_set_message(s32 a0);
 extern void vendor_weapon_list(s32);
 extern void vendor_preview(void);
@@ -172,16 +80,16 @@ void vendor_buy(u8 *confirmed, u8 *quantity) {
                 return;
             }
             accepted = 0;
-            if (hero_pad->buttons & 0x40) {
+            if (hero_pad->menu_pressed & 0x40) {
                 for (i = 0; i < 156; i++) {
                     if (item_owned[i]) {
-                        VendorAmmoInfo *info = &weapon_table_l01[item_weapon_rows[i]];
-                        if (info->cost) {
+                        struct WeaponRow *info = &weapon_table_l01[item_weapon_rows[i]];
+                        if (info->round_price) {
                             if (vendor_screen.mode && (i == 16 || i == 17 || i == 19 || i == 21 || i == 22)) {
                                 continue;
                             }
-                            if (item_ammo[i] < info->max) {
-                                item_ammo[i] = info->max;
+                            if (item_ammo[i] < info->max_ammo) {
+                                item_ammo[i] = info->max_ammo;
                             }
                         }
                     }
@@ -189,7 +97,7 @@ void vendor_buy(u8 *confirmed, u8 *quantity) {
                 player_bolts[0] -= vendor_screen.allCost;
                 D_L01_001E0F78 = 100;
                 accepted = 1;
-            } else if (hero_pad->buttons & 0x10) {
+            } else if (hero_pad->menu_pressed & 0x10) {
                 accepted = 1;
                 moby_play_sound(0, 17, vendor_screen.sound);
             }
@@ -201,27 +109,27 @@ void vendor_buy(u8 *confirmed, u8 *quantity) {
                 vendor_preview();
             }
         } else {
-            VendorAmmoInfo *info;
+            struct WeaponRow *info;
             s32 room;
 
-            info = &weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id]];
-            if (info->cost) {
-                vendor_round_count = player_bolts[0] / info->cost;
+            info = &weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]];
+            if (info->round_price) {
+                vendor_round_count = player_bolts[0] / info->round_price;
             } else {
                 vendor_round_count = 0;
             }
-            room = (weapon_table_l01 + *(item_weapon_rows + vendor_screen.slots[vendor_screen.selected].id))->max - item_ammo[vendor_screen.slots[vendor_screen.selected].id];
+            room = (weapon_table_l01 + *(item_weapon_rows + vendor_screen.slots[vendor_screen.selected].item_weapon_row_index))->max_ammo - item_ammo[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index];
             if (room < vendor_round_count) {
                 vendor_round_count = room;
             }
             *confirmed = 0;
             *quantity = 0;
             if (vendor_screen.slots[vendor_screen.selected].ammo == 1
-                && item_ammo[vendor_screen.slots[vendor_screen.selected].id]
-                    >= weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id]].max) {
+                && item_ammo[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]
+                    >= weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]].max_ammo) {
                 moby_play_sound(2, 17, vendor_screen.sound);
             } else if (vendor_screen.slots[vendor_screen.selected].ammo == 1) {
-                if (player_bolts[0] < (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id])->cost) {
+                if (player_bolts[0] < (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index])->round_price) {
                     moby_play_sound(2, 17, vendor_screen.sound);
                 } else {
                     *quantity = 1;
@@ -236,7 +144,7 @@ void vendor_buy(u8 *confirmed, u8 *quantity) {
         }
     } else if (vendor_screen.state == 2) {
         if (*quantity == 1) {
-            if ((hero_pad->buttons & 0x8000) || (vendor_left_hold_frames >= 16 && !(vendor_left_hold_frames & 7)) || vendor_left_hold_frames >= 48) {
+            if ((hero_pad->menu_pressed & 0x8000) || (vendor_left_hold_frames >= 16 && !(vendor_left_hold_frames & 7)) || vendor_left_hold_frames >= 48) {
                 if (vendor_round_count >= 2) {
                     vendor_round_count = vendor_round_count - 1;
                     if (!(vendor_left_hold_frames & 3) || vendor_left_hold_frames < 16) {
@@ -244,17 +152,17 @@ void vendor_buy(u8 *confirmed, u8 *quantity) {
                     }
                 }
             }
-            if ((hero_pad->buttons & 0x2000) || (vendor_right_hold_frames >= 16 && !(vendor_right_hold_frames & 7)) || vendor_right_hold_frames >= 48) {
-                VendorAmmoInfo *info;
+            if ((hero_pad->menu_pressed & 0x2000) || (vendor_right_hold_frames >= 16 && !(vendor_right_hold_frames & 7)) || vendor_right_hold_frames >= 48) {
+                struct WeaponRow *info;
                 u16 cost;
                 s32 limit;
                 s32 room;
 
-                info = &weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id]];
-                if (info->cost) {
-                    cost = info->cost;
+                info = &weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]];
+                if (info->round_price) {
+                    cost = info->round_price;
                     limit = player_bolts[0] / cost;
-                    room = info->max - item_ammo[vendor_screen.slots[vendor_screen.selected].id];
+                    room = info->max_ammo - item_ammo[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index];
                     if (room < limit) {
                         limit = room;
                     }
@@ -267,44 +175,44 @@ void vendor_buy(u8 *confirmed, u8 *quantity) {
                 }
             }
         }
-        if ((hero_pad->buttons & 0x10) && !(vendor_prev_pressed_buttons & 0x10)) {
+        if ((hero_pad->menu_pressed & 0x10) && !(vendor_prev_pressed_buttons & 0x10)) {
             *confirmed = 0;
             vendor_screen.state = 4;
-        } else if ((hero_pad->buttons & 0x40) && !(vendor_prev_pressed_buttons & 0x40)) {
+        } else if ((hero_pad->menu_pressed & 0x40) && !(vendor_prev_pressed_buttons & 0x40)) {
             *confirmed = 1;
             vendor_screen.state = 4;
         }
     } else if (vendor_screen.state == 4) {
         if (*confirmed == 1) {
             if (vendor_screen.slots[vendor_screen.selected].ammo == 1) {
-                VendorAmmoInfo *info = &weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id]];
+                struct WeaponRow *info = &weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]];
 
-                total = info->cost * vendor_round_count;
+                total = info->round_price * vendor_round_count;
             } else {
                 total = vendor_price();
             }
             if (player_bolts[0] < total
-                && (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id])->max
-                    <= item_ammo[vendor_screen.slots[vendor_screen.selected].id]) {
+                && (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index])->max_ammo
+                    <= item_ammo[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]) {
                 moby_play_sound(0, 17, vendor_screen.sound);
             } else if (vendor_screen.slots[vendor_screen.selected].ammo == 1) {
-                if (item_ammo[vendor_screen.slots[vendor_screen.selected].id] < (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id])->max) {
+                if (item_ammo[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index] < (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index])->max_ammo) {
                     if (!vendor_screen.mode) {
-                        amount = (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id])->cost * vendor_round_count;
+                        amount = (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index])->round_price * vendor_round_count;
                     } else {
-                        amount = (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id])->altCost * vendor_round_count;
+                        amount = (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index])->round_price_kind4 * vendor_round_count;
                     }
                     if (player_bolts[0] >= amount) {
-                        if (item_ammo[vendor_screen.slots[vendor_screen.selected].id] > (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id])->max) {
-                            item_ammo[vendor_screen.slots[vendor_screen.selected].id]
-                                = (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id])->max;
+                        if (item_ammo[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index] > (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index])->max_ammo) {
+                            item_ammo[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]
+                                = (weapon_table_l01 + item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index])->max_ammo;
                         }
                         left = vendor_round_count;
-                        left -= ammo_add(vendor_screen.slots[vendor_screen.selected].id, left);
+                        left -= ammo_add(vendor_screen.slots[vendor_screen.selected].item_weapon_row_index, left);
                         if (!vendor_screen.mode) {
-                            unit = weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id]].cost;
+                            unit = weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]].round_price;
                         } else {
-                            unit = weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].id]].altCost;
+                            unit = weapon_table_l01[item_weapon_rows[vendor_screen.slots[vendor_screen.selected].item_weapon_row_index]].round_price_kind4;
                         }
                         player_bolts[0] -= unit * left;
                         vendor_weapon_list(0);
@@ -320,17 +228,17 @@ void vendor_buy(u8 *confirmed, u8 *quantity) {
             } else {
                 price = vendor_price();
                 if (player_bolts[0] >= price) {
-                    id = vendor_screen.slots[vendor_screen.selected].id;
-                    if (!vendor_screen.slots[vendor_screen.selected].b17) {
+                    id = vendor_screen.slots[vendor_screen.selected].item_weapon_row_index;
+                    if (!vendor_screen.slots[vendor_screen.selected].unk_11) {
                         item_give(id);
                         hero_item_request(id);
                     }
                     vendor_screen.equipped = id;
-                    if (vendor_screen.slots[vendor_screen.selected].b16) {
+                    if (vendor_screen.slots[vendor_screen.selected].unk_10) {
                         vendor_screen.changed = 1;
                     }
-                    if (vendor_screen.slots[vendor_screen.selected].b17) {
-                        weapon_buy_mega(vendor_screen.slots[vendor_screen.selected].id);
+                    if (vendor_screen.slots[vendor_screen.selected].unk_11) {
+                        weapon_buy_mega(vendor_screen.slots[vendor_screen.selected].item_weapon_row_index);
                     }
                     func_L01_0041BE20_004BC0F8(vendor_screen.equipped);
                     player_bolts[0] -= price;

@@ -4,5 +4,7 @@
 
 #undef hero
 #define hero D_001A4BE0_003A0398
+#undef enemy_take_hit
+#define enemy_take_hit func_L01_00452FB0_003A0DA0
 
 #endif

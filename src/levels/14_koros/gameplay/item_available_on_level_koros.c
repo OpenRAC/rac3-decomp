@@ -3,10 +3,10 @@
 #include "names/levels/data_14.h"
 #include "names/levels/level_14.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L14_004047D8 */
-typedef struct { int key; int required; } ItemLevelEntry;
-extern ItemLevelEntry item_level_table[];
+extern struct ItemLevelTable item_level_table[];
 __asm__(".extern D_L14_002D3240, 16");
 extern unsigned char level_visited[8];
 extern unsigned char tyhrranosis_boss_defeated_flag[];
@@ -22,7 +22,7 @@ int item_available_on_level_koros(int id, int index) {
     if (id == 0x67) return tyhrranosis_boss_defeated_flag[0] != 0;
     for (i = 0; item_level_table[i].key != 0; i++) {
         if (id == item_level_table[i].key) {
-            if (item_level_table[i].required == index || level_visited[item_level_table[i].required] != 0) return 1;
+            if (item_level_table[i].level == index || level_visited[item_level_table[i].level] != 0) return 1;
             return 0;
         }
     }

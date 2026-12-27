@@ -1,17 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L03_003C4288 (src/levels/03_starship_phoenix/L03_003C3FE0.c) */
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 extern u8 D_L03_001E24C0_003C2450[];
-extern void func_00388830(void *, void *, f32);
-extern s32 func_0037E1D8(s32);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 rand_below_us(s32);
 
 /* localdecomp:start func_L03_003C2450 */
-typedef struct { u8 pad0[0x24]; u8 *p24; u8 pad28[4]; f32 f2C; } GlowDrawMoby;
 extern s32 level_frame_count_us;
-extern u8 D_L03_001E24C0_003C2450[];
 extern f32 phoenix_collectible_b5_spark_speed_min_us;
 __asm__(".extern D_L03_001DEDA4, 4");
 extern f32 phoenix_collectible_b5_spark_speed_max_us;
@@ -44,13 +44,11 @@ extern s32 D_L03_001DEDDC_003C2450;
 __asm__(".extern D_L03_001DEDDC_003C2450, 4");
 extern s32 D_L03_001DEDE0_003C2450;
 __asm__(".extern D_L03_001DEDE0_003C2450, 4");
-extern void func_003888C8(void *, void *, void *);
-extern s32 func_0037E1D8(s32);
+extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern void vec_random_direction_length(void *, f32, f32);
 extern void particle_spawn_drift(void *, void *, s32, f32, s32, s32, s32, s32, s32);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_003894A0(s32, s32, f32);
-extern void particle_spawn_still(void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern s32 colour_lerp_us(s32, s32, f32);
+extern void particle_spawn_still_us(void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 
 /* Ring sprites of the PAL build: the ring brightness runs on (t * 5 + 2) / 6, the 50 Hz time
@@ -68,15 +66,15 @@ static inline f32 pulse(s32 j) {
         }
     }
 }
-static inline f32 ring_scale(GlowDrawMoby *self, s32 j) {
+static inline f32 ring_scale(struct Moby *self, s32 j) {
     f32 base = D_L03_001DEDD0_003C2450 + (f32)j * D_L03_001DEDD4_003C2450;
     {
-        f32 k = self->f2C / *(f32 *)(self->p24 + 0x24);
+        f32 k = self->scale / *(f32 *)&((struct Moby *)*(u8 **)&self->pclass)->pclass;
         return base * k;
     }
 }
-#define LERPCOL(a, b, t) ({ s32 _a = (a), _b = (b); f32 _t = (t); func_003894A0(_a, _b, _t); })
-#define SPRITE(p, c, al, x, y, s) ({ s32 _c = (c), _al = (al); f32 _s = (s); func_L01_00468C38(p, _c, _al, x, y, 2, 0, 0, _s); })
+#define LERPCOL(a, b, t) ({ s32 _a = (a), _b = (b); f32 _t = (t); colour_lerp_us(_a, _b, _t); })
+#define SPRITE(p, c, al, x, y, s) ({ s32 _c = (c), _al = (al); f32 _s = (s); particle_spawn_still_us(p, _c, _al, x, y, 2, 0, 0, _s); })
 static inline void vstep(vu0_v4 *a, vu0_v4 *b) { vec_add_ab(a, a, b); }
 static inline s32 ring_alpha(s32 j) {
     s32 v = (u8)level_frame_count_us;
@@ -85,7 +83,10 @@ static inline s32 ring_alpha(s32 j) {
     return v & 0xFF;
 }
 
-void phoenix_collectible_b5_glow_draw_us(GlowDrawMoby *self) {
+/* Draws the collectible's glow: now and then a burst of four drifting sparkles at a point fixed
+   in the moby's frame, and every frame four pulsing ring sprites stacked behind that point as
+   seen from the camera, scaled with the moby. */
+void phoenix_collectible_b5_glow_draw_us(struct Moby *self) {
     vu0_v4 pos;
     vu0_v4 vel;
     vu0_v4 w;
@@ -94,20 +95,20 @@ void phoenix_collectible_b5_glow_draw_us(GlowDrawMoby *self) {
     s32 i;
     s32 j;
 
-    func_003888C8(&pos, &D_L03_001DEDE0_003C2450, (u8 *)self + 0xC0);
-    vec_add_ab(&pos, &pos, (u8 *)self + 0x10);
-    if (func_0037E1D8(4) == 0) {
+    vec_rotate_by_matrix_us(&pos, &D_L03_001DEDE0_003C2450, self->matrix);
+    vec_add_ab(&pos, &pos, &self->position);
+    if (rand_below_us(4) == 0) {
         vec_random_direction_length(&vel, phoenix_collectible_b5_spark_speed_min_us * 0.016666668f, phoenix_collectible_b5_spark_speed_max_us * 0.016666668f);
-        particle_spawn_drift(&pos, &vel, D_L03_001DEDB8_003C2450, D_L03_001DEDC0_003C2450, D_L03_001DEDB4_003C2450, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+        particle_spawn_drift(&pos, &vel, D_L03_001DEDB8_003C2450, D_L03_001DEDC0_003C2450, D_L03_001DEDB4_003C2450, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         for (i = 0; i < 3; i++) {
             vec_random_direction_length(&w, phoenix_collectible_b5_trail_jitter_min_us * 0.016666668f, phoenix_collectible_b5_trail_jitter_max_us * 0.016666668f);
             vec_add_ab(&vel, &vel, &w);
-            particle_spawn_drift(&pos, &vel, D_L03_001DEDBC_003C2450, D_L03_001DEDC4_003C2450, D_L03_001DEDB4_003C2450, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+            particle_spawn_drift(&pos, &vel, D_L03_001DEDBC_003C2450, D_L03_001DEDC4_003C2450, D_L03_001DEDB4_003C2450, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         }
     }
     vec_sub_ba(&q, D_L03_001E24C0_003C2450, &pos);
-    func_00388830(&q, &q, -0.300000012f);
-    func_00388830(&r, &q, 0.100000001f);
+    vec_set_length_us(&q, &q, -0.300000012f);
+    vec_set_length_us(&r, &q, 0.100000001f);
     vec_add_ab(&q, &q, &pos);
     for (j = 0; j < 4; j++) {
         s32 col = LERPCOL(D_L03_001DEDC8_003C2450, D_L03_001DEDCC_003C2450, pulse(j));

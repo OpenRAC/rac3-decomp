@@ -1,10 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_08.h"
 #include "names/us/levels/shared.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L08_003FD438 (src/levels/08_aquatos/L08_003FD438.c) */
 /* localdecomp:start func_L08_003FA8D8 */
-typedef struct { int key; int off; } LevelGatedIdRow;
 extern LevelGatedIdRow level_gated_id_rows_aquatos_us[];
 __asm__(".extern D_L08_002D0E00, 16");
 extern unsigned char level_visited_us[8];

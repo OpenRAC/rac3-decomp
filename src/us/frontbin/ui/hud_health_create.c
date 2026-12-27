@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_003E4588 (frontbin). */
+/* NTSC-U version of `hud_health_create` in src/frontbin/ui/hud_health_draw.c: (frontbin). */
 /* localdecomp:start func_U_003DF038 */
 /* NTSC-U menu geometry constants, verified against retail instructions. */
 
@@ -10,16 +11,23 @@ __asm__(".extern D_U_001D9594_003DF038, 1");
 __asm__(".extern D_U_001D959D_003DF038, 1");
 __asm__(".extern D_U_001D959C_003DF038, 1");
 __asm__(".extern D_U_001D97A0_003DF038, 4");
-typedef struct { s32 x0, x4, x8, xC; } S_3DF038_003E4588;
-typedef struct { u8 pad[0x10]; s32 (*isA)(void *, s32); } VT_3DF038_003E4588;
-typedef struct { u8 pad[8]; VT_3DF038_003E4588 *vt; u8 padC[0x3E]; s16 x4A; } W_3DF038_003E4588;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ s32 (*isA)(void *, s32);
+} VT_3DF038;
+typedef struct {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ VT_3DF038 *vt;
+    /* 0x0C */ u8 padC[0x3E];
+    /* 0x4A */ s16 unk_4A;
+} W_3DF038;
 
 extern u8 D_U_001D9594_003DF038;
 extern u8 D_U_001D959D_003DF038;
 extern u8 D_U_001D959C_003DF038;
 extern s32 D_U_001D97A0_003DF038;
 extern s32 D_U_001DA868_003DF038[2];
-extern S_3DF038_003E4588 D_U_001DA9B8_003DF038[];
+extern LevelFrameCountView D_U_001DA9B8_003DF038[];
 
 extern void func_U_003E1E48_003E4588_003E4588(s32);
 extern void func_U_00388440_003DF038(void *, s32, s32);
@@ -47,15 +55,18 @@ extern s32 func_U_003E30C8_003DF038(s32, s32);
 extern s32 func_U_003E2DE0_003DF038(s32, s32);
 extern void func_U_003E1AA0_003E4588_003E4588(s32, s32);
 extern void func_U_003DE8F0_003DF038(void);
-extern S_3DF038_003E4588 *func_U_003E16B8_003E4588_003E4588(S_3DF038_003E4588 *);
-extern s32 func_U_003E1898_003E4588_003E4588(S_3DF038_003E4588 *);
-extern W_3DF038_003E4588 *func_U_003E0E28_003DF038(s32, s32);
+extern LevelFrameCountView *func_U_003E16B8_003E4588_003E4588(LevelFrameCountView *);
+extern s32 func_U_003E1898_003E4588_003E4588(LevelFrameCountView *);
+extern W_3DF038 *func_U_003E0E28_003DF038(s32, s32);
 
+/* Builds the health HUD when its screen starts: creates the model, sprite and text elements,
+   places, sizes and colors them, adds them to container 0x90000, puts it in root slot 7 and draws
+   the first values. */
 void hud_health_create(s32 arg0) {
-    S_3DF038_003E4588 *p;
-    S_3DF038_003E4588 *q;
-    W_3DF038_003E4588 *t;
-    W_3DF038_003E4588 *v;
+    LevelFrameCountView *p;
+    LevelFrameCountView *q;
+    W_3DF038 *t;
+    W_3DF038 *v;
 
     D_U_001D9594_003DF038 = 1;
     func_U_003E1E48_003E4588_003E4588(1);
@@ -107,24 +118,24 @@ void hud_health_create(s32 arg0) {
 
     func_U_003E28E0_003DF038(0x90003, 0xED1C);
     p = D_U_001DA9B8_003DF038;
-    if (p->x4) q = p; else q = func_U_003E16B8_003E4588_003E4588(p);
+    if (p->unk_04) q = p; else q = func_U_003E16B8_003E4588_003E4588(p);
     t = func_U_003E0E28_003DF038(func_U_003E1898_003E4588_003E4588(q), 0x90003);
     v = (t != 0 && t->vt->isA(t, D_U_001D97A0_003DF038) != 0) ? t : 0;
-    v->x4A = 0;
+    v->unk_4A = 0;
 
     func_U_003E28E0_003DF038(0x90004, 0xED1D);
     p = D_U_001DA9B8_003DF038;
-    if (p->x4) q = p; else q = func_U_003E16B8_003E4588_003E4588(p);
+    if (p->unk_04) q = p; else q = func_U_003E16B8_003E4588_003E4588(p);
     t = func_U_003E0E28_003DF038(func_U_003E1898_003E4588_003E4588(q), 0x90004);
     v = (t != 0 && t->vt->isA(t, D_U_001D97A0_003DF038) != 0) ? t : 0;
-    v->x4A = 0;
+    v->unk_4A = 0;
 
     func_U_003E28E0_003DF038(0x90005, 0xED1E);
     p = D_U_001DA9B8_003DF038;
-    if (p->x4) q = p; else q = func_U_003E16B8_003E4588_003E4588(p);
+    if (p->unk_04) q = p; else q = func_U_003E16B8_003E4588_003E4588(p);
     t = func_U_003E0E28_003DF038(func_U_003E1898_003E4588_003E4588(q), 0x90005);
     v = (t != 0 && t->vt->isA(t, D_U_001D97A0_003DF038) != 0) ? t : 0;
-    v->x4A = 0;
+    v->unk_4A = 0;
 
     func_U_003E3BD0_003DF038(0x9000A, 0x59000000, 0, 0.61558104f, 0.0739995f, 0.230333f, 0.049333f);
     func_U_003E23C0_003DF038(0x9000A, 2, 3);

@@ -1,8 +1,13 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
-/* NTSC-U counterpart of func_L40_00420A38 (src/levels/shared/L40_00420A38.c): 0.02 -> 0.0166667 */
+/*
+ * NTSC-U version of `droid_spawner_drip_particles`. Constants changed from PAL to NTSC-U: 0.02 ->
+ * 0.0166667.
+ */
 extern f32 rand_range_mp_us(void);
 
 /* localdecomp:start func_L40_00420198 */
@@ -20,14 +25,14 @@ extern f32 droid_drip_start_drop_us;
 extern f32 droid_drip_jitter_min_us;
 extern f32 droid_drip_jitter_range_us;
 extern vu0_v4 droid_drip_jet_configs_us[] __attribute__((section(".sdata")));
-extern void func_003BDA38(void *, s32, void *);
+extern void moby_point_position_us(void *, s32, void *);
 extern void random_flat_direction(f32 *out);
 extern s32 rand_below_mp_us(s32);
-extern s32 func_L39_005CD310(void *, void *, void *, void *, s32);
+extern s32 particle_spawn_jet_mp_us(void *, void *, void *, void *, s32);
 
 /* When the moby is drawn, spawns a configured number of falling particles at a joint position with
- * a small random offset and a downward random velocity, using func_L39_005CD310. */
-void droid_spawner_drip_particles(u8 *self) {
+ * a small random offset and a downward random velocity, using `particle_spawn_jet_mp_us`. */
+void droid_spawner_drip_particles_us(u8 *self) {
     vu0_v4 pos;
     vu0_v4 off;
     vu0_v4 vel;
@@ -39,11 +44,11 @@ void droid_spawner_drip_particles(u8 *self) {
             *(vu0_q *)&tmp = 0;
             tmp.z = -(((f32 (*)(f32, f32))rand_range_mp_us)(1.5f, 2.5f) * 0.0166666675f);
             vel = tmp;
-            func_003BDA38(self, droid_drip_model_point_us, &pos);
+            moby_point_position_us(self, droid_drip_model_point_us, &pos);
             pos.z -= droid_drip_start_drop_us;
             ((void (*)(f32 *, f32, f32))random_flat_direction)(&off.x, droid_drip_jitter_min_us, droid_drip_jitter_min_us + droid_drip_jitter_range_us);
             vec_add_ab(&pos, &pos, &off);
-            func_L39_005CD310(self, &pos, &vel, &droid_drip_jet_configs_us[rand_below_mp_us(3)], 1);
+            particle_spawn_jet_mp_us(self, &pos, &vel, &droid_drip_jet_configs_us[rand_below_mp_us(3)], 1);
         }
     }
 }

@@ -16,8 +16,7 @@ extern char ssl_idea_method_name[];
 extern char ssl_md5_method_name[];
 extern char ssl_sha1_method_name[];
 
-/* ssl_load_cipher_methods: Resolve the bulk ciphers and digest methods used to build SSL cipher
- * preferences. */
+/* Resolve the bulk ciphers and digest methods used to build SSL cipher preferences. */
 void ssl_load_cipher_methods(void) {
     ssl_cipher_methods_pending = 0;
     ssl_cipher_methods[0] = ((s32 (*)(char *))evp_get_cipher_by_name)(ssl_des_method_name);
@@ -38,8 +37,10 @@ typedef struct {
 
 extern s32 evp_enc_null(void);
 
-/* ssl_cipher_get_evp: Resolve the cipher and digest outputs for suite. Return 1 when the
- * requested algorithms are available or zero. */
+/*
+ * Resolve the cipher and digest outputs for suite. Return 1 when the requested algorithms are
+ * available or zero.
+ */
 s32 ssl_cipher_get_evp(SslCipher *suite, s32 *cipher, s32 *digest) {
     s32 index;
 

@@ -9,7 +9,7 @@ extern void mp_menu_close(void *);
 extern void mp_online_close(void *);
 
 extern s32 mp_menu_slot_pop();
-/* mp_online_close: (screen) Pop the GUI slot and close the Online Play widgets. */
+/* Pop the GUI slot and close the Online Play widgets. */
 void mp_online_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);

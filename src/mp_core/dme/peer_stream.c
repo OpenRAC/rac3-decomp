@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/mp_dme_item.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 dme_map_peer_error(s32, s32);
@@ -7,7 +8,7 @@ extern s32 peer_api_leave(PeerState *, s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start dme_open_peer_streams */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 4 diffs: the order of four stores into config (retail stores +0x08 first, then
  * +0x00, +0x04, +0x10); all 24 orders of those four assignments were tried. Retail's instructions,
  * with symbol names. */
@@ -82,8 +83,10 @@ extern void *func_0011D534(void *, s32, u32);
 extern s32 func_00120048(char *dst, const char *format, ...);
 extern s32 dme_get_resolver(void **out);
 
-/* dme_open_peer_streams: Allocate a group for connectionId with capacity clients. Create the
- * channels in params and start a server connection for type 3. Return 0 or the first setup error. */
+/*
+ * Allocate a group for connectionId with capacity clients. Create the channels in params and start
+ * a server connection for type 3. Return 0 or the first setup error.
+ */
 s32 dme_open_peer_streams(s32 connectionId, s32 capacity, StreamParams *params) {
     extern char dme_channel_name_format[];
     extern StreamGroup *dme_allocate_peer_slot(s32 id, s32 count);
@@ -126,7 +129,7 @@ s32 dme_open_peer_streams(s32 connectionId, s32 capacity, StreamParams *params) 
     config.outputRate = params->outputRate;
     config.frameWidth = params->frameWidth;
     config.frameHeight = params->frameHeight;
-    config.socketOptions = dme_runtime->field60;
+    config.socketOptions = dme_runtime->socket_options;
     if (params->deliverAudio != 0 || params->readAudio != 0) {
         config.readAudio = peer_request_stream_data;
         config.deliverAudio = peer_deliver_stream_data;
@@ -164,7 +167,7 @@ s32 dme_open_peer_streams(s32 connectionId, s32 capacity, StreamParams *params) 
         }
     }
     group->active = 1;
-    result = dme_get_resolver((void **)&server);
+    result = dme_get_resolver(&server);
     if (result != 0) {
         return result;
     }
@@ -374,8 +377,10 @@ extern void peer_api_close(void *);
 extern s32 dme_free_peer_slot(DmeConnection *);
 
 /* localdecomp:start dme_close_peer_streams */
-/* dme_close_peer_streams: Disconnect the peer service and free the recipient table for
- * connection. Return 0 or 23 for an unknown connection. */
+/*
+ * Disconnect the peer service and free the recipient table for connection. Return 0 or 23 for an
+ * unknown connection.
+ */
 s32 dme_close_peer_streams(DmeConnection *connection) {
     PeerSlot *slot = dme_find_peer_slot(connection);
 
@@ -392,14 +397,14 @@ s32 dme_close_peer_streams(DmeConnection *connection) {
 }
 /* localdecomp:end dme_close_peer_streams */
 
-extern PeerSlot *dme_find_peer_slot(void *);
 extern PeerRecipient *dme_peer_recipient(PeerSlot *, u32);
 extern s32 peer_api_set_id(PeerState *, u32);
-extern s32 dme_map_peer_error(s32, s32);
 
 /* localdecomp:start dme_connect_peer_recipient */
-/* dme_connect_peer_recipient: Connect entryId on sessionId and mark the recipient ready. Return
- * 0, 23 for a bad slot or 42 for a failed connection. */
+/*
+ * Connect entryId on sessionId and mark the recipient ready. Return 0, 23 for a bad slot or 42 for
+ * a failed connection.
+ */
 s32 dme_connect_peer_recipient(void *sessionId, s32 entryId) {
     PeerSlot *session;
     PeerRecipient *entry;
@@ -428,21 +433,21 @@ s32 dme_connect_peer_recipient(void *sessionId, s32 entryId) {
 /* localdecomp:end dme_connect_peer_recipient */
 
 /* localdecomp:start dme_has_peer_streams */
-extern PeerSlot *dme_find_peer_slot(void *);
 
-/* dme_has_peer_streams: Return whether connection has an active peer slot. */
+/* Return whether connection has an active peer slot. */
 s32 dme_has_peer_streams(void **connection) {
     return dme_find_peer_slot(connection) != 0;
 }
 /* localdecomp:end dme_has_peer_streams */
 
-extern PeerSlot *dme_peer_slots[4];
 extern s32 dme_heap_calloc(void *, unsigned long);
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start dme_allocate_peer_slot */
-/* dme_allocate_peer_slot: Allocate or resize the slot for transportId and number its count
- * recipients. Return the slot or null on allocation failure or a count outside 1 to 256. */
+/*
+ * Allocate or resize the slot for transportId and number its count recipients. Return the slot or
+ * null on allocation failure or a count outside 1 to 256.
+ */
 PeerSlot *dme_allocate_peer_slot(s32 transportId, s32 count) {
     PeerSlot *group;
     PeerRecipient *entry;
@@ -481,12 +486,12 @@ PeerSlot *dme_allocate_peer_slot(s32 transportId, s32 count) {
 }
 /* localdecomp:end dme_allocate_peer_slot */
 
-extern PeerSlot *dme_peer_slots[4];
-extern s32 dme_heap_free(void *);
 
 /* localdecomp:start dme_free_peer_slot */
-/* dme_free_peer_slot: Free the recipient array and slot for connection. Return 0 or 23 if either
- * connection or slot is absent. */
+/*
+ * Free the recipient array and slot for connection. Return 0 or 23 if either connection or slot is
+ * absent.
+ */
 s32 dme_free_peer_slot(DmeConnection *connection) {
     PeerSlot **slot;
     PeerSlot *entry;
@@ -511,7 +516,7 @@ s32 dme_free_peer_slot(DmeConnection *connection) {
 extern PeerSlot *dme_peer_slots_short[];
 
 /* localdecomp:start dme_find_peer_slot */
-/* dme_find_peer_slot: Return the active slot for the transport of connection, or null. */
+/* Return the active slot for the transport of connection, or null. */
 PeerSlot *dme_find_peer_slot(void *connection) {
     PeerSlot *slot;
 
@@ -525,11 +530,9 @@ PeerSlot *dme_find_peer_slot(void *connection) {
 }
 /* localdecomp:end dme_find_peer_slot */
 
-extern PeerSlot *dme_peer_slots[4];
 
 /* localdecomp:start dme_find_peer_handle */
-/* dme_find_peer_handle: Search the four active transport slots for handle. Return its slot or
- * null. */
+/* Search the four active transport slots for handle. Return its slot or null. */
 PeerSlot *dme_find_peer_handle(void *handle) {
     s32 transportId;
 
@@ -547,7 +550,7 @@ PeerSlot *dme_find_peer_handle(void *handle) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00175158);
 
 /* localdecomp:start dme_peer_recipient */
-/* dme_peer_recipient: Return the recipient at index in slot or null if absent or out of range. */
+/* Return the recipient at index in slot or null if absent or out of range. */
 PeerRecipient *dme_peer_recipient(PeerSlot *slot, u32 index) {
     if (!slot->items) {
         return 0;
@@ -555,17 +558,17 @@ PeerRecipient *dme_peer_recipient(PeerSlot *slot, u32 index) {
     if (index >= slot->capacity) {
         return 0;
     }
-    return slot->items + index;
+    return (PeerRecipient *)slot->items + index;
 }
 /* localdecomp:end dme_peer_recipient */
 
-extern PeerSlot *dme_find_peer_slot(void *);
-extern PeerRecipient *dme_peer_recipient(PeerSlot *, u32);
 extern s32 dme_send_peer_config(PeerSlot *, PeerRecipient *);
 
 /* localdecomp:start dme_open_stream_client */
-/* dme_open_stream_client: Mark client active on connection and send its configuration if enabled.
- * Return 0, 23 for invalid input or the send error. */
+/*
+ * Mark client active on connection and send its configuration if enabled. Return 0, 23 for invalid
+ * input or the send error.
+ */
 s32 dme_open_stream_client(DmeConnection *connection, s32 client) {
     PeerSlot *slot;
     PeerRecipient *entry;
@@ -590,13 +593,13 @@ s32 dme_open_stream_client(DmeConnection *connection, s32 client) {
 }
 /* localdecomp:end dme_open_stream_client */
 
-extern PeerSlot *dme_find_peer_slot(void *);
-extern PeerRecipient *dme_peer_recipient(PeerSlot *, u32);
 extern void peer_api_remove_member(PeerState *ptr, u32 id);
 
 /* localdecomp:start dme_close_stream_client */
-/* dme_close_stream_client: Remove any configured recipient at index on connection and clear its
- * flags. Return 0 or 23 for a missing slot or recipient. */
+/*
+ * Remove any configured recipient at index on connection and clear its flags. Return 0 or 23 for a
+ * missing slot or recipient.
+ */
 s32 dme_close_stream_client(void *connection, u32 index) {
     PeerSlot *slot;
     PeerRecipient *recipient;
@@ -619,16 +622,22 @@ s32 dme_close_stream_client(void *connection, u32 index) {
 }
 /* localdecomp:end dme_close_stream_client */
 
-typedef struct { u32 reserved; u32 id; u32 alternateAddress; u32 alternatePort; u32 primaryAddress; u32 primaryPort; u32 channelKey; } PeerConfig;
-extern PeerSlot *dme_find_peer_slot(void *);
-extern s32 dme_map_peer_error(s32, s32);
-extern PeerRecipient *dme_peer_recipient(PeerSlot *, u32);
-extern void *func_0011D534(void *, s32, u32);
+typedef struct {
+    /* 0x00 */ u32 reserved;
+    /* 0x04 */ u32 member_id;
+    /* 0x08 */ u32 alternateAddress;
+    /* 0x0C */ u32 alternatePort;
+    /* 0x10 */ u32 primaryAddress;
+    /* 0x14 */ u32 primaryPort;
+    /* 0x18 */ u32 channelKey;
+} PeerConfig;
 extern s32 peer_api_register_member(PeerState *, PeerParamsBlock *);
 
 /* localdecomp:start dme_apply_peer_config */
-/* dme_apply_peer_config: Reorder the fields of request into a peer record for connection and mark
- * its recipient configured. Return 0, 23 for invalid input or 42 on failure. */
+/*
+ * Reorder the fields of request into a peer record for connection and mark its recipient
+ * configured. Return 0, 23 for invalid input or 42 on failure.
+ */
 s32 dme_apply_peer_config(DmeConnection *connection, const PeerConfig *request) {
     PeerParamsBlock params;
     PeerSlot *slot;
@@ -639,19 +648,19 @@ s32 dme_apply_peer_config(DmeConnection *connection, const PeerConfig *request) 
     if (!slot) {
         return 0x17;
     }
-    entry = dme_peer_recipient(slot, request->id);
+    entry = dme_peer_recipient(slot, request->member_id);
     if (!entry) {
         return 0x17;
     }
 
     func_0011D534(&params, 0, sizeof(params));
     /* Undo the wire ordering used by message 0x18. */
-    params.field04 = request->alternateAddress;
-    params.field0C = request->alternatePort;
-    params.field00 = request->primaryAddress;
-    params.field08 = request->primaryPort;
-    params.field10 = request->channelKey;
-    params.id = request->id;
+    params.alternate_address = request->alternateAddress;
+    params.unk_0C = request->alternatePort;
+    params.primary_address = request->primaryAddress;
+    params.unk_08 = request->primaryPort;
+    params.unk_10 = request->channelKey;
+    params.member_id = request->member_id;
     params.flags = 0;
 
     result = dme_map_peer_error(peer_api_register_member(slot->handle, &params), 0x2A);

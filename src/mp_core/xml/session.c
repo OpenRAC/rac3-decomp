@@ -22,8 +22,10 @@ extern s32 dme_heap_calloc(void *, unsigned long);
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start xml_create_session */
-/* xml_create_session: Create a session in out for encoding zero and check that capacity bytes
- * can be allocated. Return zero or a parameter, encoding or allocation error. */
+/*
+ * Create a session in out for encoding zero and check that capacity bytes can be allocated. Return
+ * zero or a parameter, encoding or allocation error.
+ */
 s32 xml_create_session(XmlSession **out, s32 encoding, u32 capacity) {
     XmlSession *session = 0;
     void *probe = 0;
@@ -68,23 +70,15 @@ s32 xml_create_session(XmlSession **out, s32 encoding, u32 capacity) {
 }
 /* localdecomp:end xml_create_session */
 
-extern const char xml_diagnostic_format[];
-extern const char xml_diagnostic_source[];
 extern const char xml_missing_session_message[];
 extern const char xml_operation_error[];
-extern s32 func_0011E718(const char *, ...);
-extern s32 dme_heap_free(void *);
 extern s32 xml_destroy_tree(void *);
 
-extern const char xml_diagnostic_format[];
-extern const char xml_diagnostic_source[];
-extern const char xml_missing_session_message[];
-extern s32 func_0011E718(const char *, ...);
 extern s32 xml_parse_chunk(void *, const char *, u32);
 extern s32 xml_visit_tree(void *);
 
 /* localdecomp:start xml_destroy_session */
-/* xml_destroy_session: Free the parsed tree and release session. Return zero or 3 for null. */
+/* Free the parsed tree and release session. Return zero or 3 for null. */
 s32 xml_destroy_session(XmlSession *session) {
     if (session == 0) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 278, xml_missing_session_message);
@@ -99,8 +93,10 @@ s32 xml_destroy_session(XmlSession *session) {
 /* localdecomp:end xml_destroy_session */
 
 /* localdecomp:start xml_feed */
-/* xml_feed: Process length bytes of data on session. If finalChunk is set, traverse the tree
- * and return that status. Otherwise return the parsing status. */
+/*
+ * Process length bytes of data on session. If finalChunk is set, traverse the tree and return that
+ * status. Otherwise return the parsing status.
+ */
 s32 xml_feed(XmlSession *session, const char *data, u32 length, s32 finalChunk) {
     s32 status = 0;
 
@@ -118,13 +114,10 @@ s32 xml_feed(XmlSession *session, const char *data, u32 length, s32 finalChunk) 
 }
 /* localdecomp:end xml_feed */
 
-extern const char xml_diagnostic_format[];
-extern const char xml_diagnostic_source[];
-extern const char xml_missing_session_message[];
 extern s32 func_0011E718(const char *format, ...);
 
 /* localdecomp:start xml_set_user */
-/* xml_set_user: Save user context for session callbacks. Return zero or 3 for null. */
+/* Save user context for session callbacks. Return zero or 3 for null. */
 s32 xml_set_user(XmlSession *session, s32 user) {
     if (!session) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 328, xml_missing_session_message);
@@ -136,8 +129,7 @@ s32 xml_set_user(XmlSession *session, s32 user) {
 /* localdecomp:end xml_set_user */
 
 /* localdecomp:start xml_set_element_enter */
-/* xml_set_element_enter: Install the session callback for entering an XML element. Return zero
- * or 3 for null. */
+/* Install the session callback for entering an XML element. Return zero or 3 for null. */
 s32 xml_set_element_enter(XmlSession *session, s32 callback) {
     if (!session) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 343, xml_missing_session_message);
@@ -149,8 +141,7 @@ s32 xml_set_element_enter(XmlSession *session, s32 callback) {
 /* localdecomp:end xml_set_element_enter */
 
 /* localdecomp:start xml_set_element_leave */
-/* xml_set_element_leave: Install the session callback for leaving an XML element. Return zero
- * or 3 for null. */
+/* Install the session callback for leaving an XML element. Return zero or 3 for null. */
 s32 xml_set_element_leave(XmlSession *session, s32 callback) {
     if (!session) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 358, xml_missing_session_message);
@@ -162,12 +153,18 @@ s32 xml_set_element_leave(XmlSession *session, s32 callback) {
 /* localdecomp:end xml_set_element_leave */
 
 /* localdecomp:start xml_set_text_callbacks */
-typedef struct { u8 pad0[0x8C1C]; void *onStart; u8 pad1[0xC]; void *onEnd; } XmlTextCallbacks;
+typedef struct {
+    /* 0x0000 */ u8 pad0[0x8C1C];
+    /* 0x8C1C */ void *onStart;
+    /* 0x8C20 */ u8 pad1[0xC];
+    /* 0x8C2C */ void *onEnd;
+} XmlTextCallbacks;
 extern const char xml_diagnostic_format[], xml_diagnostic_source[], xml_missing_session_message[];
-extern s32 func_0011E718(const char *format, ...);
 
-/* xml_set_text_callbacks: Install onStart and onEnd on session. The UPnP parser uses the second
- * slot for text. Return zero or 3 for null. */
+/*
+ * Install onStart and onEnd on session. The UPnP parser uses the second slot for text. Return zero
+ * or 3 for null.
+ */
 s32 xml_set_text_callbacks(XmlTextCallbacks *session, void *onStart, void *onEnd)
 {
     /* FAKEMATCH: register pins: retail copies session to $v1 and onEnd to $v0 at entry and sets
@@ -187,14 +184,9 @@ s32 xml_set_text_callbacks(XmlTextCallbacks *session, void *onStart, void *onEnd
 }
 /* localdecomp:end xml_set_text_callbacks */
 
-extern const char xml_diagnostic_format[];
-extern const char xml_diagnostic_source[];
-extern const char xml_missing_session_message[];
-extern s32 func_0011E718(const char *format, ...);
 
 /* localdecomp:start xml_is_complete */
-/* xml_is_complete: Return whether session reached terminal state 26. Log and return zero for
- * null. */
+/* Return whether session reached terminal state 26. Log and return zero for null. */
 u32 xml_is_complete(XmlSession *session) {
     if (!session) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 389, xml_missing_session_message);

@@ -1,56 +1,40 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_21.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L21_003B1B58 (src/levels/21_obani_draco/L21_003B1A00.c). */
+#include "structs/moby.h"
+#include "structs/obani_draco_records.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 void obani_shockwave_damage_us(void *, void *);
-typedef struct {
-    f32 w[0x1C];
-    f32 h70;
-    void *owner;
-    s16 h78;
-    s16 h7A;
-    f32 h7C;
-} ObaniShockwave;
 
 /* localdecomp:start func_L21_003AFFA0 */
 #include "vu0.h"
-typedef struct {
-    vu0_v4 dir;
-    void *owner;
-    s32 flags;
-    u8 a;
-    u8 b;
-    u16 id;
-    f32 f;
-    s32 g;
-} ObaniShockwaveHit;
-typedef union {
-    ObaniShockwaveHit hit;
-    vu0_v4 v[4];
-} ObaniShockwaveScratch;
 extern u8 *D_L21_001EC540[];
-extern f32 func_00389410(f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern void func_0037E4B8(void *, f32, f32, f32);
+extern f32 angle_wrap_us(f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern void dir_from_angles_us(void *, f32, f32, f32);
 
-static inline f32 Angle_003B1B58(u8 *e, u8 *m) {
-    extern f32 func_00388A28(f32, f32);
-    return func_00388A28(*(f32 *)(e + 0x10) - *(f32 *)(m + 0x10), *(f32 *)(e + 0x14) - *(f32 *)(m + 0x14));
+static inline f32 Angle_003B1B58(struct ObaniShockwaveRecord *e, struct Moby *m) {
+    extern f32 fast_atan2_us(f32, f32);
+    return fast_atan2_us(e->unk_10 - m->position.x, e->unk_14 - m->position.y);
 }
 
-void obani_shockwave_damage_us(void *arg0, void *arg1) {
-    extern s32 func_003CF790(f32, void *, s32, void *, s32);
-    extern f32 func_00388A28(f32, f32);
-    extern f32 func_00389468(f32, f32);
+/* Damages what the shock wave reaches this frame: its radius is the growth rate times its age (at
+   least 0.75), and after the first frame only mobys near the rim, within 42.5 degrees of its
+   heading and close to its height, are hit. */
+void obani_shockwave_damage_us(void *moby, void *pvars) {
+    extern s32 ball_damage_us(f32, void *, s32, void *, s32);
+    extern f32 fast_atan2_us(f32, f32);
+    extern f32 angle_between_us(f32, f32);
     extern f32 dist2_xy(void *, void *);
     extern void damage_queue(void *, void *);
-    extern f32 func_00389380(f32, f32);
-    extern s32 func_003CE740(void *, void *, s32, void *, s32);
+    extern f32 angle_add_us(f32, f32);
+    extern s32 coll_line_us(void *, void *, s32, void *, s32);
     ObaniShockwaveScratch tmp;
-    u8 *m = arg0;
-    ObaniShockwave *s = arg1;
+    struct Moby *m = moby;
+    ObaniShockwave *s = pvars;
     f32 r;
     f32 dz;
     f32 lim;
@@ -63,30 +47,30 @@ void obani_shockwave_damage_us(void *arg0, void *arg1) {
     s32 k;
     s32 j;
 
-    r = s->h70 * s->h7A;
+    r = s->unk_70 * s->unk_7A;
     if (r < 0.75f) r = 0.75f;
-    n = func_003CF790(r, m + 0x10, 0x10, s->owner, 0);
+    n = ball_damage_us(r, &m->position, 0x10, s->owner, 0);
     for (i = 0; i < n; i++) {
         if (D_L21_001EC540[i] == s->owner) continue;
-        if (s->h7A > 0) {
-            if (0.7417649f < func_00389468(Angle_003B1B58(D_L21_001EC540[i], m),
-                                           *(f32 *)(m + 0xF8))) continue;
-            dz = *(f32 *)(D_L21_001EC540[i] + 0x18) - *(f32 *)(m + 0x18);
+        if (s->unk_7A > 0) {
+            if (0.7417649f < angle_between_us(Angle_003B1B58(D_L21_001EC540[i], m),
+                                           m->rotation.z)) continue;
+            dz = ((struct ObaniShockwaveDamageDL21 *)D_L21_001EC540[i])->unk_18 - m->position.z;
             if (0.2f < dz) continue;
             if (dz < -2.0f) continue;
             lim = r * 0.95f;
-            if (dist2_xy(m + 0x10, D_L21_001EC540[i] + 0x10) < lim * lim) continue;
+            if (dist2_xy(&m->position, D_L21_001EC540[i] + 0x10) < lim * lim) continue;
         }
         tmp.hit.owner = s->owner;
         tmp.hit.flags = 0x430001;
-        tmp.hit.f = s->h7C;
+        tmp.hit.damage = s->damage;
         tmp.hit.g = 0x430000;
         tmp.hit.a = 2;
         tmp.hit.b = 3;
-        tmp.hit.id = *(u16 *)(m + 0xAA);
+        tmp.hit.oclass = m->oclass;
         ang = Angle_003B1B58(D_L21_001EC540[i], m);
-        tmp.hit.dir.x = func_00388960(ang);
-        tmp.hit.dir.y = func_00388978(ang);
+        tmp.hit.dir.x = fast_cos_us(ang);
+        tmp.hit.dir.y = fast_sin_us(ang);
         tmp.hit.dir.z = 1.0f;
         tmp.hit.dir.w = 5627.9248f;
         damage_queue(D_L21_001EC540[i], &tmp.hit);
@@ -96,11 +80,11 @@ void obani_shockwave_damage_us(void *arg0, void *arg1) {
         j = 0;
         do {
             vu0_q qp, qv;
-            a0 = func_00389410(j * sgn * 0.69813168f / 5.0f);
-            a1 = func_00389410((j + 1) * sgn * 0.69813168f / 5.0f);
-            func_0037E4B8(&tmp.v[0], r, func_00389380(a0, *(f32 *)(m + 0xF8)), -*(f32 *)(m + 0xF4));
-            func_0037E4B8(&tmp.v[1], r, func_00389380(a1, *(f32 *)(m + 0xF8)), -*(f32 *)(m + 0xF4));
-            __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(*(vu0_v4 *)(m + 0x10)));
+            a0 = angle_wrap_us(j * sgn * 0.69813168f / 5.0f);
+            a1 = angle_wrap_us((j + 1) * sgn * 0.69813168f / 5.0f);
+            dir_from_angles_us(&tmp.v[0], r, angle_add_us(a0, m->rotation.z), -m->rotation.y);
+            dir_from_angles_us(&tmp.v[1], r, angle_add_us(a1, m->rotation.z), -m->rotation.y);
+            __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(m->position));
             __asm__("lqc2 %0, %1" : "=j"(qv) : "m"(tmp.v[0]));
             *(vu0_q *)&tmp.v[3] = qp;
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qv) : "j"(qv), "j"(qp));
@@ -111,8 +95,8 @@ void obani_shockwave_damage_us(void *arg0, void *arg1) {
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qp) : "j"(qp), "j"(qv));
             __asm__("sqc2 %1, %0" : "=m"(tmp.v[1]) : "j"(qp));
             *(vu0_q *)&tmp.v[2] = qp;
-            if (func_003CE740(&tmp.v[0], &tmp.v[1], 0x12, s->owner, 0) != 0) {
-                func_0037E4B8(&tmp.v[2], 0.333333343f, *(f32 *)(m + 0xF8), -*(f32 *)(m + 0xF4));
+            if (coll_line_us(&tmp.v[0], &tmp.v[1], 0x12, s->owner, 0) != 0) {
+                dir_from_angles_us(&tmp.v[2], 0.333333343f, m->rotation.z, -m->rotation.y);
             }
             j++;
         } while (j < 5);

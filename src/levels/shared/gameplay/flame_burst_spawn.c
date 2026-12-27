@@ -3,9 +3,13 @@
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l03_001dfa80.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
+#include "vu0.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L03_003A1D48 */
-typedef int u128_003A1D48 __attribute__((mode(TI)));
 extern u8 *cuboids;
 __asm__(".extern D_L03_001DFA80, 16");
 extern void moby_remove(void *);
@@ -17,16 +21,17 @@ extern void flame_burst_spawn(void *);
 
 /* Now and then (one frame in ten) plays a sound and lights a random number of flame bursts at
    random points around the cuboid numbered at pvars +0; pvars +4 is the largest number. */
-void cuboid_flame_bursts_update(u8 *moby) {
-    s32 *pvars = *(s32 **)(moby + 0x68);
+void cuboid_flame_bursts_update(struct Moby *moby) {
+    struct CuboidFlameBurstsVars *pvars = moby->pvar;
     f32 point[4];
-    u8 *cuboid;
+    struct CuboidFlameBurstsRecord *cuboid;
     s32 n;
     s32 count;
     f32 r;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        if (pvars[0] == -1) {
+        if (pvars->unk_00 == -1) {
+            /* BUG: the state set below writes over the state of the removed moby. */
             moby_remove(moby);
         }
         moby_set_state(moby, 1, -1);
@@ -37,18 +42,18 @@ void cuboid_flame_bursts_update(u8 *moby) {
         }
         class_sound_play(0, 0, moby, 0x19A0);
         r = rand_range(0.0f, 1.0f);
-        cuboid = cuboids + (pvars[0] << 7);
-        count = (s32)(r * r * (f32)pvars[1]);
+        cuboid = cuboids + (pvars->unk_00 << 7);
+        count = (s32)(r * r * (f32)pvars->unk_04);
         if (count > 0) {
             n = count;
             do {
                 f32 x;
                 f32 y;
                 f32 z;
-                *(u128_003A1D48 *)point = *(u128_003A1D48 *)(cuboid + 0x30);
-                x = *(f32 *)(cuboid + 0x0);
-                y = *(f32 *)(cuboid + 0x14);
-                z = *(f32 *)(cuboid + 0x28);
+                *(vu0_q *)point = *(vu0_q *)&cuboid->unk_30;
+                x = cuboid->unk_00;
+                y = cuboid->unk_14;
+                z = cuboid->unk_28;
                 point[0] += rand_range(-x, x);
                 point[1] += rand_range(-y, y);
                 point[2] += rand_range(-z, z);
@@ -61,18 +66,9 @@ void cuboid_flame_bursts_update(u8 *moby) {
 /* localdecomp:end func_L03_003A1D48 */
 
 /* localdecomp:start func_L03_003A1EB0 */
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_003A1EB0;
 
-typedef struct {
-    u8 pad0[0x164];
-    u8 *sounds;
-} FlameParticleTextures;
-extern FlameParticleTextures phoenix_particle_textures;
-extern s32 rand_below(s32);
+extern struct PhoenixParticleTextures phoenix_particle_textures;
 extern s32 rand_int(s32, s32);
-extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern void vec_jitter(void *, f32);
@@ -81,9 +77,9 @@ extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f3
 /* Spawns one to three pairs of flame particles near a point, shot in a random upward direction:
    a tinted one and a white one on top. */
 void flame_burst_spawn(void *point) {
-    V4_003A1EB0 *origin = point;
-    V4_003A1EB0 pos;
-    V4_003A1EB0 vel;
+    vu0_v4 *origin = point;
+    vu0_v4 pos;
+    vu0_v4 vel;
     s32 n;
     s32 i;
     s32 roll;

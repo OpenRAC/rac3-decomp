@@ -21,8 +21,10 @@ typedef struct {
 extern char mpeg_buffer_mode_error[];
 extern s32 mpeg_report_error();
 
-/* mpeg_init_block_buffers: Set up alternating decoder blocks and prediction storage in
- * scratchpad or uncached memory according to buffer mode. */
+/*
+ * Set up alternating decoder blocks and prediction storage in scratchpad or uncached memory
+ * according to buffer mode.
+ */
 void mpeg_init_block_buffers(MpegBlockBuffers *decoder)
 {
     *(volatile u32 *)0x10002010 = (*(volatile u32 *)0x10002010 & 0xFF7FFFFF) | 0x800000;
@@ -125,7 +127,6 @@ extern char mpeg_small_workspace_error[];
 extern char mpeg_tag_alignment_format[];
 extern char mpeg_idct_alignment_format[];
 extern s32 func_0011D534(s32, s32, s32);
-extern s32 mpeg_report_error();
 extern void mpeg_format_error_00142728(void *, char *, ...);
 extern void mpeg_init_arena();
 extern u32 mpeg_alloc_aligned();
@@ -136,9 +137,11 @@ extern void mpeg_mark_arena();
 extern s32 mpeg_suspend_callback();
 extern s32 mpeg_resume_callback();
 
-/* mpeg_create_decoder: Initialize handle in the supplied work area of size bytes. Reserve
- * decoder storage, set DMA callbacks and link frame and field buffers. Return zero on size or
- * alignment failure, one on success. */
+/*
+ * Initialize handle in the supplied work area of size bytes. Reserve decoder storage, set DMA
+ * callbacks and link frame and field buffers. Return zero on size or alignment failure, one on
+ * success.
+ */
 s32 mpeg_create_decoder(MpegHandle *handle, u8 *work, s32 size)
 {
     MpegDecoder *decoder;

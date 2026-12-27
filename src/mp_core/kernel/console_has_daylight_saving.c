@@ -8,8 +8,10 @@ extern s32 console_has_t_version(void);
 extern void func_00126310(u32 *);
 extern s32 func_00126570(u8 *, s32, s32);
 extern u8 console_fallback_daylight[];
-/* console_has_daylight_saving: Return the hour adjustment flag for local time. Use the T version
- * fallback or zero on older configurations. */
+/*
+ * Return the hour adjustment flag for local time. Use the T version fallback or zero on older
+ * configurations.
+ */
 s32 console_has_daylight_saving(void) {
     u32 settings[4];
     s32 daylight;

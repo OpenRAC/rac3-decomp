@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L07_0031D4C8 */
 typedef struct {
@@ -20,13 +22,13 @@ extern UvScrollEntry *uv_scroll_entries;
 
 /* Moby update that scrolls entry state->index of the table `uv_scroll_entries` (probably texture
    offsets) by the two speeds in its pvars each frame, wrapping the offsets. */
-void uv_scroll_update(char *moby) {
-    UvScrollVars *vars = *(UvScrollVars **)(moby + 0x68);
+void uv_scroll_update(struct Moby *moby) {
+    struct UvScrollVars *vars = moby->pvar;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u8 *)(moby + 0x30) = 0xFF;
-        *(u8 *)(moby + 0x20) = 1;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
         break;
     case 1:
         if (vars->speed_u != 0.0f) {

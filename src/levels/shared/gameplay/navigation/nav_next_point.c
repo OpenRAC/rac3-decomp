@@ -4,39 +4,45 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_10.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/cuboid.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003B10C8;
-typedef struct { u8 pad0[0x12]; s16 count; u8 pad14[0xC]; s32 *ids; u8 pad24[0xC]; } NavArea;
-typedef struct { s32 count; u8 pad4[0x1C]; NavArea paths[1]; } NavAreaList;
-typedef struct { u8 pad0[0x30]; V4_003B10C8 pos; u8 pad40[0x40]; } NavCuboid;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x12];
+    /* 0x12 */ s16 count;
+    /* 0x14 */ u8 pad14[0xC];
+    /* 0x20 */ s32 *ids;
+    /* 0x24 */ u8 pad24[0xC];
+} NavArea;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ u8 pad4[0x1C];
+    /* 0x20 */ NavArea paths[1];
+} NavAreaList;
 
 /* localdecomp:start func_L10_003B0B50 */
 #include "vu0.h"
 
-typedef struct BaitCreatureMoby {
-    u8 pad0[0x10];
-    V4_003B10C8 pos;
-    u8 state;
-    u8 pad21[0x47];
-    struct BaitCreaturePvars *pvars;
-} BaitCreatureMoby;
 typedef struct CreatureLinkVars {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
+    s32 cuboid_index;
+    s32 unk_04;
+    s32 cuboid_index2;
+    s32 unk_0C;
+    s32 unk_10;
 } CreatureLinkVars;
 typedef struct BaitCreaturePvars {
     u8 pad0[0x3B4];
     s32 chase_frames;
-    s16 h3B8;
+    s16 unk_3B8;
     s16 lured;
-    BaitCreatureMoby *body_moby;
+    struct Moby *body_moby;
     u8 pad3C0[0x10];
-    s32 w3D0;
-    s32 w3D4;
-    BaitCreatureMoby *lure_moby;
+    s32 moby_group_index;
+    s32 unk_3D4;
+    struct Moby *lure_moby;
     f32 closest_distance;
     u8 pad3E0[0x104];
     s32 path_point;
@@ -45,21 +51,20 @@ typedef struct BaitCreaturePvars {
     u8 pad4FC[8];
     s32 path_index;
     u8 pad508[0x48];
-    V4_003B10C8 goal;
+    vu0_v4 goal;
 } BaitCreaturePvars;
-typedef struct { s32 n; u8 pad4[0xC]; V4_003B10C8 pt[1]; } BaitCreaturePath;
 
-extern u8 hero[];
+extern struct Hero hero;
 extern s32 level_frame_count;
 __asm__(".extern D_L10_001DEE40, 16");
 extern s32 moby_group_count_starport;
 __asm__(".extern D_L10_001DF2D8, 4");
 extern u8 *moby_array;
 __asm__(".extern D_L10_001DF29C, 16");
-extern NavCuboid *cuboids;
+extern Cuboid *cuboids;
 __asm__(".extern D_L10_001DF380, 16");
 extern s16 *moby_groups[];
-extern BaitCreaturePath *level_splines[];
+extern struct LevelSplines *level_splines[];
 
 extern s32 point_in_cuboid(void *, s32, s32);
 extern f32 vec_distance_xy(void *, void *);
@@ -73,83 +78,83 @@ extern void moby_reenter_state(void *);
    otherwise it heads to a point just short of the hero's object while that exists, else keeps
    close to the hero moby, and may be redirected to a cuboid point listed for where the goal
    lies. */
-void bait_creature_goal_update(BaitCreatureMoby *moby)
+void bait_creature_goal_update(struct Moby *moby)
 {
-    BaitCreaturePvars *pvars = moby->pvars;
-    u8 *g;
+    BaitCreaturePvars *pvars = *(struct BaitCreaturePvars **)&moby->pvar;
+    struct Hero *g;
     s16 *link;
 
-    if (pvars->w3D4 > 0)
+    if (pvars->unk_3D4 > 0)
         return;
     if (moby->state == 2) {
         if (level_frame_count % 200 == 0)
-            pvars->target_yaw = fast_atan2(pvars->body_moby->pos.x - moby->pos.x, pvars->body_moby->pos.y - moby->pos.y);
-        pvars->goal = moby->pos;
+            pvars->target_yaw = fast_atan2(pvars->body_moby->position.x - moby->position.x, pvars->body_moby->position.y - moby->position.y);
+        pvars->goal = moby->position;
     }
     if (moby->state == 9) {
-        BaitCreaturePath *path = level_splines[pvars->path_index];
-        pvars->goal = ((V4_003B10C8 *)path)[pvars->path_point + 1];
-        if (vec_distance_xy(&pvars->goal, &moby->pos) < 1.0f) {
-            if (++pvars->path_point >= path->n)
+        struct LevelSplines *path = level_splines[pvars->path_index];
+        pvars->goal = ((vu0_v4 *)path)[pvars->path_point + 1];
+        if (vec_distance_xy(&pvars->goal, &moby->position) < 1.0f) {
+            if (++pvars->path_point >= path->count)
                 pvars->path_point = 0;
         }
         return;
     }
-    g = hero;
-    if (*(BaitCreatureMoby **)(g + 0x1A50) != 0 && (*(BaitCreatureMoby **)(g + 0x1A50))->state != 0) {
-        if (*(BaitCreatureMoby **)(g + 0x1A50) != pvars->lure_moby) {
-            pvars->closest_distance = vec_distance_xy(&(*(BaitCreatureMoby **)(g + 0x1A50))->pos, &moby->pos);
+    g = &hero;
+    if (g->charge_shot_moby != 0 && (g->charge_shot_moby)->state != 0) {
+        if (*(struct Moby **)&g->charge_shot_moby != pvars->lure_moby) {
+            pvars->closest_distance = vec_distance_xy(&(*(struct Moby **)&g->charge_shot_moby)->position, &moby->position);
             pvars->chase_frames = 0;
-            pvars->lure_moby = *(BaitCreatureMoby **)(g + 0x1A50);
+            pvars->lure_moby = g->charge_shot_moby;
         }
-        if (fabs_asm(moby->pos.z - (*(BaitCreatureMoby **)(g + 0x1A50))->pos.z) > 10.0f) {
-            moby_reenter_state(*(BaitCreatureMoby **)(g + 0x1A50));
-            *(BaitCreatureMoby **)(g + 0x1A50) = 0;
+        if (fabs_asm(moby->position.z - (*(struct Moby **)&g->charge_shot_moby)->position.z) > 10.0f) {
+            moby_reenter_state(g->charge_shot_moby);
+            g->charge_shot_moby = 0;
             pvars->lure_moby = 0;
             pvars->lured = 0;
         } else {
-            pvars->h3B8 = 0;
+            pvars->unk_3B8 = 0;
             pvars->lured = 1;
-            pvars->goal.x = fast_cos(fast_atan2(moby->pos.x - (*(BaitCreatureMoby **)(g + 0x1A50))->pos.x,
-                                                    moby->pos.y - (*(BaitCreatureMoby **)(g + 0x1A50))->pos.y)) * 0.5f;
-            pvars->goal.y = fast_sin(fast_atan2(moby->pos.x - (*(BaitCreatureMoby **)(g + 0x1A50))->pos.x,
-                                                    moby->pos.y - (*(BaitCreatureMoby **)(g + 0x1A50))->pos.y)) * 0.5f;
+            pvars->goal.x = fast_cos(fast_atan2(moby->position.x - (*(struct Moby **)&g->charge_shot_moby)->position.x,
+                                                    moby->position.y - (*(struct Moby **)&g->charge_shot_moby)->position.y)) * 0.5f;
+            pvars->goal.y = fast_sin(fast_atan2(moby->position.x - (*(struct Moby **)&g->charge_shot_moby)->position.x,
+                                                    moby->position.y - (*(struct Moby **)&g->charge_shot_moby)->position.y)) * 0.5f;
             pvars->goal.z = 0.0f;
-            vec_add_ab(&pvars->goal, &pvars->goal, &(*(BaitCreatureMoby **)(g + 0x1A50))->pos);
+            vec_add_ab(&pvars->goal, &pvars->goal, &(*(struct Moby **)&g->charge_shot_moby)->position);
         }
     } else {
         pvars->lured = 0;
     }
-    if (pvars->lured == 0 && dist2_xy(&pvars->goal, &pvars->body_moby->pos) > 4.0f) {
-        V4_003B10C8 back_off;
-        f32 yaw = fast_atan2(pvars->body_moby->pos.x - moby->pos.x, pvars->body_moby->pos.y - moby->pos.y);
+    if (pvars->lured == 0 && dist2_xy(&pvars->goal, &pvars->body_moby->position) > 4.0f) {
+        vu0_v4 back_off;
+        f32 yaw = fast_atan2(pvars->body_moby->position.x - moby->position.x, pvars->body_moby->position.y - moby->position.y);
         back_off.x = -fast_cos(yaw);
         back_off.y = -fast_sin(yaw);
         back_off.z = 0.0f;
         back_off.w = 1.0f;
-        pvars->h3B8 = 1;
+        pvars->unk_3B8 = 1;
         pvars->lured = 0;
-        vec_add_ba(&pvars->goal, &pvars->body_moby->pos, &back_off);
+        vec_add_ba(&pvars->goal, &pvars->body_moby->position, &back_off);
     }
-    for (link = moby_groups[pvars->w3D0];
-         (pvars->w3D0 & 0xFF) != 0xFF && pvars->w3D0 <= moby_group_count_starport && link != 0
-         && (link[-1] >= 0 || link == moby_groups[pvars->w3D0]);
+    for (link = moby_groups[pvars->moby_group_index];
+         (pvars->moby_group_index & 0xFF) != 0xFF && pvars->moby_group_index <= moby_group_count_starport && link != 0
+         && (link[-1] >= 0 || link == moby_groups[pvars->moby_group_index]);
          link++) {
-        BaitCreatureMoby *link_moby = (BaitCreatureMoby *)(moby_array + ((*link & 0x7FFF) << 8));
+        struct Moby *link_moby = (struct Moby *)(moby_array + ((*link & 0x7FFF) << 8));
         CreatureLinkVars *link_data;
-        NavCuboid *cuboid;
+        Cuboid *cuboid;
         if (link_moby == 0)
             break;
-        link_data = (CreatureLinkVars *)link_moby->pvars;
-        if (point_in_cuboid(&pvars->goal, link_data->w0, 0) == 0)
+        link_data = (CreatureLinkVars *)*(struct BaitCreaturePvars **)&link_moby->pvar;
+        if (point_in_cuboid(&pvars->goal, link_data->cuboid_index, 0) == 0)
             continue;
-        if (link_data->w10 > 0 && point_in_cuboid(&moby->pos, link_data->w8, 0) == 0)
+        if (link_data->unk_10 > 0 && point_in_cuboid(&moby->position, link_data->cuboid_index2, 0) == 0)
             continue;
-        if (link_data->w10 < 0 && point_in_cuboid(&moby->pos, link_data->w8, 0) != 0)
+        if (link_data->unk_10 < 0 && point_in_cuboid(&moby->position, link_data->cuboid_index2, 0) != 0)
             continue;
-        cuboid = (NavCuboid *)((link_data->w4 << 7) + (s32)cuboids);
-        if (fabs_asm(cuboid->pos.z - moby->pos.z) < 2.5f) {
-            pvars->goal = cuboid->pos;
+        cuboid = (Cuboid *)((link_data->unk_04 << 7) + (s32)cuboids);
+        if (fabs_asm(cuboid->position.z - moby->position.z) < 2.5f) {
+            pvars->goal = cuboid->position;
             break;
         }
     }
@@ -166,20 +171,22 @@ extern s32 bait_creature_anim12_step_points[];
 extern f32 bait_creature_model_z_offset;
 __asm__(".extern D_L10_001DE588, 4");
 
-/* Measures how far the point of the creature's model used by the current animation has moved
-   along its facing since last frame and stores that step at pvars +0x514 (read as the distance
-   to walk along a path). The height stored at +0x518 ends up as a fixed 1.23338. */
-void bait_creature_step_measure(u8 *moby)
+/*
+ * Measures how far the point of the creature's model used by the current animation has moved along
+ * its facing since last frame and stores that step at pvars +0x514 (read as the distance to walk
+ * along a path). The height stored ends up as a fixed 1.23338.
+ */
+void bait_creature_step_measure(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct BaitCreatureStepMeasureVars *pvars = moby->pvar;
     s32 point_kind = 0;
     s32 anim_frame;
     vu0_v4 offset;
     vu0_v4 step;
 
     anim_frame = moby_anim_frame_number(moby);
-    if (moby[0x43] == moby[0x42]) {
-        switch (moby[0x42]) {
+    if (moby->cur_seq == moby->prev_seq) {
+        switch (moby->prev_seq) {
         case 1:
         case 3:
         case 7:
@@ -198,23 +205,23 @@ void bait_creature_step_measure(u8 *moby)
         }
     }
     if (point_kind == 0) {
-        *(s32 *)(pvars + 0x51C) = 0;
+        pvars->unk_51C = 0;
         return;
     }
     moby_point_position(moby, point_kind == 1 ? 1 : 2, &offset);
-    vec_sub_ab(&offset, &offset, moby + 0x10);
+    vec_sub_ab(&offset, &offset, &moby->position);
     offset.z += bait_creature_model_z_offset;
-    if (*(s32 *)(pvars + 0x51C) != 0) {
-        vec_sub_ab(&step, &offset, pvars + 0x520);
-        *(f32 *)(pvars + 0x514) = -vec3_dot(&step, moby + 0xC0);
-        *(f32 *)(pvars + 0x518) = offset.z;
-        *(vu0_v4 *)(pvars + 0x520) = offset;
+    if (pvars->unk_51C != 0) {
+        vec_sub_ab(&step, &offset, &pvars->offset);
+        pvars->unk_514 = -vec3_dot(&step, moby->matrix);
+        pvars->unk_518 = offset.z;
+        pvars->offset = offset;
     } else {
-        *(f32 *)(pvars + 0x518) = offset.z;
-        *(vu0_v4 *)(pvars + 0x520) = offset;
-        *(s32 *)(pvars + 0x51C) = 1;
+        pvars->unk_518 = offset.z;
+        pvars->offset = offset;
+        pvars->unk_51C = 1;
     }
-    *(f32 *)(pvars + 0x518) = 1.23337996f;
+    pvars->unk_518 = 1.23337996f;
 }
 /* localdecomp:end func_L10_003B0F78 */
 
@@ -223,9 +230,7 @@ void bait_creature_step_measure(u8 *moby)
 
 extern NavAreaList *nav_areas_starport;
 __asm__(".extern D_L10_001DEF4C, 16");
-extern NavCuboid *cuboids;
 __asm__(".extern D_L10_001DF380, 16");
-extern f32 dist2_xy(void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, void *);
 extern int point_in_cuboid(void *, int, int);
@@ -234,26 +239,26 @@ extern int point_in_cuboid(void *, int, int);
    is clear, target is kept and returns 1. Otherwise target is replaced with the reachable point,
    among the area's listed cuboids, nearest to it, or else with the previous point; returns 0
    when the moby is already at that previous point. */
-s32 nav_next_point(u8 *moby, s32 area_index, f32 *target, void *home_ptr, void *current_ptr, s32 flag)
+s32 nav_next_point(struct Moby *moby, s32 area_index, f32 *target, void *home_ptr, void *current_ptr, s32 flag)
 {
-    V4_003B10C8 *last_point = home_ptr;
+    vu0_v4 *last_point = home_ptr;
     s32 *current_cuboid = current_ptr;
     NavArea *area;
-    V4_003B10C8 from;
-    V4_003B10C8 to;
-    V4_003B10C8 dir;
+    vu0_v4 from;
+    vu0_v4 to;
+    vu0_v4 dir;
     f32 dist_sq;
     f32 node_dist_sq;
     f32 best_dist_sq;
     s32 best;
     s32 i;
     s32 cuboid_id;
-    NavCuboid *node;
+    Cuboid *node;
 
     if (area_index >= 0 && area_index < nav_areas_starport->count) {
     area = &nav_areas_starport->paths[area_index];
-    from = *(V4_003B10C8 *)(moby + 0x10);
-    to = *(V4_003B10C8 *)target;
+    from = *(vu0_v4 *)&moby->position;
+    to = *(vu0_v4 *)target;
     from.z += 1.0f;
     to.z += 1.0f;
     dist_sq = dist2_xy(&from, &to);
@@ -261,7 +266,7 @@ s32 nav_next_point(u8 *moby, s32 area_index, f32 *target, void *home_ptr, void *
     vec_scale(&dir, &dir, sqrt_asm(dist_sq));
     if (flag == 0 && coll_line(&from, &to, 0, moby, 0) == 0) {
         *current_cuboid = -1;
-        *last_point = *(V4_003B10C8 *)target;
+        *last_point = *(vu0_v4 *)target;
         return 1;
     }
     best_dist_sq = dist_sq * 4.0f;
@@ -275,21 +280,21 @@ s32 nav_next_point(u8 *moby, s32 area_index, f32 *target, void *home_ptr, void *
             *current_cuboid = area->ids[i];
             continue;
         }
-        node_dist_sq = dist2_xy(&to, &node->pos);
+        node_dist_sq = dist2_xy(&to, &node->position);
         if (best_dist_sq < node_dist_sq)
             continue;
-        if (coll_line(&from, &node->pos, 0, moby, 0) != 0)
+        if (coll_line(&from, &node->position, 0, moby, 0) != 0)
             continue;
         best_dist_sq = node_dist_sq;
         best = i;
     }
     if (best < 0) {
-        if (dist2_xy(moby + 0x10, last_point) > 0.040000003f)
-            *(V4_003B10C8 *)target = *last_point;
+        if (dist2_xy(&moby->position, last_point) > 0.040000003f)
+            *(vu0_v4 *)target = *last_point;
         else
             return 0;
     } else {
-        *(V4_003B10C8 *)target = cuboids[area->ids[best]].pos;
+        *(vu0_v4 *)target = cuboids[area->ids[best]].position;
     }
     }
     return 1;

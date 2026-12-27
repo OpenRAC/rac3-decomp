@@ -1,37 +1,34 @@
 #include "common.h"
 #include "names/i5bootn.h"
-#include "names/variants/i5bootn/kernel/kprintf_core_i5bootn.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 8010A8.c's earlier functions (tools/port_from_us.py) */
-extern int get_memory_size_i5bootn(void);
-extern void init_tlb_i5bootn(void);
-extern void func_00801138(void);
-extern int func_008014A0(int);
 typedef int (*putc_fn_8015A0)(void *, int *, int);
-extern int kprintf_bounded_i5bootn(void *, void *, int *, const char *, ...);
-extern long func_00801510_008015A0(unsigned long);
 
 /* localdecomp:start func_00801778 */
-/* Sony 2.9-ee library code: the printf core behind `kprintf_bounded_i5bootn` and `kprintf_i5bootn`. out is
-   called with ctx, &size and each character. Three things here look odd but are what gives
-   retail's code:
-   - The loop test reads *fmt into t and copies it to c in one expression, with the first read
-     of c before the loop and a statement in between (cse keeps t for the test and for ch).
-   - After a conversion or a plain character the next character is re-read at "reload:", which
-     is written inside the 'e'/'f' case where retail has that block; the paths that already
-     have it in c (an unknown conversion character of 0, a field width that ran into the end
-     of the string) go to "next:" directly.
-   - In the default case an empty asm on c keeps gcc's global copy propagation from replacing
-     ch with c there (retail tests ch, the copy made before the switch). It emits nothing. */
+/*
+ * Three things here look odd but are what gives retail's code: - The loop test reads *fmt into t
+ * and copies it to c in one expression, with the first read of c before the loop and a statement
+ * in between (cse keeps t for the test and for ch). - After a conversion or a plain character the
+ * next character is re-read at "reload:", which is written inside the 'e'/'f' case where retail
+ * has that block; the paths that already have it in c (an unknown conversion character of 0, a
+ * field width that ran into the end of the string) go to "next:" directly. - In the default case
+ * an empty asm on c keeps gcc's global copy propagation from replacing ch with c there (retail
+ * tests ch, the copy made before the switch).
+ */
 typedef int (*putc_fn_801778)(void *, int *, int);
 typedef char *va_list_801778;
 extern int kprintf_print_double(putc_fn_801778, void *, int *, double);
 #define VA_ARG_801778(ap, T) (*(T *)((ap += 8) - 8))
 #define ISDIGIT_801778(c) ((unsigned)((unsigned char)(c) - '0') < 10)
 
+/*
+ * The formatting loop of the kernel's print functions: sends each character to `out`. Sony 2.9-ee
+ * library code: the printf core behind func_008024B8_008015A0 and `kprintf_i5bootn`. out is
+ * called with ctx, &size and each character. It emits nothing.
+ */
 int kprintf_core_i5bootn(putc_fn_801778 out, void *ctx, int size, const unsigned char *fmt, va_list_801778 ap) {
     char buf[32];
     char pfx[32];

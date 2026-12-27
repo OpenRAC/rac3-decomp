@@ -1,16 +1,7 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
-typedef struct HudWidget HudWidget;
-typedef struct {
-    u8 pad[8];
-    void (*fn8)(HudWidget *);
-} HudWidgetMethods;
-struct HudWidget {
-    u8 pad[36];
-    HudWidgetMethods *vt;
-    u8 pad2[20];
-};
 
 /* localdecomp:start func_L01_004D25D0 */
 /* Returns the address of player b's block in the table at a (1560 bytes a block); the third

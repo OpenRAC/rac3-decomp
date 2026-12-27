@@ -36,7 +36,7 @@
 #define homing_projectile_update_us func_L22_00343338
 #define homing_projectile_spawn_us func_L22_00343770
 #define joba_pulse_ring_draw_us func_L22_0034C148
-#define laser_l22_beam_trace func_L22_00351208
+#define laser_l22_beam_trace_us func_L22_00351208
 #define mylon_turret_red_flash_draw_us func_L22_003BB628
 #define mylon_turret_update_us func_L22_003BB6E8
 #define mylon_turret_init func_L22_003BBB00

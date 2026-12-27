@@ -12,5 +12,7 @@
 #define vec_cubic_interp_0034D9E0 func_L01_0034D8C8_0034D9E0
 #undef shock_ribbon_draw_0034D9E0
 #define shock_ribbon_draw_0034D9E0 func_L01_0034DBE8_0034D9E0
+#undef moby_empty_update_7_0034E808
+#define moby_empty_update_7_0034E808 func_L01_0034F7E8_0034E808
 
 #endif

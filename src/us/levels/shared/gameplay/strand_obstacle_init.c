@@ -1,38 +1,40 @@
 #include "common.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_L19_003361E0 (src/levels/shared/L19_003361E0.c) */
 /* localdecomp:start func_L19_00335808 */
-typedef int u128_003361E0 __attribute__((mode(TI)));
 
 extern s32 random_vector_table_frame_us;
 __asm__(".extern D_L19_001DCD60, 4");
 
-void strand_obstacle_init(u8 *obj)
+/* Fills the strand obstacle's pvars with defaults and colors, and converts its phase times from
+   60 to 50 frames a second. */
+void strand_obstacle_init_us(struct Moby *obj)
 {
-    u8 *p = *(u8 **)(obj + 0x68);
+    struct Moby *p = obj->pvar;
 
-    *(s32 *)(p + 0x94) = 0;
-    if (*(s32 *)(p + 0x9C) < 0) {
-        *(s32 *)(p + 0x9C) = 0xE;
+    *(s32 *)&p->prev_state = 0;
+    if (p->ray_coll < 0) {
+        p->ray_coll = 0xE;
     }
-    if (*(s32 *)(p + 0x80) < 0) {
-        *(s32 *)(p + 0x80) = 0x10;
+    if (*(s32 *)&p->bsphere_class.x < 0) {
+        *(s32 *)&p->bsphere_class.x = 0x10;
     }
-    *(s32 *)(p + 0xA8) = 0;
-    *(s32 *)(p + 0xBC) = 0x80402080;
-    *(s32 *)(p + 0xC0) = 0x80004880;
-    *(f32 *)(p + 0xA4) = 1.0f;
-    *(f32 *)(p + 0xA0) = 0.25f;
-    *(s32 *)(p + 0x60) = 0x807F0000;
-    *(s32 *)(p + 0x64) = 0x8000007F;
-    *(s32 *)(p + 0x68) = 0x807F0000;
-    *(s32 *)(p + 0x6C) = 0x8000007F;
-    *(u128_003361E0 *)(p + 0xE0) = *(u128_003361E0 *)(obj + 0x10);
-    *(s32 *)(p + 0xD8) = -1;
-    *(s32 *)(p + 0xDC) = *(s32 *)(p + 0xDC) << 3;
-    *(f32 *)(p + 0xE8) = *(f32 *)(p + 0xE8) + 1.1f;
+    *(s32 *)&p->hit = 0;
+    *(s32 *)&p->class_byte = 0x80402080;
+    *(s32 *)&p->matrix[0].x = 0x80004880;
+    *(f32 *)p->grid_bounds = 1.0f;
+    *(f32 *)&p->free_until = 0.25f;
+    *(s32 *)&p->anim_flags = 0x807F0000;
+    *(s32 *)&p->update = 0x8000007F;
+    *(s32 *)&p->pvar = 0x807F0000;
+    *(s32 *)&p->loop_sound = 0x8000007F;
+    p->matrix[2] = obj->position;
+    *(s32 *)&p->matrix[1].z = -1;
+    *(s32 *)&p->matrix[1].w = *(s32 *)&p->matrix[1].w << 3;
+    p->matrix[2].z = p->matrix[2].z + 1.1f;
     random_vector_table_frame_us = 0;
 }
 /* localdecomp:end func_L19_00335808 */

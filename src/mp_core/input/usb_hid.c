@@ -1,4 +1,5 @@
 #include "structs/mp_input.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -7,8 +8,10 @@ extern InputState input_device_state;
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start input_attach_keyboard */
-/* input_attach_keyboard: Reserve a keyboard slot for device and clear its key history and queue.
- * Return 0 on success or 1 for a duplicate or a full table. */
+/*
+ * Reserve a keyboard slot for device and clear its key history and queue. Return 0 on success or 1
+ * for a duplicate or a full table.
+ */
 s32 input_attach_keyboard(InputDevice *device)
 {
     s32 slotIndex;
@@ -42,8 +45,10 @@ s32 input_attach_keyboard(InputDevice *device)
 /* localdecomp:end input_attach_keyboard */
 
 /* localdecomp:start input_attach_mouse */
-/* input_attach_mouse: Reserve a mouse slot for device and reset its event ring. Return 0 on
- * success or 1 for a duplicate or a full table. */
+/*
+ * Reserve a mouse slot for device and reset its event ring. Return 0 on success or 1 for a
+ * duplicate or a full table.
+ */
 s32 input_attach_mouse(InputDevice *device)
 {
     s32 slotIndex;
@@ -77,15 +82,17 @@ s32 input_attach_mouse(InputDevice *device)
 extern s32 func_001262A0(s32);
 extern s32 func_00126280(s32);
 
-/* releaseInput: Signal the input service lock after changing a device slot. */
+/* Signal the input service lock after changing a device slot. */
 static __inline__ void releaseInput(void)
 {
     func_00126280(input_device_state.lock);
 }
 
 /* localdecomp:start input_detach_device */
-/* input_detach_device: Find the keyboard or mouse with this id. Mark it disconnected and signal
- * the change to the polling code. */
+/*
+ * Find the keyboard or mouse with this id. Mark it disconnected and signal the change to the
+ * polling code.
+ */
 void input_detach_device(s32 id)
 {
     s32 slotIndex;
@@ -122,7 +129,7 @@ void input_detach_device(s32 id)
 }
 /* localdecomp:end input_detach_device */
 
-/* containsKey: Return 1 if key occurs among the first count entries in keys or 0 if absent. */
+/* Return 1 if key occurs among the first count entries in keys or 0 if absent. */
 static __inline__ s32 containsKey(const u8 *keys, s32 count, u8 key)
 {
     s32 keyIndex;
@@ -135,8 +142,10 @@ static __inline__ s32 containsKey(const u8 *keys, s32 count, u8 key)
     return 0;
 }
 
-/* updateKey: Set the bit for key in the held bitmap of keyboard on a press or repeat. Clear it
- * for release action 2. */
+/*
+ * Set the bit for key in the held bitmap of keyboard on a press or repeat. Clear it for release
+ * action 2.
+ */
 static __inline__ void updateKey(Keyboard *keyboard, u8 key, s32 action)
 {
     s32 index = key >> 3;
@@ -155,8 +164,10 @@ static __inline__ void updateKey(Keyboard *keyboard, u8 key, s32 action)
     keyboard->held[index] = bits;
 }
 
-/* queueKey: Update the held state of keyboard and queue key and action with the time and
- * modifiers from report. Return 0 or 0x8000000D if all ten entries are occupied. */
+/*
+ * Update the held state of keyboard and queue key and action with the time and modifiers from
+ * report. Return 0 or 0x8000000D if all ten entries are occupied.
+ */
 static __inline__ s32 queueKey(Keyboard *keyboard, InputReport *report, u8 key, s32 action)
 {
     KeyQueue *queue = &keyboard->queue;
@@ -176,8 +187,10 @@ static __inline__ s32 queueKey(Keyboard *keyboard, InputReport *report, u8 key, 
 }
 
 /* localdecomp:start keyboard_queue_releases */
-/* keyboard_queue_releases: Queue action 2 for keys held by keyboard that disappeared from report.
- * Return the last queue result or 0. */
+/*
+ * Queue action 2 for keys held by keyboard that disappeared from report. Return the last queue
+ * result or 0.
+ */
 s32 keyboard_queue_releases(Keyboard *keyboard, InputReport *report)
 {
     s32 result = 0;
@@ -197,8 +210,10 @@ s32 keyboard_queue_releases(Keyboard *keyboard, InputReport *report)
 /* localdecomp:end keyboard_queue_releases */
 
 /* localdecomp:start keyboard_queue_presses */
-/* keyboard_queue_presses: Queue action 1 for keys in report that keyboard did not previously
- * hold. Return the last queue result or 0. */
+/*
+ * Queue action 1 for keys in report that keyboard did not previously hold. Return the last queue
+ * result or 0.
+ */
 s32 keyboard_queue_presses(Keyboard *keyboard, InputReport *report)
 {
     s32 result = 0;
@@ -220,8 +235,10 @@ s32 keyboard_queue_presses(Keyboard *keyboard, InputReport *report)
 extern u8 keyboard_modifier_codes[8];
 
 /* localdecomp:start keyboard_update_modifiers */
-/* keyboard_update_modifiers: Compare report with the saved modifier byte for keyboard. Queue a
- * press or release and update the held flag for each changed bit. */
+/*
+ * Compare report with the saved modifier byte for keyboard. Queue a press or release and update
+ * the held flag for each changed bit.
+ */
 void keyboard_update_modifiers(Keyboard *keyboard, InputReport *report)
 {
     u8 previous = keyboard->modifiers;
@@ -245,10 +262,7 @@ void keyboard_update_modifiers(Keyboard *keyboard, InputReport *report)
 /* localdecomp:end keyboard_update_modifiers */
 
 #if 0 /* declarations and the inline helper of func_00190338's C version below */
-extern InputState input_device_state;
 extern char keyboard_held_key_format[];
-extern s32 func_001262A0(s32);
-extern s32 func_00126280(s32);
 extern void keyboard_update_modifiers(Keyboard *keyboard, InputReport *report);
 extern s32 keyboard_queue_releases(Keyboard *keyboard, InputReport *report);
 extern s32 keyboard_queue_presses(Keyboard *keyboard, InputReport *report);
@@ -256,8 +270,9 @@ extern void *func_0011D380(void *, const void *, u32);
 extern s32 func_00120048(char *, const char *, ...);
 extern char *func_001202F4(char *, char *);
 
-/* dumpHeld: Format the numbers of held keys on keyboard into a temporary line. The caller
- * discards the text. */
+/*
+ * Format the numbers of held keys on keyboard into a temporary line. The caller discards the text.
+ */
 static __inline__ void dumpHeld(Keyboard *keyboard)
 {
     s32 row;
@@ -277,15 +292,17 @@ static __inline__ void dumpHeld(Keyboard *keyboard)
 }
 #endif
 /* localdecomp:start keyboard_apply_report */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 1 diff (with the neighbours' @ee296 line, now this file's row): the empty
  * loop over report->count ends in bnel (i++ annulled) where retail has bnez at 001904A4; an asm
  * clobber of $v1 after the loop fixes it but reschedules the calls. Retail's instructions, with
  * symbol names. */
 #if 0 /* C version (1 diff) */
 
-/* keyboard_apply_report: Find the keyboard for report and queue modifier changes, releases and
- * presses. Return the saved queue status or a device error. */
+/*
+ * Find the keyboard for report and queue modifier changes, releases and presses. Return the saved
+ * queue status or a device error.
+ */
 s32 keyboard_apply_report(InputReport *report)
 {
     s32 index;
@@ -510,18 +527,17 @@ __asm__(
 #endif
 /* localdecomp:end keyboard_apply_report */
 
-extern InputState input_device_state;
-extern s32 func_001262A0(s32);
-extern s32 func_00126280(s32);
 
 /* localdecomp:start mouse_apply_report */
-/* mouse_apply_report: Decode buttons, motion and an optional wheel from report into the matching
- * mouse queue. Ignore unrelated report IDs and record device errors. */
+/*
+ * Decode buttons, motion and an optional wheel from report into the matching mouse queue. Ignore
+ * unrelated report IDs and record device errors.
+ */
 void mouse_apply_report(InputReport *report)
 {
     u8 *data = report->data;
     Mouse *mouse;
-    MouseEvent *event;
+    struct InputDeviceStateUnk4C8Events *event;
     s32 slotIndex;
 
     for (slotIndex = 0; slotIndex < input_device_state.mouseCount; slotIndex++) {
@@ -604,13 +620,11 @@ typedef struct {
     InputInitArgs init;
 } __attribute__((aligned(64))) InputRpcBuf;
 
-extern InputState input_device_state;
 extern InputRpcBuf input_rpc_buffer;
 extern char input_server_version_text[];
 extern char input_mismatch_text[];
 extern char input_patch_mismatch_text[];
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
-extern s32 func_001262A0(s32);
 extern s32 func_0011E718(const char *, ...);
 extern void input_signal_reply(void);
 extern s32 input_attach_keyboard(InputDevice *device);
@@ -620,8 +634,10 @@ extern void keyboard_apply_report(InputReport *report);
 extern void mouse_apply_report(InputReport *report);
 
 /* localdecomp:start input_negotiate_version */
-/* input_negotiate_version: Send the device limits and version 1.8.1 to the input service. Stop on
- * error or a major or minor mismatch. Warn if only the patch differs. */
+/*
+ * Send the device limits and version 1.8.1 to the input service. Stop on error or a major or minor
+ * mismatch. Warn if only the patch differs.
+ */
 void input_negotiate_version(void)
 {
     input_rpc_buffer.init.keyboards = input_device_state.keyboardCount;
@@ -650,8 +666,10 @@ void input_negotiate_version(void)
 }
 /* localdecomp:end input_negotiate_version */
 /* localdecomp:start input_poll_thread */
-/* updateDevices: Wait for the device list from the input service. Detach missing devices and
- * register keyboards and mice. */
+/*
+ * Wait for the device list from the input service. Detach missing devices and register keyboards
+ * and mice.
+ */
 static __inline__ void updateDevices(void)
 {
     s32 deviceIndex;
@@ -680,8 +698,10 @@ static __inline__ void updateDevices(void)
     }
 }
 
-/* input_poll_thread: Initialize input slots and poll the service forever. Refresh the device list
- * when its counts change and dispatch each batch of reports. */
+/*
+ * Initialize input slots and poll the service forever. Refresh the device list when its counts
+ * change and dispatch each batch of reports.
+ */
 void input_poll_thread(void)
 {
     s32 slotIndex;

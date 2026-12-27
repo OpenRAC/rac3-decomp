@@ -1,15 +1,8 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/gui_frame_build.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 text_get(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 text_get();
 extern s32 gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
 /* --- end of declarations from other files --- */
@@ -75,7 +68,7 @@ s32 gui_frame_build(s32 layer, s32 root_id, s32 image33_id, s32 image34_id, s32 
     }
     base = 0x590000;
     for (i = 0; i < 4; i++) {
-        id = i + (s32)base;
+        id = i + base;
         { s32 t = gui_sprite_create(id, 0x332299DE, 0, gui_frame_deco_x[i * 4], gui_frame_deco_y[i * 4], gui_frame_deco_width[i * 4], gui_frame_deco_height[i * 4]) != 0; ok = ok & t; }
         { s32 t = gui_sprite_set_sprite_by_id(id, 0xED5A) != 0; ok = ok & t; }
         { s32 t = gui_container_add(root_id, id) != 0; ok = ok & t; }

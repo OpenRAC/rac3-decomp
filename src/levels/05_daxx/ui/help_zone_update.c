@@ -4,15 +4,18 @@
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/05_daxx/ui/help_zone_update.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/daxx_records.h"
 
 /* localdecomp:start func_L05_00332598 */
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V4_332598;
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 hero_position[];
 extern u8 usage_records[];
 extern s32 play_time_ticks;
 __asm__(".extern D_001D4C38_sda, 4");
-extern s32 moby_set_state(u8 *, s32, s32);
+extern s32 moby_set_state(struct Moby *, s32, s32);
 extern s32 point_in_cuboid(u8 *, s32, s32);
 extern s32 help_show(s32, s32);
 extern s32 float_within(f32, f32, f32);
@@ -21,33 +24,33 @@ extern s32 float_within(f32, f32, f32);
    message 0xB7D, unless that was shown in the last 3000 frames or at least five times. After
    showing it, it waits until a counter of frames in which the hero moved passes 6000 before
    arming again. */
-void help_zone_update(u8 *self) {
+void help_zone_update(struct Moby *self) {
     u8 state;
-    u8 *help_record;
-    u8 *ratchet;
-    if (*(u8 **)(self + 0x68) == 0) {
+    struct HelpZoneHelpRecord *help_record;
+    struct Hero *ratchet;
+    if (self->pvar == 0) {
         return;
     }
-    state = self[0x20];
+    state = self->state;
     if (state == 0) {
         /* +0xF0 and +0x96 serve as scratch storage here: the hero's last position and the
            movement counter. */
-        *(u16 *)(self + 0x34) |= 0x100;
-        self[0x30] = 0xFF;
-        *(V4_332598 *)(self + 0xF0) = *(V4_332598 *)hero_position;
+        self->mode_flags |= 0x100;
+        self->update_dist = 0xFF;
+        *(vu0_v4 *)&self->rotation = *(vu0_v4 *)hero_position;
         moby_set_state(self, 1, -1);
     } else if (state == 1) {
-        if (point_in_cuboid(hero_position, *(s32 *)*(u8 **)(self + 0x68), 0) == 0) {
+        if (point_in_cuboid(hero_position, *(s32 *)self->pvar, 0) == 0) {
             goto tail;
         }
         help_record = usage_records;
-        if (*(u16 *)(help_record + 0x60) == 0) {
+        if (help_record->unk_60 == 0) {
             goto l670;
         }
-        if ((u32)((play_time_ticks * 5 + 2) / 6 - *(s32 *)(help_record + 0x64)) < 0xBB9) {
+        if ((u32)((play_time_ticks * 5 + 2) / 6 - help_record->unk_64) < 0xBB9) {
             goto tail;
         }
-        if (*(u16 *)(help_record + 0x60) >= 5) {
+        if (help_record->unk_60 >= 5) {
             goto tail;
         }
 l670:
@@ -57,24 +60,24 @@ l670:
         moby_set_state(self, 2, -1);
     } else if (state == 2) {
         f32 tolerance = 0.01f;
-        ratchet = hero;
-        self[0x95] = 1;
-        if (float_within(*(f32 *)(ratchet + 0x80), *(f32 *)(self + 0xF0), tolerance)) {
+        ratchet = &hero;
+        self->behavior = 1;
+        if (float_within(ratchet->pos.x, self->rotation.x, tolerance)) {
             /* A still hero cancels the increment made at the end of the frame. */
-            if (float_within(*(f32 *)(ratchet + 0x84), *(f32 *)(self + 0xF4), tolerance)) {
-                if (float_within(*(f32 *)(ratchet + 0x88), *(f32 *)(self + 0xF8), tolerance)) {
-                    if (*(u16 *)(self + 0x96) != 0) {
-                        *(u16 *)(self + 0x96) = *(u16 *)(self + 0x96) - 1;
+            if (float_within(ratchet->pos.y, self->rotation.y, tolerance)) {
+                if (float_within(ratchet->pos.z, self->rotation.z, tolerance)) {
+                    if (self->state_time != 0) {
+                        self->state_time = self->state_time - 1;
                     }
                 }
             }
         }
-        if (*(u16 *)(self + 0x96) >= 0x1771) {
+        if (self->state_time >= 0x1771) {
             moby_set_state(self, 1, -1);
         }
     }
 tail:
-    *(V4_332598 *)(self + 0xF0) = *(V4_332598 *)hero_position;
-    *(u16 *)(self + 0x96) = *(u16 *)(self + 0x96) + 1;
+    *(vu0_v4 *)&self->rotation = *(vu0_v4 *)hero_position;
+    self->state_time = self->state_time + 1;
 }
 /* localdecomp:end func_L05_00332598 */

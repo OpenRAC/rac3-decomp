@@ -4,5 +4,9 @@
 
 #undef mecha_tyhrranoid_remove
 #define mecha_tyhrranoid_remove func_L01_003A3EC8_003A4720
+#undef moby_damage_record
+#define moby_damage_record func_L01_00443828
+#undef sound_stop
+#define sound_stop func_L01_004AA878
 
 #endif

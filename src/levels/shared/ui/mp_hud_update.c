@@ -5,18 +5,16 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_hud_update.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_vehicles.h"
+#include "structs/globals_weapons.h"
+#include "structs/ui_types.h"
+#include "structs/mp_hero.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_00674398 */
-typedef union {
-    u8 b[8];
-    u32 w[2];
-    u16 h[4];
-} Buf_00674398;
 
-typedef struct {
-    u8 pad0[0x68];
-    s32 s68;
-} Z_00674398;
 
 typedef struct {
     u8 pad0[0x68];
@@ -25,106 +23,55 @@ typedef struct {
         s32 s3D4;
         u8 pad3D8[4];
         s32 s3DC;
-    } *p68;
+    } *unk_68;
 } Q_00674398;
 
 typedef struct {
     u8 pad0[0x2D0];
-    Q_00674398 *p2D0;
-    s32 s2D4;
-    s32 s2D8;
-    s32 s2DC;
+    Q_00674398 *unk_2D0;
+    s32 unk_2D4;
+    s32 unk_2D8;
+    s32 unk_2DC;
     u8 pad2E0[0x2FC - 0x2E0];
-    s16 h2FC;
+    s16 unk_2FC;
 } MpHudVehicle;
 
-typedef struct {
-    u8 pad0[0x1A4];
-    s32 s1A4;
-    u8 pad1A8[0x1C0 - 0x1A8];
-    s32 s1C0;
-    s32 s1C4;
-} MpHudPad;
 
 typedef struct {
     u8 pad0[0x19E4];
-    u8 b19E4;
+    u8 state;
     u8 pad19E5[0x1A32 - 0x19E5];
-    u8 b1A32[3];
+    u8 unk_1A32[3];
     u8 pad1A35[0x1A41 - 0x1A35];
-    u8 b1A41;
+    u8 unk_1A41;
     u8 pad1A42[0x1A52 - 0x1A42];
-    u8 b1A52[10];
+    u8 unk_1A52[10];
     u8 pad1A5C[0x24C9 - 0x1A5C];
-    u8 b24C9;
+    u8 player;
     u8 pad24CA[0x2514 - 0x24CA];
-    s32 s2514;
-    u8 b2518;
+    s32 unk_2514;
+    u8 unk_2518;
     u8 pad2519[0x2528 - 0x2519];
-    MpHudVehicle *p2528;
+    MpHudVehicle *vehicle;
     u8 pad252C[0x2534 - 0x252C];
-    MpHudPad *p2534;
+    MpHudPad *unk_2534;
     u8 pad2538[0x254C - 0x2538];
-    s32 s254C;
+    s32 vehicle_mode;
     u8 pad2550[0x44F0 - 0x2550];
-    u8 b44F0;
+    u8 unk_44F0;
 } MpHudHero;
 
-typedef struct {
-    u8 pad0[8];
-    u8 b8;
-    u8 pad9[0x12 - 9];
-    u16 h12;
-    u8 pad14[0x1E - 0x14];
-    s16 h1E;
-    u8 pad20;
-    s8 b21;
-    u8 pad22[0x80 - 0x22];
-} MpHudWeapon;
-
-typedef struct {
-    u8 pad0[0x108];
-    f32 f108[2];
-    u8 pad110[0x128 - 0x110];
-    f32 f128[2];
-    u8 pad130[0x148 - 0x130];
-    f32 f148[2];
-} MpHudTeamValues;
-
-typedef struct {
-    s32 s0;
-    u8 pad4[0x20C - 4];
-    MpHudTeamValues *p20C;
-    struct {
-        u8 pad0[8];
-        s32 s8;
-        s32 sC;
-    } *p210;
-} G_00674398;
-
-typedef struct {
-    u8 pad0[0x180];
-    s32 s180;
-    u8 pad184[0x198 - 0x184];
-    s8 b198;
-} MpHudMatchSettings;
-
-typedef struct {
-    u8 pad0[0x4D];
-    u8 b4D;
-    u8 pad4E[0x1F0 - 0x4E];
-} MpHudProfile;
 
 extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
-extern MpHudMatchSettings *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
-extern G_00674398 mp_score_table;
-extern MpHudWeapon mp_weapon_table[];
+extern struct MpScoreTable mp_score_table;
+extern struct MpWeaponTable mp_weapon_table[];
 extern u8 hero_weapon_bits_decode_table[];
 extern u8 hero_value_decode_table[];
 extern s32 mp_local_profile_indices[] __attribute__((section(".sdata")));
-extern MpHudProfile mp_player_profiles[];
+extern struct MpPlayerProfiles mp_player_profiles[];
 extern s32 mp_team_bar_flash_holds[2];
 extern s32 mp_team_bar_flash_timers[2];
 extern s32 mp_team_bar_flash_hold_frames;
@@ -159,7 +106,7 @@ extern void mp_splitscreen_filler_show_3p(s32);
 /* Reads the scrambled byte at qp; 0 when it was never set. */
 static inline u8 DecB_00674398(u8 *cell_ptr) {
     u8 *cell;
-    Buf_00674398 plain;
+    MpHudUpdateView plain;
     u32 low;
     u32 high;
     s32 seed;
@@ -192,7 +139,7 @@ static inline u8 DecB_00674398(u8 *cell_ptr) {
 /* Reads the scrambled 16-bit value at qp; 0 when it was never set. */
 static inline u16 DecH_00674398(u8 *cell_ptr) {
     u8 *cell;
-    Buf_00674398 plain;
+    MpHudUpdateView plain;
     u32 low;
     u32 high;
     s32 seed;
@@ -225,7 +172,7 @@ static inline u16 DecH_00674398(u8 *cell_ptr) {
 /* Reads the scrambled 32-bit value at qp; 0 when it was never set. */
 static inline u32 DecW_00674398(u8 *cell_ptr) {
     u8 *cell;
-    Buf_00674398 plain;
+    MpHudUpdateView plain;
     u32 low;
     u32 high;
     s32 seed;
@@ -268,11 +215,11 @@ void mp_hud_update(void) {
     for (i = 0; i < *mp_local_player_count; i++) {
         MpHudHero *ratchet;
         s32 held_weapon;
-        MpHudWeapon *weapon;
+        struct MpWeaponTable *weapon;
         MpHudVehicle *vehicle;
 
         ratchet = hero_local_get_00674398(i);
-        if (ratchet->b2518 != 0) {
+        if (ratchet->unk_2518 != 0) {
             mp_health_readout_show(0, ratchet);
             found = 1;
             continue;
@@ -282,7 +229,7 @@ void mp_hud_update(void) {
         if (held_weapon != -1) {
             weapon = &mp_weapon_table[held_weapon];
         }
-        vehicle = ratchet->p2528;
+        vehicle = ratchet->vehicle;
         if (vehicle != 0) {
             s32 x;
             s32 y;
@@ -290,103 +237,103 @@ void mp_hud_update(void) {
 
             y = 5;
             x = 0xED36;
-            if (vehicle->h2FC == 1) {
+            if (vehicle->unk_2FC == 1) {
                 x = 0xED37;
-                if (ratchet->s254C == 5 || ratchet->s254C == 3) {
+                if (ratchet->vehicle_mode == 5 || ratchet->vehicle_mode == 3) {
                     y = 8;
-                    z = vehicle->p2D0->p68->s3D4;
+                    z = vehicle->unk_2D0->unk_68->s3D4;
                 } else {
-                    z = vehicle->p2D0->p68->s3DC;
+                    z = vehicle->unk_2D0->unk_68->s3DC;
                 }
-            } else if (vehicle->h2FC == 2) {
+            } else if (vehicle->unk_2FC == 2) {
                 x = 0xED4B;
                 z = 5;
             } else {
                 z = 5;
             }
-            mp_hud_text_line_set(x, 0, 0, ratchet->b24C9);
-            mp_hud_text_line_set(-1, 0, 1, ratchet->b24C9);
-            mp_hud_ammo_counter_set(z, y, ratchet->b24C9);
-            mp_weapon_hud_keep_alive(ratchet->b24C9, 8);
+            mp_hud_text_line_set(x, 0, 0, ratchet->player);
+            mp_hud_text_line_set(-1, 0, 1, ratchet->player);
+            mp_hud_ammo_counter_set(z, y, ratchet->player);
+            mp_weapon_hud_keep_alive(ratchet->player, 8);
             mp_health_readout_show(8, ratchet);
-            mp_hud_button_prompt_show(x, ratchet->p2528->s2D8 != 0, ratchet->p2528->s2DC != 0);
+            mp_hud_button_prompt_show(x, ratchet->vehicle->unk_2D8 != 0, ratchet->vehicle->unk_2DC != 0);
         } else if (weapon != 0) {
             for (k = 0; k < 3; k++) {
-                if ((v = DecB_00674398(&ratchet->b1A32[k])) != 0) {
-                    MpHudWeapon *e2;
+                if ((v = DecB_00674398(&ratchet->unk_1A32[k])) != 0) {
+                    struct MpWeaponTable *e2;
 
                     if (hero_weapon_upgraded_mp(ratchet, v)) {
-                        e2 = &mp_weapon_table[mp_weapon_table[v].b21];
+                        e2 = &mp_weapon_table[mp_weapon_table[v].mp_weapon_index2];
                     } else {
                         e2 = &mp_weapon_table[v];
                     }
-                    mp_hud_text_line_set(e2->h12, ((s16)DecH_00674398(&ratchet->b1A41) >> v) & 1, k, ratchet->b24C9);
+                    mp_hud_text_line_set(e2->text_id, ((s16)DecH_00674398(&ratchet->unk_1A41) >> v) & 1, k, ratchet->player);
                     if (k == 0) {
                         if (v != 9) {
                             s16 w;
-                            MpHudWeapon *e3;
+                            struct MpWeaponTable *e3;
 
-                            w = DecH_00674398(&ratchet->b1A52[v]);
+                            w = DecH_00674398(&ratchet->unk_1A52[v]);
                             if (hero_weapon_upgraded_mp(ratchet, v)) {
-                                e3 = &mp_weapon_table[mp_weapon_table[v].b21];
+                                e3 = &mp_weapon_table[mp_weapon_table[v].mp_weapon_index2];
                             } else {
                                 e3 = &mp_weapon_table[v];
                             }
-                            mp_hud_ammo_counter_set(w, e3->h1E, ratchet->b24C9);
+                            mp_hud_ammo_counter_set(w, e3->enabled, ratchet->player);
                         }
                         mp_hud_weapon_upgrade_gauge_set(v, ratchet);
-                        if (mp_weapon_table[held_weapon].b8 != 0 || held_weapon == 12) {
-                            mp_weapon_hud_keep_alive(ratchet->b24C9, 8);
+                        if (mp_weapon_table[held_weapon].unk_08 != 0 || held_weapon == 12) {
+                            mp_weapon_hud_keep_alive(ratchet->player, 8);
                         }
                     }
                 } else {
-                    mp_hud_text_line_set(0, 0, k, ratchet->b24C9);
+                    mp_hud_text_line_set(0, 0, k, ratchet->player);
                 }
             }
         }
-        if (ratchet->s2514 == 0) {
-            if (ratchet->p2534->s1A4 & 0x200) {
-                if ((DecW_00674398(&ratchet->b19E4) ^ 0x31) != 0) {
-                    ratchet->s2514 = 300;
+        if (ratchet->unk_2514 == 0) {
+            if (ratchet->unk_2534->pressed & 0x200) {
+                if ((DecW_00674398(&ratchet->state) ^ 0x31) != 0) {
+                    ratchet->unk_2514 = 300;
                 }
             }
         }
-        if (ratchet->b2518 == 0) {
-            MpHudProfile *r;
+        if (ratchet->unk_2518 == 0) {
+            struct MpPlayerProfiles *r;
             s32 t;
             s32 flag;
 
-            if (ratchet->s2514 > 0) {
-                mp_health_readout_show(ratchet->s2514, ratchet);
-                ratchet->s2514 = 0;
+            if (ratchet->unk_2514 > 0) {
+                mp_health_readout_show(ratchet->unk_2514, ratchet);
+                ratchet->unk_2514 = 0;
             }
-            t = mp_local_profile_indices[ratchet->b24C9];
+            t = mp_local_profile_indices[ratchet->player];
             r = mp_player_profiles;
             flag = 0;
-            switch (r[t].b4D) {
+            switch (r[t].name[48]) {
             case 0:
-                flag = (ratchet->p2534->s1C4 >> 8) & 1;
+                flag = (ratchet->unk_2534->menu_pressed >> 8) & 1;
                 break;
             case 1:
-                flag = (ratchet->p2534->s1C4 >> 10) & 1;
+                flag = (ratchet->unk_2534->menu_pressed >> 10) & 1;
                 break;
             case 2:
-                flag = (*(unsigned long *)&ratchet->p2534->s1C0 & 0x50000000000) != 0;
+                flag = (*(unsigned long *)&ratchet->unk_2534->menu_held & 0x50000000000) != 0;
                 break;
             }
             if (flag) {
-                ratchet->b44F0 = 8;
-                if (ratchet->p2534->s1C4 & 0x100) {
+                ratchet->unk_44F0 = 8;
+                if (ratchet->unk_2534->menu_pressed & 0x100) {
                     overlay_set_second_flag_mp(i, (overlay_get_second_flag_mp(i) ^ 1) & 0xFF);
                 }
-            } else if (fast_subtract_rotations_cf(&ratchet->b44F0) == 2) {
-                if (ratchet->p2534->s1C0 & 0x400) {
+            } else if (fast_subtract_rotations_cf(&ratchet->unk_44F0) == 2) {
+                if (ratchet->unk_2534->menu_held & 0x400) {
                     overlay_set_second_flag_mp(i, (overlay_get_second_flag_mp(i) ^ 1) & 0xFF);
                 }
             }
             if (overlay_is_requested_mp(i) == 0) {
                 mp_radar_keep_alive(i, 10);
-                if (mp_score_table.s0 != -1) {
+                if (mp_score_table.unk_00 != -1) {
                     mp_match_timer_keep_alive(i, 10);
                 }
             } else {
@@ -395,17 +342,17 @@ void mp_hud_update(void) {
         }
     }
     show_bars = 1;
-    if (mp_match_settings_ptr->s180 == 0) {
+    if (mp_match_settings_ptr->mode == 0) {
         for (j = 0; j < 2; j++) {
-            if (mp_score_table.p20C->f128[j] != mp_score_table.p20C->f148[j]) {
+            if (mp_score_table.tbl->unk_128[j] != mp_score_table.tbl->unk_148[j]) {
                 mp_team_bar_flash_holds[j] = (mp_team_bar_flash_hold_frames * 5 + 2) / 6;
-                mp_score_table.p20C->f128[j] = mp_score_table.p20C->f148[j];
+                mp_score_table.tbl->unk_128[j] = mp_score_table.tbl->unk_148[j];
             }
             if (mp_team_bar_flash_holds[j] > 0 && mp_team_bar_flash_timers[j] <= 0) {
                 mp_team_bar_flash_timers[j] = (mp_team_bar_flash_frames * 5 + 2) / 6;
             }
             bar_flashes[j] = mp_team_bar_flash_timers[j] / ((mp_team_bar_flash_frames * 5 + 2) / 6);
-            bar_fractions[j] = mp_score_table.p20C->f128[j] / mp_score_table.p20C->f108[j];
+            bar_fractions[j] = mp_score_table.tbl->unk_128[j] / mp_score_table.tbl->unk_108[j];
             if (bar_fractions[j] > 1.0f) {
                 bar_fractions[j] = 1.0f;
             }
@@ -415,21 +362,21 @@ void mp_hud_update(void) {
             timer_tick(&mp_team_bar_flash_timers[j]);
             timer_tick(&mp_team_bar_flash_holds[j]);
         }
-    } else if (mp_match_settings_ptr->s180 == 1) {
+    } else if (mp_match_settings_ptr->mode == 1) {
         f32 f;
         f32 x;
 
         f = 3.0f;
-        if (mp_match_settings_ptr->b198 > 0) {
-            f = mp_match_settings_ptr->b198;
+        if (mp_match_settings_ptr->options.capture_limit > 0) {
+            f = mp_match_settings_ptr->options.capture_limit;
         } else {
-            x = mp_score_table.p210->s8;
+            x = mp_score_table.unk_210->unk_08;
             f = x < f ? f : x;
-            x = mp_score_table.p210->sC;
+            x = mp_score_table.unk_210->unk_0C;
             f = x < f ? f : x;
         }
-        bar_fractions[0] = mp_score_table.p210->s8 / f;
-        bar_fractions[1] = mp_score_table.p210->sC / f;
+        bar_fractions[0] = mp_score_table.unk_210->unk_08 / f;
+        bar_fractions[1] = mp_score_table.unk_210->unk_0C / f;
         bar_flashes[0] = 0.0f;
         bar_flashes[1] = 0.0f;
         if (bar_fractions[0] > 1.0f) {
@@ -457,7 +404,7 @@ void mp_hud_update(void) {
     } else if (*mp_local_player_count == 3) {
         mp_splitscreen_filler_show_3p(10);
     }
-    if (mp_score_table.s0 != -1 && (found == 0 || *mp_local_player_count == 2) && *mp_local_player_count < 3) {
+    if (mp_score_table.unk_00 != -1 && (found == 0 || *mp_local_player_count == 2) && *mp_local_player_count < 3) {
         mp_match_timer_keep_alive(0, 10);
     } else {
         mp_match_timer_dismiss();
@@ -470,27 +417,14 @@ typedef struct {
     u8 pad0[0x18A0];
     u8 arr[4][0xB50];
 } MpQuickSelectDrawMenus;
-typedef struct {
-    u8 pad0[0x1FCA8];
-    MpQuickSelectDrawMenus rooms;
-} MpQuickSelectDrawGui;
-typedef struct {
-    u8 pad0[0x2544];
-    s32 f2544;
-} MpQuickSelectDrawHero;
-typedef struct {
-    s32 f0;
-    u8 pad4[0x18];
-} MpQuickSelectRequestSlot;
 __asm__(".extern D_L39_002464D4, 4");
 __asm__(".extern D_L39_002464D8, 4");
 extern s32 split_screen_view_index;
-extern s32 *mp_local_player_count;
-extern MpQuickSelectDrawGui *mp_hud_gui;
-extern MpQuickSelectRequestSlot mp_request_slots[];
+extern struct MpHudGui *mp_hud_gui;
+extern struct MpRequestSlots mp_request_slots[];
 extern s32 mp_quick_select_extra_x;
 extern s32 mp_quick_select_extra_y;
-extern MpQuickSelectDrawHero *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void quick_select_layout_mp(void *);
 extern void quick_l39_select_draw_mp(void *, s32);
 extern u32 hud_player_panel_alpha(void *);
@@ -499,7 +433,7 @@ extern void mp_radial_menu_draw(void *, s32, s32, s32, u32);
 /* Draw callback for the quick select menus: lays them out in split screen, draws the current
    player's and, for a single player, its extra part. Returns 0. */
 s32 mp_quick_select_draw(void) {
-    MpQuickSelectDrawHero *ratchet = hero_local_get(split_screen_view_index);
+    struct MpHero *ratchet = hero_local_get(split_screen_view_index);
     s32 i;
     u32 color;
     MpQuickSelectDrawMenus *menus;
@@ -512,7 +446,7 @@ s32 mp_quick_select_draw(void) {
     }
     current_menus = &mp_hud_gui->rooms;
     quick_l39_select_draw_mp(&current_menus->arr[split_screen_view_index], split_screen_view_index);
-    if (mp_request_slots[ratchet->f2544].f0 == 0) {
+    if (mp_request_slots[ratchet->player_index].unk_00 == 0) {
         if (*mp_local_player_count == 1) {
             menus = &mp_hud_gui->rooms;
             color = hud_player_panel_alpha(&menus->arr[split_screen_view_index]);
@@ -524,25 +458,20 @@ s32 mp_quick_select_draw(void) {
 /* localdecomp:end func_L39_00674E08 */
 
 /* localdecomp:start func_L39_00674F50 */
-typedef union Buf_00674F50 {
-    u8 b[8];
-    u32 w[2];
-    u16 h[4];
-} Buf_00674F50;
 
 typedef struct MpQuickSelectFillHero {
     u8 pad0[0x1A11];
-    u8 b1A11;
+    u8 unk_1A11;
     u8 pad1A12[0x1A40 - 0x1A12];
-    u8 b1A40;
+    u8 cell;
     u8 pad1A41[0x24C9 - 0x1A41];
-    u8 b24C9;
+    u8 unk_24C9;
 } MpQuickSelectFillHero;
 
 typedef struct MpQuickSelectFillEntry {
-    s32 w0;
+    s32 unk_00;
     u8 pad4[0x14];
-    s32 w18;
+    s32 unk_18;
 } MpQuickSelectFillEntry;
 
 typedef struct MpQuickSelectFillPage {
@@ -558,7 +487,6 @@ extern s32 quick_select_page_mp[] __attribute__((section(".sdata")));
 extern u8 quick_select_second_page_timers_mp[] __attribute__((section(".sdata")));
 extern s32 mp_quick_select_page_lists[] __attribute__((section(".sdata")));
 extern MpQuickSelectFillPage mp_quick_select_entries[];
-extern u8 hero_weapon_bits_decode_table[];
 extern u16 mp_weapon_icon_id_1[];
 extern u16 mp_weapon_icon_id_2[];
 extern u16 mp_weapon_icon_id_3[];
@@ -572,7 +500,7 @@ extern u16 mp_weapon_icon_id_12[];
 
 /* Reads the scrambled 16-bit value at q; 0 when it was never set. */
 static __inline__ u16 Dec2_00674F50(u8 *cell) {
-    Buf_00674F50 plain;
+    MpHudUpdateView plain;
     u32 low;
     u32 high;
     s32 seed;
@@ -602,7 +530,7 @@ static __inline__ u16 Dec2_00674F50(u8 *cell) {
    page of gadgets and other entries. */
 void mp_quick_select_fill(u8 *hero_ptr) {
     MpQuickSelectFillHero *ratchet = (MpQuickSelectFillHero *)hero_ptr;
-    s32 player = ratchet->b24C9;
+    s32 player = ratchet->unk_24C9;
     s32 j;
     unsigned long owned;
 
@@ -610,67 +538,67 @@ void mp_quick_select_fill(u8 *hero_ptr) {
     mp_quick_select_slot_pages[player] = &mp_quick_select_page_lists[player];
     quick_select_slot_count_mp[0] = 8;
     for (j = 0; j < 8; j++) {
-        mp_quick_select_entries[player].e[j].w0 = 0;
-        mp_quick_select_entries[player].e[j].w18 = 0;
+        mp_quick_select_entries[player].e[j].unk_00 = 0;
+        mp_quick_select_entries[player].e[j].unk_18 = 0;
     }
     if (quick_select_second_page_timers_mp[player] != 0) {
-        if ((Dec2_00674F50(&ratchet->b1A40) >> 11) & 1) {
-            mp_quick_select_entries[player].e[0].w0 = mp_weapon_icon_id_11[0];
-            mp_quick_select_entries[player].e[0].w18 = 11;
+        if ((Dec2_00674F50(&ratchet->cell) >> 11) & 1) {
+            mp_quick_select_entries[player].e[0].unk_00 = mp_weapon_icon_id_11[0];
+            mp_quick_select_entries[player].e[0].unk_18 = 11;
         }
-        if ((Dec2_00674F50(&ratchet->b1A40) >> 12) & 1) {
-            mp_quick_select_entries[player].e[1].w0 = mp_weapon_icon_id_12[0];
-            mp_quick_select_entries[player].e[1].w18 = 12;
+        if ((Dec2_00674F50(&ratchet->cell) >> 12) & 1) {
+            mp_quick_select_entries[player].e[1].unk_00 = mp_weapon_icon_id_12[0];
+            mp_quick_select_entries[player].e[1].unk_18 = 12;
         }
-        mp_quick_select_entries[player].e[2].w0 = 0xED49;
-        mp_quick_select_entries[player].e[2].w18 = -2;
-        mp_quick_select_entries[player].e[4].w0 = 0xED4C;
-        mp_quick_select_entries[player].e[4].w18 = -4;
-        if (ratchet->b1A11 != 0) {
-            mp_quick_select_entries[player].e[5].w0 = 0xED3A;
-            mp_quick_select_entries[player].e[5].w18 = -1;
+        mp_quick_select_entries[player].e[2].unk_00 = 0xED49;
+        mp_quick_select_entries[player].e[2].unk_18 = -2;
+        mp_quick_select_entries[player].e[4].unk_00 = 0xED4C;
+        mp_quick_select_entries[player].e[4].unk_18 = -4;
+        if (ratchet->unk_1A11 != 0) {
+            mp_quick_select_entries[player].e[5].unk_00 = 0xED3A;
+            mp_quick_select_entries[player].e[5].unk_18 = -1;
         }
-        mp_quick_select_entries[player].e[6].w0 = 0xED4E;
-        mp_quick_select_entries[player].e[6].w18 = -3;
+        mp_quick_select_entries[player].e[6].unk_00 = 0xED4E;
+        mp_quick_select_entries[player].e[6].unk_18 = -3;
     } else {
-        owned = Dec2_00674F50(&ratchet->b1A40);
+        owned = Dec2_00674F50(&ratchet->cell);
         if (((owned >> 1) & 1) == 1) {
-            mp_quick_select_entries[player].e[0].w0 = mp_weapon_icon_id_1[0];
-            mp_quick_select_entries[player].e[0].w18 = 1;
+            mp_quick_select_entries[player].e[0].unk_00 = mp_weapon_icon_id_1[0];
+            mp_quick_select_entries[player].e[0].unk_18 = 1;
         }
-        owned = Dec2_00674F50(&ratchet->b1A40);
+        owned = Dec2_00674F50(&ratchet->cell);
         if (((owned >> 5) & 1) == 1) {
-            mp_quick_select_entries[player].e[1].w0 = mp_weapon_icon_id_5[0];
-            mp_quick_select_entries[player].e[1].w18 = 5;
+            mp_quick_select_entries[player].e[1].unk_00 = mp_weapon_icon_id_5[0];
+            mp_quick_select_entries[player].e[1].unk_18 = 5;
         }
-        owned = Dec2_00674F50(&ratchet->b1A40);
+        owned = Dec2_00674F50(&ratchet->cell);
         if (((owned >> 4) & 1) == 1) {
-            mp_quick_select_entries[player].e[2].w0 = mp_weapon_icon_id_4[0];
-            mp_quick_select_entries[player].e[2].w18 = 4;
+            mp_quick_select_entries[player].e[2].unk_00 = mp_weapon_icon_id_4[0];
+            mp_quick_select_entries[player].e[2].unk_18 = 4;
         }
-        owned = Dec2_00674F50(&ratchet->b1A40);
+        owned = Dec2_00674F50(&ratchet->cell);
         if (((owned >> 7) & 1) == 1) {
-            mp_quick_select_entries[player].e[3].w0 = mp_weapon_icon_id_7[0];
-            mp_quick_select_entries[player].e[3].w18 = 7;
+            mp_quick_select_entries[player].e[3].unk_00 = mp_weapon_icon_id_7[0];
+            mp_quick_select_entries[player].e[3].unk_18 = 7;
         }
-        owned = Dec2_00674F50(&ratchet->b1A40);
+        owned = Dec2_00674F50(&ratchet->cell);
         if (((owned >> 2) & 1) == 1) {
-            mp_quick_select_entries[player].e[4].w0 = mp_weapon_icon_id_2[0];
-            mp_quick_select_entries[player].e[4].w18 = 2;
+            mp_quick_select_entries[player].e[4].unk_00 = mp_weapon_icon_id_2[0];
+            mp_quick_select_entries[player].e[4].unk_18 = 2;
         }
-        owned = Dec2_00674F50(&ratchet->b1A40);
+        owned = Dec2_00674F50(&ratchet->cell);
         if (((owned >> 6) & 1) == 1) {
-            mp_quick_select_entries[player].e[5].w0 = mp_weapon_icon_id_6[0];
-            mp_quick_select_entries[player].e[5].w18 = 6;
+            mp_quick_select_entries[player].e[5].unk_00 = mp_weapon_icon_id_6[0];
+            mp_quick_select_entries[player].e[5].unk_18 = 6;
         }
-        owned = Dec2_00674F50(&ratchet->b1A40);
+        owned = Dec2_00674F50(&ratchet->cell);
         if (((owned >> 3) & 1) == 1) {
-            mp_quick_select_entries[player].e[6].w0 = mp_weapon_icon_id_3[0];
-            mp_quick_select_entries[player].e[6].w18 = 3;
+            mp_quick_select_entries[player].e[6].unk_00 = mp_weapon_icon_id_3[0];
+            mp_quick_select_entries[player].e[6].unk_18 = 3;
         }
-        if ((Dec2_00674F50(&ratchet->b1A40) >> 9) & 1) {
-            mp_quick_select_entries[player].e[7].w0 = mp_weapon_icon_id_9[0];
-            mp_quick_select_entries[player].e[7].w18 = 9;
+        if ((Dec2_00674F50(&ratchet->cell) >> 9) & 1) {
+            mp_quick_select_entries[player].e[7].unk_00 = mp_weapon_icon_id_9[0];
+            mp_quick_select_entries[player].e[7].unk_18 = 9;
         }
     }
 }

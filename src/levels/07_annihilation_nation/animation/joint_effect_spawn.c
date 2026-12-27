@@ -2,9 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L07_00473C80 */
-typedef struct V_00473C80 { f32 x, y, z, w; } __attribute__((aligned(16))) V_00473C80;
 typedef struct JointEffectData {
     void *owner;
     f32 size_start, size_end;
@@ -20,7 +20,7 @@ typedef struct JointEffectParticle {
     u8 spin, render2;
     s16 life;
     f32 size;
-    V_00473C80 pos;
+    vu0_v4 pos;
     JointEffectData data;
 } JointEffectParticle;
 
@@ -35,8 +35,8 @@ extern u8 *particle_texture_lists_l07[];
    axis. size, color, opacity, lifetime and fade come from the arguments. Returns the particle,
    or 0. */
 JointEffectParticle *joint_effect_spawn(void *owner, u8 joint, f32 size_start, f32 size_end, f32 offset, u32 rgba, u8 alpha, s16 life, s16 fade, u8 axis, s32 table, s32 index) {
-    V_00473C80 matrix[4];
-    V_00473C80 delta;
+    vu0_v4 matrix[4];
+    vu0_v4 delta;
     JointEffectParticle *effect;
     JointEffectData *data;
     if (owner == 0) return 0;

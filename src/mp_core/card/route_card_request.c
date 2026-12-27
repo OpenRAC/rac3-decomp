@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 extern s32 mp_card_dialog_flags;
@@ -11,8 +8,10 @@ extern s32 mp_card_dialog_state;
 extern s32 mp_first_card_type[];
 
 /* localdecomp:start mp_route_card_request */
-/* mp_route_card_request: Select a load, save or rescan state. Pending message requests take
-   precedence over the card type check. */
+/*
+ * Select a load, save or rescan state. Pending message requests take precedence over the card type
+ * check.
+ */
 void mp_route_card_request(void) {
     s32 cardType;
 

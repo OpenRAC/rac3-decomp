@@ -1,40 +1,13 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/libc/quorem.h"
+#include "structs/libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 116F80.c's earlier functions */
-extern void libc_raise(s32);
-extern void program_terminate(s32) __attribute__((noreturn));
 
-typedef struct AssertReent {
-    u8 pad0[0xC];
-    void *err;
-} AssertReent;
-extern void *libc_impure_ptr[];
-extern char libc_assert_format[];
-extern s32 libc_fprintf(void *, char *, ...);
-extern void libc_abort(void);
-
-/* declarations of 116FD0.c's earlier functions */
-typedef struct AtexitBlock {
-    struct AtexitBlock *next;
-    s32 ind;
-    void (*fns[32])(void);
-} AtexitBlock;
-typedef struct {
-    u8 pad148[0x148];
-    AtexitBlock *atexit;
-    AtexitBlock atexit0;
-} AtexitReent;
-extern void *libc_impure_ptr[];
-extern void *libc_malloc(u32);
-
-extern long libc_strtol(s32, s32, s32);
-
-extern s32 func_0011A160();
 
 /* localdecomp:start func_00117170 */
 extern s32 libc_errno;
@@ -52,14 +25,6 @@ s32 libc_close_r(s32 *reent, s32 fd) {
 /* localdecomp:end func_00117170 */
 
 /* localdecomp:start func_001171C8 */
-typedef struct LibcBigint {
-    struct LibcBigint *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} LibcBigint;
 extern s32 libc_bigint_compare(LibcBigint *, LibcBigint *);
 
 /* Divides big integer b by divisor, leaving the remainder in b and returning the quotient, which
@@ -94,8 +59,8 @@ s32 quorem(LibcBigint *b, LibcBigint *divisor)
             borrow = y >> 16;
             z = (*bx >> 16) - (zs & 0xFFFF) + borrow;
             borrow = z >> 16;
-            ((u16 *)bx)[1] = (u16)z;
-            ((u16 *)bx)[0] = (u16)y;
+            ((u16 *)bx)[1] = z;
+            ((u16 *)bx)[0] = y;
             bx++;
         } while (sx <= sxe);
         if (!*bxe) {
@@ -121,8 +86,8 @@ s32 quorem(LibcBigint *b, LibcBigint *divisor)
             borrow = y >> 16;
             z = (*bx >> 16) - (zs & 0xFFFF) + borrow;
             borrow = z >> 16;
-            ((u16 *)bx)[1] = (u16)z;
-            ((u16 *)bx)[0] = (u16)y;
+            ((u16 *)bx)[1] = z;
+            ((u16 *)bx)[0] = y;
             bx++;
         } while (sx <= sxe);
         bx = b->x;
@@ -167,7 +132,7 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
     extern struct Bigint_0011AA60 *bigint_shift_left();
     extern struct Bigint_0011AC20 *bigint_difference();
     extern s32 bigint_leading_zeros();
-    extern void *func_0011A0B0();
+    extern void *mem_copy();
     s32 bbits, b2, b5, be, dig, i, ieps, ilim, ilim0, ilim1, j, j1, k, k0,
         k_check, leftright, m2, m5, s2, s5, spec_case, try_quick;
     DtoaDouble d, d2, eps;
@@ -181,7 +146,7 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
     d.d = value;
 
     if (reent->result) {
-        reent->result->k = reent->result_k;
+        reent->result->result_k = reent->result_k;
         reent->result->maxwds = 1 << reent->result_k;
         _Bfree(reent, reent->result);
         reent->result = 0;
@@ -295,7 +260,7 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
     for (reent->result_k = 0; sizeof(LibcBigint) - sizeof(u32) + j <= i; j <<= 1) {
         reent->result_k++;
     }
-    reent->result = (LibcBigint *)bigint_alloc(reent, reent->result_k);
+    reent->result = bigint_alloc(reent, reent->result_k);
     s = s0 = (char *)reent->result;
 
     if (ilim >= 0 && ilim <= 14 && try_quick) {
@@ -355,7 +320,7 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
             for (i = 0;;) {
                 L = d.d;
                 d.d -= L;
-                *s++ = '0' + (s32)L;
+                *s++ = '0' + L;
                 if (d.d < eps.d) {
                     goto ret1;
                 }
@@ -373,7 +338,7 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
             for (i = 1;; i++, d.d *= 10.) {
                 L = d.d;
                 d.d -= L;
-                *s++ = '0' + (s32)L;
+                *s++ = '0' + L;
                 if (i == ilim) {
                     if (d.d > 0.5 + eps.d) {
                         goto bump_up;
@@ -406,7 +371,7 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
         for (i = 1;; i++) {
             L = d.d / ds;
             d.d -= L * ds;
-            *s++ = '0' + (s32)L;
+            *s++ = '0' + L;
             if (i == ilim) {
                 d.d += d.d;
                 if (d.d > ds || (d.d == ds && L & 1)) {
@@ -462,21 +427,21 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
     if (b5 > 0) {
         if (leftright) {
             if (m5 > 0) {
-                mhi = (LibcBigint *)bigint_pow5_multiply(reent, mhi, m5);
+                mhi = bigint_pow5_multiply(reent, mhi, m5);
                 b1 = (LibcBigint *)bigint_multiply(reent, mhi, b);
                 _Bfree(reent, b);
                 b = b1;
             }
             if ((j = b5 - m5) != 0) {
-                b = (LibcBigint *)bigint_pow5_multiply(reent, b, j);
+                b = bigint_pow5_multiply(reent, b, j);
             }
         } else {
-            b = (LibcBigint *)bigint_pow5_multiply(reent, b, b5);
+            b = bigint_pow5_multiply(reent, b, b5);
         }
     }
     S = (LibcBigint *)int_to_bigint(reent, 1);
     if (s5 > 0) {
-        S = (LibcBigint *)bigint_pow5_multiply(reent, S, s5);
+        S = bigint_pow5_multiply(reent, S, s5);
     }
 
     spec_case = 0;
@@ -511,15 +476,15 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
     if (k_check) {
         if (libc_bigint_compare(b, S) < 0) {
             k--;
-            b = (LibcBigint *)bigint_multadd(reent, b, 10, 0);
+            b = bigint_multadd(reent, b, 10, 0);
             if (leftright) {
-                mhi = (LibcBigint *)bigint_multadd(reent, mhi, 10, 0);
+                mhi = bigint_multadd(reent, mhi, 10, 0);
             }
             ilim = ilim1;
         }
     }
     if (ilim <= 0 && mode > 2) {
-        if (ilim < 0 || libc_bigint_compare(b, S = (LibcBigint *)bigint_multadd(reent, S, 5, 0)) <= 0) {
+        if (ilim < 0 || libc_bigint_compare(b, S = bigint_multadd(reent, S, 5, 0)) <= 0) {
         no_digits:
             k = -1 - ndigits;
             goto ret;
@@ -536,8 +501,8 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
 
         mlo = mhi;
         if (spec_case) {
-            mhi = (LibcBigint *)bigint_alloc(reent, mhi->k);
-            func_0011A0B0((char *)&mhi->sign, (char *)&mlo->sign, mlo->wds * sizeof(s32) + 2 * sizeof(int));
+            mhi = bigint_alloc(reent, mhi->result_k);
+            mem_copy(&mhi->sign, &mlo->sign, mlo->wds * sizeof(s32) + 2 * sizeof(int));
             mhi = (LibcBigint *)bigint_shift_left(reent, mhi, 1);
         }
 
@@ -581,12 +546,12 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
             if (i == ilim) {
                 break;
             }
-            b = (LibcBigint *)bigint_multadd(reent, b, 10, 0);
+            b = bigint_multadd(reent, b, 10, 0);
             if (mlo == mhi) {
-                mlo = mhi = (LibcBigint *)bigint_multadd(reent, mhi, 10, 0);
+                mlo = mhi = bigint_multadd(reent, mhi, 10, 0);
             } else {
-                mlo = (LibcBigint *)bigint_multadd(reent, mlo, 10, 0);
-                mhi = (LibcBigint *)bigint_multadd(reent, mhi, 10, 0);
+                mlo = bigint_multadd(reent, mlo, 10, 0);
+                mhi = bigint_multadd(reent, mhi, 10, 0);
             }
         }
     } else {
@@ -595,7 +560,7 @@ char *libc_dtoa_r(DtoaReent *reent, double value, s32 mode, s32 ndigits, s32 *de
             if (i >= ilim) {
                 break;
             }
-            b = (LibcBigint *)bigint_multadd(reent, b, 10, 0);
+            b = bigint_multadd(reent, b, 10, 0);
         }
     }
 

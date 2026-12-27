@@ -16,6 +16,74 @@
 #define final_boss_death_count_snapshot_d D_L20_001E2698_d
 #undef final_boss_game_camera_003D0910
 #define final_boss_game_camera_003D0910 D_L20_001E2E80_003D0910
+#undef point_in_cuboid
+#define point_in_cuboid fe_func_00382380
+#undef rand_below
+#define rand_below fe_func_00382468
+#undef rand_int
+#define rand_int fe_func_00382498
+#undef rand_range_front
+#define rand_range_front fe_func_003824E0
+#undef rand_angle_front
+#define rand_angle_front fe_func_00382538
+#undef rand_direction_front
+#define rand_direction_front fe_func_00382580
+#undef timer_tick
+#define timer_tick fe_func_0038CAD0
+#undef timer_tick_short_003D0910
+#define timer_tick_short_003D0910 fe_func_0038CB00_003D0910
+#undef vec_scale
+#define vec_scale fe_func_0038CE20
+#undef vec_length_xy_003D0910
+#define vec_length_xy_003D0910 fe_func_0038CED8_003D0910
+#undef vec_distance_xy
+#define vec_distance_xy fe_func_0038CF38
+#undef vec_set_length_003D0910
+#define vec_set_length_003D0910 fe_func_0038CF68_003D0910
+#undef fast_cos_front
+#define fast_cos_front fe_func_0038D098
+#undef fast_sin_front
+#define fast_sin_front fe_func_0038D0B0
+#undef fast_atan2_front
+#define fast_atan2_front fe_func_0038D160
+#undef quat_rotate_vec
+#define quat_rotate_vec fe_func_0038D850
+#undef vec_rotate_axis_front
+#define vec_rotate_axis_front fe_func_0038D890
+#undef angle_add_front
+#define angle_add_front fe_func_0038DAB8
+#undef angle_sub
+#define angle_sub fe_func_0038DB00
+#undef angle_between
+#define angle_between fe_func_0038DBA0
+#undef popup_queue_push
+#define popup_queue_push fe_func_00392B20
+#undef popup_queue_show_next
+#define popup_queue_show_next fe_func_00392C78
+#undef sound_stop_front
+#define sound_stop_front fe_func_003A4F28
+#undef moby_play_sound
+#define moby_play_sound fe_func_003A52A0
+#undef moby_spawn_003D0910
+#define moby_spawn_003D0910 fe_func_003C24B0_003D0910
+#undef moby_remove_003D0910
+#define moby_remove_003D0910 fe_func_003C2880_003D0910
+#undef moby_joint_matrix
+#define moby_joint_matrix fe_func_003C2EC0
+#undef moby_point_position
+#define moby_point_position fe_func_003C2F58
+#undef moby_anim_cut
+#define moby_anim_cut fe_func_003C3938
+#undef moby_anim_blend
+#define moby_anim_blend fe_func_003C3A10
+#undef raycast_down_height_front
+#define raycast_down_height_front fe_func_003C3D30
+#undef approach_eased
+#define approach_eased fe_func_003C41A0
+#undef quaternion_from_axis_angle
+#define quaternion_from_axis_angle fe_func_003C4840
+#undef moby_update_bounds
+#define moby_update_bounds fe_func_003C7C38
 #undef draw_callback2_add_003D0910
 #define draw_callback2_add_003D0910 func_L01_00404808_003D0910
 #undef draw_callback_add_003D0910

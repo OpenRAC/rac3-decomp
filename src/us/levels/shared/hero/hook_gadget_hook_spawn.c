@@ -1,39 +1,43 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_hero.h"
+#include "structs/moby.h"
+#include "structs/shared_hero_records.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L01_002FFB70 */
-typedef int Quad_2FFB70 __attribute__((mode(TI)));
-extern u8 *func_003BCFB0(s32, s32);
-extern void moby_set_colour(u8 *, s32, s32, s32);
-extern void func_003BDA38(u8 *, s32, u8 *);
-extern void func_003BE4F0(u8 *, s32, s32, s32);
-extern void func_003C26C8(u8 *);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern void moby_set_colour(struct Moby *, s32, s32, s32);
+extern void moby_point_position_us(struct HookGadgetHookOwner *, s32, u8 *);
+extern void moby_anim_blend_us(struct Moby *, s32, s32, s32);
+extern void moby_update_bounds_us(struct Moby *);
 
 /* Spawns a moby (class 0xD1) tied to the given parent object with a float parameter, grey tint,
  * placed at the parent's point 0 and copying its three matrix rows, then updates its bounds.
  * Returns the new moby or 0. */
-u8 *hook_gadget_hook_spawn_us(u8 *a0, f32 f) {
-    u8 *m = func_003BCFB0(0xD1, 0x80);
-    u8 *p;
+struct Moby *hook_gadget_hook_spawn_us(struct HookGadgetHookOwner *a0, f32 f) {
+    struct Moby *m = moby_spawn_us(0xD1, 0x80);
+    struct HookGadgetHookVars *p;
     if (m != 0) {
-        p = *(u8 **)(m + 0x68);
-        *(f32 *)(p + 4) = f;
-        *(u8 **)p = a0;
-        m[0x30] = 0xFF;
-        *(s16 *)(m + 0x32) = 0xFF;
-        m[0x31] = 0;
+        p = m->pvar;
+        p->unk_04 = f;
+        p->owner = a0;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0xFF;
+        m->in_view = 0;
         moby_set_colour(m, 0x80, 0x80, 0x80);
-        func_003BDA38(a0, 0, m + 0x10);
-        *(Quad_2FFB70 *)(m + 0xC0) = *(Quad_2FFB70 *)(a0 + 0xC0);
-        *(Quad_2FFB70 *)(m + 0xD0) = *(Quad_2FFB70 *)(a0 + 0xD0);
-        *(Quad_2FFB70 *)(m + 0xE0) = *(Quad_2FFB70 *)(a0 + 0xE0);
-        if (m[0x43] != 0) {
-            func_003BE4F0(m, 0, 0, 10);
+        moby_point_position_us(a0, 0, &m->position);
+        m->matrix[0] = a0->unk_C0;
+        m->matrix[1] = a0->unk_D0;
+        m->matrix[2] = a0->unk_E0;
+        if (m->cur_seq != 0) {
+            moby_anim_blend_us(m, 0, 0, 10);
         }
-        func_003C26C8(m);
-        m[0x20] = 0;
-        m[0x31] = 0;
-        *(u16 *)(m + 0x34) |= 5;
+        moby_update_bounds_us(m);
+        m->state = 0;
+        m->in_view = 0;
+        m->mode_flags |= 5;
     }
     return m;
 }

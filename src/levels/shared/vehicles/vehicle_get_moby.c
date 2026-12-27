@@ -2,21 +2,33 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/moby.h"
+#include "structs/globals_network.h"
+#include "structs/globals_vehicles.h"
 
 /* declared by functions of L39_00668620.c, which this file was cut from */
-typedef struct { s32 id; u8 p4[0x2CC]; s32 w2D0; u8 p2D4[0x340 - 0x2D4]; } MpVehicleListEntry;
-extern s32 mp_vehicle_count;
-extern MpVehicleListEntry mp_vehicles[];
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x2D0];
+    /* 0x2D0 */ s32 unk_2D0;
+} VehicleGetMobyVehicle;
+
 
 /* localdecomp:start func_L39_0066B6F8 */
-/* Returns the word at +0x2D0 of the object, which for a vehicle is its moby. */
-s32 vehicle_get_moby(void *vehicle) {
-    return (*(s32 *)((u8 *)vehicle + 0x2D0));
+/* Returns the word of the object, which for a vehicle is its moby. */
+s32 vehicle_get_moby(VehicleGetMobyVehicle *vehicle) {
+    return (vehicle->unk_2D0);
 }
 /* localdecomp:end func_L39_0066B6F8 */
 
 /* localdecomp:start func_L39_0066B700 */
-typedef struct NetMsgNode { u8 p0[0x80]; struct NetMsgNode *prev; struct NetMsgNode *next; u8 p88[8]; } NetMsgNode;
+typedef struct NetMsgNode {
+    /* 0x00 */ u8 unk_00[0x80];
+    /* 0x80 */ struct NetMsgNode *prev;
+    /* 0x84 */ struct NetMsgNode *next;
+    /* 0x88 */ u8 unk_88[8];
+} NetMsgNode;
 extern NetMsgNode net_msg_in_pool[];
 extern NetMsgNode net_msg_out_pool[];
 extern NetMsgNode D_L39_0033C080[];
@@ -59,11 +71,14 @@ void net_msg_pools_init(void) {
 /* localdecomp:end func_L39_0066B700 */
 
 /* localdecomp:start func_L39_0066B7C8 */
-typedef struct { s32 w0, w4, w8; } MpPlayerTrackerVars;
-typedef struct { u8 p0[0x30]; u8 b30; u8 p31[0x68 - 0x31]; MpPlayerTrackerVars *w68; } MpPlayerTrackerMoby;
-extern MpPlayerTrackerMoby *mp_player_tracker_mobys[8] __attribute__((section(".sdata")));
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 collector_uid;
+    /* 0x08 */ s32 player;
+} MpPlayerTrackerVars;
+extern struct Moby *mp_player_tracker_mobys[8] __attribute__((section(".sdata")));
 extern s32 *mp_player_objects[8] __attribute__((section(".sdata")));
-extern MpPlayerTrackerMoby *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void func_L39_0066C420_0066B7C8(void);
 
 /* For each of the 8 players present, spawns a class 0x173D moby with 0x150 bytes of pvars that
@@ -71,15 +86,15 @@ extern void func_L39_0066C420_0066B7C8(void);
 void mp_player_tracker_spawn(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 *player = mp_player_objects[i];
+        struct MpHero *player = mp_player_objects[i];
         MpPlayerTrackerVars *pvars;
         if (player != 0) {
             mp_player_tracker_mobys[i] = moby_spawn(0x173D, 0x150);
-            mp_player_tracker_mobys[i]->b30 = 0xFF;
-            pvars = mp_player_tracker_mobys[i]->w68;
-            pvars->w4 = *player;
-            pvars->w8 = (s32)player;
-            pvars->w0 = 0;
+            mp_player_tracker_mobys[i]->update_dist = 0xFF;
+            pvars = mp_player_tracker_mobys[i]->pvar;
+            pvars->collector_uid = player->collector_uid;
+            pvars->player = (s32)player;
+            pvars->unk_00 = 0;
         }
     }
     func_L39_0066C420_0066B7C8();
@@ -87,8 +102,7 @@ void mp_player_tracker_spawn(void) {
 /* localdecomp:end func_L39_0066B7C8 */
 
 /* localdecomp:start func_L39_0066B870 */
-typedef struct { s32 id; u8 pad[44]; } UnitGroup;
-extern UnitGroup unit_groups[];
+extern struct UnitGroups unit_groups[];
 
 /* Returns the index of the unit group with the given ID among the 40 entries, or -1. */
 s32 unit_group_find(s32 group_id) {
@@ -103,8 +117,13 @@ s32 unit_group_find(s32 group_id) {
 /* localdecomp:end func_L39_0066B870 */
 
 /* localdecomp:start func_L39_0066B8A8 */
-extern UnitGroup unit_groups[];
 extern u8 *guber_find_unit(s32);
+
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ u8 pad_04[0x2C];
+} VehicleGetMobyDataEntry;
+
 
 /* Walks a unit group's member UIDs from *cursor and returns the next one that is still an active
    unit, advancing *cursor past dead entries; 0 at the end. ia is the group index. */
@@ -112,9 +131,9 @@ u8 *unit_group_next(u8 *group_index, s32 *cursor) {
     s32 i = (s32)group_index;
     u8 *b = (u8 *)unit_groups;
     u8 *b4 = b + 4;
-    while (*cursor < *(s32 *)(b4 + i * 48)) {
+    while (*cursor < ((VehicleGetMobyDataEntry *)b4)[i].unk_00) {
         s32 off = *cursor * 4 + i * 48;
-        u8 *b8 = (u8 *)&unit_groups[0].pad[4];
+        u8 *b8 = &*(u8 *)&unit_groups[0].data;
         u8 *unit = guber_find_unit(*(s32 *)(off + b8));
         if (unit != 0) {
             return unit;
@@ -126,7 +145,9 @@ u8 *unit_group_next(u8 *group_index, s32 *cursor) {
 /* localdecomp:end func_L39_0066B8A8 */
 
 /* localdecomp:start func_L39_0066B958 */
-typedef struct { s32 a, b, c; } TurretLink;
+typedef struct {
+    /* 0x00 */ s32 a, b, c;
+} TurretLink;
 extern s32 D_001DAB38_sda;
 extern TurretLink turret_link_table[];
 /* On first use, fills all three words of the 30 entries of `turret_link_table` with -1. */
@@ -167,7 +188,6 @@ void turret_link_add_base_light(s32 a, s32 b) {
 /* localdecomp:end func_L39_0066B9A0 */
 
 /* localdecomp:start func_L39_0066BA78 */
-extern void turret_link_table_init(void);
 
 /* Unless an entry of `turret_link_table` already has a as its second word, stores a in the second
    word and b in the third word of the first entry whose first two words are both -1. */

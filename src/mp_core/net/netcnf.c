@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/mp_net_netcnf.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -22,8 +23,10 @@ extern s32 module_stop(s32, s32, const char *, s32 *);
 extern s32 module_unload(s32);
 
 /* localdecomp:start net_config_init */
-/* net_config_init: Find the network configuration module and bind its RPC service. Retry the
- * bind every ten milliseconds until available. Return zero or a negative lookup error. */
+/*
+ * Find the network configuration module and bind its RPC service. Retry the bind every ten
+ * milliseconds until available. Return zero or a negative lookup error.
+ */
 s32 net_config_init(void) {
     s32 moduleId;
 
@@ -48,8 +51,10 @@ s32 net_config_init(void) {
 }
 /* localdecomp:end net_config_init */
 /* localdecomp:start net_config_shutdown */
-/* net_config_shutdown: Stop and unload the configuration module. Return zero on success or
- * the module status on failure. The inactive path returns an uninitialized local. */
+/*
+ * Stop and unload the configuration module. Return zero on success or the module status on
+ * failure. The inactive path returns an uninitialized local.
+ */
 s32 net_config_shutdown(void) {
     s32 status;
 
@@ -69,25 +74,18 @@ s32 net_config_shutdown(void) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00136EC8);
 
 /* localdecomp:start ez_net_cnf_get_combination_list */
-/* The request sent with RPC function 1: the buffer, its size and the name. */
-typedef struct {
-    u8 *buffer;
-    s32 type;
-    u8 pad08[8];
-    char name[256];
-    char options[112];
-} NetConfigListRequest;
-extern NetConfigListRequest mp_net_config_request;
+extern struct MpNetConfigRequest mp_net_config_request;
 extern const char mp_net_config_inactive_error[], mp_net_config_result_format[], mp_net_config_list_label[], mp_net_config_alignment_error[];
 extern void func_00126C58(void *, void *);
 extern char *func_00120D28(char *, const char *, u32);
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
-/* ez_net_cnf_get_combination_list: Request configurations for name and type into a 64 byte
- * aligned buffer. Return the count or a negative error. The lobby passes type 6 and scans the
- * resulting slots. */
+/*
+ * Request configurations for name and type into a 64 byte aligned buffer. Return the count or a
+ * negative error. The lobby passes type 6 and scans the resulting slots.
+ */
 s32 ez_net_cnf_get_combination_list(const char *name, s32 type, u8 *buffer) {
-    NetConfigListRequest *request = &mp_net_config_request;
+    struct MpNetConfigRequest *request = &mp_net_config_request;
     if (!mp_net_config_ready) {
         func_00128BF0(mp_net_config_log_format, mp_net_config_list_label);
         func_00128BF0(mp_net_config_inactive_error);
@@ -121,25 +119,16 @@ extern const char mp_net_config_log_format[];
 extern const char mp_net_config_entry_label[];
 extern const char mp_net_config_empty_error[];
 extern const char mp_net_config_index_error[];
-extern void func_00128BF0(const char *, ...);
-typedef struct {
-    u8 *buffer;
-    u8 pad04[12];
-    char name[256];
-    char options[112];
-} ConfigRequest;
-extern ConfigRequest mp_net_config_request_00137008;
+extern struct MpNetConfigRequest mp_net_config_request_00137008;
 extern u8 mp_net_config_client_00137008[];
-extern s32 mp_net_config_ready;
 extern const char mp_net_config_inactive_error[], mp_net_config_result_format[], mp_net_config_alignment_error[], mp_net_config_properties_label[];
 
-extern void func_00126C58(void *, void *);
-extern char *func_00120D28(char *, const char *, u32);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 /* localdecomp:start ez_net_cnf_get_combination */
-/* ez_net_cnf_get_combination: Return the one based entry at index in table. Log and return
- * null for an empty list or an invalid index. */
+/*
+ * Return the one based entry at index in table. Log and return null for an empty list or an
+ * invalid index.
+ */
 ConfigEntry *ez_net_cnf_get_combination(ConfigList *table, s32 index) {
     if (table == 0 || table->count == 0) {
         func_00128BF0(mp_net_config_log_format, mp_net_config_entry_label);
@@ -157,10 +146,12 @@ ConfigEntry *ez_net_cnf_get_combination(ConfigList *table, s32 index) {
 /* localdecomp:end ez_net_cnf_get_combination */
 
 /* localdecomp:start ez_net_cnf_get_properties */
-/* ez_net_cnf_get_properties: Load properties for name and the selected combination options
- * into a 64 byte aligned buffer. Return the service result or a negative setup error. */
+/*
+ * Load properties for name and the selected combination options into a 64 byte aligned buffer.
+ * Return the service result or a negative setup error.
+ */
 s32 ez_net_cnf_get_properties(const char *name, const char *options, u8 *buffer) {
-    ConfigRequest *request = &mp_net_config_request_00137008;
+    struct MpNetConfigRequest *request = &mp_net_config_request_00137008;
     if (!mp_net_config_ready) {
         func_00128BF0(mp_net_config_log_format, mp_net_config_properties_label);
         func_00128BF0(mp_net_config_inactive_error);
@@ -182,26 +173,17 @@ s32 ez_net_cnf_get_properties(const char *name, const char *options, u8 *buffer)
 }
 /* localdecomp:end ez_net_cnf_get_properties */
 
-typedef struct {
-    u8 pad00[0x24];
-    s32 server;
-    u8 pad28[0x04];
-} NetControlRpcClient;
 
 extern const char mp_net_control_module_name[], mp_net_control_log_format[], mp_net_control_init_label[], mp_net_control_lookup_error[], mp_net_control_bind_error[];
-extern NetControlRpcClient mp_net_control_client;
+extern NetConfigRpcClient mp_net_control_client;
 extern s32 mp_net_control_module_id;
 extern s32 mp_net_control_ready;
-extern s32 sce_sif_search_module(const char *);
-extern void func_00128BF0(const char *, ...);
-extern s32 sce_sif_bind_rpc(void *, s32, s32);
-extern s32 func_00127108(s32);
-extern s32 module_stop(s32, s32, const char *, s32 *);
-extern s32 module_unload(s32);
 
 /* localdecomp:start net_control_init */
-/* net_control_init: Locate the network control module and retry binding service 0x75488909
- * until it supplies a server. Return zero or a negative lookup error. */
+/*
+ * Locate the network control module and retry binding service 0x75488909 until it supplies a
+ * server. Return zero or a negative lookup error.
+ */
 s32 net_control_init(void) {
     s32 moduleId;
 
@@ -226,8 +208,10 @@ s32 net_control_init(void) {
 }
 /* localdecomp:end net_control_init */
 /* localdecomp:start net_control_shutdown */
-/* net_control_shutdown: Stop and unload the network control module unless mode bit 1 keeps it
- * resident. Return zero if skipped or successful and the module status on failure. */
+/*
+ * Stop and unload the network control module unless mode bit 1 keeps it resident. Return zero if
+ * skipped or successful and the module status on failure.
+ */
 s32 net_control_shutdown(s32 mode) {
     s32 status = 0;
 
@@ -247,13 +231,10 @@ out:
 }
 /* localdecomp:end net_control_shutdown */
 
-extern s32 mp_net_control_ready;
 extern u8 mp_net_control_client_00137370[];
 extern NetControlPacket mp_net_control_packet;
 extern const char mp_net_control_log_format[], mp_net_control_properties_label[], mp_net_control_inactive_error[], mp_net_control_alignment_error[], mp_net_control_result_format[];
-extern void func_00128BF0(const char *, ...);
 extern void func_00126B28(void *, void *);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 extern s32 ez_net_ctl_wait_event_to(s32);
 
 /* localdecomp:start func_00137370 */
@@ -290,15 +271,12 @@ s32 func_00137370(u8 *buffer) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00137488);
 
 /* localdecomp:start ez_net_ctl_up_interface */
-extern s32 mp_net_control_ready;
-extern u8 mp_net_control_client_00137370[];
-extern NetControlPacket mp_net_control_packet;
 extern const char mp_net_control_log_format[], mp_net_control_up_label[], mp_net_control_inactive_error[];
-extern void func_00128BF0(const char *, ...);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
-/* ez_net_ctl_up_interface: Ask the IOP to bring up the interface with operation 5. Return the
- * service result or -1 if unbound. The lobby then polls for state 3. */
+/*
+ * Ask the IOP to bring up the interface with operation 5. Return the service result or -1 if
+ * unbound. The lobby then polls for state 3.
+ */
 s32 ez_net_ctl_up_interface(void) {
     NetControlPacket *reply = &mp_net_control_packet;
     if (!mp_net_control_ready) {
@@ -311,14 +289,9 @@ s32 ez_net_ctl_up_interface(void) {
 }
 /* localdecomp:end ez_net_ctl_up_interface */
 
-extern s32 mp_net_control_ready;
-extern NetControlPacket mp_net_control_packet;
-extern u8 mp_net_control_client_00137370[];
 extern const char mp_net_control_log_format[];
 extern const char mp_net_control_down_label[];
 extern const char mp_net_control_inactive_error[];
-extern void func_00128BF0(const char *, ...);
-extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 extern u8 mp_net_control_details[];
 extern const char mp_net_control_status_label[];
 extern void net_status_decode(void *, NetStatusRecord *, void *);
@@ -327,8 +300,10 @@ extern const char mp_net_control_wait_label[];
 extern const char mp_net_control_result_format[];
 
 /* localdecomp:start ez_net_ctl_down_interface */
-/* ez_net_ctl_down_interface: Request interface shutdown with operation 6. Return the service
- * result or -1 if unbound. The disconnect screen waits for state 5. */
+/*
+ * Request interface shutdown with operation 6. Return the service result or -1 if unbound. The
+ * disconnect screen waits for state 5.
+ */
 s32 ez_net_ctl_down_interface(void) {
     s32 *reply = &mp_net_control_packet.result;
 
@@ -344,8 +319,10 @@ s32 ez_net_ctl_down_interface(void) {
 /* localdecomp:end ez_net_ctl_down_interface */
 
 /* localdecomp:start ez_net_ctl_get_status */
-/* ez_net_ctl_get_status: Read the interface status and decode its detail payload. Fill the
- * optional message up to capacity and return the service result or -1 if unbound. */
+/*
+ * Read the interface status and decode its detail payload. Fill the optional message up to
+ * capacity and return the service result or -1 if unbound.
+ */
 s32 ez_net_ctl_get_status(NetStatusRecord *status, void *message, void *capacity) {
     NetControlReply *reply = &mp_net_control_packet.reply;
     u8 *details;
@@ -367,8 +344,10 @@ s32 ez_net_ctl_get_status(NetStatusRecord *status, void *message, void *capacity
 /* localdecomp:end ez_net_ctl_get_status */
 
 /* localdecomp:start ez_net_ctl_wait_event_to */
-/* ez_net_ctl_wait_event_to: Wait for a network control event up to timeout. The request word
- * is overwritten by the result. Return that result or -1 if unbound. */
+/*
+ * Wait for a network control event up to timeout. The request word is overwritten by the result.
+ * Return that result or -1 if unbound.
+ */
 s32 ez_net_ctl_wait_event_to(s32 timeout) {
     s32 *reply = &mp_net_control_packet.result;
 

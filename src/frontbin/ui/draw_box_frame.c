@@ -1,20 +1,16 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/draw_box_frame.h"
+#include "structs/frontbin_records.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 widget_get_color(void *);
 extern void draw_box_frame(s32, s32, s32, f32, f32, f32, f32);
 /* --- end of declarations from other files --- */
 
-typedef struct { u8 p0[0xB0]; f32 fB0; } S_225980_3A7090;
-extern S_225980_3A7090 front_render_view;
+extern struct FrontRenderView front_render_view;
 extern s32 gui_memory_map;
 extern s32 front_view_index;
 extern s32 widget3d_get_aspect_correction();
@@ -23,7 +19,6 @@ extern s32 gui_get_aspect_mode();
 extern void view_projection_setup();
 extern void widget3d_draw_scaled(s32, f32, f32, s32, f32, f32, f32);
 /* localdecomp:start func_003AC638 */
-/* `draw_box_frame`: from the boot_elf twin func_003AC9F0, callees renamed through the pairs table; its in-body externs dropped (3ABD38.c declares them all at file scope). */
 /* Draws the border of a box from the GUI's widget models: four corner pieces and four edges
    stretched to fit the rectangle (top, bottom, left, right), tinted `alpha`/`rgb`. The view's
    field of view is changed while drawing and then restored. */
@@ -34,8 +29,8 @@ void draw_box_frame(s32 gui, s32 alpha, s32 rgb, f32 top, f32 bottom, f32 left, 
     s32 *models;
     widget3d_set_aspect_correction(0);
     if (gui_memory_map) {
-        saved_fov = front_render_view.fB0;
-        front_render_view.fB0 = 0.6200000047683716f;
+        saved_fov = front_render_view.saved_fov;
+        front_render_view.saved_fov = 0.6200000047683716f;
         one = 1.0f;
         view_projection_setup();
         scale = one;
@@ -59,7 +54,7 @@ void draw_box_frame(s32 gui, s32 alpha, s32 rgb, f32 top, f32 bottom, f32 left, 
         widget3d_draw_scaled(*(s32 *)((u8 *)models + (front_view_index << 2)), edge_left_x, bottom, alpha, neg, neg, stretch);
         models = (s32 *)((u8 *)models + (front_view_index << 2));
         widget3d_draw_scaled(*models, edge_right_x, bottom, alpha, one, neg, stretch);
-        front_render_view.fB0 = saved_fov;
+        front_render_view.saved_fov = saved_fov;
         view_projection_setup();
         widget3d_set_aspect_correction(saved_correction);
     }
@@ -74,7 +69,6 @@ s32 message_box_post_update() {
 }
 /* localdecomp:end func_003AC940 */
 
-typedef struct { s32 *p0; s32 *visibility; u8 *fill_color; s32 *text_color; u8 sub10[0x178]; s32 half_width, half_height, line_count; u8 p194[4]; s32 show_frames, f19C, f1A0, style; f32 f1A8; u8 p1AC[4]; f32 f1B0; s32 text_width; } GuiMessageBoxFade;
 extern f32 D_001D8434_003AC948;
 extern f32 D_001D8438_003AC948;
 extern void widget3d_set_anim_time(void *, f32);
@@ -88,8 +82,8 @@ s32 message_box_update(void *box_ptr) {
     GuiMessageBoxFade *box = box_ptr;
     s32 frames_left = box->show_frames;
     s32 alpha = box->fill_color[3];
-    u8 *bracket;
-    u8 *top_piece;
+    struct SpriteWidgetRecord2 *bracket;
+    struct SpriteWidgetRecord2 *top_piece;
     s32 alpha_bits;
     if (frames_left > 0) {
         alpha = alpha + 9;
@@ -107,8 +101,8 @@ s32 message_box_update(void *box_ptr) {
         f32 g = 0.0f;
         f32 zero;
         alpha_bits = alpha << 24;
-        bracket = (u8 *)box + 0x10;
-        top_piece = (u8 *)box + 0x4C;
+        bracket = box->unk_10;
+        top_piece = box->unk_4C;
         { s32 *r = (s32 *)box->fill_color; *r = (*r & 0xFFFFFF) | alpha_bits; }
         { s32 *r = box->text_color; *r = (*r & 0xFFFFFF) | alpha_bits; }
         { s32 *r = (s32 *)widget_get_color(bracket); *r = (*r & 0xFFFFFF) | alpha_bits; }
@@ -119,8 +113,8 @@ s32 message_box_update(void *box_ptr) {
             f32 f;
             zero = g;
             x = (box->text_width >> 1) + 8;
-            box->f19C = 8;
-            box->f1A0 = 6;
+            box->unk_19C = 8;
+            box->unk_1A0 = 6;
             box->half_height = ((box->line_count * 0x10) >> 1) + 6;
             box->half_width = x;
             { f32 k; f32 t = ((f32)x - 40.0f) / 202.0f; k = 0.5675f; k *= t; widget3d_set_anim_time(top_piece, k + 0.005f); }
@@ -134,7 +128,7 @@ s32 message_box_update(void *box_ptr) {
             if (zero <= f) {
                 widget3d_set_anim_time(bracket, f);
             }
-            box->f1B0 = g * 306.0f + k23;
+            box->unk_1B0 = g * 306.0f + k23;
             break;
         }
         case 1: {
@@ -142,8 +136,8 @@ s32 message_box_update(void *box_ptr) {
             f32 f;
             zero = g;
             x = (box->text_width >> 1) + 8;
-            box->f19C = 8;
-            box->f1A0 = 6;
+            box->unk_19C = 8;
+            box->unk_1A0 = 6;
             box->half_height = ((box->line_count * 0x10) >> 1) + 6;
             box->half_width = x;
             { f32 k; f32 t = ((f32)x - 40.0f) / 202.0f; k = 0.5675f; k *= t; widget3d_set_anim_time(top_piece, k + 0.005f); }
@@ -157,7 +151,7 @@ s32 message_box_update(void *box_ptr) {
             if (zero <= f) {
                 widget3d_set_anim_time(bracket, f);
             }
-            box->f1B0 = g * 306.0f + k23;
+            box->unk_1B0 = g * 306.0f + k23;
             break;
         }
         case 2:

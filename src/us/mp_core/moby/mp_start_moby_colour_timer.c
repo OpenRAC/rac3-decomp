@@ -1,15 +1,13 @@
 #include "common.h"
 #include "names/us/mp_core.h"
+#include "structs/mp_moby_types.h"
 
 /* NTSC-U version of func_0029ACA0 (src/mp_core/moby/state.c): the count is the duration itself, and a restart scales it by old / previous, where PAL takes five sixths of each */
 
 /* localdecomp:start func_U_0029AC50 */
 #include "vu0.h"
-typedef struct MobyHitFlash {
-    s16 count, pending;
-    u8 r,g,b,pad[5];
-    s16 duration, previous;
-} MobyHitFlash;
+/* Start a timed colour effect on the moby and save its original RGB. A pending duration change
+   preserves the fraction of time remaining in the supplied state. */
 void mp_start_moby_colour_timer_us(void *arg, MobyHitFlash *st) {
     extern void func_U_0029C650(void *, s32 *, s32 *, s32 *);
     s32 r,g,b;

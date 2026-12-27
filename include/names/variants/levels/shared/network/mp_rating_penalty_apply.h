@@ -2,7 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_NETWORK_MP_RATING_PENALTY_APPLY_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_NETWORK_MP_RATING_PENALTY_APPLY_H
 
-#undef mp_match_settings_ptr_00672248
-#define mp_match_settings_ptr_00672248 D_L39_00241640_00672248
+#undef mp_match_settings_ptr
+#define mp_match_settings_ptr D_L39_00241640_00672248
 
 #endif

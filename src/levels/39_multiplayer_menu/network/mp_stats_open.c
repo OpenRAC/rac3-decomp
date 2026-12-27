@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_006C5540 */
 typedef struct StatsWidget StatsWidget;
@@ -80,8 +81,10 @@ extern void mp_stats_select_row(void *, s32);
 extern s32 mp_menu_select_item(void *, s32, s32);
 extern void mp_stats_set_heading(void *);
 
-/* mp_stats_open: (screen) Screen 35 (Stats). Set up the leaderboard columns and restore the
- * previous selection or start the initial query. */
+/*
+ * Screen 35 (struct PlayerBolts). Set up the leaderboard columns and restore the previous selection or start
+ * the initial query.
+ */
 void mp_stats_open(StatsScreen *screen)
 {
     u8 text[32];

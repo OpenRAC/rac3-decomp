@@ -4,20 +4,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L19_00307548 */
-typedef int Q_00307548 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00307548;
-typedef struct {
-    u8 pad000[0x140];
-    V_00307548 pos;
-    u8 pad150[4];
-    f32 pitch;
-    f32 yaw;
-} WeatherCameraView;
-typedef struct { Q_00307548 vec; } Wind_00307548;
-typedef struct { f32 x; f32 y; } WeatherDrift;
 extern s32 level_current;
 extern s32 D_L19_001F2380[];
 extern s32 D_L19_001D6C40; __asm__(".extern D_L19_001D6C40, 4");
@@ -32,14 +26,14 @@ extern f32 D_L19_001DC54C; __asm__(".extern D_L19_001DC54C, 4");
 extern f32 weather_thinning_weight; __asm__(".extern D_L19_001DC550, 4");
 extern f32 weather_floor_z; __asm__(".extern D_L19_001DF9B0, 4");
 extern s32 weather_gust_count; __asm__(".extern D_L19_001E0E14, 4");
-extern WeatherDrift weather_drift; __asm__(".extern D_L19_001E0E00, 16");
+extern struct WeatherDrift weather_drift; __asm__(".extern D_L19_001E0E00, 16");
 extern f32 weather_gust_time_left;
 extern f32 D_L19_001DF24C;
 extern f32 D_L19_001DF250;
-extern Wind_00307548 weather_camera_motion __attribute__((section(".sdata")));
+extern struct WeatherCameraMotion weather_camera_motion __attribute__((section(".sdata")));
 extern WeatherCameraView game_camera;
 extern void weather_pick_gust(s32 mode);
-extern f32 weather_ground_height(V_00307548 *p);
+extern f32 weather_ground_height(vu0_v4 *p);
 extern f32 rand_range(f32, f32);
 extern f32 vec_length_xy(void *);
 
@@ -53,7 +47,7 @@ static inline s32 ScaleCount_00307548(s32 count, f32 fraction_a, f32 fraction_b)
 /* Per-frame update of the falling-particle weather around the camera: spawns drops in front of
    it and close to it, carried by the current drift and slower farther out, skipping those inside
    a shelter cuboid, and on most levels adds two further sets of particles. */
-void weather_update(u8 *moby)
+void weather_update(struct Moby *moby)
 {
     extern s32 level_chunk_is_current_at(void *);
     extern s32 timer_tick_seconds(void *);
@@ -64,12 +58,12 @@ void weather_update(u8 *moby)
     extern void particle_spawn_rain_streak(void *, s32, f32, void *);
     extern void particle_spawn_snowflake(void *, s32, void *, f32);
     extern void rain_drop_spawn(void *);
-    V_00307548 pos;
-    V_00307548 camera_motion;
-    V_00307548 center;
-    V_00307548 dist;
-    V_00307548 vel;
-    u8 *pvars;
+    vu0_v4 pos;
+    vu0_v4 camera_motion;
+    vu0_v4 center;
+    vu0_v4 dist;
+    vu0_v4 vel;
+    struct WeatherVars *pvars;
     s32 style;
     s32 extra_particles;
     s32 count;
@@ -78,7 +72,7 @@ void weather_update(u8 *moby)
     f32 slowing, fall_speed, min_fall_speed, jitter;
     f32 a, b, distance, base_count, speed, ground_z, floor_z;
 
-    if (level_chunk_is_current_at(moby + 0x10) == 0) {
+    if (level_chunk_is_current_at(&moby->position) == 0) {
         return;
     }
     D_L19_001D6C40 = D_L19_001F2380[0];
@@ -112,11 +106,11 @@ void weather_update(u8 *moby)
     if (0.0f <= weather_min_fall_speed_override) {
         min_fall_speed = weather_min_fall_speed_override;
     }
-    pvars = *(u8 **)(moby + 0x68);
-    switch (moby[0x20]) {
+    pvars = moby->pvar;
+    switch (moby->state) {
     case 0:
-        moby[0x20] = 2;
-        moby[0x30] = 0xFF;
+        moby->state = 2;
+        moby->update_dist = 0xFF;
         weather_pick_gust(style);
         break;
     case 2:
@@ -125,8 +119,8 @@ void weather_update(u8 *moby)
         }
         a = D_L19_001DF250 - D_L19_001DC548;
         b = D_L19_001DF24C - D_L19_001DC54C;
-        vec_sub_ba(&camera_motion, &game_camera.pos, pvars + 0x30);
-        weather_camera_motion.vec = *(Q_00307548 *)&camera_motion;
+        vec_sub_ba(&camera_motion, &game_camera.pos, &pvars->unk_30);
+        weather_camera_motion.unk_00 = *(vu0_q *)&camera_motion;
         count = weather_gust_count;
         if (a < 0.0f) {
             a = 0.0f;
@@ -138,7 +132,7 @@ void weather_update(u8 *moby)
         b /= 1.0f - D_L19_001DC54C;
         count = ScaleCount_00307548(count, a, b);
         base_count = (f32)count;
-        center = *(V_00307548 *)((u8 *)&game_camera + 0x140);
+        center = *(vu0_v4 *)&game_camera.pos;
         vec_add_dir_from_angles(&center, &center, 16.0f, game_camera.yaw, game_camera.pitch);
         center.z = game_camera.pos.z + weather_spawn_height;
         for (n = 0; n < count; n++) {
@@ -164,7 +158,7 @@ void weather_update(u8 *moby)
                 vel.z = -(speed * 0.020000001f);
                 vel.w = 0.0f;
             }
-            if (point_in_cuboid(&pos, *(s32 *)(pvars + 0x48), 0) != 0) {
+            if (point_in_cuboid(&pos, pvars->cuboid_index, 0) != 0) {
                 continue;
             }
             weather_floor_z = game_camera.pos.z - weather_floor_depth;
@@ -187,7 +181,7 @@ void weather_update(u8 *moby)
                 }
             }
         }
-        center = *(V_00307548 *)((u8 *)&game_camera + 0x140);
+        center = *(vu0_v4 *)&game_camera.pos;
         count = (s32)(base_count * 1.4f);
         center.z = game_camera.pos.z + weather_spawn_height;
         for (n = 0; n < count; n++) {
@@ -198,7 +192,7 @@ void weather_update(u8 *moby)
             pos = center;
             pos.x += fast_cos(rand_range(0.0f, 6.2831855f)) * rand_range(0.0f, 8.0f);
             pos.y += fast_sin(rand_range(0.0f, 6.2831855f)) * rand_range(0.0f, 8.0f);
-            if (point_in_cuboid(&pos, *(s32 *)(pvars + 0x48), 0) != 0) {
+            if (point_in_cuboid(&pos, pvars->cuboid_index, 0) != 0) {
                 continue;
             }
             weather_floor_z = game_camera.pos.z - weather_floor_depth;
@@ -218,7 +212,7 @@ void weather_update(u8 *moby)
             }
         }
         if (extra_particles) {
-            center = *(V_00307548 *)((u8 *)&game_camera + 0x140);
+            center = *(vu0_v4 *)&game_camera.pos;
             vec_add_dir_from_angles(&center, &center, 30.0f, game_camera.yaw, game_camera.pitch);
             center.z = game_camera.pos.z + weather_spawn_height;
             for (n = 0; n < count; n++) {
@@ -227,7 +221,7 @@ void weather_update(u8 *moby)
                 pos.y += fast_sin(rand_range(0.0f, 6.2831855f)) * rand_range(0.0f, 30.0f);
                 rain_drop_spawn(&pos);
             }
-            center = *(V_00307548 *)((u8 *)&game_camera + 0x140);
+            center = *(vu0_v4 *)&game_camera.pos;
             vec_add_dir_from_angles(&center, &center, 4.0f, game_camera.yaw, game_camera.pitch);
             center.z = game_camera.pos.z + weather_spawn_height;
             for (n = 0; n < count; n++) {
@@ -239,6 +233,6 @@ void weather_update(u8 *moby)
         }
         break;
     }
-    *(V_00307548 *)(pvars + 0x30) = *(V_00307548 *)((u8 *)&game_camera + 0x140);
+    *(vu0_v4 *)&pvars->unk_30 = *(vu0_v4 *)&game_camera.pos;
 }
 /* localdecomp:end func_L19_00307548 */

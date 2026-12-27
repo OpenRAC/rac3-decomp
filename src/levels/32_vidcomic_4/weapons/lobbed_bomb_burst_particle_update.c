@@ -2,9 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
+#include "pvars/vidcomic_4.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* declared by functions of L32_003B41E8.c, which this file was cut from */
 extern void lobbed_bomb_burst_particle_update(u8 *, u8 *);
@@ -78,8 +79,8 @@ typedef struct {
 void lobbed_bomb_burst_particle_update(u8 *particle, u8 *info) {
     LobbedBombBurstParticle *s = (LobbedBombBurstParticle *)particle;
     LobbedBombBurstInfo *state = (LobbedBombBurstInfo *)info;
-    u8 *moby;
-    u8 *pvars;
+    struct Moby *moby;
+    struct LobbedBombVars *pvars;
     s32 texture_info;
     s32 end_color;
     f32 angle;
@@ -95,18 +96,18 @@ void lobbed_bomb_burst_particle_update(u8 *particle, u8 *info) {
     if (state == 0)
         return;
     moby = state->moby;
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     texture_info = state->tex;
     if (state->flags & 1) {
         if (moby == 0 || pvars == 0 || texture_info == 0)
             return;
-        *(u128_t *)&s->x = *(u128_t *)(moby + 0x10);
+        *(vu0_q *)&s->x = *(vu0_q *)&moby->position;
         vec_jitter_disc_xz((vu0_v4 *)&s->x, lobbed_bomb_burst_scatter_radius);
-        end_color = *(s32 *)(pvars + 0x40) ? lobbed_bomb_trail_color_flagged : lobbed_bomb_trail_color_plain;
+        end_color = pvars->unk_40 ? lobbed_bomb_trail_color_flagged : lobbed_bomb_trail_color_plain;
         s->rgba = colour_lerp(lobbed_bomb_trail_color_base, end_color, rand_range(0.0f, 1.0f));
         angle = angle_wrap_front(rand_range(0.0f, 6.2831855f));
         speed = rand_range(lobbed_bomb_burst_speed_min, lobbed_bomb_burst_speed_max);
-        vec_set_length(&heading, pvars + 0x20, 1.0f);
+        vec_set_length(&heading, &pvars->unk_20, 1.0f);
         velocity.x = fast_cos(angle) * speed;
         velocity.z = fast_sin(angle) * speed;
         velocity.y = 0.0f;

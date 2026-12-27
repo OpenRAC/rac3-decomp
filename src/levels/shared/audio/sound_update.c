@@ -4,23 +4,12 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d6694.h"
+#include "structs/shared_audio_records.h"
+#include "structs/sound.h"
+#include "structs/audio_types.h"
 
 /* localdecomp:start func_L01_004A9E58 */
 #include "vu0.h"
-typedef struct {
-    u8 pad00[0x10];
-    vu0_v4 v10;
-    u8 f20;
-    u8 pad21[0x9F];
-    u8 mC0[0x40];
-} SoundOwnerMoby;
-typedef struct {
-    u8 pad00[0x18];
-    u8 f18;
-    u8 f19;
-    s16 f1A;
-    s32 f1C;
-} SoundDef;
 typedef struct {
     u32 handle;
     SoundDef *info;
@@ -29,15 +18,15 @@ typedef struct {
     u8 pad0E[2];
     u8 state;
     u8 pad11[2];
-    u8 f13;
-    s32 f14;
-    s32 f18;
+    u8 unk_13;
+    s32 unk_14;
+    s32 unk_18;
     SoundOwnerMoby *owner;
     vu0_v4 pos;
     vu0_v4 local_offset;
-    s32 f40;
+    s32 unk_40;
     u8 pad44[8];
-    s32 f4C;
+    s32 unk_4C;
     u8 pad50[8];
     u32 flags;
     u8 pad5C[0x24];
@@ -49,7 +38,7 @@ typedef struct {
     u8 reverb_delay;
     u8 reverb_feedback;
     u8 reverb_dirty;
-    s32 f44;
+    s32 unk_44;
     u8 pad48[0x48];
     s32 bank_handles[9];
     s32 reverb_depth;
@@ -166,7 +155,7 @@ s32 sound_update(void) {
         obj = ((SoundSystemState *)sound_slots_base)->ent[i].owner;
         owner_gone = 0;
         if (obj != 0) {
-            u8 st = obj->f20;
+            u8 st = obj->unk_20;
             if (st == 0xFE) {
                 goto is_dead;
             }
@@ -178,7 +167,7 @@ s32 sound_update(void) {
         if (owner_gone) {
             ((SoundSystemState *)sound_slots_base)->ent[i].owner = 0;
         }
-        if (((SoundSystemState *)sound_slots_base)->ent[i].state == 4 || (((SoundSystemState *)sound_slots_base)->ent[i].state != 6 && owner_gone && ((SoundSystemState *)sound_slots_base)->ent[i].info->f18 != 0)) {
+        if (((SoundSystemState *)sound_slots_base)->ent[i].state == 4 || (((SoundSystemState *)sound_slots_base)->ent[i].state != 6 && owner_gone && ((SoundSystemState *)sound_slots_base)->ent[i].info->unk_18 != 0)) {
             actions[i] = 0x20;
             continue;
         }
@@ -191,12 +180,12 @@ s32 sound_update(void) {
             if (((SoundSystemState *)sound_slots_base)->ent[i].owner != 0 && !(((SoundSystemState *)sound_slots_base)->ent[i].flags & 8)) {
                 if (((SoundSystemState *)sound_slots_base)->ent[i].flags & 0x40) {
                     vu0_v4 tmp;
-                    vec_rotate_by_matrix(&tmp, &((SoundSystemState *)sound_slots_base)->ent[i].local_offset, obj->mC0);
-                    vec_add_ba(&tmp, &tmp, &obj->v10);
+                    vec_rotate_by_matrix(&tmp, &((SoundSystemState *)sound_slots_base)->ent[i].local_offset, obj->unk_C0);
+                    vec_add_ba(&tmp, &tmp, &obj->unk_10);
                     track_004A9E58(&movement, &tmp, &((SoundSystemState *)sound_slots_base)->ent[i].pos);
                 } else {
                     ((SoundSystemState *)sound_slots_base)->ent[i].pos.z -= 1.0f;
-                    track_004A9E58(&movement, &((SoundSystemState *)sound_slots_base)->ent[i].owner->v10, &((SoundSystemState *)sound_slots_base)->ent[i].pos);
+                    track_004A9E58(&movement, &((SoundSystemState *)sound_slots_base)->ent[i].owner->unk_10, &((SoundSystemState *)sound_slots_base)->ent[i].pos);
                     ((SoundSystemState *)sound_slots_base)->ent[i].pos.z += 1.0f;
                 }
             } else {
@@ -210,7 +199,7 @@ s32 sound_update(void) {
                     share[jb] = sound_volume_at(&((SoundSystemState *)sound_slots_base)->ent[i], &((SoundSystemState *)sound_slots_base)->ent[i].pos, camera_transform + jb * 0x460, (void *)1);
                     listener_volumes[jb][i] = share[jb] * ((SoundSystemState *)sound_slots_base)->ent[i].vol / 1024;
                 }
-                if (!(((SoundSystemState *)sound_slots_base)->ent[i].info->f19 & 2)) {
+                if (!(((SoundSystemState *)sound_slots_base)->ent[i].info->unk_19 & 2)) {
                     actions[i] |= 8;
                 }
             } else {
@@ -219,7 +208,7 @@ s32 sound_update(void) {
                     listener_volumes[jc][i] = ((SoundSystemState *)sound_slots_base)->ent[i].vol;
                 }
             }
-            if (dim && !(((SoundSystemState *)sound_slots_base)->ent[i].info->f19 & 4) && zero < ((SoundSystemState *)sound_slots_base)->ent[i].pos.z) {
+            if (dim && !(((SoundSystemState *)sound_slots_base)->ent[i].info->unk_19 & 4) && zero < ((SoundSystemState *)sound_slots_base)->ent[i].pos.z) {
                 for (jd = 0; jd < listener_count; jd++) {
                     listener_volumes[jd][i] /= 2;
                 }
@@ -253,21 +242,21 @@ s32 sound_update(void) {
         if (f & 0x20) {
             if (((SoundSystemState *)sound_slots_base)->ent[i].state == 7) {
                 ((SoundSystemState *)sound_slots_base)->ent[i].owner = 0;
-                ((SoundSystemState *)sound_slots_base)->ent[i].f40 = 0;
+                ((SoundSystemState *)sound_slots_base)->ent[i].unk_40 = 0;
                 ((SoundSystemState *)sound_slots_base)->ent[i].state = 0;
                 continue;
             }
             snd_queue_command_15(h);
             ((SoundSystemState *)sound_slots_base)->ent[i].state = 6;
             snd_queue_command_19(h, voice_update_callback, &((SoundSystemState *)sound_slots_base)->ent[i]);
-            ((SoundSystemState *)sound_slots_base)->ent[i].f4C = ((SoundSystemState *)sound_slots_base)->ent[i].f13;
+            ((SoundSystemState *)sound_slots_base)->ent[i].unk_4C = ((SoundSystemState *)sound_slots_base)->ent[i].unk_13;
         } else if (f & 0x10) {
             snd_queue_command_19(h, voice_update_callback, &((SoundSystemState *)sound_slots_base)->ent[i]);
-            ((SoundSystemState *)sound_slots_base)->ent[i].f4C = ((SoundSystemState *)sound_slots_base)->ent[i].f13;
+            ((SoundSystemState *)sound_slots_base)->ent[i].unk_4C = ((SoundSystemState *)sound_slots_base)->ent[i].unk_13;
         } else {
-            s32 f14 = ((SoundSystemState *)sound_slots_base)->ent[i].f14;
+            s32 f14 = ((SoundSystemState *)sound_slots_base)->ent[i].unk_14;
             s32 mode = f14 ? 0x11 : 1;
-            s32 f18 = ((SoundSystemState *)sound_slots_base)->ent[i].f18;
+            s32 f18 = ((SoundSystemState *)sound_slots_base)->ent[i].unk_18;
             s32 pan = 0;
             s32 aux = 0;
             s32 sum;
@@ -288,16 +277,16 @@ s32 sound_update(void) {
             sum = sum < 0x400 - sound_volume_reserve ? sum : 0x400 - sound_volume_reserve;
             if (((SoundSystemState *)sound_slots_base)->ent[i].state != 7) {
                 snd_queue_command_21(h, mode, sum, pan, aux, f14, voice_update_callback, &((SoundSystemState *)sound_slots_base)->ent[i]);
-                ((SoundSystemState *)sound_slots_base)->ent[i].f4C = ((SoundSystemState *)sound_slots_base)->ent[i].f13;
+                ((SoundSystemState *)sound_slots_base)->ent[i].unk_4C = ((SoundSystemState *)sound_slots_base)->ent[i].unk_13;
             } else {
                 info = ((SoundSystemState *)sound_slots_base)->ent[i].info;
-                if (info == 0 || ((SoundSystemState *)sound_slots_base)->bank_handles[info->f1C] == -1 || ((SoundSystemState *)sound_slots_base)->bank_handles[info->f1C] == 0) {
+                if (info == 0 || ((SoundSystemState *)sound_slots_base)->bank_handles[info->bank_handle_index] == -1 || ((SoundSystemState *)sound_slots_base)->bank_handles[info->bank_handle_index] == 0) {
                     ((SoundSystemState *)sound_slots_base)->ent[i].owner = 0;
-                    ((SoundSystemState *)sound_slots_base)->ent[i].f40 = 0;
+                    ((SoundSystemState *)sound_slots_base)->ent[i].unk_40 = 0;
                     ((SoundSystemState *)sound_slots_base)->ent[i].state = 0;
                 } else {
                     ((SoundSystemState *)sound_slots_base)->ent[i].state = 1;
-                    snd_queue_command_11(((SoundSystemState *)sound_slots_base)->bank_handles[info->f1C], info->f1A, sum, pan, aux, f14, sound_slot_start_callback, &((SoundSystemState *)sound_slots_base)->ent[i]);
+                    snd_queue_command_11(((SoundSystemState *)sound_slots_base)->bank_handles[info->bank_handle_index], info->unk_1A, sum, pan, aux, f14, sound_slot_start_callback, &((SoundSystemState *)sound_slots_base)->ent[i]);
                 }
             }
         }
@@ -306,22 +295,21 @@ s32 sound_update(void) {
     func_0013CA28();
     snd_Pump();
     func_0013CA20();
-    ((SoundSystemState *)sound_slots_base)->f44 = 0;
+    ((SoundSystemState *)sound_slots_base)->unk_44 = 0;
     return 0;
 }
 /* localdecomp:end func_L01_004A9E58 */
 
 /* localdecomp:start func_L01_004AA710 */
-extern u8 sound_slots_base[];
 
 /* Returns 1 if `slot` belongs to `owner` and is in state 1, 2 or 7 (starting, playing or waiting
    to start), otherwise 0. */
 int sound_slot_active_for_moby(int owner, int slot)
 {
     if (slot >= 0) {
-        u8 *slot_base = sound_slots_base + slot * 128;
-        if (*(int *)(slot_base + 220) == owner) {
-            u8 state = slot_base[208];
+        struct SoundSlot *slot_base = sound_slots_base + slot * 128;
+        if (slot_base->owner == owner) {
+            u8 state = slot_base->state;
             if ((u32)(state - 1) < 2 || state == 7) {
                 return 1;
             }
@@ -338,16 +326,16 @@ typedef struct {
     u8 pad12[16];
     s32 f28;
     u8 pad32[96];
-} Ent_004A6D70;
+} Ent;
 
-extern Ent_004A6D70 sound_slots[];
+extern Ent sound_slots[];
 extern void sound_stop(s32);
 
 /* Stops every sound slot playing sound `sound_index`; a nonzero `owner` limits this to slots
    owned by that object. */
 void class_sounds_stop(s32 sound_index, s32 owner)
 {
-    Ent_004A6D70 *slot;
+    Ent *slot;
     s32 i;
 
     slot = sound_slots;
@@ -360,28 +348,28 @@ void class_sounds_stop(s32 sound_index, s32 owner)
 /* localdecomp:end func_L01_004AA760 */
 
 /* localdecomp:start func_L01_004AA7E8 */
-extern Ent_004A6D70 sound_slots[];
 typedef struct {
     u8 pad0[28];
     u8 *owner;
     u8 pad20[56];
     s32 flags;
     u8 pad5C[36];
-} Entry_004A6DF8;
+} Entry;
 
-extern void sound_stop(s32);
 
-/* Stops the sound slots owned by `owner`, or only those with flag 4 set when `flagged_only` is
-   nonzero, then writes 0xFF to the object's byte at +0x6D. */
-void moby_sounds_stop(u8 *owner, s32 flagged_only)
+/*
+ * Stops the sound slots owned by `owner`, or only those with flag 4 set when `flagged_only` is
+ * nonzero, then writes 0xFF to the object's byte.
+ */
+void moby_sounds_stop(struct OrbitBossRecord *owner, s32 flagged_only)
 {
     s32 i;
-    Entry_004A6DF8 *slot;
+    Entry *slot;
 
     if (owner == 0) {
         return;
     }
-    slot = ((Entry_004A6DF8 *)&sound_slots);
+    slot = ((Entry *)&sound_slots);
     for (i = 0; i < 52; i++, slot++) {
         if (owner == slot->owner) {
             if (flagged_only == 0 || (slot->flags & 4)) {
@@ -389,6 +377,6 @@ void moby_sounds_stop(u8 *owner, s32 flagged_only)
             }
         }
     }
-    owner[109] = 255;
+    owner->unk_6D = 255;
 }
 /* localdecomp:end func_L01_004AA7E8 */

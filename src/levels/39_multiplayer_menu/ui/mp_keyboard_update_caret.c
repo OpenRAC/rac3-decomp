@@ -31,8 +31,7 @@ typedef struct KeyboardLengthData {
     s32 text;
 } KeyboardLengthData;
 
-/* mp_keyboard_update_caret: (screen) Use the measured text bounds and blink timer to position
- * and color the caret. */
+/* Use the measured text bounds and blink timer to position and color the caret. */
 void mp_keyboard_update_caret(KeyboardLengthData *screen) {
     f32 bounds[4];
     f32 x;

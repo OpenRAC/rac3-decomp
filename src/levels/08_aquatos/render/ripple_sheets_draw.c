@@ -2,26 +2,23 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
 /* declared by functions of L08_0037CD98.c, which this file was cut from */
-typedef int q_0037CD98 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L08_0037D450 */
 typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_0037D450;
-typedef struct {
-    V_0037D450 h[3];
-    V_0037D450 vertex[8][8];
-    V_0037D450 uv[8][8];
+    vu0_v4 h[3];
+    vu0_v4 vertex[8][8];
+    vu0_v4 uv[8][8];
     f32 ripple[8][8];
     f32 phase[8][8];
 } E_0037D450;
 typedef struct {
-    V_0037D450 m[4];
-    s32 c40, c44, c48, c4C;
+    vu0_v4 m[4];
+    s32 unk_40, unk_44, unk_48, unk_4C;
     f32 uv[4][2];
-    long x70, x78, x80, x88;
+    long unk_70, tex0, unk_80, unk_88;
 } RippleSheetQuad;
 extern E_0037D450 ripple_sheets[];
 extern f32 ripple_sheets_uv_amplitude;
@@ -56,21 +53,21 @@ void ripple_sheets_draw(void) {
                 ripple_sheets[i].uv[j][k].y += -amplitude + (amplitude + amplitude) * ripple_sheets[i].ripple[j][k];
             }
         }
-        quad.x78 = fx_tex0(-1);
-        quad.x80 = 0xFF9000000260L;
-        quad.x70 = 5;
-        quad.x88 = 0x8000000000L;
+        quad.tex0 = fx_tex0(-1);
+        quad.unk_80 = 0xFF9000000260L;
+        quad.unk_70 = 5;
+        quad.unk_88 = 0x8000000000L;
         rgba = 0x80808080;
-        quad.c4C = rgba;
-        quad.c48 = rgba;
-        quad.c44 = rgba;
-        quad.c40 = rgba;
+        quad.unk_4C = rgba;
+        quad.unk_48 = rgba;
+        quad.unk_44 = rgba;
+        quad.unk_40 = rgba;
         for (m = 0; m < 7; m++) {
             for (n = 0; n < 7; n++) {
-                *(q_0037CD98 *)&quad.m[0] = *(q_0037CD98 *)&ripple_sheets[i].vertex[m + 1][n];
-                *(q_0037CD98 *)&quad.m[1] = *(q_0037CD98 *)&ripple_sheets[i].vertex[m][n];
-                *(q_0037CD98 *)&quad.m[2] = *(q_0037CD98 *)&ripple_sheets[i].vertex[m + 1][n + 1];
-                *(q_0037CD98 *)&quad.m[3] = *(q_0037CD98 *)&ripple_sheets[i].vertex[m][n + 1];
+                *(vu0_q *)&quad.m[0] = *(vu0_q *)&ripple_sheets[i].vertex[m + 1][n];
+                *(vu0_q *)&quad.m[1] = *(vu0_q *)&ripple_sheets[i].vertex[m][n];
+                *(vu0_q *)&quad.m[2] = *(vu0_q *)&ripple_sheets[i].vertex[m + 1][n + 1];
+                *(vu0_q *)&quad.m[3] = *(vu0_q *)&ripple_sheets[i].vertex[m][n + 1];
                 quad.uv[0][0] = ripple_sheets[i].uv[m + 1][n].x;
                 quad.uv[0][1] = ripple_sheets[i].uv[m + 1][n].y;
                 quad.uv[1][0] = ripple_sheets[i].uv[m][n].x;

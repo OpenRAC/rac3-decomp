@@ -5,9 +5,9 @@
 
 /* localdecomp:start func_L13_0047BC90 */
 typedef struct HolostarMenuRow {
-    int a0;
-    int a4;
-    int a8;
+    int unk_00;
+    int unk_04;
+    int unk_08;
     unsigned c;
     int kind;
     unsigned char flag;
@@ -26,7 +26,7 @@ int challenge_mode_active(void);
 void holostar_menu_rows_refresh_unlocked(void) {
     int i;
     int j;
-    for (i = 0; holostar_menu_rows_a[i].a0; i++) {
+    for (i = 0; holostar_menu_rows_a[i].unk_00; i++) {
         switch (holostar_menu_rows_a[i].kind) {
         case 0:
             holostar_menu_rows_a[i].flag = challenge_mode_active() ||
@@ -49,7 +49,7 @@ void holostar_menu_rows_refresh_unlocked(void) {
             break;
         case 4:
         default:
-            if (holostar_menu_rows_a[i].a0 == 0x1C3) holostar_menu_rows_a[i].flag = 1;
+            if (holostar_menu_rows_a[i].unk_00 == 0x1C3) holostar_menu_rows_a[i].flag = 1;
             else {
                 holostar_menu_rows_a[i].flag = D_00142693[0] != 0;
                 holostar_menu_rows_a[i].flag = challenge_mode_active();

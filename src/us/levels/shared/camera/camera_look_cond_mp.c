@@ -1,81 +1,29 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/camera_types.h"
 
-/* NTSC-U counterpart of func_L39_0056FA38 (src/levels/shared/L39_0056FA38.c) */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u8 p0[0x200];
-    u8 b200[0x30];
-    u128_t q230;
-    u8 p240[0x2A0 - 0x240];
-    s16 h2A0;
-    u8 p2A2[0x2C0 - 0x2A2];
-    f32 f2C0;
-    u8 p2C4[0x460 - 0x2C4];
-} MpLookCameraView;
-extern MpLookCameraView mp_game_cameras_us[];
+extern struct GameCamera mp_game_cameras_us[];
 
 /* localdecomp:start func_L39_0056ED40 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0056FA38;
 typedef struct {
-    V_0056FA38 pos;
-    u8 p10[0x7C - 0x10];
-    u8 b7C;
-    u8 p7D[0x84 - 0x7D];
-    s16 h84;
-    s16 h86;
-    u8 p88[0x94 - 0x88];
-    s32 w94;
-} MpCameraObject;
-typedef struct {
-    u8 p0[0xC0];
-    V_0056FA38 vC0;
-} CameraHeroMoby;
-typedef struct {
-    u8 p0[0x40];
-    u128_t q40;
-    u8 p50[0x58 - 0x50];
-    f32 f58;
-    u8 p5C[0xF0 - 0x5C];
-    CameraHeroMoby *pF0;
-    u8 pF4[0xFC - 0xF4];
-    s32 wFC;
-} MpCameraHeroCopy;
-typedef struct {
-    u8 p0[0x50];
-    MpCameraObject *p50;
-    MpCameraObject *p54;
-    u8 p58[0x90 - 0x58];
-    V_0056FA38 v90;
-    u8 pA0[0x150 - 0xA0];
-    MpCameraHeroCopy f150;
-    u8 p250[0x460 - 0x250];
+    u8 unk_00[0x50];
+    MpCameraObject *unk_50;
+    MpCameraObject *unk_54;
+    u8 unk_58[0x90 - 0x58];
+    vu0_v4 unk_90;
+    u8 unk_A0[0x150 - 0xA0];
+    MpCameraHeroCopy unk_150;
+    u8 unk_250[0x460 - 0x250];
 } MpGameCamera;
 typedef struct {
-    u8 p0[0x20];
-    s16 h20[4];
-    s16 h28[4];
-    s16 h30[4];
-    u8 p38[4];
-    u8 b3C[4];
-} LookCameraVars;
-typedef struct {
-    u8 p0[0x1C];
+    u8 unk_00[0x1C];
     LookCameraVars *r;
 } LevelCameraRowMp;
-typedef struct {
-    u8 p0[0x198];
-    u16 h198;
-    u16 p19A;
-    u32 w19C;
-    u32 w1A0;
-} UsageRecordBlock;
-typedef struct {
-    u8 p0[0x18];
-    s32 w18;
-} LevelVolumeRecord;
 
 
 extern LevelCameraRowMp *D_L39_0024B950_rows;
@@ -85,13 +33,13 @@ extern UsageRecordBlock D_L39_00200420;
 extern s32 D_L39_00240508_0056ED40;
 extern s32 current_level_mp_us;
 extern LevelVolumeRecord *camera_collider_at(void *, f32);
-extern f32 func_00388730(void *, void *);
-extern void func_003886E8(void *, void *, f32);
-extern f32 func_00388770(void *);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern f32 func_00388990(f32);
-extern s32 func_003883C8(void *);
+extern f32 vec3_dot_us(void *, void *);
+extern void vec_scale_us(void *, void *, f32);
+extern f32 vec_length_us(void *);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 fast_asin_us(f32);
+extern s32 timer_tick_short_us(void *);
 extern void camera_steer_at(s32, f32 *, f32, f32);
 extern void camera_reset_follow_mp(s32, s32);
 
@@ -99,9 +47,9 @@ extern void camera_reset_follow_mp(s32, s32);
  * matching state (7 reached returns 1), nudges the tracked direction, and on release compares
  * angles. Returns 1 when the count is reached, else 0. */
 s32 camera_look_cond_mp_us(MpCameraObject *o, MpCameraObject *a) {
-    V_0056FA38 v;
-    V_0056FA38 d1;
-    V_0056FA38 d2;
+    vu0_v4 v;
+    vu0_v4 d1;
+    vu0_v4 d2;
     MpGameCamera *e;
     MpCameraHeroCopy *f;
     LookCameraVars *r;
@@ -110,87 +58,87 @@ s32 camera_look_cond_mp_us(MpCameraObject *o, MpCameraObject *a) {
     f32 len;
     s32 n;
 
-    e = (MpGameCamera *)&mp_game_cameras_us[o->w94];
-    slot = &D_L39_0024B850_0056ED40[o->w94];
-    r = D_L39_0024B950_rows[o->h84].r;
-    f = &e->f150;
+    e = (MpGameCamera *)&mp_game_cameras_us[o->player];
+    slot = &D_L39_0024B850_0056ED40[o->player];
+    r = D_L39_0024B950_rows[o->unk_84].r;
+    f = &e->unk_150;
     if (*slot != 0) {
         *slot = 0;
         return 0;
     }
     *slot = 0;
-    if (f->wFC == o->h86 || f->wFC == 0x51) {
-        p = e->p50;
-        if ((a->h86 == 0x20 || a->h86 == 0 || a->h86 == 10 || a->h86 == 14 || a->h86 == 2) &&
-            (a->h86 == 0x20 || p->h86 == 0 || p->h86 == 10 || p->h86 == 14 || p->h86 == 2)) {
+    if (f->unk_FC == o->unk_86 || f->unk_FC == 0x51) {
+        p = e->unk_50;
+        if ((a->unk_86 == 0x20 || a->unk_86 == 0 || a->unk_86 == 10 || a->unk_86 == 14 || a->unk_86 == 2) &&
+            (a->unk_86 == 0x20 || p->unk_86 == 0 || p->unk_86 == 10 || p->unk_86 == 14 || p->unk_86 == 2)) {
             LevelVolumeRecord *h;
-            *(u128_t *)&v = f->q40;
+            *(vu0_q *)&v = f->unk_40;
             h = camera_collider_at(&v, 0.25f);
-            if (h != 0 && (h->w18 & 1)) {
+            if (h != 0 && (h->unk_18 & 1)) {
                 return 0;
             }
-            r->h28[o->w94] = 1;
-            r->h30[o->w94] = 0;
-            r->h20[o->w94]++;
-            if (r->h20[o->w94] >= 7) {
-                if ((e->p54 != 0 && e->p54->h86 == 0x20) || p->h86 == 0x20) {
-                    r->b3C[o->w94] = 1;
+            r->unk_28[o->player] = 1;
+            r->unk_30[o->player] = 0;
+            r->unk_20[o->player]++;
+            if (r->unk_20[o->player] >= 7) {
+                if ((e->unk_54 != 0 && e->unk_54->unk_86 == 0x20) || p->unk_86 == 0x20) {
+                    r->unk_3C[o->player] = 1;
                     return 1;
                 }
-                if (p->h86 == 0) {
-                    o->b7C = 5;
+                if (p->unk_86 == 0) {
+                    o->unk_7C = 5;
                 }
                 return 1;
             }
-            if ((e->p54 != 0 && e->p54->h86 == 0x20) || p->h86 == 0x20) {
-                r->b3C[o->w94] = 1;
+            if ((e->unk_54 != 0 && e->unk_54->unk_86 == 0x20) || p->unk_86 == 0x20) {
+                r->unk_3C[o->player] = 1;
                 return 1;
             }
-            v.x = func_00388960(f->f58);
-            v.y = func_00388978(f->f58);
+            v.x = fast_cos_us(f->angle);
+            v.y = fast_sin_us(f->angle);
             v.z = 0.0f;
-            camera_steer_at(o->w94, &v.x, 0.06981317f, v.z);
+            camera_steer_at(o->player, &v.x, 0.06981317f, v.z);
         } else {
-            r->h20[o->w94] = 0;
-            r->h28[o->w94] = 0;
+            r->unk_20[o->player] = 0;
+            r->unk_28[o->player] = 0;
         }
     } else {
-        r->h20[o->w94] = 0;
-        if (r->h28[o->w94] != 0) {
-            r->h28[o->w94] = 0;
-            if (e->p50->h86 == 0) {
-                if (D_L39_00200420.h198 < 0xFFFF) {
-                    D_L39_00200420.h198++;
+        r->unk_20[o->player] = 0;
+        if (r->unk_28[o->player] != 0) {
+            r->unk_28[o->player] = 0;
+            if (e->unk_50->unk_86 == 0) {
+                if (D_L39_00200420.counter < 0xFFFF) {
+                    D_L39_00200420.counter++;
                 }
                 n = D_L39_00240508_0056ED40;
-                if (D_L39_00200420.w19C < n) {
-                    D_L39_00200420.w19C = n;
+                if (D_L39_00200420.game_time < n) {
+                    D_L39_00200420.game_time = n;
                 }
-                D_L39_00200420.w1A0 = D_L39_00200420.w1A0 | (1 << current_level_mp_us) | 0x80000000;
-                func_003886E8(&v, &e->v90, func_00388730(&e->v90, e->p50));
-                vec_sub_ba(&d1, &e->p50->pos, &v);
-                func_003886E8(&v, &e->v90, func_00388730(&e->v90, &f->pF0->vC0));
-                vec_sub_ba(&d2, &f->pF0->vC0, &v);
-                len = func_00388770(&d2);
+                D_L39_00200420.unk_1A0 = D_L39_00200420.unk_1A0 | (1 << current_level_mp_us) | 0x80000000;
+                vec_scale_us(&v, &e->unk_90, vec3_dot_us(&e->unk_90, e->unk_50));
+                vec_sub_ba(&d1, &e->unk_50->pos, &v);
+                vec_scale_us(&v, &e->unk_90, vec3_dot_us(&e->unk_90, &f->unk_F0->matrix[0]));
+                vec_sub_ba(&d2, &f->unk_F0->matrix[0], &v);
+                len = vec_length_us(&d2);
                 if (len != 0.0f) {
-                    len *= func_00388770(&d1);
+                    len *= vec_length_us(&d1);
                 }
                 if (len != 0.0f) {
-                    if (1.5707964f - func_00388990(func_00388730(&d2, &d1) / len) >= 1.3962634f) {
-                        camera_reset_follow_mp(o->w94, 1);
+                    if (1.5707964f - fast_asin_us(vec3_dot_us(&d2, &d1) / len) >= 1.3962634f) {
+                        camera_reset_follow_mp(o->player, 1);
                         return 0;
                     }
                 }
-                r->h30[o->w94] = 0x1E;
+                r->unk_30[o->player] = 0x1E;
             }
         }
     }
-    if (r->h30[o->w94] != 0 && e->p50->h86 != 0x20 && (e->p54 == 0 || e->p54->h86 == 0x20)) {
-        func_003883C8(&r->h30[o->w94]);
-        v.x = func_00388960(f->f58);
-        v.y = func_00388978(f->f58);
+    if (r->unk_30[o->player] != 0 && e->unk_50->unk_86 != 0x20 && (e->unk_54 == 0 || e->unk_54->unk_86 == 0x20)) {
+        timer_tick_short_us(&r->unk_30[o->player]);
+        v.x = fast_cos_us(f->angle);
+        v.y = fast_sin_us(f->angle);
         v.z = 0.0f;
-        camera_steer_at(o->w94, &v.x, 0.13962634f, v.z);
+        camera_steer_at(o->player, &v.x, 0.13962634f, v.z);
     }
     return 0;
 }

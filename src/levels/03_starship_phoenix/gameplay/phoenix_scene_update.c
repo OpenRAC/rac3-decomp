@@ -3,31 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L03_004121B8 */
-typedef struct CutsceneMoby {
-    char pad0[0x34];
-    unsigned short flags;
-    char pad1[0x63 - 0x36];
-    unsigned char b63;
-    char pad2[4];
-    int p68;
-    char pad2b[3];
-    unsigned char b6f;
-    char pad3[0xAA - 0x70];
-    short id;
-} CutsceneMoby;
-typedef struct PlayingScene {
-    char pad0[0x30];
-    int v30;
-    int v34;
-    char pad1[0x44 - 0x38];
-    short n;
-    char pad2[0x1A0 - 0x46];
-    CutsceneMoby *list[8];
-} PlayingScene;
-extern PlayingScene phoenix_playing_scene;
-extern CutsceneMoby *D_L03_00238E70[];
+extern CutscenePlayback phoenix_playing_scene;
+extern struct Moby *D_L03_00238E70[];
 __asm__(".extern D_L03_00238E70, 16");
 extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
@@ -49,76 +31,76 @@ extern void phoenix_scene_exhaust_pair_spawn();
 extern void glow_emitter_flicker_update();
 extern void cutscene_moby_squash();
 extern void moby_joint_smoke_emit();
-extern void func_L03_00411778();
+extern void sequence_span_set_at_frame();
 
 /* Per-frame extras for the scenes on level 3: gives the scene's mobys their color pulses and
    draw callbacks by class, then, depending on the scene number and frame, clears a few bytes on
    some of them and runs the particle and squash effects. */
 void phoenix_scene_update(void) {
     int i;
-    CutsceneMoby *scene_moby;
+    struct Moby *scene_moby;
     int j;
     cutscene_joint_scale_by_class();
-    for (i = 0; i < phoenix_playing_scene.n; i++) {
-        scene_moby = phoenix_playing_scene.list[i];
-        if (scene_moby != 0 && scene_moby->id == 0xE29) scene_moby->flags |= 0x800;
-        if (scene_moby->id == 0xD54) {
-            scene_moby->b63 = 0;
+    for (i = 0; i < phoenix_playing_scene.actor_count; i++) {
+        scene_moby = phoenix_playing_scene.actors[i];
+        if (scene_moby != 0 && scene_moby->oclass == 0xE29) scene_moby->mode_flags |= 0x800;
+        if (scene_moby->oclass == 0xD54) {
+            scene_moby->metal_dist = 0;
             for (j = 0; D_L03_00238E70[j] != 0; j++) {
-                if (D_L03_00238E70[j]->b63 != 0) D_L03_00238E70[j]->b63 = 1;
+                if (D_L03_00238E70[j]->metal_dist != 0) D_L03_00238E70[j]->metal_dist = 1;
             }
             update_ship_moby(scene_moby, 0);
             draw_callback3_add(draw_ship_glass, scene_moby);
         }
         if (scene_moby != 0) {
-            if (scene_moby->id == 0xFA0) {
-                if (scene_moby->p68 != 0)
-                    moby_colour_pulse(scene_moby, scene_moby->p68 + 12, 0x80AAAAD2, 0x80396464, 0.07330383f);
-            } else if (scene_moby->id == 0x1DEE || scene_moby->id == 0x19BC) {
+            if (scene_moby->oclass == 0xFA0) {
+                if (scene_moby->pvar != 0)
+                    moby_colour_pulse(scene_moby, scene_moby->pvar + 12, 0x80AAAAD2, 0x80396464, 0.07330383f);
+            } else if (scene_moby->oclass == 0x1DEE || scene_moby->oclass == 0x19BC) {
                 moby_colour_pulse(scene_moby, phoenix_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.038397245f);
-            } else if (scene_moby->id == 0x1977) {
+            } else if (scene_moby->oclass == 0x1977) {
                 moby_colour_pulse(scene_moby, &phoenix_pulse_phase_class_1977, 0x8080AAAA, 0x80464646, 0.045378566f);
-            } else if (scene_moby->id == 0x1766) {
+            } else if (scene_moby->oclass == 0x1766) {
                 moby_colour_pulse(scene_moby, &phoenix_pulse_phase_class_1766, 0x80AAAAFF, 0x80646496, 0.13264504f);
-            } else if (scene_moby->id == 0x195B || scene_moby->id == 0x1B58 || scene_moby->id == 0x195C || scene_moby->id == 0x175A) {
+            } else if (scene_moby->oclass == 0x195B || scene_moby->oclass == 0x1B58 || scene_moby->oclass == 0x195C || scene_moby->oclass == 0x175A) {
                 draw_callback2_add(moby_joint2_glow_draw, scene_moby);
             }
         }
     }
     if (level_current == 3) {
-        PlayingScene *scene = &phoenix_playing_scene;
-        CutsceneMoby *actor;
-        if (scene->v30 == 0) {
-            scene->list[2]->b6f = 0;
-            scene->list[4]->b6f = 0;
-            scene->list[5]->b6f = 0;
-            scene->list[3]->b63 = 0;
-            if (scene->v34 < 0xC0) phoenix_scene_exhaust_pair_spawn(3);
-        } else if (scene->v30 == 0xB) {
-            glow_emitter_flicker_update(scene->list[4], 0x96, 0x40400000, 0x40404040);
-            glow_emitter_flicker_update(scene->list[5], 0xC8, 0x40400000, 0x40404040);
-            cutscene_moby_squash(scene->list[4], 0xD56, 0xD5C);
-            cutscene_moby_squash(scene->list[5], 0xD56, 0xD5C);
-        } else if (scene->v30 == 0xC) {
-            if (scene->v34 >= 0) {
-                actor = scene->list[5];
+        CutscenePlayback *scene = &phoenix_playing_scene;
+        struct Moby *actor;
+        if (scene->slot == 0) {
+            scene->actors[2]->shadow_range = 0;
+            scene->actors[4]->shadow_range = 0;
+            scene->actors[5]->shadow_range = 0;
+            scene->actors[3]->metal_dist = 0;
+            if (scene->frame < 0xC0) phoenix_scene_exhaust_pair_spawn(3);
+        } else if (scene->slot == 0xB) {
+            glow_emitter_flicker_update(scene->actors[4], 0x96, 0x40400000, 0x40404040);
+            glow_emitter_flicker_update(scene->actors[5], 0xC8, 0x40400000, 0x40404040);
+            cutscene_moby_squash(scene->actors[4], 0xD56, 0xD5C);
+            cutscene_moby_squash(scene->actors[5], 0xD56, 0xD5C);
+        } else if (scene->slot == 0xC) {
+            if (scene->frame >= 0) {
+                actor = scene->actors[5];
                 if (actor != 0) {
                     moby_joint_smoke_emit(actor, 0);
                     moby_joint_smoke_emit(actor, 1);
                 }
             }
-        } else if (scene->v30 == 0xD) {
-            if (scene->v34 < 0x167) {
-                actor = scene->list[5];
+        } else if (scene->slot == 0xD) {
+            if (scene->frame < 0x167) {
+                actor = scene->actors[5];
                 if (actor != 0) {
                     moby_joint_smoke_emit(actor, 0);
                     moby_joint_smoke_emit(actor, 1);
                 }
             }
-        } else if (scene->v30 == 0x11) {
-            func_L03_00411778(0xCAD, 0xD09);
-            if (scene->v34 >= 0x7D0) {
-                actor = scene->list[7];
+        } else if (scene->slot == 0x11) {
+            sequence_span_set_at_frame(0xCAD, 0xD09);
+            if (scene->frame >= 0x7D0) {
+                actor = scene->actors[7];
                 if (actor != 0) {
                     moby_joint_smoke_emit(actor, 0);
                     moby_joint_smoke_emit(actor, 1);

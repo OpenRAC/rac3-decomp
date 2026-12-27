@@ -3,60 +3,39 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct EmitterSplash {
-    f32 x;
-    f32 y;
-    u8 pad08[0xC];
-    s32 state;
-    f32 t18;
-    f32 t1C;
-} EmitterSplash;
-typedef struct SplashStage {
-    f32 thr;
-    f32 pad[6];
-} SplashStage;
-typedef struct O_L02_003532F0 {
-    u8 pad00[0x20];
-    s32 count;
-    u8 pad24[0xC];
-    f32 vx;
-    f32 vy;
-} O_L02_003532F0;
 
-typedef struct SplashEmitterVars {
-    s32 id;
-    u8 pad04[0x1C];
-    s32 cnt20;
-    s32 a24;
-    s32 a28;
-    s32 r2C;
-    u8 pad30[0x10];
-    s32 cnt40;
-    s32 a44;
-    s32 a48;
-    s32 r4C;
-    s32 flag50;
-    f32 f54;
-    f32 f58;
-} SplashEmitterVars;
-typedef struct SplashEmitterMoby {
-    u8 pad00[0x20];
-    u8 b20;
-    u8 pad21[0x47];
-    SplashEmitterVars *sub;
-} SplashEmitterMoby;
 
 /* declared by functions of L02_00352C80.c, which this file was cut from */
-extern SplashStage splash_emitter_stages[];
+extern struct SplashEmitterStages splash_emitter_stages[];
 extern void splash_emitter_splashes_draw(s32);
 
 /* localdecomp:start func_L02_003536D8 */
 #include "vu0.h"
-typedef struct { f32 u; f32 v; } SplashUv;
-typedef struct { f32 x; f32 y; f32 z; } V3_003536D8;
-typedef struct { vu0_v4 pos; f32 size; s32 stage; f32 time; f32 time_step; } P_003536D8;
-typedef struct { u8 pad0[0xa]; u8 half; u8 padb[0xd]; s32 tex; u8 pad1c[4]; s32 splash_max; u8 pad24[0x3c]; P_003536D8 splashes[1]; } SplashDrawVars;
+typedef struct {
+    /* 0x00 */ f32 u;
+    /* 0x04 */ f32 v;
+} SplashUv;
+typedef struct {
+    /* 0x00 */ vu0_v4 pos;
+    /* 0x10 */ f32 size;
+    /* 0x14 */ s32 stage;
+    /* 0x18 */ f32 time;
+    /* 0x1C */ f32 time_step;
+} P_003536D8;
+typedef struct {
+    /* 0x00 */ u8 pad0[0xa];
+    /* 0x0A */ u8 half;
+    /* 0x0B */ u8 padb[0xd];
+    /* 0x18 */ s32 tex;
+    /* 0x1C */ u8 pad1c[4];
+    /* 0x20 */ s32 splash_max;
+    /* 0x24 */ u8 pad24[0x3c];
+    /* 0x60 */ P_003536D8 splashes[1];
+} SplashDrawVars;
 extern void packet_set_gs_register(s32, unsigned long);
 extern long fx_tex0(s32);
 extern void fx_strip_vu1_setup(void);
@@ -79,7 +58,7 @@ __asm__(".extern D_L02_001DD00C, 4");
 extern f32 splash_emitter_strip_top_scale;
 extern u32 splash_emitter_strip_colors[] __attribute__((section(".sdata")));
 extern SplashUv splash_emitter_strip_vertex_uvs[] __attribute__((section(".sdata")));
-extern V3_003536D8 splash_emitter_strip_positions[];
+extern Vec3f splash_emitter_strip_positions[];
 
 /* Draws each live splash as an upright, camera-facing strip of two quads, with its width and the
    two heights interpolated over the current animation stage. */
@@ -91,7 +70,7 @@ void splash_emitter_splashes_draw(s32 pvars_addr) {
     f32 across;
     f32 height;
     f32 progress;
-    SplashStage *stage_info;
+    struct SplashEmitterStages *stage_info;
     vu0_v4 up;
     vu0_v4 to_camera;
     vu0_v4 side;
@@ -114,10 +93,10 @@ void splash_emitter_splashes_draw(s32 pvars_addr) {
         vec3_cross(&side, &to_camera, &up);
         vec_set_length(&side, &side, 1.0f);
         stage_info = &splash_emitter_stages[splash->stage];
-        progress = splash->time / stage_info->thr;
-        dims[0] = lerp(stage_info->pad[0], stage_info->pad[1], progress) * splash->size;
-        dims[1] = lerp(stage_info->pad[2], stage_info->pad[3], progress) * splash->size;
-        dims[2] = lerp(stage_info->pad[4], stage_info->pad[5], progress) * splash->size;
+        progress = splash->time / stage_info->duration;
+        dims[0] = lerp(stage_info->unk_04, stage_info->unk_08, progress) * splash->size;
+        dims[1] = lerp(stage_info->unk_0C, stage_info->unk_10, progress) * splash->size;
+        dims[2] = lerp(stage_info->unk_14, stage_info->unk_18, progress) * splash->size;
         if (pvars->half) {
             dims[2] *= splash_emitter_small_scale;
             dims[0] *= splash_emitter_small_scale;

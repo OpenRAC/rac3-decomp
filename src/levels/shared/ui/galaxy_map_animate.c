@@ -3,58 +3,19 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/galaxy_map_animate.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 w12;
-} CollectionItemText;
-typedef struct VT_00489FA8 { u8 p0[12]; void (*f12)(void *); } VT_00489FA8;
-typedef struct O_00489FA8 { u8 p0[4]; VT_00489FA8 *vt; } O_00489FA8;
 typedef struct MissionImageLoader MissionImageLoader;
-typedef struct {
-    void *pad0[3];
-    void (*fn)(MissionImageLoader *);
-} MissionImageLoaderVtable;
-struct MissionImageLoader {
-    s32 pad0;
-    MissionImageLoaderVtable *vtbl;
-};
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6F30 - 0x4958];
-    u8 f6F30[1];
-} MissionDiscTableView;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    s32 w0;
-    void (*fn)(u32);
-    s32 w8;
-} E_0048D0C8;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* localdecomp:start func_L01_0048B738 */
 typedef struct {
-    s32 w0;
-    s32 w4;
+    s32 sprite;
+    s32 unk_04;
 } P_0048B738;
-typedef struct {
-    u8 pad0[0xA8];
-    P_0048B738 *pA8;
-    u8 padAC[4];
-} S_0048B738;
 
-extern S_0048B738 galaxy_map_entries_0048B738[];
+extern struct GalaxyMapEntries galaxy_map_entries_0048B738[];
 extern f32 galaxy_map_view_point[] __attribute__((section(".sdata")));
 extern f32 galaxy_map_pan_step_0048B738[] __attribute__((section(".sdata")));
 extern s32 galaxy_map_anim_state[] __attribute__((section(".sdata")));
@@ -84,7 +45,7 @@ extern s32 gui_element_set_visible(s32, s32);
 extern void gui_element_set_sprite(s32 id, s32 v);
 extern s32 level_sound_play(s32, s32, s32);
 extern void sound_stop(s32);
-extern O_00489FA8 *image_loader_get(s32);
+extern MapScreenStartView *image_loader_get(s32);
 extern void galaxy_map_set_state(s32);
 
 /* Advances the planet map's animation one frame: applies the zoom and pan steps, then runs the
@@ -98,9 +59,9 @@ void galaxy_map_animate(void) {
     case 0:
         if (galaxy_map_rest_timer <= 0) {
             galaxy_map_rest_timer = 0;
-            if (galaxy_map_entries_0048B738[galaxy_map_shown_entry].pA8->w4) {
+            if (((P_0048B738 *)galaxy_map_entries_0048B738[galaxy_map_shown_entry].name)->unk_04) {
                 gui_element_set_visible(0x130027, 1);
-                gui_element_set_sprite(0x130027, galaxy_map_entries_0048B738[galaxy_map_shown_entry].pA8->w4 + 1);
+                gui_element_set_sprite(0x130027, ((P_0048B738 *)galaxy_map_entries_0048B738[galaxy_map_shown_entry].name)->unk_04 + 1);
             } else {
                 gui_element_set_visible(0x130027, 0);
             }
@@ -131,9 +92,9 @@ void galaxy_map_animate(void) {
         if (galaxy_map_pan_entry != galaxy_map_cursor_entry) {
             galaxy_map_set_state(2);
         } else if (galaxy_map_arrive_timer == galaxy_map_info_show_tick) {
-            if (galaxy_map_entries_0048B738[galaxy_map_cursor_entry].pA8->w0) {
+            if (((P_0048B738 *)galaxy_map_entries_0048B738[galaxy_map_cursor_entry].name)->sprite) {
                 gui_element_set_visible(0x13000F, 1);
-                gui_element_set_sprite(0x13000F, galaxy_map_entries_0048B738[galaxy_map_cursor_entry].pA8->w0);
+                gui_element_set_sprite(0x13000F, ((P_0048B738 *)galaxy_map_entries_0048B738[galaxy_map_cursor_entry].name)->sprite);
             } else {
                 gui_element_set_visible(0x13000F, 0);
             }
@@ -165,18 +126,13 @@ void galaxy_map_animate(void) {
 
 /* localdecomp:start func_L01_0048BA38 */
 typedef struct {
-    s32 w0;
-    s32 w4;
+    s32 sprite;
+    s32 unk_04;
     f32 x;
     f32 y;
     f32 z;
 } GalaxyMapPlanetFocus;
 
-typedef struct {
-    u8 pad0[0xA8];
-    GalaxyMapPlanetFocus *t;
-    u8 padAC[4];
-} S_0048BA38;
 
 __asm__(".extern D_L01_001D8A34, 4");
 __asm__(".extern D_L01_001D8A2C, 4");
@@ -190,22 +146,12 @@ __asm__(".extern D_L01_001D8A24, 4");
 __asm__(".extern D_L01_001D8A58, 4");
 __asm__(".extern D_L01_001D8A5C, 4");
 __asm__(".extern D_L01_001D8A60, 4");
-extern S_0048BA38 galaxy_map_entries_0048BA38[];
-extern f32 galaxy_map_view_point[] __attribute__((section(".sdata")));
+extern struct GalaxyMapEntries galaxy_map_entries_0048BA38[];
 extern f32 galaxy_map_pan_step[] __attribute__((section(".sdata")));
 extern f32 galaxy_map_pan_step_0048BA38;
 extern s32 galaxy_map_anim_state_0048BA38;
-extern s32 galaxy_map_cursor_entry;
-extern s32 galaxy_map_shown_entry;
 extern s32 galaxy_map_overlay_entry;
-extern s32 galaxy_map_pan_entry;
 extern s32 galaxy_map_rest_delay;
-extern s32 galaxy_map_rest_timer;
-extern s32 galaxy_map_arrive_timer;
-extern s32 galaxy_map_info_show_tick;
-extern s32 galaxy_map_pan_frames;
-extern f32 galaxy_map_zoom_target;
-extern f32 galaxy_map_zoom;
 extern f32 galaxy_map_zoom_step;
 extern void galaxy_map_clear_pan_zoom_step(void);
 extern void gui_element_set_sprite(s32, s32);
@@ -224,13 +170,13 @@ void galaxy_map_set_state(s32 state) {
         galaxy_map_clear_pan_zoom_step();
         index = galaxy_map_cursor_entry;
         galaxy_map_shown_entry = index;
-        planet = galaxy_map_entries_0048BA38[index].t;
+        planet = galaxy_map_entries_0048BA38[index].name;
         galaxy_map_view_point[0] = planet->x;
         galaxy_map_view_point[1] = planet->y;
         galaxy_map_view_point[2] = 0.0f;
         galaxy_map_view_point[3] = 0.0f;
         galaxy_map_zoom = planet->z;
-        gui_element_set_sprite(0x13000F, planet->w0);
+        gui_element_set_sprite(0x13000F, planet->sprite);
         index = galaxy_map_rest_delay;
         galaxy_map_rest_timer = index;
         break;
@@ -244,7 +190,7 @@ void galaxy_map_set_state(s32 state) {
         } else {
             s32 index = galaxy_map_cursor_entry;
             galaxy_map_overlay_entry = index;
-            galaxy_map_zoom_target = galaxy_map_entries_0048BA38[index].t->z;
+            galaxy_map_zoom_target = ((GalaxyMapPlanetFocus *)galaxy_map_entries_0048BA38[index].name)->z;
         }
         distance = galaxy_map_zoom_target - galaxy_map_zoom;
         if (distance < 0.0f) {
@@ -267,7 +213,7 @@ void galaxy_map_set_state(s32 state) {
         galaxy_map_clear_pan_zoom_step();
         index = galaxy_map_cursor_entry;
         galaxy_map_pan_entry = index;
-        planet = galaxy_map_entries_0048BA38[index].t;
+        planet = galaxy_map_entries_0048BA38[index].name;
         target[0] = planet->x;
         target[1] = planet->y;
         target[2] = 0.0f;
@@ -295,7 +241,7 @@ void galaxy_map_set_state(s32 state) {
     case 3: {
         GalaxyMapPlanetFocus *planet;
         galaxy_map_clear_pan_zoom_step();
-        planet = galaxy_map_entries_0048BA38[galaxy_map_pan_entry].t;
+        planet = galaxy_map_entries_0048BA38[galaxy_map_pan_entry].name;
         galaxy_map_view_point[0] = planet->x;
         galaxy_map_view_point[1] = planet->y;
         galaxy_map_view_point[2] = 0.0f;
@@ -311,26 +257,18 @@ void galaxy_map_set_state(s32 state) {
 /* localdecomp:start func_L01_0048BD78 */
 typedef struct {
     u8 pad0[0x10];
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
 } GalaxyMapPlanetInfo;
-typedef struct {
-    u8 pad0[0xA8];
-    GalaxyMapPlanetInfo *pA8;
-    u8 padAC[4];
-} GalaxyMapInfoEntry;
-extern GalaxyMapInfoEntry galaxy_map_entries[];
-extern s32 galaxy_map_overlay_entry;
-extern f32 galaxy_map_zoom;
+extern struct GalaxyMapEntries galaxy_map_entries[];
 extern f32 galaxy_map_center_x;
 extern f32 galaxy_map_center_y;
 extern f32 galaxy_map_base_width;
 extern f32 galaxy_map_base_height;
 extern u32 galaxy_map_overlay_color;
-extern f32 galaxy_map_view_point[] __attribute__((section(".sdata")));
 
 __asm__(".extern D_L01_001D8A30, 4");
 __asm__(".extern D_L01_001D8A5C, 4");
@@ -354,8 +292,8 @@ void galaxy_map_draw(void) {
 
     gui_element_set_size(0x13000E, w, h);
     gui_element_set_position(0x13000E, galaxy_map_center_x + dx, galaxy_map_center_y + dy);
-    gui_element_set_colour(0x13000F, ((s32)((galaxy_map_zoom - 3.5f) * 128.0f / (galaxy_map_entries[galaxy_map_overlay_entry].pA8->f10 - 3.5f)) << 24) | (galaxy_map_overlay_color & 0xFFFFFF));
-    gui_element_set_size(0x13000F, galaxy_map_entries[galaxy_map_overlay_entry].pA8->f1C * w, galaxy_map_entries[galaxy_map_overlay_entry].pA8->f20 * h);
-    gui_element_set_position(0x13000F, galaxy_map_entries[galaxy_map_overlay_entry].pA8->f14 + galaxy_map_center_x, galaxy_map_entries[galaxy_map_overlay_entry].pA8->f18 + galaxy_map_center_y);
+    gui_element_set_colour(0x13000F, ((s32)((galaxy_map_zoom - 3.5f) * 128.0f / (((GalaxyMapPlanetInfo *)galaxy_map_entries[galaxy_map_overlay_entry].name)->unk_10 - 3.5f)) << 24) | (galaxy_map_overlay_color & 0xFFFFFF));
+    gui_element_set_size(0x13000F, ((GalaxyMapPlanetInfo *)galaxy_map_entries[galaxy_map_overlay_entry].name)->unk_1C * w, ((GalaxyMapPlanetInfo *)galaxy_map_entries[galaxy_map_overlay_entry].name)->unk_20 * h);
+    gui_element_set_position(0x13000F, ((GalaxyMapPlanetInfo *)galaxy_map_entries[galaxy_map_overlay_entry].name)->unk_14 + galaxy_map_center_x, ((GalaxyMapPlanetInfo *)galaxy_map_entries[galaxy_map_overlay_entry].name)->unk_18 + galaxy_map_center_y);
 }
 /* localdecomp:end func_L01_0048BD78 */

@@ -1,14 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/render/shrub_build_texture_dma.h"
+#include "structs/boot_elf_records.h"
+#include "structs/globals_render.h"
+#include "structs/network_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void front_shrubs_draw(void);
 extern void shrub_patch_packet_textures(void);
 /* --- end of declarations from other files --- */
@@ -24,7 +21,7 @@ extern void packet_add_texflush_tex0(void);
    so that they run from the slot reserved at `shrub_texture_dma_slot`. Keeps the largest upload size seen in
    `shrub_texture_upload_peak`. */
 void shrub_build_texture_dma(void) {
-    u32 *end_slot = packet_write_ptr;
+    DmaTag *end_slot = packet_write_ptr;
     s32 upload_size;
     packet_write_ptr += 4;
     shrub_texture_dma_slot_003DF0D0[0] = 0x20000000;
@@ -39,45 +36,58 @@ void shrub_build_texture_dma(void) {
     packet_write_ptr[2] = 0;
     packet_write_ptr[3] = 0;
     packet_write_ptr += 4;
-    end_slot[0] = 0x20000000;
-    end_slot[1] = (u32)packet_write_ptr;
-    end_slot[2] = 0;
-    end_slot[3] = 0;
+    ((u32 *)end_slot)[0] = 0x20000000;
+    end_slot->b = (u32)packet_write_ptr;
+    end_slot->c = 0;
+    end_slot->d = 0;
 }
 /* localdecomp:end func_003DF0D0 */
 
-typedef struct { s16 h0; s16 h2; } S_98T;
 extern s32 shrub_texture_patch_classes[];
 extern u8 *D_003059C0_003DF1D8[];
-extern S_98T shrub_texture_addresses[];
+extern struct ShrubTextureAddresses shrub_texture_addresses[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} ShrubBuildTextureDmaMesh;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x28];
+    /* 0x28 */ s16 unk_28;
+} ShrubBuildTextureDmaShrubClass;
+
+
 /* localdecomp:start func_003DF1D8 */
-/* Patches the texture base pointers in the shrub GIF packets (the words at +0x30 and +0x20) of
-   every shrub class in the list at `shrub_texture_patch_classes` with the addresses in `shrub_texture_addresses`. */
+/*
+ * Patches the texture base pointers in the shrub GIF packets (the words) of every shrub class in
+ * the list at `shrub_texture_patch_classes` with the addresses in `shrub_texture_addresses`.
+ */
 void shrub_patch_packet_textures(void) {
     s32 *class_id = shrub_texture_patch_classes;
     u8 *shrub_class;
     u8 *mesh_header;
     u8 *mesh;
-    u8 *packet; u8 *mesh_table;
+    struct ShrubPatchPacketTexturesPacket *packet; u8 *mesh_table;
     s32 j, k, off;
-    S_98T *tex_addresses;
+    struct ShrubTextureAddresses *tex_addresses;
     while (*class_id >= 0) {
         shrub_class = D_003059C0_003DF1D8[*class_id];
         j = 0;
-        if (*(s16 *)(shrub_class + 0x28) > 0) {
+        if (((ShrubBuildTextureDmaShrubClass *)shrub_class)->unk_28 > 0) {
             mesh_table = shrub_class + 0x40;
             do {
                 off = j * 8;
                 mesh_header = *(u8 **)(mesh_table + off);
                 mesh = mesh_header + 0x10;
-                packet = mesh + *(s32 *)(mesh + 4) * 16 + 0x10;
-                for (k = 0; k < *(s32 *)mesh; k++, packet += 0x40) {
-                    tex_addresses = &shrub_texture_addresses[packet[0x13]];
-                    if (tex_addresses->h0 != 0) *(u32 *)(packet + 0x30) = (*(u32 *)(packet + 0x30) & 0xFFFFC000) | tex_addresses->h0;
-                    if (tex_addresses->h2 != 0) *(u32 *)(packet + 0x20) = (*(u32 *)(packet + 0x20) & 0xFFFFC000) | tex_addresses->h2;
+                packet = (struct ShrubPatchPacketTexturesPacket *)(mesh + ((ShrubBuildTextureDmaMesh *)mesh)->unk_04 * 16 + 0x10);
+                for (k = 0; k < *(s32 *)mesh; k++, packet = (struct ShrubPatchPacketTexturesPacket *)((u8 *)packet + 0x40)) {
+                    tex_addresses = &shrub_texture_addresses[packet->unk_13];
+                    if (tex_addresses->unk_00 != 0) packet->unk_30 = (packet->unk_30 & 0xFFFFC000) | tex_addresses->unk_00;
+                    if (tex_addresses->unk_02 != 0) packet->unk_20 = (packet->unk_20 & 0xFFFFC000) | tex_addresses->unk_02;
                 }
                 j++;
-            } while (j < *(s16 *)(shrub_class + 0x28));
+            } while (j < ((ShrubBuildTextureDmaShrubClass *)shrub_class)->unk_28);
         }
         class_id++;
     }
@@ -85,7 +95,6 @@ void shrub_patch_packet_textures(void) {
 /* localdecomp:end func_003DF1D8 */
 
 /* localdecomp:start func_003DF2E0 */
-extern s32 vram_alloc_ptr;
 extern s32 vram_alloc_base;
 void spr_dma_from_start(s32 *, s32, s32);
 void shrub_proc();

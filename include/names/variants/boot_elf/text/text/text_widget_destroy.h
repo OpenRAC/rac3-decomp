@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_TEXT_TEXT_WIDGET_DESTROY_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_TEXT_TEXT_WIDGET_DESTROY_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef font_draw_scaled
 #define font_draw_scaled func_00391458_A6520
 #undef text_widget_get_width_A6520

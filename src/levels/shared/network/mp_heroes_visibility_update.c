@@ -4,6 +4,12 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
+#include "structs/mp_hero.h"
+#include "structs/moby.h"
+#include "structs/shared_network_records.h"
+#include "structs/globals_hero.h"
+#include "structs/globals_movie.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_0061C520 */
 __asm__(".extern D_L39_00241120, 16");
@@ -11,13 +17,12 @@ extern s32 *mp_local_player_count;
 extern s32 split_screen_view_index;
 extern s32 mp_current_mode;
 extern u8 hero_value_decode_table[];
-typedef struct { u8 pad[0xA4]; u8 flags[0x100]; } MpPlayerViewSettings;
-extern MpPlayerViewSettings mp_player_settings;
-typedef struct { u8 pad[0x4500]; } MpLocalHeroRecord;
-extern MpLocalHeroRecord mp_local_heroes[];
+extern struct MpPlayerSettings mp_player_settings;
+extern struct MpLocalHeroes mp_local_heroes[];
 extern s32 hero_camera_option_active_mp(void *);
 extern void hero_hand_item_restore_mp(void *, s32);
 extern void mp_vehicle_view_mode_update(void);
+
 
 /* Reads a protected 16-bit value: the byte at `slot` picks a slot in the scattered table
    `hero_value_decode_table`, whose bytes are gathered and unscrambled with a key made from the byte's
@@ -75,22 +80,22 @@ static __inline__ s32 eq32_0061C520(u8 *slot, u32 value) {
 void mp_heroes_visibility_update(void) {
     s32 i;
     for (i = 0; i < *mp_local_player_count; i++) {
-        u8 *ratchet = (u8 *)&mp_local_heroes[i];
+        struct MpHero *ratchet = (struct MpHero *)&mp_local_heroes[i];
         if (ratchet != 0) {
             s32 j;
-            u8 *item_slot;
+            struct MpHero *item_slot;
             s32 s22, hidden, state_is_two;
             s32 first_person, qualifies, special_item;
 
             s22 = 0;
-            if (dec16_0061C520(ratchet + 0x314) != 0
-                || (ratchet[0x1A0A] != 0 && (eq32_0061C520(ratchet + 0x19E4, 1) || eq32_0061C520(ratchet + 0x19E4, 0x1D)))) {
+            if (dec16_0061C520(ratchet->unk_314) != 0
+                || (ratchet->can_look != 0 && (eq32_0061C520(&ratchet->state, 1) || eq32_0061C520(&ratchet->state, 0x1D)))) {
                 s22 = 1;
             }
 
             first_person = 0;
-            if (mp_player_settings.flags[*(s32 *)(ratchet + 0x2544)] == 1) {
-                qualifies = eq32_0061C520(ratchet + 0x19E4, 1) || eq32_0061C520(ratchet + 0x19E4, 0x1D) || ratchet[0x24FE] != 0 || ratchet[0x2500] != 0;
+            if (mp_player_settings.time[ratchet->player_index] == 1) {
+                qualifies = eq32_0061C520(&ratchet->state, 1) || eq32_0061C520(&ratchet->state, 0x1D) || ratchet->unk_24FE != 0 || ratchet->unk_2500 != 0;
                 if (qualifies == 1) {
                     first_person = 1;
                 }
@@ -98,8 +103,8 @@ void mp_heroes_visibility_update(void) {
 
             state_is_two = hero_camera_option_active_mp(ratchet) == 2;
             special_item = 0;
-            if (eq32_0061C520(ratchet + 0x19E6, 0x14) || eq32_0061C520(ratchet + 0x19E4, 0x7A)) {
-                if (ratchet[0x1A0A] != 0) {
+            if (eq32_0061C520(ratchet->state_type, 0x14) || eq32_0061C520(&ratchet->state, 0x7A)) {
+                if (ratchet->can_look != 0) {
                     special_item = 1;
                 }
             }
@@ -107,50 +112,50 @@ void mp_heroes_visibility_update(void) {
             hidden = 0;
             if ((state_is_two || s22 || first_person || special_item) && i == split_screen_view_index) {
                 hidden = 1;
-                *(u16 *)(*(u8 **)(ratchet + 0x424) + 0x34) |= 1;
+                ((MpHeroUnk424 *)ratchet->unk_424)->unk_34 |= 1;
                 item_slot = ratchet;
                 for (j = 0; j < 6; j++) {
                     if (j != 0) {
-                        if (*(u8 **)(item_slot + 0x450) != 0) {
-                            *(u16 *)(*(u8 **)(item_slot + 0x450) + 0x34) |= 1;
+                        if (item_slot->item_moby != 0) {
+                            item_slot->item_moby->mode_flags |= 1;
                         }
-                        if (*(u8 **)(item_slot + 0x454) != 0) {
-                            *(u16 *)(*(u8 **)(item_slot + 0x454) + 0x34) |= 1;
+                        if (item_slot->unk_454 != 0) {
+                            ((MpHeroUnk454 *)item_slot->unk_454)->unk_34 |= 1;
                         }
                     }
-                    item_slot += 0x50;
+                    item_slot = (struct MpHero *)&item_slot->unk_50;
                 }
-                if (*(s32 *)(ratchet + 0x478) == 10 && *(u8 **)(ratchet + 0x450) != 0 && mp_current_mode == 0
-                    && *(*(u8 **)(ratchet + 0x450) + 0x20) != 0) {
-                    *(u16 *)(*(u8 **)(ratchet + 0x450) + 0x34) &= 0xFFBE;
+                if (ratchet->item_in_hand == 10 && (u8 *)ratchet->item_moby != 0 && mp_current_mode == 0
+                    && *(&ratchet->item_moby->state) != 0) {
+                    ratchet->item_moby->mode_flags &= 0xFFBE;
                 }
                 hero_hand_item_restore_mp(ratchet, 1);
             }
             if (hidden == 0) {
-                if (!eq32_0061C520(ratchet + 0x19E4, 0x31) && special_item == 0) {
-                    *(u16 *)(*(u8 **)(ratchet + 0x424) + 0x34) &= 0xFFFE;
+                if (!eq32_0061C520(&ratchet->state, 0x31) && special_item == 0) {
+                    ((MpHeroUnk424 *)ratchet->unk_424)->unk_34 &= 0xFFFE;
                     for (j = 0; j < 6; j++) {
-                        u8 *slot_rec = ratchet + j * 0x50;
-                        if (*(u8 **)(slot_rec + 0x450) != 0) {
-                            *(u16 *)(*(u8 **)(slot_rec + 0x450) + 0x34) &= 0xFFFE;
+                        struct MpHeroesVisibilitySlotRec *slot_rec = (u8 *)ratchet + j * 0x50;
+                        if (slot_rec->unk_450 != 0) {
+                            ((MpHeroesVisibilitySlotRecUnk450 *)slot_rec->unk_450)->unk_34 &= 0xFFFE;
                         }
-                        if (*(u8 **)(slot_rec + 0x454) != 0) {
-                            *(u16 *)(*(u8 **)(slot_rec + 0x454) + 0x34) &= 0xFFFE;
+                        if (slot_rec->unk_454 != 0) {
+                            ((MpHeroesVisibilitySlotRecUnk454 *)slot_rec->unk_454)->unk_34 &= 0xFFFE;
                         }
                     }
                     hero_hand_item_restore_mp(ratchet, 0);
                 }
-                if (*(s32 *)(ratchet + 0x251C) != 0 && *(s32 *)(ratchet + 0x478) == 10) {
-                    if (*(u8 **)(ratchet + 0x450) != 0) {
-                        *(u16 *)(*(u8 **)(ratchet + 0x450) + 0x34) |= 1;
+                if (ratchet->unk_251C != 0 && ratchet->item_in_hand == 10) {
+                    if ((u8 *)ratchet->item_moby != 0) {
+                        ratchet->item_moby->mode_flags |= 1;
                     }
-                    if (*(u8 **)(ratchet + 0x454) != 0) {
-                        *(u16 *)(*(u8 **)(ratchet + 0x454) + 0x34) |= 1;
+                    if ((u8 *)ratchet->unk_454 != 0) {
+                        ((MpHeroUnk454 *)ratchet->unk_454)->unk_34 |= 1;
                     }
                 }
-                if ((ratchet[0x1A10] != 0 && *(s32 *)(ratchet + 0x478) == 10) || ratchet[0x1A0B] != 0) {
-                    if (*(u8 **)(ratchet + 0x450) != 0) {
-                        *(u16 *)(*(u8 **)(ratchet + 0x450) + 0x34) |= 0x41;
+                if ((ratchet->unk_1A10 != 0 && ratchet->item_in_hand == 10) || ratchet->no_firing != 0) {
+                    if ((u8 *)ratchet->item_moby != 0) {
+                        ratchet->item_moby->mode_flags |= 0x41;
                     }
                 }
             }

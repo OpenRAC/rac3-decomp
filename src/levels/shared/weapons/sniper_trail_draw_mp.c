@@ -2,9 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
 
 /* declared by functions of L39_00550D48.c, which this file was cut from */
-extern s32 sniper_trail_update_mp(u8 *);
 
 /* declared by functions of L39_00551918.c, which this file was cut from */
 extern u8 sniper_trail_points_mp[];
@@ -19,7 +20,6 @@ typedef struct {
     u8 pad[0x20];
 } SniperTrailQuadMp;
 
-extern u8 sniper_trail_points_mp[];
 extern u8 hero_value_decode_table[];
 extern void fx_quad_setup(void *, s32, s32, s32);
 extern void vec3_cross(void *, void *, void *);
@@ -39,13 +39,21 @@ typedef union Buf_00551A38 {
     vu0_v4 v;
 } Buf_00551A38;
 
-/* Draws the shot's trail as two camera-facing ribbons, a narrow one and one three times wider,
-   with colors graded along the length and alpha fading with the trail's timer. The alpha is
-   halved for a local hero whose decoded byte is 0x1D or whose word at +0x1310 is set. */
-void sniper_trail_draw_mp(u8 *moby) {
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x1310];
+    /* 0x1310 */ s32 unk_1310;
+} SniperTrailVarsUnk3C;
+
+
+/*
+ * Draws the shot's trail as two camera-facing ribbons, a narrow one and one three times wider,
+ * with colors graded along the length and alpha fading with the trail's timer. The alpha is halved
+ * for a local hero whose decoded byte is 0x1D or whose word is set.
+ */
+void sniper_trail_draw_mp(struct Moby *moby) {
     SniperTrailQuadMp core_quad;
     SniperTrailQuadMp glow_quad;
-    u8 *shot = *(u8 **)(moby + 0x68);
+    struct SniperTrailVars *shot = moby->pvar;
     SniperTrailDrawPointMp *points;
     f32 fade;
     s32 c0, c1, c2, c3;
@@ -56,10 +64,10 @@ void sniper_trail_draw_mp(u8 *moby) {
     Buf_00551A38 cr;
     vu0_v4 side, to_camera, segment;
 
-    if (*(s16 *)(shot + 0x30) < 2 || *(s16 *)(shot + 0x32) == 0) {
+    if (shot->unk_30 < 2 || shot->unk_32 == 0) {
         return;
     }
-    points = (SniperTrailDrawPointMp *)(sniper_trail_points_mp + shot[0x3A] * 0x12C0);
+    points = (SniperTrailDrawPointMp *)(sniper_trail_points_mp + shot->unk_3A * 0x12C0);
     fx_quad_setup(&core_quad, 0xE, 1, 0x80);
     core_quad.uv[0] = 0.0f;
     core_quad.uv[2] = 0.0f;
@@ -69,8 +77,8 @@ void sniper_trail_draw_mp(u8 *moby) {
     core_quad.uv[3] = 1.0f;
     core_quad.uv[5] = 0.0f;
     core_quad.uv[7] = 1.0f;
-    core_quad.uv[0] = core_quad.uv[2] = *(f32 *)(shot + 0x48) + core_quad.uv[0];
-    core_quad.uv[4] = core_quad.uv[6] = *(f32 *)(shot + 0x48) + core_quad.uv[4];
+    core_quad.uv[0] = core_quad.uv[2] = shot->unk_48 + core_quad.uv[0];
+    core_quad.uv[4] = core_quad.uv[6] = shot->unk_48 + core_quad.uv[4];
     fx_quad_setup(&glow_quad, 0xE, 1, 0x80);
     glow_quad.uv[0] = 0.0f;
     glow_quad.uv[2] = 0.0f;
@@ -80,11 +88,11 @@ void sniper_trail_draw_mp(u8 *moby) {
     glow_quad.uv[3] = 1.0f;
     glow_quad.uv[5] = 0.0f;
     glow_quad.uv[7] = 1.0f;
-    glow_quad.uv[0] = glow_quad.uv[2] = *(f32 *)(shot + 0x48) + glow_quad.uv[0];
-    glow_quad.uv[4] = glow_quad.uv[6] = *(f32 *)(shot + 0x48) + glow_quad.uv[4];
-    fade = (f32)*(s16 *)(shot + 0x32) * *(f32 *)(shot + 0x34);
-    if ((*(u8 **)(shot + 0x3C))[0x1A14] != 0) {
-        u8 *q = *(u8 **)(shot + 0x3C) + 0x19E4;
+    glow_quad.uv[0] = glow_quad.uv[2] = shot->unk_48 + glow_quad.uv[0];
+    glow_quad.uv[4] = glow_quad.uv[6] = shot->unk_48 + glow_quad.uv[4];
+    fade = (f32)shot->unk_32 * shot->unk_34;
+    if ((*(u8 **)&shot->unk_3C)[0x1A14] != 0) {
+        u8 *q = shot->unk_3C + 0x19E4;
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -103,7 +111,7 @@ void sniper_trail_draw_mp(u8 *moby) {
             cr.w[1] ^= a;
             r = cr.w[1];
         }
-        if ((r ^ 0x1D) == 0 || *(s32 *)(*(u8 **)(shot + 0x3C) + 0x1310) != 0) {
+        if ((r ^ 0x1D) == 0 || ((SniperTrailVarsUnk3C *)shot->unk_3C)->unk_1310 != 0) {
             fade *= 0.5f;
         }
     }
@@ -120,7 +128,7 @@ void sniper_trail_draw_mp(u8 *moby) {
     glow_quad.color[1] = c2;
     glow_quad.color[0] = c2;
 
-    vec_sub_ab(&to_camera, &points[0], *(u8 **)(shot + 0x3C) + 0x23A0);
+    vec_sub_ab(&to_camera, &points[0], shot->unk_3C + 0x23A0);
     vec_sub_ab(&segment, &points[1], &points[0]);
     vec3_cross(&cr.v, &segment, &to_camera);
     vec_set_length(&side, &cr.v, points[0].pos.w);
@@ -129,9 +137,9 @@ void sniper_trail_draw_mp(u8 *moby) {
     vec_scale(&side, &side, 3.0f);
     vec_add_ba(glow_quad.v[0], &points[0], &side);
     vec_sub_ab(glow_quad.v[1], &points[0], &side);
-    inv = 1.0f / (f32)*(s16 *)(shot + 0x30);
-    for (i = 1; i < *(s16 *)(shot + 0x30); i++) {
-        vec_sub_ab(&to_camera, &points[i], *(u8 **)(shot + 0x3C) + 0x23A0);
+    inv = 1.0f / (f32)shot->unk_30;
+    for (i = 1; i < shot->unk_30; i++) {
+        vec_sub_ab(&to_camera, &points[i], shot->unk_3C + 0x23A0);
         vec_sub_ab(&segment, &points[i], &points[i - 1]);
         vec3_cross(&cr.v, &segment, &to_camera);
         vec_set_length(&side, &cr.v, points[i].pos.w);

@@ -6,265 +6,13 @@
 #include "names/levels/single/d_l01_001d66b0.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/variants/levels/shared/moby/moby_explosion_effects.h"
+#include "pvars/shared_moby.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad0[0x1C];
-    f32 f1C;
-    u8 pad20[0x88 - 0x20];
-    f32 f88;
-    u8 pad8C[0xA8 - 0x8C];
-    int iA8;
-    u8 padAC[0xB0 - 0xAC];
-    u8 bB0[1];
-} RailMemberVars;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 b21;
-    u8 pad22[0x31 - 0x22];
-    u8 b31;
-    u8 pad32[2];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    RailMemberVars *vars;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} RailMemberMoby;
-typedef struct { u8 b[256]; } C_3B9B00;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 f1C;
-    u8 pad20[0x88 - 0x20];
-    f32 f88;
-    u8 pad8C[0xA8 - 0x8C];
-    int iA8;
-    u8 padAC[0xB0 - 0xAC];
-    u8 bB0[1];
-} RailMemberVars1D94;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 b21;
-    u8 pad22[0x31 - 0x22];
-    u8 b31;
-    u8 pad32[2];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    RailMemberVars1D94 *vars;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} RailMemberMoby1D94;
-typedef struct { u8 b[256]; } C_3B9D08;
-typedef struct {
-    u8 pad0[28];
-    f32 f28;
-    u8 pad1[104];
-    f32 f136;
-    u8 pad2[28];
-    s32 i168;
-    u8 pad3[4];
-    u8 v176[16];
-} RailMemberVars1C87;
-typedef struct {
-    u8 pad0[32];
-    u8 state;
-    u8 b33;
-    u8 pad1[15];
-    u8 b49;
-    u8 pad2[2];
-    u16 h52;
-    u8 pad3[50];
-    RailMemberVars1C87 *vars;
-    u8 pad4[62];
-    s16 oclass;
-    u8 pad5[84];
-} RailMemberMoby1C87;
-typedef struct {
-    u8 pad0[28];
-    f32 f28;
-    u8 pad1[104];
-    f32 f136;
-    u8 pad2[28];
-    s32 i168;
-    u8 pad3[4];
-    u8 v176[16];
-} RailMemberVars1A78;
-typedef struct {
-    u8 pad0[32];
-    u8 state;
-    u8 b33;
-    u8 pad1[15];
-    u8 b49;
-    u8 pad2[2];
-    u16 h52;
-    u8 pad3[50];
-    RailMemberVars1A78 *vars;
-    u8 pad4[62];
-    s16 oclass;
-    u8 pad5[84];
-} RailMemberMoby1A78;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 f1C;
-    u8 pad20[0x88 - 0x20];
-    f32 f88;
-    u8 pad8C[0xA8 - 0x8C];
-    int iA8;
-    u8 padAC[0xB0 - 0xAC];
-    u8 bB0[1];
-} RailMemberVars1C46;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 b21;
-    u8 pad22[0x31 - 0x22];
-    u8 b31;
-    u8 pad32[2];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    RailMemberVars1C46 *vars;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} RailMemberMoby1C46;
-typedef struct { u8 b[256]; } C_3BA2E8;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 f1C;
-    u8 pad20[0x88 - 0x20];
-    f32 f88;
-    u8 pad8C[0xA8 - 0x8C];
-    int iA8;
-    u8 padAC[0xB0 - 0xAC];
-    u8 bB0[1];
-} RailMemberVars127D;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 b21;
-    u8 pad22[0x31 - 0x22];
-    u8 b31;
-    u8 pad32[2];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    RailMemberVars127D *vars;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} RailMemberMoby127D;
-typedef struct { u8 b[256]; } C_3BA4F0;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 f1C;
-    u8 pad20[0x88 - 0x20];
-    f32 f88;
-    u8 pad8C[0xA8 - 0x8C];
-    int iA8;
-    u8 padAC[0xB0 - 0xAC];
-    u8 bB0[1];
-} RailMemberVars1C4D;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 b21;
-    u8 pad22[0x31 - 0x22];
-    u8 b31;
-    u8 pad32[2];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    RailMemberVars1C4D *vars;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} RailMemberMoby1C4D;
-typedef struct { u8 b[256]; } C_3BA6D0;
-typedef struct {
-    u8 pad0[28];
-    f32 phase;
-    u8 pad20[136 - 32];
-    f32 size;
-    u8 pad8C[168 - 140];
-    s32 range;
-    u8 padAC[4];
-    u8 trail0[32];
-    u8 trail1[32];
-} RailMemberVars1290;
-typedef struct {
-    u8 pad0[32];
-    u8 state;
-    u8 group;
-    u8 pad22[49 - 34];
-    u8 visible;
-    u8 pad32[2];
-    u16 flags;
-    u8 pad36[104 - 54];
-    RailMemberVars1290 *vars;
-    u8 pad6C[170 - 108];
-    s16 oclass;
-    u8 padAC[84];
-} RailMemberMoby1290;
-typedef struct {
-    u8 pad[0x1C];
-    f32 f1C;
-    u8 pad2[0x88 - 0x20];
-    f32 f88;
-    u8 pad3[0xA8 - 0x8C];
-    int xA8;
-    u8 pad4[0xB0 - 0xAC];
-    u8 xB0[4];
-} S_3BAAD8v;
-typedef struct {
-    u8 pad[0x20];
-    u8 b20;
-    u8 b21;
-    u8 pad2[0x31 - 0x22];
-    u8 b31;
-    u8 pad3[0x34 - 0x32];
-    u16 h34;
-    u8 pad4[0x68 - 0x36];
-    S_3BAAD8v *v;
-    u8 pad5[0xAA - 0x6C];
-    s16 hAA;
-} S_3BAAD8m;
-
-typedef struct {
-    u8 pad[0x24];
-    f32 f24;
-} RailMobyClass;
-typedef struct {
-    u8 pad[0xC];
-    s32 iC;
-    u8 pad2[0xAC - 0x10];
-    s16 hAC;
-} RailGroupVars;
-typedef struct {
-    u8 pad[0x20];
-    u8 b20;
-    u8 b21;
-    u8 pad2[0x24 - 0x22];
-    RailMobyClass *p24;
-    u8 pad3[0x2C - 0x28];
-    f32 f2C;
-    u8 pad4[0x34 - 0x30];
-    u16 h34;
-    u8 pad5[0x68 - 0x36];
-    RailGroupVars *v;
-    u8 pad6[0xAA - 0x6C];
-    s16 hAA;
-} RailGroupMoby;
-
-typedef struct {
-    u8 pad0[0x84];
-    s16 h84;
-    u8 pad86[0x9C - 0x86];
-    s32 i9C;
-} RailBlinkVars;
-typedef struct {
-    u8 pad0[0x68];
-    RailBlinkVars *vars;
-    u8 pad6C[0x78 - 0x6C];
-    s32 i78;
-    u8 pad7C[0xAA - 0x7C];
-    s16 hAA;
-} RailBlinkMoby;
+#include "structs/shared_weapons_records.h"
+#include "structs/shared_gameplay_records.h"
 
 
 /* localdecomp:start func_L01_003BC530 */
@@ -280,11 +28,11 @@ extern u8 D_L01_002BB070[];
    0x194C's function table, then goes to state 1, which stops its sounds and sets mode bits
    (probably switching it off). State 2 probes the ground under it while it is visible and the
    camera is within 32 units. State 3 counts 501 frames and then goes back to state 1. */
-void func_L01_003BC530(u8 *moby) {
+void explosion_controller_update(struct Moby *moby) {
     void (**interface)(void *, void *);
     s32 frames;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         interface = class_vtable_get(0x194C, 0, 4);
         if (interface != 0) {
@@ -294,26 +42,26 @@ void func_L01_003BC530(u8 *moby) {
     case 1:
         goto body;
     case 2:
-        if (moby[0x31] != 0) {
-            if (vec_distance_squared(camera_transform, moby + 0x10) < 1024.0f) {
+        if (moby->in_view != 0) {
+            if (vec_distance_squared(camera_transform, &moby->position) < 1024.0f) {
                 moby_ground_probe(moby);
-                moby[0x6F] = 0x1E;
+                moby->shadow_range = 0x1E;
             }
         }
         break;
     case 3:
-        frames = *(u16 *)(moby + 0x96) + 1;
-        *(u16 *)(moby + 0x96) = frames;
+        frames = moby->state_time + 1;
+        moby->state_time = frames;
         if ((u16)frames < 0x1F5) {
             break;
         }
     call:
         moby_set_state(moby, 1, -1);
     body:
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-        *(s32 *)(moby + 0x98) = 0;
+        moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
+        moby->collision = 0;
         moby_sounds_stop(moby, 1);
-        *(u16 *)(moby + 0x34) |= 2;
+        moby->mode_flags |= 2;
         break;
     }
 }
@@ -321,7 +69,7 @@ void func_L01_003BC530(u8 *moby) {
 
 /* localdecomp:start func_L01_003BC658 */
 /* Returns D_L01_002BB070, the block that the state-0 setup above passes to class 0x194C. */
-u8 *func_L01_003BC658(void) {
+u8 *explosion_controller_block_get(void) {
     return D_L01_002BB070;
 }
 /* localdecomp:end func_L01_003BC658 */
@@ -336,18 +84,18 @@ extern s32 moby_play_sound(s32, s32, void *);
 /* Destruction effects for the moby: an explosion at its position, a call to `moby_break_apart`
    (probably throwing its pieces) with the walker's current step as their velocity, or zero if it
    is not a walker, and its class sound 3. */
-void moby_explosion_effects(u8 *moby) {
+void moby_explosion_effects(struct Moby *moby) {
     vu0_q velocity;
     vu0_q *velocity_ptr;
-    u8 *walker;
+    struct WalkerRecord *walker;
 
     velocity_ptr = &velocity;
     velocity = *(vu0_q *)zero_vector;
     walker = moby_get_walker(moby);
     if (walker != 0) {
-        velocity = *(vu0_q *)(walker + 0xA0);
+        velocity = *(vu0_q *)&walker->height;
     }
-    explosion_spawn(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.5f, 0.0f, 0.0f, 2.0f, 1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
+    explosion_spawn(&moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.5f, 0.0f, 0.0f, 2.0f, 1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
     moby_break_apart(moby, 0x1FFF, velocity_ptr, 1, 0x14, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);
     moby_play_sound(3, 0, moby);
 }
@@ -355,10 +103,10 @@ void moby_explosion_effects(u8 *moby) {
 
 /* localdecomp:start func_L01_003BC7D0 */
 extern void moby_remove(void *);
-extern s32 target_arrow_target_in_view(void *, void *);
+extern s32 target_arrow_target_in_view(void *, struct SniperBeamRecord *);
 extern f32 angle_add(f32, f32);
 extern void draw_callback_add(void *, void *);
-extern void target_arrow_draw(u8 *);
+extern void target_arrow_draw(struct Moby *);
 extern f32 target_arrow_fade_step;
 __asm__(".extern D_L01_001DE9AC, 4");
 extern f32 target_arrow_spin_step;
@@ -372,36 +120,36 @@ __asm__(".extern D_L01_001DE9C8, 4");
    the moby once the flag at pvars +0x14 is set; eases the blend at pvars +0x18 towards 1 while
    the target is wholly in view and towards 0 otherwise; spins the moby about its x axis and
    queues its draw callback. */
-void target_arrow_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void target_arrow_update(struct Moby *moby) {
+    struct TargetArrowVars *pvars = moby->pvar;
     f32 fade;
     f32 fade_step;
 
-    if (*(s32 *)(pvars + 0x14) != 0) {
+    if (pvars->unk_14 != 0) {
         fade_step = target_arrow_fade_step;
-        *(f32 *)(pvars + 0x10) = *(f32 *)(pvars + 0x10) - fade_step;
-        if (*(f32 *)(pvars + 0x10) < fade_step) {
+        pvars->fade = pvars->fade - fade_step;
+        if (pvars->fade < fade_step) {
             moby_remove(moby);
             return;
         }
-    } else if (*(f32 *)(pvars + 0x10) < 1.0f) {
-        fade = *(f32 *)(pvars + 0x10) + target_arrow_fade_step;
-        *(f32 *)(pvars + 0x10) = fade;
+    } else if (pvars->fade < 1.0f) {
+        fade = pvars->fade + target_arrow_fade_step;
+        pvars->fade = fade;
         if (1.0f < fade) {
-            *(f32 *)(pvars + 0x10) = 1.0f;
+            pvars->fade = 1.0f;
         }
     }
     if (target_arrow_target_in_view(moby, pvars) != 0) {
-        *(f32 *)(pvars + 0x18) = *(f32 *)(pvars + 0x18) + ((1.0f - *(f32 *)(pvars + 0x18)) * target_arrow_blend_rate + target_arrow_blend_min_step);
+        pvars->blend = pvars->blend + ((1.0f - pvars->blend) * target_arrow_blend_rate + target_arrow_blend_min_step);
     } else {
-        *(f32 *)(pvars + 0x18) = *(f32 *)(pvars + 0x18) - (*(f32 *)(pvars + 0x18) * target_arrow_blend_rate + target_arrow_blend_min_step);
+        pvars->blend = pvars->blend - (pvars->blend * target_arrow_blend_rate + target_arrow_blend_min_step);
     }
-    if (*(f32 *)(pvars + 0x18) > 1.0f) {
-        *(f32 *)(pvars + 0x18) = 1.0f;
-    } else if (*(f32 *)(pvars + 0x18) < 0.0f) {
-        *(f32 *)(pvars + 0x18) = 0.0f;
+    if (pvars->blend > 1.0f) {
+        pvars->blend = 1.0f;
+    } else if (pvars->blend < 0.0f) {
+        pvars->blend = 0.0f;
     }
-    *(f32 *)(moby + 0xF0) = angle_add(*(f32 *)(moby + 0xF0), target_arrow_spin_step);
+    moby->rotation.x = angle_add(moby->rotation.x, target_arrow_spin_step);
     draw_callback_add(target_arrow_draw, moby);
 }
 /* localdecomp:end func_L01_003BC7D0 */
@@ -417,13 +165,15 @@ __asm__(".extern D_L01_001DE9BC, 4");
 extern f32 target_arrow_view_radius;
 __asm__(".extern D_L01_001DE9C0, 4");
 
-/* Sets the target point's w (+0xC) from its distance to the camera (a base plus a per-unit
-   amount), then returns 1 if a sphere of radius `target_arrow_view_radius` about the point is wholly inside
-   the view. */
-s32 target_arrow_target_in_view(void *moby, void *target) {
+/*
+ * Sets the target point's w from its distance to the camera (a base plus a per-unit amount), then
+ * returns 1 if a sphere of radius `target_arrow_view_radius` about the point is wholly inside the
+ * view.
+ */
+s32 target_arrow_target_in_view(void *moby, struct SniperBeamRecord *target) {
     f32 distance = vec_distance(target, camera_position);
     f32 radius = target_arrow_view_radius;
-    *(f32 *)((u8 *)target + 0xC) = target_arrow_point_w_base + distance * target_arrow_point_w_per_unit;
+    target->unk_00.w = target_arrow_point_w_base + distance * target_arrow_point_w_per_unit;
     return sphere_frustum_classify(target, radius) == 1;
 }
 /* localdecomp:end func_L01_003BC920 */
@@ -453,7 +203,7 @@ extern f32 target_arrow_vertex_buffer[];
 extern s32 target_arrow_vertex_colors;
 __asm__(".extern D_L01_001E2178, 64");
 extern u8 game_camera[];
-extern u8 hero[];
+extern struct Hero hero;
 __asm__(".extern D_L01_001DE980, 4");
 extern f32 target_arrow_length_scale;
 __asm__(".extern D_L01_001DE984, 4");
@@ -475,7 +225,7 @@ extern s32 target_arrow_texture;
    a fixed spot on screen (blend 0) to the direction of the target (blend 1), scales it by the
    fade, turns it to face from the hero to the target, then builds its matrix and draws two
    textured strips. */
-void target_arrow_draw(u8 *moby) {
+void target_arrow_draw(struct Moby *moby) {
     f32 screen_point[4];
     f32 target_point[4];
     f32 offset[4];
@@ -485,7 +235,7 @@ void target_arrow_draw(u8 *moby) {
     f32 row_y[4];
     f32 row_z[4];
     f32 row_pos[4];
-    u8 *pvars;
+    struct TargetArrowVars *pvars;
     f32 scale;
     f32 fade;
     f32 blend;
@@ -493,7 +243,7 @@ void target_arrow_draw(u8 *moby) {
     f32 g;
     f32 min_scale;
     s32 i;
-    u8 *view_data;
+    struct GameCamera2 *view_data;
     s32 count_a;
     s32 count_b;
     u8 *verts_a;
@@ -508,7 +258,7 @@ void target_arrow_draw(u8 *moby) {
     f32 z;
     u8 *s;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     view_data = game_camera;
     vec_rotate_by_matrix(offset, &target_arrow_screen_offset, camera_forward);
     vec_set_length(target_arrow_camera_distance, screen_point, offset);
@@ -517,30 +267,30 @@ void target_arrow_draw(u8 *moby) {
     vec_set_length(target_arrow_camera_distance, target_point, offset);
     vec_add_ab(target_point, target_point, (camera_forward - 0x20));
     vec_sub_ba(offset, target_point, screen_point);
-    vec_scale(arrow_pos, offset, *(f32 *)(pvars + 0x18));
+    vec_scale(arrow_pos, offset, pvars->blend);
     vec_add_ba(arrow_pos, arrow_pos, screen_point);
     vec_sub_ba(offset, arrow_pos, (camera_forward - 0x20));
     vec_set_length(target_arrow_camera_distance, arrow_pos, offset);
     vec_add_ab(arrow_pos, arrow_pos, (camera_forward - 0x20));
-    fade = *(f32 *)(pvars + 0x10);
-    blend = *(f32 *)(pvars + 0x18);
+    fade = pvars->fade;
+    blend = pvars->blend;
     min_scale = fade * target_arrow_screen_scale;
     scale = fade * target_arrow_pointing_scale;
     scale -= min_scale;
     scale *= blend;
     scale += min_scale;
-    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * scale;
-    vec_sub_ba(offset, pvars, hero + 0x80);
-    *(f32 *)(moby + 0xF8) = fast_atan2(offset[0], offset[1]);
-    pitch = angle_between(*(f32 *)(moby + 0xF8), *(f32 *)(camera_forward - 8));
+    moby->scale = moby->pclass->scale * scale;
+    vec_sub_ba(offset, pvars, &hero.pos);
+    moby->rotation.z = fast_atan2(offset[0], offset[1]);
+    pitch = angle_between(moby->rotation.z, *(f32 *)(camera_forward - 8));
     pitch -= 1.5707964f;
     pitch *= 0.63661975f;
     pitch *= target_arrow_pitch_scale;
-    *(f32 *)(moby + 0xF4) = (target_arrow_pointing_pitch - pitch) * *(f32 *)(pvars + 0x18) + pitch;
-    mat3_from_euler_vu0(moby + 0xC0, moby + 0xF0);
-    vec_scale(offset, moby + 0xC0, (*(f32 *)(pvars + 0x18) * 0.5f + 0.5f) * scale * target_arrow_length_scale);
+    moby->rotation.y = (target_arrow_pointing_pitch - pitch) * pvars->blend + pitch;
+    mat3_from_euler_vu0(moby->matrix, &moby->rotation);
+    vec_scale(offset, moby->matrix, (pvars->blend * 0.5f + 0.5f) * scale * target_arrow_length_scale);
     vec_sub_ab(arrow_pos, arrow_pos, offset);
-    matrix_from_angles(row_x, moby + 0xF0);
+    matrix_from_angles(row_x, &moby->rotation);
     vec_scale(row_x, row_x, target_arrow_length_scale * scale);
     vec_scale(row_y, row_y, target_arrow_width_scale * scale);
     vec_scale(row_z, row_z, target_arrow_width_scale * scale);
@@ -561,7 +311,7 @@ void target_arrow_draw(u8 *moby) {
     }
     /* The order of the two strips depends on whether the arrow points away from the camera (yaws
        within 90 degrees), probably so the nearer one is drawn last. */
-    if (angle_between(*(f32 *)(moby + 0xF8), *(f32 *)(view_data + 0x158)) < 1.5707964f) {
+    if (angle_between(moby->rotation.z, view_data->angle_b) < 1.5707964f) {
         uvs_a = &target_arrow_strip8_uvs;
         verts_a = target_arrow_strip8_verts;
         count_a = 8;

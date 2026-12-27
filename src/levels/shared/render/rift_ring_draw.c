@@ -4,6 +4,9 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d7c50.h"
 #include "names/variants/levels/shared/render/rift_ring_draw.h"
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L01_00376178 */
 #include "vu0.h"
@@ -12,10 +15,12 @@ typedef struct {
     u8 pad70[0x18]; unsigned long tag;
 } RiftRingPacket;
 typedef struct {
-    RiftRingPacket draw;
-    vu0_v4 basis[3]; vu0_v4 pos; vu0_v4 delta; vu0_v4 matrix[3];
+    /* 0x000 */ RiftRingPacket draw;
+    /* 0x090 */ vu0_v4 basis[3];
+    /* 0x0C0 */ vu0_v4 pos;
+    /* 0x0D0 */ vu0_v4 delta;
+    /* 0x0E0 */ vu0_v4 matrix[3];
 } RiftRingWork;
-typedef int u128_00376178 __attribute__((mode(TI)));
 extern vu0_v4 camera_transform;
 extern vu0_v4 hero_gravity_down;
 extern vu0_v4 billboard_quad_corners[];
@@ -43,7 +48,7 @@ void rift_ring_draw(void *position, s32 texture, f32 size, f32 offset, f32 angle
     work.draw.color[2] = 0x80808080;
     work.draw.color[1] = 0x80808080;
     work.draw.color[0] = 0x80808080;
-    *(u128_00376178 *)&work.pos = *(u128_00376178 *)position;
+    *(vu0_q *)&work.pos = *(vu0_q *)position;
     work.draw.uv[0][0] = 0; work.draw.uv[0][1] = 0;
     work.draw.uv[1][0] = 0; work.draw.uv[1][1] = 1;
     work.draw.uv[2][0] = 1; work.draw.uv[2][1] = 0;
@@ -54,7 +59,7 @@ void rift_ring_draw(void *position, s32 texture, f32 size, f32 offset, f32 angle
     vec_set_length_00376178(&work.basis[1], &work.basis[1], 1.0f);
     vec3_cross(&work.basis[2], &work.basis[1], &work.basis[0]);
     if (angle != 0.0f) {
-        *(u128_00376178 *)&work.delta = 0;
+        *(vu0_q *)&work.delta = 0;
         work.delta.x = angle;
         mat3_from_euler_vu0(work.matrix, &work.delta);
         matrix_multiply(work.basis, work.basis, work.matrix);
@@ -70,7 +75,7 @@ void rift_ring_draw(void *position, s32 texture, f32 size, f32 offset, f32 angle
     {
         s32 k;
         s32 j;
-        *(u128_00376178 *)&work.matrix[0] = *(u128_00376178 *)&work.draw.v[0];
+        work.matrix[0] = work.draw.v[0];
         for (k = 1; k < 4; k++) vec_add_ba(&work.matrix[0], &work.matrix[0], &work.draw.v[k]);
         vec_scale(&work.matrix[0], &work.matrix[0], 0.25f);
         for (j = 0; j < 4; j++) {
@@ -89,24 +94,10 @@ void rift_ring_draw(void *position, s32 texture, f32 size, f32 offset, f32 angle
 /* localdecomp:end func_L01_00376178 */
 
 /* localdecomp:start func_L01_00376490 */
-/* `rift_open_draw` (wave 14 retry r83, from r53's 8-diff first draft): the ribbon loop is the matched sibling
- * `nitro_blast_implosion_draw`'s form, i = 0; do { ... i++; } while (i < 33); with i declared in the loop's own block and the
- * 24-entry loop counting with n. gcse's PRE then hoists i + 1 above the if (i != 0) block as retail does, and the
- * reaching registers (and so reload's stack slots) come in retail's order. */
-typedef struct {
-    vu0_v4 v[4]; u32 color[4]; f32 uv[4][2];
-    unsigned long x70; u8 pad78[0x10]; unsigned long tag;
-} RiftLensPacket;
-typedef struct {
-    u8 pad0[0x40]; f32 phase, radius; u8 pad48[0x20];
-    f32 scale; u8 pad6C[4];
-    f32 a, b, angle, angle2, t; u8 pad84[4]; f32 spin; u8 pad8C[0x14];
-    vu0_v4 direction[24], result[24]; f32 angles[24];
-} RiftPvars;
 /* Draws the open rift: a distorting lens built from 32 ribbon segments, four rings, 24 beams
    reaching out from the center, and several glows. It also advances the animation values in the
    rift's pvars. */
-void rift_open_draw(u8 *obj) {
+void rift_open_draw(struct Moby *obj) {
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
     extern f32 angle_add(f32, f32);
@@ -118,26 +109,26 @@ void rift_open_draw(u8 *obj) {
     extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
     vu0_v4 v0, dir, side, up, base, start, prev, cur, tmp;
     RiftLensPacket packet;
-    RiftPvars *vars = *(RiftPvars **)(obj + 0x68);
-    f32 openness = vars->t;
+    RiftPvars *vars = obj->pvar;
+    f32 openness = vars->openness;
     f32 lens_pull, segment_angle, sine, cosine, ray_length, ray_limit;
     s32 j, k, n;
 
     if (1.0f < openness) {
-        vars->t = 1.0f;
+        vars->openness = 1.0f;
     } else if (openness < 0.0f) {
-        vars->t = 0.0f;
+        vars->openness = 0.0f;
     }
     lens_pull = (1.0f - fast_cos(openness * 3.1415927f)) * 0.5f * 0.6f;
-    vec_sub_ab(&dir, obj + 0x10, &camera_transform);
-    vec_set_length(&dir, &dir, vars->t + 0.5f);
+    vec_sub_ab(&dir, &obj->position, &camera_transform);
+    vec_set_length(&dir, &dir, vars->openness + 0.5f);
     vec_set_length(&up, &hero_gravity_down, 1.0f);
     vec3_cross(&up, &dir, &up);
-    vec_set_length(&up, &up, vars->t + 1.0f);
+    vec_set_length(&up, &up, vars->openness + 1.0f);
     vec3_cross(&side, &up, &dir);
-    vec_set_length(&side, &side, vars->t + 0.5f);
+    vec_set_length(&side, &side, vars->openness + 0.5f);
     vec_set_length(&v0, &up, -0.05f);
-    vec_add_ba(&base, obj + 0x10, &v0);
+    vec_add_ba(&base, &obj->position, &v0);
     vec_add_ba(&start, &base, &dir);
     vec_scale(&v0, &dir, -0.05f);
     vec_add_ab(&base, &base, &dir);
@@ -147,7 +138,7 @@ void rift_open_draw(u8 *obj) {
 
         i = 0;
         do {
-            *(vu0_q *)&cur = *(vu0_q *)&base;
+            cur = base;
             sine = fast_cos(segment_angle);
             cosine = fast_sin(segment_angle);
             if (sine != 0.0f) {
@@ -161,8 +152,8 @@ void rift_open_draw(u8 *obj) {
             if (i != 0) {
                 fx_quad_setup(&packet, 0x4D, 1, 0x80);
                 packet.tag = 0x800000004A;
-                *(vu0_q *)&packet.v[0] = *(vu0_q *)&prev;
-                *(vu0_q *)&packet.v[1] = *(vu0_q *)&cur;
+                packet.v[0] = prev;
+                packet.v[1] = cur;
                 packet.color[3] = 0x80808080;
                 packet.color[2] = 0x80808080;
                 packet.color[1] = 0x80808080;
@@ -171,8 +162,8 @@ void rift_open_draw(u8 *obj) {
                 packet.uv[1][0] = 1.0f; packet.uv[1][1] = 0.0f;
                 packet.uv[2][0] = 0.0f; packet.uv[2][1] = 1.0f;
                 packet.uv[3][0] = 1.0f; packet.uv[3][1] = 1.0f;
-                *(vu0_q *)&packet.v[2] = *(vu0_q *)&start;
-                *(vu0_q *)&packet.v[3] = *(vu0_q *)&start;
+                packet.v[2] = start;
+                packet.v[3] = start;
                 packet_set_gs_register(0x47, 0x31001);
                 fx_quad_draw(&packet, 0, 0);
                 for (j = 0; j < 4; j++) {
@@ -185,13 +176,13 @@ void rift_open_draw(u8 *obj) {
                     packet.uv[k][1] += (tmp.y - packet.uv[k][1]) * lens_pull;
                 }
                 fx_quad_setup(&packet, -1, 1, 0x80);
-                packet.x70 = 5;
+                packet.unk_70 = 5;
                 packet.tag = 0x8000000054;
                 packet_set_gs_register(0x47, 0x53001);
                 fx_quad_draw(&packet, 0, 0);
                 packet_set_gs_register(0x47, 0x5360B);
             }
-            *(vu0_q *)&prev = *(vu0_q *)&cur;
+            prev = cur;
             segment_angle = angle_add(segment_angle, 0.19634955f);
             i++;
         } while (i < 33);
@@ -206,10 +197,10 @@ void rift_open_draw(u8 *obj) {
     }
     vars->angle = angle_add(vars->angle, 0.052359879f);
     vars->angle2 = angle_add(vars->angle, 0.087266468f);
-    rift_ring_draw(obj + 0x10, 54, vars->a, 0.5f, vars->angle, 0.8f);
-    rift_ring_draw(obj + 0x10, 54, vars->b, 0.5f, vars->angle2, 0.8f);
-    rift_ring_draw(obj + 0x10, 54, vars->scale * 2.27f, 0.5f, -vars->angle, 0.8f);
-    rift_ring_draw(obj + 0x10, 54, vars->scale * 2.27f, 0.5f, vars->angle, 0.8f);
+    rift_ring_draw(&obj->position, 54, vars->a, 0.5f, vars->angle, 0.8f);
+    rift_ring_draw(&obj->position, 54, vars->b, 0.5f, vars->angle2, 0.8f);
+    rift_ring_draw(&obj->position, 54, vars->scale * 2.27f, 0.5f, -vars->angle, 0.8f);
+    rift_ring_draw(&obj->position, 54, vars->scale * 2.27f, 0.5f, vars->angle, 0.8f);
     for (n = 0; n < 24; n++) {
         vec_rotate_axis(&vars->result[n], &vars->result[n], &vars->direction[n], vars->angles[n]);
         ray_length = vars->radius + 0.03f;
@@ -219,8 +210,8 @@ void rift_open_draw(u8 *obj) {
             vars->radius = ray_limit;
         }
         vec_set_length(&vars->result[n], &vars->result[n], vars->radius);
-        vec_add_ab(&cur, &vars->result[n], obj + 0x10);
-        *(vu0_q *)&tmp = *(vu0_q *)(obj + 0x10);
+        vec_add_ab(&cur, &vars->result[n], &obj->position);
+        tmp = obj->position;
         fx_beam(&cur, &tmp, 18, 1, 0x2020FF, 0x2020FF, 0x2FFF2020, 0x2FFF2020,
                           vars->scale * 0.08f, vars->scale * 3.0f, vars->phase);
     }
@@ -228,21 +219,15 @@ void rift_open_draw(u8 *obj) {
     if (vars->phase <= -8.0f) {
         vars->phase += 8.0f;
     }
-    fx_billboard(obj + 0x10, 57, 0x4FFFFFFF, 1, vars->scale * 0.25f * 1.3f, 0.0f, rand_angle());
-    fx_billboard(obj + 0x10, 11, 0x3FFF2040, 3, vars->scale * 0.3f * 1.3f, 0.01f, rand_angle());
-    fx_billboard(obj + 0x10, 57, 0x4FFFFFFF, 1, vars->scale * 0.27f * 1.3f, 0.0f, rand_angle());
-    fx_billboard(obj + 0x10, 11, 0x3FFF2040, 1, vars->scale * 0.35f * 1.3f, 0.01f, rand_angle());
+    fx_billboard(&obj->position, 57, 0x4FFFFFFF, 1, vars->scale * 0.25f * 1.3f, 0.0f, rand_angle());
+    fx_billboard(&obj->position, 11, 0x3FFF2040, 3, vars->scale * 0.3f * 1.3f, 0.01f, rand_angle());
+    fx_billboard(&obj->position, 57, 0x4FFFFFFF, 1, vars->scale * 0.27f * 1.3f, 0.0f, rand_angle());
+    fx_billboard(&obj->position, 11, 0x3FFF2040, 1, vars->scale * 0.35f * 1.3f, 0.01f, rand_angle());
 }
 /* localdecomp:end func_L01_00376490 */
 
 /* localdecomp:start func_L01_00376D08 */
 #include "vu0.h"
-typedef struct {
-    u8 pad[0x40]; f32 phase, radius; u8 pad48[0x28];
-    f32 a, b, angle, angle2; u8 pad80[0x20];
-    vu0_v4 direction[24], result[24]; f32 angles[24];
-} State_00376D08;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; State_00376D08 *state; } RiftMoby;
 extern f32 angle_add(f32, f32);
 extern void rift_ring_draw(void *, s32, f32, f32, f32, f32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
@@ -253,10 +238,10 @@ extern f32 rand_angle(void);
 extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 /* Draws the closing rift: the rings narrow to nothing and the beams shorten by 0.125 units a
    frame, with the glows still on top; there is no lens. */
-void rift_close_draw(RiftMoby *obj)
+void rift_close_draw(struct Moby *obj)
 {
     vu0_v4 ray_end, center;
-    State_00376D08 *vars = obj->state;
+    RiftCloseDrawState *vars = obj->pvar;
     s32 i;
     vars->a -= 0.04f;
     if (vars->a <= 0.0f) vars->a = 0.0f;
@@ -264,25 +249,25 @@ void rift_close_draw(RiftMoby *obj)
     if (vars->b <= 0.0f) vars->b = 0.0f;
     vars->angle = angle_add(vars->angle, 0.052359879f);
     vars->angle2 = angle_add(vars->angle, 0.087266468f);
-    rift_ring_draw(&obj->pos, 54, vars->a, 0.5f, vars->angle, 0.5f);
-    rift_ring_draw(&obj->pos, 54, vars->b, 0.5f, vars->angle2, 0.5f);
-    rift_ring_draw(&obj->pos, 54, vars->radius, 0.5f, -vars->angle, 0.8f);
-    rift_ring_draw(&obj->pos, 54, vars->radius, 0.5f, vars->angle, 0.8f);
+    rift_ring_draw(&obj->position, 54, vars->a, 0.5f, vars->angle, 0.5f);
+    rift_ring_draw(&obj->position, 54, vars->b, 0.5f, vars->angle2, 0.5f);
+    rift_ring_draw(&obj->position, 54, vars->radius, 0.5f, -vars->angle, 0.8f);
+    rift_ring_draw(&obj->position, 54, vars->radius, 0.5f, vars->angle, 0.8f);
     vars->radius -= 0.125f;
     if (vars->radius < 0.0f) vars->radius = 0.0f;
     for (i = 0; i < 24; i++) {
         vec_rotate_axis(&vars->result[i], &vars->result[i], &vars->direction[i], vars->angles[i]);
         vec_set_length(&vars->result[i], &vars->result[i], vars->radius);
-        vec_add_ab(&ray_end, &vars->result[i], &obj->pos);
-        *(vu0_q *)&center = *(vu0_q *)&obj->pos;
+        vec_add_ab(&ray_end, &vars->result[i], &obj->position);
+        center = obj->position;
         fx_beam(&ray_end, &center, 18, 1, 0x2020FF, 0x2020FF, 0x1FFF2020, 0x1FFF2020, 0.08f, 3.0f, vars->phase);
     }
     vars->phase -= rand_range(0.025f, 0.035f);
     if (vars->phase <= -8.0f) vars->phase += 8.0f;
-    fx_billboard(&obj->pos, 57, 0x4FFFFFFF, 1, 0.25f, 0.0f, rand_angle());
-    fx_billboard(&obj->pos, 11, 0x3FFF2040, 3, 0.3f, 0.01f, rand_angle());
-    fx_billboard(&obj->pos, 57, 0x4FFFFFFF, 1, 0.27f, 0.0f, rand_angle());
-    fx_billboard(&obj->pos, 11, 0x3FFF2040, 1, 0.35f, 0.01f, rand_angle());
+    fx_billboard(&obj->position, 57, 0x4FFFFFFF, 1, 0.25f, 0.0f, rand_angle());
+    fx_billboard(&obj->position, 11, 0x3FFF2040, 3, 0.3f, 0.01f, rand_angle());
+    fx_billboard(&obj->position, 57, 0x4FFFFFFF, 1, 0.27f, 0.0f, rand_angle());
+    fx_billboard(&obj->position, 11, 0x3FFF2040, 1, 0.35f, 0.01f, rand_angle());
 }
 /* localdecomp:end func_L01_00376D08 */
 
@@ -311,20 +296,16 @@ extern f32 rift_disc_b_uv_angle;
 extern f32 rift_disc_c_roll;
 extern f32 rift_disc_c_uv_angle;
 extern f32 rift_flight_size;   /* the drawn size */
-extern f32 angle_add(f32, f32);
-extern f32 rand_range(f32, f32);
-extern f32 rand_angle(void);
-extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 extern void fx_masked_disc(void *, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-/* rift_flight_draw: the rift's in-flight draw within 96 u of the view */
+/* The rift's in-flight draw within 96 u of the view. */
 void rift_flight_draw(M_3770A8 *obj) {
     f32 *position = obj->pos;
-    f32 *pvars = (f32 *)obj->state;
+    struct RiftVars *pvars = (struct RiftVars *)obj->state;
     f32 glow_size;
     f32 glow_roll;
 
-    pvars[12] = angle_add(pvars[12], rift_flight_spin_degrees * 0.017453292f);
+    pvars->unk_30 = angle_add(pvars->unk_30, rift_flight_spin_degrees * 0.017453292f);
     rift_disc_a_roll = angle_add(rift_disc_a_roll, rand_range(-0.5f, -1.0f) * 0.017453292f);
     rift_disc_a_uv_angle = angle_add(rift_disc_a_uv_angle, rand_range(-1.0f, -2.0f) * 0.017453292f);
     rift_disc_b_roll = angle_add(rift_disc_b_roll, rand_range(-1.0f, -1.5f) * 0.017453292f);

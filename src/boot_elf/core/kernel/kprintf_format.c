@@ -1,12 +1,12 @@
 #include "common.h"
 #include "names/boot_elf.h"
+#include "structs/kernel_print_output.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 120668.c's earlier functions */
-typedef s32 (*Out_00120730)(s32, s32 *, s32);
-extern s32 printf_float_exponent(Out_00120730 out, s32 a1, s32 *a2, double value);
+extern s32 printf_float_exponent(PrintOutput *out, s32 a1, s32 *a2, double value);
 
 /* localdecomp:start func_00120908 */
 extern char kprintf_hex_digits_lower[];
@@ -15,7 +15,7 @@ extern char kprintf_hex_digits_upper[];
 /* Small printf formatter that sends characters to a callback. Handles flags, width, precision
    and the o, x, X, d, i, u, e, f, s, c and p conversions, reading arguments from 8-byte slots.
    Writes a terminating zero and returns the number of characters written. */
-s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *format, char *args)
+s32 kprintf_format(PrintOutput *put_char, s32 cookie, s32 room, const char *format, char *args)
 {
     char buf[32];
     char prefix[32];
@@ -61,7 +61,7 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
                 format++;
                 flags |= 0x20;
                 if (*format == '*') {
-                    i = (args += 8, *(s32 *)(args - 8));
+                    i = (args += 8, ((s32 *)args)[-2]);
                     prec = i >= -1 ? i : -1;
                     goto reswitch;
                 }
@@ -90,11 +90,11 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
                 goto reswitch;
             case 'o':
                 if (flags & 0x40) {
-                    value = (args += 8, *(u64 *)(args - 8));
+                    value = (args += 8, ((u64 *)args)[-1]);
                 } else if (flags & 0x80) {
-                    value = (u16)(args += 8, *(u32 *)(args - 8));
+                    value = (u16)(args += 8, ((u32 *)args)[-2]);
                 } else {
-                    value = (args += 8, *(u32 *)(args - 8));
+                    value = (args += 8, ((u32 *)args)[-2]);
                 }
                 cp = buf_end;
                 if (value == 0) {
@@ -130,11 +130,11 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
                 }
             hex:
                 if (flags & 0x40) {
-                    value = (args += 8, *(u64 *)(args - 8));
+                    value = (args += 8, ((u64 *)args)[-1]);
                 } else if (flags & 0x80) {
-                    value = (u16)(args += 8, *(u32 *)(args - 8));
+                    value = (u16)(args += 8, ((u32 *)args)[-2]);
                 } else {
-                    value = (args += 8, *(u32 *)(args - 8));
+                    value = (args += 8, ((u32 *)args)[-2]);
                 }
                 cp = buf_end;
                 if (value == 0) {
@@ -154,11 +154,11 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
             case 'd':
             case 'i':
                 if (flags & 0x40) {
-                    signed_value = (args += 8, *(s64 *)(args - 8));
+                    signed_value = (args += 8, ((s64 *)args)[-1]);
                 } else if (flags & 0x80) {
-                    signed_value = (s16)(args += 8, *(s32 *)(args - 8));
+                    signed_value = (s16)(args += 8, ((s32 *)args)[-2]);
                 } else {
-                    signed_value = (args += 8, *(s32 *)(args - 8));
+                    signed_value = (args += 8, ((s32 *)args)[-2]);
                 }
                 cp = buf_end;
                 if (signed_value >= 0) {
@@ -191,11 +191,11 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
                 break;
             case 'u':
                 if (flags & 0x40) {
-                    value = (args += 8, *(u64 *)(args - 8));
+                    value = (args += 8, ((u64 *)args)[-1]);
                 } else if (flags & 0x80) {
-                    value = (u16)(args += 8, *(u32 *)(args - 8));
+                    value = (u16)(args += 8, ((u32 *)args)[-2]);
                 } else {
-                    value = (args += 8, *(u32 *)(args - 8));
+                    value = (args += 8, ((u32 *)args)[-2]);
                 }
                 cp = buf_end;
                 if (value == 0) {
@@ -213,7 +213,7 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
                 break;
             case 'e':
             case 'f':
-                number = (args += 8, *(double *)(args - 8));
+                number = (args += 8, ((double *)args)[-1]);
                 if (number == 0.0f) {
                     written += put_char(cookie, &room, '0');
                 } else {
@@ -221,7 +221,7 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
                 }
                 goto next;
             case 's': {
-                char *str = (args += 8, *(char **)(args - 8));
+                char *str = (args += 8, ((char **)args)[-2]);
 
                 if (str == 0) {
                     put_char(cookie, &room, '(');
@@ -249,7 +249,7 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
             }
             case 'c':
                 cp = buf_end;
-                value = (char)(args += 8, *(s32 *)(args - 8));
+                value = (char)(args += 8, ((s32 *)args)[-2]);
                 flags |= 0x100;
                 prec = 1;
                 *cp-- = value;
@@ -257,7 +257,7 @@ s32 kprintf_format(Out_00120730 put_char, s32 cookie, s32 room, const char *form
                 len = buf_end - cp;
                 break;
             case 'p':
-                value = (args += 8, *(u32 *)(args - 8));
+                value = (args += 8, ((u32 *)args)[-2]);
                 digit_chars = kprintf_hex_digits_lower;
                 cp = buf_end;
                 if (value == 0) {

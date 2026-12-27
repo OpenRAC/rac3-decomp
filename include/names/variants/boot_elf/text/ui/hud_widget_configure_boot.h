@@ -4,8 +4,6 @@
 
 #undef game_mode
 #define game_mode D_001D5B94_00393728
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef hud_widget_slots
 #define hud_widget_slots D_00331AE0_00393728
 

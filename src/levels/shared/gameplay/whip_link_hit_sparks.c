@@ -4,14 +4,11 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/levels/single/d_l01_00221098.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_003586F8 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad[0x16C];
-    u8 *tbl;
-} WhipEmberTextureTable;
 
 extern u8 camera_position[];
 extern u8 arcing_shot_weapon_row[];

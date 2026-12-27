@@ -2,41 +2,23 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
+#include "structs/render_types.h"
 
-typedef int Q_00597230 __attribute__((mode(TI)));
-typedef struct { unsigned long v : 9; unsigned long r : 55; } GsBufferPageFieldMp;
+typedef struct { unsigned long display_page : 9; unsigned long r : 55; } GsBufferPageFieldMp;
 typedef struct {
-    unsigned long dx : 12;
-    unsigned long dy : 11;
-    unsigned long magh : 4;
-    unsigned long magv : 2;
-    unsigned long p0 : 3;
-    unsigned long dw : 12;
-    unsigned long dh : 11;
-    unsigned long p1 : 9;
-} GsDisplayRegisterMp;
-typedef struct {
-    unsigned long nloop : 15;
-    unsigned long eop : 1;
-    unsigned long p0 : 16;
-    unsigned long id : 14;
-    unsigned long pre : 1;
-    unsigned long prim : 11;
-    unsigned long flg : 2;
-    unsigned long nreg : 4;
-    unsigned long regs0 : 4;
-    unsigned long regs : 60;
-} GifTagBitsMp;
-typedef struct {
-    u8 p0[0x10];
-    GsBufferPageFieldMp q10;
-    GsDisplayRegisterMp q18;
+    u8 unk_00[0x10];
+    GsBufferPageFieldMp unk_10;
+    DisplayWindow q18;
     u8 p20[0x10];
     GifTagBitsMp t30;
     GsBufferPageFieldMp q40;
     unsigned long q48;
     unsigned long q50;
-    u8 p58[0x68];
+    unsigned long unk_E0;
+    u8 pad_E8[0x60];
     GifTagBitsMp tC0;
     GsBufferPageFieldMp qD0;
     unsigned long qD8;
@@ -56,7 +38,7 @@ extern u8 widescreen_flag_mp[];
 /* Builds the packet of 16 vertical strips that copies the drawn frame to the display buffer, at
    full height or squeezed to 0x73/0xA0 of it. With use_argument zero the saved setting chooses,
    otherwise full_height. */
-void func_L39_00597058(s32 use_argument, s32 full_height) {
+void build_aspect_blit_strips(s32 use_argument, s32 full_height) {
     unsigned long *packet = aspect_copy_packet_mp;
     s32 index;
     s32 half_height;
@@ -67,7 +49,7 @@ void func_L39_00597058(s32 use_argument, s32 full_height) {
     packet[3] = 0x47;
     packet[4] = (0x8000UL << 17) | 0x261;
     packet[5] = 0x14;
-    packet[6] = ((long)draw_env_block_mp->draw_page << 5) | ((long)(((u16)draw_env_block_mp->draw_width >> 6) & 0x3F) << 14) | ((long)draw_env_block_mp->draw_psm << 20) | (0xEA80UL << 20);
+    packet[6] = (draw_env_block_mp->draw_page << 5) | ((long)((draw_env_block_mp->draw_width >> 6) & 0x3F) << 14) | ((long)draw_env_block_mp->draw_psm << 20) | (0xEA80UL << 20);
     packet[7] = 6;
     packet[8] = (0x8800UL << 47) | 0x8010;
     packet[9] = 0x5353;
@@ -103,9 +85,7 @@ void func_L39_00597058(s32 use_argument, s32 full_height) {
 /* localdecomp:start func_L39_00597230 */
 
 extern VideoEnvironmentMp video_state_mp[];
-extern VideoEnvironmentMp *draw_env_block_mp;
 extern s32 mp_vram_layout[];
-extern s32 video_mode_flag_mp;
 extern u8 launch_flag_count_mp;
 extern s32 display_x_mp;
 extern s32 display_y_mp;
@@ -131,15 +111,22 @@ extern unsigned long frame_copy_registers_mp[];
 extern void sce_gs_set_def_disp_env(void *, s32, s16, s16, s16, s16);
 extern void sce_gs_set_def_draw_env(s32, s32, s32, s32, s32, s32);
 extern void display_register_update(void);
-extern void func_L39_00597058(s32, s32);
+extern void build_aspect_blit_strips(s32, s32);
 extern void copy_memory_aligned(void *, void *, s32);
 extern void mp_flush_cache(s32);
-/* Sets up the display and draw environments for a w by h frame shown at display_width by
-   display_height with offset (display_x, display_y), then builds the fixed GS packets that
-   depend on those sizes: screen copies, clears, full-screen fills and buffer-to-texture copies.
-   From the US draft of func_00391A58 (nonmatching/boot_elf/func_00391A58.c; rac3-uya-decomp
-   func_00391998). */
-void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 display_x, s32 display_y) {
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xE0];
+    /* 0xE0 */ unsigned long unk_E0;
+} BuildAspectBlitStripsData;
+
+
+/*
+ * Sets up the display and draw environments for a w by h frame shown at display_width by
+ * display_height with offset (display_x, display_y), then builds the fixed GS packets that depend
+ * on those sizes: screen copies, clears, full-screen fills and buffer-to-texture copies.
+ */
+void setup_fs_aa_buffer(s32 w, s32 h, s32 display_width, s32 display_height, s32 display_x, s32 display_y) {
     unsigned long *packet;
     s32 display_page = mp_vram_layout[0] >> 13;
     video_state_mp->draw_width = w;
@@ -158,18 +145,18 @@ void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 
     video_state_mp->draw_psm = 0;
     video_state_mp->h164 = 0;
     sce_gs_set_def_disp_env(video_state_mp, 1, display_width, display_height, display_x, display_y);
-    draw_env_block_mp->q10.v = video_state_mp->display_page;
+    draw_env_block_mp->unk_10.display_page = video_state_mp->display_page;
     if (video_mode_flag_mp != 0) {
         *(unsigned long *)&draw_env_block_mp->q18 = 0x1BF4FF00834140UL;
     }
     if (launch_flag_count_mp == 0) {
-        display_x_mp = *(unsigned long *)((u8 *)draw_env_block_mp + 0x18) & 0xFFF;
-        display_y_mp = (*(unsigned long *)((u8 *)draw_env_block_mp + 0x18) >> 12) & 0x7FF;
+        display_x_mp = *(unsigned long *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_18 & 0xFFF;
+        display_y_mp = (*(unsigned long *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_18 >> 12) & 0x7FF;
     }
-    display_magh_mp = (*(unsigned long *)((u8 *)draw_env_block_mp + 0x18) >> 23) & 0xF;
-    display_magv_mp = (*(unsigned long *)((u8 *)draw_env_block_mp + 0x18) >> 27) & 0x3;
-    display_dw_mp = (*(unsigned long *)((u8 *)draw_env_block_mp + 0x18) >> 32) & 0xFFF;
-    display_dh_mp = (*(unsigned long *)((u8 *)draw_env_block_mp + 0x18) >> 44) & 0x7FF;
+    display_magh_mp = (*(unsigned long *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_18 >> 23) & 0xF;
+    display_magv_mp = (*(unsigned long *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_18 >> 27) & 0x3;
+    display_dw_mp = (*(unsigned long *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_18 >> 32) & 0xFFF;
+    display_dh_mp = (*(unsigned long *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_18 >> 44) & 0x7FF;
     saved_display_x_mp = display_x_mp;
     saved_display_y_mp = display_y_mp;
     saved_display_magh_mp = display_magh_mp;
@@ -180,9 +167,9 @@ void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 
         display_register_update();
     }
     sce_gs_set_def_draw_env((s32)&draw_env_block_mp->q40, video_state_mp->draw_psm, video_state_mp->draw_width, video_state_mp->draw_height, 3, video_state_mp->z_psm);
-    draw_env_block_mp->q40.v = video_state_mp->draw_page;
-    *(unsigned long *)((u8 *)draw_env_block_mp + 0x50) = video_state_mp->z_page | ((long)(video_state_mp->z_psm & 0xF) << 24);
-    *(Q_00597230 *)((u8 *)draw_env_block_mp + 0x30) = 0;
+    draw_env_block_mp->q40.display_page = video_state_mp->draw_page;
+    *(unsigned long *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_50 = video_state_mp->z_page | ((long)(video_state_mp->z_psm & 0xF) << 24);
+    *(vu0_q *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_30 = 0;
     {
         VideoEnvironmentMp *p = draw_env_block_mp;
         p->t30.nloop = 8;
@@ -193,10 +180,10 @@ void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 
     }
     {
         VideoEnvironmentMp *p = draw_env_block_mp;
-        p->qD0.v = video_state_mp->display_page;
-        *(unsigned long *)((u8 *)p + 0xE0) = 0x8000UL << 17;
+        p->qD0.display_page = video_state_mp->display_page;
+        *(unsigned long *)&((BuildAspectBlitStripsData *)p)->unk_E0 = 0x8000UL << 17;
     }
-    *(Q_00597230 *)((u8 *)draw_env_block_mp + 0xC0) = 0;
+    *(vu0_q *)&((GfxDrawBuffersData *)draw_env_block_mp)->unk_C0 = 0;
     {
         VideoEnvironmentMp *p = draw_env_block_mp;
         p->tC0.nloop = 8;
@@ -213,7 +200,7 @@ void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 
     packet[5] = 8;
     packet[6] = (0x8000UL << 17) | 0x261;
     packet[7] = 0x14;
-    packet[8] = ((long)draw_env_block_mp->draw_page << 5) | ((long)(((u16)draw_env_block_mp->draw_width >> 6) & 0x3F) << 14) | ((long)draw_env_block_mp->draw_psm << 20) | (0xEA80UL << 20);
+    packet[8] = (draw_env_block_mp->draw_page << 5) | ((long)((draw_env_block_mp->draw_width >> 6) & 0x3F) << 14) | ((long)draw_env_block_mp->draw_psm << 20) | (0xEA80UL << 20);
     packet[9] = 6;
     packet[10] = (0x8800UL << 47) | 0x8010;
     packet[11] = 0x5353;
@@ -252,7 +239,7 @@ void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 
     packet[0x4F] = 0x8000UL << 16;
     packet[0x50] = (0x7FF8 - (draw_env_block_mp->display_width << 3)) | ((long)(0x7FF8 - (draw_env_block_mp->display_height << 3)) << 16);
     packet[0x51] = (0x7FF8 - (draw_env_block_mp->display_width << 3)) | ((long)((draw_env_block_mp->display_height << 3) + 0x7FF8) << 16);
-    func_L39_00597058(0, 0);
+    build_aspect_blit_strips(0, 0);
     packet = copy_environment_packet_mp;
     packet[0] = (((0x8116UL << 16) | 0x8000) << 31) | 1;
     packet[1] = 0xEEEE;
@@ -262,7 +249,7 @@ void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 
     packet[5] = 8;
     packet[6] = (0x8000UL << 17) | 0x261;
     packet[7] = 0x14;
-    packet[8] = ((long)draw_env_block_mp->draw_page << 5) | ((long)(((u16)draw_env_block_mp->draw_width >> 6) & 0x3F) << 14) | ((long)draw_env_block_mp->draw_psm << 20) | (0xEA80UL << 20);
+    packet[8] = (draw_env_block_mp->draw_page << 5) | ((long)((draw_env_block_mp->draw_width >> 6) & 0x3F) << 14) | ((long)draw_env_block_mp->draw_psm << 20) | (0xEA80UL << 20);
     packet[9] = 6;
     packet[10] = (0x8800UL << 47) | 0x8010;
     packet[11] = 0x5353;
@@ -353,7 +340,7 @@ void func_L39_00597230(s32 w, s32 h, s32 display_width, s32 display_height, s32 
     }
     {
         s32 x = mp_vram_layout[1];
-        frame_copy_registers_mp[2] = ((long)x >> 13) | (((((0xFFFFUL << 16) | 0xFF00) << 20) | 0x8000) << 4);
+        frame_copy_registers_mp[2] = (x >> 13) | (((((0xFFFFUL << 16) | 0xFF00) << 20) | 0x8000) << 4);
         frame_copy_registers_mp[10] = (long)((x >> 8) | 0x24020000) | (0xC800UL << 19);
     }
     mp_flush_cache(0);

@@ -2,9 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "pvars/final_boss.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L20_003D5FF0 */
-typedef int q_003D5FF0 __attribute__((mode(TI)));
 extern void moby_joint_matrix(void *, s32, void *);
 extern void moby_anim_advance(void *);
 extern void moby_update_bounds(void *);
@@ -15,40 +17,40 @@ extern void vec_set_length(void *, void *, f32);
 
 /* Places the boss's two attached mobys (pvars +0x2F8 and +0x2FC, probably its arm weapons) on
    joints 0 and 1 and copies each joint's orientation. The second one is tilted and mirrored. */
-void final_boss_place_arms(u8 *moby)
+void final_boss_place_arms(struct Moby *moby)
 {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    q_003D5FF0 joint_matrix[4];
+    struct FinalBossVars *pvars = moby->pvar;
+    vu0_q joint_matrix[4];
 
     moby_joint_matrix(moby, 0, joint_matrix);
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2F8) + 0x10) = joint_matrix[3];
-    moby_anim_advance(*(u8 **)(pvars + 0x2F8));
-    if ((*(u16 *)(*(u8 **)(pvars + 0x2F8) + 0x34) & 4) == 0) {
-        moby_update_bounds(*(u8 **)(pvars + 0x2F8));
+    *(vu0_q *)&pvars->right_arm->position = joint_matrix[3];
+    moby_anim_advance(&pvars->right_arm->bsphere);
+    if ((pvars->right_arm->mode_flags & 4) == 0) {
+        moby_update_bounds(&pvars->right_arm->bsphere);
     }
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2F8) + 0xC0) = joint_matrix[1];
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2F8) + 0xD0) = joint_matrix[2];
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2F8) + 0xE0) = joint_matrix[0];
-    mat3_normalize_columns(*(u8 **)(pvars + 0x2F8) + 0xC0);
-    refresh_moby_spatial_bounds_from_basis(*(u8 **)(pvars + 0x2F8));
-    *(u16 *)(*(u8 **)(pvars + 0x2F8) + 0x34) |= 6;
+    *(vu0_q *)&pvars->right_arm->matrix[0] = joint_matrix[1];
+    *(vu0_q *)&pvars->right_arm->matrix[1] = joint_matrix[2];
+    *(vu0_q *)&pvars->right_arm->matrix[2] = joint_matrix[0];
+    mat3_normalize_columns(pvars->right_arm->matrix);
+    refresh_moby_spatial_bounds_from_basis(&pvars->right_arm->bsphere);
+    pvars->right_arm->mode_flags |= 6;
 
     moby_joint_matrix(moby, 1, joint_matrix);
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2FC) + 0x10) = joint_matrix[3];
-    moby_anim_advance(*(u8 **)(pvars + 0x2FC));
-    if ((*(u16 *)(*(u8 **)(pvars + 0x2FC) + 0x34) & 4) == 0) {
-        moby_update_bounds(*(u8 **)(pvars + 0x2F8));
+    *(vu0_q *)&pvars->left_arm->position = joint_matrix[3];
+    moby_anim_advance(&pvars->left_arm->bsphere);
+    if ((pvars->left_arm->mode_flags & 4) == 0) {
+        moby_update_bounds(&pvars->right_arm->bsphere);
     }
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2FC) + 0xC0) = joint_matrix[1];
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2FC) + 0xD0) = joint_matrix[2];
-    *(q_003D5FF0 *)(*(u8 **)(pvars + 0x2FC) + 0xE0) = joint_matrix[0];
-    vec_rotate_axis(*(u8 **)(pvars + 0x2FC) + 0xC0, *(u8 **)(pvars + 0x2FC) + 0xC0, *(u8 **)(pvars + 0x2FC) + 0xD0, 0.17453292f);
-    vec_rotate_axis(*(u8 **)(pvars + 0x2FC) + 0xE0, *(u8 **)(pvars + 0x2FC) + 0xE0, *(u8 **)(pvars + 0x2FC) + 0xD0, 0.17453292f);
-    vec_set_length(*(u8 **)(pvars + 0x2FC) + 0xC0, *(u8 **)(pvars + 0x2FC) + 0xC0, -1.0f);
-    vec_set_length(*(u8 **)(pvars + 0x2FC) + 0xD0, *(u8 **)(pvars + 0x2FC) + 0xD0, -1.0f);
-    vec_set_length(*(u8 **)(pvars + 0x2FC) + 0xE0, *(u8 **)(pvars + 0x2FC) + 0xE0, -1.0f);
-    mat3_normalize_columns(*(u8 **)(pvars + 0x2FC) + 0xC0);
-    refresh_moby_spatial_bounds_from_basis(*(u8 **)(pvars + 0x2FC));
-    *(u16 *)(*(u8 **)(pvars + 0x2FC) + 0x34) |= 6;
+    *(vu0_q *)&pvars->left_arm->matrix[0] = joint_matrix[1];
+    *(vu0_q *)&pvars->left_arm->matrix[1] = joint_matrix[2];
+    *(vu0_q *)&pvars->left_arm->matrix[2] = joint_matrix[0];
+    vec_rotate_axis(pvars->left_arm->matrix, pvars->left_arm->matrix, &pvars->left_arm->matrix[1], 0.17453292f);
+    vec_rotate_axis(&pvars->left_arm->matrix[2], &pvars->left_arm->matrix[2], &pvars->left_arm->matrix[1], 0.17453292f);
+    vec_set_length(pvars->left_arm->matrix, pvars->left_arm->matrix, -1.0f);
+    vec_set_length(&pvars->left_arm->matrix[1], &pvars->left_arm->matrix[1], -1.0f);
+    vec_set_length(&pvars->left_arm->matrix[2], &pvars->left_arm->matrix[2], -1.0f);
+    mat3_normalize_columns(pvars->left_arm->matrix);
+    refresh_moby_spatial_bounds_from_basis(&pvars->left_arm->bsphere);
+    pvars->left_arm->mode_flags |= 6;
 }
 /* localdecomp:end func_L20_003D5FF0 */

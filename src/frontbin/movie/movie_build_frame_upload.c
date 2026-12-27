@@ -3,20 +3,12 @@
 #include "names/variants/frontbin/movie/movie_build_frame_upload.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 extern s32 gs_frame_buffer_address[];
 extern s32 movie_upload_packets[2];
 extern void frame_dma_chain_build(s32, s32);
 /* localdecomp:start func_003B0BB8 */
-extern s32 gs_frame_buffer_address[];
-extern void frame_dma_chain_build(s32, s32);
 /* Builds a DMA packet at `packet` that uploads a decoded movie frame of `width` by `height`
    pixels to video memory in 16x16 blocks stored column by column, ends it with a tag pointing at
    entry `buffer_index` of `movie_upload_packets` and passes that buffer to `frame_dma_chain_build`. */

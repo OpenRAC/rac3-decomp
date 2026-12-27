@@ -5,21 +5,20 @@
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/variants/levels/shared/weapons/charge_orb_mesh_draw.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/weapons_types.h"
+#include "structs/moby.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-} SkillPointCrate;
 typedef void (*Fn_33CA98)(u8 *);
 
 
 /* localdecomp:start func_L01_0033F388 */
 typedef struct {
-    s32 w0;
+    s32 unk_00;
     s16 frames_left;
-    s16 h6;
+    s16 unk_06;
     s16 active;
-    s16 hA;
+    s16 unk_0A;
 } ChargeOrbPulse;
 extern ChargeOrbPulse charge_orb_pulses[];
 extern s32 charge_orb_pulse_timer[] __attribute__((section(".sdata")));
@@ -36,8 +35,8 @@ __asm__(".extern D_L01_001DD054, 4");
 __asm__(".extern D_L01_001DD058, 4");
 __asm__(".extern D_L01_001DD094, 4");
 __asm__(".extern D_L01_001DD098, 2");
-extern s32 func_L01_0040DFC0(s32 *);
-extern s32 func_L01_0040DFF0(u8 *);
+extern s32 timer_tick(s32 *);
+extern s32 timer_tick_short(u8 *);
 
 /* Updates the pool of ten pulse quads: clears it on the first call after a reset, starts a new
    pulse in a free slot each time the interval timer expires, and counts down the live ones until
@@ -57,13 +56,13 @@ void charge_orb_pulses_update(void) {
         charge_orb_pulse_frames_inverse[0] = 1.0f / (f32)pulse_frames;
     }
     if (D_L01_001E18C4[0] == 0) {
-        if (func_L01_0040DFC0(charge_orb_pulse_timer) != 0) {
+        if (timer_tick(charge_orb_pulse_timer) != 0) {
             for (i = 0; i < 10; i++) {
                 if (charge_orb_pulses[i].active == 0) {
                     charge_orb_pulse_timer[0] = (charge_orb_pulse_interval * 5 + 2) / 6;
                     charge_orb_pulses[i].active = 1;
                     charge_orb_pulses[i].frames_left = charge_orb_pulse_frames[0];
-                    charge_orb_pulses[i].h6 = charge_orb_pulse_alpha;
+                    charge_orb_pulses[i].unk_06 = charge_orb_pulse_alpha;
                     break;
                 }
             }
@@ -71,7 +70,7 @@ void charge_orb_pulses_update(void) {
     }
     for (i = 0; i < 10; i++) {
         if (charge_orb_pulses[i].active != 0) {
-            if (func_L01_0040DFF0((u8 *)&charge_orb_pulses[i].frames_left) != 0) {
+            if (timer_tick_short((u8 *)&charge_orb_pulses[i].frames_left) != 0) {
                 charge_orb_pulses[i].active = 0;
             }
         }
@@ -81,31 +80,9 @@ void charge_orb_pulses_update(void) {
 
 /* localdecomp:start func_L01_0033F530 */
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) V_0033F530;
-typedef struct {
-    V_0033F530 verts[4];
-    u32 colors[4];
-    f32 uv[8];
-    unsigned long zero;
-    unsigned long texture;
-    unsigned long alpha;
-    unsigned long prim;
-} ChargeOrbQuadPacket;
-typedef struct {
     u8 pad[8];
     s16 charge_frames;
 } ChargeOrbDrawVars;
-typedef struct {
-    u8 pad[0x10];
-    V_0033F530 pos;
-    u8 state;
-    u8 pad21[0x68 - 0x21];
-    ChargeOrbDrawVars *p;
-} ChargeOrbDrawMoby;
 extern s32 charge_orb_push_frames;
 __asm__(".extern D_L01_001DD040, 4");
 extern s32 charge_orb_pulse_alpha_0033F530;
@@ -126,8 +103,8 @@ extern s32 charge_orb_core_color;
 __asm__(".extern D_L01_001DD0F0, 4");
 extern f32 charge_orb_core_camera_offset;
 __asm__(".extern D_L01_001DD0F4, 4");
-extern V_0033F530 camera_position[];
-extern V_0033F530 hero_gravity_down[];
+extern vu0_v4 camera_position[];
+extern vu0_v4 hero_gravity_down[];
 extern long fx_tex0(s32);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
@@ -141,28 +118,28 @@ extern void charge_orb_arcs_draw(void);
 /* Draw callback for the orb. Except while it is braking, draws the live pulse quads and a
    jittering core facing the camera, fading in at the start of the charge, and then the glowing
    mesh. The lightning arcs are always drawn. */
-void charge_orb_draw(ChargeOrbDrawMoby *moby) {
+void charge_orb_draw(struct Moby *moby) {
     ChargeOrbQuadPacket packet;
-    V_0033F530 to_camera;
-    V_0033F530 side;
-    V_0033F530 up;
-    V_0033F530 core_pos;
-    V_0033F530 corner;
-    V_0033F530 *core_pos_ptr;
+    vu0_v4 to_camera;
+    vu0_v4 side;
+    vu0_v4 up;
+    vu0_v4 core_pos;
+    vu0_v4 corner;
+    vu0_v4 *core_pos_ptr;
     s32 i;
     s32 j;
     s32 next;
-    V_0033F530 *source;
-    V_0033F530 *dest;
-    V_0033F530 *source2;
-    V_0033F530 *dest2;
+    vu0_v4 *source;
+    vu0_v4 *dest;
+    vu0_v4 *source2;
+    vu0_v4 *dest2;
     s32 j2;
     u32 color;
     u32 color2;
     f32 fade;
     f32 age_fraction;
     f32 size;
-    ChargeOrbDrawVars *vars = moby->p;
+    ChargeOrbDrawVars *vars = *(ChargeOrbDrawVars **)&moby->pvar;
 
     if (moby->state != 2) {
         if (vars->charge_frames >= ((charge_orb_push_frames - 30) * 5 + 2) / 6) {
@@ -182,9 +159,9 @@ void charge_orb_draw(ChargeOrbDrawMoby *moby) {
         packet.uv[5] = 0;
         packet.uv[6] = 1;
         packet.uv[7] = 1;
-        vec_sub_ba(&to_camera, camera_position, &moby->pos);
+        vec_sub_ba(&to_camera, camera_position, &moby->position);
         vec_set_length(&to_camera, &to_camera, 1.0f);
-        core_pos = moby->pos;
+        core_pos = moby->position;
         vec_scale(&up, hero_gravity_down, -1.0f);
         vec3_cross(&side, &to_camera, &up);
         vec_set_length(&side, &side, 1.0f);
@@ -203,7 +180,7 @@ void charge_orb_draw(ChargeOrbDrawMoby *moby) {
                 packet.colors[1] = color;
                 packet.colors[0] = color;
                 for (j = 0; j < 4; j++) {
-                    vec_scale(&corner, &((V_0033F530 *)&charge_orb_quad_corners)[j], size);
+                    vec_scale(&corner, &((vu0_v4 *)&charge_orb_quad_corners)[j], size);
                     vec4_transform(&packet.verts[j], &corner, &to_camera);
                 }
                 fx_quad_draw(&packet, 0, 0);
@@ -218,10 +195,10 @@ void charge_orb_draw(ChargeOrbDrawMoby *moby) {
         packet.colors[1] = color2;
         packet.colors[0] = color2;
         vec_set_length(core_pos_ptr, &to_camera, charge_orb_core_camera_offset);
-        vec_add_ab(&core_pos, &core_pos, &moby->pos);
+        vec_add_ab(&core_pos, &core_pos, &moby->position);
         size = charge_orb_core_size + rand_range_signed(0.0f, 0.1f);
         for (j2 = 0; j2 < 4; j2++) {
-            vec_scale(&corner, &((V_0033F530 *)&charge_orb_quad_corners)[j2], size);
+            vec_scale(&corner, &((vu0_v4 *)&charge_orb_quad_corners)[j2], size);
             vec4_transform(&packet.verts[j2], &corner, &to_camera);
         }
         fx_quad_draw(&packet, 0, 0);
@@ -233,8 +210,10 @@ void charge_orb_draw(ChargeOrbDrawMoby *moby) {
 
 /* localdecomp:start func_L01_0033F920 */
 typedef unsigned int MeshQuad_0033F920 __attribute__((mode(TI)));
-typedef union { MeshQuad_0033F920 q; f32 v[4]; } ChargeOrbMeshVector;
-typedef struct { f32 x, y, z; } ChargeOrbMeshPoint;
+typedef union {
+    MeshQuad_0033F920 q;
+    f32 v[4];
+} ChargeOrbMeshVector;
 extern s32 D_L01_001DD0F8;
 __asm__(".extern D_L01_001DD0F8, 4");
 extern s32 D_L01_001DD0FC[] __attribute__((section(".sdata")));
@@ -273,7 +252,7 @@ extern void fx_strip(s32, void *, s32, void *, s32);
 void charge_orb_mesh_draw(void *object, f32 opacity)
 {
     ChargeOrbMeshVector transform[4];
-    ChargeOrbMeshPoint positions[148];
+    Vec3f positions[148];
     f32 uv[148][2];
     ChargeOrbMeshVector temp;
     s32 alpha;

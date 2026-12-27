@@ -6,37 +6,20 @@
 #include "names/levels/single/d_l01_001d7c50.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/variants/levels/shared/effects/fx_billboards_draw.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 p0[0xE];
-    u8 b14;
-} BreakApartDamageRecord;
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-} MessageSlot;
-typedef int s128_44FB80 __attribute__((mode(TI)));
-typedef union {
-    s128_44FB80 q;
-    f32 f[4];
-} GroundProbeVec;
 
 /* localdecomp:start func_L01_00451A68 */
 typedef struct {
     f32 v[4][4];
-    s32 c40, c44, c48, c4C;
-    s32 x50, x54, x58;
-    f32 x5C, x60;
-    s32 x64;
-    f32 x68, x6C;
-    long x70, x78, x80, x88;
+    s32 unk_40, unk_44, unk_48, unk_4C;
+    s32 unk_50, unk_54, unk_58;
+    f32 unk_5C, unk_60;
+    s32 unk_64;
+    f32 unk_68, unk_6C;
+    long unk_70, tex0, unk_80, unk_88;
     f32 axis[4];
     f32 m[4][4];
     f32 e[4];
@@ -66,23 +49,23 @@ void fx_billboards_draw(s32 count, vu0_q *points, s32 *colors, f32 size, f32 cam
     *(vu0_q *)quad.axis = 0;
     quad.axis[2] = 1.0f;
     quad.axis[3] = 1.0f;
-    quad.x78 = fx_tex0(11);
+    quad.tex0 = fx_tex0(11);
     color = colors[0];
-    quad.x88 = 0x8000000048L;
-    quad.x80 = 0xFF9000000260L;
-    quad.x70 = 5;
-    quad.x50 = 0;
-    quad.x54 = 0;
-    quad.x58 = 0;
-    quad.x5C = 1.0f;
-    quad.x60 = 1.0f;
-    quad.x64 = 0;
-    quad.x68 = 1.0f;
-    quad.x6C = 1.0f;
-    quad.c4C = color;
-    quad.c48 = color;
-    quad.c44 = color;
-    quad.c40 = color;
+    quad.unk_88 = 0x8000000048L;
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_70 = 5;
+    quad.unk_50 = 0;
+    quad.unk_54 = 0;
+    quad.unk_58 = 0;
+    quad.unk_5C = 1.0f;
+    quad.unk_60 = 1.0f;
+    quad.unk_64 = 0;
+    quad.unk_68 = 1.0f;
+    quad.unk_6C = 1.0f;
+    quad.unk_4C = color;
+    quad.unk_48 = color;
+    quad.unk_44 = color;
+    quad.unk_40 = color;
     for (i = 0; i < count; i++) {
         *(vu0_q *)quad.m[3] = points[i];
         vec_sub_ab(quad.m[0], &camera_position, quad.m[3]);
@@ -94,10 +77,10 @@ void fx_billboards_draw(s32 count, vu0_q *points, s32 *colors, f32 size, f32 cam
         vec_add_ab(quad.m[3], quad.m[3], quad.e);
         c = colors[i];
         if (c != color) {
-            quad.c4C = c;
-            quad.c48 = c;
-            quad.c44 = c;
-            quad.c40 = c;
+            quad.unk_4C = c;
+            quad.unk_48 = c;
+            quad.unk_44 = c;
+            quad.unk_40 = c;
             color = c;
         }
         t = (f32 *)billboard_quad_corners;
@@ -137,8 +120,6 @@ void ring_item_pulse_color(void *index, void *count, void *color_a, void *color_
 LINKER_REMNANT("asm/levels", func_L01_00451D30);
 
 /* localdecomp:start func_L01_00451D38 */
-extern void colour_lerp(void *, void *, f32);
-extern f32 fast_sin(f32);
 extern f32 angle_add(f32, f32);
 
 /* Returns the blend of two colors by sin(phase) / 2 + 0.5 and advances the phase by step. */
@@ -154,9 +135,9 @@ void colour_pulse_step(f32 *phase, s32 color_a, s32 color_b, f32 step) {
 /* localdecomp:start func_L01_00451DB8 */
 extern void colour_pulse_step(f32 *a, s32 b, s32 c, f32 step);
 
-/* Advances the phase and sets the moby's color (+0x78) to the pulsing blend of the two colors. */
-void moby_colour_pulse(u8 *moby, s32 phase, s32 color_a, s32 color_b) {
-    *(s32 *)(moby + 120) = ((s32 (*)(s32 phase, s32 color_a, s32 color_b))colour_pulse_step)(phase, color_a, color_b);
+/* Advances the phase and sets the moby's color to the pulsing blend of the two colors. */
+void moby_colour_pulse(struct Moby *moby, s32 phase, s32 color_a, s32 color_b) {
+    moby->glow_color = ((s32 (*)(s32 phase, s32 color_a, s32 color_b))colour_pulse_step)(phase, color_a, color_b);
 }
 /* localdecomp:end func_L01_00451DB8 */
 
@@ -167,7 +148,7 @@ extern u8 joint_layer_scale_enabled __attribute__((section(".sdata")));
 extern void joint_layer_drive(void *a0, void *a1, int a2, float f12, float f13);
 
 /* from rac2-decomp's func_002B0990 */
-void joint_layer_target_scale_by_flag(void *moby, float *layer, float scale, int point, int drive)
+void joint_layer_target_scale_by_flag(struct Moby *moby, float *layer, float scale, int point, int drive)
 {
     if (joint_layer_scale_enabled != 0) {
         layer[28] = scale;
@@ -192,22 +173,24 @@ extern u8 challenge_bolt_mult[];
 extern f32 vec_distance(void *, void *);
 extern void bolts_drop(void *, s32, s32, s32, s32, s32, f32);
 
-/* Drops the level's bolt amount times a1, less one, scaled by the challenge-mode multiplier and
-   doubled while the hero's byte at +0x2848 is set. It splits into 3 drops when the moby is
-   within 7 of the hero, else 1. */
-void func_L01_00451E78(u8 *moby, s32 times, f32 height) {
-    u8 *hero_pos = hero_position;
+/*
+ * Drops the level's bolt amount times a1, less one, scaled by the challenge-mode multiplier and
+ * doubled while the hero's byte is set. It splits into 3 drops when the moby is within 7 of the
+ * hero, else 1.
+ */
+void bolts_drop_level(struct Moby *moby, s32 times, f32 height) {
+    struct HeroPositionRecord *hero_pos = hero_position;
     s32 drops = 1;
     u32 level;
     s32 amount;
-    if (vec_distance(moby + 16, hero_pos) < 7.0f) {
+    if (vec_distance(&moby->position, hero_pos) < 7.0f) {
         drops = 3;
     }
     level = level_current;
     if (level >= 60) {
         level = 59;
     }
-    amount = (bolt_drop_amount_per_level[level] * times - 1) * ((challenge_bolt_mult[0] + 1) << hero_pos[10312]);
+    amount = (bolt_drop_amount_per_level[level] * times - 1) * ((challenge_bolt_mult[0] + 1) << hero_pos->unk_2848);
     bolts_drop(moby, amount, amount, drops, -1, 0, height);
 }
 /* localdecomp:end func_L01_00451E78 */
@@ -230,7 +213,7 @@ void message_show(s32 text, s32 frames, s32 line) {
 extern void hud_label_show_format();
 
 /* Shows a HUD message with a count; its arguments are passed straight on to `hud_label_show_format`. */
-void func_L01_00451FB8(void) {
+void hud_message_count(void) {
     hud_label_show_format();
 }
 /* localdecomp:end func_L01_00451FB8 */

@@ -2,7 +2,6 @@
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L03_004896E0 (src/levels/03_starship_phoenix/L03_004896E0.c) */
 /* localdecomp:start func_L03_00485A98 */
 typedef struct {
     s32 id;
@@ -58,6 +57,7 @@ void phoenix_unlock_list_refresh_us(void) {
             break;
         case 3:
             n = i + 1;
+            /* BUG: the next line writes over this, so the byte has no effect. */
             unlock_list_entries_phoenix_us[i].flag = D_00142693 != 0;
             unlock_list_entries_phoenix_us[i].flag = challenge_mode_active();
             break;

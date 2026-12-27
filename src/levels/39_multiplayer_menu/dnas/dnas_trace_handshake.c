@@ -1,16 +1,18 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/dnas/dnas_trace_handshake.h"
+#include "structs/globals_gameplay.h"
 
 /* declared by functions of L39_004B9160.c, which this file was cut from */
 extern s32 dnas_random(void);
 
 /* localdecomp:start func_L39_004B9C88 */
-/* pointer p for the clear loops and D == state -> 2 diff; `dnas_end_capture` called as void (its definition never returns a value) -> MATCH (@ee296 file line). */
 extern char *ssl_version_string(void *);
 extern s32 mp_strcmp(char *, char *);
 extern s32 SSL_state(void *);
-extern void func_L01_0032ADE8(s32);
+extern void moby_empty_update_3(s32);
 extern s32 dnas_end_capture(void);
 extern char dnas_ssl2_version_label[];
 extern char dnas_ssl3_version_label[];
@@ -27,8 +29,9 @@ extern u8 dnas_read_trace[];
 extern u8 dnas_write_trace[];
 extern u8 dnas_ssl_trace_scratch[];
 
-/* dnas_trace_handshake: Track the version and handshake state of ssl. Reset captured traffic
- * when the operation changes. */
+/*
+ * Track the version and handshake state of ssl. Reset captured traffic when the operation changes.
+ */
 void dnas_trace_handshake(void *ssl) {
     s32 state;
     u32 i;
@@ -68,27 +71,27 @@ void dnas_trace_handshake(void *ssl) {
     case 0x1111:
     case 0x1210:
     case 0x1211:
-        func_L01_0032ADE8(0x20);
+        moby_empty_update_3(0x20);
         break;
     case 0x1120:
     case 0x1121:
-        func_L01_0032ADE8(0x21);
+        moby_empty_update_3(0x21);
         break;
     case 0x1130:
     case 0x1131:
-        func_L01_0032ADE8(0x22);
+        moby_empty_update_3(0x22);
         break;
     case 0x1140:
     case 0x1141:
-        func_L01_0032ADE8(0x25);
+        moby_empty_update_3(0x25);
         break;
     case 0x1150:
     case 0x1151:
-        func_L01_0032ADE8(0x23);
+        moby_empty_update_3(0x23);
         break;
     case 0x1160:
     case 0x1161:
-        func_L01_0032ADE8(0x24);
+        moby_empty_update_3(0x24);
         break;
     case 0x1170:
     case 0x1171:
@@ -96,43 +99,43 @@ void dnas_trace_handshake(void *ssl) {
         break;
     case 0x1180:
     case 0x1181:
-        func_L01_0032ADE8(0x26);
+        moby_empty_update_3(0x26);
         break;
     case 0x1190:
     case 0x1191:
-        func_L01_0032ADE8(0x27);
+        moby_empty_update_3(0x27);
         break;
     case 0x11A0:
     case 0x11A1:
-        func_L01_0032ADE8(0x10);
+        moby_empty_update_3(0x10);
         break;
     case 0x11B0:
     case 0x11B1:
-        func_L01_0032ADE8(0x28);
+        moby_empty_update_3(0x28);
         break;
     case 0x11C0:
     case 0x11C1:
-        func_L01_0032ADE8(0x11);
+        moby_empty_update_3(0x11);
         break;
     case 0x11D0:
     case 0x11D1:
-        func_L01_0032ADE8(0x29);
+        moby_empty_update_3(0x29);
         break;
     case 0x1010:
     case 0x1011:
-        func_L01_0032ADE8(0x30);
+        moby_empty_update_3(0x30);
         break;
     case 0x1020:
     case 0x1021:
-        func_L01_0032ADE8(0x31);
+        moby_empty_update_3(0x31);
         break;
     case 0x1030:
     case 0x1031:
-        func_L01_0032ADE8(0x32);
+        moby_empty_update_3(0x32);
         break;
     case 0x1040:
     case 0x1041:
-        func_L01_0032ADE8(0x33);
+        moby_empty_update_3(0x33);
         break;
     case 0x1050:
     case 0x1051:
@@ -141,14 +144,14 @@ void dnas_trace_handshake(void *ssl) {
         break;
     case 0x1060:
     case 0x1061:
-        func_L01_0032ADE8(0x34);
+        moby_empty_update_3(0x34);
         break;
     case 0x1091:
-        func_L01_0032ADE8(0x36);
+        moby_empty_update_3(0x36);
         break;
     case 0x1070:
     case 0x1071:
-        func_L01_0032ADE8(0x35);
+        moby_empty_update_3(0x35);
         break;
     case 0x1090:
         break;
@@ -186,19 +189,13 @@ void dnas_trace_handshake(void *ssl) {
 /* localdecomp:end func_L39_004B9C88 */
 
 /* localdecomp:start func_L39_004BA208 */
-extern void func_L39_004BB3E8(s32);
-extern s32 dnas_ssl_version;
-extern s32 dnas_read_trace_length[];
-extern s32 dnas_write_trace_length[];
+extern void moby_empty_update_3_l39(s32);
 extern s32 dnas_ssl_no_certificate[];
-extern s32 dnas_ssl_trace_count;
-extern s32 dnas_ssl_trace_mode;
-extern u8 dnas_read_trace[];
-extern u8 dnas_write_trace[];
-extern u8 dnas_ssl_trace_prefix[];
 
-/* dnas_trace_alert: Use the SSL callback flags in where and alert code in ret to record the
- * direction and kind of alert for ssl. */
+/*
+ * Use the SSL callback flags in where and alert code in ret to record the direction and kind of
+ * alert for ssl.
+ */
 void dnas_trace_alert(void *ssl, s32 where, s32 ret) {
     u32 i;
     u8 *bytes;
@@ -207,178 +204,178 @@ void dnas_trace_alert(void *ssl, s32 where, s32 ret) {
         if (where & 8) {
             switch (ret & 0xFF) {
             case 0x0:
-                func_L39_004BB3E8(0x40);
+                moby_empty_update_3_l39(0x40);
                 break;
             case 0xA:
-                func_L39_004BB3E8(0x41);
+                moby_empty_update_3_l39(0x41);
                 break;
             case 0x14:
-                func_L39_004BB3E8(0x42);
+                moby_empty_update_3_l39(0x42);
                 break;
             case 0x1E:
-                func_L39_004BB3E8(0x43);
+                moby_empty_update_3_l39(0x43);
                 break;
             case 0x28:
-                func_L39_004BB3E8(0x44);
+                moby_empty_update_3_l39(0x44);
                 break;
             case 0x29:
-                func_L39_004BB3E8(0x45);
+                moby_empty_update_3_l39(0x45);
                 dnas_ssl_no_certificate[0] = 1;
                 break;
             case 0x2A:
-                func_L39_004BB3E8(0x46);
+                moby_empty_update_3_l39(0x46);
                 break;
             case 0x2B:
-                func_L39_004BB3E8(0x47);
+                moby_empty_update_3_l39(0x47);
                 break;
             case 0x2C:
-                func_L39_004BB3E8(0x48);
+                moby_empty_update_3_l39(0x48);
                 break;
             case 0x2D:
-                func_L39_004BB3E8(0x49);
+                moby_empty_update_3_l39(0x49);
                 break;
             case 0x2E:
-                func_L39_004BB3E8(0x4A);
+                moby_empty_update_3_l39(0x4A);
                 break;
             case 0x2F:
-                func_L39_004BB3E8(0x4B);
+                moby_empty_update_3_l39(0x4B);
                 break;
             case 0x15:
-                func_L39_004BB3E8(0x80);
+                moby_empty_update_3_l39(0x80);
                 break;
             case 0x16:
-                func_L39_004BB3E8(0x81);
+                moby_empty_update_3_l39(0x81);
                 break;
             case 0x30:
-                func_L39_004BB3E8(0x82);
+                moby_empty_update_3_l39(0x82);
                 break;
             case 0x31:
-                func_L39_004BB3E8(0x83);
+                moby_empty_update_3_l39(0x83);
                 break;
             case 0x32:
-                func_L39_004BB3E8(0x84);
+                moby_empty_update_3_l39(0x84);
                 break;
             case 0x33:
-                func_L39_004BB3E8(0x85);
+                moby_empty_update_3_l39(0x85);
                 break;
             case 0x3C:
-                func_L39_004BB3E8(0x86);
+                moby_empty_update_3_l39(0x86);
                 break;
             case 0x46:
-                func_L39_004BB3E8(0x87);
+                moby_empty_update_3_l39(0x87);
                 break;
             case 0x47:
-                func_L39_004BB3E8(0x88);
+                moby_empty_update_3_l39(0x88);
                 break;
             case 0x50:
-                func_L39_004BB3E8(0x89);
+                moby_empty_update_3_l39(0x89);
                 break;
             case 0x5A:
-                func_L39_004BB3E8(0x8A);
+                moby_empty_update_3_l39(0x8A);
                 break;
             case 0x64:
-                func_L39_004BB3E8(0x8B);
+                moby_empty_update_3_l39(0x8B);
                 break;
             case 0x1:
-                func_L39_004BB3E8(0x60);
+                moby_empty_update_3_l39(0x60);
                 break;
             case 0x2:
-                func_L39_004BB3E8(0x61);
+                moby_empty_update_3_l39(0x61);
                 dnas_ssl_no_certificate[0] = 1;
                 break;
             case 0x4:
-                func_L39_004BB3E8(0x62);
+                moby_empty_update_3_l39(0x62);
                 break;
             case 0x6:
-                func_L39_004BB3E8(0x63);
+                moby_empty_update_3_l39(0x63);
                 break;
             }
         }
         if (where & 4) {
             switch (ret & 0xFF) {
             case 0x0:
-                func_L39_004BB3E8(0x50);
+                moby_empty_update_3_l39(0x50);
                 break;
             case 0xA:
-                func_L39_004BB3E8(0x51);
+                moby_empty_update_3_l39(0x51);
                 break;
             case 0x14:
-                func_L39_004BB3E8(0x52);
+                moby_empty_update_3_l39(0x52);
                 break;
             case 0x1E:
-                func_L39_004BB3E8(0x53);
+                moby_empty_update_3_l39(0x53);
                 break;
             case 0x28:
-                func_L39_004BB3E8(0x54);
+                moby_empty_update_3_l39(0x54);
                 break;
             case 0x29:
-                func_L39_004BB3E8(0x55);
+                moby_empty_update_3_l39(0x55);
                 break;
             case 0x2A:
-                func_L39_004BB3E8(0x56);
+                moby_empty_update_3_l39(0x56);
                 break;
             case 0x2B:
-                func_L39_004BB3E8(0x57);
+                moby_empty_update_3_l39(0x57);
                 break;
             case 0x2C:
-                func_L39_004BB3E8(0x58);
+                moby_empty_update_3_l39(0x58);
                 break;
             case 0x2D:
-                func_L39_004BB3E8(0x59);
+                moby_empty_update_3_l39(0x59);
                 break;
             case 0x2E:
-                func_L39_004BB3E8(0x5A);
+                moby_empty_update_3_l39(0x5A);
                 break;
             case 0x2F:
-                func_L39_004BB3E8(0x5B);
+                moby_empty_update_3_l39(0x5B);
                 break;
             case 0x15:
-                func_L39_004BB3E8(0x90);
+                moby_empty_update_3_l39(0x90);
                 break;
             case 0x16:
-                func_L39_004BB3E8(0x91);
+                moby_empty_update_3_l39(0x91);
                 break;
             case 0x30:
-                func_L39_004BB3E8(0x92);
+                moby_empty_update_3_l39(0x92);
                 break;
             case 0x31:
-                func_L39_004BB3E8(0x93);
+                moby_empty_update_3_l39(0x93);
                 break;
             case 0x32:
-                func_L39_004BB3E8(0x94);
+                moby_empty_update_3_l39(0x94);
                 break;
             case 0x33:
-                func_L39_004BB3E8(0x95);
+                moby_empty_update_3_l39(0x95);
                 break;
             case 0x3C:
-                func_L39_004BB3E8(0x96);
+                moby_empty_update_3_l39(0x96);
                 break;
             case 0x46:
-                func_L39_004BB3E8(0x97);
+                moby_empty_update_3_l39(0x97);
                 break;
             case 0x47:
-                func_L39_004BB3E8(0x98);
+                moby_empty_update_3_l39(0x98);
                 break;
             case 0x50:
-                func_L39_004BB3E8(0x99);
+                moby_empty_update_3_l39(0x99);
                 break;
             case 0x5A:
-                func_L39_004BB3E8(0x9A);
+                moby_empty_update_3_l39(0x9A);
                 break;
             case 0x64:
-                func_L39_004BB3E8(0x9B);
+                moby_empty_update_3_l39(0x9B);
                 break;
             case 0x1:
-                func_L39_004BB3E8(0x70);
+                moby_empty_update_3_l39(0x70);
                 break;
             case 0x2:
-                func_L39_004BB3E8(0x71);
+                moby_empty_update_3_l39(0x71);
                 break;
             case 0x4:
-                func_L39_004BB3E8(0x72);
+                moby_empty_update_3_l39(0x72);
                 break;
             case 0x6:
-                func_L39_004BB3E8(0x73);
+                moby_empty_update_3_l39(0x73);
                 break;
             }
         }
@@ -426,12 +423,11 @@ extern void *ssl_dispatch_name_entry(void *, s32);
 extern s32 ssl_unpack_name_entry(void *, s32, s32 *, s64 *, s32 *, char **, s32 *);
 extern char *x509_attribute_label(s32, s64, s32);
 extern void dnas_block_driver(s32, s32, s32, u32);
-extern s32 mp_strcmp(char *, char *);
 extern void mp_strncpy(void *, void *, s32);
 extern char dnas_subject_attribute_fallback[];
 extern char dnas_subject_name_attribute[];
 
-/* fill_random_004BA760: Overwrite size bytes of scratch space at p. */
+/* Overwrite size bytes of scratch space at p. */
 static __inline__ void fill_random_004BA760(u8 *p, u32 size) {
     u32 i;
 
@@ -440,8 +436,9 @@ static __inline__ void fill_random_004BA760(u8 *p, u32 size) {
     }
 }
 
-/* dnas_check_server_name: Check the subject name in cert against the expected DNAS gateway.
- * Return zero for a match or -1. */
+/*
+ * Check the subject name in cert against the expected DNAS gateway. Return zero for a match or -1.
+ */
 s32 dnas_check_server_name(void *cert) {
     u8 subject_text[0x2000];
     u8 expected[0x100];
@@ -474,7 +471,7 @@ s32 dnas_check_server_name(void *cert) {
         mp_strncpy(expected, DNAS_STRING("gate1.eu.dnas.playstation.org"), 0x100);
         DNAS_END(func_L39_004BA760, 0, func_L39_004BD350);
         ret = 0;
-        if (mp_strcmp(value, (char *)expected) != 0) {
+        if (mp_strcmp(value, expected) != 0) {
             ret = -1;
         }
     }
@@ -485,13 +482,6 @@ s32 dnas_check_server_name(void *cert) {
 /* localdecomp:end func_L39_004BA760 */
 
 /* localdecomp:start func_L39_004BAA78 */
-typedef struct DnasTrustAnchor {
-    /* 0x00 */ u8 *name;
-    /* 0x04 */ s32 name_len;
-    /* 0x08 */ u8 *key;
-    /* 0x0C */ s32 key_len;
-    /* 0x10 */ void *x509;
-} DnasTrustAnchor;
 
 extern void *ssl_dispatch_issuer(void *);
 extern void *ssl_dispatch_subject(void *);
@@ -501,11 +491,12 @@ extern s32 ssl_dispatch_cert_verify(void *, void *);
 extern void ssl_dispatch_key_free(void *);
 extern void *ssl_dispatch_public_key(void *);
 extern s32 dnas_check_server_name(void *);
-extern void dnas_block_driver(s32, s32, s32, u32);
-extern DnasTrustAnchor dnas_trust_anchors[];
+extern struct DnasTrustAnchors dnas_trust_anchors[];
 
-/* dnas_verify_chain: Verify n certificates in chain against a built-in issuer and check the leaf
- * host. Return 1 for a verified chain or zero. */
+/*
+ * Verify n certificates in chain against a built-in issuer and check the leaf host. Return 1 for a
+ * verified chain or zero.
+ */
 s32 dnas_verify_chain(void *unused, void **chain, s32 n) {
     void *pkey;
     u8 *cursor;
@@ -612,7 +603,7 @@ s32 dnas_verify_chain(void *unused, void **chain, s32 n) {
     for (i = 0;; i++) {
         issuer = ssl_dispatch_issuer(chain[i]);
         for (anchor = 0; anchor < 6; anchor++) {
-            if (ssl_dispatch_name_compare(dnas_trust_anchors[anchor].x509, issuer) == 0) {
+            if (ssl_dispatch_name_compare(dnas_trust_anchors[anchor].decoded_name, issuer) == 0) {
                 goto found;
             }
         }
@@ -660,13 +651,11 @@ out:
 /* localdecomp:end func_L39_004BAA78 */
 
 /* localdecomp:start func_L39_004BB1E8 */
-extern s32 dnas_read_trace_length[];
-extern s32 dnas_write_trace_length[];
-extern u8 dnas_read_trace[];
-extern u8 dnas_write_trace[];
 
-/* dnas_capture_bio: On BIO read and write completion, save up to 255 bytes from buf using len.
- * Return the original callback result ret. */
+/*
+ * On BIO read and write completion, save up to 255 bytes from buf using len. Return the original
+ * callback result ret.
+ */
 long dnas_capture_bio(void *bio, s32 oper, u8 *buf, s32 len, long argl, long ret) {
     s32 used;
     s32 i;
@@ -715,11 +704,8 @@ long dnas_capture_bio(void *bio, s32 oper, u8 *buf, s32 len, long argl, long ret
 /* localdecomp:end func_L39_004BB1E8 */
 
 /* localdecomp:start func_L39_004BB368 */
-extern s32 dnas_write_trace_length[];
-extern s32 dnas_read_trace_length[];
 
-/* dnas_end_capture: Walk the two recorded byte counts. The loop bodies are empty and callers use
- * no return value. */
+/* Walk the two recorded byte counts. The loop bodies are empty and callers use no return value. */
 s32 dnas_end_capture(void) {
     s32 i;
     s32 count;

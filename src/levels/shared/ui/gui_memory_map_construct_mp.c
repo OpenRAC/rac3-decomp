@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_00607498 */
 extern void *func_L01_004CD738(void *);
@@ -19,33 +20,20 @@ extern void *mp_gui_image_buffer_get(void);
 extern s32 image_unpacker_get(s32);
 extern s32 image_unpacker_set_source_mp(s32 *, s32, s32);
 extern s32 *func_L39_0059E7C8(void);
-typedef struct { s32 offset, size; } MpDiscImageEntry;
-typedef struct { u8 pad0[0x4954]; s32 base; u8 pad1[0x1870]; MpDiscImageEntry first; u8 pad2[0x810]; MpDiscImageEntry tbl[400]; } MpDiscImageDirectory;
-typedef struct { u8 c[8]; } MpWidgetArchiveName;
-typedef struct MpHudGuiBuffer {
-    u8 *end;
-    s32 zero[0x1C20];
-    u8 pad7084[0xC];
-    u8 pool[0x18C00];
-    u8 sub0[0x18];
-    u8 sub1[0x50F0];
-    s32 f24D98, f24D9C, f24DA0, f24DA4, f24DA8;
-    u8 pad24DAC[8];
-    s32 f24DB4, f24DB8, f24DBC;
-    u8 buf0[0x20];
-    u8 buf1[0x100];
-} MpHudGuiBuffer;
-extern MpDiscImageDirectory mp_disc_directory;
+typedef struct {
+    /* 0x00 */ u8 c[8];
+} MpWidgetArchiveName;
+extern struct MpDiscDirectory mp_disc_directory;
 extern MpWidgetArchiveName D_L39_00245718[];
 extern u8 mp_gui_construct_log_format[];
 extern s32 current_level_mp;
 extern s32 mp_split_view_count;
-extern MpHudGuiBuffer *mp_hud_gui;
+extern struct MpHudGui *mp_hud_gui;
 
 /* Constructs the multiplayer GUI in the buffer obj: clears its memory, constructs the pool and
    widgets, loads the 3D widget archive, initializes the GUI and loads further images from disc
    for the level. Returns obj. */
-MpHudGuiBuffer *gui_memory_map_construct_mp(MpHudGuiBuffer *gui, void *log_value) {
+struct MpHudGui *gui_memory_map_construct_mp(struct MpHudGui *gui, void *log_value) {
     s32 i;
     s32 *words;
     s32 nmaps;
@@ -55,7 +43,7 @@ MpHudGuiBuffer *gui_memory_map_construct_mp(MpHudGuiBuffer *gui, void *log_value
     s32 arena_end;
     s32 retry;
 
-    words = &gui->zero[0];
+    words = &gui->zero;
     for (i = 0x707; i != -1; i--) {
         words[0] = 0;
         words[1] = 0;
@@ -63,24 +51,24 @@ MpHudGuiBuffer *gui_memory_map_construct_mp(MpHudGuiBuffer *gui, void *log_value
         words[3] = 0;
         words += 4;
     }
-    func_L01_004CD738(gui->sub0);
-    hud_gui_construct_mp(gui->sub1);
+    func_L01_004CD738(gui->unk_1FC90);
+    hud_gui_construct_mp(gui->rooms);
     mp_debug_printf(mp_gui_construct_log_format, log_value);
     mp_hud_gui = gui;
     arena_end = (s32)gui + 0x24EE0;
-    gui->end = (u8 *)((arena_end + 3) & ~3);
-    gui->f24D98 = 0x24EE0;
-    disc_read(gui->pool, mp_disc_directory.first.offset + mp_disc_directory.base, mp_disc_directory.first.size);
-    pool_init((s32 *)gui->sub0, 0x10, (s32)gui->zero, 0x7080);
-    gui->f24D9C = 0;
-    gui->f24DA0 = 0;
-    gui->f24DA4 = 0;
-    gui->f24DA8 = 0;
-    gui->f24DB4 = 0;
-    gui->f24DB8 = 0;
-    gui->f24DBC = 0;
-    mp_memset(gui->buf0, 0, 0x20);
-    mp_memset(gui->buf1, 0, 0x100);
+    gui->unk_00 = (u8 *)((arena_end + 3) & ~3);
+    gui->unk_24D98 = 0x24EE0;
+    disc_read(gui->pool, mp_disc_directory.offset_61C8 + mp_disc_directory.base_4954, mp_disc_directory.size);
+    pool_init((s32 *)gui->unk_1FC90, 0x10, (s32)(&gui->zero), 0x7080);
+    gui->unk_24D9C = 0;
+    gui->unk_24DA0 = 0;
+    gui->unk_24DA4 = 0;
+    gui->unk_24DA8 = 0;
+    gui->unk_24DB4 = 0;
+    gui->unk_24DB8 = 0;
+    gui->unk_24DBC = 0;
+    mp_memset(gui->tbl_a, 0, 0x20);
+    mp_memset(gui->tbl_b, 0, 0x100);
     mp_flush_cache(0);
     do {
         retry = 0;
@@ -91,16 +79,16 @@ MpHudGuiBuffer *gui_memory_map_construct_mp(MpHudGuiBuffer *gui, void *log_value
         model_table_relocate((s32 *)gui->pool);
     } while (retry);
     nmaps = 10;
-    hud_gui_init_mp(gui->sub1, (s32)gui, (s32)gui->sub0);
+    hud_gui_init_mp(gui->rooms, (s32)gui, (s32)gui->unk_1FC90);
     if (mp_disc_directory.tbl[current_level_mp % nmaps].size != 0) {
-        disc_read(((void *(*)(s32))mp_gui_image_buffer_get)(mp_disc_directory.tbl[current_level_mp % nmaps].size << 11), mp_disc_directory.tbl[current_level_mp % nmaps].offset + mp_disc_directory.base, mp_disc_directory.tbl[current_level_mp % nmaps].size);
+        disc_read(((void *(*)(s32))mp_gui_image_buffer_get)(mp_disc_directory.tbl[current_level_mp % nmaps].size << 11), mp_disc_directory.tbl[current_level_mp % nmaps].offset + mp_disc_directory.base_4954, mp_disc_directory.tbl[current_level_mp % nmaps].size);
         unpacker = image_unpacker_get(0);
         image_unpacker_set_source_mp((s32 *)unpacker, (s32)((void *(*)(s32))mp_gui_image_buffer_get)(0), 0);
     } else {
         image_unpacker_set_source_mp((s32 *)image_unpacker_get(0), 0, 0);
     }
     if (mp_split_view_count >= 2) {
-        disc_read(((s32 *(*)(s32))func_L39_0059E7C8)(mp_disc_directory.tbl[312].size << 11), mp_disc_directory.tbl[312].offset + mp_disc_directory.base, mp_disc_directory.tbl[312].size);
+        disc_read(((s32 *(*)(s32))func_L39_0059E7C8)(mp_disc_directory.size_73A4 << 11), mp_disc_directory.offset_73A0 + mp_disc_directory.base_4954, mp_disc_directory.size_73A4);
         unpacker = image_unpacker_get(1);
         image_unpacker_set_source_mp((s32 *)unpacker, (s32)((s32 *(*)(s32))func_L39_0059E7C8)(0), 0);
         unpacker = image_unpacker_get(2);

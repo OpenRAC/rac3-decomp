@@ -1,39 +1,31 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L30_0034D088 (src/levels/shared/L30_0034CF28.c): the call takes 16 (60 Hz frames) against 13 */
+/*
+ * NTSC-U version of `vidcomic_level_finish` in
+ * src/levels/shared/gameplay/vidcomic/vidcomic_light_update.c: the call takes 16 (60 Hz frames)
+ * against 13.
+ */
 /* localdecomp:start func_L30_0034C1A8 */
-typedef struct {
-    u8 pad00[0x238];
-    s32 w238;
-    u8 pad23C[0x1B38 - 0x23C];
-    s32 w1B38;
-    u8 pad1B3C[0x25F2 - 0x1B3C];
-    u8 b25F2;
-} VidcomicFinishHero;
 
-typedef struct {
-    u8 pad00[0x60];
-    s32 w60[4];
-    s16 h70;
-    s16 h72;
-    u8 b74;
-    u8 b75;
-    u8 b76;
-    u8 b77;
-} VidcomicFinishProgress;
 
 extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 extern u8 story_flags_us[];
 extern u8 vidcomic_token_totals_us[] __attribute__((section(".sdata")));
 extern u16 vidcomic_best_times[] __attribute__((section(".sdata")));
-extern VidcomicFinishHero hero_us;
+extern struct Hero hero_us;
 extern VidcomicFinishProgress player_bolts_us;
-extern void func_0038E5B8(s32, s32);
-extern void func_00385B60(s32);
+extern void request_level_change_us(s32, s32);
+extern void fade_to_black_us(s32);
 
-void vidcomic_level_finish(s32 flag, s32 amount, s32 time) {
+/* Finishes a vid-comic level: keeps the best amount for the level, and when record is set adds it
+   to a capped running total and keeps the lowest time; then clears the run's counters and goes to
+   the next level, or fades out when none is queued. */
+void vidcomic_level_finish_us(s32 flag, s32 amount, s32 time) {
     s32 slot = level_current_us + 0x2C;
     s32 idx = level_current_us - 0x1E;
     u8 *p;
@@ -63,26 +55,26 @@ void vidcomic_level_finish(s32 flag, s32 amount, s32 time) {
         }
     }
     story_flags_us[0x52] = 0;
-    player_bolts_us.h72 = 0;
-    player_bolts_us.h70 = 0;
-    player_bolts_us.b74 = 0;
-    player_bolts_us.b76 = 0;
-    player_bolts_us.b75 = 0;
-    player_bolts_us.b77 = 0;
-    hero_us.w1B38 = 0;
-    hero_us.w238 = 0;
+    player_bolts_us.unk_72 = 0;
+    player_bolts_us.unk_70 = 0;
+    player_bolts_us.unk_74 = 0;
+    player_bolts_us.unk_76 = 0;
+    player_bolts_us.unk_75 = 0;
+    player_bolts_us.unk_77 = 0;
+    (*(struct Hero *)&(*(struct Hero *)&hero_us)).vidcomic_flags = 0;
+    (*(struct Hero *)&(*(struct Hero *)&hero_us)).look_lockout = 0;
     for (i = 3; i >= 0; i--) {
-        player_bolts_us.w60[i] = 0;
+        player_bolts_us.unk_60[i] = 0;
     }
     if (story_flags_us[0x50] != 0) {
         if (story_flags_us[0x50] != 0xFF) {
-            func_0038E5B8(story_flags_us[0x50], 1);
+            request_level_change_us(story_flags_us[0x50], 1);
         } else {
-            func_0038E5B8(-1, 1);
+            request_level_change_us(-1, 1);
         }
     } else {
-        func_00385B60(0x10);
-        hero_us.b25F2 = 1;
+        fade_to_black_us(0x10);
+        (*(struct Hero *)&(*(struct Hero *)&hero_us)).fall_fade_pending = 1;
     }
 }
 /* localdecomp:end func_L30_0034C1A8 */

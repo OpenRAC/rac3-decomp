@@ -4,7 +4,12 @@
 #include "names/variants/levels/12_rilgar/ui/rilgar_scene_screen_setup.h"
 
 /* localdecomp:start func_L12_004254A8 */
-typedef struct { u8 p0[0x20]; void *f20; u8 p24[0xC]; s32 f30; } S_L12_002E6920;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x20];
+    /* 0x20 */ void *unk_20;
+    /* 0x24 */ u8 unk_24[0xC];
+    /* 0x30 */ s32 unk_30;
+} S_L12_002E6920;
 extern f32 D_L12_001D6B94;
 extern u8 D_L12_001D6B00;
 extern u8 D_L12_001D6AF5;
@@ -19,8 +24,8 @@ extern void cutscene_screen_setup(void *, s32, s32, s32, s32, s32, s32);
 void rilgar_scene_screen_setup(void) {
     u8 *screen;
     D_L12_001D6B94 = 1.0f;
-    D_L12_002E6920.f20 = &D_L12_001D6B00;
-    D_L12_002E6920.f30 = 1;
+    D_L12_002E6920.unk_20 = &D_L12_001D6B00;
+    D_L12_002E6920.unk_30 = 1;
     screen = 0;
     D_L12_001D6AF5 = 0;
     if (level_current == 12 && D_L12_001E6AF0_004254A8[0] == 1) {

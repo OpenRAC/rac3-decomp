@@ -4,5 +4,7 @@
 
 #undef gui_l01_container_create
 #define gui_l01_container_create func_L01_00518D40_4F21E8
+#undef moby_empty_update_21
+#define moby_empty_update_21 func_L01_0051D5F8_4F21E8
 
 #endif

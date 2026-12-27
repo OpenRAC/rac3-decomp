@@ -1,59 +1,54 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_network.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L39_00526FC0 (src/levels/shared/L39_00524E00.c): 0.36 -> 0.3; 0.048 -> 0.04; 0.012 -> 0.01 */
+/*
+ * NTSC-U version of `morph_beam_draw` in src/levels/shared/network/mp_is_valid_target.c. Constants
+ * changed from PAL to NTSC-U: 0.36 -> 0.3; 0.048 -> 0.04; 0.012 -> 0.01.
+ */
 #include "vu0.h"
-extern f32 func_00388730(void *, void *);
+extern f32 vec3_dot_us(void *, void *);
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-extern void func_00388758(void *, void *, void *);
-extern void morph_beam_draw(u8 *);
+#include "structs/network_types.h"
+extern void vec3_cross_us(void *, void *, void *);
+extern void morph_beam_draw_us(struct Moby *);
 
 /* localdecomp:start func_L39_00526B18 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_v4 pos[4];
-    u32 col[4];
-    f32 uv[4][2];
-    long a;
-    long tex;
-    long c;
-    long d;
-} MorphBeamQuad;
-
-typedef struct {
-    u8 pad0[0x20];
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    u8 pad2C[0x3C - 0x2C];
-    f32 f3C;
-    u8 pad40[0x54 - 0x40];
-    u8 *p54;
-} MorphBeamDrawVars;
 
 extern vu0_v4 morph_beam_strand_a_mp_us[];
 extern vu0_v4 morph_beam_strand_b_mp_us[];
 extern vu0_v4 morph_beam_rings_draw_mp_us[][12][20];
 extern void func_L39_00526FB8_00526B18(void *, void *, s32, s32, f32, f32, f32, f32, s32, s32);
-extern void morph_beam_nozzle_draw(u8 *);
+extern void morph_beam_nozzle_draw(struct Moby *);
 extern long texture_tex0_get_us(s32);
-extern void func_00388758(void *, void *, void *);
-extern f32 func_00388730(void *, void *);
-extern void func_003CD830(void *, s32, s32);
+extern void fx_quad_draw_us(void *, s32, s32);
 
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x2544];
+    /* 0x2544 */ s32 unk_2544;
+} MorphBeamDrawData;
+
+
+/* Copies one vector from src to dst. */
 static __inline__ void qcopy_00526FC0(vu0_v4 *d, vu0_v4 *s) { *d = *s; }
 
-void morph_beam_draw(u8 *m) {
+/* Draw callback for a live moby of class 0x10A7: draws its two side strands as ribbons, the
+   nozzle glow, and the tube of textured quads between the beam's rings, skipping faces turned
+   away from the camera and scrolling the texture. */
+void morph_beam_draw_us(struct Moby *m) {
     MorphBeamQuad s;
     vu0_v4 d0;
     vu0_v4 d1;
     vu0_v4 n;
     vu0_v4 e;
-    MorphBeamDrawVars *v;
+    struct MorphBeamVars *v;
     u8 *p;
     s32 idx;
     u32 col;
@@ -61,20 +56,20 @@ void morph_beam_draw(u8 *m) {
     f32 y, u0, u1;
 
     if (m == 0) return;
-    if (*(s16 *)(m + 0xAA) != 0x10A7) return;
-    if (m[0x20] == 0xFE) return;
-    if (m[0x20] == 0xFD) return;
-    v = *(MorphBeamDrawVars **)(m + 0x68);
+    if (m->oclass != 0x10A7) return;
+    if (m->state == 0xFE) return;
+    if (m->state == 0xFD) return;
+    v = m->pvar;
     if (v == 0) return;
     idx = 0;
-    p = v->p54;
-    if (p != 0) idx = *(s32 *)(p + 0x2544);
+    p = v->player;
+    if (p != 0) idx = ((MorphBeamDrawData *)p)->unk_2544;
 
-    v->f28 -= 0.300000012f;
-    if (v->f28 <= -8.0f) v->f28 += 8.0f;
-    func_L39_00526FB8_00526B18(&morph_beam_strand_a_mp_us[idx * 12], p + 0x23A0, 0x80, 0x40, 0.05f, 0.4f, 0.9f, v->f28, 0xC, 0x103FFF);
+    v->half_width -= 0.300000012f;
+    if (v->half_width <= -8.0f) v->half_width += 8.0f;
+    func_L39_00526FB8_00526B18(&morph_beam_strand_a_mp_us[idx * 12], p + 0x23A0, 0x80, 0x40, 0.05f, 0.4f, 0.9f, v->half_width, 0xC, 0x103FFF);
     col = 0x400000FF;
-    func_L39_00526FB8_00526B18(&morph_beam_strand_b_mp_us[idx * 12], p + 0x23A0, 0x80, 0x40, 0.05f, 0.4f, 0.9f, v->f28, 0xC, 0x10107F);
+    func_L39_00526FB8_00526B18(&morph_beam_strand_b_mp_us[idx * 12], p + 0x23A0, 0x80, 0x40, 0.05f, 0.4f, 0.9f, v->half_width, 0xC, 0x10107F);
     morph_beam_nozzle_draw(m);
     s.tex = texture_tex0_get_us(0xD);
     s.c = 0xFF9000000260;
@@ -85,17 +80,17 @@ void morph_beam_draw(u8 *m) {
     s.col[1] = col;
     s.col[0] = col;
 
-    y = v->f3C;
-    v->f3C = y - 0.0399999991f;
-    if (v->f3C <= -8.0f) v->f3C += 8.0f;
-    v->f20 -= 0.00999999978f;
-    if (v->f20 <= -7.0f) v->f20 += 7.0f;
-    v->f24 += 0.00999999978f;
-    if (v->f24 >= 5.0f) v->f24 -= 5.0f;
+    y = v->unk_3C;
+    v->unk_3C = y - 0.0399999991f;
+    if (v->unk_3C <= -8.0f) v->unk_3C += 8.0f;
+    v->unk_20 -= 0.00999999978f;
+    if (v->unk_20 <= -7.0f) v->unk_20 += 7.0f;
+    v->unk_24 += 0.00999999978f;
+    if (v->unk_24 >= 5.0f) v->unk_24 -= 5.0f;
 
     for (i = 2; i < 12; i++) {
-        u0 = v->f20;
-        u1 = v->f24;
+        u0 = v->unk_20;
+        u1 = v->unk_24;
         for (j = 0; j < 20; j++) {
             k = (j + 1) % 20;
             qcopy_00526FC0(&s.pos[0], morph_beam_rings_draw_mp_us[idx][i + 1] + j);
@@ -104,9 +99,9 @@ void morph_beam_draw(u8 *m) {
             qcopy_00526FC0(&s.pos[3], morph_beam_rings_draw_mp_us[idx][i] + k);
             vec_sub_ba(&d0, &s.pos[0], &s.pos[1]);
             vec_sub_ab(&d1, &s.pos[2], &s.pos[1]);
-            func_00388758(&n, &d1, &d0);
+            vec3_cross_us(&n, &d1, &d0);
             vec_sub_ab(&e, &s.pos[1], p + 0x23A0);
-            if (func_00388730(&n, &e) >= 0.0f) {
+            if (vec3_dot_us(&n, &e) >= 0.0f) {
                 u0 += 0.05f;
                 u1 += 0.05f;
             } else {
@@ -125,7 +120,7 @@ void morph_beam_draw(u8 *m) {
                 s.uv[3][0] = x;
                 s.uv[3][1] = u0 + 0.05f;
                 u0 += 0.05f;
-                func_003CD830(&s, 0, 0);
+                fx_quad_draw_us(&s, 0, 0);
                 s.uv[0][0] = y;
                 s.uv[0][1] = u1;
                 s.uv[1][0] = y;
@@ -135,7 +130,7 @@ void morph_beam_draw(u8 *m) {
                 s.uv[3][0] = x;
                 s.uv[3][1] = u1 + 0.05f;
                 u1 += 0.05f;
-                func_003CD830(&s, 0, 0);
+                fx_quad_draw_us(&s, 0, 0);
             }
         }
         y += 0.066667f;

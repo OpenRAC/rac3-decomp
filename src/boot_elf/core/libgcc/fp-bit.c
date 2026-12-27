@@ -61,7 +61,7 @@ Boston, MA 02111-1307, USA.  */
 
 /* localdecomp:start func_00129780 */
 /* pack_d (__pack_f) */
-FLO_type func_00129780 ( fp_number_type *  src)
+FLO_type pack_f ( fp_number_type *  src)
 {
   FLO_union_type dst;
   fractype fraction = src->fraction.ll;	/* wasn't unsigned before? */
@@ -173,7 +173,7 @@ FLO_type func_00129780 ( fp_number_type *  src)
 extern void unpack_d (FLO_union_type *, fp_number_type *);
 
 /* unpack_d (__unpack_f) */
-void func_00129890 (FLO_union_type * src, fp_number_type * dst)
+void unpack_f (FLO_union_type * src, fp_number_type * dst)
 {
   /* We previously used bitfields to store the number, but this doesn't
      handle little/big endian systems conveniently, so use shifts and
@@ -325,7 +325,7 @@ SFtype libgcc_pack_float (fp_class_type class,
 extern DFtype __make_dp (fp_class_type, unsigned int, int, UDItype frac);
 
 /* sf_to_df (fptodp) */
-DFtype func_00129A18 (SFtype arg_a)
+DFtype fptodp_boot (SFtype arg_a)
 {
   fp_number_type in;
 

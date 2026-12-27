@@ -36,8 +36,10 @@ extern void dme_print_ipv4(char *dst, u32 address);
 extern s32 dme_application_id(void);
 extern s32 dme_timer_start(DmeTime *timer);
 
-/* rt_send_udp_hello: Check that the UDP channel belongs to this connection, queue its type 22
- * hello and restart the retry timer. Return zero or a validation or queue error. */
+/*
+ * Check that the UDP channel belongs to this connection, queue its type 22 hello and restart the
+ * retry timer. Return zero or a validation or queue error.
+ */
 s32 rt_send_udp_hello(UdpHelloSource *connection, UdpHelloChannel *channel) {
     u8 version[3];
     u8 *cursor;
@@ -61,7 +63,7 @@ s32 rt_send_udp_hello(UdpHelloSource *connection, UdpHelloChannel *channel) {
     cursor += 2;
     dme_write_le32(cursor, dme_application_id());
     cursor += 4;
-    dme_print_ipv4((char *)cursor, connection->address);
+    dme_print_ipv4(cursor, connection->address);
     cursor += 16;
     dme_write_le16(cursor, connection->port);
     dme_write_le16(cursor + 2, connection->clientIndex);

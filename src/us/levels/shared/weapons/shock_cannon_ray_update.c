@@ -1,60 +1,63 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00389C28 (src/levels/shared/L01_00386B38.c). */
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/weapons_types.h"
 extern u8 zero_vector_us_l01[8];
-extern s32 func_00388398(void *);
-extern void func_003886C0(void *, void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_0037E1D8(s32);
-extern f32 func_0037E250(f32, f32);
-extern f32 rand_range_signed(f32, f32);
+extern s32 timer_tick_us(void *);
+extern void vec3_lerp_us(void *, void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 rand_below_us(s32);
+extern f32 rand_range_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
 extern u8 *particle_type_textures_us[];
-extern void func_00388830(void *, void *, f32);
 
 /* localdecomp:start func_L01_00388920 */
 #include "vu0.h"
-typedef struct { vu0_v4 old, normal, copy, center, spawn; } ShockRayWork;
 extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 extern u8 *sparkle_textures_us[];
-extern u8 *particle_type_textures_us[];
-void shock_cannon_ray_update_us(u8 *obj) {
-    extern void func_003BFC18(void *, void *, s32);
+/* Updates a Shock Cannon ray moby: moves its tail, draws the glow and random flame particles
+   along the ray, and removes it when its life runs out or it leaves the world bounds (2 to 1021
+   on each axis). */
+void shock_cannon_ray_update_us(struct Moby *obj) {
+    extern void gravity_direction_us(void *, void *, s32);
     extern s32 hero_ground_carry_check(void);
     extern void vec_copy_unless_flag(void *, void *);
-    extern s32 func_00388398(void *);
-    extern void func_003BD360(u8 *);
-    extern void func_00388830(void *, void *, f32);
-    extern s32 func_0037E1D8(s32);
+    extern s32 timer_tick_us(void *);
+    extern void moby_remove_us(struct Moby *);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern s32 rand_below_us(s32);
     extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void shock_cannon_ray_draw(void *);
     extern void draw_callback_add(void (*)(void *), void *);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_003886C0(void *, void *, void *, f32);
-    extern f32 rand_range_signed(f32, f32);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec3_lerp_us(void *, void *, void *, f32);
+    extern f32 rand_range_signed_us(f32, f32);
     ShockRayWork w;
-    u8 *vars=*(u8 **)(obj+0x68);
+    struct ShockCannonRayVars *vars=obj->pvar;
     u8 *p;
     s32 spin, life, i;
     f32 t, angle, size;
-    *(vu0_q *)&w.old=*(vu0_q *)(obj+0x10);
-    func_003BFC18(obj+0x10,&w.normal,1);
-    *(vu0_q *)&w.copy=*(vu0_q *)(obj+0x10);
+    w.old=obj->position;
+    gravity_direction_us(&obj->position,&w.normal,1);
+    w.copy=obj->position;
     if (hero_ground_carry_check()) {
-        vec_copy_unless_flag(obj+0x10,obj+0x10);
-        vec_copy_unless_flag(vars+0x50,vars+0x50);
+        vec_copy_unless_flag(&obj->position,&obj->position);
+        vec_copy_unless_flag(&vars->pos,&vars->pos);
         vec_copy_unless_flag(vars,vars);
     }
-    if (obj[0x20]==0) {
-        vec_add_ab(vars+0x50, vars+0x50, vars+0x20);
-        if (func_00388398(vars+0x38)) {
-            func_003BD360(obj);
+    if (obj->state==0) {
+        vec_add_ab(&vars->pos, &vars->pos, &vars->velocity);
+        if (timer_tick_us(vars->unk_38)) {
+            moby_remove_us(obj);
             return;
         }
-        func_00388830(&w.center,vars+0x20,-0.5f);
-        vec_add_ab(&w.center, obj+0x10, &w.center);
-        spin=func_0037E1D8(255);
+        vec_set_length_us(&w.center,&vars->velocity,-0.5f);
+        vec_add_ab(&w.center, &obj->position, &w.center);
+        spin=rand_below_us(255);
         hero_ground_carry_check();
         p=particle_spawn_flame(&w.center,zero_vector_us_l01,2,0x802020,spin,32,16,420000.0f,420000.0f,0.0f,2);
         if (p) p[2]=*sparkle_textures_us[0];
@@ -65,10 +68,10 @@ void shock_cannon_ray_update_us(u8 *obj) {
         for (i = 0; i < 2; ++i) {
             u8 *first;
             u8 *second;
-            t=func_0037E250(0.0f,1.0f);
-            func_003886C0(&w.spawn,vars,&w.center,t);
-            spin=func_0037E1D8(255);
-            angle=-(*(f32 *)(vars+0x60)*180.0f/3.1415927f);
+            t=rand_range_us(0.0f,1.0f);
+            vec3_lerp_us(&w.spawn,vars,&w.center,t);
+            spin=rand_below_us(255);
+            angle=-(vars->unk_60*180.0f/3.1415927f);
             t*=20.0f;
             t-=angle;
             angle*=0.01f;
@@ -76,18 +79,18 @@ void shock_cannon_ray_update_us(u8 *obj) {
             size=1.8f-angle*5.0f;
             if (life>=10) life=9;
             else if (life<2) life=2;
-            w.spawn.x+=rand_range_signed(0.0f,0.04f);
-            w.spawn.y+=rand_range_signed(0.0f,0.04f);
-            w.spawn.z+=rand_range_signed(0.0f,0.04f);
-            first=particle_spawn_flame(&w.spawn,vars+0x20,life,0x808080,spin,48,0,size*210000.0f,size*0.2f*210000.0f,0.0f,2);
+            w.spawn.x+=rand_range_signed_us(0.0f,0.04f);
+            w.spawn.y+=rand_range_signed_us(0.0f,0.04f);
+            w.spawn.z+=rand_range_signed_us(0.0f,0.04f);
+            first=particle_spawn_flame(&w.spawn,&vars->velocity,life,0x808080,spin,48,0,size*210000.0f,size*0.2f*210000.0f,0.0f,2);
             if (first) first[2]=particle_type_textures_us[91][1];
             size*=0.5f;
-            second=particle_spawn_flame(&w.spawn,vars+0x20,life,0x808080,spin,48,0,size*210000.0f,size*0.2f*210000.0f,0.0f,2);
+            second=particle_spawn_flame(&w.spawn,&vars->velocity,life,0x808080,spin,48,0,size*210000.0f,size*0.2f*210000.0f,0.0f,2);
             if (second) second[2]=particle_type_textures_us[91][1];
         }
     }
-    if (*(f32 *)(obj+0x10)<2.0f || *(f32 *)(obj+0x10)>1021.0f ||
-        *(f32 *)(obj+0x14)<2.0f || *(f32 *)(obj+0x14)>1021.0f ||
-        *(f32 *)(obj+0x18)<2.0f || *(f32 *)(obj+0x18)>1021.0f) func_003BD360(obj);
+    if (obj->position.x<2.0f || obj->position.x>1021.0f ||
+        obj->position.y<2.0f || obj->position.y>1021.0f ||
+        obj->position.z<2.0f || obj->position.z>1021.0f) moby_remove_us(obj);
 }
 /* localdecomp:end func_L01_00388920 */

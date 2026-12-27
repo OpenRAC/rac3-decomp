@@ -7,7 +7,6 @@
 
 extern int front_dma_cursor[];
 /* localdecomp:start func_003A9F70 */
-extern int front_dma_cursor[];
 extern u32 *front_dma_cursor_g;
 extern u8 front_prepared_gif_packet;
 /* Appends a reference to the prepared 3-quadword GIF packet `front_prepared_gif_packet` at the write pointer

@@ -4,6 +4,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_options_update.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L01_00491938 */
 extern s32 pause_options_popup_state;
@@ -32,7 +33,7 @@ void pause_options_update(s32 screen) {
     case 0: {
         s32 list;
         /* The same variable now holds the pressed buttons. */
-        state = *(s32 *)(hero_pad[0] + 0x1C4);
+        state = ((struct Pad *)hero_pad[0])->menu_pressed;
         list = list_widget_get(0);
         list_widget_update(list, state);
         pause_options_update_help_picture();

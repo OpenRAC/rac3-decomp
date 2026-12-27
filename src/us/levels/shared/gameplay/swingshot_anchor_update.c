@@ -1,26 +1,34 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L40_00413978 (src/levels/shared/L40_00413978.c). */
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 /* localdecomp:start func_U_L40_00413158 */
 
-typedef union { u8 b[8]; u32 w[2]; } DecodeBuffer;
 typedef struct {
     s32 target;
     s32 path;
-    u8 p8[4];
+    u8 unk_08[4];
     s32 sound;
     vu0_v4 push[8];
     vu0_v4 spot[8];
-    s32 a110[8];
+    s32 unk_110[8];
     s32 step[8];
-    s32 a150[8];
-    s32 a170[8];
+    s32 unk_150[8];
+    s32 unk_170[8];
     u8 *owner[8];
     f32 len[8];
 } SwingshotAnchorVars;
-typedef struct { u8 p0[0xD0]; u8 bD0; u8 pD1[0xB]; u8 *pDC; } SwingSoundSlotView;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0xD0];
+    /* 0xD0 */ u8 unk_D0;
+    /* 0xD1 */ u8 unk_D1[0xB];
+    /* 0xDC */ u8 *unk_DC;
+} SwingSoundSlotView;
 
 extern s32 D_L40_002412A8;
 extern u8 *level_cuboids_l40_us;
@@ -33,8 +41,9 @@ extern u8 scramble_table_us[];
 extern f32 D_L40_00247600[] __attribute__((section(".sdata")));
 extern f32 D_L40_00247610[] __attribute__((section(".sdata")));
 
+
 static __inline__ u32 decode_00413978(u8 *q) {
-    DecodeBuffer buf;
+    SwingshotAnchorUpdateDecodeBuffer buf;
     s32 n, k, m, i;
     u8 *d;
     u32 a, b;
@@ -54,15 +63,23 @@ static __inline__ u32 decode_00413978(u8 *q) {
     return b;
 }
 
-void func_U_L40_00413158(u8 *m) {
-    extern void func_003BD360(void *);
-    extern f32 func_00388A28(f32, f32);
-    extern f32 func_003887A0(void *);
-    extern f32 func_00388800(void *, void *);
-    extern f32 func_00388730(void *, void *);
-    extern void func_00388880(void *, void *, f32);
-    extern f32 func_00388960(f32);
-    extern f32 func_00388978(f32);
+/*
+ * Moby update of a swing anchor that players grab (probably the Swingshot point; the name is a
+ * guess from the tutorial hint 0x13 it shows). State 0 points it at its target moby or path point,
+ * state 1 plays its sound and, for each of the 8 players: when the player has this moby as its
+ * lock it fixes the grab point (`moby_link_position_get`), shows the hint and (on button state
+ * 0x83 and team 0) moves the grab spot round a ring of 12 steps; for a player already attached it
+ * pulls the player towards the spot (velocity set to a push vector of length len - 0.5).
+ */
+void swing_anchor_update_mp_us(struct Moby *m) {
+    extern void moby_remove_us(void *);
+    extern f32 fast_atan2_us(f32, f32);
+    extern f32 vec_length_xy_us(void *);
+    extern f32 vec_distance_xy_us(void *, void *);
+    extern f32 vec3_dot_us(void *, void *);
+    extern void set_vector_length_xy_us(void *, void *, f32);
+    extern f32 fast_cos_us(f32);
+    extern f32 fast_sin_us(f32);
     extern void moby_set_state(void *, s32, s32);
     extern s32 moby_play_sound_mp(s32, s32, void *);
     extern void camera_volume_remove(s32, s32);
@@ -70,96 +87,96 @@ void func_U_L40_00413158(u8 *m) {
     extern s32 mp_profile_flag_test_us(void *, s32);
     extern void help_show_mp_us(void *, s32);
     extern void moby_triangle_glare_spawn_us(void *);
-    SwingshotAnchorVars *v = *(SwingshotAnchorVars **)(m + 0x68);
+    SwingshotAnchorVars *v = m->pvar;
     s32 i;
     s32 j;
-    u8 *e;
+    struct SwingAnchorTargetRecord *e;
     f32 half;
 
     if (D_L40_002412A8 == 2) {
         return;
     }
-    switch (m[0x20]) {
+    switch (m->state) {
     case 0:
         if (v->target != -1) {
-            e = (u8 *)(v->target * 128 + (s32)level_cuboids_l40_us);
-            *(f32 *)(m + 0xF8) = func_00388A28(*(f32 *)(m + 0x10) - *(f32 *)(e + 0x30),
-                                               *(f32 *)(m + 0x14) - *(f32 *)(e + 0x34));
+            e = (struct SwingAnchorTargetRecord *)(v->target * 128 + (s32)level_cuboids_l40_us);
+            m->rotation.z = fast_atan2_us(m->position.x - e->unk_30,
+                                               m->position.y - e->unk_34);
         } else if (v->path == v->target) {
-            func_003BD360(m);
+            moby_remove_us(m);
             return;
         } else {
-            e = (u8 *)((v->path << 8) + (s32)moby_array_base_us);
-            *(f32 *)(m + 0xF8) = func_00388A28(*(f32 *)(m + 0x10) - *(f32 *)(e + 0x10),
-                                               *(f32 *)(m + 0x14) - *(f32 *)(e + 0x14));
+            e = (struct SwingAnchorTargetRecord *)((v->path << 8) + (s32)moby_array_base_us);
+            m->rotation.z = fast_atan2_us(m->position.x - e->unk_10,
+                                               m->position.y - e->unk_14);
         }
-        *(u16 *)(m + 0x34) |= 0x2000;
+        m->mode_flags |= 0x2000;
         for (j = 0; j < 8; j++) {
-            v->step[j] = (*(s16 *)(m + 0xB2) + j) % 8;
-            v->a110[j] = -1;
-            v->a170[j] = 0;
+            v->step[j] = ((s16)m->uid + j) % 8;
+            v->unk_110[j] = -1;
+            v->unk_170[j] = 0;
             v->owner[j] = 0;
         }
-        m[0x30] = 0xFF;
-        *(s16 *)(m + 0x32) = 0x80;
-        m[0x62] = 0x40;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0x80;
+        m->lod_dist = 0x40;
         v->sound = -1;
         moby_set_state(m, 1, -1);
         break;
     case 1:
-        if (v->sound == -1 || ((SwingSoundSlotView *)(D_L40_001FE1A0 + (v->sound << 7)))->pDC != m
-            || ((SwingSoundSlotView *)(D_L40_001FE1A0 + (v->sound << 7)))->bD0 == 0) {
+        if (v->sound == -1 || ((SwingSoundSlotView *)(D_L40_001FE1A0 + (v->sound << 7)))->unk_DC != m
+            || ((SwingSoundSlotView *)(D_L40_001FE1A0 + (v->sound << 7)))->unk_D0 == 0) {
             v->sound = moby_play_sound_mp(0, 4, m);
         }
         half = 0.5f;
         for (i = 0; i < 8; i++) {
-            u8 *p = mp_player_table_us[i];
+            struct MpHero *p = mp_player_table_us[i];
             f32 f20, f21;
 
             if (p == 0) {
                 continue;
             }
             if (v->owner[i] == p) {
-                if ((decode_00413978(p + 0x19E4) ^ 0x83) == 0) {
+                if ((decode_00413978(&p->state) ^ 0x83) == 0) {
                     vu0_v4 tmp;
 
-                    f20 = func_003887A0(&v->push[i]);
-                    if (func_00388800(p + 0xA0, &v->spot[i]) < half) {
+                    f20 = vec_length_xy_us(&v->push[i]);
+                    if (vec_distance_xy_us(&p->position, &v->spot[i]) < half) {
                         f20 = 0.0f;
                     } else {
                         f21 = 0.0f;
                         if (f20 != f21) {
-                            vec_sub_ba(&tmp, &v->spot[i], p + 0xA0);
+                            vec_sub_ba(&tmp, &v->spot[i], &p->position);
                             tmp.z = f21;
-                            if (func_00388730(&tmp, &v->push[i]) < f21) {
+                            if (vec3_dot_us(&tmp, &v->push[i]) < f21) {
                                 f20 = 0.0f;
                             }
                         }
                     }
-                    func_00388880(&v->push[i], &v->push[i], f20 - v->len[i]);
-                    func_00388880(p + 0x120, p + 0x120, 0.0f);
-                    *(vu0_v4 *)(p + 0x130) = *(vu0_v4 *)((u8 *)v->push + i * 16);
-                    *(f32 *)(p + 0x13C) = 0.0f;
+                    set_vector_length_xy_us(&v->push[i], &v->push[i], f20 - v->len[i]);
+                    set_vector_length_xy_us(&p->velocity, &p->velocity, 0.0f);
+                    p->push = ((vu0_v4 *)v->push)[i];
+                    p->push.w = 0.0f;
                 } else {
-                    if (v->a150[i] != 0) {
-                        *(s16 *)(v->a170[i] + 0x1A) = 0;
-                        if (p[0x1A14] != 0) {
-                            camera_volume_remove(p[0x24C9], v->a170[i]);
+                    if (v->unk_150[i] != 0) {
+                        ((SwingshotAnchorVarsCameraVolume *)v->unk_170[i])->unk_1A = 0;
+                        if (p->is_local != 0) {
+                            camera_volume_remove(p->local_player, v->unk_170[i]);
                         }
-                        v->a150[i] = 0;
+                        v->unk_150[i] = 0;
                     }
                     v->owner[i] = 0;
                 }
                 continue;
             }
-            if (*(u8 **)(p + 0x2CC) == m) {
+            if (p->unk_2CC == m) {
                 moby_link_position_get(m, &v->spot[i]);
-                *(f32 *)(p + 0x2498) = (v->spot[i].z - *(f32 *)(p + 0xA8)) + 6.0f;
+                p->jump_height_override = (v->spot[i].z - p->position.z) + 6.0f;
                 if (mp_profile_flag_test_us(p, 0x13) == 0) {
                     help_show_mp_us(p, 0x13);
                 }
             }
-            if ((decode_00413978(p + 0x19E4) ^ 0x83) == 0 && *(u8 **)(p + 0x2CC) == m && *(s32 *)(p + 0x2F0) == 0) {
+            if ((decode_00413978(&p->state) ^ 0x83) == 0 && p->unk_2CC == m && p->state_timer == 0) {
                 vu0_v4 tmp;
                 vu0_v4 tmp2;
 
@@ -168,27 +185,27 @@ void func_U_L40_00413158(u8 *m) {
                     v->step[i] = 0;
                 }
                 f21 = D_L40_00247600[v->step[i] % 4];
-                tmp.x = func_00388960(D_L40_00247610[v->step[i]]) * f21;
-                tmp.y = func_00388978(D_L40_00247610[v->step[i]]) * f21;
+                tmp.x = fast_cos_us(D_L40_00247610[v->step[i]]) * f21;
+                tmp.y = fast_sin_us(D_L40_00247610[v->step[i]]) * f21;
                 tmp.z = 0.0f;
                 vec_add_ba(&v->spot[i], &v->spot[i], &tmp);
-                f21 = func_00388800(p + 0xA0, &v->spot[i]);
-                f20 = *(f32 *)(p + 0x249C);
+                f21 = vec_distance_xy_us(&p->position, &v->spot[i]);
+                f20 = p->pull_length;
                 f20 = f20 * 0.000277777785f;
                 f20 = f20 * f21;
                 f20 = f20 * half;
-                f20 = f20 / *(f32 *)(p + 0x2498);
-                vec_sub_ab(&tmp2, &v->spot[i], p + 0xA0);
+                f20 = f20 / p->jump_height_override;
+                vec_sub_ab(&tmp2, &v->spot[i], &p->position);
                 tmp2.z = 0.0f;
-                func_00388880(&v->push[i], &tmp2, sqrt_asm((f20 + f20) * f21));
-                func_00388880(p + 0x120, p + 0x120, 0.0f);
+                set_vector_length_xy_us(&v->push[i], &tmp2, sqrt_asm((f20 + f20) * f21));
+                set_vector_length_xy_us(&p->velocity, &p->velocity, 0.0f);
                 v->len[i] = f20;
                 v->owner[i] = p;
             }
         }
         break;
     }
-    if (m[0x31] != 0) {
+    if (m->in_view != 0) {
         moby_triangle_glare_spawn_us(m);
     }
 }

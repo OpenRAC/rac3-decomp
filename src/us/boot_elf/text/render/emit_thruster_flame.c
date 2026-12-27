@@ -1,27 +1,21 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
 
-/* NTSC-U counterpart of func_003A66D0 (boot_elf). */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A0D58;
+/*
+ * NTSC-U version of `emit_thruster_flame` in src/boot_elf/text/render/draw_jittered_sprite_line.c:
+ * (boot_elf).
+ */
 extern f32 rand_angle(void);
 #include "vu0.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_U_003A6590 */
-typedef int Quad_003A66D0 __attribute__((mode(TI)));
-typedef struct ParticleTemplate {
-    f32 pos[4];
-    f32 vel[4];
-    f32 f20, f24, f28;
-    s32 color0, color1, time0, time1, flags, time2, time3;
-    u8 pad48[4];
-    s32 kind;
-} ParticleTemplate;
 extern s32 thruster_emitter_offsets_us[2];
 __asm__(".extern D_U_001D6FA0, 8");
 extern s32 particle_start_velocity_us[2];
 extern s32 scene_frame_count_us[];
 extern void moby_joint_matrix(u8 *, s32, u8 *);
-extern void draw_jittered_sprite_line(V4_3A0D58 *, V4_3A0D58 *, s32, f32, f32, f32, s32);
+extern void draw_jittered_sprite_line(vu0_v4 *, vu0_v4 *, s32, f32, f32, f32, s32);
 extern void func_U_0038D350_003A6590(f32 *, f32 *, f32 *);
 extern s32 func_U_0038DF00_003A6590(s32, s32, f32);
 extern void vec_scale(f32 *, void *, f32);
@@ -29,6 +23,11 @@ extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void update_particles(s32, s32);
 extern void spawn_particle(s32, u8 *);
+
+/*
+ * Emits the flame particles of thruster n of a ship. Their size, life and color follow the thrust
+ * byte of the ship; `special` picks other values.
+ */
 void thruster_flame_emit_us(u8 *p, s32 n, s32 special) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 off[4] __attribute__((aligned(16)));
@@ -59,33 +58,33 @@ void thruster_flame_emit_us(u8 *p, s32 n, s32 special) {
         color1 = (color1 & 0xFFFFFF) | ((((color1 >> 24) * p[0x95]) >> 7) << 24);
     }
     vec_scale(off, mat, -a);
-    draw_jittered_sprite_line((V4_3A0D58 *)pos, (V4_3A0D58 *)off, time0, e, g, j, color0);
+    draw_jittered_sprite_line((vu0_v4 *)pos, (vu0_v4 *)off, time0, e, g, j, color0);
     if (!n) {
         vec_scale(off, mat, -d);
-        draw_jittered_sprite_line((V4_3A0D58 *)pos, (V4_3A0D58 *)off, time1, c, h, b, color1);
+        draw_jittered_sprite_line((vu0_v4 *)pos, (vu0_v4 *)off, time1, c, h, b, color1);
     }
     update_particles((s32)p, 0x3F3F3F);
     packet.color1 = packet.color0 = func_U_0038DF00_003A6590(0x2F7F, 0x7F7F, rand_range(0.0f, 1.0f));
-    *(Quad_003A66D0 *)packet.pos = *(Quad_003A66D0 *)pos;
+    *(vu0_q *)packet.pos = *(vu0_q *)pos;
     packet.pos[0] += rand_range(-0.025f, 0.025f);
     packet.pos[1] += rand_range(-0.025f, 0.025f);
     packet.pos[2] += rand_range(-0.025f, 0.025f);
-    *(Quad_003A66D0 *)packet.vel = *(Quad_003A66D0 *)particle_start_velocity_us;
-    packet.f24 = rand_angle();
-    packet.f20 = rand_range(90.0f, 180.0f) * 0.0174532924f * 0.0166666675f;
+    *(vu0_q *)packet.vel = *(vu0_q *)particle_start_velocity_us;
+    packet.angle = rand_angle();
+    packet.unk_20 = rand_range(90.0f, 180.0f) * 0.0174532924f * 0.0166666675f;
     packet.kind = 5;
     packet.flags = 1;
     if (special) {
         packet.time1 = packet.time0 = rand_int(40, 56);
         packet.time2 = packet.time3 = rand_int(50, 60);
-        packet.f28 = rand_range(0.8f, 1.5f);
+        packet.unk_28 = rand_range(0.8f, 1.5f);
         if (p[0x95] > 64) {
             spawn_particle((s32)p, (u8 *)&packet);
         }
     } else {
         packet.time1 = packet.time0 = rand_int(31, 63);
         packet.time2 = packet.time3 = rand_int(70, 90);
-        packet.f28 = rand_range(1.0f, 2.0f);
+        packet.unk_28 = rand_range(1.0f, 2.0f);
         packet.flags |= ((scene_frame_count_us[0] & 1) + 1) * 2;
         spawn_particle((s32)p, (u8 *)&packet);
     }

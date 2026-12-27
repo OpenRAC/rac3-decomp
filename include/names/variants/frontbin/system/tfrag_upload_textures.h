@@ -4,37 +4,33 @@
 
 #undef front_vram_next_free_f
 #define front_vram_next_free_f D_001D4BB0_f
-#undef front_vram_free_start_003CF0F0
-#define front_vram_free_start_003CF0F0 D_001D4BB4_003CF0F0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef front_vram_free_start
+#define front_vram_free_start D_001D4BB4_003CF0F0
 #undef front_dma_cursor_f
 #define front_dma_cursor_f D_001DA050_f
 #undef tfrag_texture_chain_slot_f
 #define tfrag_texture_chain_slot_f D_001DA68C_f
-#undef tfrag_texture_size_peak_f
-#define tfrag_texture_size_peak_f D_001DA694_f
-#undef front_published_camera_003CF0F0
-#define front_published_camera_003CF0F0 D_00222400_003CF0F0
-#undef tfrag_work_buffer_003CF0F0
-#define tfrag_work_buffer_003CF0F0 D_002FDC00_003CF0F0
-#undef spr_dma_from_start_003CF0F0
-#define spr_dma_from_start_003CF0F0 func_0038CD80_003CF0F0
-#undef vec_scale_003CF0F0
-#define vec_scale_003CF0F0 func_0038CE20_003CF0F0
-#undef mat4_multiply_003CF0F0
-#define mat4_multiply_003CF0F0 func_0038D640_003CF0F0
-#undef packet_add_texflush_tex0_f
-#define packet_add_texflush_tex0_f func_003A9618_f
+#undef tfrag_texture_size_peak
+#define tfrag_texture_size_peak D_001DA694_f
+#undef front_published_camera
+#define front_published_camera D_00222400_003CF0F0
+#undef tfrag_work_buffer
+#define tfrag_work_buffer D_002FDC00_003CF0F0
+#undef spr_dma_from_start
+#define spr_dma_from_start func_0038CD80_003CF0F0
+#undef vec_scale
+#define vec_scale func_0038CE20_003CF0F0
+#undef mat4_multiply
+#define mat4_multiply func_0038D640_003CF0F0
+#undef packet_add_texflush_tex0
+#define packet_add_texflush_tex0 func_003A9618_f
 #undef tfrag_proc_003CF0F0
 #define tfrag_proc_003CF0F0 func_003CF1C8_003CF0F0
-#undef compute_tfrag_texture_usage_f
-#define compute_tfrag_texture_usage_f func_003CFDD0_f
-#undef build_tfrag_texture_dma_f
-#define build_tfrag_texture_dma_f func_003CFF38_f
+#undef compute_tfrag_texture_usage
+#define compute_tfrag_texture_usage func_003CFDD0_f
+#undef build_tfrag_texture_dma
+#define build_tfrag_texture_dma func_003CFF38_f
 #undef flush_cache_syscall
-#define flush_cache_syscall func_11F0A0
-#undef flush_cache_syscall_003CF0F0
-#define flush_cache_syscall_003CF0F0 func_11F0A0_003CF0F0
+#define flush_cache_syscall func_11F0A0_003CF0F0
 
 #endif

@@ -3,6 +3,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "pvars/final_boss.h"
+#include "structs/final_boss_records.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L20_00402308 */
 extern s32 game_mode_current;
@@ -11,126 +15,128 @@ extern void moby_sounds_stop(void *, s32);
 
 /* While the word at `game_mode_current` is 2, shows the moby again and restores its collision and
    class mode bit; otherwise hides it, drops its collision and stops its sounds. */
-void final_boss_cutscene_prop_update_1(u8 *moby) {
+void final_boss_cutscene_prop_update_1(struct Moby *moby) {
     if (game_mode_current == 2) {
-        u8 *moby_class = *(u8 **)(moby + 0x24);
-        u16 mode_bits = *(u16 *)(moby + 0x34);
+        struct MobyClass *moby_class = moby->pclass;
+        u16 mode_bits = moby->mode_flags;
 
         mode_bits &= 0xFFBE;
-        *(u16 *)(moby + 0x34) = mode_bits;
-        mode_bits |= *(u16 *)(moby_class + 0x44) & 0x1000;
-        *(u16 *)(moby + 0x34) = mode_bits;
-        *(s32 *)(moby + 0x98) = *(s32 *)(moby_class + 0x10);
+        moby->mode_flags = mode_bits;
+        mode_bits |= moby_class->mode_flags & 0x1000;
+        moby->mode_flags = mode_bits;
+        moby->collision = moby_class->collision;
     } else {
-        u16 mode_bits = *(u16 *)(moby + 0x34);
+        u16 mode_bits = moby->mode_flags;
 
-        *(s32 *)(moby + 0x98) = 0;
+        moby->collision = 0;
         mode_bits = (mode_bits | 0x41) & 0xEFFF;
-        *(u16 *)(moby + 0x34) = mode_bits;
+        moby->mode_flags = mode_bits;
         moby_sounds_stop(moby, 1);
     }
 }
 /* localdecomp:end func_L20_00402308 */
 
 /* localdecomp:start func_L20_00402380 */
-extern s32 game_mode_current;
 __asm__(".extern D_L20_001D6694, 16");
 void moby_sounds_stop(void *, s32);
 
 /* Same as `final_boss_cutscene_prop_update_1`: restores the moby while `game_mode_current` is 2, else hides it and
    stops its sounds. */
-void final_boss_cutscene_prop_update_2(void *moby) {
+void final_boss_cutscene_prop_update_2(struct Moby *moby) {
     if (game_mode_current == 2) {
-        void *moby_class = *(void **)((u8 *)moby + 0x24);
-        u16 mode_bits = *(u16 *)((u8 *)moby + 0x34);
+        struct MobyClass *moby_class = moby->pclass;
+        u16 mode_bits = moby->mode_flags;
         mode_bits = mode_bits & 0xFFBE;
-        *(u16 *)((u8 *)moby + 0x34) = mode_bits;
-        mode_bits = mode_bits | (*(u16 *)((u8 *)moby_class + 0x44) & 0x1000);
-        *(u16 *)((u8 *)moby + 0x34) = mode_bits;
-        *(s32 *)((u8 *)moby + 0x98) = *(s32 *)((u8 *)moby_class + 0x10);
+        moby->mode_flags = mode_bits;
+        mode_bits = mode_bits | (moby_class->mode_flags & 0x1000);
+        moby->mode_flags = mode_bits;
+        moby->collision = moby_class->collision;
     } else {
-        u16 mode_bits = *(u16 *)((u8 *)moby + 0x34);
-        *(s32 *)((u8 *)moby + 0x98) = 0;
+        u16 mode_bits = moby->mode_flags;
+        moby->collision = 0;
         mode_bits = (mode_bits | 0x41) & 0xEFFF;
-        *(u16 *)((u8 *)moby + 0x34) = mode_bits;
+        moby->mode_flags = mode_bits;
         moby_sounds_stop(moby, 1);
     }
 }
 /* localdecomp:end func_L20_00402380 */
 
 /* localdecomp:start func_L20_004023F8 */
-extern s32 game_mode_current;
-extern void moby_sounds_stop(void *, s32);
 __asm__(".extern D_L20_001D6694, 16");
 
 /* Same as `final_boss_cutscene_prop_update_1`: restores the moby while `game_mode_current` is 2, else hides it and
    stops its sounds. */
-void final_boss_cutscene_prop_update_3(u8 *moby) {
+void final_boss_cutscene_prop_update_3(struct Moby *moby) {
     if (game_mode_current == 2) {
-        u8 *moby_class = *(u8 **)(moby + 0x24);
-        u16 mode_bits = *(u16 *)(moby + 0x34);
+        struct MobyClass *moby_class = moby->pclass;
+        u16 mode_bits = moby->mode_flags;
         mode_bits &= 0xFFBE;
-        *(u16 *)(moby + 0x34) = mode_bits;
-        mode_bits |= *(u16 *)(moby_class + 0x44) & 0x1000;
-        *(u16 *)(moby + 0x34) = mode_bits;
-        *(s32 *)(moby + 0x98) = *(s32 *)(moby_class + 0x10);
+        moby->mode_flags = mode_bits;
+        mode_bits |= moby_class->mode_flags & 0x1000;
+        moby->mode_flags = mode_bits;
+        moby->collision = moby_class->collision;
     } else {
-        u16 mode_bits = *(u16 *)(moby + 0x34);
-        *(s32 *)(moby + 0x98) = 0;
+        u16 mode_bits = moby->mode_flags;
+        moby->collision = 0;
         mode_bits = (mode_bits | 0x41) & 0xEFFF;
-        *(u16 *)(moby + 0x34) = mode_bits;
+        moby->mode_flags = mode_bits;
         moby_sounds_stop(moby, 1);
     }
 }
 /* localdecomp:end func_L20_004023F8 */
 
 /* localdecomp:start func_L20_00402470 */
-extern s32 game_mode_current;
 __asm__(".extern D_L20_001D6694, 16");
-extern void moby_sounds_stop(void *, s32);
-extern s32 game_mode_current;
 __asm__(".extern D_L20_001D6694, 16");
 void moby_sounds_stop(void *, s32);
-extern s32 game_mode_current;
-extern void moby_sounds_stop(void *, s32);
 __asm__(".extern D_L20_001D6694, 16");
 
 /* Same as `final_boss_cutscene_prop_update_1`: restores the moby while `game_mode_current` is 2, else hides it and
    stops its sounds. */
-void final_boss_cutscene_prop_update_4(u8 *moby) {
+void final_boss_cutscene_prop_update_4(struct Moby *moby) {
     if (game_mode_current == 2) {
-        u8 *moby_class = *(u8 **)(moby + 0x24);
-        u16 mode_bits = *(u16 *)(moby + 0x34);
+        struct MobyClass *moby_class = moby->pclass;
+        u16 mode_bits = moby->mode_flags;
         mode_bits &= 0xFFBE;
-        *(u16 *)(moby + 0x34) = mode_bits;
-        mode_bits |= *(u16 *)(moby_class + 0x44) & 0x1000;
-        *(u16 *)(moby + 0x34) = mode_bits;
-        *(s32 *)(moby + 0x98) = *(s32 *)(moby_class + 0x10);
+        moby->mode_flags = mode_bits;
+        mode_bits |= moby_class->mode_flags & 0x1000;
+        moby->mode_flags = mode_bits;
+        moby->collision = moby_class->collision;
     } else {
-        u16 mode_bits = *(u16 *)(moby + 0x34);
-        *(s32 *)(moby + 0x98) = 0;
+        u16 mode_bits = moby->mode_flags;
+        moby->collision = 0;
         mode_bits = (mode_bits | 0x41) & 0xEFFF;
-        *(u16 *)(moby + 0x34) = mode_bits;
+        moby->mode_flags = mode_bits;
         moby_sounds_stop(moby, 1);
     }
 }
 /* localdecomp:end func_L20_00402470 */
 
 /* localdecomp:start func_L20_004024E8 */
-typedef int Q_004024E8 __attribute__((mode(TI)));
-typedef struct { f32 vec[4]; void *owner; s32 id; u8 kind; u8 mode; u16 classid; f32 value; s32 enabled; } __attribute__((aligned(16))) Packet_004024E8;
-extern Q_004024E8 final_boss_zero_vector __attribute__((section(".sdata")));
-/* Damages whatever is within the radius at params +0x38 of the moby, using the damage at +0x34
-   and the source id at +0x3C. */
-void final_boss_explosion_damage(u8 *moby, u8 *params) {
+typedef struct {
+    /* 0x00 */ f32 vec[4];
+    /* 0x10 */ void *owner;
+    /* 0x14 */ s32 id;
+    /* 0x18 */ u8 kind;
+    /* 0x19 */ u8 mode;
+    /* 0x1A */ u16 classid;
+    /* 0x1C */ f32 value;
+    /* 0x20 */ s32 enabled;
+} __attribute__((aligned(16))) Packet;
+extern vu0_q final_boss_zero_vector __attribute__((section(".sdata")));
+/*
+ * Damages whatever is within the radius at params +0x38 of the moby, using the damage and the
+ * source id.
+ */
+void final_boss_explosion_damage(struct Moby *moby, struct FinalBossExplosionParams *params) {
     extern void vec_set_length(void *,void *,f32);
     extern void ball_damage(void *,s32,s32,void *,f32);
-    Packet_004024E8 damage;
-    Q_004024E8 zero_vector=final_boss_zero_vector;
-    damage.id=*(s32 *)(params+0x3c);
-    damage.value=*(f32 *)(params+0x34);
+    Packet damage;
+    vu0_q zero_vector=final_boss_zero_vector;
+    damage.id=params->unk_3C;
+    damage.value=params->unk_34;
     damage.enabled=1;
-    *(Q_004024E8 *)damage.vec=zero_vector;
+    *(vu0_q *)damage.vec=zero_vector;
     damage.owner=moby;
     vec_set_length(&damage,&damage,1.0f);
     {
@@ -139,39 +145,40 @@ void final_boss_explosion_damage(u8 *moby, u8 *params) {
     damage.kind=3;
     damage.mode=mode;
     }
-    damage.classid=*(u16 *)(moby+0xaa);
-    ball_damage(moby+0x10,0,0,&damage,*(f32 *)(params+0x38));
+    damage.classid=moby->oclass;
+    ball_damage(&moby->position,0,0,&damage,params->unk_38);
 }
 /* localdecomp:end func_L20_004024E8 */
 
 /* localdecomp:start func_L20_00402598 */
-typedef int u128_t __attribute__((mode(TI)));
 void moby_follow_parent(void *, s32);
 void vec_set_length(void *, void *, f32);
 f32 vec_length(void *);
 f32 rand_range(f32, f32);
-/* Initializes a newly spawned moby from a parameter block: position, velocity (direction at
-   +0x10, speed at +0x20), sprite, scale and chance, plus a random travel range. */
-void final_boss_explosion_chunk_init(void *moby_arg, void *params_arg) {
-    u8 *moby = (u8 *)moby_arg;
-    u8 *params = (u8 *)params_arg;
-    u8 *pvars;
+/*
+ * Initializes a newly spawned moby from a parameter block: position, velocity (direction, speed),
+ * sprite, scale and chance, plus a random travel range.
+ */
+void final_boss_explosion_chunk_init(struct Moby *moby_arg, struct FinalBossExplosionParams *params_arg) {
+    struct Moby *moby = moby_arg;
+    struct FinalBossExplosionParams *params = params_arg;
+    struct FinalBossExplosionChunkVars *pvars;
     moby_follow_parent(moby, 0);
-    *(u128_t *)(moby + 0x10) = *(u128_t *)params;
-    pvars = *(u8 **)(moby + 0x68);
-    *(u16 *)(pvars + 0x18) = *(u16 *)(params + 0x4C);
-    *(u16 *)(pvars + 0x1A) = *(u16 *)(params + 0x4E);
-    *(f32 *)(pvars + 0x14) = *(f32 *)(params + 0x24);
-    *(s32 *)(pvars + 0x10) = *(s32 *)(params + 0x48);
-    vec_set_length(pvars, params + 0x10, *(f32 *)(params + 0x20));
-    *(s32 *)(pvars + 0x1C) = 0;
-    *(f32 *)(pvars + 0x20) = vec_length(pvars);
-    *(f32 *)(pvars + 0x24) = *(f32 *)(pvars + 0x14) * rand_range(6.0f, 8.0f);
-    if (-1.0f == *(f32 *)(params + 0x54)) {
-        *(f32 *)(pvars + 0x2C) = *(f32 *)(params + 0x20) * 1.6f;
+    moby->position = params->position;
+    pvars = moby->pvar;
+    pvars->unk_18 = params->unk_4C;
+    pvars->unk_1A = params->unk_4E;
+    pvars->unk_14 = params->unk_24;
+    pvars->unk_10 = params->unk_48;
+    vec_set_length(pvars, &params->unk_10, params->unk_20);
+    pvars->unk_1C = 0;
+    pvars->length = vec_length(pvars);
+    pvars->unk_24 = pvars->unk_14 * rand_range(6.0f, 8.0f);
+    if (-1.0f == params->unk_54) {
+        pvars->unk_2C = params->unk_20 * 1.6f;
     } else {
-        *(f32 *)(pvars + 0x2C) = *(f32 *)(params + 0x54);
+        pvars->unk_2C = params->unk_54;
     }
-    *(s32 *)(moby + 0x98) = 0;
+    moby->collision = 0;
 }
 /* localdecomp:end func_L20_00402598 */

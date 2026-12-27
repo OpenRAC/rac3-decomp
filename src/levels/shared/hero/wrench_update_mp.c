@@ -4,6 +4,11 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
+#include "structs/hero.h"
+#include "structs/globals_weapons.h"
+#include "structs/hero_types.h"
+#include "structs/mp_hero.h"
+#include "structs/moby.h"
 
 /* declared by functions of L39_0055B418.c, which this file was cut from */
 extern f32 fast_atan2(f32, f32);
@@ -13,19 +18,12 @@ extern void vec_set_length(void *, void *, f32);
 
 /* localdecomp:start func_L39_0055B4D8 */
 #include "vu0.h"
-typedef int Q_0055B4D8 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; Q_0055B4D8 q[0x260]; } MpWrenchHero;
-typedef union { u8 b[0x100]; s8 c[0x100]; s16 h[0x80]; u16 uh[0x80]; s32 i[0x40]; u32 u[0x40]; f32 f[0x40]; u8 *ptr[0x40]; Q_0055B4D8 q[0x10]; } MpWrenchMoby;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0055B4D8;
-typedef struct { u8 b[0x80]; } MpWrenchSoundSlot;
-typedef struct { s32 w[11]; } MpWrenchAttackRow;
-typedef union { u8 b[0x80]; s8 c[0x80]; f32 f[0x20]; } MpWrenchWeaponRow;
 
 extern u8 hero_value_decode_table[];
-extern MpWrenchAttackRow hero_attack_table[];
-extern MpWrenchMoby *coll_result[];
-extern MpWrenchMoby *coll_query_moby_list[];
-extern MpWrenchWeaponRow mp_weapon_table[];
+extern struct HeroAttackRow hero_attack_table[];
+extern struct Moby *coll_result[];
+extern struct Moby *coll_query_moby_list[];
+extern struct MpWeaponTable mp_weapon_table[];
 extern MpWrenchSoundSlot mp_sound_block[];
 extern s32 D_001D4BC0_sda;
 
@@ -44,7 +42,7 @@ extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 coll_line(void *, void *, s32, s32, s32);
 extern s32 collision_hit_material(void);
-extern s32 func_L01_0044AEB8(void *);
+extern s32 moby_is_class_1f6(void *);
 extern s32 moby_play_sound_mp(s32, s32, void *);
 extern void wrench_sparks_mp(void *, void *);
 extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
@@ -70,7 +68,7 @@ extern void sound_stop_mp(s32);
 extern void hero_play_sound_mp(void *, s32, s32);
 extern void clear_moby_transform_history(void *);
 extern s32 moby_is_class_type_9_mp(void *);
-extern MpWrenchMoby *moby_damage_record(void *);
+extern struct Moby *moby_damage_record(void *);
 extern void math_lerp_vec4(void *, void *, void *, f32);
 extern void wrench_spark_burst_mp(void *, s32);
 
@@ -145,9 +143,9 @@ static __inline__ s32 Is_0055B4D8(u8 *p, u32 v) {
 }
 
 /* the weapon table entry of gadget id (its upgraded row when `hero_weapon_upgraded_mp` says so) */
-static __inline__ MpWrenchWeaponRow *Weap_0055B4D8(u8 *h, s32 id) {
+static __inline__ struct MpWeaponTable *Weap_0055B4D8(u8 *h, s32 id) {
     if (hero_weapon_upgraded_mp(h, id) != 0) {
-        return &mp_weapon_table[mp_weapon_table[id].c[0x21]];
+        return &mp_weapon_table[mp_weapon_table[id].mp_weapon_index2];
     }
     return &mp_weapon_table[id];
 }
@@ -155,62 +153,62 @@ static __inline__ MpWrenchWeaponRow *Weap_0055B4D8(u8 *h, s32 id) {
 /* Per-frame update of the multiplayer wrench. In the hand it picks its animation, traces the
    swing and combo hits, sparks and damages what it meets; thrown (state 10) it flies out slowing
    down, then returns to the hero (state 11) until it is caught or recalled. */
-void wrench_update_mp(MpWrenchMoby *wrench) {
-    MpWrenchHero *ratchet;
-    MpWrenchMoby *vars;
+void wrench_update_mp(struct Moby *wrench) {
+    struct MpHero *ratchet;
+    struct Moby *vars;
     s32 st;
 
-    ratchet = (MpWrenchHero *)guber_find(wrench->i[0x90 / 4]);
+    ratchet = (struct MpHero *)guber_find(*(s32 *)&wrench->guber);
     if (ratchet == 0) {
         moby_remove(wrench);
         return;
     }
-    vars = (MpWrenchMoby *)wrench->ptr[0x68 / 4];
-    ratchet->b[0x46C] = 0;
-    if (ratchet->i[0x474 / 4] == 3) {
+    vars = (struct Moby *)*(u8 **)&wrench->pvar;
+    ratchet->unk_46C = 0;
+    if (ratchet->unk_474 == 3) {
         return;
     }
-    st = wrench->b[0x20];
+    st = wrench->state;
     switch (st) {
     case 0: {
         s32 can_hit;
         s32 swing_start;
         f32 yaw;
         f32 aim_diff;
-        MpWrenchAttackRow *weapon_row;
+        struct HeroAttackRow *weapon_row;
 
-        wrench->ptr[0xB8 / 4] = ratchet->ptr[0x2524 / 4];
-        st = Dec_0055B4D8(ratchet->b + 0x19E4);
-        if (Eq_0055B4D8(st, 1) || Is_0055B4D8(ratchet->b + 0x19E4, 0x1D)) {
-            if (((MpWrenchMoby *)ratchet->ptr[0x2524 / 4])->uh[0x34 / 2] & 1) {
-                if (ratchet->b[0x1A14] != 0) {
-                    reticle_marker_add(ratchet->b[0x24C9], wrench, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        *(u8 **)&wrench->parent = *(u8 **)&ratchet->body_moby;
+        st = Dec_0055B4D8(&ratchet->state);
+        if (Eq_0055B4D8(st, 1) || Is_0055B4D8(&ratchet->state, 0x1D)) {
+            if (((struct Moby *)*(u8 **)&ratchet->body_moby)->mode_flags & 1) {
+                if (ratchet->is_local != 0) {
+                    reticle_marker_add(ratchet->local_player, wrench, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                 }
             }
         }
-        if (vars != 0 && vars->f[0x70 / 4] != 0.0f) {
+        if (vars != 0 && vars->height_min != 0.0f) {
             draw_callback_add(wrench_swing_trail_draw_mp, wrench);
         }
         if (D_001D4BC0_sda == 0) {
-            wrench->uh[0x34 / 2] &= ~0x10;
+            wrench->mode_flags &= ~0x10;
         } else {
-            wrench->u[0x78 / 4] = 0x80909090;
-            wrench->uh[0x34 / 2] |= 0x10;
+            *(u32 *)&wrench->glow_color = 0x80909090;
+            wrench->mode_flags |= 0x10;
         }
-        st = wrench->b[0x43];
+        st = wrench->cur_seq;
         switch ((u8)st) {
         case 0:
             break;
         case 0xE:
-            if (wrench->b[0x60] & 2) {
+            if (wrench->anim_flags & 2) {
                 moby_anim_blend(wrench, 1, 0, 4);
             }
             return;
         default:
-            if (ratchet->b[0x1A10] != 0) {
+            if (ratchet->unk_1A10 != 0) {
                 if ((u8)(st - 0xF) >= 2) {
                     moby_anim_blend(wrench, 0xF, 0, 3);
-                } else if ((wrench->b[0x60] & 2) && (u8)st == 0xF) {
+                } else if ((wrench->anim_flags & 2) && (u8)st == 0xF) {
                     moby_anim_blend(wrench, 0x10, 0, 4);
                 }
                 return;
@@ -221,134 +219,134 @@ void wrench_update_mp(MpWrenchMoby *wrench) {
             }
             break;
         }
-        if ((wrench->b[0x60] & 2) && !Is_0055B4D8(ratchet->b + 0x19E4, 0x37)
-            && !Is_0055B4D8(ratchet->b + 0x19E6, 0x22) && wrench->b[0x43] != 1) {
+        if ((wrench->anim_flags & 2) && !Is_0055B4D8(&ratchet->state, 0x37)
+            && !Is_0055B4D8(ratchet->state_type, 0x22) && wrench->cur_seq != 1) {
             moby_anim_blend(wrench, 1, 0, 4);
         }
-        if (wrench->b[0x42] == 6) {
+        if (wrench->prev_seq == 6) {
             moby_anim_cut(wrench, 1, 0);
         }
         wrench_sync_anim_mp((u8 *)wrench);
-        if (!Is_0055B4D8(ratchet->b + 0x19E4, 0x13) && !Is_0055B4D8(ratchet->b + 0x19E4, 0x20)
-            && !Is_0055B4D8(ratchet->b + 0x19E4, 0x2A) && !Is_0055B4D8(ratchet->b + 0x19E4, 0x6F)
-            && !Is_0055B4D8(ratchet->b + 0x19E4, 0x14)) {
-            if (wrench->b[0x43] >= 3) {
-                if (wrench->b[0x43] < 6) {
+        if (!Is_0055B4D8(&ratchet->state, 0x13) && !Is_0055B4D8(&ratchet->state, 0x20)
+            && !Is_0055B4D8(&ratchet->state, 0x2A) && !Is_0055B4D8(&ratchet->state, 0x6F)
+            && !Is_0055B4D8(&ratchet->state, 0x14)) {
+            if (wrench->cur_seq >= 3) {
+                if (wrench->cur_seq < 6) {
                     moby_anim_blend(wrench, 1, 0, 3);
                 }
             }
         }
         {
-            MpWrenchMoby *o = (MpWrenchMoby *)ratchet->ptr[0x2524 / 4];
-            if (o->b[0x43] != o->b[0x42] || o->b[0x41] - o->b[0x40] >= 3) {
-                vars->uh[0x74 / 2]++;
+            struct Moby *o = (struct Moby *)*(u8 **)&ratchet->body_moby;
+            if (o->cur_seq != o->prev_seq || o->cur_key - o->prev_key >= 3) {
+                ((u16 *)vars)[0x3A]++;
             }
         }
-        wrench->f[0x48 / 4] = ratchet->f[0x610 / 4];
-        weapon_row = &hero_attack_table[ratchet->h[0x107C / 2]];
-        if (!IsB_0055B4D8(ratchet->b + 0x19E6, 6) && !Is_0055B4D8(ratchet->b + 0x19E4, 0x2A)) {
+        wrench->anim_speed = ratchet->anim_speed;
+        weapon_row = &hero_attack_table[ratchet->attack_record];
+        if (!IsB_0055B4D8(ratchet->state_type, 6) && !Is_0055B4D8(&ratchet->state, 0x2A)) {
             return;
         }
         can_hit = 1;
-        if (ratchet->i[0x61C / 4] != 0 || ratchet->f[0x628 / 4] < (f32)weapon_row->w[0x1C / 4]
-            || (f32)weapon_row->w[0x20 / 4] < ratchet->f[0x628 / 4]) {
+        if (ratchet->anim_changing != 0 || ratchet->anim_frame < (f32)weapon_row->hit_from
+            || (f32)weapon_row->hit_to < ratchet->anim_frame) {
             can_hit = 0;
         }
         swing_start = 0;
-        if (vars->h[0x7C / 2] != vars->h[0x74 / 2]) {
-            u8 a = ((MpWrenchMoby *)ratchet->ptr[0x2524 / 4])->b[0x42];
-            if (a == ((MpWrenchMoby *)ratchet->ptr[0x2524 / 4])->b[0x43]) {
+        if (*(s16 *)&vars->bangles != *(s16 *)&vars->height_max) {
+            u8 a = ((struct Moby *)*(u8 **)&ratchet->body_moby)->prev_seq;
+            if (a == ((struct Moby *)*(u8 **)&ratchet->body_moby)->cur_seq) {
                 if (a == 0x17) {
-                    s32 x = 0.0f <= ratchet->f[0x628 / 4];
+                    s32 x = 0.0f <= ratchet->anim_frame;
                     swing_start = x;
                 } else if (a == 0x18) {
-                    s32 x = 0.0f <= ratchet->f[0x628 / 4];
+                    s32 x = 0.0f <= ratchet->anim_frame;
                     swing_start = x;
                 } else if (a == 0x19) {
-                    s32 x = 12.0f <= ratchet->f[0x628 / 4];
+                    s32 x = 12.0f <= ratchet->anim_frame;
                     swing_start = x;
                 } else if (a == 0x27) {
-                    s32 x = 23.0f <= ratchet->f[0x628 / 4];
+                    s32 x = 23.0f <= ratchet->anim_frame;
                     swing_start = x;
                 }
             }
         }
         if (swing_start) {
-            vars->f[0x70 / 4] = 1.0f;
-            vars->h[0x7C / 2] = vars->h[0x74 / 2];
+            vars->height_min = 1.0f;
+            *(s16 *)&vars->bangles = *(s16 *)&vars->height_max;
         }
         aim_diff = 0.0f;
-        ratchet->q[0x1010 / 16] = ratchet->q[0xFF0 / 16];
-        ratchet->q[0x1000 / 16] = ratchet->q[0xFE0 / 16];
-        yaw = ratchet->f[0xB8 / 4];
-        moby_point_position(wrench, 1, ratchet->b + 0xFF0);
-        moby_point_position(ratchet->ptr[0x2524 / 4], 0, ratchet->b + 0xFE0);
-        if (Is_0055B4D8(ratchet->b + 0x19E4, 0x13) || Is_0055B4D8(ratchet->b + 0x19E4, 0x6F)
-            || Is_0055B4D8(ratchet->b + 0x19E4, 0x2A)) {
-            yaw = fast_atan2(ratchet->f[0xFF0 / 4] - ratchet->f[0xA0 / 4], ratchet->f[0xFF4 / 4] - ratchet->f[0xA4 / 4]);
-            if (hero_attack_table[ratchet->h[0x107C / 2]].w[1] == 1) {
+        ((vu0_q *)ratchet)[0x101] = ((vu0_q *)ratchet)[0xFF];
+        ((vu0_q *)ratchet)[0x100] = ((vu0_q *)ratchet)[0xFE];
+        yaw = ratchet->rotation.z;
+        moby_point_position(wrench, 1, &ratchet->unk_FF0);
+        moby_point_position(*(u8 **)&ratchet->body_moby, 0, ratchet->unk_FE0);
+        if (Is_0055B4D8(&ratchet->state, 0x13) || Is_0055B4D8(&ratchet->state, 0x6F)
+            || Is_0055B4D8(&ratchet->state, 0x2A)) {
+            yaw = fast_atan2(ratchet->unk_FF0 - ratchet->position.x, ratchet->unk_FF4 - ratchet->position.y);
+            if (hero_attack_table[ratchet->attack_record].step == 1) {
                 yaw = angle_add(yaw, -1.5707964f);
             } else {
                 yaw = angle_add(yaw, 1.5707964f);
             }
         }
         {
-            V4_0055B4D8 s0;
+            vu0_v4 s0;
 
             {
-                vec_sub_ab(&s0, ratchet->b + 0xFF0, ratchet->b + 0xFE0);
+                vec_sub_ab(&s0, &ratchet->unk_FF0, ratchet->unk_FE0);
                 vec_set_length(&s0, &s0, vec_length(&s0) + 0.17f);
-                if (!Is_0055B4D8(ratchet->b + 0x19E6, 0xF) && !Is_0055B4D8(ratchet->b + 0x19E4, 0x6F)
-                    && !Is_0055B4D8(ratchet->b + 0x19E4, 0x14)) {
-                    aim_diff = angle_between(ratchet->f[0xB8 / 4], fast_atan2(ratchet->f[0xFF0 / 4] - ratchet->f[0xA0 / 4], ratchet->f[0xFF4 / 4] - ratchet->f[0xA4 / 4]));
+                if (!Is_0055B4D8(ratchet->state_type, 0xF) && !Is_0055B4D8(&ratchet->state, 0x6F)
+                    && !Is_0055B4D8(&ratchet->state, 0x14)) {
+                    aim_diff = angle_between(ratchet->rotation.z, fast_atan2(ratchet->unk_FF0 - ratchet->position.x, ratchet->unk_FF4 - ratchet->position.y));
                     if (aim_diff > 1.5707964f) {
                         can_hit = 0;
                     }
-                    wrench_line_shorten_mp(ratchet->b, (f32 *)&s0);
+                    wrench_line_shorten_mp(((u8 *)ratchet), (f32 *)&s0);
                 }
-                vec_add_ab(ratchet->b + 0xFF0, ratchet->b + 0xFE0, &s0);
+                vec_add_ab(&ratchet->unk_FF0, ratchet->unk_FE0, &s0);
             }
         }
-        if (!Is_0055B4D8(ratchet->b + 0x19E4, 0x2A) && !Is_0055B4D8(ratchet->b + 0x19E4, 0x6F) && aim_diff < 1.2217305f
-            && ratchet->i[0x2F0 / 4] >= 9) {
-            V4_0055B4D8 s0, s1, s2, s3;
+        if (!Is_0055B4D8(&ratchet->state, 0x2A) && !Is_0055B4D8(&ratchet->state, 0x6F) && aim_diff < 1.2217305f
+            && ratchet->state_timer >= 9) {
+            vu0_v4 s0, s1, s2, s3;
             f32 ang;
 
             {
-                *(Q_0055B4D8 *)&s0 = ratchet->q[0xA0 / 16];
+                *(vu0_q *)&s0 = *(vu0_q *)&ratchet->position;
                 hero_raise_along_up(ratchet, &s0, &s0, 0.5f);
-                ang = fast_atan2(ratchet->f[0xFF0 / 4] - ratchet->f[0xA0 / 4], ratchet->f[0xFF4 / 4] - ratchet->f[0xA4 / 4]);
-                *(Q_0055B4D8 *)&s1 = ratchet->q[0xA0 / 16];
+                ang = fast_atan2(ratchet->unk_FF0 - ratchet->position.x, ratchet->unk_FF4 - ratchet->position.y);
+                *(vu0_q *)&s1 = *(vu0_q *)&ratchet->position;
                 hero_raise_along_up(ratchet, &s1, &s1, 0.5f);
                 s2.x = fast_cos(ang) * 1.4f;
                 s2.y = fast_sin(ang) * 1.4f;
                 s2.z = 0.0f;
-                wrench_line_shorten_mp(ratchet->b, (f32 *)&s2);
+                wrench_line_shorten_mp(((u8 *)ratchet), (f32 *)&s2);
                 vec_add_ab(&s1, &s1, &s2);
-                if (ratchet->h[0x107E / 2] == 0 && coll_line(&s0, &s1, 2, 0, 0) != 0 && collision_hit_material() != 0
-                    && (coll_result[0x18 / 4] == 0 || func_L01_0044AEB8(coll_result[0x18 / 4]) != 0)) {
-                    ratchet->h[0x107E / 2] = 1;
+                if (ratchet->wrench_hit_latch == 0 && coll_line(&s0, &s1, 2, 0, 0) != 0 && collision_hit_material() != 0
+                    && (coll_result[0x18 / 4] == 0 || moby_is_class_1f6(coll_result[0x18 / 4]) != 0)) {
+                    ratchet->wrench_hit_latch = 1;
                     moby_play_sound_mp(2, 0, wrench);
                     wrench_sparks_mp(wrench, ratchet);
                     if (coll_result[0x18 / 4] != 0) {
-                        if (ratchet->b[0x1A06] == 0) {
+                        if (ratchet->gravity_mode == 0) {
                             s3.x = fast_cos(yaw);
                             s3.y = fast_sin(yaw);
                             s3.z = 0.0f;
                         } else {
-                            *(Q_0055B4D8 *)&s3 = ratchet->q[0x20 / 16];
+                            *(vu0_q *)&s3 = *(vu0_q *)&ratchet->matrix_x;
                         }
                         damage_queue_add(coll_result[0x18 / 4], wrench, 0x10001, &coll_result[0x20 / 4], &s3, 1.0f);
                     }
                 }
             }
         }
-        if (Is_0055B4D8(ratchet->b + 0x19E4, 0x14) && hero_anim_passed_frame_mp(ratchet, 27.0f) != 0) {
-            V4_0055B4D8 s0, s1;
+        if (Is_0055B4D8(&ratchet->state, 0x14) && hero_anim_passed_frame_mp(ratchet, 27.0f) != 0) {
+            vu0_v4 s0, s1;
 
             {
                 moby_play_sound_mp(2, 0, wrench);
-                *(Q_0055B4D8 *)&s1 = *(Q_0055B4D8 *)&s0 = ratchet->q[0xFF0 / 16];
+                *(vu0_q *)&s1 = *(vu0_q *)&s0 = ((vu0_q *)ratchet)[0xFF];
                 hero_raise_along_up(ratchet, &s0, &s0, 0.7f);
                 hero_raise_along_up(ratchet, &s1, &s1, -0.9f);
                 if (coll_line(&s0, &s1, 2, 0, 0) != 0) {
@@ -360,15 +358,15 @@ void wrench_update_mp(MpWrenchMoby *wrench) {
             return;
         }
         {
-            V4_0055B4D8 s0, s1, s2, s3;
+            vu0_v4 s0, s1, s2, s3;
             f32 radius;
             f32 push_scale;
             f32 damage;
 
-            damage = Weap_0055B4D8(ratchet->b, 10)->f[0x30 / 4];
+            damage = Weap_0055B4D8(((u8 *)ratchet), 10)->damage;
             push_scale = 1.0f;
-            if (IsB_0055B4D8(ratchet->b + 0x19E4, 0x14)) {
-                damage = Weap_0055B4D8(ratchet->b, 10)->f[0x34 / 4];
+            if (IsB_0055B4D8(&ratchet->state, 0x14)) {
+                damage = Weap_0055B4D8(((u8 *)ratchet), 10)->damage2;
                 push_scale = 1.55f;
             }
             s3.x = fast_cos(yaw);
@@ -378,40 +376,40 @@ void wrench_update_mp(MpWrenchMoby *wrench) {
             set_vector_length_xy(&s0, &s0, push_scale);
             s0.w = 5627.925f;
             ((u8 *)&s0)[0x19] = 1;
-            ((u16 *)&s0)[0x1A / 2] = wrench->uh[0xAA / 2];
+            ((u16 *)&s0)[0x1A / 2] = *(u16 *)&wrench->oclass;
             s0.z = 1.0f;
             ((u8 *)&s0)[0x18] = 0;
-            if (ratchet->b[0x1A06] != 0) {
+            if (ratchet->gravity_mode != 0) {
                 qzero(&s3);
-                moby_add_local_offset(ratchet->ptr[0x2524 / 4], &s3, 1.0f, 0.0f, 1.0f);
+                moby_add_local_offset(*(u8 **)&ratchet->body_moby, &s3, 1.0f, 0.0f, 1.0f);
             }
-            if (wrench_sweep_test(ratchet->b + 0xFE0, ratchet->b + 0xFF0, ratchet->b + 0x1000, ratchet->b + 0x1010, ratchet->ptr[0x2524 / 4], &s0, 5) != 0
-                && coll_result[0x18 / 4] != 0 && wrench_hit_blocked() == 0 && ratchet->h[0x107E / 2] == 0) {
-                if (coll_result[0x18 / 4] == 0 || (MpWrenchMoby *)coll_result[0x18 / 4]->ptr[0x24 / 4] == 0
-                    || ((MpWrenchMoby *)coll_result[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14) {
-                    ratchet->h[0x107E / 2] = 1;
+            if (wrench_sweep_test(ratchet->unk_FE0, &ratchet->unk_FF0, ratchet->unk_1000, ratchet->unk_1010, *(u8 **)&ratchet->body_moby, &s0, 5) != 0
+                && coll_result[0x18 / 4] != 0 && wrench_hit_blocked() == 0 && ratchet->wrench_hit_latch == 0) {
+                if (coll_result[0x18 / 4] == 0 || (struct Moby *)*(u8 **)&coll_result[0x18 / 4]->pclass == 0
+                    || ((u8 *)((struct Moby *)*(u8 **)&coll_result[0x18 / 4]->pclass))[0x46] != 0x14) {
+                    ratchet->wrench_hit_latch = 1;
                     moby_play_sound_mp(wrench_hit_sound(), 0, wrench);
                     wrench_sparks_mp(wrench, ratchet);
                 }
             }
             {
-                V4_0055B4D8 s4, s5;
+                vu0_v4 s4, s5;
 
-                vec_sub_ab(&s5, ratchet->b + 0xFF0, ratchet->b + 0xFE0);
+                vec_sub_ab(&s5, &ratchet->unk_FF0, ratchet->unk_FE0);
                 vec_set_length(&s5, &s5, vec_length(&s5) - 0.085f);
-                vec_add_ab(&s4, &s5, ratchet->b + 0xFE0);
+                vec_add_ab(&s4, &s5, ratchet->unk_FE0);
                 radius = 0.35f;
-                if (Is_0055B4D8(ratchet->b + 0x19E6, 0xF)) {
+                if (Is_0055B4D8(ratchet->state_type, 0xF)) {
                     radius = 0.7f;
                 }
-                if (Is_0055B4D8(ratchet->b + 0x19E4, 0x14)) {
+                if (Is_0055B4D8(&ratchet->state, 0x14)) {
                     radius = 0.47f;
                 }
-                if (ball_damage(&s4, radius, 0, ratchet->ptr[0x2524 / 4], &s0) != 0) {
-                    if ((coll_query_moby_list[0] == 0 || coll_query_moby_list[0]->ptr[0x24 / 4] == 0
-                         || ((MpWrenchMoby *)coll_query_moby_list[0]->ptr[0x24 / 4])->b[0x46] != 0x12)
-                        && wrench_hit_blocked() == 0 && ratchet->h[0x107E / 2] == 0) {
-                        ratchet->h[0x107E / 2] = 1;
+                if (ball_damage(&s4, radius, 0, *(u8 **)&ratchet->body_moby, &s0) != 0) {
+                    if ((coll_query_moby_list[0] == 0 || *(u8 **)&coll_query_moby_list[0]->pclass == 0
+                         || ((u8 *)((struct Moby *)*(u8 **)&coll_query_moby_list[0]->pclass))[0x46] != 0x12)
+                        && wrench_hit_blocked() == 0 && ratchet->wrench_hit_latch == 0) {
+                        ratchet->wrench_hit_latch = 1;
                         moby_play_sound_mp(wrench_hit_sound(), 0, wrench);
                         wrench_sparks_mp(wrench, ratchet);
                     }
@@ -423,92 +421,92 @@ void wrench_update_mp(MpWrenchMoby *wrench) {
     /* States 10 and 11 are the thrown wrench: flying out, then coming back. */
     case 10:
     case 11: {
-        V4_0055B4D8 s0, s1;
+        vu0_v4 s0, s1;
         s32 caught;
         s32 recall;
         s32 swing_start;
         f32 dist;
         f32 push_scale;
 
-        update_moby_transform_history(ratchet->b + 0x1780, 0);
-        wrench->ptr[0xB8 / 4] = ratchet->ptr[0x2524 / 4];
-        ratchet->b[0x46C] = 2;
-        if (wrench->b[0x20] == 10) {
-            s32 id = ratchet->i[0x2404 / 4];
+        update_moby_transform_history(ratchet->item_trail, 0);
+        *(u8 **)&wrench->parent = *(u8 **)&ratchet->body_moby;
+        ratchet->unk_46C = 2;
+        if (wrench->state == 10) {
+            s32 id = ratchet->unk_2404;
             MpWrenchSoundSlot *e;
-            if (id == -1 || (e = &mp_sound_block[id], *(u8 **)&e->b[0xDC] != ratchet->ptr[0x2524 / 4]) || e->b[0xD0] == 0) {
-                ratchet->i[0x2404 / 4] = moby_play_sound_mp(0xB, 4, ratchet->ptr[0x2524 / 4]);
+            if (id == -1 || (e = &mp_sound_block[id], *(u8 **)&e->b[0xDC] != *(u8 **)&ratchet->body_moby) || e->b[0xD0] == 0) {
+                ratchet->unk_2404 = moby_play_sound_mp(0xB, 4, *(u8 **)&ratchet->body_moby);
             }
         }
         moby_rotate_angles(wrench, 0.0f, 0.0f, 0.48869219f);
-        if (ratchet->h[0x107E / 2] != 0 && timer_tick(&vars->b[0x6C]) != 0) {
-            ratchet->h[0x107E / 2] = 0;
+        if (ratchet->wrench_hit_latch != 0 && timer_tick(&vars->loop_sound) != 0) {
+            ratchet->wrench_hit_latch = 0;
         }
-        if (ratchet->b[0x1A06] == 0) {
-            f32 g = raycast_down_height_front(&wrench->q[1], 0, 0, 0.5f);
-            f32 y = wrench->f[0x18 / 4];
+        if (ratchet->gravity_mode == 0) {
+            f32 g = raycast_down_height_front(&*(vu0_q *)&wrench->position, 0, 0, 0.5f);
+            f32 y = wrench->position.z;
             if (y - g < 0.8f) {
                 g += 0.55f;
                 if (y < g) {
-                    approach_float(&wrench->f[0x18 / 4], g, 0.080000006f);
+                    approach_float(&wrench->position.z, g, 0.080000006f);
                 } else {
-                    approach_float(&wrench->f[0x18 / 4], g, 0.020000001f);
+                    approach_float(&wrench->position.z, g, 0.020000001f);
                 }
             }
         }
-        *(Q_0055B4D8 *)&s0 = wrench->q[1];
-        if (wrench->b[0x20] == 10) {
-            *(Q_0055B4D8 *)&s1 = ratchet->q[0x180 / 16];
+        *(vu0_q *)&s0 = *(vu0_q *)&wrench->position;
+        if (wrench->state == 10) {
+            *(vu0_q *)&s1 = *(vu0_q *)&ratchet->unk_180;
             vec_scale(&s1, &s1, 0.98f);
-            vec_add_ba(&wrench->q[1], &wrench->q[1], &s1);
-            vec_set_length(&s1, &vars->q[4], vars->f[0x60 / 4]);
-            vec_add_ab(&wrench->q[1], &wrench->q[1], &s1);
-            vars->f[0x64 / 4] += 0.00136f;
-            approach_float(&vars->f[0x60 / 4], 0.0f, vars->f[0x64 / 4]);
-            if (vars->f[0x60 / 4] == 0.0f) {
-                wrench->b[0x20] = 11;
+            vec_add_ba(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
+            vec_set_length(&s1, &*(vu0_q *)&vars->prev_key, *(f32 *)&vars->anim_flags);
+            vec_add_ab(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
+            *(f32 *)&vars->update += 0.00136f;
+            approach_float(&*(f32 *)&vars->anim_flags, 0.0f, *(f32 *)&vars->update);
+            if (*(f32 *)&vars->anim_flags == 0.0f) {
+                wrench->state = 11;
             }
             recall = 0;
-            if (Is_0055B4D8(ratchet->b + 0x19E4, 0x31) || Is_0055B4D8(ratchet->b + 0x19E4, 0x64)
-                || Is_0055B4D8(ratchet->b + 0x19E4, 0x66)) {
+            if (Is_0055B4D8(&ratchet->state, 0x31) || Is_0055B4D8(&ratchet->state, 0x64)
+                || Is_0055B4D8(&ratchet->state, 0x66)) {
                 recall = 1;
             }
             if (recall) {
-                wrench->b[0x20] = 11;
+                wrench->state = 11;
             }
         } else {
             caught = 0;
-            *(Q_0055B4D8 *)&s1 = ratchet->q[0x180 / 16];
+            *(vu0_q *)&s1 = *(vu0_q *)&ratchet->unk_180;
             vec_scale(&s1, &s1, 0.98f);
-            vec_add_ba(&wrench->q[1], &wrench->q[1], &s1);
+            vec_add_ba(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
             func_L01_00348160_0055B4D8(wrench);
-            vec_sub_ab(&s1, ratchet->b + 0x430, &wrench->q[1]);
-            vars->f[0x64 / 4] += 0.00036f;
-            vars->f[0x60 / 4] += vars->f[0x64 / 4];
+            vec_sub_ab(&s1, ratchet->unk_430, &*(vu0_q *)&wrench->position);
+            *(f32 *)&vars->update += 0.00036f;
+            *(f32 *)&vars->anim_flags += *(f32 *)&vars->update;
             dist = vec_length(&s1);
-            if (dist / vars->f[0x60 / 4] < 4.0f && wrench->b[0x43] != 1) {
+            if (dist / *(f32 *)&vars->anim_flags < 4.0f && wrench->cur_seq != 1) {
                 moby_anim_blend(wrench, 1, 0, 4);
             }
-            if (dist <= vars->f[0x60 / 4]) {
-                vars->f[0x60 / 4] = dist;
+            if (dist <= *(f32 *)&vars->anim_flags) {
+                *(f32 *)&vars->anim_flags = dist;
                 caught = 1;
             }
-            vec_set_length(&s1, &s1, vars->f[0x60 / 4]);
-            vec_add_ab(&wrench->q[1], &wrench->q[1], &s1);
-            if (dist / vars->f[0x60 / 4] < 3.0f && ratchet->i[0x630 / 4] != -1) {
+            vec_set_length(&s1, &s1, *(f32 *)&vars->anim_flags);
+            vec_add_ab(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
+            if (dist / *(f32 *)&vars->anim_flags < 3.0f && ratchet->anim_loop_frame != -1) {
                 s32 id;
                 MpWrenchSoundSlot *e;
                 hero_anim_exit_loop_mp(ratchet, 2);
-                ratchet->i[0x634 / 4] = 0xD;
-                id = ratchet->i[0x2404 / 4];
-                if (id != -1 && (e = &mp_sound_block[id], *(u8 **)&e->b[0xDC] == ratchet->ptr[0x2524 / 4]) && e->b[0xD0] != 0) {
+                ratchet->queued_anim_frame = 0xD;
+                id = ratchet->unk_2404;
+                if (id != -1 && (e = &mp_sound_block[id], *(u8 **)&e->b[0xDC] == *(u8 **)&ratchet->body_moby) && e->b[0xD0] != 0) {
                     sound_stop_mp(id);
                 }
-                ratchet->i[0x2404 / 4] = -1;
+                ratchet->unk_2404 = -1;
             }
             recall = 0;
-            if (Is_0055B4D8(ratchet->b + 0x19E4, 0x31) || Is_0055B4D8(ratchet->b + 0x19E4, 0x64)
-                || Is_0055B4D8(ratchet->b + 0x19E4, 0x66) || dist > 32.0f) {
+            if (Is_0055B4D8(&ratchet->state, 0x31) || Is_0055B4D8(&ratchet->state, 0x64)
+                || Is_0055B4D8(&ratchet->state, 0x66) || dist > 32.0f) {
                 recall = 1;
             }
             if (caught || recall) {
@@ -517,65 +515,65 @@ void wrench_update_mp(MpWrenchMoby *wrench) {
                 if (!recall) {
                     hero_play_sound_mp(ratchet, 5, 0);
                 }
-                id = ratchet->i[0x2404 / 4];
-                if (id != -1 && (e = &mp_sound_block[id], *(u8 **)&e->b[0xDC] == ratchet->ptr[0x2524 / 4]) && e->b[0xD0] != 0) {
+                id = ratchet->unk_2404;
+                if (id != -1 && (e = &mp_sound_block[id], *(u8 **)&e->b[0xDC] == *(u8 **)&ratchet->body_moby) && e->b[0xD0] != 0) {
                     sound_stop_mp(id);
                 }
-                ratchet->i[0x2404 / 4] = -1;
-                clear_moby_transform_history(ratchet->b + 0x1780);
-                ratchet->b[0x46A] = 0;
-                wrench->b[0x20] = 0;
+                ratchet->unk_2404 = -1;
+                clear_moby_transform_history(ratchet->item_trail);
+                ratchet->unk_46A = 0;
+                wrench->state = 0;
             }
         }
         swing_start = 0;
-        if (coll_line(&s0, &wrench->q[1], 2, 0, 0) != 0 && collision_hit_material() != 0) {
+        if (coll_line(&s0, &*(vu0_q *)&wrench->position, 2, 0, 0) != 0 && collision_hit_material() != 0) {
             if (coll_result[0x18 / 4] == 0 || moby_is_class_type_9_mp(coll_result[0x18 / 4]) == 0) {
                 swing_start = ((s32 *)coll_result)[0x1C / 4] != 0;
             }
         }
-        if (swing_start || vars->h[0x76 / 2] != 0) {
-            vars->h[0x76 / 2] = 0;
-            if (ratchet->h[0x107E / 2] == 0) {
-                vars->i[0x6C / 4] = 0x19;
-                ratchet->h[0x107E / 2] = 1;
+        if (swing_start || ((s16 *)vars)[0x3B] != 0) {
+            ((s16 *)vars)[0x3B] = 0;
+            if (ratchet->wrench_hit_latch == 0) {
+                *(s32 *)&vars->loop_sound = 0x19;
+                ratchet->wrench_hit_latch = 1;
                 moby_play_sound_mp(2, 0, wrench);
             }
-            if (wrench->b[0x20] == 10) {
+            if (wrench->state == 10) {
                 wrench_sparks_mp(wrench, ratchet);
-                vars->f[0x60 / 4] *= 0.5f;
-                wrench->b[0x20] = 11;
+                *(f32 *)&vars->anim_flags *= 0.5f;
+                wrench->state = 11;
             }
         }
         push_scale = 1.2f;
-        if (wrench->b[0x20] == 11) {
+        if (wrench->state == 11) {
             push_scale = -0.37f;
         }
         {
-            V4_0055B4D8 s2, s3, s4, s5, s6, s7;
+            vu0_v4 s2, s3, s4, s5, s6, s7;
 
-            vec_set_length(&s4, &vars->q[4], push_scale);
-            damage_info_fill(&s1, wrench, 0x10001, Weap_0055B4D8(ratchet->b, 10)->f[0x30 / 4], &s4);
+            vec_set_length(&s4, &*(vu0_q *)&vars->prev_key, push_scale);
+            damage_info_fill(&s1, wrench, 0x10001, Weap_0055B4D8(((u8 *)ratchet), 10)->damage, &s4);
             s1.z = 1.0f;
-            if (ratchet->b[0x1A06] != 0) {
+            if (ratchet->gravity_mode != 0) {
                 qzero(&s1);
-                moby_add_local_offset(ratchet->ptr[0x2524 / 4], &s1, push_scale, 0.0f, 1.0f);
+                moby_add_local_offset(*(u8 **)&ratchet->body_moby, &s1, push_scale, 0.0f, 1.0f);
             }
             ((u8 *)&s1)[0x19] = 1;
             s1.w = 5627.925f;
             ((u8 *)&s1)[0x18] = 0;
-            ((u16 *)&s1)[0x1A / 2] = ratchet->uh[0x108C / 2] + 1;
+            ((u16 *)&s1)[0x1A / 2] = *(u16 *)&ratchet->wrench_throw_flip + 1;
             moby_point_position(wrench, 1, &s5);
-            if (ball_damage(&s5, 0.4f, 0, ratchet->ptr[0x2524 / 4], &s1) != 0
-                || (moby_point_position(wrench, 0, &s5), ball_damage(&s5, 0.4f, 0, ratchet->ptr[0x2524 / 4], &s1) != 0)) {
-                if (ratchet->h[0x107E / 2] == 0 && coll_result[0x18 / 4] != 0
-                    && (coll_result[0x18 / 4]->ptr[0x24 / 4] == 0 || ((MpWrenchMoby *)coll_result[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14)) {
-                    MpWrenchMoby *q = moby_damage_record(coll_result[0x18 / 4]);
-                    if (q == 0 || q->h[0x1C / 2] == 0 || (MpWrenchMoby *)q->ptr[0x18 / 4] != wrench) {
-                        *(Q_0055B4D8 *)&s7 = coll_result[0x18 / 4]->q[1];
+            if (ball_damage(&s5, 0.4f, 0, *(u8 **)&ratchet->body_moby, &s1) != 0
+                || (moby_point_position(wrench, 0, &s5), ball_damage(&s5, 0.4f, 0, *(u8 **)&ratchet->body_moby, &s1) != 0)) {
+                if (ratchet->wrench_hit_latch == 0 && coll_result[0x18 / 4] != 0
+                    && (*(u8 **)&coll_result[0x18 / 4]->pclass == 0 || ((u8 *)((struct Moby *)*(u8 **)&coll_result[0x18 / 4]->pclass))[0x46] != 0x14)) {
+                    struct Moby *q = moby_damage_record(coll_result[0x18 / 4]);
+                    if (q == 0 || *(s16 *)&q->position.w == 0 || (struct Moby *)*(u8 **)&q->position.z != wrench) {
+                        *(vu0_q *)&s7 = *(vu0_q *)&coll_result[0x18 / 4]->position.x;
                         math_lerp_vec4(&s6, &s5, &s7, 0.5f);
                         wrench_spark_burst_mp(&s6, 5);
-                        vars->i[0x6C / 4] = 0x19;
-                        ratchet->h[0x107E / 2] = 1;
+                        *(s32 *)&vars->loop_sound = 0x19;
+                        ratchet->wrench_hit_latch = 1;
                         moby_play_sound_mp(wrench_hit_sound(), 0, wrench);
                     }
                 }

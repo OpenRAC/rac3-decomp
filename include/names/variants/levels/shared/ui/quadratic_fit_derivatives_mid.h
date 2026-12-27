@@ -4,5 +4,9 @@
 
 #undef video_frame_seconds
 #define video_frame_seconds D_L39_0024118C_006202E0
+#undef vec_scale
+#define vec_scale func_L39_00590508_006202E0
+#undef vec_distance_squared
+#define vec_distance_squared func_L39_00590690_006202E0
 
 #endif

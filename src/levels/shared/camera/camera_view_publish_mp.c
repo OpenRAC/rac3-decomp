@@ -3,13 +3,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
 
 /* localdecomp:start func_L39_0057B060 */
-typedef int u128_t __attribute__((mode(TI)));
 
 typedef struct {
-    u128_t pos;
-    u128_t angles;
+    vu0_q pos;
+    vu0_q angles;
     u8 pad20[896 - 32];
     f32 forward[3];
     f32 pad38C;
@@ -18,7 +19,7 @@ typedef struct {
     f32 up[3];
     f32 pad3AC;
     f32 view_matrix[3][4];
-    u128_t view_position;
+    vu0_q view_position;
     u8 pad3F0[1064 - 1008];
     f32 fov;
     u8 pad42C[1081 - 1068];
@@ -27,8 +28,8 @@ typedef struct {
 } MpGameCamera;
 
 typedef struct {
-    u128_t pos;
-    u128_t angles;
+    vu0_q pos;
+    vu0_q angles;
     u8 rows[48];
 } ViewCamera;
 
@@ -75,30 +76,21 @@ void camera_view_publish_mp(s32 player)
 
 /* localdecomp:start func_L39_0057B1C0 */
 #include "vu0.h"
-typedef struct { u8 p0[0x20]; u8 state; u8 p21[3]; void *f24; u8 p28[0x98 - 0x28]; s32 collision; } CameraIgnoreMoby;
-typedef struct { u128_t forward, left, up, position; } CameraModeResult;
 typedef struct {
-    u128_t pos;
-    u8 p10[0x50 - 0x10];
-    CameraModeResult *update_cur;
-    s32 update_prev;
-    u8 p58[0x2A0 - 0x58];
-    s16 blend_state;
-    u8 p2A2[0x380 - 0x2A2];
-    u128_t forward;
-    u128_t left;
-    u128_t up;
-    u8 p3B0[0x410 - 0x3B0];
-    u128_t q410;
-    u8 p420[0x454 - 0x420];
-    s32 frame_count;
-    s32 reset_timer;
-    u8 p45C[0x460 - 0x45C];
-} E_0057B1C0;
-typedef struct { u8 p0[0xF4]; CameraIgnoreMoby *fF4; s32 pF8[2]; s32 state; } CameraHeroState;
-extern CameraIgnoreMoby *camera_ignore_mobys_mp[16] __attribute__((section(".sdata")));
+    /* 0x00 */ vu0_q forward;
+    /* 0x10 */ vu0_q left;
+    /* 0x20 */ vu0_q up;
+    /* 0x30 */ vu0_q position;
+} CameraModeResult;
+typedef struct {
+    /* 0x000 */ u8 unk_00[0xF4];
+    /* 0x0F4 */ struct Moby *unk_F4;
+    /* 0x0F8 */ s32 unk_F8[2];
+    /* 0x100 */ s32 state;
+} CameraHeroState;
+extern struct Moby *camera_ignore_mobys_mp[16] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B940, 64");
-extern u128_t D_L39_0024B900_0057B1C0[] __attribute__((section(".sdata")));
+extern vu0_q D_L39_0024B900_0057B1C0[] __attribute__((section(".sdata")));
 extern s32 mp_last_local_player_index;
 extern s32 D_L39_00243200;
 extern s32 D_001D7AE8_sda;
@@ -116,6 +108,12 @@ extern void zoom_scaled_distances_set(s32);
 extern void camera_collision_flags_update_mp(s32);
 extern s32 camera_select_mp(s32);
 extern void camera_fov_update_mp(s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x86];
+    /* 0x86 */ s16 unk_86;
+} E_0057B1C0UpdateCur;
+
 void camera_view_publish_mp(s32);
 
 /* Updates every local player's camera for the frame: selects the camera mode, blends or copies
@@ -127,10 +125,10 @@ void camera_update_all_mp(void)
     s32 k;
     s32 j;
     s32 i;
-    E_0057B1C0 *camera;
+    struct GameCamera *camera;
     CameraHeroState *hero_copy;
     CameraModeResult *update;
-    CameraIgnoreMoby *moby;
+    struct Moby *moby;
 
     for (k = 0; k < 16; k++) {
         moby = camera_ignore_mobys_mp[k];
@@ -146,11 +144,11 @@ void camera_update_all_mp(void)
         }
     }
     for (i = 0; i < *mp_local_player_count; i++) {
-        camera = (E_0057B1C0 *)(i * 0x460 + (s32)mp_game_cameras);
-        hero_copy = (CameraHeroState *)((u8 *)camera + 0x150);
+        camera = (struct GameCamera *)(i * 0x460 + (s32)mp_game_cameras);
+        hero_copy = (CameraHeroState *)(camera->hero_data);
         if (hero_copy->state == 0x31) {
-            if (hero_copy->fF4 != 0) {
-                hero_copy->fF4->collision = 0;
+            if (hero_copy->unk_F4 != 0) {
+                hero_copy->unk_F4->collision = 0;
             }
         }
         camera->frame_count = camera->frame_count + 1;
@@ -164,33 +162,33 @@ void camera_update_all_mp(void)
             camera->blend_state = 0;
         }
         if ((u16)(camera->blend_state - 1) < 2) {
-            camera_blend_start(camera->update_prev);
+            camera_blend_start(*(s32 *)&camera->update_prev);
         }
         if (camera->blend_state == 3) {
             camera_blend_step(update);
         } else {
-            camera->pos = update->position;
-            camera->forward = update->forward;
-            camera->left = update->left;
-            camera->up = update->up;
+            *(vu0_q *)&camera->position.x = update->position;
+            *(vu0_q *)&camera->forward.x = update->forward;
+            *(vu0_q *)&camera->left.x = update->left;
+            *(vu0_q *)&camera->up.x = update->up;
         }
-        matrix_to_angles(&camera->forward, (u8 *)camera + 0x10);
+        matrix_to_angles(&*(vu0_q *)&camera->forward.x, &camera->angles);
         camera_shake_apply(i, (u8 *)camera + 0x20, 0);
         camera_shake_apply(i, (u8 *)camera + 0x30, 1);
         camera_shake_apply(i, (u8 *)camera + 0x40, 2);
         camera_underwater_update(i);
         fog_update_from_volume(camera);
         camera_fov_update_mp(i);
-        qzero(&camera->q410);
+        qzero(&*(vu0_q *)&camera->unk_410);
         if (hero_copy->state == 0x31) {
-            if (hero_copy->fF4 != 0) {
-                hero_copy->fF4->collision = *(s32 *)((u8 *)hero_copy->fF4->f24 + 0x10);
+            if (hero_copy->unk_F4 != 0) {
+                hero_copy->unk_F4->collision = hero_copy->unk_F4->pclass->collision;
             }
         }
-        D_L39_0024B900_0057B1C0[i] = camera->pos;
+        D_L39_0024B900_0057B1C0[i] = *(vu0_q *)&camera->position.x;
         timer_tick(&camera->reset_timer);
     }
-    if (mp_last_local_player_index == 0 || (((E_0057B1C0 *)mp_game_cameras)->update_cur != 0 && *(s16 *)((u8 *)((E_0057B1C0 *)mp_game_cameras)->update_cur + 0x86) == 0x21)) {
+    if (mp_last_local_player_index == 0 || (((struct GameCamera *)mp_game_cameras)->update_cur != 0 && ((E_0057B1C0UpdateCur *)((struct GameCamera *)mp_game_cameras)->update_cur)->unk_86 == 0x21)) {
         D_001D7AE8_sda = D_L39_00243200;
         zoom_scaled_distances_set(0);
         camera_view_publish_mp(0);

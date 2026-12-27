@@ -4,6 +4,8 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_health_readout_start.h"
+#include "structs/ui_types.h"
+#include "structs/gui.h"
 
 /* localdecomp:start func_L39_005D6AE0 */
 typedef union MpScrambledFloatPair {
@@ -109,9 +111,11 @@ void mp_health_readout_update(void) {
 __asm__(".extern D_L39_00241120, 16");
 __asm__(".extern D_001D7EE8_sda, 8");
 __asm__(".extern D_001DA5F0_sda, 4");
-typedef struct { s32 f0; s32 f4; s32 f8[4]; } MpHealthGuiManager;
-typedef struct { u8 pad[0x4A]; s16 f4A; } MpHealthDigitElement;
-extern MpHealthGuiManager mp_gui_manager;
+typedef struct {
+    /* 0x00 */ u8 pad[0x4A];
+    /* 0x4A */ s16 unk_4A;
+} MpHealthDigitElement;
+extern CardScreenRecheckGuiManager mp_gui_manager;
 extern s32 *mp_local_player_count;
 extern u8 mp_health_readout_enabled[8];
 extern f32 D_001D7F00_sda;
@@ -120,20 +124,16 @@ extern f32 D_001D7F04_sda;
 __asm__(".extern D_001D7F04_sda, 4");
 extern s32 mp_sprite_type_id;
 extern s32 D_L39_0024C278;
-extern s32 gui_context_index(void);
 extern void func_L01_004D2110(s32);
 extern void fill_words(void *, s32, s32);
 extern void gui_container_create(s32);
 extern void gui_create_model(s32);
 extern void gui_create_sprite(s32);
-extern s32 func_00392A18(void);
+extern s32 hud_gui_movie_block_get(void);
 extern s32 mp_gui_element_call_s32x2(s32, s32, s32);
-extern void gui_element_set_position(s32, f32, f32);
 extern void gui_element_set_size(s32, f32, f32);
 extern void gui_element_set_colour(s32, s32);
-extern void gui_element_set_flags(s32, s32, s32);
 extern void gui_l01_element_set_alignment(s32, s32, s32);
-extern void gui_element_set_sprite(s32, s32);
 extern void *gui_manager_init();
 extern s32 gui_manager_current_page(void *);
 extern s32 gui_page_find_element();
@@ -142,13 +142,19 @@ extern void gui_container_add(s32, s32);
 extern void gui_screen_set_state(s32, s32);
 extern void mp_health_readout_update(void);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ void *unk_08;
+} MpHealthReadoutStartData;
+
+
 /* Opens the health readout HUD screen for the current player: creates its elements, lays them
    out for one or two views, colors them and links them to the screen. */
 void mp_health_readout_start(s32 screen) {
-    MpHealthGuiManager *q;
+    CardScreenRecheckGuiManager *q;
     s32 *base;
-    void *p;
-    void *w;
+    MpHealthReadoutStartData *p;
+    MpHealthDigitElement *w;
     f32 a;
     f32 b;
 
@@ -162,8 +168,8 @@ void mp_health_readout_start(s32 screen) {
     gui_create_sprite(0x90003);
     gui_create_sprite(0x90004);
     gui_create_sprite(0x90005);
-    mp_gui_element_call_s32x2(0x90002, func_00392A18(), 0x52);
-    mp_gui_element_call_s32x2(0x90001, func_00392A18(), 0x53);
+    mp_gui_element_call_s32x2(0x90002, hud_gui_movie_block_get(), 0x52);
+    mp_gui_element_call_s32x2(0x90001, hud_gui_movie_block_get(), 0x53);
     if (*mp_local_player_count == 2) {
         b = 0.085f;
         gui_element_set_position(0x90002, D_001D7F00_sda, D_001D7F04_sda);
@@ -194,22 +200,22 @@ void mp_health_readout_start(s32 screen) {
     gui_l01_element_set_alignment(0x90006, 1, 3);
     gui_element_set_sprite(0x90003, 0xED1C);
     q = &mp_gui_manager;
-    if (q->f4 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
+    if (q->unk_04 != 0) { base = (s32 *)q; } else { base = gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x90003);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
-    ((MpHealthDigitElement *)w)->f4A = 0;
+    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w->unk_4A = 0;
     gui_element_set_sprite(0x90004, 0xED1D);
     q = &mp_gui_manager;
-    if (q->f4 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
+    if (q->unk_04 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x90004);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
-    ((MpHealthDigitElement *)w)->f4A = 0;
+    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w->unk_4A = 0;
     gui_element_set_sprite(0x90005, 0xED1E);
     q = &mp_gui_manager;
-    if (q->f4 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
+    if (q->unk_04 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x90005);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
-    ((MpHealthDigitElement *)w)->f4A = 0;
+    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w->unk_4A = 0;
     gui_container_add(0x90000, 0x90001);
     gui_container_add(0x90000, 0x90002);
     gui_container_add(0x90000, 0x90006);

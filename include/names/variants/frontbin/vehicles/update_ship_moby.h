@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_VEHICLES_UPDATE_SHIP_MOBY_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_VEHICLES_UPDATE_SHIP_MOBY_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef screen_ship_parts
 #define screen_ship_parts D_0022D8B0_003A58C0
 #undef vec4_scale

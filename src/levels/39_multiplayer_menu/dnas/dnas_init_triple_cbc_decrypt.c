@@ -25,12 +25,10 @@ typedef struct {
 extern DnasTripleCbcAlgorithmId dnas_triple_cbc_decrypt_algorithm __attribute__((section(".data")));
 extern DnasTripleCbcNameBlock dnas_triple_cbc_decrypt_provider __attribute__((section(".data")));
 extern DnasTripleCbcNameBlock dnas_triple_cbc_decrypt_mode __attribute__((section(".data")));
-extern u8 dnas_algorithm_mask[];
 extern u8 D_L39_004F7050[];
-extern s32 dnas_mix_identifier(void *, void *);
 extern s32 dnas_init_decrypt(void *, void *, s32, s32, void *, void *, s32);
 
-/* copy_004D19A0: Copy n bytes from the source to the destination. */
+/* Copy n bytes from the source to the destination. */
 static __inline__ void copy_004D19A0(u8 *d, u8 *s, s32 n) {
     s32 i;
 
@@ -39,8 +37,7 @@ static __inline__ void copy_004D19A0(u8 *d, u8 *s, s32 n) {
     }
 }
 
-/* dnas_init_triple_cbc_decrypt: Initialize three-key decryption with iv. Store the context in
- * output and return the status. */
+/* Initialize three-key decryption with iv. Store the context in output and return the status. */
 s32 dnas_init_triple_cbc_decrypt(u8 *first, u8 *second, u8 *third, s32 iv, s32 output) {
     DnasTripleCbcAlgorithmId algorithm;
     DnasTripleDesKey keys;

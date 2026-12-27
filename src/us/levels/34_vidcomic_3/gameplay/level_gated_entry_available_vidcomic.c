@@ -1,10 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_34.h"
 #include "names/us/levels/shared.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L34_003F3E38 (src/levels/34_vidcomic_3/L34_003F3E38.c) */
 /* localdecomp:start func_L34_003F18D8 */
-typedef struct { int key; int off; } VendorItemLevel;
 extern VendorItemLevel vendor_item_levels_vidcomic3_us[];
 __asm__(".extern D_L34_002D1A80, 16");
 extern unsigned char level_visited_us[8];

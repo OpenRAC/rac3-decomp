@@ -2,9 +2,14 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/ssl3/ssl3_free.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_004C2588 */
-/* best: 27 diff (3 wordings, all modes same). Retail frame 0x20 with $ra at 0x10 and ld $ra before $s0; body uses $a0 as base and $v0 for field, then move $a0,$v0. Ours: frame 0x10, $v0 base. Looks like a different compiler/flags (@ee29 rejects -fopt-stack). */
+/*
+ * Retail frame 0x20 with $ra at 0x10 and ld $ra before $s0; body uses $a0 as base and $v0 for
+ * field, then move $a0,$v0. Ours: frame 0x10, $v0 base. Looks like a different compiler/flags
+ * (@ee29 rejects -fopt-stack).
+ */
 typedef struct {
     u8 pad0[0x94];
     void *read_buffer;
@@ -16,13 +21,16 @@ typedef struct {
     void *md5_ctx;
     void *sha1_ctx;
 } Ssl3FreeState;
-typedef struct { u8 pad0[0x54]; Ssl3FreeState *ssl3; } Ssl3FreeSsl;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x54];
+    /* 0x54 */ Ssl3FreeState *ssl3;
+} Ssl3FreeSsl;
 extern void evp_md_ctx_free(void *);
 extern void CRYPTO_free(void *);
 extern void ssl3_cleanup_handshake(void *);
 extern void mp_memset(void *, s32, s32);
 
-/* ssl3_free: Release the SSLv3 digests, record buffers and handshake state of ssl. */
+/* Release the SSLv3 digests, record buffers and handshake state of ssl. */
 void ssl3_free(Ssl3FreeSsl *ssl) {
     if (ssl->ssl3->md5_ctx != 0) {
         evp_md_ctx_free(ssl->ssl3->md5_ctx);
@@ -78,12 +86,10 @@ typedef struct Ssl3ClearSsl {
     Ssl3StateRecord *s3;
 } Ssl3ClearSsl;
 
-extern void CRYPTO_free(void *);
-extern void ssl3_cleanup_handshake(void *);
 extern void ssl_free_buffering(void *);
 extern void *mp_memset_004C2648(void *, s32, s32);
 
-/* ssl3_clear: Reset ssl to SSLv3 while retaining the record buffers and digest contexts. */
+/* Reset ssl to SSLv3 while retaining the record buffers and digest contexts. */
 void ssl3_clear(Ssl3ClearSsl *ssl) {
     u8 *read_buf = ssl->s3->rbuf_buf;
     u8 *write_buf = ssl->s3->wbuf_buf;
@@ -136,7 +142,7 @@ extern void dh_free(s32);
 extern void ssl_dispatch_name_free(void *);
 extern void sk_pop_free(void *, void (*)(void *));
 
-/* ssl3_cleanup_handshake: Release temporary key material and requested CA names from connection. */
+/* Release temporary key material and requested CA names from connection. */
 void ssl3_cleanup_handshake(void *connection) {
     Ssl3CleanupSsl *ssl = connection;
 
@@ -153,7 +159,6 @@ void ssl3_cleanup_handshake(void *connection) {
 /* localdecomp:end func_L39_004C2778 */
 
 /* localdecomp:start func_L39_004C27E0 */
-/* ssl3_ctrl (OpenSSL 0.9.x s3_lib.c), as DNAS trimmed it */
 typedef struct {
     s64 flags;
     u8 pad8[0x118 - 0x8];
@@ -171,10 +176,11 @@ extern void *sk_new(void *);
 extern s32 sk_push(void *, void *);
 extern void ssl_dispatch_cert_retain(void *);
 extern void ssl_dispatch_cert_free(void *);
-extern void sk_pop_free(void *, void (*)(void *));
 
-/* ssl3_ctrl: Apply cmd to ssl using larg and parg. Return the requested counter, flags or
- * command result. */
+/*
+ * Apply cmd to ssl using larg and parg. Return the requested counter, flags or command result.
+ * ssl3_ctrl (OpenSSL 0.9.x s3_lib.c), as DNAS trimmed it.
+ */
 s32 ssl3_ctrl(Ssl3CtrlSsl *ssl, s32 cmd, s32 larg, void *parg) {
     s32 ret = 0;
 
@@ -192,7 +198,7 @@ s32 ssl3_ctrl(Ssl3CtrlSsl *ssl, s32 cmd, s32 larg, void *parg) {
         ret = ssl->s3->total_renegotiations;
         break;
     case 11:
-        ret = (s32)ssl->s3->flags;
+        ret = ssl->s3->flags;
         break;
     case 17:
         if (ssl->certs == 0 && (ssl->certs = sk_new(0)) == 0) {
@@ -218,11 +224,11 @@ s32 ssl3_ctrl(Ssl3CtrlSsl *ssl, s32 cmd, s32 larg, void *parg) {
 /* localdecomp:start func_L39_004C28F0 */
 extern s32 dhparams_dup(s32);
 extern s32 dh_generate_key(s32);
-extern void dh_free(s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-/* ssl3_replace_temp_dh: Duplicate params and generate a temporary DH key. Replace slot and
- * return 1 on success or zero. */
+/*
+ * Duplicate params and generate a temporary DH key. Replace slot and return 1 on success or zero.
+ */
 s32 ssl3_replace_temp_dh(s32 *slot, s32 params) {
     s32 key = dhparams_dup(params);
     if (key == 0 || dh_generate_key(key) == 0) {
@@ -241,8 +247,7 @@ s32 ssl3_replace_temp_dh(s32 *slot, s32 params) {
 extern s32 rsa_dup(s32);
 extern void rsa_free(s32);
 
-/* ssl3_replace_temp_rsa: Duplicate the RSA key from source into slot. Return 1 on success or
- * zero. */
+/* Duplicate the RSA key from source into slot. Return 1 on success or zero. */
 s32 ssl3_replace_temp_rsa(s32 *slot, s32 source) {
     s32 key = rsa_dup(source);
     if (key == 0) {
@@ -258,7 +263,6 @@ s32 ssl3_replace_temp_rsa(s32 *slot, s32 source) {
 /* localdecomp:end func_L39_004C2978 */
 
 /* localdecomp:start func_L39_004C29F0 */
-/* ssl3_ctx_ctrl (SSLeay 0.9.x s3_lib.c), as DNAS trimmed it */
 typedef struct {
     u8 pad0[0x20];
     s32 rsa_tmp;
@@ -283,8 +287,10 @@ extern s32 ssl_key_size(s32 *);
 extern s32 rsa_size(void *);
 extern s32 dh_size(void *);
 
-/* ssl3_ctx_ctrl: Process certificate and temporary key controls on ctx using cmd, larg and parg.
- * Return the command result. */
+/*
+ * Process certificate and temporary key controls on ctx using cmd, larg and parg. Return the
+ * command result. ssl3_ctx_ctrl (SSLeay 0.9.x s3_lib.c), as DNAS trimmed it.
+ */
 long ssl3_ctx_ctrl(Ssl3CtrlContext *ctx, s32 cmd, long larg, void *parg) {
     Ssl3CertSettings *cert;
     long i;
@@ -381,25 +387,20 @@ long ssl3_ctx_ctrl(Ssl3CtrlContext *ctx, s32 cmd, long larg, void *parg) {
 /* localdecomp:end func_L39_004C29F0 */
 
 /* localdecomp:start func_L39_004C2C10 */
-/* ssl3_get_cipher_by_char (OpenSSL 0.9.x s3_lib.c) */
-typedef struct {
-    s32 valid;
-    char *name;
-    u64 id;
-    u8 pad10[0x28 - 0x10];
-} Ssl3CipherEntry;
 
 extern s32 ssl3_sort_ciphers_once __attribute__((section(".data")));
-extern Ssl3CipherEntry *ssl3_sorted_ciphers[];
-extern Ssl3CipherEntry ssl3_cipher_table[];
+extern struct Ssl3CipherTable *ssl3_sorted_ciphers[];
+extern struct Ssl3CipherTable ssl3_cipher_table[];
 extern s32 D_L39_004C4130[];
 extern void mp_qsort(void *, s32, s32, void *);
 extern void *obj_bsearch(void *, void *, s32, s32, void *);
 
-/* ssl3_get_cipher_by_char: Look up the two bytes at bytes in the sorted SSLv3 cipher index.
- * Return a valid match or null. */
-Ssl3CipherEntry *ssl3_get_cipher_by_char(const u8 *bytes) {
-    Ssl3CipherEntry lookup, *probe = &lookup, **cpp;
+/*
+ * ssl3_get_cipher_by_char (OpenSSL 0.9.x s3_lib.c) Look up the two bytes at bytes in the sorted
+ * SSLv3 cipher index. Return a valid match or null.
+ */
+struct Ssl3CipherTable *ssl3_get_cipher_by_char(const u8 *bytes) {
+    struct Ssl3CipherTable lookup, *probe = &lookup, **cpp;
     u64 id;
     s32 i;
 
@@ -410,7 +411,7 @@ Ssl3CipherEntry *ssl3_get_cipher_by_char(const u8 *bytes) {
         }
         mp_qsort(ssl3_sorted_ciphers, 0x23, 4, D_L39_004C4130);
     }
-    id = 0x03000000L | ((u64)bytes[0] << 8) | (u64)bytes[1];
+    id = 0x03000000L | ((u64)bytes[0] << 8) | bytes[1];
     lookup.id = id;
     cpp = obj_bsearch(&probe, ssl3_sorted_ciphers, 0x23, 4, D_L39_004C4130);
     if (cpp == 0 || !(*cpp)->valid) {
@@ -426,7 +427,7 @@ typedef struct {
     s64 id;
 } Ssl3PutCipherRecord;
 
-/* ssl3_put_cipher: Encode cipher into out if supplied. Return 2 or zero for a non-SSLv3 ID. */
+/* Encode cipher into out if supplied. Return 2 or zero for a non-SSLv3 ID. */
 s32 ssl3_put_cipher(Ssl3PutCipherRecord *cipher, u8 *out) {
     if (out != 0) {
         s64 id = cipher->id;
@@ -460,8 +461,10 @@ extern s32 ssl3_send_alert(void *, s32, s32);
 extern s32 ssl3_dispatch_alert(void *);
 extern s32 ssl3_read_bytes(void *, s32, void *, s32);
 
-/* ssl3_shutdown: Send and receive close notifications for ssl as configured. Return 1 when done,
- * zero while incomplete or an I/O error. */
+/*
+ * Send and receive close notifications for ssl as configured. Return 1 when done, zero while
+ * incomplete or an I/O error.
+ */
 s32 ssl3_shutdown(Ssl3ShutdownSsl *ssl) {
     s32 ret;
 
@@ -519,8 +522,10 @@ extern s32 ssl3_check_renegotiation(void *);
 extern s32 ssl3_write_bytes(void *, s32, const void *, s32);
 extern s64 bio_ctrl(void *, s32, s32, void *);
 
-/* ssl3_write: Write len bytes of application data from buf through ssl, flushing delayed
- * handshake output. Return bytes written or an I/O status. */
+/*
+ * Write len bytes of application data from buf through ssl, flushing delayed handshake output.
+ * Return bytes written or an I/O status.
+ */
 s32 ssl3_write(Ssl3WriteSsl *ssl, const void *buf, s32 len) {
     s32 ret, n;
 
@@ -575,13 +580,12 @@ typedef struct {
     Ssl3ReadState *s3;
 } Ssl3ReadSsl;
 
-extern s32 *libc_context_slot(void);
-extern s32 ssl3_check_renegotiation(void *);
-extern s32 ssl3_read_bytes(void *, s32, void *, s32);
 extern long err_get_error(void);
 
-/* ssl3_read: Read up to len application bytes into buf from ssl. Retry across renegotiation and
- * return the count or I/O status. */
+/*
+ * Read up to len application bytes into buf from ssl. Retry across renegotiation and return the
+ * count or I/O status.
+ */
 s32 ssl3_read(Ssl3ReadSsl *ssl, void *buf, s32 len) {
     s32 ret;
 
@@ -622,8 +626,10 @@ typedef struct {
 
 extern void *mp_memcpy(void *, const void *, unsigned int);
 
-/* ssl3_peek: Copy up to len application bytes from ssl to buf without consuming them. Return the
- * count or read status. */
+/*
+ * Copy up to len application bytes from ssl to buf without consuming them. Return the count or
+ * read status.
+ */
 s32 ssl3_peek(Ssl3PeekSsl *ssl, u8 *buf, u32 len) {
     Ssl3PeekRecord *record = &ssl->s3->rrec;
     u32 n;

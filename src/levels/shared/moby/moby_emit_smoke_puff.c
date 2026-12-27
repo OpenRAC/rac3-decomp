@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_003DDB90 */
@@ -12,13 +13,13 @@ extern void particle_spawn_drift(void *, void *, s32, s32, s32, s32, s32, s32, f
 
 /* Emits a puff of drifting smoke-like particles from the moby: from class point 0 while
    animation 1 plays, otherwise from its bounding sphere center. */
-void moby_emit_smoke_puff(u8 *moby) {
+void moby_emit_smoke_puff(struct Moby *moby) {
     vu0_v4 position;
     vu0_v4 velocity;
     vu0_v4 jitter;
     s32 i;
 
-    if (moby[0x42] == 1) {
+    if (moby->prev_seq == 1) {
         moby_point_position(moby, 0, &position);
     } else {
         vec_scale(&position, moby, 0.0009765625f);

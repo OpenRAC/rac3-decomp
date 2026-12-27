@@ -1,16 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L19_0048D6D0 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 extern UnlockListEntry menu_unlock_any_rows_thran_us[];
 __asm__(".extern D_L19_002EED18, 16");
 extern unsigned popup_seen_bits_us[];
@@ -27,7 +20,7 @@ void menu_rows_refresh_unlocks_any_thran_us(void) {
     int j;
     int n;
     i = 0;
-    while (menu_unlock_any_rows_thran_us[i].a0) {
+    while (menu_unlock_any_rows_thran_us[i].unk_00) {
         switch (menu_unlock_any_rows_thran_us[i].kind) {
         case 0:
             menu_unlock_any_rows_thran_us[i].flag = (popup_seen_bits_us[menu_unlock_any_rows_thran_us[i].c >> 2] & (1 << (menu_unlock_any_rows_thran_us[i].c & 0x1F))) || challenge_mode_active();

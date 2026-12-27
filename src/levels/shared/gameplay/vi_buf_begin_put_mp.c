@@ -3,8 +3,28 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vi_buf_begin_put_mp.h"
+#include "structs/shared_gameplay_records.h"
 
-typedef struct { u32 data; u32 tags; s32 block_count; s32 read_index; s32 queued_blocks; s32 pending_bytes; s32 f18; u32 saved_in_madr; u32 saved_in_tadr; u32 saved_in_qwc; u32 saved_in_chcr; u32 saved_out_madr; u32 saved_out_qwc; u32 saved_out_chcr; u32 saved_ipu_bp; u32 saved_ipu_ctrl; s32 sema; s32 active; } ViBufMp;
+typedef struct {
+    /* 0x00 */ u32 data;
+    /* 0x04 */ u32 tags;
+    /* 0x08 */ s32 block_count;
+    /* 0x0C */ s32 read_index;
+    /* 0x10 */ s32 queued_blocks;
+    /* 0x14 */ s32 pending_bytes;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u32 saved_in_madr;
+    /* 0x20 */ u32 saved_in_tadr;
+    /* 0x24 */ u32 saved_in_qwc;
+    /* 0x28 */ u32 saved_in_chcr;
+    /* 0x2C */ u32 saved_out_madr;
+    /* 0x30 */ u32 saved_out_qwc;
+    /* 0x34 */ u32 saved_out_chcr;
+    /* 0x38 */ u32 saved_ipu_bp;
+    /* 0x3C */ u32 saved_ipu_ctrl;
+    /* 0x40 */ s32 sema;
+    /* 0x44 */ s32 active;
+} ViBufMp;
 
 extern s32 mp_wait_sema(s32 a0);
 extern void mp_signal_sema(s32 a0);
@@ -15,37 +35,36 @@ extern void dma_ipu_from_set_chcr_mp(s32);
 
 /* Returns, as up to two pointer and length pairs, the free space of the video input buffer,
    keeping two blocks in reserve. */
-void vi_buf_begin_put_mp(s32 *vi_buf, s32 *first_ptr, s32 *first_len, s32 *second_ptr, s32 *second_len) {
+void vi_buf_begin_put_mp(struct ViBufBeginRecord *vi_buf, s32 *first_ptr, s32 *first_len, s32 *second_ptr, s32 *second_len) {
     s32 write_pos, free_bytes;
-    mp_wait_sema(vi_buf[16]);
-    free_bytes = (s32)((long)vi_buf[2] - (long)(vi_buf[4]+2)) * 2048 - vi_buf[5];
-    write_pos = ((vi_buf[3] + vi_buf[4]) * 2048 + vi_buf[5]) % vi_buf[6];
-    if (free_bytes <= vi_buf[6]-write_pos) {
-        *first_ptr = vi_buf[0]+write_pos;
+    mp_wait_sema(vi_buf->unk_40);
+    free_bytes = (s32)(vi_buf->unk_08 - (long)(vi_buf->unk_10+2)) * 2048 - vi_buf->unk_14;
+    write_pos = ((vi_buf->unk_0C + vi_buf->unk_10) * 2048 + vi_buf->unk_14) % vi_buf->unk_18;
+    if (free_bytes <= vi_buf->unk_18-write_pos) {
+        *first_ptr = vi_buf->unk_00+write_pos;
         *first_len = free_bytes;
         *second_ptr = 0;
         *second_len = 0;
     } else {
-        *first_ptr = vi_buf[0]+write_pos;
-        *first_len = vi_buf[6]-write_pos;
-        *second_ptr = vi_buf[0];
-        *second_len = free_bytes - (vi_buf[6]-write_pos);
+        *first_ptr = vi_buf->unk_00+write_pos;
+        *first_len = vi_buf->unk_18-write_pos;
+        *second_ptr = vi_buf->unk_00;
+        *second_len = free_bytes - (vi_buf->unk_18-write_pos);
     }
-    mp_signal_sema(vi_buf[16]);
+    mp_signal_sema(vi_buf->unk_40);
 }
 /* localdecomp:end func_L39_006098A8 */
 
 /* localdecomp:start func_L39_00609998 */
 extern s32 mp_wait_sema(s32);
-extern s32 mp_wait_sema(s32 a0);
 
 /* from rac2-decomp's func_00350B70, renamed */
 /* Commits bytes written into the video input buffer, under its semaphore. */
-void vi_buf_end_put_mp(u8 *vi_buf, s32 bytes) {
-    mp_wait_sema(*(s32 *)(vi_buf+0x40));
-    *(s32 *)(vi_buf+0x14) += (s32)bytes;
-    *(long *)(vi_buf+0x48) = (long)bytes + *(long *)(vi_buf+0x48);
-    mp_signal_sema(*(s32 *)(vi_buf+0x40));
+void vi_buf_end_put_mp(struct ViBufEndRecord *vi_buf, s32 bytes) {
+    mp_wait_sema(vi_buf->unk_40);
+    vi_buf->unk_14 += bytes;
+    vi_buf->unk_48 = bytes + vi_buf->unk_48;
+    mp_signal_sema(vi_buf->unk_40);
 }
 /* localdecomp:end func_L39_00609998 */
 
@@ -112,32 +131,32 @@ s32 vi_buf_add_dma_mp(ViBufMp *vi_buf) {
 
 /* Stops the IPU's DMA channels and saves their registers and the IPU's state in the buffer, so
    that `vi_buf_restart_dma_mp` can resume. Returns 1. */
-int func_L39_00609BD8(int *vi_buf)
+int vi_buf_stop_dma_mp(struct ClassL39_00609bd8ViBuf *vi_buf)
 {
-    mp_wait_sema(vi_buf[16]);
-    vi_buf[17] = 0;
+    mp_wait_sema(vi_buf->unk_40);
+    vi_buf->unk_44 = 0;
     dma_ipu_to_set_chcr_mp(5);
-    vi_buf[7] = *(volatile int *)0x1000B410;
-    vi_buf[8] = *(volatile int *)0x1000B430;
-    vi_buf[9] = *(volatile int *)0x1000B420;
-    vi_buf[10] = *(volatile int *)0x1000B400;
+    vi_buf->unk_1C = *(volatile int *)0x1000B410;
+    vi_buf->unk_20 = *(volatile int *)0x1000B430;
+    vi_buf->unk_24 = *(volatile int *)0x1000B420;
+    vi_buf->unk_28 = *(volatile int *)0x1000B400;
     if (*(volatile int *)0x10002010 & 0xF0)
         while (*(volatile int *)0x10002010 & 0xF0)
             ;
     dma_ipu_from_set_chcr_mp(0);
-    vi_buf[11] = *(volatile int *)0x1000B010;
-    vi_buf[12] = *(volatile int *)0x1000B020;
-    vi_buf[13] = *(volatile int *)0x1000B000;
-    vi_buf[14] = *(volatile int *)0x10002020;
-    vi_buf[15] = *(volatile int *)0x10002010;
-    mp_signal_sema(vi_buf[16]);
+    vi_buf->unk_2C = *(volatile int *)0x1000B010;
+    vi_buf->unk_30 = *(volatile int *)0x1000B020;
+    vi_buf->unk_34 = *(volatile int *)0x1000B000;
+    vi_buf->unk_38 = *(volatile int *)0x10002020;
+    vi_buf->unk_3C = *(volatile int *)0x10002010;
+    mp_signal_sema(vi_buf->unk_40);
     return 1;
 }
 /* localdecomp:end func_L39_00609BD8 */
 
 /* localdecomp:start func_L39_00609CE8 */
 extern s32 vi_buf_dma_index();
-/* Resumes decoding after func_L39_00609BD8: rewinds the input DMA by the data the IPU had
+/* Resumes decoding after `vi_buf_stop_dma_mp`: rewinds the input DMA by the data the IPU had
    buffered but not decoded, then restores both DMA channels and the IPU bit position. Returns 1. */
 s32 vi_buf_restart_dma_mp(ViBufMp *vi_buf) {
     u32 saved_bp = vi_buf->saved_ipu_bp;
@@ -205,16 +224,15 @@ s32 vi_buf_restart_dma_mp(ViBufMp *vi_buf) {
 /* localdecomp:end func_L39_00609CE8 */
 
 /* localdecomp:start func_L39_00609FF8 */
-extern void dma_ipu_to_set_chcr_mp(s32);
 extern void mp_delete_sema(s32);
 /* Shuts down the video input buffer: stops the IPU input DMA and deletes its semaphore. Returns
    1. */
-s32 vi_buf_delete_mp(u8 *vi_buf) {
+s32 vi_buf_delete_mp(struct ViBufFlushViBuf *vi_buf) {
     dma_ipu_to_set_chcr_mp(5);
     *(volatile u32 *)0x1000B420 = 0;
     *(volatile u32 *)0x1000B410 = 0;
     *(volatile u32 *)0x1000B430 = 0;
-    mp_delete_sema(*(s32 *)(vi_buf + 0x40));
+    mp_delete_sema(vi_buf->unk_40);
     return 1;
 }
 /* localdecomp:end func_L39_00609FF8 */
@@ -222,25 +240,23 @@ s32 vi_buf_delete_mp(u8 *vi_buf) {
 /* localdecomp:start func_L39_0060A050 */
 /* Returns the number of bytes held in the video input buffer: whole queued blocks plus the
    pending bytes. */
-s32 vi_buf_count_mp(void *vi_buf) {
+s32 vi_buf_count_mp(struct ViBufCountRecord3 *vi_buf) {
     s32 bytes;
 
-    mp_wait_sema((*(s32 *)((u8 *)vi_buf + 0x40)));
-    bytes = ((*(s32 *)((u8 *)vi_buf + 0x10)) << 0xB) + (*(s32 *)((u8 *)vi_buf + 0x14));
-    mp_signal_sema((*(s32 *)((u8 *)vi_buf + 0x40)));
+    mp_wait_sema((vi_buf->unk_40));
+    bytes = ((vi_buf->unk_10) << 0xB) + (vi_buf->unk_14);
+    mp_signal_sema((vi_buf->unk_40));
     return bytes;
 }
 /* localdecomp:end func_L39_0060A050 */
 
 /* localdecomp:start func_L39_0060A0A0 */
-extern s32 mp_wait_sema(s32);
-extern s32 mp_wait_sema(s32 a0);
 
 /* from rac2-decomp's func_003512B8, renamed */
 /* Rounds the pending byte count up to a whole 2 KB block so that the last data can be sent. */
-void vi_buf_flush_mp(u8 *vi_buf) {
-    mp_wait_sema(*(s32 *)(vi_buf + 0x40));
-    *(s32 *)(vi_buf + 0x14) = (*(s32 *)(vi_buf + 0x14) + 0x7ff) / 0x800 * 0x800;
-    mp_signal_sema(*(s32 *)(vi_buf + 0x40));
+void vi_buf_flush_mp(struct ViBufFlushViBuf *vi_buf) {
+    mp_wait_sema(vi_buf->unk_40);
+    vi_buf->unk_14 = (vi_buf->unk_14 + 0x7ff) / 0x800 * 0x800;
+    mp_signal_sema(vi_buf->unk_40);
 }
 /* localdecomp:end func_L39_0060A0A0 */

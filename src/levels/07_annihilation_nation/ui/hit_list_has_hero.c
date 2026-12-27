@@ -3,6 +3,11 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/ui/hit_list_has_hero.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "vu0.h"
+#include "structs/annihilation_nation_records.h"
 
 /* declared by functions of L07_003CDE48.c, which this file was cut from */
 extern int hit_list_has_hero(int n);
@@ -36,39 +41,38 @@ void vec_distance_xy(void *, s32);
 
 /* Returns the ground-plane distance from the moby to the point at 0x130 of its private data (its
    target). */
-void moby_target_distance_xy(void *moby) {
-    vec_distance_xy(moby + 0x10, (*(s32 *)((u8 *)moby + 0x68)) + 0x130);
+void moby_target_distance_xy(struct Moby *moby) {
+    vec_distance_xy(&moby->position, ((s32)moby->pvar) + 0x130);
 }
 /* localdecomp:end func_L07_003CE2F8 */
 
 /* localdecomp:start func_L07_003CE320 */
 /* Empties the blade trail. */
-void blade_trail_reset(void *moby) {
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
-    vars[0x408] = 0;
-    vars[0x409] = 0;
+void blade_trail_reset(struct Moby *moby) {
+    struct BladeVars *vars = moby->pvar;
+    vars->unk_408 = 0;
+    vars->count = 0;
 }
 /* localdecomp:end func_L07_003CE320 */
 
 /* localdecomp:start func_L07_003CE330 */
-typedef int Q_3CE330 __attribute__((mode(TI)));
 
-static __inline__ void copy_3CE330(Q_3CE330 *d, Q_3CE330 *s) {
+static __inline__ void copy_3CE330(vu0_q *d, vu0_q *s) {
     *d = *s;
 }
 
 typedef struct {
     u8 pad0[0x2C0];
-    Q_3CE330 a[10];
-    Q_3CE330 b[10];
+    vu0_q a[10];
+    vu0_q b[10];
     u8 pad400[0x8];
     u8 head;
     u8 count;
 } BladeBotTrailVars;
 
 /* Appends the blade's two end points to the trail, a ring buffer of 10 samples. */
-void blade_trail_push(u8 *moby, Q_3CE330 *base, Q_3CE330 *tip) {
-    BladeBotTrailVars *vars = *(BladeBotTrailVars **)(moby + 0x68);
+void blade_trail_push(struct Moby *moby, vu0_q *base, vu0_q *tip) {
+    BladeBotTrailVars *vars = moby->pvar;
     int slot;
 
     vars->count++;
@@ -83,10 +87,9 @@ void blade_trail_push(u8 *moby, Q_3CE330 *base, Q_3CE330 *tip) {
 /* localdecomp:end func_L07_003CE330 */
 
 /* localdecomp:start func_L07_003CE3A8 */
-typedef int Q_3CE3A8 __attribute__((mode(TI)));
 extern void moby_point_position(void *, s32, void *);
 extern void fx_beam(void *, void *, s32, s32, f32, f32, u32, u32, u32, u32, f32);
-extern void blade_trail_push(u8 *, Q_3CE3A8 *, Q_3CE3A8 *);
+extern void blade_trail_push(struct Moby *, vu0_q *, vu0_q *);
 extern s32 byte_lerp(s32, s32);
 extern void ribbon_l07_trail_draw(void *, void *, s32, s32, s32, u32, u32);
 
@@ -97,43 +100,45 @@ static __inline__ u32 pack_3CE3A8(s32 red, s32 blue, u32 alpha) {
 
 /* Draw callback for the robot's two blades: two beam layers each, plus a fading trail behind the
    first blade while the trail is on. */
-void blade_bot_blades_draw(u8 *moby) {
-    Q_3CE3A8 base, tip;
-    u8 *vars = *(u8 **)(moby + 0x68);
+void blade_bot_blades_draw(struct Moby *moby) {
+    vu0_q base, tip;
+    struct BladeVars *vars = moby->pvar;
     f32 width, glow_size, core_size;
     u32 color, trail_color;
     s32 r, g, bl;
 
-    if (*(u16 *)(moby + 0x34) & 1) return;
+    if (moby->mode_flags & 1) return;
     width = 0.75f;
     moby_point_position(moby, 0, &base);
     glow_size = 0.08f;
     moby_point_position(moby, 1, &tip);
     core_size = 0.025f;
-    color = pack_3CE3A8(vars[0x41D], vars[0x41F], 0x7F000000);
-    fx_beam(&base, &tip, 14, 1, glow_size, width, color, color, color, color, *(f32 *)(vars + 0x400));
-    fx_beam(&base, &tip, 14, 1, core_size, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, *(f32 *)(vars + 0x400));
-    if (vars[0x407]) {
+    color = pack_3CE3A8(vars->target_41D, vars->blue, 0x7F000000);
+    fx_beam(&base, &tip, 14, 1, glow_size, width, color, color, color, color, vars->unk_400);
+    fx_beam(&base, &tip, 14, 1, core_size, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, vars->unk_400);
+    if (vars->unk_407) {
         blade_trail_push(moby, &base, &tip);
-        trail_color = pack_3CE3A8(vars[0x41D], vars[0x41F], 0x40000000);
-        r = byte_lerp(vars[0x41D], 128);
-        g = byte_lerp(vars[0x41E], 128);
-        bl = byte_lerp(vars[0x41F], 128);
-        ribbon_l07_trail_draw(vars + 0x2C0, vars + 0x360, vars[0x409], vars[0x408], vars[0x40A] + 100, trail_color, (bl << 16) | (g << 8) | r);
+        trail_color = pack_3CE3A8(vars->target_41D, vars->blue, 0x40000000);
+        r = byte_lerp(vars->target_41D, 128);
+        g = byte_lerp(vars->target_41E, 128);
+        bl = byte_lerp(vars->blue, 128);
+        ribbon_l07_trail_draw(vars->edge_a, vars->edge_b, vars->count, vars->unk_408, vars->unk_40A + 100, trail_color, (bl << 16) | (g << 8) | r);
     }
     moby_point_position(moby, 2, &base);
     moby_point_position(moby, 3, &tip);
-    fx_beam(&base, &tip, 14, 1, glow_size, width, color, color, color, color, *(f32 *)(vars + 0x400));
-    fx_beam(&base, &tip, 14, 1, core_size, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, *(f32 *)(vars + 0x400));
+    fx_beam(&base, &tip, 14, 1, glow_size, width, color, color, color, color, vars->unk_400);
+    fx_beam(&base, &tip, 14, 1, core_size, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, vars->unk_400);
 }
 /* localdecomp:end func_L07_003CE3A8 */
 
 /* localdecomp:start func_L07_003CE618 */
-typedef struct { f32 xyz[3]; f32 other[3]; } RibbonVertexPair;
-typedef struct { f32 x, y, z, w; } RibbonTexCoord;
+typedef struct {
+    /* 0x00 */ f32 xyz[3];
+    /* 0x0C */ f32 other[3];
+} RibbonVertexPair;
 extern RibbonVertexPair ribbon_l07_vertices[];
 extern u32 ribbon_l07_colors[][2];
-extern RibbonTexCoord ribbon_l07_tex_coords[];
+extern Vec4f ribbon_l07_tex_coords[];
 extern f32 ribbon_l07_segment_lengths[] __attribute__((section(".sdata")));
 extern void fx_strip_vu1_setup(void);
 extern long fx_tex0(s32);
@@ -199,23 +204,23 @@ extern s32 annihilation_last_group_id;
 
 /* Returns the robot's place in its group's attack queue, giving it one if it has none. As
    written it compares only its own empty slot, so a new place is always 0. */
-s32 attack_queue_join(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    s32 slot = *(s32 *)(vars + 0x418);
+s32 attack_queue_join(struct Moby *moby) {
+    struct BladeBotVars *vars = moby->pvar;
+    s32 slot = vars->unk_418;
     s32 t;
     s32 best;
     u16 *member;
-    u8 *other;
+    struct Moby *other;
 
     if (slot != -1) return slot;
     best = -1;
-    member = annihilation_group_members[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= annihilation_last_group_id && member != 0 &&
-           ((s16)member[-1] >= 0 || member == annihilation_group_members[moby[0x21]])) {
+    member = annihilation_group_members[moby->group];
+    while (moby->group != 0xFF && moby->group <= annihilation_last_group_id && member != 0 &&
+           ((s16)member[-1] >= 0 || member == annihilation_group_members[moby->group])) {
         other = annihilation_moby_base + ((*member & 0x7FFF) << 8);
         if (other == 0) break;
-        if (other != moby && *(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA) && other[0x20] != 1) {
-            t = *(s32 *)(vars + 0x418);
+        if (other != moby && other->oclass == moby->oclass && other->state != 1) {
+            t = vars->unk_418;
             if (best < t) best = t;
         }
         member++;
@@ -225,40 +230,37 @@ s32 attack_queue_join(u8 *moby) {
 /* localdecomp:end func_L07_003CE858 */
 
 /* localdecomp:start func_L07_003CE940 */
-extern u16 *annihilation_group_members[];
-extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
-extern s32 annihilation_last_group_id;
 
 /* Gives up the robot's place in the attack queue, setting its slot to -1. */
-void attack_queue_leave(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    s32 slot = *(s32 *)(vars + 0x418);
+void attack_queue_leave(struct Moby *moby) {
+    struct BladeBotVars *vars = moby->pvar;
+    s32 slot = vars->unk_418;
     s32 t;
     u16 *member;
-    u8 *other;
+    struct Moby *other;
     if (slot == -1) return;
-    member = annihilation_group_members[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= annihilation_last_group_id && member != 0 &&
-           ((s16)member[-1] >= 0 || member == annihilation_group_members[moby[0x21]])) {
+    member = annihilation_group_members[moby->group];
+    while (moby->group != 0xFF && moby->group <= annihilation_last_group_id && member != 0 &&
+           ((s16)member[-1] >= 0 || member == annihilation_group_members[moby->group])) {
         other = annihilation_moby_base + ((*member & 0x7FFF) << 8);
         if (other == 0) break;
-        if (other != moby && *(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA) && other[0x20] != 1) {
-            t = *(s32 *)(vars + 0x418);
-            if (t != -1 && t >= slot) *(s32 *)(vars + 0x418) = t - 1;
+        if (other != moby && other->oclass == moby->oclass && other->state != 1) {
+            t = vars->unk_418;
+            if (t != -1 && t >= slot) vars->unk_418 = t - 1;
         }
         member++;
     }
-    *(s32 *)(vars + 0x418) = -1;
+    vars->unk_418 = -1;
 }
 /* localdecomp:end func_L07_003CE940 */
 
 /* localdecomp:start func_L07_003CEA38 */
 /* Returns 1 if the robot holds the front place (0) in the attack queue. */
-s32 attack_queue_is_first(void *moby) {
+s32 attack_queue_is_first(struct Moby *moby) {
     s32 slot;
 
-    slot = *(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x418);
+    slot = ((struct AttackQueueIsFirstVars *)moby->pvar)->unk_418;
     if (slot == -1) {
         return 0;
     }
@@ -267,32 +269,29 @@ s32 attack_queue_is_first(void *moby) {
 /* localdecomp:end func_L07_003CEA38 */
 
 /* localdecomp:start func_L07_003CEA60 */
-extern u16 *annihilation_group_members[];
-extern u8 *annihilation_moby_base;
 __asm__(".extern D_L07_001DF41C, 16");
-extern s32 annihilation_last_group_id;
 /* Works out the angle around the target that the robot should move to, leaning away from the
    nearer of the other group members on either side. */
-void attack_spread_angle(u8 *moby)
+void attack_spread_angle(struct Moby *moby)
 {
     extern f32 fast_atan2(f32, f32);
     extern f32 angle_make_positive(f32);
     extern f32 angle_add(f32, f32);
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct BladeBotVars *vars = moby->pvar;
     u16 *member;
-    u8 *other;
+    struct Moby *other;
     f32 gap_ccw = 100.0f, gap_cw = 100.0f;
     f32 angle, delta, a, b;
-    *(f32 *)(vars + 0x414) = fast_atan2(*(f32 *)(moby+0x10)-*(f32 *)(vars+0x130), *(f32 *)(moby+0x14)-*(f32 *)(vars+0x134));
-    angle = angle_make_positive(*(f32 *)(vars+0x414));
-    if (moby[0x21] != 0xFF) {
-        member = annihilation_group_members[moby[0x21]];
-        while (moby[0x21] != 0xFF && moby[0x21] <= annihilation_last_group_id && member != 0 &&
-               ((s16)member[-1] >= 0 || member == annihilation_group_members[moby[0x21]])) {
+    vars->unk_414 = fast_atan2(moby->position.x-vars->centre.x, moby->position.y-vars->centre.y);
+    angle = angle_make_positive(vars->unk_414);
+    if (moby->group != 0xFF) {
+        member = annihilation_group_members[moby->group];
+        while (moby->group != 0xFF && moby->group <= annihilation_last_group_id && member != 0 &&
+               ((s16)member[-1] >= 0 || member == annihilation_group_members[moby->group])) {
             other = annihilation_moby_base + ((*member & 0x7FFF) << 8);
             if (other == 0) break;
-            if (other != moby && *(s16 *)(other+0xAA) == *(s16 *)(moby+0xAA) && other[0x20] != 1) {
-                delta = angle - angle_make_positive(*(f32 *)(*(u8 **)(other+0x68)+0x414));
+            if (other != moby && other->oclass == moby->oclass && other->state != 1) {
+                delta = angle - angle_make_positive(((struct AttackQueueIsFirstVars *)other->pvar)->unk_414);
                 a = angle_make_positive(delta);
                 b = angle_make_positive(-delta);
                 if (a < gap_ccw) gap_ccw = a;
@@ -300,8 +299,8 @@ void attack_spread_angle(u8 *moby)
             }
             member++;
         }
-        if (gap_ccw > 10.0f) *(f32 *)(vars+0x410) = *(f32 *)(vars+0x414);
-        else *(f32 *)(vars+0x410) = angle_add(*(f32 *)(vars+0x414), (gap_cw-gap_ccw)*0.5f);
-    } else *(f32 *)(vars+0x410) = *(f32 *)(vars+0x414);
+        if (gap_ccw > 10.0f) vars->unk_410 = vars->unk_414;
+        else vars->unk_410 = angle_add(vars->unk_414, (gap_cw-gap_ccw)*0.5f);
+    } else vars->unk_410 = vars->unk_414;
 }
 /* localdecomp:end func_L07_003CEA60 */

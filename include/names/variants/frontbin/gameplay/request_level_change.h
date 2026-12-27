@@ -6,7 +6,5 @@
 #define memory_card_state D_00142430_00392DF0
 #undef overlay_message_flags
 #define overlay_message_flags D_001D4CEC_00392DF0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

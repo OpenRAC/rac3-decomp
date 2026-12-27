@@ -2,18 +2,20 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "names/variants/levels/39_multiplayer_menu/gameplay/inet_aton.h"
 
 /* localdecomp:start func_L39_00518C30 */
 /*
- * inet_aton: Parses a dotted IPv4 address string into *addr in network byte order. It accepts
- * the BSD forms a.b.c.d, a.b.c, a.b and a, where the last part fills the remaining bytes; each
- * part is read with strtoul_r (`dnas_strtoul_r`), so it may be hex or octal. Returns 1 on
- * success and 0 for a bad string or a part out of range. The value is byte swapped with htonl
- * (`byte_swap_u32`) before it is stored; *addr is untouched when addr is 0.
+ * It accepts the BSD forms a.b.c.d, a.b.c, a.b and a, where the last part fills the remaining
+ * bytes; each part is read with strtoul_r (`dnas_strtoul_r`), so it may be hex or octal.
  */
 extern u32 dnas_strtoul_r(const char *nptr, char **endptr, s32 base, s32 *parse_err);
 extern u32 byte_swap_u32(u32 x);
 
+/*
+ * Reads an IP address from text, in all its forms. Returns 0 if the text is not one. Parses a
+ * dotted IPv4 address string into *addr in network byte order.
+ */
 s32 inet_aton(const char *cp, u32 *addr) {
     u32 value;
     u32 parts[4];
@@ -85,12 +87,6 @@ LINKER_REMNANT("asm/levels", func_L39_00518E38);
 LINKER_REMNANT("asm/levels", func_L39_00518E40);
 
 /* localdecomp:start func_L39_00518E48 */
-/*
- * inet_ntoa: Formats the IPv4 address given as arg0 (s32, network byte order) as dotted text
- * and returns a pointer to a static 18-byte buffer (`inet_ntoa_buffer`), as BSD inet_ntoa does. The
- * buffer is first filled from a template (`inet_ntoa_template`), then inet_ntop (`inet_ntop`)
- * writes the text with family 2 (AF_INET) and size 0x12.
- */
 typedef struct InetNtoaText {
     long text_lo;
     long text_mid;
@@ -101,6 +97,13 @@ extern InetNtoaText inet_ntoa_template;
 extern InetNtoaText inet_ntoa_buffer;
 extern void *inet_ntop(s32, s32 *, InetNtoaText *, s32);
 
+/*
+ * Returns an IP address as text, in a buffer that the next call uses again. Formats the IPv4
+ * address given as arg0 (s32, network byte order) as dotted text and returns a pointer to a static
+ * 18-byte buffer (`inet_ntoa_buffer`), as BSD inet_ntoa does. The buffer is first filled from a
+ * template (`inet_ntoa_template`), then inet_ntop (`inet_ntop`) writes the text with family 2
+ * (AF_INET) and size 0x12.
+ */
 InetNtoaText *inet_ntoa(s32 addr) {
     s32 addr_copy = addr;
     inet_ntoa_buffer.text_lo = inet_ntoa_template.text_lo;
@@ -113,14 +116,14 @@ InetNtoaText *inet_ntoa(s32 addr) {
 
 /* localdecomp:start func_L39_00518EA8 */
 /*
- * inet_ntop: Converts a binary address to text. Only family a0 == 2 (AF_INET) is supported and
- * goes to inet_ntop4 (`inet_ntop4`); any other family sets errno to 0x6A (EAFNOSUPPORT)
- * and returns 0. src is the address bytes, dst the output buffer and size its size.
+ * Only family a0 == 2 (AF_INET) is supported and goes to inet_ntop4 (`inet_ntop4`); any other
+ * family sets errno to 0x6A (EAFNOSUPPORT) and returns 0. src is the address bytes, dst the output
+ * buffer and size its size.
  */
 struct InetNtoaText;
 extern void *inet_ntop4(u8 *, void *, u32);
 extern s32 *net_errno_ptr(void);
-extern s32 func_L39_00518FD0(void);
+extern s32 overlay_screen_get_type(void);
 extern s32 *libc_context_slot(void);
 /* Converts a binary address to text. Only family 2 (AF_INET) is supported and goes to inet_ntop4
    (`inet_ntop4`); any other family sets errno to 0x6A (EAFNOSUPPORT) and returns 0.
@@ -132,7 +135,7 @@ void *inet_ntop(s32 family, s32 *src, struct InetNtoaText *dst, s32 size) {
         return inet_ntop4((u8 *)src, dst, size);
     }
     *net_errno_ptr() = 0x6A;
-    if (func_L39_00518FD0() != 0) {
+    if (overlay_screen_get_type() != 0) {
         errno_global = libc_context_slot();
         *errno_global = *net_errno_ptr();
     }
@@ -142,14 +145,13 @@ void *inet_ntop(s32 family, s32 *src, struct InetNtoaText *dst, s32 size) {
 
 /* localdecomp:start func_L39_00518F20 */
 /*
- * inet_ntop4: Writes the four bytes at a0 into dst (a1) as dotted decimal text through snprintf
- * (`debug_snprintf`, 16 bytes, format string `inet_ntop4_format`) and returns dst. If the text does not fit
- * in size (a2) it sets errno to 0x1C (ENOSPC) and returns 0.
+ * Writes the four bytes at a0 into dst (a1) as dotted decimal text through snprintf
+ * (`debug_snprintf`, 16 bytes, format string `inet_ntop4_format`) and returns dst.
  */
 extern s32 inet_ntop4_format[];
 s32 debug_snprintf(void *, s32, void *, s32, s32, s32, s32);
 s32 *net_errno_ptr(void);
-s32 func_L39_00518FD0(void);
+s32 overlay_screen_get_type(void);
 s32 *libc_context_slot(void);
 s32 mp_strcpy(void *, void *);
 
@@ -161,7 +163,7 @@ void *inet_ntop4(u8 *src, void *dst, u32 size) {
     s32 *errno_global;
     if (size < debug_snprintf(text, 16, inet_ntop4_format, src[0], src[1], src[2], src[3])) {
         *net_errno_ptr() = 0x1C;
-        if (func_L39_00518FD0() != 0) {
+        if (overlay_screen_get_type() != 0) {
             errno_global = libc_context_slot();
             *errno_global = *net_errno_ptr();
         }

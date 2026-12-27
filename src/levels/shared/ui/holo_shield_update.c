@@ -9,39 +9,26 @@
 #include "names/levels/single/d_l01_001eaa00.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/ui/holo_shield_update.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/shared_ui_records.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
+#include "structs/ui_types.h"
+#include "structs/globals_network.h"
 
-/* declared by functions of L01_003778D0.c, which this file was cut from */
-typedef struct { s32 w[0x2900 / 4]; } Hw_374790;
-typedef struct OpenRiftMoby OpenRiftMoby;
-typedef struct {
-    u8 pad0[0x54];
-    OpenRiftMoby *w54;
-} S_3738B0m;
-struct OpenRiftMoby {
-    u8 pad0[0x10];
-    f32 pos[4];
-    u8 pad20[0x68 - 0x20];
-    S_3738B0m *p68;
-};
-extern OpenRiftMoby *open_rifts;
 
 /* localdecomp:start func_L01_00377C38 */
-typedef int q128_77C38 __attribute__((mode(TI)));
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } HoloShieldVec4;
 #include "structs/weapon.h"
 extern struct WeaponRow weapon_table_l01[];
 extern u8 item_weapon_rows[];
 extern u8 camera_position[];
 extern u8 sound_slots_base[];
-extern u8 hero[];
-typedef struct {
-    u8 pad0[0x18];
-    u8 *f18;
-    u8 pad1[4];
-    u8 f20[1];
-} CollisionResult;
-extern CollisionResult coll_result;
+extern struct Hero hero;
+extern struct CollResult coll_result;
 extern u8 light_slots[];
 extern u8 game_camera[];
 extern u8 hero_position[];
@@ -50,11 +37,13 @@ extern u8 *particle_type_textures[];
 extern s32 level_custom_gravity;
 extern s32 hero_max_health[4];
 extern s32 ball_touched_mobys[];
+
+
 /* Updates a Holo Shield in the world. State 0 flies until it hits something, 1 takes one of the
    four shield slots, 2 unfolds the wall, 3 stands, 4 reacts to a hit (using up durability and
    giving XP to the glove), and 5 folds away. The glove's level adds sparks, bolts and pulses. It
    ends by queuing the model's bounds update. */
-void holo_shield_update(u8 *obj) {
+void holo_shield_update(struct Moby *obj) {
     extern void blob_shadow_add(f32);
     extern void vec_set_length(f32, void *, void *);
     extern f32 vec_distance_squared(void *, void *);
@@ -108,39 +97,39 @@ void holo_shield_update(u8 *obj) {
     extern void holo_shield_flight_draw(void);
     extern void holo_wall_draw_v3(void);
     extern void holo_wall_draw_v1(void);
-    extern void func_L01_0037A880(void);
+    extern void holo_hit_draw_v1(void);
     extern void holo_hit_draw_v3(void);
     extern void holo_fold_draw_v3(void);
     extern void holo_fold_draw_v1(void);
     extern void holo_links_update(void *);
     extern void holo_drain_update(void);
     s32 level;
-    HoloShieldVec4 old_pos, p10, p20, p30, p40, hit[3];
-    u8 *enemy;
+    Vec4f old_pos, p10, p20, p30, p40, hit[3];
+    struct Moby *enemy;
     f32 *enemy_record;
-    u8 *pvars;
+    struct HoloVars *pvars;
     u8 *ratchet;
-    u8 *ht1;
-    u8 *ht2;
-    u8 *hero_base;
-    u8 *hero_base2;
-    u8 *camera;
-    u8 *hero_base3;
-    u8 *camera3;
-    u8 *xp;
-    u8 *hit_moby;
+    struct Moby *ht1;
+    struct Moby *ht2;
+    struct Hero *hero_base;
+    struct Hero *hero_base2;
+    struct GameCameraMp *camera;
+    struct Hero *hero_base3;
+    struct GameCameraMp *camera3;
+    struct ItemXpRecord *xp;
+    struct Moby *hit_moby;
     u8 *cls;
     u8 *particle;
     f32 x, y, z, a, rr, rr2;
     s32 n, i, j, k, weapon_row, life, rint, r1, r2, count, skip_8598;
     s32 tint;
-    u8 *hl;
-    u8 *hx;
+    struct Hero *hl;
+    struct Hero *hx;
     u8 *pp, *pq;
     s32 idx_c4, idx_d;
     u32 spark_colour;
     u32 hit_spark_colour;
-    u8 *nearby;
+    struct HoloShieldNearby *nearby;
     s32 i_b1;
     f32 *nearby_record;
     s32 nearby_count;
@@ -161,124 +150,124 @@ void holo_shield_update(u8 *obj) {
     s32 n_c5;
     u8 *prt_c2;
 
-    pvars = *(u8 **)(obj + 0x68);
+    pvars = obj->pvar;
     weapon_row = item_weapon_rows[0x67];
     level = weapon_table_l01[weapon_row].level;
     blob_shadow_add(0.7f);
     if (hero_ground_carry_check() != 0) {
-        carry_pose_unless_flag(obj + 0x10, obj + 0x10, obj + 0xF0, obj + 0xF0);
-        mat3_from_euler_vu0(obj + 0xC0, obj + 0xF0);
-        vec_set_length(*(f32 *)(pvars + 0x18), obj + 0xD0, obj + 0xD0);
-        vec_set_length(*(f32 *)(pvars + 0x1C), obj + 0xE0, obj + 0xE0);
+        carry_pose_unless_flag(&obj->position, &obj->position, &obj->rotation, &obj->rotation);
+        mat3_from_euler_vu0(&obj->matrix[0], &obj->rotation);
+        vec_set_length(pvars->unk_18, &obj->matrix[1], &obj->matrix[1]);
+        vec_set_length(pvars->unk_1C, &obj->matrix[2], &obj->matrix[2]);
     }
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
-        *(q128_77C38 *)&old_pos = *(q128_77C38 *)(obj + 0x10);
-        projectile_curve_update(*(void **)(pvars + 0x60), pvars, 0);
-        projectile_gravity(obj + 0x10, pvars, 0.0044f);
-        vec_add_ab(obj + 0x10, pvars, obj + 0x10);
-        if (*(f32 *)(obj + 0x10) < 2.0f || *(f32 *)(obj + 0x10) > 1021.0f || *(f32 *)(obj + 0x14) < 2.0f || *(f32 *)(obj + 0x14) > 1021.0f || *(f32 *)(obj + 0x18) < 2.0f || *(f32 *)(obj + 0x18) > 1021.0f) {
+        *(vu0_q *)&old_pos = *(vu0_q *)&obj->position;
+        projectile_curve_update(pvars->unk_60, pvars, 0);
+        projectile_gravity(&obj->position, pvars, 0.0044f);
+        vec_add_ab(&obj->position, pvars, &obj->position);
+        if (obj->position.x < 2.0f || obj->position.x > 1021.0f || obj->position.y < 2.0f || obj->position.y > 1021.0f || obj->position.z < 2.0f || obj->position.z > 1021.0f) {
             s32 ci;
-            u8 *co;
-            if (*(s32 *)(pvars + 0x28) != -1) light_remove(*(s32 *)(pvars + 0x28));
-            ci = *(s32 *)(pvars + 0x5C);
-            *(s32 *)(pvars + 0x28) = -1;
+            struct HoloShieldRecord *co;
+            if (pvars->slot != -1) light_remove(pvars->slot);
+            ci = pvars->unk_5C;
+            pvars->slot = -1;
             if (ci != -1) {
-                co = sound_slots_base + ci * 0x80;
-                if (*(u8 **)(co + 0xDC) == obj && co[0xD0] != 0) sound_stop(ci);
+                co = (struct HoloShieldRecord *)(sound_slots_base + ci * 0x80);
+                if (co->unk_DC == obj && co->unk_D0 != 0) sound_stop(ci);
             }
-            *(s32 *)(pvars + 0x5C) = -1;
+            pvars->unk_5C = -1;
             holo_shield_slot_remove((s32)obj);
             if (level >= 4) target_claims_release(obj);
-            projectile_curve_release(*(void **)(pvars + 0x60));
+            projectile_curve_release(pvars->unk_60);
             moby_remove(obj);
             return;
         }
-        *(s32 *)(pvars + 0x14) = *(s32 *)(pvars + 0x14) + 1;
-        hero_base = (u8 *)&hero;
-        ht1 = *(u8 **)(hero_base + 0x25C0);
-        *(s32 *)(ht1 + 0x98) = 0;
-        i = coll_line(&old_pos, obj + 0x10, 0x10, *(void **)(pvars + 0x58), 0);
-        ht2 = *(u8 **)(hero_base + 0x25C0);
-        *(s32 *)(ht2 + 0x98) = *(s32 *)(*(u8 **)(ht2 + 0x24) + 0x10);
+        pvars->n_c = pvars->n_c + 1;
+        hero_base = &hero;
+        ht1 = hero_base->body_moby;
+        ht1->collision = 0;
+        i = coll_line(&old_pos, &obj->position, 0x10, pvars->unk_58, 0);
+        ht2 = hero_base->body_moby;
+        ht2->collision = ht2->pclass->collision;
         if (i != 0) {
-            hit_moby = coll_result.f18;
+            hit_moby = coll_result.moby;
             if (hit_moby != 0) {
-                cls = *(u8 **)(hit_moby + 0x24);
+                cls = hit_moby->pclass;
                 if (cls == 0 || cls[0x46] != 5) {
-                    *(q128_77C38 *)(pvars + 0x80) = *(q128_77C38 *)(hit_moby + 0x10);
-                    *(u8 **)(pvars + 0x6C) = coll_result.f18;
+                    pvars->position = hit_moby->position;
+                    pvars->moby = coll_result.moby;
                 }
             }
-            *(q128_77C38 *)(obj + 0x10) = *(q128_77C38 *)&old_pos;
-            *(q128_77C38 *)(pvars + 0x70) = *(q128_77C38 *)&old_pos;
-            gravity_up(obj + 0x10, &p10);
+            *(vu0_q *)&obj->position = *(vu0_q *)&old_pos;
+            *(vu0_q *)&pvars->unk_70 = *(vu0_q *)&old_pos;
+            gravity_up(&obj->position, &p10);
             vec_scale(&p10, &p10, -0.25f);
-            vec_add_ab(pvars + 0x70, pvars + 0x70, &p10);
-            *(s32 *)(pvars + 0x14) = 0;
+            vec_add_ab(&pvars->unk_70, &pvars->unk_70, &p10);
+            pvars->n_c = 0;
             moby_set_state(obj, 1, -1);
             if (level_custom_gravity != 0) {
-                gravity_up(obj + 0x10, &p20);
-                vec_sub_ab(&p30, camera_position, obj + 0x10);
+                gravity_up(&obj->position, &p20);
+                vec_sub_ab(&p30, camera_position, &obj->position);
                 vec_set_length(1.0f, &p30, &p30);
                 vec3_cross(&p30, &p30, &p20);
                 vec3_cross(&p40, &p30, &p20);
-                *(q128_77C38 *)(obj + 0xC0) = *(q128_77C38 *)&p40;
-                *(q128_77C38 *)(obj + 0xD0) = *(q128_77C38 *)&p30;
-                *(q128_77C38 *)(obj + 0xE0) = *(q128_77C38 *)&p20;
+                *(vu0_q *)&obj->matrix[0] = *(vu0_q *)&p40;
+                *(vu0_q *)&obj->matrix[1] = *(vu0_q *)&p30;
+                *(vu0_q *)&obj->matrix[2] = *(vu0_q *)&p20;
             }
-            vec_set_length(*(f32 *)(pvars + 0x18), obj + 0xD0, obj + 0xD0);
-            vec_set_length(*(f32 *)(pvars + 0x1C), obj + 0xE0, obj + 0xE0);
-            *(q128_77C38 *)&p20 = *(q128_77C38 *)pvars;
+            vec_set_length(pvars->unk_18, &obj->matrix[1], &obj->matrix[1]);
+            vec_set_length(pvars->unk_1C, &obj->matrix[2], &obj->matrix[2]);
+            *(vu0_q *)&p20 = *(vu0_q *)&pvars->velocity;
             vec_scale(&p20, &p20, 3.0f);
             p20.w = 5627.9248f;
             damage_info_fill(&hit[0], obj, 0x10000, 5.0f, &p20);
             ((u8 *)&hit[0])[0x18] = 0;
             ((u8 *)&hit[0])[0x19] = 1;
-            *(u16 *)((u8 *)&hit[0] + 0x1A) = *(u16 *)(obj + 0xAA);
-            ball_damage(coll_result.f20, 0, obj, &hit[0], 1.0f);
+            ((HoloShieldUpdateHit *)(&hit[0]))->oclass = obj->oclass;
+            ball_damage((&coll_result.pos), 0, obj, &hit[0], 1.0f);
         }
-        if (*(s32 *)(pvars + 0x28) == -1) {
-            *(s32 *)(pvars + 0x28) = light_add_floats(obj + 0x10, 5.0f, 0.0f, 0.125f, 0.25f, 0.5f);
+        if (pvars->slot == -1) {
+            pvars->slot = light_add_floats(&obj->position, 5.0f, 0.0f, 0.125f, 0.25f, 0.5f);
         } else {
-            u8 *lo = light_slots + *(s32 *)(pvars + 0x28) * 32;
-            *(q128_77C38 *)(lo + 0x10) = *(q128_77C38 *)(obj + 0x10);
-            *(f32 *)(lo + 0x1C) = 5.0f;
-            *(f32 *)(lo + 0x0) = 0.125f;
-            *(f32 *)(lo + 0x4) = 0.25f;
-            *(f32 *)(lo + 0x8) = 0.5f;
-            *(s32 *)(lo + 0xC) = 0;
+            struct HoloShieldRecord *lo = light_slots + pvars->slot * 32;
+            lo->position = obj->position;
+            lo->position.w = 5.0f;
+            lo->unk_00 = 0.125f;
+            lo->unk_04 = 0.25f;
+            lo->unk_08 = 0.5f;
+            lo->unk_0C = 0;
         }
-        *(q128_77C38 *)&p10 = *(q128_77C38 *)(obj + 0x10);
+        *(vu0_q *)&p10 = *(vu0_q *)&obj->position;
         p10.w = 4.0f;
         if (sphere_frustum_classify(&p10, 80.0f) < 0) goto tail;
         draw_callback_add(holo_shield_flight_draw, obj);
-        *(q128_77C38 *)&p20 = *(q128_77C38 *)(obj + 0x10);
+        *(vu0_q *)&p20 = *(vu0_q *)&obj->position;
         holo_unfold_sparks(obj, &p20, &old_pos);
         goto tail;
     case 1:
-        if (holo_shield_slots_full() == 0) holo_shield_slot_add((s32)obj);
-        *(s32 *)(pvars + 0x44) = 0;
-        *(s32 *)(pvars + 0x48) = 0;
-        *(s32 *)(pvars + 0x4C) = 0;
-        *(s32 *)(pvars + 0x34) = 0;
-        *(s32 *)(pvars + 0x38) = 0;
-        *(s32 *)(pvars + 0x3C) = 0;
-        *(s32 *)(pvars + 0x40) = 0;
+        if (holo_shield_slots_full() == 0) holo_shield_slot_add(obj);
+        pvars->unk_44 = 0;
+        pvars->unk_48 = 0;
+        pvars->unk_4C = 0;
+        pvars->unk_34 = 0;
+        pvars->unk_38 = 0;
+        pvars->unk_3C = 0;
+        pvars->unk_40 = 0;
         moby_play_sound(2, 0, obj);
         moby_set_state(obj, 2, -1);
         goto tail;
     /* Unfolding: the width and height grow each frame until they reach 2.0 and 1.2. */
     case 2:
-        hero_base2 = (u8 *)&hero;
+        hero_base2 = &hero;
         camera = game_camera;
         for (i_c2 = 0; i_c2 < 4; i_c2++) {
-            a = fast_atan2(*(f32 *)(hero_base2 + 0x80) - *(f32 *)(camera + 0x140),
-                              *(f32 *)(hero_base2 + 0x84) - *(f32 *)(camera + 0x144));
+            a = fast_atan2(hero_base2->pos.x - camera->x,
+                              hero_base2->pos.y - camera->y);
             rand_range_signed(1.0f, 2.0f);
-            p10.x = *(f32 *)(obj + 0x10) + rand_range_signed(0.0f, 0.15f);
-            p10.y = *(f32 *)(obj + 0x14) + rand_range_signed(0.0f, 0.15f);
-            p10.z = *(f32 *)(obj + 0x18);
+            p10.x = obj->position.x + rand_range_signed(0.0f, 0.15f);
+            p10.y = obj->position.y + rand_range_signed(0.0f, 0.15f);
+            p10.z = obj->position.z;
             a = angle_add(a, rand_range_signed(0.0f, -6.2831855f));
             p20.x = fast_cos(a) * 0.0600000024f;
             p20.y = fast_sin(a) * 0.0600000024f;
@@ -286,6 +275,7 @@ void holo_shield_update(u8 *obj) {
             life_c2 = rand_int(10, 30) * 5;
             life_c2 = life_c2 + 2;
             life_c2 = life_c2 / 6;
+            /* BUG: the limits are the wrong way round, so this is always -2, here and below. */
             rint = rand_int(-2, -4);
             prt_c2 = particle_spawn_sprite(&p10, &p20, life_c2, 0x804020, rint, 0x7F, 0, 210000.0f, 84000.0f, 0.0024f, 0);
             if (prt_c2 != 0) {
@@ -293,78 +283,78 @@ void holo_shield_update(u8 *obj) {
                 prt_c2[3] = rand_below(8) != 0 ? 0x48 : 0x44;
             }
         }
-        if (*(f32 *)(obj + 0x10) < 2.0f || *(f32 *)(obj + 0x10) > 1021.0f || *(f32 *)(obj + 0x14) < 2.0f || *(f32 *)(obj + 0x14) > 1021.0f || *(f32 *)(obj + 0x18) < 2.0f || *(f32 *)(obj + 0x18) > 1021.0f) {
+        if (obj->position.x < 2.0f || obj->position.x > 1021.0f || obj->position.y < 2.0f || obj->position.y > 1021.0f || obj->position.z < 2.0f || obj->position.z > 1021.0f) {
             s32 ci;
-            u8 *co;
-            if (*(s32 *)(pvars + 0x28) != -1) light_remove(*(s32 *)(pvars + 0x28));
-            ci = *(s32 *)(pvars + 0x5C);
-            *(s32 *)(pvars + 0x28) = -1;
+            struct HoloShieldRecord *co;
+            if (pvars->slot != -1) light_remove(pvars->slot);
+            ci = pvars->unk_5C;
+            pvars->slot = -1;
             if (ci != -1) {
-                co = sound_slots_base + ci * 0x80;
-                if (*(u8 **)(co + 0xDC) == obj && co[0xD0] != 0) sound_stop(ci);
+                co = (struct HoloShieldRecord *)(sound_slots_base + ci * 0x80);
+                if (co->unk_DC == obj && co->unk_D0 != 0) sound_stop(ci);
             }
-            *(s32 *)(pvars + 0x5C) = -1;
+            pvars->unk_5C = -1;
             holo_shield_slot_remove((s32)obj);
-            projectile_curve_release(*(void **)(pvars + 0x60));
+            projectile_curve_release(pvars->unk_60);
             moby_remove(obj);
             return;
         }
-        if (*(s32 *)(pvars + 0x28) == -1) {
-            *(s32 *)(pvars + 0x28) = light_add_floats(obj + 0x10, 5.0f, 0.0f, 0.125f, 0.25f, 0.5f);
+        if (pvars->slot == -1) {
+            pvars->slot = light_add_floats(&obj->position, 5.0f, 0.0f, 0.125f, 0.25f, 0.5f);
         } else {
-            u8 *lo = light_slots + *(s32 *)(pvars + 0x28) * 32;
-            *(q128_77C38 *)(lo + 0x10) = *(q128_77C38 *)(obj + 0x10);
-            *(f32 *)(lo + 0x1C) = 5.0f;
-            *(f32 *)(lo + 0x0) = 0.125f;
-            *(f32 *)(lo + 0x4) = 0.25f;
-            *(f32 *)(lo + 0x8) = 0.5f;
-            *(s32 *)(lo + 0xC) = 0;
+            struct HoloShieldRecord *lo = light_slots + pvars->slot * 32;
+            lo->position = obj->position;
+            lo->position.w = 5.0f;
+            lo->unk_00 = 0.125f;
+            lo->unk_04 = 0.25f;
+            lo->unk_08 = 0.5f;
+            lo->unk_0C = 0;
         }
-        if (*(f32 *)(pvars + 0x18) >= 2.0f && *(f32 *)(pvars + 0x1C) >= 1.2f) {
+        if (pvars->unk_18 >= 2.0f && pvars->unk_1C >= 1.2f) {
             moby_set_state(obj, 3, -1);
         } else {
-            if (*(f32 *)(pvars + 0x1C) < 1.2f) {
-                *(f32 *)(pvars + 0x18) = *(f32 *)(pvars + 0x18) + 0.06f;
-                *(f32 *)(pvars + 0x1C) = *(f32 *)(pvars + 0x1C) + 0.04f;
+            if (pvars->unk_1C < 1.2f) {
+                pvars->unk_18 = pvars->unk_18 + 0.06f;
+                pvars->unk_1C = pvars->unk_1C + 0.04f;
             } else {
-                *(f32 *)(pvars + 0x18) = *(f32 *)(pvars + 0x18) + 0.06f;
+                pvars->unk_18 = pvars->unk_18 + 0.06f;
             }
-            vec_set_length(*(f32 *)(pvars + 0x18), obj + 0xD0, obj + 0xD0);
-            vec_set_length(*(f32 *)(pvars + 0x1C), obj + 0xE0, obj + 0xE0);
-            gravity_up(obj + 0x10, &p10);
+            vec_set_length(pvars->unk_18, &obj->matrix[1], &obj->matrix[1]);
+            vec_set_length(pvars->unk_1C, &obj->matrix[2], &obj->matrix[2]);
+            gravity_up(&obj->position, &p10);
             vec_scale(&p10, &p10, 0.032f);
-            vec_add_ab(obj + 0x10, obj + 0x10, &p10);
+            vec_add_ab(&obj->position, &obj->position, &p10);
         }
-        *(q128_77C38 *)&p10 = *(q128_77C38 *)(obj + 0x10);
+        *(vu0_q *)&p10 = *(vu0_q *)&obj->position;
         p10.w = 4.0f;
         if (sphere_frustum_classify(&p10, 80.0f) < 0) goto tail;
         if (level >= 2) draw_callback_add(holo_wall_draw_v3, obj);
         else draw_callback_add(holo_wall_draw_v1, obj);
-        *(q128_77C38 *)&p20 = *(q128_77C38 *)(obj + 0x10);
+        *(vu0_q *)&p20 = *(vu0_q *)&obj->position;
         holo_unfold_sparks(obj, &p20, &old_pos);
         goto tail;
     /* Standing: it folds after 750 frames, when its durability is gone, or when the hero is more
        than 35 units away. */
     case 3:
-        n_c3a = *(s32 *)(pvars + 0x14) + 1;
-        *(s32 *)(pvars + 0x14) = n_c3a;
-        if (n_c3a >= 751 || *(s16 *)(pvars + 0x26) == 0 || vec_distance_squared(obj + 0x10, hero_position) > 1225.0f) {
-            *(s32 *)(pvars + 0x14) = 0;
+        n_c3a = pvars->n_c + 1;
+        pvars->n_c = n_c3a;
+        if (n_c3a >= 751 || pvars->unk_26 == 0 || vec_distance_squared(&obj->position, hero_position) > 1225.0f) {
+            pvars->n_c = 0;
             moby_set_state(obj, 5, -1);
         }
-        if (sound_slot_active_for_moby(obj, *(s32 *)(pvars + 0x5C)) == 0) *(s32 *)(pvars + 0x5C) = moby_play_sound(0, 4, obj);
-        *(q128_77C38 *)&p10 = *(q128_77C38 *)(obj + 0x10);
+        if (sound_slot_active_for_moby(obj, pvars->unk_5C) == 0) pvars->unk_5C = moby_play_sound(0, 4, obj);
+        *(vu0_q *)&p10 = *(vu0_q *)&obj->position;
         p10.w = 4.0f;
         if (sphere_frustum_classify(&p10, 80.0f) < 0) goto tail;
-        hero_base3 = (u8 *)&hero;
+        hero_base3 = (struct Hero *)&hero;
         camera3 = game_camera;
         for (i_c3 = 0; i_c3 < 2; i_c3++) {
-            a = fast_atan2(*(f32 *)(hero_base3 + 0x80) - *(f32 *)(camera3 + 0x140),
-                              *(f32 *)(hero_base3 + 0x84) - *(f32 *)(camera3 + 0x144));
+            a = fast_atan2(hero_base3->pos.x - camera3->x,
+                              hero_base3->pos.y - camera3->y);
             rand_range_signed(1.0f, 2.0f);
-            p20.x = *(f32 *)(pvars + 0x70) + rand_range_signed(0.0f, 0.15f);
-            p20.y = *(f32 *)(pvars + 0x74) + rand_range_signed(0.0f, 0.15f);
-            p20.z = *(f32 *)(pvars + 0x78);
+            p20.x = pvars->unk_70.x + rand_range_signed(0.0f, 0.15f);
+            p20.y = pvars->unk_70.y + rand_range_signed(0.0f, 0.15f);
+            p20.z = pvars->unk_70.z;
             a = angle_add(a, rand_range_signed(0.0f, -6.2831855f));
             p30.x = fast_cos(a) * 0.100000009f;
             p30.y = fast_sin(a) * 0.100000009f;
@@ -377,7 +367,7 @@ void holo_shield_update(u8 *obj) {
             if (particle != 0) particle[2] = *particle_type_textures[23];
         }
         if (level > 0) {
-            n = *(s16 *)(pvars + 0x24);
+            n = (s16)pvars->unk_24;
             if (n >= 5) n = 4;
             spark_colour = 0x204080;
             if (level == 1) {
@@ -393,7 +383,7 @@ void holo_shield_update(u8 *obj) {
                 moby_point_position(obj, k_c3, &hit[0]);
                 rr_c3 = rand_range(0.0f, 1.0f);
                 vec3_lerp(&p20, &p40, &hit[0], rr_c3);
-                vec_sub_ab(&p30, obj + 0x10, &p20);
+                vec_sub_ab(&p30, &obj->position, &p20);
                 rr_c3 = rand_range(1.5f, 2.0f);
                 vec_set_length(rr_c3 * 0.0200000014f, &p30, &p30);
                 life_c3 = (rand_int(20, 25) * 5 + 2) / 6;
@@ -405,98 +395,98 @@ void holo_shield_update(u8 *obj) {
         else draw_callback_add(holo_wall_draw_v1, obj);
         if (level >= 4) ReleaseDeadOrExpiredSlots(obj);
         goto tail;
-    /* Hit reaction: the hit is counted on the first frame of a 25-frame timer. */
+    /* struct CollResult reaction: the hit is counted on the first frame of a 25-frame timer. */
     case 4:
-        n_c4a = *(s32 *)(pvars + 0x14) + 1;
-        *(s32 *)(pvars + 0x14) = n_c4a;
+        n_c4a = pvars->n_c + 1;
+        pvars->n_c = n_c4a;
         if (n_c4a >= 751) {
-            *(s32 *)(pvars + 0x14) = 0;
+            pvars->n_c = 0;
             moby_set_state(obj, 5, -1);
         }
-        if (*(s32 *)(pvars + 0x30) == 25) {
+        if (pvars->timer == 25) {
             idx_c4 = item_weapon_rows[0x67];
             pp = (u8 *)weapon_table_l01;
             r1_b15 = pp[idx_c4 * 0xF0 + 1] + 0x67;
             xp = item_xp;
-            *(s32 *)(xp + 0x19C) = *(s32 *)(xp + 0x19C) +
-                (*(s32 *)(pp + r1_b15 * 0xF0 + 0x68) << 5) / 150;
-            *(u16 *)(pvars + 0x24) = *(u16 *)(pvars + 0x24) + 1;
-            n_b9 = *(u16 *)(pvars + 0x26) - *(u16 *)(pvars + 0x54);
-            *(s16 *)(pvars + 0x26) = n_b9;
-            if ((s32)(n_b9 << 16) < 0) *(s16 *)(pvars + 0x26) = 0;
+            xp->unk_19C = xp->unk_19C +
+                (((HoloShieldUpdateDataEntry *)pp)[r1_b15].unk_68 << 5) / 150;
+            pvars->unk_24 = pvars->unk_24 + 1;
+            n_b9 = (u16)pvars->unk_26 - pvars->unk_54;
+            pvars->unk_26 = n_b9;
+            if ((s32)(n_b9 << 16) < 0) pvars->unk_26 = 0;
             moby_play_sound(1, 0, obj);
         }
-        if (level >= 4 && *(s32 *)(pvars + 0x30) % 10 == 0) {
-            nearby = (u8 *)&hero;
-            nearby_count = ball_damage(obj + 0x10, 1, *(void **)(nearby + 0x25C0), 0, 16.0f);
-            hl = (u8 *)&hero;
+        if (level >= 4 && pvars->timer % 10 == 0) {
+            nearby = (struct HoloShieldNearby *)&hero;
+            nearby_count = ball_damage(&obj->position, 1, nearby->body_moby, 0, 16.0f);
+            hl = (struct Hero *)&hero;
             for (i_b1 = 0; i_b1 < nearby_count; i_b1++) {
-                nearby = (u8 *)ball_touched_mobys[i_b1];
+                nearby = (struct HoloShieldNearby *)ball_touched_mobys[i_b1];
                 nearby_record = moby_damage_record(nearby);
-                if (nearby == *(u8 **)(hl + 0x25C0)) continue;
+                if (nearby == (u8 *)hl->body_moby) continue;
                 if (nearby == 0) continue;
-                if (nearby[0x20] == 0xFE) continue;
-                if (nearby[0x20] == 0xFD) continue;
-                cls = *(u8 **)(nearby + 0x24);
+                if (nearby->unk_20 == 0xFE) continue;
+                if (nearby->unk_20 == 0xFD) continue;
+                cls = nearby->cls;
                 if (cls == 0) continue;
                 if (cls[0x46] != 5) continue;
-                if (!(*(u16 *)(nearby + 0x34) & 0x1000)) continue;
+                if (!(nearby->unk_34 & 0x1000)) continue;
                 if (target_claimed_free(obj, nearby) == 0) continue;
                 if (nearby_record == 0) continue;
                 if (!(0.0f < *nearby_record)) continue;
-                if (*(u16 *)(nearby + 0x34) & 2) continue;
-                gravity_up(obj + 0x10, &p10);
+                if (nearby->unk_34 & 2) continue;
+                gravity_up(&obj->position, &p10);
                 vec_set_length(nearby_record[4], &p10, &p10);
-                vec_add_ab(&p10, nearby + 0x10, &p10);
-                vec_sub_ab(&p20, &p10, obj + 0x10);
+                vec_add_ab(&p10, &nearby->unk_10, &p10);
+                vec_sub_ab(&p20, &p10, &obj->position);
                 vec_set_length(1.25f, &p20, &p20);
                 target_claim(obj, nearby, 0x23);
                 pq = (u8 *)weapon_table_l01;
                 idx_d = item_weapon_rows[0x67];
-                *(q128_77C38 *)&p30 = *(q128_77C38 *)(obj + 0x10);
+                *(vu0_q *)&p30 = *(vu0_q *)&obj->position;
                 holo_pulse_spawn(obj, &p30, &p20,
-                    0.25f * *(f32 *)(pq + idx_d * 0xF0 + 0x6C));
+                    0.25f * ((HoloShieldUpdateDataEntry2 *)pq)[idx_d].unk_6C);
                 break;
             }
-        } else if ((u32)(level - 2) < 2 && *(s32 *)(pvars + 0x30) == 12) {
-            hx = (u8 *)&hero;
-            count = ball_damage(obj + 0x10, 1, *(void **)(hx + 0x25C0), 0, 7.5f);
+        } else if ((u32)(level - 2) < 2 && pvars->timer == 12) {
+            hx = (struct Hero *)&hero;
+            count = ball_damage(&obj->position, 1, (void *)hx->body_moby, 0, 7.5f);
             for (i_b2 = 0; i_b2 < count; i_b2++) {
-                enemy = (u8 *)ball_touched_mobys[i_b2];
+                enemy = (struct Moby *)ball_touched_mobys[i_b2];
                 enemy_record = moby_damage_record(enemy);
-                hl = (u8 *)&hero;
-                if (enemy == *(u8 **)(hl + 0x25C0)) continue;
+                hl = (struct Hero *)&hero;
+                if (enemy == (u8 *)hl->body_moby) continue;
                 if (enemy == 0) continue;
-                if (enemy[0x20] == 0xFE) continue;
-                if (enemy[0x20] == 0xFD) continue;
-                cls = *(u8 **)(enemy + 0x24);
+                if (enemy->state == 0xFE) continue;
+                if (enemy->state == 0xFD) continue;
+                cls = enemy->pclass;
                 if (cls == 0) continue;
                 if (cls[0x46] != 5) continue;
-                if (!(*(u16 *)(enemy + 0x34) & 0x1000)) continue;
+                if (!(enemy->mode_flags & 0x1000)) continue;
                 if (enemy_record == 0) continue;
                 if (!(0.0f < *enemy_record)) continue;
-                if (*(u16 *)(enemy + 0x34) & 2) continue;
-                gravity_up(obj + 0x10, &p10);
+                if (enemy->mode_flags & 2) continue;
+                gravity_up(&obj->position, &p10);
                 vec_set_length(enemy_record[4], &p10, &p10);
-                vec_add_ab(&p10, enemy + 0x10, &p10);
-                vec_sub_ab(&p20, &p10, obj + 0x10);
+                vec_add_ab(&p10, &enemy->position, &p10);
+                vec_sub_ab(&p20, &p10, &obj->position);
                 vec_set_length(1.0f, &p20, &p20);
                 lightning_bolt_spawn(enemy, 0x804020, &p10, obj, 0);
-                *(u16 *)(pvars + 0x24) = 0;
+                pvars->unk_24 = 0;
                 break;
             }
         }
-        if (timer_tick(pvars + 0x30) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             moby_play_sound(2, 0, obj);
             moby_set_state(obj, 2, -1);
-            *(s32 *)(pvars + 0x40) = 0;
-            *(s32 *)(pvars + 0x30) = 25;
+            pvars->unk_40 = 0;
+            pvars->timer = 25;
         }
-        *(q128_77C38 *)&p10 = *(q128_77C38 *)(obj + 0x10);
+        *(vu0_q *)&p10 = *(vu0_q *)&obj->position;
         p10.w = 4.0f;
         if (sphere_frustum_classify(&p10, 80.0f) < 0) goto tail;
         if (level > 0) {
-            n = *(s16 *)(pvars + 0x24);
+            n = (s16)pvars->unk_24;
             if (n >= 5) n = 4;
             hit_spark_colour = 0x204080;
             if (level == 1) {
@@ -512,7 +502,7 @@ void holo_shield_update(u8 *obj) {
                 moby_point_position(obj, k, &hit[0]);
                 rr = rand_range(0.0f, 1.0f);
                 vec3_lerp(&p20, &p40, &hit[0], rr);
-                vec_sub_ab(&p30, obj + 0x10, &p20);
+                vec_sub_ab(&p30, &obj->position, &p20);
                 rr = rand_range(1.5f, 2.0f);
                 vec_set_length(rr * 0.0200000014f, &p30, &p30);
                 life = (rand_int(20, 25) * 5 + 2) / 6;
@@ -521,25 +511,25 @@ void holo_shield_update(u8 *obj) {
             }
         }
         if (level >= 2) draw_callback_add(holo_hit_draw_v3, obj);
-        else draw_callback_add(func_L01_0037A880, obj);
+        else draw_callback_add(holo_hit_draw_v1, obj);
         goto tail;
     case 5:
-        n_c5 = *(s32 *)(pvars + 0x14) + 1;
-        *(s32 *)(pvars + 0x14) = n_c5;
+        n_c5 = pvars->n_c + 1;
+        pvars->n_c = n_c5;
         if (n_c5 >= 18) {
             s32 ci;
-            u8 *co;
-            if (*(s32 *)(pvars + 0x28) != -1) light_remove(*(s32 *)(pvars + 0x28));
-            ci = *(s32 *)(pvars + 0x5C);
-            *(s32 *)(pvars + 0x28) = -1;
+            struct HoloShieldRecord *co;
+            if (pvars->slot != -1) light_remove(pvars->slot);
+            ci = pvars->unk_5C;
+            pvars->slot = -1;
             if (ci != -1) {
-                co = sound_slots_base + ci * 0x80;
-                if (*(u8 **)(co + 0xDC) == obj && co[0xD0] != 0) sound_stop(ci);
+                co = (struct HoloShieldRecord *)(sound_slots_base + ci * 0x80);
+                if (co->unk_DC == obj && co->unk_D0 != 0) sound_stop(ci);
             }
-            *(s32 *)(pvars + 0x5C) = -1;
+            pvars->unk_5C = -1;
             holo_shield_slot_remove((s32)obj);
             if (level >= 4) target_claims_release(obj);
-            projectile_curve_release(*(void **)(pvars + 0x60));
+            projectile_curve_release(pvars->unk_60);
             moby_remove(obj);
             return;
         }
@@ -552,29 +542,29 @@ void holo_shield_update(u8 *obj) {
 /* Shared by all states that keep the shield: the warning flash near the end of its life, riding
    a moving surface and the model update. */
 tail:
-    if (obj[0x20] == 3 && *(s32 *)(pvars + 0x14) >= 0x227) {
-        *(f32 *)(pvars + 0x68) = angle_add(*(f32 *)(pvars + 0x68), 0.0837758109f);
-        rr = fast_sin(*(f32 *)(pvars + 0x68)) * 0.5f + 0.5f;
+    if (obj->state == 3 && pvars->n_c >= 0x227) {
+        pvars->angle = angle_add(pvars->angle, 0.0837758109f);
+        rr = fast_sin(pvars->angle) * 0.5f + 0.5f;
         tint = colour_lerp(0x7F808080, 0x7F103080, rr);
         { s32 cb = (tint >> 16) & 0xFF; s32 cg = (tint >> 8) & 0xFF; moby_set_colour(obj, tint & 0xFF, cg, cb); }
     }
-    if (*(u8 **)(pvars + 0x6C) != 0 && hero_ground_carry_check() == 0) {
-        vec_sub_ab(&p10, *(u8 **)(pvars + 0x6C) + 0x10, pvars + 0x80);
-        *(q128_77C38 *)(pvars + 0x80) = *(q128_77C38 *)(*(u8 **)(pvars + 0x6C) + 0x10);
-        vec_add_ab(obj + 0x10, obj + 0x10, &p10);
+    if ((u8 *)(void *)pvars->moby != 0 && hero_ground_carry_check() == 0) {
+        vec_sub_ab(&p10, (u8 *)pvars->moby + 0x10, &pvars->position);
+        *(vu0_q *)&pvars->position = ((HoloVarsMoby *)pvars->moby)->unk_10;
+        vec_add_ab(&obj->position, &obj->position, &p10);
     }
-    if (level > 0 && *(s16 *)(pvars + 0x26) > 0 && *(s32 *)(hero + 0x2850) < hero_max_health[0]) {
+    if (level > 0 && pvars->unk_26 > 0 && hero.health < hero_max_health[0]) {
         holo_links_update(obj);
         draw_callback_add(holo_drain_update, obj);
     }
-    rr = *(f32 *)(pvars + 0x18);
-    a = *(f32 *)(obj + 0x2C);
-    obj[0xA8] = 0xFF;
-    *(f32 *)(obj + 0x2C) = rr * a;
-    *(s32 *)(obj + 0x98) = *(s32 *)(*(u8 **)(obj + 0x24) + 0x10);
+    rr = pvars->unk_18;
+    a = obj->scale;
+    obj->hit = 0xFF;
+    obj->scale = rr * a;
+    obj->collision = obj->pclass->collision;
     moby_update_bounds(obj);
-    *(f32 *)(obj + 0x2C) = a;
-    *(s32 *)(obj + 0x98) = 0;
+    obj->scale = a;
+    obj->collision = 0;
     return;
 }
 /* localdecomp:end func_L01_00377C38 */

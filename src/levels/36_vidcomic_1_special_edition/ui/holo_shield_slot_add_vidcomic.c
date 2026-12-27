@@ -1,5 +1,4 @@
 #include "common.h"
-#include "names/levels/level_01.h"
 #include "names/levels/level_36.h"
 #include "names/levels/qualified.h"
 
@@ -25,7 +24,6 @@ void holo_shield_slot_add_vidcomic(u32 moby)
 /* localdecomp:end func_L36_00382150 */
 
 /* localdecomp:start func_L36_00382188 */
-extern u32 holo_shield_slots_vidcomic_1_special_edition[4];
 
 /* Returns 1 when all four slots at `holo_shield_slots_vidcomic_1_special_edition` are in use, else 0. */
 s32 holo_shield_slots_full_vidcomic(void)

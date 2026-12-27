@@ -3,6 +3,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_player_details_input.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_006B48C8 */
 typedef struct PlayerDetailsWidgetMethods {
@@ -32,25 +35,7 @@ typedef struct PlayerDetailsList {
     PlayerDetailsListPage entries[1];
 } PlayerDetailsList;
 
-typedef struct PlayerDetailsClanIdData {
-    s32 clanId;
-    u8 clanName[0x30];
-    u8 isLeader;
-} PlayerDetailsClanIdData;
 
-typedef struct PlayerDetailsAccountData {
-    u8 pad0[0x30];
-    s32 *account;
-    PlayerDetailsList *buddies;
-    PlayerDetailsClanIdData *clan;
-    void *games;
-    PlayerDetailsList *ignored;
-    u8 pad44[4];
-    void *accounts;
-    void *channels;
-    u8 pad50[4];
-    void *messages;
-} PlayerDetailsAccountData;
 
 typedef struct PlayerDetailsScreen {
     u8 pad0[0x2A8];
@@ -60,12 +45,6 @@ typedef struct PlayerDetailsScreen {
     s32 joinOption;
 } PlayerDetailsScreen;
 
-typedef struct PlayerDetailsMenuStack {
-    u8 pad0[0xA4];
-    PlayerDetailsScreen *gameInfo;
-    u8 padA8[0x284 - 0xA8];
-    s32 nextScreen;
-} PlayerDetailsMenuStack;
 
 typedef struct PlayerDetailsRulesData {
     u8 pad0[0x184];
@@ -105,11 +84,11 @@ __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_001DD8C4_sda, 4");
 __asm__(".extern D_001DC204_sda, 4");
 __asm__(".extern D_001E2050_sda, 4");
-extern PlayerDetailsAccountData *mp_lobby_context;
-extern PlayerDetailsMenuStack *mp_menu_manager;
+extern struct MpLobbyContext *mp_lobby_context;
+extern struct MpMenuManager *mp_menu_manager;
 extern s32 mp_player_details_ticks;
-extern u8 *mp_menu_manager_sda;
-extern PlayerDetailsAccountData *mp_lobby_context_sda;
+extern struct MpMenuManager *mp_menu_manager_sda;
+extern struct MpLobbyContext *mp_lobby_context_sda;
 extern PlayerDetailsActiveRef mp_details_message_prefix;
 extern u8 mp_details_empty_text[];
 extern u8 mp_details_sent_box_text[];
@@ -146,16 +125,23 @@ extern void mp_clan_remove_member(void *, s32);
 extern s32 mp_sprintf(void *, char *, ...);
 extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-/* mp_player_details_input: (screen, event) Refresh presence and relationships. Follow or
- * message the player and handle buddy, ignore and clan commands. Return 1 for a handled event,
- * 0 otherwise. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ s32 team;
+} MpPlayerDetailsInputInvite;
+
+
+/*
+ * Refresh presence and relationships. Follow or message the player and handle buddy, ignore and
+ * clan commands. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
 {
-    PlayerDetailsAccountData *lobby = mp_lobby_context;
-    PlayerDetailsClanIdData *clan = lobby->clan;
+    struct MpLobbyContext *lobby = mp_lobby_context;
+    struct MpLobbyContextClan *clan = lobby->clan;
     PlayerDetailsWidget *widget;
     PlayerDetailsList *buddies;
-    PlayerDetailsClanIdData *clanService;
+    struct MpLobbyContextClan *clanService;
     PlayerDetailsListPage *entry;
     void *messages;
     PlayerDetailsList *ignored;
@@ -182,7 +168,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
     }
 
     if (screen->clanPending == 0) {
-        if (clan->clanId < 0 || clan->isLeader == 0 || *lobby->account == screen->accountId) {
+        if (clan->clan_id < 0 || clan->is_leader == 0 || *(s32 *)lobby->account == screen->accountId) {
             screen->items[8]->methods->changeState(screen->items[8], 2, 0);
             screen->items[9]->methods->changeState(screen->items[9], 0, 0);
             screen->items[10]->methods->changeState(screen->items[10], 0, 0);
@@ -222,10 +208,10 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
         screen->requestStats = 1;
     } else if (event == 7) {
         level_sound_play_now(4, 0, 0);
-        buddies = mp_lobby_context->buddies;
-        ignored = mp_lobby_context->ignored;
+        buddies = (struct PlayerDetailsList *)mp_lobby_context->buddies;
+        ignored = (struct PlayerDetailsList *)mp_lobby_context->ignore_list;
         clanService = mp_lobby_context->clan;
-        messages = mp_lobby_context->messages;
+        messages = mp_lobby_context->news;
         switch (screen->focus) {
         case 2:
             if (screen->worldId < 0) {
@@ -233,7 +219,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             }
             if (screen->presence == 3) {
                 PlayerDetailsRulesData *game;
-                u8 *invite;
+                MpPlayerDetailsInputInvite *invite;
                 s32 team;
                 s32 channelId;
 
@@ -244,32 +230,32 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
                 team = 0;
                 invite = mp_news_world_security(messages, 0, screen->worldId);
                 if (invite) {
-                    team = *(s32 *)(invite + 0x24);
+                    team = invite->team;
                 }
                 mp_game_settings_create(settings);
                 mp_game_settings_unpack(settings, game);
                 channelId = mp_game_settings_get(settings, 2);
                 if (mp_channel_join(mp_lobby_context->channels, channelId, 0)) {
                     if (game->rules == 1) {
-                        PlayerDetailsMenuStack *target = mp_menu_manager;
+                        struct MpMenuManager *target = mp_menu_manager;
                         s32 selection = screen->worldId;
                         s32 value = game->options;
-                        PlayerDetailsScreen *details = target->gameInfo;
+                        PlayerDetailsScreen *details = target->screens[16];
                         details->worldId = selection;
                         details->needsPassword = team;
                         details->channelId = channelId;
                         details->joinOption = value;
-                        target->nextScreen = 0x10;
+                        target->goto_id = 0x10;
                     } else {
-                        mp_city_set_channel(*(void **)(mp_menu_manager_sda + 0xE0), channelId);
-                        mp_menu_manager->nextScreen = 0x1F;
+                        mp_city_set_channel(mp_menu_manager_sda->screens[31], channelId);
+                        mp_menu_manager->goto_id = 0x1F;
                     }
                 }
                 mp_game_settings_dispose(settings, 2);
             } else if (screen->presence == 2) {
                 if (mp_channel_join(mp_lobby_context->channels, screen->worldId, mp_details_empty_text)) {
-                    mp_city_set_channel(*(void **)(mp_menu_manager_sda + 0xE0), screen->worldId);
-                    mp_menu_manager->nextScreen = 0x1F;
+                    mp_city_set_channel(mp_menu_manager_sda->screens[31], screen->worldId);
+                    mp_menu_manager->goto_id = 0x1F;
                 }
             }
             return 1;
@@ -278,14 +264,14 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             mp_menu_text_input(mp_menu_manager, mp_details_empty_text, &settings[1], 0, 0x3E, 0, 0);
             if (settings[1] != 0) {
                 if (mp_player_lookup_send_private(mp_lobby_context_sda->accounts, screen->accountId, settings, 0) != 0) {
-                    u8 *manager = mp_menu_manager_sda;
+                    struct MpMenuManager *manager = (struct MpMenuManager *)mp_menu_manager_sda;
                     mp_menu_message_box(manager, text_get(0x184E), mp_details_sent_box_text, 4, 0.6f, 0);
                 }
             }
             return 1;
         }
         case 4: {
-            PlayerDetailsMenuStack *target;
+            struct MpMenuManager *target;
 
             entry = 0;
             if (buddies->active && buddies->currentGroup >= 0) {
@@ -320,7 +306,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
                 screen->items[4]->methods->changeState(screen->items[4], 2, 0);
                 mp_ignore_add(ignored, screen->accountId);
             } else {
-                PlayerDetailsMenuStack *target = mp_menu_manager;
+                struct MpMenuManager *target = mp_menu_manager;
                 mp_menu_message_box(target, text_get(0x18D3), mp_details_empty_text, 4, 0.6f, 0);
             }
             screen->requestIgnore = 1;
@@ -333,19 +319,19 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             screen->requestBuddies = 1;
             return 1;
         case 8: {
-            if (clanService->clanId < 0 || clanService->isLeader == 0) {
+            if (clanService->clan_id < 0 || clanService->is_leader == 0) {
                 return 1;
             }
             screen->items[8]->methods->changeState(screen->items[8], 0, 0);
             screen->items[9]->methods->changeState(screen->items[9], 2, 0);
-            mp_sprintf(settings, mp_details_clan_invite_format, clanService->clanName);
+            mp_sprintf(settings, mp_details_clan_invite_format, clanService->clan_name);
             mp_clan_invite(clanService, screen->accountId, settings);
             screen->clanPending = 1;
             screen->requestClan = 1;
             return 1;
         }
         case 9:
-            if (clanService->clanId < 0 || clanService->isLeader == 0) {
+            if (clanService->clan_id < 0 || clanService->is_leader == 0) {
                 return 1;
             }
             screen->items[8]->methods->changeState(screen->items[8], 2, 0);
@@ -355,10 +341,10 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             screen->requestClan = 1;
             return 1;
         case 10: {
-            PlayerDetailsMenuStack *target;
+            struct MpMenuManager *target;
             s32 game;
 
-            if (clanService->clanId < 0 || clanService->isLeader == 0) {
+            if (clanService->clan_id < 0 || clanService->is_leader == 0) {
                 return 1;
             }
             mp_sprintf(settings, text_get(0x1038), screen->flag);

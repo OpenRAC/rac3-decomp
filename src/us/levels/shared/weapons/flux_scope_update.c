@@ -1,43 +1,23 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00344D68 (src/levels/shared/L01_00344C70.c). */
+#include "pvars/shared_weapons.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/weapon.h"
+#include "structs/pad.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/sound.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L01_003444B0 */
 extern u8 item_weapon_rows_us[];
 extern u8 camera_setting_us[];
-typedef struct {
-    u8 p0[0x6F0];
-    u8 f6F0;
-    u8 p6F1[0x4E7];
-    s32 fBD8;
-    u8 pBDC[0x634];
-    s32 f1210;
-    u8 p1214[0x10];
-    s32 f1224;
-    u8 p1228[0x208];
-    s32 f1430;
-    u8 p1434[0x27C];
-    s32 f16B0;
-    u8 p16B4[0xF0C];
-    void *f25C0;
-    s32 f25C4;
-    u8 p25C8[0x1D];
-    u8 f25E5;
-    u8 p25E6[0x3];
-    u8 f25E9;
-    u8 p25EA[0x3];
-    u8 f25ED;
-    u8 p25EE[0x286];
-    s16 f2874;
-    u8 p2876[0x46];
-    s32 f28BC;
-} GS_4BE0;
-extern GS_4BE0 hero_us;
-typedef struct { u8 p0[0x144]; u16 f144; u8 p146[0xF2E]; u16 f1074; } GS_7E18;
-extern GS_7E18 help_slots_us;
-extern void *hero_pad_us;
+extern struct Hero hero_us;
+extern FluxScopeUpdateView help_slots_us;
+extern struct Pad *hero_pad_us;
 extern u8 sound_slots_base_us[];
 extern u8 D_L01_001F1BD0_003444B0[];
 extern u8 D_L01_002B2970_003444B0[];
@@ -61,9 +41,6 @@ extern u8 D_L01_001DF728_003444B0;
 extern f32 D_L01_001DF730_003444B0;
 extern u8 D_L01_001DF738_003444B0;
 extern u8 D_L01_001DFBC0_003444B0;
-typedef struct { u8 p[8]; f32 f8; } TS8_344D68;
-typedef struct { f32 f0; } TF_344D68;
-typedef struct { u8 p[0x10]; s32 f10; } TI10_344D68;
 extern f32 D_L01_001E1A80_003444B0;
 extern f32 D_L01_001E1A7C_003444B0[2];
 extern u8 D_L01_001E2AC0_003444B0[];
@@ -71,19 +48,19 @@ extern u8 D_L01_001E76B0_003444B0[];
 extern struct WeaponRow D_L01_002C5640_003444B0[];
 extern void *D_L01_001EAA98_003444B0[];
 
-extern f32 *func_0037E0B8(void *);
-extern void func_0037E568(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_00388398(void *);
-extern int func_003883C8(char *);
-extern s32 func_00388468(void *, s32);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388A28(f32, f32);
-extern void func_0039FB08(s32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_003BDA38(s32 a, s32 b, void *c);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern s32 func_003BF5E0(void *);
-extern s32 func_003CE740(void *, void *, s32, s32, void *);
+extern f32 *moby_damage_record_us(void *);
+extern void camera_fov_set_us(s32, s32, s32, f32, f32, f32, f32);
+extern s32 timer_tick_us(void *);
+extern int timer_tick_short_us(char *);
+extern s32 zero_qwords_us(void *, s32);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern void sound_stop_us(s32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void moby_point_position_us(s32 a, s32 b, void *c);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern s32 moby_is_class_500_to_540_us(void *);
+extern s32 coll_line_us(void *, void *, s32, s32, void *);
 extern void flux_rifle_shot_us(void *);
 extern void func_L01_003477F0(s32);
 extern s32 rumble_start(void *, void *);
@@ -107,15 +84,33 @@ extern void hero_fire_anim_us(s32 i);
 extern s32 func_L01_004FC518_003444B0(s32, s32);
 extern s32 ammo_use(s32, s32);
 extern s32 ammo_get(s32);
-void flux_scope_update_us(void *arg0) {
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x1F8];
+    /* 0x1F8 */ s32 unk_1F8;
+} FluxScopeUpdateData;
+
+typedef struct {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x10];
+    /* 0x1C */ f32 unk_1C;
+} FluxScopeUpdateDataEntry;
+
+
+/* Updates the held Flux Rifle: runs the scope (zooming with the stick, looking for a target under
+   the crosshair and showing its overlay), fires a shot when the button is pressed, times the
+   reload and drives the muzzle light. */
+void flux_scope_update_us(struct Moby *moby) {
     s32 ix;
     u8 *pp;
-    vu0_v4 sp0;
+    vu0_v4 position;
     vu0_v4 sp10;
     vu0_v4 sp20;
     s32 sp30;
     u8 *temp_v0_4;
-    u8 *var_s0;
+    u8 *cursor;
     f32 *temp_s1;
     f32 temp_f0;
     f32 temp_f0_2;
@@ -124,129 +119,129 @@ void flux_scope_update_us(void *arg0) {
     f32 temp_f1_3;
     f32 temp_f3;
     f32 var_f0_2;
-    f32 var_f2;
-    s32 temp_v0_2;
-    s16 temp_v1_3;
-    s32 temp_a0_10;
+    f32 zoom_input;
+    s32 lock_frames;
+    s16 oclass;
+    s32 slot;
     s32 temp_a0_11;
     s32 temp_a0_12;
     s32 temp_a0_2;
     s32 temp_a0_3;
     s32 temp_a0_5;
-    s32 temp_a0_9;
+    s32 rumble;
     s32 temp_a1;
     s32 temp_a1_2;
     s32 temp_v0_3;
-    s32 temp_v0_7;
+    s32 lockon_target;
     s32 temp_v0_9;
-    s32 temp_v1;
+    s32 state;
     s32 temp_v1_2;
     s32 temp_v1_5;
     s32 temp_v1_6;
     s32 var_s0_2;
     s32 var_v1;
-    u8 temp_a0;
+    u8 level;
     u8 temp_v1_4;
-    void *temp_a0_4;
-    void *temp_a0_6;
-    void *temp_a0_7;
-    void *temp_a0_8;
-    void *temp_s0;
-    void *temp_s2;
-    void *temp_s4;
-    void *temp_v0;
-    void *temp_v0_8;
+    struct SoundSlot *temp_a0_4;
+    struct SoundSlot *temp_a0_6;
+    struct SoundSlot *temp_a0_7;
+    struct SoundSlot *temp_a0_8;
+    struct Moby *target;
+    struct FluxScopeVars *pvars;
+    struct FluxScopeTempS4 *temp_s4;
+    struct MobyClass *pclass;
+    struct Pad *temp_v0_8;
 
-    temp_s2 = (*(void **)((u8 *)(arg0) + (0x68)));
-    if ((u8) D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level >= 2U) {
+    pvars = (moby->pvar);
+    if (D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level >= 2U) {
         D_L01_001E1A7C_003444B0[1] = 0.17453292f;
     } else {
         D_L01_001E1A7C_003444B0[1] = 0.34906584f;
     }
-    if (help_slots_us.f144 == 0) {
-        if ((D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level == 0) && (hero_us.f16B0 == 0)) {
+    if (help_slots_us.unk_144 == 0) {
+        if ((D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level == 0) && (hero_us.look_cam_mode == 0)) {
             help_queue_add(0xB78, 0x1B);
         }
     }
-    if (help_slots_us.f1074 == 0) {
+    if (help_slots_us.unk_1074 == 0) {
         if (D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level == 0) {
-            if (hero_us.f16B0 > 0) {
+            if (hero_us.look_cam_mode > 0) {
                 help_queue_add(0x186F, 0x15F);
             }
         }
     }
-    temp_a0 = D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level;
-    if (temp_a0 == 1) {
-        (*(s16 *)((u8 *)(arg0) + (0x7C))) = (s16) temp_a0;
-    } else if (temp_a0 == 2) {
-        (*(s16 *)((u8 *)(arg0) + (0x7C))) = 3;
-    } else if (temp_a0 >= 3) {
-        (*(s16 *)((u8 *)(arg0) + (0x7C))) = 7;
+    level = D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level;
+    if (level == 1) {
+        (moby->bangles) = level;
+    } else if (level == 2) {
+        (moby->bangles) = 3;
+    } else if (level >= 3) {
+        (moby->bangles) = 7;
     }
-    if (((*(u8 *)((u8 *)(arg0) + (0x42))) == (*(u8 *)((u8 *)(arg0) + (0x43)))) && ((*(u8 *)((u8 *)(arg0) + (0x60))) & 2)) {
-        moby_anim_blend_flags(arg0, 1, 0, 2, 0);
+    if (((moby->prev_seq) == (moby->cur_seq)) && ((moby->anim_flags) & 2)) {
+        moby_anim_blend_flags(moby, 1, 0, 2, 0);
     }
-    if (hero_us.f1224 == 3) {
-        if ((*(u8 *)((u8 *)(arg0) + (0x20))) != 0) {
-            ((TF_344D68 *)&D_L01_001DF728_003444B0)->f0 = (f32) (*(f32 *)&D_L01_001DD2E8_003444B0);
-            ((TF_344D68 *)&D_L01_001DF730_003444B0)->f0 = (f32) (*(f32 *)&D_L01_001DD2EC_003444B0);
-            ((TF_344D68 *)&D_L01_001DF738_003444B0)->f0 = (f32) (*(f32 *)&D_L01_001DD2F0_003444B0);
-            (((TF_344D68 *)&D_L01_001DF720_003444B0)->f0) = (f32) (*(f32 *)&D_L01_001DD2F4_003444B0);
-            func_0037E568(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
-            temp_a0_12 = (*(s32 *)((u8 *)(temp_s2) + (0x10)));
+    if (hero_us.item_slots[0].state == 3) {
+        if ((moby->state) != 0) {
+            ((SmallMissileDrawView *)&D_L01_001DF728_003444B0)->unk_00 = (f32) (D_L01_001DD2E8_003444B0);
+            ((SmallMissileDrawView *)&D_L01_001DF730_003444B0)->unk_00 = (f32) (D_L01_001DD2EC_003444B0);
+            ((SmallMissileDrawView *)&D_L01_001DF738_003444B0)->unk_00 = (f32) (D_L01_001DD2F0_003444B0);
+            (((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00) = (f32) (D_L01_001DD2F4_003444B0);
+            camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+            temp_a0_12 = (pvars->unk_10);
             if (temp_a0_12 >= 0) {
                 light_remove(temp_a0_12);
             }
-            (*(s32 *)((u8 *)(temp_s2) + (0x10))) = -1;
-            (*(s32 *)&D_L01_001D7B88_003444B0) = 0xE0;
+            (pvars->unk_10) = -1;
+            (D_L01_001D7B88_003444B0) = 0xE0;
             zoom_scaled_distances_set(1);
         }
-    } else if ((hero_us.f25C4 == 0x74) || ((*(s32 *)&D_L01_001D6694_003444B0) != 0) || (game_mode_in_cutscene() != 0)) {
-            if ((*(u8 *)((u8 *)(arg0) + (0x20))) != 4) {
-                (*(u8 *)((u8 *)(arg0) + (0x20))) = 4U;
-                temp_a0_11 = (*(s32 *)((u8 *)(temp_s2) + (0x10)));
+    } else if ((hero_us.state == 0x74) || ((D_L01_001D6694_003444B0) != 0) || (game_mode_in_cutscene() != 0)) {
+            if ((moby->state) != 4) {
+                (moby->state) = 4U;
+                temp_a0_11 = (pvars->unk_10);
                 if (temp_a0_11 >= 0) {
                     light_remove(temp_a0_11);
                 }
-                ((TI10_344D68 *)temp_s2)->f10 = -1;
-                ((TF_344D68 *)&D_L01_001DF728_003444B0)->f0 = (*(f32 *)&D_L01_001DD2E8_003444B0);
-                ((TF_344D68 *)&D_L01_001DF730_003444B0)->f0 = (f32) (*(f32 *)&D_L01_001DD2EC_003444B0);
-                ((TF_344D68 *)&D_L01_001DF738_003444B0)->f0 = (f32) (*(f32 *)&D_L01_001DD2F0_003444B0);
-                (((TF_344D68 *)&D_L01_001DF720_003444B0)->f0) = (f32) (*(f32 *)&D_L01_001DD2F4_003444B0);
-                func_0037E568(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+                pvars->unk_10 = -1;
+                ((SmallMissileDrawView *)&D_L01_001DF728_003444B0)->unk_00 = (D_L01_001DD2E8_003444B0);
+                ((SmallMissileDrawView *)&D_L01_001DF730_003444B0)->unk_00 = (f32) (D_L01_001DD2EC_003444B0);
+                ((SmallMissileDrawView *)&D_L01_001DF738_003444B0)->unk_00 = (f32) (D_L01_001DD2F0_003444B0);
+                (((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00) = (f32) (D_L01_001DD2F4_003444B0);
+                camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
                 zoom_scaled_distances_set(1);
             }
     } else {
-                if ((*(u8 *)((u8 *)(arg0) + (0x20))) == 4) {
-                    (*(u8 *)((u8 *)(arg0) + (0x20))) = 0U;
+                if ((moby->state) == 4) {
+                    (moby->state) = 0U;
                 }
-                sp0 = *(vu0_v4 *)((u8 *)arg0 + 0x10);
-                temp_v1 = hero_us.f25C4;
-                if (((temp_v1 == 1) || (temp_v1 == 0x1D)) && (hero_us.f25E5 != 0)) {
+                position = moby->position;
+                state = hero_us.state;
+                if (((state == 1) || (state == 0x1D)) && (hero_us.look_cam_ready != 0)) {
                     help_hold_us();
-                    (*(u8 *)&D_L01_001DD2FC_003444B0) = 1U;
-                } else if ((*(u8 *)&D_L01_001DD2FC_003444B0) != 0) {
+                    (D_L01_001DD2FC_003444B0) = 1U;
+                } else if ((D_L01_001DD2FC_003444B0) != 0) {
                     help_release();
-                    (*(u8 *)&D_L01_001DD2FC_003444B0) = 0U;
+                    (D_L01_001DD2FC_003444B0) = 0U;
                 }
-                temp_v1_2 = hero_us.f25C4;
-                if (((temp_v1_2 == 1) || (temp_v1_2 == 0x1D)) && (hero_us.f25E5 != 0) && ((*(u8 *)((u8 *)(arg0) + (0x20))) != 0)) {
-                    (*(s8 *)((u8 *)(arg0) + (0x31))) = 0;
-                    (*(u16 *)((u8 *)(arg0) + (0x34))) = (u16) ((*(u16 *)((u8 *)(arg0) + (0x34))) | 1);
-                    frame_draw_callback_add(flux_scope_draw_callback, arg0);
-                    *(s32 *)((u8 *)&D_L01_001DFBC0_003444B0 + 0x1F8) = 1;
-                    if ((*(s32 *)&D_L01_001DFBC0_003444B0 & 4) && ((*(void **)((u8 *)(temp_s2) + (0x2C))) = 0, (*(s16 *)((u8 *)(temp_s2) + (0x28))) = 0, func_00388830(&sp10, pp = (u8 *)D_L01_001E2AC0_003444B0 + 0x380, 128.0f), vec_add_ab(&sp10, &sp10, D_L01_001E2AC0_003444B0), (func_003CE740(D_L01_001E2AC0_003444B0, &sp10, 0x10, (s32)hero_us.f25C0, 0) != 0))) {
-                        temp_s0 = D_L01_001EAA98_003444B0[0];
-                        if ((temp_s0 != 0) && ((*(u8 *)((u8 *)(temp_s0) + (0x31))) != 0)) {
-                            temp_s1 = func_0037E0B8(temp_s0);
-                            if (func_003BF5E0(temp_s0) == 0) {
+                temp_v1_2 = hero_us.state;
+                if (((temp_v1_2 == 1) || (temp_v1_2 == 0x1D)) && (hero_us.look_cam_ready != 0) && ((moby->state) != 0)) {
+                    (moby->in_view) = 0;
+                    (moby->mode_flags) = (u16) ((moby->mode_flags) | 1);
+                    frame_draw_callback_add(flux_scope_draw_callback, moby);
+                    ((FluxScopeUpdateData *)(&D_L01_001DFBC0_003444B0))->unk_1F8 = 1;
+                    if ((*(s32 *)&D_L01_001DFBC0_003444B0 & 4) && ((pvars->target) = 0, (pvars->unk_28) = 0, vec_set_length_us(&sp10, pp = (u8 *)D_L01_001E2AC0_003444B0 + 0x380, 128.0f), vec_add_ab(&sp10, &sp10, D_L01_001E2AC0_003444B0), (coll_line_us(D_L01_001E2AC0_003444B0, &sp10, 0x10, (s32)hero_us.body_moby, 0) != 0))) {
+                        target = D_L01_001EAA98_003444B0[0];
+                        if ((target != 0) && ((target->in_view) != 0)) {
+                            temp_s1 = moby_damage_record_us(target);
+                            if (moby_is_class_500_to_540_us(target) == 0) {
                                 if ((temp_s1 != 0) && (*temp_s1 > 0.0f)) {
-                                    temp_v0 = (*(void **)((u8 *)(temp_s0) + (0x24)));
-                                    if (temp_v0 != 0) {
-                                        if ((*(u8 *)((u8 *)(temp_v0) + (0x46))) == 5) {
-                                            temp_v1_3 = (*(s16 *)((u8 *)(temp_s0) + (0xAA)));
-                                            if (temp_v1_3 != 0x19C0) {
-                                                if (temp_v1_3 != 0x1AE6) {
+                                    pclass = (target->pclass);
+                                    if (pclass != 0) {
+                                        if ((pclass->kind) == 5) {
+                                            oclass = (target->oclass);
+                                            if (oclass != 0x19C0) {
+                                                if (oclass != 0x1AE6) {
                                                     goto block_62;
                                                 }
                                             }
@@ -255,237 +250,237 @@ void flux_scope_update_us(void *arg0) {
                                 }
                             } else {
 block_62:
-                                (*(s16 *)((u8 *)(temp_s2) + (0x28))) = 1;
-                                (*(void **)((u8 *)(temp_s2) + (0x2C))) = temp_s0;
+                                (pvars->unk_28) = 1;
+                                (pvars->target) = target;
                             }
                         }
                     }
-                    if ((hero_us.f28BC == 0) && ((*(s16 *)((u8 *)(temp_s2) + (0x28))) != 0)) {
-                        temp_v0_2 = (*(u16 *)((u8 *)(temp_s2) + (0x2A))) + 1;
-                        (*(u16 *)((u8 *)(temp_s2) + (0x2A))) = (u16) temp_v0_2;
-                        if ((s16) temp_v0_2 >= 0x1f) {
-                            (*(u16 *)((u8 *)(temp_s2) + (0x2A))) = 0U;
+                    if ((hero_us.aim_fire_delay == 0) && ((pvars->unk_28) != 0)) {
+                        lock_frames = (pvars->lock_frames) + 1;
+                        (pvars->lock_frames) = (u16) lock_frames;
+                        if ((s16) lock_frames >= 0x1f) {
+                            (pvars->lock_frames) = 0U;
                         }
-                        if (((*(f32 *)((u8 *)(temp_s2) + (4))) <= 0.0f) && (ammo_get(-1) != 0) && ((s16) (*(u16 *)((u8 *)(temp_s2) + (0x2A))) >= 0x10)) {
-                            reticle_marker_add(0, arg0, 0x200000FF, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+                        if (((pvars->timer_4) <= 0.0f) && (ammo_get(-1) != 0) && ((s16) (pvars->lock_frames) >= 0x10)) {
+                            reticle_marker_add(0, moby, 0x200000FF, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                         }
                     }
                 } else {
-                    *(s32 *)((u8 *)&D_L01_001DFBC0_003444B0 + 0x1F8) = 0;
+                    ((FluxScopeUpdateData *)(&D_L01_001DFBC0_003444B0))->unk_1F8 = 0;
                 }
-                temp_v1_4 = (*(u8 *)((u8 *)(arg0) + (0x20)));
+                temp_v1_4 = (moby->state);
                 switch (temp_v1_4) {                /* switch 2; irregular */
                 case 0:                             /* switch 2 */
-                    (*(s16 *)((u8 *)(temp_s2) + (0))) = 0;
-                    (*(f32 *)((u8 *)(temp_s2) + (4))) = 0.36666667f;
-                    (*(u8 *)((u8 *)(arg0) + (0x20))) = 3U;
-                    temp_f0 = 2.0f * func_00388A28(1.0f, *(f32 *)D_L01_001E76B0_003444B0);
-                    ((TS8_344D68 *)temp_s2)->f8 = temp_f0;
-                    (*(f32 *)&D_L01_001DD2E8_003444B0) = (f32) ((TF_344D68 *)&D_L01_001DF728_003444B0)->f0;
-                    (*(f32 *)&D_L01_001DD2EC_003444B0) = (f32) ((TF_344D68 *)&D_L01_001DF730_003444B0)->f0;
-                    (*(f32 *)&D_L01_001DD2F0_003444B0) = (f32) ((TF_344D68 *)&D_L01_001DF738_003444B0)->f0;
-                    (*(f32 *)&D_L01_001DD2F8_003444B0) = (f32) (temp_f0 + ((D_L01_001E1A80_003444B0 - temp_f0) * 0.25f));
-                    (*(f32 *)&D_L01_001DD2F4_003444B0) = (f32) ((TF_344D68 *)&D_L01_001DF720_003444B0)->f0;
-                    (*(s32 *)((u8 *)(temp_s2) + (0x14))) = 0;
-                    (*(s16 *)((u8 *)(temp_s2) + (0x28))) = 0;
-                    (*(u16 *)((u8 *)(temp_s2) + (0x2A))) = 0U;
-                    (*(void **)((u8 *)(temp_s2) + (0x2C))) = 0;
-                    (*(s32 *)((u8 *)(temp_s2) + (0x10))) = -1;
-                    temp_v0_3 = AcquireEntitySlot(arg0, 0, &sp30);
-                    (*(s32 *)((u8 *)(temp_s2) + (0x18))) = temp_v0_3;
+                    (pvars->unk_00) = 0;
+                    (pvars->timer_4) = 0.36666667f;
+                    (moby->state) = 3U;
+                    temp_f0 = 2.0f * fast_atan2_us(1.0f, *(f32 *)D_L01_001E76B0_003444B0);
+                    pvars->unk_08 = temp_f0;
+                    (D_L01_001DD2E8_003444B0) = (f32) ((SmallMissileDrawView *)&D_L01_001DF728_003444B0)->unk_00;
+                    (D_L01_001DD2EC_003444B0) = (f32) ((SmallMissileDrawView *)&D_L01_001DF730_003444B0)->unk_00;
+                    (D_L01_001DD2F0_003444B0) = (f32) ((SmallMissileDrawView *)&D_L01_001DF738_003444B0)->unk_00;
+                    (D_L01_001DD2F8_003444B0) = (f32) (temp_f0 + ((D_L01_001E1A80_003444B0 - temp_f0) * 0.25f));
+                    (D_L01_001DD2F4_003444B0) = (f32) ((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00;
+                    (pvars->timer_14) = 0;
+                    (pvars->unk_28) = 0;
+                    (pvars->lock_frames) = 0U;
+                    ((void *)(void *)pvars->target) = 0;
+                    (pvars->unk_10) = -1;
+                    temp_v0_3 = AcquireEntitySlot(moby, 0, &sp30);
+                    (pvars->slot) = temp_v0_3;
                     if (sp30 == 0) {
-                        var_s0 = (u8 *)entity_slot_data((*(s16 *)((u8 *)(arg0) + (0xAA))), temp_v0_3);
-                        (*(u8 **)((u8 *)(temp_s2) + (0x20))) = var_s0;
-                        temp_v0_4 = var_s0;
-                        temp_s4 = entity_slot_header((*(s16 *)((u8 *)(arg0) + (0xAA))), (*(s32 *)((u8 *)(temp_s2) + (0x18))));
-                        var_s0 = align_l01_up_16(temp_v0_4 + 0xC);
+                        cursor = (u8 *)entity_slot_data((moby->oclass), temp_v0_3);
+                        ((u8 *)(void *)pvars->cursor) = cursor;
+                        temp_v0_4 = cursor;
+                        temp_s4 = entity_slot_header((moby->oclass), (pvars->slot));
+                        cursor = align_l01_up_16(temp_v0_4 + 0xC);
                         for (var_v1 = 0; var_v1 < 3; var_v1++) {
-                            ((u8 **)temp_v0_4)[var_v1] = var_s0;
-                            var_s0 += 0xF00;
+                            ((u8 **)temp_v0_4)[var_v1] = cursor;
+                            cursor += 0xF00;
                         }
-                        var_s0 = align_l01_up_16(var_s0);
-                        (*(s32 *)((u8 *)(temp_s4) + (0))) = (s32) (var_s0 - temp_v0_4);
-                        func_00388468(var_s0, 0x120);
-                        var_s0 = align_l01_up_16(var_s0 + 0x120);
-                        (*(s32 *)((u8 *)(temp_s4) + (4))) = (s32) (var_s0 - temp_v0_4);
-                        func_00388468(var_s0, 0x1E00);
+                        cursor = align_l01_up_16(cursor);
+                        (temp_s4->unk_00) = (s32) (cursor - temp_v0_4);
+                        zero_qwords_us(cursor, 0x120);
+                        cursor = align_l01_up_16(cursor + 0x120);
+                        (temp_s4->unk_04) = (s32) (cursor - temp_v0_4);
+                        zero_qwords_us(cursor, 0x1E00);
                     }
-                    temp_a0_2 = (*(s32 *)((u8 *)(temp_s2) + (0x18)));
+                    temp_a0_2 = (pvars->slot);
                     if (temp_a0_2 >= 0) {
                         func_L01_003477F0(temp_a0_2);
                     }
                     break;
                 case 1:                             /* switch 2 */
-                    if (hero_us.f25C4 != 1) {
+                    if (hero_us.state != 1) {
                         goto block_90;
                     }
                     func_L01_004FC518_003444B0(0x1D, 1);
-                    if (hero_us.f25C4 != 1) {
+                    if (hero_us.state != 1) {
 block_90:
-                        if (hero_us.f25C4 == 0x1D) {
+                        if (hero_us.state == 0x1D) {
                             goto block_92;
                         }
                     } else {
 block_92:
-                        if (hero_us.f25E5 != 0) {
-                            if ((*(s16 *)((u8 *)(temp_s2) + (0))) == 0) {
-                                (*(s32 *)&D_L01_001D7B88_003444B0) = 0;
+                        if (hero_us.look_cam_ready != 0) {
+                            if ((pvars->unk_00) == 0) {
+                                (D_L01_001D7B88_003444B0) = 0;
                             }
-                            (*(s16 *)((u8 *)(temp_s2) + (0))) = 1;
+                            (pvars->unk_00) = 1;
                         }
                     }
-                    temp_v0_7 = hero_us.f1430;
-                    if (temp_v0_7 != 0) {
-                        hero_us.fBD8 = temp_v0_7;
+                    lockon_target = (s32)hero_us.lockon_target;
+                    if (lockon_target != 0) {
+                        *(s32 *)&hero_us.aimed_target = lockon_target;
                     }
-                    temp_v1_5 = hero_us.f25C4;
-                    if (((temp_v1_5 == 1) || (temp_v1_5 == 0x1D)) && (hero_us.f25E5 != 0)) {
+                    temp_v1_5 = hero_us.state;
+                    if (((temp_v1_5 == 1) || (temp_v1_5 == 0x1D)) && (hero_us.look_cam_ready != 0)) {
                         if (camera_setting_us[0] != 0) {
-                            temp_v0_8 = hero_pad_us;
-                            var_f0_2 = (*(f32 *)((u8 *)(temp_v0_8) + (0x10C)));
+                            temp_v0_8 = (struct Pad *)hero_pad_us;
+                            var_f0_2 = (temp_v0_8->analog[3]);
                             goto block_104;
                         }
-                        temp_v0_8 = hero_pad_us;
-                        var_f2 = (*(f32 *)((u8 *)(temp_v0_8) + (0x134)));
-                        var_f0_2 = (*(f32 *)((u8 *)(temp_v0_8) + (0x13C)));
-                        if (var_f2 < var_f0_2) {
+                        temp_v0_8 = (struct Pad *)hero_pad_us;
+                        zoom_input = (temp_v0_8->analog[13]);
+                        var_f0_2 = (temp_v0_8->analog[15]);
+                        if (zoom_input < var_f0_2) {
 block_104:
-                            var_f2 = -var_f0_2;
+                            zoom_input = -var_f0_2;
                         }
-                        if (var_f2 > 0.0f) {
-                            if ((*(f32 *)&D_L01_001DD2F8_003444B0) > D_L01_001E1A7C_003444B0[1]) {
-                                temp_a0_3 = (*(s32 *)((u8 *)(temp_s2) + (0x30)));
-                                if ((temp_a0_3 == -1) || (temp_a0_4 = (temp_a0_3 << 7) + sound_slots_base_us, (*(void **)((u8 *)temp_a0_4 + 0xDC) != arg0)) || ((*(u8 *)((u8 *)(temp_a0_4) + (0xD0))) == 0)) {
-                                    (*(s32 *)((u8 *)(temp_s2) + (0x30))) = func_0039FE80(2, 4, arg0);
+                        if (zoom_input > 0.0f) {
+                            if ((D_L01_001DD2F8_003444B0) > D_L01_001E1A7C_003444B0[1]) {
+                                temp_a0_3 = (pvars->unk_30);
+                                if ((temp_a0_3 == -1) || (temp_a0_4 = (struct SoundSlot *)((temp_a0_3 << 7) + sound_slots_base_us), (temp_a0_4->owner != moby)) || ((temp_a0_4->state) == 0)) {
+                                    (pvars->unk_30) = moby_play_sound_us(2, 4, moby);
                                 }
-                                (*(f32 *)&D_L01_001DD2F8_003444B0) = (f32) ((*(f32 *)&D_L01_001DD2F8_003444B0) - 0.01f);
+                                (D_L01_001DD2F8_003444B0) = (f32) ((D_L01_001DD2F8_003444B0) - 0.01f);
                             } else {
                                 goto block_113;
                             }
                         } else {
 block_113:
-                            if ((var_f2 < 0.0f) && ((*(f32 *)&D_L01_001DD2F8_003444B0) < (*(f32 *)((u8 *)(temp_s2) + (8))))) {
-                                temp_a0_5 = (*(s32 *)((u8 *)(temp_s2) + (0x30)));
-                                if ((temp_a0_5 == -1) || (temp_a0_6 = (temp_a0_5 << 7) + sound_slots_base_us, (*(void **)((u8 *)temp_a0_6 + 0xDC) != arg0)) || ((*(u8 *)((u8 *)(temp_a0_6) + (0xD0))) == 0)) {
-                                    (*(s32 *)((u8 *)(temp_s2) + (0x30))) = func_0039FE80(3, 4, arg0);
+                            if ((zoom_input < 0.0f) && ((D_L01_001DD2F8_003444B0) < (pvars->unk_08))) {
+                                temp_a0_5 = (pvars->unk_30);
+                                if ((temp_a0_5 == -1) || (temp_a0_6 = (struct SoundSlot *)((temp_a0_5 << 7) + sound_slots_base_us), (temp_a0_6->owner != moby)) || ((temp_a0_6->state) == 0)) {
+                                    (pvars->unk_30) = moby_play_sound_us(3, 4, moby);
                                 }
-                                (*(f32 *)&D_L01_001DD2F8_003444B0) = (f32) ((*(f32 *)&D_L01_001DD2F8_003444B0) + 0.01f);
+                                (D_L01_001DD2F8_003444B0) = (f32) ((D_L01_001DD2F8_003444B0) + 0.01f);
                             } else {
-                                temp_a1 = (*(s32 *)((u8 *)(temp_s2) + (0x30)));
+                                temp_a1 = (pvars->unk_30);
                                 if (temp_a1 != -1) {
-                                    temp_a0_7 = (temp_a1 << 7) + sound_slots_base_us;
-                                    if (((*(void **)((u8 *)temp_a0_7 + 0xDC)) == arg0) && ((*(u8 *)((u8 *)(temp_a0_7) + (0xD0))) != 0)) {
-                                        func_0039FB08(temp_a1);
+                                    temp_a0_7 = (struct SoundSlot *)((temp_a1 << 7) + sound_slots_base_us);
+                                    if (((temp_a0_7->owner) == moby) && ((temp_a0_7->state) != 0)) {
+                                        sound_stop_us(temp_a1);
                                     }
                                 }
-                                (*(s32 *)((u8 *)(temp_s2) + (0x30))) = -1;
+                                (pvars->unk_30) = -1;
                             }
                         }
-                        temp_f1 = (*(f32 *)&D_L01_001DD2F8_003444B0);
-                        if ((*(f32 *)((u8 *)(temp_s2) + (8))) < temp_f1) {
-                            (*(f32 *)&D_L01_001DD2F8_003444B0) = (*(f32 *)((u8 *)(temp_s2) + (8)));
+                        temp_f1 = (D_L01_001DD2F8_003444B0);
+                        if ((pvars->unk_08) < temp_f1) {
+                            (D_L01_001DD2F8_003444B0) = (pvars->unk_08);
                         } else if (temp_f1 < D_L01_001E1A7C_003444B0[1]) {
-                            (*(f32 *)&D_L01_001DD2F8_003444B0) = D_L01_001E1A7C_003444B0[1];
+                            (D_L01_001DD2F8_003444B0) = D_L01_001E1A7C_003444B0[1];
                         }
-                        func_0037E568(0, 0, 3, (*(f32 *)&D_L01_001DD2F8_003444B0), 0.02f, 0.2f, 0.0f);
+                        camera_fov_set_us(0, 0, 3, (D_L01_001DD2F8_003444B0), 0.02f, 0.2f, 0.0f);
                         zoom_scaled_distances_set(0);
                     } else {
-                        if ((*(s16 *)((u8 *)(temp_s2) + (0))) != 0) {
-                            temp_f1_2 = (*(f32 *)((u8 *)(temp_s2) + (8)));
-                            (*(f32 *)&D_L01_001DD2F8_003444B0) = (f32) (temp_f1_2 + ((D_L01_001E1A7C_003444B0[1] - temp_f1_2) * 0.25f));
-                            func_0037E568(0, 0, 3, temp_f1_2, 0.005f, 0.2f, 0.0f);
-                            (*(s16 *)((u8 *)(temp_s2) + (0))) = 0;
-                            *(s32 *)&D_L01_001D7B88_003444B0 = 0xE0;
+                        if ((pvars->unk_00) != 0) {
+                            temp_f1_2 = (pvars->unk_08);
+                            (D_L01_001DD2F8_003444B0) = (f32) (temp_f1_2 + ((D_L01_001E1A7C_003444B0[1] - temp_f1_2) * 0.25f));
+                            camera_fov_set_us(0, 0, 3, temp_f1_2, 0.005f, 0.2f, 0.0f);
+                            (pvars->unk_00) = 0;
+                            D_L01_001D7B88_003444B0 = 0xE0;
                             zoom_scaled_distances_set(1);
                         }
-                        temp_a1_2 = (*(s32 *)((u8 *)(temp_s2) + (0x30)));
+                        temp_a1_2 = (pvars->unk_30);
                         if (temp_a1_2 != -1) {
-                            temp_a0_8 = (temp_a1_2 << 7) + sound_slots_base_us;
-                            if (((*(void **)((u8 *)temp_a0_8 + 0xDC)) == arg0) && ((*(u8 *)((u8 *)(temp_a0_8) + (0xD0))) != 0)) {
-                                func_0039FB08(temp_a1_2);
+                            temp_a0_8 = (struct SoundSlot *)((temp_a1_2 << 7) + sound_slots_base_us);
+                            if (((temp_a0_8->owner) == moby) && ((temp_a0_8->state) != 0)) {
+                                sound_stop_us(temp_a1_2);
                             }
                         }
-                        (*(s32 *)((u8 *)(temp_s2) + (0x30))) = -1;
+                        (pvars->unk_30) = -1;
                     }
                     temp_f1_3 = D_L01_001E1A7C_003444B0[1];
                     var_s0_2 = 1;
-                    temp_f3 = ((*(f32 *)&D_L01_001DD2F8_003444B0) - temp_f1_3) / ((*(f32 *)((u8 *)(temp_s2) + (8))) - temp_f1_3);
-                    temp_v1_6 = hero_us.f25C4;
-                    ((TF_344D68 *)&D_L01_001DF728_003444B0)->f0 = (f32) ((((*(f32 *)&D_L01_001DD2E8_003444B0) - 0.03f) * temp_f3) + 0.03f);
-                    (((TF_344D68 *)&D_L01_001DF730_003444B0)->f0) = (f32) ((((*(f32 *)&D_L01_001DD2EC_003444B0) - 0.4f) * temp_f3) + 0.4f);
-                    ((TF_344D68 *)&D_L01_001DF720_003444B0)->f0 = (f32) ((((*(f32 *)&D_L01_001DD2F4_003444B0) - 0.010471975f) * temp_f3) + 0.010471975f);
-                    if (((temp_v1_6 == 1) || (temp_v1_6 == 0x1D)) && (hero_us.f25E5 != 0)) {
-                        if (func_00388398((void *)&hero_us.f28BC) == 0) {
+                    temp_f3 = ((*(f32 *)&D_L01_001DD2F8_003444B0) - temp_f1_3) / ((pvars->unk_08) - temp_f1_3);
+                    temp_v1_6 = hero_us.state;
+                    ((SmallMissileDrawView *)&D_L01_001DF728_003444B0)->unk_00 = (f32) ((((*(f32 *)&D_L01_001DD2E8_003444B0) - 0.03f) * temp_f3) + 0.03f);
+                    (((SmallMissileDrawView *)&D_L01_001DF730_003444B0)->unk_00) = (f32) ((((*(f32 *)&D_L01_001DD2EC_003444B0) - 0.4f) * temp_f3) + 0.4f);
+                    ((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00 = (f32) ((((*(f32 *)&D_L01_001DD2F4_003444B0) - 0.010471975f) * temp_f3) + 0.010471975f);
+                    if (((temp_v1_6 == 1) || (temp_v1_6 == 0x1D)) && (hero_us.look_cam_ready != 0)) {
+                        if (timer_tick_us(&hero_us.aim_fire_delay) == 0) {
                             var_s0_2 = 0;
                         }
                     } else {
-                        hero_us.f28BC = 0x28;
+                        hero_us.aim_fire_delay = 0x28;
                     }
-                    if ((hero_us.f25ED == 0) && ((*(s32 *)((u8 *)(hero_pad_us) + (0x1A4))) & hero_us.f1210) && (var_s0_2 != 0)) {
+                    if ((hero_us.no_firing == 0) && ((hero_pad_us->pressed) & hero_us.item_slots[0].fire_button) && (var_s0_2 != 0)) {
                         if (ammo_use(-1, 1) != 0) {
                             hero_fire_anim_us(-1);
-                            (*(s32 *)((u8 *)(temp_s2) + (0x1C))) = rumble_start(D_L01_002B2970_003444B0, 0);
-                            (*(s16 *)((u8 *)(temp_s2) + (2))) = 2;
-                            (*(u8 *)((u8 *)(arg0) + (0x20))) = 2U;
-                            func_003BE4F0(arg0, 2, 0, 0);
+                            (pvars->rumble) = rumble_start(D_L01_002B2970_003444B0, 0);
+                            (pvars->timer_2) = 2;
+                            (moby->state) = 2U;
+                            moby_anim_blend_us(moby, 2, 0, 0);
                         } else {
-                            func_0039FE80(1, 0, arg0);
+                            moby_play_sound_us(1, 0, moby);
                         }
-                        if (!((*(s32 *)((u8 *)(hero_pad_us) + (0x1A0))) & hero_us.f1210) || (ammo_get(-1) == 0) || (hero_us.f25E9 == 0)) {
-                            temp_a0_9 = (*(s32 *)((u8 *)(temp_s2) + (0x1C)));
-                            if (temp_a0_9 >= 0) {
-                                rumble_stop(temp_a0_9, 0);
-                                (*(s32 *)((u8 *)(temp_s2) + (0x1C))) = -1;
+                        if (!((hero_pad_us->held) & hero_us.item_slots[0].fire_button) || (ammo_get(-1) == 0) || (hero_us.firing == 0)) {
+                            rumble = (pvars->rumble);
+                            if (rumble >= 0) {
+                                rumble_stop(rumble, 0);
+                                (pvars->rumble) = -1;
                             }
                         }
                     }
                     break;
                 case 2:                             /* switch 2 */
-                    temp_v0_9 = hero_us.f1430;
+                    temp_v0_9 = (s32)hero_us.lockon_target;
                     if (temp_v0_9 != 0) {
-                        hero_us.fBD8 = temp_v0_9;
+                        *(s32 *)&hero_us.aimed_target = temp_v0_9;
                     }
-                    if ((func_003883C8(temp_s2 + 2) != 0) || ((*(s16 *)((u8 *)(temp_s2) + (0))) != 0)) {
-                        func_0039FE80(0, 0, arg0);
-                        flux_rifle_shot_us(arg0);
-                        *(f32 *)((u8 *)temp_s2 + 4) = 1.0f / ((struct WeaponRow *)((u8 *)D_L01_002C5640_003444B0 + item_weapon_rows_us[0x6F] * 0xF0))->shots_per_second;
-                        (*(u8 *)((u8 *)(arg0) + (0x20))) = 3U;
+                    if ((timer_tick_short_us(&pvars->timer_2) != 0) || ((pvars->unk_00) != 0)) {
+                        moby_play_sound_us(0, 0, moby);
+                        flux_rifle_shot_us(moby);
+                        pvars->timer_4 = 1.0f / ((struct WeaponRow *)((u8 *)D_L01_002C5640_003444B0 + item_weapon_rows_us[0x6F] * 0xF0))->shots_per_second;
+                        (moby->state) = 3U;
                     }
                     break;
                 case 3:                             /* switch 2 */
-                    if (timer_tick_seconds(temp_s2 + 4) != 0) {
-                        (*(u8 *)((u8 *)(arg0) + (0x20))) = 1U;
+                    if (timer_tick_seconds(&pvars->timer_4) != 0) {
+                        (moby->state) = 1U;
                     }
                     break;
                 }
-                if ((*(s32 *)((u8 *)(temp_s2) + (0x14))) != 0) {
-                    if (func_00388398(temp_s2 + 0x14) != 0) {
-                        temp_a0_10 = (*(s32 *)((u8 *)(temp_s2) + (0x10)));
-                        if (temp_a0_10 >= 0) {
-                            light_remove(temp_a0_10);
+                if ((pvars->timer_14) != 0) {
+                    if (timer_tick_us(&pvars->timer_14) != 0) {
+                        slot = (pvars->unk_10);
+                        if (slot >= 0) {
+                            light_remove(slot);
                         }
-                        (*(s32 *)((u8 *)(temp_s2) + (0x10))) = -1;
+                        (pvars->unk_10) = -1;
                     } else {
-                        if ((*(s32 *)((u8 *)(temp_s2) + (0x10))) == -1) {
-                            (*(s32 *)((u8 *)(temp_s2) + (0x10))) = light_add(10.0f, 0.0f, arg0 + 0x10, 0xFF0000FF);
+                        if ((pvars->unk_10) == -1) {
+                            (pvars->unk_10) = light_add(10.0f, 0.0f, &moby->position, 0xFF0000FF);
                         }
-                        if ((*(s32 *)((u8 *)(temp_s2) + (0x10))) >= 0) {
-                            if (hero_us.f2874 == 1) {
-                                func_003BDA38((s32)arg0, 1, &sp10);
-                                func_00388830(&sp20, arg0 + 0xD0, -1.5f);
+                        if ((pvars->unk_10) >= 0) {
+                            if (hero_us.gun_points_up == 1) {
+                                moby_point_position_us((s32)moby, 1, &sp10);
+                                vec_set_length_us(&sp20, &moby->matrix[1], -1.5f);
                             } else {
-                                func_003BDA38((s32)arg0, 1, &sp10);
-                                func_00388830(&sp20, (void *)&hero_us.f6F0, 1.5f);
+                                moby_point_position_us((s32)moby, 1, &sp10);
+                                vec_set_length_us(&sp20, &hero_us.aim_matrix[3], 1.5f);
                             }
-                            vec_add_ab(D_L01_001F1BD0_003444B0 + ((*(s32 *)((u8 *)(temp_s2) + (0x10))) << 5), &sp10, &sp20);
+                            vec_add_ab(D_L01_001F1BD0_003444B0 + ((pvars->unk_10) << 5), &sp10, &sp20);
                             {
                                 u8 *eb = D_L01_001F1BD0_003444B0 - 0x10;
-                                *(f32 *)(eb + ((*(s32 *)((u8 *)(temp_s2) + (0x10))) << 5) + 0x1C) = 10.0f;
-                                temp_f0_2 = (f32) (*(s32 *)((u8 *)(temp_s2) + (0x14))) / 30.0f;
-                                *(f32 *)(eb + ((*(s32 *)((u8 *)(temp_s2) + (0x10))) << 5)) = temp_f0_2;
-                                *(f32 *)(eb + ((*(s32 *)((u8 *)(temp_s2) + (0x10))) << 5) + 4) = temp_f0_2 * 0.7f;
-                                ix = (*(s32 *)((u8 *)(temp_s2) + (0x10)));
-                                *(s32 *)(eb + (ix << 5) + 8) = 0;
+                                ((FluxScopeUpdateDataEntry *)eb)[pvars->unk_10].unk_1C = 10.0f;
+                                temp_f0_2 = (f32) (pvars->timer_14) / 30.0f;
+                                ((FluxScopeUpdateDataEntry *)eb)[pvars->unk_10].unk_00 = temp_f0_2;
+                                ((FluxScopeUpdateDataEntry *)eb)[pvars->unk_10].unk_04 = temp_f0_2 * 0.7f;
+                                ix = (pvars->unk_10);
+                                ((FluxScopeUpdateDataEntry *)eb)[ix].unk_08 = 0;
                             }
                         }
                     }

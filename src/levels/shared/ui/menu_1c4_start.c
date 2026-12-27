@@ -4,14 +4,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L01_0049D5E8 */
-typedef struct Menu1c4StartRow {
-    s32 label_id;
-    u8 pad[16];
-    u8 enabled;
-    u8 tail[3];
-} Menu1c4StartRow;
 extern char menu_1c4_prompt_format[];
 extern char menu_1c4_prompt_1b84_text[8], menu_1c4_prompt_1b83_text[8];
 extern s32 menu_1c4_slide_state, menu_1c4_locked_rows_browsable, menu_1c4_selected_row;
@@ -25,7 +20,7 @@ __asm__(".extern D_L01_001D94CC, 4");
 __asm__(".extern D_L01_001D94D0, 4");
 __asm__(".extern D_L01_001D94D4, 4");
 extern f32 gui_screen_width_l01;
-extern Menu1c4StartRow menu_1c4_rows[];
+extern struct Menu1c4Rows menu_1c4_rows[];
 extern u8 menu_1c4_layout_table[];
 extern char *text_get(s32);
 extern s32 libc_sprintf(char *, char *, char *);
@@ -44,7 +39,7 @@ extern void gui_slot_assign(s32, s32);
 extern char *image_loader_get(s32);
 extern void gui_sprite_set_image_loader_by_id(s32, char *);
 extern void menu_1c4_refresh_rows(void);
-extern s32 func_L01_00518670(s32, s32, s32);
+extern s32 gui_container_set_flags_l01(s32, s32, s32);
 extern void gui_element_set_font(s32, s32);
 extern void menu_1c4_load_next_picture(void), menu_1c4_load_previous_picture(void);
 extern s32 gui_element_set_visible(s32, s32), gui_element_set_sprite(s32, s32);
@@ -65,8 +60,8 @@ void menu_1c4_start(void) {
     f32 title_scale = 0.0f;
     f32 zero = 0.0f;
     s32 first_enabled;
-    Menu1c4StartRow *row;
-    Menu1c4StartRow *first_row;
+    struct Menu1c4Rows *row;
+    struct Menu1c4Rows *first_row;
     libc_sprintf(menu_1c4_prompt_1b84_text, menu_1c4_prompt_format, text_get(0x1B84));
     libc_sprintf(menu_1c4_prompt_1b83_text, menu_1c4_prompt_format, text_get(0x1B83));
     menu_1c4_slide_state = 0;
@@ -95,7 +90,7 @@ void menu_1c4_start(void) {
     gui_sprite_set_image_loader_by_id(0x500004, image_loader_get(1));
     gui_sprite_set_image_loader_by_id(0x500005, image_loader_get(2));
     menu_1c4_refresh_rows();
-    func_L01_00518670(0x500008, 1, 1);
+    gui_container_set_flags_l01(0x500008, 1, 1);
     gui_element_set_font(0x500008, 1);
     menu_1c4_selected_row = -1;
     first_row = &menu_1c4_rows[i];
@@ -103,7 +98,7 @@ void menu_1c4_start(void) {
         row = first_row;
         first_enabled = -1;
         while (row->label_id && first_enabled < 0) {
-            if (row->enabled) first_enabled = i;
+            if (row->flag) first_enabled = i;
             row++;
             i++;
         }

@@ -9,7 +9,7 @@ extern f32 refractor_blend_us;
 
 /* Steps a counter up to 40 while the flag in `hero_state_us` is 1, else down to 0, and stores the
  * counter divided by 40 as a 0..1 fade fraction. */
-void refractor_blend_update(void) {
+void refractor_blend_update_us(void) {
     s32 incremented;
     s32 decremented;
     if (hero_state_us[0] == 1) {

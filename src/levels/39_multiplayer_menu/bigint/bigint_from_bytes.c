@@ -1,15 +1,15 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
 /* localdecomp:start func_L39_005115B8 */
-typedef struct { s32 cap; s32 n; unsigned long *d; } BigNum;
 extern s32 bigint_grow_discard(s32, void *);
 
 /* Loads a big number from a big endian byte string: the bytes are packed into 64 bit words from
    the end and leading zero words are removed. An empty string gives 0x102. Parameters: buf the
    bytes, len their count, result the number (grown when needed). Returns 0 or an error. */
 s32 bigint_from_bytes(u8 *buf, s32 len, void *result) {
-    BigNum *num = result;
+    BigintAddWordBigNum *num = result;
     s32 word_count;
     s32 full_words;
     s32 j;

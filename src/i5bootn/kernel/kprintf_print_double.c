@@ -6,15 +6,12 @@
 /* --- end of declarations from other files --- */
 
 /* declarations of 8010A8.c's earlier functions (tools/port_from_us.py) */
-extern int get_memory_size_i5bootn(void);
-extern void init_tlb_i5bootn(void);
-extern void func_00801138(void);
-extern int func_008014A0(int);
 
 /* localdecomp:start func_008015A0 */
 typedef int (*putc_fn_8015A0)(void *, int *, int);
 extern int kprintf_bounded_i5bootn(void *, void *, int *, const char *, ...);
-extern int func_00801510_008015A0(unsigned long);
+extern int kprintf_ftoi_i5bootn(unsigned long);
+/* Prints a number with a fraction as "0.xxxxxx" and a power of ten. */
 int kprintf_print_double(putc_fn_8015A0 out, void *ctx, int *n, double x) {
     int count = 0;
     int e = 0;
@@ -37,7 +34,7 @@ int kprintf_print_double(putc_fn_8015A0 out, void *ctx, int *n, double x) {
             e++;
         }
     }
-    m = func_00801510_008015A0((unsigned long)(x * 1000000.0));
+    m = kprintf_ftoi_i5bootn((unsigned long)(x * 1000000.0));
     count += kprintf_bounded_i5bootn(out, ctx, n, "0.%d", m);
     if (e >= 0)
         count += kprintf_bounded_i5bootn(out, ctx, n, "e+%d", e);

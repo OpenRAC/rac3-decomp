@@ -4,6 +4,9 @@
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/32_vidcomic_4/enemies/vidcomic4_ring_boss_state_beam.h"
+#include "structs/moby.h"
+#include "structs/vidcomic_4_records.h"
+#include "structs/sound.h"
 
 /* declared by functions of L32_003A0228.c, which this file was cut from */
 extern f32 cycle_phase_curve(s32, s32, s32, f32, f32, f32);
@@ -75,16 +78,16 @@ typedef struct {
 /* Ring state 2, the beam attack: lengthens the beam towards its target, records where it strikes
    and spreads the ground wave from there, loops the beam's sound while it lasts and queues the
    drawing. Goes to ring state 4 when the timer ends after a strike. */
-void vidcomic4_ring_boss_state_beam(void *moby) {
+void vidcomic4_ring_boss_state_beam(struct Moby *moby) {
     RingBeamStateVars *pvars;
     f32 one;
     f32 progress;
     f32 spin;
     s32 i;
-    u8 *slot;
+    struct SoundSlot *slot;
     vu0_v4 beam_end;
 
-    pvars = *(RingBeamStateVars **)((u8 *)moby + 0x68);
+    pvars = moby->pvar;
     one = 1.0f;
     progress = cycle_phase_curve(1, 0, 0, (f32)pvars->timer, (f32)vidcomic4_ring_boss_beam_state_frames, one);
     spin = lerp(ring_beam_spin_speed, ring_hold_spin_speed, progress);
@@ -102,10 +105,10 @@ void vidcomic4_ring_boss_state_beam(void *moby) {
     if (35.0f < pvars->beam_length) {
         pvars->beam_length = 35.0f;
     }
-    vec_sub_ba(&beam_end, &pvars->target, (u8 *)moby + 0x10);
+    vec_sub_ba(&beam_end, &pvars->target, &moby->position);
     vec_set_length(&beam_end, &beam_end, pvars->beam_length);
-    vec_add_ab(&beam_end, &beam_end, (u8 *)moby + 0x10);
-    if (coll_line((u8 *)moby + 0x10, &beam_end, 2, moby, 0) != 0) {
+    vec_add_ab(&beam_end, &beam_end, &moby->position);
+    if (coll_line(&moby->position, &beam_end, 2, moby, 0) != 0) {
         if (pvars->strike_frame == 0) {
             pvars->strike_frame = ring_boss_frame_counter;
             pvars->target = vidcomic4_coll_hit_point;
@@ -120,7 +123,7 @@ void vidcomic4_ring_boss_state_beam(void *moby) {
     }
     if (vidcomic4_ring_boss_beam_state_frames - vidcomic4_ring_boss_beam_fire_frames < pvars->timer) {
         s32 idx = pvars->sound_slot;
-        if (idx == -1 || (slot = sound_slots_base + (idx << 7), *(void **)(slot + 0xDC) != moby) || *(u8 *)(slot + 0xD0) == 0) {
+        if (idx == -1 || (slot = sound_slots_base + (idx << 7), slot->owner != moby) || slot->state == 0) {
             pvars->sound_slot = moby_play_sound(3, 4, moby);
         }
         vidcomic4_ring_boss_beam_update(moby, cycle_phase_curve(1, 0, 0, (f32)(pvars->timer - (vidcomic4_ring_boss_beam_state_frames - vidcomic4_ring_boss_beam_fire_frames)),
@@ -132,7 +135,7 @@ void vidcomic4_ring_boss_state_beam(void *moby) {
         s32 idx = pvars->sound_slot;
         if (idx != -1) {
             slot = sound_slots_base + (idx << 7);
-            if (*(void **)(slot + 0xDC) == moby && *(u8 *)(slot + 0xD0) != 0) {
+            if (slot->owner == moby && slot->state != 0) {
                 sound_stop(idx);
             }
         }

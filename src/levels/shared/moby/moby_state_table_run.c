@@ -1,22 +1,28 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L04_004C1158 */
-typedef struct StateTableMoby { u8 p0[0x20]; u8 f20; u8 p21[0x74]; u8 f95; } StateTableMoby;
-typedef s32 (*F_004C1158)(StateTableMoby *);
-typedef struct { u8 p0[4]; F_004C1158 *f4; u8 p8[4]; F_004C1158 *fC; s32 f10; } MobyStateTable;
+typedef s32 (*F_004C1158)(struct Moby *);
+typedef struct {
+    /* 0x00 */ u8 unk_00[4];
+    /* 0x04 */ F_004C1158 *unk_04;
+    /* 0x08 */ u8 unk_08[4];
+    /* 0x0C */ F_004C1158 *unk_0C;
+    /* 0x10 */ s32 unk_10;
+} MobyStateTable;
 
 /* Runs a table-driven class for one frame: the handler for the AI mode (byte +0x95), then the
    handler for the state (byte +0x20). Handlers return 2 to run again, 3 to restart with the next
    pass, 4 or 5 to stop with result 1 or 0. At most the table's limit of passes run. */
-s32 moby_state_table_run(StateTableMoby *moby, MobyStateTable *table) {
+s32 moby_state_table_run(struct Moby *moby, MobyStateTable *table) {
     s32 passes = 0;
     s32 result = 0;
 
-    while (passes < table->f10) {
-        if (table->f4 != 0 && table->f4[moby->f95] != 0) {
-            while (passes < table->f10) {
-                result = table->f4[moby->f95](moby);
+    while (passes < table->unk_10) {
+        if (table->unk_04 != 0 && table->unk_04[moby->behavior] != 0) {
+            while (passes < table->unk_10) {
+                result = table->unk_04[moby->behavior](moby);
                 switch (result) {
                 case 4:
                     return 1;
@@ -33,11 +39,11 @@ s32 moby_state_table_run(StateTableMoby *moby, MobyStateTable *table) {
                 continue;
             }
         }
-        if (table->fC == 0 || table->fC[moby->f20] == 0) {
+        if (table->unk_0C == 0 || table->unk_0C[moby->state] == 0) {
             return 1;
         }
-        while (passes < table->f10) {
-            result = table->fC[moby->f20](moby);
+        while (passes < table->unk_10) {
+            result = table->unk_0C[moby->state](moby);
             switch (result) {
             case 4:
                 return 1;

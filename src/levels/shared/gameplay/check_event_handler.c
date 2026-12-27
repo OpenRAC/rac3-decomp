@@ -3,14 +3,10 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/check_event_handler.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L40_00434418 */
-typedef union { u8 b[8]; u16 h[4]; u32 w[2]; } ScrambleScratch;
-typedef struct { s32 a, valid; s16 item; u8 kind, pad; } CheckPendingRequest;
-typedef struct {
-    s32 pad0, stamp, last, player;
-    u8 pad10[0x20]; s32 values[8]; u8 flags[8]; CheckPendingRequest entries[8];
-} CheckMobyVars;
 extern s32 mp_network_state[];
 extern s32 consistency_check_config[];
 extern u8 check_mismatch_count_scrambled, check_mismatch_count_scrambled_second, D_L40_00240420;
@@ -89,18 +85,20 @@ static __inline__ void hide_00434418(u8 *scrambled, ScrambleScratch *scratch, u3
     }
 }
 
-/* check_event_handler: handles a network event of the consistency check between consoles (they
-   ask each other for the value at a random place in the game data and compare the answers; it
-   reads like a tamper check). Kind 0 is a request: reads the place code and kind, remembers it
-   in the sender's slot and, unless it is this console's own, resolves it. Kind 1 is an answer
-   and stores the value for its sender. Kind 2 is a mismatch report: raises two scrambled
-   counters (`check_mismatch_count_scrambled` and `check_mismatch_count_scrambled_second`), asks for a player report and optionally shows a
-   message. */
-void check_event_handler(u8 *moby, s32 *event) {
+/*
+ * Handles a network event of the consistency check between consoles (they ask each other for the
+ * value at a random place in the game data and compare the answers; it reads like a tamper check).
+ * Kind 0 is a request: reads the place code and kind, remembers it in the sender's slot and,
+ * unless it is this console's own, resolves it. Kind 1 is an answer and stores the value for its
+ * sender. Kind 2 is a mismatch report: raises two scrambled counters
+ * (`check_mismatch_count_scrambled` and `check_mismatch_count_scrambled_second`), asks for a
+ * player report and optionally shows a message.
+ */
+void check_event_handler(struct Moby *moby, s32 *event) {
     u8 kind_byte[16];
     ScrambleScratch scratch;
     s32 code, value;
-    CheckMobyVars *rec=*(CheckMobyVars **)(moby+0x68);
+    CheckEventHandlerCheckMobyVars *rec=moby->pvar;
     s32 event_kind=event[0]&15;
     s32 client_slot, entry_id;
     if(event_kind==1) goto one;

@@ -2,12 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L01_0047B638 */
 extern s32 hud_health_screen(s32);
 extern void hud_health_update();
 
-typedef struct { u8 b[16]; } HudWeaponScreens;
 extern void hud_health_create(s32);
 extern void hud_health_close(void);
 extern void hud_health_update(void);
@@ -20,11 +20,11 @@ extern s32 hud_health_screen_record_0[2];
 extern s32 hud_health_screen_record_1[2];
 extern s32 hud_health_screen_record_2[2];
 extern s32 hud_health_screen_record_3[2];
-extern HudWeaponScreens hud_health_screen_table_l01[];
+extern struct HudHealthScreenTable hud_health_screen_table_l01[];
 /* Returns the health HUD screen record for index idx, constructing the four records with their
    start, stop and update callbacks on first use. */
 s32 hud_health_screen(s32 index) {
-    HudWeaponScreens screens;
+    struct HudHealthScreenTable screens;
     if (hud_health_screen_ready_0 == 0) {
         gui_screen_init(hud_health_screen_record_0, (s32)hud_health_create, (s32)hud_health_close, (s32)hud_health_update, 0, 0);
         hud_health_screen_ready_0 = 1;
@@ -42,6 +42,6 @@ s32 hud_health_screen(s32 index) {
         hud_health_screen_ready_3 = 1;
     }
     screens = hud_health_screen_table_l01[0];
-    return *(s32 *)(screens.b + (index << 2));
+    return *(s32 *)(screens.unk_00 + (index << 2));
 }
 /* localdecomp:end func_L01_0047B638 */

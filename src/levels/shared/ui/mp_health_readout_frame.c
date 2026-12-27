@@ -2,6 +2,8 @@
 #include "names/levels/data_39.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/shared_ui_records.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_005D73C8 */
 typedef union {
@@ -10,19 +12,11 @@ typedef union {
     f32 f[2];
 } HeroValueDecodeBuffer;
 
-typedef struct HealthReadoutHero {
-    u8 pad0[0x2476];
-    u8 health_key;
-    u8 pad2477[0x2528 - 0x2477];
-    u8 *vehicle;
-    u8 pad252C[0x2554 - 0x252C];
-    u8 max_health_key;
-} HealthReadoutHero;
 
 __asm__(".extern D_L39_002435E8, 8");
 __asm__(".extern D_L39_00243600, 8");
 extern s32 mp_health_readout_timers[2];
-extern HealthReadoutHero *mp_health_readout_heroes[2];
+extern struct MpHealthReadoutHeroes *mp_health_readout_heroes[2];
 extern s32 *mp_local_player_count;
 extern u8 hero_value_decode_table[];
 extern s32 gui_context_index(void);
@@ -68,8 +62,8 @@ void mp_health_readout_frame(void) {
     if (mp_health_readout_timers[player] != 0) {
         mp_health_readout_timers[player]--;
         if (mp_health_readout_heroes[player]->vehicle != 0) {
-            u8 *p = mp_health_readout_heroes[player]->vehicle;
-            ratio = *(f32 *)(p + 0x308) / *(f32 *)(p + 0x30C);
+            struct MpHealthReadoutFrameRecord *p = mp_health_readout_heroes[player]->vehicle;
+            ratio = p->unk_308 / p->unk_30C;
             gui_element_set_flags(0x90003, 1, 0);
             gui_element_set_flags(0x90004, 1, 0);
             gui_element_set_flags(0x90005, 1, 0);

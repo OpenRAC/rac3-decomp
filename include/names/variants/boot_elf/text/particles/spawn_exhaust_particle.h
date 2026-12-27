@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_PARTICLES_SPAWN_EXHAUST_PARTICLE_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_PARTICLES_SPAWN_EXHAUST_PARTICLE_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef colour_lerp
 #define colour_lerp func_0038DFB8_003BFD40
 

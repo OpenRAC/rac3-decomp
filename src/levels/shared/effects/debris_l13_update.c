@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/levels/data_13.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_13.h"
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L13_00336530 */

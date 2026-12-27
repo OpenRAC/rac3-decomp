@@ -2,29 +2,20 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
+    f32 unk_24;
 } VidcomicArcPath;
-typedef struct {
-    u8 pad[0x68];
-    VidcomicArcPath *w68;
-} VidcomicArcPathMoby;
-
-extern f32 vidcomic_target_height_margin;
-extern float vidcomic_hazard_damage;
-extern float vidcomic_hazard_radius;
-extern u8 zero_vector_vidcomic_boss[];
-extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
 
 
 /* localdecomp:start func_L31_00349D18 */
@@ -38,16 +29,16 @@ extern f32 fast_sin(f32);
 
 /* Computes the point at progress t on the hazard's arc: x and z are interpolated from start to
    target with a parabolic rise, and the first angle of out2 swings with t. */
-void vidcomic_arc_point(VidcomicArcPathMoby *moby, f32 *pos, f32 *rotation, f32 t) {
+void vidcomic_arc_point(struct Moby *moby, f32 *pos, f32 *rotation, f32 t) {
     VidcomicArcPath *arc;
     f32 swing;
     f32 z;
     f32 wrapped;
-    arc = moby->w68;
-    pos[0] = lerp(arc->f10, arc->f0, t);
-    z = lerp(arc->f18, arc->f8, t);
+    arc = moby->pvar;
+    pos[0] = lerp(arc->unk_10, arc->unk_00, t);
+    z = lerp(arc->unk_18, arc->unk_08, t);
     pos[2] = z;
-    z = z + arc->f24 * 4.0f * t * (1.0f - t);
+    z = z + arc->unk_24 * 4.0f * t * (1.0f - t);
     swing = vidcomic_arc_swing_rate * t;
     pos[2] = z;
     wrapped = angle_wrap_front(swing);

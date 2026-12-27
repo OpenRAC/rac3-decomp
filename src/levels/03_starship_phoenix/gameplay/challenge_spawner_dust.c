@@ -2,10 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "pvars/starship_phoenix.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L03_00399D30 */
 #include "vu0.h"
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; } A_00399D30;
 extern u8 *phoenix_particle_textures[];
 extern f32 rand_angle(void);
 extern f32 fast_sin(f32);
@@ -26,7 +28,7 @@ static __inline__ vu0_v4 angle_dir_00399D30(f32 ang) {
 
 /* Spawns one rising flame particle around the moby. */
 void challenge_spawner_flame(void *moby_arg) {
-    A_00399D30 *moby = moby_arg;
+    struct Moby *moby = moby_arg;
     vu0_v4 velocity;
     vu0_v4 position;
     int i;
@@ -45,7 +47,7 @@ void challenge_spawner_flame(void *moby_arg) {
                 velocity.z = sp;
                 vec_set_length(&dir, &dir, k);
             }
-            vec_add_ba(&position, &moby->pos, &dir);
+            vec_add_ba(&position, &moby->position, &dir);
         }
         {
             f32 z = rand_range(0.5f, 1.5f);
@@ -64,21 +66,12 @@ void challenge_spawner_flame(void *moby_arg) {
 
 /* localdecomp:start func_L03_00399F38 */
 #include "vu0.h"
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; u8 *p68; } A_00399F38;
-extern u8 *phoenix_particle_textures[];
-extern f32 rand_angle(void);
-extern f32 fast_sin(f32);
-extern f32 fast_cos(f32);
-extern f32 rand_range(f32, f32);
-extern void vec_set_length(void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 
 /* Spawns three particles around the foot of a rising spawner, taller the further it has risen. */
 void challenge_spawner_dust(void *moby_arg) {
-    A_00399F38 *moby = moby_arg;
-    u8 *pvars = moby->p68;
+    struct Moby *moby = moby_arg;
+    struct ChallengeSpawnerVars *pvars = moby->pvar;
     vu0_v4 velocity;
     vu0_v4 position;
     vu0_v4 dir;
@@ -98,13 +91,13 @@ void challenge_spawner_dust(void *moby_arg) {
         vec_set_length(&velocity, &dir, rand_range(2.0f, 4.0f) * 0.020000001f);
         lifetime = rand_int(0x3C, 0x78);
         {
-            f32 h = moby->pos.z - *(f32 *)(pvars + 0x44);
+            f32 h = moby->position.z - pvars->unk_44;
             if (h > 1.0f) h = 1.0f;
             size = rand_range(h * 0.5f, h);
         }
         vec_set_length(&dir, &dir, 1.7f);
-        vec_add_ba(&position, &moby->pos, &dir);
-        position.z = *(f32 *)(pvars + 0x44) + size * 0.5f;
+        vec_add_ba(&position, &moby->position, &dir);
+        position.z = pvars->unk_44 + size * 0.5f;
         {
             s32 sign = rand_below(2) != 0 ? -2 : 2;
             particle = ((u8 *(*)(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32))particle_spawn_flame)(
@@ -123,18 +116,15 @@ void challenge_spawner_dust(void *moby_arg) {
 extern u8 game_camera_position[];
 extern u8 zero_vector_phoenix_attack;
 extern u8 *phoenix_glow_particle_texture __attribute__((section(".data")));
-extern void vec_set_length(void *, void *, f32);
-extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 /* Spawns a short glow particle most of the way from the moby towards the camera (probably), just
    above it. */
-void challenge_spawner_glow(void *moby) {
+void challenge_spawner_glow(struct Moby *moby) {
     vu0_v4 position;
     vu0_v4 offset;
     u8 *particle;
-    vec_sub_ab(&offset, game_camera_position, (u8 *)moby + 0x10);
+    vec_sub_ab(&offset, game_camera_position, &moby->position);
     vec_set_length(&offset, &offset, 0.8f);
-    vec_add_ba(&position, (u8 *)moby + 0x10, &offset);
+    vec_add_ba(&position, &moby->position, &offset);
     position.z += 0.625f;
     particle = particle_spawn_flame(&position, &zero_vector_phoenix_attack, 100, 0x7FFFFFFF, rand_below(2) != 0 ? -1 : 1, 0, 0x7F, 525000.0f, 525000.0f, 0, 0.0f);
     if (particle != 0) {
@@ -146,14 +136,6 @@ void challenge_spawner_glow(void *moby) {
 
 /* localdecomp:start func_L03_0039A1F8 */
 #include "vu0.h"
-typedef struct { f32 ang; f32 spin; f32 h; f32 dh; } ChallengeSpawnerArc;
-typedef struct { ChallengeSpawnerArc e[4]; u8 pad40[0x7F - 0x40]; u8 b7F; u8 b80; } ChallengeSpawnerArcVars;
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; ChallengeSpawnerArcVars *p68; } A_0039A1F8;
-extern f32 rand_angle(void);
-extern f32 rand_range(f32, f32);
-extern s32 rand_below(s32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 extern f32 angle_add(f32, f32);
 extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 extern void draw_lightning_bolt(void *, void *);
@@ -162,11 +144,11 @@ extern void challenge_spawner_draw_floor_bolts(void *);
 /* Draws the spawner's glow and, for each of four arcs not yet latched (pvars+0x80), a crackling
    bolt that wanders around it. */
 void challenge_spawner_draw(void *moby_arg) {
-    A_0039A1F8 *moby = moby_arg;
-    ChallengeSpawnerArcVars *pvars = moby->p68;
+    struct Moby *moby = moby_arg;
+    ChallengeSpawnerArcVars *pvars = moby->pvar;
     vu0_v4 centre;
     int i;
-    centre = moby->pos;
+    centre = moby->position;
     centre.z += 1.7f;
     fx_billboard(&centre, 0x29, 0x20404040, 1, 0.8f, 0.0f, 0.0f);
     fx_billboard(&centre, 0x31, 0x80802020, 1, 1.0f, 0.0f, rand_angle());
@@ -175,13 +157,13 @@ void challenge_spawner_draw(void *moby_arg) {
         ChallengeSpawnerArc *arc = &pvars->e[i];
         vu0_v4 w;
         vu0_v4 v;
-        if (((pvars->b80 >> i) ^ 1) & 1) {
-            if (((pvars->b7F >> i) & 1) || rand_below(0x5A) == 0) {
+        if (((pvars->unk_80 >> i) ^ 1) & 1) {
+            if (((pvars->unk_7F >> i) & 1) || rand_below(0x5A) == 0) {
                 arc->h = rand_range(-0.95f, 1.15f);
                 arc->dh = rand_range(-4.0f, 4.0f) * 0.020000001f;
                 arc->ang = rand_angle();
                 arc->spin = rand_range(-90.0f, 90.0f) * 0.017453292f * 0.020000001f;
-                pvars->b7F &= ~(1 << i);
+                pvars->unk_7F &= ~(1 << i);
             }
             arc->h = arc->h + arc->dh;
             if (arc->h > 1.15f) {
@@ -201,37 +183,41 @@ void challenge_spawner_draw(void *moby_arg) {
             draw_lightning_bolt(&centre, &w);
         }
     }
-    if (pvars->b80 != 0) challenge_spawner_draw_floor_bolts(moby);
+    if (pvars->unk_80 != 0) challenge_spawner_draw_floor_bolts(moby);
 }
 /* localdecomp:end func_L03_0039A1F8 */
 
 /* localdecomp:start func_L03_0039A4C8 */
 #include "vu0.h"
-typedef struct { u8 pad0[0x10]; vu0_v4 pos; u8 pad20[0x48]; u8 *p68; } A_0039A4C8;
-typedef struct { u8 pad0[0x44]; f32 f44; u8 pad48[0x28]; f32 f70; f32 f74; u8 pad78[8]; u8 b80; u8 b81; } ChallengeSpawnerBoltVars;
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
-extern f32 angle_add(f32, f32);
-extern void draw_lightning_bolt(void *, void *);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x44];
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ u8 pad48[0x28];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ f32 angle;
+    /* 0x78 */ u8 pad78[8];
+    /* 0x80 */ u8 unk_80;
+    /* 0x81 */ u8 unk_81;
+} ChallengeSpawnerBoltVars;
 /* Draws a bolt down to the floor for each arc that is latched and has not yet released its
    flash. */
 void challenge_spawner_draw_floor_bolts(void *moby_arg) {
-    A_0039A4C8 *moby = moby_arg;
-    ChallengeSpawnerBoltVars *pvars = (ChallengeSpawnerBoltVars *)moby->p68;
-    f32 angle = pvars->f74;
+    struct Moby *moby = moby_arg;
+    ChallengeSpawnerBoltVars *pvars = (ChallengeSpawnerBoltVars *)moby->pvar;
+    f32 angle = pvars->angle;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (((pvars->b80 & ~pvars->b81) >> i) & 1) {
+        if (((pvars->unk_80 & ~pvars->unk_81) >> i) & 1) {
             vu0_v4 centre;
             vu0_v4 end;
             vu0_v4 offset = {0, 0, 0, 0};
-            centre = moby->pos;
+            centre = moby->position;
             centre.z += 1.7f;
-            offset.x = pvars->f70 * fast_sin(angle);
-            offset.y = pvars->f70 * fast_cos(angle);
+            offset.x = pvars->unk_70 * fast_sin(angle);
+            offset.y = pvars->unk_70 * fast_cos(angle);
             end = offset;
             vec_add_ab(&end, &centre, &end);
-            end.z = pvars->f44;
+            end.z = pvars->unk_44;
             draw_lightning_bolt(&centre, &end);
         }
         angle = angle_add(angle, 1.5707964f);
@@ -244,8 +230,6 @@ void challenge_spawner_draw_floor_bolts(void *moby_arg) {
 extern void vec_scale(void *, void *, f32);
 extern void vec_jitter(f32 *v, f32 r);
 extern void fx_loop_strip(void *, f32, f32, f32, s32, s32, s32, s32, s32, s32);
-extern f32 rand_angle(void);
-extern void fx_billboard(void *, s32, s32, s32, f32, f32, f32);
 
 /* Draws a jagged five-point lightning bolt between two points with a glow at the far end. */
 void draw_lightning_bolt(void *from, void *to) {
@@ -271,15 +255,8 @@ void draw_lightning_bolt(void *from, void *to) {
 /* localdecomp:end func_L03_0039A5D0 */
 
 /* localdecomp:start func_L03_0039A780 */
-typedef struct BurstParticle {
-    u8 pad0[2];
-    u8 b2;
-    u8 pad3[5];
-    u8 b8;
-} BurstParticle;
 typedef BurstParticle *(*Spawn_0039A780)(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern s32 rand_int(s32, s32);
 
 /* -1 or 1 at random */
 static __inline__ s32 rsign_0039A780(void) {
@@ -294,13 +271,13 @@ void spawn_blue_burst(void *position) {
 
     flash = ((Spawn_0039A780)particle_spawn_flame)(position, &zero_vector_phoenix_attack, 15, 0xFFFFFF, 1, 0x7F, 0x7F, 420000.0f, 210000.0f, 0.0f, 0);
     if (flash != 0) {
-        frame = flash->b8 + 0x20;
-        flash->b2 = *phoenix_particle_textures[89];
+        frame = flash->unk_08 + 0x20;
+        flash->unk_02 = *phoenix_particle_textures[89];
     }
     flash = ((Spawn_0039A780)particle_spawn_flame)(position, &zero_vector_phoenix_attack, 15, 0x802020, 1, 0x40, 0x20, 630000.0f, 630000.0f, 0.0f, 0);
     if (flash != 0) {
-        flash->b2 = *phoenix_particle_textures[89];
-        flash->b8 = frame;
+        flash->unk_02 = *phoenix_particle_textures[89];
+        flash->unk_08 = frame;
     }
     for (i = 0; i < 20; i++) {
         f32 velocity[4];
@@ -321,8 +298,8 @@ void spawn_blue_burst(void *position) {
 
             spark = ((Spawn_0039A780)particle_spawn_flame)(position, velocity, lifetime, 0x802020, sign, 0x40, 0x20, size * 210000.0f, size * 210000.0f, 0.00392f, 0);
             if (spark != 0) {
-                frame = spark->b8 + 0x20;
-                spark->b2 = *phoenix_particle_textures[89];
+                frame = spark->unk_08 + 0x20;
+                spark->unk_02 = *phoenix_particle_textures[89];
             }
         }
         {
@@ -330,8 +307,8 @@ void spawn_blue_burst(void *position) {
 
             spark = ((Spawn_0039A780)particle_spawn_flame)(position, velocity, lifetime, 0xF7F7F7, sign, 0x30, 0x30, size * 0.6f * 210000.0f, size * 0.6f * 210000.0f, 0.00392f, 0);
             if (spark != 0) {
-                spark->b2 = *phoenix_particle_textures[89];
-                spark->b8 = frame;
+                spark->unk_02 = *phoenix_particle_textures[89];
+                spark->unk_08 = frame;
             }
         }
     }

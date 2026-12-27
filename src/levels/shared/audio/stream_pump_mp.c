@@ -3,14 +3,15 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/audio/stream_pump_mp.h"
+#include "structs/shared_audio_records.h"
 
 typedef struct MpDiscReadRequest {
     u8 pad0[4];
-    s16 h4;
-    u8 b6;
+    s16 unk_04;
+    u8 unk_06;
     u8 pad7[0x11];
-    void (*f18)(s32, s32);
-    s32 f1C;
+    void (*callback)(s32, s32);
+    s32 callback2;
 } MpDiscReadRequest;
 
 /* localdecomp:start func_L39_005C2B10 */
@@ -48,7 +49,7 @@ extern void spin_delay(s32);
  */
 /* from rac2-decomp's func_002B7CE0, renamed */
 s16 stream_pump_mp(s32 wait) {
-    s16 *stream;
+    struct MpStreamStateRecord *stream;
     if (wait != 0) {
         while (1) {
             stream_update_mp();
@@ -70,7 +71,7 @@ s16 stream_pump_mp(s32 wait) {
         sound_after_pump_stub();
     }
     stream = mp_stream_state;
-    return stream[2];
+    return stream->unk_04;
 }
 /* localdecomp:end func_L39_005C2B10 */
 
@@ -89,21 +90,21 @@ void stream_disc_read_done_mp(s32 reason) {
 
     if (reason == 1) {
         stream = &mp_stream_state_short;
-        if (stream->h4 == 0) {
-            stream->f18 = 0;
-            stream->f1C = 0;
+        if (stream->unk_04 == 0) {
+            stream->callback = 0;
+            stream->callback2 = 0;
         } else if (sound_disc_error() != 0) {
-            stream->h4 = 2;
+            stream->unk_04 = 2;
         } else {
             mp_flush_cache(0);
-            succeeded = stream->b6 == 0;
-            callback = stream->f18;
-            stream->h4 = 0;
-            stream->b6 = 0;
+            succeeded = stream->unk_06 == 0;
+            callback = stream->callback;
+            stream->unk_04 = 0;
+            stream->unk_06 = 0;
             if (callback != 0) {
-                callback_arg = stream->f1C;
-                stream->f18 = 0;
-                stream->f1C = 0;
+                callback_arg = stream->callback2;
+                stream->callback = 0;
+                stream->callback2 = 0;
                 callback(callback_arg, succeeded);
             }
         }

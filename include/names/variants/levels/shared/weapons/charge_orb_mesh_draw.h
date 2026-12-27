@@ -4,5 +4,9 @@
 
 #undef charge_orb_pulse_alpha_0033F530
 #define charge_orb_pulse_alpha_0033F530 D_L01_001DD098_0033F530
+#undef timer_tick
+#define timer_tick func_L01_0040DFC0
+#undef timer_tick_short
+#define timer_tick_short func_L01_0040DFF0
 
 #endif

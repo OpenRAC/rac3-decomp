@@ -3,16 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_06.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/movie_types.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L06_00407DD0 */
-typedef struct {
-    u8 pad0[0x44];
-    s16 count;
-    u8 pad46[0x1A0 - 0x46];
-    u8 *mobys[1];
-} CutsceneSceneMobys;
 
-extern CutsceneSceneMobys playing_scene_record_l06;
+extern CutscenePlayback playing_scene_record_l06;
 extern u8 *D_L06_002380B0[];
 extern f32 cutscene_pulse_phase_class_1dee;
 __asm__(".extern D_L06_001D6A90, 4");
@@ -32,18 +29,18 @@ extern void moby_colour_pulse(void *, void *, s32, s32, f32);
    class, pulsing colors, and extra draw callbacks. */
 void cutscene_moby_effects_update(void) {
     s32 i;
-    u8 *moby;
+    struct Moby *moby;
     s16 class_id;
     s32 j;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < playing_scene_record_l06.count; i++) {
-        moby = playing_scene_record_l06.mobys[i];
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
-            *(u16 *)(moby + 0x34) |= 0x800;
+    for (i = 0; i < playing_scene_record_l06.actor_count; i++) {
+        moby = playing_scene_record_l06.actors[i];
+        if (moby != 0 && moby->oclass == 0xE29) {
+            moby->mode_flags |= 0x800;
         }
-        if (*(s16 *)(moby + 0xAA) == 0xD54) {
-            moby[0x63] = 0;
+        if (moby->oclass == 0xD54) {
+            moby->metal_dist = 0;
             for (j = 0; D_L06_002380B0[j] != 0; j++) {
                 if (D_L06_002380B0[j][0x63] != 0) {
                     D_L06_002380B0[j][0x63] = 1;
@@ -53,10 +50,10 @@ void cutscene_moby_effects_update(void) {
             draw_callback_add(draw_ship_glass, moby);
         }
         if (moby != 0) {
-            class_id = *(s16 *)(moby + 0xAA);
+            class_id = moby->oclass;
             if (class_id == 0xFA0) {
-                if (*(u8 **)(moby + 0x68) != 0) {
-                    moby_colour_pulse(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.073303834f);
+                if (moby->pvar != 0) {
+                    moby_colour_pulse(moby, (u8 *)moby->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.073303834f);
                 }
             } else if (class_id == 0x1DEE || class_id == 0x19BC) {
                 moby_colour_pulse(moby, &cutscene_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.038397245f);

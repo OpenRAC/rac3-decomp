@@ -2,15 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_UPDATE_CUTSCENE_EFFECT_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_MOVIE_UPDATE_CUTSCENE_EFFECT_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef front_particle_start_velocity_003A8220
-#define front_particle_start_velocity_003A8220 D_001DA010_003A8220
-#undef front_published_camera_003A2C18
-#define front_published_camera_003A2C18 D_00222400_003A2C18
-#undef moby_display_holder_003A2C18
-#define moby_display_holder_003A2C18 D_00225700_003A2C18
-#undef moby_display_holder_003A8040
-#define moby_display_holder_003A8040 D_00225700_003A8040
+#undef front_particle_start_velocity
+#define front_particle_start_velocity D_001DA010_003A8220
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003A8040
 
 #endif

@@ -1,14 +1,18 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
 
-/* NTSC-U counterpart of func_L39_0063D0F8 (src/levels/shared/L39_0063BDE0.c): 17 -> 20 */
-extern s32 func_003883C8(s16 *timer);
+/*
+ * NTSC-U version of `hero_weapon_tap_check_mp` in
+ * src/levels/shared/hero/hero_strafe_buttons_update_mp.c. Constants changed from PAL to NTSC-U: 17
+ * -> 20.
+ */
+extern s32 timer_tick_short_us(s16 *timer);
 extern u8 hero_value_decode_table_us[];
 #include "vu0.h"
-extern u8 hero_value_decode_table_us[];
-extern s32 func_003883C8(s16 *timer);
-extern u8 hero_value_decode_table_us[];
+#include "structs/globals_vehicles.h"
 
 /* localdecomp:start func_L39_0063A8B0 */
 typedef union Buf_0063D0F8 {
@@ -16,14 +20,8 @@ typedef union Buf_0063D0F8 {
     u32 w[2];
 } Buf_0063D0F8;
 
-typedef struct MpRequestSlot {
-    s32 w0;
-    u8 pad4[0x18];
-} MpRequestSlot;
 
-extern u8 hero_value_decode_table_us[];
-extern MpRequestSlot mp_request_slots_us[];
-extern s32 func_003883C8(s16 *timer);
+extern struct MpRequestSlots mp_request_slots_us[];
 extern s32 pad_buttons_pressed_mp(void *);
 extern s32 pad_buttons_released_mp(void *);
 void quick_select_cancel_mp(u8);
@@ -54,24 +52,29 @@ static __inline__ s32 get_state_0063D0F8(u8 *q) {
     return buf.w[1];
 }
 
-void hero_weapon_tap_check_mp(u8 *o) {
-    func_003883C8((s16 *)(o + 0x24A6));
-    func_003883C8((s16 *)(o + 0x24A8));
-    if ((get_state_0063D0F8(o + 0x19E4) ^ 0x37) == 0) {
+/*
+ * Watches for a quick tap of triangle: on release within 20 frames of the press, requests a weapon
+ * swap and marks the player's flag (`quick_select_cancel_mp`). Skipped in state 0x37 and while a
+ * menu or +0x251C is active.
+ */
+void hero_weapon_tap_check_mp_us(struct MpHero *o) {
+    timer_tick_short_us(&o->timer_24A6);
+    timer_tick_short_us(&o->timer_24A8);
+    if ((get_state_0063D0F8(&o->state) ^ 0x37) == 0) {
         return;
     }
-    if (*(s32 *)(o + 0x251C) != 0 || o[0x1A0C] != 0 || mp_request_slots_us[*(s32 *)(o + 0x2544)].w0 != 0) {
+    if (o->unk_251C != 0 || o->tilt_disabled != 0 || mp_request_slots_us[o->player_index].unk_00 != 0) {
         return;
     }
-    if (pad_buttons_pressed_mp(*(void **)(o + 0x2534)) & 0x10) {
-        *(s16 *)(o + 0x24A6) = 0x14;
+    if (pad_buttons_pressed_mp(o->pad) & 0x10) {
+        o->timer_24A6 = 0x14;
     }
-    if (*(s16 *)(o + 0x24A6) != 0) {
-        if (pad_buttons_released_mp(*(void **)(o + 0x2534)) & 0x10) {
-            o[0x24AA] = 1;
-            quick_select_cancel_mp(o[0x24C9]);
-            if (*(s16 *)(o + 0x24A8) == 0) {
-                *(s16 *)(o + 0x24A8) = 0x14;
+    if (o->timer_24A6 != 0) {
+        if (pad_buttons_released_mp(o->pad) & 0x10) {
+            o->unk_24AA = 1;
+            quick_select_cancel_mp(o->local_player);
+            if (o->timer_24A8 == 0) {
+                o->timer_24A8 = 0x14;
             }
         }
     }

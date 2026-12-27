@@ -1,106 +1,90 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/hero.h"
+#include "structs/ui_types.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_00688108 (src/levels/39_multiplayer_menu/L39_006879E0.c) */
-typedef struct S_006879E0_slot {
-    u8 pad0[0xA4];
-    u8 *fA4;
-    u8 padA8[0x284 - 0xA8];
-    s32 f284;
-} S_006879E0_slot;
 extern s32 *mp_lobby_context_us;
 extern u8 *D_001E1FD0_sda;
-extern S_006879E0_slot *D_001DC1E4_sda;
+extern struct MpMenuManager *D_001DC1E4_sda;
 
 /* localdecomp:start func_L39_006855C8 */
-typedef struct S_00688108_in {
-    s32 w[14];
-} S_00688108_in;
 
-typedef struct S_00688108_buf {
-    S_00688108_in in;
-    s32 w38;
-    s32 w3C;
-} S_00688108_buf;
 
 typedef struct S_00688108_obj {
     u8 pad0[0x110];
     s32 ids[44];
     s32 kinds[44];
-    s32 f270;
+    s32 unk_270;
     u8 pad274[0x27C - 0x274];
-    s32 f27C;
+    s32 unk_27C;
 } S_00688108_obj;
 
-typedef struct S_00688108_slot {
-    u8 pad0[0x64];
-    u8 *f64;
-    u8 pad68[0x27C - 0x68];
-    s32 f27C;
-    u8 f280;
-    u8 pad281[3];
-    s32 f284;
-} S_00688108_slot;
 
 __asm__(".extern D_001DC1E4_sda, 4");
 __asm__(".extern D_L39_0024D860, 16");
 extern s32 mp_game_leave_us(s32);
-extern s32 func_L01_003A2FD8(s32);
+extern s32 mecha_tyhrranoid_remove_quiet(s32);
 extern void mp_session_close_session_us(s32, s32);
 extern void mp_lobby_stop_us(void *);
-extern void func_001986B8(void);
-extern void *func_001375B0(void *, void *, s32);
-extern s32 mp_net_timer_start(void);
-extern void func_00195500(void);
-extern void mp_menu_status_line_set(s32, void *);
+extern void net_stop_session_us(void);
+extern void *ez_net_ctl_get_status_us(void *, void *, s32);
+extern s32 mp_net_timer_start_us(void);
+extern void mp_net_pump_us(void);
+extern void mp_menu_status_line_set_us(s32, void *);
 extern int mp_net_timer_elapsed(void);
-extern void func_00199190(void);
-extern void func_001986A0(void);
+extern void net_reset_room_data_us(void);
+extern void net_clear_status_us(void);
 
-void mp_menu_disconnect(S_00688108_obj *arg0, S_00688108_in *arg1, void *arg2) {
-    S_00688108_buf buf;
-    S_00688108_buf *b = &buf;
+/* Leaves the game, closes the session and the network, and goes back to the profile screen with a
+   message. */
+void mp_menu_disconnect_us(S_00688108_obj *arg0, MpMenuNoticeHandlerView *net_status, void *disconnect_message) {
+    MpMenuDisconnectView buf;
+    MpMenuDisconnectView *b = &buf;
     s32 saved;
-    S_00688108_slot *slot;
-    s32 *g;
+    struct MpMenuManager *slot;
+    struct MpLobbyContext *g;
     u8 *p;
     s32 idx;
     s32 v;
     s32 k;
 
-    slot = (S_00688108_slot *)D_001DC1E4_sda;
-    b->in = *arg1;
-    v = slot->f280;
+    slot = (struct MpMenuManager *)D_001DC1E4_sda;
+    b->in = *net_status;
+    v = slot->idle_disabled;
     g = mp_lobby_context_us;
-    slot->f280 = 1;
-    p = slot->f64;
+    slot->idle_disabled = 1;
+    p = slot->screens[0];
     saved = v;
     v = mp_game_leave_us(mp_lobby_context_us[0x3C / 4]);
     if (p[0x2B9] != 0) {
-        func_L01_003A2FD8(g[0x30 / 4]);
+        mecha_tyhrranoid_remove_quiet(*(s32 *)&g->account);
     }
     if (p[0x2B8] != 0) {
-        mp_session_close_session_us(g[0x50 / 4], 0);
+        mp_session_close_session_us(*(s32 *)&g->connection, 0);
     }
     mp_lobby_stop_us(D_001E1FD0_sda);
-    func_001986B8();
-    func_001375B0(b, arg2, 0x40);
+    net_stop_session_us();
+    ez_net_ctl_get_status_us(b, disconnect_message, 0x40);
     if (b->in.w[0x30 / 4] != 5) {
-        mp_net_timer_start();
+        mp_net_timer_start_us();
     }
     do {
-        func_00195500();
-        func_001375B0(b, arg2, 0x40);
-        idx = arg0->f270;
-        mp_menu_status_line_set(arg0->ids[idx], arg2);
+        mp_net_pump_us();
+        ez_net_ctl_get_status_us(b, disconnect_message, 0x40);
+        idx = arg0->unk_270;
+        mp_menu_status_line_set_us(arg0->ids[idx], disconnect_message);
         if (mp_net_timer_elapsed() > 30000) {
             break;
         }
     } while (b->in.w[0x30 / 4] != 5);
-    D_001DC1E4_sda->f284 = 0x18;
-    arg0->f27C = 0;
-    func_00199190();
-    func_001986A0();
-    ((S_00688108_slot *)D_001DC1E4_sda)->f280 = saved;
+    D_001DC1E4_sda->goto_id = 0x18;
+    arg0->unk_27C = 0;
+    net_reset_room_data_us();
+    net_clear_status_us();
+    ((struct MpMenuManager *)D_001DC1E4_sda)->idle_disabled = saved;
 }
 /* localdecomp:end func_L39_006855C8 */

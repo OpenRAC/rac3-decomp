@@ -4,14 +4,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_18.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L18_00436E90 */
-typedef struct { u8 p0[0x34]; u16 mode_flags; u8 p36[0x2D]; u8 b63; u8 p64[4]; u8 *pvars; u8 p6C[0x3E]; s16 class_id; } AridiaCutsceneMoby;
-typedef struct { u8 p0[0x30]; s32 scene_num; s32 scene_frame; u8 p38[0xC]; s16 moby_count; u8 p46[0x15A]; AridiaCutsceneMoby *mobys[1]; } AridiaPlayingScene;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_436E90;
-typedef int q_436E90 __attribute__((mode(TI)));
-extern AridiaPlayingScene playing_scene;
-extern AridiaCutsceneMoby *ship_part_mobys_aridia[];
+extern CutscenePlayback playing_scene;
+extern struct Moby *ship_part_mobys_aridia[];
 extern u8 scene_pulse_phase_class_1dee[4];
 __asm__(".extern D_L18_001D6AE0, 4");
 extern u8 scene_pulse_phase_class_1977[4];
@@ -31,27 +30,27 @@ extern void scene_moby_burst_spawn(s32, void *, s32, s32, s32, s32, s32, s32, f3
 void cutscene_update_aridia(void) {
     s32 i;
     cutscene_joint_scale_by_class();
-    for (i = 0; i < playing_scene.moby_count; ) {
+    for (i = 0; i < playing_scene.actor_count; ) {
         s32 ship_class = 0xD54;
-        AridiaCutsceneMoby *moby = playing_scene.mobys[i];
+        struct Moby *moby = playing_scene.actors[i];
         s32 next;
-        if (moby != 0 && moby->class_id == 0xE29) moby->mode_flags |= 0x800;
+        if (moby != 0 && moby->oclass == 0xE29) moby->mode_flags |= 0x800;
         next = i + 1;
-        if (moby->class_id == ship_class) {
-            moby->b63 = 0;
+        if (moby->oclass == ship_class) {
+            moby->metal_dist = 0;
             {
                 s32 k;
                 for (k = 0; ship_part_mobys_aridia[k] != 0; k++) {
-                    if (ship_part_mobys_aridia[k]->b63 != 0) ship_part_mobys_aridia[k]->b63 = 1;
+                    if (ship_part_mobys_aridia[k]->metal_dist != 0) ship_part_mobys_aridia[k]->metal_dist = 1;
                 }
             }
             update_ship_moby(moby, 0);
             draw_callback_add(draw_ship_glass, moby);
         }
         if (moby != 0) {
-            s32 class_id = moby->class_id;
+            s32 class_id = moby->oclass;
             if (class_id == 0xFA0) {
-                if (moby->pvars != 0) moby_colour_pulse(moby, moby->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
+                if (moby->pvar != 0) moby_colour_pulse(moby, moby->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
             } else if (class_id == 0x1DEE || class_id == 0x19BC) {
                 moby_colour_pulse(moby, scene_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.038397245f);
             } else if (class_id == 0x1977) {
@@ -64,9 +63,9 @@ void cutscene_update_aridia(void) {
         }
         i = next;
     }
-    if (level_current == 0x12 && playing_scene.scene_num == 0 && (playing_scene.scene_frame == 0x63 || playing_scene.scene_frame == 0x8A)) {
-        V4_436E90 offset;
-        *(q_436E90 *)&offset = 0;
+    if (level_current == 0x12 && playing_scene.slot == 0 && (playing_scene.frame == 0x63 || playing_scene.frame == 0x8A)) {
+        vu0_v4 offset;
+        *(vu0_q *)&offset = 0;
         offset.z = 1.0f;
         scene_moby_burst_spawn(1, &offset, 0x19, 0x19, 0x96, 0x64, 0x50204080, 0x50204080, 1.0f, 1.0f, 0x50204080);
     }

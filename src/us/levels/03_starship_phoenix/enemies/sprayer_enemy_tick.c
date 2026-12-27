@@ -1,35 +1,29 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/enemies_types.h"
 
-/* NTSC-U counterpart of func_L03_0039E8F0 (src/levels/03_starship_phoenix/L03_0039E470.c): 0.0432 -> 0.03; 0.432 -> 0.3 */
+/*
+ * NTSC-U version of `sprayer_enemy_tick` in
+ * src/levels/03_starship_phoenix/enemies/sprayer_enemy_update.c. Constants changed from PAL to
+ * NTSC-U: 0.0432 -> 0.03; 0.432 -> 0.3.
+ */
 /* localdecomp:start func_L03_0039D118 */
-typedef struct {
-    u8 pad0[0x30]; f32 f30;
-    u8 pad34[0x3E - 0x34]; u8 b3E; u8 pad3F[0x5E - 0x3F]; u8 b5E; u8 pad5F; u8 b60;
-    u8 pad61[0x70 - 0x61]; u8 a70[0xC0];
-    f32 f130; f32 f134;
-    u8 pad138[0x228 - 0x138]; s32 i228;
-    u8 pad22C[0x270 - 0x22C]; u8 a270[0x68];
-    f32 f2D8; u8 pad2DC[0x300 - 0x2DC]; u8 *p300; u8 pad304[4]; u8 b308;
-} SprayerTickVars;
-typedef struct {
-    u8 pad0[0x10]; f32 x; f32 y; u8 pad18[0x8]; u8 st; u8 pad21[0x10]; u8 f31;
-    u8 pad32[0x68 - 0x32]; SprayerTickVars *p; u8 pad6C[3]; u8 b6F; u8 pad70[0x88]; f32 fF8;
-} SprayerTickMoby;
 void draw_callback2_add(void *, void *);
-void func_L01_0044FCD0(void *, void *, s32, s32, s32);
+void enemy_take_hit_us(void *, void *, s32, s32, s32);
 void challenge_enemy_death_burst(void *, s32, s32);
 void challenge_enemy_kill(void *);
-void func_003A52A0(s32, s32, void *);
+void moby_play_sound_us(s32, s32, void *);
 void challenge_enemy_think(void *);
-void func_003C2F58(void *, s32, void *);
-void func_003C2EC0(void *, s32, void *);
-void func_0038D590(void *, void *);
-void func_0038CF68(void *, void *, f32);
+void moby_point_position_us(void *, s32, void *);
+void moby_joint_matrix_us(void *, s32, void *);
+void copy_matrix_rows3_us(void *, void *);
+void vec_set_length_us(void *, void *, f32);
 void func_003C7C38(void *);
-f32 func_0038D160(f32, f32);
-f32 func_0038DB00(f32, f32);
+f32 vec3_scale_in_place_us(f32, f32);
+f32 angle_sub_us(f32, f32);
 void joint_layer_drive(void *, void *, s32, f32, f32);
 f32 vec_distance_squared(void *, void *);
 void moby_ground_probe(void *);
@@ -39,52 +33,52 @@ extern u8 game_camera_position_us[];
 /* Per-frame update of a character with a data block: eases an animation counter, drives its joint
  * layers, handles death (health <= 0) and idle skips, aims a child moby's matrix, turns toward a
  * target (clamped to 60 deg), and fires a nearby check. */
-void sprayer_enemy_tick_us(SprayerTickMoby *s) {
+void sprayer_enemy_tick_us(struct Moby *s) {
     SprayerTickVars *p;
     char buf[0x40];
     f32 one;
     f32 a;
-    p = s->p;
-    if (s->st == 1) return;
-    if (p->i228 == 1) {
+    p = s->pvar;
+    if (s->state == 1) return;
+    if (p->unk_228 == 1) {
         draw_callback2_add(sprayer_enemy_draw_ring_us, s);
-        if (p->b308 < 15) p->b308++;
-    } else if (p->b308 != 0) {
+        if (p->timer < 15) p->timer++;
+    } else if (p->timer != 0) {
         draw_callback2_add(sprayer_enemy_draw_ring_us, s);
-        p->b308--;
+        p->timer--;
     }
-    func_L01_0044FCD0(s, p->a70, 0, 0, 0);
-    if (p->f30 <= 0.0f) {
+    enemy_take_hit_us(s, p->unk_70, 0, 0, 0);
+    if (p->unk_30 <= 0.0f) {
         challenge_enemy_death_burst(s, 15, 2);
         challenge_enemy_kill(s);
-        func_003A52A0(6, 0, s);
+        moby_play_sound_us(6, 0, s);
         return;
     }
-    if (p->b5E != 0 || p->b60 != 0 || p->b3E == 2) {
+    if (p->unk_5E != 0 || p->unk_60 != 0 || p->unk_3E == 2) {
         challenge_enemy_kill(s);
         return;
     }
     challenge_enemy_think(s);
-    if (p->p300 != 0) {
+    if (p->unk_300 != 0) {
         one = 1.0f;
-        func_003C2F58(s, 0, p->p300 + 0x10);
-        func_003C2EC0(s, 0, buf);
-        func_0038D590(p->p300 + 0xC0, buf);
-        func_0038CF68(p->p300 + 0xC0, p->p300 + 0xC0, one);
-        func_0038CF68(p->p300 + 0xD0, p->p300 + 0xD0, one);
-        func_0038CF68(p->p300 + 0xE0, p->p300 + 0xE0, one);
-        func_003C7C38(p->p300);
+        moby_point_position_us(s, 0, p->unk_300 + 0x10);
+        moby_joint_matrix_us(s, 0, buf);
+        copy_matrix_rows3_us(p->unk_300 + 0xC0, buf);
+        vec_set_length_us(p->unk_300 + 0xC0, p->unk_300 + 0xC0, one);
+        vec_set_length_us(p->unk_300 + 0xD0, p->unk_300 + 0xD0, one);
+        vec_set_length_us(p->unk_300 + 0xE0, p->unk_300 + 0xE0, one);
+        func_003C7C38(p->unk_300);
     }
-    if (s->st >= 6) {
-        a = func_0038DB00(func_0038D160(p->f130 - s->x, p->f134 - s->y), s->fF8);
-        p->f2D8 = a;
-        if (a > 1.04719758f) p->f2D8 = 1.04719758f; else if (a < -1.04719758f) p->f2D8 = -1.04719758f;
+    if (s->state >= 6) {
+        a = angle_sub_us(vec3_scale_in_place_us(p->unk_130 - s->position.x, p->unk_134 - s->position.y), s->rotation.z);
+        p->aim_angle = a;
+        if (a > 1.04719758f) p->aim_angle = 1.04719758f; else if (a < -1.04719758f) p->aim_angle = -1.04719758f;
     }
-    joint_layer_drive(s, p->a270, 1, 0.0299999993f, 0.300000012f);
-    if (s->f31 != 0) {
-        if (vec_distance_squared(game_camera_position_us, &s->x) < 576.0f) {
+    joint_layer_drive(s, p->layer, 1, 0.0299999993f, 0.300000012f);
+    if (s->in_view != 0) {
+        if (vec_distance_squared(game_camera_position_us, &s->position.x) < 576.0f) {
             moby_ground_probe(s);
-            s->b6F = 22;
+            s->shadow_range = 22;
         }
     }
 }

@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_21.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L21_003AA740 */
 extern s32 moby_state_entered(void *);
@@ -27,25 +28,13 @@ typedef struct {
     f32 v_end;
 } HoloScreenVars;
 
-typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0x31 - 0x21];
-    u8 b31;
-    u8 pad32[0x68 - 0x32];
-    HoloScreenVars *pvars;
-    u8 pad6C[0x96 - 0x6C];
-    u16 state_frames;
-    u8 pad98[0xBC - 0x98];
-    u8 phase;
-} HoloScreenMoby;
 
 /* Update of a display screen moby (probably a hologram): each state picks which texture is shown
    and how it scrolls, some flickering between pictures on a timer. Queues the screen's draw
    callback when the moby byte +0x31 is set. */
-void holo_screen_update(HoloScreenMoby *moby) {
+void holo_screen_update(struct Moby *moby) {
     u8 *moby_bytes = (u8 *)moby;
-    HoloScreenVars *pvars = moby->pvars;
+    HoloScreenVars *pvars = moby->pvar;
     s32 texture_id;
 
     switch (moby->state) {
@@ -87,7 +76,7 @@ void holo_screen_update(HoloScreenMoby *moby) {
             pvars->timer = (rand_below(0x5A) * 5 + 2) / 6;
             moby_set_phase(moby_bytes, 0);
         }
-        if (moby->phase == 0) {
+        if (moby->class_byte == 0) {
             if (timer_tick(pvars) != 0) {
                 pvars->v_start = 0.0f;
                 pvars->v_end = 1.0f;
@@ -96,13 +85,13 @@ void holo_screen_update(HoloScreenMoby *moby) {
                 pvars->count = 0;
                 moby_set_phase(moby_bytes, 1);
             }
-        } else if (moby->phase == 1) {
+        } else if (moby->class_byte == 1) {
             if (timer_tick(pvars) != 0) {
                 pvars->texture_id = 0x6A;
                 pvars->timer = 8;
                 moby_set_phase(moby_bytes, 2);
             }
-        } else if (moby->phase == 2) {
+        } else if (moby->class_byte == 2) {
             if (timer_tick(pvars) != 0) {
                 pvars->texture_id = (pvars->texture_id == 0x69) ? 0x6A : 0x69;
                 pvars->timer = 8;
@@ -113,7 +102,7 @@ void holo_screen_update(HoloScreenMoby *moby) {
                     moby_set_phase(moby_bytes, 3);
                 }
             }
-        } else if (moby->phase == 3) {
+        } else if (moby->class_byte == 3) {
             if (timer_tick(pvars) != 0) {
                 pvars->v_start = 0.0f;
                 pvars->v_end = 0.81f;
@@ -140,19 +129,19 @@ void holo_screen_update(HoloScreenMoby *moby) {
         pvars->texture_id = texture_id;
         break;
     case 7:
-        if (moby->state_frames == 0) {
+        if (moby->state_time == 0) {
             pvars->v_start = 0.0f;
             pvars->v_end = 1.0f;
             pvars->texture_id = holo_screen_random_textures[rand_below(7)];
-            moby->state_frames = ((rand_below(0x28) + 0x28) * 5 + 2) / 6;
+            moby->state_time = ((rand_below(0x28) + 0x28) * 5 + 2) / 6;
         }
-        moby->state_frames -= 1;
+        moby->state_time -= 1;
         if (D_L21_001D6694 == 0) {
             moby_set_state(moby_bytes, 0, -1);
         }
         break;
     }
-    if (moby->b31 != 0) {
+    if (moby->in_view != 0) {
         /* The draw callback reads the texture and scroll settings from the same pvars. */
         draw_callback_add(holo_screen_draw, moby_bytes);
     }

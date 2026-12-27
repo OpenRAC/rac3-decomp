@@ -2,21 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/effects/explosion_sprite_draw_facing_camera.h"
-
-typedef int s128 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x28];
-    s32 w28;
-} S_311A18m;
-typedef struct {
-    u8 pad0[0x10];
-    s128 q10;
-    u8 b20;
-    u8 pad21[0x68 - 0x21];
-    S_311A18m *p68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} ExplosionDrawMoby;
+#include "structs/moby.h"
+#include "structs/effects_types.h"
 
 
 /* localdecomp:start func_L01_003136A0 */
@@ -35,28 +22,19 @@ void explosion_quad_scale(f32 *corners, f32 scale) {
 
 typedef struct {
     u8 pad0[52];
-    f32 f34;
+    f32 unk_34;
     u8 pad38[72 - 56];
-    f32 f48;
+    f32 unk_48;
     u8 pad4C[96 - 76];
-    s32 w60;
+    s32 unk_60;
     u8 pad64[104 - 100];
-    s32 w68;
+    s32 unk_68;
     u8 pad6C[112 - 108];
-    s32 w70;
+    s32 unk_70;
     u8 pad74[124 - 116];
-    s32 w7C;
+    s32 unk_7C;
 } ExplosionSpriteSource;
 
-typedef struct {
-    f32 m[16];
-    u32 c40[4];
-    u8 pad50[0x70 - 0x50];
-    unsigned long d70;
-    unsigned long d78;
-    unsigned long d80;
-    unsigned long d88;
-} ExplosionSpriteQuad;
 
 extern f32 camera_transform[];
 extern void explosion_quad_init(ExplosionSpriteQuad *);
@@ -80,15 +58,15 @@ void explosion_sprite_draw_facing_camera(ExplosionSpriteSource *position, f32 si
     f32 *p = (f32 *)position;
 
     explosion_quad_init(&quad);
-    quad.d78 = fx_tex0(texture_id);
-    quad.d80 = 0xFF9000000260L;
-    quad.d88 = ((long)blend_mode << 2) | 0x8000000040L;
-    quad.d70 = 0;
+    quad.tex0 = fx_tex0(texture_id);
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_88 = ((long)blend_mode << 2) | 0x8000000040L;
+    quad.unk_70 = 0;
     rgba = color + (alpha << 24);
-    quad.c40[3] = rgba;
-    quad.c40[2] = rgba;
-    quad.c40[1] = rgba;
-    quad.c40[0] = rgba;
+    quad.unk_40[3] = rgba;
+    quad.unk_40[2] = rgba;
+    quad.unk_40[1] = rgba;
+    quad.unk_40[0] = rgba;
     rotation[3] = 0.0f;
     rotation[2] = fast_atan2(camera_transform[0] - p[0], camera_transform[1] - p[1]);
     rotation[1] = -fast_atan2(vec_distance_xy(position, camera_transform), camera_transform[2] - p[2]);

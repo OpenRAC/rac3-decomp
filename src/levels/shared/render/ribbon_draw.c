@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/levels/data_30.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_30.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
 
@@ -10,8 +9,8 @@ typedef struct {
     vu0_v4 m[4];
     s32 col[4];
     f32 uv[8];
-    long x70, x78, x80, x88;
-} __attribute__((aligned(16))) Packet_00341218;
+    long unk_70, tex0, unk_80, unk_88;
+} __attribute__((aligned(16))) Packet;
 
 extern void vec3_cross(void *, void *, void *);
 extern f32 vec_length(void *);
@@ -26,8 +25,8 @@ extern void packet_set_gs_register(s32, unsigned long);
    lengthened at both ends by overlap times the segment. alpha0 and alpha1 are the layers'
    alphas; the ends use the colors without them. */
 void ribbon_draw(void *points, s32 alpha0, s32 alpha1, f32 width0, f32 width1, f32 overlap, s32 count, s32 colour0, s32 colour1) {
-    Packet_00341218 q1;
-    Packet_00341218 q2;
+    Packet q1;
+    Packet q2;
     vu0_v4 perp;
     vu0_v4 r;
     vu0_v4 a;
@@ -48,16 +47,16 @@ void ribbon_draw(void *points, s32 alpha0, s32 alpha1, f32 width0, f32 width1, f
     f32 l1;
     s32 i;
 
-    q1.x78 = fx_tex0(0x14);
+    q1.tex0 = fx_tex0(0x14);
     col0 = colour0 | (alpha0 << 24);
-    q1.x88 = 0x8000000048L;
-    q1.x80 = 0xFF9000000260L;
-    q1.x70 = 0;
+    q1.unk_88 = 0x8000000048L;
+    q1.unk_80 = 0xFF9000000260L;
+    q1.unk_70 = 0;
     q1.col[0] = q1.col[1] = q1.col[2] = q1.col[3] = col0;
-    q2.x78 = fx_tex0(0x10);
-    q2.x88 = q1.x88;
-    q2.x80 = q1.x80;
-    q2.x70 = q1.x70;
+    q2.tex0 = fx_tex0(0x10);
+    q2.unk_88 = q1.unk_88;
+    q2.unk_80 = q1.unk_80;
+    q2.unk_70 = q1.unk_70;
     col1 = colour1 | (alpha1 << 24);
     q2.col[0] = q2.col[1] = q2.col[2] = q2.col[3] = col1;
     q2.uv[0] = 0.0f;

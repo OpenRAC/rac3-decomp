@@ -1,13 +1,10 @@
 #include "names/us/boot_elf.h"
-/* Adapted from nonmatching/boot_elf/func_00396948.c in OpenRAC/rac3-decomp.
- * That draft credits the NTSC decomp, commit 13cf5c5, func_00396860.
- * Native addresses and the 13-entry extent were checked against owned retail.
- */
+/* Adapted from the NTSC decomp, func_00396860. */
 #include "common.h"
 
 /* localdecomp:start func_U_00396860 */
 typedef struct GfxDrawEnvView {
-    s32 field0;
+    s32 unk_00;
     s32 flags;
     u8 reserved8[0xC];
     void (*callback)(struct GfxDrawEnvView *);
@@ -24,6 +21,10 @@ extern s32 D_U_001D9F0C;
 extern void hud_gauge_show(void);
 extern void hud_widget_start(GfxDrawEnvView *);
 
+/* Ticks the 13 HUD widget slots: counts down each slot's hold timer, moves its fade level up (to
+   30) while the timer runs and down (to -6) after, and applies pending contents once a slot is
+   fully hidden. Runs the slots' update handlers when run_update is nonzero, and returns the
+   number of slots still held. */
 s32 hud_widgets_update_boot_us(s32 update_callbacks) {
     GfxDrawEnvView *entry;
     s32 end;

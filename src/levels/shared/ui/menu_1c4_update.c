@@ -3,23 +3,8 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/menu_1c4_update.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6F78 - 0x4958];
-    u8 f6F78[1];
-} Menu1c3DiscToc;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct { s32 w0; s32 w4; s32 w8; u8 padC[0x18 - 0xC]; } Menu1c3Row;
 
 /* localdecomp:start func_L01_0049D9E8 */
 extern s32 menu_1c4_slide_state;
@@ -85,7 +70,7 @@ void menu_1c4_stop(void) {
 /* localdecomp:start func_L01_0049DAF0 */
 extern void pause_menu_screen_draw_empty();
 
-/* Pre-draw callback of the menu screen: calls the shared pause menu hook `pause_menu_screen_draw_empty`,
+/* Pre-draw callback of the menu screen: calls the shared pause menu hook ``pause_menu_screen_draw_empty``,
    which is empty. */
 void menu_1c4_pre_draw(void) {
     pause_menu_screen_draw_empty();

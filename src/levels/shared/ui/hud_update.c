@@ -2,17 +2,8 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
-typedef struct HudWidget HudWidget;
-typedef struct {
-    u8 pad[8];
-    void (*fn8)(HudWidget *);
-} HudWidgetMethods;
-struct HudWidget {
-    u8 pad[36];
-    HudWidgetMethods *vt;
-    u8 pad2[20];
-};
 
 /* localdecomp:start func_L01_004D23E8 */
 extern void hud_message_box_update(void *p, s32 i);
@@ -20,8 +11,10 @@ extern s32 level_current[];
 extern void quick_select_update(u8 *, s32);
 extern void message_box_tick(u8 *);
 
-/* Unless the level number is -2, updates the player's part of the HUD (one player here) and its
-   message box, then the message box at +0x4ED0 of the HUD. */
+/*
+ * Unless the level number is -2, updates the player's part of the HUD (one player here) and its
+ * message box, then the message box of the HUD.
+ */
 void hud_update(u8 *hud) {
     s32 i;
 
@@ -36,7 +29,6 @@ void hud_update(u8 *hud) {
 /* localdecomp:end func_L01_004D23E8 */
 
 /* localdecomp:start func_L01_004D2470 */
-extern void message_box_tick(u8 *);
 /* Updates player i's message box (0x230 bytes each from +0x4610 of the HUD). */
 void hud_message_box_update(void *hud, s32 player) {
     message_box_tick((u8 *)hud + 17936 + player * 560);

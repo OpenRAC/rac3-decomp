@@ -1,17 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/ui/popup_draw.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B8A38.c's earlier functions */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void popup_draw();
 extern s32 popup_closed;
 extern s32 popup_kind;
@@ -26,14 +19,6 @@ extern void font_select(s32);
 extern s32 text_get(s32);
 extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern void gui_draw_framed_message(void *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
-extern s32 popup_closed;
-extern s32 popup_kind;
-extern s32 popup_left_label;
-extern s32 popup_right_label;
-extern s32 D_001D8BCC;
-extern s8 prompt_draw_flag;
-extern s32 popup_left_edge;
-extern s32 popup_right_edge;
 extern f32 gui_aspect_scale_x;
 extern s32 gui_widescreen_enabled;
 /* localdecomp:start func_003B98A0 */
@@ -45,20 +30,6 @@ __asm__(".extern D_001D8BCC, 4");
 __asm__(".extern D_001D8BD0, 1");
 __asm__(".extern D_001D8BDC, 4");
 __asm__(".extern D_001D8BE0, 4");
-extern void font_select(s32);
-extern s32 text_get(s32);
-extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern void gui_draw_framed_message(void *, u32, void *, s32, s32, s32, s32, void *, void *, s32);
-extern s32 popup_closed;
-extern s32 popup_kind;
-extern s32 popup_left_label;
-extern s32 popup_right_label;
-extern s32 D_001D8BCC;
-extern s8 prompt_draw_flag;
-extern s32 popup_left_edge;
-extern s32 popup_right_edge;
-extern f32 gui_aspect_scale_x;
-extern s32 gui_widescreen_enabled;
 /* Draws the open popup: its box, body text and button labels, using default texts for the ones
    not given. */
 void popup_draw(void) {

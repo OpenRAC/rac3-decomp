@@ -5,14 +5,11 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_00241128.h"
+#include "structs/render_types.h"
 
 
 
 /* localdecomp:start func_L39_005771D0 */
-typedef struct {
-    s32 w;
-    s32 h;
-} SplitScreenSize;
 extern s32 mp_last_local_player_index;
 extern s32 D_L39_0024C9F4;
 extern s32 D_L39_0024CA58_005771D0[];
@@ -25,7 +22,7 @@ extern s32 frame_step_count_mp;
 extern s32 render_part_mask_mp;
 extern s32 mp_menu_frame_count;
 extern s32 mp_menu_frame_count_l39;
-extern SplitScreenSize screen_width_l39;
+extern ScreenExtent screen_width_l39;
 extern unsigned long frame_clock_mp;
 extern s32 *mp_local_player_count;
 extern s32 video_pal_flag_mp[];
@@ -69,6 +66,7 @@ void split_screen_loop_mp(void) {
 
     /* Both arms set the same layout in this build: gcc cross-jumps them after reload and the
      * compare's two operand loads stay behind as dead instructions, as in retail's prologue. */
+    /* BUG: both branches do the same. */
     if (mp_last_local_player_index == 1) {
         D_L39_0024CA20_005771D0 = 0x8000;
         D_L39_0024CA58_005771D0[0] = D_L39_0024C9F4;

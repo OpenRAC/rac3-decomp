@@ -10,12 +10,19 @@ typedef union SurfaceWobbleScrambleBuf {
     u32 w[2];
 } SurfaceWobbleScrambleBuf;
 
-extern u8 hero_value_decode_table_us[];
 extern void moby_wobble(void *, void *, void *, f32, f32, f32);
 
-/* Decodes the scrambled value at +0x19E4 of the object and, only if it equals 0x7E, calls
- * `moby_wobble` with the object's field at +0x2524 and fixed angle limits. */
-void hero_surface_wobble_mp(u8 *s) {
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x2524];
+    /* 0x2524 */ void *unk_2524;
+} HeroSurfaceWobbleMpData;
+
+
+/*
+ * Decodes the scrambled value of the object and, only if it equals 0x7E, calls `moby_wobble` with
+ * the object's field and fixed angle limits.
+ */
+void hero_surface_wobble_mp_us(u8 *s) {
     SurfaceWobbleScrambleBuf buf;
     u32 dec;
     s32 eq;
@@ -112,6 +119,6 @@ void hero_surface_wobble_mp(u8 *s) {
             return;
         }
     }
-    moby_wobble(*(void **)(s + 0x2524), s + 0x1400, s + 0x1404, 0.174532920122f, 0.0261799413711f, 0.0349065884948f);
+    moby_wobble(((HeroSurfaceWobbleMpData *)s)->unk_2524, s + 0x1400, s + 0x1404, 0.174532920122f, 0.0261799413711f, 0.0349065884948f);
 }
 /* localdecomp:end func_L39_0062F468 */

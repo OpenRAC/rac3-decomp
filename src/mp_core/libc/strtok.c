@@ -58,8 +58,10 @@ again:
 extern const u8 mp_character_classes[]; /* _ctype_ */
 
 /* localdecomp:start strtol_r */
-/* strtol_r: Parse a signed long from text using base or prefix detection for zero. Return the
- * value and optionally set end. Saturate on overflow and write error 34 to errorSlot. */
+/*
+ * Parse a signed long from text using base or prefix detection for zero. Return the value and
+ * optionally set end. Saturate on overflow and write error 34 to errorSlot.
+ */
 long strtol_r(s32 *errorSlot, const char *text, char **end, s32 base) {
     const char *cursor = text;
     unsigned long magnitude;

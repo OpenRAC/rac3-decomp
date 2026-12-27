@@ -1,13 +1,11 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "vu0.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_draw_glyph_quad_float */
-typedef int u128_t __attribute__((mode(TI)));
 extern s32 mp_packet_cursor;
 __asm__(".extern mp_packet_cursor, 16");
 extern u8 mp_textured_glyph_tag[];
@@ -17,8 +15,10 @@ __asm__(".extern mp_screen_left_fixed, 16");
 __asm__(".extern mp_screen_top_fixed, 16");
 
 /* from rac2-decomp's func_0027E018 (float x/y/w/h variant) */
-/* mp_draw_glyph_quad_float: Map the integer UV rectangle to a floating-point screen rectangle.
-   Apply rgba and tex0 for the loading screen artwork. */
+/*
+ * Map the integer UV rectangle to a floating-point screen rectangle. Apply rgba and tex0 for the
+ * loading screen artwork.
+ */
 void mp_draw_glyph_quad_float(s32 u, s32 v, s32 uSpan, s32 vSpan, unsigned long rgba, unsigned long tex0, f32 xPos, f32 yPos, f32 width, f32 height) {
     int left = (s32)(xPos * 16.0f) + mp_screen_left_fixed - 8;
     int top = (s32)(yPos * 16.0f) + mp_screen_top_fixed;
@@ -30,15 +30,15 @@ void mp_draw_glyph_quad_float(s32 u, s32 v, s32 uSpan, s32 vSpan, unsigned long 
     int bottomSample = bottom - 8;
     int endV = v + vSpan;
     long *packet;
-    int *tag;
+    struct MpPacketCursor *tag;
 
     ((int *)mp_packet_cursor)[0] = 0x10000007;
     ((int *)mp_packet_cursor)[1] = 0;
     ((int *)mp_packet_cursor)[2] = 0;
     ((int *)mp_packet_cursor)[3] = 0x50000007;
-    tag = (int *)mp_packet_cursor;
+    tag = mp_packet_cursor;
     mp_packet_cursor += 16;
-    *(u128_t *)(tag + 4) = *(u128_t *)mp_textured_glyph_tag;
+    *(vu0_q *)&tag->mp_font_print_tag = *(vu0_q *)mp_textured_glyph_tag;
     packet = (long *)(mp_packet_cursor + 16);
     mp_packet_cursor = (s32)packet;
     packet[0] = tex0;

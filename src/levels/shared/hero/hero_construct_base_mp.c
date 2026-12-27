@@ -1,13 +1,15 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L39_00662510 */
 extern u8 hero_base_vtable[];
 /* Base constructor shared by the hero records: installs the base method table and returns the
    record. */
-void *hero_construct_base_mp(u8 *ratchet) {
-    *(void **)(ratchet + 20) = hero_base_vtable;
+struct MpHero *hero_construct_base_mp(struct MpHero *ratchet) {
+    ratchet->vtable = hero_base_vtable;
     return ratchet;
 }
 /* localdecomp:end func_L39_00662510 */
@@ -39,19 +41,18 @@ void guber_event_pool_init(void) {
 /* localdecomp:end func_L39_00662528 */
 
 /* localdecomp:start func_L39_006625A8 */
-typedef struct { unsigned a:4; unsigned b:6; unsigned c:3; unsigned rest:19; int pad; int f8; char pad2[68]; int f50; char f54; char f55; } Type1;
-extern Type1 *guber_event_alloc(void);
-extern void guber_event_set_times(Type1 *, int, int);
+extern GuberEventNewType1 *guber_event_alloc(void);
+extern void guber_event_set_times(GuberEventNewType1 *, int, int);
 extern int net_client_index[];
 
 /* from rac4-decomp's func_0053C920 */
 /* Takes a new event for the guber whose id is at arg0, of type arg1: marks it unsent with no
    target client, records the local client as sender and sets its send and run times from arg2
    and arg3. Returns the event. */
-Type1 *guber_event_new(int *arg0, int arg1, int arg2, int arg3) {
- Type1 *event = guber_event_alloc();
- event->a = arg1;
- event->f8 = *arg0;
+GuberEventNewType1 *guber_event_new(int *ratchet, int type, int arg2, int arg3) {
+ GuberEventNewType1 *event = guber_event_alloc();
+ event->a = type;
+ event->f8 = *ratchet;
  event->b = 0;
  event->c = net_client_index[0];
  event->f54 = 0;

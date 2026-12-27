@@ -3,12 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_camera_records.h"
+#include "structs/camera.h"
 
 /* localdecomp:start func_L39_0056A7B8 */
 #include "vu0.h"
 
-typedef int q128_0056A7B8 __attribute__((mode(TI)));
-typedef struct { u8 pad0[0x50]; u8 *p50; u8 pad54[0x460 - 0x54]; } MpGameCamera;
 
 typedef struct {
     u8 pad0[0x70];
@@ -17,11 +18,11 @@ typedef struct {
     s32 player;
 } MpFollowCamera;
 
-extern MpGameCamera mp_game_cameras[];
+extern struct GameCamera mp_game_cameras[];
 extern s32 camera_line_coll_flags_mp[2] __attribute__((section(".sdata")));
 extern vu0_v4 coll_hit_point_mp;
 
-extern void camera_hero_position(u8 *, q128_0056A7B8 *);
+extern void camera_hero_position(u8 *, vu0_q *);
 extern void camera_vertical_modes_mp(MpFollowCamera *);
 extern void camera_follow_vertical_mp(MpFollowCamera *, vu0_v4 *);
 extern f32 vec3_dot(void *, void *);
@@ -34,6 +35,18 @@ extern void camera_aim2_spring(u8 *, s32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern f32 vec_length(void *);
 extern void camera_set_height(s32, f32, f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+} CameraFollowUpdateMpSprings;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ u8 *unk_70;
+} GameCameraUpdateCur;
+
+
 
 /* Update function of the follow camera: eases the follow point with springs on the horizontal
    and vertical parts, places the look offset, then casts lines above and below to keep the view
@@ -52,11 +65,11 @@ void camera_follow_update_mp(MpFollowCamera *camera) {
     vu0_v4 mid;
     u8 *entry;
     u8 *follow;
-    u8 *springs;
+    CameraFollowUpdateMpSprings *springs;
     u8 *target;
     u8 *vel;
-    u8 *look_state;
-    u8 *ratchet;
+    struct CameraFollowLookState *look_state;
+    struct MpHero *ratchet;
     u8 *body;
     u8 *p;
     f32 zero;
@@ -74,91 +87,91 @@ void camera_follow_update_mp(MpFollowCamera *camera) {
     body = entry + 0x60;
     ratchet = entry + 0x150;
 
-    camera_hero_position((u8 *)camera, (q128_0056A7B8 *)pos);
+    camera_hero_position((u8 *)camera, (vu0_q *)pos);
     camera_vertical_modes_mp(camera);
     camera_follow_vertical_mp(camera, &dir);
-    *(q128_0056A7B8 *)(vel) = *(q128_0056A7B8 *)&dir;
-    *(q128_0056A7B8 *)&old = *(q128_0056A7B8 *)look_state;
+    *(vu0_q *)(vel) = *(vu0_q *)&dir;
+    old = look_state->target_0;
     {
         f32 t = vec3_dot(entry + 0x90, target);
         vec_scale(&a, entry + 0x90, t);
     }
     vec_sub_ba(&b, target, &a);
-    *(f32 *)(look_state + 0x110) = vec_distance(&a, vel);
-    a.x = spring_step_mp((f32 *)(follow + 0x100), a.x, *(f32 *)(look_state + 0x10), *(f32 *)(look_state + 0x104), *(f32 *)(look_state + 0x108), zero);
-    a.y = spring_step_mp((f32 *)(follow + 0x104), a.y, *(f32 *)(look_state + 0x14), *(f32 *)(look_state + 0x104), *(f32 *)(look_state + 0x108), zero);
-    a.z = spring_step_mp((f32 *)(follow + 0x108), a.z, *(f32 *)(look_state + 0x18), *(f32 *)(look_state + 0x104), *(f32 *)(look_state + 0x108), zero);
-    b.x = spring_step_mp((f32 *)(follow + 0xF0), b.x, *(f32 *)(look_state + 0x0), *(f32 *)(look_state + 0xFC), *(f32 *)(look_state + 0x100), zero);
-    b.y = spring_step_mp((f32 *)(follow + 0xF4), b.y, *(f32 *)(look_state + 0x4), *(f32 *)(look_state + 0xFC), *(f32 *)(look_state + 0x100), zero);
-    b.z = spring_step_mp((f32 *)(follow + 0xF8), b.z, *(f32 *)(look_state + 0x8), *(f32 *)(look_state + 0xFC), *(f32 *)(look_state + 0x100), zero);
+    look_state->distance = vec_distance(&a, vel);
+    a.x = spring_step_mp((f32 *)(follow + 0x100), a.x, look_state->target_10, look_state->gain_104, look_state->damping_108, zero);
+    a.y = spring_step_mp((f32 *)(follow + 0x104), a.y, look_state->target_14, look_state->gain_104, look_state->damping_108, zero);
+    a.z = spring_step_mp((f32 *)(follow + 0x108), a.z, look_state->target_18, look_state->gain_104, look_state->damping_108, zero);
+    b.x = spring_step_mp((f32 *)(follow + 0xF0), b.x, look_state->target_0.x, look_state->gain_FC, look_state->damping_100, zero);
+    b.y = spring_step_mp((f32 *)(follow + 0xF4), b.y, look_state->target_0.y, look_state->gain_FC, look_state->damping_100, zero);
+    b.z = spring_step_mp((f32 *)(follow + 0xF8), b.z, look_state->target_0.z, look_state->gain_FC, look_state->damping_100, zero);
     vec_add_ba(look_state, look_state, vel);
     vec_add_ab(target, &b, &a);
-    vec_scale(&off, entry + 0x80, *(f32 *)(look_state + 0xD0));
-    if (look_state[0xF9] != 0) {
-        look_state[0xF8]++;
-        if (*(s16 *)(look_state + 0x10C) < look_state[0xF8]) {
-            look_state[0xF8] = *(s16 *)(look_state + 0x10C);
+    vec_scale(&off, entry + 0x80, look_state->scale);
+    if (look_state->unk_F9 != 0) {
+        look_state->counter++;
+        if (look_state->counter2 < look_state->counter) {
+            look_state->counter = look_state->counter2;
         }
-        vec3_lerp((f32 *)&from, (f32 *)look_state, (f32 *)target, (f32)look_state[0xF8] / (f32)*(s16 *)(look_state + 0x10C));
+        vec3_lerp((f32 *)&from, (f32 *)look_state, (f32 *)target, (f32)look_state->counter / (f32)look_state->counter2);
         vec_add_ab(follow + 0xA0, &off, &from);
     } else {
         fast_subtract_rotations_cf(follow + 0x158);
-        vec3_lerp((f32 *)&from, (f32 *)look_state, (f32 *)target, (f32)look_state[0xF8] / (f32)*(s16 *)(look_state + 0x10C));
+        vec3_lerp((f32 *)&from, (f32 *)look_state, (f32 *)target, (f32)look_state->counter / (f32)look_state->counter2);
         vec_add_ab(follow + 0xA0, &off, &from);
     }
     camera_aim2_spring((u8 *)camera, (s32)&off);
-    if (ratchet[0x12C] != 0 && ratchet[0x133] != 0) {
+    if (*(u8 *)&ratchet->velocity.w != 0 && ((u8 *)ratchet)[0x133] != 0) {
         vec_scale(&off, body + 0x20, 2.0f);
-    } else if (*(s32 *)(ratchet + 0x104) == 0x11) {
+    } else if (*(s32 *)&ratchet->unk_100.y == 0x11) {
         qzero(&off);
     } else {
         vec_scale(&off, body + 0x20, 0.5f);
     }
     p = body + 0x20;
     vec_add_ba(&from, pos, &off);
-    vec_scale(&off, p, *(f32 *)(springs + 0x30));
-    vec_add_ba(look_state + 0x50, &off, look_state);
+    vec_scale(&off, p, springs->unk_30);
+    vec_add_ba(&look_state->mid, &off, look_state);
     {
-        MpGameCamera *e = &mp_game_cameras[camera->player];
-        u8 *m = *(u8 **)(e->p50 + 0x70);
-        radius = *(f32 *)(m + 0x254) * *(f32 *)(m + 0x24C) * (*(f32 *)(m + 0x250) - 1.0f) + 0.35f;
+        struct GameCamera *e = &mp_game_cameras[camera->player];
+        struct CameraFollowRecord *m = ((GameCameraUpdateCur *)e->update_cur)->unk_70;
+        radius = m->unk_254 * m->unk_24C * (m->unk_250 - 1.0f) + 0.35f;
     }
     vec_scale(&to, p, 20.0f);
     vec_add_ab(&to, &from, &to);
-    if (coll_line(&from, &to, camera_line_coll_flags_mp[camera->player], *(void **)(ratchet + 0xF0), 0) != 0) {
+    if (coll_line(&from, &to, camera_line_coll_flags_mp[camera->player], *(void **)&ratchet->unk_F0.x, 0) != 0) {
         hit = coll_hit_point_mp;
     } else {
         hit = to;
     }
     vec_scale(&to, p, 20.0f);
     vec_sub_ab(&to, &from, &to);
-    if (coll_line(&from, &to, camera_line_coll_flags_mp[camera->player], *(void **)(ratchet + 0xF0), 0) != 0) {
+    if (coll_line(&from, &to, camera_line_coll_flags_mp[camera->player], *(void **)&ratchet->unk_F0.x, 0) != 0) {
         to = coll_hit_point_mp;
     }
     vec_sub_ab(&gap, &to, &hit);
     if (vec_length(&gap) < radius + radius) {
         vec_add_ba(&mid, &hit, &to);
         vec_scale(&mid, &mid, 0.5f);
-        *(vu0_v4 *)(look_state + 0x50) = mid;
+        look_state->mid = mid;
         vec_sub_ba(&gap, &mid, look_state);
         camera_set_height(camera->player, vec3_dot(&gap, p), 0.006f);
     } else {
         vec_sub_ab(&gap, &hit, look_state);
         distance = vec_length(&gap);
-        height = *(f32 *)(springs + 0x30);
+        height = springs->unk_30;
         if (distance <= height + radius) {
             vec_scale(&mid, p, radius);
             vec_sub_ba(&mid, &hit, &mid);
-            *(vu0_v4 *)(look_state + 0x50) = mid;
+            look_state->mid = mid;
             vec_sub_ba(&gap, &mid, look_state);
             camera_set_height(camera->player, vec3_dot(&gap, p), 0.006f);
         } else {
             f32 dl = vec3_dot(look_state, body + 0x30);
             if (vec3_dot(&to, body + 0x30) < dl) {
-                to = *(vu0_v4 *)look_state;
+                to = look_state->target_0;
             }
             vec_scale(&off, p, height);
-            vec_add_ab(look_state + 0x50, &off, &to);
+            vec_add_ab(&look_state->mid, &off, &to);
         }
     }
 }

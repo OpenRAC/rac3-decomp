@@ -1,21 +1,12 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "pvars/florana.h"
+#include "structs/shared_effects_records.h"
+#include "structs/aquatos_records.h"
 
-typedef int s128 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x28];
-    s32 w28;
-} S_311A18m;
-typedef struct {
-    u8 pad0[0x10];
-    s128 q10;
-    u8 b20;
-    u8 pad21[0x68 - 0x21];
-    S_311A18m *p68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 hAA;
-} ExplosionDrawMoby;
 
 /* localdecomp:start func_L01_00310C38 */
 extern void fx_quad_init_square(char *pkt);
@@ -30,8 +21,8 @@ extern void fx_quad_draw(char *pkt, float *matrix, int mode);
 /* Draws a square sprite at `pos` lying flat against a surface whose normal is `direction`,
    lifted 0.025 units off it, with the given color, alpha, effect texture, blend setting, half
    size and roll. */
-void fx_sprite_draw_on_surface(char *pos, int color, int alpha, char *texture_id, int blend_mode,
-                       char *direction, float size, float roll) {
+void fx_sprite_draw_on_surface(struct FxSpriteDrawOnSurfacePos *pos, int color, int alpha, char *texture_id, int blend_mode,
+                       struct FloranaEnemyProjectileVars *direction, float size, float roll) {
     char packet[144];
     float matrix[16];
     float rotation[4];
@@ -41,26 +32,26 @@ void fx_sprite_draw_on_surface(char *pos, int color, int alpha, char *texture_id
     fx_quad_init_square(packet);
     texture_reg = fx_tex0(texture_id);
 
-    *(int *)(packet + 76) = color + (alpha << 24);
-    *(int *)(packet + 72) = color + (alpha << 24);
-    *(int *)(packet + 68) = color + (alpha << 24);
-    *(int *)(packet + 64) = color + (alpha << 24);
-    *(long *)(packet + 112) = 0L;
-    *(long *)(packet + 120) = texture_reg;
-    *(long *)(packet + 128) = 280993940374112L;
-    *(long *)(packet + 136) = ((long)blend_mode << 2) | 0x8000000040L;
+    ((struct FxL08BillboardQuad *)packet)->color = color + (alpha << 24);
+    ((struct FxL08BillboardQuad *)packet)->rgba3 = color + (alpha << 24);
+    ((struct FxL08BillboardQuad *)packet)->rgba2 = color + (alpha << 24);
+    ((struct FxL08BillboardQuad *)packet)->rgba = color + (alpha << 24);
+    ((struct FxL08BillboardQuad *)packet)->unk_70 = 0L;
+    ((struct FxL08BillboardQuad *)packet)->unk_78 = texture_reg;
+    ((struct FxL08BillboardQuad *)packet)->unk_80 = 280993940374112L;
+    ((struct FxL08BillboardQuad *)packet)->clamp_bits = ((long)blend_mode << 2) | 0x8000000040L;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_atan2(*(float *)(direction + 0), *(float *)(direction + 4));
-    rotation[1] = -fast_atan2(vec_length_xy(direction), *(float *)(direction + 8));
+    rotation[2] = fast_atan2(direction->from.x, direction->from.y);
+    rotation[1] = -fast_atan2(vec_length_xy((char *)direction), direction->from.z);
     rotation[0] = roll;
 
     matrix_from_angles(matrix, rotation);
-    vec_set_length(offset, direction, 0.025f);
+    vec_set_length(offset, (char *)direction, 0.025f);
 
-    matrix[12] = *(float *)(pos + 0) + offset[0];
-    matrix[13] = *(float *)(pos + 4) + offset[1];
-    matrix[14] = *(float *)(pos + 8) + offset[2];
+    matrix[12] = pos->unk_00 + offset[0];
+    matrix[13] = pos->unk_04 + offset[1];
+    matrix[14] = pos->unk_08 + offset[2];
     matrix[15] = 1.0f;
 
     fx_quad_scale((f32 *)packet, size);

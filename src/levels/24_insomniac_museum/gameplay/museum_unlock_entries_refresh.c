@@ -2,16 +2,9 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_24.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L24_00480DB0 */
-typedef struct MuseumUnlockEntryUs {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} MuseumUnlockEntryUs;
 extern MuseumUnlockEntryUs museum_unlock_entries[];
 __asm__(".extern D_L24_002E9DD8, 16");
 extern unsigned popup_seen_bits[];
@@ -26,7 +19,7 @@ int challenge_mode_active(void);
 void museum_unlock_entries_refresh(void) {
     int i;
     int j;
-    for (i = 0; museum_unlock_entries[i].a0; i++) {
+    for (i = 0; museum_unlock_entries[i].unk_00; i++) {
         switch (museum_unlock_entries[i].kind) {
         case 0:
             museum_unlock_entries[i].flag = challenge_mode_active() ||
@@ -49,7 +42,7 @@ void museum_unlock_entries_refresh(void) {
             break;
         case 4:
         default:
-            if (museum_unlock_entries[i].a0 == 0x1C3) museum_unlock_entries[i].flag = 1;
+            if (museum_unlock_entries[i].unk_00 == 0x1C3) museum_unlock_entries[i].flag = 1;
             else {
                 museum_unlock_entries[i].flag = D_00142693[0] != 0;
                 museum_unlock_entries[i].flag = challenge_mode_active();

@@ -7,7 +7,10 @@
 #include "names/levels/single/d_l01_001e0058.h"
 #include "names/levels/single/d_l01_001eaa00.h"
 #include "names/levels/single/d_l01_0021de20.h"
+#include "names/variants/levels/shared/math/interpolate_wrapped_angle_cosine_eased.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_004453B8 */
 extern f32 angle_sub(f32 a, f32 b);
@@ -16,7 +19,7 @@ extern f32 angle_add(f32 a, f32 b);
 
 /* Interpolates between angles a and b the short way round, with cosine ease-in and ease-out; t
    runs from 0 to 1. */
-f32 func_L01_004453B8(f32 from_angle, f32 to_angle, f32 t) {
+f32 interpolate_wrapped_angle_cosine_eased(f32 from_angle, f32 to_angle, f32 t) {
     f32 difference = angle_sub(to_angle, from_angle);
     f32 cos_phase = fast_cos(t * 3.1415927f);
     return angle_add(from_angle, difference * ((1.0f - cos_phase) * 0.5f));
@@ -24,7 +27,6 @@ f32 func_L01_004453B8(f32 from_angle, f32 to_angle, f32 t) {
 /* localdecomp:end func_L01_004453B8 */
 
 /* localdecomp:start func_L01_00445438 */
-extern f32 fast_cos(f32 a);
 extern void vec_scale(void *, void *, f32);
 /* Interpolates from a to b into out with cosine ease-in and ease-out; t exactly 0 or 1 copies
    the end point. */
@@ -43,9 +45,6 @@ void vec_lerp_cosine_eased(vu0_v4 *out, vu0_v4 *from, vu0_v4 *to, f32 t) {
 /* localdecomp:end func_L01_00445438 */
 
 /* localdecomp:start func_L01_00445510 */
-extern f32 fast_cos(f32 a);
-extern f32 angle_sub(f32 a, f32 b);
-extern f32 angle_add(f32 a, f32 b);
 /* Interpolates three angles from a to b into out, each the short way round, with cosine ease-in
    and ease-out. */
 void angles_lerp_cosine_eased(f32 *out, f32 *from, f32 *to, f32 t) {
@@ -59,14 +58,14 @@ void angles_lerp_cosine_eased(f32 *out, f32 *from, f32 *to, f32 t) {
 LINKER_REMNANT("asm/levels", func_L01_004455D0);
 
 /* localdecomp:start func_L01_004455E8 */
-typedef struct { u8 pad[0xF8]; f32 yaw; } MobyYawView;
-/* Turns a moby's yaw (+0xF8) towards target: the turn rate gains accel (scaled down within 9
-   degrees of the target) less damp times itself, is capped at limit unless limit is 0, and never
-   overshoots. */
-void moby_yaw_turn_towards(MobyYawView *moby, f32 *rate, f32 target, f32 accel, f32 damp, f32 limit) {
+/*
+ * Turns a moby's yaw towards target: the turn rate gains accel (scaled down within 9 degrees of
+ * the target) less damp times itself, is capped at limit unless limit is 0, and never overshoots.
+ */
+void moby_yaw_turn_towards(struct Moby *moby, f32 *rate, f32 target, f32 accel, f32 damp, f32 limit) {
     extern f32 angle_sub(f32 a, f32 b);
     extern f32 angle_add(f32 a, f32 b);
-    f32 error = angle_sub(target, moby->yaw);
+    f32 error = angle_sub(target, moby->rotation.z);
     f32 push = error / 0.15707964f;
     f32 a;
     if (push > 1.0f) push = 1.0f;
@@ -79,18 +78,14 @@ void moby_yaw_turn_towards(MobyYawView *moby, f32 *rate, f32 target, f32 accel, 
     a = fabs_asm(error);
     if (*rate > a) *rate = a;
     else if (*rate < -a) *rate = -a;
-    moby->yaw = angle_add(moby->yaw, *rate);
+    moby->rotation.z = angle_add(moby->rotation.z, *rate);
 }
 /* localdecomp:end func_L01_004455E8 */
 
 LINKER_REMNANT("asm/levels", func_L01_00445720);
 
 /* localdecomp:start func_L01_00445728 */
-typedef struct {
-    u8 pad0[0x18]; s32 f18; s32 f1C;
-    vu0_v4 point; vu0_v4 adjusted; vu0_v4 normal;
-} CollLineResult;
-extern CollLineResult coll_result[];
+extern struct CollResult coll_result[];
 extern vu0_v4 coll_hit_point_l01[];
 /* Moves a sphere (radius, held height above the position) from old towards pos, sliding it along
    walls steeper than max_slope and pushing it out of geometry, and rejecting a move whose ground
@@ -130,9 +125,9 @@ s32 coll_sphere_sweep(void *skip_moby, vu0_v4 *old, vu0_v4 *pos, s32 flags,
     vec_add_ab(&start, old, &offset);
     vec_add_ab(&end, &start, &probe);
     if (unhindered && coll_line(&start, &end, line_flags | 0x24, skip_moby, 0)) {
-        CollLineResult *hit;
+        struct CollResult *hit;
         hit = coll_result;
-        if (hit->f1C > 0) {
+        if (hit->count > 0) {
             distance = vec_length_xy(&hit->normal);
             angle = fast_atan2(hit->normal.z, distance);
             if (max_slope <= angle) {
@@ -150,19 +145,19 @@ s32 coll_sphere_sweep(void *skip_moby, vu0_v4 *old, vu0_v4 *pos, s32 flags,
     }
     if ((flags & 2) == 0) {
         f32 sphere_offset = height + radius;
-        CollLineResult *hit;
+        struct CollResult *hit;
         i = 0;
         do {
-            *(vu0_q *)&centre = *(vu0_q *)pos;
+            centre = *pos;
             centre.z += sphere_offset;
             if (!coll_sphere_push(&centre, radius, 0x24, skip_moby)) break;
             distance = vec_distance_xy(pos, coll_hit_point_l01);
-            hit = (CollLineResult *)((u8 *)coll_hit_point_l01 - 0x20);
-            angle = fast_atan2(distance, hit->point.z - pos->z);
-            if (hit->f18 != 0) goto push;
+            hit = (struct CollResult *)((u8 *)coll_hit_point_l01 - 0x20);
+            angle = fast_atan2(distance, hit->pos.z - pos->z);
+            if (hit->moby != 0) goto push;
             if (max_slope < angle) {
             push:
-                *(vu0_q *)pos = *(vu0_q *)&hit->adjusted;
+                *(vu0_q *)pos = *(vu0_q *)&hit->corrected;
                 unhindered = 0;
                 pos->z -= sphere_offset;
             }
@@ -189,11 +184,13 @@ LINKER_REMNANT("asm/levels", func_L01_00445AA8);
 /* localdecomp:start func_L01_00445AD0 */
 extern s16 *moby_groups[];
 extern u8 *moby_array;
-extern f32 *func_L01_00443828(u8 *moby);
+extern f32 *moby_damage_record(struct Moby *moby);
 
-/* moby_group_count: counts a moby group's members (lists at 0x21DE20, the last entry's top bit
- * set) whose state (+0x20) is not negative and not state (-1 for any), only those with health
- * left (or no damage record) if alive is set; 0 for group -1 or 0xFF. */
+/*
+ * Counts a moby group's members (lists at 0x21DE20, the last entry's top bit set) whose state is
+ * not negative and not state (-1 for any), only those with health left (or no damage record) if
+ * alive is set; 0 for group -1 or 0xFF.
+ */
 s32 moby_group_count(s32 group, s32 state, s32 alive) {
     s16 *list;
     s16 *entry;
@@ -205,10 +202,10 @@ s32 moby_group_count(s32 group, s32 state, s32 alive) {
     if (list == 0) return 0;
     entry = list;
     do {
-        u8 *moby = (u8 *)(((*(u16 *)entry & 0x7FFF) << 8) + (s32)moby_array);
-        if ((s8)moby[0x20] >= 0 && (state == -1 || moby[0x20] != state)) {
+        struct Moby *moby = (struct Moby *)(((*(u16 *)entry & 0x7FFF) << 8) + (s32)moby_array);
+        if ((s8)moby->state >= 0 && (state == -1 || moby->state != state)) {
             if (alive) {
-                f32 *health = func_L01_00443828(moby);
+                f32 *health = moby_damage_record(moby);
                 if (health == 0 || 0.0f < *health) count++;
             } else {
                 count++;
@@ -220,8 +217,6 @@ s32 moby_group_count(s32 group, s32 state, s32 alive) {
 /* localdecomp:end func_L01_00445AD0 */
 
 /* localdecomp:start func_L01_00445BE0 */
-extern s16 *moby_groups[];
-extern u8 *moby_array;
 
 /* Writes value to byte +0xBC of every moby in the group. */
 void alert_group_e81e0(s32 group, s32 value) {
@@ -231,8 +226,8 @@ void alert_group_e81e0(s32 group, s32 value) {
     if (members != 0) {
         entry = members;
         do {
-            u8 *moby = (u8 *)(((*(u16 *)entry & 0x7FFF) << 8) + (s32)moby_array);
-            moby[0xBC] = value;
+            struct Moby *moby = (struct Moby *)(((*(u16 *)entry & 0x7FFF) << 8) + (s32)moby_array);
+            moby->class_byte = value;
         } while (*entry++ >= 0);
     }
 }
@@ -244,8 +239,6 @@ LINKER_REMNANT("asm/levels", func_L01_00445C38);
 extern u8 *moby_group_iter_current;
 extern s32 moby_group_total;
 extern s16 *moby_group_iter_cursor;
-extern s16 *moby_groups[];
-extern u8 *moby_array;
 extern u16 moby_group_iter_index;
 extern s32 GetNextMobyInGroup(u8 **out, u8 *start, s32 a2, s32 a3);
 
@@ -285,12 +278,6 @@ found:
 /* localdecomp:end func_L01_00445C48 */
 
 /* localdecomp:start func_L01_00445D30 */
-extern u8 *moby_group_iter_current;
-extern s32 moby_group_total;
-extern s16 *moby_group_iter_cursor;
-extern s16 *moby_groups[];
-extern u8 *moby_array;
-extern u16 moby_group_iter_index;
 /* Continues a moby group iteration after the moby start, with the same filter as the
    first-member call; if start is not where the iterator stands, it first finds start again in
    its group's list. Returns 0 with the next member in out, or -1 at the end. */
@@ -383,44 +370,44 @@ f32 jump_apex_height(f32 *position, f32 *velocity, s32 *ticks_out, f32 gravity) 
 /* localdecomp:start func_L01_00445F40 */
 extern u8 moby_class_slots_l01[];
 extern u8 *moby_class_table[];
-extern void moby_anim_keys(u8 *);
-extern void moby_update_bounds(u8 *);
+extern void moby_anim_keys(struct Moby *);
+extern void moby_update_bounds(struct Moby *);
 /* Gives a moby another class and that class's model, keyframes, scale and flags. Returns 0 if it
    already has that class, else 1. */
-s32 moby_set_class(u8 *moby, s32 oclass) {
-    u8 *class_data;
-    u8 *new_class_data;
+s32 moby_set_class(struct Moby *moby, s32 oclass) {
+    struct MobyClass *class_data;
+    struct MobyClass *new_class_data;
 
-    if (*(s16 *)(moby + 170) == oclass) {
+    if (moby->oclass == oclass) {
         return 0;
     }
-    *(s16 *)(moby + 170) = oclass;
-    moby[34] = moby_class_slots_l01[(s16)oclass];
+    moby->oclass = oclass;
+    moby->class_slot = moby_class_slots_l01[(s16)oclass];
 
-    *(u8 **)(moby + 36) = moby_class_table[moby[34]];
+    moby->pclass = moby_class_table[moby->class_slot];
     moby_anim_keys(moby);
-    class_data = *(u8 **)(moby + 36);
-    moby[98] = class_data[14];
-    *(f32 *)(moby + 44) = *(f32 *)(class_data + 36);
-    if (*(s32 *)(moby + 152) != 0) {
-        *(s32 *)(moby + 152) = *(s32 *)(class_data + 16);
+    class_data = (struct MobyClass *)moby->pclass;
+    moby->lod_dist = class_data->lod_dist;
+    moby->scale = class_data->scale;
+    if (moby->collision != 0) {
+        moby->collision = class_data->collision;
     }
-    moby[97] = 255;
-    new_class_data = *(u8 **)(moby + 36);
+    moby->bounds_frame = 255;
+    new_class_data = (struct MobyClass *)moby->pclass;
     if (new_class_data != 0) {
-        if (*(s32 *)(new_class_data + 64) != 0) {
-            *(u16 *)(moby + 52) |= 0x10;
-            *(s32 *)(moby + 120) = *(s32 *)(new_class_data + 64);
+        if (new_class_data->glow_color != 0) {
+            moby->mode_flags |= 0x10;
+            moby->glow_color = new_class_data->glow_color;
         }
-        if ((*(u8 **)(moby + 36))[15] != 0) {
-            moby[111] = 24;
-            *(u16 *)(moby + 52) |= 0x400;
-            *(s32 *)(moby + 112) = 0;
-            *(s32 *)(moby + 116) = 0;
-            moby[189] = 0;
+        if (moby->pclass->shadow_qw != 0) {
+            moby->shadow_range = 24;
+            moby->mode_flags |= 0x400;
+            *(s32 *)&moby->height_min = 0;
+            *(s32 *)&moby->height_max = 0;
+            moby->shadow_light = 0;
         }
-        if ((*(u8 **)(moby + 36))[6] != 0) {
-            moby[99] = 24;
+        if (moby->pclass->metal_count != 0) {
+            moby->metal_dist = 24;
         }
     }
     moby_update_bounds(moby);
@@ -429,15 +416,38 @@ s32 moby_set_class(u8 *moby, s32 oclass) {
 /* localdecomp:end func_L01_00445F40 */
 
 /* localdecomp:start func_L01_00446058 */
-extern void moby_update_bounds(u8 *);
-extern void moby_anim_keys(u8 *);
-extern u8 *moby_class_table[];
-typedef struct { u8 p0[0x6]; u8 b6; u8 p7[7]; u8 bE; u8 bF; s32 w10; u8 p14[0x2C]; s32 w40; } MobyClassDef;
 typedef struct {
-    u8 p0[0x22]; u8 b22; u8 p23; MobyClassDef *w24; u8 p28[0xC]; u16 h34; u8 p36[0x2B]; u8 b61; u8 b62; u8 b63;
-    u8 p64[0xB]; u8 b6F; u8 p70[4]; s32 w74; s32 w78; u16 h7C; u8 p7E[0x1A]; s32 w98; u8 p9C[0xE]; s16 hAA;
+    /* 0x00 */ u8 unk_00[0x6];
+    /* 0x06 */ u8 unk_06;
+    /* 0x07 */ u8 unk_07[7];
+    /* 0x0E */ u8 unk_0E;
+    /* 0x0F */ u8 unk_0F;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14[0x2C];
+    /* 0x40 */ s32 unk_40;
+} MobyClassDef;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x22];
+    /* 0x22 */ u8 moby_class_index;
+    /* 0x23 */ u8 unk_23;
+    /* 0x24 */ MobyClassDef *unk_24;
+    /* 0x28 */ u8 unk_28[0xC];
+    /* 0x34 */ u16 unk_34;
+    /* 0x36 */ u8 unk_36[0x2B];
+    /* 0x61 */ u8 unk_61;
+    /* 0x62 */ u8 unk_62;
+    /* 0x63 */ u8 unk_63;
+    /* 0x64 */ u8 unk_64[0xB];
+    /* 0x6F */ u8 unk_6F;
+    /* 0x70 */ u8 unk_70[4];
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ u16 unk_7C;
+    /* 0x7E */ u8 unk_7E[0x1A];
+    /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 unk_9C[0xE];
+    /* 0xAA */ s16 oclass;
 } ClassChangeMoby;
-extern u8 moby_class_slots_l01[];
 extern void moby_class_copy_anims(s32, s32);
 extern void moby_class_bangles(ClassChangeMoby *, u16 *, s32 *);
 
@@ -445,43 +455,43 @@ extern void moby_class_bangles(ClassChangeMoby *, u16 *, s32 *);
    mode flags, joint layers and bounds. Returns 0 if it already has that class, else 1. */
 s32 moby_class_change(ClassChangeMoby *moby, s32 oclass, s32 mode) {
     struct { u16 h; u16 pad; s32 w; } tmp;
-    if (moby->hAA == oclass) {
+    if (moby->oclass == oclass) {
         return 0;
     }
-    moby->hAA = oclass;
-    moby->b22 = moby_class_slots_l01[(s16)oclass];
-    moby->w24 = ((MobyClassDef * *)&moby_class_table)[moby->b22];
-    moby->b61 = 0xFF;
+    moby->oclass = oclass;
+    moby->moby_class_index = moby_class_slots_l01[(s16)oclass];
+    moby->unk_24 = ((MobyClassDef * *)&moby_class_table)[moby->moby_class_index];
+    moby->unk_61 = 0xFF;
     moby_class_copy_anims(oclass, mode);
     ((void (*)(ClassChangeMoby *))moby_anim_keys)(moby);
-    moby->b62 = moby->w24->bE;
-    if (moby->w98 != 0) {
-        moby->w98 = moby->w24->w10;
+    moby->unk_62 = moby->unk_24->unk_0E;
+    if (moby->unk_98 != 0) {
+        moby->unk_98 = moby->unk_24->unk_10;
     }
-    if (moby->w24 != 0) {
-        if (moby->w24->w40 != 0) {
-            moby->h34 |= 0x10;
-            moby->w78 = moby->w24->w40;
+    if (moby->unk_24 != 0) {
+        if (moby->unk_24->unk_40 != 0) {
+            moby->unk_34 |= 0x10;
+            moby->unk_78 = moby->unk_24->unk_40;
         } else {
-            moby->w78 = 0;
-            moby->h34 &= ~0x10;
+            moby->unk_78 = 0;
+            moby->unk_34 &= ~0x10;
         }
-        if (moby->w24->bF != 0) {
-            moby->b6F = 0x18;
-            moby->h34 |= 0x400;
+        if (moby->unk_24->unk_0F != 0) {
+            moby->unk_6F = 0x18;
+            moby->unk_34 |= 0x400;
         } else {
-            moby->b6F = 0;
-            moby->h34 &= ~0x400;
-            moby->w74 = 0;
+            moby->unk_6F = 0;
+            moby->unk_34 &= ~0x400;
+            moby->unk_74 = 0;
         }
-        if (moby->w24->b6 != 0) {
-            moby->b63 = 0x18;
+        if (moby->unk_24->unk_06 != 0) {
+            moby->unk_63 = 0x18;
         } else {
-            moby->b63 = 0;
+            moby->unk_63 = 0;
         }
-        if (moby->h7C != 0) {
+        if (moby->unk_7C != 0) {
             moby_class_bangles(moby, &tmp.h, &tmp.w);
-            moby->h7C = tmp.h;
+            moby->unk_7C = tmp.h;
         }
     }
     ((void (*)(ClassChangeMoby *))moby_update_bounds)(moby);

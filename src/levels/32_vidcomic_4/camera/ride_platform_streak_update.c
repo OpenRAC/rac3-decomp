@@ -2,28 +2,21 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
+#include "pvars/vidcomic_4.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
 
 /* declared by functions of L32_003B5828.c, which this file was cut from */
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L32_003B5C98 */
 typedef struct {
-    u8 pad0[3];
-    u8 alpha;
-    s32 col0;
-    u8 pad8[2];
-    s16 hA;
-    s32 col1;
-    f32 p0[4];
-    f32 p1[4];
-} RidePlatformStreak;
-typedef struct {
     u8 *moby;
-    void *p4;
-    u8 b8;
-    u8 b9;
+    void *unk_04;
+    u8 unk_08;
+    u8 unk_09;
     u8 padA[2];
-    f32 fC;
+    f32 unk_0C;
 } RidePlatformStreakState;
 extern s32 ring_boss_frame_counter;
 __asm__(".extern D_L32_001DF9C0, 16");
@@ -59,9 +52,9 @@ extern f32 lerp(f32, f32, f32);
 void ride_platform_streak_update(void *particle, void *info) {
     RidePlatformStreak *streak = particle;
     RidePlatformStreakState *state = info;
-    u8 *moby;
+    struct Moby *moby;
     u8 *emitter;
-    u8 *pvars;
+    struct RidePlatformVars *pvars;
     f32 height_change;
     f32 age_fraction;
     f32 t;
@@ -71,27 +64,27 @@ void ride_platform_streak_update(void *particle, void *info) {
     }
     moby = state->moby;
     emitter = ride_platform_streak_emitter;
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     if (moby == 0 || pvars == 0 || emitter == 0) {
         return;
     }
-    if (state->b9 & 1) {
+    if (state->unk_09 & 1) {
         moby_point_position(moby, 0, streak->p0);
         streak->p0[2] += ride_platform_streak_start_length * 0.5f;
-        *(u128_t *)streak->p1 = *(u128_t *)streak->p0;
+        *(vu0_q *)streak->p1 = *(vu0_q *)streak->p0;
         streak->p1[2] -= ride_platform_streak_start_length;
         streak->p1[3] = 1.0f;
         streak->p0[3] = D_L32_001DEF14;
-        state->fC = ride_platform_streak_drift_speed * *(f32 *)(pvars + 0x140);
+        state->unk_0C = ride_platform_streak_drift_speed * pvars->velocity.x;
         streak->alpha = emitter[0x10];
     }
-    age_fraction = 1.0f - (f32)streak->hA * 0.25f / (f32)state->b8;
-    streak->p0[0] += state->fC;
-    streak->p1[0] += state->fC;
+    age_fraction = 1.0f - (f32)streak->unk_0A * 0.25f / (f32)state->unk_08;
+    streak->p0[0] += state->unk_0C;
+    streak->p1[0] += state->unk_0C;
     height_change = ride_platform_streak_end_length - ride_platform_streak_start_length;
-    streak->p0[2] += height_change / ((f32)state->b8 * 4.0f);
-    streak->p1[2] -= height_change / ((f32)state->b8 * 4.0f);
-    streak->p0[3] += D_L32_001DEF14 * height_change / (ride_platform_streak_start_length * 4.0f * (f32)state->b8);
+    streak->p0[2] += height_change / ((f32)state->unk_08 * 4.0f);
+    streak->p1[2] -= height_change / ((f32)state->unk_08 * 4.0f);
+    streak->p0[3] += D_L32_001DEF14 * height_change / (ride_platform_streak_start_length * 4.0f * (f32)state->unk_08);
     t = cycle_phase_curve((f32)(ring_boss_frame_counter % ride_platform_streak_color_period), (f32)ride_platform_streak_color_period, 1.0f, 0, 0, 5);
     streak->col0 = colour_lerp(ride_platform_streak_color_a, ride_platform_streak_color_b, t);
     t = cycle_phase_curve((f32)(ring_boss_frame_counter % ride_platform_streak_alpha_period), (f32)ride_platform_streak_alpha_period, 1.0f, 0, 0, 5);

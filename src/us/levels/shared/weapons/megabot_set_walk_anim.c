@@ -1,13 +1,15 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L06_003517C0 (src/levels/shared/L06_00350D60.c) */
 #include "vu0.h"
 
 /* localdecomp:start func_L06_00350AC8 */
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void megabot_change_walk_anim(u8 *, u8 *, s32);
 extern void megabot_set_body_anim(u8 *, u8 *, s32, s32, s32);
+/* Switches to animation 5, 0x14 or 0x15 if it is not already playing, setting the matching
+   walking speed; 0x15 has a negative one (probably walking backwards). Other values do nothing.
+   */
 void megabot_set_walk_anim_us(u8 *a0, u8 *a1, s32 st) {
     if (a0[0x43] == st) {
         return;

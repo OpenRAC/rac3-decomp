@@ -1,36 +1,39 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_movie.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_init_sound_slots(void);
 extern void mp_set_menu_sound_parameter(void);
 extern int mp_set_sound_volume(unsigned int, int);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_update_mix_levels */
-typedef struct { u8 p[0xC]; s32 musicLevel; s32 effectsLevel; } VolumeSettings;
-extern VolumeSettings mp_player_settings_00293CC0;
+extern struct MpPlayerSettings mp_player_settings_00293CC0;
 extern s32 mp_previous_mix_levels[];
 extern void func_00280220(void *, void *, s32);
-/* mp_update_mix_levels: Snapshot the old channel volumes, derive six new levels from the sound
-   settings and flag each channel that changed. */
+/*
+ * Snapshot the old channel volumes, derive six new levels from the sound settings and flag each
+ * channel that changed.
+ */
 void mp_update_mix_levels(void) {
     s32 *previous = mp_previous_mix_levels;
-    s32 *current = previous - 8;
+    struct MpUpdateMixCurrent *current = previous - 8;
     s32 *oldLevel, *newLevel, *changes;
     s32 channel, effectsLevel, reducedLevel, changed;
     func_00280220(previous, current, 0x20);
-    effectsLevel = mp_player_settings_00293CC0.effectsLevel;
-    current[1] = mp_player_settings_00293CC0.musicLevel;
-    current[2] = effectsLevel;
-    current[5] = effectsLevel * 25 / 32;
+    effectsLevel = mp_player_settings_00293CC0.effects_volume;
+    current->group_one_volume = mp_player_settings_00293CC0.group_one_volume;
+    current->effects_level = effectsLevel;
+    current->unk_14 = effectsLevel * 25 / 32;
     previous[-8] = effectsLevel * 7 / 10;
     reducedLevel = effectsLevel * 6 / 10;
-    current[3] = reducedLevel;
-    current[4] = reducedLevel;
+    current->reduced_level_C = reducedLevel;
+    current->reduced_level_10 = reducedLevel;
     oldLevel = previous;
     newLevel = current;
     changes = newLevel;
@@ -44,8 +47,17 @@ void mp_update_mix_levels(void) {
 /* localdecomp:end mp_update_mix_levels */
 
 /* localdecomp:start mp_init_sound_slots */
-typedef struct { s32 mode, delay, feedback, leftDepth, rightDepth; } EffectSettings;
-typedef struct { u8 p0[8]; s32 outputMode; } OutputSettings;
+typedef struct {
+    /* 0x00 */ s32 mode;
+    /* 0x04 */ s32 delay;
+    /* 0x08 */ s32 feedback;
+    /* 0x0C */ s32 leftDepth;
+    /* 0x10 */ s32 rightDepth;
+} EffectSettings;
+typedef struct {
+    /* 0x00 */ u8 unk_00[8];
+    /* 0x08 */ s32 outputMode;
+} OutputSettings;
 extern OutputSettings mp_player_settings_00293DB0;
 extern u8 mp_listener_history[];
 extern u8 mp_sound_state[];
@@ -57,25 +69,27 @@ extern void sound_set_master_volume(s32, s32); /* returns s32; retail calls it a
 extern void sound_set_effect_settings(s32, EffectSettings *);
 extern void mp_update_mix_levels(void);
 extern void mp_reset_sound_properties(void);
-typedef int Q_3A4390 __attribute__((mode(TI)));
-/* mp_init_sound_slots: Clear the listener history and 52 sound slots. Set up voice groups,
-   initial mix levels and effect parameters. */
+/*
+ * Clear the listener history and 52 sound slots. Set up voice groups, initial mix levels and
+ * effect parameters.
+ */
 void mp_init_sound_slots(void) {
     s32 index;
-    u8 *audio, *slot;
-    s32 *levels;
+    struct MpSoundState2 *audio;
+    struct MpSoundState2 *slot;
+    struct MpSoundState2 *levels;
     EffectSettings effect;
     for (index = 0; index < 4; index++) {
         qzero(mp_listener_history + index * 0x10);
     }
     audio = mp_sound_state;
-    *(s32 *)(audio + 0x48) = 0;
-    *(s32 *)(audio + 0x4C) = 0;
+    audio->unk_48 = 0;
+    audio->unk_4C = 0;
     slot = audio;
     for (index = 0x33; index >= 0; index--) {
-        *(s32 *)(slot + 0xC0) = 0;
-        *(u8 *)(slot + 0xD0) = 0;
-        slot += 0x80;
+        slot->unk_C0 = 0;
+        slot->unk_D0 = 0;
+        slot = (struct MpSoundState2 *)((u8 *)slot + 0x80);
     }
     sound_initialize(2);
     sound_set_playback_mode(mp_player_settings_00293DB0.outputMode == 0);
@@ -86,14 +100,14 @@ void mp_init_sound_slots(void) {
     sound_set_voice_range(5, 0x18, 0x2F);
     sound_set_voice_range(6, 0x18, 0x2F);
     mp_update_mix_levels();
-    levels = (s32 *)mp_sound_state;
-    sound_set_master_volume(0, levels[0]);
-    sound_set_master_volume(1, levels[1]);
-    sound_set_master_volume(2, levels[2]);
-    sound_set_master_volume(3, levels[3]);
-    sound_set_master_volume(4, levels[4]);
-    sound_set_master_volume(5, levels[5]);
-    sound_set_master_volume(6, levels[2]);
+    levels = (struct MpSoundState2 *)mp_sound_state;
+    sound_set_master_volume(0, levels->volume_0);
+    sound_set_master_volume(1, levels->volume_4);
+    sound_set_master_volume(2, levels->volume_8);
+    sound_set_master_volume(3, levels->volume_C);
+    sound_set_master_volume(4, levels->volume_10);
+    sound_set_master_volume(5, levels->volume_14);
+    sound_set_master_volume(6, levels->volume_8);
     effect.mode = 6;
     effect.delay = 0x3B;
     effect.feedback = 0x6666;
@@ -107,8 +121,7 @@ void mp_init_sound_slots(void) {
 /* localdecomp:start mp_set_menu_sound_parameter */
 extern s32 mp_menu_sound_parameter[];
 extern void sound_reserve_reverb(s32, s32);
-/* mp_set_menu_sound_parameter: Send the menu disc table value to sound service parameter 2
-   before loading the common bank. */
+/* Send the menu disc table value to sound service parameter 2 before loading the common bank. */
 void mp_set_menu_sound_parameter(void) {
     sound_reserve_reverb(2, mp_menu_sound_parameter[0]);
 }
@@ -118,17 +131,14 @@ LINKER_REMNANT("asm/mp_core/remnants", func_00293F68);
 
 /* localdecomp:start mp_find_free_sound_slot */
 typedef struct {
-    u8 pad0[80];
-    u8 state;
-    u8 pad51[47];
-} SlotStatus;
-typedef struct {
     u8 pad0[128];
-    SlotStatus slots[52];
+    struct MpSoundStateSlots slots[52];
 } SlotTable;
 extern SlotTable mp_sound_state_00293F80;
-/* mp_find_free_sound_slot: Return the first inactive slot or -1 if full. Sources without an
-   object may use only the first 42 of the 52 slots. */
+/*
+ * Return the first inactive slot or -1 if full. Sources without an object may use only the first
+ * 42 of the 52 slots.
+ */
 s32 mp_find_free_sound_slot(s32 object) {
     s32 limit = object == 0 ? 42 : 52;
     s32 index;
@@ -145,15 +155,13 @@ s32 mp_find_free_sound_slot(s32 object) {
 extern s32 mp_find_free_sound_slot_00293FD8(s32);
 extern f32 func_00280348(void *, void *);
 extern s32 mp_attenuate_sound(f32 *, void *, f32, f32, f32);
-extern u8 mp_sound_state[];
-typedef int u128_39FBD8 __attribute__((mode(TI)));
 typedef struct
 {
-  u8 p0[0xC4];
+  u8 unk_00[0xC4];
   u8 *definition;
-  u8 pC8[0x18];
-  u128_39FBD8 position;
-  u128_39FBD8 velocity;
+  u8 unk_C8[0x18];
+  vu0_q position;
+  vu0_q velocity;
 } SoundSlot;
 extern s32 mp_last_local_view_00293FD8;
 extern u8 mp_sound_serial;
@@ -164,38 +172,39 @@ __asm__(".extern mp_sound_serial, 1");
 __asm__(".extern mp_listener_volume_reserve, 16");
 extern s32 mp_listener_volume_reserve;
 extern s32 mp_measure_sound_volume_00293FD8(void *, void *, void *, void *);
-/* mp_allocate_sound: Start a sound from its definition, playback flags, optional source or
-   position and volume. Return the slot index or -1 on a loop mismatch, exhaustion or inaudible
-   volume. */
-s32 mp_allocate_sound(u8 *definition, u32 flags, u8 *source, u8 *position, s32 volume) {
+/*
+ * Start a sound from its definition, playback flags, optional source or position and volume.
+ * Return the slot index or -1 on a loop mismatch, exhaustion or inaudible volume.
+ */
+s32 mp_allocate_sound(struct MpAllocateSoundDefinition *definition, u32 flags, struct Moby *source, u8 *position, s32 volume) {
     s32 slot;
     s32 offset;
     s32 audibleVolume = 0;
-    s32 oneShot = definition[0x18] == 0;
+    s32 oneShot = definition->unk_18 == 0;
     s32 pitchHigh, pitchLow, pitch;
     /* Flag 4 must agree with the loop byte in the sound definition. */
     if ((!(flags & 4) ? oneShot ^ 1 : oneShot) != 0) return -1;
     slot = mp_find_free_sound_slot_00293FD8((s32)source);
     if (slot >= 0) {
         {
-            u8 *entry;
+            struct SoundSlot *entry;
             offset = slot * 128;
-            entry = (u8 *)(offset + (s32)mp_sound_state);
-            *(s32 *)(entry + 0x114) = 0;
-            *(u8 **)(entry + 0xC4) = definition;
-            *(s16 *)(entry + 0xC8) = *(s16 *)(definition + 0x1A);
-            *(s16 *)(entry + 0xCA) = -1;
-            *(f32 *)(entry + 0x110) = -1.0f;
-            *(s16 *)(entry + 0xCC) = volume;
-            *(s32 *)(entry + 0xDC) = 0;
-            *(s32 *)(entry + 0x100) = 0;
+            entry = (struct SoundSlot *)(offset + mp_sound_state);
+            entry->unk_114 = 0;
+            entry->definition = definition;
+            entry->unk_C8 = definition->unk_1A;
+            entry->unk_CA = -1;
+            entry->unk_110 = -1.0f;
+            entry->volume = volume;
+            entry->owner = 0;
+            entry->unk_100 = 0;
             qzero(offset + (mp_sound_state + 0xF0));
             if (position != 0 || source != 0) {
                 if (source != 0) {
-                    ((u128_39FBD8 (*)[8])mp_sound_state)[slot][14] = *(u128_39FBD8 *)(source + 0x10);
-                    *(f32 *)(entry + 0xE8) += 1.0f;
+                    ((vu0_q (*)[8])mp_sound_state)[slot][14] = *(vu0_q *)&source->position;
+                    entry->position.z += 1.0f;
                 } else {
-                    ((u128_39FBD8 (*)[8])mp_sound_state)[slot][14] = *(u128_39FBD8 *)position;
+                    ((vu0_q (*)[8])mp_sound_state)[slot][14] = *(vu0_q *)position;
                 }
             } else {
                 flags |= 0x11;
@@ -224,23 +233,23 @@ s32 mp_allocate_sound(u8 *definition, u32 flags, u8 *source, u8 *position, s32 v
         /* Reject quiet sounds before marking a slot active. */
         if (audibleVolume < 0x20) return -1;
         {
-            u8 *entry = (u8 *)(slot * 128 + (s32)mp_sound_state);
-            *(u32 *)(entry + 0x118) = flags;
-            entry[0xD0] = 7;
-            *(s16 *)(entry + 0xCE) = 0;
+            struct SoundSlot *entry = (struct SoundSlot *)(slot * 128 + (s32)mp_sound_state);
+            entry->flags = flags;
+            entry->state = 7;
+            entry->unk_CE = 0;
         }
-        pitchHigh = *(s32 *)(definition + 0x14);
-        pitchLow = *(s32 *)(definition + 0x10);
-        if (pitchHigh != pitchLow) pitch = mp_random_below(pitchHigh - pitchLow) + *(s32 *)(definition + 0x10);
+        pitchHigh = definition->pitch_high;
+        pitchLow = definition->pitch_low;
+        if (pitchHigh != pitchLow) pitch = mp_random_below(pitchHigh - pitchLow) + definition->pitch_low;
         else pitch = pitchHigh;
         {
-            u8 *entry = (u8 *)(slot * 128 + (s32)mp_sound_state);
+            struct SoundSlot *entry = (struct SoundSlot *)(slot * 128 + (s32)mp_sound_state);
             u8 serial = mp_sound_serial;
-            *(s32 *)(entry + 0xD4) = pitch;
-            *(u32 *)(entry + 0xC0) = 0xFFFFFFFF;
+            entry->pitch = pitch;
+            entry->unk_C0 = 0xFFFFFFFF;
             mp_sound_serial = serial + 1;
-            *(s32 *)(entry + 0xD8) = 0;
-            entry[0xD3] = serial;
+            entry->pitch_offset = 0;
+            entry->serial = serial;
         }
     } else {
         slot = -1;
@@ -250,27 +259,32 @@ s32 mp_allocate_sound(u8 *definition, u32 flags, u8 *source, u8 *position, s32 v
 /* localdecomp:end mp_allocate_sound */
 
 /* localdecomp:start mp_play_moby_sound */
-typedef struct { u8 pad[0xD]; u8 soundCount; u8 pad2[0x1A]; s32 sounds; } SoundClass;
-typedef struct { u8 pad[0x24]; SoundClass *soundClass; } SoundMoby;
-extern u8 mp_sound_state[];
+typedef struct {
+    /* 0x00 */ u8 pad[0xD];
+    /* 0x0D */ u8 soundCount;
+    /* 0x0E */ u8 pad2[0x1A];
+    /* 0x28 */ s32 sounds;
+} SoundClass;
 extern s32 mp_allocate_sound();
-/* mp_play_moby_sound: Play the indexed sound from the moby's class with flags and full volume.
-   Return its slot or -1 for missing data or failed playback. */
-s32 mp_play_moby_sound(s32 index, s32 flags, SoundMoby *moby) {
+/*
+ * Play the indexed sound from the moby's class with flags and full volume. Return its slot or -1
+ * for missing data or failed playback.
+ */
+s32 mp_play_moby_sound(s32 index, s32 flags, struct Moby *moby) {
     SoundClass *soundClass;
     s32 slot;
-    u8 *entry;
+    struct MpPlayMobyRecord *entry;
     if (moby == 0) return -1;
-    soundClass = moby->soundClass;
+    soundClass = moby->pclass;
     if (soundClass == 0) return -1;
     if (soundClass->sounds == 0) return -1;
     if (index >= soundClass->soundCount) return -1;
     slot = mp_allocate_sound((u8 *)(soundClass->sounds + index * 32), flags, (u8 *)moby, 0, 0x400);
     if (slot >= 0) {
         entry = mp_sound_state + slot * 128;
-        *(s32 *)(entry + 0xDC) = (s32)moby;
-        *(s16 *)(entry + 0xCA) = index;
-        *(s32 *)(entry + 0x108) = -1;
+        entry->moby = (s32)moby;
+        entry->unk_CA = index;
+        entry->unk_108 = -1;
     }
     return slot;
 }
@@ -279,13 +293,20 @@ s32 mp_play_moby_sound(s32 index, s32 flags, SoundMoby *moby) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00294328);
 
 /* localdecomp:start mp_set_sound_volume */
-extern u8 mp_sound_state[];
-/* mp_set_sound_volume: Write volume to the indexed slot when below the 52-slot limit. Return 1
-   even when the write is skipped. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xCC];
+    /* 0xCC */ u16 volume;
+} SlotsSlot;
+
+/*
+ * Write volume to the indexed slot when below the 52-slot limit. Return 1 even when the write is
+ * skipped.
+ */
 s32 mp_set_sound_volume(u32 index, s32 volume) {
     if (index < 0x34) {
-        u8 *slot = (u8 *)&mp_sound_state[0] + index * 0x80;
-        *(u16 *)(slot + 0xcc) = volume;
+        SlotsSlot *slot = (u8 *)&mp_sound_state[0] + index * 0x80;
+        slot->volume = volume;
     }
     return 1;
 }

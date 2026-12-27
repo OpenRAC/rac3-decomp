@@ -50,15 +50,34 @@ def norm(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+@lru_cache(None)
+def header_names(header):
+    """Names that one header of include/structs/ declares."""
+    names = set()
+    path = os.path.join(sf.ROOT, "include", header)
+    if not os.path.exists(path):
+        return names
+    with open(path) as f:
+        text = f.read()
+    for inner in re.findall(r'^#include "(structs/\w+\.h)"', text, re.M):
+        names |= header_names(inner)
+    for stmt in sf.declaration_statements(text):
+        if stmt.startswith(("typedef ", "struct ", "enum ", "union ")):
+            names |= sf.declared_names(stmt)
+    return names
+
+
 def header_types(prelude):
-    """Names the multiplayer source already imports from its layout headers.
-    Don't pull a second copy of a typedef out of an earlier translation unit."""
+    """Names a file has already: the types of its layout headers and what it declares above its
+    first function, outside the generated section. Don't pull a second copy out of an earlier file."""
+    text = prelude or ""
     provided = set()
-    for header in re.findall(r'^#include "(structs/mp_\w+\.h)"', prelude or "", re.M):
-        with open(os.path.join(sf.ROOT, "include", header)) as f:
-            for stmt in sf.declaration_statements(f.read()):
-                if stmt.startswith(("typedef ", "struct ", "enum ", "union ")):
-                    provided.update(sf.declared_names(stmt))
+    for header in re.findall(r'^#include "(structs/\w+\.h)"', text, re.M):
+        provided |= header_names(header)
+    if sf.EXT_BEGIN in text and sf.EXT_END in text:
+        own = text.split(sf.EXT_END, 1)[1]
+        for stmt in sf.declaration_statements(srcnames.canon(text.split(sf.EXT_BEGIN, 1)[0] + own)):
+            provided |= sf.declared_names(stmt)
     return provided
 
 

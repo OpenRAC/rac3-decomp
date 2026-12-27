@@ -2,11 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_STREAK_SCREEN_ENTER_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_STREAK_SCREEN_ENTER_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef streak_screen_scene_ended_003BF058
-#define streak_screen_scene_ended_003BF058 D_001DA310_003BF058
-#undef particle_update_table_003BF058
-#define particle_update_table_003BF058 D_002FCC40_003BF058
+#undef streak_screen_scene_ended
+#define streak_screen_scene_ended D_001DA310_003BF058
+#undef particle_update_table
+#define particle_update_table D_002FCC40_003BF058
 
 #endif

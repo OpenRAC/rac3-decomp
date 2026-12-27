@@ -7,9 +7,17 @@
 #define level_custom_gravity D_L02_001D673C
 #define hero_jet_puff_params_a D_L02_001DBB90
 #define hero_jet_puff_params_b D_L02_001DBBA0
+#define hero_jump_height_level0 D_L02_001DBBB0
+#define hero_jump_max_height_level0 D_L02_001DBBB4
+#define hero_jump_gravity_level0 D_L02_001DBBB8
+#define hero_state86_jump_height D_L02_001DBBE8
+#define hero_state86_jump_gravity D_L02_001DBBEC
 #define hero_state_52_anim_rate_scale D_L02_001DBC10
 #define giant_clank_eye_height D_L02_001DBC18
+#define hero_run_speed_thresholds D_L02_001DBCCC
+#define hero_walk_start_keyframes D_L02_001DBCF0
 #define hero_run_start_keyframe D_L02_001DBCF4
+#define hero_jump_sequence_by_frame D_L02_001DBCF8
 #define aim_assist_cone_degrees D_L02_001DD530
 #define aim_assist_max_distance D_L02_001DD534
 #define screen_fade_level D_L02_001DE2D0
@@ -21,6 +29,8 @@
 #define level_rails D_L02_001DE610
 #define level_rail_count D_L02_001DE614
 #define cuboids D_L02_001DEA80
+#define water_tiles D_L02_001DFA10
+#define water_tile_count D_L02_001DFA18
 #define camera_view D_L02_001E1140
 #define camera_position D_L02_001E1280
 #define camera_forward D_L02_001E12A0
@@ -41,6 +51,7 @@
 #define unlock_list_entries_override D_L02_002EA2B8
 #define hero_fidget_table D_L02_002F1D70
 #define hero_joint_springs D_L02_002F1F80
+#define hero_anim_blend_curves D_L02_002F3EA0
 #define swim_stroke_speed_table D_L02_002F4030
 
 #endif

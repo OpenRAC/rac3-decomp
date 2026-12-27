@@ -1,46 +1,49 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/annihilation_nation_records.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L07_00330748 (src/levels/07_annihilation_nation/L07_0032F598.c) */
 /* localdecomp:start func_L07_00330018 */
-extern u8 hero_us[];
+extern struct Hero hero_us;
 extern s32 hero_max_health_us[];
 extern void arena_reset(void *);
 extern u8 arena_round_has_boss(s32, s32);
-extern s32 func_0037E1D8(s32);
+extern s32 rand_below_us(s32);
 extern void moby_set_triggered(void *, s32);
 extern void moby_set_state(void *, s32, s32);
 
 /* Initialises the moby's state fields from argument a1 and a global byte, clears its counters, sets
  * a random timer of 0x960 or more, and calls moby_set_state with state 2. */
-void arena_challenge_start_us(u8 *a0, s32 a1) {
-    u8 *d;
-    u8 *p;
+void arena_challenge_start_us(struct Moby *a0, s32 a1) {
+    struct ArenaChallengeRecord *d;
+    struct Hero *p;
 
-    d = *(u8 **)(a0 + 0x68);
-    d[0x9F] = 0;
-    d[0x9E] = a1;
+    d = a0->pvar;
+    d->round = 0;
+    d->challenge = a1;
     arena_reset(a0);
-    d[0xA8] = 4;
-    d[0xAA] = arena_round_has_boss(d[0x9E], d[0x9F]);
-    p = hero_us;
-    *(s32 *)(p + 0x2850) = hero_max_health_us[0];
-    d[0xDE] = p[0x2850];
-    d[0xDF] = p[0x2850];
-    *(s32 *)(d + 0xC0) = 0;
-    *(s32 *)(d + 0xC4) = 0;
-    *(s32 *)(d + 0xC8) = 0;
-    *(s32 *)(d + 0xCC) = 0;
-    *(s16 *)(d + 0xD4) = 0;
-    *(s16 *)(d + 0xD2) = 0;
-    *(s16 *)(d + 0xD0) = 0;
-    *(s16 *)(d + 0xD6) = 0;
-    *(s16 *)(d + 0xD8) = func_0037E1D8(0x4B0) + 0x960;
-    if (*(s32 *)(d + 0xE0) & 1) {
-        *(s32 *)(d + 0xE0) = 3;
+    d->unk_A8 = 4;
+    d->unk_AA = arena_round_has_boss(d->challenge, d->round);
+    p = &hero_us;
+    p->health = hero_max_health_us[0];
+    d->health = p->health;
+    d->health2 = p->health;
+    d->unk_C0 = 0;
+    d->unk_C4 = 0;
+    d->unk_C8 = 0;
+    d->unk_CC = 0;
+    d->unk_D4 = 0;
+    d->unk_D2 = 0;
+    d->unk_D0 = 0;
+    d->unk_D6 = 0;
+    d->unk_D8 = rand_below_us(0x4B0) + 0x960;
+    if (d->unk_E0 & 1) {
+        d->unk_E0 = 3;
     } else {
-        *(s32 *)(d + 0xE0) = 0;
+        d->unk_E0 = 0;
     }
     moby_set_triggered(a0, 0);
     moby_set_state(a0, 2, -1);

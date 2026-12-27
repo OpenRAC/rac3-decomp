@@ -15,8 +15,10 @@ extern s32 level_widget_get_color(void *);
 extern s32 pem_decode_iv(char **, char *, s32);
 extern s32 EVP_DecryptInit(void *, void *, s32, char *);
 
-/* pem_get_cipher_info: Parse the PEM encryption header into cipher, including the hex IV. Return
- * 1 for a valid or absent header or zero on error. */
+/*
+ * Parse the PEM encryption header into cipher, including the hex IV. Return 1 for a valid or
+ * absent header or zero on error.
+ */
 s32 pem_get_cipher_info(char *header, void *cipher) {
     char iv[32];
     void *method;

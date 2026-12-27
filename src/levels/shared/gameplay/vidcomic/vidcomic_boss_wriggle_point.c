@@ -4,34 +4,15 @@
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_boss_wriggle_point.h"
+#include "structs/shared_effects_records.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-} Vec_00349D18;
-typedef struct {
-    u8 pad[0x68];
-    Vec_00349D18 *w68;
-} Obj_00349D18;
 
-extern f32 vidcomic_target_height_margin;
-extern float vidcomic_hazard_damage;
-extern float vidcomic_hazard_radius;
 extern u8 zero_vector_vidcomic_boss[8];
 extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
 
 /* localdecomp:start func_L31_0034BB58 */
-/* log:
- * v1: first draft, vu0.h helpers (j-form)
- */
 #include "vu0.h"
 
 __asm__(".extern D_L31_001DD218, 4");
@@ -88,32 +69,21 @@ void vidcomic_boss_wriggle_point(void *moby, vu0_v4 *out, f32 t) {
 /* localdecomp:start func_L31_0034BCA8 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_0034BCA8;
 
 typedef struct {
     void *owner;
     u8 pad4[0x4];
-    s32 w8;
+    s32 unk_08;
 } VidcomicBossDebrisList;
 
-typedef struct {
-    u8 pad0[0x68];
-    VidcomicBossDebrisList *vars;
-} VidcomicBossDebrisMoby;
 
 typedef struct {
     u8 pad0[0xD4];
     s32 timer;
     u8 padD8[0x158 - 0xD8];
-    VidcomicBossDebrisMoby *child;
+    struct Moby *child;
 } VidcomicBossDeathVars;
 
-typedef struct {
-    u8 pad0[0x68];
-    VidcomicBossDeathVars *vars;
-} Moby_0034BCA8;
 
 typedef struct {
     vu0_q colour;
@@ -133,18 +103,18 @@ extern VidcomicBossJointScaleRow vidcomic_boss_joint_scales[];
 /* t is one temporary used twice: the integer part of pos in the then-block, then the loop divisor
  * read once before the loop. Retail keeps both values in $f1, one after the other, as one variable
  * does; with the divisor read inside the loop, cse merges the two cvt.s.w (2 rows). */
-void vidcomic_boss_death_update(Moby_0034BCA8 *moby) {
-    extern s32 explosion_spawn(V4_0034BCA8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+void vidcomic_boss_death_update(struct Moby *moby) {
+    extern s32 explosion_spawn(vu0_v4 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                                  s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                                  s32, s32);
-    extern void vidcomic_throw_piece(Moby_0034BCA8 *, V4_0034BCA8 *, s32);
+    extern void vidcomic_throw_piece(struct Moby *, vu0_v4 *, s32);
     extern void moby_point_position(void *, s32, void *);
     extern void vec_scale(void *, void *, f32);
-    VidcomicBossDeathVars *vars = moby->vars;
-    VidcomicBossDebrisList *pieces_vars = vars->child->vars;
-    V4_0034BCA8 point;
-    V4_0034BCA8 next_point;
-    V4_0034BCA8 joint_scale;
+    VidcomicBossDeathVars *vars = moby->pvar;
+    VidcomicBossDebrisList *pieces_vars = vars->child->pvar;
+    vu0_v4 point;
+    vu0_v4 next_point;
+    vu0_v4 joint_scale;
     f32 progress;
     f32 joint_pos;
     f32 frac;
@@ -157,7 +127,7 @@ void vidcomic_boss_death_update(Moby_0034BCA8 *moby) {
     progress = 1.0f - (f32)vars->timer / (f32)vidcomic_boss_death_frames;
     piece = progress / 0.0714286f;
     joint_pos = (1.0f - progress) * 30.0f;
-    if ((pieces_vars != 0 && vidcomic_boss_thrown_pieces[piece] == 0) || (pieces_vars->owner == moby && pieces_vars->w8 == 0)) {
+    if ((pieces_vars != 0 && vidcomic_boss_thrown_pieces[piece] == 0) || (pieces_vars->owner == moby && pieces_vars->unk_08 == 0)) {
         joint = joint_pos;
         moby_point_position(moby, joint, &point);
         moby_point_position(moby, joint + 1, &next_point);
@@ -201,64 +171,51 @@ typedef struct {
     u8 pad10[0x10];
     u8 state;
     u8 pad21[0x3];
-    struct VidcomicBossClass *cls;
+    VidcomicBossClass *cls;
     u8 pad28[0x4];
-    f32 f2C;
+    f32 scale;
     u8 pad30[0x13];
-    u8 b43;
+    u8 cur_seq;
     u8 pad44[0x1C];
     u8 flags;
     u8 pad61[0x7];
     struct VidcomicBossVars *vars;
     u8 pad6C[0x3C];
-    u8 bA8;
+    u8 hit;
     u8 padA9[0x17];
     u8 c0[0x30];
     u8 f0[0x10];
 } VidcomicBossMoby;
 
-typedef struct VidcomicBossClass {
-    u8 pad0[0x24];
-    f32 f24;
-} VidcomicBossClass;
 
 typedef struct {
     u8 pad0[0x20];
     VidcomicBossMoby *moby;
     u8 pad24[0x8];
-    f32 f2C;
+    f32 unk_2C;
 } VidcomicBossHit;
 
-typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0x89];
-    s16 oClass;
-} VidcomicBossHitSource;
 
 typedef struct VidcomicBossVars {
     u8 pad0[0x30];
     f32 health;
     s16 max_health;
     u8 pad36[0xE];
-    u8 b44;
+    u8 damage;
     u8 pad45[0x2B];
-    u8 w70[0x7];
-    u8 b77;
+    u8 pulse[0x7];
+    u8 unk_77;
     u8 pad78[0x60];
     s32 hit_cooldown;
     u8 padDC[0x34];
-    u8 w110[0xC];
-    s32 w11C;
+    u8 unk_110[0xC];
+    s32 unk_11C;
     u8 pad120[0x20];
-    u8 w140[0x10];
-    VidcomicBossHitSource *w150;
-    s32 w154;
+    u8 velocity[0x10];
+    struct Moby *moby;
+    s32 unk_154;
 } VidcomicBossVars;
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_0034BF90;
 
 extern u8 hero_position[];
 extern s32 vidcomic_boss_anim_blend_frames;
@@ -269,7 +226,7 @@ extern s32 vidcomic_boss_hit_cooldown_frames;
 __asm__(".extern D_L31_001DD258, 4");
 extern f32 vidcomic_boss_bound_radius;
 __asm__(".extern D_L31_001DD29C, 4");
-extern V4_0034BF90 vidcomic_boss_center __attribute__((section(".sdata")));
+extern vu0_v4 vidcomic_boss_center __attribute__((section(".sdata")));
 extern f32 vidcomic_boss_meter_top_value;
 extern f32 vidcomic_boss_meter_top_max;
 extern f32 vidcomic_boss_meter_middle_value;
@@ -281,13 +238,12 @@ extern VidcomicBossHit *damage_queue_get(void *, s32, s32);
 extern void moby_colour_pulse_update(void *, void *);
 extern s32 class_sound_play(s32, s32, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
-extern void func_L01_004D5C70(void *, void *);
+extern void moby_empty_update_15(void *, void *);
 extern void moby_anim_blend(void *, s32, s32, s32);
 extern void moby_point_position(void *, s32, void *);
 extern int vidcomic_point_in_view(void *, float);
 extern f32 vec_distance(void *, void *);
 extern s32 timer_tick(void *);
-extern void vec_set_length(void *, void *, f32);
 extern void vidcomic_move_with_gravity(void *, void *, void *, f32, f32, f32, f32, f32, f32, f32, s32);
 extern void mat3_from_euler_vu0(void *, void *);
 extern void func_L31_00412DF0(void *);
@@ -300,45 +256,45 @@ extern s32 moby_set_state(void *, s32, s32);
 void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
     VidcomicBossVars *vars = moby->vars;
     VidcomicBossHit *hit;
-    V4_0034BF90 head_pos;
-    V4_0034BF90 tail_pos;
-    V4_0034BF90 away;
-    V4_0034BF90 joint_pos;
+    vu0_v4 head_pos;
+    vu0_v4 tail_pos;
+    vu0_v4 away;
+    vu0_v4 joint_pos;
     s32 joint;
     u8 state;
 
     hit = damage_queue_get(moby, 0x10000, 0);
-    moby_colour_pulse_update(moby, vars->w70);
+    moby_colour_pulse_update(moby, vars->pulse);
     if (hit != 0) {
-        if (0.0f < hit->f2C && moby->state != 0x42 && hit->moby != 0) {
-            s16 source_class = ((VidcomicBossHitSource *)hit->moby)->oClass;
+        if (0.0f < hit->unk_2C && moby->state != 0x42 && hit->moby != 0) {
+            s16 source_class = ((struct Moby *)hit->moby)->oclass;
             if ((source_class == 0x1363 || source_class == 0x1EF9 || source_class == 0x15C6) && vars->hit_cooldown == 0) {
-                vars->health -= hit->f2C;
+                vars->health -= hit->unk_2C;
                 if (!(vars->health <= 0.0f)) {
                     class_sound_play(2, 0, hit->moby ? (s32)hit->moby : (s32)moby, 0x165E);
-                    vars->b77 = 0xFF;
-                    moby_hit_flash_start_front(moby, vars->w70);
+                    vars->unk_77 = 0xFF;
+                    moby_hit_flash_start_front(moby, vars->pulse);
                     vars->hit_cooldown = vidcomic_boss_hit_cooldown_frames;
-                    func_L01_004D5C70(moby, hit);
-                    if (moby->b43 != 1) {
+                    moby_empty_update_15(moby, hit);
+                    if (moby->cur_seq != 1) {
                         moby_anim_blend(moby, 1, 0, (vidcomic_boss_anim_blend_frames * 5 + 2) / 6);
                     }
                 }
             }
         }
-        moby->bA8 = 0xFF;
+        moby->hit = 0xFF;
     }
     moby_point_position(moby, 0, &head_pos);
     if (vidcomic_point_in_view(&head_pos, 1.5f)) {
-        vars->w11C = 1;
+        vars->unk_11C = 1;
     } else {
-        if (vars->w11C != 0) {
-            u8 *ratchet = hero_position;
+        if (vars->unk_11C != 0) {
+            struct HeroPositionRecord *ratchet = hero_position;
             if (vec_distance(&head_pos, ratchet) < 30.0f) {
-                class_sound_play(6, 0, *(s32 *)(ratchet + 0x2540), 0x165E);
+                class_sound_play(6, 0, ratchet->owner, 0x165E);
             }
         }
-        vars->w11C = 0;
+        vars->unk_11C = 0;
     }
     moby_point_position(moby, 0x1E, &tail_pos);
     state = moby->state;
@@ -348,35 +304,35 @@ void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
         }
     }
     timer_tick(&vars->hit_cooldown);
-    timer_tick(vars->w110);
+    timer_tick(vars->unk_110);
     state = moby->state;
     if (state != 0x42 && state != 4 && state != 1 && state != 5 && state != 6 && state != 0xFD && state != 0xFE && vars->hit_cooldown == 0) {
         for (joint = 0; joint < 0x1F; joint++) {
             moby_point_position(moby, joint, &joint_pos);
             vec_sub_ba(&away, hero_position, &joint_pos);
             vec_set_length(&away, &away, 1.0f);
-            vidcomic_ball_damage((s32)moby, (u8 *)&away, 1, -1, (s32)&joint_pos, 0, (f32)vars->b44,
-                              vidcomic_boss_contact_radius * moby->f2C / moby->cls->f24);
+            vidcomic_ball_damage((s32)moby, (u8 *)&away, 1, -1, (s32)&joint_pos, 0, (f32)vars->damage,
+                              vidcomic_boss_contact_radius * moby->scale / moby->cls->unk_24);
         }
     }
-    if (vars->w150 != 0) {
-        if ((u8)(vars->w150->state + 3) < 2) {
-            vars->w150 = 0;
+    if (vars->moby != 0) {
+        if ((u8)(vars->moby->state + 3) < 2) {
+            vars->moby = 0;
         } else {
-            vidcomic_move_with_gravity(vars->w150, (u8 *)vars->w150 + 0x10, vars->w140, -0.0095f, 0.5f, 0.07f, 0.05f, 0.05f, 0.08f, 0.0f, 0);
+            vidcomic_move_with_gravity(vars->moby, (u8 *)vars->moby + 0x10, vars->velocity, -0.0095f, 0.5f, 0.07f, 0.05f, 0.05f, 0.08f, 0.0f, 0);
         }
     }
     if (moby->flags & 2) {
         state = moby->state;
         if (state == 4 || state == 0x42) {
-            if (moby->b43 != 1) {
+            if (moby->cur_seq != 1) {
                 moby_anim_blend(moby, 1, 0, (vidcomic_boss_anim_blend_frames * 5 + 2) / 6);
             }
-        } else if (moby->b43 != 0) {
+        } else if (moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, (vidcomic_boss_anim_blend_frames * 5 + 2) / 6);
         }
     }
-    if (vars->w154 == 0 && (state = moby->state) != 0x42 && state != 4 && state != 0 && state != 5 && state != 6) {
+    if (vars->unk_154 == 0 && (state = moby->state) != 0x42 && state != 4 && state != 0 && state != 5 && state != 6) {
         /* The health meter is split into three parts. */
         s32 third = vars->max_health / 3;
         vidcomic_boss_meter_top_max = third;
@@ -398,7 +354,7 @@ void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
         } else if (vidcomic_boss_meter_bottom_value < 0.0f) {
             vidcomic_boss_meter_bottom_value = 0.0f;
         }
-    } else if (vars->w154 == 0) {
+    } else if (vars->unk_154 == 0) {
         vidcomic_boss_meter_top_max = 0.0f;
     }
     moby->pos[0] = vidcomic_boss_center.x * 1024.0f;
@@ -413,24 +369,15 @@ void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
 /* localdecomp:start func_L31_0034C5A0 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_0034C5A0;
 
 typedef struct {
     u8 pad0[0x120];
-    V4_0034C5A0 pos;
-    f32 f130;
-    f32 f134;
-    s32 w138;
+    vu0_v4 pos;
+    f32 unk_130;
+    f32 unk_134;
+    s32 unk_138;
 } VidcomicBossLayoutVars;
 
-typedef struct {
-    u8 pad0[0x10];
-    V4_0034C5A0 v10;
-    u8 pad20[0x68 - 0x20];
-    VidcomicBossLayoutVars *vars;
-} Moby_0034C5A0;
 
 typedef struct {
     f32 m[4][4];
@@ -448,7 +395,6 @@ __asm__(".extern D_L31_001DD230, 4");
 __asm__(".extern D_L31_001DD234, 4");
 __asm__(".extern D_L31_001DD238, 4");
 __asm__(".extern D_L31_001DD23C, 4");
-extern f32 vidcomic_boss_segment_path_step;
 extern f32 D_L31_001DD228;
 extern f32 D_L31_001DD22C;
 extern f32 vidcomic_boss_joint32_swing_angle;
@@ -456,30 +402,28 @@ extern f32 vidcomic_boss_joint33_swing_angle;
 extern s32 vidcomic_boss_joint32_swing_period;
 extern s32 vidcomic_boss_joint33_swing_period;
 extern s32 vidcomic_spawner_frame_counter __attribute__((section(".sdata")));
-extern V4_0034C5A0 vidcomic_boss_center_0034C5A0 __attribute__((section(".sdata")));
+extern vu0_v4 vidcomic_boss_center_0034C5A0 __attribute__((section(".sdata")));
 extern f32 vidcomic_boss_segment_distances[];
 extern VidcomicBossJointLayer vidcomic_boss_joint_turns[];
 extern VidcomicBossJointLayers vidcomic_boss_joint_layers;
 
 extern void vidcomic_boss_wriggle_point(void *, vu0_v4 *, f32);
-extern void vidcomic_boss_path_point_at_distance(Moby_0034C5A0 *, V4_0034C5A0 *, V4_0034C5A0 *, V4_0034C5A0 *, f32, f32);
-extern f32 vidcomic_boss_path_heading(V4_0034C5A0 *, V4_0034C5A0 *);
+extern void vidcomic_boss_path_point_at_distance(struct Moby *, vu0_v4 *, vu0_v4 *, vu0_v4 *, f32, f32);
+extern f32 vidcomic_boss_path_heading(vu0_v4 *, vu0_v4 *);
 extern void quat_from_axis_rotation(void *, s32, f32);
 extern void vec_scale(void *, void *, f32);
-extern f32 angle_wrap_front(f32);
 extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
 
 /* Lays the boss along its path with the head at fraction t: places 30 segments at fixed
    distances behind the head, sets each joint's turn relative to the one before, records where
    the body crosses either side edge, centers the bounding point on the segments and animates
    joint layers 32 to 35. */
-void vidcomic_boss_place_segments(Moby_0034C5A0 *moby, f32 t) {
-    VidcomicBossLayoutVars *vars = moby->vars;
-    V4_0034C5A0 previous_pos;
-    V4_0034C5A0 segment_pos;
-    V4_0034C5A0 blend;
-    V4_0034C5A0 segment_t;
+void vidcomic_boss_place_segments(struct Moby *moby, f32 t) {
+    VidcomicBossLayoutVars *vars = moby->pvar;
+    vu0_v4 previous_pos;
+    vu0_v4 segment_pos;
+    vu0_v4 blend;
+    vu0_v4 segment_t;
     f32 previous_angle = 0.0f;
     f32 angle;
     f32 side;
@@ -487,31 +431,31 @@ void vidcomic_boss_place_segments(Moby_0034C5A0 *moby, f32 t) {
     f32 swing;
 
     qzero(&vidcomic_boss_center_0034C5A0);
-    vars->w138 = 0;
+    vars->unk_138 = 0;
     if (t > 1.0f - vidcomic_boss_segment_path_step * 0) {
         t = 1.0f - vidcomic_boss_segment_path_step * 0;
     } else if (t < vidcomic_boss_segment_path_step * 30) {
         t = vidcomic_boss_segment_path_step * 30;
     }
-    vidcomic_boss_wriggle_point(moby, (vu0_v4 *)&previous_pos, t);
-    moby->v10 = previous_pos;
+    vidcomic_boss_wriggle_point(moby, &previous_pos, t);
+    moby->position = previous_pos;
     for (i = 0; i < 30; i++) {
         vidcomic_boss_path_point_at_distance(moby, &segment_pos, &segment_t, &previous_pos, t, vidcomic_boss_segment_distances[i]);
         vec_add_ab(&vidcomic_boss_center_0034C5A0, &vidcomic_boss_center_0034C5A0, &segment_pos);
         angle = vidcomic_boss_path_heading(&segment_pos, &previous_pos);
         quat_from_axis_rotation(&vidcomic_boss_joint_turns[i], 1, angle - previous_angle);
-        side = (t - vars->f130) * (segment_t.x - vars->f130);
+        side = (t - vars->unk_130) * (segment_t.x - vars->unk_130);
         if (side < 0.0f) {
-            vars->w138 = 1;
-            vec_scale(&blend, &segment_pos, fabs_asm((t - vars->f130) / (t - segment_t.x)));
-            vec_scale(&vars->pos, &previous_pos, fabs_asm((segment_t.x - vars->f130) / (t - segment_t.x)));
+            vars->unk_138 = 1;
+            vec_scale(&blend, &segment_pos, fabs_asm((t - vars->unk_130) / (t - segment_t.x)));
+            vec_scale(&vars->pos, &previous_pos, fabs_asm((segment_t.x - vars->unk_130) / (t - segment_t.x)));
             vec_add_ab(&vars->pos, &vars->pos, &blend);
         }
-        side = (t - vars->f134) * (segment_t.x - vars->f134);
+        side = (t - vars->unk_134) * (segment_t.x - vars->unk_134);
         if (side < 0.0f) {
-            vars->w138 = 2;
-            vec_scale(&blend, &segment_pos, fabs_asm((t - vars->f134) / (t - segment_t.x)));
-            vec_scale(&vars->pos, &previous_pos, fabs_asm((segment_t.x - vars->f134) / (t - segment_t.x)));
+            vars->unk_138 = 2;
+            vec_scale(&blend, &segment_pos, fabs_asm((t - vars->unk_134) / (t - segment_t.x)));
+            vec_scale(&vars->pos, &previous_pos, fabs_asm((segment_t.x - vars->unk_134) / (t - segment_t.x)));
             vec_add_ab(&vars->pos, &vars->pos, &blend);
         }
         previous_angle = angle;
@@ -540,22 +484,15 @@ void vidcomic_boss_place_segments(Moby_0034C5A0 *moby, f32 t) {
 /* localdecomp:start func_L31_0034CA18 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_0034CA18;
 
 typedef struct {
     u8 pad0[0x120];
-    V4_0034CA18 pos;
+    vu0_v4 pos;
     u8 pad130[0x138 - 0x130];
-    s32 w138;
-    f32 f13C;
+    s32 unk_138;
+    f32 unk_13C;
 } VidcomicBossCrossingVars;
 
-typedef struct {
-    u8 pad0[0x68];
-    VidcomicBossCrossingVars *vars;
-} Moby_0034CA18;
 
 __asm__(".extern D_L31_001DD27C, 4");
 __asm__(".extern D_L31_001DD28C, 4");
@@ -584,7 +521,6 @@ extern f32 vidcomic_boss_debris_max_spin;
 extern s32 vidcomic_boss_debris_model_class;
 extern f32 vidcomic_boss_debris_gravity;
 extern s32 vidcomic_boss_debris_arm_delay;
-extern s32 class_sound_play(s32, s32, s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 lerp(f32, f32, f32);
 /* the definition (L31_003ABC08.c) lists its ints first; ints and floats take registers apart, and
@@ -593,28 +529,28 @@ extern u8 *vidcomic_debris_spawn(vu0_q *, vu0_q *, s32, s32, f32, f32, s32, s32,
 
 /* While the body is crossing a side edge of the arena, plays a sound and throws a lump of debris
    from the crossing point at intervals, sent inwards with a random height, speed, size and spin. */
-void vidcomic_boss_breach_debris(Moby_0034CA18 *moby) {
-    VidcomicBossCrossingVars *vars = moby->vars;
-    V4_0034CA18 velocity;
-    V4_0034CA18 pos;
+void vidcomic_boss_breach_debris(struct Moby *moby) {
+    VidcomicBossCrossingVars *vars = moby->pvar;
+    vu0_v4 velocity;
+    vu0_v4 pos;
     f32 scale;
     f32 radius;
     f32 spin;
 
-    if (vars->w138 == 0) {
+    if (vars->unk_138 == 0) {
         return;
     }
     class_sound_play(1, 0, hero_moby[0], 0x165E);
-    vars->f13C += vidcomic_boss_debris_per_frame;
-    if (!(1.0f < vars->f13C)) {
+    vars->unk_13C += vidcomic_boss_debris_per_frame;
+    if (!(1.0f < vars->unk_13C)) {
         return;
     }
     scale = rand_range(vidcomic_boss_debris_scale_min, vidcomic_boss_debris_scale_max);
-    vars->f13C -= 1.0f;
+    vars->unk_13C -= 1.0f;
     pos = vars->pos;
     pos.z += rand_range(-vidcomic_boss_debris_height_jitter, vidcomic_boss_debris_height_jitter);
     qzero(&velocity);
-    if (vars->w138 == 1) {
+    if (vars->unk_138 == 1) {
         velocity.x = rand_range(vidcomic_boss_debris_speed_min, vidcomic_boss_debris_speed_max);
         pos.x += vidcomic_boss_debris_inset;
     } else {

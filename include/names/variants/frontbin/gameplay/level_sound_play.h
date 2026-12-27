@@ -2,43 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_GAMEPLAY_LEVEL_SOUND_PLAY_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_GAMEPLAY_LEVEL_SOUND_PLAY_H
 
-#undef game_settings_b
-#define game_settings_b D_00143950_b
-#undef pad_player
-#define pad_player D_001D52FC_003A3740
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef game_settings
-#define game_settings D_143950
-#undef sound_slots_base_short
-#define sound_slots_base_short D_1A30B0
-#undef sound_previous_group_volumes
-#define sound_previous_group_volumes D_1A30D0
-#undef vec4_transform
-#define vec4_transform func_0038D028_003A3E28
-#undef angle_add
-#define angle_add func_0038DAB8_003A3E28
-#undef mtap_get_connection
-#define mtap_get_connection func_12EBB8
-#undef sce_pad_read
-#define sce_pad_read func_12F3F8
-#undef sce_pad_get_state
-#define sce_pad_get_state func_12F470
-#undef sce_pad_get_req_state
-#define sce_pad_get_req_state func_12F5A8
-#undef sce_pad_info_act
-#define sce_pad_info_act func_12F608
-#undef sce_pad_info_mode
-#define sce_pad_info_mode func_12F728
-#undef sce_pad_set_main_mode
-#define sce_pad_set_main_mode func_12F860
-#undef sce_pad_set_actuators
-#define sce_pad_set_actuators func_12F918
-#undef sce_pad_set_actuator_align
-#define sce_pad_set_actuator_align func_12F9E0
-#undef sce_pad_has_full_button_mask
-#define sce_pad_has_full_button_mask func_12FC18
-#undef sce_pad_enter_press_mode
-#define sce_pad_enter_press_mode func_12FC78
+#undef sound_slots_base
+#define sound_slots_base D_1A30B0
 
 #endif

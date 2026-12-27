@@ -30,12 +30,12 @@ typedef struct LocalCreateScreen {
     s32 savedMode;
     s32 noVehicles;
     s32 teams;
-    s32 toggle;
+    s32 playerNames;
     s32 style;
-    s32 nodeRule;
-    s32 option27;
-    s32 option28;
-    s32 names;
+    s32 baseDefenses;
+    s32 unlimitedAmmo;
+    s32 spawnWithWeapons;
+    s32 chargeBoots;
     s32 weapons;
     char _p2D4[4];
     s32 timeLimit;
@@ -62,9 +62,10 @@ extern s32 mp_menu_run_game_options(void *, void *, s32, s32, s32, s32 *, s32 *,
 extern s32 mp_local_create_apply(void *);
 extern void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-/* mp_local_create_input: (screen, event) Edit local match rules and prevent an unlimited game
- * without a score target. Start opens the player setup page. Return 1 for a handled event, 0
- * otherwise. */
+/*
+ * Edit local match rules and prevent an unlimited game without a score target. Start opens the
+ * player setup page. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
     s32 result;
     s32 first;
@@ -130,7 +131,7 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
         if (screen->focus == 4) {
             LocalCreateScreen *manager = mp_menu_manager_sda;
             result = screen->items[0]->methods->getSelection(screen->items[0]);
-            mp_menu_run_game_options(manager, D_L39_00248AA8, 0, result, screen->mode, &screen->noVehicles, &screen->nodes, &screen->killLimit, &screen->teams, &screen->toggle, &screen->style, &screen->captureLimit, &screen->nodeRule, &screen->option27, &screen->option28, &screen->names);
+            mp_menu_run_game_options(manager, D_L39_00248AA8, 0, result, screen->mode, &screen->noVehicles, &screen->nodes, &screen->killLimit, &screen->teams, &screen->playerNames, &screen->style, &screen->captureLimit, &screen->baseDefenses, &screen->unlimitedAmmo, &screen->spawnWithWeapons, &screen->chargeBoots);
             return 1;
         }
     } else if (event == 6) {

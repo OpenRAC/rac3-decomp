@@ -2,7 +2,6 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_005BA0F8 (src/levels/shared/L39_005BA0F8.c) */
 /* localdecomp:start func_L39_005B8140 */
 extern s32 mp_player_settings_us[];
 extern f32 frame_time_scale_mp_us;
@@ -16,7 +15,7 @@ extern f32 D_L39_0024131C;
 
 /* Probably sets video timing globals: for 0 stores 1.0 scales and a 1/60 frame time, otherwise 1.2
  * style scales and a 1/50 frame time, and records the choice in `mp_player_settings_us`[0]. */
-void func_L39_005B8140(s32 a0) {
+void set_video_timing_mp_us(s32 a0) {
     if (a0 == 0) {
         mp_player_settings_us[0] = 0;
         frame_time_scale_mp_us = 1.0f;

@@ -7,8 +7,10 @@ extern s32 func_00120884();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start integer_format_flush */
-/* integer_format_flush: Write the integer formatter's pending vectors to stream and reset
- * batch. Return zero if empty or the vector write status. */
+/*
+ * Write the integer formatter's pending vectors to stream and reset batch. Return zero if empty or
+ * the vector write status.
+ */
 s32 integer_format_flush(OutputStream_118E78 *stream, OutputBatch_118E78 *batch) {
     s32 status;
     if (batch->remaining == 0) {
@@ -71,8 +73,10 @@ typedef struct StdioStream {
     StreamContext_00118720 *context;
 } StdioStream;
 
-/* integer_format_buffered: Give unbuffered output a temporary 1024 byte stream while printing
- * format with arguments. Return the character count or -1 on failure. */
+/*
+ * Give unbuffered output a temporary 1024 byte stream while printing format with arguments. Return
+ * the character count or -1 on failure.
+ */
 s32 integer_format_buffered(FormatFile_118838 *output, const char *format, va_list_001226D0 arguments)
 {
     StdioStream *stream = (StdioStream *)output;
@@ -122,7 +126,6 @@ s32 func_001227D0(FormatFile_118838 *stream, const char *format, va_list_001227D
 /* localdecomp:end func_001227D0 */
 
 typedef __builtin_va_list PrintfArgList;
-extern void *mp_libc_context[];
 extern s32 mp_multibyte_limit[];
 extern s32 stdio_prepare_write(OutputStream_118E78 *);
 extern u8 *func_0011D20C(u8 *, s32, u32);
@@ -137,9 +140,10 @@ extern char mp_integer_null_text[];
 extern char mp_integer_upper_hex[];
 extern char mp_integer_base_error[];
 
-/* integer_format_r: Format integers, pointers, characters and strings from arguments onto
- * stream in context. Follow formatString and return the character count or -1 on stream
- * error. */
+/*
+ * Format integers, pointers, characters and strings from arguments onto stream in context. Follow
+ * formatString and return the character count or -1 on stream error.
+ */
 s32 integer_format_r(void *context, FormatFile_118838 *stream, const char *formatString, PrintfArgList arguments)
 {
     extern s32 mbtowc_r();

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "vu0.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L39_0055AF88 */
 extern f32 rand_range_mp(f32, f32);
@@ -32,7 +32,7 @@ void wrench_spark_burst_mp(f32 *position, s32 count) {
             yaw = rand_angle_mp();
             pitch = rand_range_mp(0.34906584f, 1.53588974f);
             dir_from_angles(velocity, rand_range_mp(0.05f, 0.1f), yaw, pitch);
-            *(u128_t *)save = *(u128_t *)position;
+            *(vu0_q *)save = *(vu0_q *)position;
             position[0] = position[0] + rand_range_signed_mp(0.0f, 0.15f);
             position[1] = position[1] + rand_range_signed_mp(0.0f, 0.15f);
             position[2] = position[2] + rand_range_signed_mp(0.0f, 0.15f);

@@ -235,6 +235,7 @@
 #define ripple_sheets_draw func_L08_0037D450
 #define vec4x4_scale func_L08_0038F5F8
 #define fx_l08_billboard_draw func_L08_0038F660
+#define aquatos_scripted_actor_vars_size_get func_L08_00399970
 #define aquatos_scripted_actor_update func_L08_00399978
 #define aquatos_actor_release func_L08_0039A9D8
 #define aquatos_actor_init func_L08_0039AA38

@@ -1,17 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L30_00469A80 (src/levels/30_vidcomic_unnamed/L30_00469A80.c) */
 /* localdecomp:start func_L30_00466310 */
-typedef struct UnlockMenuEntryVidcomic {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockMenuEntryVidcomic;
 extern UnlockMenuEntryVidcomic popup_unlock_list_vidcomic_unnamed_us[];
 __asm__(".extern D_L30_002EA668, 16");
 extern unsigned popup_seen_bits_us[];
@@ -25,7 +17,7 @@ int challenge_mode_active(void);
 void popup_unlock_list_refresh_vidcomic_unnamed_us(void) {
     int i;
     int j;
-    for (i = 0; popup_unlock_list_vidcomic_unnamed_us[i].a0; i++) {
+    for (i = 0; popup_unlock_list_vidcomic_unnamed_us[i].unk_00; i++) {
         switch (popup_unlock_list_vidcomic_unnamed_us[i].kind) {
         case 0:
             popup_unlock_list_vidcomic_unnamed_us[i].flag = challenge_mode_active() ||
@@ -43,12 +35,13 @@ void popup_unlock_list_refresh_vidcomic_unnamed_us(void) {
             popup_unlock_list_vidcomic_unnamed_us[i].flag = (popup_seen_bits_us[popup_unlock_list_vidcomic_unnamed_us[i].c >> 2] & (1 << (popup_unlock_list_vidcomic_unnamed_us[i].c & 0x1F))) != 0;
             break;
         case 3:
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
             popup_unlock_list_vidcomic_unnamed_us[i].flag = D_00142693[0] != 0;
             popup_unlock_list_vidcomic_unnamed_us[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (popup_unlock_list_vidcomic_unnamed_us[i].a0 == 0x1C3) popup_unlock_list_vidcomic_unnamed_us[i].flag = 1;
+            if (popup_unlock_list_vidcomic_unnamed_us[i].unk_00 == 0x1C3) popup_unlock_list_vidcomic_unnamed_us[i].flag = 1;
             else {
                 popup_unlock_list_vidcomic_unnamed_us[i].flag = D_00142693[0] != 0;
                 popup_unlock_list_vidcomic_unnamed_us[i].flag = challenge_mode_active();

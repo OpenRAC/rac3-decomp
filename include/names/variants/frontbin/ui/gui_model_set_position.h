@@ -6,7 +6,5 @@
 #define gui_model_class_id_003ECE68 D_001D97F0_003ECE68
 #undef gui_model_class_id_g
 #define gui_model_class_id_g D_001D97F0_g
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

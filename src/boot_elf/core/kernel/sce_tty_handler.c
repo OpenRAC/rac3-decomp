@@ -1,56 +1,19 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/kernel/sce_tty_handler.h"
+#include "structs/kernel_request.h"
+#include "structs/kernel_thread_params.h"
+#include "structs/kernel_semaphore_params.h"
+#include "structs/kernel_thread_status.h"
+#include "structs/globals_system.h"
+#include "structs/kernel_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-/* declarations of 11FA10.c's earlier functions (tools/port_from_us.py) */
-#include "structs/kernel_request.h"
-typedef struct {
-    s32 x0;
-    s32 x4;
-    KernelRequest ent[0x200];
-} KernelRequestQueue;
-extern s32 kernel_request_sema;
-extern char kernel_request_error_message[];
-extern s32 wait_sema_syscall(s32);
-extern void wakeup_thread_syscall(s32);
-extern void rotate_thread_ready_queue_syscall(s32);
-extern void suspend_thread_syscall(s32);
 extern void boot_serial_printf(const char *, ...);
-#include "structs/kernel_thread_params.h"
-#include "structs/kernel_semaphore_params.h"
-extern int kernel_request_thread_id;
-extern int kernel_request_sema;
-extern int kernel_request_queue[];
-extern u8 kernel_request_stack[];
-extern u8 boot_gp[];
-extern char kernel_request_name[];
-extern int create_sema_syscall();
-extern int delete_sema_syscall();
-extern int create_thread_syscall();
-extern int start_thread_clean_context();
-extern int get_thread_id_syscall();
-extern int change_thread_priority_syscall();
-extern void topThread();
-#include "structs/kernel_thread_status.h"
-extern s32 interrupts_disabled_boot(void);
 extern s32 DIntr(void);
 extern s32 EIntr(void);
-extern s32 refer_thread_status_syscall(s32, KernelThreadStatus *);
-extern s32 start_thread_syscall(s32, s32);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern u8 deci2_open_work_buffer[];
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-extern s32 deci2_call_syscall(s32, s32 *);
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u8 x10[0x10]; } TtyInputRingHeader;
-extern TtyInputRingHeader tty_input_ring;
-typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } ByteRing;
-typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_1200A0;
 
 /* localdecomp:start func_001200E0 */
 typedef struct {
@@ -68,7 +31,6 @@ extern char tty_receive_error_message[];
 extern char tty_send_error_message[];
 extern char tty_unsent_message[];
 extern void tty_queue_write_advance();
-extern void boot_serial_printf(const char *, ...);
 
 /* Event handler for the console's debug-link socket. On read events it collects the incoming
    packet and, once complete, copies its payload into the input ring; on write events it sends
@@ -103,7 +65,7 @@ void sceTtyHandler(s32 event, s32 length, TtyState *state) {
         }
         break;
     case 3:
-        sent = func_0011FFC8(state->fd, (s32)state->ptr, state->count & 0xFFFF);
+        sent = isce_deci2_ex_send(state->fd, state->ptr, state->count & 0xFFFF);
         if (sent < 0) {
             boot_serial_printf(tty_send_error_message, sent);
             goto end;
@@ -123,25 +85,16 @@ void sceTtyHandler(s32 event, s32 length, TtyState *state) {
 /* localdecomp:end func_001200E0 */
 
 /* localdecomp:start func_00120278 */
-typedef struct {
-    s32 sock;
-    volatile s32 len;
-    s32 pad8;
-    volatile s32 busy;
-    s8 *pkt;
-} TtySendState;
 
-extern volatile TtySendState tty_state;
+extern volatile struct TtyState tty_state;
 extern u8 tty_send_packet[];
-extern s32 DIntr(void);
-extern s32 EIntr(void);
 extern s32 sceDeci2ReqSend(s32, s8);
 extern s32 sceDeci2Poll(s32);
 
 /* Writes text to the debug console: copies it into the send packet, turning newlines into CR LF,
    and waits until the send completes. At most 256 bytes go out per call. Returns the number of
    source characters taken, or -1 if a write is already busy or the send fails. */
-s32 func_00120278(s8 *text, s32 length)
+s32 sce_tty_write(s8 *text, s32 length)
 {
     s32 count = 0;
     s32 payload_length = 0;
@@ -191,15 +144,11 @@ s32 func_00120278(s8 *text, s32 length)
 
 /* localdecomp:start func_001203F0 */
 typedef struct {
-    int f0;
-    volatile int f4;
-    u8 *f8;
-} TtyReceiveRingView;
-typedef struct {
-    u8 pad0[0x18];
-    TtyReceiveRingView *f18;
-} TtyStateRingView;
-extern TtyStateRingView tty_state_001203F0;
+    int unk_00;
+    volatile int unk_04;
+    u8 *unk_08;
+} SceTtyHandlerTtyReceiveRingView;
+extern struct TtyState tty_state_001203F0;
 extern void tty_queue_read_advance();
 
 /* Reads from the console's input ring into buf, waiting for each byte, until n bytes are read or
@@ -209,10 +158,10 @@ int sceTtyRead(char *buf, int max_length)
     int i;
 
     for (i = 0; i < max_length; i++) {
-        while (tty_state_001203F0.f18->f4 == 0) {
+        while (((SceTtyHandlerTtyReceiveRingView *)tty_state_001203F0.ring)->unk_04 == 0) {
         }
-        buf[i] = *tty_state_001203F0.f18->f8;
-        tty_queue_read_advance(tty_state_001203F0.f18);
+        buf[i] = *((SceTtyHandlerTtyReceiveRingView *)tty_state_001203F0.ring)->unk_08;
+        tty_queue_read_advance(tty_state_001203F0.ring);
         if (buf[i] == '\n' || buf[i] == '\r') {
             return i + 1;
         }

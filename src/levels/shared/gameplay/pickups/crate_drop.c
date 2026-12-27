@@ -5,29 +5,21 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d66b0.h"
 #include "names/levels/single/d_l01_00221098.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L01_0033C030 */
-typedef struct {
-    u8 p0[0x230];
-    s32 w230;
-    u8 p234[0x28C8 - 0x234];
-    u8 b28C8;
-} CrateDropHero;
 
-typedef struct {
-    u8 p0[0xF6];
-    s16 hF6;
-    u8 pF8[3];
-    u8 bFB;
-    u8 pFC[0x30];
-    u8 *w12C;
-} CrateDropVars;
 
 extern s32 crate_debris_count;
 __asm__(".extern D_L01_001DCFB0, 4");
 extern u8 help_slots[];
-extern CrateDropHero hero;
+extern struct Hero hero;
 extern u8 *particle_type_textures[];
 extern u8 zero_vector[] __attribute__((section(".sdata")));
 extern u16 crate_1fa_help_count[];
@@ -35,7 +27,7 @@ extern u16 crate_1fa_help_count[];
 extern s32 rand_below(s32);
 extern void moby_killed(void *, s32, s32);
 extern s32 help_show(s32, s32);
-extern void func_L01_00451E78(void *, s32, f32);
+extern void bolts_drop_level(void *, s32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void rand_direction(void *, f32, f32);
@@ -44,27 +36,28 @@ extern void particle_spawn_ray(void *, void *, s32, f32);
 extern s32 ammo_crate_pick(void *, s32 *);
 extern void ammo_pickup_spawn(void *, s32, s32, s32);
 
+
 /* Gives out what a broken crate holds: bolts, the 0x1F7 crate's doubled-bolts timer and its
    effects, or ammo pickups for a gun chosen at random, preferring the one in pvars +0xFB. */
-void crate_drop(u8 *crate) {
-    CrateDropVars *vars;
+void crate_drop(struct Moby *crate) {
+    struct CrateVars *vars;
     s32 recent_debris;
     s32 k;
     s32 n;
     s32 count;
     s32 x;
     s32 wanted_item;
-    u8 *sv;
+    struct HelpSlots *sv;
     u8 *p;
     vu0_v4 v0;
     vu0_v4 v1;
     vu0_v4 v2;
     f32 size;
 
-    vars = *(CrateDropVars **)(crate + 0x68);
-    x = vars->hF6 == 0;
-    if (*(s16 *)(crate + 0xAA) == 0x1F5 || *(s16 *)(crate + 0xAA) == 0x200 ||
-        *(s16 *)(crate + 0xAA) == 0x1F7 || *(s16 *)(crate + 0xAA) == 0x1FA) {
+    vars = crate->pvar;
+    x = vars->unk_F6 == 0;
+    if (crate->oclass == 0x1F5 || crate->oclass == 0x200 ||
+        crate->oclass == 0x1F7 || crate->oclass == 0x1FA) {
         x = 0;
     }
     if (x != 0) {
@@ -79,23 +72,23 @@ void crate_drop(u8 *crate) {
         moby_killed(crate, 0x100, rand_below(2) + k);
         return;
     }
-    if (*(s16 *)(crate + 0xAA) == 0x1F5 || *(s16 *)(crate + 0xAA) == 0x200) {
+    if (crate->oclass == 0x1F5 || crate->oclass == 0x200) {
         goto tail;
     }
-    if (*(s16 *)(crate + 0xAA) == 0x1F7) {
+    if (crate->oclass == 0x1F7) {
         sv = help_slots;
-        if (*(u16 *)(sv + 0xF048) == 0) {
+        if (((CrateDropData *)sv)->unk_F048 == 0) {
             help_show(0x1406, 0x108);
-            if (*(u16 *)(sv + 0xF048) == 0) {
-                *(u16 *)(sv + 0xF048) = 1;
+            if (((CrateDropData *)sv)->unk_F048 == 0) {
+                ((CrateDropData *)sv)->unk_F048 = 1;
             }
         }
-        hero.b28C8 = hero.b28C8 + 1;
+        hero.bolt_mult_exp = hero.bolt_mult_exp + 1;
         size = 157500.0f;
-        hero.w230 = hero.w230 + 1500;
-        func_L01_00451E78(crate, 1, 0.0f);
+        hero.bolt_mult_timer = hero.bolt_mult_timer + 1500;
+        bolts_drop_level(crate, 1, 0.0f);
         k = 1;
-        *(vu0_q *)&v0 = *(vu0_q *)(crate + 0x10);
+        v0 = crate->position;
         v0.z = v0.z + 0.5f;
         do {
             p = particle_spawn_ember(&v0, zero_vector, 50, 6, 0x904020, (s32)rand_range_signed(1.0f, -1.0f),
@@ -125,15 +118,15 @@ void crate_drop(u8 *crate) {
         } while (n >= 0);
         goto tail;
     }
-    if (*(s16 *)(crate + 0xAA) == 0x1FA) {
-        vars->w12C[0xBC] = 1;
-        *(s32 *)(vars->w12C + 0xB8) = 0;
+    if (crate->oclass == 0x1FA) {
+        vars->linked->class_byte = 1;
+        vars->linked->parent = 0;
         if (crate_1fa_help_count[0] == 0) {
             help_show(0x1409, 0x10B);
         }
         goto tail;
     }
-    switch (vars->bFB) {
+    switch (vars->state) {
     case 1: wanted_item = 0x27; break;
     case 2: wanted_item = 0x2F; break;
     case 3: wanted_item = 0x47; break;
@@ -156,11 +149,11 @@ void crate_drop(u8 *crate) {
     x = wanted_item;
     count = ammo_crate_pick(crate, &x);
     for (k = 0; k < count; k++) {
-        ammo_pickup_spawn(crate + 0x10, x, -1, 0);
+        ammo_pickup_spawn(&crate->position, x, -1, 0);
     }
 tail:
-    if (*(s16 *)(crate + 0xB4) != 0) {
-        *(s16 *)(crate + 0xB4) = 0;
+    if (crate->bolts != 0) {
+        crate->bolts = 0;
     }
     moby_killed(crate, 0x100, 0);
 }

@@ -2,7 +2,6 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_0068B768 (src/levels/39_multiplayer_menu/L39_0068B768.c) */
 /* localdecomp:start func_L39_00688B68 */
 extern s32 mp_memcard_block_us[];
 extern s32 D_001D4CE8_sda_00688B68;

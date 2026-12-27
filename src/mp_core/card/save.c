@@ -1,9 +1,8 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "structs/globals_save.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_init_card_service(void);
 extern s32 mp_pack_save_block();
 extern s32 mp_validate_save_block();
@@ -13,15 +12,17 @@ extern s32 mp_unpack_save_block();
 
 /* localdecomp:start mp_init_card_service */
 extern void sce_mc_init(void);
-/* mp_init_card_service: Start the memory card RPC service before the first card poll. */
+/* Start the memory card RPC service before the first card poll. */
 void mp_init_card_service(void) {
     sce_mc_init();
 }
 /* localdecomp:end mp_init_card_service */
 
 /* localdecomp:start mp_save_block_size */
-/* mp_save_block_size: Return the serialized byte count for the descriptor table including both
-   header words, aligned records and the end tag. */
+/*
+ * Return the serialized byte count for the descriptor table including both header words, aligned
+ * records and the end tag.
+ */
 s32 mp_save_block_size(s32 *descriptors) {
     s32 bytes = 8;
     if (descriptors[0] != 0) {
@@ -39,13 +40,15 @@ s32 mp_save_block_size(s32 *descriptors) {
 /* localdecomp:start mp_save_checksum */
 extern s32 mp_save_block_size();
 extern u8 mp_save_header_bindings[];
-/* mp_save_checksum: Return the 16-bit checksum for length payload bytes, or zero when length
-   exceeds the reference save size. */
+/*
+ * Return the 16-bit checksum for length payload bytes, or zero when length exceeds the reference
+ * save size.
+ */
 u16 mp_save_checksum(u8 *payload, u32 length) {
     u8 *end;
     s32 checksum;
     s32 bit;
-    if ((u32)mp_save_block_size((s32 *)mp_save_header_bindings) < length) return 0;
+    if (mp_save_block_size((s32 *)mp_save_header_bindings) < length) return 0;
     end = payload + length;
     checksum = 0xEDB88320;
     for (; payload < end; payload++) {
@@ -62,15 +65,14 @@ u16 mp_save_checksum(u8 *payload, u32 length) {
 /* localdecomp:start mp_validate_save_block */
 s32 mp_save_checksum_0028B228(void *, s32);
 
-/* mp_validate_save_block: Return 1 if the block has a nonzero stored checksum matching its
-   payload. Otherwise return 0. */
-s32 mp_validate_save_block(s32 *block) {
+/* Return 1 if the block has a nonzero stored checksum matching its payload. Otherwise return 0. */
+s32 mp_validate_save_block(struct MpRecord *block) {
     s32 valid = 0;
-    s32 stored = block[1];
-    s32 length = block[0];
+    s32 stored = block->bytes;
+    s32 length = block->block;
 
     if (stored != 0) {
-        valid = mp_save_checksum_0028B228(block + 2, length) == stored;
+        valid = mp_save_checksum_0028B228(block->unk_08, length) == stored;
     }
     return valid;
 }
@@ -80,8 +82,22 @@ s32 mp_validate_save_block(s32 *block) {
 extern void func_00280130(void *, s32, s32);
 extern void func_00280180();
 extern u16 mp_save_checksum(u8 *p, u32 n);
-/* mp_pack_save_block: Write the indexed records described by table to dst, including length and
-   checksum. Return the total byte count. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} SaveDst;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} SaveCursor;
+
+
+/*
+ * Write the indexed records described by table to dst, including length and checksum. Return the
+ * total byte count.
+ */
 s32 mp_pack_save_block(u8 *dst, s32 index, s32 *table) {
     s32 payloadLength = 0;
     u8 *cursor = dst + 8;
@@ -95,7 +111,7 @@ s32 mp_pack_save_block(u8 *dst, s32 index, s32 *table) {
             base = descriptor[0];
             source = base + displacement;
             *(s32 *)cursor = descriptor[2];
-            *(s32 *)(cursor + 4) = descriptor[1];
+            ((SaveCursor *)cursor)->unk_04 = descriptor[1];
             cursor += 8;
             /* Record 0x1770 reserves space that is always zeroed on write. */
             if (descriptor[2] == 0x1770) {
@@ -111,22 +127,42 @@ s32 mp_pack_save_block(u8 *dst, s32 index, s32 *table) {
         } while (descriptor[0] != 0);
     }
     payloadLength += 8;
-    *(s32 *)(cursor + 4) = 0;
+    ((SaveCursor *)cursor)->unk_04 = 0;
     *(s32 *)cursor = -1;
-    *(s32 *)(dst + 4) = mp_save_checksum(dst + 8, payloadLength);
+    ((SaveDst *)dst)->unk_04 = mp_save_checksum(dst + 8, payloadLength);
     *(s32 *)dst = payloadLength;
     return payloadLength + 8;
 }
 /* localdecomp:end mp_pack_save_block */
 
 /* localdecomp:start mp_read_slot_summary */
-typedef struct { u8 bytes[8]; } SummaryBytes;
-typedef struct { s32 slotId, previewWord, previewByte, progress; SummaryBytes stamp; s32 invalid; } SlotSummary;
-typedef struct { u8 p0[0x30]; SlotSummary slots[4]; } SlotDirectory;
+typedef struct {
+    /* 0x00 */ u8 bytes[8];
+} SummaryBytes;
+typedef struct {
+    /* 0x00 */ s32 slotId;
+    /* 0x04 */ s32 previewWord;
+    /* 0x08 */ s32 previewByte;
+    /* 0x0C */ s32 progress;
+    /* 0x10 */ SummaryBytes stamp;
+    /* 0x18 */ s32 invalid;
+} SlotSummary;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x30 */ SlotSummary slots[4];
+} SlotDirectory;
 extern SlotDirectory mp_memcard_block_0028B380[];
-extern s32 mp_validate_save_block();
-/* mp_read_slot_summary: Extract the slot summary from block into the given card and slot.
-   Record checksum failure alongside the preview data. */
+/* The end of a save block's summary, from its progress word on. */
+typedef struct {
+    /* 0x00 */ s32 progress;
+    /* 0x04 */ u8 pad_04[8];
+    /* 0x0C */ SummaryBytes stamp;
+} SaveSummaryTail;
+
+/*
+ * Extract the slot summary from block into the given card and slot. Record checksum failure
+ * alongside the preview data.
+ */
 void mp_read_slot_summary(u8 *block, s32 card, s32 slot) {
     s32 invalid = mp_validate_save_block(block) == 0;
     block += 0x10;
@@ -137,30 +173,24 @@ void mp_read_slot_summary(u8 *block, s32 card, s32 slot) {
     mp_memcard_block_0028B380[card].slots[slot].previewByte = block[0x32];
     block += 0x88;
     mp_memcard_block_0028B380[card].slots[slot].progress = *(s32 *)block;
-    *(SummaryBytes *)((u8 *)mp_memcard_block_0028B380 + 0x40 + slot * 0x1C + card * 0xA0) = *(SummaryBytes *)(block + 0xC);
+    *(SummaryBytes *)((u8 *)mp_memcard_block_0028B380 + 0x40 + slot * 0x1C + card * 0xA0) = ((SaveSummaryTail *)block)->stamp;
 }
 /* localdecomp:end mp_read_slot_summary */
 
 /* localdecomp:start mp_unpack_save_block */
+extern struct MpMemcardBlock mp_memcard_block_0028B438;
 typedef struct {
-    s32 port;  s32 slot;  s32 type;  s32 free;
-    s32 result;   s32 formatted;   s16 selectedSlot;   s16 scanSlot;   s32 unlockCount;
-    s32 reclaimable;   s32 recordErrors;   s32 headerBytes;   s32 entryBytes;   s32 slot0;
-    u8 p34[0x18]; s32 slot1; u8 p50[0x18]; s32 slot2; u8 p6C[0x18]; s32 slot3; u8 p88[0x18];
-} CardInfo;
-typedef struct {
-    CardInfo cards[2];
-    s32 command, commandResult, selectedCard, activeCard, recordIndex, busy, file, state, step, request, requestCard, error, errorCard, buffer, transferBytes, saveEnabled, probeCard, pollFrames, clustersUsed;
-} CardWorker;
-extern CardWorker mp_memcard_block_0028B438;
-typedef struct { u8 *base; s32 size, type, match; } RecordBinding;
+    /* 0x00 */ u8 *base;
+    /* 0x04 */ s32 size;
+    /* 0x08 */ s32 type;
+    /* 0x0C */ s32 match;
+} RecordBinding;
 extern s32 mp_changed_record_count;
-extern s32 mp_validate_save_block();
-extern s32 mp_save_block_size();
 extern s32 func_0011D2EC();
-extern void func_00280180();
-/* mp_unpack_save_block: Validate the block up to end and copy matching records to the indexed
-   destinations in table. Return the number of validation errors. */
+/*
+ * Validate the block up to end and copy matching records to the indexed destinations in table.
+ * Return the number of validation errors.
+ */
 s32 mp_unpack_save_block(u8 *block, u8 *end, s32 index, RecordBinding *table) {
     s32 errors, total, entry, bytes;
     u8 *destination, *payload;
@@ -208,7 +238,7 @@ s32 mp_unpack_save_block(u8 *block, u8 *end, s32 index, RecordBinding *table) {
     for (entry = 0; table[entry].base != 0 && table[entry].type != *(s32 *)block; entry++) {
         if (table[entry].match <= 0) errors++;
     }
-    errorCount = &mp_memcard_block_0028B438.cards[mp_memcard_block_0028B438.activeCard].recordErrors;
+    errorCount = &((struct MpMemcardBlockCards *)&mp_memcard_block_0028B438.unk_00)[mp_memcard_block_0028B438.port].record_errors;
     accumulated = *errorCount;
     accumulated += errors;
     *errorCount = accumulated;

@@ -1,32 +1,26 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
 
-/* NTSC-U counterpart of func_L05_00362810 (src/levels/05_daxx/L05_003619F0.c) */
 extern void moby_set_state(s32, s32, s32);
 
 /* localdecomp:start func_L05_003614F8 */
 typedef struct MobyRiseVars {
-    f32 f0;
-    s32 w4;
-    f32 f8;
-    s32 wC;
+    f32 unk_00;
+    s32 unk_04;
+    f32 unk_08;
+    s32 sound;
 } MobyRiseVars;
 
-typedef struct MobyRiseMoby {
-    char pad0[0x18];
-    f32 f18;
-    char pad1[0x20 - 0x1C];
-    u8 b20;
-    char pad2[0x68 - 0x21];
-    MobyRiseVars *p68;
-} MobyRiseMoby;
 
 struct S_362968;
 void moby_rise_init(struct S_362968 *a0);
-s32 func_0039FE80(void *, s32, void *);
-void func_0039FB08(s32);
-void func_003BEC60(f32 *, void *, f32, f32, f32, f32);
+s32 moby_play_sound_us(void *, s32, void *);
+void sound_stop_us(s32);
+void approach_eased_us(f32 *, void *, f32, f32, f32, f32);
 
 extern u8 sound_slots_base_us[];
 __asm__(".extern D_001A30B0, 16");
@@ -38,17 +32,17 @@ __asm__(".extern D_001DDA7C_sda, 4");
 /* Per-frame moby update: runs `moby_rise_init`, then in state 2 plays a looping sound while f18 is
  * below a limit and eases it via approach_eased; when it passes the limit stops the sound and sets
  * state 3. */
-void moby_rise_update_us(MobyRiseMoby *a0) {
+void moby_rise_update_us(struct Moby *a0) {
     MobyRiseVars *p;
-    u8 *e;
+    struct SoundSlot *e;
     s32 w;
     s32 k;
     f32 t;
     f32 u;
 
     moby_rise_init(a0);
-    p = a0->p68;
-    k = a0->b20;
+    p = a0->pvar;
+    k = a0->state;
     if (k != 2) {
         if (k < 3) {
             if (k == 1) {
@@ -56,27 +50,27 @@ void moby_rise_update_us(MobyRiseMoby *a0) {
             }
         }
     } else {
-        if (a0->f18 < p->f0) {
-            if (p->wC == -1) {
-                p->wC = func_0039FE80(0, 4, a0);
+        if (a0->position.z < p->unk_00) {
+            if (p->sound == -1) {
+                p->sound = moby_play_sound_us(0, 4, a0);
             } else {
-                e = sound_slots_base_us + (p->wC << 7);
-                if (*(void **) (e + 0xDC) != a0 || e[0xD0] == 0) {
-                    p->wC = func_0039FE80(0, 4, a0);
+                e = (struct SoundSlot *)(sound_slots_base_us + (p->sound << 7));
+                if (e->owner != a0 || e->state == 0) {
+                    p->sound = moby_play_sound_us(0, 4, a0);
                 }
             }
             t = D_001DDA78_sda;
             u = D_001DDA7C_sda;
-            func_003BEC60(&a0->f18, &p->w4, p->f0, t, t, u);
+            approach_eased_us(&a0->position.z, &p->unk_04, p->unk_00, t, t, u);
         } else {
-            w = p->wC;
+            w = p->sound;
             if (w != -1) {
-                e = sound_slots_base_us + (w << 7);
-                if (*(void **) (e + 0xDC) == a0 && e[0xD0] != 0) {
-                    func_0039FB08(w);
+                e = (struct SoundSlot *)(sound_slots_base_us + (w << 7));
+                if (e->owner == a0 && e->state != 0) {
+                    sound_stop_us(w);
                 }
             }
-            p->wC = -1;
+            p->sound = -1;
             moby_set_state((s32) a0, 3, -1);
         }
     }

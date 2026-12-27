@@ -3,6 +3,8 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_clan_invites_input.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_006C93C8 */
 typedef struct ClanInvitesWidget ClanInvitesWidget;
@@ -36,10 +38,10 @@ typedef struct {
 } ClanInvitesScreen;
 typedef struct {
     u8 pad0[0x18];
-    s32 id;
+    s32 account_id;
 } ClanInvitesData;
 
-extern void *mp_lobby_services;
+extern struct MpLobbyServices *mp_lobby_services;
 extern s32 mp_menu_manager_l39;
 extern u8 mp_clan_invites_input_empty_text[];
 extern void mp_clan_invites_refresh_outgoing(void *);
@@ -59,23 +61,24 @@ extern void mp_clan_invites_send(void *, s32);
 extern void mp_menu_select_item(void *, s32, s32);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-/* valid_006C93C8: (entry) Return one for an entry with a nonnegative id, otherwise zero. */
+/* Return one for an entry with a nonnegative id, otherwise zero. */
 static __inline__ s32 valid_006C93C8(ClanInvitesData *entry)
 {
     s32 ok = 0;
-    if (entry) ok = entry->id >= 0;
+    if (entry) ok = entry->account_id >= 0;
     return ok;
 }
 
-/* mp_clan_invites_input: (screen, event) Refresh outstanding invitations and buddies. Confirm
- * revocation, invite a buddy or look up a typed player name. Return 1 for a handled event, 0
- * otherwise. */
+/*
+ * Refresh outstanding invitations and buddies. Confirm revocation, invite a buddy or look up a
+ * typed player name. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_clan_invites_input(ClanInvitesScreen *screen, s32 event)
 {
     u8 prompt[0x30];
     u8 message[0xD0];
     f32 invite_row_x, invite_row_y, buddy_row_x, buddy_row_y, widget_x, widget_y;
-    s32 lookup_service = *(s32 *)((u8 *)mp_lobby_services + 0x48);
+    s32 lookup_service = mp_lobby_services->unk_48;
     s32 selection;
 
     mp_clan_invites_refresh_outgoing(screen);
@@ -141,7 +144,7 @@ s32 mp_clan_invites_input(ClanInvitesScreen *screen, s32 event)
                 ClanInvitesData *account = mp_player_lookup_account_by_name(lookup_service, prompt);
                 s32 accountId;
                 u8 found;
-                if (account) accountId = account->id;
+                if (account) accountId = account->account_id;
                 found = valid_006C93C8(account);
                 if (found) {
                     mp_clan_invites_send(screen, accountId);

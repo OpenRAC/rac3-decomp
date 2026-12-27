@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "vu0.h"
+#include "structs/effects_types.h"
 
 /* declared by functions of L20_003D6F30.c, which this file was cut from */
 extern void vec_set_length(void *, void *, f32);
@@ -14,12 +15,6 @@ extern f32 final_boss_camera_position[];
 
 /* localdecomp:start func_L20_003D7CE0 */
 
-typedef struct {
-    vu0_v4 v[4];
-    s32 col[4];
-    f32 uv[4][2];
-    u8 p70[0x20];
-} TrailQuad;
 
 /* Draws a trail through a ring buffer of n points from index start to end: first a camera-facing
    ribbon blending from color c1 to c0, then a second layer of short quads along the line of

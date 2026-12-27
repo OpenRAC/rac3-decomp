@@ -6,7 +6,7 @@ extern void **image_loader_init();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003B47F0 */
-/* the copy of func_003B4438 */
+/* the copy of `image_loader_init` */
 extern u8 image_loader_vtable_003B47F0[] __asm__("D_001D88F8");
 /* Constructor of a file loader object: type 1, its vtable and six zeroed words. Returns the
    object. */
@@ -23,4 +23,3 @@ void **image_loader_init(void **loader) {
 }
 /* localdecomp:end func_003B47F0 */
 
-extern u8 image_loader_vtable[];

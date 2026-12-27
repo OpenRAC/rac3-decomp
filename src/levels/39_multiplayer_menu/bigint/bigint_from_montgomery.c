@@ -5,8 +5,11 @@
 extern void bigint_init(s32 *);
 
 /* localdecomp:start func_L39_00512E18 */
-typedef struct { s32 capacity; s32 count; unsigned long *words; } BigNum;
-extern void bigint_init(s32 *);
+typedef struct {
+    /* 0x00 */ s32 capacity;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ unsigned long *words;
+} BigNum;
 extern s32 bigint_grow_discard(s32, BigNum *);
 extern s32 montgomery_multiply(s32, BigNum *, s32, s32, s32);
 extern void bigint_free(BigNum *);

@@ -5,14 +5,20 @@
 #include "names/variants/levels/shared/render/gfx_two_sided_volumes_draw.h"
 
 /* localdecomp:start func_L39_005EC4C0 */
-typedef struct { u32 w[4]; } VolumeDmaQword;
+typedef struct {
+    /* 0x00 */ u32 w[4];
+} VolumeDmaQword;
 __asm__(".extern D_L39_0024CAD0_005EC4C0, 4");
 __asm__(".extern D_L39_0024C8E0, 4");
 __asm__(".extern D_001D8678_sda, 4");
 extern u32 *draw_chain_next_mp;
 extern u8 frame_copy_registers_mp[];
 extern u8 gfx_volume_setup_packet[];
-typedef struct { u8 pad[0x150]; s16 w; s16 h; } VolumeVideoSize;
+typedef struct {
+    /* 0x000 */ u8 pad[0x150];
+    /* 0x150 */ s16 w;
+    /* 0x152 */ s16 h;
+} VolumeVideoSize;
 extern VolumeVideoSize video_state_mp;
 extern f32 gfx_volume_screen_offset_y;
 extern f32 gfx_volume_screen_offset_x;
@@ -33,7 +39,17 @@ extern void shadow_volume_draw_sides(s32, s32);
 extern void shadow_volume_draw_near_cap(s32);
 extern void append_fullscreen_clear_strips(s32);
 extern void packet_set_gs_register(s32, unsigned long);
-typedef struct { s32 count; s32 f4; f32 f8; f32 fC; f32 f10; f32 f14; f32 f18; f32 f1C; u8 f20[0x10]; } VolumeDrawGroup;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ u8 direction[0x10];
+} VolumeDrawGroup;
 
 /* Draws a list of groups of shapes as a screen effect (probably stencil-style volumes): for each
    group it sets up the matrix, transforms two points per shape, clips and appends strips in one
@@ -65,16 +81,16 @@ void gfx_two_sided_volumes_draw(VolumeDrawGroup *data) {
     if (mp_mirror_input_l39) { back_pass = 1; front_pass = 2; } else { back_pass = 2; front_pass = 1; }
     while (group->count != 0) {
         data++;
-        shadow_set_light_direction(group->f20, 1000.0f);
-        v[4] = v[0] = group->f10;
-        v[5] = v[1] = group->f14;
-        v[6] = v[2] = group->f18;
-        v[3] = -group->f8 - group->fC;
-        v[7] = -group->f8 + group->fC;
+        shadow_set_light_direction(group->direction, 1000.0f);
+        v[4] = v[0] = group->unk_10;
+        v[5] = v[1] = group->unk_14;
+        v[6] = v[2] = group->unk_18;
+        v[3] = -group->unk_08 - group->unk_0C;
+        v[7] = -group->unk_08 + group->unk_0C;
         for (i = 0; i < group->count; i++) {
             data = shadow_shape_build(data);
             shadow_project_outline(v, v + 4);
-            if (group->f4) visible = shadow_volume_transform_clip(0x70000000, D_L39_0024C8E0);
+            if (group->unk_04) visible = shadow_volume_transform_clip(0x70000000, D_L39_0024C8E0);
             else { shadow_volume_transform(0x70000000, D_L39_0024C8E0); visible = 0; }
             if (visible) {
                 shadow_volume_draw_sides_clipped(front_pass, D_L39_00243D80[3]);

@@ -4,7 +4,5 @@
 
 #undef glow_draw_requested_003BEDB0
 #define glow_draw_requested_003BEDB0 D_001D9348_003BEDB0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

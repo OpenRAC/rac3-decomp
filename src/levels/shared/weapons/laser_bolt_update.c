@@ -3,6 +3,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "structs/collision_types.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/aquatos_records.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L07_003CAF20 */
 #include "vu0.h"
@@ -21,14 +28,13 @@ extern void tracer_impact_embers(void *);
 extern void draw_callback_add(void *, void *);
 extern void laser_bolt_draw(void *);
 extern u8 zero_vector[8];
-typedef struct { u8 *g; s32 pad; f32 v[4]; } LaserBoltLineHit;
-extern LaserBoltLineHit annihilation_line_hit_moby;
+extern LineHit annihilation_line_hit_moby;
 
-static __inline__ void step_003CAF20(vu0_v4 *out, u8 *pos, u8 *vel) {
-    if (*(f32 *)(vel + 0x20) < vec_length(vel)) {
+static __inline__ void step_003CAF20(vu0_v4 *out, u8 *pos, struct FluxScopeBeamVars *vel) {
+    if (vel->unk_20.x < vec_length(vel)) {
         vec_add_ab(out, pos, vel);
     } else {
-        vec_set_length(out, vel, *(f32 *)(vel + 0x20));
+        vec_set_length(out, vel, vel->unk_20.x);
         vec_add_ab(out, out, pos);
     }
 }
@@ -36,59 +42,59 @@ static __inline__ void step_003CAF20(vu0_v4 *out, u8 *pos, u8 *vel) {
 /* Update of the bolt: moves it, tests the path ahead for a hit (with damage and impact effects,
    timing its remaining life to the hit point), queues its ribbon draw and removes it when its
    time is up or it leaves the world. */
-void laser_bolt_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void laser_bolt_update(struct Moby *moby) {
+    struct LaserBoltVars *vars = moby->pvar;
     vu0_v4 old;
     vu0_v4 next_pos;
     u8 damage[0x30] __attribute__((aligned(16)));
-    void *owner;
-    u8 *hit_moby;
+    struct LaserRecord *owner;
+    struct Moby *hit_moby;
     s32 hit;
     s32 frames;
     f32 travel_time;
 
-    old = *(vu0_v4 *)(moby + 0x10);
-    if (moby[0x20] == 0) {
+    old = moby->position;
+    if (moby->state == 0) {
         if (moby_state_entered(moby) == 0) {
-            vec_add_ab(moby + 0x10, moby + 0x10, vars);
+            vec_add_ab(&moby->position, &moby->position, vars);
         }
-        if (timer_tick(vars + 0x24) != 0) {
+        if (timer_tick(&vars->frames_left) != 0) {
             moby_remove(moby);
             return;
         }
-        if (*(s32 *)(vars + 0x30) == 0) {
-            step_003CAF20(&next_pos, moby + 0x10, vars);
-            damage_info_fill(damage, moby, 0x10001, *(f32 *)(vars + 0x34), zero_vector);
-            *(s32 *)(damage + 0x28) = *(s32 *)(vars + 0x44);
-            owner = *(void **)(moby + 0xB8);
+        if (vars->has_hit == 0) {
+            step_003CAF20(&next_pos, &moby->position, vars);
+            damage_info_fill(damage, moby, 0x10001, vars->damage, zero_vector);
+            ((struct FireballDamage *)damage)->skip_source = vars->damage_flags;
+            owner = (struct LaserRecord *)moby->parent;
             moby_list_coll_on();
-            hit = coll_line(moby + 0x10, &next_pos, 0x10, owner, damage);
+            hit = coll_line(&moby->position, &next_pos, 0x10, owner, damage);
             if (hit != 0) {
-                hit_moby = annihilation_line_hit_moby.g;
-                if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
-                    hit_moby[0x20] = 4;
+                hit_moby = annihilation_line_hit_moby.moby;
+                if (hit_moby != 0 && hit_moby->oclass == 0x186D && hit_moby->state != 2 && hit_moby->state != 5) {
+                    hit_moby->state = 4;
                 }
             }
             moby_list_coll_off();
             if (hit != 0) {
-                *(s32 *)(vars + 0x30) = 1;
-                *(vu0_v4 *)(vars + 0x10) = *(vu0_v4 *)annihilation_line_hit_moby.v;
-                travel_time = vec_distance(moby + 0x10, vars + 0x10) / vec_length(vars);
+                vars->has_hit = 1;
+                vars->hit_point = *(vu0_v4 *)&annihilation_line_hit_moby.point;
+                travel_time = vec_distance(&moby->position, &vars->hit_point) / vec_length(vars);
                 frames = ((s32)travel_time * 5 + 2) / 6;
-                *(s32 *)(vars + 0x24) = frames;
-                *(f32 *)(vars + 0x28) = 1.0f / frames;
-                if (annihilation_line_hit_moby.g == 0) {
+                vars->frames_left = frames;
+                vars->alpha_per_frame = 1.0f / frames;
+                if (annihilation_line_hit_moby.moby == 0) {
                     laser_bolt_impact_fx(moby);
                 } else {
-                    tracer_impact_embers(vars + 0x10);
+                    tracer_impact_embers(&vars->hit_point);
                 }
             }
         }
         draw_callback_add(laser_bolt_draw, moby);
     }
-    if (*(f32 *)(moby + 0x10) < 2.0f || 1021.0f < *(f32 *)(moby + 0x10) ||
-        *(f32 *)(moby + 0x14) < 2.0f || 1021.0f < *(f32 *)(moby + 0x14) ||
-        *(f32 *)(moby + 0x18) < 2.0f || 1021.0f < *(f32 *)(moby + 0x18)) {
+    if (moby->position.x < 2.0f || 1021.0f < moby->position.x ||
+        moby->position.y < 2.0f || 1021.0f < moby->position.y ||
+        moby->position.z < 2.0f || 1021.0f < moby->position.z) {
         moby_remove(moby);
     }
 }
@@ -97,8 +103,15 @@ void laser_bolt_update(u8 *moby) {
 /* localdecomp:start func_L07_003CB1F8 */
 #include "vu0.h"
 
-typedef struct { f32 u, v; } LaserBoltUv;
-typedef struct { vu0_v4 p[4]; s32 c[4]; LaserBoltUv uv[4]; u8 p70[0x20]; } LaserBoltQuad;
+typedef struct {
+    /* 0x00 */ f32 u, v;
+} LaserBoltUv;
+typedef struct {
+    /* 0x00 */ vu0_v4 p[4];
+    /* 0x40 */ s32 c[4];
+    /* 0x50 */ LaserBoltUv uv[4];
+    /* 0x70 */ u8 unk_70[0x20];
+} LaserBoltQuad;
 typedef struct {
     vu0_v4 velocity;
     vu0_v4 hit_point;
@@ -108,14 +121,10 @@ typedef struct {
     f32 scroll;
     s32 has_hit;
 } LaserBoltVars;
-typedef struct {
-    vu0_v4 pos;
-    u8 pad[0x460 - 0x10];
-} LaserBoltCamera;
 
 extern s32 view_index_annihilation;
 __asm__(".extern D_L07_001D52F0, 16");
-extern LaserBoltCamera annihilation_camera[];
+extern struct AnnihilationCamera annihilation_camera[];
 __asm__(".extern D_L07_001DE668, 4");
 __asm__(".extern D_L07_001DE66C, 4");
 __asm__(".extern D_L07_001DE670, 4");
@@ -137,7 +146,6 @@ extern s32 laser_bolt_core_alpha;
 
 extern void fx_quad_setup(void *, s32, s32, s32);
 extern void fx_quad_draw(void *, s32, s32);
-extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_scale(void *, void *, f32);
 
@@ -145,8 +153,8 @@ extern void vec_scale(void *, void *, f32);
    fading as its life runs out and ending at the hit point once it has hit. */
 void laser_bolt_draw(void *moby_ptr)
 {
-    u8 *moby = moby_ptr;
-    LaserBoltVars *vars = *(LaserBoltVars **)(moby + 0x68);
+    struct Moby *moby = moby_ptr;
+    struct LaserBoltVars *vars = moby->pvar;
     LaserBoltQuad quad;
     vu0_v4 start;
     vu0_v4 tip;
@@ -161,11 +169,11 @@ void laser_bolt_draw(void *moby_ptr)
     s32 i;
 
     if (moby == 0) return;
-    if (moby[0x20] == 0xFE) return;
-    if (moby[0x20] == 0xFD) return;
+    if (moby->state == 0xFE) return;
+    if (moby->state == 0xFD) return;
     if (vars == 0) return;
 
-    start = *(vu0_v4 *)(moby + 0x10);
+    start = moby->position;
     if (vars->has_hit != 0) {
         tip = vars->hit_point;
         vec_sub_ab(&along, &tip, &start);
@@ -199,7 +207,7 @@ void laser_bolt_draw(void *moby_ptr)
         vars->scroll -= 4.0f;
     }
 
-    vec_sub_ab(&from_camera, moby + 0x10, &annihilation_camera[view_index_annihilation]);
+    vec_sub_ab(&from_camera, &moby->position, &annihilation_camera[view_index_annihilation]);
     vec3_cross(&side, &from_camera, &along);
     vec_set_length(&side, &side, 0.1f);
     vec_scale(&g, &along, laser_bolt_end_fraction);

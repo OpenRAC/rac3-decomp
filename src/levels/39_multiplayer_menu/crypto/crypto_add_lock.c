@@ -6,8 +6,10 @@
 extern s32 crypto_lock(void);
 extern s32 (*crypto_add_lock_callback)(s32 *, s32, s32, char *, s32) __attribute__((section(".data")));
 
-/* crypto_add_lock: Add delta to counter under the specified lock or use the atomic callback.
- * Return the new count or -1 on lock failure. */
+/*
+ * Add delta to counter under the specified lock or use the atomic callback. Return the new count
+ * or -1 on lock failure.
+ */
 s32 crypto_add_lock(void *counter, s32 delta, s32 lock_type, char *file, s32 line) {
     s32 *value = counter;
     s32 ret;
@@ -35,7 +37,7 @@ LINKER_REMNANT("asm/levels", func_L39_004BEDA8);
 extern s32 console_process_id(void);
 extern s64 (*crypto_thread_id_callback)(void) __attribute__((section(".data")));
 
-/* crypto_thread_id: Return the callback's thread identifier or the platform default. */
+/* Return the callback's thread identifier or the platform default. */
 s64 crypto_thread_id(void) {
     s64 ret;
 
@@ -52,7 +54,7 @@ s64 crypto_thread_id(void) {
 extern s32 crypto_mem_flags __attribute__((section(".data")));
 
 /* OpenSSL's CRYPTO_mem_ctrl */
-/* CRYPTO_mem_ctrl: Apply mode to memory tracking flags and return their previous value. */
+/* Apply mode to memory tracking flags and return their previous value. */
 s32 CRYPTO_mem_ctrl(s32 mode) {
     s32 ret = crypto_mem_flags;
 

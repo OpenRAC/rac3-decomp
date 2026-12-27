@@ -4,7 +4,9 @@
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3A7DE8;
+typedef struct {
+    /* 0x00 */ f32 x, y, z, w;
+} __attribute__((aligned(16))) V_3A7DE8;
 
 /* localdecomp:start func_L30_003A98C8 */
 extern s32 hero_moby[];

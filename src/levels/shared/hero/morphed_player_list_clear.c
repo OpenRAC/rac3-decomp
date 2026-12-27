@@ -17,7 +17,6 @@ void morphed_player_list_clear(void) {
 /* localdecomp:end func_L39_00556C10 */
 
 /* localdecomp:start func_L39_00556C40 */
-extern s32 morphed_player_list_mp[];
 
 /* Returns 1 when all 16 slots of the player animal list are taken, else 0. */
 s32 morphed_player_list_full(void) {
@@ -33,7 +32,6 @@ s32 morphed_player_list_full(void) {
 
 /* localdecomp:start func_L39_00556C78 */
 extern s32 morphed_player_count_mp[];
-extern s32 morphed_player_list_mp[];
 extern s32 morphed_player_count_mp_b;
 /* Removes a moby from the player animal list and stores the count, one lower if it was found. */
 void morphed_player_list_remove(s32 moby) {

@@ -1,17 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_17.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L17_00474F70 (src/levels/17_crash_site/L17_00474F70.c) */
 /* localdecomp:start func_L17_00471890 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 extern UnlockListEntry unlock_list_all_bits_l17_us[];
 __asm__(".extern D_L17_002F3828, 16");
 extern unsigned popup_seen_bits_us[];
@@ -25,7 +17,7 @@ int challenge_mode_active(void);
 void unlock_list_refresh_all_bits_us(void) {
     int i;
     int j;
-    for (i = 0; unlock_list_all_bits_l17_us[i].a0; i++) {
+    for (i = 0; unlock_list_all_bits_l17_us[i].unk_00; i++) {
         switch (unlock_list_all_bits_l17_us[i].kind) {
         case 0:
             unlock_list_all_bits_l17_us[i].flag = challenge_mode_active() ||
@@ -43,12 +35,13 @@ void unlock_list_refresh_all_bits_us(void) {
             unlock_list_all_bits_l17_us[i].flag = (popup_seen_bits_us[unlock_list_all_bits_l17_us[i].c >> 2] & (1 << (unlock_list_all_bits_l17_us[i].c & 0x1F))) != 0;
             break;
         case 3:
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
             unlock_list_all_bits_l17_us[i].flag = D_00142693[0] != 0;
             unlock_list_all_bits_l17_us[i].flag = challenge_mode_active();
             break;
         case 4:
         default:
-            if (unlock_list_all_bits_l17_us[i].a0 == 0x1C3) unlock_list_all_bits_l17_us[i].flag = 1;
+            if (unlock_list_all_bits_l17_us[i].unk_00 == 0x1C3) unlock_list_all_bits_l17_us[i].flag = 1;
             else {
                 unlock_list_all_bits_l17_us[i].flag = D_00142693[0] != 0;
                 unlock_list_all_bits_l17_us[i].flag = challenge_mode_active();

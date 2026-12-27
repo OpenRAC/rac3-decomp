@@ -4,81 +4,17 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/quick_select_menu_build.h"
+#include "structs/ui_types.h"
+#include "structs/globals_save.h"
+#include "structs/moby.h"
 
-typedef struct {
-    int f0;
-    char pad[64];
-} WeaponMenuCell;
-typedef struct {
-    s32 idx;
-    u8 pad[0x40];
-} S_482AE0;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    u8 pad0[56];
-    u16 x38;
-    u8 pad3A[182];
-} WeaponIconRow;
-typedef struct Obj_484598 Obj_484598;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(Obj_484598 *);
-} Vt_484598;
-struct Obj_484598 {
-    u8 pad[4];
-    Vt_484598 *vt;
-};
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } QuickSelectIconRow;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x82];
-    u16 x8A;
-    u8 pad8C[0x64];
-} E_4858E8;
-typedef struct {
-    u8 pad[56];
-    u16 unk38;
-    u8 pad2[182];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[56];
-    u16 f56;
-    u8 pad58[182];
-} Entry_00485FF8;
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
-typedef struct {
-    s32 obj;
-    u8 pad[81];
-    char name[91];
-} Slot_00487740;
 typedef struct ImageLoaderObject ImageLoaderObject;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(ImageLoaderObject *self);
-} ImageLoaderVtable;
-struct ImageLoaderObject {
-    s32 pad;
-    ImageLoaderVtable *vtbl;
-};
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
 extern s32 gui_element_set_sprite(s32, s32);
 extern void gui_element_set_position(s32 a0, f32 a1, f32 a2);
 extern void gui_element_set_flags(s32, s32, s32);
-extern Obj *image_loader_get(s32);
+extern struct Moby *image_loader_get(s32);
 extern void gui_element_set_position(s32, f32, f32);
 extern s32 text_get(s32);
 extern s32 libc_sprintf(char *, char *, ...);
@@ -87,19 +23,8 @@ extern s32 quick_select_edit_ring0_items[2];
 extern s32 quick_select_edit_ring1_items[2];
 
 /* localdecomp:start func_L01_00488248 */
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-} S_160C40_00488248;
-typedef struct {
-    u8 pad0[0xFC];
-    u16 hFC;
-    u8 padFE[2];
-    u32 w100;
-    u32 w104;
-} UsageRecords;
-extern S_160C40_00488248 disc_toc;
-extern UsageRecords usage_records;
+extern struct DiscToc disc_toc;
+extern QuickSelectMenuBuildUsageRecords usage_records;
 extern s32 play_time_ticks;
 extern s32 level_current;
 extern s32 quick_select_rings;
@@ -107,14 +32,11 @@ extern s32 front_quick_select_items_second;
 __asm__(".extern D_001D4C60, 32");
 __asm__(".extern D_001D4C80, 32");
 extern s32 D_L01_001D8840;
-extern s32 quick_select_edit_cursor;
 extern s32 quick_select_image_buffer;
 extern s32 quick_select_image_work_buffer;
 extern s32 quick_select_highlight_column;
 extern s32 quick_select_highlight_row;
 extern s32 quick_select_highlight_grid;
-extern s32 quick_select_edit_ring0_items[2];
-extern s32 quick_select_edit_ring1_items[2];
 extern char quick_select_ammo_text[8];
 extern char quick_select_hint_text[] __attribute__((section(".sdata")));
 extern char quick_select_stat_text[] __attribute__((section(".sdata")));
@@ -225,7 +147,7 @@ __asm__(".extern D_L01_001D89B0, 4");
 __asm__(".extern D_L01_001D89B8, 8");
 __asm__(".extern D_L01_001D89C0, 8");
 
-extern void func_L01_00487F08(void);
+extern void gadget_page_empty_loops(void);
 extern void quick_select_ring_copy(s32 *a, s32 *b);
 extern u8 *grid_5x4_id(u8 *a0, s32 a1, s32 a2);
 extern u8 *grid_4x2_id(u8 *a0, s32 a1, s32 a2);
@@ -237,7 +159,7 @@ extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern f32 angle_wrap_front(f32);
 extern void gui_element_set_shadow_offset(s32, f32, f32);
-extern void func_L01_00516B90(s32, s32, s32);
+extern void gui_element_set_flags_level(s32, s32, s32);
 extern s32 gui_element_set_font(s32, s32);
 extern s32 gui_element_set_corner_colours(s32, s32, s32, s32, s32);
 extern s32 gui_slot_assign(s32, s32);
@@ -268,16 +190,16 @@ void quick_select_menu_build(void) {
     f32 angle;
     f32 x;
     f32 y;
-    UsageRecords *record;
+    QuickSelectMenuBuildUsageRecords *record;
     u32 now;
 
-    func_L01_00487F08();
+    gadget_page_empty_loops();
     quick_select_highlight_column = -1;
     quick_select_highlight_row = -1;
     quick_select_highlight_grid = -1;
     quick_select_image_buffer = (s32)buffer_pool_take(0);
     quick_select_image_work_buffer = (s32)buffer_pool_take(0);
-    image_loader_configure(image_loader_get(0), quick_select_image_buffer, quick_select_image_work_buffer, disc_toc.f4954, (s32)&disc_toc + 0x6C70);
+    image_loader_configure(image_loader_get(0), quick_select_image_buffer, quick_select_image_work_buffer, disc_toc.base_sector, (s32)&disc_toc + 0x6C70);
     gui_l01_container_create(0x190014);
     gui_frame_build(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005,
         0xD0008, text_get(0x104), 0xD0006, 0x124, 0xD0007, 0xCD5, 9.75f);
@@ -300,7 +222,7 @@ void quick_select_menu_build(void) {
     gui_outline_create(0x19000D, 0x332299DE, D_L01_001D8948, D_L01_001D894C, D_L01_001D8950, D_L01_001D8954, quick_select_box_corner_width, quick_select_box_corner_height);
     gui_sprite_create(0x190009, 0x332299DE, 0, quick_select_panel_x - quick_select_info_box_width * 0.5f + 0.0035f, quick_select_info_box_y, quick_select_info_box_width - 0.007f, quick_select_info_box_height);
     gui_element_set_corner_colours(0x190009, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
-    func_L01_00516B90(0x190009, 1, 3);
+    gui_element_set_flags_level(0x190009, 1, 3);
     gui_model_create(0x19000E, 0x37, 0x332299DE, 0.5f, 0.5f, quick_select_weapon_cell_width, quick_select_weapon_cell_height, 0.0f);
     gui_outline_create(0x19000F, 0x332299DE, 0.5f, 0.5f, quick_select_cursor_box_width, quick_select_cursor_box_height, quick_select_box_corner_width, quick_select_box_corner_height);
     gui_element_set_flags(0x190007, 0x40, 1);
@@ -343,7 +265,7 @@ void quick_select_menu_build(void) {
                 height_adjust = -0.002404f;
             }
             gui_sprite_create(bar_id, 0x706EC8FF, 0, quick_select_xp_bar_x + (f32)column * quick_select_weapon_column_step + x_adjust, quick_select_xp_bar_y + (f32)row * quick_select_weapon_row_step + y_adjust, quick_select_xp_bar_width + width_adjust, quick_select_xp_bar_height + height_adjust);
-            func_L01_00516B90(bar_id, 1, 3);
+            gui_element_set_flags_level(bar_id, 1, 3);
             gui_element_set_corner_colours(bar_id, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
             gui_container_add(0x19001D + row, bar_id);
         }
@@ -401,13 +323,13 @@ void quick_select_menu_build(void) {
     gui_element_set_shadow_offset(0x190008, 0.005f, 0.005f);
     libc_sprintf(quick_select_hint_text, quick_select_hint_format, text_get(0x17E1));
     record = &usage_records;
-    if (record->hFC < 0xFFFF) {
-        record->hFC++;
+    if (record->counter < 0xFFFF) {
+        record->counter++;
     }
     now = (play_time_ticks * 5 + 2) / 6;
-    if (record->w100 < now) {
-        record->w100 = now;
+    if (record->unk_100 < now) {
+        record->unk_100 = now;
     }
-    record->w104 = record->w104 | (1 << level_current) | 0x80000000;
+    record->unk_104 = record->unk_104 | (1 << level_current) | 0x80000000;
 }
 /* localdecomp:end func_L01_00488248 */

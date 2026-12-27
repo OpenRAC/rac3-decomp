@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/sound/snd_pump.h"
+#include "structs/globals_system.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -10,7 +11,6 @@ extern s32 *snd_command_buffers[2];
 extern u8 *snd_batch_reply_buffers[2];
 extern s32 snd_load_pending;
 extern s32 snd_load_callback;
-extern long snd_load_callback_arg;
 extern s32 snd_load_reply;
 
 typedef struct { void (*fn)(s32, long); s32 pad; long arg; } SndCommandCallback;
@@ -19,15 +19,9 @@ extern s32 snd_disc_callback;
 extern s32 snd_disc_pending;
 extern s32 snd_disc_complete;
 extern s32 snd_single_command_pending;
-extern s32 *snd_command_buffers[2];
-extern SndCommandCallback *snd_command_callbacks[2];
-extern u8 *snd_batch_reply_buffers[2];
+extern struct SndCommandCallbacks *snd_command_callbacks[2];
 extern s32 snd_current_command_buffer;
 extern s32 snd_flush_hold;
-extern s32 snd_load_pending;
-extern s32 snd_load_callback;
-extern long snd_load_callback_arg;
-extern s32 snd_load_reply;
 extern void (*snd_single_command_callback)(s32, long);
 extern long snd_single_command_callback_arg;
 extern s32 snd_ServiceRpcCompletion(void);
@@ -74,7 +68,7 @@ s32 snd_Pump(void) {
     }
     if (snd_load_pending != 0) {
         flush_cache_syscall(0);
-        if ((u32)snd_load_reply != 0xFFFFFFFF) {
+        if (snd_load_reply != 0xFFFFFFFF) {
             void (*fn)(s32, long) = (void (*)(s32, long))snd_load_callback;
             if (fn != 0) {
                 long a = snd_load_callback_0013B620.arg;

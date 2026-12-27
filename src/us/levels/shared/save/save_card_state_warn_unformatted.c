@@ -8,7 +8,7 @@ extern s32 mp_first_card_type_us[];
 
 /* When the state at `mp_first_card_type_us` is not 2 sets D_001D4CE8 to 4; otherwise, if flag bits 0x2020 are
  * set, clears bits 0x20 and 0x2000 and sets mode 7. */
-void save_card_state_warn_unformatted(void) {
+void save_card_state_warn_unformatted_us(void) {
     s32 flags;
     s32 state = mp_first_card_type_us[0];
     if (2 != state) {

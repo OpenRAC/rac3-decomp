@@ -47,7 +47,7 @@ typedef struct {
     char *storage;
     s32 mode;
     s32 savedMode;
-    s32 noVehicles, teams, toggle, style, nodeRule, option27, option28, names;
+    s32 noVehicles, teams, playerNames, style, baseDefenses, unlimitedAmmo, spawnWithWeapons, chargeBoots;
     u8 weapons[8];
     s32 timeLimit;
     s32 killLimit;
@@ -57,14 +57,13 @@ typedef struct {
     char text[1];
 } LocalCreateScreen;
 
-/* lab_006ABC38: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void lab_006ABC38(LocalCreateItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* S_init_006ABC38: (item, text, x, y, width, height, count, values) Prepare the choice list
- * description. */
+/* Prepare the choice list description. */
 static __inline__ void S_init_006ABC38(LocalCreateNumber *item, void *text, f32 x, f32 y, f32 width, f32 height, s32 count, s32 *values) {
     lab_006ABC38(&item->base, text, x, y, width, height);
     item->base.type = 3;
@@ -73,8 +72,7 @@ static __inline__ void S_init_006ABC38(LocalCreateNumber *item, void *text, f32 
     item->maximum = 0;
 }
 
-/* N_init_006ABC38: (item, text, x, y, width, height, value, maximum, step, zeroLabel,
- * singularLabel, pluralLabel) Prepare the number selector description. */
+/* Prepare the number selector description. */
 static __inline__ void N_init_006ABC38(LocalCreateNumber *item, void *text, f32 x, f32 y, f32 width, f32 height, s32 value, s32 maximum, s32 step, s32 zeroLabel, s32 singularLabel, s32 pluralLabel) {
     lab_006ABC38(&item->base, text, x, y, width, height);
     item->base.type = 6;
@@ -87,14 +85,13 @@ static __inline__ void N_init_006ABC38(LocalCreateNumber *item, void *text, f32 
     item->singularLabel = singularLabel;
 }
 
-/* A_init_006ABC38: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void A_init_006ABC38(LocalCreateLabel *item, void *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006ABC38(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* B_init_006ABC38: (item, text, x, y, width, height, limit) Prepare the image panel
- * description. */
+/* Prepare the image panel description. */
 static __inline__ void B_init_006ABC38(LocalCreateLabel *item, void *text, f32 x, f32 y, f32 width, f32 height, s32 limit) {
     lab_006ABC38(&item->base, text, x, y, width, height);
     item->base.type = 4;
@@ -102,7 +99,7 @@ static __inline__ void B_init_006ABC38(LocalCreateLabel *item, void *text, f32 x
     item->textMode = 0;
 }
 
-/* D_init_006ABC38: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void D_init_006ABC38(LocalCreatePage *page) {
     lab_006ABC38(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -113,9 +110,10 @@ static __inline__ void D_init_006ABC38(LocalCreatePage *page) {
     page->base.height = 1.0f;
 }
 
-/* mp_local_create_init: (screen) Screen 21 (local Create Game). Build the map, game mode and
- * time selectors with two previews and links to the option overlays. Return the initialized
- * screen. */
+/*
+ * Screen 21 (local Create Game). Build the map, game mode and time selectors with two previews and
+ * links to the option overlays. Return the initialized screen.
+ */
 void *mp_local_create_init(LocalCreateScreen *screen) {
     mp_menu_init(screen);
     screen->methods = mp_local_create_methods;
@@ -137,12 +135,12 @@ void *mp_local_create_init(LocalCreateScreen *screen) {
         screen->timeLimit = 0;
         screen->noVehicles = 0;
         screen->teams = 1;
-        screen->toggle = 1;
+        screen->playerNames = 1;
         screen->style = 0;
-        screen->nodeRule = 1;
-        screen->option27 = 0;
-        screen->option28 = 0;
-        screen->names = 0;
+        screen->baseDefenses = 1;
+        screen->unlimitedAmmo = 0;
+        screen->spawnWithWeapons = 0;
+        screen->chargeBoots = 0;
         i = 7;
         weaponFlag = &screen->weapons[7];
         for (; i >= 0; i--) {

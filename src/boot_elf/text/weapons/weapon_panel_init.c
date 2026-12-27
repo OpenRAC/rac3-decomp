@@ -1,21 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/weapons/weapon_panel_init.h"
+#include "structs/weapons_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void widget_set_visible(void *, s32);
 /* --- end of declarations from other files --- */
 
-/* declarations of 3AD6E0.c's earlier functions */
-typedef struct { u8 p0[0x18]; f32 f18; s32 f1C; s32 f20; f32 f24; s8 b28; u8 p29[3]; s32 f2C; u8 p30[0x50]; s32 f80; s32 f84; } GuiTween;
-typedef struct { u8 pad[0x30]; f32 m[4][4]; f32 v[4]; } GuiTweenKeys;
-typedef struct { f32 a[3]; f32 b[3]; } GuiTweenTangents;
 extern void tween_init(GuiTween *o);
 extern void tween_set_target(void *p, s32 value);
 extern void tween_set_interpolator(void *p, s32 value);
@@ -28,10 +18,21 @@ extern void tween_set_mode(void *p, s32 value);
 extern void tween_set_speed(void *p, f32 value);
 
 /* localdecomp:start func_003ADB90 */
-typedef struct { s32 pad0[0xE]; u8 pad38[2]; u8 flag3A; u8 pad3B; } GuiPanelModel;
-typedef struct { s32 pad0[0xC]; } GuiPanelSprite;
-typedef struct { s32 pad0[0x10]; } GuiPanelText;
-typedef struct { s32 pad0[0x22]; } GuiPanelTween;
+typedef struct {
+    /* 0x00 */ s32 pad0[0xE];
+    /* 0x38 */ u8 pad38[2];
+    /* 0x3A */ u8 flag3A;
+    /* 0x3B */ u8 pad3B;
+} GuiPanelModel;
+typedef struct {
+    /* 0x00 */ s32 pad0[0xC];
+} GuiPanelSprite;
+typedef struct {
+    /* 0x00 */ s32 pad0[0x10];
+} GuiPanelText;
+typedef struct {
+    /* 0x00 */ s32 pad0[0x22];
+} GuiPanelTween;
 typedef struct {
     GuiPanelModel ammo_back;
     GuiPanelModel ammo_outline;
@@ -49,13 +50,13 @@ typedef struct {
     GuiPanelModel wheel_back;
     GuiPanelModel wheel_border;
     GuiPanelModel slices[8];
-    GuiPanelModel w49C;
-    GuiPanelModel w4D8;
-    GuiPanelModel w514;
-    GuiPanelModel w550;
-    GuiPanelModel w58C;
-    GuiPanelSprite w5C8;
-    GuiPanelSprite w5F8;
+    GuiPanelModel unk_49C;
+    GuiPanelModel unk_4D8;
+    GuiPanelModel unk_514;
+    GuiPanelModel unk_550;
+    GuiPanelModel unk_58C;
+    GuiPanelSprite unk_5C8;
+    GuiPanelSprite unk_5F8;
     GuiPanelModel wheel_highlight;
     GuiPanelSprite icons[8];
     f32 *wheel_visibility;
@@ -65,18 +66,18 @@ typedef struct {
     GuiPanelTween fx980;
     GuiPanelTween fxA08;
     GuiPanelTween fxA90;
-    void *fB18;
-    void *fB1C;
+    void *unk_B18;
+    void *unk_B1C;
     u8 padB20[8];
-    s32 fB28;
-    s32 fB2C;
-    s32 fB30;
-    s32 fB34;
-    s32 fB38;
-    s32 fB3C;
-    u8 fB40;
+    s32 unk_B28;
+    s32 unk_B2C;
+    s32 unk_B30;
+    s32 unk_B34;
+    s32 unk_B38;
+    s32 unk_B3C;
+    u8 unk_B40;
     u8 padB41[3];
-    s32 fB44;
+    s32 unk_B44;
 } GuiWeaponPanel;
 
 extern u8 D_001D8530[];
@@ -133,7 +134,7 @@ __asm__(".extern D_001D86B0, 4");
 __asm__(".extern D_001D86B4, 4");
 
 
-extern void func_0011A264(void *, s32, s32);
+extern void mem_set(void *, s32, s32);
 extern s32 libc_sprintf();
 extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
@@ -178,8 +179,8 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     s32 color;
     f32 key_color;
 
-    panel->fB40 = 0;
-    panel->fB44 = 0;
+    panel->unk_B40 = 0;
+    panel->unk_B44 = 0;
     widget3d_init(&panel->ammo_back, D_001D8530, pool);
     widget3d_set_model((u8 *)&panel->ammo_back, gui + 0x7090, 0);
     widget_set_position(&panel->ammo_back, 10.0f, 10.0f, 0.0f, 0.0f);
@@ -193,7 +194,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     widget3d_set_model((u8 *)&panel->weapon_xp, gui + 0x7090, 0);
     panel->weapon_xp.flag3A = 1;
 
-    func_0011A264(panel->bufB4, 0, 0x18);
+    mem_set(panel->bufB4, 0, 0x18);
     text_widget_init(&panel->ammo_text, D_001D8558, pool);
     widget_set_size(&panel->ammo_text, 0.9f, 0.0f, 0.0f, 0.0f);
     text_widget_set_text(&panel->ammo_text, (s32)panel->bufB4);
@@ -211,7 +212,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     widget_set_position(&panel->bolt_outline, 498.0f, 10.0f, 0.0f, 0.0f);
     widget3d_set_model((u8 *)&panel->bolt_outline, gui + 0x7090, 0);
 
-    func_0011A264(panel->buf1B8, 0, 0x18);
+    mem_set(panel->buf1B8, 0, 0x18);
     text_widget_init(&panel->bolt_text, D_001D8598, pool);
     widget_set_size(&panel->bolt_text, 0.9f, 0.0f, 0.0f, 0.0f);
     text_widget_set_text(&panel->bolt_text, (s32)panel->buf1B8);
@@ -258,62 +259,62 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     panel->wheel_highlight.flag3A = 1;
 
     color = 0x8000FFFF;
-    widget3d_init(&panel->w49C, D_001D85E8, pool);
-    widget3d_set_model((u8 *)&panel->w49C, gui + 0x7090, 0x27);
-    widget_set_position(&panel->w49C, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->w49C) = color;
-    widget_share_visibility(&panel->w49C, (s32)panel->wheel_visibility);
-    panel->w49C.flag3A = 1;
+    widget3d_init(&panel->unk_49C, D_001D85E8, pool);
+    widget3d_set_model((u8 *)&panel->unk_49C, gui + 0x7090, 0x27);
+    widget_set_position(&panel->unk_49C, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->unk_49C) = color;
+    widget_share_visibility(&panel->unk_49C, (s32)panel->wheel_visibility);
+    panel->unk_49C.flag3A = 1;
 
     color = 0x80FFFF00;
-    widget3d_init(&panel->w4D8, D_001D85F8, pool);
-    widget3d_set_model((u8 *)&panel->w4D8, gui + 0x7090, 0x28);
-    widget_set_position(&panel->w4D8, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->w4D8) = color;
-    widget_share_visibility(&panel->w4D8, (s32)panel->wheel_visibility);
-    panel->w4D8.flag3A = 1;
+    widget3d_init(&panel->unk_4D8, D_001D85F8, pool);
+    widget3d_set_model((u8 *)&panel->unk_4D8, gui + 0x7090, 0x28);
+    widget_set_position(&panel->unk_4D8, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->unk_4D8) = color;
+    widget_share_visibility(&panel->unk_4D8, (s32)panel->wheel_visibility);
+    panel->unk_4D8.flag3A = 1;
 
     color = 0x800000FF;
-    widget3d_init(&panel->w514, D_001D8608, pool);
-    widget3d_set_model((u8 *)&panel->w514, gui + 0x7090, 0x26);
-    widget_set_position(&panel->w514, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->w514) = color;
-    widget_share_visibility(&panel->w514, (s32)panel->wheel_visibility);
-    panel->w514.flag3A = 1;
+    widget3d_init(&panel->unk_514, D_001D8608, pool);
+    widget3d_set_model((u8 *)&panel->unk_514, gui + 0x7090, 0x26);
+    widget_set_position(&panel->unk_514, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->unk_514) = color;
+    widget_share_visibility(&panel->unk_514, (s32)panel->wheel_visibility);
+    panel->unk_514.flag3A = 1;
 
     color = 0x800000FF;
-    widget3d_init(&panel->w550, D_001D8618, pool);
-    widget3d_set_model((u8 *)&panel->w550, gui + 0x7090, 0x8B);
-    widget_set_position(&panel->w550, 52.0f, 281.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->w550) = color;
-    widget_share_visibility(&panel->w550, (s32)panel->wheel_visibility);
-    panel->w550.flag3A = 1;
-    block = (f32 *)widget_get_size(&panel->w550);
+    widget3d_init(&panel->unk_550, D_001D8618, pool);
+    widget3d_set_model((u8 *)&panel->unk_550, gui + 0x7090, 0x8B);
+    widget_set_position(&panel->unk_550, 52.0f, 281.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->unk_550) = color;
+    widget_share_visibility(&panel->unk_550, (s32)panel->wheel_visibility);
+    panel->unk_550.flag3A = 1;
+    block = (f32 *)widget_get_size(&panel->unk_550);
     *block = -*block;
 
     color = 0x800000FF;
-    widget3d_init(&panel->w58C, D_001D8630, pool);
-    widget3d_set_model((u8 *)&panel->w58C, gui + 0x7090, 0x8A);
-    widget_set_position(&panel->w58C, 52.0f, 281.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->w58C) = color;
-    widget_share_visibility(&panel->w58C, (s32)panel->wheel_visibility);
-    panel->w58C.flag3A = 1;
-    block = (f32 *)widget_get_size(&panel->w58C);
+    widget3d_init(&panel->unk_58C, D_001D8630, pool);
+    widget3d_set_model((u8 *)&panel->unk_58C, gui + 0x7090, 0x8A);
+    widget_set_position(&panel->unk_58C, 52.0f, 281.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->unk_58C) = color;
+    widget_share_visibility(&panel->unk_58C, (s32)panel->wheel_visibility);
+    panel->unk_58C.flag3A = 1;
+    block = (f32 *)widget_get_size(&panel->unk_58C);
     *block = -*block;
 
-    sprite_widget_init(&panel->w5C8, D_001D8640, pool);
-    widget_set_size(&panel->w5C8, 32.0f, 32.0f, 0.0f, 0.0f);
-    widget_set_position(&panel->w5C8, 24.0f, 278.0f, 0.0f, 0.0f);
-    sprite_widget_set_sprite((u8 *)&panel->w5C8, 0xED51, 0);
-    widget_set_visible(&panel->w5C8, 0);
-    *(s32 *)widget_get_color(&panel->w5C8) = 0xF0F0B0;
+    sprite_widget_init(&panel->unk_5C8, D_001D8640, pool);
+    widget_set_size(&panel->unk_5C8, 32.0f, 32.0f, 0.0f, 0.0f);
+    widget_set_position(&panel->unk_5C8, 24.0f, 278.0f, 0.0f, 0.0f);
+    sprite_widget_set_sprite((u8 *)&panel->unk_5C8, 0xED51, 0);
+    widget_set_visible(&panel->unk_5C8, 0);
+    *(s32 *)widget_get_color(&panel->unk_5C8) = 0xF0F0B0;
 
-    sprite_widget_init(&panel->w5F8, D_001D8650, pool);
-    widget_set_size(&panel->w5F8, 32.0f, 32.0f, 0.0f, 0.0f);
-    widget_set_position(&panel->w5F8, 23.0f, 277.0f, 0.0f, 0.0f);
-    sprite_widget_set_sprite((u8 *)&panel->w5F8, 0xED56, 0);
-    widget_set_visible(&panel->w5F8, 0);
-    *(s32 *)widget_get_color(&panel->w5F8) = 0xF0F0B0;
+    sprite_widget_init(&panel->unk_5F8, D_001D8650, pool);
+    widget_set_size(&panel->unk_5F8, 32.0f, 32.0f, 0.0f, 0.0f);
+    widget_set_position(&panel->unk_5F8, 23.0f, 277.0f, 0.0f, 0.0f);
+    sprite_widget_set_sprite((u8 *)&panel->unk_5F8, 0xED56, 0);
+    widget_set_visible(&panel->unk_5F8, 0);
+    *(s32 *)widget_get_color(&panel->unk_5F8) = 0xF0F0B0;
 
     {
     s32 i;
@@ -342,11 +343,11 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     }
 
     {
-        s32 *q = (s32 *)widget_get_color(&panel->w5C8);
+        s32 *q = (s32 *)widget_get_color(&panel->unk_5C8);
         *q = (*q & 0xFF000000) | 0x1465B7;
     }
     {
-        s32 *q = (s32 *)widget_get_color(&panel->w5F8);
+        s32 *q = (s32 *)widget_get_color(&panel->unk_5F8);
         *q = (*q & 0xFF000000) | 0x1465B7;
     }
 
@@ -379,7 +380,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_tangents((GuiTweenTangents *)&panel->fx7E8, 1, 0.0f, 2.0f);
     tween_set_target(&panel->fx7E8, (s32)widget_get_color(&panel->slices[0]));
     tween_set_mode(&panel->fx7E8, 0);
-    tween_set_interpolator(&panel->fx7E8, (s32)&panel->fB1C);
+    tween_set_interpolator(&panel->fx7E8, (s32)&panel->unk_B1C);
     tween_play((u8 *)&panel->fx7E8, -1);
     tween_set_speed(&panel->fx7E8, display_is_50hz[0] ? 1.0f : 0.8333333f);
     tween_set_running(&panel->fx7E8, 0);
@@ -391,7 +392,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_key((GuiTweenKeys *)&panel->fx870, 2, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
     tween_set_target(&panel->fx870, widget_get_size(&panel->slices[0]));
     tween_set_mode(&panel->fx870, 0);
-    tween_set_interpolator(&panel->fx870, (s32)&panel->fB18);
+    tween_set_interpolator(&panel->fx870, (s32)&panel->unk_B18);
     tween_play((u8 *)&panel->fx870, -1);
     tween_set_speed(&panel->fx870, display_is_50hz[0] ? 1.0f : 0.8333333f);
     tween_set_running(&panel->fx870, 0);
@@ -408,7 +409,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_tangents((GuiTweenTangents *)&panel->fxA08, 1, 0.0f, 0.0f);
     tween_set_target(&panel->fxA08, (s32)widget_get_color(&panel->icons[0]));
     tween_set_mode(&panel->fxA08, 0);
-    tween_set_interpolator(&panel->fxA08, (s32)&panel->fB1C);
+    tween_set_interpolator(&panel->fxA08, (s32)&panel->unk_B1C);
     tween_play((u8 *)&panel->fxA08, -1);
     tween_set_speed(&panel->fxA08, display_is_50hz[0] ? 1.0f : 0.8333333f);
     tween_set_running(&panel->fxA08, 0);
@@ -424,7 +425,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_tangents((GuiTweenTangents *)&panel->fx8F8, 1, 0.0f, 3.0f);
     tween_set_target(&panel->fx8F8, (s32)widget_get_color(&panel->wheel_border));
     tween_set_mode(&panel->fx8F8, 0);
-    tween_set_interpolator(&panel->fx8F8, (s32)&panel->fB1C);
+    tween_set_interpolator(&panel->fx8F8, (s32)&panel->unk_B1C);
     tween_play((u8 *)&panel->fx8F8, -1);
     tween_set_speed(&panel->fx8F8, display_is_50hz[0] ? 1.0f : 0.8333333f);
     tween_set_running(&panel->fx8F8, 0);
@@ -436,7 +437,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_key((GuiTweenKeys *)&panel->fx980, 2, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
     tween_set_target(&panel->fx980, widget_get_size(&panel->wheel_border));
     tween_set_mode(&panel->fx980, 0);
-    tween_set_interpolator(&panel->fx980, (s32)&panel->fB18);
+    tween_set_interpolator(&panel->fx980, (s32)&panel->unk_B18);
     tween_play((u8 *)&panel->fx980, -1);
     tween_set_speed(&panel->fx980, display_is_50hz[0] ? 1.0f : 0.8333333f);
     tween_set_running(&panel->fx980, 0);
@@ -448,16 +449,16 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_key((GuiTweenKeys *)&panel->fxA90, 2, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
     tween_set_target(&panel->fxA90, (s32)panel->wheel_visibility);
     tween_set_mode(&panel->fxA90, 0);
-    tween_set_interpolator(&panel->fxA90, (s32)&panel->fB18);
+    tween_set_interpolator(&panel->fxA90, (s32)&panel->unk_B18);
     tween_play((u8 *)&panel->fxA90, -1);
     tween_set_speed(&panel->fxA90, display_is_50hz[0] ? 1.0f : 0.8333333f);
     tween_set_running(&panel->fxA90, 0);
 
-    panel->fB28 = 0;
-    panel->fB2C = -1;
-    panel->fB30 = 0;
-    panel->fB34 = -1;
-    panel->fB38 = 0;
-    panel->fB3C = -1;
+    panel->unk_B28 = 0;
+    panel->unk_B2C = -1;
+    panel->unk_B30 = 0;
+    panel->unk_B34 = -1;
+    panel->unk_B38 = 0;
+    panel->unk_B3C = -1;
 }
 /* localdecomp:end func_003ADB90 */

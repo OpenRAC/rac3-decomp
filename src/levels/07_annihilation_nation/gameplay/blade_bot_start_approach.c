@@ -1,25 +1,25 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
+#include "structs/globals_moby.h"
 
-typedef struct {
-    f32 f0;
-    s32 f4;
-} BladeBotAttackRange;
 
 /* localdecomp:start func_L07_003CD938 */
-extern BladeBotAttackRange blade_bot_attack_max_range[];
+extern struct BladeBotAttackMaxRange blade_bot_attack_max_range[];
 extern f32 moby_target_distance_xy(void *);
 extern void blade_bot_set_state(void *, s32);
 
 /* Picks how to approach for the chosen attack from how far beyond its maximum range the target
    is: walk, run or charge. */
-void blade_bot_start_approach(void *moby) {
-    void *vars;
+void blade_bot_start_approach(struct Moby *moby) {
+    struct BladeBotVars *vars;
     f32 excess;
 
-    vars = *(void **)((u8 *)moby + 0x68);
-    excess = moby_target_distance_xy(moby) - blade_bot_attack_max_range[*(u8 *)((u8 *)vars + 0x404)].f0;
+    vars = moby->pvar;
+    excess = moby_target_distance_xy(moby) - blade_bot_attack_max_range[vars->attack].unk_00;
     if (excess < 4.0f) {
         blade_bot_set_state(moby, 7);
         return;
@@ -28,7 +28,7 @@ void blade_bot_start_approach(void *moby) {
         blade_bot_set_state(moby, 8);
         return;
     }
-    if (*(u8 *)((u8 *)vars + 0x430) != 0) {
+    if (vars->unk_430 != 0) {
         blade_bot_set_state(moby, 0x10);
         return;
     }
@@ -37,16 +37,15 @@ void blade_bot_start_approach(void *moby) {
 /* localdecomp:end func_L07_003CD938 */
 
 /* localdecomp:start func_L07_003CD9F8 */
-extern BladeBotAttackRange blade_bot_attack_min_range[1];
-extern BladeBotAttackRange D_L07_001DE6F4_sdata[] __attribute__((section(".sdata")));
-extern f32 moby_target_distance_xy(void *);
+extern struct BladeBotAttackMaxRange blade_bot_attack_min_range[1];
+extern struct BladeBotAttackMaxRange D_L07_001DE6F4_sdata[] __attribute__((section(".sdata")));
 extern s32 rand_int(s32, s32);
 
 /* Picks a random attack (0 to 4) whose minimum range the target is beyond. With in_range nonzero
    it must also be within the maximum range and differ from the current attack. Returns -1 if
    none fits. */
-s32 blade_bot_pick_attack(void *moby, s32 in_range) {
-    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
+s32 blade_bot_pick_attack(struct Moby *moby, s32 in_range) {
+    struct BladeBotVars *vars = moby->pvar;
     u8 need_in_range = in_range;
     s32 tried = 0;
     s32 remaining = 5;
@@ -54,7 +53,7 @@ s32 blade_bot_pick_attack(void *moby, s32 in_range) {
     s32 attack;
     f32 distance;
 
-    if (vars[0x41C] != 0) {
+    if (vars->unk_41C != 0) {
         tried = 0x10;
         remaining = 4;
     }
@@ -73,11 +72,11 @@ s32 blade_bot_pick_attack(void *moby, s32 in_range) {
             }
             k++;
         }
-        if (blade_bot_attack_min_range[attack].f0 <= distance) {
+        if (blade_bot_attack_min_range[attack].unk_00 <= distance) {
             if (need_in_range == 0) {
                 return attack;
             }
-            if (attack != vars[0x404] && distance <= D_L07_001DE6F4_sdata[attack].f0) {
+            if (attack != vars->attack && distance <= D_L07_001DE6F4_sdata[attack].unk_00) {
                 return attack;
             }
         }

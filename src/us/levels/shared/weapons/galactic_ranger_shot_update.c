@@ -1,103 +1,110 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_003B1358 (src/levels/shared/L01_003B1350.c). */
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
 #include "common.h"
+#include "structs/aquatos_records.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_003AFB88 */
 #include "vu0.h"
 extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 void galactic_ranger_shot_draw(char *);
-typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 pos; } GalacticRangerShotCollResult;
-extern GalacticRangerShotCollResult coll_result_us;
-void galactic_ranger_shot_update_us(u8 *obj) {
-    extern f32 func_0037E2A8(void);
+extern struct CollResult coll_result_us;
+/* Update of a beam bolt: each frame the tail advances along the bolt's direction and the head is
+   placed a growing distance ahead of it, with the tail moving faster after 15 frames. On hitting
+   something it spawns an explosion and removes itself; its damage fades after 84 frames and it
+   ends at 90. */
+void galactic_ranger_shot_update_us(struct Moby *obj) {
+    extern f32 rand_angle_us(void);
     extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-    extern void func_00388830(void *, void *, f32);
-    extern f32 func_00388800(void *, void *);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern f32 vec_distance_xy_us(void *, void *);
     extern void damage_info_fill(void *, void *, s32, f32, void *);
-    extern s32 func_003CE740(void *, void *, s32, void *, void *);
-    extern void draw_callback_add(void (*)(char *), u8 *);
+    extern s32 coll_line_us(void *, void *, s32, void *, void *);
+    extern void draw_callback_add(void (*)(char *), struct Moby *);
     extern s32 moby_is_triggered(void *);
     extern void galactic_ranger_shot_explode(s32, s32, s32);
     extern void moby_set_triggered(void *, s32);
-    extern void func_003BD360(u8 *);
+    extern void moby_remove_us(struct Moby *);
     extern void galactic_ranger_shot_expire(void *);
     vu0_v4 old, velocity;
     u8 info[0x30];
     vu0_v4 back, acceleration;
-    u8 *state = *(u8 **)(obj + 0x68);
-    f32 power = *(f32 *)(state + 0x3C);
+    struct GalacticRangerShotVars *state = obj->pvar;
+    f32 power = state->damage;
     vu0_v4 *point;
     s32 hit;
     s32 rotation;
-    *(f32 *)(state + 0x38) += 1.0f;
-    if (*(f32 *)(state + 0x38) > 84.0f) power *= 1.0f - (*(f32 *)(state + 0x38) - 84.0f) / 6.0f;
-    if (*(f32 *)(state + 0x38) > 2.0f) old = *(vu0_v4 *)(state + 0x10);
-    else old = *(vu0_v4 *)state;
-    rotation = (s32)func_0037E2A8();
-    particle_spawn_ember_us(state + 0x10, zero_vector_us_l01, 4, 96, *(s32 *)(state + 0x50), rotation, 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
-    if (*(f32 *)(state + 0x38) < 15.0f) {
-        *(f32 *)(state + 0x34) += 0.333333343f;
-        func_00388830((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
-        func_00388830((f32 *)&velocity, (f32 *)(state + 0x20), 0.0666666701f);
+    state->unk_38 += 1.0f;
+    if (state->unk_38 > 84.0f) power *= 1.0f - (state->unk_38 - 84.0f) / 6.0f;
+    if (state->unk_38 > 2.0f) old = state->previous_head;
+    else old = state->pvar;
+    rotation = (s32)rand_angle_us();
+    particle_spawn_ember_us(&state->previous_head, zero_vector_us_l01, 4, 96, state->rgb, rotation, 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
+    if (state->unk_38 < 15.0f) {
+        state->unk_34 += 0.333333343f;
+        vec_set_length_us(&state->previous_head.x, &state->unk_20.x, state->unk_34);
+        vec_set_length_us(&velocity, &state->unk_20.x, 0.0666666701f);
         damage_info_fill(info, obj, 0x10000, power, &velocity);
-        *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
-        vec_add_ba(state + 0x10, state, state + 0x10);
-        func_00388830((f32 *)&back, (f32 *)(state + 0x20), -0.333333343f);
-        vec_add_ab(&back, &back, state + 0x10);
-        hit = func_003CE740(state + 0x10, &old, 16, *(void **)(obj + 0xB8), info);
+        ((struct FireballDamage *)info)->oclass = obj->oclass;
+        vec_add_ba(&state->previous_head, state, &state->previous_head);
+        vec_set_length_us(&back, &state->unk_20.x, -0.333333343f);
+        vec_add_ab(&back, &back, &state->previous_head);
+        hit = coll_line_us(&state->previous_head, &old, 16, obj->parent, info);
         if (hit) {
-            GalacticRangerShotCollResult *collision = &coll_result_us;
-            u8 *other = collision->hit;
-            if (other != *(u8 **)(obj + 0xB8) && (other == 0 || *(s16 *)(other + 0xAA) != 0x1C7F)) {
+            struct CollResult *collision = &coll_result_us;
+            struct Moby *other = collision->moby;
+            if (other != obj->parent && (other == 0 || other->oclass != 0x1C7F)) {
                 point = &collision->pos;
-                *(vu0_q *)(state + 0x10) = *(vu0_q *)point;
+                state->previous_head = *point;
                 if (!moby_is_triggered(obj)) {
-                    galactic_ranger_shot_explode((s32)point, 20, *(s32 *)(state + 0x4C));
+                    galactic_ranger_shot_explode(point, 20, state->color);
                     moby_set_triggered(obj, 1);
                 }
-                func_003BD360(obj);
+                moby_remove_us(obj);
                 return;
             }
         }
-        func_00388830((f32 *)&acceleration, (f32 *)(state + 0x20), 0.333333343f);
+        vec_set_length_us(&acceleration, &state->unk_20.x, 0.333333343f);
         vec_add_ab(state, state, &acceleration);
         draw_callback_add(galactic_ranger_shot_draw, obj);
-    } else if (*(f32 *)(state + 0x38) < 90.0f) {
-        if (0.333333343f < func_00388800(state, state + 0x10)) {
-            *(f32 *)(state + 0x34) += 0.333333343f;
-            func_00388830((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
-            func_00388830((f32 *)&velocity, (f32 *)(state + 0x20), 0.0666666701f);
+    } else if (state->unk_38 < 90.0f) {
+        if (0.333333343f < vec_distance_xy_us(state, &state->previous_head)) {
+            state->unk_34 += 0.333333343f;
+            vec_set_length_us(&state->previous_head.x, &state->unk_20.x, state->unk_34);
+            vec_set_length_us(&velocity, &state->unk_20.x, 0.0666666701f);
             damage_info_fill(info, obj, 0x10000, power, &velocity);
-            *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
-            vec_add_ba(state + 0x10, state, state + 0x10);
-            func_00388830((f32 *)&back, (f32 *)(state + 0x20), -0.333333343f);
-            vec_add_ab(&back, &back, state + 0x10);
-            hit = func_003CE740(state + 0x10, &old, 16, obj, info);
+            ((struct FireballDamage *)info)->oclass = obj->oclass;
+            vec_add_ba(&state->previous_head, state, &state->previous_head);
+            vec_set_length_us(&back, &state->unk_20.x, -0.333333343f);
+            vec_add_ab(&back, &back, &state->previous_head);
+            hit = coll_line_us(&state->previous_head, &old, 16, obj, info);
             {
-                u8 *other;
+                struct Moby *other;
                 if (hit) {
-                    GalacticRangerShotCollResult *collision = &coll_result_us;
-                    other = collision->hit;
-                    if (other != *(u8 **)(obj + 0xB8) && (other == 0 || *(s16 *)(other + 0xAA) != 0x1625)) {
+                    struct CollResult *collision = &coll_result_us;
+                    other = collision->moby;
+                    if (other != obj->parent && (other == 0 || other->oclass != 0x1625)) {
                         point = &collision->pos;
-                        *(vu0_q *)(state + 0x10) = *(vu0_q *)point;
+                        state->previous_head = *point;
                         if (!moby_is_triggered(obj)) {
-                            galactic_ranger_shot_explode((s32)point, 20, *(s32 *)(state + 0x4C));
+                            galactic_ranger_shot_explode(point, 20, state->color);
                             moby_set_triggered(obj, 1);
                         }
-                        func_003BD360(obj);
+                        moby_remove_us(obj);
                         return;
                     }
                 }
             }
-            func_00388830((f32 *)&acceleration, (f32 *)(state + 0x20), 0.833333373f);
+            vec_set_length_us(&acceleration, &state->unk_20.x, 0.833333373f);
             vec_add_ab(state, state, &acceleration);
             draw_callback_add(galactic_ranger_shot_draw, obj);
         }
     } else {
-        galactic_ranger_shot_expire(state + 0x10);
-        func_003BD360(obj);
+        galactic_ranger_shot_expire(&state->previous_head);
+        moby_remove_us(obj);
     }
 }
 /* localdecomp:end func_L01_003AFB88 */

@@ -1,6 +1,6 @@
-#include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00319880 (src/levels/shared/L01_00314158.c). */
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -14,35 +14,24 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-typedef struct {
-    vu0_v4 first, second, origin, current, end;
-    f32 phase[3], rate[3], scale[3];
-    f32 phase2[3], rate2[3], scale2[3];
-    s32 delay;
-    void *owner;
-    s32 timer, duration, finished, pad;
-} LevelUpArc;
-extern void level_up_arc_draw(void *, LevelUpArc *);
+#include "structs/gameplay_types.h"
+#include "structs/ui_types.h"
+extern void level_up_arc_draw_us(void *, LevelUpArc *);
 
 /* localdecomp:start func_L01_00319428 */
-typedef struct {
-    f32 pos[4], second[4], origin[4], attached[4];
-    f32 angle[3], velocity[3], scale[3];
-    f32 angle2[3], velocity2[3], scale2[3];
-    s32 timer, kind;
-    u8 *owner;
-    s32 remaining, duration, finished;
-} Effect_00319880;
 #include "vu0.h"
-void level_up_arc_draw(void *owner_, LevelUpArc *in_) {
-    u8 *owner = (u8 *)owner_;
+/* Draws one arc: 12 points on a cubic curve from its start to its head with its two handle
+   offsets, jittered by 0.075 u, as a ribbon with a randomly flickering opacity (lower once the
+   delay is under 10). */
+void level_up_arc_draw_us(void *owner_, LevelUpArc *in_) {
+    u8 *owner = owner_;
     void *in = in_;
     extern void vec_cubic(void *, void *, void *, void *, void *, f32);
-    extern f32 func_0037E250(f32, f32);
-    extern void func_00388830(f32 *, f32 *, f32);
-    extern s32 func_0037E208(s32, s32);
+    extern f32 rand_range_us(f32, f32);
+    extern void vec_set_length_us(f32 *, f32 *, f32);
+    extern s32 rand_int_us(s32, s32);
     extern void level_up_arc_ribbon(void *, s32, void *, s32);
-    Effect_00319880 *input = (Effect_00319880 *)in;
+    Effect *input = in;
     vu0_q points[13];
     vu0_v4 a, b, random;
     vu0_q *out = points;
@@ -63,13 +52,13 @@ void level_up_arc_draw(void *owner_, LevelUpArc *in_) {
         __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&b) : "j"(qb));
         vec_cubic(out, input->origin, input->attached, &a, &b, (f32)i / 11.0f);
         random.w = 0.0f;
-        random.x = func_0037E250(-1.0f, 1.0f);
-        random.y = func_0037E250(-1.0f, 1.0f);
-        random.z = func_0037E250(-1.0f, 1.0f);
-        func_00388830((f32 *)&random, (f32 *)&random, 0.075f);
+        random.x = rand_range_us(-1.0f, 1.0f);
+        random.y = rand_range_us(-1.0f, 1.0f);
+        random.z = rand_range_us(-1.0f, 1.0f);
+        vec_set_length_us((f32 *)&random, (f32 *)&random, 0.075f);
         vec_add_ab(out, out, &random);
     }
-    if (*(s32 *)((u8 *)input + 0x98) >= 10) level_up_arc_ribbon(owner, func_0037E208(64, 128), points, 13);
-    else level_up_arc_ribbon(owner, func_0037E208(0, 64), points, 13);
+    if (input->duration >= 10) level_up_arc_ribbon(owner, rand_int_us(64, 128), points, 13);
+    else level_up_arc_ribbon(owner, rand_int_us(0, 64), points, 13);
 }
 /* localdecomp:end func_L01_00319428 */

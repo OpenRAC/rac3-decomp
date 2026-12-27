@@ -60,8 +60,10 @@ extern const char upnp_mapping_entry_action[];
 extern const char upnp_enabled_field[];
 
 /* localdecomp:start upnp_poll_discovery */
-/* upnp_poll_discovery: Check the session's SSDP reply against the requested service. Set done
- * on a reply, failure or five-second timeout. Return zero or a discovery error. */
+/*
+ * Check the session's SSDP reply against the requested service. Set done on a reply, failure or
+ * five-second timeout. Return zero or a discovery error.
+ */
 s32 upnp_poll_discovery(DmeRequest *session, s32 *done) {
     u32 address;
     s32 port = 0;
@@ -118,8 +120,10 @@ s32 upnp_poll_discovery(DmeRequest *session, s32 *done) {
 /* localdecomp:end upnp_poll_discovery */
 
 /* localdecomp:start upnp_send_query */
-/* upnp_send_query: Open the control URL for service and send a state variable query with body.
- * Keep the parser and socket on session. Return zero or a setup or send error. */
+/*
+ * Open the control URL for service and send a state variable query with body. Keep the parser and
+ * socket on session. Return zero or a setup or send error.
+ */
 s32 upnp_send_query(DmeRequest *session, u32 service, const char *body) {
     SocketOptions options;
     char host[16];
@@ -171,8 +175,10 @@ s32 upnp_send_query(DmeRequest *session, u32 service, const char *body) {
 /* localdecomp:end upnp_send_query */
 
 /* localdecomp:start upnp_send_action */
-/* upnp_send_action: Send a SOAP action and arguments to the WAN service selected on session.
- * Return zero or a setup or send error. */
+/*
+ * Send a SOAP action and arguments to the WAN service selected on session. Return zero or a setup
+ * or send error.
+ */
 s32 upnp_send_action(DmeRequest *session, const char *action, const char *arguments) {
     SocketOptions options;
     SocketOptions *settings;
@@ -236,8 +242,10 @@ s32 upnp_send_action(DmeRequest *session, const char *action, const char *argume
 /* localdecomp:end upnp_send_action */
 
 /* localdecomp:start upnp_poll_device */
-/* upnp_poll_device: Finish the session's device description, cache advertised services and
- * notify onDevice. Return HTTP receive status. */
+/*
+ * Finish the session's device description, cache advertised services and notify onDevice. Return
+ * HTTP receive status.
+ */
 s32 upnp_poll_device(DmeRequest *session) {
     s32 done = 0;
     s32 status = upnp_receive_http(session, &done);
@@ -268,8 +276,10 @@ s32 upnp_poll_device(DmeRequest *session) {
 /* localdecomp:end upnp_poll_device */
 
 /* localdecomp:start upnp_poll_service */
-/* upnp_poll_service: Finish the session's WAN IP or PPP description and cache the supported
- * actions. Notify onService and return receive status. */
+/*
+ * Finish the session's WAN IP or PPP description and cache the supported actions. Notify onService
+ * and return receive status.
+ */
 s32 upnp_poll_service(DmeRequest *session) {
     s32 done = 0;
     s32 status = upnp_receive_http(session, &done);
@@ -310,8 +320,10 @@ s32 upnp_poll_service(DmeRequest *session) {
 /* localdecomp:end upnp_poll_service */
 
 /* localdecomp:start upnp_poll_status */
-/* upnp_poll_status: Translate the session's connection status text into a state for onStatus.
- * Retry a failed plain query with SOAP. Return transfer status. */
+/*
+ * Translate the session's connection status text into a state for onStatus. Retry a failed plain
+ * query with SOAP. Return transfer status.
+ */
 s32 upnp_poll_status(DmeRequest *session) {
     s32 done = 0;
     s32 status;
@@ -396,8 +408,10 @@ s32 upnp_poll_status(DmeRequest *session) {
 /* localdecomp:end upnp_poll_status */
 
 /* localdecomp:start upnp_poll_external_address */
-/* upnp_poll_external_address: Read the public IPv4 address into session and notify onAddress.
- * Fall back to SOAP on a failed plain query. Return transfer status. */
+/*
+ * Read the public IPv4 address into session and notify onAddress. Fall back to SOAP on a failed
+ * plain query. Return transfer status.
+ */
 s32 upnp_poll_external_address(DmeRequest *session) {
     s32 done = 0;
     s32 status;
@@ -467,8 +481,10 @@ s32 upnp_poll_external_address(DmeRequest *session) {
 /* localdecomp:end upnp_poll_external_address */
 
 /* localdecomp:start upnp_poll_port_list */
-/* upnp_poll_port_list: Scan session mappings for the internal address, port and protocol. Reuse
- * a match or select a new external port. Return transfer status. */
+/*
+ * Scan session mappings for the internal address, port and protocol. Reuse a match or select a new
+ * external port. Return transfer status.
+ */
 s32 upnp_poll_port_list(DmeRequest *session) {
     s32 done = 0;
     s32 status = upnp_receive_http(session, &done);
@@ -598,8 +614,10 @@ s32 upnp_poll_port_list(DmeRequest *session) {
 /* localdecomp:end upnp_poll_port_list */
 
 /* localdecomp:start upnp_poll_add_mapping */
-/* upnp_poll_add_mapping: Mark session mapped on a complete HTTP 200 reply and notify onAdd.
- * Return transfer status or 11 for a bad response. */
+/*
+ * Mark session mapped on a complete HTTP 200 reply and notify onAdd. Return transfer status or 11
+ * for a bad response.
+ */
 s32 upnp_poll_add_mapping(DmeRequest *session) {
     s32 done = 0;
     s32 status = upnp_receive_http(session, &done);
@@ -624,8 +642,10 @@ s32 upnp_poll_add_mapping(DmeRequest *session) {
 /* localdecomp:end upnp_poll_add_mapping */
 
 /* localdecomp:start upnp_poll_verify_mapping */
-/* upnp_poll_verify_mapping: Check the session's mapping for the expected client, port and
- * enabled flag. Notify onVerify and return status, including 13 for a mismatch. */
+/*
+ * Check the session's mapping for the expected client, port and enabled flag. Notify onVerify and
+ * return status, including 13 for a mismatch.
+ */
 s32 upnp_poll_verify_mapping(DmeRequest *session) {
     s32 done = 0;
     s32 status = upnp_receive_http(session, &done);
@@ -677,8 +697,10 @@ s32 upnp_poll_verify_mapping(DmeRequest *session) {
 /* localdecomp:end upnp_poll_verify_mapping */
 
 /* localdecomp:start upnp_poll_delete_mapping */
-/* upnp_poll_delete_mapping: Complete immediately for an unmapped session or wait for the delete
- * response. Notify onDelete and return status. */
+/*
+ * Complete immediately for an unmapped session or wait for the delete response. Notify onDelete
+ * and return status.
+ */
 s32 upnp_poll_delete_mapping(DmeRequest *session) {
     s32 done = 0;
     s32 status = 0;
@@ -708,8 +730,10 @@ s32 upnp_poll_delete_mapping(DmeRequest *session) {
 /* localdecomp:end upnp_poll_delete_mapping */
 
 /* localdecomp:start net_poll_external_endpoint */
-/* net_poll_external_endpoint: Accept a six-byte address and port reply from the session server
- * and notify onEndpoint. Retry the probe on timeout. Return 9 for an unexpected sender or zero. */
+/*
+ * Accept a six-byte address and port reply from the session server and notify onEndpoint. Retry
+ * the probe on timeout. Return 9 for an unexpected sender or zero.
+ */
 s32 net_poll_external_endpoint(DmeRequest *session) {
     struct {
         u32 address;
@@ -773,8 +797,7 @@ s32 net_poll_external_endpoint(DmeRequest *session) {
 /* localdecomp:end net_poll_external_endpoint */
 
 /* localdecomp:start net_keep_endpoint_alive */
-/* net_keep_endpoint_alive: Send a four-byte keepalive every five seconds while session is
- * connected. Return zero. */
+/* Send a four-byte keepalive every five seconds while session is connected. Return zero. */
 s32 net_keep_endpoint_alive(DmeRequest *session) {
     /* Only the message type byte is written before the send. */
     u8 packet[4];

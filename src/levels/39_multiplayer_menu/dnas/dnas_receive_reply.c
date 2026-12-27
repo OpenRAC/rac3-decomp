@@ -24,7 +24,7 @@ extern void mp_signal_sema(s32);
 extern s32 mp_poll_sema(s32);
 extern s32 dnas_parse_reply(s32, s32, s32, s32, s32 *);
 
-/* wipe_004D98F8: Overwrite the temporary buffer with pseudorandom bytes. */
+/* Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004D98F8(void *buf) {
     u8 *q = buf;
     u32 i;
@@ -34,8 +34,10 @@ static __inline__ void wipe_004D98F8(void *buf) {
     }
 }
 
-/* dnas_receive_reply: Receive the HTTP and binary reply of type with request_flag, fill reply
- * and close the connection. Return total bytes or a negative status. */
+/*
+ * Receive the HTTP and binary reply of type with request_flag, fill reply and close the
+ * connection. Return total bytes or a negative status.
+ */
 s32 dnas_receive_reply(s32 type, s32 reply, s32 request_flag) {
     s32 len;
     s32 error;

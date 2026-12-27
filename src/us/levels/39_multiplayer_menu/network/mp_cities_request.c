@@ -1,58 +1,51 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
 
-/* NTSC-U counterpart of func_L39_006D7018 (src/levels/39_multiplayer_menu/L39_006D5208.c) */
 /* localdecomp:start func_L39_006D4888 */
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-extern s32 func_001206F4(void *, void *);
-extern void *func_0017F5D8(void *, void *, s32);
-extern void func_001962D8(void *);
-extern s32 func_001962E8(void);
+extern long timer_ticks_us(void);
+extern long divide_u64_us(long, long);
+extern s32 mp_strcpy_us(void *, void *);
+extern void *medius_send_city_list_us(void *, void *, s32);
+extern void net_set_request_status_us(void *);
+extern s32 net_get_request_status_us(void);
 extern u16 D_L39_00249F40_006D4888[];
 extern u8 mp_channel_list_reply_forwarder[];
 
 typedef struct {
-    u16 h00;
+    u16 unk_00;
     u8 pad02[0x13];
     u8 name[0x1B];
 } Request;
 
 typedef struct {
     u8 pad0[0xC];
-    s32 wC;
+    s32 unk_0C;
     u8 pad10[8];
-    s32 w18;
-    s32 w1C;
+    s32 unk_18;
+    s32 unk_1C;
 } RequestPool;
 
 typedef struct {
-    s32 w0;
+    s32 unk_00;
     s32 cnt;
     s32 *list;
 } RequestPage;
 
 typedef struct {
-    u8 b0;
+    u8 unk_00;
     u8 pad1[3];
-    s32 w4;
+    s32 unk_04;
     u8 pad8[5];
-    u8 bD;
+    u8 unk_0D;
     u8 padE[6];
     RequestPage q;
-    s32 w20;
+    s32 unk_20;
 } RequestCityList;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 w10;
-    s32 w14;
-    u8 pad18[0x38];
-    u8 *w50;
-} RequestLobby;
 
-extern RequestLobby *mp_lobby_context_us;
+extern struct MpLobbyContext *mp_lobby_context_us;
 __asm__(".extern D_L39_0024D860, 16");
 
 static __inline__ RequestPage *GetQ_006D4888(RequestCityList *o) {
@@ -64,34 +57,34 @@ static __inline__ RequestPage *GetQ_006D4888(RequestCityList *o) {
  * returns 0. */
 s32 mp_cities_request_us(RequestCityList *a0) {
     Request loc;
-    RequestLobby *d = mp_lobby_context_us;
+    struct MpLobbyContext *d = mp_lobby_context_us;
     s32 ret;
     s32 i;
 
     {
-        u8 *nm = d->w50;
+        u8 *nm = (u8 *)d->connection;
 
-        loc.h00 = D_L39_00249F40_006D4888[0];
-        func_001206F4(loc.name, nm);
+        loc.unk_00 = D_L39_00249F40_006D4888[0];
+        mp_strcpy_us(loc.name, nm);
     }
-    a0->b0 = 1;
-    a0->w4 = func_00130760(func_0012DCB0(), 0x24000);
-    a0->bD = 0;
+    a0->unk_00 = 1;
+    a0->unk_04 = divide_u64_us(timer_ticks_us(), 0x24000);
+    a0->unk_0D = 0;
     for (i = 0; i < GetQ_006D4888(a0)->cnt; i++) {
-        RequestPool *f = (RequestPool *)a0->w20;
+        RequestPool *f = (RequestPool *)a0->unk_20;
         s32 e = GetQ_006D4888(a0)->list[i];
 
-        *(s32 *)(e + f->wC) = f->w1C;
-        f->w1C = e;
-        f->w18 = f->w18 + 1;
+        *(s32 *)(e + f->unk_0C) = f->unk_1C;
+        f->unk_1C = e;
+        f->unk_18 = f->unk_18 + 1;
     }
-    *(s32 *)((u8 *)a0 + 0x18) = 0;
+    a0->q.cnt = 0;
     ret = 1;
-    func_001962D8(func_0017F5D8(&loc, mp_channel_list_reply_forwarder, 0));
-    if (func_001962E8() != 0) {
-        d->w10 = 0x3A;
-        if (d->w14 == 0) {
-            d->w14 = 0x3A;
+    net_set_request_status_us(medius_send_city_list_us(&loc, mp_channel_list_reply_forwarder, 0));
+    if (net_get_request_status_us() != 0) {
+        d->error = 0x3A;
+        if (d->first_error == 0) {
+            d->first_error = 0x3A;
         }
         ret = 0;
     }

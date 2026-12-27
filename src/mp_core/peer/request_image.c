@@ -6,8 +6,10 @@
 extern PeerSlot *dme_find_peer_handle(void *);
 
 /* localdecomp:start peer_request_image */
-/* peer_request_image: Pass three image planes to the query callback for handle when enabled.
- * Return its result, 0 when idle or -1 for a missing plane or slot. */
+/*
+ * Pass three image planes to the query callback for handle when enabled. Return its result, 0 when
+ * idle or -1 for a missing plane or slot.
+ */
 s32 peer_request_image(void *handle, void *luma, void *chromaU, void *chromaV) {
     PeerCallbackArgs args;
     PeerSlot *entry;

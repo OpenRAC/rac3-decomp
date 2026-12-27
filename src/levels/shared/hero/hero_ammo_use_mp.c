@@ -2,30 +2,19 @@
 #include "names/levels/data_39.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_weapons.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_00620E28 */
-/* `hero_ammo_use_mp`: log. MATCH only with --as ps2as (`mp_menu_frame_count` and `mp_match_settings_ptr` are read by lui/lw macros, as in `hero_mobys_hide_mp`).
-   Draft's gaps closed by: n as s32 passed to inline helpers Less/Sub taking s16 n (the (s16)n sll is shared, the sra repeated),
-   Dec16C returning s16, Sub computing `s32 t = Dec16C(q) - n` before Set16C, g as a struct so &g->a1A52[w] adds w + g, and FindE
-   written as `p = &D[i]; return &D[p->b21];` (the other arm `&D[i]`). Uses n units of the protected ammo count of weapon w. */
 typedef union Buf_00620E28 {
     u8 b[8];
     u32 w[2];
     u16 h[4];
 } Buf_00620E28;
 
-typedef struct MpAmmoWeaponRow {
-    u8 pad0[0x1E];
-    s16 max_ammo;
-    u8 pad20;
-    s8 upgraded_index;
-    u8 pad22[0x80 - 0x22];
-} MpAmmoWeaponRow;
 
-typedef struct MpAmmoGameOptions {
-    u8 pad0[0x19B];
-    s8 b19B;
-} MpAmmoGameOptions;
 
 typedef struct MpAmmoHero {
     u8 pad0[0x478];
@@ -39,12 +28,18 @@ typedef struct MpAmmoHero {
 extern u8 hero_weapon_bits_decode_table[];
 extern u8 hero_weapon_bits_spare_handle[];
 extern u32 mp_menu_frame_count;
-extern MpAmmoWeaponRow mp_weapon_table[];
-extern MpAmmoGameOptions *mp_match_settings_ptr;
-extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern struct MpWeaponTable mp_weapon_table[];
+extern struct MpMatchSettings *mp_match_settings_ptr;
+extern s32 hero_weapon_upgraded_mp(struct MpHero *, s32);
 
-/* Gives the slot byte at `slot` a new table slot before a write: the next unused one when it has
-   none, else the spare one, which the old slot replaces. */
+/*
+ * Gives the slot byte at `slot` a new table slot before a write: the next unused one when it has
+ * none, else the spare one, which the old slot replaces. `hero_ammo_use_mp`: log. Draft's gaps
+ * closed by: n as s32 passed to inline helpers Less/Sub taking s16 n (the (s16)n sll is shared,
+ * the sra repeated), Dec16C returning s16, Sub computing `s32 t = Dec16C(q) - n` before Set16C, g
+ * as a struct so &g->a1A52[w] adds w + g, and FindE written as `p = &D[i]; return &D[p->b21];`
+ * (the other arm `&D[i]`).
+ */
 static __inline__ void PrepC_00620E28(u8 *slot) {
     s32 old_slot;
     if (*slot == 0) {
@@ -112,11 +107,11 @@ static __inline__ void Set16C_00620E28(u8 *slot, s16 value) {
 
 /* Returns the weapon table row of an item, taking the upgraded row when the hero owns the
    upgrade. */
-static __inline__ MpAmmoWeaponRow *FindE_00620E28(u8 *ratchet, s32 item) {
-    MpAmmoWeaponRow *row;
+static __inline__ struct MpWeaponTable *FindE_00620E28(struct MpHero *ratchet, s32 item) {
+    struct MpWeaponTable *row;
     if (hero_weapon_upgraded_mp(ratchet, item)) {
         row = &mp_weapon_table[item];
-        return &mp_weapon_table[row->upgraded_index];
+        return &mp_weapon_table[row->mp_weapon_index2];
     }
     return &mp_weapon_table[item];
 }
@@ -132,21 +127,23 @@ static __inline__ void Sub_00620E28(u8 *slot, s16 amount) {
     Set16C_00620E28(slot, result);
 }
 
-/* Spends `amount` ammo of an item (-1 means the held item) on a local hero. Returns 0 when there
-   is not enough, else 1; items without ammo and other consoles' heroes always return 1. Under
-   the option at +0x19B an emptied item is refilled. */
+/*
+ * Spends `amount` ammo of an item (-1 means the held item) on a local hero. Returns 0 when there
+ * is not enough, else 1; items without ammo and other consoles' heroes always return 1. Under the
+ * option an emptied item is refilled.
+ */
 s32 hero_ammo_use_mp(MpAmmoHero *ratchet, s32 item, s32 amount) {
     if (ratchet->is_local != 0) {
         if (item == -1) {
             item = ratchet->item_in_hand;
         }
-        if (FindE_00620E28((u8 *)ratchet, item)->max_ammo != 0) {
+        if (FindE_00620E28(ratchet, item)->enabled != 0) {
             if (Less_00620E28(&ratchet->ammo_slots[item], amount)) {
                 return 0;
             }
             Sub_00620E28(&ratchet->ammo_slots[item], amount);
-            if (mp_match_settings_ptr->b19B != 0 && Dec16C_00620E28(&ratchet->ammo_slots[item]) <= 0) {
-                Set16C_00620E28(&ratchet->ammo_slots[item], FindE_00620E28((u8 *)ratchet, item)->max_ammo);
+            if (mp_match_settings_ptr->options.unlimited_ammo != 0 && Dec16C_00620E28(&ratchet->ammo_slots[item]) <= 0) {
+                Set16C_00620E28(&ratchet->ammo_slots[item], FindE_00620E28(ratchet, item)->enabled);
             }
         }
     }

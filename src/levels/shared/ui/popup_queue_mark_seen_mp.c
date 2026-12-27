@@ -1,14 +1,11 @@
 #include "common.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/popup_queue_mark_seen_mp.h"
+#include "structs/ui_types.h"
 
-typedef struct PopupQueueEntry {
-    s32 value;
-    s32 extra;
-} PopupQueueEntry;
 typedef struct PopupQueueRing {
-    s32 f00;
-    s32 f04;
+    s32 unk_00;
+    s32 unk_04;
     PopupQueueEntry entries[10];
     s32 head;
     s32 tail;

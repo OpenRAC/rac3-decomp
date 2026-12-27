@@ -9,8 +9,11 @@ __asm__(".extern D_001D8268_sda, 4");
 __asm__(".extern D_001D826C_sda, 1");
 extern s32 *mp_local_player_count_us;
 extern s32 net_time_us[];
-typedef struct { s32 duration, start; } Timer_005E0328;
-extern Timer_005E0328 D_L39_00352A40[];
+typedef struct {
+    /* 0x00 */ s32 duration;
+    /* 0x04 */ s32 start;
+} Timer;
+extern Timer D_L39_00352A40[];
 extern char D_L39_00243B08[];
 extern char D_L39_00243B18[];
 extern char D_L39_00243B00[];
@@ -18,7 +21,7 @@ extern char D_L39_0024C6E0;
 extern s32 gui_element_set_flags(s32,s32,s32);
 extern void *hud_gauges_screen(s32);
 extern s32 gui_screen_get_state_mp(void *);
-extern s32 func_00120048(char *,char *,char *,s32,char *,s32);
+extern s32 mp_sprintf_us(char *,char *,char *,s32,char *,s32);
 extern void gui_element_set_text(s32,char *);
 
 /* Updates a timer display: enables or hides a group of widgets by a mode, then when active computes
@@ -63,7 +66,7 @@ void mp_match_timer_update_us(void) {
         format=D_L39_00243B08;
         mp=minutes<10?D_L39_00243B18:D_L39_00243B00;
         sp=seconds<10?D_L39_00243B18:D_L39_00243B00;
-        func_00120048(&D_L39_0024C6E0,format,mp,minutes,sp,seconds);
+        mp_sprintf_us(&D_L39_0024C6E0,format,mp,minutes,sp,seconds);
         gui_element_set_text(0x4000B,&D_L39_0024C6E0);
     }
 }

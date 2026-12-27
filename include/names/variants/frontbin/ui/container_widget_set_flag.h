@@ -4,8 +4,6 @@
 
 #undef gui_outline_class_id
 #define gui_outline_class_id D_001D9730_g
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef draw_gradient_rect
 #define draw_gradient_rect func_0038C310_003EE840
 #undef gui_element_init_003EF110

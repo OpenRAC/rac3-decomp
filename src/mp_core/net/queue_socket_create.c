@@ -44,8 +44,10 @@ extern s32 net_ring_free(void *);
 
 LINKER_REMNANT("asm/mp_core/remnants", func_001490D8);
 /* localdecomp:start net_queue_socket_create */
-/* net_queue_socket_create: Allocate a socket ID, queue params on the network ring and link the
- * node returned in out. Return the queue status or -543 on allocation failure. */
+/*
+ * Allocate a socket ID, queue params on the network ring and link the node returned in out. Return
+ * the queue status or -543 on allocation failure.
+ */
 s32 net_queue_socket_create(s32 unusedClient, s32 unusedPacket, SocketNode **out, SocketParams *params) {
     CreateSegments reply;
     SocketNode *node;

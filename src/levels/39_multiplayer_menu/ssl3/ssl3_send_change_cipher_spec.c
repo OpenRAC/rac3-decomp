@@ -23,8 +23,10 @@ typedef struct {
 
 extern s32 ssl3_do_write(void *, s32);
 
-/* ssl3_send_change_cipher_spec: Prepare the single byte 1 in build_state and write the
- * ChangeCipherSpec record, resuming from write_state. */
+/*
+ * Prepare the single byte 1 in build_state and write the ChangeCipherSpec record, resuming from
+ * write_state.
+ */
 void ssl3_send_change_cipher_spec(SslConnection *ssl, s32 build_state, s32 write_state) {
     if (ssl->state == build_state) {
         *ssl->init_buf->data = 1;

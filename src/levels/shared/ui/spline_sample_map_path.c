@@ -1,6 +1,5 @@
 #include "common.h"
 #include "names/levels/data_03.h"
-#include "names/levels/level_03.h"
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L03_004657D0 */

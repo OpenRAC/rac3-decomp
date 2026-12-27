@@ -3,12 +3,15 @@
 
 /* localdecomp:start func_L39_005C4350 */
 /*
- * mp_active_player_count: Counts how many of the 8 player records in `mp_controllers_l39` (0x5C0
- * bytes each, flag byte at +0x558) have their flag set. Called by the menu code
- * (`mp_game_info_input`, `mp_create_input`).
+ * Counts how many of the 8 player records in `mp_controllers_l39` (0x5C0 bytes each, flag byte)
+ * have their flag set.
  */
 extern u8 mp_controllers_l39[];
 
+/*
+ * Returns how many of the eight controllers are in use. Called by the menu code
+ * (`mp_game_info_input`, `mp_create_input`).
+ */
 s32 mp_active_player_count(void) {
     s32 set_count;
     s32 i;

@@ -10,8 +10,10 @@ extern void *mp_cd_power_gp;
 extern s32 mp_cd_power_argument;
 extern s32 mp_cd_power_inhibit;
 
-/* cd_dispatch_power_event: Invoke the power handler with its argument and saved global
- * pointer unless registration is in progress. */
+/*
+ * Invoke the power handler with its argument and saved global pointer unless registration is in
+ * progress.
+ */
 void cd_dispatch_power_event(void) {
     void (*handler)(s32) = mp_cd_power_handler;
 

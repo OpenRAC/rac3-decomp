@@ -86,8 +86,10 @@ extern void dme_print_ipv4(char *dst, u32 address);
 /* The packet starts with its total size, then type and length pairs.
  * Tag 0x8001 carries the query or room info. Tag 0x8002 carries user data. */
 /* localdecomp:start dme_answer_lan_query */
-/* dme_answer_lan_query: Read the LAN query in payload and send room details and optional
- * application data as message 26. Return the input packet size even if suppressed. */
+/*
+ * Read the LAN query in payload and send room details and optional application data as message 26.
+ * Return the input packet size even if suppressed.
+ */
 s32 dme_answer_lan_query(void *unusedConnection, s32 unusedIndex, s32 unusedClient, void *payload) {
     LanPacket *packet = payload;
     u8 buffer[512];
@@ -199,8 +201,10 @@ s32 dme_answer_lan_query(void *unusedConnection, s32 unusedIndex, s32 unusedClie
 /* localdecomp:end dme_answer_lan_query */
 
 /* localdecomp:start dme_handle_lan_reply */
-/* dme_handle_lan_reply: Decode room details from payload. Apply the configured application and
- * version filters before calling the search callback. Return the input packet size. */
+/*
+ * Decode room details from payload. Apply the configured application and version filters before
+ * calling the search callback. Return the input packet size.
+ */
 s32 dme_handle_lan_reply(void *unusedConnection, s32 unusedIndex, s32 unusedClient, void *payload) {
     LanPacket *packet = payload;
     u8 data[256];

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "names/levels/level_07.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L07_003CEC48 */
 extern s32 annihilation_moby_base;
@@ -8,21 +10,21 @@ s32 arena_group_is_done(void);
 
 /* Returns 1 if the robot may engage: its walker flag at 0x144 is 1 and the optional mobys or
    groups it waits for allow it. */
-s32 blade_bot_can_engage(void *moby) {
-    void *vars;
+s32 blade_bot_can_engage(struct Moby *moby) {
+    struct BladeBotVars *vars;
     s32 link;
 
-    vars = *(void **)((u8 *)moby + 0x68);
-    if (*(s16 *)((u8 *)vars + 0x144) != 1) {
+    vars = moby->pvar;
+    if (vars->unk_144 != 1) {
         return 0;
     }
-    link = *(s32 *)((u8 *)vars + 0x420);
+    link = vars->link_420;
     if (link != -1) {
         if (arena_enemy_is_done(annihilation_moby_base + (link << 8)) == 0) {
             return 0;
         }
     }
-    link = *(s32 *)((u8 *)vars + 0x424);
+    link = vars->link_424;
     if (link != -1) {
         if (arena_group_is_done() == 0) {
             return 0;

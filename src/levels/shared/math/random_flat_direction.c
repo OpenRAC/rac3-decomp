@@ -8,7 +8,9 @@ extern f32 rand_angle_mp(void);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 
-/* random_flat_direction: Writes a random vector in the xy plane: random length times the sine and cosine of two random angles; z is 0.
+/*
+ * Writes a random vector in the xy plane: random length times the sine and cosine of two random
+ * angles; z is 0.
  * @param out three floats.
  */
 void random_flat_direction(f32 *out) {

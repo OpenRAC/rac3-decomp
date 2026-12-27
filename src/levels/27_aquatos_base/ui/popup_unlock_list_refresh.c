@@ -3,17 +3,10 @@
 #include "names/levels/data_27.h"
 #include "names/levels/level_27.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L27_00472100 */
-typedef struct PopupUnlockEntry {
-    int key;
-    int a4;
-    int a8;
-    unsigned bits;
-    int kind;
-    unsigned char unlocked;
-} PopupUnlockEntry;
-extern PopupUnlockEntry popup_unlock_list[];
+extern struct PopupUnlockList popup_unlock_list[];
 __asm__(".extern D_L27_002EE718, 16");
 extern unsigned popup_seen_bits[];
 __asm__(".extern D_00142BA0, 16");
@@ -46,6 +39,7 @@ void popup_unlock_list_refresh(void) {
             break;
         case 3:
             /* This value is overwritten straight away by the challenge mode test. */
+            /* BUG: the next line writes over this, so the byte has no effect, here and below. */
             popup_unlock_list[i].unlocked = D_00142693[0] != 0;
             popup_unlock_list[i].unlocked = challenge_mode_active();
             break;

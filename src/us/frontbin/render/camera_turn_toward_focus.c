@@ -1,11 +1,12 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/render_types.h"
 
-/* NTSC-U counterpart of func_003E37B0 (frontbin). */
+/*
+ * NTSC-U version of `camera_turn_toward_focus` in src/frontbin/render/overlay_draw.c: (frontbin).
+ */
 /* localdecomp:start func_U_003DE260 */
 #include "vu0.h"
-typedef struct { char pad[48]; } CameraBasis3x4;
-typedef struct { char pad[16]; } __attribute__((aligned(16))) Block16_003E37B0;
 extern f32 overlay_camera_focus_us;
 __asm__(".extern D_U_001D9E90, 16");
 extern f32 D_U_00222480_003DE260[];
@@ -21,13 +22,16 @@ extern void quaternion_from_axis_sine(void *, void *, f32);
 extern void approach_eased_speed(void *, f32, f32, f32, f32);
 extern void front_mat3_from_quat(void *, void *);
 
-void camera_turn_toward_focus(f32 *arg0, s32 arg1)
+/* Turns the camera to face the focus point at `overlay_camera_focus`: takes half the angle
+   between its view axis and the direction to the point and rotates by it, either at once or eased
+   through speed. */
+void camera_turn_toward_focus(f32 *vel_x, s32 arg1)
 {
     CameraBasis3x4 a;
     CameraBasis3x4 b;
     CameraBasis3x4 c;
-    Block16_003E37B0 d;
-    Block16_003E37B0 e;
+    Block16 d;
+    Block16 e;
     f32 v;
     vec_sub_ba(&e, D_U_00222480_003DE260, &overlay_camera_focus_us);
     vec_set_length(&e, &e, 1.0f);
@@ -38,8 +42,8 @@ void camera_turn_toward_focus(f32 *arg0, s32 arg1)
     if (arg1 != 0) {
         quaternion_from_axis_sine(&d, &d, -v);
     } else {
-        approach_eased_speed(arg0, v, 0.0005817764322273433f, 0.0005817764322273433f, 0.05235988274216652f);
-        quaternion_from_axis_sine(&d, &d, -*arg0);
+        approach_eased_speed(vel_x, v, 0.0005817764322273433f, 0.0005817764322273433f, 0.05235988274216652f);
+        quaternion_from_axis_sine(&d, &d, -*vel_x);
     }
     front_mat3_from_quat(&d, &a);
     matrix_multiply(overlay_camera_matrix_us, &a, overlay_camera_matrix_us);

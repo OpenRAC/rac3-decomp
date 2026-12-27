@@ -1,23 +1,14 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/text/text_box_draw.h"
+#include "structs/globals_ui.h"
+#include "structs/text_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void text_box_draw(s32, long, s32, s32, unsigned long, s32, f32, f32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038FA18 */
-/* the copy of func_0038FDF8 */
-/* from the NTSC decomp's func_0038FD40 */
-typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE, h10; u16 fl; s16 h14, h16, h18, h1A; } TextPrintArea;
-typedef struct { s16 key; s8 val; u8 end; } FontKerningPair;
-typedef struct { u32 w0, w4; } FontGlyph;
+/* the copy of `text_box_draw` */
 /* Ps2EeAs uses $gp for these only if it knows their size before the first use. */
 __asm__(".extern D_001D5B40, 1");
 __asm__(".extern D_001D5B41, 1");
@@ -34,7 +25,7 @@ extern u16 text_box_cached_line_starts[12] __attribute__((section(".sdata")));
 extern u16 text_box_cached_line_ends[12] __attribute__((section(".sdata")));
 extern u16 text_box_cached_line_colors[12] __attribute__((section(".sdata")));
 extern s16 text_box_cached_line_widths[12] __attribute__((section(".sdata")));
-extern FontGlyph *current_font_tables;
+extern struct CurrentFontTables *current_font_tables;
 extern s32 font_current_kerning;
 extern s32 front_screen_width, front_screen_height;
 extern s32 font_decode_char(u8 *p, s32 off, s32 *out);
@@ -43,7 +34,7 @@ extern s32 font_string_width(u8 *str, s32 len, f32 scale);
 extern void font_draw_string(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
 /* Returns the kerning adjustment listed for character c in the kerning list k, or 0 when k is
    null or has no entry for it. */
-static __inline__ s32 kern_0038FA18(FontKerningPair *pairs, s32 next_code) {
+static __inline__ s32 kern_0038FA18(TextBoxDrawFontKerningPair *pairs, s32 next_code) {
     if (pairs != 0) {
         for (; pairs->end == 0; pairs++) {
             if (pairs->key == next_code) return pairs->val;
@@ -70,13 +61,13 @@ void text_box_draw(s32 box_ptr, long color, s32 str, s32 length, unsigned long s
     quarter_scale = scale_x * 0.25f;
     kern = 0.0f;
     glyph_code = 0;
-    if (game_mode != 1 && !(textbox->fl & 0x10)) packet_set_scissor(textbox->h4, textbox->h6 - 1, textbox->h0, textbox->h2 + 3);
+    if (game_mode != 1 && !(textbox->fl & 0x10)) packet_set_scissor(textbox->unk_04, textbox->unk_06 - 1, textbox->unk_00, textbox->unk_02 + 3);
     font_preserve_colours = 1;
     if (((u8)textbox->fl ^ 1) & 1) {
-        wrap_width = textbox->h6 - textbox->h8;
+        wrap_width = textbox->unk_06 - textbox->unk_08;
     } else {
-        s32 right = textbox->h6 - textbox->h8;
-        s32 left = textbox->h8 - textbox->h4;
+        s32 right = textbox->unk_06 - textbox->unk_08;
+        s32 left = textbox->unk_08 - textbox->unk_04;
         if (right < left) left = right;
         wrap_width = left * 2;
     }
@@ -115,20 +106,20 @@ void text_box_draw(s32 box_ptr, long color, s32 str, s32 length, unsigned long s
                             go = 0;
                             pos--;
                         } else {
-                            FontGlyph *g;
+                            struct CurrentFontTables *g;
                             pos += font_decode_char(text, pos, &glyph_code);
-                            g = (FontGlyph *)((glyph_code << 3) + (s32)current_font_tables);
-                            if (g->w4 & 0x1F800000) {
-                                f32 lead = (f32)(s32)(((g->w0 >> 25) + 2) & 0xFC) * quarter_scale;
-                                adv_k = (kern + (f32)(((g->w4 >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((g->w4 >> 23) & 0x3F) * scale_x;
-                                adv = (f32)((g->w4 >> 23) & 0x3F) * scale_x;
+                            g = (struct CurrentFontTables *)((glyph_code << 3) + (s32)current_font_tables);
+                            if (g->unk_04 & 0x1F800000) {
+                                f32 lead = (f32)(s32)(((g->unk_00 >> 25) + 2) & 0xFC) * quarter_scale;
+                                adv_k = (kern + (f32)(((g->unk_04 >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((g->unk_04 >> 23) & 0x3F) * scale_x;
+                                adv = (f32)((g->unk_04 >> 23) & 0x3F) * scale_x;
                                 if (first) first = 0;
                                 else x -= lead;
                                 if (pos != length && (font_decode_char(text, pos + 1, &next_code), next_code != 0)) {
-                                    u32 e0 = g->w0;
+                                    u32 e0 = g->unk_00;
                                     x += adv_k + kern;
                                     if (e0 & 0xFFF0) {
-                                        FontKerningPair *k = (FontKerningPair *)((u8 *)font_current_kerning + ((e0 >> 2) & 0x3FFC));
+                                        TextBoxDrawFontKerningPair *k = (TextBoxDrawFontKerningPair *)((u8 *)font_current_kerning + ((e0 >> 2) & 0x3FFC));
                                         kern = (f32)kern_0038FA18(k, next_code);
                                         kern *= quarter_scale;
                                     } else {
@@ -198,13 +189,13 @@ void text_box_draw(s32 box_ptr, long color, s32 str, s32 length, unsigned long s
     }
     {
         s32 i, n, lw, y;
-        textbox->hC = 0;
-        y = textbox->hA;
-        textbox->hE = lines * textbox->h10;
-        if (textbox->fl & 2) y -= (s16)textbox->hE >> 1;
-        for (i = 0; i < lines; i++, y += textbox->h10) {
-            if (y + textbox->h10 < textbox->h0) continue;
-            if (textbox->h2 < y) break;
+        textbox->line_width = 0;
+        y = textbox->unk_0A;
+        textbox->unk_0E = lines * textbox->unk_10;
+        if (textbox->fl & 2) y -= textbox->unk_0E >> 1;
+        for (i = 0; i < lines; i++, y += textbox->unk_10) {
+            if (y + textbox->unk_10 < textbox->unk_00) continue;
+            if (textbox->unk_02 < y) break;
             n = line_end[i] - line_start[i] + 1;
             if (length > 0 && length < n) n = length;
             lw = 0;
@@ -213,21 +204,21 @@ void text_box_draw(s32 box_ptr, long color, s32 str, s32 length, unsigned long s
                 if (text_box_layout_cache_mode == 1) text_box_cached_line_widths[i] = lw;
                 else lw = text_box_cached_line_widths[i];
             }
-            if (textbox->hC < lw) textbox->hC = lw;
+            if (textbox->line_width < lw) textbox->line_width = lw;
             if (!(textbox->fl & 4)) {
                 f32 fx, fy;
                 u8 save;
-                font_text_colors[0] = (s32)color;
+                font_text_colors[0] = color;
                 fy = (f32)y;
-                fx = (f32)textbox->h8;
+                fx = (f32)textbox->unk_08;
                 if (textbox->fl & 1) fx -= (f32)(lw >> 1);
                 save = font_pixel_snap_enabled;
                 if (textbox->fl & 8) {
-                    fx += (f32)textbox->h14 * 0.0625f;
-                    fy += (f32)textbox->h16 * 0.0625f;
+                    fx += (f32)textbox->unk_14 * 0.0625f;
+                    fy += (f32)textbox->unk_16 * 0.0625f;
                     font_pixel_snap_enabled = 0;
                 }
-                font_draw_string(fx, fy, font_text_colors[line_color[i]], text + line_start[i], n, scale_x, scale_y, 0, (textbox->fl >> 5) & 1, shadow_color, (f32)textbox->h18, (f32)textbox->h1A);
+                font_draw_string(fx, fy, font_text_colors[line_color[i]], text + line_start[i], n, scale_x, scale_y, 0, (textbox->fl >> 5) & 1, shadow_color, (f32)textbox->shadow_dx, (f32)textbox->shadow_dy);
                 font_pixel_snap_enabled = save;
             }
             if (length > 0) {

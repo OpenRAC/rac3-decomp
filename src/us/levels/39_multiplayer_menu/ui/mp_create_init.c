@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
+#include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
 
-/* NTSC-U counterpart of func_L39_00699838 (src/levels/39_multiplayer_menu/L39_00699838.c) */
 /* localdecomp:start func_L39_00697028 */
-/* from func_L39_006ABC38 (same file family: same a/b arrays, typed init helpers) */
+/* from `mp_local_create_init` (same file family: same a/b arrays, typed init helpers) */
 typedef struct {
     s32 type;
     char text[0x34];
@@ -13,8 +15,8 @@ typedef struct {
 typedef struct {
     CreateItem h;
     char str[0xC8];
-    s32 x110;
-    u8 x114, x115, x116;
+    s32 unk_110;
+    u8 unk_114, unk_115, unk_116;
     u8 pad117;
 } CreateEditField;
 
@@ -22,27 +24,27 @@ typedef struct {
     CreateItem h;
     s32 count;
     s32 *values;
-    s32 x50;
+    s32 unk_50;
     u8 pad54[0x70 - 0x54];
 } CreateChoice;
 
 typedef struct {
     CreateItem h;
-    s32 x48, x4C, x50, x54, x58, x5C, x60;
+    s32 unk_48, unk_4C, unk_50, unk_54, unk_58, unk_5C, unk_60;
     u8 pad64[0x70 - 0x64];
 } CreateNumber;
 
 typedef struct {
     CreateItem h;
-    u8 b48;
+    u8 unk_48;
     u8 pad49[3];
-    s32 x4C;
+    s32 rows;
 } CreatePanel;
 
 typedef struct {
     CreateItem h;
-    s32 x48;
-    s32 x4C;
+    s32 unk_48;
+    s32 unk_4C;
     void *items[0x60];
 } D_00699838;
 
@@ -52,86 +54,96 @@ extern char D_001DCA08_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DCA08_sda, 8");
 extern void *mp_menu_init(void *);
 extern void *mp_game_settings_create(void *);
-extern s32 func_0037DF98(s32);
-extern void func_0019AFA0(void);
-extern void func_00120D28(char *, char *, s32);
+extern s32 text_get_us(s32);
+extern void net_reset_game_options_us(void);
+extern void mp_strncpy_us(char *, char *, s32);
 extern void mp_menu_item_init(u8 *, void *, f32, f32, f32, f32);
 extern void mp_menu_build_items(void *, void *);
 
+/* Prepare the base item description. */
 static __inline__ void lab_00699838(CreateItem *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     t->type = 0;
     mp_menu_item_init((u8 *)t, text, x, y, w, h);
 }
 
+/* Prepare the edit field description. */
 static __inline__ void T_init_00699838(CreateEditField *t, void *text, f32 x, f32 y, f32 w, f32 h, char *src, s32 n, u8 c0, u8 c1, u8 c2) {
     lab_00699838(&t->h, text, x, y, w, h);
     t->h.type = 8;
     if (src == 0) {
         t->str[0] = 0;
     } else {
-        func_00120D28(t->str, src, 0xC7);
+        mp_strncpy_us(t->str, src, 0xC7);
         t->str[0xC7] = 0;
     }
-    t->x114 = c0;
-    t->x110 = n;
-    t->x115 = c1;
-    t->x116 = c2;
+    t->unk_114 = c0;
+    t->unk_110 = n;
+    t->unk_115 = c1;
+    t->unk_116 = c2;
 }
 
+/* Prepare the choice list description. */
 static __inline__ void S_init_00699838(CreateChoice *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 count, s32 *values) {
     lab_00699838(&t->h, text, x, y, w, h);
     t->h.type = 3;
     t->count = count;
     t->values = values;
-    t->x50 = 0;
+    t->unk_50 = 0;
 }
 
+/* Prepare the number selector description. */
 static __inline__ void N_init_00699838(CreateNumber *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 v48, s32 v4C, s32 a, s32 b, s32 c, s32 d, s32 e) {
     lab_00699838(&t->h, text, x, y, w, h);
     t->h.type = 6;
-    t->x48 = v48;
-    t->x4C = v4C;
-    t->x50 = a;
-    t->x54 = b;
-    t->x58 = c;
-    t->x60 = e;
-    t->x5C = d;
+    t->unk_48 = v48;
+    t->unk_4C = v4C;
+    t->unk_50 = a;
+    t->unk_54 = b;
+    t->unk_58 = c;
+    t->unk_60 = e;
+    t->unk_5C = d;
 }
 
+/* Prepare the check box description. */
 static __inline__ void C_init_00699838(CreatePanel *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     lab_00699838(&t->h, text, x, y, w, h);
     t->h.type = 2;
 }
 
+/* Prepare the label description. */
 static __inline__ void A_init_00699838(CreatePanel *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     lab_00699838(&t->h, text, x, y, w, h);
     t->h.type = 1;
 }
 
+/* Prepare the image panel description. */
 static __inline__ void B_init_00699838(CreatePanel *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     lab_00699838(&t->h, text, x, y, w, h);
     t->h.type = 4;
-    t->b48 = 0;
+    t->unk_48 = 0;
 }
 
+/* Prepare the page description. */
 static __inline__ void D_init_00699838(D_00699838 *t) {
     lab_00699838(&t->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->x48 = 0x2E;
-    t->x4C = 0;
+    t->unk_48 = 0x2E;
+    t->unk_4C = 0;
     t->h.x = 0;
     t->h.y = 0;
     t->h.w = 1.0f;
     t->h.h = 1.0f;
 }
 
-void *mp_create_init_us(u8 *self) {
+/* Screen 12 (Create Game). Build the name, map and mode controls, slot limits, password and two
+   previews. Return the initialized screen. */
+struct MpCreateScreen *mp_create_init_us(struct MpCreateScreen *self) {
     ((void (*)(void *))mp_menu_init)(self);
-    *(void **)(self + 0x60) = mp_create_methods_us;
-    mp_game_settings_create(self + 0x384);
-    *(void **)(self + 0x2A4) = self + 0x62C;
+    self->unk_60 = mp_create_methods_us;
+    mp_game_settings_create((u8 *)self + 0x384);
+    self->unk_2A4 = (u8 *)self + 0x62C;
     {
-        s32 a[10] = { func_0037DF98(0xBB1), func_0037DF98(0xBB2), func_0037DF98(0xDA), func_0037DF98(0xBB4), func_0037DF98(0xD8), func_0037DF98(0xD4), func_0037DF98(0x18C4), func_0037DF98(0x18C5), func_0037DF98(0x18C6), func_0037DF98(0x18C7) };
-        s32 b[3] = { func_0037DF98(0x1024), func_0037DF98(0x10E2), func_0037DF98(0x1026) };
+        s32 a[10] = { text_get_us(0xBB1), text_get_us(0xBB2), text_get_us(0xDA), text_get_us(0xBB4), text_get_us(0xD8), text_get_us(0xD4), text_get_us(0x18C4), text_get_us(0x18C5), text_get_us(0x18C6), text_get_us(0x18C7) };
+        s32 b[3] = { text_get_us(0x1024), text_get_us(0x10E2), text_get_us(0x1026) };
         CreateEditField i0;
         CreateChoice i1, i2;
         CreateNumber i3, i4, i5, i6, i7;
@@ -142,48 +154,48 @@ void *mp_create_init_us(u8 *self) {
         s32 rows13 = 0x12;
         u8 *p;
 
-        func_0019AFA0();
-        *(s32 *)(self + 0x2A8) = 0;
-        *(s32 *)(self + 0x2EC) = -1;
-        *(s32 *)(self + 0x2F0) = -1;
-        *(s32 *)(self + 0x2F4) = -1;
-        *(u8 *)(self + 0x2E8) = 1;
-        *(s32 *)(self + 0x2E0) = 20;
-        *(s32 *)(self + 0x2E4) = 3;
-        *(s32 *)(self + 0x2AC) = 0;
-        *(s32 *)(self + 0x2B0) = 0;
-        *(s32 *)(self + 0x2DC) = 0;
-        *(s32 *)(self + 0x2B4) = 0;
-        *(s32 *)(self + 0x2B8) = 1;
-        *(s32 *)(self + 0x2BC) = 1;
-        *(s32 *)(self + 0x2C0) = 0;
-        *(s32 *)(self + 0x2C4) = 1;
-        *(s32 *)(self + 0x2C8) = 0;
-        *(s32 *)(self + 0x2CC) = 0;
-        *(s32 *)(self + 0x2D0) = 0;
+        net_reset_game_options_us();
+        self->unk_2A8 = 0;
+        self->unk_2EC = -1;
+        self->unk_2F0 = -1;
+        self->unk_2F4 = -1;
+        self->unk_2E8 = 1;
+        self->unk_2E0 = 20;
+        self->unk_2E4 = 3;
+        self->unk_2AC = 0;
+        self->unk_2B0 = 0;
+        self->unk_2DC = 0;
+        self->unk_2B4 = 0;
+        self->unk_2B8 = 1;
+        self->unk_2BC = 1;
+        self->unk_2C0 = 0;
+        self->unk_2C4 = 1;
+        self->unk_2C8 = 0;
+        self->unk_2CC = 0;
+        self->unk_2D0 = 0;
         i = 7;
-        p = self + 0x2DB;
+        p = &self->unk_2D4[7];
         for (; i >= 0; i--) {
             *p-- = 1;
         }
-        T_init_00699838(&i0, (void *)func_0037DF98(0xFE6), 0.10800001f, 0.17267853f, 0.37f, 0.05f, mp_create_empty_text_us, 16, 0, 1, 0);
-        S_init_00699838(&i1, (void *)func_0037DF98(0xFE9), 0.10800001f, 0.2230357f, 0.37f, 0.05f, 10, a);
-        S_init_00699838(&i2, (void *)func_0037DF98(0xFBB), 0.10800001f, 0.27339286f, 0.37f, 0.05f, 3, b);
-        N_init_00699838(&i3, (void *)func_0037DF98(0x1005), 0.10800001f, 0.32375f, 0.37f, 0.05f, 8, 2, 8, 1, -1, -1, -1);
-        N_init_00699838(&i4, (void *)func_0037DF98(0x1176), 0.10800001f, 0.37410712f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
-        N_init_00699838(&i5, (void *)func_0037DF98(0x1177), 0.10800001f, 0.4244643f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
-        N_init_00699838(&i6, (void *)func_0037DF98(0xFE7), 0.10800001f, 0.47482142f, 0.37f, 0.05f, 1, 1, 2, 1, -1, -1, -1);
-        N_init_00699838(&i7, (void *)func_0037DF98(0x10E7), 0.10800001f, 0.52517855f, 0.37f, 0.05f, 0, 0, 0x23, 5, 0x102C, 0x116B, 0x116B);
-        C_init_00699838(&i8, (void *)func_0037DF98(0x132A), 0.10800001f, 0.5755357f, 0.37f, 0.05f);
+        T_init_00699838(&i0, (void *)text_get_us(0xFE6), 0.10800001f, 0.17267853f, 0.37f, 0.05f, mp_create_empty_text_us, 16, 0, 1, 0);
+        S_init_00699838(&i1, (void *)text_get_us(0xFE9), 0.10800001f, 0.2230357f, 0.37f, 0.05f, 10, a);
+        S_init_00699838(&i2, (void *)text_get_us(0xFBB), 0.10800001f, 0.27339286f, 0.37f, 0.05f, 3, b);
+        N_init_00699838(&i3, (void *)text_get_us(0x1005), 0.10800001f, 0.32375f, 0.37f, 0.05f, 8, 2, 8, 1, -1, -1, -1);
+        N_init_00699838(&i4, (void *)text_get_us(0x1176), 0.10800001f, 0.37410712f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
+        N_init_00699838(&i5, (void *)text_get_us(0x1177), 0.10800001f, 0.4244643f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
+        N_init_00699838(&i6, (void *)text_get_us(0xFE7), 0.10800001f, 0.47482142f, 0.37f, 0.05f, 1, 1, 2, 1, -1, -1, -1);
+        N_init_00699838(&i7, (void *)text_get_us(0x10E7), 0.10800001f, 0.52517855f, 0.37f, 0.05f, 0, 0, 0x23, 5, 0x102C, 0x116B, 0x116B);
+        C_init_00699838(&i8, (void *)text_get_us(0x132A), 0.10800001f, 0.5755357f, 0.37f, 0.05f);
         A_init_00699838(&i9, mp_create_empty_text_us, 0.293f, 0.6258929f, 0.37f, 0.05f);
-        A_init_00699838(&i10, (void *)func_0037DF98(0x116D), 0.293f, 0.67625f, 0.37f, 0.05f);
-        A_init_00699838(&i11, (void *)func_0037DF98(0x10E3), 0.293f, 0.72660714f, 0.37f, 0.05f);
+        A_init_00699838(&i10, (void *)text_get_us(0x116D), 0.293f, 0.67625f, 0.37f, 0.05f);
+        A_init_00699838(&i11, (void *)text_get_us(0x10E3), 0.293f, 0.72660714f, 0.37f, 0.05f);
         B_init_00699838(&i12, D_001DCA08_sda, 0.708f, 0.266f, 0.385f, 0.235f);
-        i12.x4C = rows12;
+        i12.rows = rows12;
         B_init_00699838(&i13, D_001DCA08_sda, 0.708f, 0.631f, 0.385f, 0.44099998f);
-        i13.x4C = rows13;
+        i13.rows = rows13;
         D_init_00699838(&d);
-        d.x4C = 0xE;
+        d.unk_4C = 0xE;
         d.items[0] = &i0;
         d.items[1] = &i1;
         d.items[2] = &i2;

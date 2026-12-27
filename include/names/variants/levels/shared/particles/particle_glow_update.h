@@ -4,5 +4,7 @@
 
 #undef frame_counter
 #define frame_counter D_L01_001DFB40_00470A28
+#undef colour_lerp_forward
+#define colour_lerp_forward func_L01_00447470_00470A28
 
 #endif

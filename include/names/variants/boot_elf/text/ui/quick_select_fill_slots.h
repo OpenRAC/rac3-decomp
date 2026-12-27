@@ -2,19 +2,13 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_QUICK_SELECT_FILL_SLOTS_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_QUICK_SELECT_FILL_SLOTS_H
 
-#undef front_quick_select_items_second_a00393F38
-#define front_quick_select_items_second_a00393F38 D_001D4C80_a00393F38
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
+#undef front_quick_select_items_second
+#define front_quick_select_items_second D_001D4C80_a00393F38
 #undef ring_slot_count
 #define ring_slot_count D_001D9EE8_00393F38
 #undef ring_slot_tables
 #define ring_slot_tables D_001D9EF0_00393F38
 #undef weapon_table
 #define weapon_table D_001DAA40_00393F38
-#undef quick_select_rings
-#define quick_select_rings D_1D4C60
-#undef front_quick_select_items_second
-#define front_quick_select_items_second D_1D4C80
 
 #endif

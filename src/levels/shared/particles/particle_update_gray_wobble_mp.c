@@ -3,6 +3,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_005D2AA0 */
 #include "vu0.h"
@@ -19,38 +20,38 @@ extern void particle_free(s32);
 /* Updates a type 99 particle: damps and pulls its velocity, wobbles it every tenth tick, and
    fades it over the last part of its life, in dark or light gray depending on the fade length.
    Frees it when its lifetime ends. */
-void particle_update_gray_wobble_mp(u8 *particle) {
-    u8 *data = particle + 0x20;
+void particle_update_gray_wobble_mp(Particle *particle) {
+    SwayingData *data = &particle->data.swaying;
     vu0_v4 wobble;
     f32 phase;
     f32 strength;
 
-    vec_copy_unless_flag_mp(particle + 0x10, particle + 0x10);
-    vec_scale(data, data, 0.9f);
-    *(f32 *)(data + 8) -= *(f32 *)(data + 0xC);
-    vec_add_ab(particle + 0x10, particle + 0x10, particle + 0x20);
+    vec_copy_unless_flag_mp(&particle->position, &particle->position);
+    vec_scale(&data->velocity, &data->velocity, 0.9f);
+    data->velocity.z -= data->velocity.w;
+    vec_add_ab(&particle->position, &particle->position, &particle->data.swaying.velocity);
     if (frame_count_mp % 10 == 0) {
-        phase = angle_add(*(f32 *)(data + 0x1C), 1.0f);
-        *(f32 *)(data + 0x1C) = phase;
+        phase = angle_add(data->sway_phase, 1.0f);
+        data->sway_phase = phase;
         strength = fast_sin(phase) * 0.0075f;
         vec_set_length(&wobble, &game_camera, strength);
-        vec_add_ab(particle + 0x20, particle + 0x20, &wobble);
+        vec_add_ab(&particle->data.swaying.velocity, &particle->data.swaying.velocity, &wobble);
     }
-    if (*(s16 *)(data + 0x14) >= 160) {
-        if (*(s16 *)(particle + 0xA) < *(s16 *)(data + 0x14)) {
-            *(u32 *)(particle + 4) = ((s32)((f32)*(s16 *)(particle + 0xA) / (f32)*(s16 *)(data + 0x14) * 128.0f) << 24) | 0x353535;
+    if (data->fade_frames >= 160) {
+        if (particle->timer < data->fade_frames) {
+            particle->color = ((s32)((f32)particle->timer / (f32)data->fade_frames * 128.0f) << 24) | 0x353535;
         } else {
-            *(u32 *)(particle + 4) = 0x9F353535;
+            particle->color = 0x9F353535;
         }
     } else {
-        if (*(s16 *)(particle + 0xA) < *(s16 *)(data + 0x14)) {
-            *(u32 *)(particle + 4) = ((s32)((f32)*(s16 *)(particle + 0xA) / (f32)*(s16 *)(data + 0x14) * 64.0f) << 24) | 0x909090;
+        if (particle->timer < data->fade_frames) {
+            particle->color = ((s32)((f32)particle->timer / (f32)data->fade_frames * 64.0f) << 24) | 0x909090;
         } else {
-            *(u32 *)(particle + 4) = 0x40909090;
+            particle->color = 0x40909090;
         }
     }
-    particle[8] += data[0x16];
-    if (timer_tick_short(particle + 0xA)) {
+    particle->spin += data->spin;
+    if (timer_tick_short(&particle->timer)) {
         particle_free((s32)particle);
     }
 }

@@ -6,7 +6,7 @@
 #include "names/variants/levels/shared/gameplay/depth_blur_init_mp.h"
 
 /* localdecomp:start func_L39_0060EBF8 */
-/* from the same shape as boot_elf's func_003D95A8 */
+/* from the same shape as boot_elf's `depth_blur_init` */
 __asm__(".extern D_001D5DAC_sda, 4");
 __asm__(".extern D_L39_002414B0, 16");
 __asm__(".extern D_L39_00241474, 16");

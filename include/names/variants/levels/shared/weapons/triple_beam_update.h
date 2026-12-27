@@ -6,5 +6,7 @@
 #define coll_result D_L05_001EA6C0_0035E148
 #undef collision_hit_point
 #define collision_hit_point D_L05_001EA6E0_0035E148
+#undef colour_lerp_forward
+#define colour_lerp_forward func_L01_00447470_0035DF68
 
 #endif

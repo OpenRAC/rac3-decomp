@@ -1,47 +1,74 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "structs/globals_save.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_update_memory_cards(void);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_00288C80);
 
 /* localdecomp:start mp_card_screen_hook_stub */
-/* mp_card_screen_hook_stub: Return without updating the card screen. The dialog loop calls this
-   hook while handling responses. */
+/*
+ * Return without updating the card screen. The dialog loop calls this hook while handling
+ * responses.
+ */
 void mp_card_screen_hook_stub(void) {
 }
 /* localdecomp:end mp_card_screen_hook_stub */
 
 /* localdecomp:start mp_update_memory_cards */
-/* The memory-card state machine (the frontbin's func_0039C410 with four more states, 32 to 35,
-   and rac2's func_00298F00). Needs @ps2as: retail builds D_2412DC's address with lui/addiu although
-   gcc treats the sized word as small data (Ps2EeAs learns the size only at the end of the file),
-   which keeps it one insn until reload and gives the 0x258 chain $v0 in state 23. In a run of
-   independent zero stores sched1 emits the last first, so the source order is state, cur, busy
-   (and sub before index in states 32 and 34). */
+/*
+ * Needs @ps2as: retail builds D_2412DC's address with lui/addiu although gcc treats the sized word
+ * as small data (Ps2EeAs learns the size only at the end of the file), which keeps it one insn
+ * until reload and gives the 0x258 chain $v0 in state 23. In a run of independent zero stores
+ * sched1 emits the last first, so the source order is state, cur, busy (and sub before index in
+ * states 32 and 34).
+ */
 extern struct { u8 pad[0x64C]; s32 baseSector; s32 pad650[4]; s32 templateSector; s32 templateSectors; } mp_disc_directory_short;
 extern s32 mp_card_scratch_buffer();
 extern void mp_invalidate_card_caches(void);
 extern u8 mp_save_header_bindings[], mp_save_entry_bindings[];
 typedef struct {
-    s32 port;  s32 slot;  s32 type;  s32 free;
-    s32 result;   s32 formatted;   s16 selectedSlot;   s16 scanSlot;   s32 unlockCount;
-    s32 reclaimable;   s32 recordErrors;   s32 headerBytes;   s32 entryBytes;   s32 slot0;
-    u8 p34[0x18]; s32 slot1; u8 p50[0x18]; s32 slot2; u8 p6C[0x18]; s32 slot3; u8 p88[0x18];
+    /* 0x00 */ s32 port;
+    /* 0x04 */ s32 slot;
+    /* 0x08 */ s32 type;
+    /* 0x0C */ s32 free;
+    /* 0x10 */ s32 result;
+    /* 0x14 */ s32 formatted;
+    /* 0x18 */ s16 selectedSlot;
+    /* 0x1A */ s16 scanSlot;
+    /* 0x1C */ s32 unlockCount;
+    /* 0x20 */ s32 reclaimable;
+    /* 0x24 */ s32 recordErrors;
+    /* 0x28 */ s32 headerBytes;
+    /* 0x2C */ s32 entryBytes;
+    /* 0x30 */ s32 slot0;
+    /* 0x34 */ u8 unk_34[0x18];
+    /* 0x4C */ s32 slot1;
+    /* 0x50 */ u8 unk_50[0x18];
+    /* 0x68 */ s32 slot2;
+    /* 0x6C */ u8 unk_6C[0x18];
+    /* 0x84 */ s32 slot3;
+    /* 0x88 */ u8 unk_88[0x18];
 } CardInfo;
 typedef struct {
     CardInfo cards[2];
     s32 command, commandResult, selectedCard, activeCard, recordIndex, busy, file, state, step, request, requestCard, error, errorCard, buffer, transferBytes, saveEnabled, probeCard, pollFrames, clustersUsed;
 } CardWorker;
-typedef struct { u8 p0[0x10]; s32 size; u8 p14[0xC]; u8 name[0x20]; } CardDirectoryEntry;
-typedef struct { s32 type; s32 size; u8 payload[0x40]; } SaveRecord;
-typedef struct { u8 p0[0x48]; s32 unlockBits; } UnlockState;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s32 size;
+    /* 0x14 */ u8 unk_14[0xC];
+    /* 0x20 */ u8 name[0x20];
+} CardDirectoryEntry;
+typedef struct {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ s32 size;
+    /* 0x08 */ u8 payload[0x40];
+} SaveRecord;
 extern CardWorker mp_memcard_block_short;
-extern UnlockState mp_card_unlock_state;
+extern struct MpCardUnlockState mp_card_unlock_state;
 extern CardDirectoryEntry mp_card_directory_entries[];
 extern u8 mp_card_entry_name[];
 extern char mp_card_directory_short[], mp_card_search_path_short[], mp_card_icon_info_path_short[], mp_icon_metadata_filename[], mp_card_icon_path_short[], mp_icon_image_filename[], mp_card_padding_path_short[];
@@ -76,8 +103,10 @@ extern s32 mp_validate_save_block();
 extern void mp_read_slot_summary();
 extern s32 mp_unpack_save_block();
 
-/* mp_update_memory_cards: Poll one outstanding card command or advance the card worker. Probe
-   both ports, dispatch queued requests and report file, format and save errors to the dialog. */
+/*
+ * Poll one outstanding card command or advance the card worker. Probe both ports, dispatch queued
+ * requests and report file, format and save errors to the dialog.
+ */
 void mp_update_memory_cards(void) {
     s32 slotsOrPath[4];
     char path[0x40];
@@ -340,7 +369,7 @@ void mp_update_memory_cards(void) {
             }
             break;
         case 3: {
-            s32 *templateData;
+            struct MpUpdateMemoryRecord *templateData;
             ((s32 (*)())mp_card_scratch_buffer)(mp_disc_directory_short.templateSectors << 11, &templateData);
             ((void (*)(s32, s32, s32))mp_start_disc_read)((s32)templateData, mp_disc_directory_short.templateSector + mp_disc_directory_short.baseSector, mp_disc_directory_short.templateSectors);
             mp_memcard_block_short.step = 4;
@@ -366,18 +395,18 @@ void mp_update_memory_cards(void) {
             break;
         case 6: case 10: case 14: case 18: case 23:
             if (mp_memcard_block_short.commandResult >= 0) {
-                s32 *templateData;
+                struct MpUpdateMemoryRecord *templateData;
                 if (mp_memcard_block_short.file < 0) mp_memcard_block_short.file = mp_memcard_block_short.commandResult;
                 ((s32 (*)())mp_card_scratch_buffer)(mp_disc_directory_short.templateSectors << 11, &templateData);
                 switch (mp_memcard_block_short.step) {
                 case 6:
                     mp_memcard_block_short.transferBytes = 0x3C4;
-                    mp_memcard_block_short.buffer = (s32)templateData + templateData[0];
+                    mp_memcard_block_short.buffer = (s32)templateData + templateData->unk_00;
                     mp_memcard_block_short.clustersUsed++;
                     break;
                 case 10:
-                    mp_memcard_block_short.transferBytes = templateData[3];
-                    mp_memcard_block_short.buffer = (s32)templateData + templateData[2];
+                    mp_memcard_block_short.transferBytes = templateData->transfer_bytes;
+                    mp_memcard_block_short.buffer = (s32)templateData + templateData->unk_08;
                     mp_memcard_block_short.clustersUsed += (mp_memcard_block_short.transferBytes + 0x3FF) >> 10;
                     break;
                 case 23:
@@ -395,7 +424,7 @@ void mp_update_memory_cards(void) {
                     s32 slotOrBytes = mp_save_block_size(mp_save_header_bindings);
                     slotOrBytes += mp_save_block_size(mp_save_entry_bindings) * 0x25;
                     mp_memcard_block_short.transferBytes = slotOrBytes + 8;
-                    mp_memcard_block_short.buffer = (s32)templateData + templateData[4];
+                    mp_memcard_block_short.buffer = (s32)templateData + templateData->unk_10;
                     mp_memcard_block_short.clustersUsed += (mp_memcard_block_short.transferBytes + 0x3FF) >> 10;
                     break;
                 }
@@ -800,7 +829,7 @@ void mp_update_memory_cards(void) {
         }
         break;
     case 17: {
-        s32 *templateData;
+        struct MpUpdateMemoryRecord *templateData;
         ((s32 (*)())mp_card_scratch_buffer)(mp_disc_directory_short.templateSectors << 11, &templateData);
         ((void (*)(s32, s32, s32))mp_start_disc_read)((s32)templateData, mp_disc_directory_short.templateSector + mp_disc_directory_short.baseSector, mp_disc_directory_short.templateSectors);
         mp_memcard_block_short.step = 0x12;
@@ -809,10 +838,10 @@ void mp_update_memory_cards(void) {
     }
     case 18:
         if (mp_disc_read_state[0] == 0) {
-            s32 *templateData;
+            struct MpUpdateMemoryRecord *templateData;
             ((s32 (*)())mp_card_scratch_buffer)(mp_disc_directory_short.templateSectors << 11, &templateData);
             mp_memcard_block_short.step = 0x13;
-            mp_memcard_block_short.buffer = (s32)templateData + templateData[4];
+            mp_memcard_block_short.buffer = (s32)templateData + templateData->unk_10;
         }
         mp_memcard_block_short.busy = 0;
         break;
@@ -1076,9 +1105,9 @@ void mp_update_memory_cards(void) {
                 record = (SaveRecord *)(mp_unlock_record_buffer + 8);
                 while (record->type != -1) {
                     if (record->type == 10) {
-                        mp_card_unlock_state.unlockBits |= 0x40;
+                        mp_card_unlock_state.unlock_bits |= 0x40;
                         if (record->payload[0x1F] != 0) {
-                            mp_card_unlock_state.unlockBits |= 1;
+                            mp_card_unlock_state.unlock_bits |= 1;
                             mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++;
                         }
                         break;
@@ -1131,13 +1160,13 @@ void mp_update_memory_cards(void) {
                 record = (SaveRecord *)(mp_unlock_record_buffer + 8);
                 while (record->type != -1) {
                     if (record->type == 10) {
-                        u8 *payload = record->payload;
-                        mp_card_unlock_state.unlockBits |= 0x80;
-                        if (payload[0x29] != 0) { mp_card_unlock_state.unlockBits |= 2; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
-                        if (payload[0x1D] != 0) { mp_card_unlock_state.unlockBits |= 4; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
-                        if (payload[0x25] != 0) { mp_card_unlock_state.unlockBits |= 8; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
-                        if (payload[0x2D] != 0) { mp_card_unlock_state.unlockBits |= 0x10; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
-                        if (payload[0x1C] != 0) { mp_card_unlock_state.unlockBits |= 0x20; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
+                        struct MpUpdateMemoryPayload *payload = record->payload;
+                        mp_card_unlock_state.unlock_bits |= 0x80;
+                        if (payload->unk_29 != 0) { mp_card_unlock_state.unlock_bits |= 2; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
+                        if (payload->unk_1D != 0) { mp_card_unlock_state.unlock_bits |= 4; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
+                        if (payload->unk_25 != 0) { mp_card_unlock_state.unlock_bits |= 8; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
+                        if (payload->unk_2D != 0) { mp_card_unlock_state.unlock_bits |= 0x10; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
+                        if (payload->unk_1C != 0) { mp_card_unlock_state.unlock_bits |= 0x20; mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++; }
                         break;
                     }
                     record = (SaveRecord *)((u8 *)record + ((record->size + 3) / 4 * 4 + 8));

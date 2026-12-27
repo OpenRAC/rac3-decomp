@@ -19,9 +19,10 @@ extern void voice_adjust_spectrum(f32 *, f32 *, f32);
 extern void voice_shift_spectrum(f32 *, s16, s16, f32 *, f32);
 
 /* localdecomp:start voice_rebuild_spectrum */
-/* voice_rebuild_spectrum: Reconstruct 65 levels and phases in work from gain and the angles in
- * src. Remap frequencies using scale and offset from start onward. reserved0 and reserved1 are
- * unused. */
+/*
+ * Reconstruct 65 levels and phases in work from gain and the angles in src. Remap frequencies
+ * using scale and offset from start onward. reserved0 and reserved1 are unused.
+ */
 void voice_rebuild_spectrum(f32 gain, f32 *src, f32 *work, f32 scale, s16 offset, s16 start,
                    s32 reserved0, s32 reserved1)
 {
@@ -49,7 +50,7 @@ void voice_rebuild_spectrum(f32 gain, f32 *src, f32 *work, f32 scale, s16 offset
     work = reflection + 12;
     voice_build_cepstrum(coeff, gain, work);
     func_00184FF8((void *)0x11004000, work, 44 * sizeof(f32));
-    runVoiceMicroprogram(((s32)D_000007B0 - (s32)D_00000000) >> 3);
+    runVoiceMicroprogram((D_000007B0 - D_00000000) >> 3);
     func_00185108(real, (void *)0x11004000, 256);
     func_00185108(imag, (void *)0x11004400, 256);
     voice_unpack_real_spectrum(real, imag, 64);
@@ -71,8 +72,7 @@ __asm__(".extern voice_decode_fourth_book, 32");
 __asm__(".extern voice_decode_simple_books, 8");
 
 /* localdecomp:start voice_reflection_to_predictor */
-/* voice_reflection_to_predictor: Expand 12 reflection factors into the order-12 predictor in
- * coeff. */
+/* Expand 12 reflection factors into the order-12 predictor in coeff. */
 void voice_reflection_to_predictor(f32 *reflection, f32 *coeff)
 {
     f32 scratch[13];
@@ -100,7 +100,7 @@ void voice_reflection_to_predictor(f32 *reflection, f32 *coeff)
 extern const f32 *voice_aux_table_dest;
 
 /* localdecomp:start voice_build_cepstrum */
-/* voice_build_cepstrum: Generate 44 weighted cepstral terms in out from predictor coeff and gain. */
+/* Generate 44 weighted cepstral terms in out from predictor coeff and gain. */
 void voice_build_cepstrum(const f32 *coeff, f32 gain, f32 *out)
 {
     s32 order = 12;
@@ -130,8 +130,10 @@ void voice_build_cepstrum(const f32 *coeff, f32 gain, f32 *out)
 /* localdecomp:end voice_build_cepstrum */
 
 /* localdecomp:start voice_shift_spectrum */
-/* voice_shift_spectrum: Resample bins from start with scale and offset into work. Restore the
- * original mean across all 65 bins. */
+/*
+ * Resample bins from start with scale and offset into work. Restore the original mean across all
+ * 65 bins.
+ */
 void voice_shift_spectrum(f32 *bins, s16 offset, s16 start, f32 *work, f32 scale)
 {
     f32 sum = 0.0f;
@@ -165,8 +167,7 @@ void voice_shift_spectrum(f32 *bins, s16 offset, s16 start, f32 *work, f32 scale
 /* localdecomp:end voice_shift_spectrum */
 
 /* localdecomp:start voice_read_bits */
-/* voice_read_bits: Extract width bits into out from the circular stream, updating its byte and
- * bit cursors. */
+/* Extract width bits into out from the circular stream, updating its byte and bit cursors. */
 void voice_read_bits(BitStream *stream, u8 *out, s32 width)
 {
     s32 mask = (1 << width) - 1;
@@ -200,16 +201,16 @@ void voice_read_bits(BitStream *stream, u8 *out, s32 width)
 /* localdecomp:end voice_read_bits */
 
 extern s32 voice_vu_mode;
-extern const f32 voice_angle_scale;
 extern f32 *voice_cosine_table;
 extern f32 *voice_sine_table;
-extern void *func_00184F30(void *, s32, s32);
 extern void voice_vu_inverse_fft(f32 *, f32 *, s32);
 extern void voice_inverse_real_fft(f32 *, f32 *, s32);
 
 /* localdecomp:start voice_mix_harmonics */
-/* voice_mix_harmonics: Combine the three synths at their respective steps and harmonic counts.
- * Invert the spectrum and crossfade 80 samples into output using length to set the ramp. */
+/*
+ * Combine the three synths at their respective steps and harmonic counts. Invert the spectrum and
+ * crossfade 80 samples into output using length to set the ramp.
+ */
 void voice_mix_harmonics(f32 stepA, s32 countA, f32 stepB, s32 countB, f32 stepC, s32 countC,
                    s32 length, s16 *output, VoiceSynth *synthA, VoiceSynth *synthB, VoiceSynth *synthC)
 {
@@ -324,8 +325,10 @@ extern SimpleBook *voice_decode_simple_books[2];
 extern void voice_decode_pair(Codebook **, s32, s32 *, f32 *);
 
 /* localdecomp:start voice_decode_spectrum */
-/* voice_decode_spectrum: Reconstruct count coefficients in dst from indices using work and the
- * predictors selected by strength. */
+/*
+ * Reconstruct count coefficients in dst from indices using work and the predictors selected by
+ * strength.
+ */
 void voice_decode_spectrum(s32 *indices, f32 *dst, s32 count, f32 *work, f32 strength)
 {
     struct {
@@ -384,8 +387,10 @@ void voice_decode_spectrum(s32 *indices, f32 *dst, s32 count, f32 *work, f32 str
 LINKER_REMNANT("asm/mp_core/remnants", func_0018C8E0);
 
 /* localdecomp:start voice_decode_pair */
-/* voice_decode_pair: Decode coarse and fine codes with books at index. Undo the fine rotation and
- * write the reconstructed pair to out. */
+/*
+ * Decode coarse and fine codes with books at index. Undo the fine rotation and write the
+ * reconstructed pair to out.
+ */
 void voice_decode_pair(Codebook **books, s32 index, s32 *codes, f32 *out)
 {
     f32 residual[2];
@@ -431,8 +436,10 @@ __asm__(".extern voice_noise_gain_bands, 20");
 __asm__(".extern voice_noise_gain_offsets, 24");
 
 /* localdecomp:start voice_interpolate_harmonics */
-/* voice_interpolate_harmonics: Sample count harmonics at spacing in work. Blend levels and phases
- * with prevLevel and prevPhase by blend and add gain from split onward. step is unused. */
+/*
+ * Sample count harmonics at spacing in work. Blend levels and phases with prevLevel and prevPhase
+ * by blend and add gain from split onward. step is unused.
+ */
 void voice_interpolate_harmonics(s32 count, s32 split, f32 gain, f32 *work, f32 *levels, f32 *prevLevel, f32 *phases,
                    f32 *prevPhase, f32 spacing, f32 step, f32 blend)
 {
@@ -478,8 +485,10 @@ extern void voice_make_harmonics(SynthPhase *, s16 *, f32 *, f32 *, f32 *, f32 *
                           s32 *, f32, f32, f32, f32 *, s32 *);
 
 /* localdecomp:start voice_advance_synth */
-/* voice_advance_synth: Use frame and state to prepare the next 80 samples for output. Advance
- * position and report harmonic spacing and count. */
+/*
+ * Use frame and state to prepare the next 80 samples for output. Advance position and report
+ * harmonic spacing and count.
+ */
 void voice_advance_synth(VoiceSynth *state, f32 *frame, s16 *output, s32 *position, f32 *spacing, s32 *count)
 {
     f32 length = state->duration * 160.0f;
@@ -506,7 +515,6 @@ void voice_advance_synth(VoiceSynth *state, f32 *frame, s16 *output, s32 *positi
 
 extern f32 voice_phase_seeds[3][4];
 extern f32 voice_noise_gain(f32, f32);
-extern void *func_00184F30(void *, s32, s32);
 extern void voice_interpolate_harmonics(s32, s32, f32, f32 *, f32 *, f32 *, f32 *, f32 *, f32, f32, f32);
 extern void voice_advance_phase(SynthPhase *, f32 *, s32, f32);
 extern void voice_phase_harmonics(s32, f32 *, f32 *, f32, f32);
@@ -515,9 +523,11 @@ extern void func_00185180(f32 *, f32 *, f32 *, f32);
 extern void voice_limit_levels(s32, f32 *);
 
 /* localdecomp:start voice_make_harmonics */
-/* voice_make_harmonics: Use period, strength and time to blend work with prevLevel and prevPhase.
- * Advance state, fill phases and levels for voice and return spacing and count via frequency and
- * size. output is unused. */
+/*
+ * Use period, strength and time to blend work with prevLevel and prevPhase. Advance state, fill
+ * phases and levels for voice and return spacing and count via frequency and size. output is
+ * unused.
+ */
 void voice_make_harmonics(SynthPhase *state, s16 *output, f32 *work, f32 *prevLevel, f32 *prevPhase,
                    f32 *phases, f32 *levels, s32 *voice, f32 period, f32 strength, f32 time,
                    f32 *frequency, s32 *size)
@@ -567,8 +577,7 @@ extern f32 voice_noise_gain_offsets[6];
 extern f32 func_00184C40(f32);
 
 /* localdecomp:start voice_noise_gain */
-/* voice_noise_gain: Select a band from period and return the noise gain adjusted by harmonic
- * spacing. */
+/* Select a band from period and return the noise gain adjusted by harmonic spacing. */
 f32 voice_noise_gain(f32 period, f32 spacing)
 {
     s32 band;
@@ -583,8 +592,10 @@ f32 voice_noise_gain(f32 period, f32 spacing)
 /* localdecomp:end voice_noise_gain */
 
 /* localdecomp:start voice_advance_phase */
-/* voice_advance_phase: Integrate frequency over length samples using the previous frequency in
- * state. Wrap to the nearest turn and store angle. */
+/*
+ * Integrate frequency over length samples using the previous frequency in state. Wrap to the
+ * nearest turn and store angle.
+ */
 void voice_advance_phase(SynthPhase *state, f32 *angle, s32 length, f32 frequency)
 {
     f32 phase = state->angle + (frequency + state->frequency) * 0.00613592332f * length;
@@ -601,8 +612,7 @@ void voice_advance_phase(SynthPhase *state, f32 *angle, s32 length, f32 frequenc
 extern void *(*voice_allocate)(s32, s32);
 
 /* localdecomp:start voice_create_synth_phase */
-/* voice_create_synth_phase: Allocate phase history in out with frequency 5. Return 0 or 1 on
- * failure. */
+/* Allocate phase history in out with frequency 5. Return 0 or 1 on failure. */
 s32 voice_create_synth_phase(SynthPhase **out)
 {
     SynthPhase *state;
@@ -626,7 +636,7 @@ s32 voice_create_synth_phase(SynthPhase **out)
 extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_free_synth_phase */
-/* voice_free_synth_phase: Release the phase tracker at data and clear the pointer. */
+/* Release the phase tracker at data and clear the pointer. */
 void voice_free_synth_phase(void **data) {
     if (*data) {
         voice_release(*data);
@@ -640,8 +650,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0018D118);
 extern f32 func_00184C60(f32);
 
 /* localdecomp:start voice_phase_harmonics */
-/* voice_phase_harmonics: Advance count phases by multiples of step with a period-dependent offset
- * and expand logarithmic levels. */
+/*
+ * Advance count phases by multiples of step with a period-dependent offset and expand logarithmic
+ * levels.
+ */
 void voice_phase_harmonics(s32 count, f32 *phases, f32 *levels, f32 step, f32 period)
 {
     s32 start = (s32)(period * 0.1875f);
@@ -664,8 +676,10 @@ void voice_phase_harmonics(s32 count, f32 *phases, f32 *levels, f32 step, f32 pe
 /* localdecomp:end voice_phase_harmonics */
 
 /* localdecomp:start voice_expand_harmonics */
-/* voice_expand_harmonics: Expand count levels and phases backward by factor to outputCount.
- * Repeat noisy bins at and above split and insert zeros below it. */
+/*
+ * Expand count levels and phases backward by factor to outputCount. Repeat noisy bins at and above
+ * split and insert zeros below it.
+ */
 void voice_expand_harmonics(s32 outputCount, s32 count, s32 factor, f32 *phases, f32 *levels, s32 split)
 {
     s32 writeIndex = outputCount - 1;
@@ -691,8 +705,7 @@ void voice_expand_harmonics(s32 outputCount, s32 count, s32 factor, f32 *phases,
 /* localdecomp:end voice_expand_harmonics */
 
 /* localdecomp:start voice_limit_levels */
-/* voice_limit_levels: Scale count levels together if their sum would exceed the signed sample
- * maximum. */
+/* Scale count levels together if their sum would exceed the signed sample maximum. */
 void voice_limit_levels(s32 count, f32 *levels)
 {
     f32 factor = 1.0f;

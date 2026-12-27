@@ -2,15 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/shared_ui_records.h"
+#include "structs/globals_ui.h"
 
-typedef struct {
-    u8 pad0[0x24];
-    s32 x24;
-    u8 pad28[0x90 - 0x28];
-} HudWidgetSlot;
 
 /* localdecomp:start func_L01_0041BFE8 */
-extern HudWidgetSlot hud_widget_slots_level[];
+extern struct HudWidgetSlotsLevel hud_widget_slots_level[];
 extern s32 D_L01_001DFD00;
 extern s32 D_L01_001DFD04;
 extern u8 *D_L01_001DFD78;
@@ -34,22 +31,22 @@ extern void quick_select_fill_slots(s32);
 void hud_widgets_init(void)
 {
     int *entry = (int *)hud_widget_slots_level;
-    int *fields;
+    struct HudWidgetsFields *fields;
     int i = 0;
 
     D_L01_001DFD00 = 0;
     D_L01_001DFD04 = 0;
     do {
         fields = entry + 9;
-        fields[16] = -1;
-        fields[-1] = 0x10000;
+        fields->unk_40 = -1;
+        ((s32 *)fields)[-1] = 0x10000;
         front_hud_widget_set(i, 0xffff, 0, 0, 0, 0, 1);
         i++;
-        fields[22] = 0;
-        fields[18] = -6;
-        fields[-8] = 0;
-        fields[0] = 0;
-        entry = fields + 27;
+        fields->unk_58 = 0;
+        fields->unk_48 = -6;
+        ((s32 *)fields)[-8] = 0;
+        fields->unk_00 = 0;
+        entry = (s32 *)fields + 27;
     } while (i < 13);
     if (D_L01_001DFD78 == 0) {
         char *file = D_L01_001D68A8;
@@ -89,34 +86,34 @@ extern void hud_link_bank(s32, u8 *);
 
 /* Reads the stashed HUD banks into buffer, unpacks each to dest one after another and links it.
    mode picks the optional ones: bank 3 for 0 or 2, bank 4 for 1 or 2. */
-void func_L01_0041C170(s32 mode, u8 *dest, void *buffer) {
-    if (*(s32 *)(hud_bank_header + 84) != 0) {
-        s32 size = *(s32 *)(hud_bank_header + 84);
-        stash_read(buffer, *(s32 *)(hud_bank_header + 148), 0, hud_bank0_size / 16, 0);
+void load_stashed_hud_banks(s32 mode, u8 *dest, void *buffer) {
+    if (((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->size != 0) {
+        s32 size = ((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->size;
+        stash_read(buffer, ((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->slot, 0, hud_bank0_size / 16, 0);
         wad_decompress(buffer, dest);
         hud_link_bank(0, dest);
         dest += size;
     }
-    if (*(s32 *)(hud_bank_header + 92) != 0) {
-        s32 size = *(s32 *)(hud_bank_header + 92);
-        stash_read(buffer, *(s32 *)(hud_bank_header + 156), 0, hud_bank2_size / 16, 0);
+    if (((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->size2 != 0) {
+        s32 size = ((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->size2;
+        stash_read(buffer, ((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->slot2, 0, hud_bank2_size / 16, 0);
         wad_decompress(buffer, dest);
         hud_link_bank(2, dest);
         dest += size;
     }
     if (mode == 0 || mode == 2) {
-        if (*(s32 *)(hud_bank_header + 96) != 0) {
-            s32 size = *(s32 *)(hud_bank_header + 96);
-            stash_read(buffer, *(s32 *)(hud_bank_header + 160), 0, hud_bank3_size / 16, 0);
+        if (((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->size3 != 0) {
+            s32 size = ((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->size3;
+            stash_read(buffer, ((struct LoadStashedHudBanksHudBankHeader *)hud_bank_header)->slot3, 0, hud_bank3_size / 16, 0);
             wad_decompress(buffer, dest);
             hud_link_bank(3, dest);
             dest += size;
         }
     }
     if ((u32)(mode - 1) < 2) {
-        u8 *banks = *(u8 * volatile *)&hud_bank_header;
-        if (*(s32 *)(banks + 100) != 0) {
-            stash_read(buffer, *(s32 *)(banks + 164), 0, hud_bank4_size / 16, 0);
+        struct LoadStashedHudBanks *banks = *(u8 * volatile *)&hud_bank_header;
+        if (banks->unk_64 != 0) {
+            stash_read(buffer, banks->slot, 0, hud_bank4_size / 16, 0);
             wad_decompress(buffer, dest);
             hud_link_bank(4, dest);
         }

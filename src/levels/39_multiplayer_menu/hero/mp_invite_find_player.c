@@ -4,32 +4,11 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/hero/mp_invite_find_player.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
-typedef struct MpInviteBuddyView {
-    u8 pad0[0x2B1];
-    u8 f2B1;
-    u8 pad1[6];
-    s32 f2B8;
-    s32 f2BC[576];
-    s32 fBBC[1];
-} MpInviteBuddyView;
-
-typedef struct MpInviteClanView {
-    u8 pad0[0xCBC];
-    u8 f_CBC;
-    u8 pad1[7];
-    s32 f_CC4;
-    s32 f_CC8[1];
-    u8 pad2[0x8FC];
-    s32 f_15C8[1];
-} MpInviteClanView;
-
-typedef struct MpInviteRecentView {
-    u8 pad0[0x16CC];
-    s32 f16CC;
-    s32 f16D0[11];
-    s32 f16FC[1];
-} MpInviteRecentView;
 
 /* declared by functions of L39_006A5F30.c, which this file was cut from */
 extern s32 text_get(s32);
@@ -37,33 +16,28 @@ extern void level_sound_play_now(s32, s32, s32);
 extern void mp_invite_send(void *, s32, s32);
 
 /* localdecomp:start func_L39_006A61A0 */
-typedef struct InviteAccountsData {
-    u8 pad0[0x48];
-    s32 accounts;
-} InviteAccountsData;
 
-extern InviteAccountsData *mp_lobby_context_sda;
+extern struct MpLobbyContext *mp_lobby_context_sda;
 extern u8 mp_invite_empty_text[];
 extern s32 mp_menu_manager_61A0;
 extern s32 mp_menu_text_input(s32, u8 *, u8 *, s32, s32, s32, s32);
-extern InviteAccountsData *mp_player_lookup_find_by_name(s32, u8 *);
+extern struct MpLobbyContext *mp_player_lookup_find_by_name(s32, u8 *);
 extern s32 mp_sprintf(u8 *, s32, ...);
 extern void mp_menu_message_box(s32, u8 *, u8 *, s32, s32, f32);
 
-/* mp_invite_find_player: (screen) Ask for a player name and look up its account. Report a
- * failed lookup or try the invitation. */
+/* Ask for a player name and look up its account. Report a failed lookup or try the invitation. */
 void mp_invite_find_player(void *screen) {
     u8 name[0x30];
     u8 notice[0x50];
-    InviteAccountsData *player;
+    struct MpLobbyContext *player;
 
     name[0] = 0;
     level_sound_play_now(4, 0, 0);
     mp_menu_text_input(mp_menu_manager_61A0, mp_invite_empty_text, name, 0, 0x21, 0, 0);
     if (name[0] != 0) {
-        player = mp_player_lookup_find_by_name(mp_lobby_context_sda->accounts, name);
-        if (player != 0 && player->accounts >= 0) {
-            ((void (*)(void *, s32, u8 *))mp_invite_send)(screen, player->accounts, name);
+        player = mp_player_lookup_find_by_name((s32)mp_lobby_context_sda->accounts, name);
+        if (player != 0 && (s32)player->accounts >= 0) {
+            ((void (*)(void *, s32, u8 *))mp_invite_send)(screen, (s32)player->accounts, name);
         } else {
             mp_sprintf(notice, text_get(0x1175), name);
             mp_menu_message_box(mp_menu_manager_61A0, notice, mp_invite_empty_text, 4, 0, 0.6f);
@@ -74,25 +48,14 @@ void mp_invite_find_player(void *screen) {
 
 
 /* localdecomp:start func_L39_006A6290 */
-/* best: 38 diff with the file's flags; 10 diff with --mode S --as ps2as (scheduling only:
- * li 0x56 in $v1 vs $v0, and the order of the last call's argument loads). Under the file's mode,
- * retail's 0.6f is lui/ori/mtc1 but mine is a $gp literal; s4/s5 get swapped too. ee29: 44 diff.
- * The flag test written as one && chain fixed the bnel/sltu shape. */
 typedef struct InvitePresenceData {
     u8 pad0[0x40];
     s32 presence;
 } InvitePresenceData;
 
-typedef struct InviteAccountData {
-    u8 pad0[0x30];
-    u8 *account;
-    u8 pad1[0x14];
-    void *accounts;
-} InviteAccountData;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern InviteAccountData *mp_lobby_context;
-extern u8 mp_invite_empty_text[];
+extern struct MpLobbyContext *mp_lobby_context;
 extern u8 mp_invite_world_id_format[];
 extern u8 mp_invite_short_field_format[];
 extern u8 mp_invite_long_field_format[];
@@ -104,10 +67,11 @@ extern InvitePresenceData *mp_player_lookup_find_by_id(void *, s32);
 extern InvitePresenceData *mp_player_lookup_account_info(void *, s32);
 extern s32 mp_invite_already_present(s32, s32);
 extern void mp_player_lookup_send_private(void *, s32, u8 *, s32);
-extern void mp_menu_message_box(s32, u8 *, u8 *, s32, s32, f32);
 
-/* mp_invite_send: (screen, accountId, name) Check presence and room membership before sending
- * the private invitation. Tell the user whether it was sent. */
+/*
+ * Check presence and room membership before sending the private invitation. Tell the user whether
+ * it was sent. The flag test written as one && chain fixed the bnel/sltu shape.
+ */
 void mp_invite_send(void *screen, s32 accountId, s32 name) {
     u8 invitation[0x40];
     u8 notice[0x50];
@@ -124,8 +88,8 @@ void mp_invite_send(void *screen, s32 accountId, s32 name) {
     /* The leading V identifies an invitation in private chat. */
     invitation[0] = 0x56;
     mp_sprintf(invitation + 1, (s32)mp_invite_world_id_format, worldId);
-    mp_sprintf(invitation + 9, (s32)mp_invite_short_field_format, (s32)D_L39_001A5DCE);
-    mp_sprintf(invitation + 0x19, (s32)mp_invite_long_field_format, (s32)(mp_lobby_context->account + 4));
+    mp_sprintf(invitation + 9, (s32)mp_invite_short_field_format, D_L39_001A5DCE);
+    mp_sprintf(invitation + 0x19, (s32)mp_invite_long_field_format, (s32)(mp_lobby_context->account->unk_04));
     accounts = mp_lobby_context->accounts;
     location = mp_player_lookup_find_by_id(accounts, accountId);
     details = mp_player_lookup_account_info(accounts, accountId);
@@ -145,7 +109,7 @@ void mp_invite_send(void *screen, s32 accountId, s32 name) {
         canInvite = 1;
     }
     if (canInvite) {
-        mp_player_lookup_send_private((void *)mp_lobby_context_sda->accounts, accountId, invitation, 0);
+        mp_player_lookup_send_private(mp_lobby_context_sda->accounts, accountId, invitation, 0);
         mp_sprintf(notice, text_get(0x164A), name);
     } else {
         s32 messageText = text_get(0x1854);
@@ -170,11 +134,6 @@ struct InviteWidget {
     InviteWidgetMethods *methods;
 };
 typedef struct {
-    s32 accountId;
-    s32 name;
-    u8 details[0x20];
-} InviteAccountIdData;
-typedef struct {
     u8 pad0[0x118];
     InviteWidget *recentItem;
     u8 pad11C[0x194];
@@ -187,11 +146,10 @@ typedef struct {
     u8 *recentNames[11];
 } InviteRecentItemData;
 
-extern InviteAccountIdData mp_recent_players[];
-extern void *mp_match_settings_ptr_006A6470;
+extern struct MpRecentPlayers mp_recent_players[];
+extern struct MpMatchSettings *mp_match_settings_ptr_006A6470;
 
-/* mp_invite_refresh_recent: (page) Collect up to eleven recent accounts outside the room and
- * enable the action if any remain. */
+/* Collect up to eleven recent accounts outside the room and enable the action if any remain. */
 void mp_invite_refresh_recent(void *page) {
     InviteRecentItemData *screen = page;
     s32 i;
@@ -207,9 +165,9 @@ void mp_invite_refresh_recent(void *page) {
     screen->requestRecent = 0;
     screen->recentCount = 0;
     for (i = 0; i < 11; i++) {
-        if (mp_recent_players[i].accountId >= 0 && mp_invite_already_present((s32)screen, mp_recent_players[i].accountId) == 0) {
-            screen->recentNames[screen->recentCount] = mp_recent_players[i].details;
-            screen->recentIds[screen->recentCount] = mp_recent_players[i].accountId;
+        if (mp_recent_players[i].id >= 0 && mp_invite_already_present((s32)screen, mp_recent_players[i].id) == 0) {
+            screen->recentNames[screen->recentCount] = (&mp_recent_players[i].name);
+            screen->recentIds[screen->recentCount] = mp_recent_players[i].id;
             screen->recentCount++;
         }
     }
@@ -247,10 +205,6 @@ typedef struct {
     InviteHeaderData groups[1];
 } InviteActiveData;
 typedef struct {
-    u8 pad0[0x34];
-    InviteActiveData *buddies;
-} InviteBuddiesData;
-typedef struct {
     u8 pad0[0x110];
     InviteWidget12 *firstItem;
     u8 pad114[0x19C];
@@ -263,12 +217,17 @@ typedef struct {
     u8 *buddyLabels[1];
 } InviteScreen;
 
-extern void *mp_match_settings_ptr_006A65B8;
+extern struct MpMatchSettings *mp_match_settings_ptr_006A65B8;
 extern void mp_buddies_request(void *);
 extern void mp_strncpy(s32, s32, s32);
 
-/* mp_invite_refresh_buddies: (page) Request the buddy list and copy up to 64 eligible names
- * when its revision changes. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 account_id;
+} MpInviteFindPlayerRecord;
+
+
+/* Request the buddy list and copy up to 64 eligible names when its revision changes. */
 void mp_invite_refresh_buddies(void *page) {
     InviteScreen *screen = page;
     InviteActiveData *buddies;
@@ -278,7 +237,7 @@ void mp_invite_refresh_buddies(void *page) {
     s32 eligible;
     u8 *record;
 
-    buddies = ((InviteBuddiesData *)mp_lobby_context)->buddies;
+    buddies = ((struct MpLobbyContext *)mp_lobby_context)->buddies;
     group = 0;
     if (buddies->active != 0 && buddies->currentGroup >= 0) {
         group = &buddies->groups[buddies->currentGroup];
@@ -304,10 +263,10 @@ void mp_invite_refresh_buddies(void *page) {
                 eligible = 0;
                 for (i = 0; i < screen->buddyCount; i++) {
                     record = group->list[i];
-                    if (mp_invite_already_present((s32)screen, *(s32 *)(record + 0x1C)) == 0) {
+                    if (mp_invite_already_present((s32)screen, ((MpInviteFindPlayerRecord *)record)->account_id) == 0) {
                         ((u8 *(*)(s32, s32, s32))mp_strncpy)((s32)screen->buddyLabels[eligible], (s32)(record + 0x20), 0x20);
                         screen->buddyLabels[eligible][0x1F] = 0;
-                        screen->buddyIds[eligible] = *(s32 *)(record + 0x1C);
+                        screen->buddyIds[eligible] = ((MpInviteFindPlayerRecord *)record)->account_id;
                         eligible++;
                     }
                 }
@@ -334,11 +293,6 @@ struct InviteWidget18 {
     InviteWidgetMethods17 *methods;
 };
 typedef struct {
-    s32 header;
-    s32 count;
-    u8 **list;
-} InviteHeaderData19;
-typedef struct {
     s32 clanId;
     u8 pad4[0x3B0];
     u8 available;
@@ -348,12 +302,8 @@ typedef struct {
     u8 pad3BD[7];
     s32 revision;
     u8 pad3C8[4];
-    InviteHeaderData19 groups[1];
+    InviteHeaderData groups[1];
 } InviteClanIdData;
-typedef struct {
-    u8 pad0[0x38];
-    InviteClanIdData *clan;
-} InviteClanData;
 typedef struct {
     u8 pad0[0x114];
     InviteWidget18 *clanItem;
@@ -366,22 +316,23 @@ typedef struct {
     u8 *memberNames[1];
 } InviteClanItemData;
 
-extern void *mp_match_settings_ptr_006A6778;
+extern struct MpMatchSettings *mp_match_settings_ptr_006A6778;
 extern s32 mp_clan_request_members(void *);
-extern void mp_strncpy(s32, s32, s32);
 
-/* mp_invite_refresh_clan: (page) Refresh clan members and omit accounts already in the room.
- * Disable the action when the list is empty. */
+/*
+ * Refresh clan members and omit accounts already in the room. Disable the action when the list is
+ * empty.
+ */
 void mp_invite_refresh_clan(void *page) {
     InviteClanItemData *screen = page;
     InviteClanIdData *clan;
-    InviteHeaderData19 *group;
+    InviteHeaderData *group;
     s32 limit;
     s32 i;
     s32 eligible;
     u8 *record;
 
-    clan = ((InviteClanData *)mp_lobby_context)->clan;
+    clan = ((struct MpLobbyContext *)mp_lobby_context)->clan;
     group = 0;
     if (clan->available != 0 && clan->currentGroup >= 0) {
         group = &clan->groups[clan->currentGroup];
@@ -407,10 +358,10 @@ void mp_invite_refresh_clan(void *page) {
                 eligible = 0;
                 for (i = 0; i < screen->memberCount; i++) {
                     record = group->list[i];
-                    if (mp_invite_already_present((s32)screen, *(s32 *)(record + 0x1C)) == 0) {
+                    if (mp_invite_already_present((s32)screen, ((MpInviteFindPlayerRecord *)record)->account_id) == 0) {
                         ((u8 *(*)(s32, s32, s32))mp_strncpy)((s32)screen->memberNames[eligible], (s32)(record + 0x20), 0x20);
                         screen->memberNames[eligible][0x1F] = 0;
-                        screen->memberIds[eligible] = *(s32 *)(record + 0x1C);
+                        screen->memberIds[eligible] = ((MpInviteFindPlayerRecord *)record)->account_id;
                         eligible++;
                     }
                 }
@@ -427,18 +378,15 @@ void mp_invite_refresh_clan(void *page) {
 /* localdecomp:end func_L39_006A6778 */
 
 /* localdecomp:start func_L39_006A6938 */
-typedef struct { u8 pad0[0xE0]; s16 clientIds[8]; u8 pad1[0x150 - 0xF0]; s32 accountIds[8]; } InviteClientIdsData;
-typedef struct { u8 pad0[0x34]; s32 accountId; } InviteAccountIdData24;
-extern InviteClientIdsData *mp_match_settings_ptr_006A6938;
-extern InviteAccountIdData24 mp_network_state;
+extern struct MpMatchSettings *mp_match_settings_ptr_006A6938;
+extern struct MpNetworkState mp_network_state;
 
-/* mp_invite_already_present: (unused, accountId) Return 1 for an occupied slot with this
- * account or the console's own account, otherwise 0. */
+/* Return 1 for an occupied slot with this account or the console's own account, otherwise 0. */
 s32 mp_invite_already_present(s32 unused, s32 accountId)
 {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (mp_match_settings_ptr_006A6938->clientIds[i] >= 0 && (mp_match_settings_ptr_006A6938->accountIds[i] == accountId || mp_network_state.accountId == accountId)) {
+        if (mp_match_settings_ptr_006A6938->clients[i] >= 0 && (mp_match_settings_ptr_006A6938->account_ids[i] == accountId || mp_network_state.account == accountId)) {
             return 1;
         }
     }
@@ -499,10 +447,9 @@ extern const f32 mp_results_row_layout[13];
 extern u8 mp_results_methods[];
 extern void mp_menu_init(void *);
 extern void mp_menu_item_init(u8 *, s32, f32, f32, f32, f32);
-extern void mp_strncpy(s32, s32, s32);
 extern void mp_menu_build_items(void *, void *);
 
-/* set_006A69C0: (item, text, x, y, width, height) Prepare the item description. */
+/* Prepare the item description. */
 static __inline__ void set_006A69C0(ResultsLabel *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     if (text != 0) {
         mp_strncpy((s32)item->label, (s32)text, 0x4F);
@@ -522,13 +469,13 @@ static __inline__ void set_006A69C0(ResultsLabel *item, u8 *text, f32 x, f32 y, 
     item->base.bounds[3] = height;
 }
 
-/* lab_006A69C0: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void lab_006A69C0(ResultsItem *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init((u8 *)item, (s32)text, x, y, width, height);
 }
 
-/* L7_init_006A69C0: (item, text, x, y, width, height) Prepare the text display description. */
+/* Prepare the text display description. */
 static __inline__ void L7_init_006A69C0(ResultsLabel *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006A69C0(&item->base, text, x, y, width, height);
     item->base.type = 7;
@@ -540,14 +487,13 @@ static __inline__ void L7_init_006A69C0(ResultsLabel *item, u8 *text, f32 x, f32
     }
 }
 
-/* L1_init_006A69C0: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void L1_init_006A69C0(ResultsData *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006A69C0(&item->base, text, x, y, width, height);
     item->base.type = 1;
 }
 
-/* L4_init_006A69C0: (item, text, x, y, width, height, selection) Prepare the image panel
- * description. */
+/* Prepare the image panel description. */
 static __inline__ void L4_init_006A69C0(ResultsLabel28 *item, u8 *text, f32 x, f32 y, f32 width, f32 height, s32 selection) {
     lab_006A69C0(&item->base, text, x, y, width, height);
     item->base.type = 4;
@@ -555,7 +501,7 @@ static __inline__ void L4_init_006A69C0(ResultsLabel28 *item, u8 *text, f32 x, f
     item->textMode = 0;
 }
 
-/* R_init_006A69C0: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void R_init_006A69C0(ResultsPage *page) {
     lab_006A69C0(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -566,7 +512,7 @@ static __inline__ void R_init_006A69C0(ResultsPage *page) {
     page->base.bounds[3] = 1.0f;
 }
 
-/* H_init_006A69C0: (item, text, x, y, width, height) Prepare the image cell description. */
+/* Prepare the image cell description. */
 static __inline__ void H_init_006A69C0(ResultsIcon *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
     lab_006A69C0(&item->base, text, x, y, width, height);
     item->base.type = 12;
@@ -587,8 +533,10 @@ typedef struct ResultsWidget {
     u8 itemData[1];
 } ResultsWidget;
 
-/* mp_results_init: (screen) Screen 18 (Game Over). Build the results table with five headings,
- * eight player rows and team bars. Return the initialized screen. */
+/*
+ * Screen 18 (Game Over). Build the results table with five headings, eight player rows and team
+ * bars. Return the initialized screen.
+ */
 void *mp_results_init(ResultsWidget *const screen) {
     ResultsPage root;
     ResultsLabel title;
@@ -667,29 +615,23 @@ LINKER_REMNANT("asm/levels", func_L39_006A6F98);
 
 /* localdecomp:start func_L39_006A6FA0 */
 /* Retail stores `mp_results_methods` at object+0x60 and tail-calls-like `mp_menu_destroy`; see the report. */
-extern u8 mp_results_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
-/* mp_results_destroy: (screen, flags) Restore the Game Over method table and call the base
- * destructor with the supplied flags. */
+/* Restore the Game Over method table and call the base destructor with the supplied flags. */
 void mp_results_destroy(void *screen, s32 flags)
 {
-    u8 *base = (u8 *)screen;
-    *(void **)(base + 0x60) = mp_results_methods;
+    struct MpErrorDialogScreen2 *base = screen;
+    base->unk_60 = mp_results_methods;
     mp_menu_destroy(base, flags);
 }
 /* localdecomp:end func_L39_006A6FA0 */
 
 /* localdecomp:start func_L39_006A6FC8 */
-typedef struct ResultsKillsData {
-    s16 kills;
-    s16 deaths;
-} ResultsKillsData;
 
 typedef struct ResultsTeamsData {
     u8 pad0[0x120];
     s32 teams[8];
-    ResultsKillsData stats[8];
+    struct MpResultsBlockCombat stats[8];
     u8 pad160[0x48];
     s32 winningTeam;
     u8 pad1AC[0xC];
@@ -698,10 +640,6 @@ typedef struct ResultsTeamsData {
     s32 mode;
 } ResultsTeamsData;
 
-typedef struct ResultsTeamPlayData {
-    u8 pad0[0x19D];
-    s8 teamPlay;
-} ResultsTeamPlayData;
 
 typedef struct ResultsScreen {
     u8 pad0[0x2A8];
@@ -709,12 +647,13 @@ typedef struct ResultsScreen {
 } ResultsScreen;
 
 extern ResultsTeamsData mp_results_block;
-extern ResultsTeamPlayData *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 extern s32 mp_strlen(u8 *);
 
-/* mp_results_out_of_order: (page, first, second) Return 1 if the second slot ranks ahead. Put
- * empty names last, then favor the winning team, net kills and fewer deaths. Return 0 to keep
- * the order. */
+/*
+ * Return 1 if the second slot ranks ahead. Put empty names last, then favor the winning team, net
+ * kills and fewer deaths. Return 0 to keep the order.
+ */
 s32 mp_results_out_of_order(void *page, s32 first, s32 second) {
     ResultsScreen *screen = page;
     s32 firstScore;
@@ -735,7 +674,7 @@ s32 mp_results_out_of_order(void *page, s32 first, s32 second) {
     secondScore = mp_results_block.stats[second].kills - mp_results_block.suicides[second];
     firstDeaths = mp_results_block.stats[first].deaths;
     secondDeaths = mp_results_block.stats[second].deaths;
-    if (mp_results_block.winningTeam == -1 || (mp_results_block.mode == 2 && mp_match_settings_ptr->teamPlay == 0)) {
+    if (mp_results_block.winningTeam == -1 || (mp_results_block.mode == 2 && mp_match_settings_ptr->options.team_play == 0)) {
         /* The displayed score subtracts suicides. Fewer deaths break ties. */
         if (firstScore < secondScore) {
             return 1;
@@ -779,12 +718,10 @@ typedef struct ResultsScreen38 {
     s32 order[8];
 } ResultsScreen38;
 
-extern ResultsTeamsData mp_results_block;
 extern void mp_strcpy(u8 *, u8 *);
 extern s32 mp_results_out_of_order(void *, s32, s32);
 
-/* mp_results_sort: (screen) Fill the eight name slots and sort their indices for the
- * scoreboard. */
+/* Fill the eight name slots and sort their indices for the scoreboard. */
 void mp_results_sort(ResultsScreen38 *screen) {
     s32 i;
     s32 j;
@@ -813,8 +750,7 @@ void mp_results_sort(ResultsScreen38 *screen) {
 /* localdecomp:end func_L39_006A7178 */
 
 /* localdecomp:start func_L39_006A72B0 */
-typedef struct { u8 pad0[0x170]; s32 offline; } ResultsOfflineData;
-extern ResultsOfflineData mp_network_state_006A72B0;
+extern struct MpNetworkState mp_network_state_006A72B0;
 extern u8 career_flag_slot_mp;
 extern u8 career_second_stat_slot_mp;
 extern u8 mp_scrambled_stat_store;
@@ -828,11 +764,13 @@ extern void mp_skill_finish_match(void);
 extern void voice_set_team_route(s32);
 extern void net_request_player_report(void);
 
-/* mp_results_open: (screen) Screen 18 (Game Over). Populate the scores, process online career
- * stats and clear pending rematch ids. */
-void mp_results_open(u8 *screen) {
+/*
+ * Screen 18 (Game Over). Populate the scores, process online career stats and clear pending
+ * rematch ids.
+ */
+void mp_results_open(struct MpResultsPage *screen) {
     u8 statBytes[8];
-    ResultsOfflineData *network;
+    struct MpNetworkState *network;
     u32 statAddress;
     u32 firstWord;
     u32 secondWord;
@@ -902,9 +840,9 @@ void mp_results_open(u8 *screen) {
         }
         net_request_player_report();
     }
-    *(s32 *)(screen + 0x48C) = 0;
-    *(s32 *)(screen + 0x478) = -1;
-    *(s32 *)(screen + 0x47C) = -1;
-    *(s32 *)(screen + 0x470) = -1;
+    screen->unk_48C = 0;
+    screen->unk_478 = -1;
+    screen->unk_47C = -1;
+    screen->unk_470 = -1;
 }
 /* localdecomp:end func_L39_006A72B0 */

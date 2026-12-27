@@ -4,7 +4,7 @@
 /* localdecomp:start func_L39_004CA2E8 */
 typedef struct { u8 pad[8]; unsigned long key; } SslCipherIdView;
 
-/* ssl_cipher_code_compare: Compare cipher IDs without their version byte. Return -1, zero or 1. */
+/* Compare cipher IDs without their version byte. Return -1, zero or 1. */
 s32 ssl_cipher_code_compare(SslCipherIdView **left, SslCipherIdView **right) {
     unsigned long mask = 0xFFFFFF;
     unsigned long first = (*left)->key;

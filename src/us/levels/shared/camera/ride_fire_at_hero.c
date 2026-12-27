@@ -1,5 +1,6 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_003D2A18 (src/levels/shared/L01_003D0D48.c). */
+#include "structs/shared_camera_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -23,18 +24,21 @@ typedef struct {
     s32 values[4];      /* 0x100 */
 } RideHeroShotVars;
 
-void ride_fire_at_hero(void *obj, void *sv) {
+/* While progress lies between the first and last keys (or the timer is still running), fires at
+   the hero and sets the delay to the next shot, interpolated from the four progress/interval
+   keys. */
+void ride_fire_at_hero_us(void *obj, struct RideFireRecord *sv) {
     RideHeroShotVars *s = sv;
-    extern s32 func_00388398(s32 *);
+    extern s32 timer_tick_us(s32 *);
     s32 i;
 
     if (s->sel == 0) {
         if (s->t < s->times[0]) return;
         if (s->times[3] < s->t) return;
-    } else if (!func_00388398(&s->sel)) {
+    } else if (!timer_tick_us(&s->sel)) {
         return;
     }
-    ride_fire_shot(obj, (u8 *)s, (void *)hero_moby);
+    ride_fire_shot_us(obj, s, hero_moby);
     for (i = 1; i < 4; i++) {
         if (s->t < s->times[i]) {
             f32 lower = s->times[i - 1];

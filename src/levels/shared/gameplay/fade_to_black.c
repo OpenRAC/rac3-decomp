@@ -4,6 +4,10 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/fade_to_black.h"
+#include "vu0.h"
+#include "structs/globals_movie.h"
+#include "structs/gameplay_types.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L39_0058A5D0 */
 __asm__(".extern D_L39_0024B9C8_b, 4");
@@ -105,12 +109,9 @@ void cutscene_prompt_draw_mp(void) {
 /* localdecomp:end func_L39_0058A750 */
 
 /* localdecomp:start func_L39_0058A8B0 */
-typedef struct { s16 start, end, text[7]; } SubtitleRecord;
-typedef struct { u8 pad[0x34]; s32 scene_time; u8 pad38[0x14]; u8 *subtitles; } SubtitleScene;
-extern SubtitleScene scene_player_mp;
+extern struct ScenePlayerMp scene_player_mp;
 extern u8 mp_player_settings[];
-typedef struct { s32 w, h; } SubtitleScreenSize;
-extern SubtitleScreenSize screen_width_l39;
+extern ScreenExtent screen_width_l39;
 extern void font1_draw_centered(s32, s32, unsigned long, u8 *, s32);
 extern void font1_draw_string(s32, s32, s32, u8 *, s32);
 extern void font_set_window_forward(u16 *, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -138,7 +139,7 @@ void subtitles_draw_mp(void) {
     record = (SubtitleRecord *)scene_player_mp.subtitles;
     line_y = 0xD0;
     for (; record < records_end; record++) {
-        time = scene_player_mp.scene_time;
+        time = scene_player_mp.elapsed_frames;
         start_time = (record->start * 5 + 2) / 6;
         if (time < start_time) continue;
         end_time = (record->end * 5 + 2) / 6;
@@ -150,7 +151,7 @@ void subtitles_draw_mp(void) {
             s32 now;
             if (scene_player_mp.subtitles[record->text[language_slot] + 1] != '*') y = screen_width_l39.h - 0xC8;
             else if (mp_player_settings[0xAD]) y = 0x18;
-            now = scene_player_mp.scene_time;
+            now = scene_player_mp.elapsed_frames;
             if ((record->end * 5 + 2) / 6 - now < 0x12)
                 alpha = (s32)((record->end * 5 + 2) / 6 - (long)(now - 1)) << 27;
             else if (now - (record->start * 5 + 2) / 6 < 0x12)
@@ -193,7 +194,6 @@ void subtitles_draw_mp(void) {
 /* localdecomp:end func_L39_0058A8B0 */
 
 /* localdecomp:start func_L39_0058ACE0 */
-typedef int u128_t __attribute__((mode(TI)));
 __asm__(".extern D_L39_0024B9E0_0058ACE0, 4");
 extern s32 letterbox_height_mp_0058ACE0;
 __asm__(".extern D_L39_0024CAD0_0058ACE0, 4");
@@ -204,8 +204,8 @@ extern s32 letterbox_active_mp;
 extern s32 letterbox_height_mp;
 extern s32 letterbox_height_mp_b;
 extern u8 mp_default_full_height_short __attribute__((section(".data")));
-extern u128_t letterbox_state_giftag;
-extern u128_t letterbox_vertex_giftag;
+extern vu0_q letterbox_state_giftag;
+extern vu0_q letterbox_vertex_giftag;
 extern s32 screen_left_fixed;
 extern s32 screen_top_fixed;
 extern s32 letterbox_right_x;
@@ -239,7 +239,7 @@ void letterbox_bars_draw_mp(void) {
     draw_chain_next_mp[3] = 0x50000007;
     p = draw_chain_next_mp;
     draw_chain_next_mp_0058ACE0_b = p + 4;
-    *(u128_t *)(p + 4) = letterbox_state_giftag;
+    *(vu0_q *)&p[4] = letterbox_state_giftag;
     *(short *)draw_chain_next_mp = -0x7FFF;
     packet_longs = (long *)draw_chain_next_mp;
     tmp2 = packet_longs + 2;
@@ -250,19 +250,19 @@ void letterbox_bars_draw_mp(void) {
     tmp = draw_chain_next_mp;
     p = tmp;
     draw_chain_next_mp_0058ACE0_b = p + 4;
-    *(u128_t *)(p + 4) = letterbox_vertex_giftag;
+    *(vu0_q *)&p[4] = letterbox_vertex_giftag;
     *(short *)draw_chain_next_mp = -0x7FF8;
     packet_words = (long *)draw_chain_next_mp;
     n = packet_words + 2;
     draw_chain_next_mp_0058ACE0_b = (u32 *)n;
-    packet_words[2] = (long)screen_left_fixed | ((long)screen_top_fixed << 16) | 0xFFFFF300000000L;
-    n[1] = (long)screen_left_fixed | ((long)(screen_top_fixed + (bar_height << 4)) << 16) | 0xFFFFF300000000L;
-    n[2] = (long)letterbox_right_x | ((long)screen_top_fixed << 16) | 0xFFFFF300000000L;
-    n[3] = (long)letterbox_right_x | ((long)(screen_top_fixed + (bar_height << 4)) << 16) | 0xFFFFF300000000L;
-    n[4] = (long)letterbox_right_x | ((long)letterbox_bottom_y << 16) | 0xFFFFF300000000L;
-    n[5] = (long)letterbox_right_x | ((long)(letterbox_bottom_y - (bar_height << 4)) << 16) | 0xFFFFF300000000L;
-    n[6] = (long)screen_left_fixed | ((long)letterbox_bottom_y << 16) | 0xFFFFF300000000L;
-    n[7] = (long)screen_left_fixed | ((long)(letterbox_bottom_y - (bar_height << 4)) << 16) | 0xFFFFF300000000L;
+    packet_words[2] = screen_left_fixed | ((long)screen_top_fixed << 16) | 0xFFFFF300000000L;
+    n[1] = screen_left_fixed | ((long)(screen_top_fixed + (bar_height << 4)) << 16) | 0xFFFFF300000000L;
+    n[2] = letterbox_right_x | ((long)screen_top_fixed << 16) | 0xFFFFF300000000L;
+    n[3] = letterbox_right_x | ((long)(screen_top_fixed + (bar_height << 4)) << 16) | 0xFFFFF300000000L;
+    n[4] = letterbox_right_x | ((long)letterbox_bottom_y << 16) | 0xFFFFF300000000L;
+    n[5] = letterbox_right_x | ((long)(letterbox_bottom_y - (bar_height << 4)) << 16) | 0xFFFFF300000000L;
+    n[6] = screen_left_fixed | ((long)letterbox_bottom_y << 16) | 0xFFFFF300000000L;
+    n[7] = screen_left_fixed | ((long)(letterbox_bottom_y - (bar_height << 4)) << 16) | 0xFFFFF300000000L;
     draw_chain_next_mp_0058ACE0_b = draw_chain_next_mp + 0x10;
 }
 /* localdecomp:end func_L39_0058ACE0 */

@@ -3,13 +3,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_effects_records.h"
+#include "structs/globals_network.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L19_0030D130 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0030D130;
 
 extern s32 moby_array_end[] __attribute__((section(".sdata")));
 extern s32 frame_counter[] __attribute__((section(".sdata")));
@@ -39,46 +40,46 @@ extern f32 fast_sin(f32);
 extern s32 colour_lerp(s32, s32, f32);
 extern s32 damage_queue_get(void *, s32, s32);
 extern void glint_pieces_spawn(void *, void *, s32, s32, void *, f32, f32, f32, f32, s32, s32, s32);
-extern void func_L01_00451FE0(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern void crate_debris_spawn(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern s32 moby_play_sound(s32, s32, void *);
 extern void moby_set_triggered(void *, s32);
 
 /* Update of a breakable container (the one Gadgebots appear from, probably). While on screen it
    draws itself as glass and pulses its glow; when damaged it shatters into pieces, plays its
    sound and is marked as triggered and hidden. */
-void breakable_container_update(u8 *moby) {
-    V4_0030D130 offset, velocity;
+void breakable_container_update(struct Moby *moby) {
+    vu0_v4 offset, velocity;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if ((s32)moby < moby_array_end[0]) {
-            *(s32 *)(moby + 0x9C) = 15;
+            moby->ray_coll = 15;
             moby_set_state(moby, 3, -1);
         } else {
-            *(u16 *)(moby + 0x7C) = breakable_container_bangle_mask;
+            moby->bangles = breakable_container_bangle_mask;
             moby_set_state(moby, 1, -1);
         }
         break;
     case 1:
-        if (moby[0x31]) {
+        if (moby->in_view) {
             draw_callback2_add(breakable_container_draw, moby);
-            *(s32 *)(moby + 0x78) = colour_lerp(breakable_container_glow_colour_low, breakable_container_glow_colour_high[0],
+            moby->glow_color = colour_lerp(breakable_container_glow_colour_low, breakable_container_glow_colour_high[0],
                 (fast_sin((f32)(frame_counter[0] % 150) / 150.0f * 6.28318f - 3.14159f) + 1.0f) * 0.5f);
         }
         if (damage_queue_get(moby, 0x10000, 0)) {
-            *(u128_t *)&offset = 0;
-            *(u128_t *)&velocity = 0;
+            *(vu0_q *)&offset = 0;
+            *(vu0_q *)&velocity = 0;
             offset.z = 0.5f;
             velocity.z = 0.060000002f;
-            vec_add_ba(&offset, &offset, moby + 0x10);
+            vec_add_ba(&offset, &offset, &moby->position);
             glint_pieces_spawn(moby, &offset, 5, 1, &velocity, 0.333f, 3.0f, 0.5f, 1.0f, 0x504040C0, 0, 180);
-            func_L01_00451FE0(moby, D_L19_001DC5D8, zero_vector, 255, 180, 0, 0, 35, 0, 3,
+            crate_debris_spawn(moby, D_L19_001DC5D8, zero_vector, 255, 180, 0, 0, 35, 0, 3,
                 D_L19_001DC5DC, D_L19_001DC5E0, D_L19_001DC5E4, D_L19_001DC5E8, -1.0f, -1.0f, 1.0f, 1.0f);
             moby_play_sound(0, 0, moby);
-            *(u16 *)(moby + 0x7C) = breakable_container_broken_bangle_mask;
+            moby->bangles = breakable_container_broken_bangle_mask;
             moby_set_triggered(moby, 1);
-            *(s32 *)(moby + 0x9C) = 15;
-            *(u16 *)(moby + 0x34) |= 2;
+            moby->ray_coll = 15;
+            moby->mode_flags |= 2;
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -90,7 +91,7 @@ void breakable_container_update(u8 *moby) {
 #include "vu0.h"
 
 typedef struct {
-    u128_t vertices[4];
+    vu0_q vertices[4];
     u32 colors[4];
     f32 uv[4][2];
     unsigned long zero;
@@ -144,7 +145,7 @@ static __inline__ void TransformPoint_0030D388(f32 *dst, f32 *src, f32 (*m)[4]) 
    units of the camera the texture coordinates are computed per vertex as a reflection; farther
    away fixed ones are used. */
 void breakable_container_draw(void *moby_arg) {
-    u8 *moby = moby_arg;
+    struct Moby *moby = moby_arg;
     ContainerShellQuad quad;
     f32 matrix[3][4] __attribute__((aligned(16)));
     f32 position[4] __attribute__((aligned(16)));
@@ -156,19 +157,19 @@ void breakable_container_draw(void *moby_arg) {
     s32 i;
     f32 scale;
     f32 reflect_length;
-    f32 *camera;
+    struct GameCameraMp *camera;
 
-    scale = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-    vec_set_length(matrix[0], moby + 0xC0, scale);
-    vec_set_length(matrix[1], moby + 0xD0, scale);
-    vec_set_length(matrix[2], moby + 0xE0, scale);
-    position[0] = *(f32 *)(moby + 0x10);
-    position[1] = *(f32 *)(moby + 0x14);
-    position[2] = *(f32 *)(moby + 0x18);
+    scale = moby->scale / moby->pclass->scale;
+    vec_set_length(matrix[0], moby->matrix, scale);
+    vec_set_length(matrix[1], &moby->matrix[1], scale);
+    vec_set_length(matrix[2], &moby->matrix[2], scale);
+    position[0] = moby->position.x;
+    position[1] = moby->position.y;
+    position[2] = moby->position.z;
     position[3] = 1.0f;
     camera_near = 0;
-    camera = (f32 *)game_camera;
-    if (fabs_asm(camera[0x140 / 4] - position[0]) < 16.0f && fabs_asm(camera[0x144 / 4] - *(f32 *)(moby + 0x14)) < 16.0f) {
+    camera = (struct GameCameraMp *)game_camera;
+    if (fabs_asm(camera->x - position[0]) < 16.0f && fabs_asm(camera->y - moby->position.y) < 16.0f) {
         camera_near = 1;
     }
     if (camera_near) {
@@ -194,7 +195,7 @@ void breakable_container_draw(void *moby_arg) {
     }
     quad.texture = fx_tex0(breakable_container_texture);
     quad.prim = 0xFF9000000260L;
-    quad.mode = (long)breakable_container_blend_a | (long)breakable_container_blend_b << 2 | (long)breakable_container_blend_c << 4 |
+    quad.mode = breakable_container_blend_a | (long)breakable_container_blend_b << 2 | (long)breakable_container_blend_c << 4 |
                 (long)breakable_container_blend_d << 6 | (long)breakable_container_blend_fix << 32;
     quad.zero = 0;
     quad.colors[3] = breakable_container_shell_colour;
@@ -213,7 +214,7 @@ void breakable_container_draw(void *moby_arg) {
             s32 j;
             for (j = 0; j < 4; j++, corners += 2) {
                 s16 vertex = corners[0];
-                quad.vertices[j] = *(u128_t *)breakable_container_world_vertices[vertex];
+                quad.vertices[j] = *(vu0_q *)breakable_container_world_vertices[vertex];
                 if (camera_near) {
                     quad.uv[j][0] = breakable_container_reflect_uvs[vertex][0];
                     quad.uv[j][1] = breakable_container_reflect_uvs[vertex][1];

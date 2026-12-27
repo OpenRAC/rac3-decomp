@@ -5,11 +5,9 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/moby_relative_yaw.h"
 #include "vu0.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L01_00451700 */
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec4;
 extern void vec_to_moby_space(s32, Vec4 *, Vec4 *, s32);
 extern f32 fast_atan2(f32, f32);
 /* Returns the yaw of a direction as seen in the moby's frame. */
@@ -22,9 +20,10 @@ f32 moby_relative_yaw(s32 moby, Vec4 *direction, s32 player) {
 /* localdecomp:end func_L01_00451700 */
 
 /* localdecomp:start func_L01_00451738 */
-/* `moby_relative_yaw_abs`: from the staged near miss. Retail's abs.s comes after the ld $ra, where
-   __builtin_fabsf put it before; include/vu0.h's fabs_asm, the game's fabs, is scheduled as
-   retail's. */
+/*
+ * Retail's abs.s comes after the ld $ra, where __builtin_fabsf put it before; include/vu0.h's
+ * fabs_asm, the game's fabs, is scheduled as retail's.
+ */
 extern f32 moby_relative_yaw_00451738(s32, void *, s32);
 
 /* Returns the size of the yaw between the moby's facing and a direction, ignoring the side. */

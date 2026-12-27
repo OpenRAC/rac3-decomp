@@ -2,8 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_VIDEO_DEC_NODATA_CALLBACK_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOVIE_VIDEO_DEC_NODATA_CALLBACK_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
+#undef mem_copy
+#define mem_copy func_11A0B0
 #undef DIntr
 #define DIntr func_124920
 #undef EIntr

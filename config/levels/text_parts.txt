@@ -25,7 +25,7 @@ src/levels/shared/gameplay/pickups/nanotech_holder_draw.c	-O2 -G8 -fopt-stack -m
 src/levels/shared/gameplay/pickups/nanotech_holder_dismiss.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as -mvu0-use-vf0-vf2
 src/levels/shared/weapons/projectile_update_trail_impact.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/levels/shared/weapons/projectile_spawn_trail_impact.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as -mvu0-use-vf0-vf2
-src/levels/shared/L01_00303E30.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
+src/levels/shared/camera/view_anchor_park_moby.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/levels/shared/effects/explosion_l01_dome_spawn.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as -mvu0-use-vf0-vf2
 src/levels/shared/weapons/lava_gun_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/levels/shared/weapons/lava_gun_align_16.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
@@ -167,7 +167,7 @@ src/levels/shared/L01_003A4938.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/enemies/tyhrranoid_saucer_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/rig_update_lean_and_jets.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/levels/01_veldin/enemies/carrier_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L01_003B0F10.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/enemies/carrier_glows_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/01_veldin/enemies/carrier_destroy.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/weapons/galactic_ranger_shot_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/01_veldin/gameplay/veldin_breakable_update_a.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -176,13 +176,13 @@ src/levels/shared/gameplay/challenge_terminal_init.c	-O2 -G8 -fopt-stack -mno-ch
 src/levels/shared/gameplay/challenge_terminal_activate.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/challenge_terminal_reset.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/gameplay/challenge_start.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_003B2DC8.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
+src/levels/shared/weapons/items_refill_ammo_callback.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/gameplay/challenge_terminal_show_help.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/challenge_round_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/gameplay/challenge_round_start.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/challenge_next_round.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/gameplay/challenge_round_enemy_total.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_003B36A8.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/shared/gameplay/challenge_round_succeeded.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/challenge_round_failed.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/challenge_advance_round.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/gameplay/challenge_message_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -258,7 +258,7 @@ src/levels/shared/camera/camera_current_end.c	-O2 -G8 -fopt-stack -mno-check-zer
 src/levels/shared/camera/camera_class_init.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/camera/camera_class_check.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/screen_fade_in_start.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L01_003F55D0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/camera/camera_timed_effect_start.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/camera/camera_mode_index.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mvu0-use-vf0-vf2 @ps2as
 src/levels/shared/gameplay/reticle_markers_clear.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/camera/camera_collider_at.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
@@ -303,13 +303,13 @@ src/levels/shared/gameplay/fast_fmod.c	-O2 -G8 -fopt-stack -mno-check-zero-divis
 src/levels/shared/L01_0040F598.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/bsphere_check_alpha.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_0040F820.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_0040FDE0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/text/font_colour_codes_enable.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/text/text_width_font1.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/text/font_draw_centered_no_shadow.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/text/font_draw_centered_no_shadow_l01.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/text/font_print_scaled_no_shadow.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/text/text_box_draw_unscaled.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_00412D00.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/text/text_box_draw_dark_shadow.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/text/font_fit_scale_thunk.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/camera/fps_cam_init.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/camera/fps_cam_reset.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
@@ -319,7 +319,7 @@ src/levels/shared/render/gfx_frame_texture_copy_send.c	-O2 -G8 -fopt-stack -mno-
 src/levels/shared/render/draw_framebuffer_rect.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/render/overlay_screen_open.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/render/overlay_screen_camera_orbit_fit.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L01_00418C68.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/screen_request_set_3.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/weapons/weapon_level_up.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L01_0041A008.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/popup_queue_reset_veldin.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -338,7 +338,7 @@ src/levels/shared/ui/hud_quad_draw_rotated.c	-O2 -G8 -fopt-stack -mno-check-zero
 src/levels/shared/ui/append_screen_rect_packet.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/quick_select_tap_set.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/quick_select_hold_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L01_00422FE0.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
+src/levels/shared/text/text_screen_enter_callback.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
 src/levels/shared/movie/cutscene_screen_setup.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/levels/shared/movie/cutscene_screen_picture_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
 src/levels/shared/movie/cutscene_screen_noise_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
@@ -373,7 +373,7 @@ src/levels/shared/save/save_screen_set_step_6_copy.c	-O2 -G8 -fopt-stack -mno-ch
 src/levels/shared/save/save_screen_callback_then_step_4.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/save/save_screen_callback_2_then_step_4.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/save/save_screen_set_step_4_copy.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_00432F38.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/shared/save/save_screen_flags_set_2000.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/save/save_screen_is_step_3.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/save/save_screen_set_flag_20.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/hud_box_frame_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -642,7 +642,7 @@ src/levels/shared/ui/menu_1c4_handle_input.c	-O2 -G8 -fopt-stack -mno-check-zero
 src/levels/shared/ui/menu_1c4_show_selected_row.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/menu_1c4_slide_to_previous.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/menu_1c4_load_previous_picture.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_0049E710.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/shared/ui/gui_elements_build_from_table.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/replay_entry_available.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/options_menu_layout_build.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/options_menu_apply.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -715,7 +715,7 @@ src/levels/shared/L01_004C5C48.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/render/gs_alpha_blend_state_add.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/render/gs_memory_save.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/water_tile_find.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L01_004CC418.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
+src/levels/shared/ui/widget_base_destroy.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/L01_004CC598.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/level_gui_behavior_destroy_b.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/gameplay/level_widget_get_position.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -754,7 +754,7 @@ src/levels/shared/ui/hud_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division -
 src/levels/shared/ui/hud_gui_update_message_box_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/ui/hud_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/quick_select_player_block.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
-src/levels/shared/L01_004D2DC8.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
+src/levels/shared/movie/movie_audio_decoder_tick.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/gameplay/level_movie_audio_send.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/L01_004D3148.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_004D3BD0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -765,20 +765,20 @@ src/levels/shared/gameplay/level_video_dec_end_put.c	-O2 -G8 -fopt-stack -mno-ch
 src/levels/shared/gameplay/level_video_dec_input_count.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/level_mpeg_restart_dma_callback.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/system/mpeg_copy_split_buffer_2.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_004D5C70.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_004D5DE0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/moby_empty_update_15.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/network/staging_player_row_count_get.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/render/sky_draw_and_set_depth_test.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/moby_color_pulse_rgb.c	-O2 -G8 -mno-check-zero-division @ps2as
 src/levels/shared/ui/playing_scene_frame_get.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_004D8820.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_004D8928.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_004D8A68.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_004D8BB0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/moby_empty_update_16.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/moby_empty_update_17.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/screen_mobys_reset_a.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/screen_mobys_reset_b.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/entity_slots_pool_init_a.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/entity_slots_pool_init_b.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_004DB8A8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/message_screen_moby_queue_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_004DD128.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_004DD8F8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_004DD978.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -802,7 +802,7 @@ src/levels/shared/hero/hero_pad_button_for.c	-O2 -G8 -fopt-stack -mno-check-zero
 src/levels/shared/hero/hero_eye_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/level_is_special_mode_active.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L01_005147E8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_00514850.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/system/word_clear_and_return.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_00514B18.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L01_00514C08.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/gui_slot_get_visible.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -850,7 +850,7 @@ src/levels/shared/ui/gui_l01_model_get_bounds.c	-O2 -G8 -fopt-stack -mno-check-z
 src/levels/shared/ui/gui_l01_handlers_add_f32x4.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/gui_l01_container_set_flags.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/L01_0051D4A8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L01_0051D5F8.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
+src/levels/shared/moby/moby_empty_update_21.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/ui/gui_l01_frame_is_type.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/gui_l01_frame_center_in.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/gui_l01_frame_calc_bounds.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -969,7 +969,7 @@ src/levels/shared/L02_00482E98.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/hero/hero_l02_idle_sequence.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/hero/hero_critter_body_tick.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/02_florana/hero/hero_tick_florana.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L02_004B8AE0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/weapons/weapon_hand_moby_hook.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/hero/hero_body_wobble_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/02_florana/hero/hero_floor_material_florana.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/hero/hero_ledge_search.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -992,7 +992,7 @@ src/levels/shared/hero/hero_moby_hide.c	-O2 -G8 -fopt-stack -mno-check-zero-divi
 src/levels/shared/hero/movement/hero_move_to_with_vector.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L02_004E49E8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L02_004E62E8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L02_004F22C0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/moby_empty_update_22.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/linked_hidden_object_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/03_starship_phoenix/gameplay/phoenix_story_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/teleporter_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1015,7 +1015,7 @@ src/levels/shared/gameplay/frames_to_minutes_seconds.c	-O2 -G8 -fopt-stack -mno-
 src/levels/03_starship_phoenix/gameplay/challenge_enemy_think.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/tweak_menu_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/camera/sparkle_burst_to_camera.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L03_0034AF98.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/shared/gameplay/level24_message_setup.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/progress_ease_in.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/level_visit_start.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L03_0034B3E0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -1072,17 +1072,17 @@ src/levels/03_starship_phoenix/gameplay/crew_member3_update.c	-O2 -G8 -fopt-stac
 src/levels/03_starship_phoenix/gameplay/crew_member_look_at.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/crew_member3_attach.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/03_starship_phoenix/gameplay/crew_member3_gesture3.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L03_003B1998.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/phoenix_actor_enter_state_6.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/crew_member3_set_look_target.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L03_003B19E0.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L03_003B1D38.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
+src/levels/shared/moby/phoenix_actor_story_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/shared/gameplay/phoenix_attached_moby_update_290.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/03_starship_phoenix/gameplay/crew_member1_gesture0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/moby_change_to_state_2.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/crew_member1_set_look_target.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/moby_look_at_hero.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/03_starship_phoenix/gameplay/crew_member4_set_look_target.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L03_003B2518.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
-src/levels/shared/L03_003B2570.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/shared/gameplay/phoenix_attached_moby_update_124.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
+src/levels/shared/moby/phoenix_actor_item_1e_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/03_starship_phoenix/gameplay/crew_member2_attach.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/03_starship_phoenix/gameplay/crew_member2_set_look_target.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/crew_member5_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1134,13 +1134,13 @@ src/levels/shared/hero/player_callback_add.c	-O2 -G8 -fopt-stack -mno-check-zero
 src/levels/shared/L03_003F52C8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/class_9bb_call_first_handler.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_003FB6C8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L03_003FFB18.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/text/font_colour_codes_enable_default.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/text/draw_text_at.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/phoenix_unlock_id_check.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/ui/quick_select_remove.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/movie/cutscene_screen_setup_corners.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/phoenix_cutscene_screens_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L03_00411778.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/gameplay/sequence_span_set_at_frame.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/phoenix_scene_exhaust_spawn.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/effects/glow_emitter_flicker_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/moby/moby_joint_smoke_emit.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1169,7 +1169,7 @@ src/levels/shared/ui/spline_sample_map_path.c	-O2 -G8 -fopt-stack -mno-check-zer
 src/levels/03_starship_phoenix/gameplay/phoenix_unlock_list_refresh.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/unlock_entries_refresh_any_phoenix.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/ui/unlock_state_rows_refresh_starship_phoenix.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L03_004C3658.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/moby_empty_update_23.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_004C6310.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_004C6450.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_004C6598.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -1177,9 +1177,9 @@ src/levels/shared/L03_004C8CD0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_004D0188.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_004D46F8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/03_starship_phoenix/gameplay/recent_guns_remove.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L03_00503D00.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/render/phoenix_begin_dma_section.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_00503EB8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L03_00507030.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/gui_set_screen_size_forward.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_0050B048.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L03_0050F6D8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L04_00313D88.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -1237,12 +1237,12 @@ src/levels/shared/gameplay/destructible_l04_remove.c	-O2 -G8 -fopt-stack -mno-ch
 src/levels/04_marcadia/gameplay/marcadia_breakable_update_a.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/04_marcadia/effects/break_smoke_burst.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/item_pickup_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L04_003FDBF0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/camera/camera_class5_set_floats.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L04_003FDF80.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/effects/fx_quad_ring_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/effects/fx_l04_quad_init.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/04_marcadia/gameplay/pickups/vendor_item_available_marcadia.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L04_00433DE8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/gameplay/marcadia_effect_record_setup.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/04_marcadia/movie/cutscene_update_marcadia.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L04_00446018.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/ground_l04_height_below.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1282,8 +1282,8 @@ src/levels/04_marcadia/hero/hero_change_state_marcadia.c	-mvu0-use-vf0-vf2 -O2 -
 src/levels/shared/hero/hero_stand_transitions.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/04_marcadia/hero/hero_transitions_marcadia.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L04_0051F390.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L04_00520908.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L04_00523E58.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/marcadia_gui_screen_state_clear.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/gui_set_screen_size_forward_marcadia.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/05_daxx/camera/camera_l05_zone_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/weapons/machine_gun_enemy_fire.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/vehicles/hover_ride_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1405,7 +1405,7 @@ src/levels/shared/ui/popup_unlock_list_refresh_any_phoenix_attack.c	-O2 -G8 -fop
 src/levels/shared/ui/popup_unlock_list_refresh_forced_phoenix_attack.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L06_004F7AC8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L06_004FA2A0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L06_004FCCF8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/gui_set_screen_size_only.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/07_annihilation_nation/gameplay/cone_wave_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division -fno-sched-interblock @ps2as
 src/levels/shared/gameplay/uv_scroll_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/07_annihilation_nation/gameplay/arena_spectator_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1574,7 +1574,7 @@ src/levels/shared/particles/particle_spray_along_axis.c	-mvu0-use-vf0-vf2 -O2 -G
 src/levels/shared/enemies/two_post_ambush_enemy_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/enemies/two_post_enemy_common_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/enemies/enemy_death_8c4.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L08_003A3B20.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/gameplay/aquatos_scaled_prop_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/08_aquatos/L08_003A3BD8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/trigger_set_conditions_met.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/08_aquatos/gameplay/amoeboid_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1586,7 +1586,7 @@ src/levels/shared/moby/thrown_explosive_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt
 src/levels/shared/moby/thrown_explosive_spawn.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/moby/thrown_explosive_tint.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/thrown_explosive_move.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L08_003B3E60.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/shared/gameplay/aquatos_pulsing_prop_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/08_aquatos/weapons/homing_bomb_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/moby/moby_remove_on_flag_aquatos.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/08_aquatos/gameplay/aquatos_destructible_small_blast.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1764,7 +1764,7 @@ src/levels/11_obani_moons/gameplay/obani_menu_rows_refresh_unlocks.c	-O2 -G8 -fo
 src/levels/11_obani_moons/ui/popup_unlock_list_refresh_any_obani_moons.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/11_obani_moons/gameplay/obani_menu_rows_refresh_unlocks_override.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/12_rilgar/gameplay/aim_assist_pick_target_rilgar.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L12_003CA478.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/enemies/tyhrranosis_prop_setup.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/weapons/turret_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/weapons/turret_l12_destroy.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
 src/levels/shared/weapons/turret_l12_aim_joints.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1783,7 +1783,7 @@ src/levels/shared/weapons/turret_take_hits.c	-O2 -G8 -fopt-stack -mno-check-zero
 src/levels/shared/weapons/machine_gun_turret_aim.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/weapons/turret_muzzle_flash_draw.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/weapons/turret_copy_spawn_settings.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L12_003D90A8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/moby_marker_kind_get.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L12_003DEA50.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L12_003E48C8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/shield_l12_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1799,7 +1799,7 @@ src/levels/shared/math/matrix_cofactor.c	-O2 -G8 -fopt-stack -mno-check-zero-div
 src/levels/12_rilgar/ui/unlock_menu_refresh_entries_rilgar.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/12_rilgar/ui/menu_1c3_refresh_rows_rilgar.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/12_rilgar/ui/menu_1c4_refresh_rows_rilgar.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L12_005177D8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/gui_screen_state_clear.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/13_holostar_studios_ratchet/weapons/holostar_help_trigger_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/effects/debris_l13_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/13_holostar_studios_ratchet/enemies/one_eyed_tyhrranoid_launch.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -1854,7 +1854,7 @@ src/levels/13_holostar_studios_ratchet/weapons/holostar_menu_c_rows_refresh_unlo
 src/levels/shared/gameplay/shield_charger_points_get_alt.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/14_koros/gameplay/koros_six_glow_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/14_koros/gameplay/koros_breakable_tall_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/14_koros/L14_00353F00.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/14_koros/weapons/koros_blast_controller_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/14_koros/moby/koros_moby_blow_up.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/14_koros/gameplay/koros_breakable_cone_build_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/14_koros/gameplay/megabot_show_koros.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -1935,7 +1935,7 @@ src/levels/16_kerwan/ui/menu_1c4_refresh_rows_kerwan.c	-O2 -G8 -fopt-stack -mno-
 src/levels/16_kerwan/hero/hero_ground_carry_hold_kerwan.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/16_kerwan/moby/moby_l16_color_pulse_rgb.c	-O2 -G8 -mno-check-zero-division @ps2as
 src/levels/16_kerwan/L16_00527448.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/17_crash_site/L17_0031D3F8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/17_crash_site/gameplay/crash_site_marker_setup.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/17_crash_site/gameplay/aim_l17_cone_target_search.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/17_crash_site/collision/cuboid_break_apart_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/17_crash_site/gameplay/moving_l17_platform_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -1975,9 +1975,9 @@ src/levels/shared/vehicles/vehicle_ridden_status.c	-O2 -G8 -fopt-stack -mno-chec
 src/levels/18_aridia/gameplay/aim_l18_cone_target_search.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L18_003E0C08.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L18_003E3B80.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/18_aridia/L18_003E8408.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/18_aridia/gameplay/aridia_class_data_get_kind1.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/weapons/turret_remove_unflagged.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/18_aridia/L18_003E9E30.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/18_aridia/gameplay/aridia_class_data_get_kind1_b.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/takeover_handler_call_first.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/18_aridia/gameplay/shield_remove_first_only_aridia.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/18_aridia/gameplay/pickups/vendor_offers_item_aridia.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -1988,7 +1988,7 @@ src/levels/shared/moby/moby_wobble_rows.c	-O2 -G8 -fopt-stack -mno-check-zero-di
 src/levels/18_aridia/ui/popup_unlock_list_refresh_aridia.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/18_aridia/ui/popup_unlock_list_refresh_any_aridia.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/18_aridia/ui/popup_unlock_list_refresh_forced_aridia.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/18_aridia/L18_00528E70.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/18_aridia/ui/aridia_gui_screen_state_clear.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/19_thran_asteroid_belt/gameplay/apply_spatial_trigger_object_settings.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/19_thran_asteroid_belt/gameplay/update_spatial_trigger.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/19_thran_asteroid_belt/gameplay/weather_pick_gust.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -2061,7 +2061,7 @@ src/levels/19_thran_asteroid_belt/system/teleport_pad_update.c	-mvu0-use-vf0-vf2
 src/levels/19_thran_asteroid_belt/system/teleport_pad_draw_beams.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/19_thran_asteroid_belt/gameplay/level19_script_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/19_thran_asteroid_belt/hero/gadget_pickup_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/19_thran_asteroid_belt/L19_003DF530.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/19_thran_asteroid_belt/camera/teleport_camera_request_exit.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/moby_spark_burst.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/19_thran_asteroid_belt/L19_004044B0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/19_thran_asteroid_belt/gameplay/level_unlock_available_thran.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -2182,7 +2182,7 @@ src/levels/21_obani_draco/enemies/boss_fight_helpers_recall.c	-O2 -G8 -fopt-stac
 src/levels/21_obani_draco/enemies/boss_fight_helpers_deploy_floor.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/21_obani_draco/enemies/boss_fight_helpers_order_attacks.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/21_obani_draco/enemies/boss_fight_health_below_percent.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
-src/levels/21_obani_draco/L21_00338D38.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/levels/21_obani_draco/gameplay/obani_boss_target_is_boss_class.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/21_obani_draco/enemies/boss_fight_count_for_substate.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
 src/levels/21_obani_draco/enemies/boss_fight_group_follow_health.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/21_obani_draco/gameplay/obani_timed_blast_hazard_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -2195,7 +2195,7 @@ src/levels/21_obani_draco/gameplay/obani_float_lamp_blink.c	-O2 -G8 -fopt-stack 
 src/levels/21_obani_draco/gameplay/obani_float_lamp_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
 src/levels/21_obani_draco/gameplay/obani_boss_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/levels/21_obani_draco/gameplay/obani_boss_appear.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/21_obani_draco/L21_003AA338.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/21_obani_draco/gameplay/obani_boss_is_waiting.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/21_obani_draco/ui/holo_screen_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/21_obani_draco/ui/holo_screen_draw.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/21_obani_draco/enemies/boss_fight_group_member_set_variant.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -2209,7 +2209,7 @@ src/levels/21_obani_draco/gameplay/obani_bullet_update.c	-mvu0-use-vf0-vf2 -O2 -
 src/levels/21_obani_draco/gameplay/obani_shockwave_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/21_obani_draco/gameplay/obani_shockwave_spawn.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division -fno-sched-interblock @ps2as
 src/levels/21_obani_draco/gameplay/obani_timed_blast_shot_spawn.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/21_obani_draco/L21_003BE250.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/21_obani_draco/gameplay/obani_boss_part_setup.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/21_obani_draco/gameplay/pickups/vendor_offers_item_obani.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/21_obani_draco/L21_003FC218.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/21_obani_draco/gameplay/obani_flicker_quad_draw.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -2245,13 +2245,13 @@ src/levels/shared/camera/camera_scripted_set_tuning.c	-O2 -G8 -fopt-stack -mno-c
 src/levels/22_mylon/gameplay/item_available_on_level_mylon.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/help_box_set_y_offset.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L22_00427CF0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/22_mylon/L22_004291C8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/22_mylon/render/mylon_screen_effect_setup.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/22_mylon/weapons/mylon_scene_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L22_00466190.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/22_mylon/weapons/mylon_unlock_list_refresh_forced_entry.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/22_mylon/weapons/mylon_unlock_list_refresh.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/22_mylon/weapons/mylon_unlock_list_refresh_override.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/22_mylon/L22_0051CFC8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/22_mylon/render/mylon_begin_dma_section.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L22_00524D78.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/23_holostar_studios_clank/weapons/charge_shot_spawn.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/23_holostar_studios_clank/weapons/charge_shot_cancel.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -2294,7 +2294,7 @@ src/levels/23_holostar_studios_clank/particles/particle_spawn_phased_spin_holost
 src/levels/23_holostar_studios_clank/ui/unlock_entries_refresh_all_holostar.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/23_holostar_studios_clank/gameplay/unlock_entries_refresh_any_holostar.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/23_holostar_studios_clank/hero/unlock_state_rows_refresh_holostar_clank.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/23_holostar_studios_clank/L23_004BA148.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/23_holostar_studios_clank/hero/clank_holostar_flag_set.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/23_holostar_studios_clank/hero/hero_rest_anim.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/23_holostar_studios_clank/hero/giant_clank_rider_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/23_holostar_studios_clank/hero/hero_enter_body.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -2388,7 +2388,7 @@ src/levels/27_aquatos_base/ui/floor_button_is_pressed_aquatos_base.c	-O2 -G8 -fo
 src/levels/27_aquatos_base/gameplay/item_available_on_level.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/27_aquatos_base/animation/joint_smoke_puffs_spawn.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/27_aquatos_base/gameplay/aquatos_base_cutscene_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/27_aquatos_base/L27_00431478.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/27_aquatos_base/gameplay/aquatos_base_countdown_active.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/27_aquatos_base/ui/popup_unlock_list_refresh.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/27_aquatos_base/ui/popup_unlock_list_refresh_any.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/27_aquatos_base/ui/popup_unlock_list_refresh_forced.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -2724,7 +2724,7 @@ src/levels/shared/math/vec_split_on_axis.c	-O2 -G8 -fopt-stack -mno-check-zero-d
 src/levels/32_vidcomic_4/gameplay/homing_orb_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/32_vidcomic_4/weapons/homing_orb_chase.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/32_vidcomic_4/weapons/homing_orb_spark_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/32_vidcomic_4/L32_003FA310.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/32_vidcomic_4/ui/unlock_entry_available_vidcomic_4.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/32_vidcomic_4/ui/unlock_menu_entries_refresh_unlocked_vidcomic4.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/32_vidcomic_4/ui/menu_rows_refresh_unlocked_vidcomic4.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/32_vidcomic_4/ui/menu_rows_refresh_unlocked_vidcomic4_forceable.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -3123,7 +3123,7 @@ src/levels/39_multiplayer_menu/gameplay/ctx_salt_pointer.c	-O2 -G8 -fopt-stack -
 src/levels/39_multiplayer_menu/crypto/evp_bytes_to_key.c	@ee29 @eeas -O2 -G8 -fno-strict-aliasing
 src/levels/39_multiplayer_menu/crypto/evp_md_size.c	@ee29 @eeas -O2 -G8 -fno-strict-aliasing
 src/levels/39_multiplayer_menu/system/digest_buffer_oneshot.c	@ee29 @eeas -O2 -G8 -fno-strict-aliasing
-src/levels/shared/L39_00505BB8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/crypto/mp_crypto_method_get.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/39_multiplayer_menu/crypto/bio_fd_should_retry.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/39_multiplayer_menu/gameplay/sk_delete_ptr.c	@ee29 @eeas -O2 -G8 -fno-strict-aliasing
 src/levels/39_multiplayer_menu/crypto/x509_default_cert_dir.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -3143,7 +3143,7 @@ src/levels/39_multiplayer_menu/crypto/alg_call_init_if_unset.c	@ee296 @eeas -O2 
 src/levels/39_multiplayer_menu/crypto/alg_obj_new.c	-O2 -G0 -fno-strict-aliasing @ee296 @eeas
 src/levels/39_multiplayer_menu/crypto/alg_count_matching_items.c	@ee296 @eeas -O2 -G0
 src/levels/39_multiplayer_menu/crypto/alg_register_matching_item.c	@ee296 @eeas -O2 -G0
-src/levels/39_multiplayer_menu/L39_00508B30.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/39_multiplayer_menu/crypto/alg_get_table_46f030.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/39_multiplayer_menu/crypto/alg_load_named_key.c	@ee296 @eeas -O2 -G0
 src/levels/39_multiplayer_menu/crypto/alg_install_big_ops.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/39_multiplayer_menu/gameplay/key_store_query_pair.c	@ee296 @eeas -O2 -G0
@@ -3416,14 +3416,14 @@ src/levels/shared/hero/hero_marker_update_mp.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-s
 src/levels/shared/hero/mp_hero_marker_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/weapons/turret_link_is_base_light.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/navigation/node_turret_event.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L39_0055E770.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/mp_moby_target_block_get.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/navigation/node_turret_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/navigation/node_turret_aim.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/navigation/node_turret_scan_players.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as
 src/levels/shared/gameplay/navigation/node_turret_choose_target.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/pickups/pickup_take_event_pending.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/weapons/weapon_pickup_handle_event.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L39_00561158.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/mp_moby_net_state_get.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/pickups/pickup_glow_draw.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/weapons/projectile_explode_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/weapons/mp_homing_shot_update.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -3473,7 +3473,7 @@ src/levels/shared/save/memcard_icon_draw_mp.c	-O2 -G8 -fopt-stack -mno-check-zer
 src/levels/shared/ui/split_screen_view_render_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/system/pads_rumble_update_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/ui/split_screen_loop_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L39_00577818.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/gameplay/mp_level_has_class_106a.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/system/pad_rumble_update_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/render/load_pif_as_psmt8_h.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/ui/mp_boot_image_load.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -3530,11 +3530,11 @@ src/levels/shared/render/render_target_begin_mp.c	-O2 -G8 -fopt-stack -mno-check
 src/levels/shared/gameplay/depth_rect_read_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/39_multiplayer_menu/L39_00598708.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/overlay_close_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/39_multiplayer_menu/L39_00598770.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/39_multiplayer_menu/ui/mp_menu_state_set.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/gameplay/overlay_open_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/render/overlay_draw_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/gameplay/overlay_update_mp.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/39_multiplayer_menu/L39_0059A1F0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/39_multiplayer_menu/card/mp_leave_state_get.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/display_list_tail_reserve_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/movie/movie_queue_reset_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/popup_queue_mark_seen_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -3603,7 +3603,7 @@ src/levels/shared/L39_005B49A8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/collision/move_with_collision_mp.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L39_005B5A18.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L39_005B7EC0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L39_005B81C0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/moby/mp_moby_copy_hero_light.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/moby_is_class_type_9_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/effects/spawn_explosion_effects.c	-mvu0-use-vf0-vf2 -O2 -G8 -mno-check-zero-division @ps2as
 src/levels/shared/L39_005B9BA8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -3627,7 +3627,7 @@ src/levels/shared/gameplay/game_mode_apply_pending_mp.c	-O2 -G8 -fopt-stack -mno
 src/levels/shared/gameplay/game_mode_push_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L39_005C0BE8.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L39_005C0D70.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L39_005C0EF0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/mp_id_is_listed.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/moby/moby_class_interface.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/audio/stream_init_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/audio/sound_bank_load_entry_mp.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -3700,7 +3700,7 @@ src/levels/39_multiplayer_menu/network/mp_match_hud_dismiss.c	-O2 -G8 -fopt-stac
 src/levels/shared/network/mp_match_hud_update.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/network/mp_match_hud_close.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/network/mp_player_hud_start.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L39_005DA638.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/ui/mp_gui_slot_6_release.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/mp_weapon_hud_keep_alive.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/39_multiplayer_menu/ui/mp_weapon_hud_dismiss.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/ui/mp_hud_text_line_set.c	-O2 -G8 -fopt-stack -mno-check-zero-division
@@ -4062,7 +4062,7 @@ src/levels/shared/network/mp_match_state_send.c	-O2 -G8 -fopt-stack -mno-check-z
 src/levels/shared/network/mp_match_state_receive.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/render/mp_kill_feed_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/render/mp_status_messages_draw.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-src/levels/shared/L39_00670930.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
+src/levels/shared/network/mp_match_settings_loop_empty.c	-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses
 src/levels/shared/network/mp_kill_feed_add.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/network/mp_spawn_point_choose.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/save/mp_source_to_stat_slot.c	-O2 -G8 -fopt-stack -mno-check-zero-division

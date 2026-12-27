@@ -2,28 +2,31 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_results_account_stats.h"
+#include "structs/globals_network.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_006A8E38 */
 __asm__(".extern D_L39_00241640, 16");
 __asm__(".extern D_L39_0024D760, 16");
 
-typedef struct {
-    char pad[0x48];
-    void *accounts;
-} ResultsAccountsData;
 
-extern u8 *mp_match_settings_ptr;
-extern ResultsAccountsData *mp_lobby_context;
+extern struct MpMatchSettings *mp_match_settings_ptr;
+extern struct MpLobbyContext *mp_lobby_context;
 extern void *mp_player_lookup_account_info(void *, void *);
 
-/* mp_results_account_stats: (unused, slot) Look up the account for a results slot. Return its
- * stats at +0x48 or zero on failure. */
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x150];
+    /* 0x150 */ void *unk_150;
+} MpResultsAccountStatsMpMatchSettingsPtr;
+
+
+/* Look up the account for a results slot. Return its stats or zero on failure. */
 s32 mp_results_account_stats(s32 unused, s32 slot)
 {
     void *accountId;
     s32 player;
 
-    accountId = *(void **)((u8 *)mp_match_settings_ptr + (slot << 2) + 0x150);
+    accountId = ((MpResultsAccountStatsMpMatchSettingsPtr *)((u8 *)mp_match_settings_ptr + (slot << 2)))->unk_150;
     player = mp_player_lookup_account_info(mp_lobby_context->accounts, accountId);
     if (player) {
         return player + 0x48;
@@ -43,8 +46,7 @@ extern u16 *mp_keyboard_codes;
 extern s32 D_001DD24C_sda;
 extern s32 font_glyph_count();
 
-/* mp_keyboard_init_encoding: Read the byte order marker and point past it to the 16-bit
- * character table. */
+/* Read the byte order marker and point past it to the 16-bit character table. */
 void mp_keyboard_init_encoding(void)
 {
     /* FF FE and FE FF select opposite byte orders. */
@@ -65,8 +67,7 @@ void mp_keyboard_init_encoding(void)
 /* localdecomp:start func_L39_006A8F08 */
 extern u16 mp_keyboard_layout[][5];
 
-/* mp_keyboard_copy_layout: (layout, pages) Copy the active pages for all 52 keys into the
- * working layout. */
+/* Copy the active pages for all 52 keys into the working layout. */
 void mp_keyboard_copy_layout(u16 (*layout)[5], s32 pages)
 {
     s32 key, page;
@@ -79,12 +80,8 @@ void mp_keyboard_copy_layout(u16 (*layout)[5], s32 pages)
 /* localdecomp:end func_L39_006A8F08 */
 
 /* localdecomp:start func_L39_006A8F60 */
-extern u8 mp_keyboard_codes_enabled;
-extern u8 mp_keyboard_swap_bytes;
-extern u16 *mp_keyboard_codes;
 
-/* mp_keyboard_read_code: (index) Return a character in native byte order or zero if the
- * character table is disabled. */
+/* Return a character in native byte order or zero if the character table is disabled. */
 s16 mp_keyboard_read_code(s32 index)
 {
     s32 code = 0;
@@ -103,15 +100,14 @@ s16 mp_keyboard_read_code(s32 index)
 /* localdecomp:end func_L39_006A8F60 */
 
 /* localdecomp:start func_L39_006A8FB0 */
-extern s32 D_001DD24C_sda;
-extern u8 mp_keyboard_codes_enabled;
 extern s32 D_001DD258_sda;
 extern s32 D_001DD25C_sda;
 extern s32 D_001DD260_sda;
 extern s16 mp_keyboard_read_code(s32 a0);
 
-/* mp_keyboard_glyph: (character) Map a character to the keyboard glyph index. Fall back to
- * space when the extended lookup fails. */
+/*
+ * Map a character to the keyboard glyph index. Fall back to space when the extended lookup fails.
+ */
 s32 mp_keyboard_glyph(s16 character)
 {
     s32 glyph;
@@ -152,10 +148,8 @@ s32 mp_keyboard_glyph(s16 character)
 /* localdecomp:end func_L39_006A8FB0 */
 
 /* localdecomp:start func_L39_006A90F0 */
-extern u16 mp_keyboard_layout[][5];
 
-/* mp_keyboard_has_character: (character) Return 1 if a key on the layout contains the
- * character, otherwise 0. */
+/* Return 1 if a key on the layout contains the character, otherwise 0. */
 u8 mp_keyboard_has_character(s32 character)
 {
     s32 page;

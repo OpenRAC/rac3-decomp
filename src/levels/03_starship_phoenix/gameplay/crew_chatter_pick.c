@@ -2,15 +2,32 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/variants/levels/03_starship_phoenix/gameplay/crew_chatter_pick.h"
+#include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
-typedef struct { u8 pad[4]; s16 f4; u8 pad6[0x76 - 6]; s16 f76; u8 pad78[0x98 - 0x78]; s16 f98; u8 pad9A[4]; s16 f9E; } SpeechStreamState;
 
 /* declared by functions of L03_003AFC08.c, which this file was cut from */
 extern int crew_present_mask_sda;
 
 /* localdecomp:start func_L03_003B0810 */
-typedef struct { char pad0[0x128]; int f128; int f12C; char pad130[0x190-0x130]; int f190[4]; int a1A0[1]; char p1A4[0x1E0-0x1A4]; int a1E0[1]; char p1E4[0x220-0x1E4]; int a220[1]; char p224[0x2A0-0x224]; int a2A0[1]; char p2A4[0x310-0x2A4]; int a310[1]; char p314[0x360-0x314]; int a360[1]; } CrewLineBankPvars;
-typedef struct { char pad0[0x68]; CrewLineBankPvars *p; } CrewLinePickMoby;
+typedef struct {
+    /* 0x000 */ char pad0[0x128];
+    /* 0x128 */ int speaker;
+    /* 0x12C */ int listener;
+    /* 0x130 */ char pad130[0x190-0x130];
+    /* 0x190 */ int unk_190[4];
+    /* 0x1A0 */ int unk_1A0[1];
+    /* 0x1A4 */ char unk_1A4[0x1E0-0x1A4];
+    /* 0x1E0 */ int unk_1E0[1];
+    /* 0x1E4 */ char unk_1E4[0x220-0x1E4];
+    /* 0x220 */ int unk_220[1];
+    /* 0x224 */ char unk_224[0x2A0-0x224];
+    /* 0x2A0 */ int unk_2A0[1];
+    /* 0x2A4 */ char unk_2A4[0x310-0x2A4];
+    /* 0x310 */ int unk_310[1];
+    /* 0x314 */ char unk_314[0x360-0x314];
+    /* 0x360 */ int unk_360[1];
+} CrewLineBankPvars;
 extern s32 crew_present_mask_sda;
 __asm__(".extern D_001DE858_sda, 4");
 extern s32 crew_speaker_queue[1];
@@ -39,8 +56,8 @@ extern s32 pick_least_recent_in_range();
 /* Chooses the next exchange: a speaker and a listener from the present characters, favoring
    those not used recently, and four unused lines for them. Stores the line ids at pvars+0x190
    and returns 1, or 0 if it found none. */
-s32 crew_chatter_pick(CrewLinePickMoby *moby) {
-    CrewLineBankPvars *pvars = moby->p;
+s32 crew_chatter_pick(struct Moby *moby) {
+    CrewLineBankPvars *pvars = *(CrewLineBankPvars **)&moby->pvar;
     s32 main_count, i, n, speaker, listener, skip, t;
     s32 candidates[6];
     s32 picked[4];
@@ -76,7 +93,7 @@ s32 crew_chatter_pick(CrewLinePickMoby *moby) {
             }
         }
     }
-    pvars->f128 = speaker;
+    pvars->speaker = speaker;
     n = 0;
     for (i = 0; i < 6; i++) {
         if (crew_opening_line_ranges[speaker][i] >= 0 && ((crew_present_mask_sda >> i) & 1)) {
@@ -88,7 +105,7 @@ s32 crew_chatter_pick(CrewLinePickMoby *moby) {
     skip = rand_range(0.0f, 1.0f) < 0.6f;
     listener = pick_least_recent_in_set(crew_listener_queue, 6, candidates, n, skip);
     if (listener == -1) return 0;
-    pvars->f12C = listener;
+    pvars->listener = listener;
     if (between_mains) {
         picked[0] = pick_least_recent_in_range(crew_line_queues[speaker], 30, crew_opening_line_ranges[speaker][listener], crew_opening_line_ranges[speaker + 6][listener], 0);
     } else {
@@ -131,13 +148,13 @@ s32 crew_chatter_pick(CrewLinePickMoby *moby) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        switch ((i & 1) ? pvars->f12C : pvars->f128) {
-        case 0: pvars->f190[i] = pvars->a220[picked[i]]; break;
-        case 1: pvars->f190[i] = pvars->a2A0[picked[i]]; break;
-        case 2: pvars->f190[i] = pvars->a1A0[picked[i]]; break;
-        case 3: pvars->f190[i] = pvars->a310[picked[i]]; break;
-        case 4: pvars->f190[i] = pvars->a1E0[picked[i]]; break;
-        case 5: pvars->f190[i] = pvars->a360[picked[i]]; break;
+        switch ((i & 1) ? pvars->listener : pvars->speaker) {
+        case 0: pvars->unk_190[i] = pvars->unk_220[picked[i]]; break;
+        case 1: pvars->unk_190[i] = pvars->unk_2A0[picked[i]]; break;
+        case 2: pvars->unk_190[i] = pvars->unk_1A0[picked[i]]; break;
+        case 3: pvars->unk_190[i] = pvars->unk_310[picked[i]]; break;
+        case 4: pvars->unk_190[i] = pvars->unk_1E0[picked[i]]; break;
+        case 5: pvars->unk_190[i] = pvars->unk_360[picked[i]]; break;
         }
     }
     return 1;

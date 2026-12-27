@@ -2,13 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_14.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/particles_types.h"
 
 /* localdecomp:start func_L14_0035D670 */
 #include "vu0.h"
-typedef struct {
-    u8 pad[0x10];
-    u8 *p10;
-} KorosParticleTextureLists;
 __asm__(".extern D_L14_001DD6E0, 4");
 __asm__(".extern D_L14_001DD6E8, 4");
 __asm__(".extern D_L14_001DD6EC, 4");
@@ -37,7 +36,7 @@ extern f32 koros_vent_reference_scale;
 extern f32 koros_vent_jet_spread;
 extern f32 koros_vent_jet_speed;
 extern f32 koros_vent_jet_gravity;
-extern KorosParticleTextureLists koros_particle_texture_lists;
+extern KorosVentJetEmitKorosParticleTextureLists koros_particle_texture_lists;
 extern void vec_scale(void *, void *, f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void rand_direction(void *, f32, f32);
@@ -49,7 +48,7 @@ extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s3
 extern void particle_spawn_glare(void *, void *, s32, f32);
 /* Emits one frame of the jet venting from one of the moby's four sides: spinning sprites that
    fade as the vent timer (pvar +0x44) runs out, with an occasional glare. */
-void koros_vent_jet_emit(u8 *moby, s32 side) {
+void koros_vent_jet_emit(struct Moby *moby, s32 side) {
     vu0_v4 nozzle;
     vu0_v4 velocity;
     vu0_v4 offset0 = { koros_vent_nozzle_radius, 0.0f, koros_vent_nozzle_height };
@@ -59,7 +58,7 @@ void koros_vent_jet_emit(u8 *moby, s32 side) {
     vu0_v4 rise_point;
     vu0_v4 d;
     vu0_q qp1, qp2, qv, qw;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct KorosVentVars *pvars = moby->pvar;
     u8 *particle;
     f32 scale;
     f32 x;
@@ -83,11 +82,11 @@ void koros_vent_jet_emit(u8 *moby, s32 side) {
         nozzle = offset3;
         break;
     }
-    scale = *(f32 *)(moby + 0x2C) / koros_vent_reference_scale;
+    scale = moby->scale / koros_vent_reference_scale;
     vec_scale(&nozzle, &nozzle, scale);
-    vec_rotate_by_matrix(&nozzle, &nozzle, moby + 0xC0);
-    __asm__("lqc2 %0, %1" : "=j"(qp1) : "m"(*(vu0_v4 *)(moby + 0x10)));
-    __asm__("lqc2 %0, %1" : "=j"(qp2) : "m"(*(vu0_v4 *)(moby + 0x10)));
+    vec_rotate_by_matrix(&nozzle, &nozzle, moby->matrix);
+    __asm__("lqc2 %0, %1" : "=j"(qp1) : "m"(moby->position));
+    __asm__("lqc2 %0, %1" : "=j"(qp2) : "m"(moby->position));
     __asm__("lqc2 %0, %1" : "=j"(qv) : "m"(nozzle));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qv) : "j"(qv), "j"(qp1));
     __asm__("sqc2 %1, %0" : "=m"(nozzle) : "j"(qv));
@@ -97,7 +96,7 @@ void koros_vent_jet_emit(u8 *moby, s32 side) {
     __asm__("lqc2 %0, %1" : "=j"(qw) : "m"(rise_point));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qw) : "j"(qw), "j"(qp2));
     __asm__("sqc2 %1, %0" : "=m"(rise_point) : "j"(qw));
-    frames_left = *(s32 *)(pvars + 0x44);
+    frames_left = pvars->vent_frames;
     if (frames_left < 50) {
         alpha = (u8)(s32)((f32)frames_left * 127.0f / 50.0f);
     } else {
@@ -116,7 +115,7 @@ void koros_vent_jet_emit(u8 *moby, s32 side) {
         particle = particle_spawn_spinning_sprite(&nozzle, &velocity, life, spin, color, koros_vent_jet_end_color, 0, koros_vent_jet_start_size * 210000.0f, koros_vent_jet_end_size * 210000.0f,
                               rand_range(koros_vent_jet_gravity * 0.3f, koros_vent_jet_gravity));
         if (particle != 0) {
-            particle[2] = koros_particle_texture_lists.p10[0];
+            particle[2] = koros_particle_texture_lists.unk_10[0];
             particle[3] = rand_below(2) ? 0x48 : 0x44;
         }
     }

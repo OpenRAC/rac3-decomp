@@ -4,6 +4,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
+#include "names/variants/levels/shared/gameplay/shield_still_active_mp.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_00565008 */
 typedef union ShieldDecodeBuf {
@@ -13,19 +19,16 @@ typedef union ShieldDecodeBuf {
 } ShieldDecodeBuf;
 typedef struct ShieldVars {
     u8 pad0[0x40];
-    u8 *p40;
+    u8 *unk_40;
 } ShieldVars;
-typedef struct ShieldMoby {
-    u8 pad0[0x68];
-    ShieldVars *p68;
-} ShieldMoby;
 extern u8 hero_value_decode_table[];
 
-/* Returns 1 while the shield should stay up: points is positive, the player's two encoded state
-   bytes (+0x19E4, +0x19E6) do not decode to 0x31 or 0x14, and the encoded value at +0x2476 is
-   positive. Returns 0 otherwise. */
+/*
+ * Returns 1 while the shield should stay up: points is positive, the player's two encoded state
+ * bytes do not decode to 0x31 or 0x14, and the encoded value is positive. Returns 0 otherwise.
+ */
 s32 shield_still_active_mp(u8 *self, f32 points) {
-    ShieldMoby *s = (ShieldMoby *)self;
+    struct Moby *s = (struct Moby *)self;
     ShieldVars *o;
     u8 *q1;
     u8 *q2;
@@ -37,11 +40,11 @@ s32 shield_still_active_mp(u8 *self, f32 points) {
     f32 zero;
     ShieldDecodeBuf buf;
 
-    o = s->p68;
+    o = *(struct ShieldVars **)&s->pvar;
     if (points <= 0.0f) {
         goto fail;
     }
-    q1 = o->p40 + 0x19E4;
+    q1 = o->unk_40 + 0x19E4;
     if (*q1 == 0) {
         r = 0;
     } else {
@@ -68,7 +71,7 @@ s32 shield_still_active_mp(u8 *self, f32 points) {
     if ((r ^ 0x31) == 0) {
         goto fail;
     }
-    q2 = o->p40 + 0x19E6;
+    q2 = o->unk_40 + 0x19E6;
     if (*q2 == 0) {
         r = 0;
     } else {
@@ -96,7 +99,7 @@ s32 shield_still_active_mp(u8 *self, f32 points) {
         goto fail;
     }
     zero = 0.0f;
-    q3 = o->p40 + 0x2476;
+    q3 = o->unk_40 + 0x2476;
     if (*q3 == 0) {
         v = zero;
     } else {
@@ -133,44 +136,12 @@ fail:
 /* localdecomp:start func_L39_005651F0 */
 #include "vu0.h"
 
-typedef struct {
-    vu0_v4 v0;
-    vu0_v4 v10;
-    vu0_v4 v20;
-    u8 pad30[4];
-    f32 f34;
-    f32 f38;
-    f32 f3C;
-    u8 pad40[4];
-    s32 f44;
-    s32 f48;
-    f32 f4C;
-} BoltVars;
-
-typedef struct {
-    u8 pad0[0x1A];
-    u16 f1A;
-    u8 pad1C[0x14];
-    vu0_v4 v30;
-} BoltDamageRecord;
-
-typedef struct {
-    u8 pad0[0x18];
-    u8 *f18;
-    u8 pad1C[4];
-    vu0_v4 v20;
-} BoltCollResult;
-
-typedef struct {
-    u8 pad0[0x2548];
-    s32 team;
-} BoltTeamPlayer;
 
 extern f32 bolt_fx_far_distance_mp;
 __asm__(".extern D_L39_0024B554, 4");
 extern u8 zero_vector;
-extern BoltTeamPlayer *mp_local_player;
-extern BoltCollResult coll_result;
+extern struct MpHero *mp_local_player;
+extern struct CollResult coll_result;
 
 extern s32 sphere_in_view_mp(void *, s32, f32);
 extern f32 rand_angle_mp(void);
@@ -187,15 +158,15 @@ extern void moby_set_triggered(void *, s32);
 extern void ball_damage_pushed(s32, f32, s32, s32, f32, f32, s32, s32, s32);
 extern void straight_shot_trail_callback(u8 *);
 extern void draw_callback_add(void *, void *);
-/* level 39 calls func_L01_003500C0's place, level 45 another empty function */
-extern void func_L01_003500C0_005651F0(void *);
+/* level 39 calls ``moby_empty_update_8``'s place, level 45 another empty function */
+extern void moby_empty_update_8(void *);
 extern void moby_remove(void *);
 
 /* Update function of a bolt projectile. Its head advances along its direction and is
    collision-tested; after 15 frames it stops growing and the tail catches up. A hit spawns an
    impact effect and damage and removes it. */
-void bolt_update_mp(u8 *moby) {
-    BoltVars *pvars = *(BoltVars **)(moby + 0x68);
+void bolt_update_mp(struct Moby *moby) {
+    struct BoltVars *pvars = moby->pvar;
     vu0_q seg[2];
     vu0_v4 dir;
     BoltDamageRecord hit;
@@ -207,49 +178,49 @@ void bolt_update_mp(u8 *moby) {
     s32 last;
     f32 step;
     s32 team;
-    BoltCollResult *g;
+    struct CollResult *g;
     vu0_v4 *pos;
 
-    age = pvars->f38 + 1.0f;
-    s = pvars->f3C;
-    pvars->f38 = age;
+    age = pvars->age + 1.0f;
+    s = pvars->unk_3C;
+    pvars->age = age;
     if (age > 32.0f) {
         s *= 1.0f - (age - 32.0f) / 6.0f;
     }
     scale = (s > 1.0f) ? s : 1.0f;
     if (age > 2.0f) {
-        seg[0] = *(vu0_q *)&pvars->v10;
+        seg[0] = *(vu0_q *)&pvars->position;
     } else {
-        seg[0] = *(vu0_q *)&pvars->v0;
+        seg[0] = *(vu0_q *)&pvars->position2;
     }
-    seg[1] = *(vu0_q *)&pvars->v10;
+    seg[1] = *(vu0_q *)&pvars->position;
     ((f32 *)&seg[1])[3] = 0.5f;
     if (sphere_in_view_mp(&seg[1], 0, bolt_fx_far_distance_mp) != -1) {
-        particle_spawn_ember(&pvars->v10, &zero_vector, 3, 0x60, pvars->f44, (s32)rand_angle_mp(),
-                          *(f32 *)(moby + 0x2C) * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
+        particle_spawn_ember(&pvars->position, &zero_vector, 3, 0x60, pvars->color, (s32)rand_angle_mp(),
+                          moby->scale * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
     }
-    if (pvars->f38 < 15.0f) {
-        pvars->f34 += pvars->f4C * 0.020000001f;
-        vec_set_length(&pvars->v10, &pvars->v20, pvars->f34);
-        vec_set_length(&dir, &pvars->v20, 0.080000006f);
+    if (pvars->age < 15.0f) {
+        pvars->unk_34 += pvars->unk_4C * 0.020000001f;
+        vec_set_length(&pvars->position, &pvars->unk_20, pvars->unk_34);
+        vec_set_length(&dir, &pvars->unk_20, 0.080000006f);
         damage_info_fill(&hit, moby, 0x10001, scale, &dir);
-        hit.f1A = *(u16 *)(moby + 0xAA);
-        vec_add_ba(&pvars->v10, &pvars->v0, &pvars->v10);
-        vec_set_length(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
-        vec_add_ab(&hit.v30, &hit.v30, &pvars->v10);
+        hit.oclass = moby->oclass;
+        vec_add_ba(&pvars->position, &((ShieldStillActiveBoltVars *)pvars)->unk_00, &pvars->position);
+        vec_set_length(&hit.unk_30, &pvars->unk_20, -(pvars->unk_4C * 0.020000001f));
+        vec_add_ab(&hit.unk_30, &hit.unk_30, &pvars->position);
         team = -1;
         if (mp_local_player != 0) {
             team = mp_local_player->team;
         }
         player_moby_lists_coll_on(team);
-        collided = coll_line(&pvars->v10, seg, 0x10, moby, &hit);
+        collided = coll_line(&pvars->position, seg, 0x10, moby, &hit);
         player_moby_lists_coll_off();
-        if (collided != 0 && (g = &coll_result)->f18 != *(u8 **)(moby + 0xB8)) {
-            last = g->f18 == 0;
-            pos = &g->v20;
-            *(vu0_q *)&pvars->v10 = *(vu0_q *)pos;
+        if (collided != 0 && (g = &coll_result)->moby != moby->parent) {
+            last = g->moby == 0;
+            pos = &g->pos;
+            pvars->position = *pos;
             if (moby_is_triggered(moby) == 0) {
-                bolt_impact_effect_mp(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
+                bolt_impact_effect_mp(pos, 0x14, pvars->unk_48, moby->scale);
                 moby_set_triggered(moby, 1);
                 if (last) {
                     ball_damage_pushed((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
@@ -259,32 +230,32 @@ void bolt_update_mp(u8 *moby) {
             return;
         }
         draw_callback_add(straight_shot_trail_callback, moby);
-    } else if (pvars->f38 < 38.0f) {
-        f32 d = vec_distance_xy(pvars, &pvars->v10);
-        step = pvars->f4C * 0.020000001f;
+    } else if (pvars->age < 38.0f) {
+        f32 d = vec_distance_xy(pvars, &pvars->position);
+        step = pvars->unk_4C * 0.020000001f;
         if (step < d) {
-            pvars->f34 += step;
-            vec_set_length(&pvars->v10, &pvars->v20, pvars->f34);
-            vec_set_length(&dir, &pvars->v20, 0.080000006f);
+            pvars->unk_34 += step;
+            vec_set_length(&pvars->position, &pvars->unk_20, pvars->unk_34);
+            vec_set_length(&dir, &pvars->unk_20, 0.080000006f);
             damage_info_fill(&hit, moby, 0x10001, scale, &dir);
-            hit.f1A = *(u16 *)(moby + 0xAA);
-            vec_add_ba(&pvars->v10, &pvars->v0, &pvars->v10);
-            vec_set_length(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
-            vec_add_ab(&hit.v30, &hit.v30, &pvars->v10);
+            hit.oclass = moby->oclass;
+            vec_add_ba(&pvars->position, &((ShieldStillActiveBoltVars *)pvars)->unk_00, &pvars->position);
+            vec_set_length(&hit.unk_30, &pvars->unk_20, -(pvars->unk_4C * 0.020000001f));
+            vec_add_ab(&hit.unk_30, &hit.unk_30, &pvars->position);
             team = -1;
             if (mp_local_player != 0) {
                 team = mp_local_player->team;
             }
             player_moby_lists_coll_on(team);
-            collided = coll_line(&pvars->v10, seg, 0x10, moby, &hit);
+            collided = coll_line(&pvars->position, seg, 0x10, moby, &hit);
             player_moby_lists_coll_off();
-            if (collided != 0 && (g = &coll_result)->f18 != *(u8 **)(moby + 0xB8)) {
-                last = g->f18 == 0;
-                if (g->f18 == 0 || *(s16 *)(g->f18 + 0xAA) != 0x1625) {
-                    pos = &g->v20;
-                    *(vu0_q *)&pvars->v10 = *(vu0_q *)pos;
+            if (collided != 0 && (g = &coll_result)->moby != moby->parent) {
+                last = g->moby == 0;
+                if (g->moby == 0 || g->moby->oclass != 0x1625) {
+                    pos = &g->pos;
+                    pvars->position = *pos;
                     if (moby_is_triggered(moby) == 0) {
-                        bolt_impact_effect_mp(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
+                        bolt_impact_effect_mp(pos, 0x14, pvars->unk_48, moby->scale);
                         moby_set_triggered(moby, 1);
                         if (last) {
                             ball_damage_pushed((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
@@ -294,15 +265,15 @@ void bolt_update_mp(u8 *moby) {
                     return;
                 }
             }
-            vec_set_length(&back, &pvars->v20, pvars->f4C * 2.0f * 0.020000001f);
-            vec_add_ab(&pvars->v0, &pvars->v0, &back);
+            vec_set_length(&back, &pvars->unk_20, pvars->unk_4C * 2.0f * 0.020000001f);
+            vec_add_ab(&((ShieldStillActiveBoltVars *)pvars)->unk_00, &((ShieldStillActiveBoltVars *)pvars)->unk_00, &back);
             draw_callback_add(straight_shot_trail_callback, moby);
         }
     } else {
-        func_L01_003500C0_005651F0(&pvars->v10);
+        moby_empty_update_8(&pvars->position);
         moby_remove(moby);
         return;
     }
-    *(vu0_q *)(moby + 0x10) = *(vu0_q *)&pvars->v0;
+    moby->position = pvars->position2;
 }
 /* localdecomp:end func_L39_005651F0 */

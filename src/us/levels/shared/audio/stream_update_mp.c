@@ -1,23 +1,13 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/audio_types.h"
 
-/* NTSC-U counterpart of func_L39_005C2148 (src/levels/shared/L39_005C1F38.c) */
-typedef struct { u32 f0; s16 f4; s16 f6; s16 f8; s16 fA; s16 fC; u8 fE[2]; } MpStreamChannelState;
-extern void func_0039DA08(s32, long);
+extern void stream_poll_callback_us(s32, long);
 
 /* localdecomp:start func_L39_005C0100 */
-typedef struct {
-    u32 f0; s16 f4; s16 f6; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12;
-    s32 f14; s32 f18; s32 f1C; s32 f20; s32 f24;
-} MpStreamChannel;
-typedef struct {
-    u8 p0[4]; s16 h4; u8 b6; u8 b7; s32 w8; u8 pC[4]; s32 w10; s32 w14;
-    void (*w18)(s32, s32); s32 w1C; u8 p20[4]; s32 w24; s32 w28; s16 h2C; u8 p2E[2];
-    s32 w30; s32 w34; s32 w38; s16 h3C; s16 h3E; u8 p40[4];
-    MpStreamChannel ch[4];
-} MpStreamState;
-extern MpStreamState mp_stream_state_level_us;
+extern StreamStateUs mp_stream_state_level_us;
 __asm__(".extern D_001D59B0_sda_005C0100, 4");
 __asm__(".extern D_L39_00240598, 16");
 __asm__(".extern D_L39_00241241, 16");
@@ -26,7 +16,6 @@ extern u8 career_second_stat_slot_mp_us;
 extern u8 mp_scrambled_stat_store_us;
 extern u8 mp_scrambled_stat_free_slot_us;
 extern u8 D_001D59B0_sda_005C0100;
-typedef union { u32 w[2]; u8 b[8]; } MpHiddenStatWords;
 extern s32 D_001D7D28_sda;
 extern s32 D_001D7D2C_sda;
 extern f32 D_001D7CF0_sda;
@@ -36,19 +25,18 @@ __asm__(".extern D_L39_0024BAC8, 16");
 extern void music_play_mp_us(s32, s32, s32);
 extern s32 rand_int_mp_us(s32, s32);
 extern void music_replace_mp_us(s32, s32, s32);
-extern s32 func_00388398(void *);
+extern s32 timer_tick_us(void *);
 extern s32 music_transition_start_mp_us(s32, s32, s32, s32);
 extern void stream_play_at_moby_mp(s32, s32, s32, void *, s32);
-extern void func_L39_005BF920(s32, s32, s32);
-extern void func_0039DA08(s32, long);
-extern void func_00193FF8(s32, s32, s32, s32, s32, s32, void *, long);
-extern void func_00193FD8(s32, s32, s32, s32, s32, s32);
-extern void func_00194978(s32);
-extern s32 func_00194B28(s32);
+extern void stream_start_from_table_us(s32, s32, s32);
+extern void sound_set_parameters_async_us(s32, s32, s32, s32, s32, s32, void *, long);
+extern void sound_set_parameters_us(s32, s32, s32, s32, s32, s32);
+extern void sound_resume_vag_us(s32);
+extern s32 sound_disc_sync_us(s32);
 extern s32 disc_read_start_mp_us(s32, s32, s32);
 extern int sound_set_volume_mp(unsigned int, int);
 extern void stream_channel_update_mp_us(MpStreamChannelState *);
-/* the hash helpers in the form of func_L39_006D9328's hide_006D9328: reveal reads a hidden word, hide stores one */
+/* the hash helpers in the form of `mp_player_lookup_account_info`'s hide_006D9328: reveal reads a hidden word, hide stores one */
 static __inline__ u32 reveal_005C2148(u8 *slot, s32 step) {
     MpHiddenStatWords b;
     u8 *q = slot;
@@ -106,98 +94,101 @@ static __inline__ void hide_005C2148(u8 *slot, u32 v, s32 step) {
     }
 }
 
+/* The per-frame music and stream update: restarts or replaces finished tracks, runs the fade to a
+   queued track, starts a queued moby sound, applies volumes, updates the four channels and runs
+   the disc read's retry or completion callback. */
 void stream_update_mp_us(void) {
     s16 s;
-    if (mp_stream_state_level_us.b7 == 0) {
-        if (!(mp_stream_state_level_us.ch[0].fC & 0x8000) && !(mp_stream_state_level_us.ch[0].fA & 0x8000)) {
-            if (mp_stream_state_level_us.ch[0].f0 == 0 && (mp_stream_state_level_us.ch[0].f8 & 1) && mp_stream_state_level_us.h3C == -1) {
-                music_play_mp_us(mp_stream_state_level_us.ch[0].f4, mp_stream_state_level_us.ch[0].f8, mp_stream_state_level_us.ch[0].f6);
-            } else if ((mp_stream_state_level_us.ch[0].f0 != 0 && mp_stream_state_level_us.ch[0].f0 != -1 && mp_stream_state_level_us.ch[0].fA == 8)
-                       || ((mp_stream_state_level_us.ch[0].f8 & 1) && mp_stream_state_level_us.ch[0].f18 < 3000 && mp_stream_state_level_us.ch[0].f14 < 2)) {
+    if (mp_stream_state_level_us.unk_07 == 0) {
+        if (!(mp_stream_state_level_us.ch[0].unk_0C & 0x8000) && !(mp_stream_state_level_us.ch[0].unk_0A & 0x8000)) {
+            if (mp_stream_state_level_us.ch[0].old == 0 && (mp_stream_state_level_us.ch[0].unk_08 & 1) && mp_stream_state_level_us.track2 == -1) {
+                music_play_mp_us(mp_stream_state_level_us.ch[0].track, mp_stream_state_level_us.ch[0].unk_08, mp_stream_state_level_us.ch[0].volume);
+            } else if ((mp_stream_state_level_us.ch[0].old != 0 && mp_stream_state_level_us.ch[0].old != -1 && mp_stream_state_level_us.ch[0].unk_0A == 8)
+                       || ((mp_stream_state_level_us.ch[0].unk_08 & 1) && mp_stream_state_level_us.ch[0].unk_18 < 3000 && mp_stream_state_level_us.ch[0].unk_14 < 2)) {
                 s32 r = rand_int_mp_us(1, D_001D7D2C_sda - 2);
-                music_replace_mp_us((mp_stream_state_level_us.ch[0].f4 - D_001D7D28_sda * 2 + r * 2) % (D_001D7D2C_sda * 2) + D_001D7D28_sda * 2,
-                                  mp_stream_state_level_us.ch[0].f8, mp_stream_state_level_us.ch[0].f6);
+                music_replace_mp_us((mp_stream_state_level_us.ch[0].track - D_001D7D28_sda * 2 + r * 2) % (D_001D7D2C_sda * 2) + D_001D7D28_sda * 2,
+                                  mp_stream_state_level_us.ch[0].unk_08, mp_stream_state_level_us.ch[0].volume);
             }
         }
-        if (func_00388398(&mp_stream_state_level_us.w38)) {
-            if (mp_stream_state_level_us.h3C != -1 && mp_stream_state_level_us.h2C == 0) {
-                if (mp_stream_state_level_us.ch[0].f4 != mp_stream_state_level_us.h3C) {
-                  if (mp_stream_state_level_us.h3E == -1) {
-                    if (mp_stream_state_level_us.ch[0].fA & 0x8000) {
-                        mp_stream_state_level_us.h2C = 3;
-                        mp_stream_state_level_us.ch[0].fA = 5;
+        if (timer_tick_us(&mp_stream_state_level_us.unk_38)) {
+            if (mp_stream_state_level_us.track2 != -1 && mp_stream_state_level_us.state == 0) {
+                if (mp_stream_state_level_us.ch[0].track != mp_stream_state_level_us.track2) {
+                  if (mp_stream_state_level_us.sound_index == -1) {
+                    if (mp_stream_state_level_us.ch[0].unk_0A & 0x8000) {
+                        mp_stream_state_level_us.state = 3;
+                        mp_stream_state_level_us.ch[0].unk_0A = 5;
                     } else {
-                        mp_stream_state_level_us.w34 = 15;
-                        mp_stream_state_level_us.ch[3].f18 = 15;
-                        mp_stream_state_level_us.h2C = 6;
+                        mp_stream_state_level_us.unk_34 = 15;
+                        mp_stream_state_level_us.ch[3].unk_18 = 15;
+                        mp_stream_state_level_us.state = 6;
                     }
-                    mp_stream_state_level_us.w38 = 0x12C;
-                } else if (music_transition_start_mp_us(mp_stream_state_level_us.h3C, mp_stream_state_level_us.h3E, mp_stream_state_level_us.ch[0].f8, mp_stream_state_level_us.ch[0].f6)) {
-                    mp_stream_state_level_us.w38 = 0x1A4;
+                    mp_stream_state_level_us.unk_38 = 0x12C;
+                } else if (music_transition_start_mp_us(mp_stream_state_level_us.track2, mp_stream_state_level_us.sound_index, mp_stream_state_level_us.ch[0].unk_08, mp_stream_state_level_us.ch[0].volume)) {
+                    mp_stream_state_level_us.unk_38 = 0x1A4;
                   }
                 } else {
-                    mp_stream_state_level_us.h3C = -1;
+                    mp_stream_state_level_us.track2 = -1;
                 }
             }
         }
-        if (mp_stream_state_level_us.w24 >= 0) {
-            if (mp_stream_state_level_us.ch[2].f0 == 0) {
-                stream_play_at_moby_mp(mp_stream_state_level_us.w24, 0, mp_stream_state_level_us.w28, &mp_stream_state_level_us.ch[2], 0x400);
-                mp_stream_state_level_us.w28 = 0;
-                mp_stream_state_level_us.w24 = -1;
-            } else if (mp_stream_state_level_us.ch[2].fA != 6 && mp_stream_state_level_us.ch[2].fA != 7) {
-                mp_stream_state_level_us.ch[2].fA = 5;
+        if (mp_stream_state_level_us.track >= 0) {
+            if (mp_stream_state_level_us.ch[2].old == 0) {
+                stream_play_at_moby_mp(mp_stream_state_level_us.track, 0, mp_stream_state_level_us.moby, &mp_stream_state_level_us.ch[2], 0x400);
+                mp_stream_state_level_us.moby = 0;
+                mp_stream_state_level_us.track = -1;
+            } else if (mp_stream_state_level_us.ch[2].unk_0A != 6 && mp_stream_state_level_us.ch[2].unk_0A != 7) {
+                mp_stream_state_level_us.ch[2].unk_0A = 5;
             }
         }
-        if (mp_stream_state_level_us.ch[0].fA != 9 && mp_stream_state_level_us.ch[0].f0 != -1 && !(mp_stream_state_level_us.ch[0].fC & 0x8000)
-            && !(mp_stream_state_level_us.ch[0].fA & 0x8000)
-            && (mp_stream_state_level_us.h3E == -1 || (!(mp_stream_state_level_us.ch[3].fC & 0x8000) && !(mp_stream_state_level_us.ch[3].fA & 0x8000)))) {
-            switch (mp_stream_state_level_us.h2C) {
+        if (mp_stream_state_level_us.ch[0].unk_0A != 9 && mp_stream_state_level_us.ch[0].old != -1 && !(mp_stream_state_level_us.ch[0].unk_0C & 0x8000)
+            && !(mp_stream_state_level_us.ch[0].unk_0A & 0x8000)
+            && (mp_stream_state_level_us.sound_index == -1 || (!(mp_stream_state_level_us.ch[3].unk_0C & 0x8000) && !(mp_stream_state_level_us.ch[3].unk_0A & 0x8000)))) {
+            switch (mp_stream_state_level_us.state) {
             case 6: {
-                s32 old = mp_stream_state_level_us.ch[0].f0;
-                mp_stream_state_level_us.ch[0].f0 = -1;
-                func_00193FF8(old, 5, mp_stream_state_level_us.ch[0].f6 * mp_stream_state_level_us.ch[3].f18 / mp_stream_state_level_us.w34, 0, 0, 0,
-                            func_0039DA08, (long)&mp_stream_state_level_us.ch[0]);
-                if (func_00388398(&mp_stream_state_level_us.ch[3].f18)) {
-                    mp_stream_state_level_us.h2C = 3;
-                    mp_stream_state_level_us.ch[0].fA = 5;
+                s32 old = mp_stream_state_level_us.ch[0].old;
+                mp_stream_state_level_us.ch[0].old = -1;
+                sound_set_parameters_async_us(old, 5, mp_stream_state_level_us.ch[0].volume * mp_stream_state_level_us.ch[3].unk_18 / mp_stream_state_level_us.unk_34, 0, 0, 0,
+                            stream_poll_callback_us, (long)&mp_stream_state_level_us.ch[0]);
+                if (timer_tick_us(&mp_stream_state_level_us.ch[3].unk_18)) {
+                    mp_stream_state_level_us.state = 3;
+                    mp_stream_state_level_us.ch[0].unk_0A = 5;
                 }
                 break;
             }
             case 2: {
-                s32 n = mp_stream_state_level_us.ch[0].f6 * (mp_stream_state_level_us.w34 - (mp_stream_state_level_us.w30 - mp_stream_state_level_us.ch[3].f18)) / mp_stream_state_level_us.w34;
-                if (!(n > 0 && ((mp_stream_state_level_us.ch[3].fA == 4 && mp_stream_state_level_us.ch[3].f10 != 0) || mp_stream_state_level_us.ch[3].f0 != 0)
-                    && mp_stream_state_level_us.ch[0].f0 != 0)) {
-                    mp_stream_state_level_us.h2C = 3;
-                    mp_stream_state_level_us.ch[0].fA = 5;
-                } else if (mp_stream_state_level_us.ch[0].fA != 9) {
-                    s32 old = mp_stream_state_level_us.ch[0].f0;
-                    mp_stream_state_level_us.ch[0].f0 = -1;
-                    func_00193FF8(old, 5, n, 0, 0, 0, func_0039DA08, (long)&mp_stream_state_level_us.ch[0]);
+                s32 n = mp_stream_state_level_us.ch[0].volume * (mp_stream_state_level_us.unk_34 - (mp_stream_state_level_us.unk_30 - mp_stream_state_level_us.ch[3].unk_18)) / mp_stream_state_level_us.unk_34;
+                if (!(n > 0 && ((mp_stream_state_level_us.ch[3].unk_0A == 4 && mp_stream_state_level_us.ch[3].unk_10 != 0) || mp_stream_state_level_us.ch[3].old != 0)
+                    && mp_stream_state_level_us.ch[0].old != 0)) {
+                    mp_stream_state_level_us.state = 3;
+                    mp_stream_state_level_us.ch[0].unk_0A = 5;
+                } else if (mp_stream_state_level_us.ch[0].unk_0A != 9) {
+                    s32 old = mp_stream_state_level_us.ch[0].old;
+                    mp_stream_state_level_us.ch[0].old = -1;
+                    sound_set_parameters_async_us(old, 5, n, 0, 0, 0, stream_poll_callback_us, (long)&mp_stream_state_level_us.ch[0]);
                 }
                 break;
             }
             case 3:
-                if (mp_stream_state_level_us.ch[0].fA == 0) {
-                    if (mp_stream_state_level_us.ch[3].f10 != 0 || mp_stream_state_level_us.ch[3].f0 == 0) {
-                        func_L39_005BF920(mp_stream_state_level_us.h3C, mp_stream_state_level_us.ch[0].f8, mp_stream_state_level_us.ch[0].f6);
-                        mp_stream_state_level_us.h3C = -1;
-                        mp_stream_state_level_us.h2C = 4;
+                if (mp_stream_state_level_us.ch[0].unk_0A == 0) {
+                    if (mp_stream_state_level_us.ch[3].unk_10 != 0 || mp_stream_state_level_us.ch[3].old == 0) {
+                        stream_start_from_table_us(mp_stream_state_level_us.track2, mp_stream_state_level_us.ch[0].unk_08, mp_stream_state_level_us.ch[0].volume);
+                        mp_stream_state_level_us.track2 = -1;
+                        mp_stream_state_level_us.state = 4;
                     }
                 }
                 break;
             case 4:
-                if (mp_stream_state_level_us.ch[0].fA == 3) {
-                    if (mp_stream_state_level_us.ch[3].f18 < mp_stream_state_level_us.w34 || mp_stream_state_level_us.ch[3].fA != 4
-                        || (mp_stream_state_level_us.ch[3].f10 == 0 && mp_stream_state_level_us.ch[3].f0 == 0)) {
-                        func_00194978(mp_stream_state_level_us.ch[0].f0);
-                        mp_stream_state_level_us.ch[0].fA = 8;
-                        mp_stream_state_level_us.h2C = 5;
+                if (mp_stream_state_level_us.ch[0].unk_0A == 3) {
+                    if (mp_stream_state_level_us.ch[3].unk_18 < mp_stream_state_level_us.unk_34 || mp_stream_state_level_us.ch[3].unk_0A != 4
+                        || (mp_stream_state_level_us.ch[3].unk_10 == 0 && mp_stream_state_level_us.ch[3].old == 0)) {
+                        sound_resume_vag_us(mp_stream_state_level_us.ch[0].old);
+                        mp_stream_state_level_us.ch[0].unk_0A = 8;
+                        mp_stream_state_level_us.state = 5;
                     }
                 }
                 break;
             case 5:
-                if (mp_stream_state_level_us.ch[3].fA != 4 || mp_stream_state_level_us.ch[3].f10 == 0) mp_stream_state_level_us.h2C = 0;
+                if (mp_stream_state_level_us.ch[3].unk_0A != 4 || mp_stream_state_level_us.ch[3].unk_10 == 0) mp_stream_state_level_us.state = 0;
                 break;
             }
         }
@@ -209,41 +200,41 @@ void stream_update_mp_us(void) {
             MpStreamChannel *c;
             c = &mp_stream_state_level_us.ch[0];
             v = (s32)(D_001D7CF0_sda * 1024.0f);
-            if (c->fA == 4 && c->f0 != -1)
-                func_00193FD8(c->f0, 1, v, 0, 0, 0);
+            if (c->unk_0A == 4 && c->old != -1)
+                sound_set_parameters_us(c->old, 1, v, 0, 0, 0);
             c = &mp_stream_state_level_us.ch[1];
             v = (s32)(D_001D7CF4_sda * 1024.0f);
-            if (c->fA == 4 && c->f0 != -1 && c->f20 != -1)
-                sound_set_volume_mp(c->f20, v);
+            if (c->unk_0A == 4 && c->old != -1 && c->slot != -1)
+                sound_set_volume_mp(c->slot, v);
         }
         stream_channel_update_mp_us((MpStreamChannelState *)&mp_stream_state_level_us.ch[0]);
         stream_channel_update_mp_us((MpStreamChannelState *)&mp_stream_state_level_us.ch[3]);
         stream_channel_update_mp_us((MpStreamChannelState *)&mp_stream_state_level_us.ch[1]);
         stream_channel_update_mp_us((MpStreamChannelState *)&mp_stream_state_level_us.ch[2]);
-        if (mp_stream_state_level_us.ch[2].fA == 2 && mp_stream_state_level_us.ch[2].f24 < 0) {
-            if ((u16)(mp_stream_state_level_us.ch[1].fA - 6) >= 2) mp_stream_state_level_us.ch[1].fA = 5;
-            if ((u16)(mp_stream_state_level_us.ch[2].fA - 6) >= 2) mp_stream_state_level_us.ch[2].fA = 5;
+        if (mp_stream_state_level_us.ch[2].unk_0A == 2 && mp_stream_state_level_us.ch[2].timer < 0) {
+            if ((u16)(mp_stream_state_level_us.ch[1].unk_0A - 6) >= 2) mp_stream_state_level_us.ch[1].unk_0A = 5;
+            if ((u16)(mp_stream_state_level_us.ch[2].unk_0A - 6) >= 2) mp_stream_state_level_us.ch[2].unk_0A = 5;
         } else {
-            mp_stream_state_level_us.ch[2].f24--;
+            mp_stream_state_level_us.ch[2].timer--;
         }
-        if (mp_stream_state_level_us.b6) {
-            if (func_00194B28(1)) return;
-            mp_stream_state_level_us.h4 = 0;
-            mp_stream_state_level_us.b6 = 0;
-            if (mp_stream_state_level_us.w18 == 0) return;
+        if (mp_stream_state_level_us.unk_06) {
+            if (sound_disc_sync_us(1)) return;
+            mp_stream_state_level_us.read_status = 0;
+            mp_stream_state_level_us.unk_06 = 0;
+            if (mp_stream_state_level_us.unk_18 == 0) return;
             {
-                void (*fn)(s32, s32) = mp_stream_state_level_us.w18;
-                s32 a = mp_stream_state_level_us.w1C;
-                mp_stream_state_level_us.w18 = 0;
-                mp_stream_state_level_us.w1C = 0;
+                void (*fn)(s32, s32) = mp_stream_state_level_us.unk_18;
+                s32 a = mp_stream_state_level_us.callback;
+                mp_stream_state_level_us.unk_18 = 0;
+                mp_stream_state_level_us.callback = 0;
                 fn(a, 0);
             }
         } else {
-            s = mp_stream_state_level_us.h4;
+            s = mp_stream_state_level_us.read_status;
             if (s == 2) {
-                mp_stream_state_level_us.h4 = 0;
-                disc_read_start_mp_us(mp_stream_state_level_us.w14, mp_stream_state_level_us.w8, mp_stream_state_level_us.w10);
-                if (mp_stream_state_level_us.h4 == 0) mp_stream_state_level_us.h4 = s;
+                mp_stream_state_level_us.read_status = 0;
+                disc_read_start_mp_us(mp_stream_state_level_us.unk_14, mp_stream_state_level_us.lba, mp_stream_state_level_us.unk_10);
+                if (mp_stream_state_level_us.read_status == 0) mp_stream_state_level_us.read_status = s;
             }
         }
     }

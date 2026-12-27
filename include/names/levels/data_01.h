@@ -6,6 +6,7 @@
 #define level_exit_requested D_L01_001D6674
 #define game_mode_requested D_L01_001D6690
 #define scene_start_fade_level D_L01_001D6720
+#define gravity_cylinder_mode D_L01_001D6740
 #define tie_groups D_L01_001D6764
 #define shrub_group_count D_L01_001D6770
 #define enemy_roster_count D_L01_001D6774
@@ -18,6 +19,7 @@
 #define challenge_health_scale_alt D_L01_001DAA30
 #define challenge_damage_scale_alt D_L01_001DAA38
 #define ground_carry_end_frame D_L01_001DB03C
+#define hero_state86_jump_gravity D_L01_001DBD2C
 #define hero_disguise_anim_rate_scale D_L01_001DBD50
 #define hero_land_run_start_keyframe D_L01_001DBE34
 #define hero_shadow_probe_heights D_L01_001DBFC8
@@ -38,6 +40,7 @@
 #define camera_vertical_skip_frame D_L01_001DF67C
 #define camera_instance_table D_L01_001DF804
 #define camera_object_used D_L01_001DF890
+#define screen_fade_level D_L01_001DF950
 #define game_mode_frames D_L01_001DFB48
 #define frame_load D_L01_001DFB50
 #define level_occlusion_data D_L01_001DFB80
@@ -68,6 +71,8 @@
 #define tie_total D_L01_001E0EE0
 #define tie_texture_count D_L01_001E0F10
 #define dma_packet_cursor D_L01_001E1068
+#define water_tiles D_L01_001E1090
+#define water_tile_count D_L01_001E1098
 #define display_moby D_L01_001E1138
 #define screen_scale_y D_L01_001E11A4
 #define movie_video_decoder D_L01_001E11E4
@@ -123,6 +128,7 @@
 #define challenge_damage_scales D_L01_002F16F0
 #define hero_fidget_table D_L01_002F4330
 #define hero_joint_springs D_L01_002F4540
+#define hero_anim_blend_curves D_L01_002F6460
 #define hero_swim_stroke_curve D_L01_002F65F0
 #define camera_mode_table D_L01_002F7680
 

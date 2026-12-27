@@ -4,7 +4,5 @@
 
 #undef gui_object_vtable_g
 #define gui_object_vtable_g D_001D9670_g
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

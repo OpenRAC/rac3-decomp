@@ -4,12 +4,6 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void screen_change_apply(void);
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/boot_elf/handwritten", func_003A1000);
@@ -56,20 +50,7 @@ extern void view_projection_setup();
 extern void queue_movie();
 extern void card_screen_open();
 /* localdecomp:start func_003A1148 */
-/* from frontbin's func_003A0D48 */
-extern s32 game_mode;
-extern s32 game_mode_pending;
-extern s32 game_mode_previous;
-extern s32 game_mode_change_delay;
-extern s32 game_mode_arg;
-extern s32 game_mode_arg_second;
-extern u8 *game_mode_done_flag;
-extern f32 render_view_fov_tangent[];
-extern void finish_movie_playback(void);
-extern void camera_fov_set(s32, s32, s32, f32, f32, f32, f32);
-extern void view_projection_setup();
-extern void queue_movie();
-extern void card_screen_open();
+/* from frontbin's `screen_change_apply` */
 /* Applies a pending game mode change, once the delay in `game_mode_change_delay` has counted down. It runs the
    leaving steps for mode 1 and the entry steps for modes 1 and 18, sets the requester's done
    flag and makes the pending mode current. */
@@ -137,7 +118,6 @@ void screen_change_apply(void) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_003A1290);
 
 /* localdecomp:start func_003A12A0 */
-extern s32 game_mode_change_delay;
 /* Sets how many updates to wait before the pending game mode change is applied. */
 void screen_change_set_delay(s32 frames) {
     game_mode_change_delay = frames;

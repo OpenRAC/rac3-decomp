@@ -14,26 +14,18 @@
 #define game_settings_00381D88 D_00143950_00381D88
 #undef disc_toc_00381250
 #define disc_toc_00381250 D_00160C40_00381250
-#undef front_vram_layout_00381250
-#define front_vram_layout_00381250 D_001A1ED0_00381250
-#undef stream_state_00381250
-#define stream_state_00381250 D_001CCFD0_00381250
+#undef front_vram_layout
+#define front_vram_layout D_001A1ED0_00381250
+#undef stream_state
+#define stream_state D_001CCFD0_00381250
 #undef front_end_image_tex0
 #define front_end_image_tex0 D_001D4D38_003822C8
 #undef pad_player_00381250
 #define pad_player_00381250 D_001D52FC_00381250
-#undef level_select_entries_00381250
-#define level_select_entries_00381250 D_001D5758_00381250
-#undef gui_memory_map_0037D1A8
-#define gui_memory_map_0037D1A8 D_001D5C78_0037D1A8
-#undef memory_regions_0037D1A8
-#define memory_regions_0037D1A8 D_00227580_0037D1A8
-#undef memory_regions_0037D200
-#define memory_regions_0037D200 D_00227580_0037D200
+#undef level_select_entries
+#define level_select_entries D_001D5758_00381250
 #undef memory_regions_00381250
 #define memory_regions_00381250 D_00227580_00381250
-#undef text_table_header_0037D200
-#define text_table_header_0037D200 D_0031CC80_0037D200
 #undef text_table_header_00381250
 #define text_table_header_00381250 D_0031CC80_00381250
 #undef disc_toc_003826A8
@@ -42,14 +34,10 @@
 #define front_end_image_buffer D_2D2100
 #undef load_pif_as_psmt8h_003822C8
 #define load_pif_as_psmt8h_003822C8 func_003820F0_003822C8
-#undef font_draw_string_0037D200
-#define font_draw_string_0037D200 func_0038E7E8_0037D200
-#undef font_draw_string_00381250
-#define font_draw_string_00381250 func_0038E7E8_00381250
+#undef font_draw_string
+#define font_draw_string func_0038E7E8_00381250
 #undef front_sound_update
 #define front_sound_update func_003A4288_00381250
-#undef packet_upload_texture_0037D200
-#define packet_upload_texture_0037D200 func_003A9830_0037D200
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
 #undef WaitGsPathsIdle

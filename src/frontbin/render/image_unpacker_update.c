@@ -1,18 +1,12 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/render/image_unpacker_update.h"
+#include "structs/frontbin_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations of 3B3750.c's earlier functions */
 extern void wad_decompress(u8 *, u32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 void wad_decompress(u8 *, u32);
 
 /* localdecomp:start func_003B4680 */
@@ -25,15 +19,15 @@ s32 func_003B4680(void) {
 /* localdecomp:start func_003B4688 */
 /* Decompresses the unpacker's source into its destination buffer and marks it ready (state 2);
    without a source it goes back to state 1. Returns 1. */
-s32 image_unpacker_update(s32 *unpacker) {
+s32 image_unpacker_update(struct ImageUnpackerRecord *unpacker) {
     s32 state = 1;
-    if (unpacker[3] != 0) {
-        if (unpacker[4] != 0) {
-            wad_decompress((u8 *)unpacker[3], unpacker[4]);
+    if (unpacker->unk_0C != 0) {
+        if (unpacker->unk_10 != 0) {
+            wad_decompress((u8 *)unpacker->unk_0C, unpacker->unk_10);
         }
         state = 2;
     }
-    unpacker[0] = state;
+    unpacker->state = state;
     return 1;
 }
 /* localdecomp:end func_003B4688 */
@@ -130,7 +124,7 @@ void menu_action_exec_program(void) {
 /* localdecomp:end func_003B4750 */
 
 /* localdecomp:start func_003B4770 */
-extern void func_003BB7B0(s32);
+extern void level_name_flag_set(s32);
 extern void card_set_buffer(void *);
 extern void save_screen_set_mode(s32);
 extern s32 save_screen_gui_get(void);
@@ -141,7 +135,7 @@ extern u8 save_screen_buffer[];
 /* Main menu action for a new game: opens the save slot screen in mode 2, with `save_screen_buffer` as the
    card buffer. */
 void main_menu_new_game(void) {
-    func_003BB7B0(1);
+    level_name_flag_set(1);
     card_set_buffer(save_screen_buffer);
     save_screen_set_mode(2);
     gui_screen_queue_next(save_screen_gui_get());
@@ -150,16 +144,10 @@ void main_menu_new_game(void) {
 /* localdecomp:end func_003B4770 */
 
 /* localdecomp:start func_003B47C0 */
-extern void func_003BB7B0(s32);
-extern void save_screen_set_mode(s32);
-extern s32 save_screen_gui_get(void);
-extern s32 gui_screen_queue_next();
-extern void *main_menu_screen();
-extern void gui_screen_stop(void *p);
 /* Main menu action for loading: opens the save slot screen in load mode. */
 void main_menu_load_game(void) {
     save_screen_set_mode(1);
-    func_003BB7B0(1);
+    level_name_flag_set(1);
     gui_screen_queue_next(save_screen_gui_get());
     gui_screen_stop(main_menu_screen());
 }
@@ -167,9 +155,7 @@ void main_menu_load_game(void) {
 
 /* localdecomp:start func_003B4808 */
 extern s32 options_screen(void);
-extern s32 gui_screen_queue_next();
 extern void *main_menu_screen();   /* no prototype: `main_menu_screen_get_with_arg` passes an arg */
-extern void gui_screen_stop(void *p);
  
 /* Main menu action that switches to the options screen. */
 void main_menu_options(void) {

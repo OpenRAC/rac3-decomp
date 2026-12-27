@@ -1,34 +1,36 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_005587D0 (src/levels/shared/L39_00558508.c): 0.01 -> 0.00833333 */
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389468(f32, f32);
-extern f32 func_00389380(f32, f32);
+/*
+ * NTSC-U version of `moby_dodge_heading` in src/levels/shared/gameplay/heading_hits_circle.c.
+ * Constants changed from PAL to NTSC-U: 0.01 -> 0.00833333.
+ */
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_between_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
 #include "vu0.h"
-extern f32 func_00388800(void *, void *);
+extern f32 vec_distance_xy_us(void *, void *);
 #include "vu0.h"
-extern f32 func_00388800(void *, void *);
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_00557D58 */
 #include "vu0.h"
-typedef struct { u8 p0[0x270]; f32 vx; f32 vy; } DodgeMotionVars;
-typedef struct { u8 p0[0xC]; f32 r; vu0_v4 pos; } DodgeMoby;
 extern DodgeMotionVars *vehicle_find_by_moby(s32);
-extern f32 func_00388770(void *);
-extern f32 func_00388800(void *, void *);
-extern f32 func_003893C8(f32, f32);
-extern f32 func_00388730();
+extern f32 vec_length_us(void *);
+extern f32 angle_sub_us(f32, f32);
+extern f32 vec3_dot_us();
 extern f32 moby_dodge_distance_us;
 __asm__(".extern D_L39_0024B414, 4");
 
 /* Returns an angle that steers object a around object b: if b is moving, a is within its sight cone
  * and close enough, it returns the bearing from b to a turned 90 degrees to the side b is moving
  * toward, minus ang; otherwise returns 0. */
-f32 moby_dodge_heading(void *a0, void *a1, f32 ang) {
-    DodgeMoby *a = a0;
-    DodgeMoby *b = a1;
+f32 moby_dodge_heading_us(void *a0, void *a1, f32 ang) {
+    struct Moby *a = a0;
+    struct Moby *b = a1;
     DodgeMotionVars *s;
     f32 dir;
     f32 to;
@@ -40,27 +42,27 @@ f32 moby_dodge_heading(void *a0, void *a1, f32 ang) {
 
     s = vehicle_find_by_moby((s32)b);
     if (s == 0) return 0.0f;
-    if (func_00388770(&s->vx) < 0.00833333377f) return 0.0f;
-    dir = func_00388A28(s->vx, s->vy);
-    to = func_00388A28(a->pos.x - b->pos.x, a->pos.y - b->pos.y);
-    dist = func_00388800(&b->pos, &a->pos);
-    if (b->r * 3.0f < dist) {
+    if (vec_length_us(&s->vx) < 0.00833333377f) return 0.0f;
+    dir = fast_atan2_us(s->vx, s->vy);
+    to = fast_atan2_us(a->position.x - b->position.x, a->position.y - b->position.y);
+    dist = vec_distance_xy_us(&b->position, &a->position);
+    if (b->bsphere.w * 3.0f < dist) {
         lim = 30.0f;
-    } else if (b->r + b->r < dist) {
+    } else if (b->bsphere.w + b->bsphere.w < dist) {
         lim = 60.0f;
     } else {
         lim = 90.0f;
     }
-    if (func_00389468(dir, to) < lim * 0.017453292f && dist < moby_dodge_distance_us) {
+    if (angle_between_us(dir, to) < lim * 0.017453292f && dist < moby_dodge_distance_us) {
         perp.x = -s->vy;
         perp.y = s->vx;
         perp.z = 0.0f;
-        vec_sub_ab(&tmp, &a->pos, &b->pos);
+        vec_sub_ab(&tmp, &a->position, &b->position);
         diff = tmp;
-        if (func_00388730(&s->vx, &perp) > 0.0f) {
-            to = func_003893C8(func_00389380(to, 1.5707964f), ang);
+        if (vec3_dot_us(&s->vx, &perp) > 0.0f) {
+            to = angle_sub_us(angle_add_us(to, 1.5707964f), ang);
         } else {
-            to = func_003893C8(func_003893C8(to, -1.5707964f), ang);
+            to = angle_sub_us(angle_sub_us(to, -1.5707964f), ang);
         }
         return to;
     }

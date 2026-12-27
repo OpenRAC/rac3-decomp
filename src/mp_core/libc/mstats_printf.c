@@ -1,5 +1,6 @@
 #include "structs/mp_heap.h"
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 open_r(void *, const char *, s32, s32);
@@ -19,8 +20,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0011E6A0);
 
 /* localdecomp:start open_r */
 extern s32 mp_system_errno[];
-/* open_r: Open path with flags and mode. Return the descriptor or -1 and transfer any system
- * error to context. */
+/*
+ * Open path with flags and mode. Return the descriptor or -1 and transfer any system error to
+ * context.
+ */
 s32 open_r(void *context, const char *path, s32 flags, s32 mode) {
     extern s32 func_00126920(const char *, s32, s32);
     s32 result;
@@ -36,14 +39,12 @@ s32 open_r(void *context, const char *path, s32 flags, s32 mode) {
 LINKER_REMNANT("asm/mp_core/remnants", func_0011E710);
 
 /* localdecomp:start func_0011E718 */
-typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } PrintfStream;
 typedef struct PrintfContext {
     u8 pad0[8];
-    PrintfStream *standardOutput;
+    OutputStream *standardOutput;
 } PrintfContext;
 typedef char *va_list_0011E718;
-extern void *mp_libc_context[];
-extern s32 func_00123540_0011E718(PrintfStream *, const char *, va_list_0011E718);
+extern s32 func_00123540_0011E718(OutputStream *, const char *, va_list_0011E718);
 
 /* printf: Print format and its trailing arguments on the current standard output. Return the
  * character count or a negative error. */

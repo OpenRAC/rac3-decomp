@@ -1,16 +1,12 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/text/font_fit_scale.h"
+#include "structs/frontbin_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void font_set_window_forward(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
+
+extern void font_set_window_forward(struct FontSetWindowBox *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 
 /* localdecomp:start func_00390BF8 */
 extern void font_string_width_00390BF8();
@@ -48,7 +44,6 @@ void font_color_codes_on(void) {
 /* localdecomp:end func_00390CA8 */
 
 /* localdecomp:start func_00390CC8 */
-extern void font_set_color_codes();
  
 /* Turns color control codes in strings off. */
 void font_color_codes_off(void) {
@@ -123,7 +118,6 @@ s32 font1_draw_centered(s32 x, s32 y, s32 color, s32 str, s32 length) {
 LINKER_REMNANT("asm/remnants", func_00390F40);
 
 /* localdecomp:start func_00390F50 */
-extern void font_draw_string(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
 /* Draws a string centered horizontally on (x, y) at the given scale. */
 void font_draw_centered_scaled(s32 x, s32 y, s32 color, s32 str, s32 length, f32 scale) {
     font_draw_string((f32)x, (f32)y, scale, scale, color, str, length, 1, 0, 0x80000000, 0.0f, 0.0f);
@@ -132,8 +126,6 @@ void font_draw_centered_scaled(s32 x, s32 y, s32 color, s32 str, s32 length, f32
 
 /* localdecomp:start func_00390FB0 */
 __asm__(".extern D_001D55E8, 4");
-extern s32 font_current_index;
-extern void font_select(s32);
 /* Draws a left-aligned string in font 1 at (x, y), then restores the previous font. */
 void font1_draw_string(s32 x, s32 y, s32 color, s32 str, s32 length) {
     s32 previous_font;
@@ -147,7 +139,6 @@ void font1_draw_string(s32 x, s32 y, s32 color, s32 str, s32 length) {
 LINKER_REMNANT("asm/remnants", func_00391068);
 
 /* localdecomp:start func_00391078 */
-extern void font_draw_string(f32, f32, f32, f32, s32, s32, s32, s32, s32, unsigned long, f32, f32);
 /* Draws a left-aligned string at (x, y) at the given scale. */
 void font_draw_scaled(s32 color, s32 str, s32 length, f32 x, f32 y, f32 scale) {
     font_draw_string(x, y, scale, scale, color, str, length, 0, 0, 0x80000000, 0.0f, 0.0f);
@@ -158,14 +149,15 @@ LINKER_REMNANT("asm/remnants", func_003910B0);
 
 /* localdecomp:start func_003910C0 */
 /* Initializes a text box record by calling `text_box_init` with the same arguments. */
-void font_set_window_forward(s16 *box, s32 top, s32 bottom, s32 left, s32 right, s32 anchor_x, s32 anchor_y, s32 line_height, s32 flags) {
+void font_set_window_forward(struct FontSetWindowBox *box, s32 top, s32 bottom, s32 left, s32 right, s32 anchor_x, s32 anchor_y, s32 line_height, s32 flags) {
     text_box_init(box, top, bottom, left, right, anchor_x, anchor_y, line_height, flags);
 }
 /* localdecomp:end func_003910C0 */
 
-/* PAL candidate for `text_box_draw_shadowed` (US draft of func_0038C8A8).
-   The called helper is PAL's `text_box_draw` (the US func_0038B1E8), which lives in
-   this same source file (src/frontbin/38DED0.c). */
+/*
+ * The called helper is PAL's `text_box_draw` (the US func_0038B1E8), which lives in this same
+ * source file (src/frontbin/38DED0.c).
+ */
 
 
 /* localdecomp:start func_003910E0 */
@@ -178,15 +170,8 @@ void text_box_draw_shadowed(s32 box, s32 color, s32 str, s32 length, s32 e, s32 
 
 LINKER_REMNANT("asm/remnants", func_00391110);
 
-/* Candidate for `font1_text_box_draw` (frontbin, PAL).
-   US draft of rac3-uya-decomp func_0038C8F8; the US callee func_0038B1E8 is
-   `text_box_draw` in PAL (same file, still INCLUDE_ASM there), so the call
-   target changes with the symbol. */
 
 /* localdecomp:start func_00391130 */
-extern s32 font_current_index;
-extern void font_select(s32);
-extern void text_box_draw(s32, long, s32, s32, unsigned long, s32, f32, f32);
 /* Draws wrapped text in a box at scale 1 using font 1, then restores the previous font. */
 void font1_text_box_draw(s32 box, s32 color, s32 str, s32 length) {
     s32 previous_font = font_current_index;
@@ -196,11 +181,8 @@ void font1_text_box_draw(s32 box, s32 color, s32 str, s32 length) {
 }
 /* localdecomp:end func_00391130 */
 
-/* PAL version of the US draft of `text_box_draw_shadowed_2` (rac3-uya-decomp func_0038C980).
-   The US callee func_0038B1E8 is `text_box_draw` in PAL. */
 
 /* localdecomp:start func_003911B8 */
-extern void text_box_draw(s32, long, s32, s32, unsigned long, s32, f32, f32);
 /* Draws wrapped text str in box at scale 1 with a black, half-opaque shadow color; e is ignored. */
 void text_box_draw_shadowed_2(s32 box, s32 color, s32 str, s32 length, s32 e, s32 g) {
     text_box_draw(box, color, str, length, 0x80000000, g, 1.0f, 1.0f);
@@ -209,12 +191,8 @@ void text_box_draw_shadowed_2(s32 box, s32 color, s32 str, s32 length, s32 e, s3
 
 LINKER_REMNANT("asm/remnants", func_003911E8);
 
-/* US draft of `text_box_draw_scaled` (rac3-uya-decomp func_0038C9B8, commit 13cf5c5), names moved to PAL addresses
-   where known. The callee is the PAL `text_box_draw` (US func_0038B1E8). */
-
 
 /* localdecomp:start func_003911F0 */
-extern void text_box_draw(s32, long, s32, s32, unsigned long, s32, f32, f32);
 /* Draws wrapped text str in box with scale on both axes and shadow_color for the shadow; e is
    ignored. */
 void text_box_draw_scaled(s32 box, s32 color, s32 str, s32 length, s32 e, s32 g, s32 shadow_color, f32 scale) {

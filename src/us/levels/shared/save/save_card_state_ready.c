@@ -7,7 +7,7 @@ extern s32 mp_memcard_block_us[];
 /* Sets a global mode value (0x578) from the state in `mp_memcard_block_us` and a flags word (bit 4 gives 0x1E,
  * bit 2 gives 0x1D), and maps flag bit 0x80 to mode 0x18 or 0x100 to mode 0x16, clearing that bit
  * and setting 0x40. */
-void save_card_state_ready(void) {
+void save_card_state_ready_us(void) {
     s32 flags;
     s32 initial_mode;
     s32 button_mode;

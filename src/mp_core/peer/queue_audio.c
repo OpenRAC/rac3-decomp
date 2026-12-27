@@ -1,22 +1,18 @@
 #include "common.h"
+#include "structs/mp_peer_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void peer_queue_audio();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start peer_queue_audio */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 72 diffs:
  * retail hoists ring + 4 out of the drop loop and addresses a slot's size as
  * (ring + 4) + ((index << 8) + 0x10), keeping that pointer in $s1 across the copy; the code itself
  * (nops padding labels after a `b`) looks like the ee-gcc 2.96 line, which gives 75.
  * Retail's instructions, with symbol names. */
 #if 0 /* C version (72 diffs) */
-typedef struct {
-    u32 sequence;
-    u32 size;
-    u8 data[0xF8];
-} PeerAudioSlot;
 
 typedef struct {
     s32 state; /* 0 idle, 1 closed, 2 draining (func_0017C748) */
@@ -28,8 +24,7 @@ typedef struct {
 
 extern void *func_0011D380(void *, const void *, u32);
 
-/* peer_queue_audio: Store size bytes of data with sequence and codecType in ring. Skip stale or
- * oversized packets. */
+/* Store size bytes of data with sequence and codecType in ring. Skip stale or oversized packets. */
 void peer_queue_audio(PeerAudioRing *ring, u32 codecType, s32 sequence, const void *data, u32 size) {
     s32 index = sequence & 0x3F;
     PeerAudioSlot *slot;

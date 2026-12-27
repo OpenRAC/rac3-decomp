@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 typedef struct Obj_4917A0 Obj_4917A0;
 typedef struct {
@@ -11,18 +12,6 @@ typedef struct {
 struct Obj_4917A0 {
     s32 pad;
     Vt_4917A0 *vt;
-};
-typedef struct S_492AF0 S_492AF0;
-typedef struct { u8 pad[0xC]; void (*fC)(S_492AF0 *); } V_492AF0;
-struct S_492AF0 { s32 f0; V_492AF0 *vt; };
-typedef struct Obj_492EE8 Obj_492EE8;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj_492EE8 *);
-} Vt_492EE8;
-struct Obj_492EE8 {
-    s32 pad;
-    Vt_492EE8 *vt;
 };
 
 /* declared by functions of L01_00494F98.c, which this file was cut from */
@@ -38,7 +27,6 @@ extern s32 gui_text_box_create(s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 gui_textbox_set_flags(s32 arg0, s32 arg1, s32 arg2);
 extern s32 gui_element_set_font(s32, s32);
-extern void gui_container_add(s32, s32);
 
 /* Shrinks the rectangle by a margin and creates a scrolling text box filling it. */
 void detail_screen_textbox_create(s32 parent_id, s32 rect) {
@@ -61,7 +49,6 @@ void detail_screen_textbox_create(s32 parent_id, s32 rect) {
 extern f32 detail_screen_icon_panel_width_frac;
 extern void detail_screen_icon_row_create(s32 a, s32 b);
 extern void detail_screen_text_pair_create(s32 a, s32 b);
-extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
 
 /* Splits the area into a left panel of three sprites (`detail_screen_icon_row_create`) and a right panel of
    two texts (`detail_screen_text_pair_create`). */

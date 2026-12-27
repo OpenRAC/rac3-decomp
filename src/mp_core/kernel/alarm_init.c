@@ -12,7 +12,7 @@ typedef struct AlarmPoolEntry {
     void *argument;
 } AlarmPoolEntry;
 
-/* alarm_init: Link all 64 alarm records into the free list and return zero. */
+/* Link all 64 alarm records into the free list and return zero. */
 s32 alarm_init(void) {
     extern AlarmPoolEntry mp_alarm_pool[];
     extern AlarmPoolEntry *mp_alarm_free_list;
@@ -35,9 +35,10 @@ typedef struct AlarmCallbackEntry {
 } AlarmCallbackEntry;
 extern AlarmCallbackEntry *mp_alarm_free_list;
 
-/* alarm_dispatch: Call the alarm handler with its public ID, both timer words and the saved
- * argument. Return the requested repeat delay or recycle the alarm and return -1 when the
- * handler returns zero. */
+/*
+ * Call the alarm handler with its public ID, both timer words and the saved argument. Return the
+ * requested repeat delay or recycle the alarm and return -1 when the handler returns zero.
+ */
 s32 alarm_dispatch(s32 timerId, s32 timeLow, s32 timeHigh, AlarmCallbackEntry *alarm)
 {
     s32 delay;

@@ -2,12 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_GUI_TEXT_BOX_DESTROY_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_GUI_TEXT_BOX_DESTROY_H
 
-#undef gui_object_vtable_003F0C98
-#define gui_object_vtable_003F0C98 D_001D9670_003F0C98
-#undef gui_text_box_vtable_003F0C98
-#define gui_text_box_vtable_003F0C98 D_001D97C8_003F0C98
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
+#undef gui_object_vtable
+#define gui_object_vtable D_001D9670_003F0C98
 #undef text_box_widget_set_flag_003F0FA0
 #define text_box_widget_set_flag_003F0FA0 func_003F0F28_003F0FA0
 #undef operator_delete

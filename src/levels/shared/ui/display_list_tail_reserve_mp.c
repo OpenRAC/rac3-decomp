@@ -35,7 +35,7 @@ s32 display_list_tail_reserve_mp(u32 arg0, s32 *arg1) {
         *arg1 = 0;
         return -1;
     }
-    *arg1 = (*(s32 *)((s32)D_L39_0025F68C) + display_list_size_limit_mp[0]) - arg0;
+    *arg1 = (*(s32 *)(D_L39_0025F68C) + display_list_size_limit_mp[0]) - arg0;
     return 0;
 }
 /* localdecomp:end func_L39_0059A218 */

@@ -6,8 +6,7 @@
 
 /* localdecomp:start func_L39_0069FD38 */
 extern void mp_menu_elements_create(void *a0, void *p1, void *p2, void *p3, void *p4, void *p5, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5);
-/* mp_match_rules_frame: (screen) Create the shared frame and highlight elements for match
- * rules. */
+/* Create the shared frame and highlight elements for match rules. */
 void mp_match_rules_frame(void *screen)
 {
     s32 elementIds[4];
@@ -16,7 +15,6 @@ void mp_match_rules_frame(void *screen)
 /* localdecomp:end func_L39_0069FD38 */
 
 /* localdecomp:start func_L39_0069FD88 */
-/* best: 32 diff under --mode S --as ps2as (file flags: far more, inline float constants need ps2as). Everything before the last loop matches. Last loop: retail tests f2AC[i] first, loads w[i+8] straight into $a0, bumps i in each arm and closes with slti/bnez (no bnel); mine hoists the 0x2AC load and the color constant and rotates with bnel. Tried swapping arms and an element local. */
 typedef struct MatchRulesWidget MatchRulesWidget;
 typedef struct {
     char _p0[0x1C];
@@ -46,10 +44,10 @@ typedef struct {
     s32 captures;
     s32 style;
     u8 teams;
-    u8 ruleTwo;
-    u8 ruleThree;
-    u8 ruleFour;
-    u8 ruleSix;
+    u8 spawnWithWeapons;
+    u8 baseDefenses;
+    u8 chargeBoots;
+    u8 unlimitedAmmo;
 } MatchRulesScreen;
 
 extern s32 mp_menu_slot_push(s32);
@@ -59,8 +57,10 @@ extern s32 mp_sprintf(char *, char *, ...);
 extern void mp_menu_row_bars_set(MatchRulesScreen *, s32, s32, u32, f32, f32, f32, f32);
 extern char mp_match_rules_off_rule_text[];
 
-/* mp_match_rules_open: (screen) Screen 39 (match rules). Format the mode, time and score
- * limits. Dim the icons for disabled weapons. */
+/*
+ * Screen 39 (match rules). Format the mode, time and score limits. Dim the icons for disabled
+ * weapons.
+ */
 void mp_match_rules_open(MatchRulesScreen *screen) {
     char limitText[64];
     s32 i;
@@ -123,22 +123,22 @@ void mp_match_rules_open(MatchRulesScreen *screen) {
     } else {
         screen->items[5]->methods->setText(screen->items[5], text_get(0x1674));
     }
-    if (screen->ruleThree != 0) {
+    if (screen->baseDefenses != 0) {
         screen->items[3]->methods->setText(screen->items[3], text_get(0x1933));
     } else {
         screen->items[3]->methods->setText(screen->items[3], text_get(0x1934));
     }
-    if (screen->ruleTwo != 0) {
+    if (screen->spawnWithWeapons != 0) {
         screen->items[2]->methods->setText(screen->items[2], text_get(0x192F));
     } else {
         screen->items[2]->methods->setText(screen->items[2], text_get(0x1930));
     }
-    if (screen->ruleFour != 0) {
+    if (screen->chargeBoots != 0) {
         screen->items[4]->methods->setText(screen->items[4], text_get(0x1931));
     } else {
         screen->items[4]->methods->setText(screen->items[4], text_get(0x1932));
     }
-    if (screen->ruleSix != 0) {
+    if (screen->unlimitedAmmo != 0) {
         screen->items[6]->methods->setText(screen->items[6], text_get(0x1935));
     } else {
         screen->items[6]->methods->setText(screen->items[6], mp_match_rules_off_rule_text);

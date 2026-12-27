@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_005E5CD8 (src/levels/shared/L39_005E5678.c) */
 /* localdecomp:start func_L39_005E3768 */
 extern s32 mp_player_settings_us[];
 extern f32 D_001D837C_sda_005E3768;
@@ -16,7 +15,7 @@ extern void gui_element_set_position(s32, f32, f32);
 /* Reads two values (indices 3 and 4) from `mp_player_settings_us`, scales them by 1/1024, and uses them to set
  * the x positions of two UI elements (ids 0x1E0009 and 0x1E000C) between two global bounds, keeping
  * their y. */
-void mp_options_place_slider_knobs(void) {
+void mp_options_place_slider_knobs_us(void) {
     f32 y1, x1, y0, x0;
     f32 a, b, base, d;
     f32 e = 0.008f;

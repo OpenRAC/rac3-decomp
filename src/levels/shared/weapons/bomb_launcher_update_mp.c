@@ -4,116 +4,16 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/bomb_launcher_update_mp.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "vu0.h"
+#include "structs/globals_network.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_0054A250 */
-typedef int u128_t __attribute__((mode(TI)));
 
-typedef struct {
-    s32 a[5];
-} V20_0054A250;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-    u8 pad21[0x42 - 0x21];
-    u8 b42;
-    u8 b43;
-    u8 pad44[0x60 - 0x44];
-    u8 b60;
-    u8 pad61[0x68 - 0x61];
-    void *p68;
-} BombLauncherMoby;
-typedef struct {
-    u8 pad0[0x20];
-    u8 b20;
-} BombHeroTargetMoby;
-typedef struct {
-    u8 pad0[0x10];
-    void *(*fn10)(void *);
-} BombTargetVtable;
-typedef struct {
-    u8 pad0[0x14];
-    BombTargetVtable *vt;
-} BombTargetGuber;
-typedef struct {
-    u8 pad0[0x1A4];
-    s32 w1A4;
-} BombHeroPad;
-typedef struct {
-    u8 pad0[0x2D8];
-    s16 h2D8;
-    u8 pad2DA[0x30C - 0x2DA];
-    s32 w30C;
-    u8 pad310[0x3B0 - 0x310];
-    f32 v3B0[4];
-    u8 pad3C0[0x3E0 - 0x3C0];
-    BombHeroTargetMoby *p3E0;
-    u8 pad3E4[0x460 - 0x3E4];
-    s32 w460;
-    u8 pad464[0x1310 - 0x464];
-    s32 w1310;
-    u8 pad1314[0x19E4 - 0x1314];
-    u8 b19E4;
-    u8 pad19E5[0x1A07 - 0x19E5];
-    u8 b1A07;
-    u8 pad1A08[0x1A14 - 0x1A08];
-    u8 b1A14;
-    u8 pad1A15[0x1A40 - 0x1A15];
-    u8 b1A40[1];
-    u8 pad1A41[0x24FE - 0x1A41];
-    u8 b24FE;
-    u8 pad24FF;
-    u8 b2500;
-    u8 pad2501[0x2524 - 0x2501];
-    s32 w2524;
-    u8 pad2528[0x2534 - 0x2528];
-    BombHeroPad *p2534;
-    u8 pad2538[0x2544 - 0x2538];
-    s32 w2544;
-} BombLauncherHero;
-typedef struct {
-    u8 pad0[0x30];
-    f32 f30;
-    s32 w34;
-    u8 pad38[0x3C - 0x38];
-    s32 w3C;
-    BombLauncherHero *p40;
-    void *p44;
-} BombLauncherVars;
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[0x28 - 0x22];
-    f32 f28;
-    u8 pad2C[0x80 - 0x2C];
-} BombWeaponRow;
-typedef struct {
-    u8 pad0[0x26];
-    u8 b86;
-    u8 pad27[0x2C - 0x27];
-    u32 w8C;
-    f32 f90;
-    f32 f94;
-    f32 f98;
-    f32 f9C;
-    f32 fA0;
-    f32 fA4;
-    u8 padA8[0x50 - 0x48];
-} BombShotData;
-typedef struct {
-    u8 pad0[0x10];
-    u128_t q10;
-} BombTargetPosition;
-typedef struct {
-    u8 pad0[0x10];
-    u128_t q10;
-    u8 pad20[0x100 - 0x20];
-    u8 big[16];
-} BombAimScratch;
-typedef struct {
-    f32 pos[3];
-    s32 w;
-    s32 x;
-} BombTargetPoint;
 
 extern void moby_point_position(void *, s32, void *);
 extern void moby_anim_blend_flags(void *, s32, s32, s32, s32);
@@ -133,7 +33,7 @@ extern s32 moby_play_sound_mp(s32, s32, void *);
 extern s32 hero_weapon_upgraded_mp(void *, s32);
 extern void rumble_stop(s32, void *);
 extern void draw_callback_add(void *, void *);
-extern void bomb_arc_preview_draw_mp(u8 *);
+extern void bomb_arc_preview_draw_mp(struct Moby *);
 
 extern f32 bomb_max_range_mp;
 __asm__(".extern D_L39_0024B010, 4");
@@ -143,11 +43,6 @@ extern f32 bomb_gravity_mp;
 __asm__(".extern D_L39_0024B018, 4");
 extern f32 bomb_throw_speed_mp;
 __asm__(".extern D_L39_0024B01C, 4");
-typedef union {
-    u8 b[16];
-    u32 w[4];
-    f32 f[4];
-} BombScratchBuffer;
 
 extern u8 hero_value_decode_table[];
 
@@ -186,20 +81,20 @@ static inline s32 DecEq_0054A250(u8 *field, s32 value, BombScratchBuffer *scratc
 
 /* Whether the hero is in state 1 or 0x1D or has +0x24FE or +0x2500 set. */
 static inline s32 Busy_0054A250(BombLauncherHero *ratchet, BombScratchBuffer *scratch) {
-    return DecEq_0054A250(&ratchet->b19E4, 1, scratch) || DecEq_0054A250(&ratchet->b19E4, 0x1D, scratch) ||
-           ratchet->b24FE != 0 || ratchet->b2500 != 0;
+    return DecEq_0054A250(&ratchet->state, 1, scratch) || DecEq_0054A250(&ratchet->state, 0x1D, scratch) ||
+           ratchet->unk_24FE != 0 || ratchet->unk_2500 != 0;
 }
-extern V20_0054A250 D_L39_0024B020;
+extern BombLauncherUpdateView D_L39_0024B020;
 extern s32 bomb_release_sound_pending_mp[8] __attribute__((section(".sdata")));
 extern u8 bomb_rumble_pattern_mp[];
-extern BombWeaponRow mp_weapon_table[];
+extern struct MpWeaponTable mp_weapon_table[];
 
 /* Per-frame update of the held bomb launcher: finds a target, shows the throwing arc to the
    local player, throws a bomb when the shot event arrives and handles rumble and the reload
    timer. */
-void bomb_launcher_update_mp(BombLauncherMoby *launcher) {
-    BombLauncherVars *pvars = launcher->p68;
-    BombLauncherHero *ratchet = pvars->p40;
+void bomb_launcher_update_mp(struct Moby *launcher) {
+    BombLauncherUpdateBombLauncherVars *pvars = launcher->pvar;
+    BombLauncherHero *ratchet = pvars->unk_40;
     f32 muzzle_pos[4];
     BombScratchBuffer throw_velocity;
     BombTargetPoint target_point;
@@ -209,55 +104,55 @@ void bomb_launcher_update_mp(BombLauncherMoby *launcher) {
     s32 result;
 
     if (ratchet != 0) {
-        if (ratchet->b1A14 != 0) {
+        if (ratchet->is_local != 0) {
             moby_point_position(launcher, 0, muzzle_pos);
         }
     }
-    if (launcher->b42 == launcher->b43 && (launcher->b60 & 2)) {
+    if (launcher->prev_seq == launcher->cur_seq && (launcher->anim_flags & 2)) {
         moby_anim_blend_flags(launcher, 1, 0, 2, 0);
     }
-    pvars->p44 = 0;
+    pvars->speed = 0;
     if (ratchet != 0) {
-        BombHeroTargetMoby *p = ratchet->p3E0;
-        if (p != 0 && p->b20 != 254 && p->b20 != 253) {
+        struct Moby *p = ratchet->speed;
+        if (p != 0 && p->state != 254 && p->state != 253) {
             f32 *q = moby_damage_record(p);
             if (q != 0 && 0.0f < *q) {
-                pvars->p44 = ratchet->p3E0;
+                pvars->speed = ratchet->speed;
             }
         }
-        if (ratchet->b1A14 != 0) {
+        if (ratchet->is_local != 0) {
             hero_busy = Busy_0054A250(ratchet, &throw_velocity);
-            if (hero_busy == 0 && ratchet->w1310 == 0 && pvars->p44 == 0) {
-                *(V20_0054A250 *)&target_point = D_L39_0024B020;
+            if (hero_busy == 0 && ratchet->look_cam_mode == 0 && pvars->speed == 0) {
+                *(BombLauncherUpdateView *)&target_point = D_L39_0024B020;
 
                 result = hero_team_mobys_mp(ratchet);
-                pvars->p44 = gun_aim_target_mp((f32 *)muzzle_pos, (f32 *)&ratchet->v3B0, 0.3926991f, 0.7853982f, 11.1f, (s32 *)scratch.big, 0, 0, 0.0f, 0.0f, (void **)result, 0, (s32 *)&target_point, 1, ratchet->h2D8, 0);
+                pvars->speed = gun_aim_target_mp((f32 *)muzzle_pos, (f32 *)&ratchet->aim_dir, 0.3926991f, 0.7853982f, 11.1f, (s32 *)scratch.big, 0, 0, 0.0f, 0.0f, (void **)result, 0, (s32 *)&target_point, 1, ratchet->magnet_mode, 0);
             }
         }
     }
     if (ratchet != 0) {
-        if (ratchet->b1A14 != 0) {
-            throw_velocity_solve_mp(bomb_min_range_mp, bomb_max_range_mp, bomb_throw_speed_mp * 0.020000001f, bomb_gravity_mp * 0.00040000002f, ratchet, (u8 *)pvars + 0x20, muzzle_pos, pvars->p44, 0);
-            pvars->w34 = projectile_path_trace(ratchet, muzzle_pos, (u8 *)pvars + 0x20, pvars, (u8 *)pvars + 0x10, launcher, 1, 0, 0, 0,
+        if (ratchet->is_local != 0) {
+            throw_velocity_solve_mp(bomb_min_range_mp, bomb_max_range_mp, bomb_throw_speed_mp * 0.020000001f, bomb_gravity_mp * 0.00040000002f, ratchet, pvars->unk_20, muzzle_pos, pvars->speed, 0);
+            pvars->unk_34 = projectile_path_trace(ratchet, muzzle_pos, pvars->unk_20, pvars, pvars->unk_10, launcher, 1, 0, 0, 0,
                                        bomb_gravity_mp * 0.00040000002f);
         }
     }
-    switch (launcher->b20) {
+    switch (launcher->state) {
     case 0:
-        mp_player_find_by_moby(launcher, &pvars->p40);
-        ratchet = pvars->p40;
-        launcher->b20 = 1;
-        pvars->w3C = -1;
+        mp_player_find_by_moby(launcher, &pvars->unk_40);
+        ratchet = pvars->unk_40;
+        launcher->state = 1;
+        pvars->unk_3C = -1;
     case 1:
         if (ratchet == 0) {
             return;
         }
-        if (ratchet->w30C >= 18) {
+        if (ratchet->unk_30C >= 18) {
             hero_fire_anim_stop_mp(ratchet);
         }
-        result = gadget_event_take(ratchet->b1A40, 0, 1, &shot_data);
+        result = gadget_event_take(ratchet->owned_items, 0, 1, &shot_data);
         if (result == 8) {
-            if (ratchet->b1A14 == 0) {
+            if (ratchet->is_local == 0) {
                 moby_point_position(launcher, 0, muzzle_pos);
             }
             if (shot_data.b86 & 0x80) {
@@ -270,49 +165,49 @@ void bomb_launcher_update_mp(BombLauncherMoby *launcher) {
                 target_point.pos[1] = shot_data.f94;
                 target_point.pos[2] = shot_data.f98;
                 target_point.w = 0;
-                if (shot_data.w8C != 0xFFFFFFFF) {
-                    BombTargetGuber *rr = guber_find(shot_data.w8C);
+                if (shot_data.uid != 0xFFFFFFFF) {
+                    BombTargetGuber *rr = guber_find(shot_data.uid);
                     BombTargetPosition *zz = rr ? rr->vt->fn10(rr) : 0;
                     if (zz != 0) {
-                        *(u128_t *)&target_point = zz->q10;
+                        *(vu0_q *)&target_point = zz->unk_10;
                     }
                 }
-                scratch.q10 = *(u128_t *)&target_point;
+                scratch.unk_10 = *(vu0_q *)&target_point;
                 throw_velocity_solve_mp(bomb_min_range_mp, bomb_max_range_mp, bomb_throw_speed_mp * 0.020000001f, bomb_gravity_mp * 0.00040000002f, ratchet, &throw_velocity, muzzle_pos, &scratch, 0);
             }
-            bomb_release_sound_pending_mp[ratchet->w2544] = 1;
+            bomb_release_sound_pending_mp[ratchet->player_index] = 1;
             hero_fire_anim_start_mp(ratchet, -1);
-            pvars->w3C = rumble_start(bomb_rumble_pattern_mp, ratchet->p2534);
+            pvars->unk_3C = rumble_start(bomb_rumble_pattern_mp, ratchet->unk_2534);
             moby_anim_blend_flags(launcher, 2, 0, 2, 0);
-            bomb_spawn_mp(launcher, muzzle_pos, &throw_velocity, 0, ratchet->w2524, ratchet);
+            bomb_spawn_mp(launcher, muzzle_pos, &throw_velocity, 0, ratchet->body_moby, ratchet);
             moby_play_sound_mp(0, 0, launcher);
             {
-                BombWeaponRow *t;
+                struct MpWeaponTable *t;
                 if (hero_weapon_upgraded_mp(ratchet, 5)) {
                     u8 *d = (u8 *)mp_weapon_table;
-                    t = (BombWeaponRow *)(d + (((s8 *)d)[0x2A1] << 7));
+                    t = (struct MpWeaponTable *)(d + (((s8 *)d)[0x2A1] << 7));
                 } else {
                     u8 *d = (u8 *)mp_weapon_table;
-                    t = (BombWeaponRow *)(d + 0x280);
+                    t = (struct MpWeaponTable *)(d + 0x280);
                 }
-                pvars->f30 = 1.0f / t->f28;
+                pvars->unk_30 = 1.0f / t->rate;
             }
         } else if (result == 4) {
-            if ((ratchet->p2534->w1A4 & ratchet->w460) != 0 || bomb_release_sound_pending_mp[ratchet->w2544] == 1) {
+            if ((ratchet->unk_2534->unk_1A4 & ratchet->fire_button) != 0 || bomb_release_sound_pending_mp[ratchet->player_index] == 1) {
                 moby_play_sound_mp(1, 0, launcher);
-                bomb_release_sound_pending_mp[ratchet->w2544] = 0;
+                bomb_release_sound_pending_mp[ratchet->player_index] = 0;
             }
         }
-        if (result != 8 || ratchet->b1A07 == 0) {
-            if (pvars->w3C >= 0) {
-                rumble_stop(pvars->w3C, ratchet->p2534);
-                pvars->w3C = -1;
+        if (result != 8 || ratchet->firing == 0) {
+            if (pvars->unk_3C >= 0) {
+                rumble_stop(pvars->unk_3C, ratchet->unk_2534);
+                pvars->unk_3C = -1;
             }
         }
-        launcher->b20 = 1;
+        launcher->state = 1;
         break;
     }
-    if (ratchet->b1A14 != 0) {
+    if (ratchet->is_local != 0) {
         draw_callback_add(bomb_arc_preview_draw_mp, launcher);
     }
 }
@@ -320,38 +215,38 @@ void bomb_launcher_update_mp(BombLauncherMoby *launcher) {
 
 /* localdecomp:start func_L39_0054A8E0 */
 extern s32 split_screen_view_index;
-extern void spinning_decals_draw_mp(u8 *, u8 *, s32, s32, f32);
+extern void spinning_decals_draw_mp(struct BombArcPreviewVars *, u8 *, s32, s32, f32);
 
 /* Draw callback of the bomb launcher: draws its throwing arc, only for the view of the hero that
    holds it. */
-void bomb_arc_preview_draw_mp(u8 *launcher) {
-    u8 *pvars;
-    u8 *ratchet;
+void bomb_arc_preview_draw_mp(struct Moby *launcher) {
+    struct BombArcPreviewVars *pvars;
+    struct MpHero *ratchet;
 
     if (launcher == 0) {
         return;
     }
-    if (launcher[32] == 254) {
+    if (launcher->state == 254) {
         return;
     }
-    if (launcher[32] == 253) {
+    if (launcher->state == 253) {
         return;
     }
-    pvars = *(u8 **)(launcher + 104);
+    pvars = launcher->pvar;
     if (pvars == 0) {
         return;
     }
-    ratchet = *(u8 **)(pvars + 64);
+    ratchet = pvars->ratchet;
     if (ratchet == 0) {
         return;
     }
-    if (ratchet[9417] != split_screen_view_index) {
+    if (ratchet->local_player != split_screen_view_index) {
         return;
     }
-    if (*(s32 *)(pvars + 52) == 0) {
+    if (pvars->unk_34 == 0) {
         return;
     }
-    spinning_decals_draw_mp(pvars, pvars + 16, 0, 1, 1.0f);
+    spinning_decals_draw_mp(pvars, pvars->normal, 0, 1, 1.0f);
 }
 /* localdecomp:end func_L39_0054A8E0 */
 
@@ -373,16 +268,17 @@ typedef struct {
     unsigned char flags;
     unsigned char type;
     char pad4[4];
-    unsigned int w8;
+    unsigned int unk_08;
     float a[3];
     float b[3];
 } Msg0054A040;
 
 extern int moby_guber_uid(int);
 
-/* Moby message handler: for message 8, fills in the bomb shot data: the throw velocity, the
-   target's UID (or -1, with flag 0x80 set when the hero's u16 at +0x2D8 is non-zero) and the
-   target point. */
+/*
+ * Moby message handler: for message 8, fills in the bomb shot data: the throw velocity, the
+ * target's UID (or -1, with flag 0x80 set when the hero's u16 is non-zero) and the target point.
+ */
 void bomb_launcher_shot_message_mp(Obj0054A040 *launcher, Msg0054A040 *msg)
 {
     Src0054A040 *pvars;
@@ -398,12 +294,12 @@ void bomb_launcher_shot_message_mp(Obj0054A040 *launcher, Msg0054A040 *msg)
     out_velocity[1] = velocity[1];
     out_velocity[2] = velocity[2];
     if (pvars->p68) {
-        msg->w8 = moby_guber_uid(pvars->p68);
+        msg->unk_08 = moby_guber_uid(pvars->p68);
     } else {
         if (pvars->p64 && pvars->p64->h) {
             msg->flags |= 0x80;
         }
-        msg->w8 = 0xFFFFFFFF;
+        msg->unk_08 = 0xFFFFFFFF;
     }
     {
         float *out_point = msg->a;
@@ -416,14 +312,8 @@ void bomb_launcher_shot_message_mp(Obj0054A040 *launcher, Msg0054A040 *msg)
 /* localdecomp:end func_L39_0054A960 */
 
 /* localdecomp:start func_L39_0054AA20 */
-typedef struct {
-    u8 pad0[8];
-    s32 w8;
-    u8 pad0C[0x128 - 0xC];
-    s32 w128;
-} RocketIdNetState;
 
-extern RocketIdNetState mp_network_state_0054AA20;
+extern struct MpNetworkState mp_network_state_0054AA20;
 extern s32 rocket_id_reservations_0054AA20;
 __asm__(".extern D_L39_0024B038_0054AA20, 4");
 extern s32 rocket_by_id_table_mp[][24];
@@ -435,9 +325,9 @@ s32 rocket_id_alloc_mp(void) {
     s32 j;
 
     for (i = 0; i < 24; i++) {
-        if (rocket_by_id_table_mp[mp_network_state_0054AA20.w8][i] == 0) {
+        if (rocket_by_id_table_mp[mp_network_state_0054AA20.client][i] == 0) {
             for (j = 0; j < 8; j++) {
-                if ((&rocket_id_reservations_0054AA20)[j * 2] == i && mp_network_state_0054AA20.w128 - 2000 < (&rocket_id_reservations_0054AA20)[j * 2 + 1]) {
+                if ((&rocket_id_reservations_0054AA20)[j * 2] == i && mp_network_state_0054AA20.time - 2000 < (&rocket_id_reservations_0054AA20)[j * 2 + 1]) {
                     break;
                 }
                 if ((&rocket_id_reservations_0054AA20)[j * 2] == i) {
@@ -450,7 +340,7 @@ s32 rocket_id_alloc_mp(void) {
             for (j = 0; j < 8; j++) {
                 if ((&rocket_id_reservations_0054AA20)[j * 2] == -1) {
                     (&rocket_id_reservations_0054AA20)[j * 2] = i;
-                    (&rocket_id_reservations_0054AA20)[j * 2 + 1] = mp_network_state_0054AA20.w128;
+                    (&rocket_id_reservations_0054AA20)[j * 2 + 1] = mp_network_state_0054AA20.time;
                     break;
                 }
             }
@@ -462,16 +352,8 @@ s32 rocket_id_alloc_mp(void) {
 /* localdecomp:end func_L39_0054AA20 */
 
 /* localdecomp:start func_L39_0054AB58 */
-typedef struct {
-    u8 pad0[0x128];
-    s32 w128;
-} S_1A5CD0_0054AB58;
-typedef struct {
-    s32 id;
-    s32 t;
-} RocketIdReservation;
 
-extern S_1A5CD0_0054AB58 mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern RocketIdReservation rocket_id_reservations;
 __asm__(".extern D_L39_0024B038, 8");
 extern s32 rocket_id_reservation_times[] __attribute__((section(".sdata")));
@@ -482,7 +364,7 @@ void rocket_id_unreserve_mp(s32 rocket_id) {
 
     for (i = 0; i < 8; i++) {
         if ((&rocket_id_reservations)[i].id == rocket_id) {
-            if (mp_network_state.w128 - 2000 < rocket_id_reservation_times[i * 2]) {
+            if (mp_network_state.time - 2000 < rocket_id_reservation_times[i * 2]) {
                 (&rocket_id_reservations)[i].id = -1;
                 return;
             }
@@ -494,26 +376,18 @@ void rocket_id_unreserve_mp(s32 rocket_id) {
 /* localdecomp:start func_L39_0054ABC0 */
 typedef struct {
     u8 pad0[0x64];
-    s32 w64;
-    s32 w68;
+    s32 prev_state;
+    s32 rocket_by_id_index;
 } BombRocketVars;
-typedef struct {
-    u8 pad0[0x68];
-    BombRocketVars *p68;
-    u8 pad6C[0x94 - 0x6C];
-    u8 b94;
-} BombRocketMoby;
 
-extern s32 rocket_by_id_table_mp[][24];
 
-/* Frees the rocket's slot in the per-player rocket table and stores its id in the moby's byte at
-   +0x94. */
-void rocket_id_release_mp(BombRocketMoby *rocket) {
-    BombRocketVars *pvars = rocket->p68;
+/* Frees the rocket's slot in the per-player rocket table and stores its id in the moby's byte. */
+void rocket_id_release_mp(struct Moby *rocket) {
+    BombRocketVars *pvars = rocket->pvar;
 
-    if (pvars->w64 != -1) {
-        rocket->b94 = pvars->w64;
-        rocket_by_id_table_mp[pvars->w68][pvars->w64] = 0;
+    if (pvars->prev_state != -1) {
+        rocket->prev_state = pvars->prev_state;
+        rocket_by_id_table_mp[pvars->rocket_by_id_index][pvars->prev_state] = 0;
     }
 }
 /* localdecomp:end func_L39_0054ABC0 */

@@ -19,8 +19,13 @@ extern u8 alg_software_object_type[];
 extern u8 alg_matched_item_entry_id[];
 extern s32 entry_list_append(void *, void *, void *);
 
-/* alg_register_matching_item: Finds the first item of a null-terminated list with the given type, key and number, then looks at the table of the closing item (type `alg_software_object_type`); when the table has a value at that position it adds the item's entry to the context under `alg_matched_item_entry_id`. Returns 0 when there is no match or no value, else the result of the add.
- * Parameters: ctx the context, k1 the type, k2 the key, k3 the number, list the items. */
+/*
+ * Finds the first item of a null-terminated list with the given type, key and number, then looks
+ * at the table of the closing item (type `alg_software_object_type`); when the table has a value
+ * at that position it adds the item's entry to the context under `alg_matched_item_entry_id`.
+ * Returns 0 when there is no match or no value, else the result of the add. Parameters: ctx the
+ * context, k1 the type, k2 the key, k3 the number, list the items.
+ */
 s32 alg_register_matching_item(void *ctx, void *want_type, void *want_key, s32 want_number, AlgItem **items) {
     s32 match_index = -1;
     s32 i;
@@ -47,8 +52,11 @@ s32 alg_register_matching_item(void *ctx, void *want_type, void *want_key, s32 w
 /* localdecomp:end func_L39_005089B0 */
 
 /* localdecomp:start func_L39_00508A98 */
-/* bit_length_of_bytes: Number of significant bits of a big-endian byte string: skips leading zero bytes, then counts the bits of the first non-zero byte plus 8 for each byte after it.
- * Parameters: buf the bytes, len their count. Returns the bit count (0 for all zeros). */
+/*
+ * Number of significant bits of a big-endian byte string: skips leading zero bytes, then counts
+ * the bits of the first non-zero byte plus 8 for each byte after it. Parameters: buf the bytes,
+ * len their count. Returns the bit count (0 for all zeros).
+ */
 u32 bit_length_of_bytes(u8 *bytes, u32 len) {
     u32 top_bits;
     u32 mask;

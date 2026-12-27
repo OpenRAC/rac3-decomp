@@ -1,21 +1,27 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_0062B740 */
-typedef struct { u8 pad[16]; u8 b16; } HeroAnimSpeedSequence;
-typedef struct { u8 pad[72]; HeroAnimSpeedSequence *info[1]; } HeroAnimSpeedClass;
-typedef struct { u8 pad0[36]; HeroAnimSpeedClass *tbl; u8 pad1[27]; u8 b67; u8 pad2[0x5C - 0x44]; f32 *p5C; } HeroAnimSpeedMoby;
+typedef struct {
+    /* 0x00 */ u8 pad[16];
+    /* 0x10 */ u8 b16;
+} HeroAnimSpeedSequence;
+typedef struct {
+    /* 0x00 */ u8 pad[72];
+    /* 0x48 */ HeroAnimSpeedSequence *info[1];
+} HeroAnimSpeedClass;
 typedef struct {
     u8 pad[0x610];
-    f32 f610;
-    f32 f614;
+    f32 anim_speed;
+    f32 anim_key_rate;
     u8 pad2[4];
-    s32 w61C;
+    s32 anim_changing;
     u8 pad3[8];
-    f32 f628;
+    f32 anim_frame;
     u8 pad4[0x2524 - 0x62C];
-    HeroAnimSpeedMoby *sub;
+    struct Moby *sub;
 } HeroAnimSpeedView;
 extern f32 approach_float(f32 *, f32, f32);
 /* Sets the hero's animation speed so that the sequence reaches a given frame position in the
@@ -24,26 +30,26 @@ extern f32 approach_float(f32 *, f32, f32);
 void hero_anim_speed_to_frame_mp(HeroAnimSpeedView *hero, f32 target_frame, f32 ticks, f32 scale, f32 smoothing) {
     f32 frames_left;
     f32 frames_per_key;
-    if (hero->f628 < target_frame) {
-        frames_left = target_frame - hero->f628;
+    if (hero->anim_frame < target_frame) {
+        frames_left = target_frame - hero->anim_frame;
     } else {
         frames_per_key = 2.0f;
-        if (hero->w61C == 0) {
-            frames_per_key = 0.5f / hero->f614;
+        if (hero->anim_changing == 0) {
+            frames_per_key = 0.5f / hero->anim_key_rate;
         }
-        frames_left = target_frame + (frames_per_key * hero->sub->tbl->info[hero->sub->b67]->b16 - hero->f628);
+        frames_left = target_frame + (frames_per_key * (*(HeroAnimSpeedClass **)&hero->sub->pclass)->info[*(u8 *)&hero->sub->cur_seq]->b16 - hero->anim_frame);
     }
     if (ticks > 0.0f) {
-        f32 frame_step = hero->f614;
+        f32 frame_step = hero->anim_key_rate;
         f32 speed;
-        if (hero->w61C != 0) {
-            frame_step = *hero->sub->p5C;
+        if (hero->anim_changing != 0) {
+            frame_step = **(f32 **)&hero->sub->cur_keyframe;
         }
         speed = (scale * frames_left) / (ticks * frame_step);
         if (smoothing == -1.0f) {
-            hero->f610 = speed;
+            hero->anim_speed = speed;
         } else {
-            approach_float(&hero->f610, speed, smoothing);
+            approach_float(&hero->anim_speed, speed, smoothing);
         }
     }
 }

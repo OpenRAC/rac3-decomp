@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_decode_pad_report */
@@ -39,8 +36,10 @@ extern f32 func_00280320(f32 *);
 extern f32 func_002804C8(f32, f32);
 extern f32 func_00280A20(f32, f32);
 
-/* mp_decode_pad_report: Decode length bytes of controller data for pad. Apply input delay,
-   stick limits and button mapping. Detect press, release, repeat and rapid stick movement. */
+/*
+ * Decode length bytes of controller data for pad. Apply input delay, stick limits and button
+ * mapping. Detect press, release, repeat and rapid stick movement.
+ */
 void mp_decode_pad_report(u8 *pad, u8 *report, s32 length) {
     PadInput *input = (PadInput *)pad;
     s32 buttons;

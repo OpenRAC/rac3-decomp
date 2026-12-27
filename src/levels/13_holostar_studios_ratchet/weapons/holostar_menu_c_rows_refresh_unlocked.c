@@ -1,12 +1,11 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_13.h"
-#include "names/levels/shared.h"
 #include "names/variants/levels/13_holostar_studios_ratchet/weapons/holostar_menu_c_rows_refresh_unlocked.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L13_0047DEC8 */
-typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_47DEC8;
-extern E_47DEC8 holostar_menu_rows_c[];
+extern MenuRowsRefreshUnlockedVidcomic4ForceableView holostar_menu_rows_c[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 extern s32 unlock_override_mylon;
@@ -18,7 +17,7 @@ __asm__(".extern D_001D9398_sda, 4");
 void holostar_menu_c_rows_refresh_unlocked(void) {
     s32 i = 0;
     s32 next;
-    while (holostar_menu_rows_c[i].f0 != 0) {
+    while (holostar_menu_rows_c[i].unk_00 != 0) {
         switch (holostar_menu_rows_c[i].mode) {
         case 1: {
             s32 k;
@@ -33,7 +32,7 @@ void holostar_menu_c_rows_refresh_unlocked(void) {
         }
         case 0:
         case 2: {
-            E_47DEC8 *entry = &holostar_menu_rows_c[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *entry = &holostar_menu_rows_c[i];
             u8 unlocked = 0;
             if ((popup_seen_bits[holostar_menu_rows_c[i].c.bit >> 2] & (1 << (holostar_menu_rows_c[i].c.bit & 31))) || unlock_override_mylon) unlocked = 1;
             entry->flag = unlocked;
@@ -41,7 +40,7 @@ void holostar_menu_c_rows_refresh_unlocked(void) {
             break;
         }
         case 3: {
-            E_47DEC8 *entry = &holostar_menu_rows_c[i];
+            MenuRowsRefreshUnlockedVidcomic4ForceableView *entry = &holostar_menu_rows_c[i];
             u8 unlocked = 0;
             if (D_00142693[0] || unlock_override_mylon) unlocked = 1;
             entry->flag = unlocked;

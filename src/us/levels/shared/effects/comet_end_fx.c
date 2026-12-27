@@ -1,27 +1,30 @@
+#include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_00396B78 (src/levels/shared/L01_00396B78.c). */
-#include "common.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/effects_types.h"
 /* localdecomp:start func_L01_00395700 */
 #include "vu0.h"
-typedef int u128_00396B78 __attribute__((mode(TI)));
-typedef struct { s32 v[2]; } CometSparkKinds;
-extern void func_0039FE80(s32, s32, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388758(void *, void *, void *);
-extern f32 func_0037E2A8(void);
-extern s32 func_0013D3E0(void);
-extern f32 func_00389380(f32, f32);
-extern s32 func_0037E208(s32, s32);
+extern void moby_play_sound_us(s32, s32, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec3_cross_us(void *, void *, void *);
+extern f32 rand_angle_us(void);
+extern s32 random_next_us(void);
+extern f32 angle_add_us(f32, f32);
+extern s32 rand_int_us(s32, s32);
 extern void particle_spawn_ember_smoke(void *, void *, s32, s32, f32);
 extern s32 particle_spawn_ranged_ember_smoke_us(void *, void *, s32, f32, s32);
 extern CometSparkKinds nanotech_pickup_glow_size[];
 
-void comet_end_fx_us(u8 *m, s32 unused, void *pos, void *dir) {
-    extern void func_003886E8(void *, void *, f32);
-    extern void func_00389158(void *, void *, void *, f32);
-    u8 *vars = *(u8 **)(m + 0x68);
+/* The end of the agents' comet: plays sound 0, throws 24 sparks in a ring around the flight
+   direction, spawns 24 more effects at pos with speeds rising from 0 to 1.5, and stores the unit
+   direction at the start of the comet's pvars. */
+void comet_end_fx_us(struct Moby *m, s32 unused, void *pos, void *dir) {
+    extern void vec_scale_us(void *, void *, f32);
+    extern void vec_rotate_axis_us(void *, void *, void *, f32);
+    u8 *vars = m->pvar;
     vu0_v4 v0;
     vu0_v4 v1;
     vu0_v4 v2;
@@ -31,26 +34,26 @@ void comet_end_fx_us(u8 *m, s32 unused, void *pos, void *dir) {
     s32 i;
     f32 f;
 
-    func_0039FE80(0, 0, m);
-    func_00388830(&v0, dir, 2.0f);
+    moby_play_sound_us(0, 0, m);
+    vec_set_length_us(&v0, dir, 2.0f);
     vec_add_ab(&v0, &v0, pos);
-    func_00388758(&v3, pos, &v0);
-    func_00388830(&v1, dir, 0.15f);
+    vec3_cross_us(&v3, pos, &v0);
+    vec_set_length_us(&v1, dir, 0.15f);
     vec_add_ba(&v1, pos, &v1);
-    func_00388830(&v3, &v3, 1.0f);
-    func_003886E8(&v2, dir, 0.0009765625f);
-    func_00388830(&v2, &v2, 1.0f);
+    vec_set_length_us(&v3, &v3, 1.0f);
+    vec_scale_us(&v2, dir, 0.0009765625f);
+    vec_set_length_us(&v2, &v2, 1.0f);
     tbl = nanotech_pickup_glow_size[0];
-    f = func_0037E2A8();
+    f = rand_angle_us();
     for (i = 23; i >= 0; i--) {
-        func_00389158(&v4, &v3, dir, f);
-        particle_spawn_ember_smoke(&v1, &v4, tbl.v[func_0013D3E0() % 2], 20, 0.0416666679f);
-        f = func_00389380(f, 0.27318197f);
+        vec_rotate_axis_us(&v4, &v3, dir, f);
+        particle_spawn_ember_smoke(&v1, &v4, tbl.v[random_next_us() % 2], 20, 0.0416666679f);
+        f = angle_add_us(f, 0.27318197f);
     }
     for (i = 0; i < 24; i++) {
         f32 t = (f32)i / 23.0f * 1.5f;
-        particle_spawn_ranged_ember_smoke_us(pos, &v2, tbl.v[func_0013D3E0() % 2], t, func_0037E208(30, 50));
+        particle_spawn_ranged_ember_smoke_us(pos, &v2, tbl.v[random_next_us() % 2], t, rand_int_us(30, 50));
     }
-    *(u128_00396B78 *)vars = *(u128_00396B78 *)&v2;
+    *(vu0_q *)vars = *(vu0_q *)&v2;
 }
 /* localdecomp:end func_L01_00395700 */

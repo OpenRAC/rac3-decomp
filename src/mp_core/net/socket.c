@@ -4,16 +4,35 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-typedef struct { u8 pad[0x10]; u32 handle; } SendContext;
-typedef struct { const void *data; u32 size; } Segment;
-typedef struct { Segment segments[8]; u32 total; u32 count; } SegmentList;
-typedef struct { u32 command; u32 handle; u32 size; u8 pad[8]; u32 offset; u8 tail[0x18]; } SendRequest;
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ u32 handle;
+} SendContext;
+typedef struct {
+    /* 0x00 */ const void *data;
+    /* 0x04 */ u32 size;
+} Segment;
+typedef struct {
+    /* 0x00 */ Segment segments[8];
+    /* 0x40 */ u32 total;
+    /* 0x44 */ u32 count;
+} SegmentList;
+typedef struct {
+    /* 0x00 */ u32 command;
+    /* 0x04 */ u32 handle;
+    /* 0x08 */ u32 size;
+    /* 0x0C */ u8 pad[8];
+    /* 0x14 */ u32 offset;
+    /* 0x18 */ u8 tail[0x18];
+} SendRequest;
 extern void *func_0011D534(void *, s32, u32);
 extern s32 net_queue_record(void *, u32, void *);
 
 /* localdecomp:start net_queue_stream_send */
-/* net_queue_stream_send: Queue size bytes of data for context as command 9 with offset set to
- * zero. Return size or zero on failure. */
+/*
+ * Queue size bytes of data for context as command 9 with offset set to zero. Return size or zero
+ * on failure.
+ */
 s32 net_queue_stream_send(void *unusedClient, void *unusedPacket, void *context, const void *data, u32 size, u32 *offset, s32 unused) {
     SendContext *ctx = context;
     SendRequest req;
@@ -38,22 +57,24 @@ s32 net_queue_stream_send(void *unusedClient, void *unusedPacket, void *context,
 /* localdecomp:end net_queue_stream_send */
 
 /* localdecomp:start net_queue_datagram */
-typedef struct { u8 pad[0x10]; u32 handle; } DatagramSendContext;
-typedef struct { const void *data; u32 size; } DatagramSegment;
-typedef struct { DatagramSegment segments[8]; u32 total; u32 count; } DatagramSegments;
-typedef struct { u32 command; u32 handle; u32 size; u32 flag; u8 pad10[0x20]; } DatagramRequest;
-extern void *func_0011D534(void *, s32, u32);
-extern s32 net_queue_record(void *, u32, void *);
+typedef struct {
+    /* 0x00 */ u32 command;
+    /* 0x04 */ u32 handle;
+    /* 0x08 */ u32 size;
+    /* 0x0C */ u32 flag;
+    /* 0x10 */ u8 pad10[0x20];
+} DatagramRequest;
 
-/* net_queue_datagram: Queue size bytes of data for context in one segment. The 0x36-byte
- * command 10 header ends with address and port. Clear status and return size on success or zero
- * on failure. */
+/*
+ * Queue size bytes of data for context in one segment. The 0x36-byte command 10 header ends with
+ * address and port. Clear status and return size on success or zero on failure.
+ */
 s32 net_queue_datagram(void *unusedClient, void *unusedPacket, void *context, const void *data, u32 size, s32 *status,
                   AddressRecord *address, u32 port, s32 unused) {
-    DatagramSendContext *ctx = context;
+    SendContext *ctx = context;
     DatagramRequest req;
     u8 message[0x36];
-    DatagramSegments list;
+    SegmentList list;
     u16 netPort;
     u8 *cursor = message;
 
@@ -107,11 +128,10 @@ typedef struct {
     u8 address[4];
 } EndpointAddress;
 
-extern void *func_0011D534(void *, s32, u32);
-extern s32 net_queue_record(void *, u32, void *);
 
-/* net_queue_endpoint_query: Append address and port to command 12 for node. Return whether the
- * 0x36-byte request was queued. */
+/*
+ * Append address and port to command 12 for node. Return whether the 0x36-byte request was queued.
+ */
 s32 net_queue_endpoint_query(s32 unusedClient, s32 unusedPacket, EndpointNode *node, u16 port, EndpointAddress *address) {
     EndpointRequest request;
     u8 message[0x36];
@@ -172,13 +192,12 @@ extern s32 net_ring_alloc(void *, s32);
 extern s32 net_ring_free(void *);
 extern s32 net_ring_release(void *, void *, s32);
 extern void net_pump_rings(void *);
-extern void *func_0011D534(void *, s32, u32);
 extern void *func_0011D380(void *, const void *, u32);
-extern s32 net_queue_record(void *, u32, void *);
 
-/* net_socket_control: Submit operation and size bytes from buffer for context. Poll client for
- * the command 13 reply and copy its one or two ring spans into buffer. Return the reply status
- * or a negative error. */
+/*
+ * Submit operation and size bytes from buffer for context. Poll client for the command 13 reply
+ * and copy its one or two ring spans into buffer. Return the reply status or a negative error.
+ */
 s32 net_socket_control(void *client, void *unusedPacket, void *context, s32 operation, u8 *buffer, s32 size) {
     SocketControl *ctx = context;
     ControlSegments list;
@@ -246,8 +265,10 @@ typedef struct {
 } ResultOwner;
 
 /* localdecomp:start net_peek_socket_result */
-/* net_peek_socket_result: Set out from the first successful result on owner. Return its status
- * or zero with out cleared when absent. */
+/*
+ * Set out from the first successful result on owner. Return its status or zero with out cleared
+ * when absent.
+ */
 s32 net_peek_socket_result(ResultOwner *owner, s32 *out) {
     s32 status = 0;
 
@@ -272,7 +293,7 @@ s32 func_00149C78(void *unusedState) {
 /* localdecomp:end func_00149C78 */
 
 /* localdecomp:start net_get_socket_status */
-/* net_get_socket_status: Store the ready word of record in value and return its status. */
+/* Store the ready word of record in value and return its status. */
 s32 net_get_socket_status(s32 *record, s32 *value) {
     *value = record[3];
     return record[2];

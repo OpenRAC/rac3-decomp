@@ -4,44 +4,25 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/camera/camera_volume_reframe_update_mp.h"
+#include "structs/moby.h"
+#include "structs/shared_camera_records.h"
+#include "vu0.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/camera.h"
+#include "structs/globals_camera.h"
+#include "structs/pad.h"
 
-typedef struct {
-    u8 pad0[0x460];
-} CameraVolumeViewSlotMp;
-typedef struct {
-    u8 pad0[0x30];
-    u8 pos[0x50];
-} CameraVolumeCuboidMp;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    u8 pad14[0x26 - 0x14];
-    s16 x26;
-    u8 pad28[0x34 - 0x28];
-    s32 x34;
-    u8 pad38[0x4A - 0x38];
-    s16 x4A;
-} CameraVolumeSettingsMp;
-typedef struct {
-    u8 pad0[0x1C];
-    CameraVolumeSettingsMp *info;
-} CameraVolumeRecordMp;
 
 /* declared by functions of L39_005718B8.c, which this file was cut from */
-extern CameraVolumeViewSlotMp mp_game_cameras[];
-extern CameraVolumeRecordMp *level_cameras_mp;
+extern struct GameCamera mp_game_cameras[];
+extern struct LevelCamerasMp *level_cameras_mp;
 
 /* localdecomp:start func_L39_00571B00 */
-typedef int Q_00571B00 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00571B00;
 typedef struct {
     u8 pad0[0x20];
     s32 frames;
-    s16 x24;
-    s16 x26;
+    s16 unk_24;
+    s16 unk_26;
     f32 tilt_degrees;
     f32 pitch;
     f32 yaw;
@@ -51,23 +32,14 @@ typedef struct {
     f32 look_height;
     f32 turn_yaw;
 } CameraReframeVarsMp;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 padC[0x14 - 0xC];
-    f32 pitch;
-    f32 yaw;
-    u8 pad1C[0x20 - 0x1C];
-} CameraReframePlacementMp;
 
 __asm__(".extern D_L39_00241164, 16");
-extern u8 *mp_active_pad;
+extern struct Pad *mp_active_pad;
 extern s32 mp_menu_frame_count_l39;
-extern CameraReframePlacementMp *level_cameras_mp_00571B00 __attribute__((section(".sdata")));
-extern s32 camera_volume_hero_inside_mp(u8 *);
-extern s32 camera_follow_claim(u8 *);
-extern s32 camera_follow_release(u8 *);
+extern struct LevelCamerasMp *level_cameras_mp_00571B00 __attribute__((section(".sdata")));
+extern s32 camera_volume_hero_inside_mp(struct Moby *);
+extern s32 camera_follow_claim(struct Moby *);
+extern s32 camera_follow_release(struct Moby *);
 extern s32 hero_pad_button_for_mp(s32, s32);
 extern f32 fast_atan2(f32, f32);
 extern f32 angle_between(f32, f32);
@@ -85,31 +57,43 @@ extern void camera_set_tilt(s32, f32);
 extern void camera_set_arm_drag(s32, s32);
 extern void camera_set_extra_yaw(s32, f32, f32, f32);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xD0];
+    /* 0xD0 */ f32 look_height;
+} CameraVolumeReframeUpdateMpS60;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ u8 *unk_50;
+} CameraVolumeReframeUpdateMpCamera;
+
+
+
 /* Update of a volume camera that reframes the follow camera from its own record: on entry it
    derives distance, height and look height from the record's position and angles, then each
    frame sets those targets on the follow camera. It drops out when the volume test fails or,
    after a few frames, the player presses a certain button. */
-void camera_volume_reframe_update_mp(u8 *camera_object)
+void camera_volume_reframe_update_mp(struct Moby *camera_object)
 {
-    u8 *camera = (u8 *)((s32)mp_game_cameras + *(s32 *)(camera_object + 0x94) * 0x460);
-    CameraReframeVarsMp *pvars = (CameraReframeVarsMp *)level_cameras_mp[*(s16 *)(camera_object + 0x84)].info;
-    u8 *hero_copy = camera + 0x150;
+    u8 *camera = (u8 *)((s32)mp_game_cameras + *(s32 *)&camera_object->prev_state * 0x460);
+    CameraReframeVarsMp *pvars = (CameraReframeVarsMp *)level_cameras_mp[*(s16 *)&camera_object->bsphere_class.y].info;
+    struct CameraVolumeReframeHeroCopy *hero_copy = camera + 0x150;
     s32 frames;
 
     if (camera_volume_hero_inside_mp(camera_object)) {
         if (camera_follow_claim(camera_object) <= 0) {
             if (pvars->frames != 0) {
-                pvars->x26 = 1;
+                pvars->unk_26 = 1;
             }
             pvars->frames = 0;
             return;
         }
-        if (!((*(u32 *)(mp_active_pad + 0x1A0) & hero_pad_button_for_mp(4, 0)) && mp_menu_frame_count_l39 >= 11)) {
+        if (!((mp_active_pad->held & hero_pad_button_for_mp(4, 0)) && mp_menu_frame_count_l39 >= 11)) {
             goto on;
         }
     }
     if (pvars->frames != 0) {
-        pvars->x26 = 1;
+        pvars->unk_26 = 1;
     }
     pvars->frames = 0;
     camera_follow_release(camera_object);
@@ -117,41 +101,41 @@ void camera_volume_reframe_update_mp(u8 *camera_object)
 
 on:
     if (pvars->frames < 2) {
-        V4_00571B00 record_pos;
-        V4_00571B00 to_record;
-        V4_00571B00 along_up;
-        V4_00571B00 flat_offset;
-        Q_00571B00 q1, q2, q3;
+        vu0_v4 record_pos;
+        vu0_v4 to_record;
+        vu0_v4 along_up;
+        vu0_v4 flat_offset;
+        vu0_q q1, q2, q3;
         f32 yaw_to_hero;
         f32 up_dot;
         f32 t;
-        u8 *current;
-        u8 *follow_data;
-        u8 *s180;
-        u8 *s20;
-        u8 *s60;
-        u8 *s210;
+        struct CameraVolumeReframeCurrent *current;
+        struct CameraVolumeReframeFollowData *follow_data;
+        struct CameraVolumeReframeS180 *s180;
+        struct CameraVolumeReframeRecord *s20;
+        CameraVolumeReframeUpdateMpS60 *s60;
+        struct CameraVolumeReframeS180 *s210;
 
         if (pvars->pitch == 0.0f && pvars->yaw == 0.0f) {
-            CameraReframePlacementMp *tbl = level_cameras_mp_00571B00;
-            pvars->pitch = tbl[*(s16 *)(camera_object + 0x84)].pitch;
-            pvars->yaw = tbl[*(s16 *)(camera_object + 0x84)].yaw;
+            struct LevelCamerasMp *tbl = level_cameras_mp_00571B00;
+            pvars->pitch = tbl[*(s16 *)&camera_object->bsphere_class.y].pitch;
+            pvars->yaw = tbl[*(s16 *)&camera_object->bsphere_class.y].yaw;
         }
-        yaw_to_hero = fast_atan2(*(f32 *)(hero_copy + 0x40) - ((CameraReframePlacementMp *)level_cameras_mp)[*(s16 *)(camera_object + 0x84)].x,
-                            *(f32 *)(hero_copy + 0x44) - ((CameraReframePlacementMp *)level_cameras_mp)[*(s16 *)(camera_object + 0x84)].y);
+        yaw_to_hero = fast_atan2(hero_copy->unk_40.x - ((struct LevelCamerasMp *)level_cameras_mp)[*(s16 *)&camera_object->bsphere_class.y].x,
+                            hero_copy->unk_40.y - ((struct LevelCamerasMp *)level_cameras_mp)[*(s16 *)&camera_object->bsphere_class.y].y);
         if (angle_between(pvars->yaw, yaw_to_hero) > 0.034906585f) {
             pvars->turn_yaw = angle_sub(pvars->yaw, yaw_to_hero);
         }
-        __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(V4_00571B00 *)(hero_copy + 0x40)));
-        record_pos.x = ((CameraReframePlacementMp *)level_cameras_mp)[*(s16 *)(camera_object + 0x84)].x;
-        record_pos.y = ((CameraReframePlacementMp *)level_cameras_mp)[*(s16 *)(camera_object + 0x84)].y;
-        record_pos.z = ((CameraReframePlacementMp *)level_cameras_mp)[*(s16 *)(camera_object + 0x84)].z;
+        __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(vu0_v4 *)&hero_copy->unk_40));
+        record_pos.x = ((struct LevelCamerasMp *)level_cameras_mp)[*(s16 *)&camera_object->bsphere_class.y].x;
+        record_pos.y = ((struct LevelCamerasMp *)level_cameras_mp)[*(s16 *)&camera_object->bsphere_class.y].y;
+        record_pos.z = ((struct LevelCamerasMp *)level_cameras_mp)[*(s16 *)&camera_object->bsphere_class.y].z;
         record_pos.w = 0.0f;
         __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(record_pos));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(q3) : "j"(q1), "j"(q2));
         __asm__("sqc2 %1, %0" : "=m"(to_record) : "j"(q3));
-        up_dot = vec3_dot(&to_record, (hero_copy + 0x80));
-        vec_scale(&along_up, (hero_copy + 0x80), up_dot);
+        up_dot = vec3_dot(&to_record, (&hero_copy->unk_80));
+        vec_scale(&along_up, (&hero_copy->unk_80), up_dot);
         __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(to_record));
         __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(along_up));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(q3) : "j"(q1), "j"(q2));
@@ -166,44 +150,44 @@ on:
             pvars->look_height = pvars->height - pvars->distance * tn;
         }
 
-        current = *(u8 **)(camera + 0x50);
-        *(V4_00571B00 *)(current + 0x30) = record_pos;
-        follow_data = *(u8 **)(current + 0x70);
-        s180 = follow_data + 0x180;
-        s20 = follow_data + 0x20;
-        s60 = follow_data + 0x60;
-        s210 = follow_data + 0x210;
-        *(f32 *)(s180 + 0x2C) = pvars->distance;
-        *(f32 *)(s180 + 0x30) = pvars->height;
-        *(f32 *)(s20 + 0x28) = pvars->turn_yaw;
-        *(f32 *)(s60 + 0xD0) = pvars->look_height;
-        vec_scale(&along_up, (hero_copy + 0x80), -*(f32 *)(s180 + 0x30));
+        current = ((CameraVolumeReframeUpdateMpCamera *)camera)->unk_50;
+        current->record_pos = record_pos;
+        follow_data = current->follow_data;
+        s180 = &follow_data->unk_180;
+        s20 = &follow_data->unk_10[16];
+        s60 = &follow_data->unk_60;
+        s210 = &follow_data->unk_1A0[112];
+        s180->distance = pvars->distance;
+        s180->height = pvars->height;
+        s20->turn_yaw = pvars->turn_yaw;
+        s60->look_height = pvars->look_height;
+        vec_scale(&along_up, (&hero_copy->unk_80), -s180->height);
         __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(along_up));
-        __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(V4_00571B00 *)(hero_copy + 0x40)));
+        __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)&hero_copy->unk_40));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(q3) : "j"(q1), "j"(q2));
-        __asm__("sqc2 %1, %0" : "=m"(*(V4_00571B00 *)(follow_data + 0xB0)) : "j"(q3));
-        __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(V4_00571B00 *)(follow_data + 0xB0)));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&follow_data->unk_B0) : "j"(q3));
+        __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(vu0_v4 *)&follow_data->unk_B0));
         __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(record_pos));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(q3) : "j"(q1), "j"(q2));
-        __asm__("sqc2 %1, %0" : "=m"(*(V4_00571B00 *)(follow_data + 0x180)) : "j"(q3));
-        *(V4_00571B00 *)(follow_data + 0x190) = *(V4_00571B00 *)(follow_data + 0x180);
-        vec_scale(&along_up, (hero_copy + 0x80), -*(f32 *)(s60 + 0xD0));
-        __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(V4_00571B00 *)(hero_copy + 0x40)));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&follow_data->unk_180) : "j"(q3));
+        *(vu0_v4 *)&follow_data->unk_190 = *(vu0_v4 *)&follow_data->unk_180;
+        vec_scale(&along_up, (&hero_copy->unk_80), -s60->look_height);
+        __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)&hero_copy->unk_40));
         __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(along_up));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(q3) : "j"(q1), "j"(q2));
-        __asm__("sqc2 %1, %0" : "=m"(*(V4_00571B00 *)(follow_data + 0xA0)) : "j"(q3));
-        *(V4_00571B00 *)(follow_data + 0x110) = *(V4_00571B00 *)(follow_data + 0xA0);
-        *(V4_00571B00 *)(follow_data + 0xC0) = *(V4_00571B00 *)(follow_data + 0x60) = *(V4_00571B00 *)(hero_copy + 0x40);
-        *(V4_00571B00 *)(follow_data + 0x0) = *(V4_00571B00 *)(current + 0x30);
-        *(V4_00571B00 *)(follow_data + 0x230) = *(V4_00571B00 *)(current + 0x30);
-        *(f32 *)(s210 + 0x30) = 0.0f;
-        *(f32 *)(s20 + 0x14) = 0.0f;
-        *(f32 *)(s20 + 0x4) = *(f32 *)(s60 + 0xD0);
-        *(f32 *)(s20 + 0x8) = *(f32 *)(s180 + 0x30);
-        *(s16 *)(s20 + 0x2) = 0;
-        *(f32 *)(s20 + 0x18) = *(f32 *)(s20 + 0x14);
-        *(f32 *)(s20 + 0x10) = *(f32 *)(s20 + 0x14);
-        *(f32 *)(s20 + 0xC) = *(f32 *)(s20 + 0x14);
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&follow_data->unk_A0) : "j"(q3));
+        *(vu0_v4 *)&follow_data->unk_110 = *(vu0_v4 *)&follow_data->unk_A0;
+        *(vu0_v4 *)&follow_data->unk_C0 = *(vu0_v4 *)&follow_data->unk_60 = *(vu0_v4 *)&hero_copy->unk_40;
+        *(vu0_v4 *)&follow_data->unk_00 = current->record_pos;
+        *(vu0_v4 *)&follow_data->unk_230 = current->record_pos;
+        s210->height = 0.0f;
+        s20->unk_14 = 0.0f;
+        s20->look_height = s60->look_height;
+        s20->height = s180->height;
+        s20->unk_02 = 0;
+        s20->unk_18 = s20->unk_14;
+        s20->unk_10 = s20->unk_14;
+        s20->unk_0C = s20->unk_14;
     }
 
     frames = pvars->frames + 1;
@@ -212,23 +196,23 @@ on:
         pvars->frames = 0xA7;
     }
     if (pvars->distance != 0.0f) {
-        camera_set_distance(*(s32 *)(camera_object + 0x94), 0, pvars->distance, 0.003f);
-        camera_no_push_back(*(s32 *)(camera_object + 0x94));
+        camera_set_distance(*(s32 *)&camera_object->prev_state, 0, pvars->distance, 0.003f);
+        camera_no_push_back(*(s32 *)&camera_object->prev_state);
     }
     if (pvars->height != 0.0f) {
-        camera_set_height(*(s32 *)(camera_object + 0x94), pvars->height, 0.003f);
+        camera_set_height(*(s32 *)&camera_object->prev_state, pvars->height, 0.003f);
     }
     if (pvars->look_height != 0.0f) {
-        camera_set_look_height(*(s32 *)(camera_object + 0x94), 0, pvars->look_height, 0.005f);
+        camera_set_look_height(*(s32 *)&camera_object->prev_state, 0, pvars->look_height, 0.005f);
     }
     if (pvars->tilt_degrees != 0.0f) {
-        camera_set_tilt(*(s32 *)(camera_object + 0x94), pvars->tilt_degrees * 0.017453292f);
+        camera_set_tilt(*(s32 *)&camera_object->prev_state, pvars->tilt_degrees * 0.017453292f);
     }
-    if (pvars->x24 == 0) {
-        camera_set_arm_drag(*(s32 *)(camera_object + 0x94), 0);
+    if (pvars->unk_24 == 0) {
+        camera_set_arm_drag(*(s32 *)&camera_object->prev_state, 0);
     }
     if (pvars->turn_yaw != 0.0f) {
-        camera_set_extra_yaw(*(s32 *)(camera_object + 0x94), pvars->turn_yaw, 60.0f, 60.0f);
+        camera_set_extra_yaw(*(s32 *)&camera_object->prev_state, pvars->turn_yaw, 60.0f, 60.0f);
     }
 }
 /* localdecomp:end func_L39_00571B00 */

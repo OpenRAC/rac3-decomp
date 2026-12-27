@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L03_00411E60 */
 extern s32 phoenix_scene_frame[];
@@ -9,7 +11,7 @@ extern void vec_set_length(void *, void *, f32);
 
 /* During the sequence frames from a to b (60 Hz), shrinks the first two axes of the moby's
    matrix from full to nothing while stretching the third from 1 to 2. */
-void cutscene_moby_squash(u8 *moby, s32 start, s32 end) {
+void cutscene_moby_squash(struct Moby *moby, s32 start, s32 end) {
     s32 first_frame = (start * 5 + 2) / 6;
     s32 frame = phoenix_scene_frame[0];
     s32 last_frame;
@@ -28,8 +30,8 @@ void cutscene_moby_squash(u8 *moby, s32 start, s32 end) {
     if (moby == 0) {
         return;
     }
-    q = moby + 0xE0;
-    p = moby + 0xC0;
+    q = &moby->matrix[2];
+    p = moby->matrix;
     for (i = 0; i < 2; i++) {
         vec_set_length(p, p, remaining);
         p += 0x10;
@@ -39,8 +41,10 @@ void cutscene_moby_squash(u8 *moby, s32 start, s32 end) {
 /* localdecomp:end func_L03_00411E60 */
 
 /* localdecomp:start func_L03_00411F50 */
-typedef int u128_00411F50 __attribute__((mode(TI)));
-typedef struct { f32 a; f32 b; } F2_00411F50;
+typedef struct {
+    /* 0x00 */ f32 a;
+    /* 0x04 */ f32 b;
+} F2_00411F50;
 extern s16 joint_sprite_life_max;
 __asm__(".extern D_L03_001D6C90, 2");
 extern s16 joint_sprite_life_min;
@@ -83,18 +87,18 @@ extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f3
 
 /* For a moby of class 0x1C86 only, emits a smoke puff and a spinning sprite moving down from one
    of its joints. */
-void moby_joint_smoke_emit(u8 *moby, s32 joint) {
+void moby_joint_smoke_emit(struct Moby *moby, s32 joint) {
     f32 matrix[4][4];
     f32 pos[4];
     f32 velocity[4];
     u8 *particle;
-    if (*(s16 *)(moby + 0xAA) != 0x1C86) {
+    if (moby->oclass != 0x1C86) {
         return;
     }
-    *(u128_00411F50 *)velocity = 0;
+    *(vu0_q *)velocity = 0;
     velocity[2] = -1.0f;
     moby_joint_matrix(moby, joint, matrix);
-    *(u128_00411F50 *)pos = *(u128_00411F50 *)matrix[3];
+    *(vu0_q *)pos = *(vu0_q *)matrix[3];
     vec4_transform(velocity, velocity, matrix);
     vec_set_length(velocity, velocity, rand_range(D_L03_001D6CBC_00411F50.b, D_L03_001D6CB8_00411F50.b));
     particle = particle_spawn_smoke_puff(pos, velocity, joint_smoke_color, joint_smoke_color_second, D_L03_001D6CB0 + rand_below(D_L03_001D6CB2),

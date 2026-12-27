@@ -4,12 +4,10 @@
 
 #undef message_screen_exit_scene
 #define message_screen_exit_scene D_001D9030_003C1510
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder_003C1318
-#define moby_display_holder_003C1318 D_00225700_003C1318
-#undef moby_display_holder_003C1510
-#define moby_display_holder_003C1510 D_00225700_003C1510
+#undef cutscene_playback_003C1318
+#define cutscene_playback_003C1318 D_00225700_003C1318
+#undef cutscene_playback_003C1510
+#define cutscene_playback_003C1510 D_00225700_003C1510
 #undef ship_part_mobys
 #define ship_part_mobys D_0022D8B0_003C1318
 #undef scene_caption_state_003C1318

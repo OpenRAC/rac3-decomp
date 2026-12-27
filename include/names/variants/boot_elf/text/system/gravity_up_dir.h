@@ -4,9 +4,5 @@
 
 #undef gravity_is_local
 #define gravity_is_local D_001D5BEC_003C5538
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_class_is_500_to_540
-#define moby_class_is_500_to_540 func_003C4EF8_003C4F08
 
 #endif

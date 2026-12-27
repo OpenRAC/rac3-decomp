@@ -11,8 +11,10 @@ extern s32 ssl_dispatch_store_ex_index(void);
 extern s32 ssl_store_ctx_index __attribute__((section(".data")));
 extern u8 ssl_store_ctx_index_label[];
 
-/* ssl_get_ex_data_x509_store_ctx_idx: Reserve the certificate verification slot used to recover
- * the SSL connection. Return its cached index or the allocation result. */
+/*
+ * Reserve the certificate verification slot used to recover the SSL connection. Return its cached
+ * index or the allocation result.
+ */
 s32 ssl_get_ex_data_x509_store_ctx_idx(void) {
     s32 index = ssl_store_ctx_index;
 

@@ -2,9 +2,12 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/hmac_ctx_copy.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_004DF158 */
-typedef struct { u8 b[64]; } HmacKeyBlock;
+typedef struct {
+    /* 0x00 */ u8 b[64];
+} HmacKeyBlock;
 typedef struct {
     s32 method;
     s32 digest;
@@ -16,8 +19,10 @@ typedef struct {
 } HmacContext;
 s32 EVP_MD_CTX_copy(s32, s32);
 
-/* hmac_ctx_copy: Copy the three digest contexts, key and method from src to dst. Return 1 on
- * success or zero if a digest copy fails. */
+/*
+ * Copy the three digest contexts, key and method from src to dst. Return 1 on success or zero if a
+ * digest copy fails.
+ */
 s32 hmac_ctx_copy(HmacContext *dst, HmacContext *src) {
     dst->method = src->method;
     if (EVP_MD_CTX_copy(dst->digest, src->digest) == 0) {
@@ -45,8 +50,10 @@ extern void mp_memcpy_short(void *, void *, s32);
 extern void mp_memset_short(void *, s32, s32);
 
 /* OpenSSL's HMAC_Init, with the digest contexts as pointers */
-/* HMAC_Init: Prepare the HMAC state in ctx with len bytes of key and digest md. Reuse omitted
- * settings. Return 1 if the inner digest was restored. */
+/*
+ * Prepare the HMAC state in ctx with len bytes of key and digest md. Reuse omitted settings.
+ * Return 1 if the inner digest was restored.
+ */
 s32 HMAC_Init(HmacContext *ctx, u8 *key, s32 len, s32 md)
 {
     s32 i;
@@ -94,7 +101,7 @@ s32 HMAC_Init(HmacContext *ctx, u8 *key, s32 len, s32 md)
 
 /* localdecomp:start func_L39_004DF408 */
 /* OpenSSL's HMAC_Update, with the digest contexts as pointers */
-/* HMAC_Update: Feed len bytes of data to the working digest of ctx. */
+/* Feed len bytes of data to the working digest of ctx. */
 void HMAC_Update(HmacContext *ctx, void *data, u32 len) {
     evp_digest_update(ctx->digest, data, len);
 }
@@ -102,8 +109,10 @@ void HMAC_Update(HmacContext *ctx, void *data, u32 len) {
 
 /* localdecomp:start func_L39_004DF410 */
 /* OpenSSL's HMAC_Final, with the digest contexts as pointers */
-/* HMAC_Final: Finish the inner digest and hash it with the outer state of ctx. Write md and len
- * and return 1 on success or zero on failure. */
+/*
+ * Finish the inner digest and hash it with the outer state of ctx. Write md and len and return 1
+ * on success or zero on failure.
+ */
 s32 HMAC_Final(HmacContext *ctx, u8 *md, u32 *len)
 {
     u32 inner_len;
@@ -153,8 +162,10 @@ extern s32 BN_bn2bin(BigNum *, u8 *);
 extern s32 i2d_ASN1_INTEGER(Asn1String *, u8 **);
 
 /* OpenSSL's i2d_DSAparams */
-/* i2d_DSAparams: Encode the DSA parameters at cursor or measure them for a null cursor. Return
- * the DER byte count, zero for absent params or -1 on allocation failure. */
+/*
+ * Encode the DSA parameters at cursor or measure them for a null cursor. Return the DER byte
+ * count, zero for absent params or -1 on allocation failure.
+ */
 s32 i2d_DSAparams(DsaKey *params, u8 **cursor)
 {
     BigNum *numbers[3];
@@ -215,8 +226,7 @@ err:
 
 /* localdecomp:start func_L39_004DF668 */
 extern u8 ssl_last_registered_digest[];
-/* evp_digest_registration_last: Return the final digest descriptor installed before the DSA
- * callbacks. */
+/* Return the final digest descriptor installed before the DSA callbacks. */
 void *evp_digest_registration_last(void) {
     return ssl_last_registered_digest;
 }
@@ -224,8 +234,7 @@ void *evp_digest_registration_last(void) {
 
 /* localdecomp:start func_L39_004DF678 */
 extern u8 ssl_first_registered_digest[];
-/* evp_digest_registration_first: Return the first digest descriptor registered during SSL
- * startup. */
+/* Return the first digest descriptor registered during SSL startup. */
 void *evp_digest_registration_first(void) {
     return ssl_first_registered_digest;
 }
@@ -233,8 +242,7 @@ void *evp_digest_registration_first(void) {
 
 /* localdecomp:start func_L39_004DF688 */
 extern u8 ssl_second_registered_digest[];
-/* evp_digest_registration_second: Return the second digest descriptor registered before the
- * first two aliases. */
+/* Return the second digest descriptor registered before the first two aliases. */
 void *evp_digest_registration_second(void) {
     return ssl_second_registered_digest;
 }
@@ -242,7 +250,7 @@ void *evp_digest_registration_second(void) {
 
 /* localdecomp:start func_L39_004DF698 */
 extern u8 md5_digest_method[];
-/* evp_md5: Return the MD5 method used by PEM and the SSL key block calculation. */
+/* Return the MD5 method used by PEM and the SSL key block calculation. */
 void *evp_md5(void) {
     return md5_digest_method;
 }
@@ -250,7 +258,7 @@ void *evp_md5(void) {
 
 /* localdecomp:start func_L39_004DF6A8 */
 extern u8 sha1_digest_method[];
-/* evp_sha1: Return the SHA-1 method paired with MD5 for SSL key material. */
+/* Return the SHA-1 method paired with MD5 for SSL key material. */
 void *evp_sha1(void) {
     return sha1_digest_method;
 }
@@ -259,8 +267,7 @@ void *evp_sha1(void) {
 /* localdecomp:start func_L39_004DF6B8 */
 extern char ssl_third_registered_digest[];
 
-/* evp_digest_registration_third: Return the third digest descriptor registered at startup before
- * the last alias. */
+/* Return the third digest descriptor registered at startup before the last alias. */
 void *evp_digest_registration_third(void) {
     return ssl_third_registered_digest;
 }
@@ -278,7 +285,7 @@ typedef struct Md2InitView_004DF6D0 {
     u32 state[16];
 } Md2InitView_004DF6D0;
 
-/* md2_init: Clear the MD2 state, checksum and partial block in ctx. */
+/* Clear the MD2 state, checksum and partial block in ctx. */
 void md2_init(Md2InitView_004DF6D0 *ctx) {
     ctx->num = 0;
     func_L39_0011D534(ctx->state, 0, 0x40);
@@ -299,7 +306,7 @@ typedef struct {
 extern void *mp_memcpy(void *, const void *, unsigned int);
 extern void md2_block(void *, u8 *);
 
-/* MD2_Update: Feed len bytes of data to ctx in 16-byte blocks and buffer any tail. */
+/* Feed len bytes of data to ctx in 16-byte blocks and buffer any tail. */
 void MD2_Update(MD2_004DF720 *ctx, u8 *data, u64 len) {
     u8 *block;
 
@@ -315,8 +322,8 @@ void MD2_Update(MD2_004DF720 *ctx, u8 *data, u64 len) {
             len -= 16 - ctx->num;
             ctx->num = 0;
         } else {
-            mp_memcpy(&block[ctx->num], data, (s32)len);
-            ctx->num += (s32)len;
+            mp_memcpy(&block[ctx->num], data, len);
+            ctx->num += len;
             return;
         }
     }
@@ -325,8 +332,8 @@ void MD2_Update(MD2_004DF720 *ctx, u8 *data, u64 len) {
         data += 16;
         len -= 16;
     }
-    mp_memcpy(block, data, (s32)len);
-    ctx->num = (s32)len;
+    mp_memcpy(block, data, len);
+    ctx->num = len;
 }
 /* localdecomp:end func_L39_004DF720 */
 
@@ -341,7 +348,7 @@ extern u32 md2_substitution_table[];
 extern void *memcpy(void *, const void *, unsigned int);
 
 /* from OpenSSL's md2_block */
-/* md2_block: Update the checksum and chaining words of ctx for one 16-byte MD2 block. */
+/* Update the checksum and chaining words of ctx for one 16-byte MD2 block. */
 void md2_block(void *ctx, u8 *block)
 {
     Md2Context *digest = ctx;
@@ -386,9 +393,8 @@ typedef struct {
     u32 state[16];
 } MD2_004DFA48;
 
-extern void md2_block(void *, u8 *);
 
-/* MD2_Final: Finish ctx with padding and the checksum block. Write the 16-byte digest to md. */
+/* Finish ctx with padding and the checksum block. Write the 16-byte digest to md. */
 void MD2_Final(u8 *md, MD2_004DFA48 *ctx) {
     s32 i, padding;
     u8 *block;
@@ -399,12 +405,12 @@ void MD2_Final(u8 *md, MD2_004DFA48 *ctx) {
     checksum = ctx->cksm;
     padding = 16 - ctx->num;
     for (i = ctx->num; i < 16; i++)
-        block[i] = (u8)padding;
+        block[i] = padding;
 
     md2_block(ctx, block);
 
     for (i = 0; i < 16; i++)
-        block[i] = (u8)checksum[i];
+        block[i] = checksum[i];
     md2_block(ctx, block);
 
     for (i = 0; i < 16; i++)
@@ -425,7 +431,7 @@ typedef struct Md5InitView_004DFB38 {
 } Md5InitView_004DFB38;
 
 /* MD5 context initialisation: the four chaining words, counts cleared, block buffer zeroed */
-/* MD5_Init: Initialize the four MD5 chaining words in ctx and clear the bit count and buffer. */
+/* Initialize the four MD5 chaining words in ctx and clear the bit count and buffer. */
 void MD5_Init(Md5InitView_004DFB38 *ctx) {
     ctx->A = 0x67452301;
     ctx->B = 0xEFCDAB89;
@@ -445,10 +451,11 @@ typedef struct {
     u8 buf[64];
     s32 len;
 } Md5Context;
-typedef struct { u8 b[64]; } __attribute__((packed)) S_004DFB88_blk;
+typedef struct {
+    /* 0x00 */ u8 b[64];
+} __attribute__((packed)) S_004DFB88_blk;
 extern void md5_transform();
-extern void *mp_memcpy(void *, const void *, unsigned int);
-/* md5_update: Count len bytes of data and process full MD5 blocks, saving any remainder in ctx. */
+/* Count len bytes of data and process full MD5 blocks, saving any remainder in ctx. */
 void md5_update(Md5Context *ctx, u8 *data, u64 len) {
     u8 *buf = ctx->buf;
     u64 old_low;
@@ -497,8 +504,7 @@ extern int md5_byte_order_probe[];
 
 /* Hash one 64-byte block into the four-word state, byte-swapping it first on a big-endian host. */
 
-/* md5_transform: Mix a 64-byte block into the four chaining words in state, converting byte
- * order if needed. */
+/* Mix a 64-byte block into the four chaining words in state, converting byte order if needed. */
 void md5_transform(unsigned int *state, unsigned int *block)
 {
     unsigned int state_a, state_b, state_c, state_d;
@@ -603,8 +609,7 @@ typedef struct {
     s32 len;
 } Md5FinalView_004E00C8;
 extern void mp_memset(void *, s32, s32);
-/* md5_final: Pad the last block of ctx, append the bit count and write the little-endian digest
- * to out. */
+/* Pad the last block of ctx, append the bit count and write the little-endian digest to out. */
 void md5_final(u8 *out, Md5FinalView_004E00C8 *ctx) {
     u8 *buf = ctx->buf;
     s32 used = ctx->len;
@@ -662,8 +667,7 @@ extern void *lh_new(void *, void *);
 extern unsigned long obj_name_hash();
 extern s32 obj_name_cmp();
 
-/* OBJ_NAME_init: Create the object name hash table on demand. Return 1 if available or zero on
- * failure. */
+/* Create the object name hash table on demand. Return 1 if available or zero on failure. */
 s32 OBJ_NAME_init(void) {
     if (obj_name_table != 0)
         return 1;
@@ -687,8 +691,10 @@ typedef struct {
 extern void *obj_name_comparators __attribute__((section(".data")));
 extern s32 mp_strcmp(const char *, const char *);
 
-/* obj_name_cmp: Compare left and right by type, then use the registered comparator or lexical
- * order. Return the signed ordering. */
+/*
+ * Compare left and right by type, then use the registered comparator or lexical order. Return the
+ * signed ordering.
+ */
 s32 obj_name_cmp(ON_004E02C8 *left, ON_004E02C8 *right) {
     s32 order;
 
@@ -719,7 +725,7 @@ typedef struct {
 extern void *obj_name_hash_functions __attribute__((section(".data")));
 extern unsigned long lh_string_hash(const char *);
 
-/* obj_name_hash: Return the registered or default name hash combined with the type of entry. */
+/* Return the registered or default name hash combined with the type of entry. */
 unsigned long obj_name_hash(ON_004E0340 *entry) {
     unsigned long hash;
 
@@ -741,12 +747,13 @@ typedef struct {
     const char *name;
     const char *data;
 } ObjName;
-extern void *obj_name_table __attribute__((section(".data")));
 extern s32 OBJ_NAME_init(void);
 extern ObjName *lh_retrieve(void *, ObjName *);
 
-/* OBJ_NAME_get: Return data for name and type or null on failure. Resolve up to ten aliases
- * unless type includes 0x8000. */
+/*
+ * Return data for name and type or null on failure. Resolve up to ten aliases unless type includes
+ * 0x8000.
+ */
 const char *OBJ_NAME_get(const char *name, s32 type) {
     ObjName query, *entry;
     s32 hops = 0;
@@ -790,12 +797,12 @@ typedef struct {
     s32 error;
 } LH_004E0490;
 extern void *obj_name_destructors __attribute__((section(".data")));
-extern void *CRYPTO_malloc(s32);
-extern void CRYPTO_free(void *);
 extern void *lh_insert(void *, void *);
 
-/* OBJ_NAME_add: Add or replace name and data under type. Bit 0x8000 marks an alias. Return 1 on
- * success or zero on failure. */
+/*
+ * Add or replace name and data under type. Bit 0x8000 marks an alias. Return 1 on success or zero
+ * on failure.
+ */
 s32 OBJ_NAME_add(void *name, s32 type, void *data) {
     ObjName *entry, *previous;
     s32 alias;
@@ -840,13 +847,9 @@ typedef struct {
     s32 num;
     void (**data)(const char *, s32, const char *);
 } ObjNameFuncStack;
-extern void *obj_name_table __attribute__((section(".data")));
-extern void *obj_name_destructors __attribute__((section(".data")));
 extern ON_004E05B0 *lh_delete(void *, void *);
-extern void CRYPTO_free(void *);
 
-/* OBJ_NAME_remove: Remove name of the given type, run its cleanup hook and return 1 if found or
- * zero otherwise. */
+/* Remove name of the given type, run its cleanup hook and return 1 if found or zero otherwise. */
 s32 OBJ_NAME_remove(const char *name, s32 type) {
     ON_004E05B0 query, *entry;
 
@@ -877,8 +880,7 @@ typedef struct ObjNameCleanupEntryView_004E0668 {
 extern s32 obj_name_cleanup_filter __attribute__((section(".data")));
 extern s32 OBJ_NAME_remove(const char *, s32);
 
-/* obj_name_cleanup_entry: Remove the supplied name record if its type matches the cleanup
- * filter. */
+/* Remove the supplied name record if its type matches the cleanup filter. */
 void obj_name_cleanup_entry(void *record) {
     ObjNameCleanupEntryView_004E0668 *entry = record;
     if (obj_name_cleanup_filter < 0 || obj_name_cleanup_filter == entry->type) {
@@ -893,17 +895,15 @@ typedef struct {
     char _p0[0x28];
     u64 down_load;
 } LHash;
-extern s32 obj_name_cleanup_filter __attribute__((section(".data")));
-extern void *obj_name_comparators __attribute__((section(".data")));
-extern void *obj_name_hash_functions __attribute__((section(".data")));
-extern void *obj_name_destructors __attribute__((section(".data")));
 extern void obj_name_cleanup_entry(void *);
 extern void lh_doall(void *, void (*)(void *, void *));
 extern void lh_free(void *);
 extern void sk_free(void *);
 
-/* OBJ_NAME_cleanup: Remove names of type while hash shrinking is disabled. A negative type
- * releases the entire registry. */
+/*
+ * Remove names of type while hash shrinking is disabled. A negative type releases the entire
+ * registry.
+ */
 void OBJ_NAME_cleanup(s32 type) {
     u64 saved_threshold;
 
@@ -932,8 +932,8 @@ void OBJ_NAME_cleanup(s32 type) {
 /* localdecomp:start func_L39_004E0748 */
 /* OpenSSL add_hash (obj_dat.c) */
 typedef struct {
-    const char *sn;
-    const char *ln;
+    const char *text;
+    const char *text2;
     s32 nid;
     s32 length;
     u8 *data;
@@ -945,10 +945,11 @@ typedef struct {
     Asn1Object *obj;
 } AddedObjectIndex;
 
-extern unsigned long lh_string_hash(const char *);
 
-/* add_hash: Hash the object in record by its selected key and return the hash with the key type
- * in the top two bits. */
+/*
+ * Hash the object in record by its selected key and return the hash with the key type in the top
+ * two bits.
+ */
 unsigned long add_hash(void *record) {
     AddedObjectIndex *entry = record;
     Asn1Object *object;
@@ -965,10 +966,10 @@ unsigned long add_hash(void *record) {
             hash ^= bytes[i] << ((i * 3) % 24);
         break;
     case 1:
-        hash = lh_string_hash(object->sn);
+        hash = lh_string_hash(object->text);
         break;
     case 2:
-        hash = lh_string_hash(object->ln);
+        hash = lh_string_hash(object->text2);
         break;
     case 3:
         hash = object->nid;
@@ -997,10 +998,11 @@ typedef struct {
 } ObjectIndex_004E0840;
 
 extern s32 mp_memcmp_short(void *, void *, s32);
-extern s32 mp_strcmp(const char *, const char *);
 
-/* add_cmp: Return the ordering of left and right by key type and then by encoding, short name,
- * long name or numeric ID. */
+/*
+ * Return the ordering of left and right by key type and then by encoding, short name, long name or
+ * numeric ID.
+ */
 s32 add_cmp(void *left, void *right) {
     ObjectIndex_004E0840 *first = left;
     ObjectIndex_004E0840 *second = right;
@@ -1042,11 +1044,10 @@ s32 add_cmp(void *left, void *right) {
 /* localdecomp:start func_L39_004E0920 */
 /* OpenSSL init_added (obj_dat.c) */
 extern void *obj_added_table __attribute__((section(".data")));
-extern void *lh_new(void *, void *);
 extern unsigned long add_hash(void *);
 extern s32 add_cmp(void *, void *);
 
-/* init_added: Allocate the extra object table if absent and return 1 if it is available. */
+/* Allocate the extra object table if absent and return 1 if it is available. */
 s32 init_added(void) {
     if (obj_added_table != 0) {
         return 1;
@@ -1069,8 +1070,7 @@ typedef struct {
     AddedObject_004E0968 *object;
 } ObjectIndex_004E0968;
 
-/* obj_reset_added_references: Reset the added object's count and mark its allocations for
- * cleanup before counting aliases. */
+/* Reset the added object's count and mark its allocations for cleanup before counting aliases. */
 void obj_reset_added_references(ObjectIndex_004E0968 *entry) {
     entry->object->count = 0;
     entry->object->flags |= 0xD;
@@ -1078,22 +1078,32 @@ void obj_reset_added_references(ObjectIndex_004E0968 *entry) {
 /* localdecomp:end func_L39_004E0968 */
 
 /* localdecomp:start func_L39_004E0988 */
-typedef struct AddedObject_004E0988 { u8 pad[8]; s32 count; } AddedObject_004E0988;
-typedef struct ObjectIndex_004E0988 { s32 type; AddedObject_004E0988 *object; } ObjectIndex_004E0988;
-/* obj_count_added_reference: Count one index entry referring to this added object. */
+typedef struct AddedObject_004E0988 {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ s32 count;
+} AddedObject_004E0988;
+typedef struct ObjectIndex_004E0988 {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ AddedObject_004E0988 *object;
+} ObjectIndex_004E0988;
+/* Count one index entry referring to this added object. */
 void obj_count_added_reference(ObjectIndex_004E0988 *entry) {
     entry->object->count++;
 }
 /* localdecomp:end func_L39_004E0988 */
 
 /* localdecomp:start func_L39_004E09A0 */
-typedef struct AddedObject_004E09A0 { u8 pad[8]; s32 count; } AddedObject_004E09A0;
-typedef struct ObjectIndex_004E09A0 { s32 type; AddedObject_004E09A0 *object; } ObjectIndex_004E09A0;
+typedef struct AddedObject_004E09A0 {
+    /* 0x00 */ u8 pad[8];
+    /* 0x08 */ s32 count;
+} AddedObject_004E09A0;
+typedef struct ObjectIndex_004E09A0 {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ AddedObject_004E09A0 *object;
+} ObjectIndex_004E09A0;
 extern void ASN1_OBJECT_free(void *);
-extern void CRYPTO_free(void *);
 
-/* obj_release_added_entry: Release the object at its last index reference, then free the index
- * record. */
+/* Release the object at its last index reference, then free the index record. */
 void obj_release_added_entry(void *record) {
     ObjectIndex_004E09A0 *entry = record;
     if (--entry->object->count == 0) {
@@ -1108,15 +1118,11 @@ typedef struct {
     char _p0[0x28];
     u64 down_load;
 } LH_004E09E0;
-extern void *obj_added_table __attribute__((section(".data")));
-extern void lh_doall(void *, void (*)(void *, void *));
-extern void lh_free(void *);
 extern void obj_reset_added_references(ObjectIndex_004E0968 *);
 extern void obj_count_added_reference(ObjectIndex_004E0988 *);
 extern void obj_release_added_entry(void *);
 
-/* obj_cleanup: Count references across indices, release every dynamic object once and discard
- * the table. */
+/* Count references across indices, release every dynamic object once and discard the table. */
 void obj_cleanup(void) {
     if (obj_added_table == 0) {
         return;
@@ -1133,11 +1139,6 @@ void obj_cleanup(void) {
 LINKER_REMNANT("asm/levels", func_L39_004E0A48);
 
 /* localdecomp:start func_L39_004E0A58 */
-typedef struct BuiltinObject_004E0A58 {
-    u8 pad0[8];
-    s32 nid;
-    u8 pad1[0xC];
-} BuiltinObject_004E0A58;
 
 typedef struct AddedObjectQuery {
     s32 type;
@@ -1153,13 +1154,12 @@ typedef struct ObjectIndex_004E0A58 {
     void *object;
 } ObjectIndex_004E0A58;
 
-extern BuiltinObject_004E0A58 obj_builtin_table_004E0A58[];
+extern struct ObjBuiltinTable obj_builtin_table_004E0A58[];
 extern s32 obj_added_table_004E0A58[];
 extern ObjectIndex_004E0A58 *lh_retrieve_004E0A58(s32, void *);
 extern void ERR_put_error_004E0A58(s32, s32, s32, s32, s32);
 
-/* obj_nid2obj: Return the built-in or added ASN.1 object with numeric ID nid, or null if
- * unknown. */
+/* Return the built-in or added ASN.1 object with numeric ID nid, or null if unknown. */
 void *obj_nid2obj(u32 nid) {
     AddedObjectQuery query;
     ObjectIndex_004E0A58 *entry;
@@ -1187,28 +1187,18 @@ void *obj_nid2obj(u32 nid) {
 /* localdecomp:end func_L39_004E0A58 */
 
 /* localdecomp:start func_L39_004E0B10 */
-typedef struct {
-    const char *sn;
-    const char *ln;
-    s32 nid;
-    s32 length;
-    u8 *data;
-    s32 flags;
-} Asn1Object_004E0B10;
 
 typedef struct {
     s32 type;
-    Asn1Object_004E0B10 *obj;
+    struct ObjBuiltinTable *obj;
 } ObjectIndex_004E0B10;
 
-extern Asn1Object_004E0B10 obj_builtin_table[];
-extern void *obj_added_table __attribute__((section(".data")));
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern struct ObjBuiltinTable obj_builtin_table[];
 
-/* obj_nid2sn: Return the short name for built-in or added object number nid, or null. */
+/* Return the short name for built-in or added object number nid, or null. */
 const char *obj_nid2sn(int nid) {
     ObjectIndex_004E0B10 query;
-    Asn1Object_004E0B10 object;
+    struct ObjBuiltinTable object;
     ObjectIndex_004E0B10 *entry;
 
     if (nid >= 0 && nid < 140) {
@@ -1216,7 +1206,7 @@ const char *obj_nid2sn(int nid) {
             ERR_put_error(8, 0x68, 0x65, 0, 0);
             return 0;
         }
-        return obj_builtin_table[nid].sn;
+        return obj_builtin_table[nid].unk_00;
     }
     if (obj_added_table == 0)
         return 0;
@@ -1225,35 +1215,25 @@ const char *obj_nid2sn(int nid) {
     object.nid = nid;
     entry = ((ObjectIndex_004E0B10 *(*)(void *, ObjectIndex_004E0B10 *))lh_retrieve)(obj_added_table, &query);
     if (entry != 0)
-        return entry->obj->sn;
+        return entry->obj->unk_00;
     ERR_put_error(8, 0x68, 0x65, 0, 0);
     return 0;
 }
 /* localdecomp:end func_L39_004E0B10 */
 
 /* localdecomp:start func_L39_004E0BC8 */
-typedef struct {
-    const char *sn;
-    const char *ln;
-    s32 nid;
-    s32 length;
-    u8 *data;
-    s32 flags;
-} Asn1Object_004E0BC8;
 
 typedef struct {
     s32 type;
-    Asn1Object_004E0BC8 *obj;
+    struct ObjBuiltinTable *obj;
 } ObjectIndex_004E0BC8;
 
-extern Asn1Object_004E0BC8 obj_builtin_table_004E0BC8[];
-extern void *obj_added_table __attribute__((section(".data")));
-extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern struct ObjBuiltinTable obj_builtin_table_004E0BC8[];
 
-/* obj_nid2ln: Return the long name for built-in or added object number nid, or null. */
+/* Return the long name for built-in or added object number nid, or null. */
 const char *obj_nid2ln(int nid) {
     ObjectIndex_004E0BC8 query;
-    Asn1Object_004E0BC8 object;
+    struct ObjBuiltinTable object;
     ObjectIndex_004E0BC8 *entry;
 
     if (nid >= 0 && nid < 140) {
@@ -1261,7 +1241,7 @@ const char *obj_nid2ln(int nid) {
             ERR_put_error(8, 0x66, 0x65, 0, 0);
             return 0;
         }
-        return obj_builtin_table_004E0BC8[nid].ln;
+        return obj_builtin_table_004E0BC8[nid].unk_04;
     }
     if (obj_added_table == 0)
         return 0;
@@ -1270,7 +1250,7 @@ const char *obj_nid2ln(int nid) {
     object.nid = nid;
     entry = ((ObjectIndex_004E0BC8 *(*)(void *, ObjectIndex_004E0BC8 *))lh_retrieve)(obj_added_table, &query);
     if (entry != 0)
-        return entry->obj->ln;
+        return entry->obj->unk_04;
     ERR_put_error(8, 0x66, 0x65, 0, 0);
     return 0;
 }
@@ -1296,8 +1276,10 @@ extern Asn1Object_004E0C88 *obj_sorted_encodings[];
 extern s32 obj_cmp(void *, void *);
 extern void *obj_bsearch(void *, void *, s32, s32, s32 (*)(void *, void *));
 
-/* OBJ_obj2nid: Return the numeric ID of object, searching dynamic and built-in encodings if
- * necessary. Return zero if unknown. */
+/*
+ * Return the numeric ID of object, searching dynamic and built-in encodings if necessary. Return
+ * zero if unknown.
+ */
 s32 OBJ_obj2nid(Asn1Object_004E0C88 *object) {
     Asn1Object_004E0C88 **match;
     ObjectIndex_004E0C88 query, *entry;
@@ -1332,10 +1314,8 @@ typedef struct {
     u8 *data;
     s32 flags;
 } Asn1Object_004E0D20;
-extern s32 mp_memcmp_short(void *, void *, s32);
 
-/* obj_cmp: Compare two object pointer slots by encoded length and then bytes. Return the signed
- * ordering. */
+/* Compare two object pointer slots by encoded length and then bytes. Return the signed ordering. */
 s32 obj_cmp(void *left, void *right) {
     Asn1Object_004E0D20 *lhs = *(Asn1Object_004E0D20 **)left;
     Asn1Object_004E0D20 *rhs = *(Asn1Object_004E0D20 **)right;
@@ -1350,8 +1330,10 @@ s32 obj_cmp(void *left, void *right) {
 /* localdecomp:end func_L39_004E0D20 */
 
 /* localdecomp:start func_L39_004E0D60 */
-/* obj_bsearch: Search num sorted entries of size bytes at base with cmp. Return the matching
- * address for key or null. */
+/*
+ * Search num sorted entries of size bytes at base with cmp. Return the matching address for key or
+ * null.
+ */
 void *obj_bsearch(void *key, void *base, s32 num, s32 size, s32 (*cmp)(void *, void *))
 {
     s32 low, high, mid, order;
@@ -1382,27 +1364,25 @@ LINKER_REMNANT("asm/levels", func_L39_004E0E38);
 
 /* localdecomp:start func_L39_004E0E48 */
 /* OpenSSL obj_dat.c's sn_cmp: qsort comparator of two ASN1_OBJECT pointers by short name */
-extern s32 mp_strcmp(const char *, const char *);
 
-/* sn_cmp: Return the lexical order of the short names in two object pointer slots. */
+/* Return the lexical order of the short names in two object pointer slots. */
 s32 sn_cmp(const void *left, const void *right) {
-    Asn1Object_004E0BC8 *const *ap = (Asn1Object_004E0BC8 *const *)left;
-    Asn1Object_004E0BC8 *const *bp = (Asn1Object_004E0BC8 *const *)right;
+    struct ObjBuiltinTable *const *ap = left;
+    struct ObjBuiltinTable *const *bp = right;
 
-    return mp_strcmp((*ap)->sn, (*bp)->sn);
+    return mp_strcmp((*ap)->unk_00, (*bp)->unk_00);
 }
 /* localdecomp:end func_L39_004E0E48 */
 
 /* localdecomp:start func_L39_004E0E70 */
 /* OpenSSL obj_dat.c's ln_cmp: qsort comparator of two ASN1_OBJECT pointers by long name */
-extern s32 mp_strcmp(const char *, const char *);
 
-/* ln_cmp: Return the lexical order of the long names in two object pointer slots. */
+/* Return the lexical order of the long names in two object pointer slots. */
 s32 ln_cmp(const void *left, const void *right) {
-    Asn1Object_004E0BC8 *const *ap = (Asn1Object_004E0BC8 *const *)left;
-    Asn1Object_004E0BC8 *const *bp = (Asn1Object_004E0BC8 *const *)right;
+    struct ObjBuiltinTable *const *ap = left;
+    struct ObjBuiltinTable *const *bp = right;
 
-    return mp_strcmp((*ap)->ln, (*bp)->ln);
+    return mp_strcmp((*ap)->unk_04, (*bp)->unk_04);
 }
 /* localdecomp:end func_L39_004E0E70 */
 
@@ -1414,8 +1394,7 @@ typedef struct ObjCmpEncodingView_004E0E98 {
 } ObjCmpEncodingView_004E0E98;
 extern s32 mp_memcmp(void *, void *, s32);
 
-/* obj_cmp_encoding: Return the signed ordering of two encoded object identifiers by length and
- * then content. */
+/* Return the signed ordering of two encoded object identifiers by length and then content. */
 s32 obj_cmp_encoding(ObjCmpEncodingView_004E0E98 *left, ObjCmpEncodingView_004E0E98 *right) {
     s32 order = left->len - right->len;
     if (order != 0) {

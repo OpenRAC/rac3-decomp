@@ -2,12 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_0069E1A8 */
-/* mp_controls_bind: (screen, profile) Set the profile to edit, or zero for a detached controls
- * screen. */
-void mp_controls_bind(void *screen, s32 profile) {
-    *(s32 *)((u8 *)screen + 0x2C8) = profile;
+/* Set the profile to edit, or zero for a detached controls screen. */
+void mp_controls_bind(struct MpControlsBindScreen *screen, s32 profile) {
+    screen->profile = profile;
 }
 /* localdecomp:end func_L39_0069E1A8 */
 
@@ -33,9 +33,8 @@ struct ControlsWidgetMethods {
     void (*setPosition)(ControlsWidget *, f32, f32);
 };
 
-/* mp_controls_refresh_diagram: (screen) Position the twelve captions for the current layout and
- * hide the empty ones. */
-void mp_controls_refresh_diagram(u8 *screen) {
+/* Position the twelve captions for the current layout and hide the empty ones. */
+void mp_controls_refresh_diagram(struct MpControlsBindScreen *screen) {
     char firstAction[0x20];
     char secondAction[0x20];
     char lastAction[0x20];
@@ -66,14 +65,14 @@ void mp_controls_refresh_diagram(u8 *screen) {
             text_get(0x194B), text_get(0x1816), text_get(0x181C), mp_controls_empty_text,
         };
 
-        if (*(s32 *)(screen + 0x2A8) == 0) {
+        if (screen->unk_2A8 == 0) {
             table = layoutZero;
-        } else if (*(s32 *)(screen + 0x2A8) == 1) {
+        } else if (screen->unk_2A8 == 1) {
             table = layoutOne;
         } else {
             table = layoutTwo;
         }
-        labels = (ControlsWidget **)(screen + 0x12C);
+        labels = (ControlsWidget **)(screen->unk_12C);
         positions = mp_control_label_positions;
         for (i = 0; i < 12; i++) {
             char *caption = table[i];

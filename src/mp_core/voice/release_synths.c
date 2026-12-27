@@ -1,16 +1,20 @@
 #include "structs/mp_voice_encoder.h"
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void voice_decode_parameters(VoiceSynth *, s32 *, f32 *, f32 *);
 /* --- end of declarations from other files --- */
+
+extern void voice_decode_parameters(VoiceSynth *, struct VoiceDecodeParametersCodes *, f32 *, struct VoiceDecodeParametersFrame *);
 
 extern void (*voice_release)(void *);
 extern void voice_free_synth_phase(void **);
 
 /* localdecomp:start voice_release_synths */
-/* voice_release_synths: Release synthesis resources for the three slots and return 0. The third
- * slot controls the first release of the first synth. */
+/*
+ * Release synthesis resources for the three slots and return 0. The third slot controls the first
+ * release of the first synth.
+ */
 s32 voice_release_synths(VoiceSynth **first, VoiceSynth **second, VoiceSynth **third)
 {
     VoiceSynth *synthA = *first;
@@ -52,15 +56,17 @@ extern f32 func_00184C80(f32);
 extern void voice_decode_spectrum(s32 *, f32 *, s32, f32 *, f32);
 
 /* localdecomp:start voice_decode_parameters */
-/* voice_decode_parameters: Decode pitch, strength, gain and spectrum from codes into frame using
- * work. Use state to smooth the change from the previous pitch. */
-void voice_decode_parameters(VoiceSynth *state, s32 *codes, f32 *work, f32 *frame)
+/*
+ * Decode pitch, strength, gain and spectrum from codes into frame using work. Use state to smooth
+ * the change from the previous pitch.
+ */
+void voice_decode_parameters(VoiceSynth *state, struct VoiceDecodeParametersCodes *codes, f32 *work, struct VoiceDecodeParametersFrame *frame)
 {
-    f32 *current = frame + 2;
+    f32 *current = frame->unk_08;
     f32 previous = state->lastPeriod;
     f32 strength = state->lastStrength;
-    s32 useCurrentStrength = codes[1] & 8;
-    s32 tableIndex = codes[1] - useCurrentStrength;
+    s32 useCurrentStrength = codes->unk_04 & 8;
+    s32 tableIndex = codes->unk_04 - useCurrentStrength;
     f32 frequency;
     f32 period;
     f32 currentStrength;
@@ -71,11 +77,11 @@ void voice_decode_parameters(VoiceSynth *state, s32 *codes, f32 *work, f32 *fram
     }
     current[1] = voice_decode_strengths[tableIndex];
     if (!useCurrentStrength) {
-        frame[1] = strength;
+        frame->strength = strength;
     } else {
-        frame[1] = current[1];
+        frame->strength = current[1];
     }
-    current[0] = func_00184C80(5.075174f - codes[2] * 0.01174797f);
+    current[0] = func_00184C80(5.075174f - codes->unk_08 * 0.01174797f);
     frequency = 8000.0f / current[0];
     frequency = frequency * state->pitchScale * state->rate + state->pitchBias;
     current[0] = 8000.0f / frequency;
@@ -101,13 +107,13 @@ void voice_decode_parameters(VoiceSynth *state, s32 *codes, f32 *work, f32 *fram
             period = previous < currentPeriod ? currentPeriod : previous;
         }
     }
-    frame[0] = period;
-    tableIndex = codes[0];
+    frame->period = period;
+    tableIndex = codes->table_index;
     if (tableIndex >= 64) {
         tableIndex = 0;
     }
-    frame[4] = voice_decode_gains[tableIndex];
-    voice_decode_spectrum(codes + 3, frame + 5, 12, work, current[1]);
+    frame->unk_10 = voice_decode_gains[tableIndex];
+    voice_decode_spectrum((s32 *)codes + 3, (f32 *)frame + 5, 12, work, current[1]);
     current[1] *= state->voicing;
 }
 /* localdecomp:end voice_decode_parameters */

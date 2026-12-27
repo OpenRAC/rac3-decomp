@@ -1,11 +1,10 @@
 #include "common.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_22.h"
-#include "names/levels/shared.h"
 #include "names/variants/levels/22_mylon/weapons/mylon_unlock_list_refresh_override.h"
 
 /* localdecomp:start func_L22_004A43D8 */
-typedef struct { s32 id; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_4A43D8;
+typedef struct { s32 id; s32 unk_04; s32 unk_08; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_4A43D8;
 extern E_4A43D8 mylon_unlock_list_override[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];

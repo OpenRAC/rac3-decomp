@@ -1,14 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "pvars/starship_phoenix.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 
-typedef struct {
-    u8 pad0[0xF2];
-    u16 timer;
-    u8 mode;
-    u8 padF5[0x108 - 0xF5];
-    s32 state;
-} Vars_L03_0032CB68;
 
 /* localdecomp:start func_L03_0032CB68 */
 extern u8 story_flags_us[];
@@ -20,24 +16,24 @@ extern void func_L03_003AD838(void);
 
 /* Calls func_L03_004949C8 with 8 or 9 depending on the vars' mode, clears a global counter byte,
  * resets a global flag, calls func_L03_003AD838, sets a 0xF0 timer and puts the object in state 9. */
-void vr_course_finish(u8 *object) {
-    Vars_L03_0032CB68 *vars = *(Vars_L03_0032CB68 **)(object + 0x68);
-    u8 *base;
+void vr_course_finish_us(struct Moby *object) {
+    struct VrCourseVars *vars = object->pvar;
+    struct StoryFlag *base;
     s32 value;
     u32 count;
     if (vars->mode != 0) {
         func_L03_004949C8(8, 0, (s32)object, 0x1936);
     } else {
-        vars->state = 0;
+        vars->unk_108 = 0;
         func_L03_004949C8(9, 0, (s32)object, 0x1936);
     }
     base = story_flags_us;
-    value = base[0xE3];
+    value = base->stashed;
     count = value;
     if (value != 0) {
         s32 *destination = item_ammo_22;
         value = 0;
-        base[0xE3] = 0;
+        base->stashed = 0;
         do {
             *destination = count - 1;
         } while (0);

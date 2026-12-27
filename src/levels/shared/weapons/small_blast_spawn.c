@@ -2,32 +2,26 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
 #include "vu0.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L01_0044BB30 */
-typedef struct {
-    s32 v[6];
-} SmallBlastColors;
-typedef struct {
-    u8 pad0[0x20];
-    f32 r;
-    f32 g;
-    f32 b;
-} SmallBlastLight;
 extern SmallBlastColors small_blast_start_colors;
 extern SmallBlastColors small_blast_end_colors;
-extern SmallBlastLight small_blast_light;
+extern BlastPiecesSpawnSmallBlastLight small_blast_light;
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern void particle_spawn_fireball(u8 *, vu0_v4 *, s32, s32, f32, s32, s32, s32, s32, f32);
-extern void explosion_dome_spawn(u8 *, u8 *, vu0_v4 *, s32, s32, s32, s32, s32, f32);
+extern void particle_spawn_fireball(struct SmallBlastPos *, vu0_v4 *, s32, s32, f32, s32, s32, s32, s32, f32);
+extern void explosion_dome_spawn(struct Moby *, struct SmallBlastPos *, vu0_v4 *, s32, s32, s32, s32, s32, f32);
 extern s8 moby_play_sound(s32, s32, s32);
-extern void light_moby_spawn(u8 *, u8 *, s32, s32);
+extern void light_moby_spawn(u8 *, struct SmallBlastPos *, s32, s32);
 
 /* Spawns a small explosion at pos: three fireballs, and with a moby two domes and its sound; a
    non-zero light_radius also spawns a light (13 if negative). */
-void small_blast_spawn(u8 *moby, u8 *pos, s32 sound, f32 scale, f32 light_radius) {
+void small_blast_spawn(struct Moby *moby, struct SmallBlastPos *pos, s32 sound, f32 scale, f32 light_radius) {
     vu0_v4 velocity;
     SmallBlastColors start_colours;
     SmallBlastColors end_colours;
@@ -52,8 +46,8 @@ void small_blast_spawn(u8 *moby, u8 *pos, s32 sound, f32 scale, f32 light_radius
     if (moby != 0) {
         explosion_dome_spawn(moby, pos, &velocity, 17, 0x7F, 0x40, 0, 0x30, scale * 4.0f);
         explosion_dome_spawn(moby, pos, &velocity, 24, 0x60, 0x20, 0, 0x20, scale * 3.0f);
-        if (moby[0x20] != 0xFE) {
-            if (moby[0x20] != 0xFD) {
+        if (moby->state != 0xFE) {
+            if (moby->state != 0xFD) {
                 if (sound != -1) {
                     moby_play_sound(sound, 0, (s32)moby);
                 }

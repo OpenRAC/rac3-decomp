@@ -2,8 +2,10 @@
 #include "names/levels/level_39.h"
 
 /* localdecomp:start func_L39_00518A38 */
-/* byte_swap_u32: Reverses the byte order of a 32 bit value (as htonl or ntohl does on a little endian machine).
- * Parameter x is the value. */
+/*
+ * Reverses the byte order of a 32 bit value (as htonl or ntohl does on a little endian machine).
+ * Parameter x is the value.
+ */
 u32 byte_swap_u32(u32 value) {
     u32 t;
     u32 r;
@@ -20,8 +22,7 @@ u32 byte_swap_u32(u32 value) {
 /* localdecomp:end func_L39_00518A38 */
 
 /* localdecomp:start func_L39_00518A60 */
-/* byte_swap_u16: Reverses the two bytes of a 16 bit value (as htons or ntohs does).
- * Parameter x is the value. */
+/* Reverses the two bytes of a 16 bit value (as htons or ntohs does). Parameter x is the value. */
 u32 byte_swap_u16(u32 value) {
     u32 t;
     u32 r;

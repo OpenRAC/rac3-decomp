@@ -2,10 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_SKY_RELOCATE_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_SKY_RELOCATE_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef packet_buffer_info
-#define packet_buffer_info D_00227580_00398288
 #undef disc_toc_short
 #define disc_toc_short D_160C40
 #undef disc_toc_00398BE8
@@ -20,17 +16,11 @@
 #define armor_texture_registers_short D_1D4B70
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
-#undef sif_dma_status_syscall
-#define sif_dma_status_syscall func_11F1C0
-#undef sif_set_dma_syscall
-#define sif_set_dma_syscall func_11F1E0
 #undef WaitGsPathsIdle
 #define WaitGsPathsIdle func_12A9F0
 #undef sceGsSetDefLoadImage
 #define sceGsSetDefLoadImage func_12C9A0
 #undef sceGsExecLoadImage
 #define sceGsExecLoadImage func_12CCC8
-#undef encode_boot_options
-#define encode_boot_options func_13B0C8
 
 #endif

@@ -1,8 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_00515180 */
-typedef struct { s32 cap; s32 n; long *d; } S_00515180;
+typedef struct {
+    /* 0x00 */ s32 cap;
+    /* 0x04 */ s32 n;
+    /* 0x08 */ long *d;
+} S_00515180;
 
 /* Sets the length of a big number so that its top word is not zero, starting the search at word
    index top_index (the length never goes below 1). Parameters: top_index the highest word index
@@ -16,11 +21,10 @@ s32 bigint_trim(s32 top_index, S_00515180 *num) {
 /* localdecomp:end func_L39_00515180 */
 
 /* localdecomp:start func_L39_005151E8 */
-typedef struct { s32 cap; s32 n; long *d; } S_005151E8;
 /* Counts the leading zero bits of the top word of a big number (64 when the top word is zero).
    Used to normalize a divisor. Parameters: num the number, zero_count receives the count.
    Returns 0. */
-s32 bigint_leading_zero_bits(S_005151E8 *num, s32 *zero_count) {
+s32 bigint_leading_zero_bits(S_00515180 *num, s32 *zero_count) {
     long top_word = num->d[num->n - 1];
     s32 count = 0;
     if (top_word != 0) {
@@ -41,11 +45,6 @@ s32 bigint_leading_zero_bits(S_005151E8 *num, s32 *zero_count) {
 LINKER_REMNANT("asm/levels", func_L39_00515250);
 
 /* localdecomp:start func_L39_00515258 */
-typedef struct {
-    s32 cap;
-    s32 size;
-    unsigned long *data;
-} BigNum;
 
 extern unsigned long func_1306F8(unsigned long, unsigned long);
 
@@ -54,7 +53,7 @@ extern unsigned long func_1306F8(unsigned long, unsigned long);
    upwards. The 64-bit products are built from four 32-bit products. Parameters: multiplier the
    multiplier word, source and source_offset the source number and first word, word_count the
    number of words, dest and dest_offset the destination and its first word. */
-void bn_mul_add_word(unsigned long multiplier, void *source, s32 source_offset, s32 word_count, void *dest, s32 dest_offset) {
+void bn_mul_add_word(unsigned long multiplier, MontgomerySquareBigNum *source, s32 source_offset, s32 word_count, MontgomerySquareBigNum *dest, s32 dest_offset) {
     unsigned long *ap;
     unsigned long *rp;
     unsigned long carry;
@@ -70,8 +69,8 @@ void bn_mul_add_word(unsigned long multiplier, void *source, s32 source_offset, 
     s32 i;
 
     carry = 0;
-    ap = ((BigNum *)source)->data + source_offset;
-    rp = ((BigNum *)dest)->data + dest_offset;
+    ap = source->data + source_offset;
+    rp = dest->data + dest_offset;
     for (i = 0; i < word_count; i++) {
         xl = multiplier & 0xFFFFFFFF;
         xh = multiplier >> 32;

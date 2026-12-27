@@ -14,8 +14,10 @@ ASM_FUNC("asm/mp_core/handwritten", func_0012C988);
 extern s32 func_001266C0(void);
 extern void func_0012C9D8(void);
 extern void func_001266D0(void);
-/* runtime_init_tlb: Select the translation table initializer for 32 MiB of memory or use the
- * kernel initializer for other sizes. */
+/*
+ * Select the translation table initializer for 32 MiB of memory or use the kernel initializer for
+ * other sizes.
+ */
 void runtime_init_tlb(void) {
     if (func_001266C0() == 0x2000000) {
         func_0012C9D8();

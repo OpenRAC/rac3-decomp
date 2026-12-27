@@ -1,70 +1,75 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_23.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/weapons_types.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4;
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { s32 x0; void *x4; s32 x8; s32 xC; V4 pos; } HolostarProjectileVars;
-typedef struct { u8 pad0[0x18]; u8 b18; u8 b19; s16 h1A; u8 pad1C[4]; s32 x20; u8 pad24[0xC]; } HolostarProjectileHit;
 typedef struct {
-    u8 pad0[0x10]; V4 pos; u8 pad20[0x48]; HolostarProjectileVars *vars; u8 pad6C[0x2A]; u16 x96; u8 pad98[0x12]; s16 xAA;
-} HolostarProjectileMoby;
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ void *unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ vu0_v4 pos;
+} HolostarProjectileVars;
 
-extern s32 func_003CE740(void *, void *, s32, void *, void *);
-extern s32 func_L01_0032FE90(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
+extern s32 coll_line_us(void *, void *, s32, void *, void *);
+extern s32 explosion_spawn_us(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 frame_counter_holostar;
 __asm__(".extern D_L23_001DECC0, 16");
 
-/* NTSC-U counterpart of func_L23_003B0A20. */
 /* localdecomp:start func_L23_003AF120 */
 #include "vu0.h"
 #include "structs/hero.h"
 extern struct Hero hero_us;
-extern f32 func_00388770(void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_003BEB58(void *, void *, void *, f32);
+extern f32 vec_length_us(void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void math_lerp_vec4_us(void *, void *, void *, f32);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
-extern s32 func_003CF790(void *, f32, s32, void *, void *);
-extern void func_003BD360(void *);
+extern s32 ball_damage_us(void *, f32, s32, void *, void *);
+extern void moby_remove_us(void *);
 extern void draw_callback2_add(void *, void *);
 void holostar_projectile_draw_us(u8 *o);
 
-void holostar_projectile_update_us(HolostarProjectileMoby *o)
+/* Updates the projectile: a homing one bends its velocity towards the hero, more strongly the
+   older it is. Explodes on hitting something or the hero; otherwise moves, removes itself once
+   its expiry frame has passed, or queues its draw callback. */
+void holostar_projectile_update_us(struct Moby *o)
 {
-    HolostarProjectileVars *v = o->vars;
-    V4 d;
-    V4 n;
-    HolostarProjectileHit hit;
+    HolostarProjectileVars *v = o->pvar;
+    vu0_v4 d;
+    vu0_v4 n;
+    HolostarShotDamage hit;
     f32 t;
-    V4 *pos;
+    vu0_v4 *pos;
 
-    if (v->xC != 0) {
-        vec_sub_ba(&d, &hero_us.pickup_point, &o->pos);
-        func_00388830(&d, &d, func_00388770(&v->pos));
-        t = (f32)o->x96 / 60.0f;
+    if (v->unk_0C != 0) {
+        vec_sub_ba(&d, &hero_us.pickup_point, &o->position);
+        vec_set_length_us(&d, &d, vec_length_us(&v->pos));
+        t = (f32)o->state_time / 60.0f;
         n = v->pos;
-        func_003BEB58(&v->pos, &n, &d, 0.5f < t ? 0.5f : t);
+        math_lerp_vec4_us(&v->pos, &n, &d, 0.5f < t ? 0.5f : t);
     }
-    pos = &o->pos;
+    pos = &o->position;
     d = *pos;
     vec_add_ab(&n, &d, &v->pos);
-    damage_info_fill_unpushed(&hit, o, 0x10003, v->xC != 0 ? 10.0f : 5.0f);
-    hit.b18 = 3;
-    hit.b19 = 3;
-    hit.h1A = o->xAA;
-    hit.x20 = 0;
-    if (func_003CE740(&d, &n, 0, v->x4, &hit) != 0 ||
-        func_003CF790(&n, 0.2f, 0, v->x4, &hit) != 0) {
-        func_L01_0032FE90(pos, v->xC != 0 ? 1.0f : 0.2f, 1, 2, 0x14, 2, 0x14, 0x14, (s16)(v->xC * 8), 0.0f, 0.0f, 2.0f,
-                          (s16)v->xC, (s16)v->xC, (s16)v->xC, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        func_003BD360(o);
+    damage_info_fill_unpushed(&hit, o, 0x10003, v->unk_0C != 0 ? 10.0f : 5.0f);
+    hit.unk_18 = 3;
+    hit.unk_19 = 3;
+    hit.oclass = o->oclass;
+    hit.unk_20 = 0;
+    if (coll_line_us(&d, &n, 0, v->unk_04, &hit) != 0 ||
+        ball_damage_us(&n, 0.2f, 0, v->unk_04, &hit) != 0) {
+        explosion_spawn_us(pos, v->unk_0C != 0 ? 1.0f : 0.2f, 1, 2, 0x14, 2, 0x14, 0x14, (s16)(v->unk_0C * 8), 0.0f, 0.0f, 2.0f,
+                          (s16)v->unk_0C, (s16)v->unk_0C, (s16)v->unk_0C, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
+        moby_remove_us(o);
         return;
     }
-    *(u128_t *)pos = *(u128_t *)&n;
-    o->x96++;
-    if (v->x8 < frame_counter_holostar)
-        func_003BD360(o);
+    *(vu0_q *)pos = *(vu0_q *)&n;
+    o->state_time++;
+    if (v->unk_08 < frame_counter_holostar)
+        moby_remove_us(o);
     else
         draw_callback2_add(holostar_projectile_draw_us, o);
 }

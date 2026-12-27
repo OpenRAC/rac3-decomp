@@ -29,8 +29,10 @@ extern s32 dme_heap_calloc(void *out, unsigned long size);
 extern s32 dme_heap_free(void *slot);
 
 /* localdecomp:start xml_heap_alloc */
-/* xml_heap_alloc: Reserve size cleared bytes in out against heap capacity and track the block
- * in one of 4096 slots. Return zero or 2 on failure. */
+/*
+ * Reserve size cleared bytes in out against heap capacity and track the block in one of 4096
+ * slots. Return zero or 2 on failure.
+ */
 s32 xml_heap_alloc(XmlHeap *heap, void **out, u32 size)
 {
     u32 i;
@@ -59,8 +61,10 @@ s32 xml_heap_alloc(XmlHeap *heap, void **out, u32 size)
 }
 /* localdecomp:end xml_heap_alloc */
 /* localdecomp:start xml_heap_free */
-/* xml_heap_free: Release the block in ptr and subtract its tracked size from heap usage.
- * Untracked blocks still go to the allocator. Return zero. */
+/*
+ * Release the block in ptr and subtract its tracked size from heap usage. Untracked blocks still
+ * go to the allocator. Return zero.
+ */
 s32 xml_heap_free(XmlHeap *heap, void **ptr)
 {
     u32 i;
@@ -136,8 +140,10 @@ extern s32 xml_finish_attribute(XmlTextParser *parser, XmlNode *node);
 extern s32 func_00120B70(const char *, const char *, u32);
 
 /* localdecomp:start xml_parse_chunk */
-/* xml_parse_chunk: Consume length bytes of data, preserving partial tokens and open tags on
- * session. Build element and text nodes. Return zero or a parsing, allocation or stack error. */
+/*
+ * Consume length bytes of data, preserving partial tokens and open tags on session. Build element
+ * and text nodes. Return zero or a parsing, allocation or stack error.
+ */
 s32 xml_parse_chunk(void *session, const char *data, u32 length) {
     XmlTagParser *parser = session;
     TreeNode *parent;
@@ -618,7 +624,7 @@ extern s32 func_0011E718(const char *, ...);
 extern char xml_missing_result_message[];
 
 /* localdecomp:start xml_push_node */
-/* xml_push_node: Push entry onto the 256-node stack. Return zero, 3 for null or 5 for overflow. */
+/* Push entry onto the 256-node stack. Return zero, 3 for null or 5 for overflow. */
 s32 xml_push_node(TreeContext *stack, TreeNode *entry) {
     if (stack == 0) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 939, xml_missing_context_message);
@@ -638,8 +644,10 @@ s32 xml_push_node(TreeContext *stack, TreeNode *entry) {
 /* localdecomp:end xml_push_node */
 
 /* localdecomp:start xml_pop_node */
-/* xml_pop_node: Remove the top node of stack into out, or set out to null when empty. Return
- * zero or 3 for invalid input. */
+/*
+ * Remove the top node of stack into out, or set out to null when empty. Return zero or 3 for
+ * invalid input.
+ */
 s32 xml_pop_node(TreeContext *stack, TreeNode **out) {
     if (!out) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 0x3C0, xml_missing_result_message);
@@ -661,12 +669,13 @@ s32 xml_pop_node(TreeContext *stack, TreeNode **out) {
 
 /* localdecomp:start xml_add_child */
 extern void *func_0011D380(void *dst, const void *src, u32 size);
-extern const char xml_operation_error[];
 extern const char xml_missing_parent_message[];
 extern const char xml_missing_child_message[];
 
-/* xml_add_child: Grow the child array of node using heap and append child. Return zero or an
- * argument or allocation error. */
+/*
+ * Grow the child array of node using heap and append child. Return zero or an argument or
+ * allocation error.
+ */
 s32 xml_add_child(void *heap, TreeNode *node, TreeNode *child) {
     TreeNode **children = 0;
     s32 status;
@@ -701,13 +710,14 @@ s32 xml_add_child(void *heap, TreeNode *node, TreeNode *child) {
 
 extern s32 xml_pop_node(TreeContext *, TreeNode **);
 extern s32 xml_push_node(TreeContext *, TreeNode *);
-extern const char xml_operation_error[];
 extern const char xml_child_index_guard[];
 extern const char xml_traversal_error[];
 
 /* localdecomp:start xml_visit_tree */
-/* xml_visit_tree: Walk the context tree in depth-first order, issuing enter, text and leave
- * callbacks. Return zero or a stack error. */
+/*
+ * Walk the context tree in depth-first order, issuing enter, text and leave callbacks. Return zero
+ * or a stack error.
+ */
 s32 xml_visit_tree(void *context) {
     TreeContext *ctx = context;
     TreeNode *node = 0;
@@ -786,15 +796,17 @@ s32 xml_visit_tree(void *context) {
 /* localdecomp:end xml_visit_tree */
 
 /* localdecomp:start xml_destroy_tree */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 91 diffs: one instruction: before the search for previous among the
  * node's children retail tests `sltu $v0, $s0, $v0` (result, known 0 there, against
  * childCount) then beqz; this C tests the count with beqz alone, so everything after is one word
  * earlier (and @eeas's label padding differs).
  * Retail's instructions, with symbol names. */
 #if 0 /* C version (91 diffs) */
-/* xml_destroy_tree: Traverse the context tree using the session stack and free children before
- * parents. Return zero or a stack error. */
+/*
+ * Traverse the context tree using the session stack and free children before parents. Return zero
+ * or a stack error.
+ */
 s32 xml_destroy_tree(void *context) {
     TreeContext *ctx = context;
     TreeNode *node = 0;
@@ -1078,8 +1090,7 @@ __asm__(
 
 
 /* localdecomp:start xml_alloc_node */
-/* xml_alloc_node: Allocate a cleared 276-byte node from session and set result. Return zero or
- * 2 on failure. */
+/* Allocate a cleared 276-byte node from session and set result. Return zero or 2 on failure. */
 s32 xml_alloc_node(void *session, u32 *result) {
     if (!result) {
         func_0011E718(xml_diagnostic_format, xml_diagnostic_source, 1167, xml_missing_result_message);
@@ -1090,11 +1101,9 @@ s32 xml_alloc_node(void *session, u32 *result) {
 }
 /* localdecomp:end xml_alloc_node */
 
-extern void *func_0011D380(void *dst, const void *src, u32 size);
 
 /* localdecomp:start xml_free_node */
-/* xml_free_node: Release node strings, up to 64 attributes and the node itself through heap.
- * Return zero. */
+/* Release node strings, up to 64 attributes and the node itself through heap. Return zero. */
 s32 xml_free_node(void *heap, XmlNode *node) {
     u32 i;
 
@@ -1116,8 +1125,9 @@ s32 xml_free_node(void *heap, XmlNode *node) {
 }
 /* localdecomp:end xml_free_node */
 /* localdecomp:start xml_finish_text */
-/* xml_finish_text: Copy accumulated parser text into node as type 2 and reset the token. Return
- * allocation status. */
+/*
+ * Copy accumulated parser text into node as type 2 and reset the token. Return allocation status.
+ */
 s32 xml_finish_text(XmlTextParser *parser, XmlNode *node)
 {
     s32 status;
@@ -1136,8 +1146,10 @@ s32 xml_finish_text(XmlTextParser *parser, XmlNode *node)
 }
 /* localdecomp:end xml_finish_text */
 /* localdecomp:start xml_finish_element */
-/* xml_finish_element: Copy the parser token into node as a type 1 element name and reset the
- * token. Return allocation status. */
+/*
+ * Copy the parser token into node as a type 1 element name and reset the token. Return allocation
+ * status.
+ */
 s32 xml_finish_element(XmlTextParser *parser, XmlNode *node)
 {
     s32 status;
@@ -1156,7 +1168,7 @@ s32 xml_finish_element(XmlTextParser *parser, XmlNode *node)
 }
 /* localdecomp:end xml_finish_element */
 /* localdecomp:start xml_finish_attribute */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 2 diffs: the bottom test of the leading whitespace loop: retail loads
  * *start again with lb and reloads it with lbu in the delay slot; here CSE shares one lbu
  * between the test and the next iteration's compare. Needs a pin on start (31 without it).
@@ -1164,8 +1176,10 @@ s32 xml_finish_element(XmlTextParser *parser, XmlNode *node)
 #if 0 /* C version (2 diffs) */
 extern u32 func_00120884(const char *);
 extern char *func_001206F4(char *, const char *);
-/* xml_finish_attribute: Trim whitespace from the parser token and save it in the next free
- * attribute slot of node. Return zero or an argument or allocation error. */
+/*
+ * Trim whitespace from the parser token and save it in the next free attribute slot of node.
+ * Return zero or an argument or allocation error.
+ */
 s32 xml_finish_attribute(XmlTextParser *parser, XmlNode *node)
 {
     /* FAKEMATCH: register pin: start in $s0 as in retail (31 diffs without it). */

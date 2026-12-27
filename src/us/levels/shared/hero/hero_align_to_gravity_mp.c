@@ -1,53 +1,50 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_006302E0 (src/levels/shared/L39_0062D7C8.c): 0.0504 -> 0.035; 0.432 -> 0.3; 8 -> 10; 0.00144 -> 0.001 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef union {
-    u128_t q;
-    f32 f[4];
-} Vec4;
-extern void hero_align_to_gravity_mp(u8 *s);
+extern void hero_align_to_gravity_mp_us(u8 *s);
 
 /* localdecomp:start func_L39_0062DA98 */
 typedef struct {
     u8 pad0[0x20];
-    f32 m20[16];
-    f32 m60[16];
-    Vec4 vA0;
+    f32 unk_20[16];
+    f32 unk_60[16];
+    GatlingVec4 unk_A0;
     u8 padB0[0x230 - 0xB0];
-    Vec4 v230;
+    GatlingVec4 unk_230;
     u8 pad240[0x10];
-    Vec4 v250;
+    GatlingVec4 unk_250;
     u8 pad260[0x2AC - 0x260];
-    f32 f2AC;
+    f32 unk_2AC;
     u8 pad2B0[0x2DE - 0x2B0];
-    s16 h2DE;
+    s16 unk_2DE;
     u8 pad2E0[0x33E - 0x2E0];
-    s16 h33E;
+    s16 unk_33E;
     u8 pad340[0x1290 - 0x340];
-    f32 m1290[16];
+    f32 unk_1290[16];
     u8 pad12D0[0x1310 - 0x12D0];
-    s32 s1310;
+    s32 unk_1310;
     u8 pad1314[0x1A06 - 0x1314];
     u8 mode;
 } HeroAlignUpView;
 
-extern void func_003888F0(Vec4 *, Vec4 *, u8 *);
-extern void func_003886E8(void *, void *, f32);
-extern void func_003888C8(f32 *, f32 *, u8 *);
-extern void hero_align_up_mp(void *, Vec4 *, f32 *, s32, f32, f32, f32);
+extern void vec4_transform_us(GatlingVec4 *, GatlingVec4 *, u8 *);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_rotate_by_matrix_us(f32 *, f32 *, u8 *);
+extern void hero_align_up_mp(void *, GatlingVec4 *, f32 *, s32, f32, f32, f32);
 
 /* Builds a view matrix for an object from its mode and offsets (`hero_align_up_mp`), applying
  * vec4_transform and vec_rotate_by_matrix to its forward and offset vectors, adjusting them by mode
  * and flags. */
-void hero_align_to_gravity_mp(u8 *s) {
+void hero_align_to_gravity_mp_us(u8 *s) {
     HeroAlignUpView *p = (HeroAlignUpView *)s;
     f32 m[16];
-    Vec4 pos;
-    Vec4 fwd;
-    Vec4 off;
-    Vec4 tmp;
+    GatlingVec4 pos;
+    GatlingVec4 fwd;
+    GatlingVec4 off;
+    GatlingVec4 tmp;
     f32 a;
     f32 b;
 
@@ -57,29 +54,29 @@ void hero_align_to_gravity_mp(u8 *s) {
     fwd.f[2] = 0.8f;
     off.q = 0;
     off.f[2] = 0.8f;
-    func_003888F0(&fwd, &fwd, (u8 *)p->m20);
+    vec4_transform_us(&fwd, &fwd, (u8 *)p->unk_20);
     a = 0.0350000001f;
-    pos.q = p->v230.q;
+    pos.q = p->unk_230.q;
     b = 0.300000012f;
     if (p->mode == 2) {
-        func_003886E8(&pos, &p->v250, -1.0f);
+        vec_scale_us(&pos, &p->unk_250, -1.0f);
     }
-    if (p->mode == 1 && (p->h2DE < 10 || p->f2AC < 1.0f)) {
-        pos.q = p->v230.q;
+    if (p->mode == 1 && (p->unk_2DE < 10 || p->unk_2AC < 1.0f)) {
+        pos.q = p->unk_230.q;
     }
-    if (p->h2DE != 0 && p->h33E != 0) {
+    if (p->unk_2DE != 0 && p->unk_33E != 0) {
         b = 0.00100000005f;
         a = b;
     }
-    if (p->s1310 != 0) {
-        func_003888C8(p->m1290, p->m1290, (u8 *)p->m60);
+    if (p->unk_1310 != 0) {
+        vec_rotate_by_matrix_us(p->unk_1290, p->unk_1290, (u8 *)p->unk_60);
     }
     hero_align_up_mp(p, &pos, m, 0, a, b, 0.0f);
-    if (p->s1310 != 0) {
-        func_003888C8(p->m1290, p->m1290, (u8 *)m);
+    if (p->unk_1310 != 0) {
+        vec_rotate_by_matrix_us(p->unk_1290, p->unk_1290, (u8 *)m);
     }
-    if (p->mode == 1 && p->h2DE != 0) {
-        func_003888F0(&off, &off, (u8 *)m);
+    if (p->mode == 1 && p->unk_2DE != 0) {
+        vec4_transform_us(&off, &off, (u8 *)m);
         __asm__ __volatile__(
             "lqc2 $vf1, %2\n"
             "lqc2 $vf2, %0\n"
@@ -91,7 +88,7 @@ void hero_align_to_gravity_mp(u8 *s) {
             "lqc2 $vf2, %1\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "+m"(p->vA0), "=m"(tmp) : "m"(off), "m"(fwd) : "memory");
+            : "+m"(p->unk_A0), "=m"(tmp) : "m"(off), "m"(fwd) : "memory");
     }
 }
 /* localdecomp:end func_L39_0062DA98 */

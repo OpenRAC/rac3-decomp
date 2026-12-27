@@ -9,7 +9,7 @@ extern u8 *level_bar_widget_construct(u8 *);
 extern u8 *weapon_panel_construct(u8 *);
 extern void message_box_construct(u8 *);
 
-/* from the boot code's func_003AF0C8 (same shape, other callees) */
+/* from the boot code's `hud_gui_construct` (same shape, other callees) */
 /* Constructor of the multiplayer in-game GUI: four sets of 26 bar widgets, one more bar, four
    weapon panels and five message boxes. Returns the object. */
 u8 *hud_gui_construct_mp(u8 *hud) {
@@ -48,10 +48,22 @@ extern s32 current_level_mp;
 __asm__(".extern D_L39_002412DC, 16");
 extern s32 D_L39_002456C8[];
 
-typedef struct { u8 pad[0x50D0]; s32 a[4]; s32 b[4]; } MpHudBoxModels;
-/* Initializes the multiplayer GUI: looks up the two box frame models for each of four players
-   and, except on level 39, sets up their bar widgets, quick select menus and message boxes.
-   Stores the pool at +0x189C. */
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x189C];
+    /* 0x189C */ s32 unk_189C;
+} HudGuiConstructMpHud;
+
+
+typedef struct {
+    /* 0x0000 */ u8 pad[0x50D0];
+    /* 0x50D0 */ s32 a[4];
+    /* 0x50E0 */ s32 b[4];
+} MpHudBoxModels;
+/*
+ * Initializes the multiplayer GUI: looks up the two box frame models for each of four players and,
+ * except on level 39, sets up their bar widgets, quick select menus and message boxes. Stores the
+ * pool.
+ */
 void hud_gui_init_mp(u8 *hud, s32 gui, s32 pool) {
     MpHudBoxModels *models = (MpHudBoxModels *)hud;
     s32 player, j;
@@ -80,6 +92,6 @@ void hud_gui_init_mp(u8 *hud, s32 gui, s32 pool) {
             message_box_init_mp(hud + (j * 0x230 + 0x45E0), pool);
         }
     }
-    *(s32 *)(hud + 0x189C) = pool;
+    ((HudGuiConstructMpHud *)hud)->unk_189C = pool;
 }
 /* localdecomp:end func_L39_00606E40 */

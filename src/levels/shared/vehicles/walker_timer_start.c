@@ -2,17 +2,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/vehicles/walker_timer_start.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-typedef struct { u8 pad[0x10]; f32 x; f32 y; } WalkerMoby;
-typedef struct {
-    u8 pad[0xDC];
-    f32 fDC;
-    s16 hE0;
-    s16 hE2;
-    s16 hE4;
-} MobyWalker;
-typedef struct { u8 pad[16]; u8 sub[248 - 16]; f32 f; } S457;
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_0045C1D0 */
 extern s32 frame_counter;

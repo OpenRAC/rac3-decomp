@@ -9,9 +9,13 @@ extern s32 x509_default_cert_file_env(void);
 extern s32 mp_getenv(s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* by_file_ctrl: Control call of the file lookup: command 1 loads a certificate file. With argument type 3 (default) it loads the default certificate file and then the one from the environment; otherwise the file named.
- * Parameters: arg0 the lookup, arg1 the command, arg2 the file name, arg3 the type. Returns 1 on success, 0 on failure. */
-s32 by_file_ctrl(s32 lookup, s32 cmd, s32 argp, s64 argl) {
+/*
+ * Control call of the file lookup: command 1 loads a certificate file. With argument type 3
+ * (default) it loads the default certificate file and then the one from the environment; otherwise
+ * the file named. Parameters: arg0 the lookup, arg1 the command, arg2 the file name, arg3 the
+ * type. Returns 1 on success, 0 on failure.
+ */
+s32 by_file_ctrl(s32 lookup, s32 cmd, s32 file, s64 argl) {
     s32 ok = 0;
 
     if (cmd == 1) {
@@ -23,7 +27,7 @@ s32 by_file_ctrl(s32 lookup, s32 cmd, s32 argp, s64 argl) {
                 ok = X509_load_cert_file(lookup, mp_getenv(x509_default_cert_file_env()), 1);
             }
         } else {
-            ok = X509_load_cert_file(lookup, argp, argl);
+            ok = X509_load_cert_file(lookup, file, argl);
         }
     }
     return ok != 0;
@@ -33,7 +37,7 @@ s32 by_file_ctrl(s32 lookup, s32 cmd, s32 argp, s64 argl) {
 /* localdecomp:start func_L39_00501200 */
 typedef struct {
     u8 pad[0x10];
-    s32 f10;
+    s32 ctx;
 } X509FileLookup;
 extern s32 BIO_s_file(void);
 extern void *bio_new(s32);
@@ -45,8 +49,13 @@ extern u64 err_peek_error(void);
 extern void err_clear_error(void);
 extern void *d2i_X509_bio(void *, s32);
 extern void bio_free(void *);
-/* X509_load_cert_file: Loads the certificates of a PEM or DER file into a store: opens it, reads each certificate and adds it to the store.
- * Parameters: arg0 the lookup (the store is at +0x10), arg1 the file name, arg2 the type (1 PEM, 2 DER). Returns the number of certificates added (the result of the add for DER), 1 for a null name, 0 on error (reasons 0x802 open failed, 0x809 read failed, 0x80D bad DER, 0x9A bad type). */
+/*
+ * Loads the certificates of a PEM or DER file into a store: opens it, reads each certificate and
+ * adds it to the store. Parameters: arg0 the lookup (the store is), arg1 the file name, arg2 the
+ * type (1 PEM, 2 DER). Returns the number of certificates added (the result of the add for DER), 1
+ * for a null name, 0 on error (reasons 0x802 open failed, 0x809 read failed, 0x80D bad DER, 0x9A
+ * bad type).
+ */
 s32 X509_load_cert_file(s32 lookup, s32 file, s32 type) {
     X509FileLookup *ctx = (X509FileLookup *)lookup;
     s32 ret = 0;
@@ -73,7 +82,7 @@ s32 X509_load_cert_file(s32 lookup, s32 file, s32 type) {
                     goto end;
                 }
             }
-            if (X509_STORE_add_cert(ctx->f10, cert) == 0)
+            if (X509_STORE_add_cert(ctx->ctx, cert) == 0)
                 goto end;
             count++;
             X509_free(cert);
@@ -85,7 +94,7 @@ s32 X509_load_cert_file(s32 lookup, s32 file, s32 type) {
             ERR_put_error(0xB, 0xE0, 0x80D, 0, 0);
             goto end;
         }
-        ret = X509_STORE_add_cert(ctx->f10, cert);
+        ret = X509_STORE_add_cert(ctx->ctx, cert);
     } else {
         ERR_put_error(0xB, 0xE0, 0x9A, 0, 0);
         goto end;

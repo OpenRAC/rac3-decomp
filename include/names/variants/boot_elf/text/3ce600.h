@@ -2,12 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_3CE600_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_3CE600_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef sky_data_003CE450
-#define sky_data_003CE450 D_001DA5F0_003CE450
-#undef sky_data_003CE568
-#define sky_data_003CE568 D_001DA5F0_003CE568
 #undef sky_draw_shell
 #define sky_draw_shell func_003CE798_003CE568
 

@@ -1,17 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_18.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L18_004AF840 (src/levels/18_aridia/L18_004AF840.c) */
 /* localdecomp:start func_L18_004ABAA0 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 extern UnlockListEntry aridia_unlock_list_us[];
 __asm__(".extern D_L18_002ECBF8, 16");
 extern unsigned popup_seen_bits_us[];
@@ -28,7 +20,7 @@ void aridia_unlock_list_refresh_us(void) {
     int j;
     int n;
     i = 0;
-    while (aridia_unlock_list_us[i].a0) {
+    while (aridia_unlock_list_us[i].unk_00) {
         switch (aridia_unlock_list_us[i].kind) {
         case 0:
             aridia_unlock_list_us[i].flag = (popup_seen_bits_us[aridia_unlock_list_us[i].c >> 2] & (1 << (aridia_unlock_list_us[i].c & 0x1F))) || challenge_mode_active();

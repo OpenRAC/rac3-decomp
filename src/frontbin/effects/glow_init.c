@@ -3,13 +3,7 @@
 #include "names/variants/frontbin/effects/glow_init.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern void glow_draw_composite(void);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern void glow_draw_composite();
 /* --- end of declarations from other files --- */
 
@@ -59,7 +53,7 @@ extern void blend_four_samples(long **, s32, s32, s32, s32, s32, s32, s32, s32, 
 /* localdecomp:start func_003D7DE8 */
 #include "vu0.h"
 /* `glow_build_blur_chain` log:
-   1. boot_elf twin func_003D81A0 (src/boot_elf/text/3D80E8.c) with callees renamed through
+   1. boot_elf twin `glow_build_blur_chain` (src/boot_elf/text/3D80E8.c) with callees renamed through
       config/frontend_pairs.tsv, `emit_textured_rect_strips` declared: MATCH (PAL and --version us), try_in_context
       MATCH + file compiles; but it needs the twin's four `__asm__("plzcw ...")`, which the rules forbid.
    2. SN cc1's __builtin_plzcw (probe_plzcw.c, probe_plzcw2.c here): it takes and returns TImode;
@@ -71,18 +65,12 @@ __asm__(".extern D_001D9350, 4");
 __asm__(".extern D_001D9354, 4");
 __asm__(".extern D_001D9358, 4");
 __asm__(".extern D_001D935C, 4");
-extern s32 front_bloom_downsample_packet[];
-extern s32 front_screen_effect_width, front_screen_effect_height, front_bloom_result_buffer_003D7DE8, front_bloom_frame_buffer_003D7DE8, front_bloom_bright_buffer_003D7DE8, front_bloom_blur_buffer_003D7DE8, front_bloom_temp_buffer, front_bloom_downsample_packet_size;
-extern u8 front_bloom_extra_blur;
-extern s32 front_bloom_tint_red, front_bloom_tint_green, front_bloom_tint_blue, front_bloom_tint_alpha;
 extern void emit_rect_strips(long **, s32, s32, s32, s32, s32);
 extern void copy_buffer_scaled(u8 **, s32, s32, s32, s32, s32, s32);
-extern void clear_effect_rectangle(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void emit_textured_rect_strips(long **, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void blur_buffer_256(s32, s32, s32);
 extern void blur_buffer_128(s32, s32, s32);
 extern void blur_buffer_64(s32, s32, s32);
-extern void blend_four_samples(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 /* Builds the glow's first DMA chain at `front_bloom_downsample_packet` (clear, copy the screen to a small buffer,
    blur at falling sizes and blend together) and stores its length in `front_bloom_downsample_packet_size`. */
 void glow_build_blur_chain(void) {
@@ -129,7 +117,7 @@ void glow_build_blur_chain(void) {
     } else {
         log_h = 0x1E - plzcw_asm(size);
     }
-    *out++ = ((long)front_bloom_frame_buffer_003D7DE8 >> 8) | (((long)front_screen_effect_width >> 6) << 14) | ((long)log_w << 26) | ((long)log_h << 30) | 0x400000000UL;
+    *out++ = (front_bloom_frame_buffer_003D7DE8 >> 8) | (((long)front_screen_effect_width >> 6) << 14) | ((long)log_w << 26) | ((long)log_h << 30) | 0x400000000UL;
     *out++ = 7;
     *out++ = (front_bloom_bright_buffer_003D7DE8 >> 13) | 0x40000;
     *out++ = 0x4D;
@@ -180,11 +168,7 @@ extern u8 front_bloom_composite_packet[];
 extern void draw_buffer_to_screen(u8 **, s32, s32, s32, s32, s32, s32);
 /* localdecomp:start func_003D8500 */
 __asm__(".extern D_001D9360, 4");
-extern s32 front_bloom_result_buffer_003D8500, front_bloom_temp_buffer, front_bloom_blur_buffer_003D8500, front_bloom_strength, front_bloom_composite_packet_size;
-extern u8 front_bloom_composite_packet[];
-extern void copy_buffer_scaled(u8 **, s32, s32, s32, s32, s32, s32);
 extern void blur_buffer_256();
-extern void draw_buffer_to_screen(u8 **, s32, s32, s32, s32, s32, s32);
 /* Builds the glow's second DMA chain at `front_bloom_composite_packet`, which scales and blurs the result and draws
    it over the screen additively, and stores its length in `front_bloom_composite_packet_size`. */
 void glow_build_composite_chain(void) {
@@ -200,7 +184,6 @@ void glow_build_composite_chain(void) {
 extern s32 front_bloom_downsample_packet_size;
 extern u32 *front_dma_cursor;
 extern s32 D_001D934C;
-extern s32 front_bloom_downsample_packet[];
 /* localdecomp:start func_003D85C0 */
 extern s32 front_bloom_downsample_packet_size_003D85C0;
 extern u32 *front_dma_cursor_003D85C0;
@@ -221,10 +204,7 @@ void glow_draw_blur(void) {
 
 /* localdecomp:start func_003D8640 */
 __asm__(".extern D_001D934C, 4");
-extern u32 *front_dma_cursor;
 extern s32 front_bloom_composite_packet_size;
-extern u8 front_bloom_composite_packet[];
-extern s32 D_001D934C;
 /* Appends a reference to the glow's composite chain to the frame's DMA chain and clears
    D_001D934C. */
 void glow_draw_composite(void) {
@@ -237,7 +217,6 @@ void glow_draw_composite(void) {
 }
 /* localdecomp:end func_003D8640 */
 
-extern s32 front_vram_layout[];
 /* localdecomp:start func_003D86B8 */
 extern s32 front_vram_layout_003D86B8[];
 /* Appends a blended width by height rectangle drawn with the buffer at `front_vram_layout`[2] as a 24-bit
@@ -251,7 +230,7 @@ void front_emit_invert_depth(unsigned long **packet, s32 width, s32 height, s32 
     *(*packet)++ = 0x19;
     *(*packet)++ = ((long)(width - 1) << 16) | ((long)(height - 1) << 48);
     *(*packet)++ = 0x41;
-    *(*packet)++ = ((long)front_vram_layout_003D86B8[2] >> 13) | ((long)buffer_pages << 16) | 0xFF00000001000000UL;
+    *(*packet)++ = (front_vram_layout_003D86B8[2] >> 13) | ((long)buffer_pages << 16) | 0xFF00000001000000UL;
     *(*packet)++ = 0x4D;
     *(*packet)++ = 0x30802;
     *(*packet)++ = 0x48;
@@ -263,8 +242,8 @@ void front_emit_invert_depth(unsigned long **packet, s32 width, s32 height, s32 
     *(*packet)++ = 0x5510;
     *(*packet)++ = 0x346;
     *(*packet)++ = 0xFFFFFFFFUL;
-    *(*packet)++ = (long)x0 | ((long)y0 << 16);
-    *(*packet)++ = (long)x1 | ((long)y1 << 16);
+    *(*packet)++ = x0 | ((long)y0 << 16);
+    *(*packet)++ = x1 | ((long)y1 << 16);
     *(*packet)++ = 0x3000000000000001UL;
     *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
     *(*packet)++ = 0;
@@ -276,7 +255,6 @@ void front_emit_invert_depth(unsigned long **packet, s32 width, s32 height, s32 
 }
 /* localdecomp:end func_003D86B8 */
 
-extern s32 front_vram_layout[];
 /* localdecomp:start func_003D8998 */
 extern s32 front_vram_layout_003D8998[];
 /* Appends a channel shuffle in 32 narrow columns: reads the buffer at `front_vram_layout`[2] (probably

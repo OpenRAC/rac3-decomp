@@ -25,8 +25,10 @@ typedef struct {
 extern ConsoleChannel mp_console_channel_00127950;
 extern u8 mp_console_receive_packet[];
 
-/* console_open: Open DECI2 protocol 0x210, initialize both packet buffers and create the
- * input ring. Return one on success or zero if the open fails. */
+/*
+ * Open DECI2 protocol 0x210, initialize both packet buffers and create the input ring. Return one
+ * on success or zero if the open fails.
+ */
 s32 console_open(void)
 {
     extern void func_001264E0(s32);

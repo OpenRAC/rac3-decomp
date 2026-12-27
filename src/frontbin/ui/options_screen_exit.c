@@ -1,15 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/options_screen_exit.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 text_get(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 text_get();
 extern void options_screen_exit(void);
 extern void front_options_screen_update();
@@ -17,7 +12,6 @@ extern void options_screen_empty_callback(void);
 extern void options_screen_overlay_draw(void);
 /* --- end of declarations from other files --- */
 
-typedef struct { u8 p[0x1C0]; u32 f1C0; u32 f1C4; } OptionsPad;
 extern s32 options_screen_state;
 extern s32 display_confirm_frame_timer;
 extern s32 display_confirm_seconds_left;
@@ -26,8 +20,8 @@ extern s32 display_confirm_frames_per_second;
 extern s32 screen_move_repeat_timer;
 extern s32 display_wide_buffer_enabled_003B54D8;
 extern s32 display_wide_buffer_enabled_g_003B54D8;
-extern OptionsPad *pad_player_003B54D8;
-extern OptionsPad *pad_player_g_003B54D8;
+extern struct PadPlayer *pad_player_003B54D8;
+extern struct PadPlayer *pad_player_g_003B54D8;
 extern u8 options_message_buffer[];
 extern char display_confirm_message_format[];
 extern s32 popup_update_input(void);
@@ -40,29 +34,10 @@ extern void display_position_adjust(s32, s32, s32);
 extern void list_widget_update(void *, s32);
 extern void libc_sprintf();
 /* localdecomp:start func_003B54D8 */
-extern s32 options_screen_state;
-extern s32 display_confirm_frame_timer;
-extern s32 display_confirm_seconds_left;
-extern s32 D_001D89B0;
-extern s32 display_confirm_frames_per_second;
-extern s32 screen_move_repeat_timer;
 extern s32 display_wide_buffer_enabled_003B54D8 __attribute__((section(".data")));
-extern s32 display_wide_buffer_enabled_g_003B54D8;
-extern OptionsPad *pad_player_003B54D8 __attribute__((section(".data")));
-extern OptionsPad *pad_player_g_003B54D8;
-extern u8 options_message_buffer[];
-extern char display_confirm_message_format[];
-extern s32 popup_update_input(void);
-extern s32 popup_get_result(void);
-extern s32 popup_open();
-extern void popup_set_buttons();
-extern void options_apply_display_mode(void);
-extern void popup_reset(void);
-extern void display_position_adjust(s32, s32, s32);
-extern void list_widget_update(void *, s32);
+extern struct PadPlayer *pad_player_003B54D8 __attribute__((section(".data")));
 extern void options_update_preview(void);
 extern void options_handle_buttons(s32, s32);
-extern void libc_sprintf();
 extern s32 *list_widget_get(s32);
 extern void options_refresh_values(void);
 /* Runs one frame of the options screen. `options_screen_state` selects what is happening: normal list input,
@@ -141,7 +116,7 @@ void front_options_screen_update(s32 screen) {
             options_screen_state = 0;
             break;
         }
-        held = pad_player_g_003B54D8->f1C0;
+        held = pad_player_g_003B54D8->pressed;
         if (held & 0xF000) {
             s32 dx, dy;
             u32 q;
@@ -149,7 +124,7 @@ void front_options_screen_update(s32 screen) {
             screen_move_repeat_timer = 0;
             if (held & 0x8000) dx = -2;
             else dx = (held & 0x2000) ? 2 : 0;
-            q = pad_player_003B54D8->f1C0;
+            q = pad_player_003B54D8->pressed;
             if (q & 0x1000) dy = -1;
             else if (q & 0x4000) dy = 1;
             else dy = 0;
@@ -158,7 +133,7 @@ void front_options_screen_update(s32 screen) {
         break;
     }
     case 0: {
-        s32 pressed = pad_player_003B54D8->f1C4;
+        s32 pressed = pad_player_003B54D8->held;
         list_widget_update(list_widget_get(0), pressed);
         options_update_preview();
         options_handle_buttons(screen, pressed);
@@ -173,7 +148,6 @@ void front_options_screen_update(s32 screen) {
 extern s32 gui_slot_release_current_page();
 extern void options_release_images(void);
 extern s32 disc_read_update(s32);
-extern void popup_reset(void);
 /* Closes the options screen: releases its GUI slots and image loader and closes any dialog. */
 void options_screen_exit(void) {
     gui_slot_release_current_page(0x10);

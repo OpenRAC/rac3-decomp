@@ -4,7 +4,7 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start voice_create_synths */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 111 diffs:
  * this C hoists the loop's 100.0f constant into $f21, which pushes 80.0f to $f22 and
  * shifts the rest; retail rebuilds 100.0f in the loop (lui/mtc1 to $f0). Hiding the constant
@@ -16,8 +16,10 @@ extern void *func_0011C400(s32, s32);
 extern void *func_00184F30(void *, s32, s32);
 extern s32 voice_create_synth_phase(SynthPhase **);
 
-/* voice_create_synths: Allocate three synthesizers in outA, outB and outC with one shared
- * workspace. Return 0 or 1 on invalid output or allocation failure. */
+/*
+ * Allocate three synthesizers in outA, outB and outC with one shared workspace. Return 0 or 1 on
+ * invalid output or allocation failure.
+ */
 s32 voice_create_synths(VoiceSynth **outA, VoiceSynth **outB, VoiceSynth **outC)
 {
     VoiceSynth *synthA;
@@ -60,11 +62,11 @@ s32 voice_create_synths(VoiceSynth **outA, VoiceSynth **outB, VoiceSynth **outC)
     if (!work) {
         return 1;
     }
-    window = (f32 *)0x70000A10;
-    previousLevel = (f32 *)0x70000B50;
-    previousPhase = (f32 *)0x70000C60;
-    phases = (f32 *)0x70000D70;
-    levels = (f32 *)0x70000F10;
+    window = 0x70000A10;
+    previousLevel = 0x70000B50;
+    previousPhase = 0x70000C60;
+    phases = 0x70000D70;
+    levels = 0x70000F10;
     offset = 0;
     position = 80.0f;
     first = 1;
@@ -77,7 +79,7 @@ s32 voice_create_synths(VoiceSynth **outA, VoiceSynth **outB, VoiceSynth **outC)
         synth->previousPhase = previousPhase + voiceIndex * 0x42C;
         synth->phases = phases + voiceIndex * 0x42C;
         synth->levels = levels + voiceIndex * 0x42C;
-        synth->work = (f32 *)(0x70000000 + offset);
+        synth->work = (0x70000000 + offset);
         synth->base = synth->work;
         if (voice_create_synth_phase(&synth->phase)) {
             return 1;

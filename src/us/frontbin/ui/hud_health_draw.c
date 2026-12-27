@@ -1,29 +1,23 @@
 #include "common.h"
 #include "names/us/frontbin.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_003E3E40 (src/frontbin/3E3E40.c): bar height 0.05 -> 0.049333, pulse step 0.06 -> 0.05, decay 0.94 -> 0.95 */
+/*
+ * NTSC-U version of `hud_health_draw`: bar height 0.05 -> 0.049333, pulse step 0.06 -> 0.05, decay
+ * 0.94 -> 0.95.
+ */
 /* localdecomp:start func_U_003DE8F0 */
-typedef struct { u8 pad[0xAA]; s16 xAA; } HudHealthMoby;
-typedef struct { f32 f0; s16 h4; } VehicleHealthRecord;
-typedef struct {
-    u8 pad0[0x19E0];
-    HudHealthMoby *x19E0;
-    u8 pad19E4[0x25C4 - 0x19E4];
-    s32 x25C4;
-    u8 pad25C8[0x25E4 - 0x25C8];
-    u8 x25E4;
-    u8 pad25E5[0x2850 - 0x25E5];
-    s32 x2850;
-} HudHealthHero;
-typedef struct { u8 pad[0x20]; u8 x20; } HudHealthItemFlags;
 extern s32 hud_health_pulse_frames_us;
 extern f32 hud_health_pulse_phase_us;
-extern HudHealthHero hero_us[];
-extern HudHealthItemFlags item_owned_us[];
+extern struct Hero hero_us;
+extern struct ItemOwned item_owned_us[];
 extern s32 hero_max_health_us[];
 extern s32 hud_health_max_text_us[2];
 extern char hud_health_max_format_us[];
-extern VehicleHealthRecord *moby_damage_record(HudHealthMoby *);
+extern VehicleHealthRecord *moby_damage_record(struct Moby *);
 extern s32 colour_lerp(s32, s32, f32);
 extern f32 fast_cos(f32);
 extern s32 gui_element_set_position_by_id(s32, f32, f32);
@@ -38,27 +32,31 @@ __asm__(".extern D_U_001D9590, 4");
 __asm__(".extern D_U_001D9598, 4");
 extern void cap_f32_in_place(f32 *, f32);
 extern s32 hud_digit_sprite_key(s32);
+/* Updates the health HUD: sizes the health bar, sets the three digit sprites and the '/max' text
+   and lays them out; below 15% health the digits pulse dark red and the HUD stays up. In a mode
+   with its own health (moby class 0x1A17 or 0x107E) that moby's health is shown as a percentage;
+   Clank's maximum is 4. */
 void hud_health_draw(void) {
-    s32 current = hero_us[0].x2850;
+    s32 current = hero_us.health;
     s32 maximum;
     s32 initial;
     s32 ones, tens, hundreds, showHundreds, digit, color;
     f32 bar0, bar1, x0, y, x1;
     f32 start, left, pulse, health, capacity, first, center, fade;
-    if ((u8)(hero_us[0].x25E4 ^ 1) == 0) initial = 4;
+    if ((u8)(hero_us.body_kind ^ 1) == 0) initial = 4;
     else initial = hero_max_health_us[0];
     maximum = initial;
-    if (hero_us[0].x25C4 == 0x31 && hero_us[0].x19E0 &&
-        (hero_us[0].x19E0->xAA == 0x1A17 || hero_us[0].x19E0->xAA == 0x107E)) {
-        VehicleHealthRecord *r = moby_damage_record(hero_us[0].x19E0);
+    if (hero_us.state == 0x31 && ((struct Hero *)&hero_us)[0].vehicle_moby &&
+        (((struct Hero *)&hero_us)[0].vehicle_moby->oclass == 0x1A17 || ((struct Hero *)&hero_us)[0].vehicle_moby->oclass == 0x107E)) {
+        VehicleHealthRecord *r = moby_damage_record(((struct Hero *)&hero_us)[0].vehicle_moby);
         if (r) {
-            current = (s32)(r->f0 * 100.0f / r->h4);
+            current = (s32)(r->unk_00 * 100.0f / r->unk_04);
             maximum = 100;
         }
     }
     health = current;
     capacity = maximum;
-    if (item_owned_us[0].x20 == 0) {
+    if (item_owned_us[0].unk_20 == 0) {
         bar0 = health / capacity * 0.230333f;
         cap_f32_in_place(&bar0, 0.230333f);
         gui_element_set_size_by_id(0x9000A, 0.230333f - bar0, 0.0493329987f);
@@ -95,7 +93,7 @@ void hud_health_draw(void) {
     first = x0;
     pulse = start + (x1 - first);
     center = 0.5f;
-    if (item_owned_us[0].x20) center = 0.475f;
+    if (item_owned_us[0].unk_20) center = 0.475f;
     left = center - pulse * 0.5f;
     if (showHundreds) {
         gui_element_set_position_by_id(0x90005, left, 0.074000001f);

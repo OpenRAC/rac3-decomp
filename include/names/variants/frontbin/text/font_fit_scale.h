@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_TEXT_FONT_FIT_SCALE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_TEXT_FONT_FIT_SCALE_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef font_string_width_00390BF8
 #define font_string_width_00390BF8 func_0038E548_00390BF8
 #undef font_string_width_00390D20

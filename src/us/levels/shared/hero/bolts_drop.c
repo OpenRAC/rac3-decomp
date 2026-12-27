@@ -1,30 +1,21 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_0044D360 (src/levels/shared/L01_0044CCC0.c). */
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_0044A0E8 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_44D360;
-typedef struct { u8 p0[0x18]; f32 f18; } BoltFloorPath;
-typedef struct {
-    u8 pad0[0x32];
-    u8 x32;
-    u8 x33;
-    u8 pad34[0x3C - 0x34];
-    s32 x3C;
-    u8 pad40[0x5A - 0x40];
-    u8 x5A;
-} BoltWallet;
 
-extern s32 func_0037E1D8(s32);
-extern f32 func_0037E2A8(void);
-extern f32 func_0037E250(f32, f32);
-extern void func_003886E8(void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
+extern s32 rand_below_us(s32);
+extern f32 rand_angle_us(void);
+extern f32 rand_range_us(f32, f32);
+extern void vec_scale_us(void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
 extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 extern void spline_line_first_hit_xy(s32, void *, void *, void *);
 extern void bolt_coin_spawn_us(void *, void *, void *, s32, s32, s32);
@@ -34,20 +25,20 @@ extern s32 bolt_drop_counts_toward_rate_us;
 extern u8 D_L01_001DFF00_0044A0E8[] __attribute__((section(".sdata")));
 extern s32 bolt_rate_frames_us[];
 extern s32 bolt_rate_bolts_us[];
-extern BoltWallet player_bolts_us;
-extern BoltFloorPath *map_path_table_veldin_us[];
+extern struct PlayerBolts player_bolts_us;
+extern struct MapPathTable *map_path_table_veldin_us[];
 extern u8 D_L01_00000258[];
 
 /* Splits a bolt value into pickups (1 to 30000) and throws them out of the object, scaling the value by
    how fast the level is played (PAL). As rac2's moby_spawn_bolt_pickups_pal (src/pal/game/002AE6D8-g8.c). */
-void bolts_drop_us(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 maximum, f32 height) {
-    V4_44D360 offset;
-    V4_44D360 position;
-    V4_44D360 velocity;
-    V4_44D360 half;
-    V4_44D360 end;
-    V4_44D360 hit;
-    V4_44D360 correction;
+void bolts_drop_us(struct BoltCoinParent *object, s32 low, s32 high, s32 flags, s32 surface, s32 maximum, f32 height) {
+    vu0_v4 offset;
+    vu0_v4 position;
+    vu0_v4 velocity;
+    vu0_v4 half;
+    vu0_v4 end;
+    vu0_v4 hit;
+    vu0_v4 correction;
     f32 t0, t1;
     s32 ones, fives, twenties, fifties, hundreds, fivehundreds, thousands, threethousands, tenthousands, thirtythousands;
     s32 value, remaining, enabled, q;
@@ -56,8 +47,8 @@ void bolts_drop_us(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 ma
     qzero(&offset);
     ones = 0; fives = 0; twenties = 0; fifties = 0; hundreds = 0; fivehundreds = 0; thousands = 0;
     threethousands = 0; tenthousands = 0; thirtythousands = 0;
-    if (!(flags & 32) && object[0xB0] != 255 && (u32)(*(u16 *)(object + 0xAA) - 500) >= 41) {
-        u32 index = object[0xB0];
+    if (!(flags & 32) && object->unk_B0 != 255 && (u32)(object->unk_AA - 500) >= 41) {
+        u32 index = object->unk_B0;
         u8 *table = D_L01_001DFF00_0044A0E8;
         bolt_drop_counts_toward_rate_us = table[index] >> 7;
     }
@@ -68,10 +59,10 @@ void bolts_drop_us(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 ma
     }
     if (!flags || (!low && !high)) return;
     if (low <= 0) low = 1;
-    value = func_0037E1D8(high - low + 1) + low;
+    value = rand_below_us(high - low + 1) + low;
     if (value < 500 && enabled && bolt_rate_frames_us[level_current_us]) {
         s32 rate = bolt_rate_bolts_us[level_current_us] * 3600 / bolt_rate_frames_us[level_current_us];
-        if (player_bolts_us.x32 || player_bolts_us.x33) rate /= 2;
+        if (player_bolts_us.count2 || player_bolts_us.unk_33) rate /= 2;
 #define limit ((s32)D_L01_00000258)
         if (rate < limit / 2) {
             if (rate <= limit * 3 / 10) {
@@ -79,7 +70,7 @@ void bolts_drop_us(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 ma
             } else {
                 value = value * (limit * 19 / 30 - rate) / (limit / 15);
             }
-            if (player_bolts_us.x33) {
+            if (player_bolts_us.unk_33) {
                 if (value > limit * 10 / 3) value = limit * 10 / 3;
             } else if (value > limit * 5 / 3) value = limit * 5 / 3;
         } else if (limit < rate) {
@@ -109,8 +100,8 @@ void bolts_drop_us(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 ma
         if (count > 0) { ones = remaining; if (remaining > count) ones = count; }
         }}}}}}}}
 #undef TAKE
-        remaining /= player_bolts_us.x5A + 1;
-        player_bolts_us.x3C += remaining;
+        remaining /= player_bolts_us.unk_5A + 1;
+        player_bolts_us.unk_3C += remaining;
     } else {
 #define SPLIT(n, denom) if (remaining >= denom) { q = remaining / denom; n = q; remaining -= n * denom; }
         SPLIT(thirtythousands, 30000); SPLIT(tenthousands, 10000); SPLIT(threethousands, 3000);
@@ -128,29 +119,29 @@ void bolts_drop_us(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 ma
         }
     }
     while (ones || fives || twenties || fifties || hundreds || fivehundreds || thousands || threethousands || tenthousands || thirtythousands) {
-        func_003886E8(&position, object, 0.0009765625f);
-        angle = func_0037E2A8();
-        x = func_00388960(angle) * (func_0037E250(0, 3) * 0.0166666675f);
+        vec_scale_us(&position, object, 0.0009765625f);
+        angle = rand_angle_us();
+        x = fast_cos_us(angle) * (rand_range_us(0, 3) * 0.0166666675f);
         velocity.x = x;
-        y = func_00388978(angle) * (func_0037E250(0, 3) * 0.0166666675f);
+        y = fast_sin_us(angle) * (rand_range_us(0, 3) * 0.0166666675f);
         velocity.y = y;
         velocity.z = 0;
-        velocity.z = func_0037E250(3.700000047683716f, 6) * 0.0166666675f;
+        velocity.z = rand_range_us(3.700000047683716f, 6) * 0.0166666675f;
         half.x = velocity.x; half.y = velocity.y; half.z = 0;
-        func_00388830(&half, &half, 0.5f);
+        vec_set_length_us(&half, &half, 0.5f);
         vec_add_ab(&position, &position, &half);
         position.z += height;
         if (surface >= 0) {
             duration = 120;
-            if ((f32)quadratic_solve(&t0, &t1, -0.00150000001f, velocity.z - (-0.00150000001f), position.z - map_path_table_veldin_us[surface]->f18) >= 1 && t0 > 0 && t0 < duration) duration = t0;
-            func_003886E8(&end, &velocity, duration);
-            vec_add_ab(&end, &end, object + 16);
-            spline_line_first_hit_xy(surface, object + 16, &end, &hit);
+            if ((f32)quadratic_solve(&t0, &t1, -0.00150000001f, velocity.z - (-0.00150000001f), position.z - map_path_table_veldin_us[surface]->pts[0].z) >= 1 && t0 > 0 && t0 < duration) duration = t0;
+            vec_scale_us(&end, &velocity, duration);
+            vec_add_ab(&end, &end, &object->unk_10);
+            spline_line_first_hit_xy(surface, &object->unk_10, &end, &hit);
             vec_sub_ab(&end, &hit, &position);
             end.z = 0;
-            func_00388830(&correction, &end, 0.25f);
+            vec_set_length_us(&correction, &end, 0.25f);
             vec_sub_ab(&end, &end, &correction);
-            func_003886E8(&end, &end, 1 / duration);
+            vec_scale_us(&end, &end, 1 / duration);
             velocity.x = end.x; velocity.y = end.y;
         }
         vec_add_ab(&velocity, &velocity, &offset);

@@ -34,8 +34,7 @@ extern s32 dme_semaphore_signal(DmeLock *);
 extern s32 dme_current_thread(s32 *);
 
 /* localdecomp:start dme_lock_init */
-/* dme_lock_init: Clear ownership and create a semaphore for lock. Return zero or a creation or
- * argument error. */
+/* Clear ownership and create a semaphore for lock. Return zero or a creation or argument error. */
 s32 dme_lock_init(DmeLock *lock) {
     s32 status;
 
@@ -55,8 +54,7 @@ s32 dme_lock_init(DmeLock *lock) {
 /* localdecomp:end dme_lock_init */
 
 /* localdecomp:start dme_lock_destroy */
-/* dme_lock_destroy: Delete the semaphore for an initialized lock. Return zero or a deletion or
- * argument error. */
+/* Delete the semaphore for an initialized lock. Return zero or a deletion or argument error. */
 s32 dme_lock_destroy(DmeLock *lock) {
     s32 status;
 
@@ -76,8 +74,10 @@ s32 dme_lock_destroy(DmeLock *lock) {
 /* localdecomp:end dme_lock_destroy */
 
 /* localdecomp:start dme_lock_enter */
-/* dme_lock_enter: Acquire lock or increase its depth for the owning thread. Optionally store
- * depth. Return zero or the thread or lock error. */
+/*
+ * Acquire lock or increase its depth for the owning thread. Optionally store depth. Return zero or
+ * the thread or lock error.
+ */
 s32 dme_lock_enter(DmeLock *lock, u32 *depth) {
     s32 thread;
     s32 status;
@@ -115,8 +115,10 @@ s32 dme_lock_enter(DmeLock *lock, u32 *depth) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00152AA0);
 
 /* localdecomp:start dme_lock_leave */
-/* dme_lock_leave: Release one level of lock and optionally write depth. Return 4 for another
- * owner, 5 for underflow or the operation status. */
+/*
+ * Release one level of lock and optionally write depth. Return 4 for another owner, 5 for
+ * underflow or the operation status.
+ */
 s32 dme_lock_leave(DmeLock *lock, u32 *depth) {
     s32 thread;
     s32 status;
@@ -156,8 +158,7 @@ s32 dme_lock_leave(DmeLock *lock, u32 *depth) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00152B50);
 
 /* localdecomp:start dme_create_semaphore */
-/* dme_create_semaphore: Create a binary semaphore for lock with one permit. Return zero, 1 on
- * failure or 2 for null. */
+/* Create a binary semaphore for lock with one permit. Return zero, 1 on failure or 2 for null. */
 s32 dme_create_semaphore(DmeLock *lock) {
     DmeSemaParam param;
     s32 semaphore;
@@ -165,7 +166,7 @@ s32 dme_create_semaphore(DmeLock *lock) {
     if (!lock) {
         return 2;
     }
-    lock->field10 = 0;
+    lock->unk_10 = 0;
     param.maximum = 1;
     param.initial = 1;
     semaphore = func_00126260(&param);
@@ -178,8 +179,7 @@ s32 dme_create_semaphore(DmeLock *lock) {
 /* localdecomp:end dme_create_semaphore */
 
 /* localdecomp:start dme_semaphore_delete */
-/* dme_semaphore_delete: Delete the semaphore of lock. Return 1 on kernel failure, 2 for null or
- * zero. */
+/* Delete the semaphore of lock. Return 1 on kernel failure, 2 for null or zero. */
 s32 dme_semaphore_delete(DmeLock *lock) {
     if (!lock) {
         return 2;
@@ -189,8 +189,7 @@ s32 dme_semaphore_delete(DmeLock *lock) {
 /* localdecomp:end dme_semaphore_delete */
 
 /* localdecomp:start dme_semaphore_wait */
-/* dme_semaphore_wait: Wait on the semaphore of lock. Return 1 on kernel failure, 2 for null or
- * zero. */
+/* Wait on the semaphore of lock. Return 1 on kernel failure, 2 for null or zero. */
 s32 dme_semaphore_wait(DmeLock *lock) {
     if (!lock) {
         return 2;
@@ -202,8 +201,7 @@ s32 dme_semaphore_wait(DmeLock *lock) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00152C18);
 
 /* localdecomp:start dme_semaphore_signal */
-/* dme_semaphore_signal: Signal the semaphore of lock. Return 1 on kernel failure, 2 for null or
- * zero. */
+/* Signal the semaphore of lock. Return 1 on kernel failure, 2 for null or zero. */
 s32 dme_semaphore_signal(DmeLock *lock) {
     if (!lock) {
         return 2;
@@ -213,7 +211,7 @@ s32 dme_semaphore_signal(DmeLock *lock) {
 /* localdecomp:end dme_semaphore_signal */
 
 /* localdecomp:start dme_current_thread */
-/* dme_current_thread: Store the current thread ID in thread. Return zero or 2 for null. */
+/* Store the current thread ID in thread. Return zero or 2 for null. */
 s32 dme_current_thread(s32 *thread) {
     if (!thread) {
         return 2;
@@ -235,8 +233,10 @@ extern u32 dme_packet_capacity;
 extern s32 dme_heap_calloc(void *, unsigned long);
 
 /* localdecomp:start dme_dispatch_init */
-/* dme_dispatch_init: Allocate handlers and counters for kinds classes of channels entries. Save
- * observe and reserve capacity bytes for packets. Return zero or a setup error. */
+/*
+ * Allocate handlers and counters for kinds classes of channels entries. Save observe and reserve
+ * capacity bytes for packets. Return zero or a setup error.
+ */
 s32 dme_dispatch_init(u32 capacity, u32 channels, u32 kinds, ObserveMessage observe) {
     if (dme_dispatch_ready) {
         return 1;
@@ -268,16 +268,13 @@ s32 dme_dispatch_init(u32 capacity, u32 channels, u32 kinds, ObserveMessage obse
 }
 /* localdecomp:end dme_dispatch_init */
 
-extern u8 dme_dispatch_ready;
-extern u8 *dme_dispatch_buffer;
-extern ReceiveHandler *dme_receive_handlers;
-extern u32 *dme_next_handler_ids;
-extern u32 *dme_receive_counts;
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start dme_dispatch_destroy */
-/* dme_dispatch_destroy: Release handler tables, counters and receive storage and mark the
- * dispatcher inactive. Return zero. */
+/*
+ * Release handler tables, counters and receive storage and mark the dispatcher inactive. Return
+ * zero.
+ */
 s32 dme_dispatch_destroy(void) {
     if (dme_next_handler_ids) {
         dme_heap_free(&dme_next_handler_ids);
@@ -296,15 +293,12 @@ s32 dme_dispatch_destroy(void) {
 }
 /* localdecomp:end dme_dispatch_destroy */
 
-extern u8 dme_dispatch_ready;
-extern ReceiveHandler *dme_receive_handlers;
-extern u32 *dme_next_handler_ids;
-extern u32 dme_channels_per_class;
-extern u32 dme_message_classes;
 
 /* localdecomp:start dme_allocate_handler_id */
-/* dme_allocate_handler_id: Assign the next ID for kind to handler and write it to out. Return
- * zero or a registry, argument or capacity error. */
+/*
+ * Assign the next ID for kind to handler and write it to out. Return zero or a registry, argument
+ * or capacity error.
+ */
 s32 dme_allocate_handler_id(s32 *out, u32 kind, ReceiveHandler handler) {
     u32 id = 0;
 
@@ -334,22 +328,15 @@ s32 dme_allocate_handler_id(s32 *out, u32 kind, ReceiveHandler handler) {
 }
 /* localdecomp:end dme_allocate_handler_id */
 
-extern u8 dme_dispatch_ready;
-extern u8 *dme_dispatch_buffer;
-extern ReceiveHandler *dme_receive_handlers;
-extern u32 *dme_next_handler_ids;
-extern u32 *dme_receive_counts;
-extern ObserveMessage dme_receive_observer;
-extern u32 dme_channels_per_class;
-extern u32 dme_message_classes;
-extern u32 dme_packet_capacity;
 
 extern void *func_0011D380(void *, const void *, u32);
 extern s32 dme_lookup_handler(u32, u32, ReceiveHandler *);
 
 /* localdecomp:start dme_set_handler */
-/* dme_set_handler: Install handler at kind and id and advance the next ID if needed. Return 8
- * for an occupied slot, zero on success or a registry error. */
+/*
+ * Install handler at kind and id and advance the next ID if needed. Return 8 for an occupied slot,
+ * zero on success or a registry error.
+ */
 s32 dme_set_handler(u32 id, u32 kind, ReceiveHandler handler) {
     u32 index;
 
@@ -385,9 +372,10 @@ s32 dme_set_handler(u32 id, u32 kind, ReceiveHandler handler) {
 /* localdecomp:end dme_set_handler */
 
 /* localdecomp:start dme_dispatch */
-/* dme_dispatch: Walk size bytes of packet as class and ID pairs followed by handler-sized data.
- * Pass connection, index and client to each handler and let next change them. Return zero or a
- * dispatch error. */
+/*
+ * Walk size bytes of packet as class and ID pairs followed by handler-sized data. Pass connection,
+ * index and client to each handler and let next change them. Return zero or a dispatch error.
+ */
 s32 dme_dispatch(void *connection, s32 index, s32 client, u8 *packet, u32 size, NextClient next) {
     ReceiveHandler receive;
     void *currentConnection;
@@ -462,8 +450,10 @@ s32 dme_dispatch(void *connection, s32 index, s32 client, u8 *packet, u32 size, 
 /* localdecomp:end dme_dispatch */
 
 /* localdecomp:start dme_lookup_handler */
-/* dme_lookup_handler: Set out to the handler for kind and id. Return zero if present, 2 for a
- * bad or missing entry or 3 if inactive. */
+/*
+ * Set out to the handler for kind and id. Return zero if present, 2 for a bad or missing entry or
+ * 3 if inactive.
+ */
 s32 dme_lookup_handler(u32 kind, u32 id, ReceiveHandler *out) {
     if (!out) {
         return 2;

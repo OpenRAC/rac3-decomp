@@ -4,9 +4,26 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l01_001df950.h"
 #include "names/levels/single/d_l01_0021f6c0.h"
 #include "names/variants/levels/shared/vehicles/ship_exhaust_spawn.h"
+#include "structs/hero.h"
+#include "structs/shared_vehicles_records.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_vehicles.h"
+#include "structs/pad.h"
+#include "structs/vehicles_types.h"
+#include "structs/stream.h"
+#include "structs/cutscene.h"
+
+/* The flight path: its points follow the count. Code also moves the pointer by one point at a time and then
+   reads points[0]. The w of a point is the bank angle there. */
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ u8 pad_04[0xC];
+    /* 0x10 */ vu0_v4 points[2];
+} ShipPath;
 
 /* localdecomp:start func_L01_004AD7A8 */
 extern void emit_thruster_flame(s32, s32, s32);
@@ -25,11 +42,8 @@ LINKER_REMNANT("asm/levels", func_L01_004AD7F0);
 /* localdecomp:start func_L01_004AD808 */
 #include "vu0.h"
 
-typedef int u128_004AD808 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_004AD808;
-typedef struct { u8 pad0[0x10]; V_004AD808 pos; } ShipExhaustMoby;
 
-extern u128_004AD808 ship_exhaust_offsets[];
+extern vu0_q ship_exhaust_offsets[];
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
@@ -38,12 +52,12 @@ extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32
 /* Spawns six particles at fixed points of the object, with small random velocities around
    vertical speed `z_speed`; probably the engine exhaust. */
 void ship_exhaust_spawn(void *object, f32 z_speed) {
-    ShipExhaustMoby *moby = object;
-    V_004AD808 velocity;
-    V_004AD808 velocity_b;
-    V_004AD808 position;
-    V_004AD808 *velocity_ptr = &velocity;
-    u128_004AD808 *offset;
+    struct Moby *moby = object;
+    vu0_v4 velocity;
+    vu0_v4 velocity_b;
+    vu0_v4 position;
+    vu0_v4 *velocity_ptr = &velocity;
+    vu0_q *offset;
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -51,12 +65,12 @@ void ship_exhaust_spawn(void *object, f32 z_speed) {
         velocity.y = rand_range(-0.020000001f, 0.020000001f);
         velocity.z = z_speed + rand_range(-0.0050000004f, 0.0050000004f);
         velocity.w = 0.4f;
-        *(u128_004AD808 *)&velocity_b = *(u128_004AD808 *)&velocity;
+        velocity_b = velocity;
         velocity_b.w = 0.6f;
         offset = &ship_exhaust_offsets[i];
-        *(u128_004AD808 *)&position = *offset;
-        vec_rotate_by_matrix(&position, &position, (u8 *)moby + 0xC0);
-        vec_add_ab(&position, &position, &moby->pos);
+        *(vu0_q *)&position = *offset;
+        vec_rotate_by_matrix(&position, &position, moby->matrix);
+        vec_add_ab(&position, &position, &moby->position);
         particle_spawn_three_phase(&position, velocity_ptr, &velocity_b, 0x30F0F0F0, 0x14F0F0F0, 3, 3, rand_below(3) + 3, 0x17);
     }
 }
@@ -65,49 +79,6 @@ void ship_exhaust_spawn(void *object, f32 z_speed) {
 /* localdecomp:start func_L01_004AD9A0 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0xC];
-    u8 count;
-    u8 pad0D[0x3B];
-    s32 slots[1];
-} PlaybackClass;
-typedef struct {
-    u8 pad00[0x10];
-    vu0_v4 position;
-    u8 status;
-    u8 pad21[3];
-    PlaybackClass *classData;
-    u8 pad28[0xA];
-    s16 drawDistance;
-    u16 flags;
-    u8 pad36[2];
-    unsigned long colorData;
-    u8 frame, nextFrame;
-    u8 pad42[2];
-    f32 animTime;
-    u8 pad48[0x10];
-    u8 *joints, *previousJoints;
-    u8 pad60, animId, opacity, mobyState;
-    u8 pad64[4];
-    u8 *keys;
-    u8 pad6C[3];
-    u8 shadowRange;
-    u8 pad70[8];
-    u32 color;
-    u8 pad7C[0x19];
-    u8 effectOpacity;
-    u8 pad96[2];
-    s32 updateState;
-    u8 pad9C[0xE];
-    s16 classId;
-    u8 padAC[6];
-    s16 partFlags;
-    u8 padB4[8];
-    u8 effectScale;
-    u8 padBD[3];
-    f32 matrix[12];
-    vu0_v4 rotation;
-} PlaybackMoby;
 typedef struct {
     PlaybackMoby *object;
     u8 pad04[4];
@@ -127,37 +98,15 @@ typedef struct {
     vu0_v4 startPosition, endPosition, startRotation, endRotation;
     vu0_v4 matrix[4];
 } PlaybackState;
-typedef struct {
-    u8 pad00[0x30];
-    s32 selected, frame, streamFrame, chunk;
-    s16 endFrame, unused42, objectCount;
-    u8 pad46[0x1E];
-    u8 *keys;
-    u8 pad68[0x138];
-    PlaybackMoby *objects[1];
-} PlaybackScene;
-typedef struct { s32 at, advance; } PlaybackSkip;
-typedef struct { u8 pad[0x1A4]; u32 pressed; } PlaybackPad;
-typedef struct { u8 pad[0x76]; s16 mode0; u8 pad78[0x20]; s16 position; u8 pad9A[4]; s16 mode1; } PlaybackStream;
-typedef struct { u8 pad[0xB0]; f32 fieldOfView; } PlaybackScreen;
-typedef struct {
-    u8 pad00[0x140];
-    vu0_v4 position, rotation;
-    f32 forward[4], right[4], up[4];
-} PlaybackCamera;
-typedef struct { f32 x, y, z, rot; } PlaybackPoint;
-typedef struct { s32 count; u8 pad04[0xC]; PlaybackPoint points[1]; } PlaybackCurve;
-typedef struct { u8 pad00[0x10]; u8 n10; u8 pad11[2]; u8 n13; u8 pad14[8]; s32 a1C[1]; } PlaybackBones;
-typedef struct { u8 pad[0x70]; f32 angles[4]; } PlaybackCamRecord;
 
 extern PlaybackState D_0016C580;
-extern PlaybackScene playing_scene;
-extern PlaybackSkip ship_sequence_skip_frames[][4];
+extern CutscenePlayback playing_scene;
+extern struct ShipSequenceSkipFrames ship_sequence_skip_frames[][4];
 extern s32 display_is_50hz[];
 extern f32 screen_fade_level;
 extern f32 D_L01_001DF958;
-extern PlaybackPad *hero_pad;
-extern PlaybackStream sound_stream_state;
+extern struct Pad *hero_pad;
+extern StreamState sound_stream_state;
 extern s32 level_current;
 extern s32 D_00142C54[];
 extern s32 D_00142C08[];
@@ -167,15 +116,15 @@ extern s32 ship_sequence_level19_end_frame, ship_sequence_level19_popup_queued, 
 extern s32 D_L01_001DFB54;
 extern s32 level_exit_requested;
 extern s16 D_L01_001D6706;
-extern PlaybackScreen fog_flash_view_settings;
+extern struct FogFlashViewSettings fog_flash_view_settings;
 extern PlaybackCamera game_camera;
 extern PlaybackMoby *ship_part_mobys_l01[];
 extern PlaybackMoby *D_L01_001E0E68;
 extern u8 popup_queue[];
 extern u8 *level_cuboids_l01;
-extern PlaybackCurve *map_path_table[];
+extern struct MapPathTable *map_path_table[];
 extern u8 D_L01_001FDBDA[];
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 camera_setting[];
 extern f32 ship_sequence_hero_offset[2] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D9A50, 8");
@@ -201,7 +150,6 @@ extern void scene_start_fade_begin(void);
 extern void level_travel_start(s32);
 extern s32 game_mode_push(s32, s32, s32, s32, s32);
 extern void game_mode_pop(s32, s32);
-extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void func_0012FF40(void *);
 extern void func_00130088(void *, void *, f32);
 extern void func_00130130(void *, void *, f32);
@@ -223,7 +171,7 @@ extern void draw_callback2_add(void *, void *);
 extern f32 fast_cos(f32);
 extern void front_sound_update(void);
 extern void lights_update(void);
-extern void func_L01_0043AB98(void);
+extern void gfx_compute_light_direction(void);
 extern void level_frame_count_update(void);
 extern void music_Pause(s32);
 extern void disc_read_update(s32);
@@ -249,9 +197,13 @@ extern void anim_frame_unpack(void *, s32, void *, s32);
 extern void camera_manager_update(void);
 extern void ship_sequence_ship_draw(s32);
 
-#define state (&D_0016C580)
-#define W(p,o) (*(s32 *)((u8 *)(p)+(o)))
-#define F(p,o) (*(f32 *)((u8 *)(p)+(o)))
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} ShipExhaustSpawnCurve;
+
+
+#define sequence (&D_0016C580)
 #define scene (&D_L01_001E6D80)
 #define REC(n) ((PlaybackCamRecord *)(D_L01_001E0100 + (n) * 128))
 
@@ -262,8 +214,8 @@ s32 ship_sequence_update(void)
 {
     f32 scratch[16] __attribute__((aligned(16)));
 
-    state->frame++;
-    switch (state->mode) {
+    sequence->frame++;
+    switch (sequence->mode) {
     case 0:
     case 3:
         front_reset_frame_draw_counts();
@@ -271,20 +223,20 @@ s32 ship_sequence_update(void)
         sound_emitters_update();
         hero_tick();
         particle_update_all();
-        scene->streamFrame++;
+        scene->chunk_frame++;
         scene->frame++;
         {
             s32 skipIndex, advance, chunkLength;
-            for (skipIndex = 0; ship_sequence_skip_frames[scene->selected][skipIndex].at >= 0; skipIndex++) {
-                if (scene->frame == (ship_sequence_skip_frames[scene->selected][skipIndex].at * 5 + 2) / 6) {
-                    advance = (ship_sequence_skip_frames[scene->selected][skipIndex].advance * 5 + 2) / 6;
+            for (skipIndex = 0; ship_sequence_skip_frames[scene->slot][skipIndex].unk_00 >= 0; skipIndex++) {
+                if (scene->frame == (ship_sequence_skip_frames[scene->slot][skipIndex].unk_00 * 5 + 2) / 6) {
+                    advance = (ship_sequence_skip_frames[scene->slot][skipIndex].advance * 5 + 2) / 6;
                     chunkLength = display_is_50hz[0] ? 80 : 96;
                     scene->frame += advance;
-                    scene->streamFrame += advance;
-                    if (scene->streamFrame >= chunkLength) {
+                    scene->chunk_frame += advance;
+                    if (scene->chunk_frame >= chunkLength) {
                         scene->chunk = scene->frame / chunkLength;
                         front_scene_load_set(scene->chunk);
-                        scene->streamFrame = scene->frame % chunkLength;
+                        scene->chunk_frame = scene->frame % chunkLength;
                     }
                     break;
                 }
@@ -295,70 +247,70 @@ s32 ship_sequence_update(void)
         {
             s32 limit, skip;
             limit = display_is_50hz[0] ? 80 : 96;
-            skip = state->skip;
+            skip = sequence->skip;
             if ((hero_pad->pressed & 0x9FF) && scene->frame >= 11 && screen_fade_level == 0.0f
-                && scene->frame < scene->endFrame - 25) skip = 1;
+                && scene->frame < scene->length - 25) skip = 1;
             if (skip) {
-                if ((u16)((u16)sound_stream_state.mode0 - 6) >= 2) sound_stream_state.mode0 = 5;
-                if ((u16)((u16)sound_stream_state.mode1 - 6) >= 2) sound_stream_state.mode1 = 5;
-                if (state->mode == 0) {
-                    scene->frame = scene->endFrame - 25;
+                if ((u16)(sound_stream_state.channels[1].state - 6) >= 2) sound_stream_state.channels[1].state = 5;
+                if ((u16)(sound_stream_state.channels[2].state - 6) >= 2) sound_stream_state.channels[2].state = 5;
+                if (sequence->mode == 0) {
+                    scene->frame = scene->length - 25;
                     scene->chunk = scene->frame / limit;
                     front_scene_load_set(scene->chunk);
-                    scene->streamFrame = scene->frame % limit;
-                    if (state->skip) state->skip = 0;
+                    scene->chunk_frame = scene->frame % limit;
+                    if (sequence->skip) sequence->skip = 0;
                     else fade_to_black(4);
                     screen_fade_level = 1.0f;
                 } else {
-                    if (state->skip) state->skip = 0;
-                    if (scene->frame < 5) state->fadeStart = -5;
-                    else state->fadeStart = scene->frame - 1;
+                    if (sequence->skip) sequence->skip = 0;
+                    if (scene->frame < 5) sequence->fadeStart = -5;
+                    else sequence->fadeStart = scene->frame - 1;
                 }
             }
         }
-        if (state->mode == 3) {
+        if (sequence->mode == 3) {
             s32 j;
-            j = state->fadeStart;
-            if (j == 0) j = scene->endFrame - 6;
+            j = sequence->fadeStart;
+            if (j == 0) j = scene->length - 6;
             if (scene->frame >= j) {
                 screen_fade_level = (scene->frame - j) * 0.2f;
-                if (screen_fade_level > 1.0f) scene->frame = scene->endFrame;
+                if (screen_fade_level > 1.0f) scene->frame = scene->length;
                 if (screen_fade_level > 1.0f) screen_fade_level = 1.0f;
             }
         }
         {
             s32 endFrame, flagA, flagB, flagC;
-            endFrame = scene->endFrame;
+            endFrame = scene->length;
             flagA = 0;
-            if (level_current == 0x13 && state->mode == 0 && (D_00142C54[0] & 0x200000))
+            if (level_current == 0x13 && sequence->mode == 0 && (D_00142C54[0] & 0x200000))
                 if (!(D_00142C54[0] & 0x400000)) flagA = 1;
             flagB = 0;
-            if (level_current == 5 && state->mode == 0 && (popup_seen_bits[0x88 / 4] & 0x800))
+            if (level_current == 5 && sequence->mode == 0 && (popup_seen_bits[0x88 / 4] & 0x800))
                 if (!(popup_seen_bits[0x8C / 4] & 0x1000)) flagB = 1;
             flagC = 0;
-            if (level_current == 1 && state->mode == 0 && (D_00142C08[0] & 0x400))
+            if (level_current == 1 && sequence->mode == 0 && (D_00142C08[0] & 0x400))
                 flagC = level_current;
             if (flagA) endFrame = (ship_sequence_level19_end_frame * 5 + 2) / 6;
             else if (flagB) endFrame = (ship_sequence_level5_end_frame * 5 + 2) / 6;
             else if (flagC) endFrame = (ship_sequence_level1_end_frame * 5 + 2) / 6;
             if (scene->frame >= endFrame) {
                 s32 i;
-                if ((u16)((u16)sound_stream_state.mode0 - 6) >= 2) sound_stream_state.mode0 = 5;
-                if ((u16)((u16)sound_stream_state.mode1 - 6) >= 2) sound_stream_state.mode1 = 5;
+                if ((u16)(sound_stream_state.channels[1].state - 6) >= 2) sound_stream_state.channels[1].state = 5;
+                if ((u16)(sound_stream_state.channels[2].state - 6) >= 2) sound_stream_state.channels[2].state = 5;
                 packet_buffers_set_size();
-                fog_flash_view_settings.fieldOfView = 0.62f;
+                fog_flash_view_settings.unk_B0 = 0.62f;
                 view_projection_setup();
-                for (i = 0; i < scene->objectCount; i++) {
-                    PlaybackMoby *object = scene->objects[i];
+                for (i = 0; i < scene->actor_count; i++) {
+                    PlaybackMoby *object = scene->actors[i];
                     if (object) {
                         object->classData->count--;
                         object->classData->slots[object->classData->count] = 0;
                         moby_remove(object);
-                        scene->objects[i] = 0;
+                        scene->actors[i] = 0;
                     }
-                    if (state->extra) moby_remove(state->extra);
+                    if (sequence->extra) moby_remove(sequence->extra);
                 }
-                state->object->flags &= 0xFFFE;
+                sequence->object->flags &= 0xFFFE;
                 {
                     s32 k;
                     for (k = 0; ship_part_mobys_l01[k]; k++)
@@ -381,7 +333,7 @@ s32 ship_sequence_update(void)
                     scene_start_fade_begin();
                 } else if (flagC) {
                     level_travel_start(2);
-                } else if (state->mode == 0) {
+                } else if (sequence->mode == 0) {
                     if (!game_mode_push(3, 1, 4, 0, 0)) {
                         fade_to_black(2);
                         D_L01_001DFB54 = 1;
@@ -390,53 +342,54 @@ s32 ship_sequence_update(void)
                     game_mode_pop(0, 0);
                 }
             } else {
-                u8 *key, *rotation;
+                struct ShipSequenceKey *key;
+                u8 *rotation;
                 s32 last, i;
                 {
                     s32 chunkLength = display_is_50hz[0] ? 80 : 96;
-                    if (scene->streamFrame >= chunkLength) {
+                    if (scene->chunk_frame >= chunkLength) {
                         scene->chunk++;
                         front_scene_load_set(scene->chunk);
                     }
                 }
-                key = scene->keys + scene->streamFrame * 32;
-                last = key[0xC];
-                rotation = key + 0x10;
-                fog_flash_view_settings.fieldOfView = ((f32 *)rotation)[3];
+                key = scene->camera_keys + scene->chunk_frame * 32;
+                last = *(u8 *)&key->unk_00.w;
+                rotation = &key->rotation_x;
+                fog_flash_view_settings.unk_B0 = ((f32 *)rotation)[3];
                 view_projection_setup();
-                *(vu0_q *)&game_camera.position = *(vu0_q *)key;
-                vec_rotate_by_matrix(&game_camera.position, &game_camera.position, state->matrix);
-                vec_add_ba(&game_camera.position, &game_camera.position, &state->matrix[3]);
+                *(vu0_q *)&game_camera.position = *(vu0_q *)&key->unk_00;
+                vec_rotate_by_matrix(&game_camera.position, &game_camera.position, sequence->matrix);
+                vec_add_ba(&game_camera.position, &game_camera.position, &sequence->matrix[3]);
                 func_0012FF40(scratch);
-                func_00130088(scratch, scratch, *(f32 *)(key + 0x10));
+                func_00130088(scratch, scratch, key->rotation_x);
                 func_00130130(scratch, scratch, ((f32 *)rotation)[1]);
                 func_0012FFE0(scratch, scratch, ((f32 *)rotation)[2]);
                 game_camera.forward[0] = -scratch[8]; game_camera.right[0] = -scratch[0]; game_camera.up[0] = scratch[4];
                 game_camera.forward[1] = -scratch[9]; game_camera.right[1] = -scratch[1]; game_camera.up[1] = scratch[5];
                 game_camera.forward[2] = -scratch[10]; game_camera.right[2] = -scratch[2]; game_camera.up[2] = scratch[6];
-                matrix_multiply(game_camera.forward, state->matrix, game_camera.forward);
-                for (i = 0; i < scene->objectCount; i++) {
-                    PlaybackMoby *object = scene->objects[i];
+                matrix_multiply(game_camera.forward, sequence->matrix, game_camera.forward);
+                for (i = 0; i < scene->actor_count; i++) {
+                    PlaybackMoby *object = scene->actors[i];
                     u8 *keys;
-                    s32 half = scene->streamFrame >> 1;
+                    s32 half = scene->chunk_frame >> 1;
                     object->frame = half;
                     object->nextFrame = half + 1;
                     moby_anim_keys(object);
-                    object->animTime = (f32)(scene->streamFrame & 1) * 0.5f;
-                    if (last && (scene->streamFrame & 1)) object->animTime = 1.0f;
+                    object->animTime = (f32)(scene->chunk_frame & 1) * 0.5f;
+                    if (last && (scene->chunk_frame & 1)) object->animTime = 1.0f;
                     keys = object->keys;
                     vec_scale(scratch, keys + object->frame * 16, 1.0f - object->animTime);
                     vec_scale(scratch + 4, keys + object->nextFrame * 16, object->animTime);
                     vec_add_ba(&object->position, scratch, scratch + 4);
-                    vec_rotate_by_matrix(&object->position, &object->position, state->matrix);
-                    vec_add_ab(&object->position, &object->position, &state->matrix[3]);
-                    copy_matrix_rows3(object->matrix, state->matrix);
+                    vec_rotate_by_matrix(&object->position, &object->position, sequence->matrix);
+                    vec_add_ab(&object->position, &object->position, &sequence->matrix[3]);
+                    copy_matrix_rows3(object->matrix, sequence->matrix);
                     object->animId = 255;
                     object->flags |= 0x100;
                     moby_update_bounds(object);
                     if (object->classId == 0) {
                         object->shadowRange = 0;
-                        if (state->mode == 0) {
+                        if (sequence->mode == 0) {
                             if (scene->frame < 0x49) object->shadowRange = 24;
                         } else {
                             if (scene->frame >= 0x95) object->shadowRange = 24;
@@ -461,7 +414,7 @@ s32 ship_sequence_update(void)
                             }
                         }
                         if (cast_moby) {
-                            if (state->mode == 0) {
+                            if (sequence->mode == 0) {
                                 if (scene->frame < 0x165) {
                                     s32 color = (s32)((scene->frame - 237.0f) * 1.8000001f);
                                     if (color > 255) color = 255;
@@ -477,7 +430,7 @@ s32 ship_sequence_update(void)
                                         if (D_L01_001DF958 > 1.0f) D_L01_001DF958 = 1.0f;
                                     }
                                 } else {
-                                    *(u32 *)((u8 *)cast_moby + 0x78) = 0xA0A0A0;
+                                    *(u32 *)&cast_moby->color = 0xA0A0A0;
                                     D_L01_001DF958 -= 0.0324f;
                                     if (D_L01_001DF958 < 0.0f) D_L01_001DF958 = 0.0f;
                                 }
@@ -498,224 +451,222 @@ s32 ship_sequence_update(void)
                 }
                 front_sound_update();
                 lights_update();
-                func_L01_0043AB98();
+                gfx_compute_light_direction();
                 level_frame_count_update();
             }
         }
         break;
     case 1:
-        { u8 *h = hero; *(s32 *)(h + 0x16B0) = 0; }
+        { struct Hero *h = &hero; h->look_cam_mode = 0; }
         front_reset_frame_draw_counts();
         moby_update_all();
         sound_emitters_update();
         hero_tick();
         particle_update_all();
-        if (state->frame == 0) {
+        if (sequence->frame == 0) {
             music_Pause(0);
             disc_read_update(0);
             stream_voice_request(0x138E, 0);
-            while (sound_stream_state.mode0 != 0 || sound_stream_state.mode1 != 3 || sound_stream_state.position >= 7000) {
+            while (sound_stream_state.channels[1].state != 0 || sound_stream_state.channels[2].state != 3 || sound_stream_state.channels[2].track >= 7000) {
                 front_sound_update();
                 sce_gs_sync_v(0);
             }
             stream_voice_play_preloaded();
-            state->object->opacity = 255;
-            state->object->updateState = 0;
-            if (state->curveIndex >= 0) {
-                u8 *global;
-                state->body_moby = moby_spawn(0, 0x80);
-                global = hero;
-                state->body_moby->drawDistance = 0x1FF;
-                state->body_moby->opacity = 255;
-                state->body_moby->updateState = 0;
-                state->body_moby->flags |= 6;
-                state->body_moby->colorData = *(unsigned long *)(*(u8 **)(global + 0x25C0) + 0x38);
-                if (D_L01_001FDBDA[0] != 255 && *(s16 *)(global + 0x2884) == 0) {
-                    state->companion = moby_spawn(10, 0x80);
-                    state->companion->drawDistance = 0x1FF;
-                    state->companion->opacity = 255;
-                    state->companion->updateState = 0;
-                    state->companion->flags |= 6;
-                    state->companion->colorData = *(unsigned long *)(*(u8 **)(global + 0x25C0) + 0x38);
-                } else state->companion = 0;
+            sequence->object->opacity = 255;
+            sequence->object->updateState = 0;
+            if (sequence->curveIndex >= 0) {
+                struct Hero *global;
+                sequence->body_moby = moby_spawn(0, 0x80);
+                global = &hero;
+                sequence->body_moby->drawDistance = 0x1FF;
+                sequence->body_moby->opacity = 255;
+                sequence->body_moby->updateState = 0;
+                sequence->body_moby->flags |= 6;
+                sequence->body_moby->colorData = global->body_moby->light;
+                if (D_L01_001FDBDA[0] != 255 && global->pack_moves_locked == 0) {
+                    sequence->companion = moby_spawn(10, 0x80);
+                    sequence->companion->drawDistance = 0x1FF;
+                    sequence->companion->opacity = 255;
+                    sequence->companion->updateState = 0;
+                    sequence->companion->flags |= 6;
+                    sequence->companion->colorData = global->body_moby->light;
+                } else sequence->companion = 0;
             }
             camera_scripted_set(0, &game_camera.position, &game_camera.rotation, 4, 0, 0);
-            state->cameraBlend = 0;
-            state->cameraVelocity = 0;
-            if (state->curveIndex >= 0) {
+            sequence->cameraBlend = 0;
+            sequence->cameraVelocity = 0;
+            if (sequence->curveIndex >= 0) {
                 u8 *curve;
                 f32 maximum, angle, factor;
-                curve = (u8 *)map_path_table[state->curveIndex];
-                maximum = state->cameraBlend;
+                curve = (u8 *)map_path_table[sequence->curveIndex];
+                maximum = sequence->cameraBlend;
                 {
                     s32 pathIndex;
-                    for (pathIndex = 1; pathIndex < W(curve, 0) - 1; pathIndex++) {
+                    for (pathIndex = 1; pathIndex < ((ShipPath *)curve)->count - 1; pathIndex++) {
                         u8 *point = curve + pathIndex * 16;
                         {
                             u8 *previous = curve + (pathIndex - 1) * 16;
-                            angle = fast_atan2(F(point, 0x10) - F(previous, 0x10), F(point, 0x14) - F(previous, 0x14));
+                            angle = fast_atan2(((ShipPath *)point)->points[0].x - ((ShipPath *)previous)->points[0].x, ((ShipPath *)point)->points[0].y - ((ShipPath *)previous)->points[0].y);
                         }
                         {
                             u8 *next = curve + (pathIndex + 1) * 16;
-                            factor = fast_atan2(F(next, 0x10) - F(point, 0x10), F(next, 0x14) - F(point, 0x14));
+                            factor = fast_atan2(((ShipPath *)next)->points[0].x - ((ShipPath *)point)->points[0].x, ((ShipPath *)next)->points[0].y - ((ShipPath *)point)->points[0].y);
                         }
-                        F(point, 0x1C) = angle_sub(angle, factor);
-                        if (maximum < fabs_asm(F(point, 0x1C))) maximum = fabs_asm(F(point, 0x1C));
+                        ((ShipPath *)point)->points[0].w = angle_sub(angle, factor);
+                        if (maximum < fabs_asm(((ShipPath *)point)->points[0].w)) maximum = fabs_asm(((ShipPath *)point)->points[0].w);
                     }
                 }
-                F(curve, 0x1C) = F(curve, 0x2C);
+                ((ShipPath *)curve)->points[0].w = ((ShipPath *)curve)->points[1].w;
                 {
-                    u8 *last = curve + (W(curve, 0) - 1) * 16;
-                    u8 *previous = curve + (W(curve, 0) - 2) * 16;
-                    angle = fast_atan2(F(last, 0x10) - F(previous, 0x10), F(last, 0x14) - F(previous, 0x14));
+                    u8 *last = curve + (((ShipPath *)curve)->count - 1) * 16;
+                    u8 *previous = curve + (((ShipPath *)curve)->count - 2) * 16;
+                    angle = fast_atan2(((ShipPath *)last)->points[0].x - ((ShipPath *)previous)->points[0].x, ((ShipPath *)last)->points[0].y - ((ShipPath *)previous)->points[0].y);
                 }
                 {
-                    u8 *last = curve + (W(curve, 0) - 1) * 16;
-                    factor = fast_atan2(F(curve, 0x10) - F(last, 0x10), F(curve, 0x14) - F(last, 0x14));
+                    u8 *last = curve + (((ShipPath *)curve)->count - 1) * 16;
+                    factor = fast_atan2(((ShipPath *)curve)->points[0].x - ((ShipPath *)last)->points[0].x, ((ShipPath *)curve)->points[0].y - ((ShipPath *)last)->points[0].y);
                 }
                 angle = angle_sub(factor, angle);
                 factor = 0.2268928f / maximum;
                 {
-                    u8 *last = curve + (W(curve, 0) - 1) * 16;
-                    F(last, 0x1C) = angle;
+                    u8 *last = curve + (((ShipPath *)curve)->count - 1) * 16;
+                    ((ShipPath *)last)->points[0].w = angle;
                 }
                 {
                     s32 scaleIndex;
-                    for (scaleIndex = 0; scaleIndex < W(curve, 0); scaleIndex++) F(curve + scaleIndex * 16, 0x1C) *= factor;
+                    for (scaleIndex = 0; scaleIndex < ((ShipPath *)curve)->count; scaleIndex++) ((ShipPath *)(curve + scaleIndex * 16))->points[0].w *= factor;
                 }
                 {
                     s32 rampIndex;
                     for (rampIndex = 0; rampIndex < 20; rampIndex++)
-                        F(curve + rampIndex * 16, 0x1C) = F(curve + rampIndex * 16, 0x1C) * (rampIndex * 0.05f);
+                        ((ShipPath *)(curve + rampIndex * 16))->points[0].w = ((ShipPath *)(curve + rampIndex * 16))->points[0].w * (rampIndex * 0.05f);
                 }
-                state->length = vec_distance(curve + 0x10, curve + 0x20);
-                state->progress = 0;
-                state->speed = 0;
-                *(vu0_q *)&state->startPosition = *(vu0_q *)&state->object->position;
-                *(vu0_q *)&state->endPosition = *(vu0_q *)(curve + 0x10);
-                *(vu0_q *)&state->startRotation = *(vu0_q *)&state->object->rotation;
-                state->endRotation.x = F(curve, 0x1C);
+                sequence->length = vec_distance(curve + 0x10, curve + 0x20);
+                sequence->progress = 0;
+                sequence->speed = 0;
+                *(vu0_q *)&sequence->startPosition = *(vu0_q *)&sequence->object->position;
+                *(vu0_q *)&sequence->endPosition = ((ShipExhaustSpawnCurve *)curve)->unk_10;
+                *(vu0_q *)&sequence->startRotation = *(vu0_q *)&sequence->object->rotation;
+                sequence->endRotation.x = ((ShipPath *)curve)->points[0].w;
                 angle = vec_distance_xy(curve + 0x20, curve + 0x10);
-                state->endRotation.y = fast_atan2(angle, F(curve, 0x18) - F(curve, 0x28));
-                state->endRotation.z = fast_atan2(F(curve, 0x20) - F(curve, 0x10), F(curve, 0x24) - F(curve, 0x14));
+                sequence->endRotation.y = fast_atan2(angle, ((ShipPath *)curve)->points[0].z - ((ShipPath *)curve)->points[1].z);
+                sequence->endRotation.z = fast_atan2(((ShipPath *)curve)->points[1].x - ((ShipPath *)curve)->points[0].x, ((ShipPath *)curve)->points[1].y - ((ShipPath *)curve)->points[0].y);
             }
         }
-        if (state->cameraStart >= 0 && state->cameraEnd >= 0) {
+        if (sequence->cameraStart >= 0 && sequence->cameraEnd >= 0) {
             f32 angle;
-            approach_eased(&state->cameraBlend, 1.0f, 0.00026640002f, 0.00026640002f, 0.010000001f, &state->cameraVelocity);
-            vec3_lerp(scratch, level_cuboids_l01 + state->cameraStart * 128 + 0x30, level_cuboids_l01 + state->cameraEnd * 128 + 0x30, state->cameraBlend);
-            angle = angle_sub(REC(state->cameraEnd)->angles[0], REC(state->cameraStart)->angles[0]);
-            scratch[4] = angle * state->cameraBlend;
-            scratch[4] = angle_add(REC(state->cameraStart)->angles[0], scratch[4]);
-            angle = angle_sub(REC(state->cameraEnd)->angles[1], REC(state->cameraStart)->angles[1]);
-            scratch[5] = angle * state->cameraBlend;
-            scratch[5] = angle_add(REC(state->cameraStart)->angles[1], scratch[5]);
-            angle = angle_sub(REC(state->cameraEnd)->angles[2], REC(state->cameraStart)->angles[2]);
-            scratch[6] = angle * state->cameraBlend;
-            scratch[6] = angle_add(REC(state->cameraStart)->angles[2], scratch[6]);
+            approach_eased(&sequence->cameraBlend, 1.0f, 0.00026640002f, 0.00026640002f, 0.010000001f, &sequence->cameraVelocity);
+            vec3_lerp(scratch, level_cuboids_l01 + sequence->cameraStart * 128 + 0x30, level_cuboids_l01 + sequence->cameraEnd * 128 + 0x30, sequence->cameraBlend);
+            angle = angle_sub(REC(sequence->cameraEnd)->angles[0], REC(sequence->cameraStart)->angles[0]);
+            scratch[4] = angle * sequence->cameraBlend;
+            scratch[4] = angle_add(REC(sequence->cameraStart)->angles[0], scratch[4]);
+            angle = angle_sub(REC(sequence->cameraEnd)->angles[1], REC(sequence->cameraStart)->angles[1]);
+            scratch[5] = angle * sequence->cameraBlend;
+            scratch[5] = angle_add(REC(sequence->cameraStart)->angles[1], scratch[5]);
+            angle = angle_sub(REC(sequence->cameraEnd)->angles[2], REC(sequence->cameraStart)->angles[2]);
+            scratch[6] = angle * sequence->cameraBlend;
+            scratch[6] = angle_add(REC(sequence->cameraStart)->angles[2], scratch[6]);
             camera_scripted_set_position(0, scratch);
             camera_scripted_set_angles(0, scratch + 4);
         }
-        if (state->curveIndex >= 0) {
-            u8 *classData;
+        if (sequence->curveIndex >= 0) {
+            struct ShipSequenceClassData *classData;
             PlaybackBones *bones;
             s32 *table;
-            if (state->frame < 100) {
+            if (sequence->frame < 100) {
                 f32 blend;
-                blend = (1.0f - fast_cos(state->frame * 0.041887902f)) * 0.5f;
-                if (state->frame >= 75) blend = 1.0f;
-                vec3_lerp(&state->object->position, &state->startPosition, &state->endPosition, blend);
-                state->object->rotation.x = state->endRotation.x * blend;
-                state->object->rotation.y = angle_add(state->startRotation.y, angle_sub(state->endRotation.y, state->startRotation.y) * blend);
-                state->object->rotation.z = angle_add(state->startRotation.z, angle_sub(state->endRotation.z, state->startRotation.z) * blend);
-                matrix_from_angles(scratch, &state->object->rotation);
-                copy_matrix_rows3(state->object->matrix, scratch);
-                refresh_moby_spatial_bounds_from_basis(state->object);
+                blend = (1.0f - fast_cos(sequence->frame * 0.041887902f)) * 0.5f;
+                if (sequence->frame >= 75) blend = 1.0f;
+                vec3_lerp(&sequence->object->position, &sequence->startPosition, &sequence->endPosition, blend);
+                sequence->object->rotation.x = sequence->endRotation.x * blend;
+                sequence->object->rotation.y = angle_add(sequence->startRotation.y, angle_sub(sequence->endRotation.y, sequence->startRotation.y) * blend);
+                sequence->object->rotation.z = angle_add(sequence->startRotation.z, angle_sub(sequence->endRotation.z, sequence->startRotation.z) * blend);
+                matrix_from_angles(scratch, &sequence->object->rotation);
+                copy_matrix_rows3(sequence->object->matrix, scratch);
+                refresh_moby_spatial_bounds_from_basis(sequence->object);
                 if (screen_fade_level > 0.0f) {
                     screen_fade_level -= 0.125f;
                     if (screen_fade_level < 0.0f) screen_fade_level = 0.0f;
                 }
-                state->object->effectOpacity = (u16)state->frame >> 2;
-                if (blend < 1.0f) ship_exhaust_spawn(state->object, -0.075f);
+                sequence->object->effectOpacity = (u16)sequence->frame >> 2;
+                if (blend < 1.0f) ship_exhaust_spawn(sequence->object, -0.075f);
             } else {
-                PlaybackCurve *curve;
+                struct MapPathTable *curve;
                 f32 step;
-                curve = map_path_table[state->curveIndex];
-                state->speed += 0.8f;
-                if (state->speed > 100.0f) state->speed = 100.0f;
+                curve = map_path_table[sequence->curveIndex];
+                sequence->speed += 0.8f;
+                if (sequence->speed > 100.0f) sequence->speed = 100.0f;
                 if ((hero_pad->pressed & 0x50) && screen_fade_level < 0.1f) screen_fade_level = 0.1f;
-                step = state->speed * 0.020000001f / state->length;
-                if ((f32)curve->count - step * 12.0f < state->progress && screen_fade_level < 0.1f) screen_fade_level = 0.1f;
+                step = sequence->speed * 0.020000001f / sequence->length;
+                if ((f32)curve->count - step * 12.0f < sequence->progress && screen_fade_level < 0.1f) screen_fade_level = 0.1f;
                 if (screen_fade_level > 0.0f) {
                     screen_fade_level += 0.1f;
                     if (screen_fade_level > 1.0f) screen_fade_level = 1.0f;
                 }
-                if (state->object->effectOpacity < 200) state->object->effectOpacity += 6;
-                state->progress += step;
-                if (state->progress > (f32)(curve->count - 1) || screen_fade_level >= 1.0f) {
-                    { u8 *h = hero; *(s32 *)(h + 0x16B0) = camera_setting[0]; }
+                if (sequence->object->effectOpacity < 200) sequence->object->effectOpacity += 6;
+                sequence->progress += step;
+                if (sequence->progress > (f32)(curve->count - 1) || screen_fade_level >= 1.0f) {
+                    { struct Hero *h = &hero; h->look_cam_mode = camera_setting[0]; }
                     fade_to_black(2);
                     level_exit_requested = 1;
                 } else {
-                    spline_sample(curve, 1, &state->object->position, &state->object->rotation, 0, state->progress);
-                    state->object->rotation.x = state->object->rotation.w;
-                    matrix_from_angles(scratch, &state->object->rotation);
-                    copy_matrix_rows3(state->object->matrix, scratch);
-                    refresh_moby_spatial_bounds_from_basis(state->object);
+                    spline_sample(curve, 1, &sequence->object->position, &sequence->object->rotation, 0, sequence->progress);
+                    sequence->object->rotation.x = sequence->object->rotation.w;
+                    matrix_from_angles(scratch, &sequence->object->rotation);
+                    copy_matrix_rows3(sequence->object->matrix, scratch);
+                    refresh_moby_spatial_bounds_from_basis(sequence->object);
                 }
             }
-            *(vu0_q *)&state->body_moby->rotation = *(vu0_q *)&state->object->rotation;
-            vec_rotate_by_matrix(&state->body_moby->position, ship_sequence_hero_offset, state->object->matrix);
-            vec_add_ab(&state->body_moby->position, &state->body_moby->position, &state->object->position);
-            moby_update_bounds(state->body_moby);
-            classData = (u8 *)state->body_moby->classData;
-            bones = *(PlaybackBones **)(classData + 0x48);
-            table = &bones->a1C[bones->n10];
-            anim_frame_unpack(table + bones->n13, bones->a1C[0], hero_pose_buffer, classData[8]);
-            state->body_moby->joints = hero_pose_buffer;
-            state->body_moby->previousJoints = hero_pose_buffer;
-            if (state->companion) {
-                *(vu0_q *)&state->companion->rotation = *(vu0_q *)&state->object->rotation;
-                vec_rotate_by_matrix(&state->companion->position, ship_sequence_companion_offset, state->object->matrix);
-                vec_add_ab(&state->companion->position, &state->companion->position, &state->object->position);
-                moby_update_bounds(state->companion);
+            *(vu0_q *)&sequence->body_moby->rotation = *(vu0_q *)&sequence->object->rotation;
+            vec_rotate_by_matrix(&sequence->body_moby->position, ship_sequence_hero_offset, sequence->object->matrix);
+            vec_add_ab(&sequence->body_moby->position, &sequence->body_moby->position, &sequence->object->position);
+            moby_update_bounds(sequence->body_moby);
+            classData = (struct ShipSequenceClassData *)sequence->body_moby->classData;
+            bones = classData->bones;
+            table = &bones->unk_1C[bones->unk_10];
+            anim_frame_unpack(table + bones->unk_13, bones->unk_1C[0], hero_pose_buffer, classData->unk_08);
+            sequence->body_moby->joints = hero_pose_buffer;
+            sequence->body_moby->previousJoints = hero_pose_buffer;
+            if (sequence->companion) {
+                *(vu0_q *)&sequence->companion->rotation = *(vu0_q *)&sequence->object->rotation;
+                vec_rotate_by_matrix(&sequence->companion->position, ship_sequence_companion_offset, sequence->object->matrix);
+                vec_add_ab(&sequence->companion->position, &sequence->companion->position, &sequence->object->position);
+                moby_update_bounds(sequence->companion);
             }
         } else {
             screen_fade_level = 1.0f;
-            { u8 *h = hero; *(s32 *)(h + 0x16B0) = camera_setting[0]; }
+            { struct Hero *h = &hero; h->look_cam_mode = camera_setting[0]; }
             level_exit_requested = 1;
         }
-        update_ship_moby(state->object, 0);
-        draw_callback_add(ship_sequence_ship_draw, state->object);
+        update_ship_moby(sequence->object, 0);
+        draw_callback_add(ship_sequence_ship_draw, sequence->object);
         camera_manager_update();
         front_sound_update();
         lights_update();
-        func_L01_0043AB98();
+        gfx_compute_light_direction();
         level_frame_count_update();
         break;
     }
     return 0;
 }
-#undef state
+#undef sequence
 #undef scene
 #undef REC
-#undef W
-#undef F
 /* localdecomp:end func_L01_004AD9A0 */
 
 /* localdecomp:start func_L01_004AF178 */
 extern s16 ship_sequence_mode[];
 extern s32 draw_layer_mask;
-extern void func_L01_00403BB8(void);
+extern void draw_frame_layers_7f_cleared(void);
 extern void draw_frame(s32);
 
-/* Draws the current departure sequence: modes 0 and 3 call func_L01_00403BB8; mode 1 sets
+/* Draws the current departure sequence: modes 0 and 3 call `draw_frame_layers_7f_cleared`; mode 1 sets
    `draw_layer_mask` to 127 and calls `draw_frame`. */
 void ship_sequence_draw(void) {
     switch (ship_sequence_mode[0]) {
     case 0:
     case 3:
-        func_L01_00403BB8();
+        draw_frame_layers_7f_cleared();
         break;
     case 1:
         draw_layer_mask = 127;

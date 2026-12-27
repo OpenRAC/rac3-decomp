@@ -4,20 +4,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/movie_types.h"
 
 /* localdecomp:start func_L01_00423690 */
-typedef struct {
-    vu0_v4 v[4];
-    s32 c[4];
-    f32 uv[8];
-    long x70, x78, x80, x88;
-} CutsceneScreenNoiseQuad;
-typedef struct {
-    u8 pad0[8];
-    s32 f8;
-    u8 padC[4];
-    s32 f10;
-} CutsceneScreenNoise;
 extern CutsceneScreenNoise *D_L01_001DFE60_00423690;
 extern s32 cutscene_screen_noise_corners;
 extern s32 cutscene_screen_noise_corner_b;
@@ -55,7 +44,7 @@ void cutscene_screen_noise_draw(void) {
     f32 half;
 
     half = 0.5f;
-    fx_quad_setup(&quad, D_L01_001DFE60_00423690->f8, D_L01_001DFE60_00423690->f10, 0x80);
+    fx_quad_setup(&quad, D_L01_001DFE60_00423690->texture, D_L01_001DFE60_00423690->blend, 0x80);
     if (cutscene_screen_noise_full != 0) {
         color = ((rand_below(0x1E) + 0x96) << 24) | 0x323232;
     } else {
@@ -68,9 +57,9 @@ void cutscene_screen_noise_draw(void) {
     quad.c[2] = color;
     quad.c[1] = color;
     quad.c[0] = color;
-    vec_sub_ab(&half_edge_u, (void *)&D_L01_001DFE40_00423690, (void *)&cutscene_screen_noise_corners);
+    vec_sub_ab(&half_edge_u, &D_L01_001DFE40_00423690, &cutscene_screen_noise_corners);
     vec_scale(&half_edge_u, &half_edge_u, half);
-    vec_sub_ba(&half_edge_v, (void *)&cutscene_screen_noise_corner_b, (void *)&cutscene_screen_noise_corners);
+    vec_sub_ba(&half_edge_v, &cutscene_screen_noise_corner_b, &cutscene_screen_noise_corners);
     vec_scale(&half_edge_v, &half_edge_v, half);
     orientation = rand_below(4);
     D_L01_001D6B90 = D_L01_001D6B90 + (rand_below(4) + 1);
@@ -95,9 +84,9 @@ void cutscene_screen_noise_draw(void) {
     for (i = 0; i < 2; i++) {
         qzero(&offset_v);
         for (j = 0; j < 2; j++) {
-            vec_add_ab(&corner, &offset_v, (void *)&cutscene_screen_noise_corners);
+            vec_add_ab(&corner, &offset_v, &cutscene_screen_noise_corners);
             vec_add_ab(&corner, &offset_u, &corner);
-            *(vu0_q *)&quad.v[0] = *(vu0_q *)&corner;
+            quad.v[0] = corner;
             vec_add_ba(&quad.v[1], &half_edge_v, &corner);
             vec_add_ab(&quad.v[2], &half_edge_u, &corner);
             vec_add_ba(&quad.v[3], &half_edge_v, &corner);

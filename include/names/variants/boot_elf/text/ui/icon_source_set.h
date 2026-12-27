@@ -2,13 +2,11 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_ICON_SOURCE_SET_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_ICON_SOURCE_SET_H
 
-#undef icon_source_vtable_003B4678
-#define icon_source_vtable_003B4678 D_001D8918_003B4678
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef icon_source_object_vtable_003B4678
-#define icon_source_object_vtable_003B4678 D_001DA10C_003B4678
-#undef icon_source_object_entry_003B4678
-#define icon_source_object_entry_003B4678 D_001DA110_003B4678
+#undef icon_source_vtable
+#define icon_source_vtable D_001D8918_003B4678
+#undef icon_source_object_vtable
+#define icon_source_object_vtable D_001DA10C_003B4678
+#undef icon_source_object_entry
+#define icon_source_object_entry D_001DA110_003B4678
 
 #endif

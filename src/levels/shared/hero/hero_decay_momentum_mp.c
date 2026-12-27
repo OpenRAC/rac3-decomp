@@ -2,11 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L39_0062D0C8 */
-/* log:
- * v1: vec_add_ab + qzero from vu0.h
- */
 #include "vu0.h"
 
 extern f32 hero_flat_length_mp(void *, void *);
@@ -15,8 +14,8 @@ extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 
 /* Shortens the horizontal momentum kept at +0x190 by decel and adds what is left to the
    velocity; once it is under 0.001 the vector is cleared. */
-void hero_decay_momentum_mp(u8 *ratchet, f32 decel) {
-    u8 *momentum = ratchet + 0x190;
+void hero_decay_momentum_mp(struct MpHero *ratchet, f32 decel) {
+    u8 *momentum = &ratchet->momentum;
     f32 speed = hero_flat_length_mp(ratchet, momentum);
     f32 new_speed;
 
@@ -27,7 +26,7 @@ void hero_decay_momentum_mp(u8 *ratchet, f32 decel) {
             new_speed = 0.0f;
         }
         hero_set_flat_length_mp(ratchet, momentum, momentum, new_speed);
-        vec_add_ab(ratchet + 0x120, ratchet + 0x120, momentum);
+        vec_add_ab(&ratchet->velocity, &ratchet->velocity, momentum);
     } else {
         qzero(momentum);
     }
@@ -37,47 +36,40 @@ void hero_decay_momentum_mp(u8 *ratchet, f32 decel) {
 /* localdecomp:start func_L39_0062D190 */
 #include "vu0.h"
 
-typedef int q_0062D190 __attribute__((mode(TI)));
-
-typedef union {
-    q_0062D190 q;
-    u8 b[8];
-    u32 w[2];
-} HeroValueDecodeBuffer;
 
 typedef struct {
     u8 pad0[0x120];
     vu0_v4 velocity;
     u8 pad130[0x1A4 - 0x130];
-    f32 f1A4;
-    f32 f1A8;
+    f32 flat_speed;
+    f32 unk_1A8;
     u8 pad1AC[0x216 - 0x1AC];
-    u8 b216;
+    u8 wall_hit;
     u8 pad217[0x2DA - 0x217];
-    s16 h2DA;
+    s16 unk_2DA;
     u8 pad2DC[0x3E4 - 0x2DC];
-    s16 h3E4;
+    s16 lockon_strafing;
     u8 pad3E6[0xFB0 - 0x3E6];
     f32 target_speed;
     f32 speed;
     u8 padFB8[0xFC0 - 0xFB8];
-    q_0062D190 move_vector;
+    vu0_q move_vector;
     f32 move_angle;
     u8 padFD4[0x1310 - 0xFD4];
-    s32 w1310;
+    s32 look_cam_mode;
     u8 pad1314[0x1534 - 0x1314];
-    s16 h1534;
+    s16 unk_1534;
     u8 pad1536[0x15A0 - 0x1536];
-    q_0062D190 q15A0;
+    vu0_q unk_15A0;
     u8 pad15B0[0x19E4 - 0x15B0];
-    u8 b19E4;
+    u8 state;
     u8 pad19E5;
-    u8 b19E6;
+    u8 unk_19E6;
     u8 pad19E7[0x1A06 - 0x19E7];
-    u8 b1A06;
+    u8 gravity_mode;
     u8 pad1A07[0x2534 - 0x1A07];
-    s32 w2534;
-} HeroMp;
+    s32 unk_2534;
+} HeroDecayMomentumHeroMp;
 
 extern u8 hero_value_decode_table[];
 extern f32 fast_cos(f32);
@@ -89,28 +81,27 @@ extern f32 vec3_dot(void *, void *);
 extern f32 hero_forward_component_mp(void *, void *);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 hero_held_item_mp(void *);
-extern f32 hero_flat_length_mp(void *, void *);
-extern void hero_set_up_component_mp(void *, void *, void *, f32);
-extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 
-/* Steers the hero's velocity toward the stick's target (move angle and target speed, or the move
-   vector under other gravity) by at most accel a tick, up to 3 times that when turning against
-   it, and updates his current speed at +0xFB4. */
-void hero_steer_velocity_mp(HeroMp *ratchet, f32 accel) {
+/*
+ * Steers the hero's velocity toward the stick's target (move angle and target speed, or the move
+ * vector under other gravity) by at most accel a tick, up to 3 times that when turning against it,
+ * and updates his current speed.
+ */
+void hero_steer_velocity_mp(HeroDecayMomentumHeroMp *ratchet, f32 accel) {
     vu0_v4 target;
-    HeroValueDecodeBuffer tmp;
+    HeroDecayMomentumHeroValueDecodeBuffer tmp;
     vu0_v4 flat_velocity;
     f32 move_angle;
     f32 factor;
     f32 target_length;
     f32 velocity_length;
 
-    switch (ratchet->b1A06) {
+    switch (ratchet->gravity_mode) {
     case 0:
         move_angle = ratchet->move_angle;
         factor = ratchet->target_speed;
         {
-            u8 *handle = &ratchet->b19E6;
+            u8 *handle = &ratchet->unk_19E6;
             u32 value;
             if (*handle == 0) {
                 value = 0;
@@ -136,13 +127,13 @@ void hero_steer_velocity_mp(HeroMp *ratchet, f32 accel) {
                 tmp.w[1] = word;
                 value = word;
             }
-            if ((value ^ 4) == 0 && ratchet->h1534 != 0 && ratchet->b216 != 0) {
+            if ((value ^ 4) == 0 && ratchet->unk_1534 != 0 && ratchet->wall_hit != 0) {
                 factor = 0.10000001f;
             }
         }
-        if (ratchet->h2DA != 0) {
+        if (ratchet->unk_2DA != 0) {
             {
-                u8 *handle = &ratchet->b19E4;
+                u8 *handle = &ratchet->state;
                 u32 value;
                 if (*handle == 0) {
                     value = 0;
@@ -199,12 +190,12 @@ void hero_steer_velocity_mp(HeroMp *ratchet, f32 accel) {
             set_vector_length_xy(&target, &target, accel);
         }
         vec_add_ab(&ratchet->velocity, &ratchet->velocity, &target);
-        tmp.q = ratchet->q15A0;
-        ratchet->speed = ratchet->f1A8 - hero_forward_component_mp(ratchet, &tmp);
-        if (ratchet->h3E4 != 0 ||
-            (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 && hero_held_item_mp(ratchet) != 10)) {
+        tmp.move_vector = ratchet->unk_15A0;
+        ratchet->speed = ratchet->unk_1A8 - hero_forward_component_mp(ratchet, &tmp);
+        if (ratchet->lockon_strafing != 0 ||
+            (ratchet->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, ratchet->unk_2534) != 0 && hero_held_item_mp(ratchet) != 10)) {
             {
-                u8 *handle = &ratchet->b19E4;
+                u8 *handle = &ratchet->state;
                 u32 value;
                 if (*handle == 0) {
                     value = 0;
@@ -231,14 +222,14 @@ void hero_steer_velocity_mp(HeroMp *ratchet, f32 accel) {
                     value = word;
                 }
                 if ((value ^ 0x10) != 0) {
-                    ratchet->speed = ratchet->f1A4;
+                    ratchet->speed = ratchet->flat_speed;
                 }
             }
         }
         break;
     case 1:
     case 2:
-        tmp.q = ratchet->move_vector;
+        tmp.move_vector = ratchet->move_vector;
         factor = ratchet->target_speed;
         hero_set_up_component_mp(ratchet, &target, &tmp, 0.0f);
         vec_set_length(&target, &target, factor);
@@ -267,12 +258,12 @@ void hero_steer_velocity_mp(HeroMp *ratchet, f32 accel) {
             hero_set_flat_length_mp(ratchet, &target, &target, accel);
         }
         vec_add_ab(&ratchet->velocity, &ratchet->velocity, &target);
-        ratchet->speed = ratchet->f1A8;
-        if (ratchet->h3E4 != 0 ||
-            (ratchet->w1310 == 1 && pad_pressed_within(0x28, 2, 0, ratchet->w2534) != 0 && hero_held_item_mp(ratchet) != 10)) {
+        ratchet->speed = ratchet->unk_1A8;
+        if (ratchet->lockon_strafing != 0 ||
+            (ratchet->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, ratchet->unk_2534) != 0 && hero_held_item_mp(ratchet) != 10)) {
             {
-                u8 *handle = &ratchet->b19E4;
-                HeroValueDecodeBuffer tmp;
+                u8 *handle = &ratchet->state;
+                HeroDecayMomentumHeroValueDecodeBuffer tmp;
                 u32 value;
                 if (*handle == 0) {
                     value = 0;
@@ -299,7 +290,7 @@ void hero_steer_velocity_mp(HeroMp *ratchet, f32 accel) {
                     value = word;
                 }
                 if ((value ^ 0x10) != 0) {
-                    ratchet->speed = ratchet->f1A4;
+                    ratchet->speed = ratchet->flat_speed;
                 }
             }
         }

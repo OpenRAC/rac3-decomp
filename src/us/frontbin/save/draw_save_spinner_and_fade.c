@@ -1,9 +1,14 @@
 #include "common.h"
 #include "names/us/frontbin.h"
 
-/* NTSC-U counterpart of func_003BC858 (src/frontbin/3BC858.c): 60 Hz timer (25 -> 30) */
+/* NTSC-U version of `draw_save_spinner_and_fade`: 60 Hz timer (25 -> 30). */
 /* localdecomp:start func_U_003B7378 */
-typedef struct { u8 p0[0x15C]; s32 f15C; s32 f160; s32 f164; } MemcardSpinnerStateUs;
+typedef struct {
+    /* 0x000 */ u8 unk_00[0x15C];
+    /* 0x15C */ s32 unk_15C;
+    /* 0x160 */ s32 unk_160;
+    /* 0x164 */ s32 unk_164;
+} MemcardSpinnerStateUs;
 extern MemcardSpinnerStateUs D_00142430_003B7378;
 extern s32 save_spinner_frames_us;
 extern s32 screen_height_us;
@@ -17,10 +22,12 @@ extern void draw_rotated_quad(f32, f32, f32, f32, f32, s32, s32, long);
 extern void dma_close_draw_section(void);
 extern void fill_screen_rgba(s32, s32, s32, s32);
 __asm__(".extern D_U_001D8D20, 4");
+/* While the game is saving, and for 30 frames after, draws a spinning save icon in the lower part
+   of the screen. Then draws the black fade rectangle with strength `screen_fade_strength`. */
 void draw_save_spinner_and_fade_us(void) {
     f32 rotation, y, size;
-    if ((D_00142430_003B7378.f15C == 15 || D_00142430_003B7378.f15C == 16) ||
-        D_00142430_003B7378.f164 == 15 || save_spinner_frames_us != 0) {
+    if ((D_00142430_003B7378.unk_15C == 15 || D_00142430_003B7378.unk_15C == 16) ||
+        D_00142430_003B7378.unk_164 == 15 || save_spinner_frames_us != 0) {
         size = 272.0f;
         begin_dma_section(1);
         packet_set_gs_register(0x42, 0x8000000044UL);
@@ -30,8 +37,8 @@ void draw_save_spinner_and_fade_us(void) {
         y = (f32)((screen_height_us - 64) << 4);
         draw_rotated_quad(1216.0f, y, size, size, rotation, 64, 64, fx_tex0(4));
         dma_close_draw_section();
-        if ((D_00142430_003B7378.f15C == 15 || D_00142430_003B7378.f15C == 16) ||
-            D_00142430_003B7378.f164 == 15) {
+        if ((D_00142430_003B7378.unk_15C == 15 || D_00142430_003B7378.unk_15C == 16) ||
+            D_00142430_003B7378.unk_164 == 15) {
             save_spinner_frames_us = 30;
         } else {
             save_spinner_frames_us--;

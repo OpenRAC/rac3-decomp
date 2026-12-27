@@ -1,66 +1,58 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/network_types.h"
 
-/* NTSC-U counterpart of func_L39_006D9328 (src/levels/39_multiplayer_menu/L39_006D8E90.c) */
-typedef struct MpLobbyContextHead {
-    u8 pad00[0x10];
-    s32 f10;
-    s32 f14;
-    u8 pad18[0x38];
-    s32 f50;
-    s32 f54;
-} MpLobbyContextHead;
-extern MpLobbyContextHead *mp_lobby_context_us;
+extern struct MpLobbyContext *mp_lobby_context_us;
 
 /* localdecomp:start func_L39_006D67D0 */
 __asm__(".extern D_L39_0024D860, 16");
-extern MpLobbyContextHead *mp_lobby_context_us;
 typedef struct {
-    u8 f0;
+    u8 unk_00;
     u8 pad1[3];
-    u8 f4[0x18];
-    s32 f1C;
+    u8 unk_04[0x18];
+    s32 unk_1C;
     u8 pad20[0x2C];
-    u8 f4C[0x28];
-    u32 f74;
-    u32 f78;
-    u8 f7C;
+    u8 unk_4C[0x28];
+    u32 unk_74;
+    u32 unk_78;
+    u8 unk_7C;
 } AccountInfoState;
 typedef struct {
-    s16 f00;
+    s16 unk_00;
     u8 pad02[0x26];
-    s32 f28;
-    s32 f2C;
+    s32 account_id;
+    s32 unk_2C;
 } AccountInfoRequest;
 typedef struct {
     u8 pad00;
-    u8 f1;
+    u8 unk_01;
     u8 pad02[6];
-    s32 f8;
+    s32 unk_08;
     u8 pad0C[4];
-    s32 f10;
-    s32 f14;
+    s32 unk_10;
+    s32 unk_14;
     u8 pad18[4];
-    u8 f1C;
+    u8 unk_1C;
     u8 pad1D[0x13];
-    s32 *f30;
+    s32 *unk_30;
     u8 pad34[0x1C];
-    s32 f50;
+    s32 unk_50;
 } AccountInfoLobby;
-typedef struct {
-    u8 pad00[0x2DC];
-    s32 f2DC;
-} AccountInfoNetwork;
-typedef union { u32 w[2]; u8 b[8]; } AccountInfoBlock;
+typedef union {
+    u32 w[2];
+    u8 b[8];
+} AccountInfoBlock;
 
-s32 func_001206F4(void *, s32);
-extern long func_0012DCB0(void);
-extern long func_00130760(long, long);
-void *func_0017EB28(void *, void *, s32);
-void func_001962D8(void *);
-s32 func_001962E8(void);
-void func_00195500(void);
+s32 mp_strcpy_us(void *, s32);
+extern long timer_ticks_us(void);
+extern long divide_u64_us(long, long);
+void *medius_send_account_info_us(void *, void *, s32);
+void net_set_request_status_us(void *);
+s32 net_get_request_status_us(void);
+void mp_net_pump_us(void);
 extern s32 net_request_check_timeout_us(void *);
 extern u8 mp_network_state_us[];
 extern u16 mp_lookup_message_id_us[];
@@ -114,71 +106,73 @@ static __inline__ void hide_006D9328(u8 *slot, AccountInfoBlock *buf, u32 v, s32
     }
 }
 
-void *mp_player_lookup_account_info_us(AccountInfoState *arg0, s32 arg1) {
+/* Request account details and cache local stat fields for the signed-in player. Return the reply
+   or null on failure. */
+void *mp_player_lookup_account_info_us(AccountInfoState *players, s32 account_id) {
     AccountInfoRequest loc;
     AccountInfoLobby *g;
-    AccountInfoNetwork *p;
+    struct MpNetworkState *p;
     s32 r;
     s32 x;
     void *ret;
 
     g = (AccountInfoLobby *)mp_lobby_context_us;
-    x = g->f50;
-    loc.f00 = mp_lookup_message_id_us[0];
-    func_001206F4((u8 *)&loc + 0x15, x);
-    loc.f28 = arg1;
-    arg0->f0 = 1;
-    g->f1 = 1;
+    x = g->unk_50;
+    loc.unk_00 = mp_lookup_message_id_us[0];
+    mp_strcpy_us((u8 *)&loc + 0x15, x);
+    loc.account_id = account_id;
+    players->unk_00 = 1;
+    g->unk_01 = 1;
     r = 1;
-    g->f8 = func_00130760(func_0012DCB0(), 0x24000);
-    func_001962D8(func_0017EB28(&loc, mp_channel_set_filter_reply_forwarder, 0));
-    p = (AccountInfoNetwork *)mp_network_state_us;
-    while (arg0->f0 != 0) {
-        if (func_001962E8() != 0 || p->f2DC != 0) {
-            g->f10 = 0x40;
-            if (g->f14 == 0) {
-                g->f14 = 0x40;
+    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    net_set_request_status_us(medius_send_account_info_us(&loc, mp_channel_set_filter_reply_forwarder, 0));
+    p = (struct MpNetworkState *)mp_network_state_us;
+    while (players->unk_00 != 0) {
+        if (net_get_request_status_us() != 0 || p->error != 0) {
+            g->unk_10 = 0x40;
+            if (g->unk_14 == 0) {
+                g->unk_14 = 0x40;
             }
             r = 0;
             break;
         }
-        g->f1C = 1;
-        func_00195500();
-        g->f1C = 0;
-        if (net_request_check_timeout_us((u8 *)g) == 0) {
+        g->unk_1C = 1;
+        mp_net_pump_us();
+        g->unk_1C = 0;
+        if (net_request_check_timeout_us(g) == 0) {
             r = 0;
             break;
         }
     }
-    g->f1 = 0;
-    arg0->f0 = 0;
+    g->unk_01 = 0;
+    players->unk_00 = 0;
     ret = 0;
     if (r != 0) {
         u32 poly = 0xF12477CD;
-        if (arg0->f1C == -0x3DD) {
-            g->f10 = 0x3B;
-            if (g->f14 == 0) {
-                g->f14 = 0x3B;
+        if (players->unk_1C == -0x3DD) {
+            g->unk_10 = 0x3B;
+            if (g->unk_14 == 0) {
+                g->unk_14 = 0x3B;
             }
             r = 0;
-        } else if (arg0->f1C != 0) {
-            g->f10 = 0x3C;
-            if (g->f14 == 0) {
-                g->f14 = 0x3C;
+        } else if (players->unk_1C != 0) {
+            g->unk_10 = 0x3C;
+            if (g->unk_14 == 0) {
+                g->unk_14 = 0x3C;
             }
             r = 0;
         }
         if (r != 0) {
-            ret = arg0->f4;
-            if (*g->f30 == arg1) {
+            ret = players->unk_04;
+            if (*g->unk_30 == account_id) {
                 s32 crc = -1;
-                u8 *s = arg0->f4C;
+                struct MpPlayerLookupStats *s = players->unk_4C;
                 u8 *c;
                 s32 j;
                 AccountInfoBlock buf;
 
                 poly = ~poly << 4;
-                for (c = s; c < s + 0x28; c++) {
+                for (c = s; c < (u8 *)&s->unk_28; c++) {
                     crc ^= *c;
                     for (j = 7; j >= 0; j--) {
                         if (crc & 1) {
@@ -190,9 +184,9 @@ void *mp_player_lookup_account_info_us(AccountInfoState *arg0, s32 arg1) {
                 }
                 crc ^= 0x1725DFAD;
 
-                hide_006D9328(&D_L39_00240590, &buf, *(u32 *)(s + 0x28) ^ (crc & 0xFFFF), 4, 5);
-                hide_006D9328(&career_second_stat_slot_mp_us, &buf, *(u32 *)(s + 0x2C) ^ ((crc >> 16) & 0xFFFF), 4, 5);
-                hide_006D9328(&career_flag_slot_mp_us, &buf, s[0x30] == (crc & 0xFF), 1, 3);
+                hide_006D9328(&D_L39_00240590, &buf, s->unk_28 ^ (crc & 0xFFFF), 4, 5);
+                hide_006D9328(&career_second_stat_slot_mp_us, &buf, s->unk_2C ^ ((crc >> 16) & 0xFFFF), 4, 5);
+                hide_006D9328(&career_flag_slot_mp_us, &buf, s->unk_30 == (crc & 0xFF), 1, 3);
             }
         }
     }

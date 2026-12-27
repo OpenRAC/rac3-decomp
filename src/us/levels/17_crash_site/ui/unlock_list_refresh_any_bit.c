@@ -1,17 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_17.h"
 #include "names/us/levels/shared.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L17_004760A0 (src/levels/17_crash_site/L17_004760A0.c) */
 /* localdecomp:start func_L17_004729C0 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
 extern UnlockListEntry unlock_list_any_bit_l17_us[];
 __asm__(".extern D_L17_002F3CB8, 16");
 extern unsigned popup_seen_bits_us[];
@@ -28,7 +20,7 @@ void unlock_list_refresh_any_bit_us(void) {
     int j;
     int n;
     i = 0;
-    while (unlock_list_any_bit_l17_us[i].a0) {
+    while (unlock_list_any_bit_l17_us[i].unk_00) {
         switch (unlock_list_any_bit_l17_us[i].kind) {
         case 0:
             unlock_list_any_bit_l17_us[i].flag = (popup_seen_bits_us[unlock_list_any_bit_l17_us[i].c >> 2] & (1 << (unlock_list_any_bit_l17_us[i].c & 0x1F))) || challenge_mode_active();

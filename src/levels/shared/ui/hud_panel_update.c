@@ -17,7 +17,7 @@ void hud_draw_stub(void) {
 extern char *hud_object;
 extern void hud_update(char *);
 
-/* Calls `hud_update` on the HUD panel at +0x1FCA8 of `hud_object`, if that object exists. */
+/* Calls `hud_update` on the HUD panel of `hud_object`, if that object exists. */
 void hud_panel_update(void) {
     char *hud = hud_object;
     if (hud != 0) {
@@ -27,11 +27,9 @@ void hud_panel_update(void) {
 /* localdecomp:end func_L01_00436570 */
 
 /* localdecomp:start func_L01_004365A0 */
-extern char *hud_object;
 extern void hud_draw(char *);
 
-/* Calls `hud_draw`, which draws the HUD panel at +0x1FCA8 of `hud_object`, if that
-   object exists. */
+/* Calls `hud_draw`, which draws the HUD panel of `hud_object`, if that object exists. */
 void hud_panel_draw(void) {
     char *hud = hud_object;
     if (hud != 0) {
@@ -48,13 +46,12 @@ void hud_draw_tail_stub(void) {
 /* localdecomp:end func_L01_004365D0 */
 
 /* localdecomp:start func_L01_004365D8 */
-extern char *hud_object;
 extern void hud_label_show_text_id(u8 *, s32, s32, s32, s32);
 
 /* Shows the localized format string `text_id`, filled with `arg`, in HUD label `label` for
    `frames` frames (-1 for the default). */
 void hud_label_show_format(s32 text_id, s32 arg, s32 frames, s32 label) {
-    u8 *hud = (*(u8 * *)&hud_object);
+    u8 *hud = (hud_object);
     if (hud != 0) {
         hud_label_show_text_id(&hud[0x1FCA8], label, text_id, arg, frames);
     }
@@ -62,12 +59,11 @@ void hud_label_show_format(s32 text_id, s32 arg, s32 frames, s32 label) {
 /* localdecomp:end func_L01_004365D8 */
 
 /* localdecomp:start func_L01_00436620 */
-extern char *hud_object;
 extern s32 hud_label_visible(u8 *, s32);
 
 /* Returns whether HUD label `label` is still showing. */
 s32 hud_label_active(s32 label) {
-    u8 *hud = (*(u8 * *)&hud_object);
+    u8 *hud = (hud_object);
     if (hud != 0) {
         return hud_label_visible(hud + 0x1FCA8, label);
     }
@@ -76,7 +72,6 @@ s32 hud_label_active(s32 label) {
 /* localdecomp:end func_L01_00436620 */
 
 /* localdecomp:start func_L01_00436660 */
-extern char *hud_object;
 typedef struct {
     u8 pad[0x1FCA8];
     u8 sub[4];
@@ -86,19 +81,18 @@ extern void hud_label_show_string(void *, s32, s32, s32);
 
 /* Shows the string `text` in HUD label `label` for `frames` frames (-1 for the default). */
 void hud_label_show(s32 text, s32 frames, s32 label) {
-    if ((*(HudObjectPanel * *)&hud_object) != 0) {
+    if ((hud_object) != 0) {
         hud_label_show_string((*(HudObjectPanel * *)&hud_object)->sub, label, text, frames);
     }
 }
 /* localdecomp:end func_L01_00436660 */
 
 /* localdecomp:start func_L01_004366A0 */
-extern char *hud_object;
 extern void hud_l01_message_show(u8 *, s32, s32);
 
 /* Shows `text` in the HUD's message box for `frames` frames (-1 for 300). */
 void hud_message_show(s32 text, s32 frames) {
-    u8 *hud = (*(u8 * *)&hud_object);
+    u8 *hud = (hud_object);
     if (hud != 0) {
         hud_l01_message_show(hud + 0x1FCA8, text, frames);
     }
@@ -106,7 +100,6 @@ void hud_message_show(s32 text, s32 frames) {
 /* localdecomp:end func_L01_004366A0 */
 
 /* localdecomp:start func_L01_004366E0 */
-extern char *hud_object;
 extern void hud_l01_message_hide(char *);
 
 /* Hides the HUD's message box, if the HUD exists. */
@@ -138,11 +131,9 @@ void hud_apply_aspect_mode(int unused)
 
 /* localdecomp:start func_L01_00436740 */
 extern char level_load_context[];
-extern char *hud_object;
 extern int D_001CD0C0[];
 extern int level_current;
-extern int display_is_50hz[];
-extern void *func_0011A264(void *, int, int);
+extern void *mem_set(void *, int, int);
 extern void hud_apply_aspect_mode(int a0);
 extern s32 placement_new(int, int);
 extern char *gui_memory_map_construct(int *, int);
@@ -156,13 +147,19 @@ typedef struct {
     void *cb2;
 } HudCallbacks;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x84];
+    /* 0x84 */ int memory;
+} HudPanelUpdateArenaInfo;
+
+
 /* Creates the HUD object: fills its arena with 0xCD, clears part of the pad state, constructs
    the object at `hud_object` and installs its two callbacks (empty ones in level 0x1F5). */
 void hud_create(void)
 {
-    char *arena_info = level_load_context;
+    HudPanelUpdateArenaInfo *arena_info = level_load_context;
     char *hud;
-    func_0011A264(*(void **)(arena_info + 0x84), 0xCD, 0x40000);
+    mem_set(((void *)arena_info->memory), 0xCD, 0x40000);
     D_001CD0C0[104] = 0;
     D_001CD0C0[105] = 0;
     D_001CD0C0[106] = 0;
@@ -176,7 +173,7 @@ void hud_create(void)
     D_001CD0C0[114] = 0;
     D_001CD0C0[115] = 0;
     hud_apply_aspect_mode(display_is_50hz[0]);
-    hud = gui_memory_map_construct(placement_new(0x24F10, *(int *)(arena_info + 0x84)), 0x40000);
+    hud = gui_memory_map_construct(placement_new(0x24F10, arena_info->memory), 0x40000);
     hud_object = hud;
     if (level_current == 0x1F5) {
         ((HudCallbacks *)(hud + 0x20000))->cb1 = hud_draw_stub_00436740;

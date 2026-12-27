@@ -1,32 +1,36 @@
 #include "common.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "structs/shared_hero_records.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L40_005164F0 */
 /* decode loop as in `wrench_sync_anim_mp` */
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
-    u8 p0[0x34];
-    s32 (*f34)(u8 *, s32, s32, s32, s32);
+    u8 unk_00[0x34];
+    s32 (*unk_34)(u8 *, s32, s32, s32, s32);
 } HeroVtable;
 extern u8 scramble_table[];
 
-/* player_start_vehicle_board: starts a player boarding a vehicle: stores the spot (+0x13C0) and heading (+0x13CC), clears +0x13D0, and, unless the scrambled state byte at +0x19E4 already says state 100, 0x65 or 0x66,
- * switches the player to state 0x66 through its vtable (+0x34), sets +0x13D4 and records the vehicle moby (+0x13DC) and the kind (+0x13D8, 0x32).
+/*
+ * Starts a player boarding a vehicle: stores the spot and heading, clears +0x13D0, and, unless the
+ * scrambled state byte already says state 100, 0x65 or 0x66, switches the player to state 0x66
+ * through its vtable, sets +0x13D4 and records the vehicle moby and the kind (+0x13D8, 0x32).
  * @param player the player record
  * @param position where it stood
  * @param vehicle the vehicle moby
  * @param board_kind 0x32 from the pad
- * @param facing heading */
-void player_start_vehicle_board(u8 *player, u128_t *position, s32 vehicle, s32 board_kind, f32 facing) {
+ * @param facing heading.
+ */
+void player_start_vehicle_board(struct PlayerStartVehicleRecord *player, vu0_q *position, s32 vehicle, s32 board_kind, f32 facing) {
     s32 state;
 
-    *(u128_t *)(player + 0x13C0) = *position;
-    *(f32 *)(player + 0x13CC) = facing;
-    *(s32 *)(player + 0x13D0) = 0;
-    *(s32 *)(player + 0x13D4) = 0;
+    *(vu0_q *)&player->unk_13C0 = *position;
+    player->unk_13C0.w = facing;
+    player->unk_13D0 = 0;
+    player->unk_13D4 = 0;
     {
-        u8 *state_byte = player + 0x19E4;
+        u8 *state_byte = (u8 *)player + 0x19E4;
         if (*state_byte == 0) {
             state = 0;
         } else {
@@ -49,7 +53,7 @@ void player_start_vehicle_board(u8 *player, u128_t *position, s32 vehicle, s32 b
         return;
     }
     {
-        u8 *state_byte = player + 0x19E4;
+        u8 *state_byte = (u8 *)player + 0x19E4;
         if (*state_byte == 0) {
             state = 0;
         } else {
@@ -72,7 +76,7 @@ void player_start_vehicle_board(u8 *player, u128_t *position, s32 vehicle, s32 b
         return;
     }
     {
-        u8 *state_byte = player + 0x19E4;
+        u8 *state_byte = (u8 *)player + 0x19E4;
         if (*state_byte == 0) {
             state = 0;
         } else {
@@ -94,9 +98,9 @@ void player_start_vehicle_board(u8 *player, u128_t *position, s32 vehicle, s32 b
     if ((state ^ 0x66) == 0) {
         return;
     }
-    (*(HeroVtable **)(player + 0x14))->f34(player, 0x66, 2, 0, 1);
-    *(s32 *)(player + 0x13D4) = 1;
-    *(s32 *)(player + 0x13DC) = vehicle;
-    *(s32 *)(player + 0x13D8) = board_kind;
+    (*(HeroVtable **)&player->unk_14)->unk_34(player, 0x66, 2, 0, 1);
+    player->unk_13D4 = 1;
+    player->vehicle = vehicle;
+    player->board_kind = board_kind;
 }
 /* localdecomp:end func_L40_005164F0 */

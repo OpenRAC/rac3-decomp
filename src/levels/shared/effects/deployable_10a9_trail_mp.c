@@ -1,9 +1,13 @@
 #include "common.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_effects_records.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L39_00554A70 */
 #include "vu0.h"
@@ -18,21 +22,24 @@ extern f32 rand_range_signed_mp(f32, f32);
 extern f32 rand_range_mp(f32, f32);
 extern s32 rand_int_mp(s32, s32);
 extern s32 rand_below_mp(s32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *particle_spawn_with_velocity_mp(void *, void *, u32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Deployable10a9TrailParticle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Deployable10a9TrailParticle *particle_spawn_with_velocity_mp(void *, void *, u32, s32, s32, s32, s32, s32, s32, f32);
 
-/* Spawns the deployable's exhaust: a line of ember particles from the previous position to the
-   current one, thrown along the hero's vector at +0x250, and early in its life sometimes one
-   extra falling particle. */
-void deployable_10a9_trail_mp(u8 *moby, vu0_v4 *current_pos, vu0_v4 *previous_pos) {
+
+/*
+ * Spawns the deployable's exhaust: a line of ember particles from the previous position to the
+ * current one, thrown along the hero's vector, and early in its life sometimes one extra falling
+ * particle.
+ */
+void deployable_10a9_trail_mp(struct Moby *moby, vu0_v4 *current_pos, vu0_v4 *previous_pos) {
     vu0_v4 from;
     vu0_v4 to;
     vu0_v4 velocity;
     vu0_v4 pos;
     vu0_v4 spacing;
     vu0_v4 p;
-    u8 *pvars;
-    u8 *ratchet;
+    struct Deployable10a9Vars *pvars;
+    struct MpHero *ratchet;
     f32 speed;
     f32 drift;
     s32 count;
@@ -42,13 +49,13 @@ void deployable_10a9_trail_mp(u8 *moby, vu0_v4 *current_pos, vu0_v4 *previous_po
     s32 size;
     s32 color;
     u32 c;
-    u8 *particle;
+    struct Deployable10a9TrailParticle *particle;
     vu0_q qa, qb;
 
     from = *current_pos;
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     to = *previous_pos;
-    ratchet = *(u8 **)(pvars + 0x2C);
+    ratchet = pvars->ratchet;
     speed = vec_length(pvars);
     count = speed / 0.1f;
     pos = to;
@@ -58,11 +65,11 @@ void deployable_10a9_trail_mp(u8 *moby, vu0_v4 *current_pos, vu0_v4 *previous_po
     __asm__("sqc2 %1, %0" : "=m"(spacing) : "j"(qa));
     vec_set_length(&spacing, &spacing, speed / (f32)count);
     for (i = 0; i < count; i++) {
-        u8 *g = particle_texture_table;
+        Deployable10a9TrailMpData *g = particle_texture_table;
 
         life = rand_range_signed_mp(1.0f, 3.0f);
         drift = rand_range_mp(0.1f, 0.2f) * 0.020000001f;
-        vec_scale(&velocity, ratchet + 0x250, -drift);
+        vec_scale(&velocity, &ratchet->gravity_dir, -drift);
         r = rand_int_mp(3, 6);
         if (mp_rand() & 2) {
             size = 0x40;
@@ -77,11 +84,11 @@ void deployable_10a9_trail_mp(u8 *moby, vu0_v4 *current_pos, vu0_v4 *previous_po
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(pos) : "j"(qa));
         if (particle != 0) {
-            particle[2] = **(u8 **)(g + 0x5C);
-            particle[3] = size == 0x40 ? 0x48 : 0x44;
+            particle->unk_02 = *g->unk_5C;
+            particle->unk_03 = size == 0x40 ? 0x48 : 0x44;
         }
     }
-    if (*(s32 *)(pvars + 0x14) >= 0x32) {
+    if (pvars->counter >= 0x32) {
         return;
     }
     if (rand_below_mp(2) != 0) {
@@ -92,10 +99,10 @@ void deployable_10a9_trail_mp(u8 *moby, vu0_v4 *current_pos, vu0_v4 *previous_po
         if (rand_below_mp(2) != 0) {
             c = 0x7F407FFF;
         }
-        particle = particle_spawn_with_velocity_mp(moby + 0x10, &p, c, 0xFF, rand_int_mp(8, 0x11), 0, -1, -1, 0, 94500.0f);
+        particle = particle_spawn_with_velocity_mp(&moby->position, &p, c, 0xFF, rand_int_mp(8, 0x11), 0, -1, -1, 0, 94500.0f);
         if (particle != 0) {
-            *(f32 *)(particle + 0x2C) = 0.0024f;
-            particle[2] = *sparkle_textures;
+            *(f32 *)&particle->unk_2C = 0.0024f;
+            particle->unk_02 = *sparkle_textures;
         }
     }
 }

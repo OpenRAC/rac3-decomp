@@ -4,7 +4,9 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001dfb40.h"
+#include "structs/hero.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_0033CBC0 */
 typedef struct CrateStackMoby CrateStackMoby;
@@ -33,7 +35,7 @@ struct CrateStackMoby {
     f32 pos[4];
     u8 state;
     u8 pad21[0x15];
-    s16 h36;
+    s16 occlusion;
     u8 pad38[0x30];
     CrateStackVars *aux;
     u8 pad6C[0x3E];
@@ -44,20 +46,13 @@ struct CrateStackMoby {
     f32 mat[12];
     f32 vf0[4];
 };
-typedef struct {
-    u8 pad0[0x270];
-    f32 f270;
-    u8 pad274[0x10];
-    f32 f284;
-} CrateStackHero;
 
 extern s32 frame_counter;
-extern CrateStackHero hero;
 extern f32 hero_position[];
 extern u8 coll_hit_point_l01[];
 extern s32 moby_is_class_500_to_540(void *);
 extern void vec_rotate_by_matrix(void *, void *, void *);
-extern void func_L01_0033C520(void *, s32, s32);
+extern void crate_break(void *, s32, s32);
 extern void crate_drop(void *);
 extern f32 approach_float(f32 *, f32, f32);
 extern void moby_pin_apply(void *, void *, void *, void *, void *, void *);
@@ -67,11 +62,12 @@ extern f32 vec_distance_xy(void *, void *);
 extern s32 coll_line(void *, void *, s32, s32, s32);
 extern f32 vec_length(void *);
 
+
 /* Once a frame, updates a whole stack of crates from the bottom up: breaks a crate that lands on
    the hero, moves crates riding a platform, and lets the others fall until they rest on the
    floor or the crate below. A falling explosive crate (class 0x1F9) is set off when it lands
    hard. */
-void func_L01_0033CBC0(CrateStackMoby *crate) {
+void crate_stack_update(CrateStackMoby *crate) {
     f32 line_start[4];
     f32 line_end[4];
     f32 floor_pos[4];
@@ -122,9 +118,9 @@ void func_L01_0033CBC0(CrateStackMoby *crate) {
             vec_sub_ab(to_hero, hero_position, crate->pos);
             vec_rotate_by_matrix(to_hero, to_hero, crate->mat);
             if (fabs_asm(to_hero[0]) < 0.55f && fabs_asm(to_hero[1]) < 0.55f && to_hero[2] < 0.0f) {
-                if (-(((CrateStackHero *)((u8 *)hero_position - 0x80))->f270 + ((CrateStackHero *)((u8 *)hero_position - 0x80))->f284) < to_hero[2]) {
+                if (-(((struct Hero *)((u8 *)hero_position - 0x80))->capsule_top + ((struct Hero *)((u8 *)hero_position - 0x80))->radius) < to_hero[2]) {
                     if (crate->state == 1 || crate->state == 5) {
-                        func_L01_0033C520(crate, crate->oclass == 0x1F9, 0);
+                        crate_break(crate, crate->oclass == 0x1F9, 0);
                         crate_drop(crate);
                     }
                 }
@@ -149,12 +145,12 @@ void func_L01_0033CBC0(CrateStackMoby *crate) {
                 *(vu0_q *)pin_pos = *(vu0_q *)vars->pin_pos;
                 pin_pos[2] += vars->pin_height;
                 if (crate != 0) {
-                    crate->h36 = 0x7F80;
+                    crate->occlusion = 0x7F80;
                 }
                 *(vu0_q *)old_pos = *(vu0_q *)crate->pos;
                 *(vu0_q *)old_rot = *(vu0_q *)crate->vf0;
                 moby_pin_apply(crate, (void *)vars->platform, pin_pos, vars->pin_rot, crate->pos, crate->vf0);
-                if (*(s32 *)(moby_moving_collision((void *)vars->platform) + 0x3C) & 4) {
+                if (((CrateStackUpdatePlatform *)moby_moving_collision((void *)vars->platform))->unk_3C & 4) {
                     *(vu0_q *)vars->pin_pos = *(vu0_q *)pin_pos;
                     vars->pin_pos[2] -= vars->pin_height;
                 }

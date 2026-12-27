@@ -5,11 +5,16 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
 #include "names/variants/levels/shared/network/mp_auto_aim_search.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_vehicles.h"
+#include "structs/mp_hero.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_00648258 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00648258;
 
 typedef struct MpAutoAimMoby MpAutoAimMoby;
 typedef struct {
@@ -22,65 +27,48 @@ typedef struct {
 } MpAutoAimObject;
 struct MpAutoAimMoby {
     u8 pad00[0x10];
-    V_00648258 pos;          /* 0x10 */
+    vu0_v4 pos;          /* 0x10 */
     u8 pad20[0x11];
-    u8 f31;                  /* 0x31 */
+    u8 unk_31;                  /* 0x31 */
     u8 pad32[2];
-    u16 f34;                 /* 0x34 */
+    u16 unk_34;                 /* 0x34 */
     u8 pad36[0x62];
-    void *f98;               /* 0x98 */
+    void *unk_98;               /* 0x98 */
     u8 pad9C[0xE];
-    s16 fAA;                 /* 0xAA */
+    s16 unk_AA;                 /* 0xAA */
     u8 padAC[0x12];
-    u8 fBE;                  /* 0xBE */
+    u8 unk_BE;                  /* 0xBE */
     u8 padBF;
     u8 mtx[0x40];            /* 0xC0 */
 };
 typedef struct {
-    u8 pad[0x2548];
-    s32 f2548;
-} MpAutoAimPlayer;
-typedef struct {
-    V_00648258 dir;          /* 0x00 */
+    vu0_v4 dir;          /* 0x00 */
     u8 pad10[0x20];
-    V_00648258 pos;          /* 0x30 */
+    vu0_v4 pos;          /* 0x30 */
     u8 pad40[0x3C];
     f32 cone_angle;                 /* 0x7C */
     u8 pad80[0xC];
     MpAutoAimMoby *target;     /* 0x8C */
-    V_00648258 last;         /* 0x90 */
-    V_00648258 vel;          /* 0xA0 */
+    vu0_v4 last;         /* 0x90 */
+    vu0_v4 vel;          /* 0xA0 */
     f32 lock_strength;       /* 0xB0 */
     u8 padB4[8];
     MpAutoAimMoby *owner;      /* 0xBC */
     u8 padC0[0x22];
     s16 team;                 /* 0xE2 */
     u8 padE4[0x2C];
-    V_00648258 aim;          /* 0x110 */
+    vu0_v4 aim;          /* 0x110 */
     f32 range;               /* 0x120 */
     u8 pad124[8];
     s32 view_index;          /* 0x12C */
-    MpAutoAimPlayer *f130;       /* 0x130 */
+    struct MpHero *unk_130;       /* 0x130 */
 } MpAutoAimState;
-typedef struct {
-    u8 pad[0x18];
-    MpAutoAimMoby *target;
-} MpAutoAimCollResult;
-typedef struct {
-    u8 pad[0x424];
-    f32 fov;
-    u8 pad428[0x38];
-} MpAutoAimGameCamera;
-typedef struct {
-    u8 pad[0x180];
-    s32 f180;
-} MpAutoAimGameInfo;
 
-extern MpAutoAimCollResult coll_result;
-extern V_00648258 coll_hit_point_mp;
-extern MpAutoAimGameCamera mp_game_cameras[];
+extern struct CollResult coll_result;
+extern vu0_v4 coll_hit_point_mp;
+extern struct GameCamera mp_game_cameras[];
 extern MpAutoAimMoby *autoaim_targets[];
-extern MpAutoAimGameInfo *mp_staging_match_roster;
+extern struct MpMatchSettings *mp_staging_match_settings;
 
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec_distance_squared(void *, void *);
@@ -100,12 +88,12 @@ extern s32 mp_auto_aim_moby_excluded(void *, void *);
    cone, preferring small distance and angle, with a clear line to it. Then tracks the target's
    movement per frame, capped at 0.2. */
 void mp_auto_aim_search(MpAutoAimState *self) {
-    V_00648258 line_end;
+    vu0_v4 line_end;
     MpAutoAimMoby *candidates[16];
-    V_00648258 candidate_points[16];
+    vu0_v4 candidate_points[16];
     f32 candidate_alignments[16];
-    V_00648258 aim_target;
-    V_00648258 offset;
+    vu0_v4 aim_target;
+    vu0_v4 offset;
     MpAutoAimMoby *previous_target;
     s32 team_mask;
     s32 aim_point_set;
@@ -125,19 +113,19 @@ void mp_auto_aim_search(MpAutoAimState *self) {
     aim_point_set = 0;
     line_flags = 0;
     for (i = 0; coll_line(&self->pos, &line_end, line_flags, self->owner, 0) && i < 2; i++) {
-        MpAutoAimMoby *t = coll_result.target;
+        MpAutoAimMoby *t = (struct MpAutoAimMoby *)coll_result.moby;
         s32 blocked = 0;
-        if (t != 0 && (t->f34 & 0x1000)) {
-            s32 hit = t->fBE & team_mask;
+        if (t != 0 && (t->unk_34 & 0x1000)) {
+            s32 hit = t->unk_BE & team_mask;
             blocked = hit != 0;
             if (!blocked) {
                 MpAutoAimObject *o = moby_get_guber(t);
                 if (o != 0) {
                     blocked = 1;
                     if (!o->vt->fn(o, self->team)
-                        && !mp_auto_aim_moby_excluded(coll_result.target, o)) {
+                        && !mp_auto_aim_moby_excluded(coll_result.moby, o)) {
                         blocked = 0;
-                        self->target = coll_result.target;
+                        self->target = (struct MpAutoAimMoby *)coll_result.moby;
                         self->lock_strength = 1.0f;
                     }
                 }
@@ -165,19 +153,19 @@ void mp_auto_aim_search(MpAutoAimState *self) {
         entry = autoaim_targets;
         for (k = 0; k < 256; k++, entry++) {
             MpAutoAimMoby *candidate = *entry;
-            u8 *damage_record;
+            struct Moby *damage_record;
             MpAutoAimObject *o;
             f32 distance, cos_angle, alignment, score;
 
             if (candidate == 0) continue;
-            if (candidate->f98 == 0) continue;
+            if (candidate->unk_98 == 0) continue;
             if (candidate == self->owner) continue;
-            if (mp_staging_match_roster->f180 != 2 && (candidate->fBE & team_mask)) continue;
-            if (candidate->f31 == 0) continue;
+            if (mp_staging_match_settings->mode != 2 && (candidate->unk_BE & team_mask)) continue;
+            if (candidate->unk_31 == 0) continue;
             damage_record = moby_damage_record(candidate);
             if (damage_record == 0) continue;
             *(vu0_q *)&offset = 0;
-            offset.z = *(f32 *)(damage_record + 0x10);
+            offset.z = damage_record->position.x;
             aim_target = offset;
             vec_rotate_by_matrix(&aim_target, &aim_target, candidate->mtx);
             vec_add_ab(&aim_target, &aim_target, &candidate->pos);
@@ -190,7 +178,7 @@ void mp_auto_aim_search(MpAutoAimState *self) {
             alignment = (cos_angle - cone_cos) / (1.0f - cone_cos);
             score = distance + (distance + distance) * (1.0f - alignment);
             o = moby_get_guber(candidate);
-            if (o != 0 && self->f130 != 0 && o->vt->fn(o, self->f130->f2548)) continue;
+            if (o != 0 && self->unk_130 != 0 && o->vt->fn(o, self->unk_130->team)) continue;
             if (!(score < best_score)) continue;
             if (o != 0 && mp_auto_aim_moby_excluded(candidate, o)) continue;
             best_score = score;
@@ -202,9 +190,9 @@ void mp_auto_aim_search(MpAutoAimState *self) {
         }
         for (j = candidate_count - 1; j >= 0; j--) {
             if (!coll_line(&self->pos, &candidate_points[j], 0, self->owner, 0)
-                || coll_result.target == candidates[j]
-                || (candidates[j]->fAA == 0x109F && coll_result.target != 0
-                    && coll_result.target->fAA == 0x109E)) {
+                || (struct MpAutoAimMoby *)coll_result.moby == candidates[j]
+                || (candidates[j]->unk_AA == 0x109F && coll_result.moby != 0
+                    && ((struct MpAutoAimMoby *)coll_result.moby)->unk_AA == 0x109E)) {
                 self->target = candidates[j];
                 self->lock_strength = candidate_alignments[j];
                 break;

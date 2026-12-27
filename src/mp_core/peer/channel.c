@@ -17,8 +17,7 @@ extern void *peer_find_channel(s32 *, s32);
 extern s32 peer_check_room_audio(u32 *);
 
 /* localdecomp:start peer_audio_channel */
-/* peer_audio_channel: Return the current channel of peer if active or ready to carry audio,
- * otherwise null. */
+/* Return the current channel of peer if active or ready to carry audio, otherwise null. */
 PeerRoom *peer_audio_channel(PeerState *peer) {
     PeerRoom *channel = 0;
 
@@ -33,10 +32,9 @@ PeerRoom *peer_audio_channel(PeerState *peer) {
 }
 /* localdecomp:end peer_audio_channel */
 
-extern void *peer_find_channel(s32 *, s32);
 
 /* localdecomp:start peer_image_channel */
-/* peer_image_channel: Return the current channel of state or null if none is selected. */
+/* Return the current channel of state or null if none is selected. */
 void * peer_image_channel(s32 *state) {
     void *channel = 0;
 
@@ -48,15 +46,17 @@ void * peer_image_channel(s32 *state) {
 /* localdecomp:end peer_image_channel */
 
 /* localdecomp:start peer_join_channel */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 1 diffs: the channel <= 0 test is blez here where retail has blezl (same
  * delay-slot move); merging 177868.c and 1778D0.c into the file, an early return and
  * __builtin_expect did not give the branch-likely. Retail's instructions, with symbol names. */
 #if 0 /* C version (1 diffs) */
 extern void *peer_find_channel(s32 *session, s32 index);
 
-/* peer_join_channel: Announce membership of channel and attach the local record of peer on
- * success. Return -1 if absent or the send result. */
+/*
+ * Announce membership of channel and attach the local record of peer on success. Return -1 if
+ * absent or the send result.
+ */
 s32 peer_join_channel(PeerState *peer, s32 channel) {
     extern s32 peer_leave_channel(PeerState *session, s32 id);
     extern void peer_build_header(void *arg, u8 *out, s32 type, s32 size);
@@ -75,7 +75,7 @@ s32 peer_join_channel(PeerState *peer, s32 channel) {
         peer_leave_channel(peer, peer->current);
     }
     if (channel > 0) {
-    link = peer_find_channel((s32 *)peer, channel);
+    link = peer_find_channel(peer, channel);
     if (link == 0) {
         return -1;
     }
@@ -178,9 +178,6 @@ __asm__(
 #endif
 /* localdecomp:end peer_join_channel */
 
-extern void peer_build_header(void *, u8 *, s32, s32);
-extern s32 peer_broadcast(void *, u32, u8 *, const void *, u32);
-extern void *peer_find_channel(s32 *, s32);
 extern void peer_detach_member(PeerRoom *, s32);
 extern void peer_reset_requests(PeerRoom *);
 extern void peer_move_member(LobbyNode *, s32);
@@ -189,8 +186,10 @@ extern void *peer_previous_room_link(void *);
 extern void peer_summarize_room(ChannelOwner *, ChannelSummary *);
 
 /* localdecomp:start peer_leave_channel */
-/* peer_leave_channel: Announce departure from the current channel id on session and clear local
- * membership. Return -1 for a mismatch or the send result. */
+/*
+ * Announce departure from the current channel id on session and clear local membership. Return -1
+ * for a mismatch or the send result.
+ */
 s32 peer_leave_channel(PeerState *session, s32 id) {
     u8 header[16];
     u16 payload;
@@ -201,7 +200,7 @@ s32 peer_leave_channel(PeerState *session, s32 id) {
         return -1;
     }
 
-    payload = (u16)id;
+    payload = id;
     peer_build_header(session->channels, header, 10, 2);
     result = peer_broadcast(session->channels, session->localId, header, &payload, 2);
     entry = peer_find_channel((s32 *)session, session->current);
@@ -217,8 +216,10 @@ s32 peer_leave_channel(PeerState *session, s32 id) {
 /* localdecomp:end peer_leave_channel */
 
 /* localdecomp:start peer_visit_channels */
-/* peer_visit_channels: Call callback with context and each channel summary in collection until it
- * returns zero. Return 0 or -1 without a callback. */
+/*
+ * Call callback with context and each channel summary in collection until it returns zero. Return
+ * 0 or -1 without a callback.
+ */
 s32 peer_visit_channels(PeerState *collection, ChannelVisitor callback, PeerSlot *context) {
     ChannelOwner *entry = collection->channels;
     ChannelSummary info;
@@ -243,8 +244,10 @@ typedef s32 (*EntryVisitor_00177B70)(PeerState *, void *, PeerParamsBlock *);
 
 extern u32 peer_media_flags(const u32 *session);
 
-/* peer_visit_members: Call visit with context and each member of peer. Expose active audio in bit
- * 15. Return 0 or -1 without a visitor or channels. */
+/*
+ * Call visit with context and each member of peer. Expose active audio in bit 15. Return 0 or -1
+ * without a visitor or channels.
+ */
 s32 peer_visit_members(PeerState *peer, EntryVisitor_00177B70 visit, void *context) {
     LobbyNode *first;
     LobbyNode *node;
@@ -276,7 +279,7 @@ s32 peer_visit_members(PeerState *peer, EntryVisitor_00177B70 visit, void *conte
 LINKER_REMNANT("asm/mp_core/remnants", func_00177C80);
 
 /* localdecomp:start peer_set_local_id */
-/* peer_set_local_id: Set clientId in session and its local participant record. Return 0. */
+/* Set clientId in session and its local participant record. Return 0. */
 s32 peer_set_local_id(u32 *session, u32 clientId) {
     session[30] = clientId;
     ((u32 *)session[26])[13] = clientId;
@@ -285,7 +288,7 @@ s32 peer_set_local_id(u32 *session, u32 clientId) {
 /* localdecomp:end peer_set_local_id */
 
 /* localdecomp:start peer_get_local_id */
-/* peer_get_local_id: Copy the local ID of session to out. Return 0. */
+/* Copy the local ID of session to out. Return 0. */
 s32 peer_get_local_id(const u32 *session, u32 *out) {
     *out = session[30];
     return 0;
@@ -293,14 +296,14 @@ s32 peer_get_local_id(const u32 *session, u32 *out) {
 /* localdecomp:end peer_get_local_id */
 
 /* localdecomp:start peer_current_channel_id */
-/* peer_current_channel_id: Return the current channel number of session. */
+/* Return the current channel number of session. */
 u32 peer_current_channel_id(const u32 *session) {
     return session[38];
 }
 /* localdecomp:end peer_current_channel_id */
 
 /* localdecomp:start peer_channel_list */
-/* peer_channel_list: Return the channel list head of session. */
+/* Return the channel list head of session. */
 u32 peer_channel_list(const u32 *session) {
     return session[25];
 }

@@ -1,17 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
-/* declared by functions of L39_005128F8.c, which this file was cut from */
-typedef struct S_005128F8 { s32 n; s32 cap; void *data; } S_005128F8;
 extern void bigint_init(s32 *);
 extern s32 bigint_mul(void *, void *, void *);
-extern s32 bigint_mod(void *, void *, void *);
 extern s32 bigint_compare(void *, void *);
-extern unsigned long func_001306F8(unsigned long, unsigned long);
 
 /* localdecomp:start func_L39_005141B0 */
-typedef struct { s32 cap; s32 n; long *d; } BigNum;
-extern void bigint_free(S_005128F8 *);
+extern void bigint_free(BigintExtGcdView *);
 extern s32 bigint_copy(void *, void *);
 extern s32 bigint_grow_discard(s32, BigNum *);
 extern s32 bigint_divmod(void *, void *, void *, void *);
@@ -62,17 +58,17 @@ s32 bigint_ext_gcd(BigNum *a, BigNum *b, BigNum *a_coef, BigNum *b_coef, BigNum 
 
         err = bigint_grow_discard(1, &prev_coef);
         if (err != 0) break;
-        prev_coef.n = 1;
+        prev_coef.timer = 1;
         prev_coef.d[0] = 1;
         if (a_coef->cap <= 0) {
             err = bigint_grow_discard(1, a_coef);
             if (err != 0) break;
         }
-        a_coef->n = 1;
+        a_coef->timer = 1;
         a_coef->d[0] = 0;
 
-        if (smaller->d[smaller->n - 1] == 0) {
-            if (larger->d[larger->n - 1] == 0) {
+        if (smaller->d[smaller->timer - 1] == 0) {
+            if (larger->d[larger->timer - 1] == 0) {
                 err = 0x10A;
                 break;
             }
@@ -82,15 +78,15 @@ s32 bigint_ext_gcd(BigNum *a, BigNum *b, BigNum *a_coef, BigNum *b_coef, BigNum 
                 err = bigint_grow_discard(1, b_coef);
                 if (err != 0) break;
             }
-            b_coef->n = 1;
+            b_coef->timer = 1;
             b_coef->d[0] = 1;
             break;
         }
 
         err = bigint_divmod(&dividend, &divisor, b_coef, gcd);
         if (err != 0) break;
-        if (gcd->d[gcd->n - 1] == 0) {
-            b_coef->n = 1;
+        if (gcd->d[gcd->timer - 1] == 0) {
+            b_coef->timer = 1;
             b_coef->d[0] = 1;
             err = bigint_copy(smaller, gcd);
             break;
@@ -102,19 +98,19 @@ s32 bigint_ext_gcd(BigNum *a, BigNum *b, BigNum *a_coef, BigNum *b_coef, BigNum 
             err = bigint_divmod(&divisor, gcd, b_coef, &dividend);
             last_step = 1;
             if (err != 0) break;
-            if (dividend.d[dividend.n - 1] == 0) break;
+            if (dividend.d[dividend.timer - 1] == 0) break;
             err = bigint_ext_gcd_step(&product, &sum, b_coef, &prev_sign, &coef_sign, &prev_coef, a_coef);
             if (err != 0) break;
             err = bigint_divmod(gcd, &dividend, b_coef, &divisor);
             last_step = 2;
             if (err != 0) break;
-            if (divisor.d[divisor.n - 1] == 0) break;
+            if (divisor.d[divisor.timer - 1] == 0) break;
             err = bigint_ext_gcd_step(&product, &sum, b_coef, &prev_sign, &coef_sign, &prev_coef, a_coef);
             if (err != 0) break;
             err = bigint_divmod(&dividend, &divisor, b_coef, gcd);
             last_step = 0;
             if (err != 0) break;
-        } while (gcd->d[gcd->n - 1] != 0);
+        } while (gcd->d[gcd->timer - 1] != 0);
 
         if (err != 0) break;
         switch (last_step) {
@@ -156,11 +152,11 @@ s32 bigint_ext_gcd(BigNum *a, BigNum *b, BigNum *a_coef, BigNum *b_coef, BigNum 
             }
         }
     }
-    bigint_free((S_005128F8 *)&dividend);
-    bigint_free((S_005128F8 *)&divisor);
-    bigint_free((S_005128F8 *)&prev_coef);
-    bigint_free((S_005128F8 *)&product);
-    bigint_free((S_005128F8 *)&sum);
+    bigint_free((BigintExtGcdView *)&dividend);
+    bigint_free((BigintExtGcdView *)&divisor);
+    bigint_free((BigintExtGcdView *)&prev_coef);
+    bigint_free((BigintExtGcdView *)&product);
+    bigint_free((BigintExtGcdView *)&sum);
     return err;
 }
 /* localdecomp:end func_L39_005141B0 */

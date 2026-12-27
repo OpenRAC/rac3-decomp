@@ -4,7 +4,5 @@
 
 #undef current_font_tables
 #define current_font_tables D_001D55C4_0038E1E8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

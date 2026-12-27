@@ -2,26 +2,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_20.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/enemies_types.h"
 
 /* localdecomp:start func_L20_004026A0 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0x24];
-    f32 scale;
-    s16 n1max, n1min;
-    s16 n2max, n2min;
-    f32 f30;
-    f32 f34;
-    u8 pad38[0x40 - 0x38];
-    s32 i40;
-    s32 i44;
-    u8 pad48[0x4C - 0x48];
-    s16 chance;
-    u8 pad4E[2];
-    s16 timer;
-} FinalBossExplosionParams;
 extern u8 particle_texture_lists[];
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void final_boss_explosion_chunk_init(void *, void *);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -34,12 +21,13 @@ extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f
 extern void final_boss_explosion_damage(void *, void *);
 extern void moby_set_state(void *, s32, s32);
 
+
 /* Spawns an explosion from a parameter block: creates the moving class 0x1F8C moby, throws two
    random sets of particles around it, applies damage if params +0x34 is positive and starts the
    moby's fuse or active state. Returns the moby, or null. */
-void *final_boss_explosion_spawn(void *params_arg) {
-    FinalBossExplosionParams *params = params_arg;
-    u8 *moby = moby_spawn(0x1F8C, 0x30);
+struct Moby *final_boss_explosion_spawn(void *params_arg) {
+    FinalBossExplosionSpawnFinalBossExplosionParams *params = params_arg;
+    struct Moby *moby = moby_spawn(0x1F8C, 0x30);
     if (params != 0 && moby != 0) {
         vu0_v4 pos;
         vu0_v4 dir;
@@ -55,20 +43,20 @@ void *final_boss_explosion_spawn(void *params_arg) {
             s32 k = (rand_int(0x50, 0x64) * 5 + 2) / 6;
             f32 r = rand_range(0.9f, 1.5f);
             f32 s = params->scale * r;
-            f32 d = params->scale * params->f30;
+            f32 d = params->scale * params->unk_30;
             f32 s2;
             f32 yaw;
-            pos = *(vu0_v4 *)(moby + 0x10);
+            pos = moby->position;
             yaw = rand_range(-3.1415927f, 3.1415927f);
             s2 = s + s;
             vec_add_dir_from_angles((s32)&pos, (s32)&pos, d, yaw, rand_range(-3.1415927f, 3.1415927f));
-            vec_sub_ab(&dir, &pos, moby + 0x10);
+            vec_sub_ab(&dir, &pos, &moby->position);
             vec_set_length(&dir, &dir, speed);
-            p = particle_spawn_spinning_sprite(&pos, &dir, k, rand_int(-1, 1), params->i40, 0, 0, s * 210000.0f, s2 * 210000.0f, 0.0f);
+            p = particle_spawn_spinning_sprite(&pos, &dir, k, rand_int(-1, 1), params->start_color, 0, 0, s * 210000.0f, s2 * 210000.0f, 0.0f);
             if (p != 0) {
-                u8 *g = particle_texture_lists;
+                FinalBossExplosionSpawnData *g = particle_texture_lists;
                 p[9] = 0xF2;
-                p[2] = (*(u8 **)(g + 0x184))[3];
+                p[2] = (g->unk_184)[3];
                 if (params->chance > 0 && rand_below(params->chance) == 0) {
                     p[3] = 0x44;
                 }
@@ -80,27 +68,27 @@ void *final_boss_explosion_spawn(void *params_arg) {
             f32 yaw;
             s32 life;
             s32 k;
-            pos = *(vu0_v4 *)(moby + 0x10);
-            d = params->scale * params->f30;
+            pos = moby->position;
+            d = params->scale * params->unk_30;
             yaw = rand_range(-3.1415927f, 3.1415927f);
             vec_add_dir_from_angles((s32)&pos, (s32)&pos, d, yaw, rand_range(-3.1415927f, 3.1415927f));
-            vec_sub_ab(&dir, &pos, moby + 0x10);
+            vec_sub_ab(&dir, &pos, &moby->position);
             vec_set_length(&dir, &dir, params->scale * rand_range(0.15f, 0.3f));
             life = rand_range_signed(2.0f, 5.0f);
             k = (rand_int(0x1E, 0x28) * 5 + 2) / 6;
-            p = particle_spawn_sprite(&pos, &dir, k, params->i44, life, 0x7F, 0x7F, params->scale * (rand_range(0.1f, 0.2f) * 210000.0f), 0.0f, 0.0f, 1);
+            p = particle_spawn_sprite(&pos, &dir, k, params->color, life, 0x7F, 0x7F, params->scale * (rand_range(0.1f, 0.2f) * 210000.0f), 0.0f, 0.0f, 1);
             if (p != 0) {
                 p[9] = 0xF2;
             }
         }
-        if (params->f34 > 0.0f) {
+        if (params->unk_34 > 0.0f) {
             final_boss_explosion_damage(moby, params);
         }
         if (params->timer <= 0) {
             moby_set_state(moby, 2, -1);
         } else {
             moby_set_state(moby, 1, -1);
-            *(u16 *)(moby + 0x96) = params->timer;
+            moby->state_time = params->timer;
         }
     }
     return moby;
@@ -124,7 +112,7 @@ typedef struct {
 extern u8 particle_texture_lists[] __attribute__((section(".sdata")));
 /* Moves the object by its velocity and leaves a trail of sprite particles along the path, spaced
    by the emission rate and shrinking as the distance travelled approaches the maximum range. */
-void final_boss_explosion_chunk_move(u8 *moby, FinalBossExplosionChunk *trail) {
+void final_boss_explosion_chunk_move(struct Moby *moby, FinalBossExplosionChunk *trail) {
     extern s32 rand_int(s32, s32);
     extern f32 rand_range(f32, f32);
     extern void vec_set_length(void *, void *, f32);
@@ -136,8 +124,8 @@ void final_boss_explosion_chunk_move(u8 *moby, FinalBossExplosionChunk *trail) {
     f32 emit_amount, speed, distance, width, height, fade;
     s32 count, life, i;
     u8 *p;
-    pos = *(vu0_v4 *)(moby + 0x10);
-    vec_add_ab(moby + 0x10, moby + 0x10, &trail->vel);
+    pos = moby->position;
+    vec_add_ab(&moby->position, &moby->position, &trail->vel);
     emit_amount = trail->rate * (1.5f / trail->speed);
     count = emit_amount;
     trail->emit_fraction += emit_amount - (f32)count;
@@ -164,9 +152,9 @@ void final_boss_explosion_chunk_move(u8 *moby, FinalBossExplosionChunk *trail) {
             p = particle_spawn_spinning_sprite(&spawn, &dir, life, rand_int(-1, 1), trail->sprite, 0, 0,
                                  width * 210000.0f, height * 210000.0f, 0.0f);
             if (p) {
-                u8 *g = particle_texture_lists;
+                FinalBossExplosionSpawnData *g = particle_texture_lists;
                 p[9] = 0xF2;
-                p[2] = (*(u8 **)(g + 0x184))[3];
+                p[2] = (g->unk_184)[3];
                 if (trail->chance > 0 && rand_below(trail->chance) == 0) p[3] = 0x44;
             }
 

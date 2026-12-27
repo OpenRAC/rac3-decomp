@@ -12,7 +12,7 @@ typedef struct {
     int currentPriority;
     u32 attr;
     u32 option;
-    u8 pad24[0x30 - 0x24];
+    u8 pad24[0xC];
 } KernelThreadParams;
 
 #endif

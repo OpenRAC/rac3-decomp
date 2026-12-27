@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_CLAMP_F32_BOOT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_CLAMP_F32_BOOT_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_static_contexts_003E5CE0
 #define gui_static_contexts_003E5CE0 D_00306E00_003E5CE0
 #undef libc_atexit

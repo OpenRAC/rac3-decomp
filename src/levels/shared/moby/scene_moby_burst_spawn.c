@@ -1,13 +1,14 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_08.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/moby/scene_moby_burst_spawn.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/globals_moby.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L08_004070C0 */
-typedef struct { u8 pad0[0x1A0]; u8 *mobys[1]; } SceneMobyList;
-extern SceneMobyList aquatos_playing_scene;
+extern CutscenePlayback aquatos_playing_scene;
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern void vec_jitter(void *, f32);
@@ -17,7 +18,7 @@ extern void moby_shapes_spark_burst(void *, s32, s32, s32, f32, f32, f32);
 /* Burst effect on entry idx of the moby table at `aquatos_playing_scene`: two clouds of rising drift
    particles around its position plus an offset, then sparks all over its body in burst_color. */
 void scene_moby_burst_spawn(s32 index, vu0_v4 *offset, s32 count1, s32 count2, s32 life1, s32 life2, s32 color1, s32 color2, f32 size1, f32 size2, s32 burst_color) {
-    u8 *moby;
+    struct Moby *moby;
     vu0_v4 base;
     vu0_v4 point;
     vu0_v4 velocity;
@@ -26,8 +27,8 @@ void scene_moby_burst_spawn(s32 index, vu0_v4 *offset, s32 count1, s32 count2, s
 
     base = *offset;
     center = *offset;
-    moby = aquatos_playing_scene.mobys[index];
-    vec_add_ab(&center, moby + 0x10, &center);
+    moby = aquatos_playing_scene.actors[index];
+    vec_add_ab(&center, &moby->position, &center);
     if (count1 > 0) {
         vu0_v4 *point_ptr = &point;
         vu0_v4 *velocity_ptr = &velocity;

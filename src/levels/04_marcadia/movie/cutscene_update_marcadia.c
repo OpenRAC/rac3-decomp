@@ -3,10 +3,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_04.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/cutscene.h"
 
 /* localdecomp:start func_L04_00434098 */
-typedef struct { u8 pad0[0x30]; s32 f30; u8 pad34[0x44 - 0x34]; s16 count; u8 pad46[0x1A0 - 0x46]; u8 *mobys[1]; } PlayingSceneViewUs;
-extern PlayingSceneViewUs marcadia_playing_scene;
+extern CutscenePlayback marcadia_playing_scene;
 extern u8 *ship_part_mobys_marcadia[];
 extern s32 level_current;
 __asm__(".extern D_L04_001D6A90, 4");
@@ -28,18 +29,18 @@ extern void moby_group_share_lighting(void);
 void cutscene_update_marcadia(void)
 {
     s32 i;
-    u8 *moby;
+    struct Moby *moby;
     s16 oclass;
     s32 j;
 
     cutscene_joint_scale_by_class();
-    for (i = 0; i < marcadia_playing_scene.count; i++) {
-        moby = marcadia_playing_scene.mobys[i];
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
-            *(u16 *)(moby + 0x34) |= 0x800;
+    for (i = 0; i < marcadia_playing_scene.actor_count; i++) {
+        moby = marcadia_playing_scene.actors[i];
+        if (moby != 0 && moby->oclass == 0xE29) {
+            moby->mode_flags |= 0x800;
         }
-        if (*(s16 *)(moby + 0xAA) == 0xD54) {
-            moby[0x63] = 0;
+        if (moby->oclass == 0xD54) {
+            moby->metal_dist = 0;
             for (j = 0; ship_part_mobys_marcadia[j] != 0; j++) {
                 if (ship_part_mobys_marcadia[j][0x63] != 0) {
                     ship_part_mobys_marcadia[j][0x63] = 1;
@@ -49,10 +50,10 @@ void cutscene_update_marcadia(void)
             draw_callback_add(draw_ship_glass, moby);
         }
         if (moby != 0) {
-            oclass = *(s16 *)(moby + 0xAA);
+            oclass = moby->oclass;
             if (oclass == 0xFA0) {
-                if (*(u8 **)(moby + 0x68) != 0) {
-                    moby_colour_pulse(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
+                if (moby->pvar != 0) {
+                    moby_colour_pulse(moby, (u8 *)moby->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
                 }
             } else if (oclass == 0x1DEE || oclass == 0x19BC) {
                 moby_colour_pulse(moby, &marcadia_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.038397245f);
@@ -65,7 +66,7 @@ void cutscene_update_marcadia(void)
             }
         }
     }
-    if (level_current == 4 && marcadia_playing_scene.f30 == 5) {
+    if (level_current == 4 && marcadia_playing_scene.slot == 5) {
         moby_group_share_lighting();
     }
 }

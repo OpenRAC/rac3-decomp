@@ -4,6 +4,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_local_create_apply.h"
+#include "structs/mp_match.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006AC860 */
 typedef struct LocalCreateWidgetMethods {
@@ -26,41 +29,25 @@ typedef struct LocalCreateScreen {
     s32 savedMode;
     s32 noVehicles;
     s32 teams;
-    s32 toggle;
+    s32 playerNames;
     s32 style;
-    s32 nodeRule;
-    s32 option27;
-    s32 option28;
-    s32 names;
+    s32 baseDefenses;
+    s32 unlimitedAmmo;
+    s32 spawnWithWeapons;
+    s32 chargeBoots;
     u8 weapons[8];
     s32 timeLimit;
     s32 killLimit;
     s32 captureLimit;
     u8 nodes;
 } LocalCreateScreen;
-typedef struct LocalCreateLevelData {
-    u8 pad[0x14];
-    s32 level;
-    u8 pad18[0x114];
-    s32 ready;
-    u8 pad130[0x18];
-    s32 state;
-    u8 pad14C[0x24];
-    s32 offline;
-    s32 localMode;
-    u8 pad178[0x535];
-    u8 flag;
-} LocalCreateLevelData;
-extern LocalCreateLevelData mp_network_state;
+extern struct MpNetworkState mp_network_state;
 __asm__(".extern D_L39_00241120, 16");
 extern s32 *mp_local_player_count;
-typedef struct LocalCreateBytesRef {
-    u8 bytes[0x16];
-} LocalCreateBytesRef;
 typedef struct LocalCreateWordsRef {
     s32 words[4];
 } LocalCreateWordsRef;
-extern LocalCreateBytesRef mp_match_option_bytes __attribute__((section(".sdata")));
+extern struct MpMatchOptions mp_match_option_bytes __attribute__((section(".sdata")));
 extern LocalCreateWordsRef mp_match_rules __attribute__((section(".sdata")));
 extern u8 mp_match_option_bytes_sda;
 extern void *mp_game_settings_create(void *);
@@ -69,15 +56,14 @@ extern void mp_game_settings_dispose(void *, s32);
 extern s32 net_connect_target(s32);
 extern s32 net_join_session(void);
 
-/* mp_local_create_apply: (screen) Copy the options and weapon mask into local match state,
- * initialize offline play and return 1. */
+/* Copy the options and weapon mask into local match state, initialize offline play and return 1. */
 s32 mp_local_create_apply(LocalCreateScreen *screen) {
     s32 settings[120];
     s32 mapNumber;
     s32 i;
     u8 mask;
     s32 enabled = 1;
-    LocalCreateLevelData *network;
+    struct MpNetworkState *network;
 
     mapNumber = screen->firstItem->methods->getSelection(screen->firstItem) + 1;
     mp_game_settings_create(settings);
@@ -87,13 +73,13 @@ s32 mp_local_create_apply(LocalCreateScreen *screen) {
     mp_game_settings_set(settings, 17, screen->mode);
     mp_game_settings_set(settings, 20, screen->teams);
     mp_game_settings_set(settings, 21, screen->killLimit / 5);
-    mp_game_settings_set(settings, 22, screen->toggle);
+    mp_game_settings_set(settings, 22, screen->playerNames);
     mp_game_settings_set(settings, 24, screen->style);
     mp_game_settings_set(settings, 23, screen->captureLimit);
-    mp_game_settings_set(settings, 25, screen->nodeRule);
-    mp_game_settings_set(settings, 26, screen->names);
-    mp_game_settings_set(settings, 27, screen->option28);
-    mp_game_settings_set(settings, 28, screen->option27);
+    mp_game_settings_set(settings, 25, screen->baseDefenses);
+    mp_game_settings_set(settings, 26, screen->chargeBoots);
+    mp_game_settings_set(settings, 27, screen->spawnWithWeapons);
+    mp_game_settings_set(settings, 28, screen->unlimitedAmmo);
     mp_game_settings_set(settings, 19, screen->noVehicles);
     mp_game_settings_set(settings, 4, screen->weapons[0] ? 0 : enabled);
     mp_game_settings_set(settings, 5, screen->weapons[1] ? 0 : enabled);
@@ -104,35 +90,35 @@ s32 mp_local_create_apply(LocalCreateScreen *screen) {
     mp_game_settings_set(settings, 10, screen->weapons[6] ? 0 : enabled);
     mp_game_settings_set(settings, 11, screen->weapons[7] ? 0 : enabled);
     if (mapNumber >= 7) {
-        mp_match_option_bytes.bytes[8] = 0;
+        mp_match_option_bytes.base_structures = 0;
     }
-    mp_match_option_bytes.bytes[7] = screen->nodes;
+    mp_match_option_bytes.nodes = screen->nodes;
     if (screen->noVehicles == 0) {
-        mp_match_option_bytes.bytes[0] = enabled;
-        mp_match_option_bytes.bytes[1] = enabled;
-        mp_match_option_bytes.bytes[2] = enabled;
-        mp_match_option_bytes.bytes[3] = enabled;
+        mp_match_option_bytes.vehicles[0] = enabled;
+        mp_match_option_bytes.vehicles[1] = enabled;
+        mp_match_option_bytes.vehicles[2] = enabled;
+        mp_match_option_bytes.vehicles[3] = enabled;
     } else {
         mp_match_option_bytes_sda = 0;
-        mp_match_option_bytes.bytes[1] = 0;
-        mp_match_option_bytes.bytes[2] = 0;
-        mp_match_option_bytes.bytes[3] = 0;
+        mp_match_option_bytes.vehicles[1] = 0;
+        mp_match_option_bytes.vehicles[2] = 0;
+        mp_match_option_bytes.vehicles[3] = 0;
     }
-    mp_match_option_bytes.bytes[14] = 0;
+    mp_match_option_bytes.variant = 0;
     if (screen->style == 1) {
-        mp_match_option_bytes.bytes[14] = 1;
+        mp_match_option_bytes.variant = 1;
     }
-    mp_match_option_bytes.bytes[15] = screen->killLimit;
-    mp_match_option_bytes.bytes[16] = screen->captureLimit;
+    mp_match_option_bytes.frag_limit = screen->killLimit;
+    mp_match_option_bytes.capture_limit = screen->captureLimit;
     if (screen->mode == 2) {
-        mp_match_option_bytes.bytes[12] = 0;
+        mp_match_option_bytes.base_defenses = 0;
     } else {
-        mp_match_option_bytes.bytes[12] = screen->nodeRule;
+        mp_match_option_bytes.base_defenses = screen->baseDefenses;
     }
-    mp_match_option_bytes.bytes[18] = screen->names;
-    mp_match_option_bytes.bytes[19] = screen->option27;
-    mp_match_option_bytes.bytes[20] = screen->option28;
-    mp_match_option_bytes.bytes[21] = screen->teams;
+    mp_match_option_bytes.charge_boots = screen->chargeBoots;
+    mp_match_option_bytes.unlimited_ammo = screen->unlimitedAmmo;
+    mp_match_option_bytes.spawn_with_weapons = screen->spawnWithWeapons;
+    mp_match_option_bytes.team_play = screen->teams;
     /* The local player screen reads the mode from the first word. */
     mp_match_rules.words[0] = screen->mode;
     mp_match_rules.words[1] = 0;
@@ -143,17 +129,17 @@ s32 mp_local_create_apply(LocalCreateScreen *screen) {
             mask |= 1 << i;
         }
     }
-    mp_match_option_bytes.bytes[17] = mask;
+    mp_match_option_bytes.weapon_mask = mask;
     *mp_local_player_count = 4;
     network = &mp_network_state;
     network->level = screen->firstItem->methods->getSelection(screen->firstItem) + 40;
     mp_match_rules.words[2] = screen->item2->methods->getNumber(screen->item2);
-    mp_match_rules.words[3] = screen->toggle == 1;
+    mp_match_rules.words[3] = screen->playerNames == 1;
     network->offline = 1;
-    network->localMode = 1;
-    network->state = 0;
-    network->flag = 0;
-    network->ready = 1;
+    network->game_type = 1;
+    network->clients[0] = 0;
+    network->slot_by_client[0] = 0;
+    network->client_count = 1;
     net_connect_target(0);
     net_join_session();
     mp_game_settings_dispose(settings, 2);
@@ -191,8 +177,10 @@ struct LocalCreateModeData;
 extern void mp_local_create_update_mode(struct LocalCreateModeData *);
 extern s32 D_001DD39C_sda;
 
-/* mp_local_create_update_map: (screen) Select the preview images and remove Siege on maps six
- * through nine. Restore the saved mode when possible. */
+/*
+ * Select the preview images and remove Siege on maps six through nine. Restore the saved mode when
+ * possible.
+ */
 void mp_local_create_update_map(LocalCreateScreen9 *screen) {
     LocalCreateWidget8 *modeItem;
     s32 changed = 0;
@@ -252,8 +240,7 @@ typedef struct LocalCreateModeData {
 } LocalCreateModeData;
 extern void net_set_mode_defaults(s32);
 
-/* mp_local_create_update_mode: (screen) Recover the mode from the available choices and reset
- * dependent team and node options. */
+/* Recover the mode from the available choices and reset dependent team and node options. */
 void mp_local_create_update_mode(LocalCreateModeData *screen) {
     screen->mode = screen->obj->methods->getSelection(screen->obj);
     if (screen->obj->methods->choiceCount(screen->obj) - 1 != 2) {

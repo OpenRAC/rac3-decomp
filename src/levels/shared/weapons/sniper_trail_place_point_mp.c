@@ -4,11 +4,9 @@
 
 /* localdecomp:start func_L39_005517C8 */
 #include "vu0.h"
-typedef int Q_5517C8 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_5517C8;
 typedef struct {
-    V4_5517C8 out;
-    V4_5517C8 pos;
+    vu0_v4 out;
+    vu0_v4 pos;
     f32 angle;
     f32 len;
     u8 pad28[8];
@@ -24,12 +22,12 @@ extern void quat_rotate_vec(void *out, void *a, void *b);
    and turned by the angle. Sets the width in w to 0.15. */
 void sniper_trail_place_point_mp(u8 *trail, s32 index) {
     SniperTrailPointMp *rec = (SniperTrailPointMp *)trail;
-    V4_5517C8 world_up;
-    V4_5517C8 offset;
-    V4_5517C8 segment;
-    V4_5517C8 axis;
+    vu0_v4 world_up;
+    vu0_v4 offset;
+    vu0_v4 segment;
+    vu0_v4 axis;
 
-    *(Q_5517C8 *)&world_up = 0;
+    *(vu0_q *)&world_up = 0;
     world_up.z = 1.0f;
     if ((f32)index == 0.0f || __builtin_fabsf(rec[index].angle) < 0.00001f) {
         vec_scale(&offset, &world_up, rec[index].len);

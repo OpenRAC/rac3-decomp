@@ -1,44 +1,37 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_002FE280 (src/levels/shared/L01_002F7800.c). */
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
 extern vu0_v4 D_L01_001E2A40_002FE250;
-extern f32 func_0037E250(f32, f32);
-extern f32 func_00389380(f32, f32);
+extern f32 rand_range_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
 #include "vu0.h"
 #include "vu0.h"
-extern f32 func_0037E250(f32, f32);
 #include "vu0.h"
-extern vu0_v4 D_L01_001E2A40_002FE250;
 #include "vu0.h"
 #include "structs/hero.h"
-extern void func_003BDA38(void *, s32, void *);
+extern void moby_point_position_us(void *, s32, void *);
 #include "vu0.h"
-extern void func_003D3FA0(vu0_q *, s32, u32, s32, f32, f32, f32);
+extern void fx_billboard_us(vu0_q *, s32, u32, s32, f32, f32, f32);
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/gameplay_types.h"
 extern f32 zero_vector_us_l01;
 
 
 /* localdecomp:start func_L01_002FE250 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_002FE280;
-typedef struct {
-    V4_002FE280 v[4];
-    u32 col[4];
-    f32 uv[4][2];
-    unsigned long tag[4];
-} TetherBeamQuad;
 typedef struct {
     u8 pad0[0x14];
-    u8 *f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
+    u8 *unk_14;
+    f32 angle;
+    f32 unk_1C;
+    f32 unk_20;
+    f32 unk_24;
 } TetherBeamVars;
 __asm__(".extern D_L01_001DC478, 4");
 extern s32 tether_beam_blend_a_us;
@@ -56,38 +49,42 @@ __asm__(".extern D_L01_001DC490, 4");
 extern s32 tether_beam_wide_texture_us;
 extern f32 game_camera_us[];
 extern u8 *sparkle_textures_us[];
-extern unsigned long func_00384EC0(int);
-extern void func_003BDA38(void *, s32, void *);
-extern f32 func_00388770(void *);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388A28(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern s32 func_0037E208(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_003D3FA0(vu0_q *, s32, u32, s32, f32, f32, f32);
-extern void func_00388758(void *, void *, void *);
-extern f32 func_00389410(f32);
-extern void func_003CD830(void *, s32, s32);
+extern unsigned long fx_tex0_us(int);
+extern f32 vec_length_us(void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern s32 rand_int_us(s32, s32);
+extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern void vec3_cross_us(void *, void *, void *);
+extern f32 angle_wrap_us(f32);
+extern void fx_quad_draw_us(void *, s32, s32);
 extern void tether_spark_spawn_us(f32 *, f32 *, f32);
 
-void tether_beam_draw_us(u8 *a0) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_v4 unk_10;
+} TetherBeamVarsUnk14;
+
+
+/* Draw callback for the tether beam from the hook back to the gadget's tip: two layered ribbons
+   with a scrolling texture and a sine wobble, plus sparks and glows at the hook end. */
+void tether_beam_draw_us(struct Moby *a0) {
     TetherBeamQuad q;
-    V4_002FE280 start;
-    V4_002FE280 cur;
-    V4_002FE280 end;
-    V4_002FE280 dir;
-    V4_002FE280 side;
-    V4_002FE280 up;
-    V4_002FE280 tmp;
-    V4_002FE280 to;
-    V4_002FE280 off;
-    V4_002FE280 joint;
-    V4_002FE280 pos;
-    V4_002FE280 vel;
+    vu0_v4 start;
+    vu0_v4 cur;
+    vu0_v4 end;
+    vu0_v4 dir;
+    vu0_v4 side;
+    vu0_v4 up;
+    vu0_v4 tmp;
+    vu0_v4 to;
+    vu0_v4 off;
+    vu0_v4 joint;
+    vu0_v4 pos;
+    vu0_v4 vel;
     TetherBeamVars *pv;
     s32 i;
     s32 n;
@@ -108,15 +105,15 @@ void tether_beam_draw_us(u8 *a0) {
     unsigned long tex;
     unsigned long t2 = 0xFF9000000260;
 
-    pv = *(TetherBeamVars **)(a0 + 0x68);
+    pv = a0->pvar;
     if (pv == 0) {
         return;
     }
-    pv->f24 += 0.2f;
-    if (pv->f24 >= 3.0f) {
-        pv->f24 = 0.0f;
+    pv->unk_24 += 0.2f;
+    if (pv->unk_24 >= 3.0f) {
+        pv->unk_24 = 0.0f;
     }
-    func_003BDA38(a0, 1, &joint);
+    moby_point_position_us(a0, 1, &joint);
     tether_spark_spawn_us((f32 *)&joint, &zero_vector_us_l01, 0.25f);
     for (i = 0; i < 2; i++) {
         if (i == 1) {
@@ -128,66 +125,66 @@ void tether_beam_draw_us(u8 *a0) {
             D_L01_001DC488_002FE250 = 0x80208040;
             width = 0.05f;
         }
-        tex = func_00384EC0(tether_beam_texture_us);
+        tex = fx_tex0_us(tether_beam_texture_us);
         q.col[3] = D_L01_001DC488_002FE250;
         q.col[2] = D_L01_001DC488_002FE250;
         q.col[1] = D_L01_001DC488_002FE250;
         q.col[0] = D_L01_001DC488_002FE250;
         q.tag[1] = tex;
-        q.tag[3] = (long)tether_beam_blend_a_us | ((long)tether_beam_blend_b_us << 2) | ((long)tether_beam_blend_c_us << 4)
+        q.tag[3] = tether_beam_blend_a_us | ((long)tether_beam_blend_b_us << 2) | ((long)tether_beam_blend_c_us << 4)
                  | ((long)tether_beam_blend_d_us << 6) | 0xFF00000000;
         q.tag[2] = t2;
         q.tag[0] = 0;
-        q.uv[0][0] = pv->f24 + 0.0f;
+        q.uv[0][0] = pv->unk_24 + 0.0f;
         q.uv[0][1] = 0.0f;
-        q.uv[1][0] = pv->f24 + 1.0f;
+        q.uv[1][0] = pv->unk_24 + 1.0f;
         q.uv[1][1] = 0.0f;
-        q.uv[2][0] = pv->f24 + 0.0f;
+        q.uv[2][0] = pv->unk_24 + 0.0f;
         q.uv[2][1] = 1.0f;
-        q.uv[3][0] = pv->f24 + 1.0f;
+        q.uv[3][0] = pv->unk_24 + 1.0f;
         q.uv[3][1] = 1.0f;
-        func_003BDA38(a0, 1, &end);
-        start = *(V4_002FE280 *)(pv->f14 + 0x10);
+        moby_point_position_us(a0, 1, &end);
+        start = ((TetherBeamVarsUnk14 *)pv->unk_14)->unk_10;
         cur = start;
-        dang = func_00388A28(game_camera_us[0x140 / 4] - *(f32 *)(a0 + 0x10),
-                            game_camera_us[0x144 / 4] - *(f32 *)(a0 + 0x14));
-        n = rand_range_signed(2.0f, 5.0f);
-        pos.x = *(f32 *)(a0 + 0x10) + func_0037E250(-0.01f, 0.01f);
-        pos.y = *(f32 *)(a0 + 0x14) + func_0037E250(-0.01f, 0.01f);
-        pos.z = *(f32 *)(a0 + 0x18) + func_0037E250(-0.01f, 0.01f);
-        s = func_0037E250(0.4f, 0.6f);
-        sc = func_0037E250(4.5f, 6.0f);
-        ang = func_00389380(dang, rand_range_signed(0.0f, 1.3962634f));
+        dang = fast_atan2_us(game_camera_us[0x140 / 4] - a0->position.x,
+                            game_camera_us[0x144 / 4] - a0->position.y);
+        n = rand_range_signed_us(2.0f, 5.0f);
+        pos.x = a0->position.x + rand_range_us(-0.01f, 0.01f);
+        pos.y = a0->position.y + rand_range_us(-0.01f, 0.01f);
+        pos.z = a0->position.z + rand_range_us(-0.01f, 0.01f);
+        s = rand_range_us(0.4f, 0.6f);
+        sc = rand_range_us(4.5f, 6.0f);
+        ang = angle_add_us(dang, rand_range_signed_us(0.0f, 1.3962634f));
         sc *= 0.0166666675f;
-        vel.x = func_00388960(ang) * sc;
-        vel.y = func_00388978(ang) * sc;
+        vel.x = fast_cos_us(ang) * sc;
+        vel.y = fast_sin_us(ang) * sc;
         vel.z = 0.0f;
-        vel.z = func_0037E250(0.0f, 0.5f);
+        vel.z = rand_range_us(0.0f, 0.5f);
         vel.z *= 0.0166666675f;
-        particle_spawn_sprite(&start, &vel, (func_0037E208(15, 25)), 0x40FF7F, n, 0x7F, 0x7F,
+        particle_spawn_sprite_us(&start, &vel, (rand_int_us(15, 25)), 0x40FF7F, n, 0x7F, 0x7F,
                           s * 210000.0f, 2100.0f, 0.00444444455f, 6);
         n = -(n * 2);
-        k = func_0037E208(15, 25);
+        k = rand_int_us(15, 25);
         s *= 3.0f;
-        r = particle_spawn_sprite(&start, &vel, (k), 0xFF20, n, 0x30, 0x30,
+        r = particle_spawn_sprite_us(&start, &vel, (k), 0xFF20, n, 0x30, 0x30,
                               s * 210000.0f, 4200.0f, 0.00444444455f, 0);
         if (r != 0) {
             r[2] = sparkle_textures_us[0][0];
         }
-        func_003D3FA0((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
-        func_003D3FA0((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);
-        func_003D3FA0((vu0_q *)&start, 0xB, 0x2F007F00, 1, 0.55f, 0.123f, 0.0f);
+        fx_billboard_us((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
+        fx_billboard_us((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);
+        fx_billboard_us((vu0_q *)&start, 0xB, 0x2F007F00, 1, 0.55f, 0.123f, 0.0f);
         vec_sub_ab(&dir, &end, &start);
-        len = func_00388770(&dir);
+        len = vec_length_us(&dir);
         tmp = dir;
         tmp.z -= 0.1f;
-        func_00388758(&side, &dir, &tmp);
-        func_00388758(&up, &dir, &side);
+        vec3_cross_us(&side, &dir, &tmp);
+        vec3_cross_us(&up, &dir, &side);
         q.v[0] = start;
         q.v[2] = start;
         q.v[2].z += width;
         q.v[0].z -= width;
-        amp = func_00388960(func_00389410(pv->f18));
+        amp = fast_cos_us(angle_wrap_us(pv->angle));
         t = 0.0f;
         while (t < len) {
             step = 0.4f;
@@ -196,23 +193,23 @@ void tether_beam_draw_us(u8 *a0) {
             }
             t += step;
             a = t * 3.1415927f;
-            sn = func_00388978(a / len);
-            wave = func_00388978(func_00389410(a / pv->f1C)) * sn;
+            sn = fast_sin_us(a / len);
+            wave = fast_sin_us(angle_wrap_us(a / pv->unk_1C)) * sn;
             wave *= amp;
-            wave *= pv->f20;
-            func_00388830(&dir, &dir, step);
+            wave *= pv->unk_20;
+            vec_set_length_us(&dir, &dir, step);
             vec_add_ab(&cur, &cur, &dir);
             q.v[1] = cur;
             q.v[3] = cur;
             vec_sub_ba(&to, &D_L01_001E2A40_002FE250, &cur);
-            func_00388758(&off, &to, &dir);
-            func_00388830(&off, &off, width);
+            vec3_cross_us(&off, &to, &dir);
+            vec_set_length_us(&off, &off, width);
             vec_add_ab(&q.v[1], &q.v[1], &off);
             vec_sub_ab(&q.v[3], &q.v[3], &off);
-            func_00388830(&tmp, &side, wave);
+            vec_set_length_us(&tmp, &side, wave);
             vec_add_ab(&q.v[1], &q.v[1], &tmp);
             vec_add_ab(&q.v[3], &q.v[3], &tmp);
-            func_003CD830(&q, 0, 1);
+            fx_quad_draw_us(&q, 0, 1);
             start = cur;
             q.v[0] = q.v[1];
             q.v[2] = q.v[3];

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_005C5428 */
 extern void *particle_update_table_mp[];
@@ -73,7 +74,7 @@ extern void particle_drifting_puff_update(void);
 extern void particle_orbit_trail_update(void);
 extern void particle_moby_joint_strip_update(void);
 extern void particle_moby_follow_update(void);
-extern void func_L01_0046DBE8(void);
+extern void particle_update_slow_fade(void);
 extern void particle_roll_until_empty_update(void);
 extern void particle_sinking_drift_update(void);
 extern void particle_jet_update(void);
@@ -201,7 +202,7 @@ void particle_update_table_init_mp(void) {
     particle_update_table_mp[67] = particle_orbit_trail_update;
     particle_update_table_mp[68] = particle_moby_joint_strip_update;
     particle_update_table_mp[69] = particle_moby_follow_update;
-    particle_update_table_mp[70] = func_L01_0046DBE8;
+    particle_update_table_mp[70] = particle_update_slow_fade;
     particle_update_table_mp[72] = particle_roll_until_empty_update;
     particle_update_table_mp[73] = particle_sinking_drift_update;
     particle_update_table_mp[74] = particle_jet_update;

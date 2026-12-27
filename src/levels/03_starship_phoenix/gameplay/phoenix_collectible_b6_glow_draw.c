@@ -5,8 +5,10 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l03_001e2440.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef struct { f32 x, y, z, w; } SparkleBurstVector;
 
 /* localdecomp:start func_L03_003C4EE8 */
 extern u8 camera_position[];
@@ -22,8 +24,8 @@ extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 
    ways. Each round also moves the caller's point randomly by up to 0.15 on every axis. */
 void phoenix_collectible_b5_sparkle_burst(f32 *center, s32 count) {
     f32 velocity[4], origin[4];
-    SparkleBurstVector to_camera;
-    SparkleBurstVector up_axis;
+    Vec4f to_camera;
+    Vec4f up_axis;
     f32 camera_offset[4];
     f32 size, zero, angle, speed_scale;
     s32 spin;
@@ -62,7 +64,6 @@ void phoenix_collectible_b5_sparkle_burst(f32 *center, s32 count) {
 /* localdecomp:end func_L03_003C4EE8 */
 
 /* localdecomp:start func_L03_003C5190 */
-typedef struct { u8 pad0[0x24]; u8 *p24; u8 pad28[4]; f32 f2C; } PhoenixCollectibleGlowMoby;
 extern s32 level_frame_count;
 extern f32 phoenix_collectible_b6_spark_speed_min;
 __asm__(".extern D_L03_001DEDB4, 4");
@@ -118,10 +119,10 @@ static inline f32 pulse_003C5190(s32 ring) {
 }
 /* Returns ring j's sprite size: a base plus a step per ring, scaled by the moby's scale over its
    class's scale. */
-static inline f32 ring_scale_003C5190(PhoenixCollectibleGlowMoby *moby, s32 ring) {
+static inline f32 ring_scale_003C5190(struct Moby *moby, s32 ring) {
     f32 base = phoenix_collectible_b6_ring_size_base + (f32)ring * phoenix_collectible_b6_ring_size_step;
     {
-        f32 scale_ratio = moby->f2C / *(f32 *)(moby->p24 + 0x24);
+        f32 scale_ratio = moby->scale / *(f32 *)&((struct Moby *)*(u8 **)&moby->pclass)->pclass;
         return base * scale_ratio;
     }
 }
@@ -141,7 +142,7 @@ static inline s32 ring_alpha_003C5190(s32 ring) {
 /* Draws the collectible's glow: now and then a burst of four drifting sparkles at a point fixed
    in the moby's frame, and every frame four pulsing ring sprites stacked behind that point as
    seen from the camera, scaled with the moby. */
-void phoenix_collectible_b6_glow_draw(PhoenixCollectibleGlowMoby *moby) {
+void phoenix_collectible_b6_glow_draw(struct Moby *moby) {
     vu0_v4 pos;
     vu0_v4 vel;
     vu0_v4 velocity_jitter;
@@ -150,8 +151,8 @@ void phoenix_collectible_b6_glow_draw(PhoenixCollectibleGlowMoby *moby) {
     s32 i;
     s32 j;
 
-    vec_rotate_by_matrix(&pos, &phoenix_collectible_b6_glow_offset, (u8 *)moby + 0xC0);
-    vec_add_ab(&pos, &pos, (u8 *)moby + 0x10);
+    vec_rotate_by_matrix(&pos, &phoenix_collectible_b6_glow_offset, moby->matrix);
+    vec_add_ab(&pos, &pos, &moby->position);
     if (rand_below(4) == 0) {
         vec_random_direction_length(&vel, phoenix_collectible_b6_spark_speed_min * 0.020000001f, phoenix_collectible_b6_spark_speed_max * 0.020000001f);
         particle_spawn_drift(&pos, &vel, phoenix_collectible_b6_spark_color, phoenix_collectible_b6_spark_size, phoenix_collectible_b6_spark_life, rand_below(0xFF) & 0xFF, 0, 0x40, 0);

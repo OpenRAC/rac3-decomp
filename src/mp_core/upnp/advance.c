@@ -21,9 +21,10 @@ extern s32 upnp_add_mapping(DmeRequest *, u32, u32, void (*)(DmeRequest *, s32, 
 extern s32 net_request_endpoint(DmeRequest *, u32, s32, void (*)(DmeRequest *, s32, s32, s32));
 
 /* localdecomp:start upnp_advance */
-/* upnp_advance: Start the next session operation. Its callback selects the following step.
- * Prefer WAN IP, try PPP on retry and finish with the endpoint probe. Return the operation
- * status. */
+/*
+ * Start the next session operation. Its callback selects the following step. Prefer WAN IP, try
+ * PPP on retry and finish with the endpoint probe. Return the operation status.
+ */
 s32 upnp_advance(DmeRequest *session) {
     s32 status = 0;
 
@@ -116,8 +117,7 @@ s32 upnp_advance(DmeRequest *session) {
 /* localdecomp:end upnp_advance */
 
 /* localdecomp:start upnp_on_discovery */
-/* upnp_on_discovery: Use discovery status to select device lookup on session or go directly to
- * the endpoint probe. */
+/* Use discovery status to select device lookup on session or go directly to the endpoint probe. */
 void upnp_on_discovery(s32 **session, s32 status) {
     if (session) {
         if (!status) {
@@ -130,8 +130,10 @@ void upnp_on_discovery(s32 **session, s32 status) {
 /* localdecomp:end upnp_on_discovery */
 
 /* localdecomp:start upnp_on_device */
-/* upnp_on_device: Choose the next request step from status and service flags. Prefer IP over
- * PPP and fall back to probing. */
+/*
+ * Choose the next request step from status and service flags. Prefer IP over PPP and fall back to
+ * probing.
+ */
 void upnp_on_device(DmeRequest *request, s32 status, u32 flags) {
     if (request) {
         if (!status) {
@@ -152,8 +154,10 @@ void upnp_on_device(DmeRequest *request, s32 status, u32 flags) {
 /* localdecomp:end upnp_on_device */
 
 /* localdecomp:start upnp_on_service */
-/* upnp_on_service: Advance request to address lookup on successful status. Otherwise retry PPP
- * once before the endpoint probe. */
+/*
+ * Advance request to address lookup on successful status. Otherwise retry PPP once before the
+ * endpoint probe.
+ */
 void upnp_on_service(DmeRequest *request, s32 status, u32 unusedServices) {
     if (request) {
         if (!status) {
@@ -169,8 +173,10 @@ void upnp_on_service(DmeRequest *request, s32 status, u32 unusedServices) {
 /* localdecomp:end upnp_on_service */
 
 /* localdecomp:start upnp_on_status */
-/* upnp_on_status: Advance request to address lookup for successful status and connectionState
- * 2. Otherwise retry PPP or probe. */
+/*
+ * Advance request to address lookup for successful status and connectionState 2. Otherwise retry
+ * PPP or probe.
+ */
 void upnp_on_status(DmeRequest *request, s32 status, s32 unusedService, s32 connectionState) {
     if (request) {
         if (!status && connectionState == 2) {
@@ -186,8 +192,7 @@ void upnp_on_status(DmeRequest *request, s32 status, s32 unusedService, s32 conn
 /* localdecomp:end upnp_on_status */
 
 /* localdecomp:start upnp_on_address */
-/* upnp_on_address: Advance request to the port scan on successful status. Otherwise retry PPP
- * or probe. */
+/* Advance request to the port scan on successful status. Otherwise retry PPP or probe. */
 void upnp_on_address(DmeRequest *request, s32 status, u32 unusedService, u32 unusedAddress) {
     if (request) {
         if (!status) {
@@ -203,8 +208,7 @@ void upnp_on_address(DmeRequest *request, s32 status, u32 unusedService, u32 unu
 /* localdecomp:end upnp_on_address */
 
 /* localdecomp:start upnp_on_port */
-/* upnp_on_port: Advance request to mapping creation on successful status. Otherwise retry PPP
- * or probe. */
+/* Advance request to mapping creation on successful status. Otherwise retry PPP or probe. */
 void upnp_on_port(DmeRequest *request, s32 status, u32 unusedService, u32 unusedPort) {
     if (request) {
         if (!status) {
@@ -220,8 +224,10 @@ void upnp_on_port(DmeRequest *request, s32 status, u32 unusedService, u32 unused
 /* localdecomp:end upnp_on_port */
 
 /* localdecomp:start upnp_on_add */
-/* upnp_on_add: After a successful mapping status send request to the endpoint probe. On failure
- * allow one PPP retry. */
+/*
+ * After a successful mapping status send request to the endpoint probe. On failure allow one PPP
+ * retry.
+ */
 void upnp_on_add(DmeRequest *request, s32 status, u32 unusedService) {
     if (request) {
         if (!status) {
@@ -237,8 +243,10 @@ void upnp_on_add(DmeRequest *request, s32 status, u32 unusedService) {
 /* localdecomp:end upnp_on_add */
 
 /* localdecomp:start net_on_endpoint */
-/* net_on_endpoint: Return request to idle, deliver status, address and port to its completion
- * handler and clear callback state. */
+/*
+ * Return request to idle, deliver status, address and port to its completion handler and clear
+ * callback state.
+ */
 void net_on_endpoint(DmeRequest *request, s32 status, s32 address, s32 port) {
     if (request) {
         request->transfer->state = 0;

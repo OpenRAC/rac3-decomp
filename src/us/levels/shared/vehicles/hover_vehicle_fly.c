@@ -1,121 +1,96 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L39_005446C0 (src/levels/shared/L39_00544580.c): per-frame angles and rates x 5/6 or (5/6)^2 (0.008 -> 0.00555556) */
+/*
+ * NTSC-U version of `hover_vehicle_fly` in src/levels/shared/vehicles/hover_vehicle_drift.c:
+ * per-frame angles and rates x 5/6 or (5/6)^2 (0.008 -> 0.00555556).
+ */
 #include "vu0.h"
+#include "structs/pad.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vehicles_types.h"
 typedef struct HoverDriftVars HoverDriftVars;
-struct HoverDriftVars {
-    u8 pad0[0x290];
-    f32 f290;
-    f32 f294;
-    f32 f298;
-    u8 pad1[0x384 - 0x29C];
-    struct HoverDriftVehicle *f384;
-};
-struct HoverDriftVehicle {
-    u8 pad0[0x2D8];
-    s32 f2D8;
-    s32 f2DC;
-    u8 pad1[0x300 - 0x2E0];
-    u8 f300;
-};
 typedef struct HoverDriftVehicle HoverDriftVehicle;
-typedef struct {
-    u8 pad0[0x68];
-    HoverDriftVars *f68;
-} HoverDriftMoby;
-extern s32 hover_vehicle_collide_move(void *);
+extern s32 hover_vehicle_collide_move_us(void *);
 
 /* localdecomp:start func_L39_00543E38 */
 #include "vu0.h"
 
-typedef int u128_005446C0 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x100];
-    f32 f100;
-    f32 f104;
-    u8 pad108[0x1A0 - 0x108];
-    s32 f1A0;
-} HoverFlyPad;
 typedef struct {
     u8 pad0[0x110];
-    f32 f110;
-    f32 f114;
+    f32 unk_110;
+    f32 unk_114;
     u8 pad118[0x2D0 - 0x118];
-    s32 f2D0;
+    s32 unk_2D0;
     u8 pad2D4[0x320 - 0x2D4];
-    s16 f320;
+    s16 unk_320;
     u8 pad322[0x1A14 - 0x322];
-    u8 f1A14;
+    u8 unk_1A14;
     u8 pad1A15[0x2534 - 0x1A15];
-    HoverFlyPad *f2534;
+    struct Hero *unk_2534;
     u8 pad2538[0x2544 - 0x2538];
-    s32 f2544;
+    s32 unk_2544;
 } HoverFlyDriver;
 typedef struct {
     u8 pad0[0x270];
-    u128_005446C0 q270;
+    vu0_q unk_270;
     u8 pad280[0x2D8 - 0x280];
-    HoverFlyDriver *f2D8;
+    HoverFlyDriver *unk_2D8;
     u8 pad2DC[0x2F8 - 0x2DC];
-    s32 f2F8;
+    s32 unk_2F8;
     u8 pad2FC[0x310 - 0x2FC];
-    f32 f310;
+    f32 unk_310;
 } HoverFlyVehicle;
 typedef struct {
     u8 pad0[0x290];
-    vu0_v4 v290;
-    f32 f2A0;
-    f32 f2A4;
-    f32 f2A8;
+    vu0_v4 unk_290;
+    f32 direction_x;
+    f32 direction2_x;
+    f32 angle;
     u8 pad2AC[4];
-    f32 f2B0;
-    f32 f2B4;
+    f32 rotation_x;
+    f32 unk_2B4;
     u8 pad2B8[0x350 - 0x2B8];
-    f32 f350;
+    f32 rotation_y;
     u8 pad354[0x384 - 0x354];
-    HoverFlyVehicle *f384;
+    HoverFlyVehicle *unk_384;
     u8 pad388[0x390 - 0x388];
-    f32 f390;
-    f32 f394;
-    f32 f398;
-    f32 f39C;
+    f32 unk_390;
+    f32 unk_394;
+    f32 unk_398;
+    f32 unk_39C;
     u8 pad3A0[0x3BC - 0x3A0];
-    s32 f3BC;
+    s32 unk_3BC;
 } HoverFlyVars;
 typedef struct {
-    u8 pad0[0x68];
-    HoverFlyVars *f68;
-    u8 pad6C[0xC0 - 0x6C];
-    u8 mC0[0x30];
-    f32 fF0;
-    f32 fF4;
-    f32 fF8;
-} HoverFlyMoby;
-typedef struct {
     u8 pad[0xA4];
-    u8 fA4[4];
+    u8 unk_A4[4];
 } G_005446C0;
 
-extern HoverFlyPad *D_001D5A54_sda;
+extern struct Pad *D_001D5A54_sda;
 __asm__(".extern D_001D5A54_sda, 4");
 extern s32 local_hero_vehicle_view_mode_us;
 extern G_005446C0 D_001A5810_005446C0;
 extern s32 net_camera_invert_y_us[][8];
 extern s32 net_camera_invert_x_us[][8];
 
-s32 hover_vehicle_fly(HoverFlyMoby *a) {
-    extern void fe_func_0038D5B0(void *, void *);
-    extern void fe_func_0038D028(void *, void *, void *);
+/* Flight model of a piloted vehicle: reads the driver's pad (turning, thrust, climb and look),
+   applies drag and speed limits, moves it with collision, and tilts the body to match. Returns 1
+   if it hit something. */
+s32 hover_vehicle_fly_us(struct Moby *a) {
+    extern void matrix_transpose_rotation_us(void *, void *);
+    extern void vec4_transform_us(void *, void *, void *);
     extern void fe_func_0038D328(void *, void *);
     extern void fe_func_0038CE20(void *, void *, f32);
-    extern f32 fe_func_0038CED8(void *);
-    extern f32 fe_func_0038DAB8(f32, f32);
-    extern s32 hover_vehicle_collide_move(void *);
+    extern f32 vec_length_xy_us(void *);
+    extern f32 angle_add_us(f32, f32);
+    extern s32 hover_vehicle_collide_move_us(void *);
     extern f32 angle_spring(f32 *pos, f32 target, f32 *vel, f32 a, f32 b, f32 c, s32 mode);
-    HoverFlyVars *o = a->f68;
-    HoverFlyPad *pad = D_001D5A54_sda;
+    HoverFlyVars *o = a->pvar;
+    struct Hero *pad = D_001D5A54_sda;
     HoverFlyVehicle *g;
     HoverFlyVehicle *g2;
     HoverFlyDriver *pl;
@@ -151,35 +126,35 @@ s32 hover_vehicle_fly(HoverFlyMoby *a) {
     f32 hi = 20.0f;
     f32 lo = 15.0f;
 
-    g = o->f384;
+    g = o->unk_384;
     if (g != 0) {
-        pl = g->f2D8;
+        pl = g->unk_2D8;
         if (pl != 0) {
-            if (pl->f1A14 != 0) {
+            if (pl->unk_1A14 != 0) {
                 local_hero_vehicle_view_mode_us = 2;
-                g->f2F8 |= 0x800;
+                g->unk_2F8 |= 0x800;
             }
-            pad = o->f384->f2D8->f2534;
+            pad = o->unk_384->unk_2D8->unk_2534;
         }
     }
-    vec = &o->v290;
-    if (o->f3BC != 0) {
-        fe_func_0038D5B0(m0, a->mC0);
-        fe_func_0038D028(&lv40, vec, m0);
+    vec = &o->unk_290;
+    if (o->unk_3BC != 0) {
+        matrix_transpose_rotation_us(m0, a->matrix);
+        vec4_transform_us(&lv40, vec, m0);
     }
 
-    t1 = o->f2A8 * 0.9f;
-    f20 = o->v290.z;
+    t1 = o->angle * 0.9f;
+    f20 = o->unk_290.z;
     f20 *= 0.95f;
-    o->f2A8 = t1;
+    o->angle = t1;
     fe_func_0038CE20(vec, vec, 0.98f);
-    o->v290.z = f20;
+    o->unk_290.z = f20;
 
-    p2 = o->f384->f2D8;
-    idx = p2->f2544;
-    t0 = p2->f110;
-    b = D_001A5810_005446C0.fA4[idx];
-    if (o->f3BC != 0) {
+    p2 = o->unk_384->unk_2D8;
+    idx = p2->unk_2544;
+    t0 = p2->unk_110;
+    b = D_001A5810_005446C0.unk_A4[idx];
+    if (o->unk_3BC != 0) {
         t0 = -t0;
     }
     f22 = t0;
@@ -191,14 +166,14 @@ s32 hover_vehicle_fly(HoverFlyMoby *a) {
     if (net_camera_invert_x_us[b][idx] != 0) {
         sgn = -1.0f;
     }
-    p2->f2D0 = 0;
+    p2->unk_2D0 = 0;
     if (b == 0) {
         sgn = 1.0f;
     }
-    btn = pad->f1A0;
-    p3 = o->f384->f2D8;
-    f5 = -pad->f100 * sgn;
-    f21 = p3->f114;
+    btn = *(s32 *)&pad->move_angle;
+    p3 = o->unk_384->unk_2D8;
+    f5 = -pad->carry_accum.x * sgn;
+    f21 = p3->unk_114;
     f20 = 0.0f;
     if (btn & 4) {
         f20 = 1.0f;
@@ -218,103 +193,104 @@ s32 hover_vehicle_fly(HoverFlyMoby *a) {
     if (f20 < -1.0f) {
         f20 = -1.0f;
     }
-    if (o->f384 != 0 && p3 != 0 && p3->f320 > 0) {
+    if (o->unk_384 != 0 && p3 != 0 && p3->unk_320 > 0) {
         f5 = 0.0f;
         f20 = 0.0f;
         f21 = 0.0f;
         f22 = 0.0f;
     }
 
-    d = (f20 + 1.0f) * 0.5f * 0.07272206f + 0.043633234f - o->f390;
+    d = (f20 + 1.0f) * 0.5f * 0.07272206f + 0.043633234f - o->unk_390;
     if (0.0024240685f < d) {
         d = 0.0024240685f;
     } else if (d < -0.0024240685f) {
         d = -0.0024240685f;
     }
-    o->f390 = o->f390 + d;
+    o->unk_390 = o->unk_390 + d;
     f22 *= 0.0055555557f;
     f5 *= 0.0020362176f;
     f21 *= 0.009722223f;
+    /* BUG: both branches do the same. */
     if (0.0f < f20) {
         f20 *= 0.009722223f;
     } else {
         f20 *= 0.009722223f;
     }
-    x = fe_func_0038DAB8(o->f2A8, f5);
-    o->f2A8 = x;
+    x = angle_add_us(o->angle, f5);
+    o->angle = x;
     if (0.17453294f < x) {
-        o->f2A8 = 0.17453294f;
+        o->angle = 0.17453294f;
     } else if (x < -0.17453294f) {
-        o->f2A8 = -0.17453294f;
+        o->angle = -0.17453294f;
     }
-    if (o->f3BC != 0) {
-        a->fF8 = fe_func_0038DAB8(a->fF8, o->f2A8);
+    if (o->unk_3BC != 0) {
+        a->rotation.z = angle_add_us(a->rotation.z, o->angle);
     }
     lv60.x = f21;
     lv60.y = f22;
     lv60.z = f20;
     qzero(&q80);
-    q80.z = a->fF8;
+    q80.z = a->rotation.z;
     fe_func_0038D328(m70, &q80);
     f22 = 0.40000004f;
-    fe_func_0038D028(&lv60, &lv60, m70);
+    vec4_transform_us(&lv60, &lv60, m70);
     {
         vu0_q qa, qb, qr;
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(o->v290));
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(o->unk_290));
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(lv60));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(o->v290) : "j"(qr));
+        __asm__("sqc2 %1, %0" : "=m"(o->unk_290) : "j"(qr));
         *(vu0_q *)&tmp = qr;
     }
-    f21 = fe_func_0038CED8(vec);
+    f21 = vec_length_xy_us(vec);
     if (f22 < f21) {
         f20 = f22 / f21;
-        o->v290.x *= f20;
-        o->v290.y *= f20;
+        o->unk_290.x *= f20;
+        o->unk_290.y *= f20;
         f21 = f22;
     }
-    o->f384->f310 = f21;
-    x2 = o->v290.z;
+    o->unk_384->unk_310 = f21;
+    x2 = o->unk_290.z;
     if (0.23333335f < x2) {
-        o->v290.z = 0.23333335f;
+        o->unk_290.z = 0.23333335f;
     } else if (x2 < -0.23333335f) {
-        o->v290.z = -0.23333335f;
+        o->unk_290.z = -0.23333335f;
     }
-    o->f384->q270 = *(u128_005446C0 *)&o->v290;
-    res = hover_vehicle_collide_move(a);
+    o->unk_384->unk_270 = *(vu0_q *)&o->unk_290;
+    res = hover_vehicle_collide_move_us(a);
 
-    if (o->f3BC != 0) {
-        f5 = (o->f394 - o->f39C) * -0.8f;
+    if (o->unk_3BC != 0) {
+        f5 = (o->unk_394 - o->unk_39C) * -0.8f;
     } else {
-        f5 = (o->f39C - o->f394) * -0.8f;
+        f5 = (o->unk_39C - o->unk_394) * -0.8f;
     }
-    angle_spring(&o->f2B0, f5, &o->f2A0, 0.007f, 0.2f, 0.020362176f, 0);
-    if (0.3f < o->f2B0) {
-        o->f2B0 = 0.3f;
+    angle_spring(&o->rotation_x, f5, &o->direction_x, 0.007f, 0.2f, 0.020362176f, 0);
+    if (0.3f < o->rotation_x) {
+        o->rotation_x = 0.3f;
     }
-    if (o->f2B0 < -0.3f) {
-        o->f2B0 = -0.3f;
+    if (o->rotation_x < -0.3f) {
+        o->rotation_x = -0.3f;
     }
-    if (o->f3BC != 0) {
-        a->fF0 = o->f2B0;
+    if (o->unk_3BC != 0) {
+        a->rotation.x = o->rotation_x;
     }
 
-    pitch = pad->f104;
-    g2 = o->f384;
-    if (g2 != 0 && g2->f2D8 != 0 && g2->f2D8->f320 > 0) {
+    pitch = pad->carry_accum.y;
+    g2 = o->unk_384;
+    if (g2 != 0 && g2->unk_2D8 != 0 && g2->unk_2D8->unk_320 > 0) {
         pitch = 0.0f;
     }
-    o->f350 = o->f350 + pitch * -0.012f * f23;
-    if (hi * 0.017453292f < o->f350) {
-        o->f350 = hi * 0.017453292f;
+    o->rotation_y = o->rotation_y + pitch * -0.012f * f23;
+    if (hi * 0.017453292f < o->rotation_y) {
+        o->rotation_y = hi * 0.017453292f;
     }
-    if (o->f350 < -lo * 0.017453292f) {
-        o->f350 = -lo * 0.017453292f;
+    if (o->rotation_y < -lo * 0.017453292f) {
+        o->rotation_y = -lo * 0.017453292f;
     }
-    if (o->f3BC != 0) {
-        a->fF4 = o->f350;
-        if (o->f3BC != 0) {
-            fe_func_0038D028(&lv50, vec, m0);
+    if (o->unk_3BC != 0) {
+        a->rotation.y = o->rotation_y;
+        if (o->unk_3BC != 0) {
+            vec4_transform_us(&lv50, vec, m0);
         }
     }
     f5 = (lv50.x - lv40.x) * 45.0f;
@@ -322,15 +298,15 @@ s32 hover_vehicle_fly(HoverFlyMoby *a) {
     if (fabs_asm(f5) <= 0.001f) {
         f21 = 0.000800000038f;
     }
-    angle_spring(&o->f2B4, f5, &o->f2A4, f21, 0.2f, 0.029088823f, 0);
-    if (0.55f < o->f2B4) {
-        o->f2B4 = 0.55f;
+    angle_spring(&o->unk_2B4, f5, &o->direction2_x, f21, 0.2f, 0.029088823f, 0);
+    if (0.55f < o->unk_2B4) {
+        o->unk_2B4 = 0.55f;
     }
-    if (o->f2B4 < -0.5f) {
-        o->f2B4 = -0.5f;
+    if (o->unk_2B4 < -0.5f) {
+        o->unk_2B4 = -0.5f;
     }
-    if (o->f3BC != 0) {
-        a->fF4 = fe_func_0038DAB8(a->fF4, o->f2B4);
+    if (o->unk_3BC != 0) {
+        a->rotation.y = angle_add_us(a->rotation.y, o->unk_2B4);
     }
     return res;
 }

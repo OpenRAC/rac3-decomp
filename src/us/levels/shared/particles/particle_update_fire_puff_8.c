@@ -1,43 +1,36 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
-/* NTSC-U counterpart of func_L01_00469018 (src/levels/shared/L01_00465878.c): 0.012 -> 0.01; 0.976 -> 0.98 */
+/*
+ * NTSC-U version of `particle_update_fading_puff` in
+ * src/levels/shared/particles/particle_update_fire_puff.c. Constants changed from PAL to NTSC-U:
+ * 0.012 -> 0.01; 0.976 -> 0.98.
+ */
 #include "vu0.h"
-extern s32 func_003883C8(u8 *);
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-#include "vu0.h"
-extern s32 func_003883C8(u8 *);
+extern s32 timer_tick_short_us(s16 *);
 #include "structs/hero.h"
-#include "vu0.h"
-#include "vu0.h"
 
 /* localdecomp:start func_L01_004659C0 */
-#include "vu0.h"
-void particle_update_fading_puff_us(u8 *self) {
-    extern s32 func_003883C8(u8 *);
-    extern void func_003C7CE0(u8 *);
-    extern void func_003886E8(void *, void *, f32);
-    u8 *vars = self + 0x20;
-    if (func_003883C8(self + 0xA)) goto destroy;
-    *(f32 *)(self + 0xC) += *(f32 *)(vars + 0x10);
-    self[8]++;
-    *(f32 *)(vars + 0x14) -= 0.00999999978f;
-    *(f32 *)(vars + 0x14) = *(f32 *)(vars + 0x14) < 0.0f ? 0.0f : *(f32 *)(vars + 0x14);
-    *(u32 *)(self + 4) &= 0xFFFFFF;
-    *(u32 *)(self + 4) |= (s32)(*(f32 *)(vars + 0x14) * 255.0f) << 24;
-    if (*(f32 *)(vars + 0x14) <= 0.0f) {
+void particle_update_fading_puff_us(Particle *particle) {
+    extern s32 timer_tick_short_us(s16 *);
+    extern void particle_free_us(Particle *);
+    extern void vec_scale_us(void *, void *, f32);
+    FadingSmokeData *data = &particle->data.fading_smoke;
+    if (timer_tick_short_us(&particle->timer)) goto destroy;
+    particle->size += data->size_step;
+    particle->spin++;
+    data->alpha -= 0.00999999978f;
+    data->alpha = data->alpha < 0.0f ? 0.0f : data->alpha;
+    particle->color &= 0xFFFFFF;
+    particle->color |= (s32)(data->alpha * 255.0f) << 24;
+    if (data->alpha <= 0.0f) {
 destroy:
-        func_003C7CE0(self);
+        particle_free_us(particle);
     } else {
-        vec_add_ab(self + 0x10, self + 0x10, self + 0x20);
-        func_003886E8(vars, vars, 0.980000019f);
+        vec_add_ab(&particle->position, &particle->position, &particle->data.fading_smoke.velocity);
+        vec_scale_us(&data->velocity, &data->velocity, 0.980000019f);
     }
 }
 /* localdecomp:end func_L01_004659C0 */

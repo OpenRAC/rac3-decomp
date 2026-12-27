@@ -30,12 +30,12 @@ typedef struct {
     s32 gameMode;
     s32 noVehicles;
     s32 teams;
-    s32 toggle;
+    s32 playerNames;
     s32 style;
-    s32 nodeRule;
-    s32 option27;
-    s32 option28;
-    s32 names;
+    s32 baseDefenses;
+    s32 unlimitedAmmo;
+    s32 spawnWithWeapons;
+    s32 chargeBoots;
     s32 mapIndex;
     s32 captureLimit;
     s32 killLimit;
@@ -48,8 +48,10 @@ extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
 extern void mp_menu_highlight_set(void *, f32, f32, f32, f32, f32, f32, s32, s32, s32);
 
 
-/* mp_rules_open: (screen) Screen 13 (extra game options). Show the controls for the game mode.
- * Lock options that the map or clan rules fix. */
+/*
+ * Screen 13 (extra game options). Show the controls for the game mode. Lock options that the map
+ * or clan rules fix.
+ */
 void mp_rules_open(RulesScreen *screen)
 {
     s32 i;
@@ -108,14 +110,14 @@ void mp_rules_open(RulesScreen *screen)
     screen->items[1]->methods->setChecked(screen->items[1], screen->nodes);
     screen->items[7]->methods->setNumber(screen->items[7], screen->killLimit);
     screen->items[8]->methods->setChecked(screen->items[8], screen->teams == 1);
-    screen->items[2]->methods->setChecked(screen->items[2], screen->toggle == 1);
+    screen->items[2]->methods->setChecked(screen->items[2], screen->playerNames == 1);
     screen->items[9]->methods->setSelection(screen->items[9], screen->style);
     screen->items[11]->methods->setSelection(screen->items[11], screen->style);
     screen->items[10]->methods->setNumber(screen->items[10], screen->captureLimit);
-    screen->items[3]->methods->setChecked(screen->items[3], screen->nodeRule == 1);
-    screen->items[4]->methods->setChecked(screen->items[4], screen->option27 == 1);
-    screen->items[5]->methods->setChecked(screen->items[5], screen->option28 == 1);
-    screen->items[6]->methods->setChecked(screen->items[6], screen->names == 1);
+    screen->items[3]->methods->setChecked(screen->items[3], screen->baseDefenses == 1);
+    screen->items[4]->methods->setChecked(screen->items[4], screen->unlimitedAmmo == 1);
+    screen->items[5]->methods->setChecked(screen->items[5], screen->spawnWithWeapons == 1);
+    screen->items[6]->methods->setChecked(screen->items[6], screen->chargeBoots == 1);
 
     if (screen->mapIndex >= 5) {
         screen->noVehicles = 1;
@@ -127,7 +129,7 @@ void mp_rules_open(RulesScreen *screen)
     if (screen->mapIndex >= 6 || screen->gameMode == 2) {
         screen->nodes = 0;
         screen->items[1]->methods->setState(screen->items[1], 2, 0);
-        screen->nodeRule = 0;
+        screen->baseDefenses = 0;
         screen->items[3]->methods->setState(screen->items[3], 2, 0);
     } else {
         screen->items[1]->methods->setState(screen->items[1], 3, 0);
@@ -139,7 +141,7 @@ void mp_rules_open(RulesScreen *screen)
             screen->nodes = 1;
             screen->items[1]->methods->setChecked(screen->items[1], 1);
             screen->items[1]->methods->setState(screen->items[1], 2, 0);
-            screen->nodeRule = 1;
+            screen->baseDefenses = 1;
             screen->items[3]->methods->setChecked(screen->items[3], 1);
             screen->items[3]->methods->setState(screen->items[3], 2, 0);
         } else {

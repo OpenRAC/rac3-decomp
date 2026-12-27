@@ -60,6 +60,7 @@ void phoenix_unlock_list_refresh(void) {
             break;
         case 3:
             next_index = index + 1;
+            /* BUG: the next line writes over this, so the byte has no effect. */
             unlock_list_entries[index].available = D_00142693 != 0;
             unlock_list_entries[index].available = challenge_mode_active();
             break;

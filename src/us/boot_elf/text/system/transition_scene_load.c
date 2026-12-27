@@ -1,40 +1,39 @@
 #include "common.h"
 #include "names/us/boot_elf.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_render.h"
+#include "structs/globals_gameplay.h"
+#include "structs/system_types.h"
 
-/* NTSC-U counterpart of func_003BBDC0 (src/boot_elf/text/3BBDC0.c): `fade_to_black` gets 6, not 5 */
+/* NTSC-U version of `screen_chunk_load`: `fade_to_black` gets 6, not 5. */
 /* localdecomp:start func_U_003BBCE8 */
 #include "vu0.h"
 extern void wad_decompress(u8 *, u32);
 
-typedef struct { u8 p0[0x2E0]; s32 f2E0; s32 f2E4; f32 f2E8; u8 p2EC[0x25C0 - 0x2EC]; s32 f25C0; } S_1A4BE0_003BBDC0;
-typedef struct { u8 p0[7]; u8 f7; u8 p8[8]; } MusicStreamState;
-typedef struct { u8 p0[0x18]; s32 f18; s32 f1C; u8 p20[0xE]; s16 f2E; s32 f30; u8 p34[4]; unsigned long f38; } SceneLoadState;
-typedef struct { u8 p0[0x40]; s16 f40; } HeroArmorChoice;
-typedef struct { u8 p0[0x1284]; s32 f1284; u8 p1288[0x30]; struct { s32 a; s32 b; } e[1]; } S_160C40_003BBDC0;
+typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 unk_1288[0x30]; struct { s32 a; s32 b; } e[1]; } S_160C40;
 typedef struct {
-    s32 f0, f4, f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C;
-    s32 f40, f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70, f74, f78, f7C;
-    s32 f80, f84, f88, f8C, f90, f94, f98;
-} TransitionSceneHeader;
-typedef struct { u8 p0[0x18]; TransitionSceneHeader *f18; u8 *f1C; u8 p20[0x28]; u8 *f48; u8 p4C[0x18]; s32 f64; s32 f68; u8 p6C[4]; struct SceneClassData *f70; u8 p74[4]; s32 f78; } PacketBufferInfo;
-typedef struct { u8 *p; s32 n; u8 p8[8]; } SceneClassPacket;
-typedef struct SceneClassData { SceneClassPacket *f0; u8 p4[2]; u8 f6; u8 f7; } SceneClassData;
-typedef struct { s32 off; u16 w; u8 p6[0xA]; } SceneTextureEntry;
-typedef struct { s32 off; s32 cls; s32 f8; s32 fC; u8 f10[0x10]; } SceneClassEntry;
-typedef struct { s32 f0; f32 f4, f8, fC, f10, f14, f18, f1C; u8 p20[8]; } SceneMobySpawn;
-typedef struct { u8 p0[0x24]; f32 f24; } SceneMobyClassScale;
-typedef struct {
-    u8 p0[0x10]; f32 f10, f14, f18; u8 p1C[8]; SceneMobyClassScale *f24; u8 p28[4]; f32 f2C; u8 f30; u8 p31; s16 f32; u8 p34[4]; s32 f38;
-    u8 p3C[0x42]; u8 f7E; u8 p7F[0x41]; u8 fC0[0x30]; f32 fF0, fF4, fF8; u8 pFC[4];
-} SceneSpawnedMoby;
-typedef struct { u8 p0[0x20]; u8 f20; u8 p21[0xDF]; } SceneSpareMoby;
-typedef struct {
-    u8 p0[0x228]; f32 f228; f32 f22C; u8 p230[8]; f32 f238; f32 f23C; u8 p240[0x10];
-    s32 f250, f254, f258, f25C, f260, f264;
-} SceneFogState;
-typedef struct { s32 f0, f4, f8, fC, f10, f14; f32 f18, f1C, f20, f24; } SceneFogSettings;
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ TransitionSceneHeader *unk_18;
+    /* 0x1C */ u8 *tex;
+    /* 0x20 */ u8 unk_20[0x28];
+    /* 0x48 */ u8 *unk_48;
+    /* 0x4C */ u8 unk_4C[0x18];
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ u8 unk_6C[4];
+    /* 0x70 */ struct SceneClassData *unk_70;
+    /* 0x74 */ u8 unk_74[4];
+    /* 0x78 */ s32 model;
+} PacketBufferInfo;
+typedef struct SceneClassData {
+    /* 0x00 */ SceneClassPacket *unk_00;
+    /* 0x04 */ u8 unk_04[2];
+    /* 0x06 */ u8 unk_06;
+    /* 0x07 */ u8 unk_07;
+} SceneClassData;
 
-extern S_1A4BE0_003BBDC0 hero_us;
+extern struct Hero hero_us;
 extern f32 screen_fade_black_us[2];
 extern s32 screen_fade_white_us[2];
 extern s32 packet_buffer_size_us;
@@ -49,9 +48,9 @@ extern MusicStreamState D_001CCFD0;
 extern SceneLoadState D_0016C580;
 extern u16 ship_paint_config_us;
 extern u32 ship_config_us;
-extern HeroArmorChoice player_bolts;
+extern struct PlayerBolts player_bolts;
 extern s32 D_001D4B60;
-extern S_160C40_003BBDC0 D_00160C40;
+extern S_160C40 D_00160C40;
 extern PacketBufferInfo D_U_00227600;
 __asm__(".extern D_U_001D8D04, 4");
 extern s32 transition_scene_flags_us;
@@ -68,14 +67,14 @@ extern unsigned long special_texture_registers_us[];
 extern u8 D_U_002FF680[];
 extern u8 point_light_caches_us[];
 extern u8 scene_light_table_defaults_us[8];
-extern SceneSpawnedMoby *D_U_001DA51C;
+extern struct Moby *D_U_001DA51C;
 extern SceneClassData *D_U_002DA7C0[];
-extern SceneSpareMoby *D_U_001DA520;
-extern SceneSpareMoby *D_U_001DA524;
+extern struct Moby *D_U_001DA520;
+extern struct Moby *D_U_001DA524;
 extern s32 moby_pvar_block_count_us;
 extern u8 *D_U_001DA530;
 extern s16 moby_class_ids_us[];
-extern SceneSpareMoby *D_U_001D9C4C;
+extern struct Moby *D_U_001D9C4C;
 __asm__(".extern D_U_001D8D08, 4");
 extern s32 transition_scene_extra_bytes_us;
 extern u8 *D_U_001DA640;
@@ -84,7 +83,7 @@ extern s32 D_U_001DA644;
 extern s32 D_U_001DA64C;
 extern u8 D_U_002FC6C0[];
 extern u32 transition_sound_bank_count_us;
-extern SceneFogState render_view_state_us;
+extern struct RenderViewState render_view_state_us;
 extern u8 fog_color_r_us, fog_color_g_us, fog_color_b_us;
 extern f32 fog_near_distance_us, fog_far_distance_us, fog_near_intensity_us, fog_far_intensity_us;
 extern s32 D_U_00222950[];
@@ -123,6 +122,10 @@ extern void gfx_set_fill_color(s32, long, long);
 extern void fog_apply(s32);
 extern void reset_draw_queues(void);
 
+/* Loads and sets up the level transition scene: unpacks its data block, registers textures,
+   classes and animations, creates the scene's mobys plus 0x41 spare slots, and applies its fog
+   and view settings. reload_ship also reloads the ship paint and hull if the configuration
+   changed. */
 void screen_chunk_load(s32 a0) {
     f32 mtx[16];
     TransitionSceneHeader *h;
@@ -136,10 +139,10 @@ void screen_chunk_load(s32 a0) {
     s32 extra;
     s32 p;
 
-    hero_us.f2E8 = -1.0f;
-    hero_us.f2E0 = 0;
-    hero_us.f2E4 = 0;
-    hero_us.f25C0 = 0;
+    hero_us.down.z = -1.0f;
+    *(s32 *)&((struct Hero *)&hero_us)->down = 0;
+    *(s32 *)&((struct Hero *)&hero_us)->down.y = 0;
+    hero_us.body_moby = 0;
     {
         s32 j;
         for (j = 0; j < 1; j++) {
@@ -161,47 +164,47 @@ void screen_chunk_load(s32 a0) {
     screen_params_init();
     view_projection_setup();
     packet_buffers_reset();
-    saved = D_001CCFD0.f7;
-    D_001CCFD0.f7 = 0;
+    saved = D_001CCFD0.unk_07;
+    D_001CCFD0.unk_07 = 0;
     if (a0 != 0) {
         s32 t;
         SceneLoadState *g;
         t = ship_paint_config_us & 0x1F;
         g = &D_0016C580;
-        if (g->f30 != t) {
+        if (g->unk_30 != t) {
             texture_slot_load(t);
         }
-        if (g->f18 != (ship_config_us & 3)) {
+        if (g->unk_18 != (ship_config_us & 3)) {
             ship_load(ship_config_us & 3);
         }
     }
-    if (D_001D4B60 != player_bolts.f40) {
-        armor_load(player_bolts.f40);
+    if (D_001D4B60 != player_bolts.worn_armor) {
+        armor_load(player_bolts.worn_armor);
     }
-    D_001CCFD0.f7 = saved;
+    D_001CCFD0.unk_07 = saved;
     {
-        S_160C40_003BBDC0 *b = &D_00160C40;
-        s32 k = D_0016C580.f2E;
-        disc_read_blocking((u8 *)D_U_00227600.f18 + 0x400000, b->e[k].a + b->f1284, b->e[k].b);
+        S_160C40 *b = &D_00160C40;
+        s32 k = D_0016C580.unk_2E;
+        disc_read_blocking((u8 *)D_U_00227600.unk_18 + 0x400000, b->e[k].a + b->unk_1284, b->e[k].b);
     }
     fade_to_black(6);
     snd_CheckLoadInProgress(0);
     flush_cache_syscall(0);
-    r = ((s32 (*)(u8 *, u32))wad_decompress)((u8 *)D_U_00227600.f18 + 0x400000, (u32)D_U_00227600.f18);
+    r = ((s32 (*)(u8 *, u32))wad_decompress)((u8 *)D_U_00227600.unk_18 + 0x400000, (u32)D_U_00227600.unk_18);
     flush_cache_syscall(0);
-    h = D_U_00227600.f18;
+    h = D_U_00227600.unk_18;
     mem = (u8 *)h + r;
-    base = (u8 *)h + h->f8;
+    base = (u8 *)h + h->unk_08;
     {
-        u8 *p4 = (u8 *)h + h->f4;
-        buf = base + h->f5C;
-        D_U_00227600.f48 = mem;
-        transition_scene_flags_us = h->f0;
-        textures_upload_to_gs(p4, h->f10, 0, (s32 *)((u8 *)h + h->f14));
+        u8 *p4 = (u8 *)h + h->unk_04;
+        buf = base + h->unk_5C;
+        D_U_00227600.unk_48 = mem;
+        transition_scene_flags_us = h->unk_00;
+        textures_upload_to_gs(p4, h->image_count, 0, (s32 *)((u8 *)h + h->unk_14));
     }
     if (transition_scene_flags_us & 2) {
-        SceneTextureEntry *t = (SceneTextureEntry *)((u8 *)h + h->f20);
-        s32 c = h->f1C;
+        SceneTextureEntry *t = (SceneTextureEntry *)((u8 *)h + h->unk_20);
+        s32 c = h->unk_1C;
         tfrag_texture_count_us = c;
         for (i = 0; i < c; i++) {
             p = (s32)(buf + t[i].off);
@@ -209,8 +212,8 @@ void screen_chunk_load(s32 a0) {
         }
     }
     if (transition_scene_flags_us & 4) {
-        SceneTextureEntry *t = (SceneTextureEntry *)((u8 *)h + h->f3C);
-        s32 c = h->f38;
+        SceneTextureEntry *t = (SceneTextureEntry *)((u8 *)h + h->unk_3C);
+        s32 c = h->unk_38;
         moby_texture_count_us = c;
         for (i = 0; i < c; i++) {
             p = (s32)(buf + t[i].off);
@@ -218,41 +221,41 @@ void screen_chunk_load(s32 a0) {
         }
     }
     if (transition_scene_flags_us & 1) {
-        sky_relocate(base + h->f24);
+        sky_relocate(base + h->unk_24);
     }
     if (transition_scene_flags_us & 4) {
-        SceneClassEntry *e = (SceneClassEntry *)((u8 *)h + h->f30);
+        SceneClassEntry *e = (SceneClassEntry *)((u8 *)h + h->unk_30);
         moby_class_count_us = 0;
-        for (i = 0; i < h->f28; i++, e++) {
+        for (i = 0; i < h->unk_28; i++, e++) {
             p = 0;
             if (e->off != 0) p = (s32)(base + e->off);
             if (e->cls != 0xD54) {
-                if (e->f8 != 0) {
-                    texture_preset_registers_us[0] = D_0016C580.f38;
+                if (e->unk_08 != 0) {
+                    texture_preset_registers_us[0] = D_0016C580.unk_38;
                     texture_preset_registers_us[1] = 0xFFA0000000E0;
                     texture_preset_registers_us[2] = 0x40000400004000;
                     moby_class_register((char *)p, 0, D_U_001D5F30, e->cls);
                     D_U_002DDCB0[moby_class_count_us - 1] = 0xFFFC0000;
                 } else {
-                    moby_class_register((char *)p, (s32)((u8 *)h + h->f3C), e->f10, e->cls);
+                    moby_class_register((char *)p, (s32)((u8 *)h + h->unk_3C), e->remap, e->cls);
                 }
             }
         }
     }
     if (transition_scene_flags_us & 2) {
-        u8 *tex = base + h->f18;
-        D_U_00227600.f1C = tex;
-        screen_tex_table_load(tex, (u8 *)h + h->f20);
+        u8 *tex = base + h->unk_18;
+        D_U_00227600.tex = tex;
+        screen_tex_table_load(tex, (u8 *)h + h->unk_20);
     }
     if (transition_scene_flags_us & 0x10) {
-        particle_textures_init((s32 *)((u8 *)h + h->f40), (s32)(base + h->f60), (s32 *)((u8 *)h + h->f48), h->f44);
+        particle_textures_init((s32 *)((u8 *)h + h->unk_40), (s32)(base + h->unk_60), (s32 *)((u8 *)h + h->unk_48), h->count);
     }
-    texture_data_base_us = (s32)(base + h->f64);
-    fx_textures_init((u8 *)h + h->f50, h->f4C);
+    texture_data_base_us = (s32)(base + h->unk_64);
+    fx_textures_init((u8 *)h + h->unk_50, h->unk_4C);
     {
         s32 cbp;
-        p = (u32)(gs_buffer_addresses_us[13] + (h->f54 << 2)) >> 8;
-        cbp = (u32)(gs_buffer_addresses_us[8] + h->f58) >> 8;
+        p = (u32)(gs_buffer_addresses_us[13] + (h->unk_54 << 2)) >> 8;
+        cbp = (u32)(gs_buffer_addresses_us[8] + h->unk_58) >> 8;
         special_texture_registers_us[0] = (unsigned long)p | ((unsigned long)2 << 14) | ((unsigned long)0x1B << 20)
             | ((unsigned long)7 << 26) | ((unsigned long)7 << 30) | ((unsigned long)1 << 34)
             | ((unsigned long)cbp << 37) | ((unsigned long)4 << 61);
@@ -265,52 +268,52 @@ void screen_chunk_load(s32 a0) {
     copy_qwords(scene_light_table_us, scene_light_table_defaults_us, 0x40);
     if (transition_scene_flags_us & 0xC) {
         SceneMobySpawn *r;
-        SceneSpawnedMoby *m;
-        SceneSpareMoby *q;
-        n = h->f2C;
-        D_U_001DA51C = (SceneSpawnedMoby *)mem;
+        struct Moby *m;
+        struct Moby *q;
+        n = h->moby_count;
+        D_U_001DA51C = (struct Moby *)mem;
         extra = 0x41;
         fill_words(mem, 0, (n + extra) << 8);
         mem += (n + extra) << 8;
-        r = (SceneMobySpawn *)((u8 *)h + h->f34);
+        r = (SceneMobySpawn *)((u8 *)h + h->unk_34);
         m = D_U_001DA51C;
         for (i = 0; i < n; i++) {
-            moby_init_boot_us(m, r->f0);
-            m->f32 = 0xFF;
-            m->f30 = 0xFF;
-            m->f10 = r->f4;
-            m->f14 = r->f8;
-            m->f18 = r->fC;
-            m->fF0 = r->f10;
-            m->fF4 = r->f14;
-            m->fF8 = r->f18;
-            if (m->f24 != 0) {
-                m->f2C = r->f1C * m->f24->f24;
+            moby_init_boot_us(m, r->oclass);
+            m->draw_dist = 0xFF;
+            m->update_dist = 0xFF;
+            m->position.x = r->position_x;
+            m->position.y = r->position_y;
+            m->position.z = r->position_z;
+            m->rotation.x = r->rotation_x;
+            m->rotation.y = r->rotation_y;
+            m->rotation.z = r->rotation_z;
+            if ((SceneMobyClassScale *)m->pclass != 0) {
+                m->scale = r->scale * ((SceneMobyClassScale *)m->pclass)->unk_24;
             } else {
-                m->f2C = r->f1C;
+                m->scale = r->scale;
             }
-            matrix_from_angles(mtx, &m->fF0);
+            matrix_from_angles(mtx, &m->rotation.x);
             r++;
-            copy_matrix_rows3(m->fC0, mtx);
+            copy_matrix_rows3(((u8 *)&m->matrix), mtx);
             ((void (*)(u8 *, s32, s32, s32, s32))moby_pack_render_fields)((u8 *)m, 0x303030, 0, 0, 0);
-            m->f7E &= 0xFE;
-            m->f38 = 0;
+            m->armor_tint &= 0xFE;
+            *(s32 *)&m->unk_38 = 0;
             m++;
         }
-        D_U_001DA520 = (SceneSpareMoby *)((u8 *)D_U_001DA51C + (n << 8));
+        D_U_001DA520 = (struct Moby *)((u8 *)D_U_001DA51C + (n << 8));
         if (transition_scene_flags_us & 8) {
             D_U_001DA520 = D_U_001DA520 + 1;
         }
         q = D_U_001DA520;
         D_U_001DA524 = q + extra;
-        q->f20 = 0xFF;
+        q->state = 0xFF;
         moby_pvar_block_count_us = extra * 2;
         D_U_001DA530 = mem;
         mem = (u8 *)moby_pvar_table_init(extra, (s32)(mem + extra * 0x80));
         {
-            SceneSpareMoby *o = D_U_001DA520 + 1;
+            struct Moby *o = D_U_001DA520 + 1;
             for (i = 0; i < extra; i++) {
-                o->f20 = 0xFE;
+                o->state = 0xFE;
                 o++;
             }
         }
@@ -318,76 +321,76 @@ void screen_chunk_load(s32 a0) {
             SceneLoadState *g = &D_0016C580;
             SceneClassData *v;
             s32 k = moby_class_count_us;
-            g->f1C = k;
+            g->moby_class_id_index = k;
             k++;
             moby_class_count_us = k;
-            D_U_002DDCB0[g->f1C] = 0xFFFC0000;
-            moby_class_ids_us[g->f1C] = 0xD54;
-            D_U_002DA7C0[g->f1C] = v = D_U_00227600.f70;
-            moby_class_slots_us[0xD54] = *(u8 *)&g->f1C;
-            if (v->f6 != 0) {
-                SceneClassPacket *pe = &v->f0[v->f7];
+            D_U_002DDCB0[g->moby_class_id_index] = 0xFFFC0000;
+            moby_class_ids_us[g->moby_class_id_index] = 0xD54;
+            D_U_002DA7C0[g->moby_class_id_index] = v = D_U_00227600.unk_70;
+            moby_class_slots_us[0xD54] = *(u8 *)&g->moby_class_id_index;
+            if (v->unk_06 != 0) {
+                SceneClassPacket *pe = &v->unk_00[v->unk_07];
                 u8 *d = pe->p + (pe->n << 4);
-                *(unsigned long *)(d - 0x20) = special_texture_registers_us[0];
+                ((unsigned long *)d)[-4] = special_texture_registers_us[0];
                 *(unsigned long *)(d - 0x10) = special_texture_registers_us[2];
             }
         }
         if (moby_class_slots_us[0] != 0xFF) {
-            if (D_001D4B60 != player_bolts.f40) {
-                armor_install(player_bolts.f40);
-                D_001D4B60 = player_bolts.f40;
+            if (D_001D4B60 != player_bolts.worn_armor) {
+                armor_install(player_bolts.worn_armor);
+                D_001D4B60 = player_bolts.worn_armor;
             }
-            armor_attach((u8 *)D_U_002DA7C0[0], (u8 *)D_U_00227600.f78);
+            armor_attach((u8 *)D_U_002DA7C0[0], (u8 *)D_U_00227600.model);
             D_U_002DDCB0[0] = 0xFFFC0000;
         }
         if (transition_scene_flags_us & 8) {
             D_U_001D9C4C = D_U_001DA520 - 1;
-            D_U_001D9C4C->f20 = 0xFD;
+            D_U_001D9C4C->state = 0xFD;
         }
     }
     if (transition_scene_flags_us & 8) {
         packet_buffer_size_us = packet_buffer_size_us - 0x60000;
-        transition_scene_extra_bytes_us = h->f68;
+        transition_scene_extra_bytes_us = h->unk_68;
     }
     mem += 0x400;
-    D_U_00227600.f64 = (s32)mem;
+    D_U_00227600.unk_64 = (s32)mem;
     D_U_001DA640 = mem;
     mem += 0x20000;
     D_U_001DA648 = -1;
     D_U_001DA644 = 0;
     D_U_001DA64C = 0;
     zero_qwords(D_U_002FC6C0, 0x200);
-    transition_sound_bank_count_us = h->f98;
-    if (h->f94 != 0) {
-        SceneFogSettings *f = (SceneFogSettings *)((u8 *)h + h->f94);
-        SceneFogState *g = &render_view_state_us;
+    transition_sound_bank_count_us = h->unk_98;
+    if (h->unk_94 != 0) {
+        SceneFogSettings *f = (SceneFogSettings *)((u8 *)h + h->unk_94);
+        struct RenderViewState *g = &render_view_state_us;
         s32 a, b, c;
-        a = f->f0;
-        g->f25C = a;
-        b = f->f4;
-        g->f260 = b;
-        c = f->f8;
-        g->f264 = c;
-        g->f250 = f->fC;
-        g->f254 = f->f10;
-        g->f258 = f->f14;
-        g->f228 = f->f18;
-        g->f22C = f->f1C;
-        g->f238 = f->f20;
-        g->f23C = f->f24;
-        fog_color_r_us = *(u8 *)&g->f250;
-        fog_color_g_us = *(u8 *)&g->f254;
-        fog_color_b_us = *(u8 *)&g->f258;
-        fog_near_distance_us = g->f228;
-        fog_far_distance_us = g->f22C;
-        fog_near_intensity_us = g->f238;
-        fog_far_intensity_us = g->f23C;
+        a = f->unk_00;
+        g->unk_25C = a;
+        b = f->unk_04;
+        g->unk_260 = b;
+        c = f->unk_08;
+        g->unk_264 = c;
+        g->unk_250 = f->unk_0C;
+        g->unk_254 = f->unk_10;
+        g->unk_258 = f->unk_14;
+        g->fog_near_dist = f->fog_near_dist;
+        g->fog_far_dist = f->fog_far_dist;
+        g->fog_near_int = f->fog_near_int;
+        g->fog_far_int = f->fog_far_int;
+        fog_color_r_us = *(u8 *)&g->unk_250;
+        fog_color_g_us = *(u8 *)&g->unk_254;
+        fog_color_b_us = *(u8 *)&g->unk_258;
+        fog_near_distance_us = g->fog_near_dist;
+        fog_far_distance_us = g->fog_far_dist;
+        fog_near_intensity_us = g->fog_near_int;
+        fog_far_intensity_us = g->fog_far_int;
         gfx_set_fill_color(a, b, c);
         D_U_00222950[0] = 0;
         fog_apply(0);
     }
     reset_draw_queues();
-    D_U_00227600.f68 = (s32)mem;
+    D_U_00227600.unk_68 = (s32)mem;
     D_U_001DA710 = 983040.0f;
     D_U_001DA550 = 0x3C0;
     D_U_001DA650 = 0x7D0000;

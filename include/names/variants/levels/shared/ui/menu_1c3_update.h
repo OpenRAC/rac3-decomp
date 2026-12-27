@@ -6,5 +6,9 @@
 #define pause_menu_screen_draw_empty func_L01_0047E4B8_0049C9E8
 #undef pause_menu_screen_post_draw
 #define pause_menu_screen_post_draw func_L01_0047E520_0049CA08
+#undef list_widget_get
+#define list_widget_get func_L01_00498610
+#undef list_widget_update
+#define list_widget_update func_L01_004990A8
 
 #endif

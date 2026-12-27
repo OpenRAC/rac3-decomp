@@ -1,26 +1,14 @@
 #include "common.h"
 #include "names/levels/data_04.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_04.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/aquatos_records.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L04_00355058 */
-typedef struct {
-    vu0_v4 vel;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    s32 x1C;
-    s32 x20;
-    s32 x24;
-    s32 x28;
-    s32 x2C;
-    u32 x30;
-    s32 x34;
-    f32 x38;
-    f32 x3C;
-} EnergyBoltVars;
 
 extern u8 *coll_hit_moby[];
 extern u8 *coll_hit_result[];
@@ -38,13 +26,14 @@ extern void moby_remove(void *);
 extern void vec_rotate_axis(void *, void *, void *, f32);
 extern void draw_callback_add(void *, void *);
 
+
 /* Update of an energy bolt: moves it, damages what its path hits, and after 100 frames blows up
    whatever is around it. State 1 spawns the impact burst and removes the moby; while flying it
    queues the trail draw. */
-void energy_bolt_update(u8 *moby) {
-    EnergyBoltVars *pvars;
+void energy_bolt_update(struct Moby *moby) {
+    struct EnergyBoltVars *pvars;
     u8 *skip_moby;
-    u8 *other;
+    struct Moby *other;
     u8 *coll_result;
     vu0_v4 next_pos;
     u8 damage[0x30];
@@ -52,79 +41,79 @@ void energy_bolt_update(u8 *moby) {
     u8 hit_damage[0x30];
     s32 blocked;
 
-    pvars = *(EnergyBoltVars **)(moby + 0x68);
+    pvars = moby->pvar;
     skip_moby = moby;
-    if (pvars->x30 != 0xFFFFFFFF) {
-        skip_moby = (u8 *)pvars->x10;
+    if (pvars->skip_source != 0xFFFFFFFF) {
+        skip_moby = (u8 *)pvars->source;
     }
-    pvars->x24++;
-    if (pvars->x24 >= 0x65) {
-        ball_damage_pushed((s32)moby, 0.6f, (s32)(moby + 0x10), pvars->x2C, *(f32 *)&pvars->x14, 0.0f, 0, 1, 0);
+    pvars->counter++;
+    if (pvars->counter >= 0x65) {
+        ball_damage_pushed((s32)moby, 0.6f, (s32)(&moby->position), pvars->damage_flags, pvars->damage, 0.0f, 0, 1, 0);
         moby_set_state(moby, 1, -1);
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        pvars->x38 = pvars->x38 + pvars->x3C;
-        vec_add_ba(&next_pos, moby + 0x10, pvars);
-        damage_info_fill(damage, moby, pvars->x2C, *(f32 *)&pvars->x14, pvars);
-        *(u16 *)(damage + 0x1A) = *(u16 *)(moby + 0xAA);
-        *(s32 *)(damage + 0x10) = pvars->x10;
-        *(s32 *)(damage + 0x28) = pvars->x30;
+        pvars->unk_38 = pvars->unk_38 + pvars->phase_step;
+        vec_add_ba(&next_pos, &moby->position, pvars);
+        damage_info_fill(damage, moby, pvars->damage_flags, pvars->damage, pvars);
+        ((struct FireballDamage *)damage)->oclass = moby->oclass;
+        ((struct FireballDamage *)damage)->unk_10 = pvars->source;
+        ((struct FireballDamage *)damage)->skip_source = pvars->skip_source;
         damage[0x19] = 1;
         damage[0x18] = 0;
         moby_list_coll_on();
-        blocked = coll_line(moby + 0x10, &next_pos, 0, skip_moby, damage);
+        blocked = coll_line(&moby->position, &next_pos, 0, skip_moby, damage);
         if (blocked != 0) {
             other = coll_hit_moby[0];
-            if (other != 0 && *(s16 *)(other + 0xAA) == 0x186D && other[0x20] != 2 && other[0x20] != 5) {
-                other[0x20] = 4;
+            if (other != 0 && other->oclass == 0x186D && other->state != 2 && other->state != 5) {
+                other->state = 4;
             }
         }
         moby_list_coll_off();
         if (blocked != 0) {
             coll_result = (u8 *)coll_hit_result;
-            if (*(s32 *)(coll_result + 0x18) != 0) {
-                if (*(s32 *)(coll_result + 0x18) != pvars->x10) {
-                    push = *(vu0_v4 *)pvars;
+            if (((EnergyBoltUpdateCollResult *)coll_result)->unk_18 != 0) {
+                if (((EnergyBoltUpdateCollResult *)coll_result)->unk_18 != pvars->source) {
+                    push = pvars->push;
                     vec_scale(&push, &push, 2.0f);
                     push.w = 5627.925f;
-                    damage_info_fill(hit_damage, moby, pvars->x2C, *(f32 *)&pvars->x14, &push);
+                    damage_info_fill(hit_damage, moby, pvars->damage_flags, pvars->damage, &push);
                     hit_damage[0x19] = 1;
-                    *(u16 *)(hit_damage + 0x1A) = *(u16 *)(moby + 0xAA);
-                    *(s32 *)(hit_damage + 0x14) = 0x10000;
+                    ((struct FireballDamage *)hit_damage)->oclass = moby->oclass;
+                    ((struct FireballDamage *)hit_damage)->unk_14 = 0x10000;
                     hit_damage[0x18] = 0;
-                    *(s32 *)(hit_damage + 0x10) = pvars->x10;
-                    *(s32 *)(hit_damage + 0x28) = pvars->x30;
+                    ((struct FireballDamage *)hit_damage)->unk_10 = pvars->source;
+                    ((struct FireballDamage *)hit_damage)->skip_source = pvars->skip_source;
                     ball_damage((s32)(coll_result + 0x20), 0, 0.3f, (s32)moby, (s32)hit_damage);
                     moby_set_state(moby, 1, -1);
                     return;
                 }
             } else {
-                push = *(vu0_v4 *)pvars;
+                push = pvars->push;
                 vec_scale(&push, &push, 3.0f);
                 push.w = 5627.925f;
-                damage_info_fill(hit_damage, moby, pvars->x2C, *(f32 *)&pvars->x14, &push);
+                damage_info_fill(hit_damage, moby, pvars->damage_flags, pvars->damage, &push);
                 hit_damage[0x19] = 1;
-                *(u16 *)(hit_damage + 0x1A) = *(u16 *)(moby + 0xAA);
+                ((struct FireballDamage *)hit_damage)->oclass = moby->oclass;
                 hit_damage[0x18] = 0;
-                *(s32 *)(hit_damage + 0x10) = pvars->x10;
-                *(s32 *)(hit_damage + 0x28) = pvars->x30;
+                ((struct FireballDamage *)hit_damage)->unk_10 = pvars->source;
+                ((struct FireballDamage *)hit_damage)->skip_source = pvars->skip_source;
                 ball_damage((s32)(coll_result + 0x20), 0, 0.6f, (s32)skip_moby, (s32)hit_damage);
                 moby_set_state(moby, 1, -1);
                 return;
             }
         }
-        *(vu0_v4 *)(moby + 0x10) = next_pos;
+        moby->position = next_pos;
         vec_scale(&push, pvars, -0.5f);
         qzero(hit_damage);
         break;
     case 1:
-        energy_bolt_burst(5.85f, moby + 0x10, 0x803B0612, 0x80DA5615, 0x64FFFFFF, 0x507030FF, 0x320000FF);
+        energy_bolt_burst(5.85f, &moby->position, 0x803B0612, 0x80DA5615, 0x64FFFFFF, 0x507030FF, 0x320000FF);
         moby_remove(moby);
         return;
     }
-    vec_rotate_axis(moby + 0xE0, moby + 0xE0, moby + 0xD0, 0.0f);
-    vec_rotate_axis(moby + 0xC0, moby + 0xC0, moby + 0xD0, 0.0f);
+    vec_rotate_axis(&moby->matrix[2], &moby->matrix[2], &moby->matrix[1], 0.0f);
+    vec_rotate_axis(moby->matrix, moby->matrix, &moby->matrix[1], 0.0f);
     draw_callback_add(energy_bolt_draw, moby);
 }
 /* localdecomp:end func_L04_00355058 */

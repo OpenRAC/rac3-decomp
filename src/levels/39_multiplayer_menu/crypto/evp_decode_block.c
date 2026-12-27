@@ -1,25 +1,16 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 
-typedef struct S_00504410 {
-    u8 pad[0x20];
-    u8 *f20;
-    void (*f24)(void);
-    s32 f28;
-    s32 f2C;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-} S_00504410;
 
 /* localdecomp:start func_L39_005047E8 */
 extern u8 base64_decode_table[];
 
-/* EVP_DecodeBlock: decodes base64 text (whole groups of four characters) into bytes, after
-   skipping leading spaces and dropping trailing whitespace. The table `base64_decode_table` gives each
-   character its 6-bit value or a class code (0xE0 space, 0xF0 newline, 0xF2 end, 0xFF bad).
-   Parameters: output, input, length of the input. Returns the number of bytes written (three per
-   group), or -1 on bad input. */
+/*
+ * Decodes base64 text (whole groups of four characters) into bytes, after skipping leading spaces
+ * and dropping trailing whitespace. The table `base64_decode_table` gives each character its 6-bit
+ * value or a class code (0xE0 space, 0xF0 newline, 0xF2 end, 0xFF bad). Parameters: output, input,
+ * length of the input. Returns the number of bytes written (three per group), or -1 on bad input.
+ */
 s32 EVP_DecodeBlock(u8 *output, u8 *input, s32 length) {
     s32 i, written = 0, value0, value1, value2, value3;
     u64 triple;
@@ -43,7 +34,7 @@ s32 EVP_DecodeBlock(u8 *output, u8 *input, s32 length) {
         if ((value0 & 0x80) || (value1 & 0x80) || (value2 & 0x80) || (value3 & 0x80)) {
             return -1;
         }
-        triple = (((u64)value0 << 18) | ((u64)value1 << 12) | ((u64)value2 << 6) | ((u64)value3));
+        triple = ((value0 << 18) | ((u64)value1 << 12) | (value2 << 6) | (value3));
         *(output++) = (u8)(triple >> 16) & 0xFF;
         *(output++) = (u8)(triple >> 8) & 0xFF;
         *(output++) = (u8)(triple) & 0xFF;
@@ -54,8 +45,11 @@ s32 EVP_DecodeBlock(u8 *output, u8 *input, s32 length) {
 /* localdecomp:end func_L39_005047E8 */
 
 /* localdecomp:start func_L39_00504970 */
-/* EVP_DecodeFinal: Decodes any characters still pending in the context and returns the bytes.
- * Parameters: arg0 the context, arg1 the output, arg2 receives the byte count. Returns 1, or -1 when the pending data is bad. */
+/*
+ * Decodes any characters still pending in the context and returns the bytes. Parameters: arg0 the
+ * context, arg1 the output, arg2 receives the byte count. Returns 1, or -1 when the pending data
+ * is bad.
+ */
 s32 EVP_DecodeFinal(s32 *ctx, s32 out, s32 *outl) {
     s32 r;
 
@@ -76,24 +70,27 @@ s32 EVP_DecodeFinal(s32 *ctx, s32 out, s32 *outl) {
 /* localdecomp:start func_L39_005049D8 */
 typedef struct {
     char pad0[0x88];
-    s32 f88[0x10];
-    s32 fC8[0x10];
+    s32 unk_88[0x10];
+    s32 unk_C8[0x10];
     char pad108[0x80];
-    s32 f188;
+    s32 slot;
 } ErrState;
 
 extern ErrState *ERR_get_state();
 
-/* err_set_file_line: Records a source file and line in the current error entry: stores them in the 16-slot rings of the thread error state (files at +0x88, lines at +0xC8) at the slot after the last error (slot 15 when the top is 0).
- * Parameters: a0 the file name, a1 the line. */
+/*
+ * Records a source file and line in the current error entry: stores them in the 16-slot rings of
+ * the thread error state (files, lines) at the slot after the last error (slot 15 when the top is
+ * 0). Parameters: a0 the file name, a1 the line.
+ */
 void err_set_file_line(s32 file, s32 line) {
     ErrState *state = ERR_get_state();
-    s32 slot = state->f188;
+    s32 slot = state->slot;
 
     if (slot == 0) {
         slot = 15;
     }
-    state->f88[slot] = file;
-    state->fC8[state->f188] = line;
+    state->unk_88[slot] = file;
+    state->unk_C8[state->slot] = line;
 }
 /* localdecomp:end func_L39_005049D8 */

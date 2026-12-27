@@ -2,10 +2,10 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_13.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L13_0047CDC0 */
-typedef struct { s32 f0; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 flag; u8 pad[3]; } E_0047CDC0;
-extern E_0047CDC0 holostar_menu_rows_b[];
+extern MenuRowsRefreshUnlockedVidcomic4ForceableView holostar_menu_rows_b[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 int challenge_mode_active(void);
@@ -16,7 +16,7 @@ void holostar_menu_b_rows_refresh_enabled(void) {
     s32 i;
 
     i = 0;
-    while (holostar_menu_rows_b[i].f0 != 0) {
+    while (holostar_menu_rows_b[i].unk_00 != 0) {
         switch (holostar_menu_rows_b[i].mode) {
         case 0:
             holostar_menu_rows_b[i].flag = (popup_seen_bits[holostar_menu_rows_b[i].c.bit >> 2] & (1 << (holostar_menu_rows_b[i].c.bit & 31))) || challenge_mode_active();

@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/levels/data_08.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l08_001e1d40.h"
+#include "pvars/aquatos.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L08_0039C760 */
 extern f32 vec_distance_squared(void *, void *);
@@ -19,32 +21,32 @@ __asm__(".extern D_L08_001E1D40, 16");
 
 /* Per-frame visuals of the large splitting enemy: ticks its timers, queues its draw callback and
    ground probe when visible, drives a joint layer and pulses its glow color. */
-void splitter_large_visuals(void *moby) {
-    u8 *pvars;
+void splitter_large_visuals(struct Moby *moby) {
+    struct SplitterLargeVars *pvars;
     f32 distance_sq;
     f32 phase;
     u16 frames;
 
-    pvars = *(u8 **)((u8 *)moby + 0x68);
-    timer_tick(pvars + 0x2D0);
-    frames = *(u16 *)((u8 *)moby + 0x96);
+    pvars = moby->pvar;
+    timer_tick(&pvars->timer_2D0);
+    frames = moby->state_time;
     if (frames <= 0xFFFE) {
-        *(u16 *)((u8 *)moby + 0x96) = frames + 1;
+        moby->state_time = frames + 1;
     }
-    if (*(u8 *)((u8 *)moby + 0x31) != 0) {
-        draw_callback2_add((void *) triple_beam_joint_glows_draw, moby);
+    if (moby->in_view != 0) {
+        draw_callback2_add(triple_beam_joint_glows_draw, moby);
     }
-    joint_layer_target_scale_by_flag(moby, 2.5f, pvars + 0x240, 1, 1);
-    if (*(u8 *)((u8 *)moby + 0x31) != 0) {
-        distance_sq = vec_distance_squared(camera_position, (u8 *)moby + 0x10);
+    joint_layer_target_scale_by_flag(moby, 2.5f, pvars->scale, 1, 1);
+    if (moby->in_view != 0) {
+        distance_sq = vec_distance_squared(camera_position, &moby->position);
         if (distance_sq < 576.0f) {
             moby_ground_probe(moby);
-            *(u8 *)((u8 *)moby + 0x6F) = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
-    phase = angle_add(*(f32 *)(pvars + 0x31C), 0.15358898f);
-    *(f32 *)(pvars + 0x31C) = phase;
+    phase = angle_add(pvars->phase, 0.15358898f);
+    pvars->phase = phase;
     phase = fast_sin(phase);
-    *(s32 *)((u8 *)moby + 0x78) = colour_lerp((phase + 1.0f) * 0.5f, 0x8000A0A0, 0x80005050);
+    moby->glow_color = colour_lerp((phase + 1.0f) * 0.5f, 0x8000A0A0, 0x80005050);
 }
 /* localdecomp:end func_L08_0039C760 */

@@ -4,6 +4,7 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_options_screen_start.h"
+#include "structs/pad.h"
 
 /* localdecomp:start func_L39_005E4648 */
 extern s32 mp_tip_box_left;
@@ -75,10 +76,6 @@ void mp_options_screen_start(void) {
 /* localdecomp:end func_L39_005E4648 */
 
 /* localdecomp:start func_L39_005E4A40 */
-typedef struct {
-    u8 pad0[0x1C4];
-    s32 f1C4;
-} MpScreenAdjustPad;
 __asm__(".extern D_001D83A4_sda, 4");
 extern s32 mp_splash_logo_width;
 __asm__(".extern D_001D8384_sda, 4");
@@ -90,7 +87,7 @@ extern s32 mp_weapon_grid_line_bottom;
 __asm__(".extern D_001D83E8_sda, 4");
 extern s32 mp_weapon_grid_line_left;
 __asm__(".extern D_001D5A54_sda, 4");
-extern MpScreenAdjustPad *mp_active_pad;
+extern struct Pad *mp_active_pad;
 __asm__(".extern D_001D8378_sda, 4");
 extern s32 mp_weapon_icon_uv_size;
 extern s32 mp_video_mode_flag;
@@ -101,7 +98,6 @@ extern s32 gui_context_index(void);
 extern u8 *hero_local_get(s32);
 extern s32 popup_update_input(void);
 extern s32 level_custom_gravity_get(void);
-extern s32 text_get(s32);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
 extern s32 popup_open(s32, s32, s32, s32, s32);
 extern void popup_set_buttons(s32, s32);
@@ -115,12 +111,22 @@ extern void list_widget_update_mp(s32, s32);
 extern s32 list_widget_selected_row(s32);
 extern void mp_options_handle_buttons(void *, s32);
 extern void mp_options_refresh_texts(void);
-extern void mp_options_place_slider_knobs(void);
 extern s32 func_L01_00432F50(void);
-extern void func_L01_0041A508(void);
-extern void func_L01_00353C80(void *);
+extern void temp_buffer_flag_clear_level(void);
+extern void tyhrranoid_one_eyed_remove_quiet(void *);
 extern s32 gui_empty_screen_get(void);
 extern void gui_screen_set_next(s32);
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x2534];
+    /* 0x2534 */ s32 unk_2534;
+} MpOptionsScreenStartGuiContextIndex;
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x1CC];
+    /* 0x1CC */ s32 unk_1CC;
+} MpOptionsScreenStartGuiContextIndexUnk2534;
+
 
 /* Update callback of the multiplayer options screen: handles the video mode change with its
    timed confirmation and the screen position adjustment, otherwise runs the option list and
@@ -135,7 +141,7 @@ void mp_options_screen_update(void *screen) {
     s32 dir_y;
     s32 m;
     context = gui_context_index();
-    *(s32 *)(*(s32 *)(hero_local_get(gui_context_index()) + 0x2534) + 0x1CC) = 2;
+    ((MpOptionsScreenStartGuiContextIndexUnk2534 *)((MpOptionsScreenStartGuiContextIndex *)hero_local_get(gui_context_index()))->unk_2534)->unk_1CC = 2;
     switch (context) {
     case 0: list_index = 0; break;
     case 1: list_index = 1; break;
@@ -198,8 +204,8 @@ void mp_options_screen_update(void *screen) {
         if (popup_update_input() == 0) {
             mp_splash_logo_width = 0;
         } else {
-            if (mp_active_pad->f1C4 & 0x8000) dir_x = -1; else { m = mp_active_pad->f1C4 & 0x2000; dir_x = m != 0; }
-            if (mp_active_pad->f1C4 & 0x1000) dir_y = -1; else { m = mp_active_pad->f1C4 & 0x4000; dir_y = m != 0; }
+            if (mp_active_pad->menu_pressed & 0x8000) dir_x = -1; else { m = mp_active_pad->menu_pressed & 0x2000; dir_x = m != 0; }
+            if (mp_active_pad->menu_pressed & 0x1000) dir_y = -1; else { m = mp_active_pad->menu_pressed & 0x4000; dir_y = m != 0; }
             display_position_adjust(dir_x, dir_y, 1);
         }
         break;
@@ -214,8 +220,8 @@ void mp_options_screen_update(void *screen) {
         break;
     }
     if (func_L01_00432F50() != 0) {
-        func_L01_0041A508();
-        func_L01_00353C80(screen);
+        temp_buffer_flag_clear_level();
+        tyhrranoid_one_eyed_remove_quiet(screen);
         if (D_002429AC == 0) {
             gui_screen_set_next(gui_empty_screen_get());
         }

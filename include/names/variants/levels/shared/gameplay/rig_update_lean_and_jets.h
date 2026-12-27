@@ -22,6 +22,10 @@
 #define strip_shot_spawn func_L01_003CE780_003AD418
 #undef camera_set_tilt
 #define camera_set_tilt func_L01_003E8D48_003AF118
+#undef vec_scale_l01
+#define vec_scale_l01 func_L01_0040E3C0
+#undef fast_sin_l01
+#define fast_sin_l01 func_L01_0040E910
 #undef matrix_invert_rotation
 #define matrix_invert_rotation func_L01_0040EE50_003AD010
 #undef class_vtable_get_003ADA68

@@ -5,7 +5,7 @@
 /* localdecomp:start func_L39_004DE940 */
 typedef struct EvpMdCtx {
     s32 method;
-    s32 f4;
+    s32 unk_04;
     s32 state_size;
     s32 state;
 } EvpMdCtx;
@@ -15,7 +15,7 @@ extern void CRYPTO_free(void *);
 extern s32 evp_md_ctx_set_data_size(void *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* evp_md_ctx_new: Allocate a digest context with no method or state and return it or zero. */
+/* Allocate a digest context with no method or state and return it or zero. */
 s32 evp_md_ctx_new(void) {
     void *storage;
     EvpMdCtx *ctx;
@@ -40,16 +40,15 @@ s32 evp_md_ctx_new(void) {
 
 /* localdecomp:start func_L39_004DE9B8 */
 extern void mp_memset(void *, s32, s32);
-extern void CRYPTO_free(void *);
 
 typedef struct EvpMdCtxFreeView_004DE9B8 {
     s32 method;
-    s32 f4;
+    s32 unk_04;
     s32 len;
     void *buf;
 } EvpMdCtxFreeView_004DE9B8;
 
-/* evp_md_ctx_free: Wipe the private digest buffer if allocated and free it and ctx. */
+/* Wipe the private digest buffer if allocated and free it and ctx. */
 void evp_md_ctx_free(EvpMdCtxFreeView_004DE9B8 *ctx) {
     if (ctx->buf != 0) {
         mp_memset(ctx->buf, 0, ctx->len);

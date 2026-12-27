@@ -2,8 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
 
 /* localdecomp:start func_L39_005E94F8 */
 extern void camera_options_screen_start(void);

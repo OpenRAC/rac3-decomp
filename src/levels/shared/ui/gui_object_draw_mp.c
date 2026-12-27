@@ -6,7 +6,7 @@
 
 /* localdecomp:start func_L39_005A9068 */
 typedef struct {
-    s32 x0;
+    s32 unk_00;
     s32 (*fn)(void);
 } GuiDrawHookMp;
 

@@ -2,17 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
-typedef struct {
-    u8 pad0[0x20];
-    void (*f20)(void *, s32, s32);
-    u8 pad24[0x4C - 0x24];
-    void (*f4C)(void *, s32, s32);
-} VT_006AEF20;
-typedef struct {
-    u8 pad0[0x60];
-    VT_006AEF20 *vt;
-} OBJ_006AEF20;
 
 /* localdecomp:start func_L39_006AF318 */
 typedef struct {
@@ -29,14 +22,10 @@ typedef struct {
     u8 pad0[0x60];
     LicenseWidgetMethods *methods;
 } LicenseWidget;
-typedef struct {
-    u8 pad0[0x54];
-    void *policy;
-} LicensePolicyData;
 __asm__(".extern D_L39_0024D760, 16");
-extern LicensePolicyData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern s32 text_get(s32);
-extern void func_L01_0040FDE0(s32);
+extern void font_colour_codes_enable(s32);
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
 extern void mp_menu_set_title(void *, s32);
@@ -52,13 +41,13 @@ extern s32 mp_strlen(u8 *);
 
 /* mp_license_open: (screen) Screen 20 (license agreement). Fetch the license from the lobby and
  * position the text at the top. */
-void mp_license_open(u8 *screen) {
+void mp_license_open(struct MpMainMenuInputItem *screen) {
     LicenseWidget *widget;
     u8 *text;
     s32 len;
     s32 i;
 
-    func_L01_0040FDE0(0);
+    font_colour_codes_enable(0);
     mp_menu_slot_push(0x350000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xFFA));
@@ -70,11 +59,11 @@ void mp_license_open(u8 *screen) {
     mp_menu_scroll_arrow_set(screen, 1, 0.5f, 0.6f, 0.82f, 0.52f, 0x332299DE);
     mp_menu_row_text_set(screen, 0, 0x331465B7, 0.5f, 0.36000004f, 0.48f, 0.78f);
     mp_menu_enter(screen);
-    widget = *(LicenseWidget **)(screen + 0x114);
-    widget->methods->setEditText(*(LicenseWidget **)(screen + 0x114), text_get(0x117C));
-    (*(LicenseWidget **)(screen + 0x114))->methods->setState(*(LicenseWidget **)(screen + 0x114), 2, 0);
-    (*(LicenseWidget **)(screen + 0x114))->methods->setFont(*(LicenseWidget **)(screen + 0x114), 1);
-    text = mp_news_get_licence(mp_lobby_context->policy, 0);
+    widget = screen->widget;
+    widget->methods->setEditText(screen->widget, text_get(0x117C));
+    (*(LicenseWidget **)&screen->widget)->methods->setState(screen->widget, 2, 0);
+    (*(LicenseWidget **)&screen->widget)->methods->setFont(screen->widget, 1);
+    text = mp_news_get_licence(mp_lobby_context->news, 0);
     if (text != 0) {
         len = mp_strlen(text);
         for (i = 0; i < len; i++) {
@@ -84,8 +73,8 @@ void mp_license_open(u8 *screen) {
                 i++;
             }
         }
-        (*(LicenseWidget **)(screen + 0x114))->methods->setContent(*(LicenseWidget **)(screen + 0x114), text);
+        (*(LicenseWidget **)&screen->widget)->methods->setContent(screen->widget, text);
     }
-    *(s32 *)(screen + 0x2A8) = 0;
+    *(s32 *)&screen->unk_2A8 = 0;
 }
 /* localdecomp:end func_L39_006AF318 */

@@ -4,6 +4,11 @@
 #include "names/levels/level_24.h"
 #include "names/levels/qualified.h"
 #include "names/levels/shared.h"
+#include "pvars/insomniac_museum.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
+#include "structs/vehicles_types.h"
+#include "structs/globals_camera.h"
 
 /* localdecomp:start func_L24_0034E6F8 */
 #include "vu0.h"
@@ -46,7 +51,7 @@ extern f32 vehicle_camera_aim_max_step;
 extern f32 vehicle_camera_aim_follow_gain;
 extern f32 vehicle_camera_watch_height;
 extern s32 vehicle_camera_steer_speed;
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern u8 camera_transform_museum[];
 extern vu0_v4 camera_position_insomniac_museum;
 extern void camera_volume_remove(s32, s32);
@@ -67,8 +72,6 @@ extern void *camera_volume_add(s32, s32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 
-typedef union { vu0_q q; vu0_v4 v; } VehicleCameraVector;
-typedef struct { f32 x0; u8 p4[4]; f32 x8; f32 xC; u8 p10[8]; u8 x18; u8 p19; s16 x1A; u8 p1C[2]; u8 x1E; u8 p1F; vu0_q x20; u8 p30[4]; s32 x34; } VehicleCameraVolume;
 
 /* Stores a + b (x, y, z) in d and also returns the sum. */
 /* d = a + b (b loaded first) and the value: the result is stored to d from its VU0 register and returned */
@@ -91,12 +94,12 @@ static __inline__ vu0_q vsubto_q_34E6F8(void *dest, void *a, void *b) {
     return r;
 }
 
-/* Camera of the hover vehicle. It follows the moby at pvars+0x1A0 while that is alive, looks
+/* struct CameraTransform of the hover vehicle. It follows the moby at pvars+0x1A0 while that is alive, looks
    toward the aimed landing point while one is shown, and otherwise keeps a chase camera behind
    the vehicle; a nonzero force resets the scripted camera. */
-void vehicle_camera_update(u8 *moby, s32 force) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    u8 *watched = *(u8 **)(pvars + 0x1A0);
+void vehicle_camera_update(struct Moby *moby, s32 force) {
+    struct VehicleCameraVars *pvars = moby->pvar;
+    u8 *watched = pvars->watched;
     VehicleCameraVector position;
     VehicleCameraVector angles;
     VehicleCameraVector view_dir;
@@ -107,20 +110,20 @@ void vehicle_camera_update(u8 *moby, s32 force) {
     vu0_v4 camera_position;
     f32 heading;
     f32 g;
-    u8 *volume;
+    VehicleCameraUpdateVolume *volume;
 
     if (watched != 0 && watched[0x20] != 0xFE && watched[0x20] != 0xFD) {
-        if (*(s32 *)(pvars + 0x158) != 0) {
-            camera_volume_remove(0, *(s32 *)(pvars + 0x158));
+        if (pvars->volume != 0) {
+            camera_volume_remove(0, pvars->volume);
             force = 1;
-            *(s32 *)(pvars + 0x158) = 0;
-            *(vu0_v4 *)(pvars + 0x190) = *(vu0_v4 *)(pvars + 0x170);
+            pvars->volume = 0;
+            pvars->unk_190 = pvars->unk_170;
         }
         qzero(&position);
         qzero(&angles);
-        position.v = *(vu0_v4 *)(*(u8 **)(pvars + 0x1A0) + 0x10);
+        position.v = ((VehicleCameraVarsWatched *)pvars->watched)->unk_10;
         position.v.z += vehicle_camera_watch_height;
-        angles.v.z = angle_add(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0x140));
+        angles.v.z = angle_add(moby->rotation.z, pvars->angle);
         angles.v.y = 1.5707964f;
         if (force != 0) {
             camera_scripted_set(0, camera_transform_museum, camera_transform_museum + 0x10, 3, 100, 0);
@@ -132,32 +135,32 @@ void vehicle_camera_update(u8 *moby, s32 force) {
         camera_scripted_set_angles(0, &angles);
         return;
     }
-    if (pvars[0x1A4] != 0 && !(*(s32 *)(hero_pad + 0x1A4) & 0x81)) {
-        if (*(s32 *)(pvars + 0x158) != 0) {
-            camera_volume_remove(0, *(s32 *)(pvars + 0x158));
+    if (pvars->unk_1A4 != 0 && !(hero_pad->pressed & 0x81)) {
+        if (pvars->volume != 0) {
+            camera_volume_remove(0, pvars->volume);
             force = 1;
-            *(s32 *)(pvars + 0x158) = 0;
-            *(vu0_v4 *)(pvars + 0x190) = *(vu0_v4 *)(pvars + 0x170);
+            pvars->volume = 0;
+            pvars->unk_190 = pvars->unk_170;
         }
-        vec_sub_ab(&position, pvars + 0x170, pvars + 0x190);
+        vec_sub_ab(&position, &pvars->unk_170, &pvars->unk_190);
         vec_scale((f32 *)&position, &position, vehicle_camera_aim_follow_gain * 1.2f);
         clamp_vector_length(&position, &position, vehicle_camera_aim_max_step * 0.020000001f);
-        vec_add_ba(pvars + 0x190, pvars + 0x190, &position);
+        vec_add_ba(&pvars->unk_190, &pvars->unk_190, &position);
         qzero(&angles);
         qzero(&position);
         qzero(&back_offset);
         qzero(&up_offset);
-        dir_from_angles(&back_offset, -vehicle_camera_aim_back_distance, angle_add(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0x140)),
-                      -*(f32 *)(pvars + 0x148) * vehicle_camera_aim_pitch_scale);
+        dir_from_angles(&back_offset, -vehicle_camera_aim_back_distance, angle_add(moby->rotation.z, pvars->angle),
+                      -pvars->unk_148 * vehicle_camera_aim_pitch_scale);
         if (back_offset.z < -vehicle_camera_aim_height) {
             back_offset.z = -vehicle_camera_aim_height;
         }
         up_offset.z = vehicle_camera_aim_height;
-        vec_add_ab(&y, moby + 0x10, &up_offset);
+        vec_add_ab(&y, &moby->position, &up_offset);
         r.v = position.v = y;
         r.q = vaddto_q_34E6F8(&position, &position, &back_offset);
         vec_set_length(&up_offset, &up_offset, vehicle_camera_aim_look_height);
-        vec_add_ba(&y, pvars + 0x190, &up_offset);
+        vec_add_ba(&y, &pvars->unk_190, &up_offset);
         r.v = view_dir.v = y;
         r.q = vsubto_q_34E6F8(&view_dir, &view_dir, &position);
         particle_spawn_icon(&position, moby, 1, 0x80208020, 0x7F, 5, 0xFF, 1.0f);
@@ -173,30 +176,30 @@ void vehicle_camera_update(u8 *moby, s32 force) {
         camera_scripted_set_angles(0, &angles);
         return;
     }
-    if (*(s32 *)(pvars + 0x158) == 0) {
+    if (pvars->volume == 0) {
         camera_end_current(0, 2);
-        *(s32 *)(pvars + 0x158) = camera_volume_add(0, 5);
-        if (*(s32 *)(pvars + 0x158) == 0) {
+        pvars->volume = camera_volume_add(0, 5);
+        if (pvars->volume == 0) {
             return;
         }
     }
-    (*(VehicleCameraVolume **)(pvars + 0x158))->x0 = vehicle_camera_volume_distance;
-    (*(VehicleCameraVolume **)(pvars + 0x158))->x34 = vehicle_camera_steer_speed;
-    (*(VehicleCameraVolume **)(pvars + 0x158))->x1E = 1;
-    (*(VehicleCameraVolume **)(pvars + 0x158))->x18 = 1;
-    (*(VehicleCameraVolume **)(pvars + 0x158))->x1A = 1;
-    (*(VehicleCameraVolume **)(pvars + 0x158))->x8 = vehicle_camera_volume_look_height;
-    (*(VehicleCameraVolume **)(pvars + 0x158))->xC = vehicle_camera_volume_tilt;
-    heading = angle_add(angle_add(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0x140)),
-                      *(f32 *)(pvars + 0x144) * (vehicle_camera_turn_yaw_scale * 1.2f));
+    ((VehicleCameraVolume *)pvars->volume)->unk_00 = vehicle_camera_volume_distance;
+    ((VehicleCameraVolume *)pvars->volume)->unk_34 = vehicle_camera_steer_speed;
+    ((VehicleCameraVolume *)pvars->volume)->unk_1E = 1;
+    ((VehicleCameraVolume *)pvars->volume)->unk_18 = 1;
+    ((VehicleCameraVolume *)pvars->volume)->unk_1A = 1;
+    ((VehicleCameraVolume *)pvars->volume)->unk_08 = vehicle_camera_volume_look_height;
+    ((VehicleCameraVolume *)pvars->volume)->unk_0C = vehicle_camera_volume_tilt;
+    heading = angle_add(angle_add(moby->rotation.z, pvars->angle),
+                      pvars->unk_144 * (vehicle_camera_turn_yaw_scale * 1.2f));
     position.v.x = fast_cos(heading) * vehicle_camera_distance;
     g = fast_sin(heading);
     vec_copy(&camera_position, &camera_position_insomniac_museum);
     position.v.y = g * vehicle_camera_distance;
     position.v.z = 0.0f;
-    angles.q = vaddto_q_34E6F8(&position, &position, moby + 0x10);
-    volume = *(u8 **)(pvars + 0x158);
+    angles.q = vaddto_q_34E6F8(&position, &position, &moby->position);
+    volume = (u8 *)pvars->volume;
     vec_sub_ab(&view_dir, &position, &camera_position);
-    *(VehicleCameraVector *)(volume + 0x20) = angles = view_dir;
+    *(VehicleCameraVector *)&volume->unk_20 = angles = view_dir;
 }
 /* localdecomp:end func_L24_0034E6F8 */

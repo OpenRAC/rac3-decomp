@@ -4,40 +4,36 @@
 
 #undef overlay_message_id_003E2258
 #define overlay_message_id_003E2258 D_001D4CE8_003E2258
-#undef overlay_message_flags_003E2258
-#define overlay_message_flags_003E2258 D_001D4CEC_003E2258
-#undef pad_player_003E2258
-#define pad_player_003E2258 D_001D52FC_003E2258
-#undef level_current_003E2258
-#define level_current_003E2258 D_001D545C_003E2258
-#undef display_wide_buffer_enabled_003DCD08
-#define display_wide_buffer_enabled_003DCD08 D_001D5520_003DCD08
-#undef display_wide_buffer_enabled_003E2258
-#define display_wide_buffer_enabled_003E2258 D_001D5520_003E2258
+#undef overlay_message_flags
+#define overlay_message_flags D_001D4CEC_003E2258
+#undef pad_player
+#define pad_player D_001D52FC_003E2258
+#undef level_current
+#define level_current D_001D545C_003E2258
+#undef display_wide_buffer_enabled
+#define display_wide_buffer_enabled D_001D5520_003E2258
 #undef game_mode_pending_003E2258
 #define game_mode_pending_003E2258 D_001D5B90_003E2258
 #undef front_end_active_003E2258
 #define front_end_active_003E2258 D_001D5BDC_003E2258
-#undef camera_roll_speed_003E38F8
-#define camera_roll_speed_003E38F8 D_001D94CC_003E38F8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef camera_roll_speed
+#define camera_roll_speed D_001D94CC_003E38F8
 #undef frame_time_fraction
 #define frame_time_fraction D_001D9D0C_003E3AB0
 #undef front_frame_draw_time
 #define front_frame_draw_time D_001D9D10_003E3AB0
-#undef visibility_fallback_mode_003E2258
-#define visibility_fallback_mode_003E2258 D_001D9D50_003E2258
-#undef front_occlusion_mode_003E2258
-#define front_occlusion_mode_003E2258 D_001D9D54_003E2258
+#undef visibility_fallback_mode
+#define visibility_fallback_mode D_001D9D50_003E2258
+#undef front_occlusion_mode
+#define front_occlusion_mode D_001D9D54_003E2258
 #undef camera_focus_point_003E2258
 #define camera_focus_point_003E2258 D_001D9E10_003E2258
 #undef save_card_is_load_003E2258
 #define save_card_is_load_003E2258 D_001D9FA0_003E2258
-#undef moby_array_begin_003E2258
-#define moby_array_begin_003E2258 D_001DA49C_003E2258
-#undef moby_array_end_003E2258
-#define moby_array_end_003E2258 D_001DA4A0_003E2258
+#undef moby_array_begin
+#define moby_array_begin D_001DA49C_003E2258
+#undef moby_array_end
+#define moby_array_end D_001DA4A0_003E2258
 #undef front_published_camera_003E2258
 #define front_published_camera_003E2258 D_00222400_003E2258
 #undef front_published_camera_003E37B0
@@ -46,18 +42,12 @@
 #define front_published_camera_003E39F0 D_00222400_003E39F0
 #undef camera_matrix_003E38F8
 #define camera_matrix_003E38F8 D_00222420_003E38F8
-#undef overlay_state_003DCD08
-#define overlay_state_003DCD08 D_00306D00_003DCD08
 #undef overlay_state_003E1418
 #define overlay_state_003E1418 D_00306D00_003E1418
 #undef memory_card_state
-#define memory_card_state D_142430
-#undef memory_card_state_003E2258
-#define memory_card_state_003E2258 D_142430_003E2258
+#define memory_card_state D_142430_003E2258
 #undef help_slots
-#define help_slots D_1A7E18
-#undef help_slots_003E2258
-#define help_slots_003E2258 D_1A7E18_003E2258
+#define help_slots D_1A7E18_003E2258
 #undef matrix_multiply_003E38F8
 #define matrix_multiply_003E38F8 func_0038D5F0_003E38F8
 #undef front_mat3_from_quat_003E38F8
@@ -68,5 +58,7 @@
 #define libc_sprintf func_11B2E8
 #undef libc_strlen
 #define libc_strlen func_11B868
+#undef str_copy_n
+#define str_copy_n func_11BB58
 
 #endif

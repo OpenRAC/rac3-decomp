@@ -3,8 +3,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
 
-typedef struct { int a, b, c; } T;
 
 /* declared by functions of L39_0067A788.c, which this file was cut from */
 void font_get_line_metrics_forward_level(s32);
@@ -17,27 +19,21 @@ extern int mp_change_thread_priority(int arg0, int arg1);
 extern void dnas_shutdown(void);
 
 /* localdecomp:start func_L39_0067ABC8 */
-typedef struct { s32 type; s32 code; s32 c; s32 d; } MpDnasStatus;
-typedef struct { u8 pad[0x1C4]; s32 pad_held; } MpDnasScreenPad;
-typedef struct { s32 a; void *b; s32 c; void *d; s32 e; } DnasInitConfig;
-typedef struct { s32 a; s32 b; } DnasInitTimeout;
-typedef struct { s32 status; void (*func)(void); void *stack; s32 size; void *gp; s32 prio; } MpThreadParams;
 
 extern s32 mp_pending_game_mode;
 extern u8 mp_menu_transition_pending;
 extern f32 mp_menu_transition_time;
 extern s32 mp_menu_fade_colour;
 extern s32 mp_dnas_screen_next_state;
-extern MpDnasStatus mp_dnas_status __attribute__((section(".sdata")));
-extern MpDnasStatus mp_dnas_last_status __attribute__((section(".sdata")));
+extern MpDnasScreenUpdateMpDnasStatus mp_dnas_status __attribute__((section(".sdata")));
+extern MpDnasScreenUpdateMpDnasStatus mp_dnas_last_status __attribute__((section(".sdata")));
 extern s32 mp_dnas_error_code;
 extern void *mp_dnas_proxy_host;
 extern s32 mp_dnas_name_wait_frames;
-typedef struct { s32 magic; void *a; void *b; } DnasAuthRequest;
-extern DnasAuthRequest mp_dnas_auth_request __attribute__((section(".sdata")));
+extern struct MpDnasAuthRequest mp_dnas_auth_request __attribute__((section(".sdata")));
 extern u8 D_L39_00240510[0x20] __attribute__((section(".sdata")));
 extern s32 D_L39_00240530[8] __attribute__((section(".sdata")));
-extern MpDnasScreenPad *mp_active_pad;
+extern struct Pad *mp_active_pad;
 extern s32 mp_menu_entry_mode;
 extern u8 mp_dnas_error_record[];
 extern u8 mp_dnas_name_thread_stack[];
@@ -83,7 +79,7 @@ extern void level_hook_clear(s32);
 extern void mp_delay_thread_us(s32);
 extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 gui_element_set_font(s32, s32);
-extern s32 func_L01_00518670(s32, s32, s32);
+extern s32 gui_container_set_flags_l01(s32, s32, s32);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_text(s32, s32);
@@ -148,7 +144,7 @@ void mp_dnas_screen_update(void) {
         init_params.a = 1;
         init_params.e = 0x10000;
         init_params.c = 8;
-        init_params.d = mp_dnas_init_data;
+        init_params.mp_dnas_work_area = mp_dnas_init_data;
         init_params.b = &mp_dnas_init_id;
         mp_memset(&init_options, 0, 8);
         init_options.a = 0x3C;
@@ -188,8 +184,8 @@ void mp_dnas_screen_update(void) {
         s32 result;
 
         mp_dnas_auth_request.magic = 0x3C3360AB;
-        mp_dnas_auth_request.a = D_L39_00240510;
-        mp_dnas_auth_request.b = D_L39_00240530;
+        mp_dnas_auth_request.unk_04 = D_L39_00240510;
+        mp_dnas_auth_request.unk_08 = D_L39_00240530;
         D_L39_00240530[0] = 0;
         result = dnas_auth(&mp_dnas_auth_request);
         if (result < 0) {
@@ -225,7 +221,7 @@ void mp_dnas_screen_update(void) {
             }
         }
         mp_dnas_last_status = mp_dnas_status;
-        if (mp_dnas_screen_state == 3 && (mp_active_pad->pad_held & 0x10)) {
+        if (mp_dnas_screen_state == 3 && (mp_active_pad->menu_pressed & 0x10)) {
             level_sound_play_mp(0x17, 0, 0);
             result = dnas_abort();
             if (result < 0) {
@@ -287,7 +283,7 @@ void mp_dnas_screen_update(void) {
     case 4: {
         s32 pressed;
 
-        pressed = mp_active_pad->pad_held;
+        pressed = mp_active_pad->menu_pressed;
         if (pressed & 0x40) {
             level_sound_play_mp(4, 0, 0);
             mp_dnas_screen_state = mp_dnas_screen_next_state;
@@ -340,7 +336,7 @@ void mp_dnas_screen_update(void) {
         if (mp_dnas_name_wait_frames <= 0 || mp_login_name) {
             mp_dnas_screen_state = 13;
         }
-        if (mp_active_pad->pad_held & 0x10) {
+        if (mp_active_pad->menu_pressed & 0x10) {
             level_sound_play_mp(0x17, 0, 0);
             mp_dnas_screen_state = 6;
             mp_dnas_screen_next_state = 12;
@@ -371,7 +367,7 @@ void mp_dnas_screen_update(void) {
         gui_element_set_flags(0x460008, 1, 1);
         gui_element_set_colour(0x460008, 0xAFAFAFAF);
         gui_element_set_flags(0x460004, 1, 1);
-        func_L01_00518670(0x460004, 1, 0);
+        gui_container_set_flags_l01(0x460004, 1, 0);
         gui_element_set_position(0x460004, 0.5f, 0.275f);
         gui_element_set_size(0x460004, 0.8f, 0.2f);
         gui_element_set_text(0x460004, text_get(0x11AD));
@@ -381,7 +377,7 @@ void mp_dnas_screen_update(void) {
         gui_element_set_size(0x460007, 0.8f, 0.2f);
         gui_element_set_text(0x460007, text_get(0x1259));
         gui_element_set_colour(0x460007, colour_lerp(0x8066CCFF, 0, 0.5f));
-        func_L01_00518670(0x460007, 1, 0);
+        gui_container_set_flags_l01(0x460007, 1, 0);
         gui_l01_element_set_alignment(0x460007, 3, 1);
         break;
     case 10:
@@ -395,18 +391,18 @@ void mp_dnas_screen_update(void) {
         gui_element_set_flags(0x460008, 1, 1);
         gui_element_set_colour(0x460008, 0x803040AF);
         gui_element_set_flags(0x460004, 1, 1);
-        func_L01_00518670(0x460004, 1, 0);
+        gui_container_set_flags_l01(0x460004, 1, 0);
         gui_element_set_position(0x460004, 0.5f, 0.275f);
         gui_element_set_size(0x460004, 0.8f, 0.2f);
         gui_element_set_text(0x460004, (s32)mp_dnas_error_record);
         gui_element_set_flags(0x460005, 1, 1);
-        func_L01_00518670(0x460005, 0, 0);
+        gui_container_set_flags_l01(0x460005, 0, 0);
         gui_element_set_font(0x460005, 1);
         gui_element_set_position(0x460005, 0.5f, 0.4f);
         gui_element_set_size(0x460005, 0.8f, 0.3f);
         gui_element_set_text(0x460005, (s32)(mp_dnas_error_record + 0x50));
         gui_element_set_flags(0x460006, 1, 1);
-        func_L01_00518670(0x460006, 1, 0);
+        gui_container_set_flags_l01(0x460006, 1, 0);
         gui_element_set_position(0x460006, 0.5f, 0.8f);
         gui_element_set_size(0x460006, 0.8f, 0.2f);
         gui_element_set_text(0x460006, (s32)(mp_dnas_error_record + 0xF0));
@@ -416,21 +412,21 @@ void mp_dnas_screen_update(void) {
         gui_element_set_size(0x460007, 0.8f, 0.2f);
         gui_element_set_text(0x460007, text_get(0x1259));
         gui_element_set_colour(0x460007, colour_lerp(0x8066CCFF, 0, 0.5f));
-        func_L01_00518670(0x460007, 1, 0);
+        gui_container_set_flags_l01(0x460007, 1, 0);
         gui_l01_element_set_alignment(0x460007, 3, 1);
         gui_element_set_flags(0x46000F, 1, 1);
         break;
     case 5:
         gui_element_set_flags(0x460004, 1, 1);
-        func_L01_00518670(0x460004, 1, 0);
+        gui_container_set_flags_l01(0x460004, 1, 0);
         gui_element_set_position(0x460004, 0.5f, 0.25f);
         gui_element_set_size(0x460004, 0.8f, 0.2f);
         gui_element_set_text(0x460004, text_get(0x11AF));
-        func_L01_00518670(0x460006, 0, 0);
+        gui_container_set_flags_l01(0x460006, 0, 0);
         gui_element_set_flags(0x460010, 1, 0);
         break;
     case 6:
-        func_L01_00518670(0x460004, 1, 0);
+        gui_container_set_flags_l01(0x460004, 1, 0);
         gui_element_set_flags(0x460004, 1, 1);
         gui_element_set_position(0x460004, 0.5f, 0.25f);
         gui_element_set_size(0x460004, 0.8f, 0.2f);
@@ -442,10 +438,10 @@ void mp_dnas_screen_update(void) {
         gui_element_set_position(0x460004, 0.15f, 0.2f);
         gui_element_set_size(0x460004, 0.8f, 0.2f);
         gui_l01_element_set_alignment(0x460004, 1, 3);
-        func_L01_00518670(0x460004, 0, 1);
+        gui_container_set_flags_l01(0x460004, 0, 1);
         gui_element_set_text(0x460004, text_get(0x11B0));
         gui_element_set_flags(0x460005, 1, 1);
-        func_L01_00518670(0x460005, 1, 1);
+        gui_container_set_flags_l01(0x460005, 1, 1);
         gui_element_set_position(0x460005, 0.5f, 0.3f);
         gui_element_set_size(0x460005, 0.8f, 0.2f);
         gui_element_set_font(0x460005, 1);

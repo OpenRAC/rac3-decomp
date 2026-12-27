@@ -6,7 +6,5 @@
 #define gfx_display_x_00391408 D_001D4D08_00391408
 #undef gfx_display_y_00391408
 #define gfx_display_y_00391408 D_001D4D0C_00391408
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

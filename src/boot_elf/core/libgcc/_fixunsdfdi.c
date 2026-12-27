@@ -1,3 +1,4 @@
+#include "names/boot_elf.h"
 /* boot_elf: libgcc, L_fixunsdfdi module (__fixunsdfdi), then linker fill and
    a dead-stripped function's last word (func_0012783C). From GCC 2.95.2's
    gcc/libgcc2.c, built the way Sony's prebuilt libgcc.a was: with Sony's ee-
@@ -45,7 +46,7 @@ Boston, MA 02111-1307, USA.  */
 #define HIGH_WORD_COEFF (((UDItype) 1) << WORD_SIZE)
 
 /* __fixunsdfdi */
-DItype func_00127750 (DFtype a)
+DItype fixunsdfdi (DFtype a)
 {
   DFtype b;
   UDItype v;

@@ -3,11 +3,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_005D6508 */
 __asm__(".extern D_L39_002412DC, 16");
-typedef struct { u8 p0[4]; s32 f4; } MpGuiManagerHeader;
-extern MpGuiManagerHeader mp_gui_manager __attribute__((section(".data")));
+extern CardScreenRecheckGuiManager mp_gui_manager __attribute__((section(".data")));
 extern u8 mp_gui_pool_small_memory[];
 extern u8 mp_gui_pool_large_memory[];
 extern s32 current_level_mp;
@@ -40,7 +41,7 @@ s32 mp_gui_setup(void) {
     gui_handlers_register();
     gui_screen_metrics_setup(1);
     gui_manager_init();
-    if (mp_gui_manager.f4 != 0) {
+    if (mp_gui_manager.unk_04 != 0) {
         obj = &mp_gui_manager;
     } else {
         obj = gui_manager_init();

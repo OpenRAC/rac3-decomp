@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_composite_screen_texture */
@@ -13,9 +10,10 @@ extern s32 mp_effect_width;
 extern s32 mp_effect_height;
 extern s32 mp_screen_left_fixed_00290610;
 extern s32 mp_screen_top_fixed_00290610;
-/* mp_composite_screen_texture: Append a full-screen composite from the source address and
-   dimensions. The two mode switches select the blend equation and fixedAlpha supplies its fixed
-   factor. */
+/*
+ * Append a full-screen composite from the source address and dimensions. The two mode switches
+ * select the blend equation and fixedAlpha supplies its fixed factor.
+ */
 void mp_composite_screen_texture(u8 **cursor, s32 source, s32 width, s32 height, s32 additive, s32 interpolate, s32 fixedAlpha) {
     long **packet = (long **)cursor;
     s32 widthLog2, heightLog2, blendB, blendC, blendD;
@@ -43,7 +41,7 @@ void mp_composite_screen_texture(u8 **cursor, s32 source, s32 width, s32 height,
     }
     *(*packet)++ = 0x4000000000000001UL;
     *(*packet)++ = 0xEEEE;
-    *(*packet)++ = ((long)blendB << 2) | ((long)blendC << 4) | ((long)blendD << 6) | ((long)fixedAlpha << 32);
+    *(*packet)++ = (blendB << 2) | ((long)blendC << 4) | (blendD << 6) | ((long)fixedAlpha << 32);
     *(*packet)++ = 0x42;
     *(*packet)++ = 5;
     *(*packet)++ = 8;

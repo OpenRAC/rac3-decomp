@@ -1,37 +1,49 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_effects.h"
+#include "structs/moby.h"
+#include "vu0.h"
+#include "structs/shared_effects_records.h"
 
 /* localdecomp:start func_L40_003DA8D8 */
-typedef int u128_003DA8D8 __attribute__((mode(TI)));
 
 extern u8 *particle_spawn_follow_sparkle(u8 *a0, s32 a1, s32 a2, s32 a3);
 
-/* glow_sparkle_set: sets sparkle number slot_index of a glow moby: the first time it starts a follow sparkle (particle_spawn_follow_sparkle) at position and fills its colour,
- * by the team byte pVar +0x43; later calls move it and add 4 to its byte +8. The four slot pointers sit at pVar +0x30.
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ vu0_q unk_10;
+} GlowSparkleSetSlotView;
+
+
+/*
+ * Sets sparkle number slot_index of a glow moby: the first time it starts a follow sparkle
+ * (particle_spawn_follow_sparkle) at position and fills its colour, by the team byte pVar +0x43;
+ * later calls move it and add 4 to its byte +8. The four slot pointers sit at pVar +0x30.
  * @param moby the glow moby
  * @param position where the sparkle goes
- * @param slot_index 0..3 */
-void glow_sparkle_set(u8 *moby, u128_003DA8D8 *position, s32 slot_index) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 **slots = (u8 **)(vars + 0x30);
+ * @param slot_index 0..3.
+ */
+void glow_sparkle_set(struct Moby *moby, vu0_q *position, s32 slot_index) {
+    struct OrbTrailVars *vars = moby->pvar;
+    u8 **slots = (u8 **)vars->slot;
     u8 **slot = &slots[slot_index];
 
     if (*slot == 0) {
-        u8 *o = particle_spawn_follow_sparkle((u8 *)position, 0, 1, 0);
-        *slot = o;
+        struct GlowSparkleSetRecord *o = (struct GlowSparkleSetRecord *)particle_spawn_follow_sparkle((u8 *)position, 0, 1, 0);
+        *slot = (u8 *)o;
         if (o != 0) {
-            o += 0x20;
-            *(s32 *)(o + 0xC) = 0;
-            *(f32 *)(o + 0x8) = 0.25f;
-            *(f32 *)(*slot + 0xC) = 60000.0f;
-            if (vars[0x43] != 0) {
-                *(u32 *)(*slot + 4) = 0x7F003F7F;
+            o += 2;
+            o->unk_0C = 0;
+            o->unk_08 = 0.25f;
+            ((struct GlowSparkleSetSlot *)*slot)->unk_0C = 60000.0f;
+            if (vars->unk_43 != 0) {
+                ((struct GlowSparkleSetSlot *)*slot)->unk_04 = 0x7F003F7F;
             } else {
-                *(u32 *)(*slot + 4) = 0x7F7F4040;
+                ((struct GlowSparkleSetSlot *)*slot)->unk_04 = 0x7F7F4040;
             }
         }
     } else {
-        *(u128_003DA8D8 *)(*slot + 0x10) = *position;
+        ((GlowSparkleSetSlotView *)(*slot))->unk_10 = *position;
         (*slot)[8] += 4;
     }
 }

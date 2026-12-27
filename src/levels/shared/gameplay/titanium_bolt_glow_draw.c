@@ -4,6 +4,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -12,35 +16,15 @@ typedef struct {
     f32 spin_z;
     f32 spin_y;
     f32 spin_x;
-} TitaniumBoltSpinVars;
-typedef struct {
-    u8 pad0[0x24];
-    f32 f24;
-} TitaniumBoltClass;
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x20 - 0x1C];
-    u8 b20;
-    u8 pad2[0x24 - 0x21];
-    TitaniumBoltClass *cls;
-    u8 pad3[0x2C - 0x28];
-    f32 f2C;
-    u8 pad4[0x68 - 0x30];
-    TitaniumBoltSpinVars *st;
-    u8 pad5[0xF0 - 0x6C];
-    f32 fF0;
-    f32 fF4;
-    f32 fF8;
-    f32 fFC;
-} TitaniumBoltMoby;
+} TitaniumBoltGlowDrawTitaniumBoltSpinVars;
 
-typedef int Q_326878 __attribute__((mode(TI)));
-typedef union { Q_326878 whole; float f[4]; } Vec_326878;
-typedef struct { unsigned char prefix[0x80]; Vec_326878 position; unsigned char unused90[8]; float heading; } TitaniumBoltCameraHero;
+typedef union {
+    vu0_q whole;
+    float f[4];
+} Vec;
 
 /* localdecomp:start func_L02_00326430 */
-extern void titanium_bolt_spawn_sparkles(TitaniumBoltMoby *a0);
+extern void titanium_bolt_spawn_sparkles(struct Moby *a0);
 extern float titanium_bolt_scale;
 extern float titanium_bolt_hover_height;
 extern float titanium_bolt_bob_amplitude;
@@ -54,22 +38,22 @@ __asm__(".extern D_L02_001DC91C, 4");
 extern float fast_sin(float);
 extern float angle_add(float, float);
 extern int rand_below(int);
-extern void titanium_bolt_glow_draw(TitaniumBoltMoby *);
+extern void titanium_bolt_glow_draw(struct Moby *);
 
 /* Animates the bolt for one frame: scales it from its class, and in state 1 bobs it up and down
    and spins it. It then draws the glow and now and then spawns sparkles. */
-void titanium_bolt_animate(TitaniumBoltMoby *moby)
+void titanium_bolt_animate(struct Moby *moby)
 {
-    TitaniumBoltSpinVars *pvars = moby->st;
+    TitaniumBoltGlowDrawTitaniumBoltSpinVars *pvars = moby->pvar;
     float wave;
-    moby->f2C = moby->cls->f24 * titanium_bolt_scale;
-    if (moby->b20 == 1) {
-        wave = fast_sin(moby->fFC);
-        moby->f18 = pvars->base_z + titanium_bolt_hover_height + titanium_bolt_bob_amplitude * wave;
-        moby->fF0 = angle_add(moby->fF0, pvars->spin_x);
-        moby->fF4 = angle_add(moby->fF4, pvars->spin_y);
-        moby->fF8 = angle_add(moby->fF8, pvars->spin_z);
-        moby->fFC = angle_add(moby->fFC, titanium_bolt_bob_speed * 0.017453292f * 0.020000001f);
+    moby->scale = ((TitaniumBoltClass *)moby->pclass)->unk_24 * titanium_bolt_scale;
+    if (moby->state == 1) {
+        wave = fast_sin(moby->rotation.w);
+        moby->position.z = pvars->base_z + titanium_bolt_hover_height + titanium_bolt_bob_amplitude * wave;
+        moby->rotation.x = angle_add(moby->rotation.x, pvars->spin_x);
+        moby->rotation.y = angle_add(moby->rotation.y, pvars->spin_y);
+        moby->rotation.z = angle_add(moby->rotation.z, pvars->spin_z);
+        moby->rotation.w = angle_add(moby->rotation.w, titanium_bolt_bob_speed * 0.017453292f * 0.020000001f);
     }
     titanium_bolt_glow_draw(moby);
     if (rand_below(titanium_bolt_sparkle_odds) == 0)
@@ -80,8 +64,8 @@ void titanium_bolt_animate(TitaniumBoltMoby *moby)
 /* localdecomp:start func_L02_00326520 */
 /* Sets up the four glow layers of the bolt in its pvars: a random rotation, a rotation speed, a
    staggered pulse timer and a size for each. */
-void titanium_bolt_glow_init(unsigned char *moby) {
-    unsigned char *pvars = *(unsigned char **)(moby + 0x68);
+void titanium_bolt_glow_init(struct Moby *moby) {
+    struct TitaniumBoltGlowVars *pvars = moby->pvar;
     float *rotation;
     int *pulse_timer;
     int timer_start;
@@ -89,38 +73,43 @@ void titanium_bolt_glow_init(unsigned char *moby) {
     int divisor;
 
     i = 3;
-    rotation = (float *)(pvars + 0x20);
+    rotation = (float *)&pvars->unk_00[32];
     do {
         for (; i >= 0; i--) {
             *rotation++ = (float)rand_below(0xFF);
         }
     } while (0);
-    *(float *)(pvars + 0x30) = -1.0f;
-    *(float *)(pvars + 0x34) = -2.25f;
-    *(float *)(pvars + 0x38) = 1.25f;
-    *(float *)(pvars + 0x3C) = 2.5f;
+    pvars->unk_30 = -1.0f;
+    pvars->unk_34 = -2.25f;
+    pvars->unk_38 = 1.25f;
+    pvars->unk_3C = 2.5f;
     divisor = 6;
-    pulse_timer = (int *)(pvars + 0x40);
+    pulse_timer = (int *)pvars->unk_40;
     timer_start = 0x13D;
     i = 3;
     for (; i >= 0; i--) {
         *pulse_timer++ = timer_start / divisor;
         timer_start += 0x140;
     }
-    *(float *)(pvars + 0x50) = 2.5f;
-    *(float *)(pvars + 0x54) = 3.0f;
-    *(float *)(pvars + 0x58) = 3.0f;
-    *(float *)(pvars + 0x5C) = 2.5f;
+    pvars->unk_50 = 2.5f;
+    pvars->unk_54 = 3.0f;
+    pvars->unk_58 = 3.0f;
+    pvars->unk_5C = 2.5f;
 }
 /* localdecomp:end func_L02_00326520 */
 
 /* localdecomp:start func_L02_00326600 */
 #include "vu0.h"
 
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_326600;
-typedef struct { u8 p0[0x20]; f32 rotation[4]; f32 rotation_speed[4]; s32 pulse_timer[4]; f32 size[4]; } TitaniumBoltGlowVars;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x20];
+    /* 0x20 */ f32 rotation[4];
+    /* 0x30 */ f32 rotation_speed[4];
+    /* 0x40 */ s32 pulse_timer[4];
+    /* 0x50 */ f32 size[4];
+} TitaniumBoltGlowVars;
 
-extern V4_326600 camera_position;
+extern vu0_v4 camera_position;
 extern s32 titanium_bolt_glow_colour_a;
 __asm__(".extern D_L02_001DC90C, 4");
 extern s32 titanium_bolt_glow_colour_b;
@@ -140,17 +129,17 @@ extern void particle_spawn_still(void *, s32, s32, s32, s32, s32, s32, s32, f32)
 /* Draws the bolt's four glow sprites on a line pointing away from the camera, turning each one
    and pulsing its color between two values. Outside state 1 the glow shrinks as the moby's
    animation advances. */
-void titanium_bolt_glow_draw(TitaniumBoltMoby *moby) {
-    V4_326600 glow_pos;
-    V4_326600 center;
-    V4_326600 glow_step;
+void titanium_bolt_glow_draw(struct Moby *moby) {
+    vu0_v4 glow_pos;
+    vu0_v4 center;
+    vu0_v4 glow_step;
     TitaniumBoltGlowVars *pvars;
     f32 size_scale;
     s32 i;
 
     size_scale = 1.0f;
-    pvars = (TitaniumBoltGlowVars *)moby->st;
-    if (moby->b20 == 1) {
+    pvars = moby->pvar;
+    if (moby->state == 1) {
         vec_scale(&center, moby, 0.0009765625f);
     } else {
         moby_point_position(moby, 0, &center);
@@ -183,43 +172,42 @@ void titanium_bolt_glow_draw(TitaniumBoltMoby *moby) {
 /* localdecomp:start func_L02_00326878 */
 #include "vu0.h"
 
-extern float moby_anim_frame_number(void *);
 extern float angle_sub(float, float);
 extern float fast_cos(float);
 extern void vec3_lerp(void *, void *, void *, float);
 extern void camera_scripted_set_position(int, void *), camera_scripted_set_angles(int, void *);
 
-extern TitaniumBoltCameraHero hero;
+extern struct Hero hero;
 extern char *cuboids __attribute__((section(".sdata")));
 
 /* Places the scripted camera for the collection sequence. With two cuboids set in the pvars it
    interpolates between them as the animation plays; otherwise it looks back at the hero from 5
    units away, swinging slightly. */
-void titanium_bolt_camera_update(TitaniumBoltMoby *moby)
+void titanium_bolt_camera_update(struct Moby *moby)
 {
-    char *object = (char *)moby;
-    int *pvars = *(int **)(object + 0x68);
-    Vec_326878 position, rotation, start_angles, end_angles;
+    struct Moby *object = moby;
+    int *pvars = object->pvar;
+    Vec position, rotation, start_angles, end_angles;
     float progress, heading, frame;
-    if (*(unsigned char *)(object + 0x42) == 1)
+    if (object->prev_seq == 1)
         frame = moby_anim_frame_number(object);
     else
         frame = 170.0f;
     progress = frame / 170.0f;
     if (pvars[1] == -1 || pvars[2] == -1) {
-        heading = angle_add(progress * 0.6981316804885864f - 0.3490658402442932f, hero.heading);
+        heading = angle_add(progress * 0.6981316804885864f - 0.3490658402442932f, hero.rot.z);
         position.f[0] = fast_cos(heading) * 5.0f;
         position.f[1] = fast_sin(heading) * 5.0f;
         position.f[2] = 0;
-        vec_add_ab(&position, &position, &hero.position);
+        vec_add_ab(&position, &position, &hero.pos);
         position.f[2] += 1.0f;
         qzero(&rotation);
         rotation.f[2] = angle_add(heading, 3.141590118408203125f);
         rotation.f[1] = progress * -0.17000000178813934326f;
     } else {
         vec3_lerp(&position, cuboids + pvars[1] * 0x80 + 0x30, cuboids + pvars[2] * 0x80 + 0x30, progress);
-        start_angles.whole = ((Vec_326878 *)(cuboids + pvars[1] * 0x80 + 0x70))->whole;
-        end_angles.whole = ((Vec_326878 *)(cuboids + pvars[2] * 0x80 + 0x70))->whole;
+        start_angles.whole = ((Vec *)(cuboids + pvars[1] * 0x80 + 0x70))->whole;
+        end_angles.whole = ((Vec *)(cuboids + pvars[2] * 0x80 + 0x70))->whole;
         rotation.f[2] = angle_add(angle_sub(end_angles.f[2], start_angles.f[2]) * progress, start_angles.f[2]);
         rotation.f[1] = angle_add(angle_sub(end_angles.f[1], start_angles.f[1]) * progress, start_angles.f[1]);
         rotation.f[0] = angle_add(angle_sub(end_angles.f[0], start_angles.f[0]) * progress, start_angles.f[0]);
@@ -231,8 +219,6 @@ void titanium_bolt_camera_update(TitaniumBoltMoby *moby)
 
 /* localdecomp:start func_L02_00326A80 */
 #include "vu0.h"
-extern void vec_scale(void *, void *, float);
-extern void moby_point_position(void *, int, void *);
 extern void vec_random_direction_length(void *, float, float);
 extern void particle_spawn_drift(void *, void *, s32, f32, s32, s32, s32, s32, s32);
 extern float D_001A4CC8 __attribute__((section(".data")));
@@ -257,12 +243,12 @@ __asm__(".extern D_L02_001DC944, 4");
 
 /* Spawns four sparkle particles at the bolt: one with a random velocity and three more that each
    add some jitter to it. Outside state 1 nothing spawns below the height in D_001A4CC8. */
-void titanium_bolt_spawn_sparkles(TitaniumBoltMoby *moby)
+void titanium_bolt_spawn_sparkles(struct Moby *moby)
 {
     vu0_v4 center, velocity, jitter;
     int i;
 
-    if (moby->b20 == 1) {
+    if (moby->state == 1) {
         vec_scale(&center, moby, 0.0009765625f);
     } else {
         moby_point_position(moby, 0, &center);

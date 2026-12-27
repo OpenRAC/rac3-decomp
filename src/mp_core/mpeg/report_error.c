@@ -1,20 +1,31 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "vu0.h"
+#include "structs/kernel_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 void mpeg_format_error(void *s, char *fmt, int x);
 extern s32 mpeg_report_error();
 extern void ipu_load_default_tables(void);
-extern void ipu_save_state(u8 *);
 extern void ipu_restore_state(u8 *);
 /* --- end of declarations from other files --- */
 
+extern void ipu_save_state(struct IpuSaveRecord *);
+
 /* localdecomp:start mpeg_report_error */
-typedef struct { u8 pad[0xC]; s32 onError; u8 pad2[0x858]; s32 handle; } MpegReporter;
+typedef struct {
+    /* 0x000 */ u8 pad[0xC];
+    /* 0x00C */ s32 onError;
+    /* 0x010 */ u8 pad2[0x858];
+    /* 0x868 */ s32 handle;
+} ReportErrorMpegReporter;
 extern s32 mpeg_dispatch_callback(s32, s32 *);
 extern s32 mpeg_print_error(s32);
-/* mpeg_report_error: Send message through decoder callback zero or print it by default. Return
- * the callback or fallback result. */
-s32 mpeg_report_error(MpegReporter *decoder, s32 message) {
+/*
+ * Send message through decoder callback zero or print it by default. Return the callback or
+ * fallback result.
+ */
+s32 mpeg_report_error(ReportErrorMpegReporter *decoder, s32 message) {
     s32 handle = decoder->handle;
     if (handle != 0 && decoder != 0 && decoder->onError != 0) {
         s32 event[2];
@@ -27,9 +38,8 @@ s32 mpeg_report_error(MpegReporter *decoder, s32 message) {
 /* localdecomp:end mpeg_report_error */
 
 /* localdecomp:start mpeg_format_error */
-extern s32 mpeg_report_error();
 int debug_snprintf(char *buf, int n, const char *fmt, ...);
-/* mpeg_format_error: Format value using fmt into a 256-byte message and report it on decoder. */
+/* Format value using fmt into a 256-byte message and report it on decoder. */
 void mpeg_format_error(void *decoder, char *fmt, int value) {
     char message[0x100];
     debug_snprintf(message, 0x100, fmt, value);
@@ -42,7 +52,7 @@ extern s32 func_0012CD60(void);
 int func_0012CD60(void);
 int func_0012CDB0(void);
 extern s32 func_0012CDB0(void);
-/* ipu_set_output_control: Suspend DMA while writing control to the IPU output channel. */
+/* Suspend DMA while writing control to the IPU output channel. */
 void ipu_set_output_control(s32 control) {
     s32 restoreInterrupts;
     restoreInterrupts = func_0012CD60();
@@ -56,9 +66,7 @@ void ipu_set_output_control(s32 control) {
 /* localdecomp:end ipu_set_output_control */
 
 /* localdecomp:start ipu_set_input_control */
-extern s32 func_0012CD60(void);
-extern s32 func_0012CDB0(void);
-/* ipu_set_input_control: Suspend DMA while writing control to the IPU input channel. */
+/* Suspend DMA while writing control to the IPU input channel. */
 void ipu_set_input_control(s32 control) {
     s32 restoreInterrupts;
     restoreInterrupts = func_0012CD60();
@@ -75,46 +83,39 @@ void ipu_set_input_control(s32 control) {
 extern void ipu_set_input_control(s32);
 extern void ipu_set_output_control(s32);
 
-/* ipu_save_state: Stop input and drain the output FIFO before saving both DMA channels and the
- * IPU bit position in buffer. */
-void ipu_save_state(u8 *buffer)
+/*
+ * Stop input and drain the output FIFO before saving both DMA channels and the IPU bit position in
+ * buffer.
+ */
+void ipu_save_state(struct IpuSaveRecord *buffer)
 {
-    u32 *state = (u32 *)buffer;
+    struct IpuSaveRecord *state = buffer;
 
     ipu_set_input_control(1);
-    state[0] = *(volatile u32 *)0x1000B410;
-    state[1] = *(volatile u32 *)0x1000B430;
-    state[2] = *(volatile u32 *)0x1000B420;
-    state[3] = *(volatile u32 *)0x1000B400;
+    state->unk_00 = *(volatile u32 *)0x1000B410;
+    state->unk_04 = *(volatile u32 *)0x1000B430;
+    state->unk_08 = *(volatile u32 *)0x1000B420;
+    state->unk_0C = *(volatile u32 *)0x1000B400;
     while (*(volatile u32 *)0x10002010 & 0xF0) {
     }
     ipu_set_output_control(0);
-    state[4] = *(volatile u32 *)0x1000B010;
-    state[5] = *(volatile u32 *)0x1000B020;
-    state[6] = *(volatile u32 *)0x1000B000;
-    state[7] = *(volatile u32 *)0x10002020;
-    state[8] = *(volatile u32 *)0x10002010;
+    state->unk_10 = *(volatile u32 *)0x1000B010;
+    state->unk_14 = *(volatile u32 *)0x1000B020;
+    state->unk_18 = *(volatile u32 *)0x1000B000;
+    state->unk_1C = *(volatile u32 *)0x10002020;
+    state->unk_20 = *(volatile u32 *)0x10002010;
 }
 /* localdecomp:end ipu_save_state */
 
 /* localdecomp:start ipu_restore_state */
-/* libipu: restore the IPU and its DMA channels from a saved state; 2.9-ee-991111 */
-typedef struct {
-    u32 d4madr;     /* 0x00 */
-    u32 d4tadr;     /* 0x04 */
-    u32 d4qwc;      /* 0x08 */
-    u32 d4chcr;     /* 0x0C */
-    u32 d3madr;     /* 0x10 */
-    u32 d3qwc;      /* 0x14 */
-    u32 d3chcr;     /* 0x18 */
-    u32 ipubp;      /* 0x1C */
-} IpuSavedState;
 
 extern void ipu_set_output_control_001479E8(u32);
 extern void ipu_set_input_control_001479E8(u32);
 
-/* ipu_restore_state: Resume DMA from buffer. Back up the input address by the quadwords held in
- * the IPU and restore the bit offset. */
+/*
+ * Resume DMA from buffer. Back up the input address by the quadwords held in the IPU and restore
+ * the bit offset.
+ */
 void ipu_restore_state(u8 *buffer) {
     IpuSavedState *state = (IpuSavedState *)buffer;
     u32 bitPointer = state->ipubp;
@@ -143,8 +144,9 @@ void ipu_restore_state(u8 *buffer) {
 /* localdecomp:end ipu_restore_state */
 
 /* localdecomp:start ipu_sync */
-/* ipu_sync: Wait for idle in mode 0 or poll in mode 1. Return the busy bit when polling and
- * zero otherwise. */
+/*
+ * Wait for idle in mode 0 or poll in mode 1. Return the busy bit when polling and zero otherwise.
+ */
 s32 ipu_sync(s32 mode) {
     s32 busy = 0;
     switch (mode) {
@@ -162,12 +164,9 @@ s32 ipu_sync(s32 mode) {
 /* localdecomp:end ipu_sync */
 
 /* localdecomp:start ipu_set_init_control */
-extern s32 func_0012CD60(void);
 int func_0012CD60(void);
 int func_0012CDB0(void);
-extern s32 func_0012CDB0(void);
-/* ipu_set_init_control: Write control to the input DMA channel with DMA suspended during IPU
- * initialization. */
+/* Write control to the input DMA channel with DMA suspended during IPU initialization. */
 void ipu_set_init_control(s32 control) {
     s32 restoreInterrupts = func_0012CD60();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;
@@ -180,17 +179,18 @@ void ipu_set_init_control(s32 control) {
 /* localdecomp:end ipu_set_init_control */
 
 /* localdecomp:start ipu_load_default_tables */
-typedef int u128_147C18 __attribute__((mode(TI)));
-extern volatile u128_147C18 ipu_default_quantizers[];
-extern u128_147C18 ipu_default_color_table[];
+extern volatile vu0_q ipu_default_quantizers[];
+extern vu0_q ipu_default_color_table[];
 void ipu_set_init_control(int x);
 
 #define IPU_CMD_147C18 (*(volatile u32 *)0x10002000)
 #define IPU_CTRL_147C18 (*(volatile s32 *)0x10002010)
-#define IPU_IN_147C18 (*(volatile u128_147C18 *)0x10007010)
+#define IPU_IN_147C18 (*(volatile vu0_q *)0x10007010)
 
-/* ipu_load_default_tables: Reset the IPU and feed both quantization matrices and the color
- * lookup table through the input FIFO. */
+/*
+ * Reset the IPU and feed both quantization matrices and the color lookup table through the input
+ * FIFO.
+ */
 void ipu_load_default_tables(void)
 {
     ipu_set_init_control(1);

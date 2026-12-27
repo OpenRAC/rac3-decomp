@@ -1,18 +1,17 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d66b0.h"
 #include "names/levels/single/d_l01_00221098.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/moby_types.h"
 
 /* localdecomp:start func_L01_00449088 */
-typedef struct { vu0_v4 a; vu0_v4 b; } FlameVolume;
-typedef struct { u8 pad[0x10]; f32 f10; } FlameDamageRecord;
 extern u8 zero_vector;
 __asm__(".extern D_L01_001D66B0, 16");
 extern u8 *particle_type_textures[];
-extern s32 func_003C2B88(void *, s32);
+extern s32 moby_shadow_shapes_build_to(void *, s32);
 extern FlameDamageRecord *moby_damage_record(void *);
 extern s32 moby_random_volume_points(void *, s32, void *, void *, f32);
 extern void rand_direction(void *, f32, f32);
@@ -26,11 +25,12 @@ extern f32 vec_length(void *);
 extern f32 vec3_dot(void *, void *);
 extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-/* Spawns a frame's flame particles over a moby: one per collision volume record in the
-   scratchpad, or else up to 8 at random points in its class volumes, living longer where they
-   lie along the direction at +0xE0. Without records, nothing happens when the word at +0x10 of
-   its damage record exceeds 5. */
-void moby_volume_flames(u8 *moby, s32 unused, void *mask) {
+/*
+ * Spawns a frame's flame particles over a moby: one per collision volume record in the scratchpad,
+ * or else up to 8 at random points in its class volumes, living longer where they lie along the
+ * direction. Without records, nothing happens when the word of its damage record exceeds 5.
+ */
+void moby_volume_flames(struct Moby *moby, s32 unused, void *mask) {
     vu0_v4 position;
     vu0_v4 offset;
     vu0_v4 point;
@@ -38,7 +38,7 @@ void moby_volume_flames(u8 *moby, s32 unused, void *mask) {
     s32 volume_count;
     s32 point_count;
 
-    volume_count = func_003C2B88(moby, 0);
+    volume_count = moby_shadow_shapes_build_to(moby, 0);
     if (volume_count != 0) {
         volatile FlameVolume *scratch = (volatile FlameVolume *)0x70000000;
         FlameVolume *volume = (FlameVolume *)scratch;
@@ -95,7 +95,7 @@ void moby_volume_flames(u8 *moby, s32 unused, void *mask) {
         }
     } else {
         FlameDamageRecord *record = moby_damage_record(moby);
-        if (record != 0 && record->f10 > 5.0f) {
+        if (record != 0 && record->unk_10 > 5.0f) {
             return;
         }
         point_count = moby_random_volume_points(moby, 8, points, mask, 6.0f);
@@ -104,13 +104,13 @@ void moby_volume_flames(u8 *moby, s32 unused, void *mask) {
             for (i = 0; i < point_count; i++) {
                 s32 extra_life;
                 s32 j;
-                vec_sub_ba(&position, &points[i], moby + 0x10);
+                vec_sub_ba(&position, &points[i], &moby->position);
                 vec_length(&position);
                 vec_scale(&position, &position, 0.8f);
-                vec_add_ab(&points[i], &position, moby + 0x10);
+                vec_add_ab(&points[i], &position, &moby->position);
                 vec_set_length(&offset, &position, 1.0f);
                 {
-                    f32 d = vec3_dot(&offset, moby + 0xE0);
+                    f32 d = vec3_dot(&offset, &moby->matrix[2]);
                     extra_life = (s32)(d * d * d * d * d * d * 20.0f);
                 }
                 for (j = 0; j >= 0; j--) {

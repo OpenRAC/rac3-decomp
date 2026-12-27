@@ -16,7 +16,7 @@ extern s32 voice_free_phase_state(PhaseState **);
 extern void (*voice_release)(void *);
 
 /* localdecomp:start voice_free_analysis */
-/* voice_free_analysis: Release the encoder and analysis buffers referenced by out. Return 0. */
+/* Release the encoder and analysis buffers referenced by out. Return 0. */
 s32 voice_free_analysis(VoiceEncoder **out)
 {
     VoiceEncoder *encoder = *out;
@@ -47,8 +47,10 @@ extern void voice_prepare_spectrum(f32 *, s32, s32, f32 *, f32 *);
 extern f32 voice_estimate_period(f32 *, f32 *, f32 *);
 
 /* localdecomp:start voice_measure_period */
-/* voice_measure_period: Window 291 samples from ring and write mean energy. Use state to track
- * pitch in the 512-point spectrum and return the period. */
+/*
+ * Window 291 samples from ring and write mean energy. Use state to track pitch in the 512-point
+ * spectrum and return the period.
+ */
 f32 voice_measure_period(SampleRing *ring, PeriodState *state, f32 *energy)
 {
     f32 samples[291];
@@ -74,8 +76,10 @@ extern void voice_scale_vector(const f32 *, s32, f32, f32 *);
 extern void voice_hamming_window(f32 *, s32);
 
 /* localdecomp:start voice_transform_pitch_window */
-/* voice_transform_pitch_window: Use state and period to select length and shift in ring. Write
- * the windowed spectrum to real and imag. */
+/*
+ * Use state and period to select length and shift in ring. Write the windowed spectrum to real and
+ * imag.
+ */
 void voice_transform_pitch_window(PhaseState *state, SampleRing *ring, f32 period, f32 *real, f32 *imag,
                    s32 *length, s32 *shift)
 {
@@ -98,8 +102,10 @@ void voice_transform_pitch_window(PhaseState *state, SampleRing *ring, f32 perio
 extern f32 func_00184C40(f32);
 
 /* localdecomp:start voice_interpolate_log_spectrum */
-/* voice_interpolate_log_spectrum: Sample up to 80 points in spectrum at intervals of step.
- * Interpolate logarithmic levels over size bins. */
+/*
+ * Sample up to 80 points in spectrum at intervals of step. Interpolate logarithmic levels over
+ * size bins.
+ */
 void voice_interpolate_log_spectrum(f32 *spectrum, s32 size, f32 step)
 {
     f32 scratch[328];
@@ -148,9 +154,11 @@ extern f32 voice_refine_lag(f32 *, s32, f32, f32, f32 *);
 extern f32 voice_smooth_strength(f32, f32, f32, f32, f32);
 
 /* localdecomp:start voice_analyze_harmonics */
-/* voice_analyze_harmonics: Use the real and imag spectrum and a ring window at shift of the given
- * length to refine frame pitch, voicing and predictor coefficients for encoder. Write the
- * correlation to level. doubled is unused. */
+/*
+ * Use the real and imag spectrum and a ring window at shift of the given length to refine frame
+ * pitch, voicing and predictor coefficients for encoder. Write the correlation to level. doubled
+ * is unused.
+ */
 void voice_analyze_harmonics(SampleRing *ring, f32 *real, f32 *imag, f32 *frame, VoiceEncoder *encoder,
                    s32 length, s32 shift, s32 *doubled, f32 *level)
 {
@@ -215,8 +223,10 @@ void voice_analyze_harmonics(SampleRing *ring, f32 *real, f32 *imag, f32 *frame,
 /* localdecomp:end voice_analyze_harmonics */
 
 /* localdecomp:start voice_apply_pitch_controls */
-/* voice_apply_pitch_controls: Apply post scaling to strength and adjust period in frequency
- * space, clamped to 50 through 1000 Hz. */
+/*
+ * Apply post scaling to strength and adjust period in frequency space, clamped to 50 through 1000
+ * Hz.
+ */
 void voice_apply_pitch_controls(VoicePostFilter *post, f32 *strength, f32 *period)
 {
     f32 low = 50.0f;

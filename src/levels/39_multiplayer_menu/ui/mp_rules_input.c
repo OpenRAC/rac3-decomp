@@ -38,20 +38,22 @@ typedef struct {
     s32 gameMode;
     s32 noVehicles;
     s32 teams;
-    s32 toggle;
+    s32 playerNames;
     s32 style;
-    s32 nodeRule;
-    s32 option27;
-    s32 option28;
-    s32 names;
+    s32 baseDefenses;
+    s32 unlimitedAmmo;
+    s32 spawnWithWeapons;
+    s32 chargeBoots;
     u8 pad2D0[4];
     s32 captureLimit;
     s32 killLimit;
     u8 nodes;
 } RulesScreen;
 
-/* mp_rules_input: (screen, event) Read back the active rule widgets and update the navigation
- * arrows. Back returns to the calling screen. Return 1 for a handled event, 0 otherwise. */
+/*
+ * Read back the active rule widgets and update the navigation arrows. Back returns to the calling
+ * screen. Return 1 for a handled event, 0 otherwise.
+ */
 s32 mp_rules_input(RulesScreen *screen, s32 event) {
     f32 x;
     f32 y;
@@ -77,7 +79,7 @@ s32 mp_rules_input(RulesScreen *screen, s32 event) {
             screen->teams = screen->items[8]->methods->isChecked(screen->items[8]) != 0;
             break;
         case 2:
-            screen->toggle = screen->items[2]->methods->isChecked(screen->items[2]) != 0;
+            screen->playerNames = screen->items[2]->methods->isChecked(screen->items[2]) != 0;
             break;
         case 9:
             screen->style = screen->items[9]->methods->getSelection(screen->items[9]);
@@ -92,7 +94,7 @@ s32 mp_rules_input(RulesScreen *screen, s32 event) {
                 screen->nodes = value;
                 screen->items[1]->methods->setChecked(screen->items[1], 1);
                 screen->items[1]->methods->setState(screen->items[1], 2, 0);
-                screen->nodeRule = value;
+                screen->baseDefenses = value;
                 screen->items[3]->methods->setChecked(screen->items[3], 1);
                 screen->items[3]->methods->setState(screen->items[3], 2, 0);
             } else {
@@ -104,16 +106,16 @@ s32 mp_rules_input(RulesScreen *screen, s32 event) {
             screen->captureLimit = screen->items[10]->methods->getNumber(screen->items[10]);
             break;
         case 3:
-            screen->nodeRule = screen->items[3]->methods->isChecked(screen->items[3]) != 0;
+            screen->baseDefenses = screen->items[3]->methods->isChecked(screen->items[3]) != 0;
             break;
         case 4:
-            screen->option27 = screen->items[4]->methods->isChecked(screen->items[4]) != 0;
+            screen->unlimitedAmmo = screen->items[4]->methods->isChecked(screen->items[4]) != 0;
             break;
         case 5:
-            screen->option28 = screen->items[5]->methods->isChecked(screen->items[5]) != 0;
+            screen->spawnWithWeapons = screen->items[5]->methods->isChecked(screen->items[5]) != 0;
             break;
         case 6:
-            screen->names = screen->items[6]->methods->isChecked(screen->items[6]) != 0;
+            screen->chargeBoots = screen->items[6]->methods->isChecked(screen->items[6]) != 0;
             break;
         }
         return 1;

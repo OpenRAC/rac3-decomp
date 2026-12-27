@@ -1,107 +1,22 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_21.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/globals_gameplay.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L21_003A8050 (src/levels/21_obani_draco/L21_003A8050.c) */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A8050;
-typedef struct {
-    u8 pad0[0x10];
-    s32 w10;
-    u8 pad14[0x10];
-    f32 f24;
-    u8 pad28[0x1C];
-    u16 h44;
-} ObaniBossClass;
-typedef struct ObaniBossVars {
-    u8 pad0[0x30];
-    f32 f30;
-    s16 h34;
-    u8 pad36[0xE];
-    u8 b44;
-    u8 b45;
-    u8 b46;
-    u8 pad47[0x69];
-    V4_003A8050 vB0;
-    s32 wC0;
-    s16 hC4;
-    u8 padC6[0xA];
-    V4_003A8050 vD0;
-    u8 padE0;
-    u8 bE1;
-    u8 bE2;
-    u8 padE3[0x25];
-    s16 h108;
-    u8 pad10A[0x9A];
-    f32 f1A4;
-    f32 f1A8;
-    f32 f1AC;
-    u8 pad1B0[0x18];
-    s32 w1C8;
-    u8 pad1CC[0x64];
-    V4_003A8050 v230;
-    s32 w240;
-    f32 v244[4];
-    u8 pad254[0xAC];
-    s8 b300;
-    s8 b301;
-    u8 pad302[4];
-    s16 h306;
-    f32 f308;
-    s16 h30C;
-    u8 pad30E[0xA];
-    f32 f318;
-} ObaniBossVars;
-typedef struct ObaniBossMoby {
-    u8 pad0[0x10];
-    V4_003A8050 pos;
-    u8 state;
-    u8 pad21[2];
-    u8 b23;
-    ObaniBossClass *cls;
-    u8 pad28[4];
-    f32 f2C;
-    u8 pad30[4];
-    u16 h34;
-    u8 pad36[0xD];
-    u8 anim;
-    u8 pad44[4];
-    f32 f48;
-    u8 pad4C[0x14];
-    u8 b60;
-    u8 pad61[7];
-    ObaniBossVars *pv;
-    u8 pad6C[0x28];
-    u8 b94;
-    u8 b95;
-    u8 pad96[2];
-    s32 w98;
-    u8 pad9C[0xC];
-    u8 bA8;
-    u8 padA9[0xF];
-    s32 wB8;
-    u8 padBC[4];
-    V4_003A8050 vC0;
-    V4_003A8050 vD0;
-    u8 padE0[0x18];
-    f32 fF8;
-} ObaniBossMoby;
-typedef struct {
-    u8 pad0[0x25C0];
-    ObaniBossMoby *m25C0;
-    u8 pad25C4[0x28C];
-    s32 w2850;
-} ObaniBossHeroView;
-typedef struct { s32 w0; s32 w4; s32 w8; } HeroHealthStats;
 
 /* localdecomp:start func_L21_003A6610 */
 #include "vu0.h"
 
-extern ObaniBossHeroView hero_us;
+extern struct Hero hero_us;
 
-extern HeroHealthStats player_bolts_us;
+extern struct PlayerBolts player_bolts_us;
 extern s32 hero_health_us[];
-extern ObaniBossMoby *hero_moby[];
-extern V4_003A8050 D_L21_001D66B0_003A6610;
+extern struct Moby *hero_moby[];
+extern vu0_v4 D_L21_001D66B0_003A6610;
 extern f32 obani_arena_center_us;
 __asm__(".extern D_L21_001DCF70, 16");
 extern f32 obani_arena_center_y_us;
@@ -113,22 +28,22 @@ __asm__(".extern D_L21_001E10B0, 4");
 extern s32 obani_boss_last_hero_health_valid_us;
 __asm__(".extern D_L21_001E10B4, 4");
 
-extern s32 func_0037E1D8(s32);
-extern s32 func_0037E208(s32, s32);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_0037E2A8(void);
-extern s32 func_003883C8(void *);
-extern f32 func_00388800(void *, void *);
-extern void func_00388830(void *, void *, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_003893C8(f32, f32);
-extern void func_003BDA38(void *, s32, void *);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern s32 rand_below_us(s32);
+extern s32 rand_int_us(s32, s32);
+extern f32 rand_range_us(f32, f32);
+extern f32 rand_angle_us(void);
+extern s32 timer_tick_short_us(void *);
+extern f32 vec_distance_xy_us(void *, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_sub_us(f32, f32);
+extern void moby_point_position_us(void *, s32, void *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern void draw_callback_add(void *, void *);
 extern f32 moby_anim_frame_number(void *);
-extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
 extern void moby_killed_us(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_set_substate(void *, s32);
@@ -147,7 +62,7 @@ extern void particle_spawn_drift(void *, void *, s32, f32, s32, s32, s32, s32, s
 extern void moby_sounds_stop(void *, s32);
 extern s32 game_mode_in_cutscene(void);
 extern void obani_boss_keep_in_arena(void *, void *, s32);
-extern s32 func_L21_00338890(s32);
+extern s32 obani_boss_state_is_6(s32);
 extern s32 boss_fight_line_start(s32, s32, s32);
 extern void boss_fight_line_stop(s32);
 extern s32 boss_fight_line_finished(s32);
@@ -157,54 +72,58 @@ extern void obani_boss_attack_square_draw(u8 *);
 extern s32 obani_boss_is_defeated(void *);
 extern void obani_bullet_spawn(void *, s32, void *, void *, f32, f32);
 extern void obani_homing_shot_spawn(void *, s32, void *, void *, f32, f32);
-extern void obani_shockwave_spawn(void *, void *, f32, f32);
+extern void obani_shockwave_spawn_us(void *, void *, f32, f32);
 
-
-void obani_boss_update_us(ObaniBossMoby *m) {
-    V4_003A8050 pos0;
-    V4_003A8050 a;
-    V4_003A8050 b;
-    ObaniBossVars *p;
+/*
+ * Per-frame update of the level's boss: reacts to the commanded mode (byte +0x95), runs the state
+ * machine (moves, shots, melee, hits and death), comments on the hero's health and keeps itself
+ * inside the arena.
+ */
+void obani_boss_update_us(struct Moby *m) {
+    vu0_v4 pos0;
+    vu0_v4 a;
+    vu0_v4 b;
+    ObaniBossUpdateObaniBossVars *p;
     s32 n;
 
     if (obani_boss_init_us(m) != 0) {
         return;
     }
-    if (m->b95 != 9) {
+    if (m->behavior != 9) {
         if (D_L21_001D6694_003A6610 == 2) {
-            m->w98 = 0;
-            m->h34 = (m->h34 | 0x41) & 0xEFFF;
+            m->collision = 0;
+            m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(m, 1);
             return;
         }
         if (game_mode_in_cutscene() == 0) {
-            ObaniBossClass *c = m->cls;
-            m->h34 &= 0xFFBE;
-            m->h34 |= c->h44 & 0x1000;
-            m->w98 = c->w10;
+            ObaniBossClass *c = (ObaniBossClass *)m->pclass;
+            m->mode_flags &= 0xFFBE;
+            m->mode_flags |= c->unk_44 & 0x1000;
+            m->collision = c->collision;
         }
     }
     obani_boss_upkeep_us(m);
-    pos0 = m->pos;
-    p = m->pv;
+    pos0 = m->position;
+    p = m->pvar;
     if (obani_boss_last_hero_health_valid_us == 0) {
         obani_boss_last_hero_health_valid_us = 1;
         obani_boss_last_hero_health_us = hero_health_us[0];
     }
-    switch (m->b95) {
+    switch (m->behavior) {
     case 0:
     case 1:
         if (m->state == 0x18 || obani_boss_is_defeated(m) != 0) {
             break;
         }
         if (moby_substate_entered(m) != 0 || m->state == 1) {
-            if (func_0037E1D8(10) != 0) {
+            if (rand_below_us(10) != 0) {
                 moby_set_state(m, 4, -1);
             } else {
                 moby_set_state(m, 5, -1);
             }
-            if (m->wB8 != 0 && func_L21_00338890(m->wB8) == 0) {
-                p->h306 = 120;
+            if (m->parent != 0 && obani_boss_state_is_6((s32)m->parent) == 0) {
+                p->unk_306 = 120;
             }
         }
         break;
@@ -213,10 +132,10 @@ void obani_boss_update_us(ObaniBossMoby *m) {
             break;
         }
         if (moby_substate_entered(m) != 0 || m->state == 1) {
-            p->h306 = 120;
+            p->unk_306 = 120;
             moby_set_state(m, 0x13, -1);
         }
-        if (m->state == 0x13 && func_003883C8(&p->h306) != 0) {
+        if (m->state == 0x13 && timer_tick_short_us(&p->unk_306) != 0) {
             moby_set_state(m, 1, 0);
         }
         break;
@@ -225,10 +144,10 @@ void obani_boss_update_us(ObaniBossMoby *m) {
             break;
         }
         if (moby_substate_entered(m) != 0 || m->state == 1) {
-            p->h306 = 60;
+            p->unk_306 = 60;
             moby_set_state(m, 0x12, -1);
         }
-        if (m->state == 0x12 && func_003883C8(&p->h306) != 0) {
+        if (m->state == 0x12 && timer_tick_short_us(&p->unk_306) != 0) {
             moby_set_state(m, 1, 0);
         }
         break;
@@ -237,10 +156,10 @@ void obani_boss_update_us(ObaniBossMoby *m) {
             break;
         }
         if (moby_substate_entered(m) != 0 || m->state == 1) {
-            p->h306 = 45;
+            p->unk_306 = 45;
             moby_set_state(m, 0x11, -1);
         }
-        if (m->state == 0x11 && func_003883C8(&p->h306) != 0) {
+        if (m->state == 0x11 && timer_tick_short_us(&p->unk_306) != 0) {
             moby_set_state(m, 1, 0);
         }
         break;
@@ -249,37 +168,37 @@ void obani_boss_update_us(ObaniBossMoby *m) {
             break;
         }
         if (m->state == 0x18) {
-            if (m->b94 == 0x15 || m->b94 == 0x16 || m->b94 == 0x10 || m->b94 == 0xB) {
+            if (m->prev_state == 0x15 || m->prev_state == 0x16 || m->prev_state == 0x10 || m->prev_state == 0xB) {
                 moby_set_substate(m, 0);
             }
             break;
         }
         if (moby_substate_entered(m) != 0) {
-            p->h30C = 0;
-            p->h306 = 600;
+            p->unk_30C = 0;
+            p->unk_306 = 600;
             moby_set_state(m, 0x14, -1);
         } else {
             if (m->state == 1) {
                 moby_set_state(m, 0x14, -1);
             } else if (m->state == 0xD) {
-                if (func_003883C8(&p->h306) != 0) {
+                if (timer_tick_short_us(&p->unk_306) != 0) {
                     moby_set_state(m, 0x10, -1);
                 }
-                walker_step_facing_point(m, &p->vB0);
-                if (func_00388800(&m->pos, &p->vB0) <= 5.0f) {
+                walker_step_facing_point(m, &p->unk_B0);
+                if (vec_distance_xy_us(&m->position, &p->unk_B0) <= 5.0f) {
                     moby_set_state(m, 0x14, -1);
                 }
-            } else if (m->state == 0x14 && m->anim == 9 && (m->b60 & 2)) {
+            } else if (m->state == 0x14 && m->cur_seq == 9 && (m->anim_flags & 2)) {
                 moby_set_state(m, 0x10, -1);
-            } else if (m->state == 0x10 && (m->b60 & 2)) {
-                if (p->h30C != 0) {
+            } else if (m->state == 0x10 && (m->anim_flags & 2)) {
+                if (p->unk_30C != 0) {
                     moby_set_state(m, 0xB, -1);
                 } else {
                     moby_set_state(m, 1, 0);
                 }
-            } else if (m->state == 0xB && (m->b60 & 2)) {
+            } else if (m->state == 0xB && (m->anim_flags & 2)) {
                 moby_set_state(m, 1, 0);
-            } else if ((m->b94 == 0xE || m->b94 == 0xF) && m->state == 1) {
+            } else if ((m->prev_state == 0xE || m->prev_state == 0xF) && m->state == 1) {
                 moby_set_state(m, 0xD, -1);
             }
         }
@@ -289,137 +208,137 @@ void obani_boss_update_us(ObaniBossMoby *m) {
             break;
         }
         if (moby_substate_entered(m) != 0 || m->state == 1) {
-            p->h306 = 60;
-            p->f308 = 0.016666668f;
-            m->h34 |= 0x808;
-            p->bE1 = 0xFF;
-            p->bE2 = 0xFF;
+            p->unk_306 = 60;
+            p->unk_308 = 0.016666668f;
+            m->mode_flags |= 0x808;
+            p->unk_E1 = 0xFF;
+            p->unk_E2 = 0xFF;
             moby_set_state(m, 0x17, -1);
         }
-        if (func_003883C8(&p->h306) != 0) {
+        if (timer_tick_short_us(&p->unk_306) != 0) {
             s8 c;
-            m->b23 = 0;
-            m->f2C = m->cls->f24;
-            p->bE1 = 0x15;
-            p->bE2 = 0x17;
-            m->w98 = 0;
-            m->h34 = (m->h34 | 0x41) & 0xEFFF;
+            m->opacity = 0;
+            m->scale = ((ObaniBossClass *)m->pclass)->scale;
+            p->unk_E1 = 0x15;
+            p->unk_E2 = 0x17;
+            m->collision = 0;
+            m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(m, 1);
-            m->h34 |= 2;
-            c = p->b301;
+            m->mode_flags |= 2;
+            c = p->unk_301;
             if (c == 0) {
-                p->b300 = 0;
+                p->unk_300 = 0;
             } else if (c == 1) {
-                p->b300 = c;
+                p->unk_300 = c;
             }
-            m->bA8 = 0xFF;
-            p->h108 = 0;
+            m->hit = 0xFF;
+            p->unk_108 = 0;
             moby_set_state(m, 1, 9);
             return;
         }
-        m->b23 = func_L01_00444F38_003A6610(0, 0x80, p->h306 * p->f308);
+        m->opacity = func_L01_00444F38_003A6610(0, 0x80, p->unk_306 * p->unk_308);
         break;
     case 8:
         if (m->state == 0x18 || obani_boss_is_defeated(m) != 0) {
             break;
         }
         if (moby_substate_entered(m) != 0 || m->state == 1) {
-            p->h306 = 120;
-            p->f308 = 0.008333334f;
-            m->h34 |= 0x808;
-            p->bE1 = 0xFF;
-            p->bE2 = 0xFF;
+            p->unk_306 = 120;
+            p->unk_308 = 0.008333334f;
+            m->mode_flags |= 0x808;
+            p->unk_E1 = 0xFF;
+            p->unk_E2 = 0xFF;
             obani_boss_last_hero_health_us = hero_health_us[0];
             moby_set_state(m, 0x17, -1);
         }
         {
-            ObaniBossClass *c = m->cls;
-            m->h34 &= 0xFFBE;
-            m->h34 |= c->h44 & 0x1000;
-            m->w98 = c->w10;
+            ObaniBossClass *c = (ObaniBossClass *)m->pclass;
+            m->mode_flags &= 0xFFBE;
+            m->mode_flags |= c->unk_44 & 0x1000;
+            m->collision = c->collision;
         }
-        if (func_003883C8(&p->h306) != 0) {
+        if (timer_tick_short_us(&p->unk_306) != 0) {
             s8 c;
-            m->b23 = 0x80;
-            p->bE1 = 0x15;
-            p->bE2 = 0x17;
-            c = p->b301;
+            m->opacity = 0x80;
+            p->unk_E1 = 0x15;
+            p->unk_E2 = 0x17;
+            c = p->unk_301;
             if (c == 2) {
-                p->b300 = c;
+                p->unk_300 = c;
             } else if (c == 3) {
-                p->b300 = c;
+                p->unk_300 = c;
             }
-            m->bA8 = 0xFF;
-            p->h108 = 0;
+            m->hit = 0xFF;
+            p->unk_108 = 0;
             moby_set_state(m, 1, 0);
         } else {
-            m->b23 = func_L01_00444F38_003A6610(0x80, 0, p->h306 * p->f308);
+            m->opacity = func_L01_00444F38_003A6610(0x80, 0, p->unk_306 * p->unk_308);
         }
         break;
     }
     switch (m->state) {
     case 3:
         if (moby_state_entered(m) != 0) {
-            func_003BE4F0(m, 0, 0, 10);
+            moby_anim_blend_us(m, 0, 0, 10);
         }
-        if (m->b60 & 2) {
+        if (m->anim_flags & 2) {
             moby_set_state(m, 1, -1);
         }
         break;
     case 4:
         if (moby_state_entered(m) != 0) {
-            boss_fight_line_start(m->wB8, func_0037E208(10, 0x10), 1);
-            func_003BE4F0(m, 1, 0, 10);
+            boss_fight_line_start((s32)m->parent, rand_int_us(10, 0x10), 1);
+            moby_anim_blend_us(m, 1, 0, 10);
         }
-        if (func_003883C8(&p->h306) != 0 || (m->b60 & 2)) {
+        if (timer_tick_short_us(&p->unk_306) != 0 || (m->anim_flags & 2)) {
             moby_set_state(m, 1, -1);
         }
         break;
     case 5:
         if (moby_state_entered(m) != 0) {
-            boss_fight_line_start(m->wB8, func_0037E208(10, 0x10), 1);
-            func_003BE4F0(m, 2, 0, 10);
+            boss_fight_line_start((s32)m->parent, rand_int_us(10, 0x10), 1);
+            moby_anim_blend_us(m, 2, 0, 10);
         }
-        if (m->b60 & 2) {
+        if (m->anim_flags & 2) {
             moby_set_state(m, 1, -1);
         }
         break;
     case 9:
         if (moby_state_entered(m) != 0) {
-            func_003BE4F0(m, 3, 0, 10);
+            moby_anim_blend_us(m, 3, 0, 10);
         }
         break;
     case 10:
         if (moby_state_entered(m) != 0) {
-            func_003BE4F0(m, 3, 0, 10);
+            moby_anim_blend_us(m, 3, 0, 10);
         }
         break;
     case 11:
         if (moby_state_entered(m) != 0) {
-            func_003BE4F0(m, 3, 0, 10);
+            moby_anim_blend_us(m, 3, 0, 10);
         }
         break;
     case 12:
         if (moby_state_entered(m) != 0) {
             walker_set_params(0.0025f, 0.050000004f, 0.0069813174195587635f, 0.8377581238746643f, m);
-            func_003BE4F0(m, 5, 0, 10);
+            moby_anim_blend_us(m, 5, 0, 10);
         }
         break;
     case 13:
         if (moby_state_entered(m) != 0) {
             walker_set_params(0.007500000298023224f, 0.15f, 0.0069813174195587635f, 0.8377581238746643f, m);
-            func_003BE4F0(m, 6, 0, 10);
+            moby_anim_blend_us(m, 6, 0, 10);
         }
         break;
     case 14:
         {
             f32 t;
             if (moby_state_entered(m) != 0) {
-                func_003BE4F0(m, 0x19, 6, 10);
+                moby_anim_blend_us(m, 0x19, 6, 10);
             }
             t = moby_anim_frame_number(m);
             if (t >= 6.0f && t <= 10.0f) {
-                func_00388830(&a, &m->vD0, 0.13333334f);
+                vec_set_length_us(&a, &m->matrix[1], 0.13333334f);
                 walker_move_by(m, &a);
             } else if (anim_frame_reached_us(11.0f, m) != 0) {
                 moby_set_state(m, 1, -1);
@@ -430,11 +349,11 @@ void obani_boss_update_us(ObaniBossMoby *m) {
         {
             f32 t;
             if (moby_state_entered(m) != 0) {
-                func_003BE4F0(m, 0x1A, 6, 10);
+                moby_anim_blend_us(m, 0x1A, 6, 10);
             }
             t = moby_anim_frame_number(m);
             if (t >= 6.0f && t <= 10.0f) {
-                func_00388830(&a, &m->vD0, 0.13333334f);
+                vec_set_length_us(&a, &m->matrix[1], 0.13333334f);
                 vec_neg(&a, &a);
                 walker_move_by(m, &a);
             } else if (anim_frame_reached_us(11.0f, m) != 0) {
@@ -446,13 +365,13 @@ void obani_boss_update_us(ObaniBossMoby *m) {
         {
             f32 t;
             if (moby_state_entered(m) != 0) {
-                func_003BE4F0(m, 0x14, 0, 10);
-                p->v230 = D_L21_001D66B0_003A6610;
-                p->w240 = 0;
+                moby_anim_blend_us(m, 0x14, 0, 10);
+                p->unk_230 = D_L21_001D66B0_003A6610;
+                p->unk_240 = 0;
             }
             t = moby_anim_frame_number(m);
             if (9.0f < t && t < 19.0f) {
-                func_00388830(&a, &m->vC0, 0.16f);
+                vec_set_length_us(&a, &m->matrix[0], 0.16f);
                 vec_neg(&a, &a);
                 walker_move_by(m, &a);
             }
@@ -460,94 +379,94 @@ void obani_boss_update_us(ObaniBossMoby *m) {
         break;
     case 17:
         if (moby_state_entered(m) != 0) {
-            func_003BE4F0(m, 10, 0, 10);
+            moby_anim_blend_us(m, 10, 0, 10);
         }
-        angle_approach(&m->fF8, func_00388A28(hero_moby[0]->pos.x - m->pos.x, hero_moby[0]->pos.y - m->pos.y),
-                          &p->v244, p->f1A4 * 5.0f, p->f1A8 * 5.0f, p->f1AC + p->f1AC, 0);
-        if (m->anim == 10 && anim_frame_reached_us(12.0f, m) != 0) {
-            func_003BDA38(m, 3, &a);
-            if (p->hC4 == 1) {
-                vec_sub_ab(&b, &p->vB0, &a);
-                func_00388830(&b, &b, 0.33333334f);
+        angle_approach(&m->rotation.z, fast_atan2_us(hero_moby[0]->position.x - m->position.x, hero_moby[0]->position.y - m->position.y),
+                          &p->goal, p->unk_1A4 * 5.0f, p->unk_1A8 * 5.0f, p->unk_1AC + p->unk_1AC, 0);
+        if (m->cur_seq == 10 && anim_frame_reached_us(12.0f, m) != 0) {
+            moby_point_position_us(m, 3, &a);
+            if (p->unk_C4 == 1) {
+                vec_sub_ab(&b, &p->unk_B0, &a);
+                vec_set_length_us(&b, &b, 0.33333334f);
             } else {
-                b.x = func_00388960(m->fF8) * 0.33333334f;
-                b.y = func_00388978(m->fF8) * 0.33333334f;
+                b.x = fast_cos_us(m->rotation.z) * 0.33333334f;
+                b.y = fast_sin_us(m->rotation.z) * 0.33333334f;
                 b.z = 0.0f;
             }
-            obani_bullet_spawn(m, p->wC0, &a, &b, 0.0f, p->b45);
+            obani_bullet_spawn(m, p->target, &a, &b, 0.0f, p->damage);
         }
-        if (m->b60 & 2) {
-            func_003BE4F0(m, 0, 0, 10);
+        if (m->anim_flags & 2) {
+            moby_anim_blend_us(m, 0, 0, 10);
         }
         break;
     case 18:
         if (moby_state_entered(m) != 0) {
-            func_003BE4F0(m, 11, 0, 10);
+            moby_anim_blend_us(m, 11, 0, 10);
         }
-        angle_approach(&m->fF8, func_00388A28(hero_moby[0]->pos.x - m->pos.x, hero_moby[0]->pos.y - m->pos.y),
-                          &p->v244, p->f1A4 * 5.0f, p->f1A8 * 5.0f, p->f1AC + p->f1AC, 0);
-        if (m->anim == 11 && anim_frame_reached_us(13.0f, m) != 0) {
-            func_003BDA38(m, 3, &a);
+        angle_approach(&m->rotation.z, fast_atan2_us(hero_moby[0]->position.x - m->position.x, hero_moby[0]->position.y - m->position.y),
+                          &p->goal, p->unk_1A4 * 5.0f, p->unk_1A8 * 5.0f, p->unk_1AC + p->unk_1AC, 0);
+        if (m->cur_seq == 11 && anim_frame_reached_us(13.0f, m) != 0) {
+            moby_point_position_us(m, 3, &a);
             a.z -= 0.5f;
-            if (p->hC4 == 1) {
-                b.x = func_00388960(func_00388A28(p->vB0.x - a.x, p->vB0.y - a.y)) * 0.33333334f;
-                b.y = func_00388978(func_00388A28(p->vB0.x - a.x, p->vB0.y - a.y)) * 0.33333334f;
+            if (p->unk_C4 == 1) {
+                b.x = fast_cos_us(fast_atan2_us(p->unk_B0.x - a.x, p->unk_B0.y - a.y)) * 0.33333334f;
+                b.y = fast_sin_us(fast_atan2_us(p->unk_B0.x - a.x, p->unk_B0.y - a.y)) * 0.33333334f;
                 b.z = 0.0f;
             } else {
-                b.x = func_00388960(m->fF8) * 0.33333334f;
-                b.y = func_00388978(m->fF8) * 0.33333334f;
+                b.x = fast_cos_us(m->rotation.z) * 0.33333334f;
+                b.y = fast_sin_us(m->rotation.z) * 0.33333334f;
                 b.z = 0.0f;
             }
-            obani_homing_shot_spawn(m, p->wC0, &a, &b, 0.0f, p->b45);
+            obani_homing_shot_spawn(m, p->target, &a, &b, 0.0f, p->damage);
         }
-        if (m->b60 & 2) {
-            func_003BE4F0(m, 0, 0, 10);
+        if (m->anim_flags & 2) {
+            moby_anim_blend_us(m, 0, 0, 10);
         }
         break;
     case 19:
         if (moby_state_entered(m) != 0) {
-            func_003BE4F0(m, 0x1B, 0, 10);
+            moby_anim_blend_us(m, 0x1B, 0, 10);
         }
-        angle_approach(&m->fF8, func_00388A28(hero_moby[0]->pos.x - m->pos.x, hero_moby[0]->pos.y - m->pos.y),
-                          &p->v244, p->f1A4 * 5.0f, p->f1A8 * 5.0f, p->f1AC + p->f1AC, 0);
-        if (m->anim == 0x1B && anim_frame_reached_us(15.0f, m) != 0) {
+        angle_approach(&m->rotation.z, fast_atan2_us(hero_moby[0]->position.x - m->position.x, hero_moby[0]->position.y - m->position.y),
+                          &p->goal, p->unk_1A4 * 5.0f, p->unk_1A8 * 5.0f, p->unk_1AC + p->unk_1AC, 0);
+        if (m->cur_seq == 0x1B && anim_frame_reached_us(15.0f, m) != 0) {
             f32 ang;
-            func_003BDA38(m, 3, &a);
+            moby_point_position_us(m, 3, &a);
             a.z -= 0.2f;
-            if (p->hC4 != 1) {
-                ang = func_00388A28(obani_arena_center_us - a.x, obani_arena_center_y_us - a.y);
+            if (p->unk_C4 != 1) {
+                ang = fast_atan2_us(obani_arena_center_us - a.x, obani_arena_center_y_us - a.y);
             } else {
-                ang = m->fF8;
+                ang = m->rotation.z;
             }
-            obani_shockwave_spawn(m, &a, ang, p->b46);
+            obani_shockwave_spawn_us(m, &a, ang, p->damage2);
         }
-        if (m->b60 & 2) {
-            func_003BE4F0(m, 0, 0, 10);
+        if (m->anim_flags & 2) {
+            moby_anim_blend_us(m, 0, 0, 10);
         }
         break;
     case 20:
         if (moby_state_entered(m) != 0) {
-            p->w1C8 &= ~0x10;
+            p->unk_1C8 &= ~0x10;
             walker_set_params(0.007500000298023224f, 0.15f, 0.0069813174195587635f, 0.8377581238746643f, m);
-            p->f318 = rand_range_signed(10.0f, 35.0f) * 0.017453292f;
-            p->h30C = 0;
-            p->h306 = 180;
-            func_003BE4F0(m, 7, 0, 5);
+            p->moby = rand_range_signed_us(10.0f, 35.0f) * 0.017453292f;
+            p->unk_30C = 0;
+            p->unk_306 = 180;
+            moby_anim_blend_us(m, 7, 0, 5);
         }
-        if (m->anim == 7 && (m->b60 & 2)) {
-            func_003BE4F0(m, 8, 0, 3);
-        } else if (m->anim == 8) {
+        if (m->cur_seq == 7 && (m->anim_flags & 2)) {
+            moby_anim_blend_us(m, 8, 0, 3);
+        } else if (m->cur_seq == 8) {
             s32 i;
-            n = ball_damage_pushed_at_joint(0.3f, p->b44, 1.0f, m, 4, 1, 0, 1, 0);
+            n = ball_damage_pushed_at_joint(0.3f, p->unk_44, 1.0f, m, 4, 1, 0, 1, 0);
             for (i = 0; i < n; i++) {
-                if (D_L21_001EC540[i] == (s32)hero_us.m25C0) {
-                    p->h30C = 1;
+                if (D_L21_001EC540[i] == (s32)(struct Moby *)hero_us.body_moby) {
+                    p->unk_30C = 1;
                 }
             }
-            walker_step_weaving(p->f318, m, &p->vB0);
+            walker_step_weaving(p->moby, m, &p->unk_B0);
             draw_callback_add(obani_boss_attack_square_draw, m);
-            if ((func_003883C8(&p->h306) != 0 || p->h30C != 0) && (m->b60 & 2)) {
-                func_003BE4F0(m, 9, 0, 3);
+            if ((timer_tick_short_us(&p->unk_306) != 0 || p->unk_30C != 0) && (m->anim_flags & 2)) {
+                moby_anim_blend_us(m, 9, 0, 3);
             }
         }
         break;
@@ -555,16 +474,16 @@ void obani_boss_update_us(ObaniBossMoby *m) {
         {
             f32 t;
             if (moby_state_entered(m) != 0) {
-                p->h30C = 0;
-                func_003BE4F0(m, 0xF, 0, 10);
+                p->unk_30C = 0;
+                moby_anim_blend_us(m, 0xF, 0, 10);
             }
             t = moby_anim_frame_number(m);
             if (12.0f < t && t < 18.0f) {
                 s32 i;
-                n = ball_damage_pushed_at_joint(0.3f, p->b44, 1.0f, m, 3, 1, 0, 1, 0);
+                n = ball_damage_pushed_at_joint(0.3f, p->unk_44, 1.0f, m, 3, 1, 0, 1, 0);
                 for (i = 0; i < n; i++) {
-                    if (D_L21_001EC540[i] == (s32)hero_us.m25C0) {
-                        p->h30C = 1;
+                    if (D_L21_001EC540[i] == (s32)(struct Moby *)hero_us.body_moby) {
+                        p->unk_30C = 1;
                     }
                 }
             }
@@ -574,16 +493,16 @@ void obani_boss_update_us(ObaniBossMoby *m) {
         {
             f32 t;
             if (moby_state_entered(m) != 0) {
-                p->h30C = 0;
-                func_003BE4F0(m, 0x10, 0, 10);
+                p->unk_30C = 0;
+                moby_anim_blend_us(m, 0x10, 0, 10);
             }
             t = moby_anim_frame_number(m);
             if (13.0f < t && t < 16.0f) {
                 s32 i;
-                n = ball_damage_pushed_at_joint(0.3f, p->b44, 1.0f, m, 1, 1, 0, 1, 0);
+                n = ball_damage_pushed_at_joint(0.3f, p->unk_44, 1.0f, m, 1, 1, 0, 1, 0);
                 for (i = 0; i < n; i++) {
-                    if (D_L21_001EC540[i] == (s32)hero_us.m25C0) {
-                        p->h30C = 1;
+                    if (D_L21_001EC540[i] == (s32)(struct Moby *)hero_us.body_moby) {
+                        p->unk_30C = 1;
                     }
                 }
             }
@@ -593,7 +512,7 @@ void obani_boss_update_us(ObaniBossMoby *m) {
         {
             s32 i;
             if (moby_state_entered(m) != 0) {
-                func_003BE4F0(m, 4, 0, 10);
+                moby_anim_blend_us(m, 4, 0, 10);
             }
             for (i = 0; i < 5; i++) {
                 f32 ang;
@@ -603,19 +522,19 @@ void obani_boss_update_us(ObaniBossMoby *m) {
                 s32 life;
                 qzero(&b);
                 col = 0xFF4B2FFF;
-                b.z = func_0037E250(3.0f, 4.0f) * 0.016666668f;
-                ang = func_0037E2A8();
-                r = func_0037E250(0.25f, 0.5f);
-                a.x = func_00388960(ang) * r;
-                a.y = func_00388978(ang) * r;
+                b.z = rand_range_us(3.0f, 4.0f) * 0.016666668f;
+                ang = rand_angle_us();
+                r = rand_range_us(0.25f, 0.5f);
+                a.x = fast_cos_us(ang) * r;
+                a.y = fast_sin_us(ang) * r;
                 a.z = 0.0f;
-                vec_add_ba(&a, &a, &m->pos);
-                life = func_0037E208(0x1E, 0x3C);
-                sz = func_0037E250(0.1f, 0.3f);
-                if (func_0037E1D8(2) != 0) {
+                vec_add_ba(&a, &a, &m->position);
+                life = rand_int_us(0x1E, 0x3C);
+                sz = rand_range_us(0.1f, 0.3f);
+                if (rand_below_us(2) != 0) {
                     col = 0xFF4E2BFF;
                 }
-                particle_spawn_drift(&a, &b, col, sz, life, func_0037E1D8(0xFF) & 0xFF, 0, 0x40, 0);
+                particle_spawn_drift(&a, &b, col, sz, life, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
             }
         }
         break;
@@ -623,56 +542,56 @@ void obani_boss_update_us(ObaniBossMoby *m) {
         {
             s32 r;
             if (moby_state_entered(m) != 0) {
-                m->b23 = 0x80;
-                if (p->f30 <= 0.0f) {
-                    boss_fight_line_stop(m->wB8);
-                    boss_fight_line_start(m->wB8, 0, 1);
-                } else if (p->f30 < p->h34 * 0.1f) {
-                    boss_fight_line_start(m->wB8, 1, 0);
-                } else if (func_0037E1D8(5) == 0) {
-                    boss_fight_line_start(m->wB8, func_0037E208(5, 9), 1);
+                m->opacity = 0x80;
+                if (p->unk_30 <= 0.0f) {
+                    boss_fight_line_stop((s32)m->parent);
+                    boss_fight_line_start((s32)m->parent, 0, 1);
+                } else if (p->unk_30 < p->unk_34 * 0.1f) {
+                    boss_fight_line_start((s32)m->parent, 1, 0);
+                } else if (rand_below_us(5) == 0) {
+                    boss_fight_line_start((s32)m->parent, rand_int_us(5, 9), 1);
                 }
             }
-            r = enemy_knockback_update(m, &p->vD0);
-            if (p->f30 <= 0.0f) {
-                angle_approach(&m->fF8,
-                                  func_003893C8(func_00388A28(obani_arena_center_us - m->pos.x, obani_arena_center_y_us - m->pos.y), 0.5235988f),
-                                  &p->v244, p->f1A4 * 3.0f, p->f1A8 * 3.0f, p->f1AC * 3.0f, 0);
+            r = enemy_knockback_update(m, &p->hit_block);
+            if (p->unk_30 <= 0.0f) {
+                angle_approach(&m->rotation.z,
+                                  angle_sub_us(fast_atan2_us(obani_arena_center_us - m->position.x, obani_arena_center_y_us - m->position.y), 0.5235988f),
+                                  &p->goal, p->unk_1A4 * 3.0f, p->unk_1A8 * 3.0f, p->unk_1AC * 3.0f, 0);
             }
             if (r & 1) {
                 moby_killed_us(m, 0, 3);
-                if (m->b60 & 2) {
-                    m->f48 = 0.0f;
+                if (m->anim_flags & 2) {
+                    m->anim_speed = 0.0f;
                 }
                 moby_set_state(m, 0x19, -1);
             } else if (r & 2) {
-                if (m->anim != 0) {
-                    func_003BE4F0(m, 0, 0, 3);
+                if (m->cur_seq != 0) {
+                    moby_anim_blend_us(m, 0, 0, 3);
                 }
                 moby_set_state(m, 1, -1);
             }
         }
         break;
     case 25:
-        if (boss_fight_line_finished(m->wB8) != 0) {
-            m->w98 = 0;
+        if (boss_fight_line_finished((s32)m->parent) != 0) {
+            m->collision = 0;
         }
-        if (m->b60 & 2) {
-            m->f48 = 0.0f;
+        if (m->anim_flags & 2) {
+            m->anim_speed = 0.0f;
         }
         break;
     }
     {
         if (m->state != 0x18 && m->state != 0x19) {
-            if (player_bolts_us.w8 * 0.1f <= obani_boss_last_hero_health_us - hero_us.w2850 && m->b94 != 0x17 && m->state != 0x17) {
-                boss_fight_line_start(m->wB8, func_0037E208(0x11, 0x12), 1);
-                obani_boss_last_hero_health_us = hero_us.w2850;
-            } else if (hero_us.w2850 < player_bolts_us.w8 * 0.1f && m->b94 != 0x17 && m->state != 0x17) {
-                boss_fight_line_start(m->wB8, 4, 0);
+            if (player_bolts_us.max_health * 0.1f <= obani_boss_last_hero_health_us - hero_us.health && m->prev_state != 0x17 && m->state != 0x17) {
+                boss_fight_line_start((s32)m->parent, rand_int_us(0x11, 0x12), 1);
+                obani_boss_last_hero_health_us = hero_us.health;
+            } else if (hero_us.health < player_bolts_us.max_health * 0.1f && m->prev_state != 0x17 && m->state != 0x17) {
+                boss_fight_line_start((s32)m->parent, 4, 0);
             }
         }
     }
-    if (p->b300 == 3) {
+    if (p->unk_300 == 3) {
         obani_boss_keep_in_arena(m, &pos0, m->state == 0x18);
     }
 }

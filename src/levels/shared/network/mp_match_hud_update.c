@@ -5,6 +5,11 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/mp_match_hud_update.h"
+#include "structs/mp_hero.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_005D8E18 */
 extern s32 mp_match_hud_frames_left;
@@ -17,7 +22,7 @@ extern s32 *D_001D5A10_sda;
 __asm__(".extern D_001D5A10_sda, 4");
 extern s32 *mp_local_player_count;
 __asm__(".extern D_L39_00241120, 16");
-extern u8 *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
 extern f32 mp_hud_bar_fraction_team0;
 extern f32 mp_hud_bar_fraction_team1;
@@ -28,17 +33,12 @@ extern char mp_match_hud_lower_initial_text[8];
 extern char mp_hud_wide_score_format[];
 extern char mp_hud_narrow_score_format[];
 
-typedef struct {
-    u8 pad0[8];
-    s32 f8;
-    s32 fC;
-} MpHudTeamScores;
 
 typedef struct {
     u8 pad0[0x1F8];
-    f32 f1F8[2];
+    f32 unk_1F8[2];
     u8 pad200[0x10];
-    MpHudTeamScores *f210;
+    struct MpScoreTableUnk210 *unk_210;
 } MpHudScoreTable;
 extern MpHudScoreTable mp_score_table;
 
@@ -48,7 +48,7 @@ extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, s32);
 extern s32 gui_element_set_flags(s32, s32, s32);
 extern s32 gui_element_set_sprite(s32, s32);
-extern u8 *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void mp_hud_node_layout(s32 *mode, f32 *a, f32 *b, f32 *c, s32 *n0, s32 *n1);
 extern void mp_hud_node_markers_draw(void);
 extern s32 colour_lerp(s32, s32, f32);
@@ -56,8 +56,8 @@ extern s32 mp_sprintf(char *, char *, ...);
 
 /* sets the two score strings and their size */
 static __inline__ void setScore_005D8E18(char *fmt, f32 w, f32 h) {
-    mp_sprintf(mp_match_hud_lower_initial_text, fmt, mp_score_table.f210->f8);
-    mp_sprintf(mp_match_hud_upper_initial_text, fmt, mp_score_table.f210->fC);
+    mp_sprintf(mp_match_hud_lower_initial_text, fmt, mp_score_table.unk_210->unk_08);
+    mp_sprintf(mp_match_hud_upper_initial_text, fmt, mp_score_table.unk_210->unk_0C);
     gui_element_set_size(0x70018, w, h);
     gui_element_set_size(0x70019, w, h);
 }
@@ -72,7 +72,7 @@ void mp_match_hud_update(void) {
     f32 marker_step;
     s32 team0_nodes;
     s32 team1_nodes;
-    u8 *ratchet;
+    struct MpHero *ratchet;
     s32 i;
     s32 color;
     s32 team;
@@ -112,7 +112,7 @@ void mp_match_hud_update(void) {
         gui_element_set_size(0x70017, 0.05f, 0.075f);
 
         if (mp_match_settings_ptr != 0) {
-            if (*(s32 *)(mp_match_settings_ptr + 0x180) != 1) {
+            if (mp_match_settings_ptr->mode != 1) {
                 gui_element_set_flags(0x70001, 1, 1);
                 gui_element_set_flags(0x70012, 1, 0);
                 gui_element_set_sprite(0x70015, 0xED33);
@@ -138,9 +138,9 @@ void mp_match_hud_update(void) {
                 gui_element_set_flags(i + 0x7000B, 1, 1);
                 gui_element_set_position(i + 0x7000B, 0.887f, marker_y + y_offset);
                 gui_element_set_size(i + 0x7000B, 0.02f, marker_height);
-                if ((*(s32 *)(ratchet + 0x2548) == 0 && i < team0_nodes) || (*(s32 *)(ratchet + 0x2548) == 1 && node_count - i <= team0_nodes)) {
+                if ((ratchet->team == 0 && i < team0_nodes) || (ratchet->team == 1 && node_count - i <= team0_nodes)) {
                     color = 0x40FF0000;
-                } else if ((*(s32 *)(ratchet + 0x2548) == 1 && i < team1_nodes) || (*(s32 *)(ratchet + 0x2548) == 0 && node_count - i <= team1_nodes)) {
+                } else if ((ratchet->team == 1 && i < team1_nodes) || (ratchet->team == 0 && node_count - i <= team1_nodes)) {
                     color = 0x400000FF;
                 } else {
                     color = D_001D7F24_sda;
@@ -152,12 +152,12 @@ void mp_match_hud_update(void) {
             }
         }
 
-        team = *(s32 *)(ratchet + 0x2548);
+        team = ratchet->team;
         color = 0x40FF0000;
         if (team != 0) {
             color = 0x400000FF;
         }
-        fraction = mp_score_table.f1F8[team];
+        fraction = mp_score_table.unk_1F8[team];
         if (fraction > 1.0f) {
             fraction = 1.0f;
         }
@@ -166,7 +166,7 @@ void mp_match_hud_update(void) {
         }
         gui_element_set_size(0x7000A, 0.048f, fraction * 0.086f);
         gui_element_set_colour(0x7000A, color);
-        if (mp_match_settings_ptr != 0 && *(s8 *)(mp_match_settings_ptr + 0x196) != 0) {
+        if (mp_match_settings_ptr != 0 && mp_match_settings_ptr->options.variant != 0) {
             gui_element_set_flags(0x7000A, 1, 1);
         } else {
             gui_element_set_flags(0x7000A, 1, 0);
@@ -194,7 +194,7 @@ void mp_match_hud_update(void) {
         gui_element_set_colour(0x70005, color);
         gui_element_set_size(0x70005, 0.016f, fraction * 0.184f);
 
-        if (mp_score_table.f210->f8 >= 100 || mp_score_table.f210->fC >= 100) {
+        if (mp_score_table.unk_210->unk_08 >= 100 || mp_score_table.unk_210->unk_0C >= 100) {
             text_width = 0.646f;
             setScore_005D8E18(mp_hud_wide_score_format, text_width, 0.68f);
         } else {

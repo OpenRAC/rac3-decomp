@@ -4,7 +4,5 @@
 
 #undef gfx_draw_buffers
 #define gfx_draw_buffers D_001D4CF8_00391880
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

@@ -4,78 +4,32 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/turret_link_is_base_light.h"
+#include "structs/moby.h"
+#include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_0055D7F8 */
 /* Returns 1 when the moby's class is 0x107E. */
-s32 func_L39_0055D7F8(u8 *moby) {
-    return *(s16 *)(moby + 0xAA) == 0x107e;
+s32 turret_is_class_107e(struct Moby *moby) {
+    return moby->oclass == 0x107e;
 }
 /* localdecomp:end func_L39_0055D7F8 */
 
 /* localdecomp:start func_L39_0055D808 */
 /* Returns 1 when the moby's class is 0xCBE (Base Light). */
-s32 turret_link_is_base_light(u8 *moby) {
-    return *(s16 *)(moby + 0xAA) == 0xCBE;
+s32 turret_link_is_base_light(struct Moby *moby) {
+    return moby->oclass == 0xCBE;
 }
 /* localdecomp:end func_L39_0055D808 */
 
 /* localdecomp:start func_L39_0055D818 */
 /* Returns 1 when the moby's class is 0x1A47 (Siege node column). */
-s32 turret_link_is_siege_node(u8 *moby) {
-    return *(s16 *)(moby + 0xAA) == 0x1A47;
+s32 turret_link_is_siege_node(struct Moby *moby) {
+    return moby->oclass == 0x1A47;
 }
 /* localdecomp:end func_L39_0055D818 */
 
 /* localdecomp:start func_L39_0055D828 */
-typedef struct NodeTurretResetHead {
-    u8 pad0[0x34];
-    u16 h34;
-    u8 pad36[0x98 - 0x36];
-    s32 w98;
-} NodeTurretResetHead;
 
-typedef struct NodeTurretClass {
-    u8 pad0[0x10];
-    s32 w10;
-    u8 pad14[0x44 - 0x14];
-    u16 h44;
-} NodeTurretClass;
-
-typedef struct NodeTurretTargetSlot {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-} NodeTurretTargetSlot;
-
-typedef struct NodeTurretResetVars {
-    u8 pad0[0x30];
-    f32 f30;
-    s16 h34;
-    u8 pad36[0x200 - 0x36];
-    u32 w200;
-    s32 w204;
-    s32 w208;
-    u8 pad20C[0x220 - 0x20C];
-    s32 w220;
-    s32 w224;
-    u8 pad228[0x24C - 0x228];
-    s32 w24C;
-    u8 pad250[0x258 - 0x250];
-    NodeTurretResetHead *p258;
-} NodeTurretResetVars;
-
-typedef struct NodeTurretResetMoby {
-    u8 pad0[0x24];
-    NodeTurretClass *p24;
-    u8 pad28[0x34 - 0x28];
-    u16 h34;
-    u8 pad36[0x68 - 0x36];
-    NodeTurretResetVars *p68;
-    u8 pad6C[0x98 - 0x6C];
-    s32 w98;
-    u8 pad9C[0xA8 - 0x9C];
-    u8 bA8;
-} NodeTurretResetMoby;
 
 extern s32 net_time[];
 __asm__(".extern D_L39_0024112C, 16");
@@ -83,72 +37,58 @@ extern s32 frame_count_mp;
 __asm__(".extern D_L39_0024BF5C_0055D828, 16");
 extern u8 *mp_moby_instances_0055D828;
 extern void moby_sounds_stop_mp(void *, s32);
-extern s32 turret_link_is_base_light(u8 *);
-extern s32 turret_link_is_siege_node(u8 *);
+extern s32 turret_link_is_base_light(struct Moby *);
+extern s32 turret_link_is_siege_node(struct Moby *);
 
 /* Puts a turret back to its fresh state: shows the base, hides the head, stops their sounds,
    clears the target and damage slot, restores health and schedules the next think in 50 frames. */
-void node_turret_reset(NodeTurretResetMoby *turret) {
-    NodeTurretClass *pclass = turret->p24;
-    NodeTurretResetVars *vars = turret->p68;
+void node_turret_reset(struct Moby *turret) {
+    NodeTurretClass *pclass = turret->pclass;
+    NodeTurretResetVars *vars = turret->pvar;
     s32 next_think;
-    NodeTurretTargetSlot *target = (NodeTurretTargetSlot *)((u8 *)vars + 0x200);
+    NodeTurretTargetSlot *target = (NodeTurretTargetSlot *)&vars->unk_200;
 
-    turret->h34 &= 0xFFBE;
-    turret->h34 |= pclass->h44 & 0x1000;
-    turret->w98 = pclass->w10;
-    vars->p258->h34 |= 0x41;
-    vars->p258->h34 &= 0xEFFF;
-    vars->p258->w98 = 0;
-    moby_sounds_stop_mp(vars->p258, 1);
-    turret->bA8 = 0xFF;
-    target->w4 = 0;
+    turret->mode_flags &= 0xFFBE;
+    turret->mode_flags |= pclass->unk_44 & 0x1000;
+    turret->collision = pclass->collision;
+    vars->moby->unk_34 |= 0x41;
+    vars->moby->unk_34 &= 0xEFFF;
+    vars->moby->unk_98 = 0;
+    moby_sounds_stop_mp(vars->moby, 1);
+    turret->hit = 0xFF;
+    target->unk_04 = 0;
     next_think = frame_count_mp + 0x32;
-    target->w8 = net_time[0];
-    vars->w200 = 0xFFFFFFFF;
-    vars->w224 = next_think;
-    vars->w220 = 0;
-    vars->f30 = vars->h34;
-    if (vars->w24C >= 0) {
-        if (turret_link_is_base_light(mp_moby_instances_0055D828 + (vars->w24C << 8)) == 0) {
-            turret_link_is_siege_node(mp_moby_instances_0055D828 + (vars->w24C << 8));
+    target->unk_08 = net_time[0];
+    vars->unk_200 = 0xFFFFFFFF;
+    vars->next_think = next_think;
+    vars->unk_220 = 0;
+    vars->unk_30 = vars->unk_34;
+    if (vars->unk_24C >= 0) {
+        if (turret_link_is_base_light(mp_moby_instances_0055D828 + (vars->unk_24C << 8)) == 0) {
+            turret_link_is_siege_node(mp_moby_instances_0055D828 + (vars->unk_24C << 8));
         }
     }
 }
 /* localdecomp:end func_L39_0055D828 */
 
 /* localdecomp:start func_L39_0055D948 */
-typedef struct {
-    u8 pad0[0x34];
-    u16 f34;
-    u8 pad36[0x43 - 0x36];
-    u8 f43;
-    u8 pad44[0x48 - 0x44];
-    f32 f48;
-    u8 pad4C[0x68 - 0x4C];
-    u8 *f68;
-    u8 pad6C[0x98 - 0x6C];
-    s32 f98;
-} NodeTurretRestoreMoby;
 
 typedef struct {
     u8 pad0[0x230];
-    s32 f230;
+    s32 unk_230;
     u8 pad234[0x258 - 0x234];
-    NodeTurretRestoreMoby *f258;
+    struct Moby *moby;
 } NodeTurretRestoreVars;
 
 extern u16 *moby_group_table[];
 __asm__(".extern D_L39_0024BF5C, 16");
-struct NodeLinkMoby;
-extern struct NodeLinkMoby *mp_moby_instances;
+struct Moby;
+extern struct Moby *mp_moby_instances;
 extern s32 moby_group_last_index;
 __asm__(".extern D_L39_0024BF98_b, 16");
 extern s32 moby_group_last_index_b;
-extern void moby_sounds_stop_mp(void *, s32);
 extern s32 ball_damage(void *, s32, void *, s32, f32);
-struct NodeTurretResetMoby;
-extern void node_turret_reset(struct NodeTurretResetMoby *);
+extern void node_turret_reset(struct Moby *);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_anim_blend(void *, s32, s32, s32);
 
@@ -157,7 +97,7 @@ extern void moby_anim_blend(void *, s32, s32, s32);
 void node_turret_group_restore(s32 group) {
     u16 *entry;
     u8 group_byte;
-    NodeTurretRestoreMoby *turret;
+    struct Moby *turret;
     NodeTurretRestoreVars *vars;
 
     if (group == 0xFF) {
@@ -175,29 +115,29 @@ void node_turret_group_restore(s32 group) {
         return;
     }
     do {
-        turret = (NodeTurretRestoreMoby *)((u8 *)mp_moby_instances + ((*entry & 0x7FFF) << 8));
+        turret = (struct Moby *)((u8 *)mp_moby_instances + ((*entry & 0x7FFF) << 8));
         if (turret == 0) {
             return;
         }
-        turret->f34 = (turret->f34 | 0x41) & 0xEFFF;
-        turret->f98 = 0;
-        vars = (NodeTurretRestoreVars *)turret->f68;
+        turret->mode_flags = (turret->mode_flags | 0x41) & 0xEFFF;
+        turret->collision = 0;
+        vars = turret->pvar;
         moby_sounds_stop_mp(turret, 1);
-        if (vars->f258 != 0) {
-            vars->f258->f34 |= 0x41;
-            vars->f258->f34 &= 0xEFFF;
-            vars->f258->f98 = 0;
-            moby_sounds_stop_mp(vars->f258, 1);
+        if (vars->moby != 0) {
+            vars->moby->mode_flags |= 0x41;
+            vars->moby->mode_flags &= 0xEFFF;
+            vars->moby->collision = 0;
+            moby_sounds_stop_mp(vars->moby, 1);
         }
-        if (ball_damage((u8 *)turret + 0x10, 1, 0, 0, 0.75f) == 0) {
-            node_turret_reset((struct NodeTurretResetMoby *)turret);
-            if (vars->f230 != 0) {
+        if (ball_damage(&turret->position, 1, 0, 0, 0.75f) == 0) {
+            node_turret_reset(turret);
+            if (vars->unk_230 != 0) {
                 moby_set_state(turret, 3, -1);
             } else {
-                if (turret->f43 != 0) {
+                if (turret->cur_seq != 0) {
                     moby_anim_blend(turret, 0, 0, 1);
                 }
-                turret->f48 = 1.0f;
+                turret->anim_speed = 1.0f;
                 moby_set_state(turret, 1, -1);
             }
         } else {
@@ -220,40 +160,32 @@ void node_turret_group_restore(s32 group) {
 /* localdecomp:start func_L39_0055DB18 */
 typedef struct NodeTeamTable {
     u8 pad[0x88];
-    s32 w88[8];
-    s32 wA8[8];
+    s32 unk_88[8];
+    s32 unk_A8[8];
 } NodeTeamTable;
 typedef struct NodeLinkVars {
     u8 pad0[0x1C];
-    s32 f1C;
+    s32 unk_1C;
     u8 pad20[0xC];
-    s32 f2C;
+    s32 unk_2C;
 } NodeLinkVars;
-typedef struct NodeLinkMoby {
-    u8 pad[0x68];
-    NodeLinkVars *f68;
-    u8 pad2[0x100 - 0x6C];
-} NodeLinkMoby;
 typedef struct NodeTurretLinkVars {
     u8 pad[0x24C];
-    s32 f24C;
+    s32 mp_moby_instance_index;
 } NodeTurretLinkVars;
 __asm__(".extern D_L39_0024BF5C, 16");
-extern NodeLinkMoby *mp_moby_instances;
 extern NodeTeamTable *team_code_table[];
-extern s32 turret_link_is_base_light(u8 *);
-extern s32 turret_link_is_siege_node(u8 *);
 
 /* Returns the team of a turret from the moby it is linked to (pvars +0x24C): a Base Light's
    fixed team or a Siege node column's owner, or -1 with no usable link. */
 s32 turret_team_from_link(NodeTurretLinkVars *vars)
 {
     s32 team = -1;
-    if (vars->f24C >= 0) {
-        if (turret_link_is_base_light((u8 *)&mp_moby_instances[vars->f24C])) {
-            team = team_code_table[0]->w88[mp_moby_instances[vars->f24C].f68->f1C];
-        } else if (turret_link_is_siege_node((u8 *)&mp_moby_instances[vars->f24C])) {
-            team = team_code_table[0]->wA8[mp_moby_instances[vars->f24C].f68->f2C];
+    if (vars->mp_moby_instance_index >= 0) {
+        if (turret_link_is_base_light(&mp_moby_instances[vars->mp_moby_instance_index])) {
+            team = team_code_table[0]->unk_88[((struct NodeLinkVars *)mp_moby_instances[vars->mp_moby_instance_index].pvar)->unk_1C];
+        } else if (turret_link_is_siege_node(&mp_moby_instances[vars->mp_moby_instance_index])) {
+            team = team_code_table[0]->unk_A8[((struct NodeLinkVars *)mp_moby_instances[vars->mp_moby_instance_index].pvar)->unk_2C];
         }
     }
     return team;
@@ -273,10 +205,9 @@ void node_turret_send_target(s32 turret, s32 target_uid) {
 /* localdecomp:end func_L39_0055DBE8 */
 
 /* localdecomp:start func_L39_0055DC30 */
-extern s32 moby_guber_event_new(s32 a0, s32 a1, s32 a2, s32 a3);
 typedef struct {
     u8 pad0[0x55];
-    u8 b55;
+    u8 unk_55;
 } NodeTurretGuberEvent;
 
 extern NodeTurretGuberEvent *moby_guber_event_find(s32 a0, s32 a1, s32 a2);
@@ -288,14 +219,13 @@ void node_turret_send_destroyed(s32 turret) {
     NodeTurretGuberEvent *pending;
     ((void (*)(s32 turret, s32 a1, s32 a2, s32 a3))moby_guber_event_new)(turret, 1, 0, 250);
     pending = moby_guber_event_find(turret, 2, 0);
-    if (pending != 0 && pending->b55 != 0) {
+    if (pending != 0 && pending->unk_55 != 0) {
         guber_event_remove(pending);
     }
 }
 /* localdecomp:end func_L39_0055DC30 */
 
 /* localdecomp:start func_L39_0055DC90 */
-extern NodeTurretGuberEvent *moby_guber_event_find(s32 a0, s32 a1, s32 a2);
 /* Returns 1 when a type 0 guber event is queued for the moby. */
 s32 moby_has_guber_event0(s32 moby) {
     return ((s32 (*)(s32, s32, s32))moby_guber_event_find)(moby, 0, 0) != 0;
@@ -303,7 +233,6 @@ s32 moby_has_guber_event0(s32 moby) {
 /* localdecomp:end func_L39_0055DC90 */
 
 /* localdecomp:start func_L39_0055DCB8 */
-extern NodeTurretGuberEvent *moby_guber_event_find(s32 a0, s32 a1, s32 a2);
 /* Returns 1 when a type 1 guber event is queued for the moby. */
 s32 moby_has_guber_event1(s32 moby) {
     return ((s32 (*)(s32, s32, s32))moby_guber_event_find)(moby, 1, 0) != 0;

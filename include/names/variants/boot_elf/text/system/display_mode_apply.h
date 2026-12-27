@@ -4,7 +4,5 @@
 
 #undef video_wide_buffer
 #define video_wide_buffer D_001D5520_003E1728
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 
 #endif

@@ -10,7 +10,7 @@ __asm__(".extern D_L39_002403FC, 16");
 extern s32 mp_selected_card_index[];
 extern s32 card_dialog_flags_mp_sda;
 
-/* Flags a re-check of the card (0x800) and clears the card word at +0x148. */
+/* Flags a re-check of the card (0x800) and clears the card word. */
 void save_request_recheck(void) {
     mp_selected_card_index[0] = 0;
     card_dialog_flags_mp_sda = card_dialog_flags_mp | 0x800;

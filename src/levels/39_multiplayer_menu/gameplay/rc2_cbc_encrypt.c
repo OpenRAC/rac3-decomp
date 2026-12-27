@@ -4,7 +4,9 @@
 /* SSLeay / OpenSSL RC2 (rc2_cbc.c: RC2_cbc_encrypt, then RC2_encrypt and RC2_decrypt with
  * their rounds written out), built with -O0 as retail's $fp frames and stack homes show. */
 typedef unsigned short Rc2Word;
-typedef struct { Rc2Word data[64]; } Rc2Key;
+typedef struct {
+    /* 0x00 */ Rc2Word data[64];
+} Rc2Key;
 
 /* localdecomp:start func_L39_004E52B0 */
 void rc2_encrypt(unsigned long *d, Rc2Key *key);
@@ -49,8 +51,10 @@ void rc2_decrypt(unsigned long *d, Rc2Key *key);
         } \
     }
 
-/* rc2_cbc_encrypt: Process length bytes from in to out under schedule and update iv. The encrypt
- * flag selects the CBC direction. */
+/*
+ * Process length bytes from in to out under schedule and update iv. The encrypt flag selects the
+ * CBC direction.
+ */
 void rc2_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
                        Rc2Key *schedule, unsigned char *iv, int encrypt) {
     register unsigned long input_lo, input_hi;
@@ -128,7 +132,7 @@ void rc2_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
 
 /* localdecomp:start func_L39_004E6030 */
 /* RC2_encrypt */
-/* rc2_encrypt: Encrypt the two words of block in place using the expanded RC2 key. */
+/* Encrypt the two words of block in place using the expanded RC2 key. */
 void rc2_encrypt(unsigned long *block, Rc2Key *key) {
     Rc2Word rotated, word0, word1, word2, word3;
     Rc2Word *schedule;
@@ -478,7 +482,7 @@ void rc2_encrypt(unsigned long *block, Rc2Key *key) {
 
 /* localdecomp:start func_L39_004E7E58 */
 /* RC2_decrypt */
-/* rc2_decrypt: Decrypt the two words of block in place using the expanded RC2 key. */
+/* Decrypt the two words of block in place using the expanded RC2 key. */
 void rc2_decrypt(unsigned long *block, Rc2Key *key) {
     Rc2Word rotated, word0, word1, word2, word3;
     Rc2Word *schedule;

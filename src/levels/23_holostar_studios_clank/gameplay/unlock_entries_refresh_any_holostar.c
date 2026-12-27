@@ -4,17 +4,10 @@
 #include "names/levels/level_08.h"
 #include "names/levels/level_23.h"
 #include "names/levels/shared.h"
-typedef struct UnlockEntryAny {
-    s32 a0;
-    s32 a4;
-    s32 a8;
-    u32 c;
-    s32 kind;
-    u8 flag;
-} UnlockEntryAny;
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L23_0047E620 */
-extern UnlockEntryAny unlock_entries_any[];
+extern struct UnlockEntriesAny unlock_entries_any[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 s32 challenge_mode_active(void);
@@ -23,21 +16,21 @@ s32 challenge_mode_active(void);
 void unlock_entries_refresh_any_holostar(void) {
     s32 i;
     s32 j;
-    for (i = 0; unlock_entries_any[i].a0 != 0; i++) {
+    for (i = 0; unlock_entries_any[i].active != 0; i++) {
         switch (unlock_entries_any[i].kind) {
         case 0:
-            unlock_entries_any[i].flag = (popup_seen_bits[unlock_entries_any[i].c >> 2] & (1 << (unlock_entries_any[i].c & 0x1F))) || challenge_mode_active();
+            unlock_entries_any[i].flag = (popup_seen_bits[(u32)unlock_entries_any[i].list >> 2] & (1 << ((u32)unlock_entries_any[i].list & 0x1F))) || challenge_mode_active();
             break;
         case 1:
             unlock_entries_any[i].flag = 0;
-            for (j = 0; ((u32 *)unlock_entries_any[i].c)[j] != 0; j++) {
+            for (j = 0; ((u32 *)unlock_entries_any[i].list)[j] != 0; j++) {
                 unlock_entries_any[i].flag = unlock_entries_any[i].flag ||
-                    (popup_seen_bits[((u32 *)unlock_entries_any[i].c)[j] >> 2] & (1 << (((u32 *)unlock_entries_any[i].c)[j] & 0x1F))) ||
+                    (popup_seen_bits[((u32 *)unlock_entries_any[i].list)[j] >> 2] & (1 << (((u32 *)unlock_entries_any[i].list)[j] & 0x1F))) ||
                     challenge_mode_active();
             }
             break;
         case 2:
-            unlock_entries_any[i].flag = (popup_seen_bits[unlock_entries_any[i].c >> 2] & (1 << (unlock_entries_any[i].c & 0x1F))) || challenge_mode_active();
+            unlock_entries_any[i].flag = (popup_seen_bits[(u32)unlock_entries_any[i].list >> 2] & (1 << ((u32)unlock_entries_any[i].list & 0x1F))) || challenge_mode_active();
             break;
         case 3:
             unlock_entries_any[i].flag = D_00142693[0] || challenge_mode_active();

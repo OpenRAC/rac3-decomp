@@ -6,12 +6,16 @@
 #define frame_load_ratio_l01_00464690 D_L01_001DFB4C_00464690
 #undef frame_load
 #define frame_load D_L01_001DFB50_00464690
+#undef random_next_00464690
+#define random_next_00464690 func_0013D3E0_00464690
 #undef rand_below_00464690
 #define rand_below_00464690 func_00382468_00464690
 #undef rand_range_00464690
 #define rand_range_00464690 func_003824E0_00464690
 #undef vec_set_length_00464690
 #define vec_set_length_00464690 func_0038CF68_00464690
+#undef colour_lerp_forward
+#define colour_lerp_forward func_L01_00447470_004638C8
 #undef particle_alloc_00464690
 #define particle_alloc_00464690 func_L01_004618E0_00464690
 #undef particle_spawn_fireball_00464910

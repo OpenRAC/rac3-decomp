@@ -1,17 +1,17 @@
 #include "common.h"
+#include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start net_update_discovery */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 1 diffs: with @ee296 @newas -O2 -G0 (the code's profile; 144 with the
  * file's SN line): the last test, session->transfer before func_00155D00, is beql here and beqz
  * in retail. Compiling 155D00.c through this function as one file fixes the branch but packs
  * the two switch tables together, where retail has other data between them.
  * Retail's instructions, with symbol names. */
 #if 0 /* C version (1 diffs) */
-#include "structs/mp_dme_item.h"
 
 extern SocketApi *dme_socket_api;
 extern s32 upnp_discovery_cached;
@@ -35,8 +35,10 @@ extern s32 net_poll_external_endpoint(DmeRequest *);
 extern s32 net_keep_endpoint_alive(DmeRequest *);
 extern s32 upnp_advance(DmeRequest *);
 
-/* net_update_discovery: Poll the session's pending operation or deliver cached discovery
- * results. Advance the next step on success. Return status or 2 for null. */
+/*
+ * Poll the session's pending operation or deliver cached discovery results. Advance the next step
+ * on success. Return status or 2 for null.
+ */
 s32 net_update_discovery(DmeRequest *session) {
     s32 status = 0;
     s32 done;

@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/mp_input_poll_controller.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_poll_controllers(void);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0028EAC8);
@@ -24,8 +22,10 @@ extern s32 multitap_port_status(s32);
 extern s32 pad_read(s32, s32, u8 *);
 extern s32 pad_set_act_direct(s32, s32, u8 *);
 __asm__(".extern mp_neutral_pad_report, 8");
-/* mp_poll_controller: Advance setup for one pad, read and filter its report when ready and send
-   the two motor settings. A changed device id restarts setup. */
+/*
+ * Advance setup for one pad, read and filter its report when ready and send the two motor
+ * settings. A changed device id restarts setup.
+ */
 void mp_poll_controller(PadDevice *pad) {
     s32 port, slot, previousRaw, result;
     pad->buttons = 0;
@@ -139,9 +139,8 @@ void mp_poll_controller(PadDevice *pad) {
 /* localdecomp:end mp_poll_controller */
 
 /* localdecomp:start mp_poll_controllers */
-typedef struct { u8 pad[0x5C0]; } PadStorage;
-extern PadStorage mp_controllers[];
-/* mp_poll_controllers: Update all eight controller slots before reading menu input. */
+extern struct MpControllers mp_controllers[];
+/* Update all eight controller slots before reading menu input. */
 void mp_poll_controllers(void) {
     s32 slot;
     for (slot = 0; slot < 8; slot++) mp_poll_controller((PadDevice *)&mp_controllers[slot]);

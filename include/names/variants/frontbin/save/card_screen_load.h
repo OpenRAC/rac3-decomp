@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SAVE_CARD_SCREEN_LOAD_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SAVE_CARD_SCREEN_LOAD_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef card_screen_run_callback
 #define card_screen_run_callback func_003B32D8_003B3910
 #undef card_screen_recheck

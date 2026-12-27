@@ -4,16 +4,18 @@
 #include "names/levels/level_14.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l14_001df71c.h"
+#include "pvars/koros.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L14_0035C810 */
-extern void koros_carrier_init(u8 *, u8 *);
+extern void koros_carrier_init(struct Moby *, struct KorosCarrierVars *);
 extern int koros_carrier_hero_in_trigger(int, int *);
-extern s32 koros_carrier_slide(u8 *, u8 *);
-extern s32 koros_carrier_raise_lift(s32, u8 *);
-extern void koros_carrier_show_group(void *, u8 *);
-extern void koros_carrier_dismiss_group(void *, u8 *);
-extern void moby_set_state(u8 *, s32, s32);
+extern s32 koros_carrier_slide(struct Moby *, struct KorosCarrierVars *);
+extern s32 koros_carrier_raise_lift(s32, struct KorosCarrierVars *);
+extern void koros_carrier_show_group(void *, struct KorosCarrierVars *);
+extern void koros_carrier_dismiss_group(void *, struct KorosCarrierVars *);
+extern void moby_set_state(struct Moby *, s32, s32);
 extern s32 timer_tick(void *);
 __asm__(".extern D_L14_001DD6D0, 4");
 __asm__(".extern D_L14_001DD6C0, 4");
@@ -22,47 +24,47 @@ extern f32 koros_carrier_slide_distance;
 /* Per-frame update of a moving carrier. Once the hero is in its trigger cuboid it waits, slides
    out, shows the mobys of its group, optionally drives a second moby's height, and after another
    wait slides home. */
-void koros_carrier_update(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
+void koros_carrier_update(struct Moby *moby) {
+    struct KorosCarrierVars *pvars = moby->pvar;
+    if (moby->state == 0) {
         koros_carrier_init(moby, pvars);
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 1:
         if (koros_carrier_hero_in_trigger((int)moby, (int *)pvars)) {
-            *(s32 *)pvars = -1;
+            pvars->cuboid = -1;
             moby_set_state(moby, 2, -1);
-            *(s32 *)(pvars + 0x18) = koros_carrier_start_delay;
+            pvars->unk_18 = koros_carrier_start_delay;
         }
         break;
     case 2:
-        if (timer_tick(pvars + 0x18)) {
+        if (timer_tick(&pvars->unk_18)) {
             moby_set_state(moby, 3, -1);
-            *(f32 *)(pvars + 0x10) = koros_carrier_slide_distance;
+            pvars->unk_10 = koros_carrier_slide_distance;
             koros_carrier_show_group(moby, pvars);
         }
         break;
     case 3:
         if (koros_carrier_slide(moby, pvars)) {
             moby_set_state(moby, 4, -1);
-            if (*(s32 *)(pvars + 0x1C) == -1 || *(s32 *)(pvars + 0x20) == 0) {
+            if (pvars->lift_index == -1 || pvars->unk_20 == 0) {
                 koros_carrier_dismiss_group(moby, pvars);
             }
-            *(s32 *)(pvars + 0x18) = *(s32 *)(pvars + 8);
+            pvars->unk_18 = pvars->unk_08;
         }
         break;
     case 4:
-        if (*(s32 *)(pvars + 0x1C) != -1) {
+        if (pvars->lift_index != -1) {
             if (koros_carrier_raise_lift((s32)moby, pvars)) {
-                if (*(s32 *)(pvars + 0x20) != 0) {
+                if (pvars->unk_20 != 0) {
                     koros_carrier_dismiss_group(moby, pvars);
                 }
-                *(s32 *)(pvars + 0x1C) = -1;
+                pvars->lift_index = -1;
             }
         }
-        if (timer_tick(pvars + 0x18)) {
+        if (timer_tick(&pvars->unk_18)) {
             moby_set_state(moby, 5, -1);
-            *(s32 *)(pvars + 0x10) = 0;
+            *(s32 *)&pvars->unk_10 = 0;
         }
         break;
     case 5:
@@ -75,22 +77,22 @@ void koros_carrier_update(u8 *moby) {
 /* localdecomp:end func_L14_0035C810 */
 
 /* localdecomp:start func_L14_0035C9C0 */
-typedef int u128_t __attribute__((mode(TI)));
 extern u8 *moby_array;
 __asm__(".extern D_L14_001DF71C, 16");
-extern void moby_set_state(u8 *, s32, s32);
+
+
 /* Initializes the carrier: saves its home position, zeroes its speed and travel, records the
    second moby's rest height if it has one, and enters state 1. */
-void koros_carrier_init(u8 *moby, u8 *pvars) {
+void koros_carrier_init(struct Moby *moby, struct KorosCarrierVars *pvars) {
     s32 lift_index;
-    *(u128_t *)(pvars + 0x30) = *(u128_t *)(moby + 0x10);
-    *(s32 *)(pvars + 0x14) = 0;
-    *(s32 *)(pvars + 0xC) = 0;
-    lift_index = *(s32 *)(pvars + 0x1C);
+    pvars->position = moby->position;
+    pvars->unk_14 = 0;
+    pvars->unk_0C = 0;
+    lift_index = pvars->lift_index;
     if (lift_index != -1) {
-        *(f32 *)(pvars + 0x24) = *(f32 *)(moby_array + (lift_index << 8) + 0x18);
-        *(s32 *)(pvars + 0x28) = 0;
-        *(s32 *)(pvars + 0x2C) = 0;
+        pvars->position_z = ((struct Moby *)(moby_array + (lift_index << 8)))->position.z;
+        pvars->unk_28 = 0;
+        pvars->unk_2C = 0;
     }
     moby_set_state(moby, 1, -1);
 }

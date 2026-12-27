@@ -1,20 +1,20 @@
 #include "common.h"
 #include "names/levels/level_07.h"
+#include "structs/moby.h"
 
-typedef struct { f32 f0; s16 h4; } EnemyDamageRecord;
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x290];
+    /* 0x290 */ s32 unk_290;
+} ArenaHoverEnemyStartPatrolVars;
 
-typedef struct ArenaAnnouncerVars {
-    u8 pad[0xA4];
-    u16 flags;
-} ArenaAnnouncerVars;
 
 
 /* localdecomp:start func_L07_003BCBE8 */
 void arena_l07_hover_enemy_set_state(void *, s32);
 
 /* Enters state 5 if the enemy has a path at pvars +0x290, else the idle state 4. */
-void arena_hover_enemy_start_patrol(void *moby) {
-    if ((*(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x290)) != -1) {
+void arena_hover_enemy_start_patrol(struct Moby *moby) {
+    if ((((ArenaHoverEnemyStartPatrolVars *)moby->pvar)->unk_290) != -1) {
         arena_l07_hover_enemy_set_state(moby, 5);
         return;
     }

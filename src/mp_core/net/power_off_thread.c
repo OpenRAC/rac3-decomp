@@ -16,8 +16,10 @@ extern s32 func_0011E718(const char *, ...);
 extern s32 cd_power_off(s32 *);
 
 /* localdecomp:start net_power_off_thread */
-/* net_power_off_thread: Wait for a power request and suspend the main thread. Bring down the
- * network, wait 30 vertical blanks and retry adaptor shutdown. Wait for power off indefinitely. */
+/*
+ * Wait for a power request and suspend the main thread. Bring down the network, wait 30 vertical
+ * blanks and retry adaptor shutdown. Wait for power off indefinitely.
+ */
 void net_power_off_thread(void)
 {
     s32 status;
@@ -50,7 +52,7 @@ void net_power_off_thread(void)
 
 /* localdecomp:start net_signal_power_off */
 extern s32 * func_00126290();
-/* net_signal_power_off: Signal the shutdown semaphore from the registered power callback. */
+/* Signal the shutdown semaphore from the registered power callback. */
 void net_signal_power_off(void) {
     func_00126290();
 }

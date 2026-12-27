@@ -3,59 +3,60 @@
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/07_annihilation_nation/enemies/wheeled_boss_fire.h"
+#include "pvars/annihilation_nation.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L07_003B4308 */
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003B4308;
 extern void moby_point_position(void *, s32, void *);
-extern u8 *arena_homing_shot_spawn(u8 *, void *, void *, s32, u8, s32, s32);
+extern u8 *arena_homing_shot_spawn(struct Moby *, void *, void *, s32, u8, s32, s32);
 /* Fires one shot from joint 13 along the moby's rotation plus the aim angles at pvars+0x610. */
-void wheeled_boss_fire(u8 *moby) {
-    V4_003B4308 muzzle_position, direction;
-    struct Moby *self = (struct Moby *)moby;
-    u8 *pvars = self->pvar;
-    moby_point_position(moby, 13, (f32 *)&muzzle_position);
-    vec_add_ba(&direction, &self->rotation, pvars + 0x610);
-    arena_homing_shot_spawn(moby, &muzzle_position, &direction, *(s32 *)(pvars + 0x90), pvars[0x45], 4, 0);
+void wheeled_boss_fire(struct Moby *moby) {
+    vu0_v4 muzzle_position, direction;
+    struct Moby *self = moby;
+    struct WheeledBossFireVars *pvars = self->pvar;
+    moby_point_position(moby, 13, &muzzle_position);
+    vec_add_ba(&direction, &self->rotation, &pvars->unk_610);
+    arena_homing_shot_spawn(moby, &muzzle_position, &direction, pvars->target, pvars->damage, 4, 0);
 }
 /* localdecomp:end func_L07_003B4308 */
 
 /* localdecomp:start func_L07_003B4370 */
-extern void wheeled_boss_set_state(u8 *, s32);
+extern void wheeled_boss_set_state(struct Moby *, s32);
 extern s32 rand_below(s32);
 
 /* Chooses the next attack from the phase byte and the count of attacks made at pvars+0x668: a
    volley (state 9), or a wait leading to the arm sweep (state 6 or 7) with a random timer. */
-void wheeled_boss_choose_attack(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void wheeled_boss_choose_attack(struct Moby *moby) {
+    struct WheeledBossVars *pvars = moby->pvar;
 
-    switch (moby[0x95]) {
+    switch (moby->behavior) {
     case 1:
-        if (pvars[0x668] >= 6) {
-            pvars[0x668] = 0;
+        if (pvars->unk_668 >= 6) {
+            pvars->unk_668 = 0;
             wheeled_boss_set_state(moby, 6);
-            *(s16 *)(pvars + 0x660) = rand_below(0x53) + 0xD0;
+            pvars->timer_660 = rand_below(0x53) + 0xD0;
             break;
         }
         /* fall through */
     case 0:
         wheeled_boss_set_state(moby, 9);
-        pvars[0x666] = 3;
+        pvars->unk_666 = 3;
         break;
     case 2:
-        if (pvars[0x668] >= 3) {
-            pvars[0x668] = 0;
+        if (pvars->unk_668 >= 3) {
+            pvars->unk_668 = 0;
             wheeled_boss_set_state(moby, 6);
-            *(s16 *)(pvars + 0x660) = rand_below(0xA7) + 0x1A1;
+            pvars->timer_660 = rand_below(0xA7) + 0x1A1;
         } else {
             wheeled_boss_set_state(moby, 9);
-            pvars[0x666] = rand_below(2) + 3;
+            pvars->unk_666 = rand_below(2) + 3;
         }
         break;
     case 3:
         wheeled_boss_set_state(moby, 7);
-        *(s16 *)(pvars + 0x660) = rand_below(0x14D) + 0x341;
+        pvars->timer_660 = rand_below(0x14D) + 0x341;
         break;
     }
 }
@@ -65,10 +66,16 @@ void wheeled_boss_choose_attack(u8 *moby) {
 #include "vu0.h"
 __asm__(".extern D_L07_001DE468, 4");
 extern f32 wheeled_boss_wheel_radii[3] __attribute__((section(".sdata")));
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+} WheeledBossFireWheelQuat;
+
 /* Spins the six wheels: turns each wheel's rotation layer by the distance it moved since its old
    position in ref divided by its radius, with a share of sideways movement, and stores the new
    wheel positions. */
-void wheeled_boss_spin_wheels(u8 *moby, vu0_v4 *old_positions) {
+void wheeled_boss_spin_wheels(struct Moby *moby, vu0_v4 *old_positions) {
     extern void moby_pose_chain(void *, s32, s32 *, void *);
     extern void vec_scale(void *, void *, f32);
     extern void vec_rotate_by_matrix(void *, void *, void *);
@@ -83,46 +90,45 @@ void wheeled_boss_spin_wheels(u8 *moby, vu0_v4 *old_positions) {
     s32 *jointp=&joint;
     vu0_v4 *row3=&matrix[3];
     vu0_v4 *matp=matrix;
-    u8 *pvars = *(u8 **)(moby+0x68);
-    u8 *wheel_quat=pvars+0x1C0;
-    vu0_v4 *wheel_position=(vu0_v4 *)(pvars+0x330);
+    struct WheeledBossVars *pvars = moby->pvar;
+    u8 *wheel_quat=&pvars->unk_1AF[17];
+    vu0_v4 *wheel_position=(vu0_v4 *)&pvars->unk_1AF[385];
     s32 i=0;
     f32 roll, distance, scale, turn;
     /* `wheeled_boss_wheel_radii` holds three wheel radii, shared by both sides. */
     do {
-        f32 size=*(f32 *)(moby+0x2C);
+        f32 size=moby->scale;
         size*=0.0009765625f;
         joint=i;
         moby_pose_chain(moby,1,jointp,matp);
         vec_scale(&position,row3,size);
-        vec_rotate_by_matrix(&position,&position,moby+0xC0);
-        vec_add_ab(&position,&position,moby+0x10);
+        vec_rotate_by_matrix(&position,&position,moby->matrix);
+        vec_add_ab(&position,&position,&moby->position);
         *wheel_position=position;
         vec_sub_ab(&movement,&position,old_positions);
-        roll=vec3_dot(&movement,moby+0xC0)/wheeled_boss_wheel_radii[i%3]*0.75f;
+        roll=vec3_dot(&movement,moby->matrix)/wheeled_boss_wheel_radii[i%3]*0.75f;
         distance=vec_length(&movement);
         turn=roll+(roll<0.0f ? distance * -0.25f : distance * 0.25f);
         i++; old_positions++; wheel_position++;
         quaternion_from_axis_angle(&spin,&matrix[1],-turn);
         quat_multiply(wheel_quat,wheel_quat,&spin);
-        scale=1.0f/sqrt_asm(vec3_dot(wheel_quat,wheel_quat)+*(f32 *)(wheel_quat+12)**(f32 *)(wheel_quat+12));
+        scale=1.0f/sqrt_asm(vec3_dot(wheel_quat,wheel_quat)+((WheeledBossFireWheelQuat *)wheel_quat)->unk_0C*((WheeledBossFireWheelQuat *)wheel_quat)->unk_0C);
         vec_scale(wheel_quat,wheel_quat,scale);
-        *(f32 *)(wheel_quat+12) *= scale;
+        ((WheeledBossFireWheelQuat *)wheel_quat)->unk_0C *= scale;
         wheel_quat+=0x40;
     }while(i<6);
 }
 /* localdecomp:end func_L07_003B4470 */
 
 /* localdecomp:start func_L07_003B4688 */
-extern void moby_point_position(void *, s32, void *);
 
 /* Stores the positions of joints 0 to 5, the wheels, at pvars+0x330. */
-void wheeled_boss_save_wheel_positions(void *moby) {
+void wheeled_boss_save_wheel_positions(struct Moby *moby) {
     s32 i;
     u8 *position;
 
     i = 0;
-    position = (u8 *)(*(s32 *)((u8 *)moby + 0x68)) + 0x330;
+    position = (u8 *)(moby->pvar) + 0x330;
     do {
         moby_point_position(moby, i, position);
         i++;
@@ -135,7 +141,7 @@ void wheeled_boss_save_wheel_positions(void *moby) {
 /* Poses the boss's joint layers: turns the upper body towards the point at pvars+0x80 (limited
    to 60 degrees, swaying during the sweep), updates the arm layers and spins one part
    continuously. */
-void wheeled_boss_update_pose(u8 *moby) {
+void wheeled_boss_update_pose(struct Moby *moby) {
     extern f32 fast_atan2(f32, f32);
     extern f32 angle_sub(f32, f32);
     extern f32 angle_add(f32, f32);
@@ -143,24 +149,24 @@ void wheeled_boss_update_pose(u8 *moby) {
     extern f32 math_soft_clamp(f32 x, f32 lo, f32 hi);
     extern void joint_layer_drive(void *, void *, s32, f32, f32);
     extern void quat_from_axis_rotation(void *, s32, f32);
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct WheeledBossVars *pvars = moby->pvar;
     u8 *shoulder_layer, *elbow_layer, *spin_quat;
     s32 i, j, k;
-    if (*(s32 *)(pvars + 0xD8) & 0x10) {
-        *(f32 *)(pvars + 0x638) = angle_sub(fast_atan2(*(f32 *)(pvars + 0x80) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x84) - *(f32 *)(moby + 0x14)), *(f32 *)(moby + 0xF8));
-        if (moby[0x20] == 7) {
-            f32 t = *(f32 *)(pvars + 0x658);
+    if (pvars->unk_D8 & 0x10) {
+        pvars->layer.target.z = angle_sub(fast_atan2(pvars->unk_80.x - moby->position.x, pvars->unk_80.y - moby->position.y), moby->rotation.z);
+        if (moby->state == 7) {
+            f32 t = pvars->phase;
             if (t > 1.0f) t = 2.0f - t;
-            *(f32 *)(pvars + 0x638) = angle_add(*(f32 *)(pvars + 0x638), cosine_ease(-0.34906584f, 0.34906584f, t));
+            pvars->layer.target.z = angle_add(pvars->layer.target.z, cosine_ease(-0.34906584f, 0.34906584f, t));
         }
-        *(f32 *)(pvars + 0x638) = math_soft_clamp(*(f32 *)(pvars + 0x638), -1.0471976f, 1.0471976f);
-    } else *(s32 *)(pvars + 0x638) = 0;
-    joint_layer_drive(moby, pvars + 0x5D0, 12, 0.014400000683963299f, 0.4320000410079956f);
-    spin_quat = pvars + 0x3A0;
+        pvars->layer.target.z = math_soft_clamp(pvars->layer.target.z, -1.0471976f, 1.0471976f);
+    } else *(s32 *)&pvars->layer.target.z = 0;
+    joint_layer_drive(moby, &pvars->layer, 12, 0.014400000683963299f, 0.4320000410079956f);
+    spin_quat = pvars->unk_3A0;
     k = 7;
-    elbow_layer = pvars + 0x4D0;
+    elbow_layer = &pvars->unk_3A0[304];
     j = 6;
-    shoulder_layer = pvars + 0x3D0;
+    shoulder_layer = &pvars->unk_3A0[48];
     for (i = 1; i >= 0; i--) {
         joint_layer_drive(moby, shoulder_layer, j, 0.0432f, 0.4320000410079956f);
         j += 3;
@@ -169,8 +175,8 @@ void wheeled_boss_update_pose(u8 *moby) {
         k += 3;
         elbow_layer += 0x80;
     }
-    *(f32 *)(pvars + 0x654) = angle_add(*(f32 *)(pvars + 0x654), 0.25132743f);
-    quat_from_axis_rotation(spin_quat, 1, *(f32 *)(pvars + 0x654));
+    pvars->unk_654 = angle_add(pvars->unk_654, 0.25132743f);
+    quat_from_axis_rotation(spin_quat, 1, pvars->unk_654);
 }
 /* localdecomp:end func_L07_003B46E8 */
 
@@ -203,11 +209,10 @@ f32 math_soft_clamp(f32 x, f32 lo, f32 hi) {
 /* localdecomp:end func_L07_003B48E8 */
 
 /* localdecomp:start func_L07_003B4978 */
-typedef struct { u8 pad[0x16C]; u8 *p; } FlameTextureListView;
-extern FlameTextureListView particle_texture_lists_l07;
+extern struct ParticleTextureLists particle_texture_lists_l07;
 /* Emits two flame particles from the end of arm side (joint side*3+8), shooting out along the
    joint's axis (reversed for side 1). */
-void wheeled_boss_arm_muzzle_flames(void *moby, u8 side) {
+void wheeled_boss_arm_muzzle_flames(struct Moby *moby, u8 side) {
     extern void moby_joint_matrix(void *, s32, void *);
     extern void vec_scale(void *, void *, f32);
     extern void vec_jitter(void *, f32);
@@ -235,27 +240,27 @@ void wheeled_boss_arm_muzzle_flames(void *moby, u8 side) {
         start_size = rand_range(52500.0f,105000.0f);
         end_size = rand_range(315000.0f,525000.0f);
         particle = particle_spawn_flame(&flame.position,&flame.velocity,lifetime,0x808080,rand_below(2) ? 3 : -3,127,0,0,start_size,end_size,0.0f);
-        if (particle) particle[2] = *particle_texture_lists_l07.p;
+        if (particle) particle[2] = *particle_texture_lists_l07.unk_16C;
         --i;
     } while (i >= 0);
 }
 /* localdecomp:end func_L07_003B4978 */
 
 /* localdecomp:start func_L07_003B4B68 */
-void wheeled_boss_arm_flame(void *, u8, f32, u8);
+void wheeled_boss_arm_flame(struct Moby *, u8, f32, u8);
 
 /* Runs the flame jets of both arms. With frame -1 it just draws them; otherwise nothing happens
    before frame 21, and every fourth frame also carries the damage value in pvars+0x44. */
-void wheeled_boss_flame_jets(void *moby, s16 frame, f32 strength) {
+void wheeled_boss_flame_jets(struct Moby *moby, s16 frame, f32 strength) {
     s32 i;
-    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    struct WheeledBossVars *pvars = moby->pvar;
 
     if (frame != -1 && frame < 0x15) {
         return;
     }
     for (i = 0; i < 2; i++) {
         if ((frame & 3) == 0 && frame != -1) {
-            wheeled_boss_arm_flame(moby, i, strength, pvars[0x44]);
+            wheeled_boss_arm_flame(moby, i, strength, pvars->damage.damage);
         } else {
             wheeled_boss_arm_flame(moby, i, strength, 0);
         }
@@ -268,7 +273,7 @@ void wheeled_boss_flame_jets(void *moby, s16 frame, f32 strength) {
 extern u8 *flame_jet_texture_list __attribute__((section(".data")));
 /* Emits one flame jet from arm side along its joint axis, sized by amount (0 to 1); at full
    strength it adds a second, short-lived one. */
-void wheeled_boss_arm_flame(void *moby, u8 side, f32 strength, u8 damage)
+void wheeled_boss_arm_flame(struct Moby *moby, u8 side, f32 strength, u8 damage)
 {
     extern void moby_joint_matrix(void *, s32, void *);
     extern void vec_set_length(void *, void *, f32);
@@ -284,12 +289,12 @@ void wheeled_boss_arm_flame(void *moby, u8 side, f32 strength, u8 damage)
     vec_add_ab(&position, &matrix[3], &position);
     vec_set_length(&velocity, matrix, 0.40000003576278687f);
     vec_jitter(&velocity, 0.04000000283122063f);
-    particle = particle_spawn_damaging_flame(moby, &position, &velocity, *(f32 *)((u8 *)moby + 0x18), 84000.0f, strength * 420000.0f,
+    particle = particle_spawn_damaging_flame(moby, &position, &velocity, moby->position.z, 84000.0f, strength * 420000.0f,
         0x7F808080, (s32)(strength * 42.0f), 5, damage, 0);
     if (particle) particle[2] = flame_jet_texture_list[0];
     if (strength >= 1.0f) {
         vec_jitter(&position, 0.2f);
-        particle = particle_spawn_damaging_flame(moby, &position, &velocity, *(f32 *)((u8 *)moby + 0x18), 84000.0f, 84000.0f,
+        particle = particle_spawn_damaging_flame(moby, &position, &velocity, moby->position.z, 84000.0f, 84000.0f,
             0x7F808080, 8, 0, 0, 0);
         if (particle) particle[2] = flame_jet_texture_list[0];
     }

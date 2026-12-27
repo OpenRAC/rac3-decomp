@@ -1,17 +1,24 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d7c50.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0037BCF8 */
-typedef struct { vu0_v4 row[3]; } HoloQuadBasis;
-typedef struct { vu0_v4 vertex[4]; s32 rgba[4]; f32 uv[8]; u8 state[32]; } HoloQuadPacket;
+typedef struct {
+    /* 0x00 */ vu0_v4 row[3];
+} HoloQuadBasis;
+typedef struct {
+    /* 0x00 */ vu0_v4 vertex[4];
+    /* 0x40 */ s32 rgba[4];
+    /* 0x50 */ f32 uv[8];
+    /* 0x70 */ u8 state[32];
+} HoloQuadPacket;
 extern f32 billboard_quad_corners[][4] __attribute__((section(".data")));
 /* Draws one textured quad in the plane of a moby's matrix at a position, rolled by angle, pushed
    along the first axis by length and scaled by size; mode is the blend passed to the quad setup. */
-void holo_quad(u8 *moby, void *position, s32 texture, s32 colour, s32 mode, f32 size, f32 push, f32 roll) {
+void holo_quad(struct Moby *moby, void *position, s32 texture, s32 colour, s32 mode, f32 size, f32 push, f32 roll) {
     extern void fx_quad_setup(void *, s32, s32, s32);
     extern void mat3_from_euler_vu0(void *, void *);
     extern void matrix_multiply(void *, void *, void *);
@@ -35,7 +42,7 @@ void holo_quad(u8 *moby, void *position, s32 texture, s32 colour, s32 mode, f32 
     quad.uv[6] = 1.0f;
     quad.uv[7] = 1.0f;
     frame[3] = *(vu0_v4 *)position;
-    *(HoloQuadBasis *)frame = *(HoloQuadBasis *)(moby + 0xC0);
+    *(HoloQuadBasis *)frame = *(HoloQuadBasis *)moby->matrix;
     if (roll != 0.0f) {
         *(vu0_q *)&offset = 0;
         offset.x = roll;

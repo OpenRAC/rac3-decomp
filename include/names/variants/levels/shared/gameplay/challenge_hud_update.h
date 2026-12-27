@@ -4,7 +4,7 @@
 
 #undef frame_counter
 #define frame_counter D_L01_001DFB40_003B4D80
-#undef moby_array_003B4D80
-#define moby_array_003B4D80 D_L01_001E001C_003B4D80
+#undef moby_array
+#define moby_array D_L01_001E001C_003B4D80
 
 #endif

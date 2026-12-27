@@ -1,17 +1,19 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L09_003BF890 (src/levels/09_tyhrranosis/L09_003BF890.c) */
 #include "vu0.h"
 
 /* localdecomp:start func_L09_003BE010 */
-extern f32 func_00388800(void *, void *);
+extern f32 vec_distance_xy_us(void *, void *);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern u8 hero_position_us[];
-void boss_set_chase_speed(u8 *a0)
+/* Sets the boss's walker speed from its distance to the hero, with separate settings under 20
+   units, between 20 and 40, and beyond. */
+void boss_set_chase_speed_us(u8 *a0)
 {
-    f32 d = func_00388800(a0 + 0x10, hero_position_us);
+    f32 d = vec_distance_xy_us(a0 + 0x10, hero_position_us);
     f32 lo = 0.02291666716337204f;
 
     if (d >= 40.0f) {

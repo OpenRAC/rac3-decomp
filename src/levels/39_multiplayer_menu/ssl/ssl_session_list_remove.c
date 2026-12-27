@@ -1,43 +1,35 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/ssl_types.h"
 
 /* localdecomp:start func_L39_004CBE68 */
-typedef struct SslSessionListNode {
-    u8 pad0[0x28];
-    struct SslSessionListNode *f28;
-    struct SslSessionListNode *f2C;
-    u8 pad30[0xC4 - 0x30];
-    struct SslSessionListNode *fC4;
-    struct SslSessionListNode *fC8;
-} SslSessionListNode;
 
-/* ssl_session_list_remove: Detach session from the cache list, fixing the sentinel links at
- * either end. */
+/* Detach session from the cache list, fixing the sentinel links at either end. */
 void ssl_session_list_remove(SslSessionListNode *cache, SslSessionListNode *session)
 {
-    SslSessionListNode *next = session->fC8;
+    SslSessionListNode *next = session->next;
     SslSessionListNode *prev;
 
     /* Offsets 0xC4 and 0xC8 are the session links. The cache holds the head at 0x28 and tail at
      * 0x2C. */
-    if (next != 0 && (prev = session->fC4) != 0) {
-        if (next == (SslSessionListNode *)&cache->f2C) {
-            if (prev == (SslSessionListNode *)&cache->f28) {
-                cache->f28 = 0;
-                cache->f2C = 0;
+    if (next != 0 && (prev = session->session2) != 0) {
+        if (next == (SslSessionListNode *)&cache->session) {
+            if (prev == (SslSessionListNode *)&cache->session3) {
+                cache->session3 = 0;
+                cache->session = 0;
             } else {
-                cache->f2C = prev;
-                session->fC4->fC8 = next;
+                cache->session = prev;
+                session->session2->next = next;
             }
-        } else if (prev == (SslSessionListNode *)&cache->f28) {
-            cache->f28 = next;
-            session->fC8->fC4 = prev;
+        } else if (prev == (SslSessionListNode *)&cache->session3) {
+            cache->session3 = next;
+            session->next->session2 = prev;
         } else {
-            next->fC4 = prev;
-            session->fC4->fC8 = session->fC8;
+            next->session2 = prev;
+            session->session2->next = session->next;
         }
-        session->fC8 = 0;
-        session->fC4 = 0;
+        session->next = 0;
+        session->session2 = 0;
     }
 }
 /* localdecomp:end func_L39_004CBE68 */

@@ -8,8 +8,6 @@
 #define pad_player D_001D52FC_00394F90
 #undef quick_select_default_left
 #define quick_select_default_left D_001D5D00_00394F90
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef frame_counter
 #define frame_counter D_001D9BC8_00394F90
 #undef front_ring_slot_count

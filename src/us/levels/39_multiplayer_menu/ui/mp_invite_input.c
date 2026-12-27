@@ -1,20 +1,19 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/mp_match.h"
 
-/* NTSC-U counterpart of func_L39_006A5CE0 (src/levels/39_multiplayer_menu/L39_006A5CE0.c) */
 /* localdecomp:start func_L39_006A34D0 */
-typedef struct S_006A5CE0_P {
-    u8 pad[0xE0];
-    s16 id[8];
-    s16 state[8];
-} S_006A5CE0_P;
-extern S_006A5CE0_P *mp_match_settings_ptr_us;
+extern struct MpMatchSettings *mp_match_settings_ptr_us;
 extern u8 *D_L39_00247A74_006A34D0;
 typedef struct S_006A5CE0_G {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
 } S_006A5CE0_G;
 extern S_006A5CE0_G mp_network_state_us;
 extern void mp_invite_send_slot_notices_us(void *);
@@ -33,12 +32,18 @@ typedef struct S_006A5CE0_VT {
     void (*getpos)(void *, f32 *, f32 *);
 } S_006A5CE0_VT;
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ void *unk_60;
+} MpInviteInputData;
+
+
 /* Menu input handler: refreshes the menu, returns 1 when the selected player's state is 5, handles
  * button 7 by running the handler for the selected item (0-4), else passes the input on and updates
  * the arrow flags at the selected item's position. */
-s32 mp_invite_input_us(u8 *this, s32 arg)
+s32 mp_invite_input_us(struct MpTitledListScreen *this, s32 arg)
 {
-    u8 *p;
+    MpInviteInputData *p;
     s32 i;
     s32 j;
     s32 idx;
@@ -53,20 +58,20 @@ s32 mp_invite_input_us(u8 *this, s32 arg)
     mp_invite_send_slot_notices_us(this);
     idx = -1;
     for (i = 0; i < 8; i++) {
-        if (mp_match_settings_ptr_us->id[i] == mp_network_state_us.f8) {
+        if (mp_match_settings_ptr_us->clients[i] == mp_network_state_us.unk_08) {
             idx = i;
             break;
         }
     }
-    if (mp_match_settings_ptr_us != 0 && idx >= 0 && mp_match_settings_ptr_us->state[idx] == 5) {
-        *(s32 *)(D_L39_00247A74_006A34D0 + 0x284) = 0x2C;
+    if (mp_match_settings_ptr_us != 0 && idx >= 0 && mp_match_settings_ptr_us->slot_states[idx] == 5) {
+        ((DataView2View2View2View2 *)D_L39_00247A74_006A34D0)->unk_284 = 0x2C;
         return 1;
     }
     mp_invite_refresh_buddies(this);
     mp_invite_refresh_clan(this);
     mp_invite_refresh_recent(this);
     if (arg == 7) {
-        switch (*(u32 *)(this + 0x290)) {
+        switch (this->state) {
         case 0:
             mp_invite_pick_buddy(this);
             return 1;
@@ -80,42 +85,42 @@ s32 mp_invite_input_us(u8 *this, s32 arg)
             mp_invite_find_player(this);
             return 1;
         case 4:
-            *(s32 *)(D_L39_00247A74_006A34D0 + 0x284) = 0x2C;
+            ((DataView2View2View2View2 *)D_L39_00247A74_006A34D0)->unk_284 = 0x2C;
             return 1;
         }
     }
     if (mp_menu_input(this, arg)) {
         return 1;
     }
-    sel = *(s32 *)(this + 0x290);
+    sel = this->state;
     if (sel == -1) {
         return 0;
     }
-    items = (u8 **)(this + 0x110);
+    items = (u8 **)(&this->unk_64[172]);
     p = *(u8 **)((u8 *)items + (sel << 2));
-    (*(S_006A5CE0_VT **)(p + 0x60))->getpos(p, &pos[0], &pos[1]);
+    (((S_006A5CE0_VT *)p->unk_60))->getpos(p, &pos[0], &pos[1]);
     first = -1;
     last = -1;
     for (j = 0; j < 5; j++) {
-        if (*(s32 *)(items[j] + 4) == 3) {
+        if (((struct MpWidget *)items[j])->state == 3) {
             if (first == -1) {
                 first = j;
             }
             last = j;
-        } else if (*(s32 *)(items[j] + 4) == 4) {
+        } else if (((struct MpWidget *)items[j])->state == 4) {
             if (first == -1) {
                 first = j;
             }
             last = j;
-        } else if (*(s32 *)(items[j] + 4) == 5) {
+        } else if (((struct MpWidget *)items[j])->state == 5) {
             if (first == -1) {
                 first = j;
             }
             last = j;
         }
     }
-    flags = *(s32 *)(this + 0x290) != first;
-    if (*(s32 *)(this + 0x290) != last) {
+    flags = this->state != first;
+    if (this->state != last) {
         flags |= 2;
     }
     y = pos[1];

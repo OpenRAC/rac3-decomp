@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_exit.h"
+#include "structs/save_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -8,12 +9,6 @@
 /* declarations of 3B7B20.c's earlier functions */
 extern s32 disc_read_update(s32);
 extern void font_select(s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 extern s32 disc_read_update();
 extern s32 gui_slot_release_current_page();
 extern s32 func_00381D40(void);
@@ -21,7 +16,6 @@ extern void temp_buffer_set_override(s32);
 extern void *image_loader_get(s32);
 
 /* localdecomp:start func_003B7E38 */
-typedef struct { s32 p0; void *vt; } SaveGuiObject;
 extern s32 save_data_block;
 extern s32 save_backup_block;
 extern s32 save_temp_block;
@@ -37,7 +31,7 @@ void save_screen_exit(void) {
     gui_slot_release_current_page(0x10);
     gui_slot_release_current_page(0x11);
     for (i = 0; i < 4; i++) {
-        player = (SaveGuiObject *)image_loader_get(i);
+        player = image_loader_get(i);
         (*(void (**)(SaveGuiObject *))((u8 *)player->vt + 0xC))(player);
     }
     disc_read_update(1);
@@ -55,7 +49,6 @@ void save_screen_exit(void) {
 /* localdecomp:end func_003B7E38 */
 
 /* localdecomp:start func_003B7F08 */
-extern u8 front_end_active[];
 
 /* First draw callback of the save slot screen; calls func_00381D38, which is empty, when
    `front_end_active` is clear. */
@@ -67,7 +60,6 @@ void save_screen_draw_first(void) {
 /* localdecomp:end func_003B7F08 */
 
 /* localdecomp:start func_003B7F30 */
-extern u8 front_end_active[];
 extern s32 save_card_next_step;
 extern void fill_screen_rgba(s32, s32, s32, s32);
 extern void save_screen_draw_card_dialog(void);

@@ -14,5 +14,7 @@
 #define cutscene_scene_frame_0040C0A8 D_L14_001E64B4_0040C0A8
 #undef koros_spark_records_0040C0A8
 #define koros_spark_records_0040C0A8 D_L14_001EEC50_0040C0A8
+#undef debris_moby_spawn
+#define debris_moby_spawn func_L01_003F79D8_0040F1B8
 
 #endif

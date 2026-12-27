@@ -4,81 +4,17 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/galaxy_map_menu_build.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/moby.h"
 
-typedef struct {
-    int f0;
-    char pad[64];
-} S_002EA318;
-typedef struct {
-    s32 idx;
-    u8 pad[0x40];
-} S_482AE0;
-typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
-struct Obj {
-    s32 pad;
-    ObjVt *vt;
-};
-typedef struct {
-    u8 pad0[56];
-    u16 x38;
-    u8 pad3A[182];
-} Entry_00483CD8;
-typedef struct Obj_484598 Obj_484598;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(Obj_484598 *);
-} Vt_484598;
-struct Obj_484598 {
-    u8 pad[4];
-    Vt_484598 *vt;
-};
-typedef struct { u8 pad[0x38]; u16 h38; u8 pad3A[0xF0 - 0x3A]; } E_4848A8;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x82];
-    u16 x8A;
-    u8 pad8C[0x64];
-} E_4858E8;
-typedef struct {
-    u8 pad[56];
-    u16 unk38;
-    u8 pad2[182];
-} VendorPricedRow;
-typedef struct {
-    u8 pad0[56];
-    u16 f56;
-    u8 pad58[182];
-} Entry_00485FF8;
-typedef struct {
-    s32 id;
-    u8 flag;
-    u8 pad[0xAB];
-} GalaxyMapEntry;
-typedef struct {
-    s32 obj;
-    u8 pad[81];
-    char name[91];
-} Slot_00487740;
 typedef struct ImageLoaderObject ImageLoaderObject;
-typedef struct {
-    u8 pad[12];
-    void (*fn)(ImageLoaderObject *self);
-} ImageLoaderVtable;
-struct ImageLoaderObject {
-    s32 pad;
-    ImageLoaderVtable *vtbl;
-};
 
 /* declared by functions of L01_004838A0.c, which this file was cut from */
 extern s32 gui_element_set_sprite(s32, s32);
 extern void gui_element_set_position(s32 a0, f32 a1, f32 a2);
 extern void gui_element_set_flags(s32, s32, s32);
-extern Obj *image_loader_get(s32);
+extern struct Moby *image_loader_get(s32);
 extern void gui_element_set_position(s32, f32, f32);
 extern s32 text_get(s32);
 extern s32 gui_element_set_visible(s32, s32);
@@ -87,17 +23,14 @@ extern void gui_element_set_flags(int, int, int);
 extern void galaxy_map_menu_build();
 
 /* localdecomp:start func_L01_0048A0A0 */
-typedef struct { s32 text; s32 unused; } GalaxyMapPlanetText;
-typedef struct { u8 pad[0x10]; f32 value; u8 rest[0x10]; } V_0048A0A0;
-extern GalaxyMapEntry galaxy_map_entries[];
-extern GalaxyMapPlanetText level_name_text_table[];
-extern V_0048A0A0 D_L01_002EAB80[];
+extern struct GalaxyMapEntries galaxy_map_entries[];
+extern struct LevelNameTextTable level_name_text_table[];
+extern GalaxyMapMenuBuildView D_L01_002EAB80[];
 extern s32 galaxy_map_text_buffers;
 extern s32 D_L01_001E08B4_0048A0A0;
 extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
 extern char D_L01_001D8BA0[];
-extern s32 text_get(s32);
 extern f32 font_fit_scale(s32, s32, s32, f32);
 extern void func_L01_00437548(void);
 extern void objectives_refresh_all(void);
@@ -108,8 +41,7 @@ extern void galaxy_map_build_entry_texts(void);
 extern void galaxy_map_images_init(void);
 extern void gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern s32 gui_text_create(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_L01_00516B90(s32, s32, s32);
-extern void gui_element_set_flags(s32, s32, s32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
 extern s32 gui_container_add(s32, s32);
 extern void gui_l01_container_create(s32);
 extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
@@ -119,25 +51,20 @@ extern s32 gui_container_add_two(s32, s32, s32);
 extern s32 gui_sprite_create(s32, s32, f32, f32, f32, f32, s32);
 extern void gui_text_create_shadowed(s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 gui_container_add_three(s32, s32, s32, s32);
-extern void gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern void gui_container_set_flags(s32, s32, s32);
-extern Obj *image_loader_get(s32);
 extern s32 gui_sprite_set_image_loader_by_id(s32, s32);
-extern s32 gui_element_set_sprite(s32, s32);
 extern s32 gui_container_add_five(s32, s32, s32, s32, s32, s32);
 extern s32 gui_slot_assign(s32, s32);
 extern s32 gui_element_set_font(s32, s32);
 extern s32 galaxy_map_select_preselected(void);
 extern void galaxy_map_select_objective_level(void);
 extern void galaxy_map_set_state(s32);
-extern s32 gui_element_set_visible(s32, s32);
 extern s32 gui_sprite_set_fade_frames_by_id(s32, s32, s32);
 extern s32 list_widget_get(s32);
 extern void list_widget_select_row(void *, s32);
-extern u8 func_L01_0047E4A0(void);
-extern void func_L01_0047E490(void);
-extern s32 level_sound_play(s32, s32, s32);
+extern u8 pause_menu_get_flag_72(void);
+extern void pause_menu_set_flag_72(void);
 extern f32 D_L01_001D8B50;
 __asm__(".extern D_L01_001D8B50, 4");
 extern f32 galaxy_map_list_text_scale;
@@ -325,7 +252,7 @@ void galaxy_map_menu_build(void) {
     galaxy_map_images_init();
     gui_frame_build(16,0xD000B,0xD0000,0xD0001,0xD0002,0xD0003,0xD0004,0xD0005,0xD0008,text_get(0x111),0xD0006,0x124,0xD0007,0xCD5,9.75f);
     gui_text_create(0x130028,text_get(0x15C6),0x8066CCFF,0.5f,0.932f,0.9f,0.9f);
-    func_L01_00516B90(0x130028,3,3);
+    gui_element_set_flags_level(0x130028,3,3);
     gui_element_set_flags(0x130028,0x40,1);
     gui_container_add(0xD000B,0x130028);
     gui_l01_container_create(0x130004);
@@ -338,7 +265,7 @@ void galaxy_map_menu_build(void) {
     gui_outline_create(0x130008,D_L01_001D8AA4,D_L01_001D8AA8,D_L01_001D8AAC,D_L01_001D8AB0,D_L01_001D8AB4,D_L01_001D8AB8,D_L01_001D8ABC);
     gui_sprite_create(0x130009,D_L01_001D8AC4,D_L01_001D8AC8,D_L01_001D8ACC,D_L01_001D8AD0,D_L01_001D8AD4,D_L01_001D8AC0);
     gui_text_create_shadowed(0x13000A,galaxy_map_text_buffers,D_L01_001D8AD8,D_L01_001D8ADC,D_L01_001D8AE0,D_L01_001D8AE4,D_L01_001D8AE8,0.005f,0.005f);
-    func_L01_00516B90(0x13000A,3,3);
+    gui_element_set_flags_level(0x13000A,3,3);
     gui_container_add_three(0x130007,0x130008,0x130009,0x13000A);
     gui_l01_container_create(0x13000B);
     gui_outline_create(0x13000C,D_L01_001D8AEC,D_L01_001D8AF0,D_L01_001D8AF4,D_L01_001D8AF8,D_L01_001D8AFC,D_L01_001D8B00,D_L01_001D8B04);
@@ -362,7 +289,7 @@ void galaxy_map_menu_build(void) {
     for(i=0;i<7;i++) {
         element=0x130013+i;
         gui_text_create_shadowed(element,(s32)D_L01_001D8BA0,D_L01_001D8B58,D_L01_001D8B5C,D_L01_001D8B60,galaxy_map_list_text_scale,galaxy_map_list_text_scale,0.005f,0.005f);
-        func_L01_00516B90(element,3,3);
+        gui_element_set_flags_level(element,3,3);
     }
     gui_container_add_three(0x130010,0x130011,0x13001B,0x130012);
     gui_l01_container_create(0x130025);
@@ -388,8 +315,8 @@ void galaxy_map_menu_build(void) {
     galaxy_map_set_state(0);
     gui_element_set_visible(0x130027,0);
     gui_sprite_set_fade_frames_by_id(0x130027,1,8);
-    if(level_current!=12 && level_current!=18 && !func_L01_0047E4A0()) {
-        func_L01_0047E490();
+    if(level_current!=12 && level_current!=18 && !pause_menu_get_flag_72()) {
+        pause_menu_set_flag_72();
         level_sound_play(18,0,0);
     }
 }

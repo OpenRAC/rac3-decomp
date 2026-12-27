@@ -3,10 +3,10 @@
 #include "names/levels/data_18.h"
 #include "names/levels/level_18.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L18_004AF840 */
-typedef struct { s32 id; s32 p4; s32 p8; union { u32 bit; u32 *list; } c; s32 mode; u8 available; u8 pad[3]; } E_004AF840;
-extern E_004AF840 popup_unlock_list_any[];
+extern struct PopupUnlockListAny popup_unlock_list_any[];
 extern u32 popup_seen_bits[];
 extern u8 D_00142693[];
 int challenge_mode_active(void);
@@ -19,30 +19,30 @@ void popup_unlock_list_refresh_any_aridia(void) {
     s32 index;
 
     index = 0;
-    while (popup_unlock_list_any[index].id != 0) {
-        switch (popup_unlock_list_any[index].mode) {
+    while (popup_unlock_list_any[index].key != 0) {
+        switch (popup_unlock_list_any[index].kind) {
         case 0:
-            popup_unlock_list_any[index].available = (popup_seen_bits[popup_unlock_list_any[index].c.bit >> 2] & (1 << (popup_unlock_list_any[index].c.bit & 31))) || challenge_mode_active();
+            popup_unlock_list_any[index].flag = (popup_seen_bits[(u32)popup_unlock_list_any[index].bit >> 2] & (1 << ((u32)popup_unlock_list_any[index].bit & 31))) || challenge_mode_active();
             break;
         case 1: {
             s32 k;
-            popup_unlock_list_any[index].available = 0;
-            for (k = 0; popup_unlock_list_any[index].c.list[k] != 0; k++)
-                popup_unlock_list_any[index].available = popup_unlock_list_any[index].available || (popup_seen_bits[popup_unlock_list_any[index].c.list[k] >> 2] & (1 << (popup_unlock_list_any[index].c.list[k] & 31))) || challenge_mode_active();
+            popup_unlock_list_any[index].flag = 0;
+            for (k = 0; ((u32 *)popup_unlock_list_any[index].bit)[k] != 0; k++)
+                popup_unlock_list_any[index].flag = popup_unlock_list_any[index].flag || (popup_seen_bits[((u32 *)popup_unlock_list_any[index].bit)[k] >> 2] & (1 << (((u32 *)popup_unlock_list_any[index].bit)[k] & 31))) || challenge_mode_active();
             break;
         }
         case 2:
-            popup_unlock_list_any[index].available = (popup_seen_bits[popup_unlock_list_any[index].c.bit >> 2] & (1 << (popup_unlock_list_any[index].c.bit & 31))) || challenge_mode_active();
+            popup_unlock_list_any[index].flag = (popup_seen_bits[(u32)popup_unlock_list_any[index].bit >> 2] & (1 << ((u32)popup_unlock_list_any[index].bit & 31))) || challenge_mode_active();
             break;
         case 3:
             /* Written out apart from the default (cross-jumping merges the two bodies): one more path
                into the shared `i++`, which gives gcse's `i + 1` temporary the weight that keeps it
                in i's register, as in retail. */
-            popup_unlock_list_any[index].available = D_00142693[0] || challenge_mode_active();
+            popup_unlock_list_any[index].flag = D_00142693[0] || challenge_mode_active();
             break;
         case 4:
         default:
-            popup_unlock_list_any[index].available = D_00142693[0] || challenge_mode_active();
+            popup_unlock_list_any[index].flag = D_00142693[0] || challenge_mode_active();
             break;
         }
         index++;

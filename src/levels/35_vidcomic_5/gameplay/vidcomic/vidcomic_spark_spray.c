@@ -5,18 +5,10 @@
 #include "names/levels/shared.h"
 #include "vu0.h"
 
-typedef struct { u8 pad[0x1C]; s32 kind; } VidcomicRocketAimEntry;
-typedef struct { u8 pad[0x100]; VidcomicRocketAimEntry entries[4]; } VidcomicRocketAimVars;
-
-typedef struct { u8 pad[0x1C]; s32 mode; } Row;
-typedef struct { u8 pad[0x100]; Row rows[4]; } State;
 
 /* localdecomp:start func_L35_003A29A8 */
 #include "vu0.h"
 
-typedef struct VidcomicSparkVector {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) VidcomicSparkVector;
 
 extern f32 vidcomic_spark_y_spread;
 __asm__(".extern D_L35_001DE9D0, 4");
@@ -36,8 +28,8 @@ extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f3
 /* Sprays count yellow spark sprites from around a point, thrown roughly along the given
    direction with random spread. */
 void vidcomic_spark_spray(u8 *position, u8 *direction, s32 count, s32 lifetime, f32 speed, f32 scale) {
-    VidcomicSparkVector start;
-    VidcomicSparkVector velocity;
+    vu0_v4 start;
+    vu0_v4 velocity;
     u8 *particle;
     s32 i;
     s32 color;
@@ -48,7 +40,7 @@ void vidcomic_spark_spray(u8 *position, u8 *direction, s32 count, s32 lifetime, 
     for (i = 0; i < count; i++) {
         size = scale;
         texture_set = 0x75;
-        velocity = *(VidcomicSparkVector *)direction;
+        velocity = *(vu0_v4 *)direction;
         velocity.x *= rand_range(speed * 0.3f, speed) * 0.016666668f;
         velocity.y = rand_range(-vidcomic_spark_y_spread, vidcomic_spark_y_spread) * 0.016666668f;
         velocity.z = rand_range(0.0f, vidcomic_spark_z_speed_max) * 0.016666668f;

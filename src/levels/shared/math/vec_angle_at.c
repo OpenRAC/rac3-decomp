@@ -65,7 +65,6 @@ void quadratic_fit_derivatives(vu0_v4 *velocity, vu0_v4 *acceleration, vu0_v4 *p
 /* localdecomp:start func_L39_00620168 */
 #include "vu0.h"
 extern f32 video_frame_seconds;
-extern void vec_scale(void *, void *, f32);
 
 /* Predicts the position at time `base + max(t1 - t0, min_ticks)` from a sample taken at `t1`
    with the given velocity and acceleration, and stores that time. */

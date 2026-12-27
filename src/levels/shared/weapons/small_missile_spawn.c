@@ -2,10 +2,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_weapons.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L01_00344A88 */
 #include "structs/moby.h"
-typedef int u128_344A88 __attribute__((mode(TI)));
 /* The small missile's pvars (class 0xA82). Named from open-rac-engine docs/research/weapons.md,
    "The small missile", and from what this spawner and its update (`small_missile_flight`) do with them;
    unk_ fields are ones neither says more about. */
@@ -34,9 +35,11 @@ typedef struct {
     f32 weave_rate;                /* 0x88 */
 } SmallMissileVars;
 extern s32 free_moby_count;
-/* small_missile_spawn: spawns a class-0xA82 small missile, the Decimator's seekers and the
-   missiles of the V5 agents and the Megaturret (open-rac-engine docs/research/weapons.md). */
-struct Moby *small_missile_spawn(u128_344A88 *position, Vec4f *direction, u8 r, u8 g, u8 puff_delay, u8 tight_homing, u16 flags, struct Moby *target, f32 speed, f32 max_speed, f32 acceleration, f32 damage, s32 weave, s32 hit_as_owner)
+/*
+ * Spawns a class-0xA82 small missile, the Decimator's seekers and the missiles of the V5 agents
+ * and the Megaturret (open-rac-engine docs/research/weapons.md).
+ */
+struct Moby *small_missile_spawn(vu0_q *position, Vec4f *direction, u8 r, u8 g, u8 puff_delay, u8 tight_homing, u16 flags, struct Moby *target, f32 speed, f32 max_speed, f32 acceleration, f32 damage, s32 weave, s32 hit_as_owner)
 {
     extern struct Moby *moby_spawn(s32, s32);
     extern void vec_set_length(void *, void *, f32);
@@ -45,18 +48,18 @@ struct Moby *small_missile_spawn(u128_344A88 *position, Vec4f *direction, u8 r, 
     extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
     extern void moby_update_bounds(void *);
     struct Moby *missile;
-    SmallMissileVars *vars;
+    struct SmallMissileVars *vars;
     if (free_moby_count < 17) return 0;
     missile = moby_spawn(0xA82, 0xC0);
     if (missile) {
         vars = missile->pvar;
-        *(u128_344A88 *)&missile->position = *position;
-        vec_set_length(&vars->velocity, direction, speed * 0.020000001f);
+        *(vu0_q *)&missile->position = *position;
+        vec_set_length(&((SmallMissileVars *)vars)->velocity, direction, speed * 0.020000001f);
         missile->state = 0;
         {
             s32 full = 0xFF;
             missile->draw_dist = full;
-            ((u8 *)missile)[0x30] = full;
+            missile->update_dist = full;
         }
         vars->target = target;
         vars->unk_54 = 0;
@@ -64,10 +67,10 @@ struct Moby *small_missile_spawn(u128_344A88 *position, Vec4f *direction, u8 r, 
         vars->speed = speed;
         vars->max_speed = max_speed;
         vars->acceleration = acceleration;
-        vars->rgba[0] = r;
-        vars->rgba[1] = g;
-        vars->rgba[2] = puff_delay;
-        vars->rgba[3] = tight_homing;
+        vars->rgba_78 = r;
+        vars->rgba_79 = g;
+        vars->rgba_7A = puff_delay;
+        vars->rgba_7B = tight_homing;
         vars->damage = damage;
         vars->flags = flags;
         vars->wander_b = 0;
@@ -75,7 +78,7 @@ struct Moby *small_missile_spawn(u128_344A88 *position, Vec4f *direction, u8 r, 
         vars->hit_as_owner = hit_as_owner;
         vars->weave = weave;
         missile->scale = weave ? 0.025f : 0.015f;
-        *(u16 *)((u8 *)missile + 0x96) = 0;
+        missile->state_time = 0;
         vars->weave_phase = rand_angle();
         vars->weave_rate = rand_range_signed(3.0f, 5.0f);
         if (target == 0) vars->search = 1;

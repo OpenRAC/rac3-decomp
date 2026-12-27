@@ -17,27 +17,33 @@ extern u8 *image_loader_get(s32);
 extern void disc_read_update(s32);
 extern void buffer_pool_release(s32);
 extern void clank_texture_load(s32);
-extern void func_L01_003F1E98(s32);
+extern void mirror_mode_apply(s32);
 extern s32 cheats_menu_image_buffer;
 extern u8 cheat_clank_texture_on[] __attribute__((section(".sdata")));
 extern s32 clank_texture_state[] __attribute__((section(".sdata")));
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u8 *unk_04;
+} CheatsMenuStopLoader;
+
+
 /* Stop callback of the options list screen: releases its slots, list, image loader and buffer,
    and reloads Clank's textures if the option at `cheat_clank_texture_on` changed. */
 void cheats_menu_stop(void) {
-    u8 *loader;
+    CheatsMenuStopLoader *loader;
     gui_slot_release(0x10);
     gui_slot_release(0x11);
     list_widget_release(list_widget_get(0));
     loader = image_loader_get(0);
-    (*(void (**)(u8 *))(*(u8 **)(loader + 4) + 0xC))(loader);
+    (*(void (**)(u8 *))(loader->unk_04 + 0xC))(loader);
     disc_read_update(1);
     buffer_pool_release(cheats_menu_image_buffer);
     if (clank_texture_state[0] != cheat_clank_texture_on[0]) {
         clank_texture_load(cheat_clank_texture_on[0]);
     }
     disc_read_update(1);
-    func_L01_003F1E98(0);
+    mirror_mode_apply(0);
 }
 /* localdecomp:end func_L01_004809E8 */
 
@@ -62,7 +68,6 @@ void cheats_menu_post_draw(void) {
 /* localdecomp:start func_L01_00480AB8 */
 extern s32 cheats_menu_screen(void);
 
-extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 cheats_menu_screen_built;
 extern s32 cheats_menu_screen_record[2];
 extern void cheats_menu_start();

@@ -22,9 +22,10 @@ void vec4_max(void) {
 /* localdecomp:end func_0038CDB8 */
 
 /* localdecomp:start func_0038CDD0 */
-/* Stores the per-component minimum of the vectors a and b in out. */
-/* VU0 macro code is inline asm, as in the original. The assembler moves the
-   sqc2 into the jr delay slot, like retail. */
+/*
+ * Stores the per-component minimum of the vectors a and b in out. VU0 macro code is inline asm, as
+ * in the original. The assembler moves the sqc2 into the jr delay slot, like retail.
+ */
 void vec4_min(void *out, void *a, void *b) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0(%1)\n"

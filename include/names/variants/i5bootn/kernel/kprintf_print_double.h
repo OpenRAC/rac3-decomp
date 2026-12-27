@@ -2,6 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_I5BOOTN_KERNEL_KPRINTF_PRINT_DOUBLE_H
 #define UYA_NAMES_VARIANTS_I5BOOTN_KERNEL_KPRINTF_PRINT_DOUBLE_H
 
+#undef kprintf_ftoi_i5bootn
+#define kprintf_ftoi_i5bootn func_00801510_008015A0
 #undef kprintf_bounded_i5bootn
 #define kprintf_bounded_i5bootn func_008024B8_008015A0
 

@@ -2,52 +2,10 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_NETWORK_PACKET_BUFFERS_SET_SIZE_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_NETWORK_PACKET_BUFFERS_SET_SIZE_H
 
-#undef display_is_50hz_003A6C90
-#define display_is_50hz_003A6C90 D_00143950_003A6C90
-#undef display_is_50hz_003A7328
-#define display_is_50hz_003A7328 D_00143950_003A7328
-#undef disc_toc_003A8C70
-#define disc_toc_003A8C70 D_00160C40_003A8C70
-#undef hero_003A6C90
-#define hero_003A6C90 D_001A4BE0_003A6C90
-#undef hero_003A76A0
-#define hero_003A76A0 D_001A4BE0_003A76A0
-#undef sound_stream_state_003A76A0
-#define sound_stream_state_003A76A0 D_001CCFD0_003A76A0
-#undef disc_read_state
-#define disc_read_state D_001CCFD4_003A6C90
 #undef screen_state
 #define screen_state D_001CFEC0_003A98B8
-#undef movie_play_flags_003A6C90
-#define movie_play_flags_003A6C90 D_001D4D40_003A6C90
-#undef hero_pad
-#define hero_pad D_001D52FC_003A6C90
-#undef level_current_003A6C90
-#define level_current_003A6C90 D_001D545C_003A6C90
-#undef game_mode_pending_003A6C90
-#define game_mode_pending_003A6C90 D_001D5B90_003A6C90
-#undef particle_pool_slots_003A8850
-#define particle_pool_slots_003A8850 D_001D6EEC_003A8850
-#undef movie_ring_first_size_003A8BE8
-#define movie_ring_first_size_003A8BE8 D_001D8004_003A8BE8
-#undef movie_ring_offset_003A8BE8
-#define movie_ring_offset_003A8BE8 D_001D8010_003A8BE8
 #undef packet_transfer_flags
 #define packet_transfer_flags D_001D8014_003A9588
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef screen_fade_black_003A6C90
-#define screen_fade_black_003A6C90 D_001D9BD0_003A6C90
-#undef screen_fade_black_003A7328
-#define screen_fade_black_003A7328 D_001D9BD0_003A7328
-#undef screen_fade_white
-#define screen_fade_white D_001D9BD8_003A7328
-#undef letterbox_active_003A7328
-#define letterbox_active_003A7328 D_001D9BDC_003A7328
-#undef letterbox_height_003A7328
-#define letterbox_height_003A7328 D_001D9BE0_003A7328
-#undef movie_resume_music_track_003A8E10
-#define movie_resume_music_track_003A8E10 D_001DA044_003A8E10
 #undef packet_buffer_addresses_003A9508
 #define packet_buffer_addresses_003A9508 D_001DA048_003A9508
 #undef packet_buffer_addresses_003A9588
@@ -72,87 +30,21 @@
 #define packet_buffer_index_003A9588 D_001DA05C_003A9588
 #undef packet_buffer_index_g
 #define packet_buffer_index_g D_001DA05C_g
-#undef moby_table_start_003A6C90
-#define moby_table_start_003A6C90 D_001DA49C_003A6C90
-#undef moby_table_start_3A7708
-#define moby_table_start_3A7708 D_001DA49C_3A7708
-#undef moby_display_holder_003A6C08
-#define moby_display_holder_003A6C08 D_00225700_003A6C08
-#undef moby_display_holder_003A6C90
-#define moby_display_holder_003A6C90 D_00225700_003A6C90
-#undef moby_display_holder_003A70C8
-#define moby_display_holder_003A70C8 D_00225700_003A70C8
-#undef moby_display_holder_003A7328
-#define moby_display_holder_003A7328 D_00225700_003A7328
-#undef moby_display_holder_003A76A0
-#define moby_display_holder_003A76A0 D_00225700_003A76A0
-#undef moby_display_holder_003A7A18
-#define moby_display_holder_003A7A18 D_00225700_003A7A18
-#undef moby_display_holder_3A7708
-#define moby_display_holder_3A7708 D_00225700_3A7708
-#undef render_view_state
-#define render_view_state D_00225900_003A76A0
-#undef game_vsync_callback
-#define game_vsync_callback D_13D208
-#undef popup_seen_bits_short
-#define popup_seen_bits_short D_142BA0
-#undef disc_toc
-#define disc_toc D_160C40
-#undef disc_toc_003A7328
-#define disc_toc_003A7328 D_160C40_003A7328
-#undef hero_item_slots
-#define hero_item_slots D_1A5DC0
-#undef sound_stream_state_003A7328
-#define sound_stream_state_003A7328 D_1CCFD0_003A7328
-#undef skin_get
-#define skin_get func_00381BC0_003A6C90
-#undef front_draw_callback2_add
-#define front_draw_callback2_add func_0038A2F8_003A6C90
-#undef vec_scale_003A6C90
-#define vec_scale_003A6C90 func_0038D200_003A6C90
-#undef moby_spawn_003A5AF8
-#define moby_spawn_003A5AF8 func_003C2868_003A5AF8
-#undef moby_spawn_003A70C8
-#define moby_spawn_003A70C8 func_003C2868_003A70C8
-#undef moby_anim_keys
-#define moby_anim_keys func_003C2D68_003A6C90
-#undef moby_update_bounds
-#define moby_update_bounds func_003C7FF0_003A6C90
 #undef add_dmac_handler_syscall
 #define add_dmac_handler_syscall func_11EB30
 #undef remove_dmac_handler_syscall
 #define remove_dmac_handler_syscall func_11EB50
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
-#undef sif_set_dma_syscall
-#define sif_set_dma_syscall func_11F1E0
 #undef mask_dma_interrupt_boot
 #define mask_dma_interrupt_boot func_11F940
 #undef unmask_dma_interrupt_boot
 #define unmask_dma_interrupt_boot func_11F9A8
-#undef WaitGsPathsIdle
-#define WaitGsPathsIdle func_12A9F0
-#undef sce_gs_sync_v
-#define sce_gs_sync_v func_12C908
 #undef sceGsSetDefLoadImage
 #define sceGsSetDefLoadImage func_12C9A0
-#undef sceGsSyncVCallback
-#define sceGsSyncVCallback func_12D4D8
 #undef sce_dma_get_chan
 #define sce_dma_get_chan func_12D650
 #undef sce_dma_send
 #define sce_dma_send func_12D938
-#undef snd_Pump
-#define snd_Pump func_13B620
-#undef snd_Pump_003A76A0
-#define snd_Pump_003A76A0 func_13B620_003A76A0
-#undef snd_queue_command_18
-#define snd_queue_command_18 func_13C170
-#undef cd_start_read
-#define cd_start_read func_13CD28
-#undef snd_CheckLoadInProgress
-#define snd_CheckLoadInProgress func_13CDF0_003A7A18
-#undef snd_queue_command_50
-#define snd_queue_command_50 func_13CF80
 
 #endif

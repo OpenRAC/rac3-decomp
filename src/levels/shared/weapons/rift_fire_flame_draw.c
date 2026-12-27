@@ -3,6 +3,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
+#include "structs/shared_weapons_records.h"
 
 /* localdecomp:start func_L01_003743C8 */
 #include "vu0.h"
@@ -24,15 +25,16 @@ extern void fx_quad_setup(void *, s32, s32, s32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void fx_quad_draw(void *, void *, s32);
 
-/* Draws one of the Rift Inducer's firing flames: a quad that starts at the point in the moby's
-   pvars (+0x10), runs back along its aim direction (+0x40) and faces the camera, with a random
-   width and length. */
+/*
+ * Draws one of the Rift Inducer's firing flames: a quad that starts at the point in the moby's
+ * pvars, runs back along its aim direction and faces the camera, with a random width and length.
+ */
 void rift_fire_flame_draw(void *object) {
     vu0_v4 axes[4];
     RiftFlameQuad quad;
     vu0_v4 local_offset;
-    u8 *obj = object;
-    u8 *pvars = *(u8 **)(obj + 0x68);
+    struct RiftFireFlameRecord *obj = object;
+    u8 *pvars = obj->pvars;
     f32 width, height;
     s32 i;
 
@@ -44,7 +46,7 @@ void rift_fire_flame_draw(void *object) {
         height = rand_range(1.0f, 1.3f);
     }
     vec_set_length(-1.0f, &axes[0], pvars + 0x40);
-    vec_sub_ba(&axes[1], camera_position, obj + 0x10);
+    vec_sub_ba(&axes[1], camera_position, &obj->unk_10);
     vec3_cross(&axes[2], &axes[1], &axes[0]);
     vec_set_length(width, &axes[2], &axes[2]);
     vec_set_length(height, &axes[0], &axes[0]);
@@ -80,7 +82,7 @@ void rift_fire_flame_draw(void *object) {
         *(vu0_q *)&local_offset = 0;
         local_offset.y = offset;
     }
-    vec_rotate_by_matrix(&axes[3], &local_offset, obj + 0xC0);
+    vec_rotate_by_matrix(&axes[3], &local_offset, &obj->unk_C0);
     vec_add_ba(&axes[3], &axes[3], pvars + 0x10);
     axes[3].w = 1.0f;
     fx_quad_draw(&quad, axes, 0);

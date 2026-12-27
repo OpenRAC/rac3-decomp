@@ -43,7 +43,7 @@ typedef struct {
     f32 rate;
     s32 accumulator;
     s32 texture;
-    s32 w10;
+    s32 unk_10;
     s32 update;
 } ParticleEmitter;
 
@@ -56,7 +56,7 @@ void particle_emitter_init(ParticleEmitter *emitter, s32 max_life, s32 min_life,
         emitter->min_life = min_life;
         emitter->rate = rate;
         emitter->texture = texture;
-        emitter->w10 = 0x48;
+        emitter->unk_10 = 0x48;
         emitter->accumulator = 0;
     }
 }

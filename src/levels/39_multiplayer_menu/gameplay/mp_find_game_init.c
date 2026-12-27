@@ -2,13 +2,20 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
-typedef struct { char pad[0x70]; char *f70; } T;
 
 LINKER_REMNANT("asm/levels", func_L39_006A0E68);
 
 /* localdecomp:start func_L39_006A0E80 */
-typedef struct { s32 type; u8 pad04[0x34]; f32 x, y, width, height; } FindGameItem;
+typedef struct {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ u8 pad04[0x34];
+    /* 0x38 */ f32 x;
+    /* 0x3C */ f32 y;
+    /* 0x40 */ f32 width;
+    /* 0x44 */ f32 height;
+} FindGameItem;
 typedef struct {
     FindGameItem base;
     s32 pageId, itemCount;
@@ -22,8 +29,15 @@ typedef struct {
     s32 selection;
     u8 pad54[0x1C];
 } FindGameChoice;
-typedef struct { FindGameItem base; u8 pad48[8]; } FindGameSmall;
-typedef struct { FindGameItem base; char text[80]; u8 pad98[8]; } FindGameLabel;
+typedef struct {
+    /* 0x00 */ FindGameItem base;
+    /* 0x48 */ u8 pad48[8];
+} FindGameSmall;
+typedef struct {
+    /* 0x00 */ FindGameItem base;
+    /* 0x48 */ char text[80];
+    /* 0x98 */ u8 pad98[8];
+} FindGameLabel;
 typedef struct {
     FindGameItem base;
     s32 listMode, firstRow;
@@ -60,14 +74,13 @@ extern void mp_strncpy(void *, void *, s32);
 extern void mp_menu_item_init(void *, char *, f32, f32, f32, f32);
 extern void mp_menu_build_items(void *, void *);
 
-/* base_006A0E80: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void base_006A0E80(FindGameItem *item, char *text, f32 x, f32 y, f32 width, f32 height) {
     item->type = 0;
     mp_menu_item_init(item, text, x, y, width, height);
 }
 
-/* select_006A0E80: (item, text, y, count, options) Prepare the choice list description and
- * return its address. */
+/* Prepare the choice list description and return its address. */
 static __inline__ FindGameChoice *select_006A0E80(FindGameChoice *item, char *text, f32 y, s32 count, void *options) {
     base_006A0E80(&item->base, text, 0.10500002f, y, 0.39f, 0.05f);
     item->base.type = 3;
@@ -77,16 +90,14 @@ static __inline__ FindGameChoice *select_006A0E80(FindGameChoice *item, char *te
     return item;
 }
 
-/* small_006A0E80: (item, text, x, y, width, height) Prepare the label description and return
- * its address. */
+/* Prepare the label description and return its address. */
 static __inline__ FindGameSmall *small_006A0E80(FindGameSmall *item, char *text, f32 x, f32 y, f32 width, f32 height) {
     base_006A0E80(&item->base, text, x, y, width, height);
     item->base.type = 1;
     return item;
 }
 
-/* text_006A0E80: (item, label, x, y, width, height, value) Prepare the text display description
- * and return its address. */
+/* Prepare the text display description and return its address. */
 static __inline__ FindGameLabel *text_006A0E80(FindGameLabel *item, char *label, f32 x, f32 y, f32 width, f32 height, char *value) {
     base_006A0E80(&item->base, label, x, y, width, height);
     item->base.type = 7;
@@ -97,8 +108,7 @@ static __inline__ FindGameLabel *text_006A0E80(FindGameLabel *item, char *label,
     return item;
 }
 
-/* spin_006A0E80: (item, text, label, x, y, width, height, limit, selection) Prepare the
- * scrolling list description. */
+/* Prepare the scrolling list description. */
 static __inline__ void spin_006A0E80(FindGameChoice7 *item, char *text, char *label, f32 x, f32 y, f32 width, f32 height, s32 limit, s32 selection) {
     base_006A0E80(&item->base, text, x, y, width, height);
     item->rowText = label;
@@ -112,8 +122,7 @@ static __inline__ void spin_006A0E80(FindGameChoice7 *item, char *text, char *la
     item->rowOffset = 0;
 }
 
-/* cell_006A0E80: (item, text, x, y, width, height, id, color, lo, hi) Prepare the image cell
- * description. */
+/* Prepare the image cell description. */
 static __inline__ void cell_006A0E80(FindGameChoice8 *item, char *text, f32 x, f32 y, f32 width, f32 height, s32 id, u32 color, f32 lo, f32 hi) {
     base_006A0E80(&item->base, text, x, y, width, height);
     item->base.type = 12;
@@ -125,7 +134,7 @@ static __inline__ void cell_006A0E80(FindGameChoice8 *item, char *text, f32 x, f
     item->color = color;
 }
 
-/* root_006A0E80: (item) Prepare the item description. */
+/* Prepare the item description. */
 static __inline__ void root_006A0E80(FindGamePage *item) {
     base_006A0E80(&item->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     item->pageId = 46;
@@ -136,17 +145,17 @@ static __inline__ void root_006A0E80(FindGamePage *item) {
     item->base.height = 1.0f;
 }
 
-/* The option lists are initialised with string lookups before the widgets.
- * The menu constructor copies the completed widget tree from this frame. */
-/* mp_find_game_init: (screen) Screen 15 (Find Game). Build the search fields, four skill
- * markers and the game list. Keep three sets of filters. Return the initialized screen. */
-void *mp_find_game_init(u8 *screen) {
+/*
+ * Screen 15 (Find Game). Build the search fields, four skill markers and the game list. Keep three
+ * sets of filters. Return the initialized screen.
+ */
+struct MpFindGameScreen *mp_find_game_init(struct MpFindGameScreen *screen) {
     mp_menu_init(screen);
-    *(void **)(screen + 0x60) = mp_find_game_methods;
-    mp_game_settings_create(screen + 0x10C4);
-    mp_game_settings_create(screen + 0x1298);
-    mp_game_settings_create(screen + 0x146C);
-    *(void **)(screen + 0x2A4) = screen + 0x1644;
+    screen->unk_60 = mp_find_game_methods;
+    mp_game_settings_create(screen->unk_10C4);
+    mp_game_settings_create(screen->unk_1298);
+    mp_game_settings_create(screen->unk_146C);
+    screen->unk_2A4 = (u8 *)screen + 0x1644;
     {
         char *mapNames[11] = { text_get(0xFBF), text_get(0xBB1), text_get(0xBB2), text_get(0xDA),
                         text_get(0xBB4), text_get(0xD8), text_get(0xD4), text_get(0x18C4),
@@ -202,10 +211,10 @@ void *mp_find_game_init(u8 *screen) {
         root.items[12] = &starFour;
         mp_menu_build_items(screen, &root);
     }
-    screen[0x2A8] = 0;
-    *(s32 *)(screen + 0x2B0) = 0;
-    *(s32 *)(screen + 0x2B4) = 0;
-    *(s32 *)(screen + 0x1640) = 0;
+    screen->unk_2A8 = 0;
+    screen->unk_2B0 = 0;
+    screen->unk_2B4 = 0;
+    screen->unk_1640 = 0;
     return screen;
 }
 /* localdecomp:end func_L39_006A0E80 */
@@ -215,15 +224,13 @@ LINKER_REMNANT("asm/levels", func_L39_006A1728);
 /* localdecomp:start func_L39_006A1730 */
 void mp_menu_destroy(void *, s32);
 void mp_game_settings_dispose(void *, s32);
-extern u8 mp_find_game_methods[];
 
-/* mp_find_game_destroy: (screen, flags) Release all three filter sets in reverse order and
- * forward the destruction flags. */
-void mp_find_game_destroy(void *screen, s32 flags) {
-    *(void **)((u8 *)screen + 0x60) = mp_find_game_methods;
-    mp_game_settings_dispose(screen + 0x146C, 2);
-    mp_game_settings_dispose(screen + 0x1298, 2);
-    mp_game_settings_dispose(screen + 0x10C4, 2);
+/* Release all three filter sets in reverse order and forward the destruction flags. */
+void mp_find_game_destroy(struct MpErrorDialogScreen2 *screen, s32 flags) {
+    screen->unk_60 = mp_find_game_methods;
+    mp_game_settings_dispose((u8 *)screen + 0x146C, 2);
+    mp_game_settings_dispose((u8 *)screen + 0x1298, 2);
+    mp_game_settings_dispose((u8 *)screen + 0x10C4, 2);
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006A1730 */

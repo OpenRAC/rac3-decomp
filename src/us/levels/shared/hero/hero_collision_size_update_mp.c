@@ -1,32 +1,32 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_hero_records.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_00623FB8 (src/levels/shared/L39_00622990.c) */
 /* localdecomp:start func_L39_006217E8 */
 extern u8 hero_value_decode_table_us[];
-extern f32 func_003BEBF8(f32 *, f32, f32);
+extern f32 approach_float_us(f32 *, f32, f32);
 extern f32 game_spring(f32 *value, f32 target, f32 *rate, f32 gain, f32 damping, f32 cap);
-extern f32 func_00388800(void *, void *);
+extern f32 vec_distance_xy_us(void *, void *);
 
-typedef union Buf_00623FB8 {
-    u8 b[8];
-    u32 w[2];
-} Buf_00623FB8;
 
-/* Updates the camera's target offsets and smoothing values: copies three values from the table at
- * +0x2520, chooses their targets from several obfuscated mode checks on bytes near +0x19E4, then
- * eases them with approach and game_spring. */
-void hero_collision_size_update_mp(void *arg0) {
-    u8 *g = arg0;
-    Buf_00623FB8 buf;
-    f32 *p = *(f32 **)(g + 0x2520);
+/*
+ * Updates the camera's target offsets and smoothing values: copies three values from the table,
+ * chooses their targets from several obfuscated mode checks on bytes near +0x19E4, then eases them
+ * with approach and game_spring.
+ */
+void hero_collision_size_update_mp_us(void *ratchet) {
+    struct HeroCollisionSizeRecord *g = ratchet;
+    HeroCollisionSizeUpdateView buf;
+    struct HeroCollisionSizeSizes *p = g->unk_2520;
 
-    *(f32 *)(g + 0x1E8) = p[5];
-    *(f32 *)(g + 0x1EC) = p[6];
-    *(f32 *)(g + 0x1F0) = p[4];
+    g->unk_1E8 = p->capsule_top_target;
+    g->unk_1EC = p->capsule_bottom_target;
+    g->rate = p->rate;
     if ((({
-        u8 *q = g + 0x19E6;
+        u8 *q = &g->unk_14CC[1306];
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -47,11 +47,11 @@ void hero_collision_size_update_mp(void *arg0) {
         }
         r;
     }) ^ 4) == 0) {
-        if (*(s16 *)(g + 0x14BC) < *(s32 *)(g + 0x2F0) && g[0x14AE] == 0) {
-            *(f32 *)(g + 0x1EC) = *(f32 *)(g + 0x14C8);
+        if (g->unk_14BC < g->unk_2F0 && g->unk_14AE == 0) {
+            g->unk_1EC = g->unk_14C8;
         }
     } else if ((({
-        u8 *q = g + 0x19E4;
+        u8 *q = &g->unk_14CC[1304];
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -72,9 +72,9 @@ void hero_collision_size_update_mp(void *arg0) {
         }
         r;
     }) ^ 6) == 0) {
-        *(f32 *)(g + 0x1EC) = (*(f32 **)(g + 0x2520))[7];
+        g->unk_1EC = ((f32 *)g->unk_2520)[7];
     } else if ((({
-        u8 *q = g + 0x19E4;
+        u8 *q = &g->unk_14CC[1304];
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -94,10 +94,10 @@ void hero_collision_size_update_mp(void *arg0) {
             r = buf.w[1];
         }
         r;
-    }) ^ 4) == 0 || g[0x24FD] != 0) {
-        *(f32 *)(g + 0x1E8) = 0.8f - (*(f32 **)(g + 0x2520))[4];
+    }) ^ 4) == 0 || g->unk_24FD != 0) {
+        g->unk_1E8 = 0.8f - ((f32 *)g->unk_2520)[4];
     } else if ((({
-        u8 *q = g + 0x19E4;
+        u8 *q = &g->unk_14CC[1304];
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -118,10 +118,10 @@ void hero_collision_size_update_mp(void *arg0) {
         }
         r;
     }) ^ 0x7E) == 0) {
-        *(f32 *)(g + 0x1F0) = 0.8f;
+        g->rate = 0.8f;
     }
-    if (g[0x216] == 0 || (({
-        u8 *q = g + 0x19E8;
+    if (g->unk_216 == 0 || (({
+        u8 *q = &g->unk_14CC[1308];
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -142,7 +142,7 @@ void hero_collision_size_update_mp(void *arg0) {
         }
         r;
     }) ^ 0x12) == 0 || (({
-        u8 *q = g + 0x19EB;
+        u8 *q = &g->unk_14CC[1311];
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -163,8 +163,8 @@ void hero_collision_size_update_mp(void *arg0) {
         }
         r;
     }) ^ 0x12) == 0 ||
-        *(f32 *)(g + 0x1E4) < (*(f32 **)(g + 0x2520))[6] - 0.17f || (({
-        u8 *q = g + 0x19E6;
+        g->unk_1E4 < ((f32 *)g->unk_2520)[6] - 0.17f || (({
+        u8 *q = &g->unk_14CC[1306];
         u32 a;
         u32 r;
         if (*q == 0) {
@@ -185,10 +185,10 @@ void hero_collision_size_update_mp(void *arg0) {
         }
         r;
     }) ^ 0x11) == 0 ||
-        g[0x374] != 0 || func_00388800(g + 0x1D0, g + 0xA0) > *(f32 *)(g + 0x1F4) * 0.5f) {
-        func_003BEBF8((f32 *)(g + 0x1E0), *(f32 *)(g + 0x1E8), 0.02f);
-        func_003BEBF8((f32 *)(g + 0x1E4), *(f32 *)(g + 0x1EC), 0.02f);
-        game_spring((f32 *)(g + 0x1F4), *(f32 *)(g + 0x1F0), (f32 *)(g + 0x1F8), 0.02f, 0.3f, 0.06666667f);
+        g->unk_374 != 0 || vec_distance_xy_us(g->unk_1D0, g->unk_A0) > g->unk_1F4 * 0.5f) {
+        approach_float_us((f32 *)g->unk_1E0, g->unk_1E8, 0.02f);
+        approach_float_us(&g->unk_1E4, g->unk_1EC, 0.02f);
+        game_spring(&g->unk_1F4, g->rate, (f32 *)g->target, 0.02f, 0.3f, 0.06666667f);
     }
 }
 /* localdecomp:end func_L39_006217E8 */

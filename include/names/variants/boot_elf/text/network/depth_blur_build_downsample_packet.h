@@ -22,8 +22,6 @@
 #define depth_blur_source_buffer_003D9378 D_001D5630_003D9378
 #undef depth_blur_temp_buffer_003D9378
 #define depth_blur_temp_buffer_003D9378 D_001D5634_003D9378
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef screen_state
 #define screen_state D_1CFEC0
 

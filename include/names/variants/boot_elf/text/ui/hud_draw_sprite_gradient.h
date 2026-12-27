@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_DRAW_SPRITE_GRADIENT_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_HUD_DRAW_SPRITE_GRADIENT_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef hud_frame_refs
 #define hud_frame_refs D_001D9EA8_00397230
 #undef hud_image_pages

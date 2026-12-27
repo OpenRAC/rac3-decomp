@@ -1,82 +1,27 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/hero.h"
+#include "vu0.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L01_004F2A08 (src/levels/shared/L01_004EF3A8.c): 0.01872 -> 0.013; 0.432 -> 0.3; 0.072 -> 0.05 */
-typedef int s128_004ECCD8 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad[128];
-    s128_004ECCD8 out;
-    u8 pad2[9972 - 144];
-    s32 idx;
-    s32 count;
-} St_004ECCD8;
-extern St_004ECCD8 hero_us;
+extern struct Hero hero_us;
 
 /* localdecomp:start func_L01_004EEC00 */
-typedef int s128_4F2A08 __attribute__((mode(TI)));
-typedef union {
-    s128_4F2A08 q;
-    struct {
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 w;
-    } v;
-} V_4F2A08;
-typedef struct {
-    u8 pad0[0x60];
-    f32 target_x;
-    f32 target_y;
-    f32 target_z;
-    u8 pad6C[0xA4 - 0x6C];
-    f32 gain;
-    f32 damping;
-    f32 one;
-} HeroJointSpring;
-/* the hero's joint springs (43, from `hero_joint_springs_us`) */
-typedef struct {
-    HeroJointSpring root;
-    HeroJointSpring waist;
-    HeroJointSpring chest;
-    HeroJointSpring neck;
-    HeroJointSpring legs[4];
-    HeroJointSpring other_clavicle;
-    HeroJointSpring gun_clavicle;
-    HeroJointSpring elbow;
-    HeroJointSpring spring11;
-    HeroJointSpring eyes;
-    HeroJointSpring tail[4];
-} HeroJointSprings;
-typedef struct {
-    u8 pad0[0x40];
-    u8 matrix[0x40]; /* 0x40: his rotation */
-    V_4F2A08 pos; /* 0x80 */
-    u8 pad90[0x35C - 0x90];
-    s32 ground_moby;
-    u8 pad360[0x368 - 0x360];
-    s16 on_slope;
-    u8 pad36A[0x25C4 - 0x36A];
-    s32 state;
-    u8 pad25C8[0x25EB - 0x25C8];
-    u8 firing_held;
-    u8 hold_type; /* 0 none, 1 one hand, 2 both */
-    u8 pad25ED[0x25F4 - 0x25ED];
-    u8 b25F4; /* 1: the clavicles drop near (330, 245, 138) */
-    u8 pad25F5[0x2874 - 0x25F5];
-    s16 gun_arm_raised;
-} H_4F2A08;
 extern s32 level_current_us; /* the level */
 extern HeroJointSprings hero_joint_springs_us;
-extern void func_0038D028(f32 *out, void *a, void *b);
-extern f32 func_0038CF00(void *a, void *b);
+extern void vec4_transform_us(f32 *out, void *a, void *b);
+extern f32 vec_distance_us(void *a, void *b);
 extern void hero_waist_spring_set_gains(f32 gain, f32 damping);
 
-/* hero_slope_lean: on a slope, not firing a held gun, the waist leans with the ground's tilt
-   (up to 21 deg; 7 deg with a gun), the neck half of it back, the clavicles against it with a
-   gun not raised; the tail too. */
+/*
+ * On a slope, not firing a held gun, the waist leans with the ground's tilt (up to 21 deg; 7 deg
+ * with a gun), the neck half of it back, the clavicles against it with a gun not raised; the tail
+ * too.
+ */
 void hero_slope_lean_us(void) {
-    V_4F2A08 v; /* the ground's down in his frame, then a spot */
+    HeroSlopeLeanView v; /* the ground's down in his frame, then a spot */
     f32 limit;
     f32 lean;
     f32 tilt;
@@ -86,24 +31,24 @@ void hero_slope_lean_us(void) {
     if (level_current_us == 21) {
         return;
     }
-    if ((*(H_4F2A08 *)&hero_us).on_slope != 0 && (*(H_4F2A08 *)&hero_us).firing_held == 0) {
+    if (hero_us.gravity_boots_on != 0 && hero_us.firing_held == 0) {
         v.q = 0;
         v.v.z = -1.0f;
-        func_0038D028(&v.v.x, &v, (*(H_4F2A08 *)&hero_us).matrix);
+        vec4_transform_us(&v.v.x, &v, &hero_us.unk_10[48]);
         hero_waist_spring_set_gains(0.0130000003f, 0.300000012f);
         limit = 0.366519153f; /* 21 deg */
-        if ((*(H_4F2A08 *)&hero_us).state == 0x72) {
+        if (hero_us.state == 0x72) {
             limit = 0.0872664601f; /* 5 deg */
-        } else if ((*(H_4F2A08 *)&hero_us).state == 0x73 || (*(H_4F2A08 *)&hero_us).state == 4) {
+        } else if (hero_us.state == 0x73 || hero_us.state == 4) {
             limit = 0.191986218f; /* 11 deg */
         }
-        if ((*(H_4F2A08 *)&hero_us).hold_type != 0 && limit > 0.122173049f) {
+        if (hero_us.hold_type != 0 && limit > 0.122173049f) {
             limit = 0.122173049f; /* 7 deg with a gun */
         }
-        if ((*(H_4F2A08 *)&hero_us).ground_moby != 0 && limit > 0.157079637f) {
+        if (hero_us.ground_moby != 0 && limit > 0.157079637f) {
             limit = 0.157079637f; /* 9 deg on a moby */
         }
-        if ((*(H_4F2A08 *)&hero_us).gun_arm_raised == 0) {
+        if (hero_us.gun_points_up == 0) {
             lean = v.v.x * 0.698131680f; /* 40 deg */
             if (lean > limit) {
                 lean = limit;
@@ -112,7 +57,7 @@ void hero_slope_lean_us(void) {
             }
             hero_joint_springs_us.waist.target_y = lean;
             hero_joint_springs_us.neck.target_y = -lean * 0.5f;
-            if ((*(H_4F2A08 *)&hero_us).hold_type != 0) {
+            if (hero_us.hold_type != 0) {
                 hero_joint_springs_us.other_clavicle.target_y = -lean;
                 hero_joint_springs_us.gun_clavicle.target_y = -lean;
             }
@@ -156,16 +101,16 @@ void hero_slope_lean_us(void) {
         hero_joint_springs_us.tail[1].target_x = tilt * 0.699999988f;
         hero_joint_springs_us.tail[2].target_x = tilt * 0.699999988f;
     }
-    if ((*(H_4F2A08 *)&hero_us).b25F4 == 1) {
+    if (hero_us.gravity_mode == 1) {
         v.q = 0;
         v.v.x = 330.0f;
         v.v.y = 245.0f;
         v.v.z = 138.0f;
         near = 0;
-        if (func_0038CF00(&(*(H_4F2A08 *)&hero_us).pos, &v) < 35.0f) {
+        if (vec_distance_us(&hero_us.pos, &v) < 35.0f) {
             near = 1;
         }
-        if ((*(H_4F2A08 *)&hero_us).hold_type != 0 && near) {
+        if (hero_us.hold_type != 0 && near) {
             hero_joint_springs_us.gun_clavicle.gain = 0.0500000007f;
             hero_joint_springs_us.gun_clavicle.damping = 0.300000012f;
             hero_joint_springs_us.gun_clavicle.target_y = -0.226892799f;

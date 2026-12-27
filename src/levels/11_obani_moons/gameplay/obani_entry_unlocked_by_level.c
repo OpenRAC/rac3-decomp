@@ -3,9 +3,9 @@
 #include "names/levels/level_05.h"
 #include "names/levels/level_11.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L11_003F3560 */
-typedef struct { int key; int off; } ObaniUnlockLevelEntry;
 extern ObaniUnlockLevelEntry obani_unlock_level_table[];
 __asm__(".extern D_L11_002D4500, 16");
 extern unsigned char level_visited[8];

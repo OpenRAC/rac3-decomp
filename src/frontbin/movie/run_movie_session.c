@@ -1,27 +1,23 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/movie/run_movie_session.h"
+#include "structs/globals_render.h"
+#include "structs/globals_save.h"
+#include "structs/movie_types.h"
+#include "structs/cutscene.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
 extern void run_movie_session(void);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 
-typedef struct { u8 p0[0x34]; s32 f34; u8 p38[0x14]; s32 f4C; } MoviePlaybackState;
-extern void run_movie_session(void);
 extern void flush_cache_syscall(s32);
 extern void packet_buffer_kick();
 extern void memcard_update();
 extern void packet_wait_flags();
-extern MoviePlaybackState moby_display_holder;
+extern CutscenePlayback cutscene_playback;
 extern u8 disc_read_spindle_mode;
 extern u8 game_vsync_callback[];
 extern s32 front_vram_next_free;
@@ -45,18 +41,14 @@ extern s32 queued_movie_language;
 extern s32 queued_movie_special;
 extern s32 movie_play_flags;
 /* localdecomp:start func_003A8B10 */
-typedef struct { s32 f0; u8 pad4[0x5C]; s32 active; u8 flag64; u8 pad65[3]; } MoviePopupQueue;
-typedef struct { s32 off; s32 size; } MovieTocExtent;
-typedef struct { s32 f0; s32 base; MovieTocExtent e[1]; } MovieDiscToc;
 extern MovieDiscToc disc_toc;
 extern MoviePopupQueue popup_queue_003A8B10;
 extern s32 memory_regions[];
 extern s32 memory_card_state[];
 extern s32 packet_buffer_size;
 extern u8 game_settings[];
-typedef struct { unsigned long v; u16 h8; u16 hA; u8 bC; u8 bD; s16 hE; } MovieTextureCacheEntry;
-extern MovieTextureCacheEntry texture_cache_entries[];
-extern MovieTocExtent *queued_movie_entry;
+extern struct TextureCacheEntries texture_cache_entries[];
+extern struct DiscTocUnk08 *queued_movie_entry;
 extern void popup_queue_flush(s32 *);
 extern s32 game_mode_pop(s32, s32);
 extern s32 popup_queue_pop(void *, s32 *, s32 *);
@@ -98,18 +90,18 @@ void run_movie_session(void)
     next_movie = 0;
     quit = 0;
     do {
-        if (queued_movie_entry && queued_movie_entry->off) {
+        if (queued_movie_entry && queued_movie_entry->unk_00) {
             read_mode[0] = 100;
             read_mode[1] = disc_read_spindle_mode;
             read_mode[2] = 0;
             snd_CheckLoadInProgress(0);
-            cd_start_read(queued_movie_entry->off + disc_toc.base, 16, subtitle_buffer, read_mode);
+            cd_start_read(queued_movie_entry->unk_00 + disc_toc.base, 16, subtitle_buffer, read_mode);
             snd_CheckLoadInProgress(0);
-            moby_display_holder.f4C = subtitle_buffer;
+            cutscene_playback.subtitles = subtitle_buffer;
         } else {
-            moby_display_holder.f4C = 0;
+            cutscene_playback.subtitles = 0;
         }
-        moby_display_holder.f34 = 0;
+        cutscene_playback.frame = 0;
         init_movie_buffers(buffer_a, packet_buffer_size << 1, buffer_b, 0xF8000);
         result = movie_play(queued_movie_sector, queued_movie_size, (s32 (*)(s32, s32))movie_buffer_alloc, queued_movie_language, queued_movie_special);
         {
@@ -122,11 +114,11 @@ void run_movie_session(void)
                 popup_queue_flush((s32 *)queue);
             }
         }
-        if (popup_queue_003A8B10.f0) {
+        if (popup_queue_003A8B10.counter) {
             options = game_settings;
-            if (++popup_queue_003A8B10.f0 + options[0xAD] >= 4)
-                popup_queue_003A8B10.f0 = 1;
-            if (popup_queue_003A8B10.f0 == 2) {
+            if (++popup_queue_003A8B10.counter + options[0xAD] >= 4)
+                popup_queue_003A8B10.counter = 1;
+            if (popup_queue_003A8B10.counter == 2) {
                 movie_play_flags = 0;
                 if (options[0xAD]) {
                     queued_movie_special = 0;
@@ -135,7 +127,7 @@ void run_movie_session(void)
                     queued_movie_special = 1;
                     movie_index = movie_table_index(0x1F);
                 }
-            } else if (popup_queue_003A8B10.f0 == 3) {
+            } else if (popup_queue_003A8B10.counter == 3) {
                 queued_movie_special = 1;
                 movie_play_flags = 0;
                 movie_index = movie_table_index(0x1E);
@@ -145,7 +137,7 @@ void run_movie_session(void)
                 movie_index = movie_table_index(0);
             }
             queued_movie_entry = &disc_toc.e[movie_index * 2];
-            queued_movie_sector = disc_toc.e[movie_index * 2 + 1].off + disc_toc.base;
+            queued_movie_sector = disc_toc.e[movie_index * 2 + 1].unk_00 + disc_toc.base;
             queued_movie_size = disc_toc.e[movie_index * 2 + 1].size;
         } else if (popup_queue_003A8B10.active == 0) {
             quit = 1;
@@ -155,7 +147,7 @@ void run_movie_session(void)
                 queued_movie_special = next_movie == 0x1F;
                 movie_index = movie_table_index(next_movie);
                 queued_movie_entry = &disc_toc.e[movie_index * 2];
-                queued_movie_sector = disc_toc.e[movie_index * 2 + 1].off + disc_toc.base;
+                queued_movie_sector = disc_toc.e[movie_index * 2 + 1].unk_00 + disc_toc.base;
                 queued_movie_size = disc_toc.e[movie_index * 2 + 1].size;
             } else if (next_flag == 1) {
                 quit = 1;
@@ -166,7 +158,7 @@ void run_movie_session(void)
     sceGsSyncVCallback(game_vsync_callback);
     WaitGsPathsIdle(0, 0);
     tie_draw_state_reset();
-    texture_cache_entries[2].v = 0;
+    texture_cache_entries[2].tex0 = 0;
     packet_buffers_reset();
     if (result == 0 && next_flag == 1)
         game_mode_push(2, 2, next_movie, 0, 0);
@@ -178,7 +170,6 @@ void run_movie_session(void)
 /* localdecomp:start func_003A8F50 */
 extern s32 level_1_requested[];
 extern s16 D_0016C5A8[];
-extern s32 movie_play_flags;
 extern void request_level_change(s32, s32);
 /* Sets the flags `movie_play_flags`, D_0016C5A8 and `level_1_requested` to 1 and requests a change to level 1. */
 void request_level_1(void) {

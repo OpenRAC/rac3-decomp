@@ -1,11 +1,11 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/bigint_types.h"
 
 /* localdecomp:start func_L39_00511540 */
-typedef struct { s32 cap; s32 n; unsigned long *d; } BigNum;
 /* Returns the number of significant bits of a big number (0 when it has no data). Parameter num
    is the number. */
-s32 bigint_bit_length(BigNum *num) {
+s32 bigint_bit_length(BigintAddWordBigNum *num) {
     unsigned long *words = num->d;
     if (words != 0) {
         s32 i = num->n - 1;

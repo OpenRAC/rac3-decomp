@@ -13,7 +13,7 @@ void mp_news_uppercase_us(void *unused, u8 *text) {
         u8 *table = ctype_flags_us;
         do {
             s32 letter = *cursor;
-            u8 *entry = (u8 *)((s32)letter + (s32)table);
+            u8 *entry = (u8 *)(letter + (s32)table);
             s32 upper = letter - 0x20;
             if ((*entry & 2) == 0) {
                 upper = letter;

@@ -6,7 +6,7 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start net_set_xml_budget */
-/* net_set_xml_budget: Set the XML memory budget in bytes on record. Return zero or 2 for null. */
+/* Set the XML memory budget in bytes on record. Return zero or 2 for null. */
 s32 net_set_xml_budget(DmeRequest *record, u32 bytes) {
     if (!record) {
         return 2;
@@ -20,8 +20,10 @@ extern u32 func_00120884(const char *);
 extern char *func_00120D28(char *, const char *, u32);
 
 /* localdecomp:start upnp_push_tag */
-/* upnp_push_tag: Append name and its terminator to the 256-byte tag stack and advance offset.
- * Return 1 if it fits or zero otherwise. */
+/*
+ * Append name and its terminator to the 256-byte tag stack and advance offset. Return 1 if it fits
+ * or zero otherwise.
+ */
 s32 upnp_push_tag(char *stack, u32 *offset, const char *name) {
     u32 len;
 
@@ -35,12 +37,13 @@ s32 upnp_push_tag(char *stack, u32 *offset, const char *name) {
 }
 /* localdecomp:end upnp_push_tag */
 
-extern u32 func_00120884(const char *);
 extern s32 func_00120B70(const char *, const char *, u32);
 
 /* localdecomp:start upnp_pop_tag */
-/* upnp_pop_tag: Remove the last string from stack when it matches name over the supplied name's
- * length. Update length and return 1 on success or zero on mismatch. */
+/*
+ * Remove the last string from stack when it matches name over the supplied name's length. Update
+ * length and return 1 on success or zero on mismatch.
+ */
 s32 upnp_pop_tag(char *stack, u32 *length, const char *name) {
     const char *tail = upnp_top_tag(stack, *length);
     u32 size = func_00120884(name);
@@ -57,8 +60,10 @@ s32 upnp_pop_tag(char *stack, u32 *length, const char *name) {
 /* localdecomp:end upnp_pop_tag */
 
 /* localdecomp:start upnp_top_tag */
-/* upnp_top_tag: Return the last string in used bytes of stack by scanning back to a terminator.
- * Return null for no stack. */
+/*
+ * Return the last string in used bytes of stack by scanning back to a terminator. Return null for
+ * no stack.
+ */
 char *upnp_top_tag(char *stack, u32 used) {
     if (stack == 0) {
         return 0;
@@ -77,12 +82,11 @@ extern const char *upnp_device_namespace;
 extern const char upnp_device_root_tag[];
 extern const char upnp_namespace_attribute[];
 extern const char upnp_version_tag[];
-extern s32 func_00120B70(const char *, const char *, u32);
-extern char *func_00120D28(char *, const char *, u32);
 
 /* localdecomp:start upnp_device_begin */
-/* upnp_device_begin: Push name on the parser stack and check the root namespace in attrs. Track
- * the version element. */
+/*
+ * Push name on the parser stack and check the root namespace in attrs. Track the version element.
+ */
 void upnp_device_begin(const char *name, const char **attrs, XmlParser *parser) {
     u32 i;
 
@@ -115,11 +119,12 @@ void upnp_device_begin(const char *name, const char **attrs, XmlParser *parser) 
 
 extern const char upnp_device_context_end[];
 extern s32 upnp_pop_tag(char *, u32 *, const char *);
-extern s32 func_00120B70(const char *, const char *, u32);
 
 /* localdecomp:start upnp_device_end */
-/* upnp_device_end: Pop name from the parser stack. Mark mismatches and clear the active element
- * at the end of a service. */
+/*
+ * Pop name from the parser stack. Mark mismatches and clear the active element at the end of a
+ * service.
+ */
 void upnp_device_end(const char *name, XmlParser *parser) {
     if (parser->failed == 0) {
         if (upnp_pop_tag(parser->stack, &parser->used, name) == 0) {
@@ -132,7 +137,9 @@ void upnp_device_end(const char *name, XmlParser *parser) {
 }
 /* localdecomp:end upnp_device_end */
 
-typedef struct { const char *names[20]; } DeviceNames;
+typedef struct {
+    /* 0x00 */ const char *names[20];
+} DeviceNames;
 
 extern const char *upnp_device_type_bit_0;
 extern const char *upnp_device_type_bit_1;
@@ -148,18 +155,16 @@ extern const char *upnp_service_type_bit_10;
 extern const char *upnp_ppp_service_type;
 extern const char *upnp_ip_service_type;
 extern const char *upnp_service_type_bit_13;
-extern const char upnp_namespace_attribute[];
-extern const char upnp_version_tag[];
 extern const DeviceNames upnp_device_field_names;
 extern const char upnp_service_root_tag[];
 extern const char upnp_action_tag[];
 extern const char D_001B82B0[];
-extern s32 func_00120B70(const char *, const char *, u32);
-extern char *func_00120D28(char *, const char *, u32);
 
 /* localdecomp:start upnp_device_text */
-/* upnp_device_text: Apply length bytes of text to the parser's current device element. Check
- * version 1.0 and collect device details, service flags and URLs. */
+/*
+ * Apply length bytes of text to the parser's current device element. Check version 1.0 and collect
+ * device details, service flags and URLs.
+ */
 void upnp_device_text(const char *text, u32 length, XmlParser *parser) {
     DeviceNames fields;
     DeviceDescription *device = parser->buffer;
@@ -331,8 +336,10 @@ void upnp_device_text(const char *text, u32 length, XmlParser *parser) {
 /* localdecomp:end upnp_device_text */
 
 /* localdecomp:start upnp_service_begin */
-/* upnp_service_begin: Push name into parser and check the service namespace from attrs. Track
- * version and action elements. */
+/*
+ * Push name into parser and check the service namespace from attrs. Track version and action
+ * elements.
+ */
 void upnp_service_begin(const char *name, const char **attrs, XmlParser *parser) {
     u32 i;
 
@@ -365,11 +372,9 @@ void upnp_service_begin(const char *name, const char **attrs, XmlParser *parser)
 }
 /* localdecomp:end upnp_service_begin */
 
-extern s32 upnp_pop_tag(char *, u32 *, const char *);
 
 /* localdecomp:start upnp_service_end */
-/* upnp_service_end: Match name against the last open service element and flag parser failure on
- * mismatch. */
+/* Match name against the last open service element and flag parser failure on mismatch. */
 void upnp_service_end(const char *name, XmlParser *parser) {
     if (!parser->failed) {
         if (!upnp_pop_tag(parser->stack, &parser->used, name)) {

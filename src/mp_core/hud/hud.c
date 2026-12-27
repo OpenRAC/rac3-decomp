@@ -1,93 +1,83 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_hud.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
+#include "structs/sprite.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
+typedef unsigned int U128_0038E7E8 __attribute__((mode(TI)));
+extern U128_0038E7E8 mp_font_print_tag;
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_hud_texture_tex0 */
-typedef struct {
-    void *data;
-    u16 address;
-    u8 widthLog2;
-    u8 heightLog2;
-} HudPage;
-typedef struct {
-    void *clut;
-    u16 zero;
-    u16 clutAddress;
-    void *image;
-    u8 widthLog2;
-    u8 heightLog2;
-    u16 address;
-} HudTransfer;
 extern s32 mp_effect_upload_count;
 extern s32 mp_texture_cursor;
 extern HudFrame *mp_hud_frame_refs_00284D30;
-extern HudPage *mp_hud_images_00284D30;
-extern HudPage *mp_hud_palettes_00284D30;
+extern struct MpHudImages *mp_hud_images_00284D30;
+extern struct MpHudImages *mp_hud_palettes_00284D30;
 extern s32 mp_draw_frame_base[];
-extern HudTransfer mp_effect_uploads[];
-/* mp_hud_texture_tex0: Return TEX0 for a HUD frame index. Allocate missing palette and image
-   blocks and queue their uploads in a single entry. */
+extern struct MpEffectUploads mp_effect_uploads[];
+/*
+ * Return TEX0 for a HUD frame index. Allocate missing palette and image blocks and queue their
+ * uploads in a single entry.
+ */
 unsigned long mp_hud_texture_tex0(s32 index) {
     HudFrame *reference = (HudFrame *)((index << 2) + (s32)mp_hud_frame_refs_00284D30);
-    HudPage *clut = &mp_hud_palettes_00284D30[reference->palette];
-    HudPage *image = &mp_hud_images_00284D30[reference->image];
+    struct MpHudImages *clut = &mp_hud_palettes_00284D30[reference->palette];
+    struct MpHudImages *image = &mp_hud_images_00284D30[reference->image];
     s32 added = 0;
     s32 bufferWidth;
     s32 format;
     unsigned long tex0, paletteBits;
 
-    if (!clut->address || !image->address) {
-        HudTransfer *upload = &mp_effect_uploads[mp_effect_upload_count];
-        upload->clut = clut->data;
+    if (!clut->address_4 || !image->address_4) {
+        struct MpEffectUploads *upload = &mp_effect_uploads[mp_effect_upload_count];
+        upload->clut = clut->address;
         upload->zero = 0;
         /* Seed both destinations with the spare block before patching missing pages. */
-        upload->clutAddress = 0x3FF0;
-        mp_effect_uploads[mp_effect_upload_count].image = clut->data;
-        upload->widthLog2 = 5;
-        upload->heightLog2 = 5;
+        upload->clut_address = 0x3FF0;
+        mp_effect_uploads[mp_effect_upload_count].image = clut->address;
+        upload->width_log2 = 5;
+        upload->height_log2 = 5;
         upload->address = 0x3FF0;
     }
-    if (!clut->address) {
+    if (!clut->address_4) {
         s32 top = mp_texture_cursor;
-        clut->address = top >> 8;
+        clut->address_4 = top >> 8;
         mp_texture_cursor = top + 0x400;
         if (mp_effect_upload_count < 64) {
-            HudTransfer *upload = &mp_effect_uploads[mp_effect_upload_count];
-            upload->clut = clut->data;
+            struct MpEffectUploads *upload = &mp_effect_uploads[mp_effect_upload_count];
+            upload->clut = clut->address;
             upload->zero = 0;
-            upload->clutAddress = clut->address;
+            upload->clut_address = clut->address_4;
             added = 1;
         }
     }
-    if (!image->address) {
+    if (!image->address_4) {
         s32 top = mp_texture_cursor;
         u8 maxDimensionLog2;
-        image->address = top >> 8;
-        maxDimensionLog2 = image->heightLog2 < image->widthLog2 ? image->widthLog2 : image->heightLog2;
+        image->address_4 = top >> 8;
+        maxDimensionLog2 = image->height_log2 < image->width_log2 ? image->width_log2 : image->height_log2;
         mp_texture_cursor = top + (1 << (maxDimensionLog2 * 2));
         if (mp_effect_upload_count < 64) {
-            HudTransfer *upload = &mp_effect_uploads[mp_effect_upload_count];
-            mp_effect_uploads[mp_effect_upload_count].image = image->data;
-            upload->widthLog2 = image->widthLog2;
-            upload->heightLog2 = image->heightLog2;
-            upload->address = image->address;
+            struct MpEffectUploads *upload = &mp_effect_uploads[mp_effect_upload_count];
+            mp_effect_uploads[mp_effect_upload_count].image = image->address;
+            upload->width_log2 = image->width_log2;
+            upload->height_log2 = image->height_log2;
+            upload->address = image->address_4;
             added = 1;
         }
     }
     if (added) mp_effect_upload_count++;
-    bufferWidth = image->widthLog2 - 6;
+    bufferWidth = image->width_log2 - 6;
     if (bufferWidth < 0) bufferWidth = 0;
     bufferWidth = 1 << bufferWidth;
-    format = image->address < (mp_draw_frame_base[0] >> 8) ? 27 : 19;
-    tex0 = image->address | ((unsigned long)bufferWidth << 14) |
-        ((unsigned long)format << 20) | ((unsigned long)image->widthLog2 << 26) |
-        ((unsigned long)image->heightLog2 << 30);
-    paletteBits = ((unsigned long)clut->address << 37) | (0x8000UL << 19);
+    format = image->address_4 < (mp_draw_frame_base[0] >> 8) ? 27 : 19;
+    tex0 = image->address_4 | ((unsigned long)bufferWidth << 14) |
+        ((unsigned long)format << 20) | ((unsigned long)image->width_log2 << 26) |
+        ((unsigned long)image->height_log2 << 30);
+    paletteBits = ((unsigned long)clut->address_4 << 37) | (0x8000UL << 19);
     return tex0 | paletteBits | ((unsigned long)-1 << 63);
 }
 /* localdecomp:end mp_hud_texture_tex0 */
@@ -95,31 +85,28 @@ unsigned long mp_hud_texture_tex0(s32 index) {
 LINKER_REMNANT("asm/mp_core/remnants", func_00284F58);
 /* localdecomp:start mp_draw_hud_sprite_shaded */
 #include "vu0.h"
-#include "structs/sprite.h"
-/* Port of frontbin's func_003972A0 (a rotated, vertex-coloured sprite of texture tex into the
+/* Port of frontbin's `hud_draw_sprite_rotated` (a rotated, vertex-coloured sprite of texture tex into the
  * GIF packet at D_002446A8). */
-typedef struct { u32 pixels; u16 block; u8 widthLog2; u8 heightLog2; } HudUploadPage;
-typedef int Q_00284F80 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } SpriteVector;
-typedef struct { s32 width, height, half_width, half_height, left, top, right, bottom; } ScreenExtent;
-extern ScreenExtent mp_screen_width __attribute__((section(".sdata")));
+extern struct MpScreenWidth mp_screen_width __attribute__((section(".sdata")));
 extern HudFrame *mp_hud_frame_refs;
-extern HudUploadPage *mp_hud_images;
+extern struct MpHudImages *mp_hud_images;
 extern u32 *mp_packet_cursor;
-extern Q_00284F80 mp_shaded_hud_sprite_tag[];
+extern vu0_q mp_shaded_hud_sprite_tag[];
 extern unsigned long mp_hud_texture_tex0(s32 index);
 extern f32 func_00280498(f32);
 extern f32 func_002804B0(f32);
 
-/* mp_draw_hud_sprite_shaded: Draw texture index with four corner colours. Rotate the half-width
-   and half-height axes by angle about x and y. */
+/*
+ * Draw texture index with four corner colours. Rotate the half-width and half-height axes by angle
+ * about x and y.
+ */
 void mp_draw_hud_sprite_shaded(s32 index, const SpriteVertexColors *colours, f32 x, f32 y, f32 halfWidth, f32 halfHeight, f32 angle) {
-    SpriteVector vertical, horizontal, centre, p0, p1, p2, p3;
+    Vec4f vertical, horizontal, centre, p0, p1, p2, p3;
     unsigned long *packet;
     HudFrame *reference = (HudFrame *)((index << 2) + (s32)mp_hud_frame_refs);
-    HudUploadPage *image = mp_hud_images + reference->image;
-    s32 textureWidth = 1 << image->widthLog2;
-    s32 textureHeight = 1 << image->heightLog2;
+    struct MpHudImages *image = mp_hud_images + reference->image;
+    s32 textureWidth = 1 << image->width_log2;
+    s32 textureHeight = 1 << image->height_log2;
     centre.x = x;
     centre.y = y;
     vertical.x = halfHeight * func_002804B0(angle);
@@ -139,16 +126,16 @@ void mp_draw_hud_sprite_shaded(s32 index, const SpriteVertexColors *colours, f32
     mp_packet_cursor[2] = 0;
     mp_packet_cursor[3] = 0x50000008;
     {
-        u32 *tag = mp_packet_cursor;
-        Q_00284F80 *gifTag = mp_shaded_hud_sprite_tag;
-        mp_packet_cursor = tag + 4;
-        *(Q_00284F80 *)(tag + 4) = *gifTag;
+        struct MpPacketCursor *tag = mp_packet_cursor;
+        vu0_q *gifTag = mp_shaded_hud_sprite_tag;
+        mp_packet_cursor = &tag->mp_font_print_tag;
+        *(vu0_q *)&tag->mp_font_print_tag = *gifTag;
     }
     packet = (unsigned long *)(mp_packet_cursor + 4);
     mp_packet_cursor = (u32 *)packet;
     packet[0] = mp_hud_texture_tex0(index);
     packet[1] = 0x15C;
-    packet[2] = (s32)colours->c0;
+    packet[2] = (s32)colours->unk_00;
     packet[3] = 0;
     packet[4] = (unsigned long)(((s32)(p0.x) * 16 + mp_screen_width.left - 8) | ((long)((s32)(p0.y) * 16 + mp_screen_width.top - 8) << 16)) | (0xFFFFF0UL << 32);
     packet[5] = (s32)colours->c1;
@@ -164,15 +151,14 @@ void mp_draw_hud_sprite_shaded(s32 index, const SpriteVertexColors *colours, f32
 }
 /* localdecomp:end mp_draw_hud_sprite_shaded */
 /* localdecomp:start mp_draw_hud_quad_turned */
-/* Port of frontbin's func_00397638 (a rotated sprite into the GIF packet at D_002446A8), with
- * the texture size and the texture word as leading arguments. */
-typedef struct { f32 x, y, z, w; } QuadVector;
 extern s32 mp_hud_depth;
 
-/* mp_draw_hud_quad_turned: Draw the supplied tex0 over the given texture dimensions. Rotate a
-   quad of the given half extents around x and y at the current HUD depth. */
+/*
+ * Draw the supplied tex0 over the given texture dimensions. Rotate a quad of the given half
+ * extents around x and y at the current HUD depth.
+ */
 void mp_draw_hud_quad_turned(s32 textureWidth, s32 textureHeight, unsigned long tex0, f32 x, f32 y, f32 halfWidth, f32 halfHeight, f32 angle) {
-    QuadVector vertical, horizontal, centre, p0, p1, p2, p3;
+    Vec4f vertical, horizontal, centre, p0, p1, p2, p3;
     unsigned long *packet;
     centre.x = x;
     centre.y = y;

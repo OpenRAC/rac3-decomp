@@ -4,8 +4,8 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l03_001e2440.h"
 #include "vu0.h"
+#include "structs/vector.h"
 
-typedef struct { f32 x, y, z, w; } SparkleBurstVector;
 
 /* localdecomp:start func_L03_003C7C48 */
 extern u8 camera_position[];
@@ -21,8 +21,8 @@ extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 
    ways. Each round also moves the caller's point randomly by up to 0.15 on every axis. */
 void phoenix_collectible_b8_sparkle_burst(f32 *center, s32 count) {
     f32 velocity[4], origin[4];
-    SparkleBurstVector to_camera;
-    SparkleBurstVector up_axis;
+    Vec4f to_camera;
+    Vec4f up_axis;
     f32 camera_offset[4];
     f32 size, zero, angle, speed_scale;
     s32 spin;

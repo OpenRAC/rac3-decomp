@@ -38,8 +38,10 @@ extern void evp_md_ctx_free(void *);
 extern void *mp_memcpy(void *, const void *, u32);
 extern void *mp_memset(void *, s32, u32);
 
-/* ssl3_generate_key_block: Expand the master secret and server and client randoms of ssl into
- * length bytes at out for both record directions. */
+/*
+ * Expand the master secret and server and client randoms of ssl into length bytes at out for both
+ * record directions.
+ */
 void ssl3_generate_key_block(SslConnection_004EB8B0 *ssl, u8 *out, s32 length)
 {
     void *md5;
@@ -89,27 +91,41 @@ void ssl3_generate_key_block(SslConnection_004EB8B0 *ssl, u8 *out, s32 length)
 
 /* localdecomp:start func_L39_004EBB10 */
 /* OpenSSL 0.9.x tls1_change_cipher_state (t1_enc.c) */
-typedef struct SslCipherDirection { s32 mac_size; void *md_ctx; void *cipher_ctx; } SslCipherDirection;
+typedef struct SslCipherDirection {
+    /* 0x00 */ s32 mac_size;
+    /* 0x04 */ void *md_ctx;
+    /* 0x08 */ void *cipher_ctx;
+} SslCipherDirection;
 typedef struct SslCipher { char pad[0x10]; unsigned long algorithms; unsigned long algo_strength; } SslCipher;
 typedef struct Ssl3State {
-    char pad0[0xC]; u8 read_sequence[8];
-    u8 read_mac_secret[0x14];
-    u8 write_sequence[8];
-    u8 write_mac_secret[0x14];
-    u8 server_random[0x20];
-    u8 client_random[0x20];
-    char pad1[0x15C - 0x84]; SslCipher *new_cipher;
-    char pad2[0x184 - 0x160]; s32 key_block_length;
-    u8 *key_block;
-    void *new_sym_enc;
-    void *new_hash;
+    /* 0x000 */ char pad0[0xC];
+    /* 0x00C */ u8 read_sequence[8];
+    /* 0x014 */ u8 read_mac_secret[0x14];
+    /* 0x028 */ u8 write_sequence[8];
+    /* 0x030 */ u8 write_mac_secret[0x14];
+    /* 0x044 */ u8 server_random[0x20];
+    /* 0x064 */ u8 client_random[0x20];
+    /* 0x084 */ char pad1[0x15C - 0x84];
+    /* 0x15C */ SslCipher *new_cipher;
+    /* 0x160 */ char pad2[0x184 - 0x160];
+    /* 0x184 */ s32 key_block_length;
+    /* 0x188 */ u8 *key_block;
+    /* 0x18C */ void *new_sym_enc;
+    /* 0x190 */ void *new_hash;
 } Ssl3State;
-typedef struct SslSession_004EBB10 { s32 version; s32 key_arg_length; } SslSession_004EBB10;
+typedef struct SslSession_004EBB10 {
+    /* 0x00 */ s32 version;
+    /* 0x04 */ s32 key_arg_length;
+} SslSession_004EBB10;
 typedef struct SslConnection {
-    char pad0[0x54]; Ssl3State *s3;
-    char pad1[0x10]; SslCipherDirection read; SslCipherDirection write;
-    void *free_digest;
-    char pad3[0x2C]; SslSession_004EBB10 *session;
+    /* 0x00 */ char pad0[0x54];
+    /* 0x54 */ Ssl3State *s3;
+    /* 0x58 */ char pad1[0x10];
+    /* 0x68 */ SslCipherDirection read;
+    /* 0x74 */ SslCipherDirection write;
+    /* 0x80 */ void *free_digest;
+    /* 0x84 */ char pad3[0x2C];
+    /* 0xB0 */ SslSession_004EBB10 *session;
 } SslConnection;
 extern s32 evp_cipher_ctx_new(void);
 extern s32 hash_method_digest_size(void *);
@@ -119,8 +135,10 @@ extern s32 level_widget_get_color(void *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void EVP_CipherInit(s32 *, s32, s32, s32, s32);
 
-/* ssl3_change_cipher_state: Install the SSL 3 keys for the direction selected by which and reset
- * its sequence number. Return 1 on success or zero on error. */
+/*
+ * Install the SSL 3 keys for the direction selected by which and reset its sequence number. Return
+ * 1 on success or zero on error.
+ */
 s32 ssl3_change_cipher_state(SslConnection *ssl, s32 which) {
     u8 expanded_key[32];
     u8 expanded_iv[32];

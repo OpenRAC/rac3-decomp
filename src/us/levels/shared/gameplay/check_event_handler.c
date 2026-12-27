@@ -1,13 +1,9 @@
 #include "common.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 /* localdecomp:start func_L40_004338B0 */
-typedef union { u8 b[8]; u16 h[4]; u32 w[2]; } ScrambleScratch;
-typedef struct { s32 a, valid; s16 item; u8 kind, pad; } CheckPendingRequest;
-typedef struct {
-    s32 pad0, stamp, last, player;
-    u8 pad10[0x20]; s32 values[8]; u8 flags[8]; CheckPendingRequest entries[8];
-} CheckMobyVars;
 extern s32 mp_network_state_us[];
 extern s32 consistency_check_config_us[];
 extern u8 check_mismatch_count_scrambled_us, check_mismatch_count_scrambled_second_us, D_L40_002405A0;
@@ -24,8 +20,8 @@ extern u8 check_mismatch_message_us[];
 extern void guber_event_read(void *, void *, s32);
 extern s32 ring_entry_add(s32);
 extern s32 check_value_register(s32);
-extern void *func_0011D534(void *, s32, s32);
-extern void func_001962F8(void);
+extern void *mp_memset_us(void *, s32, s32);
+extern void net_request_player_report_us(void);
 extern void hud_label_show(void *, s32, s32);
 
 static __inline__ u32 get_00434418(u8 *q, ScrambleScratch *bp) {
@@ -83,11 +79,18 @@ static __inline__ void hide_00434418(u8 *slot, ScrambleScratch *buf, u32 v, s32 
     }
 }
 
-void check_event_handler(u8 *m, s32 *msg) {
+/* Handles a network event of the consistency check between consoles (they ask each other for the
+   value at a random place in the game data and compare the answers; it reads like a tamper
+   check). Kind 0 is a request: reads the place code and kind, remembers it in the sender's slot
+   and, unless it is this console's own, resolves it. Kind 1 is an answer and stores the value for
+   its sender. Kind 2 is a mismatch report: raises two scrambled counters
+   (`check_mismatch_count_scrambled` and `check_mismatch_count_scrambled_second`), asks for a
+   player report and optionally shows a message. */
+void check_event_handler_us(struct Moby *m, s32 *msg) {
     u8 b[16];
     ScrambleScratch sb;
     s32 item, value;
-    CheckMobyVars *p=*(CheckMobyVars **)(m+0x68);
+    CheckEventHandlerCheckMobyVars *p=m->pvar;
     s32 state=msg[0]&15;
     s32 index, result;
     if(state==1) goto one;
@@ -106,7 +109,7 @@ zero:
             result=check_value_register(item);
         }
         if(result) {
-            func_0011D534(&p->entries[index],0,12);
+            mp_memset_us(&p->entries[index],0,12);
             p->entries[index].a=0;
             p->entries[index].valid=1;
             p->entries[index].item=result;
@@ -124,7 +127,7 @@ zero:
         hide_00434418(&check_mismatch_count_scrambled_us,&sb,get_00434418(&check_mismatch_count_scrambled_us,&sb)+1,4,5);
         hide_00434418(&check_mismatch_count_scrambled_second_us,&sb,get_00434418(&check_mismatch_count_scrambled_second_us,&sb)+1,4,5);
         hide_00434418(&D_L40_002405A0,&sb,0,1,3);
-        func_001962F8();
+        net_request_player_report_us();
         if(consistency_check_config_us[2]) hud_label_show(check_mismatch_message_us,600,0);
         goto end;
 end:;

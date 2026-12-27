@@ -1,16 +1,17 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001dfb40.h"
+#include "structs/moby.h"
+#include "structs/shared_vehicles_records.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0045C2A0 */
-extern u8 *moby_get_walker(u8 *);
+extern struct WalkerJumpStepRecord *moby_get_walker(struct Moby *);
 extern f32 fast_atan2(f32, f32);
 extern f32 moby_anim_frame_number(void *);
 extern void walker_turn_towards(void *, f32);
-extern void walker_move_by(u8 *, void *);
+extern void walker_move_by(struct Moby *, void *);
 extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 extern void walker_step_in_place_yaw(void *, f32);
 
@@ -19,8 +20,8 @@ extern s32 frame_counter;
 /* Runs a walker's jump against its animation: between the two outer frames it moves and falls,
    and sets the animation speed so the middle frame meets the apex and the last one the landing.
    Returns 1 and stops it once the animation's end bit is set. */
-s32 walker_jump_step(u8 *moby, f32 takeoff_frame, f32 apex_frame, f32 land_frame) {
-    u8 *walker;
+s32 walker_jump_step(struct Moby *moby, f32 takeoff_frame, f32 apex_frame, f32 land_frame) {
+    struct WalkerJumpStepRecord *walker;
     f32 heading;
     f32 frame;
     f32 fall_frames;
@@ -32,20 +33,20 @@ s32 walker_jump_step(u8 *moby, f32 takeoff_frame, f32 apex_frame, f32 land_frame
     if (walker == 0) {
         return 0;
     }
-    heading = fast_atan2(*(f32 *)(walker + 0xA0), *(f32 *)(walker + 0xA4));
+    heading = fast_atan2(walker->step.x, walker->step.y);
     frame = moby_anim_frame_number(moby);
-    if (moby[0x42] == moby[0x43] && takeoff_frame <= frame && frame <= land_frame) {
-        if (!(*(s32 *)(walker + 0x38) & 0x10)) {
+    if (moby->prev_seq == moby->cur_seq && takeoff_frame <= frame && frame <= land_frame) {
+        if (!(walker->unk_38 & 0x10)) {
             walker_turn_towards(moby, heading);
         }
-        *(f32 *)(walker + 0xA8) = *(f32 *)(walker + 0xA8) - *(f32 *)(walker + 0x2C);
-        walker_move_by(moby, walker + 0xA0);
-        if (0.0f < *(f32 *)(walker + 0xA8)) {
-            *(f32 *)(moby + 0x48) = (apex_frame - frame) * 2.0f / (*(f32 *)(walker + 0xA8) / *(f32 *)(walker + 0x2C));
-        } else if (*(f32 *)(moby + 0x18) > *(f32 *)(walker + 0x90)) {
-            root_count = quadratic_solve(&roots[0], &roots[1], *(f32 *)(walker + 0x2C) * -0.5f,
-                                  *(f32 *)(walker + 0xA8) - *(f32 *)(walker + 0x2C) * -0.5f,
-                                  *(f32 *)(moby + 0x18) - *(f32 *)(walker + 0x90));
+        walker->step.z = walker->step.z - walker->unk_2C;
+        walker_move_by(moby, &walker->step);
+        if (0.0f < walker->step.z) {
+            moby->anim_speed = (apex_frame - frame) * 2.0f / (walker->step.z / walker->unk_2C);
+        } else if (moby->position.z > walker->position_z) {
+            root_count = quadratic_solve(&roots[0], &roots[1], walker->unk_2C * -0.5f,
+                                  walker->step.z - walker->unk_2C * -0.5f,
+                                  moby->position.z - walker->position_z);
             fall_frames = 500.0f;
             if (root_count > 0) {
                 root = roots[0];
@@ -53,23 +54,23 @@ s32 walker_jump_step(u8 *moby, f32 takeoff_frame, f32 apex_frame, f32 land_frame
                     fall_frames = root;
                 }
             }
-            *(f32 *)(moby + 0x48) = (land_frame - frame) * 2.0f / fall_frames;
+            moby->anim_speed = (land_frame - frame) * 2.0f / fall_frames;
         } else {
-            *(f32 *)(moby + 0x18) = *(f32 *)(walker + 0x90);
-            *(f32 *)(moby + 0x48) = 1.0f;
+            moby->position.z = walker->position_z;
+            moby->anim_speed = 1.0f;
         }
-        if (*(f32 *)(moby + 0x48) > 5.0f) {
-            *(f32 *)(moby + 0x48) = 5.0f;
-        } else if (*(f32 *)(moby + 0x48) < 0.0f) {
-            *(f32 *)(moby + 0x48) = 0.0f;
+        if (moby->anim_speed > 5.0f) {
+            moby->anim_speed = 5.0f;
+        } else if (moby->anim_speed < 0.0f) {
+            moby->anim_speed = 0.0f;
         }
     } else if (takeoff_frame <= 0.0f || takeoff_frame < frame) {
         walker_step_in_place_yaw(moby, heading);
-        *(f32 *)(moby + 0x48) = 1.0f;
+        moby->anim_speed = 1.0f;
     }
-    *(s32 *)(walker + 0xBC) = frame_counter;
-    if (moby[0x60] & 2) {
-        qzero(walker + 0xA0);
+    walker->unk_BC = frame_counter;
+    if (moby->anim_flags & 2) {
+        qzero(&walker->step);
         return 1;
     }
     return 0;

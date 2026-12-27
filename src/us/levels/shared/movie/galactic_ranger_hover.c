@@ -1,16 +1,12 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_003CBB40 (src/levels/shared/L01_003C8DE8.c). */
+#include "pvars/shared_movie.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
-#define U8(p, o) (*(u8 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define S32(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define F32(p, o) (*(f32 *)((u8 *)(p) + (o)))
-#define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
-#define Q128(p, o) (*(vu0_q *)((u8 *)(p) + (o)))
-extern void galactic_ranger_hover(u8 *, u8 *);
+extern void galactic_ranger_hover_us(struct Moby *, struct GalacticRangerHoverVars *);
 #undef U8
 #undef U16
 #undef S16
@@ -21,17 +17,22 @@ extern void galactic_ranger_hover(u8 *, u8 *);
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003CA2A8 */
-extern u8 hero_us[];
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388758(void *, void *, void *);
-extern f32 func_00388730(void *, void *);
-extern f32 func_003887A0(void *);
-extern void func_003BEE20(f32 *, f32, f32, f32, f32);
-extern f32 func_003BE7F0(void *, s32, void *, f32);
+extern struct Hero hero_us;
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec3_cross_us(void *, void *, void *);
+extern f32 vec3_dot_us(void *, void *);
+extern f32 vec_length_xy_us(void *);
+extern void approach_eased_speed_us(f32 *, f32, f32, f32, f32);
+extern f32 raycast_down_height_us(void *, s32, void *, f32);
 
-void galactic_ranger_hover(u8 *obj, u8 *q) {
+/*
+ * Flies the ranger one frame: steers its velocity (pvars +0x230) towards a point circling its home
+ * position, limiting the turn and speed, sets the climb rate by state and the hero's height, moves
+ * it and records the ground height.
+ */
+void galactic_ranger_hover_us(struct Moby *obj, struct GalacticRangerHoverVars *q) {
     vu0_v4 t;
     vu0_v4 d;
     vu0_v4 u;
@@ -40,69 +41,69 @@ void galactic_ranger_hover(u8 *obj, u8 *q) {
     f32 old;
     f32 l;
     f32 ad;
-    u8 *h;
+    struct Hero *h;
 
-    t.x = func_00388960(*(f32 *)(q + 0x488)) * *(f32 *)(q + 0x48C);
-    t.y = func_00388978(*(f32 *)(q + 0x488)) * *(f32 *)(q + 0x48C);
+    t.x = fast_cos_us(q->unk_488) * q->unk_48C;
+    t.y = fast_sin_us(q->unk_488) * q->unk_48C;
     t.z = 0.0f;
-    vec_add_ab(&t, &t, q + 0x4B0);
-    old = *(f32 *)(q + 0x238);
-    vec_sub_ab(&d, &t, obj + 0x10);
-    *(f32 *)(q + 0x238) = 0.0f;
+    vec_add_ab(&t, &t, &q->unk_4B0);
+    old = q->unk_230.z;
+    vec_sub_ab(&d, &t, &obj->position);
+    q->unk_230.z = 0.0f;
     d.z = 0.0f;
-    func_00388830(&u, &d, 1.0f);
-    func_00388758(&n, &u, obj + 0xE0);
-    func_00388830(&n, &n, 1.0f);
-    x = func_00388730(&n, q + 0x230);
+    vec_set_length_us(&u, &d, 1.0f);
+    vec3_cross_us(&n, &u, &obj->matrix[2]);
+    vec_set_length_us(&n, &n, 1.0f);
+    x = vec3_dot_us(&n, &q->unk_230);
     if (0.000972222246f < x) {
         x = 0.000972222246f;
     } else if (x < -0.000972222246f) {
         x = -0.000972222246f;
     }
-    func_00388830(&n, &n, x);
-    vec_sub_ba(q + 0x230, q + 0x230, &n);
-    l = func_003887A0(&d);
-    x = func_003887A0(q + 0x230);
-    func_003BEE20(&x, l, 0.00194444449f, 0.00111111114f, 0.100000009f);
-    func_00388830(&u, &d, 0.00194444449f);
-    vec_add_ab(q + 0x230, q + 0x230, &u);
-    if (x < func_003887A0(q + 0x230)) {
-        func_00388830(q + 0x230, q + 0x230, x);
+    vec_set_length_us(&n, &n, x);
+    vec_sub_ba(&q->unk_230, &q->unk_230, &n);
+    l = vec_length_xy_us(&d);
+    x = vec_length_xy_us(&q->unk_230);
+    approach_eased_speed_us(&x, l, 0.00194444449f, 0.00111111114f, 0.100000009f);
+    vec_set_length_us(&u, &d, 0.00194444449f);
+    vec_add_ab(&q->unk_230, &q->unk_230, &u);
+    if (x < vec_length_xy_us(&q->unk_230)) {
+        vec_set_length_us(&q->unk_230, &q->unk_230, x);
     }
-    if (obj[0x20] == 0x13) {
-        *(f32 *)(q + 0x238) = old + 0.027777778f;
-        if (-0.0833333358f < *(f32 *)(q + 0x238))
-            *(f32 *)(q + 0x238) = -0.0833333358f;
+    if (obj->state == 0x13) {
+        q->unk_230.z = old + 0.027777778f;
+        if (-0.0833333358f < q->unk_230.z)
+            q->unk_230.z = -0.0833333358f;
     } else {
-        *(f32 *)(q + 0x238) = old;
-        h = hero_us;
-        if (*(s32 *)(h + 0x25C4) == 0xB0 && (ad = fabs_asm(*(f32 *)(h + 0x88) - *(f32 *)(obj + 0x18))) < 2.25f) {
-            if (*(f32 *)(obj + 0x18) < *(f32 *)(h + 0x88)) {
-                *(f32 *)(q + 0x238) = old - 0.013888889f;
-                if (*(f32 *)(q + 0x238) < -0.216666669f)
-                    *(f32 *)(q + 0x238) = -0.216666669f;
+        q->unk_230.z = old;
+        h = &hero_us;
+        if (h->state == 0xB0 && (ad = fabs_asm(h->pos.z - obj->position.z)) < 2.25f) {
+            if (obj->position.z < h->pos.z) {
+                q->unk_230.z = old - 0.013888889f;
+                if (q->unk_230.z < -0.216666669f)
+                    q->unk_230.z = -0.216666669f;
             } else {
-                *(f32 *)(q + 0x238) = old + 0.013888889f;
-                if (-0.150000006f < *(f32 *)(q + 0x238))
-                    *(f32 *)(q + 0x238) = -0.150000006f;
+                q->unk_230.z = old + 0.013888889f;
+                if (-0.150000006f < q->unk_230.z)
+                    q->unk_230.z = -0.150000006f;
             }
-        } else if (*(s32 *)(h + 0x25C4) == 0xB0 && 10.0f < ad) {
-            if (*(f32 *)(obj + 0x18) < *(f32 *)(h + 0x88)) {
-                *(f32 *)(q + 0x238) = old + 0.013888889f;
-                if (-0.150000006f < *(f32 *)(q + 0x238))
-                    *(f32 *)(q + 0x238) = -0.150000006f;
+        } else if (h->state == 0xB0 && 10.0f < ad) {
+            if (obj->position.z < h->pos.z) {
+                q->unk_230.z = old + 0.013888889f;
+                if (-0.150000006f < q->unk_230.z)
+                    q->unk_230.z = -0.150000006f;
             } else {
-                *(f32 *)(q + 0x238) = old - 0.013888889f;
-                if (*(f32 *)(q + 0x238) < -0.216666669f)
-                    *(f32 *)(q + 0x238) = -0.216666669f;
+                q->unk_230.z = old - 0.013888889f;
+                if (q->unk_230.z < -0.216666669f)
+                    q->unk_230.z = -0.216666669f;
             }
         } else {
-            *(f32 *)(q + 0x238) = *(f32 *)(q + 0x238) - 0.013888889f;
-            if (*(f32 *)(q + 0x238) < -0.183333337f)
-                *(f32 *)(q + 0x238) = -0.183333337f;
+            q->unk_230.z = q->unk_230.z - 0.013888889f;
+            if (q->unk_230.z < -0.183333337f)
+                q->unk_230.z = -0.183333337f;
         }
     }
-    vec_add_ba(obj + 0x10, obj + 0x10, q + 0x230);
-    *(f32 *)(q + 0x220) = func_003BE7F0(obj + 0x10, 0, 0, 0.5f);
+    vec_add_ba(&obj->position, &obj->position, &q->unk_230);
+    q->unk_220 = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
 }
 /* localdecomp:end func_L01_003CA2A8 */

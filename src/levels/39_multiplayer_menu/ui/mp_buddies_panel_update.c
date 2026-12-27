@@ -3,15 +3,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_00691900 */
-/*
- * mp_buddies_panel_update: Fills the details panel of the highlighted buddy on the BUDDIES
- * screen (screen 4, vtable `mp_buddies_screen_vtable`), like mp_player_panel_update (`mp_player_panel_update`)
- * does for the IGNORE LIST screen: name, clan, ranks and statistics, and the status title and
- * description lines (texts 0xFAE with 0xFAC, 0xFAD, 0xF76, 0xFAF or 0xFB1, and 0x12C6 when the
- * player is not found).
- */
 typedef struct MpBuddiesPanelWidgetVtable {
     u8 pad0[0x1C];
     void (*setVisible)(void *, s32, s32);
@@ -29,19 +24,19 @@ typedef struct MpBuddiesPanelWidget {
 } MpBuddiesPanelWidget;
 
 typedef struct MpBuddiesPanelCareer {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;
+    s32 unk_24;
+    s32 unk_28;
+    s32 unk_2C;
+    s32 clan_id;
     u8 pad[0x190 - 0x34];
 } MpBuddiesPanelCareer;
 
@@ -52,7 +47,7 @@ typedef struct MpBuddiesPanelRatings {
 } MpBuddiesPanelRatings;
 
 
-extern u8 *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern char mp_buddies_panel_number_format[];
 extern s32 mp_ladder_read_stats(void *, s32, s32, void *);
 extern u8 *mp_clan_find_by_id(void *, s32, s32);
@@ -68,16 +63,38 @@ typedef struct MpBuddiesPanelScreen {
     s32 ids[1];
 } MpBuddiesPanelScreen;
 
-void mp_buddies_panel_update(u8 *menu) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} MpBuddiesPanelUpdateRecord;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ s32 unk_40;
+} MpBuddiesPanelUpdateLocation;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ s32 mode;
+} MpBuddiesPanelUpdateAccountInfo;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ s32 unk_48;
+} MpBuddiesPanelUpdateAccountInfoView;
+
+
+/* Shows the statistics, clan, rank and state of the selected buddy. */
+void mp_buddies_panel_update(struct MpBuddiesPanelMenu *menu) {
     MpBuddiesPanelCareer info;
     char text[0x100];
     MpBuddiesPanelRatings ratings;
     MpBuddiesPanelWidget *unused_widget;
-    u8 *mp_state;
+    struct MpLobbyContext *mp_state;
     void *ladder;
     void *lookup_service;
     u8 *record;
-    u8 *location;
+    MpBuddiesPanelUpdateLocation *location;
     u8 *account_info;
     s32 row;
     s32 account_id;
@@ -87,73 +104,73 @@ void mp_buddies_panel_update(u8 *menu) {
     f32 *rating;
     f32 *deviation;
 
-    if (*(s32 *)(menu + 0x2B0) == 0) {
+    if (menu->unk_2B0 == 0) {
         return;
     }
 
-    row = (*(MpBuddiesPanelWidget **)(menu + 0x110))->vt->getSel(*(MpBuddiesPanelWidget **)(menu + 0x110));
+    row = ((struct MpBuddiesPanelWidget *)menu->unk_110)->vt->getSel(menu->unk_110);
     if (row == -1) {
         return;
     }
     account_id = ((MpBuddiesPanelScreen *)menu)->ids[row];
-    *(s32 *)(menu + 0x27C0) = account_id;
-    if (account_id == *(s32 *)(menu + 0x27C4)) {
+    menu->account_id_27C0 = account_id;
+    if (account_id == menu->account_id_27C4) {
         return;
     }
     mp_state = mp_lobby_context;
-    ladder = *(void **)(mp_state + 0x44);
-    *(s32 *)(menu + 0x27C4) = account_id;
+    ladder = mp_state->ladder;
+    menu->account_id_27C4 = account_id;
     if (!mp_ladder_read_stats(ladder, account_id, 0, &info)) {
         return;
     }
     record = 0;
-    if (info.f30 >= 0) {
-        record = mp_clan_find_by_id(*(void **)(mp_state + 0x38), *(s32 *)(menu + 0x27C0), info.f30);
+    if (info.clan_id >= 0) {
+        record = mp_clan_find_by_id(mp_state->clan, menu->account_id_27C0, info.clan_id);
     }
     if (record) {
-                (*(MpBuddiesPanelWidget **)(menu + 0x12C))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x12C), record + 0x20);
+                ((struct MpBuddiesPanelWidget *)menu->unk_12C)->vt->setText(menu->unk_12C, record + 0x20);
     } else {
-                (*(MpBuddiesPanelWidget **)(menu + 0x12C))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x12C), text_get(0x12C6));
+                ((struct MpBuddiesPanelWidget *)menu->unk_12C)->vt->setText(menu->unk_12C, text_get(0x12C6));
     }
-        (*(MpBuddiesPanelWidget **)(menu + 0x12C))->vt->setScale(*(MpBuddiesPanelWidget **)(menu + 0x12C), 1, 1.0f, 0.0f);
+        ((struct MpBuddiesPanelWidget *)menu->unk_12C)->vt->setScale(menu->unk_12C, 1, 1.0f, 0.0f);
 
-    record = mp_ladder_get_position(ladder, *(s32 *)(menu + 0x27C0), 1, 0);
+    record = mp_ladder_get_position(ladder, menu->account_id_27C0, 1, 0);
     if (record) {
-        mp_sprintf(text, mp_buddies_panel_number_format, *(s32 *)(record + 0x1C));
+        mp_sprintf(text, mp_buddies_panel_number_format, ((MpBuddiesPanelUpdateRecord *)record)->unk_1C);
     } else {
         text[0] = 0;
     }
     mode = 0;
-        (*(MpBuddiesPanelWidget **)(menu + 0x130))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x130), text);
-    mp_sprintf(text, mp_buddies_panel_number_format, info.f8);
-        (*(MpBuddiesPanelWidget **)(menu + 0x13C))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x13C), text);
-    mp_sprintf(text, mp_buddies_panel_number_format, info.fC);
-        (*(MpBuddiesPanelWidget **)(menu + 0x140))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x140), text);
-    mp_sprintf(text, mp_buddies_panel_number_format, info.f14);
-        (*(MpBuddiesPanelWidget **)(menu + 0x144))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x144), text);
-    mp_sprintf(text, mp_buddies_panel_number_format, info.f18);
-        (*(MpBuddiesPanelWidget **)(menu + 0x148))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x148), text);
-    mp_sprintf(text, mp_buddies_panel_number_format, info.f28);
-        (*(MpBuddiesPanelWidget **)(menu + 0x14C))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x14C), text);
-    mp_sprintf(text, mp_buddies_panel_number_format, info.f2C);
-        (*(MpBuddiesPanelWidget **)(menu + 0x138))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x138), text);
+        ((struct MpBuddiesPanelWidget *)menu->unk_130)->vt->setText(menu->unk_130, text);
+    mp_sprintf(text, mp_buddies_panel_number_format, info.unk_08);
+        ((struct MpBuddiesPanelWidget *)menu->unk_13C)->vt->setText(menu->unk_13C, text);
+    mp_sprintf(text, mp_buddies_panel_number_format, info.unk_0C);
+        ((struct MpBuddiesPanelWidget *)menu->unk_140)->vt->setText(menu->unk_140, text);
+    mp_sprintf(text, mp_buddies_panel_number_format, info.unk_14);
+        ((struct MpBuddiesPanelWidget *)menu->unk_144)->vt->setText(menu->unk_144, text);
+    mp_sprintf(text, mp_buddies_panel_number_format, info.unk_18);
+        ((struct MpBuddiesPanelWidget *)menu->unk_148)->vt->setText(menu->unk_148, text);
+    mp_sprintf(text, mp_buddies_panel_number_format, info.unk_28);
+        ((struct MpBuddiesPanelWidget *)menu->unk_14C)->vt->setText(menu->unk_14C, text);
+    mp_sprintf(text, mp_buddies_panel_number_format, info.unk_2C);
+        ((struct MpBuddiesPanelWidget *)menu->unk_138)->vt->setText(menu->unk_138, text);
 
-    lookup_service = *(void **)(mp_state + 0x48);
-    location = mp_player_lookup_find_by_id(lookup_service, *(s32 *)(menu + 0x27C0));
-    account_info = mp_player_lookup_account_info(lookup_service, *(s32 *)(menu + 0x27C0));
+    lookup_service = mp_state->accounts;
+    location = mp_player_lookup_find_by_id(lookup_service, menu->account_id_27C0);
+    account_info = mp_player_lookup_account_info(lookup_service, menu->account_id_27C0);
     if (location) {
-        if (*(s32 *)(location + 0x40) == 0) {
+        if (location->unk_40 == 0) {
             mode = 3;
-        } else if (*(s32 *)(location + 0x40) == 1) {
+        } else if (location->unk_40 == 1) {
             mode = 2;
         } else {
             mode = 0;
         }
     } else if (account_info) {
-        mode = *(s32 *)(account_info + 0x40);
+        mode = ((MpBuddiesPanelUpdateAccountInfo *)account_info)->mode;
     }
     if (account_info) {
-        ratings = *(MpBuddiesPanelRatings *)(account_info + 0x48);
+        ratings = *(MpBuddiesPanelRatings *)&((MpBuddiesPanelUpdateAccountInfoView *)account_info)->unk_48;
         icon_count = 1;
         deviation = ratings.b;
         rating = ratings.a;
@@ -164,27 +181,27 @@ void mp_buddies_panel_update(u8 *menu) {
             deviation++;
             rating++;
         }
-        (*(MpBuddiesPanelWidget **)(menu + 0x150))->vt->setVisible(*(MpBuddiesPanelWidget **)(menu + 0x150), icon_count > 0, 0);
-                (*(MpBuddiesPanelWidget **)(menu + 0x154))->vt->setVisible(*(MpBuddiesPanelWidget **)(menu + 0x154), icon_count >= 2, 0);
-                (*(MpBuddiesPanelWidget **)(menu + 0x158))->vt->setVisible(*(MpBuddiesPanelWidget **)(menu + 0x158), icon_count >= 3, 0);
-                (*(MpBuddiesPanelWidget **)(menu + 0x15C))->vt->setVisible(*(MpBuddiesPanelWidget **)(menu + 0x15C), icon_count >= 4, 0);
+        ((struct MpBuddiesPanelWidget *)menu->unk_150)->vt->setVisible(menu->unk_150, icon_count > 0, 0);
+                ((struct MpBuddiesPanelWidget *)menu->unk_154)->vt->setVisible(menu->unk_154, icon_count >= 2, 0);
+                ((struct MpBuddiesPanelWidget *)menu->unk_158)->vt->setVisible(menu->unk_158, icon_count >= 3, 0);
+                ((struct MpBuddiesPanelWidget *)menu->unk_15C)->vt->setVisible(menu->unk_15C, icon_count >= 4, 0);
     }
 
-    if (**(s32 **)(mp_lobby_context + 0x30) == *(s32 *)(menu + 0x27C0)) {
-                (*(MpBuddiesPanelWidget **)(menu + 0x124))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x124), text_get(0xFAE));
-                (*(MpBuddiesPanelWidget **)(menu + 0x128))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x128), text_get(0xFAC));
+    if (*(s32 *)mp_lobby_context->account == menu->account_id_27C0) {
+                ((struct MpBuddiesPanelWidget *)menu->unk_124)->vt->setText(menu->unk_124, text_get(0xFAE));
+                ((struct MpBuddiesPanelWidget *)menu->unk_128)->vt->setText(menu->unk_128, text_get(0xFAC));
     } else if (mode == 0) {
-                (*(MpBuddiesPanelWidget **)(menu + 0x124))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x124), text_get(0xFAD));
-                (*(MpBuddiesPanelWidget **)(menu + 0x128))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x128), text_get(0xFAD));
+                ((struct MpBuddiesPanelWidget *)menu->unk_124)->vt->setText(menu->unk_124, text_get(0xFAD));
+                ((struct MpBuddiesPanelWidget *)menu->unk_128)->vt->setText(menu->unk_128, text_get(0xFAD));
     } else if (mode == 1) {
-                (*(MpBuddiesPanelWidget **)(menu + 0x124))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x124), text_get(0xFAE));
-                (*(MpBuddiesPanelWidget **)(menu + 0x128))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x128), text_get(0xF76));
+                ((struct MpBuddiesPanelWidget *)menu->unk_124)->vt->setText(menu->unk_124, text_get(0xFAE));
+                ((struct MpBuddiesPanelWidget *)menu->unk_128)->vt->setText(menu->unk_128, text_get(0xF76));
     } else if (mode == 2) {
-                (*(MpBuddiesPanelWidget **)(menu + 0x124))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x124), text_get(0xFAE));
-                (*(MpBuddiesPanelWidget **)(menu + 0x128))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x128), text_get(0xFAF));
+                ((struct MpBuddiesPanelWidget *)menu->unk_124)->vt->setText(menu->unk_124, text_get(0xFAE));
+                ((struct MpBuddiesPanelWidget *)menu->unk_128)->vt->setText(menu->unk_128, text_get(0xFAF));
     } else if (mode == 3) {
-                (*(MpBuddiesPanelWidget **)(menu + 0x124))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x124), text_get(0xFAE));
-                (*(MpBuddiesPanelWidget **)(menu + 0x128))->vt->setText(*(MpBuddiesPanelWidget **)(menu + 0x128), text_get(0xFB1));
+                ((struct MpBuddiesPanelWidget *)menu->unk_124)->vt->setText(menu->unk_124, text_get(0xFAE));
+                ((struct MpBuddiesPanelWidget *)menu->unk_128)->vt->setText(menu->unk_128, text_get(0xFB1));
     }
 }
 /* localdecomp:end func_L39_00691900 */
@@ -192,12 +209,6 @@ void mp_buddies_panel_update(u8 *menu) {
 LINKER_REMNANT("asm/levels", func_L39_00691E48);
 
 /* localdecomp:start func_L39_00691E60 */
-/*
- * mp_challenges_screen_init: Constructor of the CHALLENGES screen (screen 5, vtable
- * `mp_challenges_screen_vtable`). Runs the menu base constructor, sets the vtable and arena and builds its
- * items (panels and the text rows for the challenge lists: texts 0x1001 to 0x1003, 0x1021 to
- * 0x1023, 0xFCA and 0xFDA) into widgets through mp_menu_build_items.
- */
 typedef struct {
     s32 type;
     char text[0x34];
@@ -206,24 +217,24 @@ typedef struct {
 
 typedef struct {
     MpChallengesInitItemHeader h;
-    s32 x48;
-    s32 x4C;
+    s32 unk_48;
+    s32 unk_4C;
     void *help;
-    s32 x54;
-    s32 x58;
-    s32 x5C;
-    s32 x60;
-    s32 x64;
+    s32 visible_rows;
+    s32 unk_58;
+    s32 unk_5C;
+    s32 unk_60;
+    s32 unk_64;
     u8 pad68[8];
 } MpChallengesInitListBoxItem;
 
 typedef struct {
     MpChallengesInitItemHeader h;
     char str[0xC8];
-    s32 x110;
-    u8 x114;
-    u8 x115;
-    u8 x116;
+    s32 max_chars;
+    u8 flag;
+    u8 flag2;
+    u8 flag3;
     u8 pad117[9];
 } MpChallengesInitTextFieldItem;
 
@@ -235,8 +246,8 @@ typedef struct {
 
 typedef struct {
     MpChallengesInitItemHeader h;
-    s32 x48;
-    s32 x4C;
+    s32 unk_48;
+    s32 unk_4C;
     void *items[5];
     u8 pad64[0x1D0 - 0x64];
 } MpChallengesInitItemTable;
@@ -244,7 +255,6 @@ typedef struct {
 extern u8 mp_challenges_screen_vtable[];
 extern char mp_challenges_default_name_text[];
 extern void *mp_menu_init(void *);
-extern void *text_get(s32);
 extern void mp_menu_item_init(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void mp_strncpy(char *, char *, s32);
 extern void mp_menu_build_items(void *, void *);
@@ -261,13 +271,13 @@ static __inline__ void B_init_00691E60(MpChallengesInitListBoxItem *item, void *
     lab_00691E60(&item->h, text, x, y, width, height);
     item->help = help;
     item->h.type = 5;
-    item->x48 = 0;
-    item->x4C = 0;
-    item->x54 = visible_rows;
-    item->x58 = 0;
-    item->x5C = 0;
-    item->x60 = -1;
-    item->x64 = 0;
+    item->unk_48 = 0;
+    item->unk_4C = 0;
+    item->visible_rows = visible_rows;
+    item->unk_58 = 0;
+    item->unk_5C = 0;
+    item->unk_60 = -1;
+    item->unk_64 = 0;
 }
 
 /* Constructs a text field item (type 8) with its starting text (at most 0xC7 characters, empty
@@ -281,10 +291,10 @@ static __inline__ void T_init_00691E60(MpChallengesInitTextFieldItem *item, void
         mp_strncpy(item->str, initial_text, 0xC7);
         item->str[0xC7] = 0;
     }
-    item->x114 = flag0;
-    item->x110 = max_chars;
-    item->x115 = flag1;
-    item->x116 = flag2;
+    item->flag = flag0;
+    item->max_chars = max_chars;
+    item->flag2 = flag1;
+    item->flag3 = flag2;
 }
 
 /* Constructs a plain label item (type 1). */
@@ -296,16 +306,17 @@ static __inline__ void A_init_00691E60(MpChallengesInitLabelItem *item, void *te
 /* Constructs the item table: an item of type 0 marked 0x2E, with no entries yet. */
 static __inline__ void D_init_00691E60(MpChallengesInitItemTable *item) {
     lab_00691E60(&item->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    item->x48 = 0x2E;
-    item->x4C = 0;
+    item->unk_48 = 0x2E;
+    item->unk_4C = 0;
     item->h.x = 0;
     item->h.y = 0;
     item->h.w = 1.0f;
     item->h.h = 1.0f;
 }
 
+/* Builds the screen of the clan challenges. */
 void *mp_challenges_screen_init(s32 menu_address) {
-    u8 *menu = (u8 *)menu_address;
+    struct MpStatsScreen *menu = menu_address;
     MpChallengesInitListBoxItem list_a;
     MpChallengesInitListBoxItem list_b;
     MpChallengesInitListBoxItem list_c;
@@ -314,8 +325,8 @@ void *mp_challenges_screen_init(s32 menu_address) {
     MpChallengesInitItemTable item_table;
 
     mp_menu_init(menu);
-    *(u8 **)(menu + 0x60) = mp_challenges_screen_vtable;
-    *(u8 **)(menu + 0x2A4) = menu + 0x169C;
+    menu->unk_60 = mp_challenges_screen_vtable;
+    menu->unk_2A4 = (u8 *)menu + 0x169C;
 
     B_init_00691E60(&list_a, text_get(0x1001), text_get(0x1021), 0.155f, 0.2f, 0.76f, 0.2f, 5);
     B_init_00691E60(&list_b, text_get(0x1002), text_get(0x1022), 0.09f, 0.4f, 0.825f, 0.2f, 5);
@@ -328,7 +339,7 @@ void *mp_challenges_screen_init(s32 menu_address) {
     item_table.items[2] = &list_c;
     item_table.items[3] = &name_field;
     item_table.items[4] = &send_label;
-    item_table.x4C = 5;
+    item_table.unk_4C = 5;
     mp_menu_build_items(menu, &item_table);
     return menu;
 }

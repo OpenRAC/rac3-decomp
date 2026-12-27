@@ -1,35 +1,18 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_enemies.h"
+#include "structs/moby.h"
+#include "structs/enemies_types.h"
 /* localdecomp:start func_L01_003B64B8 */
 #include "vu0.h"
-/* NTSC-U counterpart of func_L01_003B7CB8. The trail and impact record is shared with `projectile_update_trail_impact`. */
+/*
+ * NTSC-U version of `lobbed_shot_update` in
+ * src/levels/shared/enemies/enemy_spawner_tracked_value.c: the trail and impact record is shared
+ * with `projectile_update_trail_impact_us`.
+ */
 
-typedef struct {
-    vu0_v4 pos;
-    union {
-        vu0_v4 v;
-        struct {
-            s32 pad10[2];
-            u8 type;
-            u8 pad19;
-            u16 class_id;
-            s32 pad1C;
-        } record;
-    } u10;
-    union {
-        vu0_v4 v;
-        struct {
-            s32 flags;
-            s32 pad24[3];
-        } record;
-    } u20;
-} Hit_003B7CB8;
-
-typedef struct {
-    u8 pad00[0xF0];
-    f32 rotation;
-} LobbedShotMoby;
 
 extern f32 frame_load_ratio_l01_us;
 extern f32 frame_load_veldin_us;
@@ -38,115 +21,118 @@ __asm__(".extern D_L01_001DFBC0_003B64B8, 4");
 extern u8 *coll_hit_moby_us[];
 extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 
-void lobbed_shot_update(u8 *self)
+/* Update of a lobbed shot in state 1: spins it, moves it by the velocity in its pvars and trails
+   embers and sparks. When it hits something or its timer runs out it applies damage, throws blast
+   pieces and removes itself. */
+void lobbed_shot_update_us(struct Moby *self)
 {
-    extern f32 func_00389380(f32, f32);
-    extern f32 func_00388770(void *);
-    extern f32 func_0037E250(f32, f32);
-    extern f32 func_0037E2A8(void);
-    extern void func_00388830(void *, void *, f32);
-    extern void func_003886E8(void *, void *, f32);
-    extern void func_003888C8(void *, void *, void *);
-    extern void func_00389158(void *, void *, void *, f32);
-    extern s32 func_0013D3E0(void);
-    extern s32 func_00388398(void *);
-    extern void func_003BD360(void *);
-    extern s32 func_003CE740(void *, void *, s32, void *, void *);
-    extern void func_003CF790(void *, s32, void *, void *, f32);
+    extern f32 angle_add_us(f32, f32);
+    extern f32 vec_length_us(void *);
+    extern f32 rand_range_us(f32, f32);
+    extern f32 rand_angle_us(void);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern void vec_scale_us(void *, void *, f32);
+    extern void vec_rotate_by_matrix_us(void *, void *, void *);
+    extern void vec_rotate_axis_us(void *, void *, void *, f32);
+    extern s32 random_next_us(void);
+    extern s32 timer_tick_us(void *);
+    extern void moby_remove_us(void *);
+    extern s32 coll_line_us(void *, void *, s32, void *, void *);
+    extern void ball_damage_us(void *, s32, void *, void *, f32);
     extern s32 coll_sphere_push(f32, void *, s32, void *);
     extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32,
                                 f32, f32, f32, f32, f32);
     extern void particle_spawn_trailing_spark(void *, void *, s32, s32, s32, s32, f32);
     extern void damage_info_fill(void *, void *, s32, f32, void *);
-    extern void blast_pieces_spawn_us(u8 *, void *, f32 *, f32, f32,
+    extern void blast_pieces_spawn_us(struct Moby *, void *, f32 *, f32, f32,
                                 s32, s32, s32, f32, f32, f32, f32,
                                 s32, f32, s32, s32, s32, u8, s32);
     struct {
         vu0_v4 predicted;
-        Hit_003B7CB8 hit;
+        EnemySpawnerTrackedValueView hit;
     } frame;
-    LobbedShotMoby *moby;
-    u8 *vars;
+    struct Moby *moby;
+    struct LobbedShot2Vars *vars;
     f32 rotation;
     f32 distance;
     f32 len;
     s32 flag;
     s32 hit;
 
-    vars = *(u8 **)(self + 0x68);
-    if (self[0x20] != 1) {
+    vars = self->pvar;
+    if (self->state != 1) {
         return;
     }
 
-    moby = (LobbedShotMoby *)self;
-    rotation = func_00389380(moby->rotation, 0.104719765f);
+    moby = self;
+    rotation = angle_add_us(moby->rotation.x, 0.104719765f);
     distance = frame_load_ratio_l01_us;
-    moby->rotation = rotation;
-    vec_add_ba(&frame.predicted, self + 0x10, vars);
+    moby->rotation.x = rotation;
+    vec_add_ba(&frame.predicted, &self->position, vars);
     flag = distance > 0.9f || frame_load_veldin_us > 0.9f;
     if (flag == 0 || (D_L01_001DFBC0_003B64B8 & 1) == 0) {
-        len = func_00388770(vars);
-        *(vu0_q *)&frame.hit.u20.v = 0;
-        frame.hit.u20.v.x = func_0037E250(-1.0f, 1.0f);
-        frame.hit.u20.v.y = func_0037E250(-1.0f, 1.0f);
-        frame.hit.u20.v.z = func_0037E250(-1.0f, 1.0f);
-        frame.hit.u10.v = frame.hit.u20.v;
-        func_00388830(&frame.hit.u10.v, &frame.hit.u10.v,
-                      func_0037E250(0.04f, 0.08f) * 0.016666668f);
-        func_003886E8(&frame.hit.pos, vars, func_0037E250(0.2f, 0.99f));
-        vec_add_ba(&frame.hit.u10.v, &frame.hit.u10.v, &frame.hit.pos);
-        func_00388830(&frame.hit.pos, vars, func_0037E250(0.0f, 1.0f) * len);
-        vec_add_ab(&frame.hit.pos, &frame.hit.pos, self + 0x10);
-        particle_spawn_ember_us(self + 0x10, &frame.hit.u10.v, 7, 0x7F,
+        len = vec_length_us(vars);
+        *(vu0_q *)&frame.hit.unk_20.v = 0;
+        frame.hit.unk_20.v.x = rand_range_us(-1.0f, 1.0f);
+        frame.hit.unk_20.v.y = rand_range_us(-1.0f, 1.0f);
+        frame.hit.unk_20.v.z = rand_range_us(-1.0f, 1.0f);
+        frame.hit.unk_10.v = frame.hit.unk_20.v;
+        vec_set_length_us(&frame.hit.unk_10.v, &frame.hit.unk_10.v,
+                      rand_range_us(0.04f, 0.08f) * 0.016666668f);
+        vec_scale_us(&frame.hit.pos, vars, rand_range_us(0.2f, 0.99f));
+        vec_add_ba(&frame.hit.unk_10.v, &frame.hit.unk_10.v, &frame.hit.pos);
+        vec_set_length_us(&frame.hit.pos, vars, rand_range_us(0.0f, 1.0f) * len);
+        vec_add_ab(&frame.hit.pos, &frame.hit.pos, &self->position);
+        particle_spawn_ember_us(&self->position, &frame.hit.unk_10.v, 7, 0x7F,
                          0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
-        *(vu0_q *)&frame.hit.u20.v = 0;
-        frame.hit.u20.v.z = 0.01f;
-        func_003888C8(&frame.hit.u20.v, &frame.hit.u20.v, self + 0xC0);
-        func_00389158(&frame.hit.u20.v, &frame.hit.u20.v, self + 0xC0,
-                      func_0037E2A8());
-        if (func_0013D3E0() & 1) {
-            particle_spawn_trailing_spark(&frame.hit.pos, &frame.hit.u20.v,
+        *(vu0_q *)&frame.hit.unk_20.v = 0;
+        frame.hit.unk_20.v.z = 0.01f;
+        vec_rotate_by_matrix_us(&frame.hit.unk_20.v, &frame.hit.unk_20.v, self->matrix);
+        vec_rotate_axis_us(&frame.hit.unk_20.v, &frame.hit.unk_20.v, self->matrix,
+                      rand_angle_us());
+        if (random_next_us() & 1) {
+            particle_spawn_trailing_spark(&frame.hit.pos, &frame.hit.unk_20.v,
                              0x4F007FFF, 0x1FFFFFFF, 0xD, 1, 25000.0f);
         }
     }
 
-    damage_info_fill(&frame.hit.pos, *(u8 **)(self + 0xB8), 0x10001,
-                     *(f32 *)(vars + 0x14), vars);
-    frame.hit.u10.record.class_id = *(u16 *)(self + 0xAA);
-    vec_sub_ab(&frame.hit.pos, self + 0x10, *(u8 **)(self + 0xB8) + 0x10);
+    damage_info_fill(&frame.hit.pos, self->parent, 0x10001,
+                     vars->damage, vars);
+    frame.hit.unk_10.record.class_id = self->oclass;
+    vec_sub_ab(&frame.hit.pos, &self->position, &self->parent->position);
     frame.hit.pos.z = 0.0f;
-    func_00388830(&frame.hit.pos, &frame.hit.pos, 1.66666675f);
+    vec_set_length_us(&frame.hit.pos, &frame.hit.pos, 1.66666675f);
     frame.hit.pos.w = 5627.9248f;
-    frame.hit.u10.record.type = 4;
-    frame.hit.u20.record.flags |= 1;
+    frame.hit.unk_10.record.type = 4;
+    frame.hit.unk_20.record.flags |= 1;
 
-    hit = func_003CE740(self + 0x10, &frame.predicted, 0,
-                       *(u8 **)(self + 0xB8), &frame.hit);
+    hit = coll_line_us(&self->position, &frame.predicted, 0,
+                       self->parent, &frame.hit);
     if (hit != 0
-        || coll_sphere_push(0.3f, self + 0x10, 1, *(u8 **)(self + 0xB8)) != 0
-        || func_00388398(vars + 0x10) != 0) {
-        u8 *target = coll_hit_moby_us[0];
+        || coll_sphere_push(0.3f, &self->position, 1, self->parent) != 0
+        || timer_tick_us(vars->unk_10) != 0) {
+        struct Moby *target = coll_hit_moby_us[0];
 
         if (target != 0) {
-            if (target == *(u8 **)(self + 0xB8)) {
-                *(vu0_v4 *)(self + 0x10) = frame.predicted;
+            if (target == self->parent) {
+                self->position = frame.predicted;
                 return;
             }
-            if (*(s16 *)(target + 0xAA) != 0x4E) {
-                func_003CF790(self + 0x10, 0, *(u8 **)(self + 0xB8), &frame.hit, 0.5f);
+            if (target->oclass != 0x4E) {
+                ball_damage_us(&self->position, 0, self->parent, &frame.hit, 0.5f);
             }
             blast_pieces_spawn_us(self, zero_vector_us_l01, 0, 0.0f, 0.0f,
                              0, 2, 10, 0.0f, 0.0f, 9.0f, 0.666f,
                              -1, 0.0f, 0, 1, -1, 0, 0x1010001);
-            func_003BD360(self);
+            moby_remove_us(self);
         } else {
             blast_pieces_spawn_us(self, zero_vector_us_l01, 0, 0.0f, 0.0f,
                              0, 2, 8, 0.0f, 0.0f, 9.0f, 0.5f,
                              -1, 0.0f, 0, 1, -1, 0, 0x1010001);
-            func_003BD360(self);
+            moby_remove_us(self);
         }
     } else {
-        *(vu0_v4 *)(self + 0x10) = frame.predicted;
+        self->position = frame.predicted;
     }
 }
 /* localdecomp:end func_L01_003B64B8 */

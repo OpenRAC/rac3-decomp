@@ -1,39 +1,14 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/network/message_box_draw_text_box.h"
+#include "structs/vector.h"
+#include "structs/network_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
-typedef struct { f32 x, y; } GuiFrameOffset;
-typedef struct { s32 a, b, c, d, e, f; } GuiTextOffset;
-typedef struct {
-    f32 *pos;        
-    u8 pad4[4];
-    u32 *color;      
-    u32 *font;       
-    u8 bracket[0x3C];
-    u8 top_piece[0x13C];
-    s32 w;           
-    s32 h;           
-    s32 line_count;
-    u8 pad194[8];
-    s32 xoff;        
-    u8 pad1A0[4];
-    s32 style;
-    u8 pad1A8[8];
-    f32 f1B0;        
-    u8 pad1B4[4];
-    s32 text[1];     
-} GuiMessageBoxDraw;
-extern GuiFrameOffset message_box_bracket_offset[];
-extern GuiFrameOffset message_box_top_offset[];
+extern Vec2f message_box_bracket_offset[];
+extern Vec2f message_box_top_offset[];
 extern f32 message_box_frame_scale;
 extern GuiTextOffset message_box_text_offset_style1[];
 extern GuiTextOffset message_box_text_offset_style0[];
@@ -50,7 +25,7 @@ extern void font_draw_string(unsigned long, s32, s32, f32, f32, f32, f32, s32, s
 void message_box_draw_text_box(void *box_ptr) {
     GuiMessageBoxDraw *box = box_ptr;
     u32 colors[4];
-    GuiFrameOffset bracket_offset, top_offset;
+    Vec2f bracket_offset, top_offset;
     GuiTextOffset t1, t2;
     f32 scale;
     u32 c, alpha;
@@ -83,10 +58,10 @@ void message_box_draw_text_box(void *box_ptr) {
     widget_set_position(box->top_piece, box->pos[0] - box->w - top_offset.x + 1.0f, box->pos[1] - box->h - top_offset.y, 0.0f, 0.0f);
     widget_set_size(box->top_piece, -scale, scale, 0.0f, 0.0f);
     widget3d_widget_draw(box->top_piece);
-    widget_set_position(box->top_piece, box->pos[0] + box->w + top_offset.x, box->pos[1] - box->h - top_offset.y + box->f1B0, 0.0f, 0.0f);
+    widget_set_position(box->top_piece, box->pos[0] + box->w + top_offset.x, box->pos[1] - box->h - top_offset.y + box->unk_1B0, 0.0f, 0.0f);
     widget_set_size(box->top_piece, scale, -scale, 0.0f, 0.0f);
     widget3d_widget_draw(box->top_piece);
-    widget_set_position(box->top_piece, box->pos[0] - box->w - top_offset.x + 1.0f, box->pos[1] - box->h - top_offset.y + box->f1B0, 0.0f, 0.0f);
+    widget_set_position(box->top_piece, box->pos[0] - box->w - top_offset.x + 1.0f, box->pos[1] - box->h - top_offset.y + box->unk_1B0, 0.0f, 0.0f);
     widget_set_size(box->top_piece, -scale, -scale, 0.0f, 0.0f);
     widget3d_widget_draw(box->top_piece);
     text_x = box->pos[0] - box->w + box->xoff;

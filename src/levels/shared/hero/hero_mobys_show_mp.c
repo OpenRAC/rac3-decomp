@@ -1,45 +1,38 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_00621600 */
 typedef struct HeroShowMobyClass {
     u8 pad0[0x10];
-    s32 x10;
+    s32 collision;
 } HeroShowMobyClass;
 
-typedef struct HeroShowMoby {
-    u8 pad0[0x24];
-    HeroShowMobyClass *x24;
-    u8 pad28[0x34 - 0x28];
-    u16 h34;
-    u8 pad36[0x98 - 0x36];
-    s32 x98;
-} HeroShowMoby;
 
 typedef struct HeroShowItemSlot {
-    HeroShowMoby *a;
-    HeroShowMoby *b;
+    struct Moby *a;
+    struct Moby *b;
     u8 pad8[0x20];
-    s32 x28;
+    s32 unk_28;
     u8 pad2C[0x50 - 0x2C];
 } HeroShowItemSlot;
 
 typedef struct HeroShowMobysView {
     u8 pad0[0x424];
-    HeroShowMoby *x424;
+    struct Moby *unk_424;
     u8 pad428[0x450 - 0x428];
     HeroShowItemSlot slot[6];
     u8 pad630[0x19E4 - 0x630];
-    u8 b19E4;
+    u8 unk_19E4;
     u8 pad19E5[0x1A0B - 0x19E5];
-    u8 b1A0B;
+    u8 unk_1A0B;
     u8 pad1A0C[0x1A10 - 0x1A0C];
-    u8 b1A10;
+    u8 unk_1A10;
     u8 pad1A11[0x2480 - 0x1A11];
-    s16 h2480;
+    s16 unk_2480;
     u8 pad2482[0x251C - 0x2482];
-    s32 x251C;
+    s32 unk_251C;
 } HeroShowMobysView;
 
 extern u8 hero_value_decode_table[];
@@ -58,8 +51,8 @@ void hero_mobys_show_mp(HeroShowMobysView *hero) {
     u8 *dst;
     s32 state;
 
-    hero->x424->h34 &= 0xFFFE;
-    slot = &hero->b19E4;
+    hero->unk_424->mode_flags &= 0xFFFE;
+    slot = &hero->unk_19E4;
     if (*slot == 0) {
         state = 0;
     } else {
@@ -75,27 +68,27 @@ void hero_mobys_show_mp(HeroShowMobysView *hero) {
         state = raw[1];
     }
     if ((state ^ 0x90) == 0) {
-        hero->x424->x98 = 0;
+        hero->unk_424->collision = 0;
     } else {
-        hero->x424->x98 = hero->x424->x24->x10;
+        hero->unk_424->collision = ((struct HeroShowMobyClass *)hero->unk_424->pclass)->collision;
     }
     for (i = 0; i < 0x1E0; i += 0x50) {
         HeroShowMobysView *slot_hero = (HeroShowMobysView *)((u8 *)hero + i);
-        if (slot_hero->slot[0].a) slot_hero->slot[0].a->h34 &= 0xFFFE;
-        if (slot_hero->slot[0].b) slot_hero->slot[0].b->h34 &= 0xFFFE;
+        if (slot_hero->slot[0].a) slot_hero->slot[0].a->mode_flags &= 0xFFFE;
+        if (slot_hero->slot[0].b) slot_hero->slot[0].b->mode_flags &= 0xFFFE;
     }
-    if (hero->x251C != 0) {
-        if (hero->slot[0].x28 == 10) {
-            if (hero->slot[0].a) hero->slot[0].a->h34 |= 1;
-            if (hero->slot[0].b) hero->slot[0].b->h34 |= 1;
+    if (hero->unk_251C != 0) {
+        if (hero->slot[0].unk_28 == 10) {
+            if (hero->slot[0].a) hero->slot[0].a->mode_flags |= 1;
+            if (hero->slot[0].b) hero->slot[0].b->mode_flags |= 1;
         }
     }
-    if (hero->h2480 != 0) {
-        if (hero->slot[3].a) hero->slot[3].a->h34 |= 0x41;
-        if (hero->slot[3].b) hero->slot[3].b->h34 |= 0x41;
+    if (hero->unk_2480 != 0) {
+        if (hero->slot[3].a) hero->slot[3].a->mode_flags |= 0x41;
+        if (hero->slot[3].b) hero->slot[3].b->mode_flags |= 0x41;
     }
-    if ((hero->b1A10 != 0 && hero->slot[0].x28 == 10) || hero->b1A0B != 0) {
-        if (hero->slot[0].a) hero->slot[0].a->h34 |= 0x41;
+    if ((hero->unk_1A10 != 0 && hero->slot[0].unk_28 == 10) || hero->unk_1A0B != 0) {
+        if (hero->slot[0].a) hero->slot[0].a->mode_flags |= 0x41;
     }
 }
 /* localdecomp:end func_L39_00621600 */

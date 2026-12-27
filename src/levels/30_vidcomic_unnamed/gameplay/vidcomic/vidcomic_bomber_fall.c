@@ -2,18 +2,19 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/vidcomic_unnamed.h"
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* declared by functions of L30_00341D88.c, which this file was cut from */
-extern void vidcomic_bomber_fall(u8 *);
-extern s32 vidcomic_bomber_snap_to_ground(u8 *);
+extern void vidcomic_bomber_fall(struct Moby *);
+extern s32 vidcomic_bomber_snap_to_ground(struct Moby *);
 
 /* localdecomp:start func_L30_003427F8 */
 #include "vu0.h"
 /* vu0_s: a 128-bit struct with TImode, so its "m" operands are TImode MEMs. gcc then tracks stack
  * dependences by offset; vu0_v4's BLKmode MEMs conflict with every stack store. */
-typedef struct { vu0_q q; } vu0_s;
 
 /* vec_load(): lqc2 into a "j" register, the value left for vec_sub_r() / vec_store2() */
 static __inline__ vu0_q vec_load(void *s) {
@@ -48,39 +49,39 @@ __asm__(".extern D_L30_001DCE28, 4");
 __asm__(".extern D_L30_001DCE3C, 4");
 __asm__(".extern D_L30_001DCE40, 4");
 extern vu0_v4 crawler_coll_hit_point;
-extern s32 coll_sphere_push(void *, s32, u8 *, f32);
+extern s32 coll_sphere_push(void *, s32, struct Moby *, f32);
 extern void vec_set_length(void *, void *, f32);
 
 /* Moves the dropped bomber for one frame: applies gravity to its z velocity (stopping the fall
    on the ground), limits its x and z speeds, pushes it back out of whatever its collision sphere
    runs into, and moves it by the result. The sphere sits one radius (pvars +0x70) above the
    moby's origin. */
-void vidcomic_bomber_fall(u8 *moby) {
+void vidcomic_bomber_fall(struct Moby *moby) {
     vu0_v4 new_center, center, move, push, position;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct VidcomicBomberVars *pvars = moby->pvar;
 
-    if (vidcomic_bomber_snap_to_ground(moby) && *(f32 *)(pvars + 0x68) < 0.0f) {
-        *(f32 *)(pvars + 0x68) = 0.0f;
+    if (vidcomic_bomber_snap_to_ground(moby) && pvars->unk_60.z < 0.0f) {
+        pvars->unk_60.z = 0.0f;
     } else {
-        *(f32 *)(pvars + 0x68) += vidcomic_bomber_gravity;
+        pvars->unk_60.z += vidcomic_bomber_gravity;
     }
-    if (*(f32 *)(pvars + 0x60) > vidcomic_bomber_max_speed_x) {
-        *(f32 *)(pvars + 0x60) = vidcomic_bomber_max_speed_x;
-    } else if (*(f32 *)(pvars + 0x60) < -vidcomic_bomber_max_speed_x) {
-        *(f32 *)(pvars + 0x60) = -vidcomic_bomber_max_speed_x;
+    if (pvars->unk_60.x > vidcomic_bomber_max_speed_x) {
+        pvars->unk_60.x = vidcomic_bomber_max_speed_x;
+    } else if (pvars->unk_60.x < -vidcomic_bomber_max_speed_x) {
+        pvars->unk_60.x = -vidcomic_bomber_max_speed_x;
     }
-    if (*(f32 *)(pvars + 0x68) > vidcomic_bomber_max_speed_z) {
-        *(f32 *)(pvars + 0x68) = vidcomic_bomber_max_speed_z;
-    } else if (*(f32 *)(pvars + 0x68) < -vidcomic_bomber_max_speed_z) {
-        *(f32 *)(pvars + 0x68) = -vidcomic_bomber_max_speed_z;
+    if (pvars->unk_60.z > vidcomic_bomber_max_speed_z) {
+        pvars->unk_60.z = vidcomic_bomber_max_speed_z;
+    } else if (pvars->unk_60.z < -vidcomic_bomber_max_speed_z) {
+        pvars->unk_60.z = -vidcomic_bomber_max_speed_z;
     }
-    *(u128_t *)&center = *(u128_t *)(moby + 0x10);
-    center.z += *(f32 *)(pvars + 0x70);
-    vec_add_ab(&new_center, &center, pvars + 0x60);
-    if (coll_sphere_push(&new_center, 2, moby, *(f32 *)(pvars + 0x70))) {
+    center = moby->position;
+    center.z += pvars->unk_70;
+    vec_add_ab(&new_center, &center, &pvars->unk_60);
+    if (coll_sphere_push(&new_center, 2, moby, pvars->unk_70)) {
         vec_sub_ab(&push, &new_center, &crawler_coll_hit_point);
         vec_set_length(&push, &push, 1.0f);
-        vec_set_length(&push, &push, *(f32 *)(pvars + 0x70));
+        vec_set_length(&push, &push, pvars->unk_70);
         vec_add_ab(&new_center, &push, &crawler_coll_hit_point);
     }
     {
@@ -88,9 +89,9 @@ void vidcomic_bomber_fall(u8 *moby) {
         vu0_q qa = vec_load(&new_center);
         vu0_q q;
         qa = vec_sub_r(qa, qb);
-        q = vec_load(moby + 0x10);
+        q = vec_load(&moby->position);
         vec_store2(&position, q, &move, qa);
     }
-    vec_add_l1(moby + 0x10, &move, &position);
+    vec_add_l1(&moby->position, &move, &position);
 }
 /* localdecomp:end func_L30_003427F8 */

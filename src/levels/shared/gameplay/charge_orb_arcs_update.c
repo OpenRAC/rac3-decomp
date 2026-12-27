@@ -4,11 +4,9 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-} SkillPointCrate;
 typedef void (*Fn_33CA98)(u8 *);
 
 /* localdecomp:start func_L01_00340248 */
@@ -43,12 +41,9 @@ void charge_orb_arcs_reset(void) {
 /* localdecomp:end func_L01_00340248 */
 
 /* localdecomp:start func_L01_003402E8 */
-typedef struct {
-    vu0_v4 p[5];
-} ChargeOrbArcPoints;
 
 extern s16 charge_orb_arc_alphas[];
-extern ChargeOrbArcPoints charge_orb_arcs[];
+extern struct ChargeOrbArcs charge_orb_arcs[];
 extern vu0_v4 camera_position;
 extern f32 D_L01_001DD154;
 __asm__(".extern D_L01_001DD154, 4");
@@ -65,7 +60,7 @@ __asm__(".extern D_L01_001DD154_003402E8, 4");
 /* Animates the four five-point lightning arcs around the moby. When an arc's countdown expires
    it is rebuilt as a new random zigzag starting at the moby; on other frames its segments are
    jittered and it is re-anchored there. */
-void charge_orb_arcs_update(u8 *self) {
+void charge_orb_arcs_update(struct Moby *self) {
     extern f32 rand_range(f32, f32);
     extern void rand_direction(void *, f32, f32);
     extern void vec_rotate_axis(void *, void *, void *, f32);
@@ -81,7 +76,7 @@ void charge_orb_arcs_update(u8 *self) {
      * once the build branch computes the loop product itself */
     s32 c80 = 80;
 
-    q = *(vu0_v4 *)(self + 0x10);
+    q = self->position;
     /* FAKEMATCH: opaque c80 so cse cannot fold i * c80 back to a constant multiply */
     __asm__("" : "+r"(c80));
     for (i = 0; i < 4; i++) {
@@ -124,7 +119,7 @@ void charge_orb_arcs_update(u8 *self) {
                 /* FAKEMATCH: k is an opaque copy of i (i dies here, so no move); p[0] uses k, so cse2 cannot share
                  * its k*80 with g and combine forms retail's mtlo/madd for p[0] */
                 __asm__("" : "+r"(k));
-                ((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + k * c80))->p[0] = q;
+                ((struct ChargeOrbArcs *)((u8 *)charge_orb_arcs + k * c80))->unk_00 = q;
                 for (j = 1; j < 5; j++) {
                     vec_sub_ab(&t, &((vu0_v4 *)((u8 *)charge_orb_arcs + g))[j - 1], &camera_position);
                     vec_rotate_axis(&dir, &dir, &t, rand_range(0.17453292f, 0.7853982f) * sign);
@@ -139,14 +134,14 @@ void charge_orb_arcs_update(u8 *self) {
 
 
                 for (j = 1; j < 5; j++) {
-                    vec_sub_ab(&d[j], &((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j], &((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j - 1]);
+                    vec_sub_ab(&d[j], &((vu0_v4 *)&((struct ChargeOrbArcs *)((u8 *)charge_orb_arcs + i * c80))->unk_00)[j], &((vu0_v4 *)&((struct ChargeOrbArcs *)((u8 *)charge_orb_arcs + i * c80))->unk_00)[j - 1]);
                     dp[j].x += rand_range_signed(0.0f, 0.1f);
                     dp[j].y += rand_range_signed(0.0f, 0.1f);
                     dp[j].z += rand_range_signed(0.0f, 0.1f);
                 }
-                ((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[0] = q;
+                ((struct ChargeOrbArcs *)((u8 *)charge_orb_arcs + i * c80))->unk_00 = q;
                 for (j = 1; j < 5; j++) {
-                    vec_add_ab(&((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j], &((ChargeOrbArcPoints *)((u8 *)charge_orb_arcs + i * c80))->p[j - 1], &d[j]);
+                    vec_add_ab(&((vu0_v4 *)&((struct ChargeOrbArcs *)((u8 *)charge_orb_arcs + i * c80))->unk_00)[j], &((vu0_v4 *)&((struct ChargeOrbArcs *)((u8 *)charge_orb_arcs + i * c80))->unk_00)[j - 1], &d[j]);
                 }
                 if (charge_orb_arc_countdowns[i] > 0) {
                     alpha[i] = 0x20;

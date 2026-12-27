@@ -4,10 +4,14 @@
 
 #undef frame_counter
 #define frame_counter D_L01_001DFB40_0045CF00
+#undef gravity_direction
+#define gravity_direction func_L01_004511C0_0045CF00
 #undef matrix_align_to_down
 #define matrix_align_to_down func_L01_004515D8_0045CF00
 #undef walker_save_position
 #define walker_save_position func_L01_0045B8D8_0045CF00
+#undef check_moby_ground_mover
+#define check_moby_ground_mover func_L01_0045B908_0045CF00
 #undef moby_get_walker
 #define moby_get_walker func_L01_0045B958_0045CF00
 #undef walker_timer_start

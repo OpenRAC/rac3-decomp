@@ -1,36 +1,46 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_ui.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
-/* NTSC-U counterpart of func_L03_003B8DF8 (src/levels/shared/L03_003B8B28.c) */
 /* localdecomp:start func_L03_003B7158 */
-typedef int u128_3B8DF8 __attribute__((mode(TI)));
-extern u8 *func_003BCFB0(s32, s32);
-extern void func_003BDA38(void *, s32, void *);
+extern struct Moby *moby_spawn_us(s32, s32);
+extern void moby_point_position_us(void *, s32, void *);
 extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
 extern void ring_shot_particle_update_us(u8 *, void *);
 __asm__(".extern D_L03_001DEAC8, 4");
 extern s32 ring_shot_emitter_ready_us;
 extern u8 ring_shot_emitter_us[8];
 
-u8 *ring_shot_spawn_us(u8 *a0, s32 a1, f32 a2) {
-    u8 *m = func_003BCFB0(0x1C16, 0x80);
-    u8 *mv;
-    u8 *pv;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ u8 *unk_68;
+} RingShotSpawnData;
+
+
+/* Fires a player shot (class 0x1C16) down the lane at the given joint and speed, creating its
+   particle emitter on first use. */
+struct Moby *ring_shot_spawn_us(RingShotSpawnData *a0, s32 a1, f32 a2) {
+    struct Moby *m = moby_spawn_us(0x1C16, 0x80);
+    struct RingShot2Vars *mv;
+    struct RingShotVars *pv;
     if (m != 0) {
-        mv = *(u8 **)(m + 0x68);
-        m[0x30] = 0xFF;
-        *(u16 *)(m + 0x32) = 0x40;
-        m[0x31] = 1;
-        *(u8 **)(m + 0xB8) = a0;
-        *(f32 *)(mv + 0x20) = a2 * 0.0166666675f;
-        *(s32 *)(mv + 0x24) = 0;
-        *(s32 *)(mv + 0x2C) = a1;
-        pv = *(u8 **)(a0 + 0x68);
-        func_003BDA38(*(void **)pv, a1, mv + 0x10);
-        func_003BDA38(*(void **)pv, a1 - 0x20, mv);
-        *(s32 *)(mv + 0x28) = *(s32 *)pv;
-        *(u128_3B8DF8 *)(m + 0x10) = *(u128_3B8DF8 *)(mv + 0x10);
+        mv = m->pvar;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0x40;
+        m->in_view = 1;
+        m->parent = a0;
+        mv->unk_20 = a2 * 0.0166666675f;
+        mv->unk_24 = 0;
+        mv->joint = a1;
+        pv = a0->unk_68;
+        moby_point_position_us(*(void **)pv, a1, &mv->position);
+        moby_point_position_us(*(void **)pv, a1 - 0x20, mv);
+        mv->owner = *(s32 *)pv;
+        m->position = mv->position;
     }
     if (ring_shot_emitter_ready_us == 0) {
         ring_shot_emitter_ready_us = 1;

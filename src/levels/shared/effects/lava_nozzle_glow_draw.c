@@ -5,20 +5,13 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e29c0.h"
+#include "structs/shared_effects_records.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_weapons.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L01_00305D30 */
-typedef struct {
-    f32 m[4][4];
-    s32 c40, c44, c48, c4C;
-    s32 x50, x54, x58;
-    f32 x5C, x60;
-    s32 x64;
-    f32 x68, x6C;
-    long x70, x78, x80, x88;
-    f32 r[4][4];
-    f32 rot[4];
-} FxQuadPacket;
 extern void fx_quad_init_centered(FxQuadPacket *);
 extern long fx_tex0(s32);
 extern f32 fast_atan2(f32, f32);
@@ -38,22 +31,22 @@ void lava_nozzle_glow_draw(f32 scale, s32 unused, f32 *pos, s32 color) {
     f32 flat_distance;
 
     fx_quad_init_centered(&quad);
-    quad.x50 = 0;
-    quad.x5C = 1.0f;
-    quad.x60 = 1.0f;
-    quad.x68 = 1.0f;
-    quad.x6C = 1.0f;
-    quad.x54 = 0;
-    quad.x58 = 0;
-    quad.x64 = 0;
-    quad.x78 = fx_tex0(0x2C);
-    quad.x80 = 0xFF9000000260L;
-    quad.x88 = 0x8000000048L;
-    quad.c4C = color;
-    quad.c48 = color;
-    quad.c44 = color;
-    quad.c40 = color;
-    quad.x70 = 0;
+    quad.unk_50 = 0;
+    quad.unk_5C = 1.0f;
+    quad.unk_60 = 1.0f;
+    quad.unk_68 = 1.0f;
+    quad.unk_6C = 1.0f;
+    quad.unk_54 = 0;
+    quad.unk_58 = 0;
+    quad.unk_64 = 0;
+    quad.tex0 = fx_tex0(0x2C);
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_88 = 0x8000000048L;
+    quad.unk_4C = color;
+    quad.unk_48 = color;
+    quad.unk_44 = color;
+    quad.unk_40 = color;
+    quad.unk_70 = 0;
     quad.rot[3] = 0.0f;
     quad.rot[2] = fast_atan2(game_camera[0x140 / 4] - pos[0], game_camera[0x144 / 4] - pos[1]);
     flat_distance = vec_distance_xy(pos, &game_camera[0x140 / 4]);
@@ -80,8 +73,8 @@ typedef struct {
     vu0_v4 m[4];
     s32 c[4];
     f32 uv[8];
-    long x70, x78, x80, x88;
-} Ribbon_00305F00;
+    long unk_70, tex0, unk_80, unk_88;
+} Ribbon;
 typedef struct {
     vu0_v4 origin;
     u8 pad10[0x44 - 0x10];
@@ -90,7 +83,7 @@ typedef struct {
     u8 pad4C[0x58 - 0x4C];
     f32 u;
     f32 v;
-} Trail_00305F00;
+} Trail;
 extern u8 item_weapon_rows[];
 extern struct WeaponRow weapon_table_l01[];
 extern vu0_v4 camera_position;
@@ -107,9 +100,9 @@ static inline struct WeaponRow *weapon_row_00305F00(s32 item) {
 
 /* Draws the Lava Gun's stream as three camera-facing ribbons (core, band and glow) through the
    stream points from the nozzle, narrowing toward the end. */
-void func_L01_00305F00(u8 *gun, f32 scale) {
-    Trail_00305F00 *pvars = *(Trail_00305F00 **)(gun + 0x68);
-    Ribbon_00305F00 core, band, glow;
+void lava_stream_ribbon(struct Moby *gun, f32 scale) {
+    Trail *pvars = gun->pvar;
+    Ribbon core, band, glow;
     vu0_v4 frame[4];
     vu0_v4 half_width, glow_half_width, point, next_point;
     vu0_v4 *points;
@@ -123,23 +116,23 @@ void func_L01_00305F00(u8 *gun, f32 scale) {
         return;
     }
     if (weapon_row_00305F00(0x11)->level >= 4) {
-        core.x78 = fx_tex0(0x45);
+        core.tex0 = fx_tex0(0x45);
     } else {
-        core.x78 = fx_tex0(10);
+        core.tex0 = fx_tex0(10);
     }
-    core.x80 = 0xFF9000000260L;
-    core.x88 = 0x4000000064L;
-    core.x70 = 0;
+    core.unk_80 = 0xFF9000000260L;
+    core.unk_88 = 0x4000000064L;
+    core.unk_70 = 0;
     core.c[0] = core.c[1] = core.c[2] = core.c[3] = 0x609F9F9F;
-    band.x78 = fx_tex0(0xE);
-    band.x80 = 0xFF9000000260L;
-    band.x88 = 0x4000000068L;
-    band.x70 = 0;
+    band.tex0 = fx_tex0(0xE);
+    band.unk_80 = 0xFF9000000260L;
+    band.unk_88 = 0x4000000068L;
+    band.unk_70 = 0;
     band.c[0] = band.c[1] = band.c[2] = band.c[3] = 0x507F7F7F;
-    glow.x78 = fx_tex0(0x2B);
-    glow.x70 = 0;
-    glow.x80 = 0xFF9000000260L;
-    glow.x88 = 0x5000000068L;
+    glow.tex0 = fx_tex0(0x2B);
+    glow.unk_70 = 0;
+    glow.unk_80 = 0xFF9000000260L;
+    glow.unk_88 = 0x5000000068L;
     if (weapon_row_00305F00(0x11)->level >= 4) {
         glow.c[0] = glow.c[1] = glow.c[2] = glow.c[3] = 0x55803010;
     } else {
@@ -256,61 +249,43 @@ void func_L01_00305F00(u8 *gun, f32 scale) {
 /* localdecomp:end func_L01_00305F00 */
 
 /* localdecomp:start func_L01_00306628 */
-typedef int s128_00306628 __attribute__((mode(TI)));
-typedef struct {
-    s128_00306628 q0;
-    s128_00306628 q10;
-    s128_00306628 flame_pos[2];
-    u8 pad40[0x4E0 - 0x40];
-    s32 kind[2];
-    u8 pad4E8[0x4F0 - 0x4E8];
-    f32 u_speed[4];
-    f32 u[4];
-    f32 strength;
-    s32 active;
-    s32 phase;
-    f32 rate;
-    s32 hold;
-    u8 pad524[0x530 - 0x524];
-} LavaPool;
 
 __asm__(".extern D_L01_001DC5C8, 4");
-extern LavaPool *lava_pools;
+extern struct LavaPools *lava_pools;
 extern void fx_quad_init_upright(void *);
-extern f32 rand_range(f32, f32);
-extern s32 func_0013D3E0(void);
+extern s32 random_next(void);
 
 /* Lights a burning pool where the stream hit: takes the first free of 10 pool slots, sets up its
    two flames with random size, position and texture scroll, and stores the surface normal and
    rotation. Does nothing when all are in use; the first argument is not read. */
-void lava_pool_spawn(s32 gun, f32 *hit_point, s128_00306628 *normal, s128_00306628 *rotation) {
+void lava_pool_spawn(s32 gun, f32 *hit_point, vu0_q *normal, vu0_q *rotation) {
     s32 i;
     s32 j;
-    LavaPool *pool;
-    f32 *flame;
+    struct LavaPools *pool;
+    struct LavaPoolFlame *flame;
     s32 flame_offset;
     u8 *base;
     f32 width_scale, height_scale, jitter_x, jitter_y;
 
     for (i = 0; i < 10; i++) {
-        pool = (LavaPool *)(i * sizeof(LavaPool) + (u32)lava_pools);
+        pool = (struct LavaPools *)(i * sizeof(struct LavaPools) + (u32)lava_pools);
         if (pool->active == 0) {
             base = (u8 *)pool;
             for (j = 0; j < 2; j++) {
                 flame_offset = j * 0x90;
-                flame = (f32 *)(base + flame_offset);
+                flame = (struct LavaPoolFlame *)(base + flame_offset);
                 fx_quad_init_upright(base + (flame_offset + 0x2A0));
                 fx_quad_init_upright(base + (flame_offset + 0x60));
                 width_scale = rand_range(0.3f, 0.5f);
-                flame[0x64 / 4] *= width_scale;
-                flame[0x74 / 4] *= width_scale;
-                flame[0x84 / 4] *= width_scale;
-                flame[0x94 / 4] *= width_scale;
+                flame->unk_64 *= width_scale;
+                flame->unk_74 *= width_scale;
+                flame->unk_84 *= width_scale;
+                flame->unk_94 *= width_scale;
                 height_scale = rand_range(0.9f, 1.0f);
-                flame[0x78 / 4] *= height_scale;
-                flame[0x98 / 4] *= height_scale;
-                flame[0x74 / 4] *= 0.4f;
-                flame[0x94 / 4] *= 0.4f;
+                flame->unk_78 *= height_scale;
+                flame->unk_98 *= height_scale;
+                flame->unk_74 *= 0.4f;
+                flame->unk_94 *= 0.4f;
                 jitter_x = rand_range(-0.1f, 0.1f);
                 ((f32 *)&pool->flame_pos[j])[0] = hit_point[0] + jitter_x;
                 jitter_y = rand_range(-0.1f, 0.1f);
@@ -318,15 +293,15 @@ void lava_pool_spawn(s32 gun, f32 *hit_point, s128_00306628 *normal, s128_003066
                 ((f32 *)&pool->flame_pos[j])[2] = hit_point[2];
                 ((f32 *)&pool->flame_pos[j])[3] = 1.0f;
                 pool->u_speed[j] = rand_range(-0.02f, -0.01f);
-                pool->u[j] = rand_range(-7.99f, 0.0f);
-                pool->kind[j] = func_0013D3E0() % 2;
+                pool->unk_500[j] = rand_range(-7.99f, 0.0f);
+                pool->kind[j] = random_next() % 2;
             }
             pool->strength = 0.0f;
             pool->active = 1;
             pool->phase = 0;
             pool->rate = 0.0f;
-            pool->q10 = *rotation;
-            pool->q0 = *normal;
+            pool->unk_10 = *rotation;
+            pool->unk_00 = *normal;
             return;
         }
     }

@@ -2,11 +2,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/globals_movie.h"
 
 /* localdecomp:start func_L39_005BA0F8 */
-typedef struct {
-    s32 index;
-} VideoStandardFlag;
 
 __asm__(".extern D_L39_00241180, 16");
 __asm__(".extern D_L39_00241184, 16");
@@ -17,7 +15,7 @@ __asm__(".extern D_L39_00241194, 16");
 __asm__(".extern D_L39_00241198, 16");
 __asm__(".extern D_L39_0024119C, 16");
 
-extern VideoStandardFlag mp_player_settings[];
+extern struct MpPlayerSettings mp_player_settings[];
 extern f32 frame_time_scale_mp;
 extern f32 frame_time_scale_squared_mp;
 extern f32 frame_time_scale_inverse_mp;
@@ -29,9 +27,9 @@ extern f32 D_L39_0024119C;
 
 /* Sets the video standard (0 for 60 Hz, otherwise 50 Hz) and the frame-time constants: the speed
    scale and its square and inverse, and the frame duration with its square and cube. */
-void func_L39_005BA0F8(s32 is_pal) {
+void set_video_timing_mp(s32 is_pal) {
     if (is_pal == 0) {
-        mp_player_settings[0].index = 0;
+        mp_player_settings[0].pal = 0;
         frame_time_scale_mp = 1.0f;
         frame_time_scale_squared_mp = 1.0f;
         frame_time_scale_inverse_mp = 1.0f;
@@ -41,7 +39,7 @@ void func_L39_005BA0F8(s32 is_pal) {
         D_L39_00241198 = 5;
         D_L39_0024119C = 0.0166666675f;
     } else {
-        mp_player_settings[0].index = 1;
+        mp_player_settings[0].pal = 1;
         frame_time_scale_mp = 1.20000005f;
         frame_time_scale_squared_mp = 1.44000006f;
         frame_time_scale_inverse_mp = 0.833333313f;

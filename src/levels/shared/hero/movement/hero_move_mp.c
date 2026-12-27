@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/hero_types.h"
 
 /* declared by functions of L39_00629DE0.c, which this file was cut from */
 extern u8 hero_value_decode_table[];
@@ -10,26 +11,23 @@ extern u8 hero_value_decode_table[];
 #include "vu0.h"
 
 typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_0062A4C0;
-typedef struct {
     u8 pad0[0xA0];
-    V_0062A4C0 pos;
+    vu0_v4 pos;
     u8 padB0[0x120 - 0xB0];
-    V_0062A4C0 intended_vel;
-    V_0062A4C0 push;
-    V_0062A4C0 v140;
-    V_0062A4C0 v150;
-    V_0062A4C0 v160;
-    V_0062A4C0 v170;
-    V_0062A4C0 v180;
-    V_0062A4C0 pad190;
-    f32 f1A0;
-    f32 f1A4;
-    f32 f1A8;
-    f32 f1AC;
-    f32 f1B0;
-    f32 f1B4;
+    vu0_v4 intended_vel;
+    vu0_v4 push;
+    vu0_v4 unk_140;
+    vu0_v4 dir;
+    vu0_v4 up_speed;
+    vu0_v4 dir2;
+    vu0_v4 unk_180;
+    vu0_v4 pad190;
+    f32 length;
+    f32 unk_1A4;
+    f32 unk_1A8;
+    f32 unk_1AC;
+    f32 unk_1B0;
+    f32 length2;
     u8 pad1B8[0x1F4 - 0x1B8];
     f32 radius;
     u8 pad1F8[4];
@@ -37,21 +35,16 @@ typedef struct {
     u8 pad200[0x216 - 0x200];
     u8 on_ground;
     u8 pad217[0x2AC - 0x217];
-    f32 f2AC;
+    f32 unk_2AC;
     u8 pad2B0[0x313 - 0x2B0];
-    u8 b313;
+    u8 unk_313;
     u8 pad314[0x15A0 - 0x314];
-    V_0062A4C0 carry;
+    vu0_v4 carry;
     u8 pad15B0[0x19E4 - 0x15B0];
     u8 state_handle;
     u8 pad19E5;
     u8 state_type_handle;
-} HeroMp;
-typedef union {
-    u8 b[16];
-    u32 w[4];
-    u16 h[8];
-} HandleDecodeBuf;
+} HeroMoveHeroMp;
 extern f32 hero_flat_length_mp(void *, void *);
 extern void hero_set_flat_length_mp(void *, void *, void *, f32);
 extern f32 hero_up_component_mp(void *, void *);
@@ -114,22 +107,22 @@ static __inline__ s16 get16_0062A4C0(u8 *handle) {
    position, resolves collision (again after any extra push) and records the resulting velocity,
    speeds and slope. */
 void hero_move_mp(u8 *hero_arg) {
-    HeroMp *ratchet = (HeroMp *)hero_arg;
-    V_0062A4C0 start_pos;
+    HeroMoveHeroMp *ratchet = (HeroMoveHeroMp *)hero_arg;
+    vu0_v4 start_pos;
     f32 max_speed;
     f32 up_speed;
 
     max_speed = ratchet->radius - 0.02f;
     start_pos = ratchet->pos;
     if ((get32_0062A4C0(&ratchet->state_handle) ^ 0x14) == 0 || (get32_0062A4C0(&ratchet->state_handle) ^ 0x83) == 0) {
-        if (get16_0062A4C0(&ratchet->b313) == 0) {
+        if (get16_0062A4C0(&ratchet->unk_313) == 0) {
             if (max_speed < hero_flat_length_mp(ratchet, &ratchet->intended_vel)) {
                 hero_set_flat_length_mp(ratchet, &ratchet->intended_vel, &ratchet->intended_vel, max_speed);
             }
         }
         up_speed = hero_up_component_mp(ratchet, &ratchet->intended_vel);
         if (up_speed < 0.0f) {
-            f32 m = -ratchet->f2AC;
+            f32 m = -ratchet->unk_2AC;
             if (up_speed < m) {
                 f32 up_floor = m - 0.1f;
                 if (up_speed < up_floor) {
@@ -148,15 +141,15 @@ void hero_move_mp(u8 *hero_arg) {
             }
         }
     } else if ((get32_0062A4C0(&ratchet->state_type_handle) ^ 0xD) != 0 && (get32_0062A4C0(&ratchet->state_type_handle) ^ 0xE) != 0) {
-        if (get16_0062A4C0(&ratchet->b313) == 0) {
+        if (get16_0062A4C0(&ratchet->unk_313) == 0) {
             if (max_speed < vec_length(&ratchet->intended_vel)) {
                 vec_set_length(&ratchet->intended_vel, &ratchet->intended_vel, max_speed);
             }
         }
     }
     {
-        V_0062A4C0 tmp;
-        V_0062A4C0 flat_velocity;
+        vu0_v4 tmp;
+        vu0_v4 flat_velocity;
         vec_add_ab(&ratchet->pos, &ratchet->pos, &ratchet->intended_vel);
         vec_add_ab(&ratchet->pos, &ratchet->pos, &ratchet->carry);
         ratchet->on_ground = 0;
@@ -165,36 +158,36 @@ void hero_move_mp(u8 *hero_arg) {
         if (vec_length(&ratchet->push) <= 0.0001f) {
             hero_collide_or_rewind_mp(ratchet);
             hero_l39_ground_probe_mp(ratchet);
-            vec_sub_ab(&ratchet->v140, &ratchet->pos, &start_pos);
+            vec_sub_ab(&ratchet->unk_140, &ratchet->pos, &start_pos);
             hero_ground_settle_mp(ratchet);
         } else {
             hero_l39_ground_probe_mp(ratchet);
         }
-        vec_sub_ba(&ratchet->v150, &ratchet->pos, &start_pos);
-        ratchet->v170 = ratchet->v150;
-        ratchet->v160 = ratchet->v150;
-        vec_set_length(&ratchet->v150, &ratchet->v150, 1.0f);
+        vec_sub_ba(&ratchet->dir, &ratchet->pos, &start_pos);
+        ratchet->dir2 = ratchet->dir;
+        ratchet->up_speed = ratchet->dir;
+        vec_set_length(&ratchet->dir, &ratchet->dir, 1.0f);
         {
-            f32 t = vec3_dot(&ratchet->v150, &ratchet->intended_vel);
+            f32 t = vec3_dot(&ratchet->dir, &ratchet->intended_vel);
             if (t < 0.0f) {
                 t = 0.0f;
             }
-            vec_set_length(&ratchet->v150, &ratchet->intended_vel, t);
+            vec_set_length(&ratchet->dir, &ratchet->intended_vel, t);
         }
         tmp = ratchet->intended_vel;
         {
             hero_remove_up_component_mp(ratchet, &tmp, &tmp);
-            hero_remove_up_component_mp(ratchet, &ratchet->v170, &ratchet->v170);
-            vec_set_length(&ratchet->v170, &ratchet->v170, 1.0f);
+            hero_remove_up_component_mp(ratchet, &ratchet->dir2, &ratchet->dir2);
+            vec_set_length(&ratchet->dir2, &ratchet->dir2, 1.0f);
             {
-                f32 t = vec3_dot(&ratchet->v170, &tmp);
+                f32 t = vec3_dot(&ratchet->dir2, &tmp);
                 if (t < 0.0f) {
                     t = 0.0f;
                 }
-                vec_set_length(&ratchet->v170, &tmp, t);
+                vec_set_length(&ratchet->dir2, &tmp, t);
             }
             {
-                V_0062A4C0 *up_speed = &ratchet->v160;
+                vu0_v4 *up_speed = &ratchet->up_speed;
                 flat_velocity = ratchet->intended_vel;
                 hero_set_flat_length_mp(ratchet, &flat_velocity, &flat_velocity, 0.0f);
                 hero_set_flat_length_mp(ratchet, up_speed, up_speed, 0.0f);
@@ -208,13 +201,13 @@ void hero_move_mp(u8 *hero_arg) {
                 }
             }
         }
-        ratchet->f1A0 = vec_length(&ratchet->v150);
-        ratchet->f1A4 = hero_flat_length_mp(ratchet, &ratchet->v150);
-        tmp = ratchet->v150;
-        ratchet->f1A8 = hero_forward_component_mp(ratchet, &tmp);
-        ratchet->f1B0 = hero_up_component_mp(ratchet, &ratchet->v150);
-        if (ratchet->f1A8 < 0.0f) {
-            ratchet->f1A8 = 0.0f;
+        ratchet->length = vec_length(&ratchet->dir);
+        ratchet->unk_1A4 = hero_flat_length_mp(ratchet, &ratchet->dir);
+        tmp = ratchet->dir;
+        ratchet->unk_1A8 = hero_forward_component_mp(ratchet, &tmp);
+        ratchet->unk_1B0 = hero_up_component_mp(ratchet, &ratchet->dir);
+        if (ratchet->unk_1A8 < 0.0f) {
+            ratchet->unk_1A8 = 0.0f;
         }
         tmp = ratchet->pos;
         {
@@ -227,28 +220,28 @@ void hero_move_mp(u8 *hero_arg) {
                 }
                 hero_collide_or_rewind_mp(ratchet);
                 hero_l39_ground_probe_mp(ratchet);
-                vec_sub_ab(&ratchet->v140, &ratchet->pos, &start_pos);
+                vec_sub_ab(&ratchet->unk_140, &ratchet->pos, &start_pos);
                 hero_ground_settle_mp(ratchet);
             }
-            vec_sub_ba(&ratchet->v180, &ratchet->pos, &tmp);
+            vec_sub_ba(&ratchet->unk_180, &ratchet->pos, &tmp);
         }
-        ratchet->f1B4 = vec_length(&ratchet->v180);
-        ratchet->v180.w = ratchet->push.w;
+        ratchet->length2 = vec_length(&ratchet->unk_180);
+        ratchet->unk_180.w = ratchet->push.w;
         ratchet->push.w = 0.0f;
-        vec_sub_ba(&ratchet->v140, &ratchet->pos, &start_pos);
-        ratchet->f1AC = 0.0f;
-        if (ratchet->f1A4 > 0.004f) {
-            f32 r = ratchet->v140.z / ratchet->f1A4;
-            ratchet->f1AC = r;
+        vec_sub_ba(&ratchet->unk_140, &ratchet->pos, &start_pos);
+        ratchet->unk_1AC = 0.0f;
+        if (ratchet->unk_1A4 > 0.004f) {
+            f32 r = ratchet->unk_140.z / ratchet->unk_1A4;
+            ratchet->unk_1AC = r;
             if (r > 0.5f) {
-                ratchet->f1AC = 0.5f;
+                ratchet->unk_1AC = 0.5f;
             } else if (r < -0.5f) {
-                ratchet->f1AC = -0.5f;
+                ratchet->unk_1AC = -0.5f;
             }
         }
-        if (ratchet->f1A0 > 1.0400001f) {
-            vec_scale(&ratchet->v140, &ratchet->v140, 1.0400001f / ratchet->f1A0);
-            ratchet->f1A0 = 1.0400001f;
+        if (ratchet->length > 1.0400001f) {
+            vec_scale(&ratchet->unk_140, &ratchet->unk_140, 1.0400001f / ratchet->length);
+            ratchet->length = 1.0400001f;
         }
     }
 }

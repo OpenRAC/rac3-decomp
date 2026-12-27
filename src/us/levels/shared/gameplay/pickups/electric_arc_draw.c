@@ -1,6 +1,6 @@
-#include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L01_002FDA10 (src/levels/shared/L01_002F7800.c). */
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -11,25 +11,20 @@
 #include "vu0.h"
 #include "structs/hero.h"
 #include "vu0.h"
-typedef struct {
-    f32 pos[4], second[4], origin[4], attached[4];
-    f32 angle[3], velocity[3], scale[3];
-    f32 angle2[3], velocity2[3], scale2[3];
-    s32 timer, kind;
-    u8 *owner;
-    s32 remaining, duration, finished;
-} ElectricArc;
+#include "structs/gameplay_types.h"
 extern void electric_arc_draw_us(u8 *, void *);
 
 /* localdecomp:start func_L01_002FD9E0 */
 #include "vu0.h"
+/* Draws one electric arc: samples 24 points on a cubic curve between its two ends, jitters them
+   and draws them as a ribbon that is brighter while the arc's fade timer is 7 or more. */
 void electric_arc_draw_us(u8 *owner, void *in) {
     extern void vec_cubic(void *, void *, void *, void *, void *, f32);
     extern f32 func_L01_004408C0_002FD9E0(f32, f32);
-    extern void func_00388830(void *, void *, f32);
+    extern void vec_set_length_us(void *, void *, f32);
     extern s32 func_L01_00440878_002FD9E0(s32, s32);
     extern void func_L01_002FDBE8_002FD9E0(void *, s32, void *, s32);
-    ElectricArc *input = (ElectricArc *)in;
+    Effect *input = in;
     vu0_q points[25];
     vu0_v4 a, b, random;
     vu0_q *out = points;
@@ -53,7 +48,7 @@ void electric_arc_draw_us(u8 *owner, void *in) {
         random.x = func_L01_004408C0_002FD9E0(-1.0f, 1.0f);
         random.y = func_L01_004408C0_002FD9E0(-1.0f, 1.0f);
         random.z = func_L01_004408C0_002FD9E0(-1.0f, 1.0f);
-        func_00388830(&random, &random, 0.075f);
+        vec_set_length_us(&random, &random, 0.075f);
         vec_add_ab(out, out, &random);
     }
     if (input->timer >= 7) func_L01_002FDBE8_002FD9E0(owner, func_L01_00440878_002FD9E0(64, 128), points, 25);

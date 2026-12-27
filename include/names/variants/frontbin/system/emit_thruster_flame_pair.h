@@ -2,13 +2,9 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_EMIT_THRUSTER_FLAME_PAIR_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_EMIT_THRUSTER_FLAME_PAIR_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003A6808
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003A6808
 #undef disc_toc
 #define disc_toc D_160C40
-#undef update_particles
-#define update_particles func_003A8308_003A0EB0
 
 #endif

@@ -3213,6 +3213,7 @@
 #define ssl3_change_cipher_state func_L39_004EBB10
 #define ssl3_setup_key_block func_L39_004EBE78
 #define ssl3_cleanup_key_block func_L39_004EBF88
+#define ssl3_enc_mp func_L39_004EBFE0
 #define ssl3_cert_verify_mac func_L39_004EC190
 #define ssl3_final_finish_mac func_L39_004EC1B8
 #define ssl3_handshake_mac func_L39_004EC250
@@ -3288,10 +3289,17 @@
 #define X509_STORE_CTX_get_ex_new_index func_L39_004F1CE0
 #define x509_store_ctx_ex_data_cleanup func_L39_004F1D30
 #define X509_STORE_CTX_set_ex_data func_L39_004F1D78
+#define x509_store_ctx_get_ex_data func_L39_004F1D98
 #define X509_STORE_CTX_new func_L39_004F1DB8
 #define X509_STORE_CTX_init func_L39_004F1E08
+#define x509_store_ctx_free func_L39_004F1E88
 #define X509_STORE_CTX_cleanup func_L39_004F1EC0
+#define x509_store_ctx_set_depth func_L39_004F1F28
+#define x509_store_ctx_get_error func_L39_004F1F30
+#define x509_store_ctx_set_error func_L39_004F1F38
+#define x509_store_ctx_get_error_depth func_L39_004F1F40
 #define X509_check_private_key func_L39_004F1F50
+#define x509_verify func_L39_004F20E0
 #define d2i_X509_bio func_L39_004F2118
 #define X509_dup func_L39_004F2148
 #define X509_digest func_L39_004F2178
@@ -3477,6 +3485,8 @@
 #define d2i_ASN1_OBJECT func_L39_004F9870
 #define ASN1_OBJECT_new func_L39_004F9A20
 #define ASN1_OBJECT_free func_L39_004F9A88
+#define i2d_asn1_utctime func_L39_004F9B38
+#define d2i_asn1_utctime func_L39_004F9B58
 #define ASN1_UTCTIME_check func_L39_004F9C00
 #define ASN1_get_object func_L39_004F9E08
 #define asn1_get_length func_L39_004F9F38
@@ -3497,6 +3507,8 @@
 #define X509_NAME_free func_L39_004FAB48
 #define X509_NAME_ENTRY_new func_L39_004FAB88
 #define X509_NAME_ENTRY_free func_L39_004FAC00
+#define i2d_asn1_octet_string func_L39_004FAC48
+#define d2i_asn1_octet_string func_L39_004FAC68
 #define i2d_ASN1_SET func_L39_004FACB0
 #define d2i_ASN1_SET func_L39_004FADD8
 #define i2d_ASN1_TYPE func_L39_004FB050
@@ -3537,6 +3549,8 @@
 #define method_call_finish func_L39_004FCD30
 #define method_select_and_call func_L39_004FCD58
 #define bn_mod_exp_dispatch func_L39_004FCE30
+#define bn_mont_ctx_new func_L39_004FCF40
+#define bn_mont_ctx_init func_L39_004FCF88
 #define BN_mul func_L39_004FCFD0
 #define bn_mul_normal func_L39_004FD0F8
 #define BN_mod_word func_L39_004FD228
@@ -3604,6 +3618,8 @@
 #define lib_state_set_field_2C func_L39_005044B0
 #define lib_state_set_field_34 func_L39_005044D8
 #define lib_state_set_field_38 func_L39_00504500
+#define evp_encode_ctx_new func_L39_00504528
+#define evp_encode_ctx_free func_L39_00504588
 #define EVP_DecodeInit func_L39_005045A8
 #define EVP_DecodeUpdate func_L39_005045C0
 #define EVP_DecodeBlock func_L39_005047E8
@@ -3630,11 +3646,14 @@
 #define RSA_padding_check_SSLv23 func_L39_00505508
 #define asn1_encode_digest_info func_L39_00505620
 #define call_with_default_method func_L39_00505718
+#define crypto_record_18_new func_L39_00505780
 #define crypto_attr_copy_with_flags func_L39_005057D0
 #define items_data_compact func_L39_00505838
 #define trace_min_site func_L39_00505980
 #define rsa_new_from_method func_L39_005059C0
 #define d2i_RSAPublicKey func_L39_00505AE8
+#define bio_fd_should_retry func_L39_00505BC8
+#define bio_sock_non_fatal_error func_L39_00505C08
 #define sk_delete_ptr func_L39_00505C60
 #define stack_find_by_name func_L39_00505CC0
 #define X509_LOOKUP_new func_L39_00505D50
@@ -3743,6 +3762,7 @@
 #define i2d_ASN1_bytes func_L39_0050A098
 #define d2i_ASN1_bytes func_L39_0050A178
 #define asn1_collate_primitive func_L39_0050A3C8
+#define d2i_asn1_printablestring func_L39_0050A580
 #define asn1_check_infinite_end func_L39_0050A5A0
 #define ASN1_STRING_cmp func_L39_0050A5E8
 #define i2d_X509_NAME_ENTRY func_L39_0050A648
@@ -4007,6 +4027,8 @@
 #define utf8_to_charset func_L39_00595848
 #define text_to_utf8_n func_L39_005958A0
 #define text_from_utf8_n func_L39_005958F8
+#define mp_menu_state_set func_L39_00598770
+#define mp_leave_state_get func_L39_0059A1F0
 #define mp_local_profile_reapply func_L39_0059A638
 #define mp_local_profile_assign func_L39_0059A660
 #define mp_service_start func_L39_0059D8F0
@@ -4033,6 +4055,7 @@
 #define mp_gui_element_call_s32x2_b func_L39_00611E50
 #define gui_slot_release_mp func_L39_006121B0
 #define config_array_set func_L39_00672470
+#define sce_sif_exit_rpc func_L39_00672800
 #define mp_overlay_screens_hide func_L39_006774C8
 #define ascii_to_charset_inplace func_L39_0067A788
 #define mp_dnas_resolve_hosts_thread func_L39_0067A7E0
@@ -4689,6 +4712,7 @@
 #define mp_city_swap_names func_L39_006BE580
 #define mp_city_swap_accounts func_L39_006BE598
 #define mp_city_swap_players func_L39_006BE5B0
+#define mp_staging_init func_L39_006BE7E0
 #define mp_staging_destroy func_L39_006C0F10
 #define mp_staging_open func_L39_006C0F38
 #define mp_staging_close func_L39_006C16F0

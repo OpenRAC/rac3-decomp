@@ -3,47 +3,15 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_23.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vu0.h"
+#include "structs/holostar_studios_clank_records.h"
+#include "structs/globals_gameplay.h"
 
 
-typedef struct {
-    u8 pad_0[0x80];
-    Vec4f pos;
-    u8 pad_90[0x60];
-    Vec4f intended_vel;
-    u8 pad_100[0x10];
-    Vec4f vel;
-    u8 pad_120[0xBC];
-    s16 timer_1fc;
-    u8 pad_1DE[0x3E];
-    s16 x21C;
-    u8 pad_21E[0x16];
-    s32 giant_clank;
-    u8 pad_238[0x3F6];
-    s16 x62E;
-    u8 pad_630[0x34];
-    struct MobyHit *x664;
-    u8 pad_668[0xE11];
-    u8 walk_slow_flag;
-    u8 pad_147A[0x236];
-    s32 camera_mode;
-    u8 pad_16B4[0x3D0];
-    s32 x1A84;
-    u8 pad_1A88[0xB38];
-    struct Moby *body_moby;
-    s32 state;
-    u8 pad_25C8[0x4];
-    s32 state_type;
-    u8 pad_25D0[0x14];
-    u8 body_kind;
-    u8 pad_25E5[0x223];
-    struct Moby *x2808;
-    u8 pad_280C[0x44];
-    s32 health;
-} HeroHitViewHolostar;
-extern HeroHitViewHolostar hero;
+extern struct Hero hero;
 
 extern s32 game_mode_current_splitters;
 extern struct MobyHit moby_hit_records[];
@@ -87,13 +55,13 @@ s32 hero_handle_hit(s32 arg) {
     if (hero.state == 0x31) {
         return 0;
     }
-    if (hero.timer_1fc != 0) {
+    if (hero.invulnerable_frames != 0) {
         return 0;
     }
     if (game_mode_current_splitters != 0) {
         return 0;
     }
-    hero.x2808 = 0;
+    hero.attacker = 0;
     if (hero.body_moby->hit == 0xFF) {
         return 0;
     }
@@ -124,7 +92,7 @@ s32 hero_handle_hit(s32 arg) {
     }
     if ((hit->flags & 0x20000000) && hero.body_kind == 0) {
         {
-            s32 k = *(s16 *)(player_bolts + 0x40);
+            s32 k = ((struct PlayerBolts *)player_bolts)->worn_armor;
             if (k >= 5) {
                 k = 4;
             }
@@ -134,17 +102,17 @@ s32 hero_handle_hit(s32 arg) {
             hit->damage = hit->damage / hero_armor_damage_factor(k);
         }
     }
-    hero.x2808 = hit->attacker;
+    hero.attacker = hit->attacker;
     if (hero.state_type == 0xF) {
-        hero.x664 = hit;
-        hero.x62E = 1;
+        hero.pending_hit = hit;
+        hero.grind_hit = 1;
         return 0;
     }
     if (hero.body_kind == 2) {
-        s32 hp = hero.x1A84 - (s32)hit->damage;
-        hero.x1A84 = hp;
+        s32 hp = hero.vehicle_health - (s32)hit->damage;
+        hero.vehicle_health = hp;
         if (hp < 0) {
-            hero.x1A84 = 0;
+            hero.vehicle_health = 0;
         }
     }
     if (arg != 0) {
@@ -162,7 +130,7 @@ s32 hero_handle_hit(s32 arg) {
     }
     switch (hero.body_kind) {
     case 0:
-        attacker = hero.x2808;
+        attacker = hero.attacker;
         if (attacker != 0) {
             oclass = attacker->oclass;
             if (oclass == 0x4EB || oclass == 0x558 || oclass == 0x1C5F) {
@@ -171,7 +139,7 @@ s32 hero_handle_hit(s32 arg) {
             }
         }
         if ((hero.state == 1 || hero.state == 0x1D ||
-             hero.camera_mode == 2) && !(hit->flags & 8)) {
+             hero.look_cam_mode == 2) && !(hit->flags & 8)) {
             queued_hit = damage_queue_get(hero.body_moby, 1, 0);
             if (queued_hit != 0) {
                 hero_damage((s32)queued_hit->damage);
@@ -181,9 +149,9 @@ s32 hero_handle_hit(s32 arg) {
             } else {
                 rumble_start_id(0x12, 0);
             }
-            hero.timer_1fc = 0x40;
-            if (hero.x21C == 0) {
-                hero.x21C = 0xF;
+            hero.invulnerable_frames = 0x40;
+            if (hero.unk_21C == 0) {
+                hero.unk_21C = 0xF;
             }
             hero_play_sound(0x14, 0);
             return 0;
@@ -211,7 +179,7 @@ s32 hero_handle_hit(s32 arg) {
         hero_adjust_knockback(&knockback, full_momentum, 0.0600000024f, 0.0600000024f);
         break;
     case 2:
-        if ((hit->flags & 4) || hero.x1A84 <= 0) {
+        if ((hit->flags & 4) || hero.vehicle_health <= 0) {
             hero_change_state_holostar_clank(0x5D, 1);
             charge_shot_cancel((s32)hero.body_moby);
             vec_scale(&knockback, &knockback, 0.114000008f);
@@ -226,14 +194,14 @@ s32 hero_handle_hit(s32 arg) {
     }
     vec_add_ba(&hero.intended_vel, &hero.intended_vel, &knockback);
     vec_add_ba(&hero.vel, &hero.vel, &knockback);
-    } else if (hero.timer_1fc == 0) {
+    } else if (hero.invulnerable_frames == 0) {
         queued_hit = damage_queue_get(hero.body_moby, 1, 0);
         if (queued_hit != 0) {
             hero_damage((s32)queued_hit->damage);
         } else {
             hero_damage(1);
         }
-        hero.timer_1fc = 0x40;
+        hero.invulnerable_frames = 0x40;
     }
     return 1;
 }

@@ -4,10 +4,16 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_28.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/aquatos_sewers_records.h"
+#include "structs/aquatos_records.h"
+#include "pvars/aquatos_sewers.h"
 
-typedef int q_0039F2C0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0039F2C0;
+/* KEPT: these accesses go through a type of their own; the named field moves instructions. */
+#define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
+
 
 /* localdecomp:start func_L28_0039F2C0 */
 extern f32 amoeboid_large_walk_speed;
@@ -131,13 +137,12 @@ __asm__(".extern D_L28_001DE13C, 4");
 extern u8 *moby_table_base_aquatos_sewers;
 __asm__(".extern D_L28_001DEC9C, 16");
 extern s32 level_frame_count;
-extern s32 coll_hit_moby[];
 extern u8 *D_001A73E8[];
-extern u8 hero[];
+extern struct Hero hero;
 
-extern s32 amoeboid_large_take_hit(u8 *);
-extern void amoeboid_large_split(u8 *);
-extern void amoeboid_large_tick(u8 *);
+extern s32 amoeboid_large_take_hit(struct Moby *);
+extern void amoeboid_large_split(struct Moby *);
+extern void amoeboid_large_tick(struct Moby *);
 extern void moby_remove(void *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
@@ -161,13 +166,11 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern f32 moby_anim_frame_number(void *);
 extern void ball_damage_pushed_at_joint(u8 *, s32, f32, s32, f32, f32, s32, s32, s32);
-extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern s32 enemy_knockback_update(void *, void *);
 extern void moby_sounds_stop(void *, s32);
-extern void ball_damage_pushed(u8 *, void *, s32, s32, s32, s32, f32, f32, f32);
 extern void vec_jitter(void *, f32);
 extern s32 colour_lerp(f32, u32, u32);
-extern void func_L01_004739D8(void *, void *, s32, s32, s16, u8, f32);
+extern void particle_spawn_cold_splash(void *, void *, s32, s32, s16, u8, f32);
 extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Returns the smaller of two floats. */
@@ -180,14 +183,9 @@ static inline f32 fmin2_0039F2C0(f32 a, f32 b) {
     return a < b ? a : b;
 }
 #define FRAMES(x) (((x) * 5 + 2) / 6)
-#define U8(p, o) (((struct { u8 _p[o]; u8 v; } *)(p))->v)
-#define U16(p, o) (((struct { u8 _p[o]; u16 v; } *)(p))->v)
-#define S16(p, o) (((struct { u8 _p[o]; s16 v; } *)(p))->v)
-#define S32(p, o) (((struct { u8 _p[o]; s32 v; } *)(p))->v)
-#define F32(p, o) (((struct { u8 _p[o]; f32 v; } *)(p))->v)
 
 #define BURST_0039F2C0(Pv, Pa, Pb, Pc, Pn)                                                              \
-    (Pv) = *(V4_0039F2C0 *)(self + 0xE0);                                                               \
+    (Pv) = ((struct Moby *)self)->matrix[2];                                                          \
     for (n8 = 0; n8 < D_L28_001DE080; n8++) {                                                           \
         f32 ang, r, z, s, g;                                                                            \
         s32 c1, c2;                                                                                     \
@@ -223,13 +221,13 @@ static inline f32 fmin2_0039F2C0(f32 a, f32 b) {
    particles, 9 bursting. On bursting it splits into two medium ones. Knocked back onto a steep
    surface it sprays particles, hides and goes back to state 2. */
 void amoeboid_large_update(u8 *self) {
-    V4_0039F2C0 v;
-    V4_0039F2C0 a;
-    V4_0039F2C0 b;
-    V4_0039F2C0 c;
-    V4_0039F2C0 n;
-    V4_0039F2C0 burst_temp;
-    u8 *pvars = *(u8 **)(self + 0x68);
+    vu0_v4 v;
+    vu0_v4 a;
+    vu0_v4 b;
+    vu0_v4 c;
+    vu0_v4 n;
+    vu0_v4 burst_temp;
+    struct HeroTransitionsAquatosRec *pvars = ((struct AmoeboidLargeSelf *)self)->pvars;
     u8 *linked;
     s32 linked_index;
     s32 i, j, k, step, knockback_flags;
@@ -243,13 +241,13 @@ void amoeboid_large_update(u8 *self) {
 
     /* a, b and c are scratch vectors; in the particle loops a is the position and b and c the
        start and end velocities. */
-    switch (self[0x20]) {
+    switch (((struct AmoeboidLargeSelf *)self)->state) {
     case 1:
-        if (S32(pvars, 0x2FC) == 2) {
+        if (pvars->unk_2FC == 2) {
             moby_set_state(self, 2, -1);
             break;
         }
-        linked_index = S32(pvars, 0x2F0);
+        linked_index = pvars->linked_index2;
         if (linked_index != -1) {
             linked = moby_table_base_aquatos_sewers + (linked_index << 8);
             if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
@@ -258,15 +256,15 @@ void amoeboid_large_update(u8 *self) {
                     break;
                 }
             }
-        } else if (S32(pvars, 0x2F8) != linked_index) {
-            linked = moby_table_base_aquatos_sewers + (S32(pvars, 0x2F8) << 8);
+        } else if (pvars->unk_2F8 != linked_index) {
+            linked = moby_table_base_aquatos_sewers + (pvars->unk_2F8 << 8);
             if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
                 if (rand_below(0x32) == 0) {
                     moby_set_state(self, 2, -1);
                     break;
                 }
             }
-        } else if (S16(pvars, 0x234) == 1) {
+        } else if (pvars->unk_234 == 1) {
             if (rand_below(0x32) == 0) {
                 moby_set_state(self, 2, -1);
                 break;
@@ -275,149 +273,149 @@ void amoeboid_large_update(u8 *self) {
         break;
     case 2:
         if (moby_state_entered(self) != 0) {
-            u8 *class_data = *(u8 **)(self + 0x24);
-            U16(self, 0x34) &= ~0x41;
-            U16(self, 0x34) |= U16(class_data, 0x44) & 0x1000;
-            S32(self, 0x98) = S32(class_data, 0x10);
-            if (self[0x43] != 2) {
+            struct MobyClass *class_data = ((struct AmoeboidLargeSelf *)self)->class_data;
+            ((struct AmoeboidLargeSelf *)self)->unk_34 &= ~0x41;
+            ((struct AmoeboidLargeSelf *)self)->unk_34 |= class_data->mode_flags & 0x1000;
+            ((struct AmoeboidLargeSelf *)self)->collision = class_data->collision;
+            if (((struct AmoeboidLargeSelf *)self)->unk_43 != 2) {
                 moby_anim_blend(self, 2, 0, 8);
             }
-            S16(pvars, 0x36) = 0x21;
-            S32(self, 0xE0) = 0;
-            S32(self, 0xE4) = 0;
-            F32(self, 0xE8) = 1.0f;
-            F32(self, 0xC0) = 1.0f;
-            S32(self, 0xC4) = 0;
-            S32(self, 0xC8) = 0;
-            vec_sub_ba(&v, pvars + 0x220, self + 0x10);
+            pvars->unk_36 = 0x21;
+            *(s32 *)&((struct Moby *)self)->matrix[2].x = 0;
+            *(s32 *)&((struct Moby *)self)->matrix[2].y = 0;
+            ((struct AmoeboidLargeSelf *)self)->unk_E0.z = 1.0f;
+            ((struct AmoeboidLargeSelf *)self)->unk_C0.x = 1.0f;
+            *(s32 *)&((struct Moby *)self)->matrix[0].y = 0;
+            *(s32 *)&((struct Moby *)self)->matrix[0].z = 0;
+            vec_sub_ba(&v, &pvars->unk_1DC[68], &((struct AmoeboidLargeSelf *)self)->goal);
             vec_set_length(&v, &v, 1.0f);
-            if (abs_asm(vec3_dot(&v, self + 0xE0) < 0.9f)) {
-                *(q_0039F2C0 *)(self + 0xC0) = *(q_0039F2C0 *)&v;
+            if (abs_asm(vec3_dot(&v, &((struct AmoeboidLargeSelf *)self)->unk_E0) < 0.9f)) {
+                ((struct AmoeboidLargeSelf *)self)->unk_C0 = v;
             }
-            vec3_cross(self + 0xD0, self + 0xE0, self + 0xC0);
-            vec_set_length(self + 0xD0, self + 0xD0, 1.0f);
-            vec3_cross(self + 0xC0, self + 0xD0, self + 0xE0);
-            vec_set_length(self + 0xC0, self + 0xC0, 1.0f);
-            F32(pvars, 0x308) = F32(self, 0x2C);
+            vec3_cross(&((struct AmoeboidLargeSelf *)self)->unk_D0[0], &((struct AmoeboidLargeSelf *)self)->unk_E0, &((struct AmoeboidLargeSelf *)self)->unk_C0);
+            vec_set_length(&((struct AmoeboidLargeSelf *)self)->unk_D0[0], &((struct AmoeboidLargeSelf *)self)->unk_D0[0], 1.0f);
+            vec3_cross(&((struct AmoeboidLargeSelf *)self)->unk_C0, &((struct AmoeboidLargeSelf *)self)->unk_D0[0], &((struct AmoeboidLargeSelf *)self)->unk_E0);
+            vec_set_length(&((struct AmoeboidLargeSelf *)self)->unk_C0, &((struct AmoeboidLargeSelf *)self)->unk_C0, 1.0f);
+            pvars->unk_308 = ((struct AmoeboidLargeSelf *)self)->unk_2C;
             moby_play_sound(6, 0, self);
         }
-        walker_frame_move_to(self, self + 0x10);
-        F32(self, 0x2C) = fmin2_0039F2C0(F32(pvars, 0x308) * (f32)U16(self, 0x96) / 25.0f, F32(pvars, 0x308));
-        if (self[0x60] & 2) {
+        walker_frame_move_to(self, &((struct AmoeboidLargeSelf *)self)->goal);
+        ((struct AmoeboidLargeSelf *)self)->unk_2C = fmin2_0039F2C0(pvars->unk_308 * (f32)((struct AmoeboidLargeSelf *)self)->unk_96 / 25.0f, pvars->unk_308);
+        if (((struct AmoeboidLargeSelf *)self)->unk_60 & 2) {
             moby_set_state(self, 3, -1);
-            if (self[0x43] != 1) {
+            if (((struct AmoeboidLargeSelf *)self)->unk_43 != 1) {
                 moby_anim_blend(self, 1, 0, 8);
             }
-            F32(self, 0x2C) = F32(pvars, 0x308);
+            ((struct AmoeboidLargeSelf *)self)->unk_2C = pvars->unk_308;
         }
         break;
     case 3:
         if (moby_state_entered(self) != 0) {
-            if (self[0x42] != 1 && self[0x43] != 1) {
+            if (((struct AmoeboidLargeSelf *)self)->unk_42 != 1 && ((struct AmoeboidLargeSelf *)self)->unk_43 != 1) {
                 moby_anim_blend(self, 1, 0, 8);
             }
         }
-        walker_frame_move_to(self, self + 0x10);
-        if (S16(pvars, 0x234) == 1 && (rand_below(0x32) == 0 || U16(self, 0x96) > 0x32)) {
+        walker_frame_move_to(self, &((struct AmoeboidLargeSelf *)self)->goal);
+        if (pvars->unk_234 == 1 && (rand_below(0x32) == 0 || ((struct AmoeboidLargeSelf *)self)->unk_96 > 0x32)) {
             moby_set_state(self, 6, -1);
             break;
         }
-        if (S32(pvars, 0x300) != 0 && (rand_below(0x19) == 0 || U16(self, 0x96) > 0x19)) {
+        if (pvars->unk_300 != 0 && (rand_below(0x19) == 0 || ((struct AmoeboidLargeSelf *)self)->unk_96 > 0x19)) {
             moby_set_state(self, 5, -1);
-            S32(pvars, 0x300) = 0;
+            pvars->unk_300 = 0;
         }
         break;
     case 4:
         if (moby_state_entered(self) != 0) {
             f32 wander_angle, wander_radius;
-            if (self[0x42] != 0 && self[0x43] != 0) {
+            if (((struct AmoeboidLargeSelf *)self)->unk_42 != 0 && ((struct AmoeboidLargeSelf *)self)->unk_43 != 0) {
                 moby_anim_blend(self, 0, 0, 8);
             }
             wander_angle = rand_angle();
             wander_radius = rand_range(4.0f, 8.0f);
-            qzero(pvars + 0x2E0);
-            F32(pvars, 0x2E0) = fast_cos(wander_angle) * wander_radius;
-            F32(pvars, 0x2E4) = fast_sin(wander_angle) * wander_radius;
-            vec_add_ab(pvars + 0x2E0, pvars + 0x2E0, pvars + 0x2D0);
+            qzero(&pvars->unk_2E0);
+            pvars->unk_2E0 = fast_cos(wander_angle) * wander_radius;
+            pvars->unk_2E4 = fast_sin(wander_angle) * wander_radius;
+            vec_add_ab(&pvars->unk_2E0, &pvars->unk_2E0, &pvars->unk_236[154]);
             walker_set_params(self, amoeboid_large_walk_accel * 0.5f * 0.00040000002f, amoeboid_large_walk_speed * 0.5f * 0.020000001f,
                               0.010053097f, 0.25132743f);
         }
-        vec_set_length(&a, self + 0xC0, 3.0f);
-        vec_add_ba(&v, self + 0x10, &a);
+        vec_set_length(&a, &((struct AmoeboidLargeSelf *)self)->unk_C0, 3.0f);
+        vec_add_ba(&v, &((struct AmoeboidLargeSelf *)self)->goal, &a);
         walker_frame_move_to(self, &v);
-        heading = fast_atan2(F32(pvars, 0x2E0) - F32(self, 0x10), F32(pvars, 0x2E4) - F32(self, 0x14));
-        if (angle_between(F32(self, 0xF8), heading) > 0.17453292f) {
-            vec_rotate_axis(self + 0xC0, self + 0xC0, self + 0xE0, 0.09075713f);
-            vec_rotate_axis(self + 0xD0, self + 0xD0, self + 0xE0, 0.09075713f);
-            F32(self, 0xF8) = fast_atan2(F32(self, 0xC0), F32(self, 0xC4));
+        heading = fast_atan2(pvars->unk_2E0 - ((struct AmoeboidLargeSelf *)self)->goal.x, pvars->unk_2E4 - ((struct AmoeboidLargeSelf *)self)->goal.y);
+        if (angle_between(((struct AmoeboidLargeSelf *)self)->angle, heading) > 0.17453292f) {
+            vec_rotate_axis(&((struct AmoeboidLargeSelf *)self)->unk_C0, &((struct AmoeboidLargeSelf *)self)->unk_C0, &((struct AmoeboidLargeSelf *)self)->unk_E0, 0.09075713f);
+            vec_rotate_axis(&((struct AmoeboidLargeSelf *)self)->unk_D0[0], &((struct AmoeboidLargeSelf *)self)->unk_D0[0], &((struct AmoeboidLargeSelf *)self)->unk_E0, 0.09075713f);
+            ((struct AmoeboidLargeSelf *)self)->angle = fast_atan2(((struct AmoeboidLargeSelf *)self)->unk_C0.x, ((struct AmoeboidLargeSelf *)self)->unk_C0.y);
         }
-        if (vec_distance_xy(self + 0x10, pvars + 0x2E0) < 0.75f) {
+        if (vec_distance_xy(&((struct AmoeboidLargeSelf *)self)->goal, &pvars->unk_2E0) < 0.75f) {
             moby_set_state(self, 4, -1);
         }
-        if (S16(pvars, 0x234) == 1 || FRAMES(amoeboid_large_wander_time_limit) < U16(self, 0x96)) {
+        if (pvars->unk_234 == 1 || FRAMES(amoeboid_large_wander_time_limit) < ((struct AmoeboidLargeSelf *)self)->unk_96) {
             moby_set_state(self, 3, -1);
         }
         break;
     case 5:
         if (moby_state_entered(self) != 0) {
-            if (self[0x42] != 1 && self[0x43] != 1) {
+            if (((struct AmoeboidLargeSelf *)self)->unk_42 != 1 && ((struct AmoeboidLargeSelf *)self)->unk_43 != 1) {
                 moby_anim_blend(self, 1, 0, 8);
             }
         }
-        walker_frame_move_to(self, self + 0x10);
-        if (S16(pvars, 0x234) == 1) {
+        walker_frame_move_to(self, &((struct AmoeboidLargeSelf *)self)->goal);
+        if (pvars->unk_234 == 1) {
             moby_set_state(self, 6, -1);
             break;
         }
-        if (FRAMES(amoeboid_large_alert_pause_time) < U16(self, 0x96) && rand_below(0x53) == 0) {
+        if (FRAMES(amoeboid_large_alert_pause_time) < ((struct AmoeboidLargeSelf *)self)->unk_96 && rand_below(0x53) == 0) {
             moby_set_state(self, 3, -1);
         }
         break;
     case 6:
         if (moby_state_entered(self) != 0) {
-            if (self[0x43] != 0) {
+            if (((struct AmoeboidLargeSelf *)self)->unk_43 != 0) {
                 moby_anim_blend(self, 0, 0, 8);
             }
-            self[0xBC] = 0;
+            ((struct AmoeboidLargeSelf *)self)->unk_BC = 0;
             walker_set_params(self, amoeboid_large_walk_accel * 0.00040000002f, amoeboid_large_walk_speed * 0.020000001f, 0.010053097f,
                               0.25132743f);
         }
-        if (self[0xBC] == 0) {
-            walker_frame_move_to(self, pvars + 0x220);
-            F32(self, 0xF8) = fast_atan2(F32(self, 0xC0), F32(self, 0xC4));
+        if (((struct AmoeboidLargeSelf *)self)->unk_BC == 0) {
+            walker_frame_move_to(self, &pvars->unk_1DC[68]);
+            ((struct AmoeboidLargeSelf *)self)->angle = fast_atan2(((struct AmoeboidLargeSelf *)self)->unk_C0.x, ((struct AmoeboidLargeSelf *)self)->unk_C0.y);
             if (rand_below(FRAMES(amoeboid_large_lunge_give_up_odds)) == 0) {
                 moby_set_state(self, 7, -1);
             }
-            vec_sub_ba(&v, pvars + 0x220, self + 0x10);
+            vec_sub_ba(&v, &pvars->unk_1DC[68], &((struct AmoeboidLargeSelf *)self)->goal);
             vec_set_length(&v, &v, 1.0f);
-            facing_dot = vec3_dot(&v, self + 0xC0);
-            if (vec_distance_xy(self + 0x10, pvars + 0x220) < amoeboid_large_lunge_range && amoeboid_large_lunge_min_facing < facing_dot) {
-                self[0xBC] = 1;
-                if (self[0x43] != 4) {
+            facing_dot = vec3_dot(&v, &((struct AmoeboidLargeSelf *)self)->unk_C0);
+            if (vec_distance_xy(&((struct AmoeboidLargeSelf *)self)->goal, &pvars->unk_1DC[68]) < amoeboid_large_lunge_range && amoeboid_large_lunge_min_facing < facing_dot) {
+                ((struct AmoeboidLargeSelf *)self)->unk_BC = 1;
+                if (((struct AmoeboidLargeSelf *)self)->unk_43 != 4) {
                     moby_anim_blend(self, 4, 0, 8);
                 }
                 walker_set_params(self, amoeboid_large_lunge_accel * 0.00040000002f, amoeboid_large_lunge_speed * 0.020000001f,
                                   0.010053097f, 0.25132743f);
             }
-        } else if (self[0xBC] == 1) {
-            if (moby_anim_frame_number(self) > 11.0f && moby_anim_frame_number(self) < 18.0f && self[0x42] == 4 &&
-                vec_distance_xy(self + 0x10, pvars + 0x220) > 1.75f) {
-                saved_a4 = F32(pvars, 0xA4);
-                S32(pvars, 0xA4) = 0;
+        } else if (((struct AmoeboidLargeSelf *)self)->unk_BC == 1) {
+            if (moby_anim_frame_number(self) > 11.0f && moby_anim_frame_number(self) < 18.0f && ((struct AmoeboidLargeSelf *)self)->unk_42 == 4 &&
+                vec_distance_xy(&((struct AmoeboidLargeSelf *)self)->goal, &pvars->unk_1DC[68]) > 1.75f) {
+                saved_a4 = pvars->unk_A4;
+                FLD((pvars), s32, 0xA4) = 0;
                 for (step = 0; step < amoeboid_large_lunge_substeps; step++) {
-                    vec_sub_ba(&v, pvars + 0x220, self + 0x10);
+                    vec_sub_ba(&v, &pvars->unk_1DC[68], &((struct AmoeboidLargeSelf *)self)->goal);
                     vec_scale(&v, &v, 1.0f / (f32)amoeboid_large_lunge_substeps);
-                    vec_add_ba(&a, self + 0x10, &v);
+                    vec_add_ba(&a, &((struct AmoeboidLargeSelf *)self)->goal, &v);
                     walker_frame_move_to(self, &a);
-                    S32(pvars, 0x12C) = level_frame_count - 1;
+                    pvars->unk_12C = level_frame_count - 1;
                 }
-                F32(pvars, 0xA4) = saved_a4;
+                pvars->unk_A4 = saved_a4;
                 {
-                    u8 *hero_data = hero;
-                    ball_damage_pushed_at_joint(self, 0, 1.1f, S32(pvars, 0x230) == S32(hero_data, 0x25C0) ? 1 : 0x10001, 9.0f, 1.5f, 0, 1, 0);
+                    struct Hero *hero_data = &hero;
+                    ball_damage_pushed_at_joint(self, 0, 1.1f, pvars->unk_230 == hero_data->body_moby ? 1 : 0x10001, 9.0f, 1.5f, 0, 1, 0);
                 }
             }
-            if (self[0x60] & 2) {
+            if (((struct AmoeboidLargeSelf *)self)->unk_60 & 2) {
                 if (D_001A73E8[0] == self) {
                     moby_set_state(self, 7, -1);
                 } else {
@@ -425,22 +423,22 @@ void amoeboid_large_update(u8 *self) {
                 }
             }
         }
-        if (S16(pvars, 0x234) != 1) {
+        if (pvars->unk_234 != 1) {
             moby_set_state(self, 4, -1);
         }
         break;
     case 7:
-        if (moby_state_entered(self) != 0 && self[0x43] != 3) {
+        if (moby_state_entered(self) != 0 && ((struct AmoeboidLargeSelf *)self)->unk_43 != 3) {
             moby_anim_blend(self, 3, 0, 5);
         }
-        walker_frame_move_to(self, self + 0x10);
-        if (self[0x60] & 2) {
-            moby_set_state(self, self[0x94], -1);
+        walker_frame_move_to(self, &((struct AmoeboidLargeSelf *)self)->goal);
+        if (((struct AmoeboidLargeSelf *)self)->unk_60 & 2) {
+            moby_set_state(self, ((struct AmoeboidLargeSelf *)self)->state2, -1);
         }
         break;
     case 8:
         if (moby_state_entered(self) != 0) {
-            if (self[0x43] != 5) {
+            if (((struct AmoeboidLargeSelf *)self)->unk_43 != 5) {
                 moby_anim_blend(self, 5, 0, 2);
             }
             {
@@ -448,21 +446,21 @@ void amoeboid_large_update(u8 *self) {
                 BURST_0039F2C0(v, a, b, c, n);
             }
         }
-        knockback_flags = enemy_knockback_update(self, pvars + 0x160);
-        if ((knockback_flags & 1) || F32(pvars, 0x30) <= 0.0f) {
+        knockback_flags = enemy_knockback_update(self, &pvars->unk_130[48]);
+        if ((knockback_flags & 1) || pvars->unk_30 <= 0.0f) {
             moby_set_state(self, 9, -1);
             break;
         }
         if (knockback_flags & 2) {
-            *(q_0039F2C0 *)&v = 0;
+            *(vu0_q *)&v = 0;
             v.z = 1.0f;
-            if (vec3_dot(self + 0xE0, &v) < 0.7f) {
+            if (vec3_dot(&((struct AmoeboidLargeSelf *)self)->unk_E0, &v) < 0.7f) {
                 {
                     s32 n8;
                     BURST_0039F2C0(a, b, c, n, burst_temp);
                 }
-                S32(self, 0x98) = 0;
-                U16(self, 0x34) = (U16(self, 0x34) | 0x41) & ~0x1000;
+                ((struct AmoeboidLargeSelf *)self)->collision = 0;
+                ((struct AmoeboidLargeSelf *)self)->unk_34 = (((struct AmoeboidLargeSelf *)self)->unk_34 | 0x41) & ~0x1000;
                 moby_sounds_stop(self, 1);
                 moby_set_state(self, 2, 0);
             } else {
@@ -472,19 +470,19 @@ void amoeboid_large_update(u8 *self) {
         break;
     case 9:
         amoeboid_large_split(self);
-        v = *(V4_0039F2C0 *)(self + 0xE0);
+        v = ((struct AmoeboidLargeSelf *)self)->unk_E0;
         for (i = 0; i < amoeboid_large_splash_count; i++) {
             vec_set_length(&a, &v, rand_range(amoeboid_large_splash_speed_min, amoeboid_large_splash_speed_max) * 0.020000001f);
             vec_jitter(&a, amoeboid_large_splash_velocity_jitter * 0.020000001f);
             vec_set_length(&b, &v, amoeboid_large_splash_height);
-            vec_add_ab(&b, &b, self + 0x10);
+            vec_add_ab(&b, &b, &((struct AmoeboidLargeSelf *)self)->goal);
             vec_jitter(&b, amoeboid_large_splash_position_jitter);
             splash_size = rand_range(amoeboid_large_splash_size_min, amoeboid_large_splash_size_max) * 210000.0f;
-            func_L01_004739D8(&b, &a, amoeboid_large_splash_start_color, amoeboid_large_splash_end_color, FRAMES(rand_int(0x78, 0xF0)), 0, splash_size);
+            particle_spawn_cold_splash(&b, &a, amoeboid_large_splash_start_color, amoeboid_large_splash_end_color, FRAMES(rand_int(0x78, 0xF0)), 0, splash_size);
         }
         for (j = 0; j < amoeboid_large_burst_puff_count; j++) {
             f32 ang, r, z;
-            a = *(V4_0039F2C0 *)(self + 0x10);
+            a = ((struct AmoeboidLargeSelf *)self)->goal;
             vec_jitter(&a, amoeboid_large_burst_puff_spread);
             ang = rand_angle();
             r = rand_range(amoeboid_large_burst_speed_min, amoeboid_large_burst_speed_max);
@@ -520,48 +518,46 @@ void amoeboid_large_update(u8 *self) {
 
 /* localdecomp:start func_L28_003A0708 */
 extern s32 amoeboid_large_init(void *);
-extern void moby_remove(void *);
-extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
-extern void amoeboid_large_alert_group(u8 *);
+extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
+extern void amoeboid_large_alert_group(struct Moby *);
 extern s32 enemy_infection_update(void *, void *, s32);
-extern void amoeboid_large_split(u8 *);
 extern void enemy_roster_add(void *, s32);
 extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 /* Hit and infection handling for the large amoeboid: runs the shared enemy hit reaction and
    alerts the group when hit, then infection, roster and target upkeep. Returns 1 if the caller
    should stop: the moby was removed or split here, or pvars +0x3E is 2. */
-s32 amoeboid_large_take_hit(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+s32 amoeboid_large_take_hit(struct Moby *moby) {
+    struct AmoeboidLargeTakeHitVars *pvars = moby->pvar;
     s32 state;
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         if (amoeboid_large_init(moby) != 0) return 1;
     }
-    if (*(f32 *)(moby + 0x18) < *(f32 *)(pvars + 0x2D8) - 200.0f) {
+    if (moby->position.z < pvars->unk_2D8 - 200.0f) {
         moby_remove(moby);
         return 1;
     }
-    if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0) != 0) amoeboid_large_alert_group(moby);
-    enemy_infection_update(moby, pvars + 0x30, 0);
-    if (pvars[0x5E] != 0) {
+    if (enemy_take_hit(moby, &pvars->unk_60[256], 0, 0, 0) != 0) amoeboid_large_alert_group(moby);
+    enemy_infection_update(moby, &pvars->unk_00[48], 0);
+    if (pvars->unk_5E != 0) {
         amoeboid_large_split(moby);
         return 1;
     }
-    if (pvars[0x3E] == 2) return 1;
-    if (pvars[0x5F] != 0) {
+    if (pvars->unk_3E == 2) return 1;
+    if (pvars->unk_5F != 0) {
         enemy_roster_add(moby, 5);
-        state = moby[0x20];
+        state = moby->state;
         if ((u32)(state - 3) < 2 || state == 1) {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
+            enemy_find_target(moby, pvars->zone, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale, 10.0f, 1.0f);
         } else {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
+            enemy_find_target(moby, pvars->zone2, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale2, 10.0f, 1.0f);
         }
     } else {
         enemy_roster_add(moby, 3);
-        state = moby[0x20];
+        state = moby->state;
         if ((u32)(state - 3) < 2 || state == 1) {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
+            enemy_find_target(moby, pvars->zone, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale, 10.0f, 1.0f);
         } else {
-            enemy_find_target(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
+            enemy_find_target(moby, pvars->zone2, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale2, 10.0f, 1.0f);
         }
     }
     return 0;
@@ -569,70 +565,63 @@ s32 amoeboid_large_take_hit(u8 *moby) {
 /* localdecomp:end func_L28_003A0708 */
 
 /* localdecomp:start func_L28_003A0930 */
-typedef int u128_003A0930 __attribute__((mode(TI)));
-extern f32 amoeboid_large_walk_speed;
-extern f32 amoeboid_large_walk_accel;
 extern u8 D_L28_001DE070;
 __asm__(".extern D_L28_001DE040, 4");
 __asm__(".extern D_L28_001DE044, 4");
 __asm__(".extern D_L28_001DE070, 1");
-extern void walker_set_params(void *, f32, f32, f32, f32);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_anim_blend(void *, s32, s32, s32);
-extern void moby_sounds_stop(void *, s32);
 extern void refresh_moby_spatial_bounds_from_basis(void *);
 /* Sets up a large amoeboid: saves its home position, movement and collision settings and 10
    health (unless already set), and starts it idle (state 3), or hidden and dormant (state 1) if
    it is waiting on linked mobys. Returns 0. */
 s32 amoeboid_large_init(void *self) {
-    u8 *moby = self;
+    struct Moby *moby = self;
     f32 walk_accel, walk_speed;
-    u8 *pvars = *(u8 **)(moby + 0x68);
-    *(u128_003A0930 *)(pvars + 0x2D0) = *(u128_003A0930 *)(moby + 0x10);
-    if (*(s16 *)(moby + 0xB2) == 0) {
-        *(s32 *)(pvars + 0x2F0) = -1;
-        *(s32 *)(pvars + 0x2F8) = -1;
+    struct AmoeboidLargeVars2 *pvars = moby->pvar;
+    pvars->position = moby->position;
+    if ((s16)moby->uid == 0) {
+        pvars->unk_2F0 = -1;
+        pvars->unk_2F8 = -1;
     }
-    moby[0x23] = 0x70;
-    *(u16 *)(moby + 0x34) |= 0x2100;
-    *(s32 *)(moby + 0xB8) = 0;
-    pvars[0x170] = 8;
-    pvars[0x1DB] = 0xFF;
-    pvars[0x1A8] = 1;
-    pvars[0x1D7] = 1;
-    pvars[0x1D8] = 0;
-    pvars[0x1D9] = 0;
-    pvars[0x1DA] = 0;
+    moby->opacity = 0x70;
+    moby->mode_flags |= 0x2100;
+    moby->parent = 0;
+    pvars->unk_170 = 8;
+    pvars->unk_1DB = 0xFF;
+    pvars->unk_1A8 = 1;
+    pvars->unk_1D7 = 1;
+    pvars->unk_1D8 = 0;
+    pvars->unk_1D9 = 0;
+    pvars->unk_1DA = 0;
     walk_accel = amoeboid_large_walk_accel * 0.00040000002f;
     walk_speed = amoeboid_large_walk_speed * 0.020000001f;
-    *(s32 *)(pvars + 0xA8) |= 5;
-    *(f32 *)(pvars + 0x190) = 0.5f;
-    *(f32 *)(pvars + 0x19C) = 0.15000001f;
-    *(f32 *)(pvars + 0x78) = 2.0f;
-    *(f32 *)(pvars + 0x194) = 0.5f;
-    *(f32 *)(pvars + 0x70) = 1.0f;
-    *(f32 *)(pvars + 0x74) = 0.15000001f;
-    *(f32 *)(pvars + 0x7C) = 2.0f;
-    *(f32 *)(pvars + 0x80) = 12.566371f;
-    *(f32 *)(pvars + 0xA0) = 0.34906584f;
-    *(f32 *)(pvars + 0x9C) = 0.00392f;
+    pvars->unk_A8 |= 5;
+    pvars->unk_190 = 0.5f;
+    pvars->unk_19C = 0.15000001f;
+    pvars->unk_78 = 2.0f;
+    pvars->unk_194 = 0.5f;
+    pvars->unk_70 = 1.0f;
+    pvars->unk_74 = 0.15000001f;
+    pvars->unk_7C = 2.0f;
+    pvars->unk_80 = 12.566371f;
+    pvars->unk_A0 = 0.34906584f;
+    pvars->unk_9C = 0.00392f;
     walker_set_params(moby, walk_accel, walk_speed, 0.010053097f, 0.25132743f);
-    pvars[0x58] = 0x14;
-    pvars[0x5A] = 0xE;
-    if (*(s16 *)(pvars + 0x34) == 0) {
-        *(s16 *)(pvars + 0x34) = 10;
-        *(f32 *)(pvars + 0x30) = 10.0f;
+    pvars->unk_58 = 0x14;
+    pvars->unk_5A = 0xE;
+    if (pvars->unk_34 == 0) {
+        pvars->unk_34 = 10;
+        pvars->unk_30 = 10.0f;
     }
-    *(f32 *)(pvars + 0x40) = 0.25f;
-    pvars[0x39] = D_L28_001DE070;
-    pvars[0x3E] = 1;
-    pvars[0x3F] = 0;
+    pvars->unk_40 = 0.25f;
+    pvars->unk_39 = D_L28_001DE070;
+    pvars->unk_3E = 1;
+    pvars->unk_3F = 0;
     moby_set_state(moby, 3, -1);
-    if (moby[0x43] != 1) moby_anim_blend(moby, 1, 0, 0);
-    if (*(s32 *)(pvars + 0x2F0) != -1 || *(unsigned long *)(pvars + 0x2F8) != 0xFFFFFFFFUL) {
+    if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 0);
+    if (pvars->unk_2F0 != -1 || *(unsigned long *)&pvars->unk_2F8 != 0xFFFFFFFFUL) {
         moby_set_state(moby, 1, -1);
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-        *(s32 *)(moby + 0x98) = 0;
+        moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
+        moby->collision = 0;
         moby_sounds_stop(moby, 1);
     }
     refresh_moby_spatial_bounds_from_basis(moby);
@@ -641,56 +630,53 @@ s32 amoeboid_large_init(void *self) {
 /* localdecomp:end func_L28_003A0930 */
 
 /* localdecomp:start func_L28_003A0B60 */
-extern s32 moby_play_sound(s32, s32, void *);
-extern u8 *moby_spawn(s32, s32);
-extern void moby_follow_parent(u8 *, u8 *);
-extern void moby_lights_from_hero(u8 *);
-extern void vec_set_length(void *, void *, f32);
+extern struct Moby *moby_spawn(s32, s32);
+extern void moby_follow_parent(struct Moby *, u8 *);
+extern void moby_lights_from_hero(struct Moby *);
 extern s32 amoeboid_medium_init(void *);
-extern void moby_killed(u8 *, s32, s32);
-typedef int q_003A0B60 __attribute__((mode(TI)));
+extern void moby_killed(struct Moby *, s32, s32);
 /* Spawns one medium amoeboid from a splitting one, offset `side` units sideways and a little
    upward, with the parent's orientation and target settings, and initializes it. */
-static __inline__ void spawn_003A0B60(u8 *self, u8 *pvars, f32 side, f32 up) {
+static __inline__ void spawn_003A0B60(struct Moby *self, struct Spawn003A0B60Vars *pvars, f32 side, f32 up) {
     vu0_v4 side_offset, up_offset;
-    u8 *piece;
-    u8 *piece_pvars;
+    struct Moby *piece;
+    struct Spawn003A0B60PiecePvars *piece_pvars;
     piece = moby_spawn(0x1B5E, 0x200);
     if (piece != 0) {
-        moby_follow_parent(piece, self);
-        *(u16 *)(piece + 0x34) |= 0x20;
+        moby_follow_parent(piece, (u8 *)self);
+        piece->mode_flags |= 0x20;
         moby_lights_from_hero(piece);
-        piece_pvars = *(u8 **)(piece + 0x68);
-        *(s32 *)(piece_pvars + 0x190) = *(s32 *)(pvars + 0x2C0);
-        *(s32 *)(piece_pvars + 0x198) = *(s32 *)(pvars + 0x2C8);
-        *(f32 *)(piece_pvars + 0x19C) = *(f32 *)(pvars + 0x2CC);
-        *(f32 *)(piece_pvars + 0x194) = *(f32 *)(pvars + 0x2C4);
-        *(u8 **)(piece_pvars + 0x1C) = piece_pvars + 0x70;
-        *(u8 **)(piece_pvars + 0xC) = piece_pvars + 0x160;
-        *(u8 **)(piece_pvars + 0x0) = piece_pvars + 0x30;
-        *(s16 *)(piece_pvars + 0x36) = 0x1E;
-        *(s32 *)(piece_pvars + 0x1CC) = 2;
-        vec_set_length(&side_offset, self + 0xD0, side);
-        vec_add_ab(piece + 0x10, &side_offset, self + 0x10);
-        vec_set_length(&up_offset, self + 0xE0, up);
-        vec_add_ab(piece + 0x10, &up_offset, piece + 0x10);
-        *(q_003A0B60 *)(piece + 0xC0) = *(q_003A0B60 *)(self + 0xC0);
-        *(q_003A0B60 *)(piece + 0xD0) = *(q_003A0B60 *)(self + 0xD0);
-        *(q_003A0B60 *)(piece + 0xE0) = *(q_003A0B60 *)(self + 0xE0);
-        *(s16 *)(piece + 0xB6) = 0xA;
+        piece_pvars = piece->pvar;
+        piece_pvars->unk_190 = pvars->unk_2C0;
+        piece_pvars->unk_198 = pvars->unk_2C8;
+        piece_pvars->unk_19C = pvars->unk_2CC;
+        piece_pvars->unk_194 = pvars->unk_2C4;
+        piece_pvars->unk_1C = piece_pvars->unk_70;
+        piece_pvars->unk_0C = piece_pvars->unk_160;
+        piece_pvars->unk_00 = piece_pvars->unk_30;
+        piece_pvars->unk_36 = 0x1E;
+        piece_pvars->unk_1CC = 2;
+        vec_set_length(&side_offset, &self->matrix[1], side);
+        vec_add_ab(&piece->position, &side_offset, &self->position);
+        vec_set_length(&up_offset, &self->matrix[2], up);
+        vec_add_ab(&piece->position, &up_offset, &piece->position);
+        piece->matrix[0] = self->matrix[0];
+        piece->matrix[1] = self->matrix[1];
+        piece->matrix[2] = self->matrix[2];
+        piece->xp = 0xA;
         amoeboid_medium_init(piece);
     }
 }
 /* Death of a large amoeboid: plays two sounds, spawns two medium ones to its left and right,
    records the kill and clears flag 0x20. */
-void amoeboid_large_split(u8 *self) {
-    u8 *pvars = *(u8 **)(self + 0x68);
+void amoeboid_large_split(struct Moby *self) {
+    u8 *pvars = self->pvar;
     moby_play_sound(0, 0, self);
     moby_play_sound(1, 0, self);
     spawn_003A0B60(self, pvars, 0.7f, 0.4f);
     spawn_003A0B60(self, pvars, -0.7f, 0.3f);
     moby_killed(self, 0, 3);
-    *(u16 *)(self + 0x34) &= 0xFFDF;
+    self->mode_flags &= 0xFFDF;
 }
 /* localdecomp:end func_L28_003A0B60 */
 
@@ -701,49 +687,62 @@ extern void splitter_small_glows_draw(void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
 extern f32 angle_add(f32, f32);
-extern f32 fast_sin(f32);
-extern s32 colour_lerp(f32, u32, u32);
-/* Per-frame upkeep of the large amoeboid: counts frames in the state (+0x96), probes the ground
-   when visible and within 32 units of the point at `camera_position` (probably the camera), queues
-   its extra draw callback unless dormant, and pulses its color. */
-void amoeboid_large_tick(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x30C];
+    /* 0x30C */ f32 unk_30C;
+} AmoeboidLargeUpdatePvars;
+
+/*
+ * Per-frame upkeep of the large amoeboid: counts frames in the state, probes the ground when
+ * visible and within 32 units of the point at `camera_position` (probably the camera), queues its
+ * extra draw callback unless dormant, and pulses its color.
+ */
+void amoeboid_large_tick(struct Moby *moby) {
+    AmoeboidLargeUpdatePvars *pvars = moby->pvar;
     f32 pulse_phase;
-    if (*(u16 *)(moby + 0x96) <= 0xFFFE) *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
-    if (moby[0x20] != 1 && moby[0x31] != 0) draw_callback2_add(splitter_small_glows_draw, moby);
-    if (moby[0x31] != 0) {
-        if (vec_distance_squared(camera_position, moby + 0x10) < 1024.0f) {
+    if (moby->state_time <= 0xFFFE) moby->state_time = moby->state_time + 1;
+    if (moby->state != 1 && moby->in_view != 0) draw_callback2_add(splitter_small_glows_draw, moby);
+    if (moby->in_view != 0) {
+        if (vec_distance_squared(camera_position, &moby->position) < 1024.0f) {
             moby_ground_probe(moby);
-            moby[0x6F] = 0x1E;
+            moby->shadow_range = 0x1E;
         }
     }
-    pulse_phase = angle_add(*(f32 *)(pvars + 0x30C), 0.15358898f);
-    *(f32 *)(pvars + 0x30C) = pulse_phase;
-    *(s32 *)(moby + 0x78) = colour_lerp((fast_sin(pulse_phase) + 1.0f) * 0.5f, 0x8000A0A0, 0x80005050);
+    pulse_phase = angle_add(pvars->unk_30C, 0.15358898f);
+    pvars->unk_30C = pulse_phase;
+    moby->glow_color = colour_lerp((fast_sin(pulse_phase) + 1.0f) * 0.5f, 0x8000A0A0, 0x80005050);
 }
 /* localdecomp:end func_L28_003A0DC0 */
 
 /* localdecomp:start func_L28_003A0EC0 */
 extern u16 *moby_group_table[];
-extern u8 *moby_table_base_aquatos_sewers;
 __asm__(".extern D_L28_001DEC9C, 16");
 extern s32 moby_group_count_aquatos_sewers;
 
-/* Walks the moby's group list (group number at +0x21) and sets the word at pvars +0x300 to 1 on
-   every listed moby with the same value at +0xAA (probably the same class), which sends an idle
-   large amoeboid to state 5 (probably alerting the group). */
-void amoeboid_large_alert_group(u8 *moby) {
+typedef struct {
+    /* 0x000 */ u8 pad_00[0x300];
+    /* 0x300 */ s32 unk_300;
+} AmoeboidLargeAlertGroupVars;
+
+
+/*
+ * Walks the moby's group list (group number) and sets the word at pvars +0x300 to 1 on every
+ * listed moby with the same value (probably the same class), which sends an idle large amoeboid to
+ * state 5 (probably alerting the group).
+ */
+void amoeboid_large_alert_group(struct Moby *moby) {
     u16 *entry;
-    u8 *member;
-    if (moby[0x21] == 0xFF) return;
-    entry = moby_group_table[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= moby_group_count_aquatos_sewers && entry != 0 &&
-           ((s16)entry[-1] >= 0 || entry == moby_group_table[moby[0x21]])) {
+    struct Moby *member;
+    if (moby->group == 0xFF) return;
+    entry = moby_group_table[moby->group];
+    while (moby->group != 0xFF && moby->group <= moby_group_count_aquatos_sewers && entry != 0 &&
+           ((s16)entry[-1] >= 0 || entry == moby_group_table[moby->group])) {
         member = moby_table_base_aquatos_sewers + ((*entry & 0x7FFF) << 8);
         if (member == 0) break;
         entry++;
-        if (*(s16 *)(member + 0xAA) == *(s16 *)(moby + 0xAA)) {
-            *(s32 *)(*(u8 **)(member + 0x68) + 0x300) = 1;
+        if (member->oclass == moby->oclass) {
+            ((AmoeboidLargeAlertGroupVars *)member->pvar)->unk_300 = 1;
         }
     }
 }

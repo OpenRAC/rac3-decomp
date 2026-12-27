@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
 /* declared by functions of L31_003A06D0.c, which this file was cut from */
 extern s32 colour_lerp(f32, s32, s32);
@@ -54,28 +56,11 @@ __asm__(".extern D_L31_001DE708, 4");
 extern s32 vidcomic_l31_shot_puff_texture;
 __asm__(".extern D_L31_001DE760, 1");
 extern u8 vidcomic_l31_shot_puff_blend;
-typedef int u128_003A0D30 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 vel;
-    u8 pad20[0x3C - 0x20];
-    s32 x3C;
-    u8 pad40[0x44 - 0x40];
-    s32 col0a;
-    s32 col0b;
-    s32 col1a;
-    s32 col1b;
-    u8 pad54[0x58 - 0x54];
-    f32 acc0;
-    f32 acc1;
-    f32 scale;
-} VidcomicShotParticleVars;
 extern s32 moby_is_triggered(void *);
 extern s32 vidcomic_point_in_view(void *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
-extern s32 colour_lerp(f32, s32, s32);
 extern s32 rand_color_between(s32, s32);
 extern s32 rand_int(s32, s32);
 extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
@@ -83,8 +68,8 @@ extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f
 /* Emits the shot's two particle streams while it is in view: sparks scattered along and across
    its path, and a second puff around it that drifts with its velocity. Secondary shots emit
    smaller particles that fade with age. */
-void vidcomic_shot_particles(u8 *moby) {
-    VidcomicShotParticleVars *vars = *(VidcomicShotParticleVars **)(moby + 0x68);
+void vidcomic_shot_particles(struct Moby *moby) {
+    struct VidcomicShotVars *vars = moby->pvar;
     vu0_v4 offset;
     vu0_v4 spawn_pos;
     vu0_v4 velocity;
@@ -97,13 +82,13 @@ void vidcomic_shot_particles(u8 *moby) {
     s32 color;
     u8 *particle;
 
-    if (vars->x3C == 0) {
+    if (vars->is_primary == 0) {
         scale = vars->scale;
     } else {
         scale = 1.0f;
     }
-    if (vars->x3C == 0) {
-        opacity = (f32)*(u16 *)(moby + 0x96) / (f32)vidcomic_l31_shot_fade_frames;
+    if (vars->is_primary == 0) {
+        opacity = (f32)moby->state_time / (f32)vidcomic_l31_shot_fade_frames;
         if (1.0f < opacity) {
             opacity = 1.0f;
         }
@@ -112,19 +97,19 @@ void vidcomic_shot_particles(u8 *moby) {
     } else {
         opacity = 128.0f;
     }
-    if (moby[0x20] == 3) {
+    if (moby->state == 3) {
         opacity = 0.0f;
     }
     if (moby_is_triggered(moby) == 0) {
         scale *= 0.5f;
     }
-    if (vidcomic_point_in_view(moby + 0x10, 1.1f) == 0) {
+    if (vidcomic_point_in_view(&moby->position, 1.1f) == 0) {
         return;
     }
-    vars->acc0 += vidcomic_l31_shot_spark_rate * scale;
-    while (1.0f < vars->acc0) {
-        vars->acc0 -= 1.0f;
-        *(u128_003A0D30 *)&spawn_pos = *(u128_003A0D30 *)(moby + 0x10);
+    vars->unk_58 += vidcomic_l31_shot_spark_rate * scale;
+    while (1.0f < vars->unk_58) {
+        vars->unk_58 -= 1.0f;
+        spawn_pos = moby->position;
         vec_set_length(&offset, &vars->vel, 1.0f);
         vec_scale(&offset, &offset, rand_range(-vidcomic_l31_shot_spark_along_spread * scale, vidcomic_l31_shot_spark_along_spread * scale));
         vec_add_ab(&spawn_pos, &offset, &spawn_pos);
@@ -139,9 +124,9 @@ void vidcomic_shot_particles(u8 *moby) {
         qzero(&velocity);
         life = vidcomic_l31_shot_spark_life_min + (s32)((f32)(vidcomic_l31_shot_spark_life_max - vidcomic_l31_shot_spark_life_min) * fabs_asm(side_random));
         if (vidcomic_l31_shot_spark_color_lerp != 0) {
-            color = colour_lerp(rand_range(0.0f, 1.0f), vars->col0a, vars->col0b);
+            color = colour_lerp(rand_range(0.0f, 1.0f), vars->color_a0, vars->color_a1);
         } else {
-            color = rand_color_between(vars->col0a, vars->col0b);
+            color = rand_color_between(vars->color_a0, vars->color_a1);
         }
         size = rand_range(vidcomic_l31_shot_spark_size_min * scale, vidcomic_l31_shot_spark_size_max * scale);
         particle = particle_spawn_sprite(&spawn_pos, &velocity, life, color, rand_int(-4, 4), opacity < 64.0f ? 64 : (s32)opacity, 0, size, 0.0f, D_L31_001DE718, vidcomic_l31_shot_spark_texture);
@@ -149,23 +134,23 @@ void vidcomic_shot_particles(u8 *moby) {
             particle[3] = vidcomic_l31_shot_spark_blend;
         }
     }
-    vars->acc1 += vidcomic_l31_shot_puff_rate;
-    while (1.0f < vars->acc1) {
-        vars->acc1 -= 1.0f;
+    vars->unk_5C += vidcomic_l31_shot_puff_rate;
+    while (1.0f < vars->unk_5C) {
+        vars->unk_5C -= 1.0f;
         qzero(&spawn_pos);
         spawn_pos.x = rand_range(-vidcomic_l31_shot_puff_spread * scale, vidcomic_l31_shot_puff_spread * scale);
         spawn_pos.y = vidcomic_l31_shot_puff_offset_y;
         spawn_pos.z = rand_range(-vidcomic_l31_shot_puff_spread * scale, vidcomic_l31_shot_puff_spread * scale);
-        vec_add_ba(&spawn_pos, &spawn_pos, moby + 0x10);
-        *(u128_003A0D30 *)&velocity = *(u128_003A0D30 *)&vars->vel;
+        vec_add_ba(&spawn_pos, &spawn_pos, &moby->position);
+        velocity = vars->vel;
         vec_scale(&velocity, &velocity, vidcomic_l31_shot_puff_velocity_scale);
-        if (moby[0x20] == 3) {
+        if (moby->state == 3) {
             qzero(&velocity);
         }
         if (vidcomic_l31_shot_puff_color_lerp != 0) {
-            color = colour_lerp(rand_range(0.0f, 1.0f), vars->col1a, vars->col1b);
+            color = colour_lerp(rand_range(0.0f, 1.0f), vars->color_b0, vars->color_b1);
         } else {
-            color = rand_color_between(vars->col1a, vars->col1b);
+            color = rand_color_between(vars->color_b0, vars->color_b1);
         }
         size = rand_range(vidcomic_l31_shot_puff_size_min * scale, vidcomic_l31_shot_puff_size_max * scale);
         particle = particle_spawn_sprite(&spawn_pos, &velocity, vidcomic_l31_shot_puff_life, color, rand_int(-4, 4), (s32)opacity, 0, size, 0.0f, D_L31_001DE6F4, vidcomic_l31_shot_puff_texture);

@@ -1,10 +1,14 @@
 #include "structs/mp_dme.h"
 #include "common.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_ui.h"
+#include "structs/globals_network.h"
+#include "structs/mp_net.h"
+#include "structs/mp_match.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void net_process_player_removals(void);
 extern s32 net_create_game_settings(void);
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void net_player_on_create(s32 creator, s32 id);
 extern void net_player_on_change(s32 creator, s32 id, s32 field);
 extern void net_player_on_destroy(s32 creator, s32 id);
@@ -16,63 +20,12 @@ extern void game_settings_on_destroy(s32 creator, s32 id);
 extern s32 dme_net_object_get(NetObject **, s32);
 extern s32 dme_send_object_to(s32, s32);
 
-typedef struct {
-    u8 pad0[8];
-    s32 client;
-    s32 localCount;
-    u8 pad10[4];
-    s32 level;
-    s32 team;
-    s32 skin;
-    u8 pad20[0x34 - 0x20];
-    s32 account;
-    u8 pad38[0x5E - 0x38];
-    char name[16];
-    u8 pad6E[0x80 - 0x6E];
-    char clanTag[8];
-    f32 ratingA[4];
-    f32 ratingB[4];
-    u8 padA8[0x128 - 0xA8];
-    s32 time;
-    u8 pad12C[4];
-    s32 playerCount;
-    u8 pad134[4];
-    s32 publicSlots;
-    s32 privateSlots;
-    u8 pad140[0x170 - 0x140];
-    s32 offline;
-    u8 pad174[0x638 - 0x174];
-    s16 mapOption;
-} NetSession;
 
-extern NetSession mp_network_state;
+extern struct MpNetworkState mp_network_state;
 
-typedef struct {
-    char name[8][16];
-    char clanTag[8][8];
-    s16 skin[8];
-    s16 team[8];
-    s16 client[8];
-    s16 state[8];
-    s16 reservation[8];
-    f32 ratingA[8];
-    f32 ratingB[8];
-    s32 account[8];
-    s32 mapStart;
-    s32 matchStart;
-    s32 playerCount;
-    s16 level;
-    s16 mapOption;
-    s32 mode;
-    s32 rules;
-    s8 options[22];
-    u8 talking;
-    u8 option16;
-    s32 id;
-} ObjectSettings;
 
-extern ObjectSettings *net_game_settings;
-extern ObjectSettings net_local_game_settings;
+extern struct MpMatchSettings *net_game_settings;
+extern struct NetGameSettings net_local_game_settings;
 
 typedef struct {
     f32 pos[4];
@@ -99,25 +52,8 @@ typedef struct {
     u8 pad88[8];
 } PlayerData __attribute__((aligned(16)));
 
-typedef struct {
-    s32 client;
-    void *data;
-    u8 pad08[0x100 - 8];
-    void *spawn;
-    u8 pad104[0x1A0 - 0x104];
-    s16 local;
-    s16 active;
-    s16 pendingRemoval;
-    s16 attached;
-    u8 pad1A8[8];
-    char name[0x40];
-    u8 queue[0xA40];
-    u8 padC30[4];
-    s32 sequence;
-    u8 padC38[0xC70 - 0xC38];
-} NetPlayer;
 
-extern NetPlayer net_players[8];
+extern struct NetPlayers net_players[8];
 
 extern s32 net_pending_removals;
 extern s32 net_is_keeping_client(void);
@@ -126,34 +62,40 @@ extern void *func_0011D534(void *, s32, s32);
 extern void net_detach_player(void *);
 
 /* localdecomp:start game_settings_on_create */
-/* game_settings_on_create: Look up the new settings object by id. Save its data pointer and ID if
- * no settings are installed. creator is unused. */
+/*
+ * Look up the new settings object by id. Save its data pointer and ID if no settings are
+ * installed. creator is unused.
+ */
 void game_settings_on_create(s32 creator, s32 id)
 {
     NetObject *object = 0;
 
     if (!dme_net_object_get(&object, id) && !net_game_settings) {
         net_game_settings = object->data;
-        net_game_settings->id = id;
+        net_game_settings->object_id = id;
     }
 }
 /* localdecomp:end game_settings_on_create */
 
 /* localdecomp:start game_settings_on_change */
-/* game_settings_on_change: Copy the replicated player count and map option into the session on
- * field changes. Ignore the -2 notification. */
+/*
+ * Copy the replicated player count and map option into the session on field changes. Ignore the -2
+ * notification.
+ */
 void game_settings_on_change(s32 owner, s32 id, s32 field)
 {
     if (field != -2) {
-        mp_network_state.playerCount = net_game_settings->playerCount;
-        mp_network_state.mapOption = net_game_settings->mapOption;
+        mp_network_state.player_count = net_game_settings->player_count;
+        mp_network_state.map_option = net_game_settings->map_option;
     }
 }
 /* localdecomp:end game_settings_on_change */
 
 /* localdecomp:start game_settings_on_destroy */
-/* game_settings_on_destroy: Clear the settings pointer unless preserving the local copy for a
- * client transition. owner and id are unused. */
+/*
+ * Clear the settings pointer unless preserving the local copy for a client transition. owner and
+ * id are unused.
+ */
 void game_settings_on_destroy(s32 owner, s32 id)
 {
     if (!net_is_keeping_client() || net_game_settings != &net_local_game_settings) {
@@ -163,25 +105,26 @@ void game_settings_on_destroy(s32 owner, s32 id)
 /* localdecomp:end game_settings_on_destroy */
 
 /* localdecomp:start net_destroy_game_settings */
-/* net_destroy_game_settings: Publish the final settings to all clients and remove the object when
- * online. */
+/* Publish the final settings to all clients and remove the object when online. */
 void net_destroy_game_settings(void)
 {
     if (!mp_network_state.offline) {
-        dme_send_object_to(-1, net_game_settings->id);
-        dme_net_object_release(net_game_settings->id);
+        dme_send_object_to(-1, net_game_settings->object_id);
+        dme_net_object_release(net_game_settings->object_id);
     }
 }
 /* localdecomp:end net_destroy_game_settings */
 
 /* localdecomp:start net_player_on_create */
-/* net_player_on_create: Find the replicated player by id and attach its data to the advertised
- * slot. Initialize the remote queue, sequence and change mask on first use. creator is unused. */
+/*
+ * Find the replicated player by id and attach its data to the advertised slot. Initialize the
+ * remote queue, sequence and change mask on first use. creator is unused.
+ */
 void net_player_on_create(s32 creator, s32 id)
 {
     NetObject *object = 0;
     PlayerData *data;
-    NetPlayer *record;
+    struct NetPlayers *record;
 
     if (!dme_net_object_get(&object, id)) {
         data = object->data;
@@ -201,14 +144,14 @@ void net_player_on_create(s32 creator, s32 id)
 /* localdecomp:end net_player_on_create */
 
 /* localdecomp:start net_player_on_change */
-/* net_player_on_change: Mark field dirty in the player record for id. Ignore the -2 notification. */
+/* Mark field dirty in the player record for id. Ignore the -2 notification. */
 void net_player_on_change(s32 owner, s32 id, s32 field)
 {
     if (field != -2) {
         NetObject *object = 0;
         if (!dme_net_object_get(&object, id)) {
             PlayerData *data = object->data;
-            NetPlayer *record = &net_players[data->slot];
+            struct NetPlayers *record = &net_players[data->slot];
 
             ((PlayerData *)record->data)->dirtyMask |= 1U << field;
         }
@@ -217,8 +160,10 @@ void net_player_on_change(s32 owner, s32 id, s32 field)
 /* localdecomp:end net_player_on_change */
 
 /* localdecomp:start net_player_on_destroy */
-/* net_player_on_destroy: Count a pending removal and detach the data for id. The frame update
- * finishes releasing the player. owner is unused. */
+/*
+ * Count a pending removal and detach the data for id. The frame update finishes releasing the
+ * player. owner is unused.
+ */
 void net_player_on_destroy(s32 owner, s32 id)
 {
     NetObject *object = 0;
@@ -226,10 +171,10 @@ void net_player_on_destroy(s32 owner, s32 id)
     net_pending_removals++;
     if (!dme_net_object_get(&object, id)) {
         PlayerData *data = object->data;
-        NetPlayer *record = &net_players[data->slot];
+        struct NetPlayers *record = &net_players[data->slot];
 
         if (record) {
-            record->pendingRemoval = 1;
+            record->pending_removal = 1;
             if (record->data) {
                 record->data = 0;
             }
@@ -239,26 +184,30 @@ void net_player_on_destroy(s32 owner, s32 id)
 /* localdecomp:end net_player_on_destroy */
 
 /* localdecomp:start net_process_player_removals */
-/* net_process_player_removals: Visit the eight player slots and run deferred detach callbacks.
- * Clear each processed flag and decrement the removal count. */
+/*
+ * Visit the eight player slots and run deferred detach callbacks. Clear each processed flag and
+ * decrement the removal count.
+ */
 void net_process_player_removals(void)
 {
     s32 slot;
 
     for (slot = 0; slot < 8; slot++) {
-        NetPlayer *record = &net_players[slot];
-        if (record->pendingRemoval) {
+        struct NetPlayers *record = &net_players[slot];
+        if (record->pending_removal) {
             net_pending_removals--;
             net_detach_player(record);
-            record->pendingRemoval = 0;
+            record->pending_removal = 0;
         }
     }
 }
 /* localdecomp:end net_process_player_removals */
 
 /* localdecomp:start net_choose_team */
-/* net_choose_team: Return the team for slot. Mode 2 uses the slot when teamPlay is off. Modes 0
- * and 1 replace team numbers outside 0 and 1 with 0. */
+/*
+ * Return the team for slot. Mode 2 uses the slot when teamPlay is off. Modes 0 and 1 replace team
+ * numbers outside 0 and 1 with 0.
+ */
 s32 net_choose_team(s32 mode, s32 teamPlay, s32 team, s32 slot)
 {
     s32 result = team;
@@ -275,45 +224,15 @@ s32 net_choose_team(s32 mode, s32 teamPlay, s32 team, s32 slot)
 /* localdecomp:end net_choose_team */
 
 /* localdecomp:start net_create_game_settings */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 245 diffs:
  * the same code and 0x240 frame, but the slot loop's registers: retail keeps
  * &settings.names (sp+0x10) in $s5 and builds each -1 in a temporary, where this keeps -1 in $s4
  * and recomputes the name address, and the scheduling follows.
  * Retail's instructions, with symbol names. */
 #if 0 /* C version (245 diffs) */
-#include "structs/mp_net.h"
-#include "structs/mp_dme.h"
 
-/* The local player's session as func_00199C80 reads it (see NetSession in 19A180.c). */
-typedef struct {
-    u8 pad0[8];
-    s32 client;
-    s32 localCount;
-    u8 pad10[4];
-    s32 level;
-    s32 team;
-    s32 skin;
-    u8 pad20[0x34 - 0x20];
-    s32 account;
-    u8 pad38[0x5E - 0x38];
-    char name[16];
-    u8 pad6E[0x80 - 0x6E];
-    char clanTag[8];
-    f32 ratingA[4];
-    f32 ratingB[4];
-    u8 padA8[0x128 - 0xA8];
-    s32 time;
-    u8 pad12C[4];
-    s32 playerCount;
-    u8 pad134[4];
-    s32 publicSlots;
-    s32 privateSlots;
-    u8 pad140[0x170 - 0x140];
-    s32 offline;
-    u8 pad174[0x638 - 0x174];
-    s16 mapOption;
-} CreateSession;
+/* The local player's session as func_00199C80 reads it (see struct MpNetworkState in 19A180.c). */
 
 /* The 22 option bytes of the game, copied in one block as func_0019AE60 does. */
 typedef struct {
@@ -321,11 +240,6 @@ typedef struct {
     s8 remaining[21];
 } CreateOptions __attribute__((aligned(8)));
 
-typedef struct {
-    u8 pad00[0xDC];
-    f32 guestRatingB;
-    f32 maxGuestRatingA;
-} CreateRatings;
 
 /* The lobby message that announces the new game. */
 typedef struct {
@@ -336,10 +250,10 @@ typedef struct {
     s32 account;
 } CreateRequest;
 
-extern CreateSession mp_network_state_00199C80;
-extern MpGameSettings *net_game_settings_00199C80;
-extern MpGameSettings net_local_game_settings_00199C80;
-extern CreateRatings net_rating_settings;
+extern struct MpNetworkState mp_network_state_00199C80;
+extern struct MpMatchSettings *net_game_settings_00199C80;
+extern struct NetGameSettings net_local_game_settings_00199C80;
+extern struct NetRatingSettings net_rating_settings;
 extern s8 net_game_options;
 extern u8 net_create_option_16[];
 extern s32 net_game_type[] __attribute__((section(".sdata")));
@@ -354,18 +268,16 @@ extern void *func_0011D534(void *, s32, u32);
 extern s32 func_00120048(char *dest, const char *format, ...);
 extern s32 net_choose_team(s32 gameType, s32 teamsEnabled, s32 team, s32 slot);
 extern s32 dme_net_object_create(s32 *, s32, s32, s32, s32, s32, s32, void *, char *, s32);
-extern s32 dme_net_object_get(NetObject **, s32);
-extern s32 dme_send_object_to(s32, s32);
 extern s32 medius_get_session_key(char *);
-extern s32 medius_send_account_info(u8 *request, void (*callback)(void *), void *context);
 extern void player_name_apply(void *message);
 
-/* net_create_game_settings: Seed the host's settings from local players, create a replicated
- * object or an offline copy, then request the account name. Return 0 on success or 1 for existing
- * settings or a creation error. */
+/*
+ * Seed the host's settings from local players, create a replicated object or an offline copy, then
+ * request the account name. Return 0 on success or 1 for existing settings or a creation error.
+ */
 s32 net_create_game_settings(void) {
     union {
-        MpGameSettings game;
+        struct NetGameSettings game;
         CreateRequest request;
     } work;
     s32 objectId;
@@ -378,10 +290,10 @@ s32 net_create_game_settings(void) {
     }
     ratingIndex = net_rating_index(net_game_type[0]);
     func_0011D534(&work.game, 0, sizeof(work.game));
-    work.game.playerCount = mp_network_state_00199C80.localCount;
+    work.game.playerCount = mp_network_state_00199C80.local_count;
     work.game.matchStart = -1;
     work.game.map = mp_network_state_00199C80.level;
-    work.game.field17e = mp_network_state_00199C80.mapOption;
+    work.game.field17e = mp_network_state_00199C80.map_option;
     work.game.gameType = net_game_type[0];
     work.game.rules = net_game_rules[0];
     work.game.option16 = net_create_option_16[0];
@@ -389,18 +301,18 @@ s32 net_create_game_settings(void) {
     work.game.mapStart = -1;
     work.game.talking = 0;
     for (slot = 0; slot < 8; slot++) {
-        if (slot < mp_network_state_00199C80.localCount) {
+        if (slot < mp_network_state_00199C80.local_count) {
             if (slot == 0) {
                 func_00120048(work.game.names[0], net_player_text_format, mp_network_state_00199C80.name);
-                func_00120048(work.game.clanTags[0], net_player_text_format, mp_network_state_00199C80.clanTag);
-                work.game.ratingA[0] = mp_network_state_00199C80.ratingA[ratingIndex];
-                work.game.ratingB[0] = mp_network_state_00199C80.ratingB[ratingIndex];
+                func_00120048(work.game.clanTags[0], net_player_text_format, (&mp_network_state_00199C80.clan_tag));
+                work.game.ratingA[0] = mp_network_state_00199C80.rating_a[ratingIndex];
+                work.game.ratingB[0] = ((f32 *)&mp_network_state_00199C80.rating_a[4])[ratingIndex];
                 work.game.accounts[0] = mp_network_state_00199C80.account;
             } else {
                 func_00120048(work.game.names[slot], net_guest_name_format, mp_network_state_00199C80.name, slot + 1);
-                work.game.ratingA[slot] = mp_network_state_00199C80.ratingA[ratingIndex] > net_rating_settings.maxGuestRatingA ?
-                    net_rating_settings.maxGuestRatingA : mp_network_state_00199C80.ratingA[ratingIndex];
-                work.game.ratingB[slot] = net_rating_settings.guestRatingB;
+                work.game.ratingA[slot] = mp_network_state_00199C80.rating_a[ratingIndex] > net_rating_settings.max_guest_rating_a ?
+                    net_rating_settings.max_guest_rating_a : mp_network_state_00199C80.rating_a[ratingIndex];
+                work.game.ratingB[slot] = net_rating_settings.max_deviation;
                 work.game.accounts[slot] = -1;
             }
             work.game.states[slot] = 0;
@@ -432,25 +344,25 @@ s32 net_create_game_settings(void) {
             return 1;
         }
         net_game_settings_00199C80 = object->data;
-        net_game_settings_00199C80->objectId = objectId;
+        net_game_settings_00199C80->object_id = objectId;
     } else {
         net_game_settings_00199C80 = &net_local_game_settings_00199C80;
         *net_game_settings_00199C80 = work.game;
-        net_game_settings_00199C80->objectId = -1;
+        net_game_settings_00199C80->object_id = -1;
     }
-    mp_network_state_00199C80.playerCount = net_game_settings_00199C80->playerCount;
+    mp_network_state_00199C80.player_count = net_game_settings_00199C80->player_count;
     /* Use a private slot for the host first when available. */
-    if (mp_network_state_00199C80.privateSlots > 0) {
-        mp_network_state_00199C80.privateSlots--;
-    } else if (mp_network_state_00199C80.publicSlots > 0) {
-        mp_network_state_00199C80.publicSlots--;
+    if (mp_network_state_00199C80.reserved_b > 0) {
+        mp_network_state_00199C80.reserved_b--;
+    } else if (mp_network_state_00199C80.reserved_a > 0) {
+        mp_network_state_00199C80.reserved_a--;
     }
     dme_send_object_to(-1, objectId);
     work.request.client = mp_network_state_00199C80.client;
     work.request.account = mp_network_state_00199C80.account;
     work.request.flag = 0;
     medius_get_session_key(work.request.key);
-    medius_send_account_info((u8 *)&work.request, player_name_apply, 0);
+    medius_send_account_info(&work.request, player_name_apply, 0);
     return 0;
 }
 #endif

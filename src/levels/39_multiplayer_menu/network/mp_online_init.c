@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_006B1080 */
 typedef struct OnlineItem {
@@ -48,24 +49,24 @@ void mp_menu_build_items(void *, void *);
 void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern s32 text_get(s32);
 
-/* item_006B1080: (item, text, x, y, width, height) Prepare the base item description and return
- * its address. */
-static __inline__ void *item_006B1080(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
-    ((OnlineItem *)item)->type = 0;
+/* Prepare the base item description and return its address. */
+static __inline__ struct MpMenuItemRecord *item_006B1080(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
     return item;
 }
-/* blank_006B1080: (item, x, y, width, height) Prepare the base item description and return its
- * address. */
-static __inline__ void *blank_006B1080(void *item, f32 x, f32 y, f32 width, f32 height) {
-    ((OnlineItem *)item)->type = 0;
+/* Prepare the base item description and return its address. */
+static __inline__ struct MpMenuItemRecord *blank_006B1080(struct MpMenuItemRecord *item, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init((u8 *)item, (s32)mp_online_empty_text, x, y, width, height);
     return item;
 }
 
-/* mp_online_init: (screen) Screen 25 (Online Play). Build eight commands, the buddies panel and
- * the help display. Initialize the quick play filters. Return the initialized screen. */
-void *mp_online_init(void *screen) {
+/*
+ * Screen 25 (Online Play). Build eight commands, the buddies panel and the help display.
+ * Initialize the quick play filters. Return the initialized screen.
+ */
+void *mp_online_init(struct MpStatsScreen *screen) {
     OnlineLabel quickPlay;
     OnlineLabel create;
     OnlineLabel find;
@@ -86,9 +87,9 @@ void *mp_online_init(void *screen) {
     s32 name;
 
     mp_menu_init(screen);
-    *(void **)((u8 *)screen + 0x60) = mp_online_methods;
-    mp_game_settings_create((u8 *)screen + 0x2B8);
-    *(void **)((u8 *)screen + 0x2A4) = (u8 *)screen + 0x2898;
+    screen->unk_60 = mp_online_methods;
+    mp_game_settings_create(&screen->count);
+    screen->unk_2A4 = (u8 *)screen + 0x2898;
 
     name = text_get(0x10DA);
     quickPlayPtr = &quickPlay;

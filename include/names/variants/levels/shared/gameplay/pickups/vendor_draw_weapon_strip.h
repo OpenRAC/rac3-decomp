@@ -4,5 +4,7 @@
 
 #undef vendor_screen
 #define vendor_screen D_L01_002446C0_004BED50
+#undef text_width_font1_forward
+#define text_width_font1_forward func_L01_004127C0_004BED50
 
 #endif

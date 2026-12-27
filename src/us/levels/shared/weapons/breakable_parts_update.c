@@ -1,30 +1,44 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L05_0035E8F0 (src/levels/shared/L05_0035D560.c). */
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
 #include "common.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L05_0035D6E0 */
-typedef struct { s32 mask; s32 bits; s32 hit; f32 time; } BreakablePart;
-typedef struct { s32 pad[0x90 / 4]; BreakablePart e[8]; } BreakablePartsVars;
+typedef struct {
+    /* 0x00 */ s32 mask;
+    /* 0x04 */ s32 bits;
+    /* 0x08 */ s32 hit;
+    /* 0x0C */ f32 time;
+} BreakablePart;
+typedef struct {
+    /* 0x000 */ s32 pad[0x90 / 4];
+    /* 0x090 */ BreakablePart e[8];
+} BreakablePartsVars;
 extern void moby_set_state(void *, s32, s32);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct SmallBlastPos *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage_us(void *, void *);
 extern s32 coll_sphere_push(void *, f32, s32, void *);
 extern s32 func_L05_003F6048(void);
 extern void func_003BF4F8(void *, void *);
 extern void small_blast_spawn_us(void *, void *, s32, f32, f32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_00388830(void *, void *, f32);
-extern void func_L01_0044ED60(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern void explosion_l04_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-extern void func_003BD360(void *);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void vec_set_length_us(void *, void *, f32);
+extern void crate_debris_spawn_us(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
+extern void explosion_l04_spawn_us(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern void moby_remove_us(void *);
 extern void moby_colour_pulse_update_us(void *, void *);
 
-void breakable_parts_update(u8 *a0)
+/* Update for a moby made of breakable parts. Damage on a part's collision spheres lowers its
+   health once the parts shielding it are gone; a broken part sets its bits and throws debris. The
+   moby explodes when no parts remain, if pvars+0x83 is set. */
+void breakable_parts_update_us(struct Moby *a0)
 {
-    u8 *q = *(u8 **)(a0 + 0x68);
+    struct BreakablePartsVars *q = a0->pvar;
     BreakablePartsVars *s = (BreakablePartsVars *)q;
-    u8 *t;
+    struct SmallBlastPos *t;
     f32 f;
     s32 sh;
     s32 i;
@@ -32,16 +46,16 @@ void breakable_parts_update(u8 *a0)
     s32 bit;
     vu0_v4 v;
 
-    switch (a0[0x20]) {
+    switch (a0->state) {
     case 0:
-        *(s32 *)(a0 + 0x9C) = 0;
-        *(u16 *)(a0 + 0x7C) = 0;
-        for (i = 0; i < q[0x80]; i++) {
+        a0->ray_coll = 0;
+        a0->bangles = 0;
+        for (i = 0; i < q->reaction.state; i++) {
             if (s->e[i].mask != 0 && 0.0f < s->e[i].time)
-                *(u16 *)(a0 + 0x7C) |= 1 << i;
+                a0->bangles |= 1 << i;
         }
-        if (q[0x84] != 0)
-            *(u16 *)(a0 + 0x34) |= 0x8000;
+        if (q->reaction.idle_ticks != 0)
+            a0->mode_flags |= 0x8000;
         moby_set_state(a0, 1, -1);
         break;
     case 1:
@@ -49,44 +63,44 @@ void breakable_parts_update(u8 *a0)
         f = moby_hit_damage_us(a0, t);
         if (t != 0 && f != 0.0f) {
             sh = -1;
-            if (coll_sphere_push(t, 0.1f, 1, *(void **)(t + 0x20)))
+            if (coll_sphere_push(t, 0.1f, 1, t->moby))
                 sh = func_L05_003F6048();
-            for (j = 0; j < q[0x80]; j++) {
+            for (j = 0; j < q->reaction.state; j++) {
                 if (!((s->e[j].mask >> sh) & 1))
                     continue;
-                if (s->e[j].hit & *(u16 *)(a0 + 0x7C))
+                if (s->e[j].hit & a0->bangles)
                     continue;
-                func_003BF4F8(a0, q + 0x70);
-                s->e[j].time -= *(f32 *)(t + 0x2C);
+                func_003BF4F8(a0, &q->reaction);
+                s->e[j].time -= t->hit_damage;
                 if (s->e[j].time <= 0.0f) {
                     s->e[j].time = 0.0f;
-                    *(s32 *)(a0 + 0x9C) |= s->e[j].bits;
+                    a0->ray_coll |= s->e[j].bits;
                     small_blast_spawn_us(a0, t, -1, 0.5f, 13.0f);
-                    if ((s8)q[0x82] != -1)
-                        func_0039FE80((s8)q[0x82], 0, a0);
-                    func_00388830(&v, t + 0x10, 0.0666666701f);
+                    if ((s8)q->reaction.unk_12 != -1)
+                        moby_play_sound_us((s8)q->reaction.unk_12, 0, a0);
+                    vec_set_length_us(&v, &t->unk_10, 0.0666666701f);
                     bit = 1 << j;
-                    func_L01_0044ED60(a0, bit, &v, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-                    *(u16 *)(a0 + 0x7C) &= ~bit;
-                    while (q[0x80] != 0 && s->e[q[0x80] - 1].time == 0.0f)
-                        q[0x80]--;
+                    crate_debris_spawn_us(a0, bit, &v, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+                    a0->bangles &= ~bit;
+                    while (q->reaction.state != 0 && s->e[q->reaction.state - 1].time == 0.0f)
+                        q->reaction.state--;
                 }
-                a0[0xA8] = 0xFF;
+                a0->hit = 0xFF;
                 break;
             }
         }
-        a0[0xA8] = 0xFF;
-        if (q[0x80] == 0 && q[0x83] != 0) {
-            if ((s8)q[0x81] != -1)
-                func_0039FE80((s8)q[0x81], 0, a0);
-            explosion_l04_spawn(a0 + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
-            func_003BD360(a0);
+        a0->hit = 0xFF;
+        if (q->reaction.state == 0 && q->reaction.unk_13 != 0) {
+            if ((s8)q->reaction.start_animation != -1)
+                moby_play_sound_us((s8)q->reaction.start_animation, 0, a0);
+            explosion_l04_spawn_us(&a0->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+            moby_remove_us(a0);
             return;
         }
         break;
     case 2:
         break;
     }
-    moby_colour_pulse_update_us(a0, q + 0x70);
+    moby_colour_pulse_update_us(a0, &q->reaction);
 }
 /* localdecomp:end func_L05_0035D6E0 */

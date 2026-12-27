@@ -1,10 +1,9 @@
 #include "common.h"
 
+#include "structs/mp_input_types.h"
+#include "structs/mp_net_types.h"
+
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-typedef struct {
-    u8 pad[0x30];
-    s32 capacity;
-} RingRpcClient;
 extern s32 ring_rpc_call(RingRpcClient *, s32, s32, void *, s32, void *, s32, void (*)(void *), void *);
 extern s32 ring_rpc_bind();
 extern void ring_rpc_initialize(s32);
@@ -31,9 +30,10 @@ extern void iop_register_reset_event();
 extern void ring_rpc_handle_reply();
 extern void ring_rpc_reset(s32 mode);
 
-/* ring_rpc_initialize: Set up the uncached packet pool once. Register reply handler 0x18 and send
- * request 1. Wait for service readiness before installing reset handler 0x14. The mode argument
- * is unused. */
+/*
+ * Set up the uncached packet pool once. Register reply handler 0x18 and send request 1. Wait for
+ * service readiness before installing reset handler 0x14. The mode argument is unused.
+ */
 void ring_rpc_initialize(s32 mode) {
     s32 *packet;
 
@@ -60,14 +60,12 @@ void ring_rpc_initialize(s32 mode) {
 }
 /* localdecomp:end ring_rpc_initialize */
 
-extern s32 ring_rpc_initialized;
 extern s32 sif_write_soft_register(s32, s32);
-extern s32 ring_rpc_initialized;
 extern void sif_remove_handler(u32);
 extern void iop_remove_reset_event(u32);
 
 /* localdecomp:start ring_rpc_reset */
-/* ring_rpc_reset: Clear the initialization flag and service readiness on reset mode 1. */
+/* Clear the initialization flag and service readiness on reset mode 1. */
 void ring_rpc_reset(s32 mode) {
     if (mode == 1) {
         ring_rpc_initialized = 0;
@@ -77,7 +75,7 @@ void ring_rpc_reset(s32 mode) {
 /* localdecomp:end ring_rpc_reset */
 
 /* localdecomp:start ring_rpc_shutdown */
-/* ring_rpc_shutdown: Clear the initialization flag and remove the reply and reset handlers. */
+/* Clear the initialization flag and remove the reply and reset handlers. */
 void ring_rpc_shutdown(void) {
     ring_rpc_initialized = 0;
     sif_remove_handler(0x80000018);
@@ -86,8 +84,6 @@ void ring_rpc_shutdown(void) {
 /* localdecomp:end ring_rpc_shutdown */
 
 /* localdecomp:start ring_rpc_allocate_packet */
-extern s32 func_0012CD60(void);
-extern s32 func_0012CDB0(void);
 extern s32 func_0012CD60();
 extern s32 func_0012CDB0();
 typedef struct {
@@ -102,8 +98,10 @@ typedef struct {
     RingPacketSlot *packets;
     s32 capacity;
 } RingPacketPool;
-/* ring_rpc_allocate_packet: Reserve the first free slot in pool and stamp it with a request ID.
- * Return the packet or null if all slots are busy. */
+/*
+ * Reserve the first free slot in pool and stamp it with a request ID. Return the packet or null if
+ * all slots are busy.
+ */
 RingPacketSlot *ring_rpc_allocate_packet(RingPacketPool *pool) {
     RingPacketSlot *packet;
     s32 slot;
@@ -136,8 +134,13 @@ RingPacketSlot *ring_rpc_allocate_packet(RingPacketPool *pool) {
 /* localdecomp:end ring_rpc_allocate_packet */
 
 /* localdecomp:start ring_rpc_release_packet */
-typedef struct { u8 pad[0x10]; u32 flags; s32 self; s32 requestId; } RingPacketHeader;
-/* ring_rpc_release_packet: Clear the request ID and busy bit so packet can be reused. */
+typedef struct {
+    /* 0x00 */ u8 pad[0x10];
+    /* 0x10 */ u32 flags;
+    /* 0x14 */ s32 self;
+    /* 0x18 */ s32 requestId;
+} RingPacketHeader;
+/* Clear the request ID and busy bit so packet can be reused. */
 void ring_rpc_release_packet(RingPacketHeader *packet) {
     packet->requestId = 0;
     packet->flags &= ~1;
@@ -172,8 +175,10 @@ typedef struct {
 extern void func_00126290(s32);
 extern void ring_rpc_release_packet(RingPacketHeader *);
 
-/* ring_rpc_handle_reply: Route reply by command. Complete the call or update the binding, wake
- * waiters and release the client's packet. */
+/*
+ * Route reply by command. Complete the call or update the binding, wake waiters and release the
+ * client's packet.
+ */
 void ring_rpc_handle_reply(RingReply *reply) {
     RingReplyClient *client;
     RingReplyClient *owner;
@@ -214,14 +219,6 @@ void ring_rpc_handle_reply(RingReply *reply) {
 /* localdecomp:end ring_rpc_handle_reply */
 LINKER_REMNANT("asm/mp_core/remnants", func_00192788);
 /* localdecomp:start ring_rpc_bind */
-typedef struct {
-    s32 count;
-    s32 max_count;
-    s32 init_count;
-    s32 wait_threads;
-    u32 attr;
-    void *option;
-} RingLockConfig;
 
 typedef struct {
     u8 pad0[0x14];
@@ -236,7 +233,7 @@ typedef struct {
 
 typedef struct {
     RingBindPacket *volatile packet;
-    volatile s32 id;
+    volatile s32 request_id;
     volatile s32 replySemaphore;
     u8 padC[4];
     s32 service;
@@ -258,12 +255,11 @@ extern s32 func_00126260(void *);
 extern s32 func_001262A0(s32);
 extern s32 func_00126270(s32);
 extern RingPacketSlot *ring_rpc_allocate_packet(RingPacketPool *);
-extern void ring_rpc_release_packet(RingPacketHeader *);
-extern s32 sif_send_command(s32, s32, s32, s32, s32, s32);
 
-/* ring_rpc_bind: Bind client to service with capacity and two service options. Only mode zero is
- * supported. Return 0 after the reply or a negative setup error. The caller checks the server
- * field. */
+/*
+ * Bind client to service with capacity and two service options. Only mode zero is supported.
+ * Return 0 after the reply or a negative setup error. The caller checks the server field.
+ */
 s32 ring_rpc_bind(RingBindClient *client, s32 service, s32 mode, s32 capacity, s32 optionA, s32 optionB) {
     RingLockConfig config;
     RingBindPacket *bindPacket;
@@ -292,25 +288,25 @@ s32 ring_rpc_bind(RingBindClient *client, s32 service, s32 mode, s32 capacity, s
         return -1;
     }
     client->packet = bindPacket;
-    client->id = bindPacket->requestId;
+    client->request_id = bindPacket->requestId;
     bindPacket->service = service;
     bindPacket->capacity = capacity;
     bindPacket->optionA = optionA;
     bindPacket->optionB = optionB;
     bindPacket->self = bindPacket;
-    bindPacket->client = (void *)client;
+    bindPacket->client = client;
     config.max_count = 1;
     config.option = ring_rpc_bind_semaphore_name;
     config.init_count = 0;
     client->replySemaphore = func_00126260(&config);
     replySemaphore = client->replySemaphore;
     if (replySemaphore < 0) {
-        ring_rpc_release_packet((s32)bindPacket);
+        ring_rpc_release_packet(bindPacket);
         func_00126270(client->lock);
         return -3;
     }
     if (sif_send_command(0x80000019, (s32)bindPacket, 0x40, 0, 0, 0) == 0) {
-        ring_rpc_release_packet((s32)bindPacket);
+        ring_rpc_release_packet(bindPacket);
         func_00126270(replySemaphore);
         func_00126270(client->lock);
         return -2;
@@ -336,7 +332,7 @@ typedef struct {
 
 typedef struct {
     void *packet;
-    s32 id;
+    s32 request_id;
     volatile s32 replySemaphore;
     u8 padC[4];
     s32 service;
@@ -357,9 +353,10 @@ typedef struct {
 
 extern char ring_rpc_close_semaphore_name[];
 
-/* ring_rpc_unbind: Send the service and server of client in command 0x1D with a fresh reply
- * semaphore. Require mode zero. Return the reply or a negative error. A result of 1 deletes the
- * client lock. */
+/*
+ * Send the service and server of client in command 0x1D with a fresh reply semaphore. Require mode
+ * zero. Return the reply or a negative error. A result of 1 deletes the client lock.
+ */
 s32 ring_rpc_unbind(RingCloseClient *client, s32 mode) {
     RingReplyConfig config;
     RingClosePacket *closePacket;
@@ -376,7 +373,7 @@ s32 ring_rpc_unbind(RingCloseClient *client, s32 mode) {
         return -1;
     }
     client->packet = closePacket;
-    client->id = closePacket->requestId;
+    client->request_id = closePacket->requestId;
     closePacket->self = (s32)closePacket;
     closePacket->service = client->service;
     closePacket->client = (s32)client;
@@ -406,7 +403,7 @@ s32 ring_rpc_unbind(RingCloseClient *client, s32 mode) {
 /* localdecomp:start ring_rpc_call */
 typedef struct {
     s32 packet;
-    s32 id;
+    s32 request_id;
     s32 replySemaphore;
     u8 padC[8];
     s32 destination;
@@ -436,8 +433,10 @@ extern char ring_rpc_receive_alignment_text[];
 extern char ring_rpc_call_semaphore_name[];
 extern void func_001293E0(void *, s32);
 
-/* ring_rpc_call: Run procedure on client using sendBytes from send and replyBytes at recv. Save
- * callback end and its context. Return 0 or a negative error. Only mode zero passes validation. */
+/*
+ * Run procedure on client using sendBytes from send and replyBytes at recv. Save callback end and
+ * its context. Return 0 or a negative error. Only mode zero passes validation.
+ */
 s32 ring_rpc_call(RingRpcClient *client, s32 procedure, s32 mode, void *send, s32 sendBytes, void *recv, s32 replyBytes,
                   void (*end)(void *), void *context) {
     RingCallClient *state = (RingCallClient *)client;
@@ -464,7 +463,7 @@ s32 ring_rpc_call(RingRpcClient *client, s32 procedure, s32 mode, void *send, s3
         return -1;
     }
     state->context = context;
-    state->id = callPacket->requestId;
+    state->request_id = callPacket->requestId;
     state->packet = (s32)callPacket;
     state->callback = (s32)end;
     state->gp = (s32)CpuGetGp();

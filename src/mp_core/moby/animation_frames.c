@@ -1,24 +1,37 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern void mp_resolve_animation_frames();
 extern s32 mp_reserve_blend_pose();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_play_skipped_animation_sounds */
 extern s32 mp_play_moby_sound();
-typedef struct { u16 soundId; u16 time; } SoundCue;
-typedef struct { u8 p0[0x10]; u8 frameCount; u8 p11; u8 cueCount; u8 p13[9]; SoundCue frameTable[1]; } SoundSequence;
-typedef struct { u8 p0[0xC]; u8 sequenceCount; u8 pD[0x3B]; SoundSequence *sequences[1]; } SoundModel;
-typedef struct { u8 p0[0x24]; SoundModel *model; } SoundMoby;
-/* mp_play_skipped_animation_sounds: Play the moby's sound cues from the start of the chosen
-   sequence through the requested frame. This catches up when a blend starts partway through a
-   sequence. */
-void mp_play_skipped_animation_sounds(SoundMoby *moby, s32 sequenceIndex, u16 frame) {
-    SoundModel *model = moby->model;
+typedef struct {
+    /* 0x00 */ u16 soundId;
+    /* 0x02 */ u16 time;
+} SoundCue;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ u8 frameCount;
+    /* 0x11 */ u8 unk_11;
+    /* 0x12 */ u8 cueCount;
+    /* 0x13 */ u8 unk_13[9];
+    /* 0x1C */ SoundCue frameTable[1];
+} SoundSequence;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0xC];
+    /* 0x0C */ u8 sequenceCount;
+    /* 0x0D */ u8 unk_0D[0x3B];
+    /* 0x48 */ SoundSequence *sequences[1];
+} SoundModel;
+/*
+ * Play the moby's sound cues from the start of the chosen sequence through the requested frame.
+ * This catches up when a blend starts partway through a sequence.
+ */
+void mp_play_skipped_animation_sounds(struct Moby *moby, s32 sequenceIndex, u16 frame) {
+    SoundModel *model = moby->pclass;
     SoundSequence *sequence;
     SoundCue *cues;
     s32 index;
@@ -39,11 +52,31 @@ TEXT_PADDING(2);
 LINKER_REMNANT("asm/mp_core/remnants", func_0029C428);
 
 /* localdecomp:start mp_resolve_animation_frames */
-typedef struct { u8 p0[0x48]; u8 *sequences[1]; } AnimationModel;
-typedef struct { u8 p0[0x24]; AnimationModel *model; u8 p28[0x18]; u8 sourceFrame; u8 targetFrame; u8 sourceSequence; u8 targetSequence; u8 p44[0x14]; s32 sourceData; s32 targetData; u8 p60[0xC]; u8 sequenceFlags; u8 p6D; u8 cueCount; } AnimationState;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x48];
+    /* 0x48 */ u8 *sequences[1];
+} AnimationModel;
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x24];
+    /* 0x24 */ AnimationModel *model;
+    /* 0x28 */ u8 unk_28[0x18];
+    /* 0x40 */ u8 sourceFrame;
+    /* 0x41 */ u8 targetFrame;
+    /* 0x42 */ u8 sourceSequence;
+    /* 0x43 */ u8 targetSequence;
+    /* 0x44 */ u8 unk_44[0x14];
+    /* 0x58 */ s32 sourceData;
+    /* 0x5C */ s32 targetData;
+    /* 0x60 */ u8 unk_60[0xC];
+    /* 0x6C */ u8 sequenceFlags;
+    /* 0x6D */ u8 unk_6D;
+    /* 0x6E */ u8 cueCount;
+} AnimationState;
 extern u8 mp_scene_scratch[];
-/* mp_resolve_animation_frames: Set the moby's source and target frame pointers and copy the
-   source sequence flags and sound count. A source sequence of 0xFF selects a saved blend pose. */
+/*
+ * Set the moby's source and target frame pointers and copy the source sequence flags and sound
+ * count. A source sequence of 0xFF selects a saved blend pose.
+ */
 void mp_resolve_animation_frames(AnimationState *moby)
 {
   u8 *sourceEntry;
@@ -72,8 +105,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0029C500);
 #include "vu0.h"
 extern s32 mp_blend_pose_owners[];
 extern s32 mp_blend_pose_state[];
-/* mp_reserve_blend_pose: Claim the first empty slot or one already held by this moby. Clear its
-   state and return the slot index, or -1 if all 16 are occupied. */
+/*
+ * Claim the first empty slot or one already held by this moby. Clear its state and return the slot
+ * index, or -1 if all 16 are occupied.
+ */
 s32 mp_reserve_blend_pose(s32 moby) {
     s32 slot;
     for (slot = 0; slot < 16; slot++) {

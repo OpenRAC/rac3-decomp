@@ -3,15 +3,16 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_00345BD0 */
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00345BD0;
 typedef struct {
-    V4_00345BD0 v[4];
+    vu0_v4 v[4];
     s32 c[4];
     f32 uv[8];
-    u8 p70[0x88 - 0x70];
+    u8 unk_70[0x88 - 0x70];
     unsigned long flags;
 } VidcomicPlatformGlowQuad;
 __asm__(".extern D_L30_001DCE90, 4");
@@ -22,29 +23,29 @@ __asm__(".extern D_L30_001DCEC4, 4");
 extern s32 vidcomic_platform_glow_color;
 __asm__(".extern D_L30_001DCED0, 4");
 extern s32 vidcomic_platform_glow_ripple_color;
-extern V4_00345BD0 camera_position;
+extern vu0_v4 camera_position;
 extern f32 vidcomic_platform_glow_grid_x[8] __attribute__((section(".sdata")));
 extern f32 vidcomic_platform_glow_grid_z[8] __attribute__((section(".sdata")));
 extern f32 vidcomic_platform_glow_grid_u[8][8];
 extern f32 vidcomic_platform_glow_grid_v[8][8];
-extern void platform_box_get(u8 *, V4_00345BD0 *, f32 *, f32 *);
+extern void platform_box_get(struct Moby *, vu0_v4 *, f32 *, f32 *);
 extern void vec_set_length(void *, void *, f32);
-extern void fx_quad_set_corners_xz(VidcomicPlatformGlowQuad *, V4_00345BD0 *, s32, f32, f32, f32);
+extern void fx_quad_set_corners_xz(VidcomicPlatformGlowQuad *, vu0_v4 *, s32, f32, f32, f32);
 extern void fx_quad_setup(void *, s32, s32, s32);
 extern void fx_quad_draw(void *, s32, s32);
 extern void packet_set_gs_register(s32, unsigned long);
-extern void vidcomic_ripple_screen_uv(u8 *, V4_00345BD0 *, f32 *, f32 *, f32, f32, f32, f32);
+extern void vidcomic_ripple_screen_uv(struct Moby *, vu0_v4 *, f32 *, f32 *, f32, f32, f32, f32);
 
 /* Draw callback for a platform's glow: builds a rectangle around the platform facing the camera,
    draws it once with effect texture 0x3B and then as a 7 by 7 grid that resamples the screen
    with a ripple, probably a heat-haze or hologram distortion. */
-void vidcomic_platform_glow_draw(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void vidcomic_platform_glow_draw(struct Moby *moby) {
+    struct VidcomicPlatformVars *pvars = moby->pvar;
     VidcomicPlatformGlowQuad quad;
-    V4_00345BD0 center;
-    V4_00345BD0 offset;
-    V4_00345BD0 to_camera;
-    V4_00345BD0 point;
+    vu0_v4 center;
+    vu0_v4 offset;
+    vu0_v4 to_camera;
+    vu0_v4 point;
     f32 half_width;
     f32 half_height;
     f32 progress;
@@ -58,11 +59,11 @@ void vidcomic_platform_glow_draw(u8 *moby) {
     s32 j;
 
     platform_box_get(moby, &offset, &half_width, &half_height);
-    *(vu0_q *)&center = *(vu0_q *)(pvars + 0x130);
-    if (moby[0x20] == 1) {
-        progress = 1.0f - *(f32 *)(pvars + 0x160);
+    center = pvars->center;
+    if (moby->state == 1) {
+        progress = 1.0f - pvars->progress;
     } else {
-        progress = *(f32 *)(pvars + 0x160);
+        progress = pvars->progress;
     }
     scale = vidcomic_swirl_spread_scale * (1.0f - progress) + 1.0f;
     extent = sqrt_asm(half_width * half_width + half_height * half_height) * scale;

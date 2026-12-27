@@ -4,15 +4,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/hero/hero_ledge_search_mp.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_gameplay.h"
+#include "structs/hero_types.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 b0;
-    u8 b1;
-    u8 b2;
-} S_00627EF8;
 
 /* declared by functions of L39_00622990.c, which this file was cut from */
 extern u8 hero_value_decode_table[];
@@ -21,39 +16,11 @@ extern s32 coll_line(void *, void *, s32, void *, s32);
 /* localdecomp:start func_L39_006233A8 */
 #include "vu0.h"
 
-typedef union Buf_006233A8 {
-    u8 b[8];
-    u32 w[2];
-} Buf_006233A8;
 
-typedef struct {
-    vu0_v4 v0;
-    vu0_v4 v10;
-    u8 pad20[4];
-    f32 f24;
-    s32 f28;
-    u8 pad2C[8];
-    s32 f34;
-    s32 f38;
-} HeroLedgeGrabMp;
-
-typedef struct {
-    u8 pad0[0x18];
-    void *f18;
-    u8 pad1C[4];
-    vu0_v4 v20;
-} LedgeCollHitMp;
-
-typedef struct {
-    u8 pad0[0x48];
-    s32 (*f48)(void *);
-} HeroLedgeVtableMp;
-
-extern u8 hero_value_decode_table[];
-extern LedgeCollHitMp coll_result;
+extern struct CollResult coll_result;
 extern vu0_v4 coll_hit_point_mp;
 extern vu0_v4 coll_hit_normal;
-extern f32 hero_up_component_mp(u8 *, f32 *);
+extern f32 hero_up_component_mp(struct MpHero *, f32 *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 vec3_dot(void *, void *);
@@ -68,7 +35,7 @@ extern f32 hero_slope_angle_mp(void *, void *);
    `hero_value_decode_table`, whose bytes are gathered and unscrambled with a key made from the byte's
    address. A slot of 0 reads as 0. */
 static __inline__ u32 Dec_006233A8(u8 *slot) {
-    Buf_006233A8 raw;
+    HeroLedgeSearchView raw;
     u32 a;
     s32 index;
     s32 phase;
@@ -105,7 +72,7 @@ static __inline__ void addi_ab_006233A8(void *out, void *a, void *b) {
 /* Looks for a ledge the hero can grab, probably: finds a walkable top ahead, checks the room
    above and the wall in front, then follows the edge. On success returns 1 and, when `ledge` is
    given, fills the grab point, hang position and facing. */
-s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLedgeGrabMp *ledge) {
+s32 hero_ledge_search_mp(struct MpHero *ratchet, vu0_v4 *search_origin, void *rotation, HeroLedgeGrabMp *ledge) {
     s32 allowed;
     s32 probe_count;
     s32 i;
@@ -122,27 +89,27 @@ s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLed
     f32 z;
     f32 min_headroom;
 
-    if (ledge != 0 && (Dec_006233A8(ratchet + 0x19E4) ^ 0x17) != 0) {
-        ledge->f28 = 0;
+    if (ledge != 0 && (Dec_006233A8(&ratchet->state) ^ 0x17) != 0) {
+        ledge->unk_28 = 0;
     }
-    if (*(s16 *)(ratchet + 0x308) != 0) {
+    if (ratchet->timer_308 != 0) {
         return 0;
     }
     allowed = 0;
-    if (((Dec_006233A8(ratchet + 0x19E6) ^ 4) == 0 &&
-         (ratchet[0x14AE] != 0 || hero_up_component_mp(ratchet, (f32 *)(ratchet + 0x120)) < 0.0700000077f)) ||
-        (Dec_006233A8(ratchet + 0x19E6) ^ 2) == 0 || (Dec_006233A8(ratchet + 0x19E4) ^ 8) == 0 ||
-        (Dec_006233A8(ratchet + 0x19E4) ^ 0x19) == 0 || (Dec_006233A8(ratchet + 0x19E4) ^ 0x1A) == 0) {
+    if (((Dec_006233A8(ratchet->state_type) ^ 4) == 0 &&
+         (ratchet->past_jump_apex != 0 || hero_up_component_mp(ratchet, &ratchet->velocity.x) < 0.0700000077f)) ||
+        (Dec_006233A8(ratchet->state_type) ^ 2) == 0 || (Dec_006233A8(&ratchet->state) ^ 8) == 0 ||
+        (Dec_006233A8(&ratchet->state) ^ 0x19) == 0 || (Dec_006233A8(&ratchet->state) ^ 0x1A) == 0) {
         allowed = 1;
     }
-    if ((Dec_006233A8(ratchet + 0x19E4) ^ 0xE) == 0 && *(f32 *)(ratchet + 0x628) < 37.0f) {
+    if ((Dec_006233A8(&ratchet->state) ^ 0xE) == 0 && ratchet->anim_frame < 37.0f) {
         allowed = 0;
     }
-    if (ledge != (HeroLedgeGrabMp *)(ratchet + 0x1540)) {
+    if (ledge != (HeroLedgeGrabMp *)&ratchet->ledge_hang) {
         allowed = 1;
     }
     if (allowed != 0) {
-        if (ratchet[0x1A14] != 0 || (Dec_006233A8(ratchet + 0x19E6) ^ 4) == 0) {
+        if (ratchet->is_local != 0 || (Dec_006233A8(ratchet->state_type) ^ 4) == 0) {
             probe_count = 1;
             wall_depth = -0.7f;
             reach = 0.3f;
@@ -159,7 +126,7 @@ s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLed
             z = -1.43f;
             min_headroom = 1.8f;
         }
-        state2 = Dec_006233A8(ratchet + 0x19E6);
+        state2 = Dec_006233A8(ratchet->state_type);
         {
             vu0_v4 v0;
             vu0_v4 v10;
@@ -175,17 +142,17 @@ s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLed
 
             v0 = *search_origin;
             hit = 0;
-            vec_set_length(&t30, ratchet + 0x20, *(f32 *)(ratchet + 0x1F4) + reach);
+            vec_set_length(&t30, &ratchet->matrix_x, ratchet->radius + reach);
             vec_add_ba(&v0, &v0, &t30);
-            vec_set_length(&t30, ratchet + 0x40, max_height + 0.15f);
+            vec_set_length(&t30, &ratchet->matrix_z, max_height + 0.15f);
             vec_add_ba(&v10, &v0, &t30);
-            vec_set_length(&t30, ratchet + 0x40, -drop);
+            vec_set_length(&t30, &ratchet->matrix_z, -drop);
             vec_add_ab(&v20, &v0, &t30);
-            vec_set_length(&t40, ratchet + 0x20, 0.3f);
+            vec_set_length(&t40, &ratchet->matrix_x, 0.3f);
             for (i = 0; i < probe_count; i++) {
                 addi_ab_006233A8(&v10, &v10, &t40);
                 addi_ab_006233A8(&v20, &v20, &t40);
-                if (coll_line(&v10, &v20, 4, *(void **)(ratchet + 0x2524), 0) != 0) {
+                if (coll_line(&v10, &v20, 4, ratchet->body_moby, 0) != 0) {
                     r = collision_hit_material();
                     if (r != 9 && r != 12 && r != 0 &&
                         hero_slope_angle_mp(ratchet, &coll_hit_normal) < 0.349065840f) {
@@ -199,35 +166,35 @@ s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLed
             if (hit) {
                 f32 d;
 
-                if (coll_result.f18 != 0) {
+                if (coll_result.moby != 0) {
                     return 0;
                 }
                 if (ledge != 0) {
-                    ledge->f38 = 0;
+                    ledge->unk_38 = 0;
                 }
-                v60 = coll_result.v20;
+                v60 = coll_result.pos;
                 vec_sub_ba(&d50, &v60, search_origin);
                 if (max_height < hero_up_component_mp(ratchet, (f32 *)&d50)) {
                     return 0;
                 }
-                vec_set_length(&v70, ratchet + 0x40, 0.005f);
+                vec_set_length(&v70, &ratchet->matrix_z, 0.005f);
                 addi_ab_006233A8(&v70, &v70, &v60);
-                vec_set_length(&v80, ratchet + 0x20, -1.0f);
+                vec_set_length(&v80, &ratchet->matrix_x, -1.0f);
                 vec_add_ab(&v80, &v80, &v70);
-                if (coll_line(&v80, &v70, 2, *(void **)(ratchet + 0x2524), 0) != 0) {
+                if (coll_line(&v80, &v70, 2, (void *)ratchet->body_moby, 0) != 0) {
                     return 0;
                 }
                 if (ledge != 0) {
-                    vec_set_length(&v90, ratchet + 0x40, 0.6f);
+                    vec_set_length(&v90, &ratchet->matrix_z, 0.6f);
                     addi_ab_006233A8(&v90, &v90, &v60);
-                    if (coll_sphere_push(&v90, 4, *(u8 **)(ratchet + 0x2524), 0.45f) != 0) {
-                        ledge->f34 |= 1;
+                    if (coll_sphere_push(&v90, 4, (u8 *)ratchet->body_moby, 0.45f) != 0) {
+                        ledge->unk_34 |= 1;
                     } else {
-                        ledge->f34 &= ~1;
+                        ledge->unk_34 &= ~1;
                     }
                 }
                 d = hero_up_component_mp(ratchet, (f32 *)&d50);
-                if (d + *(f32 *)(ratchet + 0x2AC) < min_headroom) {
+                if (d + ratchet->ground_distance < min_headroom) {
                     return 0;
                 }
                 if (d < 0.5f) {
@@ -246,13 +213,13 @@ s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLed
                     s32 found;
                     f32 t;
 
-                    vec_rotate_by_matrix(&vB0, &vB0, ratchet + 0x20);
+                    vec_rotate_by_matrix(&vB0, &vB0, &ratchet->matrix_x);
                     found = 0;
                     vec_add_ba(&vB0, &vB0, &v60);
                     vec_sub_ba(&v90, search_origin, &vB0);
                     hero_set_up_component_mp(ratchet, &v90, &v90, 0.0f);
                     addi_ab_006233A8(&v90, &v90, &vB0);
-                    vec_set_length(&vA0, ratchet + 0x40, -wall_depth / 5.0f);
+                    vec_set_length(&vA0, &ratchet->matrix_z, -wall_depth / 5.0f);
                     for (j = 0; j < 5; j++) {
                         if (coll_line(&v90, &vB0, 2, 0, 0) != 0) {
                             vec_set_length(&vC0, &coll_hit_normal, 1.0f);
@@ -266,12 +233,12 @@ s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLed
                     if (!found) {
                         return 0;
                     }
-                    if (!(vec3_dot(ratchet + 0x20, &vC0) < fast_cos(1.13446403f))) {
+                    if (!(vec3_dot(&ratchet->matrix_x, &vC0) < fast_cos(1.13446403f))) {
                         return 0;
                     }
                     v120 = v60;
                     edge_step = 0.03f;
-                    vec_set_length(&v110, ratchet + 0x250, -0.05f);
+                    vec_set_length(&v110, &ratchet->gravity_dir, -0.05f);
                     vec_set_length(&v100, &vC0, edge_step);
                     edge_limit = 2.4f;
                     t = 0.0f;
@@ -280,17 +247,17 @@ s32 hero_ledge_search_mp(u8 *ratchet, vu0_v4 *search_origin, void *arg2, HeroLed
                     vec_add_ab(&vD0, &v120, &v100);
                     vec_add_ab(&vE0, &v120, &vF0);
                     do {
-                        if (coll_line(&vE0, &vD0, 4, *(void **)(ratchet + 0x2524), 0) == 0) {
+                        if (coll_line(&vE0, &vD0, 4, (void *)ratchet->body_moby, 0) == 0) {
                             if (ledge != 0) {
-                                ledge->v10 = v120;
+                                ledge->unk_10 = v120;
                                 vec_set_length(&v130, &vC0, 0.5f);
-                                vec_set_length(&ledge->v0, ratchet + 0x250, -z);
-                                vec_add_ba(&ledge->v0, &v130, &ledge->v0);
-                                vec_add_ab(&ledge->v0, &ledge->v10, &ledge->v0);
-                                ledge->f24 = fast_atan2(vC0.x, vC0.y);
-                                if (ratchet[0x1A14] != 0 ||
-                                    (*(HeroLedgeVtableMp **)(ratchet + 0x14))->f48(ratchet) != 0) {
-                                    ledge->f28 = 1;
+                                vec_set_length(&ledge->unk_00, &ratchet->gravity_dir, -z);
+                                vec_add_ba(&ledge->unk_00, &v130, &ledge->unk_00);
+                                vec_add_ab(&ledge->unk_00, &ledge->unk_10, &ledge->unk_00);
+                                ledge->angle = fast_atan2(vC0.x, vC0.y);
+                                if (ratchet->is_local != 0 ||
+                                    ((HeroLedgeVtableMp *)ratchet->vtable)->unk_48(ratchet) != 0) {
+                                    ledge->unk_28 = 1;
                                 }
                             }
                             return 1;

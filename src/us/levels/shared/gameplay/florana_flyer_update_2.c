@@ -1,173 +1,98 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L02_003A4CC0 (src/levels/shared/L02_003A3988.c) */
 #include "vu0.h"
 #include "vu0.h"
-extern f32 func_0037E2A8(void);
+#include "structs/moby.h"
+#include "structs/gameplay_types.h"
+extern f32 rand_angle_us(void);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern s32 florana_flyer_init_us(void *);
 extern s32 level_current_us;
 
 /* localdecomp:start func_L02_003A2DA8 */
-/* from the NTSC-U draft nonmatching/levels/`florana_flyer_init_us`.c (`florana_flyer_init_us`), with PAL names and constants */
-typedef struct {
-    u8 pad000[0x30];
-    f32 f030;
-    s16 h034;
-    u8 pad036[0x3];
-    u8 b039;
-    u8 pad03A[0x4];
-    u8 b03E;
-    u8 pad03F[0x1];
-    f32 f040;
-    u8 pad044[0x14];
-    u8 b058;
-    u8 pad059[0x1];
-    u8 b05A;
-    u8 pad05B[0x15];
-    f32 f070;
-    f32 f074;
-    f32 f078;
-    f32 f07C;
-    f32 f080;
-    u8 pad084[0x18];
-    f32 f09C;
-    f32 f0A0;
-    u8 pad0A4[0x4];
-    s32 i0A8;
-    u8 pad0AC[0xC4];
-    u8 b170;
-    u8 pad171[0x5];
-    u8 b176;
-    u8 pad177[0x5];
-    f32 f17C;
-    f32 f180;
-    f32 f184;
-    f32 f188;
-    f32 f18C;
-    f32 f190;
-    f32 f194;
-    u8 pad198[0x4];
-    f32 f19C;
-    f32 f1A0;
-    u8 pad1A4[0x4];
-    u8 b1A8;
-    u8 pad1A9[0x29];
-    u8 b1D2;
-    u8 b1D3;
-    u8 pad1D4[0x2];
-    u8 b1D6;
-    u8 b1D7;
-    u8 b1D8;
-    u8 b1D9;
-    u8 b1DA;
-    u8 b1DB;
-    u8 pad1DC[0xE8];
-    f32 f2C4;
-    u8 pad2C8[0x18];
-    vu0_v4 home;
-    u8 pad2F0[0x18];
-    f32 f308;
-    u8 pad30C[0x4];
-    f32 f310;
-} FlyingEnemyInitVars;
-typedef struct {
-    u8 pad000[0x24];
-    f32 scale;
-} FlyingEnemyScaleClass;
-typedef struct {
-    u8 pad000[0x10];
-    vu0_v4 pos;
-    u8 pad020[0x4];
-    FlyingEnemyScaleClass *cls;
-    u8 pad028[0x4];
-    f32 scale;
-    u8 pad030[0x13];
-    u8 anim;
-    u8 pad044[0x24];
-    FlyingEnemyInitVars *vars;
-} FlyingEnemyInitMoby;
 extern s32 D_L02_001D67B0_003A2DA8;
 __asm__(".extern D_L02_001D67B0_003A2DA8, 4");
-extern s32 level_current_us;
 extern s32 D_001D545C_003A2DA8;
 __asm__(".extern D_001D545C_003A2DA8, 16");
-extern f32 func_0037E2A8(void);
-extern f32 func_003BE7F0(void *, s32, f32, void *);
-extern f32 rand_range_signed(f32, f32);
+extern f32 raycast_down_height_us(void *, s32, f32, void *);
+extern f32 rand_range_signed_us(f32, f32);
 
+/* Sets up the flying enemy's pvars on its first frame: home position, hover height, walker
+   speeds, size (four times the class scale) and first state. Returns 1 when the enemy should be
+   removed instead (level 2, with +0x2C4 below 1). */
 s32 florana_flyer_init_us(void *arg) {
-    FlyingEnemyInitMoby *obj = arg;
-    FlyingEnemyInitVars *v = obj->vars;
-    vu0_v4 *pos = &obj->pos;
+    struct Moby *obj = arg;
+    FlyingEnemyInitVars *v = obj->pvar;
+    vu0_v4 *pos = &obj->position;
 
-    v->home = obj->pos;
+    v->home = obj->position;
     D_L02_001D67B0_003A2DA8 = 0;
-    v->f308 = func_0037E2A8();
-    obj->pos.z = func_003BE7F0(pos, 0, 0.5f, 0) + 0.5f;
-    if (obj->pos.z < 2.0f) {
-        obj->pos.z = v->home.z;
+    v->angle = rand_angle_us();
+    obj->position.z = raycast_down_height_us(pos, 0, 0.5f, 0) + 0.5f;
+    if (obj->position.z < 2.0f) {
+        obj->position.z = v->home.z;
     }
-    if (v->f2C4 < 1.0f && level_current_us == 2) {
+    if (v->unk_2C4 < 1.0f && level_current_us == 2) {
         return 1;
     }
-    v->f310 = rand_range_signed(15.0f, 35.0f) * 0.017453292f;
-    v->b170 = 6;
-    v->b176 = 0;
-    v->b1D6 = 1;
-    v->f184 = 0.0069444445f;
-    v->f190 = 0.5f;
-    v->b1A8 = 3;
-    v->b1D3 = 15;
-    v->b1D2 = 6;
-    v->f17C = 0.25f;
-    v->f180 = 0.016666668f;
-    v->f188 = 0.0069444445f;
-    v->f18C = 0.00027777778f;
-    v->f194 = 0.5f;
-    v->f19C = 0.15f;
-    v->b1D7 = 1;
-    v->b1DB = 255;
-    v->b1D8 = 0;
-    v->b1D9 = 0;
-    v->b1DA = 0;
+    v->unk_310 = rand_range_signed_us(15.0f, 35.0f) * 0.017453292f;
+    v->unk_170 = 6;
+    v->unk_176 = 0;
+    v->unk_1D6 = 1;
+    v->unk_184 = 0.0069444445f;
+    v->unk_190 = 0.5f;
+    v->unk_1A8 = 3;
+    v->unk_1D3 = 15;
+    v->unk_1D2 = 6;
+    v->unk_17C = 0.25f;
+    v->unk_180 = 0.016666668f;
+    v->unk_188 = 0.0069444445f;
+    v->unk_18C = 0.00027777778f;
+    v->unk_194 = 0.5f;
+    v->unk_19C = 0.15f;
+    v->unk_1D7 = 1;
+    v->unk_1DB = 255;
+    v->unk_1D8 = 0;
+    v->unk_1D9 = 0;
+    v->unk_1DA = 0;
     if (v->home.z > 310.0f) {
         if (D_001D545C_003A2DA8 == 2) {
-            v->f1A0 = 310.0f;
+            v->unk_1A0 = 310.0f;
         }
     } else {
         if (D_001D545C_003A2DA8 == 2) {
-            v->f1A0 = 25.0f;
+            v->unk_1A0 = 25.0f;
         }
     }
     if (D_001D545C_003A2DA8 == 5) {
-        v->f1A0 = obj->pos.z - 25.0f;
+        v->unk_1A0 = obj->position.z - 25.0f;
     }
-    obj->scale = obj->cls->scale * 4.0f;
-    v->f07C = 1.0f;
-    v->i0A8 |= 4;
-    v->f070 = 0.45f;
-    v->f074 = 0.05f;
-    v->f078 = 0.5f;
-    v->f080 = 0.7853982f;
-    v->f0A0 = 0.34906584f;
-    v->f09C = 0.0027222224f;
+    obj->scale = ((FlyingEnemyScaleClass *)obj->pclass)->scale * 4.0f;
+    v->unk_7C = 1.0f;
+    v->unk_A8 |= 4;
+    v->unk_70 = 0.45f;
+    v->unk_74 = 0.05f;
+    v->unk_78 = 0.5f;
+    v->unk_80 = 0.7853982f;
+    v->unk_A0 = 0.34906584f;
+    v->unk_9C = 0.0027222224f;
     walker_set_params(obj, 0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f);
-    v->b058 = 20;
-    v->b05A = 14;
-    if (v->h034 == 0) {
-        v->f030 = 1.0f;
-        v->h034 = 1;
+    v->unk_58 = 20;
+    v->unk_5A = 14;
+    if (v->unk_34 == 0) {
+        v->unk_30 = 1.0f;
+        v->unk_34 = 1;
     }
-    v->b039 = 1;
-    v->b03E = 1;
-    v->f040 = 0.3f;
+    v->unk_39 = 1;
+    v->unk_3E = 1;
+    v->unk_40 = 0.3f;
     moby_set_state(obj, 1, 0);
-    if (obj->anim != 1) {
-        func_003BE4F0(obj, 1, 0, 0);
+    if (obj->cur_seq != 1) {
+        moby_anim_blend_us(obj, 1, 0, 0);
     }
     return 0;
 }

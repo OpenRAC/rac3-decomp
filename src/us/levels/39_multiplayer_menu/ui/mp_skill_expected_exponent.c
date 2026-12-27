@@ -1,7 +1,6 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 
-/* NTSC-U counterpart of func_L39_006E0D90 (src/levels/39_multiplayer_menu/L39_006E0D90.c) */
 /* localdecomp:start func_L39_006DE230 */
 __asm__(".extern D_L39_0024A1D0, 16");
 extern void *mp_skill_deviation_callback_us;

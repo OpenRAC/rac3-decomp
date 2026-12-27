@@ -3,16 +3,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_12.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
-typedef struct { u8 pad[0x60]; u8 x60; } V_3D6A28;
-typedef struct { u8 pad[0x68]; V_3D6A28 *x68; } M_3D6A28;
-typedef struct { u8 pad[0x70]; u8 x70[0x100]; s32 x170; u8 pad174[0x18C - 0x174]; M_3D6A28 *x18C; } B_3D6A28;
-typedef struct { u8 pad[0xA8]; u8 xA8; } O_3D6A28;
-
-typedef struct { s32 x0; f32 x4; s32 x8; f32 xC; u8 pad10[0x20 - 0x10]; s32 x20; s32 x24; u8 pad28[0x3C - 0x28]; s32 x3C; u8 pad40[0x54 - 0x40]; s32 x54; } Src_003D9000;
-typedef struct { u8 pad[0x68]; Src_003D9000 *x68; } Req_003D9000;
-typedef struct { u8 pad[0x160]; f32 x160; s32 x164; f32 x168; s32 x16C; s32 x170; s32 x174; u8 pad178[0x180 - 0x178]; s32 x180; s32 x184; } Dst_003D9000;
-typedef struct { u8 pad[0x68]; Dst_003D9000 *x68; } Obj_003D9000;
 
 /* localdecomp:start func_L12_003D8DB8 */
 #include "vu0.h"
@@ -38,7 +30,7 @@ extern void fx_quad_draw(void *, void *, s32);
 
 /* Draw callback for the muzzle flash: while the timer at pvars +0x198 runs, draws a randomly
    sized textured quad at joint 3, turned towards the camera around the barrel axis. */
-void turret_muzzle_flash_draw(u8 *moby) {
+void turret_muzzle_flash_draw(struct Moby *moby) {
     vu0_v4 flash_matrix[4];
     vu0_v4 joint_matrix[4];
     vu0_v4 offset;
@@ -47,7 +39,7 @@ void turret_muzzle_flash_draw(u8 *moby) {
     f32 length;
     s32 i;
 
-    if (timer_tick(*(u8 **)(moby + 0x68) + 0x198) != 0) {
+    if (timer_tick((u8 *)moby->pvar + 0x198) != 0) {
         return;
     }
     width = rand_range(0.75f, 0.95f);

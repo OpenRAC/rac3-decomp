@@ -4,20 +4,13 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/hero/clank_fidget.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/shared_hero_records.h"
 
-typedef struct {
-    u8 pad0[4848];
-    u8 *pack;
-    u8 *clank;
-    u8 pad1[4884 - 4856];
-    s32 mode;
-    u8 pad2[9676 - 4888];
-    s32 state_type;
-    s32 state;
-} HeroBackState;
 
 /* localdecomp:start func_L01_0050F368 */
-extern u8 hero[];
+extern struct Hero hero;
 extern s32 hero_back_pick(s32, s32 *, s32 *);
 extern void moby_anim_blend(void *, s32, s32, s32);
 
@@ -25,13 +18,13 @@ extern void moby_anim_blend(void *, s32, s32, s32);
    row for sequence 0 and blends both to it over 6 ticks. Does nothing without both mobys. */
 void clank_fidget(void)
 {
-    u8 *ratchet = hero;
+    struct Hero *ratchet = &hero;
     u8 *pack;
     u8 *clank;
     s32 sequences[2];
 
-    pack = *(u8 **)(ratchet + 4848);
-    clank = *(u8 **)(ratchet + 4852);
+    pack = ratchet->item_slots[3].moby;
+    clank = ratchet->item_slots[3].moby2;
 
     if (pack == 0)
         return;
@@ -84,11 +77,8 @@ s32 hero_back_owner(s32 pack_sequence, s32 *hero_sequence_out) {
 /* localdecomp:end func_L01_0050F3F0 */
 
 /* localdecomp:start func_L01_0050F4C0 */
-extern HeroBackState hero_short;
-extern s32 hero_back_pick(s32, s32 *, s32 *);
+extern struct Hero hero_short;
 extern s32 hero_back_owner(s32, s32 *);
-extern s32 hero_item_in_slot(s32);
-extern void moby_anim_blend(void *, s32, s32, s32);
 
 /* Blends the back pack and Clank along with the hero's new animation: to the row matching the
    sequence, at the same keyframe and blend time, or back to sequence 1 when there is no row or
@@ -103,10 +93,10 @@ void hero_back_follow_anim(s32 sequence, s32 keyframe, f32 blend)
     s32 ticks;
     f32 f20 = blend;
 
-    if (hero_short.mode != 2)
+    if (hero_short.item_slots[3].state != 2)
         return;
-    pack = hero_short.pack;
-    clank = hero_short.clank;
+    pack = (u8 *)hero_short.item_slots[3].moby;
+    clank = (u8 *)hero_short.item_slots[3].moby2;
     if (pack == 0)
         return;
     if (clank == 0)
@@ -130,7 +120,7 @@ void hero_back_follow_anim(s32 sequence, s32 keyframe, f32 blend)
         return;
 
     ticks = 6;
-    if (hero_short.state == 8) {
+    if (hero_short.prev_state == 8) {
         if (hero_item_in_slot(3) == 2)
             ticks = 0x10;
     }
@@ -190,26 +180,24 @@ int hero_back_pick(int sequence, int *pack_out, int *clank_out)
 /* localdecomp:end func_L01_0050F620 */
 
 /* localdecomp:start func_L01_0050F758 */
-extern u8 hero[];
-extern s32 hero_back_pick(s32, s32 *, s32 *);
 
 /* While the hero's current sequence has rows for the back item, copies the hero's animation
    speed to the pack and Clank mobys. */
 void hero_back_follow_speed(void)
 {
-    u8 *ratchet = hero;
+    struct Hero *ratchet = &hero;
     s32 sequences[2];
-    u8 *moby;
+    struct Moby *moby;
 
-    if (ratchet[9700] == 0 && *(s32 *)(ratchet + 4884) == 2) {
-        if (hero_back_pick((*(u8 **)(ratchet + 9664))[67], &sequences[0], &sequences[1])) {
-            moby = *(u8 **)(ratchet + 4848);
+    if (ratchet->body_kind == 0 && ratchet->item_slots[3].state == 2) {
+        if (hero_back_pick(ratchet->body_moby->cur_seq, &sequences[0], &sequences[1])) {
+            moby = ratchet->item_slots[3].moby;
             if (moby != 0) {
-                *(f32 *)(moby + 72) = *(f32 *)(ratchet + 3072);
+                moby->anim_speed = ratchet->anim_rate;
             }
-            moby = *(u8 **)(ratchet + 4852);
+            moby = ratchet->item_slots[3].moby2;
             if (moby != 0) {
-                *(f32 *)(moby + 72) = *(f32 *)(ratchet + 3072);
+                moby->anim_speed = ratchet->anim_rate;
             }
         }
     }
@@ -217,12 +205,10 @@ void hero_back_follow_speed(void)
 /* localdecomp:end func_L01_0050F758 */
 
 /* localdecomp:start func_L01_0050F7E0 */
-extern u8 hero[];
-typedef struct { u8 pad[10240]; s32 a; s32 b; } HeroFollowerPointers;
-/* Clears the hero's follower moby (+0x2800) and its sequence table (+0x2804). */
+/* Clears the hero's follower moby and its sequence table. */
 void hero_follower_clear(void) {
-    (*(HeroFollowerPointers *)&hero).a = 0;
-    (*(HeroFollowerPointers *)&hero).b = 0;
+    hero.unk_2800 = 0;
+    hero.unk_2804 = 0;
 }
 /* localdecomp:end func_L01_0050F7E0 */
 
@@ -234,8 +220,10 @@ typedef struct {
 
 extern FollowerSequencePair *hero_follower_sequence_table[];
 
-/* Looks a hero sequence up in the follower's table (+0x2804), a list of key and value pairs
-   ending in key -1. Returns 1 and writes the follower's sequence, else 0. */
+/*
+ * Looks a hero sequence up in the follower's table, a list of key and value pairs ending in key
+ * -1. Returns 1 and writes the follower's sequence, else 0.
+ */
 s32 hero_follower_sequence(s32 hero_sequence, s32 *follower_sequence) {
     FollowerSequencePair *table = hero_follower_sequence_table[0];
     s32 i;
@@ -254,58 +242,49 @@ s32 hero_follower_sequence(s32 hero_sequence, s32 *follower_sequence) {
 /* localdecomp:end func_L01_0050F7F8 */
 
 /* localdecomp:start func_L01_0050F858 */
-extern u8 hero[];
 extern s32 hero_follower_sequence(s32 key, s32 *out);
-extern void moby_anim_blend(void *, s32, s32, s32);
 
 /* Blends the follower moby to the sequence that matches the hero's new one, at the same keyframe
    and blend time. With no match it cuts back to sequence 0. */
 void hero_follower_set_anim(s32 sequence, s32 keyframe, f32 blend)
 {
-    u8 *ratchet = hero;
+    struct Hero *ratchet = &hero;
     s32 follower_sequence;
 
-    if (*(s32 *)(ratchet + 0x2800) == 0)
+    if (ratchet->unk_2800 == 0)
         return;
-    if (*(s32 *)(ratchet + 0x2804) == 0)
+    if (ratchet->unk_2804 == 0)
         return;
     if (hero_follower_sequence(sequence, &follower_sequence) != 0) {
-        moby_anim_blend(*(u8 **)(ratchet + 0x2800), follower_sequence, keyframe, (s32)blend);
-    } else if (*(*(u8 **)(ratchet + 0x2800) + 0x43) != 0) {
-        moby_anim_blend(*(u8 **)(ratchet + 0x2800), 0, 0, 6);
+        moby_anim_blend(ratchet->unk_2800, follower_sequence, keyframe, (s32)blend);
+    } else if (*((u8 *)ratchet->unk_2800 + 0x43) != 0) {
+        moby_anim_blend(ratchet->unk_2800, 0, 0, 6);
     }
 }
 /* localdecomp:end func_L01_0050F858 */
 
 /* localdecomp:start func_L01_0050F8F0 */
-extern s32 hero_follower_sequence(s32 key, s32 *out);
-extern u8 hero[];
+
 typedef struct {
-    u8 pad0[3072];
-    f32 anim_rate;
-    u8 pad1[9664 - 3076];
-    u8 *p9664;
-    u8 pad2[10240 - 9668];
-    u8 *follower;
-    s32 f10244;
-} HeroFollowerAnim;
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ f32 anim_rate;
+} HeroUnk2800;
 
 
 /* While the hero's current sequence has a match for the follower moby, copies the hero's
    animation speed to it. */
 void hero_follower_set_speed(void) {
     u8 follower_sequence[16];
-    HeroFollowerAnim *ratchet = &(*(HeroFollowerAnim *)&hero);
-    if (ratchet->follower != 0 && ratchet->f10244 != 0) {
-        if (((s32 (*)(s32, void *))hero_follower_sequence)(ratchet->p9664[67], follower_sequence) != 0) {
-            *(f32 *)(ratchet->follower + 72) = ratchet->anim_rate;
+    struct Hero *ratchet = &(*(struct Hero *)&hero);
+    if (ratchet->unk_2800 != 0 && ratchet->unk_2804 != 0) {
+        if (((s32 (*)(s32, void *))hero_follower_sequence)(ratchet->body_moby->cur_seq, follower_sequence) != 0) {
+            ((HeroUnk2800 *)ratchet->unk_2800)->anim_rate = ratchet->anim_rate;
         }
     }
 }
 /* localdecomp:end func_L01_0050F8F0 */
 
 /* localdecomp:start func_L01_0050F950 */
-extern u8 hero[];
 typedef struct {
     u8 pad[0x1C];
     s32 v[1];
@@ -314,22 +293,22 @@ typedef struct {
 /* Copies the hero moby's animation position (keyframe time, keyframe numbers and speed) to the
    follower moby and points the follower's keyframes at its own two sequences. */
 void sync_hero_mapped_moby_animation_frames(void) {
-    u8 *ratchet = hero;
-    u8 *follower = *(u8 **)(ratchet + 0x2800);
+    struct Hero *ratchet = &hero;
+    struct SyncHeroMappedFollower *follower = ratchet->unk_2800;
 
     if (follower != 0) {
-        AnimSequenceKeyframes **class_anims = (AnimSequenceKeyframes **)(*(u8 **)(follower + 0x24) + 0x48);
+        AnimSequenceKeyframes **class_anims = (follower->unk_24 + 0x48);
         AnimSequenceKeyframes **previous_anim;
         AnimSequenceKeyframes **current_anim;
 
-        *(f32 *)(follower + 0x4C) = *(f32 *)(ratchet + 0xC04);
-        previous_anim = &class_anims[follower[0x42]];
-        current_anim = &class_anims[follower[0x43]];
-        *(f32 *)(follower + 0x44) = *(f32 *)(*(u8 **)(ratchet + 0x25C0) + 0x44);
-        follower[0x40] = (*(u8 **)(ratchet + 0x25C0))[0x41];
-        follower[0x41] = (*(u8 **)(ratchet + 0x25C0))[0x41];
-        *(s32 *)(follower + 0x58) = (*previous_anim)->v[follower[0x40]];
-        *(s32 *)(follower + 0x5C) = (*current_anim)->v[follower[0x41]];
+        follower->anim_key_rate = ratchet->anim_key_rate;
+        previous_anim = &class_anims[follower->class_anim_index];
+        current_anim = &class_anims[follower->class_anim_index2];
+        follower->anim_time = ratchet->body_moby->anim_time;
+        follower->unk_40 = ratchet->body_moby->cur_key;
+        follower->unk_41 = ratchet->body_moby->cur_key;
+        follower->unk_58 = (*previous_anim)->v[follower->unk_40];
+        follower->unk_5C = (*current_anim)->v[follower->unk_41];
     }
 }
 /* localdecomp:end func_L01_0050F950 */

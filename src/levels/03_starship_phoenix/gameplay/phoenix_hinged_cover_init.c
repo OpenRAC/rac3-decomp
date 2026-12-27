@@ -2,14 +2,21 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_03.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} PhoenixHingedCoverInitVars;
+
 
 
 /* localdecomp:start func_L03_003A2328 */
 void moby_set_state(s32, s32, s32);
 /* On the moby's first frame, clears the opening amount at pvars+4 and goes to state 1. */
-void phoenix_hinged_cover_init(void *moby) {
-    if ((*(u8 *)((u8 *)moby + 0x20)) == 0) {
-        *(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 4) = 0;
+void phoenix_hinged_cover_init(struct Moby *moby) {
+    if ((moby->state) == 0) {
+        ((PhoenixHingedCoverInitVars *)moby->pvar)->unk_04 = 0;
         moby_set_state((s32) moby, 1, -1);
     }
 }

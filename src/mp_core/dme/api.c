@@ -19,8 +19,10 @@ extern void dme_clear_interfaces(void);
 extern s32 dme_median_delay(u32 *out, s32 client);
 
 /* localdecomp:start dme_default_config */
-/* dme_default_config: Clear config and set version 1, port 3658 and an unset address. Return 23
- * for null or zero on success. */
+/*
+ * Clear config and set version 1, port 3658 and an unset address. Return 23 for null or zero on
+ * success.
+ */
 s32 dme_default_config(DmeConfig *config) {
     if (!config) {
         return 23;
@@ -35,14 +37,16 @@ s32 dme_default_config(DmeConfig *config) {
 /* localdecomp:end dme_default_config */
 
 /* localdecomp:start dme_initialize */
-/* dme_initialize: Check config version and fill result. Share an existing runtime or create the
- * lock and initialize transports. Return zero or a configuration, lock or startup error. */
+/*
+ * Check config version and fill result. Share an existing runtime or create the lock and
+ * initialize transports. Return zero or a configuration, lock or startup error.
+ */
 s32 dme_initialize(DmeConfig *config, DmeInitResult *result) {
     s32 status;
 
     dme_runtime->port = 3658;
     dme_runtime->lockReady = 0;
-    dme_runtime->field60 = 0;
+    dme_runtime->socket_options = 0;
     if (!result) {
         return 23;
     }
@@ -89,8 +93,10 @@ s32 dme_initialize(DmeConfig *config, DmeInitResult *result) {
 /* localdecomp:end dme_initialize */
 
 /* localdecomp:start dme_shutdown */
-/* dme_shutdown: Drop one runtime reference. On the last call shut down transports, remove the
- * lock and clear interfaces. Return 17 if inactive, 43 on lock failure or the shutdown status. */
+/*
+ * Drop one runtime reference. On the last call shut down transports, remove the lock and clear
+ * interfaces. Return 17 if inactive, 43 on lock failure or the shutdown status.
+ */
 s32 dme_shutdown(void) {
     s32 status;
 
@@ -122,8 +128,9 @@ s32 dme_shutdown(void) {
 /* localdecomp:end dme_shutdown */
 
 /* localdecomp:start dme_get_median_ping */
-/* dme_get_median_ping: Write the median timing sample for client to out. Return the query
- * status or 43 on lock failure. */
+/*
+ * Write the median timing sample for client to out. Return the query status or 43 on lock failure.
+ */
 s32 dme_get_median_ping(u32 *out, s32 client) {
     s32 status;
 
@@ -140,13 +147,13 @@ s32 dme_get_median_ping(u32 *out, s32 client) {
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014AAA8);
 
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 extern s32 dme_apply_timeouts(DmeConnection *connection, s32 first, s32 second);
 
 /* localdecomp:start dme_set_timeouts */
-/* dme_set_timeouts: Apply sendTimeout and receiveTimeout to connection under the DME lock.
- * Return transport status or 43 on lock failure. */
+/*
+ * Apply sendTimeout and receiveTimeout to connection under the DME lock. Return transport status
+ * or 43 on lock failure.
+ */
 s32 dme_set_timeouts(DmeConnection *connection, s32 sendTimeout, s32 receiveTimeout) {
     s32 status;
 
@@ -163,15 +170,15 @@ s32 dme_set_timeouts(DmeConnection *connection, s32 sendTimeout, s32 receiveTime
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014AB28);
 
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 extern s32 dme_add_app_handler(s32 *channel, ReceiveHandler receive);
 extern s32 dme_send_address_record(s8 kind, u32 address, s32 port, s32 id, s32 size, void *payload);
 extern s32 dme_route_message(s8 kind, DmeConnection *connection, s32 target, s32 group, s32 id, s32 size, void *payload);
 
 /* localdecomp:start dme_register_app_handler */
-/* dme_register_app_handler: Register receive in application class 2 and write its ID to
- * channel. Return registration status or 43 on lock failure. */
+/*
+ * Register receive in application class 2 and write its ID to channel. Return registration status
+ * or 43 on lock failure.
+ */
 s32 dme_register_app_handler(s32 *channel, ReceiveHandler receive) {
     s32 status;
 
@@ -187,8 +194,10 @@ s32 dme_register_app_handler(s32 *channel, ReceiveHandler receive) {
 /* localdecomp:end dme_register_app_handler */
 
 /* localdecomp:start dme_send_to_address */
-/* dme_send_to_address: Send size bytes of payload with group and id to address. The inner
- * sender ignores kind and uses the runtime port. Return send status or 43 on lock failure. */
+/*
+ * Send size bytes of payload with group and id to address. The inner sender ignores kind and uses
+ * the runtime port. Return send status or 43 on lock failure.
+ */
 s32 dme_send_to_address(s8 kind, DmeAddress *address, s32 group, s32 id, s32 size, void *payload) {
     union { DmeAddress bytes; u32 addr; } ip;
     s32 status;
@@ -206,8 +215,10 @@ s32 dme_send_to_address(s8 kind, DmeAddress *address, s32 group, s32 id, s32 siz
 /* localdecomp:end dme_send_to_address */
 
 /* localdecomp:start dme_send_message */
-/* dme_send_message: Send size bytes of payload on connection to target using kind, group and
- * id. Return send status or 43 on lock failure. */
+/*
+ * Send size bytes of payload on connection to target using kind, group and id. Return send status
+ * or 43 on lock failure.
+ */
 s32 dme_send_message(s8 kind, void *connection, s32 target, s32 group, s32 id, s32 size, void *payload) {
     s32 status;
 
@@ -224,13 +235,13 @@ s32 dme_send_message(s8 kind, void *connection, s32 target, s32 group, s32 id, s
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014AD00);
 
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 extern s32 dme_send_app_record(s8 kind, DmeConnection *connection, s32 target, s32 channel, s32 size, void *payload);
 
 /* localdecomp:start dme_send_app */
-/* dme_send_app: Send size bytes of application payload on channel to target via connection with
- * delivery kind. Return send status or 43 on lock failure. */
+/*
+ * Send size bytes of application payload on channel to target via connection with delivery kind.
+ * Return send status or 43 on lock failure.
+ */
 s32 dme_send_app(s8 kind, void *connection, s32 target, s32 channel, s32 size, void *payload) {
     s32 status;
 
@@ -249,8 +260,7 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0014ADB0);
 
 /* localdecomp:start dme_set_allocator */
 extern s32 dme_install_allocator(DmeAllocate allocate, DmeFree release);
-/* dme_set_allocator: Install allocate and release hooks before startup. Return zero or 22 if
- * rejected. */
+/* Install allocate and release hooks before startup. Return zero or 22 if rejected. */
 s32 dme_set_allocator(DmeAllocate allocate, DmeFree release)
 {
     return dme_install_allocator(allocate, release);
@@ -264,14 +274,13 @@ typedef struct {
     u8 pad20[0x48 - 0x20];
 } ConnectOptions;
 
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 extern s32 dme_begin_connect(void *info, void *result);
-extern void *func_0011D534(void *dst, s32 fill, u32 size);
 
 /* localdecomp:start dme_connect */
-/* dme_connect: Start a world connection described by info and fill result. Return connection
- * status or 43 on lock failure. */
+/*
+ * Start a world connection described by info and fill result. Return connection status or 43 on
+ * lock failure.
+ */
 s32 dme_connect(void *info, void *result) {
     s32 status;
 
@@ -287,8 +296,7 @@ s32 dme_connect(void *info, void *result) {
 /* localdecomp:end dme_connect */
 
 /* localdecomp:start dme_default_join_options */
-/* dme_default_join_options: Clear options and select type 2 and version 1 for session join.
- * Return zero or 23 for null. */
+/* Clear options and select type 2 and version 1 for session join. Return zero or 23 for null. */
 s32 dme_default_join_options(ConnectOptions *options) {
     if (!options) {
         return 23;
@@ -302,14 +310,13 @@ s32 dme_default_join_options(ConnectOptions *options) {
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014AE78);
 
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 extern s32 dme_init_address_options(void *connection);
 extern s32 dme_begin_address_lookup(void *connection, void *options);
 
 /* localdecomp:start dme_default_address_options */
-/* dme_default_address_options: Initialize version 1 address lookup options. Return
- * initialization status or 43 on lock failure. */
+/*
+ * Initialize version 1 address lookup options. Return initialization status or 43 on lock failure.
+ */
 s32 dme_default_address_options(void *options) {
     s32 status;
 
@@ -325,8 +332,10 @@ s32 dme_default_address_options(void *options) {
 /* localdecomp:end dme_default_address_options */
 
 /* localdecomp:start dme_resolve_address */
-/* dme_resolve_address: Start address resolution for request and write status to result. Return
- * the operation status or 43 on lock failure. */
+/*
+ * Start address resolution for request and write status to result. Return the operation status or
+ * 43 on lock failure.
+ */
 s32 dme_resolve_address(void *request, void *result) {
     s32 status;
 
@@ -343,17 +352,13 @@ s32 dme_resolve_address(void *request, void *result) {
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014AF38);
 
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 extern s32 dme_read_local_index(s32 *out, DmeConnection *connection);
 extern u32 dme_local_milliseconds(void);
 extern u32 dme_room_milliseconds(void);
 extern s32 dme_read_link_state(s32 *out, DmeConnection *connection);
-extern void *func_0011D534(void *dst, s32 fill, u32 size);
 
 /* localdecomp:start dme_my_index */
-/* dme_my_index: Read the local client index on connection into out. Return query status or 43
- * on lock failure. */
+/* Read the local client index on connection into out. Return query status or 43 on lock failure. */
 s32 dme_my_index(s32 *out, DmeConnection *connection) {
     s32 status;
 
@@ -369,7 +374,7 @@ s32 dme_my_index(s32 *out, DmeConnection *connection) {
 /* localdecomp:end dme_my_index */
 
 /* localdecomp:start dme_get_local_time */
-/* dme_get_local_time: Write the local timer reading to time. Return zero or 23 for null. */
+/* Write the local timer reading to time. Return zero or 23 for null. */
 s32 dme_get_local_time(s32 *time) {
     if (!time) {
         return 23;
@@ -380,8 +385,7 @@ s32 dme_get_local_time(s32 *time) {
 /* localdecomp:end dme_get_local_time */
 
 /* localdecomp:start dme_get_time */
-/* dme_get_time: Copy the synchronized room clock in milliseconds to time. Return zero or 23 for
- * null. */
+/* Copy the synchronized room clock in milliseconds to time. Return zero or 23 for null. */
 s32 dme_get_time(s32 *time) {
     if (!time) {
         return 23;
@@ -392,8 +396,7 @@ s32 dme_get_time(s32 *time) {
 /* localdecomp:end dme_get_time */
 
 /* localdecomp:start dme_connect_status */
-/* dme_connect_status: Write the current link state of connection to out. Return query status or
- * 43 on lock failure. */
+/* Write the current link state of connection to out. Return query status or 43 on lock failure. */
 s32 dme_connect_status(s32 *out, DmeConnection *connection) {
     s32 status;
 
@@ -409,8 +412,7 @@ s32 dme_connect_status(s32 *out, DmeConnection *connection) {
 /* localdecomp:end dme_connect_status */
 
 /* localdecomp:start dme_default_voice_config */
-/* dme_default_voice_config: Initialize config for mono 16-bit voice input and output at 8 kHz.
- * Return zero or 23 for null. */
+/* Initialize config for mono 16-bit voice input and output at 8 kHz. Return zero or 23 for null. */
 s32 dme_default_voice_config(VoiceConfig *config) {
     if (!config) {
         return 23;
@@ -418,7 +420,7 @@ s32 dme_default_voice_config(VoiceConfig *config) {
     func_0011D534(config, 0, sizeof(*config));
     config->mode = 1;
     config->field0c = 1;
-    config->field10 = 0;
+    config->unk_10 = 0;
     config->inputChannels = 1;
     config->inputBits = 16;
     config->inputRate = 8000;
@@ -434,15 +436,15 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0014B110);
 
 extern StreamApi *dme_stream_api;
 extern SessionApi *dme_session_api;
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 extern s32 dme_update_runtime(void);
 extern s32 dme_copy_poll_status(void *connection);
 extern s32 dme_close_connection(void *connection);
 
 /* localdecomp:start dme_update */
-/* dme_update: Poll transports, advance the room clock and service messages and session objects.
- * Return update status or 43 on lock failure. */
+/*
+ * Poll transports, advance the room clock and service messages and session objects. Return update
+ * status or 43 on lock failure.
+ */
 s32 dme_update(void) {
     s32 status;
 
@@ -458,8 +460,7 @@ s32 dme_update(void) {
 /* localdecomp:end dme_update */
 
 /* localdecomp:start dme_get_poll_status */
-/* dme_get_poll_status: Copy the latest transport poll results to out. Return query status or 43
- * on lock failure. */
+/* Copy the latest transport poll results to out. Return query status or 43 on lock failure. */
 s32 dme_get_poll_status(void *out) {
     s32 status;
 
@@ -475,8 +476,7 @@ s32 dme_get_poll_status(void *out) {
 /* localdecomp:end dme_get_poll_status */
 
 /* localdecomp:start dme_leave */
-/* dme_leave: Ask the session interface to leave connection. Return its status or 43 on lock
- * failure. */
+/* Ask the session interface to leave connection. Return its status or 43 on lock failure. */
 s32 dme_leave(void *connection) {
     s32 status;
 
@@ -492,8 +492,7 @@ s32 dme_leave(void *connection) {
 /* localdecomp:end dme_leave */
 
 /* localdecomp:start dme_disconnect */
-/* dme_disconnect: Close connection under the runtime lock. Return disconnect status or 43 on
- * lock failure. */
+/* Close connection under the runtime lock. Return disconnect status or 43 on lock failure. */
 s32 dme_disconnect(void *connection) {
     s32 status;
 
@@ -509,8 +508,10 @@ s32 dme_disconnect(void *connection) {
 /* localdecomp:end dme_disconnect */
 
 /* localdecomp:start dme_configure_voice */
-/* dme_configure_voice: Apply voice options to connection through the stream interface. Return
- * its status or 43 on lock failure. */
+/*
+ * Apply voice options to connection through the stream interface. Return its status or 43 on lock
+ * failure.
+ */
 s32 dme_configure_voice(void *connection, void *options) {
     s32 status;
 
@@ -527,14 +528,9 @@ s32 dme_configure_voice(void *connection, void *options) {
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014B2E0);
 
-extern StreamApi *dme_stream_api;
-extern SessionApi *dme_session_api;
-extern s32 dme_lock(void);
-extern s32 dme_unlock(void);
 
 /* localdecomp:start dme_get_stream */
-/* dme_get_stream: Look up stream on connection in out. Return the stream status or 43 on lock
- * failure. */
+/* Look up stream on connection in out. Return the stream status or 43 on lock failure. */
 s32 dme_get_stream(void *connection, s32 stream, void *out) {
     s32 status;
 
@@ -550,8 +546,7 @@ s32 dme_get_stream(void *connection, s32 stream, void *out) {
 /* localdecomp:end dme_get_stream */
 
 /* localdecomp:start dme_stop_stream */
-/* dme_stop_stream: Stop stream on connection. Return the stream interface result or 43 on lock
- * failure. */
+/* Stop stream on connection. Return the stream interface result or 43 on lock failure. */
 s32 dme_stop_stream(void *connection, s32 stream) {
     s32 status;
 
@@ -567,8 +562,7 @@ s32 dme_stop_stream(void *connection, s32 stream) {
 /* localdecomp:end dme_stop_stream */
 
 /* localdecomp:start dme_get_voice_status */
-/* dme_get_voice_status: Query voice state on connection into out. Return stream status or 43 on
- * lock failure. */
+/* Query voice state on connection into out. Return stream status or 43 on lock failure. */
 s32 dme_get_voice_status(void *connection, void *out) {
     s32 status;
 
@@ -584,8 +578,10 @@ s32 dme_get_voice_status(void *connection, void *out) {
 /* localdecomp:end dme_get_voice_status */
 
 /* localdecomp:start dme_join */
-/* dme_join: Join the peer session described by options and fill result. Return join status or
- * 43 on lock failure. */
+/*
+ * Join the peer session described by options and fill result. Return join status or 43 on lock
+ * failure.
+ */
 s32 dme_join(void *options, void *result) {
     s32 status;
 
@@ -605,8 +601,7 @@ LINKER_REMNANT("asm/mp_core/remnants", func_0014B4B8);
 extern LanResponder dme_lan_responder;
 
 /* localdecomp:start dme_set_lan_responder */
-/* dme_set_lan_responder: Install callback to filter LAN queries and optionally append
- * application data. */
+/* Install callback to filter LAN queries and optionally append application data. */
 void dme_set_lan_responder(LanResponder callback) {
     dme_lan_responder = callback;
 }

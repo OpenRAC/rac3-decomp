@@ -1,48 +1,51 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
+#include "structs/insomniac_museum_records.h"
 
-/* NTSC-U counterpart of func_L24_00357F70 (src/levels/24_insomniac_museum/L24_00356100.c) */
 #include "vu0.h"
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern void func_00388830(void *, void *, f32);
-#include "vu0.h"
-extern void func_00388830(void *, void *, f32);
-#include "vu0.h"
-extern void func_003BE4F0(void *, s32, s32, s32);
-#include "vu0.h"
-extern void func_00388830(void *, void *, f32);
-#include "vu0.h"
-extern void func_00388830(void *, void *, f32);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern void vec_set_length_us(void *, void *, f32);
 #include "vu0.h"
 #include "vu0.h"
-extern void func_00388830(void *, void *, f32);
+#include "vu0.h"
+#include "vu0.h"
+#include "vu0.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L24_00356F38 */
 #include "vu0.h"
-extern void func_003C0D70(void *, s32, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, u8 *);
-extern s32 func_003C0B10(void *, s32, s32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, u8 *);
-extern void func_003BE4F0(void *, s32, s32, s32);
+extern void moby_get_reaction_values_us(void *, s32, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, u8 *);
+extern s32 moby_pick_reaction_sequence_us(void *, s32, s32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, u8 *);
 extern void func_003BF4F8(void *, void *);
 extern s32 side_fighter_is_blocking(void *);
-extern void side_fighter_spawn_block_sparks(u8 *);
-extern f32 func_003BFB80(void *, void *, s32);
-extern void func_003BFC18(void *, void *, s32);
-extern void func_00388830(void *, void *, f32);
-extern void func_003BF910(void *, void *);
-extern f32 func_00388730(void *, void *);
-extern f32 func_00388770(void *);
-extern void func_003886E8(f32 *, void *, f32);
-extern void func_003C0E10(void *, void *, void *, f32, f32, f32);
-extern f32 func_003887A0(void *);
-extern void func_00388880(void *, void *, f32);
-extern f32 func_00388A28(f32, f32);
-extern f32 func_00389380(f32, f32);
+extern void side_fighter_spawn_block_sparks_us(struct SideFighterSpawnRecord *);
+extern f32 vec_moby_space_z_us(void *, void *, s32);
+extern void gravity_direction_us(void *, void *, s32);
+extern void vec_pack_scaled_bytes_us(void *, void *);
+extern f32 vec3_dot_us(void *, void *);
+extern f32 vec_length_us(void *);
+extern void vec_scale_us(f32 *, void *, f32);
+extern void steer_reaction_direction_us(void *, void *, void *, f32, f32, f32);
+extern f32 vec_length_xy_us(void *);
+extern void set_vector_length_xy_us(void *, void *, f32);
+extern f32 fast_atan2_us(f32, f32);
+extern f32 angle_add_us(f32, f32);
 extern s32 D_L24_001D673C_00356F38;
 
-s32 hit_reaction_start(void *arg0, void *arg1, void *arg2, s32 lvl, s32 anim) {
-    u8 *obj = arg0;
-    u8 *r = arg1;
-    f32 *dir = arg2;
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 *unk_1C;
+} HitReactionStartUnk50;
+
+
+/* Starts a hit reaction of the given strength: picks and plays a hurt, knockdown or death
+   animation and sets the knockback velocity and timing in the record. Returns 1 if a reaction
+   started, 0 if none is available. */
+s32 hit_reaction_start_us(void *moby, struct SideFighterTakeRecord *knockback, void *push, s32 lvl, s32 anim) {
+    struct SideFighterSpawnRecord *obj = moby;
+    struct HitReactionKnockback *r = knockback;
+    f32 *dir = push;
     f32 *t;
     s32 ret;
     s32 id;
@@ -60,88 +63,88 @@ s32 hit_reaction_start(void *arg0, void *arg1, void *arg2, s32 lvl, s32 anim) {
     f32 k;
     f32 k2;
 
-    t = *(f32 **)(*(u8 **)(obj + 0x68) + 0x1C);
+    t = ((HitReactionStartUnk50 *)(*(u8 **)&obj->unk_50[24]))->unk_1C;
     if (anim != -1) {
         id = anim;
     }
-    x2 = *(f32 *)(r + 0x24);
-    x3 = *(f32 *)(r + 0x28);
-    x0 = *(f32 *)(r + 0x1C);
-    x1 = *(f32 *)(r + 0x20);
-    x6 = *(f32 *)(r + 0x2C);
+    x2 = r->unk_24;
+    x3 = r->unk_28;
+    x0 = r->unk_1C;
+    x1 = r->unk_20;
+    x6 = r->unk_2C;
     if (t != 0) {
-        *(f32 *)(r + 0x30) = *t;
-        *(f32 *)(r + 0x34) = *t;
+        r->unk_30 = *t;
+        r->unk_34 = *t;
     }
-    r[0x14] = 0;
+    r->unk_14 = 0;
     ret = 1;
     switch (lvl) {
     default:
     case 1:
         ret = 0;
-        r[7] = 0xFF;
+        r->unk_07 = 0xFF;
         break;
     case 2:
-        r[7] = 0xFF;
+        r->unk_07 = 0xFF;
         if (anim != -1) {
-            func_003C0D70(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x78);
-            func_003BE4F0(obj, anim, r[0x78], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (func_003C0B10(obj, 0, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x78)) {
-            func_003BE4F0(obj, id, r[0x78], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (func_003C0B10(obj, 1, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x78)) {
-        } else if (r[0x11] != 0xFF) {
+            moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_78);
+            moby_anim_blend_us(obj, anim, r->unk_78, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (moby_pick_reaction_sequence_us(obj, 0, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_78)) {
+            moby_anim_blend_us(obj, id, r->unk_78, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (moby_pick_reaction_sequence_us(obj, 1, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_78)) {
+        } else if (r->unk_11 != 0xFF) {
             x0 *= 0.5f;
             x1 *= 0.5f;
-            x4 = (s8)r[0x6C];
-            x5 = (s8)r[0x6D];
-            func_003BE4F0(obj, r[0x11], r[0x78], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
+            x4 = (s8)r->unk_6C;
+            x5 = (s8)r->unk_6D;
+            moby_anim_blend_us(obj, r->unk_11, r->unk_78, 3);
+            obj->unk_44 = obj->unk_4C;
         } else {
             ret = 0;
         }
         break;
     case 3:
-        r[7] = 0xFF;
+        r->unk_07 = 0xFF;
         if (anim != -1) {
-            func_003C0D70(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x79);
-            func_003BE4F0(obj, anim, r[0x79], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (func_003C0B10(obj, 1, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x79)) {
-            func_003BE4F0(obj, id, r[0x79], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (func_003C0B10(obj, 0, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x79)) {
-            func_003BE4F0(obj, id, r[0x79], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (r[0x12] != 0xFF) {
+            moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_79);
+            moby_anim_blend_us(obj, anim, r->unk_79, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (moby_pick_reaction_sequence_us(obj, 1, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_79)) {
+            moby_anim_blend_us(obj, id, r->unk_79, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (moby_pick_reaction_sequence_us(obj, 0, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_79)) {
+            moby_anim_blend_us(obj, id, r->unk_79, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (r->unk_12 != 0xFF) {
             x0 *= 0.75f;
             x1 *= 0.75f;
-            x4 = (s8)r[0x6E];
-            x5 = (s8)r[0x6F];
-            func_003BE4F0(obj, r[0x12], r[0x79], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
+            x4 = (s8)r->unk_6E;
+            x5 = (s8)r->unk_6F;
+            moby_anim_blend_us(obj, r->unk_12, r->unk_79, 3);
+            obj->unk_44 = obj->unk_4C;
         } else {
             ret = 0;
         }
         break;
     case 4:
-        r[7] = 0xFF;
-        *(u16 *)(r + 0x38) |= 1;
-        *(s32 *)(obj + 0x98) = 0;
-        *(u16 *)(obj + 0x34) &= ~0x1000;
+        r->unk_07 = 0xFF;
+        r->unk_38 |= 1;
+        obj->unk_98 = 0;
+        obj->unk_34 &= ~0x1000;
         if (anim != -1) {
-            func_003C0D70(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x7A);
-            func_003BE4F0(obj, id, r[0x7A], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (func_003C0B10(obj, 3, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, r + 0x7A)) {
-            func_003BE4F0(obj, id, r[0x7A], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (r[0x16] != 0xFF) {
-            x4 = (s8)r[0x72];
-            x5 = (s8)r[0x73];
-            func_003BE4F0(obj, r[0x16], r[0x7A], 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
+            moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_7A);
+            moby_anim_blend_us(obj, id, r->unk_7A, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (moby_pick_reaction_sequence_us(obj, 3, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_7A)) {
+            moby_anim_blend_us(obj, id, r->unk_7A, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (r->unk_16 != 0xFF) {
+            x4 = (s8)r->unk_72;
+            x5 = (s8)r->unk_73;
+            moby_anim_blend_us(obj, r->unk_16, r->unk_7A, 3);
+            obj->unk_44 = obj->unk_4C;
         } else {
             ret = 0;
         }
@@ -150,79 +153,79 @@ s32 hit_reaction_start(void *arg0, void *arg1, void *arg2, s32 lvl, s32 anim) {
         ret = 0;
         break;
     case 5:
-        r[7] = 0xFF;
-        *(u16 *)(r + 0x38) |= 2;
-        *(s32 *)(obj + 0x98) = 0;
-        *(u16 *)(obj + 0x34) &= ~0x1000;
+        r->unk_07 = 0xFF;
+        r->unk_38 |= 2;
+        obj->unk_98 = 0;
+        obj->unk_34 &= ~0x1000;
         if (anim != -1) {
-            func_003C0D70(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, tmp);
-            func_003BE4F0(obj, id, 0, 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (func_003C0B10(obj, 4, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, tmp)) {
-            func_003BE4F0(obj, id, 0, 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
-        } else if (r[0x17] != 0xFF) {
+            moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, tmp);
+            moby_anim_blend_us(obj, id, 0, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (moby_pick_reaction_sequence_us(obj, 4, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, tmp)) {
+            moby_anim_blend_us(obj, id, 0, 3);
+            obj->unk_44 = obj->unk_4C;
+        } else if (r->unk_17 != 0xFF) {
             x0 *= 1.5f;
             x1 *= 1.5f;
-            x4 = (s8)r[0x72];
-            x5 = (s8)r[0x73];
-            func_003BE4F0(obj, r[0x17], 0, 3);
-            *(f32 *)(obj + 0x44) = *(f32 *)(obj + 0x4C);
+            x4 = (s8)r->unk_72;
+            x5 = (s8)r->unk_73;
+            moby_anim_blend_us(obj, r->unk_17, 0, 3);
+            obj->unk_44 = obj->unk_4C;
         } else {
             ret = 0;
         }
-        *(f32 *)(r + 0x90) = 0.10471976548433304f;
-        *(f32 *)(r + 0x94) = 0.41887906193733215f;
+        r->unk_90 = 0.10471976548433304f;
+        r->unk_94 = 0.41887906193733215f;
         break;
     }
     if (side_fighter_is_blocking(obj) == 0) {
         func_003BF4F8(obj, r);
     } else {
-        side_fighter_spawn_block_sparks(obj);
+        side_fighter_spawn_block_sparks_us(obj);
     }
     if (ret != 0) {
     if (lvl != 1) {
         if (D_L24_001D673C_00356F38 != 0) {
-            k = func_003BFB80(obj, dir, 0);
+            k = vec_moby_space_z_us(obj, dir, 0);
             if (k < 1.0f) {
                 k = 1.0f;
             }
-            func_003BFC18(obj + 0x10, v30, 0);
-            func_00388830(v50, dir, -1.0f);
-            func_003BF910(v50, r + 0x64);
-            k2 = func_00388730(v30, dir);
-            func_00388830(v40, v30, k2);
+            gravity_direction_us(obj->unk_10, v30, 0);
+            vec_set_length_us(v50, dir, -1.0f);
+            vec_pack_scaled_bytes_us(v50, &r->angle);
+            k2 = vec3_dot_us(v30, dir);
+            vec_set_length_us(v40, v30, k2);
             vec_sub_ab(dir, dir, v40);
-            if (func_00388770(dir) < 1.0f) {
-                func_00388830(dir, dir, 1.0f);
+            if (vec_length_us(dir) < 1.0f) {
+                vec_set_length_us(dir, dir, 1.0f);
             }
-            func_003886E8((f32 *)(r + 0x80), dir, x0);
-            func_00388830(v40, v30, -x1 * k);
-            vec_add_ab(r + 0x80, r + 0x80, v40);
+            vec_scale_us(&r->unk_80.x, dir, x0);
+            vec_set_length_us(v40, v30, -x1 * k);
+            vec_add_ab(&r->unk_80, &r->unk_80, v40);
         } else {
-            func_003C0E10(obj, dir, dir, 5.0f, 0.7853982f, 4.0f);
-            if (func_003887A0(dir) < 1.0f) {
-                func_00388880(dir, dir, 1.0f);
+            steer_reaction_direction_us(obj, dir, dir, 5.0f, 0.7853982f, 4.0f);
+            if (vec_length_xy_us(dir) < 1.0f) {
+                set_vector_length_xy_us(dir, dir, 1.0f);
             }
             if (dir[2] < 1.0f) {
                 dir[2] = 1.0f;
             }
-            *(f32 *)(r + 0x80) = dir[0] * x0;
-            *(f32 *)(r + 0x84) = dir[1] * x0;
-            *(f32 *)(r + 0x88) = dir[2] * x1;
-            *(f32 *)(r + 0x64) = func_00389380(func_00388A28(dir[0], dir[1]), 3.14159f);
+            r->unk_80.x = dir[0] * x0;
+            r->unk_80.y = dir[1] * x0;
+            r->unk_80.z = dir[2] * x1;
+            r->angle = angle_add_us(fast_atan2_us(dir[0], dir[1]), 3.14159f);
         }
-        if (r[0x76] != 0 && lvl < 4) {
-            *(f32 *)(r + 0x4C) = 0.0f;
-            *(f32 *)(r + 0x50) = 0.0f;
-            *(f32 *)(r + 0x54) = -1.0f;
-            *(f32 *)(r + 0x60) = -1.0f;
+        if (r->unk_76 != 0 && lvl < 4) {
+            r->unk_4C = 0.0f;
+            r->unk_50 = 0.0f;
+            r->unk_54 = -1.0f;
+            r->unk_60 = -1.0f;
         } else {
-            *(f32 *)(r + 0x54) = x4;
-            *(f32 *)(r + 0x60) = x5;
-            *(f32 *)(r + 0x4C) = x2;
-            *(f32 *)(r + 0x50) = x3;
-            *(f32 *)(r + 0x2C) = x6;
+            r->unk_54 = x4;
+            r->unk_60 = x5;
+            r->unk_4C = x2;
+            r->unk_50 = x3;
+            r->unk_2C = x6;
         }
     }
     return 1;

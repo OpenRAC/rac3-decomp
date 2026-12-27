@@ -2,67 +2,28 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L39_00559A38 */
 extern f32 vec_distance_xy(u8 *, u8 *);
 extern void vec_set_length(u8 *, u8 *, f32);
 extern void squad_jitter_offsets(u8 *);
 #include "vu0.h"
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00559A38;
-typedef struct SquadLeaderBotVars {
-    u8 pad0[0x254];
-    u16 state;
-    u8 pad256[0x2E0 - 0x256];
-    V_00559A38 tgt;
-    u8 pad2F0[0x350 - 0x2F0];
-    f32 heading;
-    s32 valid;
-    u8 pad358[0x3A0 - 0x358];
-    V_00559A38 aim;
-} SquadLeaderBotVars;
-typedef struct SquadRangerBotVars {
-    u8 pad0[0x264];
-    u16 state;
-    u8 pad266[0x2D3 - 0x266];
-    u8 flag;
-    u8 pad2D4[0x2E4 - 0x2D4];
-    f32 heading;
-    u8 pad2E8[4];
-    s32 valid;
-    u8 pad2F0[0x310 - 0x2F0];
-    V_00559A38 tgt;
-    u8 pad320[0x350 - 0x320];
-    V_00559A38 home;
-    u8 pad360[0x374 - 0x360];
-    s32 init;
-    u8 pad378[0x3A0 - 0x378];
-    u8 x3A0[0x10];
-} SquadRangerBotVars;
-typedef struct SquadMemberMoby {
-    u8 pad0[0x10];
-    V_00559A38 pos;
-    u8 pad20[0x48];
-    void *vars;
-    u8 pad6C[0x24];
-    u8 *x90;
-    u8 pad94[0x16];
-    s16 hAA;
-    u8 padAC[0x4C];
-    f32 fF8;
-} SquadMemberMoby;
 typedef struct SquadControllerVars {
     s32 count;
     u8 pad4[4];
     u8 *player;
     u8 padC[4];
-    SquadMemberMoby *mobys[0x18];
+    struct Moby *mobys[0x18];
     s32 state;
     u8 pad74[4];
     s32 slots_ready;
     f32 ground_z;
-    V_00559A38 base;
-    V_00559A38 goals[5];
-    V_00559A38 offsets[5];
+    vu0_v4 base;
+    vu0_v4 goals[5];
+    vu0_v4 offsets[5];
     u8 pad130[0x14];
     f32 *distances;
 } SquadControllerVars;
@@ -92,6 +53,7 @@ __asm__(".extern D_L39_0024B2F4, 4");
 extern f32 squad_distance_table_aligned[];
 extern s32 frame_count_mp;
 
+
 /* Spreads a 0x109D moby around the target's aim point when k (`squad_check_cramped`) is
    set; pt0/pt50/pt60 are the caller's work vectors. Retail needs k to reach these two
    tests as a copy (the inline parameter): the first thread_jumps then does not thread
@@ -99,17 +61,17 @@ extern s32 frame_count_mp;
    (k9 a1/b5). Written in place: 406 rows; in place with a block-local copy of k for
    the two tests it matches too. LESSONS "Static inline helpers and hoisting"
    (`flux_trail_tube_add`: a helper whose parameter copy is retail's move). */
-static inline void spread_00559A38(SquadControllerVars *v, SquadMemberMoby *m, SquadLeaderBotVars *mv, SquadLeaderBotVars *d8C, s32 i, s32 k, V_00559A38 *pt0, V_00559A38 *pt50, V_00559A38 *pt60) {
+static inline void spread_00559A38(SquadControllerVars *v, struct Moby *m, SquadLeaderBotVars *mv, SquadLeaderBotVars *d8C, s32 i, s32 k, vu0_v4 *pt0, vu0_v4 *pt50, vu0_v4 *pt60) {
     extern f32 fast_atan2(f32, f32);
     if (k != 0) {
         vec_set_length((u8 *)pt0, (u8 *)pt0, (f32)i * squad_cramped_line_spacing + vec_distance_xy((u8 *)&d8C->aim, (u8 *)&v->base));
         vec_add_ab(&mv->tgt, pt0, &v->base);
         mv->tgt.z = v->ground_z;
-        *pt50 = m->pos;
+        *pt50 = m->position;
         *pt60 = mv->tgt;
-        if (4.0f < m->pos.z - v->ground_z) {
-            pt60->z = m->pos.z + 0.5f;
-        } else if (4.0f < v->ground_z - m->pos.z) {
+        if (4.0f < m->position.z - v->ground_z) {
+            pt60->z = m->position.z + 0.5f;
+        } else if (4.0f < v->ground_z - m->position.z) {
             pt50->z = v->ground_z + 0.5f;
         }
         mv->heading = fast_atan2(pt60->x - pt50->x, pt60->y - pt50->y);
@@ -131,7 +93,7 @@ static inline void spread_00559A38(SquadControllerVars *v, SquadMemberMoby *m, S
    A local vector in place of t takes a stack slot of its own (94 rows, offsets):
    the caller's vector is reused as scratch, as `eruptor_blast_update` reuses its hit
    record (LESSONS, "A struct reused as scratch space"). */
-static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, SquadMemberMoby *m, V_00559A38 *t) {
+static inline void steer_00559A38(f32 g, f32 *heading, vu0_v4 *tgt, struct Moby *m, vu0_v4 *t) {
     extern f32 angle_add(f32, f32);
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
@@ -140,7 +102,7 @@ static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, SquadMem
         t->x = fast_cos(*heading) * 3.0f;
         t->y = fast_sin(*heading) * 3.0f;
         t->z = 0.0f;
-        vec_add_ab(t, &m->pos, t);
+        vec_add_ab(t, &m->position, t);
         *tgt = *t;
     }
 }
@@ -149,50 +111,50 @@ static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, SquadMem
    hero record is gone, anchors the formation while the hero stands still, keeps the leader
    chosen and gives every bot a goal point and heading: class 0x109D and 0x109F are placed
    differently, and a squad that is hemmed in lines up behind the leader. */
-void squad_controller_update(u8 *controller) {
+void squad_controller_update(struct Moby *controller) {
     extern void squad_tick_timed_flag(u8 *);
     extern void net_msg_send_destroy(s32);
     extern void squad_follow_moving_hero(u8 *);
     extern void squad_update_ground_height(u8 *);
-    extern SquadMemberMoby *squad_find_leader(u8 *, s32);
-    extern void squad_place_ranger_home(SquadMemberMoby *, u8 *);
-    extern void squad_place_leader_aim(SquadMemberMoby *, u8 *, s32);
+    extern struct Moby *squad_find_leader(u8 *, s32);
+    extern void squad_place_ranger_home(struct Moby *, u8 *);
+    extern void squad_place_leader_aim(struct Moby *, u8 *, s32);
     extern s32 squad_check_hero_climbed(u8 *);
     extern s32 squad_check_cramped(u8 *);
-    extern s32 squad_bot_near_hero(u8 *, SquadMemberMoby *, V_00559A38 *);
-    extern s32 vec_opposed_sign(V_00559A38 *, V_00559A38 *);
-    extern f32 squad_bot_avoidance_turn(f32, SquadMemberMoby *, u8 *, u8 *);
-    extern void squad_bot_gather_obstacles(SquadMemberMoby *, u8 *, u8 *);
+    extern s32 squad_bot_near_hero(u8 *, struct Moby *, vu0_v4 *);
+    extern s32 vec_opposed_sign(vu0_v4 *, vu0_v4 *);
+    extern f32 squad_bot_avoidance_turn(f32, struct Moby *, u8 *, u8 *);
+    extern void squad_bot_gather_obstacles(struct Moby *, u8 *, u8 *);
     extern void squad_steer_apart(u8 *);
     extern f32 rand_range_mp(f32, f32);
     extern f32 fast_atan2(f32, f32);
     extern f32 angle_add(f32, f32);
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
-    SquadControllerVars *squad = *(SquadControllerVars **)(controller + 0x68);
-    V_00559A38 t0;
-    V_00559A38 t10;
-    V_00559A38 t20;
-    V_00559A38 t30;
-    V_00559A38 t40;
-    V_00559A38 t50;
-    V_00559A38 t60;
-    V_00559A38 t70;
-    SquadMemberMoby *ranger_lead;
-    SquadMemberMoby *leader;
+    SquadControllerVars *squad = controller->pvar;
+    vu0_v4 t0;
+    vu0_v4 t10;
+    vu0_v4 t20;
+    vu0_v4 t30;
+    vu0_v4 t40;
+    vu0_v4 t50;
+    vu0_v4 t60;
+    vu0_v4 t70;
+    struct Moby *ranger_lead;
+    struct Moby *leader;
     SquadRangerBotVars *ranger_lead_vars;
     SquadLeaderBotVars *leader_vars;
-    SquadMemberMoby *head_bot;
-    SquadMemberMoby *bot;
+    struct Moby *head_bot;
+    struct Moby *bot;
     SquadLeaderBotVars *bot_vars;
     s32 cramped;
     s32 i;
     s32 j;
 
     squad_tick_timed_flag(controller);
-    if (squad->player == 0 || *(u8 **)(squad->player + 0x2558) == 0) {
+    if (squad->player == 0 || ((struct SquadControllerPlayer *)squad->player)->unk_2558 == 0) {
         for (j = 0; j < squad->count; j++) {
-            u8 *e = squad->mobys[j]->x90;
+            u8 *e = *(u8 **)&squad->mobys[j]->guber;
             if (e[0x31] == 1) {
                 net_msg_send_destroy(*(s32 *)e);
             }
@@ -200,12 +162,12 @@ void squad_controller_update(u8 *controller) {
         squad->count = 0;
         return;
     }
-    if (*(f32 *)(squad->player + 0x1A4) < 0.040000003f || squad->state == 1) {
+    if (((struct SquadControllerPlayer *)squad->player)->yaw_rate < 0.040000003f || squad->state == 1) {
         if (squad->state == 0) {
-            squad->base = (*(SquadMemberMoby **)(squad->player + 0x2524))->pos;
+            squad->base = (((struct Moby *)((SquadControllerVarsPlayer *)squad->player)->unk_2524))->position;
             squad->state = 1;
         }
-        if (squad_anchor_leash_distance < vec_distance_xy((u8 *)&squad->base, (u8 *)&(*(SquadMemberMoby **)(squad->player + 0x2524))->pos)) {
+        if (squad_anchor_leash_distance < vec_distance_xy((u8 *)&squad->base, (u8 *)&(((struct Moby *)((SquadControllerVarsPlayer *)squad->player)->unk_2524))->position)) {
             squad->state = 0;
         }
     } else {
@@ -227,10 +189,10 @@ void squad_controller_update(u8 *controller) {
     ranger_lead_vars = 0;
     leader_vars = 0;
     if (leader != 0) {
-        leader_vars = leader->vars;
+        leader_vars = leader->pvar;
     }
     if (ranger_lead != 0) {
-        ranger_lead_vars = ranger_lead->vars;
+        ranger_lead_vars = ranger_lead->pvar;
     }
     head_bot = ranger_lead;
     squad->slots_ready = -1;
@@ -250,29 +212,29 @@ void squad_controller_update(u8 *controller) {
     if (squad_check_hero_climbed(controller) != 0) {
         for (i = 0; i < squad->count; i++) {
             bot = squad->mobys[i];
-            if (bot->hAA == 0x109F) {
-                ((SquadRangerBotVars *)bot->vars)->flag = 1;
+            if (bot->oclass == 0x109F) {
+                ((SquadRangerBotVars *)bot->pvar)->flag = 1;
             }
         }
     }
     if (squad->state == 1) {
         for (i = 0; i < squad->count; i++) {
-            if (squad->mobys[i]->hAA != 0x109D) {
+            if (squad->mobys[i]->oclass != 0x109D) {
                 break;
             }
-            if (squad_hold_radius < vec_distance_xy((u8 *)&squad->mobys[i]->pos, *(u8 **)(squad->player + 0x2558) + 0x180)) {
+            if (squad_hold_radius < vec_distance_xy((u8 *)&squad->mobys[i]->position, ((struct SquadControllerPlayer *)squad->player)->unk_2558 + 0x180)) {
                 break;
             }
         }
         if (i == squad->count) {
             for (i = 0; i < squad->count; i++) {
                 SquadLeaderBotVars *e;
-                if (squad->mobys[i]->hAA != 0x109D) {
+                if (squad->mobys[i]->oclass != 0x109D) {
                     break;
                 }
-                e = squad->mobys[i]->vars;
+                e = squad->mobys[i]->pvar;
                 e->state = 1;
-                e->tgt = squad->mobys[i]->pos;
+                e->tgt = squad->mobys[i]->position;
                 e->valid = 0;
             }
             squad->slots_ready = 0;
@@ -282,31 +244,31 @@ void squad_controller_update(u8 *controller) {
     cramped = squad_check_cramped(controller);
     for (i = 0; i < squad->count; i++) {
         bot = squad->mobys[i];
-        if (bot->hAA == 0x109D) {
-            bot_vars = bot->vars;
+        if (bot->oclass == 0x109D) {
+            bot_vars = bot->pvar;
             bot_vars->state = squad->state;
             if (bot == head_bot) {
                 leader_vars->tgt = leader_vars->aim;
                 leader_vars->valid = 1;
                 vec_add_ab(&leader_vars->tgt, &leader_vars->tgt, &squad->offsets[i]);
-                t20 = leader->pos;
+                t20 = leader->position;
                 t30 = leader_vars->tgt;
-                if (4.0f < leader->pos.z - squad->ground_z) {
-                    t30.z = leader->pos.z + 0.5f;
-                } else if (4.0f < squad->ground_z - leader->pos.z) {
+                if (4.0f < leader->position.z - squad->ground_z) {
+                    t30.z = leader->position.z + 0.5f;
+                } else if (4.0f < squad->ground_z - leader->position.z) {
                     t20.z = squad->ground_z + 0.5f;
                 }
                 leader_vars->heading = fast_atan2(t30.x - t20.x, t30.y - t20.y);
-                if (squad->player == 0 || *(s16 *)(squad->player + 0x2D8) == 0) {
+                if (squad->player == 0 || ((struct SquadControllerPlayer *)squad->player)->unk_2D8 == 0) {
                     bot_vars->tgt.z = squad->ground_z + squad_bot_hover_height + rand_range_mp(squad_bot_hover_jitter_min, squad_bot_hover_jitter_max);
                 } else {
                     bot_vars->tgt.z = squad->ground_z;
-                    t40 = *(V_00559A38 *)(squad->player + 0x250);
+                    t40 = ((struct SquadControllerPlayer *)squad->player)->wall_contact_normal;
                     vec_set_length((u8 *)&t40, (u8 *)&t40, -(squad_bot_hover_height + rand_range_mp(squad_bot_hover_jitter_min, squad_bot_hover_jitter_max)));
                     vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &t40);
                 }
                 if (bot_vars->valid == 0) {
-                    bot_vars->tgt = bot->pos;
+                    bot_vars->tgt = bot->position;
                 }
                 if (leader_vars == 0) {
                     break;
@@ -328,7 +290,7 @@ void squad_controller_update(u8 *controller) {
                 continue;
             }
             if (squad_bot_near_hero(squad->player, bot, &t20) != 0) {
-                bot_vars->heading = fast_atan2(t20.x - bot->pos.x, t20.y - bot->pos.y);
+                bot_vars->heading = fast_atan2(t20.x - bot->position.x, t20.y - bot->position.y);
                 bot_vars->valid = 1;
                 continue;
             }
@@ -350,35 +312,35 @@ void squad_controller_update(u8 *controller) {
                     f += 0.3f;
                     vec_add_ab(&bot_vars->tgt, &squad->base, &t10);
                     bot_vars->tgt.z = squad->ground_z;
-                    vec_sub_ab(&t60, &bot_vars->tgt, &bot->pos);
+                    vec_sub_ab(&t60, &bot_vars->tgt, &bot->position);
                     t50 = t60;
                     t30 = t60;
-                    vec_sub_ab(&t60, &(*(SquadMemberMoby **)(squad->player + 0x2524))->pos, &squad->base);
+                    vec_sub_ab(&t60, &(((struct Moby *)((SquadControllerVarsPlayer *)squad->player)->unk_2524))->position, &squad->base);
                     t40 = t60;
                     t50 = t60;
                     t40.z = 0.0f;
                     if (1.0f <= f) {
                         if (vec_opposed_sign(&t30, &t40) == 1) {
-                            if (vec_distance_xy((u8 *)&bot->pos, (u8 *)&bot_vars->tgt) < 0.0f) {
-                                bot_vars->tgt.x = fast_cos(bot->fF8) * 1.5f;
-                                bot_vars->tgt.y = fast_sin(bot->fF8) * 1.5f;
+                            if (vec_distance_xy((u8 *)&bot->position, (u8 *)&bot_vars->tgt) < 0.0f) {
+                                bot_vars->tgt.x = fast_cos(bot->rotation.z) * 1.5f;
+                                bot_vars->tgt.y = fast_sin(bot->rotation.z) * 1.5f;
                                 bot_vars->tgt.z = 0.0f;
-                                vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &bot->pos);
+                                vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &bot->position);
                             }
                         }
                         break;
                     }
-                    if (*(f32 *)(squad->player + 0x1A4) < 0.060000002f) {
+                    if (((struct SquadControllerPlayer *)squad->player)->yaw_rate < 0.060000002f) {
                         break;
                     }
                 } while (vec_opposed_sign(&t30, &t40) == 1);
                 bot_vars->valid = 1;
                 vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &squad->offsets[i]);
-                t50 = bot->pos;
+                t50 = bot->position;
                 t60 = bot_vars->tgt;
-                if (4.0f < bot->pos.z - squad->ground_z) {
-                    t60.z = bot->pos.z + 0.5f;
-                } else if (4.0f < squad->ground_z - bot->pos.z) {
+                if (4.0f < bot->position.z - squad->ground_z) {
+                    t60.z = bot->position.z + 0.5f;
+                } else if (4.0f < squad->ground_z - bot->position.z) {
                     t50.z = squad->ground_z + 0.5f;
                 }
                 if (cramped == 0) {
@@ -386,16 +348,16 @@ void squad_controller_update(u8 *controller) {
                 }
                 /* FAKEMATCH: second name: the helper's parameter copy of k, so cse1 keeps the two k tests as retail */
                 spread_00559A38(squad, bot, bot_vars, leader_vars, i, cramped, &t0, &t50, &t60);
-                if (squad->player == 0 || *(s16 *)(squad->player + 0x2D8) == 0) {
+                if (squad->player == 0 || ((struct SquadControllerPlayer *)squad->player)->unk_2D8 == 0) {
                     bot_vars->tgt.z = squad->ground_z + squad_bot_hover_height + rand_range_mp(squad_bot_hover_jitter_min, squad_bot_hover_jitter_max);
                 } else {
                     bot_vars->tgt.z = squad->ground_z;
-                    t70 = *(V_00559A38 *)(squad->player + 0x250);
+                    t70 = ((struct SquadControllerPlayer *)squad->player)->wall_contact_normal;
                     vec_set_length((u8 *)&t70, (u8 *)&t70, -(squad_bot_hover_height + rand_range_mp(squad_bot_hover_jitter_min, squad_bot_hover_jitter_max)));
                     vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &t70);
                 }
                 if (bot_vars->valid == 0) {
-                    bot_vars->tgt = bot->pos;
+                    bot_vars->tgt = bot->position;
                 }
                 if (bot_vars->valid == 1) {
                     /* FAKEMATCH: dead branch: steer's `g != 0.0f` arm is never taken with 0.0f; its folded compare keeps the 0.0 copy alive so loop.c hoists it into $f26 as retail */
@@ -405,18 +367,18 @@ void squad_controller_update(u8 *controller) {
                     squad->slots_ready = 0;
                 }
             }
-        } else if (bot->hAA == 0x109F) {
+        } else if (bot->oclass == 0x109F) {
             f32 t;
             f32 ang;
             f32 f;
             f32 r;
             SquadRangerBotVars *bot_vars;
 
-            bot_vars = bot->vars;
+            bot_vars = bot->pvar;
             bot_vars->state = squad->state;
             if (squad->state == 1) {
-                if (vec_distance_xy((u8 *)&bot->pos, *(u8 **)(squad->player + 0x2558) + 0x180) < 5.0f) {
-                    bot_vars->tgt = bot->pos;
+                if (vec_distance_xy((u8 *)&bot->position, ((struct SquadControllerPlayer *)squad->player)->unk_2558 + 0x180) < 5.0f) {
+                    bot_vars->tgt = bot->position;
                     bot_vars->valid = 0;
                     squad->slots_ready = 0;
                     continue;
@@ -424,7 +386,7 @@ void squad_controller_update(u8 *controller) {
             }
             vec_sub_ab(&t20, &ranger_lead_vars->home, &squad->base);
             ang = fast_atan2(t20.x, t20.y);
-            t = *(f32 *)(squad->player + 0x1A4);
+            t = ((struct SquadControllerPlayer *)squad->player)->yaw_rate;
             if (squad->state == 1 || t < 0.060000002f) {
                 t = 0.0f;
             }
@@ -436,7 +398,7 @@ void squad_controller_update(u8 *controller) {
             }
             t = (squad_ranger_formation_angles[i] - squad_ranger_formation_angle_spread[i]) + t * squad_ranger_formation_angle_spread[i];
             ang = angle_add(ang, t * 0.017453292f);
-            vec_distance_xy((u8 *)&bot->pos, (u8 *)&squad->base);
+            vec_distance_xy((u8 *)&bot->position, (u8 *)&squad->base);
             /* f is set after the call: with the call right before the loop
                label, flow adds a (use (const_int 0)) after it and sched1 orders
                the preheader differently (2 diff). */
@@ -449,33 +411,33 @@ void squad_controller_update(u8 *controller) {
                 f += 0.3f;
                 vec_add_ab(&bot_vars->tgt, &squad->base, &t30);
                 bot_vars->tgt.z = squad->ground_z;
-                vec_sub_ab(&t70, &bot_vars->tgt, &bot->pos);
+                vec_sub_ab(&t70, &bot_vars->tgt, &bot->position);
                 t60 = t70;
                 t40 = t70;
-                vec_sub_ab(&t70, &(*(SquadMemberMoby **)(squad->player + 0x2524))->pos, &squad->base);
+                vec_sub_ab(&t70, &(((struct Moby *)((SquadControllerVarsPlayer *)squad->player)->unk_2524))->position, &squad->base);
                 t50 = t70;
                 t60 = t70;
                 t50.z = 0.0f;
                 if (1.0f <= f) {
                     if (vec_opposed_sign(&t40, &t50) == 1) {
-                        if (vec_distance_xy((u8 *)&bot->pos, (u8 *)&bot_vars->tgt) < 1.5f) {
-                            bot_vars->tgt.x = fast_cos(bot->fF8) * 1.5f;
-                            bot_vars->tgt.y = fast_sin(bot->fF8) * 1.5f;
+                        if (vec_distance_xy((u8 *)&bot->position, (u8 *)&bot_vars->tgt) < 1.5f) {
+                            bot_vars->tgt.x = fast_cos(bot->rotation.z) * 1.5f;
+                            bot_vars->tgt.y = fast_sin(bot->rotation.z) * 1.5f;
                             bot_vars->tgt.z = 0.0f;
-                            vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &bot->pos);
+                            vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &bot->position);
                         }
                     }
                     break;
                 }
-                if (*(f32 *)(squad->player + 0x1A4) < 0.060000002f) {
+                if (((struct SquadControllerPlayer *)squad->player)->yaw_rate < 0.060000002f) {
                     break;
                 }
             } while (vec_opposed_sign(&t40, &t50) == 1);
             bot_vars->valid = 1;
-            bot_vars->heading = fast_atan2(bot_vars->tgt.x - bot->pos.x, bot_vars->tgt.y - bot->pos.y);
+            bot_vars->heading = fast_atan2(bot_vars->tgt.x - bot->position.x, bot_vars->tgt.y - bot->position.y);
             if (bot_vars->init == 0) {
                 bot_vars->init = 1;
-                t60 = bot->pos;
+                t60 = bot->position;
                 t70 = bot_vars->tgt;
                 if (4.0f < squad->ground_z - t60.z) {
                     t60.z = squad->ground_z + 0.5f;
@@ -492,10 +454,10 @@ void squad_controller_update(u8 *controller) {
                is moved by gcse PRE to the end of the loop preheader, after
                mv + 0x310, as in retail. */
             if (bot_vars->valid == 1) {
-                steer_00559A38(squad_bot_avoidance_turn(bot_vars->heading, bot, (u8 *)&bot_vars->x3A0, squad->player), &bot_vars->heading, &bot_vars->tgt, bot, &t40);
+                steer_00559A38(squad_bot_avoidance_turn(bot_vars->heading, bot, (u8 *)&bot_vars->unk_3A0, squad->player), &bot_vars->heading, &bot_vars->tgt, bot, &t40);
             }
             if ((frame_count_mp & 0x3F) == (((s32)bot >> 8) & 0x3F)) {
-                squad_bot_gather_obstacles(bot, (u8 *)&bot_vars->x3A0, controller);
+                squad_bot_gather_obstacles(bot, (u8 *)&bot_vars->unk_3A0, controller);
             }
             if (i == 1) {
                 squad_steer_apart(controller);

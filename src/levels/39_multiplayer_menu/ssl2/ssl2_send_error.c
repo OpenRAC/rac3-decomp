@@ -12,7 +12,7 @@ typedef struct Ssl2SendErrorView_004C6100 {
 
 extern void ssl2_return_error(Ssl2SendErrorView_004C6100 *);
 
-/* ssl2_send_error: Queue a three-byte SSLv2 error for code on ssl if none is pending. */
+/* Queue a three-byte SSLv2 error for code on ssl if none is pending. */
 void ssl2_send_error(Ssl2SendErrorView_004C6100 *ssl, s32 code) {
     if (ssl->error_pending == 0) {
         ssl->error_code = code;
@@ -46,8 +46,7 @@ typedef struct Ssl2ReturnErrorView2_004C6120 {
 extern s32 ssl2_write(void *, u8 *, s32);
 extern long bio_ctrl(void *, s32, long, void *);
 
-/* ssl2_return_error: Send the unsent part of the error on connection and notify the message
- * callback. */
+/* Send the unsent part of the error on connection and notify the message callback. */
 void ssl2_return_error(Ssl2SendErrorView_004C6100 *connection) {
     Ssl2ReturnErrorView2_004C6120 *ssl = (Ssl2ReturnErrorView2_004C6120 *)connection;
     u8 buf[3];
@@ -93,7 +92,7 @@ void ssl2_return_error(Ssl2SendErrorView_004C6100 *connection) {
 /* localdecomp:start func_L39_004C6220 */
 extern void *SSLv3_client_method(void);
 
-/* ssl3_client_method_for_version: Return the SSLv3 client method for version 0x300 or null. */
+/* Return the SSLv3 client method for version 0x300 or null. */
 void *ssl3_client_method_for_version(s32 version) {
     void *method;
     if (version == 0x300) {
@@ -121,8 +120,7 @@ extern void *ssl3_base_method(void);
 extern s32 ssl3_connect();
 extern void *ssl3_client_method_for_version(s32);
 
-/* SSLv3_client_method: Initialize the shared method with the SSLv3 client handshake once. Return
- * its address. */
+/* Initialize the shared method with the SSLv3 client handshake once. Return its address. */
 void *SSLv3_client_method(void) {
     if (ssl3_client_first_call) {
         ssl3_client_first_call = 0;
@@ -236,7 +234,6 @@ extern s32 ssl3_get_server_done(SslConnection *);
 extern s32 ssl3_send_client_key_exchange(SslConnection *);
 extern s32 ssl3_send_change_cipher_spec(SslConnection *, s32, s32);
 extern s32 ssl3_get_finished(SslConnection *, s32, s32);
-extern long bio_ctrl(void *, s32, long, void *);
 extern void ssl3_cleanup_key_block(SslConnection *);
 extern void buf_mem_free(void *);
 extern void ssl_free_buffering(SslConnection *);
@@ -245,8 +242,10 @@ extern s32 SSL_connect();
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 bio_write_flag(void *);
 
-/* ssl3_connect: Drive ssl through the SSLv3 or TLS client handshake and resumption paths. Return
- * 1 when complete or the pending step's I/O status. */
+/*
+ * Drive ssl through the SSLv3 or TLS client handshake and resumption paths. Return 1 when complete
+ * or the pending step's I/O status.
+ */
 s32 ssl3_connect(SslConnection *ssl) {
     void *buf;
     long num1;
@@ -552,7 +551,7 @@ s32 ssl3_connect(SslConnection *ssl) {
         if (!ssl->s3->reuse_message && !skip) {
             if (ssl->nbio) {
                 ssl->rwstate = 2;
-                ret = (s32)bio_ctrl(ssl->wbio, 0xB, 0, 0);
+                ret = bio_ctrl(ssl->wbio, 0xB, 0, 0);
                 if (ret <= 0) {
                     if (bio_write_flag(ssl->wbio)) {
                         ssl->s3->next_state = ssl->state;

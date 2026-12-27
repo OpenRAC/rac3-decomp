@@ -139,6 +139,7 @@
 #define breakable_wreck_1edd_update func_L11_003BDE48
 #define obani_pulse_domes_draw func_L11_003BDED0
 #define obani_pulse_domes_update func_L11_003BE100
+#define follow_camera_set_lateral_spring func_L11_003C3650
 #define obani_gravity_camera_apply func_L11_003C7B60
 #define obani_gravity_camera_update func_L11_003C84F0
 #define obani_entry_unlocked_by_level func_L11_003F3560

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* declared by functions of L39_006C87E8.c, which this file was cut from */
 extern s32 text_get(s32);
@@ -40,17 +41,18 @@ extern void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, 
 extern void mp_menu_build_items(void *, void *);
 
 /* the item constructor: clears the type word, then the base constructor */
-/* ctor_006C8BE0: (item, text, x, y, width, height) Prepare the base item description. */
+/* Prepare the base item description. */
 static __inline__ void ctor_006C8BE0(ClanInvitesItem *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
     mp_menu_item_init((u8 *)item, text, x, y, width, height);
 }
 
-/* mp_clan_invites_init: (screen) Screen 10 (Clan Invitations). Set up five visible rows apiece
- * for outgoing invites and buddies, plus headings, a name prompt and a picture. Return the
- * initialized screen. */
-void *mp_clan_invites_init(u8 *screen)
+/*
+ * Screen 10 (Clan Invitations). Set up five visible rows apiece for outgoing invites and buddies,
+ * plus headings, a name prompt and a picture. Return the initialized screen.
+ */
+void *mp_clan_invites_init(struct MpStatsScreen *screen)
 {
     ClanInvitesList invites;
     ClanInvitesList buddies;
@@ -75,8 +77,8 @@ void *mp_clan_invites_init(u8 *screen)
     ClanInvitesPage *page;
 
     mp_menu_init(screen);
-    *(void **)(screen + 0x60) = mp_clan_invites_methods;
-    *(u8 **)(screen + 0x2A4) = screen + 0x4C0;
+    screen->unk_60 = mp_clan_invites_methods;
+    screen->unk_2A4 = screen->unk_4C0;
 
     name0 = text_get(0xFC9);
     label0 = text_get(0x101D);

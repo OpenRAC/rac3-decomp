@@ -2,19 +2,17 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_PARTICLES_ADD_POOL_PARTICLE_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_PARTICLES_ADD_POOL_PARTICLE_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef streak_screen_scene_ended_003BF600
 #define streak_screen_scene_ended_003BF600 D_001DA310_003BF600
-#undef ship_screen_frame_count_003BF7A0
-#define ship_screen_frame_count_003BF7A0 D_001DA338_003BF7A0
-#undef ship_distance_fade_on_003BF7A0
-#define ship_distance_fade_on_003BF7A0 D_001DA33C_003BF7A0
-#undef ship_distance_fade_003BF7A0
-#define ship_distance_fade_003BF7A0 D_001DA340_003BF7A0
-#undef ship_screen_end_flags_003BF7A0
-#define ship_screen_end_flags_003BF7A0 D_001DA344_003BF7A0
-#undef moby_display_holder
-#define moby_display_holder D_00225700_003BF600
+#undef ship_screen_frame_count
+#define ship_screen_frame_count D_001DA338_003BF7A0
+#undef ship_distance_fade_on
+#define ship_distance_fade_on D_001DA33C_003BF7A0
+#undef ship_distance_fade
+#define ship_distance_fade D_001DA340_003BF7A0
+#undef ship_screen_end_flags
+#define ship_screen_end_flags D_001DA344_003BF7A0
+#undef cutscene_playback
+#define cutscene_playback D_00225700_003BF600
 
 #endif

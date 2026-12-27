@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -15,7 +16,7 @@ extern s32 sound_disc_callback;
 extern s32 sound_disc_pending;
 extern s32 sound_disc_complete;
 extern s32 sound_single_pending;
-extern SoundCompletion *sound_callback_arrays_00193590[2];
+extern struct SoundCallbackArrays *sound_callback_arrays_00193590[2];
 extern s32 sound_write_buffer;
 extern s32 sound_batch_hold;
 extern void (*sound_single_callback)(s32, long);
@@ -41,8 +42,10 @@ __asm__(".extern sound_single_context, 8");
 extern s32 sound_single_reply[2];
 extern SoundCompletion sound_loader_callback_00193590 __attribute__((section(".sdata")));
 
-/* sound_pump: Dispatch completed sound replies, flush queued commands when allowed and poll a
- * pending disc request. Return whether either RPC channel is still busy. */
+/*
+ * Dispatch completed sound replies, flush queued commands when allowed and poll a pending disc
+ * request. Return whether either RPC channel is still busy.
+ */
 s32 sound_pump(void) {
     if (sound_pending_reply != 0 && sound_reply_ready() != 0) {
         if (sound_single_pending != 0) {
@@ -63,7 +66,7 @@ s32 sound_pump(void) {
     }
     if (sound_loader_busy != 0) {
         func_001264E0(0);
-        if ((u32)sound_loader_result != 0xFFFFFFFF) {
+        if (sound_loader_result != 0xFFFFFFFF) {
             void (*callback)(s32, long) = (void (*)(s32, long))sound_loader_callback;
             if (callback != 0) {
                 long context = sound_loader_callback_00193590.context;

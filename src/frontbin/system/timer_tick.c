@@ -1,23 +1,16 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/system/timer_tick.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void fill_words(void *, s32, s32);
 extern s32 timer_tick_short(void *);
 void copy_qwords(void *, void *, s32);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern s32 timer_tick(void *);
 extern void copy_qwords();
 extern void fill_words();
 extern void zero_qwords();
 extern void or_qwords();
 extern void copy_memory_aligned();
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 ASM_FUNC("asm/handwritten", func_0038CA08);

@@ -5,8 +5,10 @@
 extern void dnas_write_header_pair(void *);
 extern void dnas_set_message_type(void *, void *, void *);
 extern void dnas_write_token(void *);
-/* dnas_write_message_header: Write the session fields, type and flag into header. Return 40
- * bytes including the reserved length word. */
+/*
+ * Write the session fields, type and flag into header. Return 40 bytes including the reserved
+ * length word.
+ */
 s32 dnas_write_message_header(void *type, void *flag, void *header) {
     dnas_write_header_pair(header);
     dnas_set_message_type(type, flag, header);
@@ -25,8 +27,10 @@ extern s32 dnas_optional_mode(void);
 extern s32 dnas_save_challenge_flag(u8 *);
 extern s32 dnas_write_empty_word(u8 *);
 extern s32 dnas_write_empty_id(u8 *);
-/* dnas_write_initial_request: Append version, ID and device report to buf for the first POST.
- * Return the byte count or a negative status. */
+/*
+ * Append version, ID and device report to buf for the first POST. Return the byte count or a
+ * negative status.
+ */
 s32 dnas_write_initial_request(u8 *buf) {
     u8 *cursor;
     u8 *input;
@@ -61,11 +65,9 @@ s32 dnas_write_initial_request(u8 *buf) {
 /* localdecomp:end func_L39_004D7568 */
 
 /* localdecomp:start func_L39_004D7658 */
-extern u8 dnas_input_block[];
 extern s32 dnas_process_challenge(void *, void *, void *, void *, void *);
 
-/* dnas_write_challenge_reply: Fill output with the reply to the saved challenge. Return 144
- * bytes or a negative status. */
+/* Fill output with the reply to the saved challenge. Return 144 bytes or a negative status. */
 s32 dnas_write_challenge_reply(void *output)
 {
     u8 *input = dnas_input_block;
@@ -82,8 +84,7 @@ s32 dnas_write_challenge_reply(void *output)
 extern s32 dnas_write_request_word(u8 *);
 extern s32 dnas_write_tag(u8 *, u8 *);
 
-/* dnas_write_tagged_request: Write the request word and six-byte tag from request to output.
- * Return the payload length. */
+/* Write the request word and six-byte tag from request to output. Return the payload length. */
 s32 dnas_write_tagged_request(u8 *output, u8 *request)
 {
     u8 *cursor = output;

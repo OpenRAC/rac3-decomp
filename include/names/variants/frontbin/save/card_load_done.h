@@ -6,11 +6,7 @@
 #define level_current_003B3640 D_001D545C_003B3640
 #undef level_current_gp_003B3640
 #define level_current_gp_003B3640 D_001D545C_gp_003B3640
-#undef level_current_gp_003B36C8
-#define level_current_gp_003B36C8 D_001D545C_gp_003B36C8
-#undef level_1_visited_003B3640
-#define level_1_visited_003B3640 D_001D5571_003B3640
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef level_1_visited
+#define level_1_visited D_001D5571_003B3640
 
 #endif

@@ -8,8 +8,6 @@
 #define screen_height D_001D4BC4_0038FDF8
 #undef font_current_glyphs
 #define font_current_glyphs D_001D55C4_0038FDF8
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef text_box_cached_line_starts
 #define text_box_cached_line_starts D_001D9C88_0038FDF8
 #undef text_box_cached_line_ends

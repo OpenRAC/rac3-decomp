@@ -1,34 +1,35 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
 
-/* NTSC-U counterpart of func_L39_006E0220 (src/levels/39_multiplayer_menu/L39_006DC228.c) */
 /* localdecomp:start func_L39_006DD6C0 */
 extern u8 mp_rating_eligible_flag_us[];
 extern u8 net_rating_settings_us[];
 
 /* Returns 1 when multiplayer mode is on, arg0 and arg1 are both at least 2, a global stat at 0x110
  * is above 0 and, if arg2 is at least 2, the stat at 0x10C is too; else 0. */
-s32 mp_skill_eligible_us(s32 arg0, s32 arg1, s32 arg2) {
+s32 mp_skill_eligible_us(s32 player_count, s32 team_count, s32 local_players) {
     s32 temp_a3 = 0;
-    f32 *p;
+    struct NetRatingSettings *p;
 
     if (mp_rating_eligible_flag_us[0] != 0) {
-        if (arg0 >= 2) {
-            temp_a3 = arg1 >= 2;
+        if (player_count >= 2) {
+            temp_a3 = team_count >= 2;
         }
     }
-    arg1 = temp_a3;
-    if (arg1 != 0) {
-        p = (f32 *)net_rating_settings_us;
-        if (p[0x110 / 4] <= 0.0f) {
-            arg1 = 0;
-        } else if (arg2 >= 2) {
-            if (p[0x10C / 4] <= 0.0f) {
-                arg1 = 0;
+    team_count = temp_a3;
+    if (team_count != 0) {
+        p = (struct NetRatingSettings *)net_rating_settings_us;
+        if (p->unk_110 <= 0.0f) {
+            team_count = 0;
+        } else if (local_players >= 2) {
+            if (p->unk_10C <= 0.0f) {
+                team_count = 0;
             }
         }
     }
-    return arg1;
+    return team_count;
 }
 /* localdecomp:end func_L39_006DD6C0 */

@@ -1,17 +1,10 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/effects/clear_effect_rectangle.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 
 /* localdecomp:start func_003D6EE8 */
 /* Appends a single-color rectangle drawn into the off-screen buffer at buffer_addr, scissored to

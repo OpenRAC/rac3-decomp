@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_0069F650 */
 typedef struct {
@@ -37,7 +38,7 @@ extern void *mp_menu_init(void *);
 extern void mp_menu_item_init(u8 *arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void mp_menu_build_items(void *, void *);
 
-/* btn_init_0069F650: (item, text, x, y, width, height) Prepare the label description. */
+/* Prepare the label description. */
 static __inline__ void btn_init_0069F650(MatchRulesBtn *item, u8 *text, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
@@ -45,7 +46,7 @@ static __inline__ void btn_init_0069F650(MatchRulesBtn *item, u8 *text, f32 x, f
     item->type = 1;
 }
 
-/* lbl_init_0069F650: (item, text, x, y, id) Prepare the item description. */
+/* Prepare the item description. */
 static __inline__ void lbl_init_0069F650(MatchRulesIcon *item, u8 *text, f32 x, f32 y, s32 id)
 {
     item->type = 0;
@@ -59,7 +60,7 @@ static __inline__ void lbl_init_0069F650(MatchRulesIcon *item, u8 *text, f32 x, 
     item->color = 0x706EC8FF;
 }
 
-/* list_init_0069F650: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void list_init_0069F650(MatchRulesPage *page)
 {
     page->type = 0;
@@ -72,8 +73,10 @@ static __inline__ void list_init_0069F650(MatchRulesPage *page)
     page->height = 1.0f;
 }
 
-/* mp_match_rules_init: (screen) Screen 39 (match rules). Build eight rule lines and the
- * corresponding strip of weapon icons. Return the initialized screen. */
+/*
+ * Screen 39 (match rules). Build eight rule lines and the corresponding strip of weapon icons.
+ * Return the initialized screen.
+ */
 void *mp_match_rules_init(u8 *const screen)
 {
     MatchRulesBtn lines[8];
@@ -82,8 +85,8 @@ void *mp_match_rules_init(u8 *const screen)
     u8 *caption;
 
     mp_menu_init(screen);
-    *(void **)(screen + 0x60) = mp_match_rules_methods;
-    *(u8 **)(screen + 0x2A4) = screen + 0x2CC;
+    ((struct MpStatsScreen *)screen)->unk_60 = mp_match_rules_methods;
+    ((struct MpStatsScreen *)screen)->unk_2A4 = screen + 0x2CC;
     caption = mp_match_rules_empty_text;
 
     btn_init_0069F650(&lines[0], caption, 0.502f, 0.24129999f, 0.435f, 0.05f);

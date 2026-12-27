@@ -2,6 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
+#include "pvars/shared_audio.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
 
 /* localdecomp:start func_L39_00523B68 */
 #include "vu0.h"
@@ -9,8 +12,8 @@
 typedef struct {
     vu0_v4 m[4];
     s32 c[4];
-    f32 x50, x54, x58, x5C, x60, x64, x68, x6C;
-    long x70, x78, x80, x88;
+    f32 unk_50, unk_54, unk_58, unk_5C, unk_60, unk_64, unk_68, unk_6C;
+    long unk_70, tex0, unk_80, unk_88;
 } LavaStreamQuad;
 extern void fx_quad_init_centered(void *);
 extern long texture_tex0_get(s32);
@@ -22,39 +25,47 @@ extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
 extern void fx_quad_draw(void *, void *, s32);
 
-/* Draws one glow quad a quarter of the way from pos to the player's camera position (+0x23A0),
-   turned toward it with a random roll, in the given color and scale. */
-void lava_gun_glow_draw(u8 *moby, f32 *pos, s32 color, f32 scale) {
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ u8 *player;
+} LavaGunGlowDrawVars;
+
+
+/*
+ * Draws one glow quad a quarter of the way from pos to the player's camera position, turned toward
+ * it with a random roll, in the given color and scale.
+ */
+void lava_gun_glow_draw(struct Moby *moby, f32 *pos, s32 color, f32 scale) {
     LavaStreamQuad quad;
     vu0_v4 matrix[4];
     vu0_v4 angles;
     vu0_v4 to_camera;
-    u8 *player;
+    struct LavaGunGlowPlayer *player;
 
-    player = *(u8 **)(*(u8 **)(moby + 0x68) + 0x2C);
+    player = ((LavaGunGlowDrawVars *)moby->pvar)->player;
     fx_quad_init_centered(&quad);
-    quad.x5C = 1.0f;
-    quad.x60 = 1.0f;
-    quad.x68 = 1.0f;
-    quad.x6C = 1.0f;
-    quad.x50 = 0.0f;
-    quad.x54 = 0.0f;
-    quad.x58 = 0.0f;
-    quad.x64 = 0.0f;
-    quad.x78 = texture_tex0_get(0x2C);
-    quad.x80 = 0xFF9000000260L;
-    quad.x88 = 0x8000000048L;
-    quad.x70 = 0;
+    quad.unk_5C = 1.0f;
+    quad.unk_60 = 1.0f;
+    quad.unk_68 = 1.0f;
+    quad.unk_6C = 1.0f;
+    quad.unk_50 = 0.0f;
+    quad.unk_54 = 0.0f;
+    quad.unk_58 = 0.0f;
+    quad.unk_64 = 0.0f;
+    quad.tex0 = texture_tex0_get(0x2C);
+    quad.unk_80 = 0xFF9000000260L;
+    quad.unk_88 = 0x8000000048L;
+    quad.unk_70 = 0;
     quad.c[3] = color;
     quad.c[2] = color;
     quad.c[1] = color;
     quad.c[0] = color;
     angles.w = 0.0f;
-    angles.z = fast_atan2(*(f32 *)(player + 0x23A0) - pos[0], *(f32 *)(player + 0x23A4) - pos[1]);
-    angles.y = -fast_atan2(vec_distance_xy(pos, player + 0x23A0), *(f32 *)(player + 0x23A8) - pos[2]);
+    angles.z = fast_atan2(player->unk_23A0.x - pos[0], player->unk_23A0.y - pos[1]);
+    angles.y = -fast_atan2(vec_distance_xy(pos, &player->unk_23A0), player->unk_23A0.z - pos[2]);
     angles.x = rand_angle_mp();
     matrix_from_angles(matrix, &angles);
-    vec_sub_ba(&to_camera, player + 0x23A0, pos);
+    vec_sub_ba(&to_camera, &player->unk_23A0, pos);
     vec_set_length(&to_camera, &to_camera, 0.25f);
     matrix[3].x = pos[0] + to_camera.x;
     matrix[3].y = pos[1] + to_camera.y;
@@ -73,10 +84,16 @@ extern f32 rand_range_mp(f32, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec4_transform(void *, void *, void *);
 
+typedef struct {
+    /* 0x00 */ vu0_v4 next;
+    /* 0x10 */ u8 pad_10[0x30];
+} LavaGunGlowDrawUnk5CEntry;
+
+
 /* Draws the weapon's stream as three layers of textured strips through the ring of stream
    points, newest to oldest, turned toward the camera. The half-width varies at random between
    half of scale and scale and narrows by 6% per segment; the third layer is six times wider. */
-void lava_l39_stream_draw(u8 *moby, f32 scale) {
+void lava_l39_stream_draw(struct Moby *moby, f32 scale) {
     LavaStreamQuad strip_a;
     LavaStreamQuad strip_b;
     LavaStreamQuad strip_c;
@@ -85,7 +102,7 @@ void lava_l39_stream_draw(u8 *moby, f32 scale) {
     vu0_v4 wide_half_width;
     vu0_v4 cur;
     vu0_v4 next;
-    u8 *data;
+    struct LavaGunVars *data;
     u8 *player;
     s32 i;
     s32 n;
@@ -93,32 +110,32 @@ void lava_l39_stream_draw(u8 *moby, f32 scale) {
     f32 half;
     f32 r;
 
-    data = *(u8 **)(moby + 0x68);
-    player = *(u8 **)(data + 0x2C);
-    if (*(s32 *)(data + 0x34) == 0) return;
-    strip_a.x78 = texture_tex0_get(0xA);
-    strip_a.x80 = 0xFF9000000260L;
-    strip_a.x88 = 0x4000000064L;
-    strip_a.x70 = 0;
+    data = moby->pvar;
+    player = data->player;
+    if (data->unk_34 == 0) return;
+    strip_a.tex0 = texture_tex0_get(0xA);
+    strip_a.unk_80 = 0xFF9000000260L;
+    strip_a.unk_88 = 0x4000000064L;
+    strip_a.unk_70 = 0;
     strip_a.c[3] = 0x609F9F9F;
     strip_a.c[2] = 0x609F9F9F;
     strip_a.c[1] = 0x609F9F9F;
     strip_a.c[0] = 0x609F9F9F;
     i = 1;
-    strip_b.x78 = texture_tex0_get(0xE);
-    strip_b.x80 = 0xFF9000000260L;
-    strip_b.x88 = 0x4000000068L;
-    strip_b.x70 = 0;
+    strip_b.tex0 = texture_tex0_get(0xE);
+    strip_b.unk_80 = 0xFF9000000260L;
+    strip_b.unk_88 = 0x4000000068L;
+    strip_b.unk_70 = 0;
     strip_b.c[3] = 0x507F7F7F;
     strip_b.c[2] = 0x507F7F7F;
     strip_b.c[1] = 0x507F7F7F;
     strip_b.c[0] = 0x507F7F7F;
-    strip_c.x78 = texture_tex0_get(0x2B);
+    strip_c.tex0 = texture_tex0_get(0x2B);
     *(vu0_q *)&half_width = 0;
     half = scale * 0.5f;
-    strip_c.x80 = 0xFF9000000260L;
-    strip_c.x88 = 0x5000000068L;
-    strip_c.x70 = 0;
+    strip_c.unk_80 = 0xFF9000000260L;
+    strip_c.unk_88 = 0x5000000068L;
+    strip_c.unk_70 = 0;
     strip_c.c[3] = 0x55103080;
     strip_c.c[2] = 0x55103080;
     strip_c.c[1] = 0x55103080;
@@ -130,33 +147,33 @@ void lava_l39_stream_draw(u8 *moby, f32 scale) {
     wide_half_width.w = 1.0f;
     wide_half_width.z = r * 6.0f;
     fx_quad_init_centered(&strip_a);
-    strip_a.x50 = *(f32 *)(data + 0x48) + 0.0f;
-    strip_a.x54 = *(f32 *)(data + 0x4C) + 0.0f;
-    strip_a.x58 = *(f32 *)(data + 0x48) + 0.0f;
-    strip_a.x5C = *(f32 *)(data + 0x4C) + 1.0f;
-    strip_a.x60 = *(f32 *)(data + 0x48) + 1.0f;
-    strip_a.x64 = *(f32 *)(data + 0x4C) + 0.0f;
-    strip_a.x68 = *(f32 *)(data + 0x48) + 1.0f;
-    strip_a.x6C = *(f32 *)(data + 0x4C) + 1.0f;
-    strip_b.x50 = *(f32 *)(data + 0x48) + 0.0f;
-    strip_b.x54 = 0.0f;
-    strip_b.x58 = *(f32 *)(data + 0x48) + 0.0f;
-    strip_b.x5C = 1.0f;
-    strip_b.x60 = *(f32 *)(data + 0x48) + 1.0f;
-    strip_b.x64 = 0.0f;
-    strip_b.x68 = *(f32 *)(data + 0x48) + 1.0f;
-    strip_b.x6C = 1.0f;
-    strip_c.x50 = *(f32 *)(data + 0x48) + 0.0f;
-    strip_c.x54 = 0.0f;
-    strip_c.x58 = *(f32 *)(data + 0x48) + 0.0f;
-    strip_c.x5C = 1.0f;
-    strip_c.x60 = *(f32 *)(data + 0x48) + 1.0f;
-    strip_c.x64 = 0.0f;
-    strip_c.x68 = *(f32 *)(data + 0x48) + 1.0f;
-    strip_c.x6C = 1.0f;
-    cur = *(vu0_v4 *)data;
-    n = *(s32 *)(data + 0x38);
-    next = *(vu0_v4 *)(*(u8 **)(data + 0x5C) + n * 0x40);
+    strip_a.unk_50 = data->unk_48 + 0.0f;
+    strip_a.unk_54 = data->unk_4C + 0.0f;
+    strip_a.unk_58 = data->unk_48 + 0.0f;
+    strip_a.unk_5C = data->unk_4C + 1.0f;
+    strip_a.unk_60 = data->unk_48 + 1.0f;
+    strip_a.unk_64 = data->unk_4C + 0.0f;
+    strip_a.unk_68 = data->unk_48 + 1.0f;
+    strip_a.unk_6C = data->unk_4C + 1.0f;
+    strip_b.unk_50 = data->unk_48 + 0.0f;
+    strip_b.unk_54 = 0.0f;
+    strip_b.unk_58 = data->unk_48 + 0.0f;
+    strip_b.unk_5C = 1.0f;
+    strip_b.unk_60 = data->unk_48 + 1.0f;
+    strip_b.unk_64 = 0.0f;
+    strip_b.unk_68 = data->unk_48 + 1.0f;
+    strip_b.unk_6C = 1.0f;
+    strip_c.unk_50 = data->unk_48 + 0.0f;
+    strip_c.unk_54 = 0.0f;
+    strip_c.unk_58 = data->unk_48 + 0.0f;
+    strip_c.unk_5C = 1.0f;
+    strip_c.unk_60 = data->unk_48 + 1.0f;
+    strip_c.unk_64 = 0.0f;
+    strip_c.unk_68 = data->unk_48 + 1.0f;
+    strip_c.unk_6C = 1.0f;
+    cur = data->unk_00;
+    n = data->unk_38;
+    next = ((LavaGunGlowDrawUnk5CEntry *)data->unk_5C)[n].next;
     vec_sub_ba(&matrix[0], &next, &cur);
     vec_set_length(&matrix[0], &matrix[0], 1.0f);
     vec_sub_ba(&matrix[1], player + 0x23A0, &cur);
@@ -174,17 +191,17 @@ void lava_l39_stream_draw(u8 *moby, f32 scale) {
     vec_scale(&strip_c.m[1], &strip_c.m[0], -1.0f);
     vec4_transform(&strip_c.m[0], &strip_c.m[0], &matrix[0]);
     vec4_transform(&strip_c.m[1], &strip_c.m[1], &matrix[0]);
-    for (; i < *(s32 *)(data + 0x34); i++) {
+    for (; i < data->unk_34; i++) {
         strip_a.m[2] = half_width;
         vec_scale(&strip_a.m[3], &strip_a.m[2], -1.0f);
         scale *= 0.94f;
         half *= 0.94f;
         strip_c.m[2] = wide_half_width;
         vec_scale(&strip_c.m[3], &strip_c.m[2], -1.0f);
-        cur = *(vu0_v4 *)(*(u8 **)(data + 0x5C) + n * 0x40);
+        cur = ((LavaGunGlowDrawUnk5CEntry *)data->unk_5C)[n].next;
         k = n - 1;
         if (k < 0) k = 0x22;
-        next = *(vu0_v4 *)(*(u8 **)(data + 0x5C) + k * 0x40);
+        next = ((LavaGunGlowDrawUnk5CEntry *)data->unk_5C)[k].next;
         vec_sub_ba(&matrix[0], &next, &cur);
         vec_set_length(&matrix[0], &matrix[0], 1.0f);
         vec_sub_ba(&matrix[1], player + 0x23A0, &cur);

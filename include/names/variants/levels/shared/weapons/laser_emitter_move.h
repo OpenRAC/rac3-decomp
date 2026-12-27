@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_WEAPONS_LASER_EMITTER_MOVE_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_WEAPONS_LASER_EMITTER_MOVE_H
 
-#undef sound_slots_base_short
-#define sound_slots_base_short D_1A30B0
 #undef path_laser_spark_start_colours_003AE5A8
 #define path_laser_spark_start_colours_003AE5A8 D_L19_001DE5B8_003AE5A8
 #undef path_laser_spark_end_colours_003AE5A8

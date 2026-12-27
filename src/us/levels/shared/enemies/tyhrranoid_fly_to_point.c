@@ -1,8 +1,14 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_13.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_enemies.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L13_003AECE0 (src/levels/shared/L13_003AEB48.c): 0.02 -> 0.0166667 */
+/*
+ * NTSC-U version of `tyhrranoid_fly_to_point` in src/levels/shared/enemies/tyhrranoid_hover.c.
+ * Constants changed from PAL to NTSC-U: 0.02 -> 0.0166667.
+ */
 #include "vu0.h"
 extern f32 tyhrranoid_hover_bob_height_us, tyhrranoid_hover_bob_rate_us, D_L13_001DE6EC_003ACEF8;
 
@@ -12,28 +18,31 @@ __asm__(".extern D_L13_001DE710, 4");
 extern f32 tyhrranoid_hover_bob_height_us;
 extern f32 tyhrranoid_hover_bob_rate_us;
 extern s32 walker_step_facing_point(void *);
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388978(f32);
-extern void moby_bank_with_velocity(u8 *, u8 *, f32);
-extern f32 func_00388A28(f32, f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_sin_us(f32);
+extern void moby_bank_with_velocity_us(struct Moby *, u8 *, f32);
+extern f32 fast_atan2_us(f32, f32);
 extern void angle_approach(void *, void *, s32, f32, f32, f32, f32);
 
-s32 tyhrranoid_fly_to_point(u8 *o) {
-    u8 *p;
+/* One frame of flying to a point (passed through in a1): steps the walker without the bob offset,
+   reapplies the bob, tilts with the motion and turns towards the target. Returns the walker's
+   flags. */
+s32 tyhrranoid_fly_to_point_us(struct Moby *o) {
+    struct TyhrranoidFlyVars *p;
     s32 r;
     f32 a;
-    u8 *q = o + 0xF8;
+    u8 *q = &o->rotation.z;
 
-    p = *(u8 **)(o + 0x68);
-    *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) - *(f32 *)(p + 0x3B4);
+    p = o->pvar;
+    o->position.z = o->position.z - p->unk_3B4;
     r = walker_step_facing_point(o);
-    a = func_00389380(*(f32 *)(p + 0x3B0), tyhrranoid_hover_bob_rate_us * 0.017453292f * 0.0166666675f);
-    *(f32 *)(p + 0x3B0) = a;
-    *(f32 *)(p + 0x3B4) = func_00388978(a) * tyhrranoid_hover_bob_height_us;
-    *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + *(f32 *)(p + 0x3B4);
-    moby_bank_with_velocity(o, p + 0x1F0, *(f32 *)(p + 0x204));
-    a = func_00388A28(*(f32 *)(p + 0x130) - *(f32 *)(o + 0x10), *(f32 *)(p + 0x134) - *(f32 *)(o + 0x14));
-    angle_approach(q, p + 0x204, 0, a, *(f32 *)(p + 0x164), *(f32 *)(p + 0x168), *(f32 *)(p + 0x16C));
+    a = angle_add_us(p->angle, tyhrranoid_hover_bob_rate_us * 0.017453292f * 0.0166666675f);
+    p->angle = a;
+    p->unk_3B4 = fast_sin_us(a) * tyhrranoid_hover_bob_height_us;
+    o->position.z = o->position.z + p->unk_3B4;
+    moby_bank_with_velocity_us(o, p->velocity, p->turn_speed);
+    a = fast_atan2_us(p->unk_130 - o->position.x, p->unk_134 - o->position.y);
+    angle_approach(q, &p->turn_speed, 0, a, p->accel, p->top, p->mode);
     return r;
 }
 /* localdecomp:end func_L13_003ACEF8 */

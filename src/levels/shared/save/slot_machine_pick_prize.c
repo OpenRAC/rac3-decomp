@@ -4,6 +4,9 @@
 #include "names/levels/level_13.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/save/slot_machine_pick_prize.h"
+#include "pvars/shared_save.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 
 /* declared by functions of L13_003C5430.c, which this file was cut from */
 extern f32 slot_machine_base_prize_weights;
@@ -22,25 +25,25 @@ extern f32 lerp(f32, f32, f32);
    weights so the prize just drawn becomes less likely and the others drift back to their base
    values. Prize 2, the jackpot, cannot come up in the first 74 plays; after that, until the
    skill point for it is earned, it is heavily favoured until first drawn. */
-void slot_machine_pick_prize(u8 *moby)
+void slot_machine_pick_prize(struct Moby *moby)
 {
     f32 weights[5];
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    struct SlotMachineVars *pvars = moby->pvar;
     f32 total_weight;
     f32 roll;
     s32 i;
-    u8 *save_data;
+    struct StoryFlag *save_data;
 
     copy_memory_aligned(weights, slot_machine_prize_weights, sizeof(weights));
-    if (*(s32 *)(pvars + 0x254) != 0) {
+    if (pvars->unk_254 != 0) {
         weights[4] = 0.0f;
     }
     save_data = story_flags;
     /* Byte 0x81 counts plays: no jackpot before the 75th. */
-    if (save_data[0x81] < 125) {
-        save_data[0x81]++;
+    if (save_data->counter < 125) {
+        save_data->counter++;
     }
-    if (save_data[0x81] < 75) {
+    if (save_data->counter < 75) {
         weights[2] = 0.0f;
     } else if (slot_machine_jackpot_pending == 0 && skill_point_flags[16] == 0) {
         weights[2] = 100.0f;
@@ -56,12 +59,12 @@ void slot_machine_pick_prize(u8 *moby)
             break;
         }
     }
-    *(s32 *)(pvars + 0x240) = i;
+    pvars->prize = i;
     if (i == 2) {
         slot_machine_jackpot_pending = 1;
     }
     for (i = 0; i < 5; i++) {
-        if (i == *(s32 *)(pvars + 0x240)) {
+        if (i == pvars->prize) {
             slot_machine_prize_weights[i] = lerp(slot_machine_prize_weights[i], 0.0f, 0.5f);
         } else {
             slot_machine_prize_weights[i] = lerp(slot_machine_prize_weights[i], (&slot_machine_base_prize_weights)[i], 0.5f);

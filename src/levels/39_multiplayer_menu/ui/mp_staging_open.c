@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_staging_open.h"
+#include "structs/globals_network.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
 void mp_menu_destroy(void *, s32);
@@ -66,11 +67,7 @@ extern f32 mp_staging_header_left_offset;
 extern f32 mp_staging_header_right_offset;
 extern f32 mp_staging_header_end_offset;
 extern u8 mp_staging_mode_initial_text[];
-typedef struct StagingOptionData {
-    u8 pad[0x134];
-    s32 option;
-} StagingOptionData;
-extern StagingOptionData mp_network_state;
+extern struct MpNetworkState mp_network_state;
 extern void **mp_lobby_services;
 extern void net_reset_player_slots(void);
 extern void mp_menu_slot_push(s32);
@@ -94,8 +91,10 @@ extern s32 mp_clan_request_members(void *);
 extern s32 mp_buddies_request(u8 *);
 extern void music_play_random_mp(s32, s32, s32);
 
-/* mp_staging_open: (screen) Screen 33 (staging room). Set up team colors and player rows.
- * Populate the match summary and request clan and buddy lists. */
+/*
+ * Screen 33 (staging room). Set up team colors and player rows. Populate the match summary and
+ * request clan and buddy lists.
+ */
 void mp_staging_open(StagingScreen *screen)
 {
     s32 i;
@@ -172,7 +171,7 @@ void mp_staging_open(StagingScreen *screen)
     screen->refreshInfo = 1;
     screen->pendingAction = 0;
     screen->canStart = 0;
-    screen->maxPlayers = mp_network_state.option;
+    screen->maxPlayers = mp_network_state.max_players;
     screen->highlightLocal = 0;
     screen->highlightGuest = 0;
     screen->clanTimer = 500;

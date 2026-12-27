@@ -4,11 +4,11 @@
 
 #undef hud_gui_003AF1F0
 #define hud_gui_003AF1F0 D_001D5C78_003AF1F0
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef flush_cache_syscall_short
-#define flush_cache_syscall_short func_11F0A0
-#undef kprintf_short
-#define kprintf_short func_121760
+#undef mem_set
+#define mem_set func_11A264
+#undef flush_cache_syscall
+#define flush_cache_syscall func_11F0A0
+#undef kprintf
+#define kprintf func_121760
 
 #endif

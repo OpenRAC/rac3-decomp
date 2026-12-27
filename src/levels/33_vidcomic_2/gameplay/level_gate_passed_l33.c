@@ -5,7 +5,10 @@
 #include "names/levels/shared.h"
 
 /* localdecomp:start func_L33_003F26C8 */
-typedef struct { int key; int off; } LevelGateEntry;
+typedef struct {
+    /* 0x00 */ int key;
+    /* 0x04 */ int off;
+} LevelGateEntry;
 extern int challenge_mode_active(int, int);
 extern LevelGateEntry level_gate_table_l33[];
 extern unsigned char tyhrranosis_boss_defeated_flag[];

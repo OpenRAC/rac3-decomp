@@ -5,7 +5,6 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern struct VoiceCodec *voice_open_network_codec(void);
 extern void voice_close_network_codec(struct VoiceCodec *);
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void voice_clear_decoder_queues(void);
 extern s32 voice_encode_capture_frame(s32 encoder, VoiceFrame *frame, u8 *dst, s16 *active);
 extern s32 voice_mix_ready(void);
@@ -45,16 +44,17 @@ extern s32 voice_destroy_decoders(DecoderHandle **, DecoderHandle **, DecoderHan
 extern s32 voice_close_encoder(VoiceHandle **);
 
 /* localdecomp:start voice_poll_complete_stub */
-/* voice_poll_complete_stub: Empty completion hook paired with the voice program reset before a
- * DME poll. */
+/* Empty completion hook paired with the voice program reset before a DME poll. */
 void voice_poll_complete_stub(void)
 {
 }
 /* localdecomp:end voice_poll_complete_stub */
 
 /* localdecomp:start voice_open_network_codec */
-/* voice_open_network_codec: Initialize the shared microphone encoder, three decoders and their
- * packet queues. Set up activity detection and return the shared codec. */
+/*
+ * Initialize the shared microphone encoder, three decoders and their packet queues. Set up
+ * activity detection and return the shared codec.
+ */
 VoiceCodec *voice_open_network_codec(void)
 {
     CodecInfo info;
@@ -91,9 +91,9 @@ VoiceCodec *voice_open_network_codec(void)
         func_0011D534(codec->input.packet, 0, packetSize);
         codec->input.capacity = packetSize;
         codec->input.used = 0;
-        codec->input.field10 = 0;
-        codec->input.field12 = 0;
-        codec->input.field14 = 0;
+        codec->input.unk_10 = 0;
+        codec->input.position = 0;
+        codec->input.bit = 0;
 
         codec->output[0].samples = voice_mixed_samples;
         if (!codec->output[0].samples) {
@@ -108,9 +108,9 @@ VoiceCodec *voice_open_network_codec(void)
         func_0011D534(codec->output[0].packet, 0, packetSize);
         codec->output[0].capacity = packetSize;
         codec->output[0].used = 0;
-        codec->output[0].field10 = 0;
-        codec->output[0].field12 = 0;
-        codec->output[0].field14 = 0;
+        codec->output[0].unk_10 = 0;
+        codec->output[0].position = 0;
+        codec->output[0].bit = 0;
 
         /* All three decoders mix into the same PCM buffer. */
         codec->output[1].samples = codec->output[0].samples;
@@ -121,9 +121,9 @@ VoiceCodec *voice_open_network_codec(void)
         func_0011D534(codec->output[1].packet, 0, packetSize);
         codec->output[1].capacity = packetSize;
         codec->output[1].used = 0;
-        codec->output[1].field10 = 0;
-        codec->output[1].field12 = 0;
-        codec->output[1].field14 = 0;
+        codec->output[1].unk_10 = 0;
+        codec->output[1].position = 0;
+        codec->output[1].bit = 0;
 
         codec->output[2].samples = codec->output[0].samples;
         codec->output[2].packet = voice_decoder_packet_c;
@@ -133,9 +133,9 @@ VoiceCodec *voice_open_network_codec(void)
         func_0011D534(codec->output[2].packet, 0, packetSize);
         codec->output[2].capacity = packetSize;
         codec->output[2].used = 0;
-        codec->output[2].field10 = 0;
-        codec->output[2].field12 = 0;
-        codec->output[2].field14 = 0;
+        codec->output[2].unk_10 = 0;
+        codec->output[2].position = 0;
+        codec->output[2].bit = 0;
 
         voice_select_vu_mode(4);
         voice_create_decoders(&codec->decoder[0], &codec->decoder[1], &codec->decoder[2]);
@@ -152,8 +152,7 @@ VoiceCodec *voice_open_network_codec(void)
 /* localdecomp:end voice_open_network_codec */
 
 /* localdecomp:start voice_close_network_codec */
-/* voice_close_network_codec: Release the activity detector and decoder and encoder handles owned
- * by codec when present. */
+/* Release the activity detector and decoder and encoder handles owned by codec when present. */
 void voice_close_network_codec(VoiceCodec *codec)
 {
     if (codec) {
@@ -166,8 +165,6 @@ void voice_close_network_codec(VoiceCodec *codec)
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0019CEA8);
 
-extern VoicePacket voice_packet_queues[3][128];
-extern u8 voice_packet_counts[];
 extern u8 voice_decoder_holds[] __attribute__((section(".sdata")));
 /* Linker name of the first of the three decoder state words. */
 extern s32 voice_decoder_active;
@@ -175,7 +172,6 @@ extern s32 voice_second_active[] __attribute__((section(".sdata")));
 extern s32 voice_third_active[] __attribute__((section(".sdata")));
 extern s32 net_vblanks[] __attribute__((section(".sdata")));
 extern char voice_mix_error_text[];
-extern void *func_0011D534(void *, s32, s32);
 extern void *func_0011D430(void *, const void *, s32);
 extern void *func_0011D380(void *, const void *, s32);
 extern s32 func_0011E718(const char *, ...);
@@ -190,8 +186,10 @@ extern char voice_encode_error_text[];
 extern char voice_activity_error_text[];
 
 /* localdecomp:start voice_encode_capture_frame */
-/* voice_encode_capture_frame: Use codecHandle to encode one captured frame into destination.
- * Write speech activity to active. Return eight bytes or 0 on encoding failure. */
+/*
+ * Use codecHandle to encode one captured frame into destination. Write speech activity to active.
+ * Return eight bytes or 0 on encoding failure.
+ */
 s32 voice_encode_capture_frame(s32 codecHandle, VoiceFrame *frame, u8 *destination, s16 *active)
 {
     VoiceCodec *codec = (VoiceCodec *)codecHandle;
@@ -216,8 +214,10 @@ s32 voice_encode_capture_frame(s32 codecHandle, VoiceFrame *frame, u8 *destinati
 /* localdecomp:end voice_encode_capture_frame */
 
 /* localdecomp:start voice_mix_ready */
-/* voice_mix_ready: Return 1 if an active decoder has data or a new decoder has buffered five
- * packets. Otherwise return 0. */
+/*
+ * Return 1 if an active decoder has data or a new decoder has buffered five packets. Otherwise
+ * return 0.
+ */
 s32 voice_mix_ready(void)
 {
     s32 decoder;
@@ -236,8 +236,10 @@ s32 voice_mix_ready(void)
 /* localdecomp:end voice_mix_ready */
 
 /* localdecomp:start voice_mix_network_frame */
-/* voice_mix_network_frame: Mix up to three queued streams through codecHandle into frame. Return
- * the number of PCM bytes copied or 0 if no mix is ready or decoding fails. */
+/*
+ * Mix up to three queued streams through codecHandle into frame. Return the number of PCM bytes
+ * copied or 0 if no mix is ready or decoding fails.
+ */
 s32 voice_mix_network_frame(s32 codecHandle, u8 *frame)
 {
     VoiceCodec *codec = (VoiceCodec *)codecHandle;
@@ -294,7 +296,6 @@ s32 voice_mix_network_frame(s32 codecHandle, u8 *frame)
 }
 /* localdecomp:end voice_mix_network_frame */
 
-extern u8 voice_packet_counts[];
 extern VoicePacket voice_packet_queues_0019D210[];
 extern VoicePacket voice_second_queue[];
 extern VoicePacket voice_third_queue[];
@@ -303,15 +304,11 @@ extern u8 voice_decoder_holds_0019D210;
 extern u8 voice_second_hold[] __attribute__((section(".sdata")));
 extern u8 voice_third_hold[] __attribute__((section(".sdata")));
 /* Linker name of the first of the three decoder state words. */
-extern s32 voice_decoder_active;
-extern s32 voice_second_active[] __attribute__((section(".sdata")));
-extern s32 voice_third_active[] __attribute__((section(".sdata")));
 extern s32 voice_set_hold(VoiceHandle *, u16);
 extern s32 voice_set_sensitivity(VoiceHandle *, u16);
 
 /* localdecomp:start voice_configure_activity */
-/* voice_configure_activity: Apply the network voice hold value of 300 and sensitivity of 160 to
- * encoder. */
+/* Apply the network voice hold value of 300 and sensitivity of 160 to encoder. */
 void voice_configure_activity(VoiceHandle *encoder)
 {
     voice_set_hold(encoder, 300);
@@ -320,8 +317,10 @@ void voice_configure_activity(VoiceHandle *encoder)
 /* localdecomp:end voice_configure_activity */
 
 /* localdecomp:start voice_queue_packet */
-/* voice_queue_packet: Append one eight-byte packet from data to decoder 0, 1 or 2. Return 8 on
- * acceptance or 0 for an invalid decoder or a count above 128. */
+/*
+ * Append one eight-byte packet from data to decoder 0, 1 or 2. Return 8 on acceptance or 0 for an
+ * invalid decoder or a count above 128.
+ */
 s32 voice_queue_packet(s32 decoder, u8 *data)
 {
     /* The PAL test includes a count of 128. Keep its exact comparison. */
@@ -353,8 +352,7 @@ s32 voice_queue_packet(s32 decoder, u8 *data)
 /* localdecomp:end voice_queue_packet */
 
 /* localdecomp:start voice_clear_decoder_queues */
-/* voice_clear_decoder_queues: Reset all three decoder activity flags, packet counts and hold
- * counters. */
+/* Reset all three decoder activity flags, packet counts and hold counters. */
 void voice_clear_decoder_queues(void)
 {
     voice_decoder_active = 0;

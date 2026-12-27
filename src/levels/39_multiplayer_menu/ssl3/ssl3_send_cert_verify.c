@@ -1,11 +1,23 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_004C8568 */
-typedef struct CertVerifyEncMethod { char pad[0x1C]; s32 (*cert_verify_mac)(void *, s32, u8 *); } CertVerifyEncMethod;
-typedef struct CertVerifyMethod { char pad[0x54]; CertVerifyEncMethod *enc; } CertVerifyMethod;
-typedef struct CertVerifyKey { s32 type; s32 key_type; char pad[4]; s32 key; } CertVerifyKey;
+typedef struct CertVerifyEncMethod {
+    /* 0x00 */ char pad[0x1C];
+    /* 0x1C */ s32 (*cert_verify_mac)(void *, s32, u8 *);
+} CertVerifyEncMethod;
+typedef struct CertVerifyMethod {
+    /* 0x00 */ char pad[0x54];
+    /* 0x54 */ CertVerifyEncMethod *enc;
+} CertVerifyMethod;
+typedef struct CertVerifyKey {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ s32 key_type;
+    /* 0x08 */ char pad[4];
+    /* 0x0C */ s32 key;
+} CertVerifyKey;
 typedef struct CertVerifySsl {
     char pad0[8]; CertVerifyMethod *meth;
     char pad1[0x24]; s32 state;
@@ -18,8 +30,10 @@ extern s32 rsa_private_encrypt(s32, u8 *, u8 *, s32 *, s32);
 extern s32 dsa_method_sign(s32, u8 *, s32, u8 *, s32 *, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 ssl3_do_write(CertVerifySsl *, s32);
-/* ssl3_send_cert_verify: Sign the handshake transcript with the client key of ssl. Return the
- * CertificateVerify write status or -1. */
+/*
+ * Sign the handshake transcript with the client key of ssl. Return the CertificateVerify write
+ * status or -1.
+ */
 s32 ssl3_send_cert_verify(CertVerifySsl *ssl) {
     u8 hashes[0x30];
     s32 dsa_len;
@@ -33,9 +47,9 @@ s32 ssl3_send_cert_verify(CertVerifySsl *ssl) {
         header = ssl->buf->data;
         cursor = header + 4;
         pkey = ssl->cert->active_key->key;
-        if (ssl->meth->enc->cert_verify_mac(ssl, *(s32 *)(ssl->s3 + 0xFC), &hashes[0x10]) == 0) goto err;
+        if (ssl->meth->enc->cert_verify_mac(ssl, ((struct Ssl3SendCertVerifyRecord *)ssl->s3)->unk_FC, &hashes[0x10]) == 0) goto err;
         if (pkey->type == 6) {
-            if (ssl->meth->enc->cert_verify_mac(ssl, *(s32 *)(ssl->s3 + 0xF8), hashes) == 0) goto err;
+            if (ssl->meth->enc->cert_verify_mac(ssl, ((struct Ssl3SendCertVerifyRecord *)ssl->s3)->unk_F8, hashes) == 0) goto err;
             rsa_len = rsa_private_encrypt(0x24, hashes, header + 6, (s32 *)pkey->key, 1);
             if (rsa_len <= 0) {
                 ERR_put_error(0x14, 0x9A, 0x804, 0, 0);
@@ -76,7 +90,7 @@ typedef struct ClientCertKeyPair {
 } ClientCertKeyPair;
 
 typedef struct ClientCertRecord {
-    s32 f0;
+    s32 unk_00;
     ClientCertKeyPair *key;
 } ClientCertRecord;
 
@@ -115,8 +129,10 @@ extern void ssl_dispatch_cert_free(void *);
 extern void ssl_dispatch_key_free(void *);
 extern unsigned long ssl3_output_cert_chain(ClientCertSsl *, void *);
 
-/* ssl3_send_client_certificate: Select client credentials for ssl and send their chain or the
- * appropriate empty response. Return the handshake status. */
+/*
+ * Select client credentials for ssl and send their chain or the appropriate empty response. Return
+ * the handshake status.
+ */
 s32 ssl3_send_client_certificate(ClientCertSsl *ssl) {
     void *x509 = 0;
     void *pkey = 0;
@@ -169,7 +185,7 @@ s32 ssl3_send_client_certificate(ClientCertSsl *ssl) {
     if (ssl->state == 0x1172) {
         ssl->state = 0x1173;
         l = ssl3_output_cert_chain(ssl, (ssl->s3->cert_req == 2) ? 0 : ssl->cert->key->x509);
-        ssl->init_num = (s32)l;
+        ssl->init_num = l;
         ssl->init_off = 0;
     }
     return ssl3_do_write((CertVerifySsl *)ssl, 0x16);
@@ -218,7 +234,6 @@ typedef struct {
     CheckCertSession *session;
 } CheckCertSsl;
 
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void *ssl_dispatch_signature_type(void *);
 extern void *ssl_dispatch_public_key(void *);
 extern s32 ssl_key_capabilities(void *, void *);
@@ -226,8 +241,10 @@ extern u32 rsa_size(void *);
 extern u32 dh_size(void *);
 extern void ssl3_send_alert(CheckCertSsl *, s32, s32);
 
-/* ssl3_check_cert_and_algorithm: Check whether the peer certificates and temporary keys suit the
- * cipher of ssl. Return 1 on success or zero. */
+/*
+ * Check whether the peer certificates and temporary keys suit the cipher of ssl. Return 1 on
+ * success or zero.
+ */
 s32 ssl3_check_cert_and_algorithm(CheckCertSsl *ssl) {
     s32 i;
     s32 idx;
@@ -336,8 +353,10 @@ extern void *mp_memcpy(void *, const void *, unsigned int);
 extern s32 *libc_context_slot(void);
 extern s32 BIO_read(void *, u8 *, s32);
 
-/* ssl3_read_n: Collect count packet bytes from ssl, extending the packet if requested and
- * reading ahead up to limit. Return count or the I/O status. */
+/*
+ * Collect count packet bytes from ssl, extending the packet if requested and reading ahead up to
+ * limit. Return count or the I/O status.
+ */
 s32 ssl3_read_n(ReadNSsl *ssl, s32 count, s32 limit, s32 extend) {
     s32 received, offset, newb;
 
@@ -409,24 +428,57 @@ s32 ssl3_read_n(ReadNSsl *ssl, s32 count, s32 limit, s32 extend) {
 
 /* localdecomp:start func_L39_004C8E30 */
 /* OpenSSL ssl3_get_record (s3_pkt.c), 0.9.6 layout */
-typedef struct GetRecordEncMethod { s32 (*enc)(void *, s32); s32 (*mac)(void *, u8 *, s32); } GetRecordEncMethod;
-typedef struct GetRecordMethod { char pad[0x54]; GetRecordEncMethod *ssl3_enc; } GetRecordMethod;
-typedef struct GetRecordData { s32 type; u32 length; u32 off; u8 *data; u8 *input; } GetRecordData;
-typedef struct GetRecordState { char pad[0x98]; u32 rbuf_len; char pad2[0x18]; GetRecordData rrec; } GetRecordState;
+typedef struct GetRecordEncMethod {
+    /* 0x00 */ s32 (*enc)(void *, s32);
+    /* 0x04 */ s32 (*mac)(void *, u8 *, s32);
+} GetRecordEncMethod;
+typedef struct GetRecordMethod {
+    /* 0x00 */ char pad[0x54];
+    /* 0x54 */ GetRecordEncMethod *ssl3_enc;
+} GetRecordMethod;
+typedef struct GetRecordData {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ u32 length;
+    /* 0x08 */ u32 off;
+    /* 0x0C */ u8 *data;
+    /* 0x10 */ u8 *input;
+} GetRecordData;
+typedef struct GetRecordState {
+    /* 0x00 */ char pad[0x98];
+    /* 0x98 */ u32 rbuf_len;
+    /* 0x9C */ char pad2[0x18];
+    /* 0xB4 */ GetRecordData rrec;
+} GetRecordState;
 typedef struct GetRecordSsl {
-    s32 version; char pad4[4]; GetRecordMethod *method; char pad0C[0x2C];
-    s32 rstate; char pad3C[0xC]; u8 *packet; u32 packet_length; char pad50[4];
-    GetRecordState *s3; char pad58[0x10];
-    u32 mac_size; s32 expand; s32 read_hash; char pad74[0x3C];
-    void *session; char padB4[0x4C]; u64 options; s32 first_packet;
+    /* 0x000 */ s32 version;
+    /* 0x004 */ char pad4[4];
+    /* 0x008 */ GetRecordMethod *method;
+    /* 0x00C */ char pad0C[0x2C];
+    /* 0x038 */ s32 rstate;
+    /* 0x03C */ char pad3C[0xC];
+    /* 0x048 */ u8 *packet;
+    /* 0x04C */ u32 packet_length;
+    /* 0x050 */ char pad50[4];
+    /* 0x054 */ GetRecordState *s3;
+    /* 0x058 */ char pad58[0x10];
+    /* 0x068 */ u32 mac_size;
+    /* 0x06C */ s32 expand;
+    /* 0x070 */ s32 read_hash;
+    /* 0x074 */ char pad74[0x3C];
+    /* 0x0B0 */ void *session;
+    /* 0x0B4 */ char padB4[0x4C];
+    /* 0x100 */ u64 options;
+    /* 0x108 */ s32 first_packet;
 } GetRecordSsl;
 struct ReadNSsl;
 extern s32 ssl3_read_n(struct ReadNSsl *, s32, s32, s32);
 extern s32 ssl3_grow_read_buffer(void *, u32);
 extern s32 mp_memcmp(const void *, const void *, u32);
 
-/* ssl3_get_record: Parse and authenticate the next SSLv3 record on ssl. Return 1 when available
- * or the read or alert status. */
+/*
+ * Parse and authenticate the next SSLv3 record on ssl. Return 1 when available or the read or
+ * alert status.
+ */
 s32 ssl3_get_record(GetRecordSsl *ssl) {
     GetRecordData *rr;
     void *sess;

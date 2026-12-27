@@ -4,8 +4,6 @@
 
 #undef front_display_settings_003D11E0
 #define front_display_settings_003D11E0 D_001CFEC0_003D11E0
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef front_dma_cursor_003D1030
 #define front_dma_cursor_003D1030 D_001DA050_003D1030
 #undef front_dma_cursor_003D11E0

@@ -4,8 +4,10 @@
 /* localdecomp:start func_L39_004E48A8 */
 extern s32 crypto_attrs_insert(s32, s32 *, s32);
 
-/* crypto_attrs_set: Pack group, id, kind, data and length as a temporary record for attrs. Clear
- * ownership transfer in flags and return insertion status. */
+/*
+ * Pack group, id, kind, data and length as a temporary record for attrs. Clear ownership transfer
+ * in flags and return insertion status.
+ */
 s32 crypto_attrs_set(s32 attrs, s32 group, s32 id, s32 kind, s32 data, s32 length, s32 flags) {
     s32 record[6];
 

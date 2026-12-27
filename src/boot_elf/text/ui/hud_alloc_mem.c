@@ -1,17 +1,11 @@
 #include "common.h"
 #include "names/boot_elf.h"
-#include "names/variants/boot_elf/text/ui/hud_alloc_mem.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern s32 hud_heap_cursor;
-extern s32 hud_heap_end;
 /* --- end of declarations from other files --- */
+
+extern s32 hud_heap_end;
 
 /* localdecomp:start func_003936A0 */
 __asm__(".extern D_001D9E98, 16");

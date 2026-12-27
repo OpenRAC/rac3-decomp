@@ -2,9 +2,9 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_24.h"
 #include "names/levels/shared.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L24_00401EE0 */
-typedef struct { int key; int off; } MuseumUnlockLevelUs;
 extern MuseumUnlockLevelUs museum_unlock_level_table[];
 __asm__(".extern D_L24_002CF500, 16");
 extern unsigned char level_visited[8];

@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOBY_MOBY_WOBBLE_UPDATE_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_MOBY_MOBY_WOBBLE_UPDATE_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef hero
 #define hero D_1A4BE0
 #undef angle_add

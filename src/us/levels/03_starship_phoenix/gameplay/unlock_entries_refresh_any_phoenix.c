@@ -1,18 +1,10 @@
 #include "common.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_gameplay.h"
 
-/* NTSC-U counterpart of func_L03_0048A810 (src/levels/03_starship_phoenix/L03_0048A810.c) */
 /* localdecomp:start func_L03_00486BC8 */
-typedef struct UnlockListEntry {
-    int a0;
-    int a4;
-    int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
-} UnlockListEntry;
-extern UnlockListEntry unlock_list_entries_any_phoenix_us[];
+extern struct UnlockListEntriesAny unlock_list_entries_any_phoenix_us[];
 __asm__(".extern D_L03_002EB978, 16");
 extern unsigned popup_seen_bits_us[];
 __asm__(".extern D_00142BA0, 16");
@@ -28,24 +20,24 @@ void phoenix_unlock_list_refresh_any_us(void) {
     int j;
     int n;
     i = 0;
-    while (unlock_list_entries_any_phoenix_us[i].a0) {
+    while (unlock_list_entries_any_phoenix_us[i].id) {
         switch (unlock_list_entries_any_phoenix_us[i].kind) {
         case 0:
-            unlock_list_entries_any_phoenix_us[i].flag = (popup_seen_bits_us[unlock_list_entries_any_phoenix_us[i].c >> 2] & (1 << (unlock_list_entries_any_phoenix_us[i].c & 0x1F))) || challenge_mode_active();
+            unlock_list_entries_any_phoenix_us[i].flag = (popup_seen_bits_us[(u32)unlock_list_entries_any_phoenix_us[i].bit >> 2] & (1 << ((u32)unlock_list_entries_any_phoenix_us[i].bit & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 1:
             unlock_list_entries_any_phoenix_us[i].flag = 0;
             n = i + 1;
-            for (j = 0; ((unsigned *)unlock_list_entries_any_phoenix_us[i].c)[j]; j++) {
+            for (j = 0; ((unsigned *)unlock_list_entries_any_phoenix_us[i].bit)[j]; j++) {
                 unlock_list_entries_any_phoenix_us[i].flag = unlock_list_entries_any_phoenix_us[i].flag ||
-                    (popup_seen_bits_us[((unsigned *)unlock_list_entries_any_phoenix_us[i].c)[j] >> 2] & (1 << (((unsigned *)unlock_list_entries_any_phoenix_us[i].c)[j] & 0x1F))) ||
+                    (popup_seen_bits_us[((unsigned *)unlock_list_entries_any_phoenix_us[i].bit)[j] >> 2] & (1 << (((unsigned *)unlock_list_entries_any_phoenix_us[i].bit)[j] & 0x1F))) ||
                     challenge_mode_active();
             }
             i = n;
             continue;
         case 2:
-            unlock_list_entries_any_phoenix_us[i].flag = (popup_seen_bits_us[unlock_list_entries_any_phoenix_us[i].c >> 2] & (1 << (unlock_list_entries_any_phoenix_us[i].c & 0x1F))) || challenge_mode_active();
+            unlock_list_entries_any_phoenix_us[i].flag = (popup_seen_bits_us[(u32)unlock_list_entries_any_phoenix_us[i].bit >> 2] & (1 << ((u32)unlock_list_entries_any_phoenix_us[i].bit & 0x1F))) || challenge_mode_active();
             n = i + 1;
             break;
         case 3:

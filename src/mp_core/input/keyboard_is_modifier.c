@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void input_signal_reply(void);
@@ -11,8 +12,10 @@ typedef struct {
 extern u8 keyboard_modifier_codes[8];
 
 /* localdecomp:start keyboard_is_modifier */
-/* keyboard_is_modifier: Return 1 if the key in event matches one of the eight modifier codes.
- * Return 0 for a key that can repeat. */
+/*
+ * Return 1 if the key in event matches one of the eight modifier codes. Return 0 for a key that
+ * can repeat.
+ */
 s32 keyboard_is_modifier(const KeyEventHeader *event) {
     u32 bit;
 
@@ -26,30 +29,22 @@ s32 keyboard_is_modifier(const KeyEventHeader *event) {
 /* localdecomp:end keyboard_is_modifier */
 
 /* localdecomp:start keyboard_clear_events */
-/* keyboard_clear_events: Reset the start and count halfwords of the key queue in keyboard after a
- * read. */
+/* Reset the start and count halfwords of the key queue in keyboard after a read. */
 void keyboard_clear_events(s16 *keyboard) {
     keyboard[19] = 0;
     keyboard[18] = 0;
 }
 /* localdecomp:end keyboard_clear_events */
 
-typedef struct {
-    u8 client[0x24];
-    void *server;
-    s32 reply;
-    s32 lock;
-    s32 thread;
-} InputThreadState;
 
-extern InputThreadState input_device_state;
+extern struct InputDeviceState input_device_state;
 extern void sce_sif_init_rpc(s32);
 extern void func_0011D534(void *, s32, s32);
 extern s32 sce_sif_bind_rpc(void *, u32, s32);
 
 LINKER_REMNANT("asm/mp_core/remnants", func_00190CE8);
 /* localdecomp:start input_start_poll_thread */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 4 diffs: four stores into the thread parameters D_001E8240 come out in
  * another order (all 120 statement orders were tried). Retail's instructions, with symbol names. */
 #if 0 /* C version (4 diffs) */
@@ -83,8 +78,7 @@ extern s32 thread_start_clean(s32, s32);
 extern s32 func_001260F0(s32, s32);
 extern void func_0011E718(const char *, ...);
 
-/* input_start_poll_thread: Create the reply semaphore and launch the input polling thread at
- * priority on a 6 KiB stack. */
+/* Create the reply semaphore and launch the input polling thread at priority on a 6 KiB stack. */
 void input_start_poll_thread(s32 priority) {
     InputSemaphoreConfig replyConfig;
     s32 callerThread;
@@ -197,8 +191,10 @@ __asm__(
 #endif
 /* localdecomp:end input_start_poll_thread */
 /* localdecomp:start input_bind_service */
-/* input_bind_service: Clear the RPC client and retry until the input server binds. Return 0 on
- * success. A bind error hangs. */
+/*
+ * Clear the RPC client and retry until the input server binds. Return 0 on success. A bind error
+ * hangs.
+ */
 s32 input_bind_service(void) {
     s32 delay;
 
@@ -224,8 +220,10 @@ extern s32 input_device_state_00190EC0[];
 extern s32 func_00126290(s32);
 
 /* localdecomp:start input_signal_reply */
-/* input_signal_reply: Wake the input thread on RPC completion unless word 14 suppresses
- * notifications. Word 10 holds the reply semaphore. */
+/*
+ * Wake the input thread on RPC completion unless word 14 suppresses notifications. Word 10 holds
+ * the reply semaphore.
+ */
 void input_signal_reply(void) {
     if (!input_device_state_00190EC0[14]) {
         func_00126290(input_device_state_00190EC0[10]);

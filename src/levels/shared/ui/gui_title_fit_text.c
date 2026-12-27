@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_05.h"
+#include "names/levels/shared.h"
 
 /* localdecomp:start func_L01_00486A38 */
 extern s32 text_get();
@@ -12,7 +13,7 @@ __asm__(".extern D_L05_001DC028, 16");
 /* Sizes a menu title from the width of its string (the text number, at scale 1.2): returns the
    text scale, reduced if the title is too wide, and a value from 6 to 11 that grows with the
    width, probably the size of the title frame. */
-void func_L01_00486A38(s32 text_number, f32 *out_scale, f32 *out_frame_width) {
+void gui_title_fit_text_l01(s32 text_number, f32 *out_scale, f32 *out_frame_width) {
     s32 title;
     f32 max_frame_width;
     f32 min_frame_width;

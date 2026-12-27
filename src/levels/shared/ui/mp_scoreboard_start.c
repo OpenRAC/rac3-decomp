@@ -5,6 +5,13 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_scoreboard_start.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_render_records.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/shared_hero_records.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
+#include "structs/mp_match.h"
 
 /* declared by functions of L39_005DED10.c, which this file was cut from */
 extern void gui_element_set_flags(int, int, int);
@@ -12,22 +19,18 @@ extern void gui_element_set_flags(s32, s32, s32);
 extern void mp_scoreboard_hide(void);
 
 /* localdecomp:start func_L39_005DF060 */
-/* log: callee alias func_L01_004D2110_005DF060 (stub is another copy in levels 40+). */
-/* log: id local = 10 diff (s0 for temp); inline i + 0x6xxxx at each use = MATCH with --as ps2as (float constants inline, file needs @ps2as) */
 extern u8 mp_scoreboard_open;
 extern void func_L01_004D2110_005DF060(s32);
 extern void gui_l01_container_create(s32);
 extern s32 gui_container_create(s32);
 extern s32 gui_create_text(s32);
 extern s32 text_get(s32);
-extern void gui_element_set_flags(s32, s32, s32);
 extern s32 gui_element_set_text(s32, s32);
 extern s32 gui_element_set_colour(s32, s32);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_container_add(s32, s32);
 extern s32 gui_slot_assign(s32, s32);
 extern void gui_screen_set_state(s32, s32);
-extern void mp_scoreboard_hide(void);
 /* Start callback of the multiplayer scoreboard: creates the column headings, sixteen rows of
    three texts and the respawn message, then hides it. */
 void mp_scoreboard_start(s32 screen) {
@@ -112,8 +115,6 @@ void mp_scoreboard_start(s32 screen) {
 
 /* localdecomp:start func_L39_005DF510 */
 typedef struct PlayerRow PlayerRow;
-typedef struct { void *f0; s32 f4, f8, fC, f10; PlayerRow *f14; } TeamRow;
-struct PlayerRow { void *f0; s32 f4, f8, fC, f10, f14; PlayerRow *f18; };
 typedef struct {
     u8 pad0[0x18];
     s16 a[8][2];
@@ -123,7 +124,7 @@ typedef struct {
     u8 pad2[0x198 - 0x58];
     s16 d[8];
 } MpScoreTable;
-extern u8 *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
 extern u8 *mp_player_objects[] __attribute__((section(".sdata")));
 extern MpScoreTable mp_score_table;
@@ -132,68 +133,68 @@ extern s32 mp_team_name_get(s32);
    difference of the two scores, with team totals. Teams are ordered by the first score, ties
    going to the lower second score. Returns the number of teams. */
 s32 mp_scoreboard_sort_teams(TeamRow *a, PlayerRow *b) {
-    u8 *settings = mp_match_settings_ptr;
+    struct MpMatchSettings *settings = (struct MpMatchSettings *)mp_match_settings_ptr;
     s32 flag = 0;
     s32 count = 0;
     s32 i, j, k, player_count;
     if (settings != 0) {
-        flag = *(s32 *)(settings + 0x180) == 1;
+        flag = settings->mode == 1;
     }
     for (i = 0; i < 8; i++) {
         if (mp_player_objects[i] != 0) {
-            b[count].f0 = settings + i * 16;
-            b[count].f18 = 0;
+            b[count].text = (u8 *)settings + i * 16;
+            b[count].unk_18 = 0;
             if (flag) {
-                b[count].f8 = mp_score_table.c[i];
-                b[count].f4 = mp_score_table.b[i];
+                b[count].unk_08 = mp_score_table.c[i];
+                b[count].unk_04 = mp_score_table.b[i];
             } else {
-                b[count].f8 = mp_score_table.a[i][1];
-                b[count].f4 = mp_score_table.a[i][0] - mp_score_table.d[i];
+                b[count].unk_08 = mp_score_table.a[i][1];
+                b[count].unk_04 = mp_score_table.a[i][0] - mp_score_table.d[i];
             }
-            b[count].f10 = i;
-            b[count].f14 = *(s32 *)(mp_player_objects[i] + 0x2548);
-            b[count].fC = b[count].f4 - b[count].f8;
+            b[count].unk_10 = i;
+            b[count].unk_14 = ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2548;
+            b[count].unk_0C = b[count].unk_04 - b[count].unk_08;
             count++;
         }
-        a[i].f14 = 0;
-        a[i].f10 = -1;
+        a[i].unk_14 = 0;
+        a[i].team = -1;
     }
     player_count = count;
     count = 0;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < player_count; j++) {
-            if (b[j].f14 == i) {
+            if (b[j].unk_14 == i) {
                 PlayerRow *entry;
-                if (a[count].f14 == 0) {
-                    a[count].f0 = (void *)mp_team_name_get(i);
-                    a[count].f14 = &b[j];
-                    a[count].f8 = b[j].f8;
-                    a[count].f4 = b[j].f4;
-                    a[count].fC = b[j].fC;
-                    a[count].f10 = i;
+                if (a[count].unk_14 == 0) {
+                    a[count].text = (void *)mp_team_name_get(i);
+                    a[count].unk_14 = &b[j];
+                    a[count].unk_08 = b[j].unk_08;
+                    a[count].unk_04 = b[j].unk_04;
+                    a[count].unk_0C = b[j].unk_0C;
+                    a[count].team = i;
                 } else {
-                    entry = a[count].f14;
-                    a[count].f8 += b[j].f8;
-                    a[count].f4 += b[j].f4;
-                    if (entry->fC < b[j].fC) {
-                        b[j].f18 = entry;
-                        a[count].f14 = &b[j];
+                    entry = a[count].unk_14;
+                    a[count].unk_08 += b[j].unk_08;
+                    a[count].unk_04 += b[j].unk_04;
+                    if (entry->unk_0C < b[j].unk_0C) {
+                        b[j].unk_18 = entry;
+                        a[count].unk_14 = &b[j];
                     } else {
-                        for (; entry->f18 != 0 && entry->f18->fC >= b[j].fC; entry = entry->f18) ;
-                        b[j].f18 = entry->f18;
-                        entry->f18 = &b[j];
+                        for (; entry->unk_18 != 0 && entry->unk_18->unk_0C >= b[j].unk_0C; entry = entry->unk_18) ;
+                        b[j].unk_18 = entry->unk_18;
+                        entry->unk_18 = &b[j];
                     }
                 }
             }
         }
-        if (a[count].f14 != 0) {
+        if (a[count].unk_14 != 0) {
             count++;
         }
     }
     for (i = 1; i < count; i++) {
         TeamRow t = a[i];
         k = i;
-        while (k > 0 && (a[k - 1].f4 < t.f4 || (a[k - 1].f4 == t.f4 && t.f8 < a[k - 1].f8))) {
+        while (k > 0 && (a[k - 1].unk_04 < t.unk_04 || (a[k - 1].unk_04 == t.unk_04 && t.unk_08 < a[k - 1].unk_08))) {
             a[k] = a[k - 1];
             k--;
         }
@@ -207,7 +208,6 @@ s32 mp_scoreboard_sort_teams(TeamRow *a, PlayerRow *b) {
 
 /* localdecomp:start func_L39_005DF8F8 */
 typedef s32 (*Fn3_005DF8F8)(s32, s32, s32);
-typedef union { u32 w[2]; u16 h[4]; u8 b[8]; } DecodeBuffer;
 
 extern s32 mp_scoreboard_timer[2];
 __asm__(".extern D_001D8208_sda, 8");
@@ -228,12 +228,8 @@ __asm__(".extern D_L39_00241120, 16");
 extern s32 gui_context_index(void);
 extern s32 gui_screen_get_state_mp(void *);
 extern s32 mp_scoreboard_screen_get(s32);
-extern u8 *hero_local_get(s32);
-extern s32 text_get(s32);
-extern s32 gui_element_set_text(s32, s32);
-extern s32 gui_element_set_position(s32, f32, f32);
+extern struct MpHero *hero_local_get(s32);
 extern s32 gui_element_set_size(s32, f32, f32);
-extern s32 gui_element_set_colour(s32, s32);
 extern s32 team_color_rgba(s32);
 extern s32 mp_sprintf(char *, char *, ...);
 extern s32 func_001321C8(f32);
@@ -247,7 +243,7 @@ void mp_scoreboard_update(void) {
     PlayerRow players[8];
     s32 context;
     s32 draw_state = 0;
-    u8 *ratchet;
+    struct MpHero *ratchet;
     s32 row;
     s32 team_count = 0;
     s32 i = 0;
@@ -273,7 +269,7 @@ void mp_scoreboard_update(void) {
     }
     ratchet = hero_local_get(context);
     if (mp_match_settings_ptr != 0) {
-        s32 t = *(s32 *)(mp_match_settings_ptr + 0x180);
+        s32 t = mp_match_settings_ptr->mode;
         if (t == 2) {
             gui_element_set_text(0x60006, text_get(0x1336));
             gui_element_set_text(0x60007, text_get(0x1337));
@@ -285,7 +281,7 @@ void mp_scoreboard_update(void) {
     if (mp_scoreboard_respawn_text_enabled[context] != 0) {
         u32 x;
         {
-            u8 *q = ratchet + 0x19E4;
+            u8 *q = &ratchet->state;
             s32 k, m, ii, nn;
             u8 *d;
             if (*q == 0) {
@@ -307,7 +303,7 @@ void mp_scoreboard_update(void) {
             u16 v;
             ((Fn3_005DF8F8)gui_element_set_flags)(0x60038, 1, 1);
             {
-                u8 *q = ratchet + 0x31C;
+                u8 *q = ratchet->unk_31C;
                 s32 k, m, ii, nn;
                 u32 a, b;
                 u8 *d;
@@ -335,7 +331,7 @@ void mp_scoreboard_update(void) {
                 s32 r;
                 char *out;
                 {
-                    u8 *q = ratchet + 0x31C;
+                    u8 *q = ratchet->unk_31C;
                     s32 k, m, ii, nn;
                     u32 a, b;
                     u8 *d;
@@ -379,18 +375,18 @@ void mp_scoreboard_update(void) {
     ((Fn3_005DF8F8)gui_element_set_flags)(0x60006, 1, 1);
     ((Fn3_005DF8F8)gui_element_set_flags)(0x60007, 1, 1);
     team_count = mp_scoreboard_sort_teams(teams, players);
-    if (((s8 *)mp_match_settings_ptr)[0x19D] != 0) {
+    if (mp_match_settings_ptr->options.team_play != 0) {
         name_offset = 0.13f;
     }
     for (i = 0; i < team_count; i++) {
-        player_row = teams[i].f14;
-        if (((s8 *)mp_match_settings_ptr)[0x19D] != 0) {
+        player_row = teams[i].unk_14;
+        if (mp_match_settings_ptr->options.team_play != 0) {
             s32 a = 0x60008 + row;
             s32 b = 0x60018 + row;
-            mp_sprintf(mp_scoreboard_score_text[row], mp_scoreboard_score_format_sda, teams[i].f4);
+            mp_sprintf(mp_scoreboard_score_text[row], mp_scoreboard_score_format_sda, teams[i].unk_04);
             text_y = row_y + 0.25f;
-            mp_sprintf(mp_scoreboard_team_second_score_text[row], mp_scoreboard_score_format_sda, teams[i].f8);
-            gui_element_set_text(a, (s32)teams[i].f0);
+            mp_sprintf(mp_scoreboard_team_second_score_text[row], mp_scoreboard_score_format_sda, teams[i].unk_08);
+            gui_element_set_text(a, (s32)teams[i].text);
             gui_element_set_text(b, (s32)mp_scoreboard_score_text[row]);
             gui_element_set_text(0x60028 + row, (s32)mp_scoreboard_team_second_score_text[row]);
             ((Fn3_005DF8F8)gui_element_set_flags)(a, 0x200, 1);
@@ -402,7 +398,7 @@ void mp_scoreboard_update(void) {
             ((Fn3_005DF8F8)gui_element_set_flags)(b, 1, 1);
             ((Fn3_005DF8F8)gui_element_set_flags)(0x60028 + row, 1, 1);
             {
-                s32 colour = team_color_rgba(teams[i].f10);
+                s32 colour = team_color_rgba(teams[i].team);
                 gui_element_set_colour(a, colour);
                 gui_element_set_colour(b, colour);
                 gui_element_set_colour(0x60028 + row, colour);
@@ -411,14 +407,14 @@ void mp_scoreboard_update(void) {
             row_y += row_height;
             row++;
         }
-        for (; player_row != 0; player_row = player_row->f18) {
+        for (; player_row != 0; player_row = player_row->unk_18) {
             s32 a = 0x60008 + row;
             s32 b = 0x60018 + row;
             s32 c = 0x60028 + row;
-            mp_sprintf(mp_scoreboard_score_text[row], mp_scoreboard_score_format, player_row->f4);
+            mp_sprintf(mp_scoreboard_score_text[row], mp_scoreboard_score_format, player_row->unk_04);
             text_y = row_y + 0.25f;
-            mp_sprintf(mp_scoreboard_score_text[row + 16], mp_scoreboard_score_format, player_row->f8);
-            gui_element_set_text(a, (s32)player_row->f0);
+            mp_sprintf(mp_scoreboard_score_text[row + 16], mp_scoreboard_score_format, player_row->unk_08);
+            gui_element_set_text(a, (s32)player_row->text);
             gui_element_set_text(b, (s32)mp_scoreboard_score_text[row]);
             gui_element_set_text(c, (s32)mp_scoreboard_score_text[row + 16]);
             gui_element_set_position(a, 0.28f, text_y);
@@ -429,7 +425,7 @@ void mp_scoreboard_update(void) {
             ((Fn3_005DF8F8)gui_element_set_flags)(a, 1, 1);
             ((Fn3_005DF8F8)gui_element_set_flags)(b, 1, 1);
             ((Fn3_005DF8F8)gui_element_set_flags)(c, 1, 1);
-            if (player_row->f10 == *(s32 *)(ratchet + 0x2544)) {
+            if (player_row->unk_10 == ratchet->player_index) {
                 gui_element_set_colour(a, 0x8000FF00);
                 gui_element_set_colour(b, 0x8000FF00);
                 gui_element_set_colour(c, 0x8000FF00);

@@ -7,8 +7,7 @@
 extern s32 dme_heap_calloc(void *, unsigned long);
 
 /* localdecomp:start peer_allocate_member_link */
-/* peer_allocate_member_link: Return a new circular link for owner with four empty exclusions, or
- * null. */
+/* Return a new circular link for owner with four empty exclusions, or null. */
 ChannelLink *peer_allocate_member_link(LobbyNode *owner) {
     ChannelLink *node = 0;
     u32 routeIndex;
@@ -29,7 +28,7 @@ ChannelLink *peer_allocate_member_link(LobbyNode *owner) {
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start peer_free_member_link */
-/* peer_free_member_link: Release link after it has been detached from a channel. */
+/* Release link after it has been detached from a channel. */
 void peer_free_member_link(void *link) {
     if (link) {
         dme_heap_free(&link);

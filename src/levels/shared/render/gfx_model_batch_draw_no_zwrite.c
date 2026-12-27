@@ -4,11 +4,19 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/render/gfx_model_batch_draw_no_zwrite.h"
+#include "structs/render_types.h"
 
 /* localdecomp:start func_L39_005F0790 */
-typedef struct { u8 pad[0x10]; u8 *base; s16 h14; s16 h16; s16 h18; s16 h1A; s16 h1C; s16 h1E; } NoZwriteBatchItem;
-typedef struct { s16 count; u16 flags; u8 pad[0xC]; NoZwriteBatchItem items[1]; } NoZwriteBatch;
-typedef struct { u8 p0[8]; s32 w8; } NoZwriteVramLayout;
+typedef struct {
+    /* 0x00 */ s16 count;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ u8 pad[0xC];
+    /* 0x10 */ NoZwriteBatchItem items[1];
+} NoZwriteBatch;
+typedef struct {
+    /* 0x00 */ u8 unk_00[8];
+    /* 0x08 */ s32 unk_08;
+} NoZwriteVramLayout;
 __asm__(".extern D_L39_0024CAD0, 16");
 __asm__(".extern D_L39_0024CAD0_b, 4");
 extern u32 *draw_chain_next_mp;
@@ -41,16 +49,16 @@ void gfx_model_batch_draw_no_zwrite(NoZwriteBatch *batch) {
         item = items;
         for (i = 0; i < batch->count; i++, item++, culled++) {
             if (*culled == 0) {
-                u8 *a = item->base + item->h1C;
-                u8 *c = item->base + item->h18;
-                u8 *b = item->base + item->h1A;
-                if (sky_cluster_project_vertices(c, (u8 *)0x70000000, item->h14) == 0) {
-                    sky_cluster_emit_gouraud(batch->items[i].h16, a, b, (u8 *)0x70000000);
+                u8 *a = item->base + item->unk_1C;
+                u8 *c = item->base + item->unk_18;
+                u8 *b = item->base + item->unk_1A;
+                if (sky_cluster_project_vertices(c, (u8 *)0x70000000, item->unk_14) == 0) {
+                    sky_cluster_emit_gouraud(batch->items[i].unk_16, a, b, (u8 *)0x70000000);
                 }
             }
         }
         packet_set_gs_register(0x47, 0x3180B);
-        packet_set_gs_register(0x4E, ((long)(mp_vram_layout.w8 >> 13) | 0x1000000) | (1L << 32));
+        packet_set_gs_register(0x4E, ((long)(mp_vram_layout.unk_08 >> 13) | 0x1000000) | (1L << 32));
     }
 }
 /* localdecomp:end func_L39_005F0790 */

@@ -62,6 +62,8 @@
 #define explosion_spawn_00394AF0 func_L01_003303B8_00394AF0
 #undef billboard_packet_init_00392130
 #define billboard_packet_init_00392130 func_L01_00392040_00392130
+#undef debris_burst_spawn_00392328
+#define debris_burst_spawn_00392328 func_L01_00392A90_00392328
 #undef flame_particle_allocate_003937E8
 #define flame_particle_allocate_003937E8 func_L01_00393EF8_003937E8
 #undef flame_quad_packet_init_00394828

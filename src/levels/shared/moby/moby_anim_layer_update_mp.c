@@ -35,7 +35,7 @@ typedef struct AnimLayerPlayback {
     char pad30[8];
     u8 *currentData, *nextData;
 } AnimLayerPlayback;
-extern void func_L39_005AB330(AnimLayerPlayback *, int, int, u8 *);
+extern void joint_layer_keyframe_expand(AnimLayerPlayback *, int, int, u8 *);
 extern void anim_frame_unpack(u8 *, u32, u8 *, int);
 extern int mp_flush_cache(int);
 extern void moby_pose_build(AnimLayerPlayback *);
@@ -87,7 +87,7 @@ void moby_anim_layer_update_mp(void *unused, AnimLayerPlayback *layer)
         }
     }
     if (layer->nextPacked) {
-        func_L39_005AB330(layer, layer->nextTrack, layer->nextFrame, layer->nextData);
+        joint_layer_keyframe_expand(layer, layer->nextTrack, layer->nextFrame, layer->nextData);
     } else {
         AnimSequenceData *track = layer->model->tracks[layer->nextTrack];
         if (track->extra == 0xFF) {
@@ -113,7 +113,7 @@ void moby_anim_layer_update_mp(void *unused, AnimLayerPlayback *layer)
         anim_joint_poses_blend(output, 0x70000000, layer->count, ratio);
     } else {
         if (layer->currentPacked) {
-            func_L39_005AB330(layer, layer->currentTrack, layer->currentFrame, layer->currentData);
+            joint_layer_keyframe_expand(layer, layer->currentTrack, layer->currentFrame, layer->currentData);
         } else {
             AnimSequenceData *track = layer->model->tracks[layer->currentTrack];
             if (track->extra == 0xFF) {

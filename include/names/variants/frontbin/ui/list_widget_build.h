@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_LIST_WIDGET_BUILD_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_LIST_WIDGET_BUILD_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_container_set_clip
 #define gui_container_set_clip func_003E8E18_003B9EC8
 #undef gui_sprite_create

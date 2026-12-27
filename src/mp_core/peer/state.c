@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -8,21 +9,21 @@ extern u32 peer_codec_start_tick;
 extern u32 peer_clock(void);
 
 /* localdecomp:start peer_start_codec_timer */
-/* peer_start_codec_timer: Save the starting tick for one media operation. */
+/* Save the starting tick for one media operation. */
 void peer_start_codec_timer(void) {
     peer_codec_start_tick = peer_clock();
 }
 /* localdecomp:end peer_start_codec_timer */
 
 /* localdecomp:start peer_codec_elapsed */
-/* peer_codec_elapsed: Return the tick difference since the last codec timer start. */
+/* Return the tick difference since the last codec timer start. */
 u32 peer_codec_elapsed(void) {
     return peer_clock() - peer_codec_start_tick;
 }
 /* localdecomp:end peer_codec_elapsed */
 
 /* localdecomp:start peer_count_encode */
-/* peer_count_encode: Add rawBytes and elapsed ticks to the encoder totals in stats. */
+/* Add rawBytes and elapsed ticks to the encoder totals in stats. */
 void peer_count_encode(u32 *stats, u32 rawBytes, u32 elapsed) {
     stats[12] += elapsed;
     stats[10] += rawBytes;
@@ -30,7 +31,7 @@ void peer_count_encode(u32 *stats, u32 rawBytes, u32 elapsed) {
 /* localdecomp:end peer_count_encode */
 
 /* localdecomp:start peer_count_decode */
-/* peer_count_decode: Add rawBytes and elapsed ticks to the decoder totals in stats. */
+/* Add rawBytes and elapsed ticks to the decoder totals in stats. */
 void peer_count_decode(u32 *stats, u32 rawBytes, u32 elapsed) {
     stats[13] += elapsed;
     stats[11] += rawBytes;
@@ -84,8 +85,10 @@ typedef struct PeerImageEncoder {
 } PeerImageEncoder;
 
 
-/* peer_encode_image: Poll stream for three image planes and encode them into data. Return the
- * encoder result or 0 when no frame is ready. */
+/*
+ * Poll stream for three image planes and encode them into data. Return the encoder result or 0
+ * when no frame is ready.
+ */
 s32 peer_encode_image(PeerImageEncoder *stream, void *data, s32 capacity) {
     s32 result;
 
@@ -129,8 +132,10 @@ typedef struct {
 
 extern s32 peer_read_image(); /* defined with ImageRing_17C948 * in 17C948.c */
 
-/* peer_decode_image: Take a pending or queued frame from channel and deliver it through stream
- * after decoding. Return 0 even if no frame is ready. */
+/*
+ * Take a pending or queued frame from channel and deliver it through stream after decoding. Return
+ * 0 even if no frame is ready.
+ */
 s32 peer_decode_image(PeerImageDecoder *stream, PeerImageReceiver *channel) {
     u8 buffer[0x7E00];
     s32 frameReady;
@@ -162,8 +167,10 @@ s32 peer_decode_image(PeerImageDecoder *stream, PeerImageReceiver *channel) {
 }
 /* localdecomp:end peer_decode_image */
 /* localdecomp:start peer_drain_audio */
-/* peer_drain_audio: Drain queued audio from packet through the decoder for peer. Return the total
- * decoded bytes and release a finished stream. */
+/*
+ * Drain queued audio from packet through the decoder for peer. Return the total decoded bytes and
+ * release a finished stream.
+ */
 s32 peer_drain_audio(void *peer, PeerAudioQueue *packet) {
     u8 buffer[0x800];
     s32 codecId;
@@ -201,7 +208,7 @@ extern s32 peer_encode_image(PeerImageEncoder *, void *, s32);
 extern void peer_send_image_packet(void *peer, u8 *data, s32 size);
 
 /* localdecomp:start peer_send_image */
-/* peer_send_image: Encode one frame from peer and send it only when the encoder produced data. */
+/* Encode one frame from peer and send it only when the encoder produced data. */
 void peer_send_image(void *peer) {
     u8 data[0x7E00];
     s32 size = peer_encode_image(peer, data, sizeof(data));
@@ -227,7 +234,7 @@ extern s32 dme_heap_calloc(void *, unsigned long);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start peer_allocate_state */
-/* peer_allocate_state: Allocate and zero the peer state. Return its address or null. */
+/* Allocate and zero the peer state. Return its address or null. */
 void *peer_allocate_state(void) {
     PeerStateStorage *peer = 0;
 
@@ -248,13 +255,12 @@ extern void peer_return_codec(u32, void *);
 extern void peer_free_state(PeerState *);
 
 /* localdecomp:start peer_destroy_state */
-/* peer_destroy_state: Release the active binding in state before tearing down the peer and its
- * channels. */
-void peer_destroy_state(u32 *state) {
-    if (state[24]) {
-        peer_return_codec(state[23], (void *)state[24]);
-        state[24] = 0;
-        state[36] = 0;
+/* Release the active binding in state before tearing down the peer and its channels. */
+void peer_destroy_state(struct PeerRecord *state) {
+    if (state->item) {
+        peer_return_codec(state->pool_address, (void *)state->item);
+        state->item = 0;
+        state->unk_90 = 0;
     }
     peer_free_state((PeerState *)state);
 }

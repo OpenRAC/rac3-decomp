@@ -4,11 +4,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_04.h"
 #include "names/levels/shared.h"
+#include "pvars/marcadia.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/aquatos_records.h"
 
 /* localdecomp:start func_L04_00356318 */
-typedef int u128_t_356318 __attribute__((mode(TI)));
-extern u8 hero[];
+extern struct Hero hero;
 __asm__(".extern D_001D545C, 16");
 extern s32 level_current;
 
@@ -35,60 +38,60 @@ extern f32 angle_add(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern void draw_callback2_add(void *, void *);
 extern void energy_tube_draw(void *);
-extern f32 approach_float(f32 *, f32, f32);
+extern f32 approach_float(struct EnergyTubeVars *, f32, f32);
 
 /* Update of an animated effect that only runs while its chunk of the level is current and is
    removed once the hero comes within 8 units. On level 16, running or leaning into it kills the
    hero. Each frame it advances the turning and scrolling values and queues its draw callback. */
-void energy_tube_update(u8 *moby) {
-    f32 *pvars = *(f32 **)(moby + 0x68);
+void energy_tube_update(struct Moby *moby) {
+    struct EnergyTubeVars *pvars = moby->pvar;
     vu0_v4 point;
     vu0_v4 reach;
     u8 damage[0x30];
     vu0_v4 push;
-    u8 *hero_data;
-    u8 *hero_now;
+    struct Hero *hero_data;
+    struct Hero *hero_now;
     f32 frame_time;
     s32 i;
     f32 scroll_step;
     f32 *scroll;
 
-    if (level_chunk_is_current_at(moby + 0x10) == 0)
+    if (level_chunk_is_current_at(&moby->position) == 0)
         return;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        pvars[0] = 1.0f;
-        pvars[8] = rand_angle();
-        pvars[2] = 0.5f;
-        pvars[1] = 0.0f;
-        pvars[0] = 1.0f;
+        pvars->unk_00 = 1.0f;
+        pvars->angle = rand_angle();
+        pvars->unk_08 = 0.5f;
+        pvars->unk_04 = 0.0f;
+        pvars->unk_00 = 1.0f;
         for (i = 0; i < 4; i++)
-            pvars[4 + i] = 1.0f;
-        moby[0x30] = 0xFF;
+            ((f32 *)pvars)[4 + i] = 1.0f;
+        moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
-        moby[0x31] = 0;
-        *(u16 *)(moby + 0x34) |= 1;
+        moby->in_view = 0;
+        moby->mode_flags |= 1;
         break;
     case 1:
         if (level_current == 0x10) {
-            *(u128_t_356318 *)&point = *(u128_t_356318 *)(hero + 0x80);
-            hero_data = hero;
-            vec_set_length(&reach, *(u8 **)(hero_data + 0x25C0) + 0xE0, 0.75f);
+            *(vu0_q *)&point = *(vu0_q *)&hero.pos;
+            hero_data = &hero;
+            vec_set_length(&reach, &hero_data->body_moby->matrix[2], 0.75f);
             vec_add_ab(&point, &point, &reach);
-            if (coll_sphere_push(&point, 0, *(u8 **)(hero_data + 0x25C0), 0.5f) != 0 && coll_hit_moby[0] != 0 && coll_hit_moby[0] == moby) {
+            if (coll_sphere_push(&point, 0, hero_data->body_moby, 0.5f) != 0 && coll_hit_moby[0] != 0 && coll_hit_moby[0] == moby) {
                 damage_info_fill(damage, moby, 1, 100.0f, zero_vector);
-                *(u16 *)(damage + 0x1A) = *(u16 *)(moby + 0xAA);
+                ((struct FireballDamage *)damage)->oclass = moby->oclass;
                 hero_death_done();
             }
-            hero_now = hero;
-            if (*(u8 **)(hero_now + 0x35C) != 0 && *(u8 **)(hero_now + 0x35C) == moby && *(s32 *)(hero_now + 0x360) != 0) {
+            hero_now = &hero;
+            if (hero_now->ground_moby != 0 && hero_now->ground_moby == moby && hero_now->ground_frames != 0) {
                 push.x = 0.0f;
                 push.y = 1.0f;
                 push.z = 0.0f;
                 push.w = 1.0f;
                 vec_set_length(&push, &push, 10.0f);
                 damage_info_fill(damage, moby, 1, 10.0f, &push);
-                *(u16 *)(damage + 0x1A) = *(u16 *)(moby + 0xAA);
+                ((struct FireballDamage *)damage)->oclass = moby->oclass;
                 hero_death_done();
             }
         }
@@ -96,20 +99,20 @@ void energy_tube_update(u8 *moby) {
     case 2:
         break;
     }
-    if (vec_distance_xy(moby + 0x10, hero + 0x80) < 8.0f) {
+    if (vec_distance_xy(&moby->position, &hero.pos) < 8.0f) {
         moby_remove(moby);
         return;
     }
-    if (pvars[0] == 0.0f)
+    if (pvars->unk_00 == 0.0f)
         return;
     frame_time = 0.020000001f;
     vec4_scale(&point.x, moby, 0.0009765625f);
-    pvars[8] = angle_add(pvars[8], energy_tube_pulse_rate * 0.017453292f * frame_time);
-    pvars[3] = pvars[3] + (energy_tube_scroll_rate + rand_range_signed(0.25f, 0.5f)) * frame_time;
-    if (1.0f < pvars[3])
-        pvars[3] = pvars[3] - 1.0f;
+    pvars->angle = angle_add(pvars->angle, energy_tube_pulse_rate * 0.017453292f * frame_time);
+    pvars->unk_0C = pvars->unk_0C + (energy_tube_scroll_rate + rand_range_signed(0.25f, 0.5f)) * frame_time;
+    if (1.0f < pvars->unk_0C)
+        pvars->unk_0C = pvars->unk_0C - 1.0f;
     scroll_step = energy_tube_sweep_rate * frame_time;
-    scroll = pvars + 1;
+    scroll = &pvars->unk_04;
     for (i = 0; i < 2; i++) {
         *scroll = *scroll + scroll_step;
         if (1.0f < *scroll)
@@ -124,12 +127,12 @@ void energy_tube_update(u8 *moby) {
 /* localdecomp:start func_L04_00356690 */
 #include "vu0.h"
 typedef struct {
-    f32 f00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
     u8 pad10[0x10];
-    f32 f20;
+    f32 unk_20;
 } EnergyTubeVars;
 extern u8 camera_position[];
 __asm__(".extern D_L04_001DD370, 4");
@@ -172,9 +175,9 @@ void energy_tube_draw(void *moby_arg) {
     extern void fx_quad_build(void *, s32, s32, void *, void *, s32);
     extern void mat3_from_euler_vu0(void *, void *);
     extern void fx_quad_ring_draw(void *, s32, void *, s32, void *);
-    extern void *func_0011A264(void *, s32, s32);
-    u8 *moby = moby_arg;
-    EnergyTubeVars *pvars;
+    extern void *mem_set(void *, s32, s32);
+    struct Moby *moby = moby_arg;
+    struct EnergyTubeVars *pvars;
     vu0_v4 frame[4];
     vu0_v4 to_camera;
     vu0_v4 mesh[7][9];
@@ -190,31 +193,31 @@ void energy_tube_draw(void *moby_arg) {
     f32 f, pulse;
     s32 k, i;
 
-    pvars = *(EnergyTubeVars **)(moby + 0x68);
-    mat4_from_mat3(&frame[0], moby + 0xC0);
-    frame[3] = *(vu0_v4 *)(moby + 0x10);
+    pvars = moby->pvar;
+    mat4_from_mat3(&frame[0], moby->matrix);
+    frame[3] = moby->position;
     frame[3].w = 1.0f;
     vec_set_length(&frame[0], &frame[0], 4.0f);
     vec_set_length(&frame[1], &frame[1], 10.0f);
-    vec_sub_ba(&to_camera, camera_position, moby + 0x10);
+    vec_sub_ba(&to_camera, camera_position, &moby->position);
     vec_to_moby_space(moby, &to_camera, &to_camera, 0);
     if (to_camera.x < 0.0f) {
         vec_scale(&frame[0], &frame[0], -1.0f);
     }
-    pulse = fast_sin(pvars->f20) * 0.5f + 0.5f;
+    pulse = fast_sin(pvars->angle) * 0.5f + 0.5f;
     core_color = colour_lerp(energy_tube_core_colour_low, energy_tube_core_colour_high, pulse);
     outer_color = colour_lerp(energy_tube_outer_colours[0], energy_tube_outer_colours[1], pulse);
-    f = pvars->f04;
+    f = pvars->unk_04;
     f = (f < 0.2f) ? 1.0f - f * 5.0f : f;
     fade_colors[0] = colour_lerp(energy_tube_outer_colours[1], energy_tube_outer_colours[1] & 0xFFFFFF, f);
-    f = pvars->f08;
+    f = pvars->unk_08;
     f = (f < 0.2f) ? 1.0f - f * 5.0f : f;
     fade_colors[1] = colour_lerp(energy_tube_outer_colours[1], energy_tube_outer_colours[1] & 0xFFFFFF, f);
-    if (pvars->f00 < 1.0f) {
-        core_color = colour_lerp(core_color & 0xFFFFFF, core_color, pvars->f00);
-        outer_color = colour_lerp(outer_color & 0xFFFFFF, outer_color, pvars->f00);
-        fade_colors[0] = colour_lerp(fade_colors[0] & 0xFFFFFF, fade_colors[0], pvars->f00);
-        fade_colors[1] = colour_lerp(fade_colors[1] & 0xFFFFFF, fade_colors[1], pvars->f00);
+    if (pvars->unk_00 < 1.0f) {
+        core_color = colour_lerp(core_color & 0xFFFFFF, core_color, pvars->unk_00);
+        outer_color = colour_lerp(outer_color & 0xFFFFFF, outer_color, pvars->unk_00);
+        fade_colors[0] = colour_lerp(fade_colors[0] & 0xFFFFFF, fade_colors[0], pvars->unk_00);
+        fade_colors[1] = colour_lerp(fade_colors[1] & 0xFFFFFF, fade_colors[1], pvars->unk_00);
     }
     fx_quad_build(mesh[0], energy_tube_core_texture, core_color, energy_tube_core_uvs, energy_tube_core_corners, 1);
     fx_quad_build(mesh[1], energy_tube_outer_texture, outer_color, D_L04_001DD350_00356690, energy_tube_near_corners, 1);
@@ -224,16 +227,16 @@ void energy_tube_draw(void *moby_arg) {
     fx_quad_build(mesh[5], energy_tube_outer_texture, fade_colors[1], D_L04_001DD350_00356690, energy_tube_near_corners, 1);
     fx_quad_build(mesh[6], energy_tube_outer_texture, fade_colors[1], D_L04_001DD350_00356690, energy_tube_far_corners, 1);
     for (k = 0; k < 4; k++) {
-        ((f32 *)&mesh[1][5])[2 * k] += pvars->f0C;
-        ((f32 *)&mesh[2][5])[2 * k] -= pvars->f0C;
-        ((f32 *)&mesh[3][5])[2 * k] += pvars->f0C;
-        ((f32 *)&mesh[4][5])[2 * k] -= pvars->f0C;
-        ((f32 *)&mesh[5][5])[2 * k] += pvars->f0C;
-        ((f32 *)&mesh[6][5])[2 * k] -= pvars->f0C;
-        mesh[3][k].z -= pvars->f04 * energy_tube_sweep_height;
-        mesh[4][k].z += pvars->f04 * energy_tube_sweep_height;
-        mesh[5][k].z -= pvars->f08 * energy_tube_sweep_height;
-        mesh[6][k].z += pvars->f08 * energy_tube_sweep_height;
+        ((f32 *)&mesh[1][5])[2 * k] += pvars->unk_0C;
+        ((f32 *)&mesh[2][5])[2 * k] -= pvars->unk_0C;
+        ((f32 *)&mesh[3][5])[2 * k] += pvars->unk_0C;
+        ((f32 *)&mesh[4][5])[2 * k] -= pvars->unk_0C;
+        ((f32 *)&mesh[5][5])[2 * k] += pvars->unk_0C;
+        ((f32 *)&mesh[6][5])[2 * k] -= pvars->unk_0C;
+        mesh[3][k].z -= pvars->unk_04 * energy_tube_sweep_height;
+        mesh[4][k].z += pvars->unk_04 * energy_tube_sweep_height;
+        mesh[5][k].z -= pvars->unk_08 * energy_tube_sweep_height;
+        mesh[6][k].z += pvars->unk_08 * energy_tube_sweep_height;
     }
     *(vu0_q *)&offset = 0;
     *(vu0_q *)&start_offset = 0;
@@ -241,9 +244,9 @@ void energy_tube_draw(void *moby_arg) {
     offset.z = -3.1415927f / energy_tube_half_turn_steps;
     ring_step = offset;
     offset = start_offset;
-    func_0011A264(z, 0, 0x20);
-    z[0].z = pvars->f04 * energy_tube_sweep_height;
-    z[1].z = pvars->f08 * energy_tube_sweep_height;
+    mem_set(z, 0, 0x20);
+    z[0].z = pvars->unk_04 * energy_tube_sweep_height;
+    z[1].z = pvars->unk_08 * energy_tube_sweep_height;
     k0 = z[0];
     k1 = z[1];
     mat3_from_euler_vu0(rotation, &ring_step);

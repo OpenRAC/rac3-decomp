@@ -6,8 +6,6 @@
 #define save_card_step D_001D4CE8_003B8040
 #undef front_end_active
 #define front_end_active D_001D5BDC_003B8040
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef gui_empty_screen_ensure
 #define gui_empty_screen_ensure func_00381C18_003B8040
 #undef main_menu_screen_get_with_arg

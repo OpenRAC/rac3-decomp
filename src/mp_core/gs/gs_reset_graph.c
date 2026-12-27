@@ -1,26 +1,20 @@
 #include "common.h"
+#include "structs/mp_gs_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start sce_gs_reset_graph */
-typedef struct {
-    s16 interlace;
-    s16 outputMode;
-    s16 frameMode;
-    u16 version;
-    int vsyncCallback;
-    int handlerId;
-} GsParameters;
 GsParameters *gs_parameters_001393E8(void);
 u64 func_001265A0(u64 imr);
 void func_00126D00(int n);
 void func_00125F60(int n, int id);
 void func_00125E60(int inter, int omode, int ffmode);
 
-/* sce_gs_reset_graph: Reset the graphics system and set interlace, outputMode and frameMode
- * for mode zero. Mode one flushes the GS and mode five updates video settings without a full
- * reset. */
+/*
+ * Reset the graphics system and set interlace, outputMode and frameMode for mode zero. Mode one
+ * flushes the GS and mode five updates video settings without a full reset.
+ */
 void sce_gs_reset_graph(short mode, short interlace, short outputMode, short frameMode)
 {
     GsParameters *graphics;
@@ -60,8 +54,10 @@ void sce_gs_reset_graph(short mode, short interlace, short outputMode, short fra
 extern u8 mp_gs_parameters[];
 
 /* localdecomp:start gs_parameters */
-/* gs_parameters: Return the shared graphics state containing display mode, GS revision and
- * vertical sync callback information. */
+/*
+ * Return the shared graphics state containing display mode, GS revision and vertical sync callback
+ * information.
+ */
 u8 * gs_parameters(void) {
     return mp_gs_parameters;
 }

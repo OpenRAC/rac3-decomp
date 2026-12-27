@@ -19,7 +19,7 @@ typedef struct {
     Ssl2NewState *ssl2;
 } Ssl2NewConnection;
 
-/* ssl2_new: Allocate and initialize SSLv2 state for ssl. Return 1 on success or zero. */
+/* Allocate and initialize SSLv2 state for ssl. Return 1 on success or zero. */
 s32 ssl2_new(Ssl2NewConnection *ssl) {
     Ssl2NewState *state = CRYPTO_malloc(0x130);
     if (state != 0) {
@@ -37,22 +37,11 @@ s32 ssl2_new(Ssl2NewConnection *ssl) {
 /* localdecomp:start func_L39_004C1CC8 */
 /* OpenSSL ssl2_free (s2_lib.c) */
 extern void CRYPTO_free(void *);
-extern void *mp_memset(void *, s32, s32);
 
-typedef struct {
-    u8 _p0[0x30];
-    void *read_buffer;
-    void *write_buffer;
-} Ssl2FreeState;
 
-typedef struct {
-    u8 _p0[0x50];
-    Ssl2FreeState *ssl2;
-} Ssl2FreeConnection;
-
-/* ssl2_free: Release both record buffers and the SSLv2 state of ssl. */
-void ssl2_free(Ssl2FreeConnection *ssl) {
-    Ssl2FreeState *state = ssl->ssl2;
+/* Release both record buffers and the SSLv2 state of ssl. */
+void ssl2_free(Ssl2NewConnection *ssl) {
+    Ssl2NewState *state = ssl->ssl2;
     if (state->read_buffer != 0) {
         CRYPTO_free(state->read_buffer);
     }
@@ -67,7 +56,6 @@ void ssl2_free(Ssl2FreeConnection *ssl) {
 
 /* localdecomp:start func_L39_004C1D38 */
 /* OpenSSL ssl2_clear (s2_lib.c) */
-extern void *mp_memset(void *, s32, s32);
 
 typedef struct {
     s32 two_byte_header;
@@ -88,7 +76,7 @@ typedef struct {
     Ssl2ClearState *s2;
 } Ssl2ClearConnection;
 
-/* ssl2_clear: Reset connection to clear text SSLv2, preserving its two allocated record buffers. */
+/* Reset connection to clear text SSLv2, preserving its two allocated record buffers. */
 void ssl2_clear(void *connection) {
     Ssl2ClearConnection *ssl = connection;
     Ssl2ClearState *s2;

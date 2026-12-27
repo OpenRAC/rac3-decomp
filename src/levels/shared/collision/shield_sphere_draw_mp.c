@@ -4,18 +4,23 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/collision/shield_sphere_draw_mp.h"
+#include "pvars/shared_collision.h"
+#include "structs/moby.h"
+#include "structs/shared_collision_records.h"
+#include "structs/vector.h"
 
 /* declared by functions of L39_00563DB8.c, which this file was cut from */
-extern void shield_sphere_draw_mp(u8 *);
-extern void shield_trails_draw_mp(u8 *);
+extern void shield_sphere_draw_mp(struct Moby *);
+extern void shield_trails_draw_mp(struct Moby *);
 
 /* localdecomp:start func_L39_005640A0 */
 #include "vu0.h"
 #include "structs/camera.h"
 
 typedef struct { vu0_v4 v[4]; s32 col[4]; f32 uv[8]; unsigned long tag[4]; } ShieldQuadPacketMp;
-typedef struct { f32 x, y, z; } ShieldShellVertexMp;
-typedef struct { f32 s, t; } ShieldShellUvMp;
+typedef struct {
+    /* 0x00 */ f32 s, t;
+} ShieldShellUvMp;
 
 __asm__(".extern D_L39_0024B500, 4");
 __asm__(".extern D_L39_0024B504, 4");
@@ -30,7 +35,7 @@ extern s32 shield_shell_color_mp;
 extern s32 split_screen_view_index;
 __asm__(".extern D_L39_00241118, 16");
 extern struct GameCamera mp_game_cameras[];
-extern ShieldShellVertexMp shield_shell_world_vertices_mp[];
+extern Vec3f shield_shell_world_vertices_mp[];
 extern vu0_v4 shield_shell_model_vertices_mp[];
 extern ShieldShellUvMp shield_shell_uvs_mp[];
 extern vu0_v4 shield_ring_vertices_mp[];
@@ -46,9 +51,15 @@ extern void vec4_transform(void *, void *, void *);
 extern void fx_strip(s32, void *, void *, void *, s32);
 extern void fx_quad_draw(void *, void *, s32);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ u8 *unk_40;
+} ShieldSphereDrawMpPvars;
+
+
 /* Draws the shield's sphere: transforms 290 vertices by a basis facing the camera and draws them
    as three strips, then draws 32 quads of a second layer. */
-void shield_sphere_draw_mp(u8 *moby)
+void shield_sphere_draw_mp(struct Moby *moby)
 {
     ShieldQuadPacketMp s;
     vu0_v4 basis[4];
@@ -56,37 +67,37 @@ void shield_sphere_draw_mp(u8 *moby)
     vu0_v4 e;
     vu0_v4 out;
     s32 colors[290];
-    u8 *pvars;
+    struct Shield5Vars *pvars;
     s32 i;
     s32 j;
     s32 color;
     s32 ring_color;
     s32 k;
-    ShieldShellVertexMp *pv = shield_shell_world_vertices_mp;
-    ShieldShellVertexMp *pv2;
+    Vec3f *pv = shield_shell_world_vertices_mp;
+    Vec3f *pv2;
     ShieldShellUvMp *puv;
     vu0_v4 *src;
     f32 inner_radius;
     f32 outer_radius;
 
-    pvars = *(u8 **)(moby + 0x68);
+    pvars = moby->pvar;
     s.tag[1] = texture_tex0_get(shield_shell_texture);
     s.tag[2] = 0xFF9000000260;
     s.tag[3] = 0x8000000044;
     s.tag[0] = 0;
     packet_set_gs_register(0x47, 0x53001);
-    basis[3] = *(vu0_v4 *)(pvars + 0x30);
+    basis[3] = pvars->center;
     basis[3].w = 1.0f;
     vec_sub_ba(&to_camera, &mp_game_cameras[split_screen_view_index].position, &basis[3]);
     vec_set_length(&basis[0], &to_camera, 1.0f);
-    vec_scale(&e, *(u8 **)(pvars + 0x40) + 0x250, -1.0f);
+    vec_scale(&e, ((ShieldSphereDrawMpPvars *)(pvars))->unk_40 + 0x250, -1.0f);
     vec3_cross(&basis[1], &basis[0], &e);
     vec_set_length(&basis[1], &basis[1], 1.0f);
     vec3_cross(&basis[2], &basis[1], &basis[0]);
     vec_scale(&basis[0], &basis[0], shield_shell_scale);
     vec_scale(&basis[1], &basis[1], shield_shell_scale);
     vec_scale(&basis[2], &basis[2], shield_shell_scale);
-    color = shield_shell_color_mp | *(s32 *)(pvars + 8);
+    color = shield_shell_color_mp | pvars->unk_08;
     s.col[3] = color;
     s.col[2] = color;
     s.col[1] = color;
@@ -120,7 +131,7 @@ void shield_sphere_draw_mp(u8 *moby)
     s.tag[3] = 0x8000000048;
     inner_radius = shield_ring_inner_radius_mp;
     outer_radius = inner_radius * shield_ring_outer_scale_mp;
-    ring_color = *(s32 *)(pvars + 8) | 0x40000000;
+    ring_color = pvars->unk_08 | 0x40000000;
     s.col[3] = 0;
     s.col[1] = ring_color;
     s.col[0] = ring_color;
@@ -169,30 +180,35 @@ extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
 extern void vec_jitter(void *, f32);
 extern f32 vec_length(void *);
-extern void vec_scale(void *, void *, f32);
-extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern struct ShieldTrailsParticle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
 extern void ribbon_trail_draw_mp(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xF8];
+    /* 0xF8 */ u8 *unk_F8;
+} ShieldSphereDrawMpData;
+
 
 /* Advances and draws the shield's four trails: each keeps up to 20 points, rotates and jitters
    its head with the length held near the shield radius, spawns sparkles at its tail and draws a
    ribbon. */
-void shield_trails_draw_mp(u8 *moby) {
-    u8 *pvars;
+void shield_trails_draw_mp(struct Moby *moby) {
+    struct Shield5Vars *pvars;
     s32 i;
     s32 j;
     s32 n;
     s32 k;
     vu0_v4 *v;
     vu0_v4 *e;
-    u8 *particle;
+    struct ShieldTrailsParticle *particle;
     f32 length;
     f32 limit;
     vu0_v4 trail[20];
     vu0_v4 center;
     vu0_v4 rotation;
 
-    pvars = *(u8 **)(moby + 0x68);
-    center = *(vu0_v4 *)(pvars + 0x30);
+    pvars = moby->pvar;
+    center = pvars->center;
     for (i = 0; i < 4; i++) {
         shield_trail_point_counts[i]++;
         if (shield_trail_point_counts[i] >= 20) {
@@ -224,19 +240,19 @@ void shield_trails_draw_mp(u8 *moby) {
         e = &trail[k];
         particle = particle_spawn_follow_sparkle(e, 2, 0, 1);
         if (particle != 0) {
-            u8 *g;
+            ShieldSphereDrawMpData *g;
             f32 t = D_L39_0024B528_00564498 * 210000.0f;
-            *(s32 *)(particle + 4) = D_L39_0024B51C_00564498 | *(s32 *)(pvars + 8);
-            *(f32 *)(particle + 0xC) = t;
+            particle->unk_04 = D_L39_0024B51C_00564498 | pvars->unk_08;
+            particle->unk_0C = t;
             g = particle_texture_table;
-            particle[2] = *(*(u8 **)(g + 0xF8) + 1);
+            particle->unk_02 = *(g->unk_F8 + 1);
         }
         particle = particle_spawn_follow_sparkle(e, 2, 0, 1);
         if (particle != 0) {
-            *(f32 *)(particle + 0xC) = D_L39_0024B528_00564498 * 0.15f * 210000.0f;
-            *(s32 *)(particle + 4) = 0x407F7F7F;
+            particle->unk_0C = D_L39_0024B528_00564498 * 0.15f * 210000.0f;
+            particle->unk_04 = 0x407F7F7F;
         }
-        ribbon_trail_draw_mp(trail, 20, 14, 14, D_L39_0024B520_00564498, D_L39_0024B520_00564498 & 0xFFFFFF, D_L39_0024B524_00564498 | *(s32 *)(pvars + 8), D_L39_0024B524_00564498, 0, shield_trail_point_counts[i] - 1, shield_trail_point_counts[i], 0.02f, 0.07f, D_L39_0024B52C_00564498);
+        ribbon_trail_draw_mp(trail, 20, 14, 14, D_L39_0024B520_00564498, D_L39_0024B520_00564498 & 0xFFFFFF, D_L39_0024B524_00564498 | pvars->unk_08, D_L39_0024B524_00564498, 0, shield_trail_point_counts[i] - 1, shield_trail_point_counts[i], 0.02f, 0.07f, D_L39_0024B52C_00564498);
     }
 }
 /* localdecomp:end func_L39_00564498 */

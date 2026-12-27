@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_SCENE_UPDATE_MOBYS_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_SYSTEM_SCENE_UPDATE_MOBYS_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef scene_pool_list_003BDCB0
 #define scene_pool_list_003BDCB0 D_001DA268_003BDCB0
 #undef scene_pool_list_003BDD38
@@ -12,10 +10,10 @@
 #define scene_pool_used_003BDCB0 D_001DA290_003BDCB0
 #undef scene_pool_used_003BDD38
 #define scene_pool_used_003BDD38 D_001DA290_003BDD38
-#undef moby_display_holder_003BDA58
-#define moby_display_holder_003BDA58 D_00225700_003BDA58
-#undef moby_display_holder_003BDBF8
-#define moby_display_holder_003BDBF8 D_00225700_003BDBF8
+#undef cutscene_playback_003BDA58
+#define cutscene_playback_003BDA58 D_00225700_003BDA58
+#undef cutscene_playback_003BDBF8
+#define cutscene_playback_003BDBF8 D_00225700_003BDBF8
 #undef screen_scene_data_setup_003BDE20
 #define screen_scene_data_setup_003BDE20 func_003BC698_003BDE20
 #undef screen_scene_data_setup_003BDE60

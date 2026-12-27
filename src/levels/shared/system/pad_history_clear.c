@@ -5,6 +5,8 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001dfb40.h"
 #include "names/variants/levels/shared/system/pad_history_clear.h"
+#include "structs/moby.h"
+#include "structs/shared_system_records.h"
 
 LINKER_REMNANT("asm/levels", func_L01_00460270);
 
@@ -16,7 +18,7 @@ typedef struct {
     s16 kind;
     s16 test;
     s16 yes;
-    s16 no;
+    s16 next2;
     u16 flags;
     u8 pad12[10];
 } TalkNode;
@@ -30,7 +32,9 @@ typedef struct {
     s32 time;
     TalkNode *nodes;
 } TalkTree;
-typedef struct { char *v[6]; } TalkPriceSeparators;
+typedef struct {
+    /* 0x00 */ char *v[6];
+} TalkPriceSeparators;
 typedef struct {
     u8 pad0[0x7C];
     s32 value;
@@ -49,8 +53,11 @@ __asm__(".extern D_L01_001DFC18, 16");
 extern s32 frame_counter_004602C0;
 __asm__(".extern D_L01_001DFB40_004602C0, 16");
 extern s32 talk_text_id;
-typedef struct { s32 f0; s32 f4; } Pair_004602C0;
-extern Pair_004602C0 D_L01_001DFC20_004602C0;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+} Pair;
+extern Pair D_L01_001DFC20_004602C0;
 __asm__(".extern D_L01_001DFC20_004602C0, 16");
 __asm__(".extern D_L01_001DFC24, 16");
 extern TalkPriceSeparators talk_price_separators;
@@ -84,7 +91,7 @@ static __inline__ s32 condition_004602C0(TalkNode *node) {
 /* Runs one step of a scripted message tree: on advance it moves to the next node and may request
    a game mode, then shows the node's text (filling in a price for kind 6) and branches on the
    node's condition about bolts, items or progress. */
-void talk_tree_step(void *moby, TalkTree *dialog, s32 advance) {
+void talk_tree_step(struct Moby *moby, TalkTree *dialog, s32 advance) {
     extern void game_mode_push(s32, s32, s32, s32, s32);
     extern char *text_get(s32);
     extern void libc_strcpy(char *, char *);
@@ -136,11 +143,11 @@ void talk_tree_step(void *moby, TalkTree *dialog, s32 advance) {
     } else {
         libc_sprintf(text, text_get(node->text));
     }
-    if (D_L01_001DFC20_004602C0.f4) hud_message_show_holding_slot(text);
+    if (D_L01_001DFC20_004602C0.unk_04) hud_message_show_holding_slot(text);
     if (node->kind == 0) return;
     result = condition_004602C0(node);
     if (result) next = node->yes;
-    else next = node->no;
+    else next = node->next2;
     if (next != dialog->current) {
         dialog->current = next;
         dialog->time = frame_counter_004602C0;
@@ -155,19 +162,18 @@ void talk_tree_step(void *moby, TalkTree *dialog, s32 advance) {
 extern u8 pad_states[];
 /* Empties a pad's frame history (pad 0 when none is given). */
 void pad_history_clear(u8 *pad) {
-    u8 *history = pad;
+    struct PadHistoryClearHistory *history = pad;
     if (history == 0) {
-        history = (u8 *)pad_states;
+        history = pad_states;
     }
-    *(s16 *)(history + 0x18E) = 0;
-    *(s32 *)(history + 0x190) = 0;
+    history->unk_18E = 0;
+    history->unk_190 = 0;
 }
 /* localdecomp:end func_L01_004606A8 */
 
 LINKER_REMNANT("asm/levels", func_L01_004606C8);
 
 /* localdecomp:start func_L01_004606E8 */
-/* A pad's 30-frame histories (the per-frame pad update fills them). */
 typedef struct {
     u8 pad_0[0x18E];
     s16 ring_pos;                  /* 0x18E: this frame's slot in the rings */
@@ -176,10 +182,12 @@ typedef struct {
     u32 press_ring[30];            /* 0x1E0: button presses per frame */
 } PadPressHistory;
 
-extern u8 pad_states[];
 
-/* pad_pressed_within: whether any button of mask was pressed in the last frames frames (pad 0
- * is the first pad); frames_ago, when given, gets how many frames ago (0 is this frame). */
+/*
+ * Whether any button of mask was pressed in the last frames frames (pad 0 is the first pad);
+ * frames_ago, when given, gets how many frames ago (0 is this frame). A pad's 30-frame histories
+ * (the per-frame pad update fills them).
+ */
 u32 pad_pressed_within(u32 mask, s32 frames, s32 *frames_ago, PadPressHistory *pad) {
     s32 back;
 
@@ -203,6 +211,8 @@ u32 pad_pressed_within(u32 mask, s32 frames, s32 *frames_ago, PadPressHistory *p
  * include/vu0.h). */
 #include "vu0.h"
 
+/* Returns whether both buttons were pressed in the last `frames` frames, less than `limit` frames
+   apart. */
 s32 pad_pressed_together(u32 mask_a, u32 mask_b, s32 frames, s32 limit, PadPressHistory *pad) {
     s32 together = 0;
     s32 frames_ago[2];
@@ -225,10 +235,10 @@ typedef struct {
     f32 angle_ring[30];            /* 0x258: left stick angle per frame */
 } PadStickHistory;
 
-extern u8 pad_states[];
 
-/* pad_stick_angle_back: the left stick's angle frames back in the pad's ring (1 is this
- * frame; pad 0 is the first pad). */
+/*
+ * The left stick's angle frames back in the pad's ring (1 is this frame; pad 0 is the first pad).
+ */
 f32 pad_stick_angle_back(s32 back, PadStickHistory *pad) {
     PadStickHistory *p;
 

@@ -1,35 +1,47 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
+#include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/moby.h"
 
-/* NTSC-U timing counterpart of func_L07_003A6FC8. */
+/* NTSC-U timing counterpart of `fire_hazard_glow`. */
 /* localdecomp:start func_L07_003A57F0 */
-extern s32 func_00388398(void *);
+extern s32 timer_tick_us(void *);
 extern f32 quad_ease_out(f32);
 
-void func_L07_003A57F0(u8 *arg0, s32 arg1) {
-    u8 *p = *(u8 **)(arg0 + 0x68);
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+} FireHazardGlowData;
+
+
+/* With the flag set, starts the hazard's 80-frame afterglow timer; otherwise counts it down and
+   sizes the nine glow sprites by what is left. */
+void fire_hazard_glow_us(struct Moby *moby, s32 arg1) {
+    struct FireHazardVars *p = moby->pvar;
     u8 **q;
     s32 i;
     f32 t;
-    u8 *o;
+    FireHazardGlowData *o;
 
     if (arg1 != 0) {
-        *(s32 *)(p + 0x158) = 0x50;
+        p->timer_158 = 0x50;
         return;
     }
-    func_00388398(p + 0x158);
-    t = (f32) * (s32 *)(p + 0x158) / 40.0f;
+    timer_tick_us(&p->timer_158);
+    t = (f32) p->timer_158 / 40.0f;
     if (1.0f < t) {
         t = 1.0f;
     } else if (t < 0.0f) {
         t = 0.0f;
     }
     quad_ease_out(t);
-    q = (u8 **)(p + 0x130);
+    q = (u8 **)&p->grid[144];
     for (i = 8; i >= 0; i--) {
         o = *q;
         if (o != 0) {
-            *(f32 *)(o + 0xC) = t * 210000.0f * 0.75f;
+            o->unk_0C = t * 210000.0f * 0.75f;
         }
         q++;
     }

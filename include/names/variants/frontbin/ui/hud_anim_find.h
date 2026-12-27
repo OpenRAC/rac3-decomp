@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_UI_HUD_ANIM_FIND_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_UI_HUD_ANIM_FIND_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef hud_anim_defs
 #define hud_anim_defs D_001D9EA4_00392F68
 #undef hud_image_pages

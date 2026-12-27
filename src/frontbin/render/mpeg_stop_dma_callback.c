@@ -1,15 +1,11 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/render/mpeg_stop_dma_callback.h"
+#include "structs/frontbin_records.h"
+#include "structs/boot_elf_records.h"
+#include "structs/movie_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
-extern s32 vo_buf_is_full(void *);
 extern void vo_buf_create();
 extern s32 vo_buf_delete();
 extern s32 mpeg_nodata_callback();
@@ -21,6 +17,8 @@ extern void vo_buf_reset();
 extern s32 vo_buf_get_data();
 extern void vo_buf_inc_count();
 /* --- end of declarations from other files --- */
+
+extern s32 vo_buf_is_full(struct VoBufQueue *);
 
 /* localdecomp:start func_003B2A00 */
 extern void movie_yield(void);
@@ -37,7 +35,6 @@ s32 mpeg_nodata_callback(void) {
 
 /* localdecomp:start func_003B2A30 */
 extern s32 vi_buf_stop_dma(void *);
-extern u8 *movie_video_decoder[];
 
 /* MPEG decoder callback that stops the input DMA. Returns 1. */
 s32 mpeg_stop_dma_callback(void) {
@@ -48,7 +45,6 @@ s32 mpeg_stop_dma_callback(void) {
 
 /* localdecomp:start func_003B2A58 */
 extern s32 vi_buf_restart_dma(void *);
-extern u8 *movie_video_decoder[];
 
 /* MPEG decoder callback that restarts the input DMA. Returns 1. */
 s32 mpeg_restart_dma_callback(void) {
@@ -58,22 +54,20 @@ s32 mpeg_restart_dma_callback(void) {
 /* localdecomp:end func_003B2A58 */
 
 /* localdecomp:start func_003B2A80 */
-typedef struct { unsigned long a, b, c; } MpegTimeStampResult;
-extern u8 *movie_video_decoder[];
 extern s32 vi_buf_get_timestamp(u8 *, MpegTimeStampResult *);
 /* MPEG decoder time stamp callback: stores the current picture's PTS and DTS in the request.
    Returns 1. */
-s32 mpeg_time_stamp_callback(s32 unused, u8 *request) {
+s32 mpeg_time_stamp_callback(s32 unused, struct MpegTimeStampCallbackCallbackData *request) {
     MpegTimeStampResult stamp;
     vi_buf_get_timestamp(movie_video_decoder[0] + 0x48, &stamp);
-    *(unsigned long *)(request + 8) = stamp.a;
-    *(unsigned long *)(request + 0x10) = stamp.b;
+    request->unk_08 = stamp.a;
+    request->unk_10 = stamp.b;
     return 1;
 }
 /* localdecomp:end func_003B2A80 */
 
 /* localdecomp:start func_003B2AC8 */
-extern void func_11A0B0();
+extern void mem_copy();
 /* A second copy of `copy_two_spans`: copies two source spans into two destination spans and returns
    the number of bytes copied, or 0 if they do not fit. */
 s32 copy_two_spans_video(u8 *dst1, s32 dst1_size, u8 *dst2, s32 dst2_size, u8 *src1, s32 len1, u8 *src2, s32 len2) {
@@ -81,18 +75,18 @@ s32 copy_two_spans_video(u8 *dst1, s32 dst1_size, u8 *dst2, s32 dst2_size, u8 *s
     if (dst1_size + dst2_size < len1 + len2) return 0;
     if (len1 >= dst1_size) {
         first_room = dst1_size - len1;
-        func_11A0B0(dst1, src1, dst1_size);
-        func_11A0B0(dst2, src1 + dst1_size, len1 - dst1_size);
-        func_11A0B0(dst2 + len1 - dst1_size, src2, len2);
+        mem_copy(dst1, src1, dst1_size);
+        mem_copy(dst2, src1 + dst1_size, len1 - dst1_size);
+        mem_copy(dst2 + len1 - dst1_size, src2, len2);
     } else {
         first_room = dst1_size - len1;
         if (len2 >= first_room) {
-            func_11A0B0(dst1, src1, len1);
-            func_11A0B0(dst1 + len1, src2, first_room);
-            func_11A0B0(dst2, src2 + dst1_size - len1, len2 - first_room);
+            mem_copy(dst1, src1, len1);
+            mem_copy(dst1 + len1, src2, first_room);
+            mem_copy(dst2, src2 + dst1_size - len1, len2 - first_room);
         } else {
-            func_11A0B0(dst1, src1, len1);
-            func_11A0B0(dst1 + len1, src2, len2);
+            mem_copy(dst1, src1, len1);
+            mem_copy(dst1 + len1, src2, len2);
         }
     }
     return len1 + len2;
@@ -106,6 +100,25 @@ typedef struct {
     s32 count;
     s32 capacity;
 } VoBuf;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ volatile s32 unk_08;
+    /* 0x0C */ volatile s32 unk_0C;
+} MpegStopDmaCallbackVoBuf;
+
+typedef struct {
+    /* 0x0000 */ s32 unk_00;
+    /* 0x0004 */ s32 unk_04;
+    /* 0x0008 */ u8 pad_08[0x27E38];
+} MpegStopDmaCallbackTagEntry;
+
+typedef struct {
+    /* 0x0000 */ s32 unk_00;
+    /* 0x0004 */ u8 pad_04[0x27E3C];
+} MpegStopDmaCallbackUnk04Entry;
+
+
 /* localdecomp:start func_003B2BF8 */
 /* Sets up the decoded frame queue over the given frame and tag buffers, marking every tag empty
    and numbering it. */
@@ -117,8 +130,8 @@ void vo_buf_create(volatile VoBuf *vo_buf, s32 frames, u8 *tags, s32 frame_count
     vo_buf->write_index = 0;
     if (frame_count > 0) {
         do {
-            *(s32 *)(index * 0x27E40 + (s32)vo_buf->tags) = 0;
-            *(s32 *)(index * 0x27E40 + (s32)vo_buf->tags + 4) = index;
+            ((MpegStopDmaCallbackTagEntry *)vo_buf->tags)[index].unk_00 = 0;
+            ((MpegStopDmaCallbackTagEntry *)vo_buf->tags)[index].unk_04 = index;
             index++;
         } while (index < frame_count);
     }
@@ -133,54 +146,59 @@ s32 vo_buf_delete(void) {
 
 /* localdecomp:start func_003B2C58 */
 /* Empties the decoded frame queue. */
-void vo_buf_reset(void *vo_buf) {
-    *(volatile s32 *)((u8 *)vo_buf + 0xC) = 0;
-    *(volatile s32 *)((u8 *)vo_buf + 0x8) = 0;
+void vo_buf_reset(MpegStopDmaCallbackVoBuf *vo_buf) {
+    *(volatile s32 *)&vo_buf->unk_0C = 0;
+    *(volatile s32 *)&vo_buf->unk_08 = 0;
 }
 /* localdecomp:end func_003B2C58 */
 
 /* localdecomp:start func_003B2C68 */
 /* Returns whether the decoded frame queue is full. */
-s32 vo_buf_is_full(void *vo_buf) {
-    return *(s32 *)((u8 *)vo_buf + 0xc) == *(s32 *)((u8 *)vo_buf + 0x10);
+s32 vo_buf_is_full(struct VoBufQueue *vo_buf) {
+    return vo_buf->unk_0C == vo_buf->unk_10;
 }
 /* localdecomp:end func_003B2C68 */
 
 /* localdecomp:start func_003B2C80 */
-typedef struct { s32 x0; s32 x4; volatile s32 x8; volatile s32 xC; s32 x10; } VoBufAddView;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ volatile s32 unk_08;
+    /* 0x0C */ volatile s32 counter;
+    /* 0x10 */ s32 unk_10;
+} VoBufAddView;
 void DIntr(void);
 void EIntr(void);
 /* Marks the frame just decoded as ready (tag status 2) and adds it to the queue, with interrupts
    disabled. */
 void vo_buf_inc_count(VoBufAddView *vo_buf) {
     DIntr();
-    *(s32 *)(vo_buf->x8 * 0x27E40 + vo_buf->x4) = 2;
-    vo_buf->xC++;
-    vo_buf->x8 = (vo_buf->x8 + 1) % vo_buf->x10;
+    ((MpegStopDmaCallbackUnk04Entry *)vo_buf->unk_04)[vo_buf->unk_08].unk_00 = 2;
+    vo_buf->counter++;
+    vo_buf->unk_08 = (vo_buf->unk_08 + 1) % vo_buf->unk_10;
     EIntr();
 }
 /* localdecomp:end func_003B2C80 */
 
 /* localdecomp:start func_003B2CF0 */
 /* Returns the frame buffer to decode into next, or 0 if the queue is full. */
-s32 vo_buf_get_data(s32 *vo_buf) {
+s32 vo_buf_get_data(struct VoBufRecord *vo_buf) {
     if (vo_buf_is_full(vo_buf)) return 0;
-    return vo_buf[0] + vo_buf[2] * 0xD0000;
+    return vo_buf->vo_buf + vo_buf->unk_08 * 0xD0000;
 }
 /* localdecomp:end func_003B2CF0 */
 
 /* localdecomp:start func_003B2D30 */
 /* Returns whether the decoded frame queue is empty. */
-s32 vo_buf_is_empty(void *vo_buf) {
-    return *(s32 *)((u8 *)vo_buf + 0xC) == 0;
+s32 vo_buf_is_empty(struct VoBufRecord *vo_buf) {
+    return vo_buf->unk_0C == 0;
 }
 /* localdecomp:end func_003B2D30 */
 
 /* localdecomp:start func_003B2D40 */
-typedef struct { s32 x0; s32 x4; volatile s32 x8; volatile s32 xC; s32 x10; } VoBufTagView;
 /* Returns the tag of the oldest queued frame, or 0 if the queue is empty. */
-s32 vo_buf_get_tag(VoBufTagView *vo_buf) {
- if (vo_buf_is_empty(vo_buf)) return 0; return vo_buf->x4 + ((vo_buf->x8 - vo_buf->xC + vo_buf->x10) % vo_buf->x10) * 0x27E40;
+s32 vo_buf_get_tag(VoBufAddView *vo_buf) {
+ if (vo_buf_is_empty(vo_buf)) return 0; return vo_buf->unk_04 + ((vo_buf->unk_08 - vo_buf->counter + vo_buf->unk_10) % vo_buf->unk_10) * 0x27E40;
 }
 /* localdecomp:end func_003B2D40 */
 

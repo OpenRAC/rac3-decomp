@@ -22,8 +22,10 @@ extern void EVP_MD_CTX_copy(void *, EvpDigest **);
 extern void evp_digest_final(void *, u8 *, s32 *);
 extern void evp_md_ctx_free(void *);
 
-/* EVP_SignFinal: Finalize a copy of digest and sign with a supported key. Write signature and
- * sig_len and return the method result or zero on failure. */
+/*
+ * Finalize a copy of digest and sign with a supported key. Write signature and sig_len and return
+ * the method result or zero on failure.
+ */
 s32 EVP_SignFinal(EvpDigest **digest, s32 signature, s32 *sig_len, EvpPkey *key) {
     u8 hash[32];
     s32 hash_len;
@@ -71,8 +73,10 @@ typedef struct DigestMethod_004E1478 {
 } DigestMethod_004E1478;
 
 /* OpenSSL's EVP_VerifyFinal; the counterpart of `EVP_SignFinal` (EVP_SignFinal) */
-/* EVP_VerifyFinal: Finalize a copy of digest and verify sig of siglen bytes with pkey. Return
- * the method result or -1 on setup failure. */
+/*
+ * Finalize a copy of digest and verify sig of siglen bytes with pkey. Return the method result or
+ * -1 on setup failure.
+ */
 s32 EVP_VerifyFinal(DigestMethod_004E1478 **digest, u8 *sig, s32 siglen, EvpPkey *pkey) {
     u8 hash[32];
     s32 hash_len;

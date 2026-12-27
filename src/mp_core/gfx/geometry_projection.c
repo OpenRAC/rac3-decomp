@@ -1,13 +1,11 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 extern void mp_update_geometry_projection(void);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern s32 func_0029ECD0(void *, s32, void *, s32, f32);
-extern void func_0029E078(u8 *, s32, s32 *, u8 *);
 /* --- end of declarations from other files --- */
+
+extern void func_0029E078(u8 *, s32, s32 *, u8 *);
 
 ASM_FUNC("asm/mp_core/handwritten", func_0029D3C8);
 ASM_FUNC("asm/mp_core/handwritten", func_0029E078);
@@ -22,10 +20,11 @@ extern f32 mp_geometry_projection_scale[];
 extern f32 mp_geometry_projection_coefficients[];
 extern void func_00280158(void *, s32);
 
-/* Port of frontbin's func_003CEDF8 (the projection setup). */
-/* mp_update_geometry_projection: Convert three geometry distance thresholds to fixed point and
-   build projection coefficients for the two intervals. Both geometry setup and changes to the
-   view call this. */
+/* Port of frontbin's `tfrag_build_distance_blend_table` (the projection setup). */
+/*
+ * Convert three geometry distance thresholds to fixed point and build projection coefficients for
+ * the two intervals. Both geometry setup and changes to the view call this.
+ */
 void mp_update_geometry_projection(void)
 {
     f32 *distances = mp_geometry_distances;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -18,7 +20,7 @@ typedef struct {
 typedef struct {
     s32 handle;
     s32 flags;
-} OpenFile_123430;
+} OpenFile;
 
 typedef struct {
     s32 attributes;
@@ -39,19 +41,21 @@ extern s32 file_lock_request();
 extern void file_service_init(void);
 extern s32 file_tag_mismatch(void);
 extern void file_unlock_request(void);
-extern OpenFile_123430 *file_reserve_descriptor(void);
+extern OpenFile *file_reserve_descriptor(void);
 extern s32 func_00126260_0012AA38(FileSemaphoreParams *);
 extern s32 func_00126270(s32);
 extern s32 func_00126280(s32);
 extern s32 func_001262A0_0012AA38(s32);
 extern s32 file_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *, s32);
 
-/* sce_open: Open path on the IOP with flags and the trailing mode argument. Reserve a local
- * slot and store the remote handle there. Return the local descriptor or a negative error. */
+/*
+ * Open path on the IOP with flags and the trailing mode argument. Reserve a local slot and store
+ * the remote handle there. Return the local descriptor or a negative error.
+ */
 s32 sce_open(const char *path, s32 flags, ...) {
     char *arguments;
     FileOpenRequest *request;
-    OpenFile_123430 *entry;
+    OpenFile *entry;
     s32 descriptor;
     s32 index;
     s32 semaphore;
@@ -128,32 +132,36 @@ s32 sce_open(const char *path, s32 flags, ...) {
 
 /* localdecomp:start sce_close */
 extern s32 func_001262A0(s32);
-/* libkernl: file I/O RPC close; 2.9-ee-991111. func_001230D8 takes an argument here, the file declares it (void). */
-typedef struct { s32 handle; s32 flags; s32 reserved08; s32 reserved0C; } FileEntry_1236C0;
-typedef struct { s32 semaphore; void *resultAddress; s32 resultSize; s32 handle; s32 descriptor; } FileCloseRequest;
-typedef struct { s32 count; s32 maximum; s32 initial; s32 waiters; u32 attributes; void *option; } SemaphoreParams_1236C0;
+/* libkernl: file I/O RPC close; 2.9-ee-991111. `fs_call_sema_wait` takes an argument here, the file declares it (void). */
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 maximum;
+    /* 0x08 */ s32 initial;
+    /* 0x0C */ s32 waiters;
+    /* 0x10 */ u32 attributes;
+    /* 0x14 */ void *option;
+} SemaphoreParams;
 
 extern void *file_lookup_descriptor(s32);
 extern s32 file_lock_request_0012ACC8(s32);
-extern void file_unlock_request(void);
-extern s32 func_00126260_0012ACC8(SemaphoreParams_1236C0 *);
-extern s32 func_00126270(s32);
+extern s32 func_00126260_0012ACC8(SemaphoreParams *);
 extern s32 file_call_rpc();
-extern FileEntry_1236C0 mp_file_descriptors_0012ACC8[];
-extern FileCloseRequest mp_file_request_0012ACC8;
-extern u8 mp_file_rpc_client[];
+extern struct MpFileDescriptors mp_file_descriptors_0012ACC8[];
+extern struct MpFileRequest mp_file_request_0012ACC8;
 extern s32 mp_file_rpc_result_0012ACC8[];
 extern char mp_close_sema_option[];
 
-/* sce_close: Close the IOP handle for descriptor, release its local slot and wait for
- * completion. Return zero or a negative error. */
+/*
+ * Close the IOP handle for descriptor, release its local slot and wait for completion. Return zero
+ * or a negative error.
+ */
 s32 sce_close(s32 descriptor) {
-    FileEntry_1236C0 *entry;
-    SemaphoreParams_1236C0 params;
+    struct MpFileDescriptors *entry;
+    SemaphoreParams params;
     s32 result;
     s32 semaphore;
     s32 accepted;
-    FileCloseRequest *request = &mp_file_request_0012ACC8;
+    struct MpFileRequest *request = &mp_file_request_0012ACC8;
 
     entry = file_lookup_descriptor(descriptor);
     file_lock_request_0012ACC8(1);
@@ -162,14 +170,14 @@ s32 sce_close(s32 descriptor) {
         return -9;
     }
     request->handle = entry->handle;
-    request->descriptor = entry - mp_file_descriptors_0012ACC8;
+    request->offset_or_buffer = entry - mp_file_descriptors_0012ACC8;
     params.maximum = 1;
     params.initial = 0;
     params.option = mp_close_sema_option;
     semaphore = func_00126260_0012ACC8(&params);
     request->semaphore = semaphore;
-    request->resultAddress = &result;
-    request->resultSize = 4;
+    request->result_address = &result;
+    request->result_size = 4;
     if (file_call_rpc(mp_file_rpc_client, 1, 0, request, 0x14, mp_file_rpc_result_0012ACC8, 4, 0, 0, 0) < 0) {
         func_00126270(semaphore);
         file_unlock_request();
@@ -191,35 +199,27 @@ s32 sce_close(s32 descriptor) {
 }
 /* localdecomp:end sce_close */
 
-typedef struct { s32 handle; s32 flags; s32 reserved08; s32 reserved0C; } FileDescriptorEntry;
-typedef struct { s32 semaphore; void *resultAddress; s32 resultSize; s32 handle; s32 offsetOrBuffer; s32 originOrSize; s32 seekDescriptor; s32 readDescriptor; } FileTransferRequest;
-typedef struct { s32 count; s32 maximum; s32 initial; s32 waiters; u32 attributes; void *option; } SemaphoreParams_12AE40;
 
-extern s32 mp_file_initialized[];
 extern s32 mp_file_async_lock[];
 extern s32 mp_file_async_requests[];
-extern FileDescriptorEntry mp_file_descriptors_0012AE40[];
-extern FileTransferRequest mp_file_request_0012AE40;
-extern u8 mp_file_rpc_client[];
+extern struct MpFileDescriptors mp_file_descriptors_0012AE40[];
+extern struct MpFileRequest mp_file_request_0012AE40;
 extern s32 mp_file_rpc_result_0012AE40[];
 extern char mp_seek_sema_option[];
 extern char mp_read_sema_option[];
-extern void *file_lookup_descriptor(s32);
-extern s32 file_lock_request();
-extern void file_unlock_request(void);
 extern s32 func_00126260();
 extern s32 func_00126270();
 extern s32 func_00126280();
-extern s32 func_001262A0(s32);
-extern s32 file_call_rpc();
 extern void func_001293E0();
 
 /* localdecomp:start sce_lseek */
-/* sce_lseek: Seek descriptor by offset relative to whence. Return the new position, zero for
- * an asynchronous submission or a negative error. */
+/*
+ * Seek descriptor by offset relative to whence. Return the new position, zero for an asynchronous
+ * submission or a negative error.
+ */
 s32 sce_lseek(s32 descriptor, s32 offset, s32 whence) {
-    FileDescriptorEntry *entry;
-    SemaphoreParams_12AE40 params;
+    struct MpFileDescriptors *entry;
+    SemaphoreParams params;
     s32 result;
     s32 semaphore;
     s32 accepted;
@@ -228,7 +228,7 @@ s32 sce_lseek(s32 descriptor, s32 offset, s32 whence) {
     s32 index;
     s32 token;
     s32 *slot;
-    FileTransferRequest *request = &mp_file_request_0012AE40;
+    struct MpFileRequest *request = &mp_file_request_0012AE40;
 
     entry = file_lookup_descriptor(descriptor);
     file_lock_request(4);
@@ -237,16 +237,16 @@ s32 sce_lseek(s32 descriptor, s32 offset, s32 whence) {
         return -9;
     }
     request->handle = entry->handle;
-    request->offsetOrBuffer = offset;
-    request->originOrSize = whence;
+    request->offset_or_buffer = offset;
+    request->origin_or_size = whence;
     /* Seek ends with the descriptor here. The read request places it one word later. */
-    request->seekDescriptor = entry - mp_file_descriptors_0012AE40;
+    request->seek_descriptor = entry - mp_file_descriptors_0012AE40;
     params.maximum = 1;
     params.option = mp_seek_sema_option;
     params.initial = 0;
     semaphore = func_00126260(&params);
-    request->resultAddress = &result;
-    request->resultSize = 4;
+    request->result_address = &result;
+    request->result_size = 4;
     request->semaphore = semaphore;
     if (flags & 0x8000) {
         func_001262A0(mp_file_async_lock[0]);
@@ -298,11 +298,13 @@ s32 sce_lseek(s32 descriptor, s32 offset, s32 whence) {
 }
 /* localdecomp:end sce_lseek */
 /* localdecomp:start sce_read */
-/* sce_read: Read up to size bytes from descriptor into buffer. Return bytes read, zero for an
- * asynchronous submission or a negative error. */
+/*
+ * Read up to size bytes from descriptor into buffer. Return bytes read, zero for an asynchronous
+ * submission or a negative error.
+ */
 s32 sce_read(s32 descriptor, void *buffer, s32 size) {
-    FileDescriptorEntry *entry;
-    SemaphoreParams_12AE40 params;
+    struct MpFileDescriptors *entry;
+    SemaphoreParams params;
     s32 result;
     s32 semaphore;
     s32 accepted;
@@ -311,7 +313,7 @@ s32 sce_read(s32 descriptor, void *buffer, s32 size) {
     s32 index;
     s32 token;
     s32 *slot;
-    FileTransferRequest *request = &mp_file_request_0012AE40;
+    struct MpFileRequest *request = &mp_file_request_0012AE40;
 
     entry = file_lookup_descriptor(descriptor);
     file_lock_request(2);
@@ -320,15 +322,15 @@ s32 sce_read(s32 descriptor, void *buffer, s32 size) {
         return -9;
     }
     request->handle = entry->handle;
-    request->readDescriptor = entry - mp_file_descriptors_0012AE40;
+    request->read_descriptor = entry - mp_file_descriptors_0012AE40;
     params.maximum = 1;
     params.option = mp_read_sema_option;
-    request->offsetOrBuffer = (s32)buffer;
-    request->originOrSize = size;
+    request->offset_or_buffer = (s32)buffer;
+    request->origin_or_size = size;
     params.initial = 0;
     semaphore = func_00126260(&params);
-    request->resultAddress = &result;
-    request->resultSize = 4;
+    request->result_address = &result;
+    request->result_size = 4;
     request->semaphore = semaphore;
     if (flags & 0x8000) {
         func_001262A0(mp_file_async_lock[0]);
@@ -394,24 +396,11 @@ typedef struct {
     void *output;
     u32 outputSize;
 } FileDevctlRequest;
-typedef struct { s32 count; s32 maximum; s32 initial; s32 waiters; u32 attributes; void *option; } SemaphoreParams_12B610;
 
-extern s32 mp_file_initialized[];
 extern FileDevctlRequest mp_file_request_0012B2F0;
-extern u8 mp_file_rpc_client[];
-extern s32 mp_file_rpc_result_0012AE40[];
 extern char mp_devctl_sema_option[];
-extern s32 file_lock_request();
-extern void file_unlock_request(void);
-extern void file_service_init(void);
-extern s32 func_00126260();
-extern s32 func_00126270();
-extern s32 func_001262A0(s32);
-extern s32 file_call_rpc();
-extern void func_001293E0();
 
 /* localdecomp:start sce_write */
-typedef struct { s32 handle; s32 flags; s32 reserved08; s32 reserved0C; } FileEntry_12B2F0;
 /* The write request (RPC 3): the bytes before the first 16-byte boundary of the buffer
  * travel inside it (x18 = their count), the rest by DMA. */
 typedef struct {
@@ -426,18 +415,16 @@ typedef struct {
     s32 descriptor;
 } FileWriteRequest;
 
-extern s32 mp_file_async_lock[];
-extern s32 mp_file_async_requests[];
-extern FileEntry_12B2F0 mp_file_descriptors_0012B2F0[];
+extern struct MpFileDescriptors mp_file_descriptors_0012B2F0[];
 extern char mp_write_sema_option[];
-extern void *file_lookup_descriptor(s32);
-extern s32 func_00126280();
 
-/* sce_write: Write size bytes from buffer to descriptor. Send the unaligned prefix inline and
- * the rest by DMA. Return bytes written, zero if queued asynchronously or a negative error. */
+/*
+ * Write size bytes from buffer to descriptor. Send the unaligned prefix inline and the rest by
+ * DMA. Return bytes written, zero if queued asynchronously or a negative error.
+ */
 s32 sce_write(s32 descriptor, void *buffer, s32 size) {
-    FileEntry_12B2F0 *entry;
-    SemaphoreParams_12B610 params;
+    struct MpFileDescriptors *entry;
+    SemaphoreParams params;
     s32 result;
     s32 semaphore;
     s32 accepted;
@@ -535,10 +522,12 @@ s32 sce_write(s32 descriptor, void *buffer, s32 size) {
 /* localdecomp:end sce_write */
 LINKER_REMNANT("asm/mp_core/remnants", func_0012B5B0);
 /* localdecomp:start sce_devctl */
-/* sce_devctl: Send command with input and inputSize to device. Copy back up to outputSize
- * bytes to output. Return the device result or a negative error. */
-s32 sce_devctl(const char *device, s32 command, void *input, u32 inputSize, void *output, u32 outputSize) {
-    SemaphoreParams_12B610 params;
+/*
+ * Send command with input and inputSize to device. Copy back up to outputSize bytes to output.
+ * Return the device result or a negative error.
+ */
+s32 sce_devctl(const char *device, s32 command, struct SceDevctlInput *input, u32 inputSize, void *output, u32 outputSize) {
+    SemaphoreParams params;
     s32 result;
     s32 semaphore;
     s32 accepted;
@@ -564,11 +553,11 @@ s32 sce_devctl(const char *device, s32 command, void *input, u32 inputSize, void
         return -22;
     }
     if (command == 0x4601) {
-        if (((s32 *)input)[1] == 0) {
+        if (input->unk_04 == 0) {
             file_unlock_request();
             return 0;
         }
-        if (((s32 *)input)[3] == 0) {
+        if (input->unk_0C == 0) {
             file_unlock_request();
             return -22;
         }
@@ -589,7 +578,7 @@ s32 sce_devctl(const char *device, s32 command, void *input, u32 inputSize, void
     request->outputSize = outputSize;
     if (command == 0x4601) {
         operation = 0x1C;
-        func_001293E0(((void **)input)[2], ((s32 *)input)[1] * ((s32 *)input)[3]);
+        func_001293E0(input->unk_08, input->unk_04 * input->unk_0C);
     } else {
         operation = 0x17;
     }

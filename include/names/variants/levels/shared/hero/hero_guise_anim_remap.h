@@ -4,7 +4,5 @@
 
 #undef hero_0050FF00
 #define hero_0050FF00 D_001A4BE0_0050FF00
-#undef hero_t
-#define hero_t D_001A4BE0_t
 
 #endif

@@ -46,8 +46,10 @@ extern s32 ssl23_write_bytes(Ssl23HelloConnection *);
 extern void mp_memset(void *, s32, s32);
 extern void *mp_memcpy(void *, void *, s32);
 
-/* ssl23_client_hello: Build a compatible client hello for ssl with the highest enabled version.
- * Return the pending write result or -1. */
+/*
+ * Build a compatible client hello for ssl with the highest enabled version. Return the pending
+ * write result or -1.
+ */
 s32 ssl23_client_hello(Ssl23HelloConnection *ssl) {
     s32 (*cb)(void *, s32, s32, s32) = 0;
     s32 callback_arg = 0;
@@ -206,8 +208,10 @@ extern void *SSLv3_client_method(void);
 extern void *TLSv1_client_method(void);
 extern s32 ssl_get_new_session(Ssl23ServerHelloConnection *, s32);
 
-/* ssl23_get_server_hello: Inspect the first response bytes, switch ssl to the negotiated method
- * and return its connect result or a read error. */
+/*
+ * Inspect the first response bytes, switch ssl to the negotiated method and return its connect
+ * result or a read error.
+ */
 s32 ssl23_get_server_hello(Ssl23ServerHelloConnection *ssl) {
     u8 buf[8];
     u8 *p;
@@ -349,7 +353,7 @@ typedef struct Ssl23Method {
 extern Ssl23Method ssl23_common_methods;
 extern s32 ssl_global_classes(void);
 
-/* ssl23_init_method: Attach the shared method data to the negotiating SSL method once. */
+/* Attach the shared method data to the negotiating SSL method once. */
 void ssl23_init_method(void) {
     s32 methods = ssl_global_classes();
     if (ssl23_common_methods.extensions == 0) {
@@ -359,14 +363,14 @@ void ssl23_init_method(void) {
 /* localdecomp:end func_L39_004BFAD0 */
 
 /* localdecomp:start func_L39_004BFB08 */
-/* ssl23_zero_status: Return zero for the negotiating method's empty status hook. */
+/* Return zero for the negotiating method's empty status hook. */
 s32 ssl23_zero_status(void) {
     return 0;
 }
 /* localdecomp:end func_L39_004BFB08 */
 
 /* localdecomp:start func_L39_004BFB10 */
-/* ssl23_default_timeout: Return the negotiating method's default timeout of 300 seconds. */
+/* Return the negotiating method's default timeout of 300 seconds. */
 s32 ssl23_default_timeout(void) {
     return 300;
 }
@@ -375,7 +379,7 @@ s32 ssl23_default_timeout(void) {
 /* localdecomp:start func_L39_004BFB18 */
 extern void ssl23_init_method(void);
 
-/* ssl23_base_method: Finish initializing and return the common version negotiation method. */
+/* Finish initializing and return the common version negotiation method. */
 Ssl23Method *ssl23_base_method(void) {
     ssl23_init_method();
     return &ssl23_common_methods;
@@ -386,7 +390,7 @@ Ssl23Method *ssl23_base_method(void) {
 extern u32 ssl3_num_ciphers(void);
 extern u32 ssl2_cipher_count(void);
 
-/* ssl23_cipher_count: Return the combined number of SSLv3 and SSLv2 cipher entries. */
+/* Return the combined number of SSLv3 and SSLv2 cipher entries. */
 u32 ssl23_cipher_count(void) {
     u32 ssl3_count = ssl3_num_ciphers();
     return ssl3_count + ssl2_cipher_count();
@@ -394,11 +398,10 @@ u32 ssl23_cipher_count(void) {
 /* localdecomp:end func_L39_004BFB40 */
 
 /* localdecomp:start func_L39_004BFB70 */
-extern u32 ssl3_num_ciphers(void);
 extern u32 ssl3_cipher_at(u32);
 extern u32 ssl2_cipher_at(u32);
 
-/* ssl23_cipher_at: Return the cipher at index in the SSLv3 list followed by the SSLv2 list. */
+/* Return the cipher at index in the SSLv3 list followed by the SSLv2 list. */
 s32 ssl23_cipher_at(u32 index) {
     u32 ssl3_count = ssl3_num_ciphers();
     if (index < ssl3_count) {
@@ -417,12 +420,10 @@ typedef struct Ssl23Cipher {
     unsigned long id;
     u8 pad10[0x30 - 0x10];
 } Ssl23Cipher;
-extern u32 ssl3_num_ciphers(void);
 extern Ssl23Cipher *ssl3_get_cipher_by_char(const u8 *);
 extern Ssl23Cipher *ssl2_get_cipher_by_char(const u8 *);
 
-/* ssl23_get_cipher_by_char: Decode the three-byte cipher identifier at bytes and return its
- * matching cipher or null. */
+/* Decode the three-byte cipher identifier at bytes and return its matching cipher or null. */
 Ssl23Cipher *ssl23_get_cipher_by_char(const u8 *bytes) {
     Ssl23Cipher c, *cp;
     unsigned long id;
@@ -441,7 +442,7 @@ Ssl23Cipher *ssl23_get_cipher_by_char(const u8 *bytes) {
 
 /* localdecomp:start func_L39_004BFC28 */
 typedef struct Ssl23CipherId { u8 pad0[8]; long id; } Ssl23CipherId;
-/* ssl23_put_cipher: Write the low three bytes of the cipher ID to out if supplied. Return 3. */
+/* Write the low three bytes of the cipher ID to out if supplied. Return 3. */
 s32 ssl23_put_cipher(Ssl23CipherId *cipher, u8 *out) {
     long id;
     if (out) {
@@ -467,8 +468,10 @@ extern s32 SSL_state(void *);
 extern s32 ssl_undefined_function(void *);
 extern s32 ssl_read(void *, u8 *, s32);
 
-/* ssl23_read: Complete negotiation for ssl before reading up to len bytes into buf. Return the
- * read count or handshake status. */
+/*
+ * Complete negotiation for ssl before reading up to len bytes into buf. Return the read count or
+ * handshake status.
+ */
 s32 ssl23_read(Ssl23ReadConnection *ssl, u8 *buf, s32 len) {
     s32 n;
 
@@ -502,13 +505,12 @@ typedef struct Ssl23WriteConnection {
     s32 in_handshake;
     s32 (*handshake_func)(struct Ssl23WriteConnection *);
 } Ssl23WriteConnection;
-extern s32 *libc_context_slot(void);
-extern s32 SSL_state(void *);
-extern s32 ssl_undefined_function(void *);
 extern s32 SSL_write(void *, u8 *, s32);
 
-/* ssl23_write: Complete negotiation for ssl before writing len bytes from buf. Return the write
- * count or handshake status. */
+/*
+ * Complete negotiation for ssl before writing len bytes from buf. Return the write count or
+ * handshake status.
+ */
 s32 ssl23_write(Ssl23WriteConnection *ssl, u8 *buf, s32 len) {
     s32 n;
 

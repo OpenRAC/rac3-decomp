@@ -2,9 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_33.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L33_003523C0 */
-/* Caller aliases distinguish NTSC-U objects from other callers' same-name data. */
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x60];
@@ -12,19 +12,9 @@ typedef struct {
     u8 pad64[4];
     f32 velocity_z;
     u8 pad6C[0x3C];
-    s32 fA8;
+    s32 unk_A8;
 } VidcomicBlobVars;
 
-typedef struct {
-    u8 pad0[0xC];
-    f32 fC;
-    u8 pad10[0x10];
-    u8 state;
-    u8 pad21[0x47];
-    VidcomicBlobVars *vars;
-    u8 pad6C[0x3E];
-    s16 oclass;
-} VidcomicBlobMoby;
 
 typedef struct {
     u8 pad0[4];
@@ -37,11 +27,11 @@ typedef struct {
 } VidcomicBlobDropletParticle;
 
 typedef struct {
-    VidcomicBlobMoby *owner;
+    struct Moby *owner;
     s32 active;
     s16 lifetime;
     u16 flags;
-    s16 fC;
+    s16 unk_0C;
     u16 roll_params;
     f32 velocity_x;
     f32 velocity_z;
@@ -81,13 +71,16 @@ __asm__(".extern D_L33_001DDBC8, 4");
 extern f32 vidcomic_blob_droplet_y_jitter;
 __asm__(".extern D_L33_001DDBCC, 4");
 
-/* Particle update for droplets coming off a splitting blob: on the first frame starts around its
-   joint 2, taking the blob's motion when it is hit or dying or flying outward when it bursts;
-   then falls, fades in with age, rolls and shrinks. */
+/*
+ * Particle update for droplets coming off a splitting blob: on the first frame starts around its
+ * joint 2, taking the blob's motion when it is hit or dying or flying outward when it bursts; then
+ * falls, fades in with age, rolls and shrinks. Caller aliases distinguish NTSC-U objects from
+ * other callers' same-name data.
+ */
 void vidcomic_blob_droplet_particle_update(VidcomicBlobDropletParticle *particle, VidcomicBlobDropletSource *data) {
     vu0_v4 offset;
     vu0_v4 burst_velocity;
-    VidcomicBlobMoby *owner;
+    struct Moby *owner;
     VidcomicBlobVars *pvars;
     s32 active;
     u16 roll_params;
@@ -96,7 +89,7 @@ void vidcomic_blob_droplet_particle_update(VidcomicBlobDropletParticle *particle
 
     if (data == 0) return;
     owner = data->owner;
-    pvars = owner->vars;
+    pvars = owner->pvar;
     active = data->active;
     if (owner == 0) return;
     if (active == 0) return;
@@ -107,7 +100,7 @@ void vidcomic_blob_droplet_particle_update(VidcomicBlobDropletParticle *particle
         u8 state;
 
         angle = angle_wrap_front(rand_range(0.0f, 6.2831855f));
-        radius = vidcomic_blob_droplet_spawn_radius * owner->fC * rand_range(0.0f, 1.0f) * 0.0009765625f;
+        radius = vidcomic_blob_droplet_spawn_radius * owner->bsphere.w * rand_range(0.0f, 1.0f) * 0.0009765625f;
         moby_point_position(owner, 2, &particle->pos);
         offset.x = fast_cos(angle) * radius;
         offset.z = fast_sin(angle) * radius;
@@ -126,7 +119,7 @@ void vidcomic_blob_droplet_particle_update(VidcomicBlobDropletParticle *particle
             data->velocity_x = burst_velocity.x + k * pvars->velocity_x;
             data->velocity_z = burst_velocity.z + k * pvars->velocity_z;
         }
-        if (pvars->fA8 == 0) {
+        if (pvars->unk_A8 == 0) {
             particle->color = rand_color_between(vidcomic_blob_droplet_color_a, vidcomic_blob_droplet_color_b);
         } else {
             particle->color = 0x80000000;
@@ -134,7 +127,7 @@ void vidcomic_blob_droplet_particle_update(VidcomicBlobDropletParticle *particle
         particle->size = rand_range(D_L33_001DDBB0_003523C0, vidcomic_blob_droplet_size_max);
     }
 
-    data->velocity_z -= vidcomic_blob_droplet_gravity * ((f32)((data->fC & 0xFF00) >> 8) * 0.00390625f);
+    data->velocity_z -= vidcomic_blob_droplet_gravity * ((f32)((data->unk_0C & 0xFF00) >> 8) * 0.00390625f);
     particle->pos.x += data->velocity_x;
     particle->pos.z += data->velocity_z;
     particle->color = (particle->color & 0xFFFFFF) | ((s32)((f32)particle->frames_left * 128.0f / (f32)data->lifetime) << 24);

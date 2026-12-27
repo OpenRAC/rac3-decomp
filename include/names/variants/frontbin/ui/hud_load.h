@@ -4,8 +4,6 @@
 
 #undef front_level_archive
 #define front_level_archive D_001D4B50_00398E50
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef flush_cache_syscall
 #define flush_cache_syscall func_11F0A0
 

@@ -1,13 +1,20 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "structs/shared_weapons_records.h"
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ float unk_24;
+} LaserRelayRecordUnk24;
+
 
 /* localdecomp:start func_L04_00379690 */
 /* Initializes a laser relay: 1.5 times its class scale, animation speed 2.5, state 1. */
-void laser_relay_init(u8 *relay) {
-    relay[35] = 15;
-    *(float *)(relay + 44) = *(float *)(*(u8 **)(relay + 36) + 36) * 1.5f;
-    relay[32] = 1;
-    *(float *)(relay + 72) = 2.5f;
+void laser_relay_init(struct LaserRelayRecord *relay) {
+    relay->unk_23 = 15;
+    relay->unk_2C = ((LaserRelayRecordUnk24 *)relay->unk_24)->unk_24 * 1.5f;
+    relay->unk_20 = 1;
+    relay->unk_48 = 2.5f;
 }
 /* localdecomp:end func_L04_00379690 */
 

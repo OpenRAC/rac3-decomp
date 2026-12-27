@@ -1,9 +1,10 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006A5AA0 */
 extern void mp_menu_elements_create(void *a0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, void *p1, void *p2, void *p3, void *p4, void *p5);
-/* mp_invite_frame: (screen) Create the shared frame and highlight elements for Game invitation. */
+/* Create the shared frame and highlight elements for Game invitation. */
 void mp_invite_frame(void *screen)
 {
     s32 elementIds[4];
@@ -24,10 +25,6 @@ typedef struct InviteWidget {
     InviteWidgetMethods *methods;
 } InviteWidget;
 
-typedef struct InviteClanData {
-    char pad0[0x38];
-    void *clan;
-} InviteClanData;
 
 typedef struct InviteScreen {
     char pad0[0x110];
@@ -41,7 +38,7 @@ typedef struct InviteScreen {
     u8 requestRecent;
 } InviteScreen;
 
-extern InviteClanData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_enter(InviteScreen *);
 extern void mp_menu_row_bars_set(InviteScreen *, f32, f32, f32, s32, s32, f32, s32);
@@ -49,8 +46,10 @@ extern void mp_menu_highlight_set(InviteScreen *, f32, f32, f32, f32, f32, f32, 
 extern s32 mp_menu_select_item(InviteScreen *, s32, s32);
 extern s32 mp_clan_refresh(u8 *, s32);
 
-/* mp_invite_open: (screen) Screen 17 (Game invitation). Set up the five actions and mark the
- * buddy, clan and recent player lists for refresh. */
+/*
+ * Screen 17 (Game invitation). Set up the five actions and mark the buddy, clan and recent player
+ * lists for refresh.
+ */
 void mp_invite_open(InviteScreen *screen)
 {
     s32 i;
@@ -76,7 +75,7 @@ void mp_invite_open(InviteScreen *screen)
     } else {
         mp_menu_select_item(screen, 0, 0);
     }
-    mp_clan_refresh(mp_lobby_context->clan, 0);
+    mp_clan_refresh((void *)mp_lobby_context->clan, 0);
     screen->requestClan = 1;
     screen->requestBuddies = 1;
     screen->requestRecent = 1;

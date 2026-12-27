@@ -64,7 +64,7 @@ DItype libgcc_divdi3 (DItype u, DItype v)
     c = ~c,
     vv.ll = __negdi2 (vv.ll);
 
-  w = __udivmoddi4 (uu.ll, vv.ll, (UDItype *) 0);
+  w = __udivmoddi4 (uu.ll, vv.ll, 0);
   if (c)
     w = __negdi2 (w);
 

@@ -1,21 +1,15 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L19_00307548 (src/levels/19_thran_asteroid_belt/L19_00307548.c). */
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L19_00307270 */
-typedef int Q_00307548 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00307548;
-typedef struct {
-    u8 pad000[0x140];
-    V_00307548 pos;
-    u8 pad150[4];
-    f32 f154;
-    f32 f158;
-} WeatherCameraView;
-typedef struct { Q_00307548 vec; } Wind_00307548;
-typedef struct { f32 x; f32 y; } WeatherDrift;
 extern s32 level_current_us;
 extern s32 D_L19_001F2380[];
 extern s32 D_L19_001D6C40; __asm__(".extern D_L19_001D6C40, 4");
@@ -30,39 +24,42 @@ extern f32 D_L19_001DC58C; __asm__(".extern D_L19_001DC58C, 4");
 extern f32 weather_thinning_weight_us; __asm__(".extern D_L19_001DC590, 4");
 extern f32 weather_floor_z_us; __asm__(".extern D_L19_001DF9B0, 4");
 extern s32 weather_gust_count_us; __asm__(".extern D_L19_001E0E14, 4");
-extern WeatherDrift weather_drift_us; __asm__(".extern D_L19_001E0E00, 16");
+extern struct WeatherDrift weather_drift_us; __asm__(".extern D_L19_001E0E00, 16");
 extern f32 weather_gust_time_left_us;
 extern f32 D_L19_001DF24C;
 extern f32 D_L19_001DF250;
-extern Wind_00307548 weather_camera_motion_us __attribute__((section(".sdata")));
+extern struct WeatherCameraMotion weather_camera_motion_us __attribute__((section(".sdata")));
 extern WeatherCameraView game_camera_thran_us;
-extern void weather_pick_gust(s32 mode);
-extern f32 weather_ground_height(V_00307548 *p);
-extern f32 func_0037E250(f32, f32);
-extern f32 func_003887A0(void *);
+extern void weather_pick_gust_us(s32 mode);
+extern f32 weather_ground_height(vu0_v4 *p);
+extern f32 rand_range_us(f32, f32);
+extern f32 vec_length_xy_us(void *);
 
 static inline s32 ScaleCount_00307548(s32 n, f32 x, f32 y)
 {
     return (f32)n * (1.0f - (x > y ? x : y) * weather_thinning_weight_us);
 }
 
-void weather_update(u8 *self)
+/* Per-frame update of the falling-particle weather around the camera: spawns drops in front of it
+   and close to it, carried by the current drift and slower farther out, skipping those inside a
+   shelter cuboid, and on most levels adds two further sets of particles. */
+void weather_update_us(struct Moby *self)
 {
     extern s32 level_chunk_is_current_at(void *);
     extern s32 timer_tick_seconds(void *);
     extern void vec_add_dir_from_angles(void *, void *, f32, f32, f32);
-    extern f32 func_00388960(f32);
-    extern f32 func_00388978(f32);
-    extern s32 func_0037E0F0(void *, s32, s32);
+    extern f32 fast_cos_us(f32);
+    extern f32 fast_sin_us(f32);
+    extern s32 point_in_cuboid_us(void *, s32, s32);
     extern void particle_spawn_rain_streak(void *, s32, f32, void *);
     extern void particle_spawn_snowflake_us(void *, s32, void *, f32);
     extern void rain_drop_spawn(void *);
-    V_00307548 pos;
-    V_00307548 diff;
-    V_00307548 tmp;
-    V_00307548 dist;
-    V_00307548 vel;
-    u8 *vars;
+    vu0_v4 pos;
+    vu0_v4 diff;
+    vu0_v4 tmp;
+    vu0_v4 dist;
+    vu0_v4 vel;
+    struct WeatherVars *vars;
     s32 mode;
     s32 more;
     s32 count;
@@ -71,7 +68,7 @@ void weather_update(u8 *self)
     f32 rate, top, low, spread;
     f32 a, b, d, size, h, y, floor;
 
-    if (level_chunk_is_current_at(self + 0x10) == 0) {
+    if (level_chunk_is_current_at(&self->position) == 0) {
         return;
     }
     D_L19_001D6C40 = D_L19_001F2380[0];
@@ -105,21 +102,21 @@ void weather_update(u8 *self)
     if (0.0f <= weather_min_fall_speed_override_us) {
         low = weather_min_fall_speed_override_us;
     }
-    vars = *(u8 **)(self + 0x68);
-    switch (self[0x20]) {
+    vars = self->pvar;
+    switch (self->state) {
     case 0:
-        self[0x20] = 2;
-        self[0x30] = 0xFF;
-        weather_pick_gust(mode);
+        self->state = 2;
+        self->update_dist = 0xFF;
+        weather_pick_gust_us(mode);
         break;
     case 2:
         if (timer_tick_seconds(&weather_gust_time_left_us) != 0) {
-            weather_pick_gust(mode);
+            weather_pick_gust_us(mode);
         }
         a = D_L19_001DF250 - D_L19_001DC588;
         b = D_L19_001DF24C - D_L19_001DC58C;
-        vec_sub_ba(&diff, &game_camera_thran_us.pos, vars + 0x30);
-        weather_camera_motion_us.vec = *(Q_00307548 *)&diff;
+        vec_sub_ba(&diff, &game_camera_thran_us.pos, &vars->unk_30);
+        weather_camera_motion_us.unk_00 = *(vu0_q *)&diff;
         count = weather_gust_count_us;
         if (a < 0.0f) {
             a = 0.0f;
@@ -131,19 +128,19 @@ void weather_update(u8 *self)
         b /= 1.0f - D_L19_001DC58C;
         count = ScaleCount_00307548(count, a, b);
         size = (f32)count;
-        tmp = *(V_00307548 *)((u8 *)&game_camera_thran_us + 0x140);
-        vec_add_dir_from_angles(&tmp, &tmp, 16.0f, game_camera_thran_us.f158, game_camera_thran_us.f154);
+        tmp = *(vu0_v4 *)&game_camera_thran_us.pos;
+        vec_add_dir_from_angles(&tmp, &tmp, 16.0f, game_camera_thran_us.yaw, game_camera_thran_us.pitch);
         tmp.z = game_camera_thran_us.pos.z + weather_spawn_height_us;
         for (n = 0; n < count; n++) {
             pos = tmp;
-            pos.x += func_00388960(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, weather_spawn_radius_us);
-            pos.y += func_00388978(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, weather_spawn_radius_us);
+            pos.x += fast_cos_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, weather_spawn_radius_us);
+            pos.y += fast_sin_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, weather_spawn_radius_us);
             vec_sub_ab(&vel, &pos, &game_camera_thran_us.pos);
             dist = vel;
-            d = func_003887A0(&dist);
+            d = vec_length_xy_us(&dist);
             if (d <= 8.0f) {
-                vel.x = weather_drift_us.x + func_0037E250(-spread, spread);
-                vel.y = weather_drift_us.y + func_0037E250(-spread, spread);
+                vel.x = weather_drift_us.x + rand_range_us(-spread, spread);
+                vel.y = weather_drift_us.y + rand_range_us(-spread, spread);
                 vel.z = -(top * 0.016666668f);
                 vel.w = 0.0f;
             } else {
@@ -152,12 +149,12 @@ void weather_update(u8 *self)
                 if (h < low) {
                     h = low;
                 }
-                vel.x = weather_drift_us.x + func_0037E250(-spread, spread);
-                vel.y = weather_drift_us.y + func_0037E250(-spread, spread);
+                vel.x = weather_drift_us.x + rand_range_us(-spread, spread);
+                vel.y = weather_drift_us.y + rand_range_us(-spread, spread);
                 vel.z = -(h * 0.016666668f);
                 vel.w = 0.0f;
             }
-            if (func_0037E0F0(&pos, *(s32 *)(vars + 0x48), 0) != 0) {
+            if (point_in_cuboid_us(&pos, vars->cuboid_index, 0) != 0) {
                 continue;
             }
             weather_floor_z_us = game_camera_thran_us.pos.z - weather_floor_depth_us;
@@ -180,18 +177,18 @@ void weather_update(u8 *self)
                 }
             }
         }
-        tmp = *(V_00307548 *)((u8 *)&game_camera_thran_us + 0x140);
+        tmp = *(vu0_v4 *)&game_camera_thran_us.pos;
         count = (s32)(size * 1.4f);
         tmp.z = game_camera_thran_us.pos.z + weather_spawn_height_us;
         for (n = 0; n < count; n++) {
-            dist.x = weather_drift_us.x + func_0037E250(-spread, spread);
-            dist.y = weather_drift_us.y + func_0037E250(-spread, spread);
+            dist.x = weather_drift_us.x + rand_range_us(-spread, spread);
+            dist.y = weather_drift_us.y + rand_range_us(-spread, spread);
             dist.z = -(top * 0.016666668f);
             dist.w = 0.0f;
             pos = tmp;
-            pos.x += func_00388960(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, 8.0f);
-            pos.y += func_00388978(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, 8.0f);
-            if (func_0037E0F0(&pos, *(s32 *)(vars + 0x48), 0) != 0) {
+            pos.x += fast_cos_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, 8.0f);
+            pos.y += fast_sin_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, 8.0f);
+            if (point_in_cuboid_us(&pos, vars->cuboid_index, 0) != 0) {
                 continue;
             }
             weather_floor_z_us = game_camera_thran_us.pos.z - weather_floor_depth_us;
@@ -211,27 +208,27 @@ void weather_update(u8 *self)
             }
         }
         if (more) {
-            tmp = *(V_00307548 *)((u8 *)&game_camera_thran_us + 0x140);
-            vec_add_dir_from_angles(&tmp, &tmp, 30.0f, game_camera_thran_us.f158, game_camera_thran_us.f154);
+            tmp = *(vu0_v4 *)&game_camera_thran_us.pos;
+            vec_add_dir_from_angles(&tmp, &tmp, 30.0f, game_camera_thran_us.yaw, game_camera_thran_us.pitch);
             tmp.z = game_camera_thran_us.pos.z + weather_spawn_height_us;
             for (n = 0; n < count; n++) {
                 pos = tmp;
-                pos.x += func_00388960(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, 30.0f);
-                pos.y += func_00388978(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, 30.0f);
+                pos.x += fast_cos_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, 30.0f);
+                pos.y += fast_sin_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, 30.0f);
                 rain_drop_spawn(&pos);
             }
-            tmp = *(V_00307548 *)((u8 *)&game_camera_thran_us + 0x140);
-            vec_add_dir_from_angles(&tmp, &tmp, 4.0f, game_camera_thran_us.f158, game_camera_thran_us.f154);
+            tmp = *(vu0_v4 *)&game_camera_thran_us.pos;
+            vec_add_dir_from_angles(&tmp, &tmp, 4.0f, game_camera_thran_us.yaw, game_camera_thran_us.pitch);
             tmp.z = game_camera_thran_us.pos.z + weather_spawn_height_us;
             for (n = 0; n < count; n++) {
                 pos = tmp;
-                pos.x += func_00388960(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, 8.0f);
-                pos.y += func_00388978(func_0037E250(0.0f, 6.2831855f)) * func_0037E250(0.0f, 8.0f);
+                pos.x += fast_cos_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, 8.0f);
+                pos.y += fast_sin_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, 8.0f);
                 rain_drop_spawn(&pos);
             }
         }
         break;
     }
-    *(V_00307548 *)(vars + 0x30) = *(V_00307548 *)((u8 *)&game_camera_thran_us + 0x140);
+    *(vu0_v4 *)&vars->unk_30 = *(vu0_v4 *)&game_camera_thran_us.pos;
 }
 /* localdecomp:end func_L19_00307270 */

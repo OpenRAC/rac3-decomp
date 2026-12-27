@@ -1,46 +1,28 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/system/append_fullscreen_setup_strips.h"
+#include "vu0.h"
+#include "structs/globals_render.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void draw_shadows();
 /* --- end of declarations from other files --- */
 
 /* declarations of 3D1050.c's earlier functions (tools/port_from_us.py) */
-extern void light_pieces_release_tfrags(s32, s32, s32);
-extern s32 light_pieces_release_ties(s32, s32, s32);
-extern s32 light_pieces_release_shrubs(s32, s32, s32);
-extern u8 point_light_caches[];
-typedef int u128_3CB958 __attribute__((mode(TI)));
-extern u8 shadow_direction[8];
-extern f32 shadow_basis_axis;
-extern f32 D_001DA6C4;
-extern volatile f32 D_001DA6C8;
-extern u8 shadow_scaled_direction[];
-extern void vec4_abs(void *, void *);
-extern void vec_scale(f32 *, void *, f32);
-extern void vec3_cross(void *, void *, void *);
-extern void vec_set_length(s32, s32, f32);
 void build_shadow_sphere_outline(s16 *);
 void build_shadow_capsule_outline(s16 *);
 
 /* localdecomp:start func_003D13E8 */
-typedef struct { u8 pad0[0x150]; s16 x; s16 y; } ScreenStripSize;
-extern ScreenStripSize screen_state;
+extern struct ScreenState screen_state;
 extern u32 *packet_write_ptr_003D13E8;
 extern void packet_set_gs_register(s32, unsigned long);
 /* Appends GS data that draws a row of 32-pixel-wide sprites over the whole screen with ALPHA
    0x64 and TEST 0x35001. Probably prepares the frame buffer before the shadow pass. */
 void append_fullscreen_setup_strips(void) {
-    ScreenStripSize *screen = &screen_state;
-    s32 width = screen->x;
-    s32 height = screen->y;
+    struct ScreenState *screen = &screen_state;
+    s32 width = screen->width;
+    s32 height = screen->height;
     s32 strip_count = width / 32;
     s32 i;
     unsigned long *gif;
@@ -76,15 +58,14 @@ void append_fullscreen_setup_strips(void) {
 /* localdecomp:end func_003D13E8 */
 
 /* localdecomp:start func_003D1598 */
-typedef struct { u8 pad0[0x150]; s16 x; s16 y; } S_3CBC70;
-extern S_3CBC70 screen_state_003D1598;
+extern struct ScreenState screen_state_003D1598;
 extern u32 *packet_write_ptr_003D1598;
 /* Appends GS data that draws full-screen 32-pixel-wide sprites in the given color, followed by a
    DMA tag that flushes the VIF. */
 void append_fullscreen_clear_strips(s32 rgba) {
-    S_3CBC70 *screen = &screen_state_003D1598;
-    s32 width = screen->x;
-    s32 height = screen->y;
+    struct ScreenState *screen = &screen_state_003D1598;
+    s32 width = screen->width;
+    s32 height = screen->height;
     s32 strip_count = width / 32;
     s32 i;
     unsigned long *gif;
@@ -123,19 +104,6 @@ void append_fullscreen_clear_strips(s32 rgba) {
 }
 /* localdecomp:end func_003D1598 */
 
-typedef struct { s32 x0; void *x4; s32 x8; s32 xC; } ShadowDmaTag;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    f32 x8;
-    f32 xC;
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    u8 pad1C[4];
-    u8 x20[0x10];
-} ShadowCaster;
-typedef struct { u8 pad[0x150]; s16 x150; s16 x152; } V_003CBE40;
 extern ShadowDmaTag *packet_write_ptr[1];
 extern s32 shadow_outline_point_count;
 extern s32 shadow_back_pass_colour;
@@ -145,14 +113,13 @@ extern f32 shadow_screen_offset_y;
 extern u8 mirror_mode_active;
 extern u8 D_1420B0[];
 extern u8 D_003801F0[];
-extern V_003CBE40 screen_state_short;
+extern struct ScreenState screen_state_short;
 extern s32 gs_buffer_addresses[];
 extern void shadow_set_light_direction(void *, f32);
 extern void shadow_project_outline(f32 *, f32 *);
 extern void shadow_volume_draw_sides(s32, s32);
-extern void packet_set_gs_register(s32, unsigned long);
 /* localdecomp:start func_003D1768 */
-/* from frontbin's func_003D13B0 (its twin, already C) */
+/* from frontbin's `draw_shadows` (its twin, already C) */
 __asm__(".extern D_001D9340, 4");
 extern s16 *shadow_shape_build(s16 *);
 extern s32 shadow_volume_transform_clip(s32, s32);
@@ -173,17 +140,17 @@ void draw_shadows(ShadowCaster *cursor) {
 
     append_fullscreen_setup_strips();
     record = cursor;
-    packet_write_ptr[0]->x0 = 0x30000007;
-    packet_write_ptr[0]->x4 = D_1420B0;
-    packet_write_ptr[0]->x8 = 0x13000000;
-    packet_write_ptr[0]->xC = 0x50000007;
-    (++packet_write_ptr[0])->x0 = 0x30000003;
-    packet_write_ptr[0]->x4 = D_003801F0;
-    packet_write_ptr[0]->x8 = 0x13000000;
-    packet_write_ptr[0]->xC = 0x50000003;
+    packet_write_ptr[0]->unk_00 = 0x30000007;
+    packet_write_ptr[0]->unk_04 = D_1420B0;
+    packet_write_ptr[0]->unk_08 = 0x13000000;
+    packet_write_ptr[0]->unk_0C = 0x50000007;
+    (++packet_write_ptr[0])->unk_00 = 0x30000003;
+    packet_write_ptr[0]->unk_04 = D_003801F0;
+    packet_write_ptr[0]->unk_08 = 0x13000000;
+    packet_write_ptr[0]->unk_0C = 0x50000003;
     dma_start = packet_write_ptr[0] + 1;
-    shadow_screen_offset_x = (screen_state_short.x150 >> 1) - 0x800;
-    shadow_screen_offset_y = (screen_state_short.x152 >> 1) - 0x800;
+    shadow_screen_offset_x = (screen_state_short.width >> 1) - 0x800;
+    shadow_screen_offset_y = (screen_state_short.height >> 1) - 0x800;
     packet_write_ptr[0] = packet_write_ptr[0] + 2;
     if (mirror_mode_active) {
         back_pass = 1;
@@ -192,18 +159,18 @@ void draw_shadows(ShadowCaster *cursor) {
         back_pass = 2;
         front_pass = 1;
     }
-    while (record->x0 != 0) {
+    while (record->unk_00 != 0) {
         cursor++;
-        shadow_set_light_direction(record->x20, 1000.0f);
-        far_plane[0] = near_plane[0] = record->x10;
-        far_plane[1] = near_plane[1] = record->x14;
-        far_plane[2] = near_plane[2] = record->x18;
-        near_plane[3] = -record->x8 - record->xC;
-        far_plane[3] = -record->x8 + record->xC;
-        for (shape_index = 0; shape_index < record->x0; shape_index++) {
+        shadow_set_light_direction(record->direction, 1000.0f);
+        far_plane[0] = near_plane[0] = record->unk_10;
+        far_plane[1] = near_plane[1] = record->unk_14;
+        far_plane[2] = near_plane[2] = record->unk_18;
+        near_plane[3] = -record->unk_08 - record->unk_0C;
+        far_plane[3] = -record->unk_08 + record->unk_0C;
+        for (shape_index = 0; shape_index < record->unk_00; shape_index++) {
             cursor = (ShadowCaster *)shadow_shape_build((s16 *)cursor);
             shadow_project_outline(near_plane, far_plane);
-            if (record->x4 != 0) {
+            if (record->unk_04 != 0) {
                 clip_result = shadow_volume_transform_clip(0x70000000, shadow_outline_point_count);
             } else {
                 shadow_volume_transform(0x70000000, shadow_outline_point_count);
@@ -224,10 +191,10 @@ void draw_shadows(ShadowCaster *cursor) {
     }
     quad_count = packet_write_ptr[0] - dma_start - 1;
     if (quad_count > 0) {
-        dma_start->x0 = quad_count | 0x10000000;
-        dma_start->x4 = 0;
-        dma_start->x8 = 0;
-        dma_start->xC = quad_count | 0x50000000;
+        dma_start->unk_00 = quad_count | 0x10000000;
+        dma_start->unk_04 = 0;
+        dma_start->unk_08 = 0;
+        dma_start->unk_0C = quad_count | 0x50000000;
     } else {
         packet_write_ptr[0]--;
     }

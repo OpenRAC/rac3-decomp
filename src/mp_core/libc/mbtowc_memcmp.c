@@ -8,8 +8,10 @@ extern void *func_0011D534(void *, s32, u32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mbtowc_r */
-/* mbtowc_r: Widen one input byte into optional output. Return one for a character, zero for
- * NUL or a reset, and -1 for no available bytes. Context and state are unused. */
+/*
+ * Widen one input byte into optional output. Return one for a character, zero for NUL or a reset,
+ * and -1 for no available bytes. Context and state are unused.
+ */
 s32 mbtowc_r(s32 context, s32 *output, u8 *input, u32 available, s32 *state) {
     s32 scratch;
     s32 length = 0;

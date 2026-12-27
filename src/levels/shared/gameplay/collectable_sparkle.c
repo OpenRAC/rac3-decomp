@@ -5,6 +5,11 @@
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/collectable_sparkle.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L08_00308978 */
 #include "vu0.h"
@@ -47,13 +52,13 @@ extern s32 colour_lerp(s32, s32, f32);
 
 /* Sparkle effect of a collectable moby: sometimes throws a few drifting particles and draws four
    pulsing glows in a line beside it. */
-void collectable_sparkle(u8 *moby) {
+void collectable_sparkle(struct Moby *moby) {
     vu0_v4 pos, velocity, v20, glow_pos, glow_step;
     s32 i, j;
     s32 c;
     f32 q;
 
-    *(vu0_q *)&pos = *(vu0_q *)(moby + 0x10);
+    pos = moby->position;
     if (rand_below(4) == 0) {
         vec_random_direction_length(&velocity, sewer_crystal_spark_speed_min * 0.020000001f, sewer_crystal_spark_speed_max * 0.020000001f);
         i = 2;
@@ -75,7 +80,7 @@ void collectable_sparkle(u8 *moby) {
         if (j & 2) c = c << 1;
         if (j & 1) c = 255 - c;
         particle_spawn_still(&glow_pos, r, c & 0xFF, sewer_crystal_glow_texture, sewer_crystal_glow_blend_flag, 2, 0,
-                          0, ((f32)j + 3.0f) * (*(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24)));
+                          0, ((f32)j + 3.0f) * (moby->scale / moby->pclass->scale));
         vec_add_ab(&glow_pos, &glow_pos, &glow_step);
     }
 }
@@ -84,7 +89,6 @@ void collectable_sparkle(u8 *moby) {
 /* localdecomp:start func_L08_00308C30 */
 #include "vu0.h"
 typedef vu0_v4 V_00308C30;
-typedef struct { f32 scale; u8 *source; } SewerCrystalVars;
 __asm__(".extern D_L08_001DC4B4, 4");
 __asm__(".extern D_L08_001DC4B8, 4");
 __asm__(".extern D_L08_001DC4BC, 4");
@@ -92,13 +96,10 @@ __asm__(".extern D_L08_001DC4C0, 4");
 __asm__(".extern D_L08_001DC4C4, 4");
 __asm__(".extern D_L08_001DC4C8, 4");
 extern f32 sewer_crystal_attract_range, sewer_crystal_fly_speed, sewer_crystal_fly_speed_state_49, sewer_crystal_scale_ease, sewer_crystal_start_scale, sewer_crystal_shrink_rate;
-typedef struct { u8 p0[0x25C4]; s32 f25C4; u8 p1[4]; s32 f25CC; } SewerCrystalHeroView;
-typedef struct { u8 p0[0x42]; u16 f42; } G_00308C30;
 extern u8 D_L08_001DF080[] __attribute__((section(".sdata")));
-typedef struct { u8 p0[0x464]; u8 a[1]; } CheckpointTakenMobys;
-extern CheckpointTakenMobys checkpoint_live_record, checkpoint_saved_record;
-extern SewerCrystalHeroView hero;
-extern G_00308C30 player_bolts;
+extern struct CheckpointSavedRecord checkpoint_live_record, checkpoint_saved_record;
+extern struct Hero hero;
+extern struct PlayerBolts player_bolts;
 __asm__(".extern D_001A4BE0, 16");
 __asm__(".extern D_00142660, 16");
 extern u8 hero_position[], hero_beam_target_block[], progress_flags[], moby_kill_counts[];
@@ -113,57 +114,64 @@ extern void clamp_vector_length(void *, void *, f32);
 extern void moby_play_sound(s32, s32, void *);
 extern void message_show(s32, s32, s32);
 extern void moby_remove(void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xB2];
+    /* 0xB2 */ s16 arr_index;
+} CollectableSparkleObj2;
+
+
 /* Update of a collectable: waits until the hero comes near, then flies to the hero, shrinking.
    On arrival it plays a sound, adds to a counter, shows message 0xD99, records its source moby
    as collected and removes itself. */
-void collectable_update(u8 *moby) {
-    SewerCrystalVars *vars = *(SewerCrystalVars **)(moby+0x68);
-    ++*(u16 *)(moby+0x96);
-    switch (moby[0x20]) {
+void collectable_update(struct Moby *moby) {
+    struct CollectableVars *vars = moby->pvar;
+    ++moby->state_time;
+    switch (moby->state) {
     case 0:
         moby_set_state(moby,1,-1);
-        if (moby[0x43]) moby_anim_blend(moby,0,0,0);
+        if (moby->cur_seq) moby_anim_blend(moby,0,0,0);
         break;
     case 1:
-        if (vec_distance_xy(moby+0x10,hero_position) < sewer_crystal_attract_range) {
+        if (vec_distance_xy(&moby->position,hero_position) < sewer_crystal_attract_range) {
             vars->scale = sewer_crystal_start_scale;
-            *(f32 *)(moby+0x48) = sewer_crystal_start_scale * 2.0f;
+            moby->anim_speed = sewer_crystal_start_scale * 2.0f;
             moby_set_state(moby,2,-1);
         }
-        if (moby[0x31]) collectable_sparkle(moby);
+        if (moby->in_view) collectable_sparkle(moby);
         break;
     case 2: {
         V_00308C30 to_hero;
         f32 distance, speed, threshold=0.12f;
         vars->scale += (1.0f-vars->scale)*sewer_crystal_scale_ease;
-        *(f32 *)(moby+0x48)=vars->scale*2.0f;
-        vec_sub_ba(&to_hero, hero_beam_target_block, moby+0x10);
+        moby->anim_speed=vars->scale*2.0f;
+        vec_sub_ba(&to_hero, hero_beam_target_block, &moby->position);
         to_hero.z+=0.6f;
         distance=vec_length_xy(&to_hero);
-        if (*(u16 *)(moby+0x96)<150) {
-            if (*(s32 *)(hero_beam_target_block+0x24F4)!=49) speed=sewer_crystal_fly_speed*0.020000001f*vars->scale;
+        if (moby->state_time<150) {
+            if (((HeroBeamTargetBlockData *)hero_beam_target_block)->unk_24F4!=49) speed=sewer_crystal_fly_speed*0.020000001f*vars->scale;
             else { speed=sewer_crystal_fly_speed_state_49*0.020000001f*vars->scale; threshold=0.8f; }
         } else speed=vars->scale*2.4f;
         clamp_vector_length(&to_hero,&to_hero,speed);
-        vec_add_ab(moby+0x10, moby+0x10, &to_hero);
-        if (*(f32 *)(moby+0x2C)>0.1f || distance<threshold || distance<speed) {
-            *(f32 *)(moby+0x2C)-=sewer_crystal_shrink_rate*1.2f**(f32 *)(*(u8 **)(moby+0x24)+0x24);
+        vec_add_ab(&moby->position, &moby->position, &to_hero);
+        if (moby->scale>0.1f || distance<threshold || distance<speed) {
+            moby->scale-=sewer_crystal_shrink_rate*1.2f*moby->pclass->scale;
         }
-        if ((distance<speed && *(f32 *)(moby+0x2C)<*(f32 *)(*(u8 **)(moby+0x24)+0x24)*0.01f) || hero.f25CC==20 || hero.f25CC==25 || hero.f25C4==57 || hero.f25C4==116) {
-            u8 *obj, *obj2;
+        if ((distance<speed && moby->scale<moby->pclass->scale*0.01f) || hero.state_type==20 || hero.state_type==25 || hero.state==57 || hero.state==116) {
+            struct Moby *obj; u8 *obj2;
             moby_play_sound(1,0,moby);
-            ++player_bolts.f42;
+            ++player_bolts.crystals;
             message_show(0xD99,-1,0);
             obj=vars->source;
             if (obj) {
                 u16 idx;
                 u8 *q;
-                checkpoint_live_record.a[*(s16 *)(obj+0xB2)]=obj[0xB0]+2;
+                checkpoint_live_record.arr[*(s16 *)&obj->uid]=obj->mission+2;
                 obj2=vars->source;
                 if (obj2[0xB0]==255 || (!(D_L08_001DF080[obj2[0xB0]]&0x80) && (progress_flags[obj2[0xB0]+level_current*16]&0x80))) {
-                    checkpoint_saved_record.a[*(s16 *)(obj2+0xB2)]=obj2[0xB0]+2;
+                    checkpoint_saved_record.arr[((CollectableSparkleObj2 *)obj2)->arr_index]=obj2[0xB0]+2;
                 }
-                idx=*(u16 *)(vars->source+0xB2);
+                idx=((CollectableVarsSource *)vars->source)->unk_B2;
                 if (idx&1) {
                     q=&moby_kill_counts[((s16)idx>>1)+level_current_sda*1024];
                     if (((*q>>4)&7)!=7) *q+=16;

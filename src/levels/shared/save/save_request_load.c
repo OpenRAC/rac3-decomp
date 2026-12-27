@@ -4,15 +4,10 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/save/save_request_load.h"
+#include "structs/globals_save.h"
 
 /* localdecomp:start func_L39_005A5E98 */
-typedef struct {
-    u8 pad00[0x10];
-    s32 info_result;
-    u8 pad14[0x148 - 0x14];
-    s32 f148;
-} MpCardLoadRequestView;
-extern MpCardLoadRequestView mp_memcard_block;
+extern struct MpMemcardBlock mp_memcard_block;
 extern s32 save_card_load_start_callback_mp;
 extern s32 save_card_load_done_callback_mp;
 extern s32 save_card_request_slot_mp;
@@ -31,8 +26,8 @@ extern void save_card_clear_answers(void);
 void save_request_load(s32 on_start, s32 slot, s32 on_done) {
     save_card_load_start_callback_mp = on_start;
     save_card_load_done_callback_mp = on_done;
-    mp_memcard_block.f148 = 0;
-    mp_memcard_block.info_result = 0;
+    mp_memcard_block.card_index = 0;
+    mp_memcard_block.result = 0;
     save_card_request_slot_mp = slot;
     save_card_save_start_callback_mp = 0;
     save_card_save_done_callback_mp = 0;

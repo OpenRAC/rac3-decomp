@@ -6,5 +6,7 @@
 #define level_exit_requested D_001D71E4_sda
 #undef requested_level_mp
 #define requested_level_mp D_L39_0024BB40_0059A578
+#undef moby_empty_update_13
+#define moby_empty_update_13 func_L01_003D4C00_0059A578
 
 #endif

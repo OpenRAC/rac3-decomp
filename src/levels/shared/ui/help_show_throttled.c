@@ -2,14 +2,8 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/help_show_throttled.h"
+#include "structs/ui_types.h"
 
-typedef struct HelpThrottleRecord {
-    u8 pad[0x1BC];
-    u16 count;
-    u16 pad1;
-    u32 time;
-    u32 flags;
-} HelpThrottleRecord;
 
 /* localdecomp:start func_L02_003F4BE8 */
 extern HelpThrottleRecord usage_records;

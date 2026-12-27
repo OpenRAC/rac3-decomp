@@ -2,6 +2,7 @@
 #include "structs/mp_dme.h"
 #include "structs/mp_dme_item.h"
 #include "structs/mp_dme_transport.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 dme_init_session_api(void);
@@ -11,16 +12,17 @@ extern s32 dme_send_to_recipients(s8 channel, DmeConnection *session, u32 type, 
 extern s32 dme_send_object_changes_ex(s32, s32, s32);
 
 /* localdecomp:start dme_send_object_changes */
-/* dme_send_object_changes: Return the result of sending the changed fields of objectId with no
- * extra flags or forced refresh. */
+/*
+ * Return the result of sending the changed fields of objectId with no extra flags or forced
+ * refresh.
+ */
 s32 dme_send_object_changes(void *objectId) {
     return dme_send_object_changes_ex(objectId, 0, 0);
 }
 /* localdecomp:end dme_send_object_changes */
 
 /* localdecomp:start dme_publish_objects */
-/* NetObject (structs/mp_dme.h) with the words at 0x30, 0x34 and 0x38 named. Naming them in
-   mp_dme.h changes the code gcc 2.96 gives 0014E418 in 14BDB0.c. */
+/* Naming them in mp_dme.h changes the code gcc 2.96 gives 0014E418 in 14BDB0.c. */
 typedef struct {
     u8 pad00[4];
     s32 owner;
@@ -35,12 +37,13 @@ extern SessionApi dme_session_state;
 extern DmeRuntime *dme_runtime;
 extern void *dme_object_at(u32);
 extern ClientInfo *dme_get_client_info(DmeConnection *, s32);
-extern s32 dme_send_object_changes_ex(s32, s32, s32);
 extern void dme_send_full_object(s32, s32);
 
-/* dme_publish_objects: Publish live objects owned by this client and unowned objects it created.
- * Broadcast the first copy and overdue refreshes. Otherwise send a full copy to each new client
- * before publishing changes. */
+/*
+ * Publish live objects owned by this client and unowned objects it created. Broadcast the first
+ * copy and overdue refreshes. Otherwise send a full copy to each new client before publishing
+ * changes.
+ */
 void dme_publish_objects(void) {
     DmeConnection *connection = dme_session_state.connection;
     DmeNetObjectTimes *object;
@@ -57,7 +60,7 @@ void dme_publish_objects(void) {
     for (objectId = 0; objectId < dme_session_state.fielddc; objectId++) {
         if (dme_session_state.objectState.states[objectId] != 2)
             continue;
-        object = (DmeNetObjectTimes *)dme_object_at(objectId);
+        object = dme_object_at(objectId);
         if (object == 0)
             continue;
         if (localClient != object->owner && (object->owner != -1 || localClient != object->creator))
@@ -70,7 +73,7 @@ void dme_publish_objects(void) {
         for (client = 0; client < connection->capacity; client++) {
             if (dme_get_client_info(connection, client) == 0)
                 continue;
-            copy = (DmeNetObjectTimes *)dme_object_at(objectId);
+            copy = dme_object_at(objectId);
             if (copy == 0)
                 continue;
             if (client == localClient)
@@ -90,7 +93,7 @@ typedef struct {
 } DmeHostConnection;
 
 /* localdecomp:start dme_set_session_host */
-/* dme_set_session_host: Store hostId in connection. Return 0 or 23 for a null connection. */
+/* Store hostId in connection. Return 0 or 23 for a null connection. */
 s32 dme_set_session_host(DmeHostConnection *connection, u32 hostId) {
     if (!connection) {
         return 23;
@@ -100,13 +103,14 @@ s32 dme_set_session_host(DmeHostConnection *connection, u32 hostId) {
 }
 /* localdecomp:end dme_set_session_host */
 
-extern SessionApi dme_session_state;
 extern SessionApi *dme_session_api;
 extern DmeClient *dme_client_at(DmeConnection *connection, s32 client);
 
 /* localdecomp:start dme_finish_session_join */
-/* dme_finish_session_join: Signal success once the local member or host and all connected peers
- * have left the initial state. Return 8 for missing local data, otherwise 0 even while waiting. */
+/*
+ * Signal success once the local member or host and all connected peers have left the initial
+ * state. Return 8 for missing local data, otherwise 0 even while waiting.
+ */
 s32 dme_finish_session_join(void) {
     DmeConnection *connection = dme_session_state.connection;
     DmeClient *local;
@@ -154,13 +158,14 @@ s32 dme_finish_session_join(void) {
 }
 /* localdecomp:end dme_finish_session_join */
 
-extern SessionApi dme_session_state;
 extern void dme_free_slot(void *);
 extern s32 dme_ring_destroy(DmeRing *);
 
 /* localdecomp:start dme_free_stream_storage */
-/* dme_free_stream_storage: Release data and ring storage for all 2048 session streams. Return 0
- * even if the table is absent. */
+/*
+ * Release data and ring storage for all 2048 session streams. Return 0 even if the table is
+ * absent.
+ */
 s32 dme_free_stream_storage(void) {
     u32 streamId;
 
@@ -183,15 +188,6 @@ s32 dme_free_stream_storage(void) {
 /* localdecomp:start dme_leave_session */
 /* Words 0xF8..0x10C of the session interface. mp_dme.h keeps 0xF8 and 0xFC as padding: naming them
  * there changes how ee-gcc 2.96 compiles 14BDB0.c. */
-typedef struct {
-    u8 pad00[0xF8];
-    void *onClient;
-    void *clientUser;
-    void *onHostChange;
-    void *hostUser;
-    s32 running;
-    s32 joinComplete;
-} DmeSessionCallbacks;
 /* The connection is the first member of an owner session (173558.c's RequestSession). */
 typedef struct {
     DmeConnection connection;
@@ -200,8 +196,7 @@ typedef struct {
     s32 (*onOwnerRequest)(void *request);
     void *requestContext;
 } DmeOwnerConnection;
-extern DmeSessionCallbacks *dme_session_api_00171EE8;
-extern SessionApi dme_session_state;
+extern SessionApi *dme_session_api_00171EE8;
 extern s32 dme_set_transport_value(DmeConnection *connection, s32 value);
 extern s32 dme_client_byte(s32 client);
 extern s32 dme_send_control(DmeConnection *connection, s32 target, s32 id, s32 size, void *data);
@@ -212,9 +207,11 @@ extern void dme_send_client_status(DmeConnection *connection, s32 target);
 extern DmeConnection *dme_connection_at(u32 slot);
 extern s32 dme_set_session_host(DmeHostConnection *, u32);
 
-/* dme_leave_session: Announce departure from connection with message 0x12. Drop the objects,
- * reset the local client to state 2 and clear the hosts and session callbacks. Return 23 for a
- * missing connection or local client, otherwise 0. */
+/*
+ * Announce departure from connection with message 0x12. Drop the objects, reset the local client
+ * to state 2 and clear the hosts and session callbacks. Return 23 for a missing connection or
+ * local client, otherwise 0.
+ */
 s32 dme_leave_session(DmeConnection *connection) {
     u8 message;
     DmeClient *local;
@@ -232,14 +229,14 @@ s32 dme_leave_session(DmeConnection *connection) {
     dme_clear_client_info(connection);
     dme_session_state.connection = 0;
     dme_session_api_00171EE8->running = 0;
-    dme_session_api_00171EE8->joinComplete = 0;
+    dme_session_api_00171EE8->count = 0;
     local = connection->local;
     if (local == 0) {
         return 23;
     }
     local->state = 2;
-    local->field0c = 0;
-    local->field10 = 0;
+    local->object_count = 0;
+    local->stream_count = 0;
     dme_send_client_status(connection, -1);
     for (connectionIndex = 0; connectionIndex < 4; connectionIndex++) {
         listedConnection = dme_connection_at(connectionIndex);
@@ -255,22 +252,23 @@ s32 dme_leave_session(DmeConnection *connection) {
     dme_session_state.fielddc = 0;
     dme_session_state.onLeave = 0;
     dme_session_state.leaveUser = 0;
-    dme_session_api_00171EE8->onClient = 0;
-    dme_session_api_00171EE8->clientUser = 0;
+    dme_session_api_00171EE8->onClientLeave = 0;
+    dme_session_api_00171EE8->clientLeaveUser = 0;
     dme_session_api_00171EE8->onHostChange = 0;
     dme_session_api_00171EE8->hostUser = 0;
     return 0;
 }
 /* localdecomp:end dme_leave_session */
 
-extern ClientInfo *dme_get_client_info(DmeConnection *, s32);
 extern ClientInfo *dme_alloc_client_info(DmeConnection *, s32);
 extern s32 dme_send_client_info(DmeConnection *, s32);
 extern void dme_reserve_client_slots(ClientInfo *);
 
 /* localdecomp:start dme_activate_client */
-/* dme_activate_client: Find or allocate clientId on connection, clear its player association and
- * reserve its object and stream ranges. Broadcast the local record. */
+/*
+ * Find or allocate clientId on connection, clear its player association and reserve its object and
+ * stream ranges. Broadcast the local record.
+ */
 void dme_activate_client(DmeConnection *connection, s32 clientId) {
     ClientInfo *entry;
 
@@ -302,17 +300,16 @@ typedef struct {
     void *clientUser;
 } DmeJoinCallbackView;
 
-extern DmeRuntime *dme_runtime;
 extern DmeJoinCallbackView *dme_session_api_001720B0;
 extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 client);
 extern ClientInfo *dme_alloc_client_info(DmeConnection *connection, s32 client);
-extern DmeClient *dme_client_at(DmeConnection *connection, s32 client);
-extern void dme_reserve_client_slots(ClientInfo *);
 extern s32 dme_send_client_info(DmeConnection *connection, s32 target);
 
 /* localdecomp:start dme_notify_client_join */
-/* dme_notify_client_join: Record the join time for client on connection, reserve its slots and
- * report event 0 before sending it the local record. */
+/*
+ * Record the join time for client on connection, reserve its slots and report event 0 before
+ * sending it the local record.
+ */
 void dme_notify_client_join(DmeConnection *connection, u32 client) {
     ClientInfo *info;
     DmeClientJoinEvent event;
@@ -330,7 +327,7 @@ void dme_notify_client_join(DmeConnection *connection, u32 client) {
     if (dme_client_at(connection, client) == 0) {
         return;
     }
-    info->field00 = dme_runtime->time;
+    info->time = dme_runtime->time;
     dme_reserve_client_slots(info);
     if (dme_session_api_001720B0->onClient != 0) {
         event.eventType = 0;
@@ -343,12 +340,12 @@ void dme_notify_client_join(DmeConnection *connection, u32 client) {
 }
 /* localdecomp:end dme_notify_client_join */
 
-extern SessionApi dme_session_state;
 extern ObjectSlot *dme_stream_at(u32);
 
 /* localdecomp:start dme_reserve_client_slots */
-/* dme_reserve_client_slots: Mark the object and stream IDs assigned by range as reserved. Keep
- * object slots already in use. */
+/*
+ * Mark the object and stream IDs assigned by range as reserved. Keep object slots already in use.
+ */
 void dme_reserve_client_slots(ClientInfo *range) {
     s32 objectOffset;
     u32 streamOffset;
@@ -359,7 +356,7 @@ void dme_reserve_client_slots(ClientInfo *range) {
         if ((s32)range->objectBase < 0x1000) {
             objectOffset = 0;
             while (objectOffset < (s32)range->objectCount) {
-                u32 offset = (u32)objectOffset + range->objectBase + 0x110U;
+                u32 offset = objectOffset + range->objectBase + 0x110U;
                 slotState = (s8 *)&dme_session_state + offset;
                 if (*slotState == 0)
                     *slotState = 1;
@@ -383,7 +380,7 @@ void dme_reserve_client_slots(ClientInfo *range) {
 /* localdecomp:end dme_reserve_client_slots */
 
 /* localdecomp:start dme_init_session_api */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 188 diffs: the shape is retail's (nine saved registers loaded with function
  * addresses ahead of the 51 table stores, sd saves), but the order of the stores and which
  * registers hold which address are not; storing the table in offset order is no closer. Retail's
@@ -412,7 +409,6 @@ extern DmeSessionApiTable *dme_session_api_00172248;
 
 extern void dme_get_client_info(void);
 extern void dme_handle_session_start(void);
-extern void *dme_object_at(u32);
 extern void dme_count_local_objects(void);
 extern void dme_stream_at(void);
 extern void dme_read_host_index(void);
@@ -433,14 +429,15 @@ extern void dme_stream_free_space(void);
 extern void dme_flush_streams(void);
 extern void dme_send_object_changes(void);
 extern void dme_publish_objects(void);
-extern s32 dme_set_session_host(DmeHostConnection *, u32);
 extern void dme_finish_session_join(void);
 extern void dme_leave_session(void);
 extern void dme_activate_client(void);
 extern void dme_notify_client_join(void);
 
-/* dme_init_session_api: Install object, stream and membership operations and receive handlers.
- * Return the address of the initialized session table. */
+/*
+ * Install object, stream and membership operations and receive handlers. Return the address of the
+ * initialized session table.
+ */
 s32 dme_init_session_api(void) {
     extern void dme_set_player_object_impl(void);
     extern void dme_remove_session_client(void);
@@ -526,7 +523,7 @@ s32 dme_init_session_api(void) {
     api->fn[50] = (ApiFn_172248)dme_send_object_changes;
     api->running = 0;
     api->joinComplete = 0;
-    return (s32)api;
+    return api;
 }
 #endif
 #if !defined(M2CTX) && !defined(PERMUTER)
@@ -730,13 +727,12 @@ __asm__(
 /* localdecomp:end dme_init_session_api */
 
 extern DmeConnection *dme_session_connection;
-extern ClientInfo *dme_get_client_info(DmeConnection *, s32);
-extern void *dme_object_at(u32);
-extern s32 dme_send_client_info(DmeConnection *, s32);
 
 /* localdecomp:start dme_set_player_object_impl */
-/* dme_set_player_object_impl: Associate locally owned playerId with this client and broadcast the
- * record. Return 0 on success or a session, slot or ownership error. */
+/*
+ * Associate locally owned playerId with this client and broadcast the record. Return 0 on success
+ * or a session, slot or ownership error.
+ */
 s32 dme_set_player_object_impl(s32 playerId) {
     DmeConnection *session = dme_session_connection;
     ClientInfo *slot;
@@ -770,13 +766,9 @@ typedef struct {
     void *user;
 } ClientLeaveEvent;
 
-extern SessionApi dme_session_state;
-extern SessionApi *dme_session_api;
-extern DmeClient *dme_client_at(DmeConnection *connection, s32 client);
 extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 index);
 extern s32 dme_read_host_index(s32 *out, DmeConnection *connection);
 extern s32 dme_elect_session_host(DmeConnection *connection, u32 self, s32 *host);
-extern void *dme_object_at(u32);
 extern void dme_notify_object_update(s32 creator, s32 id, s32 index);
 extern s32 dme_destroy_object(s32 index);
 extern ObjectSlot *dme_stream_at(u32 index);
@@ -784,8 +776,10 @@ extern void dme_free_slot(void *address);
 extern void dme_free_client_info(DmeConnection *connection, s32 index);
 
 /* localdecomp:start dme_remove_session_client */
-/* dme_remove_session_client: Remove client from connection, elect a replacement host if needed
- * and notify the game. Reclaim its object and stream slots and drop or reassign its objects. */
+/*
+ * Remove client from connection, elect a replacement host if needed and notify the game. Reclaim
+ * its object and stream slots and drop or reassign its objects.
+ */
 void dme_remove_session_client(DmeConnection *connection, s32 client) {
     ClientLeaveEvent event;
     s32 host;
@@ -806,9 +800,9 @@ void dme_remove_session_client(DmeConnection *connection, s32 client) {
     if (peer == 0) {
         return;
     }
-    peer->field0c = 0;
+    peer->object_count = 0;
     peer->state = 2;
-    peer->field10 = 0;
+    peer->stream_count = 0;
     info = dme_get_client_info(connection, client);
     if (info == 0) {
         return;
@@ -885,11 +879,12 @@ typedef struct {
     void *user;
 } HostEvent;
 
-extern s32 dme_set_session_host(DmeHostConnection *, u32);
 
-/* dme_elect_session_host: Skip departingClient and choose the member of connection in state 4
- * with the lowest nonzero join order. Promote it to state 5 and write its ID to host. Return 23
- * on error or 0 even if host stays 256. */
+/*
+ * Skip departingClient and choose the member of connection in state 4 with the lowest nonzero join
+ * order. Promote it to state 5 and write its ID to host. Return 23 on error or 0 even if host
+ * stays 256.
+ */
 s32 dme_elect_session_host(DmeConnection *connection, u32 departingClient, s32 *host) {
     DmeClient *client;
     HostEvent event;
@@ -947,12 +942,13 @@ s32 dme_elect_session_host(DmeConnection *connection, u32 departingClient, s32 *
 
 LINKER_REMNANT("asm/mp_core/remnants", func_001729D0);
 
-extern ClientInfo *dme_get_client_info(DmeConnection *, s32);
 extern s32 dme_route_message(s8, DmeConnection *, s32, s32, s32, s32, void *);
 
 /* localdecomp:start dme_send_to_recipients */
-/* dme_send_to_recipients: Send size bytes of data with channel, type and code to selected remote
- * session members. Return 23 for invalid input, 15 for state 4 or 13 if any send failed, else 0. */
+/*
+ * Send size bytes of data with channel, type and code to selected remote session members. Return
+ * 23 for invalid input, 15 for state 4 or 13 if any send failed, else 0.
+ */
 s32 dme_send_to_recipients(s8 channel, DmeConnection *session, u32 type, u32 code, s32 size, void *data, DmeRecipients *recipients) {
     s32 result = 0;
     s32 clientId;
@@ -998,8 +994,10 @@ s32 dme_send_to_recipients(s8 channel, DmeConnection *session, u32 type, u32 cod
 extern s32 dme_destroy_object(s32);
 
 /* localdecomp:start dme_receive_object_destroy */
-/* dme_receive_object_destroy: Release the object whose 16-bit ID starts packet. Return the two
- * bytes consumed. connection, messageIndex and sender are unused. */
+/*
+ * Release the object whose 16-bit ID starts packet. Return the two bytes consumed. connection,
+ * messageIndex and sender are unused.
+ */
 s32 dme_receive_object_destroy(void *connection, s32 messageIndex, s32 sender, u16 *packet) {
     dme_destroy_object(*packet);
     return 2;
@@ -1065,13 +1063,9 @@ typedef struct {
     u8 data[1];
 } CreatePacket;
 
-extern SessionApi *dme_session_api;
-extern DmeRuntime *dme_runtime;
 extern s32 dme_find_named_object(const char *name, DmeConnection *group, s32 category);
 extern s32 dme_find_free_object_slot(void);
-extern void *dme_object_at(u32);
 extern void *dme_alloc_zeroed(u32 size);
-extern void dme_free_slot(void *address);
 extern void *func_0011D534(void *, s32, u32);
 extern void *func_0011D380(void *, const void *, u32);
 extern char *func_001206F4(char *, const char *);
@@ -1079,22 +1073,19 @@ extern void dme_notify_object_created(u32 creator, s32 id);
 extern void dme_notify_object_update(s32, s32, s32);
 
 /* localdecomp:start dme_start_host_session */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 22 diffs: register allocation only: retail keeps host * 4 in $s0 across both
  * arms of the info test (here $v0), the high half of D_001A1B70 in $s6 (here $s4) and the loop
  * constants 5 and 3 in $s5/$s4 (here $s6/$s5); self loaded once before the test, s32 host, a
  * combined state test and an equality form of the leaving test give the same or worse. Retail's
  * instructions, with symbol names. */
 #if 0 /* C version (22 diffs) */
-extern DmeClient *dme_client_at(DmeConnection *connection, s32 client);
-extern ClientInfo *dme_get_client_info(DmeConnection *connection, s32 index);
-extern void dme_send_client_status(DmeConnection *connection, s32 target);
-extern s32 dme_set_session_host(DmeHostConnection *, u32);
 extern void dme_activate_client(DmeConnection *connection, s32 client);
-extern s32 dme_set_transport_value(DmeConnection *connection, s32 value);
 
-/* dme_start_host_session: Promote the first waiting client if it is local and no host or member
- * remains on connection. Complete the join and allocate ranges for other waiters. */
+/*
+ * Promote the first waiting client if it is local and no host or member remains on connection.
+ * Complete the join and allocate ranges for other waiters.
+ */
 void dme_start_host_session(DmeConnection *connection) {
     extern void dme_assign_client_ranges(DmeConnection *connection, u32 client, s32 objectCount, s32 streamCount);
     SessionEvent event;
@@ -1179,7 +1170,7 @@ void dme_start_host_session(DmeConnection *connection) {
             continue;
         }
         if (host != clientId) {
-            dme_assign_client_ranges(connection, clientId, peer->field0c, peer->field10);
+            dme_assign_client_ranges(connection, clientId, peer->object_count, peer->stream_count);
         }
     }
 }
@@ -1365,9 +1356,11 @@ __asm__(
 #endif
 /* localdecomp:end dme_start_host_session */
 /* localdecomp:start dme_receive_object_create */
-/* dme_receive_object_create: Read a full object from packet sent by client on connection.
- * Allocate or refresh its data and shadow. Return bytes consumed, 0x24 on allocation failure or
- * -1 for invalid session input. index is unused. */
+/*
+ * Read a full object from packet sent by client on connection. Allocate or refresh its data and
+ * shadow. Return bytes consumed, 0x24 on allocation failure or -1 for invalid session input. index
+ * is unused.
+ */
 s32 dme_receive_object_create(DmeConnection *connection, s32 index, u32 client, CreatePacket *packet) {
     SyncObject *entry = 0;
     s32 created = 0;
@@ -1492,9 +1485,10 @@ typedef struct {
     u8 data[1];
 } DmeObjectChangesPacket;
 
-/* dme_receive_object_changes: Apply the indexed fields from client to both object copies and
- * notify the owner hook. Return packet bytes consumed or -1 for a bad client, object or field.
- * connection and index are unused. */
+/*
+ * Apply the indexed fields from client to both object copies and notify the owner hook. Return
+ * packet bytes consumed or -1 for a bad client, object or field. connection and index are unused.
+ */
 s32 dme_receive_object_changes(DmeConnection *connection, s32 index, u32 client, DmeObjectChangesPacket *packet) {
     SessionApi *api;
     ObjectType *type;

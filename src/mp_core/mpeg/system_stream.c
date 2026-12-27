@@ -1,5 +1,6 @@
 #include "common.h"
 #include "cpu.h"
+#include "structs/mpeg_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -14,10 +15,10 @@ typedef struct {
     s32 bits;
     u8 *start;
     u8 *end;
-} MpegSystemBits;
+} SystemStreamMpegSystemBits;
 
-/* skip_137450: Consume count bits from bs and refill lookahead across the ring boundary. */
-static __inline__ void skip_137450(MpegSystemBits *bs, s32 count) {
+/* Consume count bits from bs and refill lookahead across the ring boundary. */
+static __inline__ void skip_137450(SystemStreamMpegSystemBits *bs, s32 count) {
     bs->buf <<= count;
     bs->bits -= count;
     while (bs->bits <= 56) {
@@ -28,13 +29,13 @@ static __inline__ void skip_137450(MpegSystemBits *bs, s32 count) {
     bs->pos += count;
 }
 
-/* show_137450: Return the next count bits without advancing bs. */
-static __inline__ u32 show_137450(MpegSystemBits *bs, s32 count) {
+/* Return the next count bits without advancing bs. */
+static __inline__ u32 show_137450(SystemStreamMpegSystemBits *bs, s32 count) {
     return bs->buf >> (64 - count);
 }
 
-/* mpeg_skip_system_header: Skip the fixed 96 bits and each 24-bit stream entry in bs. Return 1. */
-s32 mpeg_skip_system_header(MpegSystemBits *bs) {
+/* Skip the fixed 96 bits and each 24-bit stream entry in bs. Return 1. */
+s32 mpeg_skip_system_header(SystemStreamMpegSystemBits *bs) {
     skip_137450(bs, 56);
     skip_137450(bs, 40);
     while (show_137450(bs, 1) == 1) {
@@ -53,19 +54,19 @@ typedef struct {
     s32 bits;
     u8 *start;
     u8 *end;
-} MpegPackBits;
+} SystemStreamMpegPackBits;
 
 typedef struct {
     u32 clockExtension;
     u32 scr;
     u32 scr_hi;
     u32 hasSystemHeader;
-} MpegPackHeader;
+} SystemStreamMpegPackHeader;
 
-extern s32 mpeg_skip_system_header_00144CA0(MpegPackBits *, MpegPackHeader *);
+extern s32 mpeg_skip_system_header_00144CA0(SystemStreamMpegPackBits *, SystemStreamMpegPackHeader *);
 
-/* skip_137620: Consume count bits from bs and refill lookahead across the ring boundary. */
-static __inline__ void skip_137620(MpegPackBits *bs, s32 count) {
+/* Consume count bits from bs and refill lookahead across the ring boundary. */
+static __inline__ void skip_137620(SystemStreamMpegPackBits *bs, s32 count) {
     bs->buf <<= count;
     bs->bits -= count;
     while (bs->bits <= 56) {
@@ -76,16 +77,18 @@ static __inline__ void skip_137620(MpegPackBits *bs, s32 count) {
     bs->pos += count;
 }
 
-/* getbits_137620: Consume and return count bits from bs. */
-static __inline__ u32 getbits_137620(MpegPackBits *bs, s32 count) {
+/* Consume and return count bits from bs. */
+static __inline__ u32 getbits_137620(SystemStreamMpegPackBits *bs, s32 count) {
     u32 value = bs->buf >> (64 - count);
     skip_137620(bs, count);
     return value;
 }
 
-/* mpeg_read_pack_header: Collect the system clock from bs in header. Skip stuffing and any
- * following system header. Return 1. */
-s32 mpeg_read_pack_header(MpegPackBits *bs, MpegPackHeader *header) {
+/*
+ * Collect the system clock from bs in header. Skip stuffing and any following system header.
+ * Return 1.
+ */
+s32 mpeg_read_pack_header(SystemStreamMpegPackBits *bs, SystemStreamMpegPackHeader *header) {
     u32 clockHigh, clockMiddle, clockLow, stuffing, i;
 
     skip_137620(bs, 34);
@@ -128,23 +131,14 @@ typedef struct {
     s32 size;            /* 0x24 */
 } MpegPacketBits;
 
-typedef struct {
-    unsigned long id;    /* 0x00 */
-    u32 len;             /* 0x08 */
-    u32 scrambling;             /* 0x0C */
-    unsigned long pts;   /* 0x10 */
-    unsigned long dts;   /* 0x18 */
-    u32 datapos;         /* 0x20 */
-    s32 datalen;         /* 0x24 */
-    u32 pktpos;          /* 0x28 */
-} MpegPacket;
 
-typedef struct { u8 bitCounts[16]; } MpegOptionalSizes;
+typedef struct {
+    /* 0x00 */ u8 bitCounts[16];
+} MpegOptionalSizes;
 extern const MpegOptionalSizes mpeg_optional_header_bits;
 extern char mpeg_pack_extension_error[];
 
-/* fill_137CC8: Read bytes from the ring into the 64-bit buffer in bs until fewer than eight
- * bits are free. */
+/* Read bytes from the ring into the 64-bit buffer in bs until fewer than eight bits are free. */
 static __inline__ void fill_137CC8(MpegPacketBits *bs) {
     while (bs->validBits < 57) {
         bs->buf |= (unsigned long)*bs->ptr++ << (56 - bs->validBits);
@@ -153,7 +147,7 @@ static __inline__ void fill_137CC8(MpegPacketBits *bs) {
     }
 }
 
-/* getbits_137CC8: Consume and return count bits from bs. */
+/* Consume and return count bits from bs. */
 static __inline__ u32 getbits_137CC8(MpegPacketBits *bs, s32 count) {
     u32 value;
     value = bs->buf >> (64 - count);
@@ -164,7 +158,7 @@ static __inline__ u32 getbits_137CC8(MpegPacketBits *bs, s32 count) {
     return value;
 }
 
-/* skipbits_137CC8: Discard count bits from bs and replenish lookahead. */
+/* Discard count bits from bs and replenish lookahead. */
 static __inline__ void skipbits_137CC8(MpegPacketBits *bs, s32 count) {
     bs->buf <<= count;
     bs->validBits -= count;
@@ -172,7 +166,7 @@ static __inline__ void skipbits_137CC8(MpegPacketBits *bs, s32 count) {
     bs->pos += count;
 }
 
-/* seek_137CC8: Advance bs by bytes and rebuild lookahead at the new ring position. */
+/* Advance bs by bytes and rebuild lookahead at the new ring position. */
 static __inline__ void seek_137CC8(MpegPacketBits *bs, s32 bytes) {
     bs->buf = 0;
     bs->validBits = 0;
@@ -182,8 +176,10 @@ static __inline__ void seek_137CC8(MpegPacketBits *bs, s32 bytes) {
     skipbits_137CC8(bs, 0);
 }
 
-/* mpeg_read_pes_header: Read a packet from bs into out and skip its payload. Return zero after
- * reporting an unsupported pack header to ctx or 1 otherwise. */
+/*
+ * Read a packet from bs into out and skip its payload. Return zero after reporting an unsupported
+ * pack header to ctx or 1 otherwise.
+ */
 s32 mpeg_read_pes_header(void *ctx, MpegPacketBits *bs, MpegPacket *out) {
     MpegOptionalSizes sizes = mpeg_optional_header_bits;
     u32 value;
@@ -314,18 +310,6 @@ s32 mpeg_read_pes_header(void *ctx, MpegPacketBits *bs, MpegPacket *out) {
 
 /* localdecomp:start mpeg_demux_pss_ring */
 #include "cpu.h"
-/* libmpeg sceMpegDemuxPssRing, the newer version (ee-gcc 2.9-ee-991111): the sysbit reader helpers
- * are inlined and every callback runs with the $gp its owner registered (sceMpegAddStrCallback,
- * func_00139E50, stores it). Shape of the older version as the RAC1 NTSC decomp, Lombyte (GPL-3.0),
- * has it: src/sdk/mpeg/api/sce_mpeg_demux_pss_ring.c; the bit reader as func_00145348's helpers. */
-typedef struct {
-    u64 id;
-    u64 mask;
-    s32 (*func)(void *mp, void *cbstr, s32 data);
-    s32 data;
-    void *gp;
-    u32 pad;
-} MpegStreamHandler;
 
 typedef struct {
     u8 pad0[0x60];
@@ -336,7 +320,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x40];
     MpegDemuxState *sys;
-} MpegHandle;
+} SystemStreamMpegHandle;
 
 typedef struct {
     u64 buf;   /* 0x00 */
@@ -375,11 +359,10 @@ typedef struct {
     u64 dts;
 } MpegStreamEvent;
 
-extern s32 mpeg_read_pack_header(MpegPackBits *, MpegPackHeader *);
+extern s32 mpeg_read_pack_header(SystemStreamMpegPackBits *, SystemStreamMpegPackHeader *);
 extern s32 mpeg_read_pes_header(void *, MpegPacketBits *, MpegPacket *);
 
-/* fill_139A70: Refill the 64-bit buffer in bs one byte at a time from the ring, as in
- * func_00145348. */
+/* Refill the 64-bit buffer in bs one byte at a time from the ring, as in func_00145348. */
 static __inline__ void fill_139A70(MpegDemuxBits *bs) {
     while (bs->validBits < 57) {
         bs->buf |= (u64)*bs->ptr++ << (56 - bs->validBits);
@@ -388,7 +371,7 @@ static __inline__ void fill_139A70(MpegDemuxBits *bs) {
     }
 }
 
-/* init_139A70: Prime bs at start in the ring of bufsize bytes beginning at bufstart. */
+/* Prime bs at start in the ring of bufsize bytes beginning at bufstart. */
 static __inline__ void init_139A70(MpegDemuxBits *bs, u8 *start, u8 *bufstart, s32 bufsize) {
     bs->size = bufsize;
     bs->base = start;
@@ -402,22 +385,23 @@ static __inline__ void init_139A70(MpegDemuxBits *bs, u8 *start, u8 *bufstart, s
     bs->pos = 0;
 }
 
-/* show_139A70: Return count lookahead bits without advancing bs. */
+/* Return count lookahead bits without advancing bs. */
 static __inline__ u32 show_139A70(MpegDemuxBits *bs, s32 count) {
     return bs->buf >> (64 - count);
 }
 
-/* pointer_139A70: Return the wrapped address for bitPosition in bs. */
+/* Return the wrapped address for bitPosition in bs. */
 static __inline__ u8 *pointer_139A70(MpegDemuxBits *bs, s32 bitPosition) {
     u8 *address = bs->base + (bitPosition >> 3);
     if (address >= bs->end) address -= bs->size;
     return address;
 }
 
-/* mpeg_demux_pss_ring: Dispatch complete packets from start to registered streams on mp. Limit
- * reads to available_bytes in the ring at bufstart of length bufsize. Return bytes accepted by
- * callbacks. */
-s32 mpeg_demux_pss_ring(MpegHandle *mp, u8 *start, s32 available_bytes, u8 *bufstart, s32 bufsize) {
+/*
+ * Dispatch complete packets from start to registered streams on mp. Limit reads to available_bytes
+ * in the ring at bufstart of length bufsize. Return bytes accepted by callbacks.
+ */
+s32 mpeg_demux_pss_ring(SystemStreamMpegHandle *mp, u8 *start, s32 available_bytes, u8 *bufstart, s32 bufsize) {
     MpegDemuxBits bs;
     MpegPack hdr;
     MpegDemuxBits *bitstream;
@@ -453,7 +437,7 @@ s32 mpeg_demux_pss_ring(MpegHandle *mp, u8 *start, s32 available_bytes, u8 *bufs
             if (tbl[i].id == 0xBDFF000000ULL) {
                 fallback = tbl[i].func;
                 fallbackData = tbl[i].data;
-                fallbackGp = tbl[i].gp;
+                fallbackGp = tbl[i].fallback_gp;
             }
             if (fallback != 0) {
                 break;
@@ -483,7 +467,7 @@ s32 mpeg_demux_pss_ring(MpegHandle *mp, u8 *start, s32 available_bytes, u8 *bufs
                     cb.len = pss_header->pes.datalen;
                     cb.pts = pss_header->pes.pts;
                     cb.dts = pss_header->pes.dts;
-                    gp = CpuSwapGp(tbl[i].gp);
+                    gp = CpuSwapGp(tbl[i].fallback_gp);
                     keepReading = tbl[i].func(mp, &cb, tbl[i].data);
                     CpuSwapGp(gp);
                     break;
@@ -514,13 +498,11 @@ s32 mpeg_demux_pss_ring(MpegHandle *mp, u8 *start, s32 available_bytes, u8 *bufs
 }
 /* localdecomp:end mpeg_demux_pss_ring */
 
-typedef struct { u64 key; u64 mask; s32 handler; s32 argument; void *gp; u32 pad; } CallbackRecord;
-typedef struct { u8 pad[0x60]; CallbackRecord *records; s32 count; } CallbackState;
-typedef struct { u8 pad[0x40]; CallbackState *state; } CallbackOwner;
-typedef struct { u64 key; u64 mask; } CallbackDescriptor;
 extern CallbackDescriptor mpeg_stream_descriptors[];
-/* callback_key: Return a stream key combining type and data according to its mask, or zero for
- * an unknown format. */
+/*
+ * Return a stream key combining type and data according to its mask, or zero for an unknown
+ * format.
+ */
 static __inline__ u64 callback_key(s32 type, s32 data) {
     u64 key = 0;
     s32 shift = 0;
@@ -537,8 +519,9 @@ static __inline__ u64 callback_key(s32 type, s32 data) {
 }
 
 /* localdecomp:start mpeg_set_stream_handler */
-/* mpeg_set_stream_handler: Register handler and argument under type and data on owner. Return
- * the previous handler or zero. */
+/*
+ * Register handler and argument under type and data on owner. Return the previous handler or zero.
+ */
 s32 mpeg_set_stream_handler(CallbackOwner *owner, s32 type, s32 data, s32 handler, s32 argument) {
     CallbackState *state = owner->state;
     CallbackRecord *records = state->records;

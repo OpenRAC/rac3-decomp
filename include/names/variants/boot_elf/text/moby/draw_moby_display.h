@@ -18,24 +18,18 @@
 #define draw_callbacks_late_count D_001D9C38_00388ED8
 #undef visibility_fallback_mode
 #define visibility_fallback_mode D_001D9D50_00388ED8
-#undef camera_views_00388610
-#define camera_views_00388610 D_00222480_00388610
-#undef camera_views_00388ED8
-#define camera_views_00388ED8 D_00222480_00388ED8
+#undef camera_views
+#define camera_views D_00222480_00388ED8
 #undef render_view_state
 #define render_view_state D_00225900_00388A90
 #undef fill_screen
 #define fill_screen func_0038B120_00388ED8
-#undef vec3_cross
-#define vec3_cross func_0038D270_00388610
 #undef vif0_send_chain
 #define vif0_send_chain func_003A9348_00388ED8
 #undef packet_add_irq_tag
 #define packet_add_irq_tag func_003AA028_00388ED8
 #undef widget3d_set_aspect_correction
 #define widget3d_set_aspect_correction func_003AA060_00388ED8
-#undef math_lerp_vec4
-#define math_lerp_vec4 func_003C4450_00388610
 #undef glow_draw_blur
 #define glow_draw_blur func_003D8978_00388ED8
 #undef depth_blur_draw

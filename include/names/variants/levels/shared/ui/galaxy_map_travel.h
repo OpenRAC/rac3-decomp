@@ -14,6 +14,8 @@
 #define pause_menu_exit_screen_0048A8F8 func_L01_0047EBE0_0048A8F8
 #undef pause_menu_exit_screen_0048AA70
 #define pause_menu_exit_screen_0048AA70 func_L01_0047EBE0_0048AA70
+#undef pause_menu_call_empty_hooks
+#define pause_menu_call_empty_hooks func_L01_0047EC88_0048A8F8
 #undef galaxy_map_update_texts
 #define galaxy_map_update_texts func_L01_0048B3F0_0048A8F8
 #undef galaxy_map_list_input

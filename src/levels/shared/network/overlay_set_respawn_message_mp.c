@@ -18,7 +18,6 @@ void overlay_set_respawn_message_mp(s32 player_index, s32 enabled) {
 /* localdecomp:end func_L39_006772F8 */
 
 /* localdecomp:start func_L39_00677348 */
-extern s32 uses_scoreboard_screen_mp(s32, s32);
 extern void mp_scoreboard_set_first_flag(s32, s32);
 extern void mp_map_set_first_flag(s32, s32);
 
@@ -33,7 +32,6 @@ void overlay_set_first_flag_mp(s32 player_index, s32 value) {
 /* localdecomp:end func_L39_00677348 */
 
 /* localdecomp:start func_L39_00677398 */
-extern s32 uses_scoreboard_screen_mp(s32, s32);
 extern void mp_map_get_second_flag(void *a0);
 extern void mp_scoreboard_get_second_flag(void *a0);
 /* Reads the second flag of the player's scoreboard or map screen, whichever the match uses.
@@ -48,7 +46,6 @@ void overlay_get_second_flag_mp(void *player_index) {
 /* localdecomp:end func_L39_00677398 */
 
 /* localdecomp:start func_L39_006773E0 */
-extern s32 uses_scoreboard_screen_mp(s32, s32);
 extern void mp_scoreboard_set_second_flag(s32, s32);
 extern void mp_map_set_second_flag(s32, s32);
 
@@ -63,7 +60,6 @@ void overlay_set_second_flag_mp(s32 player_index, s32 value) {
 /* localdecomp:end func_L39_006773E0 */
 
 /* localdecomp:start func_L39_00677430 */
-extern s32 uses_scoreboard_screen_mp(s32, s32);
 extern void mp_map_has_flag(void *a0);
 extern void mp_scoreboard_has_flag(void *a0);
 /* Tests whether either flag of the player's scoreboard or map screen is set, whichever the match
@@ -78,7 +74,6 @@ void overlay_is_requested_mp(void *player_index) {
 /* localdecomp:end func_L39_00677430 */
 
 /* localdecomp:start func_L39_00677478 */
-extern s32 uses_scoreboard_screen_mp(s32, s32);
 extern void mp_scoreboard_keep_alive(s32, s32);
 extern void mp_map_screen_keep_alive(s32, s32);
 

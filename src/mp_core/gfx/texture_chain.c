@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/mp_core_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_begin_texture_chain */
@@ -23,8 +23,17 @@ __asm__(".extern mp_effect_copy_tex0, 8");
 __asm__(".extern mp_small_effect_copy_tex0, 8");
 __asm__(".extern mp_frame_palette_block, 4");
 extern void mp_invalidate_fonts(void);
-/* mp_begin_texture_chain: Reserve a DMA link, reset texture allocation and clear cached effect
-   bindings. A zero preserveSlots also invalidates the level texture slots. */
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u16 unk_04;
+    /* 0x06 */ u8 pad_06[0x2];
+} MpHudPaletteEntry;
+
+/*
+ * Reserve a DMA link, reset texture allocation and clear cached effect bindings. A zero
+ * preserveSlots also invalidates the level texture slots.
+ */
 void mp_begin_texture_chain(s32 preserveSlots) {
     s32 textureCount;
     s32 link;
@@ -52,14 +61,14 @@ void mp_begin_texture_chain(s32 preserveSlots) {
     mp_small_effect_copy_tex0 = 0;
     mp_frame_palette_block = 0;
     if (preserveSlots == 0) {
-        for (textureIndex = 0; textureIndex < *(s32 *)(mp_hud_groups_0027E110 + 0x44); textureIndex++) {
+        for (textureIndex = 0; textureIndex < ((struct MpBeginTextureChainMpHudGroups *)mp_hud_groups_0027E110)->unk_44; textureIndex++) {
             u16 *block = (u16 *)((textureIndex << 3) + mp_hud_images_0027E110 + 4);
             if (*block >= (mp_vram_layout_0027E110[1] >> 8)) {
                 *block = 0;
             }
         }
-        for (paletteIndex = 0; paletteIndex < *(s32 *)(mp_hud_groups_0027E110 + 0x24); paletteIndex++) {
-            *(u16 *)(mp_hud_palettes_0027E110 + paletteIndex * 8 + 4) = 0;
+        for (paletteIndex = 0; paletteIndex < ((struct MpBeginTextureChainMpHudGroups *)mp_hud_groups_0027E110)->unk_24; paletteIndex++) {
+            *(u16 *)&((MpHudPaletteEntry *)mp_hud_palettes_0027E110)[paletteIndex].unk_04 = 0;
         }
     }
     mp_invalidate_fonts();

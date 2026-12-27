@@ -21,8 +21,10 @@ typedef struct ReplyTable {
 extern s32 dme_heap_calloc(void *, unsigned long);
 
 /* localdecomp:start peer_allocate_image_ring */
-/* peer_allocate_image_ring: Allocate 64 image fragment slots and clear their sequence and size
- * words. Return the table or null. */
+/*
+ * Allocate 64 image fragment slots and clear their sequence and size words. Return the table or
+ * null.
+ */
 ReplyTable *peer_allocate_image_ring(void) {
     ReplyTable *table = 0;
     u32 slotIndex;
@@ -44,7 +46,7 @@ ReplyTable *peer_allocate_image_ring(void) {
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start peer_free_image_ring */
-/* peer_free_image_ring: Release the image reassembly ring if allocated. */
+/* Release the image reassembly ring if allocated. */
 void peer_free_image_ring(void *ring) {
     if (ring) {
         dme_heap_free(&ring);
@@ -70,8 +72,10 @@ extern void *func_0011D380(void *, const void *, u32);
 extern s32 peer_image_size(PeerImageRing *ring);
 
 /* localdecomp:start peer_queue_image_fragment */
-/* peer_queue_image_fragment: Store size bytes of image data by sequence in ring. Reject
- * superseded fragments and payloads over 504 bytes. */
+/*
+ * Store size bytes of image data by sequence in ring. Reject superseded fragments and payloads
+ * over 504 bytes.
+ */
 void peer_queue_image_fragment(PeerImageRing *ring, u32 sequence, void *data, u32 size) {
     PeerImageFragment *slot;
     u32 slotIndex = sequence & 0x3F;
@@ -115,12 +119,14 @@ void peer_queue_image_fragment(PeerImageRing *ring, u32 sequence, void *data, u3
 }
 /* localdecomp:end peer_queue_image_fragment */
 /* localdecomp:start peer_image_size */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 18 diffs: expected and start/n sit in swapped registers ($a2/$a3);
  * register pins only make it worse. Retail's instructions, with symbol names. */
 #if 0 /* C version (18 diffs) */
-/* peer_image_size: Find a continuous frame in ring and move the read head to its start. Return
- * the complete byte count or 0. */
+/*
+ * Find a continuous frame in ring and move the read head to its start. Return the complete byte
+ * count or 0.
+ */
 s32 peer_image_size(PeerImageRing *ring) {
     u32 head;
     u32 expected;
@@ -330,8 +336,10 @@ __asm__(
 #endif
 /* localdecomp:end peer_image_size */
 /* localdecomp:start peer_read_image */
-/* peer_read_image: Assemble and consume a frame from ring into buffer. Return its size, 0 when
- * incomplete or -1 if capacity is too small. */
+/*
+ * Assemble and consume a frame from ring into buffer. Return its size, 0 when incomplete or -1 if
+ * capacity is too small.
+ */
 s32 peer_read_image(PeerImageRing *ring, u8 *buffer, u32 capacity) {
     PeerImageFragment *slot;
     u32 total;

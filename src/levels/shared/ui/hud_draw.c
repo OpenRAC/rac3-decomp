@@ -5,25 +5,14 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/hud_draw.h"
+#include "structs/shared_ui_records.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
-typedef struct HudWidget HudWidget;
-typedef struct {
-    u8 pad[8];
-    void (*fn8)(HudWidget *);
-} HudWidgetMethods;
-struct HudWidget {
-    u8 pad[36];
-    HudWidgetMethods *vt;
-    u8 pad2[20];
-};
 
 /* localdecomp:start func_L01_004D24C0 */
-typedef struct {
-    u8 pad[0xB0];
-    f32 fB0;
-} HudDrawViewSettings;
 
-extern HudDrawViewSettings fog_flash_view_settings;
+extern struct FogFlashViewSettings fog_flash_view_settings;
 extern s32 current_view_index;
 extern s32 level_current;
 extern s32 message_slots[];
@@ -39,16 +28,18 @@ extern void front_message_box_draw(void *);
 extern void hud_draw_tail_stub(void);
 extern void func_L01_004D2110_004D24C0(char *);
 
-/* Draws the HUD with the view's field of view set to 0.62, then restores it: the player's panel,
-   the quick select ring (unless `message_slots` is set) with the alpha of the panel's color, and
-   the message box at +0x4ED0. */
+/*
+ * Draws the HUD with the view's field of view set to 0.62, then restores it: the player's panel,
+ * the quick select ring (unless `message_slots` is set) with the alpha of the panel's color, and
+ * the message box.
+ */
 void hud_draw(char *hud) {
     f32 saved_fov;
     u32 panel_color;
-    char *p;
+    struct HudRecord *p;
 
-    saved_fov = fog_flash_view_settings.fB0;
-    fog_flash_view_settings.fB0 = 0.62f;
+    saved_fov = fog_flash_view_settings.unk_B0;
+    fog_flash_view_settings.unk_B0 = 0.62f;
     view_projection_setup();
     func_L01_004D2110_004D24C0(hud);
     if (level_current != -2) {
@@ -61,11 +52,11 @@ void hud_draw(char *hud) {
         }
     }
     p = hud_object;
-    *(s32 *)(p + 0x24DD4) = 0;
-    *(s32 *)(p + 0x24DD8) = 0;
+    p->unk_24DD4 = 0;
+    p->unk_24DD8 = 0;
     front_message_box_draw(hud + 0x4ED0);
     hud_draw_tail_stub();
-    fog_flash_view_settings.fB0 = saved_fov;
+    fog_flash_view_settings.unk_B0 = saved_fov;
     view_projection_setup();
 }
 /* localdecomp:end func_L01_004D24C0 */

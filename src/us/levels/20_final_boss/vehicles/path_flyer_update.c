@@ -1,10 +1,13 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_20.h"
 #include "names/us/levels/shared.h"
+#include "pvars/final_boss.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L20_003F5688 (src/levels/20_final_boss/L20_003F53A8.c) */
 #include "vu0.h"
-extern void func_00388830(void *, void *, f32);
+#include "structs/final_boss_records.h"
+extern void vec_set_length_us(void *, void *, f32);
 
 /* localdecomp:start func_L20_003F3520 */
 #include "vu0.h"
@@ -14,65 +17,68 @@ extern f32 D_001DF530_sda;
 extern f32 D_001DF538_sda;
 __asm__(".extern D_001DF530_sda, 4");
 __asm__(".extern D_001DF538_sda, 4");
-void path_flyer_update_us(u8 *obj) {
+/* Update for a flying craft that patrols a looping path with a jet trail, steering to the next
+   node and banking into turns. It is hidden while the level flag `final_boss_defeated` is clear.
+   */
+void path_flyer_update_us(struct Moby *obj) {
     extern void walker_set_params(void *,f32,f32,f32,f32);
     extern void moby_set_state(void *,s32,s32);
     extern void moby_sounds_stop(void *,s32);
-    extern void jet_trail_emit(u8 *,s32,f32);
-    extern void func_00388830(void *,void *,f32);
+    extern void jet_trail_emit(struct Moby *,s32,f32);
+    extern void vec_set_length_us(void *,void *,f32);
     extern void walker_step_facing_point(void *,void *);
-    extern f32 func_00388800(void *,void *);
-    extern f32 func_00388A28(f32,f32);
+    extern f32 vec_distance_xy_us(void *,void *);
+    extern f32 fast_atan2_us(f32,f32);
     extern void walker_turn_towards(void *,f32);
-    extern f32 func_00388730(void *,void *);
+    extern f32 vec3_dot_us(void *,void *);
     vu0_v4 point;
     vu0_v4 velocity;
-    u8 *p=*(u8 **)(obj+0x68);
+    struct PathFlyerVars *p=obj->pvar;
     u8 *path;
-    u8 *owner;
-    u8 *node;
+    struct MobyClass *owner;
+    struct PathFlyerNode *node;
     f32 speed, desired;
-    if(obj[0x20]==0) {
-        *(s32 *)(p+0x70)=0;
-        *(f32 *)(p+0x74)=0.5f;
-        *(f32 *)(p+0x78)=0.5f;
-        *(f32 *)(p+0x7C)=1.0f;
-        *(f32 *)(p+0x80)=0.7853981852531433f;
-        *(f32 *)(p+0xA0)=0.3490658402442932f;
-        *(f32 *)(p+0x9C)=0.0027222223579883575f;
+    if(obj->state==0) {
+        p->unk_70=0;
+        p->unk_74=0.5f;
+        p->unk_78=0.5f;
+        p->unk_7C=1.0f;
+        p->unk_80=0.7853981852531433f;
+        p->unk_A0=0.3490658402442932f;
+        p->unk_9C=0.0027222223579883575f;
         walker_set_params(obj,0.011111111380159855f,1.0f,0.0017453293548896909f,0.05235988274216652f);
-        *(u32 *)(p+0xA8)|=0x15;
-        obj[0x30]=255;
-        *(s16 *)(obj+0x32)=500;
+        p->unk_A8|=0x15;
+        obj->update_dist=255;
+        obj->draw_dist=500;
         moby_set_state(obj,1,-1);
     }
     if(final_boss_defeated_us==0) {
-        *(s32 *)(obj+0x98)=0;
-        *(u16 *)(obj+0x34)=(*(u16 *)(obj+0x34)|0x41)&~0x1000;
+        obj->collision=0;
+        obj->mode_flags=(obj->mode_flags|0x41)&~0x1000;
         moby_sounds_stop(obj,1);
         return;
     }
-    *(u16 *)(obj+0x34)&=~0x41;
-    owner=*(u8 **)(obj+0x24);
-    *(u16 *)(obj+0x34)|=*(u16 *)(owner+0x44)&0x1000;
-    *(s32 *)(obj+0x98)=*(s32 *)(owner+0x10);
-    if(obj[0x20]==1) {
+    obj->mode_flags&=~0x41;
+    owner=obj->pclass;
+    obj->mode_flags|=owner->mode_flags&0x1000;
+    obj->collision=owner->collision;
+    if(obj->state==1) {
         jet_trail_emit(obj,1,1.0f);
-        path=D_L20_0021E880_003F3520[*(s32 *)(p+0x240)];
-        func_00388830(&point,obj+0xC0,17.0f);
-        vec_add_ab(&point,&point,obj+0x10);
+        path=D_L20_0021E880_003F3520[p->map_path_index];
+        vec_set_length_us(&point,obj->matrix,17.0f);
+        vec_add_ab(&point,&point,&obj->position);
         walker_step_facing_point(obj,&point);
-        if(func_00388800(obj+0x10,path+((*(s32 *)(p+0x244)<<4)+0x10))<7.0f) {
-            ++*(s32 *)(p+0x244);
-            if(*(s32 *)(p+0x244)>=*(s32 *)path) *(s32 *)(p+0x244)=0;
+        if(vec_distance_xy_us(&obj->position,path+((p->counter<<4)+0x10))<7.0f) {
+            ++p->counter;
+            if(p->counter>=*(s32 *)path) p->counter=0;
         }
-        node=path+(*(s32 *)(p+0x244)<<4);
-        walker_turn_towards(obj,func_00388A28(*(f32 *)(node+0x10)-*(f32 *)(obj+0x10),*(f32 *)(node+0x14)-*(f32 *)(obj+0x14)));
+        node=(struct PathFlyerNode *)(path+(p->counter<<4));
+        walker_turn_towards(obj,fast_atan2_us(node->unk_10-obj->position.x,node->unk_14-obj->position.y));
         speed=D_001DF530_sda*0.01745329238474369f;
-        *(vu0_q *)&velocity=*(vu0_q *)(p+0x110);
-        if(func_00388730(&velocity,obj+0xD0)/0.5f<1.0f) desired=speed*(func_00388730(&velocity,obj+0xD0)/0.5f);
+        velocity=p->velocity;
+        if(vec3_dot_us(&velocity,&obj->matrix[1])/0.5f<1.0f) desired=speed*(vec3_dot_us(&velocity,&obj->matrix[1])/0.5f);
         else desired=speed;
-        *(f32 *)(obj+0xF0)=*(f32 *)(obj+0xF0)*(1.0f-D_001DF538_sda)+desired*D_001DF538_sda;
+        obj->rotation.x=obj->rotation.x*(1.0f-D_001DF538_sda)+desired*D_001DF538_sda;
     }
 }
 /* localdecomp:end func_L20_003F3520 */

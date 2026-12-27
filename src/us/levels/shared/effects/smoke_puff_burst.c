@@ -1,9 +1,11 @@
 #include "common.h"
 #include "names/us/levels/level_41.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
 /* localdecomp:start func_L41_0041AA98 */
-typedef struct {float x,y,z,w;} __attribute__((aligned(16))) V;
-typedef struct {int quality;} Settings;
+typedef struct {
+    /* 0x00 */ int quality;
+} Settings;
 extern Settings *local_player_count_ptr_us;
 extern int D_L41_0024145C;
 extern u8 *D_L41_0029B39C[];
@@ -13,13 +15,13 @@ __asm__(".extern D_001DBFEC_sda, 4");
 extern void vec_random_direction_length(void *,float,float);
 extern float rand_range_mp_us(float,float);
 extern int rand_below_mp_us(int),rand_int_mp_us(int,int);
-extern u8 *particle_spawn_sprite(void *,void *,int,u32,int,int,int,float,float,float,int);
+extern u8 *particle_spawn_sprite_us(void *,void *,int,u32,int,int,int,float,float,float,int);
 
 /* Spawns count smoke-style particles (a third as many at high quality) at pos, with random velocity
  * and size in the given ranges, a colour picked per level id and a random texture byte, using
- * `particle_spawn_sprite`. */
-void smoke_puff_burst(void *pos,int count,float rate,float sizeMin,float sizeMax,float speedMin,float speedMax,float zMin,float zMax) {
-    V velocity;
+ * `particle_spawn_sprite_us`. */
+void smoke_puff_burst_us(void *pos,int count,float rate,float sizeMin,float sizeMax,float speedMin,float speedMax,float zMin,float zMax) {
+    vu0_v4 velocity;
     int i;
     u32 color;
     u8 *p;
@@ -36,7 +38,7 @@ void smoke_puff_burst(void *pos,int count,float rate,float sizeMin,float sizeMax
         case 0x29: case 0x2D: case 0x33: case 0x37:
             color=rand_below_mp_us(3)?0x282720:0x272418;break;
         }
-        p=particle_spawn_sprite(pos,&velocity,rand_int_mp_us(90,150),color,-2,127,127,size*210000.0f,size*210000.0f,rate*0.00027777778450399637f,0);
+        p=particle_spawn_sprite_us(pos,&velocity,rand_int_mp_us(90,150),color,-2,127,127,size*210000.0f,size*210000.0f,rate*0.00027777778450399637f,0);
         if(p) {
             int index=rand_below_mp_us(3);
             u8 texture=D_L41_0029B39C[0][index+10];

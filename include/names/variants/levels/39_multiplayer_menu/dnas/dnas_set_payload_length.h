@@ -14,5 +14,9 @@
 #define dnas_session_004D9168 D_L39_00453FB0_004D9168
 #undef dnas_session_004D9330
 #define dnas_session_004D9330 D_L39_00453FB0_004D9330
+#undef annihilator_v5_update
+#define annihilator_v5_update func_L39_004D7700
+#undef items_refill_ammo_callback
+#define items_refill_ammo_callback func_L39_004D7720
 
 #endif

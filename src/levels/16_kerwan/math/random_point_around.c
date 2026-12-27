@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_16.h"
 #include "names/levels/shared.h"
+#include "pvars/kerwan.h"
 
 /* localdecomp:start func_L16_003E8D20 */
 #include "vu0.h"
@@ -53,7 +54,7 @@ typedef struct {
 void *beam_burst_spawn(void *position, u8 *offset, f32 *axis, u8 texture, s32 tint, f32 radius, f32 fu, f32 length)
 {
     L16Obj *burst;
-    u8 *pvars;
+    struct BeamBurstVars *pvars;
     s32 i;
     s32 first_scattered;
 
@@ -64,17 +65,17 @@ void *beam_burst_spawn(void *position, u8 *offset, f32 *axis, u8 texture, s32 ti
     burst->a = 0xFF;
     first_scattered = 1;
     vec_add_ba(&burst->pos, position, offset);
-    *(vu0_q *)(pvars + 0x40) = *(vu0_q *)axis;
-    pvars[0x6E] = 4;
-    *(s32 *)(pvars + 0x68) = tint;
-    *(f32 *)(pvars + 0x64) = length;
-    pvars[0x6F] = texture;
-    *(f32 *)(pvars + 0x60) = radius;
+    *(vu0_q *)&pvars->axis = *(vu0_q *)axis;
+    pvars->unk_6E = 4;
+    pvars->tint = tint;
+    pvars->length = length;
+    pvars->texture = texture;
+    pvars->radius = radius;
     i = 0;
     offset = pvars;
-    axis = (f32 *)(pvars + 0x50);
-    for (; i < 4 && i < pvars[0x6E]; i++, axis++, offset += 16) {
-        if (i < (s32)(pvars[0x6E] * 0.5f)) {
+    axis = (f32 *)pvars->axis2;
+    for (; i < 4 && i < pvars->unk_6E; i++, axis++, offset += 16) {
+        if (i < (s32)(pvars->unk_6E * 0.5f)) {
             if (i == 0) {
                 *(vu0_q *)pvars = *(vu0_q *)&burst->pos;
             } else {
@@ -85,16 +86,16 @@ void *beam_burst_spawn(void *position, u8 *offset, f32 *axis, u8 texture, s32 ti
         } else {
             if (first_scattered) {
                 first_scattered = 0;
-                vec_sub_ab(pvars + 0x80, pvars + 0x10, pvars);
-                vec_scale(pvars + 0x80, pvars + 0x80, 0.5f);
-                vec_add_ab(pvars + 0x80, pvars + 0x80, pvars);
-                random_point_around(offset, pvars + 0x80, 0.2f, radius * 0.3f);
+                vec_sub_ab(&pvars->center_80, &pvars->unk_00[16], pvars);
+                vec_scale(&pvars->center_80, &pvars->center_80, 0.5f);
+                vec_add_ab(&pvars->center_80, &pvars->center_80, pvars);
+                random_point_around(offset, &pvars->center_80, 0.2f, radius * 0.3f);
             } else {
-                random_point_around(offset, pvars + 0x70, 0.25f, 0.75f);
+                random_point_around(offset, &pvars->center_70, 0.25f, 0.75f);
             }
-            *(vu0_q *)(pvars + 0x70) = *(vu0_q *)offset;
+            *(vu0_q *)&pvars->center_70 = *(vu0_q *)offset;
             ((f32 *)offset)[3] = beam_burst_age_base + rand_range(0.0f, 0.3f);
-            *axis = *(f32 *)(pvars + 0x64) * rand_range(0.75f, 0.95f);
+            *axis = pvars->length * rand_range(0.75f, 0.95f);
         }
     }
     moby_set_state(burst, 0, -1);

@@ -1,108 +1,108 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L02_003A0EE8 (src/levels/02_florana/L02_003A0EE8.c). */
+#include "structs/hero.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/florana_records.h"
+#include "structs/sound.h"
+#include "structs/globals_camera.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L02_0039F148 */
 #include "vu0.h"
 extern s32 level_current_us;
 __asm__(".extern D_001D545C, 16");
 
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A0EE8;
 typedef struct {
-    s32 f0;
-    u8 f4;
-    u8 f5;
-    s16 f6;
-    f32 f8;
-    s32 fC;
-    V4_3A0EE8 v;
-    s32 t20;
-    f32 f24;
-    f32 f28;
-    s16 f2C;
-    s16 f2E;
+    s32 zone;
+    u8 unk_04;
+    u8 unk_05;
+    s16 unk_06;
+    f32 unk_08;
+    s32 unk_0C;
+    vu0_v4 v;
+    s32 unk_20;
+    f32 unk_24;
+    f32 angle;
+    s16 unk_2C;
+    s16 timer;
 } FloranaFlameVars;
 typedef struct FloranaFlame {
     u8 pad0[0x10];
-    V4_3A0EE8 pos;
+    vu0_v4 pos;
     u8 state;
     u8 pad21[3];
-    struct { u8 pad[0x10]; s32 f10; } *f24;
+    struct { u8 pad[0x10]; s32 f10; } *unk_24;
     u8 pad28[0x40];
     FloranaFlameVars *vars;
     u8 pad6C[0x2C];
-    s32 f98;
+    s32 unk_98;
     u8 pad9C[0xE];
-    u16 fAA;
+    u16 unk_AA;
     u8 padAC[0x44];
-    f32 fF0;
+    f32 angle;
     u8 padF4[4];
-    f32 fF8;
+    f32 unk_F8;
 } FloranaFlame;
-typedef struct { u8 pad0[0x18]; u8 f18; u8 f19; u16 f1A; u8 pad1C[4]; } DamageInfo;
-typedef struct {
-    u8 pad0[0x1DC]; s16 f1DC; u8 pad1DE[0x15E]; f32 f33C; u8 pad340[0x2E]; s16 f36E;
-    u8 pad370[0x2250]; s32 f25C0; s32 f25C4; u8 pad25C8[0x288]; s32 f2850;
-} HeroFlameFields;
-typedef struct { u8 pad[0x20]; f32 f20; u8 pad24[4]; s32 f28; s32 f2C; } CameraShake;
-typedef struct { u8 pad[0xAA]; s16 fAA; } HitMoby;
-typedef union { V4_3A0EE8 v[2]; DamageInfo i; } A_3A0EE8;
 
 struct O_3A2320;
-extern void florana_flame_hazard_init(struct O_3A2320 *);
+extern void florana_flame_hazard_init_us(struct O_3A2320 *);
 extern s32 point_in_shape_group(void *, s32);
-extern f32 func_00389380(f32, f32);
-extern s32 func_003883C8(void *);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern f32 angle_add_us(f32, f32);
+extern s32 timer_tick_short_us(void *);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void vec_reflect(void *, void *, void *);
-extern f32 func_00388770(void *);
-extern f32 func_0037E250(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern s32 func_0037E208(s32, s32);
-extern s32 func_0037E1D8(s32);
+extern f32 vec_length_us(void *);
+extern f32 rand_range_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
+extern s32 rand_int_us(s32, s32);
+extern s32 rand_below_us(s32);
 extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern f32 func_003887C8(void *, void *);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern f32 vec_distance_us(void *, void *);
 extern void blob_shadow_add(void *, f32);
-extern s32 func_003CF790(void *, s32, void *, s32, f32);
-extern void func_003886E8(void *, void *, f32);
+extern s32 ball_damage_us(void *, s32, void *, s32, f32);
+extern void vec_scale_us(void *, void *, f32);
 extern s32 challenge_mode_active(void);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
 extern void damage_queue(void *, void *);
-extern f32 func_003BE7F0(void *, s32, s32, f32);
-extern void func_0039FB08(s32);
+extern f32 raycast_down_height_us(void *, s32, s32, f32);
+extern void sound_stop_us(s32);
 extern s32 sound_slot_active_for_moby(void *, s32);
-extern void func_003BF6A8(void *, f32);
+extern void vec_jitter_us(void *, f32);
 extern void *fx_ring_spawn_level(void *, s32, f32, f32);
 extern void moby_set_colour(void *, s32, s32, s32);
-extern f32 func_0037E2A8(void);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
+extern f32 rand_angle_us(void);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
 extern u8 *particle_spawn_falling_us(void *, void *, s32, s32);
-extern s32 func_00388398(void *);
-extern void func_003BD360(void *);
+extern s32 timer_tick_us(void *);
+extern void moby_remove_us(void *);
 
 extern u8 hero_position_us[];
 extern u8 sound_slots_base_us[];
-extern HeroFlameFields hero_us;
-extern V4_3A0EE8 collision_output_us[];
-extern CameraShake camera_transform_florana_us;
-extern HitMoby *collision_hit_moby_us[];
-extern HitMoby *collision_sphere_hits_us[];
+extern struct Hero hero_us;
+extern vu0_v4 collision_output_us[];
+extern struct CameraTransform camera_transform_florana_us;
+extern struct Moby *collision_hit_moby_us[];
+extern struct Moby *collision_sphere_hits_us[];
 extern f32 challenge_mode_damage_by_level_us[];
 extern u8 *particle_type_textures_florana_us[];
 extern s32 D_001D545C_sda;
 
-void florana_flame_hazard_update(FloranaFlame *self) {
+/* Update of the Florana hazard (class 0x1976) that falls, bounces and throws flames. State 1
+   waits for the hero to enter its shape group, state 2 flies and counts down its bounces, state 3
+   carries on after them, state 4 falls away (splashing once below height 21) and state 5 removes
+   it. In states 2 and 3 it damages what it touches. */
+void florana_flame_hazard_update_us(FloranaFlame *self) {
     FloranaFlameVars *v;
-    V4_3A0EE8 prev;
-    A_3A0EE8 a;
-    V4_3A0EE8 pos2;
-    V4_3A0EE8 tmp;
+    vu0_v4 prev;
+    FloranaFlameHazardUpdateView a;
+    vu0_v4 pos2;
+    vu0_v4 tmp;
     u8 *rr;
     f32 f;
     f32 d;
@@ -113,157 +113,157 @@ void florana_flame_hazard_update(FloranaFlame *self) {
     s32 cnt;
     s32 k;
 
-    florana_flame_hazard_init((struct O_3A2320 *)self);
+    florana_flame_hazard_init_us((struct O_3A2320 *)self);
     v = self->vars;
     switch (self->state) {
     case 1:
-        if (v->f0 != -1 && point_in_shape_group(hero_position_us, v->f0) != 0) {
+        if (v->zone != -1 && point_in_shape_group(hero_position_us, v->zone) != 0) {
             self->state = 2;
         }
         break;
     case 2:
         prev = self->pos;
-        v->v.z -= v->f8;
+        v->v.z -= v->unk_08;
         vec_add_ab(&self->pos, &self->pos, &v->v);
-        self->fF0 = func_00389380(self->fF0, v->f28);
-        if (v->f6 == 1) self->fF8 = 2.3561945f;
+        self->angle = angle_add_us(self->angle, v->angle);
+        if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
         if (self->pos.x < 2.0f || self->pos.x > 1021.0f || self->pos.y < 2.0f || self->pos.y > 1021.0f
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
         }
-        if (func_003883C8(&v->f2C) != 0
-            && (func_003CE740(&prev, &self->pos, 2, self, 0) != 0
-                || coll_sphere_push(&self->pos, 2, self, v->f24) != 0)) {
-            V4_3A0EE8 *contact;
-            if (v->f4 != 0) {
+        if (timer_tick_short_us(&v->unk_2C) != 0
+            && (coll_line_us(&prev, &self->pos, 2, self, 0) != 0
+                || coll_sphere_push(&self->pos, 2, self, v->unk_24) != 0)) {
+            vu0_v4 *contact;
+            if (v->unk_04 != 0) {
                 vec_reflect(&v->v, &v->v, &collision_output_us[4]);
-                v->f28 = func_00388770(&v->v);
+                v->angle = vec_length_us(&v->v);
             } else {
                 vec_reflect(&v->v, &v->v, &collision_output_us[4]);
                 v->v.z *= 0.7f;
                 v->v.y *= 1.15f;
                 v->v.x = 0.0f;
-                v->f28 = func_00388770(&v->v) * 0.6f;
+                v->angle = vec_length_us(&v->v) * 0.6f;
                 if (v->v.y < -0.100000001f) v->v.y = -0.150000006f;
-                if (v->f28 > 1.10000002f) v->f28 = 1.10000002f;
+                if (v->angle > 1.10000002f) v->angle = 1.10000002f;
             }
             contact = &collision_output_us[2];
             a.v[0] = *contact;
             a.v[0].z += 0.15f;
-            cnt = v->f2E * 6;
+            cnt = v->timer * 6;
             for (i = 0; i < cnt; i++) {
-                f32 f = func_0037E250(0.3f, 0.6f) * 210000.0f;
+                f32 f = rand_range_us(0.3f, 0.6f) * 210000.0f;
                 u8 *rr;
-                a.v[1].x = rand_range_signed(0.0f, 0.0166666675f);
-                a.v[1].y = rand_range_signed(0.0f, 0.0166666675f);
-                a.v[1].z = func_0037E250(0.25f, 0.8f) * 0.0166666675f;
+                a.v[1].x = rand_range_signed_us(0.0f, 0.0166666675f);
+                a.v[1].y = rand_range_signed_us(0.0f, 0.0166666675f);
+                a.v[1].z = rand_range_us(0.25f, 0.8f) * 0.0166666675f;
                 pos2 = a.v[0];
-                pos2.x += rand_range_signed(0.0f, 0.6f);
-                pos2.y += rand_range_signed(0.0f, 0.6f);
-                pos2.z += rand_range_signed(0.0f, 0.2f);
-                rr = particle_spawn_flame(&pos2, &a.v[1], (func_0037E208(35, 60)), 0x128090A0,
-                                       func_0037E1D8(2) != 0 ? 1 : -1, 0x32, 0, f, f, 0.0f, 0);
+                pos2.x += rand_range_signed_us(0.0f, 0.6f);
+                pos2.y += rand_range_signed_us(0.0f, 0.6f);
+                pos2.z += rand_range_signed_us(0.0f, 0.2f);
+                rr = particle_spawn_flame(&pos2, &a.v[1], (rand_int_us(35, 60)), 0x128090A0,
+                                       rand_below_us(2) != 0 ? 1 : -1, 0x32, 0, f, f, 0.0f, 0);
                 if (rr != 0) {
                     rr[2] = particle_type_textures_florana_us[23][0];
                     rr[3] = 0x44;
                 }
-                if (v->f4 != 0) {
+                if (v->unk_04 != 0) {
                     self->state = 3;
                     v->v.z = 0.0f;
                     self->pos.z = collision_output_us[2].z + 0.98f;
-                    v->f8 = 0.00555555569f;
+                    v->unk_08 = 0.00555555569f;
                 }
             }
-            func_0039FE80(0, 0, self);
+            moby_play_sound_us(0, 0, self);
             {
-            f32 dd = func_003887C8(&self->pos, hero_position_us);
-            f32 e = ((f32)v->f2E * dd == 0.0f) ? 1.0f : 0.5f / dd;
-            camera_transform_florana_us.f20 = e;
+            f32 dd = vec_distance_us(&self->pos, hero_position_us);
+            f32 e = ((f32)v->timer * dd == 0.0f) ? 1.0f : 0.5f / dd;
+            camera_transform_florana_us.shake = e;
             }
-            camera_transform_florana_us.f28 = 0x19;
-            camera_transform_florana_us.f2C = 0;
-            if (--v->f2E == 0) self->state = 3;
+            camera_transform_florana_us.timer = 0x19;
+            camera_transform_florana_us.timer_2C = 0;
+            if (--v->timer == 0) self->state = 3;
         }
-        blob_shadow_add(self, v->f6 == 0 ? 0.7f : 1.1f);
+        blob_shadow_add(self, v->unk_06 == 0 ? 0.7f : 1.1f);
         hit = 0;
-        n = func_003CF790(&self->pos, 0, self, 0, v->f6 == 0 ? 0.8f : 1.1f);
+        n = ball_damage_us(&self->pos, 0, self, 0, v->unk_06 == 0 ? 0.8f : 1.1f);
         if (n != 0) {
             s32 j;
             for (j = 0; j < n; j++) {
-                if (collision_sphere_hits_us[j]->fAA != 0x18C2) {
-                    if (collision_sphere_hits_us[j]->fAA == 0) {
-                        if (hero_us.f36E != 0 && hero_us.f33C > 0.5f) {
+                if (collision_sphere_hits_us[j]->oclass != 0x18C2) {
+                    if (collision_sphere_hits_us[j]->oclass == 0) {
+                        if (hero_us.air_frames != 0 && hero_us.ground_clearance > 0.5f) {
                             tmp = v->v;
-                            func_003886E8(&tmp, &tmp, 3.0f);
+                            vec_scale_us(&tmp, &tmp, 3.0f);
                             tmp.w = 5627.9248f;
-                            self->f98 = self->f24->f10;
+                            self->unk_98 = self->unk_24->f10;
                             damage_info_fill(&a, self, 1, challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[level_current_us] : 1.0f, &tmp);
-                        } else if (hero_us.f25C4 != 0x91 && hero_us.f2850 != 0) {
-                            if (hero_us.f1DC == 0) {
-                                self->f98 = 0;
+                        } else if (hero_us.state != 0x91 && hero_us.health != 0) {
+                            if (hero_us.invulnerable_frames == 0) {
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&a, self, 8,
                                                   challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[D_001D545C_sda] : 1.0f);
                                 hit = 1;
                             } else {
-                                hero_us.f1DC = 0;
-                                self->f98 = 0;
+                                hero_us.invulnerable_frames = 0;
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&a, self, 8, 0.0f);
                                 hit = 1;
                             }
                         }
                     } else {
                         tmp = v->v;
-                        func_003886E8(&tmp, &tmp, 3.0f);
+                        vec_scale_us(&tmp, &tmp, 3.0f);
                         tmp.w = 5627.9248f;
-                        self->f98 = self->f24->f10;
+                        self->unk_98 = self->unk_24->f10;
                         damage_info_fill(&a, self, 0x10000, challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[level_current_us] : 1.0f, &tmp);
                         hit = 1;
                     }
-                    a.i.f19 = 1;
-                    a.i.f1A = self->fAA;
-                    a.i.f18 = 0;
+                    a.i.unk_19 = 1;
+                    a.i.unk_1A = self->unk_AA;
+                    a.i.unk_18 = 0;
                     damage_queue(collision_sphere_hits_us[j], &a);
                 }
             }
         }
         if (hit != 0) {
-            if ((s32)collision_hit_moby_us[0] != hero_us.f25C0 || hero_us.f1DC == 0) {
-                func_0039FE80(2, 0, self);
+            if (collision_hit_moby_us[0] != hero_us.body_moby || hero_us.invulnerable_frames == 0) {
+                moby_play_sound_us(2, 0, self);
             }
         }
-        if ((v->f6 == 0 && self->pos.y < 248.0f) || self->pos.z <= 22.0f) {
+        if ((v->unk_06 == 0 && self->pos.y < 248.0f) || self->pos.z <= 22.0f) {
             self->state = 4;
-            if (v->fC != -1) {
-                u8 *e = sound_slots_base_us + (v->fC << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_0039FB08(v->fC);
+            if (v->unk_0C != -1) {
+                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + (v->unk_0C << 7));
+                if (e->owner == self && e->state != 0) sound_stop_us(v->unk_0C);
             }
-            v->fC = -1;
-            self->f98 = self->f24->f10;
+            v->unk_0C = -1;
+            self->unk_98 = self->unk_24->f10;
         }
         break;
     case 3:
         prev = self->pos;
-        v->v.z -= v->f8;
+        v->v.z -= v->unk_08;
         vec_add_ab(&self->pos, &self->pos, &v->v);
-        self->fF0 = func_00389380(self->fF0, v->f28);
-        if (v->f6 == 1) self->fF8 = 2.3561945f;
+        self->angle = angle_add_us(self->angle, v->angle);
+        if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
         if (self->pos.x < 2.0f || self->pos.x > 1021.0f || self->pos.y < 2.0f || self->pos.y > 1021.0f
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
         }
-        if (sound_slot_active_for_moby(self, v->fC) == 0) v->fC = func_0039FE80(1, 4, self);
-        if (func_003883C8(&v->f2C) != 0
-            && (func_003CE740(&prev, &self->pos, 2, self, 0) != 0
-                || coll_sphere_push(&self->pos, 2, self, v->f24) != 0)) {
-            V4_3A0EE8 *contact;
+        if (sound_slot_active_for_moby(self, v->unk_0C) == 0) v->unk_0C = moby_play_sound_us(1, 4, self);
+        if (timer_tick_short_us(&v->unk_2C) != 0
+            && (coll_line_us(&prev, &self->pos, 2, self, 0) != 0
+                || coll_sphere_push(&self->pos, 2, self, v->unk_24) != 0)) {
+            vu0_v4 *contact;
             f32 f;
             u8 *rr;
-            if (v->f4 != 0) {
-                if (collision_hit_moby_us[0] != 0 && collision_hit_moby_us[0]->fAA == 0x18C2) {
+            if (v->unk_04 != 0) {
+                if (collision_hit_moby_us[0] != 0 && collision_hit_moby_us[0]->oclass == 0x18C2) {
                     self->pos.z += 0.2f;
                 } else {
                     vec_reflect(&v->v, &v->v, &collision_output_us[4]);
-                    v->f28 = func_00388770(&v->v);
+                    v->angle = vec_length_us(&v->v);
                     if (v->v.z > 0.0f) v->v.z = 0.0f;
                 }
             } else {
@@ -271,136 +271,136 @@ void florana_flame_hazard_update(FloranaFlame *self) {
                 v->v.z *= 0.300000012f;
                 v->v.y *= 1.14999998f;
                 v->v.x = 0.0f;
-                v->f28 = func_00388770(&v->v) * 0.600000024f;
+                v->angle = vec_length_us(&v->v) * 0.600000024f;
                 if (v->v.y < -0.100000001f) v->v.y = -0.150000006f;
-                if (v->f28 > 1.10000002f) v->f28 = 1.10000002f;
+                if (v->angle > 1.10000002f) v->angle = 1.10000002f;
             }
             contact = &collision_output_us[2];
             a.v[0] = *contact;
-            func_003BF6A8(&a.v[0], 0.2f);
-            *(u128_t *)&pos2 = 0;
-            pos2.z = func_0037E250(0.05f, 0.5f) * 0.0166666675f;
+            vec_jitter_us(&a.v[0], 0.2f);
+            *(vu0_q *)&pos2 = 0;
+            pos2.z = rand_range_us(0.05f, 0.5f) * 0.0166666675f;
             a.v[1] = pos2;
-            f = func_0037E250(0.7f, 1.0f) * 210000.0f;
-            rr = particle_spawn_flame(&a.v[0], &a.v[1], (func_0037E208(35, 60)), 0x128090A0,
-                                   func_0037E1D8(2) != 0 ? 1 : -1, 0x32, 0, f, f, 0.0f, 0);
+            f = rand_range_us(0.7f, 1.0f) * 210000.0f;
+            rr = particle_spawn_flame(&a.v[0], &a.v[1], (rand_int_us(35, 60)), 0x128090A0,
+                                   rand_below_us(2) != 0 ? 1 : -1, 0x32, 0, f, f, 0.0f, 0);
             if (rr != 0) {
                 rr[2] = particle_type_textures_florana_us[23][0];
                 rr[3] = 0x44;
             }
-            if (v->f4 != 0) self->pos.z = contact->z + 0.98f;
+            if (v->unk_04 != 0) self->pos.z = contact->z + 0.98f;
         }
-        blob_shadow_add(self, v->f6 == 0 ? 0.7f : 1.1f);
+        blob_shadow_add(self, v->unk_06 == 0 ? 0.7f : 1.1f);
         hit = 0;
-        n = func_003CF790(&self->pos, 0, self, 0, v->f6 == 0 ? 0.8f : 1.1f);
+        n = ball_damage_us(&self->pos, 0, self, 0, v->unk_06 == 0 ? 0.8f : 1.1f);
         if (n != 0) {
             s32 j;
             for (j = 0; j < n; j++) {
-                if (collision_sphere_hits_us[j]->fAA != 0x18C2) {
-                    if (collision_sphere_hits_us[j]->fAA == 0) {
-                        if (hero_us.f36E != 0 && hero_us.f33C > 0.5f) {
+                if (collision_sphere_hits_us[j]->oclass != 0x18C2) {
+                    if (collision_sphere_hits_us[j]->oclass == 0) {
+                        if (hero_us.air_frames != 0 && hero_us.ground_clearance > 0.5f) {
                             tmp = v->v;
-                            func_003886E8(&tmp, &tmp, 3.0f);
+                            vec_scale_us(&tmp, &tmp, 3.0f);
                             tmp.w = 5627.9248f;
-                            self->f98 = self->f24->f10;
+                            self->unk_98 = self->unk_24->f10;
                             damage_info_fill(&a, self, 1, challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[level_current_us] : 1.0f, &tmp);
-                        } else if (hero_us.f25C4 != 0x91 && hero_us.f2850 != 0) {
-                            if (hero_us.f1DC == 0) {
-                                self->f98 = 0;
+                        } else if (hero_us.state != 0x91 && hero_us.health != 0) {
+                            if (hero_us.invulnerable_frames == 0) {
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&a, self, 8,
                                                   challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[D_001D545C_sda] : 1.0f);
                                 hit = 1;
                             } else {
-                                hero_us.f1DC = 0;
-                                self->f98 = 0;
+                                hero_us.invulnerable_frames = 0;
+                                self->unk_98 = 0;
                                 damage_info_fill_unpushed(&a, self, 8, 0.0f);
                                 hit = 1;
                             }
                         }
                     } else {
                         tmp = v->v;
-                        func_003886E8(&tmp, &tmp, 3.0f);
+                        vec_scale_us(&tmp, &tmp, 3.0f);
                         tmp.w = 5627.9248f;
-                        self->f98 = self->f24->f10;
+                        self->unk_98 = self->unk_24->f10;
                         damage_info_fill(&a, self, 0x10000, challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[level_current_us] : 1.0f, &tmp);
                         hit = 1;
                     }
-                    a.i.f19 = 1;
-                    a.i.f1A = self->fAA;
-                    a.i.f18 = 0;
+                    a.i.unk_19 = 1;
+                    a.i.unk_1A = self->unk_AA;
+                    a.i.unk_18 = 0;
                     damage_queue(collision_sphere_hits_us[j], &a);
                 }
             }
         }
         if (hit != 0) {
-            if ((s32)collision_hit_moby_us[0] != hero_us.f25C0 || hero_us.f1DC == 0) {
-                func_0039FE80(2, 0, self);
+            if ((s32)collision_hit_moby_us[0] != (s32)hero_us.body_moby || hero_us.invulnerable_frames == 0) {
+                moby_play_sound_us(2, 0, self);
             }
         }
-        if ((v->f6 == 0 && self->pos.y < 248.0f) || (d = func_003BE7F0(&self->pos, 0, 0, 0.5f), self->pos.z + 20.0f < d)
+        if ((v->unk_06 == 0 && self->pos.y < 248.0f) || (d = raycast_down_height_us(&self->pos, 0, 0, 0.5f), self->pos.z + 20.0f < d)
             || self->pos.z <= 22.0f) {
             self->state = 4;
-            if (v->fC != -1) {
-                u8 *e = sound_slots_base_us + (v->fC << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_0039FB08(v->fC);
+            if (v->unk_0C != -1) {
+                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + (v->unk_0C << 7));
+                if (e->owner == self && e->state != 0) sound_stop_us(v->unk_0C);
             }
-            v->fC = -1;
-            self->f98 = self->f24->f10;
+            v->unk_0C = -1;
+            self->unk_98 = self->unk_24->f10;
         }
         break;
     case 4:
         prev = self->pos;
-        v->v.z -= v->f8;
+        v->v.z -= v->unk_08;
         vec_add_ab(&self->pos, &self->pos, &v->v);
-        self->fF0 = func_00389380(self->fF0, v->f28);
-        if (v->f6 == 1) self->fF8 = 2.3561945f;
+        self->angle = angle_add_us(self->angle, v->angle);
+        if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
         mode = self->pos.z <= 22.0f ? 0xB20 : 0;
-        if (func_003883C8(&v->f2C) != 0
-            && (func_003CE740(&prev, &self->pos, mode, self, 0) != 0
-                || coll_sphere_push(&self->pos, mode, self, v->f24) != 0)) {
+        if (timer_tick_short_us(&v->unk_2C) != 0
+            && (coll_line_us(&prev, &self->pos, mode, self, 0) != 0
+                || coll_sphere_push(&self->pos, mode, self, v->unk_24) != 0)) {
             f32 f;
             u8 *rr;
             vec_reflect(&v->v, &v->v, &collision_output_us[4]);
             v->v.x *= 0.899999976f;
             v->v.y *= 0.899999976f;
             a.v[0] = collision_output_us[2];
-            func_003BF6A8(&a.v[0], 0.2f);
-            *(u128_t *)&pos2 = 0;
-            pos2.z = func_0037E250(0.05f, 0.5f) * 0.0166666675f;
+            vec_jitter_us(&a.v[0], 0.2f);
+            *(vu0_q *)&pos2 = 0;
+            pos2.z = rand_range_us(0.05f, 0.5f) * 0.0166666675f;
             a.v[1] = pos2;
-            f = func_0037E250(0.3f, 1.0f) * 210000.0f;
-            rr = particle_spawn_flame(&a.v[0], &a.v[1], (func_0037E208(35, 60)), 0x128090A0,
-                                   func_0037E1D8(2) == 0 ? -1 : 1, 0x10, 0, f, f, 0.0f, 0);
+            f = rand_range_us(0.3f, 1.0f) * 210000.0f;
+            rr = particle_spawn_flame(&a.v[0], &a.v[1], (rand_int_us(35, 60)), 0x128090A0,
+                                   rand_below_us(2) == 0 ? -1 : 1, 0x10, 0, f, f, 0.0f, 0);
             if (rr != 0) {
                 rr[2] = particle_type_textures_florana_us[23][0];
                 rr[3] = 0x44;
             }
-            func_0039FE80(0, 0, self);
+            moby_play_sound_us(0, 0, self);
         }
-        if (v->f5 == 0) {
+        if (v->unk_05 == 0) {
             if (self->pos.z < 21.0f) {
-                rr = fx_ring_spawn_level(&self->pos, 9, v->f6 == 1 ? 2.5f : 2.0f, 1.1f);
+                rr = fx_ring_spawn_level(&self->pos, 9, v->unk_06 == 1 ? 2.5f : 2.0f, 1.1f);
                 if (rr != 0) moby_set_colour(rr, 0x7F, 0x30, 0x1F);
                 for (k = 0; k < 20; k++) {
-                    f32 ang = func_0037E2A8();
-                    f32 dd = func_0037E250(0.0f, 0.0500000045f);
+                    f32 ang = rand_angle_us();
+                    f32 dd = rand_range_us(0.0f, 0.0500000045f);
                     u8 *r;
-                    a.v[0].x = func_00388960(ang) * dd;
-                    a.v[0].y = func_00388978(ang) * dd;
-                    a.v[0].z = func_0037E250(0.0500000045f, 0.13333334f);
-                    r = particle_spawn_falling_us(&self->pos, &a.v[0], func_0037E1D8(2), func_0037E208(90, 120));
+                    a.v[0].x = fast_cos_us(ang) * dd;
+                    a.v[0].y = fast_sin_us(ang) * dd;
+                    a.v[0].z = rand_range_us(0.0500000045f, 0.13333334f);
+                    r = particle_spawn_falling_us(&self->pos, &a.v[0], rand_below_us(2), rand_int_us(90, 120));
                     if (r != 0) r[2] = particle_type_textures_florana_us[91][0];
                 }
-                v->f5 = 1;
+                v->unk_05 = 1;
             }
         }
-        if (func_00388398(&v->t20) != 0 || self->pos.z < 17.0f || self->pos.x < 2.0f || self->pos.x > 1021.0f
+        if (timer_tick_us(&v->unk_20) != 0 || self->pos.z < 17.0f || self->pos.x < 2.0f || self->pos.x > 1021.0f
             || self->pos.y < 2.0f || self->pos.y > 1021.0f || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
         }
         break;
     case 5:
-        func_003BD360(self);
+        moby_remove_us(self);
         break;
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_network.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 net_stop_session(void);
@@ -36,8 +37,10 @@ extern s32 net_start_dme(void);
 extern s32 net_register_handlers(void);
 
 /* localdecomp:start net_start_session */
-/* net_start_session: Initialize voice, clear the eight slot requests and start DME. Register
- * channels and objects before entering state 5. Return 0 on success or 1 on failure. */
+/*
+ * Initialize voice, clear the eight slot requests and start DME. Register channels and objects
+ * before entering state 5. Return 0 on success or 1 on failure.
+ */
 s32 net_start_session(void)
 {
     s32 slot;
@@ -72,22 +75,16 @@ s32 net_start_session(void)
 }
 /* localdecomp:end net_start_session */
 
-typedef struct {
-    u8 pad0[0x2D4];
-    void *requestStatus;
-    s32 updateStatus;
-    s32 error;
-} RequestSession;
 
-extern RequestSession mp_network_state_00198560;
+extern struct MpNetworkState mp_network_state_00198560;
 
 /* localdecomp:start net_clear_status */
-/* net_clear_status: Reset the request, update and error slots when tearing down the session. */
+/* Reset the request, update and error slots when tearing down the session. */
 void net_clear_status(void)
 {
     mp_network_state_00198560.error = 0;
-    mp_network_state_00198560.requestStatus = 0;
-    mp_network_state_00198560.updateStatus = 0;
+    mp_network_state_00198560.request_status = 0;
+    mp_network_state_00198560.update_status = 0;
 }
 /* localdecomp:end net_clear_status */
 
@@ -104,7 +101,6 @@ typedef struct {
 } ShutdownSession;
 
 extern ShutdownSession mp_network_state_00198578;
-extern struct VoiceCodec *net_voice_codec;
 extern void net_destroy_voice_thread(void);
 extern s32 net_close_headset(void);
 extern void voice_close_network_codec(struct VoiceCodec *);
@@ -113,8 +109,10 @@ extern s32 dme_disconnect(void *);
 extern s32 dme_shutdown(void);
 
 /* localdecomp:start net_stop_session */
-/* net_stop_session: Shut down voice and the active connection, clear host state and return to
- * state 3 if needed. Return 1 on DME shutdown failure or 0 otherwise. */
+/*
+ * Shut down voice and the active connection, clear host state and return to state 3 if needed.
+ * Return 1 on DME shutdown failure or 0 otherwise.
+ */
 s32 net_stop_session(void)
 {
     net_destroy_voice_thread();

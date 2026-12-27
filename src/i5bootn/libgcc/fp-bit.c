@@ -63,7 +63,7 @@ Boston, MA 02111-1307, USA.  */
 
 /* localdecomp:start func_00804D30 */
 /* pack_d (__pack_f) */
-FLO_type func_00804D30 ( fp_number_type *  src)
+FLO_type pack_f_i5bootn ( fp_number_type *  src)
 {
   FLO_union_type dst;
   fractype fraction = src->fraction.ll;	/* wasn't unsigned before? */
@@ -175,7 +175,7 @@ FLO_type func_00804D30 ( fp_number_type *  src)
 extern void unpack_d (FLO_union_type *, fp_number_type *);
 
 /* unpack_d (__unpack_f) */
-void func_00804E40 (FLO_union_type * src, fp_number_type * dst)
+void unpack_f_i5bootn (FLO_union_type * src, fp_number_type * dst)
 {
   /* We previously used bitfields to store the number, but this doesn't
      handle little/big endian systems conveniently, so use shifts and

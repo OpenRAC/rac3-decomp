@@ -1,49 +1,48 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U source previously tracked in nonmatching/levels/func_L39_00633748.c. */
+#include "structs/mp_hero.h"
 #include "common.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L39_00630F00 */
-typedef int u128_t __attribute__((mode(TI)));
 
-typedef struct V_00630F00 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V_00630F00;
 
-extern f32 func_003887A0(void *);
-extern f32 func_00388A28(f32, f32);
+extern f32 vec_length_xy_us(void *);
+extern f32 fast_atan2_us(f32, f32);
 extern void func_0013D528(void *, void *);
-extern void func_003886E8(void *, void *, f32);
+extern void vec_scale_us(void *, void *, f32);
 
-void hero_slide_off_steep_mp(u8 *o) {
-    V_00630F00 v;
+/* For an airborne hero near the ground and against a surface steeper than 50 degrees, removes the
+   velocity heading into it and adds a little downward speed. */
+void hero_slide_off_steep_mp_us(struct MpHero *o) {
+    vu0_v4 v;
     f32 f;
 
-    if (*(s16 *)(o + 0x2DE) == 0) {
+    if (o->air_frames == 0) {
         return;
     }
-    if (!(*(f32 *)(o + 0x2AC) < 0.15f)) {
+    if (!(o->ground_distance < 0.15f)) {
         return;
     }
-    if (!(0.0f < *(f32 *)(o + 0x148))) {
+    if (!(0.0f < o->outside_push.z)) {
         return;
     }
-    if (o[0x216] == 0) {
+    if (o->wall_hit == 0) {
         return;
     }
-    if (!(0.0f < *(f32 *)(o + 0x1C8))) {
+    if (!(0.0f < o->wall_contact_normal.z)) {
         return;
     }
-    f = func_00388A28(*(f32 *)(o + 0x1C8), func_003887A0(o + 0x1C0));
+    f = fast_atan2_us(o->wall_contact_normal.z, vec_length_xy_us(&o->wall_contact_normal));
     if (0.87266463f <= f) {
-        *(u128_t *)&v = *(u128_t *)(o + 0x1C0);
+        v = o->wall_contact_normal;
         v.z = 0.0f;
         func_0013D528(&v, &v);
-        f = -*(f32 *)(o + 0x120) * v.x - *(f32 *)(o + 0x124) * v.y;
+        f = -o->velocity.x * v.x - o->velocity.y * v.y;
         if (0.0f < f) {
-            func_003886E8(&v, &v, f);
-            vec_add_ab(o + 0x120, o + 0x120, &v);
-            *(f32 *)(o + 0x128) = *(f32 *)(o + 0x128) - 0.030000001f;
+            vec_scale_us(&v, &v, f);
+            vec_add_ab(&o->velocity, &o->velocity, &v);
+            o->velocity.z = o->velocity.z - 0.030000001f;
         }
     }
 }

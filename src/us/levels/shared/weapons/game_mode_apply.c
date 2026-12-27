@@ -1,22 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_movie.h"
+#include "structs/weapons_types.h"
+#include "structs/cutscene.h"
 
-/* NTSC-U counterpart of func_L01_00459F60 (src/levels/shared/L01_004596E8.c): the fade-in limit 1.1f and step 0.05f in place of 1.12f/0.06f; data moved */
+/*
+ * NTSC-U version of `game_mode_apply` in src/levels/shared/weapons/items_refill_ammo.c: the
+ * fade-in limit 1.1f and step 0.05f in place of 1.12f/0.06f; data moved.
+ */
 /* localdecomp:start func_L01_00456C70 */
-typedef struct {
-    u8 pad0[0x5E];
-    s16 h5E;
-} PlayingSceneView;
 
-/* The WAD table (as `clank_texture_load` reads it): the level entries of 0x14C bytes from 0x9250 */
-typedef struct { s32 sector; s32 size; u8 pad8[0x14C - 0x8]; } LevelWadEntry;
-typedef struct {
-    u8 pad0[0x921C];
-    s32 base;                  /* 0x921C */
-    u8 pad9220[0x9250 - 0x9220];
-    LevelWadEntry levels[1];    /* 0x9250 */
-} LevelWadTable;
 extern s32 game_mode_requested_us;
 extern s32 game_mode_current_us;
 extern s32 game_mode_previous_l01_us;
@@ -43,17 +38,17 @@ extern f32 screen_fade_level_us[1] __attribute__((section(".sdata")));
 extern s32 travel_destination_level_us;
 extern s32 D_L01_001DFBD4;
 extern s32 dma_packet_buffer_size_veldin_us;
-extern PlayingSceneView playing_scene_us;
+extern CutscenePlayback playing_scene_us;
 extern f32 camera_half_fov_tangent_us[];
 extern s32 D_L01_001EA9CC[];
 
 extern void held_item_mode_cleanup(void);
 extern void pause_menu_close(void);
 extern void overlay_screen_close(void);
-extern void func_003A3508(void);
-extern void scripted_scene_end(void);
-extern void func_0037E568(s32, s32, s32, f32, f32, f32, f32);
-extern void func_003830E8(void);
+extern void finish_movie_playback_us(void);
+extern void scripted_scene_end_us(void);
+extern void camera_fov_set_us(s32, s32, s32, f32, f32, f32, f32);
+extern void view_projection_setup_us(void);
 extern void ship_sequence_hero_restore_us(void);
 extern void vendor_shutdown(void);
 extern void game_mode_handler_leave(void);
@@ -63,26 +58,28 @@ extern void game_mode_cooldown_start_us(s32);
 extern s32 func_L01_00413670_00456C70(void);
 extern void pause_menu_open(s32);
 extern void overlay_screen_open(s32, s32);
-extern void func_003A3368(s32);
+extern void queue_movie_us(s32);
 extern void music_Pause(s32);
-extern void func_0039D6C8(s32);
-extern s32 func_003A3220(s32);
-extern void func_003A3B00(void);
-extern void func_0039D510(s32, s32, s32);
-extern void func_003BEBF8(void *, f32, f32);
+extern void disc_read_update_us(s32);
+extern s32 movie_table_index_us(s32);
+extern void packet_buffers_set_size_us(void);
+extern void disc_read_start_us(s32, s32, s32);
+extern void approach_float_us(void *, f32, f32);
 extern void scripted_scene_start(s32);
 extern void level_travel_start(s32);
-extern s32 func_0038E5B8();
+extern s32 request_level_change_us();
 extern void ship_disembark_sequence_start(void);
 extern void ship_boarding_sequence_start(void);
 extern void vendor_open(s32);
 extern void game_mode_handler_enter(s32, s32);
 extern void weapon_upgrade_setup_us(void);
-extern void func_003ADC70(s32);
+extern void card_screen_open_us(s32);
 extern void func_L01_00420320_00456C70(void);
 
-/* game_mode_apply: leaves the old game mode (`game_mode_current_us`) for the one asked for (`game_mode_requested_us`). */
-/* game_mode_apply */
+/*
+ * game_mode_apply Leaves the old game mode (`game_mode_current_us`) for the one asked for
+ * (`game_mode_requested_us`).
+ */
 void game_mode_apply_us(void) {
     s32 prev;
     s32 next;
@@ -114,16 +111,16 @@ void game_mode_apply_us(void) {
         overlay_screen_close();
         break;
     case 1:
-        func_003A3508();
+        finish_movie_playback_us();
         camera_half_fov_tangent_us[0] = 0.62f;
-        func_0037E568(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
-        func_003830E8();
+        camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        view_projection_setup_us();
         break;
     case 2:
-        scripted_scene_end();
+        scripted_scene_end_us();
         camera_half_fov_tangent_us[0] = 0.62f;
-        func_0037E568(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
-        func_003830E8();
+        camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        view_projection_setup_us();
         break;
     case 6:
         if (game_mode_requested_arg_us != 4) {
@@ -163,30 +160,30 @@ void game_mode_apply_us(void) {
         break;
     case 1:
         stay = 0;
-        func_003A3368(game_mode_requested_arg2_us);
+        queue_movie_us(game_mode_requested_arg2_us);
         break;
     case 2:
         if (game_mode_current_us - 1 >= 2U) {
-            if (playing_scene_us.h5E == 0) {
-                playing_scene_us.h5E = 1;
+            if (playing_scene_us.music_paused == 0) {
+                playing_scene_us.music_paused = 1;
                 if (screen_fade_level_us[0] > scene_start_fade_level_us) {
                     scene_start_fade_level_us = screen_fade_level_us[0];
                 }
                 music_Pause(0);
-                func_0039D6C8(0);
+                disc_read_update_us(0);
                 if (scene_start_fade_level_us < 0.25f) {
-                    s32 idx = func_003A3220(game_mode_requested_arg_us);
+                    s32 idx = movie_table_index_us(game_mode_requested_arg_us);
                     if (((LevelWadTable *)disc_toc_us)->levels[idx].size > 0) {
                         if (D_001CCFD4[0] != 0) {
-                            func_0039D6C8(1);
+                            disc_read_update_us(1);
                         }
-                        func_003A3B00();
+                        packet_buffers_set_size_us();
                         dma_packet_buffer_size_veldin_us -= 0x1000;
-                        func_0039D510(D_L01_001EA9CC[0] + dma_packet_buffer_size_veldin_us, ((LevelWadTable *)disc_toc_us)->levels[idx].sector + ((LevelWadTable *)disc_toc_us)->base, 1);
+                        disc_read_start_us(D_L01_001EA9CC[0] + dma_packet_buffer_size_veldin_us, ((LevelWadTable *)disc_toc_us)->levels[idx].sector + ((LevelWadTable *)disc_toc_us)->base, 1);
                     }
                 }
             }
-            func_003BEBF8(&scene_start_fade_level_us, 1.1f, 0.050000004f);
+            approach_float_us(&scene_start_fade_level_us, 1.1f, 0.050000004f);
             screen_fade_level_us[0] = scene_start_fade_level_us;
             if (1.0f < scene_start_fade_level_us) {
                 screen_fade_level_us[0] = 1.0f;
@@ -213,7 +210,7 @@ void game_mode_apply_us(void) {
             level_travel_start(6);
             ship_sequence_level19_popup_queued_us = 0;
         } else if (game_mode_requested_arg_us == 5) {
-            func_0038E5B8(game_mode_requested_arg2_us, 1);
+            request_level_change_us(game_mode_requested_arg2_us, 1);
         } else if (game_mode_requested_arg_us == 6) {
             ship_disembark_sequence_start();
         } else if (game_mode_requested_arg_us == 3) {
@@ -245,7 +242,7 @@ void game_mode_apply_us(void) {
         weapon_upgrade_setup_us();
         break;
     case 18:
-        func_003ADC70(game_mode_requested_arg_us);
+        card_screen_open_us(game_mode_requested_arg_us);
         break;
     case 9:
         func_L01_00420320_00456C70();

@@ -1,79 +1,46 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_16.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
+#include "structs/gameplay_types.h"
 
-/* NTSC-U counterpart of func_L16_0035C1C0 (src/levels/16_kerwan/L16_0035C1C0.c) */
 /* localdecomp:start func_L16_0035B6C0 */
-typedef int TI_0035C1C0 __attribute__((mode(TI)));
 
 typedef struct ClockVars {
     s32 hour;
     s32 sec;
     s32 min;
     s32 timer;
-    struct ClockMoby *minHand;
-    struct ClockMoby *hourHand;
+    ClockMoby *minHand;
+    ClockMoby *hourHand;
     s32 sound;
     s32 pad1C;
     s32 chimes;
-    s32 i24;
-    s32 i28;
+    s32 unk_24;
+    s32 unk_28;
 } ClockVars;
 
-typedef struct ClockMobyClass {
-    u8 pad0[0x10];
-    s32 i10;
-    u8 pad14[0x30];
-    u16 h44;
-} ClockMobyClass;
-
-typedef struct ClockThreeOclockVars {
-    u8 pad0[0x38];
-    s32 i38;
-} ClockThreeOclockVars;
-
-typedef struct ClockMoby {
-    u8 pad0[0x10];
-    TI_0035C1C0 q10;
-    u8 b20;
-    u8 pad21[3];
-    ClockMobyClass *p24;
-    u8 pad28[8];
-    u8 b30;
-    u8 b31;
-    u16 h32;
-    u16 h34;
-    u8 pad36[2];
-    long d38;
-    u8 pad40[0x28];
-    void *p68;
-    u8 pad6C[0x2A];
-    u16 h96;
-    s32 i98;
-    u8 pad9C[0x24];
-    TI_0035C1C0 qC0;
-    u8 padD0[0x20];
-    union {
-        TI_0035C1C0 q;
-        f32 f[4];
-    } rF0;
-} ClockMoby;
 
 extern u8 *D_L16_001E015C_0035B6C0;
 extern void boot_sce_cd_read_clock(void *);
 extern void sce_scf_get_local_time_from_rtc(void *);
-extern ClockMoby *func_003BCFB0(s32, s32);
-extern void func_00388BD0(void *, void *);
+extern ClockMoby *moby_spawn_us(s32, s32);
+extern void mat3_from_euler_vu0_us(void *, void *);
 extern f32 fast_fmod(f32, f32);
-extern f32 func_00389380(f32, f32);
-extern void func_003C26C8(void *);
-extern s32 func_00388398(void *);
+extern f32 angle_add_us(f32, f32);
+extern void moby_update_bounds_us(void *);
+extern s32 timer_tick_us(void *);
 extern s32 sound_slot_active_for_moby(void *, s32);
 extern s32 level_l01_sound_play(s32, s32, void *, s32);
 extern void moby_sounds_stop(void *, s32);
 
+/*
+ * Update of a clock: reads the console's time once, then ticks every 60 frames, turns the three
+ * hands, shows or hides a moby on even hours, sets a flag at three and chimes the hour.
+ */
 void clock_update_us(ClockMoby *m) {
-    ClockVars *p = m->p68;
+    ClockVars *p = m->pvars;
     u8 clock[8];
     ClockMoby *o;
     f32 hf;
@@ -84,47 +51,47 @@ void clock_update_us(ClockMoby *m) {
     s32 k;
     f32 hh;
 
-    if (m->b20 == 0) {
-        m->h96 = 0;
-        m->b20 = 1;
-        m->b30 = 0xFF;
-        m->h32 = 0x320;
+    if (m->state == 0) {
+        m->counter = 0;
+        m->state = 1;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0x320;
         p->timer = 0;
         p->chimes = 0;
         boot_sce_cd_read_clock(clock);
         sce_scf_get_local_time_from_rtc(clock);
-        p->minHand = func_003BCFB0(0xE9F, 0x80);
+        p->minHand = moby_spawn_us(0xE9F, 0x80);
         if (p->minHand != 0) {
-            p->minHand->b30 = 0xFF;
-            p->minHand->h32 = 0x320;
-            p->minHand->b31 = 1;
-            p->minHand->b20 = 0;
-            p->minHand->d38 = m->d38;
-            p->minHand->q10 = m->q10;
-            p->minHand->rF0.q = m->rF0.q;
-            func_00388BD0(&p->minHand->qC0, &p->minHand->rF0);
+            p->minHand->update_dist = 0xFF;
+            p->minHand->draw_dist = 0x320;
+            p->minHand->in_view = 1;
+            p->minHand->state = 0;
+            p->minHand->light = m->light;
+            p->minHand->position = m->position;
+            p->minHand->rotation.q = m->rotation.q;
+            mat3_from_euler_vu0_us(&p->minHand->matrix, &p->minHand->rotation);
         }
-        p->hourHand = func_003BCFB0(0xEA0, 0x80);
+        p->hourHand = moby_spawn_us(0xEA0, 0x80);
         if (p->hourHand != 0) {
-            p->hourHand->b30 = 0xFF;
-            p->hourHand->h32 = 0x320;
-            p->hourHand->b31 = 1;
-            p->hourHand->b20 = 0;
-            p->hourHand->d38 = m->d38;
-            p->hourHand->q10 = m->q10;
-            p->hourHand->rF0.q = m->rF0.q;
-            func_00388BD0(&p->hourHand->qC0, &p->hourHand->rF0);
+            p->hourHand->update_dist = 0xFF;
+            p->hourHand->draw_dist = 0x320;
+            p->hourHand->in_view = 1;
+            p->hourHand->state = 0;
+            p->hourHand->light = m->light;
+            p->hourHand->position = m->position;
+            p->hourHand->rotation.q = m->rotation.q;
+            mat3_from_euler_vu0_us(&p->hourHand->matrix, &p->hourHand->rotation);
         }
-        o = func_003BCFB0(0xEA1, 0x80);
+        o = moby_spawn_us(0xEA1, 0x80);
         if (o != 0) {
-            o->b30 = 0xFF;
-            o->h32 = 0x320;
-            o->b31 = 1;
-            o->b20 = 0;
-            o->d38 = m->d38;
-            o->q10 = m->q10;
-            o->rF0.q = m->rF0.q;
-            func_00388BD0(&o->qC0, &p->hourHand->rF0);
+            o->update_dist = 0xFF;
+            o->draw_dist = 0x320;
+            o->in_view = 1;
+            o->state = 0;
+            o->light = m->light;
+            o->position = m->position;
+            o->rotation.q = m->rotation.q;
+            mat3_from_euler_vu0_us(&o->matrix, &p->hourHand->rotation);
         }
         p->hour = clock[3];
         p->min = clock[2];
@@ -137,7 +104,7 @@ void clock_update_us(ClockMoby *m) {
         p->hour = hr;
     }
 
-    if (m->b20 == 1 && m->h96 == 60) {
+    if (m->state == 1 && m->counter == 60) {
         p->sec++;
         if (p->sec >= 60) {
             p->sec = 0;
@@ -157,35 +124,35 @@ void clock_update_us(ClockMoby *m) {
         }
         k = (s32)hf;
         if (k == 0 || k == 2 || k == 4 || k == 6 || k == 8 || k == 10 || k == 12) {
-            if (p->i28 != -1) {
-                u8 *b = D_L16_001E015C_0035B6C0 + (p->i28 << 8);
+            if (p->unk_28 != -1) {
+                u8 *b = D_L16_001E015C_0035B6C0 + (p->unk_28 << 8);
                 ClockMoby *e = (ClockMoby *)b;
-                e->h34 &= 0xFFBE;
-                e->h34 |= e->p24->h44 & 0x1000;
-                e->i98 = e->p24->i10;
-                e->h34 &= ~2;
+                e->mode_flags &= 0xFFBE;
+                e->mode_flags |= e->pclass->unk_44 & 0x1000;
+                e->collision = e->pclass->collision;
+                e->mode_flags &= ~2;
             }
         } else {
-            if (p->i28 != -1) {
-                ClockMoby *e = (ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->i28 << 8));
-                e->i98 = 0;
-                e->h34 = (e->h34 | 0x41) & 0xEFFF;
+            if (p->unk_28 != -1) {
+                ClockMoby *e = (ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->unk_28 << 8));
+                e->collision = 0;
+                e->mode_flags = (e->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(e, 1);
-                e->h34 |= 2;
+                e->mode_flags |= 2;
             }
         }
         if (h == 3) {
-            if (p->i24 != -1) {
-                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->i24 << 8)))->p68;
-                if (q->i38 == 0) {
-                    q->i38 = 1;
+            if (p->unk_24 != -1) {
+                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->unk_24 << 8)))->pvars;
+                if (q->unk_38 == 0) {
+                    q->unk_38 = 1;
                 }
             }
         } else {
-            if (p->i24 != -1) {
-                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->i24 << 8)))->p68;
-                if (q->i38 != 0) {
-                    q->i38 = 0;
+            if (p->unk_24 != -1) {
+                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->unk_24 << 8)))->pvars;
+                if (q->unk_38 != 0) {
+                    q->unk_38 = 0;
                 }
             }
         }
@@ -194,27 +161,27 @@ void clock_update_us(ClockMoby *m) {
             p->chimes = (s32)hf;
             p->timer = 10;
         }
-        m->h96 = 0;
+        m->counter = 0;
     }
 
-    m->rF0.f[0] = func_00389380(0.0f, (f32)(p->sec * 6) * 0.017453292f);
-    func_00388BD0(&m->qC0, &m->rF0);
-    p->minHand->rF0.f[0] = func_00389380(0.0f, ((f32)p->min * 6.0f + (f32)p->sec * 0.1f) * 0.017453292f);
-    func_00388BD0(&p->minHand->qC0, &p->minHand->rF0);
-    func_003C26C8(p->minHand);
+    m->rotation.f[0] = angle_add_us(0.0f, (f32)(p->sec * 6) * 0.017453292f);
+    mat3_from_euler_vu0_us(&m->matrix, &m->rotation);
+    p->minHand->rotation.f[0] = angle_add_us(0.0f, ((f32)p->min * 6.0f + (f32)p->sec * 0.1f) * 0.017453292f);
+    mat3_from_euler_vu0_us(&p->minHand->matrix, &p->minHand->rotation);
+    moby_update_bounds_us(p->minHand);
     hh = (f32)p->hour;
     if (hh > 12.0f) {
         hh -= 12.0f;
     }
     hh *= 30.0f;
     hh += (f32)p->min * 0.5f;
-    p->hourHand->rF0.f[0] = func_00389380(0.0f, hh * 0.017453292f);
-    func_00388BD0(&p->hourHand->qC0, &p->hourHand->rF0);
-    func_003C26C8(p->hourHand);
-    if (m->h96 < 0xFFFF) {
-        m->h96++;
+    p->hourHand->rotation.f[0] = angle_add_us(0.0f, hh * 0.017453292f);
+    mat3_from_euler_vu0_us(&p->hourHand->matrix, &p->hourHand->rotation);
+    moby_update_bounds_us(p->hourHand);
+    if (m->counter < 0xFFFF) {
+        m->counter++;
     }
-    if (func_00388398(&p->timer) && p->chimes != 0 && !sound_slot_active_for_moby(m, p->sound)) {
+    if (timer_tick_us(&p->timer) && p->chimes != 0 && !sound_slot_active_for_moby(m, p->sound)) {
         p->sound = -1;
         level_l01_sound_play(0x11, 0x21, m, 0);
         p->timer = 120;

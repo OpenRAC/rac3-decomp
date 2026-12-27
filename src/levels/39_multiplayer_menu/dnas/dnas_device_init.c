@@ -12,8 +12,10 @@ extern s32 dnas_bind_driver(void);
 extern void dnas_seed_from_clock(void);
 extern s32 dnas_device_initialized;
 
-/* dnas_device_init: Initialize the device layer with input, bind its driver and seed the random
- * generator. Return zero or a negative status. */
+/*
+ * Initialize the device layer with input, bind its driver and seed the random generator. Return
+ * zero or a negative status.
+ */
 s32 dnas_device_init(s32 input) {
     s32 ret = -1;
 
@@ -41,15 +43,11 @@ s32 dnas_device_init(s32 input) {
 /* localdecomp:start func_L39_004CCD18 */
 #include "dnas.h"
 
-extern void dnas_block_driver_2(s32, s32, s32, u32);
-extern s32 _sce_dnas_malloc_init(void);
-extern s32 dnas_validate_input(s32);
-extern s32 dnas_bind_driver(void);
-extern void dnas_seed_from_clock(void);
-extern s32 dnas_device_initialized;
 
-/* dnas_device_init_buffer: Initialize the device service from the caller's input buffer. Return
- * zero once the driver and clock are ready or a negative error. */
+/*
+ * Initialize the device service from the caller's input buffer. Return zero once the driver and
+ * clock are ready or a negative error.
+ */
 s32 dnas_device_init_buffer(s32 input) {
     s32 ret = -1;
 

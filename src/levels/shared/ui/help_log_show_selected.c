@@ -5,80 +5,13 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/help_log_show_selected.h"
+#include "structs/moby.h"
+#include "structs/globals_save.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    u8 pad0[0x34];
-    u16 f34;
-    u8 pad36[0xB2 - 0x36];
-    s16 fB2;
-    u8 padB4[0x100 - 0xB4];
-} GameModeHandlerLeaveMoby;
-
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x4B90 - 0x4958];
-    u8 f4B90[1];
-    u8 pad2[0x6D28 - 0x4B91];
-    u8 fX[1];
-} MenuDiscTableView;
-typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 pad[3];
-} Ent_0049AB20;
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u8 f14;
-    u8 pad[3];
-} S_2EC7A8;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
-typedef struct {
-    s32 v[12][3];
-} OptionsButtonLabels;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    u8 x14;
-    u8 pad[3];
-} UnlockMenuRow;
-typedef struct {
-    s32 offset;
-    s32 data;
-    u16 size;
-    s16 kind;
-    s16 arg1;
-    s16 arg0;
-} GuiLayoutEntry;
-typedef struct {
-    s32 count;
-    GuiLayoutEntry entries[1];
-} GuiLayoutTable;
-
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    u8 fC;
-    u8 pad[11];
-} S_2EC760_0049E648;
 
 /* localdecomp:start func_L01_004A28C8 */
-typedef struct {
-    u8 pad0[0xE];
-    s16 fE;
-} HelpMessage;
 extern s32 help_log_message_count;
 __asm__(".extern D_L01_001D96C0, 4");
 extern s32 help_log_selected_message;
@@ -95,7 +28,7 @@ extern f32 help_log_picture_width;
 __asm__(".extern D_L01_001E0D24, 4");
 extern f32 gui_screen_width_l01;
 extern u16 help_history[];
-extern HelpMessage *const help_table;
+extern struct HelpTable *const help_table;
 extern void font_select(s32);
 extern s32 list_widget_get(s32);
 extern s32 list_widget_selected_row(s32);
@@ -140,11 +73,11 @@ void help_log_show_selected(void) {
                     D_L01_001E0D28 = 1;
                     help_log_picture_width = 65.0f / gui_screen_width_l01;
                 }
-                if ((*(HelpMessage **)&help_table)[text_find(help_history[help_log_selected_message])].fE == 0x1DC
-                    || (*(HelpMessage **)&help_table)[text_find(help_history[help_log_selected_message])].fE == 0xB0E
-                    || (*(HelpMessage **)&help_table)[text_find(help_history[help_log_selected_message])].fE == 0x150E
-                    || (*(HelpMessage **)&help_table)[text_find(help_history[help_log_selected_message])].fE == 0x166A
-                    || (*(HelpMessage **)&help_table)[text_find(help_history[help_log_selected_message])].fE == 0x1736) {
+                if ((*(struct HelpTable **)&help_table)[text_find(help_history[help_log_selected_message])].icon == 0x1DC
+                    || (*(struct HelpTable **)&help_table)[text_find(help_history[help_log_selected_message])].icon == 0xB0E
+                    || (*(struct HelpTable **)&help_table)[text_find(help_history[help_log_selected_message])].icon == 0x150E
+                    || (*(struct HelpTable **)&help_table)[text_find(help_history[help_log_selected_message])].icon == 0x166A
+                    || (help_table)[text_find(help_history[help_log_selected_message])].icon == 0x1736) {
                     gui_element_set_position(0x580003, help_log_picture_width * 0.5f + 0.500369f, 0.337772f);
                     gui_element_set_size(0x580003, 0.775758f - help_log_picture_width, 0.356964f);
                 } else {
@@ -164,7 +97,6 @@ void help_log_show_selected(void) {
 
 /* localdecomp:start func_L01_004A2BE0 */
 __asm__(".extern D_L01_001D96C0, 4");
-typedef struct { s32 buffer_size; s32 cell_buffer; s32 parent_id; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_spacing; f32 column_x[4]; f32 a34[4]; f32 a44[4]; } HelpLogListDesc;
 extern s32 help_log_cell_buffer;
 __asm__(".extern D_L01_001D96EC, 4");
 extern f32 help_log_list_top_y;
@@ -174,7 +106,7 @@ __asm__(".extern D_L01_001D9718, 4");
 extern char D_L01_001D9720[];
 extern s32 font_current_index;
 __asm__(".extern D_001D55E8, 16");
-extern void *func_0011A264(void *, s32, s32);
+extern void *mem_set(void *, s32, s32);
 extern s32 libc_sprintf(char *, char *, ...);
 extern s32 list_widget_setup();
 extern void list_widget_set_highlight(void *, f32, f32, f32, f32, f32, s32);
@@ -188,11 +120,11 @@ extern void text_fit_width(s32, u8 *, f32, f32);
    message text shortened to fit. Does nothing when none have been seen. */
 void help_log_list_create(void) {
     u8 line_text[0x40];
-    HelpLogListDesc desc;
+    OptionsListDesc desc;
     s32 i;
     s32 message_count;
     s32 saved_font;
-    func_0011A264(line_text, 0, 0x40);
+    mem_set(line_text, 0, 0x40);
     help_log_message_count = 0;
     for (i = 0; i < 0x190; i++) {
         if (help_history[i] != 0) {
@@ -216,14 +148,14 @@ void help_log_list_create(void) {
     desc.column_x[1] = 1.0f;
     desc.column_x[2] = 1.0f;
     desc.column_x[3] = 1.0f;
-    desc.a34[0] = 0.79520601f;
-    desc.a34[1] = 0.0f;
-    desc.a34[2] = 0.0f;
-    desc.a34[3] = 0.0f;
-    desc.a44[0] = 0.0f;
-    desc.a44[1] = 0.0f;
-    desc.a44[2] = 0.0f;
-    desc.a44[3] = 0.0f;
+    desc.unk_34[0] = 0.79520601f;
+    desc.unk_34[1] = 0.0f;
+    desc.unk_34[2] = 0.0f;
+    desc.unk_34[3] = 0.0f;
+    desc.unk_44[0] = 0.0f;
+    desc.unk_44[1] = 0.0f;
+    desc.unk_44[2] = 0.0f;
+    desc.unk_44[3] = 0.0f;
     list_widget_setup(list_widget_get(0), &desc);
     list_widget_set_highlight(list_widget_get(0), 0.5f, 0.816536009f, 0.0450000018f, 0.0425000004f, 0.349999994f, 0);
     list_widget_set_rect(list_widget_get(0), 0.500369012f, 0.700703025f, 0.816536009f, 0.312705994f);
@@ -232,30 +164,32 @@ void help_log_list_create(void) {
     saved_font = font_current_index;
     font_select(1);
     for (i = 0; i < help_log_message_count; i++) {
-        text_fit_width(help_history[i], line_text, desc.text_scale, desc.a34[0] - 0.00999999978f);
-        libc_sprintf((char *)list_widget_cell(list_widget_get(0), 0, help_log_message_count - i - 1), D_L01_001D9720, (char *)line_text);
+        text_fit_width(help_history[i], line_text, desc.text_scale, desc.unk_34[0] - 0.00999999978f);
+        libc_sprintf((char *)list_widget_cell(list_widget_get(0), 0, help_log_message_count - i - 1), D_L01_001D9720, line_text);
     }
     font_select(saved_font);
 }
 /* localdecomp:end func_L01_004A2BE0 */
 
 /* localdecomp:start func_L01_004A2E88 */
-typedef struct { s32 a, b; } HelpTextDiscEntry;
-typedef struct { u8 p0[0x6188]; s32 a, b; } RowB_004A2E88;
-typedef struct { u8 p0[0x4954]; s32 f4954; u8 p1[0x6188 - 0x4958]; HelpTextDiscEntry f6188[1]; } HelpLogDiscToc;
-typedef struct { u8 p0[0x2C]; s32 f2C; } HelpState;
+typedef struct {
+    /* 0x0000 */ u8 unk_00[0x4954];
+    /* 0x4954 */ s32 unk_4954;
+    /* 0x4958 */ u8 p1[0x6188 - 0x4958];
+    /* 0x6188 */ struct DiscTocUnk6188 unk_6188[1];
+} HelpLogDiscToc;
 extern s32 help_log_load_state;
 __asm__(".extern D_L01_001D96F0, 4");
 extern u32 *help_log_text_buffer;
 __asm__(".extern D_L01_001D96E8, 4");
-extern HelpMessage *help_log_saved_text_table;
+extern struct HelpTable *help_log_saved_text_table;
 __asm__(".extern D_L01_001D96CC, 4");
 extern s32 help_log_saved_text_count;
 __asm__(".extern D_L01_001D96D0, 4");
 extern s16 disc_read_state[];
 extern u8 movie_language[];
 extern HelpLogDiscToc disc_toc;
-extern HelpState help_state;
+extern struct HelpState help_state;
 extern s32 disc_read(u32 *, s32, s32);
 extern void help_log_build(void);
 
@@ -275,7 +209,7 @@ s32 help_log_load_step(void) {
             return 1;
         }
         {
-            next_step = disc_read(help_log_text_buffer, disc_toc.f6188[movie_language[0]].a + disc_toc.f4954, disc_toc.f6188[movie_language[0]].b);
+            next_step = disc_read(help_log_text_buffer, disc_toc.unk_6188[movie_language[0]].unk_00 + disc_toc.unk_4954, disc_toc.unk_6188[movie_language[0]].count);
             if (next_step != 0) {
                 next_step = 1;
             } else {
@@ -290,11 +224,11 @@ s32 help_log_load_step(void) {
         table = help_log_text_buffer;
         entry_count = *table >> 4;
         help_log_saved_text_table = help_table;
-        help_log_saved_text_count = help_state.f2C;
-        *(HelpMessage **)&help_table = (HelpMessage *)table;
-        help_state.f2C = entry_count;
+        help_log_saved_text_count = help_state.count;
+        *(struct HelpTable **)&help_table = (struct HelpTable *)table;
+        help_state.count = entry_count;
         words = table;
-        for (i = 0; i < help_state.f2C; i++) {
+        for (i = 0; i < help_state.count; i++) {
             words[i * 4] += (u32)help_table;
         }
         next_step = 2;
@@ -328,7 +262,7 @@ extern void help_log_layout_build(void *);
 extern s32 font_string_width(s32, s32, f32);
 extern f32 lerp(f32, f32, f32);
 extern void gui_frame_build(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern s32 func_L01_00516B90(s32, s32, s32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
 extern s32 gui_element_set_text_scale(s32, f32);
 extern s32 gui_element_set_shadow_enabled(s32, s32);
 extern s32 gui_element_set_shadow_offset(s32, f32, f32);
@@ -376,10 +310,10 @@ void help_log_build(void) {
         gui_element_set_size(0xD0005, title_scale, title_scale);
     }
     help_log_layout_build(help_log_layout);
-    gui_element_set_text(0x580004, (void *)text_get(0x1CF));
+    gui_element_set_text(0x580004, text_get(0x1CF));
     gui_element_set_text(0x580005, help_log_number_text_004A2FC0);
-    func_L01_00516B90(0x580004, 3, 3);
-    func_L01_00516B90(0x580005, 3, 3);
+    gui_element_set_flags_level(0x580004, 3, 3);
+    gui_element_set_flags_level(0x580005, 3, 3);
     gui_element_set_text_scale(0x580003, 1.0f);
     gui_element_set_shadow_enabled(0x580003, 1);
     gui_element_set_shadow_offset(0x580003, 2.0f / gui_screen_width_l01, 2.0f / gui_screen_height_l01);
@@ -391,6 +325,6 @@ void help_log_build(void) {
     help_log_list_create();
     newest = help_log_message_count - 1;
     help_log_selected_message = newest;
-    gui_element_set_text(0x580003, (void *)text_get(help_history[newest]));
+    gui_element_set_text(0x580003, text_get(help_history[newest]));
 }
 /* localdecomp:end func_L01_004A2FC0 */

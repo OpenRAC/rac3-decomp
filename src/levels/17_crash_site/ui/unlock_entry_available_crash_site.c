@@ -2,11 +2,11 @@
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_17.h"
 #include "names/levels/shared.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L17_003F53F8 */
-typedef struct { int id; int flag_index; } UnlockFlagRow;
 extern int challenge_mode_active(int, int);
-extern UnlockFlagRow unlock_flag_rows_crash_site[];
+extern struct UnlockFlagRows unlock_flag_rows_crash_site[];
 extern unsigned char tyhrranosis_boss_defeated_flag[];
 extern unsigned char level_visited[] __attribute__((section(".sdata")));
 

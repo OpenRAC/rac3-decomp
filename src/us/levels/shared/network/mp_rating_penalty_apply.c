@@ -1,21 +1,25 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
+#include "structs/mp_hero.h"
+#include "structs/ui_types.h"
 
-/* NTSC-U counterpart of func_L39_00672248 (src/levels/shared/L39_00672248.c) */
 /* localdecomp:start func_L39_0066F8F8 */
-typedef struct { u8 p0[0x1A14]; u8 b1A14; u8 p1A15[0xB33]; s32 w2548; u8 p254C[0xC]; s32 *w2558; } MpRatingPlayer;
-typedef struct { u8 p0[0x88]; f32 f88[8]; u8 pA8[0x14]; u8 bBC; u8 bBD; } MpRatingNetState;
-extern MpRatingNetState mp_network_state_us;
-extern MpRatingPlayer *mp_player_objects_us[] __attribute__((section(".sdata")));
+extern struct MpNetworkState mp_network_state_us;
+extern struct MpHero *mp_player_objects_us[] __attribute__((section(".sdata")));
 extern f32 D_001A6BDC[];
 extern f32 mp_rating_penalty_us[];
 extern u8 *D_L39_002417C0_0066F8F8[] __attribute__((section(".sdata")));
-extern void *func_0011D534(void *, s32, s32);
-extern s32 func_00197640(s32);
-extern void func_001962F8(void);
+extern void *mp_memset_us(void *, s32, s32);
+extern s32 net_rating_index_us(s32);
+extern void net_request_player_report_us(void);
 
-void mp_rating_penalty_apply(void) {
+
+/* Decides once per match whether it counts for ratings (at least two players and two teams, with
+   other conditions) and, if it does, subtracts a penalty from the rating in advance and requests
+   a report, so leaving early keeps the loss. */
+void mp_rating_penalty_apply_us(void) {
     u8 seen[8];
     s32 i;
     s32 j;
@@ -23,25 +27,25 @@ void mp_rating_penalty_apply(void) {
     s32 teams = 0;
     s32 k = 0;
 
-    func_0011D534(seen, 0, 8);
-    mp_network_state_us.bBD = 1;
+    mp_memset_us(seen, 0, 8);
+    mp_network_state_us.unk_BD = 1;
     for (i = 0; i < 8; i++) {
         if (mp_player_objects_us[i] != 0) {
             s32 first;
             s32 second;
-            if (seen[mp_player_objects_us[i]->w2548] == 0) {
-                seen[mp_player_objects_us[i]->w2548] = 1;
+            if (seen[mp_player_objects_us[i]->team] == 0) {
+                seen[mp_player_objects_us[i]->team] = 1;
                 teams++;
             }
             n++;
-            first = *mp_player_objects_us[i]->w2558;
-            second = mp_player_objects_us[i]->w2548;
-            if (mp_player_objects_us[i]->b1A14 != 0) k++;
+            first = *(s32 *)mp_player_objects_us[i]->net_data;
+            second = mp_player_objects_us[i]->team;
+            if (mp_player_objects_us[i]->is_local != 0) k++;
             j = i + 1;
             while (j < 8) {
-                if (mp_player_objects_us[j] != 0 && *mp_player_objects_us[j]->w2558 == first) {
-                    if (mp_player_objects_us[j]->w2548 != second) {
-                        mp_network_state_us.bBD = 0;
+                if (mp_player_objects_us[j] != 0 && *(s32 *)mp_player_objects_us[j]->net_data == first) {
+                    if (mp_player_objects_us[j]->team != second) {
+                        mp_network_state_us.unk_BD = 0;
                         break;
                     }
                 }
@@ -49,13 +53,13 @@ void mp_rating_penalty_apply(void) {
             }
         }
     }
-    if (k >= 2 && D_001A6BDC[0] <= 0.0f) mp_network_state_us.bBD = 0;
-    if (mp_network_state_us.bBD == 0 || n < 2 || teams < 2) mp_network_state_us.bBD = 0;
-    mp_network_state_us.bBC = 1;
-    if (mp_network_state_us.bBD != 0) {
-        s32 r = func_00197640(*(s32 *)(D_L39_002417C0_0066F8F8[0] + 0x180));
-        mp_network_state_us.f88[r] -= mp_rating_penalty_us[0];
-        func_001962F8();
+    if (k >= 2 && D_001A6BDC[0] <= 0.0f) mp_network_state_us.unk_BD = 0;
+    if (mp_network_state_us.unk_BD == 0 || n < 2 || teams < 2) mp_network_state_us.unk_BD = 0;
+    mp_network_state_us.unk_BC = 1;
+    if (mp_network_state_us.unk_BD != 0) {
+        s32 r = net_rating_index_us(((DataView2View2View2View2 *)D_L39_002417C0_0066F8F8[0])->unk_180);
+        mp_network_state_us.rating_a[r] -= mp_rating_penalty_us[0];
+        net_request_player_report_us();
     }
 }
 /* localdecomp:end func_L39_0066F8F8 */

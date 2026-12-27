@@ -1,66 +1,78 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/globals_gameplay.h"
 
-/* NTSC-U counterpart of func_L01_0030A3E8 (src/levels/shared/L01_003068B8.c): the slot at +0x88 is set to 20, not 17 */
+/*
+ * NTSC-U version of `coil_arc_add` in src/levels/shared/gameplay/lava_pools_update.c: the slot at
+ * +0x88 is set to 20, not 17.
+ */
 /* localdecomp:start func_L01_0030A148 */
-typedef struct {
-    u8 pad0[140];
-    s32 a;
-    u8 pad1[16];
-} A_0030A148;
-extern A_0030A148 storm_arcs_us[30];
-extern f32 func_0037E250(f32, f32);
-extern f32 rand_range_signed(f32, f32);
-extern u8 *func_0037E0B8(void *);
+extern struct StormArcs storm_arcs_us[30];
+extern f32 rand_range_us(f32, f32);
+extern f32 rand_range_signed_us(f32, f32);
+extern u8 *moby_damage_record_us(void *);
 extern void moby_gravity_up(u8 *, f32 *, s32);
-extern void func_003886E8(f32 *, f32 *, f32);
-void coil_arc_add_us(u8 *m, u8 *target, s32 value) {
-    u8 *vars=*(u8 **)(m+0x68);
-    u8 *r;
+extern void vec_scale_us(f32 *, f32 *, f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+} CoilArcAddInfo;
+
+/* Takes a free slot among the 30 storm arcs and sends an arc from ball to target, reaching it in
+   duration frames; the end point is raised along the target's up axis by the height in its damage
+   record. */
+void coil_arc_add_us(struct Moby *m, struct Moby *target, s32 value) {
+    struct StormVars *vars=m->pvar;
+    struct CoilArcAddRecord *r;
     u8 *base=(u8 *)storm_arcs_us;
-    u8 *info;
+    CoilArcAddInfo *info;
     f32 tmp[4];
     s32 i;
     for(i=0;i<30;i++) {
-        r=(u8 *)(i*0xa0+(u32)base);
-        if (*(s32 *)(r+0x8c)) continue;
-        *(u8 **)(r+0x8c)=m;
-        ++*(s32 *)(vars+0x54);
-        *(vu0_q *)(r+0x20)=*(vu0_q *)(m+0x10);
-        *(f32 *)(r+0x40)=func_0037E250(-3.1415927f,3.1415927f);
-        *(f32 *)(r+0x44)=func_0037E250(-3.1415927f,3.1415927f);
-        *(f32 *)(r+0x48)=func_0037E250(-3.1415927f,3.1415927f);
-        *(f32 *)(r+0x64)=func_0037E250(-3.1415927f,3.1415927f);
-        *(f32 *)(r+0x68)=func_0037E250(-3.1415927f,3.1415927f);
-        *(f32 *)(r+0x6c)=func_0037E250(-3.1415927f,3.1415927f);
-        *(f32 *)(r+0x4c)=rand_range_signed(0.001f,0.005f);
-        *(f32 *)(r+0x50)=rand_range_signed(0.001f,0.005f);
-        *(f32 *)(r+0x54)=rand_range_signed(0.001f,0.005f);
-        *(f32 *)(r+0x70)=rand_range_signed(0.001f,0.005f);
-        *(f32 *)(r+0x74)=rand_range_signed(0.001f,0.005f);
-        *(f32 *)(r+0x78)=rand_range_signed(0.001f,0.005f);
-        *(f32 *)(r+0x58)=func_0037E250(3.25f,4.75f);
-        *(f32 *)(r+0x5c)=func_0037E250(3.25f,4.75f);
-        *(f32 *)(r+0x60)=func_0037E250(3.25f,4.75f);
-        *(f32 *)(r+0x7c)=func_0037E250(3.25f,4.75f);
-        *(f32 *)(r+0x80)=func_0037E250(3.25f,4.75f);
-        *(f32 *)(r+0x84)=func_0037E250(3.25f,4.75f);
-        *(s32 *)(r+0x94)=value;
-        *(s32 *)(r+0x98)=value;
+        r=(struct CoilArcAddRecord *)(i*0xa0+base);
+        if (r->ball) continue;
+        r->ball=m;
+        ++vars->timer2;
+        r->position=m->position;
+        r->unk_40=rand_range_us(-3.1415927f,3.1415927f);
+        r->unk_44=rand_range_us(-3.1415927f,3.1415927f);
+        r->unk_48=rand_range_us(-3.1415927f,3.1415927f);
+        r->unk_64=rand_range_us(-3.1415927f,3.1415927f);
+        r->unk_68=rand_range_us(-3.1415927f,3.1415927f);
+        r->unk_6C=rand_range_us(-3.1415927f,3.1415927f);
+        r->unk_4C=rand_range_signed_us(0.001f,0.005f);
+        r->unk_50=rand_range_signed_us(0.001f,0.005f);
+        r->unk_54=rand_range_signed_us(0.001f,0.005f);
+        r->unk_70=rand_range_signed_us(0.001f,0.005f);
+        r->unk_74=rand_range_signed_us(0.001f,0.005f);
+        r->unk_78=rand_range_signed_us(0.001f,0.005f);
+        r->unk_58=rand_range_us(3.25f,4.75f);
+        r->unk_5C=rand_range_us(3.25f,4.75f);
+        r->unk_60=rand_range_us(3.25f,4.75f);
+        r->unk_7C=rand_range_us(3.25f,4.75f);
+        r->unk_80=rand_range_us(3.25f,4.75f);
+        r->unk_84=rand_range_us(3.25f,4.75f);
+        r->duration_94=value;
+        r->duration_98=value;
         qzero(r);
-        qzero(r+0x10);
-        *(s32 *)(r+0x88)=20;
-        *(u8 **)(r+0x90)=target;
-        *(s32 *)(r+0x9c)=0;
-        info=func_0037E0B8(target);
+        qzero(&r->unk_10);
+        r->unk_88=20;
+        r->target=target;
+        r->unk_9C=0;
+        info=moby_damage_record_us(target);
         if (info) {
-            moby_gravity_up(target,tmp,1);
-            func_003886E8(tmp,tmp,*(f32 *)(info+0x10));
-            vec_add_ba(r+0x30,tmp,target+0x10);
+            moby_gravity_up((u8 *)target,tmp,1);
+            vec_scale_us(tmp,tmp,info->unk_10);
+            vec_add_ba(&r->position2,tmp,(u8 *)target+0x10);
         } else {
-            *(vu0_q *)(r+0x30)=*(vu0_q *)(target+0x10);
+            r->position2=target->position;
         }
         break;
     }

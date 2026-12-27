@@ -1,73 +1,73 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
 
-/* NTSC-U counterpart of func_L01_00466290 (src/levels/shared/L01_00465878.c) */
 #include "vu0.h"
-extern s32 func_003883C8(u8 *);
-#include "vu0.h"
+extern s32 timer_tick_short_us(s16 *);
 
 /* localdecomp:start func_L01_00462CD8 */
-#include "vu0.h"
-void particle_update_homing_flicker_us(u8 *self)
+void particle_update_homing_flicker_us(Particle *particle)
 {
-    extern f32 func_00388978(f32);
-    extern f32 func_00388960(f32);
-    extern void func_003888F0(void *, void *, void *);
-    extern void func_003BDA38(void *, s32, void *);
-    extern void func_00388830(void *, void *, f32);
-    extern f32 func_00389380(f32, f32);
+    extern f32 fast_sin_us(f32);
+    extern f32 fast_cos_us(f32);
+    extern void vec4_transform_us(void *, void *, void *);
+    extern void moby_point_position_us(void *, s32, void *);
+    extern void vec_set_length_us(void *, void *, f32);
+    extern f32 angle_add_us(f32, f32);
     extern f32 vec_local_axis_offset(void *, void *, void *, s32);
-    extern s32 func_003883C8(u8 *);
-    extern void func_003C7CE0(u8 *);
+    extern s32 timer_tick_short_us(s16 *);
+    extern void particle_free_us(Particle *);
     vu0_v4 target, local, delta;
     vu0_q matrix[4];
-    u8 *state = self + 0x20;
+    HomingFlickerData *data = &particle->data.homing_flicker;
     f32 f;
-    if (*(f32 *)(state + 0x10) != 0.0f) {
-        u8 *source = *(u8 **)state;
-        u8 *position = self + 0x10;
-        matrix[0] = *(vu0_q *)source;
-        matrix[1] = *(vu0_q *)(source + 0x10);
-        matrix[2] = *(vu0_q *)(source + 0x20);
-        local.y = func_00388978(*(f32 *)(state + 0x14)) * *(f32 *)(state + 0x10);
-        local.z = func_00388960(*(f32 *)(state + 0x14)) * *(f32 *)(state + 0x10);
+    if (data->radius != 0.0f) {
+        vu0_v4 *source = data->axes;
+        vu0_v4 *position = &particle->position;
+        matrix[0] = *(vu0_q *)&source[0];
+        matrix[1] = *(vu0_q *)&source[1];
+        matrix[2] = *(vu0_q *)&source[2];
+        local.y = fast_sin_us(data->angle) * data->radius;
+        local.z = fast_cos_us(data->angle) * data->radius;
         local.x = 0.0f;
         local.w = 0.0f;
-        func_003888F0(&delta, &local, matrix);
+        vec4_transform_us(&delta, &local, matrix);
         vec_sub_ba(position, position, &delta);
-        *(f32 *)(state + 0x1C) += 0.060010001f;
-        func_003BDA38(*(void **)(state + 0x18), 0, &target);
+        data->speed += 0.060010001f;
+        moby_point_position_us(data->moby, 0, &target);
         vec_sub_ab(&local, &target, position);
-        func_00388830(&local, &local, *(f32 *)(state + 0x1C));
+        vec_set_length_us(&local, &local, data->speed);
         vec_add_ba(position, position, &local);
-        *(f32 *)(state + 0x14) = func_00389380(*(f32 *)(state + 0x14), 0.5235988f);
-        *(f32 *)(state + 0x10) *= 0.9f;
-        local.y = func_00388978(*(f32 *)(state + 0x14)) * *(f32 *)(state + 0x10);
-        local.z = func_00388960(*(f32 *)(state + 0x14)) * *(f32 *)(state + 0x10);
+        data->angle = angle_add_us(data->angle, 0.5235988f);
+        data->radius *= 0.9f;
+        local.y = fast_sin_us(data->angle) * data->radius;
+        local.z = fast_cos_us(data->angle) * data->radius;
         local.x = 0.0f;
         local.w = 0.0f;
-        func_003888F0(&delta, &local, matrix);
+        vec4_transform_us(&delta, &local, matrix);
         vec_add_ab(position, position, &delta);
-        if (vec_local_axis_offset(&target, *(u8 **)(state + 0x18) + 0xC0, position, 1) > 0.0f) {
-            func_003C7CE0(self);
+        if (vec_local_axis_offset(&target, &data->moby->matrix[0].x, position, 1) > 0.0f) {
+            particle_free_us(particle);
             return;
         }
     }
-    *(f32 *)(state + 4) += *(f32 *)(state + 0xC) * 0.011f;
-    if (*(f32 *)(state + 4) <= 0.0f || func_003883C8(self + 0xA)) {
-        func_003C7CE0(self);
+    data->alpha += data->alpha_step * 0.011f;
+    if (data->alpha <= 0.0f || timer_tick_short_us(&particle->timer)) {
+        particle_free_us(particle);
     } else {
-        f = *(f32 *)(state + 4);
+        f = data->alpha;
         if (f >= 1.0f) {
-            f32 step = -*(f32 *)(state + 0xC);
-            *(f32 *)(state + 0xC) = step;
-            *(f32 *)(state + 4) = f + step * 0.011f;
+            f32 step = -data->alpha_step;
+            data->alpha_step = step;
+            data->alpha = f + step * 0.011f;
         }
-        *(f32 *)(self + 0xC) += -2940.0f;
-        *(u32 *)(self + 4) = (*(u32 *)(self + 4) & 0xFFFFFF) | ((s32)(*(f32 *)(state + 4) * 255.0f) << 24);
-        *(f32 *)(state + 8) += 0.006f;
-        if (*(f32 *)(state + 8) > 1.0f) *(f32 *)(state + 8) -= 1.0f;
-        self[8] = (s32)(*(f32 *)(state + 8) * 255.0f);
+        particle->size += -2940.0f;
+        particle->color = (particle->color & 0xFFFFFF) | ((s32)(data->alpha * 255.0f) << 24);
+        data->spin_phase += 0.006f;
+        if (data->spin_phase > 1.0f) data->spin_phase -= 1.0f;
+        particle->spin = (s32)(data->spin_phase * 255.0f);
     }
 }
 /* localdecomp:end func_L01_00462CD8 */

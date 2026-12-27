@@ -3,19 +3,20 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/hero/hero_morph_end_send_mp.h"
+#include "structs/mp_hero.h"
+#include "structs/globals_weapons.h"
 
 /* localdecomp:start func_L39_00620AF8 */
-typedef struct { u8 pad0[0x1A14]; u8 f1A14; } MorphEndHero;
 extern s32 guber_event_exists_mp(void *, s32);
 extern s32 guber_event_new(void *, s32, s32, s32);
 extern void guber_event_write(s32, void *, s32);
 
 /* For a local hero, queues an end-of-effect event (type 8 when `alternate` is set, else 6)
    carrying two bytes, unless one of that type is already queued. */
-void hero_morph_end_send_mp(MorphEndHero *ratchet, s32 result_a, s32 alternate, s32 result_b) {
+void hero_morph_end_send_mp(struct MpHero *ratchet, s32 result_a, s32 alternate, s32 result_b) {
     u8 byte;
     s32 event;
-    if (ratchet->f1A14 != 0) {
+    if (ratchet->is_local != 0) {
         if (alternate != 0) {
             if (guber_event_exists_mp(ratchet, 8) == 0) {
                 event = guber_event_new(ratchet, 8, 0, 0);
@@ -67,26 +68,19 @@ void mp_class_interfaces_copy(void) {
 /* localdecomp:end func_L39_00620BE8 */
 
 /* localdecomp:start func_L39_00620CF8 */
-typedef struct {
-    u8 pad0[30];
-    s16 h30;
-    u8 pad32[33 - 32];
-    s8 b33;
-    u8 pad34[128 - 34];
-} MpWeaponRow;
 typedef union {
     u8 b[8];
     u32 w[2];
     u16 h[4];
 } HeroAmmoDecodeBuf;
-extern MpWeaponRow mp_weapon_table[];
+extern struct MpWeaponTable mp_weapon_table[];
 extern u8 hero_weapon_bits_decode_table[];
-extern s32 hero_weapon_upgraded_mp(u8 *, s32);
+extern s32 hero_weapon_upgraded_mp(struct MpHero *, s32);
 
 /* Returns the ammo a hero has for item `item` (-1 means the held item), read from its protected
    slot; 1 when the item's table row (the upgraded one if owned) has no ammo limit. */
-s16 hero_ammo_mp(u8 *ratchet, s32 item) {
-    MpWeaponRow *row;
+s16 hero_ammo_mp(struct MpHero *ratchet, s32 item) {
+    struct MpWeaponTable *row;
     HeroAmmoDecodeBuf raw;
     u8 *ammo_slot;
     u8 *slot;
@@ -97,14 +91,14 @@ s16 hero_ammo_mp(u8 *ratchet, s32 item) {
     s32 index, phase, column, j;
 
     if (item == -1) {
-        item = *(s32 *)(ratchet + 0x478);
+        item = ratchet->item_in_hand;
     }
     if (hero_weapon_upgraded_mp(ratchet, item)) {
-        row = &mp_weapon_table[mp_weapon_table[item].b33];
+        row = &mp_weapon_table[mp_weapon_table[item].mp_weapon_index2];
     } else {
         row = &mp_weapon_table[item];
     }
-    if (row->h30 == 0) {
+    if (row->enabled == 0) {
         return 1;
     }
     ammo_slot = (u8 *)(item + (u32)ratchet);

@@ -1,12 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_004DA968 */
 void *CRYPTO_malloc(s32);
 void CRYPTO_free(void *);
 void ERR_put_error(s32, s32, s32, s32, s32);
 s32 bio_init(void *, s32);
-/* bio_new: Allocate a BIO and initialize it with method. Return the BIO or null. */
+/* Allocate a BIO and initialize it with method. Return the BIO or null. */
 void *bio_new(s32 method) {
     void *bio = CRYPTO_malloc(0x48);
     if (bio == 0) {
@@ -36,8 +37,10 @@ typedef struct {
     s32 (*create)(BioInitView_004DA9E8 *);
 } BioInitView2_004DA9E8;
 
-/* bio_init: Initialize target with method and one reference. Allocate extension data and run the
- * method constructor. Return 1 or zero on failure. */
+/*
+ * Initialize target with method and one reference. Allocate extension data and run the method
+ * constructor. Return 1 or zero on failure.
+ */
 s32 bio_init(void *target, s32 method) {
     BioInitView_004DA9E8 *bio = target;
     BioInitView2_004DA9E8 *ops = (BioInitView2_004DA9E8 *)method;
@@ -60,7 +63,7 @@ s32 bio_init(void *target, s32 method) {
     bio->shutdown = 1;
     bio->references = 1;
     extra = CRYPTO_malloc(8);
-    bio->extra = (void *)extra;
+    bio->extra = extra;
     if (extra == 0) {
         return 0;
     }
@@ -77,7 +80,6 @@ s32 bio_init(void *target, s32 method) {
 
 /* localdecomp:start func_L39_004DAAB0 */
 extern char bio_free_lock_source[];
-extern void *crypto_get_globals(void);
 extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern void crypto_free_ex_data(s32, void *, s32);
 
@@ -94,11 +96,13 @@ typedef struct {
     void *extra;
 } BioFreeView2_004DAAB0;
 
-/* bio_free: Drop a reference to bio and run its destruction hooks on final release. Return 1 on
- * success or a callback or failure status. */
+/*
+ * struct CheckpointLiveRecord a reference to bio and run its destruction hooks on final release. Return 1 on success or a
+ * callback or failure status.
+ */
 s32 bio_free(BioFreeView2_004DAAB0 *bio) {
     s32 result;
-    s32 *globals = (s32 *)crypto_get_globals();
+    s32 *globals = crypto_get_globals();
     s32 ex_class = *globals;
 
     if (bio == 0) {
@@ -107,7 +111,7 @@ s32 bio_free(BioFreeView2_004DAAB0 *bio) {
     if (crypto_add_lock(bio->references, -1, 0x12, bio_free_lock_source, 0x7F) > 0) {
         return 1;
     }
-    if (bio->callback != 0 && (result = (s32)bio->callback(bio, 1, 0, 0, 0, 1)) <= 0) {
+    if (bio->callback != 0 && (result = bio->callback(bio, 1, 0, 0, 0, 1)) <= 0) {
         return result;
     }
     if (bio->extra != 0) {
@@ -150,8 +154,10 @@ struct Bio {
     unsigned long bytes_written;
 };
 
-/* BIO_read: Read up to outl bytes into out through bio. Notify callbacks and count successful
- * bytes. Return the result or -2 for an invalid method or state. */
+/*
+ * Read up to outl bytes into out through bio. Notify callbacks and count successful bytes. Return
+ * the result or -2 for an invalid method or state.
+ */
 s32 BIO_read(Bio *bio, char *out, s32 outl) {
     s32 result;
     long (*cb)();
@@ -161,7 +167,7 @@ s32 BIO_read(Bio *bio, char *out, s32 outl) {
         return -2;
     }
     cb = bio->callback;
-    if ((cb != 0) && ((result = (s32)cb(bio, 2, out, outl, 0L, 1L)) <= 0)) {
+    if ((cb != 0) && ((result = cb(bio, 2, out, outl, 0L, 1L)) <= 0)) {
         return result;
     }
     if (!bio->initialized) {
@@ -173,7 +179,7 @@ s32 BIO_read(Bio *bio, char *out, s32 outl) {
         bio->bytes_read += (unsigned long)result;
     }
     if (cb != 0) {
-        result = (s32)cb(bio, 0x82, out, outl, 0L, (long)result);
+        result = cb(bio, 0x82, out, outl, 0L, result);
     }
     return result;
 }
@@ -207,8 +213,10 @@ struct BioWriteView_004DACB0 {
 };
 
 /* OpenSSL's BIO_write (public source), with this build's extra flush and reference checks */
-/* BIO_write: Write inl bytes of in through bio. Notify callbacks, count bytes and flush if
- * requested. Return the result or a negative status. */
+/*
+ * Write inl bytes of in through bio. Notify callbacks, count bytes and flush if requested. Return
+ * the result or a negative status.
+ */
 s32 BIO_write(BioWriteView_004DACB0 *bio, const char *in, s32 inl) {
     s32 result;
     long (*cb)();
@@ -221,7 +229,7 @@ s32 BIO_write(BioWriteView_004DACB0 *bio, const char *in, s32 inl) {
         ERR_put_error(0x20, 0x6A, 0x6F, 0, 0);
         return -2;
     }
-    if ((cb != 0) && ((result = (s32)cb(bio, 3, in, inl, 0L, 1L)) <= 0)) {
+    if ((cb != 0) && ((result = cb(bio, 3, in, inl, 0L, 1L)) <= 0)) {
         return result;
     }
     if (!bio->initialized) {
@@ -243,7 +251,7 @@ s32 BIO_write(BioWriteView_004DACB0 *bio, const char *in, s32 inl) {
         return 0;
     }
     if (cb != 0) {
-        result = (s32)cb(bio, 0x83, in, inl, 0L, (long)result);
+        result = cb(bio, 0x83, in, inl, 0L, result);
     }
     return result;
 }

@@ -9,7 +9,7 @@ extern s32 gui_element_test_flags(void *p, s32 mask);
    if the slot is empty or out of range. */
 s32 gui_slot_get_visible(void *page, s32 slot, u8 *visible_out) {
     if ((u32)slot < 0x23) {
-        if (*(s32 *)(slot * 4 + *(s32 *)page + 0x50) != 0) {
+        if (((s32 *)(*(s32 *)page))[slot + 20] != 0) {
             s32 slot_offset = slot * 4 + 0x50;
             *visible_out = gui_element_test_flags(*(void **)(slot_offset + *(s32 *)page), 1);
             return 1;
@@ -26,7 +26,7 @@ extern void gui_element_set_flags_front(void *p, s32 mask, s32 set);
    out of range. */
 s32 gui_slot_set_visible(void *page, s32 slot, s32 visible) {
     if ((u32)slot < 0x23) {
-        if (*(s32 *)(slot * 4 + *(s32 *)page + 0x50) != 0) {
+        if (((s32 *)(*(s32 *)page))[slot + 20] != 0) {
             s32 slot_offset = slot * 4 + 0x50;
             gui_element_set_flags_front(*(void **)(slot_offset + *(s32 *)page), 1, visible);
             return 1;

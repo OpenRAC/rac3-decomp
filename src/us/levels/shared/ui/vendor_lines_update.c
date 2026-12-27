@@ -1,13 +1,28 @@
 #include "common.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_gameplay.h"
 /* localdecomp:start func_L01_004BE2F8 */
-typedef struct S {char pad[56];int state;char p3c[1800];int active;char p748[40];int skip;int x774;int result;} S;
-typedef struct I {int x0,x4,mode;char pc[8];int ready;char p18[144];int mode2;char pac[8];int ready2;char pb8[164];int count;int x160;int timer;int kind;} I;
-extern S vendor_screen_us;
+typedef struct I {
+    /* 0x000 */ int unk_00;
+    /* 0x004 */ int unk_04;
+    /* 0x008 */ int mode;
+    /* 0x00C */ char pc[8];
+    /* 0x014 */ int ready;
+    /* 0x018 */ char unk_18[144];
+    /* 0x0A8 */ int mode2;
+    /* 0x0AC */ char pac[8];
+    /* 0x0B4 */ int ready2;
+    /* 0x0B8 */ char pb8[164];
+    /* 0x15C */ int count;
+    /* 0x160 */ int unk_160;
+    /* 0x164 */ int timer;
+    /* 0x168 */ int kind;
+} I;
+extern struct VendorScreen vendor_screen_us;
 extern I memory_card_state;
 extern int D_001426A8[];
-extern void vendor_discount_messages(void);
+extern void vendor_discount_messages_us(void);
 extern int popup_close(void);
 extern int vendor_popup_show_us(int);
 extern int vendor_flags_refresh(void);
@@ -16,9 +31,9 @@ extern void vendor_weapon_list(int);
 /* Steps a vendor dialogue state machine (probably the vendor's line sequencer): waits for the
  * speech timer, picks the message id by state and result, plays it, and ends in state 6; calls
  * vendor_weapon_list when needed. */
-void func_L01_004BE2F8(void) {
+void vendor_lines_update_us(void) {
  int next;int message; int result;
- if(!vendor_screen_us.active){vendor_discount_messages();return;}
+ if(!vendor_screen_us.slots[77].item_weapon_row_index){vendor_discount_messages_us();return;}
  switch(vendor_screen_us.state) {
  case 0:case 1:
   if(vendor_screen_us.skip){vendor_screen_us.state=6;break;}
@@ -52,7 +67,7 @@ void func_L01_004BE2F8(void) {
    if(vendor_flags_refresh())vendor_weapon_list(0);
    if(!(D_001426A8[0]&128))vendor_screen_us.state=1;
    else {
-    S *s=&vendor_screen_us;
+    struct VendorScreen *s=&vendor_screen_us;
     if(s->result==0)message=0x1800;
     else if(s->result==1)message=0x17ff;
     else if(s->result>=2)message=0x17fe;

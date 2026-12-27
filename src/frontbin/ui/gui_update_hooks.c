@@ -1,20 +1,27 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/gui_update_hooks.h"
+#include "structs/movie_types.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
 extern void gui_draw_hooks(void);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 typedef s32 (*FN_A9EF0)();
-typedef struct { FN_A9EF0 a; s32 b; } HudGuiUpdateHook;
-typedef struct { u8 pad[0x24DD0]; void (*cb24DD0)(); u8 padA[0x14]; FN_A9EF0 cb24DE8; u8 padB[4]; HudGuiUpdateHook e1[4]; HudGuiUpdateHook e2[3]; } HudGuiUpdateView;
+typedef struct {
+    /* 0x00 */ FN_A9EF0 a;
+    /* 0x04 */ s32 b;
+} HudGuiUpdateHook;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24DD0];
+    /* 0x24DD0 */ void (*cb24DD0)();
+    /* 0x24DD4 */ u8 padA[0x14];
+    /* 0x24DE8 */ FN_A9EF0 cb24DE8;
+    /* 0x24DEC */ u8 padB[4];
+    /* 0x24DF0 */ HudGuiUpdateHook e1[4];
+    /* 0x24E10 */ HudGuiUpdateHook e2[3];
+} HudGuiUpdateView;
 extern HudGuiUpdateView *gui_memory_map_003AF498;
 extern s32 front_gui_hidden;
 extern s32 game_mode;
@@ -22,7 +29,7 @@ extern s32 overlay_state_get();
 extern void gui_update_message_boxes();
 
 /* localdecomp:start func_003AF498 */
-/* from boot_elf's func_003AF850 */
+/* from boot_elf's `gui_update_hooks` */
 /* Per-frame update of the GUI, skipped while `front_gui_hidden` is set. The installed update hooks run
    first and any that returns nonzero suppresses the rest; otherwise the default update callback
    and the message box update run (in mode 4 of `game_mode` only when `overlay_state_get` returns 7). */
@@ -74,15 +81,21 @@ void gui_draw_current_message_box(void) {
 /* localdecomp:end func_003AF628 */
 
 typedef s32 (*FN_AA0B8)();
-typedef struct { s32 a; FN_AA0B8 f; } HudGuiDrawHook;
-typedef struct { u8 pad[0x24DCC]; void (*cb24DCC)(); u8 pad2[0x1C]; FN_AA0B8 cb24DEC; HudGuiDrawHook e1[4]; HudGuiDrawHook e2[3]; } HudGuiDrawView;
+typedef struct {
+    /* 0x00 */ s32 a;
+    /* 0x04 */ FN_AA0B8 f;
+} HudGuiDrawHook;
+typedef struct {
+    /* 0x0000 */ u8 pad[0x24DCC];
+    /* 0x24DCC */ void (*cb24DCC)();
+    /* 0x24DD0 */ u8 pad2[0x1C];
+    /* 0x24DEC */ FN_AA0B8 cb24DEC;
+    /* 0x24DF0 */ HudGuiDrawHook e1[4];
+    /* 0x24E10 */ HudGuiDrawHook e2[3];
+} HudGuiDrawView;
 extern HudGuiDrawView *gui_memory_map_003AF660;
-extern s32 front_gui_hidden;
-extern s32 game_mode;
-typedef struct { u8 p0[0xB0]; f32 fB0; } RenderViewTangentField;
-extern RenderViewTangentField front_render_view[];
+extern struct FrontRenderView front_render_view[];
 extern void screen_dim_update();
-extern s32 overlay_state_get();
 extern void view_projection_setup();
 extern void gui_draw_current_message_box();
 /* localdecomp:start func_003AF660 */
@@ -92,7 +105,7 @@ extern void gui_draw_current_message_box();
 void gui_draw_hooks(void) {
     s32 handled, i, mode;
     HudGuiDrawHook *e;
-    RenderViewTangentField *view;
+    struct FrontRenderView *view;
     f32 saved_fov;
     if (front_gui_hidden == 0) {
         if (gui_memory_map_003AF660 != 0) {
@@ -120,11 +133,11 @@ void gui_draw_hooks(void) {
         if (gui_memory_map_003AF660 != 0) {
             gui_memory_map_003AF660->cb24DCC();
             view = front_render_view;
-            saved_fov = view->fB0;
-            view->fB0 = 0.62f;
+            saved_fov = view->saved_fov;
+            view->saved_fov = 0.62f;
             view_projection_setup();
             gui_draw_current_message_box();
-            view->fB0 = saved_fov;
+            view->saved_fov = saved_fov;
             view_projection_setup();
         }
     }
@@ -133,7 +146,6 @@ void gui_draw_hooks(void) {
 
 LINKER_REMNANT("asm/remnants", func_003AF820);
 
-extern s32 gui_memory_map;
 extern s32 D_0031D050[];
 extern int hud_widgets_update();
 extern void gui_update_hooks();

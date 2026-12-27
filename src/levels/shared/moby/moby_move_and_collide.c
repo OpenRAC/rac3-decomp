@@ -3,12 +3,11 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
+#include "structs/moby.h"
+#include "structs/globals_gameplay.h"
 
-typedef struct {
-    u8 pad[0x10];
-    vu0_v4 pos;
-} CollidingMoby;
 
 /* localdecomp:start func_L40_00482190 */
 #include "vu0.h"
@@ -25,9 +24,12 @@ extern f32 vec_length_xy(void *);
 extern f32 fast_atan2(f32, f32);
 
 
-/* moby_move_and_collide: Moves an object by a movement vector and resolves collisions: a line test ahead of the move, up to 6 sphere pushes (radius, raised by height), and a ground line test below it that lifts it by 0.3 of the gap.
- * Fills the movement with what really happened. flags bit 0 selects the collision mask (flags << 1 & 0x20).
- * @param object the moby (position at +0x10).
+/*
+ * Moves an object by a movement vector and resolves collisions: a line test ahead of the move, up
+ * to 6 sphere pushes (radius, raised by height), and a ground line test below it that lifts it by
+ * 0.3 of the gap. Fills the movement with what really happened. flags bit 0 selects the collision
+ * mask (flags << 1 & 0x20).
+ * @param object the moby (position).
  * @param movement the wanted move; replaced by the real one.
  * @param flags collision flags.
  * @param height the height of the body's centre above its feet.
@@ -35,7 +37,7 @@ extern f32 fast_atan2(f32, f32);
  * @param offset the ground offset of the feet.
  * @return bit 0 hit a wall, bit 1 on the ground, bit 2 on a steep slope.
  */
-s32 moby_move_and_collide(CollidingMoby *object, f32 *movement, s32 flags, f32 height, f32 radius, f32 offset) {
+s32 moby_move_and_collide(struct Moby *object, f32 *movement, s32 flags, f32 height, f32 radius, f32 offset) {
     vu0_v4 previous;
     vu0_v4 from;
     vu0_v4 to;
@@ -44,49 +46,49 @@ s32 moby_move_and_collide(CollidingMoby *object, f32 *movement, s32 flags, f32 h
     s32 result = 0;
     s32 retries;
     f32 base;
-    u8 *hit;
+    struct CollResult *hit;
 
-    previous = object->pos;
-    vec_add_ab(&object->pos, &object->pos, movement);
+    previous = object->position;
+    vec_add_ab(&object->position, &object->position, movement);
     if (radius < vec_length(movement)) {
         from = previous;
         from.z += height;
         vec_set_length(&scaled, movement, radius);
-        vec_add_ab(&to, &scaled, &object->pos);
+        vec_add_ab(&to, &scaled, &object->position);
         to.z += height;
         if (coll_line(&from, &to, mask, object, 0)) {
-            vec_sub_ba(&object->pos, &coll_line_hit_point, &scaled);
+            vec_sub_ba(&object->position, &coll_line_hit_point, &scaled);
             result = 1;
-            object->pos.z -= height;
+            object->position.z -= height;
         }
     }
     for (retries = 0; retries < 6; retries++) {
-        from = object->pos;
+        from = object->position;
         from.z += height;
         if (coll_sphere_push(&from, radius, mask | 4, object)) {
-            object->pos = coll_probe_result_point_l40;
+            object->position = coll_probe_result_point_l40;
             result |= 1;
-            object->pos.z -= height;
+            object->position.z -= height;
             continue;
         }
         break;
     }
-    base = object->pos.z - offset;
-    from = object->pos;
-    to = object->pos;
+    base = object->position.z - offset;
+    from = object->position;
+    to = object->position;
     from.z += height;
     to.z = base - 0.05f;
     if (coll_line(&from, &to, mask | 2, object, 0)) {
         hit = coll_result;
-        if (*(s32 *)(hit + 0x1C) > 0) {
+        if (hit->count > 0) {
             result |= 2;
-            if (fast_atan2(*(f32 *)(hit + 0x48), vec_length_xy(hit + 0x40)) > 0.5f)
+            if (fast_atan2(hit->normal.z, vec_length_xy(&hit->normal)) > 0.5f)
                 result |= 4;
-            if (base < *(f32 *)(hit + 0x28))
-                object->pos.z += (*(f32 *)(hit + 0x28) - base) * 0.3f;
+            if (base < hit->pos.z)
+                object->position.z += (hit->pos.z - base) * 0.3f;
         }
     }
-    vec_sub_ab(movement, &object->pos, &previous);
+    vec_sub_ab(movement, &object->position, &previous);
     return result;
 }
 /* localdecomp:end func_L40_00482190 */

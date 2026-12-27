@@ -48,7 +48,7 @@ Boston, MA 02111-1307, USA.  */
 #include "src/libgcc/gbl-ctors.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_008026F0(void);
+extern void main_i5bootn(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00802640 */
@@ -81,7 +81,7 @@ extern int global_ctors_initialized_i5bootn;
    to run __do_global_ctors, so we need not do anything here.  */
 
 /* __main (SYMBOL__MAIN) */
-void func_008026F0 ()
+void main_i5bootn ()
 {
   /* Support recursive calls to `main': run initializers just once.  */
   if (! initialized)

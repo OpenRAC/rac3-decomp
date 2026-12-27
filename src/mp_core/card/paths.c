@@ -14,8 +14,10 @@ extern unsigned char mp_card_padding_path[];
 extern unsigned char mp_card_settings_path[];
 extern unsigned char mp_card_slot_path_format[];
 void func_00120D28(void *, void *, int);
-/* mp_build_card_paths: Extract the disc identifier from the boot sector and copy the resulting
-   13-byte save directory prefix into each file path. */
+/*
+ * Extract the disc identifier from the boot sector and copy the resulting 13-byte save directory
+ * prefix into each file path.
+ */
 void mp_build_card_paths(unsigned char *sector) {
     int index;
     int region;

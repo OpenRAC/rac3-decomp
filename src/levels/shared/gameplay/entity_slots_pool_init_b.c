@@ -17,7 +17,7 @@ void entity_slots_pool_init_b(void) {
 extern s8 D_L01_001DB910;
 
 /* Clears the flag byte D_L01_001DB910. */
-void func_L01_004DB2E8(void) {
+void entity_slots_flag_clear(void) {
     D_L01_001DB910 = 0;
 }
 /* localdecomp:end func_L01_004DB2E8 */

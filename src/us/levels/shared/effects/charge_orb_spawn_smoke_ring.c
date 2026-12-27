@@ -1,27 +1,17 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 
-/* NTSC-U counterpart of func_L01_0033F1F0 (src/levels/shared/L01_0033F1F0.c): 0.02 -> 0.0166667 */
+/*
+ * NTSC-U version of `charge_orb_spawn_smoke_ring`. Constants changed from PAL to NTSC-U: 0.02 ->
+ * 0.0166667.
+ */
 #include "vu0.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L01_0033EA68 */
-typedef int s128 __attribute__((mode(TI)));
 
-typedef struct {
-    u8 pad0[4];
-    s32 w4;
-    u8 pad8[2];
-    u8 bA;
-    u8 bB;
-} __attribute__((aligned(16))) Inner_0033F1F0;
-
-typedef struct {
-    u8 pad0[0xA];
-    s16 hA;
-    u8 padC[0x14];
-    Inner_0033F1F0 in;
-} __attribute__((aligned(16))) Part_0033F1F0;
 
 extern vu0_v4 D_L01_001E2A40_0033EA68[];
 extern u8 *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
@@ -41,10 +31,12 @@ __asm__(".extern D_L01_001DD0C4, 4");
 __asm__(".extern D_L01_001DD0C8, 4");
 __asm__(".extern D_L01_001DD0CC, 1");
 __asm__(".extern D_L01_001DD0D0, 4");
-extern void func_00389158(void *, void *, void *, f32);
-extern void func_00388830(void *, void *, f32);
-extern s32 func_0037E1D8(s32);
+extern void vec_rotate_axis_us(void *, void *, void *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern s32 rand_below_us(s32);
 
+/* Spawns a ring of smoke particles around the moby, in the plane facing the camera, all moving
+   outward. */
 void charge_orb_spawn_smoke_ring_us(u8 *self) {
     f32 axis[4] __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
@@ -55,26 +47,26 @@ void charge_orb_spawn_smoke_ring_us(u8 *self) {
     s32 r;
     s32 s;
     u32 fl;
-    Part_0033F1F0 *p;
-    Inner_0033F1F0 *in;
+    Part *p;
+    Inner *in;
 
-    *(s128 *)axis = 0;
+    *(vu0_q *)axis = 0;
     axis[2] = charge_orb_smoke_radius_us;
     vec_sub_ab(dir, D_L01_001E2A40_0033EA68, self + 0x10);
     step = 6.2831855f / (f32)charge_orb_ring_puff_count_us;
     for (i = 0; i < charge_orb_ring_puff_count_us; i++) {
-        func_00389158(rot, axis, dir, (f32)i * step);
-        func_00388830(vel, rot, charge_orb_ring_puff_speed_us * 0.0166666675f);
-        r = func_0037E1D8(0x10);
-        s = func_0037E1D8(2);
+        vec_rotate_axis_us(rot, axis, dir, (f32)i * step);
+        vec_set_length_us(vel, rot, charge_orb_ring_puff_speed_us * 0.0166666675f);
+        r = rand_below_us(0x10);
+        s = rand_below_us(2);
         fl = charge_orb_ring_puff_color_us;
-        p = (Part_0033F1F0 *)particle_spawn_smoke_us(0.5f, 1.0f, charge_orb_ring_puff_grow_max_us, charge_orb_ring_puff_size_us * 210000.0f, self + 0x10, s == 0 ? r : -r, vel, fl, 0);
+        p = (Part *)particle_spawn_smoke_us(0.5f, 1.0f, charge_orb_ring_puff_grow_max_us, charge_orb_ring_puff_size_us * 210000.0f, self + 0x10, s == 0 ? r : -r, vel, fl, 0);
         if (p != 0) {
-            in = &p->in;
-            p->hA = charge_orb_ring_puff_frames_us;
-            in->w4 = 2;
-            in->bA = charge_orb_ring_puff_alpha_us;
-            in->bB = p->hA;
+            in = &p->particle_vars;
+            p->unk_0A = charge_orb_ring_puff_frames_us;
+            in->unk_04 = 2;
+            in->unk_0A = charge_orb_ring_puff_alpha_us;
+            in->unk_0B = p->unk_0A;
         }
     }
 }

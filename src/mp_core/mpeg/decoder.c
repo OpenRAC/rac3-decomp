@@ -15,8 +15,10 @@ typedef struct {
     s32 needBits;
 } MpegResetState;
 
-/* mpeg_reset_ipu: Discard decoder lookahead, stop both IPU channels and the scratchpad input
- * channel, and reset the IPU. */
+/*
+ * Discard decoder lookahead, stop both IPU channels and the scratchpad input channel, and reset
+ * the IPU.
+ */
 void mpeg_reset_ipu(MpegResetState *decoder)
 {
     extern void ipu_sync();
@@ -71,8 +73,10 @@ extern char mpeg_output_alignment_format[];
 extern char mpeg_abort_before_decode_message[];
 extern char mpeg_abort_after_decode_message[];
 
-/* mpeg_decode_next: Decode from handle until output is ready or the sequence ends. Return 1 in
- * either case or -1 on input or alignment error. */
+/*
+ * Decode from handle until output is ready or the sequence ends. Return 1 in either case or -1 on
+ * input or alignment error.
+ */
 s32 mpeg_decode_next(MpegHandle *handle)
 {
     extern s32 mpeg_next_picture_header();
@@ -212,9 +216,10 @@ typedef struct MpegReferences {
     /* 0x840 */ long inputDts;
 } MpegReferences;
 
-/* mpeg_prepare_picture: Choose the decoder's destination picture and copy timestamps and
- * display information. Return whether the required references are ready. Only rotate buffers
- * before the first field. */
+/*
+ * Choose the decoder's destination picture and copy timestamps and display information. Return
+ * whether the required references are ready. Only rotate buffers before the first field.
+ */
 s32 mpeg_prepare_picture(MpegReferences *decoder, s32 secondField) {
     MpegPicture *picture;
     s32 canDecode;
@@ -361,8 +366,16 @@ typedef struct MpegFrameHandle {
     MpegFrameState *ctx;
 } MpegFrameHandle;
 
-/* mpeg_decode_frame: Decode a frame on handle below limit or for unlimited mode (-1). At the
- * limit, request input instead. Return the preparation or decode result, zero on abort. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+} DecoderSelection;
+
+
+/*
+ * Decode a frame on handle below limit or for unlimited mode (-1). At the limit, request input
+ * instead. Return the preparation or decode result, zero on abort.
+ */
 s32 mpeg_decode_frame(MpegFrameHandle *handle, s32 index, s32 limit) {
     extern s32 mpeg_decode_picture_data(void *);
     extern void mpeg_output_in_display_order(void *, s32, s32);
@@ -397,7 +410,7 @@ s32 mpeg_decode_frame(MpegFrameHandle *handle, s32 index, s32 limit) {
                     s32 callbackGp;
                     s32 callbackResult;
                     savedGp = (s32)CpuSwapGp((void *)selection->gp);
-                    callbackResult = fn(handle, event, *(s32 *)((u8 *)selection + event[0] * 12 + 0x10));
+                    callbackResult = fn(handle, event, ((DecoderSelection *)((u8 *)selection + event[0] * 12))->unk_10);
                     callbackGp = (s32)CpuSwapGp((void *)savedGp);
                 }
             }
@@ -449,8 +462,10 @@ typedef struct MpegFieldHandle {
     MpegFieldState *ctx;
 } MpegFieldHandle;
 
-/* mpeg_decode_fields: Process a pair of fields on handle if index is below limit or limit is
- * -1. Return -1 for unexpected parity, 1 for a decoded pair or 0 otherwise. */
+/*
+ * Process a pair of fields on handle if index is below limit or limit is -1. Return -1 for
+ * unexpected parity, 1 for a decoded pair or 0 otherwise.
+ */
 s32 mpeg_decode_fields(MpegFieldHandle *handle, s32 index, s32 limit) {
     extern s32 mpeg_decode_picture_data(void *);
     extern s32 mpeg_next_picture_header(MpegFieldState *);
@@ -517,7 +532,7 @@ s32 mpeg_decode_fields(MpegFieldHandle *handle, s32 index, s32 limit) {
                     s32 callbackGp;
                     s32 callbackResult;
                     savedGp = (s32)CpuSwapGp((void *)selection->gp);
-                    callbackResult = fn(handle, event, *(s32 *)((u8 *)selection + event[0] * 12 + 0x10));
+                    callbackResult = fn(handle, event, ((DecoderSelection *)((u8 *)selection + event[0] * 12))->unk_10);
                     callbackGp = (s32)CpuSwapGp((void *)savedGp);
                 }
             }
@@ -528,11 +543,9 @@ s32 mpeg_decode_fields(MpegFieldHandle *handle, s32 index, s32 limit) {
 /* localdecomp:end mpeg_decode_fields */
 
 /* localdecomp:start mpeg_initialize_ipu */
-extern s32 func_0012CD60(void);
 extern s32 func_0012CDB0(void);
 extern void ipu_load_default_tables(void);
-/* mpeg_initialize_ipu: Stop both IPU DMA channels and load the default tables before playback.
- * Return 1. */
+/* Stop both IPU DMA channels and load the default tables before playback. Return 1. */
 s32 mpeg_initialize_ipu(void) {
     s32 restoreInterrupts = func_0012CD60();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;

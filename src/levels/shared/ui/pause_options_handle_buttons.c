@@ -4,38 +4,15 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/pause_options_handle_buttons.h"
+#include "structs/globals_ui.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    s32 pad[3];
-    s32 val;
-} S_48DA70;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x6EC0 - 0x4958];
-    u8 fX[1];
-} PauseImageToc;
 typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} E_002EB338;
-typedef struct {
-    s32 w0;
-    u8 b4;
-    u8 pad5[3];
-    void (*fn)(void);
-    s32 wC;
-} PauseMenuRow;
-typedef struct {
-    u8 pad0[0x1C4];
-    s32 w1C4;
-} MenuPadButtons;
+struct ImageLoader {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ Menu1c4SlideToPreviousImageLoaderVtable *vt;
+};
 
 /* declared by functions of L01_00491A30.c, which this file was cut from */
 extern void pause_options_image_loader_stop(void);
@@ -51,14 +28,11 @@ extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 void pause_options_image_loader_start(void) {
     pause_options_image_buffer = buffer_pool_take(0);
     pause_options_image_work_buffer = buffer_pool_take(0);
-    image_loader_configure(image_loader_get(0), (s32)pause_options_image_buffer, (s32)pause_options_image_work_buffer, disc_toc->f4954, (s32)disc_toc->fX);
+    image_loader_configure(image_loader_get(0), (s32)pause_options_image_buffer, (s32)pause_options_image_work_buffer, disc_toc->unk_4954, (s32)disc_toc->fX);
 }
 /* localdecomp:end func_L01_00491DD0 */
 
 /* localdecomp:start func_L01_00491E28 */
-extern void *pause_options_image_work_buffer;
-extern void *pause_options_image_buffer;
-extern void *image_loader_get(s32);
 extern void buffer_pool_release(s32);
 /* Shuts down image loader 0 and returns its two buffers to the pool. */
 void pause_options_image_loader_stop(void) {
@@ -72,7 +46,7 @@ void pause_options_image_loader_stop(void) {
 /* localdecomp:start func_L01_00491E68 */
 extern s32 pause_options_selected_row[2];
 extern PauseMenuRow pause_options_rows_00491E68[];
-extern MenuPadButtons *hero_pad_l01;
+extern struct Pad *hero_pad_l01;
 __asm__(".extern D_L01_001D52FC_00491E68, 16");
 extern u8 D_L01_001D672C;
 extern s32 gui_context_index(void);
@@ -95,7 +69,7 @@ void pause_options_handle_buttons(s32 screen, s32 buttons) {
     if (buttons & 0x40) {
         selected_rows = pause_options_selected_row;
         rows = pause_options_rows_00491E68;
-        if (rows[selected_rows[gui_context_index()]].b4 != 0 && pause_options_rows_00491E68[selected_rows[gui_context_index()]].fn != 0) {
+        if (rows[selected_rows[gui_context_index()]].unk_04 != 0 && pause_options_rows_00491E68[selected_rows[gui_context_index()]].fn != 0) {
             rows[selected_rows[gui_context_index()]].fn();
         } else {
             level_sound_play(5, 0, 0);
@@ -111,11 +85,11 @@ void pause_options_handle_buttons(s32 screen, s32 buttons) {
             gui_screen_set_next(pause_menu_exit_screen());
             gui_screen_set_stopped(pause_options_menu_get(0));
         }
-    } else if (hero_pad_l01->w1C4 & 1) {
+    } else if (hero_pad_l01->menu_pressed & 1) {
         level_sound_play(4, 0, 0);
         gui_screen_set_next(pause_menu_collection_screen());
         gui_screen_set_stopped(screen);
-    } else if (hero_pad_l01->w1C4 & 2) {
+    } else if (hero_pad_l01->menu_pressed & 2) {
         level_sound_play(4, 0, 0);
         gui_screen_set_next(menu_106_get_screen());
         gui_screen_set_stopped(screen);
@@ -125,11 +99,9 @@ void pause_options_handle_buttons(s32 screen, s32 buttons) {
 
 /* localdecomp:start func_L01_00492028 */
 
-extern s32 pause_options_selected_row[2];
 extern s32 pause_options_previous_row[2];
 extern s32 pause_options_help_delay;
-extern E_002EB338 pause_options_rows[];
-extern s32 gui_context_index(void);
+extern struct PauseOptionsRows pause_options_rows[];
 extern s32 list_widget_get(s32);
 extern s32 list_widget_selected_row(s32);
 extern s32 gui_element_set_sprite(s32, s32);
@@ -148,7 +120,7 @@ void pause_options_update_help_picture(void)
     }
     if (pause_options_help_delay != 0) {
         if (--pause_options_help_delay == 0) {
-            gui_element_set_sprite(0x1C0003, pause_options_rows[pause_options_selected_row[gui_context_index()]].unkC);
+            gui_element_set_sprite(0x1C0003, pause_options_rows[pause_options_selected_row[gui_context_index()]].sprite);
             gui_element_set_visible(0x1C0003, 1);
         }
     }

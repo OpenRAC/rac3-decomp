@@ -11,7 +11,7 @@ extern s32 rt_drain_discovery(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start rt_open_connection */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 2 diffs: with $a1 pinned for the 0x248 capacity of the mode 1 connect, the
  * mode 0 connect still stores options.flags = 0 before loading the connect pointer (retail:
  * after). Under #if 0 the function takes (s32 *, TransportOpenParams *), where the file's
@@ -105,8 +105,10 @@ extern s32 rt_allocate_connection(s32 *outId, u32 mode, u32 incomingSize, u32 ou
 extern void *rt_connection_at(u32);
 extern s32 rt_socket_status(s32);
 
-/* rt_open_connection: Allocate the connection from the supplied parameters, copy callbacks and
- * payload, open the selected sockets and write its ID. Return zero or a setup or poll error. */
+/*
+ * Allocate the connection from the supplied parameters, copy callbacks and payload, open the
+ * selected sockets and write its ID. Return zero or a setup or poll error.
+ */
 s32 rt_open_connection(s32 *connectionId, TransportOpenParams *params) {
     s32 id;
     TransportOpenConnection *connection;
@@ -159,7 +161,7 @@ s32 rt_open_connection(s32 *connectionId, TransportOpenParams *params) {
     connection->context = params->context;
     connection->acceptedAddress = 0;
     for (index = 0; index < 2; index++) {
-        peer = (TransportOpenPeer *)connection->peers[index];
+        peer = connection->peers[index];
         if (peer != 0) {
             peer->messageLength = 0;
             peer->messagePending = 0;
@@ -178,7 +180,7 @@ s32 rt_open_connection(s32 *connectionId, TransportOpenParams *params) {
     mode = connection->mode;
     /* The optional UDP channel stays inactive until the server accepts it. */
     if (mode == 1) {
-        peer = (TransportOpenPeer *)connection->peers[1];
+        peer = connection->peers[1];
         if (peer == 0) {
             return 9;
         }
@@ -197,7 +199,7 @@ s32 rt_open_connection(s32 *connectionId, TransportOpenParams *params) {
         mode = connection->mode;
     }
     if (mode < 2U) {
-        peer = (TransportOpenPeer *)connection->peers[0];
+        peer = connection->peers[0];
         if (peer == 0) {
             return 9;
         }
@@ -205,14 +207,14 @@ s32 rt_open_connection(s32 *connectionId, TransportOpenParams *params) {
         peer->port = params->port;
         func_0011D534(&options, 0, sizeof(options));
         /* Start the stream connection without blocking for completion. */
-        options.field08 = 1;
+        options.unk_08 = 1;
         options.flags = 0;
         result = rt_socket_status(dme_socket_api->connect(&peer->handle, params->address, params->port, &options));
         if (result != 0) {
             return result;
         }
         peer->active = 1;
-        connection->session = (TransportPeer *)peer;
+        connection->session = peer;
     }
     if (connection->session == 0) {
         return 9;
@@ -220,7 +222,7 @@ s32 rt_open_connection(s32 *connectionId, TransportOpenParams *params) {
     if (connection->id != connection->session->id) {
         return 1;
     }
-    return rt_poll_stream_connect((TransportConnection *)connection);
+    return rt_poll_stream_connect(connection);
 }
 #endif
 #if !defined(M2CTX) && !defined(PERMUTER)
@@ -447,8 +449,6 @@ __asm__(
 #endif
 /* localdecomp:end rt_open_connection */
 /* localdecomp:start rt_close_connection */
-/* A TransportConnection (structs/mp_dme_item.h) seen from its links: the peers and the session
-   share one layout, the socket at 0x18 and the outgoing ring at 0x68 (0016C1B8 frees both rings). */
 typedef struct {
     u8 pad00[0x18];
     DmeItem *handle;
@@ -473,9 +473,10 @@ extern s32 dme_ring_peek(u8 *, DmeRing *, u32);
 extern s32 rt_ensure_scratch(u32 size);
 extern s32 rt_send_with_timeout(void *context, u8 *buffer, u32 remaining, u32 timeout);
 
-/* rt_close_connection: Close both sockets of a live connection slot and restore state 1. In
- * state 8, first flush the outgoing ring up to twice and send a three-byte type 1 disconnect
- * notice. */
+/*
+ * Close both sockets of a live connection slot and restore state 1. In state 8, first flush the
+ * outgoing ring up to twice and send a three-byte type 1 disconnect notice.
+ */
 void rt_close_connection(u32 slot) {
     struct {
         u8 type;
@@ -539,9 +540,10 @@ extern s32 rt_send_public_key(void *);
 extern s32 rt_send_connect_request(TransportConnection *);
 
 /* localdecomp:start rt_poll_connection */
-/* rt_poll_connection: Service the connection ID and optionally check events. Report setup
- * failures through the callback and return 11 if it freed the connection, otherwise the update
- * status. */
+/*
+ * Service the connection ID and optionally check events. Report setup failures through the
+ * callback and return 11 if it freed the connection, otherwise the update status.
+ */
 s32 rt_poll_connection(u32 connectionId, s32 checkEvents) {
     TransportConnection *connection;
     s32 result;
@@ -560,7 +562,7 @@ s32 rt_poll_connection(u32 connectionId, s32 checkEvents) {
             state == 6 || state == 7 || state == 9 || state == 10) {
             callback = connection->callback;
             if (callback != 0) {
-                s32 savedId = connection->id;
+                s32 savedId = connection->saved_id;
                 callback(connection->context, 0, 0, 0, 1);
                 if (!rt_connection_slot_active(savedId)) {
                     return 11;
@@ -574,8 +576,10 @@ s32 rt_poll_connection(u32 connectionId, s32 checkEvents) {
 /* localdecomp:end rt_poll_connection */
 
 /* localdecomp:start rt_update_connection */
-/* rt_update_connection: Poll the connection, flush active peers and pump sockets. Read and
- * optionally dispatch incoming frames. Return 25 on a 30 second timeout or the update status. */
+/*
+ * Poll the connection, flush active peers and pump sockets. Read and optionally dispatch incoming
+ * frames. Return 25 on a 30 second timeout or the update status.
+ */
 s32 rt_update_connection(TransportConnection *connection, s32 checkEvents) {
     s32 result;
     u32 index;
@@ -631,8 +635,10 @@ s32 rt_update_connection(TransportConnection *connection, s32 checkEvents) {
 /* localdecomp:end rt_update_connection */
 
 /* localdecomp:start rt_poll_stream_connect */
-/* rt_poll_stream_connect: Check the connection's stream for readiness. Start timers and queue a
- * public key or connect request when ready. Return zero while pending or the operation status. */
+/*
+ * Check the connection's stream for readiness. Start timers and queue a public key or connect
+ * request when ready. Return zero while pending or the operation status.
+ */
 s32 rt_poll_stream_connect(TransportConnection *connection) {
     s32 ready = 0;
     s32 result;
@@ -652,7 +658,7 @@ s32 rt_poll_stream_connect(TransportConnection *connection) {
                 dme_timer_start(&peer->third);
             }
         }
-        if (rt_has_server_key(connection->id)) {
+        if (rt_has_server_key(connection->saved_id)) {
             result = rt_send_public_key(connection->session);
             if (result != 0) {
                 return result;
@@ -672,7 +678,7 @@ s32 rt_poll_stream_connect(TransportConnection *connection) {
 /* localdecomp:end rt_poll_stream_connect */
 
 /* localdecomp:start rt_update_sender */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 2 diffs: gcc loads conn->state before the ping byte's store, where retail
  * stores first (volatile on either access, a barrier, other statement orders give 2 to 40). The
  * file's flags row is @ee296 @newas -O2 -G0 (retail is ee-gcc 2.96 code). Retail's instructions,
@@ -713,11 +719,13 @@ extern s32 rt_flush_outgoing(TransportPeer *);
 extern s32 dme_ring_used(DmeRing *, u32 *);
 extern s32 dme_ring_repack(DmeRing *, s32, u8 *);
 
-/* rt_update_sender: Update a connection's active transport peer. Queue echoes, retry UDP hello
- * and flush aggregated frames when due. Return zero or the send or queue error. */
+/*
+ * Update a connection's active transport peer. Queue echoes, retry UDP hello and flush aggregated
+ * frames when due. Return zero or the send or queue error.
+ */
 s32 rt_update_sender(TransportConnection *connection, TransportPeer *transportPeer) {
-    ConnectingSession *session = (ConnectingSession *)connection;
-    SendingPeer *peer = (SendingPeer *)transportPeer;
+    ConnectingSession *session = connection;
+    SendingPeer *peer = transportPeer;
     u8 echo[16];
     u8 targetBytes[16];
     u32 elapsed;
@@ -788,7 +796,7 @@ s32 rt_update_sender(TransportConnection *connection, TransportPeer *transportPe
         return 0;
     }
     if (flush) {
-        result = rt_flush_outgoing((TransportPeer *)peer);
+        result = rt_flush_outgoing(peer);
         if (result != 0) {
             return result;
         }
@@ -990,8 +998,10 @@ extern AddressOps *dme_socket_api_0016BAC8;
 extern s32 rt_socket_status(s32);
 
 /* localdecomp:start rt_drain_discovery */
-/* rt_drain_discovery: Poll the active discovery socket until empty and invoke its callback with
- * each address and port. Return zero or a discovery error. */
+/*
+ * Poll the active discovery socket until empty and invoke its callback with each address and port.
+ * Return zero or a discovery error.
+ */
 s32 rt_drain_discovery(void) {
     s32 found;
     void *address;
@@ -1036,8 +1046,10 @@ extern s32 dme_ring_init(DmeRing *, u32, u8 *);
 extern void rt_free_transport_peer(u8 *);
 
 /* localdecomp:start rt_allocate_transport_peer */
-/* rt_allocate_transport_peer: Create a peer for the connection ID with two ring buffers. The
- * incoming size argument sizes the outgoing ring and vice versa. Return the peer or null. */
+/*
+ * Create a peer for the connection ID with two ring buffers. The incoming size argument sizes the
+ * outgoing ring and vice versa. Return the peer or null.
+ */
 TransportPeerBuffers *rt_allocate_transport_peer(u32 id, u32 incomingSize, u32 outgoingSize)
 {
     TransportPeerBuffers *peer = 0;
@@ -1070,8 +1082,7 @@ extern s32 dme_heap_free(void *);
 extern s32 dme_ring_destroy(DmeRing *);
 
 /* localdecomp:start rt_free_transport_peer */
-/* rt_free_transport_peer: Destroy the transport peer's two rings and release its allocation if
- * present. */
+/* Destroy the transport peer's two rings and release its allocation if present. */
 void rt_free_transport_peer(u8 *peer) {
     if (peer) {
         dme_ring_destroy((DmeRing *)(peer + 0x50));
@@ -1097,7 +1108,6 @@ extern void *rt_connection_at(u32);
 extern s32 rt_valid_peer_pointer(s32);
 
 /* localdecomp:start rt_allocate_connection */
-/* The key at 0x5C of a TransportConnection (inside its padding). */
 typedef struct {
     u8 pad00[0x5C];
     s32 keyMode;
@@ -1117,8 +1127,10 @@ extern s32 rt_message_key_mode(void);
 extern TransportPeerBuffers *rt_allocate_transport_peer(u32, u32, u32);
 extern s32 rt_ensure_scratch(u32 size);
 
-/* rt_allocate_connection: Reserve a connection ID for the mode and buffer sizes. Allocate a
- * stream and optional UDP peer and return zero or a setup error. */
+/*
+ * Reserve a connection ID for the mode and buffer sizes. Allocate a stream and optional UDP peer
+ * and return zero or a setup error.
+ */
 s32 rt_allocate_connection(s32 *outId, u32 mode, u32 incomingSize, u32 outgoingSize)
 {
     void **newTable = 0;
@@ -1164,7 +1176,7 @@ s32 rt_allocate_connection(s32 *outId, u32 mode, u32 incomingSize, u32 outgoingS
         return 8;
     }
     rt_connections[slot] = connection;
-    connection->id = slot;
+    connection->saved_id = slot;
     connection->mode = mode;
     ((ConnectionKeyMode *)connection)->keyMode = rt_message_key_mode();
     connection->state = 0;
@@ -1211,8 +1223,10 @@ s32 rt_allocate_connection(s32 *outId, u32 mode, u32 incomingSize, u32 outgoingS
 }
 /* localdecomp:end rt_allocate_connection */
 /* localdecomp:start rt_free_connection */
-/* rt_free_connection: Close the connection ID if live and release its two peers, copied
- * payload, table entry and client key records. */
+/*
+ * Close the connection ID if live and release its two peers, copied payload, table entry and
+ * client key records.
+ */
 void rt_free_connection(s32 id)
 {
     TransportConnection *connection;
@@ -1236,8 +1250,10 @@ void rt_free_connection(s32 id)
 }
 /* localdecomp:end rt_free_connection */
 /* localdecomp:start rt_connection_is_live */
-/* rt_connection_is_live: Return one when the connection has started and its session and peers
- * have valid addresses and matching IDs. Return zero otherwise. */
+/*
+ * Return one when the connection has started and its session and peers have valid addresses and
+ * matching IDs. Return zero otherwise.
+ */
 s32 rt_connection_is_live(TransportConnection *connection)
 {
     u32 index;
@@ -1255,7 +1271,7 @@ s32 rt_connection_is_live(TransportConnection *connection)
     for (index = 0; index < 2; index++) {
         peer = connection->peers[index];
         if (peer != 0) {
-            if (connection->id != peer->id) {
+            if (connection->saved_id != peer->id) {
                 return 0;
             }
             if (!rt_valid_peer_pointer((s32)peer)) {
@@ -1272,8 +1288,10 @@ extern u32 rt_connection_slots;
 extern s32 rt_connection_is_live(TransportConnection *);
 
 /* localdecomp:start rt_connection_slot_active */
-/* rt_connection_slot_active: Return one for a live connection at the table index or zero if
- * missing, out of range or inactive. */
+/*
+ * Return one for a live connection at the table index or zero if missing, out of range or
+ * inactive.
+ */
 s32 rt_connection_slot_active(u32 index) {
     if (!rt_connections) {
         return 0;
@@ -1289,8 +1307,10 @@ extern void **rt_connections;
 extern u32 rt_connection_slots;
 
 /* localdecomp:start rt_connection_at */
-/* rt_connection_at: Return the connection pointer in the given table slot or null for a missing
- * table or invalid slot. */
+/*
+ * Return the connection pointer in the given table slot or null for a missing table or invalid
+ * slot.
+ */
 void *rt_connection_at(u32 slot) {
     if (!rt_connections) {
         return 0;
@@ -1306,8 +1326,7 @@ extern void *rt_connection_at(u32);
 extern s32 rt_connection_is_live(TransportConnection *);
 
 /* localdecomp:start rt_live_connection */
-/* rt_live_connection: Return the connection in the requested slot if it passes the live check,
- * otherwise null. */
+/* Return the connection in the requested slot if it passes the live check, otherwise null. */
 void * rt_live_connection(u32 slot) {
     void *connection = rt_connection_at(slot);
 
@@ -1316,8 +1335,10 @@ void * rt_live_connection(u32 slot) {
 /* localdecomp:end rt_live_connection */
 
 /* localdecomp:start rt_valid_peer_pointer */
-/* rt_valid_peer_pointer: Return zero for a null peer address or the two sentinel values -80 and
- * -104. Return one otherwise. */
+/*
+ * Return zero for a null peer address or the two sentinel values -80 and -104. Return one
+ * otherwise.
+ */
 s32 rt_valid_peer_pointer(s32 address) {
     if (!address) {
         return 0;

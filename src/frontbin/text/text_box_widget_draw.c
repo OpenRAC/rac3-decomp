@@ -1,64 +1,15 @@
 #include "common.h"
 #include "names/frontbin.h"
-#include "names/variants/frontbin/text/text_box_widget_draw.h"
+#include "structs/gui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003F0CF0 */
-typedef struct {
-    u8 p00[0x10];
-    s32 text;
-    s32 f14;
-    s16 h18;
-    s16 h1A;
-    u8 p1C[0xC];
-    f32 scale;
-    f32 end_x;
-    f32 end_y;
-    u32 color;
-    u32 shadow_color;
-    f32 scroll_x;
-    f32 scroll_y;
-    f32 line_spacing;
-    u16 flags;
-    u16 p4A;
-    u16 start_delay;
-    u16 p4E;
-    f32 scroll_speed;
-    u16 end_delay;
-    u16 delay_left;
-    u8 font;
-    u8 scroll_state;
-    u8 wrapped_once;
-} GuiTextBoxBlock;
+
 
 typedef struct {
-    u8 p00[0x20];
-    void (*get_bounds)(void *, s32, f32 *, s32);
-} TextBoxVtable;
-
-typedef struct {
-    u8 p00[8];
-    TextBoxVtable *vt;
-    u8 p0C[0x14];
-    f32 shadow_dx;
-    f32 shadow_dy;
-    u32 shadow_color;
-    GuiTextBoxBlock *settings;
-    u8 layout_valid;
-    u8 p31[3];
-    f32 text_height;
-} GuiTextBoxElement;
-
-typedef struct {
-    s16 y0, y1, x0, x1, tx, ty, w, h, f30, flags, f34, f36, f38, f3A;
+    s16 y0, y1, x0, x1, tx, ty, w, h, f30, flags, f34, sixteenths, f38, f3A;
 } TextPrintArea;
 
 extern f32 gui_offset_x;
@@ -103,7 +54,7 @@ static __inline__ void TextA_3EB728(TextPrintArea *box, f32 line_spacing, f32 te
     box->flags = flags;
     sixteenths = (scroll_y_pixels - whole_pixels) * 16.0f;
     if (scroll_x != 0.0f || scroll_y != 0.0f) box->flags = flags | 8;
-    box->f36 = sixteenths;
+    box->sixteenths = sixteenths;
     box->f30 = line_spacing * gui_screen_height;
     box->f34 = (s32)(scroll_x * gui_screen_width) << 4;
     ((void (*)(void *, unsigned long, s32, s32, long, void *, s32, unsigned long, f32, s32 *, s32 *))text_box_draw_list_forward)(box, color, text, dd, fx_tex0(1), gui_default_font, g, shadow_color, scale, &end_pixel_x, &end_pixel_y);
@@ -137,7 +88,7 @@ static __inline__ void TextB_3EB728(TextPrintArea *box, f32 text_x, f32 *width, 
     box->flags = flags;
     sixteenths = (scroll_y_pixels - whole_pixels) * 16.0f;
     if (scroll_x != 0.0f || scroll_y != 0.0f) box->flags = flags | 8;
-    box->f36 = sixteenths;
+    box->sixteenths = sixteenths;
     box->f30 = line_spacing * gui_screen_height;
     box->f34 = (s32)(scroll_x * gui_screen_width) << 4;
     ((void (*)(void *, unsigned long, s32, s32, s32, s32, unsigned long, f32))text_box_draw_scaled)(box, color, text, -1, 0, current_font_tables, shadow_color, scale);
@@ -146,10 +97,12 @@ static __inline__ void TextB_3EB728(TextPrintArea *box, f32 text_x, f32 *width, 
     gui_set_gs_test();
 }
 
-/* Draws a text box widget, with alignment and drop shadow. With scrolling on, text taller than
-   the box is scrolled up over time, pausing at the start and end. A second string (+0x14) is
-   drawn by the other text path when its value at +0x18 is set. */
-void text_box_widget_draw(GuiTextBoxElement *widget, s32 parent_rect) {
+/*
+ * Draws a text box widget, with alignment and drop shadow. With scrolling on, text taller than the
+ * box is scrolled up over time, pausing at the start and end. A second string is drawn by the
+ * other text path when its value is set.
+ */
+void text_box_widget_draw(struct GuiTextBoxElement *widget, s32 parent_rect) {
     f32 bounds[4];
     TextPrintArea box;
     s32 center_x;
@@ -161,10 +114,10 @@ void text_box_widget_draw(GuiTextBoxElement *widget, s32 parent_rect) {
     f32 shadow_dx;
     f32 shadow_dy;
     s32 flags;
-    GuiTextBoxBlock *settings;
+    struct GuiTextBoxContent *settings;
 
-    if (widget->settings->text == 0 && widget->settings->f14 == 0) return;
-    switch (widget->settings->font) {
+    if (widget->content->text == 0 && widget->content->cursor_text == 0) return;
+    switch (widget->content->font) {
     case 1:
         font_select(1);
         break;
@@ -176,13 +129,13 @@ void text_box_widget_draw(GuiTextBoxElement *widget, s32 parent_rect) {
         font_select(0);
         break;
     }
-    widget->vt->get_bounds(widget, parent_rect, bounds, 1);
+    widget->methods->get_bounds(widget, parent_rect, bounds, 1);
     gui_element_apply_rect_stub(widget, bounds);
     {
         f32 dx;
         dx = bounds[2] - bounds[0];
         x = bounds[0];
-        if (widget->settings->flags & 1) x += dx * 0.5f;
+        if (widget->content->flags & 1) x += dx * 0.5f;
     }
     y = bounds[1];
     width = 0.0f;
@@ -191,61 +144,61 @@ void text_box_widget_draw(GuiTextBoxElement *widget, s32 parent_rect) {
     flags = center_x == 1;
     if (center_y == 1) flags |= 2;
     if (gui_element_test_flags(widget, 0x40)) flags |= 0x20;
-    shadow_dx = widget->shadow_dx;
-    shadow_dy = widget->shadow_dy;
+    shadow_dx = widget->shadow_x;
+    shadow_dy = widget->shadow_y;
     if (gui_element_test_flags(widget, 0x40)) {
-        if (widget->settings->h18 == 0) goto check4;
+        if (widget->content->cursor_length == 0) goto check4;
         font_color_codes_off();
         {
-        GuiTextBoxBlock *q = widget->settings;
-        TextA_3EB728(&box, q->line_spacing, y + shadow_dy, &width, &q->end_x, widget->shadow_color, q->h18, q->h1A, bounds[0] + shadow_dx, x + shadow_dx, q->f14, bounds[1] + shadow_dy, widget->shadow_color, bounds[2] + shadow_dx, q->scroll_x, &height, q->scroll_y, &q->end_y, bounds[3] + shadow_dy, q->scale, flags);
+        struct GuiTextBoxContent *q = widget->content;
+        TextA_3EB728(&box, q->line_height, y + shadow_dy, &width, &q->cursor_x, widget->shadow_colour, q->cursor_length, q->cursor_index, bounds[0] + shadow_dx, x + shadow_dx, q->cursor_text, bounds[1] + shadow_dy, widget->shadow_colour, bounds[2] + shadow_dx, q->scroll_x, &height, q->scroll_y, &q->cursor_y, bounds[3] + shadow_dy, q->scale, flags);
         }
         font_color_codes_on();
     }
-    settings = widget->settings;
-    if (settings->h18 == 0) {
+    settings = widget->content;
+    if (settings->cursor_length == 0) {
 check4:
-        if (widget->settings->flags & 4) {
+        if (widget->content->flags & 4) {
             flags |= 4;
-            TextB_3EB728(&box, x, &width, bounds[0], flags, shadow_dx, widget->settings->line_spacing, widget->settings->text, bounds[1], bounds[2], &height, widget->settings->color, bounds[3], widget->settings->scroll_x, shadow_dy, y, widget->settings->scroll_y, widget->shadow_color, widget->settings->scale);
+            TextB_3EB728(&box, x, &width, bounds[0], flags, shadow_dx, widget->content->line_height, widget->content->text, bounds[1], bounds[2], &height, widget->content->colour, bounds[3], widget->content->scroll_x, shadow_dy, y, widget->content->scroll_y, widget->shadow_colour, widget->content->scale);
             flags &= ~4;
             if (bounds[3] - bounds[1] < height) {
                 /* Scroll states: 0 waiting at the start, 1 scrolling up, 2 waiting at the end
                    before starting over. */
-                switch (widget->settings->scroll_state) {
+                switch (widget->content->scroll_state) {
                 case 0:
-                    if (widget->settings->wrapped_once == 0 && (widget->settings->flags & 0x40)) widget->settings->scroll_y = (bounds[3] - bounds[1]) + 0.005f;
-                    if ((s16)--widget->settings->delay_left > 0) break;
-                    widget->settings->delay_left = 0;
-                    widget->settings->scroll_state++;
-                    if (widget->settings->wrapped_once != 0) {
+                    if (widget->content->scrolled_once == 0 && (widget->content->flags & 0x40)) widget->content->scroll_y = (bounds[3] - bounds[1]) + 0.005f;
+                    if ((s16)--widget->content->scroll_timer > 0) break;
+                    widget->content->scroll_timer = 0;
+                    widget->content->scroll_state++;
+                    if (widget->content->scrolled_once != 0) {
                         f32 v;
                         f32 z;
-                        if (widget->settings->flags & 0x40) v = (bounds[3] - bounds[1]) + 0.005f;
-                        else v = widget->settings->scroll_y;
+                        if (widget->content->flags & 0x40) v = (bounds[3] - bounds[1]) + 0.005f;
+                        else v = widget->content->scroll_y;
                         z = 0.0f;
-                        if (!(widget->settings->flags & 0x10)) z = v;
-                        widget->settings->scroll_y = z;
+                        if (!(widget->content->flags & 0x10)) z = v;
+                        widget->content->scroll_y = z;
                     } else {
-                        widget->settings->wrapped_once = 1;
+                        widget->content->scrolled_once = 1;
                     }
                     /* fallthrough */
                 case 1:
-                    if (height + bounds[1] + widget->settings->scroll_y < bounds[1]) {
-                        widget->settings->scroll_y = widget->settings->scroll_y - widget->settings->scroll_speed;
-                        widget->settings->delay_left = widget->settings->end_delay;
-                        widget->settings->scroll_state++;
+                    if (height + bounds[1] + widget->content->scroll_y < bounds[1]) {
+                        widget->content->scroll_y = widget->content->scroll_y - widget->content->scroll_speed;
+                        widget->content->scroll_timer = widget->content->end_delay;
+                        widget->content->scroll_state++;
                     } else {
-                        widget->settings->scroll_y = widget->settings->scroll_y - widget->settings->scroll_speed;
+                        widget->content->scroll_y = widget->content->scroll_y - widget->content->scroll_speed;
                     }
                     break;
                 case 2:
-                    if ((s16)--widget->settings->delay_left > 0) break;
-                    widget->settings->delay_left = widget->settings->start_delay;
-                    widget->settings->scroll_state = 0;
+                    if ((s16)--widget->content->scroll_timer > 0) break;
+                    widget->content->scroll_timer = widget->content->start_delay;
+                    widget->content->scroll_state = 0;
                     {
                         f32 v;
-                        GuiTextBoxBlock *q = widget->settings;
+                        struct GuiTextBoxContent *q = widget->content;
                         if (!(q->flags & 0x10)) v = (bounds[3] - bounds[1]) + 0.005f;
                         else v = 0.0f;
                         q->scroll_y = v;
@@ -254,12 +207,12 @@ check4:
                 }
             }
         }
-        TextB_3EB728(&box, x, &width, bounds[0], flags, shadow_dx, widget->settings->line_spacing, widget->settings->text, bounds[1], bounds[2], &height, widget->settings->color, bounds[3], widget->settings->scroll_x, shadow_dy, y, widget->settings->scroll_y, widget->shadow_color, widget->settings->scale);
-        widget->layout_valid = 1;
+        TextB_3EB728(&box, x, &width, bounds[0], flags, shadow_dx, widget->content->line_height, widget->content->text, bounds[1], bounds[2], &height, widget->content->colour, bounds[3], widget->content->scroll_x, shadow_dy, y, widget->content->scroll_y, widget->shadow_colour, widget->content->scale);
+        widget->height_valid = 1;
         widget->text_height = height;
 
     } else {
-        TextA_3EB728(&box, settings->line_spacing, y, &width, &settings->end_x, settings->color, settings->h18, settings->h1A, bounds[0], x, settings->f14, bounds[1], settings->shadow_color, bounds[2], settings->scroll_x, &height, settings->scroll_y, &settings->end_y, bounds[3], settings->scale, flags);
+        TextA_3EB728(&box, settings->line_height, y, &width, &settings->cursor_x, settings->colour, settings->cursor_length, settings->cursor_index, bounds[0], x, settings->cursor_text, bounds[1], settings->cursor_colour, bounds[2], settings->scroll_x, &height, settings->scroll_y, &settings->cursor_y, bounds[3], settings->scale, flags);
     }
 }
 /* localdecomp:end func_003F0CF0 */

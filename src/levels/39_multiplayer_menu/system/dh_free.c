@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/globals_enemies.h"
 
 /* localdecomp:start func_L39_004DD250 */
 typedef struct DhReleaseView {
@@ -15,8 +16,9 @@ extern void CRYPTO_free(void *);
 extern void crypto_method_ctx_free(void *);
 extern void crypto_attrs_free(void *);
 
-/* dh_free: Drop one DH reference and release the context, parameter store and object on the last
- * reference. */
+/*
+ * struct CheckpointLiveRecord one DH reference and release the context, parameter store and object on the last reference.
+ */
 void dh_free(DhReleaseView *dh) {
     if (dh == 0) {
         return;
@@ -48,13 +50,12 @@ typedef struct DhKey_004DD2D8 {
 } DhKey_004DD2D8;
 extern s32 crypto_attrs_find(void *container, u32 category, u32 key, s32 *cursor, DhModulusRecord **output, u32 flags);
 
-/* dh_size: Return the byte width of the DH modulus excluding a leading sign byte, or zero if
- * unavailable. */
-u32 dh_size(void *dh) {
+/* Return the byte width of the DH modulus excluding a leading sign byte, or zero if unavailable. */
+u32 dh_size(DhKey_004DD2D8 *dh) {
     DhModulusRecord *modulus;
     s32 length = 0;
 
-    if (crypto_attrs_find(((DhKey_004DD2D8 *)dh)->store, 0x12, 1, 0, &modulus, 0) == 0) {
+    if (crypto_attrs_find(dh->store, 0x12, 1, 0, &modulus, 0) == 0) {
         length = modulus->len;
         if (length > 0 && modulus->data[0] == 0) {
             length--;

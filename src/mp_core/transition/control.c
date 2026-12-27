@@ -1,9 +1,7 @@
 #include "common.h"
+#include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern s32 mp_run_transition_loop(void);
 /* --- end of declarations from other files --- */
 
@@ -27,34 +25,6 @@ typedef struct {
     void (*finish)(void);
 } TransitionHandler;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 flags;
-} ModeFlags;
-
-typedef struct {
-    u8 pad0[0x228];
-    f32 fogNear;
-    f32 fogFar;
-    u8 pad1[0x238 - 0x230];
-    f32 nearIntensity;
-    f32 farIntensity;
-    u8 pad2[0x250 - 0x240];
-    s32 fogRed;
-    s32 fogGreen;
-    s32 fogBlue;
-} ViewFog;
-
-typedef struct {
-    u8 pad0[0x20];
-    s16 phase;
-    s16 frame;
-    u8 pad1[0x2C - 0x24];
-    s16 timer;
-    s16 sceneIndex;
-    u8 pad2[0x64 - 0x30];
-    s32 handle;
-} TransitionState;
 
 __asm__(".extern D_002442EC, 16");
 __asm__(".extern mp_requested_level, 16");
@@ -69,8 +39,8 @@ __asm__(".extern mp_default_fog_near_intensity, 16");
 __asm__(".extern mp_default_fog_far_intensity, 16");
 __asm__(".extern mp_menu_load_state, 16");
 extern u8 mp_active_visibility_mask[];
-extern ModeFlags mp_transition_mode_state;
-extern TransitionState mp_transition_state;
+extern struct MpTransitionModeState mp_transition_mode_state;
+extern struct MpTransitionState mp_transition_state;
 extern s32 mp_sound_state[];
 extern s32 D_002442EC;
 extern s32 mp_requested_level;
@@ -78,7 +48,7 @@ extern s32 mp_current_level;
 extern s32 mp_transition_movie_id;
 extern TransitionRule mp_transition_rules[];
 extern TransitionHandler mp_transition_handlers[];
-extern ViewFog mp_view_parameters;
+extern struct MpViewParameters mp_view_parameters;
 extern u8 mp_default_fog_red;
 extern u8 mp_default_fog_green;
 extern u8 mp_default_fog_blue;
@@ -119,8 +89,10 @@ extern void mp_select_transition_movie(void);
 extern void mp_transition_setup_stub_00295570(void);
 extern void mp_draw_transition_scene(void);
 
-/* mp_init_level_transition: Choose the scene and callbacks for the current level pair. Stop old
-   sounds, start loading the destination and run the selected initializer. Return 1. */
+/*
+ * Choose the scene and callbacks for the current level pair. Stop old sounds, start loading the
+ * destination and run the selected initializer. Return 1.
+ */
 s32 mp_init_level_transition(void) {
     s32 index;
     TransitionRule *rule;
@@ -151,7 +123,7 @@ s32 mp_init_level_transition(void) {
         }
     }
     mp_transition_state.phase = 2;
-    mp_transition_state.sceneIndex = -1;
+    mp_transition_state.scene_index = -1;
     mp_transition_state.frame = -1;
     mp_transition_state.timer = 0;
     mp_transition_state.handle = -1;
@@ -194,19 +166,19 @@ s32 mp_init_level_transition(void) {
     if (sceneHooks->afterUpdate) mp_transition_post_update_callback = sceneHooks->afterUpdate;
     if (sceneHooks->draw) mp_transition_draw_callback = sceneHooks->draw;
     if (sceneHooks->finish) mp_transition_finish_callback = sceneHooks->finish;
-    mp_view_parameters.fogFar = 524288.0f;
-    mp_view_parameters.nearIntensity = 255.0f;
-    mp_view_parameters.farIntensity = 128.0f;
-    mp_view_parameters.fogBlue = 0x10;
-    mp_view_parameters.fogRed = 0;
-    mp_view_parameters.fogGreen = 0;
-    mp_view_parameters.fogNear = 0.0f;
+    mp_view_parameters.fog_far_dist = 524288.0f;
+    mp_view_parameters.near_intensity = 255.0f;
+    mp_view_parameters.far_intensity = 128.0f;
+    mp_view_parameters.blue = 0x10;
+    mp_view_parameters.fog_red_ = 0;
+    mp_view_parameters.green = 0;
+    mp_view_parameters.fog_near = 0.0f;
     sceneIndex = sceneHooks->sceneIndex;
-    mp_transition_state.sceneIndex = sceneIndex;
-    mp_default_fog_red = mp_view_parameters.fogRed;
-    mp_default_fog_green = mp_view_parameters.fogGreen;
-    mp_default_fog_blue = mp_view_parameters.fogBlue;
-    mp_default_fog_near_distance = mp_view_parameters.fogNear;
+    mp_transition_state.scene_index = sceneIndex;
+    mp_default_fog_red = mp_view_parameters.fog_red_;
+    mp_default_fog_green = mp_view_parameters.green;
+    mp_default_fog_blue = mp_view_parameters.blue;
+    mp_default_fog_near_distance = mp_view_parameters.fog_near;
     mp_default_fog_far_distance = 524288.0f;
     mp_default_fog_near_intensity = 255.0f;
     mp_default_fog_far_intensity = 128.0f;
@@ -232,29 +204,23 @@ s32 mp_init_level_transition(void) {
 /* localdecomp:start mp_finish_level_transition */
 __asm__(".extern mp_menu_load_state, 16");
 extern u8 mp_transition_loader_done;
-extern void (*mp_transition_finish_callback)(void);
 extern s32 mp_transition_sound_handle;
 __asm__(".extern mp_transition_sound_handle, 4");
-extern s32 mp_menu_load_state;
 __asm__(".extern mp_menu_load_state, 16");
 extern s32 mp_memcard_block[];
-extern u8 mp_stream_state[];
-extern void func_001264E0(s32);
 extern s32 mp_sce_gs_sync_v(s32);
-extern s32 net_update(void);
 extern void mp_update_memory_cards(void);
 extern void mp_update_card_dialog(void);
 extern s32 mp_menus_loader(void);
-extern void sound_unload_bank(s32);
-extern s32 sound_pump(void);
-extern void sound_resolve_bank_references(void);
 extern s32 sound_set_disc_callback(s32);
 extern s32 sound_disc_sync(s32);
 extern void mp_remove_draw_dma_handlers(void);
 extern void mp_reset_view_state(void);
 
-/* mp_finish_level_transition: Keep servicing the menu loader and cards until both are idle.
-   Drain audio work, run the scene's finish hook and reset the view. */
+/*
+ * Keep servicing the menu loader and cards until both are idle. Drain audio work, run the scene's
+ * finish hook and reset the view.
+ */
 void mp_finish_level_transition(void) {
     (&mp_menu_load_state)[1] = 0;
     if (mp_transition_loader_done == 0) {
@@ -293,11 +259,8 @@ void mp_finish_level_transition(void) {
 /* localdecomp:end mp_finish_level_transition */
 
 /* localdecomp:start mp_run_transition_loop */
-extern s32 mp_requested_level;
 __asm__(".extern mp_requested_level, 16");
-extern s32 mp_transition_movie_id;
 __asm__(".extern mp_transition_movie_id, 16");
-extern s32 mp_menu_load_state;
 __asm__(".extern mp_menu_load_state, 16");
 /* Retail stores the frame counter through $gp and reads it through %hi/%lo. */
 extern s32 mp_frame_number;
@@ -305,22 +268,15 @@ extern s32 mp_frame_number_00295A28;
 __asm__(".extern mp_frame_number_00295A28, 16");
 extern s32 mp_visibility_mode;
 extern u8 mp_transition_assets_ready;
-extern u8 mp_transition_loader_done;
 extern f32 mp_transition_fade_opacity;
 extern u8 mp_transition_alt_copy;
-extern s32 net_update(void);
 extern void mp_return_to_menu_archive(void);
 extern s32 mp_init_level_transition(void);
-extern void mp_reset_view_state(void);
 extern void mp_poll_controllers(void);
 extern s32 mp_update_transition_frame(s32 value);
 extern void mp_select_visibility_mode(void);
 extern void mp_draw_transition_frame(void);
-extern void mp_update_memory_cards(void);
-extern void mp_update_card_dialog(void);
 extern void mp_wait_for_draw_packets(s32 a);
-extern s32 mp_sce_gs_sync_v(s32);
-extern s32 mp_menus_loader(void);
 extern void mp_submit_draw_packets(void);
 extern void mp_swap_packet_buffers(void);
 extern void mp_queue_copy_environment(void);
@@ -331,9 +287,10 @@ extern void mp_queue_clear(s32);
 extern void mp_fade_out(s32);
 extern void mp_finish_level_transition(void);
 
-/* mp_run_transition_loop: Run the loading screen until its update hook finishes. Poll the
-   controllers, cards and loader between draws. Return 1 after cleanup or a direct return to the
-   menu archive. */
+/*
+ * Run the loading screen until its update hook finishes. Poll the controllers, cards and loader
+ * between draws. Return 1 after cleanup or a direct return to the menu archive.
+ */
 s32 mp_run_transition_loop(void) {
     s32 finished;
 

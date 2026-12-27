@@ -3,6 +3,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L09_00317890 */
 #include "vu0.h"
@@ -25,7 +26,7 @@ extern void fx_screen_rect_textured(s32, s32, s32, s32, s32, s32, s32, s32, long
    and turned by the radar matrix; the distance, clamped to 8 to 64 units, sets how far from the
    radar's center it lands. The kind picks the color, and for kinds other than 1 the size also
    follows the damage record. */
-void radar_l09_draw_blip(u8 *moby, s32 kind, void *up_vector, void *radar_matrix, long texture) {
+void radar_l09_draw_blip(struct Moby *moby, s32 kind, void *up_vector, void *radar_matrix, long texture) {
     vu0_v4 offset;
     vu0_v4 vertical;
     vu0_v4 screen_pos;
@@ -55,7 +56,7 @@ void radar_l09_draw_blip(u8 *moby, s32 kind, void *up_vector, void *radar_matrix
             half_size += 0.001f;
         }
     }
-    vec_sub_ab(&offset, moby + 0x10, hero_position);
+    vec_sub_ab(&offset, &moby->position, hero_position);
     s = vec3_dot(&offset, up_vector);
     vec_scale(&vertical, up_vector, s);
     vec_sub_ab(&offset, &offset, &vertical);
@@ -76,22 +77,13 @@ void radar_l09_draw_blip(u8 *moby, s32 kind, void *up_vector, void *radar_matrix
 
 /* localdecomp:start func_L09_00317B20 */
 #include "vu0.h"
-extern u8 hero_position[];
 extern vu0_v4 radar_marker_position_tyhrranosis __attribute__((section(".sdata")));
 __asm__(".extern D_001DC730, 4");
 extern u8 mirror_mode_active;
-extern f32 gui_screen_width_tyhrranosis;
-extern f32 gui_screen_height_tyhrranosis;
 extern s32 radar_marker_color_tyhrranosis;
 __asm__(".extern D_001DC098, 16");
 __asm__(".extern D_001DC09C, 16");
 __asm__(".extern D_001DC720, 16");
-extern f32 vec3_dot(void *, void *);
-extern void vec_scale(void *, void *, f32);
-extern f32 vec_length(void *);
-extern void vec_rotate_by_matrix(void *, void *, void *);
-extern void vec_set_length(void *, void *, f32);
-extern void fx_screen_rect_textured(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
 
 /* Draws the radar blip of a fixed world point (`radar_marker_position_tyhrranosis`), placed like a moby's blip. The
    blip's x is mirrored when `mirror_mode_active` is set, probably mirror mode. */

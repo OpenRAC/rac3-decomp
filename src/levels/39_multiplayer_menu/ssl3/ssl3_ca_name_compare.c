@@ -1,41 +1,9 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/ssl3_types.h"
 
-/* declared by functions of L39_004C6BA0.c, which this file was cut from */
-typedef struct {
-    s32 ssl_version;
-    u8 pad4[0x40];
-    u32 session_id_length;
-    u8 session_id[0x20];
-    u8 pad68[0x24];
-    s32 not_resumable;
-} ClientHelloSession;
-typedef struct {
-    u8 pad0[0x64];
-    u8 client_random[0x20];
-} ClientHelloS3;
-typedef struct {
-    s32 length;
-    u8 *data;
-} ClientHelloBuffer;
-typedef struct {
-    s32 version;
-    u8 pad4[0x24];
-    s32 new_session;
-    u8 pad2C[0x4];
-    s32 state;
-    u8 pad34[0x8];
-    ClientHelloBuffer *init_buf;
-    s32 init_num;
-    s32 init_off;
-    u8 pad48[0xC];
-    ClientHelloS3 *s3;
-    u8 pad58[0x58];
-    ClientHelloSession *session;
-    u8 padB4[0x58];
-    s32 client_version;
-} ClientHelloSsl;
 extern void *mp_memcpy(void *, const void *, unsigned int);
 extern s32 crypto_get_random_method(void);
 extern void crypto_random_bytes(s32, u8 *, s32);
@@ -49,17 +17,15 @@ extern void dh_free(void *);
 /* localdecomp:start func_L39_004C8068 */
 extern s32 ssl_dispatch_name_compare(void *, void *);
 
-/* ssl3_ca_name_compare: Return the X.509 ordering of the two CA name pointers for the request
- * list. */
+/* Return the X.509 ordering of the two CA name pointers for the request list. */
 s32 ssl3_ca_name_compare(void **left, void **right) {
     return ssl_dispatch_name_compare(*left, *right);
 }
 /* localdecomp:end func_L39_004C8068 */
 
 /* localdecomp:start func_L39_004C8088 */
-/* ssl3_get_server_done: Read ServerHelloDone on ssl. Report an alert on a nonempty body. Return
- * 1 or the read status. */
-s32 ssl3_get_server_done(void *ssl) {
+/* Read ServerHelloDone on ssl. Report an alert on a nonempty body. Return 1 or the read status. */
+s32 ssl3_get_server_done(struct Ssl3Ssl *ssl) {
     s32 complete;
     long received;
     received = ssl3_get_message(ssl, 0x1160, 0x1161, 14, 30, &complete);
@@ -76,14 +42,45 @@ s32 ssl3_get_server_done(void *ssl) {
 
 /* localdecomp:start func_L39_004C8110 */
 /* OpenSSL ssl3_send_client_key_exchange-like (RSA and DH branches) */
-typedef struct { s32 type; u8 pad4[8]; void *rsa; } KeyExchangePublicKey;
-typedef struct { u8 pad0[0x20]; void *rsa_export; void *rsa_1024; void *temporary_rsa; void *dh_export; void *temporary_dh; u8 pad34[0xC]; void *key_slots; } KeyExchangeCert;
-typedef struct { u8 pad0[0x10]; s32 master_key_length; u8 master_key[0x7C]; KeyExchangeCert *cert; } KeyExchangeSession;
-typedef struct { u8 pad0[0xC]; s32 (*generate_master_secret)(void *, u8 *, u8 *, s32); } KeyExchangeEncMethods;
-typedef struct { u8 pad0[0x54]; KeyExchangeEncMethods *enc; } KeyExchangeProtocol;
+typedef struct {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ u8 pad4[8];
+    /* 0x0C */ void *rsa;
+} KeyExchangePublicKey;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ void *rsa_export;
+    /* 0x24 */ void *rsa_1024;
+    /* 0x28 */ void *temporary_rsa;
+    /* 0x2C */ void *dh_export;
+    /* 0x30 */ void *temporary_dh;
+    /* 0x34 */ u8 pad34[0xC];
+    /* 0x40 */ void *key_slots;
+} KeyExchangeCert;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 master_key_length;
+    /* 0x14 */ u8 master_key[0x7C];
+    /* 0x90 */ KeyExchangeCert *cert;
+} KeyExchangeSession;
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 (*generate_master_secret)(void *, u8 *, u8 *, s32);
+} KeyExchangeEncMethods;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x54];
+    /* 0x54 */ KeyExchangeEncMethods *enc;
+} KeyExchangeProtocol;
 typedef struct { u8 pad0[0x10]; unsigned long algorithms; unsigned long algorithm2; } KeyExchangeCipher;
-typedef struct { u8 pad0[0x15C]; KeyExchangeCipher *cipher; } KeyExchangeS3;
-typedef struct { s32 length; u8 *data; s32 max; } KeyExchangeBuffer;
+typedef struct {
+    /* 0x000 */ u8 pad0[0x15C];
+    /* 0x15C */ KeyExchangeCipher *cipher;
+} KeyExchangeS3;
+typedef struct {
+    /* 0x00 */ s32 length;
+    /* 0x04 */ u8 *data;
+    /* 0x08 */ s32 max;
+} KeyExchangeBuffer;
 typedef struct {
     s32 version;
     u8 pad4[4];
@@ -106,23 +103,18 @@ typedef struct {
     s32 client_version;
 } KeyExchangeSsl;
 
-extern void ssl3_send_alert(void *, s32, s32);
-extern s32 ssl3_do_write(ClientHelloSsl *, s32);
-extern void *ssl_dispatch_public_key(void *);
-extern s32 crypto_get_random_method(void);
-extern void crypto_random_bytes(s32, u8 *, s32);
 extern s32 rsa_public_encrypt(s32, u8 *, u8 *, void *, s32);
-extern void *dhparams_dup(void *);
+extern struct DhRecord *dhparams_dup(void *);
 extern s32 dh_generate_key(void *);
 extern s32 dh_get_param(void *, s32, u8 **, s32 *);
 extern s32 dh_compute_key(u8 *, s32 *, s32, u8 *, s32, void *);
-extern void dh_free(void *);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void mp_memset(u8 *, s32, s32);
 extern void *mp_memcpy(void *, const void *, u32);
 
-/* ssl3_send_client_key_exchange: Construct the client key exchange on ssl for the negotiated key
- * type. Return the write status or -1. */
+/*
+ * Construct the client key exchange on ssl for the negotiated key type. Return the write status or
+ * -1.
+ */
 s32 ssl3_send_client_key_exchange(KeyExchangeSsl *ssl) {
     u8 *cursor;
     u8 *header;
@@ -133,8 +125,8 @@ s32 ssl3_send_client_key_exchange(KeyExchangeSsl *ssl) {
     unsigned long algorithms;
     s32 max;
     unsigned long strength;
-    void *server_dh;
-    void *client_dh = 0;
+    struct DhRecord *server_dh;
+    struct DhRecord *client_dh = 0;
     void *rsa;
     KeyExchangePublicKey *pkey;
     u8 tmp_buf[0x30];
@@ -153,7 +145,7 @@ s32 ssl3_send_client_key_exchange(KeyExchangeSsl *ssl) {
             } else if (!(algorithms & 0x100000) && ssl->session->cert->rsa_export != 0) {
                 rsa = ssl->session->cert->rsa_export;
             } else {
-                pkey = (KeyExchangePublicKey *)ssl_dispatch_public_key(ssl->session->cert->key_slots);
+                pkey = ssl_dispatch_public_key(ssl->session->cert->key_slots);
                 if (pkey == 0 || pkey->type != 6 || pkey->rsa == 0) {
                     ERR_put_error(0x14, 0x99, 0x9D, 0, 0);
                     goto err;

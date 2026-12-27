@@ -35,7 +35,23 @@ typedef struct StreamContext_00118720 {
     void *cleanup;
 } StreamContext_00118720;
 
-typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } FormatFile_118838;
+typedef struct {
+    /* 0x00 */ u8 *current;
+    /* 0x04 */ s32 available;
+    /* 0x08 */ s32 writeSpace;
+    /* 0x0C */ s16 flags;
+    /* 0x0E */ s16 descriptor;
+    /* 0x10 */ u8 *buffer;
+    /* 0x14 */ s32 size;
+    /* 0x18 */ s32 lineSize;
+    /* 0x1C */ void *cookie;
+    /* 0x20 */ void *read;
+    /* 0x24 */ void *write;
+    /* 0x28 */ void *seek;
+    /* 0x2C */ void *close;
+    /* 0x30 */ u8 pad[0x24];
+    /* 0x54 */ void *context;
+} FormatFile_118838;
 
 typedef struct FormatBuffer_0011CDC0 {
     u8 *start;

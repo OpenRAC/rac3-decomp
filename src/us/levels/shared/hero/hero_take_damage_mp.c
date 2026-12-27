@@ -1,15 +1,14 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/hero_types.h"
 
-/* NTSC-U counterpart of func_L39_0063B5E0 (src/levels/shared/L39_0063AC60.c): timer 360 frames instead of 300 */
+/*
+ * NTSC-U version of `hero_take_damage_mp` in src/levels/shared/hero/hero_reset_body_mp.c: timer
+ * 360 frames instead of 300.
+ */
 /* localdecomp:start func_L39_00638D98 */
-typedef union HeroHealthDecodeBuf {
-    u8 b[8];
-    u32 w[2];
-    u16 h[4];
-    f32 f[2];
-} HeroHealthDecodeBuf;
 
 extern u8 hero_value_decode_table_us[];
 extern u8 hero_value_spare_handle_us[];
@@ -77,28 +76,23 @@ static __inline__ s32 LtF_00638D98(u8 *q, f32 v) {
     return DecF_00638D98(q) < v;
 }
 
-typedef struct HeroHealthRecord {
-    u8 pad0[0x44];
-    f32 f44;
-} HeroHealthRecord;
 
-typedef struct HeroHealthLink {
-    u8 pad0[4];
-    HeroHealthRecord *p4;
-} HeroHealthLink;
-
-void hero_take_damage_mp(u8 *g, s32 dmg) {
-    if (g[0x1A14] != 0 && dmg != 0) {
-        u8 *q = g + 0x2476;
+/*
+ * Damages a local multiplayer hero: subtracts damage from the protected health, not below 0,
+ * restarts the delay (360) and copies the health to the linked record.
+ */
+void hero_take_damage_mp_us(struct MpHero *g, s32 dmg) {
+    if (g->is_local != 0 && dmg != 0) {
+        u8 *q = g->health;
         f32 f = dmg;
-        *(s32 *)(g + 0x24D4) = dmg;
+        g->unk_24D4 = dmg;
         SetF_00638D98(q, DecF_00638D98(q) - f);
-        if ((u8)LtF_00638D98(g + 0x2476, 0.0f)) {
-            SetF_00638D98(g + 0x2476, 0.0f);
+        if ((u8)LtF_00638D98(g->health, 0.0f)) {
+            SetF_00638D98(g->health, 0.0f);
         }
-        *(s32 *)(g + 0x2514) = 360;
-        if (*(HeroHealthLink **)(g + 0x2558) != 0 && (*(HeroHealthLink **)(g + 0x2558))->p4 != 0) {
-            (*(HeroHealthLink **)(g + 0x2558))->p4->f44 = DecF_00638D98(g + 0x2476);
+        g->unk_2514 = 360;
+        if (g->net_data != 0 && ((HeroHealthLink *)g->net_data)->unk_04 != 0) {
+            ((HeroHealthLink *)g->net_data)->unk_04->unk_44 = DecF_00638D98(g->health);
         }
     }
 }

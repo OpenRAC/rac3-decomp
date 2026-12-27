@@ -2,11 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "vu0.h"
+#include "structs/globals_moby.h"
 
-typedef struct {
-    f32 f0;
-    s32 f4;
-} BladeBotAttackRange;
 
 /* declared by functions of L07_003CC2B0.c, which this file was cut from */
 void blade_bot_set_state(void *, s32);
@@ -16,10 +15,16 @@ extern void moby_anim_blend(void *, s32, s32, s32);
 extern void blade_trail_reset(void *);
 extern void moby_set_state(void *, s32, s32);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ u8 *unk_68;
+} BladeBotSetStateMoby;
+
+
 /* Changes the bladed robot's state, setting the walker speeds or animation that go with it. */
 void blade_bot_set_state(void *moby_ptr, s32 state) {
     u8 *moby = moby_ptr;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct BladeVars *vars = ((BladeBotSetStateMoby *)moby)->unk_68;
 
     switch (state) {
     case 1:
@@ -38,25 +43,25 @@ void blade_bot_set_state(void *moby_ptr, s32 state) {
         }
         break;
     case 7:
-        *(f32 *)(vars + 0x170) = 0.00320000015f;
-        *(f32 *)(vars + 0x178) = 0.0500000045f;
-        *(f32 *)(vars + 0x174) = 0.00320000015f;
+        vars->unk_170 = 0.00320000015f;
+        vars->unk_178 = 0.0500000045f;
+        vars->unk_174 = 0.00320000015f;
         if (moby[0x43] != 2) {
             moby_anim_blend(moby, 2, 0, 2);
         }
         break;
     case 8:
-        *(f32 *)(vars + 0x170) = 0.00800000038f;
-        *(f32 *)(vars + 0x178) = 0.100000009f;
-        *(f32 *)(vars + 0x174) = 0.00800000038f;
+        vars->unk_170 = 0.00800000038f;
+        vars->unk_178 = 0.100000009f;
+        vars->unk_174 = 0.00800000038f;
         if (moby[0x43] != 3) {
             moby_anim_blend(moby, 3, 0, 2);
         }
         break;
     case 9:
-        *(f32 *)(vars + 0x170) = 0.00720000034f;
-        *(f32 *)(vars + 0x178) = 0.160000011f;
-        *(f32 *)(vars + 0x174) = 0.00720000034f;
+        vars->unk_170 = 0.00720000034f;
+        vars->unk_178 = 0.160000011f;
+        vars->unk_174 = 0.00720000034f;
         if (moby[0x43] != 4) {
             moby_anim_blend(moby, 4, 0, 2);
         }
@@ -83,21 +88,21 @@ void blade_bot_set_state(void *moby_ptr, s32 state) {
         break;
     case 14:
         blade_trail_reset(moby);
-        vars[0x407] = 1;
+        vars->unk_407 = 1;
         if (moby[0x43] != 0xC) {
             moby_anim_blend(moby, 0xC, 0, 2);
         }
         break;
     case 15:
         blade_trail_reset(moby);
-        vars[0x407] = 1;
+        vars->unk_407 = 1;
         if (moby[0x43] != 0xD) {
             moby_anim_blend(moby, 0xD, 0, 2);
         }
         break;
     case 16:
         blade_trail_reset(moby);
-        vars[0x407] = 1;
+        vars->unk_407 = 1;
         if (moby[0x43] != 0xD) {
             moby_anim_blend(moby, 0xD, 0, 2);
         }
@@ -124,7 +129,7 @@ void blade_bot_set_state(void *moby_ptr, s32 state) {
         break;
     case 21:
         blade_trail_reset(moby);
-        vars[0x407] = 1;
+        vars->unk_407 = 1;
         if (moby[0x43] != 0xF) {
             moby_anim_blend(moby, 0xF, 0, 2);
         }
@@ -146,8 +151,7 @@ void blade_bot_set_state(void *moby_ptr, s32 state) {
 
 /* localdecomp:start func_L07_003CD610 */
 #include "structs/moby.h"
-typedef int TI_003CD610 __attribute__((mode(TI)));
-extern BladeBotAttackRange blade_bot_attack_max_range[1];
+extern struct BladeBotAttackMaxRange blade_bot_attack_max_range[1];
 
 /* Walks the robot around its target toward its assigned angle, at just inside the current
    attack's maximum range. */
@@ -156,12 +160,12 @@ void blade_bot_circle_step(struct Moby *moby) {
     extern f32 angle_sub(f32, f32);
     extern s32 walker_step_weaving(void *, f32 *, f32);
     extern void attack_spread_angle(void *);
-    TI_003CD610 goal[2];
-    u8 *vars = moby->pvar;
+    vu0_q goal[2];
+    struct BladeBotVars *vars = moby->pvar;
     f32 weave;
-    point_on_circle((f32 *)goal, (f32 *)(vars + 0x130), *(f32 *)(vars + 0x410), blade_bot_attack_max_range[vars[0x404]].f0 - 0.5f);
-    weave = angle_sub(*(f32 *)(vars + 0x414), *(f32 *)(vars + 0x410)) * 0.15f;
-    goal[1] = *(TI_003CD610 *)&moby->position;
+    point_on_circle((f32 *)goal, &vars->centre.x, vars->unk_410, blade_bot_attack_max_range[vars->attack].unk_00 - 0.5f);
+    weave = angle_sub(vars->unk_414, vars->unk_410) * 0.15f;
+    goal[1] = *(vu0_q *)&moby->position;
     walker_step_weaving(moby, (f32 *)goal, weave);
     attack_spread_angle(moby);
 }

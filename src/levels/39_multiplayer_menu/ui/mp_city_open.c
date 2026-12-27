@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_006BB1A0 */
 typedef struct CityWidgetMethods {
@@ -68,6 +70,7 @@ extern f32 mp_city_row_bars3_y;
 extern f32 mp_city_row_bars3_step;
 extern f32 mp_city_row_bars3_width;
 
+
 s32 mp_menu_slot_push(s32);
 void mp_menu_frame_reset(s32);
 s32 text_get(s32);
@@ -83,9 +86,11 @@ void mp_city_reset_lists(void *);
 s32 mp_menu_select_item(void *, s32, s32);
 
 /* matches with the file flags plus @ps2as (inline lui/ori float immediates, mixed $gp/lui floats) */
-/* mp_city_open: (page) Screen 31 (city lobby). Set up list panels and headings, initialize the
- * channel and reset the refresh timers. */
-void mp_city_open(u8 *page) {
+/*
+ * Screen 31 (city lobby). Set up list panels and headings, initialize the channel and reset the
+ * refresh timers.
+ */
+void mp_city_open(struct MpMenu *page) {
     CityScreen *screen = (CityScreen *)page;
     CityWidget **items = screen->items;
     CityWidget **item;
@@ -168,21 +173,21 @@ void mp_city_open(u8 *page) {
         item++;
     }
 
-    *(s32 *)(page + 0x2FC) = 0;
-    *(s32 *)(page + 0x300) = 0;
+    page->unk_2FC = 0;
+    page->unk_300 = 0;
     mp_menu_element_set_flags(page, 0x40, 1);
     mp_city_reset_lists(page);
-    if (*(s32 *)(page + 0x2F0) == 2) {
+    if (page->unk_2F0 == 2) {
         screen->items[0]->methods->setState(screen->items[0], 3, 0);
         mp_menu_select_item(page, 4, 0);
-    } else if (*(s32 *)(page + 0x2F0) == 3) {
+    } else if (page->unk_2F0 == 3) {
         screen->items[0]->methods->setState(screen->items[0], 1, 0);
         mp_menu_select_item(page, 4, 0);
     } else {
         screen->items[0]->methods->setState(screen->items[0], 3, 0);
         mp_menu_select_item(page, 0, 0);
     }
-    *(s32 *)(page + 0x310) = 250;
-    *(s32 *)(page + 0x8764) = 6;
+    page->unk_310 = 250;
+    ((MpCityOpenPage *)page)->unk_8764 = 6;
 }
 /* localdecomp:end func_L39_006BB1A0 */

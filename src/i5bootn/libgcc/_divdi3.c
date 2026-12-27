@@ -1,3 +1,4 @@
+#include "names/i5bootn.h"
 /* i5bootn: libgcc, L_divdi3 module (__divdi3).
    From GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt
    libgcc.a was: with Sony's ee-gcc 2.9-ee-991111 (@ee29 in
@@ -46,7 +47,7 @@ Boston, MA 02111-1307, USA.  */
 UDItype __udivmoddi4 ();
 
 /* __divdi3 */
-DItype func_00802710 (DItype u, DItype v)
+DItype divdi3 (DItype u, DItype v)
 {
   word_type c = 0;
   DIunion uu, vv;
@@ -62,7 +63,7 @@ DItype func_00802710 (DItype u, DItype v)
     c = ~c,
     vv.ll = __negdi2 (vv.ll);
 
-  w = __udivmoddi4 (uu.ll, vv.ll, (UDItype *) 0);
+  w = __udivmoddi4 (uu.ll, vv.ll, 0);
   if (c)
     w = __negdi2 (w);
 

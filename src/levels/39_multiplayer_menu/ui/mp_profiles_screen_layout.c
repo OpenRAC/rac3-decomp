@@ -3,15 +3,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_profiles_screen_layout.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
 
 /* localdecomp:start func_L39_0068C718 */
-/*
- * mp_profiles_screen_layout: Lays out the PROFILES screen (screen 0) when it opens: places the
- * frame panels and the profile name field and, through the separators (`mp_menu_row_bars_set`), the
- * six profile rows (each with its position, size, flags 0x40 and alignment 3, 3, stepped down
- * by a fixed pitch). It shows the cursor hint only when the player is not signed in (`mp_network_state`
- * +0x174 is 0).
- */
 typedef struct MpProfilesLayoutWidget MpProfilesLayoutWidget;
 typedef struct {
     u8 pad0[0x1C];
@@ -20,18 +15,18 @@ typedef struct {
     void (*setPos)(MpProfilesLayoutWidget *, f32, f32);
     void (*setSize)(MpProfilesLayoutWidget *, f32, f32);
     u8 pad30[0x10];
-    void (*f40)(MpProfilesLayoutWidget *, s32);
+    void (*unk_40)(MpProfilesLayoutWidget *, s32);
     u8 pad44[0x4];
-    void (*f48)(MpProfilesLayoutWidget *, s32, s32);
-    void (*f4C)(MpProfilesLayoutWidget *, s32, s32);
+    void (*unk_48)(MpProfilesLayoutWidget *, s32, s32);
+    void (*unk_4C)(MpProfilesLayoutWidget *, s32, s32);
 } MpProfilesLayoutWidgetMethods;
 struct MpProfilesLayoutWidget {
     u8 pad0[0x60];
     MpProfilesLayoutWidgetMethods *vt;
 };
 typedef struct {
-    f32 a, b, c, d;
-    s32 e;
+    f32 a, b, c, width;
+    s32 height;
     s32 pad;
 } MpProfilesPanelRect;
 typedef struct {
@@ -57,18 +52,24 @@ extern void mp_menu_row_bars_set(void *, s32, s32, s32, f32, f32, f32, f32);
 extern void mp_menu_status_line_place(void);
 extern void mp_menu_status_line_hide(void);
 
-void mp_profiles_screen_layout(void *menu)
+/*
+ * Places the parts of the profile screen for its current state. Lays out the PROFILES screen
+ * (screen 0) when it opens: places the frame panels and the profile name field and, through the
+ * separators (`mp_menu_row_bars_set`), the six profile rows (each with its position, size, flags
+ * 0x40 and alignment 3, 3, stepped down by a fixed pitch).
+ */
+void mp_profiles_screen_layout(struct MpMenu *menu)
 {
-    MpProfilesLayoutWidget **widgets = (MpProfilesLayoutWidget **)((u8 *)menu + 0x110);
+    MpProfilesLayoutWidget **widgets = (MpProfilesLayoutWidget **)&menu->widget_110;
     f32 row_y;
     s32 row;
     s32 next;
 
-    mp_menu_scroll_arrow_set(menu, 0, mp_profiles_first_panel_rect.a, mp_profiles_first_panel_rect.b, mp_profiles_first_panel_rect.c, mp_profiles_first_panel_rect.d, mp_profiles_first_panel_rect.e);
+    mp_menu_scroll_arrow_set(menu, 0, mp_profiles_first_panel_rect.a, mp_profiles_first_panel_rect.b, mp_profiles_first_panel_rect.c, mp_profiles_first_panel_rect.width, mp_profiles_first_panel_rect.height);
     widgets[0]->vt->setPos(widgets[0], mp_profiles_name_field_rect[0], mp_profiles_name_field_rect[1]);
     widgets[0]->vt->setSize(widgets[0], mp_profiles_name_field_rect[2], mp_profiles_name_field_rect[3]);
     widgets[0]->vt->setFlags(widgets[0], 1, 0);
-    mp_menu_scroll_arrow_set(menu, 1, mp_profiles_second_panel_rect.a, mp_profiles_second_panel_rect.b, mp_profiles_second_panel_rect.c, mp_profiles_second_panel_rect.d, mp_profiles_second_panel_rect.e);
+    mp_menu_scroll_arrow_set(menu, 1, mp_profiles_second_panel_rect.a, mp_profiles_second_panel_rect.b, mp_profiles_second_panel_rect.c, mp_profiles_second_panel_rect.width, mp_profiles_second_panel_rect.height);
     ((void (*)(void *, s32, s32, f32, f32, f32, f32, s32))mp_menu_row_bars_set)(menu, 0, mp_profiles_separator_params.a, mp_profiles_separator_params.b, mp_profiles_separator_params.c, mp_profiles_separator_params.d, mp_profiles_separator_params.e, mp_profiles_separator_params.f);
     row_y = mp_profiles_row_layout.row_y;
     row = 0;
@@ -76,9 +77,9 @@ void mp_profiles_screen_layout(void *menu)
         next = row + 1;
         (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->setPos((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), mp_profiles_row_layout.x, row_y);
         (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->setSize((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), mp_profiles_row_layout.w, mp_profiles_row_layout.h);
-        (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->f40((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), 1);
-        (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->f4C((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), 0x40, 1);
-        (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->f48((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), 3, 3);
+        (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->unk_40((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), 1);
+        (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->unk_4C((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), 0x40, 1);
+        (*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2)))->vt->unk_48((*(MpProfilesLayoutWidget **)((u8 *)widgets + (next << 2))), 3, 3);
         row_y += mp_profiles_row_layout.step;
         row = next;
     } while (row < 6);
@@ -92,13 +93,10 @@ void mp_profiles_screen_layout(void *menu)
 
 /* localdecomp:start func_L39_0068C918 */
 /*
- * mp_profiles_screen_refresh: Per-frame refresh of the PROFILES screen (screen 0). It sets the
- * footer text 0x185C when there is no stored login, runs func_L39_00195010 while the account is
- * not signed in, then fills the six rows from the stored profiles (`mp_player_profiles`, 0x1F0 bytes
- * each): an active profile shows its key text and is selectable, an empty one is greyed. If
- * fewer than six exist the next row becomes the new-profile entry (text 0x10C8, grey
- * 0x80CCCCCC). The highlight is placed on the selected row with an end-piece mode that depends
- * on whether it is the first, the last, or in between.
+ * It sets the footer text 0x185C when there is no stored login, runs func_L39_00195010 while the
+ * account is not signed in, then fills the six rows from the stored profiles
+ * (`mp_player_profiles`, 0x1F0 bytes each): an active profile shows its key text and is
+ * selectable, an empty one is greyed.
  */
 typedef struct MpProfilesRowWidget MpProfilesRowWidget;
 typedef struct {
@@ -116,18 +114,12 @@ struct MpProfilesRowWidget {
     MpProfilesRowWidgetMethods *vt;
 };
 typedef struct {
-    u8 pad0[0x1D];
-    u8 key[0xCF];
-    u8 active;
-    u8 pad1[0x1F0 - 0xED];
-} MpProfileRecord;
-typedef struct {
     u8 pad0[0x8];
     s32 state;
     u8 pad1[0x15C - 0xC];
-    s32 f15C;
+    s32 unk_15C;
     u8 pad2[0x4];
-    s32 f164;
+    s32 unk_164;
 } MpProfilesCardStateView;
 typedef struct {
     u8 pad0[0x8];
@@ -138,7 +130,7 @@ extern s32 mp_net_signed_in __attribute__((section(".data")));
 extern MpProfilesCardStateView mp_memcard_words;
 extern s32 card_dialog_state_mp;
 __asm__(".extern D_L39_002403F8, 16");
-extern MpProfileRecord mp_player_profiles_0068C918[];
+extern struct MpPlayerProfiles mp_player_profiles_0068C918[];
 extern u8 D_L39_00247B20_0068C918[];
 extern MpProfilesHighlightLayout mp_profiles_highlight_layout;
 extern char *text_get(s32);
@@ -156,6 +148,10 @@ typedef struct {
     s32 profile_count;
 } MpProfilesScreen;
 
+/*
+ * Fills the profile screen with the names of the profiles. The highlight is placed on the selected
+ * row with an end-piece mode that depends on whether it is the first, the last, or in between.
+ */
 void mp_profiles_screen_refresh(MpProfilesScreen *menu)
 {
     u8 name[0x20];
@@ -167,14 +163,14 @@ void mp_profiles_screen_refresh(MpProfilesScreen *menu)
     if (mp_net_signed_in == 0) {
         mp_menu_footer_centre_set(menu, text_get(0x185C), 0x706EC8FF, 1.0f, 1.0f);
     }
-    if (mp_memcard_words.state != 2 || (mp_memcard_words.f15C < 3 && mp_memcard_words.f164 < 0 && card_dialog_state_mp != 1)) {
+    if (mp_memcard_words.state != 2 || (mp_memcard_words.unk_15C < 3 && mp_memcard_words.unk_164 < 0 && card_dialog_state_mp != 1)) {
         func_L39_00195010();
     }
     menu->profile_count = 0;
     for (row = 0; row < 6; row++) {
         if ((&mp_player_profiles_0068C918[row])->active == 1) {
             menu->objs[row + 1]->vt->setFlags(menu->objs[row + 1], 3, 0);
-            mp_sprintf(name, D_L39_00247B20_0068C918, mp_player_profiles_0068C918[row].key);
+            mp_sprintf(name, D_L39_00247B20_0068C918, mp_player_profiles_0068C918[row].name);
             menu->objs[row + 1]->vt->setText(menu->objs[row + 1], name);
             (menu->profile_count)++;
         } else {
@@ -204,29 +200,19 @@ void mp_profiles_screen_refresh(MpProfilesScreen *menu)
 /* localdecomp:end func_L39_0068C918 */
 
 /* localdecomp:start func_L39_0068CBE8 */
-/*
- * mp_profiles_delete: Deletes profile arg1 on the PROFILES screen (screen 0): marks it
- * inactive, compacts the list of six by moving the later profiles up, raises the save flag
- * (D_001D82EC_sda) and, on the PROFILES screen, moves its state machine to 6. Returns 1.
- */
-typedef struct {
-    u8 pad0[0xEC];
-    u8 active;
-    u8 pad1[0x1F0 - 0xED];
-} S_0068CBE8;
 
-extern S_0068CBE8 mp_player_profiles[];
+extern struct MpPlayerProfiles mp_player_profiles[];
 extern u8 D_001D82EC_sda;
-extern s32 card_dialog_state_mp;
 __asm__(".extern D_L39_002403F8, 16");
 extern s32 D_001DC3F4_sda;
 
+/* Deletes a profile and moves the ones behind it up. Returns 1. */
 s32 mp_profiles_delete(void *menu, s32 profile)
 {
     s32 i;
     s32 next;
-    S_0068CBE8 *slot;
-    S_0068CBE8 *next_slot;
+    struct MpPlayerProfiles *slot;
+    struct MpPlayerProfiles *next_slot;
 
     (profile + mp_player_profiles)->active = 0;
     for (i = 0; i < 5; i = next) {
@@ -248,24 +234,24 @@ s32 mp_profiles_delete(void *menu, s32 profile)
 
 /* localdecomp:start func_L39_0068CD28 */
 /*
- * mp_item_desc_init: Fills the header of a screen item description (the first 0x48 bytes every
- * item kind starts with): the name text (at most 0x33 characters at +4, or empty) and four
- * floats, the item's rectangle (x, y, width, height at +0x38 to +0x44). mp_menu_build_items
- * reads these.
+ * Fills the header of a screen item description (the first 0x48 bytes every item kind starts
+ * with): the name text (at most 0x33 characters at +4, or empty) and four floats, the item's
+ * rectangle (x, y, width, height). mp_menu_build_items reads these.
  */
 void mp_strncpy(s32, s32, s32);
 
-void mp_menu_item_init(u8 *item, s32 text, f32 x, f32 y, f32 width, f32 height)
+/* Fills in what all menu items have: name, place and size. */
+void mp_menu_item_init(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
     if (text != 0) {
-        mp_strncpy(item + 4, text, 0x33);
-        *(s8 *)(item + 0x37) = 0;
+        mp_strncpy(&item->unk_04, text, 0x33);
+        item->unk_37 = 0;
     } else {
-        *(s8 *)(item + 4) = 0;
+        item->unk_04 = 0;
     }
-    *(f32 *)(item + 0x38) = x;
-    *(f32 *)(item + 0x3C) = y;
-    *(f32 *)(item + 0x40) = width;
-    *(f32 *)(item + 0x44) = height;
+    item->unk_38 = x;
+    item->unk_3C = y;
+    item->width = width;
+    item->height = height;
 }
 /* localdecomp:end func_L39_0068CD28 */

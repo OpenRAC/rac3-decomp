@@ -1,85 +1,55 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
+#include "structs/vehicles_types.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L39_00533790 (src/levels/shared/L39_00533790.c): 160 -> 190 */
+/* NTSC-U version of `vehicle_shot_spawn`. Constants changed from PAL to NTSC-U: 160 -> 190. */
 /* localdecomp:start func_L39_00533110 */
-typedef int u128_00533790 __attribute__((mode(TI)));
 
-typedef struct VehicleShotSpawnVars {
-    u128_00533790 v0;
-    f32 f10;
-    s32 x14;
-    f32 f18;
-    s32 x1C;
-    s32 x20;
-    s32 x24;
-    s32 *x28;
-    u8 b2C;
-    u8 b2D;
-    u8 pad2E[0x12];
-    u128_00533790 v40;
-} VehicleShotSpawnVars;
 
-typedef struct VehicleShotSpawnMoby {
-    u8 pad0[0x10];
-    u128_00533790 v10;
-    u8 b20;
-    u8 pad21[0xF];
-    u8 b30;
-    u8 pad31;
-    s16 h32;
-    u16 h34;
-    u8 pad36[0x32];
-    VehicleShotSpawnVars *x68;
-    u8 pad6C[0x24];
-    s32 x90;
-    u8 pad94[4];
-    s32 x98;
-    u8 pad9C[0x1C];
-    void *xB8;
-} VehicleShotSpawnMoby;
-
-extern u8 *func_003BCFB0(s32, s32);
+extern u8 *moby_spawn_us(s32, s32);
 extern f32 func_L39_005B25C8_00533110(void);
 extern void moby_sounds_stop_mp(void *, s32);
-extern void vehicle_shot_predict_impact(void *);
+extern void vehicle_shot_predict_impact_us(void *);
 
 /* Spawns a class 0x1095 moby with moby_spawn, linked to the given owner, places it at the given
  * position and sets its vectors, float and state fields from the arguments, and returns it (null if
  * none is free). */
-VehicleShotSpawnMoby *vehicle_shot_spawn(void *a0, s32 *a1, u128_00533790 *a2, u128_00533790 *a3, f32 f, s32 a4, s32 a5) {
-    VehicleShotSpawnMoby *o;
+struct Moby *vehicle_shot_spawn_us(void *a0, s32 *a1, vu0_q *a2, vu0_q *a3, f32 f, s32 a4, s32 a5) {
+    struct Moby *o;
     VehicleShotSpawnVars *c;
     s32 ff;
 
-    o = (VehicleShotSpawnMoby *)func_003BCFB0(0x1095, 0x80);
+    o = (struct Moby *)moby_spawn_us(0x1095, 0x80);
     if (o != 0) {
-        o->xB8 = a0;
+        *(void **)&o->parent = a0;
         ff = 0xFF;
-        o->h32 = ff;
-        o->b30 = ff;
-        o->b20 = 0;
-        c = o->x68;
-        o->v10 = *a2;
+        o->draw_dist = ff;
+        o->update_dist = ff;
+        o->state = 0;
+        c = *(VehicleShotSpawnVars **)&o->pvar;
+        *(vu0_q *)&o->position = *a2;
         {
-            u128_00533790 w = *a3;
-            c->x1C = a4;
-            c->v0 = w;
+            vu0_q w = *a3;
+            c->damage_flags = a4;
+            c->vel = w;
         }
-        c->f10 = func_L39_005B25C8_00533110();
-        c->f18 = f;
-        c->x14 = 0;
-        c->x20 = a5;
-        c->b2C = 0xBE;
-        c->x24 = 0;
-        c->x28 = a1;
-        c->b2D = 0;
-        c->v40 = *a2;
-        o->x98 = 0;
-        o->h34 = (o->h34 | 0x41) & 0xEFFF;
+        c->angle = func_L39_005B25C8_00533110();
+        c->damage = f;
+        c->unk_14 = 0;
+        c->variant = a5;
+        c->unk_2C = 0xBE;
+        c->unk_24 = 0;
+        c->owner_id = a1;
+        c->unk_2D = 0;
+        c->unk_40 = *a2;
+        o->collision = 0;
+        o->mode_flags = (o->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop_mp(o, 1);
-        o->x90 = *a1;
-        vehicle_shot_predict_impact(o);
+        *(s32 *)&o->guber = *a1;
+        vehicle_shot_predict_impact_us(o);
     }
     return o;
 }

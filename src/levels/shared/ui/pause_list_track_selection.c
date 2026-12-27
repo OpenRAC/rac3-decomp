@@ -5,7 +5,13 @@
 /* localdecomp:start func_L39_005E6B08 */
 __asm__(".extern D_001D8448_sda, 4");
 __asm__(".extern D_001D8478_sda, 4");
-typedef struct { s32 text_id; u8 enabled; u8 pad5[3]; void (*action)(void); s32 fC; } PauseListOption;
+typedef struct {
+    /* 0x00 */ s32 text_id;
+    /* 0x04 */ u8 enabled;
+    /* 0x05 */ u8 pad5[3];
+    /* 0x08 */ void (*action)(void);
+    /* 0x0C */ s32 unk_0C;
+} PauseListOption;
 extern s32 D_001D8448_sda[] __attribute__((section(".sdata")));
 extern PauseListOption D_001D8478_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00243B90, 16");
@@ -14,7 +20,7 @@ extern s32 gui_context_index(void);
 extern s32 options_screen_get(s32);
 extern s32 gui_screen_set_next(s32);
 extern s32 pause_options_menu_get(s32);
-extern void func_L01_00353C80(s32);
+extern void tyhrranoid_one_eyed_remove_quiet(s32);
 extern s32 level_sound_play_mp(s32, s32, s32);
 extern void mp_screen_fade_set(s32, s32);
 extern void mp_player_menu_open_set(s32, s32);
@@ -37,21 +43,19 @@ void pause_list_handle_buttons(s32 screen, s32 pressed) {
     if (pressed & 0x900) {
         mp_screen_fade_set(gui_context_index(), 0);
         mp_player_menu_open_set(gui_context_index(), 0);
-        func_L01_00353C80(screen);
+        tyhrranoid_one_eyed_remove_quiet(screen);
     } else if (pressed & 0x10) {
         context = gui_context_index();
         level_sound_play_mp(4, 0, 0);
         gui_screen_set_next(options_screen_get(gui_context_index()));
-        func_L01_00353C80(pause_options_menu_get(context));
+        tyhrranoid_one_eyed_remove_quiet(pause_options_menu_get(context));
     }
 }
 /* localdecomp:end func_L39_005E6B08 */
 
 /* localdecomp:start func_L39_005E6C78 */
-extern s32 gui_context_index(void);
 extern s32 list_widget_get(s32);
 extern s32 list_widget_selected_row(s32);
-extern s32 D_001D8448_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D8448_sda, 8");
 extern s32 D_001D8458_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D8458_sda, 8");

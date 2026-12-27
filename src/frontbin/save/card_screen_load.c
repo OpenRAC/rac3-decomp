@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/card_screen_load.h"
+#include "structs/save_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void card_screen_close(void);
@@ -10,16 +11,7 @@ extern void card_screen_close(void);
 extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
 extern void wad_decompress(u8 *, u32);
 extern void card_screen_update(void);
-extern void (*front_camera_callbacks[2])(s32);
-extern void (*front_camera_callbacks_00382B20[1])(s32);
-extern void (*front_draw_callback_funcs[])(s32);
-extern void (*front_early_draw_callback_funcs[])(s32);
-extern void (*front_pre_moby_draw_callback_funcs[])(s32);
-extern void (*front_draw_callback2_funcs[])(s32);
 void wad_decompress(u8 *, u32);
-extern s32 *icon_source_get();
-extern s32 *image_source_get();
-typedef struct { u8 pad0[0x18]; u16 h18; u8 pad1a[0x12E]; s32 f148; u8 pad14c[0x18]; s32 f164; s32 f168; u8 pad16c[8]; s32 f174; } CardMessageCardState;
 
 
 /* localdecomp:start func_003B3750 */
@@ -59,14 +51,10 @@ void card_screen_load(void)
 /* localdecomp:end func_003B3750 */
 
 /* localdecomp:start func_003B37E8 */
-extern s32 front_task_step;
 extern s32 card_load_prompt_delay;
-extern void save_card_request_load();
-extern void card_load_from_slot_0();
 extern void card_load_done_deferred();
 extern void card_message_draw(void);
 extern void card_message_handle_input(void);
-extern void card_screen_close(void);
 /* Card screen 8: requests a load from slot 0, shows the card message for 30 frames and then lets
    the player answer it. */
 void card_screen_load_with_message(void) {
@@ -89,8 +77,6 @@ void card_screen_load_with_message(void) {
 /* localdecomp:end func_003B37E8 */
 
 /* localdecomp:start func_003B38A8 */
-extern s32 front_task_step;
-extern void card_screen_close(void);
 /* Card screen 5: does nothing for two frames and then closes the card screen. */
 void card_screen_wait(void) {
     switch (front_task_step) {
@@ -150,7 +136,6 @@ void card_screen_update(void) {
 /* localdecomp:end func_003B3910 */
 
 /* localdecomp:start func_003B39D8 */
-extern s32 front_task_current;
 /* Closes the memory card screen. */
 void card_screen_close(void) {
     front_task_current = 0;

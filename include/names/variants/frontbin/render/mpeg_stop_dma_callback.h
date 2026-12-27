@@ -2,8 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_FRONTBIN_RENDER_MPEG_STOP_DMA_CALLBACK_H
 #define UYA_NAMES_VARIANTS_FRONTBIN_RENDER_MPEG_STOP_DMA_CALLBACK_H
 
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
+#undef mem_copy
+#define mem_copy func_11A0B0
 #undef DIntr
 #define DIntr func_124920
 #undef EIntr

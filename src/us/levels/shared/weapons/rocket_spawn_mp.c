@@ -1,142 +1,97 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_weapons_records.h"
+#include "structs/globals_weapons.h"
+#include "structs/weapons_types.h"
 
-/* NTSC-U counterpart of func_L39_0054AC10 (src/levels/shared/L39_0054AC10.c) */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[0x28 - 0x22];
-    f32 f28;
-    u8 pad2C[0x80 - 0x2C];
-} BombWeaponRow;
-extern f32 *func_0037E0B8(void *);
-extern s32 hero_weapon_upgraded_mp(void *, s32);
+extern f32 *moby_damage_record_us(void *);
+extern s32 hero_weapon_upgraded_mp_us(void *, s32);
 extern u8 hero_value_decode_table_us[];
-extern BombWeaponRow mp_weapon_table_us[];
+extern struct MpWeaponTable mp_weapon_table_us[];
 extern s32 rocket_by_id_table_mp_us[][24];
 
 /* localdecomp:start func_L39_0054A2F0 */
 #include "vu0.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) V4_0054AC10;
-
-typedef struct {
-    s32 team;
-    s32 w4;
-    u8 pad8[0xC30];
-    s32 wC38;
-} RocketPlayerInfo;
-
-typedef struct {
-    s32 w0;
-    u8 pad4[0x9C];
-    V4_0054AC10 pos;
-    u8 padB0[0x3A0 - 0xB0];
-    V4_0054AC10 v3A0;
-    u8 pad3B0[0x1310 - 0x3B0];
-    s32 w1310;
-    u8 pad1314[0x19E4 - 0x1314];
-    u8 chk;
-    u8 pad19E5[0x1A08 - 0x19E5];
-    u8 b1A08;
-    u8 pad1A09[0x1A14 - 0x1A09];
-    u8 b1A14;
-    u8 pad1A15[0x2524 - 0x1A15];
-    u8 *w2524;
-    u8 pad2528[0x2544 - 0x2528];
-    s32 w2544;
-    s32 w2548;
-    u8 pad254C[0x2558 - 0x254C];
-    RocketPlayerInfo *info;
-} RocketHero;
 
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
-    struct RocketMoby *w0C;
-    struct RocketMoby *target;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    s16 h24;
-    u8 b26;
-    u8 b27;
-    f32 f28;
+    struct RocketSpawnRocketMoby *unk_0C;
+    struct RocketSpawnRocketMoby *target;
+    f32 unk_14;
+    f32 scale;
+    f32 unk_1C;
+    f32 unk_20;
+    s16 unk_24;
+    u8 unk_26;
+    u8 unk_27;
+    f32 unk_28;
     s32 slot;
-    V4_0054AC10 v30;
-    V4_0054AC10 v40;
-    s32 w50;
+    vu0_v4 unk_30;
+    vu0_v4 unk_40;
+    s32 gravity;
     u8 pad54[4];
     u8 *owner;
-    f32 f5C;
-    f32 f60;
-    s32 w64;
-    s32 w68;
+    f32 unk_5C;
+    f32 unk_60;
+    s32 unk_64;
+    s32 team;
     u8 pad6C;
-    u8 b6D;
+    u8 unk_6D;
     u8 pad6E;
-    u8 b6F;
-} RocketVars;
+    u8 unk_6F;
+} RocketSpawnRocketVars;
 
-typedef struct RocketMoby {
+typedef struct RocketSpawnRocketMoby {
     u8 pad0[0x10];
-    V4_0054AC10 pos;
+    vu0_v4 pos;
     u8 state;
     u8 pad21[0xB];
     f32 scale;
-    u8 b30;
-    u8 b31;
-    s16 h32;
-    u16 h34;
+    u8 update_dist;
+    u8 in_view;
+    s16 draw_dist;
+    u16 mode_flags;
     u8 pad36[0x32];
-    RocketVars *vars;
+    RocketSpawnRocketVars *vars;
     u8 pad6C[0x24];
-    s32 w90;
+    s32 collector_uid;
     u8 pad94[0x24];
-    struct RocketMoby *parent;
-    u8 bBC;
+    struct RocketSpawnRocketMoby *parent;
+    u8 unk_BC;
     u8 padBD[3];
-    V4_0054AC10 mat[3];
-} RocketMoby;
+    vu0_v4 mat[3];
+} RocketSpawnRocketMoby;
 
-extern u8 *func_003BCFB0(s32, s32);
-extern u8 *moby_get_guber(void *);
-extern f32 func_003887C8(void *, void *);
-extern void func_003886E8(u128_t *, u128_t *, f32);
-extern void func_00388830(void *, void *, f32);
-extern void func_00388758(void *, void *, void *);
+extern u8 *moby_spawn_us(s32, s32);
+extern struct RocketRecord *moby_get_guber(void *);
+extern f32 vec_distance_us(void *, void *);
+extern void vec_scale_us(vu0_q *, vu0_q *, f32);
+extern void vec_set_length_us(void *, void *, f32);
+extern void vec3_cross_us(void *, void *, void *);
 extern void direction_clamped_to_cone(u8 *, f32 *, void *, f32, f32, f32);
 extern f32 rand_range_mp_us(f32, f32);
 extern f32 rand_range_signed_mp_us(f32, f32);
 extern f32 func_L39_005B25C8_0054A2F0(void);
 extern void gravity_up_at_mp(void *, void *, s32);
-extern f32 func_00388730(void *, void *);
+extern f32 vec3_dot_us(void *, void *);
 extern void player_moby_lists_coll_on(s32);
-extern s32 func_003CE740(void *, void *, s32, void *, s32);
+extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern void player_moby_lists_coll_off(void);
 extern void annihilator_missile_tail_point(u8 *a0, u8 *a1);
-extern void func_003C26C8(void *);
-extern void func_L01_00448BD8(void *p, short *a, short n);
+extern void moby_update_bounds_us(void *);
+extern void append_unique_moby_index(void *p, short *a, short n);
 extern s32 gravity_slot_alloc(void *, void *, f32, f32, f32);
-extern void func_0014AA48(u32 *, s32);
+extern void dme_get_median_ping_us(u32 *, s32);
 
 extern u32 D_L39_0024B188_0054A2F0 __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B188_0054A2F0, 4");
-typedef struct {
-    u8 pad0[0x21];
-    s8 b21;
-    u8 pad22[2];
-    f32 f24;
-    u8 pad28[0x58];
-} MpRocketSpeedRow;
-extern u8 hero_value_decode_table_us[];
 
+/* Returns row weapon_id of the multiplayer weapon table. */
 static __inline__ MpRocketSpeedRow *Entry_0054AC10(s32 i) {
     return &((MpRocketSpeedRow *)mp_weapon_table_us)[i];
 }
@@ -144,11 +99,13 @@ extern s32 non_flat_gravity_mp_us;
 __asm__(".extern D_L39_00242B3C, 16");
 extern RocketHero *D_L39_0024CF20_0054A2F0[2] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CF20_0054A2F0, 16");
-extern V4_0054AC10 coll_hit_point_mp_us;
+extern vu0_v4 coll_hit_point_mp_us;
 extern u8 rocket_trail_history_mp_us[];
 extern short rocket_moby_list_mp_us[] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024C140, 16");
 
+/* Whether the hero's state is not 0x92 and the word at +4 of his player info is set; decides
+   whether he takes part in rocket ids and lag compensation. */
 static __inline__ s32 Check_0054AC10(RocketHero *g) {
     s16 flag = 0;
 
@@ -176,7 +133,7 @@ static __inline__ s32 Check_0054AC10(RocketHero *g) {
         if ((x ^ 0x92) != 0) {
             RocketPlayerInfo *q = g->info;
             if (q != 0) {
-                if (q->w4 != 0) {
+                if (q->unk_04 != 0) {
                     flag++;
                 }
             }
@@ -185,26 +142,31 @@ static __inline__ s32 Check_0054AC10(RocketHero *g) {
     return (u8)flag;
 }
 
+/* Whether the hero belongs to this console. */
 static __inline__ s32 Dead_0054AC10(RocketHero *p) {
-    return p->b1A14 != 0;
+    return p->is_local != 0;
 }
 
 static __inline__ void vcopy_0054AC10(void *d, void *s) {
     *(vu0_q *)d = *(vu0_q *)s;
 }
 
+/* Line test with the collision of the mobys listed for the player index in team turned on. */
 static __inline__ s32 Los_0054AC10(void *from, void *to, u8 *ignore, s32 team) {
     s32 hit;
 
     player_moby_lists_coll_on(team);
-    hit = func_003CE740(from, to, 0, ignore, 0);
+    hit = coll_line_us(from, to, 0, ignore, 0);
     player_moby_lists_coll_off();
     return hit;
 }
 
-RocketMoby *rocket_spawn_mp(RocketMoby *a0, V4_0054AC10 *a1, RocketMoby *a2, V4_0054AC10 a3, RocketHero *a4, s32 a5, f32 f12, f32 f13) {
-    RocketMoby *m;
-    RocketVars *vars;
+/* Spawns a homing rocket at pos aimed at target (or along the given direction), registers it
+   under the owner's rocket id and returns it. Speed comes from the weapon table; it is reduced to
+   compensate for a remote target's ping. */
+RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1, RocketSpawnRocketMoby *a2, vu0_v4 a3, RocketHero *a4, s32 a5, f32 f12, f32 f13) {
+    RocketSpawnRocketMoby *m;
+    RocketSpawnRocketVars *vars;
     RocketHero *t;
     f32 scale;
     f32 sq;
@@ -212,19 +174,19 @@ RocketMoby *rocket_spawn_mp(RocketMoby *a0, V4_0054AC10 *a1, RocketMoby *a2, V4_
     s32 cnt;
     u8 *r0;
     u8 *r1;
-    V4_0054AC10 *p30;
+    vu0_v4 *p30;
     u8 *r2;
 
     if (a4 == 0) {
         return 0;
     }
-    m = (RocketMoby *)func_003BCFB0(0x108C, 0x80);
+    m = (RocketSpawnRocketMoby *)moby_spawn_us(0x108C, 0x80);
     if (m != 0) {
-    m->b30 = 0xFF;
-    m->b31 = 1;
+    m->update_dist = 0xFF;
+    m->in_view = 1;
     m->state = 0;
-    m->h32 = 0xFF;
-    m->h34 |= 0x100;
+    m->draw_dist = 0xFF;
+    m->mode_flags |= 0x100;
     m->parent = a0;
     vars = m->vars;
     if (D_L39_0024B188_0054A2F0 >= 0xC1) {
@@ -234,39 +196,39 @@ RocketMoby *rocket_spawn_mp(RocketMoby *a0, V4_0054AC10 *a1, RocketMoby *a2, V4_
     vars->slot = cnt;
     D_L39_0024B188_0054A2F0 = (s32)(cnt + 1) % 192;
     vars->owner = (u8 *)a4;
-    m->w90 = a4->w0;
-    if (hero_weapon_upgraded_mp((u8 *)a4, 4) != 0) {
-        e = Entry_0054AC10(Entry_0054AC10(4)->b21);
+    m->collector_uid = a4->collector_uid;
+    if (hero_weapon_upgraded_mp_us((u8 *)a4, 4) != 0) {
+        e = Entry_0054AC10(Entry_0054AC10(4)->weapon_id);
     } else {
         e = Entry_0054AC10(4);
     }
-    scale = e->f24 * 0.016666668f;
-    vars->w68 = -1;
-    vars->w64 = -1;
-    if (a4->b1A14 != 0) {
-        rocket_id_unreserve_mp(a5);
+    scale = e->unk_24 * 0.016666668f;
+    vars->team = -1;
+    vars->unk_64 = -1;
+    if (a4->is_local != 0) {
+        rocket_id_unreserve_mp_us(a5);
     }
     r0 = (u8 *)&m->mat[0];
     r1 = (u8 *)&m->mat[1];
     r2 = (u8 *)&m->mat[2];
-    p30 = &vars->v30;
+    p30 = &vars->unk_30;
     sq = f13 * f13;
     if (a2 != 0) {
-        u8 *r = moby_get_guber(a2);
+        struct RocketRecord *r = moby_get_guber(a2);
 
         t = 0;
-        if (r != 0 && (r[3] & 0xF) == 0) {
+        if (r != 0 && (r->unk_03 & 0xF) == 0) {
             t = (RocketHero *)r;
         }
         if (t != 0) {
             if (Check_0054AC10(a4) && a5 != -1) {
                 s32 team = a4->info->team;
-                vars->w64 = a5;
-                vars->w68 = team;
+                vars->unk_64 = a5;
+                vars->team = team;
                 rocket_by_id_table_mp_us[team][a5] = (s32)m;
             }
-            if (t->b1A14 == 0 && Check_0054AC10(t)) {
-                f32 d = func_003887C8(&t->pos, a1);
+            if (t->is_local == 0 && Check_0054AC10(t)) {
+                f32 d = vec_distance_us(&t->pos, a1);
 
                 if (d > 6.0f) {
                     u32 tmp = 0;
@@ -275,16 +237,16 @@ RocketMoby *rocket_spawn_mp(RocketMoby *a0, V4_0054AC10 *a1, RocketMoby *a2, V4_
                     f32 c2;
                     f32 lim;
 
-                    func_0014AA48(&tmp, t->info->team);
+                    dme_get_median_ping_us(&tmp, t->info->team);
                     r6 = 6.0f / d;
-                    tmp += (s32)((f32)(t->info->wC38 * 4) * 16.666666f);
+                    tmp += (s32)((f32)(t->info->unk_C38 * 4) * 16.666666f);
                     c = r6 * 3.0f;
                     if (c > 3.0f) {
                         c = 3.0f;
                     }
                     c2 = ((f32)tmp * 60.0f / 1000.0f + c) / d;
                     if (c2 > 0.6f / scale) {
-                        vars->b6F = 1;
+                        vars->unk_6F = 1;
                     }
                     lim = 0.65f / scale;
                     if (c2 > lim) {
@@ -292,85 +254,85 @@ RocketMoby *rocket_spawn_mp(RocketMoby *a0, V4_0054AC10 *a1, RocketMoby *a2, V4_
                     }
                     scale = 1.0f / (1.0f / scale + c2);
                 } else {
-                    vars->b6F = 1;
+                    vars->unk_6F = 1;
                 }
             } else if (Dead_0054AC10(t)) {
-                vars->b6D = 1;
+                vars->unk_6D = 1;
             }
         }
     }
     m->pos = *a1;
     {
-        V4_0054AC10 v10;
-        V4_0054AC10 v20;
-        V4_0054AC10 v30;
+        vu0_v4 v10;
+        vu0_v4 v20;
+        vu0_v4 v30;
 
         if (a2 != 0) {
-            func_003886E8((u128_t *)&v20, (u128_t *)&a2->mat[2], f12);
+            vec_scale_us((vu0_q *)&v20, (vu0_q *)&a2->mat[2], f12);
             vec_add_ba(&v10, &a2->pos, &v20);
         } else {
             qzero(&v10);
         }
         if (a2 != 0) {
             vec_sub_ab(&m->mat[0], &v10, &m->pos);
-            func_00388830(r0, r0, 1.0f);
-            func_00388758(r1, r0, a4->w2524 + 0xE0);
-            func_00388830(r1, r1, 1.0f);
-            func_00388758(r2, r1, r0);
+            vec_set_length_us(r0, r0, 1.0f);
+            vec3_cross_us(r1, r0, a4->body_moby + 0xE0);
+            vec_set_length_us(r1, r1, 1.0f);
+            vec3_cross_us(r2, r1, r0);
         } else {
             m->mat[0] = a3;
-            if (a4->w1310 != 0 && a4->b1A08 == 0) {
+            if (a4->look_cam_mode != 0 && a4->wading == 0) {
                 direction_clamped_to_cone((u8 *)a4, (f32 *)(r0), a1, 1.0f, 75.0f, 0.52359879f);
             }
-            func_00388758(r1, r0, &a4->v3A0);
-            func_00388830(r1, r1, 1.0f);
-            func_00388758(r2, r1, r0);
+            vec3_cross_us(r1, r0, &a4->unk_3A0);
+            vec_set_length_us(r1, r1, 1.0f);
+            vec3_cross_us(r2, r1, r0);
         }
     m->mat[0].w = m->mat[1].w = m->mat[2].w = 0.0f;
-    vars->f60 = sq;
-    vars->w0C = a0;
-    vars->f1C = rand_range_mp_us(2.0f, 5.0f);
+    vars->unk_60 = sq;
+    vars->unk_0C = a0;
+    vars->unk_1C = rand_range_mp_us(2.0f, 5.0f);
     if (a2 != 0) {
-        vars->f1C = 0.0f;
+        vars->unk_1C = 0.0f;
     }
-    vars->f20 = rand_range_signed_mp_us(6.0f, 10.0f);
-    vars->f18 = scale;
-    vars->f28 = func_L39_005B25C8_0054A2F0();
+    vars->unk_20 = rand_range_signed_mp_us(6.0f, 10.0f);
+    vars->scale = scale;
+    vars->unk_28 = func_L39_005B25C8_0054A2F0();
     vars->target = a2;
-    vars->b27 = 1;
-    vars->b26 = 1;
-    vars->f5C = 3.0f;
-    if (a4->b1A14 != 0) {
-        vars->f5C = 1.0f;
+    vars->unk_27 = 1;
+    vars->unk_26 = 1;
+    vars->unk_5C = 3.0f;
+    if (a4->is_local != 0) {
+        vars->unk_5C = 1.0f;
     }
-    vcopy_0054AC10(&vars->v30, &m->mat[0]);
-    qzero(&vars->v40);
+    vcopy_0054AC10(&vars->unk_30, &m->mat[0]);
+    qzero(&vars->unk_40);
     if (non_flat_gravity_mp_us != 0) {
         f32 k;
 
         gravity_up_at_mp(&m->pos, &v20, 1);
-        k = func_00388730(&v20, p30);
-        func_003886E8((u128_t *)&v30, (u128_t *)&v20, k);
-        vec_sub_ab(&vars->v30, &vars->v30, &v30);
+        k = vec3_dot_us(&v20, p30);
+        vec_scale_us((vu0_q *)&v30, (vu0_q *)&v20, k);
+        vec_sub_ab(&vars->unk_30, &vars->unk_30, &v30);
     }
     if (a2 != 0) {
-        u8 *r = (u8 *)func_0037E0B8(a2);
+        struct RocketRecord *r = (struct RocketRecord *)moby_damage_record_us(a2);
 
         if (r != 0) {
-            *(u16 *)(r + 0x1E) |= 0x80;
-            if (r[0xB] != 0) {
-                vars->b26 = 0;
+            r->unk_1E |= 0x80;
+            if (r->unk_0B != 0) {
+                vars->unk_26 = 0;
             }
         }
     }
-    vars->h24 = 95.0f / scale;
+    vars->unk_24 = 95.0f / scale;
     if (a2 != 0) {
-        func_003886E8((u128_t *)&v20, (u128_t *)&a2->mat[2], f12);
+        vec_scale_us((vu0_q *)&v20, (vu0_q *)&a2->mat[2], f12);
         vec_add_ab(&v20, &a2->pos, &v20);
         vars->x = v20.x;
         vars->y = v20.y;
         vars->z = v20.z;
-        vars->f14 = f12;
+        vars->unk_14 = f12;
     }
     {
         RocketHero *s;
@@ -379,23 +341,23 @@ RocketMoby *rocket_spawn_mp(RocketMoby *a0, V4_0054AC10 *a1, RocketMoby *a2, V4_
 
         v20 = a0->pos;
         v20.z = a1->z;
-        k = a4->w2544;
+        k = a4->player_index;
         s = D_L39_0024CF20_0054A2F0[k];
-        w = a4->w2524;
+        w = a4->body_moby;
         k = -1;
         if (s != 0) {
-            k = s->w2548;
+            k = s->team;
         }
         if (Los_0054AC10(&v20, a1, w, k) != 0) {
-            m->bBC = 1;
+            m->unk_BC = 1;
             m->pos = coll_hit_point_mp_us;
         }
     }
     annihilator_missile_tail_point((u8 *)m, rocket_trail_history_mp_us + vars->slot * 64);
-    func_003C26C8(m);
-    func_L01_00448BD8(m, rocket_moby_list_mp_us, 0x1F);
+    moby_update_bounds_us(m);
+    append_unique_moby_index(m, rocket_moby_list_mp_us, 0x1F);
     m->scale *= 2.5f;
-    vars->w50 = gravity_slot_alloc(m, 0, 1.0f, 1.0f, 1.0f);
+    vars->gravity = gravity_slot_alloc(m, 0, 1.0f, 1.0f, 1.0f);
     }
     }
     return m;

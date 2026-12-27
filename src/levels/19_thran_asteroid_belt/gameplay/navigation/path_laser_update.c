@@ -4,43 +4,17 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "pvars/thran_asteroid_belt.h"
+#include "structs/moby.h"
+#include "structs/thran_asteroid_belt_records.h"
+#include "structs/sound.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L19_003CFC58 */
 #include "vu0.h"
-typedef struct {
-    s32 count;
-    u8 pad4[0xC];
-    vu0_v4 pts[1];
-} PathLaserPath;
 
-typedef struct {
-    s32 w0;
-    u8 pad4[0x1C];
-    s32 w20;
-    f32 f24;
-    f32 f28;
-    u8 b2C;
-    u8 b2D;
-    u8 b2E;
-    u8 b2F;
-    u8 pad30[0x24];
-    PathLaserPath *w54;
-    f32 f58;
-    s32 w5c;
-    s32 w60;
-    s32 w64;
-    u8 pad68[8];
-    vu0_v4 v70;
-    vu0_v4 v80;
-    vu0_v4 v90;
-    vu0_v4 va0;
-    s32 wb0;
-    s32 wb4;
-    s32 wb8;
-    s32 wbc;
-} PathLaser;
 
-extern PathLaserPath *map_path_table[];
+extern struct MapPathTable *map_path_table[];
 extern u8 sound_slots_base[];
 extern u8 zero_vector[8];
 extern s32 hero_max_health[];
@@ -53,95 +27,95 @@ extern void curve_handles_wobble(void *, void *);
 extern s32 timer_tick_seconds(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void sound_stop(s32);
-extern s32 moby_play_sound(s32, s32, u8 *);
+extern s32 moby_play_sound(s32, s32, struct Moby *);
 extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
 extern void draw_callback_add(void *, void *);
-extern void path_laser_draw(void *arg0);
+extern void path_laser_draw(struct Moby *arg0);
 extern s32 damage_scale_for_armor(s32 a);
 extern s32 coll_line_damage(void *, void *, void *, s32, s32, s32, s32, f32, f32);
 
 /* Update of a laser beam that steps along the point path in pvars+0: it spans one pair of
    consecutive points while on, for pvars+0x24 seconds each, and after the last pair goes off for
    pvars+0x28 seconds. While on it damages what it crosses and plays a sound. */
-void path_laser_update(u8 *moby) {
-    PathLaser *pvars = *(PathLaser **)(moby + 0x68);
-    u8 *sound_slot;
+void path_laser_update(struct Moby *moby) {
+    struct PathLaserVars *pvars = moby->pvar;
+    struct SoundSlot *sound_slot;
     s32 point_offset;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        if (pvars->w0 == -1) {
+        if (pvars->map_path_index == -1) {
             moby_remove(moby);
             return;
         }
-        moby[0x31] = 0;
-        *(u16 *)(moby + 0x34) |= 1;
-        pvars->w5c = 0;
-        pvars->w54 = map_path_table[pvars->w0];
-        pvars->v90 = pvars->v70 = pvars->w54->pts[0];
-        pvars->va0 = pvars->v80 = pvars->w54->pts[1];
-        pvars->wb0 = -1;
-        pvars->wb4 = -1;
-        pvars->wb8 = (pvars->b2F << 24) | (pvars->b2E << 16) | (pvars->b2D << 8) | pvars->b2C;
-        pvars->wbc = (pvars->b2F << 24) | (pvars->b2E << 16) | (pvars->b2D << 8) | pvars->b2C;
-        fx_curve_wobble_init(&pvars->v90, jagged_curve_params_thran);
-        if (pvars->w20 == 0) {
-            pvars->f58 = (pvars->f28 * 5.0f + 2.0f) / 6.0f;
+        moby->in_view = 0;
+        moby->mode_flags |= 1;
+        pvars->unk_5C = 0;
+        pvars->unk_54 = map_path_table[pvars->map_path_index];
+        pvars->curve = pvars->from = ((struct MapPathTable *)pvars->unk_54)->pts[0];
+        pvars->unk_A0 = pvars->position = ((struct MapPathTable *)pvars->unk_54)->x;
+        pvars->unk_B0 = -1;
+        pvars->unk_B4 = -1;
+        pvars->unk_B8 = (pvars->unk_2F << 24) | (pvars->unk_2E << 16) | (pvars->unk_2D << 8) | pvars->unk_2C;
+        pvars->unk_BC = (pvars->unk_2F << 24) | (pvars->unk_2E << 16) | (pvars->unk_2D << 8) | pvars->unk_2C;
+        fx_curve_wobble_init(&pvars->curve, jagged_curve_params_thran);
+        if (pvars->unk_20 == 0) {
+            pvars->timer = (pvars->timer22 * 5.0f + 2.0f) / 6.0f;
             moby_set_state(moby, 2, -1);
         } else {
-            pvars->f58 = (pvars->f24 * 5.0f + 2.0f) / 6.0f;
+            pvars->timer = (pvars->timer2 * 5.0f + 2.0f) / 6.0f;
             moby_set_state(moby, 1, -1);
         }
         return;
     case 2:
-        if (pvars->w60 != -1) {
-            sound_slot = sound_slots_base + (pvars->w60 << 7);
-            if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
-                sound_stop(pvars->w60);
+        if (pvars->sound != -1) {
+            sound_slot = sound_slots_base + (pvars->sound << 7);
+            if (sound_slot->owner == moby && sound_slot->state != 0) {
+                sound_stop(pvars->sound);
             }
         }
-        pvars->w60 = -1;
-        if (timer_tick_seconds(&pvars->f58) != 0) {
-            pvars->f58 = (pvars->f24 * 5.0f + 2.0f) / 6.0f;
+        pvars->sound = -1;
+        if (timer_tick_seconds(&pvars->timer) != 0) {
+            pvars->timer = (pvars->timer2 * 5.0f + 2.0f) / 6.0f;
             moby_set_state(moby, 1, -1);
         }
         return;
     case 1:
-        if (timer_tick_seconds(&pvars->f58) != 0) {
-            pvars->w5c = pvars->w5c + 1;
-            if (pvars->w5c >= pvars->w54->count - 1) {
-                pvars->w5c = 0;
-                pvars->f58 = (pvars->f28 * 5.0f + 2.0f) / 6.0f;
+        if (timer_tick_seconds(&pvars->timer) != 0) {
+            pvars->unk_5C = pvars->unk_5C + 1;
+            if (pvars->unk_5C >= ((struct MapPathTable *)pvars->unk_54)->count - 1) {
+                pvars->unk_5C = 0;
+                pvars->timer = (pvars->timer22 * 5.0f + 2.0f) / 6.0f;
                 moby_set_state(moby, 2, -1);
             } else {
-                pvars->f58 = (pvars->f24 * 5.0f + 2.0f) / 6.0f;
+                pvars->timer = (pvars->timer2 * 5.0f + 2.0f) / 6.0f;
             }
             /* Byte offset of the current point in the path block, then of the next one. */
-            point_offset = (pvars->w5c << 4) + 0x10;
-            pvars->v90 = pvars->v70 = *(vu0_v4 *)((u8 *)pvars->w54 + point_offset);
+            point_offset = (pvars->unk_5C << 4) + 0x10;
+            pvars->curve = pvars->from = *(vu0_v4 *)((u8 *)pvars->unk_54 + point_offset);
             point_offset += 0x10;
-            pvars->va0 = pvars->v80 = *(vu0_v4 *)((u8 *)pvars->w54 + point_offset);
-            *(vu0_v4 *)(moby + 0x10) = pvars->v80;
+            pvars->unk_A0 = pvars->position = *(vu0_v4 *)((u8 *)pvars->unk_54 + point_offset);
+            moby->position = pvars->position;
             refresh_moby_spatial_bounds_from_basis(moby);
-            if (moby[0x20] == 2) {
+            if (moby->state == 2) {
                 return;
             }
         }
-        if (pvars->w60 == -1 || (sound_slot = sound_slots_base + (pvars->w60 << 7), *(u8 **)(sound_slot + 0xDC) != moby) || sound_slot[0xD0] == 0) {
-            pvars->w60 = moby_play_sound(0, 4, moby);
+        if (pvars->sound == -1 || (sound_slot = sound_slots_base + (pvars->sound << 7), sound_slot->owner != moby) || sound_slot->state == 0) {
+            pvars->sound = moby_play_sound(0, 4, moby);
         }
-        particle_spawn_sparkle((u8 *)&pvars->v70, 1, 1.0f, 1.0f, (pvars->b2F << 24) | (pvars->b2E << 16) | (pvars->b2D << 8) | pvars->b2C,
+        particle_spawn_sparkle(&pvars->from, 1, 1.0f, 1.0f, (pvars->unk_2F << 24) | (pvars->unk_2E << 16) | (pvars->unk_2D << 8) | pvars->unk_2C,
                           0, 0, zero_vector, 0.0f, 0);
-        particle_spawn_sparkle((u8 *)&pvars->v80, 1, 1.0f, 1.0f, (pvars->b2F << 24) | (pvars->b2E << 16) | (pvars->b2D << 8) | pvars->b2C,
+        particle_spawn_sparkle(&pvars->position, 1, 1.0f, 1.0f, (pvars->unk_2F << 24) | (pvars->unk_2E << 16) | (pvars->unk_2D << 8) | pvars->unk_2C,
                           0, 0, zero_vector, 0.0f, 0);
-        curve_handles_wobble(&pvars->v90, jagged_curve_params_thran);
+        curve_handles_wobble(&pvars->curve, jagged_curve_params_thran);
         draw_callback_add(path_laser_draw, moby);
-        if (coll_line_damage(moby, &pvars->v70, &pvars->v80, 0x410001, 0, 1, 0,
+        if (coll_line_damage(moby, &pvars->from, &pvars->position, 0x410001, 0, 1, 0,
                               (f32)damage_scale_for_armor(hero_max_health[0] / 5 + 1), 1.0f) != 0
-            && coll_hit_moby[0] != 0 && pvars->w64 <= 0) {
+            && coll_hit_moby[0] != 0 && pvars->unk_64 <= 0) {
             moby_play_sound(1, 0, moby);
-            pvars->w64 = 0x11;
+            pvars->unk_64 = 0x11;
         }
         break;
     }
@@ -154,8 +128,8 @@ void jagged_curve_draw(s32, s32 *);              /* extern */
 extern s32 D_001D64E0;
 
 /* Draw callback of the path laser: draws its jagged beam. */
-void path_laser_draw(void *moby) {
-    jagged_curve_draw((*(s32 *)((u8 *)(moby) + 0x68)) + 0x90, &D_001D64E0);
+void path_laser_draw(struct Moby *moby) {
+    jagged_curve_draw(((s32)(moby)->pvar) + 0x90, &D_001D64E0);
 }
 /* localdecomp:end func_L19_003D0108 */
 

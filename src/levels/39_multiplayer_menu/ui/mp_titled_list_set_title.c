@@ -2,6 +2,8 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_006CAA70 */
 typedef struct TitledListWidget TitledListWidget;
@@ -19,8 +21,7 @@ typedef struct {
 } TitledListTitleData;
 
 /* from rac4-decomp's func_L00_0071AB38 */
-/* mp_titled_list_set_title: (screen) Invoke the title widget's text setter. The caller supplies
- * the text in an extra argument. */
+/* Invoke the title widget's text setter. The caller supplies the text in an extra argument. */
 void mp_titled_list_set_title(TitledListTitleData *screen) {
     TitledListWidget *title = screen->title;
     title->methods->setText(title);
@@ -37,8 +38,7 @@ typedef struct {
 } TitledListScreen;
 
 /* from rac4-decomp's func_L00_00749408 */
-/* mp_titled_list_set_items: (screen, labels, count) Retain up to 256 label pointers and reset
- * the selection and scroll position. */
+/* Retain up to 256 label pointers and reset the selection and scroll position. */
 void mp_titled_list_set_items(TitledListScreen *screen, const u32 *labels, s32 count)
 {
     s32 index;
@@ -75,8 +75,7 @@ typedef struct {
 } TitledListScreen7;
 extern void mp_menu_select_item(void *, s32, s32);
 
-/* mp_titled_list_select: (screen, selection) Clamp selection, fill the six visible rows and
- * place focus relative to the first visible row. */
+/* Clamp selection, fill the six visible rows and place focus relative to the first visible row. */
 void mp_titled_list_select(TitledListScreen7 *screen, s32 selection)
 {
     s32 i;
@@ -130,10 +129,8 @@ typedef struct {
     s32 top;
     s32 selection;
 } TitledListScreen10;
-extern void mp_menu_select_item(void *, s32, s32);
 
-/* mp_titled_list_down: (screen) Advance one choice and scroll when it would fall below the
- * sixth row. */
+/* Advance one choice and scroll when it would fall below the sixth row. */
 void mp_titled_list_down(TitledListScreen10 *screen)
 {
     s32 i;
@@ -183,10 +180,8 @@ typedef struct {
     s32 top;
     s32 selection;
 } TitledListScreen13;
-extern void mp_menu_select_item(void *, s32, s32);
 
-/* mp_titled_list_up: (screen) Move back one choice and refill the window when it crosses the
- * top row. */
+/* Move back one choice and refill the window when it crosses the top row. */
 void mp_titled_list_up(TitledListScreen13 *screen)
 {
     s32 i;
@@ -226,30 +221,6 @@ typedef struct {
     u8 pad49[3];
     s32 imageIndex;
 } TipsLabel;
-typedef struct {
-    s32 type;
-    u8 pad4[0x44];
-    s32 listMode;
-    s32 firstRow;
-    u8 *rowText;
-    s32 visibleRows;
-    s32 rowCount;
-    s32 scroll;
-    s32 selection;
-    s32 rowOffset;
-    u8 pad68[8];
-} TipsChoice;
-typedef struct {
-    s32 type;
-    u8 pad4[0x34];
-    s32 x;
-    s32 y;
-    f32 width;
-    f32 height;
-    s32 pageId;
-    s32 itemCount;
-    void *items[0x60];
-} TipsPage;
 extern void *mp_menu_init(void *);
 extern void mp_menu_item_init(void *, u8 *, f32, f32, f32, f32);
 extern s32 text_get(s32);
@@ -277,14 +248,13 @@ extern f32 D_001DE2D0_sda;
 __asm__(".extern D_001DE2D4_sda, 4");
 extern f32 D_001DE2D4_sda;
 
-/* base_006CAEC8: (item, text, x, y, width, height) Prepare the item description. */
-static __inline__ void base_006CAEC8(void *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
-    *(s32 *)item = 0;
+/* Prepare the item description. */
+static __inline__ void base_006CAEC8(struct MpMenuItemRecord *item, u8 *text, f32 x, f32 y, f32 width, f32 height) {
+    item->item = 0;
     mp_menu_item_init(item, text, x, y, width, height);
 }
 
-/* box_006CAEC8: (item, text, x, y, width, height, selection) Prepare the image panel
- * description. */
+/* Prepare the image panel description. */
 static __inline__ void box_006CAEC8(TipsLabel *item, u8 *text, f32 x, f32 y, f32 width, f32 height, s32 selection) {
     base_006CAEC8(item, text, x, y, width, height);
     item->type = 4;
@@ -292,8 +262,7 @@ static __inline__ void box_006CAEC8(TipsLabel *item, u8 *text, f32 x, f32 y, f32
     item->textMode = 0;
 }
 
-/* list_006CAEC8: (item, text, x, y, width, height, content, rows, selection) Prepare the
- * scrolling list description. */
+/* Prepare the scrolling list description. */
 static __inline__ void list_006CAEC8(TipsChoice *item, u8 *text, f32 x, f32 y, f32 width, f32 height, u8 *content, s32 rows, s32 selection) {
     base_006CAEC8(item, text, x, y, width, height);
     item->type = 5;
@@ -307,7 +276,7 @@ static __inline__ void list_006CAEC8(TipsChoice *item, u8 *text, f32 x, f32 y, f
     item->rowOffset = 0;
 }
 
-/* page_006CAEC8: (page) Prepare the page description. */
+/* Prepare the page description. */
 static __inline__ void page_006CAEC8(TipsPage *page) {
     base_006CAEC8(page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page->pageId = 0x2E;
@@ -319,10 +288,9 @@ static __inline__ void page_006CAEC8(TipsPage *page) {
 }
 
 /* from `mp_stats_init` (L39_006C46F0.c) */
-/* mp_tips_init: (storage) Screen 38 (Tips). Build the tips panel and scrolling text area.
- * Return the initialized screen. */
+/* Screen 38 (Tips). Build the tips panel and scrolling text area. Return the initialized screen. */
 u8 *mp_tips_init(s32 storage) {
-    u8 *screen = (u8 *)storage;
+    struct MpStatsScreen *screen = storage;
     TipsLabel box;
     TipsChoice list;
     TipsPage page;
@@ -330,8 +298,8 @@ u8 *mp_tips_init(s32 storage) {
 
 
     mp_menu_init(screen);
-    *(u8 **)(screen + 0x2A4) = screen + 0x2B8;
-    *(u8 **)(screen + 0x60) = mp_tips_methods;
+    screen->unk_2A4 = &screen->count;
+    screen->unk_60 = mp_tips_methods;
     selection = rand_int_mp(0x1B, 0x20);
     box_006CAEC8(&box, mp_tips_panel_text, D_001DE2B4_sda, D_001DE2B8_sda, D_001DE2BC_sda - D_001DE2D4_sda, D_001DE2C0_sda - D_001DE2D4_sda, selection);
     list_006CAEC8(&list, mp_tips_list_text, D_001DE2C4_sda, D_001DE2C8_sda, D_001DE2CC_sda - (D_001DE2D4_sda + D_001DE2D4_sda),
@@ -348,15 +316,13 @@ u8 *mp_tips_init(s32 storage) {
 LINKER_REMNANT("asm/levels", func_L39_006CB078);
 
 /* localdecomp:start func_L39_006CB080 */
-extern u8 mp_tips_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* mp_tips_destroy: (screen, flags) Restore the Tips method table and call the base destructor
- * with the supplied flags. */
-void mp_tips_destroy(void *screen, s32 flags)
+/* Restore the Tips method table and call the base destructor with the supplied flags. */
+void mp_tips_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = mp_tips_methods;
+    screen->unk_60 = mp_tips_methods;
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006CB080 */
@@ -387,27 +353,19 @@ typedef struct {
     char _p2[0x2B4 - 0x2A9];
     f32 scrollOffset;
 } TipsListData;
-extern f32 D_001DE2B4_sda;
-extern f32 D_001DE2B8_sda;
-extern f32 D_001DE2BC_sda;
-extern f32 D_001DE2C0_sda;
-extern f32 D_001DE2C4_sda;
-extern f32 D_001DE2C8_sda;
-extern f32 D_001DE2CC_sda;
-extern f32 D_001DE2D0_sda;
-extern f32 D_001DE2D4_sda;
 extern u8 mp_tips_initial_choice_text[];
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
-extern s32 text_get(s32);
 extern void mp_menu_set_title(void *, s32);
 extern void mp_menu_set_footer_right(void *, s32);
 extern void mp_menu_scroll_arrow_set(void *, s32, u32, f32, f32, f32, f32);
 extern void mp_menu_row_text_set(void *, s32, u32, f32, f32, f32, f32);
 extern void mp_menu_enter(void *);
 
-/* mp_tips_open: (screen) Screen 38 (Tips). Set up the text list and request a fresh set of tips
- * at the top scroll position. */
+/*
+ * Screen 38 (Tips). Set up the text list and request a fresh set of tips at the top scroll
+ * position.
+ */
 void mp_tips_open(TipsListData *screen)
 {
     char *names[64];
@@ -424,7 +382,7 @@ void mp_tips_open(TipsListData *screen)
                       D_001DE2D0_sda - D_001DE2D4_sda * 2.0f,
                       D_001DE2CC_sda - D_001DE2D4_sda * 2.0f);
     mp_menu_enter(screen);
-    names[0] = (char *)mp_tips_initial_choice_text;
+    names[0] = mp_tips_initial_choice_text;
     screen->list->methods->setChoices(screen->list, 1, names);
     screen->list->methods->changeState(screen->list, 2, 0);
     screen->list->methods->setState(screen->list, 1, 0);
@@ -440,7 +398,7 @@ extern void mp_menu_close(void *);
 extern void mp_tips_close(void *);
 
 extern void mp_menu_slot_pop();
-/* mp_tips_close: (screen) Pop the GUI slot and close the Tips widgets. */
+/* Pop the GUI slot and close the Tips widgets. */
 void mp_tips_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);

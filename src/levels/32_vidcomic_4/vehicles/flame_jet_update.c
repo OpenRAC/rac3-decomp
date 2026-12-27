@@ -2,42 +2,31 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_32.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
-typedef struct FlameJetVars {
-    u8 pad00[4];
-    u8 f04[8];
-    f32 f0C;
-    f32 f10;
-    u8 pad14[0x28];
-    s32 f3C;
-} FlameJetVars;
-typedef struct S_003BED60_arg {
-    u8 pad00[0x68];
-    FlameJetVars *f68;
-} S_003BED60_arg;
 
 /* localdecomp:start func_L32_003BE008 */
 void flame_jet_init();
 void flame_jet_warmup(void *);
 void flame_jet_burn(void *);
-void flame_jet_draw(void *);
+void flame_jet_draw(struct Moby *);
 void draw_callback_add(void *, void *);
 void moby_set_state(void *, s32, s32);
 
 /* Update of a flame jet: initializes it, then runs its warm-up (state 1) or burning (state 2)
    handler and queues its draw callback. */
-void flame_jet_update(void *moby) {
-    u8 initial_state = *(volatile u8 *)((u8 *)moby + 0x20);
+void flame_jet_update(struct Moby *moby) {
+    u8 initial_state = *(volatile u8 *)&moby->state;
     u8 state;
     if (initial_state != 0) {
-        state = *(u8 *)((u8 *)moby + 0x20);
+        state = moby->state;
     } else {
         do {
             flame_jet_init();
         } while (0);
         moby_set_state(moby, 1, -1);
-        state = *(u8 *)((u8 *)moby + 0x20);
+        state = moby->state;
     }
     switch (state) {
     case 1:
@@ -99,8 +88,8 @@ void flame_jet_ribbons_draw(void *moby_ptr) {
     extern void packet_set_gs_register(s32, unsigned long);
     extern void fx_strip_vu1_setup(void);
     extern void fx_strip(s32, void *, void *, void *, s32);
-    u8 *moby = moby_ptr;
-    struct { s32 pad0; s32 timer; u8 pad8[0xC]; f32 phases[5]; } *pvars = *(void **)(moby + 0x68);
+    struct Moby *moby = moby_ptr;
+    struct { s32 pad0; s32 timer; u8 pad8[0xC]; f32 phases[5]; } *pvars = moby->pvar;
     f32 fade;
     f32 t, angle, value, phase;
     s32 i, vertex;
@@ -111,12 +100,12 @@ void flame_jet_ribbons_draw(void *moby_ptr) {
     } else fade = (f32)(flame_jet_burn_frames - pvars->timer) / (f32)flame_jet_flare_frames;
     for (i = 0; i < 5; i++) {
         for (vertex = 0; vertex < 16; vertex += 2) {
-            flame_jet_ribbon_vertices[vertex+1][0] = flame_jet_ribbon_vertices[vertex][0] = *(f32 *)(moby + 0x10) + flame_jet_ribbon_offsets_x[i];
-            flame_jet_ribbon_vertices[vertex+1][1] = flame_jet_ribbon_vertices[vertex][1] = *(f32 *)(moby + 0x14) + flame_jet_ribbon_offsets_y[i];
+            flame_jet_ribbon_vertices[vertex+1][0] = flame_jet_ribbon_vertices[vertex][0] = moby->position.x + flame_jet_ribbon_offsets_x[i];
+            flame_jet_ribbon_vertices[vertex+1][1] = flame_jet_ribbon_vertices[vertex][1] = moby->position.y + flame_jet_ribbon_offsets_y[i];
             t = vertex * 0.0625f;
             angle = t * 1.5707963705062866f;
             value = fast_sin(angle);
-            flame_jet_ribbon_vertices[vertex+1][2] = flame_jet_ribbon_vertices[vertex][2] = *(f32 *)(moby + 0x18) + fade * flame_jet_ribbon_heights[i] * value;
+            flame_jet_ribbon_vertices[vertex+1][2] = flame_jet_ribbon_vertices[vertex][2] = moby->position.z + fade * flame_jet_ribbon_heights[i] * value;
             flame_jet_ribbon_vertices[vertex][0] -= flame_jet_ribbon_half_widths[i] * fast_cos(angle);
             value = fast_cos(angle);
             flame_jet_ribbon_vertices[vertex+1][0] += flame_jet_ribbon_half_widths[i] * value;
@@ -145,10 +134,10 @@ void flame_jet_base_sprites_draw();
 
 /* Draw callback of the flame jet: draws its ground sprites and, while it is burning, its
    ribbons. */
-void flame_jet_draw(void *moby) {
-    if ((u8) (*(u8 *)((u8 *)moby + 0x20)) < 0xFDU) {
+void flame_jet_draw(struct Moby *moby) {
+    if ((u8) (moby->state) < 0xFDU) {
         flame_jet_base_sprites_draw();
-        if ((*(u8 *)((u8 *)moby + 0x20)) == 2) {
+        if ((moby->state) == 2) {
             flame_jet_ribbons_draw(moby);
         }
     }

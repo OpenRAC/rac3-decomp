@@ -9,8 +9,10 @@ extern s32 peer_encode_stream_type(s32);
 extern s32 peer_api_send_audio(PeerState *, s32, s32, s32);
 
 /* localdecomp:start dme_stop_peer_stream */
-/* dme_stop_peer_stream: Translate streamCode and stop that stream on connection. Return 0, 23
- * without a slot or 42 on failure. */
+/*
+ * Translate streamCode and stop that stream on connection. Return 0, 23 without a slot or 42 on
+ * failure.
+ */
 s32 dme_stop_peer_stream(DmeConnection *connection, s32 streamCode) {
     PeerSlot *slot;
     s32 streamKey;

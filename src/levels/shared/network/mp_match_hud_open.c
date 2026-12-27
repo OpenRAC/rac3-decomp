@@ -3,6 +3,9 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/mp_match_hud_open.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_005D7FF8 */
 extern u8 mp_match_hud_open_flag;
@@ -13,7 +16,7 @@ extern s32 D_001D7F24_sda;
 __asm__(".extern D_001D7F24_sda, 4");
 extern f32 mp_match_hud_upper_initial_text[];
 extern f32 mp_match_hud_lower_initial_text[];
-extern u8 *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr;
 __asm__(".extern D_L39_00241640, 16");
 
 extern void func_L01_004D2110_005D7FF8(s32);
@@ -21,7 +24,7 @@ extern s32 gui_container_create(s32);
 extern s32 gui_create_model(s32);
 extern s32 gui_create_sprite(s32);
 extern s32 gui_create_text(s32);
-extern s32 func_00392A18(void);
+extern s32 hud_gui_movie_block_get(void);
 extern s32 mp_gui_element_call_s32x2(s32, s32, s32);
 extern s32 gui_model_set_frame(s32, f32);
 extern s32 gui_element_set_position(s32, f32, f32);
@@ -83,10 +86,10 @@ long first_marker_id = 0x7000B;
     gui_create_text(0x70018);
     gui_create_text(0x70019);
 
-    mp_gui_element_call_s32x2(0x70003, func_00392A18(), 0x60);
-    mp_gui_element_call_s32x2(0x70002, func_00392A18(), 0x61);
-    mp_gui_element_call_s32x2(0x70013, func_00392A18(), 0x90);
-    mp_gui_element_call_s32x2(0x70014, func_00392A18(), 0x91);
+    mp_gui_element_call_s32x2(0x70003, hud_gui_movie_block_get(), 0x60);
+    mp_gui_element_call_s32x2(0x70002, hud_gui_movie_block_get(), 0x61);
+    mp_gui_element_call_s32x2(0x70013, hud_gui_movie_block_get(), 0x90);
+    mp_gui_element_call_s32x2(0x70014, hud_gui_movie_block_get(), 0x91);
 
     gui_model_set_frame(0x70002, D_001D7F20_sda);
     gui_model_set_frame(0x70003, D_001D7F20_sda);
@@ -122,7 +125,7 @@ long first_marker_id = 0x7000B;
 
     y = -0.159f;
     for (i = 0; i < 7; i++) {
-        s32 id = i + (s32)first_marker_id;
+        s32 id = i + first_marker_id;
         gui_element_set_flags(id, 1, 1);
         gui_element_set_position(id, 0.887f, y + 0.25f);
         y += 0.041f;
@@ -209,7 +212,7 @@ long first_marker_id = 0x7000B;
     gui_container_add(0x7001A, 0x70021);
     gui_slot_assign(0x19, 0x70000);
 
-    if (mp_match_settings_ptr != 0 && *(s8 *)(mp_match_settings_ptr + 0x196) != 0) {
+    if (mp_match_settings_ptr != 0 && mp_match_settings_ptr->options.variant != 0) {
         gui_element_set_flags(0x7000A, 1, 1);
     } else {
         gui_element_set_flags(0x7000A, 1, 0);

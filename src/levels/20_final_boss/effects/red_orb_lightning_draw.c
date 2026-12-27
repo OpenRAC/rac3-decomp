@@ -1,37 +1,12 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_11.h"
 #include "names/levels/level_20.h"
+#include "structs/moby.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/effects_types.h"
 
 /* localdecomp:start func_L20_003E6F88 */
-/* Draws the object's two ropes (r[0], r[1]): per rope a ribbon of 0x1F quads along its points, then a walk of the
- * 4x3 grid, every quad a GS packet built on the stack and drawn with `fx_quad_draw`. The same code is in three
- * places of level 20 (`twin_lightning_bolt_draw`, `red_orb_lightning_draw`, `green_orb_lightning_draw`); they differ in the gp slots.
- *
- * -fno-sched-interblock (a file of its own): the quad loops are scheduling regions of under 100 insns without line
- * notes, so sched1 would move their int-to-float conversion and counter increment into the loop head. Retail keeps
- * them in the tail, which -g (line notes enlarge the regions) gives as well, as in `obani_trooper_shot_draw_arc`.
- *
- * Rope 1 has its own copy of every local (r2, i2, ...): one set shared by both ropes would be set twice across
- * blocks and could not be the block-local registers retail has.
- *
- * lo, seg, split, hi, ksplit, usplit and odd hold constants: gcse's constant propagation folds each into its compare
- * or mask, so the code is the same as with literals, but each is an insn when gcse sizes its expression hash table
- * (insns / 2, made odd). That size decides the order in which gcse creates the reaching registers of the eight address
- * expressions it hoists (the packet pointers, m + 0x28, m + 0xC40), and reload numbers their stack slots in that
- * order: retail's slot order needs 315 buckets, literals give 309, these variables 315.
- * The grid walk of rope 1 reads r[0].grid[k + 2][n] where it reads r[1] elsewhere: retail's 0x4B0 offset. */
-typedef struct { f32 x, y; } RedOrbBoltUv;
-typedef struct {
-    vu0_v4 v[4];
-    s32 c[4];
-    RedOrbBoltUv uv[4];
-    long g0;
-    long g1;
-    long g2;
-    long g3;
-} RedOrbBoltQuad;
 typedef struct {
     vu0_v4 p[32];
     vu0_v4 q[32];
@@ -61,7 +36,7 @@ extern s32 red_orb_bolt_blend_a;
 extern s32 red_orb_bolt_blend_b;
 extern s32 red_orb_bolt_blend_c;
 extern s32 red_orb_bolt_blend_d;
-extern RedOrbBoltUv red_orb_bolt_uvs[] __attribute__((section(".sdata")));
+extern Vec2f red_orb_bolt_uvs[] __attribute__((section(".sdata")));
 extern long fx_tex0(s32);
 extern void matrix_from_angles(void *, void *);
 extern void matrix_transpose_rotation(void *, void *);
@@ -70,16 +45,21 @@ extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void fx_quad_draw(void *, void *, s32);
 
-/* Copies one quadword vector. */
+/*
+ * Copies one quadword vector. Draws the object's two ropes (r[0], r[1]): per rope a ribbon of 0x1F
+ * quads along its points, then a walk of the 4x3 grid, every quad a GS packet built on the stack
+ * and drawn with `fx_quad_draw`.
+ */
 static __inline__ void vcopy_003E6F88(vu0_v4 *dst, vu0_v4 *src)
 {
     *(vu0_q *)dst = *(vu0_q *)src;
 }
 
-void red_orb_lightning_draw(u8 *moby)
+/* Draws the lightning around the orb: ribbons that turn to the camera along each arc. */
+void red_orb_lightning_draw(struct Moby *moby)
 {
-    RedOrbBoltVars *pvars = *(RedOrbBoltVars **)(moby + 0x68);
-    RedOrbBoltQuad quads[3];
+    RedOrbBoltVars *pvars = moby->pvar;
+    GreenOrbBoltQuad quads[3];
     vu0_v4 matrix[4];
     vu0_v4 inverse[4];
     vu0_v4 camera_local;
@@ -124,16 +104,16 @@ void red_orb_lightning_draw(u8 *moby)
 
     matrix_from_angles(matrix, pvars->r[0].ang);
     matrix_transpose_rotation(inverse, matrix);
-    matrix[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_sub_ba(&camera_local, &final_boss_camera_position, moby + 0x10);
+    matrix[3] = moby->position;
+    vec_sub_ba(&camera_local, &final_boss_camera_position, &moby->position);
     vec_rotate_by_matrix(&camera_local, &camera_local, inverse);
     texture = fx_tex0(red_orb_bolt_texture);
-    alpha_reg = (long)red_orb_bolt_blend_a | ((long)red_orb_bolt_blend_b << 2) |
+    alpha_reg = red_orb_bolt_blend_a | ((long)red_orb_bolt_blend_b << 2) |
          ((long)red_orb_bolt_blend_c << 4) | ((long)red_orb_bolt_blend_d << 6) | 0x8000000000L;
-    quads[0].g1 = quads[1].g1 = quads[2].g1 = texture;
+    quads[0].texture = quads[1].texture = quads[2].texture = texture;
     quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;
     quads[0].g0 = quads[1].g0 = quads[2].g0 = 0;
-    quads[0].g3 = quads[1].g3 = quads[2].g3 = alpha_reg;
+    quads[0].alpha_reg = quads[1].alpha_reg = quads[2].alpha_reg = alpha_reg;
     for (uv_row = 0; uv_row < 4; uv_row++) {
         quads[0].uv[uv_row].y = quads[1].uv[uv_row].y = quads[2].uv[uv_row].y = red_orb_bolt_uvs[uv_row].y;
         quads[0].c[uv_row] = quads[1].c[uv_row] = quads[2].c[uv_row] = pvars->color;
@@ -210,16 +190,16 @@ void red_orb_lightning_draw(u8 *moby)
     }
     matrix_from_angles(matrix, pvars->r[1].ang);
     matrix_transpose_rotation(inverse, matrix);
-    matrix[3] = *(vu0_v4 *)(moby + 0x10);
-    vec_sub_ba(&camera_local, &final_boss_camera_position, moby + 0x10);
+    matrix[3] = moby->position;
+    vec_sub_ba(&camera_local, &final_boss_camera_position, &moby->position);
     vec_rotate_by_matrix(&camera_local, &camera_local, inverse);
     texture_2 = fx_tex0(red_orb_bolt_texture);
-    alpha_reg_2 = (long)red_orb_bolt_blend_a | ((long)red_orb_bolt_blend_b << 2) |
+    alpha_reg_2 = red_orb_bolt_blend_a | ((long)red_orb_bolt_blend_b << 2) |
           ((long)red_orb_bolt_blend_c << 4) | ((long)red_orb_bolt_blend_d << 6) | 0x8000000000L;
-    quads[0].g1 = quads[1].g1 = quads[2].g1 = texture_2;
+    quads[0].texture = quads[1].texture = quads[2].texture = texture_2;
     quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;
     quads[0].g0 = quads[1].g0 = quads[2].g0 = 0;
-    quads[0].g3 = quads[1].g3 = quads[2].g3 = alpha_reg_2;
+    quads[0].alpha_reg = quads[1].alpha_reg = quads[2].alpha_reg = alpha_reg_2;
     for (uv_row_2 = 0; uv_row_2 < 4; uv_row_2++) {
         quads[0].uv[uv_row_2].y = quads[1].uv[uv_row_2].y = quads[2].uv[uv_row_2].y = red_orb_bolt_uvs[uv_row_2].y;
         quads[0].c[uv_row_2] = quads[1].c[uv_row_2] = quads[2].c[uv_row_2] = pvars->color;

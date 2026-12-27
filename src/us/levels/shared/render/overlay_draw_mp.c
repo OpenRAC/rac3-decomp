@@ -1,38 +1,12 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/render_types.h"
 
-/* NTSC-U counterpart of func_L39_005988B0 (src/levels/shared/L39_005988B0.c) */
-typedef struct MpDialogOverlay {
-     char pad0[0x40];
-     s32 f40;
-     char pad44[0x10];
-     s32 f54;
-     s32 f58;
-     s32 a5C[4];
-     s32 a6C[4];
-     s16 f7C;
-     s16 f7E;
-     s32 f80;
-     char pad84[4];
-     s32 f88;
-} MpDialogOverlay;
-extern MpDialogOverlay mp_dialog_overlay_us;
+extern OverlayDrawMpDialogOverlay mp_dialog_overlay_us;
 
 /* localdecomp:start func_L39_005975E0 */
-typedef struct MpDialogOverlayView {
-    /* 0x00 */ char pad0[0x40];
-    /* 0x40 */ s32 f40;
-    /* 0x44 */ s32 f44;
-    /* 0x48 */ char pad48[0x14];
-    /* 0x5C */ s32 a5C[4];
-    /* 0x6C */ s32 a6C[4];
-    /* 0x7C */ s16 f7C;
-    /* 0x7E */ s16 f7E;
-} MpDialogOverlayView;
-typedef struct MpDialogTextBox {
-    u16 h[14];
-} MpDialogTextBox;
 extern char D_L39_00242A40[];
 extern char mp_card_dialog_format_us[];
 extern u8 D_L39_00242B2C;
@@ -66,18 +40,21 @@ extern u8 D_001D729D_sda_005975E0;
 __asm__(".extern D_001D729D_sda_005975E0, 1");
 extern void screen_fill_rgba_mp_us(s32, s32, s32, s32);
 extern void texture_paging_begin_mp(s32);
-extern void func_003A3EF0(s32, unsigned long);
+extern void random_point_near_us(s32, unsigned long);
 extern void func_L01_003B6CE8_005975E0(void);
-extern char *func_0037DF98(s32);
+extern char *text_get_us(s32);
 extern char *pause_menu_open_gadgets(s32);
-extern void func_0038C888(u16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern void font_set_window_forward_us(u16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern void func_00389920(s32);
-extern void func_003A9E60(void *, s32, char *, s32, s32, s32, s32, char *, char *, s32);
-extern void func_00384C98(void);
-extern void *func_0011D534(void *, s32, s32);
-extern s32 func_00120048(char *, char *, ...);
+extern void gui_draw_framed_message_us(void *, s32, char *, s32, s32, s32, s32, char *, char *, s32);
+extern void dma_close_draw_section_us(void);
+extern void *mp_memset_us(void *, s32, s32);
+extern s32 mp_sprintf_us(char *, char *, ...);
 
-void overlay_draw_mp(void) {
+/* Draws the overlay: dims the screen, then for a message state picks the text and button labels
+   from the current prompt step (`card_dialog_state_mp`), and for states 9 and 10 draws a
+   confirmation box with default labels where none were supplied. */
+void overlay_draw_mp_us(void) {
     char buf[0x200];
     MpDialogTextBox box;
     char *text;
@@ -89,20 +66,20 @@ void overlay_draw_mp(void) {
     u8 v;
     f32 z0, z1;
 
-    if (!mp_dialog_overlay_us.f7E) {
+    if (!mp_dialog_overlay_us.no_dim) {
         screen_fill_rgba_mp_us(0, 0, 0, 0x30);
     }
-    if (mp_dialog_overlay_us.f7C) {
+    if (mp_dialog_overlay_us.hide_frames) {
         return;
     }
     texture_paging_begin_mp(0);
-    func_003A3EF0(0x42, 0x8000000044UL);
-    func_003A3EF0(0x47, 0x5360B);
-    switch (mp_dialog_overlay_us.f40) {
+    random_point_near_us(0x42, 0x8000000044UL);
+    random_point_near_us(0x47, 0x5360B);
+    switch (mp_dialog_overlay_us.state) {
     case 1:
         if (D_001D7200_sda_005975E0 == -2) {
             flag = 1;
-            if (mp_dialog_overlay_us.a5C[0] <= 0) {
+            if (mp_dialog_overlay_us.unk_5C[0] <= 0) {
                 break;
             }
             id1 = 0;
@@ -146,7 +123,7 @@ void overlay_draw_mp(void) {
             case 25:
             case 29:
                 if (D_L39_00243B34) {
-                    text = func_0037DF98(0x1EBB);
+                    text = text_get_us(0x1EBB);
                 } else {
                     text = pause_menu_open_gadgets(0x1AB);
                 }
@@ -166,7 +143,7 @@ void overlay_draw_mp(void) {
             case 3:
                 id1 = 0x8DE;
                 text = pause_menu_open_gadgets(0x194);
-                if (((MpDialogOverlayView *)&mp_dialog_overlay_us)->f44) {
+                if (((OverlayDrawMpDialogOverlay *)&mp_dialog_overlay_us)->input_delay) {
                     id1 = 0;
                 }
                 break;
@@ -179,7 +156,7 @@ void overlay_draw_mp(void) {
                     id1 = 0x8E2;
                     id2 = 0x8DF;
                     b = pause_menu_open_gadgets(0x198);
-                    func_00120048(buf, fmt, b, 1, 1, pause_menu_open_gadgets(0x19A));
+                    mp_sprintf_us(buf, fmt, b, 1, 1, pause_menu_open_gadgets(0x19A));
                     text = buf;
                 } else {
                     id1 = 0x11E8;
@@ -199,7 +176,7 @@ void overlay_draw_mp(void) {
                 id1 = 0x8E2;
                 id2 = 0x8DF;
                 b = pause_menu_open_gadgets(0x1A1);
-                func_00120048(buf, fmt, b, 1, 1, pause_menu_open_gadgets(0x11E8));
+                mp_sprintf_us(buf, fmt, b, 1, 1, pause_menu_open_gadgets(0x11E8));
                 text = buf;
                 break;
             }
@@ -240,19 +217,19 @@ void overlay_draw_mp(void) {
             }
             if (flag) {
                 MpDialogTextBox t;
-                func_0011D534(&t, 0, sizeof(t));
-                t.h[1] = D_L39_00240484;
-                t.h[2] = 0x4C;
-                t.h[3] = 0x1B4;
-                t.h[4] = 0x100;
-                t.h[5] = 0x68;
-                t.h[8] = 0x10;
-                t.h[9] = 1;
+                mp_memset_us(&t, 0, sizeof(t));
+                t.box_fields[1] = D_L39_00240484;
+                t.box_fields[2] = 0x4C;
+                t.box_fields[3] = 0x1B4;
+                t.box_fields[4] = 0x100;
+                t.box_fields[5] = 0x68;
+                t.box_fields[8] = 0x10;
+                t.box_fields[9] = 1;
                 box = t;
                 a = id1 ? pause_menu_open_gadgets(id1) : 0;
                 b = id2 ? pause_menu_open_gadgets(id2) : 0;
                 func_00389920(1);
-                func_003A9E60(&box, 0x8066CCFF, text, 1, 1, -1, 0, a, b, 0);
+                gui_draw_framed_message_us(&box, 0x8066CCFF, text, 1, 1, -1, 0, a, b, 0);
             }
         }
         break;
@@ -265,8 +242,8 @@ void overlay_draw_mp(void) {
         z0 = 0.0f;
         z1 = 0.0f;
         alpha = D_L39_0024CCD4 * 100.0f + 0.5f + (D_L39_0024CCD0 == 1 ? z0 : z1);
-        bp = box.h;
-        func_0038C888(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
+        bp = box.box_fields;
+        font_set_window_forward_us(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
         a = D_001D717C_sda_005975E0;
         if (!a) {
             a = pause_menu_open_gadgets(0x8E2);
@@ -280,7 +257,7 @@ void overlay_draw_mp(void) {
             text = pause_menu_open_gadgets(0x17C);
         }
         func_00389920(1);
-        func_003A9E60(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, b, D_001D7188_sda_005975E0);
+        gui_draw_framed_message_us(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, b, D_001D7188_sda_005975E0);
         break;
     }
     case 10: {
@@ -291,8 +268,8 @@ void overlay_draw_mp(void) {
         z0 = 0.0f;
         z1 = 0.0f;
         alpha = D_L39_0024CCD4 * 100.0f + 0.5f + (D_L39_0024CCD0 == 1 ? z0 : z1);
-        bp = box.h;
-        func_0038C888(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
+        bp = box.box_fields;
+        font_set_window_forward_us(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
         a = D_001D717C_sda_005975E0;
         if (!a) {
             a = pause_menu_open_gadgets(0x8E2);
@@ -302,10 +279,10 @@ void overlay_draw_mp(void) {
             text = pause_menu_open_gadgets(0x17C);
         }
         func_00389920(1);
-        func_003A9E60(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, 0, D_001D7188_sda_005975E0);
+        gui_draw_framed_message_us(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, 0, D_001D7188_sda_005975E0);
         break;
     }
     }
-    func_00384C98();
+    dma_close_draw_section_us();
 }
 /* localdecomp:end func_L39_005975E0 */

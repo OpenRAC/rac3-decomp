@@ -8,60 +8,43 @@
 #include "names/levels/single/d_l01_001d7c50.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "names/variants/levels/shared/weapons/eruptor_blast_update.h"
+#include "pvars/shared_effects.h"
+#include "pvars/shared_weapons.h"
+#include "structs/moby.h"
+#include "structs/shared_weapons_records.h"
 #include "vu0.h"
+#include "structs/vector.h"
+#include "structs/globals_camera.h"
+#include "structs/globals_gameplay.h"
+#include "structs/weapons_types.h"
+#include "structs/globals_network.h"
 
-typedef int s128 __attribute__((mode(TI)));
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) S_38C110v;
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct {
-    u128_t q[5];
+    vu0_q q[5];
 } EruptorLightTemplate;
 
 /* localdecomp:start func_L01_0038BB10 */
 #include "vu0.h"
 #include "structs/hero.h"
-typedef union { f32 f[4]; vu0_q q; } V_VH;
 typedef struct {
-    f32 x, y, z, w;
-    u8 p10[0x10];
-    f32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
-    u8 p30[0x10];
-    f32 f40;
-    s32 f44;
-    s32 f48;
-} __attribute__((aligned(16))) S_2A40_38BB10;
-typedef struct { u8 pad[0x140]; f32 x, y; } EruptorCameraView;
-typedef struct { u8 pad[0x5C]; u8 *f5C; u8 pad2[0x184 - 0x60]; s32 f184; } EruptorParticleTextures;
-typedef struct { u8 pad[0x6C]; f32 f6C; u8 pad2[0xF0 - 0x70]; } __attribute__((aligned(16))) S_5600_38BB10;
-typedef struct { u8 pad[0x77]; u8 f77; } S_25C0_38BB10;
-typedef struct { u8 pad[0x30]; u8 *f30; u8 pad2[0x60 - 0x34]; } S_0820_38BB10;
+    /* 0x00 */ u8 pad[0x6C];
+    /* 0x6C */ f32 damage;
+    /* 0x70 */ u8 pad2[0xF0 - 0x70];
+} __attribute__((aligned(16))) S_5600;
 typedef struct {
-    V_VH v;
-    u8 p10[8];
-    u8 b18;
-    u8 b19;
-    u16 h1A;
-    u8 p1C[4];
-    s32 i20;
-    u8 p24[0xC];
-} EruptorHit;
+    /* 0x00 */ u8 pad[0x30];
+    /* 0x30 */ u8 *unk_30;
+    /* 0x34 */ u8 pad2[0x60 - 0x34];
+} S_0820;
 extern struct Hero hero_0038BB10;
-extern S_25C0_38BB10 item_weapon_rows;
-extern S_2A40_38BB10 camera_transform_0038BB10;
-extern EruptorCameraView game_camera;
+extern struct ItemWeaponRows item_weapon_rows;
+extern struct CameraTransform camera_transform_0038BB10;
+extern struct GameCameraMp game_camera;
 extern u8 *ball_touched_mobys[];
 extern EruptorParticleTextures particle_type_textures;
 extern u8 eruptor_rumble_pattern[];
-extern S_5600_38BB10 weapon_table_l01[];
-extern S_0820_38BB10 D_L01_00290820[];
+extern S_5600 weapon_table_l01[];
+extern S_0820 D_L01_00290820[];
 extern u8 zero_vector[] __attribute__((section(".sdata")));
 extern s32 eruptor_warp_timer;
 extern f32 eruptor_ring_scale, D_L01_001DDF34, eruptor_grow_radius, eruptor_dome_scale_y, eruptor_dome_scale_x;
@@ -72,15 +55,15 @@ __asm__(".extern D_L01_001DDF38, 4");
 __asm__(".extern D_L01_001DDF44, 4");
 __asm__(".extern D_L01_001DDF48, 4");
 __asm__(".extern D_L01_001DDF4C, 4");
-extern s32 hero_ground_carry_check(u8 *);
+extern s32 hero_ground_carry_check(struct Moby *);
 extern void vec_copy_unless_flag(void *, void *);
 extern s32 timer_tick(s32 *);
-extern void draw_callback_add(void (*)(u8 *), u8 *);
-extern void draw_callback2_add(void (*)(u8 *), u8 *);
-extern void frame_draw_callback_add(void (*)(u8 *), u8 *);
+extern void draw_callback_add(void (*)(u8 *), struct Moby *);
+extern void draw_callback2_add(void (*)(u8 *), struct Moby *);
+extern void frame_draw_callback_add(void (*)(u8 *), struct Moby *);
 extern void eruptor_draw_dome();
-extern void eruptor_draw_gather(u8 *);
-extern void eruptor_draw_grow(u8 *);
+extern void eruptor_draw_gather(struct Moby *);
+extern void eruptor_draw_grow(struct Moby *);
 extern void eruptor_flash();
 extern void eruptor_draw_rings();
 extern void eruptor_warp();
@@ -95,26 +78,26 @@ extern s32 rand_below(s32);
 extern void particle_spawn_streak(void *, void *, s32, u32, u32, s32, s32, f32, f32, f32, f32);
 extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
 extern void particle_spawn_burst(void *, s32, f32, f32, u32, s32, s32, void *, s32, s32, s32, s32);
-extern void eruptor_light(u8 *);
+extern void eruptor_light(struct Moby *);
 extern f32 vec_length(void *);
 extern s32 rumble_start(void *, s32);
 extern void dir_from_angles_0038BB10(void *, f32, f32, f32);
 extern void debris_spawn(void *, void *, s32, s32, s32, u32, s32, s32, s32, s32, f32, f32);
 extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern s32 ball_damage(void *, s32, u8 *, s32, f32);
+extern s32 ball_damage(void *, s32, struct Moby *, s32, f32);
 extern f32 vec_distance(void *, void *);
 extern s32 moby_damage_record(u8 *);
 extern void vec_set_length(void *, void *, f32);
-extern void enemy_bullet_spawn(u8 *, void *, void *, s32, f32);
+extern void enemy_bullet_spawn(struct Moby *, void *, void *, s32, f32);
 extern f32 rand_angle(void);
 extern s32 sphere_frustum_classify(void *, f32);
-extern void damage_info_fill(void *, u8 *, u32, f32, void *);
+extern void damage_info_fill(void *, struct Moby *, u32, f32, void *);
 extern void damage_queue(u8 *, void *);
-extern void func_L01_0031B090(u8 *, s32, s32);
-extern void moby_remove(u8 *);
+extern void weapon_acid_mod(u8 *, s32, s32);
+extern void moby_remove(struct Moby *);
 typedef struct {
     u8 pad[0x10];
-    V_VH v;
+    EruptorBlastUpdateView v;
     u8 pad2[0x4];
     s32 timer;
     f32 scale;
@@ -126,17 +109,18 @@ typedef struct {
 } EruptorBlastVars;
 extern void gravity_up(void *, void *);
 
+
 /* Updates the Eruptor's blast through four phases: gathering, then the explosion (particles,
    rumble, camera shake and fragments thrown at nearby damageable mobys and at random), a short
    shower of sparks, then growing rings that damage what they touch while the damage timer runs,
    and finally removal. */
-void eruptor_blast_update(u8 *moby) {
-    V_VH a, b, c;
+void eruptor_blast_update(struct Moby *moby) {
+    EruptorBlastUpdateView a, b, c;
     EruptorHit hit;
-    EruptorBlastVars *vars = *(EruptorBlastVars **)(moby + 0x68);
+    struct EruptorBlastVars *vars = moby->pvar;
     u8 *pos;
 
-    if (hero_ground_carry_check(moby)) vec_copy_unless_flag(moby + 0x10, moby + 0x10);
+    if (hero_ground_carry_check(moby)) vec_copy_unless_flag(&moby->position, &moby->position);
     if (timer_tick(&vars->intro_timer) == 0) {
         if (vars->intro_timer >= 0xD) {
             eruptor_dome_scale_y += 0.8f;
@@ -148,7 +132,7 @@ void eruptor_blast_update(u8 *moby) {
         draw_callback_add(eruptor_draw_dome, moby);
     }
     /* Phase 0: draw the gathering effect until the timer drops below 76, then explode. */
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         s32 i, j, k, m, n, t, bullets_left;
         f32 heading;
         timer_tick(&vars->timer);
@@ -158,9 +142,9 @@ void eruptor_blast_update(u8 *moby) {
             return;
         }
         draw_callback2_add(eruptor_draw_grow, moby);
-        heading = fast_atan2(camera_transform_0038BB10.x - *(f32 *)(moby + 0x10),
-                                camera_transform_0038BB10.y - *(f32 *)(moby + 0x14));
-        pos = moby + 0x10;
+        heading = fast_atan2(camera_transform_0038BB10.pos - moby->position.x,
+                                camera_transform_0038BB10.y - moby->position.y);
+        pos = &moby->position;
         for (i = 0; i < 50; i++) {
             f32 r1, sz;
             s32 k;
@@ -182,7 +166,7 @@ void eruptor_blast_update(u8 *moby) {
         particle_spawn_burst(pos, 0x21, 6.8f, 2.8f, 0x46787878, 2, -1, zero_vector, 1, 2, 6, 1);
         particle_spawn_burst(pos, 0x21, 8.0f, 6.0f, 0x2D787878, 2, 1, zero_vector, 1, 2, 6, 1);
         eruptor_light(moby);
-        vec_sub_ab(&a, &camera_transform_0038BB10, moby + 0x10);
+        vec_sub_ab(&a, &camera_transform_0038BB10, &moby->position);
         {
             s32 d = (s32)(30.0f - vec_length(&a));
             eruptor_warp_duration = d;
@@ -190,11 +174,11 @@ void eruptor_blast_update(u8 *moby) {
             else if (d < 0xF) eruptor_warp_duration = 0xF;
         }
         vars->rumble = rumble_start(eruptor_rumble_pattern, 0);
-        camera_transform_0038BB10.f20 = 0.4f;
-        camera_transform_0038BB10.f40 = 0.15f;
-        camera_transform_0038BB10.f28 = 0x15;
-        camera_transform_0038BB10.f48 = 0x15;
-        camera_transform_0038BB10.f2C = 0;
+        camera_transform_0038BB10.shake = 0.4f;
+        camera_transform_0038BB10.unk_40 = 0.15f;
+        camera_transform_0038BB10.timer = 0x15;
+        camera_transform_0038BB10.unk_48 = 0x15;
+        camera_transform_0038BB10.timer_2C = 0;
         for (j = 0; j < 5; j++) {
             f32 r1, r2;
             s32 k;
@@ -209,9 +193,9 @@ void eruptor_blast_update(u8 *moby) {
             f32 sz, sp, ang;
             s32 k;
             u8 *p;
-            b.f[0] = *(f32 *)(moby + 0x10) + rand_range(-0.2f, 0.2f);
-            b.f[1] = *(f32 *)(moby + 0x14) + rand_range(-0.2f, 0.2f);
-            b.f[2] = *(f32 *)(moby + 0x18) + rand_range(-0.2f, 0.2f);
+            b.f[0] = moby->position.x + rand_range(-0.2f, 0.2f);
+            b.f[1] = moby->position.y + rand_range(-0.2f, 0.2f);
+            b.f[2] = moby->position.z + rand_range(-0.2f, 0.2f);
             sz = rand_range(0.15f, 0.2f);
             sp = rand_range(7.0f, 10.0f);
             ang = angle_add(heading, rand_range_signed(0.0f, 1.3962634f));
@@ -224,7 +208,7 @@ void eruptor_blast_update(u8 *moby) {
             p = particle_spawn_sprite(&b, &c, k, 0x273538, ri, 0x7F, 0x7F, sz, sz, 0.00584f, 1);
             if (p != 0) {
                 k = rand_below(3);
-                p[2] = *(u8 *)(k + particle_type_textures.f184 + 0xA);
+                p[2] = ((EruptorBlastUpdateUnk184 *)(k + particle_type_textures.unk_184))->unk_0A;
                 p[3] = 0x44;
             }
         }
@@ -235,10 +219,10 @@ void eruptor_blast_update(u8 *moby) {
             u8 **list = ball_touched_mobys;
             s32 cnt = n;
             for (; cnt != 0; cnt--, list++) {
-                if (moby_damage_record(*list) == 0 && (*(u16 *)(*list + 0x34) & 0x4000) == 0) continue;
+                if (moby_damage_record(*list) == 0 && (((struct EruptorBlastList *)*list)->unk_34 & 0x4000) == 0) continue;
                 if (*list == (u8 *)hero_0038BB10.body_moby) continue;
                 if (!(8.0f < vec_distance(pos, *list + 0x10))) continue;
-                vec_sub_ab(&b, *list + 0x10, moby + 0x10);
+                vec_sub_ab(&b, *list + 0x10, &moby->position);
                 vec_set_length(&b, &b, rand_range(20.0f, 30.0f) * 0.020000001f);
                 enemy_bullet_spawn(moby, pos, &b, 0x10000, 10.0f);
                 bullets_left--;
@@ -252,15 +236,15 @@ void eruptor_blast_update(u8 *moby) {
             dir_from_angles_0038BB10(&b, rand_range(20.0f, 30.0f) * 0.020000001f, ang, r2);
             enemy_bullet_spawn(moby, pos, &b, 0x10000, 10.0f);
         }
-        moby[0x20] = 1;
+        moby->state = 1;
         return;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         s32 i;
         f32 heading;
         timer_tick(&vars->timer);
         if (vars->timer >= 0x49) {
-            pos = moby + 0x10;
+            pos = &moby->position;
             draw_callback2_add(eruptor_flash, moby);
             for (i = 0; i < 100; i++) {
                 f32 ang;
@@ -271,31 +255,32 @@ void eruptor_blast_update(u8 *moby) {
                 rand_range_signed(1.0f, 2.0f);
                 gravity_up(pos, &b);
                 vec_set_length(&b, &b, 0.3f);
-                vec_add_ab(&a, &vars->v, &b);
+                vec_add_ab(&a, &vars->unk_10, &b);
                 ang = angle_add(heading, rand_range_signed(0.0f, -6.2831855f));
                 c.f[0] = fast_cos_0038BB10(ang) * 0.3f;
                 c.f[1] = fast_sin(ang) * 0.3f;
                 c.f[2] = 0.0f;
                 k = (rand_int(0x14, 0x28) * 5 + 2) / 6;
+                /* BUG: the limits are the wrong way round, so this is always -2. */
                 p = particle_spawn_sprite(&a, &c, k, 0x4080FF, rand_int(-2, -4), 0x70, 0,
                                       168000.0f, 252000.02f, 0.0f, 0);
-                if (p != 0) p[2] = *particle_type_textures.f5C;
+                if (p != 0) p[2] = *particle_type_textures.unk_5C;
             }
         } else {
-            moby[0x20] = 2;
+            moby->state = 2;
         }
         return;
     }
     /* Phase 2: grow and damage; the hit radius widens from 3 units as the damage timer counts
        down. */
-    if (moby[0x20] == 2) {
+    if (moby->state == 2) {
         s32 n;
         vars->scale += 0.5f;
         D_L01_001DDF34 += 0.5f;
         eruptor_grow_radius += 0.7f;
         if (1.6f < vars->scale) vars->scale = 1.6f;
         if (timer_tick(&vars->damage_timer) == 0) {
-            a.q = ((V_VH *)(moby + 0x10))->q;
+            a.q = *(vu0_q *)&moby->position;
             a.f[3] = 2.0f;
             if (sphere_frustum_classify(&a, 100.0f) != -1) {
                 if (timer_tick(&eruptor_warp_timer) == 0) frame_draw_callback_add(eruptor_warp, moby);
@@ -305,41 +290,41 @@ void eruptor_blast_update(u8 *moby) {
                 draw_callback2_add(eruptor_draw_rings, moby);
                 draw_callback2_add(eruptor_draw_grow, moby);
             }
-            n = ball_damage(moby + 0x10, 0, moby, 0,
+            n = ball_damage(&moby->position, 0, moby, 0,
                               (1.0f - (f32)vars->damage_timer / 25.0f) * 8.0f + 3.0f);
             if (n > 0) {
                 u8 **list = ball_touched_mobys;
                 s32 cnt = n;
                 for (; cnt != 0; cnt--, list++) {
                     s32 weapon_row;
-                    if (moby_damage_record(*list) == 0 && (*(u16 *)(*list + 0x34) & 0x4000) == 0) continue;
-                    if (*list == (u8 *)hero_0038BB10.body_moby && *(s16 *)(*list + 0xAA) != 0x1068) continue;
-                    if (*(s16 *)(*list + 0xAA) == 0xA5A) continue;
-                    vec_sub_ba(&b, *list + 0x10, moby + 0x10);
+                    if (moby_damage_record(*list) == 0 && (((struct EruptorBlastList *)*list)->unk_34 & 0x4000) == 0) continue;
+                    if (*list == (u8 *)hero_0038BB10.body_moby && ((struct EruptorBlastList *)*list)->unk_AA != 0x1068) continue;
+                    if (((struct EruptorBlastList *)*list)->unk_AA == 0xA5A) continue;
+                    vec_sub_ba(&b, *list + 0x10, &moby->position);
                     vec_set_length(&b, &b, 1.5f);
                     vec_set_length(&hit, &hit, 2.0f);
-                    weapon_row = item_weapon_rows.f77;
-                    damage_info_fill(&hit, moby, 0x1030000, weapon_table_l01[weapon_row].f6C, &b);
+                    weapon_row = item_weapon_rows.weapon_table_index;
+                    damage_info_fill(&hit, moby, 0x1030000, weapon_table_l01[weapon_row].damage, &b);
                     hit.v.q = b.q;
-                    hit.b19 = 3;
-                    hit.b18 = 5;
-                    hit.i20 = 1;
+                    hit.unk_19 = 3;
+                    hit.unk_18 = 5;
+                    hit.unk_20 = 1;
                     hit.v.f[3] = 5627.9248f;
-                    hit.h1A = *(u16 *)(*list + 0xAA);
+                    hit.unk_1A = ((EruptorBlastUpdateList *)(*list))->unk_AA;
                     damage_queue(*list, &hit);
-                    func_L01_0031B090(*list, 0x77, *(s32 *)(moby + 0xB8));
+                    weapon_acid_mod(*list, 0x77, (s32)moby->parent);
                 }
             }
         } else {
-            moby[0x20] = 3;
+            moby->state = 3;
         }
         return;
     }
-    if (moby[0x20] == 3) {
+    if (moby->state == 3) {
         s32 i;
         for (i = 0; i < 0x1E; i++) {
-            S_0820_38BB10 *e = &D_L01_00290820[i];
-            if (e->f30 == moby) e->f30 = 0;
+            S_0820 *e = &D_L01_00290820[i];
+            if (e->unk_30 == moby) e->unk_30 = 0;
         }
         moby_remove(moby);
     }
@@ -347,19 +332,17 @@ void eruptor_blast_update(u8 *moby) {
 /* localdecomp:end func_L01_0038BB10 */
 
 /* localdecomp:start func_L01_0038C9A0 */
-/* Sets the moby's phase byte (+0x20) to 3, the phase in which the Eruptor's blast removes
-   itself. */
-void eruptor_blast_end(u8 *moby) {
-    moby[32] = 3;
+/* Sets the moby's phase byte to 3, the phase in which the Eruptor's blast removes itself. */
+void eruptor_blast_end(struct Moby *moby) {
+    moby->state = 3;
 }
 /* localdecomp:end func_L01_0038C9A0 */
 
 /* localdecomp:start func_L01_0038C9B0 */
-typedef int s128_9B0 __attribute__((mode(TI)));
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_38C9B0;
-typedef struct { f32 x, y, z; } EruptorBandPoint;
-typedef struct { f32 u, v; } EruptorBandUv;
-extern EruptorBandPoint eruptor_band_points[];
+typedef struct {
+    /* 0x00 */ f32 u, v;
+} EruptorBandUv;
+extern Vec3f eruptor_band_points[];
 extern s32 eruptor_band_colors[];
 extern EruptorBandUv eruptor_band_uvs[];
 /* the file's earlier blocks declare it with a 32-bit value; these calls pass the full 64-bit GS register */
@@ -368,14 +351,14 @@ extern unsigned long fx_tex0(s32 a);
 extern void fx_strip_vu1_setup(void);
 extern f32 angle_wrap_front(f32 a);
 extern void fast_cos(f32 a);
-extern void dir_from_angles(V4_38C9B0 *v, f32 a, f32 b, f32 c);
+extern void dir_from_angles(vu0_v4 *v, f32 a, f32 b, f32 c);
 extern void vec4_transform(void *a, void *b, void *c);
 extern void fx_strip(s32 n, void *a, void *b, void *c, s32 d);
 
-/* eruptor_band: a band of the unit ball, 21 pairs of points, u along it */
-void eruptor_band(s128_9B0 *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
-    V4_38C9B0 point;
-    V4_38C9B0 world_point;
+/* A band of the unit ball, 21 pairs of points, u along it. */
+void eruptor_band(vu0_q *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
+    vu0_v4 point;
+    vu0_v4 world_point;
     f32 step, longitude, u, to_radians, twenty;
     s32 i, pair;
 
@@ -422,19 +405,10 @@ void eruptor_band(s128_9B0 *matrix, f32 span, f32 from_lat, f32 to_lat, s32 text
 
 /* localdecomp:start func_L01_0038CC38 */
 typedef struct {
-    S_38C110v velocity;
+    vu0_v4 velocity;
     u8 pad10[0x2C];
     s32 alpha;
 } EruptorDomeVars;
-typedef struct {
-    u8 pad0[0x10];
-    S_38C110v position;
-    u8 state;
-    u8 pad21[0x47];
-    EruptorDomeVars *vars;
-    u8 pad6C[0x3E];
-    s16 class_id;
-} EruptorDomeMoby;
 extern f32 eruptor_dome_scale_x, eruptor_dome_scale_y, eruptor_dome_scale_z;
 extern s32 eruptor_dome_texture;
 __asm__(".extern D_L01_001DDF48, 4");
@@ -445,19 +419,19 @@ extern f32 eruptor_texture_scroll;
 /* Draws the blast's dome, a textured ring fan 5 units ahead of the moby along its velocity, with
    alpha from the vars and a scrolling texture. Does nothing unless the moby is a live one of
    class 0x1888. */
-void eruptor_draw_dome(EruptorDomeMoby *moby) {
-    extern f32 vec_length_xy(S_38C110v *);
+void eruptor_draw_dome(struct Moby *moby) {
+    extern f32 vec_length_xy(vu0_v4 *);
     extern f32 fast_atan2(f32,f32);
-    extern void matrix_from_angles(s128 *,S_38C110v *);
-    extern void vec_scale(s128 *,s128 *,f32);
-    extern void fx_ring_fan(s128 *,s32,u32,s32,s32,f32);
-    s128 matrix[4];
-    S_38C110v pos,velocity,angles,offset;
+    extern void matrix_from_angles(vu0_q *,vu0_v4 *);
+    extern void vec_scale(vu0_q *,vu0_q *,f32);
+    extern void fx_ring_fan(vu0_q *,s32,u32,s32,s32,f32);
+    vu0_q matrix[4];
+    vu0_v4 pos,velocity,angles,offset;
     EruptorDomeVars *vars;
     long state;
-    if (moby != 0 && (state=moby->state) != 0xFE && state != 0xFD && moby->class_id == 0x1888) {
+    if (moby != 0 && (state=moby->state) != 0xFE && state != 0xFD && moby->oclass == 0x1888) {
     pos=moby->position;
-    vars=moby->vars;
+    vars=*(EruptorDomeVars **)&moby->pvar;
     velocity=vars->velocity;
     angles.x=0.0f;
     angles.y=-fast_atan2(vec_length_xy(&velocity),velocity.z) + -1.5707963705062866f;
@@ -465,9 +439,9 @@ void eruptor_draw_dome(EruptorDomeMoby *moby) {
     angles.w=1.0f;
     matrix_from_angles(matrix,&angles);
     offset=vars->velocity;
-    vec_scale((s128 *)&offset,(s128 *)&offset,5.0f);
+    vec_scale((vu0_q *)&offset,(vu0_q *)&offset,5.0f);
     vec_add_ab(&pos,&pos,&offset);
-    *(S_38C110v *)&matrix[3]=pos;
+    *(vu0_v4 *)&matrix[3]=pos;
     vec_scale(&matrix[0],&matrix[0],eruptor_dome_scale_x);
     vec_scale(&matrix[1],&matrix[1],eruptor_dome_scale_y);
     vec_scale(&matrix[2],&matrix[2],eruptor_dome_scale_z);
@@ -479,20 +453,17 @@ void eruptor_draw_dome(EruptorDomeMoby *moby) {
 /* localdecomp:end func_L01_0038CC38 */
 
 /* localdecomp:start func_L01_0038CDC8 */
-typedef struct {
-    u8 pad_0[0x10];
-    u8 position[0x10];
-} EruptorWarpMoby;
 
 /* The warp's timer, set at the spawn from the last burst's 30 less its distance from the camera,
    kept within 15 to 30 (0x1E1F9C on NTSC-U) */
-extern s32 eruptor_warp_timer;
 extern void eruptor_warp_draw(void *position, s32 texture, s32 alpha, f32 a, f32 b, f32 c, f32 d);
 
-/* eruptor_warp: the screen warp while its timer runs, as the Shock Cannon's: texture 66 at
-   5 x the timer; the four floats (1, 0, 0, 0.9) aren't read */
-void eruptor_warp(EruptorWarpMoby *blast) {
-    eruptor_warp_draw(blast->position, 0x42, eruptor_warp_timer * 5, 1.0f, 0.0f, 0.0f, 0.9f);
+/*
+ * The screen warp while its timer runs, as the Shock Cannon's: texture 66 at 5 x the timer; the
+ * four floats (1, 0, 0, 0.9) aren't read.
+ */
+void eruptor_warp(struct Moby *blast) {
+    eruptor_warp_draw((u8 *)&blast->position, 0x42, eruptor_warp_timer * 5, 1.0f, 0.0f, 0.0f, 0.9f);
 }
 /* localdecomp:end func_L01_0038CDC8 */
 
@@ -531,11 +502,12 @@ extern s32 eruptor_warp_copy_texture;
 __asm__(".extern D_L01_001DDF88, 4");
 extern void gs_alpha_blend_state_add(void);
 /* the file's earlier blocks declare it with a 32-bit value; these calls pass the full 64-bit GS register */
-extern void packet_set_gs_register(s32, unsigned long);
-extern unsigned long fx_tex0(s32 a);
 extern void fx_screen_rect_textured(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, long i, long j);
 
-/* eruptor_warp_draw: the screen warp, texture 66 into the frame's alpha in four mirrored quarters, then the frame's copy mixed in */
+/*
+ * The screen warp, texture 66 into the frame's alpha in four mirrored quarters, then the frame's
+ * copy mixed in.
+ */
 void eruptor_warp_draw(void *position, s32 texture, s32 alpha, f32 a, f32 b, f32 c, f32 d) {
     long tex, col;
 
@@ -546,7 +518,7 @@ void eruptor_warp_draw(void *position, s32 texture, s32 alpha, f32 a, f32 b, f32
         eruptor_warp_copy_v1 = 0xF0;
     }
     ((void (*)(s32, long))packet_set_gs_register)(0x47, 0x513F1);
-    ((void (*)(s32, long))packet_set_gs_register)(0x42, ((long)eruptor_warp_blend_a | ((long)eruptor_warp_blend_b << 2) | ((long)eruptor_warp_blend_c << 4) | ((long)eruptor_warp_blend_d << 6)) | (0x8000L << 24));
+    ((void (*)(s32, long))packet_set_gs_register)(0x42, (eruptor_warp_blend_a | ((long)eruptor_warp_blend_b << 2) | ((long)eruptor_warp_blend_c << 4) | ((long)eruptor_warp_blend_d << 6)) | (0x8000L << 24));
     tex = fx_tex0(eruptor_warp_texture);
     col = (s32)((alpha << 24) | 0x7F7F7F);
     fx_screen_rect_textured(0, 0, (s32)((f32)screen_state[0xA8] * 0.5f), (s32)((f32)screen_state[0xA9] * 0.5f), 0, 0, 0xFF, 0xFF, col, tex);
@@ -572,9 +544,7 @@ void eruptor_draw_rings(void *moby) {
 /* localdecomp:end func_L01_0038D108 */
 
 /* localdecomp:start func_L01_0038D138 */
-extern void packet_set_gs_register(s32, unsigned long);
 extern void fx_screen_rect(s32, s32, s32, s32, unsigned long);
-extern s16 screen_state[];
 
 /* Draws a full-screen rectangle with additive blending: the Eruptor's flash. */
 void eruptor_flash(void) {
@@ -590,10 +560,12 @@ typedef struct {
     u8 pad70[0x18]; unsigned long tag;
 } EruptorQuadPacket;
 typedef struct {
-    EruptorQuadPacket draw;
-    vu0_v4 basis[3]; vu0_v4 pos; vu0_v4 delta; vu0_v4 matrix[3];
+    /* 0x000 */ EruptorQuadPacket draw;
+    /* 0x090 */ vu0_v4 basis[3];
+    /* 0x0C0 */ vu0_v4 pos;
+    /* 0x0D0 */ vu0_v4 delta;
+    /* 0x0E0 */ vu0_v4 matrix[3];
 } EruptorQuadWork;
-typedef int u128_0038D180 __attribute__((mode(TI)));
 extern vu0_v4 camera_transform;
 extern vu0_v4 hero_gravity_down;
 extern vu0_v4 billboard_quad_corners[];
@@ -604,7 +576,6 @@ extern void mat3_from_euler_vu0(void *, void *);
 extern void matrix_multiply(void *, void *, void *);
 extern void vec_scale_0038D180(void *, void *, f32);
 extern void vec4_transform(void *, void *, void *);
-extern void packet_set_gs_register(s32, unsigned long);
 extern void fx_quad_draw(void *, s32, s32);
 extern void world_to_screen_uv(void *, f32 *, f32 *);
 
@@ -620,7 +591,7 @@ void eruptor_magnify_quad(void *position, s32 texture, f32 size, f32 offset, f32
     work.draw.color[2] = 0x80808080;
     work.draw.color[1] = 0x80808080;
     work.draw.color[0] = 0x80808080;
-    *(u128_0038D180 *)&work.pos = *(u128_0038D180 *)position;
+    *(vu0_q *)&work.pos = *(vu0_q *)position;
     work.draw.uv[0][0] = 0; work.draw.uv[0][1] = 0;
     work.draw.uv[1][0] = 0; work.draw.uv[1][1] = 1;
     work.draw.uv[2][0] = 1; work.draw.uv[2][1] = 0;
@@ -631,7 +602,7 @@ void eruptor_magnify_quad(void *position, s32 texture, f32 size, f32 offset, f32
     vec_set_length_0038D180(&work.basis[1], &work.basis[1], 1.0f);
     vec3_cross(&work.basis[2], &work.basis[1], &work.basis[0]);
     if (angle != 0.0f) {
-        *(u128_0038D180 *)&work.delta = 0;
+        *(vu0_q *)&work.delta = 0;
         work.delta.x = angle;
         mat3_from_euler_vu0(work.matrix, &work.delta);
         matrix_multiply(work.basis, work.basis, work.matrix);
@@ -647,7 +618,7 @@ void eruptor_magnify_quad(void *position, s32 texture, f32 size, f32 offset, f32
     {
         s32 k;
         s32 j;
-        *(u128_0038D180 *)&work.matrix[0] = *(u128_0038D180 *)&work.draw.v[0];
+        work.matrix[0] = work.draw.v[0];
         for (k = 1; k < 4; k++) vec_add_ba(&work.matrix[0], &work.matrix[0], &work.draw.v[k]);
         vec_scale_0038D180(&work.matrix[0], &work.matrix[0], 0.25f);
         for (j = 0; j < 4; j++) {
@@ -668,18 +639,18 @@ void eruptor_magnify_quad(void *position, s32 texture, f32 size, f32 offset, f32
 /* localdecomp:start func_L01_0038D498 */
 
 
-extern void matrix_from_angles(s128 *, S_38C110v *);
-extern void mat4_multiply(s128 *, void *, s128 *);
-extern void vec_scale(s128 *, s128 *, f32);
-extern void eruptor_band(s128 *, f32, f32, f32, s32, f32, s32, s32);
+extern void matrix_from_angles(vu0_q *, vu0_v4 *);
+extern void mat4_multiply(vu0_q *, void *, vu0_q *);
+extern void vec_scale(vu0_q *, vu0_q *, f32);
+extern void eruptor_band(vu0_q *, f32, f32, f32, s32, f32, s32, s32);
 
 /* Builds a matrix that turns by spin about the z axis in the given orientation, scales it by
    radius and places it at position, then draws the latitude band from from_lat to to_lat degrees
    of a sphere with it, additively. */
-void eruptor_band_place(S_38C110v *position, void *orientation, f32 spin, f32 radius, f32 from_lat, f32 to_lat, s32 texture, s32 colour, f32 unused, f32 span) {
-    S_38C110v angles;
-    s128 m1[4];
-    s128 m2[4];
+void eruptor_band_place(vu0_v4 *position, void *orientation, f32 spin, f32 radius, f32 from_lat, f32 to_lat, s32 texture, s32 colour, f32 unused, f32 span) {
+    vu0_v4 angles;
+    vu0_q m1[4];
+    vu0_q m2[4];
 
     angles.x = 0.0f;
     angles.y = 0.0f;
@@ -690,7 +661,7 @@ void eruptor_band_place(S_38C110v *position, void *orientation, f32 spin, f32 ra
     vec_scale(&m2[0], &m2[0], radius);
     vec_scale(&m2[1], &m2[1], radius);
     vec_scale(&m2[2], &m2[2], radius);
-    *(S_38C110v *)&m2[3] = *position;
+    *(vu0_v4 *)&m2[3] = *position;
     eruptor_band(m2, span, from_lat, to_lat, texture, unused, colour, 1);
 }
 /* localdecomp:end func_L01_0038D498 */
@@ -698,7 +669,6 @@ void eruptor_band_place(S_38C110v *position, void *orientation, f32 spin, f32 ra
 /* localdecomp:start func_L01_0038D5C0 */
 #include "vu0.h"
 extern u8 *hero_moby[];
-extern f32 eruptor_texture_scroll;
 extern f32 eruptor_band_angle_2_0038D5C0;
 __asm__(".extern D_L01_001E1F24_0038D5C0, 4");
 extern f32 eruptor_band_angle_6_0038D5C0;
@@ -737,24 +707,23 @@ extern f32 eruptor_band_angle_8;
 extern f32 eruptor_band_angle_12;
 extern s32 D_L01_001DDF8C_0038D5C0;
 __asm__(".extern D_L01_001DDF8C_0038D5C0, 4");
-typedef struct { u8 pad[40]; f32 scale; s32 damage_timer; } EruptorGatherVars;
 /* Draws the Eruptor's gathering ball: spinning billboards and masked discs sized by the blast's
    scale, two magnifying quads, and twelve rotating sphere bands in two colors. */
-void eruptor_draw_gather(u8 *moby) {
+void eruptor_draw_gather(struct Moby *moby) {
     extern f32 rand_range(f32, f32);
     extern f32 angle_add(f32, f32);
     extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
     extern f32 vec_length_xy(void *);
     extern f32 fast_atan2(f32, f32);
-    extern void matrix_from_angles(s128 *, S_38C110v *);
+    extern void matrix_from_angles(vu0_q *, vu0_v4 *);
     extern void fx_masked_disc(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, s32);
     extern void eruptor_magnify_quad(void *, s32, f32, f32, f32, f32);
-    extern void eruptor_band_place(S_38C110v *, void *, f32, f32, f32, f32, s32, s32, f32, f32);
-    s128 matrix[4];
-    S_38C110v rotation;
-    S_38C110v difference;
-    EruptorGatherVars *vars = *(EruptorGatherVars **)(moby + 0x68);
-    S_38C110v *position = (S_38C110v *)(moby + 0x10);
+    extern void eruptor_band_place(vu0_v4 *, void *, f32, f32, f32, f32, s32, s32, f32, f32);
+    vu0_q matrix[4];
+    vu0_v4 rotation;
+    vu0_v4 difference;
+    struct EruptorVars *vars = moby->pvar;
+    vu0_v4 *position = (vu0_v4 *)&moby->position;
     s32 color, color2;
     eruptor_spin_angle_1 = angle_add(eruptor_spin_angle_1, rand_range(-1.0f, -2.0f) * 0.01745329238474369f);
     eruptor_spin_angle_4 = angle_add(eruptor_spin_angle_4, rand_range(-2.0f, -4.0f) * 0.01745329238474369f);
@@ -775,7 +744,7 @@ void eruptor_draw_gather(u8 *moby) {
     fx_masked_disc(position, 0x47, 0x48, 0x3520207F, vars->scale * 1.4f, 1.0f, 1.0f, eruptor_spin_angle_3, -eruptor_spin_angle_6, 0.1f, 1);
     eruptor_magnify_quad(position, 0x36, vars->scale * 2.1f, 0.0f, eruptor_spin_angle_5, 0.8f);
     eruptor_magnify_quad(position, 0x36, vars->scale * 2.1f, 0.0f, -eruptor_spin_angle_5, 0.8f);
-    vec_sub_ab(&difference, moby + 0x10, hero_moby[0] + 0x10);
+    vec_sub_ab(&difference, &moby->position, hero_moby[0] + 0x10);
     rotation.x = 0.0f;
     rotation.y = fast_atan2(vec_length_xy(&difference), difference.z) + -0.3490658402442932f;
     rotation.z = fast_atan2(difference.x, difference.y);
@@ -811,49 +780,34 @@ void eruptor_draw_gather(u8 *moby) {
 /* localdecomp:end func_L01_0038D5C0 */
 
 /* localdecomp:start func_L01_0038DF00 */
-extern u8 *hero_moby[];
-extern f32 eruptor_texture_scroll;
-extern f32 eruptor_band_angle_1;
 extern f32 eruptor_band_angle_2;
 extern f32 eruptor_band_angle_6;
-extern f32 eruptor_grow_radius;
 __asm__(".extern D_L01_001DDF38, 4");
-extern f32 eruptor_spin_angle_1;
 __asm__(".extern D_L01_001DDF94, 4");
-extern f32 eruptor_spin_angle_2;
 __asm__(".extern D_L01_001DDF98, 4");
-extern f32 eruptor_spin_angle_3;
 __asm__(".extern D_L01_001DDF9C, 4");
-extern f32 eruptor_spin_angle_4;
 __asm__(".extern D_L01_001DDFA0, 4");
-extern f32 eruptor_spin_angle_5;
 __asm__(".extern D_L01_001DDFA4, 4");
-extern f32 eruptor_spin_angle_6;
 __asm__(".extern D_L01_001DDFA8, 4");
-extern f32 eruptor_band_angle_3;
 __asm__(".extern D_L01_001E1F28, 4");
-extern f32 eruptor_band_angle_4;
 __asm__(".extern D_L01_001E1F2C, 4");
-extern f32 eruptor_band_angle_5;
 __asm__(".extern D_L01_001E1F30, 4");
-extern s32 D_L01_001DDF8C_0038D5C0;
 __asm__(".extern D_L01_001DDF8C_0038D5C0, 4");
-typedef struct { u8 pad[40]; f32 scale; s32 damage_timer; } EruptorGrowVars;
 /* Draws the Eruptor's growing blast: billboards and six rotating sphere bands, sized by the
    blast's scale and a radius that grows each frame. */
-void eruptor_draw_grow(u8 *moby) {
+void eruptor_draw_grow(struct Moby *moby) {
     extern f32 rand_range(f32, f32);
     extern f32 angle_add(f32, f32);
     extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
     extern f32 vec_length_xy(void *);
     extern f32 fast_atan2(f32, f32);
-    extern void matrix_from_angles(s128 *, S_38C110v *);
-    extern void eruptor_band_place_0038DF00(S_38C110v *, void *, f32, f32, f32, f32, s32, s32, f32, f32);
-    s128 matrix[4];
-    S_38C110v rotation;
-    S_38C110v difference;
-    EruptorGrowVars *vars = *(EruptorGrowVars **)(moby + 0x68);
-    S_38C110v *position = (S_38C110v *)(moby + 0x10);
+    extern void matrix_from_angles(vu0_q *, vu0_v4 *);
+    extern void eruptor_band_place_0038DF00(vu0_v4 *, void *, f32, f32, f32, f32, s32, s32, f32, f32);
+    vu0_q matrix[4];
+    vu0_v4 rotation;
+    vu0_v4 difference;
+    struct EruptorVars *vars = moby->pvar;
+    vu0_v4 *position = (vu0_v4 *)&moby->position;
     s32 color;
     eruptor_spin_angle_1 = angle_add(eruptor_spin_angle_1, rand_range(-1.0f, -2.0f) * 0.01745329238474369f);
     eruptor_spin_angle_4 = angle_add(eruptor_spin_angle_4, rand_range(-2.0f, -4.0f) * 0.01745329238474369f);
@@ -893,7 +847,7 @@ LINKER_REMNANT("asm/levels", func_L01_0038E4C8);
 
 /* localdecomp:start func_L01_0038E4D0 */
 typedef struct {
-    s128 vertices[4];
+    vu0_q vertices[4];
     s32 colors[4];
     f32 uv[4][2];
     unsigned long zero, texture, alpha, test;
@@ -910,28 +864,29 @@ __asm__(".extern D_L01_001DDFBC, 4");
 __asm__(".extern D_L01_001DDFC4, 4");
 __asm__(".extern D_L01_001DDF30, 4");
 extern s16 eruptor_ring_quads[][8];
-extern s128 eruptor_ring_vertices[];
+extern vu0_q eruptor_ring_vertices[];
 extern f32 eruptor_ring_uvs_u[][2];
 extern f32 eruptor_ring_uvs_v[][2];
-typedef struct { u8 pad[0x25C0]; u8 *moby; } EruptorWideRingHeroView;
-extern EruptorWideRingHeroView hero;
+extern struct Hero hero;
 __asm__(".extern D_001A4BE0, 16");
-static __inline__ s128 *camera_0038E4D0(EruptorWideRingHeroView *base) {
-    return (s128 *)(base->moby + 0xC0);
+static __inline__ vu0_q *camera_0038E4D0(struct Hero *base) {
+    return (vu0_q *)(*(u8 **)&base->body_moby + 0xC0);
 }
-/* Draws the Eruptor's wide ring: 64 textured quads turned by the hero's matrix, twice the radius
-   at +0x34 of the vars and lifted 0.25 units along the up vector at the blast. */
-void eruptor_ring_wide(u8 *moby) {
+/*
+ * Draws the Eruptor's wide ring: 64 textured quads turned by the hero's matrix, twice the radius
+ * of the vars and lifted 0.25 units along the up vector at the blast.
+ */
+void eruptor_ring_wide(struct Moby *moby) {
     extern unsigned long fx_tex0(s32);
     extern void gravity_direction(void *, void *, s32);
-    extern void vec_scale(s128 *, s128 *, f32);
-    extern void vec_rotate_by_matrix(s128 *, s128 *, s128 *);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
+    extern void vec_rotate_by_matrix(vu0_q *, vu0_q *, vu0_q *);
     extern void fx_quad_draw(void *, s32, s32);
     EruptorWideRingPacket packet;
-    s128 matrix[3];
-    s128 lift;
+    vu0_q matrix[3];
+    vu0_q lift;
     f32 *u, *v;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct EruptorRingVars *vars = moby->pvar;
     s32 i, j, uv_index;
     packet.texture = fx_tex0(eruptor_ring_texture);
     packet.test = (unsigned long)eruptor_ring_blend_a |
@@ -944,21 +899,21 @@ void eruptor_ring_wide(u8 *moby) {
     qzero(&matrix[1]);
     qzero(&matrix[2]);
     packet.zero = 0;
-    ((f32 *)&matrix[0])[0] = *(f32 *)(vars + 0x34) * 2.0f;
-    ((f32 *)&matrix[1])[1] = *(f32 *)(vars + 0x34) * 2.0f;
-    ((f32 *)&matrix[2])[2] = *(f32 *)(vars + 0x34) * 0.25f;
-    packet.colors[3] = eruptor_ring_color + (*(s32 *)(vars + 0x30) << 24);
+    ((f32 *)&matrix[0])[0] = vars->unk_34 * 2.0f;
+    ((f32 *)&matrix[1])[1] = vars->unk_34 * 2.0f;
+    ((f32 *)&matrix[2])[2] = vars->unk_34 * 0.25f;
+    packet.colors[3] = eruptor_ring_color + (vars->unk_30 << 24);
     packet.colors[2] = packet.colors[3];
     packet.colors[1] = packet.colors[3];
     packet.colors[0] = packet.colors[3];
-    gravity_direction(vars + 0x10, &lift, 1);
+    gravity_direction(&vars->pos, &lift, 1);
     vec_scale(&lift, &lift, 0.25f);
     u = &packet.uv[0][0];
     v = &packet.uv[0][1];
     for (i = 0; i < 64; i++) {
         f32 *vp = v, *up = u;
         s16 *entry = eruptor_ring_quads[i];
-        s128 *vertex = packet.vertices;
+        vu0_q *vertex = packet.vertices;
         j = 3;
         do {
             uv_index = entry[1];
@@ -971,7 +926,7 @@ void eruptor_ring_wide(u8 *moby) {
             vec_rotate_by_matrix(vertex, vertex, matrix);
             vp += 2;
             vec_rotate_by_matrix(vertex, vertex, camera_0038E4D0(&hero));
-            vec_add_ab(vertex, vertex, vars + 0x10);
+            vec_add_ab(vertex, vertex, &vars->pos);
             vec_add_ab(vertex, vertex, &lift);
             vertex++;
         } while (j >= 0);
@@ -981,15 +936,6 @@ void eruptor_ring_wide(u8 *moby) {
 /* localdecomp:end func_L01_0038E4D0 */
 
 /* localdecomp:start func_L01_0038E720 */
-typedef struct {
-    s128 vertices[4];
-    s32 colors[4];
-    f32 uv[4][2];
-    unsigned long zero, texture, alpha, test;
-} EruptorNarrowRingPacket;
-extern s32 eruptor_ring_texture, eruptor_ring_blend_b, eruptor_ring_blend_a;
-extern s32 eruptor_ring_blend_c, eruptor_ring_blend_d, eruptor_ring_blend_fix, eruptor_ring_color;
-extern f32 eruptor_ring_scale;
 __asm__(".extern D_L01_001DDFC0, 4");
 __asm__(".extern D_L01_001DDFB0, 4");
 __asm__(".extern D_L01_001DDFAC, 4");
@@ -998,28 +944,23 @@ __asm__(".extern D_L01_001DDFB8, 4");
 __asm__(".extern D_L01_001DDFBC, 4");
 __asm__(".extern D_L01_001DDFC4, 4");
 __asm__(".extern D_L01_001DDF30, 4");
-extern s16 eruptor_ring_quads[][8];
-extern s128 eruptor_ring_vertices[];
-extern f32 eruptor_ring_uvs_u[][2];
-extern f32 eruptor_ring_uvs_v[][2];
-typedef struct { u8 pad[0x25C0]; u8 *moby; } EruptorNarrowRingHeroView;
-extern EruptorNarrowRingHeroView hero_0038E720;
+extern struct Hero hero_0038E720;
 __asm__(".extern D_001A4BE0_0038E720, 16");
-static __inline__ s128 *camera_0038E720(EruptorNarrowRingHeroView *base) {
-    return (s128 *)(base->moby + 0xC0);
+static __inline__ vu0_q *camera_0038E720(struct Hero *base) {
+    return (vu0_q *)(*(u8 **)&base->body_moby + 0xC0);
 }
 /* Draws the Eruptor's narrow ring: as the wide one, but at the radius itself and half as tall. */
-void eruptor_ring_narrow(u8 *moby) {
+void eruptor_ring_narrow(struct Moby *moby) {
     extern unsigned long fx_tex0(s32);
     extern void gravity_direction(void *, void *, s32);
-    extern void vec_scale(s128 *, s128 *, f32);
-    extern void vec_rotate_by_matrix(s128 *, s128 *, s128 *);
+    extern void vec_scale(vu0_q *, vu0_q *, f32);
+    extern void vec_rotate_by_matrix(vu0_q *, vu0_q *, vu0_q *);
     extern void fx_quad_draw(void *, s32, s32);
-    EruptorNarrowRingPacket packet;
-    s128 matrix[3];
-    s128 lift;
+    EruptorWideRingPacket packet;
+    vu0_q matrix[3];
+    vu0_q lift;
     f32 *u, *v;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct EruptorRingVars *vars = moby->pvar;
     s32 i, j, uv_index;
     packet.texture = fx_tex0(eruptor_ring_texture);
     packet.test = (unsigned long)eruptor_ring_blend_a |
@@ -1032,21 +973,21 @@ void eruptor_ring_narrow(u8 *moby) {
     qzero(&matrix[1]);
     qzero(&matrix[2]);
     packet.zero = 0;
-    ((f32 *)&matrix[0])[0] = *(f32 *)(vars + 0x34);
-    ((f32 *)&matrix[1])[1] = *(f32 *)(vars + 0x34);
-    ((f32 *)&matrix[2])[2] = *(f32 *)(vars + 0x34) * 0.125f;
-    packet.colors[3] = eruptor_ring_color + (*(s32 *)(vars + 0x30) << 24);
+    ((f32 *)&matrix[0])[0] = vars->unk_34;
+    ((f32 *)&matrix[1])[1] = vars->unk_34;
+    ((f32 *)&matrix[2])[2] = vars->unk_34 * 0.125f;
+    packet.colors[3] = eruptor_ring_color + (vars->unk_30 << 24);
     packet.colors[2] = packet.colors[3];
     packet.colors[1] = packet.colors[3];
     packet.colors[0] = packet.colors[3];
-    gravity_direction(vars + 0x10, &lift, 1);
+    gravity_direction(&vars->pos, &lift, 1);
     vec_scale(&lift, &lift, 0.25f);
     u = &packet.uv[0][0];
     v = &packet.uv[0][1];
     for (i = 0; i < 64; i++) {
         f32 *vp = v, *up = u;
         s16 *entry = eruptor_ring_quads[i];
-        s128 *vertex = packet.vertices;
+        vu0_q *vertex = packet.vertices;
         j = 3;
         do {
             uv_index = entry[1];
@@ -1059,7 +1000,7 @@ void eruptor_ring_narrow(u8 *moby) {
             vec_rotate_by_matrix(vertex, vertex, matrix);
             vp += 2;
             vec_rotate_by_matrix(vertex, vertex, camera_0038E720(&hero_0038E720));
-            vec_add_ab(vertex, vertex, vars + 0x10);
+            vec_add_ab(vertex, vertex, &vars->pos);
             vec_add_ab(vertex, vertex, &lift);
             vertex++;
         } while (j >= 0);
@@ -1074,10 +1015,10 @@ extern EruptorLightTemplate eruptor_light_template;
 extern void light_moby_spawn(EruptorLightTemplate *, u8 *, s32, s32);
 
 /* Spawns a light at the moby's position from a fixed template. */
-void eruptor_light(u8 *moby) {
+void eruptor_light(struct Moby *moby) {
     EruptorLightTemplate light = eruptor_light_template;
 
-    light_moby_spawn(&light, moby + 16, 0, 0);
+    light_moby_spawn(&light, &moby->position, 0, 0);
 }
 /* localdecomp:end func_L01_0038E968 */
 
@@ -1085,44 +1026,50 @@ void eruptor_light(u8 *moby) {
 #include "vu0.h"
 extern s32 glow_strand_burst_timer[];
 extern u8 D_L01_0038EB80[];
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+} EruptorBlastUpdateData;
+
 /* Updates a glow-strand effect moby: sets up its strands on the first frame, throws 10 fire
    streaks a frame from its position while a 4-frame timer runs and the word at +8 of its vars is
    0, and adds its draw callback. */
-void glow_strand_update(u8 *moby) {
-    extern void glow_strands_init(u8 *);
+void glow_strand_update(struct Moby *moby) {
+    extern void glow_strands_init(struct Moby *);
     extern s32 timer_tick(s32 *);
     extern f32 rand_range(f32, f32);
-    extern u8 *func_L01_004660F8(void *, void *);
+    extern struct GlowStrandParticle *particle_spawn_fire_streak(void *, void *);
     extern void vec_set_length(void *, void *, f32);
     extern void draw_callback_add_0038E9C8(void *, void *);
     vu0_v4 velocity;
-    u8 *particle;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    struct GlowStrandParticle *particle;
+    struct GlowVars *vars = moby->pvar;
     s32 i;
-    if (!moby[0x20]) {
+    if (!moby->state) {
         glow_strands_init(moby);
-        moby[0x20] = 1;
+        moby->state = 1;
         glow_strand_burst_timer[0] = 4;
-        *(f32 *)(vars + 4) = 0.5f;
+        vars->unk_04 = 0.5f;
     }
-    if (!timer_tick(glow_strand_burst_timer) && !*(s32 *)(vars + 8)) {
-        u8 *pos = moby + 0x10;
+    if (!timer_tick(glow_strand_burst_timer) && !vars->unk_08) {
+        u8 *pos = &moby->position;
         for (i = 9; i >= 0; i--) {
-            velocity.x = rand_range(-0.3f, 0.3f) * *(f32 *)(vars + 4);
-            velocity.y = rand_range(-0.3f, 0.3f) * *(f32 *)(vars + 4);
-            velocity.z = rand_range(-0.3f, 0.3f) * *(f32 *)(vars + 4);
+            velocity.x = rand_range(-0.3f, 0.3f) * vars->unk_04;
+            velocity.y = rand_range(-0.3f, 0.3f) * vars->unk_04;
+            velocity.z = rand_range(-0.3f, 0.3f) * vars->unk_04;
             velocity.w = 0.0f;
-            particle = func_L01_004660F8(pos, &velocity);
+            particle = particle_spawn_fire_streak(pos, &velocity);
             if (particle) {
-                u8 *q = particle + 0x30;
+                EruptorBlastUpdateData *q = (u8 *)particle + 0x30;
                 vec_set_length(&velocity, &velocity, 1.0f);
                 __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                    : "=m"(*(vu0_v4 *)(particle + 0x10))
-                    : "m"(*(vu0_v4 *)(moby + 0x10)), "m"(velocity) : "vf1", "vf2");
-                *(vu0_q *)(particle + 0x20) = *(vu0_q *)(moby + 0x10);
-                *(f32 *)(q + 0xC) = 1.0f;
-                *(f32 *)(particle + 0x1C) = 0.05f;
-                *(f32 *)(particle + 0x2C) = 0.25f;
+                    : "=m"(particle->unk_10)
+                    : "m"(moby->position), "m"(velocity) : "vf1", "vf2");
+                particle->position = moby->position;
+                q->unk_0C = 1.0f;
+                particle->unk_10.w = 0.05f;
+                particle->position.w = 0.25f;
             }
         }
     }

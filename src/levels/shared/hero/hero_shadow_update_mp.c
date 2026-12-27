@@ -6,6 +6,13 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
 #include "names/variants/levels/shared/hero/hero_shadow_update_mp.h"
+#include "structs/moby.h"
+#include "structs/mp_hero.h"
+#include "structs/shared_hero_records.h"
+#include "structs/globals_gameplay.h"
+#include "structs/globals_weapons.h"
+#include "structs/globals_movie.h"
+#include "structs/hero_types.h"
 
 /* localdecomp:start func_L39_0063EE68 */
 /* Does nothing. */
@@ -23,21 +30,22 @@ void func_L39_0063EE70(void) {
 
 /* localdecomp:start func_L39_0063EE78 */
 extern u8 hero_value_decode_table[];
-typedef struct { u8 pad[0xA4]; u8 bA4[4]; } MpPlayerCameraOptions;
-extern MpPlayerCameraOptions mp_player_settings;
-extern void hero_equip_items_mp(u8 *);
-extern void hero_place_item_mobys_mp(u8 *, u8 *);
-extern void hero_item_glow_mp(u8 *);
+extern struct MpPlayerSettings mp_player_settings;
+extern void hero_equip_items_mp(struct MpHero *);
+extern void hero_place_item_mobys_mp(struct MpHero *, u8 *);
+extern void hero_item_glow_mp(struct MpHero *);
 extern void gadget_events_update(u8 *);
-extern void hand_slots_update_mp(u8 *);
+extern void hand_slots_update_mp(struct MpHero *);
 
-/* Per-frame update of the hero's items: sets the flag at +0x1A10 for states 0x31 and 0x8F or
-   state type 3, equips pending items, syncs flag 8 of +0x460 with the player's setting byte, and
-   runs the item and part updates. */
-void hero_items_update_mp(u8 *ratchet) {
+/*
+ * Per-frame update of the hero's items: sets the flag for states 0x31 and 0x8F or state type 3,
+ * equips pending items, syncs flag 8 of +0x460 with the player's setting byte, and runs the item
+ * and part updates.
+ */
+void hero_items_update_mp(struct MpHero *ratchet) {
     u32 buf[2];
     if ((({
-        u8 *p = ratchet + 0x19E4;
+        u8 *p = &ratchet->state;
         s32 x;
         if (*p == 0) {
             x = 0;
@@ -58,7 +66,7 @@ void hero_items_update_mp(u8 *ratchet) {
         x;
     }) ^ 0x31) == 0 ||
         (({
-        u8 *p = ratchet + 0x19E4;
+        u8 *p = &ratchet->state;
         s32 x;
         if (*p == 0) {
             x = 0;
@@ -79,7 +87,7 @@ void hero_items_update_mp(u8 *ratchet) {
         x;
     }) ^ 0x8F) == 0 ||
         (({
-        u8 *p = ratchet + 0x19E6;
+        u8 *p = ratchet->state_type;
         s32 x;
         if (*p == 0) {
             x = 0;
@@ -99,22 +107,22 @@ void hero_items_update_mp(u8 *ratchet) {
         }
         x;
     }) ^ 3) == 0)
-        ratchet[0x1A10] = 1;
+        ratchet->unk_1A10 = 1;
     else
-        ratchet[0x1A10] = 0;
+        ratchet->unk_1A10 = 0;
     hero_equip_items_mp(ratchet);
-    if (*(s32 *)(ratchet + 0x478) != 10) {
-        if (mp_player_settings.bA4[*(s32 *)(ratchet + 0x2544)] != 0) {
-            *(s32 *)(ratchet + 0x460) |= 8;
-        } else if (*(s32 *)(ratchet + 0x460) & 8) {
-            *(s32 *)(ratchet + 0x460) &= ~8;
+    if (ratchet->item_in_hand != 10) {
+        if (mp_player_settings.time[ratchet->player_index] != 0) {
+            ratchet->fire_button |= 8;
+        } else if (ratchet->fire_button & 8) {
+            ratchet->fire_button &= ~8;
         }
     }
-    hero_place_item_mobys_mp(ratchet, *(u8 **)(ratchet + 0x2524));
-    if ((*(u8 **)(ratchet + 0x2524))[0x31] != 0) {
+    hero_place_item_mobys_mp(ratchet, (u8 *)ratchet->body_moby);
+    if (ratchet->body_moby->in_view != 0) {
         hero_item_glow_mp(ratchet);
     }
-    gadget_events_update(ratchet + 0x1A40);
+    gadget_events_update(ratchet->owned_items);
     hand_slots_update_mp(ratchet);
 }
 /* localdecomp:end func_L39_0063EE78 */
@@ -128,15 +136,13 @@ void func_L39_0063F0C0(void) {
 
 /* localdecomp:start func_L39_0063F0C8 */
 #include "vu0.h"
-extern u8 hero_value_decode_table[];
 extern s32 *local_player_count_ptr;
 __asm__(".extern D_00241120, 16");
 extern f32 hero_shadow_probe_heights[2];
 extern f32 hero_shadow_probe_angles[2];
 extern f32 hero_shadow_height_offset_mp[];
 extern f32 hero_shadow_directions_mp[];
-typedef struct { u8 pad[0x20]; f32 pos[4]; } ShadowProbeHit;
-extern ShadowProbeHit coll_result;
+extern struct CollResult coll_result;
 extern f32 coll_hit_point_mp[];
 extern void vec_scale(void *, void *, f32);
 extern f32 vec3_dot(void *, void *);
@@ -149,6 +155,18 @@ extern f32 angle_sub(f32, f32);
 extern s32 coll_line(void *, void *, s32, s32, s32);
 extern void get_moby_light_direction(s32, f32 *);
 extern s32 sphere_in_view_mp(void *, s32, f32);
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x2544];
+    /* 0x2544 */ s32 unk_2544;
+} HeroShadowUpdateMpData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ s32 unk_74;
+} HeroShadowUpdateMpHERO;
+
 
 #define DEC_0063F0C8(q) ({ \
         u8 *p_ = (q); \
@@ -173,10 +191,11 @@ extern s32 sphere_in_view_mp(void *, s32, f32);
     })
 
 /* the hero object the tracker drives */
-#define HERO_0063F0C8 (*(u8 **)(g + 0x2524))
-/* Updates the hero moby's ground shadow: eases its direction, casts lines towards the ground
-   around him and sets the shadow's height and depth (+0x70, +0x74). In the listed states shadows
-   are turned off. */
+#define HERO_0063F0C8 (*(u8 **)&((struct MpHero *)g)->body_moby)
+/*
+ * Updates the hero moby's ground shadow: eases its direction, casts lines towards the ground
+ * around him and sets the shadow's height and depth. In the listed states shadows are turned off.
+ */
 void hero_shadow_update_mp(u8 *g) {
     union {
         u32 w[2];
@@ -202,95 +221,95 @@ void hero_shadow_update_mp(u8 *g) {
     s32 i;
     f32 *pa, *pb;
 
-    if ((DEC_0063F0C8(g + 0x19E6) ^ 0x12) == 0
-        || (DEC_0063F0C8(g + 0x19E4) ^ 0x31) == 0
-        || (DEC_0063F0C8(g + 0x19E4) ^ 0x8F) == 0
-        || (DEC_0063F0C8(g + 0x19E6) ^ 0x03) == 0
-        || (DEC_0063F0C8(g + 0x19E6) ^ 0x0E) == 0
-        || (DEC_0063F0C8(g + 0x19E4) ^ 0x7A) == 0
-        || ((DEC_0063F0C8(g + 0x19E4) ^ 0x90) == 0 && (DEC_0063F0C8(g + 0x19E7) ^ 0x7A) == 0)
-        || ((DEC_0063F0C8(g + 0x19E4) ^ 0x66) == 0 && *(s32 *)(g + 0x13D4) != 0)) {
-        if ((DEC_0063F0C8(g + 0x19E6) ^ 0x12) == 0) {
-            *(f32 *)(g + 0xFA0) = 1.56f;
+    if ((DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x12) == 0
+        || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1548]) ^ 0x31) == 0
+        || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1548]) ^ 0x8F) == 0
+        || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x03) == 0
+        || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x0E) == 0
+        || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1548]) ^ 0x7A) == 0
+        || ((DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1548]) ^ 0x90) == 0 && (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1551]) ^ 0x7A) == 0)
+        || ((DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1548]) ^ 0x66) == 0 && ((struct HeroShadowRecord2 *)g)->unk_13D4 != 0)) {
+        if ((DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x12) == 0) {
+            ((struct HeroShadowRecord2 *)g)->unk_FA0 = 1.56f;
         }
-        *(u16 *)(HERO_0063F0C8 + 0x34) &= 0xFBFF;
+        ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_34 &= 0xFBFF;
         return;
     }
-    *(u16 *)(HERO_0063F0C8 + 0x34) |= 0x400;
-    if (*(f32 *)(HERO_0063F0C8 + 0xE8) < 0.99f) {
-        if ((DEC_0063F0C8(g + 0x19E6) ^ 0x11) != 0) {
+    ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_34 |= 0x400;
+    if (((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_E8 < 0.99f) {
+        if ((DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x11) != 0) {
             HERO_0063F0C8[0xBD] = 0xFF;
-            vec_scale(t0.f, *(u8 **)(g + 0x2524), 0.0009765625f);
+            vec_scale(t0.f, ((struct HeroShadowRecord2 *)g)->unk_2524, 0.0009765625f);
             vec_scale(probe_start, HERO_0063F0C8 + 0xE0, -16.0f);
             vec_add_ab(probe_start, t0.f, probe_start);
             if (coll_line(t0.f, probe_start, 0x22, 0, 0) != 0) {
                 vec_sub_ba(probe_end, coll_hit_point_mp, HERO_0063F0C8 + 0x10);
                 d = vec3_dot(probe_end, HERO_0063F0C8 + 0xE0);
-                *(f32 *)(HERO_0063F0C8 + 0x70) = d;
-                *(f32 *)(HERO_0063F0C8 + 0x74) = *(f32 *)(HERO_0063F0C8 + 0xC) * 0.000244140625f;
+                ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_70 = d;
+                ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->depth = ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_0C * 0.000244140625f;
             } else {
-                *(s32 *)(HERO_0063F0C8 + 0x70) = 0;
-                *(s32 *)(HERO_0063F0C8 + 0x74) = 0;
+                ((HeroShadowUpdateMpHERO *)HERO_0063F0C8)->unk_70 = 0;
+                ((HeroShadowUpdateMpHERO *)HERO_0063F0C8)->unk_74 = 0;
             }
-            *(f32 *)(g + 0xFA0) = 1.56f;
+            ((struct HeroShadowRecord2 *)g)->unk_FA0 = 1.56f;
             return;
         }
     }
-    HERO_0063F0C8[0xBD] = g[0x2544] + 4;
+    HERO_0063F0C8[0xBD] = ((struct HeroShadowRecord2 *)g)->unk_2544 + 4;
     target_pitch = 1.16f;
-    if (*(s16 *)(g + 0x2DE) != 0 || (DEC_0063F0C8(g + 0x19E6) ^ 0x04) == 0) {
+    if (((struct HeroShadowRecord2 *)g)->unk_2DE != 0 || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x04) == 0) {
         target_pitch = 1.56f;
     }
-    d = angle_sub(target_pitch, *(f32 *)(g + 0xFA0));
+    d = angle_sub(target_pitch, ((struct HeroShadowRecord2 *)g)->unk_FA0);
     if (0.052f < d) {
         d = 0.052f;
     } else if (d < -0.052f) {
         d = -0.052f;
     }
-    *(f32 *)(g + 0xFA0) = angle_add(*(f32 *)(g + 0xFA0), d);
+    ((struct HeroShadowRecord2 *)g)->unk_FA0 = angle_add(((struct HeroShadowRecord2 *)g)->unk_FA0, d);
 
-    ground_z = *(f32 *)(g + 0x2A8);
+    ground_z = ((struct HeroShadowRecord2 *)g)->unk_2A8;
     if (ground_z < 1.0f) {
-        if (1.0f <= *(f32 *)(g + 0x2C0)) {
-            ground_z = *(f32 *)(g + 0x2C0);
-        } else if (1.0f < *(f32 *)(g + 0x2C4)) {
-            ground_z = *(f32 *)(g + 0x2C4);
+        if (1.0f <= ((struct HeroShadowRecord2 *)g)->unk_2C0) {
+            ground_z = ((struct HeroShadowRecord2 *)g)->unk_2C0;
+        } else if (1.0f < ((struct HeroShadowRecord2 *)g)->unk_2C4) {
+            ground_z = ((struct HeroShadowRecord2 *)g)->unk_2C4;
         } else {
-            *(s32 *)(HERO_0063F0C8 + 0x70) = 0;
-            *(s32 *)(HERO_0063F0C8 + 0x74) = 0;
+            ((HeroShadowUpdateMpHERO *)HERO_0063F0C8)->unk_70 = 0;
+            ((HeroShadowUpdateMpHERO *)HERO_0063F0C8)->unk_74 = 0;
             return;
         }
     }
-    *(f32 *)(HERO_0063F0C8 + 0x70) = ground_z - *(f32 *)(HERO_0063F0C8 + 0x18);
-    *(f32 *)(HERO_0063F0C8 + 0x74) = 0.18f;
-    if (fabs_asm(*(f32 *)(g + 0xFA0) - 1.56f) < 0.1f) {
+    ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_70 = ground_z - ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->position.z;
+    ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->depth = 0.18f;
+    if (fabs_asm(((struct HeroShadowRecord2 *)g)->unk_FA0 - 1.56f) < 0.1f) {
         return;
     }
-    if (g[0x1A14] != 0 && *(s32 *)(g + 0x1310) == 2 && *local_player_count_ptr == 1) {
+    if (((struct HeroShadowRecord2 *)g)->unk_1A14 != 0 && ((struct HeroShadowRecord2 *)g)->unk_1310 == 2 && *local_player_count_ptr == 1) {
         return;
     }
-    *(vu0_v4 *)t0.f = *(vu0_v4 *)(HERO_0063F0C8 + 0x10);
-    t0.f[2] = *(f32 *)(g + 0x2A8);
+    *(vu0_v4 *)t0.f = ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->position;
+    t0.f[2] = ((struct HeroShadowRecord2 *)g)->unk_2A8;
     t0.f[3] = 1.5f;
     if (sphere_in_view_mp(t0.f, 0, 28.0f) < 0) {
         return;
     }
-    get_moby_light_direction(*(s32 *)(g + 0x2524), t0.f);
+    get_moby_light_direction(((struct HeroShadowRecord2 *)g)->unk_2524, t0.f);
     max_z = ground_z;
     min_z = max_z;
     yaw = fast_atan2(t0.f[0], t0.f[1]);
     sa = fast_cos(yaw);
     ca = fast_sin(yaw);
-    sy = fast_cos(*(f32 *)(g + 0xFA0));
+    sy = fast_cos(((struct HeroShadowRecord2 *)g)->unk_FA0);
     t0.f[0] = sa * sy;
     t0.f[1] = ca * sy;
-    cy = fast_sin(*(f32 *)(g + 0xFA0));
+    cy = fast_sin(((struct HeroShadowRecord2 *)g)->unk_FA0);
     t0.f[2] = -cy;
-    ((vu0_v4 *)hero_shadow_directions_mp)[*(s32 *)(g + 0x2544)] = *(vu0_v4 *)t0.f;
+    ((vu0_v4 *)hero_shadow_directions_mp)[((HeroShadowUpdateMpData *)g)->unk_2544] = *(vu0_v4 *)t0.f;
     pa = hero_shadow_probe_heights;
     pb = hero_shadow_probe_angles;
     for (i = 0; i < 2; pa++, pb++, i++) {
-        f21 = *(f32 *)(HERO_0063F0C8 + 0xC) * 0.0009765625f;
+        f21 = ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_0C * 0.0009765625f;
         vec_scale(probe_start, HERO_0063F0C8, 0.0009765625f);
         f20 = angle_add(yaw, *pb);
         probe_start[0] = probe_start[0] + fast_cos(f20) * 0.35f * f21;
@@ -300,17 +319,17 @@ void hero_shadow_update_mp(u8 *g) {
         vec_set_length(probe_end, t0.f, ((probe_start[2] - ground_z) + 0.5f) * 2.0f / -t0.f[2]);
         vec_add_ab(probe_end, probe_start, probe_end);
         if (coll_line(probe_start, probe_end, 0x22, 0, 0) != 0) {
-            hit_z = coll_result.pos[2];
+            hit_z = coll_result.pos.z;
             min_z = fmin_asm(min_z, hit_z);
             max_z = fmax_asm(max_z, hit_z);
         }
     }
-    *(f32 *)(HERO_0063F0C8 + 0x70) = (min_z + max_z) * 0.5f - *(f32 *)(HERO_0063F0C8 + 0x18) + hero_shadow_height_offset_mp[0];
-    *(f32 *)(HERO_0063F0C8 + 0x74) = (max_z - min_z) * 0.5f + 0.12f;
-    depth = *(f32 *)(HERO_0063F0C8 + 0x74);
+    ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_70 = (min_z + max_z) * 0.5f - ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->position.z + hero_shadow_height_offset_mp[0];
+    ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->depth = (max_z - min_z) * 0.5f + 0.12f;
+    depth = ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->depth;
     if (1.0f < depth) {
-        *(f32 *)(HERO_0063F0C8 + 0x74) = 1.0f;
-        *(f32 *)(HERO_0063F0C8 + 0x70) = *(f32 *)(HERO_0063F0C8 + 0x70) + (depth - 1.0f) * 0.5f;
+        ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->depth = 1.0f;
+        ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_70 = ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_70 + (depth - 1.0f) * 0.5f;
     }
 }
 #undef HERO_0063F0C8
@@ -325,7 +344,6 @@ typedef union HeroFlickerValueBuf {
     u16 h[4];
 } HeroFlickerValueBuf;
 
-extern u8 hero_value_decode_table[];
 extern void shield_spawn_mp(void);
 extern s32 rand_int_mp(s32, s32);
 extern void moby_set_colour(s32, s32, s32, s32);
@@ -358,57 +376,42 @@ static __inline__ s16 Dec2_0063FC90(u8 *handle) {
     return buf.h[2];
 }
 
-/* While the protected value at +0x316 is nonzero, gives the hero's moby a random color each
-   frame (flicker); otherwise restores its saved color. Also runs `shield_spawn_mp` once when
-   +0x1A16 is set. */
-void hero_color_flicker_mp(u8 *ratchet) {
+/*
+ * While the protected value is nonzero, gives the hero's moby a random color each frame (flicker);
+ * otherwise restores its saved color. Also runs `shield_spawn_mp` once when +0x1A16 is set.
+ */
+void hero_color_flicker_mp(struct MpHero *ratchet) {
     s32 shade;
 
-    if (ratchet[0x1A16] != 0) {
+    if (ratchet->unk_1A16 != 0) {
         shield_spawn_mp();
-        ratchet[0x1A16] = 0;
+        ratchet->unk_1A16 = 0;
     }
-    if (Dec2_0063FC90(ratchet + 0x316) != 0) {
+    if (Dec2_0063FC90(ratchet->unk_316) != 0) {
         shade = rand_int_mp(0x7F, 0xFF);
-        moby_set_colour(*(s32 *)(ratchet + 0x2524), shade, *(s32 *)(ratchet + 0x24E0), shade);
+        moby_set_colour((s32)ratchet->body_moby, shade, ratchet->unk_24E0, shade);
     } else {
-        moby_set_colour(*(s32 *)(ratchet + 0x2524), *(s32 *)(ratchet + 0x24DC), *(s32 *)(ratchet + 0x24E0), *(s32 *)(ratchet + 0x24E4));
+        moby_set_colour((s32)ratchet->body_moby, ratchet->unk_24DC, ratchet->unk_24E0, ratchet->unk_24E4);
     }
 }
 /* localdecomp:end func_L39_0063FC90 */
 
 /* localdecomp:start func_L39_0063FDA8 */
-typedef union { u8 b[8]; u16 h[4]; u32 w[2]; } ItemSpawnValueBuf;
-typedef struct {
-    u8 p0[4];
-    s16 primary;
-    s16 secondary;
-    u8 p8[3];
-    u8 tag;
-    u8 pc[0x12];
-    s16 enabled;
-    u8 p20;
-    s8 alternate;
-    u8 p22[6];
-    f32 rate;
-    u8 p2c[0x54];
-} MpWeaponTableRow;
 extern u32 mp_menu_frame_count;
 extern s32 frame_count_mp;
 extern u8 hero_value16_decode_table[];
 extern u8 hero_weapon_bits_decode_table[];
 extern u8 hero_fire_frame_decode_table[];
-extern u8 hero_value_decode_table[];
 extern u8 hero_value_spare_handle[];
-extern MpWeaponTableRow mp_weapon_table_0063FDA8[];
+extern struct MpWeaponTable mp_weapon_table_0063FDA8[];
 extern s32 hero_weapon_upgraded_mp(void *, s32);
 
 /* Returns the item table row for the item, using the upgraded row when the hero's weapon is
    upgraded. */
-static __inline__ MpWeaponTableRow *Item_0063FDA8f(u8 *ratchet, s32 item) {
+static __inline__ struct MpWeaponTable *Item_0063FDA8f(struct MpHero *ratchet, s32 item) {
     if (hero_weapon_upgraded_mp(ratchet, item)) {
-        MpWeaponTableRow *row = &mp_weapon_table_0063FDA8[item];
-        return &mp_weapon_table_0063FDA8[row->alternate];
+        struct MpWeaponTable *row = &mp_weapon_table_0063FDA8[item];
+        return &mp_weapon_table_0063FDA8[row->mp_weapon_index2];
     }
     return &mp_weapon_table_0063FDA8[item];
 }
@@ -539,101 +542,101 @@ static __inline__ void SetB_0063FDA8(u8 *handle, u8 value) {
 /* Spawns the hero's item mobys when a slot is empty: the hand item (the requested one, else the
    last weapon or the wrench) with its remaining fire delay and empty flag, and the second-slot
    item's two mobys. */
-void hero_equip_items_mp(u8 *ratchet) {
-    extern u8 *moby_spawn(s32, s32);
+void hero_equip_items_mp(struct MpHero *ratchet) {
+    extern struct Moby *moby_spawn(s32, s32);
     extern void moby_remove(void *);
     extern void moby_anim_blend(void *, s32, s32, s32);
-    u8 *item_moby;
+    struct Moby *item_moby;
     s32 since_fired;
     u8 *gn;
 
-    if (*(void **)(ratchet + 0x450) == 0 && (s32)mp_menu_frame_count > *(s32 *)(ratchet + 0x464) &&
-        (GetA_0063FDA8(ratchet + 0x1A19) == 0 || EqA_0063FDA8(ratchet + 0x1A19, GetA_0063FDA8(ratchet + 0x1A1F)))) {
-        s32 item = GetA_0063FDA8(ratchet + 0x1A1F);
+    if ((void *)ratchet->item_moby == 0 && (s32)mp_menu_frame_count > ratchet->unk_464 &&
+        (GetA_0063FDA8(ratchet->unk_1A19) == 0 || EqA_0063FDA8(ratchet->unk_1A19, GetA_0063FDA8(ratchet->unk_1A1F)))) {
+        s32 item = GetA_0063FDA8(ratchet->unk_1A1F);
         if (item == 0) {
             item = 10;
-            if (*(s32 *)(ratchet + 0x18D0) != 0) {
-                item = *(s32 *)(ratchet + 0x18D0);
+            if (ratchet->unk_18D0 != 0) {
+                item = ratchet->unk_18D0;
             }
         }
-        *(s32 *)(ratchet + 0x478) = item;
+        ratchet->item_in_hand = item;
         item_moby = moby_spawn(Item_0063FDA8f(ratchet, item)->primary, 128);
         if (item_moby != 0) {
-            *(s16 *)(item_moby + 0x32) = 255;
-            item_moby[0x31] = 1;
-            *(long *)(item_moby + 0x38) = *(long *)(*(u8 **)(ratchet + 0x2524) + 0x38);
-            *(void **)(item_moby + 0xB8) = *(void **)(ratchet + 0x2524);
-            if (ratchet[0x1A14] == 0) {
-                item_moby[0x62] = 0;
+            item_moby->draw_dist = 255;
+            item_moby->in_view = 1;
+            item_moby->light = ratchet->body_moby->light;
+            item_moby->parent = (void *)ratchet->body_moby;
+            if (ratchet->is_local == 0) {
+                item_moby->lod_dist = 0;
             }
-            if (*(u8 **)(item_moby + 0x24) != 0 && (*(u8 **)(item_moby + 0x24))[6] != 0) {
-                item_moby[0x63] = 16;
+            if ((u8 *)item_moby->pclass != 0 && item_moby->pclass->metal_count != 0) {
+                item_moby->metal_dist = 16;
             }
-            *(void **)(ratchet + 0x450) = item_moby;
-            *(s32 *)(ratchet + 0x474) = 2;
-            ratchet[0x468] = 0;
-            since_fired = frame_count_mp - GetT_0063FDA8(&ratchet[item + 0x1A42]);
-            gn = ratchet + item;
+            ratchet->item_moby = item_moby;
+            ratchet->unk_474 = 2;
+            ratchet->unk_468 = 0;
+            since_fired = frame_count_mp - GetT_0063FDA8(&((u8 *)ratchet)[item + 0x1A42]);
+            gn = (u8 *)ratchet + item;
             if (since_fired >= 0) {
                 if ((s32)(1.0f / Item_0063FDA8f(ratchet, item)->rate * 50.0f) < since_fired) {
-                    *(f32 *)(ratchet + 0x328) = 0.0f;
+                    ratchet->timer_328 = 0.0f;
                 } else {
-                    *(f32 *)(ratchet + 0x328) = ((s32)(1.0f / Item_0063FDA8f(ratchet, item)->rate * 50.0f) - since_fired) * 0.02f;
+                    ratchet->timer_328 = ((s32)(1.0f / Item_0063FDA8f(ratchet, item)->rate * 50.0f) - since_fired) * 0.02f;
                 }
             }
-            ratchet[0x1A0D] = 0;
-            ratchet[0x458] = 0;
-            if (ratchet[0x1A14] != 0) {
-                *(s16 *)(ratchet + 0x1DAC) = 0;
+            ratchet->unk_1A0D = 0;
+            ratchet->unk_458 = 0;
+            if (ratchet->is_local != 0) {
+                ratchet->unk_1DAC = 0;
             }
             if (Item_0063FDA8f(ratchet, item)->enabled != 0 && GetC_0063FDA8(gn + 0x1A52) == 0) {
-                ratchet[0x468] = 0xFF;
+                ratchet->unk_468 = 0xFF;
             }
             if (item == 10) {
-                *(void **)(item_moby + 0x90) = *(void **)ratchet;
-                *(s32 *)(ratchet + 0x460) = 128;
-                *(s32 *)(ratchet + 0x474) = 2;
+                item_moby->guber = (void *)ratchet->collector_uid;
+                ratchet->fire_button = 128;
+                ratchet->unk_474 = 2;
                 moby_anim_blend(item_moby, 1, 0, 1);
             } else {
-                *(s32 *)(ratchet + 0x460) = 32;
+                ratchet->fire_button = 32;
             }
-            item = *(s32 *)(ratchet + 0x478);
-            SetB_0063FDA8(ratchet + 0x1A17, Item_0063FDA8f(ratchet, item)->tag);
+            item = ratchet->item_in_hand;
+            SetB_0063FDA8(ratchet->unk_1A17, Item_0063FDA8f(ratchet, item)->tag);
         }
     }
-    if (*(void **)(ratchet + 0x4F0) != 0) {
-        moby_remove(*(void **)(ratchet + 0x4F0));
-        *(void **)(ratchet + 0x4F0) = 0;
+    if ((void *)ratchet->unk_4F0 != 0) {
+        moby_remove(ratchet->unk_4F0);
+        ratchet->unk_4F0 = 0;
     }
-    if (*(void **)(ratchet + 0x4A0) == 0) {
-        s32 item = *(s32 *)(ratchet + 0x18D4);
-        u8 *item_moby;
-        *(s32 *)(ratchet + 0x4C8) = item;
+    if ((void *)ratchet->item_moby_4A0 == 0) {
+        s32 item = ratchet->unk_18D4;
+        struct Moby *item_moby;
+        ratchet->item_on_feet = item;
         if (item != 0) {
             item_moby = moby_spawn(Item_0063FDA8f(ratchet, item)->primary, 128);
             if (item_moby != 0) {
-                *(s16 *)(item_moby + 0x32) = 128;
-                item_moby[0x31] = 1;
-                *(long *)(item_moby + 0x38) = *(long *)(*(u8 **)(ratchet + 0x2524) + 0x38);
-                *(s32 *)(item_moby + 0x64) = 0;
-                if (*(u8 **)(item_moby + 0x24) != 0 && (*(u8 **)(item_moby + 0x24))[6] != 0) {
-                    item_moby[0x63] = 16;
+                item_moby->draw_dist = 128;
+                item_moby->in_view = 1;
+                item_moby->light = ratchet->body_moby->light;
+                item_moby->update = 0;
+                if ((u8 *)item_moby->pclass != 0 && item_moby->pclass->metal_count != 0) {
+                    item_moby->metal_dist = 16;
                 }
-                *(void **)(ratchet + 0x4A0) = item_moby;
-                *(s32 *)(ratchet + 0x4C4) = 2;
+                *(void * *)&ratchet->item_moby_4A0 = item_moby;
+                ratchet->unk_4C4 = 2;
             }
-            item = *(s32 *)(ratchet + 0x4C8);
+            item = ratchet->item_on_feet;
             item_moby = moby_spawn(Item_0063FDA8f(ratchet, item)->secondary, 128);
             if (item_moby != 0) {
-                *(s16 *)(item_moby + 0x32) = 128;
-                item_moby[0x31] = 1;
-                *(long *)(item_moby + 0x38) = *(long *)(*(u8 **)(ratchet + 0x2524) + 0x38);
-                *(s32 *)(item_moby + 0x64) = 0;
-                if (*(u8 **)(item_moby + 0x24) != 0 && (*(u8 **)(item_moby + 0x24))[6] != 0) {
-                    item_moby[0x63] = 16;
+                item_moby->draw_dist = 128;
+                item_moby->in_view = 1;
+                item_moby->light = ratchet->body_moby->light;
+                item_moby->update = 0;
+                if ((u8 *)item_moby->pclass != 0 && item_moby->pclass->metal_count != 0) {
+                    item_moby->metal_dist = 16;
                 }
-                *(void **)(ratchet + 0x4A4) = item_moby;
-                *(s32 *)(ratchet + 0x4C4) = 2;
+                ratchet->item_moby_4A4 = item_moby;
+                ratchet->unk_4C4 = 2;
             }
         }
     }
@@ -647,22 +650,22 @@ extern void moby_remove(void *);
 
 /* Removes all the hero's item mobys (six slots, two each), ending the throw trail if a thrown
    item is among them. */
-void hero_remove_items_mp(u8 *ratchet)
+void hero_remove_items_mp(struct MpHero *ratchet)
 {
     s32 i;
     for (i = 5; i >= 0; i--) {
-        u8 *slot = ratchet + (5 - i) * 0x50;
-        if (*(void **)(slot + 0x450) != 0) {
-            if (hero_moby_is_wrench_mp(ratchet, *(void **)(slot + 0x450)) != 0) {
-                slot[0x46A] = 0;
-                clear_moby_transform_history(ratchet + 0x1780);
+        struct HeroRemoveItemsRecord *slot = (u8 *)ratchet + (5 - i) * 0x50;
+        if ((void *)slot->unk_450 != 0) {
+            if (hero_moby_is_wrench_mp(ratchet, slot->unk_450) != 0) {
+                slot->unk_46A = 0;
+                clear_moby_transform_history(ratchet->item_trail);
             }
-            moby_remove(*(void **)(slot + 0x450));
-            *(void **)(slot + 0x450) = 0;
+            moby_remove(slot->unk_450);
+            slot->unk_450 = 0;
         }
-        if (*(void **)(slot + 0x454) != 0) {
-            moby_remove(*(void **)(slot + 0x454));
-            *(void **)(slot + 0x454) = 0;
+        if ((void *)slot->unk_454 != 0) {
+            moby_remove(slot->unk_454);
+            slot->unk_454 = 0;
         }
     }
 }
@@ -671,73 +674,53 @@ void hero_remove_items_mp(u8 *ratchet)
 LINKER_REMNANT("asm/levels", func_L39_00640728);
 
 /* localdecomp:start func_L39_00640738 */
-typedef union {
-    u8 b[8];
-    u16 h[4];
-    u32 w[2];
-} ItemSwitchValueBuf;
-
-typedef struct { u8 pad0[0xC]; u8 b0C; } ItemSwitchMobyClass;
-typedef struct { u8 pad0[0x24]; ItemSwitchMobyClass *p24; } ItemSwitchMoby;
-typedef struct { u8 pad0[0x1A4]; u32 w1A4; } ItemSwitchPad;
-typedef struct { u8 pad0[0x34]; s32 w34; } Q_00640738;
 
 typedef struct {
-    ItemSwitchMoby *p00;
-    ItemSwitchMoby *p04;
-    u8 pad08[0x11];
-    u8 b19;
-    u8 b1A;
-    u8 pad1B;
-    u8 b1C;
-    u8 b1D;
-    u8 pad1E[2];
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    u8 pad2C[0x24];
-} __attribute__((aligned(16))) Pl_00640738;
+    /* 0x00 */ u8 pad0[0x34];
+    /* 0x34 */ s32 unk_34;
+} Q_00640738;
+
 
 typedef struct {
     u8 pad000[0x2D8];
-    s16 h2D8;
+    s16 unk_2D8;
     u8 pad2DA[0x16];
-    s32 w2F0;
+    s32 unk_2F0;
     u8 pad2F4[0x83];
-    u8 b377;
+    u8 unk_377;
     u8 pad378[0xD8];
-    Pl_00640738 pl[2];
+    HeroShadowUpdateView pl[2];
     u8 pad4F0[0x250];
-    Q_00640738 *p740;
-    Q_00640738 *p744;
-    s32 w748;
+    Q_00640738 *unk_740;
+    Q_00640738 *unk_744;
+    s32 unk_748;
     u8 pad74C[8];
-    s32 w754;
+    s32 unk_754;
     u8 pad758[0x948];
-    s32 w10A0;
+    s32 unk_10A0;
     u8 pad10A4[0x1DC];
-    u16 h1280;
+    u16 unk_1280;
     u8 pad1282[0x3E];
-    f32 f12C0;
+    f32 unk_12C0;
     u8 pad12C4[0x60C];
-    s32 w18D0[2];
+    s32 unk_18D0[2];
     u8 pad18D8[0x10C];
-    u8 b19E4;
+    u8 unk_19E4;
     u8 pad19E5;
-    u8 b19E6;
+    u8 unk_19E6;
     u8 pad19E7[0x1E];
-    u8 b1A05;
+    u8 unk_1A05;
     u8 pad1A06;
-    u8 b1A07;
+    u8 unk_1A07;
     u8 pad1A08[4];
-    u8 b1A0C;
+    u8 unk_1A0C;
     u8 pad1A0D;
-    u8 b1A0E;
+    u8 unk_1A0E;
     u8 pad1A0F[3];
-    u8 b1A12;
-    u8 b1A13;
+    u8 unk_1A12;
+    u8 unk_1A13;
     u8 pad1A14[3];
-    u8 b1A17;
+    u8 unk_1A17;
     u8 pad1A18;
     u8 h19[2];
     u8 pad1A1B[4];
@@ -747,44 +730,26 @@ typedef struct {
     u8 pad1A27[4];
     u8 h2B[2];
     u8 pad1A2D[4];
-    u8 b1A31;
+    u8 unk_1A31;
     u8 pad1A32[0xE];
-    u8 b1A40;
+    u8 unk_1A40;
     u8 pad1A41[0xABE];
-    u8 b24FF;
+    u8 unk_24FF;
     u8 pad2500[0x1C];
-    s32 w251C;
+    s32 unk_251C;
     u8 pad2520[0x14];
-    ItemSwitchPad *p2534;
+    ItemSwitchPad *unk_2534;
 } MpHeroItemState;
 
-typedef struct {
-    u8 pad00[4];
-    s16 h04;
-    u8 pad06[5];
-    s8 b0B;
-    u8 pad0C[0x10];
-    s16 h1C;
-    u8 pad1E[3];
-    s8 b21;
-    u8 pad22[0x5E];
-} E_00640738;
 
 __asm__(".extern D_L39_0024B9C8, 16");
-extern u32 mp_menu_frame_count;
-extern u8 hero_value16_decode_table[];
 extern u8 hero_value16_spare_handle[];
-extern u8 hero_value_decode_table[];
-extern u8 hero_value_spare_handle[];
-extern u8 hero_weapon_bits_decode_table[];
-extern E_00640738 mp_weapon_table[];
+extern struct MpWeaponTable mp_weapon_table[];
 
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 hero_camera_option_active_mp(void *);
-extern s32 hero_weapon_upgraded_mp(void *, s32);
 extern s32 fast_subtract_rotations_cf(void *);
-extern void func_L39_00621D30(void *);
-extern s32 rand_int_mp(s32, s32);
+extern void hero_fire_anim_pairs_clear_mp(void *);
 extern void hero_fire_anim_stop_mp(void *);
 extern s32 func_L01_004944E8_00640738(s32);
 extern void camera_fixed_update_noop(s32);
@@ -792,9 +757,9 @@ extern void moby_anim_blend(void *, s32, s32, s32);
 
 /* Returns the item table row for the item, using the upgraded row when the hero's weapon is
    upgraded. */
-static __inline__ E_00640738 *FindE_00640738(MpHeroItemState *ratchet, s32 item) {
+static __inline__ struct MpWeaponTable *FindE_00640738(MpHeroItemState *ratchet, s32 item) {
     if (hero_weapon_upgraded_mp(ratchet, item)) {
-        return &mp_weapon_table[mp_weapon_table[item].b21];
+        return &mp_weapon_table[mp_weapon_table[item].mp_weapon_index2];
     }
     return &mp_weapon_table[item];
 }
@@ -804,7 +769,7 @@ static __inline__ E_00640738 *FindE_00640738(MpHeroItemState *ratchet, s32 item)
    *h == 0 test) and uses it for nothing else; see docs/game/protected-values.md. */
 static __inline__ void SetA_00640738(u8 *handle, u32 value) {
     u8 *hk = handle;
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -832,7 +797,7 @@ static __inline__ void SetA_00640738(u8 *handle, u32 value) {
 /* Stores a 16-bit value in the protected word of the handle (pool `hero_value16_decode_table`); like SetA
    without the second handle copy. */
 static __inline__ void SetAVN_00640738(u8 *handle, u32 value) {
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -860,7 +825,7 @@ static __inline__ void SetAVN_00640738(u8 *handle, u32 value) {
 /* Store 0: retail's zero stores keep no second copy of h. */
 static __inline__ void ClrA_00640738(u8 *handle) {
     u8 *h = handle;
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -890,7 +855,7 @@ static __inline__ void ClrA_00640738(u8 *handle) {
    *h == 0 test) and uses it for nothing else; see docs/game/protected-values.md. */
 static __inline__ void SetB3_00640738(u8 *handle, u32 value) {
     u8 *hk = handle;
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -917,7 +882,7 @@ static __inline__ void SetB3_00640738(u8 *handle, u32 value) {
 
 /* Store 0: retail's zero stores keep no second copy of h. */
 static __inline__ void ClrB3_00640738(u8 *handle) {
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 k;
     s32 o;
     s32 id;
@@ -945,7 +910,7 @@ static __inline__ void ClrB3_00640738(u8 *handle) {
 /* Reads the protected 16-bit value of the handle from the `hero_value16_decode_table` pool (0 for an empty
    handle). */
 static __inline__ u32 GetA_00640738(u8 *handle) {
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -974,7 +939,7 @@ static __inline__ u32 GetA_00640738(u8 *handle) {
 
 /* Reads the protected 16-bit value of the handle from the `hero_value_decode_table` pool. */
 static __inline__ u32 GetB3_00640738(u8 *handle) {
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -1002,7 +967,7 @@ static __inline__ u32 GetB3_00640738(u8 *handle) {
 
 /* Reads the protected byte of the handle from the `hero_value_decode_table` pool. */
 static __inline__ u32 GetB3b_00640738(u8 *handle) {
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -1030,7 +995,7 @@ static __inline__ u32 GetB3b_00640738(u8 *handle) {
 
 /* Reads the protected word of the handle from the `hero_value_decode_table` pool. */
 static __inline__ u32 GetB5_00640738(u8 *handle) {
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -1058,7 +1023,7 @@ static __inline__ u32 GetB5_00640738(u8 *handle) {
 
 /* Reads the protected 16-bit value of the handle from the `hero_weapon_bits_decode_table` pool. */
 static __inline__ u32 GetC_00640738(u8 *handle) {
-    ItemSwitchValueBuf buf;
+    ItemSpawnValueBuf buf;
     u32 a;
     u32 b;
     s32 n;
@@ -1110,8 +1075,8 @@ static __inline__ u32 Map_00640738(u32 item) {
 
 /* Returns the item in the hero's hand slot when it is in use (+0x24 is 2), else -1. */
 static __inline__ s32 Mode_00640738(MpHeroItemState *ratchet) {
-    if (ratchet->pl[0].w24 == 2) {
-        return ratchet->pl[0].w28;
+    if (ratchet->pl[0].unk_24 == 2) {
+        return ratchet->pl[0].unk_28;
     }
     return -1;
 }
@@ -1124,38 +1089,40 @@ static __inline__ s32 IsMode_00640738(s32 item) {
     return 0;
 }
 
-/* Item switching for one of the hero's two slots (0 hand, 1 the other, which probably holds
-   boots): takes requests from the pad, the game and the pending handles (+0x1A19, +0x1A1F,
-   +0x1A25), and when the item changes resets aim, animations and the slot state. */
+/*
+ * Item switching for one of the hero's two slots (0 hand, 1 the other, which probably holds
+ * boots): takes requests from the pad, the game and the pending handles, and when the item changes
+ * resets aim, animations and the slot state.
+ */
 void hero_item_switch_mp(MpHeroItemState *ratchet, s32 slot) {
     s32 changed, taken;
     u32 t, v, x1, x2, y, z;
     u32 w1, w2, w3, w4, w5, w6;
     s32 owned_bits;
-    E_00640738 *e;
+    struct MpWeaponTable *e;
 
-    if (slot == 0 && ratchet->b1A0E != 0 && ratchet->pl[0].w28 != 10) {
-        ratchet->b1A12 = 1;
+    if (slot == 0 && ratchet->unk_1A0E != 0 && ratchet->pl[0].unk_28 != 10) {
+        ratchet->unk_1A12 = 1;
     }
-    if (ratchet->b1A0C != 0 && slot == 0 && (ratchet->b1A12 == 0 || ratchet->pl[0].w28 == 10)) {
-        ratchet->b1A12 = 0;
+    if (ratchet->unk_1A0C != 0 && slot == 0 && (ratchet->unk_1A12 == 0 || ratchet->pl[0].unk_28 == 10)) {
+        ratchet->unk_1A12 = 0;
         return;
     }
     changed = 0;
-    if (pad_pressed_within(0x80, 3, 0, (s32)ratchet->p2534) == 0 && ratchet->b1A12 == 0) {
+    if (pad_pressed_within(0x80, 3, 0, (s32)ratchet->unk_2534) == 0 && ratchet->unk_1A12 == 0) {
         goto L9D0;
     }
     if (slot != 0) {
         goto F30;
     }
-    w1 = ratchet->pl[0].w28;
+    w1 = ratchet->pl[0].unk_28;
     if (w1 == 10) {
         goto L9D0;
     }
-    if (ratchet->b1A13 != 0) {
+    if (ratchet->unk_1A13 != 0) {
         goto L9D0;
     }
-    if (ratchet->b1A12 != 0 && w1 != 0) {
+    if (ratchet->unk_1A12 != 0 && w1 != 0) {
         SetA_00640738(&ratchet->h25[slot], w1);
     }
     { u32 st = 10; SetA_00640738(&ratchet->h1F[slot], st); }
@@ -1164,30 +1131,30 @@ L9D0:
     if (slot != 0) {
         goto F34;
     }
-    if (ratchet->b1A13 == 0) {
+    if (ratchet->unk_1A13 == 0) {
         goto LCDC;
     }
-    if (ratchet->pl[0].w28 == 0xB) {
+    if (ratchet->pl[0].unk_28 == 0xB) {
         goto LCD0;
     }
     if (EqA_00640738(&ratchet->h1F[0], 0xB)) {
         goto LCD0;
     }
-    if (EqB5_00640738(&ratchet->b19E6, 0x14)) {
+    if (EqB5_00640738(&ratchet->unk_19E6, 0x14)) {
         goto LCD0;
     }
-    w2 = ratchet->pl[0].w28;
+    w2 = ratchet->pl[0].unk_28;
     if (w2 != 0) {
         SetA_00640738(&ratchet->h25[0], w2);
     }
     { u32 st = 0xB; SetA_00640738(&ratchet->h1F[0], st); }
     changed = 1;
 LCD0:
-    if (ratchet->b1A13 != 0) {
+    if (ratchet->unk_1A13 != 0) {
         goto F34;
     }
 LCDC:
-    t = ratchet->p2534->w1A4;
+    t = ratchet->unk_2534->unk_1A4;
     if (!(t & 0x20)) {
         if (!(t & 8)) {
             goto F34;
@@ -1196,17 +1163,17 @@ LCDC:
             goto F34;
         }
     }
-    if (ratchet->b1A0E != 0) {
+    if (ratchet->unk_1A0E != 0) {
         goto F34;
     }
-    if (EqB5_00640738(&ratchet->b19E4, 0x13) && ratchet->w2F0 < 8) {
+    if (EqB5_00640738(&ratchet->unk_19E4, 0x13) && ratchet->unk_2F0 < 8) {
         goto F34;
     }
-    if (EqB5_00640738(&ratchet->b19E4, 0x14)) {
+    if (EqB5_00640738(&ratchet->unk_19E4, 0x14)) {
         goto F30;
     }
-    w3 = ratchet->w18D0[slot];
-    if (ratchet->pl[0].w28 == w3) {
+    w3 = ratchet->unk_18D0[slot];
+    if (ratchet->pl[0].unk_28 == w3) {
         goto F34;
     }
     if (w3 == 0) {
@@ -1219,18 +1186,18 @@ F34:
     if (slot != 1) {
         goto L17B0;
     }
-    if (ratchet->b377 == 0) {
+    if (ratchet->unk_377 == 0) {
         goto L12C0;
     }
-    owned_bits = GetC_00640738(&ratchet->b1A40);
+    owned_bits = GetC_00640738(&ratchet->unk_1A40);
     if ((((u32)owned_bits >> 14) & 1) == 0) {
         goto L12B4;
     }
-    if (ratchet->w18D0[1] == 0xE && ratchet->pl[slot].w28 != 0) {
+    if (ratchet->unk_18D0[1] == 0xE && ratchet->pl[slot].unk_28 != 0) {
         goto L12B8;
     }
     { u32 st = 0xE; SetA_00640738(&ratchet->h19[1], st); }
-    w4 = ratchet->pl[slot].w28;
+    w4 = ratchet->pl[slot].unk_28;
     if (w4 != 0) {
         SetA_00640738(&ratchet->h25[slot], w4);
     } else {
@@ -1240,19 +1207,19 @@ F34:
     goto L17B0;
 L12B4:
 L12B8:
-    if (ratchet->b377 != 0) {
+    if (ratchet->unk_377 != 0) {
         goto L162C;
     }
 L12C0:
-    owned_bits = GetC_00640738(&ratchet->b1A40);
+    owned_bits = GetC_00640738(&ratchet->unk_1A40);
     if ((s16)owned_bits >= 0) {
         goto L162C;
     }
-    if (ratchet->w18D0[1] == 0xF && ratchet->pl[slot].w28 != 0) {
+    if (ratchet->unk_18D0[1] == 0xF && ratchet->pl[slot].unk_28 != 0) {
         goto L162C;
     }
     { u32 st = 0xF; SetA_00640738(&ratchet->h19[1], st); }
-    w5 = ratchet->pl[slot].w28;
+    w5 = ratchet->pl[slot].unk_28;
     if (w5 != 0) {
         SetA_00640738(&ratchet->h25[slot], w5);
     } else {
@@ -1261,10 +1228,10 @@ L12C0:
     }
     goto L17B0;
 L162C:
-    if (ratchet->h2D8 != 0) {
+    if (ratchet->unk_2D8 != 0) {
         goto L17B0;
     }
-    if (ratchet->pl[1].w28 != 0xE) {
+    if (ratchet->pl[1].unk_28 != 0xE) {
         goto L17B0;
     }
     if (GetA_00640738(&ratchet->h25[1]) != 0) {
@@ -1278,7 +1245,7 @@ L17B0:
     if (GetA_00640738(&ratchet->h25[slot]) == 0) {
         goto L20B8;
     }
-    w6 = ratchet->pl[slot].w28;
+    w6 = ratchet->pl[slot].unk_28;
     if (GetA_00640738(&ratchet->h25[slot]) == w6) {
         goto L20B8;
     }
@@ -1289,28 +1256,28 @@ L17B0:
         goto L1CEC;
     }
     y = GetA_00640738(&ratchet->h25[slot]);
-    owned_bits = GetC_00640738(&ratchet->b1A40);
+    owned_bits = GetC_00640738(&ratchet->unk_1A40);
     if (!((((s16)owned_bits) >> y) & 1)) {
         goto L20B8;
     }
 L1CEC:
     v = Map_00640738(GetA_00640738(&ratchet->h25[slot]));
     if (!EqA_00640738(&ratchet->h25[slot], 0xA)) {
-        ratchet->w18D0[slot] = v;
+        ratchet->unk_18D0[slot] = v;
     }
     SetAVN_00640738(&ratchet->h1F[slot], v);
     ClrA_00640738(&ratchet->h25[slot]);
     if (slot == 0) {
         z = GetA_00640738(&ratchet->h1F[0]);
         e = FindE_00640738(ratchet, z);
-        e->h1C = 0x20;
+        e->unk_1C = 0x20;
     }
     changed = 1;
 L20B8:
     if (slot != 0) {
         goto L2630;
     }
-    if (ratchet->w251C == 0) {
+    if (ratchet->unk_251C == 0) {
         goto L2630;
     }
     if (changed == 0) {
@@ -1330,7 +1297,7 @@ L20B8:
     }
     changed = 0;
     ClrA_00640738(&ratchet->h1F[slot]);
-    ClrB3_00640738(&ratchet->b1A31);
+    ClrB3_00640738(&ratchet->unk_1A31);
     ClrA_00640738(&ratchet->h19[slot]);
 L2630:
     taken = 0;
@@ -1346,20 +1313,20 @@ L2630:
     }
     if (EqA_00640738(&ratchet->h19[slot], 0x19)) {
         ClrA_00640738(&ratchet->h1F[slot]);
-        ratchet->w18D0[slot] = 0;
+        ratchet->unk_18D0[slot] = 0;
         goto L2DA4;
     }
-    if (slot == 0 && ratchet->w18D0[0] != 0) {
+    if (slot == 0 && ratchet->unk_18D0[0] != 0) {
         y = GetA_00640738(&ratchet->h19[0]);
     }
     CopyA_00640738(&ratchet->h1F[slot], &ratchet->h19[slot]);
-    ratchet->w18D0[slot] = GetA_00640738(&ratchet->h1F[slot]);
+    ratchet->unk_18D0[slot] = GetA_00640738(&ratchet->h1F[slot]);
     if (slot != 0) {
         goto L2DA4;
     }
     z = GetA_00640738(&ratchet->h1F[0]);
     e = FindE_00640738(ratchet, z);
-    e->h1C = 0x20;
+    e->unk_1C = 0x20;
 L2DA4:
     changed = 1;
     taken = 1;
@@ -1368,23 +1335,23 @@ L2DB0:
     ClrA_00640738(&ratchet->h19[slot]);
 L2E74:
 L2E78:
-    if (ratchet->pl[slot].b1C == 2) {
+    if (ratchet->pl[slot].unk_1C == 2) {
         changed = 0;
     }
-    if (ratchet->pl[slot].b1C == 1) {
-        if (ratchet->pl[slot].b19 == 0) {
-            ratchet->pl[slot].b19 = ratchet->pl[slot].b1D;
+    if (ratchet->pl[slot].unk_1C == 1) {
+        if (ratchet->pl[slot].unk_19 == 0) {
+            ratchet->pl[slot].unk_19 = ratchet->pl[slot].unk_1D;
         }
     }
-    if (fast_subtract_rotations_cf(&ratchet->pl[slot].b19) == 0) {
-        if (ratchet->b1A13 != 0 && ratchet->b1A07 != 0 && IsMode_00640738(Mode_00640738(ratchet))) {
-            if (ratchet->w748 != 0) {
-                ratchet->w754 = 1;
+    if (fast_subtract_rotations_cf(&ratchet->pl[slot].unk_19) == 0) {
+        if (ratchet->unk_1A13 != 0 && ratchet->unk_1A07 != 0 && IsMode_00640738(Mode_00640738(ratchet))) {
+            if (ratchet->unk_748 != 0) {
+                ratchet->unk_754 = 1;
             }
-            ratchet->b24FF = 1;
-            ratchet->b1A07 = 0;
-            ratchet->b1A05 = 0;
-            ratchet->pl[slot].b19 = 0;
+            ratchet->unk_24FF = 1;
+            ratchet->unk_1A07 = 0;
+            ratchet->unk_1A05 = 0;
+            ratchet->pl[slot].unk_19 = 0;
         } else {
             changed = 0;
         }
@@ -1396,75 +1363,75 @@ L2F44:
     if (changed == 0) {
         goto L30BC;
     }
-    SetB3_00640738(&ratchet->b1A31, GetA_00640738(&ratchet->h1F[0]));
+    SetB3_00640738(&ratchet->unk_1A31, GetA_00640738(&ratchet->h1F[0]));
     changed = 0;
 L30BC:
-    if (GetB3_00640738(&ratchet->b1A31) == 0) {
+    if (GetB3_00640738(&ratchet->unk_1A31) == 0) {
         goto L3474;
     }
-    z = GetB3_00640738(&ratchet->b1A31);
-    z = FindE_00640738(ratchet, z)->h04;
+    z = GetB3_00640738(&ratchet->unk_1A31);
+    z = FindE_00640738(ratchet, z)->primary;
     if (func_L01_004944E8_00640738(z) == 0) {
         camera_fixed_update_noop(z);
         goto L3474;
     }
-    SetA_00640738(&ratchet->h1F[slot], GetB3_00640738(&ratchet->b1A31));
-    ClrB3_00640738(&ratchet->b1A31);
+    SetA_00640738(&ratchet->h1F[slot], GetB3_00640738(&ratchet->unk_1A31));
+    ClrB3_00640738(&ratchet->unk_1A31);
     changed = 1;
 L3474:
     if (changed != 0) {
-        ratchet->pl[slot].w20 = 3;
-        func_L39_00621D30(ratchet);
-        ratchet->w10A0 = rand_int_mp(0x2A, 0x4B);
-        if (ratchet->b1A07 != 0) {
+        ratchet->pl[slot].unk_20 = 3;
+        hero_fire_anim_pairs_clear_mp(ratchet);
+        ratchet->unk_10A0 = rand_int_mp(0x2A, 0x4B);
+        if (ratchet->unk_1A07 != 0) {
             hero_fire_anim_stop_mp(ratchet);
         }
         if (slot == 0) {
             switch (GetA_00640738(&ratchet->h1F[0])) {
             case 3:
-                ratchet->f12C0 = 200.0f;
+                ratchet->unk_12C0 = 200.0f;
                 break;
             case 4:
-                ratchet->f12C0 = 120.0f;
+                ratchet->unk_12C0 = 120.0f;
                 break;
             case 1:
-                ratchet->f12C0 = 35.0f;
+                ratchet->unk_12C0 = 35.0f;
                 break;
             case 2:
-                ratchet->f12C0 = 30.0f;
+                ratchet->unk_12C0 = 30.0f;
                 break;
             case 10:
             case 11:
-                ratchet->f12C0 = 0.0f;
+                ratchet->unk_12C0 = 0.0f;
                 break;
             default:
-                ratchet->f12C0 = 20.0f;
+                ratchet->unk_12C0 = 20.0f;
                 break;
             }
-            ratchet->h1280 &= 0xFFDF;
+            ratchet->unk_1280 &= 0xFFDF;
         }
-        ratchet->pl[slot].b1A = 0;
+        ratchet->pl[slot].unk_1A = 0;
         ClrA_00640738(&ratchet->h19[slot]);
-        ratchet->b1A12 = 0;
+        ratchet->unk_1A12 = 0;
         z = GetA_00640738(&ratchet->h1F[slot]);
         if (slot == 0) {
             e = FindE_00640738(ratchet, z);
-            if (e->b0B != GetB3b_00640738(&ratchet->b1A17)) {
-                if (ratchet->p740 != 0) {
-                    ratchet->p740->w34 = 1;
+            if (e->tag != GetB3b_00640738(&ratchet->unk_1A17)) {
+                if (ratchet->unk_740 != 0) {
+                    ratchet->unk_740->unk_34 = 1;
                 }
-                if (ratchet->p744 != 0) {
-                    ratchet->p744->w34 = 1;
+                if (ratchet->unk_744 != 0) {
+                    ratchet->unk_744->unk_34 = 1;
                 }
             }
         }
-        if (ratchet->pl[slot].p00 != 0 && ratchet->pl[slot].p00->p24->b0C >= 3) {
-            moby_anim_blend(ratchet->pl[slot].p00, 2, 0, 2);
+        if (ratchet->pl[slot].moby != 0 && ratchet->pl[slot].moby->unk_24->unk_0C >= 3) {
+            moby_anim_blend(ratchet->pl[slot].moby, 2, 0, 2);
         }
-        if (ratchet->pl[slot].p04 != 0 && slot != 3 && ratchet->pl[slot].p04->p24->b0C >= 3) {
-            moby_anim_blend(ratchet->pl[slot].p04, 2, 0, 2);
+        if (ratchet->pl[slot].moby2 != 0 && slot != 3 && ratchet->pl[slot].moby2->unk_24->unk_0C >= 3) {
+            moby_anim_blend(ratchet->pl[slot].moby2, 2, 0, 2);
         }
-        ratchet->pl[slot].w24 = 3;
+        ratchet->pl[slot].unk_24 = 3;
     } else if (taken != 0) {
         ClrA_00640738(&ratchet->h1F[slot]);
     }

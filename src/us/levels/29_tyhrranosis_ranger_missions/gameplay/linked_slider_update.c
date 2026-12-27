@@ -1,153 +1,144 @@
+#include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_29.h"
 #include "names/us/levels/shared.h"
-/* NTSC-U counterpart of func_L29_003D34E8 (src/levels/29_tyhrranosis_ranger_missions/L29_003D34E8.c). */
-#include "common.h"
+#include "structs/moby.h"
+#include "structs/sound.h"
 /* localdecomp:start func_L29_003D18C0 */
 #include "vu0.h"
-typedef int s128_003D34E8 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x70];
-    s32 w70;
+    s32 unk_70;
     u8 pad74[0xA];
-    u8 b7E;
+    u8 unk_7E;
     u8 pad7F;
-    s32 w80;
+    s32 unk_80;
     u8 pad84[4];
-    f32 f88;
-    s32 w8C;
-    vu0_v4 v90;
-    vu0_v4 vA0;
-    f32 fB0;
-    f32 fB4;
-    f32 fB8;
-    f32 fBC;
-    s32 wC0;
+    f32 unk_88;
+    s32 unk_8C;
+    vu0_v4 position;
+    vu0_v4 position2;
+    f32 unk_B0;
+    f32 unk_B4;
+    f32 unk_B8;
+    f32 unk_BC;
+    s32 sound;
 } LinkedSliderVars;
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 b20;
-    u8 pad21[0x13];
-    u16 h34;
-    u8 pad36[0x32];
-    LinkedSliderVars *p68;
-    u8 pad6C[0x8C];
-    f32 fF8;
-} LinkedSliderMoby;
 extern u8 *moby_table_base_tyhrranosis_missions;
 extern u8 sound_slots_base_us[];
-extern f32 func_00389380(f32, f32);
-extern f32 func_00388960(f32);
-extern f32 func_00388978(f32);
+extern f32 angle_add_us(f32, f32);
+extern f32 fast_cos_us(f32);
+extern f32 fast_sin_us(f32);
 extern void (**class_vtable_get_kind0(s32, s32))(u8 *);
 extern f32 (**class_vtable_get(s32, s32, s32))(u8 *);
 extern void vec_lerp_cosine_eased(void *, void *, void *, f32);
 extern void moby_set_state(void *, s32, s32);
 extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern void func_0039FB08(s32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern void sound_stop_us(s32);
 
-void linked_slider_update_us(LinkedSliderMoby *self) {
+/* Update of a moby that slides along a straight track (probably a platform or door). */
+void linked_slider_update_us(struct Moby *self) {
     LinkedSliderVars *s1;
     vu0_v4 d;
     f32 t0, t1;
     f32 ang, hf, f20, f21, f22, f23, g0, g1, g2, f1;
-    u8 *s0;
-    u8 *s0b;
-    u8 *e;
+    struct Moby *s0;
+    struct Moby *s0b;
+    struct SoundSlot *e;
     s32 a0;
     s32 a1;
 
-    s1 = self->p68;
-    switch (self->b20) {
+    s1 = self->pvar;
+    switch (self->state) {
     case 0:
-        s1->fB4 = 0.0f;
-        s1->wC0 = -1;
-        *(s128_003D34E8 *)&s1->vA0 = *(s128_003D34E8 *)&self->pos;
-        ang = func_00389380(self->fF8, s1->w80 != 0 ? 4.71238899f : 1.57079637f);
-        d.x = func_00388960(ang) * s1->fBC;
-        d.y = func_00388978(ang) * s1->fBC;
+        s1->unk_B4 = 0.0f;
+        s1->sound = -1;
+        s1->position2 = self->position;
+        ang = angle_add_us(self->rotation.z, s1->unk_80 != 0 ? 4.71238899f : 1.57079637f);
+        d.x = fast_cos_us(ang) * s1->unk_BC;
+        d.y = fast_sin_us(ang) * s1->unk_BC;
         d.z = 0.0f;
-        vec_add_ba(&self->pos, &self->pos, &d);
-        *(s128_003D34E8 *)&s1->v90 = *(s128_003D34E8 *)&self->pos;
-        if (s1->w70 >= 0) {
-            s1->fB8 = s1->fB8 * 0.0166666675f;
-            s1->fB0 = s1->fB0 * 0.0166666675f;
-            if (s1->w70 > 0) {
+        vec_add_ba(&self->position, &self->position, &d);
+        s1->position = self->position;
+        if (s1->unk_70 >= 0) {
+            s1->unk_B8 = s1->unk_B8 * 0.0166666675f;
+            s1->unk_B0 = s1->unk_B0 * 0.0166666675f;
+            if (s1->unk_70 > 0) {
                 void (**tt)(u8 *) = class_vtable_get_kind0(0x19E1, 0x6C);
-                s1->w70 = -1;
-                s1->b7E = 2;
+                s1->unk_70 = -1;
+                s1->unk_7E = 2;
                 (*tt)((u8 *)self);
                 return;
             }
         }
-        s1->f88 = 0.0f;
-        if (s1->w8C >= 0) {
-            s0 = moby_table_base_tyhrranosis_missions + (s1->w8C << 8);
-            hf = (*class_vtable_get(*(s16 *)(s0 + 0xAA), 6, 4))(s0) * s1->fBC;
-            s1->f88 = hf;
-            vec_lerp_cosine_eased(&self->pos, &s1->v90, &s1->vA0, hf / s1->fBC);
+        s1->unk_88 = 0.0f;
+        if (s1->unk_8C >= 0) {
+            s0 = (struct Moby *)(moby_table_base_tyhrranosis_missions + (s1->unk_8C << 8));
+            hf = (*class_vtable_get(s0->oclass, 6, 4))(s0) * s1->unk_BC;
+            s1->unk_88 = hf;
+            vec_lerp_cosine_eased(&self->position, &s1->position, &s1->position2, hf / s1->unk_BC);
             moby_set_state(self, 1, -1);
         } else {
-            *(s128_003D34E8 *)&self->pos = *(s128_003D34E8 *)&s1->vA0;
-            self->h34 = self->h34 | 2;
+            self->position = s1->position2;
+            self->mode_flags = self->mode_flags | 2;
         }
         break;
     case 1:
-        if (s1->w8C == -1) {
+        if (s1->unk_8C == -1) {
             return;
         }
-        s0b = moby_table_base_tyhrranosis_missions + (s1->w8C << 8);
-        f23 = (*class_vtable_get(*(s16 *)(s0b + 0xAA), 6, 4))(s0b) * s1->fBC;
-        if (s1->f88 != f23) {
-            a0 = s1->wC0;
-            if (a0 == -1 || (e = sound_slots_base_us + (a0 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
-                s1->wC0 = func_0039FE80(0, 4, self);
+        s0b = (struct Moby *)(moby_table_base_tyhrranosis_missions + (s1->unk_8C << 8));
+        f23 = (*class_vtable_get(s0b->oclass, 6, 4))(s0b) * s1->unk_BC;
+        if (s1->unk_88 != f23) {
+            a0 = s1->sound;
+            if (a0 == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (a0 << 7)), e->owner != self) || e->state == 0) {
+                s1->sound = moby_play_sound_us(0, 4, self);
             }
-            f20 = s1->fB0;
-            if (f23 < s1->f88) {
+            f20 = s1->unk_B0;
+            if (f23 < s1->unk_88) {
                 f20 = -f20;
             }
-            if (s1->fB4 != 0.0f) {
-                g0 = fabs_asm(f23 - s1->f88);
-                g1 = fabs_asm(s1->fB4);
+            if (s1->unk_B4 != 0.0f) {
+                g0 = fabs_asm(f23 - s1->unk_88);
+                g1 = fabs_asm(s1->unk_B4);
                 f22 = g0 / g1;
                 t0 = 0.0f;
                 t1 = 0.0f;
-                if (quadratic_solve(&t0, &t1, s1->fB0 * -0.5f, g1, -g0) > 0) {
+                if (quadratic_solve(&t0, &t1, s1->unk_B0 * -0.5f, g1, -g0) > 0) {
                     if (t0 > 0.0f && f22 < t0) {
                         f20 = -f20;
                     }
                 }
             }
-            s1->fB4 = s1->fB4 + f20;
-            if (s1->fB4 > s1->fB8) {
-                s1->fB4 = s1->fB8;
+            s1->unk_B4 = s1->unk_B4 + f20;
+            if (s1->unk_B4 > s1->unk_B8) {
+                s1->unk_B4 = s1->unk_B8;
             }
-            if (s1->fB4 < -s1->fB8) {
-                s1->fB4 = -s1->fB8;
+            if (s1->unk_B4 < -s1->unk_B8) {
+                s1->unk_B4 = -s1->unk_B8;
             }
-            s1->f88 = s1->f88 + s1->fB4;
-            if (s1->f88 > s1->fBC) {
-                s1->f88 = s1->fBC;
+            s1->unk_88 = s1->unk_88 + s1->unk_B4;
+            if (s1->unk_88 > s1->unk_BC) {
+                s1->unk_88 = s1->unk_BC;
             }
-            if (s1->f88 < 0.0f) {
-                s1->f88 = 0.0f;
+            if (s1->unk_88 < 0.0f) {
+                s1->unk_88 = 0.0f;
             }
-            if ((s1->fB4 < 0.0f && s1->f88 < f23) || (s1->fB4 > 0.0f && s1->f88 > f23)) {
-                s1->f88 = f23;
+            if ((s1->unk_B4 < 0.0f && s1->unk_88 < f23) || (s1->unk_B4 > 0.0f && s1->unk_88 > f23)) {
+                s1->unk_88 = f23;
             }
-            vec_lerp_cosine_eased(&self->pos, &s1->v90, &s1->vA0, s1->f88 / s1->fBC);
+            vec_lerp_cosine_eased(&self->position, &s1->position, &s1->position2, s1->unk_88 / s1->unk_BC);
         } else {
-            s1->fB4 = 0.0f;
-            a1 = s1->wC0;
+            s1->unk_B4 = 0.0f;
+            a1 = s1->sound;
             if (a1 != -1) {
-                e = sound_slots_base_us + (a1 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) {
-                    func_0039FB08(a1);
+                e = (struct SoundSlot *)(sound_slots_base_us + (a1 << 7));
+                if (e->owner == self && e->state != 0) {
+                    sound_stop_us(a1);
                 }
             }
-            s1->wC0 = -1;
+            s1->sound = -1;
         }
         break;
     }

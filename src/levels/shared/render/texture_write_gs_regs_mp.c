@@ -4,7 +4,15 @@
 
 /* localdecomp:start func_L39_0059F838 */
 #include "vu0.h"
-typedef struct { s32 tbp; u16 w; s16 h; s16 mxl; s16 cbp; s16 tbp2; s16 tbp3; } TextureEntryMp;
+typedef struct {
+    /* 0x00 */ s32 tbp;
+    /* 0x04 */ u16 w;
+    /* 0x06 */ s16 height;
+    /* 0x08 */ s16 mxl;
+    /* 0x0A */ s16 cbp;
+    /* 0x0C */ s16 tbp2;
+    /* 0x0E */ s16 tbp3;
+} TextureEntryMp;
 extern s32 vram_layout_mp[];
 extern unsigned long texture_preset_regs_mp[];
 extern unsigned long texture_preset_regs_alt_mp[];
@@ -17,7 +25,7 @@ void texture_write_gs_regs_mp(unsigned long *packet, TextureEntryMp *tex, s32 lo
     s16 width, height;
     unsigned long *preset;
     width = tex->w;
-    height = tex->h;
+    height = tex->height;
     buffer_width = width >> 6;
     mip_buffer_width = width >> 7;
     if (buffer_width <= 0) buffer_width = 1;

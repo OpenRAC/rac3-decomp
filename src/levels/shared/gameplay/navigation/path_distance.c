@@ -1,6 +1,18 @@
 #include "common.h"
 #include "names/levels/shared.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 unk_1C;
+} PathDistanceData;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 unk_1C;
+} PathDistancePath;
+
+
+
 /* localdecomp:start func_L06_0045B290 */
 /* Returns the signed distance along the path from from_offset in from_segment to to_offset in
    to_segment, negative when the destination is behind. Each point's w (at +0x1C for point 0)
@@ -15,12 +27,12 @@ f32 path_segment_distance(u8 *path, s32 from_segment, s32 to_segment, f32 from_o
     distance = 0.0f;
     if (from_segment < to_segment) {
         u8 *e = path + from_segment * 16;
-        distance = *(f32 *)(e + 0x1C) - from_offset;
+        distance = ((PathDistanceData *)e)->unk_1C - from_offset;
         i = from_segment + 1;
         if (i < to_segment) {
             from_segment = to_segment - i;
             do {
-                distance += *(f32 *)(path + i * 16 + 0x1C);
+                distance += ((PathDistancePath *)(path + i * 16))->unk_1C;
                 i++;
                 from_segment--;
             } while (from_segment != 0);
@@ -31,13 +43,13 @@ f32 path_segment_distance(u8 *path, s32 from_segment, s32 to_segment, f32 from_o
         distance = distance - from_offset;
         if (to_segment < from_segment) {
             do {
-                distance = distance - *(f32 *)(path + from_segment * 16 + 0x1C);
+                distance = distance - ((PathDistancePath *)(path + from_segment * 16))->unk_1C;
                 from_segment--;
             } while (to_segment < from_segment);
         }
         {
             u8 *e = path + to_segment * 16;
-            distance = distance - (*(f32 *)(e + 0x1C) - to_offset);
+            distance = distance - (((PathDistanceData *)e)->unk_1C - to_offset);
         }
     }
     return distance;

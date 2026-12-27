@@ -17,10 +17,12 @@ extern const f32 voice_pair_error_limit __attribute__((section(".data")));
 extern const f32 voice_nearest_error_limit __attribute__((section(".data")));
 
 /* localdecomp:start voice_quantize_pair */
-/* voice_quantize_pair: Choose the closest reconstruction of point from the two codebooks. Try the
- * nearest candidates among coarseCount entries in coarse. Use rotation to align each residual and
- * list to select special or regular, with specialCount or fineCount entries. Write both indices
- * to codes and replace point with the reconstruction. */
+/*
+ * Choose the closest reconstruction of point from the two codebooks. Try the nearest candidates
+ * among coarseCount entries in coarse. Use rotation to align each residual and list to select
+ * special or regular, with specialCount or fineCount entries. Write both indices to codes and
+ * replace point with the reconstruction.
+ */
 void voice_quantize_pair(s32 *codes, f32 *point, s32 candidates, s32 coarseCount, const f32 *coarse,
                    const f32 *rotation, s32 fineCount, const f32 *regular, const f32 *special,
                    s32 specialCount, const s32 *list)
@@ -65,8 +67,10 @@ void voice_quantize_pair(s32 *codes, f32 *point, s32 candidates, s32 coarseCount
 /* localdecomp:end voice_quantize_pair */
 LINKER_REMNANT("asm/mp_core/remnants", func_00186C60);
 /* localdecomp:start voice_nearest_pairs */
-/* voice_nearest_pairs: Rank count pairs in table by squared distance to point. Write the k
- * closest indices to nearest in order, up to four. */
+/*
+ * Rank count pairs in table by squared distance to point. Write the k closest indices to nearest
+ * in order, up to four.
+ */
 void voice_nearest_pairs(const f32 *point, const f32 *table, s32 count, s32 *nearest, s32 k)
 {
     f32 distances[4];
@@ -96,8 +100,7 @@ void voice_nearest_pairs(const f32 *point, const f32 *table, s32 count, s32 *nea
 /* localdecomp:end voice_nearest_pairs */
 
 /* localdecomp:start voice_rotate_residual */
-/* voice_rotate_residual: Use the coefficient pair at index in table to map in to local
- * coordinates in out. */
+/* Use the coefficient pair at index in table to map in to local coordinates in out. */
 void voice_rotate_residual(const f32 *in, const f32 *table, s32 index, f32 *out)
 {
     const f32 *pair = table + index * 2;
@@ -108,8 +111,9 @@ void voice_rotate_residual(const f32 *in, const f32 *table, s32 index, f32 *out)
 /* localdecomp:end voice_rotate_residual */
 
 /* localdecomp:start voice_unrotate_residual */
-/* voice_unrotate_residual: Invert the scaled rotation at index in table and write the
- * reconstructed offset from in to out. */
+/*
+ * Invert the scaled rotation at index in table and write the reconstructed offset from in to out.
+ */
 void voice_unrotate_residual(const f32 *in, const f32 *table, s32 index, f32 *out)
 {
     const f32 *pair = table + index * 2;
@@ -123,7 +127,7 @@ void voice_unrotate_residual(const f32 *in, const f32 *table, s32 index, f32 *ou
 /* localdecomp:end voice_unrotate_residual */
 
 /* localdecomp:start voice_is_special_center */
-/* voice_is_special_center: Return 1 if value occurs among length indices in list, otherwise 0. */
+/* Return 1 if value occurs among length indices in list, otherwise 0. */
 s32 voice_is_special_center(const s32 *list, s32 length, s32 value)
 {
     s32 i;
@@ -142,7 +146,7 @@ s32 voice_is_special_center(const s32 *list, s32 length, s32 value)
 LINKER_REMNANT("asm/mp_core/remnants", func_00186EA0);
 
 /* localdecomp:start voice_level_at */
-/* voice_level_at: Return values at index, substituting entry zero when index reaches count. */
+/* Return values at index, substituting entry zero when index reaches count. */
 f32 voice_level_at(f32 *values, s32 count, s32 index) {
     if (index >= count) {
         index = 0;
@@ -154,8 +158,7 @@ f32 voice_level_at(f32 *values, s32 count, s32 index) {
 extern f32 voice_pair_search_limit __attribute__((section(".data")));
 
 /* localdecomp:start voice_nearest_pair */
-/* voice_nearest_pair: Return the index of the nearest of count pairs in table to point by squared
- * distance. */
+/* Return the index of the nearest of count pairs in table to point by squared distance. */
 s32 voice_nearest_pair(const f32 *point, const f32 *table, s32 count)
 {
     f32 minimum = voice_pair_search_limit;
@@ -179,7 +182,7 @@ s32 voice_nearest_pair(const f32 *point, const f32 *table, s32 count)
 /* localdecomp:end voice_nearest_pair */
 
 /* localdecomp:start voice_read_pair */
-/* voice_read_pair: Copy pair index from table to out or use pair zero for an index outside count. */
+/* Copy pair index from table to out or use pair zero for an index outside count. */
 void voice_read_pair(u32 index, const f32 *table, u32 count, f32 *out)
 {
     if (index >= count) {
@@ -192,8 +195,7 @@ void voice_read_pair(u32 index, const f32 *table, u32 count, f32 *out)
 /* localdecomp:end voice_read_pair */
 
 /* localdecomp:start voice_window_symmetric */
-/* voice_window_symmetric: Multiply length samples of src into dst using weights mirrored about
- * the center. */
+/* Multiply length samples of src into dst using weights mirrored about the center. */
 void voice_window_symmetric(const f32 *src, const f32 *weights, f32 *dst, s32 length)
 {
     const f32 *tail = src + (length - 1);

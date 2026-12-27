@@ -8,8 +8,12 @@ extern s32 x509_default_cert_dir(void);
 extern s32 x509_default_cert_dir_env(void);
 extern s32 mp_getenv(s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-/* dir_ctrl: Control call of the directory lookup: command 2 adds directories. With argument type 3 (default) it adds the default certificate directory and then the one from the environment; otherwise it adds the directory given.
- * Parameters: self the lookup, a1 the command, a2 the string argument, a3 the type. Returns 1 on success, 0 on failure. */
+/*
+ * Control call of the directory lookup: command 2 adds directories. With argument type 3 (default)
+ * it adds the default certificate directory and then the one from the environment; otherwise it
+ * adds the directory given. Parameters: self the lookup, a1 the command, a2 the string argument,
+ * a3 the type. Returns 1 on success, 0 on failure.
+ */
 s32 dir_ctrl(void *self, s32 cmd, s32 argp, long argl) {
     void *ctx = ((void **)self)[3];
     s32 ret = 0;
@@ -33,15 +37,24 @@ s32 dir_ctrl(void *self, s32 cmd, s32 argp, long argl) {
 extern void *CRYPTO_malloc(s32 size);
 extern s32 buf_mem_new(void);
 extern void CRYPTO_free(void *p);
-typedef struct S_00500B50 { s32 a0, a4, a8, aC, a10; } S_00500B50;
-/* new_dir: Creates the state of the directory lookup: a 0x14-byte record with a text buffer and an empty directory list, stored at +0xC of the lookup. Returns 1, or 0 when out of memory.
- * Parameter self is the lookup. */
+typedef struct S_00500B50 {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+} S_00500B50;
+/*
+ * Creates the state of the directory lookup: a 0x14-byte record with a text buffer and an empty
+ * directory list, stored of the lookup. Returns 1, or 0 when out of memory. Parameter self is the
+ * lookup.
+ */
 s32 new_dir(void *self) {
     S_00500B50 *ctx = CRYPTO_malloc(0x14);
     if (ctx == 0) return 0;
-    ctx->a0 = buf_mem_new();
-    if (ctx->a0 == 0) { CRYPTO_free(ctx); return 0; }
-    ctx->a4 = 0; ctx->a8 = 0; ctx->aC = 0; ctx->a10 = 0;
+    ctx->unk_00 = buf_mem_new();
+    if (ctx->unk_00 == 0) { CRYPTO_free(ctx); return 0; }
+    ctx->unk_04 = 0; ctx->unk_08 = 0; ctx->unk_0C = 0; ctx->unk_10 = 0;
     ((s32 *)self)[3] = (s32)ctx;
     return 1;
 }
@@ -49,7 +62,7 @@ s32 new_dir(void *self) {
 
 /* localdecomp:start func_L39_00500BC8 */
 typedef struct L_00500BC8 {
-    void *f0;
+    void *unk_00;
     s32 count;
     void **names;
     void *values;
@@ -57,8 +70,10 @@ typedef struct L_00500BC8 {
 struct BufMem;
 extern void buf_mem_free(struct BufMem *);
 
-/* free_dir: Frees the directory lookup state: every directory name, the name and flag arrays, the text buffer and the record.
- * Parameter self is the lookup. */
+/*
+ * Frees the directory lookup state: every directory name, the name and flag arrays, the text
+ * buffer and the record. Parameter self is the lookup.
+ */
 void free_dir(void *self) {
     L_00500BC8 *ctx = ((L_00500BC8 **)self)[3];
     s32 i;
@@ -74,30 +89,30 @@ void free_dir(void *self) {
     if (ctx->values != 0) {
         CRYPTO_free(ctx->values);
     }
-    if (ctx->f0 != 0) {
-        buf_mem_free(ctx->f0);
+    if (ctx->unk_00 != 0) {
+        buf_mem_free(ctx->unk_00);
     }
     CRYPTO_free(ctx);
 }
 /* localdecomp:end func_L39_00500BC8 */
 
 /* localdecomp:start func_L39_00500C78 */
-extern void *CRYPTO_malloc(s32 size);
-extern void CRYPTO_free(void *p);
-extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 mp_strlen(const char *);
 extern s32 mp_strncmp(const char *, const char *, s32);
 extern char *mp_strncpy(char *, const char *, s32);
 extern void *mp_memcpy(void *, const void *, s32);
 typedef struct ByDir {
-    s32 unk0;
+    s32 unk_00;
     s32 count;
     char **names;
     s32 *values;
     s32 capacity;
 } ByDir;
-/* add_cert_dir: Adds the directories in a colon separated list (skipping empty parts and ones already present), each with the file type it is for. The arrays grow by 10 entries at a time.
- * Parameters: p0 the directory state, a1 the list string, value the file type. Returns 1 on success, 0 on failure. */
+/*
+ * Adds the directories in a colon separated list (skipping empty parts and ones already present),
+ * each with the file type it is for. The arrays grow by 10 entries at a time. Parameters: p0 the
+ * directory state, a1 the list string, value the file type. Returns 1 on success, 0 on failure.
+ */
 s32 add_cert_dir(void *ctx, s32 dir, s32 type) {
     ByDir *ctx_state = ctx;
     char *str = (char *)dir;
@@ -168,8 +183,6 @@ s32 add_cert_dir(void *ctx, s32 dir, s32 type) {
 /* localdecomp:end func_L39_00500C78 */
 
 /* localdecomp:start func_L39_00500EC8 */
-extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 mp_strlen(const char *);
 extern s32 mp_sprintf(char *, const char *, ...);
 extern s32 runtime_io_error(const char *, void *);
 __asm__(".extern D_L39_004794A0, 16");
@@ -177,33 +190,26 @@ extern char by_dir_file_postfix[1];
 extern char by_dir_hashed_path_format[];
 extern char by_dir_source_file[];
 typedef struct BufMem {
-    s32 unk0;
+    s32 unk_00;
     char *buf;
 } BufMem;
-typedef struct L_00500EC8 {
-    s32 unk0;
-    s32 count;
-    char **names;
-    s32 *values;
-    s32 capacity;
-} L_00500EC8;
 typedef struct X509LookupStore {
-    s32 unk0;
-    s32 unk4;
+    s32 unk_00;
+    s32 table;
 } X509LookupStore;
 typedef struct X509Lookup {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    L_00500EC8 *list;
-    X509LookupStore *unk10;
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    ByDir *list;
+    X509LookupStore *unk_10;
 } X509Lookup;
 typedef struct ByDirStubCert {
-    s32 unk0;
-    void *unk4;
+    s32 unk_00;
+    void *unk_04;
     char pad8[0x14];
-    char unk1C[0x14];
-    void *unk30;
+    char unk_1C[0x14];
+    void *unk_30;
     char pad34[0x1C];
 } ByDirStubCert;
 typedef struct X509Object {
@@ -217,11 +223,13 @@ extern long X509_NAME_hash(void *);
 extern s32 X509_load_cert_file(X509Lookup *, char *, s32);
 extern s32 crypto_lock(s32, s32, char *, s32);
 extern s32 *lh_retrieve(s32, X509Object *);
-/* get_cert_by_subject: looks up a certificate or CRL by subject name through the lookup's
-   directories: for each directory it tries the hashed file names "<hash>.<n>" in turn until one
-   is missing (certificate files are loaded as they are found), then searches the store for the
-   subject. Parameters: self the lookup, type the object type (1 certificate, 2 CRL), name the
-   subject name, ret_obj receives the found object (two words). Returns 1 when found, else 0. */
+/*
+ * Looks up a certificate or CRL by subject name through the lookup's directories: for each
+ * directory it tries the hashed file names "<hash>.<n>" in turn until one is missing (certificate
+ * files are loaded as they are found), then searches the store for the subject. Parameters: self
+ * the lookup, type the object type (1 certificate, 2 CRL), name the subject name, ret_obj receives
+ * the found object (two words). Returns 1 when found, else 0.
+ */
 s32 get_cert_by_subject(X509Lookup *self, s32 type, void *name, s32 *ret_obj) {
     ByDirStubCert stub_cert;
     char file_stat[0x70];
@@ -229,7 +237,7 @@ s32 get_cert_by_subject(X509Lookup *self, s32 type, void *name, s32 *ret_obj) {
     s32 result;
     long hash;
     BufMem *path_buf;
-    L_00500EC8 *dirs;
+    ByDir *dirs;
     s32 i;
     s32 suffix;
     s32 *found;
@@ -241,8 +249,8 @@ s32 get_cert_by_subject(X509Lookup *self, s32 type, void *name, s32 *ret_obj) {
     }
     wanted.mode = type;
     if (type == 1) {
-        stub_cert.unk30 = name;
-        stub_cert.unk4 = stub_cert.unk1C;
+        stub_cert.unk_30 = name;
+        stub_cert.unk_04 = stub_cert.unk_1C;
         wanted.arg = &stub_cert;
     } else if (type != 2) {
         ERR_put_error(0xB, 0xD8, 0xA5, 0, 0);
@@ -274,7 +282,7 @@ s32 get_cert_by_subject(X509Lookup *self, s32 type, void *name, s32 *ret_obj) {
             }
         }
         crypto_lock(5, 0xB, by_dir_source_file, 0x135);
-        found = lh_retrieve(self->unk10->unk4, &wanted);
+        found = lh_retrieve(self->unk_10->table, &wanted);
         crypto_lock(6, 0xB, by_dir_source_file, 0x138);
         if (found != 0) {
             result = 1;

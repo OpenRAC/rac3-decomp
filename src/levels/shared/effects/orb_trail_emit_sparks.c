@@ -3,19 +3,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad0[0x10];
-    s32 (*get)(void *);
-} OrbTrailOwnerVTable;
-
-typedef struct {
-    u8 pad0[0x14];
-    OrbTrailOwnerVTable *vt;
-    u8 pad18[0x250 - 0x18];
-    vu0_v4 dir;
-} OrbTrailOwner;
+#include "structs/effects_types.h"
 
 
 /* localdecomp:start func_L40_003D9D28 */
@@ -29,9 +19,11 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern s32 rand_below_mp(s32);
 extern void particle_spawn_drift_mp(vu0_v4 *pos, vu0_v4 *vel, u32 colour, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f);
 
-/* Emits two colored sparks from a trail orb. The direction is the vector from the orb to
-   `camera_position`, combined with a scaled copy of the owner's vector at +0x250 by a random
-   amount. The owner's vtable slot 0x10 gives its moby. */
+/*
+ * Emits two colored sparks from a trail orb. The direction is the vector from the orb to
+ * `camera_position`, combined with a scaled copy of the owner's vector by a random amount. The
+ * owner's vtable slot 0x10 gives its moby.
+ */
 void orb_trail_emit_sparks(u8 *orb, OrbTrailOwner *owner) {
     vu0_v4 diff;
     vu0_v4 dir;
@@ -47,7 +39,6 @@ void orb_trail_emit_sparks(u8 *orb, OrbTrailOwner *owner) {
 
 /* localdecomp:start func_L40_003D9E78 */
 #include "vu0.h"
-extern vu0_v4 camera_position;
 extern const f32 orb_flare_spin_steps[] __attribute__((section(".sdata")));
 extern const f32 orb_flare_sizes[] __attribute__((section(".sdata")));
 extern const f32 orb_flare_heights[] __attribute__((section(".sdata")));
@@ -58,18 +49,20 @@ extern s32 colour_lerp(s32, s32, f32);
 extern u8 *particle_spawn_still_mp(void *, s32, u8, s32, s32, s32, s32, f32, s32);
 
 typedef struct {
-    u8 pad0[0x44];
-    s16 timer[4];
-    u8 pad4C[4];
-    f32 angle[4];
-} OrbTrailFlares;
-/* Updates the four flare sprites of a trail orb: ticks their timers (pvar +0x44), spins their
-   angles (+0x50), fades their color and draws two billboards each. Returns 1 when at least one
-   flare still has 0x29 or more ticks left. */
-s32 orb_trail_flares_update(u8 *orb, OrbTrailOwner *owner) {
+    /* 0x00 */ u8 pad_00[0xF8];
+    /* 0xF8 */ u8 *unk_F8;
+} OrbTrailEmitSparksTbl;
+
+
+/*
+ * Updates the four flare sprites of a trail orb: ticks their timers (pvar +0x44), spins their
+ * angles, fades their color and draws two billboards each. Returns 1 when at least one flare still
+ * has 0x29 or more ticks left.
+ */
+s32 orb_trail_flares_update(struct Moby *orb, OrbTrailOwner *owner) {
     vu0_v4 v;
     vu0_v4 step;
-    OrbTrailFlares *flares = *(OrbTrailFlares **)(orb + 0x68);
+    OrbTrailFlares *flares = orb->pvar;
     s32 k;
     s32 result = 0;
     f32 base_z;
@@ -79,13 +72,13 @@ s32 orb_trail_flares_update(u8 *orb, OrbTrailOwner *owner) {
     s32 alpha;
     u8 *sprite;
 
-    vec_sub_ab(&v, &camera_position, orb + 0x10);
+    vec_sub_ab(&v, &camera_position, &orb->position);
     vec_set_length(&v, &v, -0.3f);
     vec_set_length(&step, &v, 0.1f);
-    vec_add_ba(&v, &v, orb + 0x10);
+    vec_add_ba(&v, &v, &orb->position);
     base_z = v.z;
     for (k = 0; k < 4; k++) {
-        u8 *tbl = particle_texture_table;
+        OrbTrailEmitSparksTbl *tbl = particle_texture_table;
 
         if (timer_tick_short(&flares->timer[k]) != 0) {
             continue;
@@ -108,11 +101,11 @@ s32 orb_trail_flares_update(u8 *orb, OrbTrailOwner *owner) {
         color = (alpha << 24) | (color & 0xFFFFFF);
         sprite = particle_spawn_still_mp(&v, color, (s32)flares->angle[k], 0x35, 0, 2, 1, size * progress, owner->vt->get(owner));
         if (sprite != 0) {
-            sprite[2] = **(u8 **)(tbl + 0xF8);
+            sprite[2] = *tbl->unk_F8;
         }
         sprite = particle_spawn_still_mp(&v, (alpha << 24) | 0xFFFFFF, (s32)flares->angle[k], 0x35, 0, 2, 1, size * (progress * 0.7f), owner->vt->get(owner));
         if (sprite != 0) {
-            sprite[2] = **(u8 **)(tbl + 0xF8);
+            sprite[2] = *tbl->unk_F8;
         }
         vec_add_ab(&v, &v, &step);
     }

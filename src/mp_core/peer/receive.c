@@ -10,7 +10,7 @@ typedef struct {
     u8 type;
     u8 channel;
     u16 length;
-    u16 id;
+    u16 target;
     u16 sequence;
 } ChannelHeader;
 
@@ -46,8 +46,10 @@ extern void peer_unmark_media(u32 *session, u32 mask);
 extern void peer_queue_audio();
 
 /* localdecomp:start peer_receive_audio */
-/* peer_receive_audio: Relay the size-byte packet from peer to eligible room members. Queue tagged
- * data by header codec and sequence. Return -1 for an unknown type or 0 otherwise. */
+/*
+ * Relay the size-byte packet from peer to eligible room members. Queue tagged data by header codec
+ * and sequence. Return -1 for an unknown type or 0 otherwise.
+ */
 s32 peer_receive_audio(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer, u8 *data, s32 size) {
     u32 tag;
     s32 codecType;
@@ -87,7 +89,7 @@ s32 peer_receive_audio(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
     }
     link = 0;
     if (tracked) {
-        link = peer_find_member_link(&room->chain, header->id);
+        link = peer_find_member_link(&room->chain, header->target);
     }
     for (slotIndex = 0; slotIndex < room->count; slotIndex++) {
         request = &room->entries[slotIndex];
@@ -99,7 +101,7 @@ s32 peer_receive_audio(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
             request->status = 0;
             continue;
         }
-        if (request->id == header->id) {
+        if (request->id == header->target) {
             continue;
         }
         if (!tracked) {
@@ -117,7 +119,7 @@ s32 peer_receive_audio(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
         }
         peer_forward_packet(room->transport, data, size, request->entry);
     }
-    object = (ChannelObject *)peer_find_member((void **)room->transport, header->id);
+    object = (ChannelObject *)peer_find_member((void **)room->transport, header->target);
     if (object == 0 || (object->flags & 2)) {
         return 0;
     }
@@ -149,7 +151,7 @@ s32 peer_receive_audio(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
 }
 /* localdecomp:end peer_receive_audio */
 /* localdecomp:start peer_receive_image */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 5 diffs:
  * register choice only: the `delta >= -16` test lands in $v1 (retail $v0) and the
  * `tag + 1` temporary in $v0 (retail $v1); local register variables are not honoured there.
@@ -161,8 +163,10 @@ extern void peer_queue_image_fragment();
 extern s32 peer_image_size();
 extern void *func_0011D380(void *, const void *, u32);
 
-/* peer_receive_image: Relay size bytes from peer in room and assemble data by the sequence after
- * header. Return 0 or -1 on invalid input or decoder failure. */
+/*
+ * Relay size bytes from peer in room and assemble data by the sequence after header. Return 0 or
+ * -1 on invalid input or decoder failure.
+ */
 s32 peer_receive_image(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer, u8 *data, s32 size) {
     u32 tag;
     u32 now;
@@ -175,7 +179,7 @@ s32 peer_receive_image(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
     s32 delta;
 
     now = peer_clock();
-    object = (ChannelObject *)peer_find_member((void **)room->transport, header->id);
+    object = peer_find_member(room->transport, header->target);
     if (object == 0) {
         return -1;
     }
@@ -187,7 +191,7 @@ s32 peer_receive_image(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
         peer_chain_count(&room->chain);
         tracked = 1;
     }
-    link = tracked ? peer_find_member_link(&room->chain, header->id) : 0;
+    link = tracked ? peer_find_member_link(&room->chain, header->target) : 0;
     for (slotIndex = 0; slotIndex < room->count; slotIndex++) {
         request = &room->entries[slotIndex];
         if (request->flags != 2) {
@@ -198,7 +202,7 @@ s32 peer_receive_image(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
             request->status = 0;
             continue;
         }
-        if (request->id == header->id) {
+        if (request->id == header->target) {
             continue;
         }
         if (!tracked) {
@@ -236,7 +240,7 @@ s32 peer_receive_image(PeerRoom *room, ChannelHeader *header, ChannelPeer *peer,
     }
     peer_queue_image_fragment(object->decoder, tag, data, size);
     if (peer_image_size(object->decoder) != 0) {
-        peer_mark_media((u32 *)object, 0x40000000);
+        peer_mark_media(object, 0x40000000);
     }
     goto done;
 raw:
@@ -246,7 +250,7 @@ raw:
             return 0;
         }
     }
-    if ((u32)size > 0x800) {
+    if (size > 0x800) {
         return -1;
     }
     if (object->raw == 0) {
@@ -257,7 +261,7 @@ raw:
     }
     func_0011D380(object->raw, data, size);
     object->rawSize = size;
-    peer_mark_media((u32 *)object, 0x40000000);
+    peer_mark_media(object, 0x40000000);
     object->sequence = tag + 1;
 done:
     return 0;
@@ -479,7 +483,7 @@ __asm__(
 #endif
 /* localdecomp:end peer_receive_image */
 /* localdecomp:start peer_receive_control */
-/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+/* FAKEMATCH: asm body: whole function. The C version
  * under #if 0 is at 544 diffs:
  * the same instructions in the same order but other registers almost everywhere:
  * retail hoists the constant 2 of the first loop's state test into $fp, so the forwarding flag
@@ -505,7 +509,7 @@ typedef union {
         u32 second;
         u32 address;
     } pending;
-} RoomMessage_179F80;
+} RoomMessage;
 
 /* The room description sent back for message 7. */
 typedef struct {
@@ -539,14 +543,16 @@ extern void peer_return_audio_queue(u32, void *);
 extern void peer_remove_member(PeerState *, u32);
 extern void peer_exclude_relay(ChannelOwner *list, s32 id, s32 key);
 
-/* peer_receive_control: Process the size-byte room message from peer. Use header to route data
- * and negotiate channels, probes and membership. Return 0 or the reply status. */
+/*
+ * Process the size-byte room message from peer. Use header to route data and negotiate channels,
+ * probes and membership. Return 0 or the reply status.
+ */
 s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer, u8 *data, s32 size) {
     u8 replyHeader[16];
     PeerRoomInfoReply info;
     u16 currentChannel;
     u16 channel;
-    RoomMessage_179F80 *body;
+    RoomMessage *body;
     LobbyRequest *request;
     LobbyNode *node;
     PeerRoom *other;
@@ -557,7 +563,7 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
     u32 id;
     u32 mediaFlags;
 
-    body = (RoomMessage_179F80 *)(data + 8);
+    body = (data + 8);
     now = peer_clock();
     forward = 0;
     result = 0;
@@ -591,12 +597,12 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
         if (entry->flags != 2) {
             continue;
         }
-        if (entry->id == peer->payload.params.id) {
+        if (entry->id == peer->payload.params.member_id) {
             entry->time = now;
             entry->status = 0;
             continue;
         }
-        if (entry->id == header->id) {
+        if (entry->id == header->target) {
             continue;
         }
         if (forward) {
@@ -607,44 +613,44 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
     case 0:
         break;
     case 1:
-        currentChannel = peer_current_channel_id((u32 *)room->transport);
+        currentChannel = peer_current_channel_id(room->transport);
         peer_build_header(room, replyHeader, 2, 2);
-        peer_send_packet(room->transport, peer->payload.params.id, replyHeader, &currentChannel, 2);
+        peer_send_packet(room->transport, peer->payload.params.member_id, replyHeader, &currentChannel, 2);
     case 2:
-        if (peer->payload.params.field10 != body->room.channel) {
+        if (peer->payload.params.unk_10 != body->room.channel) {
             peer_move_member(peer, body->room.channel);
         }
         break;
     case 3:
         peer_build_header(room, replyHeader, 4, 8);
-        peer_send_packet(room->transport, header->id, replyHeader, body, 8);
+        peer_send_packet(room->transport, header->target, replyHeader, body, 8);
         break;
     case 4:
         peer->payload.params.reserved -= (s32)(peer->payload.params.reserved + body->word.time - now) >> 3;
         break;
     case 15:
-        result = peer_offer_room_slots(room, header->id, 0);
+        result = peer_offer_room_slots(room, header->target, 0);
         break;
     case 5:
-        node = peer_find_member((void **)room->transport, header->id);
-        if (node->payload.params.field10 != body->room.target) {
+        node = peer_find_member(room->transport, header->target);
+        if (node->payload.params.unk_10 != body->room.target) {
             peer_move_member(node, body->room.target);
         }
         if (room->id == 0) {
             peer_attach_member(room, node);
             if (body->room.target != 0) {
-                other = peer_find_channel((s32 *)room->transport, body->room.target);
+                other = peer_find_channel(room->transport, body->room.target);
                 if (other == 0) {
-                    other = peer_add_channel((void **)room->transport, (void *)(u32)body->room.target, 3);
+                    other = peer_add_channel(room->transport, body->room.target, 3);
                     channel = body->room.target;
                     peer_build_header(other, replyHeader, 7, 2);
-                    peer_send_packet(other->transport, header->id, replyHeader, &channel, 2);
+                    peer_send_packet(other->transport, header->target, replyHeader, &channel, 2);
                 }
                 peer_attach_member(other, node);
             }
         }
         for (slotIndex = 0; slotIndex < room->count; slotIndex++) {
-            if (room->entries[slotIndex].flags == 2 && room->entries[slotIndex].id == header->id) {
+            if (room->entries[slotIndex].flags == 2 && room->entries[slotIndex].id == header->target) {
                 break;
             }
         }
@@ -653,7 +659,7 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
         }
         for (slotIndex = 0; slotIndex < room->count; slotIndex++) {
             request = &room->entries[slotIndex];
-            if (request->flags == 0 || request->id == header->id) {
+            if (request->flags == 0 || request->id == header->target) {
                 break;
             }
         }
@@ -665,9 +671,9 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
             request = &room->entries[slotIndex];
         }
         if (body->room.value != 0) {
-            peer_init_room_slot(room->transport, request, 1, header->id);
+            peer_init_room_slot(room->transport, request, 1, header->target);
             peer_build_header(room, replyHeader, 8, 0);
-            peer_send_packet(room->transport, header->id, replyHeader, 0, 0);
+            peer_send_packet(room->transport, header->target, replyHeader, 0, 0);
         } else {
             room->pendingTime = now;
             __builtin_memcpy(&room->pending, &body->pending, sizeof(room->pending));
@@ -678,7 +684,7 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
         request = 0;
         for (slotIndex = 0; slotIndex < room->count; slotIndex++) {
             request = &room->entries[slotIndex];
-            if (request->flags != 2 || request->id == header->id) {
+            if (request->flags != 2 || request->id == header->target) {
                 break;
             }
         }
@@ -687,25 +693,25 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
             request = &room->entries[slotIndex];
         }
         if (slotIndex >= room->count) {
-            request = &room->entries[(s32)peer_random_slot_value() % room->count];
+            request = &room->entries[peer_random_slot_value() % room->count];
             id = request->id;
             peer_build_header(room, replyHeader, 14, 0);
             peer_send_packet(room->transport, id, replyHeader, 0, 0);
-            peer_clear_room_slot((u32 *)request);
+            peer_clear_room_slot(request);
             if (room->enabled != 0) {
                 peer_clear_relay_routes(room);
-                peer_forget_relay((ChannelOwner *)room, id);
+                peer_forget_relay(room, id);
             }
         }
-        peer_init_room_slot(room->transport, request, 2, header->id);
+        peer_init_room_slot(room->transport, request, 2, header->target);
         peer_build_header(room, replyHeader, 12, 0);
-        peer_send_packet(room->transport, header->id, replyHeader, 0, 0);
+        peer_send_packet(room->transport, header->target, replyHeader, 0, 0);
         break;
     /* Confirm a pending link or tell an unknown member to disconnect. */
     case 12:
         for (slotIndex = 0; slotIndex < room->count; slotIndex++) {
             request = &room->entries[slotIndex];
-            if (request->id == header->id && (request->flags == 1 || request->flags == 2)) {
+            if (request->id == header->target && (request->flags == 1 || request->flags == 2)) {
                 break;
             }
         }
@@ -716,46 +722,46 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
             break;
         }
         peer_build_header(room, replyHeader, 14, 0);
-        peer_send_packet(room->transport, header->id, replyHeader, 0, 0);
+        peer_send_packet(room->transport, header->target, replyHeader, 0, 0);
         break;
     case 14:
         for (slotIndex = 0; slotIndex < room->count; slotIndex++) {
-            if (room->entries[slotIndex].id == header->id) {
-                peer_clear_room_slot((u32 *)&room->entries[slotIndex]);
+            if (room->entries[slotIndex].id == header->target) {
+                peer_clear_room_slot(&room->entries[slotIndex]);
                 if (room->enabled != 0) {
                     peer_clear_relay_routes(room);
                     peer_request_room_offers(room);
-                    peer_forget_relay((ChannelOwner *)room, header->id);
+                    peer_forget_relay(room, header->target);
                 }
                 break;
             }
         }
         break;
     case 6:
-        if (peer_find_channel((s32 *)room->transport, body->room.target) != 0) {
+        if (peer_find_channel(room->transport, body->room.target) != 0) {
             break;
         }
-        node = peer_find_member((void **)room->transport, header->id);
-        other = peer_add_channel((void **)room->transport, (void *)(u32)body->room.target, body->room.value);
+        node = peer_find_member(room->transport, header->target);
+        other = peer_add_channel(room->transport, body->room.target, body->room.value);
         func_00120D28(((ChannelOwner *)other)->name, body->room.name, 0x40);
         ((ChannelOwner *)other)->name[0x3F] = 0;
         peer_move_member(node, body->room.target);
         break;
     case 7:
-        other = peer_find_channel((s32 *)room->transport, body->room.channel);
+        other = peer_find_channel(room->transport, body->room.channel);
         if (other == 0) {
             break;
         }
         info.size = 0x44;
         info.type = ((ChannelOwner *)other)->type;
-        info.id = info.owner = ((ChannelOwner *)other)->id;
+        info.id = info.owner = ((ChannelOwner *)other)->owner;
         func_00120D28(info.name, ((ChannelOwner *)other)->name, 0x3C);
         info.name[0x3B] = 0;
         peer_build_header(other, replyHeader, 11, 0x44);
-        peer_send_packet(other->transport, header->id, replyHeader, &info, 0x44);
+        peer_send_packet(other->transport, header->target, replyHeader, &info, 0x44);
         break;
     case 11:
-        other = peer_find_channel((s32 *)room->transport, body->room.target);
+        other = peer_find_channel(room->transport, body->room.target);
         if (other == 0) {
             break;
         }
@@ -773,55 +779,55 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
         if (body->room.channel == 0) {
             break;
         }
-        node = peer_find_member((void **)room->transport, header->id);
+        node = peer_find_member(room->transport, header->target);
         if (node == 0) {
             break;
         }
-        if ((s32)node->payload.params.field10 > 0 && node->payload.params.field10 != body->room.channel) {
-            other = peer_find_channel((s32 *)room->transport, node->payload.params.field10);
+        if (node->payload.params.unk_10 > 0 && node->payload.params.unk_10 != body->room.channel) {
+            other = peer_find_channel(room->transport, node->payload.params.unk_10);
             if (other != 0) {
-                peer_detach_member(other, node->payload.params.id);
+                peer_detach_member(other, node->payload.params.member_id);
             }
         }
-        other = peer_find_channel((s32 *)room->transport, body->room.channel);
+        other = peer_find_channel(room->transport, body->room.channel);
         if (other == 0) {
             break;
         }
-        if (node->payload.params.field10 != other->id) {
+        if (node->payload.params.unk_10 != other->id) {
             peer_move_member(node, other->id);
         }
-        if (peer_current_channel_id((u32 *)other->transport) != other->id) {
+        if (peer_current_channel_id(other->transport) != other->id) {
             break;
         }
         if (other->enabled != 0) {
-            result = peer_offer_room_slots(other, header->id, 1);
+            result = peer_offer_room_slots(other, header->target, 1);
             break;
         }
-        peer_probe_route(other->transport, header->id);
+        peer_probe_route(other->transport, header->target);
         break;
     case 10:
         if (body->room.channel == 0) {
             break;
         }
-        node = peer_find_member((void **)room->transport, header->id);
-        if (peer_find_channel((s32 *)room->transport, body->room.channel) == 0) {
+        node = peer_find_member(room->transport, header->target);
+        if (peer_find_channel(room->transport, body->room.channel) == 0) {
             break;
         }
         if (node == 0) {
             break;
         }
         if (node->binding != 0) {
-            peer_return_codec(peer_get_media_pool((u32 *)node->context), node->binding);
+            peer_return_codec(peer_get_media_pool(node->context), node->binding);
             node->binding = 0;
         }
         if (node->attachment != 0) {
-            peer_return_audio_queue(peer_get_media_pool((u32 *)node->context), node->attachment);
+            peer_return_audio_queue(peer_get_media_pool(node->context), node->attachment);
             node->attachment = 0;
         }
         peer_move_member(node, 0);
         break;
     case 16:
-        peer_remove_member(room->transport, header->id);
+        peer_remove_member(room->transport, header->target);
         break;
     /* Map image and audio suppression to bits 16 and 17. */
     case 17:
@@ -842,12 +848,12 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
         if (body->room.channel == 0) {
             break;
         }
-        other = peer_find_channel((s32 *)room->transport, body->room.channel);
+        other = peer_find_channel(room->transport, body->room.channel);
         if (body->room.target == 0xFFFF) {
-            peer_forget_relay((ChannelOwner *)other, header->id);
+            peer_forget_relay(other, header->target);
             break;
         }
-        peer_exclude_relay((ChannelOwner *)other, header->id, body->room.target);
+        peer_exclude_relay(other, header->target, body->room.target);
         break;
     }
     return result;

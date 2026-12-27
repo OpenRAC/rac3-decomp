@@ -1,37 +1,55 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 extern s32 mp_pick_reaction_sequence();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_pick_reaction_sequence */
-typedef struct { u8 type; u8 startFrame; u8 pad[2]; f32 extraAccel, horizontalSpeed, verticalSpeed, horizontalAccel, verticalAccel, firstLimit, secondLimit; } SequenceReaction;
-typedef struct { u8 pad[0x14]; SequenceReaction *reaction; } ReactionSequence;
-typedef struct { u8 pad[0xC]; u8 sequenceCount; u8 pad2[0x3B]; ReactionSequence *sequences[1]; } ReactionModel;
-typedef struct { u8 pad[0x24]; ReactionModel *model; } ReactionMoby;
+typedef struct {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ u8 startFrame;
+    /* 0x02 */ u8 pad[2];
+    /* 0x04 */ f32 extraAccel;
+    /* 0x08 */ f32 horizontalSpeed;
+    /* 0x0C */ f32 verticalSpeed;
+    /* 0x10 */ f32 horizontalAccel;
+    /* 0x14 */ f32 verticalAccel;
+    /* 0x18 */ f32 firstLimit;
+    /* 0x1C */ f32 secondLimit;
+} SequenceReaction;
+typedef struct {
+    /* 0x00 */ u8 pad[0x14];
+    /* 0x14 */ SequenceReaction *reaction;
+} ReactionSequence;
+typedef struct {
+    /* 0x00 */ u8 pad[0xC];
+    /* 0x0C */ u8 sequenceCount;
+    /* 0x0D */ u8 pad2[0x3B];
+    /* 0x48 */ ReactionSequence *sequences[1];
+} ReactionModel;
 extern s32 mp_random_below();
 extern f32 mp_random_float(f32, f32);
-/* mp_pick_reaction_sequence: Choose a random sequence on the moby with the requested reaction
-   type. Write its index, speeds, accelerations, limits and any nonzero start frame. Vary the
-   motion slightly. Return 1 on success or 0 if no match exists. */
-s32 mp_pick_reaction_sequence(ReactionMoby *moby, s32 reactionType, s32 *sequence, f32 *horizontalSpeed, f32 *verticalSpeed, f32 *horizontalAccel, f32 *verticalAccel, f32 *firstLimit, f32 *secondLimit, f32 *extraAccel, u8 *startFrame) {
+/*
+ * Choose a random sequence on the moby with the requested reaction type. Write its index, speeds,
+ * accelerations, limits and any nonzero start frame. Vary the motion slightly. Return 1 on success
+ * or 0 if no match exists.
+ */
+s32 mp_pick_reaction_sequence(struct Moby *moby, s32 reactionType, s32 *sequence, f32 *horizontalSpeed, f32 *verticalSpeed, f32 *horizontalAccel, f32 *verticalAccel, f32 *firstLimit, f32 *secondLimit, f32 *extraAccel, u8 *startFrame) {
     SequenceReaction *reaction;
     s32 matchCount = 0;
     s32 choice;
     s32 index;
     s32 candidate;
-    for (candidate = 0; candidate < moby->model->sequenceCount; candidate++) {
-        if (moby->model->sequences[candidate]->reaction) {
-            if (moby->model->sequences[candidate]->reaction->type == reactionType) matchCount++;
+    for (candidate = 0; candidate < ((ReactionModel *)moby->pclass)->sequenceCount; candidate++) {
+        if (((ReactionModel *)moby->pclass)->sequences[candidate]->reaction) {
+            if (((ReactionModel *)moby->pclass)->sequences[candidate]->reaction->type == reactionType) matchCount++;
         }
     }
     if (matchCount == 0) return 0;
     choice = mp_random_below(matchCount);
-    for (index = 0; index < moby->model->sequenceCount; index++) {
-        reaction = moby->model->sequences[index]->reaction;
+    for (index = 0; index < ((ReactionModel *)moby->pclass)->sequenceCount; index++) {
+        reaction = ((ReactionModel *)moby->pclass)->sequences[index]->reaction;
         if (reaction && reaction->type == reactionType) {
             if (choice != 0) {
                 choice--;

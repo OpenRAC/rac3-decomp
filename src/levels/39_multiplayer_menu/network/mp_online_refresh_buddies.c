@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_online_refresh_buddies.h"
+#include "structs/globals_network.h"
 
 /* localdecomp:start func_L39_006B29A8 */
 typedef struct OnlineWidget OnlineWidget;
@@ -42,10 +43,6 @@ typedef struct {
     OnlineActiveData groups[1];
 } OnlineActiveData6;
 typedef struct {
-    u8 pad0[0x34];
-    OnlineActiveData6 *buddies;
-} OnlineBuddiesData;
-typedef struct {
     u8 pad0[0x138];
     OnlineWidget *buddyList;
     u8 pad13C[0x48C - 0x13C];
@@ -57,17 +54,19 @@ typedef struct {
 } OnlineBuddyListData;
 
 __asm__(".extern D_L39_0024D760_006B29A8, 16");
-extern OnlineBuddiesData *mp_lobby_context;
+extern struct MpLobbyContext *mp_lobby_context;
 extern u8 mp_online_empty_text[];
 extern s32 mp_buddies_request(OnlineActiveData6 *);
 extern u8 *text_get(s32);
 void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, s32);
 
-/* mp_online_refresh_buddies: (screen) Refresh the buddy pane when the list revision changes.
- * Preserve the account selection across updates. */
+/*
+ * Refresh the buddy pane when the list revision changes. Preserve the account selection across
+ * updates.
+ */
 void mp_online_refresh_buddies(OnlineBuddyListData *screen) {
     u8 *names[0x40];
-    OnlineActiveData6 *buddies = mp_lobby_context->buddies;
+    OnlineActiveData6 *buddies = (OnlineActiveData6 *)mp_lobby_context->buddies;
     OnlineActiveData *group = 0;
 
     if (buddies->active != 0 && buddies->currentGroup >= 0) {

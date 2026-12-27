@@ -3,27 +3,25 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
+#include "pvars/annihilation_nation.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L07_003BEE80 */
 #include "vu0.h"
 
-typedef struct {
-    u8 pad_0[0x25C0];
-    void *moby; /* 0x25C0 */
-} S_003BEE80_HERO;
 
-extern S_003BEE80_HERO hero;
+extern struct Hero hero;
 extern void *sphere_hit_mobys[];
 extern vu0_v4 homing_shot_up_vector __attribute__((section(".sdata")));
 
-extern void arena_homing_shot_move_chain(u8 *, u8 *);
+extern void arena_homing_shot_move_chain(struct Moby *, u8 *);
 extern f32 angle_add(f32, f32);
 extern s32 moby_state_entered(void *);
 extern s32 moby_play_sound(s32, s32, void *);
-extern void arena_homing_shot_animate(u8 *);
-extern void arena_homing_shot_turn_toward(u8 *, u8 *, f32, void *);
+extern void arena_homing_shot_animate(struct Moby *);
+extern void arena_homing_shot_turn_toward(struct Moby *, u8 *, f32, void *);
 extern s32 timer_tick_short(void *);
 extern void arena_homing_shot_show_chain(void *);
 extern f32 vec_distance_xy(void *, void *);
@@ -40,56 +38,56 @@ extern void moby_set_triggered(void *, s32);
 /* Update of the head of a homing shot chain: state 1 turns toward the target before launch;
    state 2 flies forward, homes, damages what it touches and is removed after a time or far from
    its owner. */
-void arena_homing_shot_update(u8 *moby) {
+void arena_homing_shot_update(struct Moby *moby) {
     vu0_v4 step;
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *owner;
+    struct ArenaHomingShotVars *vars = moby->pvar;
+    struct Moby *owner;
     void **objects;
     s32 count;
 
-    if (vars[0xE]) return;
-    arena_homing_shot_move_chain(moby, *(u8 **)vars);
-    *(f32 *)(moby + 0xF4) = angle_add(*(f32 *)(moby + 0xF4), 0.25132742f);
-    switch (moby[0x20]) {
+    if (vars->unk_0E) return;
+    arena_homing_shot_move_chain(moby, &vars->segment->bsphere);
+    moby->rotation.y = angle_add(moby->rotation.y, 0.25132742f);
+    switch (moby->state) {
     case 1:
         if (moby_state_entered(moby)) moby_play_sound(0, 4, moby);
         arena_homing_shot_animate(moby);
-        arena_homing_shot_turn_toward(moby, *(u8 **)(vars + 4), 0.0052359882f, 0);
-        if (timer_tick_short(vars + 0xC)) {
-            moby[0x20] = 2;
-            *(s16 *)(vars + 0xC) = 250;
-            if (*(u8 **)vars) arena_homing_shot_show_chain(*(u8 **)vars);
+        arena_homing_shot_turn_toward(moby, vars->target, 0.0052359882f, 0);
+        if (timer_tick_short(&vars->timer)) {
+            moby->state = 2;
+            vars->timer = 250;
+            if (&vars->segment->bsphere) arena_homing_shot_show_chain(&vars->segment->bsphere);
         }
         break;
     case 2:
-        if (timer_tick_short(vars + 0xC) || vec_distance_xy(moby + 0x10, *(u8 **)(moby + 0xB8) + 0x10) > 100.0f) {
+        if (timer_tick_short(&vars->timer) || vec_distance_xy(&moby->position, &moby->parent->position) > 100.0f) {
             class_sounds_stop(0, moby);
             arena_homing_shot_remove_chain(moby);
         } else {
             arena_homing_shot_emit_effects(moby);
             arena_homing_shot_animate(moby);
-            *(f32 *)(vars + 8) += 0.120000005f;
-            if (*(f32 *)(vars + 8) > 0.6f) *(f32 *)(vars + 8) = 0.6f;
-            vec3_cross(&step, &homing_shot_up_vector, moby + 0xD0);
-            vec_set_length(&step, &step, *(f32 *)(vars + 8));
-            vec_add_ba(moby + 0x10, moby + 0x10, &step);
-            arena_homing_shot_turn_toward(moby, *(u8 **)(vars + 4), 0.020943953f, &step);
-            count = ball_damage_pushed(moby, moby + 0x10, 1, 0, 1.0f, (f32)vars[0xF], 1.0f, 1, 9);
+            vars->unk_08 += 0.120000005f;
+            if (vars->unk_08 > 0.6f) vars->unk_08 = 0.6f;
+            vec3_cross(&step, &homing_shot_up_vector, &moby->matrix[1]);
+            vec_set_length(&step, &step, vars->unk_08);
+            vec_add_ba(&moby->position, &moby->position, &step);
+            arena_homing_shot_turn_toward(moby, vars->target, 0.020943953f, &step);
+            count = ball_damage_pushed(moby, &moby->position, 1, 0, 1.0f, (f32)vars->push_strength, 1.0f, 1, 9);
             if (count > 0) {
                 s32 remaining;
                 objects = sphere_hit_mobys;
                 remaining = count;
                 do {
-                    if (*objects == hero.moby) {
+                    if (*objects == hero.body_moby) {
                         moby_play_sound(1, 0, moby);
-                        owner = *(u8 **)(moby + 0xB8);
-                        if (owner && *(s16 *)(owner + 0xAA) == 0x1A18) {
-                            u8 *child = *(u8 **)(owner + 0x68);
-                            if (*(s16 *)(child + 0x66E) == 0) {
-                                sound_stream_queue_add(25, (s32)moby, 0, 100);
-                                *(s16 *)(child + 0x66E) = rand_below(125) + 250;
+                        owner = moby->parent;
+                        if (owner && owner->oclass == 0x1A18) {
+                            struct ArenaHomingShot2Vars *child = owner->pvar;
+                            if (child->unk_66E == 0) {
+                                sound_stream_queue_add(25, moby, 0, 100);
+                                child->unk_66E = rand_below(125) + 250;
                             }
-                            moby_set_triggered(*(u8 **)(moby + 0xB8), 1);
+                            moby_set_triggered(moby->parent, 1);
                         }
                     }
                     remaining--;

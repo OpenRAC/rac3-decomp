@@ -3,15 +3,12 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/menu_19e1_screen.h"
+#include "structs/ui_types.h"
 
 typedef struct ImageLoader ImageLoader;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(ImageLoader *);
-} ImageLoaderVtable;
 struct ImageLoader {
     s32 pad;
-    ImageLoaderVtable *vt;
+    Menu19e1ScreenStartImageLoaderVtable *vt;
 };
 
 /* localdecomp:start func_L01_00494F98 */

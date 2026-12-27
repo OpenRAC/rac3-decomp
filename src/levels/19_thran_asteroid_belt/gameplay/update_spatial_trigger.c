@@ -4,9 +4,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_19.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L19_00302998 */
-typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     s32 path;
     f32 radius;
@@ -16,23 +17,23 @@ typedef struct {
     s8 switches[4];
 } SpatialTriggerSettings_L19;
 
-extern u128_t camera_position;
-extern u128_t hero_position;
+extern vu0_q camera_position;
+extern vu0_q hero_position;
 extern u8 *map_path_table[];
 extern f32 vec_distance(void *, void *);
 extern s32 point_in_cuboid(void *, s32, s32);
 extern s32 point_in_polygon_xy(void *, void *, s32);
-extern void area_switch_apply_group(u8 *, void *, s32, s32);
-extern void func_L19_00302700(s32, void *, s32);
+extern void area_switch_apply_group(struct Moby *, void *, s32, s32);
+extern void apply_spatial_trigger_object_settings(s32, void *, s32);
 
 /* Update of a spatial trigger. It is on when forced by its sub-state (1 on, other nonzero values
    off), or when the hero (or, if switches[2] is set, another point) is within its radius, inside
    its polygon or inside one of six cuboids. On a change it applies its actions to up to 12
    groups and 11 mobys. */
-void func_L19_00302998(u8 *moby)
+void update_spatial_trigger(struct Moby *moby)
 {
     SpatialTriggerSettings_L19 *settings;
-    u128_t test_point;
+    vu0_q test_point;
     s32 active = 0;
     s32 i;
     s32 j;
@@ -41,15 +42,15 @@ void func_L19_00302998(u8 *moby)
     s32 forced;
     u8 *path;
 
-    settings = *(SpatialTriggerSettings_L19 **)(moby + 0x68);
-    moby[0x30] = 0xFF;
+    settings = moby->pvar;
+    moby->update_dist = 0xFF;
     if (settings->switches[2])
         test_point = camera_position;
     else
         test_point = hero_position;
-    forced = moby[0x95];
+    forced = moby->behavior;
     if (forced == 0) {
-        if (settings->radius > 0.0f && vec_distance(moby + 0x10, &test_point) < settings->radius)
+        if (settings->radius > 0.0f && vec_distance(&moby->position, &test_point) < settings->radius)
             do { do { active = 1; } while (0); } while (0);
         if (!active) {
             if (settings->path != -1) {
@@ -77,12 +78,12 @@ set:
         }
     }
 done:
-    if ((active && !moby[0xBC]) || (!active && moby[0xBC]) || !moby[0x20]) {
+    if ((active && !moby->class_byte) || (!active && moby->class_byte) || !moby->state) {
         if (active)
-            moby[0xBC] = 1;
+            moby->class_byte = 1;
         else
-            moby[0xBC] = 0;
-        moby[0x20] = moby[0xBC] + 1;
+            moby->class_byte = 0;
+        moby->state = moby->class_byte + 1;
         mobys = settings->mobys;
         for (j = 0; j < 12; j++) {
             if (settings->groups[j] != -1)
@@ -90,7 +91,7 @@ done:
         }
         for (k = 0; k < 11; k++) {
             if (mobys[k] != -1)
-                func_L19_00302700(mobys[k], settings, active);
+                apply_spatial_trigger_object_settings(mobys[k], settings, active);
         }
     }
 }

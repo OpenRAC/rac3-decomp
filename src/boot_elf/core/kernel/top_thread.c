@@ -1,16 +1,18 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/kernel/top_thread.h"
+#include "structs/kernel_request.h"
+#include "structs/kernel_thread_params.h"
+#include "structs/kernel_semaphore_params.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0011FA10 */
-#include "structs/kernel_request.h"
 
 typedef struct {
     s32 read_index;
-    s32 x4;
+    s32 unk_04;
     KernelRequest ent[0x200];
 } KernelRequestQueue;
 
@@ -51,8 +53,6 @@ void topThread(KernelRequestQueue *queue) {
 /* localdecomp:end func_0011FA10 */
 
 /* localdecomp:start func_0011FAE8 */
-#include "structs/kernel_thread_params.h"
-#include "structs/kernel_semaphore_params.h"
 extern int kernel_request_thread_id;
 extern int kernel_request_sema;
 extern int kernel_request_queue[];
@@ -70,7 +70,7 @@ extern void topThread();
 /* Creates the request semaphore and the thread that serves the request queue, empties the queue,
    starts the thread and changes the calling thread's priority to 1. Returns the thread id, or -1
    if it already exists or cannot be created. */
-int func_0011FAE8(void)
+int init_thread(void)
 {
     KernelThreadParams thread_param;
     KernelSemaphoreParams sema_param;

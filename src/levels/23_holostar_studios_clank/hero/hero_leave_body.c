@@ -4,11 +4,13 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_23.h"
 #include "names/levels/shared.h"
+#include "structs/hero.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L23_004CF810 */
-extern u8 hero[];
+extern struct Hero hero;
 extern u8 hero_keyframe_from[];
 extern u8 hero_keyframe_to[];
 extern s32 game_mode_current;
@@ -31,65 +33,66 @@ extern void hero_change_state_holostar_clank(s32, s32);
    restores the saved item, moves the hero moby to the hero position and normally restarts its
    state. */
 void hero_leave_body(void) {
-    u8 *ratchet = hero;
-    u8 *hero2, *hero3;
-    u8 *own_moby, *hero_pos;
+    struct Hero *ratchet = &hero;
+    struct Hero *hero2;
+    struct Hero *hero3;
+    struct Moby *own_moby; u8 *hero_pos;
     s32 mode;
 
-    if (ratchet[0x25E4] == 1) {
-        *(s32 *)(ratchet + 0x2854) = *(s32 *)(ratchet + 0x2850);
-        *(s32 *)(ratchet + 0x2850) = *(s16 *)(ratchet + 0x2858);
-        if (*(s32 *)(ratchet + 0x1A20) != 0) {
-            moby_remove(*(s32 *)(ratchet + 0x1A20));
-            *(s32 *)(ratchet + 0x1A20) = 0;
+    if (ratchet->body_kind == 1) {
+        ratchet->health_clank = ratchet->health;
+        ratchet->health = ratchet->health_ratchet;
+        if (ratchet->unk_1A20 != 0) {
+            moby_remove(ratchet->unk_1A20);
+            ratchet->unk_1A20 = 0;
         }
-        if (*(s32 *)(ratchet + 0x1A24) != 0) {
-            moby_remove(*(s32 *)(ratchet + 0x1A24));
-            *(s32 *)(ratchet + 0x1A24) = 0;
+        if (ratchet->unk_1A24 != 0) {
+            moby_remove(ratchet->unk_1A24);
+            ratchet->unk_1A24 = 0;
         }
-        if (*(s32 *)(ratchet + 0x1A50) != 0) {
-            moby_remove(*(s32 *)(ratchet + 0x1A50));
-            *(s32 *)(ratchet + 0x1A50) = 0;
+        if (ratchet->charge_shot_moby != 0) {
+            moby_remove(ratchet->charge_shot_moby);
+            ratchet->charge_shot_moby = 0;
         }
-        if (*(s32 *)(ratchet + 0x1A58) != 0) {
-            moby_remove(*(s32 *)(ratchet + 0x1A58));
-            *(s32 *)(ratchet + 0x1A58) = 0;
+        if (ratchet->unk_1A58 != 0) {
+            moby_remove(ratchet->unk_1A58);
+            ratchet->unk_1A58 = 0;
         }
-        if (*(s32 *)(ratchet + 0x1A10) != 0) {
-            moby_anim_layer_free(*(s32 *)(ratchet + 0x25C0), ratchet + 0x1A10);
+        if (ratchet->unk_1A10 != 0) {
+            moby_anim_layer_free((s32)ratchet->body_moby, &ratchet->hand_history[12][3]);
         }
     }
-    hero2 = hero;
-    if (hero2[0x25E4] == 2) {
-        if (*(s16 *)(hero2 + 0x1A88) != -1) {
-            set_animation_parameter_copy(*(s16 *)(hero2 + 0x1A88), 0);
-            *(s16 *)(hero2 + 0x1A88) = -1;
+    hero2 = &hero;
+    if (hero2->body_kind == 2) {
+        if (hero2->unk_1A88 != -1) {
+            set_animation_parameter_copy(hero2->unk_1A88, 0);
+            hero2->unk_1A88 = -1;
         }
     }
     hero_joint_springs_reset();
-    hero3 = hero;
-    hero3[0x25E4] = 0;
+    hero3 = &hero;
+    hero3->body_kind = 0;
     front_hud_widget_set(0x23, 0, quick_select_ring_init, quick_select_ring_update, quick_select_ring_draw, 0, 0);
     hud_run_slot_callback(3);
-    if (*(u8 **)(hero3 + 0xBF4) != 0)
-        *(u16 *)(*(u8 **)(hero3 + 0xBF4) + 0x34) &= 0xFFF9;
-    *(s32 *)(hero3 + 0xBF4) = 0;
-    if (*(s32 *)(hero3 + 0xBFC) != 0) {
-        moby_remove(*(s32 *)(hero3 + 0xBFC));
-        *(s32 *)(hero3 + 0xBFC) = 0;
+    if (hero3->body_set != 0)
+        hero3->body_set->mode_flags &= 0xFFF9;
+    hero3->body_set = 0;
+    if (hero3->guise_moby != 0) {
+        moby_remove((s32)hero3->guise_moby);
+        hero3->guise_moby = 0;
     }
     hero_sounds_stop();
-    own_moby = *(u8 **)(hero3 + 0xBF8);
-    hero_pos = hero3 + 0x80;
-    *(u8 **)(hero3 + 0x25C0) = own_moby;
-    *(u128_t *)(own_moby + 0x10) = *(u128_t *)hero_pos;
-    *(s32 *)(*(u8 **)(hero3 + 0x25C0) + 0x9C) = 0;
-    *(float *)(hero3 + 0xC04) = 1.0f;
+    own_moby = hero3->own_moby;
+    hero_pos = &hero3->pos;
+    hero3->body_moby = own_moby;
+    *(vu0_q *)&own_moby->position = *(vu0_q *)hero_pos;
+    hero3->body_moby->ray_coll = 0;
+    hero3->anim_key_rate = 1.0f;
     hero_clear_queued_sequence();
-    if (*(u8 *)(*(u8 **)(hero3 + 0x25C0) + 0x42) != 0xFF)
-        *(s32 *)(*(u8 **)(hero3 + 0x25C0) + 0x58) = moby_anim_frame(*(u8 **)(hero3 + 0x25C0), *(u8 *)(*(u8 **)(hero3 + 0x25C0) + 0x42), *(u8 *)(*(u8 **)(hero3 + 0x25C0) + 0x40), hero_keyframe_from);
-    *(s32 *)(*(u8 **)(hero3 + 0x25C0) + 0x5C) = moby_anim_frame(*(u8 **)(hero3 + 0x25C0), *(u8 *)(*(u8 **)(hero3 + 0x25C0) + 0x43), *(u8 *)(*(u8 **)(hero3 + 0x25C0) + 0x41), hero_keyframe_to);
-    if (*(s32 *)(hero3 + 0x25C4) != 0x65 || ((mode = game_mode_current) != 2 && mode != 6))
+    if (hero3->body_moby->prev_seq != 0xFF)
+        *(s32 *)&hero3->body_moby->prev_keyframe = moby_anim_frame((u8 *)hero3->body_moby, hero3->body_moby->prev_seq, hero3->body_moby->prev_key, hero_keyframe_from);
+    *(s32 *)&hero3->body_moby->cur_keyframe = moby_anim_frame((u8 *)hero3->body_moby, hero3->body_moby->cur_seq, hero3->body_moby->cur_key, hero_keyframe_to);
+    if (hero3->state != 0x65 || ((mode = game_mode_current) != 2 && mode != 6))
         hero_change_state_holostar_clank(0, 1);
 }
 /* localdecomp:end func_L23_004CF810 */

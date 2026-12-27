@@ -2,19 +2,28 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/dnas/dnas_set_payload_length.h"
+#include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L39_004D7740 */
 u32 dnas_swap_u32(u32);
 
-typedef struct DnasPayloadLengthHeader { char pad[0x24]; u32 length; } DnasPayloadLengthHeader;
+typedef struct DnasPayloadLengthHeader {
+    /* 0x00 */ char pad[0x24];
+    /* 0x24 */ u32 length;
+} DnasPayloadLengthHeader;
 
-/* dnas_set_payload_length: Store size in the header length field in network order. */
+/* Store size in the header length field in network order. */
 void dnas_set_payload_length(DnasPayloadLengthHeader *header, u32 size) {
     header->length = dnas_swap_u32(size);
 }
 /* localdecomp:end func_L39_004D7740 */
 
 /* localdecomp:start func_L39_004D7770 */
+
+/*
+ * KEPT: `struct DnasSession` with integer fields for the two buffers. GCC 2.96 orders loads by
+ * type, so the pointer fields of the shared struct change the order of the instructions.
+ */
 typedef struct DnasBuildRequestSession {
     /* 0x00000 */ u8 pad0[0x1069C];
     /* 0x1069C */ s32 http;
@@ -28,12 +37,12 @@ extern s32 dnas_write_message_header(s32, s32, s32);
 extern s32 dnas_write_initial_request(s32);
 extern s32 dnas_write_challenge_reply(s32);
 extern s32 dnas_write_tagged_request(s32, s32);
-extern s32 func_L39_004D7700(s32, s32);
-extern s32 func_L39_004D7720(s32, s32);
+extern s32 annihilator_v5_update(s32, s32);
+extern s32 items_refill_ammo_callback(s32, s32);
 extern s32 dnas_format_http_request(s32, s32, s32);
 extern s32 dnas_random(void);
 
-/* wipe_004D7770: Overwrite the temporary buffer with pseudorandom bytes. */
+/* Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004D7770(void *buf, u32 n) {
     u8 *q = buf;
     u32 i;
@@ -43,8 +52,10 @@ static __inline__ void wipe_004D7770(void *buf, u32 n) {
     }
 }
 
-/* dnas_build_request: Build the binary request for op, request and flag and its HTTP headers.
- * Return their combined size or a negative status. */
+/*
+ * Build the binary request for op, request and flag and its HTTP headers. Return their combined
+ * size or a negative status.
+ */
 s32 dnas_build_request(s32 op, s32 request, s32 flag) {
     s32 header_size;
     s32 ret;
@@ -89,7 +100,7 @@ s32 dnas_build_request(s32 op, s32 request, s32 flag) {
         size += ret;
         break;
     case 8:
-        ret = func_L39_004D7700(cursor, request);
+        ret = annihilator_v5_update(cursor, request);
         if (ret < 0) {
             result = ret;
             goto wipe;
@@ -98,7 +109,7 @@ s32 dnas_build_request(s32 op, s32 request, s32 flag) {
         size += ret;
         break;
     case 2:
-        ret = func_L39_004D7720(cursor, request);
+        ret = items_refill_ammo_callback(cursor, request);
         if (ret < 0) {
             result = ret;
             goto wipe;
@@ -153,12 +164,13 @@ typedef struct DnasSendRequestSession {
 extern DnasSendRequestSession dnas_session_004D7B38;
 s32 dnas_build_request(s32 op, s32 arg1, s32 arg2);
 extern s32 dnas_abort_pending(void);
-extern s32 dnas_random(void);
 extern void mp_signal_sema(s32);
 extern s32 mp_poll_sema(s32);
 
-/* dnas_send_request: Connect and send the HTTP and binary request for op with the given request
- * and flag. Return the transport result or a negative status. */
+/*
+ * Connect and send the HTTP and binary request for op with the given request and flag. Return the
+ * transport result or a negative status.
+ */
 s32 dnas_send_request(s32 op, s32 request, s32 flag) {
     s32 ret;
     s32 k;
@@ -251,7 +263,7 @@ s32 dnas_send_request(s32 op, s32 request, s32 flag) {
 /* localdecomp:end func_L39_004D7B38 */
 
 /* localdecomp:start func_L39_004D8110 */
-/* dnas_header_compare: Compare length header bytes in order. Return -1, zero or 1. */
+/* Compare length header bytes in order. Return -1, zero or 1. */
 s32 dnas_header_compare(u8 *left, u8 *right, u32 length) {
     u32 i;
 
@@ -271,8 +283,6 @@ s32 dnas_header_compare(u8 *left, u8 *right, u32 length) {
 #include "dnas.h"
 
 extern void dnas_block_driver(s32, s32, s32, u32);
-extern void mp_signal_sema(s32);
-extern s32 mp_poll_sema(s32);
 
 typedef struct DnasHttpMatchSession {
     /* 0x00000 */ u8 pad0[0x106D0];
@@ -284,7 +294,7 @@ typedef struct DnasHttpMatchSession {
 extern DnasHttpMatchSession dnas_session_004D8168;
 
 /* overwrites a local with random bytes before returning (as wipe_004D7770 does) */
-/* wipe_004D8168: Overwrite the temporary buffer with pseudorandom bytes. */
+/* Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004D8168(void *buf, u32 n) {
     u8 *q = buf;
     u32 i;
@@ -294,8 +304,10 @@ static __inline__ void wipe_004D8168(void *buf, u32 n) {
     }
 }
 
-/* dnas_match_http_text: Read into buf while matching text, optionally reusing the first byte.
- * Update count and return the matched length or a negative status. */
+/*
+ * Read into buf while matching text, optionally reusing the first byte. Update count and return
+ * the matched length or a negative status.
+ */
 s32 dnas_match_http_text(u8 *buf, char *text, s32 have_first, s32 *count) {
     s32 ret = 0;
     char *cursor;
@@ -303,7 +315,7 @@ s32 dnas_match_http_text(u8 *buf, char *text, s32 have_first, s32 *count) {
     s32 len;
 
     DNAS_BEGIN(func_L39_004D8168, 0, func_L39_004BD350);
-    cursor = (char *)buf;
+    cursor = buf;
     len = 1;
     if (have_first) {
         if (*cursor != *text) {
@@ -346,9 +358,6 @@ out:
 /* localdecomp:start func_L39_004D83E0 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
-extern void mp_signal_sema(s32);
-extern s32 mp_poll_sema(s32);
 
 typedef struct DnasHttpFieldSession {
     /* 0x00000 */ u8 pad0[0x106D0];
@@ -360,7 +369,7 @@ typedef struct DnasHttpFieldSession {
 extern DnasHttpFieldSession dnas_session_004D83E0;
 
 /* overwrites a local with random bytes before returning (as wipe_004D7770 does) */
-/* wipe_004D83E0: Overwrite the temporary buffer with pseudorandom bytes. */
+/* Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004D83E0(void *buf, u32 n) {
     u8 *q = buf;
     u32 i;
@@ -370,8 +379,10 @@ static __inline__ void wipe_004D83E0(void *buf, u32 n) {
     }
 }
 
-/* dnas_read_http_field: Read into buf through a delimiter in delim, updating the header byte
- * count. Return the cursor or an error. */
+/*
+ * Read into buf through a delimiter in delim, updating the header byte count. Return the cursor or
+ * an error.
+ */
 u8 *dnas_read_http_field(u8 *buf, void *delim, s32 *count) {
     s32 ret;
     s8 *cursor;
@@ -379,7 +390,7 @@ u8 *dnas_read_http_field(u8 *buf, void *delim, s32 *count) {
     s32 i;
 
     DNAS_BEGIN(func_L39_004D83E0, 0, func_L39_004BD350);
-    cursor = (s8 *)buf;
+    cursor = buf;
     for (;;) {
         if (*count + 1 > 0x400) {
             ret = -0x6A;
@@ -409,17 +420,15 @@ out:
 /* localdecomp:start func_L39_004D8660 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
 extern void mp_strncpy(void *, void *, s32);
 extern s32 mp_strlen(void *);
 extern void mp_strncat(void *, void *, s32);
 extern long mp_strtol(void *, void *, s32);
 extern s32 dnas_match_http_text(u8 *, char *, s32, s32 *);
 extern u8 *dnas_read_http_field(u8 *, void *, s32 *);
-extern s32 dnas_random(void);
 extern u8 dnas_content_length_chars[];
 
-/* wipe_004D8660: Overwrite the temporary buffer with pseudorandom bytes. */
+/* Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004D8660(void *buf, u32 n) {
     u8 *q = buf;
     u32 i;
@@ -429,8 +438,10 @@ static __inline__ void wipe_004D8660(void *buf, u32 n) {
     }
 }
 
-/* dnas_read_http_response: Read the HTTP success line and headers into header. Set body_size
- * from Content-Length. Return header length or a negative status. */
+/*
+ * Read the HTTP success line and headers into header. Set body_size from Content-Length. Return
+ * header length or a negative status.
+ */
 s32 dnas_read_http_response(u8 *header, s32 *body_size) {
     char expected[0x100];
     s32 count = 0;
@@ -480,13 +491,13 @@ s32 dnas_read_http_response(u8 *header, s32 *body_size) {
             end += n;
         }
     }
-    cursor = (char *)dnas_read_http_field(end, dnas_content_length_chars, &count);
+    cursor = dnas_read_http_field(end, dnas_content_length_chars, &count);
     n = mp_strtol(end, 0, 10);
     *body_size = n;
     if (n > 0x8033) {
         return -0x6A;
     }
-    end = (u8 *)cursor;
+    end = cursor;
 
     DNAS_BEGIN(func_L39_004D8660, 2, func_L39_004BD350);
     part = DNAS_STRING("\r\n");
@@ -522,11 +533,9 @@ s32 dnas_read_http_response(u8 *header, s32 *body_size) {
 /* localdecomp:start func_L39_004D8BC0 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
 extern u8 dnas_header_pair[];
 
-/* dnas_check_header_pair: Compare the first two header bytes with the session pair. Return zero
- * for a match or -1. */
+/* Compare the first two header bytes with the session pair. Return zero for a match or -1. */
 s32 dnas_check_header_pair(s32 header) {
     s32 ret;
 
@@ -547,10 +556,11 @@ typedef struct {
     u16 hi : 4;
 } DnasMessageTypeBits;
 
-extern void dnas_block_driver(s32, s32, s32, u32);
 
-/* dnas_check_message_type: Compare the reply header with expected and flag. Return 1 for a
- * match, zero for an error reply or -1. */
+/*
+ * Compare the reply header with expected and flag. Return 1 for a match, zero for an error reply
+ * or -1.
+ */
 s32 dnas_check_message_type(s32 expected, s32 flag, s32 header) {
     DnasMessageTypeBits *fields = (DnasMessageTypeBits *)(header + 2);
     u8 wanted[2];
@@ -578,11 +588,9 @@ s32 dnas_check_message_type(s32 expected, s32 flag, s32 header) {
 /* localdecomp:start func_L39_004D8E10 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
 extern u8 dnas_header_token[];
 
-/* dnas_check_token: Compare the header token with the saved session token. Return zero for a
- * match or -1. */
+/* Compare the header token with the saved session token. Return zero for a match or -1. */
 s32 dnas_check_token(s32 header) {
     u8 *token = (u8 *)header + 4;
     s32 ret;
@@ -600,8 +608,16 @@ extern s32 dnas_check_message_type(s32, s32, s32);
 extern void dnas_save_token(s32);
 extern s32 dnas_check_token(s32);
 
-/* dnas_read_message_header: Validate type, flag and token in header. Set size and mark error
- * replies through is_error. Return 40 or -106. */
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ u32 unk_24;
+} DnasSetPayloadLengthHeader;
+
+
+/*
+ * Validate type, flag and token in header. Set size and mark error replies through is_error.
+ * Return 40 or -106.
+ */
 s32 dnas_read_message_header(s32 type, s32 flag, s32 *size, s32 header, s32 *is_error) {
     s32 match;
     if (dnas_check_header_pair(header) < 0) return -0x6A;
@@ -613,7 +629,7 @@ s32 dnas_read_message_header(s32 type, s32 flag, s32 *size, s32 header, s32 *is_
     } else if (dnas_check_token(header) < 0) {
         return -0x6A;
     }
-    *size = dnas_swap_u32(*(u32 *)(header + 0x24));
+    *size = dnas_swap_u32(((DnasSetPayloadLengthHeader *)header)->unk_24);
     return 0x28;
 }
 /* localdecomp:end func_L39_004D8F00 */
@@ -623,8 +639,10 @@ extern s32 dnas_request_flags[];
 s32 dnas_optional_mode(void);
 s32 dnas_save_challenge_flag(u8 *);
 s32 dnas_save_challenge(u8 *);
-/* dnas_read_challenge: Store the optional flag and challenge from data. Return the count if it
- * matches length or a negative error. */
+/*
+ * Store the optional flag and challenge from data. Return the count if it matches length or a
+ * negative error.
+ */
 s32 dnas_read_challenge(u8 *data, s32 length) {
     s32 ret = dnas_optional_mode();
     u8 *cursor = data;
@@ -646,8 +664,21 @@ extern s32 dnas_optional_mode(void);
 extern s32 dnas_reply_tag_size(u8 *);
 extern s32 dnas_reply_size(u8 *, u8 *);
 
-/* dnas_read_auth_result: Read the result and fixed trailer from buf and clear retry state.
- * Return expected bytes consumed or a negative error. */
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x106B8];
+    /* 0x106B8 */ s32 unk_106B8;
+} DnasSetPayloadLengthData;
+
+typedef struct {
+    /* 0x0000 */ u8 pad_00[0x10738];
+    /* 0x10738 */ s32 unk_10738;
+} DnasSetPayloadLengthSession;
+
+
+/*
+ * Read the result and fixed trailer from buf and clear retry state. Return expected bytes consumed
+ * or a negative error.
+ */
 s32 dnas_read_auth_result(u8 *buf, s32 expected) {
     u8 *cursor;
     u8 *tail;
@@ -666,7 +697,7 @@ s32 dnas_read_auth_result(u8 *buf, s32 expected) {
         return -0x6A;
     }
     session = dnas_session_004D9058;
-    if (*(s32 *)(session + 0x10738) >= 0) {
+    if (((DnasSetPayloadLengthSession *)session)->unk_10738 >= 0) {
         result = dnas_optional_mode();
         if (result < 0) {
             return result;
@@ -685,10 +716,10 @@ s32 dnas_read_auth_result(u8 *buf, s32 expected) {
         }
     }
     {
-        u8 *b2 = dnas_session_004D9058;
-        flags = *(s32 *)(b2 + 0x106B8);
+        DnasSetPayloadLengthData *b2 = dnas_session_004D9058;
+        flags = b2->unk_106B8;
         if (flags & 1) {
-            *(s32 *)(b2 + 0x106B8) = flags & ~1;
+            b2->unk_106B8 = flags & ~1;
         }
     }
     return total;
@@ -698,23 +729,19 @@ s32 dnas_read_auth_result(u8 *buf, s32 expected) {
 /* localdecomp:start func_L39_004D9168 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
 
-typedef struct DnasTaggedReplySession {
-    /* 0x00000 */ u8 pad0[0x10699];
-    /* 0x10699 */ u8 status;
-} DnasTaggedReplySession;
-
-extern DnasTaggedReplySession dnas_session_004D9168;
+extern struct DnasSession dnas_session_004D9168;
 s32 dnas_save_tagged_status(u8 *);
 s32 dnas_read_tag(u8 *, s32);
 s32 dnas_read_tagged_length(u8 *, s32);
 s32 dnas_read_tagged_payload(u8 *, s32);
 
-/* dnas_read_tagged_reply: Read status, tag and payload from data into reply, or set error.
- * Return length consumed or a negative status. */
+/*
+ * Read status, tag and payload from data into reply, or set error. Return length consumed or a
+ * negative status.
+ */
 s32 dnas_read_tagged_reply(u8 *data, s32 length, s32 reply, s32 *error) {
-    DnasTaggedReplySession *session;
+    struct DnasSession *session;
     u8 *cursor = data + dnas_save_tagged_status(data);
     s32 n;
     s32 result;
@@ -753,35 +780,31 @@ s32 dnas_read_tagged_reply(u8 *data, s32 length, s32 reply, s32 *error) {
 /* localdecomp:start func_L39_004D9330 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
-
-typedef struct DnasPayloadReplySession {
-    /* 0x00000 */ u8 pad0[0x1069A];
-    /* 0x1069A */ u8 status;
-} DnasPayloadReplySession;
 
 typedef struct DnasPayloadReply {
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ s32 kind;
 } DnasPayloadReply;
 
-extern DnasPayloadReplySession dnas_session_004D9330;
+extern struct DnasSession dnas_session_004D9330;
 s32 dnas_save_payload_status(u8 *);
 s32 dnas_read_payload_length(u8 *, DnasPayloadReply *);
 s32 dnas_read_payload(u8 *, DnasPayloadReply *);
 
-/* dnas_read_payload_reply: Read a typed payload from data into reply or translate its status
- * into error. Return length consumed or a negative status. */
+/*
+ * Read a typed payload from data into reply or translate its status into error. Return length
+ * consumed or a negative status.
+ */
 s32 dnas_read_payload_reply(u8 *data, s32 length, DnasPayloadReply *reply, s32 *error) {
-    DnasPayloadReplySession *session;
+    struct DnasSession *session;
     u8 *cursor = data + dnas_save_payload_status(data);
     s32 n;
     s32 result;
 
     session = &dnas_session_004D9330;
-    if (session->status >= 2) {
+    if (session->status_1069A >= 2) {
         DNAS_BEGIN(func_L39_004D9330, 0, func_L39_004BD350);
-        switch (session->status) {
+        switch (session->status_1069A) {
         case 2:
             *error = -0x2BD;
             break;
@@ -794,7 +817,7 @@ s32 dnas_read_payload_reply(u8 *data, s32 length, DnasPayloadReply *reply, s32 *
         }
         DNAS_END(func_L39_004D9330, 0, func_L39_004BD350);
     } else {
-        switch (session->status) {
+        switch (session->status_1069A) {
         case 0:
             reply->kind = 1;
             break;
@@ -816,11 +839,10 @@ s32 dnas_read_payload_reply(u8 *data, s32 length, DnasPayloadReply *reply, s32 *
 /* localdecomp:start func_L39_004D9508 */
 #include "dnas.h"
 
-extern void dnas_block_driver(s32, s32, s32, u32);
 extern u8 dnas_ack_byte;
 s32 dnas_save_ack(u8 *);
 
-/* dnas_read_ack: Read the acknowledgement from data and check length. Return one byte or -106. */
+/* Read the acknowledgement from data and check length. Return one byte or -106. */
 s32 dnas_read_ack(u8 *data, s32 length) {
     u8 *cursor = data + dnas_save_ack(data);
     s32 n;

@@ -1,23 +1,15 @@
 #include "common.h"
 #include "names/levels/shared.h"
+#include "structs/network_types.h"
 
 /* localdecomp:start func_L39_0066D888 */
-typedef struct {
-    char pad0[0x44];
-    union {
-        u8 b;
-        s32 w;
-    } team;
-    char pad48[0x50 - 0x48];
-    u8 unk50;
-} Obj;
 
 extern s32 mp_client_present(s32);
 
 /* Decides whether a type-7 control event is current: one from a different client that is present
    changes the deciding client and is accepted, one from the same client only if its sequence
    byte is newer, allowing for wrap-around. */
-s32 guber_type7_accept_event(Obj *guber, u8 sequence, u8 sender) {
+s32 guber_type7_accept_event(GuberType7GainControlView *guber, u8 sequence, u8 sender) {
     s32 accept = 0;
     s32 same_sender = 1;
 
@@ -29,9 +21,9 @@ s32 guber_type7_accept_event(Obj *guber, u8 sequence, u8 sender) {
         }
     }
     if (same_sender) {
-        if (guber->unk50 < sequence) {
+        if (guber->sequence < sequence) {
             accept = 1;
-        } else if (guber->unk50 >= 193 && sequence <= 63) {
+        } else if (guber->sequence >= 193 && sequence <= 63) {
             accept = 1;
         }
     }

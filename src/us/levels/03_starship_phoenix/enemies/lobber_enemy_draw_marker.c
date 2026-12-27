@@ -1,22 +1,32 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "vu0.h"
+#include "structs/moby.h"
 
-/* NTSC-U counterpart of func_L03_003A1600 (src/levels/03_starship_phoenix/L03_0039E470.c): 0.072 -> 0.06 */
+/*
+ * NTSC-U version of `lobber_enemy_draw_marker` in
+ * src/levels/03_starship_phoenix/enemies/lobber_enemy_approach.c. Constants changed from PAL to
+ * NTSC-U: 0.072 -> 0.06.
+ */
 /* localdecomp:start func_L03_0039FE18 */
-typedef int u128_t __attribute__((mode(TI)));
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V4_003A1600;
-typedef struct { char pad[0x2F0]; V4_003A1600 pos; char pad2[0x304 - 0x300]; float t; } LobberMarkerVars;
+typedef struct {
+    /* 0x000 */ char pad[0x2F0];
+    /* 0x2F0 */ vu0_v4 pos;
+    /* 0x300 */ char pad2[0x304 - 0x300];
+    /* 0x304 */ float t;
+} LobberMarkerVars;
 extern int world_up_axis_phoenix_us;
 __asm__(".extern D_L03_001D9C20, 16");
-int func_0038DBD8(float, int, int);
+int colour_lerp_us(float, int, int);
 void landing_marker_draw_us(void *, void *, void *, int, float);
 
 /* Draws a pulsing landing marker (landing_marker_draw) at the saved position raised 0.15, advancing
  * a 0..2 phase each frame and blending the marker colour back and forth. */
-void lobber_enemy_draw_marker_us(void *arg0) {
-    LobberMarkerVars *s = *(LobberMarkerVars **)((char *)arg0 + 0x68);
-    V4_003A1600 v;
+void lobber_enemy_draw_marker_us(struct Moby *moby) {
+    LobberMarkerVars *s = moby->pvar;
+    vu0_v4 v;
     int c[2];
     float t, f, g;
     v = s->pos;
@@ -28,7 +38,7 @@ void lobber_enemy_draw_marker_us(void *arg0) {
     }
     c[0] = 0x80802020;
     f = s->t;
-    c[1] = func_0038DBD8(f < 1.0f ? f : 2.0f - f, 0x80A0A0A0, 0x80202080);
+    c[1] = colour_lerp_us(f < 1.0f ? f : 2.0f - f, 0x80A0A0A0, 0x80202080);
     landing_marker_draw_us(&v, &world_up_axis_phoenix_us, c, 1, 1.0f);
 }
 /* localdecomp:end func_L03_0039FE18 */

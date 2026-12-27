@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_FRONT_GUI_DRAW_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_UI_FRONT_GUI_DRAW_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef clank_ring_choice_7_available
 #define clank_ring_choice_7_available D_001D9EBC_003B3510
 #undef gui_manager

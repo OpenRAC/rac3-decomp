@@ -3,7 +3,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
-#include "names/levels/shared.h"
+#include "structs/mp_match.h"
+#include "structs/globals_network.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_0069AEF0 */
 typedef struct {
@@ -19,9 +22,6 @@ typedef struct {
     s32 reservedB;
 } CreateListing;
 
-typedef struct {
-    u8 pad[0x1E0];
-} CreateSettings;
 
 typedef struct CreateWidget CreateWidget;
 typedef struct {
@@ -54,12 +54,12 @@ typedef struct {
     u8 pad2B0[4];
     s32 noVehicles;
     s32 teams;
-    s32 option22;
+    s32 playerNames;
     s32 style;
-    s32 option25;
-    s32 option28;
-    s32 option27;
-    s32 names;
+    s32 baseDefenses;
+    s32 unlimitedAmmo;
+    s32 spawnWithWeapons;
+    s32 chargeBoots;
     u8 weapons[8];
     s32 timeLimit;
     s32 killLimit;
@@ -74,20 +74,6 @@ typedef struct {
     u8 settings[1];
 } CreateScreen;
 
-typedef struct {
-    u8 pad0[0x28];
-    s32 cityCode;
-} CreateCityCodeData;
-
-typedef struct {
-    u8 pad0[0x30];
-    CreateCityCodeData *account;
-    u8 pad34[4];
-    s32 *clan;
-    s32 game;
-    u8 pad40[0xC];
-    s32 *channels;
-} CreateAccountData;
 
 typedef struct {
     u8 pad0[0x2AC];
@@ -96,43 +82,10 @@ typedef struct {
     u8 rematch;
 } CreateStaging;
 
-typedef struct {
-    u8 pad0[0xE8];
-    CreateStaging *staging;
-    u8 padEC[0x284 - 0xEC];
-    s32 nextScreen;
-} CreateMenuStack;
 
-typedef struct {
-    u8 pad0[0xD0];
-    s16 teams[1];
-} CreateTeamTable;
-
-extern CreateAccountData *mp_lobby_context;
-extern CreateMenuStack *mp_menu_manager;
-typedef struct {
-    CreateTeamTable *match;
-    u8 pad4[4];
-    u8 vehicleA;
-    u8 vehicleB;
-    u8 vehicleC;
-    u8 vehicleD;
-    u8 padC[3];
-    u8 nodes;
-    u8 mapFlag;
-    u8 pad11[3];
-    u8 option25;
-    u8 pad15;
-    u8 style;
-    u8 killLimit;
-    u8 captureLimit;
-    u8 weaponMask;
-    u8 names;
-    u8 option28;
-    u8 option27;
-    u8 teamPlay;
-} CreateOptions;
-extern CreateOptions mp_match_settings_ptr __attribute__((section(".sdata")));
+extern struct MpLobbyContext *mp_lobby_context;
+extern struct MpMenuManager *mp_menu_manager;
+extern struct MpMatchSettingsPtr mp_match_settings_ptr __attribute__((section(".sdata")));
 extern s32 *mp_local_player_count;
 extern char mp_hex8_format[];
 extern char mp_hex8_pair_format[];
@@ -143,13 +96,7 @@ extern char mp_rematch_count_format[];
 extern char D_L39_00248270[];
 extern char mp_guest_name_truncated_format[];
 
-typedef struct {
-    u8 pad0[0xAA];
-    u8 splitScreen;
-    u8 padAB[0x17C - 0xAB];
-    s32 gameFlag;
-} CreateSplitScreenData;
-extern CreateSplitScreenData mp_network_state;
+extern struct MpNetworkState mp_network_state;
 
 extern s32 medius_get_application_id(void);
 extern s32 mp_sscanf(char *, char *, ...);
@@ -170,8 +117,10 @@ extern s32 mp_game_create(s32, void *, s32, s32);
 extern s32 mp_channel_join_game_chat(s32 *, s32 *);
 extern void mp_room_slot_update(s32, s32, char *, s32, s32, s32, s32);
 
-/* mp_create_submit: (screen) Pack the listing and join the clan channel if needed. Return
- * success after hosting and adding local guests. Leave the temporary channel on failure. */
+/*
+ * Pack the listing and join the clan channel if needed. Return success after hosting and adding
+ * local guests. Leave the temporary channel on failure.
+ */
 s32 mp_create_submit(CreateScreen *screen) {
     CreateListing listing;
     CreateSettings settings;
@@ -187,7 +136,7 @@ s32 mp_create_submit(CreateScreen *screen) {
     s32 cityCode;
     s32 mode;
     s32 ok;
-    CreateMenuStack *manager;
+    struct MpMenuManager *manager;
     s32 i;
     u8 *channel;
     u8 weaponMask;
@@ -199,7 +148,7 @@ s32 mp_create_submit(CreateScreen *screen) {
     s32 challenge, opponent;
     s32 appId;
 
-    game = mp_lobby_context->game;
+    game = (s32)mp_lobby_context->games;
     appId = medius_get_application_id();
     listing.maxPlayers = 8;
     listing.applicationId = appId;
@@ -218,8 +167,8 @@ s32 mp_create_submit(CreateScreen *screen) {
     maxPlayers = screen->capacity->methods->getNumber(screen->capacity);
     mapNumber = screen->map->methods->getSelection(screen->map) + 1;
     localPlayers = screen->localPlayers->methods->getNumber(screen->localPlayers);
-    cityCode = mp_lobby_context->account->cityCode;
-    channels = mp_lobby_context->channels;
+    cityCode = mp_lobby_context->account->location;
+    channels = (s32 *)mp_lobby_context->channels;
     worldId = *channels;
     if (screen->source == 1) {
         channel = mp_channel_get_info(channels, worldId);
@@ -262,7 +211,7 @@ s32 mp_create_submit(CreateScreen *screen) {
             mode = mp_game_settings_get(screen->settings, 0xC);
         }
     }
-    mp_network_state.gameFlag = 0;
+    mp_network_state.game_flag = 0;
     listing.reservedA = screen->reservedA->methods->getNumber(screen->reservedA);
     listing.reservedB = screen->reservedB->methods->getNumber(screen->reservedB);
     if (mode == 2) {
@@ -284,37 +233,37 @@ s32 mp_create_submit(CreateScreen *screen) {
         listing.password[0] = 0;
     }
     if (mapNumber >= 7) {
-        mp_match_settings_ptr.mapFlag = 0;
+        mp_match_settings_ptr.options.base_structures = 0;
     }
     /* The match pointer is followed by option bytes starting at `mp_match_option_bytes`. */
-    mp_match_settings_ptr.nodes = screen->nodes;
+    mp_match_settings_ptr.options.nodes = screen->nodes;
     screen->teams = screen->source == 3 ? 1 : screen->teams;
     if (screen->noVehicles == 0) {
-        mp_match_settings_ptr.vehicleA = 1;
-        mp_match_settings_ptr.vehicleB = 1;
-        mp_match_settings_ptr.vehicleC = 1;
-        mp_match_settings_ptr.vehicleD = 1;
+        mp_match_settings_ptr.options.vehicles[0] = 1;
+        mp_match_settings_ptr.options.vehicles[1] = 1;
+        mp_match_settings_ptr.options.vehicles[2] = 1;
+        mp_match_settings_ptr.options.vehicles[3] = 1;
     } else {
-        mp_match_settings_ptr.vehicleA = 0;
-        mp_match_settings_ptr.vehicleB = 0;
-        mp_match_settings_ptr.vehicleC = 0;
-        mp_match_settings_ptr.vehicleD = 0;
+        mp_match_settings_ptr.options.vehicles[0] = 0;
+        mp_match_settings_ptr.options.vehicles[1] = 0;
+        mp_match_settings_ptr.options.vehicles[2] = 0;
+        mp_match_settings_ptr.options.vehicles[3] = 0;
     }
-    mp_match_settings_ptr.style = 0;
+    mp_match_settings_ptr.options.variant = 0;
     if (screen->style == 1) {
-        mp_match_settings_ptr.style = 1;
+        mp_match_settings_ptr.options.variant = 1;
     }
-    mp_match_settings_ptr.killLimit = screen->killLimit;
-    mp_match_settings_ptr.captureLimit = screen->captureLimit;
+    mp_match_settings_ptr.options.frag_limit = screen->killLimit;
+    mp_match_settings_ptr.options.capture_limit = screen->captureLimit;
     if (screen->mode == 2) {
-        mp_match_settings_ptr.option25 = 0;
+        mp_match_settings_ptr.options.base_defenses = 0;
     } else {
-        mp_match_settings_ptr.option25 = screen->option25;
+        mp_match_settings_ptr.options.base_defenses = screen->baseDefenses;
     }
-    mp_match_settings_ptr.names = screen->names;
-    mp_match_settings_ptr.option28 = screen->option28;
-    mp_match_settings_ptr.option27 = screen->option27;
-    mp_match_settings_ptr.teamPlay = screen->teams == 1;
+    mp_match_settings_ptr.options.charge_boots = screen->chargeBoots;
+    mp_match_settings_ptr.options.unlimited_ammo = screen->unlimitedAmmo;
+    mp_match_settings_ptr.options.spawn_with_weapons = screen->spawnWithWeapons;
+    mp_match_settings_ptr.options.team_play = screen->teams == 1;
     weaponMask = 0;
     {
         s32 bit;
@@ -324,7 +273,7 @@ s32 mp_create_submit(CreateScreen *screen) {
             }
         }
     }
-    mp_match_settings_ptr.weaponMask = weaponMask;
+    mp_match_settings_ptr.options.weapon_mask = weaponMask;
     ok = 1;
     mp_game_settings_set(&settings, 1, maxPlayers);
     mp_game_settings_set(&settings, 0x10, mapNumber);
@@ -332,14 +281,14 @@ s32 mp_create_submit(CreateScreen *screen) {
     mp_game_settings_set(&settings, 0x11, screen->mode);
     mp_game_settings_set(&settings, 0x14, screen->teams);
     mp_game_settings_set(&settings, 0x15, screen->killLimit / 5);
-    mp_game_settings_set(&settings, 0x16, screen->option22);
+    mp_game_settings_set(&settings, 0x16, screen->playerNames);
     mp_game_settings_set(&settings, 0x18, screen->style);
     mp_game_settings_set(&settings, 0x17, screen->captureLimit);
     mp_game_settings_set(&settings, 0x17, screen->captureLimit);
-    mp_game_settings_set(&settings, 0x19, screen->option25);
-    mp_game_settings_set(&settings, 0x1A, screen->names);
-    mp_game_settings_set(&settings, 0x1B, screen->option27);
-    mp_game_settings_set(&settings, 0x1C, screen->option28);
+    mp_game_settings_set(&settings, 0x19, screen->baseDefenses);
+    mp_game_settings_set(&settings, 0x1A, screen->chargeBoots);
+    mp_game_settings_set(&settings, 0x1B, screen->spawnWithWeapons);
+    mp_game_settings_set(&settings, 0x1C, screen->unlimitedAmmo);
     mp_game_settings_set(&settings, 0x13, screen->noVehicles);
     /* Each bit in the listing means that weapon is unavailable. */
     mp_game_settings_set(&settings, 4, screen->weapons[0] ? 0 : ok);
@@ -357,31 +306,31 @@ s32 mp_create_submit(CreateScreen *screen) {
         mp_game_settings_set(&settings, 0xC, ruleSet);
         mp_game_settings_set(&settings, 0xD, firstId);
         mp_game_settings_set(&settings, 0xE, secondId);
-        mp_menu_manager->staging->rematch = 1;
+        ((CreateStaging *)mp_menu_manager->screens[33])->rematch = 1;
     } else {
         switch (mode) {
         case 0:
             mp_game_settings_set(&settings, 0xD, cityCode);
             break;
         case 1:
-            clan = mp_lobby_context->clan;
+            clan = (s32 *)mp_lobby_context->clan;
             mp_clan_refresh(clan, 0);
             if (*clan == -1) {
                 manager = mp_menu_manager;
                 mp_menu_message_box(manager, text_get(0x116F), mp_create_empty_text, 4, 0.6f, 0);
-                mp_menu_manager->nextScreen = 0x19;
+                mp_menu_manager->goto_id = 0x19;
             } else {
                 mp_game_settings_set(&settings, 0xD, *clan);
             }
             break;
         case 2:
-            clan = mp_lobby_context->clan;
+            clan = (s32 *)mp_lobby_context->clan;
             mp_clan_refresh(clan, 0);
             clanId = *clan;
             if (clanId == -1) {
                 manager = mp_menu_manager;
                 mp_menu_message_box(manager, text_get(0x116F), mp_create_empty_text, 4, 0.6f, 0);
-                mp_menu_manager->nextScreen = 0x19;
+                mp_menu_manager->goto_id = 0x19;
             } else if (clanId < screen->otherClanId) {
                 mp_game_settings_set(&settings, 0xD, clanId);
                 mp_game_settings_set(&settings, 0xE, screen->otherClanId);
@@ -391,7 +340,7 @@ s32 mp_create_submit(CreateScreen *screen) {
             }
             challenge = screen->challenge;
             opponent = screen->opponent;
-            staging = mp_menu_manager->staging;
+            staging = mp_menu_manager->screens[33];
             staging->challenge = challenge;
             staging->opponent = opponent;
             break;
@@ -399,31 +348,31 @@ s32 mp_create_submit(CreateScreen *screen) {
     }
     mp_game_settings_set(&settings, 0xC, mode);
     ok = 1;
-    mp_game_settings_set(&settings, 2, *mp_lobby_context->channels);
+    mp_game_settings_set(&settings, 2, *(s32 *)mp_lobby_context->channels);
     mp_game_settings_pack(&settings, &listing);
     if (screen->source == 3) {
         firstClan = mp_game_settings_get(&settings, 0xD);
         secondClan = mp_game_settings_get(&settings, 0xE);
-        ok = mp_channel_join_challenge(mp_lobby_context->channels, firstClan, secondClan, &joinResult);
+        ok = mp_channel_join_challenge((s32 *)mp_lobby_context->channels, firstClan, secondClan, &joinResult);
     }
     if (ok) {
         ok = mp_game_create(game, &listing, localPlayers, 0);
         if (!ok) {
             if (screen->source == 3) {
-                mp_channel_join_game_chat(mp_lobby_context->channels, &leaveResult);
+                mp_channel_join_game_chat((s32 *)mp_lobby_context->channels, &leaveResult);
             }
         } else {
             for (i = 1; i < localPlayers; i++) {
-                char *hostName = (char *)mp_lobby_context->account + 4;
+                char *hostName = mp_lobby_context->account->unk_04;
                 if (mp_strlen(hostName) < 10) {
                     mp_sprintf(guestName, D_L39_00248270, hostName, i + 1);
                 } else {
                     mp_sprintf(guestName, mp_guest_name_truncated_format, hostName, i + 1);
                 }
-                mp_room_slot_update(game, i, guestName, 0, mp_match_settings_ptr.match->teams[i], 0, 0);
+                mp_room_slot_update(game, i, guestName, 0, mp_match_settings_ptr.settings->teams[i], 0, 0);
             }
             *mp_local_player_count = localPlayers;
-            mp_network_state.splitScreen = localPlayers >= 2;
+            mp_network_state.split_screen = localPlayers >= 2;
             net_request_player_report();
         }
     }

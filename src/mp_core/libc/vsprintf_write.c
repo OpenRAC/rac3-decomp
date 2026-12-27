@@ -1,48 +1,24 @@
 #include "common.h"
+#include "structs/mp_libc_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void stdio_make_buffer();
-typedef struct {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    s16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    s32 lineSize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-} StdioWriteFile;
 extern s32 stdio_prepare_write(StdioWriteFile *);
 extern void stdio_make_buffer(void *);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00125C58 */
-typedef struct { u8 *current; s32 available; s32 writeSpace; s16 flags; s16 descriptor; u8 *buffer; s32 size; s32 lineSize; void *cookie; void *read; void *write; void *seek; void *close; u8 pad[0x24]; void *context; } OutputStream_118838;
 typedef char *va_list_00125C58;
-extern s32 func_00123540_00125C58(OutputStream_118838 *, const char *, va_list_00125C58);
+extern s32 func_00123540_00125C58(OutputStream *, const char *, va_list_00125C58);
 extern s32 func_00123540_00125C58();
 extern void *mp_libc_context[];
-typedef struct {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    s16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    u8 pad18[0x54 - 0x18];
-    void *context;
-} StdioStringFile;
 
 /* vsprintf: Format arguments into destination with no practical size limit. Terminate the
  * string and return the count or a negative error. */
 s32 func_00125C58(u8 *destination, s32 format, s32 arguments)
 {
     extern s32 func_00123540_00125C58();
-    StdioStringFile stream;
+    StringOutputStream stream;
     s32 count;
 
     stream.flags = 0x208;
@@ -61,8 +37,10 @@ LINKER_REMNANT("asm/mp_core/remnants", func_00125CB0);
 extern s32 mp_system_errno[];
 extern s32 console_write();
 
-/* write_r: Write bytes from buffer to descriptor. Return the count or -1 and transfer any
- * system error into context. */
+/*
+ * Write bytes from buffer to descriptor. Return the count or -1 and transfer any system error into
+ * context.
+ */
 long write_r(void *context, s32 descriptor, void *buffer, s32 bytes)
 {
     long result;
@@ -76,38 +54,7 @@ long write_r(void *context, s32 descriptor, void *buffer, s32 bytes)
 /* localdecomp:end write_r */
 
 /* localdecomp:start stdio_prepare_write */
-extern void *mp_libc_context[];
-typedef struct StdioCleanupContext {
-    u8 pad0[0x38];
-    void *cleanup;
-} StdioCleanupContext;
 extern void stdio_init(void *);
-typedef struct {
-    u8 pad0[0x3C];
-    void *cleanup;
-} StdioCleanupReent;
-typedef struct {
-    u8 *current;
-    s32 available;
-    s32 writeSpace;
-    u16 flags;
-    s16 descriptor;
-    u8 *buffer;
-    s32 size;
-    s32 lineSize;
-    void *cookie;
-    void *read;
-    void *write;
-    void *seek;
-    void *close;
-    u8 pad30[0x40 - 0x30];
-    u8 ungetStorage[3];
-    u8 singleByte[1];
-    u8 pad44[0x4C - 0x44];
-    s32 blockSize;
-    s32 offset;
-    StdioCleanupReent *context;
-} BufferFile_119390;
 extern void free_r();
 
 typedef struct StdioInitReent {
@@ -131,9 +78,10 @@ typedef struct StdioPushbackFile {
     StdioInitReent *context;
 } StdioPushbackFile;
 
-/* stdio_prepare_write: Switch output to writing, discard pushback and allocate a buffer if
- * necessary. Set the available space according to buffering mode. Return zero or -1 if
- * writing is disallowed. */
+/*
+ * Switch output to writing, discard pushback and allocate a buffer if necessary. Set the available
+ * space according to buffering mode. Return zero or -1 if writing is disallowed.
+ */
 s32 stdio_prepare_write(StdioWriteFile *output) {
     StdioPushbackFile *stream = (StdioPushbackFile *)output;
 
@@ -142,7 +90,7 @@ s32 stdio_prepare_write(StdioWriteFile *output) {
     }
     do {
         if (stream->context->initialized == 0) {
-            stdio_init((StdioCleanupContext *)stream->context);
+            stdio_init(stream->context);
         }
     } while (0);
     if ((stream->flags & 8) == 0) {
@@ -163,7 +111,7 @@ s32 stdio_prepare_write(StdioWriteFile *output) {
         stream->flags |= 8;
     }
     if (stream->buffer == 0) {
-        stdio_make_buffer((BufferFile_119390 *)stream);
+        stdio_make_buffer(stream);
     }
     if (stream->flags & 1) {
         stream->writeSpace = 0;

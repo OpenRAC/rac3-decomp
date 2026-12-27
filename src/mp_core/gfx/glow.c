@@ -1,9 +1,6 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern s32 (*net_app_handlers[16])(void *, s32, s32, void *);
-extern void (*mp_pre_draw_callbacks[])(s32);
-extern void (*mp_post_draw_callbacks[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_init_glow_packets */
@@ -17,8 +14,9 @@ __asm__(".extern mp_glow_first_buffer, 4");
 extern s32 mp_glow_small_buffer, mp_glow_source_frame, mp_glow_capture_base, mp_glow_first_buffer;
 extern s32 mp_effect_vram_end, D_00241494, mp_glow_second_buffer, mp_screen_effects_ready;
 extern s32 mp_draw_frame_base[];
-/* mp_init_glow_packets: Reserve VRAM for filtered scene copies. Build both glow passes and mark
-   them ready in bit zero. */
+/*
+ * Reserve VRAM for filtered scene copies. Build both glow passes and mark them ready in bit zero.
+ */
 void mp_init_glow_packets(void) {
     s32 cursor, capture, firstBuffer, secondBuffer;
     mp_glow_small_buffer = 0x3FA000;
@@ -58,8 +56,10 @@ extern void mp_filter_texture_256(s32, s32, s32);
 extern void mp_filter_texture_128(s32, s32, s32);
 extern void mp_filter_texture_64(s32, s32, s32);
 extern void mp_blend_four_samples(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-/* mp_build_glow_capture: Build the scene capture chain. Reduce the picture through 256, 128 and
-   64 pixel targets and combine four shifted samples at the smallest size. */
+/*
+ * Build the scene capture chain. Reduce the picture through 256, 128 and 64 pixel targets and
+ * combine four shifted samples at the smallest size.
+ */
 void mp_build_glow_capture(void) {
     long *start = (long *)mp_glow_capture_packet;
     long *cursor;
@@ -104,7 +104,7 @@ void mp_build_glow_capture(void) {
     } else {
         heightLog2 = 0x1E - plzcw_asm(dimension);
     }
-    *cursor++ = ((long)mp_glow_source_frame_00291838 >> 8) | (((long)mp_effect_width >> 6) << 14) | ((long)widthLog2 << 26) | ((long)heightLog2 << 30) | 0x400000000UL;
+    *cursor++ = (mp_glow_source_frame_00291838 >> 8) | (((long)mp_effect_width >> 6) << 14) | ((long)widthLog2 << 26) | ((long)heightLog2 << 30) | 0x400000000UL;
     *cursor++ = 7;
     *cursor++ = (mp_glow_capture_base_00291838 >> 13) | 0x40000;
     *cursor++ = 0x4D;
@@ -154,11 +154,9 @@ void mp_build_glow_capture(void) {
 __asm__(".extern mp_glow_alpha, 4");
 extern s32 mp_glow_small_buffer_00291F50, mp_glow_second_buffer, mp_glow_first_buffer_00291F50, mp_glow_alpha, mp_glow_composite_bytes;
 extern u8 mp_glow_composite_packet[];
-extern void mp_scale_texture(u8 **, s32, s32, s32, s32, s32, s32);
 extern void mp_filter_texture_256();
 extern void mp_composite_screen_texture(u8 **, s32, s32, s32, s32, s32, s32);
-/* mp_build_glow_composite: Build the return pass that enlarges the 64-pixel capture, filters it
-   and adds it to the frame. */
+/* Build the return pass that enlarges the 64-pixel capture, filters it and adds it to the frame. */
 void mp_build_glow_composite(void) {
     u8 *cursor = mp_glow_composite_packet;
     mp_scale_texture(&cursor, mp_glow_small_buffer_00291F50, 0x40, 0x40, mp_glow_second_buffer, 0x80, 0x80);
@@ -174,9 +172,7 @@ extern s32 mp_glow_capture_bytes;
 extern u32 *mp_packet_cursor;
 __asm__(".extern mp_effect_reserved_vram, 4");
 extern s32 mp_effect_reserved_vram;
-extern s32 mp_glow_capture_packet[];
-/* mp_queue_glow_capture: Reserve texture space and append a DMA reference to the prepared glow
-   capture packet. */
+/* Reserve texture space and append a DMA reference to the prepared glow capture packet. */
 void mp_queue_glow_capture(void) {
     mp_effect_reserved_vram = 0x6000;
     mp_packet_cursor[0] = (mp_glow_capture_bytes >> 4) | 0x30000000;
@@ -190,12 +186,8 @@ void mp_queue_glow_capture(void) {
 /* localdecomp:start mp_queue_glow_composite */
 __asm__(".extern mp_effect_reserved_vram, 4");
 __asm__(".extern mp_effect_reserved_vram, 4");
-extern u32 *mp_packet_cursor;
 extern s32 mp_glow_composite_bytes;
-extern u8 mp_glow_composite_packet[];
-extern s32 mp_effect_reserved_vram;
-/* mp_queue_glow_composite: Append the glow composite packet and release the temporary texture
-   reservation. */
+/* Append the glow composite packet and release the temporary texture reservation. */
 void mp_queue_glow_composite(void) {
     mp_packet_cursor[0] = (mp_glow_composite_bytes >> 4) | 0x30000000;
     mp_packet_cursor[1] = (u32)mp_glow_composite_packet;

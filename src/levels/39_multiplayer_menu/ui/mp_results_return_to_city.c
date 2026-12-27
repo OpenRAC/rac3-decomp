@@ -4,6 +4,9 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_results_return_to_city.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/globals_ui.h"
+#include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_006A7928 */
 __asm__(".extern D_L39_0024D760, 16");
@@ -17,8 +20,7 @@ extern void mp_game_leave(s32);
 extern void mp_channel_join(s32, s32, s32);
 extern void mp_city_set_channel(s32, s32);
 
-/* mp_results_return_to_city: Leave the game and rejoin the saved channel before opening the
- * city lobby. */
+/* Leave the game and rejoin the saved channel before opening the city lobby. */
 void mp_results_return_to_city(void)
 {
     s32 city;
@@ -60,34 +62,18 @@ typedef struct {
     u8 pad0[0x110];
     ResultsWidget *items[0x42];
 } ResultsScreen;
-typedef struct {
-    f32 x, y, width, height;
-    u32 color;
-} ResultsPanel;
-typedef struct {
-    s32 count;
-    f32 x, y, height, width;
-    u32 color;
-} ResultsBars;
 extern u8 mp_player_settings[];
-extern ResultsPanel mp_results_title_panel, mp_results_summary_panel, mp_results_caption_panel, mp_results_map_panel, mp_results_scores_panel;
-extern ResultsBars mp_results_heading_bars, mp_results_row_bars, mp_results_lower_bars;
+extern struct MpResultsScoresPanel mp_results_title_panel, mp_results_summary_panel, mp_results_caption_panel, mp_results_map_panel, mp_results_scores_panel;
+extern struct MpResultsLowerBars mp_results_heading_bars, mp_results_row_bars, mp_results_lower_bars;
 extern f32 mp_results_title_bounds[], mp_results_winner_bounds[], mp_results_time_bounds[], mp_results_caption_bounds[], mp_results_map_image_bounds[];
-typedef struct {
-    f32 x, y;
-    f32 xs[5];
-    f32 ys[5];
-    f32 dy;
-} ResultsLayout;
-extern ResultsLayout mp_results_heading_layout, mp_results_team_layout;
-extern const ResultsLayout mp_results_row_layout;
+extern struct MpResultsRowLayout mp_results_heading_layout, mp_results_team_layout;
+extern const struct MpResultsRowLayout mp_results_row_layout;
 extern f32 mp_results_marker_bounds[];
 extern void mp_menu_scroll_arrow_set(void *, s32, f32, f32, f32, f32, u32);
 extern void mp_menu_row_bars_set(void *, s32, s32, f32, f32, f32, f32, u32);
 
-/* mp_results_layout: (page) Position headings, team bars and the five cells in each results
- * row. */
-void mp_results_layout(void *page)
+/* Position headings, team bars and the five cells in each results row. */
+void mp_results_layout(struct MpResultsPage *page)
 {
     ResultsScreen *screen = page;
     s32 i, j, column;
@@ -131,26 +117,26 @@ void mp_results_layout(void *page)
         if (mp_player_settings[0xB7] == 3) {
             {
                 ResultsWidget *item = screen->items[0x15 + i];
-                f32 x = mp_results_team_layout.xs[i];
+                f32 x = mp_results_team_layout.unk_08[i];
                 f32 y = mp_results_team_layout.x;
                 item->methods->setPosition(item, x, y);
             }
             {
                 ResultsWidget *item = screen->items[0x15 + i];
-                f32 x = mp_results_team_layout.ys[i];
+                f32 x = mp_results_team_layout.unk_1C[i];
                 f32 y = mp_results_team_layout.y;
                 item->methods->setScale(item, x, y);
             }
         } else {
             {
                 ResultsWidget *item = screen->items[0x15 + i];
-                f32 x = mp_results_heading_layout.xs[i];
+                f32 x = mp_results_heading_layout.unk_08[i];
                 f32 y = mp_results_heading_layout.x;
                 item->methods->setPosition(item, x, y);
             }
             {
                 ResultsWidget *item = screen->items[0x15 + i];
-                f32 x = mp_results_heading_layout.ys[i];
+                f32 x = mp_results_heading_layout.unk_1C[i];
                 f32 y = mp_results_heading_layout.y;
                 item->methods->setScale(item, x, y);
             }
@@ -178,8 +164,8 @@ void mp_results_layout(void *page)
                 screen->items[0x1A + j * 5]->methods->setWidth(screen->items[0x1A + j * 5], 0.2f);
                 screen->items[0x1A + j * 5]->methods->setTextOffset(screen->items[0x1A + j * 5], 1, 0.2f, 0.0f);
             }
-            screen->items[0x1A + j * 5 + i]->methods->setPosition(screen->items[0x1A + j * 5 + i], mp_results_row_layout.xs[i], mp_results_row_layout.x + mp_results_row_layout.dy * (f32)j);
-            screen->items[0x1A + j * 5 + i]->methods->setScale(screen->items[0x1A + j * 5 + i], mp_results_row_layout.ys[i], mp_results_row_layout.y);
+            screen->items[0x1A + j * 5 + i]->methods->setPosition(screen->items[0x1A + j * 5 + i], mp_results_row_layout.unk_08[i], mp_results_row_layout.x + mp_results_row_layout.unk_30 * (f32)j);
+            screen->items[0x1A + j * 5 + i]->methods->setScale(screen->items[0x1A + j * 5 + i], mp_results_row_layout.unk_1C[i], mp_results_row_layout.y);
             screen->items[0x1A + j * 5 + i]->methods->setFont(screen->items[0x1A + j * 5 + i], 1);
             screen->items[0x1A + j * 5 + i]->methods->setFlags(screen->items[0x1A + j * 5 + i], 0x40, 1);
             screen->items[0x1A + j * 5 + i]->methods->setAlignment(screen->items[0x1A + j * 5 + i], 1, 3);
@@ -211,8 +197,6 @@ typedef struct {
     u8 pad475[3];
     s32 rematchWorld;
 } ResultsRematchButtonData;
-extern s32 mp_network_state[];
-extern s32 **mp_lobby_context;
 extern f32 mp_results_rematch_bounds[];
 extern u8 mp_results_empty_text[];
 extern void mp_menu_set_footer_left(void *, void *);
@@ -220,8 +204,7 @@ extern void *text_get(s32);
 extern void mp_menu_select_item(void *, s32, s32);
 extern void mp_menu_highlight_set(void *, s32, f32, f32, s32, s32, f32, f32, f32, f32);
 
-/* mp_results_rematch_prompt: (page) Update the footer and highlight according to host status
- * and pending rematch offers. */
+/* Update the footer and highlight according to host status and pending rematch offers. */
 void mp_results_rematch_prompt(void *page)
 {
     ResultsRematchButtonData *screen = page;
@@ -303,13 +286,9 @@ typedef struct {
     s32 displayState;
 } ResultsScreen13;
 typedef struct {
-    s16 kills;
-    s16 deaths;
-} ResultsCombat;
-typedef struct {
     u8 pad0[0x120];
     s32 teams[8];
-    ResultsCombat stats[8];
+    struct MpResultsBlockCombat stats[8];
     u8 modeStat[8];
     u8 pad168[8];
     u8 captures[8];
@@ -332,14 +311,8 @@ extern ResultsTeamsData mp_results_block;
 extern u8 mp_menu_language_index[];
 __asm__(".extern D_L39_00240400, 16");
 extern s32 mp_previous_level_mp;
-typedef struct {
-    u8 pad0[0xE0];
-    s16 clientIds[8];
-    u8 padF0[0x150 - 0xF0];
-    s32 accountIds[8];
-} ResultsClientIdsData;
-extern ResultsClientIdsData *mp_match_settings_ptr;
-extern ResultsClientIdsData *mp_match_settings_ptr_006A83B8;
+extern struct MpMatchSettings *mp_match_settings_ptr;
+extern struct MpMatchSettings *mp_match_settings_ptr_006A83B8;
 extern s32 **mp_lobby_context_006A83B8;
 __asm__(".extern D_L39_002488C0_006A83B8, 4");
 extern char mp_results_empty_text_006A83B8[] __attribute__((section(".sdata")));
@@ -362,9 +335,8 @@ extern u32 team_color_rgba(s32);
 extern u8 *mp_clan_find_by_id(void *, s32, s32);
 extern s32 func_001321C8(f32);
 
-/* mp_results_populate: (page) Sort the players and display the winner, elapsed time, team
- * colors and mode-specific scores. */
-void mp_results_populate(void *page)
+/* Sort the players and display the winner, elapsed time, team colors and mode-specific scores. */
+void mp_results_populate(struct MpResultsPage *page)
 {
     ResultsScreen13 *screen = page;
     u8 label[0x20];
@@ -390,7 +362,7 @@ void mp_results_populate(void *page)
     ruleSet = mp_results_block.ruleSet;
     localSlot = -1;
     for (slot = 0; slot < 8; slot++) {
-        if (mp_match_settings_ptr->clientIds[slot] == mp_network_state[2]) {
+        if (mp_match_settings_ptr->clients[slot] == mp_network_state[2]) {
             localSlot = slot;
             break;
         }
@@ -404,7 +376,7 @@ void mp_results_populate(void *page)
     }
 
     if (mp_network_state[0x174 / 4] == 0) {
-        mp_clan_refresh((void *)mp_lobby_context[0x38 / 4], 0);
+        mp_clan_refresh(mp_lobby_context[0x38 / 4], 0);
         mp_strcpy(label, (u8 *)mp_network_state + 0xBE);
         j = 0x11;
         while (label[j] == ' ') {
@@ -430,8 +402,8 @@ void mp_results_populate(void *page)
             if (account == 0 || account->clanId < 0) {
                 title = (char *)mp_team_name_get(mp_results_block.winningTeam);
             } else {
-                u8 *clan = mp_clan_find_by_id((void *)mp_lobby_context_006A83B8[0x38 / 4],
-                                          mp_match_settings_ptr_006A83B8->accountIds[player], account->clanId);
+                u8 *clan = mp_clan_find_by_id(mp_lobby_context_006A83B8[0x38 / 4],
+                                          mp_match_settings_ptr_006A83B8->account_ids[player], account->clanId);
                 if (clan != 0) {
                     mp_strcpy(label, clan + 0x20);
                     goto done;
@@ -494,8 +466,8 @@ void mp_results_populate(void *page)
         title = text_get(0x1765);
         screen->items[0x19]->methods->setEditText(screen->items[0x19], title);
     } else if (screen->mode == 2) {
-        screen->items[0x18]->methods->setEditText(screen->items[0x18], (char *)mp_results_empty_text);
-        screen->items[0x19]->methods->setEditText(screen->items[0x19], (char *)mp_results_empty_text);
+        screen->items[0x18]->methods->setEditText(screen->items[0x18], mp_results_empty_text);
+        screen->items[0x19]->methods->setEditText(screen->items[0x19], mp_results_empty_text);
     } else if (screen->mode == 0) {
         screen->items[0x18]->methods->setEditText(screen->items[0x18], text_get(0xF37));
         screen->items[0x19]->methods->setEditText(screen->items[0x19], text_get(0x133D));

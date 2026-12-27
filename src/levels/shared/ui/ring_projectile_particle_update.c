@@ -1,18 +1,13 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/ui_types.h"
 
 /* localdecomp:start func_L03_003B6370 */
 typedef struct {
     f32 x, y, z, w;
 } __attribute__((aligned(16))) V4_003B6370;
 
-typedef struct {
-    u8 pad0[0x24];
-    s32 kind;
-    u8 pad28[0x18];
-    f32 size;
-} RingProjectileParticleVarsUs;
 
 typedef struct {
     u8 pad0[0x10];
@@ -23,7 +18,7 @@ typedef struct {
 } RingProjectileParticleMobyUs;
 
 typedef struct {
-    RingProjectileParticleMobyUs *m;
+    RingProjectileParticleMobyUs *moby;
     s32 on;
     s16 life;
     u16 flags;
@@ -74,7 +69,7 @@ void ring_projectile_particle_update(RingProjectileParticleUs *particle, RingPro
     if (source == 0) {
         return;
     }
-    moby = source->m;
+    moby = source->moby;
     on = source->on;
     vars = moby->vars;
     if (moby == 0 || on == 0) {
@@ -132,7 +127,6 @@ void ring_projectile_particle_update(RingProjectileParticleUs *particle, RingPro
 /* localdecomp:start func_L03_003B6740 */
 #include "vu0.h"
 
-extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern void vec_random_direction_length(void *, f32, f32);
 extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);

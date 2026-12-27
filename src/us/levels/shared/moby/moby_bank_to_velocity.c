@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "structs/shared_enemies_records.h"
 
-/* NTSC-U counterpart of func_L02_003A3898 (src/levels/shared/L02_003A3898.c): 0.12 -> 0.1 */
+/* NTSC-U version of `moby_bank_to_velocity`. Constants changed from PAL to NTSC-U: 0.12 -> 0.1. */
 /* localdecomp:start func_L02_003A1AB8 */
 extern f32 flying_enemy_max_bank_degrees_us;
 __asm__(".extern D_L02_001DDD58, 4");
@@ -10,21 +12,26 @@ extern f32 D_L02_001DDD5C;
 __asm__(".extern D_L02_001DDD5C, 4");
 extern f32 D_L02_001DDD60;
 __asm__(".extern D_L02_001DDD60, 4");
-extern f32 func_00388730(void *, void *);
+extern f32 vec3_dot_us(void *, void *);
 
-void moby_bank_to_velocity_us(u8 *obj, void *other, f32 x) {
+/*
+ * Banks a moby into its sideways motion: moves its x angle toward a lean proportional to the
+ * velocity along its left axis, full lean at 0.1 units a frame, after first pushing it against the
+ * turn rate.
+ */
+void moby_bank_to_velocity_us(struct FlyingEnemyEndRecord *obj, void *other, f32 x) {
     f32 s;
     f32 r;
     f32 t;
 
     s = flying_enemy_max_bank_degrees_us * 0.017453292f;
-    *(f32 *)(obj + 0xF0) = *(f32 *)(obj + 0xF0) - x * D_L02_001DDD5C * D_L02_001DDD60;
-    r = func_00388730(other, obj + 0xD0) / 0.100000009f;
+    obj->unk_F0 = obj->unk_F0 - x * D_L02_001DDD5C * D_L02_001DDD60;
+    r = vec3_dot_us(other, obj->unk_D0) / 0.100000009f;
     if (r < 1.0f) {
-        t = s * (func_00388730(other, obj + 0xD0) / 0.100000009f);
+        t = s * (vec3_dot_us(other, obj->unk_D0) / 0.100000009f);
     } else {
         t = s;
     }
-    *(f32 *)(obj + 0xF0) = *(f32 *)(obj + 0xF0) * (1.0f - D_L02_001DDD60) + t * D_L02_001DDD60;
+    obj->unk_F0 = obj->unk_F0 * (1.0f - D_L02_001DDD60) + t * D_L02_001DDD60;
 }
 /* localdecomp:end func_L02_003A1AB8 */

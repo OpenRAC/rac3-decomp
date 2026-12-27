@@ -2,8 +2,6 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_SHRUB_BUILD_TEXTURE_DMA_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_RENDER_SHRUB_BUILD_TEXTURE_DMA_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
 #undef packet_write_ptr_003DF2E0
 #define packet_write_ptr_003DF2E0 D_001DA050_003DF2E0
 #undef shrub_texture_dma_slot_003DF0D0

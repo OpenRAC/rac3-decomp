@@ -5,8 +5,10 @@
 /* localdecomp:start func_L39_004E1CB8 */
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-/* pem_decode_iv: Decode size bytes of hexadecimal IV at cursor into iv. Advance cursor on
- * success and return 1, or zero for a bad digit. */
+/*
+ * Decode size bytes of hexadecimal IV at cursor into iv. Advance cursor on success and return 1,
+ * or zero for a bad digit.
+ */
 s32 pem_decode_iv(u8 **cursor, u8 *iv, s32 size) {
     u8 *text;
     s32 i;
@@ -47,7 +49,7 @@ s32 pem_decode_iv(u8 **cursor, u8 *iv, s32 size) {
 
 /* localdecomp:start func_L39_004E1DC8 */
 extern void *buf_mem_new(void);
-extern void *func_L39_00504528(void);
+extern void *evp_encode_ctx_new(void);
 extern s32 BIO_gets(void *, char *, s32);
 extern s32 buf_mem_grow(void *, s32);
 extern s32 EVP_DecodeUpdate(void *, u8 *, s32 *, u8 *, s32);
@@ -55,7 +57,7 @@ extern void EVP_DecodeInit(void *);
 extern s32 EVP_DecodeFinal(void *, u8 *, s32 *);
 extern void CRYPTO_free(void *);
 extern void buf_mem_free(void *);
-extern void func_L39_00504588(void *);
+extern void evp_encode_ctx_free(void *);
 extern s32 mp_strncmp(char *, char *, s32);
 extern s32 mp_strlen(char *);
 extern void *mp_strncpy(void *, void *, s32);
@@ -70,8 +72,10 @@ typedef struct BufMem {
 } BufMem;
 
 /* from OpenSSL's PEM_read_bio (crypto/pem/pem_lib.c) */
-/* PEM_read_bio: Read one PEM block from bio. Return 1 with allocated name, header and decoded
- * data and its length, or zero on error. */
+/*
+ * Read one PEM block from bio. Return 1 with allocated name, header and decoded data and its
+ * length, or zero on error.
+ */
 s32 PEM_read_bio(void *bio, char **name, char **header, char **data, long *length) {
     long len;
     s32 last_line = 0, i, k, bl = 0, hl = 0, nohead = 0, m;
@@ -86,7 +90,7 @@ s32 PEM_read_bio(void *bio, char **name, char **header, char **data, long *lengt
     nohead = 0;
     header_buf = buf_mem_new();
     data_buf = buf_mem_new();
-    decoder = func_L39_00504528();
+    decoder = evp_encode_ctx_new();
     if (name_buf == 0 || header_buf == 0 || data_buf == 0 || decoder == 0) {
         ERR_put_error(9, 0x6D, 0x21, 0, 0);
         goto err;
@@ -187,12 +191,12 @@ s32 PEM_read_bio(void *bio, char **name, char **header, char **data, long *lengt
         goto err;
     }
     EVP_DecodeInit(decoder);
-    i = EVP_DecodeUpdate(decoder, (u8 *)data_buf->data, &bl, (u8 *)data_buf->data, bl);
+    i = EVP_DecodeUpdate(decoder, data_buf->data, &bl, data_buf->data, bl);
     if (i < 0) {
         ERR_put_error(9, 0x6D, 0x64, 0, 0);
         goto err;
     }
-    i = EVP_DecodeFinal(decoder, (u8 *)&data_buf->data[bl], &k);
+    i = EVP_DecodeFinal(decoder, &data_buf->data[bl], &k);
     if (i < 0) {
         ERR_put_error(9, 0x6D, 0x64, 0, 0);
         goto err;
@@ -207,10 +211,10 @@ s32 PEM_read_bio(void *bio, char **name, char **header, char **data, long *lengt
     CRYPTO_free(name_buf);
     CRYPTO_free(header_buf);
     CRYPTO_free(data_buf);
-    func_L39_00504588(decoder);
+    evp_encode_ctx_free(decoder);
     return 1;
 err:
-    if (decoder != 0) func_L39_00504588(decoder);
+    if (decoder != 0) evp_encode_ctx_free(decoder);
     if (name_buf != 0) {
         buf_mem_free(name_buf);
         buf_mem_free(header_buf);

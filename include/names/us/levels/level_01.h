@@ -60,7 +60,6 @@
 #define tuned_puff_add_max_life_us D_L01_001D7EF4
 #define tuned_puff_drag_us D_L01_001D7EF8
 #define tuned_puff_rise_us D_L01_001D7EFC
-#define particle_damped_fall_drag D_L01_001D7F84
 #define streak_tail_speed_scale D_L01_001D7F88
 #define hud_doubler_scale_us D_L01_001D8060
 #define hud_doubler_red_us D_L01_001D8068
@@ -168,7 +167,6 @@
 #define hero_disguise_anim_rate_scale_us D_L01_001DBD90
 #define hero_look_eye_height_body2_us D_L01_001DBD98
 #define hero_look_side_offset_body2_us D_L01_001DBD9C
-#define heli_pack_anim_rows D_L01_001DBE18
 #define hero_walk_speed_bands_us D_L01_001DBE40
 #define hero_walk_to_point_tunables_us D_L01_001DBE44
 #define hero_walk_start_speed_us D_L01_001DBE4C
@@ -234,10 +232,8 @@
 #define nanotech_glow_alt_color_end_us D_L01_001DC564
 #define nanotech_glow_core_blend_flag_us D_L01_001DC568
 #define nanotech_glow_texture_entry_us D_L01_001DC56C
-#define nanotech_glow_blend_c D_L01_001DC5C8
 #define lava_stream_points_us D_L01_001DC604
 #define lava_pools_us D_L01_001DC608
-#define lava_smoke_blend_modes D_L01_001DC610
 #define lava_point_smoke_count D_L01_001DC618
 #define lava_stream_smoke_count D_L01_001DC61C
 #define storm_gun_spark_size_max D_L01_001DC628
@@ -390,19 +386,14 @@
 #define flux_ribbon_core_start_color_us D_L01_001DD36C
 #define flux_ribbon_glow_start_color_us D_L01_001DD370
 #define flux_tube_ring_v_step D_L01_001DD394
-#define flux_tube_ring_radius D_L01_001DD398
 #define flux_tube_ring_scroll_speed_us D_L01_001DD39C
 #define flux_tube_ring_rgb_us D_L01_001DD3A0
 #define flux_tube_ring_first_color_us D_L01_001DD3A4
 #define flux_sprite_start_size_min D_L01_001DD3A8
 #define flux_sprite_start_size_max D_L01_001DD3AC
 #define flux_sprite_end_size_min D_L01_001DD3B0
-#define flux_tube_ribbon_width D_L01_001DD3B4
-#define flux_tube_ribbon_alpha D_L01_001DD3C0
-#define flux_tube_outer_width D_L01_001DD3C4
 #define flux_tube_outer_first_color_us D_L01_001DD3C8
 #define flux_tube_outer_rgb_us D_L01_001DD3CC
-#define flux_tube_outer_alpha D_L01_001DD3D0
 #define flux_tube_glow_scroll_speed_us D_L01_001DD3D4
 #define flux_sprite_start_size_min_us D_L01_001DD3E8
 #define flux_sprite_start_size_max_us D_L01_001DD3EC
@@ -454,11 +445,8 @@
 #define whip_link_hide_delay_us D_L01_001DD6C0
 #define whip_particle_texture_type_us D_L01_001DD6C8
 #define whip_particle_texture_entry_us D_L01_001DD6CC
-#define whip_rope_quad_texture D_L01_001DD6E8
 #define n60_trail_size_us D_L01_001DD714
-#define agents_marker_red_colours D_L01_001DD720
 #define agents_out_count_us D_L01_001DD728
-#define agent_bullet_glow_texture D_L01_001DD72C
 #define agent_bullet_glow_color D_L01_001DD730
 #define agent_bullet_spin_degrees D_L01_001DD734
 #define agent_bullet_spark_size D_L01_001DD738
@@ -466,10 +454,6 @@
 #define agent_bullet_tracer_distance D_L01_001DD740
 #define nitro_blast_band_radius_us D_L01_001DD74C
 #define nitro_blast_fire_ring_shrink_us D_L01_001DD750
-#define nitro_dome_blend_b D_L01_001DD774
-#define nitro_dome_blend_c D_L01_001DD778
-#define nitro_dome_texture D_L01_001DD784
-#define nitro_dome_colour D_L01_001DD788
 #define suck_wander_frame_us D_L01_001DD7C8
 #define suck_ring_pulse_phase_us D_L01_001DD7CC
 #define suck_refract_roll_third_a D_L01_001DD800
@@ -540,7 +524,6 @@
 #define shock_cannon_screen_flash_alpha_us D_L01_001DDE28
 #define shock_cannon_charged_warp_ticks_us D_L01_001DDE2C
 #define eruptor_warp_duration_us D_L01_001DDF8C
-#define eruptor_ring_texture D_L01_001DE000
 #define weapon_upgrade_fx_moby_us D_L01_001DE028
 #define weapon_upgrade_spark_inner_size_us D_L01_001DE02C
 #define weapon_upgrade_spark_outer_size_us D_L01_001DE030
@@ -605,7 +588,6 @@
 #define rider_carrier_pitch_speed_us D_L01_001DE438
 #define rider_carrier_start_delay_us D_L01_001DE47C
 #define rider_carrier_hover_ramp_step_us D_L01_001DE480
-#define rig_muzzle_ember_size_min D_L01_001DE498
 #define carrier_wobble_phase_speed_us D_L01_001DE57C
 #define carrier_wobble_turn_speed_us D_L01_001DE580
 #define carrier_wobble_amplitude_us D_L01_001DE584
@@ -650,8 +632,6 @@
 #define transport_skip_fade_frames_us D_L01_001DED38
 #define ship_flame_view_centre D_L01_001DEDA0
 #define ship_flame_view_range_us D_L01_001DEDF4
-#define ship_exhaust_haze_strength D_L01_001DEEB0
-#define ship_exhaust_quad_corners_l01 D_L01_001DEEF0
 #define ship_flame_texture_l01_us D_L01_001DEF70
 #define ship_flame_spin_period_frames_us D_L01_001DEF74
 #define ship_flame_ring_period_frames_us D_L01_001DEF78
@@ -668,21 +648,6 @@
 #define ship_flame_rear_width_end_us D_L01_001DEFA4
 #define ship_flame_thrust_low_us D_L01_001DEFA8
 #define ship_flame_thrust_high_us D_L01_001DEFAC
-#define bolt_shot_glow_size_0 D_L01_001DF058
-#define bolt_shot_glow_size_1 D_L01_001DF05C
-#define bolt_shot_glow_size_2 D_L01_001DF060
-#define bolt_shot_glow_color_0 D_L01_001DF068
-#define bolt_shot_glow_color_1 D_L01_001DF06C
-#define bolt_shot_glow_color_2 D_L01_001DF070
-#define bolt_shot_trail_width_0 D_L01_001DF078
-#define bolt_shot_trail_width_1 D_L01_001DF07C
-#define bolt_shot_trail_width_2 D_L01_001DF080
-#define bolt_shot_trail_length_0 D_L01_001DF088
-#define bolt_shot_trail_lengths D_L01_001DF08C
-#define bolt_shot_trail_near_color_0 D_L01_001DF098
-#define bolt_shot_trail_near_color_2 D_L01_001DF0A0
-#define bolt_shot_trail_far_color_0 D_L01_001DF0A8
-#define bolt_shot_trail_far_color_2 D_L01_001DF0B0
 #define bolt_shot_impact_color_us D_L01_001DF0B8
 #define bolt_shot_impact_glow_color_us D_L01_001DF0BC
 #define bolt_shot_impact_speed_min_us D_L01_001DF0C0
@@ -694,10 +659,6 @@
 #define bolt_shot_impact_size_max_us D_L01_001DF0D8
 #define arc_shot_muzzle_colors D_L01_001DF0F0
 #define arc_shot_muzzle_start_sizes D_L01_001DF130
-#define arc_shot_glow_sizes D_L01_001DF1A0
-#define arc_shot_glow_colors D_L01_001DF1B0
-#define arc_shot_glow_textures D_L01_001DF1C0
-#define arc_shot_glow_blends D_L01_001DF1D0
 #define arc_shot_impact_color_us D_L01_001DF1E0
 #define arc_shot_impact_glow_color_us D_L01_001DF1E4
 #define arc_shot_impact_sparkle_color_us D_L01_001DF1E8
@@ -848,7 +809,6 @@
 #define moby_array_base_veldin_us D_L01_001E009C
 #define moby_array_end_veldin_us D_L01_001E00A0
 #define moby_group_total_us D_L01_001E00D8
-#define hero_shadow_light_dir D_L01_001E0100
 #define level_cuboids_l01_us D_L01_001E0180
 #define particle_array_us D_L01_001E02F8
 #define ambient_particle_count_us D_L01_001E0334
@@ -1085,7 +1045,6 @@
 #define lightning_bolt_long_lines_us D_L01_00283EA0
 #define whip_link_start_points_us D_L01_00284390
 #define whip_scorch_marks_us D_L01_00284580
-#define suck_vortex_test_points D_L01_0028E440
 #define suck_ring_points_us D_L01_0028E4C0
 #define qwack_beam_points_us D_L01_0028F620
 #define qwack_beam_spiral_path_a_us D_L01_0028F6E0
@@ -1168,7 +1127,7 @@
 #define hero_anim_blend_curves_us D_L01_002F64A0
 #define hero_swim_stroke_curve_us D_L01_002F6630
 #define bangle_debris_update_us D_L01_002FFEA8
-#define veldin_events_update func_L01_003135C0
+#define veldin_events_update_us func_L01_003135C0
 #define veldin_ship_flight_update_us func_L01_0032A998
 #define ship_parts_follow func_L01_0032AE70
 #define moby_fire_ranger_shot func_L01_0034F568
@@ -1186,6 +1145,7 @@
 #define carrier_pre_update func_L01_003AECC8
 #define carrier_init_us func_L01_003AF0D0
 #define carrier_update_visuals_us func_L01_003AF490
+#define carrier_fire_shot_us func_L01_003AF630
 #define carrier_destroy func_L01_003AF958
 #define veldin_explosive_breakable_update_us func_L01_003B6990
 #define veldin_piece_breakable_update_us func_L01_003B6BC0
@@ -1210,5 +1170,12 @@
 #define veldin_scene_update_us func_L01_004214C0
 #define unlock_menu_refresh_entries func_L01_00498378
 #define menu_1c3_refresh_rows func_L01_004994A8
+#define level_up_spark_spawn_us func_U_L01_003186A8
+#define agent_comet_spawn_us func_U_L01_00395480
+#define camera_end_of_frame_us func_U_L01_003E4008
+#define particle_update_fire_puff_11_us func_U_L01_004642F0
+#define particle_gravity_drag_update_us func_U_L01_0046ACD0
+#define particle_keyframe_update_us func_U_L01_0046C788
+#define particle_spawn_debris_us func_U_L01_00471F78
 
 #endif

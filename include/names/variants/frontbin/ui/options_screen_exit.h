@@ -10,8 +10,6 @@
 #define display_wide_buffer_enabled_003B54D8 D_001D5520_003B54D8
 #undef display_wide_buffer_enabled_g_003B54D8
 #define display_wide_buffer_enabled_g_003B54D8 D_001D5520_g_003B54D8
-#undef front_camera_callbacks_00382B20
-#define front_camera_callbacks_00382B20 D_001D9A40_00382B20
 #undef libc_sprintf
 #define libc_sprintf func_11B2E8
 

@@ -5,8 +5,7 @@
 __asm__(".extern D_L39_00464818, 16");
 extern s32 (*crypto_lock_callback[])(void);
 
-/* crypto_lock: Run the installed lock callback and return its result. Return 1 when locking is
- * disabled. */
+/* Run the installed lock callback and return its result. Return 1 when locking is disabled. */
 s32 crypto_lock(void) {
     s32 (*fn)(void) = crypto_lock_callback[0];
     s32 ret;

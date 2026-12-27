@@ -1,22 +1,26 @@
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_04.h"
 #include "names/us/levels/shared.h"
-/* `tyhrranoid_three_eyed_perceive_us` (NTSC-U counterpart of func_L04_00361DF8): MATCH with the PAL file's flags (-mvu0-use-vf0-vf2 ... @ps2as), no divs row.
-   Retail keeps the truncated (s32)pv->f30 in the same register as the hero pointer (s0): one variable, hp, holds both. */
+#include "pvars/shared_enemies.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "common.h"
+#include "vu0.h"
+#include "structs/shared_enemies_records.h"
+#include "structs/weapon.h"
 
-typedef int u128_t __attribute__((mode(TI)));
 
-extern void func_003C26C8(void *);
+extern void moby_update_bounds_us(void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
 extern void tyhrranoid_three_eyed_die(void *);
 extern s32 tyhrranoid_three_eyed_can_react_stub(void *, void *);
 extern void moby_set_state(void *, s32, s32);
-extern void func_003BE4F0(void *, s32, s32, s32);
-extern f32 func_00388800(void *, void *);
+extern void moby_anim_blend_us(void *, s32, s32, s32);
+extern f32 vec_distance_xy_us(void *, void *);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
-extern s32 func_L01_0044FCD0(void *, void *, s32, s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
+extern s32 enemy_take_hit_us(void *, void *, s32, s32, s32);
+extern s32 moby_play_sound_us(s32, s32, void *);
 extern void alert_group_e81e0(s32, s32);
 extern void tyhrranoid_l04_group_alert(void *);
 extern s32 enemy_infection_update_us(void *, void *, s32);
@@ -26,7 +30,6 @@ extern s32 enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32
 extern s32 point_in_shape_group(void *, s32);
 
 /* localdecomp:start func_L04_00360DF0 */
-typedef struct { u8 p0[0x6C]; f32 f6C; u8 p70[0x80]; } TyhrranoidHeroRecord;
 extern u8 camera_transform_marcadia_us[];
 extern u8 *D_001E0EF8_sda;
 extern s32 D_001D545C_sda_00360DF0;
@@ -34,14 +37,20 @@ extern s32 D_001D67C4_sda;
 extern s32 D_001DF9C0_sda;
 extern u8 nitro_weapon_row_us[];
 __asm__(".extern D_00142637, 16");
-extern TyhrranoidHeroRecord weapon_table_marcadia_us[];
-extern u8 hero_us[];
+extern struct WeaponRow weapon_table_marcadia_us[];
+extern struct Hero hero_us;
+
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+} TyhrranoidThreeEyedPerceiveRecordUnk24;
+
 
 /* Per-frame update of an enemy: syncs its eight child mobys, runs the hero-contact check, handles
  * death and removal, damage and animation blending, counts kills toward an unlock, and sets the lit
  * effect. Returns 1 when done, else 0. */
-s32 tyhrranoid_three_eyed_perceive_us(u8 *a0) {
-    u8 *pv = *(u8 **)(a0 + 0x68);
+s32 tyhrranoid_three_eyed_perceive_us(struct Moby *a0) {
+    struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     u8 **pp;
     s32 i;
     s32 ival;
@@ -49,103 +58,103 @@ s32 tyhrranoid_three_eyed_perceive_us(u8 *a0) {
     s32 r;
     s32 x;
     s32 tix;
-    TyhrranoidHeroRecord *row;
+    struct WeaponRow *row;
     s32 cnt;
     u8 *hp;
-    u8 *hero;
+    struct TyhrranoidThreeEyedPerceiveHero *hero;
 
-    if (*(f32 *)(pv + 0x30) > 0.0f) {
-        pp = (u8 **)(pv + 0x4B0);
+    if (pv->damage.health > 0.0f) {
+        pp = (u8 **)&pv->unk_4A8[8];
         for (i = 0; i < 8; i++) {
             if (pp[i] != 0) {
-                *(s32 *)(pp[i] + 0x98) = *(s32 *)(*(u8 **)(pp[i] + 0x24) + 0x10);
-                func_003C26C8(pp[i]);
+                ((struct TyhrranoidThreeEyedPerceiveRecord *)pp[i])->unk_98 = ((TyhrranoidThreeEyedPerceiveRecordUnk24 *)((struct TyhrranoidThreeEyedPerceiveRecord *)pp[i])->unk_24)->unk_10;
+                moby_update_bounds_us(pp[i]);
             }
         }
     }
-    if (a0[0x31] != 0) {
-        if (vec_distance_squared(camera_transform_marcadia_us, a0 + 0x10) < 576.0f) {
+    if (a0->in_view != 0) {
+        if (vec_distance_squared(camera_transform_marcadia_us, &a0->position) < 576.0f) {
             moby_ground_probe(a0);
-            a0[0x6F] = 0x16;
+            a0->shadow_range = 0x16;
         }
     }
-    if (pv[0x3E] == 2) {
+    if (pv->damage.life_state == 2) {
         tyhrranoid_three_eyed_die(a0);
         return 1;
     }
-    if (pv[0x61] == 0x3F) {
+    if (pv->damage.unk_31[0] == 0x3F) {
         if (tyhrranoid_three_eyed_can_react_stub(a0, pv) != 0) {
             moby_set_state(a0, 0x1D, -1);
-            if (a0[0x43] != 0x14) {
-                func_003BE4F0(a0, 0x14, 1, 3);
+            if (a0->cur_seq != 0x14) {
+                moby_anim_blend_us(a0, 0x14, 1, 3);
             }
         }
     }
     if (D_001E0EF8_sda != 0) {
         if (tyhrranoid_three_eyed_can_react_stub(a0, pv) != 0) {
-            if (func_00388800(a0 + 0x10, D_001E0EF8_sda + 0x10) < 6.0f) {
+            if (vec_distance_xy_us(&a0->position, D_001E0EF8_sda + 0x10) < 6.0f) {
                 tix = nitro_weapon_row_us[0];
                 row = weapon_table_marcadia_us + tix;
-                if (*(f32 *)(pv + 0x30) <= row->f6C) {
+                if (pv->damage.health <= row->damage) {
                     moby_set_state(a0, 0x1D, -1);
-                    if (a0[0x43] != 0x14) {
-                        func_003BE4F0(a0, 0x14, 1, 3);
+                    if (a0->cur_seq != 0x14) {
+                        moby_anim_blend_us(a0, 0x14, 1, 3);
                     }
                 }
             }
         }
     }
-    if (*(void **)(pv + 0x2FC) != 0) {
-        moby_attach_to_joint(a0, *(void **)(pv + 0x2FC), 0, 0);
+    if (pv->gun != 0) {
+        moby_attach_to_joint(a0, pv->gun, 0, 0);
     }
-    hp = (u8 *)(s32)*(f32 *)(pv + 0x30);
-    if (*(s32 *)(pv + 0x4E4) != 0) {
+    hp = (u8 *)(s32)pv->damage.health;
+    if (pv->unk_4E4 != 0) {
         fl = (f32)(s32)hp;
-        r = func_L01_0044FCD0(a0, pv + 0x160, 0, 0, 1);
+        r = enemy_take_hit_us(a0, pv->unk_160, 0, 0, 1);
         if (r != 0) {
             if (r >= 2) {
-                func_0039FE80(5, 0, a0);
+                moby_play_sound_us(5, 0, a0);
             }
-            pp = (u8 **)(pv + 0x4B0);
+            pp = (u8 **)&pv->unk_4A8[8];
             for (i = 0; i < 8; i++) {
                 if (pp[i] != 0) {
-                    *(s32 *)(pp[i] + 0x98) = 0;
-                    func_003C26C8(pp[i]);
+                    ((struct TyhrranoidThreeEyedPerceiveRecord *)pp[i])->unk_98 = 0;
+                    moby_update_bounds_us(pp[i]);
                 }
             }
-            if (a0[0x21] != 0xFF) {
-                alert_group_e81e0(a0[0x21], 0);
+            if (a0->group != 0xFF) {
+                alert_group_e81e0(a0->group, 0);
             }
             tyhrranoid_l04_group_alert(a0);
         }
     } else {
         fl = (f32)(s32)hp;
-        r = func_L01_0044FCD0(a0, pv + 0x160, 0, 0, 0);
+        r = enemy_take_hit_us(a0, pv->unk_160, 0, 0, 0);
         if (r != 0) {
-            func_0039FE80(5, 0, a0);
-            pp = (u8 **)(pv + 0x4B0);
+            moby_play_sound_us(5, 0, a0);
+            pp = (u8 **)&pv->unk_4A8[8];
             for (i = 0; i < 8; i++) {
                 if (pp[i] != 0) {
-                    *(s32 *)(pp[i] + 0x98) = 0;
-                    func_003C26C8(pp[i]);
+                    ((struct TyhrranoidThreeEyedPerceiveRecord *)pp[i])->unk_98 = 0;
+                    moby_update_bounds_us(pp[i]);
                 }
             }
-            if (a0[0x21] != 0xFF) {
-                alert_group_e81e0(a0[0x21], 0);
+            if (a0->group != 0xFF) {
+                alert_group_e81e0(a0->group, 0);
             }
             tyhrranoid_l04_group_alert(a0);
         }
     }
-    if (*(f32 *)(pv + 0x30) < fl) {
-        *(s32 *)(pv + 0x2F8) = 1;
+    if (pv->damage.health < fl) {
+        pv->unk_2F8 = 1;
         tyhrranoid_l04_group_alert(a0);
     }
-    enemy_infection_update_us(a0, pv + 0x30, 0);
-    if (pv[0x5F] != 0) {
+    enemy_infection_update_us(a0, &pv->damage, 0);
+    if (pv->damage.infected != 0) {
         if (D_001D545C_sda_00360DF0 == 0x16) {
-            if (*(s32 *)(pv + 0x50C) == 0) {
+            if (pv->unk_50C == 0) {
                 cnt = D_001D67C4_sda;
-                *(s32 *)(pv + 0x50C) = 1;
+                pv->unk_50C = 1;
                 cnt = cnt + 1;
                 D_001D67C4_sda = cnt;
                 if (cnt >= 15) {
@@ -154,60 +163,60 @@ s32 tyhrranoid_three_eyed_perceive_us(u8 *a0) {
             }
         }
     }
-    if (pv[0x5E] != 0) {
+    if (pv->damage.unk_2E != 0) {
         tyhrranoid_three_eyed_die(a0);
         return 1;
     }
-    if (!((*(unsigned long *)(a0 + 0x30) & 0x104100000000UL) == 0x4100000000UL && *(s32 *)(a0 + 0x98) == 0)) {
-        if (*(f32 *)(pv + 0x30) > 0.0f) {
-            if (pv[0x5F] != 0) {
+    if (!((*(unsigned long *)&a0->update_dist & 0x104100000000UL) == 0x4100000000UL && a0->collision == 0)) {
+        if (pv->damage.health > 0.0f) {
+            if (pv->damage.infected != 0) {
                 enemy_roster_add(a0, 5);
-            } else if (D_001D545C_sda_00360DF0 != 9 || *(s16 *)(a0 + 0xB2) == 0xCA || a0[0x95] == 3 || a0[0x95] == 5) {
+            } else if (D_001D545C_sda_00360DF0 != 9 || (s16)a0->uid == 0xCA || a0->behavior == 3 || a0->behavior == 5) {
                 enemy_roster_add(a0, 3);
             }
         }
     }
     x = D_001DF9C0_sda;
-    if ((*(s16 *)(a0 + 0xB2) + 8) % 8 == x % 8) {
-        if (pv[0x5F] != 0) {
-            if (a0[0x95] == 1) {
-                enemy_find_target(a0, *(s32 *)(pv + 0x2E0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pv + 0x2E4), 10.0f, 1.0f);
+    if (((s16)a0->uid + 8) % 8 == x % 8) {
+        if (pv->damage.infected != 0) {
+            if (a0->behavior == 1) {
+                enemy_find_target(a0, pv->unk_2E0, 0, 0, 0, 0, 3, 0, 0, 0, pv->unk_2E4, 10.0f, 1.0f);
             } else {
-                enemy_find_target(a0, *(s32 *)(pv + 0x2E8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pv + 0x2EC), 10.0f, 1.0f);
+                enemy_find_target(a0, pv->unk_2E8, 0, 0, 0, 0, 3, 0, 0, 0, pv->unk_2EC, 10.0f, 1.0f);
             }
-        } else if (a0[0x95] == 1 || a0[0x95] == 8) {
-            enemy_find_target(a0, *(s32 *)(pv + 0x2E0), 0, 0, 0, 0, 1, *(s32 *)(pv + 0x500) != 0, 0, *(s32 *)(pv + 0x510) != 0, *(f32 *)(pv + 0x2E4), 10.0f, 1.0f);
+        } else if (a0->behavior == 1 || a0->behavior == 8) {
+            enemy_find_target(a0, pv->unk_2E0, 0, 0, 0, 0, 1, pv->unk_500 != 0, 0, pv->unk_510 != 0, pv->unk_2E4, 10.0f, 1.0f);
         } else {
-            enemy_find_target(a0, *(s32 *)(pv + 0x2E8), 0, 0, 0, 0, 1, *(s32 *)(pv + 0x500) != 0, 0, *(s32 *)(pv + 0x510) != 0, *(f32 *)(pv + 0x2EC), 10.0f, 1.0f);
+            enemy_find_target(a0, pv->unk_2E8, 0, 0, 0, 0, 1, pv->unk_500 != 0, 0, pv->unk_510 != 0, pv->unk_2EC, 10.0f, 1.0f);
         }
     }
-    if (*(s32 *)(pv + 0x4D0) == -1) {
+    if (pv->unk_4D0 == -1) {
         return 0;
     }
-    if (*(s32 *)(pv + 0x4D4) == -1) {
+    if (pv->area_index_4D4 == -1) {
         return 0;
     }
-    if (*(s16 *)(pv + 0x234) == 1) {
+    if (pv->unk_234 == 1) {
         if (D_001D545C_sda_00360DF0 != 0x1D) {
             goto fail;
         }
     }
-    if (a0[0x95] != 1 && a0[0x95] != 4 && a0[0x95] != 2) {
+    if (a0->behavior != 1 && a0->behavior != 4 && a0->behavior != 2) {
         if (D_001D545C_sda_00360DF0 != 0x1D) {
             return 0;
         }
-        if (a0[0x95] != 3) {
+        if (a0->behavior != 3) {
             return 0;
         }
     }
-    hp = hero_us + 0x80;
-    if (point_in_shape_group(hp, *(s32 *)(pv + 0x4D0)) != 0) {
+    hp = &hero_us.pos;
+    if (point_in_shape_group(hp, pv->unk_4D0) != 0) {
         hero = hp - 0x80;
-        *(s32 *)(pv + 0x4D8) = 1;
-        *(s32 *)(pv + 0x230) = *(s32 *)(hero + 0x25C0);
-        *(u128_t *)(pv + 0x220) = *(u128_t *)(hero + 0xD0);
+        pv->unk_4D8 = 1;
+        pv->unk_230 = hero->unk_25C0;
+        pv->unk_220 = hero->unk_D0;
     } else {
-        *(s32 *)(pv + 0x4D8) = 0;
+        pv->unk_4D8 = 0;
     }
 fail:
     return 0;

@@ -1,143 +1,26 @@
 #include "common.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/render/texture_packets_setup.h"
+#include "structs/boot_elf_records.h"
+#include "structs/globals_render.h"
+#include "structs/globals_save.h"
+#include "structs/globals_system.h"
+#include "structs/globals_ui.h"
+#include "structs/hero.h"
+#include "structs/render_types.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void (*camera_view_callbacks[2])(s32);
-extern void (*camera_view_callbacks_00382B20[1])(s32);
-extern void (*moby_draw_callbacks[])(s32);
-extern void (*draw_callbacks_early[])(s32);
-extern void (*draw_callbacks_middle[])(s32);
-extern void (*moby_effect_callbacks[])(s32);
 extern void armor_relocate();
 extern void moby_class_relocate(s32, s32, void *, s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 398040.c's earlier functions (tools/port_from_us.py) */
-extern s32 exec_boot_option_prefix[];
-extern s32 exec_program_path[];
-extern s32 exec_boot_args_second;
-extern s32 exec_boot_args;
-extern void encode_boot_options();
-extern void shutdown_and_exec();
-typedef struct { u8 pad[0x10]; s32 a; u16 b; u8 pad2[0x1A]; } S_3934E8;
-extern void func_00123C90(void);
-extern void func_00123C20(void);
-extern s32 sif_set_dma_syscall();
-extern s32 sif_dma_status_syscall();
-extern s32 boot_iop_load_module_buffer_no_result();
-extern void func_003981B0(void);
-extern u8 packet_buffer_info_00398288[];
-extern u8 D_3F3777[];
-extern u8 D_01FF8000[];
-extern u8 D_01FFC000[];
-extern u32 packet_buffer_size;
-extern s32 func_0011A264(s32, s32, s32);
-extern void fonts_init();
-extern u8 relocated_asset_data[];
-extern s32 relocated_asset_pointers[];
-typedef struct { s32 a, b; } P_3936A8;
-extern P_3936A8 D_002FC840[];
-extern s32 D_001DA5D4;
-extern void copy_memory_aligned();
-typedef struct { unsigned long z; s16 h8; s16 hA; s16 hC; s16 hE; } SkyTexture;
-typedef struct { s16 h0; s16 h2; s16 h4; u8 p6[0x1A]; s32 f20; } SkyLayer;
-typedef struct { u8 p0[4]; s16 h4; s16 h6; u8 p8[4]; s16 hC; u8 pE[2]; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20[1]; } SkyHeader;
-extern SkyHeader *sky_data;
-typedef struct { s32 a, b, c, d; } ArmorTocEntry;
-typedef struct { u8 p0[0x1EB4]; s32 x1EB4; ArmorTocEntry e[1]; } ArmorDiscToc;
-typedef struct { u8 p0[0x10]; s32 x10; u8 p14[0x10]; s32 x24; } ArmorVramLayout;
-typedef struct { u8 p0[8]; s16 h8; u8 pA[2]; s16 hC; } ArmorImageHeader;
-extern ArmorDiscToc disc_toc_00398BE8;
-extern ArmorVramLayout gs_buffer_addresses_00398BE8;
-extern unsigned long armor_texture_registers_short[1];
-extern s32 disc_read_update(s32);
-extern s32 disc_read(s32, s32, s32);
-extern s32 skin_get(void);
-extern void sceGsSetDefLoadImage(void *, s16, s16, s32, s32, s32, s16, s16);
-extern void flush_cache_syscall(s32);
-extern void sceGsExecLoadImage(void *, void *);
-extern s32 WaitGsPathsIdle(s32, s32);
 extern unsigned long texture_preset_registers[3];
 extern s32 D_002DDC30[];
-extern s32 moby_class_defs[];
-extern s32 armor_buffer;
-extern s32 armor_texture_count;
-extern unsigned long armor_texture_registers[1];
-extern s32 armor_texture_remap;
 extern s32 moby_class_texture_remaps[];
-typedef struct { u8 p0[8]; u8 f8; u8 f9; u8 pa[5]; u8 fF; u8 p10[4]; s32 f14; } ArmorMobyClass;
-typedef struct { s32 a; s32 b; } ArmorPatchBlock;
-extern ArmorPatchBlock armor_patch_blocks[];
-extern void fill_words();
-extern s32 skin_get();
-extern void copy_qwords();
-typedef struct { u8 p0[0x18]; s32 f18; u8 p1c[0x1C]; unsigned long f38; } HullScreenState;
-typedef struct { u8 p0[0x1284]; s32 f1284; u8 p1[0xAD8]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393DC8;
-extern HullScreenState D_16C580;
-extern S_160C40_00393DC8 disc_toc_short;
-extern s32 ship_hull_buffer[];
-extern unsigned long texture_preset_registers[3];
-extern s32 D_001D5F30;
-extern void packet_wait_flags(s32);
-extern s32 disc_read(s32, s32, s32);
-typedef struct { u8 p0[0x30]; s32 x30; u8 p34[4]; unsigned long x38; } PaintScreenState;
-typedef struct { u8 p0[0x1284]; s32 f1284; u8 p1[0xAF0]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393E90;
-typedef struct { u8 p0[0x18]; s32 x18; u8 p1c[0x10]; s32 x2C; } PaintVramLayout;
-typedef struct { u8 p0[8]; s16 h8; u8 pA[2]; s16 hC; } PaintImageHeader;
-extern PaintScreenState D_16C580_00399060;
-extern S_160C40_00393E90 disc_toc_00399060;
-extern PaintVramLayout gs_buffer_addresses_00399060;
-extern s32 packet_buffer_index;
-extern s32 packet_buffer_addresses[];
-extern s32 disc_read_update(s32);
-extern s32 disc_read(s32, s32, s32);
-extern void sceGsSetDefLoadImage(void *, s16, s16, s32, s32, s32, s16, s16);
-extern void flush_cache_syscall(s32);
-extern void sceGsExecLoadImage(void *, void *);
-extern s32 WaitGsPathsIdle(s32, s32);
-typedef struct { s32 off; s32 size; } HudBankEntry;
-typedef struct { u8 p0[0x18]; s32 f18; s32 f1C; HudBankEntry e[5]; } HudArchive;
-typedef struct { u8 p0[4]; s32 f4; s32 f8; s32 fC; s32 f10; u8 p14[0x40]; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 p68[0x2C]; s32 f94; u8 p98[4]; s32 f9C; s32 fA0; s32 fA4; } G_94060;
-typedef struct { u8 p0[0x10]; s32 f10; } Q_94060;
-extern HudArchive *hud_archive_00399230;
-extern int hud_header_00399230;
-extern s32 hud_bank_sizes[5];
-extern u8 D_001D5F50[];
-extern u8 D_001D5F60[];
-extern u8 D_001D5F70[];
-extern u8 D_001D5F80[];
-extern u8 D_001D5F90[];
-extern s32 hud_anim_defs;
-extern s32 hud_frame_refs;
-extern s32 hud_image_pages;
-extern s32 hud_palette_pages;
-extern Q_94060 packet_buffer_info[];
-extern s32 hud_heap_alloc();
-extern void copy_qwords();
-extern void archive_chunk_decompress();
-extern s32 queue_buffer_upload();
-extern void hud_upload_bank();
-extern void flush_cache_syscall();
-extern void hud_link_bank();
-extern void hud_vram_free();
-typedef struct { s32 off; s32 x4; } E_394300;
-typedef struct { u8 pad[0x18]; E_394300 e[1]; } H_394300;
-typedef struct { u8 pad[0x74]; s32 arr[1]; } G_394300;
-extern H_394300 *hud_archive;
-extern G_394300 *hud_header;
 void wad_decompress(u8 *, u32);
-extern unsigned long special_texture_registers[];
-extern unsigned long special_texture_registers_second[];
-typedef struct { u8 p0[0x20]; s32 x20; u8 p24[0x10]; s32 x34; } S_1A1ED0_003947B0;
-extern S_1A1ED0_003947B0 gs_buffer_addresses_00399980;
-extern s32 vram_alloc_ptr;
-extern s32 vram_alloc_base;
-extern void sceGsSetDefLoadImage(void *, s16, s16, s32, s32, s32, s16, s16);
 typedef s32 (*F12C9A0_3947B0)(void *, s16, s16, s32, s32, s32, s16, s16);
-extern void flush_cache_syscall(s32);
-extern void sceGsExecLoadImage(void *, void *);
-extern s32 WaitGsPathsIdle(s32, s32);
 
 /* localdecomp:start func_00399BF0 */
 extern void texture_write_gs_regs();
@@ -161,7 +44,7 @@ void texture_packets_setup(s32 *groups, u8 *textures, u8 *remap, s32 group_count
             if (textures) {
                 texture_write_gs_regs(block, textures + (tex_index << 4), block[0], block[1], block[4], block[5], tex_index);
             } else {
-                texture_write_preset_gs_regs((unsigned long *)block, block[0], block[1], block[4], block[5], tex_index);
+                texture_write_preset_gs_regs(block, block[0], block[1], block[4], block[5], tex_index);
             }
             block += 16;
         }
@@ -171,21 +54,20 @@ void texture_packets_setup(s32 *groups, u8 *textures, u8 *remap, s32 group_count
 /* localdecomp:end func_00399BF0 */
 
 /* localdecomp:start func_00399D08 */
-typedef struct { s32 pad[2]; s32 f8; s32 pad2[8]; } S_227600_00394B38;
-extern S_227600_00394B38 packet_buffer_info_00399D08;
+extern struct PacketBufferInfo packet_buffer_info;
 extern void texture_packets_setup();
 /* Turns the offsets in an armor model into pointers, remaps its texture index bytes through
    texture_remap (each list ends with 0xFF) and builds its texture registers. */
-void armor_relocate(u8 *model, s32 textures, u8 *texture_remap) {
+void armor_relocate(struct ArmorRelocateModel *model, s32 textures, u8 *texture_remap) {
     s32 part_count, i;
     s32 *parts, *part, *list, *first_list;
     u8 *slot;
-    part_count = model[0] + model[1] + model[2];
-    parts = (s32 *)(model + *(s32 *)(model + 4));
-    first_list = (s32 *)(model + *(s32 *)(model + 8));
+    part_count = model->unk_00 + model->unk_01 + model->unk_02;
+    parts = (s32 *)((u8 *)model + model->unk_04);
+    first_list = (s32 *)((u8 *)model + model->unk_08);
     part = parts;
     for (i = 0; i < part_count; i++) {
-        if (part[0] < packet_buffer_info_00399D08.f8) {
+        if (part[0] < packet_buffer_info.unk_08) {
             part[0] = part[0] + (s32)model;
             part[2] = part[2] + (s32)model;
         }
@@ -211,72 +93,70 @@ void armor_relocate(u8 *model, s32 textures, u8 *texture_remap) {
 /* localdecomp:start func_00399DE8 */
 /* Fills dest from a model header: copies its first four bytes to dest+4 and stores pointers to
    the two tables at the header's offsets +4 and +8. */
-void armor_attach(u8 *dest, u8 *model) {
-    dest[4] = model[0];
-    dest[5] = model[1];
-    dest[6] = model[2];
-    dest[7] = model[3];
-    *(u8 **)dest = model + *(s32 *)(model + 4);
-    *(u8 **)(dest + 0x20) = model + *(s32 *)(model + 8);
+void armor_attach(struct ArmorAttachDest *dest, struct ArmorAttachModel *model) {
+    dest->unk_04 = model->unk_00;
+    dest->unk_05 = model->unk_01;
+    dest->unk_06 = model->unk_02;
+    dest->unk_07 = model->unk_03;
+    dest->unk_00 = (u8 *)model + model->unk_04;
+    dest->unk_20 = (u8 *)model + model->unk_08;
 }
 /* localdecomp:end func_00399DE8 */
 
 /* localdecomp:start func_00399E28 */
-typedef int u128_394C58 __attribute__((mode(TI)));
 typedef struct 
 {
-  u8 p0[0xA];
-  s16 hA;
-  u8 pC[4];
+  u8 unk_00[0xA];
+  s16 unk_0A;
+  u8 unk_0C[4];
 } T_394C58;
 typedef struct 
 {
-  u8 p0[0x20];
-  s32 x20;
+  u8 unk_00[0x20];
+  s32 unk_20;
 } ClutVramAddresses;
 typedef struct 
 {
-  u8 p0[0x10];
-  u8 b10;
-  u8 p11[3];
-  s32 x14;
-  u8 p18[4];
-  s32 x1C[1];
+  u8 unk_00[0x10];
+  u8 unk_10;
+  u8 unk_11[3];
+  s32 unk_14;
+  u8 unk_18[4];
+  s32 unk_1C[1];
 } MobyClassSequence;
 typedef struct 
 {
-  u8 b0;
-  u8 p1[0xB];
-  s32 xC;
+  u8 unk_00;
+  u8 unk_01[0xB];
+  s32 unk_0C;
 } MobyTextureList;
 typedef struct 
 {
-  s32 x0;
-  u8 b4;
-  u8 b5;
-  u8 b6;
-  u8 b7;
-  u8 b8;
-  u8 b9;
-  u8 bA;
-  u8 bB;
-  u8 bC;
-  u8 pD[3];
-  s32 x10;
-  s32 x14;
-  s32 x18;
-  s32 x1C;
-  s32 x20;
-  s32 x24;
-  s32 x28;
-  u8 b2C;
-  u8 p2D[0x1A];
-  u8 b47;
-  s32 x48[1];
+  s32 groups;
+  u8 unk_04;
+  u8 unk_05;
+  u8 unk_06;
+  u8 unk_07;
+  u8 unk_08;
+  u8 unk_09;
+  u8 unk_0A;
+  u8 unk_0B;
+  u8 unk_0C;
+  u8 unk_0D[3];
+  s32 unk_10;
+  s32 unk_14;
+  s32 unk_18;
+  s32 unk_1C;
+  s32 unk_20;
+  s32 unk_24;
+  s32 unk_28;
+  u8 unk_2C;
+  u8 unk_2D[0x1A];
+  u8 unk_47;
+  s32 unk_48[1];
 } MobyClassHeader;
-extern ClutVramAddresses gs_buffer_addresses_00399E28;
+extern ClutVramAddresses gs_buffer_addresses;
 extern u8 moby_class_slots[];
-extern s32 moby_class_texture_remaps[];
 /* Prepares a loaded moby class: turns its offsets (packets, tables, animation sequences) into
    pointers, remaps its texture indices through remap, writes the CLUT block numbers it needs and
    builds its texture registers. class_id of 0 or more also stores the class's 16-byte remap. */
@@ -287,14 +167,14 @@ void moby_class_relocate(s32 class_addr, s32 textures, void *remap, s32 class_id
   u8 *remap_bytes = remap;
   u32 packet_count;
   s32 i;
-  packet_count = (moby_class->b4 + moby_class->b5) + moby_class->b6;
-  if (moby_class->b2C != 0)
+  packet_count = (moby_class->unk_04 + moby_class->unk_05) + moby_class->unk_06;
+  if (moby_class->unk_2C != 0)
   {
-    packet_count += (((u8 *) moby_class) + (moby_class->b2C << 4))[1];
+    packet_count += (((u8 *) moby_class) + (moby_class->unk_2C << 4))[1];
   }
-  if (moby_class->x0 != 0)
+  if (moby_class->groups != 0)
   {
-    s32 *q = (s32 *) (moby_class->x0 = ((s32) moby_class) + moby_class->x0);
+    s32 *q = (s32 *) (moby_class->groups = ((s32) moby_class) + moby_class->groups);
     if (packet_count != 0)
     {
       u32 k0 = packet_count;
@@ -307,37 +187,37 @@ void moby_class_relocate(s32 class_addr, s32 textures, void *remap, s32 class_id
       while (--k0);
     }
   }
-  if (moby_class->x10 != 0)
+  if (moby_class->unk_10 != 0)
   {
-    moby_class->x10 = ((s32) moby_class) + moby_class->x10;
+    moby_class->unk_10 = ((s32) moby_class) + moby_class->unk_10;
   }
-  if (moby_class->x14 != 0)
+  if (moby_class->unk_14 != 0)
   {
-    moby_class->x14 = ((s32) moby_class) + moby_class->x14;
+    moby_class->unk_14 = ((s32) moby_class) + moby_class->unk_14;
   }
-  if (moby_class->x18 != 0)
+  if (moby_class->unk_18 != 0)
   {
-    moby_class->x18 = ((s32) moby_class) + moby_class->x18;
+    moby_class->unk_18 = ((s32) moby_class) + moby_class->unk_18;
   }
-  if (moby_class->x1C != 0)
+  if (moby_class->unk_1C != 0)
   {
     s32 m;
-    moby_class->x1C = ((s32) moby_class) + moby_class->x1C;
-    m = *((s32 *) moby_class->x1C);
+    moby_class->unk_1C = ((s32) moby_class) + moby_class->unk_1C;
+    m = *((s32 *) moby_class->unk_1C);
     for (i = 0; i < m; i++)
     {
-      s32 *e = (s32 *) ((i << 2) + moby_class->x1C);
+      s32 *e = (s32 *) ((i << 2) + moby_class->unk_1C);
       e[1] = e[1] + ((s32) moby_class);
     }
 
   }
-  if (moby_class->x20 != 0)
+  if (moby_class->unk_20 != 0)
   {
-    MobyTextureList *e = (MobyTextureList *) (moby_class->x20 = ((s32) moby_class) + moby_class->x20);
+    MobyTextureList *e = (MobyTextureList *) (moby_class->unk_20 = ((s32) moby_class) + moby_class->unk_20);
     for (;;)
     {
-      u8 *s = &e->b0;
-      e->xC = e->xC + ((s32) moby_class);
+      u8 *s = &e->unk_00;
+      e->unk_0C = e->unk_0C + ((s32) moby_class);
       if (*s != 0xFF)
       {
         do
@@ -347,20 +227,20 @@ void moby_class_relocate(s32 class_addr, s32 textures, void *remap, s32 class_id
         }
         while ((*s) != 0xFF);
       }
-      if (e->xC < 0) break;
+      if (e->unk_0C < 0) break;
       e++;
     }
   }
-  if (moby_class->bB != 0)
+  if (moby_class->unk_0B != 0)
   {
-    s32 hi = moby_class->bB >> 4;
-    u16 *clut_blocks = (u16 *) ((moby_class->x20 - (((moby_class->bB & 0xF) * hi) * 1024)) - 0x10);
+    s32 hi = moby_class->unk_0B >> 4;
+    u16 *clut_blocks = (u16 *) ((moby_class->unk_20 - (((moby_class->unk_0B & 0xF) * hi) * 1024)) - 0x10);
     s32 j;
     for (j = 0; j < hi; j++)
     {
       if (tbl != 0)
       {
-        s32 t = tbl[remap_bytes[j]].hA + (gs_buffer_addresses_00399E28.x20 >> 8);
+        s32 t = tbl[remap_bytes[j]].unk_0A + (gs_buffer_addresses.unk_20 >> 8);
         clut_blocks[j] = t;
       }
       else
@@ -369,32 +249,32 @@ void moby_class_relocate(s32 class_addr, s32 textures, void *remap, s32 class_id
       }
     }
   }
-  if (moby_class->x28 != 0)
+  if (moby_class->unk_28 != 0)
   {
-    moby_class->x28 = ((s32) moby_class) + moby_class->x28;
+    moby_class->unk_28 = ((s32) moby_class) + moby_class->unk_28;
   }
   /* Animation sequences: each offset becomes a pointer, as do the pointers inside the sequence. */
-  for (i = 0; i < moby_class->bC; i++)
+  for (i = 0; i < moby_class->unk_0C; i++)
   {
-    if (moby_class->x48[i] != 0)
+    if (moby_class->unk_48[i] != 0)
     {
-      MobyClassSequence *sequence = (MobyClassSequence *) (((s32) moby_class) + moby_class->x48[i]);
+      MobyClassSequence *sequence = (MobyClassSequence *) (((s32) moby_class) + moby_class->unk_48[i]);
       s32 j;
-      moby_class->x48[i] = (s32) sequence;
-      if (moby_class->b8 == 0)
+      moby_class->unk_48[i] = (s32) sequence;
+      if (moby_class->unk_08 == 0)
       {
-        if (sequence->b10 >= 2)
+        if (sequence->unk_10 >= 2)
         {
-          sequence->b10 = 1;
+          sequence->unk_10 = 1;
         }
       }
-      if (sequence->x14 != 0)
+      if (sequence->unk_14 != 0)
       {
-        sequence->x14 = ((s32) sequence) + sequence->x14;
+        sequence->unk_14 = ((s32) sequence) + sequence->unk_14;
       }
-      for (j = 0; j < sequence->b10; j++)
+      for (j = 0; j < sequence->unk_10; j++)
       {
-        sequence->x1C[j] = ((s32) moby_class) + sequence->x1C[j];
+        sequence->unk_1C[j] = ((s32) moby_class) + sequence->unk_1C[j];
       }
 
     }
@@ -402,24 +282,20 @@ void moby_class_relocate(s32 class_addr, s32 textures, void *remap, s32 class_id
 
   if (class_id >= 0)
   {
-    *(((u128_394C58 *) moby_class_texture_remaps) + (*(moby_class_slots + class_id))) = *((u128_394C58 *) remap_bytes);
+    *(((vu0_q *) moby_class_texture_remaps) + (*(moby_class_slots + class_id))) = *((vu0_q *) remap_bytes);
   }
-  if (moby_class->x0 != 0)
+  if (moby_class->groups != 0)
   {
-    texture_packets_setup((s32 *)moby_class->x0, (u8 *)textures, remap_bytes, packet_count);
+    texture_packets_setup((s32 *)moby_class->groups, (u8 *)textures, remap_bytes, packet_count);
   }
-  if (moby_class->b47 == 0xFF)
+  if (moby_class->unk_47 == 0xFF)
   {
-    moby_class->b47 = 0;
+    moby_class->unk_47 = 0;
   }
 }
 /* localdecomp:end func_00399E28 */
 
-typedef struct { u8 p[0x2D]; u8 b2D; } S_4F78;
-extern u8 moby_class_slots[];
 extern s16 moby_class_ids[];
-extern s32 moby_class_defs[];
-extern s32 D_002DDC30[];
 extern s32 moby_class_count;
 extern s32 moby_missing_class_count;
 extern void moby_class_set_update();
@@ -428,7 +304,7 @@ extern int moby_class_count;
 extern int moby_missing_class_count;
 extern unsigned char moby_class_slots[];
 extern short moby_class_ids[];
-extern char *moby_class_defs_00399D68[];
+extern char *moby_class_defs[];
 extern int D_002DDC30[];
 extern void moby_class_set_update(int, int);
 
@@ -444,7 +320,7 @@ void moby_class_register(char *class_data, s32 textures, void *remap, s32 class_
     } else {
         moby_class_ids[moby_class_count] = class_id;
         moby_class_slots[class_id] = *(unsigned char *)&moby_class_count;
-        moby_class_defs_00399D68[moby_class_count] = class_data;
+        moby_class_defs[moby_class_count] = class_data;
         D_002DDC30[moby_class_count] = (unsigned char)class_data[0x2D] << 10;
         if ((unsigned char)class_data[0x2D] == 255)
             D_002DDC30[moby_class_count] = 0x100000;
@@ -459,8 +335,6 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0039A258);
 
 /* localdecomp:start func_0039A260 */
 #include "vu0.h"
-typedef struct { u8 p0[4]; s16 h4; s16 h6; s16 h8; s16 hA; s16 hC; s16 hE; } TfragTextureEntry;
-typedef struct { u8 p0[0x10]; s32 x10; u8 p14[8]; u16 h1C; u8 p1E[0xA]; u8 b28; u8 p29[0x17]; } TfragRecord;
 extern s32 tfrag_record_count;
 extern f32 tfrag_base_distance;
 extern f32 tfrag_lod_distances[];
@@ -487,24 +361,24 @@ void screen_tex_table_load(s32 *header, TfragTextureEntry *textures)
     tfrag_records = records;
     n = tfrag_record_count;
     for (m = 0; m < n; m++) {
-        records[m].x10 = (s32)records + records[m].x10;
+        records[m].unk_10 = (s32)records + records[m].unk_10;
     }
     for (i = 0; i < tfrag_record_count; i++) {
-        for (j = 0; j < tfrag_records[i].b28; j++) {
-            unsigned long *packet = (unsigned long *)(tfrag_records[i].x10 + tfrag_records[i].h1C + j * 0x50);
-            s32 vram_block = gs_buffer_addresses_00399E28.x20 >> 8;
+        for (j = 0; j < tfrag_records[i].unk_28; j++) {
+            unsigned long *packet = (unsigned long *)(tfrag_records[i].unk_10 + tfrag_records[i].unk_1C + j * 0x50);
+            s32 vram_block = gs_buffer_addresses.unk_20 >> 8;
             s32 tex_index = ((s32 *)packet)[0];
             s32 lod_k = ((s32 *)packet)[4];
             s32 min_filter = ((s32 *)packet)[5];
             s32 wrap_s = ((s32 *)packet)[8];
             s32 wrap_t = ((s32 *)packet)[9];
             TfragTextureEntry *tex = &textures[tex_index];
-            s32 width = tex->h4;
-            s32 h = tex->h6;
-            s32 mip_count = tex->h8;
-            s32 clut_block = tex->hA + vram_block;
-            s32 mip2_block = tex->hC + vram_block;
-            s32 mip3_block = tex->hE + vram_block;
+            s32 width = tex->width;
+            s32 h = tex->unk_06;
+            s32 mip_count = tex->mip_count;
+            s32 clut_block = tex->unk_0A + vram_block;
+            s32 mip2_block = tex->unk_0C + vram_block;
+            s32 mip3_block = tex->unk_0E + vram_block;
             s32 tw, th;
             /* The register parameters were read from the packet before the writes below
                overwrite it: TEX0, TEX1, CLAMP, then MIPTBP1. */
@@ -531,9 +405,8 @@ void screen_tex_table_load(s32 *header, TfragTextureEntry *textures)
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_0039A528);
 
-typedef struct { u8 p0[0x64C]; s32 f64C; u8 p650[0x668 - 0x650]; s32 f668; s32 f66C; } HudDiscToc;
-extern HudDiscToc D_00160C40;
-extern s32 *hud_archive_0039A530;
+extern struct DiscToc D_00160C40;
+extern s32 *hud_archive;
 extern u8 D_01FF7FF0[];
 extern s32 disc_read_blocking();
 /* localdecomp:start func_0039A530 */
@@ -541,11 +414,11 @@ extern s32 disc_read_blocking();
    offset of the data) and starts reading the data from disc after it. Returns 1. */
 s32 hud_archive_load_start(void)
 {
-    HudDiscToc *disc_toc = &D_00160C40;
-    s32 *archive = (s32 *)((s32)(D_01FF7FF0 - (((disc_toc->f66C << 11) + 0x1057) & 0xFFFFF000)) & -16);
-    hud_archive_0039A530 = archive;
+    struct DiscToc *disc_toc = &D_00160C40;
+    s32 *archive = (s32 *)((s32)(D_01FF7FF0 - (((disc_toc->unk_66C << 11) + 0x1057) & 0xFFFFF000)) & -16);
+    hud_archive = archive;
     *archive = 0x60;
-    disc_read_blocking((u8 *)hud_archive_0039A530 + *hud_archive_0039A530, disc_toc->f668 + disc_toc->f64C, disc_toc->f66C);
+    disc_read_blocking((u8 *)hud_archive + *hud_archive, disc_toc->unk_668 + disc_toc->base_64C, disc_toc->unk_66C);
     return 1;
 }
 /* localdecomp:end func_0039A530 */
@@ -553,9 +426,7 @@ TEXT_PADDING(2);
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_0039A5B8);
 
-typedef struct { u8 p0[0x79A4]; s32 f79A4; u8 p79A8[8]; s32 f79B0; s32 f79B4; u8 p79B8[8]; s32 f79C0; s32 f79C4; } TransitionDiscToc;
-typedef struct { u8 p0[0x90]; u32 f90; u32 f94; } SoundBankStatus;
-extern TransitionDiscToc disc_toc_0039A5C0;
+extern struct DiscToc disc_toc_0039A5C0;
 extern SoundBankStatus sound_slots_base[];
 extern s32 memory_top_address[];
 extern s32 transition_load_wait_frames;
@@ -569,15 +440,18 @@ extern s32 snd_Pump(void);
 extern s32 snd_CheckLoadInProgress(s32);
 extern s32 CdStopRead(void);
 extern s32 sce_cd_get_error(void);
-extern void func_003A4660(void);
+extern void pads_queue_sound_command_51(void);
 extern void sound_bank_load_global(void);
 extern void sound_bank_load_entry(s32);
 extern void snd_queue_command_08(void);
 /* localdecomp:start func_0039A5C0 */
-/* from frontbin's func_0039A1E0 (its twin, already C); `hud_archive` is written as the second word of an
+/* from frontbin's `transition_load_step` (its twin, already C); `hud_archive` is written as the second word of an
    8-byte pair at `transition_load_started` (Matching-Patterns.md: 'A store in the assembler's lui $at form, kept out of a
    delay slot'), where the twin used the literal address */
-typedef struct { s32 f0; s32 f4; } S_0039A5C0;
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+} S_0039A5C0;
 extern S_0039A5C0 transition_load_started_0039A5C0;
 __asm__(".extern D_001D4B4C_0039A5C0, 16");
 /* Advances a background load one step per call (step number in `transition_load_progress`: two disc reads, then
@@ -605,34 +479,34 @@ s32 transition_load_step(void) {
     }
     switch (transition_load_progress) {
     case 0: {
-        TransitionDiscToc *disc_toc = &disc_toc_0039A5C0;
+        struct DiscToc *disc_toc = &disc_toc_0039A5C0;
         u32 m = 0xFFFFF000;
         s32 a, x, c;
-        x = ((disc_toc->f79C4 << 11) + 0xFFF) & m;
+        x = ((disc_toc->unk_79C4 << 11) + 0xFFF) & m;
         a = memory_top_address[0] - x;
         level_wad_buffer = a;
-        x = ((disc_toc->f79B4 << 11) + 0xFFF) & m;
+        x = ((disc_toc->unk_79B4 << 11) + 0xFFF) & m;
         c = a - x;
-        transition_load_started_0039A5C0.f4 = c;
-        disc_read_blocking(c, disc_toc->f79B0 + disc_toc->f79A4, disc_toc->f79B4);
+        transition_load_started_0039A5C0.unk_04 = c;
+        disc_read_blocking(c, disc_toc->unk_79B0 + disc_toc->unk_79A4, disc_toc->unk_79B4);
         transition_load_progress++;
         break;
     }
     case 1: {
-        TransitionDiscToc *disc_toc = &disc_toc_0039A5C0;
-        disc_read_blocking(level_wad_buffer, disc_toc->f79C0 + disc_toc->f79A4, disc_toc->f79C4);
+        struct DiscToc *disc_toc = &disc_toc_0039A5C0;
+        disc_read_blocking(level_wad_buffer, disc_toc->unk_79C0 + disc_toc->unk_79A4, disc_toc->unk_79C4);
         transition_load_progress++;
         break;
     }
     case 2:
         if (transition_load_started != 0) return 0;
-        func_003A4660();
+        pads_queue_sound_command_51();
         sound_bank_load_global();
         transition_load_progress++;
         break;
     case 3:
         snd_Pump();
-        if (sound_slots_base[0].f90 == 0xFFFFFFFF) break;
+        if (sound_slots_base[0].unk_90 == 0xFFFFFFFF) break;
         transition_load_progress++;
         break;
     case 4:
@@ -641,7 +515,7 @@ s32 transition_load_step(void) {
         break;
     case 5:
         snd_Pump();
-        if (sound_slots_base[0].f94 == 0xFFFFFFFF) return 0;
+        if (sound_slots_base[0].unk_94 == 0xFFFFFFFF) return 0;
         snd_queue_command_08();
         return 1;
     }

@@ -1,8 +1,9 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d7c50.h"
+#include "pvars/shared_gameplay.h"
+#include "structs/moby.h"
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0037BE80 */
@@ -12,7 +13,7 @@ extern vu0_v4 billboard_quad_corners[];
    into the frame, the second draws the other texture weighted by it. mask_zoom and texture_zoom
    scale the texture coordinates, texture_turn rotates the second pass's, and a nonzero mode
    mixes it instead of adding it. */
-void holo_masked_strip(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture, u32 colour, f32 size, f32 mask_zoom, f32 texture_zoom, f32 roll, f32 texture_turn, f32 push, s32 mode) {
+void holo_masked_strip(struct Moby *moby, vu0_v4 *position, s32 mask_texture, s32 texture, u32 colour, f32 size, f32 mask_zoom, f32 texture_zoom, f32 roll, f32 texture_turn, f32 push, s32 mode) {
     extern unsigned long fx_tex0(s32);
     extern void mat3_from_euler_vu0(void *, void *);
     extern void matrix_multiply(void *, void *, void *);
@@ -40,10 +41,10 @@ void holo_masked_strip(u8 *moby, vu0_v4 *position, s32 mask_texture, s32 texture
     packet.tag = 5;
     packet.prim = 0x800000006AUL;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = colour;
-    *(vu0_q *)&frame[3] = *(vu0_q *)position;
-    *(vu0_q *)&frame[0] = *(vu0_q *)(moby + 0xC0);
-    *(vu0_q *)&frame[1] = *(vu0_q *)(moby + 0xD0);
-    *(vu0_q *)&frame[2] = *(vu0_q *)(moby + 0xE0);
+    frame[3] = *position;
+    frame[0] = moby->matrix[0];
+    frame[1] = moby->matrix[1];
+    frame[2] = moby->matrix[2];
     packet.uv[0] = 0; packet.uv[1] = 0; packet.uv[2] = 0; packet.uv[3] = 1;
     packet.uv[4] = 1; packet.uv[5] = 0; packet.uv[6] = 1; packet.uv[7] = 1;
     if (roll != 0.0f) {
@@ -99,18 +100,24 @@ extern f32 angle_add(f32, f32);
 extern void fx_billboard(u8 *, s32, u32, s32, f32, f32, f32);
 extern f32 rand_angle(void);
 
+typedef struct {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ u8 *pvars;
+} HoloMaskedStripShield;
+
+
 /* Draws the Holo Shield in flight: six billboards on top of each other, rolling at different
    rates from a phase in its pvars that it advances each call. */
 void holo_shield_flight_draw(u8 *shield) {
-    u8 *pvars;
+    struct HoloVars *pvars;
 
-    pvars = *(u8 **)(shield + 104);
-    *(f32 *)(pvars + 16) = angle_add(*(f32 *)(pvars + 16), 0.017453292f);
-    fx_billboard(shield + 16, 57, 0x40505050, 1, 0.5f, 0.08f, angle_add(*(f32 *)(pvars + 16) * 2.5f, 0.0f));
-    fx_billboard(shield + 16, 42, 0x207F2040, 1, 0.5f, 0.08f, angle_add(-*(f32 *)(pvars + 16) * 1.5f, 0.0f));
-    fx_billboard(shield + 16, 44, 0x207F2040, 1, 0.5f, 0.08f, angle_add(*(f32 *)(pvars + 16), 0.0f));
-    fx_billboard(shield + 16, 49, 0x20FF7F00, 1, 0.36f, 0.08f, *(f32 *)(pvars + 16) * 0.5f);
-    fx_billboard(shield + 16, 49, 0x0020FF7F, 1, 0.36f, 0.08f, *(f32 *)(pvars + 16) * -0.5f);
+    pvars = ((HoloMaskedStripShield *)shield)->pvars;
+    *(f32 *)pvars->unk_10 = angle_add(*(f32 *)pvars->unk_10, 0.017453292f);
+    fx_billboard(shield + 16, 57, 0x40505050, 1, 0.5f, 0.08f, angle_add(*(f32 *)pvars->unk_10 * 2.5f, 0.0f));
+    fx_billboard(shield + 16, 42, 0x207F2040, 1, 0.5f, 0.08f, angle_add(-*(f32 *)pvars->unk_10 * 1.5f, 0.0f));
+    fx_billboard(shield + 16, 44, 0x207F2040, 1, 0.5f, 0.08f, angle_add(*(f32 *)pvars->unk_10, 0.0f));
+    fx_billboard(shield + 16, 49, 0x20FF7F00, 1, 0.36f, 0.08f, *(f32 *)pvars->unk_10 * 0.5f);
+    fx_billboard(shield + 16, 49, 0x0020FF7F, 1, 0.36f, 0.08f, *(f32 *)pvars->unk_10 * -0.5f);
     fx_billboard(shield + 16, 47, 0x507F7F7F, 1, 0.11f, 0.08f, rand_angle());
 }
 /* localdecomp:end func_L01_0037C208 */

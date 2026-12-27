@@ -4,74 +4,20 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/options_menu_apply.h"
+#include "structs/pad.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
-typedef struct {
-    u8 pad0[0x34];
-    u16 f34;
-    u8 pad36[0xB2 - 0x36];
-    s16 fB2;
-    u8 padB4[0x100 - 0xB4];
-} Type_004A3A90;
 
-typedef struct {
-    u8 pad0[0x4954];
-    s32 f4954;
-    u8 pad1[0x4B90 - 0x4958];
-    u8 f4B90[1];
-    u8 pad2[0x6D28 - 0x4B91];
-    u8 fX[1];
-} MenuDiscTableView;
 typedef struct ImageLoader ImageLoader;
-typedef struct { u8 p0[0xC]; void (*fn)(ImageLoader *); } ImageLoaderVtable;
-struct ImageLoader { s32 w0; ImageLoaderVtable *vt; };
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 pad[3];
-} Ent_0049AB20;
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u8 f14;
-    u8 pad[3];
-} S_2EC7A8;
-typedef struct { u8 b[16]; } PauseOptionsScreenTable;
+struct ImageLoader {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ Menu1c4SlideToPreviousImageLoaderVtable *vt;
+};
 typedef struct {
     s32 v[12][3];
 } OptionsButtonLabels;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    u8 x14;
-    u8 pad[3];
-} UnlockMenuRow;
-typedef struct {
-    s32 offset;
-    s32 data;
-    u16 size;
-    s16 kind;
-    s16 arg1;
-    s16 arg0;
-} GuiLayoutEntry;
-typedef struct {
-    s32 count;
-    GuiLayoutEntry entries[1];
-} GuiLayoutTable;
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    u8 fC;
-    u8 pad[11];
-} S_2EC760_0049E648;
 
 /* localdecomp:start func_L01_0049FBC8 */
 typedef struct {
@@ -140,7 +86,6 @@ void options_menu_apply(void) {
 /* localdecomp:end func_L01_0049FBC8 */
 
 /* localdecomp:start func_L01_0049FDF0 */
-typedef struct { s32 buffer_size; s32 cell_buffer; s32 parent_id; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_spacing; f32 column_x[4]; f32 a34[4]; f32 a44[4]; } OptionsListDesc;
 extern f32 options_list_top_y;
 extern f32 options_list_row_spacing;
 extern f32 options_list_name_x;
@@ -154,10 +99,8 @@ __asm__(".extern D_L01_001D9588, 4");
 extern char D_L01_001D9638[];
 extern char D_L01_001D9640[];
 extern char D_L01_001D9648[];
-extern u8 hero_body_kind[];
 extern s32 pause_menu_list_buffer_size(void);
 extern s32 save_screen_text_buffer(s32);
-extern s32 *list_widget_get(s32);
 extern s32 list_widget_setup();
 extern void list_widget_set_highlight(void *, f32, f32, f32, f32, f32, s32);
 extern void list_widget_set_rect(void *, f32, f32, f32, f32);
@@ -186,14 +129,14 @@ void options_menu_list_create(void) {
     desc.column_x[1] = options_list_value_x;
     desc.column_x[2] = 1.0f;
     desc.column_x[3] = 1.0f;
-    desc.a34[0] = options_list_name_width;
-    desc.a34[1] = options_list_value_x - options_list_name_x - options_list_name_width;
-    desc.a34[2] = 0.0f;
-    desc.a34[3] = 0.0f;
-    desc.a44[0] = 0.0f;
-    desc.a44[1] = 0.0f;
-    desc.a44[2] = 0.0f;
-    desc.a44[3] = 0.0f;
+    desc.unk_34[0] = options_list_name_width;
+    desc.unk_34[1] = options_list_value_x - options_list_name_x - options_list_name_width;
+    desc.unk_34[2] = 0.0f;
+    desc.unk_34[3] = 0.0f;
+    desc.unk_44[0] = 0.0f;
+    desc.unk_44[1] = 0.0f;
+    desc.unk_44[2] = 0.0f;
+    desc.unk_44[3] = 0.0f;
     list_widget_setup(list_widget_get(0), &desc);
     list_widget_set_highlight(list_widget_get(0), 0.5f, 0.815505981f, 0.0450000018f, 0.0425000004f, 0.349999994f, 0);
     list_widget_set_panel_style(list_widget_get(0), 1, 0.023f, 0.00665999996f, 0.0299999993f);
@@ -233,7 +176,7 @@ extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 /* Takes a pooled buffer and gives it, with the level's disc table, to image loader 0. */
 void options_menu_image_load(void) {
     options_menu_image_buffer = (s32)buffer_pool_take(0);
-    image_loader_configure(image_loader_get(0), options_menu_image_buffer, 0, disc_toc->f4954, (s32)disc_toc->f4B90);
+    image_loader_configure(image_loader_get(0), options_menu_image_buffer, 0, disc_toc->unk_4954, (s32)disc_toc->unk_4B90);
 }
 /* localdecomp:end func_L01_004A02B8 */
 
@@ -245,8 +188,8 @@ typedef struct {
     s32 b[3][4];
     s32 c[3][4];
     u8 padA4[0xAE - 0xA4];
-    u8 fAE[8];
-    u8 fB6;
+    u8 unk_AE[8];
+    u8 unk_B6;
 } OptionsSettingsView;
 extern OptionsSettingsView display_is_50hz_004A0300;
 
@@ -266,8 +209,8 @@ void options_menu_load(void) {
     } else {
         options_rows_0049FBC8[3][i][0] = 2;
     }
-    options_rows_0049FBC8[4][i][0] = display_is_50hz_004A0300.fAE[D_L01_001D9570_0049FBC8];
-    options_rows_0049FBC8[5][i][0] = display_is_50hz_004A0300.fB6;
+    options_rows_0049FBC8[4][i][0] = display_is_50hz_004A0300.unk_AE[D_L01_001D9570_0049FBC8];
+    options_rows_0049FBC8[5][i][0] = display_is_50hz_004A0300.unk_B6;
 }
 /* localdecomp:end func_L01_004A0300 */
 
@@ -293,29 +236,29 @@ void options_camera_set(void) {
         camera_setting[0] = view_setting;
         hero_camera_set(view_setting);
     }
-    loader = (ImageLoader *)image_loader_get(0);
+    loader = image_loader_get(0);
     loader->vt->fn(loader);
     buffer_pool_release(options_menu_image_buffer);
 }
 /* localdecomp:end func_L01_004A03A8 */
 
 /* localdecomp:start func_L01_004A0430 */
-extern u8 *hero_pad;
+extern struct Pad *hero_pad;
 extern void options_menu_adjust_camera_speed(s32);
 extern void options_menu_apply_004A0430(void *);
-extern void func_L01_004AAD58(s32, s32, s32);
+extern void level_sound_play_l01(s32, s32, s32);
 extern void *pause_options_menu_get(s32);
 extern void gui_screen_set_next_004A0430(void *);
 extern void gui_screen_set_stopped_004A0430(void *);
 /* Input handling of the options menu: left and right adjust the camera speed row, left, right or
    cross change the selected value, and triangle, select or start leaves the menu. */
 void options_menu_input(void *screen) {
-    s32 pressed = *(s32 *)(hero_pad + 0x1C4);
+    s32 pressed = hero_pad->menu_pressed;
     options_menu_adjust_camera_speed(pressed);
     if (pressed & 0xA040) {
         options_menu_apply_004A0430(screen);
     } else if (pressed & 0x910) {
-        func_L01_004AAD58(4, 0, 0);
+        level_sound_play_l01(4, 0, 0);
         gui_screen_set_next_004A0430(pause_options_menu_get(0));
         gui_screen_set_stopped_004A0430(screen);
     }
@@ -370,14 +313,9 @@ void options_menu_refresh_button_labels(void) {
 /* localdecomp:end func_L01_004A0608 */
 
 /* localdecomp:start func_L01_004A0788 */
-typedef struct {
-    s32 v[12][3];
-} S_236B80_004A0788;
 
-extern s32 text_get(s32);
-extern s32 libc_sprintf(char *, char *, ...);
 extern s32 D_L01_00236AB8_004A0788[6][3];
-extern S_236B80_004A0788 options_button_label_texts_004A0788;
+extern OptionsButtonLabels options_button_label_texts_004A0788;
 extern char D_L01_001D9650_004A0788[];
 extern char D_L01_001D95A8_004A0788[8];
 extern char D_L01_001D95B0_004A0788[8];
@@ -391,28 +329,28 @@ __asm__(".extern D_L01_001D95F0_004A0788, 8");
 /* Fills the label tables: the three possible values of each option row and twelve texts
    (probably button labels) for each of the three control schemes. */
 void options_menu_build_label_tables(void) {
-    D_L01_00236AB8_004A0788[0][0] = (s32)text_get(0x1359);
-    D_L01_00236AB8_004A0788[1][0] = (s32)text_get(0x192);
-    D_L01_00236AB8_004A0788[2][0] = (s32)text_get(0x192);
-    D_L01_00236AB8_004A0788[3][0] = (s32)text_get(0x23B);
-    D_L01_00236AB8_004A0788[4][0] = (s32)text_get(0x176);
-    D_L01_00236AB8_004A0788[5][0] = (s32)text_get(0x176);
-    D_L01_00236AB8_004A0788[0][1] = (s32)text_get(0x1357);
-    D_L01_00236AB8_004A0788[1][1] = (s32)text_get(0x193);
-    D_L01_00236AB8_004A0788[2][1] = (s32)text_get(0x193);
-    D_L01_00236AB8_004A0788[3][1] = (s32)text_get(0x23A);
-    D_L01_00236AB8_004A0788[4][1] = (s32)text_get(0x175);
-    D_L01_00236AB8_004A0788[5][1] = (s32)text_get(0x175);
-    D_L01_00236AB8_004A0788[0][2] = (s32)text_get(0x1358);
-    D_L01_00236AB8_004A0788[1][2] = (s32)text_get(0);
-    D_L01_00236AB8_004A0788[2][2] = (s32)text_get(0);
-    D_L01_00236AB8_004A0788[3][2] = (s32)text_get(0x239);
-    D_L01_00236AB8_004A0788[4][2] = (s32)text_get(0);
-    D_L01_00236AB8_004A0788[5][2] = (s32)text_get(0);
+    D_L01_00236AB8_004A0788[0][0] = text_get(0x1359);
+    D_L01_00236AB8_004A0788[1][0] = text_get(0x192);
+    D_L01_00236AB8_004A0788[2][0] = text_get(0x192);
+    D_L01_00236AB8_004A0788[3][0] = text_get(0x23B);
+    D_L01_00236AB8_004A0788[4][0] = text_get(0x176);
+    D_L01_00236AB8_004A0788[5][0] = text_get(0x176);
+    D_L01_00236AB8_004A0788[0][1] = text_get(0x1357);
+    D_L01_00236AB8_004A0788[1][1] = text_get(0x193);
+    D_L01_00236AB8_004A0788[2][1] = text_get(0x193);
+    D_L01_00236AB8_004A0788[3][1] = text_get(0x23A);
+    D_L01_00236AB8_004A0788[4][1] = text_get(0x175);
+    D_L01_00236AB8_004A0788[5][1] = text_get(0x175);
+    D_L01_00236AB8_004A0788[0][2] = text_get(0x1358);
+    D_L01_00236AB8_004A0788[1][2] = text_get(0);
+    D_L01_00236AB8_004A0788[2][2] = text_get(0);
+    D_L01_00236AB8_004A0788[3][2] = text_get(0x239);
+    D_L01_00236AB8_004A0788[4][2] = text_get(0);
+    D_L01_00236AB8_004A0788[5][2] = text_get(0);
     libc_sprintf(D_L01_001D95B0_004A0788, D_L01_001D9650_004A0788, 0x16, text_get(0x1826));
     libc_sprintf(D_L01_001D95D0_004A0788, D_L01_001D9650_004A0788, 0x17, text_get(0x181D));
-    options_button_label_texts_004A0788.v[0][0] = (s32)text_get(0x180D);
-    options_button_label_texts_004A0788.v[1][0] = (s32)text_get(0x180A);
+    options_button_label_texts_004A0788.v[0][0] = text_get(0x180D);
+    options_button_label_texts_004A0788.v[1][0] = text_get(0x180A);
     options_button_label_texts_004A0788.v[2][0] = (s32)D_L01_001D95F0_004A0788;
     options_button_label_texts_004A0788.v[3][0] = (s32)text_get(0x180B);
     options_button_label_texts_004A0788.v[4][0] = (s32)text_get(0x1809);
@@ -478,12 +416,9 @@ void options_menu_layout_button_labels(void) {
 /* localdecomp:end func_L01_004A0A80 */
 
 /* localdecomp:start func_L01_004A0AF8 */
-typedef struct {
-    s32 v[12][3];
-} S_236B80_004A0AF8;
 
 extern s32 options_rows_004A0AF8[];
-extern S_236B80_004A0AF8 options_button_label_texts_004A0AF8;
+extern OptionsButtonLabels options_button_label_texts_004A0AF8;
 extern f32 gui_screen_width_l01_004A0AF8;
 extern s32 D_L01_001D95F8_004A0AF8[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D95F8_004A0AF8, 4");
@@ -492,7 +427,7 @@ extern s32 gui_l01_element_set_alignment(s32, s32 *, s32 *);
 extern s32 gui_element_set_shadow_enabled(s32, s32);
 extern s32 gui_element_set_position_004A0AF8(s32, f32, f32);
 extern void gui_element_set_size_004A0AF8(s32, f32, f32);
-extern void func_L01_00516B90_004A0AF8(s32, s32, s32);
+extern void gui_element_set_flags_level(s32, s32, s32);
 extern void font_select(s32);
 extern s32 font_string_width(f32, s32, s32);
 
@@ -563,9 +498,9 @@ void options_menu_layout_button_label(s32 label_index) {
     gui_element_set_size_004A0AF8(element_id + 2, frame_width - 0.00800000038f, frame_height - 0.00999999978f);
     gui_element_set_position_004A0AF8(element_id + 3, frame_x + shadow_x * 4.0f, frame_y + pad_y * 4.0f);
     gui_element_set_size_004A0AF8(element_id + 3, frame_width, frame_height);
-    func_L01_00516B90_004A0AF8(element_id + 1, 3, 3);
-    func_L01_00516B90_004A0AF8(element_id + 2, 3, 3);
-    func_L01_00516B90_004A0AF8(element_id + 3, 3, 3);
+    gui_element_set_flags_level(element_id + 1, 3, 3);
+    gui_element_set_flags_level(element_id + 2, 3, 3);
+    gui_element_set_flags_level(element_id + 3, 3, 3);
 }
 /* localdecomp:end func_L01_004A0AF8 */
 
@@ -589,15 +524,8 @@ void options_menu_adjust_camera_speed(s32 pressed) {
 /* localdecomp:end func_L01_004A0F28 */
 
 /* localdecomp:start func_L01_004A1050 */
-typedef struct {
-    u8 pad0[0x14];
-    s32 a[3][4];
-    s32 b[3][4];
-    s32 c[3][4];
-} S_143950_0049FBC8_004A1050;
 
-extern s32 D_L01_001E0CD0_0049FBC8[2];
-extern S_143950_0049FBC8_004A1050 display_is_50hz_004A1050;
+extern OptionsCameraSettings display_is_50hz_004A1050;
 extern f32 options_list_name_x_004A1050;
 __asm__(".extern D_L01_001D9580_004A1050, 4");
 extern f32 options_list_value_x_004A1050;
@@ -649,17 +577,8 @@ s32 menu_106_get_screen(void) {
 /* localdecomp:end func_L01_004A1128 */
 
 /* localdecomp:start func_L01_004A1180 */
-typedef struct {
-    s32 id;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    u8 enabled;
-    u8 pad15[3];
-} Entry_004A1180;
 
-extern Entry_004A1180 menu_106_rows[];
+extern struct Menu106Rows menu_106_rows[];
 extern f32 gui_screen_width_l01;
 extern u8 menu_106_layout[];
 extern s32 menu_106_selected_row;
@@ -702,8 +621,8 @@ void menu_106_enter(void) {
     f32 max_title_width = 0.49f;
     f32 min_frame_width = 6.0f;
     f32 max_frame_width = 11.0f;
-    Entry_004A1180 *first_row;
-    Entry_004A1180 *row;
+    struct Menu106Rows *first_row;
+    struct Menu106Rows *row;
 
     menu_106_images_load();
     title_width = (f32)font_string_width(1.2f, text_get(0x106), -1) / gui_screen_width_l01;
@@ -739,7 +658,7 @@ void menu_106_enter(void) {
     menu_106_list_create();
     menu_106_selected_row = -1;
     first_row = &menu_106_rows[i];
-    if (first_row->id) {
+    if (first_row->state) {
         first_enabled = -1;
         row = first_row;
         do {
@@ -748,7 +667,7 @@ void menu_106_enter(void) {
             }
             row++;
             i++;
-        } while (row->id && first_enabled < 0);
+        } while (row->state && first_enabled < 0);
         menu_106_selected_row = first_enabled;
     }
     if (menu_106_selected_row < 0 && D_L01_001D965C) {
@@ -764,8 +683,6 @@ void menu_106_enter(void) {
 
 /* localdecomp:start func_L01_004A1520 */
 extern void list_widget_update(void *, s32);
-extern u8 *hero_pad;
-extern void menu_106_show_selection(void);
 extern void menu_106_handle_input(s32);
 extern s32 pause_menu_close_requested(void);
 extern void pause_menu_clear_close_request(void);
@@ -778,7 +695,7 @@ extern void gui_screen_set_next(s32);
 /* Update callback of the menu titled with text 0x106: moves the list, refreshes the selected
    row, handles input and closes the screen when a close has been requested. */
 void menu_106_update(s32 screen) {
-    list_widget_update(list_widget_get(0), *(s32 *)(hero_pad + 0x1C4));
+    list_widget_update(list_widget_get(0), hero_pad->menu_pressed);
     menu_106_show_selection();
     menu_106_handle_input(screen);
     if (pause_menu_close_requested() != 0) {
@@ -810,7 +727,7 @@ void menu_106_exit(void) {
 /* localdecomp:start func_L01_004A15F0 */
 extern void pause_menu_screen_draw_empty();
 
-/* Pre-draw callback of the menu screen: calls the shared pause menu hook `pause_menu_screen_draw_empty`,
+/* Pre-draw callback of the menu screen: calls the shared pause menu hook ``pause_menu_screen_draw_empty``,
    which is empty. */
 void menu_106_pre_draw(void) {
     pause_menu_screen_draw_empty();

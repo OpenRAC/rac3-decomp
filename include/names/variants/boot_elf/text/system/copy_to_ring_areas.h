@@ -2,22 +2,14 @@
 #ifndef UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_COPY_TO_RING_AREAS_H
 #define UYA_NAMES_VARIANTS_BOOT_ELF_TEXT_SYSTEM_COPY_TO_RING_AREAS_H
 
-#undef camera_view_callbacks_00382B20
-#define camera_view_callbacks_00382B20 D_001D9A40_00382B20
-#undef movie_video_dec
-#define movie_video_dec D_001DA0B4_003B13A8
 #undef make_dma_tag_003B1AB0
 #define make_dma_tag_003B1AB0 func_003B1A10_003B1AB0
 #undef make_dma_tag_003B1D58
 #define make_dma_tag_003B1D58 func_003B1A10_003B1D58
 #undef vi_buf_create_003B2830
 #define vi_buf_create_003B2830 func_003B1A38_003B2830
-#undef video_dec_begin_put_003B13A8
-#define video_dec_begin_put_003B13A8 func_003B2958_003B13A8
-#undef video_dec_end_put_003B13A8
-#define video_dec_end_put_003B13A8 func_003B2978_003B13A8
-#undef video_dec_put_time_stamp
-#define video_dec_put_time_stamp func_003B2A00_003B13A8
+#undef mem_copy
+#define mem_copy func_11A0B0
 #undef libc_printf
 #define libc_printf func_11AF48
 #undef create_sema_syscall

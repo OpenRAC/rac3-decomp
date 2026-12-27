@@ -5,23 +5,21 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/menu_1c3_list_create.h"
+#include "structs/globals_ui.h"
+#include "structs/pad.h"
+#include "structs/ui_types.h"
 
 typedef struct {
     u8 pad0[0x4954];
-    s32 f4954;
+    s32 unk_4954;
     u8 pad1[0x6F78 - 0x4958];
-    u8 f6F78[1];
+    u8 unk_6F78[1];
 } Menu1c3DiscToc;
 typedef struct Obj Obj;
-typedef struct {
-    s32 pad[3];
-    void (*fn)(Obj *);
-} ObjVt;
 struct Obj {
     s32 pad;
-    ObjVt *vt;
+    WeaponMenuStartObjVt *vt;
 };
-typedef struct { s32 w0; s32 w4; s32 w8; s32 *list; s32 state; u8 flag; u8 pad15[3]; } Menu1c3Row;
 
 /* localdecomp:start func_L01_0049CF68 */
 extern void pause_menu_set_exit_action(s32);
@@ -44,7 +42,7 @@ __asm__(".extern D_L01_001D9478, 4");
 extern s32 menu_1c3_saved_selection;
 extern s32 menu_1c3_selected_row;
 extern u8 popup_queue[];
-extern Menu1c3Row menu_1c3_rows[];
+extern struct Menu1c3Rows menu_1c3_rows[];
 extern s32 list_widget_get(s32);
 extern s32 list_widget_selected_row(s32);
 extern s32 popup_queue_push(u8 *, s32);
@@ -55,22 +53,22 @@ void menu_1c3_activate_row(void) {
     s32 i = 0;
     s32 row_type;
     if (menu_1c3_rows[menu_1c3_selected_row].flag != 0) {
-        row_type = menu_1c3_rows[menu_1c3_selected_row].state;
+        row_type = menu_1c3_rows[menu_1c3_selected_row].kind;
         if (row_type != 1) {
             if (row_type < 2) {
                 if (row_type == 0) {
                     menu_1c3_saved_selection = list_widget_selected_row(list_widget_get(0));
-                    popup_queue_push(popup_queue, (s32)menu_1c3_rows[menu_1c3_selected_row].list);
+                    popup_queue_push(popup_queue, (s32)*(s32 **)&menu_1c3_rows[menu_1c3_selected_row].bit);
                     menu_1c3_leave();
                 }
             }
         } else {
             menu_1c3_saved_selection = list_widget_selected_row(list_widget_get(0));
-            if (menu_1c3_rows[menu_1c3_selected_row].list[0] != 0) {
+            if ((*(s32 **)&menu_1c3_rows[menu_1c3_selected_row].bit)[0] != 0) {
                 do {
-                    popup_queue_push(popup_queue, menu_1c3_rows[menu_1c3_selected_row].list[i]);
+                    popup_queue_push(popup_queue, (*(s32 **)&menu_1c3_rows[menu_1c3_selected_row].bit)[i]);
                     i++;
-                } while (menu_1c3_rows[menu_1c3_selected_row].list[i] != 0);
+                } while ((*(s32 **)&menu_1c3_rows[menu_1c3_selected_row].bit)[i] != 0);
             }
             menu_1c3_leave();
         }
@@ -91,14 +89,11 @@ extern s32 image_loader_configure(void *, s32, s32, s32, s32);
 void menu_1c3_image_loader_start(void) {
     menu_1c3_image_buffer_a = buffer_pool_take(0);
     menu_1c3_image_buffer_b = buffer_pool_take(0);
-    image_loader_configure(image_loader_get(1), (s32)menu_1c3_image_buffer_a, (s32)menu_1c3_image_buffer_b, disc_toc->f4954, (s32)disc_toc->f6F78);
+    image_loader_configure(image_loader_get(1), (s32)menu_1c3_image_buffer_a, (s32)menu_1c3_image_buffer_b, disc_toc->unk_4954, (s32)disc_toc->unk_6F78);
 }
 /* localdecomp:end func_L01_0049D0F8 */
 
 /* localdecomp:start func_L01_0049D150 */
-extern void *image_loader_get(s32);
-extern void *menu_1c3_image_buffer_b;
-extern void *menu_1c3_image_buffer_a;
 
 extern void buffer_pool_release(s32);
 
@@ -112,20 +107,18 @@ void menu_1c3_image_loader_stop(void) {
 /* localdecomp:end func_L01_0049D150 */
 
 /* localdecomp:start func_L01_0049D190 */
-typedef struct { u8 pad0[0x1C4]; u32 w1C4; } MenuPadButtons;
-extern MenuPadButtons *hero_pad;
+extern struct Pad *hero_pad;
 extern void menu_1c3_activate_row(void);
 extern s32 unlock_menu_screen_get(void);
-extern void gui_screen_set_next(s32);
 extern void gui_screen_set_stopped_0049D190(void *);
 
 /* Input handling of the menu titled with text 0x1C3: cross activates the selected row; triangle,
    select or start goes to the screen from `unlock_menu_screen_get`. */
 void menu_1c3_handle_input(void *screen) {
-    if (hero_pad->w1C4 & 0x40) {
+    if (hero_pad->menu_pressed & 0x40) {
         menu_1c3_activate_row();
     }
-    if (hero_pad->w1C4 & 0x910) {
+    if (hero_pad->menu_pressed & 0x910) {
         gui_screen_set_next(unlock_menu_screen_get());
         gui_screen_set_stopped_0049D190(screen);
     }
@@ -138,13 +131,9 @@ __asm__(".extern D_L01_001D9478, 4");
 __asm__(".extern D_L01_001D9468, 4");
 __asm__(".extern D_L01_001D94B4, 4");
 extern s32 menu_1c3_unlocked_row_count;
-extern s32 menu_1c3_selected_row;
 extern s32 menu_1c3_shown_row;
 extern s32 menu_1c3_picture_delay;
 extern s32 menu_1c3_line_rows[];
-extern Menu1c3Row menu_1c3_rows[];
-extern s32 list_widget_get(s32);
-extern s32 list_widget_selected_row(s32);
 extern s32 text_get(s32);
 extern s32 gui_element_set_text(s32, s32);
 extern void gui_element_set_sprite(s32, s32);
@@ -161,11 +150,11 @@ void menu_1c3_follow_selection(void) {
         return;
     }
     if (menu_1c3_shown_row != menu_1c3_selected_row) {
-        gui_element_set_text(0x4E0006, text_get(((Menu1c3Row *)(menu_1c3_selected_row * 24 + (s32)menu_1c3_rows))->w0));
+        gui_element_set_text(0x4E0006, text_get(((struct Menu1c3Rows *)(menu_1c3_selected_row * 24 + (s32)menu_1c3_rows))->label_id));
         menu_1c3_picture_delay = 30;
     }
     if (menu_1c3_picture_delay != 0 && --menu_1c3_picture_delay == 0) {
-        gui_element_set_sprite(0x4E0003, menu_1c3_rows[menu_1c3_selected_row].w8 + 1);
+        gui_element_set_sprite(0x4E0003, menu_1c3_rows[menu_1c3_selected_row].unk_08 + 1);
         gui_element_set_visible(0x4E0003, 1);
     }
     menu_1c3_shown_row = menu_1c3_selected_row;
@@ -173,27 +162,21 @@ void menu_1c3_follow_selection(void) {
 /* localdecomp:end func_L01_0049D200 */
 
 /* localdecomp:start func_L01_0049D2E8 */
-typedef struct { s32 buffer_size; s32 cell_buffer; s32 parent_id; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_spacing; f32 column_x[4]; f32 a34[4]; f32 a44[4]; } ListWidgetDesc;
 __asm__(".extern D_L01_001D946C, 4");
-extern s32 menu_1c3_unlocked_row_count;
-extern s32 menu_1c3_line_rows[];
-extern Menu1c3Row menu_1c3_rows[];
 extern char menu_1c3_label_format[];
 extern s32 pause_menu_list_buffer_size(void);
 extern s32 save_screen_text_buffer(s32);
-extern s32 list_widget_get(s32);
 extern s32 list_widget_setup();
 extern void list_widget_set_highlight(void *, f32, f32, f32, f32, f32, s32);
 extern void list_widget_set_rect(void *, f32, f32, f32, f32);
 extern void list_widget_set_panel_style(void *, s32, f32, f32, f32);
 extern s32 list_widget_cell(void *, s32, s32);
-extern s32 text_get(s32);
 extern void libc_sprintf();
 
 /* Counts the unlocked rows and, if there are any, creates the list widget with one line per
    unlocked row, recording which table row each line stands for. */
 void menu_1c3_list_create(void) {
-    ListWidgetDesc desc;
+    OptionsListDesc desc;
     s32 row_count = 0;
     s32 line_count = 0;
     s32 row;
@@ -203,7 +186,7 @@ void menu_1c3_list_create(void) {
     f32 row_spacing = 0.06356f;
 
     menu_1c3_unlocked_row_count = 0;
-    for (; menu_1c3_rows[row_count].w0 > 0; row_count++) {
+    for (; menu_1c3_rows[row_count].label_id > 0; row_count++) {
         if (menu_1c3_rows[row_count].flag) {
             menu_1c3_unlocked_row_count++;
         }
@@ -224,14 +207,14 @@ void menu_1c3_list_create(void) {
     desc.column_x[1] = 1.0f;
     desc.column_x[2] = 1.0f;
     desc.column_x[3] = 1.0f;
-    desc.a34[0] = 0.795206f;
-    desc.a34[1] = 0.0f;
-    desc.a34[2] = 0.0f;
-    desc.a34[3] = 0.0f;
-    desc.a44[0] = 0.0f;
-    desc.a44[1] = 0.0f;
-    desc.a44[2] = 0.0f;
-    desc.a44[3] = 0.0f;
+    desc.unk_34[0] = 0.795206f;
+    desc.unk_34[1] = 0.0f;
+    desc.unk_34[2] = 0.0f;
+    desc.unk_34[3] = 0.0f;
+    desc.unk_44[0] = 0.0f;
+    desc.unk_44[1] = 0.0f;
+    desc.unk_44[2] = 0.0f;
+    desc.unk_44[3] = 0.0f;
     list_widget_setup(list_widget_get(0), &desc);
     list_widget_set_highlight(list_widget_get(0), center_x, list_width, 0.045f, 0.0425f, 0.35f, 0);
     list_widget_set_rect(list_widget_get(0), center_x, 0.698703f, list_width, 0.314706f);
@@ -239,7 +222,7 @@ void menu_1c3_list_create(void) {
     for (row = 0; row < row_count; row++) {
         if (menu_1c3_rows[row].flag) {
             menu_1c3_line_rows[line_count] = row;
-            libc_sprintf(list_widget_cell(list_widget_get(0), 0, line_count++), menu_1c3_label_format, text_get(menu_1c3_rows[row].w0));
+            libc_sprintf(list_widget_cell(list_widget_get(0), 0, line_count++), menu_1c3_label_format, text_get(menu_1c3_rows[row].label_id));
         }
     }
 }

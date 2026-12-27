@@ -1,5 +1,4 @@
 #include "common.h"
-#include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001e001c.h"
 
@@ -10,7 +9,7 @@ __asm__(".extern D_L01_001E001C, 16");
 extern int moby_array;
 
 /* from rac4-decomp's func_00477A98 */
-void func_L01_0044BE50(void *p, short *a, short n)
+void append_unique_moby_index(void *p, short *a, short n)
 {
     short k = ((int)p - moby_array) >> 8;
     int i;

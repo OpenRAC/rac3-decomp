@@ -1,27 +1,27 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
+#include "structs/globals_ui.h"
 
 /* declared by functions of L39_006C99F0.c, which this file was cut from */
 s32 level_sound_play_now(s32, s32, s32);
-extern s32 *mp_lobby_context;
-extern u8 *mp_menu_manager;
+extern struct MpMenuManager *mp_menu_manager;
 
 /* localdecomp:start func_L39_006CA6C8 */
 extern u8 mp_titled_list_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* mp_titled_list_destroy: (screen, flags) Restore the Titled List method table and call the
- * base destructor with the supplied flags. */
-void mp_titled_list_destroy(void *screen, s32 flags)
+/* Restore the Titled List method table and call the base destructor with the supplied flags. */
+void mp_titled_list_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
-    *(void **)((u8 *)screen + 96) = mp_titled_list_methods;
+    screen->unk_60 = mp_titled_list_methods;
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006CA6C8 */
 
 /* localdecomp:start func_L39_006CA6F0 */
-/* Same shape as `mp_two_choice_frame` (task 4); constants from the $gp slots 0x196C..0x197C. */
 extern f32 D_001DE21C_sda;
 extern f32 D_001DE220_sda;
 extern f32 D_001DE224_sda;
@@ -29,8 +29,10 @@ extern f32 D_001DE228_sda;
 extern f32 D_001DE22C_sda;
 extern void mp_menu_elements_create(void *a0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, void *p1, void *p2, void *p3, void *p4, void *p5);
 
-/* mp_titled_list_frame: (screen) Create the shared frame and highlight elements for Titled
- * List. */
+/*
+ * Create the shared frame and highlight elements for Titled List. Same shape as
+ * `mp_two_choice_frame` (task 4); constants from the $gp slots 0x196C..0x197C.
+ */
 void mp_titled_list_frame(void *screen)
 {
     s32 scratch[4];
@@ -77,8 +79,10 @@ typedef struct TitledListScreen {
     u8 cancelled;
 } TitledListScreen;
 
-/* mp_titled_list_open: (screen) Screen 37 (Titled List). Style six rows, clear the cancel flag
- * and display the initial selection. */
+/*
+ * Screen 37 (Titled List). Style six rows, clear the cancel flag and display the initial
+ * selection.
+ */
 void mp_titled_list_open(TitledListScreen *screen)
 {
     TitledListWidget **row;
@@ -110,7 +114,7 @@ extern void mp_menu_close(void *);
 extern void mp_titled_list_close(void *);
 
 extern void mp_menu_slot_pop();
-/* mp_titled_list_close: (screen) Pop the GUI slot and close the Titled List widgets. */
+/* Pop the GUI slot and close the Titled List widgets. */
 void mp_titled_list_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);
@@ -119,9 +123,7 @@ void mp_titled_list_close(void *screen) {
 
 /* localdecomp:start func_L39_006CA8F8 */
 __asm__(".extern D_L39_00247914, 16");
-extern u8 *mp_menu_manager;
 extern f32 D_001DE254_sda;
-extern f32 D_001DE230_sda;
 void mp_profile_editor_set_preview_clip(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 level_sound_play_now(s32, s32, s32);
 void mp_titled_list_up(void *);
@@ -129,15 +131,20 @@ void mp_titled_list_down(void *);
 s32 mp_menu_input(void *, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-typedef struct { u8 pad[0x110]; u8 *items[0x60]; s32 focus; } TitledListScreen4;
+typedef struct {
+    /* 0x000 */ u8 pad[0x110];
+    /* 0x110 */ u8 *items[0x60];
+    /* 0x290 */ s32 focus;
+} TitledListScreen4;
 
-/* mp_titled_list_input: (screen, event) Scroll through the choices. Accept closes the dialog
- * and Back records cancellation before normal input handling. Return 1 for a handled event, 0
- * otherwise. */
-s32 mp_titled_list_input(u8 *screen, s32 event)
+/*
+ * Scroll through the choices. Accept closes the dialog and Back records cancellation before normal
+ * input handling. Return 1 for a handled event, 0 otherwise.
+ */
+s32 mp_titled_list_input(struct MpTitledListScreen *screen, s32 event)
 {
     f32 position[2];
-    u8 *widget;
+    struct MpWidget *widget;
     s32 arrows;
 
     mp_profile_editor_set_preview_clip(1, 0, 0x190, 0, 0x82);
@@ -153,22 +160,22 @@ s32 mp_titled_list_input(u8 *screen, s32 event)
     }
     if (event == 7) {
         level_sound_play_now(4, 0, 0);
-        *(s32 *)(mp_menu_manager + 0x284) = 0x2C;
+        mp_menu_manager->goto_id = 0x2C;
         return 1;
     }
     if (event == 5) {
-        screen[0x6B4] = 1;
+        screen->unk_6B4 = 1;
     }
     if (mp_menu_input(screen, event)) {
         return 1;
     }
-    widget = ((TitledListScreen4 *)screen)->items[((TitledListScreen4 *)screen)->focus];
-    (*(void (**)(void *, void *, void *))(*(u8 **)(widget + 0x60) + 0x30))(widget, &position[0], &position[1]);
+    widget = (struct MpWidget *)((TitledListScreen4 *)screen)->items[screen->state];
+    (*(void (**)(void *, void *, void *))(*(u8 **)&widget->vtable + 0x30))(widget, &position[0], &position[1]);
     arrows = 0;
-    if (*(s32 *)(screen + 0x6B0) > 0) {
+    if (screen->unk_6B0 > 0) {
         arrows |= 1;
     }
-    if (*(s32 *)(screen + 0x6B0) < *(s32 *)(screen + 0x6A8) - 1) {
+    if (screen->unk_6B0 < screen->unk_6A8 - 1) {
         arrows |= 2;
     }
     mp_menu_highlight_move(screen, arrows, 3, 3, D_001DE230_sda, position[1] + D_001DE254_sda);

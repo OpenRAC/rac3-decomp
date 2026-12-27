@@ -2,6 +2,8 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_HUD_L01_LABEL_SHOW_H
 #define UYA_NAMES_VARIANTS_LEVELS_SHARED_UI_HUD_L01_LABEL_SHOW_H
 
+#undef str_copy_n
+#define str_copy_n func_11BB58
 #undef font_string_width_unscaled_004CDB70
 #define font_string_width_unscaled_004CDB70 func_L01_00412708_004CDB70
 #undef font_string_width_unscaled_004CDC38

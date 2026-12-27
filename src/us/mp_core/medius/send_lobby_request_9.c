@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/us/mp_core.h"
+#include "structs/mp_core_records.h"
 
 /* Lobby request type 9, which NTSC-U has and PAL does not (no PAL function pairs with it in
  * config/us/map.tsv), written as its neighbours in src/mp_core/medius/send.c are: it terminates the
@@ -12,11 +13,11 @@ extern void *mp_lobby_reply_contexts[124];
 extern LobbyCallback mp_lobby_reply_callbacks[124];
 
 /* localdecomp:start func_U_0017E5F0 */
-s32 mp_send_lobby_request_9(u8 *request, LobbyCallback callback, void *context) {
-    request[0x14] = 0;
-    request[0x25] = 0;
-    request[0x4B] = 0;
-    request[0x6B] = 0;
+s32 mp_send_lobby_request_9(struct MpSendLobbyRecord *request, LobbyCallback callback, void *context) {
+    request->unk_14 = 0;
+    request->unk_25 = 0;
+    request->unk_4B = 0;
+    request->unk_6B = 0;
     if (medius_initialized_us != 1) {
         return -15;
     }

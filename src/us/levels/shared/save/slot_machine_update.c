@@ -1,8 +1,18 @@
 #include "common.h"
+#include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_13.h"
 #include "names/us/levels/shared.h"
+#include "pvars/shared_save.h"
+#include "structs/moby.h"
+#include "structs/shared_save_records.h"
+#include "structs/sound.h"
+#include "structs/save_types.h"
 
-/* NTSC-U counterpart of func_L13_003C4F60 (src/levels/shared/L13_003C4F60.c): 37 -> 45; 0.00837758 -> 0.00581776; 0.0125664 -> 0.00872665; 0.628319 -> 0.523599; 50 -> 60; 0.251327 -> 0.174533 */
+/*
+ * NTSC-U version of `slot_machine_update`. Constants changed from PAL to NTSC-U: 37 -> 45;
+ * 0.00837758 -> 0.00581776; 0.0125664 -> 0.00872665; 0.628319 -> 0.523599; 50 -> 60; 0.251327 ->
+ * 0.174533.
+ */
 /* localdecomp:start func_L13_003C2D98 */
 extern u8 hero_body_kind_us[];
 extern s32 player_bolts_us[];
@@ -10,35 +20,40 @@ extern u8 sound_slots_base_us[];
 extern f32 D_L13_001DEBA0_003C2D98[] __attribute__((section(".sdata")));
 extern f32 D_L13_001DEBB0_003C2D98[] __attribute__((section(".sdata")));
 extern f32 slot_machine_reel_max_speeds_us[] __attribute__((section(".sdata")));
-extern void slot_machine_init(void *);
+extern void slot_machine_init_us(void *);
 extern void moby_set_state(void *, s32, s32);
 extern u8 *damage_queue_get(void *, s32, s32);
-extern s32 func_0039FE80(s32, s32, void *);
-extern f32 func_00388978(f32);
-extern s32 func_003894A0(s32, s32, f32);
+extern s32 moby_play_sound_us(s32, s32, void *);
+extern f32 fast_sin_us(f32);
+extern s32 colour_lerp_us(s32, s32, f32);
 extern void moby_set_colour(void *, s32, s32, s32);
 extern s32 moby_state_entered(void *);
 extern void slot_machine_pick_prize(void *);
 extern void angle_approach(void *, void *, s32, f32, f32, f32, f32);
-extern s32 func_00388398(void *);
+extern s32 timer_tick_us(void *);
 extern void slot_machine_set_reel_targets(void *);
-extern f32 spring_step_scalar(f32 *, f32 *, f32, f32, f32);
-extern f32 func_003BEC60(f32 *, void *, f32, f32, f32, f32);
-extern void func_0039FB08(s32);
+extern f32 spring_step_scalar_us(f32 *, f32 *, f32, f32, f32);
+extern f32 approach_eased_us(f32 *, void *, f32, f32, f32, f32);
+extern void sound_stop_us(s32);
 extern void slot_machine_pay_out(void *);
-extern void slot_machine_explode(void *);
-extern void func_003BD360(void *);
-extern f32 func_00389410(f32);
+extern void slot_machine_explode_us(void *);
+extern void moby_remove_us(void *);
+extern f32 angle_wrap_us(f32);
 extern void joint_layer_drive(void *, void *, s32, f32, f32);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 
-void slot_machine_update(u8 *o) {
-    u8 *s;
+
+/* Update of what is probably a slot machine. A hit from damage of class 0x47 (or 0x57 when flag
+   0x254 is set) pays 10 bolts and pulls the lever, the three reels then spin and ease to the
+   chosen symbols, and the prize is paid out once they settle. Every frame it drives the reel and
+   lever joints and the color pulse. */
+void slot_machine_update_us(struct Moby *o) {
+    struct SlotMachineVars *s;
     u8 *p;
-    u8 *q;
+    struct SlotMachineHit *q;
     u8 *q1;
     u8 *q2;
-    u8 *e;
+    struct SoundSlot *e;
     s32 i;
     s32 id;
     s32 n;
@@ -56,29 +71,29 @@ void slot_machine_update(u8 *o) {
     f32 fl;
     f32 ang;
 
-    s = *(u8 **)(o + 0x68);
-    *(s32 *)(s + 0x254) = hero_body_kind_us[0] == 1;
-    switch (o[0x20]) {
+    s = o->pvar;
+    s->unk_254 = hero_body_kind_us[0] == 1;
+    switch (o->state) {
     case 0:
-        slot_machine_init(o);
+        slot_machine_init_us(o);
         moby_set_state(o, 1, -1);
         break;
     case 1:
         q = damage_queue_get(o, 0x10000, 0);
-        if (q != 0 && (q = *(u8 **)(q + 0x20)) != 0) {
-            n = *(s16 *)(q + 0xAA);
-            if (n == 0x47 || (n == 0x57 && *(s32 *)(s + 0x254) != 0)) {
+        if (q != 0 && (q = q->hit) != 0) {
+            n = q->hit_class_or_bolts;
+            if (n == 0x47 || (n == 0x57 && s->unk_254 != 0)) {
                 n = player_bolts_us[0];
                 if (n >= 10) {
                     player_bolts_us[0] = n - 10;
                     moby_set_state(o, 2, -1);
-                    func_0039FE80(0, 0, o);
+                    moby_play_sound_us(0, 0, o);
                 }
             }
         }
-        if (*(s32 *)(s + 0x260) != 0) {
-            c = (s[0x266] << 16) | (s[0x265] << 8) | s[0x264];
-            r = func_003894A0(c, 0x80A0A0A0, func_00388978(*(f32 *)(s + 0x258)) * 0.35f + 0.35f);
+        if (s->jackpot_flash != 0) {
+            c = (s->unk_266 << 16) | (s->unk_265 << 8) | s->unk_264;
+            r = colour_lerp_us(c, 0x80A0A0A0, fast_sin_us(s->angle2) * 0.35f + 0.35f);
             b = (r >> 16) & 0xFF;
             moby_set_colour(o, r & 0xFF, (r >> 8) & 0xFF, b);
         }
@@ -86,47 +101,47 @@ void slot_machine_update(u8 *o) {
     case 2:
         if (moby_state_entered(o) != 0) {
             slot_machine_pick_prize(o);
-            *(f32 *)(s + 0x21C) = 1.5707964f;
-            *(s32 *)(s + 0x22C) = 0x2D;
-            moby_set_colour(o, s[0x264], s[0x265], s[0x266]);
+            s->slew = 1.5707964f;
+            s->timer = 0x2D;
+            moby_set_colour(o, s->unk_264, s->unk_265, s->unk_266);
         }
-        angle_approach(s + 0x20C, s + 0x23C, 0, *(f32 *)(s + 0x21C), 0.00581776444f, 0.00872664619f, 0.52359879f);
-        if (func_00388398(s + 0x22C) != 0) {
+        angle_approach(&s->unk_20C, s->rate, 0, s->slew, 0.00581776444f, 0.00872664619f, 0.52359879f);
+        if (timer_tick_us(&s->timer) != 0) {
             moby_set_state(o, 3, -1);
         }
         break;
     case 3:
         if (moby_state_entered(o) != 0) {
-            *(s32 *)(s + 0x21C) = 0;
+            *(s32 *)&s->slew = 0;
             slot_machine_set_reel_targets(o);
-            *(s32 *)(s + 0x22C) = 0x3C;
-            id = *(s32 *)(s + 0x268);
-            if (id == -1 || (e = sound_slots_base_us + id * 0x80, *(u8 **)(e + 0xDC) != o) || e[0xD0] == 0) {
-                *(s32 *)(s + 0x268) = func_0039FE80(1, 4, o);
+            s->timer = 0x3C;
+            id = s->sound_id;
+            if (id == -1 || (e = sound_slots_base_us + id * 0x80, e->owner != o) || e->state == 0) {
+                s->sound_id = moby_play_sound_us(1, 4, o);
             }
         }
-        p = s + 0x22C;
-        spring_step_scalar((f32 *)(s + 0x20C), (f32 *)(s + 0x23C), *(f32 *)(s + 0x21C), 3.0f, 0.85f);
+        p = &s->timer;
+        spring_step_scalar_us(&s->unk_20C, (f32 *)s->rate, s->slew, 3.0f, 0.85f);
         sum = 0.0f;
         tc = slot_machine_reel_max_speeds_us;
         tb = D_L13_001DEBB0_003C2D98;
         ta = D_L13_001DEBA0_003C2D98;
         for (i = 0; i < 3; i++) {
-            sum += func_003BEC60((f32 *)(s + 0x200) + i, (f32 *)(s + 0x230) + i, *((f32 *)(s + 0x210) + i), ta[i], tb[i], tc[i]);
+            sum += approach_eased_us((f32 *)&s->unk_1E4[28] + i, (f32 *)s->unk_230 + i, *((f32 *)s->unk_210 + i), ta[i], tb[i], tc[i]);
         }
-        if (func_00388398(p) != 0 && sum < 0.004363323f) {
-            id2 = *(s32 *)(s + 0x268);
+        if (timer_tick_us(p) != 0 && sum < 0.004363323f) {
+            id2 = s->sound_id;
             if (id2 != -1) {
                 e = sound_slots_base_us + id2 * 0x80;
-                if (*(u8 **)(e + 0xDC) == o && e[0xD0] != 0) {
-                    func_0039FB08(id2);
+                if (e->owner == o && e->state != 0) {
+                    sound_stop_us(id2);
                 }
             }
-            *(s32 *)(s + 0x268) = -1;
+            s->sound_id = -1;
             slot_machine_pay_out(o);
-            if (*(s32 *)(s + 0x250) != 0) {
-                slot_machine_explode(o);
-                func_003BD360(o);
+            if (s->explode != 0) {
+                slot_machine_explode_us(o);
+                moby_remove_us(o);
                 return;
             }
             moby_set_state(o, 1, -1);
@@ -134,19 +149,19 @@ void slot_machine_update(u8 *o) {
         break;
     }
     i = 0;
-    q1 = s + 0x180;
-    q2 = s + 0x258;
+    q1 = &s->unk_00[384];
+    q2 = &s->angle2;
     for (; i < 3; i++) {
-        f32 x = *(f32 *)(s + 0x200 + i * 4);
+        f32 x = ((f32 *)(&s->unk_1E4[28]))[i];
         if (i == 1) {
             x = -x;
         }
-        *(f32 *)(s + i * 0x80 + 0x68) = func_00389410(x);
-        joint_layer_drive(o, s + i * 0x80, i, 0.174532935f, 0.174532935f);
+        ((SlotMachineUpdatePvarEntry *)s)[i].angle = angle_wrap_us(x);
+        joint_layer_drive(o, (u8 *)s + i * 0x80, i, 0.174532935f, 0.174532935f);
     }
-    *(f32 *)(s + 0x1E0) = func_00389410(*(f32 *)(s + 0x20C));
+    s->angle = angle_wrap_us(s->unk_20C);
     joint_layer_drive(o, q1, 3, 0.174532935f, 0.174532935f);
-    moby_colour_pulse(o, q2, 0x80A0A0A0, 0x80505050, *(f32 *)(s + 0x25C));
-    o[0xA8] = 0xFF;
+    moby_colour_pulse(o, q2, 0x80A0A0A0, 0x80505050, s->unk_25C);
+    o->hit = 0xFF;
 }
 /* localdecomp:end func_L13_003C2D98 */

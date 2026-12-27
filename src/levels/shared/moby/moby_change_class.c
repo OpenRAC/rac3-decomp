@@ -4,6 +4,7 @@
 #include "names/levels/level_05.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 LINKER_REMNANT("asm/levels", func_L05_00451140);
 
@@ -16,17 +17,17 @@ extern u8 *moby_class_table[];
 
 /* Changes a moby into another class in place: swaps its class data and collision, keeps its
    relative scale and restarts animation 0. An id of -1 does nothing. */
-void moby_change_class(u8 *moby, s32 moby_class) {
+void moby_change_class(struct Moby *moby, s32 moby_class) {
 
     if (moby_class != -1) {
         moby_anim_cut(moby, 0, 0);
-        *(f32 *)(moby + 0x2C) = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-        *(s16 *)(moby + 0xAA) = moby_class;
-        moby[0x22] = moby_class_slots_daxx[(s16)moby_class];
-        *(u8 **)(moby + 0x24) = moby_class_table[moby[0x22]];
-        *(f32 *)(moby + 0x2C) = *(f32 *)(moby + 0x2C) * *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-        moby[0x61] = 0xFF;
-        *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+        moby->scale = moby->scale / moby->pclass->scale;
+        moby->oclass = moby_class;
+        moby->class_slot = moby_class_slots_daxx[(s16)moby_class];
+        moby->pclass = moby_class_table[moby->class_slot];
+        moby->scale = moby->scale * moby->pclass->scale;
+        moby->bounds_frame = 0xFF;
+        moby->collision = moby->pclass->collision;
         moby_anim_cut(moby, 0, 0);
         moby_anim_keys(moby);
         refresh_moby_spatial_bounds_from_basis(moby);

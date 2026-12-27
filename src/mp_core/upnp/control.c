@@ -21,9 +21,10 @@ extern s32 dme_heap_calloc(void *, unsigned long);
 extern s32 dme_heap_free(void *);
 
 /* localdecomp:start net_create_discovery */
-/* net_create_discovery: Allocate a discovery session and transfer block for socket and port.
- * Record the local address and write the session to out. Return zero or an argument, allocation
- * or address error. */
+/*
+ * Allocate a discovery session and transfer block for socket and port. Record the local address
+ * and write the session to out. Return zero or an argument, allocation or address error.
+ */
 s32 net_create_discovery(DmeRequest **out, DmeItem *socket, u32 port) {
     DmeRequest *session = 0;
 
@@ -53,12 +54,12 @@ s32 net_create_discovery(DmeRequest **out, DmeItem *socket, u32 port) {
 }
 /* localdecomp:end net_create_discovery */
 
-extern SocketApi *dme_socket_api;
-extern s32 dme_heap_free(void *);
 
 /* localdecomp:start net_destroy_discovery */
-/* net_destroy_discovery: Close any transfer socket and release the transfer and session at
- * handle. Return zero or 2 for null. */
+/*
+ * Close any transfer socket and release the transfer and session at handle. Return zero or 2 for
+ * null.
+ */
 s32 net_destroy_discovery(DmeRequest *handle) {
     DmeRequest *request = 0;
 
@@ -75,7 +76,6 @@ s32 net_destroy_discovery(DmeRequest *handle) {
 }
 /* localdecomp:end net_destroy_discovery */
 
-extern SocketApi *dme_socket_api;
 extern s32 upnp_discovery_cached;
 extern s32 upnp_device_cached;
 extern s32 upnp_ip_cached;
@@ -101,8 +101,10 @@ extern s32 upnp_split_url(char *, char *, u32 *, s32 *);
 extern s32 upnp_description_url(DeviceDescription *, u32, char *);
 
 /* localdecomp:start upnp_start_discovery */
-/* upnp_start_discovery: Schedule service discovery on session and save callback. Send to port
- * 1900 if uncached. Return zero or a start error. */
+/*
+ * Schedule service discovery on session and save callback. Send to port 1900 if uncached. Return
+ * zero or a start error.
+ */
 s32 upnp_start_discovery(DmeRequest *session, u32 service, void (*callback)(DmeRequest *, s32, u32)) {
     SocketOptions options;
     u32 sent = 0;
@@ -161,8 +163,10 @@ s32 upnp_start_discovery(DmeRequest *session, u32 service, void (*callback)(DmeR
 /* localdecomp:end upnp_start_discovery */
 
 /* localdecomp:start upnp_fetch_device */
-/* upnp_fetch_device: Request the device at the discovery location unless cached. Arm callback
- * on session and return zero or a setup error. */
+/*
+ * Request the device at the discovery location unless cached. Arm callback on session and return
+ * zero or a setup error.
+ */
 s32 upnp_fetch_device(DmeRequest *session, void (*callback)(DmeRequest *, s32, u32)) {
     SocketOptions options;
     char host[16];
@@ -221,8 +225,10 @@ s32 upnp_fetch_device(DmeRequest *session, void (*callback)(DmeRequest *, s32, u
 /* localdecomp:end upnp_fetch_device */
 
 /* localdecomp:start upnp_fetch_service */
-/* upnp_fetch_service: Request the selected WAN service description and clear its action mask
- * unless cached. Save callback on session and return zero or a setup error. */
+/*
+ * Request the selected WAN service description and clear its action mask unless cached. Save
+ * callback on session and return zero or a setup error.
+ */
 s32 upnp_fetch_service(DmeRequest *session, u32 service, void (*callback)(DmeRequest *, s32, u32)) {
     SocketOptions options;
     char host[16];
@@ -301,12 +307,10 @@ s32 upnp_fetch_service(DmeRequest *session, u32 service, void (*callback)(DmeReq
 
 extern const char upnp_empty_text[];
 extern const char upnp_status_action[];
-extern s32 dme_timer_reset(DmeTime *);
 extern s32 upnp_send_action(DmeRequest *, const char *, const char *);
 
 /* localdecomp:start upnp_request_status */
-/* upnp_request_status: Start a WAN status query on session for service and save callback.
- * Return the start status. */
+/* Start a WAN status query on session for service and save callback. Return the start status. */
 s32 upnp_request_status(DmeRequest *session, u32 service, void (*callback)(DmeRequest *, s32, s32, s32)) {
     s32 status;
 
@@ -333,16 +337,12 @@ s32 upnp_request_status(DmeRequest *session, u32 service, void (*callback)(DmeRe
 }
 /* localdecomp:end upnp_request_status */
 
-extern const char upnp_empty_text[];
 extern const char upnp_external_ip_action[];
 extern const char upnp_mapping_count_variable[];
 extern s32 upnp_send_query(DmeRequest *, u32, const char *);
-extern s32 dme_timer_reset(DmeTime *);
-extern s32 upnp_send_action(DmeRequest *, const char *, const char *);
 
 /* localdecomp:start upnp_request_address */
-/* upnp_request_address: Request the public IP for service on session and save callback. Return
- * the start status. */
+/* Request the public IP for service on session and save callback. Return the start status. */
 s32 upnp_request_address(DmeRequest *session, u32 service, void (*callback)(DmeRequest *, s32, u32, u32)) {
     s32 status;
 
@@ -369,8 +369,10 @@ s32 upnp_request_address(DmeRequest *session, u32 service, void (*callback)(DmeR
 }
 /* localdecomp:end upnp_request_address */
 /* localdecomp:start upnp_request_port_list */
-/* upnp_request_port_list: Query the number of port mappings for service on session before
- * enumeration. Save callback and return the start status. */
+/*
+ * Query the number of port mappings for service on session before enumeration. Save callback and
+ * return the start status.
+ */
 s32 upnp_request_port_list(DmeRequest *session, u32 service, void (*callback)(DmeRequest *, s32, u32, u32)) {
     s32 status;
 
@@ -397,18 +399,14 @@ s32 upnp_request_port_list(DmeRequest *session, u32 service, void (*callback)(Dm
 }
 /* localdecomp:end upnp_request_port_list */
 
-extern SocketApi *dme_socket_api;
 extern const char upnp_mapping_arguments[];
 extern const char upnp_add_action[];
-extern void *func_0011D534(void *, s32, u32);
-extern s32 func_00120048(char *, const char *, ...);
-extern void dme_print_ipv4(char *, u32);
-extern s32 dme_timer_reset(DmeTime *);
-extern s32 upnp_send_action(DmeRequest *, const char *, const char *);
 
 /* localdecomp:start upnp_add_mapping */
-/* upnp_add_mapping: Ask service to map the session's external port to its local endpoint. The
- * port argument is unused. Save callback and return the request status. */
+/*
+ * Ask service to map the session's external port to its local endpoint. The port argument is
+ * unused. Save callback and return the request status.
+ */
 s32 upnp_add_mapping(DmeRequest *session, u32 service, u32 port, void (*callback)(DmeRequest *, s32, u32)) {
     char address[16];
     s32 status;
@@ -440,8 +438,10 @@ s32 upnp_add_mapping(DmeRequest *session, u32 service, u32 port, void (*callback
 /* localdecomp:end upnp_add_mapping */
 
 /* localdecomp:start net_request_endpoint */
-/* net_request_endpoint: Reset the session's endpoint state. Send a four-byte probe to address
- * and port and save callback. Return zero or a setup or send error. */
+/*
+ * Reset the session's endpoint state. Send a four-byte probe to address and port and save
+ * callback. Return zero or a setup or send error.
+ */
 s32 net_request_endpoint(DmeRequest *session, u32 address, s32 port,
                   void (*callback)(DmeRequest *, s32, s32, s32)) {
     u8 packet[4];
@@ -483,8 +483,10 @@ s32 net_request_endpoint(DmeRequest *session, u32 address, s32 port,
 /* localdecomp:end net_request_endpoint */
 
 /* localdecomp:start net_get_external_endpoint */
-/* net_get_external_endpoint: Read the peer's external address and port when idle. Return 7 if
- * pending, 2 for bad arguments or zero. */
+/*
+ * Read the peer's external address and port when idle. Return 7 if pending, 2 for bad arguments or
+ * zero.
+ */
 s32 net_get_external_endpoint(DmeRequest *peer, u32 *address, u32 *port) {
     if (!peer) {
         return 2;
@@ -505,8 +507,7 @@ s32 net_get_external_endpoint(DmeRequest *peer, u32 *address, u32 *port) {
 /* localdecomp:end net_get_external_endpoint */
 
 /* localdecomp:start net_mark_endpoint_connected */
-/* net_mark_endpoint_connected: Mark state connected when no operation is pending. Return zero,
- * 2 for null or 7 if busy. */
+/* Mark state connected when no operation is pending. Return zero, 2 for null or 7 if busy. */
 s32 net_mark_endpoint_connected(s32 *state) {
     if (!state) {
         return 2;
@@ -524,8 +525,10 @@ extern s32 net_ensure_transfer(DmeRequest *);
 extern s32 upnp_start_discovery(DmeRequest *, u32, void (*)(DmeRequest *, s32, u32));
 extern void upnp_on_discovery(s32 **, s32);
 
-/* net_start_endpoint_discovery: Begin WAN IP discovery on request. Retain server address and
- * port plus complete and user for the final probe. Return start status. */
+/*
+ * Begin WAN IP discovery on request. Retain server address and port plus complete and user for the
+ * final probe. Return start status.
+ */
 s32 net_start_endpoint_discovery(DmeRequest *request, u32 address, s32 port,
                   void (*complete)(DmeRequest *, s32, s32, s32, s32, void *), void *user) {
     s32 result;
@@ -551,11 +554,9 @@ s32 net_start_endpoint_discovery(DmeRequest *request, u32 address, s32 port,
 }
 /* localdecomp:end net_start_endpoint_discovery */
 
-extern s32 dme_heap_calloc(void *, unsigned long);
 
 /* localdecomp:start net_ensure_transfer */
-/* net_ensure_transfer: Allocate the transfer block on state if missing. Return zero or 3 on
- * allocation failure. */
+/* Allocate the transfer block on state if missing. Return zero or 3 on allocation failure. */
 s32 net_ensure_transfer(DmeRequest *state) {
     if (!state->transfer && dme_heap_calloc(&state->transfer, sizeof(DmeTransfer))) {
         return 3;
@@ -564,10 +565,9 @@ s32 net_ensure_transfer(DmeRequest *state) {
 }
 /* localdecomp:end net_ensure_transfer */
 
-extern s32 dme_heap_free(void *);
 
 /* localdecomp:start net_release_transfer */
-/* net_release_transfer: Free the transfer block held by state and return zero. */
+/* Free the transfer block held by state and return zero. */
 s32 net_release_transfer(DmeRequest *state) {
     dme_heap_free(&state->transfer);
     state->transfer = 0;

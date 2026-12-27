@@ -2,9 +2,7 @@
 #ifndef UYA_NAMES_VARIANTS_LEVELS_39_MULTIPLAYER_MENU_UI_MP_SKILL_UPDATE_BY_KILLS_H
 #define UYA_NAMES_VARIANTS_LEVELS_39_MULTIPLAYER_MENU_UI_MP_SKILL_UPDATE_BY_KILLS_H
 
-#undef mp_lobby_context
-#define mp_lobby_context D_001E2050_sda
-#undef mp_results_block_006E08A0
-#define mp_results_block_006E08A0 D_001FD7E8_006E08A0
+#undef mp_results_block
+#define mp_results_block D_001FD7E8_006E08A0
 
 #endif

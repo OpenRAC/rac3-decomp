@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/levels/data_08.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_08.h"
 #include "names/levels/shared.h"
-#include "names/levels/single/d_l08_001e1d40.h"
+#include "pvars/aquatos.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L08_0039EBC0 */
 extern s32 timer_tick(void *);
@@ -18,25 +20,25 @@ __asm__(".extern D_L08_001E1D40, 16");
 
 /* Per-frame visuals of the medium splitting enemy: ticks its timers, queues its draw callback
    and ground probe when visible and pulses its glow color. */
-void splitter_medium_visuals(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void splitter_medium_visuals(struct Moby *moby) {
+    struct SplitterMediumVars *pvars = moby->pvar;
     f32 phase;
 
-    timer_tick(pvars + 0x190);
-    if (moby[0x31] != 0) {
-        if (vec_distance_squared(camera_position, moby + 0x10) < 1024.0f) {
+    timer_tick(&pvars->timer_190);
+    if (moby->in_view != 0) {
+        if (vec_distance_squared(camera_position, &moby->position) < 1024.0f) {
             moby_ground_probe(moby);
-            moby[0x6F] = 30;
+            moby->shadow_range = 30;
         }
-        if (moby[0x31] != 0) {
+        if (moby->in_view != 0) {
             draw_callback2_add(splitter_medium_glows_draw, moby);
         }
     }
-    phase = angle_add(*(f32 *)(pvars + 0x1D0), 0.13962635f);
-    *(f32 *)(pvars + 0x1D0) = phase;
-    *(s32 *)(moby + 0x78) = colour_lerp(0x8000B0B0, 0x80004040, (fast_sin(phase) + 1.0f) * 0.5f);
-    if (*(u16 *)(moby + 0x96) < 0xFFFF) {
-        *(u16 *)(moby + 0x96) += 1;
+    phase = angle_add(pvars->random_angle, 0.13962635f);
+    pvars->random_angle = phase;
+    moby->glow_color = colour_lerp(0x8000B0B0, 0x80004040, (fast_sin(phase) + 1.0f) * 0.5f);
+    if (moby->state_time < 0xFFFF) {
+        moby->state_time += 1;
     }
 }
 /* localdecomp:end func_L08_0039EBC0 */
